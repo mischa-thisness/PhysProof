@@ -1,6 +1,7 @@
 module
 
 public import OAI.NumberTheory.SingleFold.FunctionalCompiler
+public import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 @[expose] public section
 

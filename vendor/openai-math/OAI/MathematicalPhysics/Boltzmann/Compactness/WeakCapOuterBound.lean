@@ -98,7 +98,7 @@ theorem CompactCapFamily.weak_limit_outer_bound {s₀ η K α γ d₀ q : ℝ}
     ((integrable_H hq).const_mul A).comp_snd _
   have hfi n : Integrable (torusPhysical q (F.approximation (φ n)).solution.value)
       ((AnnularEnvelope.timePositionVolume F.time).prod volume) :=
-    memLp_one_iff_integrable.mp (F.density_ui.memLp (φ n))
+    memLp_one_iff_integrable.mp (F.density_ui.memLp one_ne_zero (φ n))
   have hb n : ∀ᵐ p ∂(AnnularEnvelope.timePositionVolume F.time).prod (volume : Measure Velocity),
       p ∈ s → torusPhysical q (F.approximation (φ n)).solution.value p ≤ A*H q p.2 := by
     have hm := torusPhysical_measurable (F.approximation (φ n)).solution.measurable_value q

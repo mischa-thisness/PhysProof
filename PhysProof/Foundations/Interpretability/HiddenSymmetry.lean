@@ -1,6 +1,6 @@
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-import Mathlib.Data.Real.Sqrt
+import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel

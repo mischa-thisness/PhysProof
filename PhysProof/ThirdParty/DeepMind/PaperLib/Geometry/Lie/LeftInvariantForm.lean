@@ -473,7 +473,7 @@ theorem SmoothTwoForm.IsMomentMap.isLocalDiffeomorph_momentMapStrongDual [Bounda
     ((ContinuousLinearMap.apply ℝ ℝ ξ).hasFDerivAt.hasMFDerivAt).comp g
       (hJ.contMDiff_momentMapStrongDual.mdifferentiable (by simp) g).hasMFDerivAt
   rw [show toStrong (hJ.differential g v) ξ = hJ.differential g v ξ' from rfl,
-    hJ.differential_apply, mvfderiv_apply_eq_mfderiv_apply, heval.mfderiv]; rfl
+    hJ.differential_apply, mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, heval.mfderiv]; rfl
 
 def IsMomentumCocycle.zeroSubgroup (hJ : IsMomentumCocycle σ J) : Subgroup G where
   carrier := {g | J g = 0}
@@ -540,7 +540,8 @@ theorem IsSymplecticLieGroup.existsUnique_isMomentumCocycle_of_simplyConnectedSp
       rw [← hψeq, hdψ]
     rw [mextDeriv_ofFunction_apply, RoughForm.interior_apply] at hd
     rw [mvfderiv_sub (hf₀.mdifferentiable (by simp) g) mdifferentiableAt_const, mvfderiv_const,
-      sub_zero, SmoothBundleForm.eval₂_apply, mvfderiv_apply_eq_mfderiv_apply]; exact hd.symm
+      sub_zero, SmoothBundleForm.eval₂_apply, mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply]
+    exact hd.symm
   let b := Module.finBasis ℝ (GroupLieAlgebra I G)
   choose f hf_sm hf_one hf_ham using fun i ↦ hprim (b i)
   let J : G → Module.Dual ℝ (GroupLieAlgebra I G) := fun g ↦
@@ -559,7 +560,7 @@ theorem IsSymplecticLieGroup.existsUnique_isMomentumCocycle_of_simplyConnectedSp
               ((hf_sm i).mdifferentiable (by simp) g).hasMFDerivAt.const_smul (b.repr ξ i)
           rw [show (fun y ↦ J y ξ) = ∑ i, b.repr ξ i • f i from
               funext fun y ↦ by simp [J, Finset.sum_apply],
-            mvfderiv_apply_eq_mfderiv_apply, hsum.mfderiv, InfinitesimalAction.fundamental_apply,
+            mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, hsum.mfderiv, InfinitesimalAction.fundamental_apply,
             fundamentalVectorField_eq_mulRightInvariantVectorField, ← SmoothForm.bilinFormAt_apply,
             show mulRightInvariantVectorField (I := I) ξ g =
               ∑ i, b.repr ξ i • mulRightInvariantVectorField (I := I) (b i) g from by
@@ -570,7 +571,7 @@ theorem IsSymplecticLieGroup.existsUnique_isMomentumCocycle_of_simplyConnectedSp
           refine Finset.sum_congr rfl fun i _ ↦ ?_
           rw [map_smul, LinearMap.smul_apply, SmoothForm.bilinFormAt_apply,
             (SmoothTwoForm.isHamiltonianVectorField_iff.mp (hf_ham i)) g v,
-            mvfderiv_apply_eq_mfderiv_apply]; rfl⟩,
+            mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply]; rfl⟩,
       by ext ξ; simp [J, hf_one]⟩
   exact ⟨J, hJ, fun J' hJ' ↦ hJ'.eq_of_isMomentumCocycle hJ⟩
 
@@ -832,8 +833,9 @@ theorem isHamiltonianSymplecticLieGroup_iff_universalCoverMomentumCocycle_eq_zer
             rw [eval₂_universalCoverPullback_fundamental σ]
             change σ.eval₂ (p x) (InfinitesimalAction.fundamental I G I G (d1 ξ) (p x))
               (mfderiv I I p x v) = mvfderiv I (fun y ↦ J (p y) (d1 ξ)) x v
-            rw [mvfderiv_apply_eq_mfderiv_apply, hcomp.mfderiv, ContinuousLinearMap.comp_apply,
-              ← mvfderiv_apply_eq_mfderiv_apply, ← hJ.1.eval₂_apply (d1 ξ) (p x)]⟩,
+            rw [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, hcomp.mfderiv, ContinuousLinearMap.comp_apply,
+              ← mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply (f := fun z ↦ J z (d1 ξ)) (x := p x),
+              ← hJ.1.eval₂_apply (d1 ξ) (p x)]⟩,
         by ext ξ; change J (UniversalCover.proj (1 : UniversalCover (1 : G))) (d1 ξ) = 0
            rw [UniversalCover.proj_one, hJ.apply_one]; rfl⟩
     rw [← hJpull_coc.eq_of_isMomentumCocycle (isMomentumCocycle_universalCoverMomentumCocycle hσ)]
@@ -868,8 +870,11 @@ theorem isHamiltonianSymplecticLieGroup_iff_universalCoverMomentumCocycle_eq_zer
         (hp_sm.mdifferentiable (by simp) x).hasMFDerivAt
     have htilde := (isMomentumCocycle_universalCoverMomentumCocycle hσ).1.eval₂_apply
       (d1.symm η) x (dx.symm v)
-    rw [eval₂_universalCoverPullback_fundamental σ, hJcomp η, mvfderiv_apply_eq_mfderiv_apply,
-      hcomp.mfderiv, ContinuousLinearMap.comp_apply, hv, ← mvfderiv_apply_eq_mfderiv_apply,
+    rw [eval₂_universalCoverPullback_fundamental σ, hJcomp η,
+      mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply,
+      hcomp.mfderiv, ContinuousLinearMap.comp_apply, hv] at htilde
+    dsimp only [Function.comp_apply] at htilde
+    rw [← mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply (f := fun z ↦ J z η) (x := p x),
       show mfderiv I I p 1 (d1.symm η) = η from d1.apply_symm_apply η] at htilde
     exact htilde
 
@@ -926,7 +931,8 @@ theorem SmoothForm.IsLeftInvariant.mvfderiv_mvfderiv_mulInvariantVectorField_eq_
   have h1 : mvfderiv I (fun x ↦ Lie.coadjointRepresentation ℝ I G x α z) g
       (mulInvariantVectorField X g) =
       mvfderiv I (fun y ↦ Lie.coadjointRepresentation ℝ I G (g * y) α z) 1 X := by
-    rw [mvfderiv_apply_eq_mfderiv_apply, mvfderiv_apply_eq_mfderiv_apply, hcomp.mfderiv,
+    rw [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply,
+      mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, hcomp.mfderiv,
       ContinuousLinearMap.comp_apply, GroupLieAlgebra.mulInvariantVectorField_apply]
     exact (fun y (hy : y = g) ↦ hy ▸ rfl : ∀ y, y = g →
       mfderiv I 𝓘(ℝ) (fun x ↦ Lie.coadjointRepresentation ℝ I G x α z) g

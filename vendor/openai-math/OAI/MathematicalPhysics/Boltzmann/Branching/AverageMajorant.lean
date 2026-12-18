@@ -44,7 +44,7 @@ theorem tendsto_L1_product {X : Type*} [MeasurableSpace X] {μ : Measure X}
     tendstoInMeasure_of_tendsto_eLpNorm (by norm_num : (1:ℝ≥0∞) ≠ 0) hg
   have hm := tendstoInMeasure_mul hfm hgm hfa hgb
   exact tendsto_Lp_finite_of_tendstoInMeasure (by norm_num) (by norm_num)
-    (fun n => (hfm n).mul (hgm n)) (hui.memLp_of_tendstoInMeasure hm) hui.1 hm
+    (fun n => (hfm n).mul (hgm n)) (hui.memLp_of_tendstoInMeasure hm one_ne_zero) hui.1 hm
 
 end BoltzmannNonuniqueness.Compactness
 

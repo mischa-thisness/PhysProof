@@ -145,7 +145,7 @@ theorem compactCauchyKernel_mem_polynomialClosure {K : Set ℂ} [CompactSpace K]
     have he : {w : ↥(Kᶜ) | compactCauchyKernel K w ∈ S} =
         Subtype.val ⁻¹' resolventSet ℂ x := by ext w; exact hiff w
     rw [he]
-    exact (spectrum.isOpen_resolventSet x).preimage continuous_subtype_val
+    exact (spectrum.isOpen_resolventSet ℂ x).preimage continuous_subtypeVal
   have hgood : {w : ↥(Kᶜ) | compactCauchyKernel K w ∈ S}.Nonempty := by
     let v : ℂ := (‖x‖ + 1 : ℝ)
     have hv : v ∈ resolventSet ℂ x := by

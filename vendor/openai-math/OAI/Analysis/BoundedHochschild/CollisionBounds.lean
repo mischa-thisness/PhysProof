@@ -245,7 +245,7 @@ lemma norm_sum_le {I : Type*} [Fintype I] (g : I → FreeGroup α) (q : ℕ)
     intro x hx
     have hx' : (∑ i : I, if g i = x then (1:ℂ) else 0) ≠ 0 := by
       simpa only [p, MonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply,
-        MonoidAlgebra.coeff_single, Finsupp.single_apply] using Finsupp.mem_support_iff.mp hx
+        MonoidAlgebra.coeff_single, Finsupp.single_apply, eq_comm] using Finsupp.mem_support_iff.mp hx
     obtain ⟨i,_,hi⟩ := Finset.exists_ne_zero_of_sum_ne_zero hx'
     have he : g i = x := by by_contra h; simp [h] at hi
     simpa only [← he] using hq i

@@ -37,8 +37,14 @@ theorem numericalClosure_operatorHomotopy_subset (A : Operator H) {a : ℂ}
   rintro z ⟨x, hx, rfl⟩
   have h := (convex_numericalClosure A).add_smul_sub_mem ha
     (subset_closure (show ⟪x, A x⟫_ℂ ∈ numericalRange A from ⟨x, hx, rfl⟩)) hs
-  simpa [operatorHomotopy, ContinuousLinearMap.algebraMap_apply,
-    inner_self_eq_norm_sq_to_K, hx] using! h
+  have hval : ⟪x, operatorHomotopy A a s x⟫_ℂ = a + (s : ℂ) * (⟪x, A x⟫_ℂ - a) := by
+    simp only [operatorHomotopy, add_apply, sub_apply, smul_apply,
+      ContinuousLinearMap.algebraMap_apply, ← Complex.coe_smul,
+      inner_add_right, inner_smul_right, inner_sub_right,
+      inner_self_eq_norm_sq_to_K, hx]
+    push_cast
+    ring
+  simpa only [hval, Complex.real_smul, numericalClosure] using h
 
 def homotopyResolvent (A : Operator H) (a : ℂ) (s : ℝ) (z : ℂ) : Operator H :=
   Ring.inverse (algebraMap ℂ (Operator H) z - operatorHomotopy A a s)

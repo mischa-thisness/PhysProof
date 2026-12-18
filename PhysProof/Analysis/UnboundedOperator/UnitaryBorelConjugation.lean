@@ -154,7 +154,7 @@ theorem generator_intertwines (A : H →L[ℂ] H) (G : StronglyContUnitaryGroup 
     funext t
     rw [map_smul, map_sub]
     have h := congrArg (fun B : H →L[ℂ] H => B x) (hcomm t).eq
-    simpa only [ContinuousLinearMap.mul_apply] using
+    simpa only [_root_.mul_apply_eq_comp] using
       congrArg (fun z : H => ((t : ℂ) * Complex.I)⁻¹ • (z - A x)) h
   change Filter.Tendsto
     (fun t : ℝ => A (((t : ℂ) * Complex.I)⁻¹ • ((G.U t).toClm x - x)))

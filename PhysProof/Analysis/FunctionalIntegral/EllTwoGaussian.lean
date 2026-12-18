@@ -287,10 +287,11 @@ def diagCovariance (v : ℕ → ℝ≥0) (hv : Summable v) : Ell2 →L[ℝ] Ell2
     { toFun := fun x => ⟨fun n => (v n : ℝ) * (x : ℕ → ℝ) n, diag_memℓp v hv x⟩
       map_add' := fun x y => by
         apply lp.ext; funext n
-        simp only [lp.coeFn_add, Pi.add_apply, mul_add]
+        change (v n : ℝ) * (x n + y n) = (v n : ℝ) * x n + (v n : ℝ) * y n
+        ring
       map_smul' := fun a x => by
         apply lp.ext; funext n
-        simp only [lp.coeFn_smul, Pi.smul_apply, RingHom.id_apply, smul_eq_mul]
+        change (v n : ℝ) * (a * x n) = a * ((v n : ℝ) * x n)
         ring }
     (∑' k, (v k : ℝ)) (by
       intro x

@@ -11,7 +11,7 @@ import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.LineDeriv.Basic
 import Mathlib.Analysis.Convolution
 import Mathlib.Analysis.InnerProductSpace.Calculus
-import Mathlib.Data.Real.StarOrdered
+import Mathlib.Algebra.Order.Star.Real
 import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.Tactic
 import PhysProof.Analysis.CoulombForm.Variational.FatouIntegrable
@@ -59,7 +59,7 @@ lemma hardyField_fderiv {ε : ℝ} (hε : 0 < ε) (a : Fin 3) (x : Space) :
       PiLp.proj_apply, div_eq_mul_inv, mul_inv_rev]
     ring
   rw [he, hp.fderiv]
-  simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply, ContinuousLinearMap.comp_apply,
+  simp only [_root_.add_apply, _root_.smul_apply, ContinuousLinearMap.comp_apply,
     ContinuousLinearMap.id_apply, smul_eq_mul, innerSL_apply_apply,
     EuclideanSpace.proj, PiLp.proj_apply]
   erw [EuclideanSpace.inner_single_right a (1 : ℝ) x]

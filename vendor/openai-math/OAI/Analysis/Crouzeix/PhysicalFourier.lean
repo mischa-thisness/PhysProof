@@ -197,7 +197,7 @@ lemma boundaryCauchy_matrixFourier (hU : IsOpen U) (hc : Convex ℝ U) {k : ℕ}
       ext t a b
       change C.physicalCoefficient 0 (C.boundaryMap t) * _ = _
       rw [C.physicalCoefficient_closed_zero hU (C.boundaryMap_mem_frontier t).1]
-      simp [matrixLaurentMonomial]
+      simp [matrixLaurentMonomial, fourier]
     rw [he, boundaryField_matrixLaurentMonomial, one_smul]
   · obtain ⟨n,rfl⟩ := Int.eq_ofNat_of_zero_le hj.le
     have hn : n ≠ 0 := by omega

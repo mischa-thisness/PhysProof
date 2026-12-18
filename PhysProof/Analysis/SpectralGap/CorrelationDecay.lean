@@ -37,7 +37,7 @@ theorem connectedCorrelation_zero_left {H : Type*} [NormedAddCommGroup H]
     (B : H →L[ℂ] H) (Omega : H) :
     connectedCorrelation 0 B Omega = 0 := by
   unfold connectedCorrelation
-  simp [ContinuousLinearMap.comp_zero, ContinuousLinearMap.zero_apply,
+  simp [ContinuousLinearMap.comp_zero, _root_.zero_apply,
         inner_zero_right, zero_mul]
 
 theorem connectedCorrelation_zero_right {H : Type*} [NormedAddCommGroup H]
@@ -45,7 +45,7 @@ theorem connectedCorrelation_zero_right {H : Type*} [NormedAddCommGroup H]
     (A : H →L[ℂ] H) (Omega : H) :
     connectedCorrelation A 0 Omega = 0 := by
   unfold connectedCorrelation
-  simp [ContinuousLinearMap.zero_comp, ContinuousLinearMap.zero_apply,
+  simp [ContinuousLinearMap.zero_comp, _root_.zero_apply,
         inner_zero_right, mul_zero]
 
 theorem connectedCorrelation_id_right {H : Type*} [NormedAddCommGroup H]
@@ -74,8 +74,8 @@ theorem connectedCorrelation_smul_left {H : Type*} [NormedAddCommGroup H]
     connectedCorrelation (c • A) B Omega =
     c * connectedCorrelation A B Omega := by
   unfold connectedCorrelation
-  simp only [ContinuousLinearMap.comp_smul, ContinuousLinearMap.smul_apply,
-             inner_smul_right, ContinuousLinearMap.smul_apply]
+  simp only [ContinuousLinearMap.comp_smul, _root_.smul_apply,
+             inner_smul_right, _root_.smul_apply]
   ring
 
 theorem connectedCorrelation_smul_right {H : Type*} [NormedAddCommGroup H]
@@ -84,7 +84,7 @@ theorem connectedCorrelation_smul_right {H : Type*} [NormedAddCommGroup H]
     connectedCorrelation A (c • B) Omega =
     c * connectedCorrelation A B Omega := by
   unfold connectedCorrelation
-  simp only [ContinuousLinearMap.smul_comp, ContinuousLinearMap.smul_apply,
+  simp only [ContinuousLinearMap.smul_comp, _root_.smul_apply,
              inner_smul_right]
   ring
 
@@ -276,7 +276,7 @@ theorem excitedDecayBound_zero_left {H : Type*} [NormedAddCommGroup H]
     ExcitedDecayBound 0 B Omega Δ d := by
   change ‖B ((0 : H →L[ℂ] H) Omega -
     (@inner ℂ H _ Omega ((0 : H →L[ℂ] H) Omega)) • Omega)‖ ≤ _
-  simp only [ContinuousLinearMap.zero_apply, inner_zero_right, zero_smul,
+  simp only [_root_.zero_apply, inner_zero_right, zero_smul,
              sub_self, map_zero, norm_zero]
   exact mul_nonneg (mul_nonneg (ContinuousLinearMap.opNorm_nonneg _)
     (ContinuousLinearMap.opNorm_nonneg _)) (exp_pos _).le
@@ -287,7 +287,7 @@ theorem excitedDecayBound_zero_right {H : Type*} [NormedAddCommGroup H]
     ExcitedDecayBound A 0 Omega Δ d := by
   change ‖(0 : H →L[ℂ] H) (A Omega -
     (@inner ℂ H _ Omega (A Omega)) • Omega)‖ ≤ _
-  simp only [ContinuousLinearMap.zero_apply, norm_zero]
+  simp only [_root_.zero_apply, norm_zero]
   exact mul_nonneg (mul_nonneg (ContinuousLinearMap.opNorm_nonneg _)
     (ContinuousLinearMap.opNorm_nonneg _)) (exp_pos _).le
 

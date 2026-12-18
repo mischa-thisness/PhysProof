@@ -43,11 +43,13 @@ noncomputable def maxMulToFun (lam : ℕ → ℝ) : maxDomain lam →ₗ[ℂ] Di
   toFun x := ⟨fun k => (lam k : ℂ) * (x : DiagH) k, (mem_maxDomain lam).mp x.2⟩
   map_add' x y := by
     apply lp.ext; funext k
-    simp only [Submodule.coe_add, lp.coeFn_add, Pi.add_apply]
+    show (lam k : ℂ) * (x + y : DiagH) k = (lam k : ℂ) * (x : DiagH) k + (lam k : ℂ) * (y : DiagH) k
+    simp only [lp.coeFn_add, Pi.add_apply]
     ring
   map_smul' c x := by
     apply lp.ext; funext k
-    simp only [SetLike.val_smul, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, RingHom.id_apply]
+    show (lam k : ℂ) * (c • (x : DiagH)) k = c * ((lam k : ℂ) * (x : DiagH) k)
+    simp only [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
     ring
 
 @[simp] lemma maxMulToFun_apply (lam : ℕ → ℝ) (x : maxDomain lam) (k : ℕ) :

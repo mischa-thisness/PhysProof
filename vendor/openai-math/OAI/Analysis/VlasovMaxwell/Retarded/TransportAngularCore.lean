@@ -528,6 +528,8 @@ lemma transport_velocity_divergence_rescale (s : Solution) (t : ℝ) (x e : Vec)
       ((coneRadius 0 z)^2)⁻¹*
         divergence (fun w => transportVelocityProfile e i
           ((coneDirection 0 z,s.E (t-coneRadius 0 z,x+z),s.B (t-coneRadius 0 z,x+z)),w)) v := by
+  letI : ContinuousSMul ℝ (Vec × Vec × Vec) := Prod.continuousSMul
+  letI : ContinuousSMul ℝ ((Vec × Vec × Vec) × Vec) := Prod.continuousSMul
   let a := (coneDirection 0 z,s.E (t-coneRadius 0 z,x+z),s.B (t-coneRadius 0 z,x+z))
   have ha : DifferentiableAt ℝ (fun w => transportVelocityProfile e i (a,w)) v :=
     ((transportVelocityProfile_contDiffAt e i (p:=(a,v))

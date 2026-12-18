@@ -252,8 +252,8 @@ def runAlgebra (i : α) : StarSubalgebra ℂ (Operator α) where
     | smul c x _ hx => simpa only [star_smul] using (runSpan i).smul_mem (star c) hx
 
  theorem vacuumTrace_linear : IsLinearMap ℂ (@vacuumTrace α _) where
-  map_add := by intro x y; simp [vacuumTrace]
-  map_smul := by intro c x; simp [vacuumTrace]
+  map_add := by intro x y; simp [vacuumTrace, inner_add_right]
+  map_smul := by intro c x; simp [vacuumTrace, inner_smul_right]
 
  theorem vacuumTrace_continuous : Continuous (@vacuumTrace α _) := by
   exact continuous_const.inner (continuous_id.clm_apply continuous_const)

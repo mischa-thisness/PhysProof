@@ -79,7 +79,7 @@ private theorem siteExpectation_effective : Effective (fun t : TrialData =>
   funext t
   congr 1
   congr 1
-  apply Subtype.ext
+  apply NNReal.coe_injective
   change ((max 0 t.1 : ℚ) : ℝ)*3 = ((3*max 0 t.1 : ℚ) : ℝ)
   push_cast
   ring

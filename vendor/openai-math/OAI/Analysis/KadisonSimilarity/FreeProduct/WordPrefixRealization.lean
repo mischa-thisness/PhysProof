@@ -94,7 +94,7 @@ theorem norm_unitary_le_one (u : unitary P) : ‖(u : P)‖ ≤ 1 := by
   have h : ‖(u : P)‖ = ‖(1 : P)‖ := by
     simpa only [mul_one] using CStarRing.norm_coe_unitary_mul u (1 : P)
   rw [h]
-  exact IsStarProjection.norm_le 1 (.one P)
+  exact (IsStarProjection.one P).norm_le
 
 /-- The algebra norm of every corner Haar letter is bounded uniformly in its
 frequency, using only its normalization and corner unitarity. -/

@@ -322,7 +322,10 @@ def diagonal (w : ι → ℂ) : Space G →ₗ.[ℂ] Space G where
         intro x y; ext i
         change w i • (x.val i + y.val i) = w i • x.val i + w i • y.val i
         exact smul_add _ _ _
-      map_smul' := by intro c x; ext i; simp [smul_smul, mul_comm] }
+      map_smul' := by
+        intro c x; ext i
+        change w i • (c • x.val i) = c • (w i • x.val i)
+        exact smul_comm (w i) c (x.val i) }
 
 @[simp]
 theorem diagonal_apply (w : ι → ℂ) (x : (diagonal (G := G) w).domain) (i : ι) :

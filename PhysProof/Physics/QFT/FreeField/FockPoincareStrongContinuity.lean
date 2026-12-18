@@ -169,7 +169,7 @@ theorem continuous_moved_vector_control :
     ∃ h : SchwartzMap PauliJordan.Momentum ℂ,
       HasCompactSupport (h : PauliJordan.Momentum → ℂ) ∧ h 0 = 1 ∧
       let hm : (0 : ℝ) < 8 := by norm_num
-      let u : OneParticleSpace 8 hm := (h.memLp 2 (massShellMeasure 8 hm)).toLp h
+      let u : OneParticleSpace 8 hm := (h.memLp 2 (by norm_num) (massShellMeasure 8 hm)).toLp h
       let x := oneParticleEmbedding (OneParticleSpace 8 hm) u
       let A : SL2C := ⟨!![(2 : ℂ), 0; 0, 1 / 2], by norm_num [Matrix.det_fin_two]⟩
       u ≠ 0 ∧ x ≠ 0 ∧ ‖x‖ = ‖u‖ ∧ x ∈ scalarFPDomain 8 hm ∧

@@ -1998,7 +1998,7 @@ lemma bounded_martingale_limit {Ω : Type v4553_0} {mΩ : MeasurableSpace Ω} {�
     hf.ae_eq_condExp_limitProcess hui⟩
   have hR : ∀ n, eLpNorm (f n) 1 μ ≤ (μ Set.univ).toNNReal := fun n =>
     (eLpNorm_le_of_ae_bound (((hf.stronglyMeasurable n).mono (F.le n)).aestronglyMeasurable) (hb n)).trans (by simp [ENNReal.coe_toNNReal (measure_ne_top μ Set.univ)])
-  exact (hf.submartingale.memLp_limitProcess ((iSup_le hR).trans_lt ENNReal.coe_lt_top)).integrable le_rfl
+  exact (hf.submartingale.memLp_limitProcess ((iSup_le hR).trans_lt ENNReal.coe_lt_top) one_ne_zero).integrable le_rfl
 
 universe v4584_0 v4584_1
 

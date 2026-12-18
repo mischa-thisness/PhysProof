@@ -312,13 +312,13 @@ lemma chain_upper (c : Set (Frame M n)) (hc : IsChain (· ≤ ·) c) (hne : c.No
     simpa only [(a _).anchor] using hini 0
   have horth (i j : Fin (n+1)) (hij : i ≠ j) : (v i).final*(v j).final=0 := by
     apply GNSTendsto.unique τ hfaith ((hfin i).mul τ htr (hfin j) 1
-      (fun m => ((a m).part i).final_proj.norm_le _))
+      (fun m => ((a m).part i).final_proj.norm_le))
     simpa only [(a _).orthogonal i j hij] using GNSTendsto.const τ (0:M) atTop
   let s : Frame M n := ⟨v,hcommon,hanchor,horth⟩
   have htrace : (τ s.base).re=sSup T := by
     have hz := trace_predual_tendsto e τ hτ
       (predual_tendsto_of_preGNS e τ L hτ hfaith 1
-        (fun m => ((a m).part 0).initial_proj.norm_le _) (hini 0))
+        (fun m => ((a m).part 0).initial_proj.norm_le) (hini 0))
     apply tendsto_nhds_unique (Complex.continuous_re.tendsto _ |>.comp hz)
     have hbb : ∀ m, (τ ((a m).part 0).initial).re=b m := hab
     simpa only [Function.comp_def,hbb] using hbt

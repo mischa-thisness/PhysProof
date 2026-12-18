@@ -126,7 +126,7 @@ theorem shiftCoefficient_eq (c : σ → R) (β a : σ →₀ ℕ) :
         apply Fin.ext
         have hi := congrArg (fun d : σ →₀ ℕ => d i) he
         simpa [b₀] using hi
-      simp [hidx']
+      simp [hidx'.symm]
     · simp
   · push Not at h
     obtain ⟨i, hi⟩ := h
@@ -142,7 +142,7 @@ theorem shiftCoefficient_eq (c : σ → R) (β a : σ →₀ ℕ) :
       have hbi : (b i : ℕ) = β i := by simpa using hi'
       have hlt := (b i).isLt
       omega
-    simp [hidx]
+    simp [hidx.symm]
 
 theorem product_add_expansion (ε τ : σ → R) (n : σ → ℕ) :
     (∏ i, (ε i + τ i) ^ n i) =

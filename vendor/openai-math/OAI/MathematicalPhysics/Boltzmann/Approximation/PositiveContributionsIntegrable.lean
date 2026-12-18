@@ -144,7 +144,7 @@ theorem GlobalCollisionLimit.finitePositiveSource_integrable {f : Density} {hfm 
       ((volume.restrict (Icc 0 T)).prod ((volume : Measure Position).prod
         ((volume : Measure Velocity).restrict (Metric.closedBall 0 L)))) := by
   have hci := memLp_one_iff_integrable.mp
-    ((G.characteristic_clipped_gain_limit hf hi hT hR K L).2.memLp n)
+    ((G.characteristic_clipped_gain_limit hf hi hT hR K L).2.memLp one_ne_zero n)
   apply Published.survivalVolterra_integrable hci
     (Published.twoTimeSurvival_measurable (physicalCharacteristicFrequency_measurable
       (approximatingSolution f hfm (G.weakLimit.indices n)).kineticProfile_measurable)) 1

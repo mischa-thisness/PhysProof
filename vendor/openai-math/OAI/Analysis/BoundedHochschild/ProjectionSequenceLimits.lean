@@ -24,7 +24,7 @@ theorem exists_increasing_projection_limit (e : StrongDual ℂ X ≃ₗᵢ⋆[�
     ∃ s : M, IsStarProjection s ∧ IsLUB (Set.range p) s ∧
       PredualTendsto e p atTop s := by
   obtain ⟨s, _, hlub, ht⟩ := HochschildSakai.exists_monotone_predual_limit e p hm
-    1 zero_le_one (fun n => (hp n).norm_le _)
+    1 zero_le_one (fun n => (hp n).norm_le)
   have hfixed (n : ℕ) : p n * s = p n := by
     have hm' := HochschildSakai.predual_tendsto_mul_left e (p n) ht
     have heq : (fun m => p n * p m) =ᶠ[atTop] (fun _ => p n) := by
@@ -58,7 +58,7 @@ theorem exists_decreasing_projection_limit (e : StrongDual ℂ X ≃ₗᵢ⋆[�
     simpa only [sub_sub_cancel] using hh
   exact ⟨1 - s, hs.one_sub,
     HochschildSakai.isGLB_of_antitone_predual_limit e p hm ht' 1 zero_le_one
-      (fun n => (hp n).norm_le _), ht'⟩
+      (fun n => (hp n).norm_le), ht'⟩
 
 end KadisonRingrose
 end BoundedHochschild

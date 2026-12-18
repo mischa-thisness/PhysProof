@@ -31,7 +31,7 @@ theorem scalarFourierCut_apply_ae (a : ℝ) (f : RegularCoreHilbert ℂ) :
 
 theorem scalarFourierCut_norm (a : ℝ) : ‖scalarFourierCut a‖ ≤ 1 := by
   rw [scalarFourierCut, StarAlgEquiv.norm_map]
-  exact (regularFrequencyProjection_isStarProjection a).norm_le _
+  exact (regularFrequencyProjection_isStarProjection a).norm_le
 
 variable {X : Type*} [MeasurableSpace X] (μ : Measure X) (l : X → ℝ) (hl : Measurable l)
 
@@ -60,7 +60,7 @@ theorem fourierShiftedField_intertwines (a : ℝ) (F : Lp (RegularCoreHilbert �
     (Lp.fourierTransformₗᵢ ℝ ℂ).toContinuousLinearEquiv.toContinuousLinearMap
     (fun s => regularFrequencyProjection (a - l s)) (fun s => scalarFourierCut (a - l s))
     (shiftedFrequencyField_measurable μ l hl a) (fourierShiftedField_measurable μ l hl a) 1 1
-    (Eventually.of_forall fun _ => (regularFrequencyProjection_isStarProjection _).norm_le _)
+    (Eventually.of_forall fun _ => (regularFrequencyProjection_isStarProjection _).norm_le)
     (Eventually.of_forall fun _ => scalarFourierCut_norm _)
   intro s f
   change (Lp.fourierTransformₗᵢ ℝ ℂ) (regularFrequencyProjection (a - l s) f) =

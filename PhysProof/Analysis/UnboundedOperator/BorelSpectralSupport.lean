@@ -100,10 +100,10 @@ theorem local_band_shift_bound (E : BorelPVM H) (r ε : ℝ) (hε : 0 < ε) (x :
     exact h
   have hgval : offDiagOpB E g hg hgb y = (r : ℂ) • y := by
     rw [offDiagOpB_const_smul E (r : ℂ) i hi hib hg hgb,
-      ContinuousLinearMap.smul_apply, offDiagOpB_indicator E measurableSet_Ioo hi hib, hpy]
+      _root_.smul_apply, offDiagOpB_indicator E measurableSet_Ioo hi hib, hpy]
   have hsub := congrArg (fun L : H →L[ℂ] H => L y)
     (offDiagOpB_sub E f g hf hfb hg hgb (hf.sub hg) hdiff)
-  simp only [ContinuousLinearMap.sub_apply] at hsub
+  simp only [_root_.sub_apply] at hsub
   change ‖unbOpB E idℂ idℂ_measurable y - (r : ℂ) • y‖ ≤ ε * ‖y‖
   rw [hval, ← hgval, ← hsub]
   exact norm_offDiagOpB_apply_le_sharp E _ (hf.sub hg) hdiff y

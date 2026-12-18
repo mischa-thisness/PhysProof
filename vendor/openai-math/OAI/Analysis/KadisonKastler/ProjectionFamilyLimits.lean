@@ -82,7 +82,7 @@ theorem projectionFamilyQuadratic_tendsto {ι : Type*} [Preorder ι]
     Tendsto (fun i => modularQuadratic J (projectionFamilyRemainder (S i)).val x) atTop
       (𝓝 (modularQuadratic J (projectionFamilyRemainder (⋃ i, S i)).val x)) := by
   have hn (i : ι) : ‖(projectionFamilyRemainder (S i)).val.val‖≤1 :=
-    ((projectionFamilyRemainder (S i)).property.map M.toStarSubalgebra.subtype).norm_le _
+    ((projectionFamilyRemainder (S i)).property.map M.toStarSubalgebra.subtype).norm_le
   have ht := J.continuous.continuousAt.tendsto.comp
     (projectionFamilyRemainder_tendsto S hS (J x))
   exact tendsto_strong_apply (projectionFamilyRemainder_tendsto S hS)

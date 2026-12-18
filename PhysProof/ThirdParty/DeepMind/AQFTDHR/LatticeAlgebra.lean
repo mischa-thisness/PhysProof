@@ -206,7 +206,8 @@ theorem siteOp_star (x : LatticeSite) (m n : Fin 2) :
     rw [lp.inner_eq_tsum]; congr 1; ext g; simp [RCLike.inner_apply, mul_comm]
   have hrhs : ⟪siteOp x n m ψ₁, ψ₂⟫_ℂ =
       ∑' f : LatticeConfig, star (if f x = n then ψ₁ (f.update x m) else 0) * ψ₂ f := by
-    rw [lp.inner_eq_tsum]; congr 1; ext f; simp [RCLike.inner_apply, mul_comm]
+    rw [lp.inner_eq_tsum]; congr 1; ext f
+    by_cases hf : f x = n <;> simp [RCLike.inner_apply, hf, mul_comm]
   rw [hlhs, hrhs]
   let e : { f : LatticeConfig // f x = n } ≃ { g : LatticeConfig // g x = m } :=
     { toFun := fun f => ⟨f.1.update x m, by simp [Finsupp.update_apply]⟩

@@ -21,16 +21,16 @@ variable {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSp
 
  theorem trace_add {M : VonNeumannAlgebra H} (τ : TracialVector M)
     (A B : H →L[ℂ] H) : trace τ (A + B) = trace τ A + trace τ B := by
-  simp [trace]
+  simp [trace, inner_add_right]
 
  theorem trace_smul {M : VonNeumannAlgebra H} (τ : TracialVector M)
     (z : ℂ) (A : H →L[ℂ] H) : trace τ (z • A) = z * trace τ A := by
-  simp [trace]
+  simp [trace, inner_smul_right]
 
  theorem trace_sum {M : VonNeumannAlgebra H} (τ : TracialVector M)
     {α : Type u1} (s : Finset α) (A : α → H →L[ℂ] H) :
     trace τ (∑ a ∈ s, A a) = ∑ a ∈ s, trace τ (A a) := by
-  simp [trace]
+  simp [trace, inner_sum]
 
 theorem ConjugateSystem.unique {M : VonNeumannAlgebra H} (τ : TracialVector M)
     {n : ℕ} {X : Fin n → H →L[ℂ] H} {ξ η : Fin n → H}

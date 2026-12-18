@@ -27,8 +27,8 @@ def boundedConstant {E : Type*} [NormedAddCommGroup E] (x : E) : lp (fun _ : ι 
 /-- The ultralimit seminorm of a constant family is its original norm. -/
 def constantPreHilbert (ω : Ultrafilter ι) : H →ₗᵢ[ℂ] UltraPreHilbert (fun _ : ι => H) ω where
   toFun := fun x => boundedConstant x
-  map_add' x y := by apply Subtype.ext; funext i; rfl
-  map_smul' c x := by apply Subtype.ext; funext i; rfl
+  map_add' x y := by apply lp.ext; funext i; rfl
+  map_smul' c x := by apply lp.ext; funext i; rfl
   norm_map' x := by
     exact tendsto_nhds_unique (UltraPreHilbert.norm_tendsto ω (boundedConstant x))
       tendsto_const_nhds

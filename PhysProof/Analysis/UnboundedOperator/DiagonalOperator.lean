@@ -65,7 +65,7 @@ lemma mulMemℓp (coef : ℕ → ℂ) {x : DiagH} (hx : { i : ℕ | x i ≠ 0 }.
   intro hxk
   exact hk (by rw [hxk, mul_zero])
 
-def diagScale (coef : ℕ → ℂ) (x : DiagH) (hx : { i : ℕ | x i ≠ 0 }.Finite) : DiagH :=
+noncomputable def diagScale (coef : ℕ → ℂ) (x : DiagH) (hx : { i : ℕ | x i ≠ 0 }.Finite) : DiagH :=
   ⟨fun k => coef k * x k, mulMemℓp coef hx⟩
 
 @[simp] lemma diagScale_apply (coef : ℕ → ℂ) (x : DiagH)

@@ -31,7 +31,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 
  
 def rankOneColumn (φ : StrongDual ℂ E) : E →L[ℂ] (E →L[ℂ] E) :=
-  ContinuousLinearMap.smulRightL ℂ E E φ
+  ContinuousLinearMap.smulRightL ℂ ℂ ℂ E E φ
 
 @[simp] lemma rankOneColumn_apply (φ : StrongDual ℂ E) (x y : E) :
     rankOneColumn φ x y = φ y • x := rfl

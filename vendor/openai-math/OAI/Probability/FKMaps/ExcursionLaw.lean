@@ -651,7 +651,7 @@ lemma continuous_standardExcursion {Ω : Type} {B : Fin 3 → ℝ≥0 → Ω →
   intro i _
   apply Continuous.pow
   apply Continuous.sub
-  · exact (hB i).comp (continuous_subtype_val.subtype_mk _)
+  · exact (hB i).comp (continuous_induced_rng.mpr continuous_subtypeVal)
   · exact continuous_subtype_val.mul continuous_const
 
 lemma standardExcursion_ae_continuous {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω}

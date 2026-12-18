@@ -45,9 +45,9 @@ theorem polynomial_approximation (m : ℝ) (hm : 0 < m) (O : Set PauliJordan.Pos
       fun n => (FreeScalarLocalAlgebras.algebra m hm _).add_mem (hmem n) (hemem n),
       fun n => (norm_add_le _ _).trans (add_le_add (hb n) (he n)), ?_, ?_⟩
     · intro v
-      simpa only [ContinuousLinearMap.add_apply] using (hs v).add (hes v)
+      simpa only [_root_.add_apply] using (hs v).add (hes v)
     · intro v
-      simpa only [star_add, ContinuousLinearMap.add_apply] using (hstar v).add (hestar v)
+      simpa only [star_add, _root_.add_apply] using (hstar v).add (hestar v)
   | mul A D hA hD ihA ihD =>
     obtain ⟨B, C, hC, hmem, hb, hs, hstar⟩ := ihA
     obtain ⟨E, K, hK, hemem, he, hes, hestar⟩ := ihD
@@ -59,7 +59,7 @@ theorem polynomial_approximation (m : ℝ) (hm : 0 < m) (O : Set PauliJordan.Pos
     · intro v
       have ht := tendsto_apply_of_bound (fun n => star (E n)) (star D) hestar hK
         (fun n => by simpa only [norm_star] using he n) (hstar v)
-      simpa only [star_mul, ContinuousLinearMap.mul_apply] using ht
+      simpa only [star_mul, _root_.mul_apply_eq_comp] using ht
   | star A hA ih =>
     obtain ⟨B, C, hC, hmem, hb, hs, hstar⟩ := ih
     refine ⟨fun n => star (B n), C, hC,
@@ -118,10 +118,10 @@ theorem bounded_expRealPart_approximation (m : ℝ) (hm : 0 < m)
     expRealPart_mem_unitary _, norm_expRealPart_le _, ?_⟩
   intro v hv
   constructor
-  · rw [ContinuousLinearMap.sub_apply, ← dist_eq_norm]
+  · rw [_root_.sub_apply, ← dist_eq_norm]
     exact (dist_triangle _ (expRealPart P v) _).trans_lt
       ((add_lt_add (hn v hv).1 (hPnear v hv).1).trans_eq (add_halves ε))
-  · rw [ContinuousLinearMap.sub_apply, ← dist_eq_norm]
+  · rw [_root_.sub_apply, ← dist_eq_norm]
     exact (dist_triangle _ (star (expRealPart P) v) _).trans_lt
       ((add_lt_add (hn v hv).2 (hPnear v hv).2).trans_eq (add_halves ε))
 
@@ -246,10 +246,10 @@ theorem actual_vacuum_control (m : ℝ) (hm : 0 < m) :
   refine ⟨A, hA, hn, hmove, V, hV, B, hB, ?_, ?_, ?_⟩
   · simpa only [hn, mul_one] using hBn
   · intro hz
-    rw [ContinuousLinearMap.sub_apply, hz, zero_sub, norm_neg, hΩ] at he
+    rw [_root_.sub_apply, hz, zero_sub, norm_neg, hΩ] at he
     linarith
   · intro hz
-    rw [ContinuousLinearMap.sub_apply, hz, ← dist_eq_norm, dist_comm] at he
+    rw [_root_.sub_apply, hz, ← dist_eq_norm, dist_comm] at he
     linarith
 
 assert_pure_kernel Op

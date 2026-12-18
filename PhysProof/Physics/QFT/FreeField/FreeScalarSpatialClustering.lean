@@ -296,7 +296,7 @@ theorem positive_clustering_control :
   · intro c he
     apply hB
     change inner ℂ v ((B : ScalarFockSpace m hm →L[ℂ] ScalarFockSpace m hm) Ω) = 0
-    rw [he, ContinuousLinearMap.smul_apply, ContinuousLinearMap.id_apply]
+    rw [he, _root_.smul_apply, ContinuousLinearMap.id_apply]
     simpa only [hv, mul_zero] using (inner_smul_right v Ω c)
   · simpa only [hω, mul_zero] using vacuum_factorization m hm (star B) B
 

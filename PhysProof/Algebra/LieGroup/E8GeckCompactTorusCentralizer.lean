@@ -86,7 +86,9 @@ theorem simple_root_scalar (i : base.support) (x : Algebra)
   let α := generators.baseSupp' i
   have hm : generators.e i ∈ rootSpace Cartan α.val := by
     change generators.e i ∈ genWeightSpace Algebra (generators.baseSupp i)
-    exact (mem_genWeightSpace _ _ _).mpr fun h => ⟨1, by simp⟩
+    exact (mem_genWeightSpace _ _ _).mpr fun h => ⟨1, by
+      rw [pow_one, LinearMap.sub_apply, toEnd_apply_apply, LinearMap.smul_apply,
+        Module.End.one_apply, ← generators.baseSupp_apply_smul_e, sub_self]⟩
   let v : rootSpace Cartan α.val := ⟨generators.e i, hm⟩
   have hv : v ≠ 0 := by
     intro hz

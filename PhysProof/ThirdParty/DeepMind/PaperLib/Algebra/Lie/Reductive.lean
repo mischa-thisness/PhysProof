@@ -37,7 +37,7 @@ variable {K L : Type*} [Field K] [LieRing L] [LieAlgebra K L]
 
 theorem LieIdeal.isKilling_killingCompl (I : LieIdeal K L) :
     LieAlgebra.IsKilling K (I.killingCompl) := by
-  refine TauCeti.isKilling_of_killingForm_nondegenerate K I.killingCompl ?_
+  refine (TauCeti.isKilling_iff_killingForm_nondegenerate K I.killingCompl).mpr ?_
   have hc := LieSubmodule.isCompl_toSubmodule.mpr (LieIdeal.isCompl_killingCompl I)
   have hker : LinearMap.ker ((killingForm K L).restrict I.killingCompl.toSubmodule) = ⊥ := by
     rw [LinearMap.BilinForm.ker_restrict_eq_of_codisjoint hc.symm.codisjoint

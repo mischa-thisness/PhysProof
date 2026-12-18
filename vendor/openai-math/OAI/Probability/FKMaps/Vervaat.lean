@@ -1007,7 +1007,9 @@ theorem TendstoInDistribution.aeContinuous_comp {E F ι Ω' : Type*} {Ω : ι �
         (⟨Q.map (g ∘ Z),inferInstance⟩ : ProbabilityMeasure F) := by
       apply Subtype.ext
       exact AEMeasurable.map_map_of_aemeasurable hg.aemeasurable h.aemeasurable_limit
-    simpa only [hn,hz] using hh
+    convert hh using 1
+    · funext n; exact (hn n).symm
+    · exact congrArg 𝓝 hz.symm
 
 theorem CriticalEvenOffspring.iidVervaat_CLT (p : CriticalEvenOffspring)
     {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]

@@ -255,8 +255,8 @@ theorem norm_inner_stepApprox_laplaceKernel_le (E : ProjectionValuedMeasure H)
           laplaceKernel τ (dyadicVal n k) •
             (E.proj (Set.Ico (dyadicVal n k)
               (dyadicVal n k + 1 / (2 : ℝ) ^ n))).toClm v) := by
-      simp only [stepApprox, ContinuousLinearMap.sum_apply,
-        ContinuousLinearMap.smul_apply, dyadicVal]
+      simp only [stepApprox, _root_.sum_apply,
+        _root_.smul_apply, dyadicVal]
       congr 1; ext k; push_cast; ring_nf
     rw [hstep, inner_sum]
     refine Finset.sum_congr rfl fun k _ => ?_
@@ -451,8 +451,8 @@ theorem norm_inner_stepApprox_laplaceKernelC_le (E : ProjectionValuedMeasure H)
           laplaceKernelC τ (dyadicVal n k) •
             (E.proj (Set.Ico (dyadicVal n k)
               (dyadicVal n k + 1 / (2 : ℝ) ^ n))).toClm v) := by
-      simp only [stepApprox, ContinuousLinearMap.sum_apply,
-        ContinuousLinearMap.smul_apply, dyadicVal]
+      simp only [stepApprox, _root_.sum_apply,
+        _root_.smul_apply, dyadicVal]
       congr 1; ext k; push_cast; ring_nf
     rw [hstep, inner_sum]
     refine Finset.sum_congr rfl fun k _ => ?_
@@ -666,8 +666,8 @@ theorem norm_inner_stepApprox_laplaceKernelC_le (E : BorelPVM H)
           laplaceKernelC τ (dyadicValB n k) •
             (E.proj (Set.Ico (dyadicValB n k) (dyadicValB n k + 1 / (2 : ℝ) ^ n))
               measurableSet_Ico).toClm v) := by
-      simp only [stepApprox, ContinuousLinearMap.sum_apply,
-        ContinuousLinearMap.smul_apply, dyadicValB]
+      simp only [stepApprox, _root_.sum_apply,
+        _root_.smul_apply, dyadicValB]
       congr 1; ext k; push_cast; ring_nf
     rw [hstep, inner_sum]
     refine Finset.sum_congr rfl fun k _ => ?_

@@ -32,7 +32,7 @@ local instance : NonUnitalContinuousFunctionalCalculus ℝ
   IsSelfAdjoint.instNonUnitalContinuousFunctionalCalculus
 
 local instance : NonnegSpectrumClass ℝ (CStarMatrix (Fin n) (Fin n) A) :=
-  CStarAlgebra.instNonnegSpectrumClass
+  inferInstance
 
 /-- The normalized sum of the diagonal functionals. -/
 def normalizedMatrixTraceLinear (τ : A →ₚ[ℂ] ℂ) (n : ℕ) [NeZero n] :

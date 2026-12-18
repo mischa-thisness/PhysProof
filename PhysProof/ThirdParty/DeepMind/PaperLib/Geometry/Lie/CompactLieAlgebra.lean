@@ -25,7 +25,7 @@ import TauCeti.Geometry.Lie.Exponential.Circle
 import TauCeti.Geometry.Lie.Exponential.Generation
 import TauCeti.Geometry.Lie.Prod
 import TauCeti.Geometry.Manifold.Instances.PUnit
-import TauCeti.Geometry.Manifold.IsManifold.InteriorChart
+import TauCeti.Geometry.Manifold.IsManifold.Interior.Chart
 
 /-! Compact Lie Group Realization and Adjoint-Invariant Form Characterizations — This module proves Bourbaki's Lie-group characterizations of compact real Lie algebras:. -/
 
@@ -606,11 +606,12 @@ private lemma lieInvariant_imp_Ad_invariant_on_connectedComponentOfOne
     { carrier := {g : G | ∀ x y, B₀ (Ad (I := I) g x) (Ad (I := I) g y) = B₀ x y}
       one_mem' := fun x y ↦ by simp
       mul_mem' := fun {a b} ha hb x y ↦ by
-        simp only [Ad_mul, LieEquiv.trans_apply]; rw [ha, hb]
+        simp only [map_mul, _root_.mul_apply_eq_comp]; rw [ha, hb]
       inv_mem' := fun {a} ha x y ↦ by
         have h := ha (Ad (I := I) a⁻¹ x) (Ad (I := I) a⁻¹ y)
         have hcancel (z : LeftInvariantDerivation I G) : Ad (I := I) a (Ad (I := I) a⁻¹ z) = z := by
-          rw [← LieEquiv.trans_apply, ← Ad_mul, mul_inv_cancel, Ad_one, LieEquiv.refl_apply]
+          rw [← _root_.mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one,
+            _root_.one_apply_eq_self]
         rw [hcancel, hcancel] at h
         exact h.symm }
   have hexp_le : Subgroup.closure (range (lieExp (I := I) (G := G))) ≤ S := by
@@ -656,7 +657,7 @@ private lemma lieInvariant_imp_Ad_invariant_on_connectedComponentOfOne
           ← mulInvariantOneParameterSubgroup_eq_mulInvariantExp_smul,
           ← mulInvariantOneParameterSubgroup_eq_mulInvariantExp_smul,
           ← map_mul, ← ofAdd_add, sub_add_cancel]
-      rw [hexp_add, tangentAd_mul, LieEquiv.trans_apply, LieEquiv.trans_apply]
+      rw [hexp_add, map_mul, _root_.mul_apply_eq_comp, _root_.mul_apply_eq_comp]
     have hconst : f 1 = f 0 :=
       is_const_of_deriv_eq_zero (fun t ↦ (hf_deriv t).differentiableAt)
         (fun t ↦ (hf_deriv t).deriv) 1 0
@@ -672,7 +673,8 @@ private lemma lieInvariant_imp_Ad_invariant_on_connectedComponentOfOne
     have hf0 : f 0 = B₀ x y := by
       change B₀ (e.symm (tangentAd (I := I) (mulInvariantExp ((0 : ℝ) • e X)) (e x)))
         (e.symm (tangentAd (I := I) (mulInvariantExp ((0 : ℝ) • e X)) (e y))) = _
-      rw [zero_smul, mulInvariantExp_zero, tangentAd_one, LieEquiv.refl_apply, LieEquiv.refl_apply,
+      rw [zero_smul, mulInvariantExp_zero, map_one, _root_.one_apply_eq_self,
+        _root_.one_apply_eq_self,
         e.symm_apply_apply, e.symm_apply_apply]
     exact hf1.symm.trans (hconst.trans hf0)
   rw [closure_range_lieExp_eq_connectedComponentOfOne (I := I) (G := G)] at hexp_le
@@ -733,7 +735,7 @@ theorem isCompact_lieAlgebra_iff_exists_definite_symm_Ad_invariant
         have hinv_mem : (a⁻¹ * b)⁻¹ ∈ Subgroup.connectedComponentOfOne G :=
           (Subgroup.connectedComponentOfOne G).inv_mem hmem
         have hb_inv : b⁻¹ = (a⁻¹ * b)⁻¹ * a⁻¹ := by group
-        rw [hb_inv, Ad_mul, LieEquiv.trans_apply, LieEquiv.trans_apply, hG₀ _ hinv_mem]
+        rw [hb_inv, map_mul, _root_.mul_apply_eq_comp, _root_.mul_apply_eq_comp, hG₀ _ hinv_mem]
   let B : LinearMap.BilinForm ℝ L := ∑ q : G ⧸ Subgroup.connectedComponentOfOne G, term q
   have hB_apply (x y : L) : B x y = ∑ q, term q x y := by
     simp [B, LinearMap.sum_apply]
@@ -752,7 +754,7 @@ theorem isCompact_lieAlgebra_iff_exists_definite_symm_Ad_invariant
       · exact (hpos₀' _ hgx).le
     have hone_pos : 0 < term (1 : G ⧸ Subgroup.connectedComponentOfOne G) x x := by
       change 0 < B₀ (Ad (I := I) (1 : G)⁻¹ x) (Ad (I := I) (1 : G)⁻¹ x)
-      simp only [inv_one, Ad_one, LieEquiv.refl_apply]
+      simp only [inv_one, map_one, _root_.one_apply_eq_self]
       exact hpos₀' x hx
     exact Finset.sum_pos' (fun q _ ↦ hnonneg q) ⟨1, Finset.mem_univ 1, hone_pos⟩
   have hAd : ∀ (g : G) (x y : L), B (Ad (I := I) g x) (Ad (I := I) g y) = B x y := fun g x y ↦ by
@@ -767,8 +769,8 @@ theorem isCompact_lieAlgebra_iff_exists_definite_symm_Ad_invariant
         (Ad (I := I) (g * h)⁻¹ (Ad (I := I) g y)) =
       B₀ (Ad (I := I) h⁻¹ x) (Ad (I := I) h⁻¹ y)
     have hcancel (z : L) : Ad (I := I) g⁻¹ (Ad (I := I) g z) = z := by
-      rw [← LieEquiv.trans_apply, ← Ad_mul, inv_mul_cancel, Ad_one, LieEquiv.refl_apply]
-    rw [mul_inv_rev, Ad_mul, LieEquiv.trans_apply, LieEquiv.trans_apply, hcancel, hcancel]
+      rw [← _root_.mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, _root_.one_apply_eq_self]
+    rw [mul_inv_rev, map_mul, _root_.mul_apply_eq_comp, _root_.mul_apply_eq_comp, hcancel, hcancel]
   exact ⟨B, hsymm, Or.inl hpos, hAd⟩
 
 end AdInvariantForm

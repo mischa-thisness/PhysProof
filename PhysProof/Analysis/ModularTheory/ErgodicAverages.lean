@@ -61,7 +61,7 @@ lemma norm_sigma (S : StandardModularData H) (t : ℝ) (a : H →L[ℂ] H) :
   have hle (r : ℝ) (b : H →L[ℂ] H) : ‖S.sigma r b‖ ≤ ‖b‖ := by
     apply ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _)
     intro v
-    simp only [sigma, ContinuousLinearMap.mul_apply, S.D.norm_unitary_apply]
+    simp only [sigma, _root_.mul_apply_eq_comp, S.D.norm_unitary_apply]
     simpa only [S.D.norm_unitary_apply] using b.le_opNorm (S.D.unitary (-r) v)
   apply le_antisymm (hle t a)
   simpa only [← S.sigma_add_time, neg_add_cancel, S.sigma_zero] using hle (-t) (S.sigma t a)
@@ -127,7 +127,7 @@ lemma convex_bounded_orbit (M : VonNeumannAlgebra H) (xi : H) (C : ℝ) :
       _ ≤ r * C + q * C := add_le_add (mul_le_mul_of_nonneg_left han hr)
         (mul_le_mul_of_nonneg_left hbn hq)
       _ = C := by rw [← add_mul, hrq, one_mul]
-  · simp [ContinuousLinearMap.smul_apply]
+  · simp [_root_.smul_apply]
 
 lemma small_on_separating_controls_vector (M : VonNeumannAlgebra H) (xi : H)
     (hsep : ∀ a : H →L[ℂ] H, a ∈ M → a xi = 0 → a = 0)

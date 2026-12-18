@@ -1,8 +1,12 @@
-import Lean.Elab.Command
-import Lean.Util.CollectAxioms
-import PhysProof.Util.ProjectScope
+module
+
+public meta import Lean.Elab.Command
+public meta import Lean.Util.CollectAxioms
+public meta import PhysProof.Util.ProjectScope
 
 /-! Native Axiom Count Gate — Build-gated command pinning the count of compiler-generated native-evaluation axioms per declaration. -/
+
+public meta section
 
 open Lean Elab Command
 
@@ -54,3 +58,5 @@ elab "assert_native_axiom_count " n:ident " = " k:num : command => do
     throwError
       "assert_native_axiom_count failed: '{name}' has {native.length} generated \
        native axiom(s), pinned {k.getNat}."
+
+end

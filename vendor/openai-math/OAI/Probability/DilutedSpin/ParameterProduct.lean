@@ -28,7 +28,7 @@ theorem measurePreserving_parameter_refresh {ι : Type*} [DecidableEq ι]
       fun_prop
   refine ⟨hm,Measure.eq_infinitePi μ ?_⟩
   intro s t ht
-  rw [Measure.map_apply hm (MeasurableSet.pi s.countable_toSet (fun j _ => ht j))]
+  rw [Measure.map_apply hm (MeasurableSet.pi s.countable_toSet (fun j hj => ht j hj))]
   have he : (fun z : (ι → ℝ) × ℝ => Function.update z.1 i z.2) ⁻¹' ((s : Set ι).pi t) =
       ((s.erase i : Set ι).pi t) ×ˢ (if i ∈ s then t i else Set.univ) := by
     ext z
@@ -46,7 +46,7 @@ theorem measurePreserving_parameter_refresh {ι : Type*} [DecidableEq ι]
       · subst j
         simpa [hj] using hi
       · simpa [Function.update_of_ne h] using hz j ⟨h,hj⟩
-  rw [he,Measure.prod_prod,Measure.infinitePi_pi μ (fun j _ => ht j)]
+  rw [he,Measure.prod_prod,Measure.infinitePi_pi μ (fun j hj => ht j (Finset.mem_of_mem_erase hj))]
   by_cases hi : i ∈ s
   · rw [ite_eq_left hi]
     exact Finset.prod_erase_mul _ _ hi

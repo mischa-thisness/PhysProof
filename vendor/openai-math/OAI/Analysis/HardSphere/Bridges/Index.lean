@@ -103,7 +103,7 @@ lemma norm_level_le (n : ℕ) (ω : Noise) {M : ℝ} (hM : 0 ≤ M)
 def moment : ℝ≥0∞ := (eLpNorm (id : ℝ → ℝ) 4 (gaussianReal 0 1)) ^ 4
 
 lemma moment_ne_top : moment ≠ ∞ := by
-  exact ENNReal.pow_ne_top (memLp_id_gaussianReal' (μ := 0) (v := 1) 4 (by norm_num)).ne
+  exact ENNReal.pow_ne_top (memLp_id_gaussianReal' (μ := 0) (v := 1) 4 (by norm_num)).eLpNorm_ne_top
 
 lemma coordinate_tail (i : Index) {a : ℝ} (ha : 0 < a) :
     law {ω | a ≤ |ω i|} ≤ (ENNReal.ofReal a)⁻¹ ^ (4 : ℕ) * moment := by

@@ -40,10 +40,9 @@ def grothendieckFamilyLinear (ω : Ultrafilter ℕ) (T : B →L[ℂ] H) :
     exact (T.le_opNorm _).trans (mul_le_mul_of_nonneg_left
       (lp.norm_apply_le_norm ENNReal.top_ne_zero X i) (norm_nonneg T))⟩⟩ :
         lp (fun _ : ℕ => H) ∞)
-  map_add' X Y := by apply Subtype.ext; funext i; exact map_add T _ _
-  map_smul' c X := by apply Subtype.ext; funext i; exact map_smul T _ _
+  map_add' X Y := by apply lp.ext; funext i; exact map_add T _ _
+  map_smul' c X := by apply lp.ext; funext i; exact map_smul T _ _
 
-omit [Nontrivial B] in
 @[simp] theorem grothendieckFamilyLinear_apply (ω : Ultrafilter ℕ) (T : B →L[ℂ] H)
     (X : lp (fun _ : ℕ => B) ∞) (i : ℕ) :
     UltraPreHilbert.family ω (grothendieckFamilyLinear ω T X) i = T (X i) := rfl
@@ -90,7 +89,7 @@ def grothendieckUnitaryFamily (u : ℕ → unitary B) : unitary (lp (fun _ : ℕ
   ⟨⟨fun i => u i, memℓp_infty ⟨1, by
     rintro _ ⟨i, rfl⟩
     exact (CStarRing.norm_coe_unitary (u i)).le⟩⟩, by
-      constructor <;> apply Subtype.ext <;> funext i
+      constructor <;> apply lp.ext <;> funext i
       · exact Unitary.star_mul_self_of_mem (u i).prop
       · exact Unitary.mul_star_self_of_mem (u i).prop⟩
 

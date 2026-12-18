@@ -53,7 +53,7 @@ theorem exists_orthogonal_projection_sum (e : StrongDual ℂ X ≃ₗᵢ⋆[ℂ]
     intro s t hst
     exact Finset.sum_le_sum_of_subset_of_nonneg hst (fun i _ _ => (hp i).nonneg)
   obtain ⟨P, _, hlub, ht⟩ := HochschildSakai.exists_monotone_predual_limit e f hfm
-    1 zero_le_one (fun s => (hf s).norm_le _)
+    1 zero_le_one (fun s => (hf s).norm_le)
   have hfixed (s : Finset I) : f s * P = f s := by
     have hm := HochschildSakai.predual_tendsto_mul_left e (f s) ht
     have heq : (fun t => f s * f t) =ᶠ[atTop] (fun _ => f s) := by

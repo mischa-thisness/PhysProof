@@ -280,7 +280,7 @@ lemma centered_square_form_good {X : ℕ → Ω → ℝ} {c : ℝ≥0} (n : ℕ)
     (scaleLength (Nat.clog 8 (n + 1)) j) (scaleLength_pos _ _) u hu hnorm
     (scaleEnergy_pos _ _) hh (by positivity) heσ (by exact_mod_cast hsize)
     (fun r hr b _ hb k hk => good_scale_prefix hh hω hj hr hb hk)
-  exact selected_scale_form_bound hj he0 ((scaleEnergy_pos _ _).le.trans hs) hh c.prop
+  exact selected_scale_form_bound hj he0 ((scaleEnergy_pos _ _).le.trans hs) hh c.val_nonneg
     heσ (hσ.trans (by linarith)) hscale
 
 omit [MeasurableSpace Ω] in
@@ -302,7 +302,7 @@ lemma centered_product_form_good {X : ℕ → Ω → ℝ} {c : ℝ≥0} (n : ℕ
     (scaleLength (Nat.clog 8 (n + 1)) j) (scaleLength_pos _ _) u hu hnorm
     (scaleEnergy_pos _ _) hh (by positivity) heσ (by exact_mod_cast hsize)
     (fun r hr b _ hb k hk => good_scale_prefix hh hω hj hr hb hk)
-  exact selected_scale_form_bound hj he0 ((scaleEnergy_pos _ _).le.trans hs) hh c.prop
+  exact selected_scale_form_bound hj he0 ((scaleEnergy_pos _ _).le.trans hs) hh c.val_nonneg
     heσ (hσ.trans (by linarith)) hscale
 
 end

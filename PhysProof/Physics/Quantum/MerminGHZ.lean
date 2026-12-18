@@ -239,7 +239,7 @@ theorem four_le_norm_merminOp : (4 : ℝ) ≤ ‖merminOp‖ := by
     rw [norm_pos_iff]
     simpa [WithLp.toLp_eq_zero] using hne
   have key := merminOp.l2_opNorm_mulVec (WithLp.toLp 2 ghzState)
-  simp only [mermin_ghz_value, map_smul, norm_smul, Complex.norm_ofNat,
+  simp only [mermin_ghz_value, WithLp.toLp_smul, map_smul, norm_smul, Complex.norm_ofNat,
     PiLp.coe_symm_continuousLinearEquiv] at key
   exact le_of_mul_le_mul_right key hvpos
 

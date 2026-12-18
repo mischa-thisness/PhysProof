@@ -960,7 +960,7 @@ theorem IsHermitian.posPartTrace_fin_two {A : Matrix (Fin 2) (Fin 2) 𝕜} (hA :
   have hsum_eig : posPartTrace A = max 0 hA.maxEigenvalue + max 0 hA.minEigenvalue := by
     rw [hA.posPartTrace_eq_sum_eigenvalues,
       ← Equiv.sum_comp (Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card (Fin 2))))]
-    simp only [hA.eigenvalues_apply_equivOfCardEq]
+    simp only [IsHermitian.eigenvalues, Equiv.symm_apply_apply]
     rw [← Equiv.sum_comp (finCongr (Fintype.card_fin 2)).symm, Fin.sum_univ_two,
       IsHermitian.maxEigenvalue_def, IsHermitian.minEigenvalue_eq_eigenvalues₀_last,
       finTwo_card_symm_zero, finTwo_card_symm_one, max_comm (hA.eigenvalues₀ _) 0,

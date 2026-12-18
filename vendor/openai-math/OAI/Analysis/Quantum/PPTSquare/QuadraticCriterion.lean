@@ -24,7 +24,7 @@ lemma symExponent_injective : Function.Injective symExponent := by
   intro a b h
   apply hi
   funext i
-  simpa only [symExponent, Finsupp.add_apply, Finsupp.single_apply] using
+  simpa only [symExponent, Finsupp.add_apply, Finsupp.single_apply, eq_comm] using
     congrArg (fun f : Fin 4 →₀ ℕ => f i) h
 
 lemma symExponent_degree (t : Fin 10) : (symExponent t).degree = 2 := by
@@ -126,7 +126,8 @@ lemma range_mul_self_conjTranspose (Q : Matrix n m ℂ) :
   · rintro x ⟨w, rfl⟩
     refine ⟨Qᴴ.mulVec w, ?_⟩
     exact Matrix.mulVec_mulVec w Q Qᴴ
-  · exact Matrix.rank_self_mul_conjTranspose Q
+  · rw [Matrix.finrank_range_mulVecLin, Matrix.finrank_range_mulVecLin]
+    exact Matrix.rank_self_mul_conjTranspose Q
 
 def concatenate (C : p → Matrix n m ℂ) : Matrix n (p × m) ℂ :=
   Matrix.of fun a t => C t.1 a t.2

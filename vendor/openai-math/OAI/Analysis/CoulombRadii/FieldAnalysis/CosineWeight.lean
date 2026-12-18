@@ -66,7 +66,9 @@ lemma fourier_pair_cosine {b : ℝ} (_hb : 0 < b) (n : ℤ) (x : ℝ) :
     fourier (-n) (x : AddCircle (b - -b)) +
       fourier (-n) ((-x : ℝ) : AddCircle (b - -b)) =
       2 * cosineMode b n.natAbs x := by
-  rw [fourier_coe_apply, fourier_coe_apply]
+  change AddCircle.fourier (-n) (x : AddCircle (b - -b)) +
+    AddCircle.fourier (-n) ((-x : ℝ) : AddCircle (b - -b)) = 2 * cosineMode b n.natAbs x
+  rw [AddCircle.fourier_coe_apply, AddCircle.fourier_coe_apply]
   have h1 : (2 : ℂ) * Real.pi * Complex.I * (-n) * x / (b - -b) =
       ((-((n : ℝ) * Real.pi * x / b) : ℝ) : ℂ) * Complex.I := by
     push_cast
@@ -85,8 +87,10 @@ lemma fourierOn_evenOnSegment {b : ℝ} {f : ℝ → ℂ} (hb : 0 < b)
     (hf : MemLp f 2 (volume.restrict (Ioc 0 b))) (n : ℤ) :
     fourierCoeffOn (by linarith : -b < b) (evenOnSegment b f) n =
       (1 / b : ℝ) • ∫ x in (0 : ℝ)..b, cosineMode b n.natAbs x * f x := by
-  rw [fourierCoeffOn_eq_integral]
+  change AddCircle.fourierCoeffOn (by linarith : -b < b) (evenOnSegment b f) n = _
+  rw [AddCircle.fourierCoeffOn_eq_integral]
   simp only [smul_eq_mul]
+  change (1 / (b - -b) : ℝ) • ∫ x in (-b)..b, fourier (-n) (x : AddCircle (b - -b)) * evenOnSegment b f x = _
   rw [integral_evenOnSegment hb hf
     (fun x => fourier (-n) (x : AddCircle (b - -b))) (by fun_prop)]
   simp_rw [fourier_pair_cosine hb, mul_assoc]

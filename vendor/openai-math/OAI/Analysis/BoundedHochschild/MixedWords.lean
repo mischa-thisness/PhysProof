@@ -52,7 +52,7 @@ lemma wordProduct_append {J : Type*} (ρ : J → M) (l r : List (J × M)) :
 lemma norm_wordProduct_le_one {J : Type*} (ρ : J → M) (hρ : ∀ k, ‖ρ k‖ ≤ 1)
     (l : List (J × M)) (hl : ∀ ka ∈ l, ‖ka.2‖ ≤ 1) : ‖wordProduct ρ l‖ ≤ 1 := by
   induction l with
-  | nil => exact IsStarProjection.norm_le (1 : M) (IsStarProjection.one M)
+  | nil => exact (IsStarProjection.one M).norm_le
   | cons ka l ih =>
     rcases ka with ⟨k,a⟩
     have ha := hl (k,a) (List.mem_cons_self ..)
@@ -65,7 +65,7 @@ def wordCoeff : Option I → M | none => 1 | some i => F i
 @[simp] lemma wordCoeff_some (i : I) : wordCoeff F (some i)=F i := rfl
 lemma norm_wordCoeff (hF : ∀ i, ‖F i‖ ≤ 1) (a : Option I) : ‖wordCoeff F a‖ ≤ 1 := by
   cases a with
-  | none => exact IsStarProjection.norm_le (1 : M) (IsStarProjection.one M)
+  | none => exact (IsStarProjection.one M).norm_le
   | some i => exact hF i
 abbrev WordAtom (I : Type*) (K : ℕ) := (Bool × Fin K) × Option I
 abbrev BoundedWord (I : Type*) (K N : ℕ) := Option I × {l : List (WordAtom I K) // l.length ≤ N}

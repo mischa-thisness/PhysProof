@@ -47,7 +47,7 @@ theorem norm_centeredCovariance_le :
   calc
     _ ≤ (Fintype.card α : ℝ)⁻¹ * 1 :=
       mul_le_mul_of_nonneg_left
-        (IsStarProjection.norm_le _ centeredLabelProjection_isStarProjection) (by positivity)
+        centeredLabelProjection_isStarProjection.norm_le (by positivity)
     _ = _ := mul_one _
 
 /-- An operator row whose Gram matrix is the centered covariance has the

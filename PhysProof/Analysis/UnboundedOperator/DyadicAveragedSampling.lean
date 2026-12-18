@@ -155,8 +155,7 @@ theorem offsetApprox_pointPVM_zero (f : ℝ → ℂ) (α : ℝ) (n : ℕ) (hn : 
     (offsetApprox (pointPVM 0) f α n) 1 = f (α / (2 : ℝ) ^ n) := by
   have hZ : (((2 : ℕ) ^ n : ℕ) : ℤ) = (2 : ℤ) ^ n := by push_cast; ring
   have hN : (((2 : ℕ) ^ n : ℕ) : ℝ) = (2 : ℝ) ^ n := by push_cast; ring
-  simp only [offsetApprox, ContinuousLinearMap.coe_sum', Finset.sum_apply,
-    ContinuousLinearMap.coe_smul', Pi.smul_apply, hZ, hN]
+  simp only [offsetApprox, _root_.sum_apply, _root_.smul_apply, hZ, hN]
   rw [pointPVM_zero_cell_sum (fun k => f ((((-(n : ℤ) * (2 : ℤ) ^ n + (k : ℤ) : ℤ) : ℝ)
     / (2 : ℝ) ^ n) + α / (2 : ℝ) ^ n)) n hn]
   congr 1
@@ -259,8 +258,7 @@ theorem onePointApprox_pointPVM_zero (f : ℝ → ℂ) (samp : ℕ → ℤ → �
     (onePointApprox (pointPVM 0) f samp n) 1 = f (samp n 0) := by
   have hZ : (((2 : ℕ) ^ n : ℕ) : ℤ) = (2 : ℤ) ^ n := by push_cast; ring
   have hN : (((2 : ℕ) ^ n : ℕ) : ℝ) = (2 : ℝ) ^ n := by push_cast; ring
-  simp only [onePointApprox, ContinuousLinearMap.coe_sum', Finset.sum_apply,
-    ContinuousLinearMap.coe_smul', Pi.smul_apply, hZ, hN]
+  simp only [onePointApprox, _root_.sum_apply, _root_.smul_apply, hZ, hN]
   rw [pointPVM_zero_cell_sum (fun k => f (samp n (-(n : ℤ) * (2 : ℤ) ^ n + (k : ℤ)))) n hn]
   congr 2
   push_cast
@@ -386,8 +384,7 @@ theorem lebesgueAvgApprox_pointPVM_zero (f : ℝ → ℂ) (n : ℕ) (hn : 1 ≤ 
   have hZ : (((2 : ℕ) ^ n : ℕ) : ℤ) = (2 : ℤ) ^ n := by push_cast; ring
   have hN : (((2 : ℕ) ^ n : ℕ) : ℝ) = (2 : ℝ) ^ n := by push_cast; ring
   have hC : (((2 : ℕ) ^ n : ℕ) : ℂ) = (2 : ℂ) ^ n := by push_cast; ring
-  simp only [lebesgueAvgApprox, ContinuousLinearMap.coe_sum', Finset.sum_apply,
-    ContinuousLinearMap.coe_smul', Pi.smul_apply, hZ, hN, hC]
+  simp only [lebesgueAvgApprox, _root_.sum_apply, _root_.smul_apply, hZ, hN, hC]
   rw [pointPVM_zero_cell_sum (fun k => (2 : ℂ) ^ n *
     ∫ s in Ico ((((-(n : ℤ) * (2 : ℤ) ^ n + (k : ℤ) : ℤ) : ℝ) / (2 : ℝ) ^ n))
       ((((-(n : ℤ) * (2 : ℤ) ^ n + (k : ℤ) : ℤ) : ℝ) / (2 : ℝ) ^ n)

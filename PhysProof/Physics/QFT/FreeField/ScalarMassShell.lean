@@ -482,7 +482,7 @@ theorem massShellRestrictionFn_memLp (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4)
   have heq : ⇑g = massShellRestrictionFn m hm f := by
     ext p; exact massShellRestrictionSchwartz_eq m hm f p
   rw [← heq]
-  exact g.memLp 2 (massShellMeasure m hm)
+  exact g.memLp 2 (by norm_num) (massShellMeasure m hm)
 
 noncomputable def massShellRestriction (m : ℝ) (hm : 0 < m)
     (f : SchwartzSpace4) :

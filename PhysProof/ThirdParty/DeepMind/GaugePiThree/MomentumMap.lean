@@ -26,7 +26,8 @@ public import TauCeti.Geometry.Lie.Exponential.Circle
 public import TauCeti.Geometry.Manifold.Boundary.Restriction
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Stokes
 public import TauCeti.Geometry.Manifold.Orientation.ClosedBall
-public import TauCeti.Geometry.Manifold.Riemannian.HodgeStar
+public import TauCeti.Geometry.Manifold.Riemannian.HodgeStar.Basic
+public import TauCeti.Geometry.Manifold.Riemannian.HodgeStar.Pairing
 public import TauCeti.Geometry.Symplectic.Complex.Line
 public import TauCeti.Geometry.Symplectic.Hamiltonian.EquivariantMomentMap.Basic
 public import TauCeti.Geometry.Symplectic.Hamiltonian.EquivariantMomentMap.Linear

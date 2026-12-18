@@ -384,7 +384,7 @@ theorem offDiagOp_add (E : ProjectionValuedMeasure H) (f g : ℝ → ℂ)
       offDiagOp E f hf_bdd hf_meas + offDiagOp E g hg_bdd hg_meas := by
   ext y
   refine ext_inner_left ℂ fun x => ?_
-  rw [ContinuousLinearMap.add_apply, inner_add_right, offDiagOp_inner, offDiagOp_inner,
+  rw [_root_.add_apply, inner_add_right, offDiagOp_inner, offDiagOp_inner,
     offDiagOp_inner]
   exact offDiagIntegral_add_of_bounded E f g x y hf_meas hg_meas hf_bdd.choose_spec
     hg_bdd.choose_spec
@@ -395,7 +395,7 @@ theorem offDiagOp_smul (E : ProjectionValuedMeasure H) (c : ℂ) (f : ℝ → �
     offDiagOp E (fun t => c • f t) hcf_bdd hcf_meas = c • offDiagOp E f hf_bdd hf_meas := by
   ext y
   refine ext_inner_left ℂ fun x => ?_
-  rw [ContinuousLinearMap.smul_apply, inner_smul_right, offDiagOp_inner, offDiagOp_inner,
+  rw [_root_.smul_apply, inner_smul_right, offDiagOp_inner, offDiagOp_inner,
     offDiagIntegral_smul, smul_eq_mul]
 
 theorem offDiagOp_adjoint (E : ProjectionValuedMeasure H) (f : ℝ → ℂ)

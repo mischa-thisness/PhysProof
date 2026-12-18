@@ -82,7 +82,7 @@ def diag (a : H →L[ℂ] H) : HilbertPair H →L[ℂ] HilbertPair H :=
 omit [CompleteSpace H] in
 @[simp] lemma diag_pair (a : H →L[ℂ] H) (x y : H) :
     diag a (pair x y) = pair (a x) (a y) := by
-  simp only [diag, ContinuousLinearMap.add_apply, ContinuousLinearMap.comp_apply, inl_apply, inr_apply]
+  simp only [diag, _root_.add_apply, ContinuousLinearMap.comp_apply, inl_apply, inr_apply]
   change pair (a x) 0 + pair 0 (a y) = pair (a x) (a y)
   rw [← pair_add, add_zero, zero_add]
 
@@ -162,7 +162,7 @@ lemma orbitGraph_invariant (M : VonNeumannAlgebra H) (xi z : H) (eps : ℝ)
   rintro x ⟨b,rfl⟩
   refine ⟨⟨a*(b : H →L[ℂ] H), mul_mem ha b.property⟩, ?_⟩
   change HilbertPair.pair _ _ = HilbertPair.diag a (HilbertPair.pair _ _)
-  simp only [HilbertPair.diag_pair, ContinuousLinearMap.mul_apply, map_smul]
+  simp only [HilbertPair.diag_pair, _root_.mul_apply_eq_comp, map_smul]
 
 lemma projection_commute_of_invariant {E : Type uE} [NormedAddCommGroup E]
     [InnerProductSpace ℂ E] [CompleteSpace E] (G : Submodule ℂ E)
@@ -208,7 +208,7 @@ lemma orbitGraph_block_mem (M : VonNeumannAlgebra H) (xi z : H) (eps : ℝ)
   have he' := congrArg
     (fun x : HilbertPair H => (if i then WithLp.sndL 2 ℂ H H else WithLp.fstL 2 ℂ H H) x) he
   cases i <;> cases j <;>
-    simpa only [Bool.false_eq_true, ↓reduceIte, ContinuousLinearMap.mul_apply,
+    simpa only [Bool.false_eq_true, ↓reduceIte, _root_.mul_apply_eq_comp,
       ContinuousLinearMap.comp_apply, HilbertPair.inl_apply, HilbertPair.inr_apply,
       HilbertPair.diag_pair, HilbertPair.fst_diag, HilbertPair.snd_diag, map_zero] using he'.symm
 
@@ -319,9 +319,9 @@ lemma graphBlock_offdiag_xi (M : VonNeumannAlgebra H) (xi z : H) (eps : ℝ)
         (eps:ℂ) • graphBlock M xi z eps false false z := by
   let G := orbitGraph M xi z eps
   have hc : HilbertPair.pair xi ((eps:ℂ) • z) ∈ G := by
-    simpa only [ContinuousLinearMap.one_apply] using orbitGraph_core_mem M xi z eps 1 (one_mem _)
+    simpa only [_root_.one_apply_eq_self] using orbitGraph_core_mem M xi z eps 1 (one_mem _)
   have ho : HilbertPair.pair (-(eps:ℂ) • z) xi ∈ Gᗮ := by
-    simpa only [ContinuousLinearMap.one_apply] using orbitGraph_rot_mem_orthogonal M xi z eps hz 1 (one_mem _)
+    simpa only [_root_.one_apply_eq_self] using orbitGraph_rot_mem_orthogonal M xi z eps hz 1 (one_mem _)
   have hc' := congrArg (WithLp.sndL 2 ℂ H H) (G.starProjection_eq_self_iff.mpr hc)
   have ho' := congrArg (WithLp.fstL 2 ℂ H H) (G.starProjection_apply_eq_zero_iff.mpr ho)
   rw [HilbertPair.pair_eq_inl_add_inr] at hc' ho'
@@ -356,7 +356,7 @@ lemma graphApproximant_xi (M : VonNeumannAlgebra H) (xi z : H) (eps : ℝ) (heps
     graphApproximant M xi z eps xi = (1/2:ℂ) •
       (z-graphBlock M xi z eps true true z + graphBlock M xi z eps false false z) := by
   rcases graphBlock_offdiag_xi M xi z eps hz with ⟨h1,h2⟩
-  simp only [graphApproximant, ContinuousLinearMap.smul_apply, ContinuousLinearMap.add_apply, h1,h2, ← smul_add, smul_smul]
+  simp only [graphApproximant, _root_.smul_apply, _root_.add_apply, h1,h2, ← smul_add, smul_smul]
   congr 1
   have he : (eps:ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr heps
   push_cast

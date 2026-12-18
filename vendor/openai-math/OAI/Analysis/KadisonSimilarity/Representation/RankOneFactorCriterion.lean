@@ -49,8 +49,8 @@ theorem scalar_of_commutes_dense_rankOne {ι : Type*} (d : ι → H)
   apply scalar_of_commutes_rankOne T
   have hr : Continuous (fun q : H × H => InnerProductSpace.rankOne ℂ q.1 q.2) := by
     change Continuous (fun q : H × H =>
-      (ContinuousLinearMap.smulRightL ℂ H H (innerSL ℂ q.2)) q.1)
-    exact ((ContinuousLinearMap.smulRightL ℂ H H).continuous.comp
+      (ContinuousLinearMap.smulRightL ℂ ℂ ℂ H H (innerSL ℂ q.2)) q.1)
+    exact ((ContinuousLinearMap.smulRightL ℂ ℂ ℂ H H).continuous.comp
       ((innerSL ℂ).continuous.comp continuous_snd)).clm_apply continuous_fst
   have hc : IsClosed {q : H × H |
       T * InnerProductSpace.rankOne ℂ q.1 q.2 =

@@ -91,7 +91,7 @@ theorem chartOneForm_manifoldSpatialDifferential {f : ℝ × M → ℝ}
   have hd := hj.hasFDerivAt.comp p.2 ha
   have hdm : HasFDerivAt (fun y => f (p.1,(extChartAt 𝓘(ℝ,E) c).symm y))
       (chartOneForm (manifoldSpatialDifferential f p.1) c p.2) p.2 := by
-    rw [chartOneForm,chartDifferential_inverse hp]
+    unfold chartOneForm; dsimp only; rw [chartDifferential_inverse hp]
     exact hasMFDerivAt_iff_hasFDerivAt.mp hm
   have hdj : HasFDerivAt (fun y => f (p.1,(extChartAt 𝓘(ℝ,E) c).symm y))
       (spatialDifferential (manifoldPotentialChart f c) p) p.2 := by

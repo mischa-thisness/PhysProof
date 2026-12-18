@@ -22,7 +22,7 @@ import TauCeti.Analysis.Complex.Conformal.Reflection.Basic
 import TauCeti.Analysis.Complex.DivisorFactorization
 import TauCeti.Analysis.Convex.SimplyConnected
 import TauCeti.Analysis.Meromorphic.Divisor
-import TauCeti.NumberTheory.LSeries.RiemannZeta
+import TauCeti.NumberTheory.LSeries.RiemannZeta.Basic
 
 /-! Finite-Blaschke Factorization of the Completed Riemann Zeta Function — This module establishes:. -/
 

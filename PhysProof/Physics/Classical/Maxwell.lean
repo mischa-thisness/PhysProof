@@ -249,7 +249,7 @@ theorem maxwell_gauge_invariance (A : ElectromagneticPotential)
     fderiv_add ((hAcomp μ).differentiable (by decide) |>.differentiableAt)
       (hg_diff μ).differentiableAt
   rw [key_ν, key_μ]
-  simp only [ContinuousLinearMap.add_apply]
+  simp only [_root_.add_apply]
   have clm_key : ∀ (v w : Fin 4 → ℝ),
       fderiv ℝ (fun z => fderiv ℝ χ z v) x w =
       fderiv ℝ (fderiv ℝ χ) x w v := by

@@ -296,7 +296,7 @@ theorem norm_stepApprox_le (E : ProjectionValuedMeasure H)
       let ik := (-(n : ℤ) * (2 : ℤ)^n + k : ℤ)
       let val := (ik : ℝ) / (2 : ℝ)^n
       f val • (E.proj (Ico val (val + 1/(2 : ℝ)^n))).toClm x) := by
-    simp only [stepApprox, ContinuousLinearMap.sum_apply, ContinuousLinearMap.smul_apply]
+    simp only [stepApprox, _root_.sum_apply, _root_.smul_apply]
     congr 1; ext k; push_cast; ring_nf
   rw [happly]
   set S := Finset.range (2 * n * 2^n)
@@ -1793,7 +1793,7 @@ theorem pvmBorelOp_add (E : ProjectionValuedMeasure H) (f g : ℝ → ℂ) {Cf C
   ext y
   refine ext_inner_left ℂ (fun x => ?_)
   rw [inner_pvmBorelOp, offDiagIntegral_add_of_bounded E f g x y hmf hmg hbf hbg,
-      ContinuousLinearMap.add_apply, inner_add_right, inner_pvmBorelOp, inner_pvmBorelOp]
+      _root_.add_apply, inner_add_right, inner_pvmBorelOp, inner_pvmBorelOp]
 
 theorem pvmBorelOp_const_smul (E : ProjectionValuedMeasure H) (c : ℂ) (f : ℝ → ℂ)
     {C Cs : ℝ} (hm : Measurable f) (hb : ∀ t, ‖f t‖ ≤ C)
@@ -1801,7 +1801,7 @@ theorem pvmBorelOp_const_smul (E : ProjectionValuedMeasure H) (c : ℂ) (f : ℝ
     pvmBorelOp E (fun t => c • f t) hms hbs = c • pvmBorelOp E f hm hb := by
   ext y
   refine ext_inner_left ℂ (fun x => ?_)
-  rw [inner_pvmBorelOp, ContinuousLinearMap.smul_apply, inner_smul_right,
+  rw [inner_pvmBorelOp, _root_.smul_apply, inner_smul_right,
       inner_pvmBorelOp, offDiagIntegral_smul, smul_eq_mul]
 
 theorem scalarPVMMeasure_proj (E : ProjectionValuedMeasure H) {S : Set ℝ}
@@ -1836,19 +1836,19 @@ theorem pvmBorelOp_proj_sandwich (E : ProjectionValuedMeasure H) (g : ℝ → �
       have h1 : @inner ℂ H _ (A x) x
           = @inner ℂ H _ ((pvmBorelOp E g hm hb) ((E.proj S).toClm x)) ((E.proj S).toClm x) := by
         rw [hA]
-        simp only [ContinuousLinearMap.coe_comp', Function.comp_apply]
+        simp only [ContinuousLinearMap.coe_comp, Function.comp_apply]
         rw [(E.proj S).self_adjoint]
       rw [h1, ← inner_conj_symm, inner_pvmBorelOp_self,
           scalarPVMMeasure_proj E hS x, ← integral_indicator hS]
     have hBx : @inner ℂ H _ (B x) x
         = (starRingEnd ℂ) (∫ t, S.indicator g t ∂(scalarPVMMeasure E x)) := by
       rw [hB, ← inner_conj_symm, inner_pvmBorelOp_self, indicator_mul_eq]
-    rw [ContinuousLinearMap.sub_apply, inner_sub_left, hAx, hBx, sub_self]
+    rw [_root_.sub_apply, inner_sub_left, hAx, hBx, sub_self]
   have hlin := (inner_map_self_eq_zero ((A - B).toLinearMap)).mp hzero
   have hv : ∀ v : H, (A - B) v = 0 := fun v => LinearMap.ext_iff.mp hlin v
   ext v
   have hvv := hv v
-  rw [ContinuousLinearMap.sub_apply, sub_eq_zero] at hvv
+  rw [_root_.sub_apply, sub_eq_zero] at hvv
   exact hvv
 
 theorem proj_mul_compl (E : ProjectionValuedMeasure H) (S : Set ℝ) (v : H) :
@@ -1856,7 +1856,7 @@ theorem proj_mul_compl (E : ProjectionValuedMeasure H) (S : Set ℝ) (v : H) :
   have h := E.proj_inter S Sᶜ
   rw [Set.inter_compl_self, E.proj_empty] at h
   have := congrArg (fun T : H →L[ℂ] H => T v) h
-  simp only [ContinuousLinearMap.coe_comp', Function.comp_apply] at this
+  simp only [ContinuousLinearMap.coe_comp, Function.comp_apply] at this
   rw [← this]
   simp [OrthogonalProjection.zero]
 
@@ -1865,7 +1865,7 @@ theorem proj_idem (E : ProjectionValuedMeasure H) (S : Set ℝ) (v : H) :
   have h := E.proj_inter S S
   rw [Set.inter_self] at h
   have := congrArg (fun T : H →L[ℂ] H => T v) h
-  simp only [ContinuousLinearMap.coe_comp', Function.comp_apply] at this
+  simp only [ContinuousLinearMap.coe_comp, Function.comp_apply] at this
   exact this.symm
 
 theorem pvmBorelOp_congr (E : ProjectionValuedMeasure H) {f₁ f₂ : ℝ → ℂ} (h : f₁ = f₂)
@@ -1914,16 +1914,16 @@ theorem pvmBorelOp_proj_left (E : ProjectionValuedMeasure H) (g : ℝ → ℂ) {
   have hPB : (E.proj S).toClm
       (pvmBorelOp E (fun t => Sᶜ.indicator (fun _ => (1 : ℂ)) t * g t) hmc hbc x) = 0 := by
     rw [hBx, proj_mul_compl]
-  simp only [ContinuousLinearMap.coe_comp', Function.comp_apply]
+  simp only [ContinuousLinearMap.coe_comp, Function.comp_apply]
   rw [hTsum]
-  simp only [ContinuousLinearMap.add_apply, map_add, hPA, hPB, add_zero]
+  simp only [_root_.add_apply, map_add, hPA, hPB, add_zero]
 
 theorem proj_compl_mul (E : ProjectionValuedMeasure H) (S : Set ℝ) (v : H) :
     (E.proj Sᶜ).toClm ((E.proj S).toClm v) = 0 := by
   have h := E.proj_inter Sᶜ S
   rw [Set.compl_inter_self, E.proj_empty] at h
   have hv := congrArg (fun T : H →L[ℂ] H => T v) h
-  simp only [ContinuousLinearMap.coe_comp', Function.comp_apply] at hv
+  simp only [ContinuousLinearMap.coe_comp, Function.comp_apply] at hv
   rw [← hv]
   simp [OrthogonalProjection.zero]
 
@@ -1972,9 +1972,9 @@ theorem pvmBorelOp_proj_right (E : ProjectionValuedMeasure H) (g : ℝ → ℂ) 
       rfl
     rw [h2, proj_compl_mul]
     simp
-  simp only [ContinuousLinearMap.coe_comp', Function.comp_apply]
+  simp only [ContinuousLinearMap.coe_comp, Function.comp_apply]
   rw [hTsum]
-  simp only [ContinuousLinearMap.add_apply, hAP, hBP, add_zero]
+  simp only [_root_.add_apply, hAP, hBP, add_zero]
 
 theorem pvmBorelOp_commutes_proj (E : ProjectionValuedMeasure H) (g : ℝ → ℂ) {C : ℝ}
     (hm : Measurable g) (hb : ∀ t, ‖g t‖ ≤ C) {S : Set ℝ} (hS : MeasurableSet S)
@@ -2309,7 +2309,7 @@ theorem pvmBorelOp_mul (E : ProjectionValuedMeasure H) (f g : ℝ → ℂ) {Cf C
   have hR := pvmBorelOp_tendsto_weak E hp_meas hp_bdd hmp hbp2 hp_lim x y
   simp only [key] at hL
   have hlimeq := tendsto_nhds_unique hL hR
-  simp only [ContinuousLinearMap.coe_comp', Function.comp_apply]
+  simp only [ContinuousLinearMap.coe_comp, Function.comp_apply]
   rw [pvmBorelOp_congr' E rfl hmg hbg hmg hbg2,
       pvmBorelOp_congr' E rfl hmp hbp hmp hbp2, hadj, hlimeq]
 
@@ -2428,7 +2428,7 @@ theorem pvmBorelOp_sub (E : ProjectionValuedMeasure H) (f g : ℝ → ℂ) {Cf C
   ext y
   refine ext_inner_left ℂ (fun x => ?_)
   rw [inner_pvmBorelOp, offDiagIntegral_sub_of_bounded E f g x y hmf hmg hbf hbg,
-      ContinuousLinearMap.sub_apply, inner_sub_right, inner_pvmBorelOp, inner_pvmBorelOp]
+      _root_.sub_apply, inner_sub_right, inner_pvmBorelOp, inner_pvmBorelOp]
 
 theorem tendsto_tail_integral (E : ProjectionValuedMeasure H) (f : ℝ → ℂ)
     (hf : Measurable f) (x : H)
@@ -3024,7 +3024,7 @@ theorem stepApprox_factored (E : ProjectionValuedMeasure H)
     have hcomp := proj_subset E S (Ico (-(n : ℝ)) n) hS
     rw [show (E.proj S).toClm ((E.proj (Ico (-(n : ℝ)) n)).toClm x) =
         ((E.proj S).toClm.comp (E.proj (Ico (-(n : ℝ)) n)).toClm) x from rfl, hcomp]
-  simp only [stepApprox, ContinuousLinearMap.sum_apply, ContinuousLinearMap.smul_apply]
+  simp only [stepApprox, _root_.sum_apply, _root_.smul_apply]
   apply Finset.sum_congr rfl
   intro k hk
   rw [Finset.mem_range] at hk

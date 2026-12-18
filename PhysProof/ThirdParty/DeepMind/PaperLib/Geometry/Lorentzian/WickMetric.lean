@@ -326,7 +326,7 @@ private theorem contMDiff_smulRight_mvfderiv {τ : X → ℝ} (hτ : ContMDiff I
   let inst2 : NormedSpace ℝ (E →L[ℝ] ℝ) := inferInstance
   let inst3 : NormedAddCommGroup (E →L[ℝ] E →L[ℝ] ℝ) := inferInstance
   let inst4 : NormedSpace ℝ (E →L[ℝ] E →L[ℝ] ℝ) := inferInstance
-  have hp := ((ContinuousLinearMap.smulRightL ℝ E (E →L[ℝ] ℝ)).contDiff.comp_contMDiffAt
+  have hp := ((ContinuousLinearMap.smulRightL ℝ ℝ ℝ E (E →L[ℝ] ℝ)).contDiff.comp_contMDiffAt
     hd₀).clm_apply hd₀
   refine hp.congr_of_eventuallyEq ?_
   filter_upwards [(trivializationAt E (TangentSpace I : X → Type _) x₀).open_baseSet.mem_nhds

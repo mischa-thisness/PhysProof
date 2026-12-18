@@ -39,7 +39,7 @@ local instance varyingProductLiftCFC :
     NonUnitalContinuousFunctionalCalculus ℝ (VaryingBoundedSequence B) IsSelfAdjoint :=
   IsSelfAdjoint.instNonUnitalContinuousFunctionalCalculus
 local instance varyingProductLiftSpectrum : NonnegSpectrumClass ℝ (VaryingBoundedSequence B) :=
-  CStarAlgebra.instNonnegSpectrumClass
+  inferInstance
 
 /-- A family of coordinate unitaries is bounded in the actual product. -/
 def varyingUnitarySequence (v : ∀ j, unitary (B j)) :

@@ -552,17 +552,17 @@ def horizontalAdForms (k : ℕ) : Submodule ℝ (TotalSpaceLieForm IB IG G P k) 
     change TauCeti.mpullback (IB.prod IG) (IB.prod IG) (fun y ↦ op h • y)
       (0 : RoughForm (IB.prod IG) (ManifoldTotalSpace G P) (AdjointLieFiber IG G) k) x v =
       h⁻¹ • (0 : AdjointLieFiber IG G)
-    rw [TauCeti.mpullback_zero, smul_zero]
-    rfl
+    simp [TauCeti.mpullback_apply]
   add_mem' := by
     intro η₁ η₂ h₁ h₂
     refine ⟨fun x v hv ↦ ?_, fun h x v ↦ ?_⟩
     · simp only [SmoothForm.add_toRoughForm, Pi.add_apply, ContinuousAlternatingMap.add_apply]
       rw [h₁.1 x v hv, h₂.1 x v hv, add_zero]
     · simp only [SmoothForm.add_toRoughForm]
-      rw [TauCeti.mpullback_add, Pi.add_apply, ContinuousAlternatingMap.add_apply,
-        h₁.2 h x v, h₂.2 h x v, ← smul_add]
-      rfl
+      have h1 := h₁.2 h x v
+      have h2 := h₂.2 h x v
+      simp only [TauCeti.mpullback_apply, Pi.add_apply, ContinuousAlternatingMap.add_apply] at h1 h2 ⊢
+      rw [h1, h2, ← smul_add]
   smul_mem' := by
     intro c η hη
     refine ⟨fun x v hv ↦ ?_, fun h x v ↦ ?_⟩

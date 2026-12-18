@@ -59,7 +59,7 @@ def schwartzEmbedding : SchwartzMap Space ℂ →ₗ[ℂ] CoulombHilbert :=
   (SchwartzMap.toLpCLM ℂ ℂ 2 (volume : Measure Space)).toLinearMap
 
 def schwartzDomainEquiv : SchwartzMap Space ℂ ≃ₗ[ℂ] schwartzEmbedding.range :=
-  LinearEquiv.ofInjective schwartzEmbedding (SchwartzMap.injective_toLp 2 volume)
+  LinearEquiv.ofInjective schwartzEmbedding (SchwartzMap.injective_toLp (p := 2) (by norm_num) volume)
 
 def coulombSchwartzOperator (Z : ℝ) : UnboundedOperator CoulombHilbert where
   domain := schwartzEmbedding.range
@@ -134,7 +134,7 @@ theorem coulombControl_center :
 
 theorem coulombControl_nonzero : schwartzEmbedding coulombControl ≠ 0 := by
   intro h
-  have hf : coulombControl = 0 := (SchwartzMap.injective_toLp 2 volume)
+  have hf : coulombControl = 0 := (SchwartzMap.injective_toLp (p := 2) (by norm_num) volume)
     (h.trans (map_zero schwartzEmbedding).symm)
   have hc := coulombControl_center
   rw [hf] at hc

@@ -52,7 +52,7 @@ theorem shell_moment_integrable (m : ℝ) (hm : 0 < m)
   let g := weightedRestriction m hm f n
   have hi := (L2.integrable_inner (𝕜 := ℂ) v (g.toLp 2 (massShellMeasure m hm))).norm
   apply hi.congr
-  filter_upwards [g.coeFn_toLp 2 (massShellMeasure m hm)] with p hp
+  filter_upwards [g.coeFn_toLp (p := 2) (by norm_num) (massShellMeasure m hm)] with p hp
   rw [hp]
   change ‖inner ℂ ((representative m hm v) p) (weightedRestriction m hm f n p)‖ = _
   rw [weightedRestriction_apply]
@@ -349,9 +349,9 @@ theorem regularizedCoefficient_kleinGordon (m : ℝ) (hm : 0 < m)
       (2 * Real.pi * m) ^ 2 • poincareActTestFn (spacetime (t, x), (1 : SL2C)) f := by
     ext y
     simp only [poincareActTestFn_apply (spacetime (t, x), (1 : SL2C)), kleinGordon,
-      ContinuousLinearMap.add_apply,
-      ContinuousLinearMap.sub_apply, ContinuousLinearMap.comp_apply, ContinuousLinearMap.sum_apply,
-      ContinuousLinearMap.smul_apply, ContinuousLinearMap.id_apply, SchwartzMap.add_apply,
+      _root_.add_apply,
+      _root_.sub_apply, ContinuousLinearMap.comp_apply, _root_.sum_apply,
+      _root_.smul_apply, ContinuousLinearMap.id_apply, SchwartzMap.add_apply,
       SchwartzMap.sub_apply, SchwartzMap.sum_apply, SchwartzMap.smul_apply]
   have hz := regularizedCoefficient_kleinGordon_test m hm v f (t, x)
   unfold regularizedCoefficient at hz ⊢
@@ -484,7 +484,7 @@ theorem positive_mode_control (m : ℝ) (hm : 0 < m) :
 theorem zero_vector_control (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) :
     regularizedCoefficient m hm 0 f = 0 := by
   funext z
-  simp only [regularizedCoefficient, zero_functional_control, ContinuousLinearMap.zero_apply,
+  simp only [regularizedCoefficient, zero_functional_control, _root_.zero_apply,
     Pi.zero_apply]
 
 theorem support_not_tsupport_control :

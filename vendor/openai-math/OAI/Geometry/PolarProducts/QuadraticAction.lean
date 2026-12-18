@@ -225,24 +225,24 @@ omit [Fintype ι] in
  theorem project_add (k : ι → ℤ) (f g : C(Time, Vector κ)) :
     project k (f+g) = project k f + project k g := by
   ext p
-  change fourierCoeff ((fun t => f t p.2)+(fun t => g t p.2)) (k p.1) = _
-  have hf : Integrable (fun t : Time => f t p.2) μ :=
-    integrable_continuous ((PiLp.continuous_apply 2 _ p.2).comp f.continuous)
-  have hg : Integrable (fun t : Time => g t p.2) μ :=
-    integrable_continuous ((PiLp.continuous_apply 2 _ p.2).comp g.continuous)
-  rw [fourierCoeff.add hf hg]
-  rfl
+  simp only [project_apply, add_apply, PiLp.add_apply, AddCircle.fourierCoeff,
+    smul_add]
+  rw [integral_add]
+  · exact integrable_continuous ((AddCircle.fourier (-k p.1)).continuous.smul
+      ((PiLp.continuous_apply 2 _ p.2).comp f.continuous))
+  · exact integrable_continuous ((AddCircle.fourier (-k p.1)).continuous.smul
+      ((PiLp.continuous_apply 2 _ p.2).comp g.continuous))
 
 omit [Fintype ι] in
  theorem project_sub (k : ι → ℤ) (f g : C(Time, Vector κ)) :
     project k (f-g) = project k f - project k g := by
   ext p
-  simp only [project_apply, ContinuousMap.sub_apply, PiLp.sub_apply, fourierCoeff,
+  simp only [project_apply, sub_apply, PiLp.sub_apply, AddCircle.fourierCoeff,
     smul_sub]
   rw [integral_sub]
-  · exact integrable_continuous ((fourier (-k p.1)).continuous.smul
+  · exact integrable_continuous ((AddCircle.fourier (-k p.1)).continuous.smul
       ((PiLp.continuous_apply 2 _ p.2).comp f.continuous))
-  · exact integrable_continuous ((fourier (-k p.1)).continuous.smul
+  · exact integrable_continuous ((AddCircle.fourier (-k p.1)).continuous.smul
       ((PiLp.continuous_apply 2 _ p.2).comp g.continuous))
 
  theorem loop_diag (k : ι → ℤ) (d : κ → ℝ) (a : Coeff ι κ) (t : Time) :

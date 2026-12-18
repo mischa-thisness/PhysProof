@@ -117,7 +117,7 @@ theorem cartan_of_fixed {x : Space}
     exact ht
   have hd := hasDerivAt_expOperator_apply (innerEquiv y) x 0
   have hz := hd.unique (by simpa only [he] using (hasDerivAt_const (0 : ℝ) x))
-  simp only [expOperator_zero, ContinuousLinearMap.one_apply, innerEquiv_apply] at hz
+  simp only [expOperator_zero, _root_.one_apply_eq_self, innerEquiv_apply] at hz
   have hb : ⁅embedding h, toCompact x⁆ = 0 := by
     have hv := congrArg toCompact hz
     rw [toCompact.map_lie, map_zero] at hv

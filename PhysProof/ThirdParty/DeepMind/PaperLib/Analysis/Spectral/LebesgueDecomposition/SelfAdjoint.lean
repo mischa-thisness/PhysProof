@@ -86,7 +86,7 @@ theorem ker_sub_smul_eq_range_realSpectralPVM_singleton (T : H →L[ℂ] H) (hT 
     TauCeti.BoundedBorelFunction.ofContinuousMap ((ContinuousMap.id ℂ).restrict (spectrum ℂ T)) -
       algebraMap ℂ _ (μ : ℂ)
   have hφ_calc : T.spectralPVM.integral φ = T - (μ : ℂ) • ContinuousLinearMap.id ℂ H := by
-    rw [T.integral_spectralPVM, map_sub, T.borelCalculus_restrict_id,
+    rw [T.integral_spectralPVM, map_sub, T.borelCalculus_ofContinuousMap, cfcHom_id,
       Algebra.algebraMap_eq_smul_one, map_smul, map_one, ContinuousLinearMap.one_def]
   change (T - (μ : ℂ) • ContinuousLinearMap.id ℂ H) ψ = 0 ↔ _
   rw [← hφ_calc, T.spectralPVM.integral_apply_eq_zero_iff φ ψ]
@@ -135,7 +135,7 @@ private lemma integral_realSpectralPVM_cutoff_eq_self (T : H →L[ℂ] H) (hT : 
       simpa only [f₀, indicator_of_mem hzIcc] using (hT.mem_spectrum_eq_re z.2).symm
     · have : Subsingleton H := not_nontrivial_iff_subsingleton.1 hH
       exact False.elim (by simpa [spectrum.of_subsingleton] using z.2)
-  rw [hcomp, T.borelCalculus_restrict_id]
+  rw [hcomp, T.borelCalculus_ofContinuousMap, cfcHom_id]
 
 theorem topologicalClosure_span_realSpectralPVM_proj_eq_top_of_pow (T : H →L[ℂ] H)
     (hT : IsSelfAdjoint T) {S : Set H}

@@ -49,7 +49,7 @@ instance groupVN_normedSpaceReal (G : Type uG) [Group G] :
   induction p using MonoidAlgebra.induction_on with
   | of g =>
     rw [groupAlgebraEvaluation_of, canonicalTrace_groupUnitary]
-    simp only [MonoidAlgebra.of_apply, MonoidAlgebra.coeff_single, Finsupp.single_apply]
+    simp only [MonoidAlgebra.of_apply, MonoidAlgebra.coeff_single, Finsupp.single_apply, eq_comm]
   | add p q hp hq =>
     change canonicalTraceCLM (groupAlgebraEvaluation G (p + q)) = _
     simp only [map_add, canonicalTraceCLM_apply, hp, hq, MonoidAlgebra.coeff_add,

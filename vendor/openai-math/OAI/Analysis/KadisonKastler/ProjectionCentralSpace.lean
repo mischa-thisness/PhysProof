@@ -94,7 +94,7 @@ theorem bicentralizer_vector_mem_projectionCentralSpace
   have href : ‖centralVectorDefect J ξ p.val.val‖<δ := by
     rw [← projectionVectorDefect_eq]
     exact hp.trans_le (min_le_left _ _)
-  have hc := hd p.val (p.property.norm_le _) href
+  have hc := hd p.val p.property.norm_le href
   have hcomm := VonNeumannAlgebra.mem_commutant_iff.mp (hright p.val) a.val a.property
   have he : projectionVectorDefect J p (a.val ξ)=
       a.val (projectionVectorDefect J p ξ)-(a*p.val-p.val*a).val ξ := by

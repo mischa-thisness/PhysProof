@@ -233,10 +233,10 @@ theorem hermiteSchwartz_orthonormal (m n : ℕ) :
   simp only [coe_hermiteSchwartz]
   exact hermiteFunction_orthonormal m n
 
-theorem hermiteFunction_memLp (n : ℕ) (p : ENNReal) :
+theorem hermiteFunction_memLp (n : ℕ) (p : ENNReal) (hp : p ≠ 0) :
     MeasureTheory.MemLp (hermiteFunction n) p MeasureTheory.volume := by
   rw [← coe_hermiteSchwartz]
-  exact (hermiteSchwartz n).memLp p MeasureTheory.volume
+  exact (hermiteSchwartz n).memLp p hp MeasureTheory.volume
 
 theorem hermiteFunction_decay (n k m : ℕ) :
     ∃ C : ℝ, ∀ x : ℝ, |x| ^ k * ‖iteratedDeriv m (hermiteFunction n) x‖ ≤ C := by
@@ -255,7 +255,7 @@ noncomputable def hermiteLp (n : ℕ) : HO_Hilbert :=
 
 theorem coeFn_hermiteLp (n : ℕ) :
     (hermiteLp n : ℝ → ℂ) =ᵐ[MeasureTheory.volume] hermiteFunction n := by
-  have := (hermiteSchwartz n).coeFn_toLp 2 MeasureTheory.volume
+  have := (hermiteSchwartz n).coeFn_toLp (p := 2) (by norm_num) MeasureTheory.volume
   rwa [coe_hermiteSchwartz] at this
 
 theorem hermiteLp_orthonormal : Orthonormal ℂ hermiteLp := by
@@ -382,7 +382,7 @@ example (x : ℝ) : hermiteSchwartz 2 x = hermiteFunction 2 x := by
 example : ‖hermiteLp 5‖ = 1 := norm_hermiteLp 5
 
 example : MeasureTheory.MemLp (hermiteFunction 4) ⊤ MeasureTheory.volume :=
-  hermiteFunction_memLp 4 ⊤
+  hermiteFunction_memLp 4 ⊤ ENNReal.top_ne_zero
 
 assert_no_sorry gaussianSchwartzReal
 assert_no_sorry hermiteSchwartz

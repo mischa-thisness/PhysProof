@@ -12,11 +12,12 @@ module
 public import PhysProof.ThirdParty.DeepMind.PaperLib.Analysis.CStarCategory.Basic
 
 import Mathlib.Analysis.CStarAlgebra.Hom
+import Mathlib.Analysis.CStarAlgebra.Unitization
 
 /-! Intrinsic Additive Hull of a $C^*$-Category — This module constructs the intrinsic additive hull `A.additiveHull` of a (possibly non-unital). -/
 
 @[expose] public section
-open scoped NNReal
+open scoped NNReal CStarAlgebra ComplexOrder
 universe u v u₁ v₁ u₂ v₂
 
 namespace CStarCategory
@@ -672,7 +673,7 @@ noncomputable def additiveHull (A : CStarCategory.{u, v}) : CStarCategory.{u, v}
       have h_pos_xs : 0 ≤ ff := (NonUnitalStarAlgHom.map_le_map_iff inl hinj).mp
         (by rw [map_zero, h_eq]; exact star_mul_self_nonneg Mf)
       have hpos_u : 0 ≤ (ff : Unitization ℂ ((additiveHullBanach A).Hom xs xs)) :=
-        Unitization.inr_nonneg_iff.mpr h_pos_xs
+        (Unitization.inr_nonneg_iff ℂ).mpr h_pos_xs
       have hre : z = (z.re : ℂ) := (IsSelfAdjoint.of_nonneg hpos_u).mem_spectrum_eq_re hz
       have hz_re : z.re ∈ spectrum ℝ (ff : Unitization ℂ ((additiveHullBanach A).Hom xs xs)) := by
         rw [← spectrum.algebraMap_mem_iff ℂ]; exact hre ▸ hz

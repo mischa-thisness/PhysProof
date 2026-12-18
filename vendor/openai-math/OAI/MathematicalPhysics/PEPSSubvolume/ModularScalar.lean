@@ -30,7 +30,7 @@ lemma column_l2 (A : Matrix ι κ ℂ) (j : κ) :
   have h := Matrix.l2_opNorm_mulVec A (PiLp.single 2 j (1 : ℂ))
   have hx : ‖(PiLp.single 2 j (1 : ℂ) : EuclideanSpace ℂ κ)‖ = 1 := by simp
   rw [hx,mul_one] at h
-  have he : (EuclideanSpace.equiv ι ℂ).symm (A *ᵥ (PiLp.single 2 j (1 : ℂ))) =
+  have he : WithLp.toLp 2 (A *ᵥ (PiLp.single 2 j (1 : ℂ)).ofLp) =
       WithLp.toLp 2 (fun i => A i j) := by
     ext i
     change (A *ᵥ Pi.single j (1 : ℂ)) i = A i j

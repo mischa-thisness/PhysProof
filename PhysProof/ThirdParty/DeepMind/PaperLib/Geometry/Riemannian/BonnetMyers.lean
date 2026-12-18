@@ -644,7 +644,6 @@ theorem finite_fundamentalGroup_of_isGeodesicallyCompleteAt_of_ricciTensor_ge
       have htm := tangentMap_curveVelocityLiftWithin (I := I) (J := I) (u := univ)
         (hloc.mdifferentiableAt (γU 0))
         (hγU_smooth.mdifferentiableAt (by simp)).mdifferentiableWithinAt
-        uniqueDiffWithinAt_univ.uniqueMDiffWithinAt
       rw [hγU_proj, hf_coe, curveVelocityLiftWithin_apply, curveVelocityLiftWithin_apply,
         curveVelocityWithin_univ, hγM.initial_eq] at htm
       have htm_v : tangentMap I I TauCeti.UniversalCover.proj (TotalSpace.mk' E x₀ v) =

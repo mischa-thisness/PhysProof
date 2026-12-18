@@ -413,11 +413,11 @@ private theorem orthogonal_range_smulSub_mul_I_eq_bot (μ : ℝ) :
   exact logCoordEquiv.injective (hh_zero.trans (map_zero logCoordEquiv).symm)
 
 theorem deficiencyPlus_dilationCore : dilationCore.deficiencyPlus = ⊥ := by
-  rw [LinearPMap.deficiencyPlus_eq_range_orthogonal dense_dilationCore_domain]
+  rw [LinearPMap.deficiencyPlus_eq_range_orthogonal]
   simpa using orthogonal_range_smulSub_mul_I_eq_bot (-1)
 
 theorem deficiencyMinus_dilationCore : dilationCore.deficiencyMinus = ⊥ := by
-  rw [LinearPMap.deficiencyMinus_eq_range_orthogonal dense_dilationCore_domain]
+  rw [LinearPMap.deficiencyMinus_eq_range_orthogonal]
   simpa using orthogonal_range_smulSub_mul_I_eq_bot 1
 
 private theorem range_smulSub_le_of_le {A B : HalfLineL2 →ₗ.[ℂ] HalfLineL2}
@@ -430,14 +430,14 @@ theorem isEssentiallySelfAdjoint_dilationCore : dilationCore.IsEssentiallySelfAd
   have hc := isFormalAdjoint_dilationCore.isClosable dense_dilationCore_domain
   have hdens_cl := LinearPMap.dense_closure_domain dense_dilationCore_domain
   have hplus : dilationCore.closure.deficiencyPlus = ⊥ := by
-    rw [LinearPMap.deficiencyPlus_eq_range_orthogonal hdens_cl, eq_bot_iff,
+    rw [LinearPMap.deficiencyPlus_eq_range_orthogonal, eq_bot_iff,
       ← deficiencyPlus_dilationCore,
-      LinearPMap.deficiencyPlus_eq_range_orthogonal dense_dilationCore_domain]
+      LinearPMap.deficiencyPlus_eq_range_orthogonal]
     exact Submodule.orthogonal_le (range_smulSub_le_of_le dilationCore.le_closure _)
   have hminus : dilationCore.closure.deficiencyMinus = ⊥ := by
-    rw [LinearPMap.deficiencyMinus_eq_range_orthogonal hdens_cl, eq_bot_iff,
+    rw [LinearPMap.deficiencyMinus_eq_range_orthogonal, eq_bot_iff,
       ← deficiencyMinus_dilationCore,
-      LinearPMap.deficiencyMinus_eq_range_orthogonal dense_dilationCore_domain]
+      LinearPMap.deficiencyMinus_eq_range_orthogonal]
     exact Submodule.orthogonal_le (range_smulSub_le_of_le dilationCore.le_closure _)
   exact ⟨dense_dilationCore_domain, hc,
     (LinearPMap.isSelfAdjoint_iff_deficiency_eq_bot hdens_cl
@@ -578,7 +578,7 @@ private theorem spectrum_unitaryConj_eq {H H' : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] [NormedAddCommGroup H'] [InnerProductSpace ℂ H']
     (U : H ≃ₗᵢ[ℂ] H') (A : H →ₗ.[ℂ] H) :
     (LinearPMap.unitaryConj U A).spectrum = A.spectrum := by
-  ext z; simp only [LinearPMap.mem_spectrum_iff, not_iff_not, LinearPMap.mem_resolventSet_iff]
+  ext z; simp only [LinearPMap.mem_spectrum_iff, not_iff_not, LinearPMap.mem_continuousResolventSet_iff]
   refine ⟨fun ⟨R, hR⟩ ↦ ?_, fun ⟨R, hR⟩ ↦ ⟨_, isResolventAt_unitaryConj_aux U hR⟩⟩
   have hR' := isResolventAt_unitaryConj_aux U.symm hR
   rw [LinearPMap.unitaryConj_symm_unitaryConj] at hR'; exact ⟨_, hR'⟩

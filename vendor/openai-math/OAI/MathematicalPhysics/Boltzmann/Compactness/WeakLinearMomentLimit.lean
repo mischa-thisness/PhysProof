@@ -35,7 +35,7 @@ theorem l1WeakCompactnessInput : L1WeakCompactnessInput μ := by
   let D : ℝ≥0 := ⟨max C 0,le_max_right _ _⟩
   have hD : ∀ x, ‖ψ x‖ ≤ (D : ℝ) := fun x =>
     (hC x).trans (le_max_left _ _)
-  have hfi n : Integrable (f n) μ := memLp_one_iff_integrable.mp (hui.memLp n)
+  have hfi n : Integrable (f n) μ := memLp_one_iff_integrable.mp (hui.memLp one_ne_zero n)
   apply scalar_tendsto_of_uniform_approximations
     (fun n => ∫ x, ψ x*f (L.indices n) x ∂μ)
     (fun m n => ∫ x, ψ x*F.value m (L.indices n) x ∂μ)

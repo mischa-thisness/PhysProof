@@ -36,94 +36,57 @@ section DeficiencySubspace
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-def deficiencySubspace (T : H →ₗ.[ℂ] H) (z : ℂ) : Submodule ℂ H where
-  carrier := {u : H | ∃ hu : u ∈ T†.domain, T† ⟨u, hu⟩ = z • u}
-  zero_mem' := ⟨T†.domain.zero_mem, by
-    change T† (0 : T†.domain) = z • (0 : H)
-    rw [map_zero, smul_zero]⟩
-  add_mem' := by
-    rintro u v ⟨hu, hTu⟩ ⟨hv, hTv⟩
-    refine ⟨T†.domain.add_mem hu hv, ?_⟩
-    have hadd : (⟨u + v, T†.domain.add_mem hu hv⟩ : T†.domain) = ⟨u, hu⟩ + ⟨v, hv⟩ := rfl
-    rw [hadd, map_add, hTu, hTv, smul_add]
-  smul_mem' := by
-    rintro c u ⟨hu, hTu⟩
-    refine ⟨T†.domain.smul_mem c hu, ?_⟩
-    have hsmul : (⟨c • u, T†.domain.smul_mem c hu⟩ : T†.domain) = c • ⟨u, hu⟩ := rfl
-    rw [hsmul, map_smul, hTu, smul_comm]
-
-theorem deficiencySubspace_def (T : H →ₗ.[ℂ] H) (z : ℂ) :
-    (T.deficiencySubspace z : Set H) = {u : H | ∃ hu : u ∈ T†.domain, T† ⟨u, hu⟩ = z • u} := rfl
-
-@[simp, grind =]
-theorem mem_deficiencySubspace_iff (T : H →ₗ.[ℂ] H) (z : ℂ) (u : H) :
-    u ∈ T.deficiencySubspace z ↔ ∃ hu : u ∈ T†.domain, T† ⟨u, hu⟩ = z • u := Iff.rfl
-
 def deficiencyPlus (T : H →ₗ.[ℂ] H) : Submodule ℂ H := T.deficiencySubspace I
 
 theorem deficiencyPlus_def (T : H →ₗ.[ℂ] H) : T.deficiencyPlus = T.deficiencySubspace I := rfl
 
-@[simp, grind =]
-theorem mem_deficiencyPlus_iff (T : H →ₗ.[ℂ] H) (u : H) :
-    u ∈ T.deficiencyPlus ↔ ∃ hu : u ∈ T†.domain, T† ⟨u, hu⟩ = I • u := Iff.rfl
+theorem mem_deficiencyPlus_iff {T : H →ₗ.[ℂ] H} (hd : Dense (T.domain : Set H)) (u : H) :
+    u ∈ T.deficiencyPlus ↔ ∃ hu : u ∈ T†.domain, T† ⟨u, hu⟩ = I • u :=
+  T.mem_deficiencySubspace_iff_adjoint hd
 
 def deficiencyMinus (T : H →ₗ.[ℂ] H) : Submodule ℂ H := T.deficiencySubspace (-I)
 
 theorem deficiencyMinus_def (T : H →ₗ.[ℂ] H) :
     T.deficiencyMinus = T.deficiencySubspace (-I) := rfl
 
-@[simp, grind =]
-theorem mem_deficiencyMinus_iff (T : H →ₗ.[ℂ] H) (u : H) :
-    u ∈ T.deficiencyMinus ↔ ∃ hu : u ∈ T†.domain, T† ⟨u, hu⟩ = (-I) • u := Iff.rfl
+theorem mem_deficiencyMinus_iff {T : H →ₗ.[ℂ] H} (hd : Dense (T.domain : Set H)) (u : H) :
+    u ∈ T.deficiencyMinus ↔ ∃ hu : u ∈ T†.domain, T† ⟨u, hu⟩ = (-I) • u :=
+  T.mem_deficiencySubspace_iff_adjoint hd
 
-theorem deficiencySubspace_le_adjoint_domain (T : H →ₗ.[ℂ] H) (z : ℂ) :
-    T.deficiencySubspace z ≤ T†.domain := fun _ ⟨hu, _⟩ ↦ hu
+theorem deficiencySubspace_le_adjoint_domain {T : H →ₗ.[ℂ] H} (hd : Dense (T.domain : Set H))
+    (z : ℂ) : T.deficiencySubspace z ≤ T†.domain :=
+  fun _ hu ↦ ((T.mem_deficiencySubspace_iff_adjoint hd).mp hu).1
 
-theorem deficiencyPlus_le_adjoint_domain (T : H →ₗ.[ℂ] H) : T.deficiencyPlus ≤ T†.domain :=
-  T.deficiencySubspace_le_adjoint_domain I
+theorem deficiencyPlus_le_adjoint_domain {T : H →ₗ.[ℂ] H} (hd : Dense (T.domain : Set H)) :
+    T.deficiencyPlus ≤ T†.domain :=
+  deficiencySubspace_le_adjoint_domain hd I
 
-theorem deficiencyMinus_le_adjoint_domain (T : H →ₗ.[ℂ] H) : T.deficiencyMinus ≤ T†.domain :=
-  T.deficiencySubspace_le_adjoint_domain (-I)
+theorem deficiencyMinus_le_adjoint_domain {T : H →ₗ.[ℂ] H} (hd : Dense (T.domain : Set H)) :
+    T.deficiencyMinus ≤ T†.domain :=
+  deficiencySubspace_le_adjoint_domain hd (-I)
 
-theorem isClosed_deficiencySubspace {T : H →ₗ.[ℂ] H} (hd : Dense (T.domain : Set H)) (z : ℂ) :
+theorem isClosed_deficiencySubspace {T : H →ₗ.[ℂ] H} (z : ℂ) :
     _root_.IsClosed (T.deficiencySubspace z : Set H) := by
-  have hpre : (T.deficiencySubspace z : Set H) =
-      (fun u : H ↦ (u, z • u)) ⁻¹' (T†.graph : Set (H × H)) := by
-    ext u
-    simp only [SetLike.mem_coe, mem_deficiencySubspace_iff, Set.mem_preimage, mem_graph_iff,
-      Subtype.exists]
-    exact ⟨fun ⟨hu, h⟩ ↦ ⟨u, hu, rfl, h⟩, fun ⟨v, hv, hvu, h⟩ ↦ by subst hvu; exact ⟨hv, h⟩⟩
-  rw [hpre]
-  exact (adjoint_isClosed hd).preimage (continuous_id.prodMk (continuous_const.smul continuous_id))
+  rw [T.deficiencySubspace_def z]
+  exact Submodule.isClosed_orthogonal _
 
-theorem isClosed_deficiencyPlus {T : H →ₗ.[ℂ] H} (hd : Dense (T.domain : Set H)) :
-    _root_.IsClosed (T.deficiencyPlus : Set H) := isClosed_deficiencySubspace hd I
+theorem isClosed_deficiencyPlus {T : H →ₗ.[ℂ] H} :
+    _root_.IsClosed (T.deficiencyPlus : Set H) := isClosed_deficiencySubspace I
 
-theorem isClosed_deficiencyMinus {T : H →ₗ.[ℂ] H} (hd : Dense (T.domain : Set H)) :
-    _root_.IsClosed (T.deficiencyMinus : Set H) := isClosed_deficiencySubspace hd (-I)
+theorem isClosed_deficiencyMinus {T : H →ₗ.[ℂ] H} :
+    _root_.IsClosed (T.deficiencyMinus : Set H) := isClosed_deficiencySubspace (-I)
 
-theorem deficiencySubspace_eq_range_orthogonal {T : H →ₗ.[ℂ] H} (hd : Dense (T.domain : Set H))
-    (z : ℂ) : T.deficiencySubspace z = (T.smulSub (conj z)).rangeᗮ := by
-  ext u
-  rw [mem_deficiencySubspace_iff, Submodule.mem_orthogonal']
-  constructor
-  · rintro ⟨hu, hTu⟩ y hy
-    obtain ⟨x, rfl⟩ := LinearMap.mem_range.mp hy
-    rw [smulSub_apply, inner_sub_right, inner_smul_right, ← (adjoint_isFormalAdjoint hd) ⟨u, hu⟩ x,
-      hTu, inner_smul_left, sub_self]
-  · intro hortho
-    have h0 : ∀ x : T.domain, ⟪u, conj z • (x : H) - T x⟫_ℂ = 0 := fun x ↦
-      hortho _ (LinearMap.mem_range.mpr ⟨x, T.smulSub_apply (conj z) x⟩)
-    obtain ⟨hu, hTu⟩ := exists_adjoint_apply_eq_of_inner_smul_sub_eq_zero hd h0
-    exact ⟨hu, by simpa only [Complex.conj_conj] using hTu⟩
+theorem deficiencySubspace_eq_range_orthogonal {T : H →ₗ.[ℂ] H}
+    (z : ℂ) : T.deficiencySubspace z = (T.smulSub (conj z)).rangeᗮ :=
+  T.deficiencySubspace_def z
 
-theorem deficiencyPlus_eq_range_orthogonal {T : H →ₗ.[ℂ] H} (hd : Dense (T.domain : Set H)) :
+theorem deficiencyPlus_eq_range_orthogonal {T : H →ₗ.[ℂ] H} :
     T.deficiencyPlus = (T.smulSub (-I)).rangeᗮ := by
-  rw [deficiencyPlus_def, deficiencySubspace_eq_range_orthogonal hd I, Complex.conj_I]
+  rw [deficiencyPlus_def, deficiencySubspace_eq_range_orthogonal I, Complex.conj_I]
 
-theorem deficiencyMinus_eq_range_orthogonal {T : H →ₗ.[ℂ] H} (hd : Dense (T.domain : Set H)) :
+theorem deficiencyMinus_eq_range_orthogonal {T : H →ₗ.[ℂ] H} :
     T.deficiencyMinus = (T.smulSub I).rangeᗮ := by
-  rw [deficiencyMinus_def, deficiencySubspace_eq_range_orthogonal hd (-I), _root_.map_neg,
+  rw [deficiencyMinus_def, deficiencySubspace_eq_range_orthogonal (-I), _root_.map_neg,
     Complex.conj_I, neg_neg]
 
 end DeficiencySubspace
@@ -185,7 +148,7 @@ theorem graphInner_eq_zero_of_mem_domain_mem_deficiencyPlus {T : H →ₗ.[ℂ] 
     (hd : Dense (T.domain : Set H)) (hsym : T.IsFormalAdjoint T)
     {u v : T†.domain} (hu : (u : H) ∈ T.domain) (hv : (v : H) ∈ T.deficiencyPlus) :
     T.graphInner u v = 0 := by
-  obtain ⟨_, hTv⟩ := (mem_deficiencyPlus_iff T _).mp hv
+  obtain ⟨_, hTv⟩ := (mem_deficiencyPlus_iff hd _).mp hv
   have hTv' : T† v = I • (v : H) := hTv
   have hle := hsym.le_adjoint hd
   have hTu : T† u = T ⟨(u : H), hu⟩ := (hle.2 (x := ⟨(u : H), hu⟩) (y := u) rfl).symm
@@ -200,7 +163,7 @@ theorem graphInner_eq_zero_of_mem_domain_mem_deficiencyMinus {T : H →ₗ.[ℂ]
     (hd : Dense (T.domain : Set H)) (hsym : T.IsFormalAdjoint T)
     {u v : T†.domain} (hu : (u : H) ∈ T.domain) (hv : (v : H) ∈ T.deficiencyMinus) :
     T.graphInner u v = 0 := by
-  obtain ⟨_, hTv⟩ := (mem_deficiencyMinus_iff T _).mp hv
+  obtain ⟨_, hTv⟩ := (mem_deficiencyMinus_iff hd _).mp hv
   have hTv' : T† v = (-I) • (v : H) := hTv
   have hle := hsym.le_adjoint hd
   have hTu : T† u = T ⟨(u : H), hu⟩ := (hle.2 (x := ⟨(u : H), hu⟩) (y := u) rfl).symm
@@ -212,10 +175,11 @@ theorem graphInner_eq_zero_of_mem_domain_mem_deficiencyMinus {T : H →ₗ.[ℂ]
   ring
 
 theorem graphInner_eq_zero_of_mem_deficiencyPlus_mem_deficiencyMinus {T : H →ₗ.[ℂ] H}
+    (hd : Dense (T.domain : Set H))
     {u v : T†.domain} (hu : (u : H) ∈ T.deficiencyPlus) (hv : (v : H) ∈ T.deficiencyMinus) :
     T.graphInner u v = 0 := by
-  obtain ⟨_, hTu⟩ := (mem_deficiencyPlus_iff T _).mp hu
-  obtain ⟨_, hTv⟩ := (mem_deficiencyMinus_iff T _).mp hv
+  obtain ⟨_, hTu⟩ := (mem_deficiencyPlus_iff hd _).mp hu
+  obtain ⟨_, hTv⟩ := (mem_deficiencyMinus_iff hd _).mp hv
   have hTu' : T† u = I • (u : H) := hTu
   have hTv' : T† v = (-I) • (v : H) := hTv
   rw [graphInner_def, hTu', hTv', inner_smul_left, inner_smul_right, Complex.conj_I]
@@ -251,14 +215,14 @@ private theorem exists_decomp_adjoint_domain {T : H →ₗ.[ℂ] H}
     simp only [u₀, map_neg, Submodule.coe_neg, smul_neg]
     rw [← hx']; module
   have hwp_plus : w - p ∈ T.deficiencyPlus := by
-    rwa [deficiencyPlus_eq_range_orthogonal hd]
+    rwa [deficiencyPlus_eq_range_orthogonal]
   let c : ℂ := (2 * I)⁻¹
   have hc : 2 * I * c = 1 := mul_inv_cancel₀ (by simp [Complex.I_ne_zero])
   have huPlus_mem : c • (w - p) ∈ T.deficiencyPlus := T.deficiencyPlus.smul_mem c hwp_plus
   let uPlus : T.deficiencyPlus := ⟨c • (w - p), huPlus_mem⟩
-  have huPlus_dom : (uPlus : H) ∈ T†.domain := T.deficiencyPlus_le_adjoint_domain uPlus.2
+  have huPlus_dom : (uPlus : H) ∈ T†.domain := deficiencyPlus_le_adjoint_domain hd uPlus.2
   have huPlus_act : T† ⟨(uPlus : H), huPlus_dom⟩ = I • (uPlus : H) := by
-    obtain ⟨_, h⟩ := (mem_deficiencyPlus_iff T _).mp uPlus.2
+    obtain ⟨_, h⟩ := (mem_deficiencyPlus_iff hd _).mp uPlus.2
     exact h
   have huPlus_shift : T† ⟨(uPlus : H), huPlus_dom⟩ + I • (uPlus : H) = w - p := by
     rw [huPlus_act]
@@ -285,7 +249,7 @@ private theorem exists_decomp_adjoint_domain {T : H →ₗ.[ℂ] H}
     have h1 := eq_neg_of_add_eq_zero_left hshift
     rw [h1, neg_smul]
   have huMinus_mem : (uMinusDom : H) ∈ T.deficiencyMinus :=
-    (mem_deficiencyMinus_iff T _).mpr ⟨uMinusDom.2, huMinus_act⟩
+    (mem_deficiencyMinus_iff hd _).mpr ⟨uMinusDom.2, huMinus_act⟩
   refine ⟨u₀, uPlus, ⟨(uMinusDom : H), huMinus_mem⟩, ?_⟩
   rw [huMinus_val]
   abel
@@ -300,15 +264,15 @@ private theorem decomp_eq_zero_of_sum_eq_zero {T : H →ₗ.[ℂ] H}
     (hsum : (u₀ : H) + (uPlus : H) + (uMinus : H) = 0) :
     u₀ = 0 ∧ uPlus = 0 ∧ uMinus = 0 := by
   let a : T†.domain := ⟨(u₀ : H), (hsym.le_adjoint hd).1 u₀.2⟩
-  let b : T†.domain := ⟨(uPlus : H), T.deficiencyPlus_le_adjoint_domain uPlus.2⟩
-  let c : T†.domain := ⟨(uMinus : H), T.deficiencyMinus_le_adjoint_domain uMinus.2⟩
+  let b : T†.domain := ⟨(uPlus : H), deficiencyPlus_le_adjoint_domain hd uPlus.2⟩
+  let c : T†.domain := ⟨(uMinus : H), deficiencyMinus_le_adjoint_domain hd uMinus.2⟩
   have habc : a + b + c = 0 := Subtype.ext hsum
   have hab : T.graphInner a b = 0 :=
     graphInner_eq_zero_of_mem_domain_mem_deficiencyPlus hd hsym u₀.2 uPlus.2
   have hac : T.graphInner a c = 0 :=
     graphInner_eq_zero_of_mem_domain_mem_deficiencyMinus hd hsym u₀.2 uMinus.2
   have hbc : T.graphInner b c = 0 :=
-    graphInner_eq_zero_of_mem_deficiencyPlus_mem_deficiencyMinus uPlus.2 uMinus.2
+    graphInner_eq_zero_of_mem_deficiencyPlus_mem_deficiencyMinus hd uPlus.2 uMinus.2
   have hba : T.graphInner b a = 0 := by
     rw [← graphInner_conj_symm a b, hab, _root_.map_zero]
   have hca : T.graphInner c a = 0 := by
@@ -339,8 +303,8 @@ theorem adjoint_domain_eq_sup_deficiency {T : H →ₗ.[ℂ] H}
     (hd : Dense (T.domain : Set H)) (hsym : T.IsFormalAdjoint T) (hcl : T.IsClosed) :
     T†.domain = T.domain ⊔ T.deficiencyPlus ⊔ T.deficiencyMinus := by
   refine le_antisymm (fun u hu ↦ ?_)
-    (sup_le (sup_le (hsym.le_adjoint hd).1 T.deficiencyPlus_le_adjoint_domain)
-      T.deficiencyMinus_le_adjoint_domain)
+    (sup_le (sup_le (hsym.le_adjoint hd).1 (deficiencyPlus_le_adjoint_domain hd))
+      (deficiencyMinus_le_adjoint_domain hd))
   obtain ⟨u₀, uPlus, uMinus, heq⟩ := exists_decomp_adjoint_domain hd hsym hcl ⟨u, hu⟩
   have heq' : u = (u₀ : H) + (uPlus : H) + (uMinus : H) := heq
   rw [heq']
@@ -371,15 +335,15 @@ theorem adjoint_apply_of_decomp {T : H →ₗ.[ℂ] H}
     (heq : (u : H) = (u₀ : H) + (uPlus : H) + (uMinus : H)) :
     T† u = T u₀ + I • (uPlus : H) - I • (uMinus : H) := by
   let a : T†.domain := ⟨(u₀ : H), (hsym.le_adjoint hd).1 u₀.2⟩
-  let b : T†.domain := ⟨(uPlus : H), T.deficiencyPlus_le_adjoint_domain uPlus.2⟩
-  let c : T†.domain := ⟨(uMinus : H), T.deficiencyMinus_le_adjoint_domain uMinus.2⟩
+  let b : T†.domain := ⟨(uPlus : H), deficiencyPlus_le_adjoint_domain hd uPlus.2⟩
+  let c : T†.domain := ⟨(uMinus : H), deficiencyMinus_le_adjoint_domain hd uMinus.2⟩
   have hu : u = a + b + c := Subtype.ext heq
   have ha : T† a = T u₀ := ((hsym.le_adjoint hd).2 (x := u₀) (y := a) rfl).symm
   have hb : T† b = I • (uPlus : H) := by
-    obtain ⟨_, h⟩ := (mem_deficiencyPlus_iff T _).mp uPlus.2
+    obtain ⟨_, h⟩ := (mem_deficiencyPlus_iff hd _).mp uPlus.2
     exact h
   have hc : T† c = (-I) • (uMinus : H) := by
-    obtain ⟨_, h⟩ := (mem_deficiencyMinus_iff T _).mp uMinus.2
+    obtain ⟨_, h⟩ := (mem_deficiencyMinus_iff hd _).mp uMinus.2
     exact h
   rw [hu, map_add, map_add, ha, hb, hc, neg_smul, sub_eq_add_neg]
 
@@ -411,12 +375,12 @@ theorem isSelfAdjoint_iff_deficiency_eq_bot {T : H →ₗ.[ℂ] H}
     have heq : T† = T := isSelfAdjoint_def.mp hT
     have hle : T† ≤ T := le_of_eq heq
     constructor <;> rw [Submodule.eq_bot_iff] <;> intro u hu
-    · obtain ⟨hu', hTu⟩ := (mem_deficiencyPlus_iff T _).mp hu
+    · obtain ⟨hu', hTu⟩ := (mem_deficiencyPlus_iff hd _).mp hu
       have huT : u ∈ T.domain := hle.1 hu'
       have hTu' : T ⟨u, huT⟩ = I • u := by
         rw [← hle.2 (x := ⟨u, hu'⟩) (y := ⟨u, huT⟩) rfl, hTu]
       exact hsym.eq_zero_of_apply_eq_smul (by simp : Complex.I.im ≠ 0) hTu'
-    · obtain ⟨hu', hTu⟩ := (mem_deficiencyMinus_iff T _).mp hu
+    · obtain ⟨hu', hTu⟩ := (mem_deficiencyMinus_iff hd _).mp hu
       have huT : u ∈ T.domain := hle.1 hu'
       have hTu' : T ⟨u, huT⟩ = (-I) • u := by
         rw [← hle.2 (x := ⟨u, hu'⟩) (y := ⟨u, huT⟩) rfl, hTu]
@@ -726,7 +690,7 @@ private lemma defVec_eq_span_deficiency (t : ℝ) :
     restrictedDiagOp.deficiencySubspace ((t : ℂ) * I) =
       Submodule.span ℂ ({defVec t w₀, defVec t w₁} : Set SeqHilbert) := by
   ext u
-  rw [deficiencySubspace_eq_range_orthogonal restrictedDiagOp_dense, Submodule.mem_orthogonal']
+  rw [deficiencySubspace_eq_range_orthogonal, Submodule.mem_orthogonal']
   constructor
   · intro hu
     have hw_mem : Memℓp (fun n : ℕ ↦ (1 - (t : ℂ) * I / ((n + 1 : ℕ) : ℂ)) * u n) 2 :=

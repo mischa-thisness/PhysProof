@@ -112,7 +112,7 @@ omit [CompleteSpace E] in
 theorem inner_basis_embed (i : I) (x : EuclideanSpace ℂ I) :
     inner ℂ (b (Sum.inl i)) (embed b x) = x i := by
   classical
-  simp [embed_apply, orthonormal_iff_ite.mp b.orthonormal]
+  simp [embed_apply, inner_sum, inner_smul_right, orthonormal_iff_ite.mp b.orthonormal]
 
 omit [CompleteSpace E] in
 theorem block_embed (M : Matrix I I ℂ) (x : EuclideanSpace ℂ I) :
@@ -126,7 +126,7 @@ theorem block_embed (M : Matrix I I ℂ) (x : EuclideanSpace ℂ I) :
 omit [CompleteSpace E] in
 theorem block_tail (M : Matrix I I ℂ) (j : J) : block b M (b (Sum.inr j)) = 0 := by
   classical
-  simp [block, InnerProductSpace.rankOne_apply, orthonormal_iff_ite.mp b.orthonormal]
+  simp [block, InnerProductSpace.rankOne_apply, inner_sum, inner_smul_right, orthonormal_iff_ite.mp b.orthonormal]
 
 variable [DecidableEq I]
 
@@ -603,12 +603,12 @@ omit [CompleteSpace E] in
  theorem inner_block (b : HilbertBasis (I ⊕ J) ℂ E) (M : Matrix I I ℂ) (x : E) (i : I) :
     inner ℂ (b (Sum.inl i)) (block b M x) = ∑ j, M i j*inner ℂ (b (Sum.inl j)) x := by
   classical
-  simp [block, InnerProductSpace.rankOne_apply, orthonormal_iff_ite.mp b.orthonormal]
+  simp [block, InnerProductSpace.rankOne_apply, inner_sum, inner_smul_right, orthonormal_iff_ite.mp b.orthonormal]
 
 omit [CompleteSpace E] [DecidableEq I] in
  theorem inner_tail_block (b : HilbertBasis (I ⊕ J) ℂ E) (M : Matrix I I ℂ) (x : E) (j : J) :
     inner ℂ (b (Sum.inr j)) (block b M x) = 0 := by
-  simp [block, InnerProductSpace.rankOne_apply, orthonormal_iff_ite.mp b.orthonormal]
+  simp [block, InnerProductSpace.rankOne_apply, inner_sum, inner_smul_right, orthonormal_iff_ite.mp b.orthonormal]
 
  omit [CompleteSpace E] [DecidableEq I] in
  theorem block_sub (b : HilbertBasis (I ⊕ J) ℂ E) (M N : Matrix I I ℂ) :
@@ -1349,7 +1349,7 @@ variable [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
 omit [CompleteSpace E] in
  theorem block_basis (b : HilbertBasis (I ⊕ J) ℂ E) (M : Matrix I I ℂ) (j : I) :
     block b M (b (Sum.inl j)) = ∑ i, M i j • b (Sum.inl i) := by
-  simp [block, InnerProductSpace.rankOne_apply, orthonormal_iff_ite.mp b.orthonormal]
+  simp [block, InnerProductSpace.rankOne_apply, inner_sum, inner_smul_right, orthonormal_iff_ite.mp b.orthonormal]
 
 def entries (b : HilbertBasis (I ⊕ J) ℂ E) (Z : E →L[ℂ] E) : Matrix I I ℂ :=
   fun i j => inner ℂ (b (Sum.inl i)) (Z (b (Sum.inl j)))
@@ -1363,7 +1363,7 @@ omit [CompleteSpace E] [DecidableEq I] in
   have he (j : I ⊕ J) : inner ℂ (b j) (Z (block b A (b j))) =
       Sum.elim (fun j => ∑ i, A i j*inner ℂ (b (Sum.inl j)) (Z (b (Sum.inl i)))) (fun _ => 0) j := by
     cases j with
-    | inl j => simp [block_basis]
+    | inl j => simp [block_basis, map_sum, map_smul, inner_sum, inner_smul_right]
     | inr j => simp only [block_tail, map_zero, inner_zero_right, Sum.elim_inr]
   simp_rw [he]
   have h := HasSum.sum (f := Sum.elim (fun j => ∑ i, A i j*inner ℂ (b (Sum.inl j)) (Z (b (Sum.inl i)))) (fun _ : J => (0:ℂ)))
@@ -2202,7 +2202,7 @@ theorem entry_block (b : HilbertBasis (I ⊕ J) ℂ E) (X : Matrix I I ℂ) (i j
   classical
   cases i <;> cases j <;>
     simp [entry, FiniteBlock.block_basis, FiniteBlock.block_tail,
-      orthonormal_iff_ite.mp b.orthonormal]
+      inner_sum, inner_smul_right, orthonormal_iff_ite.mp b.orthonormal]
 
 omit [CompleteSpace E] in
 theorem mean_block (b : HilbertBasis (I ⊕ J) ℂ E) (p : I ⊕ J → ℝ) (X : Matrix I I ℂ) :

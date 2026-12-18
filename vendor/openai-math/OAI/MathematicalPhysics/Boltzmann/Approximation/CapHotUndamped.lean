@@ -1185,7 +1185,7 @@ theorem eventually_euclideanHot_integrable (S : AttainedCapSequence F)
   have hui := S.hotDensity_uniformIntegrable hs₀ hsmax hη hηmax hK hd₀ hq A R
   filter_upwards [S.eventually_extendedHot_eq hs₀ E.horizon_limit hA] with n hn
   have hi : Integrable (S.hotDensity (E.indices n)) (hotWindowVolume A R) :=
-    memLp_one_iff_integrable.mp (hui.memLp (E.indices n))
+    memLp_one_iff_integrable.mp (hui.memLp one_ne_zero (E.indices n))
   have he : S.hotDensity (E.indices n) =ᵐ[hotWindowVolume A R]
       S.physicalHotDensity (E.indices n) := by
     filter_upwards [hotWindow_time_mem A R] with z hz

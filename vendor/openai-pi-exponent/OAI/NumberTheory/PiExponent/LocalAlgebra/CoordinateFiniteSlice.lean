@@ -45,7 +45,7 @@ abbrev splitPrime (Q : Ideal (MvPolynomial ι K)) (A : Finset ι) :
   Q.map (coordinateRenaming (K := K) A).toRingHom
 
 instance splitPrime_isPrime (Q : Ideal (MvPolynomial ι K)) [Q.IsPrime] (A : Finset ι) :
-    (splitPrime Q A).IsPrime := Ideal.map_isPrime_of_equiv (coordinateRenaming A)
+    (splitPrime Q A).IsPrime := Ideal.map_isPrime_of_equiv (coordinateRenaming A).toRingEquiv
 
 def residueEquiv (Q : Ideal (MvPolynomial ι K)) [Q.IsPrime] (A : Finset ι) :
     Q.ResidueField ≃ₐ[K] (splitPrime Q A).ResidueField :=

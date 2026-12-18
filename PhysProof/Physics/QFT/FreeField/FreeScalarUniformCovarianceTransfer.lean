@@ -96,7 +96,7 @@ theorem vacuum_approximation_sequence (m : ℝ) (hm : 0 < m) (O : Set MinkowskiS
     intro ε hε
     filter_upwards [Metric.tendsto_nhds.mp heps ε hε] with n hn
     have hc := (hclose n Ω (Finset.mem_singleton_self Ω)).1
-    rw [ContinuousLinearMap.sub_apply, ← dist_eq_norm] at hc
+    rw [_root_.sub_apply, ← dist_eq_norm] at hc
     have hn' : (1 : ℝ) / (n + 1) < ε := by
       simpa only [Real.dist_eq, sub_zero, abs_of_pos (by positivity : 0 < (1 : ℝ) / (n + 1))]
         using hn
@@ -105,7 +105,7 @@ theorem vacuum_approximation_sequence (m : ℝ) (hm : 0 < m) (O : Set MinkowskiS
     intro ε hε
     filter_upwards [Metric.tendsto_nhds.mp heps ε hε] with n hn
     have hc := (hclose n Ω (Finset.mem_singleton_self Ω)).2
-    rw [ContinuousLinearMap.sub_apply, ← dist_eq_norm] at hc
+    rw [_root_.sub_apply, ← dist_eq_norm] at hc
     have hn' : (1 : ℝ) / (n + 1) < ε := by
       simpa only [Real.dist_eq, sub_zero, abs_of_pos (by positivity : 0 < (1 : ℝ) / (n + 1))]
         using hn
@@ -272,7 +272,7 @@ theorem identity_covariance_control (m : ℝ) (hm : 0 < m) (A : Op m hm) :
       inner_self_eq_norm_sq_to_K v
     rw [h, show ‖v‖ = 1 from hn]
     simp
-  simp only [ContinuousLinearMap.one_apply, hvv]
+  simp only [_root_.one_apply_eq_self, hvv]
   simp
 
 set_option backward.isDefEq.respectTransparency false in

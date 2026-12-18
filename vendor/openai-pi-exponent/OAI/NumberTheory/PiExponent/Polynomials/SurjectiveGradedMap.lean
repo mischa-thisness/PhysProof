@@ -30,7 +30,7 @@ theorem gradedMap_irrelevant_le_map (f : 𝒜 →+*ᵍ ℬ) (hf : Function.Surje
   rw [HomogeneousIdeal.irrelevant_le]
   intro n hn y hy
   obtain ⟨x, hx, rfl⟩ := gradedMap_homogeneous_lift f hf hy
-  exact Ideal.mem_map_of_mem f (HomogeneousIdeal.mem_irrelevant_of_mem 𝒜 hn hx)
+  exact Ideal.mem_map_of_mem f.toRingHom (HomogeneousIdeal.mem_irrelevant_of_mem 𝒜 hn hx)
 
 theorem homogeneousAway_map_surjective (f : 𝒜 →+*ᵍ ℬ) (hf : Function.Surjective f)
     {s : A} {d : ℕ} (hs : s ∈ 𝒜 d) : Function.Surjective (Away.map f s) := by

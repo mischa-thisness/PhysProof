@@ -1,6 +1,6 @@
 import PhysProof.Physics.QFT.Constructive.ContinuumLimit
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Data.Real.Sqrt
+import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Topology.Algebra.Order.Field
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Util.AssertNoSorry

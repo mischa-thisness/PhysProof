@@ -27,6 +27,7 @@ import TauCeti.Geometry.Manifold.Riemannian.Geodesic.Minimizing
 import TauCeti.Geometry.Manifold.Riemannian.Geodesic.Smoothness
 import TauCeti.Geometry.Manifold.Riemannian.Pullback.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Existence
+import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Prod.Basic
 import TauCeti.Geometry.Manifold.VectorField.Prod
 
 /-! Nomizu--Ozeki Complete Metrics, Product Spacetimes, and Diffeomorphism Transport — This module constructs complete smooth Riemannian metrics on arbitrary finite-dimensional. -/

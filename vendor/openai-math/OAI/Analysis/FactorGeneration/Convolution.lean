@@ -29,7 +29,7 @@ theorem squareSpace_norm_sq (f : SquareSpace X) :
   simpa using lp.norm_rpow_eq_tsum (p := 2) (by norm_num) f
 
 def coordinateMask (s : Set X) (f : SquareSpace X) : SquareSpace X :=
-  ⟨s.indicator f, f.property.mono' (fun x => by
+  ⟨s.indicator f, f.memℓp.mono' (fun x => by
     by_cases hx : x ∈ s <;> simp [Set.indicator, hx])⟩
 
 @[simp] theorem coordinateMask_apply (s : Set X) (f : SquareSpace X) (x : X) :
@@ -48,7 +48,7 @@ theorem coordinateMask_add_compl (s : Set X) (f : SquareSpace X) :
   by_cases hx : x ∈ s <;> simp [hx]
 
 def coordinatePermute (e : X ≃ X) (f : SquareSpace X) : SquareSpace X :=
-  ⟨fun x => f (e x), memℓp_gen ((e.summable_iff).2 (f.property.summable (by norm_num)))⟩
+  ⟨fun x => f (e x), memℓp_gen ((e.summable_iff).2 (f.memℓp.summable (by norm_num)))⟩
 
 @[simp] theorem coordinatePermute_apply (e : X ≃ X) (f : SquareSpace X) (x : X) :
     coordinatePermute e f x = f (e x) := rfl
@@ -333,14 +333,12 @@ theorem regular_delta_apply (f : MonoidAlgebra ℂ (FreeGroup A)) (x : FreeGroup
     regular f delta x = f.coeff x := by
   simp only [regular, MonoidAlgebra.lift_apply, Finsupp.sum, sum_apply, smul_apply,
     leftRegularHom]
-  simp only [lp.coeFn_sum, Finset.sum_apply, lp.coeFn_smul, Pi.smul_apply]
   simp [inv_mul_eq_one, eq_comm, Finsupp.mem_support_iff]
 
 theorem realRegular_delta_apply (f : MonoidAlgebra ℝ (FreeGroup A)) (x : FreeGroup A) :
     realRegular f delta x = (f.coeff x : ℂ) := by
   simp only [realRegular, MonoidAlgebra.lift_apply, Finsupp.sum, sum_apply, smul_apply,
     leftRegularHom]
-  simp only [lp.coeFn_sum, Finset.sum_apply, lp.coeFn_smul, Pi.smul_apply]
   simp [inv_mul_eq_one, eq_comm, Finsupp.mem_support_iff]
   intro h
   simp [← h]

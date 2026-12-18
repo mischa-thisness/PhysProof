@@ -161,7 +161,7 @@ lemma reverse_halfGraph (D : RealSpectralCalculus H) (x y : H) :
   rw [D.reverse.halfGraph_iff_resolvent, D.halfGraph_iff_resolvent]
   change D.calculus (spectralReflection halfResolvent) (x+y) = x ↔ _
   rw [spectralReflection_halfResolvent, map_sub, map_one]
-  simp only [ContinuousLinearMap.sub_apply, ContinuousLinearMap.one_apply]
+  simp only [_root_.sub_apply, _root_.one_apply_eq_self]
   rw [add_comm x y]
   constructor
   · intro he
@@ -192,7 +192,7 @@ lemma commutant_separating (S : StandardModularData H) (b : H →L[ℂ] H)
   rintro v ⟨a,ha,rfl⟩
   have he := congrArg (fun A : H →L[ℂ] H => A S.xi)
     (VonNeumannAlgebra.mem_commutant_iff.mp hb a ha)
-  simpa only [ContinuousLinearMap.mul_apply, hbxi, map_zero] using he.symm
+  simpa only [_root_.mul_apply_eq_comp, hbxi, map_zero] using he.symm
 
 def commutantData (S : StandardModularData H) : StandardModularData H where
   M := S.M.commutant

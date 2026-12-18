@@ -11,8 +11,8 @@ import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 import Mathlib.Analysis.Convolution
 import Mathlib.Analysis.InnerProductSpace.Calculus
-import Mathlib.Data.Real.Hom
-import Mathlib.Data.Real.StarOrdered
+import Mathlib.Algebra.Order.Archimedean.Real.Hom
+import Mathlib.Algebra.Order.Star.Real
 import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.Tactic
 import PhysProof.Analysis.CoulombForm.Model
@@ -279,7 +279,7 @@ lemma radialField_fderiv {ε : ℝ} (hε : 0 < ε) (a : Fin 3) (x : Space) :
   change (fderiv ℝ ((EuclideanSpace.proj a : Space → ℝ) *
       ((fun y : ℝ => y⁻¹) ∘ regularizedRadius ε)) x) _ = _
   rw [hp.fderiv]
-  simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply,
+  simp only [_root_.add_apply, _root_.smul_apply,
     ContinuousLinearMap.comp_apply, ContinuousLinearMap.id_apply,
     smul_eq_mul, innerSL_apply_apply]
   erw [EuclideanSpace.inner_single_right a (1 : ℝ) x]

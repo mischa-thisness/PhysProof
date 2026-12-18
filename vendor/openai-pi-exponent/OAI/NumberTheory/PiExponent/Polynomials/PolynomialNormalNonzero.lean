@@ -60,7 +60,7 @@ theorem eq_constant_of_pderiv_eq_zero
         (Nat.cast_ne_zero.mpr (Nat.succ_ne_zero (d i - 1)) :
           (((d i - 1 + 1 : ℕ) : C)) ≠ 0)
     have hc : p.coeff d = 0 := (mul_eq_zero.mp hh).resolve_right hfactor
-    simpa [coeff_C, Ne.symm hd] using hc
+    simpa [coeff_C, hd] using hc
 
 theorem ideal_eq_bot_of_pderiv_stable
     {C ι : Type*} [Field C] [CharZero C] (Q : Ideal (MvPolynomial ι C))

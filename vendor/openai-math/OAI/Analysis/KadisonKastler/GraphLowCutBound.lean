@@ -97,7 +97,7 @@ theorem graphLowCut_bound (J : H ≃ₗᵢ⋆[ℂ] H) (Ω : H)
   calc
     _ ≤ ‖cfc f R‖ * ‖1 - P‖ := norm_mul_le _ _
     _ ≤ graphComplementScalar c r * 1 :=
-      mul_le_mul hf (hp.one_sub.norm_le _) (norm_nonneg _) hg0
+      mul_le_mul hf hp.one_sub.norm_le (norm_nonneg _) hg0
     _ = _ := mul_one _
 
 theorem graphLowCut_support (J : H ≃ₗᵢ⋆[ℂ] H) (Ω : H)

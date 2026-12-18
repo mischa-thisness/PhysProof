@@ -158,7 +158,7 @@ lemma packetFrame_smooth_range (g : 𝓢(Space,ℂ)) (hgc : HasCompactSupport (g
       (packetState_joint_square_integrable g μ)
   have hEq := l2_kernel_integral (fun yp : Space × Space => (packetState g yp.1 yp.2).toLp 2 volume)
     (packetState_toL2_memLp g μ) (fun yp x => packetState g yp.1 yp.2 x)
-    (fun yp => (packetState g yp.1 yp.2).coeFn_toLp 2 volume) hK2 c hc.aestronglyMeasurable C hcb hFm
+    (fun yp => (packetState g yp.1 yp.2).coeFn_toLp (p := 2) two_ne_zero volume) hK2 c hc.aestronglyMeasurable C hcb hFm
   refine ⟨F, hFs, hFc, ?_⟩
   change (frameOperator μ (fun yp : Space × Space => (packetState g yp.1 yp.2).toLp 2 volume) u : Space → ℂ) =ᵐ[volume] F
   have hOp := (frameOperator_apply (packetState_toL2_memLp g μ) u).trans hEq
@@ -240,7 +240,7 @@ lemma packetFrame_smooth_range_supported (g : 𝓢(Space,ℂ)) (hgc : HasCompact
       (packetState_joint_square_integrable g μ)
   have hEq := l2_kernel_integral (fun yp : Space × Space => (packetState g yp.1 yp.2).toLp 2 volume)
     (packetState_toL2_memLp g μ) (fun yp x => packetState g yp.1 yp.2 x)
-    (fun yp => (packetState g yp.1 yp.2).coeFn_toLp 2 volume) hK2 c hc.aestronglyMeasurable C hcb hFm
+    (fun yp => (packetState g yp.1 yp.2).coeFn_toLp (p := 2) two_ne_zero volume) hK2 c hc.aestronglyMeasurable C hcb hFm
   refine ⟨F, hFs, hFc, ?_, packetSynthesis_zero_of_notMem_region g f K hfk⟩
   change (frameOperator μ (fun yp : Space × Space => (packetState g yp.1 yp.2).toLp 2 volume) u : Space → ℂ) =ᵐ[volume] F
   have hOp := (frameOperator_apply (packetState_toL2_memLp g μ) u).trans hEq

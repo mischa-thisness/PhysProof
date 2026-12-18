@@ -12,6 +12,7 @@ public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 public import Mathlib.LinearAlgebra.Matrix.Hermitian
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.LinearAlgebra.Matrix.Vec
+public import TauCeti.LinearAlgebra.Matrix.Kronecker.Basic
 
 import TauCeti.LinearAlgebra.Matrix.Rank
 
@@ -269,29 +270,22 @@ theorem rank_kronecker {K m n p q : Type*} [Field K] [Fintype n] [Fintype q]
     (rank_eq_card_iff_mulVec_injective LB).mp hLB_rank
   have hRA_surj : Function.Surjective RA.mulVec := by
     rw [← coe_mulVecLin, ← LinearMap.range_eq_top]; apply Submodule.eq_top_of_finrank_eq
-    rw [Module.finrank_fin_fun, ← Matrix.rank, ← rank_mul_eq_right_of_rank_eq_card LA RA hLA_rank,
-      ← hA]
+    rw [Module.finrank_fin_fun, finrank_range_mulVecLin,
+      ← rank_mul_eq_right_of_rank_eq_card LA RA hLA_rank, ← hA]
   have hRB_surj : Function.Surjective RB.mulVec := by
     rw [← coe_mulVecLin, ← LinearMap.range_eq_top]; apply Submodule.eq_top_of_finrank_eq
-    rw [Module.finrank_fin_fun, ← Matrix.rank, ← rank_mul_eq_right_of_rank_eq_card LB RB hLB_rank,
-      ← hB]
+    rw [Module.finrank_fin_fun, finrank_range_mulVecLin,
+      ← rank_mul_eq_right_of_rank_eq_card LB RB hLB_rank, ← hB]
   have hL_inj : Function.Injective (LA ⊗ₖ LB).mulVecLin :=
     mulVec_kronecker_injective hLA_inj hLB_inj
   have hR_surj : LinearMap.range (RA ⊗ₖ RB).mulVecLin = ⊤ :=
     LinearMap.range_eq_top.mpr (mulVec_kronecker_surjective hRA_surj hRB_surj)
   have hAB : A ⊗ₖ B = (LA ⊗ₖ LB) * (RA ⊗ₖ RB) := by rw [← mul_kronecker_mul, ← hA, ← hB]
-  rw [hAB, Matrix.rank, mulVecLin_mul, LinearMap.range_comp_of_range_eq_top _ hR_surj,
+  rw [hAB, ← finrank_range_mulVecLin, mulVecLin_mul, LinearMap.range_comp_of_range_eq_top _ hR_surj,
     ← (LinearEquiv.ofInjective (LA ⊗ₖ LB).mulVecLin hL_inj).finrank_eq,
     Module.finrank_fintype_fun_eq_card, Fintype.card_prod, Fintype.card_fin, Fintype.card_fin]
 
 section KroneckerSumCalculus
-
-theorem commute_kronecker_one_one_kronecker {R m n : Type*} [CommSemiring R]
-    [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
-    (A : Matrix m m R) (B : Matrix n n R) :
-    Commute (A ⊗ₖ (1 : Matrix n n R)) ((1 : Matrix m m R) ⊗ₖ B) := by
-  rw [Commute, SemiconjBy, ← mul_kronecker_mul, ← mul_kronecker_mul,
-    Matrix.mul_one, Matrix.one_mul, Matrix.one_mul, Matrix.mul_one]
 
 @[simp, grind =]
 theorem trace_kroneckerSum {R m n : Type*} [Semiring R]
@@ -321,10 +315,6 @@ theorem IsSymm.kroneckerSum {R m n : Type*} [Semiring R] [DecidableEq m] [Decida
     {A : Matrix m m R} {B : Matrix n n R} (hA : A.IsSymm) (hB : B.IsSymm) :
     (kroneckerSum A B).IsSymm := by rw [IsSymm, transpose_kroneckerSum, hA.eq, hB.eq]
 
-theorem IsHermitian.kronecker {R m n : Type*} [CommMagma R] [StarMul R]
-    {A : Matrix m m R} {B : Matrix n n R} (hA : A.IsHermitian) (hB : B.IsHermitian) :
-    (A ⊗ₖ B).IsHermitian := by rw [IsHermitian, conjTranspose_kronecker, hA.eq, hB.eq]
-
 theorem IsHermitian.kroneckerSum {R m n : Type*} [Semiring R] [StarRing R]
     [DecidableEq m] [DecidableEq n] {A : Matrix m m R} {B : Matrix n n R}
     (hA : A.IsHermitian) (hB : B.IsHermitian) : (kroneckerSum A B).IsHermitian := by
@@ -334,14 +324,6 @@ end KroneckerSumCalculus
 
 section TensorEigenvectors
 variable {R l m n p q : Type*} [CommSemiring R]
-
-theorem kronecker_mulVec_mul [Fintype m] [Fintype q]
-    (A : Matrix l m R) (B : Matrix p q R) (u : m → R) (v : q → R) :
-    (A ⊗ₖ B) *ᵥ (fun ij ↦ u ij.1 * v ij.2) = fun ij ↦ (A *ᵥ u) ij.1 * (B *ᵥ v) ij.2 := by
-  ext ⟨i, k⟩
-  simp only [mulVec, dotProduct, kronecker_apply, Fintype.sum_prod_type, Finset.sum_mul_sum]
-  exact Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun r _ ↦
-    mul_mul_mul_comm (A i j) (B k r) (u j) (v r)
 
 theorem kroneckerSum_mulVec_mul [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
     (A : Matrix m m R) (B : Matrix n n R) (u : m → R) (v : n → R) :
@@ -768,7 +750,7 @@ theorem rank_kronecker_single_fin_two (K : Type*) [Field K] :
         Matrix.of fun (_ : Fin 1) j ↦ if j = 0 then 1 else 0, ?_⟩
       ext i j
       fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply]
-    · rw [Nat.one_le_iff_ne_zero, ne_eq, Matrix.rank, Submodule.finrank_eq_zero,
+    · rw [Nat.one_le_iff_ne_zero, ne_eq, ← finrank_range_mulVecLin, Submodule.finrank_eq_zero,
         LinearMap.range_eq_bot]
       intro h0
       have hv := congr_fun (LinearMap.congr_fun h0 (Pi.single 0 1)) 0

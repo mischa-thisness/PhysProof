@@ -3,12 +3,14 @@ Original PhysProof linters are dedicated to the public domain under CC0-1.0 (see
 The `checkUnivs` adapter below is ported from Batteries under Apache-2.0 (see LICENSES/Apache-2.0.txt).
 -/
 
-import Mathlib.Tactic.Linter.Lint
-import Lean.Elab.Command
-import Lean.Util.CollectLevelParams
-import Lean.Util.ForEachExpr
-import PhysProof.Util.PhysTagAttribute
-import PhysProof.Util.ProjectScope
+module
+
+public meta import Mathlib.Tactic.Linter.Lint
+public meta import Lean.Elab.Command
+public meta import Lean.Util.CollectLevelParams
+public meta import Lean.Util.ForEachExpr
+public meta import PhysProof.Util.PhysTagAttribute
+public meta import PhysProof.Util.ProjectScope
 
 /-! PhysProof Compile-Time Linters — Seven `@[env_linter]` honesty checks plus unsuppressable `@[nolint]` and underscore/anonymous hypothesis confinement. -/
 
@@ -1376,3 +1378,5 @@ elab "assert_nolint_and_underscore_hyps_confined" : command =>
   Elab.Command.liftTermElabM checkNolintAndUnderscoreHypsConfined
 
 end PhysProof.Linter
+
+end

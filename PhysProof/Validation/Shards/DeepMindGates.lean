@@ -1,0 +1,76 @@
+import PhysProof.Linter
+import PhysProof.Axioms.LiveAxiomInventory
+import PhysProof.Util.AssertPureKernel
+import PhysProof.Util.HeadlineScope
+import PhysProof.Util.ProbePremises
+import PhysProof.Physics.Cosmology.CyclicUniverse.AlgebraicRecurrence
+import PhysProof.Physics.Cosmology.CyclicUniverse.QuantumRecurrence
+import PhysProof.Physics.Cosmology.CyclicUniverse.RothRecurrence
+import PhysProof.ThirdParty.DeepMind.GaugePiThree.GaussConstraintSurface
+import PhysProof.ThirdParty.DeepMind.GaugePiThree.MomentumMap
+import PhysProof.ThirdParty.DeepMind.GaugePiThree.MomentumMapVariation
+import PhysProof.ThirdParty.DeepMind.GaugePiThree.Space3Orientation
+import PhysProof.ThirdParty.DeepMind.PaperLib.Analysis.Matrix.NumericalRange
+import PhysProof.ThirdParty.DeepMind.PaperLib.Analysis.Matrix.PosSemidefProjection
+import PhysProof.ThirdParty.DeepMind.PaperLib.Analysis.Matrix.SchattenNorm
+import PhysProof.ThirdParty.DeepMind.PaperLib.Analysis.OperatorSpace.Choi
+import PhysProof.ThirdParty.DeepMind.PaperLib.InformationTheory.Quantum.PositiveDataProcessing
+import PhysProof.ThirdParty.DeepMind.PaperLib.InformationTheory.Quantum.PositiveMaps
+import PhysProof.ThirdParty.DeepMind.PaperLib.InformationTheory.QuantumChannel.Defs
+import PhysProof.ThirdParty.DeepMind.PaperLib.InformationTheory.QuantumEntropy.DataProcessing
+import PhysProof.ThirdParty.DeepMind.PaperLib.InformationTheory.QuantumEntropy.PositiveMap
+import PhysProof.ThirdParty.DeepMind.PaperLib.InformationTheory.QuantumEntropy.QuantumChannel
+import PhysProof.ThirdParty.DeepMind.PaperLib.InformationTheory.QuantumEntropy.QuantumChannels
+import PhysProof.ThirdParty.DeepMind.PaperLib.LinearAlgebra.Matrix.DiagDominant
+import PhysProof.ThirdParty.DeepMind.PaperLib.LinearAlgebra.Matrix.PartialTranspose.Basic
+import PhysProof.ThirdParty.DeepMind.PaperLib.LinearAlgebra.Matrix.PartialTranspose.Copositive
+import PhysProof.ThirdParty.DeepMind.PaperLib.LinearAlgebra.TraceNorm.DaySo
+import PhysProof.ThirdParty.DeepMind.QuantumRecurrence.InverseSpeedLimit
+import PhysProof.ThirdParty.DeepMind.QuantumRecurrence.MetricRecurrence
+import PhysProof.ThirdParty.DeepMind.QuantumRecurrence.QuantumSetup
+import PhysProof.ThirdParty.DeepMind.QuantumRecurrence.RandomHamiltonianGeometric
+import PhysProof.ThirdParty.DeepMind.QuantumRecurrence.RandomHamiltonianLowerBound
+import PhysProof.ThirdParty.DeepMind.QuantumRecurrence.RandomHamiltonianSetup
+import PhysProof.ThirdParty.DeepMind.QuantumRecurrence.StateRecurrence
+import PhysProof.ThirdParty.DeepMind.QuantumRecurrence.UnitaryRecurrence
+
+/-! Sharded DeepMind Verification Root — Kernel and linter gates for standalone DeepMind cones. -/
+
+set_option linter.style.longLine false
+
+namespace PhysProof.Validation.Shards.DeepMind
+
+assert_headline_scope_count 0
+
+assert_pure_kernel PhysProof.CyclicUniverse.tight_state_recurrence_upper_bound
+assert_pure_kernel PhysProof.CyclicUniverse.tight_unitary_recurrence_upper_bound
+assert_pure_kernel PhysProof.CyclicUniverse.random_hamiltonian_exponential_recurrence_lower_bound
+assert_pure_kernel PhysProof.CyclicUniverse.norm_exp_I_sub_one_ge_four_mul_dist_round
+assert_pure_kernel PhysProof.CyclicUniverse.phase_defect_le_of_psi_norm
+assert_pure_kernel PhysProof.CyclicUniverse.algebraic_recurrence_norm_lower_bound
+assert_pure_kernel PhysProof.CyclicUniverse.algebraic_recurrence_time_lower_bound
+assert_pure_kernel PhysProof.CyclicUniverse.sqrt_two_recurrence_explicit_lower_bound
+assert_pure_kernel PhysProof.CyclicUniverse.sqrt_two_recurrence_explicit_time_bound
+assert_pure_kernel PhysProof.CyclicUniverse.liouville_breaks_polynomial_recurrence_lower_bound
+assert_pure_kernel PhysProof.CyclicUniverse.roth_int_linear_form_lower_bound
+assert_pure_kernel PhysProof.CyclicUniverse.roth_recurrence_norm_lower_bound
+assert_pure_kernel PhysProof.CyclicUniverse.roth_recurrence_time_lower_bound
+assert_pure_kernel PhysProof.CyclicUniverse.algebraic_energy_ratio_irrationalityExponent_eq_two
+assert_pure_kernel PhysProof.CyclicUniverse.cbrt_two_recurrence_roth_lower_bound
+
+assert_imported_axioms_in_live_inventory
+assert_vendored_axiom_inventory_matches_env
+assert_vendored_openai_pi_exponent_zero_sorry
+assert_shard_zero_native_axioms
+assert_shard_nolint_and_underscore_hyps_confined
+
+#lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene in PhysProof
+#lint only unusedPhysicsHyp in PhysProof
+
+/--
+info: 0 headlines probed: 0 refutable, 0 bumped-universe, 0/0 project premise heads witnessed
+-/
+#guard_msgs (whitespace := lax) in
+#probe_headline_premises
+
+end PhysProof.Validation.Shards.DeepMind

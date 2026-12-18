@@ -78,7 +78,7 @@ theorem parentHamiltonian_gap (Ω : State L q) :
 theorem parentHamiltonian_opNorm_le (Ω : State L q) (hΩ : ‖Ω‖ = 1) :
     opNorm (parentHamiltonian Ω) ≤ 1 := by
   rw [opNorm, asMap_parentHamiltonian]
-  exact IsStarProjection.norm_le _ (InnerProductSpace.isStarProjection_rankOne_self hΩ).one_sub
+  exact (InnerProductSpace.isStarProjection_rankOne_self hΩ).one_sub.norm_le
 
 theorem parentHamiltonian_apply_of_orthogonal (Ω ψ : State L q)
     (horth : inner ℂ Ω ψ = 0) : asMap (parentHamiltonian Ω) ψ = ψ := by

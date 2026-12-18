@@ -18,7 +18,7 @@ def potentialTest (Z : ℝ) (f : SchwartzMap Space ℂ) : CoulombHilbert :=
 theorem coulombTestAction_decompose (Z : ℝ) (f : SchwartzMap Space ℂ) :
     coulombTestAction Z f = schwartzEmbedding (kineticTest f) - potentialTest Z f := by
   apply Lp.ext
-  filter_upwards [coulombTestAction_ae Z f, (kineticTest f).coeFn_toLp 2 volume,
+  filter_upwards [coulombTestAction_ae Z f, (kineticTest f).coeFn_toLp (p := 2) (by norm_num) volume,
     (coulombPotential_memLp Z f).coeFn_toLp,
     Lp.coeFn_sub (schwartzEmbedding (kineticTest f)) (potentialTest Z f)]
     with x ha hk hv hs
@@ -59,7 +59,7 @@ theorem potentialTest_symmetric (Z : ℝ) (f g : SchwartzMap Space ℂ) :
   apply integral_congr_ae
   filter_upwards [(coulombPotential_memLp Z f).coeFn_toLp,
     (coulombPotential_memLp Z g).coeFn_toLp,
-    f.coeFn_toLp 2 volume, g.coeFn_toLp 2 volume] with x hf hg hfe hge
+    f.coeFn_toLp (p := 2) (by norm_num) volume, g.coeFn_toLp (p := 2) (by norm_num) volume] with x hf hg hfe hge
   change inner ℂ (((coulombPotential_memLp Z f).toLp _ : Space → ℂ) x)
       ((g.toLp 2 volume : Space → ℂ) x) =
     inner ℂ ((f.toLp 2 volume : Space → ℂ) x)

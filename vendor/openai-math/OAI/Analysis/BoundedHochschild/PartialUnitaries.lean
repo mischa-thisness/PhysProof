@@ -213,7 +213,7 @@ lemma chain_limit (c : Set (PartialUnitary M)) (hc : IsChain (·  ≤  ·) c) (h
   have htrace : (τ s.support).re=sSup T := by
     have hz := trace_predual_tendsto e τ hτ
       (predual_tendsto_of_preGNS e τ hL hτ hfaith 1
-        (fun n => (a n).support_proj.norm_le _) hi)
+        (fun n => (a n).support_proj.norm_le) hi)
     apply tendsto_nhds_unique (Complex.continuous_re.tendsto _ |>.comp hz)
     simpa only [Function.comp_def,hab] using hbt
   refine ⟨a,ha,ham,s,ht,?_,fun z hz => hsleast z (fun n => hz _ (ha n))⟩

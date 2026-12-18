@@ -23,8 +23,8 @@ omit [CompleteSpace H] [CompleteSpace K] in
 theorem l2Nat_postcomp_toLp (L : H →L[ℂ] K) (f : SchwartzMap ℝ H) :
     (SchwartzMap.postcompCLM L f).toLp 2 = L.compLp (f.toLp 2) := by
   apply Lp.ext
-  filter_upwards [(SchwartzMap.postcompCLM L f).coeFn_toLp 2,
-    f.coeFn_toLp 2, L.coeFn_compLp (f.toLp 2)] with t h₁ h₂ h₃
+  filter_upwards [(SchwartzMap.postcompCLM L f).coeFn_toLp (p := 2) two_ne_zero,
+    f.coeFn_toLp (p := 2) two_ne_zero, L.coeFn_compLp (f.toLp 2)] with t h₁ h₂ h₃
   rw [h₁, h₃, h₂]
   rfl
 
@@ -51,8 +51,8 @@ theorem fourier_compLp (L : H →L[ℂ] K) (f : Lp H 2 (volume : Measure ℝ)) :
     change (𝓕 (L.compLp (g.toLp 2)) : Lp K 2 (volume : Measure ℝ)) = L.compLp (𝓕 (g.toLp 2))
     rw [← l2Nat_postcomp_toLp, SchwartzMap.toLp_fourier_eq, SchwartzMap.toLp_fourier_eq]
     apply Lp.ext
-    filter_upwards [(𝓕 (SchwartzMap.postcompCLM L g)).coeFn_toLp 2,
-      (𝓕 g).coeFn_toLp 2, L.coeFn_compLp ((𝓕 g).toLp 2)] with t h₁ h₂ h₃
+    filter_upwards [(𝓕 (SchwartzMap.postcompCLM L g)).coeFn_toLp (p := 2) two_ne_zero,
+      (𝓕 g).coeFn_toLp (p := 2) two_ne_zero, L.coeFn_compLp ((𝓕 g).toLp 2)] with t h₁ h₂ h₃
     rw [h₁, h₃, h₂]
     exact l2Nat_fourier_postcomp L g t
   exact congrArg (fun T : Lp H 2 (volume : Measure ℝ) →L[ℂ] Lp K 2 (volume : Measure ℝ) => T f) he

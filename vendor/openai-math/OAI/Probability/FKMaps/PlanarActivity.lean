@@ -1,6 +1,7 @@
 module
 
 public import OAI.Probability.FKMaps.MapEncoding
+public import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 
 @[expose] public section
 

@@ -1,7 +1,11 @@
-import Lean.Elab.Command
-import PhysProof.Linter
+module
+
+public meta import Lean.Elab.Command
+public meta import PhysProof.Linter
 
 /-! assert_not_vacuous command — A build-gated command that fails compilation if a declaration's conclusion is vacuous. -/
+
+public meta section
 
 open Lean Meta Elab Command
 
@@ -55,6 +59,8 @@ elab "assert_not_vacuous " n:ident : command => do
        (True, a reflexive relation `a R a`, a trivial-witness `∃ x, x = c`, \
        a nested `∃ _, True`, or a conjunction of these). A sorry — or a proof — \
        on a vacuous statement proves nothing."
+
+end
 
 section AssertNotVacuousTests
 

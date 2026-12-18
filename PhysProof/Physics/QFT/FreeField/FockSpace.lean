@@ -71,9 +71,9 @@ noncomputable instance TensorPowerHilbert.instInnerProductSpace
 noncomputable section tph_verify
 variable (h : Type) [NormedAddCommGroup h] [InnerProductSpace ℂ h]
 
-example : NormedAddCommGroup ↥(lp (fun n : ℕ => TensorPowerHilbert h n) 2) := inferInstance
+example : NormedAddCommGroup (lp (fun n : ℕ => TensorPowerHilbert h n) 2) := inferInstance
 
-example : InnerProductSpace ℂ ↥(lp (fun n : ℕ => TensorPowerHilbert h n) 2) :=
+example : InnerProductSpace ℂ (lp (fun n : ℕ => TensorPowerHilbert h n) 2) :=
   lp.instInnerProductSpace
 
 end tph_verify
@@ -1368,7 +1368,7 @@ noncomputable instance FermionNParticleSpace.instCompleteSpace
 
 noncomputable def BoseFockSpace (h : Type u) [NormedAddCommGroup h] [InnerProductSpace ℂ h]
     [CompleteSpace h] : Type u :=
-  ↥(lp (fun n : ℕ => BosonNParticleSpace h n) 2)
+  (lp (fun n : ℕ => BosonNParticleSpace h n) 2)
 
 namespace BoseFockSpace
 
@@ -2942,7 +2942,7 @@ theorem vacuum_annihilation (f : h) :
     simp only [vacuum]
     exact lp.single_apply_ne 2 0 _ (by omega : n + 1 ≠ 0)
   suffices h_comp : ∀ n, (annihilation h f (vacuum h)).1 n = 0 by
-    apply Subtype.ext; funext n
+    apply lp.ext; funext n
     exact h_comp n
   intro n
   show (annihilation h f (vacuum h)).1 n = 0
@@ -2961,7 +2961,7 @@ set_option backward.isDefEq.respectTransparency false in
 theorem annihilation_zero (f : h) :
     annihilation h f (0 : BoseFockSpace h) = 0 := by
   suffices h_comp : ∀ n, (annihilation h f (0 : BoseFockSpace h)).1 n = 0 by
-    apply Subtype.ext; funext n; exact h_comp n
+    apply lp.ext; funext n; exact h_comp n
   intro n
   have h0 : ∀ m, (0 : BoseFockSpace h).1 m = (0 : BosonNParticleSpace h m) := fun _ => rfl
   show (annihilation h f (0 : BoseFockSpace h)).1 n = 0
@@ -2974,7 +2974,7 @@ set_option backward.isDefEq.respectTransparency false in
 theorem creation_zero (f : h) :
     creation h f (0 : BoseFockSpace h) = 0 := by
   suffices h_comp : ∀ n, (creation h f (0 : BoseFockSpace h)).1 n = 0 by
-    apply Subtype.ext; funext n; exact h_comp n
+    apply lp.ext; funext n; exact h_comp n
   intro n
   have h0 : ∀ m, (0 : BoseFockSpace h).1 m = (0 : BosonNParticleSpace h m) := fun _ => rfl
   show (creation h f (0 : BoseFockSpace h)).1 n = 0
@@ -3109,7 +3109,7 @@ theorem ccr_vacuum (f g : h) :
     (inner (𝕜 := ℂ) f g : ℂ) • (vacuum h) := by
   rw [vacuum_annihilation, creation_zero]
   simp only [sub_zero]
-  apply Subtype.ext; funext n
+  apply lp.ext; funext n
   have hcv := creation_vacuum_component h g
   set Ψ := creation h g (vacuum h) with hΨ_def
   set ann_comp : (k : ℕ) → BosonNParticleSpace h k := fun k =>
@@ -3441,7 +3441,7 @@ theorem ccr (f g : h) (Ψ : BoseFockSpace h)
       | 0 => (0 : BosonNParticleSpace h 0)
       | k + 1 => creationH h g k ((annihilation h f Ψ).1 k), houter_c_mem⟩ := by
     simp only [creation]; rw [dif_pos houter_c_mem]
-  apply Subtype.ext
+  apply lp.ext
   funext n
   show (annihilation h f (creation h g Ψ)).1 n - (creation h g (annihilation h f Ψ)).1 n
       = (inner (𝕜 := ℂ) f g : ℂ) • Ψ.1 n
@@ -3539,7 +3539,7 @@ theorem creation_add_of_finite (g : h) {x y : BoseFockSpace h}
     rw [hNx n ((le_max_left _ _).trans hn), hNy n ((le_max_right _ _).trans hn), add_zero]
   rw [creation_eq_of_finite h g Nx hNx, creation_eq_of_finite h g Ny hNy,
       creation_eq_of_finite h g (max Nx Ny) hxy]
-  apply Subtype.ext
+  apply lp.ext
   funext n
   match n with
   | 0 => show (0 : BosonNParticleSpace h 0) = 0 + 0; rw [add_zero]
@@ -3558,7 +3558,7 @@ theorem annihilation_add_of_finite (f : h) {x y : BoseFockSpace h}
     rw [hNx n ((le_max_left _ _).trans hn), hNy n ((le_max_right _ _).trans hn), add_zero]
   rw [annihilation_eq_of_finite h f Nx hNx, annihilation_eq_of_finite h f Ny hNy,
       annihilation_eq_of_finite h f (max Nx Ny) hxy]
-  apply Subtype.ext
+  apply lp.ext
   funext n
   show annihilationH h f n ((x + y).1 (n + 1))
       = annihilationH h f n (x.1 (n + 1)) + annihilationH h f n (y.1 (n + 1))
@@ -3748,13 +3748,15 @@ lemma FP_smul (c : ℂ) (Ψ : BoseFockSpace h) (hΨ : FP Ψ) : FP (c • Ψ) := 
 
 lemma creation_smul_of_finite (f : h) (c : ℂ) (Ψ : BoseFockSpace h) (hΨ : FP Ψ) :
     creation h f (c • Ψ) = c • creation h f Ψ := by
-  apply Subtype.ext; funext n
+  apply lp.ext; funext n
   match n with
   | 0 =>
+    show (creation h f (c • Ψ)).1 0 = (c • creation h f Ψ).1 0
     rw [creation_sector0 h f (c • Ψ)]
     show (0 : BosonNParticleSpace h 0) = c • (creation h f Ψ).1 0
     rw [creation_sector0 h f Ψ, smul_zero]
   | k + 1 =>
+    show (creation h f (c • Ψ)).1 (k + 1) = (c • creation h f Ψ).1 (k + 1)
     rw [creation_coe_succ f (c • Ψ) (FP_smul c Ψ hΨ) k]
     show creationH h f k (c • Ψ.1 k) = c • (creation h f Ψ).1 (k + 1)
     rw [creation_coe_succ f Ψ hΨ k, map_smul]
@@ -3810,10 +3812,11 @@ lemma y_support (f : h) : ∀ n k, k ≠ n → (y f n).1 k = 0
           y_support f n k (by omega), map_zero]
 
 lemma y_eq_single (f : h) (n : ℕ) : y f n = lp.single 2 n ((y f n).1 n) := by
-  apply Subtype.ext; funext k
+  apply lp.ext; funext k
   by_cases hk : k = n
   · subst hk; exact (lp.single_apply_self 2 k _).symm
-  · rw [y_support f n k hk]
+  · show (y f n).1 k = (lp.single 2 n ((y f n).1 n)).1 k
+    rw [y_support f n k hk]
     exact (lp.single_apply_ne 2 n _ hk).symm
 
 lemma norm_y_eq (f : h) (n : ℕ) : ‖y f n‖ = ‖(y f n).1 n‖ := by
@@ -4177,7 +4180,7 @@ theorem annihilation_vacuum (f : h) : annihilation h f (vacuum h) = 0 :=
 
 set_option backward.isDefEq.respectTransparency false in
 theorem creation_zero_left (Ψ : BoseFockSpace h) : creation h (0 : h) Ψ = 0 := by
-  apply Subtype.ext; funext n
+  apply lp.ext; funext n
   change (creation h (0 : h) Ψ).1 n = 0
   simp only [creation]
   split
@@ -4188,7 +4191,7 @@ theorem creation_zero_left (Ψ : BoseFockSpace h) : creation h (0 : h) Ψ = 0 :=
 
 set_option backward.isDefEq.respectTransparency false in
 theorem annihilation_zero_left (Ψ : BoseFockSpace h) : annihilation h (0 : h) Ψ = 0 := by
-  apply Subtype.ext; funext n
+  apply lp.ext; funext n
   change (annihilation h (0 : h) Ψ).1 n = 0
   simp only [annihilation]
   split
@@ -4200,7 +4203,7 @@ theorem creation_smul_left (c : ℂ) (f : h) {Ψ : BoseFockSpace h}
     creation h (c • f) Ψ = c • creation h f Ψ := by
   obtain ⟨N, hN⟩ := hΨ
   rw [creation_eq_of_finite h (c • f) N hN, creation_eq_of_finite h f N hN]
-  apply Subtype.ext; funext n
+  apply lp.ext; funext n
   match n with
   | 0 => change (0 : BosonNParticleSpace h 0) = c • 0; rw [smul_zero]
   | k + 1 => exact creationH_smul_left c f k (Ψ.1 k)
@@ -4210,7 +4213,7 @@ theorem annihilation_smul_left (c : ℂ) (f : h) {Ψ : BoseFockSpace h}
     annihilation h (c • f) Ψ = starRingEnd ℂ c • annihilation h f Ψ := by
   obtain ⟨N, hN⟩ := hΨ
   rw [annihilation_eq_of_finite h (c • f) N hN, annihilation_eq_of_finite h f N hN]
-  apply Subtype.ext; funext n
+  apply lp.ext; funext n
   exact annihilationH_smul_left c f n (Ψ.1 (n + 1))
 
 theorem creation_neg_left (f : h) {Ψ : BoseFockSpace h}
@@ -4230,7 +4233,7 @@ theorem creation_add_left (f g : h) {Ψ : BoseFockSpace h}
   rw [creation_eq_of_finite h (f + g) N hN,
       creation_eq_of_finite h f N hN,
       creation_eq_of_finite h g N hN]
-  apply Subtype.ext; funext n
+  apply lp.ext; funext n
   match n with
   | 0 => change (0 : BosonNParticleSpace h 0) = 0 + 0; rw [add_zero]
   | k + 1 => exact creationH_add_left f g k (Ψ.1 k)
@@ -4242,7 +4245,7 @@ theorem annihilation_add_left (f g : h) {Ψ : BoseFockSpace h}
   rw [annihilation_eq_of_finite h (f + g) N hN,
       annihilation_eq_of_finite h f N hN,
       annihilation_eq_of_finite h g N hN]
-  apply Subtype.ext; funext n
+  apply lp.ext; funext n
   exact annihilationH_add_left f g n (Ψ.1 (n + 1))
 
 theorem creation_smul_of_finite (f : h) (c : ℂ) {Ψ : BoseFockSpace h}
@@ -4256,7 +4259,7 @@ theorem annihilation_smul_of_finite (f : h) (c : ℂ) {Ψ : BoseFockSpace h}
   obtain ⟨N, hN⟩ := hΨ
   obtain ⟨Nc, hNc⟩ := hasFiniteParticles_smul c ⟨N, hN⟩
   rw [annihilation_eq_of_finite h f Nc hNc, annihilation_eq_of_finite h f N hN]
-  apply Subtype.ext; funext n
+  apply lp.ext; funext n
   change annihilationH h f n (c • Ψ.1 (n + 1)) = c • annihilationH h f n (Ψ.1 (n + 1))
   exact map_smul _ c _
 
@@ -4308,7 +4311,7 @@ theorem creation_comm (f g : h) {Ψ : BoseFockSpace h}
   obtain ⟨Ng, hNg⟩ := creation_preserve_finiteParticles g ⟨N, hN⟩
   obtain ⟨Nf, hNf⟩ := creation_preserve_finiteParticles f ⟨N, hN⟩
   rw [creation_eq_of_finite h f Ng hNg, creation_eq_of_finite h g Nf hNf]
-  apply Subtype.ext; funext n
+  apply lp.ext; funext n
   match n with
   | 0 => rfl
   | 1 =>
@@ -4327,7 +4330,7 @@ theorem annihilation_comm (f g : h) {Ψ : BoseFockSpace h}
   obtain ⟨Ng, hNg⟩ := annihilation_preserve_finiteParticles g ⟨N, hN⟩
   obtain ⟨Nf, hNf⟩ := annihilation_preserve_finiteParticles f ⟨N, hN⟩
   rw [annihilation_eq_of_finite h f Ng hNg, annihilation_eq_of_finite h g Nf hNf]
-  apply Subtype.ext; funext n
+  apply lp.ext; funext n
   change annihilationH h f n ((annihilation h g Ψ).1 (n + 1)) =
     annihilationH h g n ((annihilation h f Ψ).1 (n + 1))
   rw [annihilation_eq_of_finite h g N hN, annihilation_eq_of_finite h f N hN]
@@ -4625,7 +4628,7 @@ end BoseFockSpace
 
 noncomputable def FermiFockSpace (h : Type u) [NormedAddCommGroup h] [InnerProductSpace ℂ h]
     [CompleteSpace h] : Type u :=
-  ↥(lp (fun n : ℕ => FermionNParticleSpace h n) 2)
+  (lp (fun n : ℕ => FermionNParticleSpace h n) 2)
 
 namespace FermiFockSpace
 
@@ -5330,7 +5333,7 @@ set_option backward.isDefEq.respectTransparency false in
 theorem annihilation_zero (f : h) :
     annihilation h f (0 : FermiFockSpace h) = 0 := by
   suffices h_comp : ∀ n, (annihilation h f (0 : FermiFockSpace h)).1 n = 0 by
-    apply Subtype.ext; funext n; exact h_comp n
+    apply lp.ext; funext n; exact h_comp n
   intro n
   have h0 : ∀ m, (0 : FermiFockSpace h).1 m = (0 : FermionNParticleSpace h m) := fun _ => rfl
   show (annihilation h f (0 : FermiFockSpace h)).1 n = 0
@@ -5343,7 +5346,7 @@ set_option backward.isDefEq.respectTransparency false in
 theorem creation_zero (f : h) :
     creation h f (0 : FermiFockSpace h) = 0 := by
   suffices h_comp : ∀ n, (creation h f (0 : FermiFockSpace h)).1 n = 0 by
-    apply Subtype.ext; funext n; exact h_comp n
+    apply lp.ext; funext n; exact h_comp n
   intro n
   have h0 : ∀ m, (0 : FermiFockSpace h).1 m = (0 : FermionNParticleSpace h m) := fun _ => rfl
   show (creation h f (0 : FermiFockSpace h)).1 n = 0
@@ -5378,7 +5381,7 @@ set_option backward.isDefEq.respectTransparency false in
 theorem vacuum_annihilation (f : h) :
     annihilation h f (vacuum h) = 0 := by
   suffices h_comp : ∀ n, (annihilation h f (vacuum h)).1 n = 0 by
-    apply Subtype.ext; funext n; exact h_comp n
+    apply lp.ext; funext n; exact h_comp n
   intro n
   have hvac : ∀ m, (vacuum h).1 (m + 1) = 0 := fun m => by
     simp only [vacuum]
@@ -5436,7 +5439,7 @@ theorem car_vacuum (f g : h) :
     (inner (𝕜 := ℂ) f g : ℂ) • (vacuum h) := by
   rw [vacuum_annihilation, creation_zero]
   simp only [add_zero]
-  apply Subtype.ext; funext n
+  apply lp.ext; funext n
   have hcv := creation_vacuum_component h g
   set Ψ := creation h g (vacuum h) with hΨ_def
   set ann_comp : (k : ℕ) → FermionNParticleSpace h k := fun k =>
@@ -5743,7 +5746,7 @@ theorem car (f g : h) (Ψ : FermiFockSpace h) :
       | 0 => (0 : FermionNParticleSpace h 0)
       | k + 1 => fermionicCreationH h g k ((annihilation h f Ψ).1 k), houter_c_mem⟩ := by
     simp only [creation]; rw [dif_pos houter_c_mem]
-  apply Subtype.ext
+  apply lp.ext
   funext n
   show (annihilation h f (creation h g Ψ)).1 n + (creation h g (annihilation h f Ψ)).1 n
       = (inner (𝕜 := ℂ) f g : ℂ) • Ψ.1 n
@@ -5772,7 +5775,7 @@ private lemma creation_component_eq (f : h) (Φ : FermiFockSpace h) (n : ℕ) :
       (match n with
       | 0 => (0 : FermionNParticleSpace h 0)
       | n + 1 => fermionicCreationH h f n (Φ.1 n))
-    else (0 : ↥(lp (fun n => FermionNParticleSpace h n) 2)).1 n := by
+    else (0 : (lp (fun n => FermionNParticleSpace h n) 2)).1 n := by
   simp only [creation]
   split <;> rfl
 
@@ -5780,7 +5783,7 @@ set_option backward.isDefEq.respectTransparency false in
 theorem pauli_exclusion (f : h) (Ψ : FermiFockSpace h) :
     creation h f (creation h f Ψ) = 0 := by
   suffices h_comp : ∀ n, (creation h f (creation h f Ψ)).1 n = 0 by
-    apply Subtype.ext; funext m
+    apply lp.ext; funext m
     change (creation h f (creation h f Ψ)).1 m = (0 : FermiFockSpace h).1 m
     rw [h_comp m]
     rfl
@@ -5856,7 +5859,7 @@ set_option backward.isDefEq.respectTransparency false in
 theorem annihilation_sq (f : h) (Ψ : FermiFockSpace h) :
     annihilation h f (annihilation h f Ψ) = 0 := by
   suffices h_comp : ∀ n, (annihilation h f (annihilation h f Ψ)).1 n = 0 by
-    apply Subtype.ext; funext m
+    apply lp.ext; funext m
     change (annihilation h f (annihilation h f Ψ)).1 m = (0 : FermiFockSpace h).1 m
     rw [h_comp m]; rfl
   intro n

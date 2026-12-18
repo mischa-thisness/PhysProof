@@ -20,16 +20,16 @@ abbrev Time := AddCircle (1 : ℝ)
 abbrev μ : Measure Time := AddCircle.haarAddCircle
 
 def eval {ι : Type u89} [Fintype ι] (k : ι → ℤ) (a : ι → ℂ) (t : Time) : ℂ :=
-  ∑ i, a i * fourier (k i) t
+  ∑ i, a i * AddCircle.fourier (k i) t
 
  theorem continuous_eval {ι : Type u90} [Fintype ι] (k : ι → ℤ) (a : ι → ℂ) :
     Continuous (eval k a) := by
-  exact continuous_finsetSum _ (fun i _ => continuous_const.mul (fourier (k i)).continuous)
+  exact continuous_finsetSum _ (fun i _ => continuous_const.mul (AddCircle.fourier (k i)).continuous)
 
  theorem integral_fourier (k : ℤ) :
-    (∫ t : Time, fourier k t ∂μ) = if k = 0 then 1 else 0 := by
-  have h := congrFun (fourierCoeff_fourier (T := (1 : ℝ)) k) 0
-  simpa only [fourierCoeff, neg_zero, fourier_zero, one_smul, Pi.single_apply,
+    (∫ t : Time, AddCircle.fourier k t ∂μ) = if k = 0 then 1 else 0 := by
+  have h := congrFun (AddCircle.fourierCoeff_fourier (T := (1 : ℝ)) k) 0
+  simpa only [AddCircle.fourierCoeff, neg_zero, AddCircle.fourier_zero, one_smul, Pi.single_apply,
     eq_comm (a := (0 : ℤ))] using h
 
  theorem integrable_continuous {G : Type u91} [NormedAddCommGroup G]
@@ -37,8 +37,8 @@ def eval {ι : Type u89} [Fintype ι] (k : ι → ℤ) (a : ι → ℂ) (t : Tim
   simpa only [integrableOn_univ] using hf.continuousOn.integrableOn_compact isCompact_univ
 
  theorem integral_conj_fourier_mul (k l : ℤ) :
-    (∫ t : Time, conj (fourier k t) * fourier l t ∂μ) = if k = l then 1 else 0 := by
-  simp_rw [← fourier_neg, ← fourier_add]
+    (∫ t : Time, conj (AddCircle.fourier k t) * AddCircle.fourier l t ∂μ) = if k = l then 1 else 0 := by
+  simp_rw [← AddCircle.fourier_neg, ← AddCircle.fourier_add]
   rw [integral_fourier]
   simp only [neg_add_eq_zero]
 
@@ -48,8 +48,8 @@ def eval {ι : Type u89} [Fintype ι] (k : ι → ℤ) (a : ι → ℂ) (t : Tim
       ∑ i, ∑ j, if k i = l j then conj (a i) * b j else 0 := by
   classical
   have he (t : Time) : conj (eval k a t) * eval l b t =
-      ∑ i, ∑ j, conj (a i)*conj (fourier (k i) t)*(b j*fourier (l j) t) := by
-    change conj (∑ i, a i*fourier (k i) t) * eval l b t = _
+      ∑ i, ∑ j, conj (a i)*conj (AddCircle.fourier (k i) t)*(b j*AddCircle.fourier (l j) t) := by
+    change conj (∑ i, a i*AddCircle.fourier (k i) t) * eval l b t = _
     rw [map_sum, Finset.sum_mul]
     simp only [map_mul, eval, Finset.mul_sum]
   simp_rw [he]
@@ -59,19 +59,19 @@ def eval {ι : Type u89} [Fintype ι] (k : ι → ℤ) (a : ι → ℂ) (t : Tim
     rw [integral_finsetSum]
     · apply Finset.sum_congr rfl
       intro j _
-      simp_rw [show ∀ t : Time, conj (a i) * conj (fourier (k i) t) *
-          (b j * fourier (l j) t) =
-          (conj (a i)*b j) * (conj (fourier (k i) t)*fourier (l j) t) by intro t; ring]
+      simp_rw [show ∀ t : Time, conj (a i) * conj (AddCircle.fourier (k i) t) *
+          (b j * AddCircle.fourier (l j) t) =
+          (conj (a i)*b j) * (conj (AddCircle.fourier (k i) t)*AddCircle.fourier (l j) t) by intro t; ring]
       rw [integral_const_mul, integral_conj_fourier_mul]
       split_ifs <;> simp
     · intro j _
-      exact integrable_continuous ((continuous_const.mul ((fourier (k i)).continuous.star)).mul
-        (continuous_const.mul (fourier (l j)).continuous))
+      exact integrable_continuous ((continuous_const.mul ((AddCircle.fourier (k i)).continuous.star)).mul
+        (continuous_const.mul (AddCircle.fourier (l j)).continuous))
   · intro i _
     apply integrable_finsetSum
     intro j _
-    exact integrable_continuous ((continuous_const.mul ((fourier (k i)).continuous.star)).mul
-      (continuous_const.mul (fourier (l j)).continuous))
+    exact integrable_continuous ((continuous_const.mul ((AddCircle.fourier (k i)).continuous.star)).mul
+      (continuous_const.mul (AddCircle.fourier (l j)).continuous))
 
  theorem norm_sq_re (z : ℂ) : ‖z‖^2 = (conj z*z).re := by
   simp [Complex.sq_norm, Complex.normSq_apply, Complex.mul_re]
@@ -94,7 +94,7 @@ def eval {ι : Type u89} [Fintype ι] (k : ι → ℤ) (a : ι → ℂ) (t : Tim
   let k' : ι × ι → ℤ := fun p => k p.1+k p.2
   let a' : ι × ι → ℂ := fun p => a p.1*a p.2
   have heval (t : Time) : eval k' a' t = eval k a t * eval k a t := by
-    simp only [eval, k', a', Fintype.sum_prod_type, fourier_add, Finset.sum_mul, Finset.mul_sum]
+    simp only [eval, k', a', Fintype.sum_prod_type, AddCircle.fourier_add, Finset.sum_mul, Finset.mul_sum]
     apply Finset.sum_congr rfl
     intro i _
     apply Finset.sum_congr rfl

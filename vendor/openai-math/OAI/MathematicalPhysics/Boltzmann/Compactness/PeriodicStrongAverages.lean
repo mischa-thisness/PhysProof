@@ -166,7 +166,7 @@ theorem GlobalCollisionLimit.bounded_kernel_strong {f : Density} {hfm : Measurab
   apply strong_bounded_kernel_averages
     (fun n => (approximatingSolution f hfm (G.weakLimit.indices n)).kineticProfile_measurable)
     G.weakLimit.kineticProfile_measurable
-    (fun n => memLp_one_iff_integrable.mp (hUi.memLp (G.weakLimit.indices n)))
+    (fun n => memLp_one_iff_integrable.mp (hUi.memLp one_ne_zero (G.weakLimit.indices n)))
     hw.2.1 (B := B) ENNReal.coe_ne_top (fun n => hB _) hk hC
   intro z
   exact G.velocity_average_strong hf hi hT
@@ -952,7 +952,7 @@ theorem GlobalCollisionLimit.pair_compact_average_strong {f : Density} {hfm : Me
   have hUI : UniformIntegrable F 1 (μ.prod volume) :=
     uniformIntegrable_comp (approximatingSolution_compactness_hypotheses f hfm hf hi
       (volume.restrict (Icc 0 T))).1 G.weakLimit.indices
-  have hFi n : Integrable (F n) (μ.prod volume) := memLp_one_iff_integrable.mp (hUI.memLp n)
+  have hFi n : Integrable (F n) (μ.prod volume) := memLp_one_iff_integrable.mp (hUI.memLp one_ne_zero n)
   have hqi : Integrable q (μ.prod volume) := (G.weakLimit.kinetic_weak_on_window hT).2.1
   have hqn z : 0 ≤ q z := G.weakLimit.nonnegative _
   have hqm : Measurable q := G.weakLimit.kineticProfile_measurable
@@ -1032,7 +1032,7 @@ theorem GlobalCollisionLimit.pair_compact_kernel_strong {f : Density} {hfm : Mea
   have hB : ∀ n, eLpNorm (P n) 1 (μ.prod (volume : Measure (Velocity × Velocity))) ≤ B := fun n =>
     (le_iSup (fun k => eLpNorm (P k) 1 (μ.prod (volume : Measure (Velocity × Velocity)))) n).trans (ENNReal.coe_toNNReal hUI.2.ne).symm.le
   apply strong_bounded_kernel_averages hPm hw.1
-    (fun n => memLp_one_iff_integrable.mp (hUI.memLp n)) hw.2.1
+    (fun n => memLp_one_iff_integrable.mp (hUI.memLp one_ne_zero n)) hw.2.1
     ENNReal.coe_ne_top hB hk hC
   intro z
   exact G.pair_compact_average_strong hf hi hT ⟨_,(hs z).1⟩ (hs z).2

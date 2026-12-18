@@ -20,8 +20,8 @@ namespace FiniteEntropySeparation
   have hn : ‖z‖ ≠ 0 := norm_ne_zero_iff.mpr hz
   have hv : ‖(‖z‖⁻¹ : ℝ) • z‖ = 1 := by rw [norm_smul, Real.norm_eq_abs, abs_inv, abs_norm, inv_mul_cancel₀ hn]
   have hh := h ((‖z‖⁻¹ : ℝ) • z) hv
-  simpa [inner_smul_real_left, norm_smul, inner_self_eq_norm_sq_to_K, norm_pow,
-    Real.norm_eq_abs, abs_inv, abs_norm, sq, ← mul_assoc, inv_mul_cancel₀ hn] using hh
+  rw [← Complex.coe_smul, inner_smul_left, Complex.conj_ofReal, inner_self_eq_norm_sq_to_K] at hh
+  simpa [norm_mul, norm_pow, Real.norm_eq_abs, abs_inv, abs_norm, sq, ← mul_assoc, inv_mul_cancel₀ hn] using hh
  theorem opNorm_le_of_bilinear (T : E →L[ℂ] E) {C : ℝ} (hC : 0 ≤ C)
     (h : ∀ x y : E, ‖x‖ = 1 → ‖y‖ = 1 → ‖inner ℂ x (T y)‖ ≤ C) : ‖T‖ ≤ C := by
   apply ContinuousLinearMap.opNorm_le_of_unit_norm hC

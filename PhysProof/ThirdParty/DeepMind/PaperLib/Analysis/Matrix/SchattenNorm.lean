@@ -16,7 +16,8 @@ public import Mathlib.LinearAlgebra.Complex.Module
 public import TauCeti.Analysis.InnerProductSpace.UnitarilyInvariantSeminorm.Schatten
 
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Order
-import TauCeti.Analysis.InnerProductSpace.CourantFischer
+import TauCeti.Analysis.InnerProductSpace.CourantFischer.Basic
+import TauCeti.Analysis.InnerProductSpace.CourantFischer.MinMax
 import TauCeti.Analysis.InnerProductSpace.SingularValues
 import TauCeti.Analysis.Matrix.Eigenvalues.Basic
 import TauCeti.Analysis.Matrix.Eigenvalues.OperatorNorm
@@ -433,7 +434,10 @@ theorem schattenNorm_eq_re_trace_rpow (p : ℝ) (A : Matrix n n 𝕜) :
   rw [CFC.rpow_eq_cfc_real (CFC.abs_nonneg A), (isHermitian_abs A).trace_cfc, map_sum]
   refine Fintype.sum_equiv
     (Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card n))) _ _ fun k ↦ ?_
-  rw [RCLike.ofReal_re, (isHermitian_abs A).eigenvalues_apply_equivOfCardEq,
+  rw [RCLike.ofReal_re, (by simp [IsHermitian.eigenvalues] :
+      (isHermitian_abs A).eigenvalues
+        (Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card n)) k) =
+      (isHermitian_abs A).eigenvalues₀ k),
     singularValues_toEuclideanLin_eq_eigenvalues₀_abs]
 
 theorem schattenNorm_one (A : Matrix m n 𝕜) :
@@ -499,10 +503,6 @@ theorem schattenNorm_anti_left {p q : ℝ} (hp : 0 < p) (hpq : p ≤ q) (A : Mat
       ≤ (s ^ q) ^ (1 / q) :=
         Real.rpow_le_rpow (sum_singularValues_rpow_nonneg q A) hsum_q (one_div_pos.mpr hq).le
     _ = s := by rw [← Real.rpow_mul hs_pos.le, mul_one_div_cancel hq.ne', Real.rpow_one]
-
-private lemma l2_opNorm_eq_singularValues_zero (A : Matrix m n 𝕜) :
-    ‖A‖ = A.toEuclideanLin.singularValues 0 :=
-  l2_opNorm_def A ▸ A.toEuclideanLin.norm_toContinuousLinearMap_eq_singularValues_zero
 
 theorem l2_opNorm_le_schattenNorm {p : ℝ} (hp : 0 < p) (A : Matrix m n 𝕜) :
     ‖A‖ ≤ schattenNorm p A := by

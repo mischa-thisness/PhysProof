@@ -652,7 +652,7 @@ theorem spectralUnitaryGroup_strong_continuity
         (E.pvm.stepApprox (fun t => expFun h t - 1) n) y := by
       intro n hn
       simp only [ProjectionValuedMeasure.stepApprox,
-                  ContinuousLinearMap.sum_apply, ContinuousLinearMap.smul_apply]
+                  _root_.sum_apply, _root_.smul_apply]
       apply Finset.sum_congr rfl
       intro k hk; rw [Finset.mem_range] at hk
       simp only [hg_h_def]; split_ifs with hval
@@ -680,15 +680,15 @@ theorem spectralUnitaryGroup_strong_continuity
           E.pvm.stepApprox (fun _ => (1 : ℂ)) n =
           E.pvm.stepApprox (fun t => expFun h t - 1) n := by
         ext v; simp only [ProjectionValuedMeasure.stepApprox,
-          ContinuousLinearMap.sub_apply, ContinuousLinearMap.sum_apply,
-          ContinuousLinearMap.smul_apply, ← Finset.sum_sub_distrib]
+          _root_.sub_apply, _root_.sum_apply,
+          _root_.smul_apply, ← Finset.sum_sub_distrib]
         congr 1; ext k; rw [sub_smul, one_smul]
       rw [hstep_eq n hn,
           show (E.pvm.stepApprox (expFun h) n) y - y =
             (E.pvm.stepApprox (expFun h) n) y -
             (E.pvm.stepApprox (fun _ => (1 : ℂ)) n) y from by
               rw [hstep_one_y n (Nat.le_of_succ_le hn)],
-          ← ContinuousLinearMap.sub_apply, hclm_eq]
+          ← _root_.sub_apply, hclm_eq]
     have hterm2_bound : ‖(spectralUnitaryGroup E h).toClm y - y‖ ≤
         |h| * ((N : ℝ) + 1) * ‖x‖ := by
       have hstep_diff_bound : ∀ n, N + 1 ≤ n →
@@ -1174,7 +1174,7 @@ theorem stone_quotient_eq_integral (E : SpectralMeasure A hsa) (t : ℝ)
               (sub_bdd (expFun_bdd t) const_one_bdd)
               ((expFun_continuous t).sub continuous_const)) x) := by
         rw [hsub]
-        simp [ContinuousLinearMap.sub_apply]
+        simp [_root_.sub_apply]
     _ = ((((t : ℂ) * Complex.I)⁻¹) •
           (E.pvm.integralBoundedContinuous (expFun t - fun _ => (1 : ℂ))
             (sub_bdd (expFun_bdd t) const_one_bdd)
@@ -1259,7 +1259,7 @@ theorem stone_quotient_tendsto (E : SpectralMeasure A hsa) (x : H)
       integralBoundedContinuous_sub E.pvm (stoneQuotFun t) (clampId N)
         (stoneQuotFun_bdd t) (clampId_bdd N) (stoneQuotFun_continuous t)
         (clampId_continuous N)]
-    simp [clampIntegral, ContinuousLinearMap.sub_apply]
+    simp [clampIntegral, _root_.sub_apply]
   have hnorm : ‖((t : ℂ) * Complex.I)⁻¹ •
         ((spectralUnitaryGroup E t).toClm x - x)
         - clampIntegral E.pvm N x‖ ^ 2
@@ -1907,7 +1907,7 @@ theorem norm_offDiagOpB_sub_unbOpB_sq (E : BorelPVM H) (f g : ℝ → ℂ)
     have hms : Measurable fun t => g t - symTrunc f n t := hg.sub (symTrunc_measurable hf n)
     have hbs : ∀ t, ‖g t - symTrunc f n t‖ ≤ C + n := fun t =>
       (norm_sub_le _ _).trans (add_le_add (hgb t) (symTrunc_norm_le f n t))
-    rw [← ContinuousLinearMap.sub_apply,
+    rw [← _root_.sub_apply,
       ← offDiagOpB_sub E g (symTrunc f n) hg hgb (symTrunc_measurable hf n)
         (symTrunc_norm_le f n) hms hbs,
       norm_offDiagOpB_apply_sq]
@@ -1982,13 +1982,13 @@ theorem stoneOpB_inner_preserving (E : BorelPVM H) (t : ℝ) (x y : H) :
     @inner ℂ H _ (stoneOpB E t x) (stoneOpB E t y) = @inner ℂ H _ x y := by
   rw [← ContinuousLinearMap.adjoint_inner_right, stoneOpB_adjoint]
   change @inner ℂ H _ x (((stoneOpB E (-t)).comp (stoneOpB E t)) y) = _
-  rw [stoneOpB_comp, neg_add_cancel, stoneOpB_zero, ContinuousLinearMap.one_apply]
+  rw [stoneOpB_comp, neg_add_cancel, stoneOpB_zero, _root_.one_apply_eq_self]
 
 theorem stoneOpB_surjective (E : BorelPVM H) (t : ℝ) : Function.Surjective (stoneOpB E t) := by
   intro y
   refine ⟨stoneOpB E (-t) y, ?_⟩
   change ((stoneOpB E t).comp (stoneOpB E (-t))) y = y
-  rw [stoneOpB_comp, add_neg_cancel, stoneOpB_zero, ContinuousLinearMap.one_apply]
+  rw [stoneOpB_comp, add_neg_cancel, stoneOpB_zero, _root_.one_apply_eq_self]
 
 noncomputable def stoneUnitaryB (E : BorelPVM H) (t : ℝ) : UnitaryOp H where
   toClm := stoneOpB E t
@@ -2006,7 +2006,7 @@ theorem norm_stoneOpB_sub_sq (E : BorelPVM H) (s t : ℝ) (x : H) :
   have hbs : ∀ u, ‖expFun t u - expFun s u‖ ≤ 2 := fun u => by
     calc ‖expFun t u - expFun s u‖ ≤ ‖expFun t u‖ + ‖expFun s u‖ := norm_sub_le _ _
       _ = 2 := by rw [expFun_norm_one, expFun_norm_one]; norm_num
-  rw [stoneOpB, stoneOpB, ← ContinuousLinearMap.sub_apply,
+  rw [stoneOpB, stoneOpB, ← _root_.sub_apply,
     ← offDiagOpB_sub E (expFun t) (expFun s) (expFun_measurable t) (expFun_bdd_one t)
       (expFun_measurable s) (expFun_bdd_one s) hms hbs,
     norm_offDiagOpB_apply_sq]
@@ -2119,8 +2119,8 @@ theorem stoneGroupB_diffQuot_eq_offDiagOpB (E : BorelPVM H) (t : ℝ) (x : H) :
     rw [stoneGroupB_U_toClm_eq_offDiagOpB,
       offDiagOpB_sub E (expFun t) (fun _ => (1 : ℂ)) (expFun_measurable t) (expFun_bdd_one t)
         measurable_const (Cg := 1) (fun _ => norm_one.le) hms hbs,
-      offDiagOpB_one, ContinuousLinearMap.sub_apply, ContinuousLinearMap.one_apply]
-  rw [h1, ← ContinuousLinearMap.smul_apply,
+      offDiagOpB_one, _root_.sub_apply, _root_.one_apply_eq_self]
+  rw [h1, ← _root_.smul_apply,
     ← offDiagOpB_const_smul E (((t : ℂ) * Complex.I)⁻¹) (fun s => expFun t s - 1) hms hbs hmc hbc]
   exact congrArg (fun T : H →L[ℂ] H => T x)
     (offDiagOpB_congr E (funext fun s => (stoneQuotFun_eq_smul_sub t s).symm) hmc hbc
@@ -2398,10 +2398,10 @@ noncomputable def phaseUnitary (t : ℝ) : UnitaryOp ℂ where
     have hz : Complex.exp ((t : ℂ) * Complex.I) *
         (starRingEnd ℂ) (Complex.exp ((t : ℂ) * Complex.I)) = 1 := by
       rw [Complex.mul_conj, Complex.normSq_eq_norm_sq, hn]; norm_num
-    simp only [ContinuousLinearMap.smul_apply, ContinuousLinearMap.id_apply,
+    simp only [_root_.smul_apply, ContinuousLinearMap.id_apply,
       inner_smul_left, inner_smul_right, ← mul_assoc, hz, one_mul]
   surjective y := ⟨Complex.exp (-(t : ℂ) * Complex.I) • y, by
-    simp only [ContinuousLinearMap.smul_apply, ContinuousLinearMap.id_apply, smul_smul,
+    simp only [_root_.smul_apply, ContinuousLinearMap.id_apply, smul_smul,
       ← Complex.exp_add]
     rw [show (t : ℂ) * Complex.I + -(t : ℂ) * Complex.I = 0 by ring, Complex.exp_zero, one_smul]⟩
 
@@ -2412,13 +2412,13 @@ noncomputable def phaseGroup : StronglyContUnitaryGroup ℂ where
     simp [phaseUnitary, UnitaryOp.one]
   map_add s t := by
     ext
-    simp only [phaseUnitary, ContinuousLinearMap.comp_apply, ContinuousLinearMap.smul_apply,
+    simp only [phaseUnitary, ContinuousLinearMap.comp_apply, _root_.smul_apply,
       ContinuousLinearMap.id_apply, smul_smul, ← Complex.exp_add]
     congr 2
     push_cast
     ring
   strong_continuity x := by
-    simp only [phaseUnitary, ContinuousLinearMap.smul_apply, ContinuousLinearMap.id_apply]
+    simp only [phaseUnitary, _root_.smul_apply, ContinuousLinearMap.id_apply]
     exact (Complex.continuous_exp.comp (Complex.continuous_ofReal.mul continuous_const)).smul
       continuous_const
 

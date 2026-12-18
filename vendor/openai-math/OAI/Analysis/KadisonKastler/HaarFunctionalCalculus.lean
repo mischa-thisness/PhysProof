@@ -47,8 +47,8 @@ theorem haarCircleIntegral_fourier (n : ℤ) :
   rw [haarCircleIntegral_apply]
   by_cases hn : n = 0
   · subst n
-    simp
-  · simpa [fourierCoeff, hn, Ne.symm hn] using h
+    simp [fourier]
+  · simpa [AddCircle.fourierCoeff, fourier, hn, Ne.symm hn] using h
 
 variable {B : Type u} [CStarAlgebra B]
 
@@ -75,7 +75,8 @@ theorem haar_functional_trace (τ : FaithfulTracialState B) (v : unitary B)
     · simp [hn, hhaar n hn]
   have hclose := Submodule.topologicalClosure_minimal _ hspan D.isClosed_ker
   have hg : g ∈ (Submodule.span ℂ (Set.range (fourier (T := 2 * Real.pi)))).topologicalClosure := by
-    rw [span_fourier_closure_eq_top]
+    change g ∈ (Submodule.span ℂ (Set.range (AddCircle.fourier (T := 2 * Real.pi)))).topologicalClosure
+    rw [AddCircle.span_fourier_closure_eq_top]
     trivial
   have hzero : D g = 0 := hclose hg
   change τ.toLinearMap (Φ g) - haarCircleIntegral g = 0 at hzero
@@ -141,7 +142,9 @@ theorem exists_haarLaurent_approx_of_functional (τ : FaithfulTracialState B)
       Tendsto (fun n => traceTwoNorm τ (c n - Φ g)) atTop (𝓝 0) := by
   have hg : g ∈ closure (Submodule.span ℂ (Set.range (fourier (T := 2 * Real.pi))) :
       Set C(HaarCircle, ℂ)) := by
-    rw [← Submodule.topologicalClosure_coe, span_fourier_closure_eq_top]
+    rw [← Submodule.topologicalClosure_coe]
+    change g ∈ ((Submodule.span ℂ (Set.range (AddCircle.fourier (T := 2 * Real.pi)))).topologicalClosure : Set C(HaarCircle, ℂ))
+    rw [AddCircle.span_fourier_closure_eq_top]
     trivial
   obtain ⟨q, hq, hlim⟩ := mem_closure_iff_seq_limit.mp hg
   refine ⟨fun n => Φ (q n), fun n => map_fourierSpan_mem_haarLaurentSpan v Φ hΦ (hq n), ?_⟩

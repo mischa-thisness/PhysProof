@@ -143,14 +143,15 @@ lemma memLp_tensor_of_aemeasurable
   have hm : AEStronglyMeasurable (fun point : E × F => f point.1 * g point.2) :=
     (hf.aestronglyMeasurable.comp_quasiMeasurePreserving hfst).mul
       (hg.aestronglyMeasurable.comp_quasiMeasurePreserving hsnd)
+  rw [MemLp, inhmgELpNorm_eq_eLpNorm (by norm_num)]
   apply (eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top
     (p := 2) (by norm_num) (by simp) hm).mpr
   have hfinite_f : (∫⁻ point, ‖f point‖ₑ ^ (2 : ℕ)) < (∞ : ℝ≥0∞) := by
     simpa using lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top
-      (p := 2) (by norm_num) (by simp) hf
+      (p := 2) (by norm_num) (by simp) hf.eLpNorm_lt_top
   have hfinite_g : (∫⁻ point, ‖g point‖ₑ ^ (2 : ℕ)) < (∞ : ℝ≥0∞) := by
     simpa using lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top
-      (p := 2) (by norm_num) (by simp) hg
+      (p := 2) (by norm_num) (by simp) hg.eLpNorm_lt_top
   simp only [ENNReal.toReal_ofNat, ENNReal.rpow_two]
   calc
     (∫⁻ point : E × F, ‖f point.1 * g point.2‖ₑ ^ (2 : ℕ))

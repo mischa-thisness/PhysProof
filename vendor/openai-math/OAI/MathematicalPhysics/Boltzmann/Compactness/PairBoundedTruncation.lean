@@ -277,8 +277,9 @@ theorem pairPreRate_integrable_of_moment {g : X × (Velocity × Velocity) → �
     (hg : Measurable g) (hi : Integrable (momentPair g) (μ.prod (volume : Measure (Velocity × Velocity)))) :
     Integrable (pairPreRate g) ((μ.prod (volume : Measure (Velocity × Velocity))).prod sphereArea) := by
   apply memLp_one_iff_integrable.mp
+  rw [MemLp, inhmgELpNorm_eq_eLpNorm le_rfl]
   exact (pairPreRate_moment_norm_le hg).trans_lt (ENNReal.mul_lt_top (measure_lt_top _ _)
-    (memLp_one_iff_integrable.mpr hi))
+    (memLp_one_iff_integrable.mpr hi).eLpNorm_lt_top)
 
 theorem pairGain_moment_difference_le {g h : X × (Velocity × Velocity) → ℝ}
     (hg : Measurable g) (hh : Measurable h)

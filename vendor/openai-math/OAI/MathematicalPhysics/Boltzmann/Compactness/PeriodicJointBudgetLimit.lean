@@ -129,7 +129,7 @@ theorem GlobalWeakLimit.patch_mass_strong {f : Density} {hfm : Measurable f}
     (approximatingSolution f hfm (G.indices n)).kineticProfile_measurable
     (hχ.comp measurable_fst)
     (memLp_one_iff_integrable.mp ((approximatingSolution_compactness_hypotheses f hfm hf hi
-      (volume.restrict (Icc 0 T))).1.memLp (G.indices n)))
+      (volume.restrict (Icc 0 T))).1.memLp one_ne_zero (G.indices n)))
     (fun z => hC z.1) hs
   have hw : Published.WeakL1Converges (volume.prod volume) F g :=
     G.localized_weak hT (hχ.comp measurable_fst) (fun z => hC z.1) hs

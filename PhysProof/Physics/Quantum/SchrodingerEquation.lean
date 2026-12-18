@@ -32,10 +32,10 @@ private lemma hasDerivAt_clm_apply_const (F : ℝ → H →L[ℂ] H) (F' : H →
     HasDerivAt (fun u => F u v) (F' v) t := by
   let eval_v_lin : (H →L[ℂ] H) →ₗ[ℝ] H :=
     { toFun := fun G => G v
-      map_add' := fun G₁ G₂ => by simp [ContinuousLinearMap.add_apply]
+      map_add' := fun G₁ G₂ => by simp [_root_.add_apply]
       map_smul' := fun r G => by
         show (r • G) v = r • G v
-        rw [ContinuousLinearMap.coe_smul']; rfl }
+        rw [_root_.smul_apply] }
   let eval_v := eval_v_lin.mkContinuous ‖v‖ (fun G => by
     calc ‖G v‖ ≤ ‖G‖ * ‖v‖ := ContinuousLinearMap.le_opNorm G v
     _ = ‖v‖ * ‖G‖ := mul_comm _ _)
@@ -66,7 +66,7 @@ theorem schrodinger_equation (T : Observable H) (ψ₀ : QuantumState H) (t : �
   have h_op := exp_smul_hasDerivAt ((-Complex.I) • T.op : H →L[ℂ] H) t
   have h_vec := hasDerivAt_clm_apply_const _ _ t ψ₀.1 h_op
   convert h_vec using 1
-  rw [ContinuousLinearMap.mul_apply, ContinuousLinearMap.smul_apply, map_smul]
+  rw [_root_.mul_apply_eq_comp, _root_.smul_apply, map_smul]
   congr 1
   have hcomm : Commute T.op
       (NormedSpace.exp (t • ((-Complex.I) • T.op : H →L[ℂ] H))) :=
@@ -85,7 +85,7 @@ theorem schrodinger_unitarity (T : Observable H) (ψ₀ : QuantumState H) (t : �
   have key : @inner ℂ _ _ (U ψ₀.1) (U ψ₀.1) = @inner ℂ _ _ ψ₀.1 ψ₀.1 := by
     have h_adj := ContinuousLinearMap.adjoint_inner_left U ψ₀.1 (U ψ₀.1)
     rw [show U.adjoint (U ψ₀.1) = (U.adjoint * U) ψ₀.1 from rfl, hU,
-        ContinuousLinearMap.one_apply] at h_adj
+        _root_.one_apply_eq_self] at h_adj
     exact h_adj.symm
   have h1 : ‖U ψ₀.1‖ ^ 2 = ‖ψ₀.1‖ ^ 2 := by
     have hUx := inner_self_eq_norm_sq (𝕜 := ℂ) (U ψ₀.1)

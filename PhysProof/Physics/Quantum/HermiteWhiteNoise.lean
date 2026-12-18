@@ -70,7 +70,7 @@ theorem hermiteSeq_injective : Function.Injective (hermiteSeq : 𝓢(ℝ, ℝ) �
     rw [← ofReal_hermiteSeq_seq_eq_inner, hf]
     simp
   have h1 : complexifyCLM f = 0 :=
-    SchwartzMap.injective_toLp (E := ℝ) (F := ℂ) 2 volume
+    SchwartzMap.injective_toLp (E := ℝ) (F := ℂ) (p := 2) (by norm_num) volume
       (h0.trans (toLpCLM ℂ ℂ 2 (volume : Measure ℝ)).map_zero.symm)
   ext x
   have := congrArg (fun φ : 𝓢(ℝ, ℂ) => φ x) h1
@@ -142,7 +142,7 @@ theorem l2Form_eq_inner (f g : 𝓢(ℝ, ℝ)) : l2Form f g = ⟪f.toLp 2, g.toL
 theorem l2Form_apply (f g : 𝓢(ℝ, ℝ)) : l2Form f g = ∫ x, f x * g x := by
   rw [l2Form_eq_inner, L2.inner_def]
   refine integral_congr_ae ?_
-  filter_upwards [f.coeFn_toLp 2 volume, g.coeFn_toLp 2 volume] with x hf hg
+  filter_upwards [f.coeFn_toLp (p := 2) (by norm_num) volume, g.coeFn_toLp (p := 2) (by norm_num) volume] with x hf hg
   rw [hf, hg, RCLike.inner_apply, conj_trivial, mul_comm]
 
 theorem l2Form_symm (f g : 𝓢(ℝ, ℝ)) : l2Form f g = l2Form g f := by

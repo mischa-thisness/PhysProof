@@ -44,7 +44,7 @@ lemma scalar_stationary_unique {l r k : ℝ} (hlr : l ≤ r)
   calc
     _ ≤ (A : ℝ) * ((L : ℝ)*‖x-y‖) :=
       mul_le_mul (hq t (Ico_subset_Icc_self ht))
-        (lipschitzOnWith_iff_norm_sub_le.mp hL hx hy) (norm_nonneg _) A.prop
+        (lipschitzOnWith_iff_norm_sub_le.mp hL hx hy) (norm_nonneg _) A.val_nonneg
     _ = _ := by push_cast; ring
 
 /-- An upper barrier needs the derivative sign only strictly outside the barrier. -/
@@ -138,7 +138,7 @@ lemma vanishing_row_stationary {l r ε : ℝ} (hlr : l ≤ r)
     convert hh using 1
     ring
   have hinit : (X (C,θ) l).val i i = k i := by rw [hXi]; exact diagonal_apply_eq _ _
-  let A : ℝ≥0 := ⟨|ε⁻¹*θ| * Q,mul_nonneg (abs_nonneg _) Q.prop⟩
+  let A : ℝ≥0 := ⟨|ε⁻¹*θ| * Q,mul_nonneg (abs_nonneg _) Q.val_nonneg⟩
   apply scalar_stationary_unique hlr (hg i) (hgk i) A _ hd hinit
   intro t _
   exact (abs_mul _ _).le.trans (mul_le_mul_of_nonneg_left (hq _) (abs_nonneg _))

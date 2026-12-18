@@ -141,7 +141,7 @@ lemma halfGraph_iff_resolvent (D : RealSpectralCalculus H) (x y : H) :
       change D.calculus (halfExponentialCutoff n) (D.calculus halfResolvent (x+y)) = _
       rw [heq]
     have hv : D.calculus (1-halfResolvent) (x+y) = y := by
-      simp only [map_sub,map_one,ContinuousLinearMap.sub_apply, ContinuousLinearMap.one_apply,heq]
+      simp only [map_sub,map_one,_root_.sub_apply, _root_.one_apply_eq_self,heq]
       abel
     rw [hfun,hv] at ht
     exact ht
@@ -435,7 +435,7 @@ lemma kernel_of_separated_zero (D : RealSpectralCalculus H)
     change D.calculus q (D.calculus (realMultiplier g) x) = 0
     rw [hx, map_zero]
   have heq : D.calculus f x = D.calculus (f - q * realMultiplier g) x := by
-    rw [map_sub, ContinuousLinearMap.sub_apply, hprod, sub_zero]
+    rw [map_sub, _root_.sub_apply, hprod, sub_zero]
   rw [heq, zero_add]
   calc
     ‖D.calculus (f - q * realMultiplier g) x‖ ≤ ‖f - q * realMultiplier g‖ * ‖x‖ :=
@@ -510,15 +510,15 @@ lemma xi_spectralSupport (S : StandardModularData H) :
   intro f hf
   apply S.D.kernel_of_separated_zero centeredHalfResolvent 0 centeredHalfResolvent_separated _ f
     (hf 0 (mem_singleton 0))
-  rw [realMultiplier_centeredHalfResolvent, map_sub, map_smul, map_one, ContinuousLinearMap.sub_apply,
-    ContinuousLinearMap.smul_apply, ContinuousLinearMap.one_apply, S.halfResolvent_xi, sub_self]
+  rw [realMultiplier_centeredHalfResolvent, map_sub, map_smul, map_one, _root_.sub_apply,
+    _root_.smul_apply, _root_.one_apply_eq_self, S.halfResolvent_xi, sub_self]
 
 lemma fixes_xi (S : StandardModularData H) (t : ℝ) : S.D.unitary t S.xi = S.xi := by
   have he := S.xi_spectralSupport (spectralCharacter t - 1) (by
     intro u hu
     rcases mem_singleton_iff.mp hu with rfl
     simp)
-  simpa only [map_sub, map_one, ContinuousLinearMap.sub_apply, ContinuousLinearMap.one_apply, sub_eq_zero, RealSpectralCalculus.unitary] using he
+  simpa only [map_sub, map_one, _root_.sub_apply, _root_.one_apply_eq_self, sub_eq_zero, RealSpectralCalculus.unitary] using he
 
 end StandardModularData
 end BoundedRecovery

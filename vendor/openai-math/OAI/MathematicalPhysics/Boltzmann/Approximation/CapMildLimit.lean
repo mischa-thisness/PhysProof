@@ -45,14 +45,14 @@ theorem TightCapFamily.exists_cutoff_equation_limit_with_pair
   have hfm n := torusPhysical_measurable (F.approximation (φ n)).solution.measurable_value q
   have hfn n := torusPhysical_nonneg
     (fun z => ((F.approximation (φ n)).solution.value_bounds z).1) q
-  have hf n := memLp_one_iff_integrable.mp (F.pairs_ui.memLp (φ n))
+  have hf n := memLp_one_iff_integrable.mp (F.pairs_ui.memLp one_ne_zero (φ n))
   have hb : Tendsto (fun n => (φ n : ℝ)+1) atTop atTop :=
     tendsto_atTop_mono (fun n => by linarith : ∀ n, (φ n : ℝ) ≤ (φ n : ℝ)+1)
       (tendsto_natCast_atTop_atTop.comp hφ.tendsto_atTop)
   have hterms := CollisionCompactness.weak_cutoff_gainLoss hfm hfn hg.1 hpair hf hb
   have hdiff := hterms.1.sub hterms.2
-    (fun n => memLp_one_iff_integrable.mp (F.gain_ui.memLp (φ n)))
-    (fun n => memLp_one_iff_integrable.mp (F.loss_ui.memLp (φ n)))
+    (fun n => memLp_one_iff_integrable.mp (F.gain_ui.memLp one_ne_zero (φ n)))
+    (fun n => memLp_one_iff_integrable.mp (F.loss_ui.memLp one_ne_zero (φ n)))
   have he n : (fun p => KineticCollisionNullSets.gain (φ n+1)
       (torusPhysical q (F.approximation (φ n)).solution.value) p-
       CollisionCompactness.cutoffLossDensity (φ n+1)
@@ -278,7 +278,7 @@ theorem TightCapFamily.exists_mild_limit_with_convergence
     torusPhysical_measurable (F.approximation (φ n)).solution.measurable_value q
   have hrm n : Measurable (r n) := CollisionCompactness.collisionSource_measurable (hfm n) _
   have hrint n : Integrable (r n) ((AnnularEnvelope.timePositionVolume F.time).prod volume) :=
-    memLp_one_iff_integrable.mp (F.toCompactCapFamily.source_ui.memLp (φ n))
+    memLp_one_iff_integrable.mp (F.toCompactCapFamily.source_ui.memLp one_ne_zero (φ n))
   have hfr := TorusFlight.weak_regroup hfm hg
   have hrr := TorusFlight.weak_regroup hrm hr
   have hfa := TorusFlight.weak_along

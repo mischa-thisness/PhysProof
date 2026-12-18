@@ -131,7 +131,7 @@ def algebraicJetMap (c : Fin m → ℂ) (T : Fin m → ℕ)
 def algebraicJetIdeal (c : Fin m → ℂ) (T : Fin m → ℕ)
     (v : Fin (m+1) → ℚ) (hv : ∀ i, 0 ≤ v i) (H : ℚ) :
     Ideal (PiExponentApprox.FramePolynomial m) :=
-  RingHom.ker (algebraicJetMap c T v hv H)
+  RingHom.ker (RingHomClass.toRingHom (algebraicJetMap c T v hv H))
 
 @[simp] theorem mem_algebraicJetIdeal (c : Fin m → ℂ) (T : Fin m → ℕ)
     (v : Fin (m+1) → ℚ) (hv : ∀ i, 0 ≤ v i) (H : ℚ)

@@ -18,7 +18,7 @@ lemma tensorMatrix_smul {N : ℕ} (c : Fin N → ℝ) (a : Fin N → QubitOperat
   simp only [tensorMatrix, Matrix.smul_apply, Complex.real_smul, Finset.prod_mul_distrib,
     Complex.ofReal_prod]
 
-open scoped MatrixOrder in
+open scoped MatrixOrder ComplexOrder in
 lemma tensorMatrix_nonneg {N : ℕ} (a : Fin N → QubitOperator) (ha : ∀ i, 0 ≤ a i) :
     0 ≤ tensorMatrix a := by
   choose b hb using fun i => CStarAlgebra.nonneg_iff_eq_star_mul_self.mp (ha i)
@@ -30,7 +30,7 @@ lemma tensorMatrix_nonneg {N : ℕ} (a : Fin N → QubitOperator) (ha : ∀ i, 0
   rw [h]
   exact star_mul_self_nonneg _
 
-open scoped MatrixOrder in
+open scoped MatrixOrder ComplexOrder in
 lemma tensorMatrix_le_one {N : ℕ} (a : Fin N → QubitOperator)
     (ha : ∀ i, 0 ≤ a i) (ha1 : ∀ i, a i ≤ 1) : tensorMatrix a ≤ 1 := by
   classical

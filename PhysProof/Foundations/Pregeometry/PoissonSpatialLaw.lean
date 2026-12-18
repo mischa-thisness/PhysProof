@@ -139,14 +139,16 @@ theorem countIn_law (r : ℝ≥0) (μ : Measure X) [IsProbabilityMeasure μ]
   simp only [NNReal.coe_mul, Complex.ofReal_mul, measureReal_def, ENNReal.toReal]
 
 noncomputable def fairBooleanPlacement : Measure Bool :=
-  (PMF.bernoulli (1 / 2) (by norm_num)).toMeasure
+  (PMF.ofFintype (fun _ : Bool => (1 / 2 : ℝ≥0∞))
+    (by rw [Fintype.sum_bool]; exact ENNReal.add_halves 1)).toMeasure
 
 instance fairBooleanPlacement_isProbabilityMeasure : IsProbabilityMeasure fairBooleanPlacement :=
-  inferInstanceAs (IsProbabilityMeasure (PMF.bernoulli (1 / 2) (by norm_num)).toMeasure)
+  inferInstanceAs (IsProbabilityMeasure (PMF.ofFintype (fun _ : Bool => (1 / 2 : ℝ≥0∞))
+    (by rw [Fintype.sum_bool]; exact ENNReal.add_halves 1)).toMeasure)
 
 theorem fairBooleanPlacement_true : fairBooleanPlacement {true} = (1 / 2 : ℝ≥0∞) := by
   rw [fairBooleanPlacement, PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton true)]
-  norm_num [PMF.bernoulli_apply]
+  simp [PMF.ofFintype_apply]
 
 theorem fairBoolean_count_law :
     (spatialLaw 2 fairBooleanPlacement).map (countIn {true}) =

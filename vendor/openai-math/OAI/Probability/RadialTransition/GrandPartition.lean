@@ -44,8 +44,8 @@ theorem grandOn_term_upper {φ : Potential} (hφ : Continuous φ)
   have hh := mul_le_mul_of_nonneg_left (partitionOn_stability_upper hφ hb hstable hβ hAfin N)
     (Real.exp_pos (z * N)).le
   apply hh.trans_eq
-  rw [Real.exp_add, mul_pow, mul_pow, ← Real.exp_nat_mul (β * B) N,
-    ← Real.exp_nat_mul z N]
+  rw [Real.exp_add, mul_pow, mul_pow, ← Real.exp_natCast_mul N (β * B),
+    ← Real.exp_natCast_mul N z]
   have he₁ : β * B * (N : ℝ) = (N : ℝ) * (β * B) := by ring
   have he₂ : z * (N : ℝ) = (N : ℝ) * z := by ring
   rw [he₁, he₂]

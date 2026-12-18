@@ -9,7 +9,7 @@ Hardy and energy-lower-bound section. See LICENSES/Apache-2.0.txt.
 import Mathlib.Analysis.Convolution
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Data.Fin.Tuple.Sort
-import Mathlib.Data.Real.StarOrdered
+import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Tactic
 import PhysProof.Analysis.CoulombForm.Model
 

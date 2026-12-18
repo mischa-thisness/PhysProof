@@ -10,6 +10,7 @@ module
 
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
 
+import Mathlib.Analysis.Analytic.Uniqueness
 import Mathlib.NumberTheory.Harmonic.ZetaAsymp
 
 /-! Series Representation and Convergence of the Dirichlet Eta Function — This module develops the alternating Dirichlet series representation of the Dirichlet eta function. -/
@@ -391,7 +392,8 @@ private lemma sub_one_mul_tsum_dirichletEtaPairTerm {s : ℂ} (hs : 0 < s.re) :
     have hsub : z - 1 ≠ 0 := sub_ne_zero.mpr hz1
     rw [tsum_dirichletEtaPairTerm_eq_of_one_lt_re hz, riemannZeta_eq_inv_sub_mul hz1]
     field_simp [hsub]
-  exact hL.eqOn_of_preconnected_of_eventuallyEq hR (convex_halfSpace_re_gt 0).isPreconnected
+  exact AnalyticOnNhd.eqOn_of_preconnected_of_eventuallyEq hL hR
+    (convex_halfSpace_re_gt 0).isPreconnected
     (by norm_num : (2 : ℂ) ∈ {z : ℂ | 0 < z.re}) heq hs
 
 theorem tsum_dirichletEtaPairTerm_eq_one_sub_two_cpow_mul_riemannZeta {s : ℂ} (hs : 0 < s.re)

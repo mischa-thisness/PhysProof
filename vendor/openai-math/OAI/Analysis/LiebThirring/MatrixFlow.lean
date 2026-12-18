@@ -102,7 +102,7 @@ lemma continuous_solution_family {E : Type u152} {P : Type u153} [NormedAddCommG
     apply add_le_add _ (le_refl _)
     exact (bounded_ode_perturbation (hK z.1) (hx w.1) (hx z.1) (hinit w.1 z.1)
       (herr w.1 z.1) w.2 w.2.prop).trans
-      (gronwallBound_mono (by positivity) (hηpos w.1 z.1) (K z.1).prop
+      (gronwallBound_mono (by positivity) (hηpos w.1 z.1) (K z.1).val_nonneg
         (sub_le_sub_right w.2.prop.2 l))
   apply squeeze_zero' (Eventually.of_forall (fun _ ↦ dist_nonneg)) (Eventually.of_forall hb)
   have hfirst : Tendsto (fun w : P × Icc l r ↦ gronwallBound 0 (K z.1) (η w.1 z.1) (r-l))

@@ -106,8 +106,8 @@ lemma not_isUnit_of_not_bddBelow {N : Type*} [NormedAddCommGroup N] [NormedSpace
   have hkey : ‖ψ‖ ≤ C * ‖((w : (N →L[ℂ] N)ˣ) : N →L[ℂ] N) ψ‖ := by
     have heq : ((w⁻¹ : (N →L[ℂ] N)ˣ) : N →L[ℂ] N)
         (((w : (N →L[ℂ] N)ˣ) : N →L[ℂ] N) ψ) = ψ := by
-      rw [← ContinuousLinearMap.mul_apply, ← Units.val_mul, inv_mul_cancel,
-        Units.val_one, ContinuousLinearMap.one_apply]
+      rw [← _root_.mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel,
+        Units.val_one, _root_.one_apply_eq_self]
     calc ‖ψ‖ = ‖((w⁻¹ : (N →L[ℂ] N)ˣ) : N →L[ℂ] N)
               (((w : (N →L[ℂ] N)ˣ) : N →L[ℂ] N) ψ)‖ := by rw [heq]
       _ ≤ C * ‖((w : (N →L[ℂ] N)ˣ) : N →L[ℂ] N) ψ‖ := ContinuousLinearMap.le_opNorm _ _
@@ -127,7 +127,7 @@ lemma sub_mulL2_coeFn (hφ : Measurable φ) (hM : ∀ᵐ x ∂μ, ‖φ x‖ ≤
       fun x => (z - φ x) * g x := by
   have e1 : (algebraMap ℂ (Lp ℂ 2 μ →L[ℂ] Lp ℂ 2 μ) z - mulL2 hφ hM hM0) g
       = z • g - mulL2 hφ hM hM0 g := by
-    rw [ContinuousLinearMap.sub_apply, ContinuousLinearMap.algebraMap_apply]
+    rw [_root_.sub_apply, ContinuousLinearMap.algebraMap_apply]
   rw [e1]
   filter_upwards [Lp.coeFn_sub (z • g) (mulL2 hφ hM hM0 g), Lp.coeFn_smul z g,
     mulL2_coeFn hφ hM hM0 g] with x h1 h2 h3
@@ -154,14 +154,14 @@ theorem mulL2_spectrum_subset (hφ : Measurable φ) (hM : ∀ᵐ x ∂μ, ‖φ 
   refine ⟨⟨algebraMap ℂ (Lp ℂ 2 μ →L[ℂ] Lp ℂ 2 μ) z - mulL2 hφ hM hM0,
     mulL2 hρmeas hρbound hρ0, ?_, ?_⟩, rfl⟩
   · apply ContinuousLinearMap.ext; intro f
-    rw [ContinuousLinearMap.mul_apply, ContinuousLinearMap.one_apply]
+    rw [_root_.mul_apply_eq_comp, _root_.one_apply_eq_self]
     apply lp2_ext
     filter_upwards [sub_mulL2_coeFn hφ hM hM0 z (mulL2 hρmeas hρbound hρ0 f),
       mulL2_coeFn hρmeas hρbound hρ0 f, hne] with x hx1 hx2 hx3
     rw [hx1, hx2]
     field_simp
   · apply ContinuousLinearMap.ext; intro f
-    rw [ContinuousLinearMap.mul_apply, ContinuousLinearMap.one_apply]
+    rw [_root_.mul_apply_eq_comp, _root_.one_apply_eq_self]
     apply lp2_ext
     filter_upwards [mulL2_coeFn hρmeas hρbound hρ0
         ((algebraMap ℂ (Lp ℂ 2 μ →L[ℂ] Lp ℂ 2 μ) z - mulL2 hφ hM hM0) f),

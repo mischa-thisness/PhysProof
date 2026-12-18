@@ -100,7 +100,7 @@ theorem normal_product_quadratic {a : V} {d : ℕ} (ha : a ∈ A.grade d)
   let Q : V →+ ℝ :=
     { toFun := fun x => (inner ℂ x b).re
       map_zero' := by simp
-      map_add' := by intro x y; simp }
+      map_add' := by intro x y; simp [inner_add_left] }
   change Q _ = _
   rw [A.mode_normal_product,
     Q.map_finsum (A.mode_normal_product_hasFiniteSupport a a b (2 * (d : ℤ) - 1))]

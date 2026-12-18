@@ -169,7 +169,8 @@ theorem _root_.IsSelfAdjoint.dense_range_smulSub_of_notMem_pointSpectrum {T : H 
   intro y hy
   have hortho : ∀ x : T.domain, ⟪y, (r : ℂ) • (x : H) - T x⟫_ℂ = 0 := fun x ↦
     (Submodule.mem_orthogonal' _ y).mp hy _ (LinearMap.mem_range.mpr ⟨x, T.smulSub_apply (r : ℂ) x⟩)
-  obtain ⟨hy_dom, hTy⟩ := exists_adjoint_apply_eq_of_inner_smul_sub_eq_zero hT.dense_domain hortho
+  obtain ⟨hy_dom, hTy⟩ :=
+    (forall_inner_smul_sub_eq_zero_iff_exists_adjoint_apply_eq hT.dense_domain).mp hortho
   obtain ⟨z, hz_coe, hTz⟩ := exists_of_le (isSelfAdjoint_def.mp hT).le ⟨y, hy_dom⟩
   have hy_eq : y = (z : H) := hz_coe
   have heig : T z = (r : ℂ) • (z : H) := by
@@ -214,7 +215,8 @@ theorem _root_.IsSelfAdjoint.hasLowerBound_imp_bddBelow_realSpectrum {T : H →�
     · rw [hx, mul_zero]; exact norm_nonneg _
     · have hxpos : 0 < ‖(x : H)‖ := lt_of_le_of_ne (norm_nonneg _) (Ne.symm hx)
       exact le_of_mul_le_mul_right (by nlinarith [h1.trans h2]) hxpos
-  exact (T.mem_spectrum_iff (r : ℂ)).mp hr (hT.mem_resolventSet_of_norm_le (sub_pos.mpr hlt) hcoerc)
+  exact (T.mem_spectrum_iff (r : ℂ)).mp hr
+    (hT.mem_continuousResolventSet_of_norm_le (sub_pos.mpr hlt) hcoerc)
 
 theorem _root_.IsSelfAdjoint.bddBelow_realContinuousSpectrum_of_hasLowerBound {T : H →ₗ.[ℂ] H}
     {c : ℝ} (hT : IsSelfAdjoint T) (hbound : T.HasLowerBound c) :
@@ -450,7 +452,7 @@ theorem one_notMem_weylSpectrum_invSuccDiagPMap : (1 : ℂ) ∉ invSuccDiagPMap.
 
 theorem two_notMem_spectrum_invSuccDiagPMap : (2 : ℂ) ∉ invSuccDiagPMap.spectrum := by
   rw [mem_spectrum_iff, not_not]
-  refine isSelfAdjoint_invSuccDiagPMap.mem_resolventSet_of_norm_le zero_lt_one fun x ↦ ?_
+  refine isSelfAdjoint_invSuccDiagPMap.mem_continuousResolventSet_of_norm_le zero_lt_one fun x ↦ ?_
   rw [one_mul, invSuccDiagPMap_apply]
   set v : lp (fun _ : ℕ ↦ ℂ) 2 := (x : lp (fun _ : ℕ ↦ ℂ) 2)
   refine lp.norm_mono (by norm_num : (2 : ℝ≥0∞) ≠ 0) fun i ↦ ?_

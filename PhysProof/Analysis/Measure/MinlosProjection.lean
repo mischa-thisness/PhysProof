@@ -123,7 +123,7 @@ private lemma extensionFun_eq (d : ℕ → E) (hd : DenseRange d)
     rw [Filter.Eventually, mem_nhdsWithin]
     have h_cont_sp : Continuous (fun x : E => (s.sup p) x) := by
       refine Seminorm.continuous_of_le ?_ (Seminorm.finset_sup_le_sum p s)
-      change Continuous (fun x => FunLike.coeAddMonoidHom (Seminorm ℝ E) E ℝ (∑ i ∈ s, p i) x)
+      change Continuous (fun x => FunLike.coeAddMonoidHom (Seminorm ℝ E) E (fun _ => ℝ) (∑ i ∈ s, p i) x)
       simp_rw [map_sum, Finset.sum_apply]
       exact continuous_finsetSum _ (fun i _ => hp_top.continuous_seminorm i)
     refine ⟨{x | (s.sup p) (x - d n) < ε / ((C : ℝ) + 1)},
@@ -171,7 +171,7 @@ private lemma extensionFun_continuous (d : ℕ → E) (hd : DenseRange d)
     rw [h1] at hql_c hbd_c; rw [(hql_c.trans h2).symm]; exact hbd_c
   have h_cont_sp : Continuous (fun x : E => (s.sup p) x) := by
     refine Seminorm.continuous_of_le ?_ (Seminorm.finset_sup_le_sum p s)
-    change Continuous (fun x => FunLike.coeAddMonoidHom (Seminorm ℝ E) E ℝ (∑ i ∈ s, p i) x)
+    change Continuous (fun x => FunLike.coeAddMonoidHom (Seminorm ℝ E) E (fun _ => ℝ) (∑ i ∈ s, p i) x)
     simp_rw [map_sum, Finset.sum_apply]
     exact continuous_finsetSum _ (fun i _ => hp_top.continuous_seminorm i)
   have h_cauchy : Cauchy (Filter.map ω (nhdsWithin x (Set.range d))) := by
@@ -231,7 +231,7 @@ private lemma extensionFun_map_add (d : ℕ → E) (hd : DenseRange d)
   obtain ⟨s, C, hC⟩ := hbd
   have h_cont_sp : Continuous (fun x : E => (s.sup p) x) := by
     refine Seminorm.continuous_of_le ?_ (Seminorm.finset_sup_le_sum p s)
-    change Continuous (fun x => FunLike.coeAddMonoidHom (Seminorm ℝ E) E ℝ (∑ i ∈ s, p i) x)
+    change Continuous (fun x => FunLike.coeAddMonoidHom (Seminorm ℝ E) E (fun _ => ℝ) (∑ i ∈ s, p i) x)
     simp_rw [map_sum, Finset.sum_apply]
     exact continuous_finsetSum _ (fun i _ => hp_top.continuous_seminorm i)
   have hg_add_dense : ∀ m n, g (d m + d n) = g (d m) + g (d n) := by
@@ -340,7 +340,7 @@ private lemma extensionFun_map_smul (d : ℕ → E) (hd : DenseRange d)
       rw [Filter.Eventually, mem_nhdsWithin]
       have h_cont_sp : Continuous (fun x : E => (s.sup p) x) := by
         refine Seminorm.continuous_of_le ?_ (Seminorm.finset_sup_le_sum p s)
-        change Continuous (fun x => FunLike.coeAddMonoidHom (Seminorm ℝ E) E ℝ (∑ i ∈ s, p i) x)
+        change Continuous (fun x => FunLike.coeAddMonoidHom (Seminorm ℝ E) E (fun _ => ℝ) (∑ i ∈ s, p i) x)
         simp_rw [map_sum, Finset.sum_apply]
         exact continuous_finsetSum _ (fun i _ => hp_top.continuous_seminorm i)
       refine ⟨{x | (s.sup p) (x - (q : ℝ) • d n) < ε / ((C : ℝ) + 1)},

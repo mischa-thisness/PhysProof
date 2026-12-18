@@ -256,7 +256,7 @@ theorem mode_observable_control :
     exact sq_pos_of_pos (norm_pos_iff.mpr hne)
   · intro d hd
     apply hoff
-    rw [hd, ContinuousLinearMap.smul_apply, ContinuousLinearMap.id_apply]
+    rw [hd, _root_.smul_apply, ContinuousLinearMap.id_apply]
     exact (inner_smul_right _ _ _).trans (by rw [h0, mul_zero])
 
 theorem modeRegion_ssubset_box : modeRegion m hm ⊂ box := by

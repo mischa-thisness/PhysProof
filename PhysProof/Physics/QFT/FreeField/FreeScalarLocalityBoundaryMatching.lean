@@ -166,14 +166,14 @@ theorem nonscalar_of_positive_variance (O : Set MinkowskiSpace) (A : regionAlgeb
   have hΩ : inner ℂ Ω Ω = 1 := vacuumState_one m hm
   change inner ℂ Ω ((A : ScalarFockSpace m hm →L[ℂ] ScalarFockSpace m hm) Ω) = 0 at hzero
   have hc0 : c = 0 := by
-    rw [hc, ContinuousLinearMap.smul_apply, ContinuousLinearMap.id_apply] at hzero
+    rw [hc, _root_.smul_apply, ContinuousLinearMap.id_apply] at hzero
     have hi : inner ℂ Ω (c • Ω) = c * inner ℂ Ω Ω := inner_smul_right _ _ _
     calc
       c = c * inner ℂ Ω Ω := by rw [hΩ, mul_one]
       _ = inner ℂ Ω (c • Ω) := hi.symm
       _ = 0 := hzero
   rw [vacuumState_star_mul, Complex.ofReal_re, embed_coe, hc, hc0] at hpos
-  simp only [zero_smul, ContinuousLinearMap.zero_apply, norm_zero, ne_eq, OfNat.ofNat_ne_zero,
+  simp only [zero_smul, _root_.zero_apply, norm_zero, ne_eq, OfNat.ofNat_ne_zero,
     not_false_eq_true, zero_pow, lt_self_iff_false] at hpos
 
 theorem local_pair_control :

@@ -383,7 +383,7 @@ theorem GlobalCollisionLimit.density_strong {f : Density} {hfm : Measurable f}
   have hUI := (approximatingSolution_compactness_hypotheses f hfm hf hi
     (volume.restrict (Icc 0 T))).1
   have hfi n : Integrable (F n) (μ.prod ν) := by
-    have h := memLp_one_iff_integrable.mp (hUI.memLp (G.weakLimit.indices (n+Nat.ceil T)))
+    have h := memLp_one_iff_integrable.mp (hUI.memLp one_ne_zero (G.weakLimit.indices (n+Nat.ceil T)))
     exact h.mono_measure (Measure.prod_mono le_rfl Measure.restrict_le_self)
   have hw := ((G.weakLimit.kinetic_weak_on_window hT).comp
     (tendsto_add_atTop_nat (Nat.ceil T))).restrict

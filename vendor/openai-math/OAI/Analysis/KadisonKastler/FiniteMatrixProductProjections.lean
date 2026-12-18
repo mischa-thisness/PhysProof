@@ -35,10 +35,10 @@ def finiteProductBlock {k : ℕ} (i : Fin k) :
 theorem finiteProductBlockSequence_isProjection {k : ℕ} (i : Fin k) :
     IsStarProjection (finiteProductBlockSequence n i) := by
   constructor
-  · apply Subtype.ext
+  · apply lp.ext
     funext j
     exact (finiteBlockProjection_isProjection n j _).isIdempotentElem.eq
-  · apply Subtype.ext
+  · apply lp.ext
     funext j
     exact (finiteBlockProjection_isProjection n j _).isSelfAdjoint.star_eq
 
@@ -53,7 +53,7 @@ theorem finiteProductBlock_mul_of_ne {k : ℕ} (i j : Fin k) (hij : i ≠ j) :
     tracialSequenceQuotientMap (finiteMatrixModelTrace n) ω _ = 0
   rw [← map_mul]
   have he : finiteProductBlockSequence n i * finiteProductBlockSequence n j = 0 := by
-    apply Subtype.ext
+    apply lp.ext
     funext r
     exact finiteBlockProjection_mul_of_disjoint n r _ _ (finiteBlockSet_disjoint i j hij)
   rw [he, map_zero]
@@ -67,7 +67,9 @@ theorem finiteProductBlock_trace (hω : (ω : Filter ℕ) ≤ atTop) {k : ℕ} (
   have hcomplex := (Complex.continuous_ofReal.tendsto _).comp hreal
   have hlim : Tendsto (fun j => (finiteMatrixModelTrace n j).toLinearMap
       (finiteProductBlockSequence n i j)) (ω : Filter ℕ) (𝓝 (k : ℂ)⁻¹) := by
-    simpa only [finiteProductBlockSequence, finiteBlockProjection_trace, finiteBlockSet_card,
+    change Tendsto (fun j => (finiteMatrixModelTrace n j).toLinearMap
+      (finiteBlockProjection n j (finiteBlockSet i))) (ω : Filter ℕ) (𝓝 (k : ℂ)⁻¹)
+    simpa only [finiteBlockProjection_trace, finiteBlockSet_card,
       Function.comp_def, Complex.ofReal_div, Complex.ofReal_one, Complex.ofReal_natCast,
       one_div, Nat.cast_add, Nat.cast_one, Complex.ofReal_mul, Complex.ofReal_inv,
       Complex.ofReal_add, mul_one, div_eq_mul_inv, mul_comm] using hcomplex

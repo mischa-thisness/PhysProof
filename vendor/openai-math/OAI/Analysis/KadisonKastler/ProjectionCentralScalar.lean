@@ -32,7 +32,7 @@ theorem conjugation_stable_submodule_scalar
   let v := η-z • ξ
   have hv : v∈V := V.sub_mem hη (V.smul_mem z hξV)
   have horth : inner ℂ ξ v=0 := by
-    simp [v,z,inner_self_eq_norm_sq_to_K,huξ]
+    simp [v,z,inner_sub_right,inner_smul_right,inner_self_eq_norm_sq_to_K,huξ]
   have hjorth : inner ℂ ξ (J v)=0 := by
     have he := conjugateIsometry_inner J ξ v
     rw [hξ,horth,star_zero] at he

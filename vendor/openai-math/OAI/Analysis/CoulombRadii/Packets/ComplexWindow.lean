@@ -98,7 +98,7 @@ lemma packetState_real_derivative_norm (g : 𝓢(Space,ℝ)) (y p x a : Space) :
 
 lemma real_schwartz_derivative_square_integrable (g : 𝓢(Space,ℝ)) (a : Space) :
     Integrable (fun x : Space => (fderiv ℝ g x a)^2) := by
-  have h := ((∂_{a} g : 𝓢(Space,ℝ)).memLp 2 volume).integrable_norm_pow (by norm_num)
+  have h := ((∂_{a} g : 𝓢(Space,ℝ)).memLp 2 two_ne_zero volume).integrable_norm_pow (by norm_num)
   simpa only [SchwartzMap.lineDerivOp_apply_eq_fderiv, Real.norm_eq_abs, sq_abs] using h
 
 lemma packetState_real_kinetic_integral (g : 𝓢(Space,ℝ)) (y p a : Space) :
@@ -109,7 +109,7 @@ lemma packetState_real_kinetic_integral (g : 𝓢(Space,ℝ)) (y p a : Space) :
   rw [schwartz_fourier_weighted_integral]
   simp only [packetState_real_derivative_norm]
   have hG : Integrable (fun x : Space => g x^2) := by
-    simpa only [Real.norm_eq_abs, sq_abs] using (g.memLp 2 volume).integrable_norm_pow (by norm_num)
+    simpa only [Real.norm_eq_abs, sq_abs] using (g.memLp 2 two_ne_zero volume).integrable_norm_pow (by norm_num)
   have hD := real_schwartz_derivative_square_integrable g a
   rw [integral_add ((hG.comp_sub_right y).const_mul _) (hD.comp_sub_right y),
     integral_const_mul, integral_sub_right_eq_self (fun x : Space => g x^2) y,
@@ -122,7 +122,7 @@ lemma packetState_fourier_joint_square_integrable (g : 𝓢(Space,ℂ))
   have hm := (packetState_fourier_joint_continuous g).norm.pow 2
   apply (integrable_prod_iff hm.aestronglyMeasurable).mpr
   refine ⟨Filter.Eventually.of_forall (fun yp =>
-    ((𝓕 (packetState g yp.1 yp.2) : 𝓢(Space,ℂ)).memLp 2 volume).integrable_norm_pow (by norm_num)), ?_⟩
+    ((𝓕 (packetState g yp.1 yp.2) : 𝓢(Space,ℂ)).memLp 2 two_ne_zero volume).integrable_norm_pow (by norm_num)), ?_⟩
   have he (yp : Space × Space) :
       (∫ ξ : Space, ‖(𝓕 (packetState g yp.1 yp.2) : 𝓢(Space,ℂ)) ξ‖^2) =
         ∫ x : Space, ‖g x‖^2 := by

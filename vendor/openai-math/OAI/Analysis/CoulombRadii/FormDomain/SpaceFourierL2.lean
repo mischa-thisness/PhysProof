@@ -110,7 +110,7 @@ lemma packetFrame_fourier_weighted_trace (g : 𝓢(Space,ℝ))
       spaceFourierL2 ((packetState (complexWindow g) yp.1 yp.2).toLp 2) =ᵐ[volume]
       fun ξ => (𝓕 (packetState (complexWindow g) yp.1 yp.2) : 𝓢(Space,ℂ)) ξ := by
     rw [spaceFourierL2_apply, SchwartzMap.toLp_fourier_eq]
-    exact SchwartzMap.coeFn_toLp _ 2 volume
+    exact SchwartzMap.coeFn_toLp (p := 2) _ two_ne_zero volume
   have h := frameImage_weighted_trace (packetState_toL2_memLp (complexWindow g) μ)
     spaceFourierL2 (fun yp ξ => (𝓕 (packetState (complexWindow g) yp.1 yp.2) : 𝓢(Space,ℂ)) ξ)
     hV (packetState_fourier_joint_square_integrable (complexWindow g) μ)

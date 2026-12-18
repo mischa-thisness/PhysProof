@@ -229,7 +229,7 @@ lemma tailCauchyJet_tendsto (z : ℂ) :
         (regularizedCauchyJet_continuousAt hz)
     have hB : ContinuousAt (fun δ : ℝ => (fderiv ℝ (scaledSchauderBump 1) z).smulRight
         (smoothCauchyKernel δ z)) 0 :=
-      (ContinuousLinearMap.smulRightL ℝ ℂ ℂ (fderiv ℝ (scaledSchauderBump 1) z)).continuous.continuousAt.comp hv
+      (ContinuousLinearMap.smulRightL ℝ ℝ ℝ ℂ ℂ (fderiv ℝ (scaledSchauderBump 1) z)).continuous.continuousAt.comp hv
     have ht : ContinuousAt (fun δ : ℝ => tailCauchyJet δ z) 0 := hA.sub hB
     exact ht.tendsto.mono_left nhdsWithin_le_nhds
 

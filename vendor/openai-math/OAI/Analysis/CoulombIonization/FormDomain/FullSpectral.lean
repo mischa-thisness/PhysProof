@@ -55,9 +55,9 @@ lemma shiftedCoulombFormOperator_pair (Z : ℝ) (N : ℕ) (F G : fermionGraph N)
     ⟪G, shiftedCoulombFormOperator Z N F⟫_ℂ =
       ⟪G, coulombFormOperator Z N F⟫_ℂ +
         ((((N : ℝ) * Z ^ 2 + 1) : ℝ) : ℂ) * ⟪fermionGraphValue N G, fermionGraphValue N F⟫_ℂ := by
-  simp only [shiftedCoulombFormOperator, add_apply, smul_apply, inner_add_right,
-    inner_smul_right, ContinuousLinearMap.comp_apply, (fermionGraphValue N).adjoint_inner_right, Complex.ofReal_add, Complex.ofReal_mul,
-    Complex.ofReal_pow, Complex.ofReal_natCast, Complex.ofReal_one]
+  unfold shiftedCoulombFormOperator
+  rw [add_apply, smul_apply, inner_add_right, inner_smul_right,
+    ContinuousLinearMap.comp_apply, (fermionGraphValue N).adjoint_inner_right]
 
 theorem coulombHamiltonian_graph (Z : ℝ) (hZ : 0 ≤ Z) (N : ℕ)
     (x y : fermionSpace N) :

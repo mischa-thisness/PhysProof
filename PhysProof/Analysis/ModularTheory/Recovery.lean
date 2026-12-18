@@ -45,7 +45,7 @@ lemma phaseSum_mem (M : VonNeumannAlgebra H) {n : ℕ} (a : Fin n → H →L[ℂ
 lemma phaseSum_vector_support (D : RealSpectralCalculus H) (xi : H) {I : Set ℝ} {n : ℕ}
     (a : Fin n → H →L[ℂ] H) (ha : ∀ i, D.HasSpectralSupport I (a i xi))
     (e : Fin n → Fin 4) : D.HasSpectralSupport I (phaseSum a e xi) := by
-  simp only [phaseSum, ContinuousLinearMap.sum_apply, ContinuousLinearMap.smul_apply]
+  simp only [phaseSum, _root_.sum_apply, _root_.smul_apply]
   exact RealSpectralCalculus.HasSpectralSupport.sum (fun i => (ha i).smul _)
 
 omit [CompleteSpace H] [InnerProductSpace ℂ H] in
@@ -77,7 +77,7 @@ lemma bounded_recovery_finite_step (S : StandardModularData H) (T : H →L[ℂ] 
   have hzb (e) : S.D.HasSpectralSupport (Icc (s-d) (s+d)) (z e S.xi) := by
     apply phaseSum_vector_support
     intro i
-    simp only [a, ContinuousLinearMap.smul_apply, S.sigma_apply_xi]
+    simp only [a, _root_.smul_apply, S.sigma_apply_xi]
     exact (hband.unitary (t i)).real_smul _
   have hvnorm (e) : ‖v e‖ ≤ filterL1 * K :=
     (S.norm_bandFilter_le s d hd _).trans
@@ -93,7 +93,7 @@ lemma bounded_recovery_finite_step (S : StandardModularData H) (T : H →L[ℂ] 
       (K ^ 2)⁻¹ * (S.state ((star (z e) * z e)^2)).re := by
     have hf := S.bandFilter_vector_error_le hd (polarCutoff (z e) K) (hzb e)
     have he : ‖z e S.xi - v e S.xi‖ ≤ ‖(z e - polarCutoff (z e) K) S.xi‖ := by
-      simpa only [v, ContinuousLinearMap.sub_apply, norm_sub_rev] using hf
+      simpa only [v, _root_.sub_apply, norm_sub_rev] using hf
     exact (pow_le_pow_left₀ (norm_nonneg _) he 2).trans (polarCutoff_vector_error_sq S.xi (z e) hK)
   have hdet (e) : ‖T (z e S.xi)‖ ^ 2 ≤ 2 * ‖T (v e S.xi)‖ ^ 2 +
       (2 * ‖T‖ ^ 2 * (K ^ 2)⁻¹) * (S.state ((star (z e) * z e)^2)).re := by

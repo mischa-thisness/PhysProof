@@ -288,7 +288,7 @@ lemma triangular_covolume : ZLattice.covolume triangularModule = 1 := by
   rw [MeasureTheory.measureReal_def, MeasureTheory.measure_congr
     (ZSpan.fundamentalDomain_ae_parallelepiped
       (EuclideanSpace.basisFun (Fin 2) ℝ).toBasis MeasureTheory.volume)]
-  change (MeasureTheory.volume (parallelepiped (EuclideanSpace.basisFun (Fin 2) ℝ))).toReal = 1
+  change (MeasureTheory.volume (parallelepiped ℝ (EuclideanSpace.basisFun (Fin 2) ℝ))).toReal = 1
   rw [OrthonormalBasis.volume_parallelepiped, ENNReal.toReal_one]
 
 lemma diskCount_eq_card (C : Set Plane) (hC : LocallyFinite C) (R : ℝ) :

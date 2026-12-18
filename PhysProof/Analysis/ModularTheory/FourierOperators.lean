@@ -75,7 +75,7 @@ lemma fourierKernel_add (S : StandardModularData H) (t : ℝ)
     (S.fourierKernel t b:H →L[ℂ] H) S.xi + (S.fourierKernel t c:H →L[ℂ] H) S.xi
   simp only [S.fourierKernel_xi,star_add]
   change kernelFourier t • S.D.unitary t (S.J ((star (b:H →L[ℂ] H)+star (c:H →L[ℂ] H)) S.xi)) = _
-  simp only [ContinuousLinearMap.add_apply,map_add,smul_add,StarMemClass.coe_star]
+  simp only [_root_.add_apply,map_add,smul_add,StarMemClass.coe_star]
 
 lemma fourierKernel_smul (S : StandardModularData H) (t : ℝ)
     (b : S.M.commutant.toStarSubalgebra) (z : ℂ) :
@@ -84,7 +84,7 @@ lemma fourierKernel_smul (S : StandardModularData H) (t : ℝ)
   change (S.fourierKernel t (z • b):H →L[ℂ] H) S.xi = z • (S.fourierKernel t b:H →L[ℂ] H) S.xi
   simp only [S.fourierKernel_xi,star_smul]
   change kernelFourier t • S.D.unitary t (S.J ((star z • star (b:H →L[ℂ] H)) S.xi)) = _
-  simp only [ContinuousLinearMap.smul_apply,map_smulₛₗ,Complex.star_def,starRingEnd_self_apply,
+  simp only [_root_.smul_apply,map_smulₛₗ,Complex.star_def,starRingEnd_self_apply,
     RingHom.id_apply,StarMemClass.coe_star]
   exact smul_comm _ _ _
 
@@ -92,7 +92,7 @@ lemma fourierKernel_one (S : StandardModularData H) (t : ℝ) :
     S.fourierKernel t 1 = kernelFourier t • 1 := by
   apply S.eq_of_xi
   rw [S.fourierKernel_xi]
-  simp only [star_one,OneMemClass.coe_one,ContinuousLinearMap.one_apply]
+  simp only [star_one,OneMemClass.coe_one,_root_.one_apply_eq_self]
   change kernelFourier t • S.D.unitary t (S.J S.xi) = kernelFourier t • S.xi
   rw [S.J_fixes_xi,S.fixes_xi]
 
@@ -209,14 +209,14 @@ lemma normalizedFourier_schwarz (S : StandardModularData H) (t : ℝ)
       (![1,b] : Fin 2 → S.M.commutant.toStarSubalgebra) (![(-y),h] : Fin 2 → H)
     simp only [Fin.sum_univ_two,Matrix.cons_val_zero,Matrix.cons_val_one,
       Matrix.cons_val_fin_one,star_one,one_mul,mul_one,S.normalizedFourier_one t (kernelFourier_ne_zero ht),
-      OneMemClass.coe_one,ContinuousLinearMap.one_apply,map_neg,inner_neg_left,inner_neg_right] at hp
+      OneMemClass.coe_one,_root_.one_apply_eq_self,map_neg,inner_neg_left,inner_neg_right] at hp
     have hy : inner ℂ h ((S.normalizedFourier t b:H →L[ℂ] H) y) = inner ℂ y y := by
       rw [← star_star b,← S.normalizedFourier_star,StarMemClass.coe_star,
         ContinuousLinearMap.star_eq_adjoint,ContinuousLinearMap.adjoint_inner_right]
     change 0 ≤ (inner ℂ (((S.normalizedFourier t (star b*b):H →L[ℂ] H) -
       (S.normalizedFourier t b:H →L[ℂ] H)*star (S.normalizedFourier t b:H →L[ℂ] H)) h) h).re
     rw [← inner_conj_symm,Complex.conj_re]
-    simp only [ContinuousLinearMap.sub_apply,ContinuousLinearMap.mul_apply,← StarMemClass.coe_star,S.normalizedFourier_star,
+    simp only [_root_.sub_apply,_root_.mul_apply_eq_comp,← StarMemClass.coe_star,S.normalizedFourier_star,
       inner_sub_right]
     change 0 ≤ (inner ℂ h ((S.normalizedFourier t (star b*b):H →L[ℂ] H) h) -
       inner ℂ h ((S.normalizedFourier t b:H →L[ℂ] H) y)).re

@@ -31,7 +31,7 @@ def presentation (p : C ⟶ Spec (.of ℂ)) (U : C.affineOpens)
     letI := IntegralAffineOpenDimension.chartAlgebra p U
     MvPolynomial ι ℂ →ₐ[ℂ] Γ(C,U.1) := by
   letI := IntegralAffineOpenDimension.chartAlgebra p U
-  refine ⟨(Spec.preimage q).hom,?_⟩
+  refine { (Spec.preimage q).hom with commutes' := ?_ }
   intro c
   have h : CommRingCat.ofHom (MvPolynomial.C : ℂ →+* MvPolynomial ι ℂ) ≫
       Spec.preimage q = Spec.preimage (U.2.fromSpec ≫ p) := by
@@ -112,7 +112,7 @@ def fieldAlgEquiv {D : Scheme.{0}} [IsIntegral D]
     C.functionField ≃ₐ[ℂ] D.functionField := by
   letI := IntegralAffineOpenDimension.functionFieldAlgebra pC
   letI := IntegralAffineOpenDimension.functionFieldAlgebra pD
-  refine { e.commRingCatIsoToRingEquiv with commutes' := ?_ }
+  refine AlgEquiv.ofRingEquiv (e := e.commRingCatIsoToRingEquiv) ?_
   intro c
   have h : Spec.preimage (C.fromSpecStalk (genericPoint C) ≫ pC) ≫ e.hom =
       Spec.preimage (D.fromSpecStalk (genericPoint D) ≫ pD) := by

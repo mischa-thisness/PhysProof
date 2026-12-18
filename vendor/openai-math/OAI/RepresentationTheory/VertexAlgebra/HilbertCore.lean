@@ -285,6 +285,8 @@ theorem coefficient_deriv_step (f : SmoothCircleFunction) (k : ℕ) {n : ℤ} (h
   have hp := f.periodic_iteratedDeriv k 0
   simp only [zero_add] at hp
   rw [hp, sub_self, mul_zero, zero_sub] at H
+  change (Complex.I * (n : ℂ)) * AddCircle.fourierCoeffOn period_pos (iteratedDeriv k f) n =
+    AddCircle.fourierCoeffOn period_pos (iteratedDeriv (k + 1) f) n
   rw [H]
   push_cast
   have hn' : (n : ℂ) ≠ 0 := by exact_mod_cast hn
@@ -306,12 +308,13 @@ theorem coefficient_iteratedDeriv (f : SmoothCircleFunction) (k : ℕ) {n : ℤ}
 theorem coefficient_norm_le {g : ℝ → ℂ} {C : ℝ}
     (hC : ∀ x ∈ Set.Icc 0 (2*Real.pi), ‖g x‖ ≤ C) (n : ℤ) :
     ‖fourierCoeffOn period_pos g n‖ ≤ C := by
-  rw [fourierCoeffOn_eq_integral, norm_smul]
+  change ‖AddCircle.fourierCoeffOn period_pos g n‖ ≤ C
+  rw [AddCircle.fourierCoeffOn_eq_integral, norm_smul]
   have H : ‖∫ x in (0 : ℝ)..2*Real.pi,
-      fourier (-n) (x : AddCircle (2*Real.pi-0)) • g x‖ ≤ C*|2*Real.pi-0| := by
+      AddCircle.fourier (-n) (x : AddCircle (2*Real.pi-0)) • g x‖ ≤ C*|2*Real.pi-0| := by
     apply intervalIntegral.norm_integral_le_of_norm_le_const
     intro x hx
-    rw [norm_smul, show ‖fourier (-n) (x : AddCircle (2*Real.pi-0))‖ = 1 from Circle.norm_coe _, one_mul]
+    rw [norm_smul, show ‖AddCircle.fourier (-n) (x : AddCircle (2*Real.pi-0))‖ = 1 from Circle.norm_coe _, one_mul]
     exact hC x (by
       rw [Set.uIoc_of_le period_pos.le] at hx
       exact ⟨hx.1.le, hx.2⟩)

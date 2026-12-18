@@ -136,7 +136,7 @@ theorem freeWightman_isNontrivial : (freeWightman m hm).isNontrivial := by
     have hvac0_ne : vac.1 0 ≠ 0 := by
       intro h_zero
       have hvac_zero : vac = 0 := by
-        apply Subtype.ext; funext n
+        apply lp.ext; funext n
         match n with
         | 0 => exact h_zero
         | n + 1 =>

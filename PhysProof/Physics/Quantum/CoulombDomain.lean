@@ -27,7 +27,7 @@ theorem schwartz_hardy (f : SchwartzMap Space ℂ) :
       4 * ∑ a : Fin 3, ∫ x, ‖(∂_{EuclideanSpace.single a (1 : ℝ)} f) x‖ ^ 2 := by
   exact linear_hardy_integrable_bound (ContinuousLinearMap.id ℝ Space)
     (fun a => EuclideanSpace.single a 1) (fun _ => rfl)
-    (f.memLp 2) (fun a => (∂_{EuclideanSpace.single a (1 : ℝ)} f).memLp 2)
+    (f.memLp 2 (by norm_num)) (fun a => (∂_{EuclideanSpace.single a (1 : ℝ)} f).memLp 2 (by norm_num))
     (fun a φ hφ hcφ => schwartz_weak_gradient f hφ hcφ _)
 
 theorem coulombPotential_memLp (Z : ℝ) (f : SchwartzMap Space ℂ) :
@@ -66,7 +66,7 @@ theorem coulomb_second_derivative_memLp (f : SchwartzMap Space ℂ) (v : Space) 
     funext x
     exact (∂_{v} f).differentiableAt.lineDeriv_eq_fderiv
   rw [he2]
-  exact (∂_{v} (∂_{v} f) : SchwartzMap Space ℂ).memLp 2 volume
+  exact (∂_{v} (∂_{v} f) : SchwartzMap Space ℂ).memLp 2 (by norm_num) volume
 
 theorem coulombAction_memLp (Z : ℝ) (f : SchwartzMap Space ℂ) :
     MemLp (coulombAction Z f) 2 := by

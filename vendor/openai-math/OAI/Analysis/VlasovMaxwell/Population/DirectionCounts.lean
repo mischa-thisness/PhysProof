@@ -656,7 +656,7 @@ lemma SmoothClassicalPrefix.direction_weighted_force_integrable {d : Datum} {s :
     by_cases ht : t∈tsupport (directionWeight a b ℓ)
     · have hc := directionWeight_tsupport hℓ hlen ht
       simp only [W,smul_apply,(prefixAngular_highband hw zX (hcell hc) (hband t hc)).1]
-    · simp only [W,smul_apply,image_eq_zero_of_notMem_tsupport ht,zero_smul,ContinuousLinearMap.zero_apply]
+    · simp only [W,smul_apply,image_eq_zero_of_notMem_tsupport ht,zero_smul,zero_apply]
   have hi : IntegrableOn (fun t=>W t (prefixMomentumForce s F.flow T zX t)) (Ioo (0:ℝ) T) :=
     ((hW.clm_apply (F.continuous_prefixMomentumForce hs.directionCountsEnergyPrefix hT zX)).continuousOn.integrableOn_Icc).mono_set Ioo_subset_Icc_self
   have hiK : IntegrableOn (fun t=>directionWeight a b ℓ t • angularMultiplierCLM w (F.flow zX t).2

@@ -54,7 +54,7 @@ theorem TightCapFamily.exists_collision_limit
   have hfm n := torusPhysical_measurable (F.approximation (φ n)).solution.measurable_value q
   have hfn n := torusPhysical_nonneg
     (fun z => ((F.approximation (φ n)).solution.value_bounds z).1) q
-  have hf n := memLp_one_iff_integrable.mp (F.pairs_ui.memLp (φ n))
+  have hf n := memLp_one_iff_integrable.mp (F.pairs_ui.memLp one_ne_zero (φ n))
   have hterms := CollisionCompactness.weak_gainLoss hfm hfn hg.1 hpair hf
   exact ⟨φ,g,hφ,hg,hterms.1,hterms.2,hpair.2.1,hgn⟩
 
@@ -342,7 +342,7 @@ theorem HotPairExtraction.mixed_average_weak_limit
     have hw := (E.toHotLimitExtraction.hotLimit_weak A R).congr_limit
       E.toHotLimitExtraction.cappedHot_measurable (E.toHotLimitExtraction.cappedHot_eq A R).symm
     have hi (n) := memLp_one_iff_integrable.mp
-      ((S.hotDensity_uniformIntegrable hs₀ hsmax hη hηmax hK hd₀.le hq₂ A R).memLp (E.indices n))
+      ((S.hotDensity_uniformIntegrable hs₀ hsmax hη hηmax hK hd₀.le hq₂ A R).memLp one_ne_zero (E.indices n))
     exact ((hw.marginal hi (hχ.comp measurable_snd) D (fun z => hχD z.2)).2.1).mono_measure hρ
   have htime : ∀ᵐ x ∂ρ, x.1 ∈ Icc a A :=
     Measure.quasiMeasurePreserving_fst.ae (ae_restrict_mem measurableSet_Icc)

@@ -46,9 +46,6 @@ section GeneralPVM
 variable {X H : Type*} [MeasurableSpace X]
   [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-@[simp] theorem diag_zero (P : ProjValMeasure X H) : P.diag 0 = 0 := by
-  ext B hB; rw [← P.enorm_sq_proj_apply B hB 0]; simp
-
 theorem diag_apply_eq_zero_iff (P : ProjValMeasure X H) {B : Set X} (hB : MeasurableSet B)
     (ψ : H) : P.diag ψ B = 0 ↔ P.proj B hB ψ = 0 := by
   rw [← P.enorm_sq_proj_apply B hB ψ, pow_eq_zero_iff two_ne_zero, eNorm_eq_zero]
@@ -70,29 +67,9 @@ theorem mem_range_proj_iff (P : ProjValMeasure X H) {B : Set X} (hB : Measurable
     ψ ∈ (P.proj B hB).range ↔ P.proj B hB ψ = ψ := by
   refine ⟨?_, fun h ↦ ⟨ψ, h⟩⟩; rintro ⟨φ, rfl⟩; exact P.proj_apply_proj B hB φ
 
-@[simp] theorem diag_proj (P : ProjValMeasure X H) {U : Set X} (hU : MeasurableSet U) (ψ : H) :
-    P.diag (P.proj U hU ψ) = (P.diag ψ).restrict U := by
-  ext B hB
-  rw [← P.enorm_sq_proj_apply B hB (P.proj U hU ψ), ← mul_apply_eq_comp,
-    P.proj_inter B U hB hU, P.enorm_sq_proj_apply, Measure.restrict_apply hB]
-
 theorem restrict_diag_eq_diag_proj (P : ProjValMeasure X H) {U : Set X} (hU : MeasurableSet U)
     (ψ : H) : (P.diag ψ).restrict U = P.diag (P.proj U hU ψ) :=
-  (P.diag_proj hU ψ).symm
-
-theorem diag_add_of_forall_inner_proj_eq_zero (P : ProjValMeasure X H) {u v : H}
-    (horth : ∀ (B : Set X) (hB : MeasurableSet B), ⟪P.proj B hB u, P.proj B hB v⟫_ℂ = 0) :
-    P.diag (u + v) = P.diag u + P.diag v := by
-  ext B hB
-  have hpyth : ‖P.proj B hB u + P.proj B hB v‖ ^ 2 =
-      ‖P.proj B hB u‖ ^ 2 + ‖P.proj B hB v‖ ^ 2 := by
-    simpa only [sq] using norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero _ _ (horth B hB)
-  have hreal : ((P.diag (u + v) B).toReal : ℝ) = ((P.diag u + P.diag v) B).toReal := by
-    rw [add_apply, ENNReal.toReal_add (measure_ne_top _ _) (measure_ne_top _ _),
-      ← P.norm_sq_proj_apply B hB (u + v), ← P.norm_sq_proj_apply B hB u,
-      ← P.norm_sq_proj_apply B hB v, map_add, hpyth]
-  exact (ENNReal.toReal_eq_toReal_iff' (measure_ne_top (μ := P.diag (u + v)) (s := B))
-    (ENNReal.add_ne_top.2 ⟨measure_ne_top _ _, measure_ne_top _ _⟩)).1 hreal
+  (P.diag_proj U hU ψ).symm
 
 theorem proj_eq_zero_iff_forall_mem_diag_eq_zero (P : ProjValMeasure X H) {S : Set H}
     (hS : (Submodule.span ℂ

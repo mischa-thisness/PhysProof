@@ -1,5 +1,5 @@
 import Mathlib.Algebra.Polynomial.Derivative
-import Mathlib.Data.Real.Sqrt
+import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination

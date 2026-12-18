@@ -50,7 +50,7 @@ theorem exists_hot_weak_limit (hDP : Published.DunfordPettis1940HotWindows)
   refine ⟨φ,g,hφ,hg,?_,?_⟩
   · exact hg.nonneg (fun n => ae_of_all _
       (S.hotDensity_nonneg hs₀ hsmax hη hηmax hK hd₀ hq (κ (φ n))))
-  · exact hg.le (fun n => memLp_one_iff_integrable.mp (hui.memLp (κ (φ n))))
+  · exact hg.le (fun n => memLp_one_iff_integrable.mp (hui.memLp one_ne_zero (κ (φ n))))
       (((ChartKernel.measurable_H q).comp measurable_snd).const_mul _)
       (hot_majorant_integrable hq A R)
       (fun n => S.hotDensity_bound hs₀ hsmax hη hηmax hK hd₀ hq (κ (φ n)) A R)
@@ -128,7 +128,7 @@ theorem hot_weak_limit_cap (S : AttainedCapSequence F)
       S.hotDensity (κ n) z ≤ z.1.1*H q z.2+S.coldFraction (κ n)*H q z.2 := by
     simpa only [add_mul] using S.hotDensity_cap_bound hs₀ hsmax hη hηmax hK hd₀ hq (κ n) A R
   simpa only [Pi.mul_apply,Function.comp_apply,add_mul] using hg.le_affine
-    (fun n => memLp_one_iff_integrable.mp (hui.memLp (κ n)))
+    (fun n => memLp_one_iff_integrable.mp (hui.memLp one_ne_zero (κ n)))
     (measurable_fst.fst.mul ((ChartKernel.measurable_H q).comp measurable_snd))
     ((ChartKernel.measurable_H q).comp measurable_snd)
     (hot_time_majorant_integrable hq A R) (hot_velocity_integrable hq A R) hl hb

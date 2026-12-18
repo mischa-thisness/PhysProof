@@ -16,7 +16,7 @@ lemma l1_norm (a : ℓ¹(α,ℝ)) : ‖a‖ = ∑' i, |a i| := by
     lp.norm_eq_tsum_rpow (by norm_num : 0 < (1:ENNReal).toReal) a
 lemma l1_summable (a : ℓ¹(α,ℝ)) : Summable (fun i => |a i|) := by
   simpa only [ENNReal.toReal_one,Real.rpow_one,Real.norm_eq_abs] using
-    a.property.summable (by norm_num : 0 < (1:ENNReal).toReal)
+    a.memℓp.summable (by norm_num : 0 < (1:ENNReal).toReal)
 
 def column (K : β → α → ℝ) (hK : ∀ j, Summable (fun i => |K i j|)) (j : α) : ℓ¹(β,ℝ) :=
   ⟨fun i => K i j, by

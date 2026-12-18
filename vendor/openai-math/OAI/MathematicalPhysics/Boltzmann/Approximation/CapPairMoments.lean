@@ -235,7 +235,7 @@ theorem HotLimitExtraction.eventually_weighted_pair_integrable (E : HotLimitExtr
       ((EuclideanFlight.hotBaseVolume A R).prod volume) := by
   have hui := (S.hotWeightedPair_bounds hs₀ hsmax hη hηmax hK hd₀ hq hA0 R).1
   filter_upwards [S.eventually_extendedHot_eq hs₀ E.horizon_limit hA] with n hn
-  have hi := memLp_one_iff_integrable.mp (hui.memLp (E.indices n))
+  have hi := memLp_one_iff_integrable.mp (hui.memLp one_ne_zero (E.indices n))
   have he : CollisionCompactness.pairDensity (S.hotDensity (E.indices n))
       =ᵐ[hotPairWindowVolume A R]
         CollisionCompactness.pairDensity (S.physicalHotDensity (E.indices n)) := by
@@ -319,7 +319,7 @@ theorem HotPairExtraction.eventually_pair_integrable (E : HotPairExtraction S)
       ((EuclideanFlight.hotBaseVolume A R).prod volume) := by
   have hui := (S.hotPair_bounds hs₀ hsmax hη hηmax hK hd₀ hq hA0 R).1
   filter_upwards [S.eventually_extendedHot_eq hs₀ E.horizon_limit hA] with n hn
-  have hi := memLp_one_iff_integrable.mp (hui.memLp (E.indices n))
+  have hi := memLp_one_iff_integrable.mp (hui.memLp one_ne_zero (E.indices n))
   have he : CollisionCompactness.pairProduct (S.hotDensity (E.indices n))
       =ᵐ[hotPairWindowVolume A R]
         CollisionCompactness.pairProduct (S.physicalHotDensity (E.indices n)) := by
@@ -573,7 +573,7 @@ theorem TightCapFamily.exists_factorized_pair_moments
   have hfm (n) : Measurable (f n) :=
     EuclideanFlight.density_measurable (F.approximation (φ n)).solution.measurable_value q
   have hfi (n) : Integrable (f n) ((TorusKineticChart.baseVolume F.time).prod volume) :=
-    memLp_one_iff_integrable.mp (F.toCompactCapFamily.density_ui_cell.memLp (φ n))
+    memLp_one_iff_integrable.mp (F.toCompactCapFamily.density_ui_cell.memLp one_ne_zero (φ n))
   have hpUI := Compactness.uniformIntegrable_comp F.toCompactCapFamily.raw_pairs_ui_cell φ
   have hgw := TorusKineticChart.weak_density_transfer
     (fun n => (F.approximation (φ n)).solution.measurable_value) hg

@@ -257,7 +257,7 @@ theorem coeff_rotated (c s : ℝ) (k e a b : ℕ) :
     intro q hq
     have hp' := Finset.mem_range.mp hp
     have hq' := Finset.mem_range.mp hq
-    have he : p+q=k ∧ a-p+(b-q)=e ↔ p+q=k := by omega
+    have he : k=p+q ∧ e=a-p+(b-q) ↔ p+q=k := by omega
     simp only [he]
   · rw [ite_eq_right ht]
     apply Finset.sum_eq_zero
@@ -288,14 +288,14 @@ theorem sector_reconstruction (P : Poly) (T : ℕ)
     rw [Finset.sum_eq_single ⟨k,hk⟩]
     · simp [show T-k=e by omega]
     · intro j _ hj
-      have hj' : j.val ≠ k := by exact fun he => hj (Fin.ext he)
+      have hj' : k ≠ j.val := fun he => hj (Fin.ext he.symm)
       simp [hj']
     · simp
   · rw [hP k e ht]
     symm
     apply Finset.sum_eq_zero
     intro j _
-    by_cases he : j.val=k ∧ T-j.val=e
+    by_cases he : k=j.val ∧ e=T-j.val
     · have hj := j.isLt
       omega
     · simp [he]
@@ -489,7 +489,7 @@ theorem inner_basis_rotated_same (b : HilbertBasis (Sigma I) ℂ E)
     (U : ∀ s, I s → I s → ℝ) (s : S) (k a : I s) :
     inner ℂ (b ⟨s,k⟩) (rotated b U ⟨s,a⟩) = (U s k a : ℂ) := by
   classical
-  simp [rotated, orthonormal_iff_ite.mp b.orthonormal]
+  simp [rotated, inner_sum, ← Complex.coe_smul, inner_smul_right, orthonormal_iff_ite.mp b.orthonormal]
 
 theorem inner_basis_rotated_ne (b : HilbertBasis (Sigma I) ℂ E)
     (U : ∀ s, I s → I s → ℝ) {s t : S} (hst : s ≠ t)
@@ -498,7 +498,7 @@ theorem inner_basis_rotated_ne (b : HilbertBasis (Sigma I) ℂ E)
   classical
   have he (l : I t) : (Sigma.mk s k : Sigma I) ≠ ⟨t,l⟩ := by
     exact fun h => hst (congrArg Sigma.fst h)
-  simp [rotated, orthonormal_iff_ite.mp b.orthonormal, he]
+  simp [rotated, inner_sum, ← Complex.coe_smul, inner_smul_right, orthonormal_iff_ite.mp b.orthonormal, he]
 
 theorem inverse_expansion (b : HilbertBasis (Sigma I) ℂ E)
     (U : ∀ s, I s → I s → ℝ)
@@ -737,7 +737,7 @@ theorem coeff_lower_zero (c s : ℝ) (k e a b : ℕ) :
   have hh := congrArg (fun polynomial : Poly => polynomial.coeff (degree k e))
     (pderiv_zero_rotated c s a b)
   simpa only [coeff_pderiv, degree_zero, degree_add_zero, AddMonoidAlgebra.coeff_add,
-    Finsupp.add_apply, coeff_smul,
+    Finsupp.add_apply, MvPolynomial.coeff_smul,
     smul_eq_mul, mul_comm] using hh
 
 theorem coeff_lower_one (c s : ℝ) (k e a b : ℕ) :
@@ -747,7 +747,7 @@ theorem coeff_lower_one (c s : ℝ) (k e a b : ℕ) :
   have hh := congrArg (fun polynomial : Poly => polynomial.coeff (degree k e))
     (pderiv_one_rotated c s a b)
   simpa only [coeff_pderiv, degree_one, degree_add_one, AddMonoidAlgebra.coeff_add,
-    Finsupp.add_apply, coeff_smul,
+    Finsupp.add_apply, MvPolynomial.coeff_smul,
     smul_eq_mul, mul_comm] using hh
 
 def oscillatorCoefficient (c s : ℝ) (k e a b : ℕ) : ℝ :=

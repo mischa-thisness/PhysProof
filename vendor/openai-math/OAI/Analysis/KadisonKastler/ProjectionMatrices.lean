@@ -86,7 +86,7 @@ theorem norm_projectionMatrix_le_one {I J : Type*} [Fintype I] [Fintype J]
     calc
       _ ≤ ‖∑ i, T i j‖ * ‖x j‖ := (∑ i, T i j).le_opNorm _
       _ ≤ 1 * ‖x j‖ := mul_le_mul_of_nonneg_right
-        (IsStarProjection.norm_le _ hp) (norm_nonneg _)
+        hp.norm_le (norm_nonneg _)
       _ = _ := one_mul _
   rw [PiLp.norm_sq_eq_of_L2, PiLp.norm_sq_eq_of_L2]
   simp_rw [rectangularHilbertMatrix_apply, hrows]

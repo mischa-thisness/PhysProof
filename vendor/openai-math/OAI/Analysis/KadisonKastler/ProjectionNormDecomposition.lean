@@ -19,7 +19,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 
 theorem projection_apply_norm_le {P : H →L[ℂ] H} (hP : IsStarProjection P) (x : H) :
     ‖P x‖ ≤ ‖x‖ := by
-  simpa only [one_mul] using P.le_of_opNorm_le (hP.norm_le P) x
+  simpa only [one_mul] using P.le_of_opNorm_le hP.norm_le x
 
 theorem projection_complement_inner {P : H →L[ℂ] H} (hP : IsStarProjection P) (x : H) :
     inner ℂ (P x) ((1 - P) x) = 0 := by

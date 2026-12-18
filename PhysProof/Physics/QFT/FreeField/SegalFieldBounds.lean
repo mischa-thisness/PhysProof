@@ -17,7 +17,8 @@ theorem annihilationH_creationH_zero (f : h) (x : BosonNParticleSpace h 0) :
     (creation h f (annihilation h f X)).1 0 = (inner (𝕜 := ℂ) f f) • X.1 0 at hc
   rw [DomainEscaper.annihilation_coe f _ (creation_mem_finiteParticle h f hx),
     DomainEscaper.creation_coe_succ f X hx, creation_sector0, sub_zero] at hc
-  simpa only [X, lp.single_apply_self] using hc
+  have hX0 : X.1 0 = x := lp.single_apply_self 2 0 x
+  rwa [hX0] at hc
 
 theorem creationH_norm_sq_decomp (f : h) (n : ℕ)
     (x : BosonNParticleSpace h (n + 1)) :
@@ -85,12 +86,13 @@ theorem norm_sq_eq_tsum_sector (Ψ : BoseFockSpace h) :
 
 theorem summable_norm_sq_sector (Ψ : BoseFockSpace h) :
     Summable (fun n => ‖Ψ.1 n‖ ^ 2) := by
-  simpa only [ENNReal.toReal_ofNat, Real.rpow_two] using
-    (lp.memℓp Ψ).summable (by norm_num : 0 < (2 : ENNReal).toReal)
+  have H := (lp.memℓp Ψ).summable (by norm_num : 0 < (2 : ENNReal).toReal)
+  simp only [ENNReal.toReal_ofNat, Real.rpow_two] at H
+  exact H
 
 theorem eq_zero_of_cutoff_zero (Ψ : BoseFockSpace h)
     (hΨ : ∀ n, 0 ≤ n → Ψ.1 n = 0) : Ψ = 0 := by
-  apply Subtype.ext
+  apply lp.ext
   funext n
   exact hΨ n (Nat.zero_le n)
 

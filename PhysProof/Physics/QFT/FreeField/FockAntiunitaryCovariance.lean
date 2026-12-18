@@ -71,6 +71,8 @@ theorem lift_apply (Θ : AntiunitaryInvolution H) (x : BoseFockSpace H) (n : ℕ
     intro m v
     change (lift H Θ (pureFock H m v)).1 n = sector H Θ n ((pureFock H m v).1 n)
     rw [lift_pureFock, pureFock_apply, pureFock_apply]
+    change (lp.single 2 m (pureTensor H m fun i => Θ.toFun (v i))) n =
+      sector H Θ n ((lp.single 2 m (pureTensor H m v)) n)
     by_cases hn : n = m
     · subst n
       rw [lp.single_apply_self, lp.single_apply_self, sector_pureTensor]
@@ -119,8 +121,9 @@ theorem sector_annihilationH (Θ : AntiunitaryInvolution H) (f : H) (n : ℕ)
 theorem lift_creation (Θ : AntiunitaryInvolution H) (f : H)
     {x : BoseFockSpace H} (hx : x ∈ finiteParticle H) :
     lift H Θ (creation H f x) = creation H (Θ.toFun f) (lift H Θ x) := by
-  apply Subtype.ext
+  apply lp.ext
   funext n
+  show (lift H Θ (creation H f x)).1 n = (creation H (Θ.toFun f) (lift H Θ x)).1 n
   rw [lift_apply]
   cases n with
   | zero => rw [creation_sector0, map_zero, creation_sector0]
@@ -132,8 +135,9 @@ theorem lift_creation (Θ : AntiunitaryInvolution H) (f : H)
 theorem lift_annihilation (Θ : AntiunitaryInvolution H) (f : H)
     {x : BoseFockSpace H} (hx : x ∈ finiteParticle H) :
     lift H Θ (annihilation H f x) = annihilation H (Θ.toFun f) (lift H Θ x) := by
-  apply Subtype.ext
+  apply lp.ext
   funext n
+  show (lift H Θ (annihilation H f x)).1 n = (annihilation H (Θ.toFun f) (lift H Θ x)).1 n
   rw [lift_apply, DomainEscaper.annihilation_coe f x hx,
     DomainEscaper.annihilation_coe (Θ.toFun f) _ (lift_mem_finiteParticle H Θ hx),
     lift_apply, sector_annihilationH]
@@ -173,7 +177,7 @@ private theorem norm_pureFock_one (f : H) : ‖pureFock H 1 (fun _ => f)‖ = �
 theorem compact_oneParticle_control (m : ℝ) (hm : 0 < m) :
     ∃ h : SchwartzMap PauliJordan.Momentum ℂ,
       HasCompactSupport (h : PauliJordan.Momentum → ℂ) ∧ h 0 = 1 ∧
-      let u : OneParticleSpace m hm := (h.memLp 2 (massShellMeasure m hm)).toLp h
+      let u : OneParticleSpace m hm := (h.memLp 2 (by norm_num) (massShellMeasure m hm)).toLp h
       let x := pureFock (OneParticleSpace m hm) 1 (fun _ => u)
       u ≠ 0 ∧ ‖x‖ = ‖u‖ ∧ x ≠ 0 ∧ x ∈ scalarFPDomain m hm ∧
         (massShell m hm).toFun x = x ∧
@@ -181,7 +185,7 @@ theorem compact_oneParticle_control (m : ℝ) (hm : 0 < m) :
         (massShell m hm).toFun (Complex.I • x) = -(Complex.I • x) ∧
         (massShell m hm).toFun (Complex.I • x) ≠ Complex.I • x := by
   obtain ⟨h, hc, h0, hu, hfix, _⟩ := MassShellConjugation.compact_imaginary_control m hm
-  let u : OneParticleSpace m hm := (h.memLp 2 (massShellMeasure m hm)).toLp h
+  let u : OneParticleSpace m hm := (h.memLp 2 (by norm_num) (massShellMeasure m hm)).toLp h
   let x := pureFock (OneParticleSpace m hm) 1 (fun _ => u)
   have hn : ‖x‖ = ‖u‖ := norm_pureFock_one _ u
   have hx : x ≠ 0 := by

@@ -54,7 +54,7 @@ theorem boundedWeakRowAverage_coefficient {M : VonNeumannAlgebra H} {c : ℝ} (h
     boundedWeakAlgebraCoefficients (boundedWeakRowAverage hc r hr F) (a, ξ, η) =
       ∑ i, boundedWeakAlgebraCoefficients F (a * r i, (star (r i) : H →L[ℂ] H) ξ, η) := by
   change inner ℂ η ((finiteRightAverage r F.map a : H →L[ℂ] H) ξ) = _
-  simp [finiteRightAverage_apply, boundedWeakAlgebraCoefficients]
+  simp [finiteRightAverage_apply, boundedWeakAlgebraCoefficients, inner_sum]
 
 theorem continuous_boundedWeakRowAverage {M : VonNeumannAlgebra H} {c : ℝ} (hc : 0 ≤ c)
     {n : ℕ} (r : Fin n → Algebra M) (hr : ∑ i, r i * star (r i) = 1) :

@@ -658,9 +658,9 @@ private lemma intervalIntegral_congr_ae_of_codiscreteWithin_along_path
   refine intervalIntegral.integral_congr_ae_restrict (μ := volume) ?_
   apply ae_restrict_le_codiscreteWithin measurableSet_uIoc
   change {x : ℝ | f (p x) = g (p x)} ∈ Filter.codiscreteWithin (Set.uIoc a b)
-  simpa [Set.preimage] using Filter.codiscreteWithin.mono Set.uIoc_subset_uIcc
+  simpa [Set.preimage] using Filter.codiscreteWithin_mono Set.uIoc_subset_uIcc
     (hp_an.preimage_mem_codiscreteWithin hp_nonconst
-      (Filter.codiscreteWithin.mono
+      (Filter.codiscreteWithin_mono
         (by intro s hs; rcases hs with ⟨x, hx, rfl⟩; exact hp_maps hx) heq))
 
 private lemma meromorphicOrderAt_eq_neg_one_of_simplePole

@@ -367,7 +367,7 @@ theorem IsHermitian.l2_opNorm_posSemidefPart_neg_le_of_posSemidef {A B : Matrix 
     have hmem : μ ∈ spectrum ℝ (-A) := by
       rw [hA.neg.spectrum_real_eq_range_eigenvalues]
       exact ⟨Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card n)) ⟨0, Fintype.card_pos⟩,
-        hA.neg.eigenvalues_apply_equivOfCardEq _⟩
+        by simp [IsHermitian.eigenvalues, μ]⟩
     have hneg_mem : -μ ∈ spectrum ℝ A := by
       rw [spectrum.mem_iff] at hmem ⊢
       rw [show algebraMap ℝ (Matrix n n 𝕜) (-μ) - A = -(algebraMap ℝ (Matrix n n 𝕜) μ - -A) by

@@ -46,7 +46,7 @@ theorem modulatedSchwartz_toLp (s : ℝ) (f : SchwartzMap ℝ H) :
       (regularCharacterUnitary (H := H) (2 * Real.pi * s) :
         RegularCoreHilbert H →L[ℂ] RegularCoreHilbert H) (f.toLp 2) := by
   apply Lp.ext
-  filter_upwards [(modulatedSchwartz s f).coeFn_toLp 2, f.coeFn_toLp 2,
+  filter_upwards [(modulatedSchwartz s f).coeFn_toLp (p := 2) two_ne_zero, f.coeFn_toLp (p := 2) two_ne_zero,
     regularCharacterUnitary_apply_ae (2 * Real.pi * s) (f.toLp 2)] with t h₁ h₂ h₃
   rw [h₁, h₃, h₂, modulatedSchwartz_apply]
 
@@ -72,10 +72,10 @@ theorem fourier_modulate_schwartz (s : ℝ) (f : SchwartzMap ℝ H) :
   rw [← modulatedSchwartz_toLp, SchwartzMap.toLp_fourier_eq,
     SchwartzMap.toLp_fourier_eq]
   apply Lp.ext
-  filter_upwards [(𝓕 (modulatedSchwartz s f)).coeFn_toLp 2,
+  filter_upwards [(𝓕 (modulatedSchwartz s f)).coeFn_toLp (p := 2) two_ne_zero,
     regularTranslateApply_ae (-s) ((𝓕 f).toLp 2),
     (measurePreserving_add_right volume (-s)).quasiMeasurePreserving.ae_eq_comp
-      ((𝓕 f).coeFn_toLp 2)] with t h₁ h₂ h₃
+      ((𝓕 f).coeFn_toLp (p := 2) two_ne_zero)] with t h₁ h₂ h₃
   simp only [Function.comp_def] at h₃
   rw [h₁, h₂, h₃]
   rw [SchwartzMap.fourier_coe]

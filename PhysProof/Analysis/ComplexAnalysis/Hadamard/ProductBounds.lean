@@ -9,7 +9,7 @@ Retained upstream notices are in NOTICE.md; see LICENSES/Apache-2.0.txt.
 import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.Analysis.Complex.BorelCaratheodory
 import Mathlib.Analysis.Meromorphic.Divisor
-import Mathlib.Data.Real.StarOrdered
+import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Tactic
 import Mathlib.Topology.Algebra.InfiniteSum.Field
 import PhysProof.Analysis.ComplexAnalysis.Hadamard.DivisorLimits

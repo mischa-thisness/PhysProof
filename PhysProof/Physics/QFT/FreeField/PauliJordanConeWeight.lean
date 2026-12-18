@@ -135,8 +135,8 @@ theorem jointDerivative_coneArgument (T ε : ℝ) (x₀ : Momentum) (v z : Class
     (ht.sub hx).congr_of_eventuallyEq (Filter.Eventually.of_forall fun _ => rfl)
   unfold jointDerivative
   rw [hd.fderiv]
-  simp only [ContinuousLinearMap.sub_apply, ContinuousLinearMap.smul_apply,
-    ContinuousLinearMap.comp_apply, ContinuousLinearMap.neg_apply,
+  simp only [_root_.sub_apply, _root_.smul_apply,
+    ContinuousLinearMap.comp_apply, _root_.neg_apply,
     ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', Pi.sub_apply,
     innerSL_apply_apply, smul_eq_mul, zero_sub]
   ring
@@ -159,7 +159,7 @@ theorem jointDerivative_coneWeight (T ε t : ℝ) (x₀ x : Momentum)
   change HasFDerivAt (fun z => Real.smoothTransition (coneArgument T ε x₀ z)) _ (t, x) at hd
   unfold jointDerivative
   rw [heq.fderiv_eq, hd.fderiv]
-  simp only [ContinuousLinearMap.smul_apply, smul_eq_mul]
+  simp only [_root_.smul_apply, smul_eq_mul]
   rw [← jointDerivative, jointDerivative_coneArgument]
 
 def weightSpatialGradient (φ : ClassicalParameter → ℝ) (z : ClassicalParameter) : Momentum :=

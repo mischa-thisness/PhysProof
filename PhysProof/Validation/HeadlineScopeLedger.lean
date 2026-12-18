@@ -43,9 +43,12 @@ import PhysProof.Physics.Gravity.KerrCauchyHorizon
 import PhysProof.Physics.QFT.ScaleToConformal4D
 import PhysProof.Physics.Quantum.GOERMTUniversality
 import PhysProof.Validation.RawData.BellBridge
-import PhysProof.Validation.UnificationWavesCertificate
+import PhysProof.Foundations.Complexity.RandomSATBridge
+import PhysProof.Physics.Classical.NavierStokesTuringBridge
+import PhysProof.Physics.Quantum.AmplitudeDampingBridge
+import PhysProof.Physics.Quantum.PhotonNumberBridge
 
-/-! Headline Scope Ledger — Compile-time graded scope and exact kernel axiom-closure ledger for all 89 pillar headline theorems (`whole=49, clauses=20, special_case=1, conditional_on=1, toy_model=18`). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 66 root headlines (102 total with Wave1/2A/2B/2C/3). -/
 
 headline_scope PhysProof.yang_mills_existence_and_mass_gap
   (pillar := "qft-gauge-geometry")
@@ -441,78 +444,6 @@ headline_scope PhysProof.NumberTheory.Pi.bbp_pi_sq_identity
   (grade := whole)
   (axioms := [])
 
-headline_scope PhysProof.Analysis.Measure.BrenierStability.brenier_one_third_stability
-  (pillar := "operator-spectral")
-  (source := "OpenAI Math (2026): 1/3 Wasserstein-2 Holder stability for quadratic Brenier optimal transport maps from uniform convex-body sources on R^d (d >= 2) to compact targets.")
-  (grade := clauses "uniform convex source, compact target; sharp in sibling")
-  (axioms := [])
-
-headline_scope PhysProof.Analysis.Measure.FKCRT.finite_fk_maps_converge_to_brownian_crt
-  (pillar := "many-body-condensed")
-  (source := "OpenAI Math (2026): Gromov-Hausdorff-Prokhorov convergence of supercritical (q > 4) finite Fortuin-Kasteleyn weighted planar maps to the Brownian excursion CRT.")
-  (grade := clauses "q > 4 supercritical FK-CRT regime only; excludes q <= 4")
-  (axioms := [])
-
-headline_scope PhysProof.Analysis.Measure.RokhlinMixing.mixing_all_finite_orders
-  (pillar := "operator-spectral")
-  (source := "OpenAI Math (2026): Rokhlin multiple mixing theorem — strong mixing implies mixing of all finite orders k >= 3 for probability-preserving measurable automorphisms.")
-  (grade := whole)
-  (axioms := [])
-
-headline_scope PhysProof.Analysis.Measure.SelfSimilarDimension.entropy_rate_dimension
-  (pillar := "operator-spectral")
-  (source := "OpenAI Math (2026): exact lower Hausdorff dimension min(1, h / chi) for self-similar probability measures on R via entropy rate and Lyapunov exponent.")
-  (grade := whole)
-  (axioms := [])
-
-headline_scope PhysProof.Analysis.Measure.StronglyRayleighDPP.countable_positive_contraction_dpp_exists_unique
-  (pillar := "operator-spectral")
-  (source := "OpenAI Math (2026): existence and uniqueness of determinantal point processes for all positive-contraction kernels on countable index sets.")
-  (grade := whole)
-  (axioms := [])
-
-headline_scope PhysProof.Analysis.SpectralTheory.CrouzeixHilbert.crouzeix_hilbert
-  (pillar := "operator-spectral")
-  (source := "OpenAI Math (2026): sharp Crouzeix constant-2 numerical-range functional calculus inequality for bounded operators on arbitrary complex Hilbert spaces.")
-  (grade := whole)
-  (axioms := [])
-
-headline_scope PhysProof.Analysis.SpectralTheory.FactorGeneration.single_generation_of_II1_separable_predual
-  (pillar := "operator-spectral")
-  (source := "OpenAI Math (2026): every finite diffuse Type II1 von Neumann factor with separable Banach predual is singly generated as a von Neumann algebra.")
-  (grade := whole)
-  (axioms := [])
-
-headline_scope PhysProof.Analysis.SpectralTheory.InterpolatedFactors.interpolated_free_group_factors_all_isomorphic
-  (pillar := "operator-spectral")
-  (source := "OpenAI Math (2026): universal isomorphism of all valid Dykema-Radulescu interpolated free group factors L(F_r) for r in (1, infinity].")
-  (grade := whole)
-  (axioms := [])
-
-headline_scope PhysProof.Analysis.SpectralTheory.SharpLiebThirring.sharp_lieb_thirring
-  (pillar := "operator-spectral")
-  (source := "OpenAI Math (2026): sharp 1D full-spectrum Lieb-Thirring constant and explicit Poschl-Teller extremizer for gamma in (1/2, 3/2).")
-  (grade := clauses "1D full-spectrum LT for gamma in (1/2, 3/2); not d>=2")
-  (axioms := [])
-
-headline_scope PhysProof.Foundations.Complexity.Logspace.exact_logarithmic_space_derandomization
-  (pillar := "compute-info-silicon")
-  (source := "OpenAI Math (2026): unconditional collapse L = RL = BPL for exact logarithmic-space deterministic and randomized computation.")
-  (grade := whole)
-  (axioms := [])
-
-headline_scope PhysProof.Foundations.Complexity.MemoryPrecision.memory_precision_cube_sample_lower_bound
-  (pillar := "compute-info-silicon")
-  (source := "OpenAI Math (2026): exponentially small high-precision (eps <= 1/10) streaming noiseless Gaussian linear learning success under memory M <= d^2.")
-  (grade := clauses "noiseless Gaussian linear stream, M<=d^2, eps<=1/10 only")
-  (axioms := [])
-
-headline_scope PhysProof.Foundations.Complexity.QACParity.qac_parity_lower_bound
-  (pillar := "quantum-info")
-  (source := "OpenAI Math (2026): unconditional separation of parity from polynomial-ancilla constant-depth QAC quantum circuits.")
-  (grade := whole)
-  (axioms := [])
-
 headline_scope PhysProof.RandomSAT.fixed_clause_limiting_threshold
   (pillar := "compute-info-silicon")
   (source := "OpenAI Math (2026): existence of a sharp limiting satisfiability threshold for random k-SAT at every clause width k >= 3.")
@@ -525,82 +456,16 @@ headline_scope PhysProof.RandomSAT.sat_threshold_variance_scaling
   (grade := clauses "k>=4 exact Theta(n); k=3 upper has extra log n factor")
   (axioms := [])
 
-headline_scope PhysProof.Foundations.Computability.SingleFold.single_fold_diophantine_universality
-  (pillar := "compute-info-silicon")
-  (source := "OpenAI Math (2026): every recursively enumerable relation admits an exponential-free single-fold Diophantine representation.")
-  (grade := whole)
-  (axioms := [])
-
-headline_scope PhysProof.InformationTheory.CourtadeKumar.courtade_kumar_bound
-  (pillar := "compute-info-silicon")
-  (source := "OpenAI Math (2026): unconditional Courtade-Kumar mutual information ceiling I(f(X); Y) <= 1 - h(eps) for all Boolean functions over BSC(eps) (eps in [0, 1/2]).")
-  (grade := whole)
-  (axioms := [])
-
-headline_scope PhysProof.Foundations.QuantumCrypto.ZeroKey.explicit_zero_distillable_secret_key
-  (pillar := "quantum-info")
-  (source := "OpenAI Math (2026): explicit entangled bipartite density matrix with zero distillable secret key and uniform protocol gap.")
-  (grade := whole)
-  (axioms := [])
-
-headline_scope PhysProof.Physics.Classical.CoulombTransport.coulomb_counterexample_and_equal_infima
-  (pillar := "classical-pde")
-  (source := "OpenAI Math (2026): explicit 3D density counterexample to Monge-type optimality in multi-marginal Coulomb optimal transport with equal Monge and Kantorovich infima.")
-  (grade := whole)
-  (axioms := [])
-
 headline_scope PhysProof.Physics.Classical.NavierStokesTuring.forced_navier_stokes_turing_universal
   (pillar := "classical-pde")
   (source := "OpenAI Math (2026): effective smooth compactly supported velocity and affine-viscosity forcing for 3D Navier-Stokes simulating arbitrary finite machines.")
   (grade := clauses "smooth forced 3D NS simulates finite machines; not unforced")
   (axioms := [])
 
-headline_scope PhysProof.Symplectic.SymmetricPolar.symmetric_polar_gromov_width
-  (pillar := "classical-pde")
-  (source := "OpenAI Math (2026): exact Gromov width c_G(K x K*) = 4 and symplectic ball embeddings for all centrally symmetric convex bodies in R^n (n >= 2).")
-  (grade := whole)
-  (axioms := [])
-
-headline_scope PhysProof.Physics.CondensedMatter.CriticalSK.critical_mixing_lower_bounds
-  (pillar := "many-body-condensed")
-  (source := "OpenAI Math (2026): high-probability n^(2/3) continuous and n^(5/3) discrete Glauber mixing time lower bounds for the critical Sherrington-Kirkpatrick model.")
-  (grade := whole)
-  (axioms := [])
-
-headline_scope PhysProof.Physics.CondensedMatter.HeisenbergKMS.spontaneous_magnetization
-  (pillar := "many-body-condensed")
-  (source := "OpenAI Math (2026): convergent d >= 3 quantum Heisenberg ferromagnet dynamics and low-temperature translation-invariant ordered KMS states with spontaneous magnetization >= l/8.")
-  (grade := clauses "ordered KMS magnetization >= l/8 for d>=3; no crit exp")
-  (axioms := [])
-
-headline_scope PhysProof.Physics.CondensedMatter.RadialTransition.radial_pair_potential_phase_transition
-  (pillar := "many-body-condensed")
-  (source := "OpenAI Math (2026): continuous bounded algebraically decaying stable radial pair potential exhibiting a strict canonical free-energy temperature corner.")
-  (grade := whole)
-  (axioms := [])
-
-headline_scope PhysProof.Physics.QFT.VertexAlgebraNet.strongly_rational_voa_conformal_net
-  (pillar := "qft-gauge-geometry")
-  (source := "OpenAI Math (2026): unconditional CKLW strong locality, polynomial energy bounds, and irreducible chiral conformal net for strongly rational simple unitary CFT-type VOAs.")
-  (grade := clauses "strongly rational simple unitary CFT-type VOAs only")
-  (axioms := [])
-
 headline_scope PhysProof.Quantum.AmplitudeDamping.gad_capacity_complete
   (pillar := "quantum-info")
   (source := "OpenAI Math (2026): single-letter Holevo additivity and exact classical capacity for all qubit generalized amplitude damping channels.")
   (grade := whole)
-  (axioms := [])
-
-headline_scope PhysProof.EntangledGames.threshold_parallel_repetition
-  (pillar := "quantum-info")
-  (source := "OpenAI Math (2026): unconditional exponential threshold parallel-repetition bound bridged directly onto native PhysProof.EntangledGames.")
-  (grade := whole)
-  (axioms := [])
-
-headline_scope PhysProof.GridQuantumState.uniform_subvolume_square
-  (pillar := "quantum-info")
-  (source := "OpenAI Math (2026): unconditional 2D gapped square-box entanglement subvolume law S(Omega_box) <= C * n^(1+e) bridged directly onto PhysProof.GridQuantumState.")
-  (grade := clauses "2D gapped subvolume S<=C*n^(1+e) only; not O(n) area law")
   (axioms := [])
 
 headline_scope PhysProof.Quantum.PhotonNumber.entropy_photon_number_inequality
@@ -760,7 +625,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_unconditional
     "PhysProof.constructive_yang_mills_existence_axiom"
   ])
 
-assert_headline_scope_count 89
+assert_headline_scope_count 66
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

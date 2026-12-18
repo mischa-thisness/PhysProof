@@ -245,7 +245,7 @@ theorem segalWord_ofFn_top (n : ℕ) (v : Fin n → h) :
 theorem segalWord_ofFn_sub_pureFock_mem (n : ℕ) (v : Fin (n + 1) → h) :
     segalWord h (List.ofFn v) - pureFock h (n + 1) v ∈ particleCutoff h n := by
   intro k hk
-  change (segalWord h (List.ofFn v)).1 k - (lp.single 2 (n + 1) _).1 k = 0
+  change (segalWord h (List.ofFn v)).1 k - (lp.single 2 (n + 1) (pureTensor h (n + 1) v)) k = 0
   by_cases heq : k = n + 1
   · subst k
     rw [segalWord_ofFn_top, lp.single_apply_self]
@@ -344,8 +344,10 @@ theorem norm_oneParticleMap_le_of_word_transport {ι : Type*} (R : ι → h)
     have ht : (U (DomainEscaper.y f n)).1 n =
         (DomainEscaper.y (oneParticleMap h U f) n).1 n := by
       rw [ladder_eq_pureFock, ladder_eq_pureFock,
-        map_pureFock_top_all_of_word_transport h R hR U a hword,
-        pureFock_apply, lp.single_apply_self]
+        map_pureFock_top_all_of_word_transport h R hR U a hword, pureFock_apply]
+      change pureTensor h n (oneParticleMap h U ∘ fun _ => f) =
+        (lp.single 2 n (pureTensor h n fun _ => oneParticleMap h U f)) n
+      rw [lp.single_apply_self]
       rfl
     have hn : ‖DomainEscaper.y (oneParticleMap h U f) n‖ ≤
         ‖U‖ * ‖DomainEscaper.y f n‖ := by

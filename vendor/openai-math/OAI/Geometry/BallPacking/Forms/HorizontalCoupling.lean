@@ -441,7 +441,9 @@ theorem manifoldScalarDifferential_chart {f : M → ℝ}
     ((isOpen_extChartAt_target (I := 𝓘(ℝ,E)) c).mem_nhds hy)
   have hd := mfderiv_comp y (hf.mdifferentiableAt (by simp)) (hi.mdifferentiableAt (by simp))
   rw [mfderiv_eq_fderiv] at hd
-  rw [chartOneForm,chartDifferential_inverse hy]
+  unfold chartOneForm
+  dsimp only
+  rw [chartDifferential_inverse hy]
   exact hd.symm
 
 theorem manifoldScalar_chart_smooth {f : M → ℝ}

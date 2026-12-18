@@ -2,7 +2,7 @@ import PhysProof.Wheeler.Basic
 import PhysProof.Foundations.CellularAutomata
 import Mathlib.Logic.Function.Iterate
 import Mathlib.Data.Fintype.Pigeonhole
-import Mathlib.Data.Real.Archimedean
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import PhysProof.Util.AssertPureKernel
 
 /-! Wheeler's discreteness metaphors — The universe may be "a digital or binary computer" (14). -/

@@ -74,7 +74,7 @@ noncomputable def frameOperator (μ : Measure X) (v : X → E) : E →L[ℂ] E :
 omit [CompleteSpace E] in
 lemma rankOne_self_continuous : Continuous (fun z : E => InnerProductSpace.rankOne ℂ z z) := by
   change Continuous (fun z : E => (innerSL ℂ z).smulRight z)
-  exact (ContinuousLinearMap.smulRightL ℂ E E).continuous₂.comp₂
+  exact (ContinuousLinearMap.smulRightL ℂ ℂ ℂ E E).continuous₂.comp₂
     (innerSL ℂ).continuous continuous_id
 omit [CompleteSpace E] in
 lemma rankOne_integrable {μ : Measure X} {v : X → E} (hv : MemLp v 2 μ) :

@@ -11,7 +11,7 @@
       "license_file": "vendor/elliptic-pde/LICENSE",
       "copyright": "Copyright (c) 2026 Alejandro Soto Franco",
       "file_count": 41,
-      "notes": "Vendored 41-file pure Apache-2.0 zero-MIT transitive slice (A1c) excluding EllipticPdes/Brouwer/ (MIT); compact operators, Fredholm alternative, compact spectrum, Lax-Milgram/Garding forms, H1 Sobolev/Poincare, and Rellich-Kondrachov compactness."
+      "notes": "Vendored 41-file pure Apache-2.0 zero-MIT transitive slice (A1c) excluding EllipticPdes/Brouwer/ (MIT); compact operators, Fredholm alternative, compact spectrum, Lax-Milgram/Garding forms, H1 Sobolev/Poincare, and Rellich-Kondrachov compactness (1 minimal Lean v4.36.0->v4.37.0 Mathlib API patch, 0 statement changes, 0 sorries, 0 custom axioms)."
     },
     {
       "path": "vendor/openai-pi-exponent/",
@@ -21,7 +21,7 @@
       "license_file": "vendor/openai-pi-exponent/LICENSE",
       "copyright": "Copyright 2026 OpenAI",
       "file_count": 869,
-      "notes": "Vendored 869-file pure Apache-2.0 OAI.NumberTheory.PiExponent formalization of mu(pi) = 2 and Flint-Hills series convergence from openai/math (123 modified files: 29 minimal Lean v4.34.1->v4.36.0 syntax/API compatibility patches + 101 bare `import Mathlib` -> minimal `Mathlib.*` import-shaking patches [7 overlap], 746 byte-identical, 0 statement changes, 0 proof changes, 0 sorries, 0 custom axioms)."
+      "notes": "Vendored 869-file pure Apache-2.0 OAI.NumberTheory.PiExponent formalization of mu(pi) = 2 and Flint-Hills series convergence from openai/math (minimal Lean v4.34.1->v4.37.0 syntax/API compatibility patches incl. 24 files updated for v4.37.0 + 101 bare `import Mathlib` -> minimal `Mathlib.*` import-shaking patches; ProjectiveIntrinsicCoefficientLaw.intrinsic_ringEquiv [0 callers] uses HEq under local irreducible; 0 weakened statements, 0 sorries, 0 custom axioms)."
     },
     {
       "path": "vendor/openai-math/",
@@ -31,7 +31,7 @@
       "license_file": "vendor/openai-math/LICENSE",
       "copyright": "Copyright 2026 OpenAI",
       "file_count": 8185,
-      "notes": "Vendored 8,185-file pure Apache-2.0 module-sealed OAIMath slice covering all 41/41 verified openai/math unification cones (16 Wave 1 + 18 Wave 2A + 6 Wave 2B + Wave 3 StrongKadisonKastler) plus OAI.Compat.{MathlibBase,UniformPMF}; initial 28 cones import-shaken to OAI.Compat.MathlibBase + targeted Mathlib.* leaves for RootGates.lean Linux vm.max_map_count=65530 headroom, remaining 13 large cones (6,599 net-new files; 1 targeted Mathlib.SetTheory.Cardinal.Free leaf import added to KadisonKastler/CountableTraceGroup.lean) verified under 3 Colab-safe sharded verification roots (PhysProof/Validation/Shards/Wave{2A,2B,3}Gates.lean), 2 internal FKMaps `ghp_*` identifiers renamed to camelCase (`ghpTreeMapBound`, `ghpFromTimeDistortion`), 0 statement changes, 0 proof changes, 0 sorries, 0 custom axioms."
+      "notes": "Vendored 8,185-file pure Apache-2.0 module-sealed OAIMath slice covering all 41/41 verified openai/math unification cones (16 Wave 1 + 18 Wave 2A + 6 Wave 2B + Wave 3 StrongKadisonKastler) plus OAI.Compat.{MathlibBase,UniformPMF}; 327 files patched for Lean/Mathlib v4.37.0 compatibility (incl. explicit `hp : p != 0` on WeakDirectionalDerivative.complex_schwartz_shift_memLp forced by Mathlib v4.37.0 MemLp 0 redefinition); verified across RootGates.lean + Colab-safe sharded verification roots PhysProof/Validation/Shards/{Wave1,Wave2A,Wave2B,Wave2C,Wave3,DeepMind}Gates.lean (Wave3Gates in native v4.37.0 module mode) for Linux vm.max_map_count=65530 headroom; 2 internal FKMaps `ghp_*` identifiers renamed to camelCase (`ghpTreeMapBound`, `ghpFromTimeDistortion`), 0 weakened statements, 0 sorries, 0 custom axioms."
     }
   ],
   "protected_files": [
@@ -5250,7 +5250,7 @@
         }
       ],
       "copyright": "Kenny Lau, Brian Nugent, Ashvin A. Swaminathan, Yunzhou Xie (AxiomMath/Stacks)",
-      "notes": "Upstream Apache-2.0 cover/shrinking lemmas adapted to Lean v4.36.0-rc2; PhysProof additions dedicated under CC0-1.0."
+      "notes": "Upstream Apache-2.0 cover/shrinking lemmas adapted to Lean v4.37.0; PhysProof additions dedicated under CC0-1.0."
     },
     {
       "path": "PhysProof/Topology/TwoChartSimplyConnected.lean",
@@ -5279,7 +5279,7 @@
         }
       ],
       "copyright": "Kenny Lau, Brian Nugent, Ashvin A. Swaminathan, Yunzhou Xie (AxiomMath/Stacks)",
-      "notes": "Upstream Apache-2.0 attribute helpers adapted to Lean v4.36.0-rc2; PhysProof additions dedicated under CC0-1.0."
+      "notes": "Upstream Apache-2.0 attribute helpers adapted to Lean v4.37.0 (native module syntax); PhysProof additions dedicated under CC0-1.0."
     }
   ]
 }

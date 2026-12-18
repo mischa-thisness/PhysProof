@@ -198,8 +198,8 @@ lemma normalProjection_commutant (T : H →L[ℂ] H)
 def coefficientLeft (ξ : H) : H →L⋆[ℂ] StrongDual ℂ M := by
   let L : H →ₗ⋆[ℂ] StrongDual ℂ M :=
     { toFun := fun η => coefficient π η ξ
-      map_add' := by intro η ζ; ext a; simp
-      map_smul' := by intro r η; ext a; simp [mul_comm] }
+      map_add' := by intro η ζ; ext a; simp [inner_add_left]
+      map_smul' := by intro r η; ext a; simp [inner_smul_left, mul_comm] }
   exact L.mkContinuous ‖ξ‖ (fun η => by
     change ‖coefficient π η ξ‖ ≤ ‖ξ‖*‖η‖
     simpa only [mul_comm] using coefficient_norm π η ξ)

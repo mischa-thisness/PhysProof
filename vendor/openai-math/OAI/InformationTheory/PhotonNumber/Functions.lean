@@ -1,6 +1,7 @@
 module
 
 public import OAI.Compat.MathlibBase
+public import Mathlib.Topology.Maps.Proper.CompactlyGenerated
 
 @[expose] public section
 

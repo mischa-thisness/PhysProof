@@ -185,13 +185,13 @@ omit [DecidableEq ι] in
   constructor
   · have h := he 0
     rw [edgeSquare_jacobi_zero] at h
-    simp [jacobiBasis,lp.inner_single_left,
+    simp [jacobiBasis,lp.inner_single_left,inner_add_left,inner_smul_left,
       RCLike.inner_apply] at h
     linear_combination h
   · intro n
     have h := he (n+1)
     rw [edgeSquare_jacobi_succ] at h
-    simp [jacobiBasis,lp.inner_single_left,
+    simp [jacobiBasis,lp.inner_single_left,inner_add_left,inner_smul_left,
       RCLike.inner_apply] at h
     linear_combination h
 

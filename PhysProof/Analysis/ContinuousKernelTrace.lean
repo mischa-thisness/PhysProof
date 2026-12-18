@@ -125,6 +125,12 @@ theorem hasSum_inner_kernelOperator_kernelOperator (K L : C(X × X, 𝕜)) :
   rw [e, star_mul_eq_polarization, map_smul, map_add, map_sub, map_smul, map_sub,
     iteratedIntegral_normSqKernel, iteratedIntegral_normSqKernel, iteratedIntegral_normSqKernel,
     iteratedIntegral_normSqKernel, smul_eq_mul, smul_eq_mul]
+  simp only [ContinuousMap.add_apply, ContinuousMap.sub_apply, ContinuousMap.smul_apply,
+    smul_eq_mul]
+  simp_rw [show ∀ x y, ‖K (x, y) - RCLike.I * L (x, y)‖ ^ 2 =
+      ‖-(RCLike.I * L (x, y)) + K (x, y)‖ ^ 2 from fun x y => by congr 1; ring,
+    show ∀ x y, ‖K (x, y) + RCLike.I * L (x, y)‖ ^ 2 =
+      ‖RCLike.I * L (x, y) + K (x, y)‖ ^ 2 from fun x y => by congr 1; ring]
   ring
 
 theorem tsum_inner_kernelOperator_kernelOperator_eq (K L : C(X × X, 𝕜)) {κ : Type*}

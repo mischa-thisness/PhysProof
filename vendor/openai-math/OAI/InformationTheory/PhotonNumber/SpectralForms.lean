@@ -217,8 +217,8 @@ variable {J E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
 def entryMap (b : HilbertBasis J ℂ E) (w : J × J → ℝ) :
     (E →L[ℂ] E) →ₗ[ℂ] (J × J → ℂ) where
   toFun Z ij := (Real.sqrt (w ij) : ℂ)*BKM.entry b Z ij.1 ij.2
-  map_add' X Y := by ext ij; simp [BKM.entry, mul_add]
-  map_smul' c X := by ext ij; simp [BKM.entry, mul_left_comm]
+  map_add' X Y := by ext ij; simp [BKM.entry, inner_add_right, mul_add]
+  map_smul' c X := by ext ij; simp [BKM.entry, inner_smul_right, mul_left_comm]
 
 @[simp] theorem entryMap_apply (b : HilbertBasis J ℂ E) (w : J × J → ℝ)
     (Z : E →L[ℂ] E) (ij : J × J) :
@@ -336,8 +336,8 @@ def observableMap (b : HilbertBasis J ℂ E) (p : J → ℝ)
   toFun Z := weightedVector (fun a => metricCoefficient t (p a.1) (p a.2))
     (fun a => BKM.entry b Z a.1 a.2) (observable_summable b p hp hs t ht Z)
     (fun a => (metricCoefficient_pos ht (hp _) (hp _)).le)
-  map_add' Z U := by ext a; simp [BKM.entry, mul_add]
-  map_smul' c Z := by ext a; simp [BKM.entry, mul_left_comm]
+  map_add' Z U := by ext a; simp [BKM.entry, inner_add_right, mul_add]
+  map_smul' c Z := by ext a; simp [BKM.entry, inner_smul_right, mul_left_comm]
 
 @[simp] theorem observableMap_apply (b : HilbertBasis J ℂ E) (p : J → ℝ)
     (hp : ∀ j, 0 < p j) (hs : Summable p) (t : ℝ) (ht : 0 < t)

@@ -263,7 +263,8 @@ theorem affineFilterStepCLM_orthogonal_invariant {L q : ℕ} {H : Operator L q}
     inner ℂ Ω (affineFilterStepCLM H c E₀ ψ) = 0 := by
   have hHψ : inner ℂ Ω (asMap H ψ) = 0 := by
     rw [← asMap_isSymmetric hH Ω ψ, heigen, inner_smul_left, horth, mul_zero]
-  simp [affineFilterStepCLM, horth, hHψ]
+  simp only [affineFilterStepCLM, smul_apply, sub_apply, ContinuousLinearMap.id_apply,
+    inner_smul_right, inner_sub_right, horth, hHψ, mul_zero, sub_zero]
 
 theorem spectralStepCLM_orthogonal_invariant {L q : ℕ} {H : Operator L q}
     {Ω ψ : State L q} {E₀ E_max : ℝ} (hH : H.IsHermitian)
@@ -314,7 +315,7 @@ private theorem symmetric_norm_le_of_quad_on_orthogonal {L q : ℕ}
     have hs_nonneg : 0 ≤ s := div_nonneg hψpos.le hBpos.le
     let u : State L q := (s : ℂ) • B ψ
     have hu_orth : inner ℂ Ω u = 0 := by
-      simp [u, hinv ψ hψ]
+      simp only [u, inner_smul_right, hinv ψ hψ, mul_zero]
     have hadd_orth : inner ℂ Ω (u + ψ) = 0 := by
       rw [inner_add_right, hu_orth, hψ, add_zero]
     have hsub_orth : inner ℂ Ω (u - ψ) = 0 := by
@@ -1226,8 +1227,8 @@ private theorem eigenvalues₀_sub_le_opNorm {d : Type*} [Fintype d] [DecidableE
   let L : ({j : Fin (Fintype.card d) // j ≤ k} → ℂ) →ₗ[ℂ]
       ({j : Fin (Fintype.card d) // j < k} → ℂ) :=
     { toFun := fun c m => inner ℂ (eN m.val) (emb c)
-      map_add' := fun c₁ c₂ => by ext m; simp
-      map_smul' := fun r c => by ext m; simp }
+      map_add' := fun c₁ c₂ => by ext m; simp [inner_add_right]
+      map_smul' := fun r c => by ext m; simp [inner_smul_right] }
   have hcard_lt : Fintype.card {j : Fin (Fintype.card d) // j < k} <
       Fintype.card {j : Fin (Fintype.card d) // j ≤ k} := by
     rw [Fintype.card_subtype, Fintype.card_subtype]

@@ -22,8 +22,8 @@ theorem polynomial_packet_surjective {R : Type*} [CommRing R] {n : ℕ}
   change coeff d.val (p : MvPowerSeries (Fin n) R) = packet d
   simp only [p, MvPolynomial.coeff_coe, MvPolynomial.coeff_sum,
     MvPolynomial.coeff_monomial, Subtype.val_inj]
-  change (∑ x : I, if x = (d : I) then packet x else 0) = packet d
-  exact Fintype.sum_ite_eq' (d : I) packet
+  change (∑ x : I, if (d : I) = x then packet x else 0) = packet d
+  exact Fintype.sum_ite_eq (d : I) packet
 
 theorem polynomial_packets_surjective {R J : Type*} [CommRing R] {n : ℕ}
     (v : Fin n → ℚ) (hv : ∀ i, 0 < v i) (H : ℚ) :

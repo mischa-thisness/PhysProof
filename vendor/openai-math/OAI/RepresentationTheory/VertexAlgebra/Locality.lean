@@ -359,15 +359,15 @@ lemma translate_onCircle (f : SmoothCircleFunction) (t : ℝ) (s : AddCircle (2*
 lemma translate_coefficient (f : SmoothCircleFunction) (t : ℝ) (n : ℤ) :
     (f.translate t).coefficient n = Complex.exp (-((t*(n : ℝ) : ℝ)*Complex.I))*f.coefficient n := by
   rw [← fourierCoeff_toContinuousMap,← fourierCoeff_toContinuousMap]
-  unfold fourierCoeff
+  unfold _root_.fourierCoeff AddCircle.fourierCoeff
   have ht := integral_add_right_eq_self (μ := (haarAddCircle : Measure (AddCircle (2*Real.pi))))
-    (fun s : AddCircle (2*Real.pi) => fourier (-n) s • (f.translate t).toContinuousMap s)
+    (fun s : AddCircle (2*Real.pi) => AddCircle.fourier (-n) s • (f.translate t).toContinuousMap s)
     (t : AddCircle (2*Real.pi))
   rw [← ht]
-  have hchar (s : AddCircle (2*Real.pi)) : fourier (-n) (s+(t : AddCircle (2*Real.pi))) =
-      Complex.exp (-((t*(n : ℝ) : ℝ)*Complex.I))*fourier (-n) s := by
-    rw [fourier_apply,smul_add,toCircle_add,Circle.coe_mul,← fourier_apply,← fourier_apply,
-      fourier_coe_apply]
+  have hchar (s : AddCircle (2*Real.pi)) : AddCircle.fourier (-n) (s+(t : AddCircle (2*Real.pi))) =
+      Complex.exp (-((t*(n : ℝ) : ℝ)*Complex.I))*AddCircle.fourier (-n) s := by
+    rw [AddCircle.fourier_apply,smul_add,toCircle_add,Circle.coe_mul,← AddCircle.fourier_apply,← AddCircle.fourier_apply,
+      AddCircle.fourier_coe_apply]
     have hpi : (2*(Real.pi : ℂ)) ≠ 0 := by exact_mod_cast (ne_of_gt period_pos)
     rw [mul_comm]
     congr 1
@@ -376,13 +376,13 @@ lemma translate_coefficient (f : SmoothCircleFunction) (t : ℝ) (n : ℤ) :
     field_simp
   calc
     _ = ∫ s : AddCircle (2*Real.pi),
-        Complex.exp (-((t*(n : ℝ) : ℝ)*Complex.I))*(fourier (-n) s • f.toContinuousMap s) ∂haarAddCircle := by
+        Complex.exp (-((t*(n : ℝ) : ℝ)*Complex.I))*(AddCircle.fourier (-n) s • f.toContinuousMap s) ∂haarAddCircle := by
       apply integral_congr_ae
       apply Filter.Eventually.of_forall
       intro s
       dsimp only
       rw [hchar]
-      change (Complex.exp _*fourier (-n) s)*(f.translate t).onCircle (s+(t : AddCircle (2*Real.pi))) = _
+      change (Complex.exp _*AddCircle.fourier (-n) s)*(f.translate t).onCircle (s+(t : AddCircle (2*Real.pi))) = _
       rw [translate_onCircle,add_sub_cancel_right]
       simp only [smul_eq_mul,mul_assoc]
       rfl

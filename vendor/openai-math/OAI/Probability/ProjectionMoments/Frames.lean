@@ -164,7 +164,7 @@ lemma rows_factor {m : ℕ} (A : Fin m → E) (hA : LinearIndependent ℝ A) :
     change ⟪x, ∑ i, R i j • u i⟫ = Matrix.mulVec R.transpose (coordinateMap u x) j
     simp only [inner_sum, inner_smul_right, Matrix.mulVec, dotProduct,
       Matrix.transpose_apply, coordinateMap_apply]
-  · change (volume : Measure (Fin m → ℝ)).map (Matrix.toLin' R.transpose) = _
+  · change (volume : Measure (Fin m → ℝ)).map R.transpose.mulVecLin = _
     rw [Real.map_matrix_volume_pi_eq_smul_volume_pi hd,
       abs_of_pos (inv_pos.mpr (by rw [hdet]; exact rowJacobian_pos hA)), hdet,
       ENNReal.ofReal_inv_of_pos (rowJacobian_pos hA)]

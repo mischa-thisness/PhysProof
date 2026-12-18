@@ -21,6 +21,7 @@ import PhysProof.ThirdParty.DeepMind.PaperLib.Geometry.Lorentzian.WickMetric
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.Topology.Algebra.Module.FiniteDimension
+import TauCeti.Geometry.Manifold.MFDeriv.Curve.Lift
 
 /-! Flat-Cone Coordinate Charts and Openness of Chronological Cones — On any boundaryless smooth manifold `X` equipped with a Lorentzian metric `g` of signature `(n, 1)`. -/
 

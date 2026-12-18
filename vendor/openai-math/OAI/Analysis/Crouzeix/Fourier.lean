@@ -34,16 +34,16 @@ lemma lpEntry_apply_ae {k : ℕ} (ij : Fin k × Fin k) (u : BoundaryL2 k) :
 
 def matrixFourier {k : ℕ} (a : ℤ × (Fin k × Fin k)) : BoundaryL2 k :=
   ContinuousMap.toLp 2 circleMeasure ℂ
-    ⟨fun t => fourier a.1 t • EuclideanSpace.single a.2 (1 : ℂ),
+    ⟨fun t => AddCircle.fourier a.1 t • EuclideanSpace.single a.2 (1 : ℂ),
       by fun_prop⟩
 
 lemma matrixFourier_apply_ae {k : ℕ} (a : ℤ × (Fin k × Fin k)) :
     matrixFourier a =ᵐ[circleMeasure]
-      fun t => fourier a.1 t • EuclideanSpace.single a.2 (1 : ℂ) :=
+      fun t => AddCircle.fourier a.1 t • EuclideanSpace.single a.2 (1 : ℂ) :=
   ContinuousMap.coeFn_toLp _ _
 
 lemma inner_matrixFourier {k : ℕ} (a : ℤ × (Fin k × Fin k)) (u : BoundaryL2 k) :
-    ⟪matrixFourier a, u⟫_ℂ = ⟪fourierLp 2 a.1, lpEntry a.2 u⟫_ℂ := by
+    ⟪matrixFourier a, u⟫_ℂ = ⟪AddCircle.fourierLp 2 a.1, lpEntry a.2 u⟫_ℂ := by
   simp only [L2.inner_def]
   apply integral_congr_ae
   filter_upwards [matrixFourier_apply_ae a, lpEntry_apply_ae a.2 u,
@@ -93,11 +93,11 @@ lemma matrixFourier_orthogonal_eq_bot (k : ℕ) :
   apply lpEntry_ext
   intro ij
   rw [map_zero]
-  apply fourierBasis.repr.injective
+  apply AddCircle.fourierBasis.repr.injective
   ext n
   rw [map_zero]
   change _ = 0
-  rw [fourierBasis.repr_apply_apply, coe_fourierBasis]
+  rw [AddCircle.fourierBasis.repr_apply_apply, AddCircle.coe_fourierBasis]
   rw [← inner_matrixFourier (n,ij)]
   exact (Submodule.mem_orthogonal _ _).mp hu _ (Submodule.subset_span ⟨(n,ij), rfl⟩)
 
@@ -110,9 +110,9 @@ def matrixFourierBasis (k : ℕ) :
   rw [matrixFourierBasis, HilbertBasis.coe_mkOfOrthogonalEqBot]
 
 lemma matrixFourierBasis_repr {k : ℕ} (u : BoundaryL2 k) (a : ℤ × (Fin k × Fin k)) :
-    (matrixFourierBasis k).repr u a = fourierCoeff (lpEntry a.2 u) a.1 := by
+    (matrixFourierBasis k).repr u a = AddCircle.fourierCoeff (lpEntry a.2 u) a.1 := by
   rw [HilbertBasis.repr_apply_apply, matrixFourierBasis_apply, inner_matrixFourier,
-    ← coe_fourierBasis, ← HilbertBasis.repr_apply_apply, fourierBasis_repr]
+    ← AddCircle.coe_fourierBasis, ← HilbertBasis.repr_apply_apply, AddCircle.fourierBasis_repr]
 
 def l2Mask {ι : Type*} (S : ι → Prop) : ℓ²(ι, ℂ) →L[ℂ] ℓ²(ι, ℂ) := by
   classical
@@ -257,13 +257,13 @@ lemma repr_lpStar {k : ℕ} (u : BoundaryL2 k) (n : ℤ) (i j : Fin k) :
     (matrixFourierBasis k).repr (lpStar u) (n,(i,j)) =
       star ((matrixFourierBasis k).repr u (-n,(j,i))) := by
   rw [matrixFourierBasis_repr, matrixFourierBasis_repr]
-  simp only [fourierCoeff, neg_neg, smul_eq_mul, Complex.star_def]
+  simp only [AddCircle.fourierCoeff, neg_neg, smul_eq_mul, Complex.star_def]
   rw [← integral_conj]
   apply integral_congr_ae
   filter_upwards [lpEntry_apply_ae (i,j) (lpStar u), lpStar_apply_ae u,
     lpEntry_apply_ae (j,i) u] with t he hs he'
   simp only [he, hs, he', toHS, ofHS,
-    Matrix.conjTranspose_apply, Complex.star_def, map_mul, fourier_neg]
+    Matrix.conjTranspose_apply, Complex.star_def, map_mul, AddCircle.fourier_neg]
 
 lemma lpStar_fourierProj_zero {k : ℕ} (u : BoundaryL2 k) :
     lpStar (fourierProjC k 0 u) = fourierProjC k 0 (lpStar u) := by
@@ -292,7 +292,7 @@ def matrixMean {k : ℕ} (u : BoundaryL2 k) : Matrix (Fin k) (Fin k) ℂ :=
 lemma repr_zero_eq_mean {k : ℕ} (u : BoundaryL2 k) (i j : Fin k) :
     (matrixFourierBasis k).repr u (0,(i,j)) = matrixMean u i j := by
   rw [matrixFourierBasis_repr]
-  simp only [fourierCoeff, neg_zero, fourier_zero, one_smul]
+  simp only [AddCircle.fourierCoeff, neg_zero, AddCircle.fourier_zero, one_smul]
   exact integral_congr_ae (lpEntry_apply_ae (i,j) u)
 
 lemma mean_eq_zero_iff {k : ℕ} (u : BoundaryL2 k) :
@@ -312,8 +312,8 @@ lemma mean_eq_zero_iff {k : ℕ} (u : BoundaryL2 k) :
     ext i j
     have hz := congrArg (fun v : BoundaryL2 k => (matrixFourierBasis k).repr v (0,(i,j))) h
     change (matrixFourierBasis k).repr (fourierProjC k 0 u) (0,(i,j)) = _ at hz
-    simpa only [repr_fourierProjC, frequencyPart_zero, ite_true, repr_zero_eq_mean,
-      map_zero, lp.coeFn_zero, Pi.zero_apply, Matrix.zero_apply] using hz
+    rw [repr_fourierProjC, frequencyPart_zero, if_pos rfl, repr_zero_eq_mean] at hz
+    simpa only [map_zero, lp.coeFn_zero, Pi.zero_apply, Matrix.zero_apply] using hz
 
 lemma norm_fourier_proj_le (k : ℕ) (i : Fin 3) :
     ‖(fourierSplitting k).proj i‖ ≤ 1 := (fourierSplitting k).norm_proj_le i
@@ -394,7 +394,9 @@ lemma boundaryCauchy_mean {k : ℕ} (M : BoundaryL2 k →L[ℝ] BoundaryL2 k) (u
   have he := congrArg (fun v : BoundaryL2 k => (matrixFourierBasis k).repr v (0,(i,j))) hp
   change (matrixFourierBasis k).repr (fourierProjC k 0 _) (0,(i,j)) =
     (matrixFourierBasis k).repr (fourierProjC k 0 _) (0,(i,j)) at he
-  simpa only [repr_fourierProjC, frequencyPart_zero, ite_true, repr_zero_eq_mean] using he
+  rw [repr_fourierProjC, repr_fourierProjC, frequencyPart_zero, ite_eq_left rfl, ite_eq_left rfl,
+    repr_zero_eq_mean, repr_zero_eq_mean] at he
+  exact he
 
 lemma boundaryCauchyAdjoint_mean {k : ℕ} (M : BoundaryL2 k →L[ℝ] BoundaryL2 k)
     (u : BoundaryL2 k) : matrixMean (boundaryCauchyAdjoint M u) = matrixMean u := by
@@ -404,7 +406,9 @@ lemma boundaryCauchyAdjoint_mean {k : ℕ} (M : BoundaryL2 k →L[ℝ] BoundaryL
   have he := congrArg (fun v : BoundaryL2 k => (matrixFourierBasis k).repr v (0,(i,j))) hp
   change (matrixFourierBasis k).repr (fourierProjC k 0 _) (0,(i,j)) =
     (matrixFourierBasis k).repr (fourierProjC k 0 _) (0,(i,j)) at he
-  simpa only [repr_fourierProjC, frequencyPart_zero, ite_true, repr_zero_eq_mean] using he
+  rw [repr_fourierProjC, repr_fourierProjC, frequencyPart_zero, ite_eq_left rfl, ite_eq_left rfl,
+    repr_zero_eq_mean, repr_zero_eq_mean] at he
+  exact he
 
 theorem fourier_ordered_comparison {k : ℕ}
     (M : BoundaryL2 k →L[ℝ] BoundaryL2 k) (hM : ‖M‖ ≤ 1)

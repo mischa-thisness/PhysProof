@@ -104,9 +104,16 @@ variable {F : C ⥤ D} {G : D ⥤ C}
 
 def pushforwardPushforwardAdj : pushforward.{v} φ ⊣ pushforward.{v} ψ where
   unit := (pushforwardId _).inv ≫ pushforwardNatTrans (𝟙 _) adj.counit ≫
-    (pushforwardCongr (by simpa using H₁)).hom ≫ (pushforwardComp _ _).inv
+    (pushforwardCongr (by
+      ext U x
+      simpa [pushforwardCompHom] using congrArg (fun t => (t.app U).hom x) H₁)).hom ≫
+      (pushforwardComp _ _).inv
   counit := (pushforwardComp _ _).hom ≫ pushforwardNatTrans _ adj.unit ≫
-    (pushforwardCongr (by simpa using H₂)).hom ≫ (pushforwardId _).hom
+    (pushforwardCongr (by
+      ext U x
+      simpa [pushforwardCompHom, pushforwardIdHom] using
+        congrArg (fun t => (t.app U).hom x) H₂)).hom ≫
+      (pushforwardId _).hom
   left_triangle_components M := by
     ext U x
     simp only [comp_app, ModuleCat.comp_apply,

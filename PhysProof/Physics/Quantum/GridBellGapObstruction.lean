@@ -39,7 +39,8 @@ theorem oppositeCornerBellMinus_norm : ‖oppositeCornerBellMinus‖ = 1 := by
 theorem oppositeCornerBell_inner_minus :
     inner ℂ oppositeCornerBell oppositeCornerBellMinus = 0 := by
   rw [oppositeCornerBell_eq_superposition, oppositeCornerBellMinus]
-  simp [productGround, EuclideanSpace.inner_single_left, cornerConfigurations_ne,
+  simp [productGround, inner_smul_left, inner_smul_right, inner_add_left, inner_sub_right,
+    EuclideanSpace.inner_single_left, cornerConfigurations_ne,
     Ne.symm cornerConfigurations_ne]
 
 theorem oppositeCornerBell_ne_minus : oppositeCornerBell ≠ oppositeCornerBellMinus := by

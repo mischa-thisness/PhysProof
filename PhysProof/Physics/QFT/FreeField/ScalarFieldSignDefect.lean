@@ -35,7 +35,7 @@ variable (m : ℝ) (hm : 0 < m)
 
 def schwartzLp (G : SchwartzMap (EuclideanSpace ℝ (Fin 3)) ℂ) :
     Lp ℂ 2 (massShellMeasure m hm) :=
-  (G.memLp 2 (massShellMeasure m hm)).toLp G
+  (G.memLp 2 (by norm_num) (massShellMeasure m hm)).toLp G
 
 def schwartzL2 (G : SchwartzMap (EuclideanSpace ℝ (Fin 3)) ℂ) : OneParticleSpace m hm :=
   schwartzLp m hm G
@@ -55,7 +55,7 @@ theorem memLp_K (σ : ℝ) (G : SchwartzMap (EuclideanSpace ℝ (Fin 3)) ℂ) :
     rw [SchwartzMap.smulLeftCLM_apply_apply (rMul_tg m hm σ)]
     rfl
   rw [← hg]
-  exact g.memLp 2 (massShellMeasure m hm)
+  exact g.memLp 2 (by norm_num) (massShellMeasure m hm)
 
 def Qm (σ t : ℝ) (p : EuclideanSpace ℝ (Fin 3)) : ℂ :=
   ((t : ℂ) * Complex.I)⁻¹ *
@@ -181,8 +181,8 @@ theorem L2_quot_tendsto (σ : ℝ)
         =ᵐ[massShellMeasure m hm] fun p => Qm m hm σ t p * F p := by
     intro t
     have e1 := MemLp.coeFn_toLp
-      ((RS (poincareActTestFn (timeShift t) f)).memLp 2 (massShellMeasure m hm))
-    have e2 := MemLp.coeFn_toLp (F.memLp 2 (massShellMeasure m hm))
+      ((RS (poincareActTestFn (timeShift t) f)).memLp 2 (by norm_num) (massShellMeasure m hm))
+    have e2 := MemLp.coeFn_toLp (F.memLp 2 (by norm_num) (massShellMeasure m hm))
     have e3 := MemLp.coeFn_toLp (memLp_K m hm σ F)
     filter_upwards [Lp.coeFn_sub (((t : ℂ) * Complex.I)⁻¹ •
           (schwartzLp m hm (RS (poincareActTestFn (timeShift t) f)) - schwartzLp m hm F))
@@ -214,7 +214,7 @@ theorem inner_K_ae (σ : ℝ) (G : SchwartzMap (EuclideanSpace ℝ (Fin 3)) ℂ)
       ((schwartzLp m hm G : Lp ℂ 2 (massShellMeasure m hm)) p)) =ᵐ[massShellMeasure m hm]
       fun p => (((rMul m hm σ p) * ‖G p‖ ^ 2 : ℝ) : ℂ) := by
   have e2 : (⇑(schwartzLp m hm G) : EuclideanSpace ℝ (Fin 3) → ℂ)
-      =ᵐ[massShellMeasure m hm] G := MemLp.coeFn_toLp (G.memLp 2 (massShellMeasure m hm))
+      =ᵐ[massShellMeasure m hm] G := MemLp.coeFn_toLp (G.memLp 2 (by norm_num) (massShellMeasure m hm))
   have e1 := MemLp.coeFn_toLp (memLp_K m hm σ G)
   filter_upwards [e1, e2] with p h1 h2
   rw [h1, h2, RCLike.inner_apply']
@@ -241,9 +241,9 @@ theorem two_pi_m_norm_sq_le (G : SchwartzMap (EuclideanSpace ℝ (Fin 3)) ℂ) :
     2 * Real.pi * m * ‖schwartzLp m hm G‖ ^ 2 ≤
       ∫ p, rMul m hm 1 p * ‖G p‖ ^ 2 ∂(massShellMeasure m hm) := by
   have e2 : (⇑(schwartzLp m hm G) : EuclideanSpace ℝ (Fin 3) → ℂ)
-      =ᵐ[massShellMeasure m hm] G := MemLp.coeFn_toLp (G.memLp 2 (massShellMeasure m hm))
+      =ᵐ[massShellMeasure m hm] G := MemLp.coeFn_toLp (G.memLp 2 (by norm_num) (massShellMeasure m hm))
   rw [L2_norm_sq_eq_integral _ _ e2, ← integral_const_mul]
-  refine integral_mono ((memLp_two_integrable_sq (G.memLp 2 _)).const_mul _)
+  refine integral_mono ((memLp_two_integrable_sq (G.memLp 2 (by norm_num) _)).const_mul _)
     (integrable_rMul_sq m hm 1 G) (fun p => ?_)
   have hω := onShellEnergy_ge_mass m hm p
   have : 2 * Real.pi * m ≤ rMul m hm 1 p := by
@@ -435,7 +435,7 @@ theorem fwdShellFn_memLp (f : SchwartzSpace4) :
   have heq : ⇑(fwdShellSchwartz m hm f) = fwdShellFn m hm f :=
     funext (fwdShellSchwartz_apply m hm f)
   rw [← heq]
-  exact (fwdShellSchwartz m hm f).memLp 2 (massShellMeasure m hm)
+  exact (fwdShellSchwartz m hm f).memLp 2 (by norm_num) (massShellMeasure m hm)
 
 def fwdShellL2 (f : SchwartzSpace4) : OneParticleSpace m hm :=
   (fwdShellFn_memLp m hm f).toLp (fwdShellFn m hm f)
@@ -448,7 +448,7 @@ def fwdSegalFieldFn (f : SchwartzSpace4) : ScalarFockSpace m hm → ScalarFockSp
 theorem fwdShellL2_eq_schwartzL2 (f : SchwartzSpace4) :
     fwdShellL2 m hm f = schwartzL2 m hm (fwdShellSchwartz m hm f) :=
   MemLp.toLp_congr (fwdShellFn_memLp m hm f)
-    ((fwdShellSchwartz m hm f).memLp 2 (massShellMeasure m hm))
+    ((fwdShellSchwartz m hm f).memLp 2 (by norm_num) (massShellMeasure m hm))
     (Eventually.of_forall fun p => (fwdShellSchwartz_apply m hm f p).symm)
 
 theorem fwdSegalFieldFn_vacuum (f : SchwartzSpace4) :
@@ -618,7 +618,7 @@ theorem pre_s919_free_scalar_axioms_inconsistent
 theorem massShellRestriction_eq_schwartzL2 (f : SchwartzSpace4) :
     massShellRestriction m hm f = schwartzL2 m hm (massShellRestrictionSchwartz m hm f) :=
   MemLp.toLp_congr (massShellRestrictionFn_memLp m hm f)
-    ((massShellRestrictionSchwartz m hm f).memLp 2 (massShellMeasure m hm))
+    ((massShellRestrictionSchwartz m hm f).memLp 2 (by norm_num) (massShellMeasure m hm))
     (Eventually.of_forall fun p => (massShellRestrictionSchwartz_eq m hm f p).symm)
 
 theorem massShellRestrictionSchwartz_timeShift (t : ℝ) (f : SchwartzSpace4)

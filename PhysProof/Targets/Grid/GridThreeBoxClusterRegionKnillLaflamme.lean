@@ -273,7 +273,7 @@ example (g : LocalGate 3 2)
   change asMap (liftLocal g.support g.unitary.val) m = -m at hm
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [threeBoxClusterCodeCompression, op_smul, hp, hm, inner_pm, inner_mp,
+    simp [threeBoxClusterCodeCompression, op_smul, hp, hm, inner_smul_right, inner_pm, inner_mp,
       threeBoxClusterCoherent_norm_orthogonal.1, threeBoxClusterCoherent_norm_orthogonal.2.1]
 
 private theorem op_add' (T U : Operator 3 2) (ψ : State 3 2) :
@@ -331,13 +331,15 @@ private theorem projKraus_violates (g : LocalGate 3 2)
   · ext i j
     fin_cases i <;> fin_cases j <;>
       simp [threeBoxClusterCodeCompression, projKraus, op_mul', op_smul, op_add', op_sub', op_one,
-        hp, hm, hsm, Matrix.conjTranspose_smul, Matrix.conjTranspose_add]
+        hp, hm, hsm, inner_add_right, inner_sub_right, inner_smul_right,
+        Matrix.conjTranspose_smul, Matrix.conjTranspose_add]
   · rintro ⟨c, hc⟩
     have h := hc 0 0
     have h00 := congrFun (congrFun h 0) 0
     have h11 := congrFun (congrFun h 1) 1
     simp [threeBoxClusterCodeCompression, projKraus, op_mul', op_smul, op_add', op_one,
-        hp, hm, hsp, Matrix.conjTranspose_smul, Matrix.conjTranspose_add,
+        hp, hm, hsp, inner_add_right, inner_smul_right,
+        Matrix.conjTranspose_smul, Matrix.conjTranspose_add,
         threeBoxClusterCoherent_norm_orthogonal.1] at h00 h11
     rw [← h11] at h00
     norm_num at h00

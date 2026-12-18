@@ -762,8 +762,8 @@ private lemma trapFn_zero_on_Icc_right {r δ u : ℝ} (hr : 0 ≤ r) (hδ : 0 < 
   exact max_eq_left ((min_le_right _ _).trans (div_nonpos_of_nonpos_of_nonneg (by linarith) hδ.le))
 
 private lemma fourier_unit_coe (k : ℤ) (x : ℝ) :
-    @fourier (1 : ℝ) k (x : UnitAddCircle) = CircleMethod.stdExp ((k : ℝ) * x) := by
-  rw [fourier_coe_apply, CircleMethod.stdExp_def]
+    @AddCircle.fourier (1 : ℝ) k (x : UnitAddCircle) = CircleMethod.stdExp ((k : ℝ) * x) := by
+  rw [AddCircle.fourier_coe_apply, CircleMethod.stdExp_def]
   congr 1; push_cast; ring
 
 private lemma stdExp_add_stdExp_neg (t : ℝ) :
@@ -778,17 +778,17 @@ private lemma stdExp_add_stdExp_neg (t : ℝ) :
   ring
 
 private lemma fourierCoeff_liftTrap_eq (c r δ : ℝ) (k : ℤ) :
-    fourierCoeff (liftTrap c r δ) k =
+    AddCircle.fourierCoeff (liftTrap c r δ) k =
       CircleMethod.stdExp (-(k : ℝ) * c) *
         ((2 * ∫ u in (0 : ℝ)..(1 / 2 : ℝ), Real.cos (2 * Real.pi * (k : ℝ) * u) * trapFn 0 r δ u : ℝ) : ℂ) := by
-  rw [fourierCoeff_eq_intervalIntegral (liftTrap c r δ) k (c - 1 / 2)]
+  rw [AddCircle.fourierCoeff_eq_intervalIntegral (liftTrap c r δ) k (c - 1 / 2)]
   simp only [div_one, one_smul, show c - 1 / 2 + 1 = c + 1 / 2 by ring]
   have hshift :
-      (∫ x in (c - 1 / 2)..(c + 1 / 2), @fourier (1 : ℝ) (-k) x • liftTrap c r δ x) =
+      (∫ x in (c - 1 / 2)..(c + 1 / 2), @AddCircle.fourier (1 : ℝ) (-k) x • liftTrap c r δ x) =
         ∫ y in (-(1 / 2) : ℝ)..(1 / 2 : ℝ),
           CircleMethod.stdExp (-(k : ℝ) * (y + c)) * (trapFn 0 r δ y : ℂ) := by
     have hcomp := intervalIntegral.integral_comp_add_right
-      (fun x : ℝ => @fourier (1 : ℝ) (-k) x • liftTrap c r δ x) c
+      (fun x : ℝ => @AddCircle.fourier (1 : ℝ) (-k) x • liftTrap c r δ x) c
       (a := -(1 / 2 : ℝ)) (b := (1 / 2 : ℝ))
     have ha : -(1 / 2 : ℝ) + c = c - 1 / 2 := by ring
     have hb : (1 / 2 : ℝ) + c = c + 1 / 2 := by ring
@@ -851,7 +851,7 @@ private lemma fourierCoeff_liftTrap_eq (c r δ : ℝ) (k : ℤ) :
 
 private lemma fourierCoeff_liftTrap_zero {c r δ : ℝ} (hr : 0 ≤ r) (hδ : 0 < δ)
     (hrδ : r + δ ≤ 1 / 2) :
-    fourierCoeff (liftTrap c r δ) 0 = ((2 * r + δ : ℝ) : ℂ) := by
+    AddCircle.fourierCoeff (liftTrap c r δ) 0 = ((2 * r + δ : ℝ) : ℂ) := by
   rw [fourierCoeff_liftTrap_eq]
   simp only [Int.cast_zero, neg_zero, zero_mul, CircleMethod.stdExp_zero, one_mul, mul_zero,
     Real.cos_zero, one_mul]
@@ -899,7 +899,7 @@ private lemma fourierCoeff_liftTrap_zero {c r δ : ℝ} (hr : 0 ≤ r) (hδ : 0 
 
 private lemma fourierCoeff_liftTrap_ne_zero {c r δ : ℝ} (hr : 0 ≤ r) (hδ : 0 < δ)
     (hrδ : r + δ ≤ 1 / 2) {k : ℤ} (hk : k ≠ 0) :
-    fourierCoeff (liftTrap c r δ) k =
+    AddCircle.fourierCoeff (liftTrap c r δ) k =
       CircleMethod.stdExp (-(k : ℝ) * c) *
         ((2 * (Real.cos (2 * Real.pi * (k : ℝ) * r) -
           Real.cos (2 * Real.pi * (k : ℝ) * (r + δ))) /
@@ -989,7 +989,7 @@ private lemma fourierCoeff_liftTrap_ne_zero {c r δ : ℝ} (hr : 0 ≤ r) (hδ :
 
 private lemma norm_fourierCoeff_liftTrap_le_inv {c r δ : ℝ} (hr : 0 ≤ r) (hδ : 0 < δ)
     (hrδ : r + δ ≤ 1 / 2) {k : ℤ} (hk : k ≠ 0) :
-    ‖fourierCoeff (liftTrap c r δ) k‖ ≤ 1 / (Real.pi * (k.natAbs : ℝ)) := by
+    ‖AddCircle.fourierCoeff (liftTrap c r δ) k‖ ≤ 1 / (Real.pi * (k.natAbs : ℝ)) := by
   rw [fourierCoeff_liftTrap_ne_zero hr hδ hrδ hk, norm_mul, CircleMethod.norm_stdExp, one_mul,
     Complex.norm_real, Real.norm_eq_abs, abs_div]
   have hkpos : (0 : ℝ) < (k.natAbs : ℝ) := Nat.cast_pos.mpr (Int.natAbs_pos.mpr hk)
@@ -1021,7 +1021,7 @@ private lemma norm_fourierCoeff_liftTrap_le_inv {c r δ : ℝ} (hr : 0 ≤ r) (h
 
 private lemma norm_fourierCoeff_liftTrap_le_inv_sq {c r δ : ℝ} (hr : 0 ≤ r) (hδ : 0 < δ)
     (hrδ : r + δ ≤ 1 / 2) {k : ℤ} (hk : k ≠ 0) :
-    ‖fourierCoeff (liftTrap c r δ) k‖ ≤ 1 / (Real.pi ^ 2 * (k.natAbs : ℝ) ^ 2 * δ) := by
+    ‖AddCircle.fourierCoeff (liftTrap c r δ) k‖ ≤ 1 / (Real.pi ^ 2 * (k.natAbs : ℝ) ^ 2 * δ) := by
   rw [fourierCoeff_liftTrap_ne_zero hr hδ hrδ hk, norm_mul, CircleMethod.norm_stdExp, one_mul,
     Complex.norm_real, Real.norm_eq_abs, abs_div]
   have hkpos : (0 : ℝ) < (k.natAbs : ℝ) := Nat.cast_pos.mpr (Int.natAbs_pos.mpr hk)
@@ -1051,7 +1051,7 @@ private lemma norm_fourierCoeff_liftTrap_le_inv_sq {c r δ : ℝ} (hr : 0 ≤ r)
         ring
 
 private lemma summable_fourierCoeff_liftTrap {c r δ : ℝ} (hr : 0 ≤ r) (hδ : 0 < δ)
-    (hrδ : r + δ ≤ 1 / 2) : Summable (fourierCoeff (liftTrap c r δ)) := by
+    (hrδ : r + δ ≤ 1 / 2) : Summable (AddCircle.fourierCoeff (liftTrap c r δ)) := by
   refine Summable.of_norm ?_
   rw [summable_int_iff_summable_nat_and_neg]
   have hnat : Summable fun n : ℕ => (1 / (Real.pi ^ 2 * δ)) * (1 / (((n + 1 : ℕ) : ℝ) ^ 2)) :=
@@ -1174,18 +1174,18 @@ private lemma abs_trapAvg_sub_zero_le {s : ℕ → ℝ} {c r δ : ℝ} (hr : 0 �
       Int.cast_neg, neg_mul, neg_neg]
     exact mul_comm _ _
   have hpoint : ∀ n : ℕ,
-      HasSum (fun k : ℤ => fourierCoeff (liftTrap c r δ) k * CircleMethod.stdExp ((k : ℝ) * s n))
+      HasSum (fun k : ℤ => AddCircle.fourierCoeff (liftTrap c r δ) k * CircleMethod.stdExp ((k : ℝ) * s n))
         (trapFn c r δ (s n) : ℂ) := fun n => by
-    have h := has_pointwise_sum_fourier_series_of_summable hsumm (s n : UnitAddCircle)
+    have h := AddCircle.hasSum_fourier_series_apply_of_summable hsumm (s n : UnitAddCircle)
     simpa only [smul_eq_mul, fourier_unit_coe, liftTrap_coe] using h
   have havg_sum :
-      HasSum (fun k : ℤ => fourierCoeff (liftTrap c r δ) k * S k)
+      HasSum (fun k : ℤ => AddCircle.fourierCoeff (liftTrap c r δ) k * S k)
         (((N : ℝ)⁻¹ * ∑ n ∈ Finset.range N, trapFn c r δ (s n) : ℝ) : ℂ) := by
     have hfin := hasSum_sum (s := Finset.range N) (fun n _ => hpoint n)
     have hmul := hfin.mul_left ((N : ℂ)⁻¹)
     have hterm : (fun k : ℤ => (N : ℂ)⁻¹ * ∑ n ∈ Finset.range N,
-          fourierCoeff (liftTrap c r δ) k * CircleMethod.stdExp ((k : ℝ) * s n)) =
-        fun k : ℤ => fourierCoeff (liftTrap c r δ) k * S k := by
+          AddCircle.fourierCoeff (liftTrap c r δ) k * CircleMethod.stdExp ((k : ℝ) * s n)) =
+        fun k : ℤ => AddCircle.fourierCoeff (liftTrap c r δ) k * S k := by
       funext k
       dsimp only [S]
       rw [← Finset.mul_sum]
@@ -1195,9 +1195,9 @@ private lemma abs_trapAvg_sub_zero_le {s : ℕ → ℝ} {c r δ : ℝ} (hr : 0 �
     simp only [Complex.ofReal_mul, Complex.ofReal_inv, Complex.ofReal_natCast, Complex.ofReal_sum]
   have hS0 : S 0 = 1 := by
     simp [S, inv_mul_cancel₀ hNne]
-  have h0_term : fourierCoeff (liftTrap c r δ) 0 * S 0 = ((2 * r + δ : ℝ) : ℂ) := by
+  have h0_term : AddCircle.fourierCoeff (liftTrap c r δ) 0 * S 0 = ((2 * r + δ : ℝ) : ℂ) := by
     rw [fourierCoeff_liftTrap_zero hr hδ hrδ, hS0, mul_one]
-  let g : ℤ → ℂ := fun k => fourierCoeff (liftTrap c r δ) k * S k
+  let g : ℤ → ℂ := fun k => AddCircle.fourierCoeff (liftTrap c r δ) k * S k
   have hg_summ : Summable (fun k : ℤ => ‖g k‖) := by
     refine Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun k => ?_) hsumm.norm
     dsimp only [g]

@@ -16,7 +16,8 @@ import PhysProof.ThirdParty.DeepMind.PaperLib.NumberTheory.ExplicitPrimeAbundanc
 import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
-import TauCeti.NumberTheory.LSeries.RiemannZeta
+import TauCeti.Analysis.SpecialFunctions.Gamma.Stirling.Sector
+import TauCeti.NumberTheory.LSeries.RiemannZeta.Basic
 
 /-! The Riemann $\xi$-Function, Vertical-Strip Decay, and Vertical-Line Contour Shifting — This module defines the classical Riemann $\xi$-function and Hardy–Riemann $\Xi$-function. -/
 
@@ -225,9 +226,13 @@ private lemma norm_Gamma_half_le_of_half_le_re {B : ℝ} (hB : 1 ≤ B) {s : ℂ
     linarith [Complex.norm_le_abs_re_add_abs_im w, abs_nonneg s.im]
   have harg : |w.arg| ≤ Real.pi - Real.pi / 2 := by
     linarith [Complex.abs_arg_le_pi_div_two_iff.mpr (by linarith : 0 ≤ w.re)]
-  have hst := TauCeti.abs_log_norm_Gamma_sub_stirling_le (δ := Real.pi / 2)
-    (half_pos Real.pi_pos) (half_lt_self Real.pi_pos) harg hw0
-  rw [Real.cos_pi_div_two, sub_zero, one_pow, one_mul] at hst
+  have hst := (TauCeti.abs_log_norm_Gamma_sub_stirling_lt (δ := Real.pi / 2)
+    (half_pos Real.pi_pos) harg hw0).le
+  have hsin : Real.sin (Real.pi / 2 / 2) ^ 2 = 1 / 2 := by
+    rw [show Real.pi / 2 / 2 = Real.pi / 4 by ring, Real.sin_pi_div_four, div_pow,
+      Real.sq_sqrt (by norm_num)]
+    norm_num
+  rw [hsin] at hst
   have hG_pos : 0 < ‖Complex.Gamma w‖ :=
     norm_pos_iff.mpr (Complex.Gamma_ne_zero_of_re_pos (by linarith))
   have him_arg : w.im * w.arg = |w.im| * |w.arg| := by
@@ -254,7 +259,7 @@ private lemma norm_Gamma_half_le_of_half_le_re {B : ℝ} (hB : 1 ≤ B) {s : ℂ
             mul_le_mul_of_nonneg_right (by linarith [Nat.le_ceil B]) (Real.log_nonneg hnw_lo)
         _ ≤ (m : ℝ) * Real.log (|s.im| + B + 2) :=
             mul_le_mul_of_nonneg_left (Real.log_le_log (by linarith) hnw_hi) (Nat.cast_nonneg m)
-    have h2div : 2 / ‖w‖ ≤ 2 := by rw [div_le_iff₀ (by linarith)]; linarith
+    have h2div : 1 / (12 * (1 / 2) * ‖w‖) ≤ 2 := by rw [div_le_iff₀ (by linarith)]; linarith
     have hlog2pi : Real.log (2 * Real.pi) / 2 ≤ 1 := by
       have h2pi_le : 2 * Real.pi ≤ Real.exp 2 := by
         have he1 : (2.718 : ℝ) < Real.exp 1 := by linarith [Real.exp_one_gt_d9]

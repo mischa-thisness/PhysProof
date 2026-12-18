@@ -1,5 +1,5 @@
 import Mathlib.Analysis.CStarAlgebra.Basic
-import Mathlib.Data.Real.Sqrt
+import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Util.AssertNoSorry
 
 /-! Tsirelson Bound (operator core) — The operator-theoretic core of Tsirelson's bound — a genuine C*-algebra norm bound. -/

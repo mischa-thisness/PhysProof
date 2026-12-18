@@ -3796,7 +3796,7 @@ theorem continuous_conjugate_compactSeed {G : Type*} [TopologicalSpace G]
   refine continuous_tsum (u := fun n => (1 / 2 : ℝ) ^ n) (fun n => ?_)
     summable_geometric_two (fun n g => ?_)
   · simp only [rankOne_def]
-    exact (((ContinuousLinearMap.smulRightL ℂ H H).continuous.comp
+    exact (((ContinuousLinearMap.smulRightL ℂ ℂ ℂ H H).continuous.comp
       ((innerSL ℂ).continuous.comp (hU (w n)))).clm_apply (hU (w n))).const_smul
         (compactSeedWeight w n : ℂ)
   ·

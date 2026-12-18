@@ -129,7 +129,7 @@ theorem hermiteCoeff_eq_inner (n : ℕ) (f : 𝓢(ℝ, ℂ)) :
     hermiteCoeff n f = ⟪hermiteL2 n, f.toLp 2⟫_ℂ := by
   rw [inner_hermiteL2_eq_integral, hermiteCoeff]
   refine integral_congr_ae ?_
-  filter_upwards [f.coeFn_toLp 2] with x hx
+  filter_upwards [f.coeFn_toLp (p := 2) (by norm_num)] with x hx
   rw [hx]
 
 def hermiteCoeffCLM (n : ℕ) : 𝓢(ℝ, ℂ) →L[ℂ] ℂ :=
@@ -151,7 +151,7 @@ theorem hermiteCoeff_smul (n : ℕ) (c : ℂ) (f : 𝓢(ℝ, ℂ)) :
 theorem integrable_conj_hermiteFunction_mul (n : ℕ) (f : 𝓢(ℝ, ℂ)) :
     Integrable (fun x => conj (hermiteFunction n x) * f x) := by
   refine (L2.integrable_inner (𝕜 := ℂ) (hermiteL2 n) (f.toLp 2)).congr ?_
-  filter_upwards [coeFn_hermiteL2 n, f.coeFn_toLp 2] with x h1 h2
+  filter_upwards [coeFn_hermiteL2 n, f.coeFn_toLp (p := 2) (by norm_num)] with x h1 h2
   rw [h1, h2, RCLike.inner_apply']
 
 def mulXCLM : 𝓢(ℝ, ℂ) →L[ℂ] 𝓢(ℝ, ℂ) := smulLeftCLM ℂ Complex.ofReal

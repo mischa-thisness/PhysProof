@@ -21,7 +21,7 @@ local instance : InnerProductSpace ℝ H := InnerProductSpace.rclikeToReal ℂ H
 variable (A : H →L[ℂ] H) (hA : IsSelfAdjoint A) (ξ : H)
 abbrev Space := spectrum ℝ A
 
-instance compactSpace : CompactSpace (Space A) := isCompact_iff_compactSpace.mp (spectrum.isCompact A)
+instance compactSpace : CompactSpace (Space A) := isCompact_iff_compactSpace.mp (spectrum.isCompact ℝ A)
 
 def functional : C_c(Space A,ℝ) →ₚ[ℝ] ℝ where
   toFun f := (inner ℂ ξ (cfcHom hA f.toContinuousMap ξ)).re
@@ -616,7 +616,7 @@ variable [IsProbabilityMeasure (measure A hA ξ)] [NullSingletonClass (measure A
 noncomputable def realL2Equiv : Lp ℂ 2 (realMeasure A hA ξ) ≃ₗᵢ[ℂ] Lp ℂ 2 (measure A hA ξ) := by
   let : Nonempty (Space A) := nonempty_of_isProbabilityMeasure (measure A hA ξ)
   exact SpectralPullback.equivalence (measure A hA ξ)
-    (MeasurableEmbedding.subtype_coe (spectrum.isClosed A).measurableSet)
+    (MeasurableEmbedding.subtype_coe (spectrum.isClosed ℝ A).measurableSet)
 
 omit [NullSingletonClass (measure A hA ξ)] in
  theorem realL2Equiv_apply (u : Lp ℂ 2 (realMeasure A hA ξ)) :

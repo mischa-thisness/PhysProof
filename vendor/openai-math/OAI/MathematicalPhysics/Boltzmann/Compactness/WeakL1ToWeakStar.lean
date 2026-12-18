@@ -61,7 +61,7 @@ theorem WeakStarLInfConverges.strong_product
   have hεi : ∀ᶠ n in atTop,
       Integrable (fun x => ψ x*(a n x*(f n x-g x))) μ :=
     (hε.eventually (eventually_lt_nhds (show (0:ℝ≥0∞) < ⊤ from ENNReal.coe_lt_top))).mono
-      (fun _ hn => memLp_one_iff_integrable.mp hn)
+      (fun _ hn => memLp_one_iff_integrable.mp (by rw [MemLp, inhmgELpNorm_eq_eLpNorm le_rfl]; exact hn))
   have hfirst : Tendsto (fun n => ∫ x, ψ x*(a n x*(f n x-g x)) ∂μ) atTop (𝓝 0) := by
     simpa only [sub_zero,integral_zero] using
       tendsto_integral_of_L1' (fun _ : X => (0:ℝ)) hεi (by simpa only [Pi.sub_def,sub_zero] using hε)
@@ -292,9 +292,9 @@ theorem WeakL1Converges.varying_bounded_mul
     (fun n => (ham n).sub hbm) hs (C+C) (fun n x => by
       exact (abs_sub (a n x) (b x)).trans (add_le_add (ha n x) (hb x)))
   apply (hw.bounded_mul hbm C hb).of_eLpNorm_sub
-  · exact fun n => (memLp_one_iff_integrable.mp (hu.memLp n)).bdd_mul
+  · exact fun n => (memLp_one_iff_integrable.mp (hu.memLp one_ne_zero n)).bdd_mul
       hbm.aestronglyMeasurable (ae_of_all μ hb)
-  · exact fun n => (memLp_one_iff_integrable.mp (hu.memLp n)).bdd_mul
+  · exact fun n => (memLp_one_iff_integrable.mp (hu.memLp one_ne_zero n)).bdd_mul
       (ham n).aestronglyMeasurable (ae_of_all μ (ha n))
   · convert he using 1
     ext n
@@ -431,7 +431,7 @@ theorem weak_pair_moment_factorization {μ : Measure X} {ν : Measure Y}
   have hp := Compactness.tendsto_L1_product hkm hlm hA hB hui
   have hmi := hui.integrable_of_tendstoInMeasure
     (tendstoInMeasure_of_tendsto_eLpNorm (by norm_num : (1:ℝ≥0∞) ≠ 0) hp)
-  have hpEq := hwp.eq_of_strong (fun n => memLp_one_iff_integrable.mp (hui.memLp n)) hmi hp
+  have hpEq := hwp.eq_of_strong (fun n => memLp_one_iff_integrable.mp (hui.memLp one_ne_zero n)) hmi hp
   filter_upwards [hpEq,hkg,hlg] with x hx hkx hlx
   exact hx.symm.trans (by rw [hkx,hlx])
 

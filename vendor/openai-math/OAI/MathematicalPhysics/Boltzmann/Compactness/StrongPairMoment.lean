@@ -29,7 +29,7 @@ theorem integrable_of_strong_limit {X : Type*} [MeasurableSpace X] {μ : Measure
   have he := hlim.eventually (eventually_lt_nhds (show (0:ℝ≥0∞) < ⊤ from ENNReal.coe_lt_top))
   obtain ⟨n,hfn,hn⟩ := (hf.and he).exists
   have hd : Integrable (fun x => f n x-g x) μ :=
-    memLp_one_iff_integrable.mp hn
+    memLp_one_iff_integrable.mp (by rw [MemLp, inhmgELpNorm_eq_eLpNorm le_rfl]; exact hn)
   exact (hfn.sub hd).congr (ae_of_all _ (fun x => by simp))
 
 theorem WeakL1Converges.eq_of_strong_limit {X : Type*} [MeasurableSpace X]

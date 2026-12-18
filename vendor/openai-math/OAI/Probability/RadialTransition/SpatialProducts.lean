@@ -22,7 +22,7 @@ def orderedEnergy (φ : Potential) {ι : Type uIndex} [Fintype ι] (x : ι → P
 theorem orderedEnergy_fin (φ : Potential) {N : ℕ} (x : Fin N → Position) :
     orderedEnergy φ x = energy φ x := by
   have h := twice_pair_sum (fun i j => φ (nndist (x i) (x j)))
-    (fun i j => by rw [nndist_comm])
+    (fun i j => by simp only [NNDist.nndist]; rw [nnDist_comm])
   have hh : (∑ i : Fin N, ∑ j : Fin N,
       if i ≠ j then φ (nndist (x i) (x j)) else 0) = 2 * energy φ x := h.symm
   have he : orderedEnergy φ x = (∑ i : Fin N, ∑ j : Fin N,
@@ -185,7 +185,7 @@ theorem orderedEnergy_split {ι : Type uIndex} [Fintype ι] (p : ι → Prop) [D
   have hs : (∑ i : {i // ¬p i}, ∑ j : Subtype p, φ (nndist (x i) (x j))) =
       ∑ i : Subtype p, ∑ j : {j // ¬p j}, φ (nndist (x i) (x j)) := by
     rw [Finset.sum_comm]
-    simp_rw [nndist_comm]
+    simp only [NNDist.nndist]; simp_rw [nnDist_comm]
   rw [hs]
   ring_nf
 

@@ -16,7 +16,7 @@ theorem fieldJet_spatial_zero (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
   have hz : (fun y : Momentum => energyField m hm h (0, y)) = fun _ => (0 : ℝ) := by
     funext y
     exact classicalSolution_zero m hm h y
-  rw [hz, fderiv_const_apply, ContinuousLinearMap.zero_apply] at hs
+  rw [hz, fderiv_const_apply, _root_.zero_apply] at hs
   exact hs.symm
 
 theorem fieldJet_time_zero (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)

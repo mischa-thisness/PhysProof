@@ -361,8 +361,8 @@ theorem yosidaApprox_on_domain (A : UnboundedOperator H)
   set R := A.resolvent (↑r : ℂ) hr_res
   have hrid := resolvent_on_domain_identity A r hr_res x
   show (-(r ^ 2 • R) - r • (1 : H →L[ℂ] H)) (↑x : H) = _
-  simp only [ContinuousLinearMap.sub_apply, ContinuousLinearMap.neg_apply,
-    ContinuousLinearMap.smul_apply, ContinuousLinearMap.one_apply]
+  simp only [_root_.sub_apply, _root_.neg_apply,
+    _root_.smul_apply, _root_.one_apply_eq_self]
   rw [hrid]
   rw [smul_add, smul_smul, neg_add_rev]
   have h1 : (r ^ 2 : ℝ) • R (↑x : H) = ((↑r : ℂ) * (↑r : ℂ)) • R (↑x : H) := by
@@ -522,7 +522,7 @@ theorem yosida_exp_contraction (A : UnboundedOperator H)
   have hcomm : Commute B₁ B₂ := by
     show B₁ * B₂ = B₂ * B₁
     ext x
-    simp only [B₁, B₂, ContinuousLinearMap.mul_apply]
+    simp only [B₁, B₂, _root_.mul_apply_eq_comp]
     change -(t * r ^ 2) • R (-(t * r) • x) = -(t * r) • (-(t * r ^ 2) • R x)
     conv_lhs =>
       rw [show (-(t * r) • x : H) = ((-(t * r) : ℝ) : ℂ) • x from (Complex.coe_smul _ _).symm]
@@ -575,21 +575,21 @@ private theorem exp_diff_bound_of_contraction_commute
     (t : ℝ) (ht : 0 ≤ t) (x : H) :
     ‖exp (t • B) x - exp (t • C) x‖ ≤ t * ‖(B - C) x‖ := by
   rcases eq_or_lt_of_le ht with rfl | ht_pos
-  · simp [zero_smul, exp_zero, ContinuousLinearMap.one_apply, sub_self, norm_zero]
+  · simp [zero_smul, exp_zero, _root_.one_apply_eq_self, sub_self, norm_zero]
   set G : ℝ → H →L[ℂ] H := fun s => (exp ((t - s) • B)).comp (exp (s • C))
   set g : ℝ → H := fun s => G s x
   have hg0 : g 0 = exp (t • B) x := by
     simp [g, G, sub_zero, zero_smul, exp_zero, ContinuousLinearMap.comp_apply,
-      ContinuousLinearMap.one_apply]
+      _root_.one_apply_eq_self]
   have hgt : g t = exp (t • C) x := by
     simp [g, G, sub_self, zero_smul, exp_zero, ContinuousLinearMap.comp_apply,
-      ContinuousLinearMap.one_apply]
+      _root_.one_apply_eq_self]
   set g' : ℝ → H := fun s => (exp ((t - s) • B)).comp (exp (s • C)) ((C - B) x)
   have hg_deriv : ∀ s ∈ Set.uIcc 0 t, HasDerivAt g (g' s) s := by
     intro s _
     set F : ℝ → H →L[ℂ] H := fun s => (exp ((t - s) • B)) * (exp (s • C)) with hF_def
     have hgF : ∀ u, g u = F u x := by
-      intro u; simp [g, G, F, ContinuousLinearMap.comp_apply, ContinuousLinearMap.mul_apply]
+      intro u; simp [g, G, F, ContinuousLinearMap.comp_apply, _root_.mul_apply_eq_comp]
     have hQ : HasDerivAt (fun u => exp (u • C)) (exp (s • C) * C) s :=
       hasDerivAt_exp_smul_const C s
     have hP_inner : HasDerivAt (fun u => exp (u • B)) (exp ((t - s) • B) * B) (t - s) :=
@@ -626,7 +626,7 @@ private theorem exp_diff_bound_of_contraction_commute
     have hg_eq : g = fun u => F u x := funext hgF
     have hg'_eq : g' s = F_deriv_target x := by
       simp only [g', F_deriv_target, ContinuousLinearMap.comp_apply,
-        ContinuousLinearMap.mul_apply]
+        _root_.mul_apply_eq_comp]
     rw [hg_eq, hg'_eq]
     have heval : HasDerivAt (fun u => F u x) (F_deriv_target x) s := by
       have := hF_deriv.hasFDerivAt
@@ -671,7 +671,7 @@ private theorem exp_diff_bound_of_contraction_commute
       _ = ‖(C - B) x‖ := by ring
       _ = ‖(B - C) x‖ := by
           have : (C - B) x = -((B - C) x) := by
-            simp only [ContinuousLinearMap.sub_apply]; abel
+            simp only [_root_.sub_apply]; abel
           rw [this, norm_neg]
   rw [show exp (t • B) x - exp (t • C) x = -(g t - g 0) from by
     rw [hg0, hgt]; abel]
@@ -743,7 +743,7 @@ theorem yosida_exp_cauchy (A : UnboundedOperator H)
   by_cases ht0 : t = 0
   ·
     refine ⟨0, fun n _ => ?_⟩
-    simp only [hE_def, ht0, zero_smul, exp_zero, ContinuousLinearMap.one_apply]
+    simp only [hE_def, ht0, zero_smul, exp_zero, _root_.one_apply_eq_self]
     simp [dist_self]; exact hε
   have ht_pos : 0 < t := lt_of_le_of_ne ht (Ne.symm ht0)
   have hconv_y := yosida_approx_converges_on_domain A hres hres_bound y
@@ -886,7 +886,7 @@ theorem hille_yosida_reverse (A : UnboundedOperator H)
     show Tlim 0 (le_refl 0) x = x
     have h := hTlim_tendsto 0 (le_refl 0) x
     have heq : (fun n => E n 0 x) = fun _ => x := by
-      ext n; simp [E, zero_smul, exp_zero, ContinuousLinearMap.one_apply]
+      ext n; simp [E, zero_smul, exp_zero, _root_.one_apply_eq_self]
     rw [heq] at h
     exact tendsto_nhds_unique h tendsto_const_nhds
   have hT_add : ∀ (s t : { r : ℝ // 0 ≤ r }),
@@ -901,8 +901,8 @@ theorem hille_yosida_reverse (A : UnboundedOperator H)
       rw [add_smul]
       have hcomm_ya : Commute (s.val • YA n) (t.val • YA n) := by
         show s.val • YA n * (t.val • YA n) = t.val • YA n * (s.val • YA n)
-        ext v; simp only [ContinuousLinearMap.mul_apply,
-          ContinuousLinearMap.smul_apply]
+        ext v; simp only [_root_.mul_apply_eq_comp,
+          _root_.smul_apply]
         conv_lhs =>
           rw [← Complex.coe_smul s.val ((YA n) (t.val • (YA n) v)),
               ← Complex.coe_smul t.val ((YA n) v), map_smul,
@@ -912,7 +912,7 @@ theorem hille_yosida_reverse (A : UnboundedOperator H)
               ← Complex.coe_smul s.val ((YA n) v), map_smul,
               Complex.coe_smul s.val, Complex.coe_smul t.val]
         rw [smul_comm]
-      rw [← ContinuousLinearMap.mul_apply, ← exp_add_of_commute hcomm_ya]
+      rw [← _root_.mul_apply_eq_comp, ← exp_add_of_commute hcomm_ya]
     have hEadd_x : ∀ n, E n (s.val + t.val) x = E n s.val (E n t.val x) := by
       intro n; rw [hEadd n]; rfl
     have h_lhs := hTcl_tendsto (s.val + t.val) (add_nonneg s.property t.property) x
@@ -1217,8 +1217,8 @@ theorem hille_yosida_reverse (A : UnboundedOperator H)
           have hslope_v := (eval_cont.continuousAt).tendsto.comp hslope
           convert hslope_v using 1
           funext h
-          simp only [Function.comp_apply, ContinuousLinearMap.smul_apply,
-            ContinuousLinearMap.sub_apply, one_apply_eq_self]
+          simp only [Function.comp_apply, _root_.smul_apply,
+            _root_.sub_apply, one_apply_eq_self]
           rfl
         rw [Metric.tendsto_nhdsWithin_nhds] at hderiv_met
         obtain ⟨δ, hδ_pos, hδ⟩ := hderiv_met (ε / 3) (by linarith)
@@ -1533,8 +1533,8 @@ theorem resolventSet_mem_of_dist_lt
     have h1 : (↑u : H →L[ℂ] H) (R_w y) = R₀ y := by
       simp only [hR_w_def, ContinuousLinearMap.comp_apply]; exact hu_inv (R₀ y)
     rw [hu_eq] at h1
-    simp only [ContinuousLinearMap.sub_apply, ContinuousLinearMap.one_apply,
-      hS_def, ContinuousLinearMap.smul_apply] at h1
+    simp only [_root_.sub_apply, _root_.one_apply_eq_self,
+      hS_def, _root_.smul_apply] at h1
     rw [map_add, map_smul]
     exact sub_eq_iff_eq_add.mp h1
   have hinj₀ := hz₀.1.1
@@ -1564,9 +1564,9 @@ theorem resolventSet_mem_of_dist_lt
         have h1 : (↑xab : H) = ↑(a - b) := congr_arg Subtype.val hxab_eq
         have h2 : R₀ ((w - z₀) • (↑(a - b) : H)) = ↑(a - b) := by
           rw [← hrel, hxab_R, h1]
-        rw [hS_def, ContinuousLinearMap.smul_apply, ← map_smul R₀ (w - z₀), h2]
+        rw [hS_def, _root_.smul_apply, ← map_smul R₀ (w - z₀), h2]
       have hzero : (↑u : H →L[ℂ] H) (↑(a - b) : H) = 0 := by
-        rw [hu_eq]; simp only [ContinuousLinearMap.sub_apply, ContinuousLinearMap.one_apply]
+        rw [hu_eq]; simp only [_root_.sub_apply, _root_.one_apply_eq_self]
         exact sub_eq_zero.mpr hfp
       have hcoe : (↑(a - b) : H) = 0 := by rw [← hu_inv' (↑(a - b) : H), hzero, map_zero]
       rw [Submodule.coe_sub] at hcoe

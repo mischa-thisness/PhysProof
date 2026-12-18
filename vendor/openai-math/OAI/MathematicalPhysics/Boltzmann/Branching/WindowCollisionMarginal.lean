@@ -45,7 +45,7 @@ theorem weak_windowCollisionMarginal {R : ℝ}
   have hui := uniformIntegrable_indicator_of_restrict hs hu
   have hg := weak_grouped_rate (fun n => (hr n).indicator hs) (hw.1.indicator hs) he
   have hi n := (collisionGrouping_measurePreserving μ).symm.integrable_comp_of_integrable
-    (memLp_one_iff_integrable.mp (hui.memLp n))
+    (memLp_one_iff_integrable.mp (hui.memLp one_ne_zero n))
   unfold windowCollisionMarginal
   simpa only [one_mul] using hg.marginal hi (k := fun _ => 1) measurable_const 1
     (fun _ => by norm_num)

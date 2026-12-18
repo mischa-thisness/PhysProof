@@ -79,7 +79,7 @@ theorem projection_eq_energy_band :
         measurableSet_Ici).toClm := by
   apply ContinuousLinearMap.ext
   intro v
-  apply Subtype.ext
+  apply lp.ext
   funext n
   let x : Sector m n := v.1 n
   change ((sectorPVM m n).proj (massiveBand m) (measurableSet_massiveBand m)).toClm x =

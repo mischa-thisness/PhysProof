@@ -25,7 +25,7 @@ theorem full_symmetric_of_nineteen_cycle {α : Type*} [Fintype α] [DecidableEq 
   obtain ⟨a₀, ha₀⟩ := Finset.card_eq_one.mp ht
   have hm (a : α) : σ a ≠ a ↔ a ≠ a₀ := by
     have h := congrArg (fun s : Finset α => a ∈ s) ha₀
-    simpa only [Finset.mem_compl, mem_support, not_not, Finset.mem_singleton] using not_congr (iff_of_eq h)
+    simpa only [Finset.mem_compl, Equiv.Perm.support, Equiv.Perm.mem_supportFinset_iff, not_not, Finset.mem_singleton] using not_congr (iff_of_eq h)
   have hfix : σ a₀ = a₀ := not_ne_iff.mp ((hm a₀).not.mpr (by simp))
   have htwo : IsMultiplyPretransitive H α 2 := by
     rw [is_two_pretransitive_iff]

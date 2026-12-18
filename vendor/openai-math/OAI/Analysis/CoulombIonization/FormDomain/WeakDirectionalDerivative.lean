@@ -175,17 +175,17 @@ lemma weak_derivative_schwartz {f g : V → ℂ} {v : V}
   let dr : 𝓢(V, ℝ) := SchwartzMap.evalCLM ℝ V ℝ v (SchwartzMap.fderivCLM ℝ V ℝ r)
   let dj : 𝓢(V, ℝ) := SchwartzMap.evalCLM ℝ V ℝ v (SchwartzMap.fderivCLM ℝ V ℝ j)
   have hdr : MemLp (fun x => fderiv ℝ (r : V → ℝ) x v) 2 volume := by
-    convert dr.memLp 2 volume using 1
+    convert dr.memLp 2 two_ne_zero volume using 1
     ext x
     simp [dr, SchwartzMap.evalCLM_apply_apply, SchwartzMap.fderivCLM_apply]
   have hdj : MemLp (fun x => fderiv ℝ (j : V → ℝ) x v) 2 volume := by
-    convert dj.memLp 2 volume using 1
+    convert dj.memLp 2 two_ne_zero volume using 1
     ext x
     simp [dj, SchwartzMap.evalCLM_apply_apply, SchwartzMap.fderivCLM_apply]
-  have hr := weak_derivative_smooth_L2 hf hg hw (φ := (r : V → ℝ)) r.smooth' (r.memLp 2 volume) hdr
-  have hj := weak_derivative_smooth_L2 hf hg hw (φ := (j : V → ℝ)) j.smooth' (j.memLp 2 volume) hdj
+  have hr := weak_derivative_smooth_L2 hf hg hw (φ := (r : V → ℝ)) r.smooth' (r.memLp 2 two_ne_zero volume) hdr
+  have hj := weak_derivative_smooth_L2 hf hg hw (φ := (j : V → ℝ)) j.smooth' (j.memLp 2 two_ne_zero volume) hdj
   have hcast (a : 𝓢(V, ℝ)) : MemLp (fun x => (a x : ℂ)) 2 volume := by
-    convert (a.postcompCLM Complex.ofRealCLM).memLp 2 volume using 1
+    convert (a.postcompCLM Complex.ofRealCLM).memLp 2 two_ne_zero volume using 1
     ext x
     simp
   have hdecomp (x : V) : fderiv ℝ φ x v = (dr x : ℂ) + (dj x : ℂ) * Complex.I := by
@@ -409,18 +409,17 @@ lemma weak_derivative_mul_cutoff {f g : V → ℂ} {v : V}
 
 open scoped LineDeriv
 
-lemma complex_schwartz_shift_memLp (g : 𝓢(V, ℝ)) (z : V) (p : ℝ≥0∞) :
-    MemLp (fun x : V => (g (x-z) : ℂ)) p := by
-  have hg := (g.compSubConstCLM ℝ z).memLp p (volume : Measure V)
-  exact hg.ofReal
+lemma complex_schwartz_shift_memLp (g : 𝓢(V, ℝ)) (z : V) (p : ℝ≥0∞) (hp : p ≠ 0) :
+    MemLp (fun x : V => (g (x-z) : ℂ)) p :=
+  ((g.compSubConstCLM ℝ z).memLp p hp (volume : Measure V)).ofReal
 
 lemma weak_window_memLp {f : V → ℂ} (hf : MemLp f 2) (g : 𝓢(V, ℝ)) (z : V) :
     MemLp (fun x => f x * (g (x-z) : ℂ)) 2 :=
-  by simpa only [mul_comm] using hf.fun_mul (complex_schwartz_shift_memLp g z ∞)
+  by simpa only [mul_comm] using hf.fun_mul (complex_schwartz_shift_memLp g z ∞ ENNReal.top_ne_zero)
 
 lemma weak_window_integrable {f : V → ℂ} (hf : MemLp f 2) (g : 𝓢(V, ℝ)) (z : V) :
     Integrable (fun x => f x * (g (x-z) : ℂ)) :=
-  hf.integrable_mul (complex_schwartz_shift_memLp g z 2)
+  hf.integrable_mul (complex_schwartz_shift_memLp g z 2 two_ne_zero)
 
 lemma weak_window_derivative {f u : V → ℂ} (hf : MemLp f 2) (hu : MemLp u 2)
     {v : V} (hw : HasWeakDirectionalDerivative f u v) (g : 𝓢(V, ℝ)) (z : V) :

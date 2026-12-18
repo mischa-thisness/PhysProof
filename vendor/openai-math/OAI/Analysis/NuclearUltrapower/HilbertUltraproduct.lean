@@ -117,8 +117,8 @@ def mapLinear (T : lp (fun i => E i →L[ℂ] F i) ∞) :
       exact (ContinuousLinearMap.le_opNorm _ _).trans (mul_le_mul
         (lp.norm_apply_le_norm ENNReal.top_ne_zero _ _)
         (lp.norm_apply_le_norm ENNReal.top_ne_zero _ _) (norm_nonneg _) (norm_nonneg _))⟩⟩ : lp F ∞)
-  map_add' x y := by apply Subtype.ext; funext i; exact map_add (T i) _ _
-  map_smul' c x := by apply Subtype.ext; funext i; exact map_smul (T i) _ _
+  map_add' x y := by apply lp.ext; funext i; exact map_add (T i) _ _
+  map_smul' c x := by apply lp.ext; funext i; exact map_smul (T i) _ _
 
 @[simp] theorem family_map (T : lp (fun i => E i →L[ℂ] F i) ∞)
     (x : UltraPreHilbert E ω) (i : ι) :
@@ -188,7 +188,7 @@ theorem map_zero  : map (E := E) (F := E) ω (0 : lp (fun i => E i →L[ℂ] E i
   | ih x =>
     rw [map_coe]
     have he : UltraPreHilbert.mapLinear (E := E) (F := E) ω 0 x = 0 := by
-      apply Subtype.ext; funext i
+      apply lp.ext; funext i
       change (0 : E i →L[ℂ] E i) (UltraPreHilbert.family ω x i) = 0
       rfl
     rw [he, UniformSpace.Completion.coe_zero]
@@ -214,7 +214,7 @@ theorem map_smul (c : ℂ) (T : lp (fun i => E i →L[ℂ] E i) ∞) :
   | ih x =>
     have he : UltraPreHilbert.mapLinear (E := E) (F := E) ω (SMul.smul c T) x =
         c • UltraPreHilbert.mapLinear (E := E) (F := E) ω T x := by
-      apply Subtype.ext
+      apply lp.ext
       funext i
       rfl
     rw [map_coe, smul_apply, map_coe,

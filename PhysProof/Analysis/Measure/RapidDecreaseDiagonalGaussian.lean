@@ -126,7 +126,7 @@ theorem memℓp_sqrtWeight {c : ℕ → ℝ} (hc : Tempered c) (f : RapidDecreas
 
 def sqrtWeightLp {c : ℕ → ℝ} (hc : Tempered c) : RapidDecrease →ₗ[ℝ] lp (fun _ : ℕ => ℝ) 2 where
   toFun f := ⟨fun n => Real.sqrt (c n) * f.seq n, memℓp_sqrtWeight hc f⟩
-  map_add' f g := lp.ext (by funext n; simp [mul_add]; rfl)
+  map_add' f g := lp.ext (by funext n; simp [mul_add])
   map_smul' r f := lp.ext (by funext n; simp [smul_eq_mul]; ring)
 
 theorem sqrtWeightLp_apply {c : ℕ → ℝ} (hc : Tempered c) (f : RapidDecrease) (n : ℕ) :

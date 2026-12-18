@@ -63,7 +63,7 @@ theorem countable_projection_vector_support {ι : Type*}
       calc
         ‖q.val.val ξ‖ ≤ ‖q.val.val‖ * ‖ξ‖ := q.val.val.le_opNorm ξ
         _ ≤ 1 * ‖ξ‖ := mul_le_mul_of_nonneg_right
-          (IsStarProjection.norm_le _ (q.property.map M.toStarSubalgebra.subtype)) (norm_nonneg ξ)
+          (q.property.map M.toStarSubalgebra.subtype).norm_le (norm_nonneg ξ)
         _ = ‖ξ‖ := one_mul _
     rw [he]
     exact pow_le_pow_left₀ (norm_nonneg _) hqn 2

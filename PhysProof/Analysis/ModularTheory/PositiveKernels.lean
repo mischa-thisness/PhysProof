@@ -112,8 +112,8 @@ namespace StandardModularData
 
 def phi (S : StandardModularData H) : S.M.toStarSubalgebra →ₗ[ℂ] ℂ where
   toFun a := inner ℂ S.xi ((a : H →L[ℂ] H) S.xi)
-  map_add' _ _ := by simp
-  map_smul' _ _ := by simp
+  map_add' _ _ := by simp [inner_add_right]
+  map_smul' _ _ := by simp [inner_smul_right]
 
 lemma phi_star_mul (S : StandardModularData H) (a : S.M.toStarSubalgebra) :
     (S.phi (star a*a)).re = ‖(a : H →L[ℂ] H) S.xi‖^2 := by
@@ -140,8 +140,8 @@ lemma phi_star (S : StandardModularData H) (a : S.M.toStarSubalgebra) :
 def commutingPairing (S : StandardModularData H) (b : S.M.commutant.toStarSubalgebra) :
     S.M.toStarSubalgebra →ₗ[ℂ] ℂ where
   toFun c := inner ℂ S.xi ((b : H →L[ℂ] H) ((c : H →L[ℂ] H) S.xi))
-  map_add' _ _ := by simp
-  map_smul' _ _ := by simp
+  map_add' _ _ := by simp [inner_add_right]
+  map_smul' _ _ := by simp [inner_smul_right]
 
 lemma commutingPairing_star (S : StandardModularData H)
     (b : S.M.commutant.toStarSubalgebra) (c : S.M.toStarSubalgebra) :
@@ -442,7 +442,7 @@ lemma modularGram_nonneg {n : Type uN} [Fintype n] [DecidableEq n]
     (IsSelfAdjoint.instNonUnitalIsometricContinuousFunctionalCalculus
       (A := CStarMatrix n n S.M.toStarSubalgebra)).toNonUnitalContinuousFunctionalCalculus
   let : NonnegSpectrumClass ℝ (CStarMatrix n n S.M.toStarSubalgebra) :=
-    CStarAlgebra.instNonnegSpectrumClass'
+    NonnegSpectrumClass.of_starOrderedRing
   obtain ⟨Z, rfl⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp hY
   rw [S.modularGram_pairing]
   simp only [Complex.re_sum]
@@ -483,7 +483,7 @@ instance vonNeumannAlgebra_realCFC (M : VonNeumannAlgebra H) :
     (A := M.toStarSubalgebra)).toNonUnitalContinuousFunctionalCalculus
 
 instance vonNeumannAlgebra_nonnegSpectrum (M : VonNeumannAlgebra H) :
-    NonnegSpectrumClass ℝ M.toStarSubalgebra := CStarAlgebra.instNonnegSpectrumClass'
+    NonnegSpectrumClass ℝ M.toStarSubalgebra := NonnegSpectrumClass.of_starOrderedRing
 
 def kernelScalar (r : ℝ) : ℝ := Real.exp (r/2)/(Real.exp r+1)
 

@@ -5,6 +5,7 @@ public import OAI.MathematicalPhysics.Boltzmann.Branching.ReferenceAngularCharts
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 public import Mathlib.Probability.Distributions.Poisson.Basic
+public import Mathlib.Topology.Algebra.Order.Floor
 
 @[expose] public section
 

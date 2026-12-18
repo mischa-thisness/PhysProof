@@ -74,7 +74,7 @@ local instance : InnerProductSpace ℝ (Fock α) := InnerProductSpace.rclikeToRe
   intro r η hη
   have hc : semicircular i η=(r:ℂ) • η := by
     exact hη.trans (by
-      apply Subtype.ext
+      apply lp.ext
       funext w
       change r • η w=(r:ℂ)*η w
       exact Complex.real_smul)

@@ -77,7 +77,7 @@ lemma spectralRadius_holomorphicEval_lt_one {U : Set ℂ} (hU : IsOpen U)
   apply spectrum.spectralRadius_lt_of_forall_lt
   intro z hz
   obtain ⟨w,hw,rfl⟩ := spectrum_holomorphicEval_subset A hU hKU hf hz
-  exact hfK w hw
+  exact ENNReal.coe_lt_coe.mpr (NNReal.coe_lt_coe.mp (by simpa using hfK w hw))
 
 lemma holomorphicEval_polynomial_comp {U : Set ℂ} (hU : IsOpen U)
     (hKU : numericalClosure A ⊆ U) {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f U)

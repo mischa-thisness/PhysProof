@@ -361,6 +361,31 @@ variable {𝕜 H H' : Type*} [RCLike 𝕜]
   [NormedAddCommGroup H] [InnerProductSpace 𝕜 H]
   [NormedAddCommGroup H'] [InnerProductSpace 𝕜 H']
 
+abbrev unitaryConj (U : H ≃ₗᵢ[𝕜] H') (T : H →ₗ.[𝕜] H) : H' →ₗ.[𝕜] H' :=
+  T.conj U.toLinearEquiv
+
+theorem mem_unitaryConj_domain_iff {U : H ≃ₗᵢ[𝕜] H'} {A : H →ₗ.[𝕜] H} {x : H'} :
+    x ∈ (unitaryConj U A).domain ↔ U.symm x ∈ A.domain :=
+  mem_conj_domain_iff
+
+theorem map_mem_unitaryConj_domain (U : H ≃ₗᵢ[𝕜] H') (A : H →ₗ.[𝕜] H) (x : A.domain) :
+    U x ∈ (unitaryConj U A).domain :=
+  map_mem_conj_domain x
+
+theorem unitaryConj_apply (U : H ≃ₗᵢ[𝕜] H') (A : H →ₗ.[𝕜] H) (x : (unitaryConj U A).domain) :
+    unitaryConj U A x =
+      U (A ⟨U.symm (x : H'), (mem_unitaryConj_domain_iff (U := U) (A := A)).mp x.2⟩) :=
+  conj_apply x
+
+theorem unitaryConj_apply_map (U : H ≃ₗᵢ[𝕜] H') (A : H →ₗ.[𝕜] H) (x : A.domain)
+    {h : U x ∈ (unitaryConj U A).domain} :
+    unitaryConj U A ⟨U x, h⟩ = U (A x) :=
+  conj_apply_map x
+
+theorem dense_unitaryConj_domain (U : H ≃ₗᵢ[𝕜] H') (A : H →ₗ.[𝕜] H)
+    (hA : Dense (A.domain : Set H)) : Dense ((unitaryConj U A).domain : Set H') :=
+  (dense_conj_domain_iff (A := A) (e := U.toContinuousLinearEquiv)).mpr hA
+
 @[simp]
 theorem unitaryConj_symm_unitaryConj (U : H ≃ₗᵢ[𝕜] H') (T : H →ₗ.[𝕜] H) :
     unitaryConj U.symm (unitaryConj U T) = T := by
@@ -477,6 +502,10 @@ theorem isNonnegative_unitaryConj_iff (U : H ≃ₗᵢ[𝕜] H') (T : H →ₗ.[
 section Complete
 
 variable [CompleteSpace H] [CompleteSpace H']
+
+theorem isSelfAdjoint_unitaryConj {U : H ≃ₗᵢ[𝕜] H'} {A : H →ₗ.[𝕜] H} (hA : IsSelfAdjoint A) :
+    IsSelfAdjoint (unitaryConj U A) :=
+  hA.conj U
 
 @[simp]
 theorem isSelfAdjoint_unitaryConj_iff (U : H ≃ₗᵢ[𝕜] H') (A : H →ₗ.[𝕜] H) :
@@ -688,11 +717,6 @@ variable {𝕜 H : Type*} [RCLike 𝕜] [NormedAddCommGroup H] [InnerProductSpac
 
 theorem isNonnegative_zero : (0 : H →ₗ.[𝕜] H).IsNonnegative := fun _ ↦ by
   simp only [zero_mul, zero_apply, inner_zero_right, _root_.map_zero, le_refl]
-
-theorem isSelfAdjoint_zero [CompleteSpace H] : IsSelfAdjoint (0 : H →ₗ.[𝕜] H) := by
-  have h0 : ((0 : H →L[𝕜] H) : H →ₗ[𝕜] H).toPMap ⊤ = (0 : H →ₗ.[𝕜] H) :=
-    LinearPMap.ext rfl fun _ _ _ ↦ rfl
-  rw [← h0]; exact isSelfAdjoint_toPMap_top (by simp [IsSelfAdjoint])
 
 theorem isEssentiallySelfAdjoint_zero [CompleteSpace H] :
     (0 : H →ₗ.[𝕜] H).IsEssentiallySelfAdjoint := isSelfAdjoint_zero.isEssentiallySelfAdjoint

@@ -17,10 +17,10 @@ namespace CrouzeixHilbert.Boundary
 
 local instance : Fact (0 < (1 : ℝ)) := ⟨by norm_num⟩
 
-def circleCoordinate : C(CircleSpace, ℂ) := fourier 1
+def circleCoordinate : C(CircleSpace, ℂ) := AddCircle.fourier 1
 
 @[simp] lemma norm_circleCoordinate (t : CircleSpace) : ‖circleCoordinate t‖ = 1 := by
-  rw [circleCoordinate, fourier_apply, Circle.norm_coe]
+  rw [circleCoordinate, AddCircle.fourier_apply, Circle.norm_coe]
 
 lemma circleCoordinate_ne_zero (t : CircleSpace) : circleCoordinate t ≠ 0 :=
   norm_ne_zero_iff.mp (by rw [norm_circleCoordinate]; exact one_ne_zero)
@@ -29,15 +29,15 @@ lemma circleCoordinate_injective : Function.Injective circleCoordinate := by
   intro x y h
   apply AddCircle.injective_toCircle (T := 1) one_ne_zero
   apply Subtype.coe_injective
-  simpa only [circleCoordinate, fourier_one] using h
+  simpa only [circleCoordinate, AddCircle.fourier_one] using h
 
 @[simp] lemma circleCoordinate_neg (t : CircleSpace) :
     circleCoordinate (-t) = (circleCoordinate t)⁻¹ := by
-  simp only [circleCoordinate, fourier_one, AddCircle.toCircle_neg, Circle.coe_inv]
+  simp only [circleCoordinate, AddCircle.fourier_one, AddCircle.toCircle_neg, Circle.coe_inv]
 
 lemma circleCoordinate_coe (x : ℝ) :
     circleCoordinate (x : CircleSpace) = circleMap 0 1 (2 * Real.pi * x) := by
-  rw [circleCoordinate, fourier_coe_apply]
+  rw [circleCoordinate, AddCircle.fourier_coe_apply]
   simp only [Int.cast_one, mul_one, ofReal_one, div_one, circleMap, ofReal_mul,
     ofReal_ofNat, zero_add, one_mul]
   congr 1

@@ -195,13 +195,13 @@ lemma small_support_layer_bound {N : ℕ} (V : Operator N) (hV : V ∈ unitary (
     ‖M.high r*conjugate (V*reflectionMatrix R*localMatrix L) A.zero*M.zero‖ ≤
       (9:ℝ)^A.support.card*(3*δ) := by
   have hc : ∀ D : Count N, ‖conjugate V D.zero‖ ≤ 1 := fun D =>
-    IsStarProjection.norm_le _ (conjugate_projection hV D.zero_projection)
+    (conjugate_projection hV D.zero_projection).norm_le
   have htriple : ∀ X Y Z : Count N,
       ‖M.high r*conjugate V X.zero*conjugate V Y.zero*conjugate V Z.zero*M.zero‖ ≤ 3*δ := by
     intro X Y Z
     exact three_factor_transition _ _ (M.high r₁) (M.high r₂) _ _ _
-      (IsStarProjection.norm_le _ (M.high_projection r)) (IsStarProjection.norm_le _ M.zero_projection)
-      (IsStarProjection.norm_le _ (M.low_projection r₁)) (hc X) (hc Y) (hc Z) (h₁ Z) (h₂ Y) (h₃ X)
+      (M.high_projection r).norm_le M.zero_projection.norm_le
+      (M.low_projection r₁).norm_le (hc X) (hc Y) (hc Z) (h₁ Z) (h₂ Y) (h₃ X)
   have hbound := reflection_transition_bound (R.active (A.rotate L)) V (M.high r) M.zero
     (A.rotate L) hV (3*δ) (fun X Y => htriple X (A.rotate L) Y)
   have hlen : (R.active (A.rotate L)).gates.length ≤ A.support.card := R.active_length (A.rotate L)

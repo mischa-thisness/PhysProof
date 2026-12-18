@@ -30,24 +30,24 @@ def extend (K : Submodule ℝ E) : (K ≃ₗᵢ[ℝ] K) →* (E ≃ₗᵢ[ℝ] E
     rfl
 
 theorem extend_apply (K : Submodule ℝ E) (f : K ≃ₗᵢ[ℝ] K) (x : E) :
-    extend K f x = (f (K.orthogonalProjection x) : E) +
-      (Kᗮ.orthogonalProjection x : E) := by
+    extend K f x = (f (K.orthogonalProjectionOnto x) : E) +
+      (Kᗮ.orthogonalProjectionOnto x : E) := by
   simp [extend, Submodule.orthogonalDecomposition_apply,
-    LinearIsometryEquiv.withLpProdCongr_apply]
+    LinearIsometryEquiv.withLpProdCongr_apply, Submodule.orthogonalProjectionOnto_orthogonal]
 
 @[simp] theorem extend_apply_mem (K : Submodule ℝ E) (f : K ≃ₗᵢ[ℝ] K) (x : K) :
     extend K f x = (f x : E) := by
   rw [extend_apply]
-  simp [Submodule.orthogonalProjection_mem_subspace_eq_self,
-    Submodule.orthogonalProjection_mem_subspace_orthogonalComplement_eq_zero]
+  simp [Submodule.orthogonalProjectionOnto_mem_subspace_eq_self,
+    Submodule.orthogonalProjectionOnto_apply_of_mem_orthogonal]
 
 theorem extend_apply_orthogonal (K : Submodule ℝ E) (f : K ≃ₗᵢ[ℝ] K)
     (x : E) (hx : x ∈ Kᗮ) : extend K f x = x := by
   rw [extend_apply]
-  have hk : K.orthogonalProjection x = 0 :=
-    Submodule.orthogonalProjection_mem_subspace_orthogonalComplement_eq_zero hx
-  have ho : Kᗮ.orthogonalProjection x = ⟨x, hx⟩ :=
-    Submodule.orthogonalProjection_mem_subspace_eq_self ⟨x, hx⟩
+  have hk : K.orthogonalProjectionOnto x = 0 :=
+    Submodule.orthogonalProjectionOnto_apply_of_mem_orthogonal hx
+  have ho : Kᗮ.orthogonalProjectionOnto x = ⟨x, hx⟩ :=
+    Submodule.orthogonalProjectionOnto_mem_subspace_eq_self ⟨x, hx⟩
   rw [hk, ho]
   simp
 
@@ -106,7 +106,7 @@ theorem exists_extend_iff (K : Submodule ℝ E) (g : E ≃ₗᵢ[ℝ] E) :
 
 theorem det_extend (K : Submodule ℝ E) (f : K ≃ₗᵢ[ℝ] K) :
     LinearMap.det (extend K f).toLinearMap = LinearMap.det f.toLinearMap := by
-  let e := K.prodEquivOfIsCompl Kᗮ K.isCompl_orthogonal_of_hasOrthogonalProjection
+  let e := K.prodEquivOfIsCompl Kᗮ K.isCompl_orthogonal
   have hmap : (extend K f).toLinearMap =
       e.toLinearMap ∘ₗ (f.toLinearMap.prodMap (LinearMap.id : Kᗮ →ₗ[ℝ] Kᗮ)) ∘ₗ
         e.symm.toLinearMap := by

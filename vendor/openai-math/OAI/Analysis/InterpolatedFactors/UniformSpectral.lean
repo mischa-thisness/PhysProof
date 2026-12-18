@@ -264,7 +264,7 @@ theorem oldBaseOp_noAtoms (u v : ℝ) (hv : 0<v) (hvu : v<u) :
   have he : oldBaseOp u v (0:ℕ) 1 η=(r:ℂ) • η := by
     exact hη.trans (by
       apply Subtype.ext
-      apply Subtype.ext
+      apply lp.ext
       funext w
       change r • (η:H ℕ) w=(r:ℂ)*(η:H ℕ) w
       exact Complex.real_smul)

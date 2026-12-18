@@ -32,7 +32,7 @@ def IsPartial (U : Operator E) : Prop := U*star U*U=U
   simpa only [IsPartial,star_mul,star_star,mul_assoc] using hs
 
  theorem partial_norm_le {U : Operator E} (h : IsPartial U) : ‖U‖ ≤ 1 := by
-  have hn := (initial_projection h).norm_le (star U*U)
+  have hn := (initial_projection h).norm_le
   rw [CStarRing.norm_star_mul_self] at hn
   nlinarith [norm_nonneg U]
 

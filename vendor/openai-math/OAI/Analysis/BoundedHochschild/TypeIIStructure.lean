@@ -52,17 +52,17 @@ lemma central_annihilator_chain (p : M) (c : Set M) (hc : IsChain (· ≤ ·) c)
   have htrace : (τ s).re=sSup T := by
     have htd := trace_predual_tendsto e τ hτ
       (predual_tendsto_of_preGNS e τ L hτ hfaith 1
-        (fun n => (hs _ (ha n)).1.1.norm_le _) ht)
+        (fun n => (hs _ (ha n)).1.1.norm_le) ht)
     apply tendsto_nhds_unique (Complex.continuous_re.tendsto _ |>.comp htd)
     simpa only [Function.comp_def,hav] using hvt
   refine ⟨s,⟨hsp,?_⟩,?_,?_⟩
   · intro b
     apply GNSTendsto.unique τ hfaith
-      (ht.mul τ htr (GNSTendsto.const τ b atTop) 1 (fun n => (hs _ (ha n)).1.1.norm_le _))
+      (ht.mul τ htr (GNSTendsto.const τ b atTop) 1 (fun n => (hs _ (ha n)).1.1.norm_le))
     have hh := (GNSTendsto.const τ b atTop).mul τ htr ht ‖b‖ (fun _ => le_rfl)
     simpa only [(hs _ (ha _)).1.2 b |>.eq] using hh
   · apply GNSTendsto.unique τ hfaith
-      (ht.mul τ htr (GNSTendsto.const τ p atTop) 1 (fun n => (hs _ (ha n)).1.1.norm_le _))
+      (ht.mul τ htr (GNSTendsto.const τ p atTop) 1 (fun n => (hs _ (ha n)).1.1.norm_le))
     simpa only [(hs _ (ha _)).2] using GNSTendsto.const τ (0:M) atTop
   · intro q hq
     by_cases hex : ∃ n, q ≤ a n

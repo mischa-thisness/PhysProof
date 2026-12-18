@@ -40,7 +40,7 @@ theorem rowRemainder_tendsto_zero {M : VonNeumannAlgebra H}
   have he (n : ℕ) : ‖((rowRemainder (initialRow r n) : Algebra M) : H →L[ℂ] H) ξ‖ ^ 2 =
       (inner ℂ ξ ξ).re - (inner ℂ ξ (((rowSquare (initialRow r n) : Algebra M) : H →L[ℂ] H) ξ)).re := by
     rw [rowRemainder_apply_norm_sq _ (hr n)]
-    simp
+    simp [inner_sub_right]
   have hi := Complex.continuous_re.continuousAt.tendsto.comp (ht ξ ξ)
   have hc : Tendsto (fun _ : ℕ => (inner ℂ ξ ξ).re) atTop (𝓝 (inner ℂ ξ ξ).re) :=
     tendsto_const_nhds

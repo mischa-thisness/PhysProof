@@ -74,7 +74,7 @@ theorem satTrialEvaluation_dense (a : ℚ) (ha : 0 < a) (b : ℕ) (hb : 0 < b)
   have he : exponentCheck ms = true := (exponentCheck_iff ms).mpr hm'
   have hd : trialDataValid data = true := (trialDataValid_iff data).mpr ⟨ha,hb,he⟩
   have hrate : trialDensityNN data = aNN := by
-    apply Subtype.ext
+    apply NNReal.coe_injective
     simp only [trialDensityNN, data, aNN, max_eq_right ha.le]
   refine ⟨Encodable.encode data, ?_, ?_, ?_, ?_⟩
   · simpa only [satTrialEvaluation, decodeTrial_encode] using hd

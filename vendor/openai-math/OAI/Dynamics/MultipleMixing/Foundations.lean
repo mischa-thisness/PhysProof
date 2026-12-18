@@ -2,6 +2,7 @@ module
 public import Mathlib.NumberTheory.MahlerMeasure
 
 public import OAI.Compat.MathlibBase
+public import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
 
 @[expose] public section
 
@@ -1337,7 +1338,7 @@ theorem polynomial_cancellation
     have hq := MemLp.of_bound (p := 2) (hχ.measurable l) 1
       ((hχ.modulus l).mono (fun _ h => h.le))
     have hm := mixing_integral_coupling t ht atTop x hx hmix hF hF0 hq
-    simpa only [hl, norm_zero] using hm.norm.cesaro
+    simpa only [hl, norm_zero] using Filter.Tendsto.cesaro hm.norm
   | succ d ih =>
     choose ω hω hw using fun m =>
       exists_aligning_phase (∫ y, F (t m (x y)) * conj (χ (P m) y) ∂η)

@@ -37,7 +37,7 @@ variable [PartialOrder A] [StarOrderedRing A]
 local instance : NonUnitalContinuousFunctionalCalculus ℝ A IsSelfAdjoint :=
   IsSelfAdjoint.instNonUnitalContinuousFunctionalCalculus
 
-local instance : NonnegSpectrumClass ℝ A := CStarAlgebra.instNonnegSpectrumClass
+local instance : NonnegSpectrumClass ℝ A := inferInstance
 
 /-- The two-by-two symmetry associated to a selfadjoint contraction. -/
 def selfAdjointSymmetryDilation (a : A) : Mat A :=

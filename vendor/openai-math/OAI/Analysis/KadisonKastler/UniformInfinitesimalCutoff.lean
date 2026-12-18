@@ -63,7 +63,7 @@ theorem uniform_typeIII_infinitesimal_cutoff
   let T : VaryingBoundedSequence (fun j => (P j).H →L[ℂ] (P j).H) :=
     ⟨t, memℓp_infty ⟨2, by rintro _ ⟨j, rfl⟩; exact hnorm j⟩⟩
   have hT : IsSelfAdjoint T := by
-    apply Subtype.ext
+    apply lp.ext
     funext j
     exact (hself j).star_eq
   let ω : Ultrafilter ℕ := Ultrafilter.of atTop

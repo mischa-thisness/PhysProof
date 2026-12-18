@@ -93,7 +93,7 @@ lemma martingale_L2_orthogonal (hm : Martingale f ℱ μ) (h2 : ∀ n, MemLp (f 
       (h2 k).toLp (f k) := by
     apply Lp.ext
     exact ((h2 n).condExpL2_ae_eq_condExp (𝕜 := ℝ) (ℱ.le k)).trans
-      ((hm.2 k n hkn).trans (h2 k).coeFn_toLp.symm)
+      ((hm.2 hkn).trans (h2 k).coeFn_toLp.symm)
   have hinner := inner_condExpL2_eq_inner_fun (𝕜 := ℝ) (ℱ.le k) ((h2 n).toLp (f n))
     ((h2 k).toLp (f k))
     (((hm.stronglyMeasurable k).aestronglyMeasurable).congr (h2 k).coeFn_toLp.symm)

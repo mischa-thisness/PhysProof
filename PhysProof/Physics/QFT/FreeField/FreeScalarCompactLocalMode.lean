@@ -153,7 +153,7 @@ theorem local_observable_control (m : ℝ) (hm : 0 < m) :
     exact sq_pos_of_pos (norm_pos_iff.mpr hne)
   · intro d hd
     apply hoff
-    rw [hd, ContinuousLinearMap.smul_apply, ContinuousLinearMap.id_apply]
+    rw [hd, _root_.smul_apply, ContinuousLinearMap.id_apply]
     exact (inner_smul_right _ _ _).trans (by rw [h0, mul_zero])
 
 example : massShellRestriction 1 (by norm_num) (test (massShellEmbed 1 (by norm_num) 0)) ≠ 0 :=

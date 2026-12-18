@@ -247,7 +247,7 @@ theorem leftMaurerCartanForm_units_apply (g : C^∞⟮IB, B; 𝓘(ℝ, R), Rˣ�
     funext fun y ↦ by simp [u]
   have hchainL : mvfderiv 𝓘(ℝ, R) (Units.val : Rˣ → R) (u b) (mfderiv IB 𝓘(ℝ, R) u b v) =
       mfderiv IB 𝓘(ℝ, R) ((Units.val : Rˣ → R) ∘ u) b v :=
-    (mvfderiv_apply_eq_mfderiv_apply (Units.val : Rˣ → R) (u b) _).trans
+    (mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply (Units.val : Rˣ → R) (u b) _).trans
       (mfderiv_comp_apply_of_eq b
         ((Units.contMDiff_val (𝕜 := ℝ) (R := R) (n := ∞)).mdifferentiable (by simp) (u b))
         hu rfl v).symm
@@ -258,7 +258,7 @@ theorem leftMaurerCartanForm_units_apply (g : C^∞⟮IB, B; 𝓘(ℝ, R), Rˣ�
   refine h1.symm.trans (hchainL.trans ((congrArg (fun f ↦ mfderiv IB 𝓘(ℝ, R) f b v) hcomp).trans
     (hmul_comp.trans ?_)))
   rw [ContinuousLinearMap.mfderiv_eq,
-    mvfderiv_apply_eq_mfderiv_apply (fun y ↦ (g y : R)) b v]
+    mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply (fun y ↦ (g y : R)) b v]
   exact ContinuousLinearMap.mul_apply' ℝ R ((g b)⁻¹ : Rˣ).val _
 
 theorem AdjointLieFiber.val_gsmul_units (g : Rˣ) (x : AdjointLieFiber 𝓘(ℝ, R) Rˣ) :
@@ -283,7 +283,7 @@ variable {EB HB B EG HG : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [T
 structure SmoothGaugeGroup where
   toGaugeGroup : _root_.Bundle.PrincipalBundle.GaugeGroup G P
   contMDiff_toFun' : ContMDiff (IB.prod IG) (IB.prod IG) ∞
-    (ManifoldTotalSpace.fiberwiseMap (F := G) fun b ↦ toGaugeGroup.equivAt b)
+    (ManifoldTotalSpace.fiberwiseMap (F := G) (F' := G) fun b ↦ toGaugeGroup.equivAt b)
 
 variable {IB IG G P}
 
@@ -400,7 +400,7 @@ variable (IB IG G P)
 omit [IsManifold IB ∞ B] [Group G] [LieGroup IG ∞ G] [TauCeti.PrincipalBundle G P]
   [ContMDiffFiberBundle ∞ G P IB IG] in
 private theorem continuous_fiberwiseMap_of_contMDiff {f : ∀ b, P b → P b}
-    (hf : ContMDiff (IB.prod IG) (IB.prod IG) ∞ (ManifoldTotalSpace.fiberwiseMap (F := G) f)) :
+    (hf : ContMDiff (IB.prod IG) (IB.prod IG) ∞ (ManifoldTotalSpace.fiberwiseMap (F := G) (F' := G) f)) :
     Continuous fun x : TotalSpace G P ↦ (⟨x.proj, f x.proj x.2⟩ : TotalSpace G P) :=
   ((ManifoldTotalSpace.homeomorph G P).symm.continuous.comp
     (hf.continuous.comp (ManifoldTotalSpace.homeomorph G P).continuous)).congr fun x ↦ by
@@ -410,7 +410,7 @@ private theorem continuous_fiberwiseMap_of_contMDiff {f : ∀ b, P b → P b}
 omit [IsManifold IB ∞ B] [ContMDiffFiberBundle ∞ G P IB IG] in
 private theorem contMDiff_fiberwiseMap_const_op_smul (z : G) :
     ContMDiff (IB.prod IG) (IB.prod IG) ∞
-      (ManifoldTotalSpace.fiberwiseMap (F := G) (E := P) (E' := P) fun _ p ↦ op z • p) := by
+      (ManifoldTotalSpace.fiberwiseMap (F := G) (F' := G) (E := P) (E' := P) fun _ p ↦ op z • p) := by
   refine ((TauCeti.PrincipalBundle.contMDiff_op_smul (IB := IB) (IG := IG) (G := G) (P := P)).comp
     (contMDiff_id.prodMk (contMDiff_const (c := z)))).congr fun x ↦ ?_
   obtain ⟨⟨b, p⟩, rfl⟩ := (ManifoldTotalSpace.homeomorph G P).surjective x
@@ -421,7 +421,7 @@ omit [IsManifold IB ∞ B] [ContMDiffFiberBundle ∞ G P IB IG] in
 private theorem contMDiff_fiberwise_section_mul (σ : ∀ b, P b)
     (hσ : ContMDiff IB (IB.prod IG) ∞ (fun b ↦ ManifoldTotalSpace.homeomorph G P ⟨b, σ b⟩))
     (g : C^∞⟮IB, B; IG, G⟯) : ContMDiff (IB.prod IG) (IB.prod IG) ∞
-      (ManifoldTotalSpace.fiberwiseMap (F := G) (E := P) (E' := P)
+      (ManifoldTotalSpace.fiberwiseMap (F := G) (F' := G) (E := P) (E' := P)
         fun b p ↦ op (g b * TauCeti.PrincipalBundle.division G (σ b) p) • σ b) := by
   have hid : ContMDiff (IB.prod IG) (IB.prod IG) ∞ (fun x : ManifoldTotalSpace G P ↦
       ManifoldTotalSpace.homeomorph G P ⟨((ManifoldTotalSpace.homeomorph G P).symm x).proj,
@@ -518,7 +518,7 @@ def centralGlobalGaugeHom : Subgroup.center G →* SmoothGaugeGroup IB IG G P wh
           change op z.1 • (op g • p) = op g • (op z.1 • p)
           rw [← mul_smul, ← mul_smul, ← op_mul, ← op_mul, Subgroup.mem_center_iff.mp z.2 g]⟩
       contMDiff_toFun' := hcont }
-  map_one' := by ext b p; simp
+  map_one' := by ext b p; change op (1 : G) • p = p; simp
   map_mul' z₁ z₂ := by
     ext b p; rw [SmoothGaugeGroup.mul_equivAt]
     change op (z₁.1 * z₂.1) • p = op z₁.1 • (op z₂.1 • p)
@@ -881,8 +881,10 @@ theorem connection_sub_mem_horizontalAdForms (A A' : PrincipalConnection IB IG G
       funext fun j ↦ by fin_cases j; exact hξ, A.vertical_eval, A'.vertical_eval, sub_self]
   · change TauCeti.mpullback (IB.prod IG) (IB.prod IG) (fun y ↦ op h • y)
         (A.toForm.1 - A'.toForm.1) x v = h⁻¹ • (A.toForm.1 x v - A'.toForm.1 x v)
-    rw [TauCeti.mpullback_sub, Pi.sub_apply, ContinuousAlternatingMap.sub_apply,
-      A.right_equivariant h x v, A'.right_equivariant h x v, smul_sub]
+    have hA := A.right_equivariant h x v
+    have hA' := A'.right_equivariant h x v
+    simp only [TauCeti.mpullback_apply, Pi.sub_apply, ContinuousAlternatingMap.sub_apply] at hA hA' ⊢
+    rw [hA, hA', smul_sub]
 
 omit [FiniteDimensional ℝ EG] in
 theorem isPrincipalConnection_add_horizontalAdForm (A : PrincipalConnection IB IG G P)
@@ -893,8 +895,10 @@ theorem isPrincipalConnection_add_horizontalAdForm (A : PrincipalConnection IB I
   rw [isPrincipalConnection_def, isRightEquivariantForm_def]; refine ⟨fun h x v ↦ ?_, fun x ξ ↦ ?_⟩
   · change TauCeti.mpullback (IB.prod IG) (IB.prod IG) (fun y ↦ op h • y)
         (A.toForm.1 + η.1.1) x v = h⁻¹ • (A.toForm.1 x v + η.1.1 x v)
-    rw [TauCeti.mpullback_add, Pi.add_apply, ContinuousAlternatingMap.add_apply,
-      A.right_equivariant h x v, hη_eq h x v, smul_add]
+    have hA := A.right_equivariant h x v
+    have hη := hη_eq h x v
+    simp only [TauCeti.mpullback_apply, Pi.add_apply, ContinuousAlternatingMap.add_apply] at hA hη ⊢
+    rw [hA, hη, smul_add]
   · change A.toForm.1 x _ + η.1.1 x _ = ⟨ξ⟩
     rw [A.vertical_eval, hη_hor x _ ⟨0, isVerticalTangent_fundamental x ξ⟩, add_zero]
 
@@ -1190,7 +1194,7 @@ private theorem curvatureForm_apply_fundamental [CompleteSpace EB]
   let φ : ManifoldTotalSpace G P → AdjointLieFiber IG G := fun y ↦ A.toForm.1 y ![W y]
   have hd1 : HasDerivAt (fun t : ℝ ↦ φ (op (mulInvariantExp (t • ξ)) • x))
       (mvfderiv (IB.prod IG) φ x (TauCeti.rightFundamentalVectorField (IB.prod IG) ξ x)) 0 := by
-    rw [mvfderiv_apply_eq_mfderiv_apply φ x]
+    rw [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply φ x]
     have hφ_diff : MDifferentiableAt (IB.prod IG) 𝓘(ℝ, AdjointLieFiber IG G) φ x :=
       (A.toForm.mdifferentiableAt_apply_vectorField (V := ![W]) (x := x) fun i ↦ by
         fin_cases i; exact hW_smooth.mdifferentiableAt (by simp)).congr_of_eventuallyEq

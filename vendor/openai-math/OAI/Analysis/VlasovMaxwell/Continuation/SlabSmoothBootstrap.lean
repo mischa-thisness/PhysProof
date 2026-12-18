@@ -46,7 +46,7 @@ lemma contDiffOn_assembleDerivative {W X : Type*} [NormedAddCommGroup W] [Normed
     {G : X → W} {D : X → (U →L[ℝ] W)} (hG : ContDiffOn ℝ n G S) (hD : ContDiffOn ℝ n D S) :
     ContDiffOn ℝ n (fun p => assembleDerivative (G p) (D p)) S := by
   let A : W →L[ℝ] ((ℝ × U) →L[ℝ] W) :=
-    ContinuousLinearMap.smulRightL ℝ (ℝ × U) W (ContinuousLinearMap.fst ℝ ℝ U)
+    ContinuousLinearMap.smulRightL ℝ ℝ ℝ (ℝ × U) W (ContinuousLinearMap.fst ℝ ℝ U)
   exact (A.contDiff.comp_contDiffOn hG).add (hD.clm_comp contDiffOn_const)
 
 lemma spatialJetRegular_succ {W : Type u} [NormedAddCommGroup W] [NormedSpace ℝ W] [CompleteSpace W]

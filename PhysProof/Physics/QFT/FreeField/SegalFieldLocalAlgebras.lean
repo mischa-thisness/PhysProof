@@ -128,7 +128,7 @@ theorem segalUnitaryGroup_nonscalar_control (f : h) (hf : f ≠ 0) :
         c • ContinuousLinearMap.id ℂ (BoseFockSpace h) := by
   obtain ⟨t, ht0, ht, hk⟩ := segalUnitaryGroup_offDiagonal_control f hf
   refine ⟨t, ht0, ht, fun c he => hk ?_⟩
-  rw [he, ContinuousLinearMap.smul_apply, ContinuousLinearMap.id_apply]
+  rw [he, _root_.smul_apply, ContinuousLinearMap.id_apply]
   exact (inner_smul_right (𝕜 := ℂ) (E := BoseFockSpace h) _ _ _).trans
     ((congrArg (c * ·) (segalField_vacuum_inner_zero f)).trans (mul_zero c))
 

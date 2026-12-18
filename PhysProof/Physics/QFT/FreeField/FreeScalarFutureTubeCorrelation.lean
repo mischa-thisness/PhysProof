@@ -122,7 +122,7 @@ def phaseForm (q : MinkowskiSpace) : ComplexSpacetime →L[ℂ] ℂ :=
 
 theorem phaseForm_apply (q : MinkowskiSpace) (h : ComplexSpacetime) :
     phaseForm q h = Complex.I * ∑ i, (q i : ℂ) * h i := by
-  simp only [phaseForm, ContinuousLinearMap.smul_apply, ContinuousLinearMap.sum_apply,
+  simp only [phaseForm, _root_.smul_apply, _root_.sum_apply,
     ContinuousLinearMap.proj_apply, smul_eq_mul]
 
 theorem continuous_phaseForm : Continuous phaseForm := by

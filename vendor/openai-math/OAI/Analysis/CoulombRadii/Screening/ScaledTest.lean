@@ -19,9 +19,8 @@ open NeutralAtom (dirPartial coordinateLaplacian axis)
 lemma dirPartial_scaled {f : Space → ℝ} (hf : Differentiable ℝ f) (c : ℝ) (y x v : Space) :
     dirPartial (fun z => f (c • (z-y))) v x = c*dirPartial f v (c • (x-y)) := by
   have ht : HasFDerivAt (fun z : Space => c • (z-y))
-      (c • ContinuousLinearMap.id ℝ Space) x := by
-    convert ((hasFDerivAt_id x).sub_const y).const_smul c using 1
-    rfl
+      (c • ContinuousLinearMap.id ℝ Space) x :=
+    ((hasFDerivAt_id x).sub_const y).const_smul c
   have h := ((hf (c • (x-y))).hasFDerivAt.comp x ht).fderiv
   simp only [Function.comp_def] at h
   unfold dirPartial

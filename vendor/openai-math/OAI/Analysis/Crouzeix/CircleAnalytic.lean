@@ -42,13 +42,17 @@ lemma differentiableOn_parameter_circleIntegral {E : Type*} [NormedAddCommGroup 
 
 @[simp] lemma circleCoordinate_pow (n : ℕ) (t : CircleSpace) :
     (circleCoordinate t)^n = fourier (n : ℤ) t := by
+  change (circleCoordinate t) ^ n = AddCircle.fourier (n : ℤ) t
   induction n with
   | zero => simp
-  | succ n ih => rw [pow_succ, ih, Nat.cast_add, Nat.cast_one, fourier_add]; rfl
+  | succ n ih => rw [pow_succ, ih, Nat.cast_add, Nat.cast_one, AddCircle.fourier_add]; rfl
 
 @[simp] lemma circleCoordinate_inverse_pow (n : ℕ) (t : CircleSpace) :
     ((circleCoordinate t)⁻¹)^n = fourier (-(n : ℤ)) t := by
-  rw [Complex.inv_eq_conj (norm_circleCoordinate t), ← map_pow, circleCoordinate_pow, fourier_neg]
+  change ((circleCoordinate t)⁻¹) ^ n = AddCircle.fourier (-(n : ℤ)) t
+  rw [Complex.inv_eq_conj (norm_circleCoordinate t), ← map_pow, circleCoordinate_pow]
+  change (starRingEnd ℂ) (AddCircle.fourier (n : ℤ) t) = AddCircle.fourier (-(n : ℤ)) t
+  rw [AddCircle.fourier_neg]
 
 lemma fourierCoeff_inverse_holomorphic {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℂ E] [CompleteSpace E] {f : ℂ → E}

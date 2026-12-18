@@ -77,7 +77,7 @@ lemma Count.backward_finite {N : ℕ} (M D : Count N) (U : Operator N) (hU : U �
   let X := conjugate U (D.polynomial p)
   let W := conjugate U (D.high b)
   have hQ : IsStarProjection Q := conjugate_projection hU D.zero_projection
-  have hQn : ‖Q‖ ≤ 1 := IsStarProjection.norm_le _ hQ
+  have hQn : ‖Q‖ ≤ 1 := hQ.norm_le
   have hXn : ‖X‖ ≤ B := by
     change ‖U*D.polynomial p*star U‖ ≤ B
     rw [norm_unitary_conjugate hU]
@@ -100,7 +100,7 @@ lemma Count.backward_finite {N : ℕ} (M D : Count N) (U : Operator N) (hU : U �
     rw [norm_unitary_conjugate hU]
     exact ht
   have herr : ‖(Q-X)*M.zero*Q‖ ≤ E+(1+B)*T := by
-    apply (norm_split_bound (Q-X) W M.zero Q (IsStarProjection.norm_le _ M.zero_projection) hQn).trans
+    apply (norm_split_bound (Q-X) W M.zero Q M.zero_projection.norm_le hQn).trans
     exact add_le_add hlow (mul_le_mul hn htail (norm_nonneg _) ((norm_nonneg _).trans hn))
   have hsquare := projection_transition_square (M.high r) M.zero Q X
     (M.high_projection r) M.zero_projection hQ

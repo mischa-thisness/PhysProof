@@ -95,7 +95,7 @@ theorem gaussian_increment_law_of_local_characteristic_nnreal
     s.property (show (s : ℝ) ≤ t from hst)
   have hv : (⟨(t : ℝ) - s, sub_nonneg.mpr (show (s : ℝ) ≤ t from hst)⟩ : ℝ≥0) =
       t - s := by
-    apply Subtype.ext
+    apply NNReal.coe_injective
     exact (NNReal.coe_sub hst).symm
   have hscoe : ((s : ℝ).toNNReal) = s := Real.toNNReal_coe
   have htcoe : ((t : ℝ).toNNReal) = t := Real.toNNReal_coe

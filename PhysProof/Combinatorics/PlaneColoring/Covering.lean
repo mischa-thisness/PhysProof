@@ -7,7 +7,7 @@ See LICENSES/Apache-2.0.txt.
 -/
 
 import Mathlib.Analysis.RCLike.Basic
-import Mathlib.Data.Real.StarOrdered
+import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Tactic
 
 /-! Plane Coloring: Covering — Formalizes `triangular_lattice_cover`. -/

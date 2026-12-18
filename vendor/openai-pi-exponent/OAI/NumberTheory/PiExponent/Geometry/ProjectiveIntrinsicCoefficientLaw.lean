@@ -76,11 +76,15 @@ attribute [local semireducible] CoordinateData.Sections CoordinateData.chartOpen
 
 theorem intrinsic_polynomial (n : ℕ) (z : σ) :
     (intrinsicData (R := R) (σ := σ)).polynomial n z =
-      ProjectiveO1.globalSectionChartPolynomial (R := R) (σ := σ) n z := rfl
+      ProjectiveO1.globalSectionChartPolynomial (R := R) (σ := σ) n z := by
+  funext b
+  rfl
 
 theorem intrinsic_ringEquiv (z : σ) :
-    (intrinsicData (R := R) (σ := σ)).ringEquiv z =
-      WeightedChartRingEvaluation.ambientRingEquiv (R := R) z := rfl
+    (intrinsicData (R := R) (σ := σ)).ringEquiv z ≍
+      WeightedChartRingEvaluation.ambientRingEquiv (R := R) z := by
+  dsimp only [CoordinateData.ringEquiv, WeightedChartRingEvaluation.ambientRingEquiv]
+  congr 1
 
 attribute [local irreducible] intrinsicData intrinsicBundle
   CoordinateData.Sections CoordinateData.chartOpen CoordinateData.polynomial CoordinateData.ringEquiv

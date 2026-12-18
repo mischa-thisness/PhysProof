@@ -124,7 +124,7 @@ private theorem exists_subgradient {V : Type*} [NormedAddCommGroup V]
       _ = f y + ((-β)⁻¹ • α) (x - y) := by
         congr 1; rw [hp_def]; simp [LinearIsometryEquiv.apply_symm_apply]
       _ = f y + (-β)⁻¹ * α (x - y) := by
-        simp [ContinuousLinearMap.smul_apply]
+        simp [_root_.smul_apply]
       _ = f y + (-β)⁻¹ * (α x - α y) := by
         congr 1; rw [map_sub]
       _ ≤ f x := h_subgrad
@@ -349,7 +349,7 @@ theorem hamilton_eulerLagrange_equiv {Q : Type*} [NormedAddCommGroup Q]
       hD_hasFDeriv.fderiv
     rw [hfderiv_eq] at hD_fderiv_zero
     have h0 := congr_fun (congr_arg DFunLike.coe hD_fderiv_zero) w
-    simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.zero_apply] at h0
+    simp only [_root_.add_apply, _root_.zero_apply] at h0
     linarith
   have p_deriv_bridge : ∀ t : ℝ, ∀ w : Q,
       inner (𝕜 := ℝ) (deriv p t) w =

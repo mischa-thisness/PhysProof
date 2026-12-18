@@ -485,10 +485,13 @@ lemma coefficient_add (f g : SmoothCircleFunction) (n : ℤ) :
     induction t using QuotientAddGroup.induction_on
     rfl
   rw [← fourierCoeff_toContinuousMap,he]
-  change fourierCoeff ((f.toContinuousMap : AddCircle (2*Real.pi) → ℂ)+(g.toContinuousMap : AddCircle (2*Real.pi) → ℂ)) n=_
-  rw [fourierCoeff.add (f.toContinuousMap.continuous.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
+  change AddCircle.fourierCoeff ((f.toContinuousMap : AddCircle (2*Real.pi) → ℂ)+(g.toContinuousMap : AddCircle (2*Real.pi) → ℂ)) n=_
+  rw [AddCircle.fourierCoeff_add (f.toContinuousMap.continuous.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
       (g.toContinuousMap.continuous.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))]
-  simp only [Pi.add_apply,fourierCoeff_toContinuousMap]
+  simp only [Pi.add_apply]
+  change fourierCoeff (f.toContinuousMap : AddCircle (2*Real.pi) → ℂ) n +
+      fourierCoeff (g.toContinuousMap : AddCircle (2*Real.pi) → ℂ) n = _
+  simp only [fourierCoeff_toContinuousMap]
 lemma coefficient_scale (f : SmoothCircleFunction) (c : ℂ) (n : ℤ) :
     (f.scale c).coefficient n=c*f.coefficient n := by
   exact fourierCoeffOn.const_mul f c n period_pos

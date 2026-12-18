@@ -104,9 +104,13 @@ theorem isKolmogorovProcess_of_gaussian_increments
   refine IsKolmogorovProcess.mk_of_secondCountableTopology hXm (fun s t => ?_) (by norm_num)
     (by norm_num)
   have h := lintegral_edist_pow_four_of_increment_law (hX s t)
-  convert! h.le using 1 <;>
-    simp [edist_dist, ENNReal.ofReal_mul,
-      ENNReal.ofReal_pow, dist_nonneg]
+  simp only [show (4 : ℝ) = ((4 : ℕ) : ℝ) by norm_num, ENNReal.rpow_natCast]
+  refine (h.trans ?_).le
+  rw [ENNReal.ofReal_mul (by norm_num), ENNReal.ofReal_pow (NNReal.coe_nonneg _),
+    ENNReal.ofReal_coe_nnreal, ENNReal.ofReal_ofNat]
+  change (3 : ℝ≥0∞) * (nnDist s t : ℝ≥0∞) ^ (2 : ℕ) = _
+  rw [eDist_nnDist]
+  simp only [ENNReal.rpow_two, ENNReal.coe_ofNat]
 
 theorem isAEKolmogorovProcess_of_gaussian_increments
     {T : Type u_7} {Ω : Type u_8} [PseudoMetricSpace T] [MeasurableSpace Ω]

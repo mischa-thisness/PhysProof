@@ -260,12 +260,12 @@ lemma transitive_of_frob41 (π : Equiv.Perm (Fin 20))
 
 lemma swap_of_frob131 (π : Equiv.Perm (Fin 20))
     (h : fixedCount (π ^ 17) = 18) : (π ^ 17).IsSwap := by
-  rw [← Equiv.Perm.card_support_eq_two]
+  rw [← Equiv.Perm.card_supportFinset_eq_two]
   have hcard := Finset.card_filter_add_card_filter_not (s := Finset.univ)
     (p := fun i : Fin 20 => (π ^ 17) i = i)
   change (Finset.univ.filter (fun i => (π ^ 17) i = i)).card = 18 at h
   rw [h] at hcard
-  have hh : 18 + (π ^ 17).support.card = 20 := by simpa [Equiv.Perm.support] using hcard
+  have hh : 18 + (π ^ 17).supportFinset.card = 20 := by simpa [Equiv.Perm.supportFinset] using hcard
   omega
 
 lemma cycle_of_frob139 (π : Equiv.Perm (Fin 20))
@@ -283,7 +283,7 @@ lemma cycle_of_frob139 (π : Equiv.Perm (Fin 20))
       (fun h => hn (orderOf_eq_one_iff.mp h))
   refine ⟨z, (hz' z).mpr rfl, hz', ?_⟩
   apply Equiv.Perm.isCycle_of_prime_order (ho ▸ (by decide : Nat.Prime 19))
-  have hh := (π.support).card_le_univ
+  have hh := (π.supportFinset).card_le_univ
   rw [ho]
   simpa using (lt_of_le_of_lt hh (by decide : Fintype.card (Fin 20) < 2 * 19))
 

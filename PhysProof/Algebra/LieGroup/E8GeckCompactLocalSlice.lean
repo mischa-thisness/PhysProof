@@ -21,15 +21,15 @@ def defect : Operator →L[ℝ] Bilinear := LinearMap.toContinuousLinearMap {
       ((ContinuousLinearMap.compL ℝ Space Space Space).flip T).comp continuousBracket
   map_add' T S := by
     ext x y
-    simp only [ContinuousLinearMap.sub_apply, ContinuousLinearMap.comp_apply,
+    simp only [_root_.sub_apply, ContinuousLinearMap.comp_apply,
       ContinuousLinearMap.compL_apply, ContinuousLinearMap.flip_apply,
-      ContinuousLinearMap.add_apply, map_add]
+      _root_.add_apply, map_add]
     abel
   map_smul' c T := by
     ext x y
-    simp only [ContinuousLinearMap.sub_apply, ContinuousLinearMap.comp_apply,
+    simp only [_root_.sub_apply, ContinuousLinearMap.comp_apply,
       ContinuousLinearMap.compL_apply, ContinuousLinearMap.flip_apply,
-      ContinuousLinearMap.smul_apply, map_smul, RingHom.id_apply, smul_sub] }
+      _root_.smul_apply, map_smul, RingHom.id_apply, smul_sub] }
 
 @[simp] theorem defect_apply (T : Operator) (x y : Space) :
     defect T x y = T ⁅x, y⁆ - ⁅T x, y⁆ - ⁅x, T y⁆ := rfl
@@ -42,11 +42,11 @@ theorem mem_kernel_iff (T : Operator) : T ∈ kernel ↔
   constructor
   · intro h x y
     have he := congrArg (fun b : Bilinear => b x y) h
-    simp only [defect_apply, ContinuousLinearMap.zero_apply] at he
+    simp only [defect_apply, _root_.zero_apply] at he
     exact sub_eq_iff_eq_add.mp (sub_eq_zero.mp he)
   · intro h
     ext x y
-    simp only [defect_apply, ContinuousLinearMap.zero_apply]
+    simp only [defect_apply, _root_.zero_apply]
     rw [h]
     abel
 
@@ -93,7 +93,7 @@ theorem defect_eq_quadratic_of_preserves (T : Operator)
     defect T = quadratic T := by
   ext x y
   have h := hT x y
-  simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.one_apply,
+  simp only [_root_.add_apply, _root_.one_apply_eq_self,
     add_lie, lie_add] at h
   simp only [defect_apply, quadratic_apply]
   calc
@@ -146,7 +146,7 @@ theorem complement_rigidity : ∃ r : ℝ, 0 < r ∧ ∀ T ∈ complement, ‖T�
   nlinarith [mul_pos hp (sub_pos.mpr hr')]
 
 def kernelProjection : Operator →L[ℝ] kernel :=
-  LinearMap.toContinuousLinearMap (kernel.linearProjOfIsCompl complement isCompl_kernel_complement)
+  LinearMap.toContinuousLinearMap (kernel.projectionOnto complement isCompl_kernel_complement)
 
 def projectKernel : Operator →L[ℝ] Operator :=
   LinearMap.toContinuousLinearMap (Submodule.projection kernel complement isCompl_kernel_complement)
@@ -159,10 +159,10 @@ def projectComplement : Operator →L[ℝ] Operator :=
     (kernelProjection T : Operator) = projectKernel T := rfl
 
 theorem projectComplement_mem (T : Operator) : projectComplement T ∈ complement :=
-  Submodule.IsCompl.projection_apply_mem isCompl_kernel_complement.symm T
+  Submodule.projection_apply_mem isCompl_kernel_complement.symm T
 
 theorem projection_sum (T : Operator) : projectKernel T + projectComplement T = T :=
-  Submodule.IsCompl.projection_add_projection_eq_self isCompl_kernel_complement T
+  Submodule.projection_add_projection_eq_self isCompl_kernel_complement T
 
 def slice (T : Operator) : Operator :=
   NormedSpace.exp (projectKernel T) * (1 + projectComplement T)
@@ -221,7 +221,7 @@ theorem slice_preserves_implies_complement_preserves (T : Operator)
   change expOperator _ 1 _ = expOperator _ 1 _
   rw [expOperator_lie]
   have hh := h x y
-  simpa only [slice, slice_exponential_factor, ContinuousLinearMap.mul_apply] using hh
+  simpa only [slice, slice_exponential_factor, _root_.mul_apply_eq_comp] using hh
 
 theorem local_complement_vanishes : ∀ᶠ A in 𝓝 (1 : Operator),
     (∀ x y, A ⁅x, y⁆ = ⁅A x, A y⁆) → projectComplement (sliceInverse A) = 0 := by
@@ -265,13 +265,13 @@ theorem aut_local_exponential : ∀ᶠ g : Aut in 𝓝 1,
   exact hg g.property
 
 @[simp] theorem kernelProjection_left (X : kernel) : kernelProjection X = X :=
-  Submodule.linearProjOfIsCompl_apply_left isCompl_kernel_complement X
+  Submodule.projectionOnto_apply_left isCompl_kernel_complement X
 
 @[simp] theorem projectKernel_left (X : kernel) : projectKernel X = X :=
   congrArg Subtype.val (kernelProjection_left X)
 
 @[simp] theorem projectComplement_left (X : kernel) : projectComplement X = 0 :=
-  (Submodule.IsCompl.projection_apply_eq_zero_iff isCompl_kernel_complement.symm).mpr X.property
+  (Submodule.projection_apply_eq_zero_iff isCompl_kernel_complement.symm).mpr X.property
 
 theorem slice_kernel (X : kernel) : slice X = expOperator (kernelDerivation X) 1 := by
   simp only [slice, projectKernel_left, projectComplement_left, add_zero, mul_one,
@@ -296,7 +296,7 @@ theorem exponential_locally_injective : ∃ U ∈ 𝓝 (0 : kernel),
 
 theorem defect_identity_control : defect (1 : Operator) = -continuousBracket := by
   ext x y
-  simp only [defect_apply, ContinuousLinearMap.one_apply, ContinuousLinearMap.neg_apply]
+  simp only [defect_apply, _root_.one_apply_eq_self, _root_.neg_apply]
   change ⁅x, y⁆ - ⁅x, y⁆ - ⁅x, y⁆ = -⁅x, y⁆
   abel
 
@@ -323,7 +323,7 @@ theorem zero_map_control :
   rintro ⟨g,hg⟩
   have hz (x : Space) : equiv g x = 0 := by
     change (g.val : Operator) x = 0
-    rw [hg, ContinuousLinearMap.zero_apply]
+    rw [hg, _root_.zero_apply]
   have hx : skewVector = 0 := (equiv g).injective ((hz _).trans (map_zero _).symm)
   exact bracket_control (by rw [hx, zero_lie])
 

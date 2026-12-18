@@ -281,7 +281,7 @@ theorem Ad_lieExp_twoPlane_rotation
   have hdiff0 : diff_fn 0 = 0 := by
     have hf0 : f_orb 0 = uE := by
       dsimp only [f_orb]
-      rw [zero_smul, mulInvariantExp_zero, tangentAd_one, LieEquiv.refl_apply]
+      rw [zero_smul, mulInvariantExp_zero, map_one, _root_.one_apply_eq_self]
       rfl
     have hg0 : g_trig 0 = uE := by simp [g_trig]
     change f_orb 0 - g_trig 0 = 0

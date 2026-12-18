@@ -464,9 +464,9 @@ private lemma isResolventAt_invShift {μ : Measure X} {f : X → ℝ} (hf : AEMe
 
 theorem mem_resolventSet_mulRealLp_of_ae_lower_bound (μ : Measure X) (f : X → ℝ)
     (hf : AEMeasurable f μ) {z : ℂ} (h : ∃ c > 0, ∀ᵐ x ∂μ, c ≤ ‖z - (f x : ℂ)‖) :
-    z ∈ (mulRealLp μ f).resolventSet := by
+    z ∈ (mulRealLp μ f).continuousResolventSet := by
   obtain ⟨c, hc, hbound⟩ := h
-  exact (isResolventAt_invShift hf hc hbound).mem_resolventSet
+  exact (isResolventAt_invShift hf hc hbound).mem_continuousResolventSet
 
 theorem resolvent_mulRealLp_apply_ae_of_ae_lower_bound (μ : Measure X) (f : X → ℝ)
     (hf : AEMeasurable f μ) {z : ℂ} (h : ∃ c > 0, ∀ᵐ x ∂μ, c ≤ ‖z - (f x : ℂ)‖)
@@ -486,7 +486,7 @@ theorem resolvent_mulRealLp_apply_ae_of_im_ne_zero (μ : Measure X) (f : X → �
 
 theorem mem_resolventSet_mulRealLp_iff (μ : Measure X) [SigmaFinite μ] (f : X → ℝ)
     (hf : AEMeasurable f μ) (z : ℂ) :
-    z ∈ (mulRealLp μ f).resolventSet ↔ ∃ c > 0, ∀ᵐ x ∂μ, c ≤ ‖z - (f x : ℂ)‖ := by
+    z ∈ (mulRealLp μ f).continuousResolventSet ↔ ∃ c > 0, ∀ᵐ x ∂μ, c ≤ ‖z - (f x : ℂ)‖ := by
   refine ⟨fun hz ↦ ?_, mem_resolventSet_mulRealLp_of_ae_lower_bound μ f hf⟩
   let M : ℝ := ‖(mulRealLp μ f).resolvent z‖ + 1
   have hM_pos : 0 < M := by positivity
@@ -569,7 +569,7 @@ theorem mem_resolventSet_mulRealLp_iff (μ : Measure X) [SigmaFinite μ] (f : X 
   linarith
 
 theorem resolvent_mulRealLp_apply_ae (μ : Measure X) [SigmaFinite μ] (f : X → ℝ)
-    (hf : AEMeasurable f μ) {z : ℂ} (hz : z ∈ (mulRealLp μ f).resolventSet) (g : Lp ℂ 2 μ) :
+    (hf : AEMeasurable f μ) {z : ℂ} (hz : z ∈ (mulRealLp μ f).continuousResolventSet) (g : Lp ℂ 2 μ) :
     ⇑((mulRealLp μ f).resolvent z g) =ᵐ[μ] fun x ↦ (z - (f x : ℂ))⁻¹ * g x :=
   resolvent_mulRealLp_apply_ae_of_ae_lower_bound μ f hf
     ((mem_resolventSet_mulRealLp_iff μ f hf z).mp hz) g
@@ -731,9 +731,9 @@ private lemma mulIndicator_proj_apply_ae (μ : Measure X) {A : Set X} (hA : Meas
       (ENNReal.ofReal_eq_zero.mp (hx hxS)).antisymm (sq_nonneg _)
     exact norm_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp hsq0)
   have hu0 : ∀ᵐ x ∂μ, x ∈ Aᶜ → (u : X → ℂ) x = 0 := hvanish Aᶜ hA.compl u (by
-    rw [P.diag_proj hA g, Measure.restrict_apply hA.compl, compl_inter_self, measure_empty])
+    rw [P.diag_proj A hA g, Measure.restrict_apply hA.compl, compl_inter_self, measure_empty])
   have hv0 : ∀ᵐ x ∂μ, x ∈ A → (v : X → ℂ) x = 0 := hvanish A hA v (by
-    rw [P.diag_proj hA.compl g, Measure.restrict_apply hA, inter_compl_self, measure_empty])
+    rw [P.diag_proj Aᶜ hA.compl g, Measure.restrict_apply hA, inter_compl_self, measure_empty])
   have hsub : (v : X → ℂ) =ᵐ[μ] (g : X → ℂ) - (u : X → ℂ) := by rw [huv]; exact Lp.coeFn_sub g u
   filter_upwards [hu0, hv0, hsub] with x hux hvx hvu
   by_cases hx : x ∈ A
@@ -764,14 +764,14 @@ private lemma mulIndicator_integral_eq (μ : Measure X) (m : TauCeti.BoundedBore
     filter_upwards [coeFn_mulBoundedBorelCLM μ (m₁ + m₂) g,
       Lp.coeFn_add (mulBoundedBorelCLM μ m₁ g) (mulBoundedBorelCLM μ m₂ g),
       coeFn_mulBoundedBorelCLM μ m₁ g, coeFn_mulBoundedBorelCLM μ m₂ g] with x h1 h2 h3 h4
-    rw [h1, TauCeti.BoundedBorelFunction.add_apply, add_mul, h2, Pi.add_apply, h3, h4]
+    rw [h1, _root_.add_apply, add_mul, h2, Pi.add_apply, h3, h4]
   have hsmul (c : ℂ) (m₁ : TauCeti.BoundedBorelFunction X) :
       mulBoundedBorelCLM μ (c • m₁) = c • mulBoundedBorelCLM μ m₁ := by
     ext1 g; refine Lp.ext ?_; rw [smul_apply]
     filter_upwards [coeFn_mulBoundedBorelCLM μ (c • m₁) g,
       Lp.coeFn_smul c (mulBoundedBorelCLM μ m₁ g),
       coeFn_mulBoundedBorelCLM μ m₁ g] with x h1 h2 h3
-    rw [h1, TauCeti.BoundedBorelFunction.smul_apply, h2, Pi.smul_apply, smul_eq_mul, h3, mul_assoc]
+    rw [h1, _root_.smul_apply, smul_eq_mul, h2, Pi.smul_apply, smul_eq_mul, h3, mul_assoc]
   have hcont : Continuous (mulBoundedBorelCLM μ) := by
     let L : TauCeti.BoundedBorelFunction X →ₗ[ℂ] (Lp ℂ 2 μ →L[ℂ] Lp ℂ 2 μ) :=
       { toFun := mulBoundedBorelCLM μ, map_add' := hadd, map_smul' := hsmul }

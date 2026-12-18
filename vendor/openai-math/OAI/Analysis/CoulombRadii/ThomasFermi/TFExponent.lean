@@ -166,7 +166,7 @@ lemma integrable_rpow_of_memLp_nonneg {α : Type*} [MeasurableSpace α] {μ : Me
 lemma memLp_rpow_of_integrable_nonneg {α : Type*} [MeasurableSpace α] {μ : Measure α}
     {f : α → ℝ} (hf : Integrable f μ) (hn : ∀ᵐ x ∂μ, 0 ≤ f x)
     {q : ℝ} (hq : 0 < q) : MemLp (fun x => f x ^ q) (ENNReal.ofReal (1/q)) μ := by
-  have H := (memLp_one_iff_integrable.mpr hf).norm_rpow_div (ENNReal.ofReal q)
+  have H := (memLp_one_iff_integrable.mpr hf).norm_rpow_div (q := ENNReal.ofReal q) (Or.inl one_ne_zero) ENNReal.ofReal_ne_top
   have he : (1:ℝ≥0∞) / ENNReal.ofReal q = ENNReal.ofReal (1/q) := by
     rw [ENNReal.ofReal_div_of_pos hq, ENNReal.ofReal_one]
   rw [he] at H

@@ -14,6 +14,7 @@ public import Mathlib.Analysis.CStarAlgebra.Matrix
 import TauCeti.Analysis.Matrix.Eigenvalues.Basic
 import TauCeti.Analysis.Matrix.Eigenvalues.OperatorNorm
 import TauCeti.Analysis.Matrix.EntrywiseOpNorm
+import TauCeti.Analysis.Matrix.Spectrum
 
 /-! Hermitian Inverse — Positive-Definite Inverse Spectral Bounds, Weyl Stability, and Quadratic-Form Perturbation. -/
 
@@ -75,26 +76,26 @@ theorem IsHermitian.eigenvaluesInc_le_maxEigenvalue {A : Matrix n n 𝕜} (hA : 
 theorem IsHermitian.minEigenvalue_le_eigenvalues {A : Matrix n n 𝕜} (hA : A.IsHermitian) (i : n) :
     hA.minEigenvalue ≤ hA.eigenvalues i := by
   let e := Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card n))
-  rw [← Equiv.apply_symm_apply e i, hA.eigenvalues_apply_equivOfCardEq]
+  rw [← Equiv.apply_symm_apply e i, Matrix.IsHermitian.eigenvalues_apply_equivOfCardEq hA]
   exact hA.minEigenvalue_le_eigenvalues₀ (e.symm i)
 
 theorem IsHermitian.eigenvalues_le_maxEigenvalue {A : Matrix n n 𝕜} (hA : A.IsHermitian) (i : n) :
     hA.eigenvalues i ≤ hA.maxEigenvalue := by
   let e := Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card n))
-  rw [← Equiv.apply_symm_apply e i, hA.eigenvalues_apply_equivOfCardEq]
+  rw [← Equiv.apply_symm_apply e i, Matrix.IsHermitian.eigenvalues_apply_equivOfCardEq hA]
   exact hA.eigenvalues₀_le_maxEigenvalue (e.symm i)
 
 theorem IsHermitian.isLeast_range_eigenvalues_minEigenvalue {A : Matrix n n 𝕜}
     (hA : A.IsHermitian) : IsLeast (Set.range hA.eigenvalues) hA.minEigenvalue :=
   let e := Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card n))
   ⟨⟨e ⟨Fintype.card n - 1, Nat.sub_lt Fintype.card_pos Nat.one_pos⟩,
-      by rw [hA.eigenvalues_apply_equivOfCardEq, minEigenvalue_eq_eigenvalues₀_last]⟩,
+      by rw [Matrix.IsHermitian.eigenvalues_apply_equivOfCardEq hA, minEigenvalue_eq_eigenvalues₀_last]⟩,
     fun _ ⟨i, hi⟩ ↦ hi ▸ hA.minEigenvalue_le_eigenvalues i⟩
 
 theorem IsHermitian.isGreatest_range_eigenvalues_maxEigenvalue {A : Matrix n n 𝕜}
     (hA : A.IsHermitian) : IsGreatest (Set.range hA.eigenvalues) hA.maxEigenvalue :=
   let e := Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card n))
-  ⟨⟨e ⟨0, Fintype.card_pos⟩, by rw [hA.eigenvalues_apply_equivOfCardEq, maxEigenvalue_def]⟩,
+  ⟨⟨e ⟨0, Fintype.card_pos⟩, by rw [Matrix.IsHermitian.eigenvalues_apply_equivOfCardEq hA, maxEigenvalue_def]⟩,
     fun _ ⟨i, hi⟩ ↦ hi ▸ hA.eigenvalues_le_maxEigenvalue i⟩
 
 theorem IsHermitian.minEigenvalue_eq_sInf_range {A : Matrix n n 𝕜} (hA : A.IsHermitian) :
@@ -238,7 +239,7 @@ theorem PosDef.eigenvalues₀_inv {A : Matrix n n 𝕜} (hA : A.PosDef) (i : Fin
   have hdetA := (Matrix.isUnit_iff_isUnit_det A).mp hA.isUnit
   set w := (hT.eigenvectorBasis finrank_euclideanSpace).reindex Fin.revPerm
   have hpos : ∀ r, 0 < hA.isHermitian.eigenvaluesInc r := fun r ↦ by
-    rw [IsHermitian.eigenvaluesInc_def, ← hA.isHermitian.eigenvalues_apply_equivOfCardEq]
+    rw [IsHermitian.eigenvaluesInc_def, ← Matrix.IsHermitian.eigenvalues_apply_equivOfCardEq hA.isHermitian]
     exact hA.eigenvalues_pos _
   have hw : ∀ r, A⁻¹.toEuclideanLin (w r) = ((hA.isHermitian.eigenvaluesInc r)⁻¹ : 𝕜) • w r := by
     intro r
@@ -256,11 +257,25 @@ theorem PosDef.eigenvalues₀_inv {A : Matrix n n 𝕜} (hA : A.PosDef) (i : Fin
             ((hA.isHermitian.eigenvaluesInc r : 𝕜) • A⁻¹.toEuclideanLin (w r)) := by
             rw [smul_smul, inv_mul_cancel₀ hne, one_smul]
       _ = ((hA.isHermitian.eigenvaluesInc r)⁻¹ : 𝕜) • w r := by rw [hmul]
-  have heq := LinearMap.IsSymmetric.eigenvalues_eq_of_eigenbasis
-    (isSymmetric_toEuclideanLin_iff.mpr hA.inv.isHermitian) finrank_euclideanSpace w
+  have hchar : A⁻¹.charpoly =
+      ∏ r, (Polynomial.X - Polynomial.C ((hA.isHermitian.eigenvaluesInc r)⁻¹ : 𝕜)) := by
+    have hstd : LinearMap.toMatrix (EuclideanSpace.basisFun n 𝕜).toBasis
+        (EuclideanSpace.basisFun n 𝕜).toBasis A⁻¹.toEuclideanLin = A⁻¹ := by
+      ext a b
+      simp [LinearMap.toMatrix_apply, EuclideanSpace.basisFun_apply, toLpLin_apply, mulVec_single]
+    have hmat : LinearMap.toMatrix w.toBasis w.toBasis A⁻¹.toEuclideanLin =
+        diagonal fun r ↦ ((hA.isHermitian.eigenvaluesInc r)⁻¹ : 𝕜) := by
+      ext a b
+      rw [LinearMap.toMatrix_apply, OrthonormalBasis.coe_toBasis, hw b, map_smul,
+        Finsupp.smul_apply, smul_eq_mul, OrthonormalBasis.coe_toBasis_repr_apply,
+        OrthonormalBasis.repr_self, PiLp.single_apply, diagonal_apply]
+      split_ifs with h <;> simp [h]
+    rw [← hstd, LinearMap.charpoly_toMatrix, ← LinearMap.charpoly_toMatrix _ w.toBasis,
+      hmat, charpoly_diagonal]
+  have heq := hA.inv.isHermitian.eigenvalues₀_eq_of_charpoly_eq
     (fun _ _ hrs ↦ inv_anti₀ (hpos _) (hA.isHermitian.eigenvaluesInc_mono hrs))
-    (fun r ↦ by simpa using hw r)
-  simpa only [IsHermitian.eigenvalues₀] using congrFun heq i
+    (by simpa only [RCLike.ofReal_inv] using hchar)
+  exact congrFun heq i
 
 theorem PosDef.eigenvaluesInc_inv {A : Matrix n n 𝕜} (hA : A.PosDef) (i : Fin (Fintype.card n)) :
     hA.inv.isHermitian.eigenvaluesInc i = (hA.isHermitian.eigenvalues₀ i)⁻¹ := by
@@ -650,7 +665,7 @@ theorem IsHermitian.add_eigenvalues_fin_two {M : Matrix (Fin 2) (Fin 2) 𝕜} (h
   have htr : M.trace = (hM.maxEigenvalue : 𝕜) + (hM.minEigenvalue : 𝕜) := by
     rw [hM.trace_eq_sum_eigenvalues,
       ← Equiv.sum_comp (Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card (Fin 2))))]
-    simp only [hM.eigenvalues_apply_equivOfCardEq]
+    simp only [Matrix.IsHermitian.eigenvalues_apply_equivOfCardEq hM]
     rw [← Equiv.sum_comp (finCongr (Fintype.card_fin 2)).symm, Fin.sum_univ_two,
       maxEigenvalue_def, minEigenvalue_eq_eigenvalues₀_last,
       finTwo_card_symm_zero, finTwo_card_symm_one]
@@ -661,7 +676,7 @@ theorem IsHermitian.mul_eigenvalues_fin_two {M : Matrix (Fin 2) (Fin 2) 𝕜} (h
   have hdet : M.det = (hM.maxEigenvalue : 𝕜) * (hM.minEigenvalue : 𝕜) := by
     rw [hM.det_eq_prod_eigenvalues,
       ← Equiv.prod_comp (Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card (Fin 2))))]
-    simp only [hM.eigenvalues_apply_equivOfCardEq]
+    simp only [Matrix.IsHermitian.eigenvalues_apply_equivOfCardEq hM]
     rw [← Equiv.prod_comp (finCongr (Fintype.card_fin 2)).symm, Fin.prod_univ_two,
       maxEigenvalue_def, minEigenvalue_eq_eigenvalues₀_last,
       finTwo_card_symm_zero, finTwo_card_symm_one]

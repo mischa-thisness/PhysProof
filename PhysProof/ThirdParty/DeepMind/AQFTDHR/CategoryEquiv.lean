@@ -26,6 +26,7 @@ public import PhysProof.ThirdParty.DeepMind.AQFTDHR.NetMorphisms
 import Mathlib.Analysis.CStarAlgebra.Basic
 import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.Analysis.CStarAlgebra.Hom
+import Mathlib.Analysis.CStarAlgebra.Unitization
 
 /-! Equivalence of Covariant 1-Cocycles and Localized Net Morphisms — Formalization of Section 3.3 (, Definition , and the categorical. -/
 
@@ -33,7 +34,7 @@ import Mathlib.Analysis.CStarAlgebra.Hom
 
 namespace Papers.arxiv_2306_08449
 
-open scoped Papers.arxiv_2306_08449
+open scoped Papers.arxiv_2306_08449 CStarAlgebra ComplexOrder
 
 universe uK uP uH
 
@@ -404,7 +405,7 @@ noncomputable def covariantNetMorphismCStarCategory (net : ObservableNet K P H) 
       let ss : B.Hom ρ ρ := B.comp (B.starHom t) t
       have hpos : 0 ≤ ss := (NonUnitalStarAlgHom.map_le_map_iff ev hinj).mp
         (by rw [map_zero]; exact star_mul_self_nonneg (t.app o))
-      have hpos_u : 0 ≤ (ss : Unitization ℂ (B.Hom ρ ρ)) := Unitization.inr_nonneg_iff.mpr hpos
+      have hpos_u : 0 ≤ (ss : Unitization ℂ (B.Hom ρ ρ)) := (Unitization.inr_nonneg_iff ℂ).mpr hpos
       have hre : z = (z.re : ℂ) := (IsSelfAdjoint.of_nonneg hpos_u).mem_spectrum_eq_re hz
       exact ⟨z.re, spectrum_nonneg_of_nonneg hpos_u (by
         rw [← spectrum.algebraMap_mem_iff ℂ]; exact hre ▸ hz), hre.symm⟩)

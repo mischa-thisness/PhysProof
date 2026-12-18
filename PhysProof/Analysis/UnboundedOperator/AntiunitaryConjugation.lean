@@ -128,7 +128,7 @@ theorem conjProj_zero : Θ.conjProj OrthogonalProjection.zero =
   refine OrthogonalProjection.ext ?_
   ext x
   simp only [conjProj_apply, OrthogonalProjection.zero,
-    ContinuousLinearMap.zero_apply, Θ.map_zero]
+    _root_.zero_apply, Θ.map_zero]
 
 theorem conjProj_id : Θ.conjProj OrthogonalProjection.id =
     OrthogonalProjection.id := by

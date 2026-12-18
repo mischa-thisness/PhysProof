@@ -105,7 +105,7 @@ theorem toHS_single {n : ℕ} (i j : Fin n) :
   filter_upwards [boundaryField_apply_ae (matrixLaurentMonomial a c),
     matrixFourier_apply_ae a, Lp.coeFn_smul c (matrixFourier a)] with t hu hf hs
   rw [hu, hs, Pi.smul_apply, hf]
-  change toHS ((c * fourier a.1 t) • Matrix.single a.2.1 a.2.2 (1 : ℂ)) = _
+  change toHS ((c * AddCircle.fourier a.1 t) • Matrix.single a.2.1 a.2.2 (1 : ℂ)) = _
   rw [← toHSCLM_apply, map_smul, toHSCLM_apply, toHS_single, mul_smul]
 
 theorem boundary_real_inner_eq_re {n : ℕ} (u v : BoundaryL2 n) :

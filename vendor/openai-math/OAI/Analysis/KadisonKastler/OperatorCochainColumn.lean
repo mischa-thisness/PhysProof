@@ -24,7 +24,7 @@ local instance cochainColumnOperatorOrder : PartialOrder (H →L[ℂ] H) := CSta
 local instance cochainColumnOperatorStarOrder : StarOrderedRing (H →L[ℂ] H) := CStarAlgebra.spectralOrderedRing _
 
 def cochainColumn (φ : H →L[ℂ] ℂ) : H →L[ℂ] (H →L[ℂ] H) :=
-  ContinuousLinearMap.smulRightL ℂ H H φ
+  ContinuousLinearMap.smulRightL ℂ ℂ ℂ H H φ
 
 omit [CompleteSpace H] in
 @[simp] theorem cochainColumn_apply (φ : H →L[ℂ] ℂ) (x y : H) :

@@ -136,7 +136,7 @@ lemma rootSum_injective (S : CyclicSeparatingData H) : Function.Injective (S.roo
   have he := congrArg (S.intervalCalculus intervalRootSumInv) h
   change (S.intervalCalculus intervalRootSumInv*(S.rootA+S.coRootA)) x=
     (S.intervalCalculus intervalRootSumInv*(S.rootA+S.coRootA)) y at he
-  simpa only [hi,ContinuousLinearMap.one_apply] using he
+  simpa only [hi,_root_.one_apply_eq_self] using he
 
 lemma D_halfResolvent (S : CyclicSeparatingData H) : S.D.calculus halfResolvent=S.intervalCalculus intervalHalfRes :=
   S.logCalculus_eq_interval _ _ weightedPullback_halfResolvent

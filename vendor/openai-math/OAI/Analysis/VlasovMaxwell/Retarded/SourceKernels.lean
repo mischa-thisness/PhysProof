@@ -17,6 +17,11 @@ open scoped Topology ContDiff
 
 namespace RVM
 
+local instance : ContinuousSMul ℝ (Vec × Phase) := Prod.continuousSMul
+local instance : ContinuousSMul ℝ (Phase × Phase) := Prod.continuousSMul
+local instance : ContinuousSMul ℝ ((Vec × Vec) × Phase) := Prod.continuousSMul
+local instance : ContinuousSMul ℝ ((Vec × Vec × Vec) × Vec) := Prod.continuousSMul
+
 lemma contDiffAt_sourceAngularCore {U : Type*} [NormedAddCommGroup U] [NormedSpace ℝ U]
     {n u b : U → Vec} {z : U} {k : ℕ∞ω}
     (hn : ContDiffAt ℝ k n z) (hu : ContDiffAt ℝ k u z) (hb : ContDiffAt ℝ k b z)

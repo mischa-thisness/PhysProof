@@ -284,12 +284,12 @@ private lemma tendsto_iSup_stdExp_of_shift_discrepancy {ι : Type*} [Nonempty ι
   linarith [le_abs_self (2 * ∑ j ∈ Finset.range K, F j N)]
 
 private lemma fourier_unitAddCircle_coe_apply (k : ℤ) (x : ℝ) :
-    @fourier (1 : ℝ) k (x : UnitAddCircle) = CircleMethod.stdExp ((k : ℝ) * x) := by
+    @AddCircle.fourier (1 : ℝ) k (x : UnitAddCircle) = CircleMethod.stdExp ((k : ℝ) * x) := by
   rw [fourier_coe_apply, CircleMethod.stdExp_def]; congr 1; push_cast; ring
 
 private lemma integral_fourier_unitAddCircle_eq_zero {k : ℤ} (hk : k ≠ 0) :
-    (∫ t : UnitAddCircle, @fourier (1 : ℝ) k t ∂AddCircle.haarAddCircle) = 0 := by
-  simpa [fourierCoeff, fourier_zero, neg_eq_zero, hk] using
+    (∫ t : UnitAddCircle, @AddCircle.fourier (1 : ℝ) k t ∂AddCircle.haarAddCircle) = 0 := by
+  simpa [AddCircle.fourierCoeff, fourier_zero, neg_eq_zero, hk] using
     congr_fun (fourierCoeff_fourier (T := (1 : ℝ)) 0) (-k)
 
 private lemma norm_expAvg_int_eq_natAbs (s : ℕ → ℝ) (k : ℤ) (N m : ℕ) :
@@ -313,7 +313,7 @@ private lemma hasShiftCircleLimit_of_tendsto_iSup_stdExp {ι : Type*} [Nonempty 
       BddAbove (Set.range fun i : ι ↦ circleDisc s g N (σ i)) :=
     ⟨2 * ‖g‖, by rintro _ ⟨i, rfl⟩; exact circleDisc_le_two_norm s g N (σ i)⟩
   have hspan : ∀ {g : C(UnitAddCircle, ℂ)},
-      g ∈ Submodule.span ℂ (Set.range (@fourier (1 : ℝ))) →
+      g ∈ Submodule.span ℂ (Set.range (@AddCircle.fourier (1 : ℝ))) →
       Filter.Tendsto (fun N : ℕ ↦ ⨆ i : ι, circleDisc s g N (σ i)) Filter.atTop (nhds 0) := by
     intro g hg; refine Submodule.span_induction ?_ ?_ ?_ ?_ hg
     · rintro _ ⟨k, rfl⟩; rcases eq_or_ne k 0 with rfl | hk
@@ -344,7 +344,7 @@ private lemma hasShiftCircleLimit_of_tendsto_iSup_stdExp {ι : Type*} [Nonempty 
       rw [← mul_assoc, mul_comm (N : ℂ)⁻¹ c, mul_assoc, ← mul_sub, norm_mul]
       gcongr; exact le_ciSup (hbdd g₁ N) i
   rw [Metric.tendsto_atTop]; intro ε hε
-  have hmem : f ∈ closure (Submodule.span ℂ (Set.range (@fourier (1 : ℝ))) :
+  have hmem : f ∈ closure (Submodule.span ℂ (Set.range (@AddCircle.fourier (1 : ℝ))) :
       Set C(UnitAddCircle, ℂ)) := by
     rw [← Submodule.topologicalClosure_coe, span_fourier_closure_eq_top]; trivial
   obtain ⟨g, hg, hfg⟩ := Metric.mem_closure_iff.mp hmem (ε / 4) (by positivity)
@@ -551,7 +551,7 @@ theorem isWellDistributedModOne_iff_forall_continuousMap (s : ℕ → ℝ) :
     fun hcont h hh ↦ ?_⟩
   have hk : (h : ℤ) ≠ 0 := by omega
   simpa only [integral_fourier_unitAddCircle_eq_zero hk, sub_zero,
-    fourier_unitAddCircle_coe_apply, Int.cast_natCast] using hcont (@fourier (1 : ℝ) (h : ℤ))
+    fourier_unitAddCircle_coe_apply, Int.cast_natCast] using hcont (@AddCircle.fourier (1 : ℝ) (h : ℤ))
 
 theorem isWellDistributedModOne_iff_forall_periodic (s : ℕ → ℝ) :
     IsWellDistributedModOne s ↔ ∀ f : ℝ → ℝ, Continuous f → Function.Periodic f 1 →
@@ -631,7 +631,7 @@ theorem isEquidistributedModOne_iff_forall_continuousMap (s : ℕ → ℝ) :
     dsimp only [circleDisc] at h0; simpa only [Nat.add_zero] using h0
   · have hk : (h : ℤ) ≠ 0 := by omega
     simpa only [integral_fourier_unitAddCircle_eq_zero hk, fourier_unitAddCircle_coe_apply,
-      Int.cast_natCast] using hcont (@fourier (1 : ℝ) (h : ℤ))
+      Int.cast_natCast] using hcont (@AddCircle.fourier (1 : ℝ) (h : ℤ))
 
 theorem isEquidistributedModOne_iff_forall_periodic (s : ℕ → ℝ) :
     IsEquidistributedModOne s ↔ ∀ f : ℝ → ℝ, Continuous f → Function.Periodic f 1 →

@@ -141,7 +141,7 @@ theorem norm_sq_le_re_inner_clampIntegral (E : ProjectionValuedMeasure H)
           ((clampId_continuous m).sub (clampId_continuous n))) x := by
     rw [integralBoundedContinuous_sub E (clampId m) (clampId n) (clampId_bdd m)
       (clampId_bdd n) (clampId_continuous m) (clampId_continuous n)]
-    simp only [ContinuousLinearMap.sub_apply]
+    simp only [_root_.sub_apply]
   have hadj := integralBoundedContinuous_adjoint E (clampId n) (clampId_bdd n)
     (clampId_continuous n) x
     ((integralBoundedContinuous E (clampId m - clampId n)

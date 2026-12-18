@@ -209,7 +209,7 @@ theorem local_probability_transfer {E Ω' : Type*} {Ω : ℕ → Type*}
   have hKO : K⊆O := by simpa only [O,I,Set.Finite.mem_toFinset] using hcover
   have hclosed := ProbabilityMeasure.limsup_measure_closed_le_of_tendsto h.tendsto hO.isClosed_compl
   have hlim : limsup (fun n => (μ n) ((X n) ⁻¹' Oᶜ)) atTop≤ENNReal.ofReal (η/4) := by
-    simpa only [ProbabilityMeasure.coe_mk,Measure.map_apply (hm _) hO.measurableSet.compl] using
+    simpa only [Measure.coe_toProbabilityMeasure,Measure.map_apply (hm _) hO.measurableSet.compl] using
       hclosed.trans ((measure_mono (Set.compl_subset_compl.mpr hKO)).trans hKμ')
   have hev : ∀ᶠ n in atTop,(μ n).real ((X n) ⁻¹' Oᶜ)<η/2 := by
     have hh : ∀ᶠ n in atTop,(μ n) ((X n) ⁻¹' Oᶜ)<ENNReal.ofReal (η/2) :=

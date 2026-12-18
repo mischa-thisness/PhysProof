@@ -1,7 +1,7 @@
 import Mathlib.Data.Rat.Cast.Defs
 import Mathlib.Data.Rat.Cast.Order
 import Mathlib.Order.Interval.Set.Basic
-import Mathlib.Data.Real.Sqrt
+import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity

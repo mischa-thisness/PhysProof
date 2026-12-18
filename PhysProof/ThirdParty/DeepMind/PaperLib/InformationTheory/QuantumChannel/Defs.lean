@@ -16,7 +16,7 @@ public import Mathlib.LinearAlgebra.UnitaryGroup
 public import TauCeti.LinearAlgebra.Matrix.Trace.Partial
 
 import PhysProof.ThirdParty.DeepMind.PaperLib.Analysis.OperatorSpace.Choi
-import TauCeti.Analysis.CStarAlgebra.MatrixOrder
+import TauCeti.Analysis.CStarAlgebra.Matrix.Order
 import TauCeti.Analysis.Matrix.Spectrum
 
 /-! Finite-Dimensional Quantum Meters, Channels, and Instruments — Extensions to `PaperLib.InformationTheory.QuantumEntropy.QuantumChannels`. -/

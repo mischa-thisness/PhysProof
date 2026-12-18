@@ -38,7 +38,7 @@ def algebraSequenceVectorLinear : (ℕ →ᵇ A) →ₗ[ℂ]
   map_add' x y := by
     rw [← UniformSpace.Completion.coe_add]
     congr 1
-    apply Subtype.ext
+    apply lp.ext
     funext i
     change (τ.toPreGNS ((x + y) i) : τ.GNS) =
       (τ.toPreGNS (x i) : τ.GNS) + (τ.toPreGNS (y i) : τ.GNS)
@@ -46,7 +46,7 @@ def algebraSequenceVectorLinear : (ℕ →ᵇ A) →ₗ[ℂ]
   map_smul' c x := by
     rw [← UniformSpace.Completion.coe_smul]
     congr 1
-    apply Subtype.ext
+    apply lp.ext
     funext i
     change (τ.toPreGNS ((c • x) i) : τ.GNS) = c • (τ.toPreGNS (x i) : τ.GNS)
     simp only [BoundedContinuousFunction.smul_apply, map_smul, UniformSpace.Completion.coe_smul]
@@ -58,7 +58,7 @@ theorem algebraSequenceVector_norm (x : ℕ →ᵇ A) :
     HilbertUltraproduct (fun _ : ℕ => τ.GNS) ω)‖ = _
   rw [UniformSpace.Completion.norm_coe]
   apply tendsto_nhds_unique (UltraPreHilbert.norm_tendsto ω _)
-  simpa only [algebraSequenceVector, UltraPreHilbert.family,
+  simpa only [algebraSequenceVector, UltraPreHilbert.family, lp.coe_mk,
     UniformSpace.Completion.norm_coe, TracialUltrapower.traceHilbertMap_apply] using
     tendsto_sequenceTwoNorm (TracialUltrapower.traceHilbertMap τ h1) ω x
 

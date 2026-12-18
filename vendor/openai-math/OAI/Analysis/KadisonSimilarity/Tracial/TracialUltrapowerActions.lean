@@ -32,7 +32,7 @@ def gnsLeftSequence (x : ℕ →ᵇ A) : lp (fun _ : ℕ => τ.GNS →L[ℂ] τ.
 
 @[simp] theorem gnsLeftSequence_star (x : ℕ →ᵇ A) :
     gnsLeftSequence τ (star x) = star (gnsLeftSequence τ x) := by
-  apply Subtype.ext
+  apply lp.ext
   funext i
   exact map_star τ.gnsStarAlgHom (x i)
 
@@ -44,7 +44,7 @@ theorem gnsLeftSequence_vector (x y : ℕ →ᵇ A) :
     (algebraSequenceVector τ h1 ω y : HilbertUltraproduct (fun _ : ℕ => τ.GNS) ω) = _
   rw [HilbertUltraproduct.map_coe]
   congr 1
-  apply Subtype.ext
+  apply lp.ext
   funext i
   change τ.gnsStarAlgHom (x i) (τ.toPreGNS (y i) : τ.GNS) =
     (τ.toPreGNS (x i * y i) : τ.GNS)

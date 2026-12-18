@@ -75,7 +75,7 @@ theorem finite_subequivalent_orthogonal_tails (e : StrongDual ℂ X ≃ₗᵢ⋆
   have hcomleast (r : M) (_hr : IsStarProjection r)
       (hb : ∀ n, 1 - T n ≤ r) : (1 : M) ≤ r := by
     apply HochschildSakai.le_of_bounded_predual_limit e 1 zero_le_one
-      (Eventually.of_forall fun n => (hT n).one_sub.norm_le _) ?_ hcomplim
+      (Eventually.of_forall fun n => (hT n).one_sub.norm_le) ?_ hcomplim
     exact Eventually.of_forall hb
   obtain ⟨w, hwi, hwf⟩ := finite_subequivalence_at_supremum e hs.one_sub
     (finiteCorner_of_finiteAlgebra hfinite _ hs.one_sub) (IsStarProjection.one M)

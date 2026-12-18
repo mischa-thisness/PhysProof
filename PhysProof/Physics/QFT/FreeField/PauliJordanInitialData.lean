@@ -114,7 +114,7 @@ theorem integral_spatialInverseFourier (h : SpatialSchwartz) :
 theorem timeKernel_zero (m : ℝ) (hm : 0 < m) : timeKernel m hm 0 = 0 := by
   ext h
   rw [timeKernel_apply]
-  simp only [timePhase_zero, one_mul, ContinuousLinearMap.zero_apply]
+  simp only [timePhase_zero, one_mul, _root_.zero_apply]
   rw [integral_massShell_eq_density]
   let G : Momentum → ℂ := fun p =>
     (1 / (2 * onShellEnergy m hm p) : ℝ) • spatialInverseFourier h p

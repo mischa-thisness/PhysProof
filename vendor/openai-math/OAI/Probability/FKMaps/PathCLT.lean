@@ -236,8 +236,9 @@ lemma tendstoInDistribution_pi_indep {ι α Ω Ω' : Type*} [Fintype ι]
         inferInstance⟩ : ProbabilityMeasure ℝ)) := by
     apply Subtype.ext
     exact iIndepFun.map_fun_eq_pi_map (fun i => (h i).aemeasurable_limit) hZ
-  simp_rw [heq,hzeq]
-  exact ht
+  convert ht using 1
+  · funext n; exact heq n
+  · exact congrArg 𝓝 hzeq
 
 lemma identDistrib_pi_indep {ι Ω Ω' : Type*} [Fintype ι]
     [MeasurableSpace Ω] [MeasurableSpace Ω'] {μ : Measure Ω} {ν : Measure Ω'}
@@ -317,8 +318,9 @@ lemma tendstoInDistribution_transport {α E Ω₁ Ω₂ Ω₃ Ω₄ : Type*}
   have hz : (⟨μ₄.map W, inferInstance⟩ : ProbabilityMeasure E) =
       ⟨μ₃.map Z, inferInstance⟩ :=
     Subtype.ext hZW.map_eq.symm
-  simp_rw [heq,hz]
-  exact h.tendsto
+  convert h.tendsto using 1
+  · funext n; exact heq n
+  · exact congrArg 𝓝 hz
 
 lemma tendstoInDistribution_reindex {α β E Ω Ω' : Type*}
     [MeasurableSpace Ω] [MeasurableSpace Ω'] [TopologicalSpace E]
@@ -447,7 +449,7 @@ lemma brownian_mesh_hasLaw {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) {m : ℕ} (i : Fin m) :
     HasLaw (meshIncrement B m i) (gaussianReal 0 ((m:ℝ≥0)⁻¹)) μ := by
   have h := hB.hasLaw_sub (gridTime m i.succ) (gridTime m i.castSucc)
-  have hd : nndist (gridTime m i.succ).val (gridTime m i.castSucc).val = (m:ℝ≥0)⁻¹ := by
+  have hd : nnDist (gridTime m i.succ).val (gridTime m i.castSucc).val = (m:ℝ≥0)⁻¹ := by
     apply NNReal.coe_injective
     change |((i.val+1:ℕ):ℝ)/(m:ℝ)-(i.val:ℝ)/(m:ℝ)| = (m:ℝ)⁻¹
     rw [← sub_div, Nat.cast_add, Nat.cast_one]

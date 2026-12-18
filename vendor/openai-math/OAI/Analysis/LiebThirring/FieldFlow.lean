@@ -73,7 +73,7 @@ lemma bounded_lipschitz_radial_cutoff {E : Type u164} [NormedAddCommGroup E] [No
       rw [norm_smul,Real.norm_eq_abs,abs_of_nonneg (radialCutoff_nonneg R x)]
       exact (mul_le_mul_of_nonneg_right (radialCutoff_le_one R x) (norm_nonneg _)).trans
         (by simpa only [one_mul] using hB x hx)
-    · rw [hzero x (by linarith [lt_of_not_ge hx]),norm_zero]; exact B.prop
+    · rw [hzero x (by linarith [lt_of_not_ge hx]),norm_zero]; exact B.val_nonneg
   have hlocal : LipschitzOnWith (L+B) F (closedBall (0 : E) (R+2)) := by
     apply lipschitzOnWith_iff_norm_sub_le.mpr
     intro x hx y hy
@@ -101,8 +101,8 @@ lemma bounded_lipschitz_radial_cutoff {E : Type u164} [NormedAddCommGroup E] [No
       linarith
     calc
       _ ≤ (B : ℝ) := hbound x
-      _ ≤ (L : ℝ) + B := le_add_of_nonneg_left L.prop
-      _ ≤ ((L : ℝ) + B) * ‖x-y‖ := le_mul_of_one_le_right (add_nonneg L.prop B.prop) hd
+      _ ≤ (L : ℝ) + B := le_add_of_nonneg_left L.val_nonneg
+      _ ≤ ((L : ℝ) + B) * ‖x-y‖ := le_mul_of_one_le_right (add_nonneg L.val_nonneg B.val_nonneg) hd
       _ = _ := rfl
   refine ⟨L+B,B,?_,hbound⟩
   apply lipschitzWith_iff_norm_sub_le.mpr

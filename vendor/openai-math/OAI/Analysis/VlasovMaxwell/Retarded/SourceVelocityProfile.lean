@@ -14,6 +14,11 @@ open scoped Topology ContDiff
 
 namespace RVM.Magnetic
 
+local instance : ContinuousSMul ℝ (Vec × Phase) := Prod.continuousSMul
+local instance : ContinuousSMul ℝ (Phase × Phase) := Prod.continuousSMul
+local instance : ContinuousSMul ℝ ((Vec × Vec) × Phase) := Prod.continuousSMul
+local instance : ContinuousSMul ℝ ((Vec × Vec × Vec) × Vec) := Prod.continuousSMul
+
 lemma source_dynamic_spatial_divergence_bound (P M : ℝ) (e : Vec) (i : Fin 3) :
     ∃ C : ℝ, 0≤C ∧ ∀ (g : Vec → Phase) (n : Sphere) (v : Vec) (r : ℝ),
       ‖v‖≤P → ‖(g (r • n.1)).1‖≤M → ‖(g (r • n.1)).2‖≤M → 0<r →

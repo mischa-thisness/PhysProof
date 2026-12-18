@@ -95,7 +95,7 @@ lemma schwartz_fourier_derivative_norm (g : 𝓢(Space,ℂ)) (a ξ : Space) :
 lemma schwartz_fourier_weighted_integrable (g : 𝓢(Space,ℂ)) (a : Space) :
     Integrable (fun ξ : Space => (2*Real.pi*inner ℝ ξ a)^2 * ‖(𝓕 g : 𝓢(Space,ℂ)) ξ‖^2) := by
   simp_rw [← schwartz_fourier_derivative_norm]
-  exact ((𝓕 (∂_{a} g) : 𝓢(Space,ℂ)).memLp 2 volume).integrable_norm_pow (by norm_num)
+  exact ((𝓕 (∂_{a} g) : 𝓢(Space,ℂ)).memLp 2 two_ne_zero volume).integrable_norm_pow (by norm_num)
 
 lemma schwartz_fourier_weighted_integral (g : 𝓢(Space,ℂ)) (a : Space) :
     (∫ ξ : Space, (2*Real.pi*inner ℝ ξ a)^2 * ‖(𝓕 g : 𝓢(Space,ℂ)) ξ‖^2) =

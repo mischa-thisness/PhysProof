@@ -179,6 +179,8 @@ theorem secondQuantization_apply (T : h →ₗᵢ[ℂ] h) (x : BoseFockSpace h) 
     change (secondQuantization h T (pureFock h m v)).1 n =
       secondQuantizationSector h T n ((pureFock h m v).1 n)
     rw [secondQuantization_pureFock, pureFock_apply, pureFock_apply]
+    change (lp.single 2 m (pureTensor h m fun i => T (v i))) n =
+      secondQuantizationSector h T n ((lp.single 2 m (pureTensor h m v)) n)
     by_cases hn : n = m
     · subst n
       rw [lp.single_apply_self, lp.single_apply_self, secondQuantizationSector_pureTensor]
@@ -222,8 +224,10 @@ theorem secondQuantizationSector_annihilationH (T : h →ₗᵢ[ℂ] h) (f : h) 
 theorem secondQuantization_creation (T : h →ₗᵢ[ℂ] h) (f : h)
     {x : BoseFockSpace h} (hx : x ∈ finiteParticle h) :
     secondQuantization h T (creation h f x) = creation h (T f) (secondQuantization h T x) := by
-  apply Subtype.ext
+  apply lp.ext
   funext n
+  show (secondQuantization h T (creation h f x)).1 n =
+    (creation h (T f) (secondQuantization h T x)).1 n
   rw [secondQuantization_apply]
   cases n with
   | zero => rw [creation_sector0, map_zero, creation_sector0]
@@ -236,8 +240,10 @@ theorem secondQuantization_annihilation (T : h →ₗᵢ[ℂ] h) (f : h)
     {x : BoseFockSpace h} (hx : x ∈ finiteParticle h) :
     secondQuantization h T (annihilation h f x) =
       annihilation h (T f) (secondQuantization h T x) := by
-  apply Subtype.ext
+  apply lp.ext
   funext n
+  show (secondQuantization h T (annihilation h f x)).1 n =
+    (annihilation h (T f) (secondQuantization h T x)).1 n
   rw [secondQuantization_apply, DomainEscaper.annihilation_coe f x hx,
     DomainEscaper.annihilation_coe (T f) _ (secondQuantization_mem_finiteParticle h T hx),
     secondQuantization_apply, secondQuantizationSector_annihilationH]

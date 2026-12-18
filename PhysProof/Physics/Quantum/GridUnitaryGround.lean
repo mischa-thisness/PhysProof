@@ -43,7 +43,7 @@ theorem asMap_conjugateHamiltonian
     asMap (conjugateHamiltonian U H) ψ =
       unitaryStateEquiv U (asMap H ((unitaryStateEquiv U).symm ψ)) := by
   simp only [conjugateHamiltonian, unitaryStateEquiv_apply, unitaryStateEquiv_symm_apply,
-    asMap, map_mul, ContinuousLinearMap.mul_apply]
+    asMap, map_mul, _root_.mul_apply_eq_comp]
 
 theorem conjugateHamiltonian_isHermitian
     (U : Matrix.unitaryGroup (Configuration L q) ℂ) (H : Operator L q)

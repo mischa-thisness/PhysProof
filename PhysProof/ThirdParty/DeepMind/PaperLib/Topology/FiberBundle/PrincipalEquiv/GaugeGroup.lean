@@ -149,7 +149,7 @@ theorem Equiv.gaugeGroupMulEquiv_refl :
     Equiv.gaugeGroupMulEquiv (TauCeti.PrincipalBundle.Equiv.refl G P) =
       MulEquiv.refl (GaugeGroup G P) := by
   ext α b p
-  simp [TauCeti.PrincipalBundle.Equiv.refl_def]
+  rfl
 
 @[simp]
 theorem Equiv.gaugeGroupMulEquiv_symm (Φ : Equiv G P Q) :
@@ -164,7 +164,7 @@ theorem Equiv.gaugeGroupMulEquiv_trans {R : B → Type*}
     Equiv.gaugeGroupMulEquiv (Φ.trans Ψ) =
       (Equiv.gaugeGroupMulEquiv Φ).trans (Equiv.gaugeGroupMulEquiv Ψ) := by
   ext α b r
-  simp [TauCeti.PrincipalBundle.Equiv.trans_def]
+  rfl
 
 end GaugeGroupCore
 
@@ -209,7 +209,7 @@ variable {B G : Type*} [TopologicalSpace B] [Group G] [TopologicalSpace G] [IsTo
   [∀ b, MulAction Gᵐᵒᵖ (P b)] [PrincipalBundle G P]
 
 private def gaugeOfConjEquivariant (τ : conjEquivariantSubgroup G P) : GaugeGroup G P where
-  equivAt b :=
+  toEquiv b :=
     { toFun := fun p ↦ op ((τ : C(TotalSpace G P, G)) ⟨b, p⟩) • p
       invFun := fun p ↦ op (((τ : C(TotalSpace G P, G)) ⟨b, p⟩)⁻¹) • p
       left_inv := fun p ↦ by
@@ -230,7 +230,7 @@ private def gaugeOfConjEquivariant (τ : conjEquivariantSubgroup G P) : GaugeGro
   continuous_invFun :=
     Continuous.totalSpaceMk_smul (f := π G P) (p := fun x ↦ x.2)
       continuous_id (τ : C(TotalSpace G P, G)).continuous.inv
-  equivAt_op_smul' b p g := by
+  map_smul b p g := by
     have hτ := mem_conjEquivariantSubgroup_iff.mp τ.2 b p g
     change op ((τ : C(TotalSpace G P, G)) ⟨b, op g • p⟩) • (op g • p) =
       op g • (op ((τ : C(TotalSpace G P, G)) ⟨b, p⟩) • p)
@@ -390,7 +390,7 @@ def gaugeGroupTrivialMulEquiv : GaugeGroup G (Bundle.Trivial B G) ≃* C(B, G) w
         exact continuous_snd.comp
           ((Bundle.Trivial.homeomorphProd B G).continuous.comp (Φ.continuous_toFun.comp hsec)) }
   invFun a :=
-    { equivAt := fun b ↦ _root_.Equiv.mulLeft (a b)
+    { toEquiv := fun b ↦ _root_.Equiv.mulLeft (a b)
       continuous_toFun := by
         let hp := (Bundle.Trivial.homeomorphProd B G).continuous
         exact (Bundle.Trivial.homeomorphProd B G).symm.continuous.comp
@@ -401,7 +401,7 @@ def gaugeGroupTrivialMulEquiv : GaugeGroup G (Bundle.Trivial B G) ≃* C(B, G) w
         exact (Bundle.Trivial.homeomorphProd B G).symm.continuous.comp
           ((continuous_fst.comp hp).prodMk
             ((a.continuous.comp (continuous_fst.comp hp)).inv.mul (continuous_snd.comp hp)))
-      equivAt_op_smul' := fun b p g ↦ by
+      map_smul := fun b p g ↦ by
         change a b * (p * g) = a b * p * g
         exact (mul_assoc (a b) p g).symm }
   left_inv Φ := by

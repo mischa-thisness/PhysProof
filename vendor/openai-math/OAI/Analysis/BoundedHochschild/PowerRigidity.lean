@@ -258,7 +258,7 @@ local instance powerRigidityMatrixContinuousFunctionalCalculus :
   IsSelfAdjoint.instNonUnitalContinuousFunctionalCalculus
 
 local instance powerRigidityMatrixNonnegSpectrum : NonnegSpectrumClass ℝ (Mat A) :=
-  CStarAlgebra.instNonnegSpectrumClass
+  inferInstance
 
 lemma matrixTrace_entry_le (M : Mat A) (i j : Fin 2) :
     ‖τ.toPreGNS (M i j)‖ ≤ 2 * ‖(matrixTrace τ).toPreGNS M‖ := by

@@ -17,6 +17,10 @@ open scoped Topology ContDiff
 
 namespace RVM.Magnetic
 
+local instance : ContinuousSMul ℝ (Vec × Vec) := Prod.continuousSMul
+local instance : ContinuousSMul ℝ (Vec × Vec × Vec) := Prod.continuousSMul
+local instance : ContinuousSMul ℝ ((Vec × Vec × Vec) × Vec) := Prod.continuousSMul
+
 lemma integral_symmetric_annulus_tendsto {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
     {F : Vec → W} {t : ℝ} (ht : 0<t) (hF : IntegrableOn F (ball (0:Vec) t)) :
     Tendsto (fun a : ℝ => ∫ z in ball (0:Vec) (t-a) \ ball (0:Vec) a,F z) (𝓝[>] (0:ℝ))

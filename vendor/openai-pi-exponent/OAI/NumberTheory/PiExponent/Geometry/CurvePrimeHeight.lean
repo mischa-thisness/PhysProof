@@ -39,7 +39,7 @@ theorem residue_trdeg_toNat_eq {ι : Type*} (z : ι → E)
     (P : Ideal (MvPolynomial ι F)) [P.IsPrime]
     (hker : P = RingHom.ker (MvPolynomial.aeval (R := F) z).toRingHom) :
     (Algebra.trdeg F P.ResidueField).toNat = (Algebra.trdeg F E).toNat := by
-  have hk : P ≤ RingHom.ker (MvPolynomial.aeval (R := F) z) := by
+  have hk : P ≤ RingHom.ker (RingHomClass.toRingHom (MvPolynomial.aeval (R := F) z)) := by
     intro p hp
     rw [hker] at hp
     simpa only [RingHom.mem_ker, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom] using hp

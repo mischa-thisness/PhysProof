@@ -350,8 +350,8 @@ theorem norm_stepApprox_le (E : BorelPVM H)
         f ((ik : ℝ) / (2 : ℝ)^n) •
           (E.proj (Ico ((ik : ℝ) / 2^n) ((ik + 1 : ℝ) / 2^n))
             measurableSet_Ico).toClm x) := by
-    simp only [stepApprox, ContinuousLinearMap.sum_apply,
-      ContinuousLinearMap.smul_apply]
+    simp only [stepApprox, _root_.sum_apply,
+      _root_.smul_apply]
     congr 1; ext k; push_cast; ring_nf
   rw [happly]
   set S := Finset.range (2 * n * 2^n) with hS_def
@@ -580,8 +580,8 @@ private theorem stepApprox_apply_eq (E : BorelPVM H) (f : ℝ → ℂ) (n : ℕ)
           (E.proj (Ico (((-(n : ℤ) * (2 : ℤ)^n + (k : ℤ) : ℤ) : ℝ) / (2 : ℝ)^n)
               ((((-(n : ℤ) * (2 : ℤ)^n + (k : ℤ) : ℤ) : ℝ) + 1) / (2 : ℝ)^n))
             measurableSet_Ico).toClm x) := by
-  simp only [stepApprox, ContinuousLinearMap.sum_apply,
-    ContinuousLinearMap.smul_apply]
+  simp only [stepApprox, _root_.sum_apply,
+    _root_.smul_apply]
   congr 1
   ext k
   push_cast

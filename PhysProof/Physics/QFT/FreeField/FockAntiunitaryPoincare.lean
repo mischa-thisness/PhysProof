@@ -193,7 +193,7 @@ theorem lorentz_nonidentity_control :
     ∃ h : SchwartzMap PauliJordan.Momentum ℂ,
       HasCompactSupport (h : PauliJordan.Momentum → ℂ) ∧ h 0 = 1 ∧
       let u : OneParticleSpace 8 eight_pos :=
-        (h.memLp 2 (massShellMeasure 8 eight_pos)).toLp h
+        (h.memLp 2 (by norm_num) (massShellMeasure 8 eight_pos)).toLp h
       let x := oneParticleEmbedding (OneParticleSpace 8 eight_pos) u
       u ≠ 0 ∧ x ≠ 0 ∧ ‖x‖ = ‖u‖ ∧ x ∈ scalarFPDomain 8 eight_pos ∧
         lorentzPullback 8 eight_pos PoincareFourierAction.rationalBoost u ≠ u ∧
@@ -213,9 +213,9 @@ theorem lorentz_nonidentity_control :
     · norm_num [b, dist_eq_norm, EuclideanSpace.norm_eq, Fin.sum_univ_three,
         Matrix.cons_val_succ, Matrix.cons_val_zero, Matrix.cons_val_fin_one,
         Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons, Fin.ext_iff]
-  let u : OneParticleSpace 8 hm := (h.memLp 2 (massShellMeasure 8 hm)).toLp h
+  let u : OneParticleSpace 8 hm := (h.memLp 2 (by norm_num) (massShellMeasure 8 hm)).toLp h
   have hu : (u : Lp ℂ 2 (massShellMeasure 8 hm)) =ᵐ[massShellMeasure 8 hm] h :=
-    (h.memLp 2 (massShellMeasure 8 hm)).coeFn_toLp
+    (h.memLp 2 (by norm_num) (massShellMeasure 8 hm)).coeFn_toLp
   have hne : u ≠ 0 := by
     intro hz
     have hae : (h : PauliJordan.Momentum → ℂ) =ᵐ[massShellMeasure 8 hm] 0 := by

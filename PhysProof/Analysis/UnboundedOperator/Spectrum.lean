@@ -396,7 +396,7 @@ theorem resolvent_identity {T : UnboundedOperator H}
     (T.resolvent z hz : H →L[ℂ] H) - T.resolvent w hw =
       (z - w) • (T.resolvent z hz).comp (T.resolvent w hw) := by
   ext y
-  simp only [ContinuousLinearMap.sub_apply, ContinuousLinearMap.smul_apply,
+  simp only [_root_.sub_apply, _root_.smul_apply,
     ContinuousLinearMap.comp_apply]
   show hz.2.choose y - hw.2.choose y =
     (z - w) • hz.2.choose (hw.2.choose y)
@@ -535,8 +535,8 @@ theorem resolventSet_isOpen {T : UnboundedOperator H} :
       have h1 : (↑u : H →L[ℂ] H) (R_w y) = R₀ y := by
         simp only [hR_w_def, ContinuousLinearMap.comp_apply]; exact hu_inv (R₀ y)
       rw [hu_eq] at h1
-      simp only [ContinuousLinearMap.sub_apply, ContinuousLinearMap.one_apply,
-        hS_def, ContinuousLinearMap.smul_apply] at h1
+      simp only [_root_.sub_apply, _root_.one_apply_eq_self,
+        hS_def, _root_.smul_apply] at h1
       rw [map_add, map_smul]
       exact sub_eq_iff_eq_add.mp h1
     have hsurj : ∀ y : H, ∃ x₀ : T.domain,
@@ -566,9 +566,9 @@ theorem resolventSet_isOpen {T : UnboundedOperator H} :
           have h1 : (↑xab : H) = ↑(a - b) := congr_arg Subtype.val hxab_eq
           have h2 : R₀ ((w - z₀) • (↑(a - b) : H)) = ↑(a - b) := by
             rw [← hrel, hxab_R, h1]
-          rw [hS_def, ContinuousLinearMap.smul_apply, ← map_smul R₀ (w - z₀), h2]
+          rw [hS_def, _root_.smul_apply, ← map_smul R₀ (w - z₀), h2]
         have hzero : (↑u : H →L[ℂ] H) (↑(a - b) : H) = 0 := by
-          rw [hu_eq]; simp only [ContinuousLinearMap.sub_apply, ContinuousLinearMap.one_apply]
+          rw [hu_eq]; simp only [_root_.sub_apply, _root_.one_apply_eq_self]
           exact sub_eq_zero.mpr hfp
         have hcoe : (↑(a - b) : H) = 0 := by rw [← hu_inv' (↑(a - b) : H), hzero, map_zero]
         rw [Submodule.coe_sub] at hcoe

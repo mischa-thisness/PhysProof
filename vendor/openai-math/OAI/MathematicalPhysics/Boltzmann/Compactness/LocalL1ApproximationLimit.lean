@@ -183,7 +183,7 @@ theorem local_pair_moment_factorization {T : ℝ} {μ : Measure SpaceTime} [SFin
     have hi : Integrable (fun z : SpaceTime × (Velocity × Velocity) =>
         f n (z.1,z.2.1)*f n (z.1,z.2.2))
         ((μ.restrict K).prod (volume : Measure (Velocity × Velocity))) :=
-      (memLp_one_iff_integrable.mp (hpUI.memLp n)).mono_measure
+      (memLp_one_iff_integrable.mp (hpUI.memLp one_ne_zero n)).mono_measure
         (Measure.prod_mono Measure.restrict_le_self le_rfl)
     simpa only [Measure.volume_eq_prod] using hi
   have hgK := hg.restrict_base hK.measurableSet

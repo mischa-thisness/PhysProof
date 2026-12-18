@@ -26,7 +26,7 @@ theorem integral_tendsto_zero_of_L1 {f : ℕ → X → ℝ}
     Tendsto (fun n => ∫ x, f n x ∂μ) atTop (𝓝 0) := by
   have hi : ∀ᶠ n in atTop, Integrable (f n) μ :=
     (h.eventually (eventually_lt_nhds (show (0 : ℝ≥0∞) < ⊤ from ENNReal.coe_lt_top))).mono
-      (fun _ hn => memLp_one_iff_integrable.mp hn)
+      (fun _ hn => memLp_one_iff_integrable.mp (by rw [MemLp, inhmgELpNorm_eq_eLpNorm le_rfl]; exact hn))
   simpa only [sub_zero,integral_zero] using
     tendsto_integral_of_L1' (fun _ : X => (0:ℝ)) hi (by simpa only [Pi.sub_def,sub_zero] using h)
 

@@ -1,12 +1,14 @@
-import PhysProof.Linter
-import PhysProof.Axioms.LiveAxiomInventory
-import PhysProof.Util.AssertPureKernel
-import PhysProof.Util.HeadlineScope
-import PhysProof.Util.PhysTagAttribute
-import PhysProof.Util.ProbePremises
-import PhysProof.Analysis.SpectralTheory.StrongKadisonKastlerBridge
+module
 
-/-! Sharded Wave 3 Verification Root — Compile-time kernel, linter, scope-ledger, tag, and zero-sorry gates for the Wave 3 Strong Kadison-Kastler stability mega-cone (PP-0224). -/
+public meta import PhysProof.Linter
+public meta import PhysProof.Axioms.LiveAxiomInventory
+public meta import PhysProof.Util.AssertPureKernel
+public meta import PhysProof.Util.HeadlineScope
+public meta import PhysProof.Util.PhysTagAttribute
+public meta import PhysProof.Util.ProbePremises
+public import PhysProof.Analysis.SpectralTheory.StrongKadisonKastlerBridge
+
+/-! Sharded Wave 3 Verification Root — Kernel and linter gates for Wave 3 Kadison-Kastler. -/
 
 set_option linter.style.longLine false
 
@@ -40,6 +42,7 @@ assert_imported_axioms_in_live_inventory
 assert_vendored_axiom_inventory_matches_env
 assert_vendored_openai_pi_exponent_zero_sorry
 assert_shard_zero_native_axioms
+assert_shard_nolint_and_underscore_hyps_confined
 
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene in PhysProof
 #lint only unusedPhysicsHyp in PhysProof

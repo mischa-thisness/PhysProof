@@ -47,7 +47,7 @@ theorem normalized_source_difference_L1
     uniformIntegrable_abs_le hHi (fun n => (hDm n).aestronglyMeasurable)
       (fun n => ae_of_all _ (hbound n))
   have h := tendsto_Lp_finite_of_tendstoInMeasure (by norm_num) (by norm_num)
-    (fun n => (hDm n).aestronglyMeasurable) (hDi.memLp_of_tendstoInMeasure hdi) hDi.1 hdi
+    (fun n => (hDm n).aestronglyMeasurable) (hDi.memLp_of_tendstoInMeasure hdi one_ne_zero) hDi.1 hdi
   apply h.congr'
   apply Eventually.of_forall
   intro n

@@ -444,6 +444,9 @@ instance instHomeomorphClass : HomeomorphClass (BirkhoffAut G) G G where
   map_continuous φ := φ.toContinuousMulEquiv.continuous
   inv_continuous φ := φ.toContinuousMulEquiv.symm.continuous
 
+instance instCoeContinuousMap : Coe (BirkhoffAut G) C(G, G) :=
+  ⟨fun φ ↦ ⟨φ, map_continuous φ⟩⟩
+
 @[ext]
 theorem ext {φ ψ : BirkhoffAut G} (h : ∀ x, φ x = ψ x) : φ = ψ :=
   DFunLike.ext φ ψ h
@@ -747,6 +750,7 @@ theorem isOpen_birkhoffBasicSet {L U : Set G} (hL : IsCompact L) (hU : IsOpen U)
     ext φ
     rw [Set.mem_inter_iff, Set.mem_preimage, Set.mem_preimage, mem_birkhoffBasicSet_iff_mul_inv]
     simp only [Set.mem_ofPred_eq, ContinuousMap.coe_ofClass, forall_and]
+    rfl
   rw [heq]
   exact ((isOpen_setOf_mul_inv_mem hL hU).preimage continuous_toContinuousMap).inter
     ((isOpen_setOf_mul_inv_mem hL hU).preimage continuous_inv_toContinuousMap)

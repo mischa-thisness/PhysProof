@@ -47,7 +47,8 @@ theorem coeff_list_prod_map_ι [DecidableEq X] (w : FreeMonoid X) (l : List X) :
   have hprod : (l.map (ι R)).prod = basisFreeMonoid R X (FreeMonoid.ofList l) := by simp
   rw [hprod, coeff, Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_apply]
   congr 1
-  exact propext ⟨fun h ↦ by simpa using congrArg FreeMonoid.toList h, fun h ↦ FreeMonoid.ext h⟩
+  exact propext ⟨fun h ↦ by simpa using (congrArg FreeMonoid.toList h).symm,
+    fun h ↦ FreeMonoid.ext h.symm⟩
 
 @[grind =]
 theorem coeff_basisFreeMonoid [DecidableEq X] (w v : FreeMonoid X) :

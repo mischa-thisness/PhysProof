@@ -74,7 +74,7 @@ lemma quotient_centeredSequence (a : ℕ →ᵇ M) :
 include h1 in
 lemma norm_centered_half (a : M) (ha : ‖a‖ ≤ 1) : ‖(1/2:ℂ) • (a-τ a • (1:M))‖ ≤ 1 := by
   have ht := (norm_trace_le τ h1 a).trans ((preGNS_norm_le τ h1 a).trans ha)
-  have hone : ‖(1:M)‖ ≤ 1 := IsStarProjection.norm_le _ (IsStarProjection.one M)
+  have hone : ‖(1:M)‖ ≤ 1 := (IsStarProjection.one M).norm_le
   rw [norm_smul]
   have h2 : ‖(1/2:ℂ)‖=(1/2:ℝ) := by norm_num
   rw [h2]

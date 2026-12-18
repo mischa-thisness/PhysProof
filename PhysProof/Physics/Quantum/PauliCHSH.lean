@@ -170,7 +170,7 @@ theorem chsh_pauli_saturation : 2 * Real.sqrt 2 ≤ ‖chshOp‖ := by
     rw [norm_pos_iff]
     simpa [WithLp.toLp_eq_zero] using chshMaxVec_ne_zero
   have key := (chshOp * chshOp).l2_opNorm_mulVec (WithLp.toLp 2 chshMaxVec)
-  simp only [chshSq_mulVec_chshMaxVec, map_smul, norm_smul, Complex.norm_ofNat,
+  simp only [chshSq_mulVec_chshMaxVec, WithLp.toLp_smul, map_smul, norm_smul, Complex.norm_ofNat,
     PiLp.coe_symm_continuousLinearEquiv] at key
   have h8 : (8 : ℝ) ≤ ‖chshOp * chshOp‖ := le_of_mul_le_mul_right key hvpos
   have hsub : ‖chshOp * chshOp‖ ≤ ‖chshOp‖ * ‖chshOp‖ := Matrix.l2_opNorm_mul chshOp chshOp

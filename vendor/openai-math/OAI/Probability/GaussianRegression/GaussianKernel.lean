@@ -108,17 +108,16 @@ lemma gaussian_pairings_le {n : ℕ} (v : Fin n → E) (hv : LinearIndependent �
     rw [hdet]
     exact Finset.prod_ne_zero_iff.mpr (fun i _ => hn i)
   have hpos : 0 ≤ R.transpose.det := by rw [hdet]; positivity
-  have hf : Measurable (Matrix.toLin' R.transpose) :=
-    (Matrix.toLin' R.transpose).continuous_of_finiteDimensional.measurable
+  have hf : Measurable R.transpose.mulVecLin :=
+    R.transpose.mulVecLin.continuous_of_finiteDimensional.measurable
   have heq : (fun x : E => fun j => ⟪v j, x⟫) =
-      (Matrix.toLin' R.transpose) ∘ (fun x => fun i => ⟪u i, x⟫) := by
+      R.transpose.mulVecLin ∘ (fun x => fun i => ⟪u i, x⟫) := by
     funext x j
     rw [← hexp j]
-    simp [Matrix.toLin'_apply, Matrix.mulVec, dotProduct, sum_inner,
-      inner_smul_left]
+    simp [Matrix.vecMul, dotProduct, sum_inner, inner_smul_left, mul_comm]
   rw [heq, ← Measure.map_map hf (by fun_prop), orthonormal_gaussian_map hu]
   calc
-    _ ≤ (volume : Measure (Fin n → ℝ)).map (Matrix.toLin' R.transpose) :=
+    _ ≤ (volume : Measure (Fin n → ℝ)).map R.transpose.mulVecLin :=
       Measure.map_mono (pi_gaussianReal_le_volume n) hf
     _ = _ := by
       rw [Real.map_matrix_volume_pi_eq_smul_volume_pi hd,

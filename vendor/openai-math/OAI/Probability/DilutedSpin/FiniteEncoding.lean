@@ -57,7 +57,7 @@ lemma measurable_asProbability {Z X : Type*} [MeasurableSpace Z]
     Measurable (fun z => (P z).asProbability (f z)) := by
   have hw : Measurable (fun z => (P z).nnWeights) := by
     apply Measurable.subtype_mk
-    exact Measurable.of_eval (fun a => (hP a).subtype_mk)
+    exact Measurable.of_eval (fun a => measurable_iff_comap_le.mpr (by change MeasurableSpace.comap _ (MeasurableSpace.comap Nonneg.val _) ≤ _; rw [MeasurableSpace.comap_comp]; exact (hP a).comap_le))
   exact continuous_atomicProbability_joint.measurable.comp
     ((Measurable.of_eval hf).prodMk hw)
 

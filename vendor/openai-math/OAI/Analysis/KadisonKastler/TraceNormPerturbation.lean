@@ -198,7 +198,7 @@ theorem traceOneNorm_partialIsometry_conjugate (τ : FaithfulTracialState B)
   have hnorm : ‖w‖ ≤ 1 := by
     have hs : ‖w‖ ^ 2 ≤ 1 := by
       rw [pow_two, ← CStarRing.norm_star_mul_self]
-      exact IsStarProjection.norm_le _ hw
+      exact hw.norm_le
     nlinarith [norm_nonneg w]
   have hnormStar : ‖star w‖ ≤ 1 := by simpa only [norm_star] using hnorm
   have he : star w * (w * x * star w) * w = x := by

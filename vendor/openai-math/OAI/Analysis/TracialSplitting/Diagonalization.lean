@@ -288,7 +288,7 @@ lemma splitting_of_uniform_approximants
     apply le_of_forall_pos_le_add
     intro ε hε
     obtain ⟨b,hb,hbc,_⟩ := happrox (ε/4) (by linarith)
-    have ht := commutator_twoNorm_bound σ (a := x) (hp.norm_le p) hbc
+    have ht := commutator_twoNorm_bound σ (a := x) hp.norm_le hbc
     change familyTwoNorm σ (p*x-x*p) ≤ 0+ε
     linarith
   refine ⟨sub_eq_zero.mp (hdetect _ (fun s => ?_)),fun s => ?_⟩
@@ -299,7 +299,7 @@ lemma splitting_of_uniform_approximants
     apply le_of_forall_pos_le_add
     intro ε hε
     obtain ⟨b,hb,_,hbh⟩ := happrox (ε/4) (by linarith)
-    have ht := coefficient_half_error_bound (σ s) (a := x) (hp.norm_le p) (hbh s)
+    have ht := coefficient_half_error_bound (σ s) (a := x) hp.norm_le (hbh s)
     have hl := traceTwoNorm_le_family σ s (x-b)
     change ‖(σ s).functional (p*x) - (1/2 : ℂ) * (σ s).functional x‖ ≤ 0+ε
     linarith

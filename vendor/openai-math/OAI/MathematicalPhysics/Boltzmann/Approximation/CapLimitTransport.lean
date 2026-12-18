@@ -235,7 +235,7 @@ theorem HotPairExtraction.hot_source_weak_limit
       ((coldCylinderVolume a A R).prod volume) :=
     ((herr a A R ha haA hA).eventually
       (eventually_lt_nhds (show (0 : ℝ≥0∞) < ⊤ from ENNReal.coe_lt_top))).mono
-      (fun _ hn => memLp_one_iff_integrable.mp hn)
+      (fun _ hn => memLp_one_iff_integrable.mp (by rw [MemLp, inhmgELpNorm_eq_eLpNorm le_rfl]; exact hn))
   filter_upwards [S.eventually_hot_source_error_identity hcarleman hs₀ hsmax hη hηmax hK
     hd₀.le hq₁ hq₂ (E.horizon_limit.comp hκ.tendsto_atTop) (R := R) ha.le hA,
     S.eventually_mixedPreRate_integrable hs₀ hsmax hη hηmax hK hα
@@ -516,7 +516,7 @@ theorem HotPairExtraction.hot_source_compact_limit
       ((coldCylinderVolume a A R).prod volume) :=
     ((herr a A R ha haA hA).eventually
       (eventually_lt_nhds (show (0 : ℝ≥0∞) < ⊤ from ENNReal.coe_lt_top))).mono
-      (fun _ hn => memLp_one_iff_integrable.mp hn)
+      (fun _ hn => memLp_one_iff_integrable.mp (by rw [MemLp, inhmgELpNorm_eq_eLpNorm le_rfl]; exact hn))
   filter_upwards [S.eventually_hot_source_error_identity hcarleman hs₀ hsmax hη hηmax hK
     hd₀.le hq₁ hq₂ (E.horizon_limit.comp hκ.tendsto_atTop) (R := R) ha.le hA,
     S.eventually_mixedPreRate_integrable hs₀ hsmax hη hηmax hK hα

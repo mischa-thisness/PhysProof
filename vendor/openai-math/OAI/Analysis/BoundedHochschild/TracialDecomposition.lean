@@ -78,8 +78,10 @@ variable (e : StrongDual ℂ X ≃ₗᵢ⋆[ℂ] M) (τ : M →ₚ[ℂ] ℂ)
 
 /-- The original trace restricted along the canonical unit-corner equivalence. -/
 def unitCornerTrace : Corner (1 : M) (IsStarProjection.one M) →ₚ[ℂ] ℂ where
-  toLinearMap := τ.toLinearMap.comp (unitCornerEquiv.toAlgEquiv.toLinearMap)
-  monotone' := fun _ _ h => τ.monotone h
+  toLinearMap := τ.toLinearMap.comp (unitCornerEquiv (M := M)).toAlgEquiv.toLinearMap
+  monotone' := fun a b h => by
+    change τ (a : M) ≤ τ (b : M)
+    exact τ.monotone h
 
 omit [StarOrderedRing M] in
 @[simp] lemma unitCornerTrace_apply (a : Corner (1 : M) (IsStarProjection.one M)) :

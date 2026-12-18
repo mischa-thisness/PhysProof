@@ -289,9 +289,11 @@ noncomputable def mulℓ2 (c : ℕ → ℂ) (M : ℝ) (hM : ∀ k, ‖c k‖ ≤
     { toFun := fun y => ⟨fun k => c k * (y : DiagH) k, mulℓ2_memℓp c M hM y⟩
       map_add' := fun x y => by
         apply lp.ext; funext k
+        show c k * (x + y : DiagH) k = c k * x k + c k * y k
         simp only [lp.coeFn_add, Pi.add_apply]; ring
       map_smul' := fun a x => by
         apply lp.ext; funext k
+        show c k * (a • x : DiagH) k = a * (c k * x k)
         simp only [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, RingHom.id_apply]; ring }
     M (by
       have hM0 : 0 ≤ M := le_trans (norm_nonneg _) (hM 0)

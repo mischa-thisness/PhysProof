@@ -55,8 +55,8 @@ theorem kineticInverse_embedding (f : SchwartzMap Space ℂ) :
   apply Lp.ext
   filter_upwards [UnboundedOperator.mulL2_coeFn kineticInverseSymbol_measurable
     (Filter.Eventually.of_forall kineticInverseSymbol_norm_le) zero_le_one
-    (schwartzEmbedding f), f.coeFn_toLp 2 volume,
-    (kineticInverseTest f).coeFn_toLp 2 volume] with p hb hf hk
+    (schwartzEmbedding f), f.coeFn_toLp (p := 2) (by norm_num) volume,
+    (kineticInverseTest f).coeFn_toLp (p := 2) (by norm_num) volume] with p hb hf hk
   change (kineticInverse (schwartzEmbedding f) : Space → ℂ) p =
     kineticInverseSymbol p * (schwartzEmbedding f : Space → ℂ) p at hb
   change (kineticInverse (schwartzEmbedding f) : Space → ℂ) p =

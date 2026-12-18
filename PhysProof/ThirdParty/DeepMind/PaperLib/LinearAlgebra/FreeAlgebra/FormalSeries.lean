@@ -398,10 +398,10 @@ section PowerSeriesAlgEquiv
 def powerSeriesAlgEquiv (R ι : Type*) [CommSemiring R] [Unique ι] :
     PowerSeries R ≃ₐ[R] WordSeries ι R where
   __ := powerSeriesEquiv (ι := ι) (R := R)
-  commutes' r := by
-    change powerSeriesEquiv (algebraMap R (PowerSeries R) r) = algebraMap R (WordSeries ι R) r
-    rw [PowerSeries.algebraMap_apply, Algebra.algebraMap_self_apply, powerSeriesEquiv_C,
-      algebraMap_eq_C]
+  map_smul' r Φ := by
+    change powerSeriesEquiv (r • Φ) = r • powerSeriesEquiv Φ
+    rw [Algebra.smul_def, Algebra.smul_def, map_mul, PowerSeries.algebraMap_apply,
+      Algebra.algebraMap_self_apply, powerSeriesEquiv_C, algebraMap_eq_C]
 
 theorem powerSeriesAlgEquiv_def (R ι : Type*) [CommSemiring R] [Unique ι] :
     (powerSeriesAlgEquiv R ι).toRingEquiv = powerSeriesEquiv (ι := ι) (R := R) := rfl

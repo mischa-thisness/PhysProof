@@ -54,7 +54,7 @@ lemma tfPatchGap_eq_gradient (R T : ℝ) (hT : 0 < T) (Φ : TFField R)
   have hi : (∫ z, max (tfBallPotential R (tfPatchMinimizer R T hT Φ) z-Φ z) 0*σ z ∂ballMeasure R) =
       ∫ z, tfPatchGradient R T Φ (tfPatchMinimizer R T hT Φ) z*σ z ∂ballMeasure R :=
     integral_congr_ae (he.mono (fun _ h => congrArg (fun a : ℝ => a*σ _) h.symm))
-  rw [tfPatchGap,hi,tfPatchGradient_pair]
+  unfold tfPatchGap; dsimp only; rw [hi, tfPatchGradient_pair]
   ring
 
 lemma tfPatchGap_measurable (R T : ℝ) (hT : 0 < T) :

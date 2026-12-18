@@ -145,7 +145,7 @@ theorem forall_inner_sub_smul_eq_zero_iff [CompleteSpace H] {T : H →ₗ.[𝕜]
   · intro h
     have h' : ∀ x : T.domain, ⟪y, (μ : 𝕜) • (x : H) - T x⟫_𝕜 = 0 := fun x ↦ by
       rw [← neg_sub (T x), inner_neg_right, h x, neg_zero]
-    obtain ⟨hy, hTy⟩ := exists_adjoint_apply_eq_of_inner_smul_sub_eq_zero hd h'
+    obtain ⟨hy, hTy⟩ := (forall_inner_smul_sub_eq_zero_iff_exists_adjoint_apply_eq hd).mp h'
     exact ⟨hy, by rwa [RCLike.conj_ofReal] at hTy⟩
   · rintro ⟨hy, hTy⟩ x
     rw [inner_sub_right, inner_smul_right, ← adjoint_isFormalAdjoint hd ⟨y, hy⟩ x, hTy,

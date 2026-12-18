@@ -1,6 +1,7 @@
 module
 
 public import OAI.Probability.FKMaps.MapCycles
+public import Mathlib.Data.List.Flatten
 
 @[expose] public section
 

@@ -15,8 +15,8 @@ lemma notIsUnit_of_apply_eq_zero {M : Type*} [NormedAddCommGroup M] [NormedSpace
   rintro ⟨w, rfl⟩
   apply hx
   calc x = ((w⁻¹ : (M →L[ℂ] M)ˣ) : M →L[ℂ] M) (((w : (M →L[ℂ] M)ˣ) : M →L[ℂ] M) x) := by
-            rw [← ContinuousLinearMap.mul_apply, ← Units.val_mul, inv_mul_cancel,
-              Units.val_one, ContinuousLinearMap.one_apply]
+            rw [← _root_.mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel,
+              Units.val_one, _root_.one_apply_eq_self]
     _ = ((w⁻¹ : (M →L[ℂ] M)ˣ) : M →L[ℂ] M) 0 := by rw [hux]
     _ = 0 := map_zero _
 
@@ -48,12 +48,12 @@ lemma mulLp_symbol_mem_spectrum (c : ι → ℂ) (M : ℝ) (hM : ∀ i, ‖c i�
     c i ∈ spectrum ℂ (mulLp (E := fun _ : ι => ℂ) c M hM) := by
   rw [spectrum.mem_iff]
   refine notIsUnit_of_apply_eq_zero (single_one_ne_zero' i) ?_
-  rw [ContinuousLinearMap.sub_apply, ContinuousLinearMap.algebraMap_apply, mulLp_single,
+  rw [_root_.sub_apply, ContinuousLinearMap.algebraMap_apply, mulLp_single,
     sub_self]
 
 theorem mulLp_closure_range_subset_spectrum (c : ι → ℂ) (M : ℝ) (hM : ∀ i, ‖c i‖ ≤ M) :
     closure (Set.range c) ⊆ spectrum ℂ (mulLp (E := fun _ : ι => ℂ) c M hM) := by
-  refine closure_minimal ?_ (spectrum.isClosed _)
+  refine closure_minimal ?_ (spectrum.isClosed ℂ _)
   rintro _ ⟨i, rfl⟩
   exact mulLp_symbol_mem_spectrum c M hM i
 
@@ -80,16 +80,16 @@ theorem mulLp_spectrum_subset (c : ι → ℂ) (M : ℝ) (hM : ∀ i, ‖c i‖ 
       (1 / Metric.infDist z (Set.range c)) hbound, ?_, ?_⟩, rfl⟩
   ·
     apply ContinuousLinearMap.ext; intro x
-    rw [ContinuousLinearMap.mul_apply, ContinuousLinearMap.one_apply]
+    rw [_root_.mul_apply_eq_comp, _root_.one_apply_eq_self]
     apply lp.ext; funext i
-    simp only [ContinuousLinearMap.sub_apply, ContinuousLinearMap.algebraMap_apply,
+    simp only [_root_.sub_apply, ContinuousLinearMap.algebraMap_apply,
       lp.coeFn_sub, Pi.sub_apply, lp.coeFn_smul, Pi.smul_apply, mulLp_apply, smul_eq_mul]
     field_simp [hne i]
   ·
     apply ContinuousLinearMap.ext; intro x
-    rw [ContinuousLinearMap.mul_apply, ContinuousLinearMap.one_apply]
+    rw [_root_.mul_apply_eq_comp, _root_.one_apply_eq_self]
     apply lp.ext; funext i
-    simp only [ContinuousLinearMap.sub_apply, ContinuousLinearMap.algebraMap_apply,
+    simp only [_root_.sub_apply, ContinuousLinearMap.algebraMap_apply,
       lp.coeFn_sub, Pi.sub_apply, lp.coeFn_smul, Pi.smul_apply, mulLp_apply, smul_eq_mul]
     field_simp [hne i]
 
@@ -109,16 +109,16 @@ lemma isUnit_conj_of (e : X ≃L[ℂ] Y) {B : Y →L[ℂ] Y} (h : IsUnit B) :
            (e.symm : Y →L[ℂ] X).comp
              (((u⁻¹ : (Y →L[ℂ] Y)ˣ) : Y →L[ℂ] Y).comp (e : X →L[ℂ] Y)), ?_, ?_⟩, rfl⟩
   · apply ContinuousLinearMap.ext; intro x
-    simp only [ContinuousLinearMap.mul_apply, ContinuousLinearMap.comp_apply,
-      ContinuousLinearMap.one_apply, ContinuousLinearEquiv.coe_coe,
+    simp only [_root_.mul_apply_eq_comp, ContinuousLinearMap.comp_apply,
+      _root_.one_apply_eq_self, ContinuousLinearEquiv.coe_coe,
       ContinuousLinearEquiv.apply_symm_apply]
-    rw [← ContinuousLinearMap.mul_apply, Units.mul_inv, ContinuousLinearMap.one_apply,
+    rw [← _root_.mul_apply_eq_comp, Units.mul_inv, _root_.one_apply_eq_self,
       ContinuousLinearEquiv.symm_apply_apply]
   · apply ContinuousLinearMap.ext; intro x
-    simp only [ContinuousLinearMap.mul_apply, ContinuousLinearMap.comp_apply,
-      ContinuousLinearMap.one_apply, ContinuousLinearEquiv.coe_coe,
+    simp only [_root_.mul_apply_eq_comp, ContinuousLinearMap.comp_apply,
+      _root_.one_apply_eq_self, ContinuousLinearEquiv.coe_coe,
       ContinuousLinearEquiv.apply_symm_apply]
-    rw [← ContinuousLinearMap.mul_apply, Units.inv_mul, ContinuousLinearMap.one_apply,
+    rw [← _root_.mul_apply_eq_comp, Units.inv_mul, _root_.one_apply_eq_self,
       ContinuousLinearEquiv.symm_apply_apply]
 
 lemma comp_conj_comp_symm (e : X ≃L[ℂ] Y) (B : Y →L[ℂ] Y) :
@@ -139,7 +139,7 @@ lemma algebraMap_sub_conj (e : X ≃L[ℂ] Y) (A : Y →L[ℂ] Y) (z : ℂ) :
       = (e.symm : Y →L[ℂ] X).comp
           ((algebraMap ℂ (Y →L[ℂ] Y) z - A).comp (e : X →L[ℂ] Y)) := by
   apply ContinuousLinearMap.ext; intro x
-  simp only [ContinuousLinearMap.sub_apply, ContinuousLinearMap.comp_apply,
+  simp only [_root_.sub_apply, ContinuousLinearMap.comp_apply,
     ContinuousLinearMap.algebraMap_apply, ContinuousLinearEquiv.coe_coe, map_sub, map_smul,
     ContinuousLinearEquiv.symm_apply_apply]
 

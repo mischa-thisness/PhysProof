@@ -3,6 +3,8 @@ public import Mathlib.SetTheory.Cardinal.Free
 
 public import OAI.Analysis.FreeGroupFactor.LocalAutomorphism
 
+public import Mathlib.Topology.Baire.CompleteMetrizable
+
 @[expose] public section
 
 namespace OAI

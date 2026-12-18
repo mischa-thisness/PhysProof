@@ -223,7 +223,7 @@ omit [Fintype ι] [Fintype κ] in
  theorem hasDerivAt_loop (k : ι → ℤ) (a : Coeff ι κ) (t : ℝ) :
     HasDerivAt (fun s : ℝ => loop k a (s : Time)) (loop k (velocityCoeff k a) (t : Time)) t := by
   have hs := HasDerivAt.fun_sum (u := univ) (fun i _ =>
-    (hasDerivAt_fourier (1 : ℝ) (k i) t).smul_const (mode a i))
+    (AddCircle.hasDerivAt_fourier (1 : ℝ) (k i) t).smul_const (mode a i))
   change HasDerivAt (fun s : ℝ => loop k a (s : Time)) _ t at hs
   apply hs.congr_deriv
   simp only [loop_apply, mode_velocityCoeff, smul_smul, div_one, Complex.ofReal_one]

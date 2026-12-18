@@ -84,10 +84,10 @@ def decode (n : ℕ) : Homogeneous n →ₗ[ℂ] Vec n where
   by_cases hd : d.degree = n
   · obtain ⟨k, rfl⟩ := exponent_exhaustive n d hd
     exact congrFun (decode_encode n (decode n p)) k
-  · have he : ∀ k : Fin (n + 1), exponent n k ≠ d := by
+  · have he : ∀ k : Fin (n + 1), d ≠ exponent n k := by
       intro k h
       apply hd
-      rw [← h, exponent_degree]
+      rw [h, exponent_degree]
     simp [encode, decode, monomialVector, coeff_sum, coeff_monomial, he,
       p.property.coeff_eq_zero hd]
 

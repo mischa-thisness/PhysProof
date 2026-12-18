@@ -27,7 +27,7 @@ def unitarySpectrumCircle (u : unitary B) : C(spectrum ℂ (u : B), Circle) wher
 
 /-- Angular coordinates on the spectrum, taken in the quotient circle. -/
 def unitarySpectrumAngle (u : unitary B) : C(spectrum ℂ (u : B), HaarCircle) :=
-  (AddCircle.homeomorphCircle'.symm : C(Circle, HaarCircle)).comp (unitarySpectrumCircle u)
+  AddCircle.homeomorphCircle'.symm.toContinuousMap.comp (unitarySpectrumCircle u)
 
 /-- Actual circle functional calculus in the supplied C*-algebra. -/
 def unitaryCircleCFC (u : unitary B) : C(HaarCircle, ℂ) →⋆ₐ[ℂ] B :=
@@ -45,8 +45,8 @@ private theorem fourier_one_spectrum (u : unitary B) :
     (fourier (T := 2 * Real.pi) 1).comp (unitarySpectrumAngle u) =
       (ContinuousMap.id ℂ).restrict (spectrum ℂ (u : B)) := by
   ext z
-  change fourier 1 (unitarySpectrumAngle u z) = z.val
-  rw [fourier_one]
+  change AddCircle.fourier 1 (unitarySpectrumAngle u z) = z.val
+  rw [AddCircle.fourier_one]
   change (AddCircle.toCircle (AddCircle.homeomorphCircle'.symm (unitarySpectrumCircle u z)) : ℂ) = z.val
   rw [toCircle_eq_homeomorph, AddCircle.homeomorphCircle'.apply_symm_apply]
   rfl
@@ -88,8 +88,9 @@ theorem unitaryCircleCFC_fourier (u : unitary B) (n : ℤ) :
     have hneg : fourier (T := 2 * Real.pi) (-((n + 1 : ℕ) : ℤ)) =
         star (fourier ((n + 1 : ℕ) : ℤ)) := by
       ext t
-      simpa only [ContinuousMap.star_apply, starRingEnd_apply] using
-        (fourier_neg (T := 2 * Real.pi) (n := ((n + 1 : ℕ) : ℤ)) (x := t))
+      change AddCircle.fourier (T := 2 * Real.pi) (-((n + 1 : ℕ) : ℤ)) t =
+        star (AddCircle.fourier (T := 2 * Real.pi) ((n + 1 : ℕ) : ℤ) t)
+      exact AddCircle.fourier_neg (T := 2 * Real.pi) (n := ((n + 1 : ℕ) : ℤ)) (x := t)
     rw [hneg, map_star, unitaryCircleCFC_fourier_nat]
 
 /-- Haar moments alone determine the trace of the constructed circle

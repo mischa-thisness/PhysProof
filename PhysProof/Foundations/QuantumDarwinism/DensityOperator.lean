@@ -48,9 +48,9 @@ noncomputable def pureStateDensity {H : Type*}
   op := {
     toFun := fun φ => (@inner ℂ H _ ψ φ) • ψ
     map_add' := by
-      intro x y; simp [add_smul]
+      intro x y; simp [inner_add_right, add_smul]
     map_smul' := by
-      intro c x; simp [smul_smul]
+      intro c x; simp [inner_smul_right, smul_smul]
   }
   hermitian := by
     intro φ χ
@@ -596,7 +596,7 @@ theorem inner_pureStateDensity_op {H : Type*}
     (ψ : H) (hψ : ‖ψ‖ = 1) (φ χ : H) :
     @inner ℂ H _ φ ((pureStateDensity ψ hψ).op χ) =
       @inner ℂ H _ ψ χ * @inner ℂ H _ φ ψ := by
-  simp [pureStateDensity]
+  simp [pureStateDensity, inner_smul_right]
 
 noncomputable def trivialTripartiteEntropy
     (a : H_A) (b : H_B) (c : H_C) (ha : ‖a‖ = 1) (hb : ‖b‖ = 1) (hc : ‖c‖ = 1) :

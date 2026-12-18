@@ -224,7 +224,7 @@ lemma exists_monotone_projection_limit (a : ℕ → M) (ha : ∀ n, IsStarProjec
     ∃ p : M, IsStarProjection p ∧ GNSTendsto τ a atTop p ∧ (∀ n, a n ≤ p) ∧
       ∀ q : M, IsStarProjection q → (∀ n, a n ≤ q) → p ≤ q := by
   obtain ⟨p,_hp,ht⟩ := exists_bounded_preGNS_limit e τ hL hτ 1
-    (fun n => (ha n).norm_le _)
+    (fun n => (ha n).norm_le)
     (monotone_contractions_preGNS_cauchy τ a (fun n => (ha n).nonneg)
       (fun n => (ha n).le_one) ham)
   change GNSTendsto τ a atTop p at ht
@@ -232,7 +232,7 @@ lemma exists_monotone_projection_limit (a : ℕ → M) (ha : ∀ n, IsStarProjec
     apply GNSTendsto.unique τ hfaith (ht.star τ htr)
     simpa only [(ha _).isSelfAdjoint.star_eq] using ht
   have hmul : p*p=p := by
-    apply GNSTendsto.unique τ hfaith (ht.mul τ htr ht 1 (fun n => (ha n).norm_le _))
+    apply GNSTendsto.unique τ hfaith (ht.mul τ htr ht 1 (fun n => (ha n).norm_le))
     simpa only [(ha _).isIdempotentElem.eq] using ht
   have hp : IsStarProjection p := ⟨hmul,hstar⟩
   refine ⟨p,hp,ht,?_,?_⟩
@@ -240,7 +240,7 @@ lemma exists_monotone_projection_limit (a : ℕ → M) (ha : ∀ n, IsStarProjec
     apply ((ha n).le_iff_mul_eq_left hp).mpr
     apply GNSTendsto.unique τ hfaith
       ((GNSTendsto.const τ (a n) (atTop : Filter ℕ)).mul τ htr ht 1
-        (fun _ => (ha n).norm_le _))
+        (fun _ => (ha n).norm_le))
     change Tendsto (fun m => ‖τ.toPreGNS (a n*a m-a n)‖) atTop (𝓝 0)
     apply tendsto_const_nhds.congr'
     filter_upwards [eventually_ge_atTop n] with m hm
@@ -248,7 +248,7 @@ lemma exists_monotone_projection_limit (a : ℕ → M) (ha : ∀ n, IsStarProjec
   · intro q hq haq
     apply (hp.le_iff_mul_eq_left hq).mpr
     apply GNSTendsto.unique τ hfaith
-      (ht.mul τ htr (GNSTendsto.const τ q atTop) 1 (fun n => (ha n).norm_le _))
+      (ht.mul τ htr (GNSTendsto.const τ q atTop) 1 (fun n => (ha n).norm_le))
     simpa only [((ha _).le_iff_mul_eq_left hq).mp (haq _)] using ht
 
 include e hL hτ htr hfaith in
@@ -296,7 +296,7 @@ theorem exists_projection_countable_join (a : ℕ → M) (ha : ∀ n, IsStarProj
   · exact le_of_tendsto
       ((Complex.continuous_re.tendsto (τ p)).comp
         (trace_predual_tendsto e τ hτ (hpt.predual e τ hL hτ hfaith 1
-          (fun n => (hb n).norm_le _))))
+          (fun n => (hb n).norm_le))))
       (Filter.Eventually.of_forall (fun n => (ht n).trans (hC n)))
 
 end BoundedHochschild
@@ -407,7 +407,7 @@ theorem exists_small_two_sided_support (x : M) (α : ℝ) (hα : 0 < α) :
   · calc
       y*p = (y*r)*p := by rw [hyr]
       _ = y := by rw [mul_assoc,(hr.le_iff_mul_eq_left hp).mp hrp,hyr]
-  · exact (norm_mul_le x r).trans (by nlinarith [norm_nonneg x,hr.norm_le r])
+  · exact (norm_mul_le x r).trans (by nlinarith [norm_nonneg x,hr.norm_le])
   · linarith
 
 end BoundedHochschild

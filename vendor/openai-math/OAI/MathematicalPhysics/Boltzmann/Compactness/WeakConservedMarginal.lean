@@ -74,7 +74,7 @@ theorem WeakL1Converges.survivalVolterra
     (hs : Tendsto (fun n => eLpNorm (a n-b) 1 ((μ.prod ν).prod μ)) atTop (𝓝 0)) :
     WeakL1Converges (μ.prod ν) (fun n => survivalVolterra μ (a n) (f n))
       (survivalVolterra μ b g) := by
-  have hfi n := memLp_one_iff_integrable.mp (hui.memLp n)
+  have hfi n := memLp_one_iff_integrable.mp (hui.memLp one_ne_zero n)
   have hprod := hw.prod_constant (ν := μ) hfi
   have hlm n : Measurable (fun z : (ℝ × P) × ℝ => f n (z.2,z.1.2)) :=
     (hfm n).comp (measurable_snd.prodMk measurable_fst.snd)
@@ -94,7 +94,7 @@ theorem WeakL1Converges.survivalVolterra
   have hv := hl.varying_bounded_mul hul hlm ham hbm C ha hb hs
   have hvi n : Integrable (fun z : (ℝ × P) × ℝ => a n z*f n (z.2,z.1.2))
       ((μ.prod ν).prod μ) :=
-    (memLp_one_iff_integrable.mp (hul.memLp n)).bdd_mul (ham n).aestronglyMeasurable
+    (memLp_one_iff_integrable.mp (hul.memLp one_ne_zero n)).bdd_mul (ham n).aestronglyMeasurable
       (ae_of_all _ (ha n))
   let k : (ℝ × P) × ℝ → ℝ := fun z => if z.2 ≤ z.1.1 then 1 else 0
   have hkm : Measurable k := measurable_const.ite

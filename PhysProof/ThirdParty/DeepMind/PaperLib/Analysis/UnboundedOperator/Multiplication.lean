@@ -348,8 +348,8 @@ theorem isSelfAdjoint_l2MultOp_iff {μ : Measure α} [SigmaFinite μ] {φ : α �
 
 theorem l2MultOp_mem_resolventSet {μ : Measure α} {φ : α → ℂ} (hφ : AEMeasurable φ μ)
     (hreal : ∀ᵐ x ∂μ, (φ x).im = 0) {z : ℂ} (hz : z.im ≠ 0) :
-    z ∈ (l2MultOp μ φ).resolventSet :=
-  (isSelfAdjoint_l2MultOp_of_ae_im_eq_zero hφ hreal).mem_resolventSet_of_im_ne_zero hz
+    z ∈ (l2MultOp μ φ).continuousResolventSet :=
+  (isSelfAdjoint_l2MultOp_of_ae_im_eq_zero hφ hreal).mem_continuousResolventSet_of_im_ne_zero hz
 
 theorem l2MultOp_resolvent_apply_ae {μ : Measure α} {φ : α → ℂ} (hφ : AEMeasurable φ μ)
     (hreal : ∀ᵐ x ∂μ, (φ x).im = 0) {z : ℂ} (hz : z.im ≠ 0) (f : Lp ℂ 2 μ) :
@@ -571,8 +571,8 @@ theorem isSelfAdjoint_lpDiagonalOp_ofReal (Λ : ι → ℝ) :
 
 theorem lpDiagonalOp_mem_resolventSet {Λ : ι → ℂ} (hreal : ∀ i, (Λ i).im = 0)
     {z : ℂ} (hz : z.im ≠ 0) :
-    z ∈ (lpDiagonalOp Λ).resolventSet :=
-  ((isSelfAdjoint_lpDiagonalOp_iff Λ).mpr hreal).mem_resolventSet_of_im_ne_zero hz
+    z ∈ (lpDiagonalOp Λ).continuousResolventSet :=
+  ((isSelfAdjoint_lpDiagonalOp_iff Λ).mpr hreal).mem_continuousResolventSet_of_im_ne_zero hz
 
 theorem lpDiagonalOp_resolvent_apply {Λ : ι → ℂ} (hreal : ∀ i, (Λ i).im = 0)
     {z : ℂ} (hz : z.im ≠ 0) (f : lp (fun _ : ι ↦ ℂ) 2) (i : ι) :

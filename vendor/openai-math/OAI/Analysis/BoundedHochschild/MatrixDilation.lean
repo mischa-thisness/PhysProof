@@ -93,7 +93,7 @@ local instance : NonUnitalContinuousFunctionalCalculus ℝ (Mat A) IsSelfAdjoint
   IsSelfAdjoint.instNonUnitalContinuousFunctionalCalculus
 
 local instance : NonnegSpectrumClass ℝ (Mat A) :=
-  CStarAlgebra.instNonnegSpectrumClass
+  inferInstance
 
 lemma dilation_sub_diag (a : A) (ha : ‖a‖ ≤ 1) :
     (dilation a ha : Mat A) - diag a (star a) =

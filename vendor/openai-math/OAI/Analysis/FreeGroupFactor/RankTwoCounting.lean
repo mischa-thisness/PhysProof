@@ -726,8 +726,8 @@ theorem coefficientPair_single_sums {I : Type uI} {J : Type uJ} {G : Type uG} (s
   apply Finset.sum_congr rfl
   intro j _
   by_cases h : f i = g j
-  · rw [ite_eq_left h.symm,ite_eq_left h]
-  · rw [ite_eq_right (Ne.symm h),ite_eq_right h,mul_zero]
+  · simp [h]
+  · simp [h]
 
 theorem coefficientPair_shells {I : Type uI} {J : Type uJ} {G : Type uG} (s : Finset I) (t : Finset J)
     (f : I → G) (g : J → G) :

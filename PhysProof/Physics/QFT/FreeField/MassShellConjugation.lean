@@ -134,7 +134,7 @@ theorem conjugate_translated_restriction (m : ℝ) (hm : 0 < m) (μ : Fin 4) (t 
 theorem compact_imaginary_control (m : ℝ) (hm : 0 < m) :
     ∃ h : SchwartzMap PauliJordan.Momentum ℂ,
       HasCompactSupport (h : PauliJordan.Momentum → ℂ) ∧ h 0 = 1 ∧
-      let u : OneParticleSpace m hm := (h.memLp 2 (massShellMeasure m hm)).toLp h
+      let u : OneParticleSpace m hm := (h.memLp 2 (by norm_num) (massShellMeasure m hm)).toLp h
       u ≠ 0 ∧ conjugate m hm u = u ∧
         Complex.I • u ≠ 0 ∧ conjugate m hm (Complex.I • u) = -(Complex.I • u) ∧
         conjugate m hm (Complex.I • u) ≠ Complex.I • u := by
@@ -145,9 +145,9 @@ theorem compact_imaginary_control (m : ℝ) (hm : 0 < m) :
   have h0 : h 0 = 1 := by
     rw [hh, b.one_of_mem_closedBall (by simp [b, Metric.mem_closedBall])]
     norm_num
-  let u : OneParticleSpace m hm := (h.memLp 2 (massShellMeasure m hm)).toLp h
+  let u : OneParticleSpace m hm := (h.memLp 2 (by norm_num) (massShellMeasure m hm)).toLp h
   have hu : (u : Lp ℂ 2 (massShellMeasure m hm)) =ᵐ[massShellMeasure m hm] h :=
-    (h.memLp 2 (massShellMeasure m hm)).coeFn_toLp
+    (h.memLp 2 (by norm_num) (massShellMeasure m hm)).coeFn_toLp
   have hne : u ≠ 0 := by
     intro hz
     have hae : (h : PauliJordan.Momentum → ℂ) =ᵐ[massShellMeasure m hm] 0 := by

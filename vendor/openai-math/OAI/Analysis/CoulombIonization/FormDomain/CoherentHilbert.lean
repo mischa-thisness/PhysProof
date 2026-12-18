@@ -101,7 +101,7 @@ lemma coherentRankOne_continuous {g : Space → ℂ} (hg : Continuous g)
     (hcg : HasCompactSupport g) : Continuous (fun q => InnerProductSpace.rankOne ℂ
     (coherentVector hg hcg q) (coherentVector hg hcg q)) := by
   simp only [InnerProductSpace.rankOne_def]
-  exact ((ContinuousLinearMap.smulRightL ℂ OrbitalHilbert OrbitalHilbert).continuous.comp
+  exact ((ContinuousLinearMap.smulRightL ℂ ℂ ℂ OrbitalHilbert OrbitalHilbert).continuous.comp
     ((innerSL ℂ).continuous.comp (coherentVector_continuous hg hcg))).clm_apply
       (coherentVector_continuous hg hcg)
 

@@ -58,7 +58,7 @@ local instance : IsometricContinuousFunctionalCalculus ℝ (CStarMatrix ι ι D)
     IsSelfAdjoint := IsSelfAdjoint.instIsometricContinuousFunctionalCalculus
 
 local instance : NonnegSpectrumClass ℝ (CStarMatrix ι ι D) :=
-  CStarAlgebra.instNonnegSpectrumClass
+  inferInstance
 
 lemma positiveFunctional_matrix_nonneg (f : D →ₚ[ℂ] ℂ)
     {M : CStarMatrix ι ι D} (hM : 0 ≤ M) : 0 ≤ M.mapₗ (f : D →ₗ[ℂ] ℂ) := by
@@ -221,7 +221,7 @@ local instance : IsometricContinuousFunctionalCalculus ℝ (CStarMatrix I I D)
     IsSelfAdjoint := IsSelfAdjoint.instIsometricContinuousFunctionalCalculus
 
 local instance : NonnegSpectrumClass ℝ (CStarMatrix I I D) :=
-  CStarAlgebra.instNonnegSpectrumClass
+  inferInstance
 
 lemma selfAdjoint_near_one_strictlyPositive {a : D} (ha : IsSelfAdjoint a)
     {δ : ℝ} (hδ : ‖a - 1‖ ≤ δ) (hδhalf : δ ≤ 1 / 2) : IsStrictlyPositive a := by

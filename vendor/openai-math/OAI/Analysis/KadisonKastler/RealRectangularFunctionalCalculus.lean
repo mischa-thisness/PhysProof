@@ -26,7 +26,7 @@ theorem real_cfc_rectangular_intertwines
     (hfa : ContinuousOn f (spectrum ℝ a)) (hfb : ContinuousOn f (spectrum ℝ b)) :
     (cfc f a).comp T = T.comp (cfc f b) := by
   let S := spectrum ℝ a ∪ spectrum ℝ b
-  have hS : IsCompact S := (spectrum.isCompact a).union (spectrum.isCompact b)
+  have hS : IsCompact S := (spectrum.isCompact ℝ a).union (spectrum.isCompact ℝ b)
   let : CompactSpace S := isCompact_iff_compactSpace.mp hS
   let φ := cfcHomSuperset ha (Set.subset_union_left : spectrum ℝ a ⊆ S)
   let ψ := cfcHomSuperset hb (Set.subset_union_right : spectrum ℝ b ⊆ S)
@@ -61,7 +61,7 @@ theorem real_cfc_rectangular_intertwines
       exact hg.mem_of_closed (isClosed_eq (hφ.clm_comp continuous_const)
         (continuous_const.clm_comp hψ))
   have hf : ContinuousOn f S := hfa.union_of_isClosed hfb
-    (spectrum.isCompact a).isClosed (spectrum.isCompact b).isClosed
+    (spectrum.isCompact ℝ a).isClosed (spectrum.isCompact ℝ b).isClosed
   rw [cfc_apply f a ha hfa, cfc_apply f b hb hfb]
   exact he ⟨_, hf.domRestrict⟩
 

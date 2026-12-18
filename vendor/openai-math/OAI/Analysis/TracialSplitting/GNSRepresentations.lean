@@ -161,8 +161,8 @@ variable [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
 def vectorFunctional (π : E →⋆ₐ[ℂ] (H →L[ℂ] H)) (ξ : H) : E →ₚ[ℂ] ℂ where
   toFun x := ⟪ξ, π x ξ⟫_ℂ
-  map_add' x y := by simp
-  map_smul' c x := by simp
+  map_add' x y := by simp [inner_add_right]
+  map_smul' c x := by simp [inner_smul_right]
   monotone' := by
     intro a b hab
     have h := (ContinuousLinearMap.nonneg_iff_isPositive.mp

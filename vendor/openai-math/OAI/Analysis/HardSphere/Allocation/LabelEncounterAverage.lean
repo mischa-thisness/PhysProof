@@ -48,7 +48,7 @@ lemma encounter_absorb (G M κ δ : ℝ) (hG : 1≤G) (_hM : 0<M) (hδ : 0<δ)
         (ENNReal.ofReal δ)⁻¹^(8*n) ≤ ENNReal.ofReal (G*Real.exp (κ*(n:ℝ))) := by
   have G0 : 0≤G := by linarith
   have he : (δ⁻¹)^(8*n)=Real.exp ((-8*Real.log δ)*(n:ℝ)) := by
-    have H := Real.exp_nat_mul (-Real.log δ) (8*n)
+    have H := Real.exp_natCast_mul (8*n) (-Real.log δ)
     rw [Real.exp_neg,Real.exp_log hδ] at H
     exact H.symm.trans (congrArg Real.exp (by push_cast; ring))
   rw [←ENNReal.ofReal_inv_of_pos hδ,←ENNReal.ofReal_pow (inv_nonneg.mpr hδ.le),

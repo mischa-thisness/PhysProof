@@ -1,6 +1,7 @@
 module
 
 public import OAI.InformationTheory.AmplitudeDamping.MatrixDifferentiation
+public import Mathlib.LinearAlgebra.Matrix.SchurComplement
 
 @[expose] public section
 

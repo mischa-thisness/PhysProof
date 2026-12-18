@@ -3169,7 +3169,7 @@ lemma norm_pow_apply_le (f : H →L[ℂ] H) (x : H) (n : ℕ) :
   | zero => simp
   | succ k ih =>
     have hstep : (f ^ (k + 1)) x = f ((f ^ k) x) := by
-      rw [pow_succ', ContinuousLinearMap.mul_apply]
+      rw [pow_succ', _root_.mul_apply_eq_comp]
     calc ‖(f ^ (k + 1)) x‖ = ‖f ((f ^ k) x)‖ := by rw [hstep]
       _ ≤ ‖f‖ * ‖(f ^ k) x‖ := f.le_opNorm _
       _ ≤ ‖f‖ * (‖f‖ ^ k * ‖x‖) := mul_le_mul_of_nonneg_left ih (norm_nonneg f)
@@ -3182,7 +3182,7 @@ def boundedOrbit (f : H →L[ℂ] H) (x : H) (R : ℝ) (hR : 0 < R) :
   seq_in_domain _ := Submodule.mem_top
   seq_step n := by
     simp only [ofContinuousLinearMap_toFun]
-    rw [pow_succ', ContinuousLinearMap.mul_apply]
+    rw [pow_succ', _root_.mul_apply_eq_comp]
   radius := R
   radius_pos := hR
   series_summable := by

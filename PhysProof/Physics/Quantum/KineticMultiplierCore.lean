@@ -118,8 +118,8 @@ theorem kineticTestGraph_dense_in_graph :
 theorem schwartz_mem_kineticMultiplier_domain (f : SchwartzMap Space ℂ) :
     schwartzEmbedding f ∈ kineticMultiplier.domain := by
   change MemLp (fun p => kineticSymbol p * (schwartzEmbedding f : Space → ℂ) p) 2 volume
-  refine (memLp_congr_ae ?_).mpr ((kineticSymbolTest f).memLp 2 volume)
-  filter_upwards [f.coeFn_toLp 2 volume] with p hp
+  refine (memLp_congr_ae ?_).mpr ((kineticSymbolTest f).memLp 2 (by norm_num) volume)
+  filter_upwards [f.coeFn_toLp (p := 2) (by norm_num) volume] with p hp
   change kineticSymbol p * (f.toLp 2 volume : Space → ℂ) p = kineticSymbolTest f p
   rw [hp, kineticSymbolTest_apply]
 
@@ -130,7 +130,7 @@ theorem kineticMultiplier_apply_schwartz (f : SchwartzMap Space ℂ) :
   apply Lp.ext
   filter_upwards [UnboundedOperator.unbdMulOp_coeFn
     ⟨schwartzEmbedding f, schwartz_mem_kineticMultiplier_domain f⟩,
-    f.coeFn_toLp 2 volume, (kineticSymbolTest f).coeFn_toLp 2 volume] with p hm hf ht
+    f.coeFn_toLp (p := 2) (by norm_num) volume, (kineticSymbolTest f).coeFn_toLp (p := 2) (by norm_num) volume] with p hm hf ht
   change (kineticMultiplier.toFun
     ⟨schwartzEmbedding f, schwartz_mem_kineticMultiplier_domain f⟩ : Space → ℂ) p =
       kineticSymbol p * (schwartzEmbedding f : Space → ℂ) p at hm

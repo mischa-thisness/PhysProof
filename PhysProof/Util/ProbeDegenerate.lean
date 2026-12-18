@@ -1,11 +1,15 @@
-import Lean.Elab.Command
-import Lean.Elab.Tactic.Basic
-import Mathlib.Tactic.NormNum.Basic
-import Mathlib.Tactic.Positivity.Core
-import Aesop
-import PhysProof.Util.ProjectScope
+module
+
+public meta import Lean.Elab.Command
+public meta import Lean.Elab.Tactic.Basic
+public meta import Mathlib.Tactic.NormNum.Basic
+public meta import Mathlib.Tactic.Positivity.Core
+public meta import Aesop
+public meta import PhysProof.Util.ProjectScope
 
 /-! probe_degenerate and assert_not_degenerate commands — Computed statement-shape signals for one declaration. -/
+
+public meta section
 
 open Lean Meta Elab Command Term
 
@@ -130,6 +134,8 @@ elab "#probe_unconditional" : command => do
   lines := lines.push m!"{lines.size} of {names.size} _unconditional theorems flagged"
   logInfo (MessageData.joinSep lines.toList "
 ")
+
+end
 
 section ProbeDegenerateTests
 

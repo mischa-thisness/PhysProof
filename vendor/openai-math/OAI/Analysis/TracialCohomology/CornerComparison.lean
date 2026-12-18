@@ -337,7 +337,7 @@ lemma rank_tendsto {v : ℕ → CornerIso p q} {w : CornerIso p q}
   have hi := (ht.star τ htr).mul τ htr ht 1 (fun n => by
     simpa only [norm_star] using (v n).norm_le_one)
   have hp := predual_tendsto_of_preGNS e τ hL hτ hfaith 1
-    (fun n => (v n).initial_proj.norm_le _) hi
+    (fun n => (v n).initial_proj.norm_le) hi
   exact Complex.continuous_re.tendsto _ |>.comp (trace_predual_tendsto e τ hτ hp)
 
 include e hτ htr hfaith in

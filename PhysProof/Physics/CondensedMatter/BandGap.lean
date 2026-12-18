@@ -34,7 +34,7 @@ private def eigenspaceProjection {A : Matrix n n ℂ} (hA : A.IsHermitian)
     have hon := hA.eigenvectorBasis.orthonormal
     simp only [eigenspaceProjectionCLM]
     apply ContinuousLinearMap.ext; intro x
-    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.sum_apply]
+    simp only [ContinuousLinearMap.comp_apply, _root_.sum_apply]
     apply Finset.sum_congr rfl; intro i _
     split_ifs with hi
     ·
@@ -77,7 +77,7 @@ private def eigenspaceProjection {A : Matrix n n ℂ} (hA : A.IsHermitian)
     · rfl
   self_adjoint := by
     intro x y
-    simp only [eigenspaceProjectionCLM, ContinuousLinearMap.sum_apply]
+    simp only [eigenspaceProjectionCLM, _root_.sum_apply]
     rw [inner_sum, sum_inner]
     apply Finset.sum_congr rfl
     intro i _
@@ -115,7 +115,7 @@ private def finiteDimPVM {A : Matrix n n ℂ} (hA : A.IsHermitian) :
     intro S T
     simp only [eigenspaceProjection, eigenspaceProjectionCLM]
     apply ContinuousLinearMap.ext; intro x
-    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.sum_apply]
+    simp only [ContinuousLinearMap.comp_apply, _root_.sum_apply]
     have hon := hA.eigenvectorBasis.orthonormal
     have hdec : ∀ (i : n) (U : Set ℝ),
         (Classical.dec (hA.eigenvalues i ∈ U)).decide = true ↔ hA.eigenvalues i ∈ U := by
@@ -209,7 +209,7 @@ private def finiteDimPVM {A : Matrix n n ℂ} (hA : A.IsHermitian) :
       simp [hS, hST]
   proj_iUnion_disjoint := by
     intro f hpw x
-    simp only [eigenspaceProjection, eigenspaceProjectionCLM, ContinuousLinearMap.sum_apply]
+    simp only [eigenspaceProjection, eigenspaceProjectionCLM, _root_.sum_apply]
     have hdec_mem : ∀ (k : n) (U : Set ℝ),
         (Classical.dec (hA.eigenvalues k ∈ U)).decide = true ↔ hA.eigenvalues k ∈ U := by
       intro k U; simp
@@ -387,7 +387,7 @@ private lemma eigenspaceProjectionCLM_eq_diagProj [Nonempty n]
       = ∑ j, if (Classical.dec (hA.eigenvalues j ∈ S)).decide
           then @inner ℂ _ _ (hA.eigenvectorBasis j) x • hA.eigenvectorBasis j
           else 0 := by
-    simp only [eigenspaceProjectionCLM, ContinuousLinearMap.sum_apply]
+    simp only [eigenspaceProjectionCLM, _root_.sum_apply]
     refine Finset.sum_congr rfl (fun j _ => ?_)
     by_cases hj : (Classical.dec (hA.eigenvalues j ∈ S)).decide
     · simp [hj, InnerProductSpace.rankOne_apply]
@@ -473,7 +473,7 @@ private lemma eigenspaceProjection_ne_zero_of_mem {A : Matrix n n ℂ}
     congr_arg (· v) hclm
   have hon := hA.eigenvectorBasis.orthonormal
   have heval : eigenspaceProjectionCLM hA S v = v := by
-    simp only [eigenspaceProjectionCLM, ContinuousLinearMap.sum_apply, v]
+    simp only [eigenspaceProjectionCLM, _root_.sum_apply, v]
     simp_rw [show ∀ (j : n),
       ((if (Classical.dec (hA.eigenvalues j ∈ S)).decide
         then rankOne ℂ (hA.eigenvectorBasis j) (hA.eigenvectorBasis j)

@@ -95,23 +95,23 @@ abbrev TestDomain : Type :=
   𝓓(posHalfLineOpens, ℂ)
 
 def testDomainToL2 : TestDomain →ₗ[ℂ] HalfLineL2 where
-  toFun ψ := TestFunction.ambientToLp 2 halfLineMeasure ψ
-  map_add' φ ψ := map_add (TestFunction.ambientToLp 2 halfLineMeasure) φ ψ
+  toFun ψ := TestFunction.ambientToLp ℂ 2 halfLineMeasure ψ
+  map_add' φ ψ := map_add (TestFunction.ambientToLp ℂ 2 halfLineMeasure) φ ψ
   map_smul' c ψ := by
     simp only [TestFunction.ambientToLp_apply, RingHom.id_apply]
     rw [← MemLp.toLp_const_smul]
     exact MemLp.toLp_congr _ _ (.of_eq rfl)
 
 theorem testDomainToL2_def (ψ : TestDomain) :
-    testDomainToL2 ψ = TestFunction.ambientToLp 2 halfLineMeasure ψ :=
+    testDomainToL2 ψ = TestFunction.ambientToLp ℂ 2 halfLineMeasure ψ :=
   (rfl)
 
 theorem continuous_testDomainToL2 : Continuous testDomainToL2 :=
-  (TestFunction.ambientToLp 2 halfLineMeasure).continuous
+  (TestFunction.ambientToLp ℂ 2 halfLineMeasure).continuous
 
 theorem coeFn_testDomainToL2 (ψ : TestDomain) :
     (testDomainToL2 ψ : ℝ → ℂ) =ᵐ[halfLineMeasure] (ψ : ℝ → ℂ) :=
-  TestFunction.coeFn_ambientToLp ψ
+  TestFunction.coeFn_ambientToLp (𝕜 := ℂ) ψ
 
 theorem inner_left_testDomainToL2 (φ : TestDomain) (u : HalfLineL2) :
     ⟪testDomainToL2 φ, u⟫_ℂ = ∫ x in Set.Ioi (0 : ℝ), star (φ x) * (u : ℝ → ℂ) x := by

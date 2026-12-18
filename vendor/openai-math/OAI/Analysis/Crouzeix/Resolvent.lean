@@ -29,7 +29,7 @@ theorem nonneg_re_inner_of_unit (T : Operator H)
   have hv : ‖v‖ = 1 := by simp [v, norm_smul, hn.ne']
   have ht := h v hv
   have he : (⟪v, T v⟫_ℂ).re = ‖x‖⁻¹ * (‖x‖⁻¹ * (⟪x, T x⟫_ℂ).re) := by
-    simp [v, Complex.mul_re, mul_comm]
+    simp [v, inner_smul_left, inner_smul_right, Complex.mul_re, mul_comm]
   rw [he] at ht
   exact (mul_nonneg_iff_of_pos_left (inv_pos.mpr hn)).mp
     ((mul_nonneg_iff_of_pos_left (inv_pos.mpr hn)).mp ht)

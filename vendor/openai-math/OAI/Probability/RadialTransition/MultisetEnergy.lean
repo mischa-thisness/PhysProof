@@ -195,7 +195,8 @@ lemma continuous_radialPair {φ : Potential} (hφ : Continuous φ) :
   hφ.comp (continuous_fst.nndist continuous_snd)
 
 lemma radialPair_symm (φ : Potential) (x y : Position) : radialPair φ x y = radialPair φ y x := by
-  simp only [radialPair, nndist_comm]
+  unfold radialPair NNDist.nndist
+  rw [nnDist_comm]
 
 lemma pairWithin_radial (φ : Potential) (s : ParticleState Position) :
     pairWithin (radialPair φ) s = orderedEnergy φ s.2 := by

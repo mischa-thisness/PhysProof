@@ -1,6 +1,7 @@
 module
 
 public import OAI.Compat.MathlibBase
+public import Mathlib.Topology.Algebra.Order.Floor
 
 @[expose] public section
 

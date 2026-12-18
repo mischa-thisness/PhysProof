@@ -575,7 +575,7 @@ theorem not_finiteDimensional_deficiencyMinus_formalBbmCoreOp :
 theorem infinite_selfAdjointExtensions_transportedMinimalOp :
     {A : HalfLineL2 →ₗ.[ℂ] HalfLineL2 | transportedMinimalOp ≤ A ∧ IsSelfAdjoint A}.Infinite :=
   LinearPMap.infinite_selfAdjointExtensions_of_deficiencyIndexPlus_pos
-    dense_transportedMinimalOp_domain transportedMinimalOp_le_dilationClosure
+    transportedMinimalOp_le_dilationClosure
     isSelfAdjoint_dilationClosure
     (lt_of_lt_of_le Cardinal.aleph0_pos aleph0_le_deficiencyIndices_transportedMinimalOp.1)
 theorem freeBbmRealization_mem_selfAdjointRealizations : freeBbmRealization ∈
@@ -584,13 +584,12 @@ theorem freeBbmRealization_mem_selfAdjointRealizations : freeBbmRealization ∈
 theorem infinite_selfAdjointRealizations_formalBbmCoreOp :
     {H : BbmCompletion →ₗ.[ℂ] BbmCompletion | formalBbmCoreOp ≤ H ∧ IsSelfAdjoint H}.Infinite :=
   LinearPMap.infinite_selfAdjointExtensions_of_deficiencyIndexPlus_pos
-    dense_formalBbmCoreOp_domain formalBbmCoreOp_le_freeBbmRealization
+    formalBbmCoreOp_le_freeBbmRealization
     isSelfAdjoint_freeBbmRealization
     (lt_of_lt_of_le Cardinal.aleph0_pos aleph0_le_deficiencyIndices_formalBbmCoreOp.1)
 theorem not_hasUniqueSelfAdjointExtension_transportedMinimalOp :
     ¬ transportedMinimalOp.HasUniqueSelfAdjointExtension :=
   LinearPMap.not_hasUniqueSelfAdjointExtension_of_deficiencyIndexPlus_pos
-    dense_transportedMinimalOp_domain
     (lt_of_lt_of_le Cardinal.aleph0_pos aleph0_le_deficiencyIndices_transportedMinimalOp.1)
 theorem not_isEssentiallySelfAdjoint_transportedMinimalOp :
     ¬ transportedMinimalOp.IsEssentiallySelfAdjoint :=
@@ -599,7 +598,6 @@ theorem not_isEssentiallySelfAdjoint_transportedMinimalOp :
 theorem not_hasUniqueSelfAdjointExtension_formalBbmCoreOp :
     ¬ formalBbmCoreOp.HasUniqueSelfAdjointExtension :=
   LinearPMap.not_hasUniqueSelfAdjointExtension_of_deficiencyIndexPlus_pos
-    dense_formalBbmCoreOp_domain
     (lt_of_lt_of_le Cardinal.aleph0_pos aleph0_le_deficiencyIndices_formalBbmCoreOp.1)
 theorem not_isEssentiallySelfAdjoint_formalBbmCoreOp :
     ¬ formalBbmCoreOp.IsEssentiallySelfAdjoint :=

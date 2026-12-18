@@ -12,7 +12,7 @@ import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.Topology.EMetricSpace.Paracompact
 import Mathlib.Probability.Distributions.Gaussian.Real
 import Mathlib.Topology.UniformSpace.Uniformizable
-import Mathlib.Data.Real.StarOrdered
+import Mathlib.Algebra.Order.Star.Real
 
 /-! Strong Integrals — Strong operator integrals and positivity under Gaussian integration. -/
 

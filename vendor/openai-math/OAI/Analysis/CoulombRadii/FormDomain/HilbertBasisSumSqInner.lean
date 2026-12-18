@@ -121,7 +121,7 @@ lemma frameOperator_spectral_hasSum [SeparableSpace E]
     orthonormal_countable b.orthonormal
   convert frameOperator_hasSum_diagonal hv b using 1
   ext i
-  simp [b, compactSpectralBasis_eigen,
+  simp [b, compactSpectralBasis_eigen, inner_smul_right,
     inner_self_eq_norm_sq_to_K, (compactSpectralBasis _ _ _).orthonormal.1 i]
 
 lemma compactSpectralBasis_quadratic_hasSum (T : E →L[ℂ] E)

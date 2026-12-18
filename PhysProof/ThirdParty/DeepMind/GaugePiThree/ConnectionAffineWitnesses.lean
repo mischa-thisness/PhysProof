@@ -465,7 +465,7 @@ private noncomputable def witnessBaseForm (ξ₀ : GroupLieAlgebra IG G) :
   let p1 : Space3 →L[ℝ] ℝ := (EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 3)).toContinuousLinearMap
   let f : Space3 → Space3 →L[ℝ] AdjointLieFiber IG G := fun b ↦ (p1 b • p0).smulRight ⟨ξ₀⟩
   have hf : ContMDiff 𝓘(ℝ, Space3) 𝓘(ℝ, Space3 →L[ℝ] AdjointLieFiber IG G) ∞ f :=
-    (((ContinuousLinearMap.smulRightL ℝ Space3 (AdjointLieFiber IG G)).flip ⟨ξ₀⟩).contDiff.comp
+    (((ContinuousLinearMap.smulRightL ℝ ℝ ℝ Space3 (AdjointLieFiber IG G)).flip ⟨ξ₀⟩).contDiff.comp
       (p1.contDiff.smul contDiff_const)).contMDiff
   SmoothForm.degreeOneEquiv.symm ⟨f, fun b₀ ↦ by
     rw [contMDiffAt_hom_bundle]; exact ⟨contMDiffAt_id, (hf b₀).congr_of_eventuallyEq (.of_forall
@@ -532,7 +532,7 @@ private theorem curvatureForm_nonFlatConnectionOfGenerator_ne_zero
   have hd_lin : mvfderiv 𝓘(ℝ, Space3) ((EuclideanSpace.proj (𝕜 := ℝ)
       (1 : Fin 3)).toContinuousLinearMap.smulRight (⟨ξ₀⟩ : AdjointLieFiber IG G) :
       Space3 →L[ℝ] AdjointLieFiber IG G) (0 : Space3) (V₁ 0) = (⟨ξ₀⟩ : AdjointLieFiber IG G) := by
-    rw [mvfderiv_apply_eq_mfderiv_apply, ContinuousLinearMap.mfderiv_eq]
+    rw [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, ContinuousLinearMap.mfderiv_eq]
     change (((EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 3)).toContinuousLinearMap.smulRight
       (⟨ξ₀⟩ : AdjointLieFiber IG G)) : Space3 →L[ℝ] AdjointLieFiber IG G) e₁ = _
     simp [ContinuousLinearMap.smulRight_apply, e₁]

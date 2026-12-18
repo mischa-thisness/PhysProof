@@ -73,8 +73,9 @@ private theorem compression_of_action (T : Operator 3 2) (M : Matrix (Fin 2) (Fi
     threeBoxClusterCodeCompression T = M := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [threeBoxClusterCodeCompression, hp, hm, inner_pm, inner_mp,
-      threeBoxClusterCoherent_norm_orthogonal.1, threeBoxClusterCoherent_norm_orthogonal.2.1]
+    simp [threeBoxClusterCodeCompression, hp, hm, inner_add_right, inner_smul_right,
+      inner_pm, inner_mp, threeBoxClusterCoherent_norm_orthogonal.1,
+      threeBoxClusterCoherent_norm_orthogonal.2.1]
 
 private theorem supported_one (A : Finset (Vertex 3)) : SupportedOn (1 : Operator 3 2) A :=
   ⟨1, (liftLocal_one A).symm⟩

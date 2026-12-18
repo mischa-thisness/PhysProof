@@ -43,7 +43,7 @@ lemma tendsto_calculus_of_compact (D : RealSpectralCalculus H)
     have hc : Continuous (fun p : BoundedContinuousFunction ℝ ℂ => D.calculusCLM p k) :=
       D.calculusCLM.continuous.clm_apply continuous_const
     have ht := (hc.tendsto (g*q)).comp (he q hq)
-    simpa only [Function.comp_def,calculusCLM_apply,map_mul,ContinuousLinearMap.mul_apply] using ht
+    simpa only [Function.comp_def,calculusCLM_apply,map_mul,_root_.mul_apply_eq_comp] using ht
   obtain ⟨N,hN⟩ := Metric.tendsto_atTop.mp hqconv (eps/3) (by positivity)
   refine ⟨N,fun n hn => ?_⟩
   have hmid : ‖D.calculus (f n) (D.calculus q k)-D.calculus g (D.calculus q k)‖ < eps/3 := by
@@ -79,7 +79,7 @@ lemma kernelMultiplier_strong_tendsto (D : RealSpectralCalculus H) (t : ℝ) (h 
   have ht := D.tendsto_calculus_of_compact (fun n => kernelMultiplier n t)
     (kernelFourier t • spectralCharacter t) kernelMass_pos.le
     (fun n => norm_kernelMultiplier_le n t) (kernelMultiplier_mul_tendsto t) h
-  simpa only [map_smul,ContinuousLinearMap.smul_apply,unitary] using ht
+  simpa only [map_smul,_root_.smul_apply,unitary] using ht
 
 end RealSpectralCalculus
 end BoundedRecovery

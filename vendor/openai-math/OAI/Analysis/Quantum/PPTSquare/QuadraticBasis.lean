@@ -173,14 +173,14 @@ lemma homogeneous_expansion (p : MvPolynomial (Fin 4) K) (hp : p.IsHomogeneous 2
     rw [Finset.sum_eq_single j]
     · simp
     · intro b _ hb
-      rw [ite_eq_right (exponent_inj.ne hb)]
+      rw [ite_eq_right (exponent_inj.ne hb.symm)]
     · simp
   · have hd : d.degree ≠ 2 := fun hd => h (exponents_exhaust d hd)
     rw [hp.coeff_eq_zero hd]
     symm
     apply Finset.sum_eq_zero
     intro j _
-    rw [ite_eq_right (fun hh => h ⟨j,hh⟩)]
+    rw [ite_eq_right (fun hh => h ⟨j,hh.symm⟩)]
 
 lemma coefficients_nonzero {p : MvPolynomial (Fin 4) K} (hp : p.IsHomogeneous 2) (hne : p ≠ 0) :
     (fun j => p.coeff (exponent j)) ≠ 0 := by

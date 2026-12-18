@@ -101,19 +101,23 @@ lemma coefficient_derivative (t : ℝ) (n : ℤ) :
     (Filter.Eventually.of_forall (fun x _ s _ => by
       exact ((f.time_smooth x).differentiable (by simp) s).hasDerivAt.const_mul (K x)))
   have he (s : ℝ) : (f s).coefficient n = (1/(2*Real.pi):ℝ) • ∫ x in 0..2*Real.pi, F s x := by
-    rw [SmoothCircleFunction.coefficient,fourierCoeffOn_eq_integral]
+    rw [SmoothCircleFunction.coefficient]
+    change AddCircle.fourierCoeffOn SmoothCircleFunction.period_pos (f s).toFun n = _
+    rw [AddCircle.fourierCoeffOn_eq_integral]
     simp only [sub_zero,smul_eq_mul]
     congr 1
     apply intervalIntegral.integral_congr
     intro x _
-    simp only [F,K,fourier_coe_apply,sub_zero]
+    simp only [F,K,fourier,AddCircle.fourier_coe_apply,sub_zero]
   have he' : (f.timeDerivative t).coefficient n = (1/(2*Real.pi):ℝ) • ∫ x in 0..2*Real.pi, G t x := by
-    rw [SmoothCircleFunction.coefficient,fourierCoeffOn_eq_integral]
+    rw [SmoothCircleFunction.coefficient]
+    change AddCircle.fourierCoeffOn SmoothCircleFunction.period_pos (f.timeDerivative t).toFun n = _
+    rw [AddCircle.fourierCoeffOn_eq_integral]
     simp only [sub_zero,smul_eq_mul]
     congr 1
     apply intervalIntegral.integral_congr
     intro x _
-    simp only [G,K,fourier_coe_apply,sub_zero]
+    simp only [G,K,fourier,AddCircle.fourier_coe_apply,sub_zero]
   simp_rw [he,he']
   exact hd.2.const_smul ((1/(2*Real.pi):ℝ))
 end SmoothCircleFamily
@@ -203,7 +207,9 @@ lemma seminorm_bound_stationary (f : SmoothCircleFamily) (a b : ℝ)
   by_cases ht : t ∈ Icc a b
   · exact Summable.tsum_le_tsum (hb t ht) ((f t).rapid_coefficients r) (summable_circle_decay.mul_left C)
   · have he (n : ℤ) : (f t).coefficient n=0 := by
-      rw [SmoothCircleFunction.coefficient,fourierCoeffOn_eq_integral]
+      rw [SmoothCircleFunction.coefficient]
+      change AddCircle.fourierCoeffOn SmoothCircleFunction.period_pos (f t).toFun n = 0
+      rw [AddCircle.fourierCoeffOn_eq_integral]
       simp only [hz t ht,smul_zero,intervalIntegral.integral_zero]
     simpa only [coefficientSeminorm,he,norm_zero,zero_mul,tsum_zero] using hD
 

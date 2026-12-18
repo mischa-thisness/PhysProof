@@ -62,7 +62,7 @@ lemma final_proj (v : PartialIso M) : IsStarProjection v.final := by
     _ = ((v : M) * star (v : M) * v) * star (v : M) := by simp only [mul_assoc]
     _ = _ := by rw [v.mul_star_mul]
 lemma norm_le_one (v : PartialIso M) : ‖(v : M)‖ ≤ 1 := by
-  have hi := v.initial_proj.norm_le _
+  have hi := v.initial_proj.norm_le
   have he : ‖(v : M)‖ * ‖(v : M)‖ = ‖v.initial‖ := by
     exact CStarRing.norm_star_mul_self.symm
   nlinarith [norm_nonneg (v : M)]
@@ -270,7 +270,7 @@ lemma exists_monotone_limit (v : ℕ → PartialIso M) (hv : Monotone v) :
   have hin := hstar.mul τ htr ht 1 (fun n => by simpa only [norm_star] using (v n).norm_le_one)
   have hfin := ht.mul τ htr hstar 1 (fun n => (v n).norm_le_one)
   have hww : w*star w*w=w := by
-    apply GNSTendsto.unique τ hfaith (hfin.mul τ htr ht 1 (fun n => (v n).final_proj.norm_le _))
+    apply GNSTendsto.unique τ hfaith (hfin.mul τ htr ht 1 (fun n => (v n).final_proj.norm_le))
     simpa only [(v _).mul_star_mul] using ht
   let s : PartialIso M := ⟨w,hww⟩
   change GNSTendsto τ (fun n => (v n).initial) atTop s.initial at hin
@@ -280,7 +280,7 @@ lemma exists_monotone_limit (v : ℕ → PartialIso M) (hv : Monotone v) :
       apply ((v n).initial_proj.le_iff_mul_eq_left s.initial_proj).mpr
       apply GNSTendsto.unique τ hfaith
         ((GNSTendsto.const τ (v n).initial atTop).mul τ htr hin 1
-          (fun _ => (v n).initial_proj.norm_le _))
+          (fun _ => (v n).initial_proj.norm_le))
       change Tendsto (fun m => ‖τ.toPreGNS ((v n).initial*(v m).initial-(v n).initial)‖) atTop (𝓝 0)
       apply tendsto_const_nhds.congr'
       filter_upwards [eventually_ge_atTop n] with m hm
@@ -297,7 +297,7 @@ lemma exists_monotone_limit (v : ℕ → PartialIso M) (hv : Monotone v) :
     have him : s.initial ≤ z.initial := by
       apply (s.initial_proj.le_iff_mul_eq_left z.initial_proj).mpr
       apply GNSTendsto.unique τ hfaith (hin.mul τ htr (GNSTendsto.const τ z.initial atTop)
-        1 (fun m => (v m).initial_proj.norm_le _))
+        1 (fun m => (v m).initial_proj.norm_le))
       simpa only [((v _).initial_proj.le_iff_mul_eq_left z.initial_proj).mp (hz _).1]
         using hin
     refine ⟨him,?_⟩
@@ -333,17 +333,17 @@ lemma chain_upper {p q : M} (hp : IsStarProjection p) (hq : IsStarProjection q)
   have htrace : (τ s.initial).re=sSup T := by
     have hz := trace_predual_tendsto e τ hτ
       (predual_tendsto_of_preGNS e τ hL hτ hfaith 1
-        (fun n => (a n).initial_proj.norm_le _) hi)
+        (fun n => (a n).initial_proj.norm_le) hi)
     apply tendsto_nhds_unique (Complex.continuous_re.tendsto _ |>.comp hz)
     simpa only [Function.comp_def,hab] using hbt
   refine ⟨s,?_,?_,?_⟩
   · apply (s.initial_proj.le_iff_mul_eq_left hp).mpr
     apply GNSTendsto.unique τ hfaith
-      (hi.mul τ htr (GNSTendsto.const τ p atTop) 1 (fun n => (a n).initial_proj.norm_le _))
+      (hi.mul τ htr (GNSTendsto.const τ p atTop) 1 (fun n => (a n).initial_proj.norm_le))
     simpa only [((a _).initial_proj.le_iff_mul_eq_left hp).mp (hs _ (ha _)).1] using hi
   · apply (s.final_proj.le_iff_mul_eq_left hq).mpr
     apply GNSTendsto.unique τ hfaith
-      (hf.mul τ htr (GNSTendsto.const τ q atTop) 1 (fun n => (a n).final_proj.norm_le _))
+      (hf.mul τ htr (GNSTendsto.const τ q atTop) 1 (fun n => (a n).final_proj.norm_le))
     simpa only [((a _).final_proj.le_iff_mul_eq_left hq).mp (hs _ (ha _)).2] using hf
   · intro z hz
     by_cases hex : ∃ n, z ≤ a n
@@ -385,7 +385,7 @@ lemma exists_nonzero_corner (h1 : τ 1=1)
     simpa only [GNSTendsto,← hab,← map_sub,gnsVector_norm] using hz
   have hpq : p*((τ q) • (1 : M))=0 := by
     apply GNSTendsto.unique τ hfaith
-      ((GNSTendsto.const τ p atTop).mul τ htr ht 1 (fun _ => hp.norm_le _))
+      ((GNSTendsto.const τ p atTop).mul τ htr ht 1 (fun _ => hp.norm_le))
     simpa only [han] using (GNSTendsto.const τ (0 : M) (atTop : Filter ℕ))
   have htq : τ q ≠ 0 := by
     intro hzero

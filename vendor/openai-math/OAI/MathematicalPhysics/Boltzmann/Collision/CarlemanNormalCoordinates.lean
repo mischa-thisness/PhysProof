@@ -118,7 +118,9 @@ theorem frame_map_volume {n : V} {r : ℝ} (hr : 0 < r)
   have hd := frameMatrix_det hr hrsq
   have hm := Real.map_matrix_volume_pi_eq_smul_volume_pi
     (hd.trans_ne (ne_of_gt (div_pos hN hr)))
-  simpa only [frame,hd,inv_div,abs_of_pos (div_pos hr hN)] using hm
+  have hlin : (frame n r : V → V) = (frameMatrix n r).mulVecLin := by ext x i; rfl
+  rw [hlin]
+  simpa only [hd, inv_div, abs_of_pos (div_pos hr hN)] using hm
 
 theorem unit_frame_map_volume {n : V} {r : ℝ} (hr : 0 < r)
     (hrsq : r^2 = n 0^2+n 1^2) (hn : RedundantPlane.normSq n = 1) :

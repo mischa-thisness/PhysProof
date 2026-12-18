@@ -1,9 +1,13 @@
-import Lean.Elab.Command
-import Lean.Meta.Basic
-import Lean.Util.CollectAxioms
-import PhysProof.Util.ProjectScope
+module
+
+public meta import Lean.Elab.Command
+public meta import Lean.Meta.Basic
+public meta import Lean.Util.CollectAxioms
+public meta import PhysProof.Util.ProjectScope
 
 /-! assert_pure_kernel and assert_zero_axioms commands — Build-gated commands enforcing kernel_pure (3 standard axioms) and CIC_0 zero_axiom (0 axioms, 0 quots, 0 opaques, 0 unsafe/partial, 0 missing, thm Prop target) compliance. -/
+
+public meta section
 
 open Lean Elab Command
 
@@ -93,6 +97,9 @@ def auditZeroAxiomCone (decl : Name) : CoreM ZeroAxiomAudit := do
           if !visited.contains u then
             stack := stack.push u
     | _ => pure ()
+  for a in ← collectAxioms decl do
+    if !axioms.contains a then
+      axioms := axioms.push a
   return {
     axioms := (axioms.qsort Name.lt).toList
     quots := (quots.qsort Name.lt).toList
@@ -144,3 +151,5 @@ elab "assert_pure_kernel " n:ident : command => do
 elab "assert_zero_axioms " n:ident : command => do
   let name ← liftCoreM <| realizeGlobalConstNoOverloadWithInfo n
   liftCoreM <| checkZeroAxiomCompliance "assert_zero_axioms" name
+
+end

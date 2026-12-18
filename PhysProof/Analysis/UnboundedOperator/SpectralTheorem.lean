@@ -477,7 +477,7 @@ private theorem stepApprox_add_smul (E : ProjectionValuedMeasure H)
     (E.stepApprox (fun t => f t + c * g t) n) x =
     (E.stepApprox f n) x + c • (E.stepApprox g n) x := by
   simp only [ProjectionValuedMeasure.stepApprox]
-  simp only [ContinuousLinearMap.sum_apply, ContinuousLinearMap.smul_apply]
+  simp only [_root_.sum_apply, _root_.smul_apply]
   rw [Finset.smul_sum]
   rw [← Finset.sum_add_distrib]
   apply Finset.sum_congr rfl
@@ -489,10 +489,10 @@ private theorem stepApprox_product_eq_h (E : ProjectionValuedMeasure H)
     (E.stepApprox (resolventFun z * tfc idℂ n) N) x =
     (E.stepApprox (fun t => 1 + z * resolventFun z t) N) x := by
   unfold ProjectionValuedMeasure.stepApprox
-  rw [ContinuousLinearMap.sum_apply, ContinuousLinearMap.sum_apply]
+  rw [_root_.sum_apply, _root_.sum_apply]
   apply Finset.sum_congr rfl
   intro k hk
-  rw [ContinuousLinearMap.smul_apply, ContinuousLinearMap.smul_apply]
+  rw [_root_.smul_apply, _root_.smul_apply]
   congr 1
   have hk_range : k < 2 * N * 2 ^ N := Finset.mem_range.mp hk
   simp only []
@@ -645,8 +645,8 @@ private lemma inner_stepApprox_real_eq_sum
         (‖(E.proj (riemannIco n k)).toClm x‖ *
          ‖(E.proj (riemannIco n k)).toClm x‖) : ℝ) : ℂ)) by
     push_cast; rfl]
-  simp only [ProjectionValuedMeasure.stepApprox, ContinuousLinearMap.sum_apply,
-    ContinuousLinearMap.smul_apply]
+  simp only [ProjectionValuedMeasure.stepApprox, _root_.sum_apply,
+    _root_.smul_apply]
   rw [inner_sum]
   apply Finset.sum_congr rfl
   intro k _
@@ -987,7 +987,7 @@ private theorem stepApprox_prodInd_eventually_eq
   use (Finset.range (2 * k * K)).sup boundFn
   intro n hn
   simp only [ProjectionValuedMeasure.stepApprox,
-    ContinuousLinearMap.sum_apply, ContinuousLinearMap.smul_apply]
+    _root_.sum_apply, _root_.smul_apply]
   apply Finset.sum_congr rfl
   intro j hj
   congr 1

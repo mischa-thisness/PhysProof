@@ -46,35 +46,18 @@ theorem IsHermitian.eigenvaluesInc_congr {A B : Matrix n n 𝕜} (h : A = B)
 theorem IsHermitian.eigenvaluesInc_diagonal {k : ℕ} {d : Fin k → ℝ} (hd : Monotone d)
     (hD : (diagonal fun i : Fin k ↦ (d i : 𝕜)).IsHermitian) (i : Fin (Fintype.card (Fin k))) :
     hD.eigenvaluesInc i = d (Fin.cast (Fintype.card_fin k) i) := by
-  set D : Matrix (Fin k) (Fin k) 𝕜 := diagonal fun r ↦ (d r : 𝕜)
-  set w := (EuclideanSpace.basisFun (Fin k) 𝕜).reindex
-    ((finCongr (Fintype.card_fin k)).symm.trans Fin.revPerm)
-  set μ : Fin (Fintype.card (Fin k)) → ℝ := fun r ↦ d (Fin.cast (Fintype.card_fin k) r.rev)
-  have hw : ∀ r, D.toEuclideanLin (w r) = (μ r : 𝕜) • w r := fun r ↦ by
-    have hs : w r = EuclideanSpace.single (Fin.cast (Fintype.card_fin k) r.rev) (1 : 𝕜) := by
-      simp [w, EuclideanSpace.basisFun_apply]
-    rw [hs, EuclideanSpace.single]; ext a
-    simp only [toLpLin_apply, PiLp.ofLp_single, PiLp.toLp_apply, PiLp.smul_apply, smul_eq_mul,
-      D, diagonal_mulVec_single, mul_one, Pi.single_apply, μ]
-    split_ifs <;> simp
-  have heq := LinearMap.IsSymmetric.eigenvalues_eq_of_eigenbasis
-    (isSymmetric_toEuclideanLin_iff.mpr hD) finrank_euclideanSpace w
-    (fun _ _ hrs ↦ hd (by simpa only [Fin.le_def, Fin.val_cast] using Fin.rev_le_rev.mpr hrs)) hw
-  simpa only [eigenvaluesInc_def, IsHermitian.eigenvalues₀, μ, Fin.rev_rev] using congrFun heq i.rev
+  let s : Fin (Fintype.card (Fin k)) → ℝ := fun r ↦ d (Fin.cast (Fintype.card_fin k) r.rev)
+  have hs : Antitone s := fun _ _ hrs ↦
+    hd (by simpa only [Fin.le_def, Fin.val_cast] using Fin.rev_le_rev.mpr hrs)
+  have heq : hD.eigenvalues₀ = s := hD.eigenvalues₀_eq_of_charpoly_eq hs <| by
+    rw [charpoly_diagonal]
+    exact (Equiv.prod_comp (Fin.revPerm.trans (finCongr (Fintype.card_fin k)))
+      fun j : Fin k ↦ Polynomial.X - Polynomial.C (d j : 𝕜)).symm
+  simpa only [eigenvaluesInc_def, s, Fin.rev_rev] using congrFun heq i.rev
 
 theorem IsHermitian.eigenvaluesInc_neg {A : Matrix n n 𝕜} (hA : A.IsHermitian)
     (j : Fin (Fintype.card n)) : hA.neg.eigenvaluesInc j = -hA.eigenvaluesInc j.rev := by
-  have hT := isSymmetric_toEuclideanLin_iff.mpr hA
-  set w := (hT.eigenvectorBasis finrank_euclideanSpace).reindex Fin.revPerm
-  set μ : Fin (Fintype.card n) → ℝ := fun r ↦ -hA.eigenvalues₀ r.rev
-  have hw : ∀ r, (-A).toEuclideanLin (w r) = (μ r : 𝕜) • w r := fun r ↦ by
-    simp only [w, OrthonormalBasis.reindex_apply, Fin.revPerm_symm, Fin.revPerm_apply,
-      map_neg, LinearMap.neg_apply, hT.apply_eigenvectorBasis finrank_euclideanSpace r.rev,
-      μ, IsHermitian.eigenvalues₀, neg_smul]
-  have heq := LinearMap.IsSymmetric.eigenvalues_eq_of_eigenbasis
-    (isSymmetric_toEuclideanLin_iff.mpr hA.neg) finrank_euclideanSpace w
-    (fun _ _ hrs ↦ neg_le_neg (hA.eigenvalues₀_antitone (Fin.rev_le_rev.mpr hrs))) hw
-  simpa only [eigenvaluesInc_def, IsHermitian.eigenvalues₀, μ, Fin.rev_rev] using congrFun heq j.rev
+  simp only [eigenvaluesInc_def, hA.eigenvalues₀_neg, Fin.rev_rev]
 
 theorem PosSemidef.eigenvaluesInc_nonneg {A : Matrix n n 𝕜} (hA : A.PosSemidef)
     (i : Fin (Fintype.card n)) : 0 ≤ hA.isHermitian.eigenvaluesInc i := hA.eigenvalues₀_nonneg i.rev
@@ -85,13 +68,6 @@ section Interlacing
 
 variable {𝕜 l m n : Type*} [RCLike 𝕜] [Fintype l] [DecidableEq l]
   [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
-
-private noncomputable def toEuclideanLinearIsometry {U : Matrix n m 𝕜} (hU : Uᴴ * U = 1) :
-    EuclideanSpace 𝕜 m →ₗᵢ[𝕜] EuclideanSpace 𝕜 n :=
-  LinearMap.isometryOfInner (toEuclideanLin U) fun x y ↦ by
-    rw [← LinearMap.adjoint_inner_right, ← toEuclideanLin_conjTranspose_eq_adjoint]
-    change ⟪x, (toEuclideanLin Uᴴ ∘ₗ toEuclideanLin U) y⟫_𝕜 = ⟪x, y⟫_𝕜
-    rw [toEuclideanLin, toEuclideanLin, ← toLpLin_mul_same, hU, toLpLin_one, LinearMap.id_apply]
 
 def Interlaces {B : Matrix m m 𝕜} {A : Matrix n n 𝕜}
     (hB : B.IsHermitian) (hA : A.IsHermitian) : Prop :=
@@ -171,10 +147,8 @@ theorem Interlaces.conjTranspose_mul_mul {A : Matrix n n 𝕜} (hA : A.IsHermiti
     {U : Matrix n m 𝕜} (hU : Uᴴ * U = 1) :
     Interlaces (isHermitian_conjTranspose_mul_mul U hA) hA :=
   Interlaces.of_isometry (isHermitian_conjTranspose_mul_mul U hA) hA
-    (toEuclideanLinearIsometry hU) fun x ↦ by
-      change ⟪(Uᴴ * A * U).toEuclideanLin x, x⟫_𝕜 =
-        ⟪A.toEuclideanLin (U.toEuclideanLin x), U.toEuclideanLin x⟫_𝕜
-      rw [← inner_conj_symm, ← inner_toEuclideanLin_toEuclideanLin, inner_conj_symm]
+    (toEuclideanLinearIsometry hU) fun x ↦
+      (inner_toEuclideanLin_toEuclideanLinearIsometry hU A x).symm
 
 theorem IsHermitian.eigenvaluesInc_reindex {A : Matrix n n 𝕜} (hA : A.IsHermitian) (e : n ≃ m)
     (i : Fin (Fintype.card m)) :

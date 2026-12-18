@@ -41,7 +41,7 @@ theorem exponentVector_injective {d : ℕ} :
         InterpolationMatrix.exponentVector a.val := by
       intro h
       exact hba (Subtype.ext (exponentVector_injective h))
-    simp [hne]
+    simp [hne.symm]
   · simp
 
 theorem polynomialOfCoefficients_injective {d : ℕ} (S : Finset (Fin d → ℕ)) :
@@ -67,7 +67,7 @@ theorem polynomialOfCoefficients_support {d : ℕ} (S : Finset (Fin d → ℕ))
     have hne : InterpolationMatrix.exponentVector a.val ≠ e := by
       intro h
       exact hn (Finset.mem_image.mpr ⟨a.val, a.property, h⟩)
-    simp [MvPolynomial.coeff_monomial, hne]
+    simp [MvPolynomial.coeff_monomial, hne.symm]
   exact (MvPolynomial.mem_support_iff.mp he) hzero
 
 theorem polynomialOfCoefficients_weighted {m : ℕ} (W : Fin (m + 1) → ℝ)

@@ -106,7 +106,7 @@ open scoped ENNReal NNReal Classical SchwartzMap Pointwise
 namespace Coulomb
 
 lemma schwartz_square_integrable (g : 𝓢(Space,ℝ)) : Integrable (fun x : Space => g x^2) := by
-  exact (g.memLp 2 volume).integrable_sq
+  exact (g.memLp 2 two_ne_zero volume).integrable_sq
 
 lemma window_shift_integrable (g : 𝓢(Space,ℝ)) (a : Space) :
     Integrable (fun x : Space => g (x-a)^2) := (schwartz_square_integrable g).comp_sub_right a

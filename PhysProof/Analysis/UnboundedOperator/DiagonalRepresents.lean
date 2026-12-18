@@ -32,7 +32,7 @@ lemma diagOnBasis_std_apply (c : ℕ → ℂ) (M : ℝ) (hM : ∀ k, ‖c k‖ �
 
 private lemma h2R : (0 : ℝ) < (2 : ℝ≥0∞).toReal := by norm_num
 
-private def maxImage (lam : ℕ → ℝ) (x : DiagH) (hx : x ∈ maxDomain lam) :
+private noncomputable def maxImage (lam : ℕ → ℝ) (x : DiagH) (hx : x ∈ maxDomain lam) :
     DiagH :=
   ⟨fun k => (lam k : ℂ) * (x : ∀ _ : ℕ, ℂ) k, (mem_maxDomain lam).mp hx⟩
 

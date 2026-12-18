@@ -122,16 +122,16 @@ theorem vacuum_control :
 theorem temporal_oneParticle_control :
     ∃ h : SchwartzMap PauliJordan.Momentum ℂ,
       HasCompactSupport (h : PauliJordan.Momentum → ℂ) ∧ h 0 = 1 ∧
-      let u : OneParticleSpace m hm := (h.memLp 2 (massShellMeasure m hm)).toLp h
+      let u : OneParticleSpace m hm := (h.memLp 2 (by norm_num) (massShellMeasure m hm)).toLp h
       u ≠ 0 ∧ oneParticleTranslation m hm (Pi.single 0 (1 / (2 * m))) u ≠ u := by
   obtain ⟨h, hs, h0, hu, _⟩ := MassShellConjugation.compact_imaginary_control m hm
-  let u : OneParticleSpace m hm := (h.memLp 2 (massShellMeasure m hm)).toLp h
+  let u : OneParticleSpace m hm := (h.memLp 2 (by norm_num) (massShellMeasure m hm)).toLp h
   refine ⟨h, hs, h0, hu, ?_⟩
   intro he
   have he' : MassShellConjugation.coordinateTranslation m hm 0 (1 / (2 * m)) u = u := by
     rw [← oneParticleTranslation_coordinate]
     exact he
-  have hu' := (h.memLp 2 (massShellMeasure m hm)).coeFn_toLp
+  have hu' := (h.memLp 2 (by norm_num) (massShellMeasure m hm)).coeFn_toLp
   let phase : PauliJordan.Momentum → ℂ := fun p =>
     Complex.exp (Complex.I * (((1 / (2 * m)) *
       (2 * Real.pi * massShellEmbed m hm p 0) : ℝ) : ℂ))
@@ -168,7 +168,7 @@ theorem temporal_motion_control :
       ((momentumPVM m hm).marginalPVMB 0).expOp (1 / (2 * m)) Ψ ≠ Ψ := by
   refine ⟨by positivity, ?_⟩
   obtain ⟨h, _, _, hu, hmove⟩ := temporal_oneParticle_control m hm
-  let u : OneParticleSpace m hm := (h.memLp 2 (massShellMeasure m hm)).toLp h
+  let u : OneParticleSpace m hm := (h.memLp 2 (by norm_num) (massShellMeasure m hm)).toLp h
   let Ψ : ScalarFockSpace m hm := oneParticleEmbedding (OneParticleSpace m hm) u
   have hΨ : Ψ ≠ 0 := by
     intro hz

@@ -50,20 +50,20 @@ theorem card_fixed_of_factor {k ι : Type*} [Field k] [Fintype ι] [DecidableEq 
 lemma swap_of_card_fixed {ι : Type*} [Fintype ι] [DecidableEq ι]
     (hcard : Fintype.card ι = 20) (σ : Equiv.Perm ι)
     (hfix : Fintype.card {i : ι // σ i = i} = 18) : σ.IsSwap := by
-  have hc : σ.support.card = 2 := by
+  have hc : σ.supportFinset.card = 2 := by
     have h := Fintype.card_subtype_compl (fun i => σ i = i)
     rw [hcard, hfix] at h
-    simpa only [Fintype.card_subtype, Equiv.Perm.support] using h
-  exact Equiv.Perm.card_support_eq_two.mp hc
+    simpa only [Fintype.card_subtype, Equiv.Perm.supportFinset] using h
+  exact Equiv.Perm.card_supportFinset_eq_two.mp hc
 
 lemma cycle_of_pow_eq_one_card_fixed {ι : Type*} [Fintype ι] [DecidableEq ι]
     (hcard : Fintype.card ι = 20) (σ : Equiv.Perm ι)
     (hpow : σ ^ 19 = 1) (hfix : Fintype.card {i : ι // σ i = i} = 1) :
     σ.IsCycle ∧ σ.support.card = 19 := by
-  have hc : σ.support.card = 19 := by
+  have hc : σ.supportFinset.card = 19 := by
     have h := Fintype.card_subtype_compl (fun i => σ i = i)
     rw [hcard, hfix] at h
-    simpa only [Fintype.card_subtype, Equiv.Perm.support] using h
+    simpa only [Fintype.card_subtype, Equiv.Perm.supportFinset] using h
   have hne : σ ≠ 1 := by intro h; simp [h] at hc
   have hord : orderOf σ = 19 := by
     have hd := orderOf_dvd_of_pow_eq_one hpow

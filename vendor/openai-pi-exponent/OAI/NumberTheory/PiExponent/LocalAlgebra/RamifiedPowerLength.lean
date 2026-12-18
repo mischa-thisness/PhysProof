@@ -92,8 +92,7 @@ def translatedPowerLocalBasis (w : σ → ℕ) (a : σ → k) (hw : ∀ i, 0 < w
       (TranslatedPowerCover.toPolynomial w a).toRingHom rfl).symm
   let e : Localization.AtPrime (coverOriginIdeal w a) ≃ₐ[Localization.AtPrime (pointIdeal a)]
       Localization.AtPrime (pointIdeal (0 : σ → k)) :=
-    { __ := coverOriginLocalEquiv w a
-      commutes' := fun x => RingHom.congr_fun hcomm x }
+    AlgEquiv.ofRingEquiv (e := coverOriginLocalEquiv w a) (fun x => RingHom.congr_fun hcomm x)
   exact (basis_atPrime_of_unique_fibre (pointIdeal a) (coverOriginIdeal w a)
     (TranslatedPowerCover.basis w a hw) (coverOriginIdeal_unique w a hw)).map e.toLinearEquiv
 

@@ -97,8 +97,8 @@ theorem fin_polynomial_prime_pair_local_dimension (hPQ : P ≤ Q) :
   let e := coordinateBasisRenaming j hj k
   let P' := P.map e.toRingHom
   let Q' := Q.map e.toRingHom
-  have : P'.IsPrime := Ideal.map_isPrime_of_equiv e
-  have : Q'.IsPrime := Ideal.map_isPrime_of_equiv e
+  have : P'.IsPrime := Ideal.map_isPrime_of_equiv e.toRingEquiv
+  have : Q'.IsPrime := Ideal.map_isPrime_of_equiv e.toRingEquiv
   have hpq : P' ≤ Q' := Ideal.map_mono hPQ
   have hb : IsTranscendenceBasis k (splitResidueBeta k (RemainingCoordinate j) t Q') :=
     coordinateSplitPrime_basis k Q t j hj hcoord ht
@@ -123,8 +123,8 @@ theorem polynomial_prime_pair_local_dimension (hPQ : P ≤ Q) :
     MvPolynomial.renameEquiv k (Fintype.equivFin σ)
   let P' := P.map e.toRingHom
   let Q' := Q.map e.toRingHom
-  have : P'.IsPrime := Ideal.map_isPrime_of_equiv e
-  have : Q'.IsPrime := Ideal.map_isPrime_of_equiv e
+  have : P'.IsPrime := Ideal.map_isPrime_of_equiv e.toRingEquiv
+  have : Q'.IsPrime := Ideal.map_isPrime_of_equiv e.toRingEquiv
   have hd := fin_polynomial_prime_pair_local_dimension k (Fintype.card σ) P' Q'
     (Ideal.map_mono hPQ)
   have hl := (ringEquiv_localQuotient e.toRingEquiv P Q).ringKrullDim

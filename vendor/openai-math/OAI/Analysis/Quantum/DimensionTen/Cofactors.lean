@@ -79,8 +79,7 @@ lemma rank_lt_of_kernel {R : Type*} [Field R] (M : Matrix (Fin 6) (Fin 4) R)
     apply LinearMap.ker_eq_bot.mp
     apply Submodule.finrank_eq_zero.mp
     have hdim := LinearMap.finrank_range_add_finrank_ker (Matrix.mulVecLin M)
-    change M.rank + Module.finrank R (LinearMap.ker (Matrix.mulVecLin M)) =
-      Module.finrank R (Fin 4 → R) at hdim
+    rw [Matrix.finrank_range_mulVecLin] at hdim
     simp only [h, Module.finrank_pi, Fintype.card_fin] at hdim
     omega
   simpa only [Fintype.card_fin] using lt_of_le_of_ne hr he

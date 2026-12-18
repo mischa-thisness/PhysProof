@@ -148,9 +148,9 @@ theorem norm_preservationSubsetMatrix_le (W : Finset α) {p q : ℕ}
     ‖preservationSubsetMatrix W hW e P d‖ ≤
       1 + Real.sqrt (((p + 1 : ℕ) : ℝ) * ((q + 1 : ℕ) : ℝ)) / d := by
   have hPL : ‖diagonalAmplification (n := WordSubset W q) P‖ ≤ 1 :=
-    (norm_diagonalAmplification_le P).trans (IsStarProjection.norm_le _ hP)
+    (norm_diagonalAmplification_le P).trans hP.norm_le
   have hPR : ‖diagonalAmplification (n := WordSubset W p) P‖ ≤ 1 :=
-    (norm_diagonalAmplification_le P).trans (IsStarProjection.norm_le _ hP)
+    (norm_diagonalAmplification_le P).trans hP.norm_le
   have hmid : ‖preservationProjectionMatrix W hW e -
       (d⁻¹ : ℂ) • preservationAdjacency (H := H) W p q‖ ≤
       1 + Real.sqrt (((p + 1 : ℕ) : ℝ) * ((q + 1 : ℕ) : ℝ)) / d := by

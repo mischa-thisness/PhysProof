@@ -88,7 +88,7 @@ theorem uniform_average_compactness (r : ℕ → Velocity × FourierSpace → �
         Tendsto (fun n => eLpNorm (velocityLineAverage (r (φ n))-(g : FourierSpace → ℂ))
           1 (volume.restrict K)) atTop (𝓝 0) := by
   classical
-  have hi n : Integrable (r n) := memLp_one_iff_integrable.mp (hui.memLp n)
+  have hi n : Integrable (r n) := memLp_one_iff_integrable.mp (hui.memLp one_ne_zero n)
   let C : ℝ≥0 := (⨆ n, eLpNorm (r n) 1 volume).toNNReal
   have hC : ∀ n, eLpNorm (r n) 1 volume ≤ C := fun n => (le_iSup (fun k => eLpNorm (r k) 1 volume) n).trans (ENNReal.coe_toNNReal hui.2.ne).symm.le
   have hmass n : (∫ p, ‖r n p‖) ≤ (C : ℝ) := by

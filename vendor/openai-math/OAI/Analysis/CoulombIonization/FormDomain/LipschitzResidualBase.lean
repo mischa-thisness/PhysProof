@@ -85,11 +85,11 @@ lemma sectorExcessOperator_pair {N : ℕ} (Z : ℝ) (G F : fermionGraph N) :
     (⟪G,sectorExcessOperator Z N F⟫_ℂ).re =
       (⟪G,coulombFormOperator Z N F⟫_ℂ).re-
         energy Z N*(⟪fermionGraphValue N G,fermionGraphValue N F⟫_ℂ).re := by
-  simp only [sectorExcessOperator,sub_apply,
-    smul_apply,inner_sub_right,inner_smul_right,
-    ContinuousLinearMap.comp_apply,ContinuousLinearMap.adjoint_inner_right,
-    Complex.sub_re,Complex.mul_re,Complex.ofReal_re,Complex.ofReal_im,
-    zero_mul,sub_zero]
+  unfold sectorExcessOperator
+  rw [sub_apply, smul_apply, inner_sub_right, inner_smul_right,
+    ContinuousLinearMap.comp_apply, ContinuousLinearMap.adjoint_inner_right,
+    Complex.sub_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
+    zero_mul, sub_zero]
 
 attribute [local irreducible] sectorExcessOperator
 

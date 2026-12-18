@@ -176,34 +176,34 @@ open FourierPolynomial (integrable_continuous)
 
  def coefficient (n : ℤ) : C(Time,ℂ) →L[ℂ] ℂ := by
   let L : C(Time,ℂ) →ₗ[ℂ] ℂ := {
-    toFun := fun f => fourierCoeff f n
-    map_add' := fun f g => congrFun (fourierCoeff.add
+    toFun := fun f => AddCircle.fourierCoeff f n
+    map_add' := fun f g => congrFun (AddCircle.fourierCoeff_add
       (integrable_continuous f.continuous) (integrable_continuous g.continuous)) n
-    map_smul' := fun c f => fourierCoeff.const_smul f c n }
+    map_smul' := fun c f => AddCircle.fourierCoeff_const_smul f c n }
   apply L.mkContinuous 1
   intro f
-  change ‖∫ t : Time, fourier (-n) t • f t ∂μ‖ ≤ 1*‖f‖
+  change ‖∫ t : Time, AddCircle.fourier (-n) t • f t ∂μ‖ ≤ 1*‖f‖
   have h := norm_integral_le_of_norm_le_const (μ := μ) (C := ‖f‖)
-    (Filter.Eventually.of_forall (fun t : Time => show ‖fourier (-n) t • f t‖ ≤ ‖f‖ by
-      simpa only [norm_smul, fourier_apply, Circle.norm_coe, one_mul] using f.norm_coe_le_norm t))
+    (Filter.Eventually.of_forall (fun t : Time => show ‖AddCircle.fourier (-n) t • f t‖ ≤ ‖f‖ by
+      simpa only [norm_smul, AddCircle.fourier_apply, Circle.norm_coe, one_mul] using f.norm_coe_le_norm t))
   simpa using h
 
-@[simp] theorem coefficient_apply (n : ℤ) (f : C(Time,ℂ)) : coefficient n f = fourierCoeff f n := rfl
+@[simp] theorem coefficient_apply (n : ℤ) (f : C(Time,ℂ)) : coefficient n f = AddCircle.fourierCoeff f n := rfl
 
  theorem coefficient_ext {f g : C(Time,ℂ)} (h : ∀ n, coefficient n f = coefficient n g) : f = g := by
-  have hz (n : ℤ) : fourierCoeff (f-g) n = 0 := by
+  have hz (n : ℤ) : AddCircle.fourierCoeff (f-g) n = 0 := by
     change coefficient n (f-g) = 0
     rw [map_sub, h, sub_self]
-  have hs : Summable (fourierCoeff (f-g)) := by
+  have hs : Summable (AddCircle.fourierCoeff (f-g)) := by
     simpa only [funext hz] using (summable_zero : Summable (fun _ : ℤ => (0:ℂ)))
-  have hh := hasSum_fourier_series_of_summable hs
+  have hh := AddCircle.hasSum_fourier_series_of_summable hs
   simp only [hz, zero_smul] at hh
   have he : f-g = 0 := hh.unique hasSum_zero
   exact sub_eq_zero.mp he
 
  theorem coefficient_const (n : ℤ) (c : ℂ) :
     coefficient n (ContinuousMap.const Time c) = if n = 0 then c else 0 := by
-  rw [coefficient_apply, fourierCoeff]
+  rw [coefficient_apply, AddCircle.fourierCoeff]
   simp only [ContinuousMap.coe_const, Function.const_apply, smul_eq_mul]
   rw [integral_mul_const, FourierPolynomial.integral_fourier]
   simp only [neg_eq_zero]
@@ -238,8 +238,8 @@ open FourierPolynomial (integrable_continuous)
     simp
   have hi : ∫ s in (0:ℝ)..1, v (s : Time) = 0 := by
     have h := hzero
-    rw [coefficient_apply, fourierCoeff_eq_intervalIntegral _ _ 0] at h
-    simpa only [one_div_one, one_smul, zero_add, neg_zero, fourier_zero] using h
+    rw [coefficient_apply, AddCircle.fourierCoeff_eq_intervalIntegral _ _ 0] at h
+    simpa only [one_div_one, one_smul, zero_add, neg_zero, AddCircle.fourier_zero] using h
   intro t
   unfold primitive
   rw [hp.intervalIntegral_add_eq_add 0 t (fun a b => hv.intervalIntegrable a b)]
@@ -253,21 +253,21 @@ open FourierPolynomial (integrable_continuous)
     periodicPrimitive v hzero (t : Time) = primitive v t := rfl
 
  theorem coefficient_eq_on (f : C(Time,ℂ)) (n : ℤ) :
-    fourierCoeffOn (show (0:ℝ) < 1 by norm_num) (fun t : ℝ => f (t : Time)) n = coefficient n f := by
-  rw [fourierCoeffOn_eq_integral, coefficient_apply, fourierCoeff_eq_intervalIntegral _ _ 0]
+    AddCircle.fourierCoeffOn (show (0:ℝ) < 1 by norm_num) (fun t : ℝ => f (t : Time)) n = coefficient n f := by
+  rw [AddCircle.fourierCoeffOn_eq_integral, coefficient_apply, AddCircle.fourierCoeff_eq_intervalIntegral _ _ 0]
   simp
 
  theorem derivative_coefficient (v : C(Time,ℂ)) (hzero : coefficient 0 v = 0)
     {n : ℤ} (hn : n ≠ 0) :
     (2*(Real.pi : ℂ)*Complex.I*(n : ℂ)) * coefficient n (periodicPrimitive v hzero) = coefficient n v := by
   have hp := periodic_primitive v hzero
-  have hi := fourierCoeffOn_of_hasDerivAt (show (0:ℝ) < 1 by norm_num) hn
+  have hi := AddCircle.fourierCoeffOn_of_hasDerivAt (show (0:ℝ) < 1 by norm_num) hn
     (fun t _ => hasDerivAt_primitive v t)
     ((v.continuous.comp continuous_quot_mk).intervalIntegrable 0 1)
   have ht : primitive v 1 = primitive v 0 := by simpa using hp 0
   simp only [ht, sub_self, mul_zero, Complex.ofReal_one, Complex.ofReal_zero, sub_zero, one_mul, zero_sub] at hi
-  change fourierCoeffOn _ (fun t : ℝ => periodicPrimitive v hzero (t : Time)) n =
-    1 / (-2 * (Real.pi : ℂ) * Complex.I * (n : ℂ)) * -fourierCoeffOn _ (fun t : ℝ => v (t : Time)) n at hi
+  change AddCircle.fourierCoeffOn _ (fun t : ℝ => periodicPrimitive v hzero (t : Time)) n =
+    1 / (-2 * (Real.pi : ℂ) * Complex.I * (n : ℂ)) * -AddCircle.fourierCoeffOn _ (fun t : ℝ => v (t : Time)) n at hi
   rw [coefficient_eq_on, coefficient_eq_on] at hi
   rw [hi]
   have hπ : (Real.pi : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero

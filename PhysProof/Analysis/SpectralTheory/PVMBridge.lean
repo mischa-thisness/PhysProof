@@ -215,7 +215,7 @@ theorem gramResolvent_inner_nonneg {T : UnboundedOperator H}
     (hsa : T.IsSelfAdjoint) (x : H) :
     0 ≤ RCLike.re (@inner ℂ H _ x (gramResolvent T hsa x)) := by
   unfold gramResolvent
-  simp only [ContinuousLinearMap.mul_apply]
+  simp only [_root_.mul_apply_eq_comp]
   rw [ContinuousLinearMap.star_eq_adjoint,
       ContinuousLinearMap.adjoint_inner_right]
   rw [inner_self_eq_norm_mul_norm]
@@ -321,7 +321,7 @@ theorem gramResolvent_maps_to_domain {T : UnboundedOperator H}
     (hsa : T.IsSelfAdjoint) (y : H) :
     gramResolvent T hsa y ∈ (T.domain : Set H) := by
   unfold gramResolvent
-  simp only [ContinuousLinearMap.mul_apply]
+  simp only [_root_.mul_apply_eq_comp]
   rw [star_resolventAtI_eq_resolventAtNegI hsa]
   exact resolventAtNegI_maps_to_domain hsa (resolventAtI T hsa y)
 
@@ -332,7 +332,7 @@ theorem T_gramResolvent_eq {T : UnboundedOperator H}
 
   have hSy_eq : gramResolvent T hsa y = resolventAtNegI T hsa (resolventAtI T hsa y) := by
     unfold gramResolvent
-    simp only [ContinuousLinearMap.mul_apply]
+    simp only [_root_.mul_apply_eq_comp]
     rw [star_resolventAtI_eq_resolventAtNegI hsa]
 
   have hdom_eq : (⟨gramResolvent T hsa y, gramResolvent_maps_to_domain hsa y⟩ : T.domain) =
@@ -370,7 +370,7 @@ theorem gramResolvent_pow_maps_to_domain {T : UnboundedOperator H}
   | zero => omega
   | succ m ih =>
     rw [pow_succ']
-    simp only [ContinuousLinearMap.mul_apply]
+    simp only [_root_.mul_apply_eq_comp]
     exact gramResolvent_maps_to_domain hsa _
 
 noncomputable def T_comp_gramResolvent_clm (T : UnboundedOperator H)
@@ -381,7 +381,7 @@ theorem T_comp_gramResolvent_eq {T : UnboundedOperator H}
     (hsa : T.IsSelfAdjoint) (y : H) :
     T.toFun ⟨gramResolvent T hsa y, gramResolvent_maps_to_domain hsa y⟩ =
       T_comp_gramResolvent_clm T hsa y := by
-  rw [T_comp_gramResolvent_clm, ContinuousLinearMap.sub_apply, ContinuousLinearMap.smul_apply]
+  rw [T_comp_gramResolvent_clm, _root_.sub_apply, _root_.smul_apply]
   exact T_gramResolvent_eq hsa y
 
 theorem T_gramResolvent_pow_eq {T : UnboundedOperator H}
@@ -393,7 +393,7 @@ theorem T_gramResolvent_pow_eq {T : UnboundedOperator H}
   | zero => omega
   | succ m _ =>
     simp only [Nat.succ_sub_one, pow_succ']
-    simp only [ContinuousLinearMap.mul_apply]
+    simp only [_root_.mul_apply_eq_comp]
     exact T_comp_gramResolvent_eq hsa _
 
 theorem energy_identity {T : UnboundedOperator H}
@@ -432,7 +432,7 @@ theorem gramResolvent_comm_resolventAtI {T : UnboundedOperator H}
   have hcomm : resolventAtNegI T hsa * resolventAtI T hsa =
       resolventAtI T hsa * resolventAtNegI T hsa := by
     ext y
-    simp only [ContinuousLinearMap.mul_apply]
+    simp only [_root_.mul_apply_eq_comp]
     unfold resolventAtI resolventAtNegI
     set hz_i := selfAdjoint_imagUnit_in_resolventSet hsa
     set hz_ni := selfAdjoint_nonreal_in_resolventSet hsa
@@ -444,8 +444,8 @@ theorem gramResolvent_comm_resolventAtI {T : UnboundedOperator H}
           (T.resolvent Complex.I hz_i y) := by
       have := congr_fun (congr_arg DFunLike.coe
         (UnboundedOperator.resolvent_identity hz_ni hz_i)) y
-      simpa [ContinuousLinearMap.sub_apply,
-        ContinuousLinearMap.smul_apply,
+      simpa [_root_.sub_apply,
+        _root_.smul_apply,
         ContinuousLinearMap.comp_apply] using this
     have hri'_y : T.resolvent Complex.I hz_i y -
         T.resolvent (-Complex.I) hz_ni y =
@@ -454,8 +454,8 @@ theorem gramResolvent_comm_resolventAtI {T : UnboundedOperator H}
           (T.resolvent (-Complex.I) hz_ni y) := by
       have := congr_fun (congr_arg DFunLike.coe
         (UnboundedOperator.resolvent_identity hz_i hz_ni)) y
-      simpa [ContinuousLinearMap.sub_apply,
-        ContinuousLinearMap.smul_apply,
+      simpa [_root_.sub_apply,
+        _root_.smul_apply,
         ContinuousLinearMap.comp_apply] using this
     have h2i_ne : (Complex.I - (-Complex.I) : ℂ) ≠ 0 := by
       simp [Complex.ext_iff, Complex.I_re, Complex.I_im]
@@ -503,7 +503,7 @@ theorem gramSqrt_gramResolvent_maps_to_domain {T : UnboundedOperator H}
   have h_eq : gramSqrt T hsa (gramResolvent T hsa y) =
       gramResolvent T hsa (gramSqrt T hsa y) := by
     have := congr_fun (congr_arg DFunLike.coe hcomm) y
-    simpa [ContinuousLinearMap.mul_apply] using this
+    simpa [_root_.mul_apply_eq_comp] using this
   rw [h_eq]
   exact gramResolvent_maps_to_domain hsa (gramSqrt T hsa y)
 
@@ -565,7 +565,7 @@ theorem gramSqrt_maps_domain_to_domain {T : UnboundedOperator H}
         resolventAtI T hsa (gramSqrt T hsa w) := by
     have h := gramSqrt_comm_resolventAtI hsa
     have := congr_fun (congr_arg DFunLike.coe h) w
-    simpa [ContinuousLinearMap.mul_apply] using this
+    simpa [_root_.mul_apply_eq_comp] using this
   rw [hcomm_apply]
   exact resolventAtI_maps_to_domain hsa (gramSqrt T hsa w)
 
@@ -580,7 +580,7 @@ theorem gramSqrt_comm_T_domain {T : UnboundedOperator H}
     intro z
     have h := gramSqrt_comm_resolventAtI hsa
     have := congr_fun (congr_arg DFunLike.coe h) z
-    simpa [ContinuousLinearMap.mul_apply] using this
+    simpa [_root_.mul_apply_eq_comp] using this
   have hRi_inv := resolventAtI_left_inverse hsa x
   set w := T.shiftByScalar Complex.I x with hw_def
   have h_sqrtx_eq : gramSqrt T hsa (↑x : H) =
@@ -618,7 +618,7 @@ theorem gramResolvent_shift_eq {T : UnboundedOperator H}
     gramResolvent T hsa (T.shiftByScalar Complex.I x) =
       resolventAtNegI T hsa (↑x : H) := by
   unfold gramResolvent
-  simp only [ContinuousLinearMap.mul_apply]
+  simp only [_root_.mul_apply_eq_comp]
   rw [star_resolventAtI_eq_resolventAtNegI hsa]
   congr 1
   exact resolventAtI_left_inverse hsa x
@@ -655,7 +655,7 @@ theorem inner_gramSqrt_self {T : UnboundedOperator H}
   congr 1
   have := congr_fun (congr_arg DFunLike.coe
     (gramSqrt_mul_self hsa)) w
-  simpa [ContinuousLinearMap.mul_apply] using this
+  simpa [_root_.mul_apply_eq_comp] using this
 
 theorem norm_sq_energy_on_domain {T : UnboundedOperator H}
     (hsa : T.IsSelfAdjoint) (v : T.domain) :
@@ -907,7 +907,7 @@ theorem gramSqrt_comm_T_on_domain {T : UnboundedOperator H}
     intro z
     have h := gramSqrt_comm_resolventAtI hsa
     have := congr_fun (congr_arg DFunLike.coe h) z
-    simpa [ContinuousLinearMap.mul_apply] using this
+    simpa [_root_.mul_apply_eq_comp] using this
   have hRi_inv := resolventAtI_left_inverse hsa x
   set w := T.shiftByScalar Complex.I x with hw_def
   have h_sqrtx_eq : gramSqrt T hsa (↑x : H) =
@@ -1046,7 +1046,7 @@ theorem gramResolvent_injective {T : UnboundedOperator H}
   have hinner : @inner ℂ H _ y (gramResolvent T hsa y)
       = @inner ℂ H _ (resolventAtI T hsa y) (resolventAtI T hsa y) := by
     unfold gramResolvent
-    simp only [ContinuousLinearMap.mul_apply]
+    simp only [_root_.mul_apply_eq_comp]
     rw [ContinuousLinearMap.star_eq_adjoint,
       ContinuousLinearMap.adjoint_inner_right]
   rw [hy, inner_zero_right] at hinner
@@ -1074,8 +1074,8 @@ theorem one_sub_boundedTransformClm_sq {T : UnboundedOperator H}
         = @inner ℂ H _ y y
           - @inner ℂ H _ (boundedTransformClm T hsa y)
               (boundedTransformClm T hsa y) := by
-      simp only [ContinuousLinearMap.sub_apply, ContinuousLinearMap.one_apply,
-        ContinuousLinearMap.mul_apply, inner_sub_left]
+      simp only [_root_.sub_apply, _root_.one_apply_eq_self,
+        _root_.mul_apply_eq_comp, inner_sub_left]
       congr 1
       conv_lhs => rw [show boundedTransformClm T hsa
           (boundedTransformClm T hsa y)
@@ -1116,15 +1116,15 @@ theorem boundedTransformClm_eq_self_imp_zero {T : UnboundedOperator H}
     (hsa : T.IsSelfAdjoint) {y : H} (hy : boundedTransformClm T hsa y = y) :
     y = 0 := by
   refine one_sub_boundedTransformClm_sq_injective hsa (y := y) ?_
-  simp only [ContinuousLinearMap.sub_apply, ContinuousLinearMap.one_apply,
-    ContinuousLinearMap.mul_apply, hy, sub_self]
+  simp only [_root_.sub_apply, _root_.one_apply_eq_self,
+    _root_.mul_apply_eq_comp, hy, sub_self]
 
 theorem boundedTransformClm_eq_neg_self_imp_zero {T : UnboundedOperator H}
     (hsa : T.IsSelfAdjoint) {y : H} (hy : boundedTransformClm T hsa y = -y) :
     y = 0 := by
   refine one_sub_boundedTransformClm_sq_injective hsa (y := y) ?_
-  simp only [ContinuousLinearMap.sub_apply, ContinuousLinearMap.one_apply,
-    ContinuousLinearMap.mul_apply, hy, map_neg, neg_neg, sub_self]
+  simp only [_root_.sub_apply, _root_.one_apply_eq_self,
+    _root_.mul_apply_eq_comp, hy, map_neg, neg_neg, sub_self]
 
 theorem domain_eq_top_of_notMem_spectrum {T : UnboundedOperator H}
     (hsa : T.IsSelfAdjoint)
@@ -1204,7 +1204,7 @@ theorem boundedTransformClm_gramSqrt {T : UnboundedOperator H}
   congr 1
   apply Subtype.ext
   have := congr_fun (congr_arg DFunLike.coe (gramSqrt_mul_self hsa)) w
-  simpa [ContinuousLinearMap.mul_apply] using this
+  simpa [_root_.mul_apply_eq_comp] using this
 
 theorem resolventAtI_eq_boundedTransform_gramSqrt {T : UnboundedOperator H}
     (hsa : T.IsSelfAdjoint) (w : H) :
@@ -1231,10 +1231,10 @@ theorem mem_range_gramSqrt_of_mem_domain {T : UnboundedOperator H}
       = boundedTransformClm T hsa (gramSqrt T hsa w) := by
     have := congr_fun (congr_arg DFunLike.coe
       (commute_gramSqrt_boundedTransformClm hsa)) w
-    simpa [ContinuousLinearMap.mul_apply] using this
+    simpa [_root_.mul_apply_eq_comp] using this
   have hsq : gramSqrt T hsa (gramSqrt T hsa w) = gramResolvent T hsa w := by
     have := congr_fun (congr_arg DFunLike.coe (gramSqrt_mul_self hsa)) w
-    simpa [ContinuousLinearMap.mul_apply] using this
+    simpa [_root_.mul_apply_eq_comp] using this
   rw [map_add, map_smul, hcomm, hsq,
     ← resolventAtI_eq_boundedTransform_gramSqrt hsa w, hres]
 

@@ -56,7 +56,7 @@ theorem probability_energy_family_upper {t L : ℝ} {a R : ℕ → ℝ} (ht : 1 
     (bounded_familyPotential ha hR hs t) hL N (continuous_coreLift t)
     (coreLift_bound t) (integrable_coreLift ht) (coreLift_nonneg t)
     (fun x y => (familyPotential_le_core (by linarith) ha hR _).trans_eq (by
-      simp only [corePotential, coreLift, coe_nndist, dist_eq_norm]))
+      simp only [corePotential, coreLift, NNDist.nndist, coe_nnDist, dist_eq_norm]))
   simpa only [coreIntegral, mul_assoc, mul_comm, mul_left_comm, div_eq_mul_inv] using hh
 
 theorem log_factorial_bounds (N : ℕ) :

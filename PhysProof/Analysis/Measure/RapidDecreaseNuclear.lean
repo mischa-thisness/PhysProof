@@ -90,7 +90,7 @@ def seqLinear : RapidDecrease →ₗ[ℝ] (ℕ → ℝ) where
 
 def weightLp (k : ℕ) : RapidDecrease →ₗ[ℝ] lp (fun _ : ℕ => ℝ) 2 where
   toFun a := ⟨fun n => rapidWeight k n * a.seq n, a.memℓp_weight k⟩
-  map_add' a b := lp.ext (by funext n; simp [mul_add]; rfl)
+  map_add' a b := lp.ext (by funext n; simp [mul_add])
   map_smul' c a := lp.ext (by funext n; simp [smul_eq_mul]; ring)
 
 @[simp] theorem weightLp_apply (k : ℕ) (a : RapidDecrease) (n : ℕ) :

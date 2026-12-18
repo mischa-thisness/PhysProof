@@ -173,14 +173,14 @@ theorem conjTestDomain_def (f : TestDomain) : conjTestDomain f =
     rightShiftFun_def]; split_ifs <;> simp
 
 def formalDilationAdjRealCLM : 𝓓(posHalfLineOpens, ℝ) →L[ℝ] 𝓓(posHalfLineOpens, ℝ) :=
-  (2 : ℝ) • (TestFunction.smulLeftCLM (n := (⊤ : ℕ∞)) contDiff_id).comp
+  (2 : ℝ) • (TestFunction.smulLeftCLM posHalfLineOpens ℝ (⊤ : ℕ∞) (id : ℝ → ℝ)).comp
     (TestFunction.lineDerivCLM ℝ (1 : ℝ)) + ContinuousLinearMap.id ℝ 𝓓(posHalfLineOpens, ℝ)
 @[simp] theorem formalDilationAdjRealCLM_apply (φ : 𝓓(posHalfLineOpens, ℝ)) (x : ℝ) :
     formalDilationAdjRealCLM φ x = 2 * x * deriv (φ : ℝ → ℝ) x + φ x := by
-  change ((2 : ℝ) • (TestFunction.smulLeftCLM (n := (⊤ : ℕ∞)) contDiff_id)
+  change ((2 : ℝ) • (TestFunction.smulLeftCLM posHalfLineOpens ℝ (⊤ : ℕ∞) (id : ℝ → ℝ))
     (TestFunction.lineDerivCLM ℝ (1 : ℝ) φ) + φ) x = _
   simp only [FunLike.coe_add, Pi.add_apply, FunLike.coe_smul, Pi.smul_apply,
-    TestFunction.smulLeftCLM_apply, id_eq, smul_eq_mul]
+    TestFunction.smulLeftCLM_apply_apply contDiff_id, id_eq, smul_eq_mul]
   rw [← TestFunction.lineDerivOp_eq_lineDerivCLM, TestFunction.lineDerivOp_one_apply_eq_deriv]
   ring
 
@@ -220,13 +220,13 @@ theorem complexPairing_weakDilationSub (μ : ℂ) (g : HalfLineL2) (φ : TestDom
     coe_posHalfLineOpens.symm ▸ locallyIntegrableOn_halfLineL2 g
   let Rg : 𝓓'(posHalfLineOpens, ℂ) := Distribution.ofFun posHalfLineOpens (g : ℝ → ℂ) volume ⊤
   let S : 𝓓'(posHalfLineOpens, ℂ) := formalDilationAdjRealCLM.precompCompactConvergenceCLM ℂ Rg
-  let ψ : TestDomain := (2 : ℂ) • (TestFunction.smulLeftCLM (n := (⊤ : ℕ∞)) contDiff_id
-    (TestFunction.lineDerivCLM ℝ (1 : ℝ) φ)) + φ
+  let ψ : TestDomain := (2 : ℂ) • (TestFunction.smulLeftCLM posHalfLineOpens ℂ (⊤ : ℕ∞)
+    (id : ℝ → ℝ) (TestFunction.lineDerivCLM ℝ (1 : ℝ) φ)) + φ
   have hψ_val (x : ℝ) : ψ x = 2 * (x : ℂ) * deriv (φ : ℝ → ℂ) x + φ x := by
-    change ((2 : ℂ) • (TestFunction.smulLeftCLM (n := (⊤ : ℕ∞)) contDiff_id
+    change ((2 : ℂ) • (TestFunction.smulLeftCLM posHalfLineOpens ℂ (⊤ : ℕ∞) (id : ℝ → ℝ)
       (TestFunction.lineDerivCLM ℝ (1 : ℝ) φ)) + φ) x = _
     simp only [FunLike.coe_add, Pi.add_apply, FunLike.coe_smul, Pi.smul_apply,
-      TestFunction.smulLeftCLM_apply, id_eq, smul_eq_mul, Complex.real_smul]
+      TestFunction.smulLeftCLM_apply_apply contDiff_id, id_eq, smul_eq_mul, Complex.real_smul]
     rw [← TestFunction.lineDerivOp_eq_lineDerivCLM, TestFunction.lineDerivOp_one_apply_eq_deriv]
     ring
   have hpost (L : ℂ →L[ℝ] ℝ) : formalDilationAdjRealCLM (TestFunction.postcompCLM (𝕜 := ℝ) L φ) =
@@ -357,7 +357,7 @@ theorem weakDilationSub_toLp_of_contDiffOn (μ : ℂ) {G : ℝ → ℂ}
 theorem mem_deficiencySubspace_transportedMinimalOp_iff (μ : ℂ) (g : HalfLineL2) :
     g ∈ transportedMinimalOp.deficiencySubspace μ ↔
       IsPeriodOneDistribution (weakDilationSub μ g) := by
-  rw [LinearPMap.deficiencySubspace_eq_range_orthogonal dense_transportedMinimalOp_domain μ,
+  rw [LinearPMap.deficiencySubspace_eq_range_orthogonal μ,
     Submodule.mem_orthogonal', ← forall_complexPairing_testShiftDiff_eq_zero_iff]
   have hvec (f : TestDomain) : (starRingEnd ℂ μ) • shiftDiff (testDomainToL2 f) -
       transportedMinimalOp ⟨shiftDiff (testDomainToL2 f),
@@ -398,27 +398,25 @@ theorem mem_deficiencySubspace_of_contDiffOn_period_one {μ : ℂ} {G : ℝ → 
 
 private theorem map_mem_unitaryConj_deficiencySubspace {H H' : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] [CompleteSpace H] [NormedAddCommGroup H'] [InnerProductSpace ℂ H']
-    [CompleteSpace H'] (U : H ≃ₗᵢ[ℂ] H') {T : H →ₗ.[ℂ] H} (hd : Dense (T.domain : Set H))
+    [CompleteSpace H'] (U : H ≃ₗᵢ[ℂ] H') {T : H →ₗ.[ℂ] H}
     (μ : ℂ) {g : H} (hg : g ∈ T.deficiencySubspace μ) :
     U g ∈ (LinearPMap.unitaryConj U T).deficiencySubspace μ := by
-  rw [LinearPMap.deficiencySubspace_eq_range_orthogonal
-    (LinearPMap.dense_unitaryConj_domain U T hd) μ, Submodule.mem_orthogonal']
+  rw [LinearPMap.deficiencySubspace_eq_range_orthogonal μ, Submodule.mem_orthogonal']
   rintro _ ⟨x, rfl⟩
   let x₀ : T.domain := ⟨U.symm (x : H'), LinearPMap.mem_unitaryConj_domain_iff.1 x.2⟩
   have hmap : (LinearPMap.unitaryConj U T).smulSub (starRingEnd ℂ μ) x =
       U (T.smulSub (starRingEnd ℂ μ) x₀) := by
     rw [LinearPMap.smulSub_apply, LinearPMap.smulSub_apply, LinearPMap.unitaryConj_apply,
       map_sub, map_smul, U.apply_symm_apply]
-  rw [hmap, U.inner_map_map]; rw [LinearPMap.deficiencySubspace_eq_range_orthogonal hd μ] at hg
+  rw [hmap, U.inner_map_map]; rw [LinearPMap.deficiencySubspace_eq_range_orthogonal μ] at hg
   exact (Submodule.mem_orthogonal' _ _).1 hg _ (LinearMap.mem_range.2 ⟨x₀, rfl⟩)
 private def unitaryConjDeficiencyEquiv {H H' : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] [CompleteSpace H] [NormedAddCommGroup H'] [InnerProductSpace ℂ H']
-    [CompleteSpace H'] (U : H ≃ₗᵢ[ℂ] H') {T : H →ₗ.[ℂ] H} (hd : Dense (T.domain : Set H))
+    [CompleteSpace H'] (U : H ≃ₗᵢ[ℂ] H') {T : H →ₗ.[ℂ] H}
     (μ : ℂ) : T.deficiencySubspace μ ≃ₗ[ℂ] (LinearPMap.unitaryConj U T).deficiencySubspace μ where
-  toFun g := ⟨U (g : H), map_mem_unitaryConj_deficiencySubspace U hd μ g.2⟩
+  toFun g := ⟨U (g : H), map_mem_unitaryConj_deficiencySubspace U μ g.2⟩
   invFun h := ⟨U.symm (h : H'), by
-    have hm := map_mem_unitaryConj_deficiencySubspace U.symm
-      (LinearPMap.dense_unitaryConj_domain U T hd) μ h.2
+    have hm := map_mem_unitaryConj_deficiencySubspace U.symm μ h.2
     rwa [LinearPMap.unitaryConj_symm_unitaryConj] at hm⟩
   left_inv g := Subtype.ext (U.symm_apply_apply _)
   right_inv h := Subtype.ext (U.apply_symm_apply _)
@@ -427,7 +425,7 @@ private def unitaryConjDeficiencyEquiv {H H' : Type*} [NormedAddCommGroup H]
 
 def formalBbmCoreOpDeficiencyEquiv (μ : ℂ) :
     transportedMinimalOp.deficiencySubspace μ ≃ₗ[ℂ] formalBbmCoreOp.deficiencySubspace μ :=
-  (unitaryConjDeficiencyEquiv completedShiftDiff.symm dense_transportedMinimalOp_domain μ).trans
+  (unitaryConjDeficiencyEquiv completedShiftDiff.symm μ).trans
     (LinearEquiv.ofEq _ _ (congrArg (fun S ↦ S.deficiencySubspace μ) formalBbmCoreOp_def.symm))
 @[simp] theorem coe_formalBbmCoreOpDeficiencyEquiv (μ : ℂ)
     (g : transportedMinimalOp.deficiencySubspace μ) :

@@ -48,7 +48,7 @@ def diagFunctionalAux (v : H) : C_c(ℝ, ℝ) →ₗ[ℝ] ℝ where
     have hcfc : (T.cfcApply fun t => r • f t).toClm = r • (T.cfcApply ⇑f).toClm :=
       T.cfcApply_smul r ⇑f f.continuous.continuousOn
     rw [hcoe, hcfc]
-    simp only [ContinuousLinearMap.smul_apply, RingHom.id_apply]
+    simp only [_root_.smul_apply, RingHom.id_apply]
     rw [inner_real_smul_right]
     simp
 
@@ -73,7 +73,7 @@ theorem diagFunctionalAux_nonneg (v : H) {f : C_c(ℝ, ℝ)} (hf : 0 ≤ f) :
   rw [diagFunctionalAux_apply, hmul]
   have hsandwich : @inner ℂ H _ v (((T.cfcApply g).toClm * (T.cfcApply g).toClm) v)
       = @inner ℂ H _ ((T.cfcApply g).toClm v) ((T.cfcApply g).toClm v) := by
-    rw [ContinuousLinearMap.mul_apply]
+    rw [_root_.mul_apply_eq_comp]
     exact ((T.cfcApply g).self_adjoint v _).symm
   rw [hsandwich]
   rw [show Complex.re (@inner ℂ H _ ((T.cfcApply g).toClm v) ((T.cfcApply g).toClm v))
@@ -206,7 +206,7 @@ theorem diagMeasure_univ [Nontrivial H] (v : H) :
     diagMeasure T v univ = ENNReal.ofReal (‖v‖ * ‖v‖) := by
   have hΛχ : diagPLM T v (cutoff T) = ‖v‖ * ‖v‖ := by
     rw [diagPLM_apply, cutoff_cfcApply_toClm]
-    simp only [ContinuousLinearMap.one_apply]
+    simp only [_root_.one_apply_eq_self]
     rw [show Complex.re (@inner ℂ H _ v v) = RCLike.re (@inner ℂ H _ v v) from rfl,
       inner_self_eq_norm_mul_norm]
   apply le_antisymm
@@ -852,7 +852,7 @@ theorem inner_cfc_mul_split (f g : ℝ → ℝ) (hf : ContinuousOn f (spectrum �
     (hg : ContinuousOn g (spectrum ℝ T.toClm)) (x y : H) :
     @inner ℂ H _ x ((T.cfcApply (fun t => f t * g t)).toClm y) =
       @inner ℂ H _ ((T.cfcApply f).toClm x) ((T.cfcApply g).toClm y) := by
-  rw [T.cfcApply_mul f g hf hg, ContinuousLinearMap.mul_apply,
+  rw [T.cfcApply_mul f g hf hg, _root_.mul_apply_eq_comp,
     (T.cfcApply f).self_adjoint]
 
 theorem formIntegral_mul (f g : C_c(ℝ, ℝ)) (x y : H) :
@@ -877,7 +877,7 @@ theorem diagMeasure_integral_cfc (f : C(ℝ, ℝ)) (g : C_c(ℝ, ℝ)) (x : H) :
       ((g.continuous.mul f.continuous).continuousOn),
     T.cfcApply_mul (fun t => g t) (fun t => f t) g.continuous.continuousOn
       f.continuous.continuousOn]
-  simp only [ContinuousLinearMap.mul_apply]
+  simp only [_root_.mul_apply_eq_comp]
   rw [← (T.cfcApply ⇑f).self_adjoint]
 
 theorem norm_cfcApply_sq_eq_integral [Nontrivial H] (f : C(ℝ, ℝ)) (x : H) :
@@ -886,7 +886,7 @@ theorem norm_cfcApply_sq_eq_integral [Nontrivial H] (f : C(ℝ, ℝ)) (x : H) :
   have hnorm : ∀ v : H, ∫ t, (cutoff T) t ∂(diagMeasure T v) = ‖v‖ * ‖v‖ := by
     intro v
     rw [diagMeasure_integral, cutoff_cfcApply_toClm]
-    simp only [ContinuousLinearMap.one_apply]
+    simp only [_root_.one_apply_eq_self]
     rw [show Complex.re (@inner ℂ H _ v v) = RCLike.re (@inner ℂ H _ v v) from rfl,
       inner_self_eq_norm_mul_norm]
   rw [← hnorm ((T.cfcApply ⇑f).toClm x)]
@@ -1584,7 +1584,7 @@ theorem specProj_inter_borel_left (d b : ℝ) {S : Set ℝ} (hS : MeasurableSet 
         = spectralForm T (Set.Icc d b) x y
           - spectralForm T (t ∩ Set.Icc d b) x y := by
       rw [ContinuousLinearMap.comp_apply, specProj_compl T htm]
-      simp only [ContinuousLinearMap.sub_apply, ContinuousLinearMap.one_apply,
+      simp only [_root_.sub_apply, _root_.one_apply_eq_self,
         inner_sub_right]
       rw [inner_specProj_right, ← ContinuousLinearMap.comp_apply, ← ih x y]
     rw [hR]
@@ -1629,7 +1629,7 @@ theorem specProj_inter_borel {S U : Set ℝ} (hS : MeasurableSet S)
     have hR : @inner ℂ H _ x (((specProj T S).comp (specProj T tᶜ)) y)
         = spectralForm T S x y - spectralForm T (S ∩ t) x y := by
       rw [ContinuousLinearMap.comp_apply, specProj_compl T htm]
-      simp only [ContinuousLinearMap.sub_apply, ContinuousLinearMap.one_apply,
+      simp only [_root_.sub_apply, _root_.one_apply_eq_self,
         map_sub, inner_sub_right]
       rw [inner_specProj_right, ← ContinuousLinearMap.comp_apply, ← ih x y]
     rw [hR]
@@ -1990,7 +1990,7 @@ theorem inner_cfc_specProj_borel (g : C_c(ℝ, ℝ)) {C : ℝ}
       intro v
       rw [← integral_add_compl htm (hint v)]
     rw [specProj_compl T htm]
-    simp only [ContinuousLinearMap.sub_apply, ContinuousLinearMap.one_apply,
+    simp only [_root_.sub_apply, _root_.one_apply_eq_self,
       inner_sub_right]
     rw [hfull, ih x y]
     rw [formIntegralOf_symbol_setIntegral T ⇑g htm,
@@ -2282,8 +2282,7 @@ theorem stepApprox_apply (n : ℕ) (x : H) :
       = ∑ k ∈ Finset.range (2 * n * 2 ^ n),
           ((gridPt n k : ℝ) : ℂ) • (specProj T (gridCell n k)) x := by
   rw [BorelPVM.stepApprox]
-  simp only [ContinuousLinearMap.coe_sum', Finset.sum_apply,
-    ContinuousLinearMap.coe_smul', Pi.smul_apply, spectralBorelPVM_proj]
+  simp only [_root_.sum_apply, _root_.smul_apply, spectralBorelPVM_proj]
   rfl
 
 theorem norm_weighted_specProj_sq (c : ℕ → ℝ) {g : ℕ → Set ℝ}
@@ -2539,7 +2538,7 @@ theorem cfcApply_eq_zero_of_spectrum_zero {f : ℝ → ℝ}
 theorem diagMeasure_compl_spectrum (v : H) :
     diagMeasure T v (spectrum ℝ T.toClm)ᶜ = 0 := by
   set U : Set ℝ := (spectrum ℝ T.toClm)ᶜ with hU_def
-  have hU_open : IsOpen U := (spectrum.isClosed _).isOpen_compl
+  have hU_open : IsOpen U := (spectrum.isClosed ℝ _).isOpen_compl
   by_contra hne
   have hpos : 0 < diagMeasure T v U := pos_iff_ne_zero.mpr hne
   obtain ⟨K, hKU, hK_comp, hK_pos⟩ :=
@@ -2588,7 +2587,7 @@ theorem spectralBorelPVM_proj_eq_zero_of_disjoint_spectrum {S : Set ℝ}
 
 theorem specProj_spectrum_eq_one : specProj T (spectrum ℝ T.toClm) = 1 := by
   have hmeas : MeasurableSet (spectrum ℝ T.toClm) :=
-    (spectrum.isClosed _).measurableSet
+    (spectrum.isClosed ℝ _).measurableSet
   have hcompl : specProj T (spectrum ℝ T.toClm)ᶜ = 0 :=
     specProj_eq_zero_of_disjoint_spectrum T hmeas.compl
       disjoint_compl_left

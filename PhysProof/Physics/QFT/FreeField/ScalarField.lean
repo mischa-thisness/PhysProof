@@ -212,7 +212,7 @@ private lemma creation_smul_full {h : Type*} [NormedAddCommGroup h] [InnerProduc
         dif_pos (hiff.mpr h2)
       have hright : BoseFockSpace.creation h g Ψ = ⟨_, h2⟩ := dif_pos h2
       rw [hleft, hright]
-      apply Subtype.ext
+      apply lp.ext
       exact hcomp
     · have hleft : BoseFockSpace.creation h g (c • Ψ) = 0 := dif_neg (mt hiff.mp h2)
       have hright : BoseFockSpace.creation h g Ψ = 0 := dif_neg h2
@@ -238,7 +238,7 @@ private lemma annihilation_smul_full {h : Type*} [NormedAddCommGroup h] [InnerPr
         dif_pos (hiff.mpr h2)
       have hright : BoseFockSpace.annihilation h g Ψ = ⟨_, h2⟩ := dif_pos h2
       rw [hleft, hright]
-      apply Subtype.ext
+      apply lp.ext
       exact hcomp
     · have hleft : BoseFockSpace.annihilation h g (c • Ψ) = 0 := dif_neg (mt hiff.mp h2)
       have hright : BoseFockSpace.annihilation h g Ψ = 0 := dif_neg h2
@@ -432,7 +432,7 @@ private theorem freeScalarField_poincareRep_one_axiom (m : ℝ) (hm : 0 < m) :
   apply hinj
   have h := congrArg (fun T : ScalarFockSpace m hm →L[ℂ] ScalarFockSpace m hm => T x)
     (freeScalarField_poincareRep_mul_axiom m hm 1 1)
-  simpa only [one_mul, ContinuousLinearMap.mul_apply, ContinuousLinearMap.one_apply]
+  simpa only [one_mul, _root_.mul_apply_eq_comp, _root_.one_apply_eq_self]
     using h.symm
 
 example : freeScalarField_poincareRep_axiom 1 (by norm_num) 1 = 1 :=
@@ -457,7 +457,7 @@ private noncomputable def freeScalarField_poincareUnitaryOp (m : ℝ) (hm : 0 < 
     have h := congrArg (fun T : ScalarFockSpace m hm →L[ℂ] ScalarFockSpace m hm => T x)
       (freeScalarField_poincareRep_mul_axiom m hm g g⁻¹)
     simpa only [mul_inv_cancel, freeScalarField_poincareRep_one_axiom,
-      ContinuousLinearMap.one_apply, ContinuousLinearMap.mul_apply] using h.symm
+      _root_.one_apply_eq_self, _root_.mul_apply_eq_comp] using h.symm
 
 private def scalarCoordinateTranslation (μ : Fin 4) (t : ℝ) : PoincareCover :=
   ((Pi.single μ t : MinkowskiSpace), (1 : SL2C))
@@ -1079,7 +1079,8 @@ theorem freeScalarField_isWightman (m : ℝ) (hm : 0 < m) :
     have hvac0_ne : vac.1 0 ≠ 0 := by
       intro h_zero
       have hvac_zero : vac = 0 := by
-        apply Subtype.ext; funext n
+        apply lp.ext; funext n
+        show vac.1 n = 0
         match n with
         | 0 => exact h_zero
         | n + 1 =>
@@ -1166,7 +1167,9 @@ theorem freeScalarField_twoPoint (m : ℝ) (hm : 0 < m)
   have hY_zero : @inner ℂ (BoseFockSpace (OneParticleSpace m hm)) _ vac Y = 0 := by
     have h := lp.inner_single_left (𝕜 := ℂ) 0 v₀ Y
     change @inner ℂ (lp _ 2) _ (lp.single 2 0 v₀) Y = 0
-    rw [h, BoseFockSpace.creation_sector0, inner_zero_right]
+    rw [h]
+    change @inner ℂ _ _ v₀ (Y.1 0) = 0
+    rw [BoseFockSpace.creation_sector0, inner_zero_right]
   rw [h_add, h_smul, hvac_sq, mul_one, hY_zero, add_zero]
 
 end PhysProof

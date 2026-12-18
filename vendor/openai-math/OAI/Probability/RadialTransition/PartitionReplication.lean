@@ -2,6 +2,8 @@ module
 
 public import OAI.Probability.RadialTransition.SpatialProducts
 
+public import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
+
 @[expose] public section
 
 namespace OAI
@@ -62,7 +64,7 @@ theorem measurableSet_translate {a : Position} {A : Set Position} (hA : Measurab
 
 theorem orderedEnergy_add {ι : Type uIndex} [Fintype ι] (φ : Potential) (x : ι → Position) (a : Position) :
     orderedEnergy φ (fun i => a + x i) = orderedEnergy φ x := by
-  simp only [orderedEnergy, nndist_add_left]
+  simp only [orderedEnergy, NNDist.nndist, nndist_add_left]
 
 theorem rawPartition_translate {ι : Type uIndex} [Fintype ι] (φ : Potential)
     (A : Set Position) (a : Position) (β : ℝ) :

@@ -12,7 +12,7 @@ variable [Algebra K R] [Algebra K S]
 variable (e : R ≃ₐ[K] S) (P : Ideal R) [P.IsPrime]
 
 instance primeResidueImage_isPrime : (P.map e.toRingHom).IsPrime :=
-  Ideal.map_isPrime_of_equiv e
+  Ideal.map_isPrime_of_equiv e.toRingEquiv
 
 def primeResidueRingEquiv : P.ResidueField ≃+* (P.map e.toRingHom).ResidueField :=
   IsLocalRing.ResidueField.mapEquiv
@@ -29,13 +29,12 @@ def primeResidueRingEquiv : P.ResidueField ≃+* (P.map e.toRingHom).ResidueFiel
   exact congrArg (IsLocalRing.residue (Localization.AtPrime (P.map e.toRingHom)))
     (PiExponentSiegel.W23.atPrimeEquivOfRingEquiv_algebraMap e.toRingEquiv P r)
 
-def primeResidueAlgEquiv : P.ResidueField ≃ₐ[K] (P.map e.toRingHom).ResidueField where
-  __ := primeResidueRingEquiv e P
-  commutes' a := by
+def primeResidueAlgEquiv : P.ResidueField ≃ₐ[K] (P.map e.toRingHom).ResidueField :=
+  AlgEquiv.ofRingEquiv (e := primeResidueRingEquiv e P) (fun a => by
     change primeResidueRingEquiv e P (algebraMap K P.ResidueField a) = _
     rw [IsScalarTower.algebraMap_apply K R P.ResidueField,
       primeResidueRingEquiv_algebraMap, e.commutes]
-    exact (IsScalarTower.algebraMap_apply K S (P.map e.toRingHom).ResidueField a).symm
+    exact (IsScalarTower.algebraMap_apply K S (P.map e.toRingHom).ResidueField a).symm)
 
 @[simp] theorem primeResidueAlgEquiv_algebraMap (r : R) :
     primeResidueAlgEquiv e P (algebraMap R P.ResidueField r) =

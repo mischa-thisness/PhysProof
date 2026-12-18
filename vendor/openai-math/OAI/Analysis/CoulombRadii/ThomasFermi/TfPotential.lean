@@ -121,7 +121,7 @@ lemma tfDual_nonneg (W : TFLq μ)
 omit [IsFiniteMeasure μ] in
 lemma tfKineticField_memLp (f : TFLp μ) :
     MemLp (fun x => ‖f x‖^(2/3:ℝ)) TFFieldExponent μ := by
-  have H := (Lp.memLp f).norm_rpow_div (ENNReal.ofReal (2/3:ℝ))
+  have H := (Lp.memLp f).norm_rpow_div (q := ENNReal.ofReal (2/3:ℝ)) (Or.inr (by positivity)) ENNReal.ofReal_ne_top
   have he : TFExponent / ENNReal.ofReal (2/3:ℝ) = TFFieldExponent := by
     rw [TFExponent,TFFieldExponent,←ENNReal.ofReal_div_of_pos (by norm_num : (0:ℝ)<2/3)]
     norm_num

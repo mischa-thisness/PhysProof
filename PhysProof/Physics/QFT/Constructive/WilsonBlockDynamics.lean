@@ -17,7 +17,7 @@ def mixture (P : Finset (Fin 4 → E × Bool)) (B : ι → Finset E) (β : ℝ)
 theorem mixture_apply (P : Finset (Fin 4 → E × Bool)) (B : ι → Finset E) (β : ℝ)
     (w : ι → ℝ) (f : State (N := N) P β) :
     mixture P B β w f = ∑ i, w i • blockOperator P (B i) β f := by
-  simp [mixture, ContinuousLinearMap.sum_apply]
+  simp [mixture, _root_.sum_apply]
 
 theorem mixture_selfAdjoint (P : Finset (Fin 4 → E × Bool)) (B : ι → Finset E)
     (β : ℝ) (w : ι → ℝ) : IsSelfAdjoint (mixture (N := N) P B β w) := by
@@ -88,7 +88,7 @@ def generator (P : Finset (Fin 4 → E × Bool)) (B : ι → Finset E) (β : ℝ
 theorem generator_apply (P : Finset (Fin 4 → E × Bool)) (B : ι → Finset E) (β : ℝ)
     (w : ι → ℝ) (hsum : ∑ i, w i = 1) (f : State (N := N) P β) :
     generator P B β w f = ∑ i, w i • (f - blockOperator P (B i) β f) := by
-  simp only [generator, ContinuousLinearMap.sub_apply, ContinuousLinearMap.id_apply,
+  simp only [generator, _root_.sub_apply, ContinuousLinearMap.id_apply,
     mixture_apply, smul_sub, Finset.sum_sub_distrib, ← Finset.sum_smul, hsum, one_smul]
 
 def energy (P : Finset (Fin 4 → E × Bool)) (B : ι → Finset E) (β : ℝ)
@@ -195,7 +195,7 @@ theorem norm_loss_identity (P : Finset (Fin 4 → E × Bool)) (B : ι → Finset
     (β : ℝ) (w : ι → ℝ) (f : State (N := N) P β) :
     ‖f‖ ^ 2 - ‖mixture P B β w f‖ ^ 2 =
       2 * energy P B β w f - ‖f - mixture P B β w f‖ ^ 2 := by
-  simp only [energy, generator, ContinuousLinearMap.sub_apply,
+  simp only [energy, generator, _root_.sub_apply,
     ContinuousLinearMap.id_apply, inner_sub_right, real_inner_self_eq_norm_sq,
     norm_sub_sq_real]
   ring

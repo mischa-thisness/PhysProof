@@ -66,7 +66,7 @@ theorem norm_centeredLabelMatrix_le [Nonempty ι] :
   calc
     _ ≤ (Real.sqrt (Fintype.card ι : ℝ))⁻¹ * 1 :=
       mul_le_mul_of_nonneg_left
-        (IsStarProjection.norm_le _ centeredLabelProjection_isStarProjection)
+        centeredLabelProjection_isStarProjection.norm_le
         (inv_nonneg.mpr (Real.sqrt_nonneg _))
     _ = _ := mul_one _
 

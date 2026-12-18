@@ -180,11 +180,11 @@ theorem clipped_production_liminf
     exact (abs_of_nonneg h.1).trans_le h.2
   have hpi n : Integrable (fun z => collisionMassClip K (f n) z*massRegularizedPreRate (N n) (f n) z) ν :=
     (memLp_one_iff_integrable.mp
-      ((massRegularizedPreRate_window_uniformIntegrable hfm hf hi hb hN hR).memLp n)).bdd_mul
+      ((massRegularizedPreRate_window_uniformIntegrable hfm hf hi hb hN hR).memLp one_ne_zero n)).bdd_mul
         (collisionMassClip_measurable K (hfm n)).aestronglyMeasurable (ae_of_all _ (hcb n))
   have hqi n : Integrable (fun z => collisionMassClip K (f n) z*massRegularizedPostRate (N n) (f n) z) ν :=
     (memLp_one_iff_integrable.mp
-      ((massRegularizedPostRate_window_uniformIntegrable hfm hf hi hb hN hR).memLp n)).bdd_mul
+      ((massRegularizedPostRate_window_uniformIntegrable hfm hf hi hb hN hR).memLp one_ne_zero n)).bdd_mul
         (collisionMassClip_measurable K (hfm n)).aestronglyMeasurable (ae_of_all _ (hcb n))
   have hgn z : 0 ≤ collisionMassClip K g z :=
     (massClip_bounds K.coe_nonneg (integral_nonneg (μ := (volume : Measure Velocity)) (fun v => hg (z.1.1,v)))).1

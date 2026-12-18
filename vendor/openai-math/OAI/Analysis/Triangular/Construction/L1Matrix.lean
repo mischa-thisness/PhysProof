@@ -17,7 +17,7 @@ lemma operator_apply {α β : Type*} (K : β → α → ℝ)
   have hh := (lp.evalCLM ℝ (fun _ : β => ℝ) 1 i).map_tsum (summable_columns K hK C hB a)
   change (∑' j, a j • column K hK j) i = ∑' j, a j*K i j at ⊢
   change (∑' j, a j • column K hK j) i = ∑' j, (a j • column K hK j) i at hh
-  simpa only [lp.coeFn_smul,Pi.smul_apply,smul_eq_mul,column] using hh
+  simpa only [lp.coeFn_smul,Pi.smul_apply,smul_eq_mul,column,lp.coe_mk] using hh
 end AtomicTriangular.L1Kernel
 namespace AtomicTriangular.MatrixBounds
 open L1Kernel

@@ -1,11 +1,15 @@
-import Lean.Elab.Command
-import Lean.Util.CollectAxioms
-import Lean.Data.Json
-import PhysProof.Util.AssertNotVacuous
-import PhysProof.Util.ProbeDegenerate
-import PhysProof.Util.ProjectScope
+module
+
+public meta import Lean.Elab.Command
+public meta import Lean.Util.CollectAxioms
+public meta import Lean.Data.Json
+public meta import PhysProof.Util.AssertNotVacuous
+public meta import PhysProof.Util.ProbeDegenerate
+public meta import PhysProof.Util.ProjectScope
 
 /-! The `headline_scope` command — `headline_scope` writes one ledger line for a declaration, in which the build checks the proof's exact axiom footprint and a reviewer supplies. -/
+
+public meta section
 
 open Lean Elab Command
 
@@ -290,3 +294,5 @@ elab "assert_headline_scope_count " n:num : command => do
       not {n.getNat}"
 
 end PhysProof.HeadlineScope
+
+end

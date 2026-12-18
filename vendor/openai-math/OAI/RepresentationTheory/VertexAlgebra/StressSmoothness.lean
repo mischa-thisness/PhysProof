@@ -283,8 +283,10 @@ lemma angular_cocycle_coefficient {g : ℝ → ℝ} (hg : ContDiff ℝ ∞ g) (h
     change (iteratedDeriv 3 (fun x => (v x:ℂ)) x+iteratedDeriv 1 (fun x => (v x:ℂ)) x)*(G x:ℂ)=_
     rw [RealCircleCalculus.iteratedDeriv_ofReal hv,RealCircleCalculus.iteratedDeriv_ofReal hv]
     simp only [iteratedDeriv_succ,iteratedDeriv_zero,Complex.ofReal_add,Complex.ofReal_mul]
-  rw [SmoothCircleFunction.coefficient,fourierCoeffOn_eq_integral]
-  simp only [neg_zero,fourier_zero,one_smul]
+  rw [SmoothCircleFunction.coefficient]
+  change AddCircle.fourierCoeffOn SmoothCircleFunction.period_pos _ 0 = _
+  rw [AddCircle.fourierCoeffOn_eq_integral]
+  simp only [neg_zero,AddCircle.fourier_zero,one_smul]
   rw [he]
   rw [intervalIntegral.integral_ofReal]
   simp [Complex.real_smul,v,G,one_div]
@@ -384,13 +386,17 @@ def constant (c : ℂ) : SmoothCircleFunction where
   smooth := contDiff_const
 @[simp] lemma constant_apply (c : ℂ) (x : ℝ) : constant c x=c := rfl
 lemma coefficient_constant_zero (c : ℂ) : (constant c).coefficient 0=c := by
-  rw [coefficient,fourierCoeffOn_eq_integral]
-  simp only [neg_zero,fourier_zero,one_smul,constant_apply,intervalIntegral.integral_const,sub_zero]
+  rw [coefficient]
+  change AddCircle.fourierCoeffOn period_pos (constant c).toFun 0 = c
+  rw [AddCircle.fourierCoeffOn_eq_integral]
+  simp only [neg_zero,AddCircle.fourier_zero,one_smul,constant_apply,intervalIntegral.integral_const,sub_zero]
   simp only [Complex.real_smul]
   push_cast
   field_simp [Complex.ofReal_ne_zero.mpr Real.pi_ne_zero]
 lemma coefficient_zero_constant (n : ℤ) : (constant 0).coefficient n=0 := by
-  simp [coefficient,fourierCoeffOn_eq_integral,constant]
+  rw [coefficient]
+  change AddCircle.fourierCoeffOn period_pos (constant 0).toFun n = 0
+  simp [AddCircle.fourierCoeffOn_eq_integral,constant]
 lemma coefficient_constant (c : ℂ) (n : ℤ) : (constant c).coefficient n=if n=0 then c else 0 := by
   by_cases hn : n=0
   · subst n; simp [coefficient_constant_zero]

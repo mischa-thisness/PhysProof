@@ -1,5 +1,5 @@
 import Mathlib.Order.MinMax
-import Mathlib.Data.Real.Archimedean
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Tactic.GCongr
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel

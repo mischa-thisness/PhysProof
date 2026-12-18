@@ -23,6 +23,7 @@ public import TauCeti.Geometry.Lie.UniversalCover
 public import TauCeti.Geometry.Manifold.Algebra.Quotient
 public import TauCeti.Geometry.Manifold.Algebra.TypeTags
 
+import Mathlib.Analysis.Normed.Group.Uniform
 import Mathlib.Topology.Algebra.Group.Quotient
 import TauCeti.Geometry.Manifold.MFDeriv.Constancy
 import TauCeti.Geometry.Manifold.Riemannian.Distance
@@ -593,12 +594,14 @@ private theorem exists_center_splitting_map_and_section
     ext i; let vG : GroupLieAlgebra I G := (eZ.symm v : Zsub)
     have hγ_deriv (t : ℝ) : HasDerivAt
         (fun s : ℝ ↦ f i (mulInvariantExp (I := I) (G := G) (s • vG)) - s * v i) 0 t := by
-      have h2 := ((hf_sm i).mdifferentiable (by simp) _).hasMFDerivAt.comp t
-        (hasMFDerivAt_mulInvariantExp_smul (I := I) (G := G) vG t)
       let Lexp : ℝ →L[ℝ] ℝ :=
         (mfderiv I 𝓘(ℝ) (f i) (mulInvariantExp (I := I) (G := G) (t • vG))).comp
           ((1 : ℝ →L[ℝ] ℝ).smulRight (mulInvariantVectorField vG
             (mulInvariantExp (I := I) (G := G) (t • vG))))
+      have h2 : HasMFDerivAt 𝓘(ℝ, ℝ) 𝓘(ℝ)
+          (fun s : ℝ ↦ f i (mulInvariantExp (I := I) (G := G) (s • vG))) t Lexp :=
+        ((hf_sm i).mdifferentiable (by simp) _).hasMFDerivAt.comp t
+          (hasMFDerivAt_mulInvariantExp_smul (I := I) (G := G) vG t)
       have hval : Lexp 1 = v i := by
         change (mfderiv I 𝓘(ℝ) (f i) (mulInvariantExp (I := I) (G := G) (t • vG)))
             (((1 : ℝ →L[ℝ] ℝ).smulRight (mulInvariantVectorField vG
@@ -607,7 +610,10 @@ private theorem exists_center_splitting_map_and_section
           Submodule.projectionOnto_apply_left hcompl]
         exact congrFun (eZ.apply_symm_apply v) i
       let Llin : ℝ →L[ℝ] ℝ := ContinuousLinearMap.smulRight (1 : ℝ →L[ℝ] ℝ) (v i)
-      have hdsub := (h2.hasFDerivAt.sub (Llin.hasFDerivAt (x := t))).hasDerivAt
+      have h2f : HasFDerivAt
+          (fun s : ℝ ↦ f i (mulInvariantExp (I := I) (G := G) (s • vG))) Lexp t :=
+        h2.hasFDerivAt
+      have hdsub := (h2f.sub (Llin.hasFDerivAt (x := t))).hasDerivAt
       have hval_sub : (Lexp - Llin) 1 = 0 := by simp [Llin, hval]
       change HasDerivAt (fun s : ℝ ↦ f i (mulInvariantExp (I := I) (G := G) (s • vG)) -
         Llin s) ((Lexp - Llin) 1) t at hdsub

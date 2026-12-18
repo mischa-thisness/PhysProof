@@ -640,7 +640,7 @@ theorem resolvent_left_inverse_of_representsBW (T : UnboundedOperator H)
     have h2 : (fun _ : ℝ => z) = z • (fun _ : ℝ => (1 : ℂ)) := by
       funext t; simp
     rw [h1, BorelPVM.stepApprox_sub', h2, BorelPVM.stepApprox_smul]
-    simp only [ContinuousLinearMap.sub_apply, ContinuousLinearMap.smul_apply]
+    simp only [_root_.sub_apply, _root_.smul_apply]
     rw [BorelPVM.stepApprox_one_apply]
   have hmul : ∀ n : ℕ, (BorelPVM.stepApprox E (fun t : ℝ => ((t : ℂ) - z)⁻¹) n)
       ((BorelPVM.stepApprox E (fun t => ((t : ℂ) - z)) n) (↑x : H))

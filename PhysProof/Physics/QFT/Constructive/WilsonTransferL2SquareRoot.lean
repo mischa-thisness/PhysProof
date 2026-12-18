@@ -91,7 +91,7 @@ theorem neg_transfer_zero_not_isPositive :
 theorem inner_transfer_self_eq_norm_sqrtTransfer_sq {β : ℝ} (hβ : 0 ≤ β)
     (f : State N ν) :
     ⟪f, transfer ν hβ f⟫_ℂ = ((‖sqrtTransfer ν hβ f‖ : ℂ) ^ 2) := by
-  rw [transfer_eq_adjoint_mul_sqrtTransfer, ContinuousLinearMap.mul_apply,
+  rw [transfer_eq_adjoint_mul_sqrtTransfer, _root_.mul_apply_eq_comp,
     ContinuousLinearMap.adjoint_inner_right, inner_self_eq_norm_sq_to_K]
   rfl
 
@@ -110,12 +110,12 @@ theorem transfer_apply_eq_zero_iff_sqrtTransfer_apply_eq_zero {β : ℝ} (hβ : 
     rw [hf, inner_zero_right, Complex.zero_re] at hre
     exact norm_eq_zero.mp (sq_eq_zero_iff.mp hre.symm)
   · intro hsqrt
-    rw [← sqrtTransfer_mul_self, ContinuousLinearMap.mul_apply, hsqrt, map_zero]
+    rw [← sqrtTransfer_mul_self, _root_.mul_apply_eq_comp, hsqrt, map_zero]
 
 theorem norm_transfer_apply_le_norm_sqrtTransfer_apply {β : ℝ} (hβ : 0 ≤ β)
     (f : State N ν) :
     ‖transfer ν hβ f‖ ≤ ‖sqrtTransfer ν hβ f‖ := by
-  rw [← sqrtTransfer_mul_self, ContinuousLinearMap.mul_apply]
+  rw [← sqrtTransfer_mul_self, _root_.mul_apply_eq_comp]
   calc
     ‖sqrtTransfer ν hβ (sqrtTransfer ν hβ f)‖ ≤
         ‖sqrtTransfer ν hβ‖ * ‖sqrtTransfer ν hβ f‖ :=
@@ -131,7 +131,7 @@ theorem sqrtTransfer_pow_two_mul {β : ℝ} (hβ : 0 ≤ β) (n : ℕ) :
 theorem inner_transfer_eq_inner_sqrtTransfer {β : ℝ} (hβ : 0 ≤ β)
     (f g : State N ν) :
     ⟪f, transfer ν hβ g⟫_ℂ = ⟪sqrtTransfer ν hβ f, sqrtTransfer ν hβ g⟫_ℂ := by
-  rw [transfer_eq_adjoint_mul_sqrtTransfer, ContinuousLinearMap.mul_apply,
+  rw [transfer_eq_adjoint_mul_sqrtTransfer, _root_.mul_apply_eq_comp,
     ContinuousLinearMap.adjoint_inner_right]
 
 theorem im_inner_transfer_self_eq_zero {β : ℝ} (hβ : 0 ≤ β)
@@ -184,7 +184,7 @@ theorem inner_transfer_left {β : ℝ} (hβ : 0 ≤ β) (f g : State N ν) :
 theorem inner_transfer_pow_two_self_eq_norm_transfer_sq {β : ℝ} (hβ : 0 ≤ β)
     (f : State N ν) :
     ⟪f, (transfer ν hβ ^ 2) f⟫_ℂ = ((‖transfer ν hβ f‖ : ℂ) ^ 2) := by
-  rw [sq, ContinuousLinearMap.mul_apply, ← inner_transfer_left,
+  rw [sq, _root_.mul_apply_eq_comp, ← inner_transfer_left,
     inner_self_eq_norm_sq_to_K]
   rfl
 
@@ -241,8 +241,8 @@ theorem inner_sqrtTransfer_pow_left {β : ℝ} (hβ : 0 ≤ β) (n : ℕ) (f g :
   induction n generalizing f g with
   | zero => simp
   | succ k ih =>
-    rw [pow_succ', ContinuousLinearMap.mul_apply, inner_sqrtTransfer_left, ih,
-      ← ContinuousLinearMap.mul_apply, ← pow_succ', ← pow_succ]
+    rw [pow_succ', _root_.mul_apply_eq_comp, inner_sqrtTransfer_left, ih,
+      ← _root_.mul_apply_eq_comp, ← pow_succ', ← pow_succ]
 
 theorem inner_transfer_pow_left {β : ℝ} (hβ : 0 ≤ β) (n : ℕ) (f g : State N ν) :
     ⟪(transfer (N := N) ν hβ ^ n) f, g⟫_ℂ =
@@ -250,14 +250,14 @@ theorem inner_transfer_pow_left {β : ℝ} (hβ : 0 ≤ β) (n : ℕ) (f g : Sta
   induction n generalizing f g with
   | zero => simp
   | succ k ih =>
-    rw [pow_succ', ContinuousLinearMap.mul_apply, inner_transfer_left, ih,
-      ← ContinuousLinearMap.mul_apply, ← pow_succ', ← pow_succ]
+    rw [pow_succ', _root_.mul_apply_eq_comp, inner_transfer_left, ih,
+      ← _root_.mul_apply_eq_comp, ← pow_succ', ← pow_succ]
 
 theorem inner_transfer_pow_eq_inner_sqrtTransfer_pow {β : ℝ} (hβ : 0 ≤ β) (n : ℕ)
     (f g : State N ν) :
     ⟪f, (transfer (N := N) ν hβ ^ n) g⟫_ℂ =
       ⟪(sqrtTransfer (N := N) ν hβ ^ n) f, (sqrtTransfer (N := N) ν hβ ^ n) g⟫_ℂ := by
-  rw [inner_sqrtTransfer_pow_left, ← ContinuousLinearMap.mul_apply, ← pow_add, ← two_mul,
+  rw [inner_sqrtTransfer_pow_left, ← _root_.mul_apply_eq_comp, ← pow_add, ← two_mul,
     sqrtTransfer_pow_two_mul]
 
 theorem inner_transfer_pow_self_eq_norm_sqrtTransfer_pow_sq {β : ℝ} (hβ : 0 ≤ β) (n : ℕ)
@@ -296,7 +296,7 @@ theorem inner_transfer_pow_add_self_eq_inner_transfer_pow {β : ℝ} (hβ : 0 �
     (f : State N ν) :
     ⟪f, (transfer (N := N) ν hβ ^ (n + m)) f⟫_ℂ =
       ⟪(transfer (N := N) ν hβ ^ n) f, (transfer (N := N) ν hβ ^ m) f⟫_ℂ := by
-  rw [pow_add, ContinuousLinearMap.mul_apply, inner_transfer_pow_left]
+  rw [pow_add, _root_.mul_apply_eq_comp, inner_transfer_pow_left]
 
 theorem re_inner_transfer_pow_add_self_le_norm_mul_norm {β : ℝ} (hβ : 0 ≤ β) (n m : ℕ)
     (f : State N ν) :
@@ -322,7 +322,7 @@ theorem re_inner_transfer_pow_succ_self_le {β : ℝ} (hβ : 0 ≤ β) (n : ℕ)
       (⟪f, (transfer (N := N) ν hβ ^ n) f⟫_ℂ).re := by
   rw [re_inner_transfer_pow_self_eq_norm_sqrtTransfer_pow_sq,
     re_inner_transfer_pow_self_eq_norm_sqrtTransfer_pow_sq,
-    pow_succ' (sqrtTransfer (N := N) ν hβ) n, ContinuousLinearMap.mul_apply]
+    pow_succ' (sqrtTransfer (N := N) ν hβ) n, _root_.mul_apply_eq_comp]
   have hle :
       ‖sqrtTransfer ν hβ ((sqrtTransfer (N := N) ν hβ ^ n) f)‖ ≤
         ‖(sqrtTransfer (N := N) ν hβ ^ n) f‖ := by
@@ -342,7 +342,7 @@ theorem re_inner_transfer_pow_succ_self_sq_le {β : ℝ} (hβ : 0 ≤ β) (n : �
         (⟪f, (transfer (N := N) ν hβ ^ (n + 2)) f⟫_ℂ).re := by
   have hsplit : ⟪f, (transfer (N := N) ν hβ ^ (n + 1)) f⟫_ℂ =
       ⟪(sqrtTransfer (N := N) ν hβ ^ n) f, (sqrtTransfer (N := N) ν hβ ^ (n + 2)) f⟫_ℂ := by
-    rw [inner_sqrtTransfer_pow_left, ← ContinuousLinearMap.mul_apply, ← pow_add]
+    rw [inner_sqrtTransfer_pow_left, ← _root_.mul_apply_eq_comp, ← pow_add]
     have hexp : n + (n + 2) = 2 * (n + 1) := by omega
     rw [hexp, sqrtTransfer_pow_two_mul]
   have hcs : (⟪f, (transfer (N := N) ν hβ ^ (n + 1)) f⟫_ℂ).re ≤
@@ -357,7 +357,7 @@ theorem re_inner_transfer_pow_succ_self_sq_le {β : ℝ} (hβ : 0 ≤ β) (n : �
 @[simp] theorem re_inner_transfer_pow_zero_self {β : ℝ} (hβ : 0 ≤ β) (f : State N ν) :
     (⟪f, (transfer (N := N) ν hβ ^ 0) f⟫_ℂ).re = ‖f‖ ^ 2 := by
   rw [re_inner_transfer_pow_self_eq_norm_sqrtTransfer_pow_sq, pow_zero,
-    ContinuousLinearMap.one_apply]
+    _root_.one_apply_eq_self]
 
 theorem re_inner_transfer_pow_mono {β : ℝ} (hβ : 0 ≤ β) {m n : ℕ} (hmn : m ≤ n)
     (f : State N ν) :
@@ -377,7 +377,7 @@ theorem norm_sqrtTransfer_pow_apply_succ_le {β : ℝ} (hβ : 0 ≤ β) (n : ℕ
     (f : State N ν) :
     ‖(sqrtTransfer (N := N) ν hβ ^ (n + 1)) f‖ ≤
       ‖(sqrtTransfer (N := N) ν hβ ^ n) f‖ := by
-  rw [pow_succ', ContinuousLinearMap.mul_apply]
+  rw [pow_succ', _root_.mul_apply_eq_comp]
   exact (ContinuousLinearMap.le_opNorm _ _).trans
     (mul_le_of_le_one_left (norm_nonneg _) (norm_sqrtTransfer_le_one ν hβ))
 
@@ -471,7 +471,7 @@ theorem transfer_pow_succ_apply_eq_zero_iff {β : ℝ} (hβ : 0 ≤ β) (n : ℕ
     exact transfer_apply_eq_zero_of_two_pow_apply_eq_zero ν hβ (n + 1)
       (norm_le_zero_iff.mp hnorm)
   · intro h
-    rw [pow_succ, ContinuousLinearMap.mul_apply, h, map_zero]
+    rw [pow_succ, _root_.mul_apply_eq_comp, h, map_zero]
 
 theorem sqrtTransfer_pow_succ_apply_eq_zero_iff {β : ℝ} (hβ : 0 ≤ β) (n : ℕ)
     (f : State N ν) :
@@ -493,8 +493,8 @@ def fluctuationProj : State N ν →L[ℂ] State N ν :=
 
 @[simp] theorem vacuumProj_apply_add_fluctuationProj_apply (f : State N ν) :
     vacuumProj ν f + fluctuationProj ν f = f := by
-  rw [← ContinuousLinearMap.add_apply, vacuumProj_add_fluctuationProj,
-    ContinuousLinearMap.one_apply]
+  rw [← _root_.add_apply, vacuumProj_add_fluctuationProj,
+    _root_.one_apply_eq_self]
 
 theorem vacuumProj_idempotent : IsIdempotentElem (vacuumProj (N := N) ν) :=
   transfer_zero_idempotent (N := N) ν
@@ -539,14 +539,14 @@ theorem fluctuationProj_adjoint_eq_self :
 @[simp] theorem inner_vacuumProj_fluctuationProj (f g : State N ν) :
     ⟪vacuumProj ν f, fluctuationProj ν g⟫_ℂ = 0 := by
   rw [← ContinuousLinearMap.adjoint_inner_right, vacuumProj_adjoint_eq_self,
-    ← ContinuousLinearMap.mul_apply, vacuumProj_mul_fluctuationProj,
-    ContinuousLinearMap.zero_apply, inner_zero_right]
+    ← _root_.mul_apply_eq_comp, vacuumProj_mul_fluctuationProj,
+    _root_.zero_apply, inner_zero_right]
 
 @[simp] theorem inner_fluctuationProj_vacuumProj (f g : State N ν) :
     ⟪fluctuationProj ν f, vacuumProj ν g⟫_ℂ = 0 := by
   rw [← ContinuousLinearMap.adjoint_inner_right, fluctuationProj_adjoint_eq_self,
-    ← ContinuousLinearMap.mul_apply, fluctuationProj_mul_vacuumProj,
-    ContinuousLinearMap.zero_apply, inner_zero_right]
+    ← _root_.mul_apply_eq_comp, fluctuationProj_mul_vacuumProj,
+    _root_.zero_apply, inner_zero_right]
 
 theorem norm_sq_eq_norm_vacuumProj_sq_add_norm_fluctuationProj_sq (f : State N ν) :
     ‖f‖ ^ 2 = ‖vacuumProj ν f‖ ^ 2 + ‖fluctuationProj ν f‖ ^ 2 := by
@@ -564,8 +564,8 @@ theorem norm_sq_eq_norm_vacuumProj_sq_add_norm_fluctuationProj_sq (f : State N �
 
 @[simp] theorem transfer_zero_pow_succ_fluctuationProj (n : ℕ) (f : State N ν) :
     (transfer (N := N) ν (le_refl (0 : ℝ)) ^ (n + 1)) (fluctuationProj ν f) = 0 := by
-  rw [transfer_zero_pow_succ_eq_vacuumProj, ← ContinuousLinearMap.mul_apply,
-    vacuumProj_mul_fluctuationProj, ContinuousLinearMap.zero_apply]
+  rw [transfer_zero_pow_succ_eq_vacuumProj, ← _root_.mul_apply_eq_comp,
+    vacuumProj_mul_fluctuationProj, _root_.zero_apply]
 
 @[simp] theorem re_inner_transfer_zero_pow_succ_self_eq_norm_vacuumProj_sq
     (n : ℕ) (f : State N ν) :
@@ -632,7 +632,7 @@ theorem vacuumProj_eq_zero_iff_inner_unitState_eq_zero (f : State N ν) :
 theorem fluctuationProj_eq_self_iff_inner_unitState_eq_zero (f : State N ν) :
     fluctuationProj ν f = f ↔ ⟪unitState ν, f⟫_ℂ = 0 := by
   rw [← vacuumProj_eq_zero_iff_inner_unitState_eq_zero, fluctuationProj,
-    ContinuousLinearMap.sub_apply, ContinuousLinearMap.one_apply, sub_eq_self]
+    _root_.sub_apply, _root_.one_apply_eq_self, sub_eq_self]
 
 theorem norm_fluctuationProj_sq_eq_norm_sq_sub_norm_inner_unitState_sq (f : State N ν) :
     ‖fluctuationProj ν f‖ ^ 2 = ‖f‖ ^ 2 - ‖⟪unitState ν, f⟫_ℂ‖ ^ 2 := by
@@ -778,13 +778,13 @@ theorem inner_fluctuationTransfer_self_eq_norm_sqrtTransfer_fluctuationProj_sq
 @[simp] theorem vacuumProj_fluctuationTransfer_apply {β : ℝ} (hβ : 0 ≤ β)
     (f : State N ν) :
     vacuumProj ν (fluctuationTransfer ν hβ f) = 0 := by
-  rw [← ContinuousLinearMap.mul_apply, vacuumProj_mul_fluctuationTransfer,
-    ContinuousLinearMap.zero_apply]
+  rw [← _root_.mul_apply_eq_comp, vacuumProj_mul_fluctuationTransfer,
+    _root_.zero_apply]
 
 @[simp] theorem fluctuationProj_fluctuationTransfer_apply {β : ℝ} (hβ : 0 ≤ β)
     (f : State N ν) :
     fluctuationProj ν (fluctuationTransfer ν hβ f) = fluctuationTransfer ν hβ f := by
-  rw [← ContinuousLinearMap.mul_apply, fluctuationProj_mul_fluctuationTransfer]
+  rw [← _root_.mul_apply_eq_comp, fluctuationProj_mul_fluctuationTransfer]
 
 @[simp] theorem inner_unitState_fluctuationTransfer {β : ℝ} (hβ : 0 ≤ β)
     (f : State N ν) :
@@ -850,15 +850,15 @@ theorem inner_fluctuationTransfer_pow_left {β : ℝ} (hβ : 0 ≤ β)
   induction n generalizing f g with
   | zero => simp
   | succ k ih =>
-    rw [pow_succ', ContinuousLinearMap.mul_apply, inner_fluctuationTransfer_left, ih,
-      ← ContinuousLinearMap.mul_apply, ← pow_succ', ← pow_succ]
+    rw [pow_succ', _root_.mul_apply_eq_comp, inner_fluctuationTransfer_left, ih,
+      ← _root_.mul_apply_eq_comp, ← pow_succ', ← pow_succ]
 
 theorem inner_fluctuationTransfer_pow_two_mul_self_eq_norm_sq
     {β : ℝ} (hβ : 0 ≤ β) (n : ℕ) (f : State N ν) :
     ⟪f, (fluctuationTransfer (N := N) ν hβ ^ (2 * n)) f⟫_ℂ =
       ((‖(fluctuationTransfer (N := N) ν hβ ^ n) f‖ : ℂ) ^ 2) := by
   have h2n : 2 * n = n + n := Nat.two_mul n
-  rw [h2n, pow_add, ContinuousLinearMap.mul_apply,
+  rw [h2n, pow_add, _root_.mul_apply_eq_comp,
     ← inner_fluctuationTransfer_pow_left, inner_self_eq_norm_sq_to_K]
   rfl
 
@@ -879,7 +879,7 @@ theorem norm_fluctuationTransfer_pow_apply_succ_le {β : ℝ} (hβ : 0 ≤ β)
     (n : ℕ) (f : State N ν) :
     ‖(fluctuationTransfer (N := N) ν hβ ^ (n + 1)) f‖ ≤
       ‖(fluctuationTransfer (N := N) ν hβ ^ n) f‖ := by
-  rw [pow_succ', ContinuousLinearMap.mul_apply]
+  rw [pow_succ', _root_.mul_apply_eq_comp]
   exact norm_fluctuationTransfer_apply_le_norm ν hβ _
 
 example : (sqrtTransfer (N := 2) (0 : Fin 4) (show 0 ≤ (1 : ℝ) by norm_num)).IsPositive :=

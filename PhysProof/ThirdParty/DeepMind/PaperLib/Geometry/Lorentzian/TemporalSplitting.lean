@@ -29,7 +29,7 @@ import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.ModelTransport.Diffeomorph
 import TauCeti.Geometry.Manifold.PullbackGroupoid
 import TauCeti.Geometry.Manifold.RegularValue
-import TauCeti.Geometry.Manifold.RegularValue.Level
+import TauCeti.Geometry.Manifold.RegularValue.Level.Basic
 import TauCeti.Geometry.Manifold.Riemannian.Distance
 import TauCeti.Geometry.Manifold.Riemannian.Geodesic.Minimizing
 import TauCeti.Geometry.Manifold.Riemannian.MetricBridge
@@ -260,7 +260,7 @@ private theorem isCompleteVectorField_normalizedTemporalField
     rw [contMDiffOn_infty]
     intro m
     let _ : IsManifold I (m + 1 : ℕ) X := IsManifold.of_le (n := ∞) (by simp)
-    exact (contMDiffOn_succ_of_isMIntegralCurveOn m isOpen_maximalIntegralCurveInterval.uniqueDiffOn
+    exact (contMDiffOn_succ_of_isMIntegralCurveOn m
       hσ_int (fun _ _ ↦ BoundarylessManifold.isInteriorPoint)
       fun _ _ ↦ (hW_sm.of_le (by simp)).contMDiffAt).of_le (by exact_mod_cast Nat.le_succ m)
   have hnorm_W : ∀ {t : ℝ}, t ∈ J →
@@ -559,13 +559,13 @@ theorem hasSmoothSpacetimeSplitting_of_isSmoothCauchyTemporalFunction {n : ℕ}
   let cM_fin : ChartedSpace (Fin n → ℝ) M := homeoM.pullbackChartedSpace
   have sM_fin : IsManifold 𝓘(ℝ, Fin n → ℝ) ∞ M := homeoM.pullback_isManifold 𝓘(ℝ, Fin n → ℝ) ∞
   let cM : ChartedSpace (EuclideanSpace ℝ (Fin n)) M :=
-    ChartedSpace.comp (EuclideanSpace ℝ (Fin n)) (Fin n → ℝ) M
+    eLinDiff.toHomeomorph.chartedSpaceComp M
   have sM : IsManifold (𝓡 n) ∞ M := eLinDiff.isManifold_chartedSpaceComp M
   let diffM : M ≃ₘ^∞⟮𝓡 n, 𝓘(ℝ, Fin n → ℝ)⟯ M₀ :=
     homeoM.toDiffeomorphOfChartAt eLin.symm (fun p ↦ Eventually.of_forall fun q ↦ by
       change chartAt (Fin n → ℝ) (homeoM p) (homeoM q) =
         eLin.symm ((@chartAt (EuclideanSpace ℝ (Fin n)) _ M topM cM p) q)
-      rw [chartAt_comp]
+      rw [eLinDiff.toHomeomorph.chartAt_chartedSpaceComp]
       change chartAt (Fin n → ℝ) (homeoM p) (homeoM q) =
         eLin.symm (eLin ((@chartAt (Fin n → ℝ) _ M topM cM_fin p) q))
       rw [ContinuousLinearEquiv.symm_apply_apply]

@@ -180,11 +180,11 @@ public import Mathlib.Data.Nat.Dist
 public import Mathlib.Data.Nat.NthRoot.Defs
 public import Mathlib.Data.Nat.SuccPred
 public import Mathlib.Data.Rat.Denumerable
-public import Mathlib.Data.Real.Archimedean
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Data.Real.Basic
-public import Mathlib.Data.Real.Hom
-public import Mathlib.Data.Real.Sqrt
-public import Mathlib.Data.Real.StarOrdered
+public import Mathlib.Algebra.Order.Archimedean.Real.Hom
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Data.Set.Finite.List
 public import Mathlib.Data.Set.Lattice
 public import Mathlib.Data.String.Defs

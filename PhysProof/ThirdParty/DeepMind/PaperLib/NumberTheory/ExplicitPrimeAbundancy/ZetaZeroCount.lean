@@ -22,7 +22,8 @@ import TauCeti.Analysis.Complex.Rectangle
 import TauCeti.Analysis.Contour.Argument.Rectangle.Basic
 import TauCeti.Analysis.Contour.Curve.Rectangle
 import TauCeti.Analysis.SpecialFunctions.Gamma.Stirling.Basic
-import TauCeti.NumberTheory.LSeries.RiemannZeta
+import TauCeti.NumberTheory.LSeries.RiemannZeta.Basic
+import TauCeti.Analysis.SpecialFunctions.Gamma.Stirling.Sector
 
 /-! Zero-Counting Function and Riemann–Siegel Theta Function — This module defines the Riemann–Siegel theta function `riemannSiegelTheta` and the zero-counting. -/
 
@@ -974,9 +975,11 @@ theorem abs_riemannSiegelTheta_sub_le {T : ℝ} (hT : 1 ≤ T) :
     rw [hs_im, abs_of_pos (by linarith)] at h1
     exact h1
   have hs_norm_pos : 0 < ‖s‖ := lt_of_lt_of_le (by linarith) hs_norm_ge
-  have hstir := TauCeti.norm_logGamma_sub_stirling_le (s := s) (δ := π / 2)
-    (by positivity) (by linarith [Real.pi_pos]) hs_abs_arg hs_ne
-  rw [Real.cos_pi_div_two, sub_zero, one_pow, one_mul] at hstir
+  have hstir_raw := (TauCeti.norm_stirlingRemainder_lt_of_re_nonneg (by linarith [hs_re]) hs_ne).le
+  rw [TauCeti.stirlingRemainder_def] at hstir_raw
+  have hstir : ‖TauCeti.logGamma s -
+      ((s - 1 / 2) * Complex.log s - s + (Real.log (2 * π) / 2 : ℝ))‖ ≤ 2 / ‖s‖ :=
+    hstir_raw.trans (by rw [div_le_div_iff₀ (by positivity) hs_norm_pos]; linarith)
   have hstir_im : |(TauCeti.logGamma s).im -
       ((T / 2) * Real.log ‖s‖ - (1 / 4) * s.arg - T / 2)| ≤ 4 / T := by
     have him_st : ((s - 1 / 2) * Complex.log s - s + (Real.log (2 * π) / 2 : ℝ)).im =

@@ -144,7 +144,7 @@ theorem eq_C_of_pderiv_eq_zero (p : MvPolynomial ι C)
   ext m
   by_cases hm : m = 0
   · subst m; simp
-  · rw [coeff_C, ite_eq_right (Ne.symm hm)]
+  · rw [coeff_C, ite_eq_right hm]
     have hex : ∃ i, m i ≠ 0 := by
       by_contra! h
       apply hm

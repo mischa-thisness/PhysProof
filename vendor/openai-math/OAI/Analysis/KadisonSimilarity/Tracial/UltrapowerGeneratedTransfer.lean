@@ -3,6 +3,8 @@ module
 public import OAI.Analysis.KadisonSimilarity.FreeProduct.UltrapowerFreePositionTransfer
 public import OAI.Analysis.KadisonSimilarity.Tracial.GeneratedGNSRecovery
 
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Range
+
 @[expose] public section
 
 namespace OAI
@@ -33,7 +35,8 @@ variable (L D : StarSubalgebra ℂ (Ultrapower τB hB ω trB))
 
 local instance generatedAlgebraCStar : CStarAlgebra L := inferInstance
 local instance generatedAlgebraOrder : PartialOrder L := inferInstance
-local instance generatedAlgebraStarOrder : StarOrderedRing L := inferInstance
+local instance generatedAlgebraStarOrder : StarOrderedRing L :=
+  Subtype.starOrderedRing (𝕜 := ℂ) L
 local instance generatedPreGNSNorm :
     SeminormedAddCommGroup (restrictedPositiveTrace (quotientTrace τB hB ω trB) L).PreGNS :=
   inferInstance

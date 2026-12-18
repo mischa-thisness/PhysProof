@@ -522,7 +522,7 @@ theorem offDiagOpB_zero (E : BorelPVM H) {C : ℝ}
   symm
   apply eq_offDiagOpB_of_inner
   intro x y
-  simp only [ContinuousLinearMap.zero_apply, inner_zero_right, offDiagIntegralB_zero]
+  simp only [_root_.zero_apply, inner_zero_right, offDiagIntegralB_zero]
 
 theorem offDiagOpB_add (E : BorelPVM H) (f g : ℝ → ℂ) {Cf Cg Cs : ℝ}
     (hmf : Measurable f) (hbf : ∀ t, ‖f t‖ ≤ Cf)
@@ -533,7 +533,7 @@ theorem offDiagOpB_add (E : BorelPVM H) (f g : ℝ → ℂ) {Cf Cg Cs : ℝ}
   symm
   apply eq_offDiagOpB_of_inner
   intro x y
-  rw [ContinuousLinearMap.add_apply, inner_add_right, offDiagOpB_inner,
+  rw [_root_.add_apply, inner_add_right, offDiagOpB_inner,
     offDiagOpB_inner, offDiagIntegralB_add_of_bounded E f g x y hmf hmg hbf hbg]
 
 theorem offDiagOpB_const_smul (E : BorelPVM H) (c : ℂ) (f : ℝ → ℂ) {C Cs : ℝ}
@@ -543,7 +543,7 @@ theorem offDiagOpB_const_smul (E : BorelPVM H) (c : ℂ) (f : ℝ → ℂ) {C Cs
   symm
   apply eq_offDiagOpB_of_inner
   intro x y
-  rw [ContinuousLinearMap.smul_apply, inner_smul_right, offDiagOpB_inner,
+  rw [_root_.smul_apply, inner_smul_right, offDiagOpB_inner,
     offDiagIntegralB_smul, smul_eq_mul]
 
 theorem offDiagOpB_neg (E : BorelPVM H) (f : ℝ → ℂ) {C Cn : ℝ}
@@ -553,7 +553,7 @@ theorem offDiagOpB_neg (E : BorelPVM H) (f : ℝ → ℂ) {C Cn : ℝ}
   symm
   apply eq_offDiagOpB_of_inner
   intro x y
-  rw [ContinuousLinearMap.neg_apply, inner_neg_right, offDiagOpB_inner,
+  rw [_root_.neg_apply, inner_neg_right, offDiagOpB_inner,
     offDiagIntegralB_neg]
 
 theorem offDiagOpB_sub (E : BorelPVM H) (f g : ℝ → ℂ) {Cf Cg Cs : ℝ}
@@ -565,7 +565,7 @@ theorem offDiagOpB_sub (E : BorelPVM H) (f g : ℝ → ℂ) {Cf Cg Cs : ℝ}
   symm
   apply eq_offDiagOpB_of_inner
   intro x y
-  rw [ContinuousLinearMap.sub_apply, inner_sub_right, offDiagOpB_inner,
+  rw [_root_.sub_apply, inner_sub_right, offDiagOpB_inner,
     offDiagOpB_inner, offDiagIntegralB_sub_of_bounded E f g x y hmf hmg hbf hbg]
 
 theorem norm_offDiagOpB_apply_le (E : BorelPVM H) (f : ℝ → ℂ)
@@ -988,7 +988,7 @@ theorem proj_mul_complB (E : BorelPVM H) {S : Set ℝ} (hS : MeasurableSet S) (v
   have h := E.proj_inter S Sᶜ hS hS.compl
   rw [E.proj_congr (Set.inter_compl_self S) _ MeasurableSet.empty, E.proj_empty] at h
   have := congrArg (fun T : H →L[ℂ] H => T v) h
-  simp only [ContinuousLinearMap.coe_comp', Function.comp_apply] at this
+  simp only [ContinuousLinearMap.coe_comp, Function.comp_apply] at this
   rw [← this]
   simp [OrthogonalProjection.zero]
 
@@ -997,7 +997,7 @@ theorem proj_compl_mulB (E : BorelPVM H) {S : Set ℝ} (hS : MeasurableSet S) (v
   have h := E.proj_inter Sᶜ S hS.compl hS
   rw [E.proj_congr (Set.compl_inter_self S) _ MeasurableSet.empty, E.proj_empty] at h
   have := congrArg (fun T : H →L[ℂ] H => T v) h
-  simp only [ContinuousLinearMap.coe_comp', Function.comp_apply] at this
+  simp only [ContinuousLinearMap.coe_comp, Function.comp_apply] at this
   rw [← this]
   simp [OrthogonalProjection.zero]
 
@@ -1019,7 +1019,7 @@ theorem offDiagOpB_proj_sandwich (E : BorelPVM H) (g : ℝ → ℂ) {C : ℝ}
           = @inner ℂ H _ ((offDiagOpB E g hm hb) ((E.proj S hS).toClm x))
               ((E.proj S hS).toClm x) := by
         rw [hA]
-        simp only [ContinuousLinearMap.coe_comp', Function.comp_apply]
+        simp only [ContinuousLinearMap.coe_comp, Function.comp_apply]
         rw [(E.proj S hS).self_adjoint]
       rw [h1, ← inner_conj_symm, inner_offDiagOpB_self,
           scalarPVMMeasureB_proj E x hS, ← integral_indicator hS]
@@ -1027,12 +1027,12 @@ theorem offDiagOpB_proj_sandwich (E : BorelPVM H) (g : ℝ → ℂ) {C : ℝ}
         = (starRingEnd ℂ) (∫ t, S.indicator g t ∂(scalarPVMMeasureB E x)) := by
       rw [hB, ← inner_conj_symm, inner_offDiagOpB_self,
         ProjectionValuedMeasure.indicator_mul_eq]
-    rw [ContinuousLinearMap.sub_apply, inner_sub_left, hAx, hBx, sub_self]
+    rw [_root_.sub_apply, inner_sub_left, hAx, hBx, sub_self]
   have hlin := (inner_map_self_eq_zero ((A - B).toLinearMap)).mp hzero
   have hv : ∀ v : H, (A - B) v = 0 := fun v => LinearMap.ext_iff.mp hlin v
   ext v
   have hvv := hv v
-  rw [ContinuousLinearMap.sub_apply, sub_eq_zero] at hvv
+  rw [_root_.sub_apply, sub_eq_zero] at hvv
   exact hvv
 
 private theorem indicator_mul_boundB {S : Set ℝ} {g : ℝ → ℂ} {C : ℝ} (hC : 0 ≤ C)
@@ -1100,9 +1100,9 @@ theorem offDiagOpB_proj_right_of (E : BorelPVM H) (g : ℝ → ℂ) {C : ℝ}
       rfl
     rw [h2, proj_compl_mulB]
     simp
-  simp only [ContinuousLinearMap.coe_comp', Function.comp_apply]
+  simp only [ContinuousLinearMap.coe_comp, Function.comp_apply]
   rw [hTsum]
-  simp only [ContinuousLinearMap.add_apply, hAP, hBP, add_zero]
+  simp only [_root_.add_apply, hAP, hBP, add_zero]
 
 theorem offDiagOpB_proj_left_of (E : BorelPVM H) (g : ℝ → ℂ) {C : ℝ}
     (hm : Measurable g) (hb : ∀ t, ‖g t‖ ≤ C) {S : Set ℝ} (hS : MeasurableSet S)
@@ -1145,9 +1145,9 @@ theorem offDiagOpB_proj_left_of (E : BorelPVM H) (g : ℝ → ℂ) {C : ℝ}
   have hPB : (E.proj S hS).toClm
       (offDiagOpB E (fun t => Sᶜ.indicator (fun _ => (1 : ℂ)) t * g t) hmc hbc x) = 0 := by
     rw [hBx, proj_mul_complB]
-  simp only [ContinuousLinearMap.coe_comp', Function.comp_apply]
+  simp only [ContinuousLinearMap.coe_comp, Function.comp_apply]
   rw [hTsum]
-  simp only [ContinuousLinearMap.add_apply, map_add, hPA, hPB, add_zero]
+  simp only [_root_.add_apply, map_add, hPA, hPB, add_zero]
 
 theorem offDiagOpB_commutes_proj (E : BorelPVM H) (g : ℝ → ℂ) {C : ℝ}
     (hm : Measurable g) (hb : ∀ t, ‖g t‖ ≤ C) {S : Set ℝ} (hS : MeasurableSet S) :
@@ -1315,7 +1315,7 @@ theorem offDiagOpB_mul (E : BorelPVM H) (f g : ℝ → ℂ) {Cf Cg Cp : ℝ}
   have hR := offDiagOpB_tendsto_weak E hp_meas hp_bdd hmp hbp2 hp_lim x y
   simp only [key] at hL
   have hlimeq := tendsto_nhds_unique hL hR
-  simp only [ContinuousLinearMap.coe_comp', Function.comp_apply]
+  simp only [ContinuousLinearMap.coe_comp, Function.comp_apply]
   rw [offDiagOpB_congr E rfl hmp hbp hmp hbp2, hadj, hlimeq]
 
 theorem offDiagOpB_comm (E : BorelPVM H) (f g : ℝ → ℂ) {Cf Cg : ℝ}
@@ -1445,7 +1445,7 @@ example (E : BorelPVM ℂ) :
       (Complex.continuous_ofReal.tendsto 0).comp
       (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : (0 : ℝ) ≤ 1 / 2)
         (by norm_num : (1 / 2 : ℝ) < 1))
-  simpa only [offDiagOpB_zero, ContinuousLinearMap.zero_apply] using
+  simpa only [offDiagOpB_zero, _root_.zero_apply] using
     offDiagOpB_tendsto_strong E (g := fun n _ => Complex.ofReal ((1 / 2 : ℝ) ^ n))
       (G := fun _ => 0) (fun _ => measurable_const)
       (C := 1) (fun n _ => by
@@ -1458,7 +1458,7 @@ example (E : BorelPVM ℂ) :
     Tendsto (fun _n : ℕ => offDiagOpB E (fun _ : ℝ => (1 : ℂ))
       measurable_const (C := 1) (fun _ => by simp) Complex.I) atTop
       (nhds Complex.I) := by
-  simpa only [offDiagOpB_one, ContinuousLinearMap.one_apply] using
+  simpa only [offDiagOpB_one, _root_.one_apply_eq_self] using
     offDiagOpB_tendsto_strong E (g := fun _ _ => (1 : ℂ)) (G := fun _ => 1)
       (fun _ => measurable_const)
       (C := 1) (fun _ _ => by simp) measurable_const (fun _ => by simp)

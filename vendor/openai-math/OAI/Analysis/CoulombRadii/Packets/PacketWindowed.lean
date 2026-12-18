@@ -113,14 +113,14 @@ lemma packetAnalysis_momentum (g h : 𝓢(Space,ℂ)) (y : Space) :
   simp [packetWindowed_apply,mul_pow]
 lemma packetAnalysis_momentum_integrable (g h : 𝓢(Space,ℂ)) (y : Space) :
     Integrable (fun p : Space => ‖packetAnalysis g h y p‖^2) :=
-  (𝓕 (packetWindowed g h y)).memLp 2 volume |>.integrable_norm_pow (by norm_num)
+  (𝓕 (packetWindowed g h y)).memLp 2 two_ne_zero volume |>.integrable_norm_pow (by norm_num)
 lemma packetWindowed_joint_integrable (g h : 𝓢(Space,ℂ)) :
     Integrable (fun yx : Space × Space => ‖g (yx.2-yx.1)‖^2*‖h yx.2‖^2)
       (volume.prod volume) := by
   have hg : Integrable (fun x : Space => ‖g x‖^2) :=
-    (g.memLp 2 volume).integrable_norm_pow (by norm_num)
+    (g.memLp 2 two_ne_zero volume).integrable_norm_pow (by norm_num)
   have hh : Integrable (fun x : Space => ‖h x‖^2) :=
-    (h.memLp 2 volume).integrable_norm_pow (by norm_num)
+    (h.memLp 2 two_ne_zero volume).integrable_norm_pow (by norm_num)
   have hm : Continuous (fun yx : Space × Space => ‖g (yx.2-yx.1)‖^2*‖h yx.2‖^2) :=
     ((g.continuous.comp (continuous_snd.sub continuous_fst)).norm.pow 2).mul
       ((h.continuous.comp continuous_snd).norm.pow 2)

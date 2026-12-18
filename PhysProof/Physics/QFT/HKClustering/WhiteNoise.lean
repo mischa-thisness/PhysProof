@@ -147,7 +147,6 @@ def shift (g : PoincareCover) : B →⋆ₐ[ℂ] B where
   map_add' f k := by
     apply lp.ext; funext x
     simp
-    rfl
   commutes' c := by
     apply lp.ext; funext x
     simp [Algebra.algebraMap_eq_smul_one, lp.infty_coeFn_one]
@@ -282,7 +281,7 @@ theorem T_measurePreserving (g : PoincareCover) : MeasurePreserving (T g) μ μ 
   refine ⟨hT, ?_⟩
   refine Measure.eq_infinitePi _ (fun s t ht => ?_)
   classical
-  rw [Measure.map_apply hT (.pi s.countable_toSet fun _ _ => ht _)]
+  rw [Measure.map_apply hT (.pi s.countable_toSet fun i hi => ht i hi)]
   let e : MinkowskiSpace ≃ MinkowskiSpace :=
     { toFun := pointAction g
       invFun := pointAction g⁻¹
@@ -304,7 +303,9 @@ theorem T_measurePreserving (g : PoincareCover) : MeasurePreserving (T g) μ μ 
       have := h (e i) ⟨i, hi, rfl⟩
       rw [Equiv.symm_apply_apply] at this
       exact this
-  rw [hpre, μ, Measure.infinitePi_pi _ (fun i _ => ht _), Finset.prod_map]
+  rw [hpre, μ, Measure.infinitePi_pi _ (fun q hq => by
+    rcases Finset.mem_map.mp hq with ⟨i, hi, rfl⟩
+    simpa [Equiv.symm_apply_apply] using ht i hi), Finset.prod_map]
   simp
 
 theorem vac_invariant (g : PoincareCover) (f : A univ) : vac (action g f) = vac f := by

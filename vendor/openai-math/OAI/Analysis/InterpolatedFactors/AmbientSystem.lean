@@ -32,7 +32,7 @@ theorem diagonalGenerator_noAtoms (u v : ℝ) (hu : u≠0) (hv : v≠0) (i : ι)
   intro r η hη
   have he : diagonalGenerator u v i η=(r:ℂ) • η := by
     exact hη.trans (by
-      apply Subtype.ext
+      apply lp.ext
       funext w
       change r • η w=(r:ℂ)*(η w)
       exact Complex.real_smul)

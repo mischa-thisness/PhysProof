@@ -538,12 +538,6 @@ theorem PosSemidef.re_trace_sub_trace_eq_relativeEntropy_iff {ρ σ : Matrix m m
   simpa [toLpLin_apply, mulVec_single] using
     congrArg (fun L ↦ (L (PiLp.single 2 j (1 : 𝕜))).ofLp i) hlin
 
-theorem PosSemidef.relativeEntropy_eq_zero_iff {ρ σ : Matrix m m 𝕜} (hρ : ρ.PosSemidef)
-    (hσ : σ.PosSemidef) (htr : ρ.trace = σ.trace) :
-    relativeEntropy ρ σ = 0 ↔ ρ = σ := by
-  have hlhs : ((RCLike.re (ρ.trace - σ.trace) : ℝ) : EReal) = 0 := by simp [htr]
-  rw [← hlhs, eq_comm]; exact hρ.re_trace_sub_trace_eq_relativeEntropy_iff hσ
-
 theorem IsDensityMatrix.relativeEntropy_nonneg {ρ σ : Matrix m m 𝕜} (hρ : ρ.IsDensityMatrix)
     (hσ : σ.IsDensityMatrix) : 0 ≤ relativeEntropy ρ σ :=
   hρ.posSemidef.relativeEntropy_nonneg hσ.posSemidef (hρ.trace.trans hσ.trace.symm)

@@ -329,7 +329,12 @@ theorem flow_iso_fix_laurent (l : ℤ →₀ ℂ)
       laurentValue (generatorUnitary (none : Option ι)) l := by
   classical
   conv_lhs => rw [laurentValue_group]
-  simp only [groupLaurent, Finsupp.sum, map_sum, map_smul, hΦ, wordHom_extend_none_zpow]
+  rw [groupLaurent, Finsupp.sum, map_sum]
+  refine Finset.sum_congr rfl fun n _ => ?_
+  change Φ.toAlgEquiv.toLinearMap (l n • groupUnitary (FreeGroup.of none ^ n)) = _
+  rw [LinearMap.map_smul]
+  change l n • Φ (groupUnitary (FreeGroup.of none ^ n)) = _
+  rw [hΦ, wordHom_extend_none_zpow]
   rfl
 
 omit [Fintype ι] in

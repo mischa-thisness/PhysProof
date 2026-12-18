@@ -60,14 +60,14 @@ def biDecode (n m : ℕ) : BiHomogeneous n m →ₗ[ℂ] BiVec n m where
     by_cases hd : d.degree = n
     · obtain ⟨i, rfl⟩ := exponent_exhaustive n d hd
       exact congrFun (congrFun (biDecode_biEncode n m (biDecode n m p)) j) i
-    · have hne : ∀ i : Fin (n + 1), exponent n i ≠ d := fun i h =>
+    · have hne : ∀ i : Fin (n + 1), d ≠ exponent n i := fun i h =>
         hd (h ▸ exponent_degree n i)
-      simp [biEncode, biMonomial, coeff_sum, coeff_smul, coeff_pair, monomialVector, coeff_monomial,
-        hne, (p.property.2 _).coeff_eq_zero hd]
-  · have hne : ∀ j : Fin (m + 1), exponent m j ≠ e := fun j h =>
+      simp [biEncode, biMonomial, coeff_sum, AddMonoidAlgebra.coeff_smul, coeff_pair,
+        monomialVector, coeff_monomial, hne, (p.property.2 _).coeff_eq_zero hd]
+  · have hne : ∀ j : Fin (m + 1), e ≠ exponent m j := fun j h =>
       he (h ▸ exponent_degree m j)
-    simp [biEncode, biMonomial, coeff_sum, coeff_smul, coeff_pair, monomialVector, coeff_monomial,
-      hne, p.property.1.coeff_eq_zero he]
+    simp [biEncode, biMonomial, coeff_sum, AddMonoidAlgebra.coeff_smul, coeff_pair,
+      monomialVector, coeff_monomial, hne, p.property.1.coeff_eq_zero he]
 
 def biCoordinates (n m : ℕ) : BiHomogeneous n m ≃ₗ[ℂ] BiVec n m :=
   { biDecode n m with
@@ -91,8 +91,8 @@ theorem tensorCoordinates_tmul (n m : ℕ) (v : Vec n) (w : Vec m) :
   change (biEncode n m (fun j => w j • v)).val = _
   ext e d
   rw [biEncode_coe, coeff_pair, encode_coe, encode_coe]
-  simp only [coeff_sum, coeff_smul, coeff_pair, Pi.smul_apply, smul_eq_mul,
-    Finset.sum_mul, Finset.mul_sum]
+  simp only [coeff_sum, AddMonoidAlgebra.coeff_smul, Finsupp.smul_apply, coeff_pair,
+    Pi.smul_apply, smul_eq_mul, Finset.sum_mul, Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro i _
   apply Finset.sum_congr rfl
@@ -131,7 +131,7 @@ theorem bi_one : (1 : BiPoly) ∈ biHomogeneous 0 0 := by
   classical
   by_cases h : e = 0
   · subst e; simp [coeff_one, isHomogeneous_one]
-  · simp [coeff_one, Ne.symm h, isHomogeneous_zero]
+  · simp [coeff_one, h, isHomogeneous_zero]
 
 theorem bi_pow {n m : ℕ} {p : BiPoly} (hp : p ∈ biHomogeneous n m) (r : ℕ) :
     p^r ∈ biHomogeneous (n*r) (m*r) := by
@@ -610,7 +610,7 @@ theorem entries_injection_basis (n m r : ℕ) (hn : r ≤ n) (hm : r ≤ m)
           (exponent m j)).coeff (exponent n i) /
         (scale n i * scale m j) := by
   rw [entries_injection, normalization_basisVector, map_smul, rawPolynomialMap_basis]
-  simp [coeff_smul]
+  simp [AddMonoidAlgebra.coeff_smul]
 
 theorem singlet_entries (i j : Fin 2) :
     entries 1 1 (injection 1 1 1 (by omega) (by omega)
@@ -620,7 +620,7 @@ theorem singlet_entries (i j : Fin 2) :
   simp only [monomialVector_coe] at h
   fin_cases i <;> fin_cases j <;>
     simpa [degree, scale, polarization_zero, monomialVector_coe, delta, pair,
-      exponent, coeff_C_mul, coeff_sub] using! h
+      exponent, coeff_C_mul, AddMonoidAlgebra.coeff_sub] using! h
 
 theorem polarization_pair_variables (i j : Fin 2) :
     polarization 1 ((X i : Poly)*X j) = pair (X i) (X j) + pair (X j) (X i) := by
@@ -640,9 +640,9 @@ theorem triplet_entries (k : Fin 3) (i j : Fin 2) :
       polarization_pair_variables, pair, exponent, coeff_C_mul, AddMonoidAlgebra.coeff_add,
       Finsupp.add_apply,
       sqrtTwo] at h ⊢ <;>
-    norm_num [Finsupp.single_zero, coeff_X', coeff_C] at h <;>
+    norm_num [Finsupp.single_zero, coeff_X, coeff_C] at h <;>
     norm_num [Finsupp.ext_iff, Fin.forall_fin_two, Finsupp.single_apply,
-      coeff_one, coeff_X'] at h <;> exact h
+      coeff_one, coeff_X] at h <;> exact h
 
 def tensorCoefficientNormSq (n m : ℕ) (v : Vec n ⊗[ℂ] Vec m) : ℝ :=
   ∑ j, ∑ i, Complex.normSq (entries n m v j i)

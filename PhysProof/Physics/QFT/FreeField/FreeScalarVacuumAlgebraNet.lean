@@ -29,10 +29,10 @@ private def stateOnAlgebra {H : Type*} [NormedAddCommGroup H] [InnerProductSpace
   toFun A := @inner ℂ H _ Ω ((A : H →L[ℂ] H) Ω)
   map_add' A B := by
     change @inner ℂ H _ Ω (((A : H →L[ℂ] H) + (B : H →L[ℂ] H)) Ω) = _
-    rw [ContinuousLinearMap.add_apply, inner_add_right]
+    rw [_root_.add_apply, inner_add_right]
   map_smul' c A := by
     change @inner ℂ H _ Ω ((c • (A : H →L[ℂ] H)) Ω) = _
-    rw [ContinuousLinearMap.smul_apply, inner_smul_right]
+    rw [_root_.smul_apply, inner_smul_right]
     rfl
   cont := (vacuumFunctional Ω).continuous.comp continuous_subtype_val
 
@@ -42,7 +42,7 @@ private theorem nonscalar_of_offDiagonal {H : Type*} [NormedAddCommGroup H]
     ∀ c : ℂ, A ≠ c • ContinuousLinearMap.id ℂ H := by
   intro c he
   apply hA
-  rw [he, ContinuousLinearMap.smul_apply, ContinuousLinearMap.id_apply,
+  rw [he, _root_.smul_apply, ContinuousLinearMap.id_apply,
     inner_smul_right, hv, mul_zero]
 
 variable (m : ℝ) (hm : 0 < m)

@@ -63,7 +63,7 @@ theorem stepApprox_conj (E : ProjectionValuedMeasure H) (f : ℝ → ℂ) (n : �
     Θ.toFun ((stepApprox E f n) (Θ.toFun x)) =
     (stepApprox (Θ.conjPVM E) (fun t => starRingEnd ℂ (f t)) n) x := by
   unfold ProjectionValuedMeasure.stepApprox
-  simp only [ContinuousLinearMap.sum_apply, ContinuousLinearMap.smul_apply]
+  simp only [_root_.sum_apply, _root_.smul_apply]
   rw [Θ.map_sum]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [Θ.map_smulc]

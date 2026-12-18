@@ -120,9 +120,9 @@ theorem exists_operator_of_dense_additive
 theorem countable_addSubgroupClosure {G : Type*} [AddCommGroup G] {s : Set G}
     (hs : s.Countable) : (AddSubgroup.closure s : Set G).Countable := by
   let : Countable s := hs.to_subtype
-  let f : FreeAbelianGroup s →+ G := FreeAbelianGroup.lift (fun x : s => (x : G))
+  let f : FreeAddCommGroup s →+ G := FreeAddCommGroup.lift (fun x : s => (x : G))
   have hle : AddSubgroup.closure s ≤ f.range := (AddSubgroup.closure_le f.range).2 fun x hx => by
-    exact ⟨FreeAbelianGroup.of ⟨x, hx⟩, FreeAbelianGroup.lift_apply_of _ _⟩
+    exact ⟨FreeAddCommGroup.of ⟨x, hx⟩, FreeAddCommGroup.lift_apply_of _ _⟩
   exact (Set.countable_range f).mono hle
 
 /-- A separable complex normed space has a countable dense additive subgroup

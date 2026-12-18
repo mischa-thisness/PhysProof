@@ -1,7 +1,11 @@
-import Lean.Environment
-import Lean.ProjFns
+module
 
-/-! Project Scope — Project/vendored module scope, standard axioms, generated leaf names, and axiom matching. -/
+public meta import Lean.Environment
+public meta import Lean.ProjFns
+
+/-! Project Scope — Project and vendored module scope, standard axioms, generated leaf names, and axiom matching. -/
+
+public meta section
 
 namespace PhysProof.ProjectScope
 
@@ -61,3 +65,5 @@ def isVendoredModuleDecl (env : Environment) (n : Name) : Bool :=
   | none => false
 
 end PhysProof.ProjectScope
+
+end

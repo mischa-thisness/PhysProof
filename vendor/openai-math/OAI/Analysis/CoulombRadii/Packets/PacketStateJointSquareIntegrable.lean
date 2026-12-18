@@ -88,7 +88,7 @@ lemma packetState_joint_square_integrable (g : 𝓢(Space,ℂ))
     exact ((g.continuous.comp (continuous_snd.sub continuous_fst.fst)).norm.pow 2)
   apply (integrable_prod_iff hm.aestronglyMeasurable).mpr
   refine ⟨Filter.Eventually.of_forall (fun yp => ?_), ?_⟩
-  · exact ((packetState g yp.1 yp.2).memLp 2 volume).integrable_norm_pow (by norm_num)
+  · exact ((packetState g yp.1 yp.2).memLp 2 two_ne_zero volume).integrable_norm_pow (by norm_num)
   · simpa only [Real.norm_of_nonneg (sq_nonneg (_ : ℝ)), packetState_integral_norm_sq]
       using (integrable_const (∫ x : Space, ‖g x‖^2) : Integrable (fun _ : Space × Space => ∫ x : Space, ‖g x‖^2) μ)
 
@@ -98,7 +98,7 @@ lemma packetFrame_density (g : 𝓢(Space,ℂ))
       (fun x : Space => ∫ yp : Space × Space, ‖g (x-yp.1)‖^2 ∂μ) := by
   have h := frameDensity_eq_ae (packetState_toL2_memLp g μ)
     (fun yp x => packetState g yp.1 yp.2 x)
-    (fun yp => (packetState g yp.1 yp.2).coeFn_toLp 2 volume)
+    (fun yp => (packetState g yp.1 yp.2).coeFn_toLp (p := 2) two_ne_zero volume)
     (packetState_joint_square_integrable g μ)
   simpa only [packetState_norm] using h
 end Coulomb

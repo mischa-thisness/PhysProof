@@ -2,6 +2,7 @@ module
 
 public import OAI.Analysis.KadisonSimilarity.FreeProduct.TracialDihedralColumns
 public import Mathlib.Analysis.CStarAlgebra.Projection
+public import Mathlib.Algebra.Order.Star.Projection
 
 @[expose] public section
 

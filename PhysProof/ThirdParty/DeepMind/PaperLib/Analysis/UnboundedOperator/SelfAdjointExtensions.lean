@@ -14,7 +14,8 @@ Authors: The PaperLib contributors
 module
 
 public import PhysProof.ThirdParty.DeepMind.PaperLib.Analysis.UnboundedOperator.Deficiency
-public import TauCeti.Analysis.InnerProductSpace.LinearPMap.Cayley
+public import TauCeti.Analysis.InnerProductSpace.LinearPMap.Cayley.Basic
+public import TauCeti.Analysis.InnerProductSpace.LinearPMap.Cayley.Spectral
 
 import PhysProof.ThirdParty.DeepMind.PaperLib.Analysis.UnboundedOperator.Multiplication
 import Mathlib.Analysis.InnerProductSpace.LinearMap
@@ -158,7 +159,7 @@ theorem le_ofCayley_iff {T : H →ₗ.[ℂ] H} {U : H →L[ℂ] H} (h1 : ∀ x :
     rw [U.map_smul, hU y, Prod.mk.injEq]
     constructor <;> match_scalars <;> first | ring1 | linear_combination -I_sq
 
-theorem ofCayley_cayley_of_mem_resolventSet {A : H →ₗ.[ℂ] H} (hm : -I ∈ A.resolventSet)
+theorem ofCayley_cayley_of_mem_resolventSet {A : H →ₗ.[ℂ] H} (hm : -I ∈ A.continuousResolventSet)
     (h1 : ∀ x : H, A.cayley x = x → x = 0 := fun _ ↦ (cayley_apply_eq_self_iff hm).mp) :
     ofCayley A.cayley h1 = A := by
   apply eq_of_eq_graph; ext p
@@ -216,9 +217,9 @@ theorem isometry_cayley {A : H →ₗ.[ℂ] H} (hA : IsSelfAdjoint A) : Isometry
 @[simp]
 theorem ofCayley_cayley {A : H →ₗ.[ℂ] H} (hA : IsSelfAdjoint A)
     (h1 : ∀ x : H, A.cayley x = x → x = 0 :=
-      fun _ ↦ (cayley_apply_eq_self_iff (hA.mem_resolventSet_of_im_ne_zero (by simp))).mp) :
+      fun _ ↦ (cayley_apply_eq_self_iff (hA.mem_continuousResolventSet_of_im_ne_zero (by simp))).mp) :
     ofCayley A.cayley h1 = A :=
-  ofCayley_cayley_of_mem_resolventSet (hA.mem_resolventSet_of_im_ne_zero (by simp)) h1
+  ofCayley_cayley_of_mem_resolventSet (hA.mem_continuousResolventSet_of_im_ne_zero (by simp)) h1
 
 end InverseCayleyHilbert
 
@@ -286,7 +287,7 @@ private lemma cayleyTwist_injective {A₀ : H →ₗ.[ℂ] H} (hA₀ : IsSelfAdj
 private lemma cayleyTwist_bad_subsingleton {A₀ : H →ₗ.[ℂ] H} (hA₀ : IsSelfAdjoint A₀) (u : H)
     {ζ₁ ζ₂ : ℂ} {x₁ x₂ : H} (hx₁ : x₁ ≠ 0) (hx₂ : x₂ ≠ 0)
     (hfix₁ : cayleyTwist A₀ u ζ₁ x₁ = x₁) (hfix₂ : cayleyTwist A₀ u ζ₂ x₂ = x₂) : ζ₁ = ζ₂ := by
-  have hm : -I ∈ A₀.resolventSet := hA₀.mem_resolventSet_of_im_ne_zero (by simp)
+  have hm : -I ∈ A₀.continuousResolventSet := hA₀.mem_continuousResolventSet_of_im_ne_zero (by simp)
   let c₁ : ℂ := (ζ₁ - 1) * ⟪u, x₁⟫_ℂ
   let c₂ : ℂ := (ζ₂ - 1) * ⟪u, x₂⟫_ℂ
   have hrel₁ : x₁ - A₀.cayley x₁ = c₁ • A₀.cayley u :=
@@ -339,7 +340,7 @@ private lemma unitCircleSeq_injective : Function.Injective unitCircleSeq := fun 
     ((mul_eq_zero.mp hdiff).resolve_left (neg_ne_zero.mpr two_mul_I_ne_zero)))
 
 theorem infinite_selfAdjointExtensions_of_deficiencyPlus_ne_bot {T A₀ : H →ₗ.[ℂ] H}
-    (hd : Dense (T.domain : Set H)) (hTA₀ : T ≤ A₀) (hA₀ : IsSelfAdjoint A₀)
+    (hTA₀ : T ≤ A₀) (hA₀ : IsSelfAdjoint A₀)
     (hdef : T.deficiencyPlus ≠ ⊥) :
     {A : H →ₗ.[ℂ] H | T ≤ A ∧ IsSelfAdjoint A}.Infinite := by
   have ⟨u₀, hu₀_mem, hu₀_ne⟩ : ∃ u₀ ∈ T.deficiencyPlus, u₀ ≠ 0 := by
@@ -350,7 +351,7 @@ theorem infinite_selfAdjointExtensions_of_deficiencyPlus_ne_bot {T A₀ : H →�
       inv_mul_cancel₀ (norm_ne_zero_iff.mpr hu₀_ne)]
   have hu_orth : ∀ y : T.domain, ⟪u, -I • (y : H) - T y⟫_ℂ = 0 := fun y ↦ by
     have hmem : u ∈ (T.smulSub (-I)).rangeᗮ :=
-      deficiencyPlus_eq_range_orthogonal hd ▸ T.deficiencyPlus.smul_mem _ hu₀_mem
+      T.deficiencyPlus_eq_range_orthogonal ▸ T.deficiencyPlus.smul_mem _ hu₀_mem
     simpa only [neg_smul] using (Submodule.mem_orthogonal' _ u).mp hmem _
       (LinearMap.mem_range.mpr ⟨y, T.smulSub_apply (-I) y⟩)
   let S : Set ℂ := Set.range unitCircleSeq
@@ -375,37 +376,37 @@ theorem infinite_selfAdjointExtensions_of_deficiencyPlus_ne_bot {T A₀ : H →�
     (hA₀.cayley_surjective.comp (rankOneUnitary_surjective hu_norm g.2.1))⟩
   have hyA₀ : T y = A₀ ⟨(y : H), hTA₀.1 y.2⟩ := hTA₀.2 rfl
   rw [cayleyTwist_apply, hu_orth y, mul_zero, zero_smul, add_zero, hyA₀]
-  exact cayley_neg_I_smul_sub_apply (hA₀.mem_resolventSet_of_im_ne_zero (by simp))
+  exact cayley_neg_I_smul_sub_apply (hA₀.mem_continuousResolventSet_of_im_ne_zero (by simp))
     ⟨(y : H), hTA₀.1 y.2⟩
 
 theorem infinite_selfAdjointExtensions_of_deficiencyIndexPlus_pos {T A₀ : H →ₗ.[ℂ] H}
-    (hd : Dense (T.domain : Set H)) (hTA₀ : T ≤ A₀) (hA₀ : IsSelfAdjoint A₀)
+    (hTA₀ : T ≤ A₀) (hA₀ : IsSelfAdjoint A₀)
     (hpos : 0 < T.deficiencyIndexPlus) :
     {A : H →ₗ.[ℂ] H | T ≤ A ∧ IsSelfAdjoint A}.Infinite :=
-  infinite_selfAdjointExtensions_of_deficiencyPlus_ne_bot hd hTA₀ hA₀
+  infinite_selfAdjointExtensions_of_deficiencyPlus_ne_bot hTA₀ hA₀
     (mt (deficiencyIndexPlus_eq_zero_iff T).mpr hpos.ne')
 
 theorem not_hasUniqueSelfAdjointExtension_of_deficiencyPlus_ne_bot {T : H →ₗ.[ℂ] H}
-    (hd : Dense (T.domain : Set H)) (hdef : T.deficiencyPlus ≠ ⊥) :
+    (hdef : T.deficiencyPlus ≠ ⊥) :
     ¬ T.HasUniqueSelfAdjointExtension := by
   rintro ⟨A₀, ⟨hTA₀, hA₀⟩, huniq⟩
-  exact infinite_selfAdjointExtensions_of_deficiencyPlus_ne_bot hd hTA₀ hA₀ hdef
+  exact infinite_selfAdjointExtensions_of_deficiencyPlus_ne_bot hTA₀ hA₀ hdef
     ((Set.finite_singleton A₀).subset fun A hA ↦ huniq A hA)
 
 theorem not_hasUniqueSelfAdjointExtension_of_deficiencyIndexPlus_pos {T : H →ₗ.[ℂ] H}
-    (hd : Dense (T.domain : Set H)) (hpos : 0 < T.deficiencyIndexPlus) :
+    (hpos : 0 < T.deficiencyIndexPlus) :
     ¬ T.HasUniqueSelfAdjointExtension :=
-  not_hasUniqueSelfAdjointExtension_of_deficiencyPlus_ne_bot hd
+  not_hasUniqueSelfAdjointExtension_of_deficiencyPlus_ne_bot
     (mt (deficiencyIndexPlus_eq_zero_iff T).mpr hpos.ne')
 
 theorem not_isEssentiallySelfAdjoint_of_deficiencyPlus_ne_bot {T : H →ₗ.[ℂ] H}
     (hdef : T.deficiencyPlus ≠ ⊥) : ¬ T.IsEssentiallySelfAdjoint := fun hT ↦
-  not_hasUniqueSelfAdjointExtension_of_deficiencyPlus_ne_bot hT.dense_domain hdef
+  not_hasUniqueSelfAdjointExtension_of_deficiencyPlus_ne_bot hdef
     hT.hasUniqueSelfAdjointExtension
 
 theorem not_isEssentiallySelfAdjoint_of_deficiencyIndexPlus_pos {T : H →ₗ.[ℂ] H}
     (hpos : 0 < T.deficiencyIndexPlus) : ¬ T.IsEssentiallySelfAdjoint := fun hT ↦
-  not_hasUniqueSelfAdjointExtension_of_deficiencyIndexPlus_pos hT.dense_domain hpos
+  not_hasUniqueSelfAdjointExtension_of_deficiencyIndexPlus_pos hpos
     hT.hasUniqueSelfAdjointExtension
 
 end RankOneUnitaryTwist
@@ -509,7 +510,7 @@ private lemma witnessT_deficiencyPlus_ne_bot : witnessT.deficiencyPlus ≠ ⊥ :
       exact one_div_le_one_div_of_le (by positivity) (h1.trans (Complex.abs_re_le_norm _))
   let uPlus : SeqHilbert := ⟨fun n ↦ (1 : ℂ) / (((n + 1 : ℝ) : ℂ) - I), hu_lp⟩
   have hu_def : uPlus ∈ witnessT.deficiencyPlus := by
-    rw [deficiencyPlus_eq_range_orthogonal witnessT_dense, Submodule.mem_orthogonal']
+    rw [deficiencyPlus_eq_range_orthogonal, Submodule.mem_orthogonal']
     intro y hy; obtain ⟨x, rfl⟩ := LinearMap.mem_range.mp hy
     obtain ⟨hxA₀, hx0⟩ := (mem_witnessT_domain_iff (x : SeqHilbert)).mp x.2
     have hTx : witnessT x = witnessA₀ ⟨(x : SeqHilbert), hxA₀⟩ := witnessA₀.domRestrict_apply rfl
@@ -550,9 +551,9 @@ theorem exists_infinite_selfAdjointExtensions_l2 :
   exact ⟨witnessT, witnessA₀, witnessT_dense,
     witnessA₀_isSelfAdjoint.isFormalAdjoint.mono hle hle, hle, witnessA₀_isSelfAdjoint,
     witnessT_deficiencyPlus_ne_bot,
-    infinite_selfAdjointExtensions_of_deficiencyPlus_ne_bot witnessT_dense hle
+    infinite_selfAdjointExtensions_of_deficiencyPlus_ne_bot hle
       witnessA₀_isSelfAdjoint witnessT_deficiencyPlus_ne_bot,
-    not_hasUniqueSelfAdjointExtension_of_deficiencyPlus_ne_bot witnessT_dense
+    not_hasUniqueSelfAdjointExtension_of_deficiencyPlus_ne_bot
       witnessT_deficiencyPlus_ne_bot⟩
 
 end L2Witness

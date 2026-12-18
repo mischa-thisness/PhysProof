@@ -146,7 +146,7 @@ theorem TightFamily.entropy_mild_limit_of_convergence
   have hpairt := hpair.restrict_time ht.2
   have hpint n : Integrable (CollisionCompactness.pairDensity (f n))
       ((AnnularEnvelope.timePositionVolume t).prod volume) :=
-    (memLp_one_iff_integrable.mp (F.pairs_ui.memLp (φ n))).mono_measure
+    (memLp_one_iff_integrable.mp (F.pairs_ui.memLp one_ne_zero (φ n))).mono_measure
       (Measure.prod_mono (timePositionVolume_mono ht.2) le_rfl)
   have hb : Tendsto (fun n => (φ n:ℝ)+1) atTop atTop :=
     tendsto_atTop_mono (fun n => by linarith : ∀ n, (φ n:ℝ) ≤ (φ n:ℝ)+1)
@@ -242,7 +242,7 @@ theorem CompactFamily.weak_limit_moment {s₀ η K α γ d₀ q : ℝ}
   apply hg.velocity_moment
     (fun n => torusPhysical_measurable (F.approximation (φ n)).solution.measurable_value q)
     (fun n => torusPhysical_nonneg (fun z => ((F.approximation (φ n)).solution.value_bounds z).1) q)
-    hgn (fun n => memLp_one_iff_integrable.mp (F.density_ui.memLp (φ n)))
+    hgn (fun n => memLp_one_iff_integrable.mp (F.density_ui.memLp one_ne_zero (φ n)))
     ((AnnularEnvelope.commonMoment_measurable s₀ η _ _).comp AnnularEnvelope.torusChart_measurable)
     (CollisionCompactness.torus_common_integrable hs₀ hη hηmax F.time_pos.le hA hB)
     (fun u => AnnularEnvelope.commonMoment_nonneg hA hB s₀ η (AnnularEnvelope.torusChart u))

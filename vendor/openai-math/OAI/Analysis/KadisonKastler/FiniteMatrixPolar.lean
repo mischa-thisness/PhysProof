@@ -149,7 +149,7 @@ local instance finiteModelRealFunctionalCalculus (n j : ℕ) :
 
 local instance finiteModelNonnegSpectrum (n j : ℕ) :
     NonnegSpectrumClass ℝ (FiniteMatrixModel n j) :=
-  CStarAlgebra.instNonnegSpectrumClass
+  inferInstance
 
 /-- Every element of the actual finite-matrix coordinate has a unitary
 polar factor; the statement supplies the hypothesis used for varying lifts. -/

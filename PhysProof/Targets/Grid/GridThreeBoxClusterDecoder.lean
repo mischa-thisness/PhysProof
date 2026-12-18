@@ -21,7 +21,7 @@ theorem threeBoxClusterLogicalState_norm (ψ : Ket (Fin 2)) :
     ‖threeBoxClusterLogicalState ψ‖ = 1 := by
   have hz : inner ℂ (ψ.vec 0 • threeBoxClusterCoherentPlus)
       (ψ.vec 1 • threeBoxClusterCoherentMinus) = 0 := by
-    simp [threeBoxClusterCoherent_norm_orthogonal.2.2]
+    simp [inner_smul_left, inner_smul_right, threeBoxClusterCoherent_norm_orthogonal.2.2]
   have hs : ‖threeBoxClusterLogicalState ψ‖ ^ 2 = 1 := by
     rw [threeBoxClusterLogicalState, norm_add_sq (𝕜 := ℂ), hz]
     simpa [norm_smul, threeBoxClusterCoherent_norm_orthogonal.1,

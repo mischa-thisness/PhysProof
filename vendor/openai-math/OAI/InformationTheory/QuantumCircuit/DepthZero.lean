@@ -21,7 +21,7 @@ lemma rankOne_sandwich (v w : Bit → ℂ) :
     Fin.sum_univ_two, map_add, map_mul, Complex.conj_conj, Complex.star_def]
   ring
 
-open scoped MatrixOrder in
+open scoped MatrixOrder ComplexOrder in
 lemma rankOne_markov_le (v w : Bit → ℂ)
     (hv : ∑ b, Complex.normSq (v b) = 1)
     (hw : ∑ b, Complex.normSq (w b) = 1) :
@@ -80,7 +80,7 @@ lemma Count.spectral_power_tensor {N : ℕ} (M : Count N) (z : ℝ) :
   intro F hF
   exact (tensorMatrix_pattern_scale M F (Finset.mem_powerset.mp hF) z).symm
 
-open scoped MatrixOrder in
+open scoped MatrixOrder ComplexOrder in
 lemma Count.high_le_generating {N : ℕ} (M : Count N) (r : ℝ) :
     M.high r ≤ (2 : ℝ) ^ (-r) •
       (∑ F ∈ M.support.powerset, (2 : ℝ)^F.card • M.pattern F) := by
@@ -111,7 +111,7 @@ lemma Count.site_projection {N : ℕ} (M : Count N) (i : Fin N) : IsStarProjecti
   · exact rankOne_projection (M.normalized i hi)
   · exact IsStarProjection.one _
 
-open scoped MatrixOrder in
+open scoped MatrixOrder ComplexOrder in
 lemma projection_markov_nonneg {A : Type*} [Ring A] [StarRing A] [PartialOrder A]
     [StarOrderedRing A] [Algebra ℝ A] [IsOrderedModule ℝ A]
     (P Q : A) (hP : IsStarProjection P) (hQ : IsStarProjection Q) :
@@ -126,7 +126,7 @@ lemma projection_markov_self {A : Type*} [Ring A] [Module ℝ A] [SMulCommClass 
   have hc : P * (1-P) = 0 := by rw [mul_sub,mul_one,hP.eq,sub_self]
   simp only [mul_add, mul_smul_comm, hc, smul_zero, zero_add, hP.eq]
 
-open scoped MatrixOrder in
+open scoped MatrixOrder ComplexOrder in
 lemma Count.markov_site_le {N : ℕ} (M D : Count N) (i : Fin N) :
     M.site i * D.site i * ((2:ℝ) • (1-M.site i)+M.site i) * D.site i * M.site i ≤ 1 := by
   classical
@@ -152,7 +152,7 @@ lemma Count.generating_eq_sites {N : ℕ} (M : Count N) :
   funext i
   by_cases hi : i ∈ M.support <;> simp [Count.site,hi]
 
-open scoped MatrixOrder in
+open scoped MatrixOrder ComplexOrder in
 lemma Count.markov_sandwich_le {N : ℕ} (M D : Count N) :
     M.zero * D.zero * (∑ F ∈ M.support.powerset, (2 : ℝ)^F.card • M.pattern F) *
       D.zero * M.zero ≤ 1 := by
@@ -165,7 +165,7 @@ lemma Count.markov_sandwich_le {N : ℕ} (M D : Count N) :
     (fun i => projection_markov_nonneg _ _ (M.site_projection i) (D.site_projection i))
     (fun i => M.markov_site_le D i)
 
-open scoped MatrixOrder in
+open scoped MatrixOrder ComplexOrder in
 lemma Count.depth_zero_square {N : ℕ} (M D : Count N) (r : ℝ) :
     ‖M.high r * D.zero * M.zero‖^2 ≤ (2 : ℝ)^(-r) := by
   let A := M.high r * D.zero * M.zero

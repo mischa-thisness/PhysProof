@@ -45,10 +45,10 @@ lemma projection_transition_square (H P Q X : A)
     _ ≤ ‖(H*X*P)*Q*H‖ + ‖H*((Q-X)*P*Q)*H‖ := norm_add_le _ _
     _ ≤ _ := by
       apply add_le_add
-      · exact (norm_mul_le_left _ _ (IsStarProjection.norm_le _ hH)).trans
-          (norm_mul_le_left _ _ (IsStarProjection.norm_le _ hQ))
-      · exact (norm_mul_le_left _ _ (IsStarProjection.norm_le _ hH)).trans
-          (norm_mul_le_right _ _ (IsStarProjection.norm_le _ hH))
+      · exact (norm_mul_le_left _ _ hH.norm_le).trans
+          (norm_mul_le_left _ _ hQ.norm_le)
+      · exact (norm_mul_le_left _ _ hH.norm_le).trans
+          (norm_mul_le_right _ _ hH.norm_le)
 
 lemma norm_split_bound (E W P Q : A) (hP : ‖P‖ ≤ 1) (hQ : ‖Q‖ ≤ 1) :
     ‖E*P*Q‖ ≤ ‖E*(1-W)‖ + ‖E‖*‖W*P*Q‖ := by

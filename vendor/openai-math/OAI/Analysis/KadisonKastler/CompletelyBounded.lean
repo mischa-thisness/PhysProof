@@ -31,12 +31,27 @@ theorem rectangular_toCLM_mul {p r q : ℕ}
   simp only [CStarMatrix.toCLM_apply, ContinuousLinearMap.comp_apply]
   exact congrFun (Matrix.vecMul_vecMul v X Y).symm i
 
+open scoped WithCStarModule in
 /-- Submultiplicativity also holds for rectangular C*-matrices. -/
 theorem rectangular_norm_mul_le {p r q : ℕ}
     (X : CStarMatrix (Fin p) (Fin r) A) (Y : CStarMatrix (Fin r) (Fin q) A) :
     ‖X * Y‖ ≤ ‖X‖ * ‖Y‖ := by
-  simp only [CStarMatrix.norm_def, rectangular_toCLM_mul]
-  exact (ContinuousLinearMap.opNorm_comp_le _ _).trans_eq (mul_comm _ _)
+  let C : NNReal := ⟨‖X‖ * ‖Y‖, mul_nonneg (norm_nonneg X) (norm_nonneg Y)⟩
+  change ‖X * Y‖ ≤ (C : ℝ)
+  refine CStarMatrix.norm_le_of_forall_inner_le fun v w => ?_
+  rw [rectangular_toCLM_mul, ContinuousLinearMap.comp_apply]
+  calc ‖inner A w (CStarMatrix.toCLM Y (CStarMatrix.toCLM X v))‖
+      ≤ ‖w‖ * ‖CStarMatrix.toCLM Y (CStarMatrix.toCLM X v)‖ := by
+        simpa [mul_comm] using CStarModule.norm_inner_le (WithCStarModule A (Fin q → A))
+    _ ≤ ‖w‖ * (‖CStarMatrix.toCLM Y‖ * ‖CStarMatrix.toCLM X v‖) :=
+        mul_le_mul_of_nonneg_left ((CStarMatrix.toCLM Y).le_opNorm _) (norm_nonneg w)
+    _ ≤ ‖w‖ * (‖CStarMatrix.toCLM Y‖ * (‖CStarMatrix.toCLM X‖ * ‖v‖)) :=
+        mul_le_mul_of_nonneg_left
+          (mul_le_mul_of_nonneg_left ((CStarMatrix.toCLM X).le_opNorm v) (ContinuousLinearMap.opNorm_nonneg _))
+          (norm_nonneg w)
+    _ = (C : ℝ) * ‖v‖ * ‖w‖ := by
+        change _ = (‖CStarMatrix.toCLM X‖ * ‖CStarMatrix.toCLM Y‖) * ‖v‖ * ‖w‖
+        ring
 
 /-- A complete bound, expressed on all finite rectangular matrix levels. -/
 def CompletelyBoundedBy (F : A →ₗ[ℂ] B) (c : ℝ) : Prop :=

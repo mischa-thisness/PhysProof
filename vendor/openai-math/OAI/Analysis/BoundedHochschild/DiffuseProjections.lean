@@ -133,7 +133,7 @@ theorem projection_chain_upper {p : M} (hp : IsStarProjection p) (t : ℝ)
   have htrace : (τ s).re=sSup T := by
     have htd := trace_predual_tendsto e τ hτ
       (predual_tendsto_of_preGNS e τ hL hτ hfaith 1
-        (fun n => (hs _ (ha n)).1.norm_le _) ht)
+        (fun n => (hs _ (ha n)).1.norm_le) ht)
     apply tendsto_nhds_unique (Complex.continuous_re.tendsto _ |>.comp htd)
     simpa only [Function.comp_def,hav] using hvt
   refine ⟨s,hsp,hsl p hp (fun n => (hs _ (ha n)).2.1),?_,?_⟩

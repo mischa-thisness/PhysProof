@@ -32,8 +32,7 @@ theorem restriction_chart {s t : Finset J} (hs : s.Nonempty) (ht : t.Nonempty) (
       (coordinateEquiv I a t).symm.toRingHom.comp (ReesProductRestriction.chartRestriction I a hst) := by
     apply RingHom.ext
     intro z
-    simp only [restriction, RingHom.comp_apply, RingEquiv.toRingHom_eq_coe,
-      RingEquiv.coe_toRingHom, RingEquiv.apply_symm_apply]
+    simp only [restriction, RingHom.comp_apply, RingEquiv.coe_toRingHom, RingEquiv.apply_symm_apply]
   have heCat :
       (CommRingCat.ofHom (coordinateEquiv I a s).symm.toRingHom :
         CommRingCat.of (Chart I a s) ⟶ coordinateRing I a s) ≫

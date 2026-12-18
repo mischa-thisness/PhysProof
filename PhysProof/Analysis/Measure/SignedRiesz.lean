@@ -532,7 +532,7 @@ lemma bddNegPartExtCLM_nonneg (φ : C(K, ℝ) →L[ℝ] ℝ) {f : C(K, ℝ)}
     (hf : ∀ x, 0 ≤ f x) :
     0 ≤ bddNegPartExtCLM φ f := by
   unfold bddNegPartExtCLM
-  rw [ContinuousLinearMap.sub_apply, bddPosPartExtCLM_apply]
+  rw [_root_.sub_apply, bddPosPartExtCLM_apply]
   unfold bddPosPartExt
   rw [posPart_of_nonneg hf, negPart_of_nonneg hf, bddPosPart_zero, sub_zero]
   linarith [phi_le_bddPosPart φ hf]
@@ -772,7 +772,7 @@ theorem signed_riesz_nonzero_measure
   have hf := signed_riesz_representation_exists φ f
   rw [h_zero] at hf
   simp [MeasureTheory.SignedMeasure.toJordanDecomposition_zero] at hf
-  exact hf.trans (ContinuousLinearMap.zero_apply f).symm
+  exact hf.trans (zero_apply (F := C(K, ℝ) →L[ℝ] ℝ) f).symm
 
 end PhysProof.SignedRiesz
 

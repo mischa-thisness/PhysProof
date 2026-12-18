@@ -97,7 +97,7 @@ lemma calculus_eq_integratedUnitary (D : RealSpectralCalculus H)
     rw [← hc, ContinuousLinearMap.integral_apply (D.calculusCLM.integrable_comp hi)]
     change (∫ t, D.calculus (k t • (spectralCharacter t * q)) v) =
       ∫ t, k t • D.unitary t (D.calculus q v)
-    simp only [map_smul, map_mul, ContinuousLinearMap.smul_apply, ContinuousLinearMap.mul_apply, unitary]
+    simp only [map_smul, map_mul, _root_.smul_apply, _root_.mul_apply_eq_comp, unitary]
   have hall := closure_minimal hsub hclosed
   rw [D.nondegenerate.closure_eq] at hall
   exact ContinuousLinearMap.ext (fun h => hall (mem_univ h))

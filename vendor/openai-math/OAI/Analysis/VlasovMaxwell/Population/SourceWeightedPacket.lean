@@ -14,6 +14,9 @@ open scoped Topology ContDiff
 
 namespace RVM.Magnetic
 
+local instance : ContinuousSMul ℝ (Vec × Vec) := Prod.continuousSMul
+local instance : ContinuousSMul ℝ (Vec × Vec × Vec) := Prod.continuousSMul
+
 def sourceWeightedPacket (s : Solution) (t : ℝ) (i : Fin 3) (p : Vec × Phase) : ℝ :=
   sourceReceiverKernel s t i p*s.f (t-coneRadius 0 p.2.1,p.1+p.2.1,p.2.2)
 

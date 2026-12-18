@@ -12,13 +12,13 @@ open BoseFockSpace FreeScalarVacuumAlgebraNet FreeScalarFutureTubeCorrelation
 open FreeScalarLocalityNeighborhood FreeScalarTubeBoundaryGluing
 open UniformStripFourierExtension
 
-def torusSine (t : UnitAddCircle) : ℝ := (fourier 1 t).im
+def torusSine (t : UnitAddCircle) : ℝ := (AddCircle.fourier 1 t).im
 
 theorem continuous_torusSine : Continuous torusSine :=
-  Complex.continuous_im.comp (fourier 1).continuous
+  Complex.continuous_im.comp (AddCircle.fourier 1).continuous
 
 theorem torusSine_real (t : ℝ) : torusSine (t : UnitAddCircle) = Real.sin (2 * Real.pi * t) := by
-  rw [torusSine, fourier_coe_apply]
+  rw [torusSine, AddCircle.fourier_coe_apply]
   simp only [Int.cast_one, mul_one, Complex.ofReal_one, div_one]
   rw [show (2 * Real.pi * I * (t : ℂ)) = ((2 * Real.pi * t : ℝ) : ℂ) * I by push_cast; ring,
     Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin]
@@ -26,7 +26,7 @@ theorem torusSine_real (t : ℝ) : torusSine (t : UnitAddCircle) = Real.sin (2 *
     Complex.I_re, Complex.ofReal_re, mul_one, mul_zero, add_zero, zero_add]
 
 theorem abs_torusSine_le (t : UnitAddCircle) : |torusSine t| ≤ 1 := by
-  simpa [torusSine, fourier_apply] using Complex.abs_im_le_norm (fourier 1 t)
+  simpa [torusSine, AddCircle.fourier_apply] using Complex.abs_im_le_norm (AddCircle.fourier 1 t)
 
 def chart (a : ℝ) (θ : UnitAddTorus (Fin 4)) : MinkowskiSpace :=
   ∑ i, (a * torusSine (θ i)) • direction i
@@ -245,7 +245,7 @@ theorem hasFDerivAt_complexChart (a : ℝ) :
   have hh := HasFDerivAt.fun_sum (u := Finset.univ) (fun i _ => h i)
   convert! hh using 1
   ext z j
-  simp [chartDerivative, directionLinear, ContinuousLinearMap.sum_apply,
+  simp [chartDerivative, directionLinear, _root_.sum_apply,
     Finset.smul_sum, smul_smul, mul_assoc, mul_left_comm, mul_comm]
 
 theorem chartDerivative_bijective {a : ℝ} (ha : a ≠ 0) :

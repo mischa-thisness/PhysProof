@@ -22,8 +22,8 @@ omit [CompleteSpace H] in
 theorem constantSchwartz_toLp (T : H →L[ℂ] H) (f : SchwartzMap ℝ H) :
     (f.postcompCLM T).toLp 2 = regularConstantOperator volume T (f.toLp 2) := by
   apply Lp.ext
-  filter_upwards [(f.postcompCLM T).coeFn_toLp 2,
-    regularConstantOperator_apply_ae volume T (f.toLp 2), f.coeFn_toLp 2]
+  filter_upwards [(f.postcompCLM T).coeFn_toLp (p := 2) two_ne_zero,
+    regularConstantOperator_apply_ae volume T (f.toLp 2), f.coeFn_toLp (p := 2) two_ne_zero]
     with t h₁ h₂ h₃
   rw [h₁, h₂, h₃]
   rfl
@@ -34,9 +34,9 @@ theorem fourier_constant_schwartz (T : H →L[ℂ] H) (f : SchwartzMap ℝ H) :
   rw [← constantSchwartz_toLp, SchwartzMap.toLp_fourier_eq,
     SchwartzMap.toLp_fourier_eq]
   apply Lp.ext
-  filter_upwards [(𝓕 (f.postcompCLM T)).coeFn_toLp 2,
+  filter_upwards [(𝓕 (f.postcompCLM T)).coeFn_toLp (p := 2) two_ne_zero,
     regularConstantOperator_apply_ae volume T ((𝓕 f).toLp 2),
-    (𝓕 f).coeFn_toLp 2] with t h₁ h₂ h₃
+    (𝓕 f).coeFn_toLp (p := 2) two_ne_zero] with t h₁ h₂ h₃
   rw [h₁, h₂, h₃]
   change (𝓕 (fun s => T (f s))) t = T (𝓕 (f : ℝ → H) t)
   simp only [Real.fourier_eq]

@@ -140,9 +140,7 @@ theorem localUnits_commute {d ℓ : ℕ} {x y : Site d} (hxy : x ≠ y)
   change l2Reindex (configPerm d ℓ x (Equiv.swap a b))
     (l2Projection (fun c : Configuration d ℓ => c x = a) v) z = _
   simp only [l2Reindex_apply, l2Projection_apply, matrixUnit_apply]
-  change (if ((z.update x ((Equiv.swap a b).symm (z x))) x) = a then
-      v (z.update x ((Equiv.swap a b).symm (z x))) else 0) =
-    if z x = b then v (z.update x a) else 0
+  dsimp only [configPerm, Equiv.coe_fn_symm_mk]
   simp only [Finsupp.update_apply, ite_true, Equiv.symm_swap]
   by_cases h : z x = b
   · simp [h]

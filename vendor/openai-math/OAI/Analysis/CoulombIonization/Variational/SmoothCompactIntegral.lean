@@ -32,7 +32,9 @@ omit [FiniteDimensional ℝ X] [FiniteDimensional ℝ A] [MeasurableSpace A]
   [BorelSpace A] [NormedSpace ℂ E] [SMulCommClass ℝ ℂ E] in
 lemma firstPartial_hasFDerivAt {F : X × A → E} (hF : Differentiable ℝ F) (x : X) (a : A) :
     HasFDerivAt (fun y => F (y,a)) (firstPartial F (x,a)) x := by
-  simpa only [firstPartial, Function.comp_def] using (hF (x,a)).hasFDerivAt.comp x
+  have hinl : (ContinuousLinearMap.id ℝ X).prod (0 : X →L[ℝ] A) = ContinuousLinearMap.inl ℝ X A := by
+    ext v <;> rfl
+  simpa only [firstPartial, Function.comp_def, hinl, id_eq] using (hF (x,a)).hasFDerivAt.comp x
     ((hasFDerivAt_id x).prodMk (hasFDerivAt_const a x))
 
 omit [FiniteDimensional ℝ X] [FiniteDimensional ℝ A] [MeasurableSpace A]
@@ -177,7 +179,7 @@ lemma coherentVector_inner_schwartz_left {g : Space → ℂ} (hg : Continuous g)
       ∫ x : Space, conj (v x) * coherentPacket g q.1 q.2 x := by
   rw [L2.inner_def]
   apply integral_congr_ae
-  filter_upwards [v.coeFn_toLp 2 volume,coherentVector_coe hg hcg q] with x hv hq
+  filter_upwards [v.coeFn_toLp (p := 2) two_ne_zero volume,coherentVector_coe hg hcg q] with x hv hq
   rw [hv,hq]
   simp only [RCLike.inner_apply,mul_comm]
 
@@ -232,7 +234,7 @@ lemma packetSynthesis_toLp {g : Space → ℂ} (hg : ContDiff ℝ ∞ g) (hcg : 
     simp only [inner_smul_right]
     rw [← packetSynthesis_test hg.continuous hcg μ hK hμ hw v,L2.inner_def]
     apply integral_congr_ae
-    filter_upwards [v.coeFn_toLp 2 volume,
+    filter_upwards [v.coeFn_toLp (p := 2) two_ne_zero volume,
       (packetSynthesis_memLp hg hcg μ hK hμ hw).coeFn_toLp] with x hv hs
     rw [hv,hs]
     simp only [RCLike.inner_apply,mul_comm]

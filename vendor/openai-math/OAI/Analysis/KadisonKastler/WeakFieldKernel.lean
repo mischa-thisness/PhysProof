@@ -64,7 +64,7 @@ theorem norm_positive_complement_le (T : H →L[ℂ] H)
     (hT : 0 ≤ T) (hn : ‖T‖ ≤ 1) : ‖1 - T‖ ≤ 1 :=
   (CStarAlgebra.norm_sub_le_max_of_nonneg
     (show (0 : H →L[ℂ] H) ≤ 1 from zero_le_one) hT).trans
-    (max_le (IsStarProjection.norm_le _ (IsStarProjection.one _)) hn)
+    (max_le (IsStarProjection.one _).norm_le hn)
 
 omit [CompleteSpace H] in
 theorem starProjection_congr (U V : Submodule ℂ H)
@@ -116,7 +116,7 @@ theorem kernel_aestronglyMeasurable (F : WeakOperatorRepresentative (H := H) μ)
 def kernelProjection (F : WeakOperatorRepresentative (H := H) μ)
     (hF : 0 ≤ F) (hn : ‖F‖ ≤ 1) : WeakOperatorRepresentative (H := H) μ :=
   mk (fun x => (eval F x).ker.starProjection) 1
-    (fun x => IsStarProjection.norm_le _ (isStarProjection_starProjection (U := (eval F x).ker)))
+    (fun x => (isStarProjection_starProjection (U := (eval F x).ker)).norm_le)
     (kernel_aestronglyMeasurable F hF hn)
     (fun ξ => by
       have he (x : D) : star ((eval F x).ker.starProjection) = (eval F x).ker.starProjection :=
@@ -151,7 +151,7 @@ theorem positive_kernel_aestronglyMeasurable (F : WeakOperatorRepresentative (H 
 def positiveKernelProjection (F : WeakOperatorRepresentative (H := H) μ)
     (hF : 0 ≤ F) : WeakOperatorRepresentative (H := H) μ :=
   mk (fun x => (eval F x).ker.starProjection) 1
-    (fun x => IsStarProjection.norm_le _ (isStarProjection_starProjection (U := (eval F x).ker)))
+    (fun x => (isStarProjection_starProjection (U := (eval F x).ker)).norm_le)
     (positive_kernel_aestronglyMeasurable F hF)
     (fun ξ => by
       have he (x : D) : star ((eval F x).ker.starProjection) = (eval F x).ker.starProjection :=

@@ -31,7 +31,8 @@ noncomputable def mulLp (c : ι → ℂ) (M : ℝ) (hM : ∀ i, ‖c i‖ ≤ M)
     { toFun := fun x => ⟨fun i => c i • (x : ∀ i, E i) i, mulLp_memℓp c M hM x⟩
       map_add' := fun x y => by
         apply lp.ext; funext i
-        simp only [lp.coeFn_add, Pi.add_apply, smul_add]
+        change c i • (x i + y i) = c i • x i + c i • y i
+        exact smul_add (c i) (x i) (y i)
       map_smul' := fun a x => by
         apply lp.ext; funext i
         simp only [lp.coeFn_smul, Pi.smul_apply, RingHom.id_apply]

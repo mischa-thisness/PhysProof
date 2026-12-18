@@ -157,7 +157,7 @@ theorem prefixComparison_ae_strongL1 {T : ℝ} (hT : 0 ≤ T)
   filter_upwards [ENNReal.tendsto_nhds_zero.mp ht ε hε,
     ENNReal.tendsto_nhds_zero.mp het 1 (by norm_num)] with n hn hne
   have hi : Integrable (e n) (μ.prod ν) := memLp_one_iff_integrable.mp
-    (show MemLp (e n) 1 (μ.prod ν) from hne.trans_lt (by simp))
+    (show MemLp (e n) 1 (μ.prod ν) from by rw [MemLp, inhmgELpNorm_eq_eLpNorm le_rfl]; exact hne.trans_lt (by simp))
   exact (prefixComparison_ae_eLpNorm_le hT (hFm n) (hem n) (hdm n) (he0 n) hi (hb n)).trans hn
 
 end BoltzmannNonuniqueness.Compactness
@@ -195,7 +195,7 @@ theorem prefixComparison_strongL1 {T : ℝ} (hT : 0 ≤ T)
   filter_upwards [ENNReal.tendsto_nhds_zero.mp ht ε hε,
     ENNReal.tendsto_nhds_zero.mp het 1 (by norm_num)] with n hn hne
   have hi : Integrable (e n) (μ.prod ν) := memLp_one_iff_integrable.mp
-    (show MemLp (e n) 1 (μ.prod ν) from hne.trans_lt (by simp))
+    (show MemLp (e n) 1 (μ.prod ν) from by rw [MemLp, inhmgELpNorm_eq_eLpNorm le_rfl]; exact hne.trans_lt (by simp))
   exact (prefixComparison_eLpNorm_le hT (hFm n) (hem n) (hdm n) (he0 n) hi (hb n)).trans hn
 
 end BoltzmannNonuniqueness.Compactness

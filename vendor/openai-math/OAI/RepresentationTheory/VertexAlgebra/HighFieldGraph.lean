@@ -442,8 +442,8 @@ lemma hasSum_power_commutator_zero (f : SmoothCircleFunction) (k : ℕ) (r : ℤ
   have h2 := f.coefficient_mul ((f.power k).differentiated 1) r
   have he : (k : ℂ)*((f.differentiated 1).mul (f.power k)).coefficient r =
       (f.mul ((f.power k).differentiated 1)).coefficient r := by
-    change (k : ℂ)*fourierCoeffOn period_pos _ r = fourierCoeffOn period_pos _ r
-    rw [← smul_eq_mul,← fourierCoeffOn.const_smul]
+    change (k : ℂ)*AddCircle.fourierCoeffOn period_pos _ r = AddCircle.fourierCoeffOn period_pos _ r
+    rw [← smul_eq_mul,← AddCircle.fourierCoeffOn_const_smul]
     congr 1
     ext t
     simp only [Pi.smul_apply,smul_eq_mul,mul_apply,differentiated_apply,iteratedDeriv_one]

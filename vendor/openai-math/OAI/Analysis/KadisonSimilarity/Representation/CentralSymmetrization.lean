@@ -119,7 +119,7 @@ theorem norm_centralSignRepresentation_le (P : VonNeumannAlgebra H)
       (fun _ _ _ _ _ => centralUnitary_commute P _ _) g).val
   change ‖(u : H →L[ℂ] H)‖ ≤ 1
   have h := CStarRing.norm_coe_unitary_mul u (1 : H →L[ℂ] H)
-  simpa only [mul_one] using h.le.trans (IsStarProjection.norm_le 1 (.one _))
+  simpa only [mul_one] using h.le.trans (IsStarProjection.one _).norm_le
 
 theorem centralSignRepresentation_single (P : VonNeumannAlgebra H)
     (s : Finset (CentralProjection P)) (p : s) :

@@ -110,7 +110,7 @@ lemma kernelAverage_xi (S : StandardModularData H) (n : ℕ) (t : ℝ)
   change _ = S.D.calculusCLM (∫ r, gaussianFourierWeight n t r • translatedKernel r) _
   rw [← hc,ContinuousLinearMap.integral_apply
     (S.D.calculusCLM.integrable_comp (integrable_weight_translatedKernel n t))]
-  simp only [map_smul,ContinuousLinearMap.smul_apply]
+  simp only [map_smul,_root_.smul_apply]
   rfl
 
 lemma kernelAverage_add (S : StandardModularData H) (n : ℕ) (t : ℝ)
@@ -121,7 +121,7 @@ lemma kernelAverage_add (S : StandardModularData H) (n : ℕ) (t : ℝ)
     (S.kernelAverage n t b:H →L[ℂ] H) S.xi + (S.kernelAverage n t c:H →L[ℂ] H) S.xi
   simp only [S.kernelAverage_xi,star_add]
   change S.D.calculus (kernelMultiplier n t) (S.J ((star (b:H →L[ℂ] H)+star (c:H →L[ℂ] H)) S.xi)) = _
-  simp only [ContinuousLinearMap.add_apply, map_add,StarMemClass.coe_star]
+  simp only [_root_.add_apply, map_add,StarMemClass.coe_star]
 
 lemma kernelAverage_smul (S : StandardModularData H) (n : ℕ) (t : ℝ)
     (b : S.M.commutant.toStarSubalgebra) (z : ℂ) :
@@ -131,7 +131,7 @@ lemma kernelAverage_smul (S : StandardModularData H) (n : ℕ) (t : ℝ)
     z • (S.kernelAverage n t b:H →L[ℂ] H) S.xi
   simp only [S.kernelAverage_xi,star_smul]
   change S.D.calculus (kernelMultiplier n t) (S.J ((star z • star (b:H →L[ℂ] H)) S.xi)) = _
-  simp only [ContinuousLinearMap.smul_apply,map_smulₛₗ,Complex.star_def,starRingEnd_self_apply,
+  simp only [_root_.smul_apply,map_smulₛₗ,Complex.star_def,starRingEnd_self_apply,
     RingHom.id_apply,StarMemClass.coe_star]
 
 end StandardModularData
@@ -150,14 +150,14 @@ lemma cstarMatrix_vector_nonneg {n : Type uN} [Fintype n] [DecidableEq n]
     (IsSelfAdjoint.instNonUnitalIsometricContinuousFunctionalCalculus
       (A := CStarMatrix n n M.toStarSubalgebra)).toNonUnitalContinuousFunctionalCalculus
   let : NonnegSpectrumClass ℝ (CStarMatrix n n M.toStarSubalgebra) :=
-    CStarAlgebra.instNonnegSpectrumClass'
+    NonnegSpectrumClass.of_starOrderedRing
   obtain ⟨Z,rfl⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp hA
   have hmul (a b : M.toStarSubalgebra) : (↑(a*b):H →L[ℂ] H) = (a:H →L[ℂ] H)*(b:H →L[ℂ] H) := rfl
   have he : (∑ i, ∑ j, inner ℂ (h i) (((star Z*Z) i j:H →L[ℂ] H) (h j))) =
       ∑ k, inner ℂ (∑ i, (Z k i:H →L[ℂ] H) (h i)) (∑ j, (Z k j:H →L[ℂ] H) (h j)) := by
     simp only [CStarMatrix.mul_apply,CStarMatrix.star_eq_conjTranspose,
       CStarMatrix.conjTranspose_apply,AddSubmonoidClass.coe_finsetSum,hmul,
-      StarMemClass.coe_star,ContinuousLinearMap.sum_apply,ContinuousLinearMap.mul_apply,
+      StarMemClass.coe_star,_root_.sum_apply,_root_.mul_apply_eq_comp,
       inner_sum,ContinuousLinearMap.star_eq_adjoint,ContinuousLinearMap.adjoint_inner_right,
       sum_inner]
     rw [Finset.sum_comm]

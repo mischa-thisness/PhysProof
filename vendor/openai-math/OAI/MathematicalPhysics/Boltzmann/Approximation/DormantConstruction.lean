@@ -391,7 +391,7 @@ theorem DormantLimit.central_bound {s₀ η K α γ d₀ q ε : ℝ}
   have hfi (n : ℕ) : Integrable
       (EuclideanFlight.density q (A.approximation (D.subsequence n)).solution.value)
       (TorusKineticChart.cellVolume A.time) :=
-    memLp_one_iff_integrable.mp (A.toCompactFamily.density_ui_cell.memLp (D.subsequence n))
+    memLp_one_iff_integrable.mp (A.toCompactFamily.density_ui_cell.memLp one_ne_zero (D.subsequence n))
   apply hw.le_on_measurable hfi hs (dormantMajorant_measurable s₀ η K α d₀ q ε)
   intro n
   let f := EuclideanFlight.density q (A.approximation (D.subsequence n)).solution.value

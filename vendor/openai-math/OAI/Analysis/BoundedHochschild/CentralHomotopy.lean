@@ -646,8 +646,8 @@ theorem central_cocycle_correction {n : ℕ} (z : M) (hp : IsStarProjection z)
     ∃ g : Cochain M n, ‖g‖ ≤ n*‖f‖ ∧ (∀ w, z*g w=g w) ∧
       ∀ w, differentialValue g w = f w-centralCut z f w := by
   have hq : IsStarProjection (1-z) := hp.one_sub
-  exact ⟨centralJ z (1-z) f, norm_centralJ_le z (1-z) (IsStarProjection.norm_le z hp)
-    (IsStarProjection.norm_le (1-z) hq) f, centralJ_range z (1-z) f hr,
+  exact ⟨centralJ z (1-z) f, norm_centralJ_le z (1-z) hp.norm_le
+    hq.norm_le f, centralJ_range z (1-z) f hr,
     differential_centralJ z hp.isIdempotentElem.eq hz f hr hf⟩
 
 end BoundedHochschild

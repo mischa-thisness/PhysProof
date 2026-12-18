@@ -484,7 +484,7 @@ lemma uniform_assembleDerivative {X U W : Type*}
     (hA : TendstoUniformlyOn A a atTop S) (hD : TendstoUniformlyOn D d atTop S) :
     TendstoUniformlyOn (fun n x => assembleDerivative (A n x) (D n x))
       (fun x => assembleDerivative (a x) (d x)) atTop S := by
-  have ha := ((ContinuousLinearMap.smulRightL ℝ (ℝ × U) W (ContinuousLinearMap.fst ℝ ℝ U)).uniformContinuous).comp_tendstoUniformlyOn hA
+  have ha := ((ContinuousLinearMap.smulRightL ℝ ℝ ℝ (ℝ × U) W (ContinuousLinearMap.fst ℝ ℝ U)).uniformContinuous).comp_tendstoUniformlyOn hA
   have hd := (((ContinuousLinearMap.compL ℝ (ℝ × U) U W).flip (ContinuousLinearMap.snd ℝ ℝ U)).uniformContinuous).comp_tendstoUniformlyOn hD
   exact ha.add hd
 

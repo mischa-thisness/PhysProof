@@ -50,7 +50,7 @@ private theorem norm_matrixUnitary_image_le_one
     simpa only [mul_one] using CStarRing.norm_coe_unitary_mul v (1 : A)
   change ‖(v : A)‖ ≤ 1
   rw [h]
-  exact IsStarProjection.norm_le 1 (.one A)
+  exact (IsStarProjection.one A).norm_le
 
 variable {I : ℕ → Type*} [∀ n, Fintype (I n)] [∀ n, DecidableEq (I n)]
 

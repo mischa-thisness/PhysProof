@@ -17,7 +17,7 @@ theorem swap_factorization {V X : Type*} [Fintype V] (loc : V → X)
     ∃ L : List (V×V),(∀ e∈L,loc e.1=loc e.2) ∧
       (L.map (fun e=>Equiv.swap e.1 e.2)).prod=π := by
   classical
-  generalize hn : π.support.card=n
+  generalize hn : π.supportFinset.card=n
   induction n using Nat.strong_induction_on generalizing π with
   | ind n ih=>
     by_cases hp : π=1
@@ -41,7 +41,7 @@ theorem swap_factorization {V X : Type*} [Fintype V] (loc : V → X)
         simp only [Equiv.swap_apply_right]
       rw [Equiv.swap_apply_of_ne_of_ne h1 h2]
       exact hπ v
-    obtain ⟨L,hL,hprod⟩:=ih τ.support.card (by simpa [hn] using Equiv.Perm.card_support_swap_mul ha) τ hτ rfl
+    obtain ⟨L,hL,hprod⟩:=ih τ.supportFinset.card (by simpa [τ, hn] using Equiv.Perm.card_supportFinset_swap_mul ha) τ hτ rfl
     refine ⟨(a,π a)::L,?_,?_⟩
     · intro e he
       rcases List.mem_cons.mp he with rfl|he

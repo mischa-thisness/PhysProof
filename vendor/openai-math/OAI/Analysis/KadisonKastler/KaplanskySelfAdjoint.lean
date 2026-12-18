@@ -30,10 +30,10 @@ variable {H : Type u} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [Complete
 theorem inner_realPart (a : H →L[ℂ] H) (x y : H) :
     inner ℂ y ((realPart a : H →L[ℂ] H) x) =
       (2 : ℂ)⁻¹ * (inner ℂ y (a x) + inner ℂ (a y) x) := by
-  rw [realPart_apply_coe]
-  simp only [smul_apply, add_apply]
-  norm_num
-  rw [ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right]
+  rw [realPart_apply_coe, ← Complex.coe_smul]
+  simp only [smul_apply, add_apply, inner_smul_right, inner_add_right,
+    ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right]
+  push_cast
   ring
 
 

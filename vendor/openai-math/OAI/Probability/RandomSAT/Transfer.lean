@@ -1,6 +1,7 @@
 module
 
 public import OAI.Probability.RandomSAT.Interpolation
+public import Mathlib.Data.Fintype.CardEmbedding
 
 @[expose] public section
 

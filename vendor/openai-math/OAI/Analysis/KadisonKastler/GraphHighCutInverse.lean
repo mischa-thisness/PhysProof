@@ -66,7 +66,7 @@ theorem graphHighCutInverse_bound (J : H ≃ₗᵢ⋆[ℂ] H) (Ω : H)
     _ ≤ ‖cfc (graphHighInverseScalar c r) (graphResolvent M J Ω 1)‖ *
         ‖resolventLowerCut (graphResolvent M J Ω 1) r‖ := norm_mul_le _ _
     _ ≤ (graphScaleScalar c r / (c ^ 2 * (1 - r))) * 1 :=
-      mul_le_mul hf ((resolventLowerCut_projection _ _).norm_le _) (norm_nonneg _) hk
+      mul_le_mul hf (resolventLowerCut_projection _ _).norm_le (norm_nonneg _) hk
     _ = _ := mul_one _
 
 theorem graphHighCutInverse_supported (J : H ≃ₗᵢ⋆[ℂ] H) (Ω : H) (c r : ℝ) :

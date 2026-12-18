@@ -57,7 +57,7 @@ local instance freeMatrixModelCFC (n j : ℕ) :
     NonUnitalContinuousFunctionalCalculus ℝ (FiniteMatrixModel n j) IsSelfAdjoint :=
   IsSelfAdjoint.instNonUnitalContinuousFunctionalCalculus
 local instance freeMatrixModelSpectrum (n j : ℕ) : NonnegSpectrumClass ℝ (FiniteMatrixModel n j) :=
-  CStarAlgebra.instNonnegSpectrumClass
+  inferInstance
 
 variable {n : ℕ} [NeZero n] {ω : Ultrafilter ℕ}
 

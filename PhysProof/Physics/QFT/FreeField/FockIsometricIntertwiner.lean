@@ -232,11 +232,11 @@ theorem doubling_control :
   dsimp only
   constructor
   · intro f x hx
-    simpa only [ContinuousLinearMap.smul_apply, ContinuousLinearMap.one_apply] using
+    simpa only [_root_.smul_apply, _root_.one_apply_eq_self] using
       (segalField_map_smul f (2 : ℂ) hx).symm
   · intro hi
     have hn := hi.dist_eq (vacuum ℂ) 0
-    simp only [ContinuousLinearMap.smul_apply, ContinuousLinearMap.one_apply,
+    simp only [_root_.smul_apply, _root_.one_apply_eq_self,
       smul_zero, dist_zero_right, norm_smul, vacuum_norm, mul_one] at hn
     norm_num at hn
 

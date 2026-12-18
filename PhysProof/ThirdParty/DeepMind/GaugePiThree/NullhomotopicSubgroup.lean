@@ -25,7 +25,9 @@ public import Mathlib.Topology.Homotopy.Basic
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 import TauCeti.Geometry.Lie.Exponential.LocalInverse
-import TauCeti.Geometry.Manifold.SmoothApprox
+import TauCeti.Geometry.Manifold.SmoothApprox.Basic
+import TauCeti.Geometry.Manifold.SmoothApprox.HomotopyGroup
+import TauCeti.Geometry.Manifold.SmoothApprox.NearbyFamilies
 
 /-! Nullhomotopy Characterization of `𝒢^∞_0` — Formalization of the smooth-approximation and collar-homotopy equivalence characterizing. -/
 

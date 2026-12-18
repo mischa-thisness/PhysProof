@@ -96,7 +96,7 @@ example (A : Finset (Vertex 3))
     (α β : ℂ) (hαβ : ‖α‖ ^ 2 + ‖β‖ ^ 2 = 1) :
     ‖α • p + β • m‖ = 1 ∧ reducedDensity (α • p + β • m) A = reducedDensity p A := by
   have hz : inner ℂ (α • p) (β • m) = 0 := by
-    simp [threeBoxClusterCoherent_norm_orthogonal.2.2]
+    simp [inner_smul_left, inner_smul_right, threeBoxClusterCoherent_norm_orthogonal.2.2]
   have hn : ‖α • p + β • m‖ ^ 2 = 1 := by
     rw [norm_add_sq (𝕜 := ℂ), hz]
     simpa [norm_smul, threeBoxClusterCoherent_norm_orthogonal.1,

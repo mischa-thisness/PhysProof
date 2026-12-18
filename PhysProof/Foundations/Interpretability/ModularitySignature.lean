@@ -78,14 +78,14 @@ theorem compositional_gradient_parallel {E : Type*} [NormedAddCommGroup E] [Norm
     (hg (h p)).hasDerivAt.hasFDerivAt.comp p (hh p).hasFDerivAt
   rw [hcomp.fderiv]
   simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.smulRight_apply,
-    ContinuousLinearMap.one_apply, smul_eq_mul]
+    _root_.one_apply_eq_self, smul_eq_mul]
   ring
 
 theorem compositional_fderiv_eq_smul {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (g : ℝ → ℝ) (h : E → ℝ) (hg : Differentiable ℝ g) (hh : Differentiable ℝ h) (p : E) :
     fderiv ℝ (fun x => g (h x)) p = deriv g (h p) • fderiv ℝ h p :=
   ContinuousLinearMap.ext fun v => by
-    rw [ContinuousLinearMap.smul_apply, smul_eq_mul]
+    rw [_root_.smul_apply, smul_eq_mul]
     exact compositional_gradient_parallel g h hg hh p v
 
 theorem generalized_symmetry_gradient_parallel {E : Type*} [NormedAddCommGroup E]
@@ -107,7 +107,7 @@ theorem multiplicative_separable_necessary (F : ℝ → ℝ) (hF : Differentiabl
   rw [hcomp.fderiv, ContinuousLinearMap.comp_apply]
   have hv : (p.1 • ContinuousLinearMap.snd ℝ ℝ ℝ + p.2 • ContinuousLinearMap.fst ℝ ℝ ℝ)
       (p.1, -p.2) = 0 := by
-    simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply,
+    simp only [_root_.add_apply, _root_.smul_apply,
       ContinuousLinearMap.coe_snd', ContinuousLinearMap.coe_fst', smul_eq_mul]
     ring
   rw [hv, map_zero]

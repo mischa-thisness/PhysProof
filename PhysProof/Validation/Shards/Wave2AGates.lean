@@ -13,7 +13,7 @@ import PhysProof.Physics.CondensedMatter.TriangularLatticeBridge
 import PhysProof.Physics.CondensedMatter.LaughlinFockBridge
 import PhysProof.Validation.CondensedMatter.LaughlinFQHEBridge
 
-/-! Sharded Wave 2A Verification Root — Compile-time kernel, linter, scope-ledger, tag, and zero-sorry gates for the 7 large Wave 2A OAIMath cones (PP-0212..PP-0218). -/
+/-! Sharded Wave 2A Verification Root — Kernel and linter gates for 7 Wave 2A OAIMath cones. -/
 
 set_option linter.style.longLine false
 
@@ -122,6 +122,7 @@ assert_imported_axioms_in_live_inventory
 assert_vendored_axiom_inventory_matches_env
 assert_vendored_openai_pi_exponent_zero_sorry
 assert_shard_zero_native_axioms
+assert_shard_nolint_and_underscore_hyps_confined
 
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene in PhysProof
 #lint only unusedPhysicsHyp in PhysProof

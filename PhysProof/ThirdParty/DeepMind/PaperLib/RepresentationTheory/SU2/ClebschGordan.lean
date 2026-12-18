@@ -196,7 +196,7 @@ theorem characterSpanBasis_apply (d : ℕ) :
     Module.Basis.coe_span_apply]
 
 theorem traceEvalAlgHom_injective : Function.Injective traceEvalAlgHom := by
-  rw [RingHom.injective_iff_ker_eq_bot, RingHom.ker_eq_bot_iff_eq_zero]
+  rw [injective_iff_map_eq_zero]
   intro P hP
   by_contra hP0
   have hroot : ∀ k : ℕ, P.IsRoot ((2 / ((k : ℝ) + 1) : ℝ) : ℂ) := by

@@ -153,17 +153,19 @@ theorem integral_matrixPolynomial (D : Operator H) (hD : spectralRadius ℂ D < 
     (∫ t : CircleSpace, tensorOperator (phi D t)
       (matrixPolynomial B (fourier 1 t)) ∂σ) = polynomialEval D B := by
   have he (t : CircleSpace) : tensorOperator (phi D t)
-      (matrixPolynomial B (fourier 1 t)) =
-        ∑ k : Fin (d + 1), tensorOperator (fourier (k : ℤ) t • phi D t) (B k) := by
-    change tensorCoefficientCLM (phi D t) m (∑ k : Fin (d + 1), (fourier 1 t) ^ (k : ℕ) • B k) = _
+      (matrixPolynomial B (AddCircle.fourier 1 t)) =
+        ∑ k : Fin (d + 1), tensorOperator (AddCircle.fourier (k : ℤ) t • phi D t) (B k) := by
+    change tensorCoefficientCLM (phi D t) m (∑ k : Fin (d + 1), (AddCircle.fourier 1 t) ^ (k : ℕ) • B k) = _
     simp only [map_sum, map_smul, tensorCoefficientCLM_apply, ← tensorOperatorCLM_apply,
       map_smul, fourier_one_pow]
+  change (∫ t : CircleSpace, tensorOperator (phi D t)
+    (matrixPolynomial B (AddCircle.fourier 1 t)) ∂σ) = polynomialEval D B
   simp_rw [he]
   rw [integral_finsetSum]
   · apply Finset.sum_congr rfl
     intro k _
     change (∫ t : CircleSpace, tensorOperatorCLM (B k)
-      (fourier (k : ℤ) t • phi D t) ∂σ) = tensorOperator (D ^ (k : ℕ)) (B k)
+      (AddCircle.fourier (k : ℤ) t • phi D t) ∂σ) = tensorOperator (D ^ (k : ℕ)) (B k)
     rw [(tensorOperatorCLM (H := H) (B k)).integral_comp_comm,
       integral_moment D hD]
     · rfl
@@ -188,7 +190,7 @@ theorem polynomial_bound_spectralRadius_lt_one (D : Operator H) (hN : ‖D‖ �
   rw [← integral_matrixPolynomial D hD B]
   exact norm_integral_tensor_density_le Λ hΛ (integral_phi D hD) F _
     (supNorm_nonneg hb) (fun t => norm_le_supNorm hb (by
-      simpa only [Metric.mem_sphere, dist_zero_right] using norm_fourier 1 t))
+      simpa only [Metric.mem_sphere, dist_zero_right, fourier] using norm_fourier 1 t))
 
 theorem continuous_polynomialEval {m d : ℕ} (B : Fin (d + 1) → Coeff m) :
     Continuous (fun D : Operator H => polynomialEval D B) := by
@@ -210,8 +212,9 @@ theorem radial_tendsto_polynomialEval (D : Operator H)
 
 lemma spectralRadius_lt_one_of_norm_lt_one [Nontrivial H]
     (D : Operator H) (h : ‖D‖ < 1) : spectralRadius ℂ D < 1 := by
-  apply (spectralRadius_le_nnnorm D).trans_lt
-  exact_mod_cast h
+  apply (spectralRadius_le_eNorm ℂ D).trans_lt
+  change (‖D‖₊ : ENNReal) < 1
+  exact ENNReal.coe_lt_one_iff.mpr (by exact_mod_cast h)
 
 theorem polynomial_bound_nontrivial [Nontrivial H] (D : Operator H) (hN : ‖D‖ ≤ 1)
     {m d : ℕ} (B : Fin (d + 1) → Coeff m) :

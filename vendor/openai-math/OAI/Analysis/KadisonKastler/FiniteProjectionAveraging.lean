@@ -3,6 +3,7 @@ module
 public import OAI.Analysis.KadisonKastler.FiniteTraceMatrix
 public import OAI.Analysis.KadisonKastler.TracialMatrixBracketAverage
 public import OAI.Analysis.KadisonKastler.FiniteInnerTransport
+public import Mathlib.Algebra.Order.Star.Projection
 
 @[expose] public section
 

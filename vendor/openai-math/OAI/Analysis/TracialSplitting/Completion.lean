@@ -403,7 +403,7 @@ lemma exists_bounded_selfAdjoint_lift {p : J.Quotient} (hp : IsStarProjection p)
   obtain ⟨v,hv,hvn⟩ := J.quotient_norm_lt_rep p (show (0 : ℝ) < 1 by norm_num)
   refine ⟨realPart v,(realPart v).property,?_,?_⟩
   · exact (realPart.norm_le v).trans
-      (hvn.le.trans (by linarith [hp.norm_le p]))
+      (hvn.le.trans (by linarith [hp.norm_le]))
   · rw [J.quotientMap_realPart, hv]
     exact hp.isSelfAdjoint.coe_realPart
 

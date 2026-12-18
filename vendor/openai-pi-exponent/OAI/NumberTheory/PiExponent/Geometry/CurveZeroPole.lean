@@ -172,7 +172,8 @@ theorem constantCoeff_surjective (F : Type*) [Field F] :
   exact ⟨Polynomial.C x, by simp⟩
 
 instance zeroPrime_isMaximal (F : Type*) [Field F] : (zeroPrime F).IsMaximal :=
-  RingHom.ker_isMaximal_of_surjective Polynomial.constantCoeff (constantCoeff_surjective F)
+  RingHom.ker_isMaximal_of_surjective (f := (Polynomial.constantCoeff : F[X] →+* F))
+    (constantCoeff_surjective F)
 
 def zeroPrimeQuotientEquiv (F : Type*) [Field F] : (F[X] ⧸ zeroPrime F) ≃+* F :=
   RingHom.quotientKerEquivOfSurjective (constantCoeff_surjective F)

@@ -803,9 +803,7 @@ theorem shiftDeriv_tupleConfig_convExp {J X : Type*} [Fintype J] (xs : J → X)
       rw [div_eq_inv_mul]; congr 1
       have hinv : (d.factorial : ℂ)⁻¹ = ((m + d).choose m * m.factorial : ℂ) *
           ((m + d).factorial : ℂ)⁻¹ := by
-        rw [← hch]; field_simp
-        exact (div_self (mul_ne_zero (Nat.cast_ne_zero.mpr (Nat.choose_pos
-          (Nat.le_add_right m d)).ne') (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero m)))).symm
+        rw [← hch, mul_inv, mul_inv_cancel_left₀ (by simpa using h3)]
       exact hinv))
   rw [hser, ← poissonConv_sum_right, Finset.sum_fiberwise_of_maps_to (s := univPartitions J)
     (g := fun P : UnivPartition J ↦ (partitionParts P).card)

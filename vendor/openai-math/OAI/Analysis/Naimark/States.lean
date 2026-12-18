@@ -434,7 +434,7 @@ theorem norm_orthogonalProjection_sum_le (p : ι → A) (hp : ∀ i, IsStarProje
     apply max_le
     · calc
         ‖c i • p i‖ = ‖c i‖ * ‖p i‖ := norm_smul _ _
-        _ ≤ ‖c i‖ * 1 := mul_le_mul_of_nonneg_left ((hp i).norm_le _) (norm_nonneg _)
+        _ ≤ ‖c i‖ * 1 := mul_le_mul_of_nonneg_left (hp i).norm_le (norm_nonneg _)
         _ ≤ C := by simpa using hc i (Finset.mem_insert_self _ _)
     · exact ih (fun j hj => hc j (Finset.mem_insert_of_mem hj))
 
@@ -547,7 +547,7 @@ theorem Peaks.norm_peakDiagonal_partial_le {p : ℕ → A} {f : A →L[ℂ] ℂ}
       b _ C hC (fun i _ => hb i)
   · calc
       ‖c • p n‖ = ‖c‖ * ‖p n‖ := norm_smul _ _
-      _ ≤ ‖c‖ * 1 := mul_le_mul_of_nonneg_left ((hp.1 n).norm_le _) (norm_nonneg _)
+      _ ≤ ‖c‖ * 1 := mul_le_mul_of_nonneg_left (hp.1 n).norm_le (norm_nonneg _)
       _ ≤ C := by simpa using hc
 
 theorem Peaks.tendsto_peakDiagonal {p : ℕ → A} {f : A →L[ℂ] ℂ} (hp : Peaks p f)
@@ -898,7 +898,7 @@ theorem mul_idempotent_compression (f : A →L[ℂ] ℂ) (q : A) (hq : q*q=q)
 
 theorem Peaks.apply_peakAtom_mul {p : ℕ → A} {f : A →L[ℂ] ℂ} (hp : Peaks p f)
     (n : ℕ) (a : A) : f (peakAtom p n * a) = 0 := by
-  have hc := state_compression f hp.2.2.1 (p (n+1)) ((hp.1 _).norm_le _)
+  have hc := state_compression f hp.2.2.1 (p (n+1)) (hp.1 _).norm_le
     (hp.1 _).isSelfAdjoint (hp.2.2.2.1 _) (peakAtom p n*a)
   have hmul : p (n+1)*peakAtom p n=0 := by
     have h := congrArg star (hp.peakAtom_mul_peak (Nat.lt_succ_self n))
@@ -1020,7 +1020,7 @@ def projectionScalarHom (q : A) (hq : IsStarProjection q) : ℂ →⋆ₙₐ[ℂ
 def projectionFunctionalCP (f : A →ₚ[ℂ] ℂ) (q : A) (hq : IsStarProjection q) : A →CP A where
   toLinearMap := (projectionScalarHom q hq : ℂ →ₗ[ℂ] A).comp f.toLinearMap
   map_cstarMatrix_nonneg' k M hM := by
-    have h := (projectionScalarHom q hq : ℂ →CP A).map_cstarMatrix_nonneg (M.map f)
+    have h := (CompletelyPositiveMap.ofClass (projectionScalarHom q hq)).map_cstarMatrix_nonneg (M.map f)
       (positiveFunctional_matrix_nonneg f M hM)
     exact h
 
@@ -1164,7 +1164,7 @@ theorem exists_supported_norming_state (f : A →L[ℂ] ℂ) (hf : IsState f)
     rw [star_mul, star_mul, hp.isSelfAdjoint.star_eq, ha.star_eq, mul_assoc]
   by_cases hz : b = 0
   · refine ⟨f, hf, hfp, ?_⟩
-    rw [← state_compression f hf p (hp.norm_le _) hp.isSelfAdjoint hfp a]
+    rw [← state_compression f hf p hp.norm_le hp.isSelfAdjoint hfp a]
     change ‖f b‖ = ‖b‖
     simp only [hz, map_zero, norm_zero]
   · let : IsStarNormal b := hb.isStarNormal
@@ -1177,12 +1177,12 @@ theorem exists_supported_norming_state (f : A →L[ℂ] ℂ) (hf : IsState f)
     rw [hpb, hgn] at hbound
     have hpos : 0 < ‖b‖ := norm_pos_iff.mpr hz
     have hle : (g p).re ≤ 1 := (Complex.re_le_norm _).trans
-      ((state_norm_apply_le g hg p).trans (hp.norm_le _))
+      ((state_norm_apply_le g hg p).trans hp.norm_le)
     have heqr : (g p).re = 1 := by nlinarith
     have hgp : g p = 1 := by
       rw [state_projection_real g hg p hp, heqr, Complex.ofReal_one]
     refine ⟨g, hg, hgp, ?_⟩
-    rw [← state_compression g hg p (hp.norm_le _) hp.isSelfAdjoint hgp a]
+    rw [← state_compression g hg p hp.norm_le hp.isSelfAdjoint hgp a]
     exact hgn
 
 theorem Peaks.excision_selfAdjoint {p : ℕ → A} {f : A →L[ℂ] ℂ} (hp : Peaks p f)

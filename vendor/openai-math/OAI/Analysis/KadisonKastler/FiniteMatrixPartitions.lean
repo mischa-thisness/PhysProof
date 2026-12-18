@@ -67,7 +67,7 @@ theorem finiteBlockProjection_isProjection (n j : ℕ) (s : Finset (Fin (j + 1))
 
 theorem finiteBlockProjection_norm_le (n j : ℕ) [NeZero n]
     (s : Finset (Fin (j + 1))) : ‖finiteBlockProjection n j s‖ ≤ 1 :=
-  IsStarProjection.norm_le _ (finiteBlockProjection_isProjection n j s)
+  (finiteBlockProjection_isProjection n j s).norm_le
 
 theorem finiteBlockProjection_mul_of_disjoint (n j : ℕ)
     (s t : Finset (Fin (j + 1))) (hst : Disjoint s t) :

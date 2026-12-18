@@ -138,6 +138,8 @@ theorem memLp_smul_of_mem_adjoint_domain {φ : α → ℂ} (hφ : Measurable φ)
     have hxn_lt_top : eLpNorm xn 2 μ ≠ ∞ := (Lp.memLp xn).eLpNorm_lt_top.ne
     rw [heLp_eq, ENNReal.le_ofReal_iff_toReal_le hxn_lt_top hC0.le, ← Lp.norm_def]
     exact hnorm_le
+  change inhmgELpNorm f 2 μ < ∞
+  rw [inhmgELpNorm_eq_eLpNorm (by norm_num : (1 : ℝ≥0∞) ≤ 2)]
   exact lt_of_le_of_lt
     (eLpNorm_le_of_eLpNorm_indicator_le hSmeas hSmono hScover hfmeas hbound)
     ENNReal.ofReal_lt_top

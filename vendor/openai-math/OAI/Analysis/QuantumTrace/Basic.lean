@@ -764,7 +764,7 @@ theorem entropy_small_mass_bound {n : ℕ} (p : (Fin n → ℕ) → ℝ)
 open Filter Topology
 open scoped Classical
 variable {ι : Type*}
-abbrev SequenceHilbert (ι : Type*) : Type _ := ↥(lp (fun _ : ι => ℂ) 2)
+abbrev SequenceHilbert (ι : Type*) : Type _ := lp (fun _ : ι => ℂ) 2
 
 def diagonalMap (a : ι → ℂ) (ha : ∃ C : ℝ, ∀ i, ‖a i‖ ≤ C) :
     SequenceHilbert ι →L[ℂ] SequenceHilbert ι := by
@@ -781,9 +781,9 @@ def diagonalMap (a : ι → ℂ) (ha : ∃ C : ℝ, ∀ i, ‖a i‖ ≤ C) :
   refine f.mkContinuous C (fun x => ?_)
   have h := lp.norm_mono (show (2 : ℝ≥0∞) ≠ 0 by norm_num)
     (x := f x) (y := (C : ℂ) • x) (fun i => by
-      simp only [f, LinearMap.coe_mk, AddHom.coe_mk, lp.coeFn_smul, Pi.smul_apply,
+      simp only [f, LinearMap.coe_mk, AddHom.coe_mk, lp.coe_mk, smul_apply,
         smul_eq_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hC]
-      exact mul_le_mul_of_nonneg_right (hab i) (norm_nonneg _))
+      exact mul_le_mul_of_nonneg_right (hab i) (norm_nonneg (x i)))
   simpa only [norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hC] using h
 
 @[simp] theorem diagonalMap_apply (a : ι → ℂ) (ha : ∃ C : ℝ, ∀ i, ‖a i‖ ≤ C)
@@ -1282,7 +1282,7 @@ theorem summable_exp_number (n : ℕ) {t : ℝ} (ht : 0 < t) :
       linarith
     apply (summable_geometric_of_norm_lt_one hh).congr
     intro m
-    simpa only [w, mul_comm] using (Real.exp_nat_mul (-t) m).symm
+    simpa only [w, mul_comm] using (Real.exp_natCast_mul m (-t)).symm
   have hn : (∑' m, ENNReal.ofReal (w m)) ≠ ⊤ := by
     rw [← ENNReal.ofReal_tsum_of_nonneg (fun m => Real.exp_nonneg _) hw]
     exact ENNReal.ofReal_ne_top
@@ -1842,7 +1842,7 @@ theorem weighted_spectral_vectors (b : HilbertBasis J ℂ (SequenceHilbert ι))
   let y : J → SequenceHilbert ι := fun j => ⟨_, hmem j⟩
   have hy (j : J) : HasSum (fun i => f (i,j)) (‖y j‖^2) := by
     have hh := sequence_hasSum_norm_sq (y j)
-    simpa only [y, hnorm] using hh
+    simpa only [y, lp.coe_mk, hnorm] using hh
   refine ⟨y, fun _ _ => rfl, ?_, ?_⟩
   · have hh : Summable (fun j => ∑' i, f (i,j)) := hf.prod_symm.prod
     simpa only [(hy _).tsum_eq] using hh

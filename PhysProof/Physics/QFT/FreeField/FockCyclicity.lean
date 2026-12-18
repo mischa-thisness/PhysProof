@@ -76,29 +76,36 @@ theorem pureFock_mem_finiteParticle (n : ℕ) (v : Fin n → h) :
 
 theorem creation_single (f : h) (n : ℕ) (v : BosonNParticleSpace h n) :
     creation h f (lp.single 2 n v) = lp.single 2 (n + 1) (creationH h f n v) := by
-  apply Subtype.ext
+  apply lp.ext
   funext k
   cases k with
   | zero =>
+    show (creation h f (lp.single 2 n v)).1 0 = (lp.single 2 (n + 1) (creationH h f n v)).1 0
     exact (creation_sector0 h f (lp.single 2 n v : BoseFockSpace h)).trans
       (lp.single_apply_ne 2 (n + 1) _ (by omega)).symm
   | succ k =>
+    show (creation h f (lp.single 2 n v)).1 (k + 1) = (lp.single 2 (n + 1) (creationH h f n v)).1 (k + 1)
     rw [DomainEscaper.creation_coe_succ f _ (single_mem_finiteParticle h n v) k]
     by_cases hk : k = n
     · subst k
+      change creationH h f n ((lp.single 2 n v : BoseFockSpace h) n) = (lp.single 2 (n + 1) (creationH h f n v) : BoseFockSpace h) (n + 1)
       simp [lp.single_apply]
-    · rw [lp.single_apply_ne 2 n v hk, map_zero]
+    · change creationH h f k ((lp.single 2 n v : BoseFockSpace h) k) = (lp.single 2 (n + 1) (creationH h f n v) : BoseFockSpace h) (k + 1)
+      rw [lp.single_apply_ne 2 n v hk, map_zero]
       exact (lp.single_apply_ne 2 (n + 1) _ (by omega)).symm
 
 theorem annihilation_single_succ (f : h) (n : ℕ) (v : BosonNParticleSpace h (n + 1)) :
     annihilation h f (lp.single 2 (n + 1) v) = lp.single 2 n (annihilationH h f n v) := by
-  apply Subtype.ext
+  apply lp.ext
   funext k
+  show (annihilation h f (lp.single 2 (n + 1) v)).1 k = (lp.single 2 n (annihilationH h f n v)).1 k
   rw [DomainEscaper.annihilation_coe f _ (single_mem_finiteParticle h (n + 1) v) k]
   by_cases hk : k = n
   · subst k
+    change annihilationH h f n ((lp.single 2 (n + 1) v : BoseFockSpace h) (n + 1)) = (lp.single 2 n (annihilationH h f n v) : BoseFockSpace h) n
     simp [lp.single_apply]
-  · rw [lp.single_apply_ne 2 (n + 1) v (by omega), map_zero]
+  · change annihilationH h f k ((lp.single 2 (n + 1) v : BoseFockSpace h) (k + 1)) = (lp.single 2 n (annihilationH h f n v) : BoseFockSpace h) k
+    rw [lp.single_apply_ne 2 (n + 1) v (by omega), map_zero]
     exact (lp.single_apply_ne 2 n _ hk).symm
 
 theorem creation_pureFock (f : h) (n : ℕ) (v : Fin n → h) :

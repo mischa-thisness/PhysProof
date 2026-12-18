@@ -142,8 +142,8 @@ private theorem norm_projection_sub_smul_one_le (E : H →L[ℂ] H)
       rw [norm_smul, norm_smul, Complex.norm_real, Complex.norm_real,
         Real.norm_of_nonneg (sub_nonneg.mpr ht1), Real.norm_of_nonneg ht0]
     _ ≤ (1 - t) * 1 + t * 1 := add_le_add
-      (mul_le_mul_of_nonneg_left (IsStarProjection.norm_le _ hE) (sub_nonneg.mpr ht1))
-      (mul_le_mul_of_nonneg_left (IsStarProjection.norm_le _ hE.one_sub) ht0)
+      (mul_le_mul_of_nonneg_left hE.norm_le (sub_nonneg.mpr ht1))
+      (mul_le_mul_of_nonneg_left hE.one_sub.norm_le ht0)
     _ = 1 := by ring
 
 theorem norm_centered_le (i : ι) (a : α) : ‖M.centered i a‖ ≤ 1 := by
@@ -153,7 +153,7 @@ theorem norm_centered_le (i : ι) (a : α) : ‖M.centered i a‖ ≤ 1 := by
   simpa only [centered, Complex.ofReal_inv, Complex.ofReal_natCast] using h
 
 theorem norm_D_le (i : ι) (a : α) : ‖M.D i a‖ ≤ 1 := by
-  have hP : ‖M.P i‖ ≤ 1 := IsStarProjection.norm_le _ (M.P_projection i)
+  have hP : ‖M.P i‖ ≤ 1 := (M.P_projection i).norm_le
   unfold D
   calc
     _ ≤ (‖M.P i‖ * ‖M.centered i a‖) * ‖M.P i‖ :=

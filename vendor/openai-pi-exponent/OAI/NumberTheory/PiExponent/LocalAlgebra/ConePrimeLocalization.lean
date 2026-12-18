@@ -72,12 +72,11 @@ theorem affineLocalToConeLocal_flat :
   let := affineLocalConeAlgebra k σ P
   let e : Localization.AtPrime (conePrime k σ P) ≃ₐ[Localization.AtPrime P]
       Localization.AtPrime (laurentPrime (AffineRing k σ) P) :=
-    { conePrimeLocalizationEquiv k σ P with
-      commutes' := by
-        intro a
-        change conePrimeLocalizationEquiv k σ P
-          ((conePrimeLocalizationEquiv k σ P).symm (algebraMap _ _ a)) = _
-        exact (conePrimeLocalizationEquiv k σ P).apply_symm_apply _ }
+    AlgEquiv.ofRingEquiv (e := conePrimeLocalizationEquiv k σ P) (by
+      intro a
+      change conePrimeLocalizationEquiv k σ P
+        ((conePrimeLocalizationEquiv k σ P).symm (algebraMap _ _ a)) = _
+      exact (conePrimeLocalizationEquiv k σ P).apply_symm_apply _)
   exact Module.Flat.of_linearEquiv e.toLinearEquiv
 
 theorem coneLocal_quotient_length

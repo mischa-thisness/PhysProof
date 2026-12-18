@@ -2,6 +2,7 @@ name = "PhysProof"
 version = "0.1.0"
 keywords = ["math"]
 defaultTargets = ["PhysProof"]
+allowNonModules = true
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
@@ -14,23 +15,23 @@ maxHeartbeats = 500000
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.36.0"
+rev = "v4.37.0"
 
 [[require]]
 name = "TauCeti"
 git = "https://github.com/TauCetiProject/TauCeti"
-rev = "v4.36.0"
+rev = "5eceea9073037a033fd61c84f586d182422eb7f2"
 
 [[require]]
 name = "PhysProofISA"
 git = "https://github.com/mischa-thisness/physproof-system"
-rev = "1a09ef11a3e9fadef964d8262aa7d0d7e6785e30"
+rev = "ec806279f22f3a1ca8af56ef614684163ac6da43"
 subDir = "isa"
 
 [[require]]
 name = "PhysProofSoC"
 git = "https://github.com/mischa-thisness/physproof-system"
-rev = "1a09ef11a3e9fadef964d8262aa7d0d7e6785e30"
+rev = "ec806279f22f3a1ca8af56ef614684163ac6da43"
 subDir = "silicon"
 
 # Vendored 41-file pure Apache-2.0 zero-MIT transitive slice of alejandro-soto-franco/EllipticPDE

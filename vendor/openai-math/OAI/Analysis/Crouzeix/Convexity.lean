@@ -114,7 +114,7 @@ theorem convex_numericalRange (A : Operator H) : Convex ℝ (numericalRange A) :
   let B : Operator H := (b - a)⁻¹ • (A - a • 1)
   have hform (v : H) (hv : ‖v‖ = 1) :
       ⟪v, B v⟫_ℂ = (b - a)⁻¹ * (⟪v, A v⟫_ℂ - a) := by
-    simp [B, inner_self_eq_norm_sq_to_K, hv]
+    simp [B, inner_smul_right, inner_sub_right, inner_self_eq_norm_sq_to_K, hv]
   have hBx : ⟪x, B x⟫_ℂ = 0 := by rw [hform x hx, hAx, sub_self, mul_zero]
   have hBy : ⟪y, B y⟫_ℂ = 1 := by rw [hform y hy, hAy, inv_mul_cancel₀ hba]
   obtain ⟨w, hw, hwB⟩ := unit_interval_of_quadratic_endpoints B x y hx hy hBx hBy

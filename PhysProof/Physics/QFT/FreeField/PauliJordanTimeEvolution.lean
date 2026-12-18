@@ -29,7 +29,7 @@ def timeMultiplier (m : ℝ) (hm : 0 < m) :
     (g : SchwartzMap Momentum ℂ) (p : Momentum) :
     timeMultiplier m hm g p =
       (2 * (Real.pi : ℂ) * Complex.I) * (onShellEnergy m hm p : ℂ) * g p := by
-  simp only [timeMultiplier, ContinuousLinearMap.smul_apply, SchwartzMap.smul_apply,
+  simp only [timeMultiplier, _root_.smul_apply, SchwartzMap.smul_apply,
     energyMultiplier_apply, smul_eq_mul, mul_assoc]
 
 theorem energy_norm_mul_integrable (m : ℝ) (hm : 0 < m)
@@ -152,8 +152,8 @@ theorem timeMultiplier_twice_spatialInverseFourier (m : ℝ) (hm : 0 < m)
     simp only [Real.norm_eq_abs, sq_abs]
   have hdisp := onShellEnergy_sq m hm p
   rw [hnorm, Fin.sum_univ_three] at hdisp
-  simp only [timeMultiplier_apply, spatialGenerator, ContinuousLinearMap.sub_apply,
-    ContinuousLinearMap.smul_apply, ContinuousLinearMap.id_apply, map_sub, map_smul,
+  simp only [timeMultiplier_apply, spatialGenerator, _root_.sub_apply,
+    _root_.smul_apply, ContinuousLinearMap.id_apply, map_sub, map_smul,
     spatialLaplacian_eq_sum, Fin.sum_univ_three, map_add, SchwartzMap.sub_apply,
     SchwartzMap.add_apply, SchwartzMap.smul_apply, spatialInverseFourier_coordinateDeriv,
     Complex.real_smul]

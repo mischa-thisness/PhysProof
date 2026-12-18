@@ -18,8 +18,8 @@ open MeasureTheory ProbabilityTheory Real Complex
 open scoped ENNReal ComplexConjugate
 namespace HardSphere.FreeFourier
 lemma argument_add (L : ℝ) (n : ℤ) (x y : AddCircle L) :
-    fourier n (x+y) = fourier n x * fourier n y := by
-  simp only [fourier_apply, smul_add, AddCircle.toCircle_add, Circle.coe_mul]
+    AddCircle.fourier n (x+y) = AddCircle.fourier n x * AddCircle.fourier n y := by
+  simp only [AddCircle.fourier_apply, smul_add, AddCircle.toCircle_add, Circle.coe_mul]
 
 lemma gaussian_character (L : ℝ) (n : ℤ) (t : ℝ) (ht : 0 ≤ t) :
     (∫ x : ℝ, fourier n ((Real.sqrt (2*t) * x : ℝ) : AddCircle L)
@@ -28,7 +28,8 @@ lemma gaussian_character (L : ℝ) (n : ℤ) (t : ℝ) (ht : 0 ≤ t) :
   rw [charFun_apply_real] at h
   have he (x : ℝ) : fourier n ((Real.sqrt (2*t)*x : ℝ) : AddCircle L) =
       Complex.exp (((2*Real.pi*n/L)*Real.sqrt (2*t)*x : ℝ) * Complex.I) := by
-    rw [fourier_coe_apply]
+    change AddCircle.fourier n ((Real.sqrt (2 * t) * x : ℝ) : AddCircle L) = _
+    rw [AddCircle.fourier_coe_apply]
     push_cast
     congr 1
     ring
@@ -52,12 +53,12 @@ open scoped ComplexConjugate
 
 def configurationCharacter (N : ℕ) (L : Length) (k : Direction N → ℤ) :
     C(Configuration N L, ℂ) where
-  toFun X := ∏ p : Direction N, fourier (k p) (X p.1 p.2)
+  toFun X := ∏ p : Direction N, AddCircle.fourier (k p) (X p.1 p.2)
   continuous_toFun := by fun_prop
 
 lemma configurationCharacter_norm (N : ℕ) (L : Length) (k : Direction N → ℤ)
     (X : Configuration N L) : ‖configurationCharacter N L k X‖ = 1 := by
-  simp only [configurationCharacter, ContinuousMap.coe_mk, norm_prod, fourier_apply,
+  simp only [configurationCharacter, ContinuousMap.coe_mk, norm_prod, AddCircle.fourier_apply,
     Circle.norm_coe, Finset.prod_const_one]
 
 lemma configurationCharacter_add_argument (N : ℕ) (L : Length) (k : Direction N → ℤ)
@@ -71,9 +72,9 @@ lemma wiener_endpoint_law : HasLaw (fun w : C(Time,ℝ) ↦ w 1) (gaussianReal 0
   simpa using wiener_projection_law (ι := Unit) (fun _ ↦ (1:ℝ)) (fun _ ↦ (1:Time))
 
 lemma wiener_character (L : Length) (n : ℤ) (t : ℝ) (ht : 0 ≤ t) :
-    (∫ w : C(Time,ℝ), fourier n ((Real.sqrt (2*t)*w 1 : ℝ) : AddCircle L.val) ∂wiener) =
+    (∫ w : C(Time,ℝ), AddCircle.fourier n ((Real.sqrt (2*t)*w 1 : ℝ) : AddCircle L.val) ∂wiener) =
       (Real.exp (-t*(2*Real.pi*n/L.val)^2) : ℂ) := by
-  have hcont : Continuous (fun x : ℝ ↦ fourier n ((Real.sqrt (2*t)*x : ℝ) : AddCircle L.val)) := by
+  have hcont : Continuous (fun x : ℝ ↦ AddCircle.fourier n ((Real.sqrt (2*t)*x : ℝ) : AddCircle L.val)) := by
     fun_prop
   exact (wiener_endpoint_law.integral_comp hcont.aestronglyMeasurable).trans
     (FreeFourier.gaussian_character L.val n t ht)
@@ -91,14 +92,14 @@ lemma freeTrajectory_character_integral (N : ℕ) (L : Length) (k : Direction N 
   have hpoint (w : CoordinatePaths N) :
       configurationCharacter N L k (freeTrajectory N L t w X 1) =
         configurationCharacter N L k X *
-          ∏ p : Direction N, fourier (k p) ((Real.sqrt (2*t)*w p 1 : ℝ) : AddCircle L.val) := by
+          ∏ p : Direction N, AddCircle.fourier (k p) ((Real.sqrt (2*t)*w p 1 : ℝ) : AddCircle L.val) := by
     simp only [configurationCharacter, freeTrajectory, ContinuousMap.coe_mk,
       FreeFourier.argument_add, Finset.prod_mul_distrib]
   simp_rw [hpoint]
   rw [integral_const_mul]
   congr 1
   rw [coordinateWiener, integral_fintype_prod_eq_prod
-    (fun p (w : C(Time,ℝ)) ↦ fourier (k p) ((Real.sqrt (2*t)*w 1 : ℝ) : AddCircle L.val))]
+    (fun p (w : C(Time,ℝ)) ↦ AddCircle.fourier (k p) ((Real.sqrt (2*t)*w 1 : ℝ) : AddCircle L.val))]
   simp_rw [wiener_character L _ t ht]
   rw [← Complex.ofReal_prod, ← Real.exp_sum]
   congr 2
@@ -112,30 +113,30 @@ open Submodule Algebra
 lemma configurationCharacter_neg (N : ℕ) (L : Length) (k : Direction N → ℤ)
     (X : Configuration N L) :
     configurationCharacter N L (-k) X = conj (configurationCharacter N L k X) := by
-  simp only [configurationCharacter, Pi.neg_apply, fourier_neg, ContinuousMap.coe_mk, map_prod]
+  simp only [configurationCharacter, Pi.neg_apply, AddCircle.fourier_neg, ContinuousMap.coe_mk, map_prod]
 
 lemma configurationCharacter_add (N : ℕ) (L : Length) (k l : Direction N → ℤ)
     (X : Configuration N L) :
     configurationCharacter N L (k+l) X =
       configurationCharacter N L k X * configurationCharacter N L l X := by
-  simp only [configurationCharacter, Pi.add_apply, fourier_add, ContinuousMap.coe_mk,
+  simp only [configurationCharacter, Pi.add_apply, AddCircle.fourier_add, ContinuousMap.coe_mk,
     Finset.prod_mul_distrib]
 
 lemma configurationCharacter_zero (N : ℕ) (L : Length) :
     configurationCharacter N L (0 : Direction N → ℤ) = 1 := by
   ext X
-  simp only [configurationCharacter, Pi.zero_apply, fourier_zero, Finset.prod_const_one,
+  simp only [configurationCharacter, Pi.zero_apply, AddCircle.fourier_zero, Finset.prod_const_one,
     ContinuousMap.coe_mk, ContinuousMap.one_apply]
 
 lemma configurationCharacter_single (N : ℕ) (L : Length) (p : Direction N)
     (X : Configuration N L) :
     configurationCharacter N L (Pi.single p 1) X = fourier 1 (X p.1 p.2) := by
   classical
-  change (∏ q : Direction N, fourier ((Pi.single p 1 : Direction N → ℤ) q) (X q.1 q.2)) = _
+  change (∏ q : Direction N, AddCircle.fourier ((Pi.single p 1 : Direction N → ℤ) q) (X q.1 q.2)) = AddCircle.fourier 1 (X p.1 p.2)
   rw [Finset.prod_eq_single p]
   · simp
   · intro q _ hqp
-    simp only [Pi.single_eq_of_ne hqp, fourier_zero]
+    simp only [Pi.single_eq_of_ne hqp, AddCircle.fourier_zero]
   · simp
 
 def characterAlgebra (N : ℕ) (L : Length) : StarSubalgebra ℂ C(Configuration N L, ℂ) where
@@ -167,7 +168,9 @@ lemma characterAlgebra_separates (N : ℕ) (L : Length) :
   refine ⟨_, ⟨configurationCharacter N L (Pi.single (i,j) 1),
     subset_adjoin ⟨Pi.single (i,j) 1,rfl⟩,rfl⟩, ?_⟩
   dsimp only
-  rw [configurationCharacter_single, configurationCharacter_single, fourier_one, fourier_one]
+  rw [configurationCharacter_single, configurationCharacter_single]
+  change AddCircle.fourier 1 (X (i, j).1 (i, j).2) ≠ AddCircle.fourier 1 (Y (i, j).1 (i, j).2)
+  rw [AddCircle.fourier_one, AddCircle.fourier_one]
   exact fun h ↦ hj (AddCircle.injective_toCircle L.property.ne' (Circle.coe_injective h))
 
 lemma character_span_dense (N : ℕ) (L : Length) :

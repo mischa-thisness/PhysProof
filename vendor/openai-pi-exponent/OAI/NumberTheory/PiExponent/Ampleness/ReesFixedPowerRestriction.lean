@@ -24,8 +24,7 @@ theorem pieceEquiv_restriction {s t : Finset J} {p r : J} (hp : p ∈ s) (hr : r
   rw [coordinate_pieceEquiv, ReesProductRestriction.chartPowerMap_restriction I a hp hr hst n]
   change ReesProductRestriction.chartRestriction I a hst
     (ReesProductPower.chartPowerMap I a hp n z).val = _
-  simp only [restriction, RingHom.comp_apply, RingEquiv.toRingHom_eq_coe,
-    RingEquiv.coe_toRingHom, RingEquiv.apply_symm_apply]
+  simp only [restriction, RingHom.comp_apply, RingEquiv.coe_toRingHom, RingEquiv.apply_symm_apply]
   rw [coordinate_pieceEquiv]
 
 end

@@ -60,7 +60,7 @@ theorem dist_dyadicTime_succ (n k : ℕ) :
 theorem nndist_dyadicTime_succ (n k : ℕ) :
     nndist (dyadicTime (n, k + 1)) (dyadicTime (n, k)) = (1 / 2 : ℝ≥0)^n := by
   apply NNReal.coe_injective
-  simpa only [coe_nndist, NNReal.coe_pow, NNReal.coe_div, NNReal.coe_one,
+  simpa only [NNDist.nndist, coe_nnDist, NNReal.coe_pow, NNReal.coe_div, NNReal.coe_one,
     NNReal.coe_ofNat] using dist_dyadicTime_succ n k
 
 theorem dyadic_increment_fourth_moment {Ω : Type u_1} [MeasurableSpace Ω]

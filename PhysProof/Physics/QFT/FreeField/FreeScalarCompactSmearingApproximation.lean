@@ -28,13 +28,19 @@ theorem continuous_shellSchwartz (m : ℝ) (hm : 0 < m) :
 theorem massShellRestriction_eq_toLp (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) :
     massShellRestriction m hm f =
       (massShellRestrictionSchwartz m hm f).toLp 2 (massShellMeasure m hm) := by
+  rw [SchwartzMap.toLp_of_ne_zero _ (by norm_num)]
   apply MemLp.toLp_congr
   exact EventuallyEq.of_eq (funext (massShellRestrictionSchwartz_eq m hm f)).symm
 
 theorem continuous_massShellRestriction (m : ℝ) (hm : 0 < m) :
     Continuous (massShellRestriction m hm) := by
-  simpa only [massShellRestriction_eq_toLp] using!
-    SchwartzMap.continuous_toLp.comp (continuous_shellSchwartz m hm)
+  have hfn : massShellRestriction m hm =
+      (fun g : SchwartzMap (EuclideanSpace ℝ (Fin 3)) ℂ => g.toLp 2 (massShellMeasure m hm)) ∘
+        massShellRestrictionSchwartz m hm :=
+    funext (massShellRestriction_eq_toLp m hm)
+  rw [hfn]
+  exact (SchwartzMap.continuous_toLp (p := 2) (μ := massShellMeasure m hm)).comp
+    (continuous_shellSchwartz m hm)
 
 theorem massShellRestriction_tendsto_cutoff (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) :
     Tendsto (fun n => massShellRestriction m hm (cutoff n f)) atTop
@@ -117,7 +123,7 @@ theorem word_norm_apply (m : ℝ) (hm : 0 < m) (fs : List (SchwartzSpace4 × ℝ
 theorem word_star_norm_apply (m : ℝ) (hm : 0 < m) (fs : List (SchwartzSpace4 × ℝ))
     (Ψ : ScalarFockSpace m hm) : ‖star (word m hm fs) Ψ‖ = ‖Ψ‖ := by
   induction fs generalizing Ψ with
-  | nil => simp only [word, star_one, ContinuousLinearMap.one_apply]
+  | nil => simp only [word, star_one, _root_.one_apply_eq_self]
   | cons p fs ih =>
     rw [word, star_mul, generator_star]
     change ‖star (word m hm fs) (generator m hm p.1 (-p.2) Ψ)‖ = _
@@ -179,7 +185,7 @@ theorem word_tendsto_cutoff_pair (m : ℝ) (hm : 0 < m) (fs : List (SchwartzSpac
         (fun n v => generator_norm_apply m hm _ _ v) (ih.1 Ψ)
     · intro Ψ
       simp only [cutoffLetters, List.map_cons, word, star_mul,
-        ContinuousLinearMap.mul_apply, generator_star]
+        _root_.mul_apply_eq_comp, generator_star]
       exact tendsto_apply_isometries
         (fun n => star (word m hm (cutoffLetters n fs))) (star (word m hm fs))
         ih.2 (fun n v => word_star_norm_apply m hm _ v)

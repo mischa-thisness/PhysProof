@@ -116,7 +116,7 @@ def driftPrimitive {I : Type u_12} (b : (ℝ≥0 × (I → ℝ)) → I → ℝ)
     (y : I → Path) (i : I) : Path :=
   ⟨fun t => ∫ s in (0 : ℝ)..(t : ℝ), driftIntegrand b y i s,
     (intervalIntegral.continuous_primitive
-      (intervalIntegrable_driftIntegrand hb C hbound y i) 0).comp continuous_subtype_val⟩
+      (intervalIntegrable_driftIntegrand hb C hbound y i) 0).comp NNReal.continuous_coe⟩
 
 theorem measurable_driftPrimitive {I : Type u_13}
     {b : (ℝ≥0 × (I → ℝ)) → I → ℝ} (hb : Measurable b)

@@ -944,7 +944,7 @@ theorem CriticalEvenOffspring.codeWalk_CLT (p : CriticalEvenOffspring)
       (𝓝 (∫ ω,F (vervaat (bridgePath B ω)) ∂P)) := by
   have hc := p.iidVervaat_CLT hB
   have hh := ProbabilityMeasure.tendsto_iff_forall_integral_tendsto.mp hc.tendsto F
-  simp only [ProbabilityMeasure.coe_mk] at hh
+  simp only [Measure.coe_toProbabilityMeasure] at hh
   have hn (n : ℕ) :
       (∫ f,F f ∂(p.iidBridgeLaw n).map (fun d => vervaat (p.iidWalk (2*n+1) d)))=
         ∑ d : Code (2*n+1), (codeWeight p d/codePartition p (2*n+1))*F (walkPolygon p.sigma d.val) := by

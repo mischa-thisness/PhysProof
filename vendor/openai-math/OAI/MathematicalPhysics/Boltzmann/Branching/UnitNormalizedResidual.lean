@@ -35,7 +35,7 @@ theorem unitNormalized_residual_L1
   have hm n : AEStronglyMeasurable (fun x => e n x/(1+u n x)) μ :=
     ((hem n).div (measurable_const.add (hum n))).aestronglyMeasurable
   have h := tendsto_Lp_finite_of_tendstoInMeasure (by norm_num) (by norm_num)
-    hm (hui.memLp_of_tendstoInMeasure hd) hui.1 hd
+    hm (hui.memLp_of_tendstoInMeasure hd one_ne_zero) hui.1 hd
   apply h.congr'
   exact Eventually.of_forall (fun n => eLpNorm_congr_ae (ae_of_all _ (fun _ => sub_zero _)))
 

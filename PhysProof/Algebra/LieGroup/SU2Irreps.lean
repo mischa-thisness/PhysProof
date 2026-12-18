@@ -2,7 +2,7 @@ import PhysProof.Linter
 import PhysProof.Algebra.LieGroup.Representations
 import PhysProof.Algebra.LieGroup.SU2PolynomialUnitaryClebschGordan
 import Mathlib.Data.Nat.Choose.Basic
-import Mathlib.Data.Real.Sqrt
+import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 

@@ -142,7 +142,7 @@ theorem TightCapFamily.weak_each_time
   have hfm n := torusPhysical_measurable (F.approximation (φ n)).solution.measurable_value q
   have hrm n : Measurable (r n) := CollisionCompactness.collisionSource_measurable (hfm n) _
   have hri n : Integrable (r n) ((AnnularEnvelope.timePositionVolume F.time).prod volume) :=
-    memLp_one_iff_integrable.mp (F.toCompactCapFamily.source_ui.memLp (φ n))
+    memLp_one_iff_integrable.mp (F.toCompactCapFamily.source_ui.memLp one_ne_zero (φ n))
   have ha := (F.toCompactCapFamily.initial_weak_limit hs₀ hsmax hη hηmax hK hγ hd₀
     (by linarith : 0 ≤ q) hq₂).comp hφ.tendsto_atTop
   have hai n : Integrable (a n) := periodicInitial_integrable hs₀ hsmax hη hηmax hK hγ hd₀
@@ -245,7 +245,7 @@ theorem TightCapFamily.entropy_mild_limit_of_convergence
   have hpairt := hpair.restrict_time ht.2
   have hpint n : Integrable (CollisionCompactness.pairDensity (f n))
       ((AnnularEnvelope.timePositionVolume t).prod volume) :=
-    (memLp_one_iff_integrable.mp (F.pairs_ui.memLp (φ n))).mono_measure
+    (memLp_one_iff_integrable.mp (F.pairs_ui.memLp one_ne_zero (φ n))).mono_measure
       (Measure.prod_mono (timePositionVolume_mono ht.2) le_rfl)
   have hb : Tendsto (fun n => (φ n:ℝ)+1) atTop atTop :=
     tendsto_atTop_mono (fun n => by linarith : ∀ n, (φ n:ℝ) ≤ (φ n:ℝ)+1)

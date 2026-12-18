@@ -297,8 +297,9 @@ theorem rates_integrable_of_uniformIntegrable {μ : Measure X} [SFinite μ]
       (μ.prod (volume : Measure (Velocity × Velocity)))) (n : ℕ) :
     Integrable (preRate (f n)) ((μ.prod (volume : Measure (Velocity × Velocity))).prod sphereArea) ∧
     Integrable (postRate (f n)) ((μ.prod (volume : Measure (Velocity × Velocity))).prod sphereArea) := by
-  have hm : MemLp (pairDensity (f n)) 1 (μ.prod (volume : Measure (Velocity × Velocity))) :=
-    (le_iSup (fun k => eLpNorm (pairDensity (f k)) 1 (μ.prod (volume : Measure (Velocity × Velocity)))) n).trans_lt hUI.2
+  have hm : MemLp (pairDensity (f n)) 1 (μ.prod (volume : Measure (Velocity × Velocity))) := by
+    rw [MemLp, inhmgELpNorm_eq_eLpNorm le_rfl]
+    exact (le_iSup (fun k => eLpNorm (pairDensity (f k)) 1 (μ.prod (volume : Measure (Velocity × Velocity)))) n).trans_lt hUI.2
   have hi := memLp_one_iff_integrable.mp hm
   exact ⟨preRate_integrable (hfm n) (hf n) hi,postRate_integrable (hfm n) (hf n) hi⟩
 

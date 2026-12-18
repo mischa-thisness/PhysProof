@@ -39,8 +39,8 @@ theorem fderiv_fieldJet (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
   have hd := ((contDiff_infty_iff_fderiv.mp (contDiff_energyField m hm h)).2.differentiable
     (by simp) z).hasFDerivAt.clm_apply (hasFDerivAt_const v z)
   unfold fieldJet fieldHessian
-  simpa only [ContinuousLinearMap.add_apply,
-    ContinuousLinearMap.comp_apply, ContinuousLinearMap.zero_apply, map_zero, zero_add,
+  simpa only [_root_.add_apply,
+    ContinuousLinearMap.comp_apply, _root_.zero_apply, map_zero, zero_add,
     ContinuousLinearMap.flip_apply] using
     congrArg (fun L : ClassicalParameter →L[ℝ] ℝ => L w) hd.fderiv
 
@@ -197,7 +197,7 @@ theorem fderiv_localEnergy (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
   simp only [Pi.add_apply] at he
   rw [hf] at he
   have hx := congrArg (fun L : ClassicalParameter →L[ℝ] ℝ => L v) he.fderiv
-  simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply, smul_eq_mul,
+  simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul,
     nsmul_eq_mul, Nat.cast_ofNat, fderiv_fieldJet] at hx
   rw [hx]
   simp only [Fin.sum_univ_three, fieldJet]
@@ -216,8 +216,8 @@ theorem fderiv_localFlux_apply (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
   change HasFDerivAt (fun y => -fieldJet m hm h timeDirection y *
     fieldJet m hm h (spaceDirection i) y) _ z at hd
   rw [hd.fderiv]
-  simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply,
-    ContinuousLinearMap.neg_apply, smul_eq_mul, fderiv_fieldJet, Pi.neg_apply]
+  simp only [_root_.add_apply, _root_.smul_apply,
+    _root_.neg_apply, smul_eq_mul, fderiv_fieldJet, Pi.neg_apply]
   ring
 
 theorem localEnergy_conservation (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
@@ -261,7 +261,7 @@ theorem localEnergy_conservation_spacetime (m : ℝ) (hm : 0 < m) (h : SpatialSc
     have hj := ((contDiff_localFlux_apply m hm h i).differentiable (by simp) (t, x)).hasFDerivAt
     have hs := hj.comp x ((hasFDerivAt_const t x).prodMk (hasFDerivAt_id x))
     simpa only [Function.comp_def, ContinuousLinearMap.comp_apply,
-      ContinuousLinearMap.prod_apply, ContinuousLinearMap.zero_apply,
+      ContinuousLinearMap.prod_apply, _root_.zero_apply,
       ContinuousLinearMap.id_apply, spaceDirection] using
       congrArg (fun L : Momentum →L[ℝ] ℝ => L (EuclideanSpace.single i (1 : ℝ))) hs.fderiv
   rw [ht']

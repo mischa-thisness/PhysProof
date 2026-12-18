@@ -13,6 +13,7 @@ public import Mathlib.LinearAlgebra.Unimodular
 public import Mathlib.NumberTheory.Real.Irrational
 
 import Mathlib.LinearAlgebra.FreeModule.PID
+import Mathlib.MeasureTheory.Group.Integral
 import Mathlib.Topology.UrysohnsLemma
 import TauCeti.Analysis.Fourier.Kronecker
 import TauCeti.Analysis.Fourier.Monomial

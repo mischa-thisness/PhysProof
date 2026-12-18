@@ -296,7 +296,7 @@ lemma orthogonal_sum_norm_le (s : Finset ι) (p : ι → A)
 
 end SpectralAlgebra
 
-open scoped MatrixOrder in
+open scoped MatrixOrder ComplexOrder in
 lemma Count.spectral_norm_le {N : ℕ} (M : Count N) (f : ℕ → ℝ)
     {C : ℝ} (hC : 0 ≤ C) (hf : ∀ k ≤ N, |f k| ≤ C) :
     ‖∑ F ∈ M.support.powerset, f F.card • M.pattern F‖ ≤ C := by

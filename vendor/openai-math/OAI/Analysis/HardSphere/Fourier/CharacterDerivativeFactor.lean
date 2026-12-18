@@ -23,10 +23,10 @@ open scoped ComplexConjugate
 lemma configurationCharacter_smooth (N : ℕ) (L : Length) (k : Direction N → ℤ) :
     configurationCharacter N L k ∈ smoothAlgebra N L := by
   change ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞)
-    (fun X : LiftedConfiguration N ↦ ∏ p : Direction N, fourier (k p) (X p.1 p.2 : AddCircle L.val))
+    (fun X : LiftedConfiguration N ↦ ∏ p : Direction N, AddCircle.fourier (k p) (X p.1 p.2 : AddCircle L.val))
   apply contDiff_prod
   intro p _
-  simp_rw [fourier_coe_apply]
+  simp_rw [AddCircle.fourier_coe_apply]
   exact Complex.contDiff_exp.comp
     ((((contDiff_const.mul contDiff_const).mul contDiff_const).mul contDiff_const).mul
       (Complex.ofRealCLM.contDiff.comp (contDiff_apply_apply (𝕜 := ℝ) (n := (⊤ : ℕ∞)) (E := ℝ) p.1 p.2)) |>.div_const _)
@@ -37,7 +37,7 @@ lemma configurationCharacter_single_argument (N : ℕ) (L : Length) (k : Directi
   unfold configurationCharacter
   simp only [ContinuousMap.coe_mk]
   rw [Finset.prod_eq_single p]
-  · simp
+  · simp [fourier]
   · intro q _ hq
     have hh : q.1≠p.1 ∨ q.2≠p.2 := by
       by_contra hh

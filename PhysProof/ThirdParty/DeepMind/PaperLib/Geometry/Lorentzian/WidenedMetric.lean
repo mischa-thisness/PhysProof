@@ -18,7 +18,7 @@ public import PhysProof.ThirdParty.DeepMind.PaperLib.Geometry.Lorentzian.Lipschi
 public import PhysProof.ThirdParty.DeepMind.PaperLib.Geometry.Lorentzian.TemporalSplitting
 
 import PhysProof.ThirdParty.DeepMind.PaperLib.Geometry.Lorentzian.WickMetric
-import TauCeti.Geometry.Manifold.VectorBundle.Hom
+import TauCeti.Geometry.Manifold.VectorBundle.Hom.Basic
 
 /-! Smooth Widened Lorentzian Metrics and Cone Monotonicity — Pointwise cone widening. -/
 
@@ -53,7 +53,7 @@ private theorem contMDiff_smulRight_timeCovector
   let _ : NormedSpace ℝ (E →L[ℝ] ℝ) := inferInstance
   let _ : NormedAddCommGroup (E →L[ℝ] E →L[ℝ] ℝ) := inferInstance
   let _ : NormedSpace ℝ (E →L[ℝ] E →L[ℝ] ℝ) := inferInstance
-  have hp := ((ContinuousLinearMap.smulRightL ℝ E (E →L[ℝ] ℝ)).contDiff.comp_contMDiffAt
+  have hp := ((ContinuousLinearMap.smulRightL ℝ ℝ ℝ E (E →L[ℝ] ℝ)).contDiff.comp_contMDiffAt
     hd₀).clm_apply hd₀
   refine hp.congr_of_eventuallyEq ?_
   filter_upwards [(trivializationAt E (TangentSpace I : X → Type _) x₀).open_baseSet.mem_nhds

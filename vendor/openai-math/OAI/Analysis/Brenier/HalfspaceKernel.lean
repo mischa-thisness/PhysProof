@@ -69,7 +69,7 @@ theorem hasDerivAt_integral_moving_boundary
   let D : X → ℝ →L[ℝ] ℝ := fun x =>
     (1 : ℝ →L[ℝ] ℝ).smulRight (f x 0 * b x)
   have hDmeas : AEStronglyMeasurable D μ :=
-    (ContinuousLinearMap.smulRightL ℝ ℝ ℝ 1).continuous.comp_aestronglyMeasurable htrace
+    (ContinuousLinearMap.smulRightL ℝ ℝ ℝ ℝ ℝ 1).continuous.comp_aestronglyMeasurable htrace
   have hdiff : ∀ᵐ x ∂μ, HasFDerivAt (fun h => F h x) (D x) 0 := by
     filter_upwards [hslice, hcont] with x hx hc
     have hf := intervalIntegral.integral_hasDerivAt_right

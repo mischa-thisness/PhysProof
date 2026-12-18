@@ -128,7 +128,7 @@ lemma packetFunction_memLp (g : 𝓢(V, ℝ)) (p : V × V) :
   have h : Continuous (packetFunction g p) := by
     unfold packetFunction
     fun_prop
-  exact ((g.compSubConstCLM ℝ p.1).memLp 2 volume).congr_norm h.aestronglyMeasurable
+  exact ((g.compSubConstCLM ℝ p.1).memLp 2 two_ne_zero volume).congr_norm h.aestronglyMeasurable
     (Filter.Eventually.of_forall fun x => by
       simpa only [SchwartzMap.compSubConstCLM_apply] using (packetFunction_norm g p x).symm)
 
@@ -151,7 +151,7 @@ lemma packet_frameFunction (g : 𝓢(V, ℝ)) (p : V × V) (v : 𝓢(V, ℂ)) :
   rw [L2.inner_def]
   simp only [frameFunction, SchwartzMap.fourier_coe, Real.fourier_eq]
   apply integral_congr_ae
-  filter_upwards [(packetFunction_memLp g p).coeFn_toLp, v.coeFn_toLp 2 volume] with x h1 h2
+  filter_upwards [(packetFunction_memLp g p).coeFn_toLp, v.coeFn_toLp (p := 2) two_ne_zero volume] with x h1 h2
   change inner ℂ ((packetFunction_memLp g p).toLp _ x) _ = _
   rw [h1, h2, RCLike.inner_apply, packetFunction, windowed_apply]
   simp only [map_mul, Complex.conj_conj, Complex.conj_ofReal, Circle.smul_def, smul_eq_mul]

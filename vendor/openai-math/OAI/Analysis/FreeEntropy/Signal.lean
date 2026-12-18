@@ -189,7 +189,8 @@ def spectralSignal (y : AddChar A ℂ → ℝ) :
     simp only [spectralSignal, sum_apply, smul_apply]
     rw [norm_sum_sq_orthogonal _ (by
       intro ψ φ h
-      simp [characterProjection_orthogonal ψ φ h x x])]
+      rw [inner_smul_left, inner_smul_right,
+        characterProjection_orthogonal ψ φ h x x, mul_zero, mul_zero])]
     simp only [norm_smul, Complex.norm_real, Real.norm_eq_abs, mul_pow]
   have hsq : ‖spectralSignal (B := B) (N := N) y x‖ ^ 2 ≤ R ^ 2 * ‖x‖ ^ 2 := by
     rw [hn', ← hn, Finset.mul_sum]

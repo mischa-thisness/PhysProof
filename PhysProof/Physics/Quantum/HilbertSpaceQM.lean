@@ -55,7 +55,7 @@ theorem expectationValue_real (A : Observable H) (ψ : QuantumState H) :
 theorem identityObservable_expectation (ψ : QuantumState H) :
     expectationValue identityObservable ψ = 1 := by
   unfold expectationValue identityObservable
-  simp only [ContinuousLinearMap.one_apply]
+  simp only [_root_.one_apply_eq_self]
   show RCLike.re (inner (𝕜 := ℂ) ψ.1 ψ.1) = 1
   rw [inner_self_eq_norm_sq]
   simp [ψ.2]
@@ -83,7 +83,7 @@ private lemma norm_sq_shifted (A : Observable H) (ψ : QuantumState H) :
   have h_adj : ContinuousLinearMap.adjoint A.op = A.op := by
     rw [← ContinuousLinearMap.star_eq_adjoint]; exact A.isSelfAdj
   unfold variance expectationValue
-  simp only [ContinuousLinearMap.mul_apply]
+  simp only [_root_.mul_apply_eq_comp]
   rw [sq, ← @inner_self_eq_norm_mul_norm ℂ H]
   simp only [inner_sub_left, inner_sub_right, inner_smul_left, inner_smul_right]
   rw [show inner (𝕜 := ℂ) ψ.1 ψ.1 = (1 : ℂ) from by
@@ -111,7 +111,7 @@ private lemma commutator_inner_selfAdj (A B : H →L[ℂ] H) (hA : IsSelfAdjoint
     rw [← ContinuousLinearMap.star_eq_adjoint]; exact hA
   have hB_adj : ContinuousLinearMap.adjoint B = B := by
     rw [← ContinuousLinearMap.star_eq_adjoint]; exact hB
-  simp only [ContinuousLinearMap.sub_apply, ContinuousLinearMap.mul_apply, inner_sub_right]
+  simp only [_root_.sub_apply, _root_.mul_apply_eq_comp, inner_sub_right]
   congr 1
   · rw [← ContinuousLinearMap.adjoint_inner_right A, hA_adj]
   · rw [← ContinuousLinearMap.adjoint_inner_right B, hB_adj]
@@ -132,8 +132,8 @@ private lemma commutator_inner_eq (A B : Observable H) (ψ : QuantumState H) :
     rw [IsSelfAdjoint, star_smul, star_one]; congr 1
   have h_comm : A' * B' - B' * A' = A.op * B.op - B.op * A.op := by
     ext x
-    simp only [A', B', ContinuousLinearMap.sub_apply, ContinuousLinearMap.mul_apply,
-      ContinuousLinearMap.smul_apply, ContinuousLinearMap.one_apply,
+    simp only [A', B', _root_.sub_apply, _root_.mul_apply_eq_comp,
+      _root_.smul_apply, _root_.one_apply_eq_self,
       map_sub, map_smul]
     module
   unfold commutator
@@ -285,11 +285,11 @@ theorem timeEvolution_hasDerivAt_apply (H_op : Observable H) (ψ : QuantumState 
     change Commute (NormedSpace.exp ((-Complex.I * (↑t : ℂ)) • H_op.op)) H_op.op
     exact ((Commute.refl H_op.op).smul_left (-Complex.I * (↑t : ℂ))).exp_left
   have hcomm_U : timeEvolution H_op t (H_op.op ψ.1) = H_op.op (timeEvolution H_op t ψ.1) := by
-    simpa [ContinuousLinearMap.mul_apply] using congr_fun (congr_arg DFunLike.coe hC.eq) ψ.1
+    simpa [_root_.mul_apply_eq_comp] using congr_fun (congr_arg DFunLike.coe hC.eq) ψ.1
   have h0 := hasDerivAt_clm_comp (ContinuousLinearMap.apply ℂ H ψ.1)
     (timeEvolution_hasDerivAt H_op t)
-  simp only [ContinuousLinearMap.apply_apply, ContinuousLinearMap.smul_apply,
-    ContinuousLinearMap.mul_apply] at h0
+  simp only [ContinuousLinearMap.apply_apply, _root_.smul_apply,
+    _root_.mul_apply_eq_comp] at h0
   rwa [hcomm_U] at h0
 
 theorem ehrenfest_general (A H_op : Observable H) (ψ : QuantumState H) (t : ℝ) :
@@ -313,7 +313,7 @@ theorem ehrenfest_general (A H_op : Observable H) (ψ : QuantumState H) (t : ℝ
           (A.op (timeEvolution H_op t ψ.1)) := by
     set U := timeEvolution H_op t ψ.1
     have hcomm_apply : commutator H_op.op A.op U = H_op.op (A.op U) - A.op (H_op.op U) := by
-      simp only [commutator, ContinuousLinearMap.sub_apply, ContinuousLinearMap.mul_apply]
+      simp only [commutator, _root_.sub_apply, _root_.mul_apply_eq_comp]
     have hHA : inner (𝕜 := ℂ) (H_op.op U) (A.op U) = inner (𝕜 := ℂ) U (H_op.op (A.op U)) := by
       have h := ContinuousLinearMap.adjoint_inner_left H_op.op (A.op U) U
       rwa [h_adjH] at h
@@ -341,7 +341,7 @@ private lemma timeEvolution_zero (H_op : Observable H) : timeEvolution H_op 0 = 
 theorem survivalAmplitude_zero (H_op : Observable H) (ψ : QuantumState H) :
     survivalAmplitude H_op ψ 0 = 1 := by
   unfold survivalAmplitude
-  rw [timeEvolution_zero, ContinuousLinearMap.one_apply, inner_self_eq_norm_sq_to_K, ψ.2]
+  rw [timeEvolution_zero, _root_.one_apply_eq_self, inner_self_eq_norm_sq_to_K, ψ.2]
   norm_num
 
 theorem survivalAmplitude_hasDerivAt (H_op : Observable H) (ψ : QuantumState H) (t : ℝ) :
@@ -360,7 +360,7 @@ theorem survivalAmplitude_hasDerivAt_zero (H_op : Observable H) (ψ : QuantumSta
       (-Complex.I * (expectationValue H_op ψ : ℂ)) 0 := by
   have h := survivalAmplitude_hasDerivAt H_op ψ 0
   rw [timeEvolution_zero] at h
-  simp only [ContinuousLinearMap.one_apply] at h
+  simp only [_root_.one_apply_eq_self] at h
   have hreal : inner (𝕜 := ℂ) ψ.1 (H_op.op ψ.1) = (expectationValue H_op ψ : ℂ) := by
     apply Complex.ext
     · simp [expectationValue]
@@ -372,7 +372,7 @@ theorem timeEvolution_inner_map (H_op : Observable H) (t : ℝ) (x y : H) :
       = inner (𝕜 := ℂ) x y := by
   have hkey : (timeEvolution H_op t).adjoint (timeEvolution H_op t x) = x := by
     have h := congr_fun (congr_arg DFunLike.coe (timeEvolution_unitary H_op t)) x
-    simpa [ContinuousLinearMap.mul_apply] using h
+    simpa [_root_.mul_apply_eq_comp] using h
   rw [← ContinuousLinearMap.adjoint_inner_left (timeEvolution H_op t) y
         (timeEvolution H_op t x), hkey]
 
@@ -388,7 +388,7 @@ theorem timeEvolution_speed (H_op : Observable H) (x : H) (t : ℝ) :
     have hC : Commute (timeEvolution H_op t) H_op.op := by
       change Commute (NormedSpace.exp ((-Complex.I * (↑t : ℂ)) • H_op.op)) H_op.op
       exact ((Commute.refl H_op.op).smul_left (-Complex.I * (↑t : ℂ))).exp_left
-    simpa [ContinuousLinearMap.mul_apply] using
+    simpa [_root_.mul_apply_eq_comp] using
       (congr_fun (congr_arg DFunLike.coe hC.eq) x).symm
   rw [hcomm, norm_smul, timeEvolution_isometry]
   simp [Complex.norm_I]
@@ -402,7 +402,7 @@ theorem timeEvolution_projective_speed (H_op : Observable H) (ψ : QuantumState 
     have hC : Commute (timeEvolution H_op t) H_op.op := by
       change Commute (NormedSpace.exp ((-Complex.I * (↑t : ℂ)) • H_op.op)) H_op.op
       exact ((Commute.refl H_op.op).smul_left (-Complex.I * (↑t : ℂ))).exp_left
-    simpa [ContinuousLinearMap.mul_apply] using
+    simpa [_root_.mul_apply_eq_comp] using
       (congr_fun (congr_arg DFunLike.coe hC.eq) ψ.1).symm
   have hshift : H_op.op (timeEvolution H_op t ψ.1)
         - (↑(expectationValue H_op ψ) : ℂ) • timeEvolution H_op t ψ.1

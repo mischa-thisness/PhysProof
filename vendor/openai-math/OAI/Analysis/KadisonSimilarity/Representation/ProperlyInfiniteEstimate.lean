@@ -18,6 +18,7 @@ namespace KadisonSimilarity
 open scoped CStarAlgebra
 
 section NativeMatrixNorm
+open scoped WithCStarModule
 
 variable {A : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
 
@@ -49,9 +50,8 @@ theorem norm_cstar_isometry_adjoint_column_le_one {n : ℕ} (v : Fin n → A)
     (hv : ∀ i j, star (v i) * v j = if i = j then 1 else 0) :
     ‖CStarMatrix.ofMatrix (fun i (_ : Fin 1) => star (v i))‖ ≤ 1 := by
   let W : CStarMatrix (Fin n) (Fin 1) A := CStarMatrix.ofMatrix (fun i _ => star (v i))
-  change ‖CStarMatrix.toCLM W‖ ≤ 1
-  apply ContinuousLinearMap.opNorm_le_bound _ zero_le_one
-  intro x
+  change ‖W‖ ≤ ((1 : NNReal) : ℝ)
+  refine CStarMatrix.norm_le_of_forall_inner_le fun x w => ?_
   have hterm (i j : Fin n) :
       x i * star (v i) * (v j * star (x j)) =
         if i = j then x i * star (x j) else 0 := by
@@ -73,7 +73,10 @@ theorem norm_cstar_isometry_adjoint_column_le_one {n : ℕ} (v : Fin n → A)
     rw [CStarModule.norm_sq_eq A, CStarModule.norm_sq_eq A, hi]
   have heq : ‖CStarMatrix.toCLM W x‖ = ‖x‖ := by
     nlinarith [norm_nonneg (CStarMatrix.toCLM W x), norm_nonneg x]
-  simpa only [one_mul] using heq.le
+  calc ‖inner A w (CStarMatrix.toCLM W x)‖
+      ≤ ‖w‖ * ‖CStarMatrix.toCLM W x‖ := by
+        simpa [mul_comm] using CStarModule.norm_inner_le (WithCStarModule A (Fin 1 → A))
+    _ = ((1 : NNReal) : ℝ) * ‖x‖ * ‖w‖ := by rw [heq]; simp [mul_comm]
 
 /-- The row of internal orthogonal isometries has native matrix norm at most one. -/
 theorem norm_cstar_isometry_row_le_one {n : ℕ} (v : Fin n → A)

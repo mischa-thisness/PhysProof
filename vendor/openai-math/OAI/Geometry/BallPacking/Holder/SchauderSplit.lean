@@ -516,7 +516,7 @@ lemma cutoffCauchyJet_continuousAt (b : ContDiffBump (0:ℂ)) {z : ℂ} (hz : z 
   have hv : ContinuousAt (fun δ : ℝ => smoothCauchyKernel δ z) 0 :=
     hi.smul (show ContinuousAt (fun _ : ℝ => star z) 0 from continuousAt_const)
   have hs : ContinuousAt (fun δ : ℝ => (fderiv ℝ b z).smulRight (smoothCauchyKernel δ z)) 0 :=
-    (ContinuousLinearMap.smulRightL ℝ ℂ ℂ (fderiv ℝ b z)).continuous.continuousAt.comp hv
+    (ContinuousLinearMap.smulRightL ℝ ℝ ℝ ℂ ℂ (fderiv ℝ b z)).continuous.continuousAt.comp hv
   have hb : ContinuousAt (fun δ : ℝ => b z • regularizedCauchyJet δ z) 0 :=
     (show ContinuousAt (fun _ : ℝ => b z) 0 from continuousAt_const).smul
       (regularizedCauchyJet_continuousAt hz)

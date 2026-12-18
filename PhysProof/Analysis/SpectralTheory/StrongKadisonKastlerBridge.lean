@@ -1,8 +1,14 @@
-import Mathlib.Util.AssertNoSorry
-import OAI.Analysis.KadisonKastler.UnconditionalStability
-import PhysProof.Util.AssertPureKernel
+module
 
-/-! Universal Strong Kadison-Kastler Stability Bridge — Uniform norm-perturbation stability with unitary near-conjugacy across all complex Hilbert spaces and unital von Neumann algebras. -/
+public meta import Mathlib.Util.AssertNoSorry
+public import OAI.Analysis.KadisonKastler.UnconditionalStability
+public meta import PhysProof.Util.AssertPureKernel
+meta import PhysProof.Linter
+meta import PhysProof.Axioms.LiveAxiomInventory
+
+/-! Strong Kadison-Kastler Bridge — Universal uniform stability with unitary near-conjugacy. -/
+
+public section
 
 namespace PhysProof.Analysis.SpectralTheory.StrongKadisonKastler
 
@@ -16,7 +22,11 @@ theorem universal_strong_kadison_kastler_stability :
 
 assert_no_sorry universal_strong_kadison_kastler_stability
 assert_pure_kernel universal_strong_kadison_kastler_stability
+assert_shard_nolint_and_underscore_hyps_confined
+#lint only unusedPhysicsHyp sorryInDef in PhysProof
 
 end
 
 end PhysProof.Analysis.SpectralTheory.StrongKadisonKastler
+
+end

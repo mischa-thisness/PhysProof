@@ -834,7 +834,7 @@ theorem tendsto_clampIntegral_pvmUnbOp (E : ProjectionValuedMeasure H) {x : H}
       (symTrunc_measurable idℂ_measurable N) (symTrunc_norm_le idℂ N)) x‖ ^ 2
       = ∫ t, ‖clampId N t - symTrunc idℂ N t‖ ^ 2 ∂(scalarPVMMeasure E x) := by
     intro N
-    rw [clampIntegral_eq_pvmBorelOp, ← ContinuousLinearMap.sub_apply,
+    rw [clampIntegral_eq_pvmBorelOp, ← _root_.sub_apply,
       ← pvmBorelOp_sub E (clampId N) (symTrunc idℂ N) _ (norm_clampId_le N) _
         (symTrunc_norm_le idℂ N) (hmd N) (hbd N),
       norm_pvmBorelOp_apply_sq]
@@ -1769,7 +1769,7 @@ theorem bandInv_left_inverse (E : BorelPVM H) (l ε : ℝ) (hε : 0 < ε)
       (bandInvSym_norm_le l ε hε) ((bandInvSym_measurable l ε).mul idℂ_measurable)
       (bandInvSym_mul_idℂ_norm_le l ε hε) hx,
     offDiagOpB_bandInvSym_mul_idℂ E l ε hε]
-  simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply]
+  simp only [_root_.add_apply, _root_.smul_apply]
   rw [add_sub_cancel_right]
   exact proj_compl_apply_of_proj_eq_zero E measurableSet_Ioo h0 x
 
@@ -1786,7 +1786,7 @@ theorem bandInv_right_inverse (E : BorelPVM H) (l ε : ℝ) (hε : 0 < ε)
     offDiagOpB_congr E (funext fun t => mul_comm (idℂ t) (bandInvSym l ε t)) _ _
       ((bandInvSym_measurable l ε).mul idℂ_measurable) (bandInvSym_mul_idℂ_norm_le l ε hε),
     offDiagOpB_bandInvSym_mul_idℂ E l ε hε]
-  simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply]
+  simp only [_root_.add_apply, _root_.smul_apply]
   rw [add_sub_cancel_right]
   exact proj_compl_apply_of_proj_eq_zero E measurableSet_Ioo h0 y
 

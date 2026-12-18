@@ -10,7 +10,7 @@ import Mathlib.Algebra.Order.Ring.Star
 import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.Analysis.Complex.ValueDistribution.LogCounting.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Base
-import Mathlib.Data.Real.StarOrdered
+import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Tactic
 
 /-! Hadamard Factorization: Counting — Formalizes `norm_le_abs_of_mem_toClosedBall_support`, `toClosedBall_eval_eq_of_norm_le_abs`, `dyadic_growth_mass_mul_inv_le_geometric`. -/

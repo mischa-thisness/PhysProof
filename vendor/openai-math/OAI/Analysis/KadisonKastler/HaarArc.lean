@@ -427,7 +427,8 @@ theorem haarCirclePolynomial_coe (N : ℕ) (t : ℝ) :
   rw [haarGeometricSum_eq_sum_exp]
   apply Finset.sum_congr rfl
   intro k hk
-  rw [fourier_coe_apply]
+  change AddCircle.fourier ((k + 1 : ℕ) : ℤ) (t : HaarCircle) = _
+  rw [AddCircle.fourier_coe_apply]
   congr 1
   push_cast
   have hpi : (Real.pi : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero

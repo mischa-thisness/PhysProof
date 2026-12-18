@@ -19,7 +19,7 @@ def character (k : ℤ) (z : ℂ) : ℂ :=
   Complex.exp (2 * Real.pi * I * k * z)
 
 theorem character_real (k : ℤ) (t : ℝ) :
-    character k t = fourier k (t : UnitAddCircle) := by
+    character k t = AddCircle.fourier k (t : UnitAddCircle) := by
   rw [fourier_coe_apply]
   simp [character]
 
@@ -106,7 +106,7 @@ theorem norm_coefficient_le (F : ℂ → ℂ) (hper : Function.Periodic F 1)
 
 theorem coefficient_eq_fourierCoeff (F : ℂ → ℂ) (g : UnitAddCircle → ℂ)
     (hreal : ∀ t : ℝ, F t = g t) (k : ℤ) :
-    coefficient F k = fourierCoeff g k := by
+    coefficient F k = AddCircle.fourierCoeff g k := by
   rw [fourierCoeff_eq_intervalIntegral g k 0]
   simp only [div_one, one_smul, zero_add, coefficient]
   apply intervalIntegral.integral_congr
@@ -140,7 +140,7 @@ theorem continuous_insertNth (i : Fin 4) :
 theorem mFourier_insertNth (n : Fin 4 → ℤ) (i : Fin 4)
     (t : UnitAddCircle) (θ : UnitAddTorus (Fin 3)) :
     UnitAddTorus.mFourier n (i.insertNth t θ) =
-      fourier (n i) t * UnitAddTorus.mFourier (n ∘ i.succAbove) θ := by
+      AddCircle.fourier (n i) t * UnitAddTorus.mFourier (n ∘ i.succAbove) θ := by
   simp only [UnitAddTorus.mFourier, ContinuousMap.coe_mk]
   rw [Fin.prod_univ_succAbove _ i]
   simp
@@ -149,7 +149,7 @@ theorem mFourierCoeff_eq_iterated (g : C(UnitAddTorus (Fin 4), ℂ))
     (n : Fin 4 → ℤ) (i : Fin 4) :
     UnitAddTorus.mFourierCoeff g n = ∫ θ : UnitAddTorus (Fin 3),
       UnitAddTorus.mFourier (-(n ∘ i.succAbove)) θ *
-        fourierCoeff (fun t : UnitAddCircle => g (i.insertNth t θ)) (n i) := by
+        AddCircle.fourierCoeff (fun t : UnitAddCircle => g (i.insertNth t θ)) (n i) := by
   let H : UnitAddTorus (Fin 4) → ℂ := fun x => UnitAddTorus.mFourier (-n) x * g x
   have hc : Continuous H := by unfold H; fun_prop
   have hc' : Continuous (fun p : UnitAddCircle × UnitAddTorus (Fin 3) =>
@@ -166,14 +166,14 @@ theorem mFourierCoeff_eq_iterated (g : C(UnitAddTorus (Fin 4), ℂ))
   apply integral_congr_ae
   filter_upwards [] with θ
   change (∫ t : UnitAddCircle, H (i.insertNth t θ)) = _
-  simp only [H, mFourier_insertNth, Pi.neg_apply, fourierCoeff, smul_eq_mul]
-  change (∫ t : UnitAddCircle, fourier (-(n i)) t *
+  simp only [H, mFourier_insertNth, Pi.neg_apply, AddCircle.fourierCoeff, smul_eq_mul]
+  change (∫ t : UnitAddCircle, AddCircle.fourier (-(n i)) t *
       UnitAddTorus.mFourier (-(n ∘ i.succAbove)) θ * g (i.insertNth t θ)) =
     UnitAddTorus.mFourier (-(n ∘ i.succAbove)) θ *
-      ∫ t : UnitAddCircle, fourier (-(n i)) t * g (i.insertNth t θ)
+      ∫ t : UnitAddCircle, AddCircle.fourier (-(n i)) t * g (i.insertNth t θ)
   calc
     _ = ∫ t : UnitAddCircle, UnitAddTorus.mFourier (-(n ∘ i.succAbove)) θ *
-        (fourier (-(n i)) t * g (i.insertNth t θ)) := by
+        (AddCircle.fourier (-(n i)) t * g (i.insertNth t θ)) := by
       apply integral_congr_ae
       filter_upwards [] with t
       ring
@@ -186,7 +186,7 @@ theorem norm_mFourierCoeff_le_coordinate (g : C(UnitAddTorus (Fin 4), ℂ))
       C * Real.exp (-(2 * Real.pi) * σ * |(n i : ℝ)|) := by
   rw [mFourierCoeff_eq_iterated g n i]
   have hb (θ : UnitAddTorus (Fin 3)) :
-      ‖fourierCoeff (fun t : UnitAddCircle => g (i.insertNth t θ)) (n i)‖ ≤
+      ‖AddCircle.fourierCoeff (fun t : UnitAddCircle => g (i.insertNth t θ)) (n i)‖ ≤
         C * Real.exp (-(2 * Real.pi) * σ * |(n i : ℝ)|) := by
     obtain ⟨F, hp, ha, hn, hr⟩ := hs i θ
     rw [← coefficient_eq_fourierCoeff F _ hr]
@@ -194,7 +194,7 @@ theorem norm_mFourierCoeff_le_coordinate (g : C(UnitAddTorus (Fin 4), ℂ))
   have h := MeasureTheory.norm_integral_le_of_norm_le_const
     (μ := (volume : Measure (UnitAddTorus (Fin 3))))
     (f := fun θ => UnitAddTorus.mFourier (-(n ∘ i.succAbove)) θ *
-      fourierCoeff (fun t : UnitAddCircle => g (i.insertNth t θ)) (n i))
+      AddCircle.fourierCoeff (fun t : UnitAddCircle => g (i.insertNth t θ)) (n i))
     (Filter.Eventually.of_forall fun θ => by
       rw [norm_mul]
       have hm : ‖UnitAddTorus.mFourier (-(n ∘ i.succAbove)) θ‖ ≤ 1 := by

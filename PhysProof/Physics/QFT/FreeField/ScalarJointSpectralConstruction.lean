@@ -122,8 +122,12 @@ theorem expOp_eq_secondQuantization (m : ℝ) (i : Fin 4) (t : ℝ) :
           (measurable_frequency m i) t) := by
   apply ContinuousLinearMap.ext
   intro x
-  apply Subtype.ext
+  apply lp.ext
   funext n
+  show (((pvm m).marginalPVMB i).expOp t x).1 n =
+    (BoseFockSpace.secondQuantization (OneParticle m)
+      (phaseIsometry (MassShellLorentz.measure m) (frequency m i)
+        (measurable_frequency m i) t) x).1 n
   rw [BoseFockSpace.secondQuantization_apply]
   exact (DirectSumBorelCalculus.expOp_apply (sectorPVM m) i t x n).trans
     (sector_expOp m n i t (x.1 n))

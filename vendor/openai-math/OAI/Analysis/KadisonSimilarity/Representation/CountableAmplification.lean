@@ -44,8 +44,8 @@ theorem countableOperatorValue_norm (T : H →L[ℂ] H) (x : CountableCopies H) 
 def countableAmplify (T : H →L[ℂ] H) : CountableCopies H →L[ℂ] CountableCopies H :=
   LinearMap.mkContinuous
     { toFun := countableOperatorValue T
-      map_add' x y := by apply Subtype.ext; funext i; exact map_add T (x i) (y i)
-      map_smul' c x := by apply Subtype.ext; funext i; exact map_smul T c (x i) }
+      map_add' x y := by apply lp.ext; funext i; exact map_add T (x i) (y i)
+      map_smul' c x := by apply lp.ext; funext i; exact map_smul T c (x i) }
     ‖T‖ (countableOperatorValue_norm T)
 
 @[simp] theorem countableAmplify_apply (T : H →L[ℂ] H) (x : CountableCopies H) (i : ℕ) :

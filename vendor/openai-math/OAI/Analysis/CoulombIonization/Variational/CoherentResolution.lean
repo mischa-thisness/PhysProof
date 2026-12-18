@@ -44,7 +44,7 @@ lemma coherentOverlap_momentum_integrable {g u : Space → ℂ}
   have hc : HasCompactSupport (fun x : Space => conj (g (x-z))*u x) := hcu.mul_left
   have hd : ContDiff ℝ ∞ (fun x : Space => conj (g (x-z))*u x) :=
     (Complex.conjCLE.contDiff.comp (hg.comp (contDiff_id.sub contDiff_const))).mul hu
-  have hi := ((𝓕 (hc.toSchwartzMap hd)).memLp 2 volume).norm.integrable_sq
+  have hi := ((𝓕 (hc.toSchwartzMap hd)).memLp 2 two_ne_zero volume).norm.integrable_sq
   change Integrable (fun x : Space => ‖𝓕 (fun x : Space => conj (g (x-z))*u x) x‖^2) at hi
   exact hi
 

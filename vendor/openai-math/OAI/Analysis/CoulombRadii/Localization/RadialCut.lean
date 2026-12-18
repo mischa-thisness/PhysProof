@@ -44,9 +44,8 @@ lemma cutAngle_smooth (y : Space) (r : ℝ) : ContDiff ℝ ∞ (cutAngle y r) :=
 lemma cutAngle_fderiv (y : Space) (r : ℝ) (x v : Space) :
     fderiv ℝ (cutAngle y r) x v = (Real.pi/2)*r⁻¹*fderiv ℝ cutSeed (r⁻¹ • (x-y)) v := by
   have ht : HasFDerivAt (fun x : Space => r⁻¹ • (x-y))
-      (r⁻¹ • (ContinuousLinearMap.id ℝ Space)) x := by
-    convert ((hasFDerivAt_id x).sub_const y).const_smul r⁻¹ using 1
-    rfl
+      (r⁻¹ • (ContinuousLinearMap.id ℝ Space)) x :=
+    ((hasFDerivAt_id x).sub_const y).const_smul r⁻¹
   have h := (((cutSeed_smooth.differentiable (by simp) _).hasFDerivAt.comp x ht).const_mul (Real.pi/2)).fderiv
   have hh : fderiv ℝ (cutAngle y r) x =
       (Real.pi/2) • ((fderiv ℝ cutSeed (r⁻¹ • (x-y))).comp (r⁻¹ • ContinuousLinearMap.id ℝ Space)) := by

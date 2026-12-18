@@ -42,7 +42,7 @@ theorem tendsto_pow_apply (T : α → H →L[ℂ] H) (T₀ : H →L[ℂ] H)
   induction k with
   | zero => exact tendsto_const_nhds
   | succ k ih =>
-    simpa only [pow_succ', ContinuousLinearMap.mul_apply] using
+    simpa only [pow_succ', _root_.mul_apply_eq_comp] using
       tendsto_apply_of_bound T T₀ hT hC hbound ih
 
 variable [CompleteSpace H]
@@ -126,8 +126,8 @@ theorem tendsto_realPart_apply (T : α → K →L[ℂ] K) (T₀ : K →L[ℂ] K)
     (hT : ∀ v, Tendsto (fun a => T a v) l (𝓝 (T₀ v)))
     (hstar : ∀ v, Tendsto (fun a => star (T a) v) l (𝓝 (star T₀ v))) (v : K) :
     Tendsto (fun a => (ℜ (T a) : K →L[ℂ] K) v) l (𝓝 ((ℜ T₀ : K →L[ℂ] K) v)) := by
-  simpa only [realPart_apply_coe, ContinuousLinearMap.smul_apply,
-    ContinuousLinearMap.add_apply] using ((hT v).add (hstar v)).const_smul ((2 : ℝ)⁻¹)
+  simpa only [realPart_apply_coe, _root_.smul_apply,
+    _root_.add_apply] using ((hT v).add (hstar v)).const_smul ((2 : ℝ)⁻¹)
 
 theorem tendsto_expRealPart_apply (T : α → K →L[ℂ] K) (T₀ : K →L[ℂ] K)
     (hT : ∀ v, Tendsto (fun a => T a v) l (𝓝 (T₀ v)))
@@ -165,8 +165,8 @@ theorem norm_sum_smul_sub_apply_le {ι : Type*} [Fintype ι]
   calc
     _ = ‖∑ i, c i • ((T i - S i) v)‖ := by
       congr 1
-      simp only [ContinuousLinearMap.sub_apply, ContinuousLinearMap.sum_apply,
-        ContinuousLinearMap.smul_apply, smul_sub, Finset.sum_sub_distrib]
+      simp only [_root_.sub_apply, _root_.sum_apply,
+        _root_.smul_apply, smul_sub, Finset.sum_sub_distrib]
     _ ≤ _ := by
       simpa only [norm_smul] using
         norm_sum_le Finset.univ (fun i => c i • ((T i - S i) v))

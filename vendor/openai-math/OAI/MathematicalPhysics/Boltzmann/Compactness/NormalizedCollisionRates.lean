@@ -40,9 +40,9 @@ theorem normalizedTensor_integrable_swap {d : X → ℝ} {f g : X × Velocity �
     (hi : Integrable (normalizedTensor d g f) (μ.prod (volume.prod volume))) :
     Integrable (normalizedTensor d f g) (μ.prod (volume.prod volume)) := by
   apply memLp_one_iff_integrable.mp
-  change eLpNorm (normalizedTensor d f g) 1 (μ.prod (volume.prod volume)) < ∞
+  rw [MemLp, inhmgELpNorm_eq_eLpNorm le_rfl]
   rw [normalizedTensor_norm_swap hd hf hg]
-  exact memLp_one_iff_integrable.mpr hi
+  exact (memLp_one_iff_integrable.mpr hi).eLpNorm_lt_top
 
 theorem weightedNormalizedPair_integrable {f : X × Velocity → ℝ}
     (hfm : Measurable f) (hf : ∀ p, 0 ≤ f p)

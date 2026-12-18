@@ -58,7 +58,7 @@ private def isReportableDefOrOpaque (env : Environment) (n : Name) : Bool :=
 def sorryDefCarriers (env : Environment) : Nat × Array Name := Id.run do
   let mut scanned := 0
   let mut out : Array Name := #[]
-  for (n, ci) in env.constants.toList do
+  for (n, ci) in env.constants do
     match ci with
     | .defnInfo _ | .opaqueInfo _ =>
       if isReportableDefOrOpaque env n then
@@ -116,7 +116,7 @@ def cooccurrenceCarriers (env : Environment) (a b : Name) : Nat × Array Name :=
   let mut cache : Std.HashMap Name (Bool × Bool) := {}
   let mut scanned := 0
   let mut out : Array Name := #[]
-  for (n, _) in env.constants.toList do
+  for (n, _) in env.constants do
     if isReportable env n && n != a && n != b then
       scanned := scanned + 1
       let ((ua, ub), cache') := (constUsesBoth env a b n).run cache

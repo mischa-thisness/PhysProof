@@ -108,7 +108,7 @@ theorem hilbertSchmidt_isCompact (T : H →L[ℂ] H) (hhs : IsHilbertSchmidt T) 
         norm_nonneg (T (b n))]
     have happ : (∑ n ∈ s, (innerSL ℂ (b n)).smulRight (T (b n))) x
         = ∑ n ∈ s, b.repr x n • T (b n) := by
-      rw [ContinuousLinearMap.sum_apply]
+      rw [_root_.sum_apply]
       refine Finset.sum_congr rfl (fun n _ => ?_)
       rw [ContinuousLinearMap.smulRight_apply, innerSL_apply_apply, b.repr_apply_apply]
     have hdecomp : T x - (∑ n ∈ s, (innerSL ℂ (b n)).smulRight (T (b n))) x
@@ -139,7 +139,7 @@ theorem hilbertSchmidt_isCompact (T : H →L[ℂ] H) (hhs : IsHilbertSchmidt T) 
         Real.sqrt (∑' n : {n : ι // n ∉ s}, ‖T (b n)‖ ^ 2) := by
     intro s
     refine ContinuousLinearMap.opNorm_le_bound _ (Real.sqrt_nonneg _) (fun x => ?_)
-    rw [ContinuousLinearMap.sub_apply, norm_sub_rev]
+    rw [_root_.sub_apply, norm_sub_rev]
     exact key s x
   have htail : Tendsto
       (fun s : Finset ι => Real.sqrt (∑' n : {n : ι // n ∉ s}, ‖T (b n)‖ ^ 2))

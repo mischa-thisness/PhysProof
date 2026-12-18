@@ -26,7 +26,7 @@ theorem covariance_error_le (A B D : Op m hm) :
       inner ℂ (star A Ω) E - inner ℂ Ω (A Ω) * inner ℂ Ω E := by
     have hsub (x y z : ScalarFockSpace m hm) :
         inner ℂ x (y - z) = inner ℂ x y - inner ℂ x z := inner_sub_right x y z
-    simp only [vacuumCovariance_eq_inner_star, E, ContinuousLinearMap.sub_apply, Ω]
+    simp only [vacuumCovariance_eq_inner_star, E, _root_.sub_apply, Ω]
     rw [hsub, hsub (vacuum (OneParticleSpace m hm))]
     ring
   have hleft : ‖inner ℂ (star A Ω) E‖ ≤ ‖A‖ * ‖E‖ :=

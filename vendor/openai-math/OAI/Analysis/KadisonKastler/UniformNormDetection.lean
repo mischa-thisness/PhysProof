@@ -41,8 +41,10 @@ theorem tendsto_opNorm_zero_of_bounded_sequence_tests (ω : Ultrafilter ℕ)
   let X : VaryingBoundedSequence B :=
     ⟨x, memℓp_infty ⟨1, by rintro _ ⟨j, rfl⟩; exact hx j⟩⟩
   apply squeeze_zero (fun j => norm_nonneg (D j)) hDx
+  have hDX : Tendsto (fun j => ‖D j (x j)‖) (ω : Filter ℕ) (𝓝 0) :=
+    (hD X).congr (fun _ => rfl)
   simpa only [mul_zero] using
-    (tendsto_const_nhds : Tendsto (fun _ : ℕ => (2 : ℝ)) (ω : Filter ℕ) (𝓝 2)).mul (hD X)
+    (tendsto_const_nhds : Tendsto (fun _ : ℕ => (2 : ℝ)) (ω : Filter ℕ) (𝓝 2)).mul hDX
 
 end
 

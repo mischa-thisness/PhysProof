@@ -317,7 +317,7 @@ theorem HotLimitExtraction.survival_profile_lower (E : HotLimitExtraction S)
     ring
   exact (E.hotLimit_weak (1/2) R).ge_eventually
     (fun n => memLp_one_iff_integrable.mp
-      ((S.hotDensity_uniformIntegrable hs₀ hsmax hη hηmax hK hd₀.le hq₂ (1/2) R).memLp (E.indices n)))
+      ((S.hotDensity_uniformIntegrable hs₀ hsmax hη hηmax hK hd₀.le hq₂ (1/2) R).memLp one_ne_zero (E.indices n)))
     (survivalProfile_measurable q E.fraction (c/2) C)
     (survivalProfile_nonneg hl.le (by linarith)) hbound
 

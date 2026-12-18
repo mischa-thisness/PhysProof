@@ -21,7 +21,7 @@ namespace HardSphere.Wiener
 def moment8 : ℝ≥0∞ := (eLpNorm (id : ℝ → ℝ) 8 (gaussianReal 0 1)) ^ 8
 
 lemma moment8_ne_top : moment8 ≠ ∞ :=
-  ENNReal.pow_ne_top (memLp_id_gaussianReal' (μ := 0) (v := 1) 8 (by norm_num)).ne
+  ENNReal.pow_ne_top (memLp_id_gaussianReal' (μ := 0) (v := 1) 8 (by norm_num)).eLpNorm_ne_top
 
 lemma coordinate_tail8 (i : Index) {a : ℝ} (ha : 0 < a) :
     law {ω | a ≤ |ω i|} ≤ (ENNReal.ofReal a)⁻¹ ^ (8 : ℕ) * moment8 := by

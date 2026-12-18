@@ -111,7 +111,7 @@ theorem integral_matrixHolomorphic (D : Operator H) (hN : ‖D‖ ≤ 1)
       rw [holomorphicEval_eq_contourEval D hU (hF i j) Δ]
     rwa [he] at h
   have hcircle (t : CircleSpace) : fourier 1 t ∈ K := by
-    simpa only [K, Metric.mem_closedBall, dist_zero_right, norm_fourier] using (le_refl (1 : ℝ))
+    simpa only [K, Metric.mem_closedBall, dist_zero_right, fourier, norm_fourier] using (le_refl (1 : ℝ))
   let F₀ : C(CircleSpace, Coeff m) :=
     ⟨fun t => F (fourier 1 t), hF.continuousOn.comp_continuous (fourier 1).continuous
       (fun t => hKU (hcircle t))⟩
@@ -145,7 +145,7 @@ theorem holomorphic_bound_spectralRadius_lt_one (D : Operator H) (hN : ‖D‖ �
   have hΛ : ∀ t, 0 ≤ Λ t := fun t =>
     ContinuousLinearMap.nonneg_iff_isPositive.mpr (phi_isPositive D hN hD t)
   have hcircle (t : CircleSpace) : fourier 1 t ∈ Metric.sphere (0 : ℂ) 1 := by
-    simp only [Metric.mem_sphere, dist_zero_right, norm_fourier]
+    simp only [Metric.mem_sphere, dist_zero_right, fourier, norm_fourier]
   let F₀ : C(CircleSpace, Coeff m) :=
     ⟨fun t => F (fourier 1 t), hF.continuousOn.comp_continuous (fourier 1).continuous
       (fun t => hKU (Metric.sphere_subset_closedBall (hcircle t)))⟩

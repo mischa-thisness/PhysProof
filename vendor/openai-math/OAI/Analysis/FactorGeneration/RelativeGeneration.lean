@@ -2,6 +2,7 @@ module
 
 public import OAI.Analysis.FactorGeneration.HilbertProjections
 public import OAI.Analysis.FactorGeneration.MatrixSequence
+public import Mathlib.Topology.Baire.CompleteMetrizable
 
 @[expose] public section
 

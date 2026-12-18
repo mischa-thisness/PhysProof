@@ -288,7 +288,7 @@ private theorem exponential_solution (D : Derivation) (f : ℝ → Space)
     exact (neg_add_cancel _).symm
   have h := is_const_of_deriv_eq_zero (fun s => (hd s).differentiableAt)
     (fun s => (hd s).deriv) t 0
-  simp only [neg_zero, expOperator_zero, ContinuousLinearMap.one_apply] at h
+  simp only [neg_zero, expOperator_zero, _root_.one_apply_eq_self] at h
   have he := congrArg (expOperator D t) h
   have hi := DFunLike.congr_fun (expOperator_inverse D t) (f t)
   exact he.symm.trans hi

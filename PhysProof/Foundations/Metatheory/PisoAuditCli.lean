@@ -56,7 +56,7 @@ def auditEnvironment (env : Environment) (prefixFilter : String) :
     Nat × List (UInt64 × List String) := Id.run do
   let mut buckets : Std.HashMap UInt64 (List String) := {}
   let mut scanned : Nat := 0
-  for (n, ci) in env.constants.map₁.toList do
+  for (n, ci) in env.constants do
     if let .thmInfo tv := ci then
       let ns := n.toString
       if prefixFilter.isEmpty || ns.startsWith prefixFilter then

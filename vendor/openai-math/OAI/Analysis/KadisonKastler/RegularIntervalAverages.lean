@@ -29,7 +29,7 @@ theorem norm_regularCut_translate_le (s : Set ℝ) (hs : MeasurableSet s)
     (r : ℝ) (f : RegularCoreHilbert H) :
     ‖regularIndicatorProjection s hs (regularTranslateApply r f)‖ ≤ ‖f‖ := by
   have h := (regularIndicatorProjection (H := H) s hs).le_opNorm (regularTranslateApply r f)
-  have hp := IsStarProjection.norm_le _ (regularIndicatorProjection_isStarProjection (H := H) s hs)
+  have hp := (regularIndicatorProjection_isStarProjection (H := H) s hs).norm_le
   have hn : ‖regularTranslateApply r f‖ = ‖f‖ :=
     Unitary.norm_map (regularRightTranslation (H := H) (Multiplicative.ofAdd r)) f
   exact h.trans (by rw [hn]; simpa only [one_mul] using

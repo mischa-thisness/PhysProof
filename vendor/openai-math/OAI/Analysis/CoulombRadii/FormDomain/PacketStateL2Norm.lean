@@ -112,7 +112,7 @@ lemma schwartz_toL2_norm_sq (g : 𝓢(Space,ℂ)) :
   · apply integral_congr_ae
     filter_upwards [] with x
     simp [inner_self_eq_norm_sq_to_K, ← Complex.ofReal_pow]
-  · convert ((g.memLp 2 volume).integrable_norm_pow (by norm_num : (2:ℕ) ≠ 0)).ofReal using 1
+  · convert ((g.memLp 2 two_ne_zero volume).integrable_norm_pow (by norm_num : (2:ℕ) ≠ 0)).ofReal using 1
     ext x
     simp [inner_self_eq_norm_sq_to_K, Complex.ofReal_pow]
 

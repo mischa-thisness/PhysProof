@@ -20,7 +20,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 theorem postcomp_toLp (b : H →L[ℂ] H) (f : SchwartzMap ℝ H) :
     (SchwartzMap.postcompCLM b f).toLp 2 = regularConstantHom volume b (f.toLp 2) := by
   apply Lp.ext
-  filter_upwards [(SchwartzMap.postcompCLM b f).coeFn_toLp 2, f.coeFn_toLp 2,
+  filter_upwards [(SchwartzMap.postcompCLM b f).coeFn_toLp (p := 2) two_ne_zero, f.coeFn_toLp (p := 2) two_ne_zero,
     regularConstantHom_apply_ae volume b (f.toLp 2)] with t h₁ h₂ h₃
   rw [h₁, h₃, h₂]
   rfl
@@ -39,8 +39,8 @@ private theorem fourier_constant_schwartz' (b : H →L[ℂ] H) (f : SchwartzMap 
       regularConstantHom volume b (𝓕 (f.toLp 2)) := by
   rw [← postcomp_toLp, SchwartzMap.toLp_fourier_eq, SchwartzMap.toLp_fourier_eq]
   apply Lp.ext
-  filter_upwards [(𝓕 (SchwartzMap.postcompCLM b f)).coeFn_toLp 2,
-    (𝓕 f).coeFn_toLp 2, regularConstantHom_apply_ae volume b ((𝓕 f).toLp 2)]
+  filter_upwards [(𝓕 (SchwartzMap.postcompCLM b f)).coeFn_toLp (p := 2) two_ne_zero,
+    (𝓕 f).coeFn_toLp (p := 2) two_ne_zero, regularConstantHom_apply_ae volume b ((𝓕 f).toLp 2)]
     with t h₁ h₂ h₃
   rw [h₁, h₃, h₂]
   exact fourier_postcomp b f t
@@ -64,9 +64,9 @@ omit [CompleteSpace H] in
 theorem translate_toLp (s : ℝ) (f : SchwartzMap ℝ H) :
     (SchwartzMap.compSubConstCLM ℂ (-s) f).toLp 2 = regularTranslateApply s (f.toLp 2) := by
   apply Lp.ext
-  filter_upwards [(SchwartzMap.compSubConstCLM ℂ (-s) f).coeFn_toLp 2,
+  filter_upwards [(SchwartzMap.compSubConstCLM ℂ (-s) f).coeFn_toLp (p := 2) two_ne_zero,
     regularTranslateApply_ae s (f.toLp 2),
-    (measurePreserving_add_right volume s).quasiMeasurePreserving.ae_eq_comp (f.coeFn_toLp 2)]
+    (measurePreserving_add_right volume s).quasiMeasurePreserving.ae_eq_comp (f.coeFn_toLp (p := 2) two_ne_zero)]
     with t h₁ h₂ h₃
   simp only [Function.comp_def] at h₃
   rw [h₁, h₂, h₃]
@@ -78,8 +78,8 @@ theorem fourier_translate_schwartz (s : ℝ) (f : SchwartzMap ℝ H) :
         RegularCoreHilbert H →L[ℂ] RegularCoreHilbert H) (𝓕 (f.toLp 2)) := by
   rw [← translate_toLp, SchwartzMap.toLp_fourier_eq, SchwartzMap.toLp_fourier_eq]
   apply Lp.ext
-  filter_upwards [(𝓕 (SchwartzMap.compSubConstCLM ℂ (-s) f)).coeFn_toLp 2,
-    (𝓕 f).coeFn_toLp 2, regularCharacterUnitary_apply_ae (2 * Real.pi * s) ((𝓕 f).toLp 2)]
+  filter_upwards [(𝓕 (SchwartzMap.compSubConstCLM ℂ (-s) f)).coeFn_toLp (p := 2) two_ne_zero,
+    (𝓕 f).coeFn_toLp (p := 2) two_ne_zero, regularCharacterUnitary_apply_ae (2 * Real.pi * s) ((𝓕 f).toLp 2)]
     with t h₁ h₂ h₃
   rw [h₁, h₃, h₂, SchwartzMap.fourier_coe, SchwartzMap.fourier_coe]
   have he : (SchwartzMap.compSubConstCLM ℂ (-s) f : ℝ → H) =

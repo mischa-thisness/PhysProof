@@ -197,8 +197,8 @@ example (K L : C(unitInterval × unitInterval, ℂ)) :
   kernelOperator_comp_isTraceClass _ K L
 
 example {T : ℝ} [Fact (0 < T)] (K : C(AddCircle T × AddCircle T, ℂ)) :
-    Summable fun n : ℤ => ‖kernelOperator haarAddCircle K (fourierBasis n)‖ ^ 2 :=
-  summable_norm_sq_kernelOperator _ K fourierBasis.orthonormal
+    Summable fun n : ℤ => ‖kernelOperator haarAddCircle K (AddCircle.fourierBasis n)‖ ^ 2 :=
+  summable_norm_sq_kernelOperator _ K AddCircle.fourierBasis.orthonormal
 
 theorem tsum_norm_sq_kernelOperator_one_circle {T : ℝ} [Fact (0 < T)] {ι : Type*}
     (b : HilbertBasis ι ℂ (Lp ℂ 2 (haarAddCircle (T := T)))) :
@@ -219,7 +219,7 @@ theorem infinite_of_hilbertBasis {H : Type*} [NormedAddCommGroup H] [InnerProduc
 theorem not_isHilbertSchmidt_id_circle {T : ℝ} [Fact (0 < T)] :
     ¬ IsHilbertSchmidt (ContinuousLinearMap.id ℂ (Lp ℂ 2 (haarAddCircle (T := T)))) := by
   rintro ⟨ι, b, hb⟩
-  have : Infinite ι := infinite_of_hilbertBasis fourierBasis.orthonormal b
+  have : Infinite ι := infinite_of_hilbertBasis AddCircle.fourierBasis.orthonormal b
   have h1 : (fun n => ‖ContinuousLinearMap.id ℂ _ (b n)‖ ^ 2) = fun _ : ι => (1 : ℝ) := by
     funext n
     rw [ContinuousLinearMap.id_apply, b.orthonormal.1 n, one_pow]

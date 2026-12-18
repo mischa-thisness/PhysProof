@@ -451,8 +451,8 @@ noncomputable def vacuumFunctional
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     (Ω : H) : (H →L[ℂ] H) →L[ℂ] ℂ where
   toFun := fun A => @inner ℂ H _ Ω (A Ω)
-  map_add' := fun A B => by simp [ContinuousLinearMap.add_apply]
-  map_smul' := fun c A => by simp [ContinuousLinearMap.smul_apply]
+  map_add' := fun A B => by simp [_root_.add_apply, inner_add_right]
+  map_smul' := fun c A => by simp [_root_.smul_apply, inner_smul_right]
   cont := by
     apply Continuous.inner continuous_const
     exact (ContinuousLinearMap.apply ℂ H Ω).continuous
@@ -467,7 +467,7 @@ theorem vacuumFunctional_conj_invariant
   simp only [Unitary.conjStarAlgAut_apply, poincareRepUnitary, vacuumFunctional,
     ContinuousLinearMap.coe_mk', LinearMap.coe_mk, AddHom.coe_mk,
     ContinuousLinearMap.star_eq_adjoint, poincareRep_adjoint_eq_inv qft,
-    ContinuousLinearMap.mul_apply]
+    _root_.mul_apply_eq_comp]
   rw [qft.vacuum_invariant g⁻¹]
   rw [← ContinuousLinearMap.adjoint_inner_left (qft.poincareRep g),
     poincareRep_adjoint_eq_inv, qft.vacuum_invariant g⁻¹]

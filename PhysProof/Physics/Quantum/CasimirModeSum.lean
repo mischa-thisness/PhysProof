@@ -56,7 +56,8 @@ theorem finite_mode_cube_sum_eq_nicomachus (N : ℕ) :
 
 theorem bernoulli_four_eq : bernoulli 4 = -1 / 30 := by
   rw [bernoulli_eq_bernoulli'_of_ne_one (by decide : (4 : ℕ) ≠ 1)]
-  exact bernoulli'_four
+  rw [bernoulli'_four]
+  norm_num
 
 theorem riemannZeta_neg_one : riemannZeta (-1 : ℂ) = (-1 / 12 : ℂ) := by
   have h := riemannZeta_neg_nat_eq_bernoulli' 1

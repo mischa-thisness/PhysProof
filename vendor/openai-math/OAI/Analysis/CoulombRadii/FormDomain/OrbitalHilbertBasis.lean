@@ -400,6 +400,7 @@ lemma fourierOn_ae_zero {a b : ℝ} {f : ℝ → ℂ} (hab : a < b)
     (hz : ∀ n : ℤ, fourierCoeffOn hab f n = 0) :
     f =ᵐ[volume.restrict (Ioc a b)] 0 := by
   have hp := tsum_sq_fourierCoeffOn hab hf
+  change ∀ n : ℤ, AddCircle.fourierCoeffOn hab f n = 0 at hz
   simp only [hz, norm_zero, zero_pow (by omega : 2 ≠ 0), tsum_zero,
     smul_eq_mul, intervalIntegral.integral_of_le hab.le] at hp
   have hnorm : (∫ x in Ioc a b, ‖f x‖^2) = 0 := by

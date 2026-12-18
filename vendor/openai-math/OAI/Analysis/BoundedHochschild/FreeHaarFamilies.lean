@@ -69,7 +69,7 @@ theorem exists_free_haar_extension
     simp only [mul_one] at hh
     change ‖(ν n g:M)‖ ≤ 1
     rw [hh]
-    exact IsStarProjection.norm_le _ (IsStarProjection.one M)
+    exact (IsStarProjection.one M).norm_le
   obtain ⟨w,hw⟩ := exists_quotient_unitary_all_moments e τ hτ h1 htr hfaith hfactor hdiff ω hω
     (fun g => boundedHom ν g) hnorm
   let U := quotientFamily τ h1 ω htr ν

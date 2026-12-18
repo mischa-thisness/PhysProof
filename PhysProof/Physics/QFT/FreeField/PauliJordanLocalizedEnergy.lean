@@ -87,7 +87,7 @@ theorem fderiv_spatial_slice {F : ClassicalParameter → ℝ} (hF : ContDiff ℝ
   have hj := (hF.differentiable (by simp) (t, x)).hasFDerivAt
   have hs := hj.comp x ((hasFDerivAt_const t x).prodMk (hasFDerivAt_id x))
   simpa only [Function.comp_def, ContinuousLinearMap.comp_apply,
-    ContinuousLinearMap.prod_apply, ContinuousLinearMap.zero_apply,
+    ContinuousLinearMap.prod_apply, _root_.zero_apply,
     ContinuousLinearMap.id_apply, spaceDirection, jointDerivative] using
     congrArg (fun L : Momentum →L[ℝ] ℝ => L (EuclideanSpace.single i (1 : ℝ))) hs.fderiv
 
@@ -149,7 +149,7 @@ theorem jointDerivative_mul {F G : ClassicalParameter → ℝ}
       jointDerivative F v z * G z + F z * jointDerivative G v z := by
   unfold jointDerivative
   rw [fderiv_fun_mul (hF.differentiable (by simp) z) (hG.differentiable (by simp) z)]
-  simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply, smul_eq_mul]
+  simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul]
   ring
 
 theorem hasDerivAt_localizedEnergy (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)

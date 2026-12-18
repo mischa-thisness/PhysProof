@@ -270,8 +270,8 @@ def coordinateCharacter {N : ℕ} {L : Length} (p : Direction N) : C(Configurati
 lemma coordinateCharacter_smooth {N : ℕ} {L : Length} (p : Direction N) :
     coordinateCharacter p ∈ smoothAlgebra N L := by
   change ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞)
-    (fun X : LiftedConfiguration N ↦ fourier 1 (X p.1 p.2 : AddCircle L.val))
-  simp_rw [fourier_coe_apply]
+    (fun X : LiftedConfiguration N ↦ AddCircle.fourier 1 (X p.1 p.2 : AddCircle L.val))
+  simp_rw [AddCircle.fourier_coe_apply]
   exact Complex.contDiff_exp.comp
     ((((contDiff_const.mul contDiff_const).mul contDiff_const).mul contDiff_const).mul
       (Complex.ofRealCLM.contDiff.comp (contDiff_apply_apply (𝕜 := ℝ) (n := (⊤ : ℕ∞)) (E := ℝ) p.1 p.2)) |>.div_const _)
@@ -282,8 +282,8 @@ lemma smoothAlgebra_separatesPoints (N : ℕ) (L : Length) :
   obtain ⟨i, hi⟩ := Function.ne_iff.mp hXY
   obtain ⟨j, hj⟩ := Function.ne_iff.mp hi
   refine ⟨_, ⟨coordinateCharacter (i,j), coordinateCharacter_smooth (i,j), rfl⟩, ?_⟩
-  change fourier 1 (X i j) ≠ fourier 1 (Y i j)
-  rw [fourier_one, fourier_one]
+  change AddCircle.fourier 1 (X i j) ≠ AddCircle.fourier 1 (Y i j)
+  rw [AddCircle.fourier_one, AddCircle.fourier_one]
   intro he
   apply hj
   exact AddCircle.injective_toCircle L.property.ne' (Subtype.ext he)

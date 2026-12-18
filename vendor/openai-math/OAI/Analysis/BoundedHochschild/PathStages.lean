@@ -212,7 +212,7 @@ theorem no_normal_small_support_sequence
     (hy : ∀ n, ‖y n‖ ≤ R) (hyB : ∀ n, η ≤ ‖τ.toPreGNS (B (y n))‖) : False := by
   let v (j h : ℕ) := (p j-p h)*y j*(p j-p h)
   have hdn (j h : ℕ) : ‖p j-p h‖ ≤ 2 := by
-    exact (norm_sub_le _ _).trans (by linarith [(hp j).norm_le (p j),(hp h).norm_le (p h)])
+    exact (norm_sub_le _ _).trans (by linarith [(hp j).norm_le,(hp h).norm_le])
   have hvn (j h : ℕ) : ‖v j h‖ ≤ 4*R := by
     have hh := norm_compression_le (p j-p h) (y j) 2 R (by norm_num) (hdn j h) (hy j)
     dsimp [v]
@@ -258,7 +258,7 @@ theorem no_normal_small_support_sequence
     rw [mul_assoc,(hq n).isIdempotentElem.eq]
   have htn (n : ℕ) : ‖t n‖ ≤ R := by
     simpa only [one_mul,mul_one] using norm_compression_le (q n) (y (s n)) 1 R
-      (by norm_num) ((hq n).norm_le _) (hy (s n))
+      (by norm_num) (hq n).norm_le (hy (s n))
   have htB (n : ℕ) : η/2 ≤ ‖τ.toPreGNS (B (t n))‖ := by
     simpa only [t,q,hsuc,v] using (hnB (s n)).le
   have henergy (N : ℕ) : (N:ℝ)*(η/2)^2 ≤ (‖B‖*R)^2 := by

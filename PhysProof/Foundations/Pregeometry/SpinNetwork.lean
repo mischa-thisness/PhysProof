@@ -1,7 +1,7 @@
 import PhysProof.Linter
 import PhysProof.Algebra.LieGroup.SU2Irreps
 import Mathlib.Combinatorics.SimpleGraph.Basic
-import Mathlib.Data.Real.Sqrt
+import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Util.AssertNoSorry
 
 /-! Spin Networks and LQG Operators — A spin network is a graph with edges labeled by SU(2) irreducible representations (spin-j, with j a half-integer) and vertices labeled. -/

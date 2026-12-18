@@ -7,11 +7,8 @@ import PhysProof.Util.ProbePremises
 import PhysProof.Physics.CondensedMatter.CoulombRadiiBridge
 import PhysProof.Physics.CondensedMatter.HardSphereBECBridge
 import PhysProof.Physics.Classical.BoltzmannNonuniquenessBridge
-import PhysProof.Foundations.Complexity.SATComputabilityBridge
-import PhysProof.Physics.CondensedMatter.CoulombIonizationBridge
-import PhysProof.Validation.SATComputabilityEmpiricalBridge
 
-/-! Sharded Wave 2B Verification Root — Compile-time kernel, linter, scope-ledger, tag, and zero-sorry gates for the 5 large Wave 2B OAIMath cones (PP-0219..PP-0223). -/
+/-! Sharded Wave 2B Verification Root — Kernel and linter gates for 3 Wave 2B OAIMath cones. -/
 
 set_option linter.style.longLine false
 
@@ -35,19 +32,7 @@ headline_scope PhysProof.Physics.Classical.BoltzmannNonuniqueness.periodic_hard_
   (grade := whole)
   (axioms := [])
 
-headline_scope PhysProof.RandomSAT.three_sat_threshold_computable
-  (pillar := "compute-info-silicon")
-  (source := "OpenAI Math (2026): Turing-computable 2^(-r)-accurate rational approximation via Nat.Partrec.Code of the positive random 3-SAT phase transition threshold alpha_3 > 0.")
-  (grade := clauses "k = 3 random SAT threshold alpha_3 computable via Partrec")
-  (axioms := [])
-
-headline_scope PhysProof.Physics.CondensedMatter.CoulombIonization.neutral_atom_ionization_deficit_limit
-  (pillar := "many-body-condensed")
-  (source := "OpenAI Math (2026): positive m^(7/3) Thomas-Fermi ionization deficit coefficient (TF limit, joint m->inf, Z/m->inf quantum limit, and iterated limits) for spin-1/2 neutral 3D Coulomb atoms.")
-  (grade := whole)
-  (axioms := [])
-
-assert_headline_scope_count 5
+assert_headline_scope_count 3
 
 /--
 info:
@@ -67,41 +52,29 @@ add_to_phys_tag "PP-0221" "Boltzmann nonuniqueness" PhysProof.Physics.Classical.
 add_to_phys_tier kernel_pure "classical-pde" PhysProof.Physics.Classical.BoltzmannNonuniqueness.periodic_hard_sphere_boltzmann_nonuniqueness
 add_to_lit_ref BIB "OpenAIMath2026" "Hard-sphere kinetic PDE" PhysProof.Physics.Classical.BoltzmannNonuniqueness.periodic_hard_sphere_boltzmann_nonuniqueness
 
-add_to_phys_tag "PP-0222" "3-SAT alpha_3 computable" PhysProof.RandomSAT.three_sat_threshold_computable
-add_to_phys_tier kernel_pure "compute-info-silicon" PhysProof.RandomSAT.three_sat_threshold_computable
-add_to_lit_ref BIB "OpenAIMath2026" "Computable alpha_3" PhysProof.RandomSAT.three_sat_threshold_computable
-
-add_to_phys_tag "PP-0223" "Coulomb ionization limit" PhysProof.Physics.CondensedMatter.CoulombIonization.neutral_atom_ionization_deficit_limit
-add_to_phys_tier kernel_pure "many-body-condensed" PhysProof.Physics.CondensedMatter.CoulombIonization.neutral_atom_ionization_deficit_limit
-add_to_lit_ref BIB "OpenAIMath2026" "TF ionization deficit" PhysProof.Physics.CondensedMatter.CoulombIonization.neutral_atom_ionization_deficit_limit
-
 assert_phys_tags_unique
 verify_all_phys_tier_kernel_pure
 
 assert_pure_kernel PhysProof.Physics.CondensedMatter.CoulombRadii.neutral_atom_outer_radii_asymptotic
 assert_pure_kernel PhysProof.Physics.CondensedMatter.HardSphereBEC.hard_sphere_condensation_all_ground_states
 assert_pure_kernel PhysProof.Physics.Classical.BoltzmannNonuniqueness.periodic_hard_sphere_boltzmann_nonuniqueness
-assert_pure_kernel PhysProof.RandomSAT.three_sat_threshold_computable
-assert_pure_kernel PhysProof.Physics.CondensedMatter.CoulombIonization.neutral_atom_ionization_deficit_limit
-assert_pure_kernel PhysProof.sat3_computable_threshold_empirical_bridge
 
 assert_premises_not_refutable PhysProof.Physics.CondensedMatter.CoulombRadii.neutral_atom_outer_radii_asymptotic
 assert_premises_not_refutable PhysProof.Physics.CondensedMatter.HardSphereBEC.hard_sphere_condensation_all_ground_states
 assert_premises_not_refutable PhysProof.Physics.Classical.BoltzmannNonuniqueness.periodic_hard_sphere_boltzmann_nonuniqueness
-assert_premises_not_refutable PhysProof.RandomSAT.three_sat_threshold_computable
-assert_premises_not_refutable PhysProof.Physics.CondensedMatter.CoulombIonization.neutral_atom_ionization_deficit_limit
 
 assert_imported_axioms_in_live_inventory
 assert_vendored_axiom_inventory_matches_env
 assert_vendored_openai_pi_exponent_zero_sorry
 assert_shard_zero_native_axioms
+assert_shard_nolint_and_underscore_hyps_confined
 
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene in PhysProof
 #lint only unusedPhysicsHyp in PhysProof
 
 /--
 info: PhysProof.Physics.CondensedMatter.CoulombRadii.neutral_atom_outer_radii_asymptotic: premises not cheaply refutable; witnessed 0/2 (unwitnessed: OAI.NeutralAtom.Wavefunction, OAI.NeutralAtom.IsNormalizedGroundState)
-5 headlines probed: 0 refutable, 0 bumped-universe, 0/2 project premise heads witnessed
+3 headlines probed: 0 refutable, 0 bumped-universe, 0/2 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises

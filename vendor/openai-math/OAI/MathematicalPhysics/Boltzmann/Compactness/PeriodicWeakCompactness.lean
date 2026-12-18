@@ -456,7 +456,7 @@ theorem approximatingSolution_density_average_compactness
   have hFm n : Measurable (F n) := (approximatingSolution f hfm n).kineticProfile_measurable
   have hFi n : Integrable (F n) ((AnnularEnvelope.timePositionVolume T).prod volume) :=
     memLp_one_iff_integrable.mp
-      ((approximatingSolution_compactness_hypotheses f hfm hf hi (volume.restrict (Icc 0 T))).1.memLp n)
+      ((approximatingSolution_compactness_hypotheses f hfm hf hi (volume.restrict (Icc 0 T))).1.memLp one_ne_zero n)
   have hAi n : Integrable (A (F (φ n))) :=
     (TorusKineticChart.cutoff_liftDensity_integrable (hFm _) hwm (hFi _) hwb hws).integral_prod_left
   let δ := fun k : ℕ => ⨆ n : ℕ, eLpNorm (A (F n)-A (rationalApproximation ((k:ℝ)+1)
@@ -606,7 +606,7 @@ theorem approximatingSolution_countable_density_averages
     have hFm n : Measurable (F n) := (approximatingSolution f hfm n).kineticProfile_measurable
     have hFi n : Integrable (F n) ((AnnularEnvelope.timePositionVolume T).prod volume) :=
       memLp_one_iff_integrable.mp
-        ((approximatingSolution_compactness_hypotheses f hfm hf hi (volume.restrict (Icc 0 T))).1.memLp n)
+        ((approximatingSolution_compactness_hypotheses f hfm hf hi (volume.restrict (Icc 0 T))).1.memLp one_ne_zero n)
     have hAi n : Integrable (A (F (φ n))) :=
       (TorusKineticChart.cutoff_liftDensity_integrable (hFm _) hwm (hFi _) hwb hws).integral_prod_left
     let δ := fun k : ℕ => ⨆ n : ℕ, eLpNorm (A (F n)-A (rationalApproximation ((k:ℝ)+1)
@@ -676,7 +676,7 @@ theorem GlobalWeakLimit.average_weak_on_window {f : Density} {hfm : Measurable f
   have hFi n : Integrable (approximatingSolution f hfm (G.indices n)).kineticProfile
       (((volume.restrict (Icc 0 T)).prod (volume : Measure Position)).prod volume) :=
     memLp_one_iff_integrable.mp ((approximatingSolution_compactness_hypotheses f hfm hf hi
-      (volume.restrict (Icc 0 T))).1.memLp (G.indices n))
+      (volume.restrict (Icc 0 T))).1.memLp one_ne_zero (G.indices n))
   have hLift n : Integrable (TorusKineticChart.liftDensity
       (approximatingSolution f hfm (G.indices n)).kineticProfile) (TorusKineticChart.cellVolume T) := by
     apply ((TorusKineticChart.measurePreserving T).integrable_comp
@@ -736,7 +736,7 @@ theorem GlobalWeakLimit.average_strong_identification {f : Density} {hfm : Measu
   have hFi n : Integrable (approximatingSolution f hfm (G.indices n)).kineticProfile
       ((AnnularEnvelope.timePositionVolume T).prod volume) :=
     memLp_one_iff_integrable.mp ((approximatingSolution_compactness_hypotheses f hfm hf hi
-      (volume.restrict (Icc 0 T))).1.memLp (G.indices n))
+      (volume.restrict (Icc 0 T))).1.memLp one_ne_zero (G.indices n))
   have hAi n : Integrable (fun z => ∫ v, w (z,v)*TorusKineticChart.liftDensity
       (approximatingSolution f hfm (G.indices n)).kineticProfile (z,v)) :=
     (TorusKineticChart.cutoff_liftDensity_integrable

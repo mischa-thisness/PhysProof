@@ -249,8 +249,8 @@ theorem grandTerm_stability_upper {φ : Potential} (hφ : Continuous φ)
   have hh := mul_le_mul_of_nonneg_left (partition_stability_upper hφ hb hstable hL hβ N)
     (Real.exp_pos (t * h * N)).le
   apply hh.trans_eq
-  rw [Real.exp_add, mul_pow, mul_pow, mul_pow, ← Real.exp_nat_mul (β * B) N,
-    ← Real.exp_nat_mul (t * h) N]
+  rw [Real.exp_add, mul_pow, mul_pow, mul_pow, ← Real.exp_natCast_mul N (β * B),
+    ← Real.exp_natCast_mul N (t * h)]
   have he : t * h * (N : ℝ) = (N : ℝ) * (t * h) := by ring
   rw [he]
   ring

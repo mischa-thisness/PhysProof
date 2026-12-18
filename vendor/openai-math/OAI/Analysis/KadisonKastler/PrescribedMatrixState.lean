@@ -72,7 +72,7 @@ theorem matrixCentralVector_inner_entry (E : MatrixUnitSystem ι (Algebra M))
       K.inner_starProjection_left_eq_right _ _
     _ = _ := by
       rw [centralProjection_matrix_entry E J hJ hright hξ]
-      by_cases hij : i = j <;> simp [hij,inner_self_eq_norm_sq_to_K,hnorm]
+      by_cases hij : i = j <;> simp [hij,inner_smul_right,inner_self_eq_norm_sq_to_K,hnorm]
 
 local instance prescribedMatrixStateRealInner : InnerProductSpace ℝ H :=
   InnerProductSpace.complexToReal

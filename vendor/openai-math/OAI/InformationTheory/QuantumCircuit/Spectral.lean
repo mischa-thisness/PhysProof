@@ -100,7 +100,7 @@ lemma Count.high_flip_norm {N : ℕ} (M : Count N) (F : Finset (Fin N))
   rw [M.flip_zero]
   calc
     _ = ‖M.high r * ((M.flip F).high q * B * M.pattern F)‖ := by rw [← mul_assoc, ← mul_assoc, habs]
-    _ ≤ _ := norm_mul_le_right _ _ (IsStarProjection.norm_le _ (M.high_projection r))
+    _ ≤ _ := norm_mul_le_right _ _ (M.high_projection r).norm_le
 
 
 lemma Count.generator_mul_pattern {N : ℕ} (M : Count N) (i : Fin N) (hi : i ∈ M.support)

@@ -53,7 +53,9 @@ theorem bilinearProduct_transport_defect (e : A ≃⋆ₐ[ℂ] B)
           (CStarMatrix.mapₗ e.symm.toAlgEquiv.toLinearMap X)
           (CStarMatrix.mapₗ e.symm.toAlgEquiv.toLinearMap Y)) := by
   ext i j
-  simp [map_sum, CStarMatrix.mul_apply]
+  change ∑ k, (transportBilinear e m (X i k) (Y k j) - X i k * Y k j) =
+    e (∑ k, (m (e.symm (X i k)) (e.symm (Y k j)) - e.symm (X i k) * e.symm (Y k j)))
+  simp only [transportBilinear_apply, map_sum, map_sub, map_mul, e.apply_symm_apply]
 
 theorem starAlgEquiv_matrix_norm (e : A ≃⋆ₐ[ℂ] B) {p q : ℕ}
     (X : CStarMatrix (Fin p) (Fin q) A) :
@@ -105,7 +107,8 @@ theorem multiplication_correction_of_operator_model
           (CStarMatrix.mapₗ (T.toLinearMap - LinearMap.id)
             (CStarMatrix.mapₗ e.toAlgEquiv.toLinearMap X)) := by
       ext i j
-      simp [hL]
+      change L (X i j) - X i j = e.symm (T (e (X i j)) - e (X i j))
+      simp only [hL, map_sub, e.symm_apply_apply]
     rw [he, starAlgEquiv_matrix_norm e.symm]
     have h := hTb p r (CStarMatrix.mapₗ e.toAlgEquiv.toLinearMap X)
     simpa only [starAlgEquiv_matrix_norm e] using h

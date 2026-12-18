@@ -23,6 +23,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Smoo
 import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.VectorSpace
 import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Regularity
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongCurve.PrescribedValue
+import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
 import TauCeti.Geometry.Manifold.VectorBundle.Translate
 import TauCeti.Geometry.Manifold.VectorBundle.Trivialization
 
@@ -389,8 +390,9 @@ private theorem contMDiffOn_zero_jacobiOp {γ : ℝ → M} {V : ∀ t, TangentSp
       (fun t ↦ TotalSpace.mk' E (γ t) (curveVelocityWithin I γ s t)) s :=
     (hγ.contMDiffOn_curveVelocityLiftWithin (m := 1) (by norm_num) hs.uniqueMDiffOn).congr
       fun t _ ↦ (curveVelocityLiftWithin_apply γ s t).symm
-  exact hD2V.add_sectionAlong ((contMDiffOn_curvatureTensor_sectionAlong
-    (leviCivitaConnection I M) (hV.of_le (by norm_num)) hvel hvel).of_le (by norm_num))
+  exact ContMDiffOn.add_sectionAlong hD2V
+    ((contMDiffOn_curvatureTensor_sectionAlong (leviCivitaConnection I M)
+      (hV.of_le (by norm_num)) hvel hvel).of_le (by norm_num))
 
 theorem geodesicIndexForm_eq_sub_integral_jacobi
     {γ : ℝ → M} {V W : ∀ t, TangentSpace I (γ t)} {a b : ℝ} (hab : a ≤ b)
@@ -579,23 +581,6 @@ theorem isJacobiFieldOn_Icc_iff_geodesicIndexForm_eq_zero [I.Boundaryless]
 end IndexForm
 
 section Witnesses
-
-private theorem alongCurveWithin_leviCivitaConnection_model_space
-    {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
-    (γ : ℝ → F) (V : ∀ t, TangentSpace 𝓘(ℝ, F) (γ t)) (s : Set ℝ) (t : ℝ) :
-    NormedSpace.fromTangentSpace (γ t)
-      (alongCurveWithin (leviCivitaConnection 𝓘(ℝ, F) F) γ V s t) =
-      derivWithin (fun r ↦ NormedSpace.fromTangentSpace (γ r) (V r)) s t := by
-  have hcoord : sectionCoord ℝ (F := F) γ V (γ t) =
-      fun r ↦ NormedSpace.fromTangentSpace (γ r) (V r) := by
-    ext r
-    rw [sectionCoord_apply,
-      Trivialization.continuousLinearMapAt_apply_of_mem (R := ℝ) _ (by simp),
-      trivializationAt_model_space_apply]
-    rfl
-  rw [alongCurveWithin_apply, symmL_trivializationAt_self, alongCurveInChartWithin_apply,
-    christoffelMap_leviCivita_model_space, zero_apply, zero_apply, add_zero, hcoord]
-  rfl
 
 theorem geodesicIndexForm_model_space
     {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]

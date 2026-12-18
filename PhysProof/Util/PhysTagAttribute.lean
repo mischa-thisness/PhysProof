@@ -10,13 +10,17 @@ PhysProof adaptations and extensions are dedicated to the public domain under CC
 Universal (see LICENSE), subject to the upstream Apache-2.0 terms recorded in NOTICE.md.
 -/
 
-import Lean.Elab.Command
-import Lean.Util.CollectAxioms
-import Lean.Data.Json
-import PhysProof.Util.AssertPureKernel
-import PhysProof.Util.ProjectScope
+module
+
+public meta import Lean.Elab.Command
+public meta import Lean.Util.CollectAxioms
+public meta import Lean.Data.Json
+public meta import PhysProof.Util.AssertPureKernel
+public meta import PhysProof.Util.ProjectScope
 
 /-! Elaborator Tag, Literature & Tier Attributes — This module defines three persistent environment extensions and their associated attributes/commands for PhysProof. -/
+
+public meta section
 
 open Lean Elab Command
 
@@ -650,6 +654,17 @@ elab "verify_all_phys_tier_zero_axiom" : command => do
 #guard (renderLitLocator .bib "ReedSimon1980").toOption == some "[ReedSimon1980]"
 #guard (renderLitLocator .bib "bad!key").isOk == false
 
+end PhysProof.Tag
+end
+
+namespace PhysProof.Tag
+
+open Lean Elab Command
+
+private theorem _zeroAxiomSelfTestClean : 1 + 1 = 2 := rfl
+
+private theorem _zeroAxiomSelfTestPropext : (True ↔ True) → True = True := propext
+
 run_elab do
   let extra ← nonStandardAxioms ``sorryAx
   unless extra == [``sorryAx] do
@@ -661,9 +676,9 @@ run_elab do
     pure true
   unless rejected do
     throwError "Expected @[phys_tier kernel_pure] to reject sorryAx"
-  let r0 ← auditZeroAxiomCone ``Nat.add_comm
+  let r0 ← auditZeroAxiomCone ``_zeroAxiomSelfTestClean
   unless r0.isClean do
-    throwError m!"Expected Nat.add_comm to pass CIC_0, got {repr r0}"
+    throwError m!"Expected _zeroAxiomSelfTestClean to pass CIC_0, got {repr r0}"
   let rejPropext ← try
     addTier ``propext "zero_axiom" "negative propext" true
     pure false
@@ -671,13 +686,19 @@ run_elab do
     pure true
   unless rejPropext do
     throwError "Expected @[phys_tier zero_axiom] to reject propext"
+  let rPropextThm ← auditZeroAxiomCone ``_zeroAxiomSelfTestPropext
+  unless rPropextThm.isTheorem && rPropextThm.isPropTarget &&
+      rPropextThm.axioms == [``propext] do
+    throwError m!"Expected _zeroAxiomSelfTestPropext to fail CIC_0 specifically on propext, got \
+      {repr rPropextThm}"
   let rejPropextThm ← try
-    addTier ``Nat.add_mul "zero_axiom" "negative propext thm" true
+    addTier ``_zeroAxiomSelfTestPropext "zero_axiom" "negative propext thm" true
     pure false
   catch _ =>
     pure true
   unless rejPropextThm do
-    throwError "Expected @[phys_tier zero_axiom] to reject propext-bearing theorem Nat.add_mul"
+    throwError "Expected @[phys_tier zero_axiom] to reject propext-bearing theorem \
+      _zeroAxiomSelfTestPropext"
   let rejCtor ← try
     addTier ``Eq.refl "zero_axiom" "negative ctor" true
     pure false

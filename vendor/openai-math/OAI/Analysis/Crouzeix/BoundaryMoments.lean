@@ -63,7 +63,7 @@ lemma boundaryStar_matrixLaurentMonomial {n : ℕ} (a : ℤ × (Fin n × Fin n))
   ext t i j
   simp only [boundaryStar_apply, matrixLaurentMonomial, ContinuousMap.coe_mk,
     Matrix.conjTranspose_smul, star_mul, Matrix.conjTranspose_single, star_one,
-    fourier_neg, Complex.star_def, mul_comm]
+    fourier, AddCircle.fourier_neg, Complex.star_def, mul_comm]
 
 lemma tensorOperator_matrixLaurentMonomial
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]

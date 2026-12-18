@@ -785,7 +785,7 @@ private def dPairNumeralAux : (d a b : Nat) → a + b = d →
     rw [cantorPair_zero_zero, numeral_zero]
     exact .axPairZeroZero
   | 0, _ + 1, _, h => by omega
-  | 0, _, _ + 1, h => by omega
+  | 0, 0, _ + 1, h => by omega
   | d + 1, a, 0, h => by
     have ha : a = d + 1 := by omega
     subst ha

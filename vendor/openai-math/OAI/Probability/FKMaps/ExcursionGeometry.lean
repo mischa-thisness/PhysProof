@@ -414,7 +414,7 @@ lemma continuous_standardExcursion {Ω : Type}
   apply Continuous.pow
   apply Continuous.sub
   · apply (hB i).comp
-    exact continuous_subtype_val.subtype_mk _
+    exact continuous_induced_rng.mpr continuous_subtypeVal
   · exact continuous_subtype_val.mul continuous_const
 
 lemma standardExcursion_nonneg {Ω : Type} (B : Fin 3 → ℝ≥0 → Ω → ℝ)

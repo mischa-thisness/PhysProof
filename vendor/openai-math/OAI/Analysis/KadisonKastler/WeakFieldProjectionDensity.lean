@@ -48,7 +48,7 @@ local instance densityTopStarOrder : StarOrderedRing ((fullOperatorAlgebra (H :=
 def projectionField (p : D → H →L[ℂ] H) (hp : ∀ x, IsStarProjection (p x))
     (hm : ∀ ξ, AEStronglyMeasurable (fun x => p x ξ) μ) :
     WeakOperatorRepresentative (H := H) μ :=
-  mk p 1 (fun x => IsStarProjection.norm_le _ (hp x)) hm
+  mk p 1 (fun x => (hp x).norm_le) hm
     (fun ξ => by simpa only [(hp _).isSelfAdjoint.star_eq] using hm ξ)
 
 theorem projectionField_isStarProjection

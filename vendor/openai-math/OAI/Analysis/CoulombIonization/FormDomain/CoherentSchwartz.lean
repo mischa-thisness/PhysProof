@@ -68,7 +68,7 @@ lemma coherentOverlap_momentum_integrable_schwartz {g : Space → ℂ}
   have hc := coherentWindow_compact (u := u) hcg z
   have hd : ContDiff ℝ ∞ (fun x : Space => conj (g (x-z))*u x) :=
     (Complex.conjCLE.contDiff.comp (hg.comp (contDiff_id.sub contDiff_const))).mul (u.smooth ⊤)
-  have hi := ((𝓕 (hc.toSchwartzMap hd)).memLp 2 volume).norm.integrable_sq
+  have hi := ((𝓕 (hc.toSchwartzMap hd)).memLp 2 two_ne_zero volume).norm.integrable_sq
   change Integrable (fun x : Space => ‖𝓕 (fun x : Space => conj (g (x-z))*u x) x‖^2) at hi
   exact hi
 
@@ -77,7 +77,7 @@ lemma coherent_position_integrable_schwartz {g : Space → ℂ}
     Integrable (fun q : Space × Space => ‖g (q.2-q.1)‖^2 * ‖u q.2‖^2) := by
   have hgs : Integrable (fun z : Space => ‖g z‖^2) :=
     (hg.memLp_of_hasCompactSupport hcg (p := 2)).norm.integrable_sq
-  have hus : Integrable (fun z : Space => ‖u z‖^2) := (u.memLp 2 volume).norm.integrable_sq
+  have hus : Integrable (fun z : Space => ‖u z‖^2) := (u.memLp 2 two_ne_zero volume).norm.integrable_sq
   have hu := u.continuous
   apply (integrable_prod_iff' (by fun_prop)).mpr
   constructor
@@ -130,14 +130,14 @@ lemma coherentVector_inner_schwartz {g : Space → ℂ} (hg : Continuous g)
     inner ℂ (coherentVector hg hcg q) (u.toLp 2) = coherentOverlap g u q.1 q.2 := by
   rw [L2.inner_def]
   apply integral_congr_ae
-  filter_upwards [coherentVector_coe hg hcg q,u.coeFn_toLp 2 volume] with x hq hu
+  filter_upwards [coherentVector_coe hg hcg q,u.coeFn_toLp (p := 2) two_ne_zero volume] with x hq hu
   rw [hq,hu]
   simp only [RCLike.inner_apply,mul_comm]
 
 lemma schwartz_toLp_norm_sq (u : SchwartzMap Space ℂ) :
     ‖u.toLp 2‖^2 = ∫ x : Space, ‖u x‖^2 := by
   rw [lp_norm_sq]
-  exact integral_congr_ae ((u.coeFn_toLp 2 volume).fun_comp (fun t : ℂ => ‖t‖^2))
+  exact integral_congr_ae ((u.coeFn_toLp (p := 2) two_ne_zero volume).fun_comp (fun t : ℂ => ‖t‖^2))
 
 lemma coherentOverlap_measure_le_schwartz {g : Space → ℂ} (hg : ContDiff ℝ ∞ g)
     (hcg : HasCompactSupport g) (hgn : ∫ x : Space, ‖g x‖^2 = 1)

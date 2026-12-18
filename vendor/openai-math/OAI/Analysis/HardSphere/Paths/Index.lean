@@ -122,7 +122,7 @@ lemma resample_preserving (q : Index) :
   refine ⟨measurable_update', ?_⟩
   apply Measure.eq_infinitePi
   intro s A hA
-  rw [Measure.map_apply measurable_update' (.pi s.countable_toSet fun i _ ↦ hA i)]
+  rw [Measure.map_apply measurable_update' (.pi s.countable_toSet fun i hi ↦ hA i hi)]
   by_cases hq : q ∈ s
   · have he : (fun z : Noise × unitInterval ↦ Function.update z.1 q z.2) ⁻¹'
         ((s : Set Index).pi A) = ((s.erase q : Set Index).pi A) ×ˢ A q := by
@@ -137,7 +137,7 @@ lemma resample_preserving (q : Index) :
         by_cases hiq : i=q
         · subst i; simpa using h'
         · simpa [Function.update_of_ne hiq] using h i ⟨hiq,hi⟩
-    rw [he,Measure.prod_prod,law,Measure.infinitePi_pi _ (fun i _ ↦ hA i)]
+    rw [he,Measure.prod_prod,law,Measure.infinitePi_pi _ (fun i hi ↦ hA i (Finset.mem_of_mem_erase hi))]
     exact Finset.prod_erase_mul s (fun i ↦ volume (A i)) hq
   · have he : (fun z : Noise × unitInterval ↦ Function.update z.1 q z.2) ⁻¹'
         ((s : Set Index).pi A) = ((s : Set Index).pi A) ×ˢ univ := by
@@ -150,7 +150,7 @@ lemma resample_preserving (q : Index) :
       have hiq : i≠q := by intro he; subst i; exact hq hi
       rw [Function.update_of_ne hiq]
     rw [he,Measure.prod_prod,measure_univ,mul_one,law,
-      Measure.infinitePi_pi _ (fun i _ ↦ hA i)]
+      Measure.infinitePi_pi _ (fun i hi ↦ hA i hi)]
 
 lemma lintegral_resample (q : Index) (f : Noise → ℝ≥0∞) (hf : Measurable f) :
     (∫⁻ ω, f ω ∂law) =

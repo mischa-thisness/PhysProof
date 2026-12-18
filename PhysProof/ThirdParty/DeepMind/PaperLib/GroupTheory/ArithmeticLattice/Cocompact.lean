@@ -12,9 +12,11 @@ public import Mathlib.GroupTheory.Commensurable
 public import Mathlib.Topology.Algebra.Group.Quotient
 public import Mathlib.Topology.Homeomorph.Quotient
 public import Mathlib.Topology.Instances.Real.Lemmas
+public import TauCeti.Topology.Algebra.Group.Subgroup
 
 import Mathlib.NumberTheory.Real.Irrational
 import Mathlib.Topology.Algebra.IsUniformGroup.DiscreteSubgroup
+import Mathlib.Topology.Algebra.Order.Archimedean
 import Mathlib.Topology.Instances.AddCircle.Real
 import TauCeti.Topology.Algebra.Group.ContinuousAut.Basic
 
@@ -540,24 +542,11 @@ namespace Subgroup
 section Prod
 variable {G₁ G₂ : Type*} [Group G₁] [TopologicalSpace G₁] [Group G₂] [TopologicalSpace G₂]
 
-@[to_additive  ]
-def prodContinuousMulEquiv (H₁ : Subgroup G₁) (H₂ : Subgroup G₂) :
-    ↥(H₁.prod H₂) ≃ₜ* H₁ × H₂ where
-  toMulEquiv := H₁.prodEquiv H₂
-  continuous_toFun :=
-    ((continuous_fst.comp continuous_subtype_val).subtype_mk _).prodMk
-      ((continuous_snd.comp continuous_subtype_val).subtype_mk _)
-  continuous_invFun :=
-    ((continuous_subtype_val.comp continuous_fst).prodMk
-      (continuous_subtype_val.comp continuous_snd)).subtype_mk _
-
 @[to_additive (attr := simp)  ]
 theorem prodContinuousMulEquiv_apply (H₁ : Subgroup G₁) (H₂ : Subgroup G₂) (x : H₁.prod H₂) :
-    prodContinuousMulEquiv H₁ H₂ x = (⟨x.1.1, x.2.1⟩, ⟨x.1.2, x.2.2⟩) := by rfl
-
-@[to_additive (attr := simp)  ]
-theorem coe_prodContinuousMulEquiv_symm_apply (H₁ : Subgroup G₁) (H₂ : Subgroup G₂) (x : H₁ × H₂) :
-    ((prodContinuousMulEquiv H₁ H₂).symm x : G₁ × G₂) = ((x.1 : G₁), (x.2 : G₂)) := by rfl
+    prodContinuousMulEquiv H₁ H₂ x = (⟨x.1.1, x.2.1⟩, ⟨x.1.2, x.2.2⟩) :=
+  Prod.ext (Subtype.ext (coe_prodContinuousMulEquiv_apply_fst x))
+    (Subtype.ext (coe_prodContinuousMulEquiv_apply_snd x))
 
 @[to_additive (attr := simp)  ]
 theorem discreteTopology_prod (H₁ : Subgroup G₁) (H₂ : Subgroup G₂) :

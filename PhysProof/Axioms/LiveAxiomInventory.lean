@@ -1,83 +1,23 @@
-import Lean.Util.CollectAxioms
-import PhysProof.Axioms.MathLibDebt
-import PhysProof.Axioms.DegenerateStatements
-import Mathlib.Data.List.Basic
-import Mathlib.Data.List.Nodup
-import Mathlib.Util.AssertNoSorry
-import PhysProof.Util.AssertPureKernel
-import PhysProof.Util.AssertNativeCount
-import PhysProof.Util.ProjectScope
+module
 
-/-! Complete Live Axiom Inventory — Kernel-checked partition of all 74 live project axioms (13 Mathlib debt, 49 frontier research, 12 unlisted), 0 vendored axioms, and 0 native-evaluation axioms. -/
+public meta import Lean.Util.CollectAxioms
+public import PhysProof.Axioms.AxiomLists
+public meta import PhysProof.Axioms.AxiomLists
+public import PhysProof.Axioms.DegenerateStatements
+public meta import PhysProof.Axioms.DegenerateStatements
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.List.Nodup
+public meta import Mathlib.Util.AssertNoSorry
+public meta import PhysProof.Linter
+public meta import PhysProof.Util.AssertPureKernel
+public meta import PhysProof.Util.AssertNativeCount
+public meta import PhysProof.Util.ProjectScope
+
+/-! Live Axiom Inventory — Partition of 74 live project, 0 vendored, and 0 native axioms. -/
+
+public section
 
 namespace PhysProof.Axioms
-
-def constructiveQftUnlistedAxioms : List String :=
-  [ "OSHamiltonian_axiom",
-    "mathlib_debt_limit_cluster_decomposition",
-    "mathlib_debt_limit_temperedness"
-  ]
-
-def lieGutUnlistedAxioms : List String :=
-  [ "compact_simple_classification"
-  ]
-
-def gaugePrivateUnlistedAxioms : List String :=
-  [ "gribov_no_global_gauge_axiom"
-  ]
-
-def metatheoryUnlistedAxioms : List String :=
-  [ "IsDefEq.uniq",
-    "typeCheck_sound",
-    "correspondence_falsifier_specified_to_H1",
-    "correspondence_falsifier_axiom_discharged_to_H2"
-  ]
-
-def foundationsUnlistedAxioms : List String :=
-  [ "order_plus_number_eq_geometry",
-    "bekenstein_constrains_causet_size",
-    "strong_qd_implies_approx_sbs"
-  ]
-
-def unlistedLiveAxiomItems : List String :=
-  [
-    "OSHamiltonian_axiom",
-    "mathlib_debt_limit_cluster_decomposition",
-    "mathlib_debt_limit_temperedness",
-    "compact_simple_classification",
-    "gribov_no_global_gauge_axiom",
-    "IsDefEq.uniq",
-    "typeCheck_sound",
-    "correspondence_falsifier_specified_to_H1",
-    "correspondence_falsifier_axiom_discharged_to_H2",
-    "order_plus_number_eq_geometry",
-    "bekenstein_constrains_causet_size",
-    "strong_qd_implies_approx_sbs"
-  ]
-
-def unlistedLiveAxiomCount : ℕ := unlistedLiveAxiomItems.length
-
-abbrev frontierResearchAxiomNames : List String := frontierResearchItems
-
-def retiredFrontierResearchItems : List String :=
-  [ "MyrheimMeyer2dHolds.placeholder",
-    "Spin10SpinorAnomalyFreeHolds.placeholder",
-    "WilsonActionClassicalLimitHolds.placeholder",
-    "IsPerfectHaPPY.placeholder",
-    "HasCauchySurfaceP.placeholder",
-    "ElitzurTheoremHolds.placeholder",
-    "PatiSalamSpinIsomorphismHolds.placeholder",
-    "SprinklingExpectedCountHolds.placeholder",
-    "MyrheimMeyerDimensionHolds.placeholder",
-    "CasiniBoundHolds.placeholder" ]
-
-def activeFrontierResearchItems : List String :=
-  frontierResearchItems.filter (fun name => !retiredFrontierResearchItems.contains name)
-
-def allLiveAxiomItems : List String :=
-  activeMathlibDebtItems ++ activeFrontierResearchItems ++ unlistedLiveAxiomItems
-
-def allLiveAxiomCount : ℕ := allLiveAxiomItems.length
 
 theorem unlistedLiveAxiomItems_eq_categories :
     unlistedLiveAxiomItems =
@@ -229,6 +169,13 @@ assert_pure_kernel allLiveAxiomItems_nodup
 assert_pure_kernel degenerateStatementItems_subset_allLive
 assert_pure_kernel degenerateStatementItems_stratum_counts
 
+end PhysProof.Axioms
+end
+
+public meta section
+
+namespace PhysProof.Axioms
+
 def canonShortAxiomName (n : Lean.Name) : String :=
   let u := (Lean.privateToUserName? n).getD n |>.eraseMacroScopes
   match u with
@@ -248,9 +195,36 @@ def collectEnvPhysProofAxioms (env : Lean.Environment) : Array (Lean.Name × Str
           acc := acc.push (u, canonShortAxiomName name)
   return acc
 
-elab "assert_imported_axioms_in_live_inventory" : command => do
+def collectEnvPhysProofAxiomsM : Lean.CoreM (Array (Lean.Name × String)) := do
   let env ← Lean.getEnv
-  let envAxioms := collectEnvPhysProofAxioms env
+  if !env.header.isModule then
+    return collectEnvPhysProofAxioms env
+  let mut acc : Array (Lean.Name × String) := #[]
+  let mut seen : Lean.NameSet := {}
+  for idx in [:env.header.moduleNames.size] do
+    if env.header.moduleNames[idx]!.getRoot == `PhysProof then
+      for cinfo in env.header.moduleData[idx]!.constants do
+        if let .axiomInfo _ := cinfo then
+          let name := cinfo.name
+          if !seen.contains name && !PhysProof.NativeCount.isGeneratedNativeAxiom env name then
+            let axs ← Lean.collectAxioms name
+            if axs.contains name then
+              seen := seen.insert name
+              let u := (Lean.privateToUserName? name).getD name
+              acc := acc.push (u, canonShortAxiomName name)
+  for (name, cinfo) in env.constants.map₂ do
+    if let .axiomInfo _ := cinfo then
+      if !seen.contains name && !PhysProof.NativeCount.isGeneratedNativeAxiom env name then
+        if PhysProof.ProjectScope.isPhysProofModuleDecl env name then
+          let axs ← Lean.collectAxioms name
+          if axs.contains name then
+            seen := seen.insert name
+            let u := (Lean.privateToUserName? name).getD name
+            acc := acc.push (u, canonShortAxiomName name)
+  return acc
+
+elab "assert_imported_axioms_in_live_inventory" : command => do
+  let envAxioms ← Lean.Elab.Command.liftCoreM collectEnvPhysProofAxiomsM
   let retiredAll := retiredMathlibDebtItems ++ retiredFrontierResearchItems
   let mut retiredFound : Array String := #[]
   let mut unlistedInEnv : Array String := #[]
@@ -270,6 +244,10 @@ elab "assert_imported_axioms_in_live_inventory" : command => do
 
 private def verifyFullLiveAxiomInventorySync : Lean.Elab.Command.CommandElabM Unit := do
   let env ← Lean.getEnv
+  if env.header.isModule then
+    Lean.throwError
+      "verifyFullLiveAxiomInventorySync failed: cannot run inside a `module` file without \
+       private visibility"
   let envAxioms := collectEnvPhysProofAxioms env
   let envShorts := envAxioms.map Prod.snd
   let retiredAll := retiredMathlibDebtItems ++ retiredFrontierResearchItems
@@ -313,8 +291,6 @@ elab "assert_live_axiom_inventory_matches_env" : command =>
 elab "assert_live_axiom_inventory_synced" : command =>
   verifyFullLiveAxiomInventorySync
 
-def vendoredLiveAxiomItems : List String := []
-
 def collectEnvVendoredAxioms (env : Lean.Environment) : Array String := Id.run do
   let env := env.setExporting false
   let mut acc : Array String := #[]
@@ -325,8 +301,26 @@ def collectEnvVendoredAxioms (env : Lean.Environment) : Array String := Id.run d
           acc := acc.push ((Lean.privateToUserName? name).getD name).toString
   return acc.qsort (· < ·)
 
+def collectEnvVendoredAxiomsM : Lean.CoreM (Array String) := do
+  let env ← Lean.getEnv
+  if !env.header.isModule then
+    return collectEnvVendoredAxioms env
+  let mut acc : Array String := #[]
+  let mut seen : Lean.NameSet := {}
+  for idx in [:env.header.moduleNames.size] do
+    if PhysProof.ProjectScope.vendoredModuleRoots.contains env.header.moduleNames[idx]!.getRoot then
+      for cinfo in env.header.moduleData[idx]!.constants do
+        if let .axiomInfo _ := cinfo then
+          let name := cinfo.name
+          if !seen.contains name && !PhysProof.NativeCount.isGeneratedNativeAxiom env name then
+            let axs ← Lean.collectAxioms name
+            if axs.contains name then
+              seen := seen.insert name
+              acc := acc.push ((Lean.privateToUserName? name).getD name).toString
+  return acc.qsort (· < ·)
+
 elab "assert_vendored_axiom_inventory_matches_env" : command => do
-  let found := collectEnvVendoredAxioms (← Lean.getEnv)
+  let found ← Lean.Elab.Command.liftCoreM collectEnvVendoredAxiomsM
   let unlisted := found.filter fun s => !vendoredLiveAxiomItems.contains s
   let stale := vendoredLiveAxiomItems.filter fun s => !found.contains s
   unless unlisted.isEmpty do
@@ -372,9 +366,23 @@ private def checkVendoredRootZeroSorry (root : Lean.Name) (cmdName label : Strin
     Lean.Elab.Command.CommandElabM Unit := do
   let origEnv ← Lean.getEnv
   if origEnv.header.isModule then
-    Lean.throwError
-      m!"{cmdName} failed: cannot verify `{root}` ({label}) from inside a `module` file without \
-       private `.olean.private` visibility"
+    let mut badDecls : Array String := #[]
+    for idx in [:origEnv.header.moduleNames.size] do
+      if origEnv.header.moduleNames[idx]!.getRoot == root then
+        let mdata := origEnv.header.moduleData[idx]!
+        for ci in mdata.constants do
+          let axs ← Lean.Elab.Command.liftCoreM <| Lean.collectAxioms ci.name
+          for a in axs do
+            if a == ``sorryAx then
+              badDecls := badDecls.push s!"{ci.name} (uses sorryAx)"
+            else if !PhysProof.ProjectScope.standardAxioms.contains a then
+              badDecls := badDecls.push s!"{ci.name} (uses non-standard axiom {a})"
+    unless badDecls.isEmpty do
+      let sorted := badDecls.qsort (· < ·)
+      Lean.throwError
+        m!"{cmdName} failed (module collectAxioms audit): `{root}` ({label}) must remain 0-sorry \
+         and 0-custom-axiom, found: {sorted.toList}"
+    return
   let env := origEnv.setExporting false
   let kenv := env.checked.get
   let targetMods := env.header.moduleNames.map (fun m => m.getRoot == root)
@@ -560,9 +568,30 @@ elab "assert_native_axioms_confined" : command => do
 elab "assert_shard_zero_native_axioms" : command => do
   let env ← Lean.getEnv
   if env.header.isModule then
-    Lean.throwError
-      "assert_shard_zero_native_axioms failed: cannot run inside a `module` file without \
-       private visibility"
+    let mut bad : Array String := #[]
+    for idx in [:env.header.moduleNames.size] do
+      if PhysProof.ProjectScope.projectModuleRoots.contains
+          env.header.moduleNames[idx]!.getRoot then
+        let mdata := env.header.moduleData[idx]!
+        for ci in mdata.constants do
+          let axs ← Lean.Elab.Command.liftCoreM <| Lean.collectAxioms ci.name
+          for a in axs do
+            if directCompilerTrustConsts.contains a || isBvDecideNativeAxiom a ||
+                PhysProof.NativeCount.isGeneratedNativeAxiom env a ||
+                a.components.any (· == `_native) then
+              bad := bad.push s!"{ci.name} -> {a}"
+    for (n, _) in env.constants.map₂ do
+      let axs ← Lean.Elab.Command.liftCoreM <| Lean.collectAxioms n
+      for a in axs do
+        if directCompilerTrustConsts.contains a || isBvDecideNativeAxiom a ||
+            PhysProof.NativeCount.isGeneratedNativeAxiom env a ||
+            a.components.any (· == `_native) then
+          bad := bad.push s!"{n} -> {a}"
+    unless bad.isEmpty do
+      Lean.throwError
+        m!"assert_shard_zero_native_axioms failed (module collectAxioms audit): forbidden native \
+         or compiler-trust axiom(s) found: {bad.toList}"
+    return
   let scan := scanProjectNativeAxioms env
   unless scan.bvNativeFound.isEmpty do
     Lean.throwError
@@ -578,6 +607,172 @@ elab "assert_shard_zero_native_axioms" : command => do
     Lean.throwError
       m!"assert_shard_zero_native_axioms failed: sharded verification root must have 0 \
        generated native axioms, found {scan.nativeTotal} across: {foundPairs.toList}"
+
+private def shardIsStaticAnonBinder (bn : Lean.Name) : Bool :=
+  bn.isAnonymous || bn.hasMacroScopes
+
+private partial def shardHasCandUnderscoreOrAnon (e : Lean.Expr) : Bool :=
+  match e.consumeMData with
+  | .forallE bn _ body bi =>
+    let clean := bn.eraseMacroScopes
+    let isCand := bi.isExplicit && (
+      (!bn.hasMacroScopes && !clean.isAnonymous && clean.toString.startsWith "_") ||
+      shardIsStaticAnonBinder bn
+    )
+    isCand || shardHasCandUnderscoreOrAnon body
+  | .letE _ _ _ body _ => shardHasCandUnderscoreOrAnon body
+  | _ => false
+
+private def shardHeadForallBinders (ty : Lean.Expr) (n : Nat) :
+    Array (Lean.Name × Lean.BinderInfo) := Id.run do
+  let mut acc : Array (Lean.Name × Lean.BinderInfo) := #[]
+  let mut e := ty
+  for _ in [:n] do
+    match e.consumeMData with
+    | .forallE bn _ body bi =>
+      acc := acc.push (bn, bi)
+      e := body
+    | _ => break
+  return acc
+
+private partial def shardLambdaBoundedTelescopePastLets {α : Type} (e : Lean.Expr) (n : Nat)
+    (acc : Array Lean.Expr) (k : Array Lean.Expr → Lean.Expr → Lean.Meta.MetaM α) :
+    Lean.Meta.MetaM α := do
+  if n == 0 then
+    k acc e
+  else
+    match e.consumeMData with
+    | .lam bn ty body bi =>
+      Lean.Meta.withLocalDecl bn bi ty fun fvar =>
+        shardLambdaBoundedTelescopePastLets (body.instantiate1 fvar) (n - 1) (acc.push fvar) k
+    | .letE bn ty val body nonDep =>
+      Lean.Meta.withLetDecl bn ty val (nondep := nonDep) fun fvar =>
+        shardLambdaBoundedTelescopePastLets (body.instantiate1 fvar) n acc fun xs inner =>
+          k xs (Lean.Expr.letE bn ty val (inner.abstract #[fvar]) nonDep)
+    | _ =>
+      k acc e
+
+private def checkShardNolintAndUnderscoreHypsConfined : Lean.Meta.MetaM Unit := do
+  let env ← Lean.getEnv
+  let mut nolints : Array (String × Array String) := #[]
+  let mut cands : Array (Lean.Name × Lean.TheoremVal) := #[]
+  let mut stubCands : Array (Lean.Name × Lean.Expr) := #[]
+  for idx in [:env.header.moduleNames.size] do
+    let modName := env.header.moduleNames[idx]!
+    if modName.getRoot == `PhysProof then
+      let mdata := env.header.moduleData[idx]!
+      for ci in mdata.constants do
+        let n := ci.name
+        if let some arr := Batteries.Linter.nolintAttr.getParam? env n then
+          if !arr.isEmpty then
+            nolints := nolints.push (n.toString, (arr.map Lean.Name.toString).qsort (· < ·))
+        if let .thmInfo val := ci then
+          if shardHasCandUnderscoreOrAnon val.type then
+            cands := cands.push (n, val)
+        else if env.header.isModule then
+          if let .axiomInfo val := ci then
+            if shardHasCandUnderscoreOrAnon val.type then
+              stubCands := stubCands.push (n, val.type)
+  for (n, ci) in env.constants.map₂ do
+    if let some arr := Batteries.Linter.nolintAttr.getParam? env n then
+      if !arr.isEmpty then
+        nolints := nolints.push (n.toString, (arr.map Lean.Name.toString).qsort (· < ·))
+    if let .thmInfo val := ci then
+      if shardHasCandUnderscoreOrAnon val.type then
+        cands := cands.push (n, val)
+  let mut forbiddenNolints : Array String := #[]
+  for (ns, ls) in nolints do
+    if ls.contains "unusedPhysicsHyp" || ls.contains "universeBumpWitness" ||
+        ls.contains "tierZeroHygiene" then
+      forbiddenNolints := forbiddenNolints.push s!"{ns} -> {ls}"
+  unless forbiddenNolints.isEmpty do
+    Lean.throwError "assert_shard_nolint_and_underscore_hyps_confined failed: forbidden @[nolint] \
+      on unusedPhysicsHyp/universeBumpWitness/tierZeroHygiene: {forbiddenNolints.toList}"
+  let sortedPinnedNolints :=
+    (PhysProof.Linter.pinnedNolintDecls.map fun (ns, ls) => (ns, ls.qsort (· < ·)))
+  let unpinnedNolints :=
+    (nolints.filter fun p => !sortedPinnedNolints.contains p).qsort (fun a b => a.1 < b.1)
+  unless unpinnedNolints.isEmpty do
+    Lean.throwError "assert_shard_nolint_and_underscore_hyps_confined failed: unpinned @[nolint] \
+      declaration(s): {unpinnedNolints.toList}"
+  let mut underscoreFound : Array String := #[]
+  let mut anonUnusedFound : Array String := #[]
+  for (n, val) in cands do
+    if ← Batteries.Linter.isAutoDecl n then continue
+    if val.value.hasSorry then continue
+    let k := val.type.getNumHeadForalls
+    let tyBinders := shardHeadForallBinders val.type k
+    let (hasU, hasA) ← Lean.Meta.forallBoundedTelescope val.type (some k) fun xs _ => do
+      let mut uFound := false
+      let mut aFound := false
+      for i in [:xs.size] do
+        let (bn, bi) := tyBinders[i]!
+        if bi.isExplicit then
+          let d ← xs[i]!.fvarId!.getDecl
+          let clean := bn.eraseMacroScopes
+          if !bn.hasMacroScopes && !clean.isAnonymous && clean.toString.startsWith "_" then
+            if ← Lean.Meta.isProp d.type then uFound := true
+          else if shardIsStaticAnonBinder bn then
+            if ← Lean.Meta.isProp d.type then aFound := true
+      return (uFound, aFound)
+    if hasU then underscoreFound := underscoreFound.push n.toString
+    if hasA then
+      let isUnusedA ← shardLambdaBoundedTelescopePastLets val.value k #[] fun xs body => do
+        let concl ← Lean.Meta.instantiateForall val.type xs
+        for i in [:xs.size] do
+          let (bn, bi) := tyBinders[i]!
+          if bi.isExplicit && shardIsStaticAnonBinder bn then
+            let x := xs[i]!
+            let d ← x.fvarId!.getDecl
+            if ← Lean.Meta.isProp d.type then
+              let usedInBody :=
+                PhysProof.Linter.usedEssentially body x.fvarId! ||
+                PhysProof.Linter.usedEssentially concl x.fvarId!
+              let mut usedInLater := false
+              for j in [i + 1 : xs.size] do
+                let ld ← xs[j]!.fvarId!.getDecl
+                if PhysProof.Linter.usedEssentially ld.type x.fvarId! then
+                  usedInLater := true
+              if !usedInBody && !usedInLater then
+                return true
+        return false
+      if isUnusedA then anonUnusedFound := anonUnusedFound.push n.toString
+  for (n, ty) in stubCands do
+    if ← Batteries.Linter.isAutoDecl n then continue
+    if !(← Lean.Meta.isProp ty) then continue
+    let k := ty.getNumHeadForalls
+    let tyBinders := shardHeadForallBinders ty k
+    let hasU ← Lean.Meta.forallBoundedTelescope ty (some k) fun xs _ => do
+      let mut uFound := false
+      for i in [:xs.size] do
+        let (bn, bi) := tyBinders[i]!
+        if bi.isExplicit then
+          let d ← xs[i]!.fvarId!.getDecl
+          let clean := bn.eraseMacroScopes
+          if !bn.hasMacroScopes && !clean.isAnonymous && clean.toString.startsWith "_" then
+            if ← Lean.Meta.isProp d.type then uFound := true
+      return uFound
+    if hasU then underscoreFound := underscoreFound.push n.toString
+  let pinnedUnder := PhysProof.Linter.pinnedUnderscorePropHypDecls
+  let unpinnedUnder := (underscoreFound.filter fun s => !pinnedUnder.contains s).qsort (· < ·)
+  unless unpinnedUnder.isEmpty do
+    Lean.throwError
+      "assert_shard_nolint_and_underscore_hyps_confined failed: unpinned `_`-prefixed \
+       explicit Prop hypothesis declaration(s): {unpinnedUnder.toList}"
+  let pinnedAnon := PhysProof.Linter.pinnedUnusedAnonPropHypDecls
+  let unpinnedAnon := (anonUnusedFound.filter fun s => !pinnedAnon.contains s).qsort (· < ·)
+  unless unpinnedAnon.isEmpty do
+    Lean.throwError
+      "assert_shard_nolint_and_underscore_hyps_confined failed: unpinned unused static \
+       anonymous `(_ : P)` declaration(s): {unpinnedAnon.toList}"
+
+elab "assert_shard_nolint_and_underscore_hyps_confined" : command =>
+  Lean.Elab.Command.liftTermElabM checkShardNolintAndUnderscoreHypsConfined
+
+end PhysProof.Axioms
+end
+
+namespace PhysProof.Axioms
 
 assert_imported_axioms_in_live_inventory
 

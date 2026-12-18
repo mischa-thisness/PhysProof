@@ -12,7 +12,7 @@ import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.Analysis.Calculus.BumpFunction.Convolution
 import Mathlib.Analysis.Calculus.LineDeriv.Basic
 import Mathlib.Analysis.Convolution
-import Mathlib.Data.Real.StarOrdered
+import Mathlib.Algebra.Order.Star.Real
 import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.Tactic
 import PhysProof.Analysis.CoulombForm.RadialBounds.SquareCompletion
@@ -246,7 +246,7 @@ lemma regularized_nuclear_bound {N : ℕ} (i : Fin N) {Z ε : ℝ}
     change DifferentiableAt ℝ (fun y : Configuration N => radialField ε a (y i)) x at hh
     change (fderiv ℝ (fun y : Configuration N => Z * radialField ε a (y i)) x) _ = _
     rw [(hh.hasFDerivAt.const_mul Z).fderiv]
-    simpa only [ContinuousLinearMap.smul_apply, smul_eq_mul] using
+    simpa only [_root_.smul_apply, smul_eq_mul] using
       congrArg (Z * ·) (coordinate_radialField_fderiv hε i a x)
   refine weak_square_completion_bound hf hg (fun a => direction i a) hweak hb
     (B := fun _ => Z) (D := fun _ => Z * ε⁻¹)

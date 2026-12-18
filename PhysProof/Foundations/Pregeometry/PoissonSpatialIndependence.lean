@@ -141,7 +141,7 @@ theorem countIn_pair_law_of_disjoint (r : ℝ≥0) (μ : Measure X) [IsProbabili
 
 theorem fairBooleanPlacement_false : fairBooleanPlacement {false} = (1 / 2 : ℝ≥0∞) := by
   rw [fairBooleanPlacement, PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton false)]
-  norm_num [PMF.bernoulli_apply]
+  simp [PMF.ofFintype_apply]
 
 theorem fairBoolean_pair_law :
     (spatialLaw 2 fairBooleanPlacement).map

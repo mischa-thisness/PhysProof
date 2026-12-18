@@ -232,7 +232,7 @@ theorem spectrum_subset_numericalClosure [CompleteSpace H] (A : Operator H) :
     apply isUnit_of_inner_lower_bound _ hδ
     intro x hx
     have he : ⟪x, (algebraMap ℂ (Operator H) lam - A) x⟫_ℂ = lam - ⟪x, A x⟫_ℂ := by
-      simp [ContinuousLinearMap.algebraMap_apply, inner_self_eq_norm_sq_to_K, hx]
+      simp [ContinuousLinearMap.algebraMap_apply, inner_sub_right, inner_smul_right, inner_self_eq_norm_sq_to_K, hx]
     rw [he]
     exact hsep _ ⟨x, hx, rfl⟩
   exact (spectrum.mem_iff.mp hspec) hu

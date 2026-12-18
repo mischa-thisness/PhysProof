@@ -119,7 +119,7 @@ private theorem exists_local_parallelLinearMap_Ioo
   let b := stdOrthonormalBasis ℝ (TangentSpace I (δ r))
   have hexp_eq : ∀ s ∈ Ioo c d, riemannianExp I M (δ r) ((s - r) • w) = δ s := fun s hs ↦ by
     rw [riemannianExp_smul]; have hfrom := hδ.isGeodesicCurveOnFrom_comp_add_const hr
-    exact (hfrom.eqOn_maximalGeodesic_of_subset isPreconnected_Ioo hfrom.subset_geodesicInterval
+    exact (hfrom.eqOn_maximalGeodesic
       ⟨sub_lt_sub_right hs.1 r, sub_lt_sub_right hs.2 r⟩).trans (by simp [Function.comp_apply])
   let P : ∀ s : ℝ, TangentSpace I (δ r) →ₗ[ℝ] TangentSpace I (δ s) := fun s ↦
     (tangentSpaceCast I (riemannianExp I M (δ r) ((s - r) • w)) (δ s)).toLinearMap.comp

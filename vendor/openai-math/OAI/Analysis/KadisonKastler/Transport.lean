@@ -107,8 +107,7 @@ theorem correctedMap_one (F : A ≃ₗ[ℂ] B) (L : A ≃ₗ[ℂ] A)
 transported product. Its underlying map is exactly `F ∘ L⁻¹`. -/
 def correctedAlgEquiv (F : A ≃ₗ[ℂ] B) (L : A ≃ₗ[ℂ] A)
     (hL : ∀ x y, L (transportedMul F x y) = L x * L y) : A ≃ₐ[ℂ] B :=
-  AlgEquiv.ofLinearEquiv (L.symm.trans F) (correctedMap_one F L hL)
-    (correctedMap_mul F L hL)
+  AlgEquiv.ofLinearEquiv (L.symm.trans F) (correctedMap_mul F L hL)
 
 @[simp] theorem correctedAlgEquiv_apply (F : A ≃ₗ[ℂ] B) (L : A ≃ₗ[ℂ] A)
     (hL : ∀ x y, L (transportedMul F x y) = L x * L y) (x : A) :

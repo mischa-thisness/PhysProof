@@ -202,7 +202,7 @@ theorem signAverage_even_pow_le_of_exp {ι : Type*} [Fintype ι]
   have hfac : ((2*k).factorial : ℝ) ≤ (2*(k:ℝ))^(2*k) := by
     exact_mod_cast Nat.factorial_le_pow (2*k)
   have hek : Real.exp (k:ℝ) = (Real.exp 1)^k := by
-    simpa only [mul_one] using Real.exp_nat_mul 1 k
+    simpa only [mul_one] using Real.exp_natCast_mul k 1
   apply (mul_le_mul_iff_left₀ (pow_pos hq k)).mp
   calc
     signAverage (fun ε => (f ε)^(2*k)) * (2*(k:ℝ))^k =

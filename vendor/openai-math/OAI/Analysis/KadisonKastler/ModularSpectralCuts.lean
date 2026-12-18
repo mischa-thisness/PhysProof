@@ -90,10 +90,10 @@ theorem modularUpperCut_projection (J : H ≃ₗᵢ⋆[ℂ] H) (Ω : H) (a : ℝ
     IsStarProjection (modularUpperCut M J Ω a) := resolventLowerCut_projection _ _
 
 theorem modularUpperCut_contracts (J : H ≃ₗᵢ⋆[ℂ] H) (Ω : H) (a : ℝ) :
-    ‖modularUpperCut M J Ω a‖ ≤ 1 := (modularUpperCut_projection J Ω a).norm_le _
+    ‖modularUpperCut M J Ω a‖ ≤ 1 := (modularUpperCut_projection J Ω a).norm_le
 
 theorem modularUpperCut_complement_contracts (J : H ≃ₗᵢ⋆[ℂ] H) (Ω : H) (a : ℝ) :
-    ‖1 - modularUpperCut M J Ω a‖ ≤ 1 := (modularUpperCut_projection J Ω a).one_sub.norm_le _
+    ‖1 - modularUpperCut M J Ω a‖ ≤ 1 := (modularUpperCut_projection J Ω a).one_sub.norm_le
 
 theorem modularUpperCut_identification_independent (J K : H ≃ₗᵢ⋆[ℂ] H) (Ω : H) (a : ℝ) :
     modularUpperCut M J Ω a = modularUpperCut M K Ω a := by

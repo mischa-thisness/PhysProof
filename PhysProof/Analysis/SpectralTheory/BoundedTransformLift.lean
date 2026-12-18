@@ -560,7 +560,7 @@ theorem cfcApply_truncGram_sub (x : H) (n m : ℕ) :
           (fun t => truncGram m t - truncGram n t)).toClm x := by
   rw [BoundedSelfAdjoint.cfcApply_sub (boundedTransform T hsa) (truncGram m)
     (truncGram n) (continuous_truncGram m).continuousOn
-    (continuous_truncGram n).continuousOn, ContinuousLinearMap.sub_apply]
+    (continuous_truncGram n).continuousOn, _root_.sub_apply]
 
 theorem norm_sub_cfcApply_truncGram_sq (x : H) (n m : ℕ) :
     ‖((boundedTransform T hsa).cfcApply (truncGram m)).toClm x
@@ -663,7 +663,7 @@ theorem gramSqrt_cfcApply_truncGram (x : H) (n : ℕ) :
       (continuous_const.sub (continuous_id.mul continuous_id))).continuousOn
   have hg : ContinuousOn (truncGram n) (spectrum ℝ B.toClm) :=
     (continuous_truncGram n).continuousOn
-  rw [B.cfcApply_mul _ _ hf hg, ContinuousLinearMap.mul_apply,
+  rw [B.cfcApply_mul _ _ hf hg, _root_.mul_apply_eq_comp,
     gramSqrt_eq_cfcApply hsa]
 
 theorem norm_gramSqrt_cfcApply_truncGram_sub_sq (x : H) (n : ℕ) :
@@ -679,8 +679,8 @@ theorem norm_gramSqrt_cfcApply_truncGram_sub_sq (x : H) (n : ℕ) :
       = (B.cfcApply
           (fun t => Real.sqrt (1 - t * t) * truncGram n t - 1)).toClm x := by
     rw [B.cfcApply_sub _ _ hcomp.continuousOn continuousOn_const,
-      ContinuousLinearMap.sub_apply, B.cfcApply_one,
-      ContinuousLinearMap.one_apply]
+      _root_.sub_apply, B.cfcApply_one,
+      _root_.one_apply_eq_self]
   rw [gramSqrt_cfcApply_truncGram T hsa x n, hdiff]
   exact norm_cfcApply_sq T hsa x _ (hcomp.sub continuous_const)
 

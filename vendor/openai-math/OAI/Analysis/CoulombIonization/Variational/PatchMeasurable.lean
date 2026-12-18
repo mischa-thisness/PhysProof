@@ -103,19 +103,19 @@ lemma measurable_toLpOrZero {α β : Type*} [MeasurableSpace α] [MeasurableSpac
     split <;> rfl
   have hp (a : α) : MemLp (g a) p μ := by
     by_cases ha : a ∈ E
-    · simpa only [g,ite_eq_left ha] using (show MemLp (f a) p μ from ha)
+    · simpa only [g,ite_eq_left ha] using (memLp_iff_eLpNorm_of_ne_zero hp0).mpr ha
     · simpa only [g,ite_eq_right ha] using (MemLp.zero : MemLp (0 : β → ℝ) p μ)
   have hh := measurable_memLp_toLp hg hp
   convert hh using 1
   funext a
   by_cases ha : a ∈ E
-  · have hf' : MemLp (f a) p μ := ha
+  · have hf' : MemLp (f a) p μ := (memLp_iff_eLpNorm_of_ne_zero hp0).mpr ha
     rw [toLpOrZero_eq hf']
     apply Lp.ext
     have he : (hp a).toLp (g a) =ᵐ[μ] f a := by
       simpa only [g,ite_eq_left ha] using (hp a).coeFn_toLp
     exact hf'.coeFn_toLp.trans he.symm
-  · have hf' : ¬ MemLp (f a) p μ := fun hf' => ha hf'
+  · have hf' : ¬ MemLp (f a) p μ := fun hf' => ha ((memLp_iff_eLpNorm_of_ne_zero hp0).mp hf')
     simp only [toLpOrZero,dite_eq_right hf']
     apply Lp.ext
     have he : (hp a).toLp (g a) =ᵐ[μ] (0 : β → ℝ) := by

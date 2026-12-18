@@ -148,7 +148,7 @@ theorem measurePreserving_matrix (M : Matrix (Fin 4) (Fin 4) ℝ) (hdet : M.det 
   rw [Measure.map_add _ _ hmeas, Measure.map_dirac' hmeas, Matrix.mulVec_zero]
   congr 1
   have h := Real.map_matrix_volume_pi_eq_smul_volume_pi (M := M) (by rw [hdet]; exact one_ne_zero)
-  have he : (fun p : X => M *ᵥ p) = Matrix.toLin' M := rfl
+  have he : (fun p : X => M *ᵥ p) = M.mulVecLin := rfl
   rw [he, h, hdet]
   simp
 

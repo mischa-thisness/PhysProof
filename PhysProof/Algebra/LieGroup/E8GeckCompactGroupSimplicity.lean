@@ -65,11 +65,11 @@ theorem differenceSpan_invariant (N : Subgroup Group) [N.Normal] (g : Group)
 theorem differenceSpan_lie (N : Subgroup Group) [N.Normal] (a w : Space)
     (hw : w ∈ differenceSpan N) : ⁅a, w⁆ ∈ differenceSpan N := by
   have hd : HasDerivAt (fun t : ℝ => expOperator (innerEquiv a) t w) ⁅a, w⁆ 0 := by
-    simpa only [expOperator_zero, ContinuousLinearMap.one_apply, innerEquiv_apply] using
+    simpa only [expOperator_zero, _root_.one_apply_eq_self, innerEquiv_apply] using
       hasDerivAt_expOperator_apply (innerEquiv a) w 0
   apply (differenceSpan N).closed_of_finiteDimensional.mem_of_tendsto hd.tendsto_slope_zero
   filter_upwards [] with t
-  simp only [zero_add, expOperator_zero, ContinuousLinearMap.one_apply]
+  simp only [zero_add, expOperator_zero, _root_.one_apply_eq_self]
   apply (differenceSpan N).smul_mem
   apply (differenceSpan N).sub_mem _ hw
   exact differenceSpan_invariant N (expIdentity a t) hw
@@ -133,7 +133,7 @@ theorem open_of_parametrization (N : Subgroup Group) (F : Operator → Group)
     apply ContinuousLinearMap.ext
     intro T
     simpa only [hF0, map_one, map_zero, add_zero, one_smul,
-      ContinuousLinearMap.add_apply, MulOpposite.op_one] using!
+      _root_.add_apply, MulOpposite.op_one] using!
       (projection_sum T).symm.trans (add_comm _ _)
   let L := hp.localInverse psi (ContinuousLinearEquiv.refl ℝ Operator) 0
   have hL0 : L 1 = 0 := by simpa only [hpsi0] using hp.localInverse_apply_image
@@ -284,7 +284,7 @@ theorem normal_parametrization (N : Subgroup Group) [N.Normal] (hN : N ≠ ⊥) 
     rw [List.sum_ofFn]
     apply ContinuousLinearMap.ext
     intro T
-    simp only [ContinuousLinearMap.sum_apply, df, ContinuousLinearMap.smulRight_apply,
+    simp only [_root_.sum_apply, df, ContinuousLinearMap.smulRight_apply,
       ← map_smul]
     rw [← map_sum]
     change adjointOperator (∑ i, v.repr (kernelGenerator T) i • v i) = _

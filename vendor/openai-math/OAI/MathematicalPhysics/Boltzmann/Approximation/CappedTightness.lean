@@ -121,7 +121,7 @@ theorem cap_family_cutoff_uniformIntegrable {s₀ η K α γ d₀ q T : ℝ}
   exact CollisionCompactness.cutoff_gainLoss_uniformIntegrable
     (fun (N : ℕ) => torusPhysical_measurable (F N).solution.measurable_value q)
     (fun (N : ℕ) => torusPhysical_nonneg (fun z => ((F N).solution.value_bounds z).1) q)
-    (fun (N : ℕ) => memLp_one_iff_integrable.mp (hp.memLp N)) hc.1 hc.2 (fun (N : ℕ) => N+1)
+    (fun (N : ℕ) => memLp_one_iff_integrable.mp (hp.memLp one_ne_zero N)) hc.1 hc.2 (fun (N : ℕ) => N+1)
 
 end BoltzmannNonuniqueness.JetCopyDatum
 

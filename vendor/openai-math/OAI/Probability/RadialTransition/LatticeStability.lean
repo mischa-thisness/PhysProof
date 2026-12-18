@@ -231,7 +231,7 @@ theorem family_energy_cell_bound {I : Type uI} [Fintype I] {N : ℕ}
     (fun i j => familyCellMajorant_nonneg ht ha hR (e i) (e j))
     (fun i j => familyCellMajorant_symm t a R (e i) (e j))
     (fun i => familyCellMajorant_row e he ht ha hR hs (e i))
-  simpa only [one_mul, energy, familyPotential, coe_nndist] using hh
+  simpa only [one_mul, energy, familyPotential, NNDist.nndist, coe_nnDist] using hh
 
 theorem stable_familyPotential {t : ℝ} {a R : ℕ → ℝ} (ht : 0 ≤ t)
     (ha : ∀ n, 0 ≤ a n) (hR : ∀ n, 1 ≤ R n) (hs : Summable a)

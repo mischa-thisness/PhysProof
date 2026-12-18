@@ -236,7 +236,7 @@ theorem positiveCLM_norm (f : A →ₚ[ℂ] ℂ) : ‖positiveCLM f‖ = (f 1).r
       _ ≤ ‖positiveCLM f‖ * ‖(1 : A)‖ := (positiveCLM f).le_opNorm 1
       _ ≤ ‖positiveCLM f‖ * 1 := by
         gcongr
-        exact (IsStarProjection.one A).norm_le _
+        exact (IsStarProjection.one A).norm_le
       _ = ‖positiveCLM f‖ := mul_one _
 
 def positiveOfSquares (f : A →L[ℂ] ℂ)
@@ -354,9 +354,9 @@ theorem state_projection_face (f g : A →L[ℂ] ℂ) (hf : IsState f) (hg : IsS
   have hgim : (g p).im = 0 := by
     simpa only [hp.isSelfAdjoint.star_eq, hp.isIdempotentElem.eq] using (hg.2 p).1
   have hfr : (f p).re ≤ 1 :=
-    (Complex.re_le_norm _).trans ((state_norm_apply_le f hf p).trans (hp.norm_le _))
+    (Complex.re_le_norm _).trans ((state_norm_apply_le f hf p).trans hp.norm_le)
   have hgr : (g p).re ≤ 1 :=
-    (Complex.re_le_norm _).trans ((state_norm_apply_le g hg p).trans (hp.norm_le _))
+    (Complex.re_le_norm _).trans ((state_norm_apply_le g hg p).trans hp.norm_le)
   have heqr := congrArg Complex.re heq
   simp only [add_apply, smul_apply,
     Complex.add_re, Complex.smul_re, Complex.one_re, smul_eq_mul] at heqr
@@ -593,7 +593,7 @@ theorem isState_vectorFunctional (π : A →⋆ₙₐ[ℂ] (H →L[ℂ] H)) (hon
         _ ≤ ‖vectorFunctional π x‖ * ‖(1 : A)‖ := (vectorFunctional π x).le_opNorm 1
         _ ≤ ‖vectorFunctional π x‖ * 1 := by
           gcongr
-          exact (IsStarProjection.one A).norm_le _
+          exact (IsStarProjection.one A).norm_le
         _ = ‖vectorFunctional π x‖ := mul_one _
   · intro a
     rw [vectorFunctional_square]

@@ -402,7 +402,7 @@ theorem stepApprox_one (E : ProjectionValuedMeasure H) (n : ℕ) (x : H) :
       Finset.sum (Finset.range (2 * n * 2^n))
         (fun i => (E.proj (dyadicFamily n i)).toClm x) by
     rw [h, hfsum]
-  simp only [stepApprox, ContinuousLinearMap.sum_apply, one_smul]
+  simp only [stepApprox, _root_.sum_apply, one_smul]
   apply Finset.sum_congr rfl
   intro k hk; rw [Finset.mem_range] at hk
   rw [dyadicFamily_eq n k hk]
@@ -510,8 +510,8 @@ private theorem stepApprox_sub (E : ProjectionValuedMeasure H)
     (f g : ℝ → ℂ) (k : ℕ) :
     stepApprox E f k - stepApprox E g k = stepApprox E (f - g) k := by
   ext x
-  simp only [stepApprox, ContinuousLinearMap.sub_apply, ContinuousLinearMap.sum_apply,
-    ContinuousLinearMap.smul_apply, Pi.sub_apply, ← Finset.sum_sub_distrib]
+  simp only [stepApprox, _root_.sub_apply, _root_.sum_apply,
+    _root_.smul_apply, Pi.sub_apply, ← Finset.sum_sub_distrib]
   apply Finset.sum_congr rfl
   intro j _
   rw [← sub_smul]
@@ -520,7 +520,7 @@ private theorem stepApprox_stepFun_same_level (E : ProjectionValuedMeasure H)
     (f : ℝ → ℂ) (n : ℕ) :
     stepApprox E (stepFun f n) n = stepApprox E f n := by
   ext x
-  simp only [stepApprox, ContinuousLinearMap.sum_apply, ContinuousLinearMap.smul_apply]
+  simp only [stepApprox, _root_.sum_apply, _root_.smul_apply]
   apply Finset.sum_congr rfl
   intro k _
   congr 1
@@ -555,7 +555,7 @@ private theorem stepApprox_refine_one_step (E : ProjectionValuedMeasure H)
         Set.disjoint_iff_inter_eq_empty.mp hdisj, E.proj_empty]
     simp [OrthogonalProjection.zero]
   unfold stepApprox
-  simp only [ContinuousLinearMap.sum_apply, ContinuousLinearMap.smul_apply]
+  simp only [_root_.sum_apply, _root_.smul_apply]
   by_cases hk0 : k = 0
   · subst hk0
     have hN0 : N = 0 := Nat.eq_zero_of_le_zero hNk
@@ -814,15 +814,15 @@ theorem cauchySeq_stepApprox_fixed (E : ProjectionValuedMeasure H)
     have hrefine' := stepApprox_stepFun_eq E f m n N hmN hmn y hy
     rw [show (stepApprox E f n) y - (stepApprox E f m) y =
         (stepApprox E (f - stepFun f m) n) y from by
-      rw [← hrefine', ← ContinuousLinearMap.sub_apply, stepApprox_sub]]
+      rw [← hrefine', ← _root_.sub_apply, stepApprox_sub]]
     set g' := f - stepFun f m
     have happly' : (stepApprox E g' n) y =
         Finset.sum (Finset.range (2 * n * 2^n)) (fun k =>
           let ik := (-(n : ℤ) * (2 : ℤ)^n + k : ℤ)
           let val := (ik : ℝ) / (2 : ℝ)^n
           g' val • (E.proj (Ico val (val + 1/(2 : ℝ)^n))).toClm y) := by
-      simp only [stepApprox, ContinuousLinearMap.sum_apply,
-        ContinuousLinearMap.smul_apply]
+      simp only [stepApprox, _root_.sum_apply,
+        _root_.smul_apply]
       congr 1; ext k; push_cast; ring_nf
     rw [happly']
     set S' := Finset.range (2 * n * 2^n)
@@ -991,7 +991,7 @@ theorem cauchySeq_stepApprox_fixed (E : ProjectionValuedMeasure H)
   have hrefine := stepApprox_stepFun_eq E f n m N hnN hmn y hy
   have hdiff : (stepApprox E f m) y - (stepApprox E f n) y =
       (stepApprox E (f - stepFun f n) m) y := by
-    rw [← hrefine, ← ContinuousLinearMap.sub_apply, stepApprox_sub]
+    rw [← hrefine, ← _root_.sub_apply, stepApprox_sub]
   rw [hdiff]
   set g := f - stepFun f n
   have happly : (stepApprox E g m) y =
@@ -999,7 +999,7 @@ theorem cauchySeq_stepApprox_fixed (E : ProjectionValuedMeasure H)
         let ik := (-(m : ℤ) * (2 : ℤ)^m + k : ℤ)
         let val := (ik : ℝ) / (2 : ℝ)^m
         g val • (E.proj (Ico val (val + 1/(2 : ℝ)^m))).toClm y) := by
-    simp only [stepApprox, ContinuousLinearMap.sum_apply, ContinuousLinearMap.smul_apply]
+    simp only [stepApprox, _root_.sum_apply, _root_.smul_apply]
     congr 1; ext k; push_cast; ring_nf
   rw [happly]
   set S := Finset.range (2 * m * 2^m)
@@ -1187,8 +1187,8 @@ private theorem weighted_sum_eq_norm_sq
         let ik := (-(m : ℤ) * (2 : ℤ)^m + k : ℤ)
         let val := (ik : ℝ) / (2 : ℝ)^m
         g val • (E.proj (Ico val (val + 1/(2 : ℝ)^m))).toClm y) := by
-    simp only [stepApprox, ContinuousLinearMap.sum_apply,
-      ContinuousLinearMap.smul_apply]
+    simp only [stepApprox, _root_.sum_apply,
+      _root_.smul_apply]
     congr 1; ext k; push_cast; ring_nf
   rw [happly]
   set S := Finset.range (2 * m * 2^m)
@@ -1235,7 +1235,7 @@ private theorem weighted_stepFun_sum_eq_norm_sq_diff
   have hrefine := stepApprox_stepFun_eq E f n m N hnN hnm y hy
   have hdiff : (stepApprox E f m) y - (stepApprox E f n) y =
       (stepApprox E (f - stepFun f n) m) y := by
-    rw [← hrefine, ← ContinuousLinearMap.sub_apply, stepApprox_sub]
+    rw [← hrefine, ← _root_.sub_apply, stepApprox_sub]
   rw [hdiff]
   have hbridge : ∀ (k : ℕ),
       (let ik := (-(m : ℤ) * (2 : ℤ)^m + k : ℤ)
@@ -1691,8 +1691,7 @@ private lemma stepApprox_diracPVM_third (f : ℝ → ℂ) (k : ℕ) (hk : 1 ≤ 
       linarith
     exact_mod_cast hjz
   have hN : (((2 : ℕ) ^ (2 * k) : ℕ) : ℝ) = (2 : ℝ) ^ (2 * k) := by push_cast; ring
-  simp only [stepApprox, ContinuousLinearMap.coe_sum', Finset.sum_apply,
-    ContinuousLinearMap.coe_smul', Pi.smul_apply, hZ, hN]
+  simp only [stepApprox, _root_.sum_apply, _root_.smul_apply, hZ, hN]
   rw [Finset.sum_eq_single k₀]
   · rw [hgp_k₀, diracPVM_proj_mem (third_mem_cell k) 1, smul_eq_mul, mul_one]
   · intro j _ hjne
@@ -1893,8 +1892,7 @@ private lemma stepApprox_diracPVM_cell (f : ℝ → ℂ) (n : ℕ) (hn : 1 ≤ n
       push_cast [hd_cast] at hthis ⊢
       linarith
     exact_mod_cast hjz
-  simp only [stepApprox, ContinuousLinearMap.coe_sum', Finset.sum_apply,
-    ContinuousLinearMap.coe_smul', Pi.smul_apply, hZ, hN]
+  simp only [stepApprox, _root_.sum_apply, _root_.smul_apply, hZ, hN]
   rw [Finset.sum_eq_single k₀]
   · rw [hgp_k₀, diracPVM_proj_mem (third_mem_thirdCell n) 1, smul_eq_mul, mul_one]
   · intro j _ hjne
@@ -2308,7 +2306,7 @@ theorem stepApproxLimitCandidate_spec (f : ℝ → ℂ)
       Filter.atTop (nhds l)) :
     (stepApproxLimitCandidate f hb hm) (1 : ℂ) = l := by
   unfold stepApproxLimitCandidate
-  simp only [ContinuousLinearMap.smul_apply, ContinuousLinearMap.id_apply,
+  simp only [_root_.smul_apply, ContinuousLinearMap.id_apply,
     smul_eq_mul, mul_one]
   exact hl.limUnder_eq
 
@@ -2475,8 +2473,8 @@ theorem integralBoundedContinuous_re_inner_nonneg
           let ik := (-(m : ℤ) * (2 : ℤ)^m + k : ℤ)
           let val := (ik : ℝ) / (2 : ℝ)^m
           g val • (E.proj (Ico val (val + 1/(2 : ℝ)^m))).toClm x) := by
-      simp only [stepApprox, ContinuousLinearMap.sum_apply,
-        ContinuousLinearMap.smul_apply]
+      simp only [stepApprox, _root_.sum_apply,
+        _root_.smul_apply]
       congr 1; ext k; push_cast; ring_nf
     rw [happly, inner_sum, map_sum]
     apply Finset.sum_nonneg
@@ -2570,8 +2568,8 @@ theorem norm_stepApprox_proj_window_le (E : ProjectionValuedMeasure H)
         let ik := (-(m : ℤ) * (2 : ℤ)^m + k : ℤ)
         let val := (ik : ℝ) / (2 : ℝ)^m
         g val • (E.proj (Ico val (val + 1/(2 : ℝ)^m))).toClm y) := by
-    simp only [stepApprox, ContinuousLinearMap.sum_apply,
-      ContinuousLinearMap.smul_apply]
+    simp only [stepApprox, _root_.sum_apply,
+      _root_.smul_apply]
     congr 1; ext k; push_cast; ring_nf
   rw [happly]
   set S := Finset.range (2 * m * 2^m)
@@ -2740,8 +2738,8 @@ private theorem stepApprox_comp (E : ProjectionValuedMeasure H)
     (f g : ℝ → ℂ) (n : ℕ) :
     (stepApprox E f n).comp (stepApprox E g n) = stepApprox E (f * g) n := by
   ext x
-  simp only [ContinuousLinearMap.comp_apply, stepApprox, ContinuousLinearMap.sum_apply,
-    ContinuousLinearMap.smul_apply, Pi.mul_apply]
+  simp only [ContinuousLinearMap.comp_apply, stepApprox, _root_.sum_apply,
+    _root_.smul_apply, Pi.mul_apply]
   set S := Finset.range (2 * n * 2 ^ n)
   simp_rw [map_sum, ContinuousLinearMap.map_smul, Finset.smul_sum, smul_smul]
   push_cast
@@ -2879,7 +2877,7 @@ theorem integralBoundedContinuous_add (E : ProjectionValuedMeasure H)
       = integralBoundedContinuous E f hf hfc
         + integralBoundedContinuous E g hg hgc := by
   ext x
-  simp only [ContinuousLinearMap.add_apply]
+  simp only [_root_.add_apply]
   have hfg_conv := integralBoundedContinuous_tendsto_stepApprox E (f + g)
     (add_bdd hf hg) (hfc.add hgc) x
   have hf_conv := integralBoundedContinuous_tendsto_stepApprox E f hf hfc x
@@ -2908,13 +2906,13 @@ theorem integralBoundedContinuous_smul (E : ProjectionValuedMeasure H)
     integralBoundedContinuous E (c • f) (smul_bdd c hf) (hfc.const_smul c)
       = c • integralBoundedContinuous E f hf hfc := by
   ext x
-  simp only [ContinuousLinearMap.smul_apply]
+  simp only [_root_.smul_apply]
   have hcf_conv := integralBoundedContinuous_tendsto_stepApprox E (c • f)
     (smul_bdd c hf) (hfc.const_smul c) x
   have hf_conv := integralBoundedContinuous_tendsto_stepApprox E f hf hfc x
   have hstep_eq : ∀ n, (stepApprox E (c • f) n) x = c • (stepApprox E f n) x := by
     intro n
-    rw [stepApprox_smul E c f n, ContinuousLinearMap.smul_apply]
+    rw [stepApprox_smul E c f n, _root_.smul_apply]
   have hscaled_conv : Filter.Tendsto
       (fun n => c • (stepApprox E f n) x) Filter.atTop
       (nhds (c • (integralBoundedContinuous E f hf hfc) x)) :=
@@ -2931,13 +2929,13 @@ theorem integralBoundedContinuous_neg (E : ProjectionValuedMeasure H)
     integralBoundedContinuous E (-f) (neg_bdd hf) hfc.neg
       = - integralBoundedContinuous E f hf hfc := by
   ext x
-  simp only [ContinuousLinearMap.neg_apply]
+  simp only [_root_.neg_apply]
   have hnf_conv := integralBoundedContinuous_tendsto_stepApprox E (-f)
     (neg_bdd hf) hfc.neg x
   have hf_conv := integralBoundedContinuous_tendsto_stepApprox E f hf hfc x
   have hstep_eq : ∀ n, (stepApprox E (-f) n) x = - (stepApprox E f n) x := by
     intro n
-    rw [stepApprox_neg E f n, ContinuousLinearMap.neg_apply]
+    rw [stepApprox_neg E f n, _root_.neg_apply]
   have hneg_conv : Filter.Tendsto
       (fun n => - (stepApprox E f n) x) Filter.atTop
       (nhds (- (integralBoundedContinuous E f hf hfc) x)) :=
@@ -2955,7 +2953,7 @@ theorem integralBoundedContinuous_sub (E : ProjectionValuedMeasure H)
     integralBoundedContinuous E (f - g) (sub_bdd hf hg) (hfc.sub hgc)
       = integralBoundedContinuous E f hf hfc - integralBoundedContinuous E g hg hgc := by
   ext x
-  simp only [ContinuousLinearMap.sub_apply]
+  simp only [_root_.sub_apply]
   have hfg_conv := integralBoundedContinuous_tendsto_stepApprox E (f - g)
     (sub_bdd hf hg) (hfc.sub hgc) x
   have hf_conv := integralBoundedContinuous_tendsto_stepApprox E f hf hfc x
@@ -2963,7 +2961,7 @@ theorem integralBoundedContinuous_sub (E : ProjectionValuedMeasure H)
   have hstep_eq : ∀ n, (stepApprox E (f - g) n) x =
       (stepApprox E f n) x - (stepApprox E g n) x := by
     intro n
-    rw [stepApprox_sub' E f g n, ContinuousLinearMap.sub_apply]
+    rw [stepApprox_sub' E f g n, _root_.sub_apply]
   have hsub_conv : Filter.Tendsto
       (fun n => (stepApprox E f n) x - (stepApprox E g n) x) Filter.atTop
       (nhds ((integralBoundedContinuous E f hf hfc) x
@@ -2989,14 +2987,14 @@ theorem integralBoundedContinuous_zero (E : ProjectionValuedMeasure H) :
     rw [stepApprox_zero]
     rfl
   rw [heq] at htend
-  simp only [ContinuousLinearMap.zero_apply]
+  simp only [_root_.zero_apply]
   exact tendsto_nhds_unique htend tendsto_const_nhds
 
 private theorem inner_stepApprox_adjoint (E : ProjectionValuedMeasure H)
     (f : ℝ → ℂ) (n : ℕ) (x y : H) :
     @inner ℂ H _ ((stepApprox E f n) x) y =
     @inner ℂ H _ x ((stepApprox E (fun t => starRingEnd ℂ (f t)) n) y) := by
-  simp only [stepApprox, ContinuousLinearMap.sum_apply, ContinuousLinearMap.smul_apply]
+  simp only [stepApprox, _root_.sum_apply, _root_.smul_apply]
   rw [sum_inner]
   rw [inner_sum]
   apply Finset.sum_congr rfl
@@ -3103,7 +3101,7 @@ private theorem stepApprox_indicatorBdd_eq_one (E : ProjectionValuedMeasure H)
       ‖f val‖ ≤ (N : ℝ)) :
     stepApprox E (indicatorBdd f N) m = stepApprox E (fun _ => (1 : ℂ)) m := by
   ext x
-  simp only [stepApprox, ContinuousLinearMap.sum_apply, ContinuousLinearMap.smul_apply]
+  simp only [stepApprox, _root_.sum_apply, _root_.smul_apply]
   apply Finset.sum_congr rfl
   intro k hk
   have hval : ‖f ((↑(-(↑m : ℤ) * (2 : ℤ) ^ m + ↑k) : ℝ) / (2 : ℝ) ^ m)‖ ≤ (N : ℝ) := by
@@ -3471,7 +3469,7 @@ noncomputable def diracPVM4 (p₀ : Fin 4 → ℝ) : ProjectionValuedMeasure4 H 
         exact absurd (Finset.mem_range.mpr (by omega)) hi₀n
     ·
       have hnot : ∀ j, p₀ ∉ f j := fun j hmem => h (Set.mem_iUnion.mpr ⟨j, hmem⟩)
-      simp only [h, if_false, hz, ContinuousLinearMap.zero_apply, hnot,
+      simp only [h, if_false, hz, _root_.zero_apply, hnot,
         Finset.sum_const_zero]
       exact tendsto_const_nhds
 

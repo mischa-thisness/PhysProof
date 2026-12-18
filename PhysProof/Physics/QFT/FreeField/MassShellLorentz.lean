@@ -242,7 +242,7 @@ private theorem energy_hasFDerivAt (m : ℝ) (hm : 0 < m) (p : Momentum) :
     (by positivity : ‖p‖ ^ 2 + m ^ 2 ≠ 0)
   convert h using 1 <;> try rfl
   ext x
-  simp only [energy, ContinuousLinearMap.smul_apply, smul_eq_mul]
+  simp only [energy, _root_.smul_apply, smul_eq_mul]
   field_simp
   ring
 

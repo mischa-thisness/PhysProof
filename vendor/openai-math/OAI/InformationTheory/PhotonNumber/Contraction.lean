@@ -523,11 +523,11 @@ section
 open scoped BigOperators
 variable {J E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
 theorem entry_add (b : HilbertBasis J ℂ E) (Z T : E →L[ℂ] E) (i j : J) :
-    entry b (Z+T) i j=entry b Z i j+entry b T i j := by simp [entry]
+    entry b (Z+T) i j=entry b Z i j+entry b T i j := by simp [entry, inner_add_right]
 theorem entry_sub (b : HilbertBasis J ℂ E) (Z T : E →L[ℂ] E) (i j : J) :
-    entry b (Z-T) i j=entry b Z i j-entry b T i j := by simp [entry]
+    entry b (Z-T) i j=entry b Z i j-entry b T i j := by simp [entry, inner_sub_right]
 theorem entry_smul (b : HilbertBasis J ℂ E) (c : ℂ) (Z : E →L[ℂ] E) (i j : J) :
-    entry b (c • Z) i j=c*entry b Z i j := by simp [entry]
+    entry b (c • Z) i j=c*entry b Z i j := by simp [entry, inner_smul_right]
 theorem entry_norm_le (b : HilbertBasis J ℂ E) (Z : E →L[ℂ] E) (i j : J) :
     ‖entry b Z i j‖ ≤ ‖Z‖ := by
   calc

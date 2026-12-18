@@ -23,7 +23,9 @@ module
 public import PhysProof.ThirdParty.DeepMind.GaugePiThree.LocalizableQuotientMaps
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 import Mathlib.Analysis.InnerProductSpace.Calculus
-import TauCeti.Geometry.Manifold.SmoothApprox
+import TauCeti.Geometry.Manifold.SmoothApprox.Basic
+import TauCeti.Geometry.Manifold.SmoothApprox.HomotopyGroup
+import TauCeti.Geometry.Manifold.SmoothApprox.NearbyFamilies
 
 /-! Physical Gauge Group Quotient `𝒢^∞ / 𝒢^∞_0 ≃* π₃(G, 1)` — Formalization of the basepoint-trivial physical gauge quotient theorem in Section 4.3. -/
 

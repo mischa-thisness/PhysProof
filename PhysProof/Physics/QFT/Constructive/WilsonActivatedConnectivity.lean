@@ -158,7 +158,7 @@ theorem connected_iff_active_path (C : Activation (torusPlaquettes d L))
         q, mem_touching.mpr ⟨f, hf, hfq⟩, w.toPath.val, w.toPath.property, ?_⟩
       intro t ht
       obtain ⟨r, hr, rfl⟩ := Finset.mem_image.mp ht
-      exact hw r (w.support_toPath_subset (List.mem_toFinset.mp hr))
+      exact hw r (w.support_toPath_subset_support (List.mem_toFinset.mp hr))
   · rintro (hover | ⟨p, hp, q, hq, w, _, hw⟩)
     · exact connected_of_overlap C hover
     · obtain ⟨e, he, hep⟩ := mem_touching.mp hp

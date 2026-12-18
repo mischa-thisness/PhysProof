@@ -11,7 +11,7 @@ import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 import Mathlib.Analysis.Calculus.LineDeriv.Basic
 import Mathlib.Analysis.Convolution
-import Mathlib.Data.Real.StarOrdered
+import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Tactic
 import PhysProof.Analysis.CoulombForm.Model
 import PhysProof.Analysis.CoulombForm.FormDomain.WeakDerivative

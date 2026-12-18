@@ -1,6 +1,7 @@
 module
 
 public import OAI.MathematicalPhysics.Heisenberg.TensorLift
+public import Mathlib.LinearAlgebra.Matrix.SchurComplement
 
 @[expose] public section
 

@@ -128,16 +128,17 @@ def shiftedCoulombFormOperator (Z : ℝ) (N : ℕ) : fermionGraph N →L[ℂ] fe
 lemma shiftedCoulombFormOperator_selfAdjoint (Z : ℝ) (N : ℕ) :
     IsSelfAdjoint (shiftedCoulombFormOperator Z N) := by
   change (shiftedCoulombFormOperator Z N).adjoint = shiftedCoulombFormOperator Z N
-  simp only [shiftedCoulombFormOperator, map_add, map_smulₛₗ,
-    (coulombFormOperator_selfAdjoint Z N).adjoint_eq,
+  unfold shiftedCoulombFormOperator
+  rw [map_add, map_smulₛₗ, (coulombFormOperator_selfAdjoint Z N).adjoint_eq,
     ContinuousLinearMap.adjoint_comp, ContinuousLinearMap.adjoint_adjoint]
-  simp
+  simp only [RingHomCompTriple.comp_apply, RingHom.id_apply, Complex.conj_ofReal]
 
 lemma shiftedCoulombFormOperator_inner (Z : ℝ) (N : ℕ) (F : fermionGraph N) :
     (⟪F, shiftedCoulombFormOperator Z N F⟫_ℂ).re =
       (⟪F, coulombFormOperator Z N F⟫_ℂ).re +
         ((N : ℝ) * Z ^ 2 + 1) * ‖fermionGraphValue N F‖ ^ 2 := by
-  simp only [shiftedCoulombFormOperator, add_apply, smul_apply, inner_add_right,
+  unfold shiftedCoulombFormOperator
+  rw [add_apply, smul_apply, inner_add_right,
     inner_smul_right, Complex.add_re, Complex.mul_re, Complex.ofReal_re,
     Complex.ofReal_im, zero_mul, sub_zero, gram_inner]
 

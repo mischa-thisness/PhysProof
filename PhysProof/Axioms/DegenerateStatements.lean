@@ -1,4 +1,8 @@
+module
+
 /-! Degenerate-Statement Register — Lists the nine project axioms whose statements as typed admit trivial witnesses pending restatement. -/
+
+@[expose] public section
 
 namespace PhysProof.Axioms
 
@@ -20,3 +24,5 @@ def degenerateStatementCount : Nat := degenerateStatementItems.length
 end PhysProof.Axioms
 
 example : PhysProof.Axioms.degenerateStatementCount = 9 := rfl
+
+end

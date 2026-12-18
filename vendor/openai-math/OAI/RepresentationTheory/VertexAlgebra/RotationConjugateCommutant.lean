@@ -189,7 +189,7 @@ lemma rotation_two_pi : U.rotation (2*Real.pi)=1 := by
   have he : Complex.exp (((2*Real.pi)*(d:ℝ) : ℝ)*Complex.I)=1 := by
     calc
       _ = Complex.exp ((d:ℂ)*(2*Real.pi*Complex.I)) := by congr 1; push_cast; ring
-      _ = Complex.exp (2*Real.pi*Complex.I)^d := Complex.exp_nat_mul _ d
+      _ = Complex.exp (2*Real.pi*Complex.I)^d := Complex.exp_natCast_mul d _
       _ = 1 := by rw [Complex.exp_two_pi_mul_I,one_pow]
   rw [he,one_smul]
   rfl

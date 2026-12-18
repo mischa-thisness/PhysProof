@@ -78,27 +78,30 @@ open Set
 namespace StronglyRationalVOA.SmoothCircleFunction
 local instance : Fact (0 < 2*Real.pi) := ⟨period_pos⟩
 def modulate (f : SmoothCircleFunction) (j : ℤ) : SmoothCircleFunction where
-  toFun := fun t => fourier j (t : AddCircle (2*Real.pi))*f t
+  toFun := fun t => AddCircle.fourier j (t : AddCircle (2*Real.pi))*f t
   periodic := by
     intro t
     simp only [AddCircle.coe_add,AddCircle.coe_period,add_zero]
     rw [f.periodic t]
   smooth := by
     apply ContDiff.mul _ f.smooth
-    simp only [fourier_coe_apply]
+    simp only [AddCircle.fourier_coe_apply]
     exact (((contDiff_const.mul Complex.ofRealCLM.contDiff).div_const _).cexp)
 lemma modulate_coefficient (f : SmoothCircleFunction) (j n : ℤ) :
     (f.modulate j).coefficient n=f.coefficient (n-j) := by
-  have h : (f.modulate j).toContinuousMap=(fourier j : C(AddCircle (2*Real.pi),ℂ))*f.toContinuousMap := by
+  have h : (f.modulate j).toContinuousMap=(AddCircle.fourier j : C(AddCircle (2*Real.pi),ℂ))*f.toContinuousMap := by
     ext x
     induction x using Quotient.inductionOn with | h t => rfl
-  rw [← fourierCoeff_toContinuousMap,h,FourierAnalysis.coefficient_character_mul,fourierCoeff_toContinuousMap]
+  rw [← fourierCoeff_toContinuousMap,h]
+  change AddCircle.fourierCoeff (⇑((AddCircle.fourier j : C(AddCircle (2*Real.pi),ℂ))*f.toContinuousMap)) n = f.coefficient (n-j)
+  rw [FourierAnalysis.coefficient_character_mul]
+  exact fourierCoeff_toContinuousMap f (n-j)
 lemma modulate_support (f : SmoothCircleFunction) (j : ℤ) :
     tsupport (f.modulate j).onCircle ⊆ tsupport f.onCircle := by
   apply closure_mono
   intro x hx
   induction x using Quotient.inductionOn with | h t =>
-  change fourier j (t : AddCircle (2*Real.pi))*f t ≠ 0 at hx
+  change AddCircle.fourier j (t : AddCircle (2*Real.pi))*f t ≠ 0 at hx
   change f t ≠ 0
   exact (mul_ne_zero_iff.mp hx).2
 end StronglyRationalVOA.SmoothCircleFunction
@@ -111,7 +114,7 @@ lemma modulate_translate_support (f : SmoothCircleFunction) (j : ℤ) (t : ℝ) 
   apply closure_mono
   intro x hx
   induction x using Quotient.inductionOn with | h s =>
-  change fourier j ((s-t : ℝ) : AddCircle (2*Real.pi))*f (s-t) ≠ 0 at hx
+  change AddCircle.fourier j ((s-t : ℝ) : AddCircle (2*Real.pi))*f (s-t) ≠ 0 at hx
   change f (s-t) ≠ 0
   exact (mul_ne_zero_iff.mp hx).2
  

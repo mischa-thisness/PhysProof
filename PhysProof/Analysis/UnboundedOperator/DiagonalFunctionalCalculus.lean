@@ -291,8 +291,8 @@ lemma stepApprox_diagPVM_repr (b : HilbertBasis ι ℂ H) (lam : ι → ℝ)
     (f : ℝ → ℂ) (n : ℕ) (x : H) (i : ι) :
     (b.repr ((stepApprox (diagPVM b lam) f n) x) : ∀ _ : ι, ℂ) i
       = stepScalar f n (lam i) * (b.repr x : ∀ _ : ι, ℂ) i := by
-  simp only [stepApprox, ContinuousLinearMap.sum_apply,
-    ContinuousLinearMap.smul_apply, diagPVM_proj]
+  simp only [stepApprox, _root_.sum_apply,
+    _root_.smul_apply, diagPVM_proj]
   rw [repr_finsetSum_apply]
   simp only [map_smul, lp.coeFn_smul, Pi.smul_apply, diagProj_repr_apply,
     smul_eq_mul]

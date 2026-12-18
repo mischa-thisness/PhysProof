@@ -23,7 +23,7 @@ import Mathlib.Geometry.Manifold.VectorBundle.Hom
 import TauCeti.Geometry.Manifold.Instances.Sphere
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.Orientation.Pullback
-import TauCeti.Geometry.Manifold.Riemannian.Circle
+import TauCeti.Geometry.Manifold.Riemannian.Circle.Basic
 
 /-! The Bernal--Sánchez Smooth Spacetime Splitting Theorem — This module proves the Bernal--Sánchez smooth orthogonal splitting theorem for globally hyperbolic. -/
 

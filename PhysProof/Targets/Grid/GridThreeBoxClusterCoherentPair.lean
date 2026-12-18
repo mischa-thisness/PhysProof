@@ -126,6 +126,7 @@ theorem threeBoxClusterCoherent_norm_orthogonal :
   refine ⟨by nlinarith [norm_nonneg threeBoxClusterCoherentPlus],
     by nlinarith [norm_nonneg threeBoxClusterCoherentMinus], ?_⟩
   simp [threeBoxClusterCoherentPlus, threeBoxClusterCoherentMinus,
+    inner_smul_left, inner_smul_right, inner_add_left, inner_sub_right,
     threeBoxClusterPartner_norm_orthogonal.2, reverse_overlap,
     inner_self_eq_norm_sq_to_K, threeBoxClusterState_norm,
     threeBoxClusterPartner_norm_orthogonal.1]

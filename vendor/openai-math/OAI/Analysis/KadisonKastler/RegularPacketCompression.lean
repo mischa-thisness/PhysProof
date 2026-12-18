@@ -90,7 +90,7 @@ theorem regularPacketProjection_isStarProjection (s : Finset ℕ) :
 
 theorem norm_regularPacketProjection_le (s : Finset ℕ) :
     ‖regularPacketProjection U hU s‖ ≤ 1 :=
-  IsStarProjection.norm_le _ (regularPacketProjection_isStarProjection U hU s)
+  (regularPacketProjection_isStarProjection U hU s).norm_le
 
 theorem regularPacketProjection_apply (s : Finset ℕ) (f : RegularCoreHilbert H) :
     regularPacketProjection U hU s f =

@@ -29,7 +29,7 @@ theorem glps1988Proposition3 : GLPS1988Proposition3 := by
   have huiu : UniformIntegrable u 1 volume := hui.ae_eq (fun n => (hue n).symm)
   have huif := fourierSource_uniformIntegrable u hum huiu ψ hψ.continuous hsupport
   have hui' n : Integrable (fourierSource (u n) ψ) :=
-    memLp_one_iff_integrable.mp (huif.memLp n)
+    memLp_one_iff_integrable.mp (huif.memLp one_ne_zero n)
   have hs' n (p : Velocity × FourierSpace) (hp : R < ‖p.1‖) : fourierSource (u n) ψ p = 0 := by
     simp only [fourierSource,hus n (p.2.ofLp,p.1) hp,mul_zero,Complex.ofReal_zero]
   obtain ⟨φ,g,hφ,hg⟩ := uniform_average_compactness (fun n => fourierSource (u n) ψ)

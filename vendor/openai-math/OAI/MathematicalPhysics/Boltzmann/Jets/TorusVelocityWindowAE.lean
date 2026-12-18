@@ -165,8 +165,9 @@ theorem cutoff_liftDensity_integrable {T C : ℝ} {f : (ℝ × Position) × Velo
     (hb : ∀ z, |w z| ≤ C) (hs : ∀ z, z ∉ region T → w z = 0) :
     Integrable (fun z => w z*liftDensity f z) := by
   apply memLp_one_iff_integrable.mp
+  rw [MemLp, inhmgELpNorm_eq_eLpNorm le_rfl]
   exact (cutoff_liftDensity_L1_bound hf hw hb hs).trans_lt
-    (ENNReal.mul_lt_top ENNReal.ofReal_lt_top (memLp_one_iff_integrable.mpr hfi))
+    (ENNReal.mul_lt_top ENNReal.ofReal_lt_top (memLp_one_iff_integrable.mpr hfi).eLpNorm_lt_top)
 
 end BoltzmannNonuniqueness.TorusKineticChart
 

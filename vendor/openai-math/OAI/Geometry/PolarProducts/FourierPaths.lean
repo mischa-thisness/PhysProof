@@ -31,12 +31,12 @@ omit [Fintype ι] [Fintype κ] in
 @[simp] theorem mode_apply (a : Coeff ι κ) (i : ι) (j : κ) : mode a i j = a (i,j) := rfl
 
 def loop (k : ι → ℤ) (a : Coeff ι κ) : C(Time, Vector κ) where
-  toFun t := ∑ i, fourier (k i) t • mode a i
+  toFun t := ∑ i, AddCircle.fourier (k i) t • mode a i
   continuous_toFun := continuous_finsetSum _ (fun i _ =>
-    (fourier (k i)).continuous.smul continuous_const)
+    (AddCircle.fourier (k i)).continuous.smul continuous_const)
 
 @[simp] theorem loop_apply (k : ι → ℤ) (a : Coeff ι κ) (t : Time) :
-    loop k a t = ∑ i, fourier (k i) t • mode a i := rfl
+    loop k a t = ∑ i, AddCircle.fourier (k i) t • mode a i := rfl
 
  theorem loop_coord (k : ι → ℤ) (a : Coeff ι κ) (t : Time) (j : κ) :
     loop k a t j = eval k (fun i => a (i,j)) t := by
@@ -133,27 +133,27 @@ local instance : Fact (0 < (1 : ℝ)) := ⟨zero_lt_one⟩
 variable {ι : Type u108} {κ : Type u109} [Fintype ι] [Fintype κ]
 
  theorem fourierCoeff_eval (k : ι → ℤ) (a : ι → ℂ) (j : ℤ) :
-    fourierCoeff (eval k a) j = ∑ i, if j = k i then a i else 0 := by
+    AddCircle.fourierCoeff (eval k a) j = ∑ i, if j = k i then a i else 0 := by
   classical
-  simp only [fourierCoeff, eval, smul_eq_mul, Finset.mul_sum]
+  simp only [AddCircle.fourierCoeff, eval, smul_eq_mul, Finset.mul_sum]
   rw [integral_finsetSum]
   · apply Finset.sum_congr rfl
     intro i _
-    have he (t : Time) : fourier (-j) t * (a i * fourier (k i) t) =
-        a i*(conj (fourier j t)*fourier (k i) t) := by rw [fourier_neg]; ring
+    have he (t : Time) : AddCircle.fourier (-j) t * (a i * AddCircle.fourier (k i) t) =
+        a i*(conj (AddCircle.fourier j t)*AddCircle.fourier (k i) t) := by rw [AddCircle.fourier_neg]; ring
     simp_rw [he]
     rw [integral_const_mul, integral_conj_fourier_mul]
     split_ifs <;> simp only [mul_one, mul_zero]
   · intro i _
-    exact integrable_continuous ((fourier (-j)).continuous.mul
-      (continuous_const.mul (fourier (k i)).continuous))
+    exact integrable_continuous ((AddCircle.fourier (-j)).continuous.mul
+      (continuous_const.mul (AddCircle.fourier (k i)).continuous))
 
  def project (k : ι → ℤ) (f : C(Time, Vector κ)) : Coeff ι κ :=
-  (EuclideanSpace.equiv (ι × κ) ℂ).symm (fun p => fourierCoeff (fun t => f t p.2) (k p.1))
+  (EuclideanSpace.equiv (ι × κ) ℂ).symm (fun p => AddCircle.fourierCoeff (fun t => f t p.2) (k p.1))
 
 omit [Fintype ι] [Fintype κ] in
 @[simp] theorem project_apply (k : ι → ℤ) (f : C(Time, Vector κ)) (p : ι × κ) :
-    project k f p = fourierCoeff (fun t => f t p.2) (k p.1) := rfl
+    project k f p = AddCircle.fourierCoeff (fun t => f t p.2) (k p.1) := rfl
 
  theorem project_loop (k : ι → ℤ) (hk : Function.Injective k) (a : Coeff ι κ) :
     project k (loop k a) = a := by
@@ -163,11 +163,11 @@ omit [Fintype ι] [Fintype κ] in
   simp
 
  theorem integral_fourier_mul_conj (k : ℤ) (f : C(Time, ℂ)) :
-    (∫ t : Time, conj (f t) * fourier k t ∂μ) = conj (fourierCoeff f k) := by
-  rw [fourierCoeff, ← integral_conj]
+    (∫ t : Time, conj (f t) * AddCircle.fourier k t ∂μ) = conj (AddCircle.fourierCoeff f k) := by
+  rw [AddCircle.fourierCoeff, ← integral_conj]
   apply integral_congr_ae
   filter_upwards [] with t
-  simp only [smul_eq_mul, map_mul, fourier_neg, starRingEnd_self_apply]
+  simp only [smul_eq_mul, map_mul, AddCircle.fourier_neg, starRingEnd_self_apply]
   ring
 
  theorem integral_inner_loop (k : ι → ℤ) (f : C(Time, Vector κ)) (a : Coeff ι κ) :
@@ -181,8 +181,8 @@ omit [Fintype ι] [Fintype κ] in
     rw [integral_finsetSum]
     · apply Finset.sum_congr rfl
       intro i _
-      have he (t : Time) : conj (f t j) * (a (i,j) * fourier (k i) t) =
-          (conj (f t j) * fourier (k i) t) * a (i,j) := by ring
+      have he (t : Time) : conj (f t j) * (a (i,j) * AddCircle.fourier (k i) t) =
+          (conj (f t j) * AddCircle.fourier (k i) t) * a (i,j) := by ring
       simp_rw [he]
       rw [integral_mul_const]
       exact congrArg (fun z => z*a (i,j))
@@ -191,7 +191,7 @@ omit [Fintype ι] [Fintype κ] in
     · intro i _
       exact integrable_continuous
         ((((PiLp.continuous_apply 2 _ j).comp f.continuous).star).mul
-          (continuous_const.mul (fourier (k i)).continuous))
+          (continuous_const.mul (AddCircle.fourier (k i)).continuous))
   have hcomplex : (∫ t : Time, inner (𝕜 := ℂ) (f t) (loop k a t) ∂μ) =
       inner (𝕜 := ℂ) (project k f) a := by
     change (∫ t : Time, ∑ j, loop k a t j * conj (f t j) ∂μ) =

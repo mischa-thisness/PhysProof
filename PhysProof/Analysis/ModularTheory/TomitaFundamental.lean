@@ -79,8 +79,8 @@ end StandardModularData
 
 def vectorStateLM (xi : H) : (H →L[ℂ] H) →ₗ[ℂ] ℂ where
   toFun a := inner ℂ xi (a xi)
-  map_add' a b := by simp
-  map_smul' c a := by simp
+  map_add' a b := by simp [inner_add_right]
+  map_smul' c a := by simp [inner_smul_right]
 
 lemma vectorState_star_mul (xi : H) (a : H →L[ℂ] H) :
     vectorStateLM xi (star a * a) = (‖a xi‖ ^ 2 : ℝ) := by
@@ -95,7 +95,7 @@ lemma re_vectorState_mono (xi : H) {a b : H →L[ℂ] H} (hab : a ≤ b) :
   have hp := (ContinuousLinearMap.le_def.mp hab).re_inner_nonneg_right xi
   change 0 ≤ (inner ℂ xi ((b - a) xi)).re at hp
   change (inner ℂ xi (a xi)).re ≤ (inner ℂ xi (b xi)).re
-  simpa only [ContinuousLinearMap.sub_apply, inner_sub_right, Complex.sub_re, sub_nonneg] using hp
+  simpa only [_root_.sub_apply, inner_sub_right, Complex.sub_re, sub_nonneg] using hp
 
 lemma vonNeumannAlgebra_isClosed (M : VonNeumannAlgebra H) :
     IsClosed (M : Set (H →L[ℂ] H)) := by
@@ -175,7 +175,7 @@ lemma cutoff_energy_le (M : VonNeumannAlgebra H) (xi : H)
   have hc := cutoff_cross_term M xi a b ha hb hK
   have h1' := mul_le_mul_of_nonneg_right h1 (sq_nonneg ‖star (cutoffLeft a K) xi‖)
   have h2' := mul_le_mul_of_nonneg_right h2 (sq_nonneg ‖cutoffRight a K xi‖)
-  simp only [ContinuousLinearMap.sub_apply, inner_sub_right, Complex.sub_re] at hc
+  simp only [_root_.sub_apply, inner_sub_right, Complex.sub_re] at hc
   unfold modularEnergy
   nlinarith
 

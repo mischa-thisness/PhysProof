@@ -444,7 +444,7 @@ theorem tendsto_L1_normalized_product
       (fun x => A x*B x*(1+|R x|)⁻¹) at hmp'
     simpa only [div_eq_mul_inv] using hmp'
   exact tendsto_Lp_finite_of_tendstoInMeasure (by norm_num) (by norm_num) hnm
-    (hni.memLp_of_tendstoInMeasure hm) hni.1 hm
+    (hni.memLp_of_tendstoInMeasure hm one_ne_zero) hni.1 hm
 
 end BoltzmannNonuniqueness.Compactness
 

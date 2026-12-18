@@ -37,7 +37,8 @@ lemma circleCoordinate_interiorAngle (t : CircleSpace) :
 
 lemma fourier_interiorAngle (j : ℤ) (t : CircleSpace) :
     fourier j (C.interiorAngle R t) = (C.interiorBoundary R t)^j := by
-  rw [fourier_apply, AddCircle.toCircle_zsmul, Circle.coe_zpow]
+  change AddCircle.fourier j (C.interiorAngle R t) = (C.interiorBoundary R t)^j
+  rw [AddCircle.fourier_apply, AddCircle.toCircle_zsmul, Circle.coe_zpow]
   have he := C.circleCoordinate_interiorAngle R t
   simp only [circleCoordinate, fourier_one] at he
   rw [he]
@@ -77,13 +78,14 @@ def circleIntegralCLM : C(CircleSpace, ℂ) →L[ℂ] ℂ := by
 
 lemma angularIntegralCLM_eq (hU : IsOpen U) (hc : Convex ℝ U) :
     C.angularIntegralCLM R = circleIntegralCLM := by
-  apply ContinuousLinearMap.ext_on (s := range (fourier (T := (1 : ℝ))))
+  apply ContinuousLinearMap.ext_on (s := range (AddCircle.fourier (T := (1 : ℝ))))
   · rw [dense_iff_closure_eq, ← Submodule.topologicalClosure_coe,
-      span_fourier_closure_eq_top, Submodule.top_coe]
+      AddCircle.span_fourier_closure_eq_top, Submodule.top_coe]
   · rintro f ⟨j,rfl⟩
-    change (∫ t, C.angularJacobian R t * fourier j (C.interiorAngle R t) ∂circleMeasure) =
-      ∫ t, fourier j t ∂circleMeasure
-    simp_rw [C.fourier_interiorAngle]
+    change (∫ t, C.angularJacobian R t * AddCircle.fourier j (C.interiorAngle R t) ∂circleMeasure) =
+      ∫ t, AddCircle.fourier j t ∂circleMeasure
+    simp_rw [show ∀ t, AddCircle.fourier j (C.interiorAngle R t) = (C.interiorBoundary R t) ^ j from
+      C.fourier_interiorAngle R j]
     rw [C.integral_angularJacobian_zpow R hU hc, Disk.integral_fourier]
 
 lemma integral_angularChange {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]

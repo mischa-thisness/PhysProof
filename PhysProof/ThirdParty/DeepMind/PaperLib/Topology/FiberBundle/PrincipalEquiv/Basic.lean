@@ -187,17 +187,6 @@ end AutomaticContinuity
 
 section BundledEquiv
 
-structure Equiv (G : Type*) [Group G] [TopologicalSpace G]
-    {B : Type*}
-    (P Q : B → Type*) [TopologicalSpace (TotalSpace G P)] [TopologicalSpace (TotalSpace G Q)]
-    [∀ b, MulAction Gᵐᵒᵖ (P b)] [∀ b, MulAction Gᵐᵒᵖ (Q b)] where
-  equivAt : ∀ b, P b ≃ Q b
-  continuous_toFun :
-    Continuous fun x : TotalSpace G P ↦ (⟨x.proj, equivAt x.proj x.2⟩ : TotalSpace G Q)
-  continuous_invFun :
-    Continuous fun y : TotalSpace G Q ↦ (⟨y.proj, (equivAt y.proj).symm y.2⟩ : TotalSpace G P)
-  equivAt_op_smul' : ∀ (b : B) (p : P b) (g : G), equivAt b (op g • p) = op g • equivAt b p
-
 namespace Equiv
 
 section Core
@@ -209,18 +198,13 @@ variable {G : Type*} [Group G] [TopologicalSpace G] {B : Type*}
   [∀ b, MulAction Gᵐᵒᵖ (P b)] [∀ b, MulAction Gᵐᵒᵖ (Q b)]
   [∀ b, MulAction Gᵐᵒᵖ (R b)] [∀ b, MulAction Gᵐᵒᵖ (S b)]
 
-@[ext]
-theorem ext {Φ Ψ : Equiv G P Q} (h : ∀ b p, Φ.equivAt b p = Ψ.equivAt b p) : Φ = Ψ := by
-  cases Φ
-  cases Ψ
-  congr
-  funext b
-  exact _root_.Equiv.ext (h b)
+abbrev equivAt (Φ : Equiv G P Q) : ∀ b, P b ≃ Q b :=
+  Φ.toEquiv
 
 @[simp, grind =]
 theorem equivAt_op_smul (Φ : Equiv G P Q) (b : B) (p : P b) (g : G) :
     Φ.equivAt b (op g • p) = op g • Φ.equivAt b p :=
-  Φ.equivAt_op_smul' b p g
+  Φ.map_smul b p g
 
 @[simp, grind =]
 theorem equivAt_symm_op_smul (Φ : Equiv G P Q) (b : B) (q : Q b) (g : G) :
@@ -294,19 +278,12 @@ theorem toHomeomorph_injective :
   fun _ _ h ↦ DFunLike.ext _ _ fun x ↦ congrArg (· x) h
 
 variable (G P) in
-def refl : Equiv G P P where
-  equivAt _ := _root_.Equiv.refl _
-  continuous_toFun := continuous_id
-  continuous_invFun := continuous_id
-  equivAt_op_smul' _ _ _ := rfl
-
-variable (G P) in
 theorem refl_def :
     refl G P =
-      { equivAt := fun _ ↦ _root_.Equiv.refl _
+      { toEquiv := fun _ ↦ _root_.Equiv.refl _
         continuous_toFun := continuous_id
         continuous_invFun := continuous_id
-        equivAt_op_smul' := fun _ _ _ ↦ rfl } :=
+        map_smul := fun _ _ _ ↦ rfl } :=
   (rfl)
 
 @[simp, grind =]
@@ -322,27 +299,17 @@ variable (G P) in
 instance instInhabited : Inhabited (Equiv G P P) :=
   ⟨refl G P⟩
 
-def symm (Φ : Equiv G P Q) : Equiv G Q P where
-  equivAt b := (Φ.equivAt b).symm
-  continuous_toFun := Φ.continuous_invFun
-  continuous_invFun := Φ.continuous_toFun
-  equivAt_op_smul' := Φ.equivAt_symm_op_smul
-
 theorem symm_def (Φ : Equiv G P Q) :
     Φ.symm =
-      { equivAt := fun b ↦ (Φ.equivAt b).symm
+      { toEquiv := fun b ↦ (Φ.equivAt b).symm
         continuous_toFun := Φ.continuous_invFun
         continuous_invFun := Φ.continuous_toFun
-        equivAt_op_smul' := Φ.equivAt_symm_op_smul } :=
+        map_smul := Φ.equivAt_symm_op_smul } :=
   (rfl)
 
 @[simp, grind =]
 theorem equivAt_symm (Φ : Equiv G P Q) (b : B) :
     Φ.symm.equivAt b = (Φ.equivAt b).symm :=
-  (rfl)
-
-@[simp]
-theorem symm_symm (Φ : Equiv G P Q) : Φ.symm.symm = Φ :=
   (rfl)
 
 theorem symm_bijective : Function.Bijective (symm : Equiv G P Q → Equiv G Q P) :=
@@ -357,18 +324,12 @@ theorem toHomeomorph_symm (Φ : Equiv G P Q) :
     Φ.symm.toHomeomorph = Φ.toHomeomorph.symm :=
   (rfl)
 
-def trans (Φ : Equiv G P Q) (Ψ : Equiv G Q R) : Equiv G P R where
-  equivAt b := (Φ.equivAt b).trans (Ψ.equivAt b)
-  continuous_toFun := Ψ.continuous_toFun.comp Φ.continuous_toFun
-  continuous_invFun := Φ.continuous_invFun.comp Ψ.continuous_invFun
-  equivAt_op_smul' b p g := by simp
-
 theorem trans_def (Φ : Equiv G P Q) (Ψ : Equiv G Q R) :
     Φ.trans Ψ =
-      { equivAt := fun b ↦ (Φ.equivAt b).trans (Ψ.equivAt b)
+      { toEquiv := fun b ↦ (Φ.equivAt b).trans (Ψ.equivAt b)
         continuous_toFun := Ψ.continuous_toFun.comp Φ.continuous_toFun
         continuous_invFun := Φ.continuous_invFun.comp Ψ.continuous_invFun
-        equivAt_op_smul' := fun b p g ↦ by simp } :=
+        map_smul := fun b p g ↦ by simp } :=
   (rfl)
 
 @[simp, grind =]
@@ -381,35 +342,18 @@ theorem toHomeomorph_trans (Φ : Equiv G P Q) (Ψ : Equiv G Q R) :
     (Φ.trans Ψ).toHomeomorph = Φ.toHomeomorph.trans Ψ.toHomeomorph :=
   (rfl)
 
-@[simp]
-theorem refl_trans (Φ : Equiv G P Q) : (refl G P).trans Φ = Φ := by
-  ext b p
-  rfl
-
-@[simp]
-theorem trans_refl (Φ : Equiv G P Q) : Φ.trans (refl G Q) = Φ := by
-  ext b p
-  rfl
-
 theorem trans_assoc (Φ : Equiv G P Q) (Ψ : Equiv G Q R) (Θ : Equiv G R S) :
     (Φ.trans Ψ).trans Θ = Φ.trans (Ψ.trans Θ) := by
   ext b p
   rfl
 
 @[simp]
-theorem trans_symm (Φ : Equiv G P Q) : Φ.trans Φ.symm = refl G P := by
-  ext b p
-  simp
-
-@[simp]
-theorem symm_trans (Φ : Equiv G P Q) : Φ.symm.trans Φ = refl G Q := by
-  ext b q
-  simp
+theorem trans_symm (Φ : Equiv G P Q) : Φ.trans Φ.symm = refl G P :=
+  Φ.self_trans_symm
 
 theorem symm_trans_rev (Φ : Equiv G P Q) (Ψ : Equiv G Q R) :
-    (Φ.trans Ψ).symm = Ψ.symm.trans Φ.symm := by
-  ext b r
-  rfl
+    (Φ.trans Ψ).symm = Ψ.symm.trans Φ.symm :=
+  Equiv.symm_trans Φ Ψ
 
 end Core
 
@@ -432,10 +376,10 @@ noncomputable def ofEquivariant [IsTopologicalGroup G] (ϕ : ∀ b, P b → Q b)
     (hϕ : ∀ b (p : P b) (g : G), ϕ b (op g • p) = op g • ϕ b p)
     (hcont : Continuous fun x : TotalSpace G P ↦ (⟨x.proj, ϕ x.proj x.2⟩ : TotalSpace G Q)) :
     Equiv G P Q where
-  equivAt := equivOfEquivariant G ϕ hϕ
+  toEquiv := equivOfEquivariant G ϕ hϕ
   continuous_toFun := hcont
   continuous_invFun := continuous_symm_of_equivariant ϕ hϕ hcont
-  equivAt_op_smul' := hϕ
+  map_smul := hϕ
 
 theorem ofEquivariant_def [IsTopologicalGroup G] (ϕ : ∀ b, P b → Q b)
     (hϕ : ∀ b (p : P b) (g : G), ϕ b (op g • p) = op g • ϕ b p)
@@ -470,7 +414,7 @@ variable {B B' G : Type*} [TopologicalSpace B] [TopologicalSpace B']
   [∀ b, MulAction Gᵐᵒᵖ (P b)] [∀ b, MulAction Gᵐᵒᵖ (Q b)] [∀ b, MulAction Gᵐᵒᵖ (R b)]
 
 def pullback (Φ : Equiv G P Q) (f : C(B', B)) : Equiv G ((⇑f) *ᵖ P) ((⇑f) *ᵖ Q) where
-  equivAt b' := Φ.equivAt (f b')
+  toEquiv b' := Φ.equivAt (f b')
   continuous_toFun :=
     Bundle.Pullback.continuous_iff.mpr
       ⟨_root_.Pullback.continuous_proj G P f,
@@ -479,18 +423,18 @@ def pullback (Φ : Equiv G P Q) (f : C(B', B)) : Equiv G ((⇑f) *ᵖ P) ((⇑f)
     Bundle.Pullback.continuous_iff.mpr
       ⟨_root_.Pullback.continuous_proj G Q f,
         Φ.continuous_invFun.comp (_root_.Pullback.continuous_lift G Q f)⟩
-  equivAt_op_smul' b' p g := Φ.equivAt_op_smul (f b') p g
+  map_smul b' p g := Φ.equivAt_op_smul (f b') p g
 
 theorem pullback_def (Φ : Equiv G P Q) (f : C(B', B)) :
     Φ.pullback f =
-      { equivAt := fun b' ↦ Φ.equivAt (f b')
+      { toEquiv := fun b' ↦ Φ.equivAt (f b')
         continuous_toFun := Bundle.Pullback.continuous_iff.mpr
           ⟨_root_.Pullback.continuous_proj G P f,
             Φ.continuous_toFun.comp (_root_.Pullback.continuous_lift G P f)⟩
         continuous_invFun := Bundle.Pullback.continuous_iff.mpr
           ⟨_root_.Pullback.continuous_proj G Q f,
             Φ.continuous_invFun.comp (_root_.Pullback.continuous_lift G Q f)⟩
-        equivAt_op_smul' := fun b' p g ↦ Φ.equivAt_op_smul (f b') p g } :=
+        map_smul := fun b' p g ↦ Φ.equivAt_op_smul (f b') p g } :=
   (rfl)
 
 @[simp, grind =]
@@ -530,12 +474,12 @@ variable {B G : Type*} [TopologicalSpace B] [Group G] [TopologicalSpace G]
 noncomputable def globalTrivializationEquiv :
     GlobalTrivialization G P ≃ Equiv G P (Bundle.Trivial B G) where
   toFun τ :=
-    { equivAt := τ.equivAt
+    { toEquiv := τ.equivAt
       continuous_toFun :=
         (Bundle.Trivial.homeomorphProd B G).symm.continuous.comp τ.continuous_toFun
       continuous_invFun :=
         τ.continuous_invFun.comp (Bundle.Trivial.homeomorphProd B G).continuous
-      equivAt_op_smul' := fun b p g ↦ by
+      map_smul := fun b p g ↦ by
         rw [τ.equivAt_op_smul, op_smul_eq_mul] }
   invFun Φ :=
     GlobalTrivialization.ofEquiv Φ.equivAt
@@ -552,12 +496,12 @@ noncomputable def globalTrivializationEquiv :
 theorem globalTrivializationEquiv_def :
     (globalTrivializationEquiv (B := B) (G := G) (P := P)) =
       { toFun := fun τ ↦
-          { equivAt := τ.equivAt
+          { toEquiv := τ.equivAt
             continuous_toFun :=
               (Bundle.Trivial.homeomorphProd B G).symm.continuous.comp τ.continuous_toFun
             continuous_invFun :=
               τ.continuous_invFun.comp (Bundle.Trivial.homeomorphProd B G).continuous
-            equivAt_op_smul' := fun b p g ↦ by rw [τ.equivAt_op_smul, op_smul_eq_mul] }
+            map_smul := fun b p g ↦ by rw [τ.equivAt_op_smul, op_smul_eq_mul] }
         invFun := fun Φ ↦
           GlobalTrivialization.ofEquiv Φ.equivAt
             ((Bundle.Trivial.homeomorphProd B G).continuous.comp Φ.continuous_toFun)

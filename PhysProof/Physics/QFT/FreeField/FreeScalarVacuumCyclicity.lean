@@ -12,10 +12,10 @@ def evaluation (A : StarSubalgebra ℂ (H →L[ℂ] H)) (Ω : H) : A →L[ℂ] H
   toFun B := (B : H →L[ℂ] H) Ω
   map_add' B C := by
     change ((B : H →L[ℂ] H) + (C : H →L[ℂ] H)) Ω = _
-    exact ContinuousLinearMap.add_apply _ _ _
+    exact _root_.add_apply _ _ _
   map_smul' c B := by
     change (c • (B : H →L[ℂ] H)) Ω = _
-    exact ContinuousLinearMap.smul_apply _ _ _
+    exact _root_.smul_apply _ _ _
   cont := (ContinuousLinearMap.apply ℂ H Ω).continuous.comp continuous_subtype_val
 
 def closedOrbit (A : StarSubalgebra ℂ (H →L[ℂ] H)) (Ω : H) : Submodule ℂ H :=

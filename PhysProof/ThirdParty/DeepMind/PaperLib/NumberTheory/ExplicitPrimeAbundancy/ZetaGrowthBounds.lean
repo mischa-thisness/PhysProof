@@ -29,7 +29,10 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import TauCeti.Analysis.Complex.Conformal.Reflection.Basic
 import TauCeti.NumberTheory.LSeries.Conjugate
-import TauCeti.NumberTheory.LSeries.RiemannZeta
+import TauCeti.NumberTheory.LSeries.RiemannZeta.Basic
+import TauCeti.Analysis.SpecialFunctions.Gamma.Stirling.Sector
+import TauCeti.NumberTheory.LFunctions.Continued.RiemannZeta
+import TauCeti.NumberTheory.LFunctions.Zeros.Completion.RiemannZeta.Growth
 import TauCeti.Analysis.Calculus.Deriv.Fract
 
 /-! Explicit Growth, Reflection, and Vertical-Line Bounds for the Riemann Zeta Function — This module develops explicit analytic bounds for `riemannZeta` and its entire completion. -/
@@ -492,10 +495,16 @@ theorem log_norm_Gamma_le_of_re_pos {z : ℂ} (hz : 0 < z.re) :
   have hz0 : z ≠ 0 := fun h ↦ by simp [h] at hz
   have harg : |z.arg| ≤ π - π / 2 := by
     have := abs_arg_le_pi_div_two_of_re_pos hz; linarith
-  have hst := TauCeti.abs_log_norm_Gamma_sub_stirling_le (δ := π / 2)
-    (half_pos Real.pi_pos) (half_lt_self Real.pi_pos) harg hz0
-  rw [Real.cos_pi_div_two, sub_zero, one_pow, one_mul] at hst
+  have hst := (TauCeti.abs_log_norm_Gamma_sub_stirling_lt (δ := π / 2)
+    (half_pos Real.pi_pos) harg hz0).le
+  have hsin : Real.sin (π / 2 / 2) ^ 2 = 1 / 2 := by
+    rw [show π / 2 / 2 = π / 4 by ring, Real.sin_pi_div_four, div_pow, Real.sq_sqrt (by norm_num)]
+    norm_num
+  rw [hsin] at hst
   have h1 := (abs_le.mp hst).2
+  have hnz : 0 < ‖z‖ := norm_pos_iff.mpr hz0
+  have hcmp : 1 / (12 * (1 / 2 : ℝ) * ‖z‖) ≤ 2 / ‖z‖ := by
+    rw [div_le_div_iff₀ (by positivity) hnz]; linarith
   linarith [im_mul_arg_nonneg z]
 
 theorem norm_zetaEntireCompletion_le (s : ℂ) :
@@ -866,9 +875,13 @@ theorem norm_riemannZeta_le_of_neg_half_le_re {s : ℂ}
     have hGcos : ‖Complex.Gamma w‖ * ‖Complex.cos (π * w / 2)‖ ≤ 30 * (|s.im| + 2) := by
       have harg : |w.arg| ≤ π - π / 2 := by
         have := abs_arg_le_pi_div_two_of_re_pos (by linarith : 0 < w.re); linarith
-      have hst := TauCeti.abs_log_norm_Gamma_sub_stirling_le (δ := π / 2)
-        (half_pos Real.pi_pos) (half_lt_self Real.pi_pos) harg hw0
-      rw [Real.cos_pi_div_two, sub_zero, one_pow, one_mul] at hst
+      have hst := (TauCeti.abs_log_norm_Gamma_sub_stirling_lt (δ := π / 2)
+        (half_pos Real.pi_pos) harg hw0).le
+      have hsin : Real.sin (π / 2 / 2) ^ 2 = 1 / 2 := by
+        rw [show π / 2 / 2 = π / 4 by ring, Real.sin_pi_div_four, div_pow,
+          Real.sq_sqrt (by norm_num)]
+        norm_num
+      rw [hsin] at hst
       have hGpos : 0 < ‖Complex.Gamma w‖ :=
         norm_pos_iff.mpr (Complex.Gamma_ne_zero_of_re_pos (by linarith))
       have hlogG : Real.log ‖Complex.Gamma w‖ ≤
@@ -880,7 +893,8 @@ theorem norm_riemannZeta_le_of_neg_half_le_re {s : ℂ}
               ≤ 1 * Real.log ‖w‖ := mul_le_mul_of_nonneg_right (by linarith) hlog_nn
             _ = Real.log ‖w‖ := one_mul _
             _ ≤ Real.log (|s.im| + 2) := Real.log_le_log (by linarith) hnw_hi
-        have h2div : 2 / ‖w‖ ≤ 1 := (div_le_one (by linarith)).mpr hnw_lo
+        have h2div : 1 / (12 * (1 / 2 : ℝ) * ‖w‖) ≤ 1 := by
+          rw [div_le_one (by positivity)]; linarith
         have hlog2pi : Real.log (2 * π) / 2 ≤ 1 := by
           have : 2 * π ≤ Real.exp 2 := by
             have he1 : (2.718 : ℝ) < Real.exp 1 := by linarith [Real.exp_one_gt_d9]
@@ -1080,10 +1094,22 @@ theorem norm_logDeriv_riemannZeta_neg_half (t : ℝ) :
     have harg : |s.arg| ≤ π - π / 2 := by
       have := abs_arg_le_pi_div_two_of_re_pos (by linarith : 0 < s.re); linarith
     have hdig := Complex.norm_digamma_sub_log_add_inv_two_mul_le_of_abs_arg_le
-      (half_pos Real.pi_pos) (half_lt_self Real.pi_pos) harg
-    rw [Real.cos_pi_div_two, sub_zero, one_pow, one_mul] at hdig
+      (half_pos Real.pi_pos) harg
+    have hsin_ge : (1 / 2 : ℝ) ≤ Real.sin (π / 2 / 2) := by
+      rw [show π / 2 / 2 = π / 4 by ring, Real.sin_pi_div_four]
+      have hsq : (1 : ℝ) ≤ Real.sqrt 2 := by
+        rw [Real.le_sqrt (by norm_num) (by norm_num)]; norm_num
+      linarith
     have hns_lo : (3 / 2 : ℝ) ≤ ‖s‖ := by
       have := Complex.re_le_norm s; linarith
+    have hdig_le : ‖Complex.digamma s - Complex.log s + (2 * s)⁻¹‖ ≤ 1 := by
+      refine hdig.trans ?_
+      have hcube : (1 : ℝ) ≤ 8 * Real.sin (π / 2 / 2) ^ 3 := by
+        have : (1 / 2 : ℝ) ^ 3 ≤ Real.sin (π / 2 / 2) ^ 3 :=
+          pow_le_pow_left₀ (by norm_num) hsin_ge 3
+        linarith
+      rw [div_le_one (by positivity)]
+      nlinarith
     have hns_hi : ‖s‖ ≤ |t| + 2 := by
       have := Complex.norm_le_abs_re_add_abs_im s
       rw [hs_re, hs_im, abs_neg, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 3 / 2)] at this
@@ -1100,8 +1126,6 @@ theorem norm_logDeriv_riemannZeta_neg_half (t : ℝ) :
     have hinv_le : ‖(2 * s)⁻¹‖ ≤ 1 / 3 := by
       rw [norm_inv, norm_mul, Complex.norm_ofNat, inv_eq_one_div]
       exact one_div_le_one_div_of_le (by norm_num) (by linarith)
-    have h2div : 2 / ‖s‖ ^ 2 ≤ 1 := by
-      rw [div_le_one (by positivity)]; nlinarith
     set d : ℂ := Complex.digamma s - Complex.log s + (2 * s)⁻¹
     have htri : ‖Complex.digamma s‖ ≤ ‖d‖ + ‖Complex.log s‖ + ‖(2 * s)⁻¹‖ := by
       have hrew : Complex.digamma s = d + Complex.log s + (-(2 * s)⁻¹) := by
@@ -1112,7 +1136,7 @@ theorem norm_logDeriv_riemannZeta_neg_half (t : ℝ) :
             exact norm_add_le _ _
         _ ≤ ‖d‖ + ‖Complex.log s‖ + ‖(2 * s)⁻¹‖ := by
             rw [norm_neg]; gcongr; exact norm_add_le _ _
-    linarith [Real.pi_lt_d2]
+    linarith [Real.pi_lt_d2, hdig_le]
   have hterm4 : ‖(π / 2 : ℂ) * Complex.tan (π * s / 2)‖ ≤ 2 := by
     rw [norm_mul, show (π / 2 : ℂ) = ((π / 2 : ℝ) : ℂ) by push_cast; ring,
       Complex.norm_real, Real.norm_of_nonneg (half_pos Real.pi_pos).le]

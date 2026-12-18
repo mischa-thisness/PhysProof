@@ -63,7 +63,9 @@ theorem hasSum_weighted_convolution_zero {f g : SmoothCircleFunction}
     unfold coefficient
     have he : (((f.differentiated k).mul g) : ℝ → ℂ) = 0 :=
       funext (f.differentiated_mul_zero hfg k)
-    rw [he,fourierCoeffOn_eq_integral]
+    rw [he]
+    change AddCircle.fourierCoeffOn period_pos 0 n = 0
+    rw [AddCircle.fourierCoeffOn_eq_integral]
     simp
   rw [hz] at H
   simp only [coefficient_differentiated,mul_pow,mul_assoc] at H

@@ -31,11 +31,11 @@ Automation (`--stamp-trust`) **never** edits or relaxes this block. Any breach f
 <!-- BEGIN TRUST-PINS -->
 | Pin Key | Value | Primary Source |
 | :--- | :--- | :--- |
-| `pinned_sha` | `7754f91c93cae360ae7438aa326b6ac33d86f1c2` | `PhysProof` `HEAD` |
-| `toolchain` | `leanprover/lean4:v4.36.0` | `lean-toolchain` |
-| `mathlib_rev` | `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` | `lake-manifest.json` |
-| `lean_files` | `1769` | `check_lean_hygiene.py` lexer scan |
-| `audited_decls` | `68623` | `PhysProof/Validation/RootGates.lean` |
+| `pinned_sha` | `0cfbae360d1b2c2b2ea6a746f4b0d0e2bb79b9f0` | `PhysProof` `HEAD` |
+| `toolchain` | `leanprover/lean4:v4.37.0` | `lean-toolchain` |
+| `mathlib_rev` | `b19a33db3379b26e9dd8e640ee93c4f0548fca0a` | `lake-manifest.json` |
+| `lean_files` | `1773` | `check_lean_hygiene.py` lexer scan |
+| `audited_decls` | `66479` | `PhysProof/Validation/RootGates.lean` |
 | `unused_physics_hyp` | `7` | `PhysProof/Validation/RootGates.lean` |
 | `forbidden_escape_hatches` | `0` | `check_lean_hygiene.py --vendor-audit` |
 | `native_decide_hits` | `0` | `check_lean_hygiene.py` (`NATIVE_DECIDE_PINNED_COUNTS = {}`) |
@@ -49,7 +49,7 @@ Automation (`--stamp-trust`) **never** edits or relaxes this block. Any breach f
 | `physproof_closures` | `63` | `physproof-live/public/data/proofs.json` |
 <!-- END TRUST-PINS -->
 
-- **Headline Scope Grades**: **102** pillar headlines (`whole=58`, `clauses=24`, `special_case=1`, `conditional_on=1`, `toy_model=18`) verified at compile time across `PhysProof/Validation/HeadlineScopeLedger.lean` (`89`) and Colab-safe sharded verification roots `PhysProof/Validation/Shards/Wave{2A,2B,3}Gates.lean` (`7 + 5 + 1 = 13`).
+- **Headline Scope Grades**: **102** pillar headlines (`whole=58`, `clauses=24`, `special_case=1`, `conditional_on=1`, `toy_model=18`) verified at compile time across `PhysProof/Validation/HeadlineScopeLedger.lean` (`66`) and the 6 Colab-safe sharded verification roots `PhysProof/Validation/Shards/Wave{1,2A,2B,2C,3}Gates.lean` (`23 + 7 + 3 + 2 + 1 = 36`) + `DeepMindGates.lean` (`0`).
 
 ---
 
@@ -59,7 +59,7 @@ Automation (`--stamp-trust`) **never** edits or relaxes this block. Any breach f
 | :--- | :--- | :--- | :--- |
 | **Stratum 0 — Pure `CIC_0` (`{}`)** | Strictly `0` axioms, `0` `Quot`, `0` `opaque`, `0` `sorry` (structural reduction only; ratified in `CNL-20261214-7FEF`) | Tier-0 purified physics & neural-control closures (`ZeroAxiomKit`, `verify_all_phys_tier_zero_axiom`) | `PhysProof/Validation/RootGates.lean` (`verify_all_phys_tier_zero_axiom`) + unsuppressable `@[env_linter] tierZeroHygiene` + `nanoda_lib 0.4.33` Wasm |
 | **Stratum 1 — Standard Lean CIC** | `{propext, Classical.choice, Quot.sound}` only (`0` custom axioms, `0` `sorryAx`, `0` `Lean.ofReduceBool`) | All `kernel_pure` theorems (`assert_pure_kernel`, `verify_all_phys_tier_kernel_pure`) and clean-room `PhysProof/QuantumInfo/` | `PhysProof/Validation/RootGates.lean` + `#print axioms` CI checks |
-| **Stratum 2 — Kernel-Checked Certificates & Dual Kernels** | Lean `v4.36.0` kernel + independent Rust `ammkrn/nanoda_lib 0.4.33` over `lean4export 3.1.0` NDJSON | Exported Layer-6 proof closures re-checked in native Rust and browser Wasm32 (`https://physproof.thisness.us/#verify`); dual-kernel cross-check isolates orthogonal upstream advisories (`leanprover/lean4#17202` vs `nanoda_lib` `#94`–`#96`, `#100`–`#101`) | `physproof-live` `kernel.wasm` + `physproof-forge/guards/ndjson_pin.py` |
+| **Stratum 2 — Kernel-Checked Certificates & Dual Kernels** | Lean `v4.37.0` kernel + independent Rust `ammkrn/nanoda_lib 0.4.33` over `lean4export 3.1.0` NDJSON | Exported Layer-6 proof closures re-checked in native Rust and browser Wasm32 (`https://physproof.thisness.us/#verify`); dual-kernel cross-check isolates orthogonal upstream advisories (`leanprover/lean4#17202` plus `v4.37.0`-patched kernel fixes `#17054`/`#17051` vs `nanoda_lib` `#94`–`#96`, `#100`–`#101`) | `physproof-live` `kernel.wasm` + `physproof-forge/guards/ndjson_pin.py` |
 | **Stratum 3 — Explicit Frontier Axioms, Pinned Compiler TCB & Out-of-Kernel Transport** | Explicit quarantined project axioms (`LiveAxiomInventory.lean`), protected frontier `sorry`s (`PermanentSorryRegistry.lean`), downward-ratcheted `native_decide` allowlist confined to `GapCorrectness*`, and off-kernel Colab/CI/Cloudflare publication transport | Never silently conflated with Strata 0–2; every headline claim carries a compile-time `HeadlineScopeLedger` grade (`whole`, `clauses`, `special_case`, `conditional_on`, `toy_model`) | `assert_live_axiom_inventory_matches_env`, `assert_permanent_sorry_registry_valid`, `HeadlineScopeLedger.lean`, `check_lean_hygiene.py --vendor-audit` |
 
 ---
@@ -105,5 +105,5 @@ All `24` legacy `native_decide` invocations across `PhysProof/Foundations/ItFrom
 
 ## 6. Licensing, Vendored Isolation & Out-of-Kernel Transport
 
-- **Clean-Room Core & Third-Party Isolation:** Repository license is `CC0-1.0`; third-party Apache-2.0 files are tracked in `LICENSES/third-party-manifest.json`; vendored `vendor/elliptic-pde/` (`41` files), `vendor/openai-pi-exponent/` (`869` files), and `vendor/openai-math/` (`8,185` `module`-sealed files across all `41` cones, verified across `RootGates.lean` + `PhysProof/Validation/Shards/Wave{2A,2B,3}Gates.lean` so every verification root stays under Linux `vm.max_map_count = 65530`) are audited for zero escape hatches, zero PII, zero `sorry`s, and zero custom axioms (`check_lean_hygiene.py --vendor-audit` + `physproof-live/scripts/verify_dossiers.py`). The retired `v4.32.2` fork `mischa-thisness/lean-quantum-info` is frozen as an archival baseline (`ARCHIVAL_BASELINE`) and is never imported by `PhysProof`.
+- **Clean-Room Core & Third-Party Isolation:** Repository license is `CC0-1.0`; third-party Apache-2.0 files are tracked in `LICENSES/third-party-manifest.json`; vendored `vendor/elliptic-pde/` (`41` files), `vendor/openai-pi-exponent/` (`869` files), and `vendor/openai-math/` (`8,185` `module`-sealed files across all `41` cones, verified across `RootGates.lean` + `PhysProof/Validation/Shards/{Wave1,Wave2A,Wave2B,Wave2C,Wave3,DeepMind}Gates.lean` so every verification root stays under Linux `vm.max_map_count = 65530` despite Lean `v4.37.0`'s 5-file `.ir`/`.ir.sig` split) are audited for zero escape hatches, zero PII, zero `sorry`s, and zero custom axioms (`check_lean_hygiene.py --vendor-audit` + `physproof-live/scripts/verify_dossiers.py`). **Wave 3 `module`-Mode Trust Boundary:** All `6` non-`module` verification roots (`RootGates`, `Wave1Gates`, `Wave2AGates`, `Wave2BGates`, `Wave2CGates`, `DeepMindGates`) retain full `.olean.private` `kenv` visibility; `StrongKadisonKastlerBridge.lean` and `Wave3Gates.lean` run as native Lean `v4.37.0` `module`s (`~54.4k` VMAs << `65,530`), where local `StrongKadisonKastlerBridge` declarations are linted in-file before `.olean` export (`unusedPhysicsHyp`, `sorryInDef`, `assert_shard_nolint_and_underscore_hyps_confined`), `Wave3Gates` verifies all exported `OAI`/`PhysProof` constants and their transitive dependencies via `Lean.collectAxioms` (`exportedAxiomsExt`), and `check_lean_hygiene.py --vendor-audit` provides the 100% source-level backstop for unreferenced `private` declarations and upstream `leanprover/lean4#15226`. The retired `v4.32.2` fork `mischa-thisness/lean-quantum-info` is frozen as an archival baseline (`ARCHIVAL_BASELINE`) and is never imported by `PhysProof`.
 - **Out-of-Kernel Publication Infrastructure:** Google Colab High-RAM build runners, GitHub Actions `sync-corpus`, and Cloudflare Workers/R2 observatory hosting (`physproof-live`) are publication and telemetry transport only; none can alter Lean's kernel verdict or independent `nanoda_lib` Wasm checks.

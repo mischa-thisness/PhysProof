@@ -12,7 +12,7 @@ public import Mathlib.Analysis.CStarAlgebra.CompletelyPositiveMap
 public import TauCeti.Analysis.CStarAlgebra.CStarMatrix
 
 import Mathlib.Analysis.CStarAlgebra.Hom
-import TauCeti.Analysis.CStarAlgebra.MatrixOrder
+import TauCeti.Analysis.CStarAlgebra.Matrix.Order
 
 /-! Choi's Theorem, Kraus Representations, and Matrix Dilations — Finite-dimensional matrix C⋆-algebra theory of completely positive maps: matrix units, block. -/
 
@@ -384,6 +384,7 @@ def krausMap (K : ι → CStarMatrix n m ℂ) : CStarMatrix n n ℂ →CP CStarM
           rw [show W s (y, j) (p, α) = 0 by simp [W, hy], star_zero, zero_mul]
       · intro x _ hx; refine Finset.sum_eq_zero fun i _ ↦ ?_
         rw [show W s (x, i) (q, β) = 0 by simp [W, hx], mul_zero]
+    change (ofMatrix.symm (blockNonUnitalStarAlgEquiv (M.map (krausLinearMap K)))).PosSemidef
     rw [hsum_eq, ← Matrix.nonneg_iff_posSemidef]
     exact Finset.sum_nonneg fun s _ ↦
       Matrix.nonneg_iff_posSemidef.mpr (hP.conjTranspose_mul_mul_same (W s))

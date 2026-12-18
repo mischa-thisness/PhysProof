@@ -73,7 +73,9 @@ theorem coordinates_map_volume {n : V} {r : ℝ} (hr : 0 < r)
     Measure.map (coordinates n r) volume = ENNReal.ofReal r⁻¹ • volume := by
   have hd := coordinateMatrix_det hr hrsq
   have h := Real.map_matrix_volume_pi_eq_smul_volume_pi (hd.trans_ne (neg_ne_zero.mpr hr.ne'))
-  simpa only [coordinates,hd,inv_neg,abs_neg,abs_of_pos (inv_pos.mpr hr)] using h
+  have hlin : (coordinates n r : V → V) = (coordinateMatrix n r).mulVecLin := by ext x i; rfl
+  rw [hlin]
+  simpa only [hd,inv_neg,abs_neg,abs_of_pos (inv_pos.mpr hr)] using h
 
 end BoltzmannNonuniqueness.RedundantPlane
 

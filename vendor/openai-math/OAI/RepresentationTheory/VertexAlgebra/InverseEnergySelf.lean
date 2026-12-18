@@ -403,8 +403,10 @@ def toContinuousMap (f : SmoothCircleFunction) : C(AddCircle (2*Real.pi),ℂ) :=
     have ht : ((AddCircle.equivIoc (2*Real.pi) 0 t : ℝ) : AddCircle (2*Real.pi)) = t :=
       AddCircle.coe_equivIoc
     rw [← ht,toContinuousMap_coe,AddCircle.liftIoc_coe_apply (AddCircle.equivIoc _ _ t).property]
-  rw [hl,fourierCoeff_liftIoc_eq]
+  change AddCircle.fourierCoeff f.toContinuousMap n = f.coefficient n
+  rw [hl, AddCircle.fourierCoeff_liftIoc_eq]
   simp only [coefficient,zero_add]
+  rfl
 
 end StronglyRationalVOA.SmoothCircleFunction
 
@@ -415,53 +417,53 @@ variable {T : ℝ} [Fact (0 < T)]
  
 def coefficientCLM (n : ℤ) : C(AddCircle T,ℂ) →L[ℂ] ℂ :=
   LinearMap.mkContinuous
-    { toFun := fun f => fourierCoeff f n
+    { toFun := fun f => AddCircle.fourierCoeff f n
       map_add' := by
         intro f g
-        exact congrFun (fourierCoeff.add
+        exact congrFun (AddCircle.fourierCoeff_add
           (f.continuous.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
           (g.continuous.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))) n
       map_smul' := by
         intro c f
-        exact fourierCoeff.const_smul f c n } 1 (by
+        exact AddCircle.fourierCoeff_const_smul f c n } 1 (by
       intro f
-      change ‖∫ t : AddCircle T, fourier (-n) t • f t ∂haarAddCircle‖ ≤ 1*‖f‖
+      change ‖∫ t : AddCircle T, AddCircle.fourier (-n) t • f t ∂haarAddCircle‖ ≤ 1*‖f‖
       have H := norm_integral_le_of_norm_le_const (μ := (haarAddCircle : Measure (AddCircle T)))
-        (f := fun t => fourier (-n) t • f t) (C := ‖f‖) (Filter.Eventually.of_forall (by
+        (f := fun t => AddCircle.fourier (-n) t • f t) (C := ‖f‖) (Filter.Eventually.of_forall (by
           intro t
-          rw [norm_smul,show ‖fourier (-n) t‖ = 1 from Circle.norm_coe _,one_mul]
+          rw [norm_smul,show ‖AddCircle.fourier (-n) t‖ = 1 from Circle.norm_coe _,one_mul]
           exact f.norm_coe_le_norm t))
       simpa using H)
 
 @[simp] theorem coefficientCLM_apply (n : ℤ) (f : C(AddCircle T,ℂ)) :
-    coefficientCLM n f = fourierCoeff f n := rfl
+    coefficientCLM n f = AddCircle.fourierCoeff f n := rfl
 
  
 theorem coefficient_character_mul (g : C(AddCircle T,ℂ)) (m n : ℤ) :
-    fourierCoeff ((fourier m : C(AddCircle T,ℂ))*g) n = fourierCoeff g (n-m) := by
-  unfold fourierCoeff
+    AddCircle.fourierCoeff ((AddCircle.fourier m : C(AddCircle T,ℂ))*g) n = AddCircle.fourierCoeff g (n-m) := by
+  unfold AddCircle.fourierCoeff
   apply integral_congr_ae
   apply Filter.Eventually.of_forall
   intro t
-  change fourier (-n) t * (fourier m t * g t) = fourier (-(n-m)) t * g t
-  rw [← mul_assoc,← fourier_add]
+  change AddCircle.fourier (-n) t * (AddCircle.fourier m t * g t) = AddCircle.fourier (-(n-m)) t * g t
+  rw [← mul_assoc,← AddCircle.fourier_add]
   rw [show -n+m = -(n-m) by omega]
 
  
 
 theorem hasSum_coefficient_product (f g : C(AddCircle T,ℂ))
-    (hf : Summable (fourierCoeff f)) (n : ℤ) :
-    HasSum (fun m : ℤ => fourierCoeff f m * fourierCoeff g (n-m))
-      (fourierCoeff (f*g) n) := by
+    (hf : Summable (AddCircle.fourierCoeff f)) (n : ℤ) :
+    HasSum (fun m : ℤ => AddCircle.fourierCoeff f m * AddCircle.fourierCoeff g (n-m))
+      (AddCircle.fourierCoeff (f*g) n) := by
   have H := (coefficientCLM (T := T) n).hasSum
-    ((hasSum_fourier_series_of_summable hf).mul_right g)
+    ((AddCircle.hasSum_fourier_series_of_summable hf).mul_right g)
   convert H using 1
   · ext m
-    change _ = fourierCoeff ((fourierCoeff f m • (fourier m : C(AddCircle T,ℂ)))*g) n
+    change _ = AddCircle.fourierCoeff ((AddCircle.fourierCoeff f m • (AddCircle.fourier m : C(AddCircle T,ℂ)))*g) n
     rw [smul_mul_assoc]
-    change _ = fourierCoeff (fourierCoeff f m • (((fourier m : C(AddCircle T,ℂ))*g) : AddCircle T → ℂ)) n
-    rw [fourierCoeff.const_smul,smul_eq_mul]
-    change _ = fourierCoeff f m * fourierCoeff ((fourier m : C(AddCircle T,ℂ))*g) n
+    change _ = AddCircle.fourierCoeff (AddCircle.fourierCoeff f m • (((AddCircle.fourier m : C(AddCircle T,ℂ))*g) : AddCircle T → ℂ)) n
+    rw [AddCircle.fourierCoeff_const_smul,smul_eq_mul]
+    change _ = AddCircle.fourierCoeff f m * AddCircle.fourierCoeff ((AddCircle.fourier m : C(AddCircle T,ℂ))*g) n
     rw [coefficient_character_mul]
   · rfl
 
@@ -485,10 +487,12 @@ def mul (f g : SmoothCircleFunction) : SmoothCircleFunction :=
  
 theorem coefficient_mul (f g : SmoothCircleFunction) (n : ℤ) :
     HasSum (fun m : ℤ => f.coefficient m*g.coefficient (n-m)) ((f.mul g).coefficient n) := by
-  have hs : Summable (fourierCoeff f.toContinuousMap) := by
-    rw [show fourierCoeff f.toContinuousMap = f.coefficient from funext f.fourierCoeff_toContinuousMap]
+  have hs : Summable (AddCircle.fourierCoeff f.toContinuousMap) := by
+    rw [show AddCircle.fourierCoeff f.toContinuousMap = f.coefficient from funext f.fourierCoeff_toContinuousMap]
     exact (by simpa using f.rapid_coefficients 0 : Summable (fun m => ‖f.coefficient m‖)).of_norm
-  simpa only [fourierCoeff_toContinuousMap,← toContinuousMap_mul] using
+  have hfc : ∀ (h : SmoothCircleFunction) (k : ℤ), AddCircle.fourierCoeff h.toContinuousMap k = h.coefficient k :=
+    fun h k => h.fourierCoeff_toContinuousMap k
+  simpa only [hfc, ← toContinuousMap_mul] using
     FourierAnalysis.hasSum_coefficient_product f.toContinuousMap g.toContinuousMap hs n
 
 end StronglyRationalVOA.SmoothCircleFunction
@@ -511,7 +515,9 @@ def differentiated (f : SmoothCircleFunction) (k : ℕ) : SmoothCircleFunction w
 
 theorem coefficient_deriv_zero (f : SmoothCircleFunction) :
     (f.differentiated 1).coefficient 0 = 0 := by
-  rw [coefficient,fourierCoeffOn_eq_integral]
+  rw [coefficient]
+  change AddCircle.fourierCoeffOn period_pos (f.differentiated 1).toFun 0 = 0
+  rw [AddCircle.fourierCoeffOn_eq_integral]
   have H : (∫ t in (0 : ℝ)..2*Real.pi, iteratedDeriv 1 f t) = 0 := by
     rw [iteratedDeriv_one]
     have hd : Differentiable ℝ (f : ℝ → ℂ) := by
@@ -522,7 +528,7 @@ theorem coefficient_deriv_zero (f : SmoothCircleFunction) :
         (f.continuous_iteratedDeriv 1).intervalIntegrable 0 (2*Real.pi))]
     have h := f.periodic 0
     simpa only [zero_add,sub_eq_zero] using h
-  simp only [neg_zero,fourier_zero,one_smul,differentiated_apply,H,smul_zero]
+  simp only [neg_zero,AddCircle.fourier_zero,one_smul,differentiated_apply,H,smul_zero]
 end StronglyRationalVOA.SmoothCircleFunction
 
 end

@@ -13,6 +13,11 @@ open scoped Topology ContDiff
 
 namespace RVM.Magnetic
 
+local instance : ContinuousSMul ℝ (Vec × Phase) := Prod.continuousSMul
+local instance : ContinuousSMul ℝ (Phase × Phase) := Prod.continuousSMul
+local instance : ContinuousSMul ℝ ((Vec × Vec) × Phase) := Prod.continuousSMul
+local instance : ContinuousSMul ℝ ((Vec × Vec × Vec) × Vec) := Prod.continuousSMul
+
 def sourceJointFlux (e : Vec) (i : Fin 3) (p : Phase × Phase) : Vec :=
   sourceFixedFlux p.1.2 p.2.1 p.2.2 e i p.1.1
 

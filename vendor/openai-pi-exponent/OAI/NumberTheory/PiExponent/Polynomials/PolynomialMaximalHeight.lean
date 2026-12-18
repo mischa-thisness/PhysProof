@@ -16,7 +16,7 @@ theorem polynomialMaximal_height (n : ℕ)
   | zero =>
       let e := MvPolynomial.isEmptyAlgEquiv K (Fin 0)
       let p : Ideal K := m.comap e.symm.toRingHom
-      let : p.IsMaximal := Ideal.comap_isMaximal_of_equiv e.symm
+      let : p.IsMaximal := Ideal.comap_isMaximal_of_equiv e.symm.toRingEquiv
       have hp : p = ⊥ := p.eq_bot_or_top.resolve_right (Ideal.IsMaximal.ne_top (inferInstance : p.IsMaximal))
       calc
         m.height = p.height := (e.symm.toRingEquiv.height_comap m).symm
@@ -25,7 +25,7 @@ theorem polynomialMaximal_height (n : ℕ)
       let e := MvPolynomial.finSuccEquiv K n
       let P : Ideal (Polynomial (MvPolynomial (Fin n) K)) :=
         m.comap e.symm.toRingHom
-      let : P.IsMaximal := Ideal.comap_isMaximal_of_equiv e.symm
+      let : P.IsMaximal := Ideal.comap_isMaximal_of_equiv e.symm.toRingEquiv
       let p : Ideal (MvPolynomial (Fin n) K) := P.comap Polynomial.C
       let : p.IsMaximal := Polynomial.isMaximal_comap_C_of_isJacobsonRing P
       let : P.LiesOver p := ⟨rfl⟩
@@ -37,10 +37,10 @@ theorem polynomialMaximal_height (n : ℕ)
 theorem maximal_height_of_polynomial_equiv {A : Type*} [CommRing A]
     (n : ℕ) (e : A ≃+* MvPolynomial (Fin n) K)
     (m : Ideal A) [m.IsMaximal] : m.height = (n : ℕ∞) := by
-  let : (m.map e).IsMaximal := Ideal.map_isMaximal_of_equiv e
+  let : (m.map e.toRingHom).IsMaximal := Ideal.map_isMaximal_of_equiv e
   calc
-    m.height = (m.map e).height := (e.height_map m).symm
-    _ = (n : ℕ∞) := polynomialMaximal_height K n (m.map e)
+    m.height = (m.map e.toRingHom).height := (e.height_map m).symm
+    _ = (n : ℕ∞) := polynomialMaximal_height K n (m.map e.toRingHom)
 
 theorem localized_maximal_comap_height {R A : Type*} [CommRing R] [CommRing A]
     [Algebra R A] (S : Submonoid R) [IsLocalization S A]

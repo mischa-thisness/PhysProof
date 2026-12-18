@@ -92,7 +92,7 @@ theorem norm_supportColumn_le_one (E : Generator.MatrixUnitSystem k (H →L[ℂ]
     (S : Finset (m × k)) (f : S ↪ k) : ‖supportColumn E S f‖ ≤ 1 := by
   have hs : ‖supportColumn E S f‖ ^ 2 ≤ 1 := by
     rw [← norm_rectangular_mul_star, supportColumn_mul_conjTranspose]
-    exact (supportProjection_isStarProjection E S).norm_le _
+    exact (supportProjection_isStarProjection E S).norm_le
   nlinarith [norm_nonneg (supportColumn E S f)]
 
 /-- The cardinality assumption constructs the required column, including the empty case. -/

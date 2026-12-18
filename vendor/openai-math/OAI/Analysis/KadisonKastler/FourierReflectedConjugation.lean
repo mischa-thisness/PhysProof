@@ -40,10 +40,10 @@ theorem reflectedConjugateSchwartz_toLp (J : H ≃ₗᵢ⋆[ℂ] H)
     (f : SchwartzMap ℝ H) :
     (reflectedConjugateSchwartz J f).toLp 2 = regularReflectedConjugation J (f.toLp 2) := by
   apply Lp.ext
-  filter_upwards [(reflectedConjugateSchwartz J f).coeFn_toLp 2,
+  filter_upwards [(reflectedConjugateSchwartz J f).coeFn_toLp (p := 2) two_ne_zero,
     regularReflectedConjugation_apply_ae J (f.toLp 2),
     (Measure.measurePreserving_neg volume).quasiMeasurePreserving.ae_eq_comp
-      (f.coeFn_toLp 2)] with t hg hr hf
+      (f.coeFn_toLp (p := 2) two_ne_zero)] with t hg hr hf
   simp only [Function.comp_def] at hf
   rw [hg, hr, hf]
   rfl
@@ -97,9 +97,9 @@ theorem fourier_regularReflectedConjugation (J : H ≃ₗᵢ⋆[ℂ] H)
     rw [← reflectedConjugateSchwartz_toLp, SchwartzMap.toLp_fourier_eq,
       SchwartzMap.toLp_fourier_eq]
     apply Lp.ext
-    filter_upwards [(𝓕 (reflectedConjugateSchwartz J g)).coeFn_toLp 2,
+    filter_upwards [(𝓕 (reflectedConjugateSchwartz J g)).coeFn_toLp (p := 2) two_ne_zero,
       regularPointwiseConjugation_apply_ae J ((𝓕 g).toLp 2),
-      (𝓕 g).coeFn_toLp 2] with t hg hj hf
+      (𝓕 g).coeFn_toLp (p := 2) two_ne_zero] with t hg hj hf
     rw [hg, hj, hf]
     exact fourier_reflectedConjugateSchwartz J g t
 

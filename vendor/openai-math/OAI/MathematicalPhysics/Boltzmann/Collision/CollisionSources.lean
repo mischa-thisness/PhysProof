@@ -50,7 +50,7 @@ theorem collisionSource_uniformIntegrable [SFinite μ]
     UniformIntegrable (fun n => collisionSource (b n) (f n)) 1
       (μ.prod (volume : Measure Velocity)) := by
   have he (n) := cutoff_loss_ae_eq_frequency (hfm n) (hf n)
-    (memLp_one_iff_integrable.mp (hpair.memLp n)) (b n)
+    (memLp_one_iff_integrable.mp (hpair.memLp one_ne_zero n)) (b n)
   exact uniformIntegrable_sub hgain (hloss.ae_eq he)
 
 end BoltzmannNonuniqueness.CollisionCompactness

@@ -149,7 +149,7 @@ theorem fieldStrength_gauge_covariant
         (fun y => Ad.toFun (gauge y) (A.toFun y nu)) +
         (fun y => gaugeDeriv y nu) := funext fun y => rfl
     rw [this, fderiv_add (hAdA_diff nu) (hω_diff nu),
-      ContinuousLinearMap.add_apply]
+      _root_.add_apply]
   have hfderiv_mu : fderiv ℝ (fun y =>
       Ad.toFun (gauge y) (A.toFun y mu) + gaugeDeriv y mu) x (Pi.single nu 1) =
       fderiv ℝ (fun y => Ad.toFun (gauge y) (A.toFun y mu)) x (Pi.single nu 1) +
@@ -158,7 +158,7 @@ theorem fieldStrength_gauge_covariant
         (fun y => Ad.toFun (gauge y) (A.toFun y mu)) +
         (fun y => gaugeDeriv y mu) := funext fun y => rfl
     rw [this, fderiv_add (hAdA_diff mu) (hω_diff mu),
-      ContinuousLinearMap.add_apply]
+      _root_.add_apply]
   rw [hfderiv_nu, hfderiv_mu]
   rw [hAdDerivA x mu nu, hAdDerivA x nu mu]
   rw [hbracket_add_left, hbracket_add_right, hbracket_add_right]
@@ -361,7 +361,7 @@ theorem bianchi_identity {gAlg : Type*} [NormedAddCommGroup gAlg]
         (fun y => bracket (A.toFun y a) (A.toFun y b)) from
           funext fun y => by simp [Pi.add_apply, Pi.sub_apply]]
     rw [((hg1.sub hg2).add hg3).fderiv]
-    simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.sub_apply,
+    simp only [_root_.add_apply, _root_.sub_apply,
       ContinuousLinearMap.comp_apply, ContinuousLinearMap.flip_apply]
     abel
   rw [fsc nu rho mu, fsc rho mu nu, fsc mu nu rho]

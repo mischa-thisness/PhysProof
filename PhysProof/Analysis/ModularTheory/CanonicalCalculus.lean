@@ -170,7 +170,7 @@ lemma norm_weightedCalculus_apply_le (S : CyclicSeparatingData H) (f : BoundedCo
   simp only [map_mul,map_star,map_smul,S.intervalCalculus_weight] at hh
   have he := norm_apply_le_of_star_mul_self_le _ _ hh x
   change ‖S.weightedCalculus f x‖ ≤ ‖((‖f‖:ℂ) • S.K) x‖ at he
-  simpa only [ContinuousLinearMap.smul_apply,norm_smul,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (norm_nonneg f)] using he
+  simpa only [_root_.smul_apply,norm_smul,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (norm_nonneg f)] using he
 
 end CyclicSeparatingData
 end BoundedRecovery

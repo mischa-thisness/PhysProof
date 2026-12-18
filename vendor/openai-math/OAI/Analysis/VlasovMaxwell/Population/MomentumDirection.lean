@@ -513,8 +513,8 @@ lemma continuousOn_realTensor {S : Set ℝ} {V K : ℝ→Vec}
     ContinuousOn (fun t=>((InnerProductSpace.toDual ℝ Vec) (V t)).smulRight (K t)) S := by
   have hd : ContinuousOn (fun t=>(InnerProductSpace.toDual ℝ Vec) (V t)) S :=
     (InnerProductSpace.toDual ℝ Vec).continuous.comp_continuousOn hV
-  have hl : ContinuousOn (fun t=>ContinuousLinearMap.smulRightL ℝ Vec Vec ((InnerProductSpace.toDual ℝ Vec) (V t))) S :=
-    (ContinuousLinearMap.smulRightL ℝ Vec Vec).continuous.comp_continuousOn hd
+  have hl : ContinuousOn (fun t=>ContinuousLinearMap.smulRightL ℝ ℝ ℝ Vec Vec ((InnerProductSpace.toDual ℝ Vec) (V t))) S :=
+    (ContinuousLinearMap.smulRightL ℝ ℝ ℝ Vec Vec).continuous.comp_continuousOn hd
   exact hl.clm_apply hK
 
 lemma continuousOn_angularDerivativeCLM {S : Set ℝ} {V K : ℝ→Vec}

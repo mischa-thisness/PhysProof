@@ -67,7 +67,7 @@ lemma integral_shift_mul {F G : V → ℝ} (hF : Integrable F) (hG : Integrable 
 
 lemma schwartz_integrable_sq (g : 𝓢(V, ℝ)) : Integrable (fun x => g x^2) := by
   simpa only [Real.norm_eq_abs, sq_abs] using
-    (memLp_two_iff_integrable_sq_norm (g.memLp 2).aestronglyMeasurable).1 (g.memLp 2)
+    (memLp_two_iff_integrable_sq_norm (g.memLp 2 two_ne_zero).aestronglyMeasurable).1 (g.memLp 2 two_ne_zero)
 
 lemma integral_schwartz_self_derivative (g : 𝓢(V, ℝ)) (v : V) :
     (∫ x : V, g x * ∂_{v} g x) = 0 := by
@@ -84,7 +84,7 @@ lemma weak_window_derivative_integrable {f u : V → ℂ} (hf : MemLp f 2) (hu :
   have hfu : Integrable (fun x => (u x).re*(f x).re+(u x).im*(f x).im) :=
     (hu.re.integrable_mul hf.re).add (hu.im.integrable_mul hf.im)
   have hgg : Integrable (fun x => g x * ∂_{v} g x) :=
-    (g.memLp 2).integrable_mul ((∂_{v} g).memLp 2)
+    (g.memLp 2 two_ne_zero).integrable_mul ((∂_{v} g).memLp 2 two_ne_zero)
   simp_rw [norm_complex_real_combination]
   exact ((integrable_shift_mul (schwartz_integrable_sq g)
     ((memLp_two_iff_integrable_sq_norm hu.aestronglyMeasurable).1 hu)).add
@@ -101,7 +101,7 @@ lemma integrated_weak_window_derivative {f u : V → ℂ} (hf : MemLp f 2) (hu :
   have hfu : Integrable (fun x => (u x).re*(f x).re+(u x).im*(f x).im) :=
     (hu.re.integrable_mul hf.re).add (hu.im.integrable_mul hf.im)
   have hgg : Integrable (fun x => g x * ∂_{v} g x) :=
-    (g.memLp 2).integrable_mul ((∂_{v} g).memLp 2)
+    (g.memLp 2 two_ne_zero).integrable_mul ((∂_{v} g).memLp 2 two_ne_zero)
   have hA := integrable_shift_mul (schwartz_integrable_sq g)
     ((memLp_two_iff_integrable_sq_norm hu.aestronglyMeasurable).1 hu)
   have hB := integrable_shift_mul (schwartz_integrable_sq (∂_{v} g))

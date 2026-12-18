@@ -82,7 +82,7 @@ lemma norm_compress_le {q : D} (hq : IsStarProjection q) (a : D) :
     _ ≤ ‖q‖ * ‖a‖ * ‖q‖ :=
       (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _))
     _ ≤ 1 * ‖a‖ * 1 := by
-      gcongr <;> exact IsStarProjection.norm_le q hq
+      gcongr <;> exact hq.norm_le
     _ = _ := by ring
 
 lemma compression_persist {q r : D} (hq : IsStarProjection q)

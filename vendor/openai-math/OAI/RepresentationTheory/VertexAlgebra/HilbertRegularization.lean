@@ -428,22 +428,25 @@ def IsReal (f : SmoothCircleFunction) : Prop := ∀ t, star (f t) = f t
 
 theorem coefficient_real {f : SmoothCircleFunction} (hf : f.IsReal) (n : ℤ) :
     star (f.coefficient n) = f.coefficient (-n) := by
-  rw [coefficient,coefficient,fourierCoeffOn_eq_integral,fourierCoeffOn_eq_integral]
-  simp only [star_smul,star_trivial]
+  rw [coefficient, coefficient]
+  change star (AddCircle.fourierCoeffOn period_pos f.toFun n) =
+    AddCircle.fourierCoeffOn period_pos f.toFun (-n)
+  rw [AddCircle.fourierCoeffOn_eq_integral, AddCircle.fourierCoeffOn_eq_integral]
+  simp only [star_smul, star_trivial]
   have hc : star (∫ x in (0 : ℝ)..2*Real.pi,
-      fourier (-n) (x : AddCircle (2*Real.pi-0)) • f x) =
+      AddCircle.fourier (-n) (x : AddCircle (2*Real.pi-0)) • f x) =
       ∫ x in (0 : ℝ)..2*Real.pi,
-        star (fourier (-n) (x : AddCircle (2*Real.pi-0)) • f x) := by
+        star (AddCircle.fourier (-n) (x : AddCircle (2*Real.pi-0)) • f x) := by
     exact (Complex.conjLIE.toLinearIsometry.intervalIntegral_comp_comm _).symm
   rw [hc]
   congr 1
   apply intervalIntegral.integral_congr
   intro t _
-  simp only [smul_eq_mul,star_mul,neg_neg]
+  simp only [smul_eq_mul, star_mul, neg_neg]
   rw [hf t, mul_comm]
-  rw [show star (fourier (-n) (t : AddCircle (2*Real.pi-0))) =
-      fourier n (t : AddCircle (2*Real.pi-0)) from by
-        rw [fourier_neg]; exact star_star _]
+  rw [show star (AddCircle.fourier (-n) (t : AddCircle (2*Real.pi-0))) =
+      AddCircle.fourier n (t : AddCircle (2*Real.pi-0)) from by
+        rw [AddCircle.fourier_neg]; exact star_star _]
 
 end StronglyRationalVOA.SmoothCircleFunction
 

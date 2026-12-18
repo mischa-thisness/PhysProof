@@ -606,10 +606,10 @@ theorem HotPairExtraction.strong_all_hot_averages
   have hp := E.capped_pair_weak hcarleman hGLPS hs₀ hsmax hη hηmax hK hα hαmax hγ
     hd₀ hd₀max hsmall hq₁ hq₂ hA0 hA R
   have hi (n) : Integrable (S.hotDensity (E.indices n)) (μ.prod volume) :=
-    memLp_one_iff_integrable.mp ((S.hotDensity_uniformIntegrable hs₀ hsmax hη hηmax hK hd₀.le hq₂ A R).memLp _)
+    memLp_one_iff_integrable.mp ((S.hotDensity_uniformIntegrable hs₀ hsmax hη hηmax hK hd₀.le hq₂ A R).memLp one_ne_zero _)
   have hpi (n) : Integrable (CollisionCompactness.pairProduct (S.hotDensity (E.indices n)))
       (μ.prod (volume : Measure (Velocity × Velocity))) :=
-    memLp_one_iff_integrable.mp ((S.hotPair_bounds hs₀ hsmax hη hηmax hK hd₀.le hq₂ hA0 R).1.memLp _)
+    memLp_one_iff_integrable.mp ((S.hotPair_bounds hs₀ hsmax hη hηmax hK hd₀.le hq₂ hA0 R).1.memLp one_ne_zero _)
   have havg (n) : ∀ᵐ x ∂μ, |∫ v, ψ v*S.hotDensity (E.indices n) (x,v)| ≤ C := by
     filter_upwards [Measure.ae_ae_of_ae_prod
       (S.hotDensity_bound hs₀ hsmax hη hηmax hK hd₀.le hq₂ (E.indices n) A R)] with x hx
@@ -779,7 +779,7 @@ theorem eventually_physicalHot_cylinder_integrable (S : AttainedCapSequence F)
   have hui := S.hotDensity_uniformIntegrable hs₀ hsmax hη hηmax hK hd₀ hq A R
   filter_upwards [S.eventually_extendedHot_eq hs₀ E.horizon_limit hA] with n hn
   have hi : Integrable (S.hotDensity (E.indices n)) (hotWindowVolume A R) :=
-    memLp_one_iff_integrable.mp (hui.memLp (E.indices n))
+    memLp_one_iff_integrable.mp (hui.memLp one_ne_zero (E.indices n))
   have he : S.hotDensity (E.indices n) =ᵐ[hotWindowVolume A R]
       S.physicalHotDensity (E.indices n) := by
     filter_upwards [hotWindow_time_mem A R] with z hz

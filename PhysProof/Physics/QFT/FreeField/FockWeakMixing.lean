@@ -150,7 +150,7 @@ theorem eq_smul_vacuum_of_weakMixing_covariance
   let c : ℂ := star (inner ℂ ψ (vacuum h))
   let x : BoseFockSpace h := ψ - c • vacuum h
   have hx : inner ℂ x (vacuum h) = 0 := by
-    simp [x, c, vacuum_norm]
+    simp [x, c, inner_sub_left, inner_smul_left, vacuum_norm]
   have hall : (fun y => inner ℂ x y) = (fun _ : BoseFockSpace h => (0 : ℂ)) := by
     apply Continuous.ext_on (dense_pureSpan h S hS) (by fun_prop) continuous_const
     intro y hy

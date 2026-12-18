@@ -63,7 +63,7 @@ lemma norm_modularAverage_le (S : StandardModularData H) (p t : ι → ℝ)
 
 lemma modularAverage_apply_xi (S : StandardModularData H) (p t : ι → ℝ) (a : H →L[ℂ] H) :
     S.modularAverage p t a S.xi = ∑ i, p i • S.D.unitary (t i) (a S.xi) := by
-  simp only [modularAverage, ContinuousLinearMap.sum_apply, ContinuousLinearMap.smul_apply, S.sigma_apply_xi]
+  simp only [modularAverage, _root_.sum_apply, _root_.smul_apply, S.sigma_apply_xi]
 
 lemma norm_modularAverage_apply_xi_sub_le (S : StandardModularData H) (p t : ι → ℝ)
     (hp : ∀ i, 0 ≤ p i) (hsum : (∑ i, p i) = 1) (a : H →L[ℂ] H) (c : ℂ) :
@@ -79,7 +79,7 @@ lemma modularAverage_sandwich (S : StandardModularData H) (p t : ι → ℝ) (y 
     (∑ i, p i * (S.state (star (S.sigma (t i) y) * b * S.sigma (t i) y)).re) =
       (inner ℂ (y S.xi) (S.modularAverage p (fun i => -t i) b (y S.xi))).re := by
   simp_rw [S.state_covariant_sandwich, S.state_sandwich]
-  simp only [modularAverage, ContinuousLinearMap.sum_apply, ContinuousLinearMap.smul_apply, inner_sum, inner_smul_right_eq_smul, Complex.re_sum, Complex.smul_re, smul_eq_mul]
+  simp only [modularAverage, _root_.sum_apply, _root_.smul_apply, inner_sum, inner_smul_right_eq_smul, Complex.re_sum, Complex.smul_re, smul_eq_mul]
 
 lemma averageSquare_eq (S : StandardModularData H) (p t : ι → ℝ) (y : H →L[ℂ] H) :
     (∑ i, p i • (star (S.sigma (t i) y) * S.sigma (t i) y)) =
@@ -100,7 +100,7 @@ lemma re_inner_operator_le_of_small (h : H) (a : H →L[ℂ] H) (b : ℝ)
     (hsmall : ‖(a - b • (1 : H →L[ℂ] H)) h‖ < 1 / (‖h‖+1)) :
     (inner ℂ h (a h)).re < b * ‖h‖ ^ 2 + 1 := by
   let e := a - b • (1 : H →L[ℂ] H)
-  have he : a h = e h + b • h := by simp only [e, ContinuousLinearMap.sub_apply, ContinuousLinearMap.smul_apply, ContinuousLinearMap.one_apply, sub_add_cancel]
+  have he : a h = e h + b • h := by simp only [e, _root_.sub_apply, _root_.smul_apply, _root_.one_apply_eq_self, sub_add_cancel]
   have hb : (inner ℂ h (b • h)).re = b * ‖h‖ ^ 2 := by
     rw [inner_smul_right_eq_smul, Complex.smul_re]
     simp only [smul_eq_mul]

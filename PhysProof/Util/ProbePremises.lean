@@ -1,17 +1,21 @@
-import Lean.Elab.Command
-import Lean.Elab.Tactic.Basic
-import Lean.Util.CollectAxioms
-import Lean.Data.Json
-import Mathlib.Tactic.NormNum.Basic
-import Mathlib.Tactic.Positivity.Core
-import Aesop
-import PhysProof.Util.AssertNotVacuous
-import PhysProof.Util.HeadlineScope
-import PhysProof.Util.ProjectScope
+module
+
+public meta import Lean.Elab.Command
+public meta import Lean.Elab.Tactic.Basic
+public meta import Lean.Util.CollectAxioms
+public meta import Lean.Data.Json
+public meta import Mathlib.Tactic.NormNum.Basic
+public meta import Mathlib.Tactic.Positivity.Core
+public meta import Aesop
+public meta import PhysProof.Util.AssertNotVacuous
+public meta import PhysProof.Util.HeadlineScope
+public meta import PhysProof.Util.ProjectScope
 
 /-! 0F5X-style Premise Refutation & Non-Trivial Witness Registry — Mechanical premise-vacuity checks modeled on Stacks Tag 0F5X: detects theorems whose hypotheses cheaply imply False. -/
 
 set_option linter.style.longLine false
+
+public meta section
 
 open Lean Meta Elab Command Term
 
@@ -351,6 +355,8 @@ elab "#probe_premises_json" : command => do
     ("headlines", Json.arr reports)
   ]
   logInfo payload.pretty
+
+end
 
 section ProbePremisesTests
 

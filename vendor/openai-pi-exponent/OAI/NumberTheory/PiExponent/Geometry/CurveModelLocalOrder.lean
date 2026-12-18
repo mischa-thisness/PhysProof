@@ -59,7 +59,7 @@ def chartCenterLocalAlgEquiv
     Localization.AtPrime (parameterValuationCenter f hf p.valuation p.constants_nonneg hp) ≃ₐ[F]
       PlaceValuationRing.ring p := by
   let := ParameterResidueField.parameterChartConstants f hf
-  refine { chartCenterLocalRingEquiv f hf p hp with commutes' := ?_ }
+  refine AlgEquiv.ofRingEquiv (e := chartCenterLocalRingEquiv f hf p hp) ?_
   intro c
   apply Subtype.ext
   change (parameterCenterLocalHom f hf p.valuation p.constants_nonneg hp

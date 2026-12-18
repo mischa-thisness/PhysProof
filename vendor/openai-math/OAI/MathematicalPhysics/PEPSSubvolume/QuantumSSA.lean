@@ -2,6 +2,7 @@ module
 public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
 
 public import OAI.Compat.MathlibBase
+public import Mathlib.LinearAlgebra.Matrix.Vec
 public import OAI.MathematicalPhysics.PEPSFilters.LocalOperators
 
 @[expose] public section

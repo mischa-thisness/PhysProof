@@ -457,19 +457,19 @@ theorem connForm_expand {Ω : E} (hΩ : inner ℂ Ω Ω = (1 : ℂ))
 theorem star_weighted {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
     {ι : Type*} (S : Finset ι) (c : ι → ℝ) (T : ι → E →L[ℂ] E) (x : E) :
     (star (∑ j ∈ S, ((c j : ℝ) : ℂ) • T j)) x = ∑ j ∈ S, c j • (star (T j)) x := by
-  rw [star_sum, ContinuousLinearMap.sum_apply]
+  rw [star_sum, _root_.sum_apply]
   apply Finset.sum_congr rfl
   intro j _
-  rw [star_smul, ContinuousLinearMap.smul_apply]
+  rw [star_smul, _root_.smul_apply]
   simp
 
 theorem apply_weighted {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     {ι : Type*} (S : Finset ι) (c : ι → ℝ) (T : ι → E →L[ℂ] E) (x : E) :
     (∑ j ∈ S, ((c j : ℝ) : ℂ) • T j) x = ∑ j ∈ S, c j • (T j) x := by
-  rw [ContinuousLinearMap.sum_apply]
+  rw [_root_.sum_apply]
   apply Finset.sum_congr rfl
   intro j _
-  rw [ContinuousLinearMap.smul_apply]
+  rw [_root_.smul_apply]
   rfl
 
 end Conn
@@ -1128,7 +1128,7 @@ theorem rho_integrable (f : SchwartzSpace4) : Integrable (rho m hm f) := by
   have heq : ∀ p, massShellRestrictionFn m hm f p = g p := fun p =>
     (massShellRestrictionSchwartz_eq m hm f p).symm
   have hsq : Integrable (fun p => ‖g p‖ ^ 2) := by
-    have := (g.memLp 2 volume).integrable_norm_pow (by norm_num)
+    have := (g.memLp 2 (by norm_num) volume).integrable_norm_pow (by norm_num)
     simpa using this
   refine (hsq.const_mul (1 / (2 * m))).mono' (rho_continuous m hm f).aestronglyMeasurable
     (ae_of_all _ fun p => ?_)
@@ -1413,7 +1413,6 @@ theorem weighted_leading (f : SchwartzSpace4) (hf : Function.support f ⊆ WithL
     have hstar := segalUnitaryGroup_star Ψ ((((j : ℕ) : ℝ) + 1) * s)
     have harg : (-1 : ℝ) * (((j : ℕ) : ℝ) + 1) * s = -((((j : ℕ) : ℝ) + 1) * s) := by ring
     rw [harg, ← hstar]
-    rfl
   have hAΩ : A Ω = ∑ j : Fin (N + 1), w j •
       ((segalUnitaryGroup Ψ).U ((1 : ℝ) * (((j : ℕ) : ℝ) + 1) * s)).toClm Ω := by
     rw [hAcoe]
@@ -1421,7 +1420,6 @@ theorem weighted_leading (f : SchwartzSpace4) (hf : Function.support f ⊆ WithL
     apply Finset.sum_congr rfl
     intro j _
     rw [one_mul]
-    rfl
   obtain ⟨ξ₁, he₁, hξ₁⟩ := weighted_vector Ψ hN w hw (-1) s (by norm_num) hs.le
   obtain ⟨ξ₂, he₂, hξ₂⟩ := weighted_vector Ψ hN w hw 1 s (by norm_num) hs.le
   have hK'0 : 0 ≤ K' := by

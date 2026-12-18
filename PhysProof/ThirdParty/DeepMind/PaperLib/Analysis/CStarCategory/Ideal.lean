@@ -622,7 +622,7 @@ theorem comp_cfc_eq_cfc_comp {A : CStarCategory.{u, v}} [A.HasIdentities] {x y :
     A.comp (cfc g b) f = A.comp f (cfc g a) := by
   let K : Set ℝ := spectrum ℝ a ∪ spectrum ℝ b
   have _ : CompactSpace K := isCompact_iff_compactSpace.mp
-    ((spectrum.isCompact a).union (spectrum.isCompact b))
+    ((spectrum.isCompact ℝ a).union (spectrum.isCompact ℝ b))
   let G : C(K, ℝ) := ⟨fun t ↦ g t.1, continuousOn_iff_continuous_domRestrict.mp hg⟩
   let inclA : C(spectrum ℝ a, K) := ContinuousMap.inclusion Set.subset_union_left
   let inclB : C(spectrum ℝ b, K) := ContinuousMap.inclusion Set.subset_union_right

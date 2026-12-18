@@ -236,7 +236,7 @@ theorem qf_sub_le (A B : Matrix (Fin n) (Fin n) ℝ) (x : EuclideanSpace ℝ (Fi
   have hdiff : qf B x - qf A x
       = inner ℝ x (Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ) (B - A) x) := by
     unfold qf
-    rw [map_sub, ContinuousLinearMap.sub_apply, inner_sub_right]
+    rw [map_sub, _root_.sub_apply, inner_sub_right]
     rfl
   have h1 : inner ℝ x (Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ) (B - A) x)
       ≤ ‖x‖ * ‖Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ) (B - A) x‖ :=

@@ -55,10 +55,12 @@ theorem trace_iso_orbit_total (Φ : groupVonNeumann G ≃⋆ₐ[ℂ] groupVonNeu
   obtain ⟨p,hp⟩ := groupPolynomial_dense (groupL2 (Φ.symm (groupUnitary h))) hε
   refine ⟨groupL2 (Φ (groupPolynomial p)),?_,?_⟩
   · change groupL2 (Φ (groupPolynomial p)) ∈ K
-    rw [groupPolynomial,Finsupp.sum]
-    simp only [map_sum,map_smul]
-    exact Submodule.sum_mem K (fun g _ => Submodule.smul_mem K _
-      (Submodule.subset_span ⟨g,rfl⟩))
+    rw [groupPolynomial,Finsupp.sum,map_sum,map_sum]
+    refine Submodule.sum_mem K (fun g _ => ?_)
+    have hsm : Φ (p g • groupUnitary g) = p g • Φ (groupUnitary g) :=
+      Φ.toLinearEquiv.map_smul (p g) (groupUnitary g)
+    rw [hsm,map_smul]
+    exact Submodule.smul_mem K _ (Submodule.subset_span ⟨g,rfl⟩)
   · rw [dist_comm,dist_eq_norm,← groupL2_groupUnitary h,← map_sub]
     change twoNorm (Φ (groupPolynomial p)-groupUnitary h) < ε
     rw [← Φ.apply_symm_apply (groupUnitary h),← map_sub,twoNorm_iso Φ ht]

@@ -64,9 +64,9 @@ def onDomain (P : SmoothPlanarConnection 𝔸) (U : Set (ℝ × ℝ)) (hU : IsOp
   isOpen_domain := hU
   form := P.baseForm
   smooth := by
-    have h₁ := (ContinuousLinearMap.smulRightL ℝ (ℝ × ℝ) 𝔸
+    have h₁ := (ContinuousLinearMap.smulRightL ℝ ℝ ℝ (ℝ × ℝ) 𝔸
       (ContinuousLinearMap.fst ℝ ℝ ℝ)).contDiff.comp P.smooth₁
-    have h₂ := (ContinuousLinearMap.smulRightL ℝ (ℝ × ℝ) 𝔸
+    have h₂ := (ContinuousLinearMap.smulRightL ℝ ℝ ℝ (ℝ × ℝ) 𝔸
       (ContinuousLinearMap.snd ℝ ℝ ℝ)).contDiff.comp P.smooth₂
     exact (h₁.add h₂).contDiffOn
   anti := fun x _ v => P.baseForm_anti x v

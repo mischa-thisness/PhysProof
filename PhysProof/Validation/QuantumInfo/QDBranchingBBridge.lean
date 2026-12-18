@@ -52,7 +52,7 @@ theorem restPair_orthonormal : Orthonormal ℂ restPair := by
   have hn := rotated_norm restRotBasis restRotBasis_orthonormal angle6
   have hz := restBasis_orthonormal.norm_eq_one 0
   have hab : inner ℂ (restBasis 0) (rotated restRotBasis angle6) = 0 := by
-    simp [rotated, restRotBasis,
+    simp [rotated, restRotBasis, inner_add_right, inner_smul_right,
       orthonormal_iff_ite.mp restBasis_orthonormal]
   have hba : inner ℂ (rotated restRotBasis angle6) (restBasis 0) = 0 := by
     rw [← inner_conj_symm, hab]

@@ -74,7 +74,7 @@ namespace FiniteEntropySeparation
     · intro x hx; exact hAR x (maximalSeparatedSet_subset (by simpa using hx))
     · intro x hx y hy hxy
       have hh := isSeparated_maximalSeparatedSet (ε := e) (A := A) (by simpa using hx) (by simpa using hy) hxy
-      have hh' : e < nndist x y := by simpa only [edist_nndist, ENNReal.coe_lt_coe] using hh
+      have hh' : e < nnDist x y := by simpa only [edist_nndist, ENNReal.coe_lt_coe] using hh
       have hh'' : ε < dist x y := hh'
       simpa only [dist_eq_norm] using hh''.le
 end FiniteEntropySeparation

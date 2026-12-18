@@ -75,9 +75,9 @@ theorem restriction_kleinGordon (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) :
     massShellRestrictionFn m hm (kleinGordon m f) = 0 := by
   funext p
   change massShellRestrictionFn m hm (kleinGordon m f) p = 0
-  simp only [kleinGordon, Fin.sum_univ_three, ContinuousLinearMap.add_apply,
-    ContinuousLinearMap.sub_apply, ContinuousLinearMap.comp_apply,
-    ContinuousLinearMap.smul_apply, ContinuousLinearMap.id_apply,
+  simp only [kleinGordon, Fin.sum_univ_three, _root_.add_apply,
+    _root_.sub_apply, ContinuousLinearMap.comp_apply,
+    _root_.smul_apply, ContinuousLinearMap.id_apply,
     massShellRestrictionFn_add, massShellRestrictionFn_sub, massShellRestrictionFn_smul,
     Pi.add_apply, Pi.sub_apply, Pi.smul_apply, restriction_coordinateDeriv_twice, smul_eq_mul]
   have hdisp := massShell_coordinate_dispersion m hm p

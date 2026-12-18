@@ -162,7 +162,7 @@ theorem contDiff_classicalSolution (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz) 
 
 @[simp] theorem classicalSolution_zero (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
     (x : Momentum) : classicalSolution m hm h 0 x = 0 := by
-  rw [classicalSolution_eq_timeKernel, timeKernel_zero, ContinuousLinearMap.zero_apply]
+  rw [classicalSolution_eq_timeKernel, timeKernel_zero, _root_.zero_apply]
 
 theorem hasDerivAt_classicalSolution_zero (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
     (x : Momentum) : HasDerivAt (fun t => classicalSolution m hm h t x)
@@ -185,8 +185,8 @@ theorem spatialCoordinateDeriv_reflectedTranslation (i : Fin 3) (x : Momentum)
     LineDeriv.lineDerivOpCLM_apply, SchwartzMap.lineDerivOp_apply_eq_fderiv]
   rw [← he]
   simpa only [Function.comp_def, ContinuousLinearMap.comp_apply,
-    ContinuousLinearMap.sub_apply, ContinuousLinearMap.zero_apply,
-    ContinuousLinearMap.id_apply, zero_sub, ContinuousLinearMap.neg_apply, map_neg] using
+    _root_.sub_apply, _root_.zero_apply,
+    ContinuousLinearMap.id_apply, zero_sub, _root_.neg_apply, map_neg] using
     congrArg (fun L : Momentum →L[ℝ] ℝ => L (EuclideanSpace.single i (1 : ℝ))) hd.fderiv
 
 theorem spatialLaplacian_reflectedTranslation (x : Momentum) (h : SpatialSchwartz) :
@@ -198,7 +198,7 @@ theorem spatialLaplacian_reflectedTranslation (x : Momentum) (h : SpatialSchwart
 theorem spatialGenerator_reflectedTranslation (m : ℝ) (x : Momentum) (h : SpatialSchwartz) :
     spatialGenerator m (reflectedTranslation x h) =
       reflectedTranslation x (spatialGenerator m h) := by
-  simp only [spatialGenerator, ContinuousLinearMap.sub_apply, ContinuousLinearMap.smul_apply,
+  simp only [spatialGenerator, _root_.sub_apply, _root_.smul_apply,
     ContinuousLinearMap.id_apply, spatialLaplacian_reflectedTranslation, map_sub, map_smul]
 
 theorem deriv_deriv_classicalSolution (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
@@ -293,8 +293,8 @@ theorem classicalSolution_kleinGordon (m : ℝ) (hm : 0 < m) (h : SpatialSchwart
       Δ (fun y => classicalSolution m hm h t y) x +
       (2 * Real.pi * m) ^ 2 * classicalSolution m hm h t x = 0 := by
   rw [deriv_deriv_classicalSolution, laplacian_classicalSolution]
-  simp only [classicalSolution_eq_timeKernel, spatialGenerator, ContinuousLinearMap.sub_apply,
-    ContinuousLinearMap.smul_apply, ContinuousLinearMap.id_apply, map_sub, map_smul,
+  simp only [classicalSolution_eq_timeKernel, spatialGenerator, _root_.sub_apply,
+    _root_.smul_apply, ContinuousLinearMap.id_apply, map_sub, map_smul,
     smul_eq_mul]
   ring
 

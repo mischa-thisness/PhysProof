@@ -136,11 +136,11 @@ lemma weak_directional_schwartz_test {u d : E → ℂ} (hu : MemLp u 2 volume)
       (((weakCut_compact k).comp_left (by simp : ((0:ℝ):ℂ)=0)).mul_right)
     simpa only [hf,φ,F,G] using H
   have hφu : Integrable (fun x => ‖Φ x‖*‖u x‖) :=
-    ((Φ.memLp 2 volume).norm).integrable_mul hu.norm
+    ((Φ.memLp 2 two_ne_zero volume).norm).integrable_mul hu.norm
   have hdu : Integrable (fun x => ‖(∂_{a} Φ) x‖*‖u x‖) :=
-    (((∂_{a} Φ).memLp 2 volume).norm).integrable_mul hu.norm
+    (((∂_{a} Φ).memLp 2 two_ne_zero volume).norm).integrable_mul hu.norm
   have hφd : Integrable (fun x => ‖Φ x‖*‖d x‖) :=
-    ((Φ.memLp 2 volume).norm).integrable_mul hd.norm
+    ((Φ.memLp 2 two_ne_zero volume).norm).integrable_mul hd.norm
   have hFm (k:ℕ) : AEStronglyMeasurable (F k) volume := by
     exact (((Complex.continuous_ofReal.comp
       (((weakCut_smooth k).continuous_fderiv (by simp)).clm_apply (continuous_const (y:=a)))).mul Φ.continuous).add

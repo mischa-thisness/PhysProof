@@ -71,7 +71,7 @@ theorem shiftedFrequencyField_measurable (a : ℝ) (f : RegularCoreHilbert H) :
 def shiftedFrequencyField (a : ℝ) : Lp (RegularCoreHilbert H) 2 μ →L[ℂ] Lp (RegularCoreHilbert H) 2 μ :=
   regularFieldOperator μ (fun s => regularFrequencyProjection (a - l s))
     (shiftedFrequencyField_measurable μ l hl a) 1
-    (Eventually.of_forall fun _ => (regularFrequencyProjection_isStarProjection _).norm_le _)
+    (Eventually.of_forall fun _ => (regularFrequencyProjection_isStarProjection _).norm_le)
 
 theorem shiftedFrequencyField_apply_ae (a : ℝ) (F : Lp (RegularCoreHilbert H) 2 μ) :
     shiftedFrequencyField μ l hl a F =ᵐ[μ] fun s => regularFrequencyProjection (a - l s) (F s) :=

@@ -297,7 +297,7 @@ theorem norm_resolvent_le_inv_infDist [CompleteSpace H] [Nontrivial H]
   apply norm_inverse_le_of_inner_lower_bound _ hδ
   intro x hx
   have he : ⟪x, (algebraMap ℂ (Operator H) z - A) x⟫_ℂ = z - ⟪x, A x⟫_ℂ := by
-    simp [ContinuousLinearMap.algebraMap_apply, inner_self_eq_norm_sq_to_K, hx]
+    simp [ContinuousLinearMap.algebraMap_apply, inner_sub_right, inner_smul_right, inner_self_eq_norm_sq_to_K, hx]
   rw [he]
   simpa only [dist_eq_norm, numericalClosure] using
     Metric.infDist_le_dist_of_mem (x := z) (subset_closure (show ⟪x, A x⟫_ℂ ∈ numericalRange A from

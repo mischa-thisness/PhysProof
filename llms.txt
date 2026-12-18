@@ -13,16 +13,16 @@
 - **Full Machine Sitemap (all 20 `/dossier-<area>.json` shards + all 8 `/lab*.json` manifests)**: https://physproof.thisness.us/sitemap.xml
 - **Direct Raw Source Proxy**: `https://physproof.thisness.us/?src=<repo-path>&repo=physproof`
 
-## Core Repository Entrypoints (`Lean v4.36.0` + Mathlib + TauCeti — `1,759` project + `9,095` vendored = `10,854` `.lean` files)
+## Core Repository Entrypoints (`Lean v4.37.0` + Mathlib + TauCeti — `1,773` project + `9,095` vendored = `10,868` `.lean` files)
 - `README.md` — Full technical + plain-English guide, corpus atlas (`791,302` project LOC, `58,061` decls, `43,296` theorems), and kernel refutations
 - `TRUST.md` — Two-tier `TRUST-SCHEMA-v1` contract (`0` forbidden hooks: `implemented_by`, `csimp`, `@[extern]`, `unsafe`, `skipKernelTC`, `trustedArith`, `bv_decide`, `prelude`, `mkEmptyEnvironment`, `Lean.ofReduceBool`)
 - `formalization.yaml` — Schema v0.4 machine-readable formalization provenance
 - `AGENTS.md` — Epistemic charter and verification discipline for AI coding & theorem-proving agents
-- `PhysProof/Validation/HeadlineScopeLedger.lean` (+ `PhysProof/Validation/Shards/Wave{2A,2B,3}Gates.lean`) — 98 graded pillar headlines (`85` root + `7` Wave2A + `5` Wave2B + `1` Wave3: `whole=56`, `clauses=22`, `special_case=1`, `conditional_on=1`, `toy_model=18`)
-- `PhysProof/Validation/TagRegistry.lean` (+ sharded gates) — 167 permanent `PP-XXXX` theorem citations (`154` root + `13` sharded, max `PP-0229`) & `29` `0F5X` non-trivial premise witnesses (`32/50` root project premise heads witnessed; `0` refutable, `0` bumped)
-- `PhysProof/Validation/Omnibus.lean` — 261 DirectPriorFree empirical predictions, 97 formal refutations & 60 certified experimental bands locked to `407` entries in `citation_lock.json`
-- `PhysProof/Validation/PermanentSorryRegistry.lean` — 12 explicitly quarantined open frontier problems (`40` total project `sorry`s, `0` sorry-carrying defs, `79` live / `44` retired project axioms)
-- `PhysProof/Validation/RootGates.lean` — 9 root linters (`8` zero-error incl. unsuppressable `tierZeroHygiene` + `1` `#guard_msgs`-pinned `unusedPhysicsHyp` at `28` across `66,881` audited decls + `52,862` auto-gen) & `613` root `assert_pure_kernel` guards (`629` across the 4 verification roots)
+- `PhysProof/Validation/HeadlineScopeLedger.lean` (+ `PhysProof/Validation/Shards/Wave{1,2A,2B,2C,3}Gates.lean` & `DeepMindGates.lean`) — 102 graded pillar headlines (`66` root + `23` Wave1 + `7` Wave2A + `3` Wave2B + `2` Wave2C + `1` Wave3: `whole=58`, `clauses=24`, `special_case=1`, `conditional_on=1`, `toy_model=18`)
+- `PhysProof/Validation/TagRegistry.lean` (+ sharded gates) — 172 permanent `PP-XXXX` theorem citations (`136` root + `36` sharded, max `PP-0233`) & `0F5X` non-trivial premise witnesses (`0` refutable, `0` bumped)
+- `PhysProof/Validation/Omnibus.lean` — 262 DirectPriorFree empirical predictions, 97 formal refutations & 60 certified experimental bands locked to `408` entries in `citation_lock.json`
+- `PhysProof/Validation/PermanentSorryRegistry.lean` — 12 explicitly quarantined open frontier problems (`0` sorry-carrying defs, `74` live / `49` retired project axioms)
+- `PhysProof/Validation/RootGates.lean` — 9 root linters (`8` zero-error incl. unsuppressable `tierZeroHygiene` + `1` `#guard_msgs`-pinned `unusedPhysicsHyp` at `7` across `66,479` audited decls + `55,755` auto-gen) & `0` `native_decide` across all `7` verification roots (`RootGates` + 6 shards; pure-TCB harness + `Wave3Gates` upgraded to native Lean `v4.37.0` `module` syntax)
 - `PhysProof/Linter.lean` — 7 custom `@[env_linter]` anti-fake-green checks (incl. unsuppressable `tierZeroHygiene`, paired with `2` Batteries linters in `RootGates.lean`)
 - `docs/README.md` — Indexed archive of 11 Executive Council decisions, 17 Deep Research dossiers & monographs, and 15 blueprints
 
@@ -32,7 +32,7 @@
 - **Proof-to-Silicon Bridges (`PP-0027`..`PP-0029`)**: `PhysProof/Foundations/InformationThermodynamics/LandauerSiliconBridge.lean`, `PhysProof/Foundations/InformationTheory/SourceCodingItsCryptoBridge.lean`, `PhysProof/Foundations/AlgorithmicInfo/BusyBeaverHardwareBridge.lean`
 - **Relativistic QFT, Gauge Geometry & Cosmology**: `PhysProof/Physics/QFT/FreeField/`, `PhysProof/Physics/GUT/`, `PhysProof/Physics/Cosmology/`
 - **Analytic Number Theory & The π Lab (`PP-0162`..`PP-0181`)**: `PhysProof/NumberTheory/Pi/` (`PiExponentBridge.lean`, `NormalWitness.lean`, `HotSpotPolylog.lean`, `HypothesisABarrier.lean`, `SahaSinhaSeries.lean`) + `vendor/openai-pi-exponent/` (`869` files, `0` axioms / `0` sorrys)
-- **OpenAI Math Grand Unification (41/41 Cones, `PP-0182`..`PP-0209`, `PP-0212`..`PP-0224`)**: `vendor/openai-math/` (`8,185` pure `module`-sealed Apache-2.0 files, `0` axioms / `0` sorrys) + clean-room `CC0-1.0` bridges across `RootGates.lean` and `PhysProof/Validation/Shards/Wave{2A,2B,3}Gates.lean`
+- **OpenAI Math Grand Unification (41/41 Cones, `PP-0182`..`PP-0209`, `PP-0212`..`PP-0224`)**: `vendor/openai-math/` (`8,185` pure `module`-sealed Apache-2.0 files, `0` axioms / `0` sorrys) + clean-room `CC0-1.0` bridges across `RootGates.lean` and `PhysProof/Validation/Shards/Wave{1,2A,2B,2C,3}Gates.lean`
 - **Pure-`CIC_0` Cell-Probe & Space-Bounded Landauer/LHL (`PP-0210`..`PP-0211`)**: `PhysProof/Foundations/Complexity/CellProbeCleanRoom0.lean` (`0` axioms / `0` quots / `0` opaques, `39.8 KiB` gz / `29.0 ms` Wasm), `PhysProof/Foundations/InformationThermodynamics/SpaceBoundedCellProbeThermo.lean`
 - **Post-Unification Clean-Room Physics & Euclidean Sobolev (`PP-0225`..`PP-0229`)**: `PhysProof/Physics/CondensedMatter/BKTUniversalJump.lean`, `PhysProof/Physics/Quantum/GOERMTUniversality.lean`, `PhysProof/Physics/Gravity/KerrCauchyHorizon.lean`, `PhysProof/Physics/QFT/ScaleToConformal4D.lean`, `PhysProof/Analysis/Sobolev/EuclideanRellichAdapter.lean`
 - **Empirical Grounding & Raw-Data `E4`/`E3.5` Certificates**: `PhysProof/Validation/RawData/` (`NistBell2015Cert.lean`, `LvkKerrAreaCert.lean`, `CmsDimuonBMinusLCert.lean`, `CosmologyLDLCert.lean`, `QpuShotCert.lean`)

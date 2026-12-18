@@ -566,7 +566,7 @@ lemma sampling_compression_estimates (τ : TracialState D) {p y z x : D}
     have hS : ‖S‖ ≤ 2 := by
       calc
         _ ≤ ‖z‖ * ‖y‖ := norm_mul_le _ _
-        _ ≤ 2 * 1 := mul_le_mul hz (IsStarProjection.norm_le y hy) (norm_nonneg _) (by norm_num)
+        _ ≤ 2 * 1 := mul_le_mul hz hy.norm_le (norm_nonneg _) (by norm_num)
         _ = _ := by norm_num
     have hsq : ‖star R * R - star S * S‖ ≤ 3 * η := by
       exact (norm_square_difference R S).trans
@@ -633,7 +633,7 @@ lemma sampling_via_scalar_reference (τ : TracialState D) {p y z : D}
   have hx : ‖(x : D)‖ ≤ 1 := by
     have h := CStarRing.norm_coe_unitary_mul x (1 : D)
     rw [mul_one] at h
-    exact h.le.trans (IsStarProjection.norm_le (1 : D) (IsStarProjection.one D))
+    exact h.le.trans (IsStarProjection.one D).norm_le
   have hz : ‖z‖ ≤ 2 := by
     have h1 := norm_le_norm_sub_add z (p * (x : D) * p)
     rw [norm_sub_rev z] at h1

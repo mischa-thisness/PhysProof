@@ -66,7 +66,7 @@ theorem resolventLowerCut_norm_mono (R : H →L[ℂ] H) (x : H) :
       exact congrArg (fun T : H →L[ℂ] H => ‖T x‖) (resolventLowerCut_mul_of_le R hrt).symm
     _ ≤ ‖resolventLowerCut R t x‖ := by
       simpa only [one_mul] using (resolventLowerCut R r).le_of_opNorm_le
-        ((resolventLowerCut_projection R r).norm_le _) (resolventLowerCut R t x)
+        (resolventLowerCut_projection R r).norm_le (resolventLowerCut R t x)
 
 end
 

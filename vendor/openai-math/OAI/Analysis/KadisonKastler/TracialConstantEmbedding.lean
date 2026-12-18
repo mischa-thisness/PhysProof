@@ -29,7 +29,7 @@ def boundedToVarying : BoundedSequence A →⋆ₐ[ℂ] VaryingBoundedSequence (
 theorem boundedToVarying_surjective : Function.Surjective (boundedToVarying (A := A)) := by
   intro x
   refine ⟨varyingSequenceMap (fun _ => StarAlgHom.id ℂ A) x, ?_⟩
-  apply Subtype.ext
+  apply lp.ext
   funext j
   rfl
 

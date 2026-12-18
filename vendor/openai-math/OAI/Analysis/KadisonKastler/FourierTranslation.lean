@@ -30,10 +30,10 @@ omit [CompleteSpace H] in
 theorem translatedSchwartz_toLp (s : ℝ) (f : SchwartzMap ℝ H) :
     (translatedSchwartz s f).toLp 2 = regularTranslateApply s (f.toLp 2) := by
   apply Lp.ext
-  filter_upwards [(translatedSchwartz s f).coeFn_toLp 2,
+  filter_upwards [(translatedSchwartz s f).coeFn_toLp (p := 2) two_ne_zero,
     regularTranslateApply_ae s (f.toLp 2),
     (measurePreserving_add_right volume s).quasiMeasurePreserving.ae_eq_comp
-      (f.coeFn_toLp 2)] with t h₁ h₂ h₃
+      (f.coeFn_toLp (p := 2) two_ne_zero)] with t h₁ h₂ h₃
   exact h₁.trans (h₃.symm.trans h₂.symm)
 
 omit [CompleteSpace H] in
@@ -55,8 +55,8 @@ theorem fourier_translate_schwartz (s : ℝ) (f : SchwartzMap ℝ H) :
   rw [← translatedSchwartz_toLp, SchwartzMap.toLp_fourier_eq,
     SchwartzMap.toLp_fourier_eq]
   apply Lp.ext
-  filter_upwards [(𝓕 (translatedSchwartz s f)).coeFn_toLp 2,
-    (𝓕 f).coeFn_toLp 2,
+  filter_upwards [(𝓕 (translatedSchwartz s f)).coeFn_toLp (p := 2) two_ne_zero,
+    (𝓕 f).coeFn_toLp (p := 2) two_ne_zero,
     regularCharacterUnitary_apply_ae (2 * Real.pi * s) ((𝓕 f).toLp 2)]
     with t h₁ h₂ h₃
   rw [h₁, h₃, h₂]

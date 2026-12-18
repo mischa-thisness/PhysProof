@@ -150,7 +150,7 @@ lemma HasSpectralSupport.congr {D : RealSpectralCalculus H} {I : Set ℝ} {h : H
     (hh : D.HasSpectralSupport I h) {f g : BoundedContinuousFunction ℝ ℂ}
     (heq : ∀ u ∈ I, f u = g u) : D.calculus f h = D.calculus g h := by
   have hz := hh (f - g) (by intro u hu; simp [heq u hu])
-  simpa only [map_sub, ContinuousLinearMap.sub_apply, sub_eq_zero] using hz
+  simpa only [map_sub, _root_.sub_apply, sub_eq_zero] using hz
 
 lemma HasSpectralSupport.fixed {D : RealSpectralCalculus H} {I : Set ℝ} {h : H}
     (hh : D.HasSpectralSupport I h) {f : BoundedContinuousFunction ℝ ℂ}
@@ -205,7 +205,7 @@ lemma continuous_unitary_apply_compact (D : RealSpectralCalculus H)
     Continuous (fun t : ℝ => D.unitary t (D.calculus f k)) := by
   have h : Continuous (fun t : ℝ => D.calculus (spectralCharacter t * f) k) :=
     (D.calculusCLM.continuous.comp (continuous_character_mul f hf)).clm_apply continuous_const
-  simpa only [map_mul, ContinuousLinearMap.mul_apply, unitary] using h
+  simpa only [map_mul, _root_.mul_apply_eq_comp, unitary] using h
 
 lemma continuous_unitary_apply (D : RealSpectralCalculus H) (h : H) :
     Continuous (fun t : ℝ => D.unitary t h) := by

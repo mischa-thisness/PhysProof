@@ -45,12 +45,12 @@ def coreMap (S : CyclicSeparatingData H) : S.M.toStarSubalgebra →ₗ[ℝ] Hilb
   map_add' a b := by
     change HilbertPair.pair (((a:H →L[ℂ] H)+(b:H →L[ℂ] H)) S.xi)
       ((star ((a:H →L[ℂ] H)+(b:H →L[ℂ] H))) S.xi) = _
-    simp only [star_add,ContinuousLinearMap.add_apply]
+    simp only [star_add,_root_.add_apply]
     rfl
   map_smul' r a := by
     change HilbertPair.pair ((r • (a:H →L[ℂ] H)) S.xi)
       ((star (r • (a:H →L[ℂ] H))) S.xi) = _
-    simp only [star_smul,star_trivial,ContinuousLinearMap.smul_apply]
+    simp only [star_smul,star_trivial,_root_.smul_apply]
     rfl
 
 def graph (S : CyclicSeparatingData H) : Submodule ℝ (HilbertPair H) :=
@@ -115,7 +115,7 @@ lemma graph_twist (S : CyclicSeparatingData H) {x y : H}
     · rintro p ⟨a,rfl⟩
       change HilbertPair.pair (Complex.I • (a:H →L[ℂ] H) S.xi)
         (-Complex.I • (star (a:H →L[ℂ] H)) S.xi) ∈ S.graph
-      simpa only [star_smul,Complex.star_def,Complex.conj_I,ContinuousLinearMap.smul_apply] using
+      simpa only [star_smul,Complex.star_def,Complex.conj_I,_root_.smul_apply] using
         S.core_mem_graph (Complex.I • (a:H →L[ℂ] H))
           (S.M.toStarSubalgebra.smul_mem a.property Complex.I)
     · apply S.graph_isClosed.preimage

@@ -29,7 +29,7 @@ theorem averageRowProduct_inner (F G : Ω → K →L[ℂ] H)
     inner ℂ (averageRowProduct F G x ξ) η =
       meanPairing x (fun i => F i ξ) (fun i => G i η) := by
   simp [averageRowProduct, meanPairing, Fintype.expect_eq_sum_div_card,
-    ContinuousLinearMap.adjoint_inner_left, div_eq_inv_mul, mul_comm]
+    inner_smul_left, sum_inner, ContinuousLinearMap.adjoint_inner_left, div_eq_inv_mul, mul_comm]
 
 /-- Weak operator convergence, in the only form needed for scalar
 recovery. It records all vector pairings of the actual operators. -/
@@ -47,9 +47,9 @@ theorem WeakOperatorConverges.row_pairing_sub
       meanPairing (x j) (fun i => F j i ζ) (fun i => G j i ξ)) l
       (𝓝 ((c : ℂ) * (inner ℂ ξ η - inner ℂ ζ ξ))) := by
   have ht := (hlim ξ η).sub (hlim ζ ξ)
-  simpa [averageRowProduct_inner, smul_apply,
-    ContinuousLinearMap.id_apply, inner_smul_left, RCLike.conj_ofReal, Complex.real_smul,
-    mul_sub] using ht
+  simpa only [averageRowProduct_inner, smul_apply,
+    ContinuousLinearMap.id_apply, inner_smul_left, Complex.conj_ofReal,
+    ← mul_sub] using ht
 
 end
 

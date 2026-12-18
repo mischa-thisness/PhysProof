@@ -100,7 +100,7 @@ lemma form_reciprocal_resolvent_bound [Nontrivial H] (j : V →L[ℂ] H)
   have hv : ⟪v, A v⟫_ℂ = ⟪R y, y⟫_ℂ := formLift_self j A hc hA y
   have huv : (⟪u, A v⟫_ℂ).re = ‖R‖⁻¹ * ‖j u‖ ^ 2 := by
     rw [formLift_inner]
-    simp [y, norm_sq_eq_re_inner (𝕜 := ℂ)]
+    simp [y, inner_smul_right, norm_sq_eq_re_inner (𝕜 := ℂ)]
   have hny : ‖y‖ ^ 2 = ‖R‖⁻¹ ^ 2 * ‖j u‖ ^ 2 := by
     simp [y, norm_smul, mul_pow]
   have hq := bounded_quadratic_upper R y
@@ -146,7 +146,7 @@ lemma form_lower_of_unit (j : V →L[ℂ] H) (hj : Function.Injective j)
     simp [v, norm_smul, hn.ne']
   have hv := hb v hnv
   have he : (⟪v, A v⟫_ℂ).re = (‖j u‖ ^ 2)⁻¹ * (⟪u, A u⟫_ℂ).re := by
-    simp [v, Complex.mul_re, pow_two]
+    simp [v, inner_smul_left, inner_smul_right, Complex.mul_re, pow_two]
     ring
   rw [he] at hv
   simpa only [mul_comm] using (le_inv_mul_iff₀ (sq_pos_of_pos hn)).mp hv

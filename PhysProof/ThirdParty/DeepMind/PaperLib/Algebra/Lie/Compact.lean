@@ -262,7 +262,6 @@ private noncomputable def modelConjAlgEquiv {E V : Type*} [AddCommGroup E] [Modu
     [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
     (e : E ≃ₗ[ℝ] V) : Module.End ℝ E ≃ₐ[ℝ] (V →L[ℝ] V) :=
   AlgEquiv.ofLinearEquiv (e.conj.trans (Module.End.toContinuousLinearMap V).toLinearEquiv)
-    (by ext x; simp [coe_toContinuousLinearMap_end, Module.End.one_eq_id])
     (fun f g ↦ by ext x; simp [coe_toContinuousLinearMap_end, Module.End.mul_eq_comp])
 
 noncomputable def LieAlgebra.endExp {E : Type*} [AddCommGroup E] [Module ℝ E]

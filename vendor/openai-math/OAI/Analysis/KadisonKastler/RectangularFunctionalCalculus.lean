@@ -28,7 +28,7 @@ theorem cfc_rectangular_intertwines
     (hfa : ContinuousOn f (spectrum ℂ a)) (hfb : ContinuousOn f (spectrum ℂ b)) :
     (cfc f a).comp T = T.comp (cfc f b) := by
   let S := spectrum ℂ a ∪ spectrum ℂ b
-  have hS : IsCompact S := (spectrum.isCompact a).union (spectrum.isCompact b)
+  have hS : IsCompact S := (spectrum.isCompact ℂ a).union (spectrum.isCompact ℂ b)
   let : CompactSpace S := isCompact_iff_compactSpace.mp hS
   let φ := cfcHomSuperset ha.isStarNormal (Set.subset_union_left : spectrum ℂ a ⊆ S)
   let ψ := cfcHomSuperset hb.isStarNormal (Set.subset_union_right : spectrum ℂ b ⊆ S)
@@ -62,7 +62,7 @@ theorem cfc_rectangular_intertwines
     | frequently g hg =>
       exact hg.mem_of_closed (isClosed_eq (hφ.clm_comp continuous_const)
         (continuous_const.clm_comp hψ))
-  have hf : ContinuousOn f S := hfa.union_of_isClosed hfb (spectrum.isCompact a).isClosed (spectrum.isCompact b).isClosed
+  have hf : ContinuousOn f S := hfa.union_of_isClosed hfb (spectrum.isCompact ℂ a).isClosed (spectrum.isCompact ℂ b).isClosed
   rw [cfc_apply f a ha.isStarNormal hfa, cfc_apply f b hb.isStarNormal hfb]
   exact he ⟨_, hf.domRestrict⟩
 

@@ -2,6 +2,8 @@ module
 
 public import OAI.Analysis.LiebThirring.SpectralTrials
 
+public import Mathlib.Data.Fin.Tuple.Sort
+
 @[expose] public section
 
 namespace OAI

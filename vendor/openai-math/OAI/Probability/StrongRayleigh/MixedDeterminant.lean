@@ -1,6 +1,7 @@
 module
 
 public import OAI.Compat.MathlibBase
+public import Mathlib.LinearAlgebra.Matrix.SchurComplement
 
 @[expose] public section
 

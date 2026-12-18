@@ -55,8 +55,8 @@ theorem schwartz_mem_freeKinetic_domain (f : SchwartzMap Space ℂ) :
   change MemLp (fun p => kineticSymbol p *
     (((Lp.fourierTransformₗᵢ Space ℂ) (schwartzEmbedding f)) : Space → ℂ) p) 2 volume
   rw [schwartzEmbedding_fourier]
-  refine (memLp_congr_ae ?_).mpr ((𝓕 (kineticTest f)).memLp 2 volume)
-  filter_upwards [(𝓕 f).coeFn_toLp 2 volume] with p hp
+  refine (memLp_congr_ae ?_).mpr ((𝓕 (kineticTest f)).memLp 2 (by norm_num) volume)
+  filter_upwards [(𝓕 f).coeFn_toLp (p := 2) (by norm_num) volume] with p hp
   change kineticSymbol p * ((𝓕 f).toLp 2 volume : Space → ℂ) p = (𝓕 (kineticTest f)) p
   rw [hp, fourier_kineticTest]
 
@@ -77,7 +77,7 @@ theorem freeKinetic_apply_schwartz (f : SchwartzMap Space ℂ) :
     schwartz_mem_freeKinetic_domain f
   filter_upwards [UnboundedOperator.unbdMulOp_coeFn
     (⟨(Lp.fourierTransformₗᵢ Space ℂ) (schwartzEmbedding f), hmem⟩),
-    (𝓕 f).coeFn_toLp 2 volume, (𝓕 (kineticTest f)).coeFn_toLp 2 volume] with p hp hf hk
+    (𝓕 f).coeFn_toLp (p := 2) (by norm_num) volume, (𝓕 (kineticTest f)).coeFn_toLp (p := 2) (by norm_num) volume] with p hp hf hk
   rw [hp]
   simp only [schwartzEmbedding_fourier]
   change kineticSymbol p * ((𝓕 f).toLp 2 volume : Space → ℂ) p =
@@ -90,7 +90,7 @@ theorem freeKinetic_realizes_zero : RealizesCoulomb 0 freeKinetic := by
   change (freeKinetic.toFun
     ⟨schwartzEmbedding f, schwartz_mem_freeKinetic_domain f⟩ : Space → ℂ) =ᵐ[volume] _
   rw [freeKinetic_apply_schwartz]
-  filter_upwards [(kineticTest f).coeFn_toLp 2 volume] with x hx
+  filter_upwards [(kineticTest f).coeFn_toLp (p := 2) (by norm_num) volume] with x hx
   change ((kineticTest f).toLp 2 volume : Space → ℂ) x = coulombAction 0 f x
   rw [hx]
   simp only [coulombAction, kineticTest, second_lineDeriv_eq,

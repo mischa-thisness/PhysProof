@@ -81,7 +81,7 @@ theorem spatial_commutator_central_projection
     change T * (x * y) - (x * y) * T =
       (T * x - x * T) * y + x * (T * y - y * T)
     noncomm_ring
-  have hmem := spatial_commutator_mem_generated_contraction S T hS p hpN (hp.norm_le _)
+  have hmem := spatial_commutator_mem_generated_contraction S T hS p hpN hp.norm_le
   have hzero := derivation_central_idempotent_eq_zero D hD p
     hp.isIdempotentElem.eq (hc _ hmem)
   exact sub_eq_zero.mp hzero

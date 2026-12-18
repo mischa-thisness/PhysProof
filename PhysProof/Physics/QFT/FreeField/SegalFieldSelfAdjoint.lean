@@ -159,8 +159,10 @@ theorem ladder_norm_le_segalField (f : h) (n : ℕ) :
     rw [DomainEscaper.annihilation_coe f _ (DomainEscaper.FP_y f n),
       DomainEscaper.y_support f n (n + 1 + 1) (by omega), map_zero, zero_add]
     rfl
-  rw [he, ← DomainEscaper.norm_y_eq] at hp
-  exact hp
+  have hp' : ‖(segalField f (DomainEscaper.y f n)).1 (n + 1)‖ ≤
+      ‖segalField f (DomainEscaper.y f n)‖ := hp
+  rw [he, ← DomainEscaper.norm_y_eq] at hp'
+  exact hp'
 
 theorem segalOperator_no_uniform_bound (f : h) (hf : f ≠ 0) :
     ¬ ∃ C : ℝ, ∀ Ψ : (segalOperator f).domain,

@@ -43,13 +43,11 @@ def flatten (m : ℕ) :
     conv_lhs => rw [← Finsupp.cons_tail d]
     exact Finsupp.cons_eq_single_succ_iff i
   simp only [hd]
-  by_cases ht : Finsupp.single i 1 = d.tail
+  by_cases ht : d.tail = Finsupp.single i 1
   · rw [ite_eq_left ht]
-    have ht' : d.tail = Finsupp.single i 1 := ht.symm
-    simp only [ht', true_and, Polynomial.coeff_one]
+    simp only [ht, true_and, Polynomial.coeff_one]
   · rw [ite_eq_right ht, Polynomial.coeff_zero]
-    have ht' : ¬ d.tail = Finsupp.single i 1 := Ne.symm ht
-    simp only [ht', false_and, ite_false]
+    simp only [ht, false_and, ite_false]
 
 theorem flatten_literalJetSubstitution {m : ℕ}
     (r : Fin m → ℂ) (T : Fin m → ℕ) (j : ℕ)

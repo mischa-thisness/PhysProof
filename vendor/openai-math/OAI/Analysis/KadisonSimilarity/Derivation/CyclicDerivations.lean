@@ -67,6 +67,7 @@ theorem rectangularDerivation_mul_column
     ContinuousLinearMap.comp_apply, Finset.sum_add_distrib,
     matrixOperator_apply, rectangularMatrixOperator_apply, Matrix.map_apply]
 
+open scoped WithCStarModule in
 /-- Rectangular C-star matrix multiplication is submultiplicative in the
 square-times-column case used below. -/
 theorem norm_cstarMatrix_mul_column_le {n : ℕ}
@@ -81,8 +82,23 @@ theorem norm_cstarMatrix_mul_column_le {n : ℕ}
     apply (WithCStarModule.equiv A (Fin 1 → A)).injective
     change Matrix.vecMul v (X * W) = Matrix.vecMul (Matrix.vecMul v X) W
     exact (Matrix.vecMul_vecMul v X W).symm
-  rw [CStarMatrix.norm_def, hcomp]
-  exact (ContinuousLinearMap.opNorm_comp_le _ _).trans_eq (mul_comm _ _)
+  let C : NNReal := ⟨‖CStarMatrix.ofMatrix X‖ * ‖CStarMatrix.ofMatrix W‖,
+    mul_nonneg (norm_nonneg _) (norm_nonneg _)⟩
+  change ‖CStarMatrix.ofMatrix (X * W)‖ ≤ (C : ℝ)
+  refine CStarMatrix.norm_le_of_forall_inner_le fun v w => ?_
+  rw [hcomp, ContinuousLinearMap.comp_apply]
+  calc ‖inner A w ((CStarMatrix.toCLM (CStarMatrix.ofMatrix W)) ((CStarMatrix.toCLM (CStarMatrix.ofMatrix X)) v))‖
+      ≤ ‖w‖ * ‖(CStarMatrix.toCLM (CStarMatrix.ofMatrix W)) ((CStarMatrix.toCLM (CStarMatrix.ofMatrix X)) v)‖ := by
+        simpa [mul_comm] using CStarModule.norm_inner_le (WithCStarModule A (Fin 1 → A))
+    _ ≤ ‖w‖ * (‖CStarMatrix.toCLM (CStarMatrix.ofMatrix W)‖ * ‖(CStarMatrix.toCLM (CStarMatrix.ofMatrix X)) v‖) :=
+        mul_le_mul_of_nonneg_left ((CStarMatrix.toCLM (CStarMatrix.ofMatrix W)).le_opNorm _) (norm_nonneg w)
+    _ ≤ ‖w‖ * (‖CStarMatrix.toCLM (CStarMatrix.ofMatrix W)‖ * (‖CStarMatrix.toCLM (CStarMatrix.ofMatrix X)‖ * ‖v‖)) :=
+        mul_le_mul_of_nonneg_left
+          (mul_le_mul_of_nonneg_left ((CStarMatrix.toCLM (CStarMatrix.ofMatrix X)).le_opNorm v) (ContinuousLinearMap.opNorm_nonneg _))
+          (norm_nonneg w)
+    _ = (C : ℝ) * ‖v‖ * ‖w‖ := by
+        change _ = (‖CStarMatrix.toCLM (CStarMatrix.ofMatrix X)‖ * ‖CStarMatrix.toCLM (CStarMatrix.ofMatrix W)‖) * ‖v‖ * ‖w‖
+        ring
 
 /-- Every unit vector in a finite Hilbert sum is a limit of bounded cyclic
 columns applied to one unit vector. -/

@@ -184,9 +184,9 @@ lemma integrable_shift_product (g : 𝓢(V, ℝ)) (v : 𝓢(V, ℂ)) :
     Integrable (fun p : V × V => g (p.2-p.1)^2 * ‖v p.2‖^2) (volume.prod volume) := by
   have hg : Integrable (fun x => g x^2) := by
     simpa [Real.norm_eq_abs, sq_abs] using
-      (memLp_two_iff_integrable_sq_norm (g.memLp 2).aestronglyMeasurable).1 (g.memLp 2)
+      (memLp_two_iff_integrable_sq_norm (g.memLp 2 two_ne_zero).aestronglyMeasurable).1 (g.memLp 2 two_ne_zero)
   have hv : Integrable (fun x => ‖v x‖^2) :=
-    (memLp_two_iff_integrable_sq_norm (v.memLp 2).aestronglyMeasurable).1 (v.memLp 2)
+    (memLp_two_iff_integrable_sq_norm (v.memLp 2 two_ne_zero).aestronglyMeasurable).1 (v.memLp 2 two_ne_zero)
   have he : MeasurePreserving (fun p : V × V => (p.2-p.1,p.2)) (volume.prod volume) (volume.prod volume) := by
     simpa only [Function.comp_def, Prod.map_apply, neg_sub, id_eq] using
       ((Measure.measurePreserving_neg (volume : Measure V)).prod
@@ -230,8 +230,8 @@ lemma frameFunction_memLp (g : 𝓢(V, ℝ)) (v : 𝓢(V, ℂ)) :
   · refine Filter.Eventually.of_forall fun z => ?_
     change Integrable (fun ξ : V => ‖𝓕 (windowed g v z) ξ‖^2) volume
     exact (memLp_two_iff_integrable_sq_norm
-      ((𝓕 (windowed g v z)).memLp 2 volume).aestronglyMeasurable).1
-      ((𝓕 (windowed g v z)).memLp 2 volume)
+      ((𝓕 (windowed g v z)).memLp 2 two_ne_zero volume).aestronglyMeasurable).1
+      ((𝓕 (windowed g v z)).memLp 2 two_ne_zero volume)
   · have h := (integrable_shift_product g v).integral_prod_left
     change Integrable (fun z : V => ∫ ξ : V, |‖𝓕 (windowed g v z) ξ‖^2|) volume
     simpa only [abs_sq, SchwartzMap.integral_norm_sq_fourier, norm_windowed] using h
@@ -261,7 +261,7 @@ lemma frame_norm_sq (g : 𝓢(V, ℝ)) (v : 𝓢(V, ℂ)) :
     _ = _ := by
       congr 1
       apply integral_congr_ae
-      filter_upwards [v.coeFn_toLp 2 volume] with x hx
+      filter_upwards [v.coeFn_toLp (p := 2) two_ne_zero volume] with x hx
       rw [hx]
 
 def frameLinear (g : 𝓢(V, ℝ)) :

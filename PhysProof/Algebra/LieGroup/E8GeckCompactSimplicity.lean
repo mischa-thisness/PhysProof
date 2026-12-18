@@ -134,26 +134,26 @@ private theorem ideal_complement (I : LieIdeal ℝ Compact) :
   LieSubmodule.isCompl_toSubmodule.mpr I.isCompl_killingCompl
 
 def idealProjection (I : LieIdeal ℝ Compact) : Compact →ₗ⁅ℝ, Compact⁆ Compact where
-  toLinearMap := (ideal_complement I).projection
+  toLinearMap := Submodule.projection _ _ (ideal_complement I)
   map_lie' := by
     intro x y
     let h := ideal_complement I
-    change projection _ _ h ⁅x,y⁆ = ⁅x,projection _ _ h y⁆
-    have hp : projection _ _ h ⁅x,projection _ _ h y⁆ = ⁅x,projection _ _ h y⁆ :=
-      (h.projection_eq_self_iff _).mpr (I.lie_mem (h.projection_apply_mem y))
-    have hq : projection _ _ h ⁅x,projection _ _ h.symm y⁆ = 0 :=
-      h.projection_apply_eq_zero_iff.mpr (I.killingCompl.lie_mem
-        (h.symm.projection_apply_mem y))
+    change Submodule.projection _ _ h ⁅x,y⁆ = ⁅x,Submodule.projection _ _ h y⁆
+    have hp : Submodule.projection _ _ h ⁅x,Submodule.projection _ _ h y⁆ = ⁅x,Submodule.projection _ _ h y⁆ :=
+      (Submodule.projection_eq_self_iff h _).mpr (I.lie_mem (Submodule.projection_apply_mem h y))
+    have hq : Submodule.projection _ _ h ⁅x,Submodule.projection _ _ h.symm y⁆ = 0 :=
+      (Submodule.projection_apply_eq_zero_iff h).mpr (I.killingCompl.lie_mem
+        (Submodule.projection_apply_mem h.symm y))
     calc
-      projection _ _ h ⁅x,y⁆ =
-          projection _ _ h ⁅x,projection _ _ h y + projection _ _ h.symm y⁆ := by
-        rw [h.projection_add_projection_eq_self]
-      _ = ⁅x,projection _ _ h y⁆ := by rw [lie_add, map_add, hp, hq, add_zero]
+      Submodule.projection _ _ h ⁅x,y⁆ =
+          Submodule.projection _ _ h ⁅x,Submodule.projection _ _ h y + Submodule.projection _ _ h.symm y⁆ := by
+        rw [Submodule.projection_add_projection_eq_self h]
+      _ = ⁅x,Submodule.projection _ _ h y⁆ := by rw [lie_add, map_add, hp, hq, add_zero]
 
 theorem idealProjection_idempotent (I : LieIdeal ℝ Compact) (x : Compact) :
     idealProjection I (idealProjection I x) = idealProjection I x :=
-  (ideal_complement I).projection_eq_self_iff _ |>.mpr
-    ((ideal_complement I).projection_apply_mem x)
+  (Submodule.projection_eq_self_iff (ideal_complement I) _).mpr
+    (Submodule.projection_apply_mem (ideal_complement I) x)
 
 local instance : LieRing CompactComplex := compactLieRing
 local instance : LieAlgebra ℂ CompactComplex := compactLieAlgebra
@@ -239,12 +239,12 @@ theorem ideal_dichotomy (I : LieIdeal ℝ Compact) : I = ⊥ ∨ I = ⊤ := by
     apply (LieSubmodule.eq_bot_iff I).mpr
     intro x hx
     have hp : idealProjection I x = x :=
-      ((ideal_complement I).projection_eq_self_iff x).mpr hx
+      (Submodule.projection_eq_self_iff (ideal_complement I) x).mpr hx
     exact hp.symm.trans (h x)
   · right
     apply top_unique
     intro x _
-    have hx := (ideal_complement I).projection_apply_mem x
+    have hx := Submodule.projection_apply_mem (ideal_complement I) x
     change idealProjection I x ∈ I at hx
     rwa [h x] at hx
 
@@ -273,11 +273,11 @@ theorem nonabelian_control :
   compact_nonzero_bracket _
 
 theorem zero_projection_control (x : Compact) : idealProjection ⊥ x = 0 := by
-  have h := (ideal_complement ⊥).projection_apply_mem x
+  have h := Submodule.projection_apply_mem (ideal_complement ⊥) x
   exact h
 
 theorem top_projection_control (x : Compact) : idealProjection ⊤ x = x :=
-  ((ideal_complement ⊤).projection_eq_self_iff x).mpr (LieSubmodule.mem_top x)
+  (Submodule.projection_eq_self_iff (ideal_complement ⊤) x).mpr (LieSubmodule.mem_top x)
 
 theorem product_ideal_control :
     (LieHom.fst ℝ Compact Compact).ker ≠ ⊥ ∧

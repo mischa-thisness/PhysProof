@@ -90,9 +90,8 @@ theorem iSup_dyadicSigma : (⨆ n, dyadicSigma n) = (inferInstance : MeasurableS
     (le_iSup dyadicSigma n) _ (measurableSet_dyadicLevel_lt n (dyadicLevel n a))
 
 lemma abs_condExp_dyadic_le (μ : Measure ℝ) (g : ℝ → ℝ) (C : ℝ) (hC : ∀ t, |g t| ≤ C) (n : ℕ) :
-    ∀ᵐ t ∂μ, |μ[g | dyadicFiltration n] t| ≤ C := by
-  have hC0 : 0 ≤ C := (abs_nonneg _).trans (hC 0)
-  exact ae_bdd_condExp_of_ae_bdd (R := ⟨C, hC0⟩) (Eventually.of_forall fun t => hC t)
+    ∀ᵐ t ∂μ, |μ[g | dyadicFiltration n] t| ≤ C :=
+  ae_bdd_abs_condExp_of_ae_bdd_abs (R := C) (Eventually.of_forall fun t => hC t)
 
 lemma aestronglyMeasurable_condExp_dyadic_sub_sq (μ : Measure ℝ) (g : ℝ → ℝ) (hg : Measurable g)
     (n : ℕ) :

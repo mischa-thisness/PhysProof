@@ -1002,7 +1002,7 @@ theorem tendsto_operator {l : Filter A} {v : A → I → E} {w : I → E} {s : �
   · intro i
     have hc : Continuous (fun x : E => InnerProductSpace.rankOne ℂ x x) := by
       simp only [InnerProductSpace.rankOne_def]
-      exact ((ContinuousLinearMap.smulRightL ℂ E E).continuous.comp
+      exact ((ContinuousLinearMap.smulRightL ℂ ℂ ℂ E E).continuous.comp
         (innerSL ℂ).continuous).clm_apply continuous_id
     exact (hc.tendsto _).comp (hvw i)
 
@@ -1863,7 +1863,8 @@ theorem combined_form_representation {n : ℕ} {J I : Type*}
   refine ⟨C,hC,fun x => ?_⟩
   have hx : (inner ℂ x (C x)).re = α*(inner ℂ x (B x)).re+β*(inner ℂ x (D x)).re := by
     change (inner ℂ x ((α : ℂ) • B x+(β : ℂ) • D x)).re = _
-    simp
+    rw [inner_add_right, inner_smul_right, inner_smul_right]
+    simp [Complex.mul_re]
   have hBx : 0 ≤ (inner ℂ x (B x)).re := hB.re_inner_nonneg_right x
   have hDx : 0 ≤ (inner ℂ x (D x)).re := hD.re_inner_nonneg_right x
   rw [hx, ENNReal.ofReal_add (mul_nonneg hα hBx) (mul_nonneg hβ hDx), ENNReal.ofReal_mul hα,

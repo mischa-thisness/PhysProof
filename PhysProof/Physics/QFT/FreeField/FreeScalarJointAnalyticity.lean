@@ -34,31 +34,31 @@ local instance : Measure.IsAddHaarMeasure (volume : Measure UnitAddCircle) :=
   inferInstanceAs (Measure.IsAddHaarMeasure AddCircle.haarAddCircle)
 
 def cauchyKernel1D (r : ℝ) (h : ℂ) (t : UnitAddCircle) : ℂ :=
-  ((r : ℂ) * fourier (1 : ℤ) t) * ((r : ℂ) * fourier (1 : ℤ) t - h)⁻¹
+  ((r : ℂ) * AddCircle.fourier (1 : ℤ) t) * ((r : ℂ) * AddCircle.fourier (1 : ℤ) t - h)⁻¹
 
 def cauchyKernel {d : ℕ} (r : ℝ) (h : Fin d → ℂ) (θ : UnitAddTorus (Fin d)) : ℂ :=
   ∏ i : Fin d, cauchyKernel1D r (h i) (θ i)
 
 def torusPoint {d : ℕ} (z₀ : Fin d → ℂ) (r : ℝ) (θ : UnitAddTorus (Fin d)) : Fin d → ℂ :=
-  fun i => z₀ i + (r : ℂ) * fourier (1 : ℤ) (θ i)
+  fun i => z₀ i + (r : ℂ) * AddCircle.fourier (1 : ℤ) (θ i)
 
-theorem norm_fourier_apply (k : ℤ) (t : UnitAddCircle) : ‖fourier k t‖ = 1 := by
-  simp [fourier_apply]
+theorem norm_fourier_apply (k : ℤ) (t : UnitAddCircle) : ‖AddCircle.fourier k t‖ = 1 := by
+  simp [AddCircle.fourier_apply]
 
 theorem fourier_neg_nat_eq_pow (k : ℕ) (t : UnitAddCircle) :
-    fourier (-(k : ℤ)) t = (fourier (-1 : ℤ) t) ^ k := by
+    AddCircle.fourier (-(k : ℤ)) t = (AddCircle.fourier (-1 : ℤ) t) ^ k := by
   induction t using QuotientAddGroup.induction_on with
   | H x =>
-    simp only [fourier_coe_apply, ← Complex.exp_nat_mul]
+    simp only [AddCircle.fourier_coe_apply, ← Complex.exp_nat_mul]
     congr 1
     push_cast
     ring
 
 theorem fourier_one_mul_neg_one (t : UnitAddCircle) :
-    fourier (1 : ℤ) t * fourier (-1 : ℤ) t = 1 := by
+    AddCircle.fourier (1 : ℤ) t * AddCircle.fourier (-1 : ℤ) t = 1 := by
   induction t using QuotientAddGroup.induction_on with
   | H x =>
-    simp only [fourier_coe_apply, ← Complex.exp_add]
+    simp only [AddCircle.fourier_coe_apply, ← Complex.exp_add]
     have h0 : 2 * ↑Real.pi * I * ↑(1 : ℤ) * ↑x / ↑(1 : ℝ) +
         2 * ↑Real.pi * I * ↑(-1 : ℤ) * ↑x / ↑(1 : ℝ) = 0 := by
       push_cast
@@ -76,14 +76,14 @@ theorem continuous_torusPoint {d : ℕ} (z₀ : Fin d → ℂ) (r : ℝ) :
     Continuous (torusPoint z₀ r) := by
   apply continuous_pi
   intro i
-  exact continuous_const.add (continuous_const.mul ((fourier (1 : ℤ)).continuous.comp
+  exact continuous_const.add (continuous_const.mul ((AddCircle.fourier (1 : ℤ)).continuous.comp
     (continuous_apply i)))
 
 theorem cauchyKernel1D_denom_ne_zero {r : ℝ} {h : ℂ} (hh : ‖h‖ < r) (t : UnitAddCircle) :
-    (r : ℂ) * fourier (1 : ℤ) t - h ≠ 0 := by
+    (r : ℂ) * AddCircle.fourier (1 : ℤ) t - h ≠ 0 := by
   intro he
-  have h1 : (r : ℂ) * fourier (1 : ℤ) t = h := sub_eq_zero.mp he
-  have h2 : ‖(r : ℂ) * fourier (1 : ℤ) t‖ = r := by
+  have h1 : (r : ℂ) * AddCircle.fourier (1 : ℤ) t = h := sub_eq_zero.mp he
+  have h2 : ‖(r : ℂ) * AddCircle.fourier (1 : ℤ) t‖ = r := by
     rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, norm_fourier_apply, mul_one,
       abs_of_pos (lt_of_le_of_lt (norm_nonneg h) hh)]
   rw [h1] at h2
@@ -91,20 +91,20 @@ theorem cauchyKernel1D_denom_ne_zero {r : ℝ} {h : ℂ} (hh : ‖h‖ < r) (t :
 
 theorem cauchyKernel1D_eq_geom_inv {r : ℝ} (hr : 0 < r) {h : ℂ}
     (t : UnitAddCircle) :
-    cauchyKernel1D r h t = (1 - (r : ℂ)⁻¹ * fourier (-1 : ℤ) t * h)⁻¹ := by
+    cauchyKernel1D r h t = (1 - (r : ℂ)⁻¹ * AddCircle.fourier (-1 : ℤ) t * h)⁻¹ := by
   have hr0 : (r : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hr.ne'
-  have hf0 : fourier (1 : ℤ) t ≠ 0 := by
+  have hf0 : AddCircle.fourier (1 : ℤ) t ≠ 0 := by
     intro hz
     have := norm_fourier_apply 1 t
     rw [hz, norm_zero] at this
     exact zero_ne_one this
-  have hmul : (r : ℂ) * fourier (1 : ℤ) t * (1 - (r : ℂ)⁻¹ * fourier (-1 : ℤ) t * h) =
-      (r : ℂ) * fourier (1 : ℤ) t - h := by
+  have hmul : (r : ℂ) * AddCircle.fourier (1 : ℤ) t * (1 - (r : ℂ)⁻¹ * AddCircle.fourier (-1 : ℤ) t * h) =
+      (r : ℂ) * AddCircle.fourier (1 : ℤ) t - h := by
     calc
-      (r : ℂ) * fourier (1 : ℤ) t * (1 - (r : ℂ)⁻¹ * fourier (-1 : ℤ) t * h)
-          = (r : ℂ) * fourier (1 : ℤ) t -
-              ((r : ℂ) * (r : ℂ)⁻¹) * (fourier (1 : ℤ) t * fourier (-1 : ℤ) t) * h := by ring
-      _ = (r : ℂ) * fourier (1 : ℤ) t - h := by
+      (r : ℂ) * AddCircle.fourier (1 : ℤ) t * (1 - (r : ℂ)⁻¹ * AddCircle.fourier (-1 : ℤ) t * h)
+          = (r : ℂ) * AddCircle.fourier (1 : ℤ) t -
+              ((r : ℂ) * (r : ℂ)⁻¹) * (AddCircle.fourier (1 : ℤ) t * AddCircle.fourier (-1 : ℤ) t) * h := by ring
+      _ = (r : ℂ) * AddCircle.fourier (1 : ℤ) t - h := by
         rw [mul_inv_cancel₀ hr0, fourier_one_mul_neg_one, one_mul, one_mul]
   unfold cauchyKernel1D
   rw [← hmul, mul_inv, mul_inv_cancel_left₀ (mul_ne_zero hr0 hf0)]
@@ -112,8 +112,8 @@ theorem cauchyKernel1D_eq_geom_inv {r : ℝ} (hr : 0 < r) {h : ℂ}
 theorem continuous_cauchyKernel1D {r : ℝ} {h : ℂ} (hh : ‖h‖ < r) :
     Continuous (cauchyKernel1D r h) := by
   unfold cauchyKernel1D
-  refine (continuous_const.mul (fourier (1 : ℤ)).continuous).mul ?_
-  exact ((continuous_const.mul (fourier (1 : ℤ)).continuous).sub continuous_const).inv₀
+  refine (continuous_const.mul (AddCircle.fourier (1 : ℤ)).continuous).mul ?_
+  exact ((continuous_const.mul (AddCircle.fourier (1 : ℤ)).continuous).sub continuous_const).inv₀
     (cauchyKernel1D_denom_ne_zero hh)
 
 private theorem continuous_finset_prod' {α ι : Type*} [TopologicalSpace α]
@@ -140,9 +140,9 @@ theorem continuous_cauchyKernel {d : ℕ} {r : ℝ}
 
 theorem hasSum_cauchyKernel1D {r : ℝ} (hr : 0 < r) {h : ℂ} (hh : ‖h‖ < r)
     (t : UnitAddCircle) :
-    HasSum (fun k : ℕ => ((r : ℂ) ^ k)⁻¹ * fourier (-(k : ℤ)) t * h ^ k)
+    HasSum (fun k : ℕ => ((r : ℂ) ^ k)⁻¹ * AddCircle.fourier (-(k : ℤ)) t * h ^ k)
       (cauchyKernel1D r h t) := by
-  let q : ℂ := (r : ℂ)⁻¹ * fourier (-1 : ℤ) t * h
+  let q : ℂ := (r : ℂ)⁻¹ * AddCircle.fourier (-1 : ℤ) t * h
   have hq : ‖q‖ < 1 := by
     have hnorm : ‖q‖ = ‖h‖ / r := by
       simp only [q, norm_mul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr,
@@ -156,14 +156,14 @@ theorem hasSum_cauchyKernel1D {r : ℝ} (hr : 0 < r) {h : ℂ} (hh : ‖h‖ < r
 
 theorem torusCauchy1D {g : ℂ → ℂ} {c : ℂ} {r : ℝ}
     (hg : DiffContOnCl ℂ g (ball c r)) {h : ℂ} (hh : ‖h‖ < r) :
-    (∫ t : UnitAddCircle, cauchyKernel1D r h t * g (c + (r : ℂ) * fourier (1 : ℤ) t)) =
+    (∫ t : UnitAddCircle, cauchyKernel1D r h t * g (c + (r : ℂ) * AddCircle.fourier (1 : ℤ) t)) =
       g (c + h) := by
-  let F : UnitAddCircle → ℂ := fun t => cauchyKernel1D r h t * g (c + (r : ℂ) * fourier (1 : ℤ) t)
-  have hfc : fourierCoeff F 0 = ∫ t : UnitAddCircle, F t := by
-    simp only [fourierCoeff, neg_zero, fourier_zero, one_smul]
+  let F : UnitAddCircle → ℂ := fun t => cauchyKernel1D r h t * g (c + (r : ℂ) * AddCircle.fourier (1 : ℤ) t)
+  have hfc : AddCircle.fourierCoeff F 0 = ∫ t : UnitAddCircle, F t := by
+    simp only [AddCircle.fourierCoeff, neg_zero, AddCircle.fourier_zero, one_smul]
     rfl
-  rw [← hfc, fourierCoeff_eq_intervalIntegral F 0 0]
-  simp only [neg_zero, fourier_zero, one_smul, div_one, zero_add]
+  rw [← hfc, AddCircle.fourierCoeff_eq_intervalIntegral F 0 0]
+  simp only [neg_zero, AddCircle.fourier_zero, one_smul, div_one, zero_add]
   have h2pi_real : (2 * Real.pi : ℝ) ≠ 0 := by positivity
   have h2pi : (2 * Real.pi : ℂ) ≠ 0 :=
     mul_ne_zero two_ne_zero (Complex.ofReal_ne_zero.mpr Real.pi_ne_zero)
@@ -181,33 +181,33 @@ theorem torusCauchy1D {g : ℂ → ℂ} {c : ℂ} {r : ℝ}
     (c := 2 * Real.pi) φ h2pi_real
   simp only [mul_zero, mul_one] at hcomp
   have hpt (t : ℝ) : F (t : UnitAddCircle) = I⁻¹ * φ (2 * Real.pi * t) := by
-    have hf1 : fourier (1 : ℤ) (t : UnitAddCircle) =
+    have hf1 : AddCircle.fourier (1 : ℤ) (t : UnitAddCircle) =
         Complex.exp ((2 * Real.pi * t : ℝ) * I) := by
-      rw [fourier_coe_apply]
+      rw [AddCircle.fourier_coe_apply]
       congr 1
       push_cast
       ring
     have hcm : circleMap c r (2 * Real.pi * t) =
-        c + (r : ℂ) * fourier (1 : ℤ) (t : UnitAddCircle) := by
+        c + (r : ℂ) * AddCircle.fourier (1 : ℤ) (t : UnitAddCircle) := by
       simp [circleMap, hf1]
     have hd : deriv (circleMap c r) (2 * Real.pi * t) =
-        (r : ℂ) * fourier (1 : ℤ) (t : UnitAddCircle) * I := by
+        (r : ℂ) * AddCircle.fourier (1 : ℤ) (t : UnitAddCircle) * I := by
       rw [deriv_circleMap]
       simp [circleMap, hf1]
-    have hsub : c + (r : ℂ) * fourier (1 : ℤ) (t : UnitAddCircle) - (c + h) =
-        (r : ℂ) * fourier (1 : ℤ) (t : UnitAddCircle) - h := by ring
+    have hsub : c + (r : ℂ) * AddCircle.fourier (1 : ℤ) (t : UnitAddCircle) - (c + h) =
+        (r : ℂ) * AddCircle.fourier (1 : ℤ) (t : UnitAddCircle) - h := by ring
     simp only [F, φ, cauchyKernel1D, smul_eq_mul, hcm, hd, hsub]
     calc
-      (r : ℂ) * fourier (1 : ℤ) (t : UnitAddCircle) *
-          ((r : ℂ) * fourier (1 : ℤ) (t : UnitAddCircle) - h)⁻¹ *
-          g (c + (r : ℂ) * fourier (1 : ℤ) (t : UnitAddCircle))
-          = (I⁻¹ * I) * ((r : ℂ) * fourier (1 : ℤ) (t : UnitAddCircle) *
-            ((r : ℂ) * fourier (1 : ℤ) (t : UnitAddCircle) - h)⁻¹ *
-            g (c + (r : ℂ) * fourier (1 : ℤ) (t : UnitAddCircle))) := by
+      (r : ℂ) * AddCircle.fourier (1 : ℤ) (t : UnitAddCircle) *
+          ((r : ℂ) * AddCircle.fourier (1 : ℤ) (t : UnitAddCircle) - h)⁻¹ *
+          g (c + (r : ℂ) * AddCircle.fourier (1 : ℤ) (t : UnitAddCircle))
+          = (I⁻¹ * I) * ((r : ℂ) * AddCircle.fourier (1 : ℤ) (t : UnitAddCircle) *
+            ((r : ℂ) * AddCircle.fourier (1 : ℤ) (t : UnitAddCircle) - h)⁻¹ *
+            g (c + (r : ℂ) * AddCircle.fourier (1 : ℤ) (t : UnitAddCircle))) := by
               rw [inv_mul_cancel₀ hI, one_mul]
-      _ = I⁻¹ * ((r : ℂ) * fourier (1 : ℤ) (t : UnitAddCircle) * I *
-            (((r : ℂ) * fourier (1 : ℤ) (t : UnitAddCircle) - h)⁻¹ *
-            g (c + (r : ℂ) * fourier (1 : ℤ) (t : UnitAddCircle)))) := by ring
+      _ = I⁻¹ * ((r : ℂ) * AddCircle.fourier (1 : ℤ) (t : UnitAddCircle) * I *
+            (((r : ℂ) * AddCircle.fourier (1 : ℤ) (t : UnitAddCircle) - h)⁻¹ *
+            g (c + (r : ℂ) * AddCircle.fourier (1 : ℤ) (t : UnitAddCircle)))) := by ring
   have hint : (∫ t in (0 : ℝ)..1, F (t : UnitAddCircle)) =
       I⁻¹ * ∫ t in (0 : ℝ)..1, φ (2 * Real.pi * t) := by
     rw [← intervalIntegral.integral_const_mul]
@@ -270,8 +270,8 @@ theorem polydisc_cauchy_integral :
     have hinner (t : UnitAddCircle) :
         (∫ ψ : UnitAddTorus (Fin d), H (Fin.cons t ψ)) =
           cauchyKernel1D r (h 0) t *
-            f (Fin.cons (z₀ 0 + (r : ℂ) * fourier (1 : ℤ) t) ((z₀ + h) ∘ Fin.succ)) := by
-      let ζ₀ : ℂ := z₀ 0 + (r : ℂ) * fourier (1 : ℤ) t
+            f (Fin.cons (z₀ 0 + (r : ℂ) * AddCircle.fourier (1 : ℤ) t) ((z₀ + h) ∘ Fin.succ)) := by
+      let ζ₀ : ℂ := z₀ 0 + (r : ℂ) * AddCircle.fourier (1 : ℤ) t
       have hsplit (ψ : UnitAddTorus (Fin d)) :
           H (Fin.cons t ψ) = cauchyKernel1D r (h 0) t *
             (cauchyKernel r (h ∘ Fin.succ) ψ *
@@ -367,11 +367,11 @@ theorem hasSum_cauchyKernel :
     ∀ {d : ℕ} {r : ℝ}, 0 < r → ∀ {h : Fin d → ℂ}, h ∈ ball (0 : Fin d → ℂ) r →
       ∀ (θ : UnitAddTorus (Fin d)),
         HasSum (fun α : Fin d → ℕ =>
-          ((r : ℂ) ^ (∑ i : Fin d, α i))⁻¹ * (∏ i : Fin d, fourier (-(α i : ℤ)) (θ i)) *
+          ((r : ℂ) ^ (∑ i : Fin d, α i))⁻¹ * (∏ i : Fin d, AddCircle.fourier (-(α i : ℤ)) (θ i)) *
             (∏ i : Fin d, (h i) ^ (α i))) (cauchyKernel r h θ)
   | 0, r, _, h, _, θ => by
     have hs := hasSum_fintype (fun α : Fin 0 → ℕ =>
-      ((r : ℂ) ^ (∑ i : Fin 0, α i))⁻¹ * (∏ i : Fin 0, fourier (-(α i : ℤ)) (θ i)) *
+      ((r : ℂ) ^ (∑ i : Fin 0, α i))⁻¹ * (∏ i : Fin 0, AddCircle.fourier (-(α i : ℤ)) (θ i)) *
         (∏ i : Fin 0, (h i) ^ (α i)))
     simp [cauchyKernel]
   | d + 1, r, hr, h, hh, θ => by
@@ -384,27 +384,27 @@ theorem hasSum_cauchyKernel :
     have hs0 := hasSum_cauchyKernel1D hr hh0 (θ 0)
     have hs1 := hasSum_cauchyKernel hr hh_tail (θ ∘ Fin.succ)
     have hnorm0 : Summable (fun k : ℕ =>
-        ‖((r : ℂ) ^ k)⁻¹ * fourier (-(k : ℤ)) (θ 0) * (h 0) ^ k‖) := by
+        ‖((r : ℂ) ^ k)⁻¹ * AddCircle.fourier (-(k : ℤ)) (θ 0) * (h 0) ^ k‖) := by
       have hgeom : Summable (fun k : ℕ => (‖h 0‖ / r) ^ k) :=
         summable_geometric_of_lt_one (by positivity) ((div_lt_one hr).mpr hh0)
       refine hgeom.congr fun k => ?_
       rw [norm_mul, norm_mul, norm_inv, norm_pow, Complex.norm_real, Real.norm_eq_abs,
         abs_of_pos hr, norm_fourier_apply, mul_one, norm_pow, div_pow, div_eq_inv_mul]
     have hnorm1 : Summable (fun β : Fin d → ℕ =>
-        ‖((r : ℂ) ^ (∑ j : Fin d, β j))⁻¹ * (∏ j : Fin d, fourier (-(β j : ℤ)) (θ j.succ)) *
+        ‖((r : ℂ) ^ (∑ j : Fin d, β j))⁻¹ * (∏ j : Fin d, AddCircle.fourier (-(β j : ℤ)) (θ j.succ)) *
           (∏ j : Fin d, (h j.succ) ^ (β j))‖) := by
       refine (summable_polydisc_majorant hr hh_tail).congr fun β => ?_
       rw [norm_mul, norm_mul, norm_inv, norm_pow, Complex.norm_real, Real.norm_eq_abs,
         abs_of_pos hr, norm_prod, norm_prod]
-      have hf1 : (∏ j : Fin d, ‖fourier (-(β j : ℤ)) (θ j.succ)‖) = 1 :=
+      have hf1 : (∏ j : Fin d, ‖AddCircle.fourier (-(β j : ℤ)) (θ j.succ)‖) = 1 :=
         Finset.prod_eq_one (fun j _ => norm_fourier_apply _ _)
       rw [hf1, mul_one, ← Finset.prod_pow_eq_pow_sum]
       simp_rw [norm_pow, div_pow, Finset.prod_div_distrib, div_eq_inv_mul]
       rfl
     have hprod_summable : Summable (fun p : ℕ × (Fin d → ℕ) =>
-        (((r : ℂ) ^ p.1)⁻¹ * fourier (-(p.1 : ℤ)) (θ 0) * (h 0) ^ p.1) *
+        (((r : ℂ) ^ p.1)⁻¹ * AddCircle.fourier (-(p.1 : ℤ)) (θ 0) * (h 0) ^ p.1) *
         (((r : ℂ) ^ (∑ j : Fin d, p.2 j))⁻¹ *
-          (∏ j : Fin d, fourier (-(p.2 j : ℤ)) (θ j.succ)) *
+          (∏ j : Fin d, AddCircle.fourier (-(p.2 j : ℤ)) (θ j.succ)) *
           (∏ j : Fin d, (h j.succ) ^ (p.2 j)))) := by
       have hprod_norm := hnorm0.mul_of_nonneg hnorm1
         (fun _ => norm_nonneg _) (fun _ => norm_nonneg _)
@@ -424,7 +424,7 @@ def polydiscCoeff (f : ComplexSpacetime → ℂ) (z₀ : ComplexSpacetime) (r : 
     (α : Fin 4 → ℕ) : ℂ :=
   ((r : ℂ) ^ (∑ i : Fin 4, α i))⁻¹ *
     ∫ θ : UnitAddTorus (Fin 4),
-      (∏ i : Fin 4, fourier (-(α i : ℤ)) (θ i)) * f (torusPoint z₀ r θ) ∂(torusMeasure 4)
+      (∏ i : Fin 4, AddCircle.fourier (-(α i : ℤ)) (θ i)) * f (torusPoint z₀ r θ) ∂(torusMeasure 4)
 
 theorem norm_polydiscCoeff_le {f : ComplexSpacetime → ℂ} {z₀ : ComplexSpacetime} {r M : ℝ}
     (hr : 0 < r) (hb : ∀ ζ ∈ closedBall z₀ r, ‖f ζ‖ ≤ M) (α : Fin 4 → ℕ) :
@@ -432,14 +432,14 @@ theorem norm_polydiscCoeff_le {f : ComplexSpacetime → ℂ} {z₀ : ComplexSpac
   unfold polydiscCoeff
   rw [norm_mul, norm_inv, norm_pow, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr]
   have hint : ‖∫ θ : UnitAddTorus (Fin 4),
-      (∏ i : Fin 4, fourier (-(α i : ℤ)) (θ i)) * f (torusPoint z₀ r θ) ∂(torusMeasure 4)‖ ≤ M := by
+      (∏ i : Fin 4, AddCircle.fourier (-(α i : ℤ)) (θ i)) * f (torusPoint z₀ r θ) ∂(torusMeasure 4)‖ ≤ M := by
     have h := MeasureTheory.norm_integral_le_of_norm_le_const
       (μ := torusMeasure 4) (C := M)
       (f := fun θ : UnitAddTorus (Fin 4) =>
-        (∏ i : Fin 4, fourier (-(α i : ℤ)) (θ i)) * f (torusPoint z₀ r θ))
+        (∏ i : Fin 4, AddCircle.fourier (-(α i : ℤ)) (θ i)) * f (torusPoint z₀ r θ))
       (ae_of_all _ fun θ => by
         rw [norm_mul, norm_prod]
-        have hf1 : (∏ i : Fin 4, ‖fourier (-(α i : ℤ)) (θ i)‖) = 1 :=
+        have hf1 : (∏ i : Fin 4, ‖AddCircle.fourier (-(α i : ℤ)) (θ i)‖) = 1 :=
           Finset.prod_eq_one (fun i _ => norm_fourier_apply _ _)
         rw [hf1, one_mul]
         exact hb _ (torusPoint_mem_closedBall z₀ hr.le θ))
@@ -467,7 +467,7 @@ theorem hasSum_polydisc_series {f : ComplexSpacetime → ℂ} {z₀ : ComplexSpa
       polydiscCoeff f z₀ r α * (∏ i : Fin 4, (h i) ^ (α i)) =
         ∫ θ : UnitAddTorus (Fin 4),
           (((r : ℂ) ^ (∑ i : Fin 4, α i))⁻¹ *
-            (∏ i : Fin 4, fourier (-(α i : ℤ)) (θ i)) *
+            (∏ i : Fin 4, AddCircle.fourier (-(α i : ℤ)) (θ i)) *
             (∏ i : Fin 4, (h i) ^ (α i))) * f (torusPoint z₀ r θ) ∂(torusMeasure 4) := by
     unfold polydiscCoeff
     rw [← integral_const_mul, ← integral_mul_const]
@@ -485,13 +485,13 @@ theorem hasSum_polydisc_series {f : ComplexSpacetime → ℂ} {z₀ : ComplexSpa
   · have hc_f : Continuous (fun θ : UnitAddTorus (Fin 4) => f (torusPoint z₀ r θ)) :=
       hcont_f.comp_continuous (continuous_torusPoint z₀ r) (torusPoint_mem_closedBall z₀ hr.le)
     have hc_four : Continuous (fun θ : UnitAddTorus (Fin 4) =>
-        ∏ i : Fin 4, fourier (-(α i : ℤ)) (θ i)) :=
-      continuous_finset_prod' Finset.univ (fun i _ => (fourier (-(α i : ℤ))).continuous.comp
+        ∏ i : Fin 4, AddCircle.fourier (-(α i : ℤ)) (θ i)) :=
+      continuous_finset_prod' Finset.univ (fun i _ => (AddCircle.fourier (-(α i : ℤ))).continuous.comp
         (continuous_apply i))
     exact (((continuous_const.mul hc_four).mul continuous_const).mul hc_f).aestronglyMeasurable
   · rw [norm_mul, norm_mul, norm_mul, norm_inv, norm_pow, Complex.norm_real, Real.norm_eq_abs,
       abs_of_pos hr, norm_prod, norm_prod]
-    have hf1 : (∏ i : Fin 4, ‖fourier (-(α i : ℤ)) (θ i)‖) = 1 :=
+    have hf1 : (∏ i : Fin 4, ‖AddCircle.fourier (-(α i : ℤ)) (θ i)‖) = 1 :=
       Finset.prod_eq_one (fun i _ => norm_fourier_apply _ _)
     rw [hf1, mul_one, ← Finset.prod_pow_eq_pow_sum]
     simp_rw [norm_pow, div_pow, Finset.prod_div_distrib, div_eq_inv_mul]
@@ -1374,7 +1374,8 @@ theorem dense_span_translatedLocalizedOneParticle (x₀ : MinkowskiSpace) {ε : 
       hlocal_inner y f hf])
   have him_zero : ∀ f : SchwartzSpace4, (inner ℂ v (massShellRestriction m hm f)).im = 0 := by
     have hI := hall_re (I • v) (fun y f hf => by
-      simp [FreeScalarLocalRealKleinGordon.realFunctional_apply, hlocal_inner y f hf])
+      simp [FreeScalarLocalRealKleinGordon.realFunctional_apply, inner_smul_left,
+        hlocal_inner y f hf])
     intro f
     have hf := hI f
     simpa [FreeScalarLocalRealKleinGordon.realFunctional_apply, inner_smul_left] using hf
@@ -1838,20 +1839,20 @@ theorem empty_regionAlgebra_not_cyclic :
         change A * B = inner ℂ Ω ((A * B) Ω) • (1 : Op m hm)
         conv_lhs => rw [hA, hB]
         conv_rhs => rw [hA, hB]
-        simp [hΩn, smul_smul, mul_comm]
+        simp [inner_smul_right, hΩn, smul_smul, mul_comm]
       add_mem' := fun {A B} hA hB => by
         change A + B = inner ℂ Ω ((A + B) Ω) • (1 : Op m hm)
         rw [add_apply, inner_add_right, add_smul, ← hA, ← hB]
       algebraMap_mem' := fun c => by
         change c • (1 : Op m hm) = inner ℂ Ω ((c • (1 : Op m hm)) Ω) • (1 : Op m hm)
-        simp [hΩn]
+        simp [inner_smul_right, hΩn]
       star_mem' := fun {A} hA => by
         change star A = inner ℂ Ω ((star A) Ω) • (1 : Op m hm)
         have hst : star A = star (inner ℂ Ω (A Ω)) • (1 : Op m hm) := by
           conv_lhs => rw [hA]
           simp
         rw [hst]
-        simp [hΩn] }
+        simp [inner_smul_right, hΩn] }
   have hScalar_closed : IsClosed (ScalarAlg : Set (Op m hm)) := by
     have hcont : Continuous (fun A : Op m hm => inner ℂ Ω (A Ω) • (1 : Op m hm)) := by
       have h1 : Continuous (fun A : Op m hm => inner ℂ Ω (A Ω)) :=

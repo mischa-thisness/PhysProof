@@ -69,7 +69,7 @@ theorem whiteNoise_coords_map_eq_infinitePi
     ν.map (fun ω (n : ℕ) => ω (unitSeq n)) =
       Measure.infinitePi (fun _ : ℕ => gaussianReal 0 1) := by
   refine Measure.eq_infinitePi _ fun s t ht => ?_
-  rw [Measure.map_apply measurable_coords (MeasurableSet.pi s.countable_toSet fun i _ => ht i)]
+  rw [Measure.map_apply measurable_coords (MeasurableSet.pi s.countable_toSet fun i hi => ht i hi)]
   set e : Fin s.card ≃ s := s.equivFin.symm
   have he : Function.Injective (fun i : Fin s.card => (e i : ℕ)) :=
     Subtype.val_injective.comp e.injective
@@ -84,7 +84,7 @@ theorem whiteNoise_coords_map_eq_infinitePi
     · intro h n hn
       simpa using h (e.symm ⟨n, hn⟩)
   rw [hpre, ← Measure.map_apply (measurable_pi_iff.2 fun i => WeakDual.measurable_eval _)
-    (MeasurableSet.univ_pi fun i => ht _), map_evalAt_unitSeq hν he, Measure.pi_pi,
+    (MeasurableSet.univ_pi fun i => ht _ (e i).2), map_evalAt_unitSeq hν he, Measure.pi_pi,
     ← Finset.prod_coe_sort s]
   exact Fintype.prod_equiv e _ _ (fun _ => rfl)
 

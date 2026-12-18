@@ -25,7 +25,7 @@ theorem norm_projection_compression_le (e x : A) (he : IsStarProjection e) :
     ‖e * x * e‖ ≤ ‖e * x‖ * ‖e‖ := norm_mul_le _ _
     _ ≤ (‖e‖ * ‖x‖) * ‖e‖ := mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _)
     _ ≤ (1 * ‖x‖) * 1 := by
-      gcongr <;> exact IsStarProjection.norm_le e he
+      gcongr <;> exact he.norm_le
     _ = ‖x‖ := by ring
 
 /-- Two mutually orthogonal operator blocks have the maximum norm. -/
@@ -66,8 +66,8 @@ theorem norm_two_projection_compression_le (e f x : A)
     _ ≤ (‖e‖ * ‖x‖) * ‖f‖ := mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _)
     _ ≤ (1 * ‖x‖) * 1 := by
       gcongr
-      · exact IsStarProjection.norm_le e he
-      · exact IsStarProjection.norm_le f hf
+      · exact he.norm_le
+      · exact hf.norm_le
     _ = ‖x‖ := by ring
 
 /-- An upper and a lower off-diagonal block have maximum norm. -/
@@ -106,7 +106,7 @@ theorem norm_projection_add_sq_le (e z : A) (he : IsStarProjection e)
     _ ≤ 1 + ‖z‖ ^ 2 * t ^ 2 := by
       rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (sq_nonneg t),
         CStarRing.norm_self_mul_star]
-      nlinarith [IsStarProjection.norm_le e he]
+      nlinarith [he.norm_le]
 
 /-- The left-product version follows by adjoints. -/
 theorem norm_projection_add_sq_le' (e z : A) (he : IsStarProjection e)

@@ -648,7 +648,13 @@ theorem appendId_symProj_eq_add (d : ℕ) :
         Matrix.trace_smul, trace_symProj, smul_eq_mul, smul_eq_mul]; field_simp [hd1, hd2]
     rw [hQ_def, Matrix.trace_sub, Matrix.trace_sub, hP₁_def, hP₂_def, trace_appendId,
       trace_symProj, trace_symProj, htr3]; push_cast; ring
-  have hQ0 : Q = 0 := Matrix.IsIdempotentElem.eq_zero_of_trace_eq_zero hQ_idem hQ_tr
+  have hQ0 : Q = 0 := by
+    apply Matrix.toLin'.injective
+    rw [map_zero]
+    refine LinearMap.IsIdempotentElem.eq_zero_of_trace_eq_zero (R := ℂ) ?_ ?_
+    · change Q.toLin' ∘ₗ Q.toLin' = Q.toLin'
+      rw [← Matrix.toLin'_mul, hQ_idem.eq]
+    · rw [Matrix.trace_toLin'_eq]; exact hQ_tr
   have hsub : P₁ - (P₂ + P₃) = 0 := by rw [← sub_sub, ← hQ_def]; exact hQ0
   simpa only [hP₁_def, hP₂_def, hP₃_def, hc_def] using sub_eq_zero.mp hsub
 
@@ -741,10 +747,6 @@ theorem character_symContRep (d : ℕ) :
   let f : Module.End ℂ (EuclideanSpace ℂ (Fin d → Fin 2)) := G.toEuclideanLin
   have hc : c * c = (1 : ℂ) • c := by
     change c ∘ₗ c = (1 : ℂ) • c; rw [one_smul, ← Matrix.toLpLin_mul_same, symProj_mul_self]
-  have hcf : Commute c f := by
-    change c ∘ₗ f = f ∘ₗ c
-    rw [← Matrix.toLpLin_mul_same, ← Matrix.toLpLin_mul_same,
-      (symProj_commute_piKronecker d (g : Matrix (Fin 2) (Fin 2) ℂ)).eq]
   have hsite : (fun _ : Fin d ↦ siteMatrix stdSpinHalf g) =
       fun _ : Fin d ↦ (g : Matrix (Fin 2) (Fin 2) ℂ) := funext fun _ ↦ siteMatrix_stdSpinHalf g
   have hinv : ∀ x ∈ LinearMap.range c, f x ∈ LinearMap.range c := fun x hx ↦ by
@@ -755,7 +757,7 @@ theorem character_symContRep (d : ℕ) :
     change ((symContRep d g ⟨x, hx⟩ : (symSubrep d).toSubmodule) :
       EuclideanSpace ℂ (Fin d → Fin 2)) = f x
     rw [coe_symContRep_apply, tensorAction_apply, hsite]
-  have htr_proj := TauCeti.LinearMap.trace_mul_eq_mul_trace_restrict_range hc hcf hinv
+  have htr_proj := TauCeti.LinearMap.trace_mul_eq_mul_trace_restrict_range hc hinv
   rw [one_mul] at htr_proj
   have hcf_mul : c * f = (symProj d * G).toEuclideanLin := by
     change c ∘ₗ f = _; rw [← Matrix.toLpLin_mul_same]

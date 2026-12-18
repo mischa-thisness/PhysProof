@@ -81,7 +81,7 @@ theorem zero_energy_eq_rankOne :
   apply ContinuousLinearMap.ext
   intro Ψ
   let Φ : BoseFockSpace (OneParticleSpace m hm) := Ψ
-  apply Subtype.ext
+  apply lp.ext
   funext n
   let x : Sector m n := Φ.1 n
   change ((((sectorPVM m n).marginalPVMB 0).proj ({0} : Set ℝ)
@@ -130,7 +130,7 @@ theorem above_threshold_eq_id_sub_rankOne :
   apply ContinuousLinearMap.ext
   intro Ψ
   let Φ : BoseFockSpace (OneParticleSpace m hm) := Ψ
-  apply Subtype.ext
+  apply lp.ext
   funext n
   let x : Sector m n := Φ.1 n
   change (((sectorPVM m n).marginalPVMB 0).proj (Set.Ici (2 * Real.pi * m))

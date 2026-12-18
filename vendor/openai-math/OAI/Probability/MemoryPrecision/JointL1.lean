@@ -112,7 +112,7 @@ lemma memLp_density_of_finite {X : Type*} [MeasurableSpace X]
     (hFm : Measurable F) (hF0 : ∀ x, 0 ≤ F x)
     (hden : ν₀.withDensity (fun x => ENNReal.ofReal (F x)) = η) :
     MemLp F 1 ν₀ := by
-  rw [memLp_iff, eLpNorm_one_eq_lintegral_enorm hFm.aestronglyMeasurable]
+  rw [MemLp, inhmgELpNorm_eq_eLpNorm le_rfl, eLpNorm_one_eq_lintegral_eNorm hFm.aestronglyMeasurable]
   have he : (fun x => ‖F x‖ₑ) = (fun x => ENNReal.ofReal (F x)) := by
     funext x
     exact Real.enorm_eq_ofReal (hF0 x)

@@ -39,7 +39,7 @@ omit [PartialOrder B] [StarOrderedRing B] in
 lemma wordCoeff_norm_le_bound (F : I → B) {C : ℝ} (hC : 1 ≤ C)
     (hF : ∀ i, ‖F i‖ ≤ C) (a : Option I) : ‖wordCoeff F a‖ ≤ C := by
   cases a with
-  | none => exact (IsStarProjection.norm_le (1 : B) (IsStarProjection.one B)).trans hC
+  | none => exact (IsStarProjection.one B).norm_le.trans hC
   | some i => exact hF i
 
 lemma gnsTendsto_wordCoeff {F : J → I → B} {G : I → B} {l : Filter J}

@@ -48,6 +48,7 @@ lemma retarded_packet_integrable {F : Vec × Phase → ℝ} {t P C : ℝ} (x : V
 lemma retarded_packet_spatial_fderiv {F : Vec × Phase → ℝ} {x z v : Vec}
     (hF : DifferentiableAt ℝ F (x,z,v)) (e : Vec) :
     fderiv ℝ (fun y => F (y,z,v)) x e=fderiv ℝ F (x,z,v) (e,0,0) := by
+  letI : ContinuousSMul ℝ (Vec × Phase) := Prod.continuousSMul
   have hh := hF.hasFDerivAt.comp x ((hasFDerivAt_id (𝕜:=ℝ) x).prodMk (hasFDerivAt_const (z,v) x))
   exact congrArg (fun L : Vec →L[ℝ] ℝ => L e) hh.fderiv
 
@@ -85,6 +86,7 @@ lemma hasDerivAt_retarded_packet_line {F : Vec × Phase → ℝ} {t P : ℝ}
   apply integral_congr_ae
   apply ae_of_all
   intro v
+  letI : ContinuousSMul ℝ (Vec × Phase) := Prod.continuousSMul
   have hm := ((hasFDerivAt_const x (a,v)).add ((hasFDerivAt_fst (𝕜:=ℝ)).smul_const e)).prodMk
     ((hasFDerivAt_const z (a,v)).prodMk (hasFDerivAt_snd (𝕜:=ℝ)))
   have hh := ((hF (x+a • e,z,v) hz0 hzt).differentiableAt (by simp)).hasFDerivAt.comp (a,v) hm

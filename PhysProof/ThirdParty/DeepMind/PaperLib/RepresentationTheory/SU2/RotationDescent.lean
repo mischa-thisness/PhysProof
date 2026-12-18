@@ -89,10 +89,6 @@ theorem natCard_ker_toSO3 : Nat.card toSO3.ker = 2 := by
   change Nat.card (toSO3.ker : Set SU2) = 2
   rw [heq, Nat.card_coe_set_eq, Set.ncard_pair spinNegOne_ne_one.symm]
 
-@[simp]
-theorem natCard_center : Nat.card (Subgroup.center SU2) = 2 := by
-  rw [← ker_toSO3, natCard_ker_toSO3]
-
 theorem toSO3_eq_iff {g h : SU2} : toSO3 g = toSO3 h ↔ g = h ∨ g = spinNegOne * h := by
   rw [← mul_inv_eq_one, ← map_inv, ← map_mul, ← MonoidHom.mem_ker, mem_ker_toSO3_iff,
     mul_inv_eq_one, mul_inv_eq_iff_eq_mul]

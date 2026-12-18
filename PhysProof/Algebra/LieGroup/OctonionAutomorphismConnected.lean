@@ -99,7 +99,6 @@ theorem joined_one_rotateIJ (q : UnitQuaternion) : Joined (1 : Aut) (rotateIJ q)
 @[simp] theorem rotateFixingI_axisI (q : UnitQuaternion) :
     equiv (rotateFixingI q) axisI = axisI := by
   simp [rotateFixingI, equiv_mul_apply, axisI]
-  rfl
 
 theorem exists_reduce_to_IJ (x : Space) (hx : x.1.re = 0) :
     ∃ g : Aut, Joined (1 : Aut) g ∧ equiv g axisI = axisI ∧
