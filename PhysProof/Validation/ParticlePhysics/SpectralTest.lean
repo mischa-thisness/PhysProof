@@ -18,6 +18,23 @@ def rydbergFrequency : Measurement where
   uncertainty_nonneg := by norm_num
   dimension := Dimension.frequency
 
+def rydbergFrequency_codata2022 : Measurement where
+  experimentName := "Rydberg frequency R_inf * c (CODATA 2022)"
+  source := "Mohr, Newell, Taylor & Tiesinga (CODATA 2022), Rev. Mod. Phys. 97, 025002 (2025)"
+  doi := "10.1103/RevModPhys.97.025002"
+  year := 2025
+  value := 3289841960250000
+  uncertainty := 3600
+  uncertainty_nonneg := by norm_num
+  dimension := Dimension.frequency
+
+theorem rydbergFrequency_codata2018_codata2022_epoch_consistent :
+    ¬ rydbergFrequency.disjointFrom rydbergFrequency_codata2022 :=
+  fun hd => Measurement.no_common_value_of_disjoint _ _ hd
+    ⟨3289841960250000,
+     by simp [Measurement.interval, rydbergFrequency]; constructor <;> norm_num,
+     by simp [Measurement.interval, rydbergFrequency_codata2022]⟩
+
 def hydrogen_1s_2s : Measurement where
   experimentName := "Hydrogen 1S-2S transition (Matveev 2013)"
   source := "Matveev et al., Phys. Rev. Lett. 110, 230801 (2013)"

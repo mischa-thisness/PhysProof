@@ -107,6 +107,9 @@ import PhysProof.NumberTheory.Pi.HypothesisABarrier
 import PhysProof.NumberTheory.Pi.NormalWitness
 import PhysProof.NumberTheory.Pi.PiExponentBridge
 import PhysProof.NumberTheory.Pi.SahaSinhaSeries
+import PhysProof.Validation.CosmologyComplexityEmpiricalLadderTest
+import PhysProof.Validation.QuantumInfoEmpiricalLadderTest
+import PhysProof.Validation.SiliconThermoEmpiricalLadderTest
 import Lean.Elab.Command
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel

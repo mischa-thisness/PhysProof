@@ -17,6 +17,28 @@ def higgs_mass_combined : Measurement where
   uncertainty_nonneg := by norm_num
   dimension := Dimension.energy
 
+def higgs_mass_pdg2024 : Measurement where
+  experimentName := "Higgs boson mass (PDG 2024 world average)"
+  source := "PDG 2024, S. Navas et al., Phys. Rev. D 110, 030001 (2024)"
+  doi := "10.1103/PhysRevD.110.030001"
+  year := 2024
+  value := 12520 / 100
+  uncertainty := 11 / 100
+  uncertainty_nonneg := by norm_num
+  dimension := Dimension.energy
+
+theorem higgs_pdg2022_pdg2024_epoch_consistent :
+    ¬ higgs_mass_combined.disjointFrom higgs_mass_pdg2024 ∧
+    higgs_mass_pdg2024.consistentWith (Set.Icc 125 126) := by
+  refine ⟨?_, Measurement.consistentWith_Icc _ _ _
+    (by simp [higgs_mass_pdg2024]; norm_num)
+    (by simp [higgs_mass_pdg2024]; norm_num)⟩
+  intro hd
+  exact Measurement.no_common_value_of_disjoint _ _ hd
+    ⟨12520 / 100,
+     by simp [Measurement.interval, higgs_mass_combined]; constructor <;> norm_num,
+     by simp [Measurement.interval, higgs_mass_pdg2024]; norm_num⟩
+
 def higgs_vev : Measurement where
   experimentName := "Higgs vacuum expectation value"
   source := "PDG 2022, derived from G_F"

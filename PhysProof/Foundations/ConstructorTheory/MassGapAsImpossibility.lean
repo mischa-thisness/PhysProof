@@ -28,10 +28,11 @@ theorem mass_gap_as_impossible_task (Δ : ℝ) :
     (lowEnergyAttribute Δ = ∅) →
     (vacuumExcitationTask Δ).IsImpossible := by
   intro hempty
-  intro ⟨⟨_transform, maps_correctly, _⟩, _⟩
+  intro ⟨_C, ⟨K⟩⟩
+  obtain ⟨c, hc⟩ := K.catalyst_nonempty
   have hvac : (⟨0⟩ : EnergyState) ∈ vacuumAttribute := by
     simp [vacuumAttribute, Set.mem_setOf_eq]
-  have hout := maps_correctly ⟨0⟩ hvac
+  have hout := K.maps_correctly c hc ⟨0⟩ hvac
   simp [vacuumExcitationTask, hempty] at hout
 
 theorem impossible_task_means_empty_output (Δ : ℝ) :
@@ -74,14 +75,15 @@ theorem physicalExcitation_impossible (Δ : ℝ) (allowed : Set ℝ)
     (h_vac : (0 : ℝ) ∈ allowed)
     (h_no_gap : ∀ e ∈ allowed, ¬(0 < e ∧ e < Δ)) :
     (physicalVacuumExcitationTask Δ allowed).IsImpossible := by
-  intro ⟨⟨transform, maps_correctly, _⟩, _⟩
+  intro ⟨_C, ⟨K⟩⟩
+  obtain ⟨c, hc⟩ := K.catalyst_nonempty
   have hvac : (⟨0, h_vac⟩ : PhysicalEnergyState allowed) ∈
       physicalVacuumAttribute allowed := by
     simp [physicalVacuumAttribute]
-  have hout := maps_correctly ⟨0, h_vac⟩ hvac
+  have hout := K.maps_correctly c hc ⟨0, h_vac⟩ hvac
   simp only [physicalVacuumExcitationTask, physicalLowEnergyAttribute,
     Set.mem_setOf_eq] at hout
-  exact h_no_gap (transform ⟨0, h_vac⟩).energy (transform ⟨0, h_vac⟩).h_allowed hout
+  exact h_no_gap (K.interact (c, ⟨0, h_vac⟩)).2.energy (K.interact (c, ⟨0, h_vac⟩)).2.h_allowed hout
 
 def spectralEnergies (Δ : ℝ) : Set ℝ :=
   { e : ℝ | ¬(0 < e ∧ e < Δ) }

@@ -1,6 +1,7 @@
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Lattice.Lemmas
 import Mathlib.Combinatorics.SimpleGraph.Finite
+import PhysProof.Foundations.Pregeometry.TensorNetwork
 import Mathlib.Tactic
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Linter
@@ -254,6 +255,56 @@ theorem cutEntropyVector_subadditivity (G : SimpleGraph V) [DecidableRel G.Adj] 
 theorem cutEntropyVector_strongSubadditivity (G : SimpleGraph V) [DecidableRel G.Adj] :
     StrongSubadditivity (cutEntropyVector G) :=
   strongSubadditivity_of_submodular (cutEntropyVector G) (cut_submodular G)
+
+theorem cut_monogamyMI (G : SimpleGraph V) [DecidableRel G.Adj] :
+    MonogamyMI (cutEntropyVector G) := by
+  have cutEq : ∀ S : Finset V, cut G S
+      = ∑ u, ∑ v, if u ∈ S ∧ v ∉ S then (if G.Adj u v then (1 : ℝ) else 0) else 0 := by
+    intro S
+    unfold cut
+    rw [← Fintype.sum_ite_mem S]
+    refine Finset.sum_congr rfl (fun u _ => ?_)
+    by_cases hu : u ∈ S
+    · simp only [hu, if_true, true_and, ← Finset.mem_compl]
+      rw [Fintype.sum_ite_mem Sᶜ]
+    · simp [hu]
+  intro A B C hAB hBC hAC
+  change cut G A + cut G B + cut G C + cut G (A ∪ B ∪ C) ≤
+    cut G (A ∪ B) + cut G (A ∪ C) + cut G (B ∪ C)
+  rw [cutEq A, cutEq B, cutEq C, cutEq (A ∪ B ∪ C),
+      cutEq (A ∪ B), cutEq (A ∪ C), cutEq (B ∪ C)]
+  simp only [← Finset.sum_add_distrib]
+  refine Finset.sum_le_sum (fun u _ => Finset.sum_le_sum (fun v _ => ?_))
+  have hw : (0 : ℝ) ≤ if G.Adj u v then (1 : ℝ) else 0 := by split_ifs <;> norm_num
+  have duAB : ¬ (u ∈ A ∧ u ∈ B) := fun ⟨ha, hb⟩ => Finset.disjoint_left.mp hAB ha hb
+  have duBC : ¬ (u ∈ B ∧ u ∈ C) := fun ⟨hb, hc⟩ => Finset.disjoint_left.mp hBC hb hc
+  have duAC : ¬ (u ∈ A ∧ u ∈ C) := fun ⟨ha, hc⟩ => Finset.disjoint_left.mp hAC ha hc
+  have dvAB : ¬ (v ∈ A ∧ v ∈ B) := fun ⟨ha, hb⟩ => Finset.disjoint_left.mp hAB ha hb
+  have dvBC : ¬ (v ∈ B ∧ v ∈ C) := fun ⟨hb, hc⟩ => Finset.disjoint_left.mp hBC hb hc
+  have dvAC : ¬ (v ∈ A ∧ v ∈ C) := fun ⟨ha, hc⟩ => Finset.disjoint_left.mp hAC ha hc
+  by_cases hua : u ∈ A <;> by_cases hub : u ∈ B <;> by_cases huc : u ∈ C <;>
+    by_cases hva : v ∈ A <;> by_cases hvb : v ∈ B <;> by_cases hvc : v ∈ C <;>
+    (try exact False.elim (duAB ⟨hua, hub⟩)) <;>
+    (try exact False.elim (duBC ⟨hub, huc⟩)) <;>
+    (try exact False.elim (duAC ⟨hua, huc⟩)) <;>
+    (try exact False.elim (dvAB ⟨hva, hvb⟩)) <;>
+    (try exact False.elim (dvBC ⟨hvb, hvc⟩)) <;>
+    (try exact False.elim (dvAC ⟨hva, hvc⟩)) <;>
+    simp [hua, hub, huc, hva, hvb, hvc] <;> linarith [hw]
+
+theorem cutEntropyVector_isHolographic (G : SimpleGraph V) [DecidableRel G.Adj] :
+    IsHolographic (cutEntropyVector G) :=
+  ⟨cut_submodular G, cut_monogamyMI G⟩
+
+noncomputable def happyCutEntropyVector (code : PhysProof.Pregeometry.HaPPYCode)
+    (G : SimpleGraph V) [DecidableRel G.Adj] : EntropyVector V :=
+  (cutEntropyVector G).smul (Real.log code.bondDim)
+    (Real.log_nonneg (by exact_mod_cast (le_trans (by norm_num : 1 ≤ 2) code.bondDim_ge)))
+
+theorem happyCutEntropyVector_isHolographic (code : PhysProof.Pregeometry.HaPPYCode)
+    (G : SimpleGraph V) [DecidableRel G.Adj] :
+    IsHolographic (happyCutEntropyVector code G) :=
+  isHolographic_smul _ (cutEntropyVector_isHolographic G)
 
 end GraphMinCut
 

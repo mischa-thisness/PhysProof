@@ -57,46 +57,46 @@ def classifyLotClaim : LotClaim → LotVerdict
   | .languageIsSpecialAmongCompressionTools     => .permanentGap
   | .developmentalOriginOfTheDissociation       => .outOfScope
 
-theorem languageNetworkSilentInDeduction_verdict :
+example :
     classifyLotClaim .languageNetworkSilentInDeduction = .empiricallyAnchored := rfl
 
-theorem aphasicsReasonAtControlLevel_verdict :
+example :
     classifyLotClaim .aphasicsReasonAtControlLevel = .empiricallyAnchored := rfl
 
-theorem inductionRecruitsMultipleDemand_verdict :
+example :
     classifyLotClaim .inductionRecruitsMultipleDemand = .empiricallyAnchored := rfl
 
-theorem deductionDissociatesFromMultipleDemand_verdict :
+example :
     classifyLotClaim .deductionDissociatesFromMultipleDemand = .empiricallyAnchored := rfl
 
-theorem reportMediumNeedNotBeThoughtMedium_verdict :
+example :
     classifyLotClaim .reportMediumNeedNotBeThoughtMedium = .scopeBoundary := rfl
 
-theorem dissociationIsNotEncapsulation_verdict :
+example :
     classifyLotClaim .dissociationIsNotEncapsulation = .scopeBoundary := rfl
 
-theorem closureIsExecutionNotExpression_verdict :
+example :
     classifyLotClaim .closureIsExecutionNotExpression = .provenInHouse := rfl
 
-theorem faithfulRelabellingIsFree_verdict :
+example :
     classifyLotClaim .faithfulRelabellingIsFree = .provenInHouse := rfl
 
-theorem formalizationImprovesReasoning_verdict :
+example :
     classifyLotClaim .formalizationImprovesReasoning = .selfApplied := rfl
 
-theorem linguisticVaguenessObstructsInference_verdict :
+example :
     classifyLotClaim .linguisticVaguenessObstructsInference = .selfApplied := rfl
 
-theorem singleChannelReportIsNotIndependentEvidence_verdict :
+example :
     classifyLotClaim .singleChannelReportIsNotIndependentEvidence = .permanentGap := rfl
 
-theorem logicalFormatPositivelyCharacterized_verdict :
+example :
     classifyLotClaim .logicalFormatPositivelyCharacterized = .permanentGap := rfl
 
-theorem languageIsSpecialAmongCompressionTools_verdict :
+example :
     classifyLotClaim .languageIsSpecialAmongCompressionTools = .permanentGap := rfl
 
-theorem developmentalOriginOfTheDissociation_verdict :
+example :
     classifyLotClaim .developmentalOriginOfTheDissociation = .outOfScope := rfl
 
 theorem report_medium_need_not_be_thought_medium :

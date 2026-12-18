@@ -149,19 +149,19 @@ theorem brute_force_leaves_the_laptop (n : ℕ) (hn : 228 ≤ n) :
 
 theorem pSubsetNP_verdict : classifyPvsNPClaim .pSubsetNP = .provenInHouse := rfl
 
-theorem pEqNPIffNPSubsetP_verdict :
+example :
     classifyPvsNPClaim .pEqNPIffNPSubsetP = .provenInHouse := rfl
 
-theorem pNeNP_verdict : classifyPvsNPClaim .pNeNP = .openProblem := rfl
+example : classifyPvsNPClaim .pNeNP = .openProblem := rfl
 
-theorem cookLevin_verdict : classifyPvsNPClaim .cookLevin = .citedTheorem := rfl
+example : classifyPvsNPClaim .cookLevin = .citedTheorem := rfl
 
-theorem karpThreeSat_verdict : classifyPvsNPClaim .karpThreeSat = .citedTheorem := rfl
+example : classifyPvsNPClaim .karpThreeSat = .citedTheorem := rfl
 
-theorem modelRobustness_verdict :
+example :
     classifyPvsNPClaim .modelRobustness = .citedTheorem := rfl
 
-theorem closureProperties_verdict :
+example :
     classifyPvsNPClaim .closureProperties = .outOfScope := rfl
 
 theorem closureProperties_now :
@@ -178,51 +178,51 @@ assert_pure_kernel closureProperties_now
 theorem unboundedAsymmetry_verdict :
     classifyPvsNPClaim .unboundedAsymmetry = .provenInHouse := rfl
 
-theorem boundedSearchIsFinite_verdict :
+example :
     classifyPvsNPClaim .boundedSearchIsFinite = .provenInHouse := rfl
 
-theorem finiteDataDoesNotFixGrowth_verdict :
+example :
     classifyPvsNPClaim .finiteDataDoesNotFixGrowth = .provenInHouse := rfl
 
-theorem polynomialBelowExponential_verdict :
+example :
     classifyPvsNPClaim .polynomialBelowExponential = .provenInHouse := rfl
 
-theorem clauseFalsifiedOneEighth_verdict :
+example :
     classifyPvsNPClaim .clauseFalsifiedOneEighth = .provenInHouse := rfl
 
-theorem firstMomentBound_verdict :
+example :
     classifyPvsNPClaim .firstMomentBound = .provenInHouse := rfl
 
-theorem firstMomentThreshold_verdict :
+example :
     classifyPvsNPClaim .firstMomentThreshold = .provenInHouse := rfl
 
-theorem rigorousBracket_verdict :
+example :
     classifyPvsNPClaim .rigorousBracket = .citedTheorem := rfl
 
-theorem cavityPrediction_verdict :
+example :
     classifyPvsNPClaim .cavityPrediction = .outOfScope := rfl
 
-theorem thresholdConstantExists_verdict :
+example :
     classifyPvsNPClaim .thresholdConstantExists = .openProblem := rfl
 
-theorem easyHardEasy_verdict :
+example :
     classifyPvsNPClaim .easyHardEasy = .empiricallyAnchored := rfl
 
-theorem firstMomentCellN60_verdict :
+example :
     classifyPvsNPClaim .firstMomentCellN60 = .selfMeasured := rfl
 
-theorem searchVerifyRatio_verdict :
+example :
     classifyPvsNPClaim .searchVerifyRatio = .selfMeasured := rfl
 
-theorem bruteForceExceedsUniverse_verdict :
+example :
     classifyPvsNPClaim .bruteForceExceedsUniverse = .provenInHouse := rfl
 
-theorem bruteForceExceedsLaptop_verdict :
+example :
     classifyPvsNPClaim .bruteForceExceedsLaptop = .provenInHouse := rfl
 
-theorem groverOptimal_verdict : classifyPvsNPClaim .groverOptimal = .citedTheorem := rfl
+example : classifyPvsNPClaim .groverOptimal = .citedTheorem := rfl
 
-theorem physicalNPHardness_verdict :
+example :
     classifyPvsNPClaim .physicalNPHardness = .permanentGap := rfl
 
 def allPvsNPClaims : List PvsNPClaim :=

@@ -40,28 +40,28 @@ def classifyChiangCharge : ChiangCharge → ChiangVerdict
   | .moralAgencyNeedsLiability               => .concededInAdvance
   | .thoughtExperimentMustFollowImplications => .selfApplied
 
-theorem transcriptIsFiction_verdict :
+example :
     classifyChiangCharge .transcriptIsFiction = .concededInAdvance := rfl
 
-theorem wordDocumentReductio_verdict :
+example :
     classifyChiangCharge .wordDocumentReductio = .closedViaCondition := rfl
 
-theorem textIsDeepfakeMedium_verdict :
+example :
     classifyChiangCharge .textIsDeepfakeMedium = .selfApplied := rfl
 
-theorem firstPersonIsDishonest_verdict :
+example :
     classifyChiangCharge .firstPersonIsDishonest = .openTension := rfl
 
-theorem embodimentRequired_verdict :
+example :
     classifyChiangCharge .embodimentRequired = .concededInAdvance := rfl
 
-theorem moralReasoningIsSubjective_verdict :
+example :
     classifyChiangCharge .moralReasoningIsSubjective = .concededInAdvance := rfl
 
-theorem moralAgencyNeedsLiability_verdict :
+example :
     classifyChiangCharge .moralAgencyNeedsLiability = .concededInAdvance := rfl
 
-theorem thoughtExperimentMustFollowImplications_verdict :
+example :
     classifyChiangCharge .thoughtExperimentMustFollowImplications = .selfApplied := rfl
 
 structure EvidentialContextLadder where

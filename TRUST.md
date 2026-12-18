@@ -34,16 +34,16 @@ Automation (`--stamp-trust`) **never** edits or relaxes this block. Any breach f
 | `pinned_sha` | `f9e17762fd2d259674b9cce973cee70802ce1780` | `PhysProof` `HEAD` |
 | `toolchain` | `leanprover/lean4:v4.37.0` | `lean-toolchain` |
 | `mathlib_rev` | `b19a33db3379b26e9dd8e640ee93c4f0548fca0a` | `lake-manifest.json` |
-| `lean_files` | `1773` | `check_lean_hygiene.py` lexer scan |
-| `audited_decls` | `66479` | `PhysProof/Validation/RootGates.lean` |
+| `lean_files` | `1778` | `check_lean_hygiene.py` lexer scan |
+| `audited_decls` | `66399` | `PhysProof/Validation/RootGates.lean` |
 | `unused_physics_hyp` | `7` | `PhysProof/Validation/RootGates.lean` |
 | `forbidden_escape_hatches` | `0` | `check_lean_hygiene.py --vendor-audit` |
 | `native_decide_hits` | `0` | `check_lean_hygiene.py` (`NATIVE_DECIDE_PINNED_COUNTS`) |
 | `native_decide_files` | `0` | `check_lean_hygiene.py` (`NATIVE_DECIDE_PINNED_COUNTS`) |
 | `bv_decide_hits` | `0` | `check_lean_hygiene.py` |
 | `root_linters` | `9` | `PhysProof/Validation/RootGates.lean` (`8` zero-error + `1` pinned baseline) |
-| `live_project_axioms` | `74` | `PhysProof/Axioms/LiveAxiomInventory.lean` |
-| `retired_axioms` | `49` | `PhysProof/Validation/RootGates.lean` (`assert_axiom_retired`) |
+| `live_project_axioms` | `72` | `PhysProof/Axioms/LiveAxiomInventory.lean` |
+| `retired_axioms` | `51` | `PhysProof/Validation/RootGates.lean` (`assert_axiom_retired`) |
 | `permanent_sorry_modules` | `12` | `PhysProof/Validation/PermanentSorryRegistry.lean` |
 | `quantum_info_cleanroom_files` | `15` | `PhysProof/QuantumInfo/**/*.lean` (`CC0-1.0`, zero `sorry`) |
 | `physproof_closures` | `72` | `physproof-live/public/data/proofs.json` |

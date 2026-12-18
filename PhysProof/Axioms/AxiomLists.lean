@@ -198,8 +198,7 @@ def metatheoryUnlistedAxioms : List String :=
 
 def foundationsUnlistedAxioms : List String :=
   [ "order_plus_number_eq_geometry",
-    "bekenstein_constrains_causet_size",
-    "strong_qd_implies_approx_sbs"
+    "bekenstein_constrains_causet_size"
   ]
 
 def unlistedLiveAxiomItems : List String :=
@@ -214,8 +213,7 @@ def unlistedLiveAxiomItems : List String :=
     "correspondence_falsifier_specified_to_H1",
     "correspondence_falsifier_axiom_discharged_to_H2",
     "order_plus_number_eq_geometry",
-    "bekenstein_constrains_causet_size",
-    "strong_qd_implies_approx_sbs"
+    "bekenstein_constrains_causet_size"
   ]
 
 def unlistedLiveAxiomCount : Nat := unlistedLiveAxiomItems.length
@@ -232,7 +230,8 @@ def retiredFrontierResearchItems : List String :=
     "PatiSalamSpinIsomorphismHolds.placeholder",
     "SprinklingExpectedCountHolds.placeholder",
     "MyrheimMeyerDimensionHolds.placeholder",
-    "CasiniBoundHolds.placeholder" ]
+    "CasiniBoundHolds.placeholder",
+    "ConstructorRetainsAbility.placeholder" ]
 
 def activeFrontierResearchItems : List String :=
   frontierResearchItems.filter (fun name => !retiredFrontierResearchItems.contains name)

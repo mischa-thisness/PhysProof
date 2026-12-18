@@ -85,79 +85,79 @@ def classifyTegmarkClaim : TegmarkClaim → TegmarkVerdict
   | .verifiedToolsAreArriving                => .outOfScope
   | .deployTheToolNotTheMind                 => .permanentGap
 
-theorem modularAdditionIsACircle_verdict :
+example :
     classifyTegmarkClaim .modularAdditionIsACircle = .provenInHouse := rfl
 
-theorem phaseDiagramHasAGoldilocksZone_verdict :
+example :
     classifyTegmarkClaim .phaseDiagramHasAGoldilocksZone = .partialAnalogy := rfl
 
-theorem descriptionLengthPredictsTheEurekaPoint_verdict :
+example :
     classifyTegmarkClaim .descriptionLengthPredictsTheEurekaPoint = .provenInHouse := rfl
 
-theorem notAllFeaturesAreLinear_verdict :
+example :
     classifyTegmarkClaim .notAllFeaturesAreLinear = .empiricallyAnchored := rfl
 
-theorem numbersLiveOnAHelix_verdict :
+example :
     classifyTegmarkClaim .numbersLiveOnAHelix = .provenInHouse := rfl
 
-theorem familyTreesEmbedAsCones_verdict :
+example :
     classifyTegmarkClaim .familyTreesEmbedAsCones = .outOfScope := rfl
 
-theorem hiddenSymmetryRediscovered_verdict :
+example :
     classifyTegmarkClaim .hiddenSymmetryRediscovered = .provenInHouse := rfl
 
-theorem modularTrainingRevealsStructure_verdict :
+example :
     classifyTegmarkClaim .modularTrainingRevealsStructure = .outOfScope := rfl
 
-theorem conceptsFormCrystalsAndLobes_verdict :
+example :
     classifyTegmarkClaim .conceptsFormCrystalsAndLobes = .outOfScope := rfl
 
-theorem latentSpacesHaveTypes_verdict :
+example :
     classifyTegmarkClaim .latentSpacesHaveTypes = .outOfScope := rfl
 
-theorem generalizationFromStarvation_verdict :
+example :
     classifyTegmarkClaim .generalizationFromStarvation = .partialAnalogy := rfl
 
-theorem algorithmsCanBeDistilledToCode_verdict :
+example :
     classifyTegmarkClaim .algorithmsCanBeDistilledToCode = .empiricallyAnchored := rfl
 
-theorem interpretabilityWillNotScale_verdict :
+example :
     classifyTegmarkClaim .interpretabilityWillNotScale = .outOfScope := rfl
 
-theorem modularityHasAGradientSignature_verdict :
+example :
     classifyTegmarkClaim .modularityHasAGradientSignature = .provenInHouse := rfl
 
-theorem simplicityIsAScalarization_verdict :
+example :
     classifyTegmarkClaim .simplicityIsAScalarization = .provenInHouse := rfl
 
-theorem aiFeynmanRediscoversPhysics_verdict :
+example :
     classifyTegmarkClaim .aiFeynmanRediscoversPhysics = .empiricallyAnchored := rfl
 
-theorem extractableFractionRisesWithIntelligence_verdict :
+example :
     classifyTegmarkClaim .extractableFractionRisesWithIntelligence = .selfApplied := rfl
 
-theorem extractableDenominatorIsMeasurable_verdict :
+example :
     classifyTegmarkClaim .extractableDenominatorIsMeasurable = .permanentGap := rfl
 
-theorem asymptoticInternalTransparency_verdict :
+example :
     classifyTegmarkClaim .asymptoticInternalTransparency = .permanentGap := rfl
 
-theorem autoverificationNearsSaturation_verdict :
+example :
     classifyTegmarkClaim .autoverificationNearsSaturation = .correctedInHouse := rfl
 
-theorem verificationIsEasierThanSearch_verdict :
+example :
     classifyTegmarkClaim .verificationIsEasierThanSearch = .provenInHouse := rfl
 
-theorem trustOnlyTheSpecAndTheChecker_verdict :
+example :
     classifyTegmarkClaim .trustOnlyTheSpecAndTheChecker = .correctedInHouse := rfl
 
-theorem untrustedAiCanBeAirGapped_verdict :
+example :
     classifyTegmarkClaim .untrustedAiCanBeAirGapped = .outOfScope := rfl
 
-theorem verifiedToolsAreArriving_verdict :
+example :
     classifyTegmarkClaim .verifiedToolsAreArriving = .outOfScope := rfl
 
-theorem deployTheToolNotTheMind_verdict :
+example :
     classifyTegmarkClaim .deployTheToolNotTheMind = .permanentGap := rfl
 
 theorem clock_is_a_character (n : ℕ) [NeZero n] :

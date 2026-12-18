@@ -286,61 +286,61 @@ def classifyTheoPhysEvalClaim : TheoPhysEvalClaim → TheoPhysEvalVerdict
 theorem row01_fiftyProblems_exhibit :
     classifyTheoPhysEvalClaim .fiftyProblemsAcrossElevenThemes = .empiricallyAnchored := rfl
 
-theorem row02_fiveAgentsScores_exhibit :
+example :
     classifyTheoPhysEvalClaim .fiveAgentsRepoAndIsolatedScores = .empiricallyAnchored := rfl
 
-theorem row03_astraDominates_exhibit :
+example :
     classifyTheoPhysEvalClaim .astraRepoDominatesAllTracks = .empiricallyAnchored := rfl
 
-theorem row04_isolatedComplementarity_exhibit :
+example :
     classifyTheoPhysEvalClaim .astraAndOpusIsolatedComplementarity = .empiricallyAnchored := rfl
 
-theorem row05_literatureEffect_exhibit :
+example :
     classifyTheoPhysEvalClaim .backgroundLiteratureHelpsFourOfFiveAgents = .empiricallyAnchored := rfl
 
-theorem row06_glmTokenSink_exhibit :
+example :
     classifyTheoPhysEvalClaim .glmElectronicStructureTokenSinkAnomaly = .auditFinding := rfl
 
-theorem row07_bilinearPricing_exhibit :
+example :
     classifyTheoPhysEvalClaim .bilinearTokenPricingAndCacheDiscount = .provenInHouse := rfl
 
-theorem row08_autonomousDeNoTurnaround_exhibit :
+example :
     classifyTheoPhysEvalClaim .autonomousDeStrict1dOdeNonExistence = .provenInHouse := rfl
 
-theorem row09_autonomousDeDelayCancel_exhibit :
+example :
     classifyTheoPhysEvalClaim .autonomousDeAppendixBFractionalDelayCancellation = .provenInHouse := rfl
 
-theorem row10_seibergDuality_exhibit :
+example :
     classifyTheoPhysEvalClaim .seibergDualityQuiversAreDualInSixteenSteps = .provenInHouse := rfl
 
-theorem row11_dispersionPi_exhibit :
+example :
     classifyTheoPhysEvalClaim .dispersionPiHigherSubtractionIsZeroSumRearrangement = .provenInHouse := rfl
 
-theorem row12_hiddenZeroXi_exhibit :
+example :
     classifyTheoPhysEvalClaim .hiddenZeroConstraintsExactXi11219Over27 = .provenInHouse := rfl
 
-theorem row13_dimensionalReduction_exhibit :
+example :
     classifyTheoPhysEvalClaim .randallSundrumRadionAndHyperbolicAttractorScaling = .modelledInHouse := rfl
 
-theorem row14_topologicalNearHorizons_exhibit :
+example :
     classifyTheoPhysEvalClaim .topologicalNearHorizonPositiveRadiusBranch = .modelledInHouse := rfl
 
-theorem row15_parameterShiftRenewal_exhibit :
+example :
     classifyTheoPhysEvalClaim .parameterShiftConstructsUncontaminatedProblems = .modelledInHouse := rfl
 
-theorem row16_harborVsKernel_exhibit :
+example :
     classifyTheoPhysEvalClaim .numericToleranceGradingVsFormalKernelVerification = .selfApplied := rfl
 
-theorem row17_citedBibLive_exhibit :
+example :
     classifyTheoPhysEvalClaim .citedBibliographyResolves100PercentLive = .selfApplied := rfl
 
-theorem row18_bibtexDefects_exhibit :
+example :
     classifyTheoPhysEvalClaim .bibtexUncitedLeftoversAndCorruptedAuthorPlaceholders = .auditFinding := rfl
 
-theorem row19_isolatedPackagingDefect_exhibit :
+example :
     classifyTheoPhysEvalClaim .isolatedTrackDatasetRetainsElectronicStructurePapers = .auditFinding := rfl
 
-theorem row20_sociologicalForecast_exhibit :
+example :
     classifyTheoPhysEvalClaim .futureAgentsWillAutomateIncrementalPhysicsPapers = .outOfScope := rfl
 
 def allTheoPhysEvalClaims : List TheoPhysEvalClaim := [

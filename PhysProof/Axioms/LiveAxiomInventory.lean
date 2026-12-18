@@ -13,7 +13,7 @@ public meta import PhysProof.Util.AssertPureKernel
 public meta import PhysProof.Util.AssertNativeCount
 public meta import PhysProof.Util.ProjectScope
 
-/-! Live Axiom Inventory — Partition of 74 live project, 0 vendored, and 0 native axioms. -/
+/-! Live Axiom Inventory — Partition of 72 live project, 0 vendored, and 0 native axioms. -/
 
 public section
 
@@ -28,7 +28,7 @@ theorem unlistedLiveAxiomItems_eq_categories :
       foundationsUnlistedAxioms := by
   decide
 
-theorem unlistedLiveAxiomCount_eq : unlistedLiveAxiomCount = 12 := by
+theorem unlistedLiveAxiomCount_eq : unlistedLiveAxiomCount = 11 := by
   decide
 
 theorem unlistedLiveAxiomItems_category_lengths :
@@ -36,7 +36,7 @@ theorem unlistedLiveAxiomItems_category_lengths :
     lieGutUnlistedAxioms.length = 1 ∧
     gaugePrivateUnlistedAxioms.length = 1 ∧
     metatheoryUnlistedAxioms.length = 4 ∧
-    foundationsUnlistedAxioms.length = 3 := by
+    foundationsUnlistedAxioms.length = 2 := by
   decide
 
 theorem unlistedLiveAxiomItems_nodup : unlistedLiveAxiomItems.Nodup := by
@@ -51,10 +51,10 @@ theorem frontierResearchAxiomNames_nodup : frontierResearchAxiomNames.Nodup := b
 theorem retiredFrontierResearchItems_nodup : retiredFrontierResearchItems.Nodup := by
   decide
 
-theorem activeFrontierResearchItems_length : activeFrontierResearchItems.length = 49 := by
+theorem activeFrontierResearchItems_length : activeFrontierResearchItems.length = 48 := by
   decide
 
-theorem retiredFrontierResearchItems_length : retiredFrontierResearchItems.length = 10 := by
+theorem retiredFrontierResearchItems_length : retiredFrontierResearchItems.length = 11 := by
   decide
 
 theorem retiredFrontierResearchItems_sub_frontier :
@@ -99,7 +99,7 @@ theorem disjoint_activeMathlibDebt_frontierResearch :
     List.Disjoint activeMathlibDebtItems frontierResearchAxiomNames := by
   rw [List.Disjoint]; decide
 
-theorem allLiveAxiomCount_eq : allLiveAxiomCount = 74 := by
+theorem allLiveAxiomCount_eq : allLiveAxiomCount = 72 := by
   decide
 
 theorem allLiveAxiomItems_nodup : allLiveAxiomItems.Nodup := by

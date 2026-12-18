@@ -22,7 +22,7 @@ def classifyPhenomenon : ProofKind → Phenomenon
   | .vacuous         => .diagonalisation
   | .unclassified    => .phantom
 
-theorem anamorphosis_exhibit :
+example :
     classifyPhenomenon ProofKind.genuine = Phenomenon.anamorphosis := rfl
 
 theorem blocked_exhibit :
@@ -31,10 +31,10 @@ theorem blocked_exhibit :
 theorem cornucopia_exhibit :
     classifyPhenomenon ProofKind.axiomDischarged = Phenomenon.cornucopia := rfl
 
-theorem diagonalisation_exhibit :
+example :
     classifyPhenomenon ProofKind.vacuous = Phenomenon.diagonalisation := rfl
 
-theorem phantom_exhibit :
+example :
     classifyPhenomenon ProofKind.unclassified = Phenomenon.phantom := rfl
 
 theorem five_to_four_correspondence :
@@ -61,10 +61,7 @@ example : ∀ k : ProofKind, ∃ p : Phenomenon, classifyPhenomenon k = p := by
 end PhysProof.Metatheory.RevElephant
 
 namespace PhysProof.Metatheory.RevElephant
-assert_pure_kernel anamorphosis_exhibit
 assert_pure_kernel blocked_exhibit
 assert_pure_kernel cornucopia_exhibit
-assert_pure_kernel diagonalisation_exhibit
-assert_pure_kernel phantom_exhibit
 assert_pure_kernel five_to_four_correspondence
 end PhysProof.Metatheory.RevElephant

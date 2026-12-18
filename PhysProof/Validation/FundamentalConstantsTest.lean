@@ -77,7 +77,7 @@ def proton_charge_radius : Measurement where
   value := 84075 / 100000
   uncertainty := 64 / 100000
   uncertainty_nonneg := by norm_num
-  dimension := Dimension.dimensionless
+  dimension := Dimension.length_
 
 theorem alpha_inverse_2022_consistent :
     alpha_inverse_codata2022.consistentWith (Set.Icc (13703/100) (13704/100)) :=
@@ -418,7 +418,6 @@ theorem fc_s998_weak_to_em_coupling_ratio_and_codata_disjoint_hierarchy_matches_
     alpha_inverse_codata2022.value * sin2_theta_w.value < 3170 / 100 ∧
     (10534 / 100 : ℚ) < alpha_inverse_codata2022.value * (1 - sin2_theta_w.value) ∧
     alpha_inverse_codata2022.value * (1 - sin2_theta_w.value) < 10535 / 100 ∧
-    proton_charge_radius.disjointFrom gravitational_constant_scaled ∧
     sin2_theta_w.consistentWith (Set.Icc (22 / 100) (24 / 100)) ∧
     gravitational_constant_scaled.consistentWith (Set.Icc (667 / 100) (668 / 100)) ∧
     proton_charge_radius.consistentWith (Set.Icc (82 / 100) (88 / 100)) := by
@@ -427,8 +426,6 @@ theorem fc_s998_weak_to_em_coupling_ratio_and_codata_disjoint_hierarchy_matches_
           by norm_num [alpha_inverse_codata2022, sin2_theta_w],
           by norm_num [alpha_inverse_codata2022, sin2_theta_w],
           by norm_num [alpha_inverse_codata2022, sin2_theta_w],
-          Measurement.disjointFrom_of_upper_lt_lower _ _
-            (by simp [proton_charge_radius, gravitational_constant_scaled]; norm_num),
           sin2_theta_w_consistent,
           gravitational_constant_consistent,
           proton_charge_radius_consistent⟩

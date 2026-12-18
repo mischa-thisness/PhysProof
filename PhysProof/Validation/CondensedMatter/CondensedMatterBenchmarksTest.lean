@@ -11,9 +11,9 @@ namespace PhysProof
 
 def josephson_constant_KJ_2019 : Measurement where
   experimentName := "Josephson constant K_J (2019 SI definition)"
-  source := "CODATA 2018 (Tiesinga et al., RMP 93, 025010); BIPM SI Brochure (9th ed., 2019)"
-  doi := "10.1103/RevModPhys.93.025010"
-  year := 2019
+  source := "Mohr, Newell, Taylor & Tiesinga (CODATA 2022, RMP 97, 025002); BIPM SI Brochure (9th ed., 2019)"
+  doi := "10.1103/RevModPhys.97.025002"
+  year := 2025
   value := 4835978484 / 10000
   uncertainty := 0
   uncertainty_nonneg := by norm_num
@@ -21,9 +21,9 @@ def josephson_constant_KJ_2019 : Measurement where
 
 def von_klitzing_constant_RK_2019 : Measurement where
   experimentName := "von Klitzing constant R_K (2019 SI definition)"
-  source := "CODATA 2018 (Tiesinga et al., RMP 93, 025010); BIPM SI Brochure (9th ed., 2019)"
-  doi := "10.1103/RevModPhys.93.025010"
-  year := 2019
+  source := "Mohr, Newell, Taylor & Tiesinga (CODATA 2022, RMP 97, 025002); BIPM SI Brochure (9th ed., 2019)"
+  doi := "10.1103/RevModPhys.97.025002"
+  year := 2025
   value := 2581280745 / 100000
   uncertainty := 0
   uncertainty_nonneg := by norm_num

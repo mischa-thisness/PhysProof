@@ -3,6 +3,7 @@ import PhysProof.Foundations.ItFromBit.ItFromBit
 import PhysProof.Foundations.ItFromBit.TuringComplete
 import PhysProof.Foundations.ItFromBit.Brainfuck
 import PhysProof.Foundations.PhysicalConstants
+import PhysProof.Foundations.InformationThermodynamics.LandauerErasure
 import PhysProof.Foundations.Metatheory.Soundness
 import PhysProof.Analysis.UnboundedOperator.SpectralMeasure
 import PhysProof.Physics.Quantum.BellTheorem
@@ -67,6 +68,11 @@ theorem landauer_unit_matches_derived (T : ℝ) (hT : 0 < T) :
   have hlog2 : (0 : ℝ) < Real.log 2 := Real.log_pos (by norm_num)
   rw [Nat.cast_one, one_mul]
   exact div_self (by positivity)
+
+theorem landauerBound_eq_fairCoin_entropy (n : ℕ) (T : ℝ) (hT : 0 < T) :
+    landauerBound n T hT = (n : ℝ) * T * InformationTheory.H InformationTheory.fairCoin := by
+  rw [LandauerErasure.H_fairCoin]
+  rfl
 
 theorem landauer_bridge (computation : KernelComputation) (T : ℝ) (hT : 0 < T)
     (hne : 0 < computation.steps) :

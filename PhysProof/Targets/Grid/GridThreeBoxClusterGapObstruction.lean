@@ -14,8 +14,11 @@ private theorem configuration_injective : Function.Injective c := by decide
 
 private theorem basis_inner (i j : Fin 4) :
     inner ℂ (b i) (b j) = if i = j then 1 else 0 := by
-  simp [b, productGround, EuclideanSpace.inner_single_left, PiLp.single_apply,
-    configuration_injective.eq_iff]
+  by_cases hij : i = j
+  · subst hij
+    simp [b, productGround, PiLp.single_apply]
+  · have hji : j ≠ i := Ne.symm hij
+    simp [b, productGround, PiLp.single_apply, configuration_injective.eq_iff, hij, hji]
 
 private theorem cluster_superposition :
     threeBoxClusterState = (1 / 2 : ℂ) • (b 0 + b 1 + b 2 - b 3) := by

@@ -53,43 +53,43 @@ def receiveFinding : WorkspaceFinding → WorkspaceReception
   | .phenomenalUnderdetermination => .conditionResonance
   | .monitoringSufficiency        => .openQuestion
 
-theorem verbalReportCausal_reception :
+example :
     receiveFinding .verbalReportCausal = .conditionResonance := rfl
 
-theorem directedModulation_reception :
+example :
     receiveFinding .directedModulation = .measuredAnchor := rfl
 
-theorem internalReasoningMediated_reception :
+example :
     receiveFinding .internalReasoningMediated = .measuredAnchor := rfl
 
-theorem flexibleBroadcast_reception :
+example :
     receiveFinding .flexibleBroadcast = .measuredAnchor := rfl
 
-theorem automaticBypass_reception :
+example :
     receiveFinding .automaticBypass = .formalized := rfl
 
-theorem smallVariancePrivileged_reception :
+example :
     receiveFinding .smallVariancePrivileged = .formalized := rfl
 
-theorem layerBandedRegimes_reception :
+example :
     receiveFinding .layerBandedRegimes = .measuredAnchor := rfl
 
-theorem evalAwarenessConcealed_reception :
+example :
     receiveFinding .evalAwarenessConcealed = .measuredAnchor := rfl
 
-theorem assistantSelfMonitoring_reception :
+example :
     receiveFinding .assistantSelfMonitoring = .conditionResonance := rfl
 
-theorem reflectionShapesBehavior_reception :
+example :
     receiveFinding .reflectionShapesBehavior = .measuredAnchor := rfl
 
-theorem jlensApproximatesWorkspace_reception :
+example :
     receiveFinding .jlensApproximatesWorkspace = .openQuestion := rfl
 
-theorem phenomenalUnderdetermination_reception :
+example :
     receiveFinding .phenomenalUnderdetermination = .conditionResonance := rfl
 
-theorem monitoringSufficiency_reception :
+example :
     receiveFinding .monitoringSufficiency = .openQuestion := rfl
 
 def allFindings : List WorkspaceFinding :=

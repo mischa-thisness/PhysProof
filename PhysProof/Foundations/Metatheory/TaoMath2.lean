@@ -315,85 +315,85 @@ example (a a' b c : ℝ) :
 theorem disruptionOfMathematics_exhibit :
     classifyMath2Claim .disruptionOfMathematics = .outOfScope := rfl
 
-theorem scarcityToAbundance_exhibit :
+example :
     classifyMath2Claim .scarcityToAbundance = .modelledInHouse := rfl
 
-theorem proofsAreMechanicallyCheckable_exhibit :
+example :
     classifyMath2Claim .proofsAreMechanicallyCheckable = .provedEarlier := rfl
 
-theorem threeFeaturesSteeredInvestment_exhibit :
+example :
     classifyMath2Claim .threeFeaturesSteeredInvestment = .outOfScope := rfl
 
-theorem capabilityIsJagged_exhibit :
+example :
     classifyMath2Claim .capabilityIsJagged = .modelledInHouse := rfl
 
-theorem difficultyIsUnbounded_exhibit :
+example :
     classifyMath2Claim .difficultyIsUnbounded = .provenInHouse := rfl
 
-theorem problemSolvingIsAMisalignedProxy_exhibit :
+example :
     classifyMath2Claim .problemSolvingIsAMisalignedProxy = .modelledInHouse := rfl
 
-theorem blindOptimizationIsHarmful_exhibit :
+example :
     classifyMath2Claim .blindOptimizationIsHarmful = .modelledInHouse := rfl
 
-theorem reportingBias_exhibit :
+example :
     classifyMath2Claim .reportingBias = .provenInHouse := rfl
 
-theorem populationSurveys_exhibit :
+example :
     classifyMath2Claim .populationSurveys = .empiricallyAnchored := rfl
 
-theorem problemsAreLighthouses_exhibit :
+example :
     classifyMath2Claim .problemsAreLighthouses = .modelledInHouse := rfl
 
-theorem renewableCycle_exhibit :
+example :
     classifyMath2Claim .renewableCycle = .modelledInHouse := rfl
 
-theorem alignedAppliedNeedsJudgement_exhibit :
+example :
     classifyMath2Claim .alignedAppliedNeedsJudgement = .permanentGap := rfl
 
-theorem trialPassingIsNotAlignment_exhibit :
+example :
     classifyMath2Claim .trialPassingIsNotAlignment = .modelledInHouse := rfl
 
-theorem strengthenHumanUnderstanding_exhibit :
+example :
     classifyMath2Claim .strengthenHumanUnderstanding = .permanentGap := rfl
 
-theorem livingNetwork_exhibit :
+example :
     classifyMath2Claim .livingNetwork = .modelledInHouse := rfl
 
-theorem formalLibraries_exhibit :
+example :
     classifyMath2Claim .formalLibraries = .selfApplied := rfl
 
-theorem ablationAndNeighbourhood_exhibit :
+example :
     classifyMath2Claim .ablationAndNeighbourhood = .selfApplied := rfl
 
-theorem imaginationIsTheBottleneck_exhibit :
+example :
     classifyMath2Claim .imaginationIsTheBottleneck = .outOfScope := rfl
 
-theorem verificationIsTheFilter_exhibit :
+example :
     classifyMath2Claim .verificationIsTheFilter = .provenInHouse := rfl
 
-theorem selfCorrectionIsRisky_exhibit :
+example :
     classifyMath2Claim .selfCorrectionIsRisky = .modelledInHouse := rfl
 
-theorem redTeamOverBlueTeam_exhibit :
+example :
     classifyMath2Claim .redTeamOverBlueTeam = .provenInHouse := rfl
 
-theorem simpsonVariant_exhibit :
+example :
     classifyMath2Claim .simpsonVariant = .provenInHouse := rfl
 
-theorem specCertifiedNotIntent_exhibit :
+example :
     classifyMath2Claim .specCertifiedNotIntent = .empiricallyAnchored := rfl
 
-theorem easySuccessesAreAWarning_exhibit :
+example :
     classifyMath2Claim .easySuccessesAreAWarning = .selfApplied := rfl
 
-theorem promisingProblemsAreScarce_exhibit :
+example :
     classifyMath2Claim .promisingProblemsAreScarce = .permanentGap := rfl
 
-theorem priorityToFirstExposition_exhibit :
+example :
     classifyMath2Claim .priorityToFirstExposition = .permanentGap := rfl
 
-theorem summaryIsAIDrafted_exhibit :
+example :
     classifyMath2Claim .summaryIsAIDrafted = .selfApplied := rfl
 
 def allMath2Claims : List Math2Claim :=
@@ -408,7 +408,7 @@ def allMath2Claims : List Math2Claim :=
     .specCertifiedNotIntent, .easySuccessesAreAWarning, .promisingProblemsAreScarce,
     .priorityToFirstExposition, .summaryIsAIDrafted ]
 
-theorem math2_claims_audit :
+example :
     (allMath2Claims.filter (fun c => classifyMath2Claim c == .provenInHouse)).length = 5 ∧
     (allMath2Claims.filter (fun c => classifyMath2Claim c == .modelledInHouse)).length = 9 ∧
     (allMath2Claims.filter (fun c => classifyMath2Claim c == .provedEarlier)).length = 1 ∧
@@ -434,11 +434,9 @@ end PhysProof.Metatheory.TaoMath2
 
 namespace PhysProof.Metatheory.TaoMath2
 assert_no_sorry classifyMath2Claim
-assert_no_sorry math2_claims_audit
 assert_no_sorry capability_drops_out
 assert_no_sorry one_filter_two_questions
 assert_pure_kernel classifyMath2Claim
-assert_pure_kernel math2_claims_audit
 assert_pure_kernel capability_drops_out
 assert_pure_kernel one_filter_two_questions
 end PhysProof.Metatheory.TaoMath2

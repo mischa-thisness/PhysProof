@@ -378,151 +378,151 @@ theorem noise_budget_boundary {α Θ : Type*} [Fintype α] [Fintype Θ]
 theorem universeHistoryComputable_verdict :
     classifySchmidhuberClaim .universeHistoryComputable = .outOfScope := rfl
 
-theorem shortestProgramNotFindable_verdict :
+example :
     classifySchmidhuberClaim .shortestProgramNotFindable = .provenInHouse := rfl
 
-theorem incrementalCompressionSearch_verdict :
+example :
     classifySchmidhuberClaim .incrementalCompressionSearch = .outOfScope := rfl
 
-theorem newtonCompressesFallingApples_verdict :
+example :
     classifySchmidhuberClaim .newtonCompressesFallingApples = .outOfScope := rfl
 
-theorem relativityYieldsFurtherProgress_verdict :
+example :
     classifySchmidhuberClaim .relativityYieldsFurtherProgress = .outOfScope := rfl
 
-theorem lifelongStreamFitsInBrain_verdict :
+example :
     classifySchmidhuberClaim .lifelongStreamFitsInBrain = .outOfScope := rfl
 
-theorem storeEverything_verdict :
+example :
     classifySchmidhuberClaim .storeEverything = .outOfScope := rfl
 
-theorem predictorsAreCompressors_verdict :
+example :
     classifySchmidhuberClaim .predictorsAreCompressors = .provenInHouse := rfl
 
-theorem rewardIsBitsSaved_verdict :
+example :
     classifySchmidhuberClaim .rewardIsBitsSaved = .definitionalReading := rfl
 
-theorem oldCompressorOnGrownHistory_verdict :
+example :
     classifySchmidhuberClaim .oldCompressorOnGrownHistory = .scopeBoundary := rfl
 
-theorem rewardInsideItsOwnHistory_verdict :
+example :
     classifySchmidhuberClaim .rewardInsideItsOwnHistory = .notFormalized := rfl
 
-theorem controllerMaximisesExpectedProgress_verdict :
+example :
     classifySchmidhuberClaim .controllerMaximisesExpectedProgress = .notFormalized := rfl
 
-theorem maximizeLearningCurveSteepness_verdict :
+example :
     classifySchmidhuberClaim .maximizeLearningCurveSteepness = .scopeBoundary := rfl
 
-theorem universalMethodsAndConstantSlowdowns_verdict :
+example :
     classifySchmidhuberClaim .universalMethodsAndConstantSlowdowns = .citedTheorem := rfl
 
-theorem resourceChargedMeasure_verdict :
+example :
     classifySchmidhuberClaim .resourceChargedMeasure = .provenInHouse := rfl
 
-theorem pastExplanationHelpsFuture_verdict :
+example :
     classifySchmidhuberClaim .pastExplanationHelpsFuture = .scopeBoundary := rfl
 
-theorem curiosityMayKillTheCat_verdict :
+example :
     classifySchmidhuberClaim .curiosityMayKillTheCat = .permanentGap := rfl
 
-theorem symbolsAreByproducts_verdict :
+example :
     classifySchmidhuberClaim .symbolsAreByproducts = .scopeBoundary := rfl
 
-theorem selfSymbolProfits_verdict :
+example :
     classifySchmidhuberClaim .selfSymbolProfits = .notFormalized := rfl
 
-theorem selfSymbolCalledConscious_verdict :
+example :
     classifySchmidhuberClaim .selfSymbolCalledConscious = .outOfScope := rfl
 
-theorem beautyProportionalToBits_verdict :
+example :
     classifySchmidhuberClaim .beautyProportionalToBits = .correctedInHouse := rfl
 
-theorem prototypeFaceIsBeautiful_verdict :
+example :
     classifySchmidhuberClaim .prototypeFaceIsBeautiful = .outOfScope := rfl
 
-theorem mostBeautifulIsShortest_verdict :
+example :
     classifySchmidhuberClaim .mostBeautifulIsShortest = .definitionalReading := rfl
 
-theorem interestingnessIsDerivative_verdict :
+example :
     classifySchmidhuberClaim .interestingnessIsDerivative = .definitionalReading := rfl
 
-theorem beautifulNotNecessarilyInteresting_verdict :
+example :
     classifySchmidhuberClaim .beautifulNotNecessarilyInteresting = .definitionalReading := rfl
 
-theorem interestingWhileProcessNotOver_verdict :
+example :
     classifySchmidhuberClaim .interestingWhileProcessNotOver = .scopeBoundary := rfl
 
-theorem darkRoomIsBoring_verdict :
+example :
     classifySchmidhuberClaim .darkRoomIsBoring = .scopeBoundary := rfl
 
-theorem whiteNoiseIsBoring_verdict :
+example :
     classifySchmidhuberClaim .whiteNoiseIsBoring = .scopeBoundary := rfl
 
-theorem traditionalSurpriseRejected_verdict :
+example :
     classifySchmidhuberClaim .traditionalSurpriseRejected = .scopeBoundary := rfl
 
-theorem boredByApparentlyIncompressible_verdict :
+example :
     classifySchmidhuberClaim .boredByApparentlyIncompressible = .scopeBoundary := rfl
 
-theorem discoveryIsLargeBreakthrough_verdict :
+example :
     classifySchmidhuberClaim .discoveryIsLargeBreakthrough = .outOfScope := rfl
 
-theorem observerIsAParameter_verdict :
+example :
     classifySchmidhuberClaim .observerIsAParameter = .scopeBoundary := rfl
 
-theorem musicNeitherFamiliarNorWeird_verdict :
+example :
     classifySchmidhuberClaim .musicNeitherFamiliarNorWeird = .outOfScope := rfl
 
-theorem twelveToneRatios_verdict :
+example :
     classifySchmidhuberClaim .twelveToneRatios = .outOfScope := rfl
 
-theorem wholeShorterThanParts_verdict :
+example :
     classifySchmidhuberClaim .wholeShorterThanParts = .scopeBoundary := rfl
 
-theorem knownJokeNotFunny_verdict :
+example :
     classifySchmidhuberClaim .knownJokeNotFunny = .scopeBoundary := rfl
 
-theorem unsupervisedLearningIsCompression_verdict :
+example :
     classifySchmidhuberClaim .unsupervisedLearningIsCompression = .scopeBoundary := rfl
 
-theorem improvementNotError_verdict :
+example :
     classifySchmidhuberClaim .improvementNotError = .provenInHouse := rfl
 
-theorem noiseLeavesParametersUnchanged_verdict :
+example :
     classifySchmidhuberClaim .noiseLeavesParametersUnchanged = .scopeBoundary := rfl
 
-theorem klRewardIsInformationGain_verdict :
+example :
     classifySchmidhuberClaim .klRewardIsInformationGain = .definitionalReading := rfl
 
-theorem ittiBaldiExplainsAttention_verdict :
+example :
     classifySchmidhuberClaim .ittiBaldiExplainsAttention = .outOfScope := rfl
 
-theorem s4CitationRecords_verdict :
+example :
     classifySchmidhuberClaim .s4CitationRecords = .outOfScope := rfl
 
-theorem algorithmicZeroSumGames_verdict :
+example :
     classifySchmidhuberClaim .algorithmicZeroSumGames = .outOfScope := rfl
 
-theorem intrinsicSpeedsExternal_verdict :
+example :
     classifySchmidhuberClaim .intrinsicSpeedsExternal = .outOfScope := rfl
 
-theorem progressMeasureExamples_verdict :
+example :
     classifySchmidhuberClaim .progressMeasureExamples = .scopeBoundary := rfl
 
-theorem figuresNeedFewBits_verdict :
+example :
     classifySchmidhuberClaim .figuresNeedFewBits = .outOfScope := rfl
 
-theorem computableProgressMeasure_verdict :
+example :
     classifySchmidhuberClaim .computableProgressMeasure = .scopeBoundary := rfl
 
-theorem rewardStrongestAtFastestImprovement_verdict :
+example :
     classifySchmidhuberClaim .rewardStrongestAtFastestImprovement = .definitionalReading := rfl
 
-theorem rewardVanishesAtPerfection_verdict :
+example :
     classifySchmidhuberClaim .rewardVanishesAtPerfection = .scopeBoundary := rfl
 
-theorem interpretiveAndHistoricalRemarks_verdict :
+example :
     classifySchmidhuberClaim .interpretiveAndHistoricalRemarks = .outOfScope := rfl
 
 def allSchmidhuberClaims : List SchmidhuberClaim :=
@@ -577,7 +577,7 @@ def allSchmidhuberClaims : List SchmidhuberClaim :=
   , .rewardVanishesAtPerfection
   , .interpretiveAndHistoricalRemarks ]
 
-theorem schmidhuber_claims_audit :
+example :
     (allSchmidhuberClaims.filter (fun c => classifySchmidhuberClaim c == .provenInHouse)).length = 4 ∧
     (allSchmidhuberClaims.filter (fun c => classifySchmidhuberClaim c == .correctedInHouse)).length = 1 ∧
     (allSchmidhuberClaims.filter (fun c => classifySchmidhuberClaim c == .definitionalReading)).length = 6 ∧
@@ -657,7 +657,6 @@ assert_no_sorry classifySchmidhuberClaim
 assert_no_sorry allSchmidhuberClaims
 assert_no_sorry bridgedClaims
 assert_no_sorry schmidhuberPermanentGapPointers
-assert_no_sorry schmidhuber_claims_audit
 assert_no_sorry shortest_program_unfindable
 assert_no_sorry in_tree_K_not_computable_of_simulates
 assert_no_sorry predictors_are_codes
@@ -687,60 +686,10 @@ assert_no_sorry reward_vanishing_boundary
 assert_no_sorry in_class_budget_at_matching_type
 assert_no_sorry noise_budget_boundary
 assert_no_sorry universeHistoryComputable_verdict
-assert_no_sorry shortestProgramNotFindable_verdict
-assert_no_sorry incrementalCompressionSearch_verdict
-assert_no_sorry newtonCompressesFallingApples_verdict
-assert_no_sorry relativityYieldsFurtherProgress_verdict
-assert_no_sorry lifelongStreamFitsInBrain_verdict
-assert_no_sorry storeEverything_verdict
-assert_no_sorry predictorsAreCompressors_verdict
-assert_no_sorry rewardIsBitsSaved_verdict
-assert_no_sorry oldCompressorOnGrownHistory_verdict
-assert_no_sorry rewardInsideItsOwnHistory_verdict
-assert_no_sorry controllerMaximisesExpectedProgress_verdict
-assert_no_sorry maximizeLearningCurveSteepness_verdict
-assert_no_sorry universalMethodsAndConstantSlowdowns_verdict
-assert_no_sorry resourceChargedMeasure_verdict
-assert_no_sorry pastExplanationHelpsFuture_verdict
-assert_no_sorry curiosityMayKillTheCat_verdict
-assert_no_sorry symbolsAreByproducts_verdict
-assert_no_sorry selfSymbolProfits_verdict
-assert_no_sorry selfSymbolCalledConscious_verdict
-assert_no_sorry beautyProportionalToBits_verdict
-assert_no_sorry prototypeFaceIsBeautiful_verdict
-assert_no_sorry mostBeautifulIsShortest_verdict
-assert_no_sorry interestingnessIsDerivative_verdict
-assert_no_sorry beautifulNotNecessarilyInteresting_verdict
-assert_no_sorry interestingWhileProcessNotOver_verdict
-assert_no_sorry darkRoomIsBoring_verdict
-assert_no_sorry whiteNoiseIsBoring_verdict
-assert_no_sorry traditionalSurpriseRejected_verdict
-assert_no_sorry boredByApparentlyIncompressible_verdict
-assert_no_sorry discoveryIsLargeBreakthrough_verdict
-assert_no_sorry observerIsAParameter_verdict
-assert_no_sorry musicNeitherFamiliarNorWeird_verdict
-assert_no_sorry twelveToneRatios_verdict
-assert_no_sorry wholeShorterThanParts_verdict
-assert_no_sorry knownJokeNotFunny_verdict
-assert_no_sorry unsupervisedLearningIsCompression_verdict
-assert_no_sorry improvementNotError_verdict
-assert_no_sorry noiseLeavesParametersUnchanged_verdict
-assert_no_sorry klRewardIsInformationGain_verdict
-assert_no_sorry ittiBaldiExplainsAttention_verdict
-assert_no_sorry s4CitationRecords_verdict
-assert_no_sorry algorithmicZeroSumGames_verdict
-assert_no_sorry intrinsicSpeedsExternal_verdict
-assert_no_sorry progressMeasureExamples_verdict
-assert_no_sorry figuresNeedFewBits_verdict
-assert_no_sorry computableProgressMeasure_verdict
-assert_no_sorry rewardStrongestAtFastestImprovement_verdict
-assert_no_sorry rewardVanishesAtPerfection_verdict
-assert_no_sorry interpretiveAndHistoricalRemarks_verdict
 assert_pure_kernel classifySchmidhuberClaim
 assert_pure_kernel allSchmidhuberClaims
 assert_pure_kernel bridgedClaims
 assert_pure_kernel schmidhuberPermanentGapPointers
-assert_pure_kernel schmidhuber_claims_audit
 assert_pure_kernel shortest_program_unfindable
 assert_pure_kernel in_tree_K_not_computable_of_simulates
 assert_pure_kernel predictors_are_codes
@@ -770,53 +719,4 @@ assert_pure_kernel reward_vanishing_boundary
 assert_pure_kernel in_class_budget_at_matching_type
 assert_pure_kernel noise_budget_boundary
 assert_pure_kernel universeHistoryComputable_verdict
-assert_pure_kernel shortestProgramNotFindable_verdict
-assert_pure_kernel incrementalCompressionSearch_verdict
-assert_pure_kernel newtonCompressesFallingApples_verdict
-assert_pure_kernel relativityYieldsFurtherProgress_verdict
-assert_pure_kernel lifelongStreamFitsInBrain_verdict
-assert_pure_kernel storeEverything_verdict
-assert_pure_kernel predictorsAreCompressors_verdict
-assert_pure_kernel rewardIsBitsSaved_verdict
-assert_pure_kernel oldCompressorOnGrownHistory_verdict
-assert_pure_kernel rewardInsideItsOwnHistory_verdict
-assert_pure_kernel controllerMaximisesExpectedProgress_verdict
-assert_pure_kernel maximizeLearningCurveSteepness_verdict
-assert_pure_kernel universalMethodsAndConstantSlowdowns_verdict
-assert_pure_kernel resourceChargedMeasure_verdict
-assert_pure_kernel pastExplanationHelpsFuture_verdict
-assert_pure_kernel curiosityMayKillTheCat_verdict
-assert_pure_kernel symbolsAreByproducts_verdict
-assert_pure_kernel selfSymbolProfits_verdict
-assert_pure_kernel selfSymbolCalledConscious_verdict
-assert_pure_kernel beautyProportionalToBits_verdict
-assert_pure_kernel prototypeFaceIsBeautiful_verdict
-assert_pure_kernel mostBeautifulIsShortest_verdict
-assert_pure_kernel interestingnessIsDerivative_verdict
-assert_pure_kernel beautifulNotNecessarilyInteresting_verdict
-assert_pure_kernel interestingWhileProcessNotOver_verdict
-assert_pure_kernel darkRoomIsBoring_verdict
-assert_pure_kernel whiteNoiseIsBoring_verdict
-assert_pure_kernel traditionalSurpriseRejected_verdict
-assert_pure_kernel boredByApparentlyIncompressible_verdict
-assert_pure_kernel discoveryIsLargeBreakthrough_verdict
-assert_pure_kernel observerIsAParameter_verdict
-assert_pure_kernel musicNeitherFamiliarNorWeird_verdict
-assert_pure_kernel twelveToneRatios_verdict
-assert_pure_kernel wholeShorterThanParts_verdict
-assert_pure_kernel knownJokeNotFunny_verdict
-assert_pure_kernel unsupervisedLearningIsCompression_verdict
-assert_pure_kernel improvementNotError_verdict
-assert_pure_kernel noiseLeavesParametersUnchanged_verdict
-assert_pure_kernel klRewardIsInformationGain_verdict
-assert_pure_kernel ittiBaldiExplainsAttention_verdict
-assert_pure_kernel s4CitationRecords_verdict
-assert_pure_kernel algorithmicZeroSumGames_verdict
-assert_pure_kernel intrinsicSpeedsExternal_verdict
-assert_pure_kernel progressMeasureExamples_verdict
-assert_pure_kernel figuresNeedFewBits_verdict
-assert_pure_kernel computableProgressMeasure_verdict
-assert_pure_kernel rewardStrongestAtFastestImprovement_verdict
-assert_pure_kernel rewardVanishesAtPerfection_verdict
-assert_pure_kernel interpretiveAndHistoricalRemarks_verdict
 end PhysProof.Metatheory.SchmidhuberCompiled

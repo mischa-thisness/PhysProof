@@ -65,28 +65,28 @@ example {α : Type} [Fintype α] (p q : FinDist α) (hq : ∀ i, 0 < q.prob i) :
     crossEntropy p q = H p + klDivD p q :=
   crossEntropy_eq_H_add_kl p q hq
 
-theorem entropyIsExpectedSurprisal_exhibit :
+example :
     classifyEntropyClaim .entropyIsExpectedSurprisal = .provenInHouse := rfl
 
-theorem entropyIsCompressionLimit_exhibit :
+example :
     classifyEntropyClaim .entropyIsCompressionLimit = .provenInHouse := rfl
 
-theorem kraftBoundsCodeLengths_exhibit :
+example :
     classifyEntropyClaim .kraftBoundsCodeLengths = .provenInHouse := rfl
 
-theorem crossEntropyUpperBoundsEntropy_exhibit :
+example :
     classifyEntropyClaim .crossEntropyUpperBoundsEntropy = .provenInHouse := rfl
 
-theorem crossEntropyIsPretrainingLoss_exhibit :
+example :
     classifyEntropyClaim .crossEntropyIsPretrainingLoss = .trueIdentityModelingClaim := rfl
 
-theorem compressionIsIntelligence_exhibit :
+example :
     classifyEntropyClaim .compressionIsIntelligence = .statedCorrespondence := rfl
 
-theorem optimalCompressorIsIdeal_exhibit :
+example :
     classifyEntropyClaim .optimalCompressorIsIdeal = .permanentGap := rfl
 
-theorem scalingApproachesEntropyFloor_exhibit :
+example :
     classifyEntropyClaim .scalingApproachesEntropyFloor = .empiricallyCorrelated := rfl
 
 def allEntropyClaims : List EntropyClaim :=
@@ -205,34 +205,34 @@ theorem zippingRecoversLanguageTrees_exhibit :
     classifyCrossEntropyClaim .zippingRecoversLanguageTrees
       = .empiricallyCorrelated := rfl
 
-theorem crossEntropyIsMismatchedCodeCost_exhibit :
+example :
     classifyCrossEntropyClaim .crossEntropyIsMismatchedCodeCost
       = .provenInHouse := rfl
 
-theorem crossEntropyMinimizedAtTruth_exhibit :
+example :
     classifyCrossEntropyClaim .crossEntropyMinimizedAtTruth
       = .provenInHouse := rfl
 
-theorem crossEntropyIsAsymmetric_exhibit :
+example :
     classifyCrossEntropyClaim .crossEntropyIsAsymmetric
       = .provenInHouse := rfl
 
-theorem pretrainingLossIsAvgSurprisal_exhibit :
+example :
     classifyCrossEntropyClaim .pretrainingLossIsAvgSurprisal
       = .trueIdentityModelingClaim := rfl
 
-theorem onlyLogMakesTruthOptimal_exhibit :
+example :
     classifyCrossEntropyClaim .onlyLogMakesTruthOptimal
       = .provenInHouse := rfl
 
-theorem distillationSoftensTheTarget_exhibit :
+example :
     classifyCrossEntropyClaim .distillationSoftensTheTarget
       = .trueIdentityModelingClaim := rfl
 
-theorem klIsWastedBits_exhibit :
+example :
     classifyCrossEntropyClaim .klIsWastedBits = .provenInHouse := rfl
 
-theorem trainingLLMsIsCompression_exhibit :
+example :
     classifyCrossEntropyClaim .trainingLLMsIsCompression
       = .statedCorrespondence := rfl
 

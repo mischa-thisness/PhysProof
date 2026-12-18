@@ -28,6 +28,7 @@ All documents in this archive have been scrubbed of local workstation paths, hos
 
 | ID / Date | Grade · Conf | Primary Ratio | Document |
 | :--- | :---: | :---: | :--- |
+| 2026-12-18 | Monograph · 6 Waves | `1,819/1,819` Dossiers · `92` `E3` · `72` Axioms | [The GUT-PCI Unification Monograph: 100% Corpus Dossier v3 Coverage, Full-Corpus Blind Epistemic Auditing, Physics–Computation–Information Bridges & Clean-Room `TauCeti` Upstream Staging](research/2026-12-18_gut_pci_unification_monograph.md) |
 | `DR-20261216-A1C3` (2026-12-16) | `A` · 96% | 97% (56/58 code/API) | [PhysProof Corpus-Wide Module & Dossier Audit, 9-Pillar GUT-PCI Unification, `TauCeti` Upstream & 54-Cone Swarm Investigation](research/DR-20261216-A1C3_corpus_module_unification_audit.md) |
 | 2026-12-15 | Synthesis · `PP-0210..0211` | 55 Thms · `39.8 KiB` `CIC_0` Wasm | [Clean-Room Synthesis of Cell-Probe Lower Bounds, Space-Bounded Landauer Thermodynamics, Entropy Reservoirs & Parametric Honesty Gates (`DR-20261215-97B8`)](research/2026-12-15_dr_97b8_cell_probe_thermo_synthesis.md) |
 | `DR-20261215-97B8` (2026-12-15) | `A` · 96% | 100% (34/34) | [arXiv:2612.15100 Dynamic Dictionaries & Lean 4 Clean-Room Synthesis Across the PhysProof Stack](research/DR-20261215-97B8_arxiv_2612_15100_dynamic_dictionaries_physproof.md) |

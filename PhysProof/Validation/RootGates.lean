@@ -257,7 +257,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene in PhysProof
 
 /--
-error: -- Found 7 errors in 66479 declarations (plus 55755 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 7 errors in 66399 declarations (plus 55843 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -332,6 +332,8 @@ assert_pure_kernel PhysProof.Constructive.wilsonAction_classical_limit
 assert_pure_kernel PhysProof.Constructive.wilsonAction_classical_limit_su2_nonvacuous
 
 assert_axiom_retired "PhysProof.Pregeometry.IsPerfectHaPPY.placeholder"
+assert_axiom_retired "PhysProof.QuantumDarwinism.strong_qd_implies_approx_sbs"
+assert_axiom_retired "PhysProof.ConstructorTheory.ConstructorRetainsAbility.placeholder"
 assert_pure_kernel PhysProof.CyclicUniverse.psi_periodic
 assert_pure_kernel PhysProof.CyclicUniverse.no_period_of_irrational
 assert_pure_kernel PhysProof.RiemannHypothesis.berryKeating_dilation_essentiallySelfAdjoint

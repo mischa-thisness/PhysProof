@@ -180,49 +180,49 @@ example :
 theorem crisisInValuesMirrorsFoundations_exhibit :
     classifyTaoClaim .crisisInValuesMirrorsFoundations = .partialAnalogy := rfl
 
-theorem capabilityConjectureIsAFamily_exhibit :
+example :
     classifyTaoClaim .capabilityConjectureIsAFamily = .provenInHouse := rfl
 
-theorem analysisIsOrthogonalToCapability_exhibit :
+example :
     classifyTaoClaim .analysisIsOrthogonalToCapability = .provenInHouse := rfl
 
-theorem goalsWereCorrelatedThenDiverge_exhibit :
+example :
     classifyTaoClaim .goalsWereCorrelatedThenDiverge = .provenInHouse := rfl
 
-theorem goodhartAppliesToProofMetrics_exhibit :
+example :
     classifyTaoClaim .goodhartAppliesToProofMetrics = .provenInHouse := rfl
 
-theorem problemSolvingIsAFlowNetwork_exhibit :
+example :
     classifyTaoClaim .problemSolvingIsAFlowNetwork = .provenInHouse := rfl
 
-theorem accelerationSaturatesAtTheBottleneck_exhibit :
+example :
     classifyTaoClaim .accelerationSaturatesAtTheBottleneck = .provenInHouse := rfl
 
-theorem backlogsAccumulateAtOverfedStages_exhibit :
+example :
     classifyTaoClaim .backlogsAccumulateAtOverfedStages = .provenInHouse := rfl
 
-theorem scarcityToAbundanceIsARegimeChange_exhibit :
+example :
     classifyTaoClaim .scarcityToAbundanceIsARegimeChange = .provenInHouse := rfl
 
-theorem aiExpositionInvertsEmphasis_exhibit :
+example :
     classifyTaoClaim .aiExpositionInvertsEmphasis = .empiricallyAnchored := rfl
 
-theorem frictionIsInformationNotNoise_exhibit :
+example :
     classifyTaoClaim .frictionIsInformationNotNoise = .provenInHouse := rfl
 
-theorem verificationCanOutrunUnderstanding_exhibit :
+example :
     classifyTaoClaim .verificationCanOutrunUnderstanding = .selfApplied := rfl
 
-theorem digestionIsUnderweightedVsGeneration_exhibit :
+example :
     classifyTaoClaim .digestionIsUnderweightedVsGeneration = .selfApplied := rfl
 
-theorem communityAcceptanceIsExternal_exhibit :
+example :
     classifyTaoClaim .communityAcceptanceIsExternal = .permanentGap := rfl
 
-theorem expertTalkGateIsTheRightRule_exhibit :
+example :
     classifyTaoClaim .expertTalkGateIsTheRightRule = .permanentGap := rfl
 
-theorem valuesMustBeCodified_exhibit :
+example :
     classifyTaoClaim .valuesMustBeCodified = .permanentGap := rfl
 
 def allTaoClaims : List TaoClaim :=

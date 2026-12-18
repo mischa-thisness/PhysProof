@@ -27,18 +27,15 @@ structure InformationMedium (S : Type*) where
 def classicalMedium (S : Type*) [Fintype S] [DecidableEq S] :
     InformationMedium S where
   attributes := {A : Set S | A.Nonempty}
-  distinguishable := fun _A _B hA hB _ =>
+  distinguishable := fun _A _B _hA _hB _ =>
     ⟨⟨Set.univ, Set.univ⟩,
-      ⟨⟨id, fun _ _ => Set.mem_univ _,
-        ConstructorRetainsAbility.placeholder _ _⟩, trivial⟩⟩
+      ⟨PUnit, ⟨Constructor.ofAutonomous _ id (fun _ _ => Set.mem_univ _)⟩⟩⟩
   permutable := fun _A _B _hA hB => by
     obtain ⟨b, hb⟩ := hB
-    exact ⟨⟨fun _ => b, fun _ _ => hb,
-      ConstructorRetainsAbility.placeholder _ _⟩, trivial⟩
-  copyable := fun _A hA =>
-    ⟨⟨Set.univ, Set.univ⟩, ⟨⟨fun p => (p.1, p.1),
-      fun _ _ => Set.mem_univ _,
-      ConstructorRetainsAbility.placeholder _ _⟩, trivial⟩⟩
+    exact ⟨PUnit, ⟨Constructor.ofAutonomous _ (fun _ => b) (fun _ _ => hb)⟩⟩
+  copyable := fun _A _hA =>
+    ⟨⟨Set.univ, Set.univ⟩,
+      ⟨PUnit, ⟨Constructor.ofAutonomous _ (fun p => (p.1, p.1)) (fun _ _ => Set.mem_univ _)⟩⟩⟩
 
 theorem information_medium_classical_copyable (S : Type*) [Fintype S] [DecidableEq S] :
     ∀ A : Attribute S, A ∈ (classicalMedium S).attributes →
@@ -57,8 +54,7 @@ theorem quantum_no_cloning_from_constructors :
   refine ⟨ℂ, inferInstance, inferInstance, ⟨1, one_ne_zero⟩, ?_, ?_⟩
   · intro A B _hA hB
     obtain ⟨b, hb⟩ := hB
-    exact ⟨⟨fun _ => b, fun _ _ => hb,
-      ConstructorRetainsAbility.placeholder _ _⟩, trivial⟩
+    exact ⟨PUnit, ⟨Constructor.ofAutonomous _ (fun _ => b) (fun _ _ => hb)⟩⟩
   · intro ⟨f, hclone, hinner⟩
     have h := hinner 1 1
     simp [hclone] at h

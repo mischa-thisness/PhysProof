@@ -73,6 +73,14 @@ theorem Measurement.consistentWith_mono {m : Measurement} {B1 B2 : Set ℝ}
 noncomputable def Measurement.disjointFrom (m₁ m₂ : Measurement) : Prop :=
   Disjoint m₁.interval m₂.interval
 
+noncomputable def Measurement.dimensionallyDisjointFrom (m₁ m₂ : Measurement) : Prop :=
+  m₁.dimension = m₂.dimension ∧ Disjoint m₁.interval m₂.interval
+
+theorem Measurement.dimensionallyDisjointFrom_of_disjointFrom (m₁ m₂ : Measurement)
+    (hdim : m₁.dimension = m₂.dimension) (hd : m₁.disjointFrom m₂) :
+    m₁.dimensionallyDisjointFrom m₂ :=
+  ⟨hdim, hd⟩
+
 theorem Measurement.disjointFrom_of_upper_lt_lower (m₁ m₂ : Measurement)
     (h : (m₁.value : ℝ) + m₁.uncertainty < (m₂.value : ℝ) - m₂.uncertainty) :
     m₁.disjointFrom m₂ := by

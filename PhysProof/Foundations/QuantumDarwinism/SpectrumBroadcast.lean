@@ -106,10 +106,6 @@ theorem sbs_characterization
         ((sbs.env_states i k).op.comp (sbs.env_states j k).op) = 0 := by
   exact sbs.orthogonal_supports
 
-opaque StrongQDImpliesApproxSBS : Prop
-
-axiom strong_qd_implies_approx_sbs : StrongQDImpliesApproxSBS
-
 theorem sbs_born_probabilities {d N : ℕ}
     (H_S : Type*) (H_E : Fin N → Type*)
     [NormedAddCommGroup H_S] [InnerProductSpace ℂ H_S] [FiniteDimensional ℂ H_S]
@@ -124,7 +120,6 @@ end QuantumDarwinism
 end PhysProof
 
 namespace PhysProof
-assert_no_sorry QuantumDarwinism.strong_qd_implies_approx_sbs
 assert_no_sorry QuantumDarwinism.quantumDiscord
 assert_no_sorry QuantumDarwinism.quantumDiscord_nonneg
 assert_no_sorry QuantumDarwinism.measOutcomeProb_nonneg

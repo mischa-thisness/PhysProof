@@ -7,10 +7,10 @@ set_option linter.style.longLine false
 namespace PhysProof
 
 def planck_length_codata : Measurement where
-  experimentName := "Planck length l_p"
-  source := "CODATA 2018, Tiesinga et al."
-  doi := "10.1103/RevModPhys.93.025010"
-  year := 2018
+  experimentName := "Planck length l_p (CODATA 2022)"
+  source := "Mohr, Newell, Taylor & Tiesinga (CODATA 2022), Rev. Mod. Phys. 97, 025002 (2025)"
+  doi := "10.1103/RevModPhys.97.025002"
+  year := 2025
   value := 1616255
   uncertainty := 18
   uncertainty_nonneg := by norm_num

@@ -1,8 +1,7 @@
 import PhysProof.Foundations.Complexity.CellProbeCleanRoom0
 import PhysProof.Foundations.InformationThermodynamics.LandauerErasure
 import PhysProof.Foundations.InformationThermodynamics.LandauerSiliconBridge
-import PhysProof.Wheeler.Reversibility
-import PhysProof.Wheeler.InformationReduction
+import PhysProof.Foundations.ItFromBit.WheelerCatalogue
 import PhysProof.Foundations.QuantumCrypto.TwoUniversalHash
 import PhysProof.Foundations.QuantumCrypto.ClassicalLHL
 import PhysProof.Foundations.Complexity.PhysicalSearchBudget

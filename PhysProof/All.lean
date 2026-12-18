@@ -190,6 +190,7 @@ import PhysProof.Analysis.ModularTheory.CanonicalGraph
 import PhysProof.Analysis.ModularTheory.CanonicalPolar
 import PhysProof.Analysis.ModularTheory.CanonicalTomita
 import PhysProof.Analysis.ModularTheory.Commutant
+import PhysProof.Analysis.ModularTheory.CrossedProductEntropyBridge
 import PhysProof.Analysis.ModularTheory.ErgodicAverages
 import PhysProof.Analysis.ModularTheory.FiniteMoments
 import PhysProof.Analysis.ModularTheory.FourierKernels
@@ -309,6 +310,7 @@ import PhysProof.Computable.HydrogenSpectrum
 import PhysProof.Foundations.AlgorithmicInfo.AlgorithmicProbability
 import PhysProof.Foundations.AlgorithmicInfo.BusyBeaver
 import PhysProof.Foundations.AlgorithmicInfo.BusyBeaverHardwareBridge
+import PhysProof.Foundations.AlgorithmicInfo.CanonicalKPlain
 import PhysProof.Foundations.AlgorithmicInfo.KolmogorovComplexity
 import PhysProof.Foundations.AlgorithmicInfo.KolmogorovUncomputable
 import PhysProof.Foundations.Awareness.A4Invariance
@@ -446,6 +448,7 @@ import PhysProof.Foundations.InformationTheory.CuriosityRewards
 import PhysProof.Foundations.InformationTheory.JointDistribution
 import PhysProof.Foundations.InformationTheory.LossUniqueness
 import PhysProof.Foundations.InformationTheory.PrequentialProgress
+import PhysProof.Foundations.InformationTheory.ProbBridge
 import PhysProof.Foundations.InformationTheory.ShannonEntropy
 import PhysProof.Foundations.InformationTheory.SourceCoding
 import PhysProof.Foundations.InformationTheory.SourceCodingItsCryptoBridge
@@ -461,6 +464,7 @@ import PhysProof.Foundations.InformationThermodynamics.SolarComputeSubstrate
 import PhysProof.Foundations.InformationThermodynamics.SpaceBoundedCellProbeThermo
 import PhysProof.Foundations.InformationThermodynamics.ThermoTriangle
 import PhysProof.Foundations.InformationThermodynamics.UltimateLaptop
+import PhysProof.Foundations.InformationThermodynamics.WassersteinLandauerBridge
 import PhysProof.Foundations.Interpretability.ClockRepresentation
 import PhysProof.Foundations.Interpretability.FuelBoundedAgreeBF
 import PhysProof.Foundations.Interpretability.HiddenSymmetry
@@ -490,6 +494,7 @@ import PhysProof.Foundations.ItFromBit.PinnedComputation
 import PhysProof.Foundations.ItFromBit.RegisterMachine
 import PhysProof.Foundations.ItFromBit.ShortGapDetector
 import PhysProof.Foundations.ItFromBit.TuringComplete
+import PhysProof.Foundations.ItFromBit.WheelerCatalogue
 import PhysProof.Foundations.Metatheory.AwarenessRevElephantBridge
 import PhysProof.Foundations.Metatheory.ChiangTest
 import PhysProof.Foundations.Metatheory.CommonModelCompiled
@@ -514,6 +519,7 @@ import PhysProof.Foundations.Metatheory.TheoPhysEvalGemini
 import PhysProof.Foundations.Metatheory.TheoremIsoHash
 import PhysProof.Foundations.Metatheory.VExpr
 import PhysProof.Foundations.PhysicalConstants
+import PhysProof.Foundations.PhysicalConstantsSI
 import PhysProof.Foundations.Pregeometry.BenincasaDowkerAction
 import PhysProof.Foundations.Pregeometry.CausalDynamicalTriangulations
 import PhysProof.Foundations.Pregeometry.CausalSet
@@ -743,6 +749,7 @@ import PhysProof.Physics.GUT.YukawaFermionMasses
 import PhysProof.Physics.Gravity.KerrCauchyHorizon
 import PhysProof.Physics.Gravity.PhotonSphere
 import PhysProof.Physics.Gravity.SchwarzschildPPN
+import PhysProof.Physics.QFT.Axioms.AQFTDHRBridge
 import PhysProof.Physics.QFT.Axioms.CPTTheorem
 import PhysProof.Physics.QFT.Axioms.CausalComplementBridge
 import PhysProof.Physics.QFT.Axioms.CausalMixin
@@ -1267,6 +1274,7 @@ import PhysProof.Targets.NeuralVerification
 import PhysProof.Targets.PregeometryTarget
 import PhysProof.Targets.RiemannHypothesis
 import PhysProof.Targets.SpectralGapHierarchy
+import PhysProof.Targets.SpectralGapTilingBridge
 import PhysProof.Targets.SpectralGapUndecidability
 import PhysProof.Targets.TheoryCerts.Contract
 import PhysProof.Targets.TheoryCerts.Mvw2Pilot.Cert
@@ -1517,6 +1525,7 @@ import PhysProof.Validation.CondensedMatter.JosephsonTest
 import PhysProof.Validation.CondensedMatter.SuperconductorTest
 import PhysProof.Validation.CondensedMatter.ThermalPartitionBridge
 import PhysProof.Validation.Consistency
+import PhysProof.Validation.CosmologyComplexityEmpiricalLadderTest
 import PhysProof.Validation.CosmologyGravity.BBNDeuteriumTest
 import PhysProof.Validation.CosmologyGravity.BlackHoleShadowTest
 import PhysProof.Validation.CosmologyGravity.BlackHoleTest
@@ -1652,6 +1661,7 @@ import PhysProof.Validation.QuantumInfo.SorkinThreeSlitTest
 import PhysProof.Validation.QuantumInfo.SuperDenseCodingTest
 import PhysProof.Validation.QuantumInfo.SuperdenseCapacityTest
 import PhysProof.Validation.QuantumInfo.TeleportationTest
+import PhysProof.Validation.QuantumInfoEmpiricalLadderTest
 import PhysProof.Validation.QuantumInfoParityGate
 import PhysProof.Validation.QuantumSpeedLimitDatumTest
 import PhysProof.Validation.QuantumSpeedLimitTest
@@ -1660,6 +1670,7 @@ import PhysProof.Validation.RawData.BellBridge
 import PhysProof.Validation.RawData.CmsDimuonBMinusLCert
 import PhysProof.Validation.RawData.CosmologyLDLCert
 import PhysProof.Validation.RawData.E4DischargeCore
+import PhysProof.Validation.RawData.LandauerRawBridge
 import PhysProof.Validation.RawData.LandauerRawTrajectoryCert
 import PhysProof.Validation.RawData.LvkKerrAreaCert
 import PhysProof.Validation.RawData.MicroKernel
@@ -1670,6 +1681,7 @@ import PhysProof.Validation.RawData.RawDataDischarge
 import PhysProof.Validation.RawData.StorzSuperconductingBellCert
 import PhysProof.Validation.SATHardnessTest
 import PhysProof.Validation.SATPopperCellBinomial
+import PhysProof.Validation.SiliconThermoEmpiricalLadderTest
 import PhysProof.Validation.SolarComputeTest
 import PhysProof.Validation.StacksLabelFidelityTest
 import PhysProof.Validation.TagRegistry
@@ -1685,13 +1697,5 @@ import PhysProof.Validation.TheoPhysEvalGeminiTest
 import PhysProof.Validation.UltimateLaptopTest
 import PhysProof.Validation.Unified
 import PhysProof.Validation.VericodingTest
-import PhysProof.Wheeler.Architecture
-import PhysProof.Wheeler.Basic
-import PhysProof.Wheeler.Catalogue
-import PhysProof.Wheeler.Discreteness
-import PhysProof.Wheeler.InformationReduction
-import PhysProof.Wheeler.Reversibility
-import PhysProof.Wheeler.Simulation
-import PhysProof.Wheeler.Thermodynamics
 
 /-! PhysProof Module Index — Complete alphabetical import manifest of all PhysProof Lean modules. -/

@@ -17,7 +17,7 @@ def lamb_shift_2s_2p : Measurement where
   value := 1057845 / 1000
   uncertainty := 9 / 1000
   uncertainty_nonneg := by norm_num
-  dimension := Dimension.energy
+  dimension := Dimension.frequency
 
 def lamb_shift_qed_prediction : Measurement where
   experimentName := "Lamb shift QED prediction (Eides et al. 2001)"
@@ -27,7 +27,7 @@ def lamb_shift_qed_prediction : Measurement where
   value := 1057833 / 1000
   uncertainty := 4 / 1000
   uncertainty_nonneg := by norm_num
-  dimension := Dimension.energy
+  dimension := Dimension.frequency
 
 theorem lamb_shift_positive :
     (0 : ℝ) < (lamb_shift_2s_2p.value : ℝ) - lamb_shift_2s_2p.uncertainty := by

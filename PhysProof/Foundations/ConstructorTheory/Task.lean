@@ -8,6 +8,8 @@ namespace PhysProof
 
 namespace ConstructorTheory
 
+universe u
+
 abbrev Attribute (S : Type*) := Set S
 
 variable {S : Type*}
@@ -39,21 +41,42 @@ theorem task_compose_id_right {S : Type*} (T : Task S) (A : Attribute S) :
     Task.compose T (Task.id A) = { input := T.input, output := A } := by
   rfl
 
-opaque ConstructorRetainsAbility
-    {S : Type*} (_transform : S → S) (_input : Set S) : Prop
-
-axiom ConstructorRetainsAbility.placeholder
-    {S : Type*} (transform : S → S) (input : Set S) :
-    ConstructorRetainsAbility transform input
-
 @[nolint vacuousDecl]
-structure Constructor {S : Type*} (task : Task S) where
-  transform : S → S
-  maps_correctly : ∀ s ∈ task.input, transform s ∈ task.output
-  retains_ability : ConstructorRetainsAbility transform task.input
+structure Constructor {S : Type u} (task : Task S) (C : Type u := PUnit) where
+  validCatalyst : Set C
+  catalyst_nonempty : validCatalyst.Nonempty
+  interact : C × S → C × S
+  maps_correctly : ∀ c ∈ validCatalyst, ∀ s ∈ task.input, (interact (c, s)).2 ∈ task.output
+  retains_ability : ∀ c ∈ validCatalyst, ∀ s ∈ task.input, (interact (c, s)).1 ∈ validCatalyst
 
-def Task.IsPossible {S : Type*} (task : Task S) : Prop :=
-  ∃ _ : Constructor task, True
+def Constructor.ofAutonomous {S : Type u} (task : Task S)
+    (f : S → S) (hf : ∀ s ∈ task.input, f s ∈ task.output) : Constructor task PUnit where
+  validCatalyst := Set.univ
+  catalyst_nonempty := ⟨PUnit.unit, Set.mem_univ _⟩
+  interact := fun cs => (cs.1, f cs.2)
+  maps_correctly := fun _ _ s hs => hf s hs
+  retains_ability := fun _ _ _ _ => Set.mem_univ _
+
+theorem constructor_retains_across_cycles {S : Type u} {C : Type u} {task : Task S}
+    (K : Constructor task C) (inputs : List S) (c : C)
+    (hinputs : ∀ s ∈ inputs, s ∈ task.input) (hc : c ∈ K.validCatalyst) :
+    (inputs.foldl (fun cAcc s => (K.interact (cAcc, s)).1) c) ∈ K.validCatalyst :=
+  match inputs, hinputs with
+  | [], _ => hc
+  | s :: rest, hinputs =>
+      constructor_retains_across_cycles K rest (K.interact (c, s)).1
+        (fun x hx => hinputs x (List.mem_cons_of_mem s hx))
+        (K.retains_ability c hc s (hinputs s List.mem_cons_self))
+
+theorem oneShotConsumable_not_retains :
+    ¬ (∀ c ∈ ({true} : Set Bool), ∀ s ∈ (Set.univ : Set Bool),
+        ((false, !s) : Bool × Bool).1 ∈ ({true} : Set Bool)) := by
+  intro h
+  have hbad : false = true := h true rfl true trivial
+  cases hbad
+
+def Task.IsPossible {S : Type u} (task : Task S) : Prop :=
+  ∃ C : Type u, Nonempty (Constructor task C)
 
 def Task.IsImpossible {S : Type*} (task : Task S) : Prop :=
   ¬ task.IsPossible
