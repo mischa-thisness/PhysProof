@@ -31,7 +31,7 @@ Automation (`--stamp-trust`) **never** edits or relaxes this block. Any breach f
 <!-- BEGIN TRUST-PINS -->
 | Pin Key | Value | Primary Source |
 | :--- | :--- | :--- |
-| `pinned_sha` | `1eec357a015a3d1488037c19d56d67a0f565a2c0` | `PhysProof` `HEAD` |
+| `pinned_sha` | `3334a104ad0daf466861fda7e7f7a6ba6343e4b9` | `PhysProof` `HEAD` |
 | `toolchain` | `leanprover/lean4:v4.37.0` | `lean-toolchain` |
 | `mathlib_rev` | `b19a33db3379b26e9dd8e640ee93c4f0548fca0a` | `lake-manifest.json` |
 | `lean_files` | `1778` | `check_lean_hygiene.py` lexer scan |
