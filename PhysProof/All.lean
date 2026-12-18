@@ -1280,7 +1280,10 @@ import PhysProof.Targets.NeuralControl.KernelReplay.AlphaCrown
 import PhysProof.Targets.NeuralControl.KernelReplay.CartPole4DCert
 import PhysProof.Targets.NeuralControl.KernelReplay.CertTree
 import PhysProof.Targets.NeuralControl.KernelReplay.Dyadic
+import PhysProof.Targets.NeuralControl.KernelReplay.Lindblad2QCert
 import PhysProof.Targets.NeuralControl.KernelReplay.MLP
+import PhysProof.Targets.NeuralControl.KernelReplay.Quadrotor6DCert
+import PhysProof.Targets.NeuralControl.KernelReplay.Symplectic4DCert
 import PhysProof.Targets.NeuralControl.RealBridge
 import PhysProof.Targets.NeuralControl.SDPCrown.EllipsoidTheory
 import PhysProof.Targets.NeuralControl.SDPCrown.KernelWitness
@@ -1744,4 +1747,4 @@ import PhysProof.Wheeler.Reversibility
 import PhysProof.Wheeler.Simulation
 import PhysProof.Wheeler.Thermodynamics
 
-/-! Sorted barrel importing every module of the PhysProof library. -/
+/-! PhysProof Module Index — Complete alphabetical import manifest of all PhysProof Lean modules. -/

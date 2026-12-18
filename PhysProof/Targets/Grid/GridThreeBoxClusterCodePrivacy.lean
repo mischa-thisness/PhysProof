@@ -1,6 +1,6 @@
 import PhysProof.Targets.Grid.GridThreeBoxClusterCoherentRegionClassification
 
-/-! Exact regional privacy of the fixed two-dimensional cluster span — For every complex linear combination of the actual coherent plus/minus vectors. -/
+/-! Exact regional privacy of the fixed two-dimensional cluster span — Establishes that for every complex linear combination of the actual coherent plus/minus vectors. -/
 
 noncomputable section
 open scoped BigOperators ComplexOrder Matrix

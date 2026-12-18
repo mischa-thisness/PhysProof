@@ -1,6 +1,6 @@
 import PhysProof.Analysis.UnboundedOperator.UnboundedMultiplicationOnL2
 
-/-! Closes the hard half M_φ† ≤ M_conj(φ) of the adjoint characterisation. -/
+/-! Unbounded Multiplication Self Adjoint — Closes the hard half M_φ† ≤ M_conj(φ) of the adjoint characterisation. -/
 
 open MeasureTheory
 open scoped ENNReal InnerProductSpace

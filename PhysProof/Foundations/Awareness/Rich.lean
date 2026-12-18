@@ -8,7 +8,7 @@ import PhysProof.Foundations.Awareness.RichBenchmark
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! (`A1Rich`/`A2Rich`/`A3Rich`/`EmpiricallyAnchoredInterval`) into `IsAwareRich`, proves it for the BF-witnessed system. -/
+/-! Rich — (`A1Rich`/`A2Rich`/`A3Rich`/`EmpiricallyAnchoredInterval`) into `IsAwareRich`, proves it for the BF-witnessed system. -/
 
 set_option linter.style.longLine false
 

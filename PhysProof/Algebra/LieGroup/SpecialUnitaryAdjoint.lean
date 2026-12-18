@@ -6,7 +6,7 @@ import Mathlib.RepresentationTheory.Basic
 import PhysProof.Algebra.LieGroup.MatrixLieGroup
 import PhysProof.Util.AssertPureKernel
 
-/-! The adjoint representation of SU(n) on su(n) — For `g` in the in-house special unitary group `SpecialUnitaryGroup n` and `X` in the in-house Lie algebra. -/
+/-! The adjoint representation of SU(n) on su(n) — Establishes that for `g` in the in-house special unitary group `SpecialUnitaryGroup n` and `X` in the in-house Lie algebra. -/
 
 noncomputable section
 

@@ -1,7 +1,7 @@
 import PhysProof.Targets.Grid.GridThreeBoxClusterCodePrivacy
 import PhysProof.Targets.Grid.GridThreeBoxClusterRegionClassification
 
-/-! The two ordered partial traces of the actual coherent cross terms vanish exactly when the region does not contain F, G and at least one of H or K. -/
+/-! Grid Three Box Cluster Phase Loss — The two ordered partial traces of the actual coherent cross terms vanish exactly when the region does not contain F, G and at least one of H or K. -/
 
 noncomputable section
 open scoped BigOperators ComplexOrder Matrix

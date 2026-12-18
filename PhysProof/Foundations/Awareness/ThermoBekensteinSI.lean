@@ -4,7 +4,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! `Thermo.lean` stores the Bekenstein capacity coefficient `2πc/(ħ ln 2)` as the rational lower bracket `bekensteinCoef_lb_bits_per_kg_m = 2.5 × 10⁴³` bit·kg⁻¹·m⁻¹. -/
+/-! Thermo Bekenstein SI — `Thermo.lean` stores the Bekenstein capacity coefficient `2πc/(ħ ln 2)` as the rational lower bracket `bekensteinCoef_lb_bits_per_kg_m = 2.5 × 10⁴³` bit·kg⁻¹·m⁻¹. -/
 
 set_option linter.style.longLine false
 

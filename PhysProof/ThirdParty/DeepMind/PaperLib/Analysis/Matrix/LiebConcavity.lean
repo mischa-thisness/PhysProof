@@ -21,7 +21,7 @@ import TauCeti.Analysis.Matrix.Kronecker
 import TauCeti.Analysis.Matrix.PosDef
 import TauCeti.Analysis.Matrix.Spectrum
 
-/-! Trace Exponential Convexity, Joint Convexity of Relative Entropy, and Lieb's Concavity Theorem. -/
+/-! Lieb Concavity — Trace Exponential Convexity, Joint Convexity of Relative Entropy, and Lieb's Concavity Theorem. -/
 
 public section
 

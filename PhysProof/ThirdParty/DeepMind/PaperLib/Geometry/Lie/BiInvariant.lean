@@ -23,7 +23,7 @@ import TauCeti.Geometry.Lie.InvariantVectorField.Commutation
 import TauCeti.Geometry.Manifold.Riemannian.LieGroup.AdjointInvariant
 import TauCeti.LinearAlgebra.BilinearForm.Isometry
 
-/-! Bi-Invariant Riemannian Geometry, Killing Curvature, and Unimodularity of Lie Groups — Let $G$ be a finite-dimensional smooth real Lie group with Lie algebra $\mathfrak{g} = T_1 G$. -/
+/-! Bi-Invariant Riemannian Geometry, Killing Curvature, and Unimodularity of Lie Groups — Formalizes the setting where let $G$ be a finite-dimensional smooth real Lie group with Lie algebra $\mathfrak{g} = T_1 G$. -/
 
 @[expose] public section
 

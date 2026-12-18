@@ -11,7 +11,7 @@ import Mathlib.Algebra.Order.Ring.Star
 import Mathlib.Analysis.VonNeumannAlgebra.Basic
 import Mathlib.Analysis.CStarAlgebra.Module.Constructions
 
-/-! Resolvents of the half-exponential and the closed Tomita graph. -/
+/-! Tomita Resolvent — Resolvents of the half-exponential and the closed Tomita graph. -/
 
 namespace PhysProof.ModularTheory
 

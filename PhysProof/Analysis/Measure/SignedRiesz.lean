@@ -13,7 +13,7 @@ import Mathlib.Topology.Metrizable.Basic
 import Mathlib.Algebra.Order.Module.PositiveLinearMap
 import Mathlib.Util.AssertNoSorry
 
-/-! This file is the in-house build named in `PhysProof/Axioms/MathLibDebt.lean` as the retirement path for `multivariate_continuous_to_shallow_relu_uat_axiom. -/
+/-! Signed Riesz — This file is the in-house build named in `PhysProof/Axioms/MathLibDebt.lean` as the retirement path for multivariate_continuous_to_shallow_relu_uat_axiom. -/
 
 namespace PhysProof.SignedRiesz
 

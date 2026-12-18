@@ -1,7 +1,7 @@
 import PhysProof.Physics.Quantum.GridLocalityWitness
 import PhysProof.Physics.Quantum.GridBellGate
 
-/-! The actual Bell pair at opposite corners of a two-by-two grid has an orthogonal phase-flipped partner. -/
+/-! Grid Bell Gap Obstruction — The actual Bell pair at opposite corners of a two-by-two grid has an orthogonal phase-flipped partner. -/
 
 noncomputable section
 open scoped ComplexOrder

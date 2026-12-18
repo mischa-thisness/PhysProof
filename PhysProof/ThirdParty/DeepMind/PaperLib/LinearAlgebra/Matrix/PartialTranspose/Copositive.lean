@@ -11,7 +11,7 @@ module
 public import PhysProof.ThirdParty.DeepMind.PaperLib.LinearAlgebra.Matrix.PartialTranspose.Basic
 import PhysProof.ThirdParty.DeepMind.PaperLib.LinearAlgebra.Matrix.DiagDominant
 
-/-! Block Amplifications, Copositive and Completely PPT Maps, Choi's Criterion, and Trace Shifts. -/
+/-! Copositive — Block Amplifications, Copositive and Completely PPT Maps, Choi's Criterion, and Trace Shifts. -/
 
 public section
 

@@ -13,7 +13,7 @@ public import Mathlib.Analysis.Matrix.Order
 public import Mathlib.Data.Matrix.Composition
 public import TauCeti.LinearAlgebra.Matrix.Trace.Partial
 
-/-! Partial Transposes, Positive Partial Transpose Matrices, and Choi's Partial-Trace Inequalities. -/
+/-! Basic — Partial Transposes, Positive Partial Transpose Matrices, and Choi's Partial-Trace Inequalities. -/
 
 public section
 

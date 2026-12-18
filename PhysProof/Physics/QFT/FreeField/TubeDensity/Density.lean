@@ -5,7 +5,7 @@ import PhysProof.Physics.QFT.FreeField.TubeDensity.Lerch
 import PhysProof.Physics.QFT.FreeField.TubeDensity.ExpMoments
 import PhysProof.Physics.QFT.FreeField.TubeDensity.Pieces
 
-/-! Real-linear density of the tube's one-particle vectors (`oneParticleTubeDensity`), from the Gaussian transmutation law (`Transmutation`), Gaussian decay (`GaussianDecay`). -/
+/-! Density — Real-linear density of the tube's one-particle vectors (`oneParticleTubeDensity`), from the Gaussian transmutation law (`Transmutation`), Gaussian decay (`GaussianDecay`). -/
 
 noncomputable section
 open MeasureTheory Set Filter

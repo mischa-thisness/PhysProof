@@ -16,7 +16,7 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import TauCeti.Analysis.Normed.Algebra.MatrixExponential
 import TauCeti.Analysis.SpecialFunctions.Gaussian.Concentration
 
-/-! Limits of KMS States and Strongly Converging $C^*$-Dynamics — This module develops stability of KMS states under simultaneous strong convergence of. -/
+/-! Limits of KMS States and Strongly Converging $C^*$-Dynamics — This module develops stability of KMS states under simultaneous strong convergence. -/
 
 public section
 

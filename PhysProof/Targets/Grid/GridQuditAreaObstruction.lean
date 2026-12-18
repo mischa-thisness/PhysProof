@@ -2,7 +2,7 @@ import PhysProof.Targets.Grid.GridHalfCut
 import PhysProof.Targets.GridIsoperimetry
 import PhysProof.Physics.Quantum.GridMaximalCut
 
-/-! Fixed local dimension does not force an all-state area law — For every positive on-site dimension `q`, the balanced maximal state on a `2n × 2n` grid attains entropy. -/
+/-! Fixed local dimension does not force an all-state area law — Establishes that for every positive on-site dimension `q`, the balanced maximal state on a `2n × 2n` grid attains entropy. -/
 
 noncomputable section
 namespace PhysProof.GridAreaLaw

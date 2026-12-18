@@ -4,7 +4,7 @@ import Mathlib.Combinatorics.SimpleGraph.Metric
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! claude-wilson-lattice-separation-2026-10-16. The cyclic distance on ZMod L and the sup (ℓ∞) site distance on the periodic lattice Site d L, to be a pseudometric. -/
+/-! Wilson Lattice Separation — claude-wilson-lattice-separation-2026-10-16. The cyclic distance on ZMod L and the sup (ℓ∞) site distance on the periodic lattice Site d L, to be a pseudometric. -/
 
 noncomputable section
 

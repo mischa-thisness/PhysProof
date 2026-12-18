@@ -7,7 +7,7 @@ import Mathlib.Topology.Algebra.Module.ClosedSubmodule
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! `WilsonTemporalTransfer` builds the one-step slice transfer operator `T_β = temporalTransfer N ds L hβ` (`0 ≤ β`) on complex `L²` of the spatial `SU(N)` links of the periodic. -/
+/-! Wilson Temporal Gauge Covariance — `WilsonTemporalTransfer` builds the one-step slice transfer operator `T_β = temporalTransfer N ds L hβ` (`0 ≤ β`) on complex `L²` of the spatial `SU(N)` links of the periodic. -/
 
 noncomputable section
 

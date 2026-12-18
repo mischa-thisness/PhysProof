@@ -3,7 +3,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 import PhysProof.Validation.CosmologyGravity.HulseTaylorPetersMathews
 import PhysProof.Util.AssertPureKernel
 
-/-! `HulseTaylorPetersMathews` transcribes the eccentricity enhancement `f(e) = (1 + 73/24 e² + 37/96 e⁴) / (1 − e²)^(7/2)` and the period derivative. -/
+/-! Peters Mathews Orbit Average — `HulseTaylorPetersMathews` transcribes the eccentricity enhancement `f(e) = (1 + 73/24 e² + 37/96 e⁴) / (1 − e²)^(7/2)` and the period derivative. -/
 
 noncomputable section
 

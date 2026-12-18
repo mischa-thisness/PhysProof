@@ -3,7 +3,7 @@ import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 import PhysProof.Util.AssertPureKernel
 
-/-! A closed complex subspace invariant under every real-time spectral exponential is reducing: negative times provide the adjoint invariance. -/
+/-! Borel PVM Invariant Subspace — A closed complex subspace invariant under every real-time spectral exponential is reducing: negative times provide the adjoint invariance. -/
 
 noncomputable section
 namespace PhysProof.BorelPVMInvariantSubspace

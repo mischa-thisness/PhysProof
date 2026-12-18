@@ -10,7 +10,7 @@ import PhysProof.Analysis.ModularTheory.FourierKernels
 import Mathlib.MeasureTheory.Measure.Haar.Unique
 import Mathlib.Analysis.VonNeumannAlgebra.Basic
 
-/-! Strong spectral limits and orbit limits. -/
+/-! Strong Limits — Strong spectral limits and orbit limits. -/
 
 namespace PhysProof.ModularTheory
 

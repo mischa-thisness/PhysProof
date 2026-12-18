@@ -2,7 +2,7 @@ import PhysProof.Foundations.Complexity.CookLevin.MarkerEnvelope
 import PhysProof.Foundations.Complexity.CookLevin.BitTransfer
 import PhysProof.Foundations.Complexity.FiniteComposition
 
-/-! A total right-reading marker parser. -/
+/-! Marker Parser Machine — A total right-reading marker parser. -/
 
 namespace PhysProof.CookLevin.Machines.MarkerParserMachine
 open Turing

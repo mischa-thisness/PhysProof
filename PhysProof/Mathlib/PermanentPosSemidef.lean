@@ -6,7 +6,7 @@ import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Star.BigOperators
 import Mathlib.Algebra.Order.Star.Basic
 
-/-! Non-negativity of the permanent of a positive semidefinite matrix — For a `RCLike`-valued positive semidefinite matrix `A: Matrix n n 𝕜`. -/
+/-! Non-negativity of the permanent of a positive semidefinite matrix — Establishes that for a `RCLike`-valued positive semidefinite matrix `A: Matrix n n 𝕜`. -/
 
 open scoped ComplexOrder MatrixOrder
 open Equiv Finset Fintype

@@ -2,7 +2,7 @@ import PhysProof.Analysis.CStarAlgebra.FourExponentialDecomposition
 import PhysProof.Analysis.CStarAlgebra.StrongExponentialApproximation
 import PhysProof.Physics.QFT.FreeField.FreeScalarCompactSmearingApproximation
 
-/-! The input algebra is the actual norm-closed algebra for an arbitrary region. -/
+/-! Free Scalar Norm Controlled Approximation — The input algebra is the actual norm-closed algebra for an arbitrary region. -/
 
 noncomputable section
 open Set Filter NormedSpace

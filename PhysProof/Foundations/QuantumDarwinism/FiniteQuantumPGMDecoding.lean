@@ -1,6 +1,6 @@
 import PhysProof.Foundations.QuantumDarwinism.FiniteQuantumPOVMOrthogonalization
 
-/-! Singular-safe Pretty Good Measurement and Holevo-deficit decoding — Given any finite ensemble `(p, ρ)` with mean state `ρbar = ensembleMean p ρ`. -/
+/-! Singular-safe Pretty Good Measurement and Holevo-deficit decoding — Formalizes results given any finite ensemble `(p, ρ)` with mean state `ρbar = ensembleMean p ρ`. -/
 
 noncomputable section
 open scoped BigOperators RealInnerProductSpace Matrix ComplexOrder MatrixOrder Kronecker

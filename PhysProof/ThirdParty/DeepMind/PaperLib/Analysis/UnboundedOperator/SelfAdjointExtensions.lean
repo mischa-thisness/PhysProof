@@ -22,7 +22,7 @@ import Mathlib.Analysis.PSeries
 import TauCeti.Analysis.InnerProductSpace.LinearPMap.PairShift
 import TauCeti.Analysis.InnerProductSpace.LinearPMap.SelfAdjoint
 
-/-! Inverse Cayley Transform and Self-Adjoint Extensions of Symmetric Operators — This module constructs the inverse Cayley transform `LinearPMap.ofCayley` reconstructing an. -/
+/-! Inverse Cayley Transform and Self-Adjoint Extensions of Symmetric Operators — This module constructs the inverse Cayley transform `LinearPMap.ofCayley` reconstructing. -/
 
 public section
 

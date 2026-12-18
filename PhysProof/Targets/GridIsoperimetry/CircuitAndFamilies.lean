@@ -1,6 +1,6 @@
 import PhysProof.Targets.GridIsoperimetry.Core
 
-/-! First parallel arm shard of `PhysProof.Targets.GridIsoperimetry` (imports `Core` only): - Bounded-use edge-circuit linear area-law hierarchy (`2 D log q`). -/
+/-! Circuit And Families — First parallel arm shard of `PhysProof.Targets.GridIsoperimetry` (imports `Core` only): - Bounded-use edge-circuit linear area-law hierarchy (`2 D log q`). -/
 
 noncomputable section
 namespace PhysProof.GridAreaLaw

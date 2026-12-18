@@ -1,7 +1,7 @@
 import PhysProof.Physics.QFT.HKClustering.ZeroMomentumGeometry
 import Mathlib.MeasureTheory.Order.Group.Lattice
 
-/-! The vacuum of the zero-momentum model and its uniqueness under the whole cover. -/
+/-! Zero Momentum Vacuum — The vacuum of the zero-momentum model and its uniqueness under the whole cover. -/
 
 noncomputable section
 open MeasureTheory Set Filter Matrix

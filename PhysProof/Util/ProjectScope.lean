@@ -1,7 +1,7 @@
 import Lean.Environment
 import Lean.ProjFns
 
-/-! Project/vendored module scope, standard axioms, generated leaf names, and axiom matching. -/
+/-! Project Scope — Project/vendored module scope, standard axioms, generated leaf names, and axiom matching. -/
 
 namespace PhysProof.ProjectScope
 

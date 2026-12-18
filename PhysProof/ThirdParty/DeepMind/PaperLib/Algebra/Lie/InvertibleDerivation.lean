@@ -22,7 +22,7 @@ import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
 import TauCeti.Algebra.Lie.Derivation.BaseChange
 import TauCeti.Algebra.Lie.NilpotentExtension
 
-/-! Invertible Derivations, Jacobson's Nilpotency Theorem, and Symplectic Quadratic Lie Algebras. -/
+/-! Invertible Derivation — Invertible Derivations, Jacobson's Nilpotency Theorem, and Symplectic Quadratic Lie Algebras. -/
 
 public section
 

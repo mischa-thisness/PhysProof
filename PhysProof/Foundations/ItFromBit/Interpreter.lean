@@ -1,7 +1,7 @@
 import PhysProof.Foundations.ItFromBit.Brainfuck
 import PhysProof.Util.AssertPureKernel
 
-/-! Fuel-bounded BF interpreter with soundness proof: every interpreter step corresponds to a formal BFStep derivation. -/
+/-! Fuel-bounded BF interpreter with soundness proof — Every interpreter step corresponds to a formal BFStep derivation. -/
 
 namespace PhysProof
 

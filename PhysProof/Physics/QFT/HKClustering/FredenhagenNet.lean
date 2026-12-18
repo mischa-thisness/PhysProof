@@ -2,7 +2,7 @@ import PhysProof.Physics.QFT.HKClustering.FredenhagenFreeNet
 import PhysProof.Physics.QFT.HKClustering.FredenhagenBounded
 import PhysProof.Physics.QFT.HKClustering.FredenhagenControls
 
-/-! `HKTheory.spectralCondition` is only time invariance of the state, and the record has no Hilbert space. -/
+/-! Fredenhagen Net — `HKTheory.spectralCondition` is only time invariance of the state, and the record has no Hilbert space. -/
 
 noncomputable section
 open Set

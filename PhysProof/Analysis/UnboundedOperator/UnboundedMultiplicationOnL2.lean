@@ -2,7 +2,7 @@ import PhysProof.Analysis.UnboundedOperator.ContinuousMultiplicationOnL2
 import Mathlib.Analysis.InnerProductSpace.LinearPMap
 import Mathlib.Util.AssertNoSorry
 
-/-! The domain D_φ = { f ∈ L²(μ) | φ·f ∈ L² } of the maximal multiplication operator for a possibly unbounded measurable symbol. -/
+/-! Unbounded Multiplication On L2 — The domain D_φ = { f ∈ L²(μ) | φ·f ∈ L² } of the maximal multiplication operator for a possibly unbounded measurable symbol. -/
 
 open MeasureTheory
 open scoped ENNReal InnerProductSpace

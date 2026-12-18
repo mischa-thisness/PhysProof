@@ -2,7 +2,7 @@ import PhysProof.Physics.QFT.FreeField.FreeScalarFiniteTubeCovarianceReduction
 import PhysProof.Physics.QFT.FreeField.SegalSmearingStrongContinuity
 import PhysProof.Physics.QFT.FreeField.FreeScalarLocalityDecay
 
-/-! Reduction of the open premise of the free-scalar tube refutation (`TubeVacuumApproximation` in `FreeScalarFiniteTubeCovarianceReduction`) to its exact one-particle core. -/
+/-! Reduction — Reduction of the open premise of the free-scalar tube refutation (`TubeVacuumApproximation` in `FreeScalarFiniteTubeCovarianceReduction`) to its exact one-particle core. -/
 
 noncomputable section
 open Set Filter

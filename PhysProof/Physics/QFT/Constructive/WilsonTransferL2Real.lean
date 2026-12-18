@@ -4,7 +4,7 @@ import Mathlib.Topology.Order.Compact
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! This module rebuilds the integral operator of the raw glued Wilson weight. -/
+/-! Wilson Transfer L2 Real — This module rebuilds the integral operator of the raw glued Wilson weight. -/
 
 noncomputable section
 set_option maxRecDepth 10000

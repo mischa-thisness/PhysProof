@@ -25,7 +25,7 @@ import Mathlib.Topology.Separation.DisjointCover
 import PhysProof.Util.PhysTagAttribute
 import PhysProof.Linter
 
-/-! This module ports self-contained topological cover and basis refinement results from `AxiomMath/Stacks` (`StacksCore/Topology/*`) to Lean `v4.36.0-rc2` and registers them. -/
+/-! Stacks Core Cover — This module ports self-contained topological cover and basis refinement results from `AxiomMath/Stacks`. -/
 
 open Set
 

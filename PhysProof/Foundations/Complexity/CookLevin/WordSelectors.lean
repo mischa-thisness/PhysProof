@@ -2,7 +2,7 @@ import PhysProof.Foundations.Complexity.CookLevin.ContextClosure
 import PhysProof.Foundations.Complexity.CookLevin.MarkerParserMachine
 import PhysProof.Foundations.Complexity.CookLevin.FrameDecoderMachine
 
-/-! Small clean machines for dropping tags, reading tags, erasing words and projecting framed pairs. Their time bounds include consuming the discarded data. -/
+/-! Word Selectors — Small clean machines for dropping tags, reading tags, erasing words and projecting framed pairs. Their time bounds include consuming the discarded data. -/
 
 namespace PhysProof.CookLevin.Machines.WordSelectors
 open Turing

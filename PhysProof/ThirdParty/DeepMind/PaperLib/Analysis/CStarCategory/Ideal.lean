@@ -14,7 +14,7 @@ public import PhysProof.ThirdParty.DeepMind.PaperLib.Analysis.CStarCategory.Basi
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Range
 import Mathlib.Topology.ContinuousMap.StoneWeierstrass
 
-/-! Sub-$C^*$-Categories, $C^*$-Ideals, Relative Topologies, and Equivalence — This module develops sub-$C^*$-categories, two-sided $C^*$-ideals and their lattice and. -/
+/-! Sub-$C^*$-Categories, $C^*$-Ideals, Relative Topologies, and Equivalence — This module develops sub-$C^*$-categories, two-sided $C^*$-ideals and their lattice. -/
 
 @[expose] public section
 

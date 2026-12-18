@@ -14,7 +14,7 @@ import Mathlib.Analysis.InnerProductSpace.StarOrder
 import Mathlib.Algebra.Ring.IsFormallyReal
 import Mathlib.Analysis.CStarAlgebra.CStarMatrix
 
-/-! Positive operator kernels, matrix pairings, and norm bounds. -/
+/-! Positive Kernels — Positive operator kernels, matrix pairings, and norm bounds. -/
 
 set_option backward.isDefEq.respectTransparency false
 

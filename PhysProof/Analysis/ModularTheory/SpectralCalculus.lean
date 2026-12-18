@@ -12,7 +12,7 @@ import Mathlib.Analysis.CStarAlgebra.Module.Constructions
 import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
-/-! Unitary spectral characters, spectral support, and half-exponential bounds. -/
+/-! Spectral Calculus — Unitary spectral characters, spectral support, and half-exponential bounds. -/
 
 namespace PhysProof.ModularTheory
 

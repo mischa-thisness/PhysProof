@@ -1,7 +1,7 @@
 import PhysProof.Targets.GridIsoperimetry.Core
 import PhysProof.Physics.Quantum.GridEdgeBell
 
-/-! This module develops pure-kernel polynomial spectral filters, bipartite operator/state Schmidt rank predicates across `(A, Aᶜ)`. -/
+/-! Grid AGSP — This module develops pure-kernel polynomial spectral filters, bipartite operator/state Schmidt rank predicates across `(A, Aᶜ)`. -/
 
 set_option linter.style.longLine false
 

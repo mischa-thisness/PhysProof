@@ -1,7 +1,7 @@
 import PhysProof.Physics.QFT.FreeField.FreeScalarFiniteTubeCovarianceReduction
 import PhysProof.Physics.QFT.FreeField.FreeScalarTimeWidthClustering
 
-/-! Lens 3: the collar gap is FALSE for the free net at rates above `6 π m`. -/
+/-! Lens 3 — The collar gap is FALSE for the free net at rates above `6 π m`. -/
 
 noncomputable section
 open MeasureTheory Set Filter Metric

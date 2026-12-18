@@ -9,7 +9,7 @@ See NOTICE.md and LICENSES/Apache-2.0.txt.
 
 import PhysProof.Foundations.Complexity.CookLevin.MachinePrimitives
 
-/-! An actual unary TM2 adder runs in a+1 steps, preserves both suffixes, leaves the source delimiter, and resets its temporary register. -/
+/-! Unary Add — An actual unary TM2 adder runs in a+1 steps, preserves both suffixes, leaves the source delimiter, and resets its temporary register. -/
 
 namespace PhysProof.CookLevin.Machines
 namespace MachineUnaryAddAt

@@ -7,7 +7,7 @@ import PhysProof.Physics.GUT.StandardModelGroup
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Four Standard-Model predictions whose theory side is an exact derived point, tested against the sharpest data. -/
+/-! Charge And Unitarity Test — Four Standard-Model predictions whose theory side is an exact derived point, tested against the sharpest data. -/
 
 set_option linter.style.longLine false
 namespace PhysProof

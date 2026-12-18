@@ -9,7 +9,7 @@ import PhysProof.Linter
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Ehresmann connections as Lie-algebra-valued 1-forms on principal bundles. -/
+/-! Connection — Ehresmann connections as Lie-algebra-valued 1-forms on principal bundles. -/
 
 namespace PhysProof
 

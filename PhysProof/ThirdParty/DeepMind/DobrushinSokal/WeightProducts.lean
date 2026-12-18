@@ -27,7 +27,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Order
 import Mathlib.Topology.Algebra.InfiniteSum.Ring
 import Mathlib.Topology.Instances.ENNReal.Lemmas
 
-/-! Weight-Finiteness Equivalences and Dobrushin-Sokal Infinite Product Estimates — This module establishes the analytical properties of $r$-finite reference volumes and of the. -/
+/-! Weight-Finiteness Equivalences and Dobrushin-Sokal Infinite Product Estimates — This module establishes the analytical properties of $r$-finite reference volumes. -/
 
 public section
 

@@ -15,7 +15,7 @@ import PhysProof.Foundations.Complexity.QuantumEncoding
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Foundations.Complexity.PolyTime
 
-/-! The promise-QMA interface for the Heisenberg source. -/
+/-! QMA — The promise-QMA interface for the Heisenberg source. -/
 
 namespace PhysProof
 

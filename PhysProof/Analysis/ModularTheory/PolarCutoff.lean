@@ -9,7 +9,7 @@ See LICENSES/Apache-2.0.txt.
 import PhysProof.Analysis.ModularTheory.TomitaResolvent
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
 
-/-! Continuous functional calculus and bounded polar truncation in C*-algebras. -/
+/-! Polar Cutoff — Continuous functional calculus and bounded polar truncation in C. -/
 
 namespace PhysProof.ModularTheory
 

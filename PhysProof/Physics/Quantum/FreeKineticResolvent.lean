@@ -1,7 +1,7 @@
 import PhysProof.Physics.Quantum.KineticMultiplierCore
 import PhysProof.Analysis.UnboundedOperator.ConjugateBoundedRange
 
-/-! Positive real resolvents of free kinetic energy — For every positive `a`, the reciprocal of `a + 2 π² ‖p‖²` is bounded by `a⁻¹`. -/
+/-! Positive real resolvents of free kinetic energy — Establishes that for every positive `a`, the reciprocal of `a + 2 π² ‖p‖²` is bounded by `a⁻¹`. -/
 
 noncomputable section
 namespace PhysProof.HydrogenForm

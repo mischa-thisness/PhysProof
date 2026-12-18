@@ -28,7 +28,7 @@ import TauCeti.RepresentationTheory.Continuous.Schur
 import TauCeti.RepresentationTheory.Rep.DirectSum.Character
 import TauCeti.RepresentationTheory.SU2.Exhaustion
 
-/-! Spin Quantum Number Limitations for SU(2)-Invariant Perfect Tensors — This module formalizes Section 3 (`Chapters/Limitations_on_spin.tex`, Lemmas 3.1–3.3 and. -/
+/-! Spin Quantum Number Limitations for SU(2)-Invariant Perfect Tensors — This module formalizes Section 3. -/
 
 public section
 noncomputable section

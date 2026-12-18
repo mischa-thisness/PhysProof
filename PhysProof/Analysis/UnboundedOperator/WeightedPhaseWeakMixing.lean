@@ -2,7 +2,7 @@ import PhysProof.Analysis.UnboundedOperator.PhaseMultiplicationOnL2
 import Mathlib.Analysis.Fourier.RiemannLebesgueLemma
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
-/-! Weak decay of spatial phase multipliers — For an arbitrary measurable density, finite almost everywhere. -/
+/-! Weak decay of spatial phase multipliers — Establishes that for an arbitrary measurable density, finite almost everywhere. -/
 
 noncomputable section
 

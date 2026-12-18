@@ -1,7 +1,7 @@
 import PhysProof.Physics.Quantum.GridLocalExpectations
 import PhysProof.Targets.Grid.GridThreeBoxClusterGapObstruction
 
-/-! The two actual normalized orthogonal vectors have identical reduced matrices on every region of at most two sites, including separated pairs. -/
+/-! Grid Three Box Cluster Marginals — The two actual normalized orthogonal vectors have identical reduced matrices on every region of at most two sites, including separated pairs. -/
 
 noncomputable section
 open scoped BigOperators ComplexOrder

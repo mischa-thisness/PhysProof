@@ -19,7 +19,7 @@ public import TauCeti.Analysis.InnerProductSpace.LinearPMap.Resolvent
 
 import Mathlib.Analysis.Real.Cardinality
 
-/-! Point, Continuous, and Weyl Spectra of Unbounded Operators — This module develops the point spectrum, continuous spectrum, and Weyl spectrum (together with. -/
+/-! Point, Continuous, and Weyl Spectra of Unbounded Operators — This module develops the point spectrum, continuous spectrum, and Weyl spectrum. -/
 
 @[expose] public section
 

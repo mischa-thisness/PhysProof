@@ -1,6 +1,6 @@
 import PhysProof.Foundations.InformationThermodynamics.ThermoTriangle
 
-/-! The Sun viewed as a physical computational substrate, against the terrestrial biosphere. -/
+/-! Solar Compute Substrate — The Sun viewed as a physical computational substrate, against the terrestrial biosphere. -/
 
 set_option linter.style.longLine false
 

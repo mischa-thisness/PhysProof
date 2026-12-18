@@ -1,7 +1,7 @@
 import PhysProof.Physics.Quantum.PageWoottersConditioning
 import PhysProof.Validation.PageWoottersTimeEmergenceTest
 
-/-! The ideal internal-observer fringe is derived from clock projection and Born normalization in `PageWoottersConditioning`, not postulated as a cosine. -/
+/-! Page Wootters Conditioning Bridge — The ideal internal-observer fringe is derived from clock projection and Born normalization in `PageWoottersConditioning`, not postulated as a cosine. -/
 
 namespace PhysProof.PageWoottersConditioningBridge
 

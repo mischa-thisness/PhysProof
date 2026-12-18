@@ -8,7 +8,7 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.Prod
 import PhysProof.Util.AssertPureKernel
 
-/-! For a finite positive measure `μ` on `ℝ⁴` carried by the closed forward cone `closedForwardCone = {q | 0 ≤ q₀ ∧ -q₀² + q₁² + q₂² + q₃² ≤ 0}`. -/
+/-! Forward Cone Laplace — Establishes that for a finite positive measure `μ` on `ℝ⁴` carried by the closed forward cone `closedForwardCone = {q | 0 ≤ q₀ ∧ -q₀² + q₁² + q₂² + q₃² ≤ 0}`. -/
 
 noncomputable section
 open MeasureTheory Set Filter

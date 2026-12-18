@@ -2,7 +2,7 @@ import PhysProof.Validation.TestablePrediction
 import PhysProof.Validation.Falsifiability
 import PhysProof.Util.AssertPureKernel
 
-/-! Empirical Discharge — The dual of `Measurement.falsifies`, with the honesty criterion that makes it not-fraud.md` §4. -/
+/-! Empirical Discharge — Defines the dual of `Measurement.falsifies` with the non-vacuity honesty criterion. -/
 
 set_option linter.style.longLine false
 

@@ -1,7 +1,7 @@
 import PhysProof.Physics.QFT.FreeField.PoissonMinkowskiFiniteVolumeLaw
 import Mathlib.Analysis.SpecialFunctions.Exp
 
-/-! Actual infinite-region Poisson counts — For each fixed measurable region of infinite four-volume, positive density gives infinitely many retained locations almost surely. -/
+/-! Actual infinite-region Poisson counts — Establishes that for each fixed measurable region of infinite four-volume, positive density gives infinitely many retained locations almost surely. -/
 
 noncomputable section
 open MeasureTheory ProbabilityTheory Set Filter

@@ -6,7 +6,7 @@ import PhysProof.Algebra.LieGroup.MatrixLieGroup
 import PhysProof.Algebra.LieGroup.PositiveAdjointMatrixLieAlgebra
 import PhysProof.Util.AssertPureKernel
 
-/-! The Killing forms of gl(n) and sl(n) — For a finite index type `n` and a commutative ring `R`, the Killing form of the matrix Lie algebra `gl(n, R) = Matrix n n R. -/
+/-! The Killing forms of gl(n) and sl(n) — Establishes that for a finite index type `n` and a commutative ring `R`, the Killing form of the matrix Lie algebra `gl(n, R) = Matrix n n R`. -/
 
 noncomputable section
 namespace PhysProof.SpecialLinearKilling

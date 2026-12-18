@@ -1,7 +1,7 @@
 import PhysProof.Physics.QFT.Constructive.WilsonTorusSymmetry
 import PhysProof.Physics.QFT.Constructive.LatticeGaugeTheory
 
-/-! The zero-area rows and coincident-direction case have expectation exactly one because their holonomy cancels pointwise, independently of the action and coupling. -/
+/-! Wilson Rectangle Audit — The zero-area rows and coincident-direction case have expectation exactly one because their holonomy cancels pointwise, independently of the action and coupling. -/
 
 noncomputable section
 

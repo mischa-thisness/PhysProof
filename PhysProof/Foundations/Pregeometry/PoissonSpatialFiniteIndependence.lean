@@ -1,7 +1,7 @@
 import PhysProof.Foundations.Pregeometry.PoissonSpatialIndependence
 import Mathlib.Probability.Distributions.Uniform
 
-/-! Mutual independence of finite spatial Poisson counts — For every finite family of pairwise-disjoint measurable regions. -/
+/-! Mutual independence of finite spatial Poisson counts — Establishes that for every finite family of pairwise-disjoint measurable regions. -/
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal

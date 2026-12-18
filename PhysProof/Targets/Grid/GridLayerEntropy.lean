@@ -1,6 +1,6 @@
 import PhysProof.Targets.Grid.GridBellLayerEntropy
 
-/-! Arbitrary unitary gates on pairwise-disjoint actual edges, executed on the basis product vector `productGround c`, contribute at most `log q` for each selected edge crossing a cut. -/
+/-! Grid Layer Entropy — Arbitrary unitary gates on pairwise-disjoint actual edges, executed on the basis product vector `productGround c`, contribute at most `log q` for each selected edge crossing a cut. -/
 
 noncomputable section
 namespace PhysProof.GridAreaLaw

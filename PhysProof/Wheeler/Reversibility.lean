@@ -4,7 +4,7 @@ import Mathlib.Data.Fintype.Pigeonhole
 import Mathlib.Logic.Function.Basic
 import PhysProof.Util.AssertPureKernel
 
-/-! Wheeler's mechanism metaphors: the universe may be "mechanical … deterministic, knowable, predictable, … reversible" (16). -/
+/-! Wheeler's mechanism metaphors — The universe may be "mechanical … deterministic, knowable, predictable, … reversible" (16). -/
 
 set_option linter.style.longLine false
 

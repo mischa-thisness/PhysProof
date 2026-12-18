@@ -6,7 +6,7 @@ import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Fintype.Card
 import PhysProof.Util.AssertPureKernel
 
-/-! Wheeler's reductionist metaphors say the universe may "reduce entirely to information, symbols, computer-like rules" (8–9). -/
+/-! Information Reduction — Wheeler's reductionist metaphors say the universe may "reduce entirely to information, symbols, computer-like rules" (8–9). -/
 
 set_option linter.style.longLine false
 

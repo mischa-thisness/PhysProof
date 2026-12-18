@@ -16,7 +16,7 @@ public import TauCeti.Topology.QuaternionicProjectiveSpace.Hopf.Exact
 
 import TauCeti.AlgebraicTopology.Homotopy.Hurewicz.Absolute
 
-/-! Higher Homotopy Groups of Spheres and Homological Invisibility via Hopf Fibrations — Combining the explicit projective-line homeomorphisms $\mathbb{CP}^1 \simeq_t S^2$ and. -/
+/-! Higher Homotopy Groups of Spheres and Homological Invisibility via Hopf Fibrations — Combining the explicit projective-line homeomorphisms $\mathbb{CP}^1 \simeq_t S^2$. -/
 
 public section
 

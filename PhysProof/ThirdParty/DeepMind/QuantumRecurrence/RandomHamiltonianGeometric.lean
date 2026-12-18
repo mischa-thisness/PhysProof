@@ -26,7 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.MeasureTheory.Integral.Pi
 import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 
-/-! Geometric Lattice-Packing Tail Bounds for Random Hamiltonians — This module formalizes the Euclidean ball volume bounds and geometric torus-density tail bounds of. -/
+/-! Geometric Lattice-Packing Tail Bounds for Random Hamiltonians — This module formalizes the Euclidean ball volume bounds and geometric torus-density tail bounds. -/
 
 public section
 

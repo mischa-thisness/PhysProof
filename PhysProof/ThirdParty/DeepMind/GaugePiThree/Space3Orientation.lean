@@ -23,7 +23,7 @@ module
 public import PhysProof.ThirdParty.DeepMind.GaugePiThree.Defs
 public import Mathlib.LinearAlgebra.Orientation
 
-/-! Standard Orientation on Spatial `ℝ³` — Lightweight orientation carrier for `Space3 = EuclideanSpace ℝ (Fin 3)`, shared across the. -/
+/-! Standard Orientation on Spatial `ℝ³` — Lightweight orientation carrier for `Space3 = EuclideanSpace ℝ (Fin 3)`, shared across. -/
 
 public section
 

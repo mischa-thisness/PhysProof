@@ -1,7 +1,7 @@
 import PhysProof.Physics.Quantum.GridEntropyContinuity
 import PhysProof.Targets.Grid.GridQuditCircuitDepth
 
-/-! A qualitative norm gap for bounded-depth preparation — For each local dimension `q ≥ 2` and depth bound `D`, a normalized state on the grid of side `4D + 2` stays at a positive. -/
+/-! A qualitative norm gap for bounded-depth preparation — Establishes that for each local dimension `q ≥ 2` and depth bound `D`, a normalized state on the grid of side `4D + 2` stays at a positive. -/
 
 noncomputable section
 namespace PhysProof.GridAreaLaw

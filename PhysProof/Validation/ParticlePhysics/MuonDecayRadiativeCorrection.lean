@@ -3,7 +3,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 import PhysProof.Validation.FundamentalConstantsTest
 import PhysProof.Util.AssertPureKernel
 
-/-! Multiplies the tree-level muon-decay rate by the electron phase-space factor F(x) = 1 − 8x + 8x³ − x⁴ − 12x² ln x at x = (m_e/m_μ)² and by the Kinoshita–Sirlin one-loop QED. -/
+/-! Muon Decay Radiative Correction — Multiplies the tree-level muon-decay rate by the electron phase-space factor F(x) = 1 − 8x + 8x³ − x⁴ − 12x² ln x at x = (m_e/m_μ)² and by the Kinoshita–Sirlin one-loop QED. -/
 
 set_option linter.style.longLine false
 

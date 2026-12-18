@@ -2,7 +2,7 @@ import PhysProof.Algebra.LieGroup.SpecialUnitaryAdjoint
 import PhysProof.Algebra.LieGroup.SpecialUnitaryRealKilling
 import PhysProof.Util.AssertPureKernel
 
-/-! For `g` in the in-house special unitary group `SpecialUnitaryGroup n` and Mathlib's real Lie subalgebra `suLie n` of `Matrix (Fin n) (Fin n) ℂ. -/
+/-! Special Unitary Adjoint Killing — Establishes that for `g` in the in-house special unitary group `SpecialUnitaryGroup n` and Mathlib's real Lie subalgebra `suLie n` of `Matrix (Fin n) (Fin n) ℂ`. -/
 
 noncomputable section
 namespace PhysProof.SpecialUnitaryAdjointKilling

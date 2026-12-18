@@ -5,7 +5,7 @@ import Mathlib.Probability.Moments.Variance
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! claude-wilson-axis-two-point-2026-10-16. The covariance of two plaquette observables W_(x,π) and W_(x+n·μ̂,π) on the periodic lattice. -/
+/-! Wilson Axis Two Point — claude-wilson-axis-two-point-2026-10-16. The covariance of two plaquette observables W_(x,π) and W_(x+n·μ̂,π) on the periodic lattice. -/
 
 noncomputable section
 

@@ -11,7 +11,7 @@ import Mathlib.Analysis.CStarAlgebra.CompletelyPositiveMap
 import Mathlib.Topology.UniformSpace.Uniformizable
 import Mathlib.Analysis.InnerProductSpace.StarOrder
 
-/-! Interval functional calculus, logarithmic pullback, and nondegeneracy. -/
+/-! Canonical Calculus — Interval functional calculus, logarithmic pullback, and nondegeneracy. -/
 
 namespace PhysProof.ModularTheory
 

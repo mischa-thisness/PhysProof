@@ -1,6 +1,6 @@
 import PhysProof.Targets.Grid.GridThreeBoxClusterControls
 
-/-! Two disjoint canonical Bell edge blocks on G–F and K–H, followed by controlled-Z on H–G, prepare the actual signed four-branch cluster vector from the zero basis state. -/
+/-! Grid Three Box Cluster Circuit — Two disjoint canonical Bell edge blocks on G–F and K–H, followed by controlled-Z on H–G, prepare the actual signed four-branch cluster vector from the zero basis state. -/
 
 noncomputable section
 open scoped BigOperators ComplexOrder Matrix

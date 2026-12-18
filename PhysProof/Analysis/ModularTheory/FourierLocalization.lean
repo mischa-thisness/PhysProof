@@ -11,7 +11,7 @@ import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
 import Mathlib.Analysis.VonNeumannAlgebra.Basic
 import Mathlib.Analysis.InnerProductSpace.StarOrder
 
-/-! Polar truncation and Fourier localization with a width-independent L1 bound. -/
+/-! Fourier Localization — Polar truncation and Fourier localization with a width-independent L1 bound. -/
 
 set_option backward.isDefEq.respectTransparency false
 

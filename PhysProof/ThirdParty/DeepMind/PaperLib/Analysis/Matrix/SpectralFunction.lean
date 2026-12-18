@@ -23,7 +23,7 @@ import TauCeti.Analysis.Matrix.Eigenvalues.OperatorNorm
 import TauCeti.Analysis.Matrix.FunctionalCalculus
 import TauCeti.Analysis.Matrix.L2OpNorm
 
-/-! Spectral Functions, the Daleckii–Krein Fréchet Derivative, and Jordan–Wielandt Dilation — First- and second-order Fréchet calculus for $A \mapsto f(A)$ and $\Phi_f(A) = \mathrm{tr}(f(A))$ on. -/
+/-! Spectral Functions, the Daleckii–Krein Fréchet Derivative, and Jordan–Wielandt Dilation — First- and second-order Fréchet calculus for $A \mapsto f(A)$ and $\Phi_f(A) = \mathrm{tr}(f(A))$. -/
 
 public section
 open Filter Polynomial Topology

@@ -1,7 +1,7 @@
 import Mathlib.Computability.Halting
 import Mathlib.Util.AssertNoSorry
 
-/-! The side-by-side claim, kernel-checked: behavioral equivalence of architecture programs to any fixed target is not a computable predicate. -/
+/-! The side-by-side claim, kernel-checked — Behavioral equivalence of architecture programs to any fixed target is not a computable predicate. -/
 
 namespace PhysProof
 

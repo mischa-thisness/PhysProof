@@ -21,7 +21,7 @@ import TauCeti.Analysis.Matrix.Spectrum
 import TauCeti.Analysis.Normed.Algebra.MatrixExponential
 import TauCeti.Topology.Instances.Matrix
 
-/-! Multipartite Quantum Matrix Operations, Multi-Factor Kronecker Calculus, and Support Localization. -/
+/-! Multipartite — Multipartite Quantum Matrix Operations, Multi-Factor Kronecker Calculus, and Support Localization. -/
 
 public section
 noncomputable section

@@ -12,7 +12,7 @@ import PhysProof.Analysis.Hermitian.PositiveScaling
 import Mathlib.NumberTheory.Zsqrtd.GaussianInt
 import Mathlib.Data.List.GetD
 
-/-! Spectral gap undecidability (Cubitt-Perez-Garcia-Wolf 2015). -/
+/-! Spectral Gap Undecidability — Spectral gap undecidability (Cubitt-Perez-Garcia-Wolf 2015). -/
 
 namespace PhysProof
 

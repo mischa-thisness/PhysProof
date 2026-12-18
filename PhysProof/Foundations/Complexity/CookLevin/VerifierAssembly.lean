@@ -2,7 +2,7 @@ import PhysProof.Foundations.Complexity.CookLevin.UnaryDecision
 import PhysProof.Foundations.Complexity.CookLevin.WordLengthMachine
 import PhysProof.Foundations.Complexity.CookLevin.FiniteAlphabetBridge
 
-/-! The actual machine computes the original polynomial certificate length, measures the supplied certificate and conjoins equality with the original verifier. -/
+/-! Verifier Assembly — The actual machine computes the original polynomial certificate length, measures the supplied certificate and conjoins equality with the original verifier. -/
 
 namespace PhysProof.CookLevin.VerifierAssembly
 open Turing

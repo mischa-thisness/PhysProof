@@ -8,7 +8,7 @@ PhysProof changes: namespace and import. See LICENSES/Apache-2.0.txt.
 import Mathlib.Computability.TuringMachine.Computable
 import Mathlib.Tactic
 
-/-! This source verifier uses unary-framed input/certificate pairs, bounded certificate length and finite work alphabets. -/
+/-! Model — This source verifier uses unary-framed input/certificate pairs, bounded certificate length and finite work alphabets. -/
 
 namespace PhysProof.CookLevin
 def natBits (n : ℕ) : List Bool := List.replicate n true ++ [false]

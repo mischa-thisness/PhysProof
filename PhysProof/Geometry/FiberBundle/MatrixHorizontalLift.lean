@@ -16,7 +16,7 @@ import Mathlib.Analysis.Matrix.Normed
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 
-/-! Matrix Horizontal Lift — The item-2 falsifier, RUN — does Mathlib's existing ODE API solve the matrix-group lift equation g' = -A(t)g at a fraction of the Layer-7 estimate? -/
+/-! Matrix Horizontal Lift — Tests Mathlib's ODE API on the matrix-group lift equation g' = -A(t)g against the Layer-7 estimate. -/
 
 namespace PhysProof
 

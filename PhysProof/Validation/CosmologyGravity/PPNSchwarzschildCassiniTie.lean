@@ -2,7 +2,7 @@ import PhysProof.Physics.Gravity.SchwarzschildPPN
 import PhysProof.Validation.CosmologyGravity.PrecisionGRTest
 import PhysProof.Util.AssertPureKernel
 
-/-! Routes the iff theorems of SchwarzschildPPN (the isotropic Schwarzschild expansion admits exactly γ = 1 and β = 1) into the Cassini and Lunar Laser Ranging measurement intervals. -/
+/-! PPN Schwarzschild Cassini Tie — Routes the iff theorems of SchwarzschildPPN (the isotropic Schwarzschild expansion admits exactly γ = 1 and β = 1) into the Cassini and Lunar Laser Ranging measurement intervals. -/
 
 set_option linter.style.longLine false
 

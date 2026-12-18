@@ -1,6 +1,6 @@
 import PhysProof.Targets.GridIsoperimetry.Core
 
-/-! Second parallel arm shard of `PhysProof.Targets.GridIsoperimetry` (imports `Core` only, elaborating concurrently with `CircuitAndFamilies` and `SeparateBoxUnions`). -/
+/-! Perturbation Stability — Second parallel arm shard of `PhysProof.Targets.GridIsoperimetry` (imports `Core` only, elaborating concurrently with `CircuitAndFamilies` and `SeparateBoxUnions`). -/
 
 noncomputable section
 namespace PhysProof.GridAreaLaw

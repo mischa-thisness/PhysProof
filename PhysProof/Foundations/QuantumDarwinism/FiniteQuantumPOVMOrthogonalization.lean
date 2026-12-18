@@ -1,6 +1,6 @@
 import PhysProof.Foundations.QuantumDarwinism.FiniteQuantumPOVMDecoding
 
-/-! The same rectangular isometry is used for every conditional state. -/
+/-! Finite Quantum POVM Orthogonalization — The same rectangular isometry is used for every conditional state. -/
 
 noncomputable section
 open scoped BigOperators RealInnerProductSpace Matrix ComplexOrder MatrixOrder Kronecker

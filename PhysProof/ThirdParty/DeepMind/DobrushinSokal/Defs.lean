@@ -26,7 +26,7 @@ public import Mathlib.Data.Finsupp.Order
 public import Mathlib.Order.Partition.Finpartition
 public import Mathlib.Topology.Algebra.InfiniteSum.Defs
 
-/-! Lattice Configurations, Poisson Convolution, and Hypergraph Families — This module defines the lattice-gas configuration space $\mathbf N(\mathbb X)$, simple and. -/
+/-! Lattice Configurations, Poisson Convolution, and Hypergraph Families — This module defines the lattice-gas configuration space $\mathbf N(\mathbb X)$, simple. -/
 
 public section
 

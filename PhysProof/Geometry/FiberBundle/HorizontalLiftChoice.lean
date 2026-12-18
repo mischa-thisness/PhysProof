@@ -2,7 +2,7 @@ import PhysProof.Geometry.FiberBundle.HorizontalLiftGap
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! `HorizontalLiftGap.lean` showed that no proof of `horizontalLift_unique` can go through the one clause the tree exposes about the velocity (it vanishes on constant paths). -/
+/-! Horizontal Lift Choice — `HorizontalLiftGap.lean` showed that no proof of `horizontalLift_unique` can go through the one clause the tree exposes about the velocity (it vanishes on constant paths). -/
 
 open PhysProof
 

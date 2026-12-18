@@ -4,7 +4,7 @@ import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import PhysProof.Util.AssertPureKernel
 
-/-! `TimeSymmetry.lean` formalizes §IV of arXiv:2605.30405v1 (Carroll-Diachenko-Dulani 2026) in the real gauge: with real amplitudes and real-entry projectors. -/
+/-! Time Symmetry Fourier — `TimeSymmetry.lean` formalizes §IV of arXiv:2605.30405v1 (Carroll-Diachenko-Dulani 2026) in the real gauge: with real amplitudes and real-entry projectors. -/
 
 set_option linter.style.longLine false
 

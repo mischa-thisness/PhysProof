@@ -9,7 +9,7 @@ import Mathlib.LinearAlgebra.Eigenspace.Basic
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! `WilsonTemporalTransfer` builds the temporal-gauge one-step slice operator `T_β = temporalTransfer N ds L hβ` on complex `L²` of the spatial slices `U: Edge ds L → SU(N). -/
+/-! Wilson Temporal Constant State — `WilsonTemporalTransfer` builds the temporal-gauge one-step slice operator `T_β = temporalTransfer N ds L hβ` on complex `L²` of the spatial slices `U: Edge ds L → SU(N)`. -/
 
 noncomputable section
 

@@ -5,7 +5,7 @@ import Mathlib.Data.Fintype.Card
 import Mathlib.Data.Fintype.BigOperators
 import PhysProof.Util.AssertPureKernel
 
-/-! Wheeler's first seven metaphors (plus 13) ask what kind of computer the universe might resemble: serial (1, a Turing machine / one-dimensional tape). -/
+/-! Architecture — Wheeler's first seven metaphors (plus 13) ask what kind of computer the universe might resemble: serial (1, a Turing machine / one-dimensional tape). -/
 
 set_option linter.style.longLine false
 

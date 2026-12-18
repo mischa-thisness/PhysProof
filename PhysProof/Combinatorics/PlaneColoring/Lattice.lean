@@ -13,7 +13,7 @@ import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic
 import Mathlib.Tactic.LinearCombination.Lemmas
 
-/-! Integer arithmetic for the classical seven-color triangular lattice. -/
+/-! Lattice — Integer arithmetic for the classical seven-color triangular lattice. -/
 
 namespace PhysProof
 

@@ -1,7 +1,7 @@
 import PhysProof.Physics.QFT.FreeField.TubeDensity.Defs
 import PhysProof.Physics.QFT.Axioms.WightmanAxioms
 
-/-! A continuous linear functional on Schwartz tests that kills every test with support in a small closed ball about a point of `S` kills every compactly supported test with support. -/
+/-! Pieces — A continuous linear functional on Schwartz tests that kills every test with support in a small closed ball about a point of `S` kills every compactly supported test with support. -/
 
 noncomputable section
 open MeasureTheory

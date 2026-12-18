@@ -24,7 +24,7 @@ import PhysProof.ThirdParty.DeepMind.PaperLib.Geometry.Lorentzian.WickMetric
 import Mathlib.Geometry.Manifold.PartitionOfUnity
 import TauCeti.Geometry.Manifold.Riemannian.MetricBridge
 
-/-! Causal Stability of Global Hyperbolicity under Cone Widening — Given a connected Hausdorff second-countable boundaryless smooth manifold `X` equipped with a. -/
+/-! Causal Stability of Global Hyperbolicity under Cone Widening — Formalizes results given a connected Hausdorff second-countable boundaryless smooth manifold `X` equipped. -/
 
 public section
 

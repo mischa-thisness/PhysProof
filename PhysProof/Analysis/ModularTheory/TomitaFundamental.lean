@@ -12,7 +12,7 @@ import Mathlib.Analysis.VonNeumannAlgebra.Basic
 import Mathlib.Analysis.CStarAlgebra.Module.Constructions
 import Mathlib.Analysis.InnerProductSpace.StarOrder
 
-/-! Closed Tomita relations and bounded transforms. -/
+/-! Tomita Fundamental — Closed Tomita relations and bounded transforms. -/
 
 set_option backward.isDefEq.respectTransparency false
 

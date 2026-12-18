@@ -4,7 +4,7 @@ import Mathlib.MeasureTheory.Function.LpSpace.ContinuousCompMeasurePreserving
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! `WilsonTemporalGaugeCovariance` defines `gaugeProjection N ds L` as the orthogonal projection of complex `L²` of the spatial `SU(N)` links of the periodic torus `(ZMod L)^ds. -/
+/-! Wilson Gauge Projection Average — `WilsonTemporalGaugeCovariance` defines `gaugeProjection N ds L` as the orthogonal projection of complex `L²` of the spatial `SU(N)` links of the periodic torus `(ZMod L)^ds`. -/
 
 noncomputable section
 

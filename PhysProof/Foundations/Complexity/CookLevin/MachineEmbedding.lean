@@ -9,7 +9,7 @@ no game-specific imports or changes to the original NP definition.
 
 import PhysProof.Foundations.Complexity.CookLevin.MachinePrimitives
 
-/-! Embed a machine with extra state and tapes, preserving every successful transition and its step count. -/
+/-! Machine Embedding — Embed a machine with extra state and tapes, preserving every successful transition and its step count. -/
 
 namespace PhysProof.CookLevin.Machines
 namespace MachineEmbedding

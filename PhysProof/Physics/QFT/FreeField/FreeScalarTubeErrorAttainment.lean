@@ -1,6 +1,6 @@
 import PhysProof.Physics.QFT.FreeField.FreeScalarTubeErrorProjection
 
-/-! The exact closed-image condition for local minimizer attainment — For a fixed tube and nonnegative operator norm budget, every ambient target operator has an actual. -/
+/-! The exact closed-image condition for local minimizer attainment — Establishes that for a fixed tube and nonnegative operator norm budget, every ambient target operator has an actual. -/
 
 noncomputable section
 open Set

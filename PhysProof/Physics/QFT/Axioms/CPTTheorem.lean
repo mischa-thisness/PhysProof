@@ -3,7 +3,7 @@ import PhysProof.Analysis.UnboundedOperator.AntiunitaryConjugation
 import PhysProof.Analysis.UnboundedOperator.AntiunitaryBorelConjugation
 import Mathlib.Util.AssertNoSorry
 
-/-! The CPT theorem is one of the most profound results in quantum field theory. -/
+/-! CPT Theorem — The CPT theorem is one of the most profound results in quantum field theory. -/
 
 namespace PhysProof
 

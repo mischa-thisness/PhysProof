@@ -3,7 +3,7 @@ import PhysProof.Physics.QFT.Constructive.WilsonPlaquetteBounds
 import PhysProof.Physics.QFT.Constructive.HaarPointExpectation
 import Mathlib.Logic.Function.DependsOn
 
-/-! A site gauge acts on the existing SU(N) links at their actual endpoints. -/
+/-! Wilson Torus Gauge — A site gauge acts on the existing SU(N) links at their actual endpoints. -/
 
 noncomputable section
 namespace PhysProof.WilsonTorusGauge

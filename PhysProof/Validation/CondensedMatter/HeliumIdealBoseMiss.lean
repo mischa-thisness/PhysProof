@@ -7,7 +7,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.Real.Pi.Bounds
 
-/-! Evaluates London's free-gas Bose–Einstein condensation temperature T_BEC = (2πħ²/(m k_B))·(n/ζ(3/2))^(2/3) for liquid ⁴He in the kernel and shows it misses the measured λ point. -/
+/-! Helium Ideal Bose Miss — Evaluates London's free-gas Bose–Einstein condensation temperature T_BEC = (2πħ²/(m k_B))·(n/ζ(3/2))^(2/3) for liquid ⁴He in the kernel and shows it misses the measured λ point. -/
 
 set_option linter.style.longLine false
 

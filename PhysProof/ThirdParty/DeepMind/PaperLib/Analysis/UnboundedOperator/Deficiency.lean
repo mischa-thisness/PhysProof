@@ -21,7 +21,7 @@ import PhysProof.ThirdParty.DeepMind.PaperLib.Analysis.UnboundedOperator.Friedri
 import Mathlib.Analysis.InnerProductSpace.EuclideanDist
 import Mathlib.Analysis.PSeries
 
-/-! Deficiency Subspaces and von Neumann's First Formula — This module develops the theory of von Neumann deficiency subspaces and deficiency indices for. -/
+/-! Deficiency Subspaces and von Neumann's First Formula — This module develops the theory of von Neumann deficiency subspaces and deficiency indices. -/
 
 @[expose] public section
 

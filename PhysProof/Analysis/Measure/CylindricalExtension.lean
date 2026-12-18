@@ -6,7 +6,7 @@ import PhysProof.Analysis.Measure.Kolmogorov
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Linter
 
-/-! Charter Layer 3, product-space step. Every cylindrical measure on a real vector space E (the consistent family of its finite-dimensional marginals, Cylindrical.lean). -/
+/-! Cylindrical Extension — Charter Layer 3, product-space step. Every cylindrical measure on a real vector space E (the consistent family of its finite-dimensional marginals, Cylindrical.lean). -/
 
 noncomputable section
 

@@ -25,7 +25,7 @@ import TauCeti.AlgebraicTopology.UniversalCover.Circle.NotSimplyConnected
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.Riemannian.Geodesic.HopfRinow
 
-/-! Contractible Manifolds and Stabilization by the Real Line — This module develops foundations under standard Lean axioms for contractible smooth manifolds and. -/
+/-! Contractible Manifolds and Stabilization by the Real Line — This module develops foundations under standard Lean axioms for contractible smooth manifolds. -/
 
 public section
 

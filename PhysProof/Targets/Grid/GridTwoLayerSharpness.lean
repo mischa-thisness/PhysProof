@@ -1,7 +1,7 @@
 import PhysProof.Targets.Grid.GridSwapBoundary
 import PhysProof.Targets.Grid.GridBellLayer
 
-/-! Eight disjoint internal Bell gates prepare exactly `swapBoundaryInput`, including its positive phase. -/
+/-! Grid Two Layer Sharpness — Eight disjoint internal Bell gates prepare exactly `swapBoundaryInput`, including its positive phase. -/
 
 noncomputable section
 open scoped BigOperators

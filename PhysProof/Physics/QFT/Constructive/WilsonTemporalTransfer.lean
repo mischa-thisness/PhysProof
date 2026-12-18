@@ -12,7 +12,7 @@ import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Isome
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! A slice is a configuration `U: Edge ds L → SU(N)` of the spatial links of the periodic spatial torus `(ZMod L)^ds`. -/
+/-! Wilson Temporal Transfer — A slice is a configuration `U: Edge ds L → SU(N)` of the spatial links of the periodic spatial torus `(ZMod L)^ds`. -/
 
 noncomputable section
 

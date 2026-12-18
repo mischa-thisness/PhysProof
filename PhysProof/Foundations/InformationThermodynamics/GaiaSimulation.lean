@@ -1,6 +1,6 @@
 import PhysProof.Foundations.InformationThermodynamics.SolarComputeSubstrate
 
-/-! Gaia (the biosphere/technosphere) transduces the Sun's energy into computation. -/
+/-! Gaia Simulation — Gaia (the biosphere/technosphere) transduces the Sun's energy into computation. -/
 
 set_option linter.style.longLine false
 

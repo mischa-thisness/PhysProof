@@ -7,7 +7,7 @@ import PhysProof.Physics.QFT.HKClustering.FredenhagenFreeNet
 import PhysProof.Physics.QFT.HKClustering.FredenhagenSharp
 import PhysProof.Physics.QFT.HKClustering.FredenhagenNet
 
-/-! Summary file: the free Hamiltonian in Fredenhagen's own wording, the comparison with the older repo — Formalizes `freeHamiltonian`, `freeHamiltonian_isSelfAdjoint`. -/
+/-! Fredenhagen Free Hamiltonian Summary — Formalizes `freeHamiltonian` and `freeHamiltonian_isSelfAdjoint` in Fredenhagen's framework. -/
 
 noncomputable section
 open Set

@@ -15,7 +15,7 @@ public import TauCeti.RingTheory.WordSeries.PowerSeries
 
 import Mathlib.Data.Nat.Cast.Field
 
-/-! Formal Word Series, Power-Series Calculus, and the Exponential-Logarithm Bijection — This module embeds `FreeAlgebra R X` into `TauCeti.WordSeries X R`, identifies its image with the. -/
+/-! Formal Word Series, Power-Series Calculus, and the Exponential-Logarithm Bijection — This module embeds `FreeAlgebra R X` into `TauCeti.WordSeries X R`, identifies its image. -/
 
 @[expose] public section
 noncomputable section

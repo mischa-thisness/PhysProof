@@ -8,7 +8,7 @@ import PhysProof.Physics.Quantum.GridEntropyRegionStability
 import PhysProof.Physics.Quantum.GridEntropyConditionerStability
 import PhysProof.Util.AssertPureKernel
 
-/-! Base shard of `PhysProof.Targets.GridIsoperimetry` (sections 1–10): - Discrete intermediate-value lemma (`exists_flip`) and mixed-line crossing edges. -/
+/-! Core — Base shard of `PhysProof.Targets.GridIsoperimetry` (sections 1–10): - Discrete intermediate-value lemma (`exists_flip`) and mixed-line crossing edges. -/
 
 noncomputable section
 namespace PhysProof.GridAreaLaw

@@ -3,7 +3,7 @@ import PhysProof.Foundations.ConstructorTheory.MassGapAsImpossibility
 import PhysProof.Foundations.ConstructorTheory.InformationMedium
 import Mathlib.Util.AssertNoSorry
 
-/-! Fourth Triangle family in PhysProof's structural-foundations catalogue. -/
+/-! Impossibility Triangle — Fourth Triangle family in PhysProof's structural-foundations catalogue. -/
 
 set_option linter.style.longLine false
 

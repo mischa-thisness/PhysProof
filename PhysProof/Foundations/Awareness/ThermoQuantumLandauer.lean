@@ -3,7 +3,7 @@ import PhysProof.Foundations.Awareness.Thermo
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 import PhysProof.Util.AssertPureKernel
 
-/-! For a fair qubit, a finite Gibbs bath at temperature T > 0 (inverse temperature 1/(k_B T) with the CODATA k_B of Thermo.lean). -/
+/-! Thermo Quantum Landauer — Establishes that for a fair qubit, a finite Gibbs bath at temperature T > 0 (inverse temperature 1/(k_B T) with the CODATA k_B of Thermo.lean). -/
 
 set_option linter.style.longLine false
 

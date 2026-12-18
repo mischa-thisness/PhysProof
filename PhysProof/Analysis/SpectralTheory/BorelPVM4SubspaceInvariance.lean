@@ -2,7 +2,7 @@ import PhysProof.Analysis.SpectralTheory.BorelSpectralMeasure
 import Mathlib.MeasureTheory.MeasurableSpace.Pi
 import PhysProof.Util.AssertPureKernel
 
-/-! Closed-subspace invariance from coordinate spectral projections — For an actual joint Borel PVM, its invariant Borel sets form a sigma algebra: complements follow from binary. -/
+/-! Closed-subspace invariance from coordinate spectral projections — Establishes that for an actual joint Borel PVM, its invariant Borel sets form a sigma algebra: complements follow from binary. -/
 
 noncomputable section
 open MeasureTheory Set Function Filter Topology

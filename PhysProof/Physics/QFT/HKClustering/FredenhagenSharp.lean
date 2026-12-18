@@ -1,7 +1,7 @@
 import PhysProof.Physics.QFT.HKClustering.FredenhagenFreeNet
 import PhysProof.Physics.QFT.HKClustering.CollarRate
 
-/-! Uses the review's compiled `HKCollarClustering.not_hasCollarClustering_above_mass` (evidence/rate/L3_Rate.lean, recompiled here into this directory; nothing in it was changed). -/
+/-! Fredenhagen Sharp — Uses the review's compiled `HKCollarClustering.not_hasCollarClustering_above_mass` (evidence/rate/L3_Rate.lean, recompiled here into this directory; nothing in it was changed). -/
 
 noncomputable section
 open Set

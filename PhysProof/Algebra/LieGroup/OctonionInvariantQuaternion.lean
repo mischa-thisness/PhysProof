@@ -2,7 +2,7 @@ import PhysProof.Algebra.LieGroup.OctonionImaginaryAction
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 
-/-! For an automorphism fixing I, left multiplication by I supplies a complex structure on the complement of 1,I. -/
+/-! Octonion Invariant Quaternion — Establishes that for an automorphism fixing I, left multiplication by I supplies a complex structure on the complement of 1,I. -/
 
 noncomputable section
 open scoped Quaternion

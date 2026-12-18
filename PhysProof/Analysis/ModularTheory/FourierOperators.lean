@@ -13,7 +13,7 @@ import Mathlib.Analysis.CStarAlgebra.Module.Constructions
 import Mathlib.Analysis.InnerProductSpace.StarOrder
 import Mathlib.RingTheory.SimpleRing.Principal
 
-/-! Normalized Fourier operators, Schwarz inequalities, and multiplication. -/
+/-! Fourier Operators — Normalized Fourier operators, Schwarz inequalities, and multiplication. -/
 
 namespace PhysProof.ModularTheory
 

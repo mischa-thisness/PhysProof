@@ -3,7 +3,7 @@ import PhysProof.Physics.QFT.FreeField.FockStrongContinuity
 import Mathlib.MeasureTheory.Function.LpSpace.ContinuousCompMeasurePreserving
 import Mathlib.Topology.Algebra.Group.Matrix
 
-/-! All parameter spaces carry their usual Euclidean, matrix-subtype and product topologies. -/
+/-! Fock Poincare Strong Continuity — All parameter spaces carry their usual Euclidean, matrix-subtype and product topologies. -/
 
 noncomputable section
 open MeasureTheory

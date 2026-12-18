@@ -6,7 +6,7 @@ import PhysProof.Analysis.Measure.RapidDecreaseDiagonalGaussian
 import PhysProof.Analysis.Measure.GaussianCylindricalMoments
 import PhysProof.Util.AssertPureKernel
 
-/-! `HermiteRapidDecrease.lean` proves that the Hermite coefficients of a real Schwartz function form a rapidly decreasing sequence, continuously in the function. -/
+/-! Hermite White Noise — `HermiteRapidDecrease.lean` proves that the Hermite coefficients of a real Schwartz function form a rapidly decreasing sequence, continuously in the function. -/
 
 noncomputable section
 

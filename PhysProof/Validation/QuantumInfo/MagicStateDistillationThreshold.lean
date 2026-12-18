@@ -8,7 +8,7 @@ import Mathlib.Topology.Order.MonotoneConvergence
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
-/-! Takes the Bravyi–Kitaev output-error map of the 15-to-1 magic-state distillation protocol, epsOut(ε) = (1 − 15y⁷ + 15y⁸ − y¹⁵)/(2(1 + 15y⁸)) with y = 1 − 2ε (their eq. 36). -/
+/-! Magic State Distillation Threshold — Takes the Bravyi–Kitaev output-error map of the 15-to-1 magic-state distillation protocol, epsOut(ε) = (1 − 15y⁷ + 15y⁸ − y¹⁵)/(2(1 + 15y⁸)) with y = 1 − 2ε (their eq. 36). -/
 
 set_option linter.style.longLine false
 

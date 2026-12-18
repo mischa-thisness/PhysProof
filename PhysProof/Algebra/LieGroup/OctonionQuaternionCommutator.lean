@@ -1,7 +1,7 @@
 import PhysProof.Algebra.LieGroup.OctonionNormalSubgroupElements
 import Mathlib.GroupTheory.Commutator.Basic
 
-/-! Setwise preservation of the standard quaternion subalgebra normalizes its pointwise fixer. -/
+/-! Octonion Quaternion Commutator — Setwise preservation of the standard quaternion subalgebra normalizes its pointwise fixer. -/
 
 noncomputable section
 open scoped Quaternion commutatorElement

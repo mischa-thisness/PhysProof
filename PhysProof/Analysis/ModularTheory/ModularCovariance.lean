@@ -9,7 +9,7 @@ See LICENSES/Apache-2.0.txt.
 import PhysProof.Analysis.ModularTheory.FourierOperators
 import Mathlib.Analysis.VonNeumannAlgebra.Basic
 
-/-! Spatial Tomita conjugation and modular covariance. -/
+/-! Modular Covariance — Spatial Tomita conjugation and modular covariance. -/
 
 namespace PhysProof.ModularTheory
 

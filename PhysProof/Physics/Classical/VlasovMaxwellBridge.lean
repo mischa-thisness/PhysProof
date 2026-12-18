@@ -2,7 +2,7 @@ import Mathlib.Util.AssertNoSorry
 import OAI.Analysis.VlasovMaxwell.Main
 import PhysProof.Util.AssertPureKernel
 
-/-! Relativistic Vlasov-Maxwell Global Classical Solution Bridge — Global-in-time (t >= 0) existence, smoothness, and uniqueness for one-species 3D relativistic Vlasov-Maxwell with C^inf_c f_0 >= 0 and compatible bounded-smooth L^2 fields. -/
+/-! Relativistic Vlasov-Maxwell Bridge — Global-in-time existence, smoothness, and uniqueness for one-species 3D relativistic Vlasov-Maxwell fields. -/
 
 namespace PhysProof.Physics.Classical.VlasovMaxwell
 

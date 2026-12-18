@@ -6,7 +6,7 @@ import Mathlib.LinearAlgebra.Matrix.PosDef
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Isometric
 import PhysProof.Util.AssertPureKernel
 
-/-! Positive square roots of the three Wilson kernel operators keep the ground state — Formalizes `sqrt_apply_eq`, `sqrt_eigenspace_simple`, `not_sqrt_gap_delta`. -/
+/-! Wilson Kernel Square-Root Ground States — Formalizes `sqrt_apply_eq`, `sqrt_eigenspace_simple`, and `not_sqrt_gap_delta`. -/
 
 noncomputable section
 

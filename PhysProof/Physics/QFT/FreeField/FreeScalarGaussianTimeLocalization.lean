@@ -2,7 +2,7 @@ import PhysProof.Analysis.Measure.GaussianTimeLocalization
 import PhysProof.Physics.QFT.FreeField.FreeScalarKleinGordonRegularization
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
-/-! The actual free-field coefficient is smoothed in real time. -/
+/-! Free Scalar Gaussian Time Localization — The actual free-field coefficient is smoothed in real time. -/
 
 noncomputable section
 open Set Filter MeasureTheory

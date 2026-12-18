@@ -2,7 +2,7 @@ import PhysProof.Targets.Grid.GridThreeBoxClusterCoherentPair
 import PhysProof.Physics.Quantum.GridLocalExpectations
 import PhysProof.Physics.Quantum.GridLocalSupport
 
-/-! The actual normalized coherent plus/minus vectors reduce to FG fixed at 00/11 and opposite Bell phases on HK, with all spectators zero. -/
+/-! Grid Three Box Cluster Coherent Region Classification — The actual normalized coherent plus/minus vectors reduce to FG fixed at 00/11 and opposite Bell phases on HK, with all spectators zero. -/
 
 noncomputable section
 open scoped BigOperators ComplexOrder Matrix

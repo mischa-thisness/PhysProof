@@ -22,7 +22,7 @@ public import Mathlib.Analysis.InnerProductSpace.Completion
 public import Mathlib.Analysis.Normed.Operator.Extend
 public import PhysProof.ThirdParty.DeepMind.BerryKeatingDilation.Defs
 
-/-! Metric Completion of the Half-Line Test Core — This module establishes the density of the shift-difference test image `Δ 𝓓₀` in `L²(ℝ₊)` and. -/
+/-! Metric Completion of the Half-Line Test Core — This module establishes the density of the shift-difference test image `Δ 𝓓₀` in `L²(ℝ₊)`. -/
 
 public section
 

@@ -4,7 +4,7 @@ import PhysProof.Analysis.ComplexAnalysis.ForwardConeLaplace
 import PhysProof.Analysis.ComplexAnalysis.ForwardConeLaplaceUniqueness
 import PhysProof.Util.AssertPureKernel
 
-/-! `ForwardConeLaplaceUniqueness` proves that, for finite positive measures `μ`, `ν` on `ℝ⁴` carried by the closed forward cone `V̄⁺`. -/
+/-! Forward Cone Laplace Open Set — `ForwardConeLaplaceUniqueness` proves that, for finite positive measures `μ`, `ν` on `ℝ⁴` carried by the closed forward cone `V̄⁺`. -/
 
 noncomputable section
 open MeasureTheory Set Filter

@@ -21,7 +21,7 @@ import Mathlib.Analysis.InnerProductSpace.Dual
 import TauCeti.Analysis.SpecialFunctions.SmoothTransition
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
-/-! Local Lorentzian Causal Bump (Hup) Functions — Given a smooth Lorentzian manifold `X` equipped with a metric `(g, τ)` strictly dominated in cone. -/
+/-! Local Lorentzian Causal Bump (Hup) Functions — Formalizes results given a smooth Lorentzian manifold `X` equipped with a metric `(g, τ)` strictly dominated in cone. -/
 
 public section
 

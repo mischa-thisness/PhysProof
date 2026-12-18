@@ -1,7 +1,7 @@
 import PhysProof.Geometry.FiberBundle.NormedBaseAtlas
 import PhysProof.Geometry.FiberBundle.NormedBaseGeometry
 
-/-! This module completes the normed-base principal-bundle and parallel-transport stack in two directions. -/
+/-! Normed Base Bundle — This module completes the normed-base principal-bundle and parallel-transport stack in two directions. -/
 
 set_option backward.isDefEq.respectTransparency false
 noncomputable section

@@ -8,7 +8,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Tactic
 import PhysProof.Util.AssertPureKernel
 
-/-! Geometric units `G = c = 1` (and `ħ = k_B = 1` for the Hawking temperature). -/
+/-! Schwarzschild PPN — Geometric units `G = c = 1` (and `ħ = k_B = 1` for the Hawking temperature). -/
 
 set_option linter.style.longLine false
 

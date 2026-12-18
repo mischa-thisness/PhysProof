@@ -1,7 +1,7 @@
 import PhysProof.Physics.QFT.Constructive.WilsonBlockResampling
 import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
 
-/-! The outside sigma algebra is the pullback of the ambient configuration sigma algebra by the map that replaces the block links with identity. -/
+/-! Wilson Block Conditional Expectation — The outside sigma algebra is the pullback of the ambient configuration sigma algebra by the map that replaces the block links with identity. -/
 
 noncomputable section
 namespace PhysProof.WilsonBlockConditionalExpectation

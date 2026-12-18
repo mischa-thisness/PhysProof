@@ -18,7 +18,7 @@ import TauCeti.Analysis.Matrix.Spectrum
 import TauCeti.Analysis.Normed.Algebra.MatrixExponential
 import TauCeti.Analysis.SpecialFunctions.Log.MulLog
 
-/-! Quantum Density Matrices, Trace-Exponential Convexity, and the Gibbs Variational Principle. -/
+/-! Gibbs — Quantum Density Matrices, Trace-Exponential Convexity, and the Gibbs Variational Principle. -/
 
 public section
 

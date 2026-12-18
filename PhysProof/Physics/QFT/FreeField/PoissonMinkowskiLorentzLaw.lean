@@ -1,6 +1,6 @@
 import PhysProof.Physics.QFT.FreeField.PoissonMinkowskiWindowLaw
 
-/-! Bounded measurable evaluations with values in `ℝ≥0∞` generate the actual Giry sigma-algebra on all measures on spacetime. -/
+/-! Poisson Minkowski Lorentz Law — Bounded measurable evaluations with values in `ℝ≥0∞` generate the actual Giry sigma-algebra on all measures on spacetime. -/
 
 open MeasureTheory ProbabilityTheory Set
 open scoped NNReal ENNReal

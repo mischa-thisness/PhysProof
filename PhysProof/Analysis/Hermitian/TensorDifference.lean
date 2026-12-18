@@ -7,7 +7,7 @@ import Mathlib.LinearAlgebra.Matrix.Gershgorin
 import Mathlib.NumberTheory.Zsqrtd.GaussianInt
 import PhysProof.Util.AssertPureKernel
 
-/-! The matrix `A ⊗ I - I ⊗ A` turns a pair of eigenvectors of `A` into an eigenvector with eigenvalue equal to their difference. -/
+/-! Tensor Difference — The matrix `A ⊗ I - I ⊗ A` turns a pair of eigenvectors of `A` into an eigenvector with eigenvalue equal to their difference. -/
 
 open Matrix Polynomial
 open scoped Kronecker

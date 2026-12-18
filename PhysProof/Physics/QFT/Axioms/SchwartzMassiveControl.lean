@@ -8,7 +8,7 @@ import PhysProof.Physics.QFT.Axioms.SchwartzPositiveControls
 import PhysProof.Physics.QFT.Axioms.WightmanAxioms
 import PhysProof.Util.AssertPureKernel
 
-/-! `SchwartzOSTheory.lean` introduced `SchwartzEuclideanTwoPoint` on `SchwartzSpace4` and inhabited it with two rank-0 / rank-1 static witnesses: - `zeroSchwartzTwoPoint. -/
+/-! Schwartz Massive Control — `SchwartzOSTheory.lean` introduced `SchwartzEuclideanTwoPoint` on `SchwartzSpace4` and inhabited it with two rank-0 / rank-1 static witnesses: - `zeroSchwartzTwoPoint`. -/
 
 noncomputable section
 

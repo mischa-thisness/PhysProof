@@ -3,7 +3,7 @@ import PhysProof.Foundations.Awareness.PhysProof
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Upgrades the Separation module's single free Bool to an indexed family. -/
+/-! Markers — Upgrades the Separation module's single free Bool to an indexed family. -/
 
 set_option linter.style.longLine false
 

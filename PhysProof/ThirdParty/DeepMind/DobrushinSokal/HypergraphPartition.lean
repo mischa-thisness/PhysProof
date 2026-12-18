@@ -21,7 +21,7 @@ module
 public import PhysProof.ThirdParty.DeepMind.DobrushinSokal.Potentials
 public import Mathlib.SetTheory.Cardinal.Order
 
-/-! Hypergraph Cluster Decompositions, Tuple Formulas, and Spanning Partition Schemes — Combinatorial hypergraph identities for finite particle tuples and conditional hypergraphs from. -/
+/-! Hypergraph Cluster Decompositions, Tuple Formulas, and Spanning Partition Schemes — Combinatorial hypergraph identities for finite particle tuples and conditional hypergraphs. -/
 
 public section
 

@@ -1,6 +1,6 @@
 import PhysProof.Physics.Quantum.GridOrthogonalGapStability
 
-/-! Infidelity forced by an orthogonal equal-energy partner — For a Hermitian operator, a normalized target with a normalized orthogonal partner of equal energy cannot. -/
+/-! Infidelity forced by an orthogonal equal-energy partner — Establishes that for a Hermitian operator, a normalized target with a normalized orthogonal partner of equal energy cannot. -/
 
 noncomputable section
 namespace PhysProof.GridQuantumState

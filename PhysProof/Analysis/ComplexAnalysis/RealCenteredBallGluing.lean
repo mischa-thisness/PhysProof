@@ -3,7 +3,7 @@ import Mathlib.Analysis.Analytic.IsolatedZeros
 import Mathlib.Analysis.Calculus.FDeriv.Pi
 import Mathlib.Data.Set.UnionLift
 
-/-! The overlap theorem uses one complex variable along the actual imaginary direction. -/
+/-! Real Centered Ball Gluing — The overlap theorem uses one complex variable along the actual imaginary direction. -/
 
 noncomputable section
 open Set Filter Metric Complex

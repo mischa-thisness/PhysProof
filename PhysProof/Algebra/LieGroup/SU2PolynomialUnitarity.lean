@@ -1,7 +1,7 @@
 import PhysProof.Algebra.LieGroup.SU2PolynomialIrreducibility
 import Mathlib.LinearAlgebra.UnitaryGroup
 
-/-! The binomial Gram identity is earned from an invariant polynomial kernel in four independent formal variables. -/
+/-! SU2 Polynomial Unitarity — The binomial Gram identity is earned from an invariant polynomial kernel in four independent formal variables. -/
 
 noncomputable section
 open scoped BigOperators

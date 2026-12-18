@@ -30,7 +30,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
-/-! Concrete Localization Posets, Non-Vacuity Models, and Sharpness Counterexamples — Formalization of Section 2.3 (`\subsection{Meaningful examples}`, lines `867–905`) of *Where. -/
+/-! Concrete Localization Posets and Sharpness Counterexamples — Formalizes Section 2.3 localization posets, non-vacuity models, and counterexamples. -/
 
 @[expose] public section
 

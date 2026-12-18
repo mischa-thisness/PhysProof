@@ -11,7 +11,7 @@ module
 public import PhysProof.ThirdParty.DeepMind.PaperLib.NumberTheory.Equidistribution.Basic
 public import Mathlib.Analysis.Fourier.AddCircle
 
-/-! Weyl's Criterion and Petersen's Uniform Criterion for Distribution Modulo One — This module establishes harmonic and functional characterizations of equidistribution and. -/
+/-! Weyl's Criterion and Petersen's Uniform Criterion for Distribution Modulo One — This module establishes harmonic and functional characterizations of equidistribution. -/
 
 @[expose] public section
 

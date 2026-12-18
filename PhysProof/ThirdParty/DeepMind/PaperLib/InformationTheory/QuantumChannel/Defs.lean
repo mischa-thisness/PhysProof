@@ -19,7 +19,7 @@ import PhysProof.ThirdParty.DeepMind.PaperLib.Analysis.OperatorSpace.Choi
 import TauCeti.Analysis.CStarAlgebra.MatrixOrder
 import TauCeti.Analysis.Matrix.Spectrum
 
-/-! Finite-Dimensional Quantum Meters, Channels, and Instruments — Extensions to `PaperLib.InformationTheory.QuantumEntropy.QuantumChannels` and. -/
+/-! Finite-Dimensional Quantum Meters, Channels, and Instruments — Extensions to `PaperLib.InformationTheory.QuantumEntropy.QuantumChannels`. -/
 
 public section
 

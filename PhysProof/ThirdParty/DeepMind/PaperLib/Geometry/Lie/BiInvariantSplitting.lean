@@ -31,7 +31,7 @@ import TauCeti.Topology.Algebra.ContinuousMonoidHom.QuotientKerEquiv
 import TauCeti.Topology.Algebra.Group.ClosedSubgroup
 import TauCeti.Topology.Algebra.Group.Subgroup
 
-/-! Splitting, Compactness, Lattice Descent, and Schur Rigidity for Bi-Invariant Lie Metrics — Infrastructure supporting Milnor's classification of connected smooth real Lie groups admitting a. -/
+/-! Splitting, Compactness, Lattice Descent, and Schur Rigidity for Bi-Invariant Lie Metrics — Infrastructure supporting Milnor's classification of connected smooth real Lie groups admitting. -/
 
 @[expose] public section
 

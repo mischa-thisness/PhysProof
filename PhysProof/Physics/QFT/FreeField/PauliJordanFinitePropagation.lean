@@ -1,7 +1,7 @@
 import PhysProof.Physics.QFT.FreeField.PauliJordanConeWeight
 import Mathlib.Topology.Order.DenselyOrdered
 
-/-! For arbitrary real spatial Schwartz data, the actual solution at `(t,x)` is zero if the data vanish on the closed ball with center `x` and radius `|t|`. -/
+/-! Pauli Jordan Finite Propagation — For arbitrary real spatial Schwartz data, the actual solution at `(t,x)` is zero if the data vanish on the closed ball with center `x` and radius `|t|`. -/
 
 noncomputable section
 

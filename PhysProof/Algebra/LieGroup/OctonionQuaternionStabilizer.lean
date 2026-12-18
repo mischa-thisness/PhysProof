@@ -1,7 +1,7 @@
 import PhysProof.Algebra.LieGroup.OctonionAutomorphismNorm
 import Mathlib.Analysis.Normed.Module.Connected
 
-/-! The standard quaternion subalgebra consists of pairs `(a, 0)`. -/
+/-! Octonion Quaternion Stabilizer — The standard quaternion subalgebra consists of pairs `(a, 0)`. -/
 
 noncomputable section
 

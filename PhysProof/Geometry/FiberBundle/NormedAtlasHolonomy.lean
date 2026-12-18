@@ -1,6 +1,6 @@
 import PhysProof.Geometry.FiberBundle.NormedBaseAtlas
 
-/-! `NormedBaseAtlas.lean` proves that along every covered `C¹` base path in a real normed space `E` a `NormedTransportAtlas` has exactly one horizontal section from each starting. -/
+/-! Normed Atlas Holonomy — `NormedBaseAtlas.lean` proves that along every covered `C¹` base path in a real normed space `E` a `NormedTransportAtlas` has exactly one horizontal section from each starting. -/
 
 noncomputable section
 open Set

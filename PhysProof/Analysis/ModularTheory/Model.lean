@@ -10,7 +10,7 @@ import Mathlib.Analysis.VonNeumannAlgebra.Basic
 import Mathlib.Analysis.CStarAlgebra.Module.Constructions
 import Mathlib.Tactic
 
-/-! Nondegenerate spectral calculus, the closed Tomita graph, and bounded recovery. -/
+/-! Model — Nondegenerate spectral calculus, the closed Tomita graph, and bounded recovery. -/
 
 namespace PhysProof.ModularTheory
 

@@ -5,7 +5,7 @@ import Mathlib.Topology.Order.Compact
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! One positive ground state, and a gap below it, for the temporal-gauge slice operator — Formalizes `temporalKernelCM`, `temporalKernelCMComplex`, `not_negative_gapBound`. -/
+/-! Wilson Temporal Ground State — Formalizes the unique positive ground state and spectral gap for the temporal-gauge slice operator. -/
 
 noncomputable section
 

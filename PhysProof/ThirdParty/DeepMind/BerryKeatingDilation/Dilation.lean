@@ -25,7 +25,7 @@ public import PhysProof.ThirdParty.DeepMind.BerryKeatingDilation.MellinDilation
 
 import TauCeti.Analysis.Distribution.DuBoisReymond
 
-/-! Essential Self-Adjointness of Dilation and Free BBM Spectral Reduction — This module establishes the Mellin intertwining relation `(𝓜 (D ψ))(τ) = 2 τ (𝓜 ψ)(τ)` on. -/
+/-! Essential Self-Adjointness of Dilation and Free BBM Spectral Reduction — This module establishes the Mellin intertwining relation `(𝓜 (D ψ))(τ) = 2 τ (𝓜 ψ)(τ)`. -/
 
 public section
 

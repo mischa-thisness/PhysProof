@@ -2,7 +2,7 @@ import Lean.Elab.Command
 import Lean.Util.CollectAxioms
 import PhysProof.Util.ProjectScope
 
-/-! assert_native_axiom_count command — A build-gated command that pins how many compiler-generated native-evaluation axioms a declaration rests on. -/
+/-! Native Axiom Count Gate — Build-gated command pinning the count of compiler-generated native-evaluation axioms per declaration. -/
 
 open Lean Elab Command
 

@@ -14,7 +14,7 @@ import Mathlib.Analysis.CStarAlgebra.Module.Constructions
 import Mathlib.Analysis.InnerProductSpace.StarOrder
 import Mathlib.MeasureTheory.Group.Integral
 
-/-! Fourier kernels and uniform bounds for Gaussian multipliers. -/
+/-! Fourier Kernels — Fourier kernels and uniform bounds for Gaussian multipliers. -/
 
 set_option backward.isDefEq.respectTransparency false
 

@@ -6,7 +6,7 @@ import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Determinant Derivative (Jacobi / Liouville) — Jacobi's formula in row form -- the derivative of `t -> det (g t)` along a differentiable matrix curve is the sum over rows `j. -/
+/-! Determinant Derivative (Jacobi / Liouville) — Jacobi's formula in row form -- the derivative of `t -> det (g t)` along a differentiable matrix curve is the sum over rows `j`. -/
 
 namespace PhysProof
 

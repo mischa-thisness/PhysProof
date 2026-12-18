@@ -1,6 +1,6 @@
 import PhysProof.Physics.QFT.FreeField.FreeScalarLocalityDecay
 
-/-! The coordinate geometry earns a time collar of radius `L - 4` when `L > 4`. -/
+/-! Free Scalar Spatial Exponential Clustering — The coordinate geometry earns a time collar of radius `L - 4` when `L > 4`. -/
 
 noncomputable section
 open Set Filter

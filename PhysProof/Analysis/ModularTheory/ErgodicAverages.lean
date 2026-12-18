@@ -10,7 +10,7 @@ import PhysProof.Analysis.ModularTheory.ModularCovariance
 import Mathlib.Analysis.VonNeumannAlgebra.Basic
 import Mathlib.Analysis.CStarAlgebra.Module.Constructions
 
-/-! Hilbert-space and predual ergodic averaging for the modular action. -/
+/-! Ergodic Averages — Hilbert-space and predual ergodic averaging for the modular action. -/
 
 set_option backward.isDefEq.respectTransparency false
 

@@ -4,7 +4,7 @@ import PhysProof.Analysis.UnboundedOperator.Closure
 import PhysProof.Analysis.UnboundedOperator.DiagonalOperatorMaximal
 import Mathlib.Topology.Sequences
 
-/-! Computes the complete spectral picture of the diagonal operator: σₚ(D) = {λₖ} on the core, D̄ = D_max (closure equals the maximal multiplication operator). -/
+/-! Diagonal Operator Spectrum — Computes the complete spectral picture of the diagonal operator: σₚ(D) = {λₖ} on the core, D̄ = D_max (closure equals the maximal multiplication operator). -/
 
 namespace PhysProof
 

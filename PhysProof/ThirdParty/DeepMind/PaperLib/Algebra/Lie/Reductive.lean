@@ -24,7 +24,7 @@ import TauCeti.Algebra.Lie.Sl2.JacobsonMorozov
 import TauCeti.Algebra.Lie.Whitehead
 import TauCeti.LinearAlgebra.Trace.Exact
 
-/-! Reductive Lie Algebras, Ideal-Invariant Splittings, Centralizers, and Coupled Inner Automorphisms. -/
+/-! Reductive — Reductive Lie Algebras, Ideal-Invariant Splittings, Centralizers, and Coupled Inner Automorphisms. -/
 
 public section
 

@@ -26,7 +26,7 @@ import TauCeti.Analysis.Matrix.Spectrum
 import TauCeti.LinearAlgebra.Matrix.PosSemidef
 import TauCeti.Topology.Instances.Matrix
 
-/-! Sandwiched Rényi and Umegaki Data Processing Inequalities — For finite-dimensional complex matrix algebras `Matrix m m ℂ`, this module establishes the. -/
+/-! Sandwiched Rényi and Umegaki Data Processing Inequalities — For finite-dimensional complex matrix algebras `Matrix m m ℂ`, this module establishes. -/
 
 public section
 

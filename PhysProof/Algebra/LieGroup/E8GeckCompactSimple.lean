@@ -1,7 +1,7 @@
 import PhysProof.Algebra.LieGroup.E8GeckCompactGroupSimplicity
 import PhysProof.Algebra.LieGroup.CompactSimple
 
-/-! The carrier is the constructed identity component of the actual compact E8 Lie algebra's automorphism group. -/
+/-! E8 Geck Compact Simple — The carrier is the constructed identity component of the actual compact E8 Lie algebra's automorphism group. -/
 
 noncomputable section
 namespace PhysProof.E8GeckCompactSimple

@@ -1,7 +1,7 @@
 import PhysProof.Algebra.LieGroup.E8GeckCompactManifold
 import Mathlib.Geometry.Manifold.GroupLieAlgebra
 
-/-! The bracket used here is Mathlib's bracket of actual left-invariant vector fields. -/
+/-! E8 Geck Compact Tangent — The bracket used here is Mathlib's bracket of actual left-invariant vector fields. -/
 
 noncomputable section
 namespace PhysProof.E8GeckCompactTangent

@@ -4,7 +4,7 @@ import Mathlib.Analysis.CStarAlgebra.Module.Constructions
 import PhysProof.Analysis.UnboundedOperator.StonesTheorem
 import PhysProof.Util.AssertPureKernel
 
-/-! The port constructs modular data from a represented von Neumann algebra with a cyclic separating unit vector. -/
+/-! Stone Bridge — The port constructs modular data from a represented von Neumann algebra with a cyclic separating unit vector. -/
 
 namespace PhysProof.ModularTheory.BoundedRecovery
 noncomputable section

@@ -1,6 +1,6 @@
 import PhysProof.Physics.QFT.FreeField.TubeDensity.Defs
 
-/-! Vanishing on a cylinder plus transmutation gives Gaussian decay at the rate of the time margin, for every exponential tilt. -/
+/-! Gaussian Decay — Vanishing on a cylinder plus transmutation gives Gaussian decay at the rate of the time margin, for every exponential tilt. -/
 
 noncomputable section
 open MeasureTheory

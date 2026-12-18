@@ -2,7 +2,7 @@ import PhysProof.Targets.Grid.GridThreeBoxClusterRegionDecoder
 import PhysProof.Targets.Grid.GridThreeBoxClusterMixedRecovery
 import PhysProof.Targets.Grid.GridThreeBoxClusterCodePrivacy
 
-/-! Every region containing F, G, and at least one of H or K has one constructed channel that recovers all logical density matrices. -/
+/-! Grid Three Box Cluster Region Recovery — Every region containing F, G, and at least one of H or K has one constructed channel that recovers all logical density matrices. -/
 
 noncomputable section
 open scoped BigOperators ComplexOrder Matrix

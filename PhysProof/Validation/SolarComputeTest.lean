@@ -2,7 +2,7 @@ import PhysProof.Validation.TestablePrediction
 import PhysProof.Foundations.InformationThermodynamics.SolarComputeSubstrate
 import PhysProof.Foundations.Awareness.Thermo
 
-/-! Empirical-validation arc for the AWARENESS audit of the Sun. Measurement structures for the Sun's Landauer compute ceiling (~6.9 × 10⁴⁵ ops/s). -/
+/-! Solar Compute Test — Empirical-validation arc for the AWARENESS audit of the Sun. Measurement structures for the Sun's Landauer compute ceiling (~6.9 × 10⁴⁵ ops/s). -/
 
 set_option linter.style.longLine false
 

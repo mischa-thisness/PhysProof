@@ -1,6 +1,6 @@
 import PhysProof.Targets.Grid.GridThreeBoxClusterMarginals
 
-/-! The FGH region has reduced-matrix entry +1/4 for the actual cluster and -1/4 for its normalized orthogonal partner. -/
+/-! Grid Three Box Cluster Witness — The FGH region has reduced-matrix entry +1/4 for the actual cluster and -1/4 for its normalized orthogonal partner. -/
 
 noncomputable section
 open scoped BigOperators ComplexOrder Matrix

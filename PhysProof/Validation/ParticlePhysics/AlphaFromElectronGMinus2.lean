@@ -4,7 +4,7 @@ import Mathlib.Topology.Order.IntermediateValue
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.Complex.ExponentialBounds
 
-/-! Solves the truncated QED series a_e = c₀ + x/2 + c₂x² + c₃x³ + c₄x⁴ + c₅x⁵ for x = α/π, with a_e anywhere in the 1σ interval of the Fan et al. 2023 measurement. -/
+/-! Alpha From Electron G Minus2 — Solves the truncated QED series a_e = c₀ + x/2 + c₂x² + c₃x³ + c₄x⁴ + c₅x⁵ for x = α/π, with a_e anywhere in the 1σ interval of the Fan et al. 2023 measurement. -/
 
 set_option linter.style.longLine false
 

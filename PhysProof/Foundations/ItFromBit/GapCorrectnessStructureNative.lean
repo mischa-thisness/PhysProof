@@ -2,7 +2,7 @@ import PhysProof.Foundations.ItFromBit.GapCorrectnessComputation
 import PhysProof.Foundations.ItFromBit.GapCorrectnessFrames
 import Mathlib.Util.AssertNoSorry
 
-/-! The slow-to-compile half of the bitmap correctness proof. -/
+/-! Gap Correctness Structure Native — The slow-to-compile half of the bitmap correctness proof. -/
 
 set_option maxRecDepth 100000
 

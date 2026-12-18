@@ -19,7 +19,7 @@ import TauCeti.Analysis.InnerProductSpace.Reflection
 import TauCeti.Geometry.Manifold.Riemannian.Geodesic.Extension
 import TauCeti.Geometry.Manifold.Riemannian.Geodesic.Uniqueness
 
-/-! Parallel Transport Along Geodesics and Orthogonal-Group Fixed-Point Infrastructure — Smooth parallel sections, linear-isometric parallel transport, normal-complement restriction, and. -/
+/-! Parallel Transport Along Geodesics and Orthogonal-Group Fixed-Point Infrastructure — Smooth parallel sections, linear-isometric parallel transport, normal-complement restriction. -/
 
 public noncomputable section
 

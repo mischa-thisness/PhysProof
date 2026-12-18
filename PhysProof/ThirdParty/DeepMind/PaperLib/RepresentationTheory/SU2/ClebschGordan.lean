@@ -16,7 +16,7 @@ import TauCeti.RepresentationTheory.Continuous.TensorProduct
 import TauCeti.RepresentationTheory.Rep.DirectSum.Basic
 import TauCeti.RepresentationTheory.Rep.DirectSum.Character
 
-/-! Chebyshev Character Star-Subalgebra, Quantum Triangle Selection, and Clebsch–Gordan Decomposition. -/
+/-! Clebsch Gordan — Chebyshev Character Star-Subalgebra, Quantum Triangle Selection, and Clebsch–Gordan Decomposition. -/
 
 public section
 

@@ -15,7 +15,7 @@ import TauCeti.Analysis.Matrix.Eigenvalues.OperatorNorm
 import TauCeti.Analysis.Matrix.L2OpNorm
 import TauCeti.Analysis.Matrix.Normal
 
-/-! Numerical Range, Toeplitz-Hausdorff Convexity, and Accretive-Cayley Theory — For a square real or complex matrix $A \in M_{n \times n}(\mathbb{K})$ (`[RCLike 𝕜]`), this module. -/
+/-! Numerical Range, Toeplitz-Hausdorff Convexity, and Accretive-Cayley Theory — Establishes that for a square real or complex matrix $A \in M_{n \times n}(\mathbb{K})$ (`[RCLike 𝕜]`), this module. -/
 
 public section
 

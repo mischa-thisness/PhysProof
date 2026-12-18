@@ -1,6 +1,6 @@
 import PhysProof.Targets.Grid.GridThreeBoxClusterGapObstruction
 
-/-! The actual cluster vector and its orthogonal partner have equal expectations for every operator supported on at most two sites. -/
+/-! Grid Three Box Cluster Coherent Pair — The actual cluster vector and its orthogonal partner have equal expectations for every operator supported on at most two sites. -/
 
 noncomputable section
 open scoped BigOperators ComplexOrder

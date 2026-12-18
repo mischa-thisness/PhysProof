@@ -27,7 +27,7 @@ import Mathlib.Data.Finset.Sort
 import Mathlib.Data.Matrix.Mul
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
-/-! Bridge States, Completeness, Identity Resolution, and the Master Equation — This module formalizes the qubit bridge-state calculus and master-equation characterization of. -/
+/-! Bridge States, Completeness, Identity Resolution, and the Master Equation — This module formalizes the qubit bridge-state calculus and master-equation characterization. -/
 
 public section
 noncomputable section

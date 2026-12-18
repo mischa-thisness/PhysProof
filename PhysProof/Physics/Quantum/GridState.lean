@@ -13,7 +13,7 @@ import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 import Mathlib.Tactic
 
-/-! Square-grid states, local Hamiltonians and reduced matrix entropy. -/
+/-! Grid State — Square-grid states, local Hamiltonians and reduced matrix entropy. -/
 
 namespace PhysProof
 

@@ -2,7 +2,7 @@ import PhysProof.Physics.QFT.FreeField.SegalFieldLocalSeries
 import PhysProof.Physics.QFT.FreeField.FockStrongContinuity
 import Mathlib.Analysis.Normed.Group.FunctionSeries
 
-/-! The field is bounded on each fixed particle cutoff. -/
+/-! Segal Smearing Strong Continuity — The field is bounded on each fixed particle cutoff. -/
 
 noncomputable section
 open Set Filter

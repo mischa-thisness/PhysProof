@@ -1,6 +1,6 @@
 import PhysProof.Algebra.LieGroup.OctonionAutomorphismConnected
 
-/-! The coordinate normalization is retained with its actual quaternion parameters. -/
+/-! Octonion Automorphism Generation — The coordinate normalization is retained with its actual quaternion parameters. -/
 
 noncomputable section
 open scoped Quaternion

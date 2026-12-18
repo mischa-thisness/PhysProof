@@ -19,7 +19,7 @@ import TauCeti.Analysis.Fourier.Monomial
 import TauCeti.MeasureTheory.Measure.Haar.UnitAddTorus
 import TauCeti.Topology.Instances.AddCircle.UnitAddTorus
 
-/-! Kronecker Equidistribution and Line Containment in Lifted Orbit Closures — This module develops discrete Kronecker--Weyl equidistribution and forward-orbit density on the. -/
+/-! Kronecker Equidistribution and Line Containment in Lifted Orbit Closures — This module develops discrete Kronecker--Weyl equidistribution and forward-orbit density. -/
 
 @[expose] public section
 

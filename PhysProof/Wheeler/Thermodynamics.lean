@@ -2,7 +2,7 @@ import PhysProof.Wheeler.Basic
 import PhysProof.Foundations.InformationThermodynamics.MargolusLevitin
 import Mathlib.Util.AssertNoSorry
 
-/-! Wheeler's metaphor 7 imagines the universe as a computer "of infinite size, complexity. power. sophistication.". -/
+/-! Thermodynamics — Wheeler's metaphor 7 imagines the universe as a computer "of infinite size, complexity. power. sophistication.". -/
 
 set_option linter.style.longLine false
 

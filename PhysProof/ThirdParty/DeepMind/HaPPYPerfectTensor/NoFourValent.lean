@@ -26,7 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Data.Matrix.Mul
 import Mathlib.Tactic.FinCases
 
-/-! Bridge-State Proof of No Four-Valent Invariant Perfect Qubit Tensors (Proof II) — This module formalizes the bridge-state proof of Theorem 3.5 (`Chapters/nogo.tex`, lines 1–8, and. -/
+/-! Bridge-State Proof of No Four-Valent Invariant Perfect Qubit Tensors (Proof II) — This module formalizes the bridge-state proof of Theorem 3.5. -/
 
 public section
 noncomputable section

@@ -2,7 +2,7 @@ import PhysProof.Validation.TestablePrediction
 import PhysProof.Validation.Falsifiability
 import PhysProof.Util.AssertPureKernel
 
-/-! The loudest black-hole merger yet recorded, analysed as a spectroscopy experiment. -/
+/-! GW250114 Ringdown Test — The loudest black-hole merger yet recorded, analysed as a spectroscopy experiment. -/
 
 set_option linter.style.longLine false
 namespace PhysProof

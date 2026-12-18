@@ -1,7 +1,7 @@
 import PhysProof.Foundations.Complexity.CookLevin.BitTransfer
 import PhysProof.Foundations.Complexity.FiniteComposition
 
-/-! A clean, linear-time framed duplicate of an arbitrary Boolean word. False bits are copied as data, and the header is formed by the actual scan. -/
+/-! Duplicate Machine — A clean, linear-time framed duplicate of an arbitrary Boolean word. False bits are copied as data, and the header is formed by the actual scan. -/
 
 namespace PhysProof.CookLevin.Machines.DuplicateMachine
 open Turing

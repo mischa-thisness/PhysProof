@@ -18,7 +18,7 @@ import Mathlib.Topology.Algebra.IsUniformGroup.DiscreteSubgroup
 import Mathlib.Topology.Instances.AddCircle.Real
 import TauCeti.Topology.Algebra.Group.ContinuousAut.Basic
 
-/-! Cocompact Subgroups, Weil's Compact-Transversal Criterion, and Uniform Lattices — Let $G$ be a topological group and $H \le G$ a subgroup. The subgroup $H$ is *cocompact* if the left. -/
+/-! Cocompact Subgroups, Weil's Compact-Transversal Criterion, and Uniform Lattices — Formalizes the setting where let $G$ be a topological group and $H \le G$ a subgroup. The subgroup $H$ is *cocompact* if the left. -/
 
 public section
 

@@ -22,7 +22,7 @@ public import PhysProof.ThirdParty.DeepMind.PaperLib.LinearAlgebra.TraceNorm.Day
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 
-/-! Finite-Dimensional Quantum States, Trace Distance, and Hamiltonian Evolution — This module formalizes the finite-dimensional quantum mechanics setup of Section 1 ("Notation and. -/
+/-! Finite-Dimensional Quantum Setup — Formalizes finite-dimensional quantum states, trace distance, and Hamiltonian evolution from Section 1. -/
 
 @[expose] public section
 

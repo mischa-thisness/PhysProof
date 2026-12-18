@@ -3,7 +3,7 @@ import Mathlib.Analysis.Meromorphic.Order
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import PhysProof.Util.AssertPureKernel
 
-/-! Let `f: ℂ → ℂ` be complex differentiable at every point of a punctured neighbourhood of `p`, stated in Mathlib's style as `hd: ∀ᶠ z in 𝓝[≠] p, DifferentiableAt ℂ f z`. -/
+/-! Casorati Weierstrass — Formalizes the setting where let `f: ℂ → ℂ` be complex differentiable at every point of a punctured neighbourhood of `p`, stated in Mathlib's style as `hd: ∀ᶠ z in 𝓝[≠] p, DifferentiableAt ℂ f z`. -/
 
 noncomputable section
 open Set Filter Function Metric Bornology

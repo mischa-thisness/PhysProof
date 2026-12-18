@@ -14,7 +14,7 @@ import Mathlib.Probability.Distributions.Gaussian.Real
 import Mathlib.Topology.UniformSpace.Uniformizable
 import Mathlib.Data.Real.StarOrdered
 
-/-! Strong operator integrals and positivity under Gaussian integration. -/
+/-! Strong Integrals — Strong operator integrals and positivity under Gaussian integration. -/
 
 namespace PhysProof.ModularTheory
 

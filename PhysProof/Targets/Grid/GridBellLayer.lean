@@ -1,7 +1,7 @@
 import PhysProof.Physics.Quantum.GridEdgeBell
 import PhysProof.Targets.Grid.GridLayerGround
 
-/-! A local gapped grid model with a Bell pair on every selected edge — Any list of pairwise-disjoint actual edges defines a layer of the canonical Bell gates. -/
+/-! Local Gapped Grid Bell Layer — Formalizes how pairwise-disjoint edges define a layer of canonical Bell gates on a gapped grid. -/
 
 noncomputable section
 namespace PhysProof.GridAreaLaw

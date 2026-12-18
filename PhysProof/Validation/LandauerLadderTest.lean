@@ -7,7 +7,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Three Landauer-erasure data that the repo did not carry, each transcribed from its primary source and placed against the one floor the library already states. -/
+/-! Landauer Ladder Test — Three Landauer-erasure data that the repo did not carry, each transcribed from its primary source and placed against the one floor the library already states. -/
 
 set_option linter.style.longLine false
 namespace PhysProof

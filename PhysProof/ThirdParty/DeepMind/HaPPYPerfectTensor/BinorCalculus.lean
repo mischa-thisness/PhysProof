@@ -28,7 +28,7 @@ import Mathlib.GroupTheory.Perm.Fin
 import TauCeti.LinearAlgebra.Trace.Idempotent
 import TauCeti.RepresentationTheory.Continuous.Schur
 
-/-! Penrose Binor Calculus, Symmetrizers, Spin Paths, and Theta Networks — This module formalizes Appendix B (`Chapters/thetaNet.tex`, lines 1–63) and the theta-network and. -/
+/-! Penrose Binor Calculus, Symmetrizers, Spin Paths, and Theta Networks — This module formalizes Appendix B (`Chapters/thetaNet.tex`, lines 1–63) and the theta-network. -/
 
 public section
 noncomputable section

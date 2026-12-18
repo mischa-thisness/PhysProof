@@ -2,7 +2,7 @@ import PhysProof.Analysis.Measure.GaussianCylindrical
 import PhysProof.Analysis.Measure.RapidDecreaseNuclear
 import PhysProof.Util.AssertPureKernel
 
-/-! Two session-1061 modules were written side by side and could not import each other: `GaussianCylindrical` proves the Gaussian Minlos theorem on any separable countably-Hilbert. -/
+/-! Rapid Decrease White Noise — Two session-1061 modules were written side by side and could not import each other: `GaussianCylindrical` proves the Gaussian Minlos theorem on any separable countably-Hilbert. -/
 
 noncomputable section
 

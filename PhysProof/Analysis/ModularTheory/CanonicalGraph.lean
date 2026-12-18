@@ -11,7 +11,7 @@ import Mathlib.Analysis.VonNeumannAlgebra.Basic
 import Mathlib.Analysis.CStarAlgebra.Module.Constructions
 import Mathlib.Analysis.InnerProductSpace.StarOrder
 
-/-! The closed graph and block operators of a cyclic separating vector. -/
+/-! Canonical Graph — The closed graph and block operators of a cyclic separating vector. -/
 
 set_option backward.isDefEq.respectTransparency false
 

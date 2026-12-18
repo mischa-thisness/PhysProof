@@ -11,7 +11,7 @@ import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 import Mathlib.Analysis.VonNeumannAlgebra.Basic
 import Mathlib.Analysis.CStarAlgebra.Module.Constructions
 
-/-! The fixed free-ultrafilter mean of symmetric Lebesgue averages and orbit defects. -/
+/-! Mean — The fixed free-ultrafilter mean of symmetric Lebesgue averages and orbit defects. -/
 
 set_option backward.isDefEq.respectTransparency false
 

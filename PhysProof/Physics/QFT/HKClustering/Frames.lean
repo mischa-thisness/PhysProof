@@ -1,6 +1,6 @@
 import PhysProof.Physics.QFT.FreeField.FreeScalarLorentzFrameClustering
 
-/-! Frames: reach every future unit timelike direction. -/
+/-! Frames — Reach every future unit timelike direction. -/
 
 noncomputable section
 open Set Matrix

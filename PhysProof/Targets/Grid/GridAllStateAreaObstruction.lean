@@ -1,7 +1,7 @@
 import PhysProof.Targets.Grid.GridHalfCut
 import PhysProof.Physics.Quantum.GridMaximalCut
 
-/-! Why an all-state grid entropy law needs a quadratic boundary — For every positive even side length `L = 2n`, a normalized qubit grid state attains entropy. -/
+/-! Why an all-state grid entropy law needs a quadratic boundary — Establishes that for every positive even side length `L = 2n`, a normalized qubit grid state attains entropy. -/
 
 noncomputable section
 namespace PhysProof.GridAreaLaw

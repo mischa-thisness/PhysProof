@@ -15,7 +15,7 @@ import TauCeti.Analysis.Matrix.Eigenvalues.Basic
 import TauCeti.Analysis.Matrix.Eigenvalues.OperatorNorm
 import TauCeti.Analysis.Matrix.EntrywiseOpNorm
 
-/-! Positive-Definite Inverse Spectral Bounds, Weyl Stability, and Quadratic-Form Perturbation. -/
+/-! Hermitian Inverse — Positive-Definite Inverse Spectral Bounds, Weyl Stability, and Quadratic-Form Perturbation. -/
 
 public section
 

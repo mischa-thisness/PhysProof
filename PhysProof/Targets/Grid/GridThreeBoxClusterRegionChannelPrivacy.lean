@@ -1,7 +1,7 @@
 import PhysProof.Targets.Grid.GridThreeBoxClusterRegionDephasing
 import PhysProof.Targets.Grid.GridThreeBoxClusterCoherentRegionReadout
 
-/-! The actual encoded regional channel is a replacement channel exactly on the regions private for the entire coherent code. -/
+/-! Grid Three Box Cluster Region Channel Privacy — The actual encoded regional channel is a replacement channel exactly on the regions private for the entire coherent code. -/
 
 noncomputable section
 open scoped BigOperators ComplexOrder Matrix

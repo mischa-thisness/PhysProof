@@ -1,7 +1,7 @@
 import PhysProof.Foundations.QuantumDarwinism.SpectrumBroadcastGeneralStateApproximation
 import PhysProof.Foundations.QuantumDarwinism.FiniteQuantumPGMDecoding
 
-/-! For any finite joint density matrix `ρ: MState (ι × (a × b × c))`, without assuming a specified pointer basis, local pointer fixedness, local information saturation, full rank. -/
+/-! Spectrum Broadcast Strong QD Approximation — Establishes that for any finite joint density matrix `ρ: MState (ι × (a × b × c))`, without assuming a specified pointer basis, local pointer fixedness, local information saturation, full. -/
 
 noncomputable section
 open scoped BigOperators RealInnerProductSpace Matrix ComplexOrder MatrixOrder Kronecker

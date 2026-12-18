@@ -10,7 +10,7 @@ import PhysProof.Analysis.ModularTheory.CanonicalGraph
 import Mathlib.Analysis.CStarAlgebra.Module.Constructions
 import Mathlib.Analysis.InnerProductSpace.StarOrder
 
-/-! Real continuous functional calculus and canonical polar operators. -/
+/-! Canonical Polar — Real continuous functional calculus and canonical polar operators. -/
 
 set_option backward.isDefEq.respectTransparency false
 

@@ -13,7 +13,7 @@ public import PhysProof.ThirdParty.DeepMind.PaperLib.NumberTheory.Analytic.Farey
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.NumberTheory.DiophantineApproximation.Basic
 
-/-! Farey Major/Minor Arc Dissection and Linear Exponential Sum Bounds — This module develops the Farey major/minor arc dissection of $[0, 1)$ together with the. -/
+/-! Farey Major/Minor Arc Dissection and Linear Exponential Sum Bounds — This module develops the Farey major/minor arc dissection of $[0, 1)$ together. -/
 
 public section
 

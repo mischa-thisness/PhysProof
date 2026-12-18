@@ -1,6 +1,6 @@
 import PhysProof.Physics.Quantum.GridEntropy
 
-/-! Entropy on the two sides of a grid cut — For a normalized pure grid vector, the two actual reduced mixed states have equal entropy. -/
+/-! Entropy on the two sides of a grid cut — Establishes that for a normalized pure grid vector, the two actual reduced mixed states have equal entropy. -/
 
 noncomputable section
 open scoped BigOperators ComplexOrder

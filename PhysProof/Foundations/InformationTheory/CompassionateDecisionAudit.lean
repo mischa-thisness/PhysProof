@@ -1,7 +1,7 @@
 import PhysProof.Foundations.InformationTheory.CompassionateDecision
 import Lean.Elab.Command
 
-/-! Independent evidence instrument for the paper. -/
+/-! Compassionate Decision Audit — Independent evidence instrument for the paper. -/
 
 open Lean Elab Command
 namespace PhysProof.CompassionateDecisionAudit

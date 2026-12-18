@@ -21,7 +21,7 @@ import PhysProof.Mathlib.LpSeparable
 import PhysProof.Axioms.MathLibDebt
 import PhysProof.Util.AssertPureKernel
 
-/-! Bosonic/fermionic Fock space, creation/annihilation operators, CCR/CAR. -/
+/-! Fock Space — Bosonic/fermionic Fock space, creation/annihilation operators, CCR/CAR. -/
 
 open TensorProduct
 

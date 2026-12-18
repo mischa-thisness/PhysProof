@@ -6,7 +6,7 @@ import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Short version: in a finite Gibbs system whose action is invariant under a finite family of bijections, add a symmetry-breaking source `J · S_src`. -/
+/-! Short version — In a finite Gibbs system whose action is invariant under a finite family of bijections, add a symmetry-breaking source `J · S_src`. -/
 
 noncomputable section
 

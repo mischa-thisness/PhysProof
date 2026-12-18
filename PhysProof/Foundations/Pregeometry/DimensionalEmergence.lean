@@ -4,7 +4,7 @@ import Mathlib.Combinatorics.SimpleGraph.Metric
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Util.AssertNoSorry
 
-/-! Dimensional Emergence: Dimension from Bits — Wheeler's pregeometry program asks: if spacetime emerges from information, where does the number of dimensions come from? -/
+/-! Dimensional Emergence — Formalizes Wheeler's pregeometry question on how spacetime dimension emerges from information. -/
 
 namespace PhysProof.Pregeometry
 

@@ -23,7 +23,7 @@ module
 public import PhysProof.ThirdParty.DeepMind.GaugePiThree.Connections
 import TauCeti.Geometry.Manifold.ContMDiff.ContinuousAlternatingMap
 
-/-! Adjoint-Bundle Isomorphism and Connection Identification — Formalization of the adjoint-bundle isomorphism (`Theorem \ref{curvatureadjointbundle}`) and. -/
+/-! Adjoint-Bundle Isomorphism and Connection Identification — Formalization of the adjoint-bundle isomorphism (`Theorem \ref{curvatureadjointbundle}`). -/
 
 public section
 

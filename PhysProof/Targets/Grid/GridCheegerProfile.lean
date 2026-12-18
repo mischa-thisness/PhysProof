@@ -3,7 +3,7 @@ import Mathlib.Data.Fintype.Fin
 import Mathlib.Tactic
 import PhysProof.Util.AssertPureKernel
 
-/-! The arithmetic profile inequality for finite square grids — For `L` row counts in `{0, …, L}`, the smaller of the total count and its complement is at most `⌊L/2⌋` times. -/
+/-! The arithmetic profile inequality for finite square grids — Establishes that for `L` row counts in `{0, …, L}`, the smaller of the total count and its complement is at most `⌊L/2⌋` times. -/
 
 open scoped BigOperators
 open Finset

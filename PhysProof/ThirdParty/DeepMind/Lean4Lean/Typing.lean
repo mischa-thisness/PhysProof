@@ -20,7 +20,7 @@ rewrote module imports/namespaces to `PhysProof.ThirdParty.DeepMind.*`.
 import Mathlib.Data.Set.Defs
 import PhysProof.ThirdParty.DeepMind.Lean4Lean.Syntax
 
-/-! Global Environments, Typing Judgment, and Environment Declarations — This module formalizes the global environment structures of Section 4 (`main.tex:535-563`) and. -/
+/-! Global Environments, Typing Judgment, and Environment Declarations — This module formalizes the global environment structures of Section 4 (`main.tex:535-563`). -/
 
 namespace PhysProof.ThirdParty.DeepMind.Lean4Lean
 

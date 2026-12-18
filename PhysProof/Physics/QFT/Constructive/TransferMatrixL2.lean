@@ -13,7 +13,7 @@ import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Isome
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! `Constructive.transferMatrix` (`TransferMatrix.lean`) acts on the raw function type `SpatialLatticeHilbert d L G = (Fin ((d - 1) * L ^ (d - 1)) → G) → ℂ`. -/
+/-! Transfer Matrix L2 — `Constructive.transferMatrix` (`TransferMatrix.lean`) acts on the raw function type `SpatialLatticeHilbert d L G =`. -/
 
 noncomputable section
 

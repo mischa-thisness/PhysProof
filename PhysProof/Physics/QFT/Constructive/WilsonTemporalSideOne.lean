@@ -3,7 +3,7 @@ import PhysProof.Algebra.LieGroup.SpecialUnitaryBlock
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! The temporal slice on every side `L ≠ 0` and for every `SU(N)`, `N ≥ 2` — Formalizes `embedTwo`, `trace_embedTwo`, `realOne_eigen_iff_fails_at_zero_coupling_side_one`. -/
+/-! Wilson Temporal Side One — Formalizes the temporal slice for side `L ≠ 0` and `SU(N)` (`N ≥ 2`), including `embedTwo` and `trace_embedTwo`. -/
 
 noncomputable section
 

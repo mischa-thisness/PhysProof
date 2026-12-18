@@ -1,7 +1,7 @@
 import PhysProof.Analysis.UnboundedOperator.DiagonalSpectrumOnHilbertBasis
 import Mathlib.Util.AssertNoSorry
 
-/-! Proves that a gapped symbol (every c i is 0 or has norm ≥ Δ) forces the spectrum of diagOnBasis b c into {0} ∪ {Δ ≤ ‖z‖}. -/
+/-! Diagonal Gap On Hilbert Basis — Proves that a gapped symbol (every c i is 0 or has norm ≥ Δ) forces the spectrum of diagOnBasis b c into {0} ∪ {Δ ≤ ‖z‖}. -/
 
 namespace PhysProof
 

@@ -4,7 +4,7 @@ import PhysProof.Physics.QFT.Constructive.ActivatedPlaquette
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! road-2026-10-07-001 U2, the trace half only. The per-plaquette Wilson action contribution plaqAction p U = 1 - (1/N) Re tr U_p of the constructed Wilson-Gibbs action is to lie. -/
+/-! Wilson Plaquette Bounds — road-2026-10-07-001 U2, the trace half only. The per-plaquette Wilson action contribution plaqAction p U = 1 - (1/N) Re tr U_p of the constructed Wilson-Gibbs action is to lie. -/
 
 namespace PhysProof
 namespace WilsonGibbs

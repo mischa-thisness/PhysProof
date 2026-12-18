@@ -9,7 +9,7 @@ import PhysProof.Foundations.ItFromBit.ShortGapDetector
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! J. Schmidhuber, "Simple Algorithmic Theory of Subjective Beauty, Novelty, Surprise, Interestingness, Attention, Curiosity, Creativity, Art, Science, Music, Jokes", J. -/
+/-! Schmidhuber Compiled — J. Schmidhuber, "Simple Algorithmic Theory of Subjective Beauty, Novelty, Surprise, Interestingness, Attention, Curiosity, Creativity, Art, Science, Music, Jokes", J. -/
 
 set_option linter.style.longLine false
 

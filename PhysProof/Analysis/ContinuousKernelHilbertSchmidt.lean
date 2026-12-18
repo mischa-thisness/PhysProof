@@ -4,7 +4,7 @@ import PhysProof.Util.AssertPureKernel
 import Mathlib.Topology.UniformSpace.Dini
 import Mathlib.Analysis.Fourier.AddCircle
 
-/-! Let `X` be a compact space with its Borel σ-algebra and a finite measure `μ`, and let `K: C(X × X, 𝕜)` be a continuous kernel (`𝕜 = ℝ` or `ℂ`). -/
+/-! Continuous Kernel Hilbert Schmidt — Formalizes the setting where let `X` be a compact space with its Borel σ-algebra and a finite measure `μ`, and let `K: C(X × X, 𝕜)` be a continuous kernel (`𝕜 = ℝ` or `ℂ`). -/
 
 noncomputable section
 

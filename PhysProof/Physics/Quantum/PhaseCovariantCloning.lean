@@ -12,7 +12,7 @@ import PhysProof.Physics.Quantum.BuzekHillery
 import PhysProof.Validation.QuantumCloningTest
 import PhysProof.Util.AssertPureKernel
 
-/-! `QuantumCloningTest.lean` cites the optimal phase-covariant `1→M` fidelity for odd `M`, `phaseCovariantFidelityOdd M = 1/2 + (M+1)/(4M)`. -/
+/-! Phase Covariant Cloning — `QuantumCloningTest.lean` cites the optimal phase-covariant `1→M` fidelity for odd `M`, `phaseCovariantFidelityOdd M = 1/2 + (M+1)/(4M)`. -/
 
 set_option linter.style.longLine false
 

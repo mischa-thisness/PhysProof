@@ -1,6 +1,6 @@
 import Lean.Elab.Command
 
-/-! Permanent-by-design and honest-gap sorry module registry with compile-time validation. -/
+/-! Permanent Sorry Registry — Permanent-by-design and honest-gap sorry module registry with compile-time validation. -/
 
 namespace PhysProof.Validation
 

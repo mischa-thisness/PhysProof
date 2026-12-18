@@ -13,7 +13,7 @@ public import TauCeti.LinearAlgebra.FreeAlgebra
 
 import TauCeti.Algebra.FreeMonoid.Antidiagonal
 
-/-! Word-Basis Coordinates, Reversal Duality, and Functoriality for Free Algebras — Given a commutative semiring `R` and a generator alphabet `X`, the free unital associative. -/
+/-! Word-Basis Coordinates, Reversal Duality, and Functoriality for Free Algebras — Formalizes results given a commutative semiring `R` and a generator alphabet `X`, the free unital associative. -/
 
 @[expose] public section
 

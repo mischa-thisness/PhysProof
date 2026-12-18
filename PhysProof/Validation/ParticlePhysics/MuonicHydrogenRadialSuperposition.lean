@@ -2,7 +2,7 @@ import PhysProof.Validation.ParticlePhysics.MuonicHydrogenProtonRadius
 import PhysProof.Util.AssertPureKernel
 import Mathlib.MeasureTheory.Integral.Prod
 
-/-! Extends the muonic-hydrogen finite-size node from a charged shell to every nonnegative spherical charge distribution (a charge density that changes sign is not covered). -/
+/-! Muonic Hydrogen Radial Superposition — Extends the muonic-hydrogen finite-size node from a charged shell to every nonnegative spherical charge distribution (a charge density that changes sign is not covered). -/
 
 set_option linter.style.longLine false
 

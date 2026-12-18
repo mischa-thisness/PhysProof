@@ -4,7 +4,7 @@ import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 
-/-! The inverse affine pullback in `poincareActTestFn` becomes a positive translation phase and the transpose Lorentz action on Fourier variables. -/
+/-! Poincare Fourier Action — The inverse affine pullback in `poincareActTestFn` becomes a positive translation phase and the transpose Lorentz action on Fourier variables. -/
 
 noncomputable section
 

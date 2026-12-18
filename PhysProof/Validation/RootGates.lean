@@ -1,6 +1,6 @@
 import PhysProof.All
 
-/-! Root compile-time soundness, axiom, linter, premise, and registry completeness gates. -/
+/-! Root Verification Gates — Compile-time soundness, axiom, linter, premise, and registry completeness gates. -/
 
 set_option linter.style.longLine false
 
@@ -248,7 +248,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene in PhysProof
 
 /--
-error: -- Found 7 errors in 67579 declarations (plus 53634 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 7 errors in 68618 declarations (plus 54263 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -1094,6 +1094,9 @@ assert_zero_axioms PhysProof.Validation.RawData.LandauerRawTrajectoryCert.landau
 assert_zero_axioms PhysProof.Validation.RawData.AlphaRecoilTabletopCert.alpha_recoil_tabletop_e4_certificate
 assert_zero_axioms PhysProof.Validation.RawData.NeutrinoOscillationPoissonCert.neutrino_oscillation_poisson_e4_certificate
 assert_zero_axioms PhysProof.Validation.RawData.StorzSuperconductingBellCert.storz_superconducting_bell_e4_certificate
+assert_zero_axioms PhysProof.NeuralControl.KernelReplay.Quadrotor6DCert.quadrotor6d_crown_e4_certificate
+assert_zero_axioms PhysProof.NeuralControl.KernelReplay.Symplectic4DCert.symplectic4d_crown_e4_certificate
+assert_zero_axioms PhysProof.NeuralControl.KernelReplay.Lindblad2QCert.lindblad2q_crown_e4_certificate
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap: premises not cheaply refutable; witnessed 4/5 (unwitnessed: PhysProof.WightmanTheory.hasClassicalLimit)

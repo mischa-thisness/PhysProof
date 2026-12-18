@@ -1,6 +1,6 @@
 import PhysProof.Foundations.Complexity.CookLevin.FrameValidityMachine
 
-/-! A total finite-alphabet decoder. -/
+/-! Frame Decoder Machine — A total finite-alphabet decoder. -/
 
 namespace PhysProof.CookLevin.Machines.FrameDecoderMachine
 open Turing

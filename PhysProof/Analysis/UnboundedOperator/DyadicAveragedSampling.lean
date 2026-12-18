@@ -4,7 +4,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.Util.AssertNoSorry
 
-/-! Kernel-checked kill theorems for the candidate replacements of the refuted left-endpoint step approximation (road-001 U3a). -/
+/-! Dyadic Averaged Sampling — Kernel-checked kill theorems for the candidate replacements of the refuted left-endpoint step approximation (road-001 U3a). -/
 
 open Filter MeasureTheory Set
 

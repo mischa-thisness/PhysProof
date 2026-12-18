@@ -1,6 +1,6 @@
 import PhysProof.Physics.QFT.HKClustering.Relations
 
-/-! `HasCommutationClustering` and `HKTheory.hasMassGap` are logically independent. -/
+/-! Separation — `HasCommutationClustering` and `HKTheory.hasMassGap` are logically independent. -/
 
 noncomputable section
 open Set Filter

@@ -2,7 +2,7 @@ import PhysProof.Foundations.Complexity.CookLevin.MapSecondMachine
 import PhysProof.Foundations.Complexity.CookLevin.SwapMachine
 import PhysProof.Foundations.Complexity.CookLevin.DuplicateMachine
 
-/-! Polynomial-time product operations through actual framed-word machines. -/
+/-! Context Closure — Polynomial-time product operations through actual framed-word machines. -/
 
 namespace PhysProof.CookLevin.ContextClosure
 open Turing

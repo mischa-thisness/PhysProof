@@ -15,7 +15,7 @@ import Mathlib.Util.AssertNoSorry
 import PhysProof.Geometry.FiberBundle.MatrixHorizontalLift
 import PhysProof.Util.AssertPureKernel
 
-/-! 1. Choice-free pointwise-differentiable (`HasDerivAt` / `HasDerivWithinAt`) matrix horizontal-lift specification on `Matrix (Fin n) (Fin n) ℂ. -/
+/-! Smooth Horizontal Lift — 1. Choice-free pointwise-differentiable (`HasDerivAt` / `HasDerivWithinAt`) matrix horizontal-lift specification on `Matrix (Fin n) (Fin n) ℂ`. -/
 
 namespace PhysProof.Geometry.FiberBundle
 

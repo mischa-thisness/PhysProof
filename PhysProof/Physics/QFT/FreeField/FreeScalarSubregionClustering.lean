@@ -1,6 +1,6 @@
 import PhysProof.Physics.QFT.FreeField.FreeScalarInvariantDistanceClustering
 
-/-! Arbitrary nonempty subregions need not contain the box centers. -/
+/-! Free Scalar Subregion Clustering — Arbitrary nonempty subregions need not contain the box centers. -/
 
 noncomputable section
 open Set Filter

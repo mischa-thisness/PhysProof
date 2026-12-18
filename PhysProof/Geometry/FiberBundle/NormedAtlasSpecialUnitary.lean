@@ -2,7 +2,7 @@ import PhysProof.Geometry.FiberBundle.NormedAtlasLegacyShape
 import PhysProof.Analysis.Matrix.DeterminantDerivative
 import PhysProof.Util.AssertPureKernel
 
-/-! `NormedBaseAtlas.lean` glues chart-by-chart solutions of the horizontal ODE `ġ = -A(γ) γ' g` into a unique horizontal section over every covered `C¹` path. -/
+/-! Normed Atlas Special Unitary — `NormedBaseAtlas.lean` glues chart-by-chart solutions of the horizontal ODE `ġ = -A(γ) γ' g` into a unique horizontal section over every covered `C¹` path. -/
 
 noncomputable section
 open Set

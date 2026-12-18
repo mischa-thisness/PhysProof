@@ -13,7 +13,7 @@ import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 import Mathlib.Analysis.InnerProductSpace.Positive
 import Mathlib.Analysis.VonNeumannAlgebra.Basic
 
-/-! Gaussian operator averages and their positivity and adjoint identities. -/
+/-! Gaussian Averages — Gaussian operator averages and their positivity and adjoint identities. -/
 
 namespace PhysProof.ModularTheory
 

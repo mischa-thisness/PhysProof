@@ -26,7 +26,7 @@ import TauCeti.MeasureTheory.Measure.Haar.Lipschitz
 import TauCeti.Topology.EMetricSpace.Ascoli
 import TauCeti.Topology.UniformSpace.Ascoli
 
-/-! Lorentzian Limit Curve Theorems — Arzelà--Ascoli curve extraction on `WithMetric g_R` and the Lorentzian limit curve theorem for. -/
+/-! Lorentzian Limit Curve Theorems — Arzelà--Ascoli curve extraction on `WithMetric g_R` and the Lorentzian limit curve theorem. -/
 
 public section
 

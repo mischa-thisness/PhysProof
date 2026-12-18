@@ -7,7 +7,7 @@ import Mathlib.Util.AssertNoSorry
 import PhysProof.Physics.Quantum.HarmonicOscillator
 import PhysProof.Util.AssertPureKernel
 
-/-! `HarmonicOscillator.lean` defines the Hermite functions `hermiteFunction n: ℝ → ℂ` by the ladder recursion. -/
+/-! Hermite Function Schwartz — `HarmonicOscillator.lean` defines the Hermite functions `hermiteFunction n: ℝ → ℂ` by the ladder recursion. -/
 
 open Polynomial SchwartzMap Filter Topology
 open scoped ContDiff

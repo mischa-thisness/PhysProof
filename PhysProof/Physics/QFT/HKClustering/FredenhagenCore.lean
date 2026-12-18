@@ -2,7 +2,7 @@ import PhysProof.Analysis.ComplexAnalysis.AnalyticCollarDecay
 import Mathlib.Analysis.Complex.Hadamard
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.ComplexDeriv
 
-/-! `F` analytic on the plane cut along `(-∞,-r] ∪ [r,∞)`, bounded by `C₊ e^{-μ Im z}` above the real axis and by `C₋ e^{μ Im z}` below it. Then `‖F 0‖ ≤ e^{-μ r} √(C₊ C₋)`. -/
+/-! Fredenhagen Core — `F` analytic on the plane cut along `(-∞,-r] ∪ [r,∞)`, bounded by `C₊ e^{-μ Im z}` above the real axis and by `C₋ e^{μ Im z}` below it. Then `‖F 0‖ ≤ e^{-μ r} √(C₊ C₋)`. -/
 
 noncomputable section
 open Complex Set Filter

@@ -5,7 +5,7 @@ import PhysProof.Analysis.FunctionalIntegral.EllTwoGaussian
 import PhysProof.Analysis.Measure.RapidDecreaseWhiteNoise
 import PhysProof.Util.AssertPureKernel
 
-/-! Discrete white noise in coordinates: independent standard normals — `RapidDecreaseWhiteNoise.lean` builds discrete white noise: a probability measure `ν. -/
+/-! Discrete white noise in coordinates: independent standard normals — `RapidDecreaseWhiteNoise.lean` builds discrete white noise: a probability measure `ν`. -/
 
 noncomputable section
 

@@ -1,6 +1,6 @@
 import PhysProof.Physics.QFT.Constructive.WilsonPositiveKernel
 
-/-! Matrix pairings for positive weighted product kernels — For a finite measure and a bounded measurable symmetric real kernel. -/
+/-! Matrix pairings for positive weighted product kernels — Establishes that for a finite measure and a bounded measurable symmetric real kernel. -/
 
 noncomputable section
 namespace PhysProof.WilsonPositivePairing

@@ -27,7 +27,7 @@ import PhysProof.ThirdParty.DeepMind.PaperLib.InformationTheory.QuantumEntropy.P
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import TauCeti.Analysis.Matrix.L2OpNorm
 
-/-! Recurrence Bounds for Diagonal Unitary Quantum Channels — This module formalizes Section II of the Supplemental Material ("Recurrence for dynamics in the. -/
+/-! Unitary Quantum Channel Recurrence Bounds — Formalizes Section II recurrence bounds for diagonal unitary quantum channels. -/
 
 public section
 

@@ -2,7 +2,7 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 
-/-! Shared definitions for the Gaussian-transmutation route to `OneParticleTubeDensity`. No analysis here. -/
+/-! Defs — Shared definitions for the Gaussian-transmutation route to `OneParticleTubeDensity`. No analysis here. -/
 
 noncomputable section
 open MeasureTheory

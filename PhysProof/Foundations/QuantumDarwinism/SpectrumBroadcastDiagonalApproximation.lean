@@ -2,7 +2,7 @@ import PhysProof.Foundations.QuantumDarwinism.SpectrumBroadcastDiagonalCriterion
 import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.Convex.Jensen
 
-/-! The natural-log Pinsker constant is derived in the finite classical model. -/
+/-! Spectrum Broadcast Diagonal Approximation — The natural-log Pinsker constant is derived in the finite classical model. -/
 
 noncomputable section
 open scoped BigOperators Matrix ComplexOrder MatrixOrder

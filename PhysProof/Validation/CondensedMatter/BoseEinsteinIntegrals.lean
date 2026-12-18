@@ -15,7 +15,7 @@ import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
 import Mathlib.Analysis.Real.Pi.Bounds
 
-/-! Proves in the kernel that the Mellin transform of the Bose–Einstein occupation 1/(eᵗ − 1) is Γ(s)ζ(s) for every complex s with Re s > 1. -/
+/-! Bose Einstein Integrals — Proves in the kernel that the Mellin transform of the Bose–Einstein occupation 1/(eᵗ − 1) is Γ(s)ζ(s) for every complex s with Re s > 1. -/
 
 set_option linter.style.longLine false
 

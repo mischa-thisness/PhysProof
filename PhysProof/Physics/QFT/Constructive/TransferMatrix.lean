@@ -9,7 +9,7 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Transfer matrix connects Euclidean lattice to Hamiltonian formulation. -/
+/-! Transfer Matrix — Transfer matrix connects Euclidean lattice to Hamiltonian formulation. -/
 
 namespace PhysProof.Constructive
 

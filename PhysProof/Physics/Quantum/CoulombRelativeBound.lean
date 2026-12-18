@@ -1,6 +1,6 @@
 import PhysProof.Physics.Quantum.CoulombSymmetry
 
-/-! Hardy's inequality bounds the potential by the gradient. -/
+/-! Coulomb Relative Bound — Hardy's inequality bounds the potential by the gradient. -/
 
 noncomputable section
 namespace PhysProof.HydrogenForm

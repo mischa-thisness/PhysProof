@@ -30,7 +30,7 @@ import Mathlib.Analysis.CStarAlgebra.SpecialFunctions.PosPart
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.PosPart.Basic
 import Mathlib.Tactic.Linarith
 
-/-! Left Inverses, Kadison–Schwarz, and Faithfulness on $Z^1_c(\mathcal{A}_K)$ — Formalization of the first part of Section 3.6 (`main.tex` lines `2156–2185`): positivity in. -/
+/-! Left Inverses, Kadison–Schwarz, and Faithfulness on $Z^1_c(\mathcal{A}_K)$ — Formalization of the first part of Section 3.6 (`main.tex` lines `2156–2185`): positivity. -/
 
 @[expose] public section
 

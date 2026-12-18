@@ -1,6 +1,6 @@
 import PhysProof.Targets.Grid.GridThreeBoxClusterGround
 
-/-! The actual cluster vector (0000 + 0011 + 1100 - 1111)/2 has the normalized orthogonal partner (0000 + 0011 - 1100 + 1111)/2, in F,G,H,K order. -/
+/-! Grid Three Box Cluster Gap Obstruction — The actual cluster vector (0000 + 0011 + 1100 - 1111)/2 has the normalized orthogonal partner (0000 + 0011 - 1100 + 1111)/2, in F,G,H,K order. -/
 
 noncomputable section
 open scoped BigOperators ComplexOrder Matrix

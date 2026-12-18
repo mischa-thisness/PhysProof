@@ -1,7 +1,7 @@
 import PhysProof.Analysis.ComplexAnalysis.RealCenteredBallGluing
 import PhysProof.Physics.QFT.FreeField.FreeScalarLocalityAmbientExtension
 
-/-! The domain is built from the full future/past tubes and the earned ambient balls at all uniformly separated real translations. -/
+/-! Free Scalar Locality Domain Extension — The domain is built from the full future/past tubes and the earned ambient balls at all uniformly separated real translations. -/
 
 noncomputable section
 open Set Filter Metric

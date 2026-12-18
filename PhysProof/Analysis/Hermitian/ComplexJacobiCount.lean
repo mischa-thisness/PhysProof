@@ -2,7 +2,7 @@ import PhysProof.Analysis.Hermitian.CauchyInterlacing
 import PhysProof.Util.AssertPureKernel
 import Mathlib.Tactic
 
-/-! Guarded Jacobi count for complex Hermitian matrices — For a Hermitian matrix `A`, if every leading principal minor of `A - t I` is nonzero. -/
+/-! Guarded Jacobi count for complex Hermitian matrices — Establishes that for a Hermitian matrix `A`, if every leading principal minor of `A - t I` is nonzero. -/
 
 open Matrix Finset
 

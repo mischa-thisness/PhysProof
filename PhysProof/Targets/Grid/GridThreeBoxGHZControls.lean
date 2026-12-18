@@ -1,7 +1,7 @@
 import PhysProof.Targets.Grid.GridThreeBoxBellControls
 import PhysProof.Foundations.QuantumDarwinism.FiniteQuantumPOVMInformation
 
-/-! One active qubit lies in each of the accepted regions F, G, H and K. -/
+/-! Grid Three Box GHZ Controls — One active qubit lies in each of the accepted regions F, G, H and K. -/
 
 noncomputable section
 open scoped BigOperators ComplexOrder Matrix

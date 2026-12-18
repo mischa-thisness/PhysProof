@@ -24,7 +24,7 @@ module
 public import PhysProof.ThirdParty.DeepMind.ConstructorTheory.ConceivableTasks
 public import Mathlib.Logic.Equiv.Set
 
-/-! Substrates, Task-Inducing Processes, and Possible Tasks — This module formalizes choices of substrates, task-inducing processes, and possible tasks from. -/
+/-! Substrates, Task-Inducing Processes, and Possible Tasks — This module formalizes choices of substrates, task-inducing processes, and possible tasks. -/
 
 public section
 

@@ -9,7 +9,7 @@ import Mathlib.Analysis.Normed.Group.FunctionSeries
 import Mathlib.Topology.Algebra.InfiniteSum.Real
 import Mathlib.Topology.Order.IntermediateValue
 
-/-! Defines the Domagala–Lewandowski / Meissner horizon puncture-counting function f(γ) = Σ_{k≥1} 2·exp(−πγ√(k(k+2))) as a real series and proves in the kernel that it is summable. -/
+/-! Meissner Immirzi Root — Defines the Domagala–Lewandowski / Meissner horizon puncture-counting function f(γ) = Σ_{k≥1} 2·exp(−πγ√(k(k+2))) as a real series and proves in the kernel that it is summable. -/
 
 set_option linter.style.longLine false
 

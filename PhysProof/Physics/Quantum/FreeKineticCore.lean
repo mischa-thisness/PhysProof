@@ -1,6 +1,6 @@
 import PhysProof.Physics.Quantum.KineticMultiplierCore
 
-/-! The graph-density result for the momentum multiplier transports through the product Fourier homeomorphism. -/
+/-! Free Kinetic Core — The graph-density result for the momentum multiplier transports through the product Fourier homeomorphism. -/
 
 noncomputable section
 namespace PhysProof.HydrogenForm

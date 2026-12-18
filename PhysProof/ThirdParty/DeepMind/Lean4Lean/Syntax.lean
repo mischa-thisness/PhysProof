@@ -20,7 +20,7 @@ rewrote module imports/namespaces to `PhysProof.ThirdParty.DeepMind.*`.
 import Mathlib.Data.List.Forall2
 import PhysProof.Linter
 
-/-! Base Syntax: Universe Levels, Expressions, and Local Contexts — This module formalizes the core syntactic objects of Section 2.1 (`main.tex:144-185`) and the. -/
+/-! Base Syntax: Universe Levels, Expressions, and Local Contexts — This module formalizes the core syntactic objects of Section 2.1 (`main.tex:144-185`). -/
 
 namespace PhysProof.ThirdParty.DeepMind.Lean4Lean
 

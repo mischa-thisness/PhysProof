@@ -9,7 +9,7 @@ import PhysProof.Linter
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! `ElectroweakHiggs.lean` formalizes the complex Higgs doublet $\Phi = (\phi^+, \phi^0)^T$, its $SU(2)_L \times U(1)_Y$ invariant quartic potential. -/
+/-! Yukawa Fermion Masses — `ElectroweakHiggs.lean` formalizes the complex Higgs doublet $\Phi = (\phi^+, \phi^0)^T$, its $SU(2)_L \times U(1)_Y$ invariant quartic potential. -/
 
 set_option linter.style.longLine false
 

@@ -2,7 +2,7 @@ import PhysProof.Validation.TestablePrediction
 import PhysProof.Validation.CosmologyGravity.GravitationalWaveTest
 import Mathlib.Util.AssertNoSorry
 
-/-! Lorentz-invariance violation (LIV) is a generic low-energy signature of quantum gravity. -/
+/-! Lorentz Violation GRB Test — Lorentz-invariance violation (LIV) is a generic low-energy signature of quantum gravity. -/
 
 set_option linter.style.longLine false
 

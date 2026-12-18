@@ -9,7 +9,7 @@ import Mathlib.Topology.Order.MonotoneContinuity
 import PhysProof.Validation.CosmologyGravity.ClassicalAndPTATest
 import PhysProof.Util.AssertPureKernel
 
-/-! `ClassicalAndPTATest.mercuryGRPrecession_arcsec_per_century` evaluates the textbook perihelion advance `Δϖ = 6πGM/(c² a (1 − e²))` per orbit on Mercury's elements and gets. -/
+/-! Schwarzschild Perihelion Darwin — `ClassicalAndPTATest.mercuryGRPrecession_arcsec_per_century` evaluates the textbook perihelion advance `Δϖ = 6πGM/(c² a (1 − e²))` per orbit on Mercury's elements and gets. -/
 
 noncomputable section
 

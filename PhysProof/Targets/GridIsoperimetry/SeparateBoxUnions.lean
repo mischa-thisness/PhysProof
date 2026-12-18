@@ -1,6 +1,6 @@
 import PhysProof.Targets.GridIsoperimetry.CircuitAndFamilies
 
-/-! Continuation of the circuit/multi-family arm (`Core` -> `CircuitAndFamilies` -> `SeparateBoxUnions`). -/
+/-! Separate Box Unions — Continuation of the circuit/multi-family arm (`Core` -> `CircuitAndFamilies` -> `SeparateBoxUnions`). -/
 
 noncomputable section
 namespace PhysProof.GridAreaLaw

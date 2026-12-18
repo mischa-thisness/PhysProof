@@ -10,7 +10,7 @@ import PhysProof.Algebra.LieGroup.Representations
 import PhysProof.Linter
 import Mathlib.Util.AssertNoSorry
 
-/-! The Standard Model gauge group SU(3) × SU(2) × U(1) and its Z₆ quotient — the foundation for all GUT embeddings. -/
+/-! Standard Model Gauge Group — Formalizes SU(3) × SU(2) × U(1) and its Z₆ quotient as the foundation for GUT embeddings. -/
 
 noncomputable section
 

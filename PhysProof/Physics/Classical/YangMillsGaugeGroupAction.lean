@@ -7,7 +7,7 @@ import Mathlib.Topology.Algebra.Module.FiniteDimension
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! For the unitary gauge transformation A' = g A g^dagger - (dg) g^dagger of a flat-space GaugeField with analytic g. -/
+/-! Yang Mills Gauge Group Action — For the unitary gauge transformation A' = g A g^dagger - (dg) g^dagger of a flat-space GaugeField with analytic g. -/
 
 noncomputable section
 

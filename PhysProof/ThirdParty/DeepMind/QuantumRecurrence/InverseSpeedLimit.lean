@@ -24,7 +24,7 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
-/-! Inverse Quantum Speed Limit, Fidelity Derivatives, and Mandelstam–Tamm Bounds — This module formalizes the inverse quantum speed limit, the. -/
+/-! Inverse Quantum Speed Limit, Fidelity Derivatives, and Mandelstam–Tamm Bounds — This module formalizes the inverse quantum speed limit. -/
 
 @[expose] public section
 

@@ -1,7 +1,7 @@
 import PhysProof.Analysis.ContinuousKernelHilbertSchmidt
 import PhysProof.Util.AssertPureKernel
 
-/-! The trace of a product of two continuous-kernel operators — Let `X` be a compact space with its Borel σ-algebra and a finite measure `μ`. -/
+/-! The trace of a product of two continuous-kernel operators — Formalizes the setting where let `X` be a compact space with its Borel σ-algebra and a finite measure `μ`. -/
 
 noncomputable section
 

@@ -6,7 +6,7 @@ import PhysProof.Validation.ParticleZooTest
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Four hydrogen-like data meet the repo's own Rydberg ladder. -/
+/-! Hydrogen Like Ladder Test — Four hydrogen-like data meet the repo's own Rydberg ladder. -/
 
 set_option linter.style.longLine false
 namespace PhysProof

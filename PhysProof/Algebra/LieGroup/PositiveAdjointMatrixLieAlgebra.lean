@@ -5,7 +5,7 @@ import Mathlib.Algebra.Lie.Killing
 import Mathlib.Algebra.Lie.Classical
 import PhysProof.Util.AssertPureKernel
 
-/-! The two-sided weighted Hilbert–Schmidt form is positive for a positive Gram matrix. -/
+/-! Positive Adjoint Matrix Lie Algebra — The two-sided weighted Hilbert–Schmidt form is positive for a positive Gram matrix. -/
 
 noncomputable section
 namespace PhysProof.PositiveAdjointMatrixLieAlgebra

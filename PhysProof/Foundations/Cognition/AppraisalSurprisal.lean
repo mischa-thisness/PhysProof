@@ -1,6 +1,6 @@
 import PhysProof.Foundations.InformationTheory.ShannonEntropy
 
-/-! The CMCB emotion program's expectedness appraisal, kernel-checked in two honestly separated clauses. -/
+/-! Appraisal Surprisal — The CMCB emotion program's expectedness appraisal, kernel-checked in two honestly separated clauses. -/
 
 namespace PhysProof
 

@@ -1,7 +1,7 @@
 import PhysProof.Physics.QFT.HKClustering.Commutation
 import PhysProof.Physics.QFT.HKClustering.Frames
 
-/-! Frames, controls, and the relation between commutation clustering and `HKTheory.hasMassGap`. -/
+/-! Relations — Frames, controls, and the relation between commutation clustering and `HKTheory.hasMassGap`. -/
 
 noncomputable section
 open Set Filter

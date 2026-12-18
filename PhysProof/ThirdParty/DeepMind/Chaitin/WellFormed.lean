@@ -21,7 +21,7 @@ preserved Lean 4 `module`/`public`/`@[expose]` visibility boundaries for combina
 
 public import PhysProof.ThirdParty.DeepMind.Chaitin.Coding
 
-/-! Strict Stack-Machine Well-Formedness Recognizers for AST Codes — Builds the strict stack-machine well-formedness recognizers `isFunComb`, `isTermComb`, and. -/
+/-! Strict Stack-Machine Well-Formedness Recognizers for AST Codes — Builds the strict stack-machine well-formedness recognizers `isFunComb`, `isTermComb`. -/
 
 public section
 

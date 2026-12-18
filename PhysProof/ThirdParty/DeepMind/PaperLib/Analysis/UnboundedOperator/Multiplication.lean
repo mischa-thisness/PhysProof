@@ -21,7 +21,7 @@ public import PhysProof.ThirdParty.DeepMind.PaperLib.Analysis.UnboundedOperator.
 
 import TauCeti.MeasureTheory.Function.Lp.DominatedConvergence
 
-/-! Unbounded Multiplication Operators on $L^2(\mu, \mathbb{C})$ and $\ell^2(\iota, \mathbb{C})$. -/
+/-! Multiplication — Unbounded Multiplication Operators on $L^2(\mu, \mathbb{C})$ and $\ell^2(\iota, \mathbb{C})$. -/
 
 @[expose] public section
 

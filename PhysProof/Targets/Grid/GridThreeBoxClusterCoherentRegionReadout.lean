@@ -1,6 +1,6 @@
 import PhysProof.Targets.Grid.GridThreeBoxClusterCoherentRegionClassification
 
-/-! For the actual normalized coherent plus/minus vectors, choose the bit at F when available, otherwise G, otherwise the Bell phase on HK. -/
+/-! Grid Three Box Cluster Coherent Region Readout — For the actual normalized coherent plus/minus vectors, choose the bit at F when available, otherwise G, otherwise the Bell phase on HK. -/
 
 noncomputable section
 open scoped BigOperators ComplexOrder Matrix RealInnerProductSpace

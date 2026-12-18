@@ -1,6 +1,6 @@
 import PhysProof.Targets.GridIsoperimetry.PerturbationStability
 
-/-! Continuation of the perturbation arm (`Core` -> `PerturbationStability` -> `AbsorptionAndTests`). -/
+/-! Absorption And Tests — Continuation of the perturbation arm (`Core` -> `PerturbationStability` -> `AbsorptionAndTests`). -/
 
 noncomputable section
 namespace PhysProof.GridAreaLaw

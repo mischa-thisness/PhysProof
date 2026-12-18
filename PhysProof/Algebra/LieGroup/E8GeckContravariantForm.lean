@@ -1,6 +1,6 @@
 import PhysProof.Algebra.LieGroup.E8GeckConstruction
 
-/-! The Cartan block uses the absolute Cartan matrix, and root coordinates are orthonormal. -/
+/-! E8 Geck Contravariant Form — The Cartan block uses the absolute Cartan matrix, and root coordinates are orthonormal. -/
 
 noncomputable section
 namespace PhysProof.E8GeckContravariantForm

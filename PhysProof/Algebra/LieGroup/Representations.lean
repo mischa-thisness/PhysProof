@@ -10,7 +10,7 @@ import PhysProof.Util.AssertPureKernel
 import PhysProof.Linter
 import Mathlib.Util.AssertNoSorry
 
-/-! Lie group representations: adjoint, fundamental, and their decomposition. -/
+/-! Lie group representations — Adjoint, fundamental, and their decomposition. -/
 
 noncomputable section
 

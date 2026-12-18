@@ -1,7 +1,7 @@
 import PhysProof.Targets.Grid.GridCircuitDepthLowerBound
 import PhysProof.Physics.Quantum.GridEdgeBell
 
-/-! The left two columns of a four-by-four qubit grid have boundary four. -/
+/-! Grid Swap Boundary — The left two columns of a four-by-four qubit grid have boundary four. -/
 
 noncomputable section
 open scoped BigOperators

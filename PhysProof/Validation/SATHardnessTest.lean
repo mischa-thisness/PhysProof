@@ -5,7 +5,7 @@ import PhysProof.Foundations.Complexity.RandomSATBridge
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Empirical anchor for The Polynomial Haystack, Compiled, the session-904 paper on P versus NP as the polynomial-budget form of the verification asymmetry. -/
+/-! SAT Hardness Test — Empirical anchor for The Polynomial Haystack, Compiled, the session-904 paper on P versus NP as the polynomial-budget form of the verification asymmetry. -/
 
 set_option linter.style.longLine false
 

@@ -1,6 +1,6 @@
 import PhysProof.Foundations.Complexity.CookLevin.CNFFamilyMachine
 
-/-! A polynomial-time CNF printer for fixed-width local Boolean verifiers. -/
+/-! CSP Writer — A polynomial-time CNF printer for fixed-width local Boolean verifiers. -/
 
 noncomputable section
 open scoped Classical

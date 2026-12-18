@@ -1,7 +1,7 @@
 import PhysProof.Physics.QFT.FreeField.FreeScalarVacuumCyclicity
 import PhysProof.Physics.QFT.FreeField.ScalarJointSpectralGap
 
-/-! The actual joint momentum PVM has coordinate exponentials equal to the public Fock translation operators used by the generated algebra net. -/
+/-! Free Scalar Translation Spectrum — The actual joint momentum PVM has coordinate exponentials equal to the public Fock translation operators used by the generated algebra net. -/
 
 noncomputable section
 open MeasureTheory

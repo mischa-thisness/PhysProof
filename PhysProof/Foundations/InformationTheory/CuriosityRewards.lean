@@ -2,7 +2,7 @@ import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Foundations.InformationTheory.BayesMixture
 
-/-! Textbook Bayesian information theory for the curiosity rewards of Schmidhuber 2009, over the BayesMixture definition set. -/
+/-! Curiosity Rewards — Textbook Bayesian information theory for the curiosity rewards of Schmidhuber 2009, over the BayesMixture definition set. -/
 
 set_option linter.style.longLine false
 

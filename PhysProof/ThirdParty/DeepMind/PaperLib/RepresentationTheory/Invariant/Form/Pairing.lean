@@ -11,7 +11,7 @@ module
 public import TauCeti.LinearAlgebra.BilinearForm.Prod
 public import TauCeti.RepresentationTheory.InvariantForm
 
-/-! Invariant Bilinear Pairings, Dual Intertwiners, and Schur Orthogonality — Given representations `ρ : Representation k G V` and `σ : Representation k G W` of a monoid `G`. -/
+/-! Invariant Bilinear Pairings, Dual Intertwiners, and Schur Orthogonality — Formalizes results given representations `ρ : Representation k G V` and `σ : Representation k G W` of a monoid `G`. -/
 
 public section
 

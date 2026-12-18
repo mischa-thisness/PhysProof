@@ -15,7 +15,7 @@ import Mathlib.Data.Nat.Cast.Field
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Positivity
 
-/-! Homogeneous Word Series and Formal Linear ODE Calculus — This module develops homogeneous elements in `TauCeti.WordSeries ι R`, their interaction with the. -/
+/-! Homogeneous Word Series and Formal Linear ODE Calculus — This module develops homogeneous elements in `TauCeti.WordSeries ι R`, their interaction. -/
 
 public section
 

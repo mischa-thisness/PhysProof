@@ -29,7 +29,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
-/-! Infinite-Dimensional Lattice Net and Non-Degenerate Sector Witnesses — Constructs the genuine infinite-dimensional observable net `latticeNet` over `OpenBall3` on. -/
+/-! Infinite-Dimensional Lattice Net and Non-Degenerate Sector Witnesses — Constructs the genuine infinite-dimensional observable net `latticeNet` over `OpenBall3`. -/
 
 public section
 

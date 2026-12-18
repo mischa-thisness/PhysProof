@@ -10,7 +10,7 @@ import PhysProof.Analysis.ModularTheory.FourierLocalization
 import Mathlib.Analysis.VonNeumannAlgebra.Basic
 import Mathlib.Analysis.InnerProductSpace.StarOrder
 
-/-! Uniformly bounded recovery on exact factor-four spectral bands. -/
+/-! Recovery — Uniformly bounded recovery on exact factor-four spectral bands. -/
 
 set_option backward.isDefEq.respectTransparency false
 

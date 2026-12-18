@@ -4,7 +4,7 @@ import Mathlib.Analysis.Calculus.BumpFunction.Basic
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import PhysProof.Util.AssertPureKernel
 
-/-! For every mass `m > 0` this module constructs two compactly supported real spacetime tests `f` and `g` with disjoint closed supports. -/
+/-! Free Scalar Timelike Noncommutation — Establishes that for every mass `m > 0` this module constructs two compactly supported real spacetime tests `f` and `g` with disjoint closed supports. -/
 
 noncomputable section
 

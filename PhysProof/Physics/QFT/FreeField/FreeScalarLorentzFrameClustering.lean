@@ -1,7 +1,7 @@
 import PhysProof.Physics.QFT.FreeField.FreeScalarSpatialExponentialClustering
 import PhysProof.Physics.QFT.Axioms.MinkowskiCausal
 
-/-! Simultaneous Poincare transformations preserve the actual bounded-observable covariance estimate. -/
+/-! Free Scalar Lorentz Frame Clustering — Simultaneous Poincare transformations preserve the actual bounded-observable covariance estimate. -/
 
 noncomputable section
 open Set Filter

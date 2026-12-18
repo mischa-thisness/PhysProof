@@ -1,6 +1,6 @@
 import PhysProof.Physics.QFT.HKClustering.ZeroMomentumVacuum
 
-/-! Every field of `WightmanTheory` holds, `hasMassGap Δ` holds, and the zero spectral subspace of `P₀` is not the line of the vacuum. -/
+/-! Zero Momentum Theory — Every field of `WightmanTheory` holds, `hasMassGap Δ` holds, and the zero spectral subspace of `P₀` is not the line of the vacuum. -/
 
 noncomputable section
 open MeasureTheory Set Filter Matrix

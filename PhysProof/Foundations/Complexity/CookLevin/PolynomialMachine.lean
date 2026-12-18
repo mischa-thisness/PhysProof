@@ -9,7 +9,7 @@ existing polynomial monotonicity, and reuse of Horner's drain for final cleanup.
 
 import PhysProof.Foundations.Complexity.CookLevin.HornerMachine
 
-/-! For each fixed polynomial over natural numbers, an actual finite TM2 computes its value on unary naturals within a derived polynomial time bound. -/
+/-! Polynomial Machine — Establishes that for each fixed polynomial over natural numbers, an actual finite TM2 computes its value on unary naturals within a derived polynomial time bound. -/
 
 namespace PhysProof.CookLevin.Machines
 namespace PolynomialMachine

@@ -2,7 +2,7 @@ import PhysProof.Algebra.LieGroup.E8GeckCompactCartan
 import Mathlib.Topology.Instances.AddCircle.Real
 import Mathlib.Algebra.BigOperators.Pi
 
-/-! Whole-algebra determination by the compact simple-root planes is before using their rotations to establish periods. -/
+/-! E8 Geck Compact Torus — Whole-algebra determination by the compact simple-root planes is before using their rotations to establish periods. -/
 
 noncomputable section
 namespace PhysProof.E8GeckCompactTorus

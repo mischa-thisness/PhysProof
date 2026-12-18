@@ -36,7 +36,7 @@ import TauCeti.Geometry.Lie.Adjoint.InvariantForm
 import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Leibniz
 import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Smooth.Assoc
 
-/-! Momentum Maps and Covariant Stokes Integration by Parts in Yang-Mills Theory — Formalization of the momentum-map definition, `Circle` witness, `Ad`-invariant pairings, and. -/
+/-! Momentum Maps and Covariant Stokes Integration by Parts in Yang-Mills Theory — Formalization of the momentum-map definition, `Circle` witness, `Ad`-invariant pairings. -/
 
 public section
 

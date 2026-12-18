@@ -11,7 +11,7 @@ import Mathlib.Analysis.CStarAlgebra.CompletelyPositiveMap
 import Mathlib.Analysis.VonNeumannAlgebra.Basic
 import Mathlib.Analysis.InnerProductSpace.StarOrder
 
-/-! Canonical square roots, the Tomita graph, and standard modular data. -/
+/-! Canonical Tomita — Canonical square roots, the Tomita graph, and standard modular data. -/
 
 namespace PhysProof.ModularTheory
 

@@ -5,7 +5,7 @@ import Mathlib.Data.Fintype.Pigeonhole
 import Mathlib.Data.Real.Archimedean
 import PhysProof.Util.AssertPureKernel
 
-/-! Wheeler's discreteness metaphors: the universe may be "a digital or binary computer" (14), "an analogue computer of. -/
+/-! Wheeler's discreteness metaphors — The universe may be "a digital or binary computer" (14). -/
 
 set_option linter.style.longLine false
 

@@ -2,7 +2,7 @@ import PhysProof.Analysis.UnboundedOperator.DiagonalSpectrumOnHilbertBasis
 import Mathlib.LinearAlgebra.Eigenspace.Basic
 import Mathlib.Util.AssertNoSorry
 
-/-! Proves the basis vectors are the eigenstates of the diagonal operator (diagOnBasis_apply_basis: diagOnBasis b c (b i) = c i • b i) and characterizes the point spectrum exactly. -/
+/-! Diagonal Eigenstates On Hilbert Basis — Proves the basis vectors are the eigenstates of the diagonal operator (diagOnBasis_apply_basis: diagOnBasis b c (b i) = c i • b i) and characterizes the point spectrum exactly. -/
 
 namespace PhysProof
 

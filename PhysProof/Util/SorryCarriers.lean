@@ -2,7 +2,7 @@ import Lean.Elab.Command
 import PhysProof.Linter
 import PhysProof.Util.ProjectScope
 
-/-! `assert_axiom_cooccurrence_confined` (`AxiomCooccurrence.lean`) and `assert_axiom_carriers_confined` (`AxiomCarriers.lean`) pin the reach of an axiom, using `Lean.collectAxioms`. -/
+/-! Sorry Carriers — `assert_axiom_cooccurrence_confined` (`AxiomCooccurrence.lean`) and `assert_axiom_carriers_confined` (`AxiomCarriers.lean`) pin the reach of an axiom, using `Lean.collectAxioms`. -/
 
 open Lean Elab Command
 

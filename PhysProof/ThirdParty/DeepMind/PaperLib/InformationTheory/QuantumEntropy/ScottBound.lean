@@ -19,7 +19,7 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
-/-! Rains Shadow Operators and the Scott Even-Valence Bound for Perfect Quantum Tensors — This module formalizes the Rains shadow positivity inequality and Scott's upper bound on the. -/
+/-! Rains Shadow Operators and the Scott Even-Valence Bound for Perfect Quantum Tensors — This module formalizes the Rains shadow positivity inequality and Scott's upper bound. -/
 
 public section
 noncomputable section

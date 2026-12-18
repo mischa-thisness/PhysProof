@@ -15,7 +15,7 @@ public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
 
 import Mathlib.Data.Nat.Choose.Bounds
 
-/-! Enumeration of Rooted Connected Induced Subsets in Bounded-Degree Graphs — This module establishes Noga Alon's upper bounds (Alon 1991, *A parallel algorithmic version of the. -/
+/-! Enumeration of Rooted Connected Induced Subsets in Bounded-Degree Graphs — This module establishes Noga Alon's upper bounds. -/
 
 @[expose] public section
 

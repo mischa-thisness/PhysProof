@@ -5,7 +5,7 @@ import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
 import PhysProof.Analysis.ComplexAnalysis.ZetaRealAxisNegative
 import PhysProof.Util.AssertPureKernel
 
-/-! Zeros of `riemannZeta` in the critical strip: symmetry, finiteness, and Hardy's `Z` at `0` — Formalizes `criticalZeros`, `mem_criticalZeros`, `reflection_iff_needs_both_bounds`. -/
+/-! Zeta Zero Symmetry — Formalizes `criticalZeros`, `mem_criticalZeros`, and `reflection_iff_needs_both_bounds` in the critical strip. -/
 
 noncomputable section
 open Complex Set Filter

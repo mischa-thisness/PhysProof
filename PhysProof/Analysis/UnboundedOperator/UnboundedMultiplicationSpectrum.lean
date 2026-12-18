@@ -5,7 +5,7 @@ import PhysProof.Analysis.UnboundedOperator.Spectrum
 import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
 import Mathlib.Topology.Sequences
 
-/-! Bridges the maximal multiplication operator into the in-house UnboundedOperator framework (unbdMulUO, via ofLinearPMap) and proves its spectrum equals the essential range. -/
+/-! Unbounded Multiplication Spectrum — Bridges the maximal multiplication operator into the in-house UnboundedOperator framework (unbdMulUO, via ofLinearPMap) and proves its spectrum equals the essential range. -/
 
 open MeasureTheory
 open scoped ENNReal InnerProductSpace

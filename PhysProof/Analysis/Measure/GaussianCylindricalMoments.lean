@@ -7,7 +7,7 @@ import PhysProof.Analysis.Measure.GaussianCylindrical
 import PhysProof.Analysis.Measure.RapidDecreaseWhiteNoise
 import PhysProof.Util.AssertPureKernel
 
-/-! Moments of a Minlos Gaussian on the weak dual and the Wiener isometry — Formalizes `not_memLp_id_top_gaussianReal`, `gaussianReal_singleton_ne_half`. -/
+/-! Gaussian Cylindrical Moments — Formalizes moments of a Minlos Gaussian on the weak dual and the Wiener isometry. -/
 
 noncomputable section
 

@@ -1,7 +1,7 @@
 import PhysProof.Targets.Grid.GridTwoLayerGapObstruction
 import PhysProof.Physics.Quantum.GridCircuitEntropy
 
-/-! The actual two-layer output and its orthogonal phase partner differ by a single onsite unitary at (0,0). -/
+/-! Grid Two Layer Phase Entropy — The actual two-layer output and its orthogonal phase partner differ by a single onsite unitary at (0,0). -/
 
 noncomputable section
 open scoped BigOperators ComplexOrder

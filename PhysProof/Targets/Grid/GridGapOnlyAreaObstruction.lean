@@ -1,7 +1,7 @@
 import PhysProof.Physics.Quantum.GridParentHamiltonian
 import PhysProof.Targets.Grid.GridQuditAreaObstruction
 
-/-! A unit gap and bounded global norm alone do not give an area law — At every fixed local dimension at least two, actual normalized grid states with growing cut entropy admit. -/
+/-! Grid Gap-Only Area Obstruction — Shows that a unit gap and bounded global norm alone do not enforce an entanglement area law. -/
 
 noncomputable section
 namespace PhysProof.GridAreaLaw

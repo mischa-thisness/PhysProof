@@ -6,7 +6,7 @@ import PhysProof.Analysis.ContinuousKernelHilbertSchmidt
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! The three Wilson kernel operators on complex `L²`: ground state, `n`-step decay, Hilbert–Schmidt — Formalizes `temporalKernelOperator_isComplexificationOf`. -/
+/-! Wilson Complex Transfer Ground States — Formalizes ground states, `n`-step decay, and Hilbert–Schmidt properties on complex `L²`. -/
 
 noncomputable section
 

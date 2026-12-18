@@ -2,7 +2,7 @@ import PhysProof.Physics.QFT.Axioms.SchwartzTestFunctions
 import PhysProof.Util.AssertPureKernel
 import Mathlib.Util.AssertNoSorry
 
-/-! In `OSTheoryCollapse.lean`, unrestricted linearity on all functions `(ℝ^{4n} → ℝ) → ℝ` combined with translation invariance forces every `OSTheory` to collapse. -/
+/-! Schwartz OS Theory — In `OSTheoryCollapse.lean`, unrestricted linearity on all functions `(ℝ^{4n} → ℝ) → ℝ` combined with translation invariance forces every `OSTheory` to collapse. -/
 
 noncomputable section
 

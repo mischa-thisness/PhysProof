@@ -2,7 +2,7 @@ import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Tactic
 import PhysProof.Util.AssertPureKernel
 
-/-! Scalar activation estimates for the Wilson strong-coupling road — For a normalized plaquette action `s ∈ [0,2]`, its weight splits into a constant inactive weight. -/
+/-! Scalar activation estimates for the Wilson strong-coupling road — Establishes that for a normalized plaquette action `s ∈ [0,2]`, its weight splits into a constant inactive weight. -/
 
 noncomputable section
 namespace PhysProof.ActivatedPlaquette

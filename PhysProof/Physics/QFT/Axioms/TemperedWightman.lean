@@ -7,7 +7,7 @@ import PhysProof.Physics.QFT.Axioms.SchwartzOSTheory
 import PhysProof.Physics.QFT.Axioms.WightmanAxioms
 import PhysProof.Util.AssertPureKernel
 
-/-! `WightmanAxioms.lean` packages `WightmanTheory FieldIndex H` with `fieldMap: FieldIndex → SchwartzSpace4 → (commonDomain →ₗ[ℂ] commonDomain). -/
+/-! Tempered Wightman — `WightmanAxioms.lean` packages `WightmanTheory FieldIndex H` with fieldMap: FieldIndex → SchwartzSpace4 → (commonDomain →ₗ[ℂ] commonDomain). -/
 
 noncomputable section
 

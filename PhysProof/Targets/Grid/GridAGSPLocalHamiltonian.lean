@@ -1,7 +1,7 @@
 import PhysProof.Targets.Grid.GridAGSP
 import PhysProof.Physics.Quantum.GridParentHamiltonian
 
-/-! This module proves pure-kernel upper-bound rules for `HasCutSchmidtRankLe` across a spatial bipartition `(A, Aᶜ)`. -/
+/-! Grid AGSP Local Hamiltonian — This module proves pure-kernel upper-bound rules for `HasCutSchmidtRankLe` across a spatial bipartition `(A, Aᶜ)`. -/
 
 set_option linter.style.longLine false
 

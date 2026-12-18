@@ -1,6 +1,6 @@
 import PhysProof.Physics.Quantum.GridEntropyConditional
 
-/-! For a fixed normalized pure grid vector and arbitrary overlapping regions A, B. -/
+/-! Grid Entropy Conditioner Stability — Establishes that for a fixed normalized pure grid vector and arbitrary overlapping regions A, B. -/
 
 noncomputable section
 open scoped BigOperators symmDiff

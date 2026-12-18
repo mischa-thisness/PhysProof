@@ -28,7 +28,7 @@ import TauCeti.Geometry.Manifold.Immersion.LocalDiffeomorph
 import TauCeti.Geometry.Manifold.Immersion.ModelChange
 import TauCeti.Geometry.Manifold.MFDeriv.Opens
 
-/-! Smooth Immersed Integral Leaves and Lie Subalgebra–Subgroup Correspondence — Gluing translated flat plaques of `𝔤.mulInvariantDistribution` equips `𝔤.integralLeafSubgroup` for. -/
+/-! Smooth Immersed Integral Leaves and Lie Subalgebra–Subgroup Correspondence — Gluing translated flat plaques of `𝔤.mulInvariantDistribution` equips `𝔤.integralLeafSubgroup`. -/
 
 public section
 

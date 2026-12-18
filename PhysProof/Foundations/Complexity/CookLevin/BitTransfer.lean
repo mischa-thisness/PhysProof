@@ -1,6 +1,6 @@
 import PhysProof.Foundations.Complexity.CookLevin.MachinePrimitives
 
-/-! Transfers between Boolean-equivalent tape alphabets with a Boolean register. The exact trace retains every other tape, including nonempty saved context. -/
+/-! Bit Transfer — Transfers between Boolean-equivalent tape alphabets with a Boolean register. The exact trace retains every other tape, including nonempty saved context. -/
 
 namespace PhysProof.CookLevin.Machines.BitTransfer
 open Turing

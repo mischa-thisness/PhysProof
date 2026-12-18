@@ -2,7 +2,7 @@ import PhysProof.Analysis.UnboundedOperator.DiagonalOperatorSpectrum
 import Mathlib.NumberTheory.LSeries.ZetaZeros
 import Mathlib.Util.AssertNoSorry
 
-/-! Proves every countable S ⊆ ℝ embeds in the point spectrum of a self-adjoint diagonal operator on ℓ²(ℕ, ℂ). -/
+/-! Diagonal Point Spectrum — Proves every countable S ⊆ ℝ embeds in the point spectrum of a self-adjoint diagonal operator on ℓ²(ℕ, ℂ). -/
 
 noncomputable section
 

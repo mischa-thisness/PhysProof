@@ -1,6 +1,6 @@
 import PhysProof.Physics.Quantum.GridLocalAction
 
-/-! The identity holds for arbitrary grid vectors and arbitrary complex local matrices. -/
+/-! Grid Local Expectations — The identity holds for arbitrary grid vectors and arbitrary complex local matrices. -/
 
 noncomputable section
 open scoped BigOperators ComplexOrder

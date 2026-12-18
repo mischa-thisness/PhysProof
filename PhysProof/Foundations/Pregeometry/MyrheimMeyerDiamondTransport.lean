@@ -1,6 +1,6 @@
 import PhysProof.Foundations.Pregeometry.MyrheimMeyerTwoDimensional
 
-/-! Positive affine changes in the two null coordinates transport the unit diamond to the causal interval between any chronologically separated endpoints. -/
+/-! Myrheim Meyer Diamond Transport — Positive affine changes in the two null coordinates transport the unit diamond to the causal interval between any chronologically separated endpoints. -/
 
 noncomputable section
 open MeasureTheory Set

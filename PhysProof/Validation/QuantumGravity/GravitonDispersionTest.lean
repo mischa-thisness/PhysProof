@@ -3,7 +3,7 @@ import PhysProof.Validation.CosmologyGravity.GravitationalWaveTest
 import PhysProof.Validation.QuantumGravity.BekensteinTest
 import Mathlib.Util.AssertNoSorry
 
-/-! Two further laboratory/observational channels onto quantum gravity. -/
+/-! Graviton Dispersion Test — Two further laboratory/observational channels onto quantum gravity. -/
 
 set_option linter.style.longLine false
 

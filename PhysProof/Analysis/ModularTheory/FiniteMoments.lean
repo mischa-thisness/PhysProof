@@ -11,7 +11,7 @@ import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 import Mathlib.Analysis.VonNeumannAlgebra.Basic
 import Mathlib.Analysis.CStarAlgebra.Module.Constructions
 
-/-! Simultaneous finite approximations of modular moments. -/
+/-! Finite Moments — Simultaneous finite approximations of modular moments. -/
 
 set_option backward.isDefEq.respectTransparency false
 

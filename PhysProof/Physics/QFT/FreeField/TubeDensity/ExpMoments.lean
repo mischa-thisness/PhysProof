@@ -4,7 +4,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.MeasureTheory.Integral.IntegrableOn
 import Mathlib.MeasureTheory.Measure.OpenPos
 
-/-! Exponential moments on a closed ball determine a continuous function on the ball. -/
+/-! Exp Moments — Exponential moments on a closed ball determine a continuous function on the ball. -/
 
 noncomputable section
 open MeasureTheory

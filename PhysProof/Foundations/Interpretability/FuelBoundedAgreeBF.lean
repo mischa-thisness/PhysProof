@@ -2,7 +2,7 @@ import PhysProof.Foundations.ItFromBit.ItFromBit
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Fuel-bounded agreement stated directly on PhysProof's Brainfuck interpreter (`bfRun` / `bfRunOnInput`, `Foundations/ItFromBit/Interpreter.lean`). -/
+/-! Fuel Bounded Agree BF — Fuel-bounded agreement stated directly on PhysProof's Brainfuck interpreter (`bfRun` / `bfRunOnInput`, `Foundations/ItFromBit/Interpreter.lean`). -/
 
 set_option linter.style.longLine false
 

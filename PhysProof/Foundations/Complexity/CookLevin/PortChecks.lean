@@ -1,7 +1,7 @@
 import PhysProof.Foundations.Complexity.CookLevin.NPTableau
 import PhysProof.Util.AssertPureKernel
 
-/-! Local tableau satisfiability is equivalent to machine acceptance. -/
+/-! Port Checks — Local tableau satisfiability is equivalent to machine acceptance. -/
 
 namespace PhysProof.CookLevin
 def xorCSP : LocalCSP Bool (Fin 2) Unit (Fin 2) where

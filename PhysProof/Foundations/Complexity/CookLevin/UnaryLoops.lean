@@ -9,7 +9,7 @@ See NOTICE.md and LICENSES/Apache-2.0.txt.
 
 import PhysProof.Foundations.Complexity.CookLevin.MachinePrimitives
 
-/-! Actual TM2 unary guards and counted-loop execution. The loop composes supplied body traces; it is not a proof of an arbitrary unimplemented loop body. -/
+/-! Unary Loops — Actual TM2 unary guards and counted-loop execution. The loop composes supplied body traces; it is not a proof of an arbitrary unimplemented loop body. -/
 
 namespace PhysProof.CookLevin.Machines
 namespace MachineUnaryCounter

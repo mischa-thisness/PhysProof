@@ -2,7 +2,7 @@ import PhysProof.Physics.QFT.FreeField.PauliJordanWaveEquation
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.Complex.RealDeriv
 
-/-! Equal-time data for the actual massive Pauli–Jordan kernel — For a real spatial Schwartz test `h`, the time kernel is twice the imaginary part of the integral. -/
+/-! Equal-time data for the actual massive Pauli–Jordan kernel — Establishes that for a real spatial Schwartz test `h`, the time kernel is twice the imaginary part of the integral. -/
 
 noncomputable section
 

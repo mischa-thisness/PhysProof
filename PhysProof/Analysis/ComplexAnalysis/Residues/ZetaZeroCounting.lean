@@ -3,7 +3,7 @@ import Mathlib.NumberTheory.Harmonic.ZetaAsymp
 import Mathlib.NumberTheory.LSeries.ZetaZeros
 import PhysProof.Util.AssertPureKernel
 
-/-! For a closed axis-parallel rectangle `R = Rectangle z w` (`z.re ≤ w.re`, `z.im ≤ w.im`) whose border `RectangleBorder z w` contains neither a zero of Mathlib's `riemannZeta` nor. -/
+/-! Zeta Zero Counting — Establishes that for a closed axis-parallel rectangle `R = Rectangle z w` (`z.re ≤ w.re`, `z.im ≤ w.im`) whose border `RectangleBorder z w` contains neither a zero of Mathlib's `riemannZeta`. -/
 
 noncomputable section
 

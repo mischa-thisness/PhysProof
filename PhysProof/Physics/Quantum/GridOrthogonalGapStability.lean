@@ -1,6 +1,6 @@
 import PhysProof.Physics.Quantum.GridBellGapStability
 
-/-! For a normalized target and an actual normalized orthogonal partner with the same real energy expectation. -/
+/-! Grid Orthogonal Gap Stability — Establishes that for a normalized target and an actual normalized orthogonal partner with the same real energy expectation. -/
 
 noncomputable section
 namespace PhysProof.GridQuantumState

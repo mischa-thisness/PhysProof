@@ -3,7 +3,7 @@ import Mathlib.Analysis.Meromorphic.Divisor
 import Mathlib.Analysis.SpecialFunctions.NonIntegrable
 import PhysProof.Util.AssertPureKernel
 
-/-! The argument principle on rectangles — For `f: ℂ → ℂ` meromorphic on a closed axis-parallel rectangle `R = Rectangle z w` (`z.re ≤ w.re`, `z.im ≤ w.im`). -/
+/-! The argument principle on rectangles — Establishes that for `f: ℂ → ℂ` meromorphic on a closed axis-parallel rectangle `R = Rectangle z w` (`z.re ≤ w.re`, `z.im ≤ w.im`). -/
 
 noncomputable section
 

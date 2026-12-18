@@ -12,7 +12,7 @@ import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 import Mathlib.Analysis.VonNeumannAlgebra.Basic
 import Mathlib.Analysis.CStarAlgebra.Module.Constructions
 
-/-! Real Hilbert graphs and commutation with orthogonal projections. -/
+/-! Real Graph — Real Hilbert graphs and commutation with orthogonal projections. -/
 
 namespace PhysProof.ModularTheory
 

@@ -3,7 +3,7 @@ import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 import Mathlib.Analysis.Complex.RealDeriv
 import PhysProof.Util.AssertPureKernel
 
-/-! Rouché's theorem on axis-parallel rectangles — Let `R = Rectangle z w` be a closed axis-parallel rectangle with `z.re ≤ w.re`, `z.im ≤ w.im`, and let `f`. -/
+/-! Rouché's theorem on axis-parallel rectangles — Formalizes the setting where let `R = Rectangle z w` be a closed axis-parallel rectangle with `z.re ≤ w.re`, `z.im ≤ w.im`, and let `f`. -/
 
 noncomputable section
 

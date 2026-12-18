@@ -29,7 +29,7 @@ public import Mathlib.CategoryTheory.Monoidal.Types.Basic
 public import Mathlib.CategoryTheory.Monoidal.Widesubcategory
 public import Mathlib.Data.Fin.Basic
 
-/-! Conceivable Tasks in the Category of Relations — This module formalizes the process-theoretic universe of conceivable tasks from Section 2 of. -/
+/-! Conceivable Tasks in the Category of Relations — This module formalizes the process-theoretic universe of conceivable tasks from Section 2. -/
 
 public section
 

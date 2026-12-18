@@ -7,7 +7,7 @@ import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
 import PhysProof.Util.AssertPureKernel
 
-/-! This module proves four pure-kernel pillars for the massive free scalar quantum field theory on four-dimensional Minkowski spacetime. -/
+/-! Free Scalar Joint Analyticity — This module proves four pure-kernel pillars for the massive free scalar quantum field theory on four-dimensional Minkowski spacetime. -/
 
 noncomputable section
 open Set Filter Metric MeasureTheory Complex

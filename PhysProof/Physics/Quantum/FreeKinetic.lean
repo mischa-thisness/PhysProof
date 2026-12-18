@@ -4,7 +4,7 @@ import PhysProof.Analysis.UnboundedOperator.UnitaryConjugation
 import Mathlib.Analysis.Fourier.LpSpace
 import Mathlib.Analysis.Distribution.FourierMultiplier
 
-/-! With Mathlib's Fourier normalization, minus one half of the Laplacian has symbol `2 π² ‖p‖²`. -/
+/-! Free Kinetic — With Mathlib's Fourier normalization, minus one half of the Laplacian has symbol `2 π² ‖p‖²`. -/
 
 noncomputable section
 namespace PhysProof.HydrogenForm

@@ -24,7 +24,7 @@ public import PhysProof.ThirdParty.DeepMind.GaugePiThree.MomentumMapVariation
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Positivity
 
-/-! Gauss-Law Constraint Surface — Formalization of the Gauss-law constraint surface characterization in Section 4.2 of Borsboom and. -/
+/-! Gauss-Law Constraint Surface — Formalization of the Gauss-law constraint surface characterization in Section 4.2 of Borsboom. -/
 
 public section
 

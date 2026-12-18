@@ -1,6 +1,6 @@
 import PhysProof.Targets.Grid.GridThreeBoxClusterCircuit
 
-/-! Conjugating the nine zero-basis onsite projectors by the actual Bell/Bell/CZ circuit gives positive commuting projectors of norm at most one. -/
+/-! Grid Three Box Cluster Ground — Conjugating the nine zero-basis onsite projectors by the actual Bell/Bell/CZ circuit gives positive commuting projectors of norm at most one. -/
 
 noncomputable section
 open scoped BigOperators ComplexOrder

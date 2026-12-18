@@ -4,7 +4,7 @@ import PhysProof.Analysis.Measure.RapidDecreaseDiagonalGaussian
 import PhysProof.Analysis.Measure.RapidDecreaseWhiteNoiseCoordinates
 import PhysProof.Util.AssertPureKernel
 
-/-! `RapidDecreaseNuclear.lean` builds the rapidly decreasing sequence space `s` (seminorms `pₖ(f) = ‖((n+1)^k fₙ)ₙ‖_{ℓ²}`). -/
+/-! Rapid Decrease Dual — `RapidDecreaseNuclear.lean` builds the rapidly decreasing sequence space `s` (seminorms `pₖ(f) = ‖((n+1)^k fₙ)ₙ‖_{ℓ²}`). -/
 
 noncomputable section
 

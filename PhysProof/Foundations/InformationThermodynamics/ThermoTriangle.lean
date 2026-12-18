@@ -4,7 +4,7 @@ import PhysProof.Validation.QuantumSpeedLimitTest
 import PhysProof.Validation.PageWoottersTimeEmergenceTest
 import PhysProof.Util.AssertPureKernel
 
-/-! Structural module formalising the session-271 observation that three information-theoretic bounds in PhysProof. -/
+/-! Thermo Triangle — Structural module formalising the session-271 observation that three information-theoretic bounds in PhysProof. -/
 
 set_option linter.style.longLine false
 

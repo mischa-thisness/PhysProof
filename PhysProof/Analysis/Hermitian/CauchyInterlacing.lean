@@ -4,7 +4,7 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 import PhysProof.Util.AssertPureKernel
 import Mathlib.Util.AssertNoSorry
 
-/-! Cauchy interlacing by eigenvalue counts — For a Hermitian matrix, deleting its last row and column changes the number of eigenvalues below any real threshold by at most one. -/
+/-! Cauchy interlacing by eigenvalue counts — Establishes that for a Hermitian matrix, deleting its last row and column changes the number of eigenvalues below any real threshold by at most one. -/
 
 open Finset Matrix Submodule Module
 

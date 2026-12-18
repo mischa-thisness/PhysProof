@@ -5,7 +5,7 @@ import PhysProof.Analysis.RealComplexL2Jentzsch
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! The temporal-gauge slice ground state is gauge invariant; for `2 ≤ N`, `2 ≤ L`, `β ≠ 0` it is the constant state exactly when `ds < 2` — Formalizes `ne_zero_of_ae_pos`. -/
+/-! Wilson Temporal Vacuum — Formalizes gauge invariance of the temporal-gauge slice ground state and `ne_zero_of_ae_pos`. -/
 
 noncomputable section
 

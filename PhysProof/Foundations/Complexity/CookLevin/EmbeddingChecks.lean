@@ -1,7 +1,7 @@
 import PhysProof.Foundations.Complexity.CookLevin.MachineEmbedding
 import PhysProof.Foundations.Complexity.CookLevin.WordLengthMachine
 
-/-! A concrete embedded computation with nonempty extra storage and an actual continuation. -/
+/-! Embedding Checks — A concrete embedded computation with nonempty extra storage and an actual continuation. -/
 
 namespace PhysProof.CookLevin.Machines.EmbeddingChecks
 open Turing

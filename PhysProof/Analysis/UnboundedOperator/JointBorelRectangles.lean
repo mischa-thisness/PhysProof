@@ -4,7 +4,7 @@ import PhysProof.Analysis.UnboundedOperator.DiagonalEigenstatesOnHilbertBasis
 import PhysProof.Util.AssertPureKernel
 import Mathlib.Data.Finset.NoncommProd
 
-/-! The product is over a finite set of coordinates, so it does not choose an ordering. -/
+/-! Joint Borel Rectangles — The product is over a finite set of coordinates, so it does not choose an ordering. -/
 
 noncomputable section
 

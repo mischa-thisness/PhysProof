@@ -1,6 +1,6 @@
 import PhysProof.Foundations.QuantumDarwinism.SpectrumBroadcastIsometricApproximation
 
-/-! The full input density matrix, including its off-diagonal pointer blocks, is embedded by the same three local isometries used for all conditional labels. -/
+/-! Spectrum Broadcast General State Approximation — The full input density matrix, including its off-diagonal pointer blocks, is embedded by the same three local isometries used for all conditional labels. -/
 
 noncomputable section
 open scoped BigOperators RealInnerProductSpace Matrix ComplexOrder MatrixOrder Kronecker

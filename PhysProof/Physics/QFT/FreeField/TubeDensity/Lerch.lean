@@ -5,7 +5,7 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import Mathlib.Analysis.SpecialFunctions.Exponential
 
-/-! A Titchmarsh-Lerch statement in radial form: Gaussian-weighted integrals decaying at rate `D²` force every ball integral of radius below `D` to vanish. -/
+/-! A Titchmarsh-Lerch statement in radial form — Gaussian-weighted integrals decaying at rate `D²` force every ball integral of radius below `D` to vanish. -/
 
 noncomputable section
 open MeasureTheory Filter

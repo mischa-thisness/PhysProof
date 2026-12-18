@@ -7,7 +7,7 @@ import Mathlib.Util.AssertNoSorry
 import PhysProof.Physics.QFT.Axioms.SchwartzMassiveControl
 import PhysProof.Util.AssertPureKernel
 
-/-! Prior positive controls on `SchwartzSpace4` left a structural gap between Euclidean symmetry and non-degenerate dynamics: - `integralProductSchwartzTwoPoint. -/
+/-! Schwartz Yukawa Control — Prior positive controls on `SchwartzSpace4` left a structural gap between Euclidean symmetry and non-degenerate dynamics: - `integralProductSchwartzTwoPoint`. -/
 
 noncomputable section
 

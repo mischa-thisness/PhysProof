@@ -1,7 +1,7 @@
 import PhysProof.Physics.Quantum.GridOrthogonalGapStability
 import PhysProof.Targets.Grid.GridTwoLayerGapObstruction
 
-/-! At fixed positive gap and bounded local-term norm, normalized exact eigenvectors of onsite/nearest-neighbor Hamiltonians on the four-by-four grid have ordinary vector distance. -/
+/-! Grid Two Layer Gap Stability — At fixed positive gap and bounded local-term norm, normalized exact eigenvectors of onsite/nearest-neighbor Hamiltonians on the four-by-four grid have ordinary vector distance. -/
 
 noncomputable section
 open scoped BigOperators ComplexOrder

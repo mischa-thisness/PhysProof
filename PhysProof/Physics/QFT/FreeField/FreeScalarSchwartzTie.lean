@@ -6,7 +6,7 @@ import PhysProof.Physics.QFT.FreeField.FreeScalarTranslationSpectrum
 import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
 import PhysProof.Util.AssertPureKernel
 
-/-! `SchwartzMassiveControl.lean` states the repaired OS-to-Wightman specification `SchwartzOSReconstructionWithMassGapSpec`. -/
+/-! Free Scalar Schwartz Tie — `SchwartzMassiveControl.lean` states the repaired OS-to-Wightman specification `SchwartzOSReconstructionWithMassGapSpec`. -/
 
 noncomputable section
 

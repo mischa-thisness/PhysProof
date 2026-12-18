@@ -13,7 +13,7 @@ public import TauCeti.MeasureTheory.Measure.Decomposition.Atomic
 
 import TauCeti.Analysis.InnerProductSpace.ProjValMeasure.Additivity
 
-/-! Spectral Subspaces, Projections, and Basic PVM Identities — For a projection-valued measure `P : TauCeti.ProjValMeasure X H` on a complex Hilbert space `H`,. -/
+/-! Spectral Subspaces, Projections, and Basic PVM Identities — Establishes that for a projection-valued measure `P : TauCeti.ProjValMeasure X H` on a complex Hilbert space `H`. -/
 
 public section
 

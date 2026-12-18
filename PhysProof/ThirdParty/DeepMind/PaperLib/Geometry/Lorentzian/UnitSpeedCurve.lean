@@ -22,7 +22,7 @@ import TauCeti.Geometry.Manifold.Riemannian.MetricBridge
 import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 import TauCeti.MeasureTheory.Measure.Haar.Lipschitz
 
-/-! Unit-Speed Reparametrization of Locally Lipschitz Causal Curves — Riemannian arc-length reparametrization for locally Lipschitz future-pointing causal curves and. -/
+/-! Unit-Speed Reparametrization of Locally Lipschitz Causal Curves — Riemannian arc-length reparametrization for locally Lipschitz future-pointing causal curves. -/
 
 public section
 

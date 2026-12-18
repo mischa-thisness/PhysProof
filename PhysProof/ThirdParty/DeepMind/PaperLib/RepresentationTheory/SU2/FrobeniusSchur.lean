@@ -15,7 +15,7 @@ public import TauCeti.RepresentationTheory.SU2.Weyl.Integration
 
 import PhysProof.ThirdParty.DeepMind.PaperLib.RepresentationTheory.Invariant.Form.Pairing
 
-/-! Adams-Square Parity, Frobenius–Schur Dichotomy, and Peter–Weyl Skeleton of $\mathrm{SU}(2)$. -/
+/-! Frobenius Schur — Adams-Square Parity, Frobenius–Schur Dichotomy, and Peter–Weyl Skeleton of $\mathrm{SU}(2)$. -/
 
 public section
 

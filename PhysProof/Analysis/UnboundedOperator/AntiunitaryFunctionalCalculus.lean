@@ -2,7 +2,7 @@ import PhysProof.Analysis.UnboundedOperator.AntiunitaryConjugation
 import PhysProof.Analysis.UnboundedOperator.PVMIntegration
 import PhysProof.Util.AssertPureKernel
 
-/-! Proves Θ (∫ f dE) Θ = ∫ f̄ d(ΘEΘ) for the in-house bounded functional calculus at the CONTINUOUS grade. -/
+/-! Antiunitary Functional Calculus — Proves Θ (∫ f dE) Θ = ∫ f̄ d(ΘEΘ) for the in-house bounded functional calculus at the CONTINUOUS grade. -/
 
 noncomputable section
 

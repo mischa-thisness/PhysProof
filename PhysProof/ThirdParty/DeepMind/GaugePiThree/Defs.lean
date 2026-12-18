@@ -39,7 +39,7 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Basic
 public import TauCeti.Geometry.Manifold.Instances.ClosedBall.Basic
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 
-/-! Core Definitions for Global Gauge Symmetries and Spatial Asymptotic Boundary Conditions — This module defines the foundational carriers used throughout the formalization of Borsboom and. -/
+/-! Core Definitions for Global Gauge Symmetries and Spatial Asymptotic Boundary Conditions — This module defines the foundational carriers used throughout the formalization of Borsboom. -/
 
 public section
 

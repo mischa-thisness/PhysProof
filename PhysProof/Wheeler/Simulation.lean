@@ -4,7 +4,7 @@ import Mathlib.Logic.Function.Basic
 import Mathlib.Data.Countable.Basic
 import PhysProof.Util.AssertPureKernel
 
-/-! This cluster spans Wheeler's most heterogeneous metaphors: instructible / programmable (10, 12, 17), total computational reliance (38, 39). -/
+/-! This cluster spans Wheeler's most heterogeneous metaphors — Instructible / programmable (10, 12, 17), total computational reliance (38, 39). -/
 
 set_option linter.style.longLine false
 

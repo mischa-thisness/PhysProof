@@ -12,7 +12,7 @@ import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 import Mathlib.Topology.ContinuousMap.Bounded.Basic
 import Mathlib.Analysis.VonNeumannAlgebra.Basic
 
-/-! Exact noncommutative fourth-moment pairings and overlap subtraction. -/
+/-! Fourth Moments — Exact noncommutative fourth-moment pairings and overlap subtraction. -/
 
 set_option backward.isDefEq.respectTransparency false
 

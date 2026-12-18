@@ -35,7 +35,7 @@ import TauCeti.Geometry.Manifold.Riemannian.Geodesic.Minimizing
 import TauCeti.Geometry.Manifold.Riemannian.MetricBridge
 import TauCeti.Geometry.Manifold.Riemannian.WithMetric.Basic
 
-/-! Orthogonal Flow of Cauchy Temporal Functions and Smooth Spacetime Splitting — Given a smooth Cauchy temporal function `T : Y → ℝ` on a connected Hausdorff second-countable. -/
+/-! Orthogonal Flow of Cauchy Temporal Functions and Smooth Spacetime Splitting — Formalizes results given a smooth Cauchy temporal function `T : Y → ℝ` on a connected Hausdorff second-countable. -/
 
 public section
 

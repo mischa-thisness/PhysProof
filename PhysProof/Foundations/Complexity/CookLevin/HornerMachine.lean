@@ -8,7 +8,7 @@ PhysProof changes: generic extraction, namespaces, local natBits encoding.
 import PhysProof.Foundations.Complexity.CookLevin.UnaryMultiply
 import PhysProof.Foundations.Complexity.CookLevin.UnaryAdd
 
-/-! Horner evaluation by actual unary machines. Width is fixed for each machine; this does not claim a uniform polynomial-time evaluator in a varying degree. -/
+/-! Horner Machine — Horner evaluation by actual unary machines. Width is fixed for each machine; this does not claim a uniform polynomial-time evaluator in a varying degree. -/
 
 namespace PhysProof.CookLevin.Machines
 namespace MachineRadixStep

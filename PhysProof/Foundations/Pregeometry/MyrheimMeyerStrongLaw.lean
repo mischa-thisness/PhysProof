@@ -3,7 +3,7 @@ import Mathlib.Analysis.PSeries
 import Mathlib.Analysis.SpecificLimits.FloorPow
 import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
 
-/-! Summable deviations on quartic prefixes give an almost-sure subsequence limit. -/
+/-! Myrheim Meyer Strong Law — Summable deviations on quartic prefixes give an almost-sure subsequence limit. -/
 
 noncomputable section
 open MeasureTheory ProbabilityTheory Set Filter

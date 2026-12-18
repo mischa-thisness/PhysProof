@@ -20,7 +20,7 @@ module
 
 public import PhysProof.ThirdParty.DeepMind.DobrushinSokal.HypergraphPartition
 
-/-! Polymer Overlap Graphs, Boltzmann Factors, and Connected-Graph Alternating Sign — Combinatorial identities for the subset polymer gas and its overlap graphs from. -/
+/-! Polymer Overlap Graphs, Boltzmann Factors, and Connected-Graph Alternating Sign — Combinatorial identities for the subset polymer gas and its overlap graphs. -/
 
 public section
 

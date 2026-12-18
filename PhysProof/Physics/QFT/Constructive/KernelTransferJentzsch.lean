@@ -6,7 +6,7 @@ import PhysProof.Analysis.JentzschSimplicity
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! `JentzschSimplicity.jentzsch_uniformGap_of_positivityImproving` proves, for a compact, self-adjoint, nonzero, positivity-improving operator `T` on real `L²(X, μ)`. -/
+/-! Kernel Transfer Jentzsch — `JentzschSimplicity.jentzsch_uniformGap_of_positivityImproving` proves, for a compact, self-adjoint, nonzero, positivity-improving operator `T` on real `L²(X, μ)`. -/
 
 noncomputable section
 

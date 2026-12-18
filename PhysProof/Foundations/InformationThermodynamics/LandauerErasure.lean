@@ -2,7 +2,7 @@ import PhysProof.Foundations.InformationThermodynamics.CanonicalFeedback
 import PhysProof.Util.AssertPureKernel
 import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 
-/-! Classical finite Reeb-Wolf form of Landauer's principle. -/
+/-! Landauer Erasure — Classical finite Reeb-Wolf form of Landauer's principle. -/
 
 set_option linter.style.longLine false
 

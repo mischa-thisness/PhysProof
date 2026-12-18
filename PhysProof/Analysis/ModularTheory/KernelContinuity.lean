@@ -13,7 +13,7 @@ import Mathlib.Analysis.CStarAlgebra.SpecialFunctions.PosPart
 import Mathlib.Analysis.InnerProductSpace.Positive
 import Mathlib.Analysis.VonNeumannAlgebra.Basic
 
-/-! Scalar kernel bounds, continuity, and spectral representations. -/
+/-! Kernel Continuity — Scalar kernel bounds, continuity, and spectral representations. -/
 
 namespace PhysProof.ModularTheory
 

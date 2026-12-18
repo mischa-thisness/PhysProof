@@ -1,6 +1,6 @@
 import PhysProof.Physics.QFT.FreeField.FreeScalarFiniteTubeCovarianceReduction
 
-/-! Norm cost of finite-tube vacuum approximation — For a fixed left operator, convergence of the right operator's forward vacuum image suffices for covariance convergence. -/
+/-! Norm cost of finite-tube vacuum approximation — Establishes that for a fixed left operator, convergence of the right operator's forward vacuum image suffices for covariance convergence. -/
 
 noncomputable section
 open Set Filter

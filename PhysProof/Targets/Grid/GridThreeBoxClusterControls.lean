@@ -1,6 +1,6 @@
 import PhysProof.Targets.Grid.GridThreeBoxGHZControls
 
-/-! In party order F,G,H,K the actual vector is (0000 + 0011 + 1100 - 1111)/2, with active sites (1,2),(1,1),(0,1),(0,0) and all spectator bits zero. -/
+/-! Grid Three Box Cluster Controls — In party order F,G,H,K the actual vector is (0000 + 0011 + 1100 - 1111)/2, with active sites (1,2),(1,1),(0,1),(0,0) and all spectator bits zero. -/
 
 noncomputable section
 open scoped BigOperators ComplexOrder Matrix

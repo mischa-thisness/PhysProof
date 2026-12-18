@@ -5,7 +5,7 @@ import PhysProof.Validation.FundamentalConstantsTest
 import PhysProof.Util.AssertPureKernel
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
-/-! Extends the in-tree infinite-proton-mass two-term Lamb shift (one-loop α(Zα)⁴ plus the α(Zα)⁵ Baranger–Bethe–Feynman term, 1059.334 MHz) with three corrections in CODATA's. -/
+/-! Lamb Shift Recoil Two Loop — Extends the in-tree infinite-proton-mass two-term Lamb shift (one-loop α(Zα)⁴ plus the α(Zα)⁵ Baranger–Bethe–Feynman term, 1059.334 MHz) with three corrections in CODATA's. -/
 
 set_option linter.style.longLine false
 

@@ -1,7 +1,7 @@
 import PhysProof.Geometry.FiberBundle.NormedBasePullback
 import PhysProof.Geometry.FiberBundle.GluedHorizontalLift
 
-/-! This module extends the open-chart unitary frame transition, finite itinerary subdivision. -/
+/-! Normed Base Atlas — This module extends the open-chart unitary frame transition, finite itinerary subdivision. -/
 
 noncomputable section
 open Set

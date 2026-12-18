@@ -1,6 +1,6 @@
 import PhysProof.Foundations.Complexity.CookLevin.CertificatePadding
 
-/-! A total, finite machine deciding whether a unary-framed pair is well formed. -/
+/-! Frame Validity Machine — A total, finite machine deciding whether a unary-framed pair is well formed. -/
 
 namespace PhysProof.CookLevin.Machines.FrameValidityMachine
 open Turing

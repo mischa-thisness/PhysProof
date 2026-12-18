@@ -13,7 +13,7 @@ public import PhysProof.ThirdParty.DeepMind.PaperLib.Analysis.Spectral.LebesgueD
 import Mathlib.MeasureTheory.Measure.Decomposition.Lebesgue
 import TauCeti.Analysis.InnerProductSpace.ProjValMeasure.Null
 
-/-! Two-Way and Three-Way Spectral Lebesgue Decompositions and Local Purity — Building on the spectral subspaces and projections from. -/
+/-! Two-Way and Three-Way Spectral Lebesgue Decompositions and Local Purity — Building on the spectral subspaces and projections. -/
 
 public section
 

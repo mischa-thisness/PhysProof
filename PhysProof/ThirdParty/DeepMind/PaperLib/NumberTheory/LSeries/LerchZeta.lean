@@ -14,7 +14,7 @@ import PhysProof.ThirdParty.DeepMind.PaperLib.NumberTheory.LSeries.DirichletEta.
 import Mathlib.Analysis.Complex.LocallyUniformLimit
 import TauCeti.Analysis.SpecialFunctions.Exp.Periodic
 
-/-! The Lerch Zeta Function — This module defines the canonical two-parameter Lerch zeta function `lerchZeta` corresponding to. -/
+/-! The Lerch Zeta Function — This module defines the canonical two-parameter Lerch zeta function `lerchZeta` corresponding. -/
 
 @[expose] public section
 

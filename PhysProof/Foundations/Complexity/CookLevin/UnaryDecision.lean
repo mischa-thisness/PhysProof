@@ -1,7 +1,7 @@
 import PhysProof.Foundations.Complexity.CookLevin.FramingMachine
 import PhysProof.Foundations.Complexity.CookLevin.ContextClosure
 
-/-! A clean serialized unary comparator. It drains both residual operands after an early mismatch, so composition receives only its Boolean output. -/
+/-! Unary Decision — A clean serialized unary comparator. It drains both residual operands after an early mismatch, so composition receives only its Boolean output. -/
 
 namespace PhysProof.CookLevin.Machines.UnaryDecision
 open Turing

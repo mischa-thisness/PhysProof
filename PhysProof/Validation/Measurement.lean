@@ -7,7 +7,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import PhysProof.Foundations.Units
 
-/-! Experimental measurement with uncertainty, citation, and interval containment. -/
+/-! Measurement — Experimental measurement with uncertainty, citation, and interval containment. -/
 
 set_option linter.style.longLine false
 namespace PhysProof

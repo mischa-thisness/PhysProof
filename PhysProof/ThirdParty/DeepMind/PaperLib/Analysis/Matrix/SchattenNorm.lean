@@ -25,7 +25,7 @@ import TauCeti.Analysis.Matrix.L2OpNorm
 import TauCeti.Analysis.Matrix.SingularValues
 import TauCeti.Analysis.OperatorIdeal.ApproximationNumber.EckartYoung
 
-/-! Matrix Modulus, Courant–Fischer Singular Values, Schatten Quasinorms, and p-Numerical Radius. -/
+/-! Schatten Norm — Matrix Modulus, Courant–Fischer Singular Values, Schatten Quasinorms, and p-Numerical Radius. -/
 
 @[expose] public section
 

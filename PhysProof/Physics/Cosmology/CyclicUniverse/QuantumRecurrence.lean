@@ -9,7 +9,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.NumberTheory.Real.Irrational
 import PhysProof.Util.AssertPureKernel
 
-/-! `Periodicity.lean` proves one half of the dichotomy in arXiv:2605.30405v1 (Carroll-Diachenko-Dulani 2026), §II. -/
+/-! Quantum Recurrence — `Periodicity.lean` proves one half of the dichotomy in arXiv:2605.30405v1 (Carroll-Diachenko-Dulani 2026), §II. -/
 
 set_option linter.style.longLine false
 

@@ -12,7 +12,7 @@ import PhysProof.Util.ProjectScope
 import PhysProof.Axioms.LiveAxiomInventory
 import PhysProof.Validation.PermanentSorryRegistry
 
-/-! Whole-environment Lean Meta exporter (#formalization_env_json) emitting kernel-verified counts of modules, declarations, live axioms, native_decide auxiliaries, sorry carriers. -/
+/-! Formalization Manifest — Whole-environment Lean Meta exporter (#formalization_env_json) emitting kernel-verified counts of modules, declarations, live axioms, native_decide auxiliaries, sorry carriers. -/
 
 set_option linter.style.longLine false
 

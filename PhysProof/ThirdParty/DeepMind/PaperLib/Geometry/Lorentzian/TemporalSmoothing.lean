@@ -21,7 +21,7 @@ public import PhysProof.ThirdParty.DeepMind.PaperLib.Geometry.Lorentzian.Tempora
 import Mathlib.Geometry.Manifold.PartitionOfUnity
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
-/-! Bernal--Sánchez Smooth Cauchy Temporal Function Existence — Given a preconnected Hausdorff second-countable boundaryless smooth manifold `X` equipped with a. -/
+/-! Bernal--Sánchez Smooth Cauchy Temporal Function Existence — Formalizes results given a preconnected Hausdorff second-countable boundaryless smooth manifold `X` equipped. -/
 
 public section
 

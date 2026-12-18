@@ -3,7 +3,7 @@ import PhysProof.Physics.QFT.Constructive.WilsonEvenTorusLinkReflection
 import PhysProof.Physics.QFT.Constructive.WilsonFiniteTorusSign
 import PhysProof.Physics.QFT.Constructive.TransferMatrix
 
-/-! (link-reflection) Gram kernel `exp (-β wilsonGibbsAction (torusPlaquettes 4 4) (glue ν X Y))` (with `torusPlaquettes d (2 m)` and `glueEven ν X Y` on the even tori) on pairs. -/
+/-! Wilson OS Transfer Kernel — (link-reflection) Gram kernel `exp (-β wilsonGibbsAction (torusPlaquettes 4 4) (glue ν X Y))` (with `torusPlaquettes d (2 m)` and `glueEven ν X Y` on the even tori) on pairs. -/
 
 set_option maxRecDepth 10000
 noncomputable section

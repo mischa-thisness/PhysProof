@@ -3,7 +3,7 @@ import PhysProof.Foundations.Complexity.CookLevin.FrameDecoderMachine
 import PhysProof.Foundations.Complexity.FiniteComposition
 import PhysProof.Foundations.Complexity.FiniteAlphabet
 
-/-! Actual machine composition of envelope construction followed by total certificate decoding. -/
+/-! Envelope Round Trip — Actual machine composition of envelope construction followed by total certificate decoding. -/
 
 namespace PhysProof.CookLevin.Machines.EnvelopeRoundTrip
 open Turing

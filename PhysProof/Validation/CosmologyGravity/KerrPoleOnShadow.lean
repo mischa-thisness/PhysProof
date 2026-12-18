@@ -5,7 +5,7 @@ import PhysProof.Physics.Gravity.PhotonSphere
 import PhysProof.Validation.CosmologyGravity.BlackHoleShadowTest
 import PhysProof.Util.AssertPureKernel
 
-/-! For an observer on the spin axis of a Kerr black hole (M = 1), takes Bardeen's spherical-photon-orbit constants ξ(r), η(r) as cited. -/
+/-! Kerr Pole On Shadow — Establishes that for an observer on the spin axis of a Kerr black hole (M = 1), takes Bardeen's spherical-photon-orbit constants ξ(r), η(r) as cited. -/
 
 set_option linter.style.longLine false
 

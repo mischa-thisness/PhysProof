@@ -10,7 +10,7 @@ import PhysProof.Validation.FundamentalConstantsTest
 import PhysProof.Foundations.InformationThermodynamics.SolarComputeSubstrate
 import PhysProof.Util.AssertPureKernel
 
-/-! Evaluates the line-of-sight integral behind weak-field light bending. -/
+/-! PPN Light Deflection Integral — Evaluates the line-of-sight integral behind weak-field light bending. -/
 
 set_option linter.style.longLine false
 

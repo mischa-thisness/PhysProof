@@ -2,7 +2,7 @@ import PhysProof.Targets.Grid.GridTwoLayerSharpness
 import PhysProof.Physics.Quantum.GridBellGapObstruction
 import PhysProof.Physics.Quantum.GridParentHamiltonian
 
-/-! The prepared four-by-four state pairs columns zero with two and one with three. -/
+/-! Grid Two Layer Gap Obstruction — The prepared four-by-four state pairs columns zero with two and one with three. -/
 
 noncomputable section
 open scoped BigOperators ComplexOrder

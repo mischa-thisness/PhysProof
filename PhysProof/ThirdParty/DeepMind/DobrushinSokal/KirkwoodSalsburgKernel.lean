@@ -20,7 +20,7 @@ module
 
 public import PhysProof.ThirdParty.DeepMind.DobrushinSokal.ConditionalBoltzmann
 
-/-! Kirkwood-Salsburg Kernel and Conditional Spanning-Hypergraph Expansions — This module formalizes the Kirkwood-Salsburg convolutional hierarchy identity for. -/
+/-! Kirkwood-Salsburg Kernel and Conditional Spanning-Hypergraph Expansions — This module formalizes the Kirkwood-Salsburg convolutional hierarchy identity. -/
 
 public section
 

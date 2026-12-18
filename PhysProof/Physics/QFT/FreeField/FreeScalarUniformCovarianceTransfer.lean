@@ -1,6 +1,6 @@
 import PhysProof.Physics.QFT.FreeField.FreeScalarNormControlledApproximation
 
-/-! This is a conditional restriction-removal theorem. -/
+/-! Free Scalar Uniform Covariance Transfer — This is a conditional restriction-removal theorem. -/
 
 noncomputable section
 open Set Filter NormedSpace

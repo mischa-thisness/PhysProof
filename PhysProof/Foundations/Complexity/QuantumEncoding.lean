@@ -10,7 +10,7 @@ import Mathlib.Data.Nat.Size
 import Mathlib.Data.List.Basic
 import Mathlib.Tactic
 
-/-! Explicit prefix-free binary encodings for finite source and circuit data. -/
+/-! Quantum Encoding — Explicit prefix-free binary encodings for finite source and circuit data. -/
 
 namespace PhysProof
 

@@ -8,7 +8,7 @@ import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.Analysis.Normed.Operator.Compact.Basic
 import PhysProof.Util.AssertPureKernel
 
-/-! Let `X` be a compact Hausdorff space with its Borel σ-algebra and a finite measure `μ`, and let `𝕜` be `ℝ` or `ℂ` (any `RCLike` field). -/
+/-! Continuous Kernel Compact — Formalizes the setting where let `X` be a compact Hausdorff space with its Borel σ-algebra and a finite measure `μ`, and let `𝕜` be `ℝ` or `ℂ` (any `RCLike` field). -/
 
 noncomputable section
 

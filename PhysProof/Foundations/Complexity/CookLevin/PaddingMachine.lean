@@ -1,6 +1,6 @@
 import PhysProof.Foundations.Complexity.CookLevin.CertificatePadding
 
-/-! Construct certificate envelopes from an explicit unary bound and bit string. -/
+/-! Padding Machine — Construct certificate envelopes from an explicit unary bound and bit string. -/
 
 namespace PhysProof.CookLevin.Machines.PaddingMachine
 open Turing

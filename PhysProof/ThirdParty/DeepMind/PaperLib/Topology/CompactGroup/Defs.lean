@@ -21,7 +21,7 @@ import TauCeti.RepresentationTheory.SU2.Adjoint
 import TauCeti.RepresentationTheory.SU2.TorusConjugacy
 import TauCeti.Topology.CompactOpen
 
-/-! Connected Centers, Semisimple Compact Groups, and the Birkhoff Automorphism Group — This module develops foundational subgroup, semisimplicity, and automorphism-group structures for. -/
+/-! Connected Centers, Semisimple Compact Groups, and the Birkhoff Automorphism Group — This module develops foundational subgroup, semisimplicity, and automorphism-group structures. -/
 
 public section
 

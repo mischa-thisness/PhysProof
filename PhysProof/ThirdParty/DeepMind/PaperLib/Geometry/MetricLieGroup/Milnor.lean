@@ -12,7 +12,7 @@ public import PhysProof.ThirdParty.DeepMind.PaperLib.Geometry.Lie.BiInvariant
 public import PhysProof.ThirdParty.DeepMind.PaperLib.Algebra.Lie.Normed
 public import TauCeti.Geometry.Manifold.Riemannian.LieGroup.BiInvariant
 
-/-! Metric Lie Algebras, Left-Invariant Curvature, and Milnor's 3D Unimodular Structure Theorem. -/
+/-! Milnor — Metric Lie Algebras, Left-Invariant Curvature, and Milnor's 3D Unimodular Structure Theorem. -/
 
 @[expose] public section
 

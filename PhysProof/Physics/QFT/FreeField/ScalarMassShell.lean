@@ -23,7 +23,7 @@ import PhysProof.Analysis.SpectralTheory.BorelSpectralMeasure
 import PhysProof.Analysis.Distribution.GraphRestrictionDensity
 import Mathlib.MeasureTheory.Measure.SeparableMeasure
 
-/-! This module provides the acyclic pure-kernel foundation for the free massive scalar field of mass `m > 0` in `(3+1)` dimensions. -/
+/-! Scalar Mass Shell — This module provides the acyclic pure-kernel foundation for the free massive scalar field of mass `m > 0` in `(3+1)` dimensions. -/
 
 namespace PhysProof
 

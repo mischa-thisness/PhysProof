@@ -1,6 +1,6 @@
 import PhysProof.Targets.Grid.GridThreeBoxClusterRegionClassification
 
-/-! Every region containing F=(1,2), G=(1,1), and H=(0,1) or K=(0,0) supports an actual binary POVM with opposite deterministic outcome laws on the fixed cluster and its normalized. -/
+/-! Grid Three Box Cluster Region Readout — Every region containing F=(1,2), G=(1,1), and H=(0,1) or K=(0,0) supports an actual binary POVM with opposite deterministic outcome laws on the fixed cluster and its normalized. -/
 
 noncomputable section
 open scoped BigOperators ComplexOrder Matrix RealInnerProductSpace

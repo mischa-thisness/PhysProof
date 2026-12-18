@@ -1,7 +1,7 @@
 import PhysProof.Foundations.Pregeometry.PoissonSpatialCountingMeasure
 import Mathlib.Probability.Independence.Integration
 
-/-! Laplace functional of the constructed finite counting measure — For every measurable nonnegative real mark `f`, the actual random measure has Laplace functional. -/
+/-! Laplace functional of the constructed finite counting measure — Establishes that for every measurable nonnegative real mark `f`, the actual random measure has Laplace functional. -/
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal
