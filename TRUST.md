@@ -31,11 +31,11 @@ Automation (`--stamp-trust`) **never** edits or relaxes this block. Any breach f
 <!-- BEGIN TRUST-PINS -->
 | Pin Key | Value | Primary Source |
 | :--- | :--- | :--- |
-| `pinned_sha` | `0cfbae360d1b2c2b2ea6a746f4b0d0e2bb79b9f0` | `PhysProof` `HEAD` |
+| `pinned_sha` | `7754f91c93cae360ae7438aa326b6ac33d86f1c2` | `PhysProof` `HEAD` |
 | `toolchain` | `leanprover/lean4:v4.36.0` | `lean-toolchain` |
 | `mathlib_rev` | `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` | `lake-manifest.json` |
-| `lean_files` | `1761` | `check_lean_hygiene.py` lexer scan |
-| `audited_decls` | `67159` | `PhysProof/Validation/RootGates.lean` |
+| `lean_files` | `1769` | `check_lean_hygiene.py` lexer scan |
+| `audited_decls` | `68623` | `PhysProof/Validation/RootGates.lean` |
 | `unused_physics_hyp` | `7` | `PhysProof/Validation/RootGates.lean` |
 | `forbidden_escape_hatches` | `0` | `check_lean_hygiene.py --vendor-audit` |
 | `native_decide_hits` | `0` | `check_lean_hygiene.py` (`NATIVE_DECIDE_PINNED_COUNTS = {}`) |

@@ -1,8 +1,9 @@
 import Lean.Elab.Command
 import PhysProof.Linter
 import PhysProof.Util.ProjectScope
+import PhysProof.Validation.PermanentSorryRegistry
 
-/-! Sorry Carriers — `assert_axiom_cooccurrence_confined` (`AxiomCooccurrence.lean`) and `assert_axiom_carriers_confined` (`AxiomCarriers.lean`) pin the reach of an axiom, using `Lean.collectAxioms`. -/
+/-! Sorry and Co-occurrence Carrier Gates — Enforces compile-time confinement for `sorryAx`-bearing definitions, non-registered `sorry` theorems, and constant co-occurrence. -/
 
 open Lean Elab Command
 
@@ -66,6 +67,51 @@ def sorryDefCarriers (env : Environment) : Nat × Array Name := Id.run do
     | _ => pure ()
   return (scanned, out.qsort Name.lt)
 
+private partial def declDirectlyUsesSorry (env : Environment) (c : Name) :
+    StateM (Std.HashMap Name Bool) Bool := do
+  if let some r := (← get)[c]? then return r
+  modify (·.insert c false)
+  let r ← match env.find? c with
+    | none => pure false
+    | some ci =>
+      let v? := ci.value? (allowOpaque := true)
+      if ci.type.hasSorry || ((v?.map (·.hasSorry)).getD false) then
+        pure true
+      else
+        let used := ci.type.getUsedConstants ++ ((v?.map (·.getUsedConstants)).getD #[])
+        used.anyM fun d => do
+          if PhysProof.ProjectScope.isCompilerInternalAux env d then
+            declDirectlyUsesSorry env d
+          else
+            pure false
+  modify (·.insert c r)
+  return r
+
+private def isInPermanentSorryModule (env : Environment) (perm : Std.HashSet Name) (n : Name) : Bool :=
+  match env.getModuleIdxFor? n with
+  | some idx =>
+    match env.header.moduleNames[idx.toNat]? with
+    | some m => perm.contains m
+    | none => false
+  | none => false
+
+def sorryThmCarriers (env : Environment) : Nat × Array Name := Id.run do
+  let perm : Std.HashSet Name :=
+    PhysProof.Validation.permanentSorryModules.foldl (·.insert ·) {}
+  let mut cache : Std.HashMap Name Bool := {}
+  let mut scanned := 0
+  let mut out : Array Name := #[]
+  for (n, ci) in env.constants.toList do
+    match ci with
+    | .thmInfo _ =>
+      if isReportableDefOrOpaque env n && !isInPermanentSorryModule env perm n then
+        scanned := scanned + 1
+        let (hasS, cache') := (declDirectlyUsesSorry env n).run cache
+        cache := cache'
+        if hasS then out := out.push n
+    | _ => pure ()
+  return (scanned, out.qsort Name.lt)
+
 def cooccurrenceCarriers (env : Environment) (a b : Name) : Nat × Array Name := Id.run do
   let mut cache : Std.HashMap Name (Bool × Bool) := {}
   let mut scanned := 0
@@ -98,6 +144,12 @@ elab "assert_sorry_def_carriers_confined" " to " ds:ident* : command => do
     (ds.map (·.getId))
 
 open PhysProof.SorryCarriers in
+elab "assert_sorry_thm_carriers_confined" " to " ds:ident* : command => do
+  let (scanned, carriers) := sorryThmCarriers (← getEnv)
+  checkConfined "assert_sorry_thm_carriers_confined" "directly carry sorryAx outside PermanentSorryRegistry"
+    scanned carriers (ds.map (·.getId))
+
+open PhysProof.SorryCarriers in
 elab "assert_const_cooccurrence_confined " a:ident b:ident " to " ds:ident* : command => do
   let na ← liftCoreM <| realizeGlobalConstNoOverloadWithInfo a
   let nb ← liftCoreM <| realizeGlobalConstNoOverloadWithInfo b
@@ -109,6 +161,12 @@ open PhysProof.SorryCarriers in
 elab "#sorry_def_carriers" : command => do
   let (scanned, carriers) := sorryDefCarriers (← getEnv)
   logInfo m!"{carriers.size} of {scanned} project definitions rest on sorryAx:\
+    {renderNames carriers 200}"
+
+open PhysProof.SorryCarriers in
+elab "#sorry_thm_carriers" : command => do
+  let (scanned, carriers) := sorryThmCarriers (← getEnv)
+  logInfo m!"{carriers.size} of {scanned} non-registered project theorems carry direct sorryAx:\
     {renderNames carriers 200}"
 
 open PhysProof.SorryCarriers in

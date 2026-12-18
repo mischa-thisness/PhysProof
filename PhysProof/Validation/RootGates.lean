@@ -8,6 +8,15 @@ assert_const_cooccurrence_confined PhysProof.horizontalLift_exists_unconditional
   PhysProof.horizontalLift_unique to
   PhysProof.parallelTransport_const_loop PhysProof.holonomyGroup_one_mem
 assert_sorry_def_carriers_confined to
+assert_sorry_thm_carriers_confined to
+  PhysProof.Constructive.uv_stability
+  PhysProof.GridAreaLaw.uniform_area_law_unconditional
+  PhysProof.LCQFT.haagKastler_is_lcqft_on_minkowski_unconditional
+  PhysProof.Metatheory.self_verification_chain
+  PhysProof.Wightman_massGap_implies_OS_massGap
+  PhysProof.horizontalLift_exists_unconditional
+  PhysProof.horizontalLift_unique
+  PhysProof.latticeGapSurvivesContinuumLimit_unconditional
 
 assert_axiom_retired
   "PhysProof.ProjectionValuedMeasure.weighted_stepFun_L2_convergence"
@@ -248,7 +257,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene in PhysProof
 
 /--
-error: -- Found 7 errors in 68618 declarations (plus 54263 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 7 errors in 68623 declarations (plus 54272 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.

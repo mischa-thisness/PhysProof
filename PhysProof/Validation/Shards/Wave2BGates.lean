@@ -18,31 +18,31 @@ set_option linter.style.longLine false
 namespace PhysProof.Validation.Shards.Wave2B
 
 headline_scope PhysProof.Physics.CondensedMatter.CoulombRadii.neutral_atom_outer_radii_asymptotic
-  (pillar := "analysis")
+  (pillar := "many-body-condensed")
   (source := "OpenAI Math (2026): iterated (Z->inf, then m->inf) m^(1/3) Thomas-Fermi outer atomic radii limit b_TF = (81*pi^2/2)^(1/3) for normalized ground states of spin-1/2 neutral 3D Coulomb atoms.")
   (grade := whole)
   (axioms := [])
 
 headline_scope PhysProof.Physics.CondensedMatter.HardSphereBEC.hard_sphere_condensation_all_ground_states
-  (pillar := "quantum-info")
+  (pillar := "many-body-condensed")
   (source := "OpenAI Math (2026): thermodynamic-limit macroscopic BEC (liminf >= c_0 > 0) on 3D periodic tori T_L^3 for all existing pure, mixed, and projection ground states of dilute hard-sphere bosons.")
   (grade := clauses "periodic T_L^3 T=0 BEC liminf>=c0; assumes groundSpace!=bot")
   (axioms := [])
 
 headline_scope PhysProof.Physics.Classical.BoltzmannNonuniqueness.periodic_hard_sphere_boltzmann_nonuniqueness
-  (pillar := "analysis")
+  (pillar := "classical-pde")
   (source := "OpenAI Math (2026): two distinct admissible global renormalized solutions with strong early L1 continuity from one bounded-velocity datum for the 3D periodic hard-sphere Boltzmann equation.")
   (grade := whole)
   (axioms := [])
 
 headline_scope PhysProof.RandomSAT.three_sat_threshold_computable
-  (pillar := "bootstrap")
+  (pillar := "compute-info-silicon")
   (source := "OpenAI Math (2026): Turing-computable 2^(-r)-accurate rational approximation via Nat.Partrec.Code of the positive random 3-SAT phase transition threshold alpha_3 > 0.")
   (grade := clauses "k = 3 random SAT threshold alpha_3 computable via Partrec")
   (axioms := [])
 
 headline_scope PhysProof.Physics.CondensedMatter.CoulombIonization.neutral_atom_ionization_deficit_limit
-  (pillar := "analysis")
+  (pillar := "many-body-condensed")
   (source := "OpenAI Math (2026): positive m^(7/3) Thomas-Fermi ionization deficit coefficient (TF limit, joint m->inf, Z/m->inf quantum limit, and iterated limits) for spin-1/2 neutral 3D Coulomb atoms.")
   (grade := whole)
   (axioms := [])
@@ -56,23 +56,23 @@ info:
 #headline_scope_flags
 
 add_to_phys_tag "PP-0219" "Neutral atom TF radii" PhysProof.Physics.CondensedMatter.CoulombRadii.neutral_atom_outer_radii_asymptotic
-add_to_phys_tier kernel_pure "analysis" PhysProof.Physics.CondensedMatter.CoulombRadii.neutral_atom_outer_radii_asymptotic
+add_to_phys_tier kernel_pure "many-body-condensed" PhysProof.Physics.CondensedMatter.CoulombRadii.neutral_atom_outer_radii_asymptotic
 add_to_lit_ref BIB "OpenAIMath2026" "Coulomb outer radii" PhysProof.Physics.CondensedMatter.CoulombRadii.neutral_atom_outer_radii_asymptotic
 
 add_to_phys_tag "PP-0220" "3D hard-sphere BEC" PhysProof.Physics.CondensedMatter.HardSphereBEC.hard_sphere_condensation_all_ground_states
-add_to_phys_tier kernel_pure "quantum-info" PhysProof.Physics.CondensedMatter.HardSphereBEC.hard_sphere_condensation_all_ground_states
+add_to_phys_tier kernel_pure "many-body-condensed" PhysProof.Physics.CondensedMatter.HardSphereBEC.hard_sphere_condensation_all_ground_states
 add_to_lit_ref BIB "OpenAIMath2026" "All ground states BEC" PhysProof.Physics.CondensedMatter.HardSphereBEC.hard_sphere_condensation_all_ground_states
 
 add_to_phys_tag "PP-0221" "Boltzmann nonuniqueness" PhysProof.Physics.Classical.BoltzmannNonuniqueness.periodic_hard_sphere_boltzmann_nonuniqueness
-add_to_phys_tier kernel_pure "analysis" PhysProof.Physics.Classical.BoltzmannNonuniqueness.periodic_hard_sphere_boltzmann_nonuniqueness
+add_to_phys_tier kernel_pure "classical-pde" PhysProof.Physics.Classical.BoltzmannNonuniqueness.periodic_hard_sphere_boltzmann_nonuniqueness
 add_to_lit_ref BIB "OpenAIMath2026" "Hard-sphere kinetic PDE" PhysProof.Physics.Classical.BoltzmannNonuniqueness.periodic_hard_sphere_boltzmann_nonuniqueness
 
 add_to_phys_tag "PP-0222" "3-SAT alpha_3 computable" PhysProof.RandomSAT.three_sat_threshold_computable
-add_to_phys_tier kernel_pure "bootstrap" PhysProof.RandomSAT.three_sat_threshold_computable
+add_to_phys_tier kernel_pure "compute-info-silicon" PhysProof.RandomSAT.three_sat_threshold_computable
 add_to_lit_ref BIB "OpenAIMath2026" "Computable alpha_3" PhysProof.RandomSAT.three_sat_threshold_computable
 
 add_to_phys_tag "PP-0223" "Coulomb ionization limit" PhysProof.Physics.CondensedMatter.CoulombIonization.neutral_atom_ionization_deficit_limit
-add_to_phys_tier kernel_pure "analysis" PhysProof.Physics.CondensedMatter.CoulombIonization.neutral_atom_ionization_deficit_limit
+add_to_phys_tier kernel_pure "many-body-condensed" PhysProof.Physics.CondensedMatter.CoulombIonization.neutral_atom_ionization_deficit_limit
 add_to_lit_ref BIB "OpenAIMath2026" "TF ionization deficit" PhysProof.Physics.CondensedMatter.CoulombIonization.neutral_atom_ionization_deficit_limit
 
 assert_phys_tags_unique

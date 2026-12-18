@@ -26,37 +26,37 @@ headline_scope PhysProof.Quantum.DimensionTenChannel.exists_ppt_channel_non_eb_s
   (axioms := [])
 
 headline_scope PhysProof.Analysis.SpectralTheory.FreeEntropySeparation.voiculescu_free_entropy_separation
-  (pillar := "analysis")
+  (pillar := "operator-spectral")
   (source := "OpenAI Math (2026): strict Voiculescu free entropy separation -infty < chi(X) <= chi*(X) - 1/2 < +infty for a self-adjoint tuple in a tracial von Neumann algebra.")
   (grade := whole)
   (axioms := [])
 
 headline_scope PhysProof.Symplectic.BallPacking.higher_dim_symplectic_ball_packing
-  (pillar := "symplectic")
+  (pillar := "classical-pde")
   (source := "OpenAI Math (2026): necessary and sufficient strict volume and pairwise-capacity characterization for symplectic packings of closed balls into an open ball in R^(2n) (n >= 3, k >= 1).")
   (grade := whole)
   (axioms := [])
 
 headline_scope PhysProof.Physics.Classical.StandardMapEntropy.standard_map_positive_metric_entropy
-  (pillar := "analysis")
+  (pillar := "classical-pde")
   (source := "OpenAI Math (2026): positive Kolmogorov-Sinai metric entropy for the Chirikov standard map at all sufficiently large coupling parameters k >= k_0 > 0.")
   (grade := whole)
   (axioms := [])
 
 headline_scope PhysProof.Physics.Classical.VlasovMaxwell.global_classical_relativistic_vlasov_maxwell
-  (pillar := "analysis")
+  (pillar := "classical-pde")
   (source := "OpenAI Math (2026): global (t>=0) existence, smoothness, and uniqueness for one-species 3D relativistic Vlasov-Maxwell with C^inf_c f_0 >= 0 and compatible bounded-smooth L^2 fields.")
   (grade := clauses "one-species 3D RVM t>=0; C^inf_c f0>=0 & C^inf_b L^2 E0,B0")
   (axioms := [])
 
 headline_scope PhysProof.Physics.CondensedMatter.TriangularLattice.triangular_lattice_universal_energy_minimum
-  (pillar := "analysis")
+  (pillar := "many-body-condensed")
   (source := "OpenAI Math (2026): universal optimality of the 2D triangular lattice among all locally finite density-one configurations for every nonnegative completely monotone potential of squared distance.")
   (grade := whole)
   (axioms := [])
 
 headline_scope PhysProof.Physics.CondensedMatter.LaughlinFock.laughlin_fock_spectral_gap_inequality
-  (pillar := "quantum-info")
+  (pillar := "many-body-condensed")
   (source := "OpenAI Math (2026): spherical V_1 Haldane-pseudopotential Fock-space gap inequality H_Q^2 >= gamma H_Q for 0 < gamma < gammaStar (~0.04617) and all sufficiently large flux Q.")
   (grade := clauses "spherical V1 Fock gap H_Q^2>=gamma H_Q (gamma<gamma*, Q>>1)")
   (axioms := [])
@@ -74,27 +74,27 @@ add_to_phys_tier kernel_pure "quantum-info" PhysProof.Quantum.DimensionTenChanne
 add_to_lit_ref BIB "OpenAIMath2026" "PPT^2 refutation Fin 21" PhysProof.Quantum.DimensionTenChannel.exists_ppt_channel_non_eb_square
 
 add_to_phys_tag "PP-0213" "Free entropy chi!=chi*" PhysProof.Analysis.SpectralTheory.FreeEntropySeparation.voiculescu_free_entropy_separation
-add_to_phys_tier kernel_pure "analysis" PhysProof.Analysis.SpectralTheory.FreeEntropySeparation.voiculescu_free_entropy_separation
+add_to_phys_tier kernel_pure "operator-spectral" PhysProof.Analysis.SpectralTheory.FreeEntropySeparation.voiculescu_free_entropy_separation
 add_to_lit_ref BIB "OpenAIMath2026" "Voiculescu separation" PhysProof.Analysis.SpectralTheory.FreeEntropySeparation.voiculescu_free_entropy_separation
 
 add_to_phys_tag "PP-0214" "2n>=6 symplectic packing" PhysProof.Symplectic.BallPacking.higher_dim_symplectic_ball_packing
-add_to_phys_tier kernel_pure "symplectic" PhysProof.Symplectic.BallPacking.higher_dim_symplectic_ball_packing
+add_to_phys_tier kernel_pure "classical-pde" PhysProof.Symplectic.BallPacking.higher_dim_symplectic_ball_packing
 add_to_lit_ref BIB "OpenAIMath2026" "Higher-dim ball packing" PhysProof.Symplectic.BallPacking.higher_dim_symplectic_ball_packing
 
 add_to_phys_tag "PP-0215" "Standard map KS entropy" PhysProof.Physics.Classical.StandardMapEntropy.standard_map_positive_metric_entropy
-add_to_phys_tier kernel_pure "analysis" PhysProof.Physics.Classical.StandardMapEntropy.standard_map_positive_metric_entropy
+add_to_phys_tier kernel_pure "classical-pde" PhysProof.Physics.Classical.StandardMapEntropy.standard_map_positive_metric_entropy
 add_to_lit_ref BIB "OpenAIMath2026" "Chirikov positive h_KS" PhysProof.Physics.Classical.StandardMapEntropy.standard_map_positive_metric_entropy
 
 add_to_phys_tag "PP-0216" "3D Vlasov-Maxwell global" PhysProof.Physics.Classical.VlasovMaxwell.global_classical_relativistic_vlasov_maxwell
-add_to_phys_tier kernel_pure "analysis" PhysProof.Physics.Classical.VlasovMaxwell.global_classical_relativistic_vlasov_maxwell
+add_to_phys_tier kernel_pure "classical-pde" PhysProof.Physics.Classical.VlasovMaxwell.global_classical_relativistic_vlasov_maxwell
 add_to_lit_ref BIB "OpenAIMath2026" "Global classical 3D RVM" PhysProof.Physics.Classical.VlasovMaxwell.global_classical_relativistic_vlasov_maxwell
 
 add_to_phys_tag "PP-0217" "Triangular lattice opt" PhysProof.Physics.CondensedMatter.TriangularLattice.triangular_lattice_universal_energy_minimum
-add_to_phys_tier kernel_pure "analysis" PhysProof.Physics.CondensedMatter.TriangularLattice.triangular_lattice_universal_energy_minimum
+add_to_phys_tier kernel_pure "many-body-condensed" PhysProof.Physics.CondensedMatter.TriangularLattice.triangular_lattice_universal_energy_minimum
 add_to_lit_ref BIB "OpenAIMath2026" "2D universal optimality" PhysProof.Physics.CondensedMatter.TriangularLattice.triangular_lattice_universal_energy_minimum
 
 add_to_phys_tag "PP-0218" "Laughlin Fock gap" PhysProof.Physics.CondensedMatter.LaughlinFock.laughlin_fock_spectral_gap_inequality
-add_to_phys_tier kernel_pure "quantum-info" PhysProof.Physics.CondensedMatter.LaughlinFock.laughlin_fock_spectral_gap_inequality
+add_to_phys_tier kernel_pure "many-body-condensed" PhysProof.Physics.CondensedMatter.LaughlinFock.laughlin_fock_spectral_gap_inequality
 add_to_lit_ref BIB "OpenAIMath2026" "FQHE Fock inequality" PhysProof.Physics.CondensedMatter.LaughlinFock.laughlin_fock_spectral_gap_inequality
 
 assert_phys_tags_unique

@@ -81,13 +81,6 @@ sources:
     location: Tag 09UV
     relationship: adapts
     note: Relatively compact shrinking refinement consumed by LocallyTrivialPrincipalBundle.
-  - title: "Privacy Amplification and Decoupling Without Smoothing"
-    authors: [Frédéric Dupuis]
-    id: "arXiv:2105.05342"
-    type: article
-    location: "IEEE Trans. Inf. Theory 69(12), 7784-7792 (2023); Lemmas 6, 7, 10 and Theorems 8, 9"
-    relationship: formalizes
-    note: "Clean-room CC0-1.0 Renyi-alpha privacy amplification without smoothing and wcMac61 CQ composable security bridge."
   - title: "PhysProof Live Observatory & Kernel-Verifiable Corpus"
     authors: [Mischa]
     id: "https://physproof.thisness.us"
@@ -159,10 +152,8 @@ status:
     - PhysProof.Constructive.mathlib_debt_limit_temperedness
     - PhysProof.Constructive.transferMatrix_spectral_square_root_exists
     - PhysProof.ConstructorTheory.ConstructorRetainsAbility.placeholder
-    - PhysProof.ElitzurTheoremHolds.placeholder
     - PhysProof.FmsMechanismHolds.placeholder
     - PhysProof.HolographicEntropy.BoussoBoundHolds.placeholder
-    - PhysProof.HolographicEntropy.CasiniBoundHolds.placeholder
     - PhysProof.HolographicEntropy.EntanglementIsGeometryHolds.placeholder
     - PhysProof.HolographicEntropy.HolographicPrincipleHolds.placeholder
     - PhysProof.Jacobson.VerlindeEntropicGravityHolds.placeholder
@@ -176,7 +167,6 @@ status:
     - PhysProof.Metatheory.SheafOfSorries.correspondence_falsifier_axiom_discharged_to_H2
     - PhysProof.Metatheory.SheafOfSorries.correspondence_falsifier_specified_to_H1
     - PhysProof.Metatheory.typeCheck_sound
-    - PhysProof.PatiSalamSpinIsomorphismHolds.placeholder
     - PhysProof.Pregeometry.BDActionContinuumLimitHolds.placeholder
     - PhysProof.Pregeometry.BarrettCraneAmplitudeHolds.placeholder
     - PhysProof.Pregeometry.BitCountDeterminesDimensionHolds.placeholder
@@ -190,7 +180,6 @@ status:
     - PhysProof.Pregeometry.LawWithoutLawHolds.placeholder
     - PhysProof.Pregeometry.MalamentTheoremHolds.placeholder
     - PhysProof.Pregeometry.MeraEntanglementAreaLawHolds.placeholder
-    - PhysProof.Pregeometry.MyrheimMeyerDimensionHolds.placeholder
     - PhysProof.Pregeometry.ReggeParallelsWilsonHolds.placeholder
     - PhysProof.Pregeometry.RideoutSorkinClassificationHolds.placeholder
     - PhysProof.Pregeometry.SpinNetworkFromTriangulationHolds.placeholder
@@ -201,7 +190,6 @@ status:
     - PhysProof.Pregeometry.SpinfoamPartitionFunctionHolds.placeholder
     - PhysProof.Pregeometry.SpinfoamReggeLimitHolds.placeholder
     - PhysProof.Pregeometry.SpontaneousDimensionalReductionHolds.placeholder
-    - PhysProof.Pregeometry.SprinklingExpectedCountHolds.placeholder
     - PhysProof.Pregeometry.VolumeOperatorSelfAdjointHolds.placeholder
     - PhysProof.Pregeometry.bekenstein_constrains_causet_size
     - PhysProof.Pregeometry.order_plus_number_eq_geometry
@@ -231,30 +219,6 @@ status:
     - PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom
     - PhysProof.wightman_forward_tube_analyticity_axiom
     - PhysProof.wightman_reconstruction_antiunitary_axiom
-    - PhysProof.add_nonzero_monotone_check._native.native_decide.ax_1_1
-    - PhysProof.allPositions_single1_verified._native.native_decide.ax_1_1
-    - PhysProof.all_ones_match._native.native_decide.ax_1_1
-    - PhysProof.all_positions_match._native.native_decide.ax_1_1
-    - PhysProof.bitmap_correct_nonzero_tail._native.native_decide.ax_1_1
-    - PhysProof.bitmap_correct_zero_tail._native.native_decide.ax_1_1
-    - PhysProof.endToEnd_alt_tail_verified._native.native_decide.ax_1_1
-    - PhysProof.phases14_c8c9_expected_verified._native.native_decide.ax_1_1
-    - PhysProof.phases14_fuel_verified._native.native_decide.ax_1_1
-    - PhysProof.phases14_scanState_verified._native.native_decide.ax_1_1
-    - PhysProof.phases14_window_verified._native.native_decide.ax_1_1
-    - PhysProof.scanBody_fullCheck_00._native.native_decide.ax_1_1
-    - PhysProof.scanBody_fullCheck_01._native.native_decide.ax_1_1
-    - PhysProof.scanBody_fullCheck_10._native.native_decide.ax_1_1
-    - PhysProof.scanBody_fullCheck_11._native.native_decide.ax_1_1
-    - PhysProof.scanBody_tapeCheck_00._native.native_decide.ax_1_1
-    - PhysProof.scanBody_tapeCheck_01._native.native_decide.ax_1_1
-    - PhysProof.scanBody_tapeCheck_10._native.native_decide.ax_1_1
-    - PhysProof.scanBody_tapeCheck_11._native.native_decide.ax_1_1
-    - PhysProof.scan_iter_frame_0._native.native_decide.ax_1_1
-    - PhysProof.scan_iter_frame_010._native.native_decide.ax_1_1
-    - PhysProof.scan_iter_frame_100._native.native_decide.ax_1_1
-    - PhysProof.scan_iter_frame_110._native.native_decide.ax_1_1
-    - PhysProof.scan_iter_frame_255._native.native_decide.ax_1_1
   main_results:
     - declaration: PhysProof.BorelPVM.spectral_theoremB_operator
       file: PhysProof/Analysis/UnboundedOperator/BorelGradeUnbounded.lean
@@ -607,10 +571,10 @@ status:
       axioms: [propext, Classical.choice, Quot.sound]
       note: "PP-0233: Dupuis Renyi-a PA"
 fidelity:
-  divergences: "Across the 93 pillar headline declarations in PhysProof/Validation/HeadlineScopeLedger.lean (80) and Colab-safe sharded verification roots PhysProof/Validation/Shards/Wave{2A,2B,3}Gates.lean (7 + 5 + 1 = 13), scope grades are whole=55, clauses=18, special_case=1, conditional_on=1, toy_model=18; honest grades and exact kernel axiom closures are recorded in alignment.statements. Pure-kernel flagship mathematical landmarks (PP-0101..PP-0224) are verified at compile time to depend only on propext, Classical.choice, and Quot.sound. status.axioms includes live project axioms (79), vendored axioms (0 across vendor/elliptic-pde/, vendor/openai-pi-exponent/, and vendor/openai-math/, all 0 sorrys), and 24 pinned native_decide auxiliaries; permanent-by-design research frontier sorrys are tracked explicitly in PhysProof/Validation/PermanentSorryRegistry.lean."
+  divergences: "Across all graded pillar headline declarations in PhysProof/Validation/HeadlineScopeLedger.lean (and sharded verification roots under PhysProof/Validation/Shards/), every headline is classified into one of the 9 canonical GUT-PCI unification pillars (operator-spectral, quantum-info, qft-gauge-geometry, many-body-condensed, classical-pde, gravity-holography, compute-info-silicon, number-theory-zeta, empirical-epistemic) with honest scope grades (whole, clauses, special_case, conditional_on, toy_model) and exact kernel axiom closures recorded in alignment.statements. Pure-kernel flagship mathematical landmarks are promoted in status.main_results and verified at compile time to depend only on propext, Classical.choice, and Quot.sound. status.axioms includes live project axioms, vendored axioms (0 across all vendored trees), and native_decide compiler-trust auxiliaries; permanent-by-design research frontier sorrys are tracked explicitly in PhysProof/Validation/PermanentSorryRegistry.lean."
 review:
   status: agent-reviewed
-  notes: "Machine-checked on every build by 9 root linters (8 zero-error: vacuousDecl, sorryInDef, barePropField, impossibleInstance, synTaut, checkUnivs, universeBumpWitness, unsuppressable tierZeroHygiene; plus 1 pinned-baseline unusedPhysicsHyp), two-sided project and vendored axiom inventory gates, sorry-def carrier confinement, PermanentSorryRegistry validation, Omnibus completeness, 0F5X premise-witness probes, HeadlineScopeLedger negative controls, and 3 Colab-safe sharded verification roots (Wave2AGates, Wave2BGates, Wave3Gates). No human peer review claimed."
+  notes: "Machine-checked on every build by 9 root linters (8 zero-error: vacuousDecl, sorryInDef, barePropField, impossibleInstance, synTaut, checkUnivs, universeBumpWitness, tierZeroHygiene; plus 1 pinned-baseline unusedPhysicsHyp), two-sided project and vendored axiom inventory gates, sorry-def and sorry-thm carrier confinement, PermanentSorryRegistry validation, Omnibus completeness, 0F5X premise-witness probes, and HeadlineScopeLedger negative controls. No human peer review claimed."
 alignment:
   namespace: PhysProof
   statements:
@@ -618,182 +582,182 @@ alignment:
       lean: PhysProof.yang_mills_existence_and_mass_gap
       module: PhysProof.Targets.YangMillsMassGap
       status: toy_model
-      note: "PP-0001; yang-mills; hyps qft,hnt,hgap,hcl restated; arbitrary action, no YM tie; axioms=PhysProof.compact_simple_classification"
+      note: "PP-0001; qft-gauge-geometry; hyps qft,hnt,hgap,hcl restated; arbitrary action, no YM tie; axioms=PhysProof.compact_simple_classification"
     - source: "Jaffe and Witten (2000), Quantum Yang-Mills Theory (Clay problem statement): a nontrivial quantum Yang-Mills theory with a mass gap exists for every compact…"
       lean: PhysProof.yang_mills_existence_and_mass_gap_unconditional
       module: PhysProof.Targets.YangMillsMassGap
       status: toy_model
-      note: "PP-0002; yang-mills; = constructive_yang_mills_existence_axiom; arbitrary action; axioms=PhysProof.compact_simple_classification,PhysProof.constructive_yang_mills_existence_axiom"
+      note: "PP-0002; qft-gauge-geometry; = constructive_yang_mills_existence_axiom; arbitrary action; axioms=PhysProof.compact_simple_classification,PhysProof.constructive_yang_mills_existence_axiom"
     - source: "Mass gap of three-dimensional Yang-Mills theory, as named. No established theorem identified: the cited Magnen, Rivasseau and Seneor (1993) paper constructs…"
       lean: PhysProof.yang_mills_3d_mass_gap_unconditional
       module: PhysProof.Targets.YangMillsMassGap
       status: toy_model
-      note: "PP-0003; yang-mills; 4D WightmanTheory from trivialOSTheory via axiom; not 3D YM; axioms=PhysProof.compact_simple_classification,PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom"
+      note: "PP-0003; qft-gauge-geometry; 4D WightmanTheory from trivialOSTheory via axiom; not 3D YM; axioms=PhysProof.compact_simple_classification,PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom"
     - source: "Continuum limit of four-dimensional lattice Yang-Mills theory with a mass gap surviving the limit. Open; Balaban's papers give ultraviolet stability only."
       lean: PhysProof.Constructive.yang_mills_continuum_limit_unconditional
       module: PhysProof.Physics.QFT.Constructive.ContinuumLimit
       status: toy_model
-      note: "PP-0004; yang-mills; equivalent to exists D, 0 < D; no YM object; _G unused"
+      note: "PP-0004; qft-gauge-geometry; equivalent to exists D, 0 < D; no YM object; _G unused"
     - source: "Osterwalder and Schrader, Commun. Math. Phys. 42 (1975): Schwinger functions satisfying the OS axioms are those of a Wightman theory reconstructed from them."
       lean: PhysProof.OS_reconstruction_unconditional
       module: PhysProof.Physics.QFT.Axioms.Reconstruction
       status: toy_model
-      note: "PP-0005; yang-mills; free scalar field witness; _os unused, no Schwinger link"
+      note: "PP-0005; qft-gauge-geometry; free scalar field witness; _os unused, no Schwinger link"
     - source: "Stone (1932); Reed and Simon vol. I, Theorems VIII.7 and VIII.8: the strongly continuous unitary groups are exactly U(t) = e^{itA} with A self-adjoint."
       lean: PhysProof.stones_theorem_unconditional
       module: PhysProof.Analysis.UnboundedOperator.StonesTheorem
       status: whole
-      note: PP-0006; yang-mills
+      note: PP-0006; operator-spectral
     - source: Positivity of the lattice gauge theory transfer matrix on L2 of the spatial link variables (Osterwalder and Seiler 1978; the module cites Kogut and Susskind…
       lean: PhysProof.Constructive.transferMatrix_positive_unconditional
       module: PhysProof.Physics.QFT.Constructive.TransferMatrix
       status: toy_model
-      note: "PP-0007; yang-mills; bare-function A with T=A∘A; no L2, adjoint or positivity; axioms=PhysProof.Constructive.transferMatrix_spectral_square_root_exists"
+      note: "PP-0007; qft-gauge-geometry; bare-function A with T=A∘A; no L2, adjoint or positivity; axioms=PhysProof.Constructive.transferMatrix_spectral_square_root_exists"
     - source: "Jost (1957); Streater and Wightman, PCT, Spin and Statistics, and All That, Theorem 4-3: the CPT theorem for Wightman fields."
       lean: PhysProof.cpt_theorem_unconditional
       module: PhysProof.Physics.QFT.Axioms.CPTTheorem
       status: conditional_on
-      note: "PP-0008; yang-mills; wightman_reconstruction_antiunitary_axiom; no field law; axioms=PhysProof.wightman_forward_tube_analyticity_axiom,PhysProof.wightman_reconstruction_antiunitary_axiom"
+      note: "PP-0008; qft-gauge-geometry; wightman_reconstruction_antiunitary_axiom; no field law; axioms=PhysProof.wightman_forward_tube_analyticity_axiom,PhysProof.wightman_reconstruction_antiunitary_axiom"
     - source: "Georgi and Glashow (1974): the cubic gauge anomaly of the SU(5) fermion content 5bar + 10 vanishes, A(5bar) + A(10) = 0."
       lean: PhysProof.anomaly_cancels_su5
       module: PhysProof.Physics.GUT.AnomalyCancellation
       status: whole
-      note: PP-0009; gup
+      note: PP-0009; qft-gauge-geometry
     - source: "Mixed gauge-gravitational anomaly cancellation for one Standard Model generation: the hypercharge trace Tr(Y) over the chiral fermions vanishes."
       lean: PhysProof.gravitational_anomaly_cancels
       module: PhysProof.Physics.GUT.AnomalyCancellation
       status: whole
-      note: PP-0010; gup
+      note: PP-0010; qft-gauge-geometry
     - source: "Georgi and Glashow (1974) SU(5) unification (SM/Z6 embedding, anomaly freedom, adjoint-VEV stabilizer) together with the Jaffe-Witten mass gap at G = SU(5)."
       lean: PhysProof.grand_unified_proof_su5_unconditional
       module: PhysProof.Targets.GrandUnification
       status: toy_model
-      note: "PP-0011; gup; mass gap stand-in via YM axiom; clause 4 = hypothesis f; axioms=PhysProof.compact_simple_classification,PhysProof.constructive_yang_mills_existence_axiom"
+      note: "PP-0011; qft-gauge-geometry; mass gap stand-in via YM axiom; clause 4 = hypothesis f; axioms=PhysProof.compact_simple_classification,PhysProof.constructive_yang_mills_existence_axiom"
     - source: "Baez and Huerta (2010) Spin(10) unification square and one generation as the anomaly-free 16, together with the Jaffe-Witten mass gap at G = Spin(10)."
       lean: PhysProof.grand_unified_proof_spin10_unconditional
       module: PhysProof.Targets.GrandUnification
       status: toy_model
-      note: "PP-0012; gup; mass gap via YM axiom; BH square on concrete embeddings; axioms=PhysProof.compact_simple_classification,PhysProof.constructive_yang_mills_existence_axiom"
+      note: "PP-0012; qft-gauge-geometry; mass gap via YM axiom; BH square on concrete embeddings; axioms=PhysProof.compact_simple_classification,PhysProof.constructive_yang_mills_existence_axiom"
     - source: "Jaffe and Witten (2000) existence and mass gap, read as holding at once for SU(3), SU(5) and Spin(10)."
       lean: PhysProof.mass_gap_universality_unconditional
       module: PhysProof.Targets.GrandUnification
       status: toy_model
-      note: "PP-0013; gup; any gapped Wightman QFT, G-independent index; YM axiom; axioms=PhysProof.compact_simple_classification,PhysProof.constructive_yang_mills_existence_axiom"
+      note: "PP-0013; qft-gauge-geometry; any gapped Wightman QFT, G-independent index; YM axiom; axioms=PhysProof.compact_simple_classification,PhysProof.constructive_yang_mills_existence_axiom"
     - source: "PhysProof's own Grand Unified Bootstrap synthesis, not a literature theorem: QCD mass gap, GUT anomaly freedom, a gap-detecting program and a Bekenstein…"
       lean: PhysProof.grand_unified_bootstrap_unconditional
       module: PhysProof.Targets.GrandUnification
       status: toy_model
-      note: "PP-0014; gup; conj 4 floor witness; conj 1 YM-axiom stand-in; toy gap; axioms=PhysProof.compact_simple_classification,PhysProof.constructive_yang_mills_existence_axiom"
+      note: "PP-0014; qft-gauge-geometry; conj 4 floor witness; conj 1 YM-axiom stand-in; toy gap; axioms=PhysProof.compact_simple_classification,PhysProof.constructive_yang_mills_existence_axiom"
     - source: "Wheeler (1990), Information, Physics, Quantum: The Search for Links: the It from Bit thesis. A thesis, not a theorem."
       lean: PhysProof.it_from_bit
       module: PhysProof.Foundations.ItFromBit.ItFromBit
       status: toy_model
-      note: "PP-0015; bootstrap; List Nat stand-in spectrum; gap = 0 in, 1 out, some e >= 2"
+      note: "PP-0015; compute-info-silicon; List Nat stand-in spectrum; gap = 0 in, 1 out, some e >= 2"
     - source: "Brainfuck simulability of Lean 4 kernel type-checking (Turing completeness applied to the kernel of Carneiro, Lean4Lean, arXiv:2403.14064)."
       lean: PhysProof.kernel_simulable_by_bf
       module: PhysProof.Targets.DigitalPhysicsBootstrap
       status: toy_model
-      note: PP-0016; bootstrap; free decision bit; List-of-tags kernel; constant BF witness
+      note: PP-0016; compute-info-silicon; free decision bit; List-of-tags kernel; constant BF witness
     - source: "PhysProof-internal: the unary Brainfuck gap detector is correct; the module presents it as a spectral-gap detector."
       lean: PhysProof.gapDetectorUnary_correct
       module: PhysProof.Foundations.ItFromBit.GapCorrectness
       status: toy_model
-      note: PP-0017; bootstrap; BF program meets Bool spec hasGap on List Nat; no operator
+      note: PP-0017; compute-info-silicon; BF program meets Bool spec hasGap on List Nat; no operator
     - source: "Berry and Keating (1999), H = xp and the Riemann zeros: a self-adjoint quantization of xp whose eigenvalues are exactly the ordinates of the zeta zeros. Open…"
       lean: PhysProof.RiemannHypothesis.berryKeatingConjecture
       module: PhysProof.Targets.RiemannHypothesis
       status: toy_model
-      note: PP-0018; riemann; restates hypothesis bk; forward-inclusion-only structure
+      note: PP-0018; number-theory-zeta; restates hypothesis bk; forward-inclusion-only structure
     - source: "Berry and Keating (1999), H = xp and the Riemann zeros: a self-adjoint quantization of xp whose eigenvalues are exactly the ordinates of the zeta zeros. Open…"
       lean: PhysProof.RiemannHypothesis.berryKeatingConjecture_unconditional
       module: PhysProof.Targets.RiemannHypothesis
       status: toy_model
-      note: "PP-0019; riemann; diagonal model; zeros in eigenvalues, no converse, no H=xp"
+      note: "PP-0019; number-theory-zeta; diagonal model; zeros in eigenvalues, no converse, no H=xp"
     - source: "The Participatory Proof (PhysProof awareness paper), Theorem 5.6: the PhysProof repository is a Physical Aware System (A1 to A4)."
       lean: PhysProof.Awareness.physproof_isAware
       module: PhysProof.Foundations.Awareness.PhysProof
       status: toy_model
-      note: "PP-0020; awareness; stub physproofSystem: Unit state, const [] maps, 0-vs-0 row"
+      note: "PP-0020; empirical-epistemic; stub physproofSystem: Unit state, const [] maps, 0-vs-0 row"
     - source: "The Participatory Proof (PhysProof awareness paper), Theorem 5.6': the same claim with no axiom dependency."
       lean: PhysProof.Awareness.physproof_isAware_unconditional
       module: PhysProof.Foundations.Awareness.PhysProof
       status: toy_model
-      note: PP-0021; awareness; stub physproofSystem; same Prop as physproof_isAware
+      note: PP-0021; empirical-epistemic; stub physproofSystem; same Prop as physproof_isAware
     - source: "Carroll, Diachenko and Dulani, arXiv:2605.30405, section II: on a commensurable spectrum the state is exactly periodic with fundamental period T* = 2 pi /…"
       lean: PhysProof.CyclicUniverse.psi_periodic
       module: PhysProof.Physics.Cosmology.CyclicUniverse.Periodicity
       status: whole
-      note: PP-0022; quantum-cyclic-universe
+      note: PP-0022; gravity-holography
     - source: "Carroll, Diachenko and Dulani, arXiv:2605.30405, section II (a remark, not proved there): with irrational energy ratios the state never exactly returns and is…"
       lean: PhysProof.CyclicUniverse.no_period_of_irrational
       module: PhysProof.Physics.Cosmology.CyclicUniverse.Periodicity
       status: whole
-      note: PP-0023; quantum-cyclic-universe
+      note: PP-0023; gravity-holography
     - source: "Carroll, Diachenko and Dulani, arXiv:2605.30405, section III: the quantum Boltzmann entropy repeats every period, with one low-entropy excursion per cycle."
       lean: PhysProof.CyclicUniverse.SQB_periodic
       module: PhysProof.Physics.Cosmology.CyclicUniverse.BoltzmannEntropy
       status: clauses
-      note: "PP-0024; quantum-cyclic-universe; S_QB(t+T*)=S_QB(t) only; no excursion or minimum asserted"
+      note: "PP-0024; gravity-holography; S_QB(t+T*)=S_QB(t) only; no excursion or minimum asserted"
     - source: "Carroll, Diachenko and Dulani, arXiv:2605.30405, section IV: the cyclic universe is exactly periodic and avoids Boltzmann-brain domination when T* lies in the…"
       lean: PhysProof.CyclicUniverse.quantum_cyclic_universe_periodic_and_BB_safe
       module: PhysProof.Physics.Cosmology.CyclicUniverse.BoltzmannBrainBound
       status: clauses
-      note: "PP-0025; quantum-cyclic-universe; psi, S_QB T*-periodic; 0<T*; BB-safety not stated"
+      note: "PP-0025; gravity-holography; psi, S_QB T*-periodic; 0<T*; BB-safety not stated"
     - source: "Carroll, Diachenko and Dulani, arXiv:2605.30405, section IV: the admissible period window 10^10 yr <= T* <= e^(10^66), derived from the Boltzmann-brain count."
       lean: PhysProof.CyclicUniverse.bb_window_nonempty
       module: PhysProof.Physics.Cosmology.CyclicUniverse.BoltzmannBrainBound
       status: toy_model
-      note: "PP-0026; quantum-cyclic-universe; bare numerals 10^10 < e^(10^66); no period, rate or units"
+      note: "PP-0026; gravity-holography; bare numerals 10^10 < e^(10^66); no period, rate or units"
     - source: "Classical finite-bath Reeb-Wolf (2014) Landauer bound coupled to PhysProofSoC.LandauerTile.bitErasures: on the erased-lane subspace, beta * heat >=…"
       lean: PhysProof.LandauerSiliconBridge.whole_register_reeb_wolf_landauer_bound
       module: PhysProof.Foundations.InformationThermodynamics.LandauerSiliconBridge
       status: whole
-      note: PP-0027; bootstrap
+      note: PP-0027; compute-info-silicon
     - source: "Shannon (1948, 1949) secrecy-coding theorem coupled to PhysProofISA.ItsCrypto.otpEncrypt: perfect secrecy I(M; C) = 0 forces any Kraft-admissible key code to…"
       lean: PhysProof.InformationTheory.ItsCryptoBridge.otp_perfect_secrecy_key_min_expected_length
       module: PhysProof.Foundations.InformationTheory.SourceCodingItsCryptoBridge
       status: whole
-      note: PP-0028; bootstrap
+      note: PP-0028; compute-info-silicon
     - source: "Finite-state pigeonhole recurrence & reachability (PP-0133) over Stage3Isa/SocCore.rtlRunUmode: every factoring B-bit U-mode slice revisits in <= 2^B steps…"
       lean: PhysProof.BusyBeaverHardwareBridge.soc_umode_bitvec_horizon_and_watchdog_bound
       module: PhysProof.Foundations.AlgorithmicInfo.BusyBeaverHardwareBridge
       status: whole
-      note: PP-0029; bootstrap
+      note: PP-0029; compute-info-silicon
     - source: "Hairer, Lubich and Wanner (2006), Geometric Numerical Integration, VI.3: Störmer-Verlet on any C^2 separable Hamiltonian T(p) + V(q) preserves the canonical…"
       lean: PhysProof.Symplectic.stormerVerlet_contDiff_isSymplectic
       module: PhysProof.Physics.Classical.Symplectic.Integrators
       status: whole
-      note: PP-0030; symplectic
+      note: PP-0030; classical-pde
     - source: "Yoshida (1990), Phys. Lett. A 150: symmetric 3-stage 4th-order composition of Störmer-Verlet on any C^2 separable Hamiltonian preserves the canonical…"
       lean: PhysProof.Symplectic.yoshida4_contDiff_isSymplectic
       module: PhysProof.Physics.Classical.Symplectic.Integrators
       status: clauses
-      note: PP-0031; symplectic; general C^2 symplecticity only; O(h^5) accuracy on HO
+      note: PP-0031; classical-pde; general C^2 symplecticity only; O(h^5) accuracy on HO
     - source: "Hairer, Lubich and Wanner (2006), IX.3: exact quadratic modified Hamiltonian for harmonic Störmer-Verlet bounds |H(z_k) - H(z_0)| <= (h*w)^2/(4-(h*w)^2) *…"
       lean: PhysProof.Symplectic.verletHO_energy_bounded_all_time
       module: PhysProof.Physics.Classical.Symplectic.ShadowHamiltonian
       status: whole
-      note: PP-0032; symplectic
+      note: PP-0032; classical-pde
     - source: "Marsden and West (2001), Acta Numerica 10, Thm. 1.3.3: Discrete Noether theorem — any continuous symmetry of a multi-DOF discrete Lagrangian L_d conserves…"
       lean: PhysProof.DiscreteMechanics.discrete_noether_telescoping
       module: PhysProof.Physics.Classical.DiscreteMechanics.DiscreteNoether
       status: whole
-      note: PP-0033; symplectic
+      note: PP-0033; classical-pde
     - source: "Dissipative ZOH 2D Duffing (h=1/16, gamma=127/128) Q4.11 width-8 ReLU MLP: all-time Omega_0.5 invariance, finite-time hit of B_0.0625(0), ultimate V <= 1/64."
       lean: PhysProof.NeuralControl.DuffingCert.duffing_neural_zoh_practical_stability
       module: PhysProof.Targets.NeuralControl.DuffingCert.Theorem
       status: whole
-      note: PP-0034; symplectic
+      note: PP-0034; classical-pde
     - source: "Hensen et al. (2015) Fig. 4a counts & Elkouss-Wehner (2016) biased binomial p <= 0.039175 + setting-conditional DyadicLBInt Ville W >= 5.2367 (p <= 0.1910)…"
       lean: PhysProof.Validation.RawData.BellBridge.hensen2015_e4_bell_violation_bridge
       module: PhysProof.Validation.RawData.BellBridge
       status: whole
-      note: PP-0035; quantum-info
+      note: PP-0035; empirical-epistemic
     - source: "Chiu et al. (2025), arXiv:2506.06665, Thm. 4.1: SDP-CROWN l2-ball inter-neuron ReLU lower bound with single dual scalar lambda > 0."
       lean: PhysProof.NeuralControl.SDPCrown.sdpCrown_ball_lb
       module: PhysProof.Targets.NeuralControl.SDPCrown.EllipsoidTheory
       status: whole
-      note: PP-0036; symplectic
+      note: PP-0036; classical-pde
     - source: "Authenticated privacy amplification (cf. FVQKD arXiv:2610.30645): 2-universal LHL + PP-0028 wcMac61 (1/P61) in diagonal MState TrDist; not full BB84."
       lean: PhysProof.Foundations.QuantumCrypto.authenticated_pa_composable_security
       module: PhysProof.Foundations.QuantumCrypto.AuthenticatedPAComposition
@@ -808,197 +772,197 @@ alignment:
       lean: PhysProof.Analysis.SpectralTheory.hilbertSchmidt_fredholm_alternative
       module: PhysProof.Analysis.SpectralTheory.CompactFredholmBridge
       status: whole
-      note: PP-0038; analysis
+      note: PP-0038; operator-spectral
     - source: "Wall (1949): a real number is Borel normal in base b >= 2 iff the sequence {b^n * alpha} is equidistributed modulo 1."
       lean: PhysProof.NumberTheory.Pi.isBorelNormal_iff_isEquidistributedModOne_pow
       module: PhysProof.NumberTheory.Pi.BorelNormality
       status: whole
-      note: PP-0162; number-theory
+      note: PP-0162; number-theory-zeta
     - source: "Bailey and Crandall (2001): equidistribution mod 1 of the BBP chaotic orbit x_{n+1} = {16 x_n + R(n+1)} implies base-2 Borel normality of pi."
       lean: PhysProof.NumberTheory.Pi.baileyCrandall_equidistributed_implies_borelNormal_2
       module: PhysProof.NumberTheory.Pi.BaileyCrandall
       status: whole
-      note: PP-0165; number-theory
+      note: PP-0165; number-theory-zeta
     - source: "Saha and Sinha (PRL 2024): exact parametric string-amplitude series equals pi for every positive parameter lambda > 0."
       lean: PhysProof.NumberTheory.Pi.sahaSinha_tsum_eq_pi
       module: PhysProof.NumberTheory.Pi.SahaSinhaSeries
       status: whole
-      note: PP-0166; number-theory
+      note: PP-0166; number-theory-zeta
     - source: "Algorithmic randomness duality of pi: computable binary digits, O(log N) Kolmogorov compressibility, and non-Martin-Lof randomness alongside random witnesses."
       lean: PhysProof.NumberTheory.Pi.pi_algorithmic_randomness_duality
       module: PhysProof.NumberTheory.Pi.DigitDecidability
       status: whole
-      note: PP-0168; number-theory
+      note: PP-0168; number-theory-zeta
     - source: "Hypothesis A barrier: irrational BBP-type orbit with super-exponential kick decay < R(n) failing both equidistribution and finite-set convergence."
       lean: PhysProof.NumberTheory.Pi.HypothesisABarrier.decay_and_irrationality_insufficient_for_hypothesisA
       module: PhysProof.NumberTheory.Pi.HypothesisABarrier
       status: whole
-      note: PP-0169; number-theory
+      note: PP-0169; number-theory-zeta
     - source: Exact irrationality measure mu(pi) = 2 via vendored 869-module proof (OpenAI Math 2026) in pure Lean 4 kernel.
       lean: PhysProof.NumberTheory.Pi.pi_irrationality_measure_exact
       module: PhysProof.NumberTheory.Pi.PiExponentBridge
       status: whole
-      note: PP-0170; number-theory
+      note: PP-0170; number-theory-zeta
     - source: "Alekseyev (2011) and OpenAI Math (2026): unconditional convergence of the Flint Hills series sum (n^3 sin^2 n)^{-1} from mu(pi) = 2."
       lean: PhysProof.NumberTheory.Pi.flint_hills_summable
       module: PhysProof.NumberTheory.Pi.PiExponentBridge
       status: whole
-      note: PP-0172; number-theory
+      note: PP-0172; number-theory-zeta
     - source: "Optimal O(N^{-1+eta}) interval discrepancy decay for {n * pi} for every eta > 0 from mu(pi) = 2 and Erdos-Turan."
       lean: PhysProof.NumberTheory.Pi.pi_intervalDiscrepancy_optimal_decay
       module: PhysProof.NumberTheory.Pi.PiExponentBridge
       status: whole
-      note: PP-0171; number-theory
+      note: PP-0171; number-theory-zeta
     - source: "Stoneham (1973) and Bailey-Crandall (2002): full 2-parameter constructive base-b Borel normality of alpha_{b,c} for all coprime b, c >= 2."
       lean: PhysProof.NumberTheory.Pi.isBorelNormal_stoneham
       module: PhysProof.NumberTheory.Pi.NormalWitness
       status: whole
-      note: PP-0173; number-theory
+      note: PP-0173; number-theory-zeta
     - source: "Constructive separation of Borel normality from Martin-Lof randomness: alpha_{2,3} is irrational, base-2 normal, computable, and not ML-random."
       lean: PhysProof.NumberTheory.Pi.borelNormal_and_not_computableMLRandom_witness
       module: PhysProof.NumberTheory.Pi.NormalWitness
       status: whole
-      note: PP-0174; number-theory
+      note: PP-0174; number-theory-zeta
     - source: "Pyateckii-Shapiro (1951) and Bailey-Crandall (2002) Hot-Spot Lemma: base-b Borel normality holds iff cylinder densities are uniformly bounded by C / b^k."
       lean: PhysProof.NumberTheory.Pi.isBorelNormal_iff_exists_boundedCylinderDensity
       module: PhysProof.NumberTheory.Pi.HotSpotPolylog
       status: whole
-      note: PP-0175; number-theory
+      note: PP-0175; number-theory-zeta
     - source: "Bailey, Borwein, and Plouffe (1997): exact base-16 degree-2 polylogarithmic BBP series identity for pi^2."
       lean: PhysProof.NumberTheory.Pi.bbp_pi_sq_identity
       module: PhysProof.NumberTheory.Pi.HotSpotPolylog
       status: whole
-      note: PP-0176; number-theory
-    - source: "OpenAI Math (2026): 1/3 Wasserstein-2 Holder stability for quadratic Brenier optimal transport maps from uniform convex-body sources on R^d (d >= 2) to compact targets."
+      note: PP-0176; number-theory-zeta
+    - source: "OpenAI Math (2026): 1/3 Wasserstein-2 Holder stability for quadratic Brenier optimal transport maps from uniform convex-body sources on R^d (d >= 2) to…"
       lean: PhysProof.Analysis.Measure.BrenierStability.brenier_one_third_stability
       module: PhysProof.Analysis.Measure.BrenierStabilityBridge
       status: clauses
-      note: "PP-0182; analysis; uniform convex source, compact target; sharp in sibling"
+      note: "PP-0182; operator-spectral; uniform convex source, compact target; sharp in sibling"
     - source: "OpenAI Math (2026): Gromov-Hausdorff-Prokhorov convergence of supercritical (q > 4) finite Fortuin-Kasteleyn weighted planar maps to the Brownian excursion CRT."
       lean: PhysProof.Analysis.Measure.FKCRT.finite_fk_maps_converge_to_brownian_crt
       module: PhysProof.Analysis.Measure.FKCRTBridge
       status: clauses
-      note: "PP-0183; analysis; q > 4 supercritical FK-CRT regime only; excludes q <= 4"
-    - source: "OpenAI Math (2026): Rokhlin multiple mixing theorem — strong mixing implies mixing of all finite orders k >= 3 for probability-preserving measurable automorphisms."
+      note: "PP-0183; many-body-condensed; q > 4 supercritical FK-CRT regime only; excludes q <= 4"
+    - source: "OpenAI Math (2026): Rokhlin multiple mixing theorem — strong mixing implies mixing of all finite orders k >= 3 for probability-preserving measurable…"
       lean: PhysProof.Analysis.Measure.RokhlinMixing.mixing_all_finite_orders
       module: PhysProof.Analysis.Measure.RokhlinMixingBridge
       status: whole
-      note: "PP-0184; analysis"
+      note: PP-0184; operator-spectral
     - source: "OpenAI Math (2026): exact lower Hausdorff dimension min(1, h / chi) for self-similar probability measures on R via entropy rate and Lyapunov exponent."
       lean: PhysProof.Analysis.Measure.SelfSimilarDimension.entropy_rate_dimension
       module: PhysProof.Analysis.Measure.SelfSimilarDimensionBridge
       status: whole
-      note: "PP-0185; analysis"
-    - source: "OpenAI Math (2026): existence and uniqueness of determinantal point processes for all positive-contraction kernels on countable index sets, plus equivariant Bernoulli factors."
+      note: PP-0185; operator-spectral
+    - source: "OpenAI Math (2026): existence and uniqueness of determinantal point processes for all positive-contraction kernels on countable index sets."
       lean: PhysProof.Analysis.Measure.StronglyRayleighDPP.countable_positive_contraction_dpp_exists_unique
       module: PhysProof.Analysis.Measure.StronglyRayleighDPPBridge
       status: whole
-      note: "PP-0186; analysis"
+      note: PP-0186; operator-spectral
     - source: "OpenAI Math (2026): sharp Crouzeix constant-2 numerical-range functional calculus inequality for bounded operators on arbitrary complex Hilbert spaces."
       lean: PhysProof.Analysis.SpectralTheory.CrouzeixHilbert.crouzeix_hilbert
       module: PhysProof.Analysis.SpectralTheory.CrouzeixHilbertBridge
       status: whole
-      note: "PP-0187; analysis"
+      note: PP-0187; operator-spectral
     - source: "OpenAI Math (2026): every finite diffuse Type II1 von Neumann factor with separable Banach predual is singly generated as a von Neumann algebra."
       lean: PhysProof.Analysis.SpectralTheory.FactorGeneration.single_generation_of_II1_separable_predual
       module: PhysProof.Analysis.SpectralTheory.FactorGenerationBridge
       status: whole
-      note: "PP-0188; analysis"
-    - source: "OpenAI Math (2026): universal isomorphism of interpolated free group factors L(F_r) for all r > 1, fundamental group R_{>0}, and amplification formula."
+      note: PP-0188; operator-spectral
+    - source: "OpenAI Math (2026): universal isomorphism of all valid Dykema-Radulescu interpolated free group factors L(F_r) for r in (1, infinity]."
       lean: PhysProof.Analysis.SpectralTheory.InterpolatedFactors.interpolated_free_group_factors_all_isomorphic
       module: PhysProof.Analysis.SpectralTheory.InterpolatedFactorsBridge
       status: whole
-      note: "PP-0189; analysis"
+      note: PP-0189; operator-spectral
     - source: "OpenAI Math (2026): sharp 1D full-spectrum Lieb-Thirring constant and explicit Poschl-Teller extremizer for gamma in (1/2, 3/2)."
       lean: PhysProof.Analysis.SpectralTheory.SharpLiebThirring.sharp_lieb_thirring
       module: PhysProof.Analysis.SpectralTheory.SharpLiebThirringBridge
       status: clauses
-      note: "PP-0190; analysis; 1D full-spectrum LT for gamma in (1/2, 3/2); not d>=2"
+      note: "PP-0190; operator-spectral; 1D full-spectrum LT for gamma in (1/2, 3/2); not d>=2"
     - source: "OpenAI Math (2026): unconditional collapse L = RL = BPL for exact logarithmic-space deterministic and randomized computation."
       lean: PhysProof.Foundations.Complexity.Logspace.exact_logarithmic_space_derandomization
       module: PhysProof.Foundations.Complexity.LogspaceBridge
       status: whole
-      note: "PP-0191; bootstrap"
+      note: PP-0191; compute-info-silicon
     - source: "OpenAI Math (2026): exponentially small high-precision (eps <= 1/10) streaming noiseless Gaussian linear learning success under memory M <= d^2."
       lean: PhysProof.Foundations.Complexity.MemoryPrecision.memory_precision_cube_sample_lower_bound
       module: PhysProof.Foundations.Complexity.MemoryPrecisionBridge
       status: clauses
-      note: "PP-0192; bootstrap; noiseless Gaussian linear stream, M<=d^2, eps<=1/10 only"
+      note: "PP-0192; compute-info-silicon; noiseless Gaussian linear stream, M<=d^2, eps<=1/10 only"
     - source: "OpenAI Math (2026): unconditional separation of parity from polynomial-ancilla constant-depth QAC quantum circuits."
       lean: PhysProof.Foundations.Complexity.QACParity.qac_parity_lower_bound
       module: PhysProof.Foundations.Complexity.QACParityBridge
       status: whole
-      note: "PP-0193; quantum-info"
+      note: PP-0193; quantum-info
     - source: "OpenAI Math (2026): existence of a sharp limiting satisfiability threshold for random k-SAT at every clause width k >= 3."
       lean: PhysProof.RandomSAT.fixed_clause_limiting_threshold
       module: PhysProof.Foundations.Complexity.RandomSATBridge
       status: whole
-      note: "PP-0194; bootstrap"
+      note: PP-0194; compute-info-silicon
     - source: "OpenAI Math (2026): two-sided threshold variance scaling for random k-SAT clause-stream observables (Theta(n) for k >= 4; Omega(n) to O(n log n) at k = 3)."
       lean: PhysProof.RandomSAT.sat_threshold_variance_scaling
       module: PhysProof.Foundations.Complexity.RandomSATBridge
       status: clauses
-      note: "PP-0195; bootstrap; k>=4 exact Theta(n); k=3 upper has extra log n factor"
+      note: "PP-0195; compute-info-silicon; k>=4 exact Theta(n); k=3 upper has extra log n factor"
     - source: "OpenAI Math (2026): every recursively enumerable relation admits an exponential-free single-fold Diophantine representation."
       lean: PhysProof.Foundations.Computability.SingleFold.single_fold_diophantine_universality
       module: PhysProof.Foundations.Computability.SingleFoldBridge
       status: whole
-      note: "PP-0196; bootstrap"
-    - source: "OpenAI Math (2026): unconditional Courtade-Kumar mutual information ceiling I(f(X); Y) <= 1 - h(eps) for Boolean functions over BSC(eps) with dictator attainment."
+      note: PP-0196; compute-info-silicon
+    - source: "OpenAI Math (2026): unconditional Courtade-Kumar mutual information ceiling I(f(X); Y) <= 1 - h(eps) for all Boolean functions over BSC(eps) (eps in [0, 1/2])."
       lean: PhysProof.InformationTheory.CourtadeKumar.courtade_kumar_bound
       module: PhysProof.Foundations.InformationTheory.CourtadeKumarBridge
       status: whole
-      note: "PP-0197; bootstrap"
+      note: PP-0197; compute-info-silicon
     - source: "OpenAI Math (2026): explicit entangled bipartite density matrix with zero distillable secret key and uniform protocol gap."
       lean: PhysProof.Foundations.QuantumCrypto.ZeroKey.explicit_zero_distillable_secret_key
       module: PhysProof.Foundations.QuantumCrypto.ZeroKeyBridge
       status: whole
-      note: "PP-0198; quantum-info"
-    - source: "OpenAI Math (2026): explicit 3D density counterexample to Monge-type optimality in multi-marginal Coulomb optimal transport with equal Monge and Kantorovich infima."
+      note: PP-0198; quantum-info
+    - source: "OpenAI Math (2026): explicit 3D density counterexample to Monge-type optimality in multi-marginal Coulomb optimal transport with equal Monge and Kantorovich…"
       lean: PhysProof.Physics.Classical.CoulombTransport.coulomb_counterexample_and_equal_infima
       module: PhysProof.Physics.Classical.CoulombTransportBridge
       status: whole
-      note: "PP-0199; analysis"
+      note: PP-0199; classical-pde
     - source: "OpenAI Math (2026): effective smooth compactly supported velocity and affine-viscosity forcing for 3D Navier-Stokes simulating arbitrary finite machines."
       lean: PhysProof.Physics.Classical.NavierStokesTuring.forced_navier_stokes_turing_universal
       module: PhysProof.Physics.Classical.NavierStokesTuringBridge
       status: clauses
-      note: "PP-0200; bootstrap; smooth forced 3D NS simulates finite machines; not unforced"
+      note: PP-0200; classical-pde; smooth forced 3D NS simulates finite machines; not unforced
     - source: "OpenAI Math (2026): exact Gromov width c_G(K x K*) = 4 and symplectic ball embeddings for all centrally symmetric convex bodies in R^n (n >= 2)."
       lean: PhysProof.Symplectic.SymmetricPolar.symmetric_polar_gromov_width
       module: PhysProof.Physics.Classical.Symplectic.SymmetricPolarBridge
       status: whole
-      note: "PP-0201; symplectic"
+      note: PP-0201; classical-pde
     - source: "OpenAI Math (2026): high-probability n^(2/3) continuous and n^(5/3) discrete Glauber mixing time lower bounds for the critical Sherrington-Kirkpatrick model."
       lean: PhysProof.Physics.CondensedMatter.CriticalSK.critical_mixing_lower_bounds
       module: PhysProof.Physics.CondensedMatter.CriticalSKBridge
       status: whole
-      note: "PP-0202; analysis"
-    - source: "OpenAI Math (2026): convergent 3D quantum Heisenberg ferromagnet dynamics and low-temperature translation-invariant ordered KMS states with spontaneous magnetization >= l/8."
+      note: PP-0202; many-body-condensed
+    - source: "OpenAI Math (2026): convergent d >= 3 quantum Heisenberg ferromagnet dynamics and low-temperature translation-invariant ordered KMS states with spontaneous…"
       lean: PhysProof.Physics.CondensedMatter.HeisenbergKMS.spontaneous_magnetization
       module: PhysProof.Physics.CondensedMatter.HeisenbergKMSBridge
       status: clauses
-      note: "PP-0203; quantum-info; ordered KMS magnetization >= l/8 for d>=3; no crit exp"
+      note: "PP-0203; many-body-condensed; ordered KMS magnetization >= l/8 for d>=3; no crit exp"
     - source: "OpenAI Math (2026): continuous bounded algebraically decaying stable radial pair potential exhibiting a strict canonical free-energy temperature corner."
       lean: PhysProof.Physics.CondensedMatter.RadialTransition.radial_pair_potential_phase_transition
       module: PhysProof.Physics.CondensedMatter.RadialTransitionBridge
       status: whole
-      note: "PP-0204; analysis"
-    - source: "OpenAI Math (2026): unconditional CKLW strong locality, polynomial energy bounds, and irreducible chiral conformal net for strongly rational simple unitary CFT-type VOAs."
+      note: PP-0204; many-body-condensed
+    - source: "OpenAI Math (2026): unconditional CKLW strong locality, polynomial energy bounds, and irreducible chiral conformal net for strongly rational simple unitary…"
       lean: PhysProof.Physics.QFT.VertexAlgebraNet.strongly_rational_voa_conformal_net
       module: PhysProof.Physics.QFT.VertexAlgebraNetBridge
       status: clauses
-      note: "PP-0205; analysis; strongly rational simple unitary CFT-type VOAs only"
+      note: PP-0205; qft-gauge-geometry; strongly rational simple unitary CFT-type VOAs only
     - source: "OpenAI Math (2026): single-letter Holevo additivity and exact classical capacity for all qubit generalized amplitude damping channels."
       lean: PhysProof.Quantum.AmplitudeDamping.gad_capacity_complete
       module: PhysProof.Physics.Quantum.AmplitudeDampingBridge
       status: whole
-      note: "PP-0206; quantum-info"
+      note: PP-0206; quantum-info
     - source: "OpenAI Math (2026): unconditional exponential threshold parallel-repetition bound bridged directly onto native PhysProof.EntangledGames."
       lean: PhysProof.EntangledGames.threshold_parallel_repetition
       module: PhysProof.Physics.Quantum.EntangledGamesBridge
       status: whole
-      note: "PP-0207; quantum-info"
+      note: PP-0207; quantum-info
     - source: "OpenAI Math (2026): unconditional 2D gapped square-box entanglement subvolume law S(Omega_box) <= C * n^(1+e) bridged directly onto PhysProof.GridQuantumState."
       lean: PhysProof.GridQuantumState.uniform_subvolume_square
       module: PhysProof.Physics.Quantum.GridSubvolumeBridge
@@ -1008,70 +972,120 @@ alignment:
       lean: PhysProof.Quantum.PhotonNumber.entropy_photon_number_inequality
       module: PhysProof.Physics.Quantum.PhotonNumberBridge
       status: whole
-      note: "PP-0209; quantum-info"
+      note: PP-0209; quantum-info
+    - source: "Finitary CIC_0 cell-probe clean-state compiler, d=1 cluster bound (2^k <= V), ternary separation, and unit per-flip cell-change floor (DR-20261215-97B8)."
+      lean: PhysProof.Complexity.CellProbeCleanRoom0.cellProbe0_master_certificate
+      module: PhysProof.Foundations.Complexity.CellProbeCleanRoom0
+      status: special_case
+      note: "PP-0210; compute-info-silicon; Finitary d=1 & clean-state; no amortized or >1 write amp"
+    - source: "Clean-room space-bounded cell-probe thermodynamics (DR-20261215-97B8): 1-probe/Landauer, Nernst+Fano+Bennett, wcMac61/LHL, Phi < 399 / RV64 <= 16/3."
+      lean: PhysProof.InformationThermodynamics.SpaceBoundedCellProbeThermo.space_bounded_cell_probe_thermo_synthesis
+      module: PhysProof.Foundations.InformationThermodynamics.SpaceBoundedCellProbeThermo
+      status: clauses
+      note: "PP-0211; compute-info-silicon; 1-probe/Landauer, Nernst+Fano, wcCompress61 LHL, headroom"
+    - source: "Nelson-Kosterlitz (1977), Bishop-Reppy (1978): KT RG hyperbola invariant on [a,b], separatrix & superfluid witnesses, hbar/h jump identity, T_BKT window…"
+      lean: PhysProof.Physics.CondensedMatter.BKTUniversalJump.bkt_universal_jump_and_essential_singularity
+      module: PhysProof.Physics.CondensedMatter.BKTUniversalJump
+      status: clauses
+      note: "PP-0225; many-body-condensed; KT RG invariant, separatrix & superfluid, unit conv, exp"
+    - source: "Wigner (1958); Mehta (2004): 2x2 real-symmetric SO(2) gap invariance, codim-2 repulsion, closed-form Wigner GOE PDF/CDF/mode, and GUE/GOE s->0+ ratio."
+      lean: PhysProof.Physics.Quantum.GOERMTUniversality.goe_rmt_universality_and_wigner_surmise
+      module: PhysProof.Physics.Quantum.GOERMTUniversality
+      status: clauses
+      note: "PP-0226; quantum-info; 2x2 SO(2) gap, codim-2, closed-form GOE PDF, GUE/GOE ratio"
+    - source: "Penrose (1968); Dafermos-Luk (2017): Kerr r_-<r_+, kappa_->kappa_+, Ansorg-Hennig area product, outer-area bridge, exp(kappa_- v)/v^p blowup, and extremal…"
+      lean: PhysProof.Physics.Gravity.KerrCauchyHorizon.kerr_cauchy_horizon_scc_blueshift_instability
+      module: PhysProof.Physics.Gravity.KerrCauchyHorizon
+      status: clauses
+      note: "PP-0227; gravity-holography; Kerr r_-<r_+, kappa_->kappa_+, area product, blue-shift"
+    - source: "Polchinski (1988): 4D Minkowski dilatation/special-conformal HasDerivAt & 1-jet divergence identities, EM & Lambda witnesses, 15D so(4,2) basis &…"
+      lean: PhysProof.Physics.QFT.ScaleToConformal4D.scale_to_conformal_4d_and_so42_lie_algebra
+      module: PhysProof.Physics.QFT.ScaleToConformal4D
+      status: clauses
+      note: "PP-0228; qft-gauge-geometry; 4D T_uv HasDerivAt/div, EM & Lambda, 15D so(4,2) brackets"
+    - source: "Rellich (1930); Kondrachov (1945); Soto Franco (2026) EllipticPDE: compact embedding H_0^1(Omega) -> L^2(Omega) on bounded measurable domains in…"
+      lean: PhysProof.Analysis.Sobolev.rellich_kondrachov_H01_isCompact
+      module: PhysProof.Analysis.Sobolev.EuclideanRellichAdapter
+      status: whole
+      note: PP-0229; operator-spectral
+    - source: "Wigner (1957); Mehta (2004): 2x2 GOE 2D (a-c,2b) Gaussian pushforward to wignerGOECDF/PDF via polar coordinates, total mass 1, and exact unit mean spacing."
+      lean: PhysProof.Physics.Quantum.GOERMTUniversality.goe_wigner_surmise_from_gaussian_measure
+      module: PhysProof.Physics.Quantum.GOERMTUniversality
+      status: clauses
+      note: "PP-0230; quantum-info; 2D GOE Gaussian pushforward CDF/PDF, mass 1, unit mean"
+    - source: "Polchinski (1988): complete 15D so(4,2) brackets ([M,M],[M,P],[M,K],[M,D],[K,P]), basis independence/span/Jacobi, and 4D Polchinski virial improvement with…"
+      lean: PhysProof.Physics.QFT.ScaleToConformal4D.so42_full_15d_lie_algebra_and_polchinski_improvement
+      module: PhysProof.Physics.QFT.ScaleToConformal4D
+      status: clauses
+      note: "PP-0231; qft-gauge-geometry; Full 15D so(4,2) basis/brackets/Jacobi, 4D virial improv."
+    - source: "Bishop-Reppy (1978, PRL 40 1727 & J. Phys. C6-339): CODATA SI/CGS Nelson-Kosterlitz 4He jump vs 3.50e-9 g/cm2/K +/-13% (DirectPriorFree) & 2x controls."
+      lean: PhysProof.bkt_bishop_reppy_e3_empirical_bridge
+      module: PhysProof.Validation.CondensedMatter.BKTBishopReppyTest
+      status: whole
+      note: PP-0232; many-body-condensed
     - source: "OpenAI Math (2026): existence of a trace-preserving PPT quantum channel on M_21(C) whose square is not entanglement-breaking (PPT^2 counterexample)."
       lean: PhysProof.Quantum.DimensionTenChannel.exists_ppt_channel_non_eb_square
       module: PhysProof.Physics.Quantum.DimensionTenChannelBridge
       status: whole
-      note: "PP-0212; quantum-info; Wave2AGates"
-    - source: "OpenAI Math (2026): strict Voiculescu free entropy separation -infty < chi(X) <= chi*(X) - 1/2 < +infty for a self-adjoint tuple in a tracial von Neumann algebra."
+      note: PP-0212; quantum-info; Wave2AGates
+    - source: "OpenAI Math (2026): strict Voiculescu free entropy separation -infty < chi(X) <= chi*(X) - 1/2 < +infty for a self-adjoint tuple in a tracial von Neumann…"
       lean: PhysProof.Analysis.SpectralTheory.FreeEntropySeparation.voiculescu_free_entropy_separation
       module: PhysProof.Analysis.SpectralTheory.FreeEntropySeparationBridge
       status: whole
-      note: "PP-0213; analysis; Wave2AGates"
-    - source: "OpenAI Math (2026): necessary and sufficient strict volume and pairwise-capacity characterization for symplectic packings of closed balls into an open ball in R^(2n) (n >= 3, k >= 1)."
+      note: PP-0213; operator-spectral; Wave2AGates
+    - source: "OpenAI Math (2026): necessary and sufficient strict volume and pairwise-capacity characterization for symplectic packings of closed balls into an open ball in…"
       lean: PhysProof.Symplectic.BallPacking.higher_dim_symplectic_ball_packing
       module: PhysProof.Physics.Classical.Symplectic.BallPackingBridge
       status: whole
-      note: "PP-0214; symplectic; Wave2AGates"
+      note: PP-0214; classical-pde; Wave2AGates
     - source: "OpenAI Math (2026): positive Kolmogorov-Sinai metric entropy for the Chirikov standard map at all sufficiently large coupling parameters k >= k_0 > 0."
       lean: PhysProof.Physics.Classical.StandardMapEntropy.standard_map_positive_metric_entropy
       module: PhysProof.Physics.Classical.StandardMapEntropyBridge
       status: whole
-      note: "PP-0215; analysis; Wave2AGates"
-    - source: "OpenAI Math (2026): global (t>=0) existence, smoothness, and uniqueness for one-species 3D relativistic Vlasov-Maxwell with C^inf_c f_0 >= 0 and compatible bounded-smooth L^2 fields."
+      note: PP-0215; classical-pde; Wave2AGates
+    - source: "OpenAI Math (2026): global (t>=0) existence, smoothness, and uniqueness for one-species 3D relativistic Vlasov-Maxwell with C^inf_c f_0 >= 0 and compatible…"
       lean: PhysProof.Physics.Classical.VlasovMaxwell.global_classical_relativistic_vlasov_maxwell
       module: PhysProof.Physics.Classical.VlasovMaxwellBridge
       status: clauses
-      note: "PP-0216; analysis; one-species 3D RVM t>=0; C^inf_c f0>=0 & C^inf_b L^2 E0,B0; Wave2AGates"
-    - source: "OpenAI Math (2026): universal optimality of the 2D triangular lattice among all locally finite density-one configurations for every nonnegative completely monotone potential of squared distance."
+      note: "PP-0216; classical-pde; one-species 3D RVM t>=0; C^inf_c f0>=0 & C^inf_b L^2 E0,B0; Wave2AGates"
+    - source: "OpenAI Math (2026): universal optimality of the 2D triangular lattice among all locally finite density-one configurations for every nonnegative completely…"
       lean: PhysProof.Physics.CondensedMatter.TriangularLattice.triangular_lattice_universal_energy_minimum
       module: PhysProof.Physics.CondensedMatter.TriangularLatticeBridge
       status: whole
-      note: "PP-0217; analysis; Wave2AGates"
-    - source: "OpenAI Math (2026): spherical V_1 Haldane-pseudopotential Fock-space gap inequality H_Q^2 >= gamma H_Q for 0 < gamma < gammaStar (~0.04617) and all sufficiently large flux Q."
+      note: PP-0217; many-body-condensed; Wave2AGates
+    - source: "OpenAI Math (2026): spherical V_1 Haldane-pseudopotential Fock-space gap inequality H_Q^2 >= gamma H_Q for 0 < gamma < gammaStar (~0.04617) and all…"
       lean: PhysProof.Physics.CondensedMatter.LaughlinFock.laughlin_fock_spectral_gap_inequality
       module: PhysProof.Physics.CondensedMatter.LaughlinFockBridge
       status: clauses
-      note: "PP-0218; quantum-info; spherical V1 Fock gap H_Q^2>=gamma H_Q (gamma<gamma*, Q>>1); Wave2AGates"
-    - source: "OpenAI Math (2026): iterated (Z->inf, then m->inf) m^(1/3) Thomas-Fermi outer atomic radii limit b_TF = (81*pi^2/2)^(1/3) for normalized ground states of spin-1/2 neutral 3D Coulomb atoms."
+      note: "PP-0218; many-body-condensed; spherical V1 Fock gap H_Q^2>=gamma H_Q (gamma<gamma*, Q>>1); Wave2AGates"
+    - source: "OpenAI Math (2026): iterated (Z->inf, then m->inf) m^(1/3) Thomas-Fermi outer atomic radii limit b_TF = (81*pi^2/2)^(1/3) for normalized ground states of…"
       lean: PhysProof.Physics.CondensedMatter.CoulombRadii.neutral_atom_outer_radii_asymptotic
       module: PhysProof.Physics.CondensedMatter.CoulombRadiiBridge
       status: whole
-      note: "PP-0219; analysis; Wave2BGates"
-    - source: "OpenAI Math (2026): thermodynamic-limit macroscopic BEC (liminf >= c_0 > 0) on 3D periodic tori T_L^3 for all existing pure, mixed, and projection ground states of dilute hard-sphere bosons."
+      note: PP-0219; many-body-condensed; Wave2BGates
+    - source: "OpenAI Math (2026): thermodynamic-limit macroscopic BEC (liminf >= c_0 > 0) on 3D periodic tori T_L^3 for all existing pure, mixed, and projection ground…"
       lean: PhysProof.Physics.CondensedMatter.HardSphereBEC.hard_sphere_condensation_all_ground_states
       module: PhysProof.Physics.CondensedMatter.HardSphereBECBridge
       status: clauses
-      note: "PP-0220; quantum-info; periodic T_L^3 T=0 BEC liminf>=c0; assumes groundSpace!=bot; Wave2BGates"
-    - source: "OpenAI Math (2026): two distinct admissible global renormalized solutions with strong early L1 continuity from one bounded-velocity datum for the 3D periodic hard-sphere Boltzmann equation."
+      note: "PP-0220; many-body-condensed; periodic T_L^3 T=0 BEC liminf>=c0; assumes groundSpace!=bot; Wave2BGates"
+    - source: "OpenAI Math (2026): two distinct admissible global renormalized solutions with strong early L1 continuity from one bounded-velocity datum for the 3D periodic…"
       lean: PhysProof.Physics.Classical.BoltzmannNonuniqueness.periodic_hard_sphere_boltzmann_nonuniqueness
       module: PhysProof.Physics.Classical.BoltzmannNonuniquenessBridge
       status: whole
-      note: "PP-0221; analysis; Wave2BGates"
-    - source: "OpenAI Math (2026): Turing-computable 2^(-r)-accurate rational approximation via Nat.Partrec.Code of the positive random 3-SAT phase transition threshold alpha_3 > 0."
+      note: PP-0221; classical-pde; Wave2BGates
+    - source: "OpenAI Math (2026): Turing-computable 2^(-r)-accurate rational approximation via Nat.Partrec.Code of the positive random 3-SAT phase transition threshold…"
       lean: PhysProof.RandomSAT.three_sat_threshold_computable
       module: PhysProof.Foundations.Complexity.SATComputabilityBridge
       status: clauses
-      note: "PP-0222; bootstrap; k = 3 random SAT threshold alpha_3 computable via Partrec; Wave2BGates"
-    - source: "OpenAI Math (2026): positive m^(7/3) Thomas-Fermi ionization deficit coefficient (TF limit, joint m->inf, Z/m->inf quantum limit, and iterated limits) for spin-1/2 neutral 3D Coulomb atoms."
+      note: PP-0222; compute-info-silicon; k = 3 random SAT threshold alpha_3 computable via Partrec; Wave2BGates
+    - source: "OpenAI Math (2026): positive m^(7/3) Thomas-Fermi ionization deficit coefficient (TF limit, joint m->inf, Z/m->inf quantum limit, and iterated limits) for…"
       lean: PhysProof.Physics.CondensedMatter.CoulombIonization.neutral_atom_ionization_deficit_limit
       module: PhysProof.Physics.CondensedMatter.CoulombIonizationBridge
       status: whole
-      note: "PP-0223; analysis; Wave2BGates"
-    - source: "OpenAI Math (2026): universal strong Kadison-Kastler stability with uniform perturbation tolerance and unitary near-conjugacy over all complex Hilbert spaces and unital von Neumann algebras."
+      note: PP-0223; many-body-condensed; Wave2BGates
+    - source: "OpenAI Math (2026): universal strong Kadison-Kastler stability with uniform perturbation tolerance and unitary near-conjugacy over all complex Hilbert spaces…"
       lean: PhysProof.Analysis.SpectralTheory.StrongKadisonKastler.universal_strong_kadison_kastler_stability
       module: PhysProof.Analysis.SpectralTheory.StrongKadisonKastlerBridge
       status: whole
-      note: "PP-0224; analysis; Wave3Gates"
+      note: PP-0224; operator-spectral; Wave3Gates
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), and vendored openai/math OAIMath unification cones (8,185 files across 41 cones, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."

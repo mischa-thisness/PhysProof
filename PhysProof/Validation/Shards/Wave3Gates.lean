@@ -13,7 +13,7 @@ set_option linter.style.longLine false
 namespace PhysProof.Validation.Shards.Wave3
 
 headline_scope PhysProof.Analysis.SpectralTheory.StrongKadisonKastler.universal_strong_kadison_kastler_stability
-  (pillar := "analysis")
+  (pillar := "operator-spectral")
   (source := "OpenAI Math (2026): universal strong Kadison-Kastler stability with uniform perturbation tolerance and unitary near-conjugacy over all complex Hilbert spaces and unital von Neumann algebras.")
   (grade := whole)
   (axioms := [])
@@ -27,7 +27,7 @@ info:
 #headline_scope_flags
 
 add_to_phys_tag "PP-0224" "Strong Kadison-Kastler" PhysProof.Analysis.SpectralTheory.StrongKadisonKastler.universal_strong_kadison_kastler_stability
-add_to_phys_tier kernel_pure "analysis" PhysProof.Analysis.SpectralTheory.StrongKadisonKastler.universal_strong_kadison_kastler_stability
+add_to_phys_tier kernel_pure "operator-spectral" PhysProof.Analysis.SpectralTheory.StrongKadisonKastler.universal_strong_kadison_kastler_stability
 add_to_lit_ref BIB "OpenAIMath2026" "Universal vN stability" PhysProof.Analysis.SpectralTheory.StrongKadisonKastler.universal_strong_kadison_kastler_stability
 
 assert_phys_tags_unique

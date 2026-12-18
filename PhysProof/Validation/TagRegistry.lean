@@ -65,158 +65,158 @@ set_option linter.style.longLine false
 namespace PhysProof.TagRegistry
 
 add_to_phys_tag "PP-0001" "YM target (cond)" PhysProof.yang_mills_existence_and_mass_gap
-add_to_phys_tier frontier "yang-mills" PhysProof.yang_mills_existence_and_mass_gap
+add_to_phys_tier frontier "qft-gauge-geometry" PhysProof.yang_mills_existence_and_mass_gap
 add_to_lit_ref YM "Clay §1" "problem statement" PhysProof.yang_mills_existence_and_mass_gap
 add_to_lit_ref WIKIDATA "Q804838" "Yang-Mills mass gap" PhysProof.yang_mills_existence_and_mass_gap
 
 add_to_phys_tag "PP-0002" "YM target (uncond)" PhysProof.yang_mills_existence_and_mass_gap_unconditional
-add_to_phys_tier frontier "yang-mills" PhysProof.yang_mills_existence_and_mass_gap_unconditional
+add_to_phys_tier frontier "qft-gauge-geometry" PhysProof.yang_mills_existence_and_mass_gap_unconditional
 add_to_lit_ref YM "Clay §1" "unconditional form" PhysProof.yang_mills_existence_and_mass_gap_unconditional
 add_to_lit_ref WIKIDATA "Q804838" "Yang-Mills mass gap" PhysProof.yang_mills_existence_and_mass_gap_unconditional
 
 add_to_phys_tag "PP-0003" "YM 3D stand-in" PhysProof.yang_mills_3d_mass_gap_unconditional
-add_to_phys_tier frontier "yang-mills" PhysProof.yang_mills_3d_mass_gap_unconditional
+add_to_phys_tier frontier "qft-gauge-geometry" PhysProof.yang_mills_3d_mass_gap_unconditional
 add_to_lit_ref DOI "10.1007/BF02097397" "cited YM4 paper" PhysProof.yang_mills_3d_mass_gap_unconditional
 
 add_to_phys_tag "PP-0004" "continuum stand-in" PhysProof.Constructive.yang_mills_continuum_limit_unconditional
-add_to_phys_tier kernel_pure "yang-mills" PhysProof.Constructive.yang_mills_continuum_limit_unconditional
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.Constructive.yang_mills_continuum_limit_unconditional
 add_to_lit_ref YM "continuum limit" "stand-in witness" PhysProof.Constructive.yang_mills_continuum_limit_unconditional
 
 add_to_phys_tag "PP-0005" "OS recon witness" PhysProof.OS_reconstruction_unconditional
-add_to_phys_tier kernel_pure "yang-mills" PhysProof.OS_reconstruction_unconditional
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.OS_reconstruction_unconditional
 add_to_lit_ref OS "CMP 42 (1975)" "free-field witness" PhysProof.OS_reconstruction_unconditional
 add_to_lit_ref WIKIDATA "Q7107775" "OS axioms" PhysProof.OS_reconstruction_unconditional
 
 add_to_phys_tag "PP-0006" "Stone bijection" PhysProof.stones_theorem_unconditional
-add_to_phys_tier kernel_pure "yang-mills" PhysProof.stones_theorem_unconditional
+add_to_phys_tier kernel_pure "operator-spectral" PhysProof.stones_theorem_unconditional
 add_to_lit_ref WIKIDATA "Q7618991" "Stone's theorem" PhysProof.stones_theorem_unconditional
 add_to_lit_ref RS "I VIII.7-8" "generator bijection" PhysProof.stones_theorem_unconditional
 
 add_to_phys_tag "PP-0007" "transfer matrix" PhysProof.Constructive.transferMatrix_positive_unconditional
-add_to_phys_tier frontier "yang-mills" PhysProof.Constructive.transferMatrix_positive_unconditional
+add_to_phys_tier frontier "qft-gauge-geometry" PhysProof.Constructive.transferMatrix_positive_unconditional
 add_to_lit_ref OS "OS 1978" "lattice transfer" PhysProof.Constructive.transferMatrix_positive_unconditional
 
 add_to_phys_tag "PP-0008" "CPT theorem" PhysProof.cpt_theorem_unconditional
-add_to_phys_tier frontier "yang-mills" PhysProof.cpt_theorem_unconditional
+add_to_phys_tier frontier "qft-gauge-geometry" PhysProof.cpt_theorem_unconditional
 add_to_lit_ref SW "Thm 4-3" "PCT theorem" PhysProof.cpt_theorem_unconditional
 add_to_lit_ref WIKIDATA "Q260060" "CPT symmetry" PhysProof.cpt_theorem_unconditional
 
 add_to_phys_tag "PP-0009" "SU(5) anomaly" PhysProof.anomaly_cancels_su5
-add_to_phys_tier kernel_pure "gup" PhysProof.anomaly_cancels_su5
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.anomaly_cancels_su5
 add_to_lit_ref DOI "10.1103/PhysRevLett.32.438" "SU(5) 5bar+10" PhysProof.anomaly_cancels_su5
 
 add_to_phys_tag "PP-0010" "grav anomaly" PhysProof.gravitational_anomaly_cancels
-add_to_phys_tier kernel_pure "gup" PhysProof.gravitational_anomaly_cancels
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.gravitational_anomaly_cancels
 add_to_lit_ref DOI "10.1103/PhysRevLett.32.438" "Tr(Y)=0 numerals" PhysProof.gravitational_anomaly_cancels
 
 add_to_phys_tag "PP-0011" "GUP SU(5)" PhysProof.grand_unified_proof_su5_unconditional
-add_to_phys_tier frontier "gup" PhysProof.grand_unified_proof_su5_unconditional
+add_to_phys_tier frontier "qft-gauge-geometry" PhysProof.grand_unified_proof_su5_unconditional
 add_to_lit_ref DOI "10.1103/PhysRevLett.32.438" "Georgi-Glashow" PhysProof.grand_unified_proof_su5_unconditional
 
 add_to_phys_tag "PP-0012" "GUP Spin(10)" PhysProof.grand_unified_proof_spin10_unconditional
-add_to_phys_tier frontier "gup" PhysProof.grand_unified_proof_spin10_unconditional
+add_to_phys_tier frontier "qft-gauge-geometry" PhysProof.grand_unified_proof_spin10_unconditional
 add_to_lit_ref ARXIV "0904.1556" "Baez-Huerta square" PhysProof.grand_unified_proof_spin10_unconditional
 
 add_to_phys_tag "PP-0013" "mass gap univ" PhysProof.mass_gap_universality_unconditional
-add_to_phys_tier frontier "gup" PhysProof.mass_gap_universality_unconditional
+add_to_phys_tier frontier "qft-gauge-geometry" PhysProof.mass_gap_universality_unconditional
 add_to_lit_ref YM "Clay §1" "SU3/SU5/Spin10" PhysProof.mass_gap_universality_unconditional
 
 add_to_phys_tag "PP-0014" "GUP bootstrap" PhysProof.grand_unified_bootstrap_unconditional
-add_to_phys_tier frontier "gup" PhysProof.grand_unified_bootstrap_unconditional
+add_to_phys_tier frontier "qft-gauge-geometry" PhysProof.grand_unified_bootstrap_unconditional
 add_to_lit_ref ITFROMBIT "GUP synthesis" "4-conjunct loop" PhysProof.grand_unified_bootstrap_unconditional
 
 add_to_phys_tag "PP-0015" "It from Bit" PhysProof.it_from_bit
-add_to_phys_tier kernel_pure "bootstrap" PhysProof.it_from_bit
+add_to_phys_tier kernel_pure "compute-info-silicon" PhysProof.it_from_bit
 add_to_lit_ref ITFROMBIT "Wheeler 1990" "finite BF model" PhysProof.it_from_bit
 
 add_to_phys_tag "PP-0016" "BF kernel sim" PhysProof.kernel_simulable_by_bf
-add_to_phys_tier kernel_pure "bootstrap" PhysProof.kernel_simulable_by_bf
+add_to_phys_tier kernel_pure "compute-info-silicon" PhysProof.kernel_simulable_by_bf
 add_to_lit_ref ARXIV "2403.14064" "Lean4Lean target" PhysProof.kernel_simulable_by_bf
 
 add_to_phys_tag "PP-0017" "BF gap detector" PhysProof.gapDetectorUnary_correct
-add_to_phys_tier kernel_pure "bootstrap" PhysProof.gapDetectorUnary_correct
+add_to_phys_tier kernel_pure "compute-info-silicon" PhysProof.gapDetectorUnary_correct
 add_to_lit_ref ITFROMBIT "unary BF" "List Nat spec" PhysProof.gapDetectorUnary_correct
 
 add_to_phys_tag "PP-0018" "Berry-Keating" PhysProof.RiemannHypothesis.berryKeatingConjecture
-add_to_phys_tier kernel_pure "riemann" PhysProof.RiemannHypothesis.berryKeatingConjecture
+add_to_phys_tier kernel_pure "number-theory-zeta" PhysProof.RiemannHypothesis.berryKeatingConjecture
 add_to_lit_ref WIKIDATA "Q205966" "Riemann hypothesis" PhysProof.RiemannHypothesis.berryKeatingConjecture
 add_to_lit_ref DLMF "25.10" "zeta zeros" PhysProof.RiemannHypothesis.berryKeatingConjecture
 add_to_lit_ref DOI "10.1137/S0036144598347497" "H=xp conjecture" PhysProof.RiemannHypothesis.berryKeatingConjecture
 
 add_to_phys_tag "PP-0019" "BK diagonal" PhysProof.RiemannHypothesis.berryKeatingConjecture_unconditional
-add_to_phys_tier kernel_pure "riemann" PhysProof.RiemannHypothesis.berryKeatingConjecture_unconditional
+add_to_phys_tier kernel_pure "number-theory-zeta" PhysProof.RiemannHypothesis.berryKeatingConjecture_unconditional
 add_to_lit_ref DLMF "25.10" "diagonal witness" PhysProof.RiemannHypothesis.berryKeatingConjecture_unconditional
 add_to_lit_ref DOI "10.1137/S0036144598347497" "forward model" PhysProof.RiemannHypothesis.berryKeatingConjecture_unconditional
 
 add_to_phys_tag "PP-0020" "AWARENESS A1-A4" PhysProof.Awareness.physproof_isAware
-add_to_phys_tier kernel_pure "awareness" PhysProof.Awareness.physproof_isAware
+add_to_phys_tier kernel_pure "empirical-epistemic" PhysProof.Awareness.physproof_isAware
 add_to_lit_ref AWARENESS "Thm 5.6" "stub witness" PhysProof.Awareness.physproof_isAware
 
 add_to_phys_tag "PP-0021" "AWARENESS uncond" PhysProof.Awareness.physproof_isAware_unconditional
-add_to_phys_tier kernel_pure "awareness" PhysProof.Awareness.physproof_isAware_unconditional
+add_to_phys_tier kernel_pure "empirical-epistemic" PhysProof.Awareness.physproof_isAware_unconditional
 add_to_lit_ref AWARENESS "Thm 5.6'" "axiom-free stub" PhysProof.Awareness.physproof_isAware_unconditional
 
 add_to_phys_tag "PP-0022" "QCU state period" PhysProof.CyclicUniverse.psi_periodic
-add_to_phys_tier kernel_pure "qcu" PhysProof.CyclicUniverse.psi_periodic
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.CyclicUniverse.psi_periodic
 add_to_lit_ref ARXIV "2605.30405" "§II periodicity" PhysProof.CyclicUniverse.psi_periodic
 
 add_to_phys_tag "PP-0023" "QCU irrational" PhysProof.CyclicUniverse.no_period_of_irrational
-add_to_phys_tier kernel_pure "qcu" PhysProof.CyclicUniverse.no_period_of_irrational
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.CyclicUniverse.no_period_of_irrational
 add_to_lit_ref ARXIV "2605.30405" "§II no return" PhysProof.CyclicUniverse.no_period_of_irrational
 
 add_to_phys_tag "PP-0024" "QCU S_QB period" PhysProof.CyclicUniverse.SQB_periodic
-add_to_phys_tier kernel_pure "qcu" PhysProof.CyclicUniverse.SQB_periodic
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.CyclicUniverse.SQB_periodic
 add_to_lit_ref ARXIV "2605.30405" "§III S_QB" PhysProof.CyclicUniverse.SQB_periodic
 
 add_to_phys_tag "PP-0025" "QCU combined" PhysProof.CyclicUniverse.quantum_cyclic_universe_periodic_and_BB_safe
-add_to_phys_tier kernel_pure "qcu" PhysProof.CyclicUniverse.quantum_cyclic_universe_periodic_and_BB_safe
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.CyclicUniverse.quantum_cyclic_universe_periodic_and_BB_safe
 add_to_lit_ref ARXIV "2605.30405" "§IV periodic" PhysProof.CyclicUniverse.quantum_cyclic_universe_periodic_and_BB_safe
 
 add_to_phys_tag "PP-0026" "QCU BB window" PhysProof.CyclicUniverse.bb_window_nonempty
-add_to_phys_tier kernel_pure "qcu" PhysProof.CyclicUniverse.bb_window_nonempty
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.CyclicUniverse.bb_window_nonempty
 add_to_lit_ref ARXIV "2605.30405" "§IV numerals" PhysProof.CyclicUniverse.bb_window_nonempty
 
 add_to_phys_tag "PP-0027" "Landauer L6-L2" PhysProof.LandauerSiliconBridge.whole_register_reeb_wolf_landauer_bound
-add_to_phys_tier kernel_pure "bootstrap" PhysProof.LandauerSiliconBridge.whole_register_reeb_wolf_landauer_bound
+add_to_phys_tier kernel_pure "compute-info-silicon" PhysProof.LandauerSiliconBridge.whole_register_reeb_wolf_landauer_bound
 add_to_lit_ref DOI "10.1088/1367-2630/16/10/103011" "Reeb-Wolf Landauer" PhysProof.LandauerSiliconBridge.whole_register_reeb_wolf_landauer_bound
 add_to_lit_ref DOI "10.1147/rd.53.0183" "Landauer 1961 bound" PhysProof.LandauerSiliconBridge.whole_register_reeb_wolf_landauer_bound
 
 add_to_phys_tag "PP-0028" "OTP secrecy coding" PhysProof.InformationTheory.ItsCryptoBridge.otp_perfect_secrecy_key_min_expected_length
-add_to_phys_tier kernel_pure "bootstrap" PhysProof.InformationTheory.ItsCryptoBridge.otp_perfect_secrecy_key_min_expected_length
+add_to_phys_tier kernel_pure "compute-info-silicon" PhysProof.InformationTheory.ItsCryptoBridge.otp_perfect_secrecy_key_min_expected_length
 add_to_lit_ref DOI "10.1002/j.1538-7305.1948.tb01338.x" "Shannon 1948 coding" PhysProof.InformationTheory.ItsCryptoBridge.otp_perfect_secrecy_key_min_expected_length
 add_to_lit_ref DOI "10.1002/j.1538-7305.1949.tb00928.x" "Shannon 1949 secrecy" PhysProof.InformationTheory.ItsCryptoBridge.otp_perfect_secrecy_key_min_expected_length
 
 add_to_phys_tag "PP-0029" "SoC B-bit horizon" PhysProof.BusyBeaverHardwareBridge.soc_umode_bitvec_horizon_and_watchdog_bound
-add_to_phys_tier kernel_pure "bootstrap" PhysProof.BusyBeaverHardwareBridge.soc_umode_bitvec_horizon_and_watchdog_bound
+add_to_phys_tier kernel_pure "compute-info-silicon" PhysProof.BusyBeaverHardwareBridge.soc_umode_bitvec_horizon_and_watchdog_bound
 add_to_lit_ref BIB "PhysProof2026" "BitVec RTL horizon" PhysProof.BusyBeaverHardwareBridge.soc_umode_bitvec_horizon_and_watchdog_bound
 
 add_to_phys_tag "PP-0030" "Störmer-Verlet symp" PhysProof.Symplectic.stormerVerlet_contDiff_isSymplectic
-add_to_phys_tier kernel_pure "symplectic" PhysProof.Symplectic.stormerVerlet_contDiff_isSymplectic
+add_to_phys_tier kernel_pure "classical-pde" PhysProof.Symplectic.stormerVerlet_contDiff_isSymplectic
 add_to_lit_ref DOI "10.1007/3-540-30666-8" "HLW 2006 VI.3" PhysProof.Symplectic.stormerVerlet_contDiff_isSymplectic
 
 add_to_phys_tag "PP-0031" "Yoshida 4th symp" PhysProof.Symplectic.yoshida4_contDiff_isSymplectic
-add_to_phys_tier kernel_pure "symplectic" PhysProof.Symplectic.yoshida4_contDiff_isSymplectic
+add_to_phys_tier kernel_pure "classical-pde" PhysProof.Symplectic.yoshida4_contDiff_isSymplectic
 add_to_lit_ref DOI "10.1016/0375-9601(90)90092-3" "Yoshida 1990 Eq.2.11" PhysProof.Symplectic.yoshida4_contDiff_isSymplectic
 
 add_to_phys_tag "PP-0032" "HO shadow H bound" PhysProof.Symplectic.verletHO_energy_bounded_all_time
-add_to_phys_tier kernel_pure "symplectic" PhysProof.Symplectic.verletHO_energy_bounded_all_time
+add_to_phys_tier kernel_pure "classical-pde" PhysProof.Symplectic.verletHO_energy_bounded_all_time
 add_to_lit_ref DOI "10.1007/3-540-30666-8" "HLW 2006 IX.3" PhysProof.Symplectic.verletHO_energy_bounded_all_time
 
 add_to_phys_tag "PP-0033" "Discrete Noether" PhysProof.DiscreteMechanics.discrete_noether_telescoping
-add_to_phys_tier kernel_pure "symplectic" PhysProof.DiscreteMechanics.discrete_noether_telescoping
+add_to_phys_tier kernel_pure "classical-pde" PhysProof.DiscreteMechanics.discrete_noether_telescoping
 add_to_lit_ref DOI "10.1017/S096249290100006X" "Marsden-West 1.3.3" PhysProof.DiscreteMechanics.discrete_noether_telescoping
 
 add_to_phys_tag "PP-0034" "Duffing ZOH ReLU ctrl" PhysProof.NeuralControl.DuffingCert.duffing_neural_zoh_practical_stability
-add_to_phys_tier kernel_pure "symplectic" PhysProof.NeuralControl.DuffingCert.duffing_neural_zoh_practical_stability
+add_to_phys_tier kernel_pure "classical-pde" PhysProof.NeuralControl.DuffingCert.duffing_neural_zoh_practical_stability
 add_to_lit_ref BIB "PhysProof2026" "Q4.11 CROWN 592-cell" PhysProof.NeuralControl.DuffingCert.duffing_neural_zoh_practical_stability
 
 add_to_phys_tag "PP-0035" "Hensen 2015 E4 Bell" PhysProof.Validation.RawData.BellBridge.hensen2015_e4_bell_violation_bridge
-add_to_phys_tier kernel_pure "quantum-info" PhysProof.Validation.RawData.BellBridge.hensen2015_e4_bell_violation_bridge
+add_to_phys_tier kernel_pure "empirical-epistemic" PhysProof.Validation.RawData.BellBridge.hensen2015_e4_bell_violation_bridge
 add_to_lit_ref DOI "10.1038/nature15759" "Hensen 2015 Fig. 4a" PhysProof.Validation.RawData.BellBridge.hensen2015_e4_bell_violation_bridge
 add_to_lit_ref ARXIV "1510.07233" "Elkouss-Wehner tail" PhysProof.Validation.RawData.BellBridge.hensen2015_e4_bell_violation_bridge
 
 add_to_phys_tag "PP-0036" "SDP-CROWN l2 bound" PhysProof.NeuralControl.SDPCrown.sdpCrown_ball_lb
-add_to_phys_tier kernel_pure "symplectic" PhysProof.NeuralControl.SDPCrown.sdpCrown_ball_lb
+add_to_phys_tier kernel_pure "classical-pde" PhysProof.NeuralControl.SDPCrown.sdpCrown_ball_lb
 add_to_lit_ref ARXIV "2506.06665" "SDP-CROWN Thm. 4.1" PhysProof.NeuralControl.SDPCrown.sdpCrown_ball_lb
 
 add_to_phys_tag "PP-0037" "Auth PA composition" PhysProof.Foundations.QuantumCrypto.authenticated_pa_composable_security
@@ -224,7 +224,7 @@ add_to_phys_tier kernel_pure "quantum-info" PhysProof.Foundations.QuantumCrypto.
 add_to_lit_ref ARXIV "2610.30645" "QKD-M1 PA+MAC comp" PhysProof.Foundations.QuantumCrypto.authenticated_pa_composable_security
 
 add_to_phys_tag "PP-0038" "HS Fredholm alt" PhysProof.Analysis.SpectralTheory.hilbertSchmidt_fredholm_alternative
-add_to_phys_tier kernel_pure "analysis" PhysProof.Analysis.SpectralTheory.hilbertSchmidt_fredholm_alternative
+add_to_phys_tier kernel_pure "operator-spectral" PhysProof.Analysis.SpectralTheory.hilbertSchmidt_fredholm_alternative
 add_to_lit_ref ARXIV "2609.32561" "Evans App D Thm 5" PhysProof.Analysis.SpectralTheory.hilbertSchmidt_fredholm_alternative
 
 add_to_phys_tag "PP-0039" "Auth CQ Renyi PA" PhysProof.Foundations.QuantumCrypto.authenticated_cq_renyi_pa_composable_security
@@ -233,11 +233,11 @@ add_to_lit_ref ARXIV "2105.05342" "Dupuis Thm 8 CQ PA" PhysProof.Foundations.Qua
 add_to_lit_ref ARXIV "2610.30645" "QKD-M1 PA+MAC comp" PhysProof.Foundations.QuantumCrypto.authenticated_cq_renyi_pa_composable_security
 
 add_to_phys_tag "PP-0101" "Borel spectral" PhysProof.BorelPVM.spectral_theoremB_operator
-add_to_phys_tier kernel_pure "analysis" PhysProof.BorelPVM.spectral_theoremB_operator
+add_to_phys_tier kernel_pure "operator-spectral" PhysProof.BorelPVM.spectral_theoremB_operator
 add_to_lit_ref WIKIDATA "Q1425077" "spectral theorem" PhysProof.BorelPVM.spectral_theoremB_operator
 
 add_to_phys_tag "PP-0102" "Weyl perturbation" PhysProof.WeylPerturbation.weyl
-add_to_phys_tier kernel_pure "analysis" PhysProof.WeylPerturbation.weyl
+add_to_phys_tier kernel_pure "classical-pde" PhysProof.WeylPerturbation.weyl
 add_to_lit_ref BHATIA "VI.2.1" "eigenvalue bound" PhysProof.WeylPerturbation.weyl
 
 add_to_phys_tag "PP-0103" "SSA von Neumann" PhysProof.QuantumDarwinism.strongSubadditivity
@@ -245,89 +245,89 @@ add_to_phys_tier kernel_pure "quantum-info" PhysProof.QuantumDarwinism.strongSub
 add_to_lit_ref WIKIDATA "Q7624733" "strong subadditivity" PhysProof.QuantumDarwinism.strongSubadditivity
 
 add_to_phys_tag "PP-0104" "shallow ReLU UAT" PhysProof.ShallowRelu.approx_of_continuous
-add_to_phys_tier kernel_pure "approximation" PhysProof.ShallowRelu.approx_of_continuous
+add_to_phys_tier kernel_pure "classical-pde" PhysProof.ShallowRelu.approx_of_continuous
 add_to_lit_ref WIKIDATA "Q1197626" "universal approx" PhysProof.ShallowRelu.approx_of_continuous
 
 add_to_phys_tag "PP-0105" "multivariate UAT" PhysProof.multivariate_UAT_relu_mlp_certified
-add_to_phys_tier kernel_pure "approximation" PhysProof.multivariate_UAT_relu_mlp_certified
+add_to_phys_tier kernel_pure "classical-pde" PhysProof.multivariate_UAT_relu_mlp_certified
 add_to_lit_ref WIKIDATA "Q1197626" "ReLU MLP UAT" PhysProof.multivariate_UAT_relu_mlp_certified
 
 add_to_phys_tag "PP-0106" "Cybenko Jordan" PhysProof.CybenkoLemma1.jordan_parts_eq_on_halfspace
-add_to_phys_tier kernel_pure "approximation" PhysProof.CybenkoLemma1.jordan_parts_eq_on_halfspace
+add_to_phys_tier kernel_pure "classical-pde" PhysProof.CybenkoLemma1.jordan_parts_eq_on_halfspace
 add_to_lit_ref WIKIDATA "Q1197626" "Cybenko Lemma 1" PhysProof.CybenkoLemma1.jordan_parts_eq_on_halfspace
 
 add_to_phys_tag "PP-0107" "Bose Fock CCR" PhysProof.BoseFockSpace.ccr
-add_to_phys_tier kernel_pure "qft-free" PhysProof.BoseFockSpace.ccr
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.BoseFockSpace.ccr
 add_to_lit_ref SW "Fock CCR" "[a,a*]=<f,g>" PhysProof.BoseFockSpace.ccr
 
 add_to_phys_tag "PP-0108" "Fermi Fock CAR" PhysProof.FermiFockSpace.car
-add_to_phys_tier kernel_pure "qft-free" PhysProof.FermiFockSpace.car
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.FermiFockSpace.car
 add_to_lit_ref SW "Fock CAR" "{c,c*}=<f,g>" PhysProof.FermiFockSpace.car
 
 add_to_phys_tag "PP-0109" "Pauli exclusion" PhysProof.FermiFockSpace.pauli_exclusion
-add_to_phys_tier kernel_pure "qft-free" PhysProof.FermiFockSpace.pauli_exclusion
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.FermiFockSpace.pauli_exclusion
 add_to_lit_ref WIKIDATA "Q181258" "Pauli exclusion" PhysProof.FermiFockSpace.pauli_exclusion
 
 add_to_phys_tag "PP-0110" "1-particle sep" PhysProof.OneParticleSpace.separableSpace
-add_to_phys_tier kernel_pure "qft-free" PhysProof.OneParticleSpace.separableSpace
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.OneParticleSpace.separableSpace
 add_to_lit_ref GJ "free scalar" "separable H1" PhysProof.OneParticleSpace.separableSpace
 
 add_to_phys_tag "PP-0111" "free locality" PhysProof.freeScalarField_locality_iff_im_massShell_inner_eq_zero
-add_to_phys_tier kernel_pure "qft-free" PhysProof.freeScalarField_locality_iff_im_massShell_inner_eq_zero
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.freeScalarField_locality_iff_im_massShell_inner_eq_zero
 add_to_lit_ref SW "Wightman W3" "spacelike comm" PhysProof.freeScalarField_locality_iff_im_massShell_inner_eq_zero
 
 add_to_phys_tag "PP-0112" "bundle path sub" PhysProof.LocallyTrivialPrincipalBundle.exists_subdivision_along_path
-add_to_phys_tier kernel_pure "geometry" PhysProof.LocallyTrivialPrincipalBundle.exists_subdivision_along_path
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.LocallyTrivialPrincipalBundle.exists_subdivision_along_path
 add_to_lit_ref WIKIDATA "Q1425129" "principal bundle" PhysProof.LocallyTrivialPrincipalBundle.exists_subdivision_along_path
 
 add_to_phys_tag "PP-0113" "bundle 09UV shrk" PhysProof.LocallyTrivialPrincipalBundle.exists_relatively_compact_refinement
-add_to_phys_tier kernel_pure "geometry" PhysProof.LocallyTrivialPrincipalBundle.exists_relatively_compact_refinement
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.LocallyTrivialPrincipalBundle.exists_relatively_compact_refinement
 add_to_lit_ref STACKS "09UV" "bundle shrinking" PhysProof.LocallyTrivialPrincipalBundle.exists_relatively_compact_refinement
 add_to_lit_ref WIKIDATA "Q1425129" "principal bundle" PhysProof.LocallyTrivialPrincipalBundle.exists_relatively_compact_refinement
 
 add_to_phys_tag "PP-0114" "Cech H0 gluing" PhysProof.CategoryTheory.CechSet.gluingProperty_holds
-add_to_phys_tier kernel_pure "metatheory" PhysProof.CategoryTheory.CechSet.gluingProperty_holds
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.CategoryTheory.CechSet.gluingProperty_holds
 add_to_lit_ref WIKIDATA "Q1095535" "Cech cohomology" PhysProof.CategoryTheory.CechSet.gluingProperty_holds
 add_to_lit_ref ELEPHANT "§6 Prop 6.1" "degree-0 gluing" PhysProof.CategoryTheory.CechSet.gluingProperty_holds
 
 add_to_phys_tag "PP-0115" "Cech H1 triangle" PhysProof.CategoryTheory.CechSet.TriangleWitness.h1Nontrivial_triangle
-add_to_phys_tier kernel_pure "metatheory" PhysProof.CategoryTheory.CechSet.TriangleWitness.h1Nontrivial_triangle
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.CategoryTheory.CechSet.TriangleWitness.h1Nontrivial_triangle
 add_to_lit_ref WIKIDATA "Q1095535" "H1 hollow tri" PhysProof.CategoryTheory.CechSet.TriangleWitness.h1Nontrivial_triangle
 add_to_lit_ref ELEPHANT "§6 Prop 6.2" "nontrivial H1" PhysProof.CategoryTheory.CechSet.TriangleWitness.h1Nontrivial_triangle
 
 add_to_phys_tag "PP-0116" "Cech H2 tetra" PhysProof.CategoryTheory.CechSet.TetrahedronWitness.h2Nontrivial_tetrahedron
-add_to_phys_tier kernel_pure "metatheory" PhysProof.CategoryTheory.CechSet.TetrahedronWitness.h2Nontrivial_tetrahedron
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.CategoryTheory.CechSet.TetrahedronWitness.h2Nontrivial_tetrahedron
 add_to_lit_ref WIKIDATA "Q1095535" "H2 hollow tet" PhysProof.CategoryTheory.CechSet.TetrahedronWitness.h2Nontrivial_tetrahedron
 add_to_lit_ref ELEPHANT "§6 Prop 6.3" "nontrivial H2" PhysProof.CategoryTheory.CechSet.TetrahedronWitness.h2Nontrivial_tetrahedron
 
 add_to_phys_tag "PP-0117" "Rich AWARENESS" PhysProof.Awareness.physproof_isAwareRich
-add_to_phys_tier kernel_pure "awareness" PhysProof.Awareness.physproof_isAwareRich
+add_to_phys_tier kernel_pure "empirical-epistemic" PhysProof.Awareness.physproof_isAwareRich
 add_to_lit_ref AWARENESS "Rich A1-A4" "BF concrete sys" PhysProof.Awareness.physproof_isAwareRich
 
 add_to_phys_tag "PP-0118" "thermostat sep" PhysProof.Awareness.declared_strictly_below_rich
-add_to_phys_tier kernel_pure "awareness" PhysProof.Awareness.declared_strictly_below_rich
+add_to_phys_tier kernel_pure "empirical-epistemic" PhysProof.Awareness.declared_strictly_below_rich
 add_to_lit_ref AWARENESS "model sep" "stub < rich" PhysProof.Awareness.declared_strictly_below_rich
 
 add_to_phys_tag "PP-0119" "refute dyadic L2" PhysProof.ProjectionValuedMeasure.weighted_stepFun_L2_convergence_refuted
-add_to_phys_tier kernel_pure "refutation" PhysProof.ProjectionValuedMeasure.weighted_stepFun_L2_convergence_refuted
+add_to_phys_tier kernel_pure "operator-spectral" PhysProof.ProjectionValuedMeasure.weighted_stepFun_L2_convergence_refuted
 
 add_to_phys_tag "PP-0120" "refute bisection" PhysProof.bisectLimit_is_eigenvalue_hypothesis_yields_false
-add_to_phys_tier kernel_pure "refutation" PhysProof.bisectLimit_is_eigenvalue_hypothesis_yields_false
+add_to_phys_tier kernel_pure "classical-pde" PhysProof.bisectLimit_is_eigenvalue_hypothesis_yields_false
 
 add_to_phys_tag "PP-0121" "refute all-minor" PhysProof.hminors_forall_threshold_unsatisfiable
-add_to_phys_tier kernel_pure "refutation" PhysProof.hminors_forall_threshold_unsatisfiable
+add_to_phys_tier kernel_pure "classical-pde" PhysProof.hminors_forall_threshold_unsatisfiable
 
 add_to_phys_tag "PP-0122" "refute Haar b=0" PhysProof.WilsonGibbs.haar_point_refutes_positivity
-add_to_phys_tier kernel_pure "refutation" PhysProof.WilsonGibbs.haar_point_refutes_positivity
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.WilsonGibbs.haar_point_refutes_positivity
 
 add_to_phys_tag "PP-0123" "refute unres SRT" PhysProof.Awareness.bf_unrestrictedSRT_false
-add_to_phys_tier kernel_pure "refutation" PhysProof.Awareness.bf_unrestrictedSRT_false
+add_to_phys_tier kernel_pure "empirical-epistemic" PhysProof.Awareness.bf_unrestrictedSRT_false
 
 add_to_phys_tag "PP-0124" "omnibus 262" PhysProof.validation_omnibus_conj
-add_to_phys_tier kernel_pure "validation" PhysProof.validation_omnibus_conj
+add_to_phys_tier kernel_pure "empirical-epistemic" PhysProof.validation_omnibus_conj
 
 add_to_phys_tag "PP-0125" "Stacks fidelity" PhysProof.stacksFidelity_falsifies_label_means_scope
-add_to_phys_tier kernel_pure "validation" PhysProof.stacksFidelity_falsifies_label_means_scope
+add_to_phys_tier kernel_pure "empirical-epistemic" PhysProof.stacksFidelity_falsifies_label_means_scope
 add_to_lit_ref ARXIV "2509.22908" "vericoding band" PhysProof.stacksFidelity_falsifies_label_means_scope
 
 add_to_phys_tag "PP-0126" "PGM Holevo bound" PhysProof.QuantumDarwinism.FiniteQuantumPGMDecoding.pgm_error_le_holevoDeficit
@@ -339,113 +339,113 @@ add_to_lit_ref DOI "10.1103/PhysRevLett.122.010403" "quant. iso SBS" PhysProof.Q
 add_to_lit_ref ARXIV "1803.08936" "quant. iso SBS ext." PhysProof.QuantumDarwinism.SpectrumBroadcastStrongQDApproximation.strongQD_isometricSBS_approximation
 
 add_to_phys_tag "PP-0128" "4D polydisc Goursat" PhysProof.FreeScalarJointAnalyticity.analyticOnNhd_of_differentiableOn
-add_to_phys_tier kernel_pure "analysis" PhysProof.FreeScalarJointAnalyticity.analyticOnNhd_of_differentiableOn
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.FreeScalarJointAnalyticity.analyticOnNhd_of_differentiableOn
 
 add_to_phys_tag "PP-0129" "free Reeh-Schlieder" PhysProof.FreeScalarJointAnalyticity.local_reeh_schlieder
-add_to_phys_tier kernel_pure "qft-free" PhysProof.FreeScalarJointAnalyticity.local_reeh_schlieder
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.FreeScalarJointAnalyticity.local_reeh_schlieder
 add_to_lit_ref DOI "10.1007/BF02787889" "free local cyclic" PhysProof.FreeScalarJointAnalyticity.local_reeh_schlieder
 add_to_lit_ref SW "Thm 4-2" "free Reeh-Schlieder" PhysProof.FreeScalarJointAnalyticity.local_reeh_schlieder
 
 add_to_phys_tag "PP-0130" "free EoW rigidity" PhysProof.FreeScalarJointAnalyticity.continuation_eqOn_of_real_open
-add_to_phys_tier kernel_pure "qft-free" PhysProof.FreeScalarJointAnalyticity.continuation_eqOn_of_real_open
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.FreeScalarJointAnalyticity.continuation_eqOn_of_real_open
 add_to_lit_ref SW "§2-5" "free edge of wedge" PhysProof.FreeScalarJointAnalyticity.continuation_eqOn_of_real_open
 
 add_to_phys_tag "PP-0131" "BBFuelSize dom" PhysProof.BusyBeaver.BBFuelSize_eventually_gt
-add_to_phys_tier kernel_pure "algorithmic-info" PhysProof.BusyBeaver.BBFuelSize_eventually_gt
+add_to_phys_tier kernel_pure "compute-info-silicon" PhysProof.BusyBeaver.BBFuelSize_eventually_gt
 add_to_lit_ref DOI "10.1002/j.1538-7305.1962.tb00480.x" "Rado 1962 S(n) analog" PhysProof.BusyBeaver.BBFuelSize_eventually_gt
 add_to_lit_ref WIKIDATA "Q1427965" "Busy beaver" PhysProof.BusyBeaver.BBFuelSize_eventually_gt
 
 add_to_phys_tag "PP-0132" "KcSettle <= BB" PhysProof.BusyBeaver.KcSettle_le_BBFuel_Kc
-add_to_phys_tier kernel_pure "algorithmic-info" PhysProof.BusyBeaver.KcSettle_le_BBFuel_Kc
+add_to_phys_tier kernel_pure "compute-info-silicon" PhysProof.BusyBeaver.KcSettle_le_BBFuel_Kc
 add_to_lit_ref DOI "10.1145/3427361.3427369" "Aaronson 2020" PhysProof.BusyBeaver.KcSettle_le_BBFuel_Kc
 
 add_to_phys_tag "PP-0133" "B-bit < 2^B" PhysProof.BusyBeaver.bitvec_machine_reachability_lt_two_pow
-add_to_phys_tier kernel_pure "algorithmic-info" PhysProof.BusyBeaver.bitvec_machine_reachability_lt_two_pow
+add_to_phys_tier kernel_pure "compute-info-silicon" PhysProof.BusyBeaver.bitvec_machine_reachability_lt_two_pow
 
 add_to_phys_tag "PP-0134" "64-bit zeroize heat" PhysProof.LandauerSiliconBridge.register_landauer_zeroize_exact_bound
-add_to_phys_tier kernel_pure "info-thermo" PhysProof.LandauerSiliconBridge.register_landauer_zeroize_exact_bound
+add_to_phys_tier kernel_pure "compute-info-silicon" PhysProof.LandauerSiliconBridge.register_landauer_zeroize_exact_bound
 add_to_lit_ref DOI "10.1088/1367-2630/16/10/103011" "64-lane zeroize" PhysProof.LandauerSiliconBridge.register_landauer_zeroize_exact_bound
 
 add_to_phys_tag "PP-0135" "OTP zero mutual info" PhysProof.InformationTheory.ItsCryptoBridge.otp_perfect_secrecy_zero_mutualInfo
-add_to_phys_tier kernel_pure "info-theory" PhysProof.InformationTheory.ItsCryptoBridge.otp_perfect_secrecy_zero_mutualInfo
+add_to_phys_tier kernel_pure "compute-info-silicon" PhysProof.InformationTheory.ItsCryptoBridge.otp_perfect_secrecy_zero_mutualInfo
 add_to_lit_ref DOI "10.1002/j.1538-7305.1949.tb00928.x" "I(M;C) = 0 exact" PhysProof.InformationTheory.ItsCryptoBridge.otp_perfect_secrecy_zero_mutualInfo
 
 add_to_phys_tag "PP-0136" "MAC61 tag indep" PhysProof.InformationTheory.ItsCryptoBridge.wcMac61_distinct_tags_zero_mutualInfo
-add_to_phys_tier kernel_pure "info-theory" PhysProof.InformationTheory.ItsCryptoBridge.wcMac61_distinct_tags_zero_mutualInfo
+add_to_phys_tier kernel_pure "compute-info-silicon" PhysProof.InformationTheory.ItsCryptoBridge.wcMac61_distinct_tags_zero_mutualInfo
 add_to_lit_ref DOI "10.1016/0022-0000(81)90033-7" "Wegman-Carter 1981" PhysProof.InformationTheory.ItsCryptoBridge.wcMac61_distinct_tags_zero_mutualInfo
 
 add_to_phys_tag "PP-0137" "BB beats SoC watchdog" PhysProof.BusyBeaverHardwareBridge.busy_beaver_dominates_soc_watchdog
-add_to_phys_tier kernel_pure "algorithmic-info" PhysProof.BusyBeaverHardwareBridge.busy_beaver_dominates_soc_watchdog
+add_to_phys_tier kernel_pure "compute-info-silicon" PhysProof.BusyBeaverHardwareBridge.busy_beaver_dominates_soc_watchdog
 add_to_lit_ref DOI "10.1002/j.1538-7305.1962.tb00480.x" "Rado 1962 S(n) vs RTL" PhysProof.BusyBeaverHardwareBridge.busy_beaver_dominates_soc_watchdog
 
 add_to_phys_tag "PP-0138" "3-bit RTL tight loop" PhysProof.BusyBeaverHardwareBridge.counterLoopSoc_tight_3bit_horizon
-add_to_phys_tier kernel_pure "algorithmic-info" PhysProof.BusyBeaverHardwareBridge.counterLoopSoc_tight_3bit_horizon
+add_to_phys_tier kernel_pure "compute-info-silicon" PhysProof.BusyBeaverHardwareBridge.counterLoopSoc_tight_3bit_horizon
 
 add_to_phys_tag "PP-0139" "Implicit midpoint" PhysProof.Symplectic.implicitMidpoint_isSymplecticAt
-add_to_phys_tier kernel_pure "symplectic" PhysProof.Symplectic.implicitMidpoint_isSymplecticAt
+add_to_phys_tier kernel_pure "classical-pde" PhysProof.Symplectic.implicitMidpoint_isSymplecticAt
 add_to_lit_ref DOI "10.1007/3-540-30666-8" "HLW 2006 VI.4" PhysProof.Symplectic.implicitMidpoint_isSymplecticAt
 
 add_to_phys_tag "PP-0140" "Cayley symplectic" PhysProof.Symplectic.cayley_transform_isSymplectic
-add_to_phys_tier kernel_pure "symplectic" PhysProof.Symplectic.cayley_transform_isSymplectic
+add_to_phys_tier kernel_pure "classical-pde" PhysProof.Symplectic.cayley_transform_isSymplectic
 add_to_lit_ref DOI "10.1007/3-540-30666-8" "HLW 2006 IV.8" PhysProof.Symplectic.cayley_transform_isSymplectic
 
 add_to_phys_tag "PP-0141" "SO(2) ang momentum" PhysProof.DiscreteMechanics.discrete_rotation_angular_momentum_conservation
-add_to_phys_tier kernel_pure "symplectic" PhysProof.DiscreteMechanics.discrete_rotation_angular_momentum_conservation
+add_to_phys_tier kernel_pure "classical-pde" PhysProof.DiscreteMechanics.discrete_rotation_angular_momentum_conservation
 add_to_lit_ref DOI "10.1017/S096249290100006X" "Marsden-West 2001" PhysProof.DiscreteMechanics.discrete_rotation_angular_momentum_conservation
 
 add_to_phys_tag "PP-0142" "Euler blowup ctrl" PhysProof.Symplectic.explicitEulerHO_energy_unbounded
-add_to_phys_tier kernel_pure "symplectic" PhysProof.Symplectic.explicitEulerHO_energy_unbounded
+add_to_phys_tier kernel_pure "classical-pde" PhysProof.Symplectic.explicitEulerHO_energy_unbounded
 add_to_lit_ref DOI "10.1007/3-540-30666-8" "HLW 2006 I.2" PhysProof.Symplectic.explicitEulerHO_energy_unbounded
 
 add_to_phys_tag "PP-0143" "RK4 non-symp ctrl" PhysProof.Symplectic.rk4HO_not_symplectic
-add_to_phys_tier kernel_pure "symplectic" PhysProof.Symplectic.rk4HO_not_symplectic
+add_to_phys_tier kernel_pure "classical-pde" PhysProof.Symplectic.rk4HO_not_symplectic
 add_to_lit_ref DOI "10.1007/3-540-30666-8" "HLW 2006 VI.4" PhysProof.Symplectic.rk4HO_not_symplectic
 
 add_to_phys_tag "PP-0144" "Adaptive-h break" PhysProof.Symplectic.adaptiveStormerVerletHO_not_symplectic
-add_to_phys_tier kernel_pure "symplectic" PhysProof.Symplectic.adaptiveStormerVerletHO_not_symplectic
+add_to_phys_tier kernel_pure "classical-pde" PhysProof.Symplectic.adaptiveStormerVerletHO_not_symplectic
 add_to_lit_ref DOI "10.1007/3-540-30666-8" "HLW 2006 VIII.2" PhysProof.Symplectic.adaptiveStormerVerletHO_not_symplectic
 
 add_to_phys_tag "PP-0145" "ZOH reduces to Verlet" PhysProof.NeuralControl.duffingZOHStepReal_eq_stormerVerlet
-add_to_phys_tier kernel_pure "symplectic" PhysProof.NeuralControl.duffingZOHStepReal_eq_stormerVerlet
+add_to_phys_tier kernel_pure "classical-pde" PhysProof.NeuralControl.duffingZOHStepReal_eq_stormerVerlet
 
 add_to_phys_tag "PP-0146" "ZOH practical stab" PhysProof.NeuralControl.zoh_practical_stability
-add_to_phys_tier kernel_pure "symplectic" PhysProof.NeuralControl.zoh_practical_stability
+add_to_phys_tier kernel_pure "classical-pde" PhysProof.NeuralControl.zoh_practical_stability
 
 add_to_phys_tag "PP-0147" "592-cell CROWN tree" PhysProof.NeuralControl.DuffingCert.duffing_cert_tree_ok
-add_to_phys_tier kernel_pure "symplectic" PhysProof.NeuralControl.DuffingCert.duffing_cert_tree_ok
+add_to_phys_tier kernel_pure "classical-pde" PhysProof.NeuralControl.DuffingCert.duffing_cert_tree_ok
 
 add_to_phys_tag "PP-0148" "1-LSB tamper rejected" PhysProof.NeuralControl.DuffingCert.duffing_1lsb_tamper_rejected
-add_to_phys_tier kernel_pure "symplectic" PhysProof.NeuralControl.DuffingCert.duffing_1lsb_tamper_rejected
+add_to_phys_tier kernel_pure "classical-pde" PhysProof.NeuralControl.DuffingCert.duffing_1lsb_tamper_rejected
 
 add_to_phys_tag "PP-0149" "Passive u=0 rejected" PhysProof.NeuralControl.DuffingCert.duffing_passive_u0_rejected
-add_to_phys_tier kernel_pure "symplectic" PhysProof.NeuralControl.DuffingCert.duffing_passive_u0_rejected
+add_to_phys_tier kernel_pure "classical-pde" PhysProof.NeuralControl.DuffingCert.duffing_passive_u0_rejected
 
 add_to_phys_tag "PP-0150" "Hensen E4 micro-kernel" PhysProof.Validation.RawData.MicroKernel.hensen2015_e4_certificate
-add_to_phys_tier kernel_pure "quantum-info" PhysProof.Validation.RawData.MicroKernel.hensen2015_e4_certificate
+add_to_phys_tier kernel_pure "empirical-epistemic" PhysProof.Validation.RawData.MicroKernel.hensen2015_e4_certificate
 add_to_lit_ref DOI "10.1038/nature15759" "Fig. 4a Init certificate" PhysProof.Validation.RawData.MicroKernel.hensen2015_e4_certificate
 
 add_to_phys_tag "PP-0151" "Finite-tree Ville bound" PhysProof.Validation.RawData.MicroKernel.finiteTree_ville_bound
-add_to_phys_tier kernel_pure "quantum-info" PhysProof.Validation.RawData.MicroKernel.finiteTree_ville_bound
+add_to_phys_tier kernel_pure "empirical-epistemic" PhysProof.Validation.RawData.MicroKernel.finiteTree_ville_bound
 add_to_lit_ref ARXIV "2210.01948" "SAVI Ville stopping" PhysProof.Validation.RawData.MicroKernel.finiteTree_ville_bound
 
 add_to_phys_tag "PP-0152" "LHV win<=3 via Bell" PhysProof.Validation.RawData.BellBridge.lhvVertex_winCount_le_three_via_chsh_pointwise
-add_to_phys_tier kernel_pure "quantum-info" PhysProof.Validation.RawData.BellBridge.lhvVertex_winCount_le_three_via_chsh_pointwise
+add_to_phys_tier kernel_pure "empirical-epistemic" PhysProof.Validation.RawData.BellBridge.lhvVertex_winCount_le_three_via_chsh_pointwise
 add_to_lit_ref DOI "10.1103/PhysRevLett.23.880" "CHSH 1969 pointwise" PhysProof.Validation.RawData.BellBridge.lhvVertex_winCount_le_three_via_chsh_pointwise
 
 add_to_phys_tag "PP-0153" "SDP-CROWN sqrt(n) gap" PhysProof.NeuralControl.SDPCrown.sdpCrown_strictly_tighter_sqrt_n
-add_to_phys_tier kernel_pure "symplectic" PhysProof.NeuralControl.SDPCrown.sdpCrown_strictly_tighter_sqrt_n
+add_to_phys_tier kernel_pure "classical-pde" PhysProof.NeuralControl.SDPCrown.sdpCrown_strictly_tighter_sqrt_n
 add_to_lit_ref ARXIV "2506.06665" "SDP-CROWN Thm. 5.3" PhysProof.NeuralControl.SDPCrown.sdpCrown_strictly_tighter_sqrt_n
 
 add_to_phys_tag "PP-0154" "SDP Thm C.1 ctrl" PhysProof.NeuralControl.SDPCrown.sdpCrown_ext_counterexample_without_crossing_box
-add_to_phys_tier kernel_pure "symplectic" PhysProof.NeuralControl.SDPCrown.sdpCrown_ext_counterexample_without_crossing_box
+add_to_phys_tier kernel_pure "classical-pde" PhysProof.NeuralControl.SDPCrown.sdpCrown_ext_counterexample_without_crossing_box
 add_to_lit_ref ARXIV "2506.06665" "Thm. C.1 crossing hyp" PhysProof.NeuralControl.SDPCrown.sdpCrown_ext_counterexample_without_crossing_box
 
 add_to_phys_tag "PP-0155" "SDP witness replay" PhysProof.NeuralControl.SDPCrown.checkRatBallWitness_sound
-add_to_phys_tier kernel_pure "symplectic" PhysProof.NeuralControl.SDPCrown.checkRatBallWitness_sound
+add_to_phys_tier kernel_pure "classical-pde" PhysProof.NeuralControl.SDPCrown.checkRatBallWitness_sound
 add_to_lit_ref ARXIV "2506.06665" "Rational dual replay" PhysProof.NeuralControl.SDPCrown.checkRatBallWitness_sound
 
 add_to_phys_tag "PP-0156" "Alpha-CROWN sound" PhysProof.NeuralControl.affReLUWithAlpha_sound
-add_to_phys_tier kernel_pure "symplectic" PhysProof.NeuralControl.affReLUWithAlpha_sound
+add_to_phys_tier kernel_pure "classical-pde" PhysProof.NeuralControl.affReLUWithAlpha_sound
 add_to_lit_ref ARXIV "2612.06067" "Asymmetric alpha sound" PhysProof.NeuralControl.affReLUWithAlpha_sound
 
 add_to_phys_tag "PP-0157" "wcMac61 2-universal" PhysProof.Foundations.QuantumCrypto.wcMac61_isStronglyTwoUniversal
@@ -461,138 +461,138 @@ add_to_phys_tier kernel_pure "quantum-info" PhysProof.Foundations.QuantumCrypto.
 add_to_lit_ref ARXIV "2610.30645" "Diagonal trace norm" PhysProof.Foundations.QuantumCrypto.trDistance_ofClassical_eq_tvDist
 
 add_to_phys_tag "PP-0160" "HS discrete spectrum" PhysProof.Analysis.SpectralTheory.hilbertSchmidt_discrete_spectrum
-add_to_phys_tier kernel_pure "analysis" PhysProof.Analysis.SpectralTheory.hilbertSchmidt_discrete_spectrum
+add_to_phys_tier kernel_pure "operator-spectral" PhysProof.Analysis.SpectralTheory.hilbertSchmidt_discrete_spectrum
 add_to_lit_ref ARXIV "2609.32561" "Evans App D.5 Thm 6" PhysProof.Analysis.SpectralTheory.hilbertSchmidt_discrete_spectrum
 
 add_to_phys_tag "PP-0161" "PISO R-normalizer" PhysProof.Metatheory.TheoremIsoHash.pisoHash_commBin_comm
-add_to_phys_tier kernel_pure "bootstrap" PhysProof.Metatheory.TheoremIsoHash.pisoHash_commBin_comm
+add_to_phys_tier kernel_pure "empirical-epistemic" PhysProof.Metatheory.TheoremIsoHash.pisoHash_commBin_comm
 add_to_lit_ref ARXIV "2611.29603" "8-rule R iso hash" PhysProof.Metatheory.TheoremIsoHash.pisoHash_commBin_comm
 
 add_to_phys_tag "PP-0162" "Wall Borel normality" PhysProof.NumberTheory.Pi.isBorelNormal_iff_isEquidistributedModOne_pow
-add_to_phys_tier kernel_pure "number-theory" PhysProof.NumberTheory.Pi.isBorelNormal_iff_isEquidistributedModOne_pow
+add_to_phys_tier kernel_pure "number-theory-zeta" PhysProof.NumberTheory.Pi.isBorelNormal_iff_isEquidistributedModOne_pow
 add_to_lit_ref BIB "Wall1949" "Base-b normality iff eqd" PhysProof.NumberTheory.Pi.isBorelNormal_iff_isEquidistributedModOne_pow
 
 add_to_phys_tag "PP-0163" "Erdos-Turan disc" PhysProof.NumberTheory.Pi.intervalDiscrepancy_le_erdosTuran
-add_to_phys_tier kernel_pure "number-theory" PhysProof.NumberTheory.Pi.intervalDiscrepancy_le_erdosTuran
+add_to_phys_tier kernel_pure "number-theory-zeta" PhysProof.NumberTheory.Pi.intervalDiscrepancy_le_erdosTuran
 add_to_lit_ref BIB "ErdosTuran1948" "Quantitative discrepancy" PhysProof.NumberTheory.Pi.intervalDiscrepancy_le_erdosTuran
 
 add_to_phys_tag "PP-0164" "BBP base-16 pi" PhysProof.NumberTheory.Pi.bbp_pi_identity
-add_to_phys_tier kernel_pure "number-theory" PhysProof.NumberTheory.Pi.bbp_pi_identity
+add_to_phys_tier kernel_pure "number-theory-zeta" PhysProof.NumberTheory.Pi.bbp_pi_identity
 add_to_lit_ref DOI "10.1090/S0025-5718-97-00856-9" "BBP hex formula for pi" PhysProof.NumberTheory.Pi.bbp_pi_identity
 
 add_to_phys_tag "PP-0165" "Bailey-Crandall red" PhysProof.NumberTheory.Pi.baileyCrandall_equidistributed_implies_borelNormal_2
-add_to_phys_tier kernel_pure "number-theory" PhysProof.NumberTheory.Pi.baileyCrandall_equidistributed_implies_borelNormal_2
+add_to_phys_tier kernel_pure "number-theory-zeta" PhysProof.NumberTheory.Pi.baileyCrandall_equidistributed_implies_borelNormal_2
 add_to_lit_ref DOI "10.1080/10586458.2001.10504441" "BBP orbit to normality" PhysProof.NumberTheory.Pi.baileyCrandall_equidistributed_implies_borelNormal_2
 
 add_to_phys_tag "PP-0166" "Saha-Sinha pi series" PhysProof.NumberTheory.Pi.sahaSinha_tsum_eq_pi
-add_to_phys_tier kernel_pure "number-theory" PhysProof.NumberTheory.Pi.sahaSinha_tsum_eq_pi
+add_to_phys_tier kernel_pure "number-theory-zeta" PhysProof.NumberTheory.Pi.sahaSinha_tsum_eq_pi
 add_to_lit_ref DOI "10.1103/PhysRevLett.132.221601" "String amplitude pi sum" PhysProof.NumberTheory.Pi.sahaSinha_tsum_eq_pi
 
 add_to_phys_tag "PP-0167" "TMD defeat O(M*n)" PhysProof.NumberTheory.Pi.tableMakersDilemma_defeat
-add_to_phys_tier kernel_pure "number-theory" PhysProof.NumberTheory.Pi.tableMakersDilemma_defeat
+add_to_phys_tier kernel_pure "number-theory-zeta" PhysProof.NumberTheory.Pi.tableMakersDilemma_defeat
 
 add_to_phys_tag "PP-0168" "Pi ML-Kolmogorov dual" PhysProof.NumberTheory.Pi.pi_algorithmic_randomness_duality
-add_to_phys_tier kernel_pure "number-theory" PhysProof.NumberTheory.Pi.pi_algorithmic_randomness_duality
+add_to_phys_tier kernel_pure "number-theory-zeta" PhysProof.NumberTheory.Pi.pi_algorithmic_randomness_duality
 add_to_lit_ref DOI "10.1016/S0019-9958(66)80018-9" "Martin-Lof randomness" PhysProof.NumberTheory.Pi.pi_algorithmic_randomness_duality
 
 add_to_phys_tag "PP-0169" "Hyp A barrier" PhysProof.NumberTheory.Pi.HypothesisABarrier.decay_and_irrationality_insufficient_for_hypothesisA
-add_to_phys_tier kernel_pure "number-theory" PhysProof.NumberTheory.Pi.HypothesisABarrier.decay_and_irrationality_insufficient_for_hypothesisA
+add_to_phys_tier kernel_pure "number-theory-zeta" PhysProof.NumberTheory.Pi.HypothesisABarrier.decay_and_irrationality_insufficient_for_hypothesisA
 add_to_lit_ref DOI "10.1080/10586458.2001.10504441" "Hypothesis A obstruction" PhysProof.NumberTheory.Pi.HypothesisABarrier.decay_and_irrationality_insufficient_for_hypothesisA
 
 add_to_phys_tag "PP-0170" "Pi mu=2 exact" PhysProof.NumberTheory.Pi.pi_irrationality_measure_exact
-add_to_phys_tier kernel_pure "number-theory" PhysProof.NumberTheory.Pi.pi_irrationality_measure_exact
+add_to_phys_tier kernel_pure "number-theory-zeta" PhysProof.NumberTheory.Pi.pi_irrationality_measure_exact
 add_to_lit_ref BIB "OpenAIMath2026" "Exact mu(pi)=2 proof" PhysProof.NumberTheory.Pi.pi_irrationality_measure_exact
 
 add_to_phys_tag "PP-0171" "Optimal O(N^-1+eta)" PhysProof.NumberTheory.Pi.pi_intervalDiscrepancy_optimal_decay
-add_to_phys_tier kernel_pure "number-theory" PhysProof.NumberTheory.Pi.pi_intervalDiscrepancy_optimal_decay
+add_to_phys_tier kernel_pure "number-theory-zeta" PhysProof.NumberTheory.Pi.pi_intervalDiscrepancy_optimal_decay
 add_to_lit_ref BIB "OpenAIMath2026" "Optimal Weyl decay" PhysProof.NumberTheory.Pi.pi_intervalDiscrepancy_optimal_decay
 
 add_to_phys_tag "PP-0172" "Flint-Hills conv" PhysProof.NumberTheory.Pi.flint_hills_summable
-add_to_phys_tier kernel_pure "number-theory" PhysProof.NumberTheory.Pi.flint_hills_summable
+add_to_phys_tier kernel_pure "number-theory-zeta" PhysProof.NumberTheory.Pi.flint_hills_summable
 add_to_lit_ref ARXIV "1104.5100" "Flint Hills convergence" PhysProof.NumberTheory.Pi.flint_hills_summable
 add_to_lit_ref BIB "OpenAIMath2026" "Unconditional mu(pi)=2" PhysProof.NumberTheory.Pi.flint_hills_summable
 
 add_to_phys_tag "PP-0173" "Stoneham normal" PhysProof.NumberTheory.Pi.isBorelNormal_stoneham
-add_to_phys_tier kernel_pure "number-theory" PhysProof.NumberTheory.Pi.isBorelNormal_stoneham
+add_to_phys_tier kernel_pure "number-theory-zeta" PhysProof.NumberTheory.Pi.isBorelNormal_stoneham
 add_to_lit_ref DOI "10.4064/aa-22-3-277-286" "Stoneham normal family" PhysProof.NumberTheory.Pi.isBorelNormal_stoneham
 add_to_lit_ref DOI "10.1080/10586458.2002.10504704" "Bailey-Crandall coprime" PhysProof.NumberTheory.Pi.isBorelNormal_stoneham
 
 add_to_phys_tag "PP-0174" "Normal not ML-rand" PhysProof.NumberTheory.Pi.borelNormal_and_not_computableMLRandom_witness
-add_to_phys_tier kernel_pure "number-theory" PhysProof.NumberTheory.Pi.borelNormal_and_not_computableMLRandom_witness
+add_to_phys_tier kernel_pure "number-theory-zeta" PhysProof.NumberTheory.Pi.borelNormal_and_not_computableMLRandom_witness
 add_to_lit_ref DOI "10.4064/aa-22-3-277-286" "Stoneham alpha_{2,3}" PhysProof.NumberTheory.Pi.borelNormal_and_not_computableMLRandom_witness
 add_to_lit_ref DOI "10.1016/S0019-9958(66)80018-9" "Strict ML separation" PhysProof.NumberTheory.Pi.borelNormal_and_not_computableMLRandom_witness
 
 add_to_phys_tag "PP-0175" "Hot-Spot lemma" PhysProof.NumberTheory.Pi.isBorelNormal_iff_exists_boundedCylinderDensity
-add_to_phys_tier kernel_pure "number-theory" PhysProof.NumberTheory.Pi.isBorelNormal_iff_exists_boundedCylinderDensity
+add_to_phys_tier kernel_pure "number-theory-zeta" PhysProof.NumberTheory.Pi.isBorelNormal_iff_exists_boundedCylinderDensity
 add_to_lit_ref BIB "PyateckiiShapiro1951" "Hot-Spot normality iff" PhysProof.NumberTheory.Pi.isBorelNormal_iff_exists_boundedCylinderDensity
 add_to_lit_ref DOI "10.1080/10586458.2002.10504704" "Bailey-Crandall Thm 2" PhysProof.NumberTheory.Pi.isBorelNormal_iff_exists_boundedCylinderDensity
 
 add_to_phys_tag "PP-0176" "BBP base-16 pi^2" PhysProof.NumberTheory.Pi.bbp_pi_sq_identity
-add_to_phys_tier kernel_pure "number-theory" PhysProof.NumberTheory.Pi.bbp_pi_sq_identity
+add_to_phys_tier kernel_pure "number-theory-zeta" PhysProof.NumberTheory.Pi.bbp_pi_sq_identity
 add_to_lit_ref DOI "10.1090/S0025-5718-97-00856-9" "Degree-2 BBP pi^2" PhysProof.NumberTheory.Pi.bbp_pi_sq_identity
 
 add_to_phys_tag "PP-0177" "BBP base-2 log 2" PhysProof.NumberTheory.Pi.bbp_log_two_identity
-add_to_phys_tier kernel_pure "number-theory" PhysProof.NumberTheory.Pi.bbp_log_two_identity
+add_to_phys_tier kernel_pure "number-theory-zeta" PhysProof.NumberTheory.Pi.bbp_log_two_identity
 add_to_lit_ref DOI "10.1090/S0025-5718-97-00856-9" "Base-2 BBP log 2" PhysProof.NumberTheory.Pi.bbp_log_two_identity
 
 add_to_phys_tag "PP-0178" "Irrational log 2" PhysProof.NumberTheory.Pi.irrational_log_two
-add_to_phys_tier kernel_pure "number-theory" PhysProof.NumberTheory.Pi.irrational_log_two
+add_to_phys_tier kernel_pure "number-theory-zeta" PhysProof.NumberTheory.Pi.irrational_log_two
 add_to_lit_ref DOI "10.1080/10586458.2001.10504441" "Unconditional log 2 irr" PhysProof.NumberTheory.Pi.irrational_log_two
 
 add_to_phys_tag "PP-0179" "pi^2 orbit -> norm" PhysProof.NumberTheory.Pi.piSqOrbit_equidistributed_iff_borelNormal_16
-add_to_phys_tier kernel_pure "number-theory" PhysProof.NumberTheory.Pi.piSqOrbit_equidistributed_iff_borelNormal_16
+add_to_phys_tier kernel_pure "number-theory-zeta" PhysProof.NumberTheory.Pi.piSqOrbit_equidistributed_iff_borelNormal_16
 add_to_lit_ref DOI "10.1080/10586458.2001.10504441" "pi^2 orbit equivalence" PhysProof.NumberTheory.Pi.piSqOrbit_equidistributed_iff_borelNormal_16
 
 add_to_phys_tag "PP-0180" "Hot-Spot barrier" PhysProof.NumberTheory.Pi.decay_and_irrationality_insufficient_for_hotSpot
-add_to_phys_tier kernel_pure "number-theory" PhysProof.NumberTheory.Pi.decay_and_irrationality_insufficient_for_hotSpot
+add_to_phys_tier kernel_pure "number-theory-zeta" PhysProof.NumberTheory.Pi.decay_and_irrationality_insufficient_for_hotSpot
 add_to_lit_ref BIB "PyateckiiShapiro1951" "Hot-Spot blowup barrier" PhysProof.NumberTheory.Pi.decay_and_irrationality_insufficient_for_hotSpot
 
 add_to_phys_tag "PP-0181" "Poly-shift excl" PhysProof.NumberTheory.Pi.baileyCrandallOrbit_polyShift_ratPerturb_not_tendsto_finite_set
-add_to_phys_tier kernel_pure "number-theory" PhysProof.NumberTheory.Pi.baileyCrandallOrbit_polyShift_ratPerturb_not_tendsto_finite_set
+add_to_phys_tier kernel_pure "number-theory-zeta" PhysProof.NumberTheory.Pi.baileyCrandallOrbit_polyShift_ratPerturb_not_tendsto_finite_set
 add_to_lit_ref DOI "10.1080/10586458.2001.10504441" "No poly-shift attractor" PhysProof.NumberTheory.Pi.baileyCrandallOrbit_polyShift_ratPerturb_not_tendsto_finite_set
 
 add_to_phys_tag "PP-0182" "Brenier 1/3 stability" PhysProof.Analysis.Measure.BrenierStability.brenier_one_third_stability
-add_to_phys_tier kernel_pure "analysis" PhysProof.Analysis.Measure.BrenierStability.brenier_one_third_stability
+add_to_phys_tier kernel_pure "operator-spectral" PhysProof.Analysis.Measure.BrenierStability.brenier_one_third_stability
 add_to_lit_ref BIB "OpenAIMath2026" "Sharp 1/3 W2 Holder" PhysProof.Analysis.Measure.BrenierStability.brenier_one_third_stability
 
 add_to_phys_tag "PP-0183" "FK planar maps -> CRT" PhysProof.Analysis.Measure.FKCRT.finite_fk_maps_converge_to_brownian_crt
-add_to_phys_tier kernel_pure "analysis" PhysProof.Analysis.Measure.FKCRT.finite_fk_maps_converge_to_brownian_crt
+add_to_phys_tier kernel_pure "many-body-condensed" PhysProof.Analysis.Measure.FKCRT.finite_fk_maps_converge_to_brownian_crt
 add_to_lit_ref BIB "OpenAIMath2026" "GHP Brownian CRT limit" PhysProof.Analysis.Measure.FKCRT.finite_fk_maps_converge_to_brownian_crt
 
 add_to_phys_tag "PP-0184" "Rokhlin multiple mix" PhysProof.Analysis.Measure.RokhlinMixing.mixing_all_finite_orders
-add_to_phys_tier kernel_pure "analysis" PhysProof.Analysis.Measure.RokhlinMixing.mixing_all_finite_orders
+add_to_phys_tier kernel_pure "operator-spectral" PhysProof.Analysis.Measure.RokhlinMixing.mixing_all_finite_orders
 add_to_lit_ref BIB "OpenAIMath2026" "All finite orders k>=3" PhysProof.Analysis.Measure.RokhlinMixing.mixing_all_finite_orders
 
 add_to_phys_tag "PP-0185" "Self-similar dim min" PhysProof.Analysis.Measure.SelfSimilarDimension.entropy_rate_dimension
-add_to_phys_tier kernel_pure "analysis" PhysProof.Analysis.Measure.SelfSimilarDimension.entropy_rate_dimension
+add_to_phys_tier kernel_pure "operator-spectral" PhysProof.Analysis.Measure.SelfSimilarDimension.entropy_rate_dimension
 add_to_lit_ref BIB "OpenAIMath2026" "Exact dim min(1, h/chi)" PhysProof.Analysis.Measure.SelfSimilarDimension.entropy_rate_dimension
 
 add_to_phys_tag "PP-0186" "Countable DPP exists" PhysProof.Analysis.Measure.StronglyRayleighDPP.countable_positive_contraction_dpp_exists_unique
-add_to_phys_tier kernel_pure "analysis" PhysProof.Analysis.Measure.StronglyRayleighDPP.countable_positive_contraction_dpp_exists_unique
+add_to_phys_tier kernel_pure "operator-spectral" PhysProof.Analysis.Measure.StronglyRayleighDPP.countable_positive_contraction_dpp_exists_unique
 add_to_lit_ref BIB "OpenAIMath2026" "Positive-contraction DPP" PhysProof.Analysis.Measure.StronglyRayleighDPP.countable_positive_contraction_dpp_exists_unique
 
 add_to_phys_tag "PP-0187" "Crouzeix constant 2" PhysProof.Analysis.SpectralTheory.CrouzeixHilbert.crouzeix_hilbert
-add_to_phys_tier kernel_pure "analysis" PhysProof.Analysis.SpectralTheory.CrouzeixHilbert.crouzeix_hilbert
+add_to_phys_tier kernel_pure "operator-spectral" PhysProof.Analysis.SpectralTheory.CrouzeixHilbert.crouzeix_hilbert
 add_to_lit_ref BIB "OpenAIMath2026" "Sharp W(A) bound C=2" PhysProof.Analysis.SpectralTheory.CrouzeixHilbert.crouzeix_hilbert
 
 add_to_phys_tag "PP-0188" "II1 single generation" PhysProof.Analysis.SpectralTheory.FactorGeneration.single_generation_of_II1_separable_predual
-add_to_phys_tier kernel_pure "analysis" PhysProof.Analysis.SpectralTheory.FactorGeneration.single_generation_of_II1_separable_predual
+add_to_phys_tier kernel_pure "operator-spectral" PhysProof.Analysis.SpectralTheory.FactorGeneration.single_generation_of_II1_separable_predual
 add_to_lit_ref BIB "OpenAIMath2026" "Separable-predual II1" PhysProof.Analysis.SpectralTheory.FactorGeneration.single_generation_of_II1_separable_predual
 
 add_to_phys_tag "PP-0189" "L(F_r) all isomorphic" PhysProof.Analysis.SpectralTheory.InterpolatedFactors.interpolated_free_group_factors_all_isomorphic
-add_to_phys_tier kernel_pure "analysis" PhysProof.Analysis.SpectralTheory.InterpolatedFactors.interpolated_free_group_factors_all_isomorphic
+add_to_phys_tier kernel_pure "operator-spectral" PhysProof.Analysis.SpectralTheory.InterpolatedFactors.interpolated_free_group_factors_all_isomorphic
 add_to_lit_ref BIB "OpenAIMath2026" "Free group factor iso" PhysProof.Analysis.SpectralTheory.InterpolatedFactors.interpolated_free_group_factors_all_isomorphic
 
 add_to_phys_tag "PP-0190" "Sharp 1D Lieb-Thirring" PhysProof.Analysis.SpectralTheory.SharpLiebThirring.sharp_lieb_thirring
-add_to_phys_tier kernel_pure "analysis" PhysProof.Analysis.SpectralTheory.SharpLiebThirring.sharp_lieb_thirring
+add_to_phys_tier kernel_pure "operator-spectral" PhysProof.Analysis.SpectralTheory.SharpLiebThirring.sharp_lieb_thirring
 add_to_lit_ref BIB "OpenAIMath2026" "1D gamma in (1/2,3/2)" PhysProof.Analysis.SpectralTheory.SharpLiebThirring.sharp_lieb_thirring
 
 add_to_phys_tag "PP-0191" "Exact L = RL = BPL" PhysProof.Foundations.Complexity.Logspace.exact_logarithmic_space_derandomization
-add_to_phys_tier kernel_pure "algorithmic-info" PhysProof.Foundations.Complexity.Logspace.exact_logarithmic_space_derandomization
+add_to_phys_tier kernel_pure "compute-info-silicon" PhysProof.Foundations.Complexity.Logspace.exact_logarithmic_space_derandomization
 add_to_lit_ref BIB "OpenAIMath2026" "Logspace derandomization" PhysProof.Foundations.Complexity.Logspace.exact_logarithmic_space_derandomization
 
 add_to_phys_tag "PP-0192" "Memory-precision bound" PhysProof.Foundations.Complexity.MemoryPrecision.memory_precision_cube_sample_lower_bound
-add_to_phys_tier kernel_pure "algorithmic-info" PhysProof.Foundations.Complexity.MemoryPrecision.memory_precision_cube_sample_lower_bound
+add_to_phys_tier kernel_pure "compute-info-silicon" PhysProof.Foundations.Complexity.MemoryPrecision.memory_precision_cube_sample_lower_bound
 add_to_lit_ref BIB "OpenAIMath2026" "Streaming sample bound" PhysProof.Foundations.Complexity.MemoryPrecision.memory_precision_cube_sample_lower_bound
 
 add_to_phys_tag "PP-0193" "QAC parity lower bound" PhysProof.Foundations.Complexity.QACParity.qac_parity_lower_bound
@@ -600,19 +600,19 @@ add_to_phys_tier kernel_pure "quantum-info" PhysProof.Foundations.Complexity.QAC
 add_to_lit_ref BIB "OpenAIMath2026" "Const-depth QAC sep" PhysProof.Foundations.Complexity.QACParity.qac_parity_lower_bound
 
 add_to_phys_tag "PP-0194" "Random k-SAT threshold" PhysProof.RandomSAT.fixed_clause_limiting_threshold
-add_to_phys_tier kernel_pure "algorithmic-info" PhysProof.RandomSAT.fixed_clause_limiting_threshold
+add_to_phys_tier kernel_pure "compute-info-silicon" PhysProof.RandomSAT.fixed_clause_limiting_threshold
 add_to_lit_ref BIB "OpenAIMath2026" "Limiting threshold k>=3" PhysProof.RandomSAT.fixed_clause_limiting_threshold
 
 add_to_phys_tag "PP-0195" "k-SAT variance scaling" PhysProof.RandomSAT.sat_threshold_variance_scaling
-add_to_phys_tier kernel_pure "algorithmic-info" PhysProof.RandomSAT.sat_threshold_variance_scaling
+add_to_phys_tier kernel_pure "compute-info-silicon" PhysProof.RandomSAT.sat_threshold_variance_scaling
 add_to_lit_ref BIB "OpenAIMath2026" "Two-sided variance" PhysProof.RandomSAT.sat_threshold_variance_scaling
 
 add_to_phys_tag "PP-0196" "Single-fold Diophantine" PhysProof.Foundations.Computability.SingleFold.single_fold_diophantine_universality
-add_to_phys_tier kernel_pure "algorithmic-info" PhysProof.Foundations.Computability.SingleFold.single_fold_diophantine_universality
+add_to_phys_tier kernel_pure "compute-info-silicon" PhysProof.Foundations.Computability.SingleFold.single_fold_diophantine_universality
 add_to_lit_ref BIB "OpenAIMath2026" "Exp-free RE Diophantine" PhysProof.Foundations.Computability.SingleFold.single_fold_diophantine_universality
 
 add_to_phys_tag "PP-0197" "Courtade-Kumar 1-h(e)" PhysProof.InformationTheory.CourtadeKumar.courtade_kumar_bound
-add_to_phys_tier kernel_pure "info-theory" PhysProof.InformationTheory.CourtadeKumar.courtade_kumar_bound
+add_to_phys_tier kernel_pure "compute-info-silicon" PhysProof.InformationTheory.CourtadeKumar.courtade_kumar_bound
 add_to_lit_ref BIB "OpenAIMath2026" "Most informative Bool" PhysProof.InformationTheory.CourtadeKumar.courtade_kumar_bound
 
 add_to_phys_tag "PP-0198" "Zero distillable key" PhysProof.Foundations.QuantumCrypto.ZeroKey.explicit_zero_distillable_secret_key
@@ -620,31 +620,31 @@ add_to_phys_tier kernel_pure "quantum-info" PhysProof.Foundations.QuantumCrypto.
 add_to_lit_ref BIB "OpenAIMath2026" "Bound entanglement gap" PhysProof.Foundations.QuantumCrypto.ZeroKey.explicit_zero_distillable_secret_key
 
 add_to_phys_tag "PP-0199" "Coulomb OT Monge fail" PhysProof.Physics.Classical.CoulombTransport.coulomb_counterexample_and_equal_infima
-add_to_phys_tier kernel_pure "analysis" PhysProof.Physics.Classical.CoulombTransport.coulomb_counterexample_and_equal_infima
+add_to_phys_tier kernel_pure "classical-pde" PhysProof.Physics.Classical.CoulombTransport.coulomb_counterexample_and_equal_infima
 add_to_lit_ref BIB "OpenAIMath2026" "3D multi-marginal OT" PhysProof.Physics.Classical.CoulombTransport.coulomb_counterexample_and_equal_infima
 
 add_to_phys_tag "PP-0200" "Forced NS Turing univ" PhysProof.Physics.Classical.NavierStokesTuring.forced_navier_stokes_turing_universal
-add_to_phys_tier kernel_pure "bootstrap" PhysProof.Physics.Classical.NavierStokesTuring.forced_navier_stokes_turing_universal
+add_to_phys_tier kernel_pure "classical-pde" PhysProof.Physics.Classical.NavierStokesTuring.forced_navier_stokes_turing_universal
 add_to_lit_ref BIB "OpenAIMath2026" "Smooth compact forcing" PhysProof.Physics.Classical.NavierStokesTuring.forced_navier_stokes_turing_universal
 
 add_to_phys_tag "PP-0201" "Symmetric polar width 4" PhysProof.Symplectic.SymmetricPolar.symmetric_polar_gromov_width
-add_to_phys_tier kernel_pure "symplectic" PhysProof.Symplectic.SymmetricPolar.symmetric_polar_gromov_width
+add_to_phys_tier kernel_pure "classical-pde" PhysProof.Symplectic.SymmetricPolar.symmetric_polar_gromov_width
 add_to_lit_ref BIB "OpenAIMath2026" "Gromov width K x K*" PhysProof.Symplectic.SymmetricPolar.symmetric_polar_gromov_width
 
 add_to_phys_tag "PP-0202" "Critical SK mixing" PhysProof.Physics.CondensedMatter.CriticalSK.critical_mixing_lower_bounds
-add_to_phys_tier kernel_pure "analysis" PhysProof.Physics.CondensedMatter.CriticalSK.critical_mixing_lower_bounds
+add_to_phys_tier kernel_pure "many-body-condensed" PhysProof.Physics.CondensedMatter.CriticalSK.critical_mixing_lower_bounds
 add_to_lit_ref BIB "OpenAIMath2026" "n^(2/3) & n^(5/3) lower" PhysProof.Physics.CondensedMatter.CriticalSK.critical_mixing_lower_bounds
 
 add_to_phys_tag "PP-0203" "d>=3 Heisenberg KMS" PhysProof.Physics.CondensedMatter.HeisenbergKMS.spontaneous_magnetization
-add_to_phys_tier kernel_pure "quantum-info" PhysProof.Physics.CondensedMatter.HeisenbergKMS.spontaneous_magnetization
+add_to_phys_tier kernel_pure "many-body-condensed" PhysProof.Physics.CondensedMatter.HeisenbergKMS.spontaneous_magnetization
 add_to_lit_ref BIB "OpenAIMath2026" "Ordered KMS d>=3 l>=1" PhysProof.Physics.CondensedMatter.HeisenbergKMS.spontaneous_magnetization
 
 add_to_phys_tag "PP-0204" "Radial pair transition" PhysProof.Physics.CondensedMatter.RadialTransition.radial_pair_potential_phase_transition
-add_to_phys_tier kernel_pure "analysis" PhysProof.Physics.CondensedMatter.RadialTransition.radial_pair_potential_phase_transition
+add_to_phys_tier kernel_pure "many-body-condensed" PhysProof.Physics.CondensedMatter.RadialTransition.radial_pair_potential_phase_transition
 add_to_lit_ref BIB "OpenAIMath2026" "Free-energy corner" PhysProof.Physics.CondensedMatter.RadialTransition.radial_pair_potential_phase_transition
 
 add_to_phys_tag "PP-0205" "VOA -> conformal net" PhysProof.Physics.QFT.VertexAlgebraNet.strongly_rational_voa_conformal_net
-add_to_phys_tier kernel_pure "analysis" PhysProof.Physics.QFT.VertexAlgebraNet.strongly_rational_voa_conformal_net
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.Physics.QFT.VertexAlgebraNet.strongly_rational_voa_conformal_net
 add_to_lit_ref BIB "OpenAIMath2026" "CKLW strong locality" PhysProof.Physics.QFT.VertexAlgebraNet.strongly_rational_voa_conformal_net
 
 add_to_phys_tag "PP-0206" "Qubit GAD capacity" PhysProof.Quantum.AmplitudeDamping.gad_capacity_complete
@@ -664,16 +664,16 @@ add_to_phys_tier kernel_pure "quantum-info" PhysProof.Quantum.PhotonNumber.entro
 add_to_lit_ref BIB "OpenAIMath2026" "Beam-splitter EPNI" PhysProof.Quantum.PhotonNumber.entropy_photon_number_inequality
 
 add_to_phys_tag "PP-0210" "Cell-probe CIC_0" PhysProof.Complexity.CellProbeCleanRoom0.cellProbe0_master_certificate
-add_to_phys_tier zero_axiom "bootstrap" PhysProof.Complexity.CellProbeCleanRoom0.cellProbe0_master_certificate
+add_to_phys_tier zero_axiom "compute-info-silicon" PhysProof.Complexity.CellProbeCleanRoom0.cellProbe0_master_certificate
 add_to_lit_ref ARXIV "2612.15100" "clean-room finitary" PhysProof.Complexity.CellProbeCleanRoom0.cellProbe0_master_certificate
 
 add_to_phys_tag "PP-0211" "Cell-probe thermo" PhysProof.InformationThermodynamics.SpaceBoundedCellProbeThermo.space_bounded_cell_probe_thermo_synthesis
-add_to_phys_tier kernel_pure "bootstrap" PhysProof.InformationThermodynamics.SpaceBoundedCellProbeThermo.space_bounded_cell_probe_thermo_synthesis
+add_to_phys_tier kernel_pure "compute-info-silicon" PhysProof.InformationThermodynamics.SpaceBoundedCellProbeThermo.space_bounded_cell_probe_thermo_synthesis
 add_to_lit_ref ARXIV "2612.15100" "headroom & thermo" PhysProof.InformationThermodynamics.SpaceBoundedCellProbeThermo.space_bounded_cell_probe_thermo_synthesis
 add_to_lit_ref DOI "10.1147/rd.176.0525" "Bennett 1973 history" PhysProof.InformationThermodynamics.SpaceBoundedCellProbeThermo.space_bounded_cell_probe_thermo_synthesis
 
 add_to_phys_tag "PP-0225" "BKT jump & singularity" PhysProof.Physics.CondensedMatter.BKTUniversalJump.bkt_universal_jump_and_essential_singularity
-add_to_phys_tier kernel_pure "condensed-matter" PhysProof.Physics.CondensedMatter.BKTUniversalJump.bkt_universal_jump_and_essential_singularity
+add_to_phys_tier kernel_pure "many-body-condensed" PhysProof.Physics.CondensedMatter.BKTUniversalJump.bkt_universal_jump_and_essential_singularity
 add_to_lit_ref DOI "10.1103/PhysRevLett.40.1727" "Bishop-Reppy 1978 BKT" PhysProof.Physics.CondensedMatter.BKTUniversalJump.bkt_universal_jump_and_essential_singularity
 add_to_lit_ref DOI "10.1051/jphyscol:19786151" "Bishop-Reppy 1978 LT15" PhysProof.Physics.CondensedMatter.BKTUniversalJump.bkt_universal_jump_and_essential_singularity
 add_to_lit_ref DOI "10.1103/PhysRevLett.39.1201" "Nelson-Kosterlitz 1977" PhysProof.Physics.CondensedMatter.BKTUniversalJump.bkt_universal_jump_and_essential_singularity
@@ -683,15 +683,15 @@ add_to_phys_tier kernel_pure "quantum-info" PhysProof.Physics.Quantum.GOERMTUniv
 add_to_lit_ref DOI "10.2307/1970008" "Wigner 1958 RMT" PhysProof.Physics.Quantum.GOERMTUniversality.goe_rmt_universality_and_wigner_surmise
 
 add_to_phys_tag "PP-0227" "Kerr Cauchy blue-shift" PhysProof.Physics.Gravity.KerrCauchyHorizon.kerr_cauchy_horizon_scc_blueshift_instability
-add_to_phys_tier kernel_pure "gravity" PhysProof.Physics.Gravity.KerrCauchyHorizon.kerr_cauchy_horizon_scc_blueshift_instability
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Physics.Gravity.KerrCauchyHorizon.kerr_cauchy_horizon_scc_blueshift_instability
 add_to_lit_ref ARXIV "1710.01722" "Dafermos-Luk 2017 SCC" PhysProof.Physics.Gravity.KerrCauchyHorizon.kerr_cauchy_horizon_scc_blueshift_instability
 
 add_to_phys_tag "PP-0228" "4D scale->conformal so42" PhysProof.Physics.QFT.ScaleToConformal4D.scale_to_conformal_4d_and_so42_lie_algebra
-add_to_phys_tier kernel_pure "qft" PhysProof.Physics.QFT.ScaleToConformal4D.scale_to_conformal_4d_and_so42_lie_algebra
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.Physics.QFT.ScaleToConformal4D.scale_to_conformal_4d_and_so42_lie_algebra
 add_to_lit_ref DOI "10.1016/0550-3213(88)90179-4" "Polchinski 1988 CFT" PhysProof.Physics.QFT.ScaleToConformal4D.scale_to_conformal_4d_and_so42_lie_algebra
 
 add_to_phys_tag "PP-0229" "Euclidean Rellich H01" PhysProof.Analysis.Sobolev.rellich_kondrachov_H01_isCompact
-add_to_phys_tier kernel_pure "analysis" PhysProof.Analysis.Sobolev.rellich_kondrachov_H01_isCompact
+add_to_phys_tier kernel_pure "operator-spectral" PhysProof.Analysis.Sobolev.rellich_kondrachov_H01_isCompact
 add_to_lit_ref BIB "SotoFranco2026EllipticPDE" "EllipticPdes Rellich" PhysProof.Analysis.Sobolev.rellich_kondrachov_H01_isCompact
 
 add_to_phys_tag "PP-0230" "GOE 2D Gaussian pushfwd" PhysProof.Physics.Quantum.GOERMTUniversality.goe_wigner_surmise_from_gaussian_measure
@@ -699,11 +699,11 @@ add_to_phys_tier kernel_pure "quantum-info" PhysProof.Physics.Quantum.GOERMTUniv
 add_to_lit_ref DOI "10.2307/1970008" "Wigner 1958 RMT" PhysProof.Physics.Quantum.GOERMTUniversality.goe_wigner_surmise_from_gaussian_measure
 
 add_to_phys_tag "PP-0231" "Full 15D so42 & virial" PhysProof.Physics.QFT.ScaleToConformal4D.so42_full_15d_lie_algebra_and_polchinski_improvement
-add_to_phys_tier kernel_pure "qft" PhysProof.Physics.QFT.ScaleToConformal4D.so42_full_15d_lie_algebra_and_polchinski_improvement
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.Physics.QFT.ScaleToConformal4D.so42_full_15d_lie_algebra_and_polchinski_improvement
 add_to_lit_ref DOI "10.1016/0550-3213(88)90179-4" "Polchinski 1988 CFT" PhysProof.Physics.QFT.ScaleToConformal4D.so42_full_15d_lie_algebra_and_polchinski_improvement
 
 add_to_phys_tag "PP-0232" "BKT Bishop-Reppy E3" PhysProof.bkt_bishop_reppy_e3_empirical_bridge
-add_to_phys_tier kernel_pure "condensed-matter" PhysProof.bkt_bishop_reppy_e3_empirical_bridge
+add_to_phys_tier kernel_pure "many-body-condensed" PhysProof.bkt_bishop_reppy_e3_empirical_bridge
 add_to_lit_ref DOI "10.1051/jphyscol:19786151" "Bishop-Reppy 1978 LT15" PhysProof.bkt_bishop_reppy_e3_empirical_bridge
 add_to_lit_ref DOI "10.1103/PhysRevLett.40.1727" "Bishop-Reppy 1978 PRL" PhysProof.bkt_bishop_reppy_e3_empirical_bridge
 add_to_lit_ref DOI "10.1103/PhysRevLett.39.1201" "Nelson-Kosterlitz 1977" PhysProof.bkt_bishop_reppy_e3_empirical_bridge

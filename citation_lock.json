@@ -285,11 +285,11 @@
         "Schmidhuber2009"
       ],
       "files": [],
-      "source_sha256": "eee49317bc47bb1983c4aa83cd5b093d164acc06f4f544e4cff05b0451044879",
+      "source_sha256": "558879f021c7a7d7ebfa7fbef4d6aa688a564f8f952b26e4e2b7b90205d10f2e",
       "status": "verified",
       "retracted": false,
       "provider": "arxiv_atom",
-      "checked_at_utc": "2026-12-06T08:21:32Z",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
       "resolved": {
         "title": "Driven by Compression Progress: A Simple Principle Explains Essential Aspects of Subjective Beauty, Novelty, Surprise, Interestingness, Attention, Curiosity, Creativity, Art, Science, Music, Jokes",
         "authors": [
@@ -680,6 +680,33 @@
       "semantic_match": true,
       "notes": ""
     },
+    "arxiv:1804.02385": {
+      "canonical_key": "arxiv:1804.02385",
+      "kind": "arxiv",
+      "identifier": "1804.02385",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "DeGrey2018ChromaticPlane"
+      ],
+      "files": [],
+      "source_sha256": "0b3e433bdada242283c8fa5bce9b953ea93c2717b7729fb1c96a031925889494",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "The chromatic number of the plane is at least 5",
+        "authors": [
+          "Aubrey D. N. J. de Grey"
+        ],
+        "year": 2018,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "arxiv:1912.06345": {
       "canonical_key": "arxiv:1912.06345",
       "kind": "arxiv",
@@ -853,6 +880,36 @@
       "semantic_match": true,
       "notes": ""
     },
+    "arxiv:2205.04540": {
+      "canonical_key": "arxiv:2205.04540",
+      "kind": "arxiv",
+      "identifier": "2205.04540",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Ionescu2022VlasovLandau"
+      ],
+      "files": [],
+      "source_sha256": "2850eacfbc8da352645036750feb40513b619bd98ed74b9156a07611737454f8",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "Nonlinear Landau damping for the Vlasov-Poisson system in $\\R^3$: the Poisson equilibrium",
+        "authors": [
+          "Alexandru Ionescu",
+          "Benoit Pausader",
+          "Xuecheng Wang",
+          "Klaus Widmayer"
+        ],
+        "year": 2022,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "arxiv:2210.01948": {
       "canonical_key": "arxiv:2210.01948",
       "kind": "arxiv",
@@ -907,6 +964,34 @@
           "Hanno Sahlmann"
         ],
         "year": 2022,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "arxiv:2302.12160": {
+      "canonical_key": "arxiv:2302.12160",
+      "kind": "arxiv",
+      "identifier": "2302.12160",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Chevyrev2025YM2DLangevin"
+      ],
+      "files": [],
+      "source_sha256": "24aca5bb34f42ad1490cc2534414e2c10ee50055d08e7a65ad958cca449cf541",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "Invariant measure and universality of the 2D Yang-Mills Langevin dynamic",
+        "authors": [
+          "Ilya Chevyrev",
+          "Hao Shen"
+        ],
+        "year": 2023,
         "container": "arXiv"
       },
       "semantic_match": true,
@@ -1029,10 +1114,10 @@
       "semantic_match": true,
       "notes": ""
     },
-    "arxiv:2409.03787": {
-      "canonical_key": "arxiv:2409.03787",
+    "arxiv:2405.08863": {
+      "canonical_key": "arxiv:2405.08863",
       "kind": "arxiv",
-      "identifier": "2409.03787",
+      "identifier": "2405.08863",
       "stores": [
         "references.bib"
       ],
@@ -1040,24 +1125,75 @@
         "PhysLean2024"
       ],
       "files": [],
-      "source_sha256": "e06e6f2a46cba3f52f072317011a86594401b1b6e0953049d41ec9651d049cc3",
+      "source_sha256": "bebd68073e1014aa6fdbf4ee830ba0fd69448b68e6df60f67f55737befb1ba38",
       "status": "verified",
       "retracted": false,
       "provider": "arxiv_atom",
-      "checked_at_utc": "2026-12-06T08:21:32Z",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
       "resolved": {
-        "title": "CODATA Recommended Values of the Fundamental Physical Constants: 2022",
+        "title": "HepLean: Digitalising high energy physics",
         "authors": [
-          "Peter Mohr",
-          "David Newell",
-          "Barry Taylor",
-          "Eite Tiesinga"
+          "Joseph Tooby-Smith"
         ],
         "year": 2024,
         "container": "arXiv"
       },
-      "semantic_match": false,
-      "notes": "low_title_overlap(0.00)"
+      "semantic_match": true,
+      "notes": ""
+    },
+    "arxiv:2411.07667": {
+      "canonical_key": "arxiv:2411.07667",
+      "kind": "arxiv",
+      "identifier": "2411.07667",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "ToobySmith2024IndexNotation"
+      ],
+      "files": [],
+      "source_sha256": "a77b2103a306eb47e664115b4e332345da575bcd5f5dfc4f1e3bf807242f9973",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "Formalization of physics index notation in Lean 4",
+        "authors": [
+          "Joseph Tooby-Smith"
+        ],
+        "year": 2024,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "arxiv:2505.07939": {
+      "canonical_key": "arxiv:2505.07939",
+      "kind": "arxiv",
+      "identifier": "2505.07939",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "ToobySmith2025Wick"
+      ],
+      "files": [],
+      "source_sha256": "2022e94e5a551ff9fe8cd049c8fb9f9c66e6004cfa6ee76fdd3e0d6782dbdaf9",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "Digitalizing Wick's theorem",
+        "authors": [
+          "Joseph Tooby-Smith"
+        ],
+        "year": 2025,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": ""
     },
     "arxiv:2505.21476": {
       "canonical_key": "arxiv:2505.21476",
@@ -1188,6 +1324,35 @@
       "semantic_match": true,
       "notes": ""
     },
+    "arxiv:2508.21823": {
+      "canonical_key": "arxiv:2508.21823",
+      "kind": "arxiv",
+      "identifier": "2508.21823",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Grimaldi2026EntropyCone"
+      ],
+      "files": [],
+      "source_sha256": "6b1d47a4a6f9d3b6b4d2afae9cba18225551c9ae37ad44e1b49ec92beae658f2",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "A new characterization of the holographic entropy cone",
+        "authors": [
+          "Guglielmo Grimaldi",
+          "Matthew Headrick",
+          "Veronika E. Hubeny"
+        ],
+        "year": 2025,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "arxiv:2509.12337": {
       "canonical_key": "arxiv:2509.12337",
       "kind": "arxiv",
@@ -1234,11 +1399,11 @@
         "Bursuc2025"
       ],
       "files": [],
-      "source_sha256": "a41c8c3e6f2c3f3062c7bab56f46e3b7e85353d8737ccf703ead3596946bcfc0",
+      "source_sha256": "b64a2db24c15a80074123c521d2cb194794199737f17b58c5ee8cd5934fb9eb1",
       "status": "verified",
       "retracted": false,
       "provider": "arxiv_atom",
-      "checked_at_utc": "2026-12-06T08:21:32Z",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
       "resolved": {
         "title": "A benchmark for vericoding: formally verified program synthesis",
         "authors": [
@@ -1254,8 +1419,63 @@
         "year": 2025,
         "container": "arXiv"
       },
-      "semantic_match": false,
-      "notes": "low_title_overlap(0.17)"
+      "semantic_match": true,
+      "notes": ""
+    },
+    "arxiv:2603.08139": {
+      "canonical_key": "arxiv:2603.08139",
+      "kind": "arxiv",
+      "identifier": "2603.08139",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "ToobySmith2026TwoHiggs"
+      ],
+      "files": [],
+      "source_sha256": "0c5f91a2dac0adcb059b47c2fab4fdea828fe7190f85ae255cbbeb15137aaec3",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "Formalizing the stability of the two Higgs doublet model potential into Lean: identifying an error in the literature",
+        "authors": [
+          "Joseph Tooby-Smith"
+        ],
+        "year": 2026,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "arxiv:2603.28406": {
+      "canonical_key": "arxiv:2603.28406",
+      "kind": "arxiv",
+      "identifier": "2603.28406",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Krippendorf2026SU5Lean"
+      ],
+      "files": [],
+      "source_sha256": "005ef384ddd01d3ccd6e0782a7ba600920c0198a8854973c504933224555cc7b",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "Physics as Code: From Scans to Theorems with ITP APIs in $SU(5)$ Model Building",
+        "authors": [
+          "Sven Krippendorf",
+          "Joseph Tooby-Smith"
+        ],
+        "year": 2026,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": ""
     },
     "arxiv:2604.24797": {
       "canonical_key": "arxiv:2604.24797",
@@ -1615,6 +1835,33 @@
       "semantic_match": true,
       "notes": ""
     },
+    "arxiv:quant-ph/0101012": {
+      "canonical_key": "arxiv:quant-ph/0101012",
+      "kind": "arxiv",
+      "identifier": "quant-ph/0101012",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Hardy2001FiveAxioms"
+      ],
+      "files": [],
+      "source_sha256": "97b5bcfd21e717ebe50b5ff82642095922dec18a83e6e491f5908732f69416a2",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "Quantum Theory From Five Reasonable Axioms",
+        "authors": [
+          "Lucien Hardy"
+        ],
+        "year": 2001,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "arxiv:quant-ph/9710043": {
       "canonical_key": "arxiv:quant-ph/9710043",
       "kind": "arxiv",
@@ -1746,26 +1993,6 @@
       },
       "semantic_match": true,
       "notes": ""
-    },
-    "doi:10.1002/9781118165584": {
-      "canonical_key": "doi:10.1002/9781118165584",
-      "kind": "doi",
-      "identifier": "10.1002/9781118165584",
-      "stores": [
-        "references.bib"
-      ],
-      "bib_keys": [
-        "KobayashiNomizu1963"
-      ],
-      "files": [],
-      "source_sha256": "e46656416deb49148461245bba0faadf68048f9e3e3fd3a6e27e991b34927aae",
-      "status": "not_found",
-      "retracted": false,
-      "provider": "crossref+datacite",
-      "checked_at_utc": "2026-12-16T21:07:35Z",
-      "resolved": null,
-      "semantic_match": false,
-      "notes": "HTTP 404 from Crossref & DataCite"
     },
     "doi:10.1002/cne.21974": {
       "canonical_key": "doi:10.1002/cne.21974",
@@ -2120,7 +2347,7 @@
       "status": "verified",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-06T08:21:32Z",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
       "resolved": {
         "title": "A Course in Functional Analysis",
         "authors": [
@@ -2129,8 +2356,8 @@
         "year": 2007,
         "container": "Graduate Texts in Mathematics"
       },
-      "semantic_match": false,
-      "notes": "year_delta(1990 vs 2007)"
+      "semantic_match": true,
+      "notes": ""
     },
     "doi:10.1007/978-3-030-11298-1": {
       "canonical_key": "doi:10.1007/978-3-030-11298-1",
@@ -2257,7 +2484,7 @@
       "status": "verified",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-06T08:21:32Z",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
       "resolved": {
         "title": "Perturbation Theory for Linear Operators",
         "authors": [
@@ -2266,8 +2493,8 @@
         "year": 1995,
         "container": "Classics in Mathematics"
       },
-      "semantic_match": false,
-      "notes": "year_delta(1976 vs 1995)"
+      "semantic_match": true,
+      "notes": ""
     },
     "doi:10.1007/978-3-642-74626-0_8": {
       "canonical_key": "doi:10.1007/978-3-642-74626-0_8",
@@ -2375,6 +2602,33 @@
         ],
         "year": 1980,
         "container": "Letters in Mathematical Physics"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1007/bf01213409": {
+      "canonical_key": "doi:10.1007/bf01213409",
+      "kind": "doi",
+      "identifier": "10.1007/bf01213409",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Fredenhagen1985Clustering"
+      ],
+      "files": [],
+      "source_sha256": "97be0b23b79d2b31dd1b4e520adaf4e50eb21eed07cd4ca98ca153941ab90834",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "A remark on the cluster theorem",
+        "authors": [
+          "Fredenhagen, K."
+        ],
+        "year": 1985,
+        "container": "Communications in Mathematical Physics"
       },
       "semantic_match": true,
       "notes": ""
@@ -2691,14 +2945,15 @@
         "references.bib"
       ],
       "bib_keys": [
-        "Cybenko1989"
+        "Cybenko1989",
+        "Cybenko1989Sigmoid"
       ],
       "files": [],
-      "source_sha256": "bdee8753083410f0ee416efe3e1fb7bd09a5519afa19aa86e8c76c3c2f3e5d6d",
+      "source_sha256": "7b9523390da04454301bce28ea3da441f748d1400af60548f9a6b2ca282c7102",
       "status": "verified",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-06T08:21:32Z",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
       "resolved": {
         "title": "Approximation by superpositions of a sigmoidal function",
         "authors": [
@@ -2848,6 +3103,94 @@
       "semantic_match": true,
       "notes": ""
     },
+    "doi:10.1007/jhep02(2023)082": {
+      "canonical_key": "doi:10.1007/jhep02(2023)082",
+      "kind": "doi",
+      "identifier": "10.1007/jhep02(2023)082",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Chandrasekaran2023DeSitter"
+      ],
+      "files": [],
+      "source_sha256": "40e9c455f734f6330b8299e06be51f14abfd76c92feb1b9b721dea454d4521c1",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "An algebra of observables for de Sitter space",
+        "authors": [
+          "Chandrasekaran, Venkatesa",
+          "Longo, Roberto",
+          "Penington, Geoff",
+          "Witten, Edward"
+        ],
+        "year": 2023,
+        "container": "Journal of High Energy Physics"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1007/jhep04(2015)163": {
+      "canonical_key": "doi:10.1007/jhep04(2015)163",
+      "kind": "doi",
+      "identifier": "10.1007/jhep04(2015)163",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Almheiri2015QEC"
+      ],
+      "files": [],
+      "source_sha256": "b526909f030468e7167529261a2a0e051b7773178b4bd5920ed35bdb7ca91116",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "Bulk locality and quantum error correction in AdS/CFT",
+        "authors": [
+          "Almheiri, Ahmed",
+          "Dong, Xi",
+          "Harlow, Daniel"
+        ],
+        "year": 2015,
+        "container": "Journal of High Energy Physics"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1007/jhep04(2023)009": {
+      "canonical_key": "doi:10.1007/jhep04(2023)009",
+      "kind": "doi",
+      "identifier": "10.1007/jhep04(2023)009",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Chandrasekaran2023LargeN"
+      ],
+      "files": [],
+      "source_sha256": "26c7d9fe50b75629c2e8ad295c48b416440e79daa031980419306f8b4652bbd6",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "Large N algebras and generalized entropy",
+        "authors": [
+          "Chandrasekaran, Venkatesa",
+          "Penington, Geoff",
+          "Witten, Edward"
+        ],
+        "year": 2023,
+        "container": "Journal of High Energy Physics"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "doi:10.1007/jhep06(2015)149": {
       "canonical_key": "doi:10.1007/jhep06(2015)149",
       "kind": "doi",
@@ -2878,6 +3221,154 @@
       "semantic_match": true,
       "notes": ""
     },
+    "doi:10.1007/jhep06(2020)142": {
+      "canonical_key": "doi:10.1007/jhep06(2020)142",
+      "kind": "doi",
+      "identifier": "10.1007/jhep06(2020)142",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Chester2020HeliumLambda"
+      ],
+      "files": [],
+      "source_sha256": "4b7df454c798c9e7a699a7b6fd1d89d8a6465cfeeb889201e06099c1b35f3f95",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "Carving out OPE space and precise O(2) model critical exponents",
+        "authors": [
+          "Chester, Shai M.",
+          "Landry, Walter",
+          "Liu, Junyu",
+          "Poland, David",
+          "Simmons-Duffin, David",
+          "Su, Ning",
+          "Vichi, Alessandro"
+        ],
+        "year": 2020,
+        "container": "Journal of High Energy Physics"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1007/jhep09(2015)130": {
+      "canonical_key": "doi:10.1007/jhep09(2015)130",
+      "kind": "doi",
+      "identifier": "10.1007/jhep09(2015)130",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Bao2015EntropyCone"
+      ],
+      "files": [],
+      "source_sha256": "d38698b171453cd5ac1357c38aa04ad65bfd61b9810dd2b9e7f4d6c0ddda4e75",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "The holographic entropy cone",
+        "authors": [
+          "Bao, Ning",
+          "Nezami, Sepehr",
+          "Ooguri, Hirosi",
+          "Stoica, Bogdan",
+          "Sully, James",
+          "Walter, Michael"
+        ],
+        "year": 2015,
+        "container": "Journal of High Energy Physics"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1007/jhep09(2020)002": {
+      "canonical_key": "doi:10.1007/jhep09(2020)002",
+      "kind": "doi",
+      "identifier": "10.1007/jhep09(2020)002",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Penington2020Replica"
+      ],
+      "files": [],
+      "source_sha256": "9cafecff3e66f531d436ceed69ec93e705bcc4c0a442b631ab42fd4679cfb86b",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "Entanglement wedge reconstruction and the information paradox",
+        "authors": [
+          "Penington, Geoffrey"
+        ],
+        "year": 2020,
+        "container": "Journal of High Energy Physics"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1007/jhep09(2022)190": {
+      "canonical_key": "doi:10.1007/jhep09(2022)190",
+      "kind": "doi",
+      "identifier": "10.1007/jhep09(2022)190",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "HernandezCuenca2022Cone"
+      ],
+      "files": [],
+      "source_sha256": "69809364f82419f94c51f60405426d6de3d5915948e2225c1fe611edc53c10b2",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "The holographic entropy cone from marginal independence",
+        "authors": [
+          "Hernández-Cuenca, Sergio",
+          "Hubeny, Veronika E.",
+          "Rota, Massimiliano"
+        ],
+        "year": 2022,
+        "container": "Journal of High Energy Physics"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1007/jhep10(2022)008": {
+      "canonical_key": "doi:10.1007/jhep10(2022)008",
+      "kind": "doi",
+      "identifier": "10.1007/jhep10(2022)008",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Witten2022CrossedProduct"
+      ],
+      "files": [],
+      "source_sha256": "d0a6abf981443b260e635ab2d78f5dcd3115cc076ac44ae6eb4257eb3bdffd0c",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "Gravity and the crossed product",
+        "authors": [
+          "Witten, Edward"
+        ],
+        "year": 2022,
+        "container": "Journal of High Energy Physics"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "doi:10.1007/jhep11(2020)172": {
       "canonical_key": "doi:10.1007/jhep11(2020)172",
       "kind": "doi",
@@ -2902,6 +3393,93 @@
         ],
         "year": 2020,
         "container": "Journal of High Energy Physics"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1007/jhep12(2019)063": {
+      "canonical_key": "doi:10.1007/jhep12(2019)063",
+      "kind": "doi",
+      "identifier": "10.1007/jhep12(2019)063",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Almheiri2019Islands"
+      ],
+      "files": [],
+      "source_sha256": "1004b80b7aea39241a56900a79451ff09b08058857ca93f1376a180ec4bb41e3",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "The entropy of bulk quantum fields and the entanglement wedge of an evaporating black hole",
+        "authors": [
+          "Almheiri, Ahmed",
+          "Engelhardt, Netta",
+          "Marolf, Donald",
+          "Maxfield, Henry"
+        ],
+        "year": 2019,
+        "container": "Journal of High Energy Physics"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1007/jhep12(2023)020": {
+      "canonical_key": "doi:10.1007/jhep12(2023)020",
+      "kind": "doi",
+      "identifier": "10.1007/jhep12(2023)020",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Jensen2023GeneralizedEntropy"
+      ],
+      "files": [],
+      "source_sha256": "cb9c64e7865973402c283b7f3a3dc59f7e4a47c2ba9de85faa08a0e94d327fc7",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "Generalized entropy for general subregions in quantum gravity",
+        "authors": [
+          "Jensen, Kristan",
+          "Sorce, Jonathan",
+          "Speranza, Antony J."
+        ],
+        "year": 2023,
+        "container": "Journal of High Energy Physics"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1007/s00205-025-02163-3": {
+      "canonical_key": "doi:10.1007/s00205-025-02163-3",
+      "kind": "doi",
+      "identifier": "10.1007/s00205-025-02163-3",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Chevyrev2026StochYM3D"
+      ],
+      "files": [],
+      "source_sha256": "8ae635ddb045587f19b0697e5ee51c16e9058032606863b37b18fe9adf4251c3",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "Uniqueness of Gauge Covariant Renormalisation of Stochastic 3D Yang–Mills–Higgs",
+        "authors": [
+          "Chevyrev, Ilya",
+          "Shen, Hao"
+        ],
+        "year": 2026,
+        "container": "Archive for Rational Mechanics and Analysis"
       },
       "semantic_match": true,
       "notes": ""
@@ -2988,6 +3566,36 @@
         ],
         "year": 2024,
         "container": "Communications in Mathematical Physics"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1007/s00222-024-01264-2": {
+      "canonical_key": "doi:10.1007/s00222-024-01264-2",
+      "kind": "doi",
+      "identifier": "10.1007/s00222-024-01264-2",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Chandra2024StochYM3D"
+      ],
+      "files": [],
+      "source_sha256": "ee433b18fae305b5bd938da6464a82ff6c205fea2379b1192c88477199e22f6f",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "Stochastic quantisation of Yang–Mills–Higgs in 3D",
+        "authors": [
+          "Chandra, Ajay",
+          "Chevyrev, Ilya",
+          "Hairer, Martin",
+          "Shen, Hao"
+        ],
+        "year": 2024,
+        "container": "Inventiones mathematicae"
       },
       "semantic_match": true,
       "notes": ""
@@ -3229,35 +3837,15 @@
       "status": "verified",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-06T08:21:32Z",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
       "resolved": {
         "title": "Methods of Modern Mathematical Physics",
         "authors": [],
         "year": 1972,
         "container": "Elsevier"
       },
-      "semantic_match": false,
-      "notes": "year_delta(1980 vs 1972)"
-    },
-    "doi:10.1016/b978-0-12-585002-5.x5001-8": {
-      "canonical_key": "doi:10.1016/b978-0-12-585002-5.x5001-8",
-      "kind": "doi",
-      "identifier": "10.1016/b978-0-12-585002-5.x5001-8",
-      "stores": [
-        "references.bib"
-      ],
-      "bib_keys": [
-        "ReedSimon1975"
-      ],
-      "files": [],
-      "source_sha256": "67a211792a352a4b2de13c57cacc543ffc8d766c6708aa2d9154e7f537efc0a5",
-      "status": "not_found",
-      "retracted": false,
-      "provider": "crossref+datacite",
-      "checked_at_utc": "2026-12-16T21:07:35Z",
-      "resolved": null,
-      "semantic_match": false,
-      "notes": "HTTP 404 from Crossref & DataCite"
+      "semantic_match": true,
+      "notes": ""
     },
     "doi:10.1016/j.adt.2010.05.001": {
       "canonical_key": "doi:10.1016/j.adt.2010.05.001",
@@ -3285,6 +3873,33 @@
         ],
         "year": 2010,
         "container": "Atomic Data and Nuclear Data Tables"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1016/j.cpc.2024.109457": {
+      "canonical_key": "doi:10.1016/j.cpc.2024.109457",
+      "kind": "doi",
+      "identifier": "10.1016/j.cpc.2024.109457",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "PhysLean2024"
+      ],
+      "files": [],
+      "source_sha256": "e38851e6f7cc6067638cf2430e3a5397700582f33cac51c9e3e8588f80c1b76b",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "HepLean: Digitalising high energy physics",
+        "authors": [
+          "Tooby-Smith, Joseph"
+        ],
+        "year": 2025,
+        "container": "Computer Physics Communications"
       },
       "semantic_match": true,
       "notes": ""
@@ -3687,6 +4302,33 @@
       "semantic_match": true,
       "notes": "validation_only_doi"
     },
+    "doi:10.1017/9781009290395": {
+      "canonical_key": "doi:10.1017/9781009290395",
+      "kind": "doi",
+      "identifier": "10.1017/9781009290395",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Creutz1983"
+      ],
+      "files": [],
+      "source_sha256": "c2df45944b4fa06dcc9a7f0401f13bd165bcdd084478df5ebbe89337314342f7",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "Quarks, Gluons and Lattices",
+        "authors": [
+          "Creutz, Michael"
+        ],
+        "year": 2023,
+        "container": "Cambridge University Press"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "doi:10.1017/9781316995433": {
       "canonical_key": "doi:10.1017/9781316995433",
       "kind": "doi",
@@ -3742,34 +4384,6 @@
       },
       "semantic_match": true,
       "notes": ""
-    },
-    "doi:10.1017/cbo9780511564048": {
-      "canonical_key": "doi:10.1017/cbo9780511564048",
-      "kind": "doi",
-      "identifier": "10.1017/cbo9780511564048",
-      "stores": [
-        "references.bib"
-      ],
-      "bib_keys": [
-        "Creutz1983"
-      ],
-      "files": [],
-      "source_sha256": "a38a6f6f7b3f4894e8a20878da6b6e5f8822298dbd28a0eeb4863e8e9d89333a",
-      "status": "verified",
-      "retracted": false,
-      "provider": "crossref",
-      "checked_at_utc": "2026-12-06T08:21:32Z",
-      "resolved": {
-        "title": "Spinors and Space-Time",
-        "authors": [
-          "Penrose, Roger",
-          "Rindler, Wolfgang"
-        ],
-        "year": 1984,
-        "container": "Cambridge University Press"
-      },
-      "semantic_match": false,
-      "notes": "low_title_overlap(0.00)"
     },
     "doi:10.1017/cbo9780511804076": {
       "canonical_key": "doi:10.1017/cbo9780511804076",
@@ -3828,6 +4442,35 @@
       "semantic_match": true,
       "notes": ""
     },
+    "doi:10.1017/fmp.2021.15": {
+      "canonical_key": "doi:10.1017/fmp.2021.15",
+      "kind": "doi",
+      "identifier": "10.1017/fmp.2021.15",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Cubitt2022SpectralGapForumPi"
+      ],
+      "files": [],
+      "source_sha256": "b710eb24bc09b9d6a7e06fd1ba8c9e03b7c64b4c9b6e94aee683f9ab243222d4",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "Undecidability of the Spectral Gap",
+        "authors": [
+          "Cubitt, Toby",
+          "Perez-Garcia, David",
+          "Wolf, Michael M."
+        ],
+        "year": 2022,
+        "container": "Forum of Mathematics, Pi"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "doi:10.1017/s096249290100006x": {
       "canonical_key": "doi:10.1017/s096249290100006x",
       "kind": "doi",
@@ -3837,14 +4480,15 @@
         "references.bib"
       ],
       "bib_keys": [
-        "MarsdenWest2001"
+        "MarsdenWest2001",
+        "MarsdenWest2001DiscreteMechanics"
       ],
       "files": [],
-      "source_sha256": "ca8b6d442294d6a1820984467164d7a20532dec743f77b6b2338fd082a1a05db",
+      "source_sha256": "aee9679194ebceee9526108108e1eed20631a7ef2ff47f41eb348fad303ecf2e",
       "status": "verified",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-08T01:47:02Z",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
       "resolved": {
         "title": "Discrete mechanics and variational integrators",
         "authors": [
@@ -4784,17 +5428,20 @@
       "kind": "doi",
       "identifier": "10.1038/s41586-020-2964-7",
       "stores": [
+        "references.bib",
         "validation"
       ],
-      "bib_keys": [],
+      "bib_keys": [
+        "Morel2020RubidiumAlpha"
+      ],
       "files": [
         "PhysProof/Validation/ParticlePhysics/ElectronGMinus2Test.lean"
       ],
-      "source_sha256": "835e82fd50c05ce8867b2f84297e4ccb54a36b33f16551d0b462536bec86ee29",
+      "source_sha256": "2d1ea534f078a8a6ba9d20613e33456f90e617c8c454498fe7412720975b9b45",
       "status": "verified",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-14T07:49:25Z",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
       "resolved": {
         "title": "Determination of the fine-structure constant with an accuracy of 81 parts per trillion",
         "authors": [
@@ -4807,7 +5454,7 @@
         "container": "Nature"
       },
       "semantic_match": true,
-      "notes": "validation_only_doi"
+      "notes": ""
     },
     "doi:10.1038/s41586-021-04203-w": {
       "canonical_key": "doi:10.1038/s41586-021-04203-w",
@@ -5010,6 +5657,40 @@
           "Zoller, Peter"
         ],
         "year": 2023,
+        "container": "Nature"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1038/s41586-025-09833-y": {
+      "canonical_key": "doi:10.1038/s41586-025-09833-y",
+      "kind": "doi",
+      "identifier": "10.1038/s41586-025-09833-y",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "AlphaProof2026Nature"
+      ],
+      "files": [],
+      "source_sha256": "fd70575d055a91810220d7c1c352fcb03a8656774438850b132cb2885e5b3c36",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "Olympiad-level formal mathematical reasoning with reinforcement learning",
+        "authors": [
+          "Hubert, Thomas",
+          "Mehta, Rishi",
+          "Sartran, Laurent",
+          "Horváth, Miklós Z.",
+          "Žužić, Goran",
+          "Wieser, Eric",
+          "Huang, Aja",
+          "Schrittwieser, Julian"
+        ],
+        "year": 2026,
         "container": "Nature"
       },
       "semantic_match": true,
@@ -5414,6 +6095,40 @@
       },
       "semantic_match": true,
       "notes": "validation_only_doi"
+    },
+    "doi:10.1073/pnas.2321112121": {
+      "canonical_key": "doi:10.1073/pnas.2321112121",
+      "kind": "doi",
+      "identifier": "10.1073/pnas.2321112121",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Wolpert2024PNAS"
+      ],
+      "files": [],
+      "source_sha256": "0557469d40a8bd24e7355534d281da45734d4cfb261be36bc0a4b0579dd5df7f",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "Is stochastic thermodynamics the key to understanding the energy costs of computation?",
+        "authors": [
+          "Wolpert, David H.",
+          "Korbel, Jan",
+          "Lynn, Christopher W.",
+          "Tasnim, Farita",
+          "Grochow, Joshua A.",
+          "Kardeş, Gülce",
+          "Aimone, James B.",
+          "Balasubramanian, Vijay"
+        ],
+        "year": 2024,
+        "container": "Proceedings of the National Academy of Sciences"
+      },
+      "semantic_match": true,
+      "notes": ""
     },
     "doi:10.1073/pnas.2520095123": {
       "canonical_key": "doi:10.1073/pnas.2520095123",
@@ -5854,6 +6569,34 @@
       "semantic_match": true,
       "notes": ""
     },
+    "doi:10.1088/1367-2630/13/6/063001": {
+      "canonical_key": "doi:10.1088/1367-2630/13/6/063001",
+      "kind": "doi",
+      "identifier": "10.1088/1367-2630/13/6/063001",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Masanes2011DerivationQM"
+      ],
+      "files": [],
+      "source_sha256": "8abfae16251eb950ab8d939f909d725fceb2242cce23c5c9aef79ef0e5e44722",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "A derivation of quantum theory from physical requirements",
+        "authors": [
+          "Masanes, Lluís",
+          "Müller, Markus P"
+        ],
+        "year": 2011,
+        "container": "New Journal of Physics"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "doi:10.1088/1367-2630/16/10/103011": {
       "canonical_key": "doi:10.1088/1367-2630/16/10/103011",
       "kind": "doi",
@@ -5878,6 +6621,35 @@
           "Wolf, Michael M"
         ],
         "year": 2014,
+        "container": "New Journal of Physics"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1088/1367-2630/18/2/023049": {
+      "canonical_key": "doi:10.1088/1367-2630/18/2/023049",
+      "kind": "doi",
+      "identifier": "10.1088/1367-2630/18/2/023049",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Boyd2016Ratchet"
+      ],
+      "files": [],
+      "source_sha256": "656c456992f760e542789aa55326ae9e1fc77b2ca89a992493251c1483a1aef4",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "Identifying functional thermodynamics in autonomous Maxwellian ratchets",
+        "authors": [
+          "Boyd, Alexander B",
+          "Mandal, Dibyendu",
+          "Crutchfield, James P"
+        ],
+        "year": 2016,
         "container": "New Journal of Physics"
       },
       "semantic_match": true,
@@ -6035,6 +6807,88 @@
         ],
         "year": 2007,
         "container": "Journal of Statistical Mechanics: Theory and Experiment"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1088/1742-5468/aa7ee1": {
+      "canonical_key": "doi:10.1088/1742-5468/aa7ee1",
+      "kind": "doi",
+      "identifier": "10.1088/1742-5468/aa7ee1",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Kolchinsky2017Mismatch"
+      ],
+      "files": [],
+      "source_sha256": "4134c5aa2f5906f9f4167c9ed5445432ed0ec4b20fb4dcec63979cca2c8409c0",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "Dependence of dissipation on the initial distribution over states",
+        "authors": [
+          "Kolchinsky, Artemy",
+          "Wolpert, David H"
+        ],
+        "year": 2017,
+        "container": "Journal of Statistical Mechanics: Theory and Experiment"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1088/1751-8121/ab0850": {
+      "canonical_key": "doi:10.1088/1751-8121/ab0850",
+      "kind": "doi",
+      "identifier": "10.1088/1751-8121/ab0850",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Wolpert2019StochThermo"
+      ],
+      "files": [],
+      "source_sha256": "d3ef01122320cb6b37efb3427a5259d01f8228701a41673a32e08b2abde04329",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "The stochastic thermodynamics of computation",
+        "authors": [
+          "Wolpert, David H"
+        ],
+        "year": 2019,
+        "container": "Journal of Physics A: Mathematical and Theoretical"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1090/s0002-9947-1951-0041010-x": {
+      "canonical_key": "doi:10.1090/s0002-9947-1951-0041010-x",
+      "kind": "doi",
+      "identifier": "10.1090/s0002-9947-1951-0041010-x",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Kato1951Hydrogen"
+      ],
+      "files": [],
+      "source_sha256": "37eefb6289c27430669526ec6b061e93930d337271aa59b1ea8f8ed5210f9dc9",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "Fundamental properties of Hamiltonian operators of Schrödinger type",
+        "authors": [
+          "Kato, Tosio"
+        ],
+        "year": 1951,
+        "container": "Transactions of the American Mathematical Society"
       },
       "semantic_match": true,
       "notes": ""
@@ -6286,6 +7140,34 @@
       "semantic_match": true,
       "notes": "validation_only_doi"
     },
+    "doi:10.1098/rspa.2014.0540": {
+      "canonical_key": "doi:10.1098/rspa.2014.0540",
+      "kind": "doi",
+      "identifier": "10.1098/rspa.2014.0540",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "DeutschMarletto2015Info"
+      ],
+      "files": [],
+      "source_sha256": "16060976cdc5693071554665b0763d20e00d70debb6da7d9341cddaa867def81",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "Constructor theory of information",
+        "authors": [
+          "Deutsch, David",
+          "Marletto, Chiara"
+        ],
+        "year": 2015,
+        "container": "Proceedings of the Royal Society A: Mathematical, Physical and Engineering Sciences"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "doi:10.1103/7clf-sm2v": {
       "canonical_key": "doi:10.1103/7clf-sm2v",
       "kind": "doi",
@@ -6525,6 +7407,34 @@
       "semantic_match": true,
       "notes": ""
     },
+    "doi:10.1103/physreva.104.012214": {
+      "canonical_key": "doi:10.1103/physreva.104.012214",
+      "kind": "doi",
+      "identifier": "10.1103/physreva.104.012214",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Riechers2021Landauer"
+      ],
+      "files": [],
+      "source_sha256": "bf160b54277da0417467871440b581e27697cadac6069ea408704aeec665b8a6",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "Impossibility of achieving Landauer's bound for almost every quantum state",
+        "authors": [
+          "Riechers, Paul M.",
+          "Gu, Mile"
+        ],
+        "year": 2021,
+        "container": "Physical Review A"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "doi:10.1103/physreva.54.1844": {
       "canonical_key": "doi:10.1103/physreva.54.1844",
       "kind": "doi",
@@ -6699,6 +7609,35 @@
       },
       "semantic_match": true,
       "notes": "validation_only_doi"
+    },
+    "doi:10.1103/physreva.84.012311": {
+      "canonical_key": "doi:10.1103/physreva.84.012311",
+      "kind": "doi",
+      "identifier": "10.1103/physreva.84.012311",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Chiribella2011InformationalQM"
+      ],
+      "files": [],
+      "source_sha256": "ff82e4af47f551b6c527090c309dfe1377f7dc75a2ea016eac90d7525dd80fd1",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "Informational derivation of quantum theory",
+        "authors": [
+          "Chiribella, Giulio",
+          "D’Ariano, Giacomo Mauro",
+          "Perinotti, Paolo"
+        ],
+        "year": 2011,
+        "container": "Physical Review A"
+      },
+      "semantic_match": true,
+      "notes": ""
     },
     "doi:10.1103/physreva.89.052122": {
       "canonical_key": "doi:10.1103/physreva.89.052122",
@@ -7238,6 +8177,34 @@
       "semantic_match": true,
       "notes": ""
     },
+    "doi:10.1103/physrevd.88.124026": {
+      "canonical_key": "doi:10.1103/physrevd.88.124026",
+      "kind": "doi",
+      "identifier": "10.1103/physrevd.88.124026",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Glaser2013CausalSetAction"
+      ],
+      "files": [],
+      "source_sha256": "df7f775c0edfbab79639755f5fc1e624840a56e43370d0ab92196da6f09de8c3",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "Towards a definition of locality in a manifoldlike causal set",
+        "authors": [
+          "Glaser, Lisa",
+          "Surya, Sumati"
+        ],
+        "year": 2013,
+        "container": "Physical Review D"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "doi:10.1103/physrevd.90.072005": {
       "canonical_key": "doi:10.1103/physrevd.90.072005",
       "kind": "doi",
@@ -7388,6 +8355,35 @@
           "Dowker, Fay"
         ],
         "year": 2010,
+        "container": "Physical Review Letters"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1103/physrevlett.106.250601": {
+      "canonical_key": "doi:10.1103/physrevlett.106.250601",
+      "kind": "doi",
+      "identifier": "10.1103/physrevlett.106.250601",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Aurell2011OptimalLandauer"
+      ],
+      "files": [],
+      "source_sha256": "70f3a7d22da9bdd0b160e626a86aefc449a26fb8dbc42c2665670de1c694632a",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "Optimal Protocols and Optimal Transport in Stochastic Thermodynamics",
+        "authors": [
+          "Aurell, Erik",
+          "Mejía-Monasterio, Carlos",
+          "Muratore-Ginanneschi, Paolo"
+        ],
+        "year": 2011,
         "container": "Physical Review Letters"
       },
       "semantic_match": true,
@@ -7981,6 +8977,63 @@
       "semantic_match": true,
       "notes": "validation_only_doi"
     },
+    "doi:10.1103/physrevlett.125.100602": {
+      "canonical_key": "doi:10.1103/physrevlett.125.100602",
+      "kind": "doi",
+      "identifier": "10.1103/physrevlett.125.100602",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Proesmans2020FiniteTimeLandauer"
+      ],
+      "files": [],
+      "source_sha256": "47ddae1add7ea9b5c4f89c0d8413dc0bdc3babb86c6806c57318ad269276d4d1",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "Finite-Time Landauer Principle",
+        "authors": [
+          "Proesmans, Karel",
+          "Ehrich, Jannik",
+          "Bechhoefer, John"
+        ],
+        "year": 2020,
+        "container": "Physical Review Letters"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1103/physrevlett.126.010601": {
+      "canonical_key": "doi:10.1103/physrevlett.126.010601",
+      "kind": "doi",
+      "identifier": "10.1103/physrevlett.126.010601",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "VanVu2021WassersteinLandauer"
+      ],
+      "files": [],
+      "source_sha256": "a9b3808c83c5a7ac4533bd03cda7fd3ea4bd8e9a7d9b2db811ef2b5ec8288e9d",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "Geometrical Bounds of the Irreversibility in Markovian Systems",
+        "authors": [
+          "Van Vu, Tan",
+          "Hasegawa, Yoshihiko"
+        ],
+        "year": 2021,
+        "container": "Physical Review Letters"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "doi:10.1103/physrevlett.126.170601": {
       "canonical_key": "doi:10.1103/physrevlett.126.170601",
       "kind": "doi",
@@ -7989,14 +9042,15 @@
         "references.bib"
       ],
       "bib_keys": [
-        "Dago2021"
+        "Dago2021",
+        "Dago2021LandauerPRL"
       ],
       "files": [],
-      "source_sha256": "17d355be43ce0c6504c92fa438eb51546ca84c3c795a4f7585f32d30602070f1",
+      "source_sha256": "af77a880669b50c7236ba478f428e2765f2de193c34fb1d159f4cc6ca25ca45e",
       "status": "verified",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-06T08:21:32Z",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
       "resolved": {
         "title": "Information and Thermodynamics: Fast and Precise Approach to Landauer’s Bound in an Underdamped Micromechanical Oscillator",
         "authors": [
@@ -8005,6 +9059,38 @@
           "Barros, Nicolas",
           "Ciliberto, Sergio",
           "Bellon, Ludovic"
+        ],
+        "year": 2021,
+        "container": "Physical Review Letters"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1103/physrevlett.127.160401": {
+      "canonical_key": "doi:10.1103/physrevlett.127.160401",
+      "kind": "doi",
+      "identifier": "10.1103/physrevlett.127.160401",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Tran2021PowerLawLR"
+      ],
+      "files": [],
+      "source_sha256": "f5609e4a6fb3f06566e2a3547a9135a5b141128cec23c07ed2a9c6f6b41007e8",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "Lieb-Robinson Light Cone for Power-Law Interactions",
+        "authors": [
+          "Tran, Minh C.",
+          "Guo, Andrew Y.",
+          "Baldwin, Christopher L.",
+          "Ehrenberg, Adam",
+          "Gorshkov, Alexey V.",
+          "Lucas, Andrew"
         ],
         "year": 2021,
         "container": "Physical Review Letters"
@@ -8085,17 +9171,20 @@
       "kind": "doi",
       "identifier": "10.1103/physrevlett.130.071801",
       "stores": [
+        "references.bib",
         "validation"
       ],
-      "bib_keys": [],
+      "bib_keys": [
+        "Fan2023ElectronGMinus2"
+      ],
       "files": [
         "PhysProof/Validation/ParticlePhysics/ElectronGMinus2Test.lean"
       ],
-      "source_sha256": "d7804a81fbabef92252475d02f31835d47e942748cc08119c9545f09d3573d3c",
+      "source_sha256": "9789cc19eecc075d4b22ee2176568a1fb76ba9ba65ac8a33eee6bbea03bacb5f",
       "status": "verified",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-06T08:21:32Z",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
       "resolved": {
         "title": "Measurement of the Electron Magnetic Moment",
         "authors": [
@@ -8108,7 +9197,7 @@
         "container": "Physical Review Letters"
       },
       "semantic_match": true,
-      "notes": "validation_only_doi"
+      "notes": ""
     },
     "doi:10.1103/physrevlett.131.161802": {
       "canonical_key": "doi:10.1103/physrevlett.131.161802",
@@ -9140,6 +10229,120 @@
       "semantic_match": true,
       "notes": "validation_only_doi"
     },
+    "doi:10.1103/physrevresearch.2.033312": {
+      "canonical_key": "doi:10.1103/physrevresearch.2.033312",
+      "kind": "doi",
+      "identifier": "10.1103/physrevresearch.2.033312",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Kolchinsky2020Turing"
+      ],
+      "files": [],
+      "source_sha256": "549ae0e754cc5a4bf1514cc9cc8713eaa9f60263d46881b49c32484e349beba5",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "Thermodynamic costs of Turing machines",
+        "authors": [
+          "Kolchinsky, Artemy",
+          "Wolpert, David H."
+        ],
+        "year": 2020,
+        "container": "Physical Review Research"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1103/physrevresearch.3.043093": {
+      "canonical_key": "doi:10.1103/physrevresearch.3.043093",
+      "kind": "doi",
+      "identifier": "10.1103/physrevresearch.3.043093",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Nakazato2021GeometricThermo"
+      ],
+      "files": [],
+      "source_sha256": "345156ade448a546b120ffc72bdcdfcf9ae898dfcf86caadc207a22f34e10415",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "Geometrical aspects of entropy production in stochastic thermodynamics based on Wasserstein distance",
+        "authors": [
+          "Nakazato, Muka",
+          "Ito, Sosuke"
+        ],
+        "year": 2021,
+        "container": "Physical Review Research"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1103/physrevx.10.031038": {
+      "canonical_key": "doi:10.1103/physrevx.10.031038",
+      "kind": "doi",
+      "identifier": "10.1103/physrevx.10.031038",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Bausch2020SpectralGap1D"
+      ],
+      "files": [],
+      "source_sha256": "343b6290d872090c1cb7c7069bdcce7bfff2629a90ef657ec572082909cb2a33",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "Undecidability of the Spectral Gap in One Dimension",
+        "authors": [
+          "Bausch, Johannes",
+          "Cubitt, Toby S.",
+          "Lucia, Angelo",
+          "Perez-Garcia, David"
+        ],
+        "year": 2020,
+        "container": "Physical Review X"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1103/physrevx.11.041024": {
+      "canonical_key": "doi:10.1103/physrevx.11.041024",
+      "kind": "doi",
+      "identifier": "10.1103/physrevx.11.041024",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Kolchinsky2021PRX"
+      ],
+      "files": [],
+      "source_sha256": "15ba964b2988462ef940502e10a75a63add78b1de7898d6572a2845d796e2392",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "Work, Entropy Production, and Thermodynamics of Information under Protocol Constraints",
+        "authors": [
+          "Kolchinsky, Artemy",
+          "Wolpert, David H."
+        ],
+        "year": 2021,
+        "container": "Physical Review X"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "doi:10.1103/physrevx.13.041039": {
       "canonical_key": "doi:10.1103/physrevx.13.041039",
       "kind": "doi",
@@ -9174,6 +10377,65 @@
       "semantic_match": true,
       "notes": "validation_only_doi"
     },
+    "doi:10.1103/physrevx.14.021026": {
+      "canonical_key": "doi:10.1103/physrevx.14.021026",
+      "kind": "doi",
+      "identifier": "10.1103/physrevx.14.021026",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Manzano2024PRX"
+      ],
+      "files": [],
+      "source_sha256": "80b91b0731bb132d21d5096e15b3e98b6fd41de17a9d84daf2548fa9b1aa3752",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "Thermodynamics of Computations with Absolute Irreversibility, Unidirectional Transitions, and Stochastic Computation Times",
+        "authors": [
+          "Manzano, Gonzalo",
+          "Kardeş, Gülce",
+          "Roldán, Édgar",
+          "Wolpert, David H."
+        ],
+        "year": 2024,
+        "container": "Physical Review X"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1103/physrevx.8.031036": {
+      "canonical_key": "doi:10.1103/physrevx.8.031036",
+      "kind": "doi",
+      "identifier": "10.1103/physrevx.8.031036",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Boyd2018Modularity"
+      ],
+      "files": [],
+      "source_sha256": "657dedce30bce135058c7399b6c295d387f1b6d051bc6a75c923c8fe4cedbbba",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "Thermodynamics of Modularity: Structural Costs Beyond the Landauer Bound",
+        "authors": [
+          "Boyd, Alexander B.",
+          "Mandal, Dibyendu",
+          "Crutchfield, James P."
+        ],
+        "year": 2018,
+        "container": "Physical Review X"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "doi:10.1103/revmodphys.84.1527": {
       "canonical_key": "doi:10.1103/revmodphys.84.1527",
       "kind": "doi",
@@ -9202,6 +10464,62 @@
       },
       "semantic_match": true,
       "notes": "validation_only_doi"
+    },
+    "doi:10.1103/revmodphys.90.045003": {
+      "canonical_key": "doi:10.1103/revmodphys.90.045003",
+      "kind": "doi",
+      "identifier": "10.1103/revmodphys.90.045003",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Witten2018QFTEntanglement"
+      ],
+      "files": [],
+      "source_sha256": "4e85f95d893b0f7fe2f4803b8b643026d1f4e21e2036b6803d276056034b58b8",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "APS Medal for Exceptional Achievement in Research: Invited article on entanglement properties of quantum field theory",
+        "authors": [
+          "Witten, Edward"
+        ],
+        "year": 2018,
+        "container": "Reviews of Modern Physics"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1103/revmodphys.91.015002": {
+      "canonical_key": "doi:10.1103/revmodphys.91.015002",
+      "kind": "doi",
+      "identifier": "10.1103/revmodphys.91.015002",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Poland2019ConformalBootstrap"
+      ],
+      "files": [],
+      "source_sha256": "668b4ec997c09d668d72758bf79203d6cda2989ea4eeafdca81a87b81dd92308",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "The conformal bootstrap: Theory, numerical techniques, and applications",
+        "authors": [
+          "Poland, David",
+          "Rychkov, Slava",
+          "Vichi, Alessandro"
+        ],
+        "year": 2019,
+        "container": "Reviews of Modern Physics"
+      },
+      "semantic_match": true,
+      "notes": ""
     },
     "doi:10.1103/revmodphys.93.025010": {
       "canonical_key": "doi:10.1103/revmodphys.93.025010",
@@ -9235,6 +10553,38 @@
           "Taylor, Barry N."
         ],
         "year": 2021,
+        "container": "Reviews of Modern Physics"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1103/revmodphys.95.035002": {
+      "canonical_key": "doi:10.1103/revmodphys.95.035002",
+      "kind": "doi",
+      "identifier": "10.1103/revmodphys.95.035002",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Defenu2023LongRangeRMP"
+      ],
+      "files": [],
+      "source_sha256": "e9226a51666270d77c644be554e0518d30343f964e85276807ea9001aafeb976",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "Long-range interacting quantum systems",
+        "authors": [
+          "Defenu, Nicolò",
+          "Donner, Tobias",
+          "Macrì, Tommaso",
+          "Pagano, Guido",
+          "Ruffo, Stefano",
+          "Trombettoni, Andrea"
+        ],
+        "year": 2023,
         "container": "Reviews of Modern Physics"
       },
       "semantic_match": true,
@@ -9472,6 +10822,38 @@
       "semantic_match": true,
       "notes": "validation_only_doi"
     },
+    "doi:10.1126/sciadv.abj9119": {
+      "canonical_key": "doi:10.1126/sciadv.abj9119",
+      "kind": "doi",
+      "identifier": "10.1126/sciadv.abj9119",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Ness2021DualQSL"
+      ],
+      "files": [],
+      "source_sha256": "575775b142a98632c3c91dd840978c9e3e4b9370d820316bdac5d4fd17c7e761",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "Observing crossover between quantum speed limits",
+        "authors": [
+          "Ness, Gal",
+          "Lam, Manolo R.",
+          "Alt, Wolfgang",
+          "Meschede, Dieter",
+          "Sagi, Yoav",
+          "Alberti, Andrea"
+        ],
+        "year": 2021,
+        "container": "Science Advances"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "doi:10.1126/sciadv.adj2778": {
       "canonical_key": "doi:10.1126/sciadv.adj2778",
       "kind": "doi",
@@ -9528,6 +10910,35 @@
       },
       "semantic_match": true,
       "notes": "validation_only_doi"
+    },
+    "doi:10.1126/science.1073287": {
+      "canonical_key": "doi:10.1126/science.1073287",
+      "kind": "doi",
+      "identifier": "10.1126/science.1073287",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Mezard2002RandomSAT"
+      ],
+      "files": [],
+      "source_sha256": "58bb0553de731562d2c43d5f0db04c85468407fd10b11996377ccef265644370",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "Analytic and Algorithmic Solution of Random Satisfiability Problems",
+        "authors": [
+          "Mézard, M.",
+          "Parisi, G.",
+          "Zecchina, R."
+        ],
+        "year": 2002,
+        "container": "Science"
+      },
+      "semantic_match": true,
+      "notes": ""
     },
     "doi:10.1126/science.1104149": {
       "canonical_key": "doi:10.1126/science.1104149",
@@ -9718,6 +11129,40 @@
       },
       "semantic_match": true,
       "notes": "validation_only_doi"
+    },
+    "doi:10.1126/science.aaz5601": {
+      "canonical_key": "doi:10.1126/science.aaz5601",
+      "kind": "doi",
+      "identifier": "10.1126/science.aaz5601",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Bartolomei2020AnyonCollisions"
+      ],
+      "files": [],
+      "source_sha256": "d5c82b1b88cbe69776ec19286d06c459aa413aef543d1bc4e71b0b338563a707",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "Fractional statistics in anyon collisions",
+        "authors": [
+          "Bartolomei, H.",
+          "Kumar, M.",
+          "Bisognin, R.",
+          "Marguerite, A.",
+          "Berroir, J.-M.",
+          "Bocquillon, E.",
+          "Plaçais, B.",
+          "Cavanna, A."
+        ],
+        "year": 2020,
+        "container": "Science"
+      },
+      "semantic_match": true,
+      "notes": ""
     },
     "doi:10.1126/science.abc7776": {
       "canonical_key": "doi:10.1126/science.abc7776",
@@ -10063,6 +11508,66 @@
       "semantic_match": true,
       "notes": ""
     },
+    "doi:10.1145/3485628": {
+      "canonical_key": "doi:10.1145/3485628",
+      "kind": "doi",
+      "identifier": "10.1145/3485628",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Ji2021MIPStarRE"
+      ],
+      "files": [],
+      "source_sha256": "7c28ef621bd1f5f4e5ef8f60282011faf1ddbbb9e19e4343fb5eddbca350ae01",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "MIP* = RE",
+        "authors": [
+          "Ji, Zhengfeng",
+          "Natarajan, Anand",
+          "Vidick, Thomas",
+          "Wright, John",
+          "Yuen, Henry"
+        ],
+        "year": 2021,
+        "container": "Communications of the ACM"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1145/3564246.3585114": {
+      "canonical_key": "doi:10.1145/3564246.3585114",
+      "kind": "doi",
+      "identifier": "10.1145/3564246.3585114",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Anshu2023NLTS"
+      ],
+      "files": [],
+      "source_sha256": "a41656c6532af359b65e1c5f2783bd8a281c79fb4c69896c2521fa7c0a849568",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "NLTS Hamiltonians from Good Quantum Codes",
+        "authors": [
+          "Anshu, Anurag",
+          "Breuckmann, Nikolas P.",
+          "Nirkhe, Chinmay"
+        ],
+        "year": 2023,
+        "container": "Proceedings of the 55th Annual ACM Symposium on Theory of Computing"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "doi:10.1145/800157.805047": {
       "canonical_key": "doi:10.1145/800157.805047",
       "kind": "doi",
@@ -10151,26 +11656,6 @@
       "semantic_match": true,
       "notes": ""
     },
-    "doi:10.11499/sicejl.48.21": {
-      "canonical_key": "doi:10.11499/sicejl.48.21",
-      "kind": "doi",
-      "identifier": "10.11499/sicejl.48.21",
-      "stores": [
-        "references.bib"
-      ],
-      "bib_keys": [
-        "Schmidhuber2009"
-      ],
-      "files": [],
-      "source_sha256": "efa7ac429c250d6567a508b5ec18d596559bf583a41a057ce559c66009ae3b12",
-      "status": "not_found",
-      "retracted": false,
-      "provider": "crossref+datacite",
-      "checked_at_utc": "2026-12-16T21:07:35Z",
-      "resolved": null,
-      "semantic_match": false,
-      "notes": "HTTP 404 from Crossref & DataCite"
-    },
     "doi:10.1201/9781315275826": {
       "canonical_key": "doi:10.1201/9781315275826",
       "kind": "doi",
@@ -10186,7 +11671,7 @@
       "status": "verified",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-06T08:21:32Z",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
       "resolved": {
         "title": "Geometry, Topology and Physics",
         "authors": [
@@ -10195,8 +11680,8 @@
         "year": 2018,
         "container": "CRC Press"
       },
-      "semantic_match": false,
-      "notes": "year_delta(2003 vs 2018)"
+      "semantic_match": true,
+      "notes": ""
     },
     "doi:10.1214/23-sts894": {
       "canonical_key": "doi:10.1214/23-sts894",
@@ -10251,6 +11736,34 @@
         ],
         "year": 1956,
         "container": "The Annals of Mathematical Statistics"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1215/00127094-2022-0106": {
+      "canonical_key": "doi:10.1215/00127094-2022-0106",
+      "kind": "doi",
+      "identifier": "10.1215/00127094-2022-0106",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Delalande2023Brenier"
+      ],
+      "files": [],
+      "source_sha256": "38f18fdc7af2d25e13ebc55708904da285dd835f6f4593e0ac06d5e1e927040e",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "Quantitative stability of optimal transport maps under variations of the target measure",
+        "authors": [
+          "Delalande, Alex",
+          "Mérigot, Quentin"
+        ],
+        "year": 2023,
+        "container": "Duke Mathematical Journal"
       },
       "semantic_match": true,
       "notes": ""
@@ -10354,7 +11867,7 @@
       "status": "verified",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-06T08:21:32Z",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
       "resolved": {
         "title": "PCT, Spin and Statistics, and All That",
         "authors": [
@@ -10364,8 +11877,8 @@
         "year": 2001,
         "container": "Princeton University Press"
       },
-      "semantic_match": false,
-      "notes": "year_delta(1964 vs 2001)"
+      "semantic_match": true,
+      "notes": ""
     },
     "doi:10.1534/genetics.114.171850": {
       "canonical_key": "doi:10.1534/genetics.114.171850",
@@ -10571,6 +12084,33 @@
       "semantic_match": true,
       "notes": ""
     },
+    "doi:10.2307/1970331": {
+      "canonical_key": "doi:10.2307/1970331",
+      "kind": "doi",
+      "identifier": "10.2307/1970331",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Nelson1959AnalyticVectors"
+      ],
+      "files": [],
+      "source_sha256": "8383d6b34a71e550bd96985506f0ff5ab10a79824d7d06929154685a618f6ca6",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "Analytic Vectors",
+        "authors": [
+          "Nelson, Edward"
+        ],
+        "year": 1959,
+        "container": "The Annals of Mathematics"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "doi:10.2307/j.ctv10crg8w": {
       "canonical_key": "doi:10.2307/j.ctv10crg8w",
       "kind": "doi",
@@ -10586,7 +12126,7 @@
       "status": "verified",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-06T08:21:32Z",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
       "resolved": {
         "title": "Lectures on Hermite and Laguerre Expansions. (MN-42), Volume 42",
         "authors": [
@@ -10595,8 +12135,8 @@
         "year": 2020,
         "container": "Princeton University Press"
       },
-      "semantic_match": false,
-      "notes": "year_delta(1993 vs 2020)"
+      "semantic_match": true,
+      "notes": ""
     },
     "doi:10.3390/atoms7010028": {
       "canonical_key": "doi:10.3390/atoms7010028",
@@ -10993,6 +12533,34 @@
       "semantic_match": true,
       "notes": ""
     },
+    "doi:10.4007/annals.2021.194.1.3": {
+      "canonical_key": "doi:10.4007/annals.2021.194.1.3",
+      "kind": "doi",
+      "identifier": "10.4007/annals.2021.194.1.3",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Aizenman2021TrivialityPhi4"
+      ],
+      "files": [],
+      "source_sha256": "17ed4cb4226b579d0a066df424cf889b20086eaa91d704d781423c422c215a76",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "Marginal triviality of the scaling limits of critical 4D Ising and $\\lambda\\phi_4^4$ models",
+        "authors": [
+          "Aizenman, Michael",
+          "Duminil-Copin, Hugo"
+        ],
+        "year": 2021,
+        "container": "Annals of Mathematics"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "doi:10.4064/aa-22-3-277-286": {
       "canonical_key": "doi:10.4064/aa-22-3-277-286",
       "kind": "doi",
@@ -11095,7 +12663,7 @@
       "status": "verified",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-06T08:21:32Z",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
       "resolved": {
         "title": "The Logic of Scientific Discovery",
         "authors": [
@@ -11104,8 +12672,8 @@
         "year": 2005,
         "container": "Routledge"
       },
-      "semantic_match": false,
-      "notes": "year_delta(1959 vs 2005)"
+      "semantic_match": true,
+      "notes": ""
     },
     "doi:10.48550/arxiv.1311.2540": {
       "canonical_key": "doi:10.48550/arxiv.1311.2540",
@@ -11919,6 +13487,33 @@
       "semantic_match": true,
       "notes": "NIST Digital Library of Mathematical Functions (living digital reference)"
     },
+    "manual:DeepMindFormalPapers2026": {
+      "canonical_key": "manual:DeepMindFormalPapers2026",
+      "kind": "manual",
+      "identifier": "DeepMindFormalPapers2026",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "DeepMindFormalPapers2026"
+      ],
+      "files": [],
+      "source_sha256": "be57dfcb27acc6a8920dbd2bcf58aa2ee92dece78931c2ec32bc510df817e73c",
+      "status": "manual_primary_source",
+      "retracted": false,
+      "provider": "manual_exemption",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "Formal Papers and Formal Conjectures in Lean 4",
+        "authors": [
+          "Google DeepMind"
+        ],
+        "year": 2026,
+        "container": "https://github.com/google-deepmind/formal-conjectures"
+      },
+      "semantic_match": true,
+      "notes": "Open-source Lean 4 formalization repository (google-deepmind/formal-papers)"
+    },
     "manual:DouglasBochner2026": {
       "canonical_key": "manual:DouglasBochner2026",
       "kind": "manual",
@@ -12054,6 +13649,33 @@
       },
       "semantic_match": true,
       "notes": "Clay Mathematics Institute Millennium Prize problem statement (no publisher DOI)"
+    },
+    "manual:KobayashiNomizu1963": {
+      "canonical_key": "manual:KobayashiNomizu1963",
+      "kind": "manual",
+      "identifier": "KobayashiNomizu1963",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "KobayashiNomizu1963"
+      ],
+      "files": [],
+      "source_sha256": "4cafb965897b2ab321d0c187030a9c616054cf845f385cee3305bef9666d3f2d",
+      "status": "manual_primary_source",
+      "retracted": false,
+      "provider": "manual_exemption",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "Foundations of Differential Geometry, Vol. I",
+        "authors": [
+          "Kobayashi, Shoshichi and Nomizu, Katsumi"
+        ],
+        "year": 1963,
+        "container": "Interscience / Wiley"
+      },
+      "semantic_match": true,
+      "notes": "Classic 1963 monograph (Interscience / Wiley Vol. I, pre-DOI)"
     },
     "manual:Kraft1949": {
       "canonical_key": "manual:Kraft1949",
@@ -12276,6 +13898,60 @@
       },
       "semantic_match": true,
       "notes": "Izvestiya Akademii Nauk SSSR Ser. Mat. 15, 47-52 (1951, pre-DOI primary source for Hot-Spot normality criterion)"
+    },
+    "manual:ReedSimon1975": {
+      "canonical_key": "manual:ReedSimon1975",
+      "kind": "manual",
+      "identifier": "ReedSimon1975",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "ReedSimon1975"
+      ],
+      "files": [],
+      "source_sha256": "78daad13caa263540c635a68773421f7569656c48977872abefbd5fd3ac23d90",
+      "status": "manual_primary_source",
+      "retracted": false,
+      "provider": "manual_exemption",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "Methods of Modern Mathematical Physics, Vol. II: Fourier Analysis, Self-Adjointness",
+        "authors": [
+          "Reed, Michael and Simon, Barry"
+        ],
+        "year": 1975,
+        "container": "Academic Press"
+      },
+      "semantic_match": true,
+      "notes": "Classic 1975 monograph (Academic Press Vol. II, pre-DOI)"
+    },
+    "manual:SciLean2024": {
+      "canonical_key": "manual:SciLean2024",
+      "kind": "manual",
+      "identifier": "SciLean2024",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "SciLean2024"
+      ],
+      "files": [],
+      "source_sha256": "517aad0c016dd97cf46d87f48367b9c437f595913b3759b1de9850f9f45f4af9",
+      "status": "manual_primary_source",
+      "retracted": false,
+      "provider": "manual_exemption",
+      "checked_at_utc": "2026-12-16T21:23:30Z",
+      "resolved": {
+        "title": "SciLean: Scientific Computing in Lean 4",
+        "authors": [
+          "Skrivan, Tomas"
+        ],
+        "year": 2024,
+        "container": "https://github.com/lecopivo/SciLean"
+      },
+      "semantic_match": true,
+      "notes": "Open-source Lean 4 scientific computing repository (lecopivo/SciLean)"
     },
     "manual:StacksProject": {
       "canonical_key": "manual:StacksProject",
