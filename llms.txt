@@ -13,18 +13,19 @@
 - **Full Machine Sitemap (all 20 `/dossier-<area>.json` shards + all 8 `/lab*.json` manifests)**: https://physproof.thisness.us/sitemap.xml
 - **Direct Raw Source Proxy**: `https://physproof.thisness.us/?src=<repo-path>&repo=physproof`
 
-## Core Repository Entrypoints (`Lean v4.37.0` + Mathlib + TauCeti — `1,773` project + `9,095` vendored = `10,868` `.lean` files)
-- `README.md` — Full technical + plain-English guide, corpus atlas (`791,302` project LOC, `58,061` decls, `43,296` theorems), and kernel refutations
-- `TRUST.md` — Two-tier `TRUST-SCHEMA-v1` contract (`0` forbidden hooks: `implemented_by`, `csimp`, `@[extern]`, `unsafe`, `skipKernelTC`, `trustedArith`, `bv_decide`, `prelude`, `mkEmptyEnvironment`, `Lean.ofReduceBool`)
+## Core Repository Entrypoints (`Lean v4.37.0` + Mathlib + TauCeti — `1,778` project + `9,095` vendored = `10,873` `.lean` files)
+- **Team Provenance (`M-Gemini`):** Built collaboratively by **M-Gemini** (**Mischa** + **Gemini** via Google Antigravity); AI stays strictly outside every formal verification TCB.
+- `README.md` — Full technical + plain-English guide, corpus atlas (`825,177` project LOC, `59,269` decls, `43,579` theorems), and kernel refutations
+- `TRUST.md` — Two-tier `TRUST-SCHEMA-v1` contract (`0` forbidden hooks: `implemented_by`, `csimp`, `@[extern]`, `unsafe`, `skipKernelTC`, `trustedArith`, `bv_decide`, `native_decide`, `prelude`, `mkEmptyEnvironment`, `Lean.ofReduceBool`)
 - `formalization.yaml` — Schema v0.4 machine-readable formalization provenance
 - `AGENTS.md` — Epistemic charter and verification discipline for AI coding & theorem-proving agents
 - `PhysProof/Validation/HeadlineScopeLedger.lean` (+ `PhysProof/Validation/Shards/Wave{1,2A,2B,2C,3}Gates.lean` & `DeepMindGates.lean`) — 102 graded pillar headlines (`66` root + `23` Wave1 + `7` Wave2A + `3` Wave2B + `2` Wave2C + `1` Wave3: `whole=58`, `clauses=24`, `special_case=1`, `conditional_on=1`, `toy_model=18`)
-- `PhysProof/Validation/TagRegistry.lean` (+ sharded gates) — 172 permanent `PP-XXXX` theorem citations (`136` root + `36` sharded, max `PP-0233`) & `0F5X` non-trivial premise witnesses (`0` refutable, `0` bumped)
-- `PhysProof/Validation/Omnibus.lean` — 262 DirectPriorFree empirical predictions, 97 formal refutations & 60 certified experimental bands locked to `408` entries in `citation_lock.json`
-- `PhysProof/Validation/PermanentSorryRegistry.lean` — 12 explicitly quarantined open frontier problems (`0` sorry-carrying defs, `74` live / `49` retired project axioms)
-- `PhysProof/Validation/RootGates.lean` — 9 root linters (`8` zero-error incl. unsuppressable `tierZeroHygiene` + `1` `#guard_msgs`-pinned `unusedPhysicsHyp` at `7` across `66,479` audited decls + `55,755` auto-gen) & `0` `native_decide` across all `7` verification roots (`RootGates` + 6 shards; pure-TCB harness + `Wave3Gates` upgraded to native Lean `v4.37.0` `module` syntax)
+- `PhysProof/Validation/TagRegistry.lean` (+ sharded gates) — 172 permanent `PP-XXXX` theorem citations (`136` root + `36` sharded, max `PP-0233`) & `0F5X` non-trivial premise witnesses (`34` witnesses covering `36/40` root premise heads, `0` refutable, `0` bumped)
+- `PhysProof/Validation/Omnibus.lean` — 262 DirectPriorFree empirical predictions, 97 formal refutations & 60 certified experimental bands locked to `467` entries in `citation_lock.json`
+- `PhysProof/Validation/PermanentSorryRegistry.lean` — 12 explicitly quarantined open frontier problems (`0` sorry-carrying defs, `72` live / `51` retired project axioms)
+- `PhysProof/Validation/RootGates.lean` — 9 root linters (`8` zero-error incl. unsuppressable `tierZeroHygiene` + `1` `#guard_msgs`-pinned `unusedPhysicsHyp` at `7` across `66,399` audited decls + `55,843` auto-gen) & `0` `native_decide` across all `7` verification roots (`RootGates` + 6 shards; pure-TCB harness + `Wave3Gates` upgraded to native Lean `v4.37.0` `module` syntax)
 - `PhysProof/Linter.lean` — 7 custom `@[env_linter]` anti-fake-green checks (incl. unsuppressable `tierZeroHygiene`, paired with `2` Batteries linters in `RootGates.lean`)
-- `docs/README.md` — Indexed archive of 11 Executive Council decisions, 17 Deep Research dossiers & monographs, and 15 blueprints
+- `docs/README.md` — Indexed archive of 11 Executive Council decisions, 18 Deep Research dossiers & monographs, and 15 blueprints
 
 ## Key Mathematical Physics & Number Theory Domains
 - **Geometric Mechanics & Symplectic Integration**: `PhysProof/Physics/Classical/Symplectic/`, `PhysProof/Physics/Classical/DiscreteMechanics/`
@@ -39,6 +40,6 @@
 - **Verified Neural Control Replay (`PP-0034`, `PP-0036`)**: `PhysProof/Targets/NeuralControl/`
 
 ## Companion Ecosystem (All Open for AI Discovery & Training)
-- `https://github.com/mischa-thisness/physproof-system` (MIT) — Zero-Mathlib `Lean v4.37.0` RV64IMW ISA, Stage-3 Sv39 microkernel, RTL SoC, pure-`CIC_0` `Cmos0` (`325` CI-gated + `150` `Cmos0` theorems, `17/17` killed HW mutants [`11` RTL + `6` CMOS], `SOC-001`..`SOC-014` `18`-edge chain, `39` Wasm closures) & SKY130A silicon
-- `https://github.com/mischa-thisness/physproof-forge` (MIT) — Off-kernel GPU CEGIS, CROWN BaB & Gate-0 anti-Goodhart guards (`150/150` stdlib unit tests, `69/69` killed guard mutants across `16` modules, Waves 0–3 empirical campaigns)
-- `https://github.com/mischa-thisness/physproof-live` (MIT) — Bare-metal Rust Wasm observatory, `16`-tool / `11`-resource Remote MCP hub & `96`-closure (`57` `PhysProof` + `39` `physproof-system`) browser `nanoda_lib` verifier
+- `https://github.com/mischa-thisness/physproof-system` (MIT) — Zero-Mathlib `Lean v4.37.0` RV64IMW ISA, Stage-3 Sv39 microkernel, RTL SoC, pure-`CIC_0` `Cmos0` (`150` thms) + `Lrat0` (`40` thms) + `Stage0LratValidation` (`56` thms), `325` CI-gated theorems, `17/17` killed HW mutants [`11` RTL + `6` CMOS], `SOC-001`..`SOC-014` `18`-edge chain, `41` Wasm closures, SKY130A silicon, & consolidated `metal/` bare-metal enclaves (`12` zero-dep Rust crates, `6` `PR-0b` VCG controls)
+- `https://github.com/mischa-thisness/physproof-forge` (MIT) — Off-kernel GPU CEGIS, CROWN BaB & Gate-0 anti-Goodhart guards (`231/231` stdlib unit tests across `28` files, `84/84` killed guard mutants across `21` modules, `18` empirical/fleet campaign modules)
+- `https://github.com/mischa-thisness/physproof-live` (MIT) — `v0.18.89` bare-metal Rust Wasm observatory (`13` cores incl. `#soc` `metal-smt`/`metal-trace`/`stage0_lrat`), `16`-tool / `11`-resource Remote MCP hub & `112`-closure (`71` `PhysProof` + `41` `physproof-system`) browser `nanoda_lib` verifier

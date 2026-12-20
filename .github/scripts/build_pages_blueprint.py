@@ -679,7 +679,7 @@ def render_index_html(data: Dict[str, Any], has_logo: bool) -> str:
           <div id="burndown-svg"></div>
         </div>
         <div class="chart-box">
-          <div style="font-family: var(--mono); font-size: 0.78rem; color: var(--muted); margin-bottom: 0.7rem;">GRADED HEADLINE SCOPE LEDGER (101 HEADLINES)</div>
+          <div style="font-family: var(--mono); font-size: 0.78rem; color: var(--muted); margin-bottom: 0.7rem;">GRADED HEADLINE SCOPE LEDGER (102 HEADLINES)</div>
           <div id="grade-bars" class="grade-bars"></div>
         </div>
       </div>

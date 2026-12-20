@@ -2,7 +2,7 @@
 
 > **Zero compile-time interference:** Everything under `roadmaps/`, `goals/`, and `.github/scripts/` is 100% out-of-band metadata & tooling. Zero `.lean` modules are modified or imported by this layer.
 
-Modeled on `TauCetiProject/{TauCetiRoadmap,TauCetiProgress,tauceti-claims}`, this directory partitions all **1,760 project `.lean` modules** across **9 orthogonal `<= 20`-character GUT-PCI Unification Pillars (`P1`–`P9`)**, pairing each pillar with:
+Modeled on `TauCetiProject/{TauCetiRoadmap,TauCetiProgress,tauceti-claims}`, this directory partitions all **1,777 `PhysProof/**/*.lean` project modules** (+ root `PhysProof.lean` = `1,778`) across **9 orthogonal `<= 20`-character GUT-PCI Unification Pillars (`P1`–`P9`)**, pairing each pillar with:
 
 1. **`metadata.toml`** — Machine-checked schema (`id`, `pillar`, `title`, `arxiv_classes`, `facades`, disjoint `source_dirs`, `est_sessions`, `est_cu`, and `github_project_pillar` synced 1:1 with GitHub Project `#3`).
 2. **`README.md`** — Human-steered single-session `/goal` specification with numbered sections (`## 1.`, `## 2.`, ...), explicit `*Needs:*` dependency edges, `PP-XXXX` / `SOC-XXXX` targets, and binary verification criteria.
@@ -16,16 +16,16 @@ Completed pillars or finished multi-session campaigns are archived under [`Compl
 <!-- BEGIN:PILLAR_TABLE -->
 | ID | Pillar Directory | Canonical Slug | Project #3 Pillar | `.lean` Files | Open / Total Goals | Est. Sessions | Colab CU |
 | :---: | :--- | :--- | :--- | ---: | :---: | ---: | ---: |
-| **`P1`** | [`P1_OperatorSpectral/`](P1_OperatorSpectral/README.md) | `operator-spectral` | `P1 · operator-spectral` | 178 | 3 / 4 | 3 | 8 |
-| **`P2`** | [`P2_QuantumInfo/`](P2_QuantumInfo/README.md) | `quantum-info` | `P2 · quantum-info` | 191 | 2 / 3 | 2 | 6 |
-| **`P3`** | [`P3_QftGaugeGeometry/`](P3_QftGaugeGeometry/README.md) | `qft-gauge-geometry` | `P3 · qft-gauge-geometry` | 488 | 3 / 4 | 3 | 9 |
-| **`P4`** | [`P4_ManyBodyCondensed/`](P4_ManyBodyCondensed/README.md) | `many-body-condensed` | `P4 · many-body-condensed` | 126 | 2 / 3 | 2 | 5 |
-| **`P5`** | [`P5_ClassicalPde/`](P5_ClassicalPde/README.md) | `classical-pde` | `P5 · classical-pde` | 62 | 2 / 3 | 2 | 5 |
+| **`P1`** | [`P1_OperatorSpectral/`](P1_OperatorSpectral/README.md) | `operator-spectral` | `P1 · operator-spectral` | 179 | 3 / 4 | 3 | 8 |
+| **`P2`** | [`P2_QuantumInfo/`](P2_QuantumInfo/README.md) | `quantum-info` | `P2 · quantum-info` | 192 | 2 / 3 | 2 | 6 |
+| **`P3`** | [`P3_QftGaugeGeometry/`](P3_QftGaugeGeometry/README.md) | `qft-gauge-geometry` | `P3 · qft-gauge-geometry` | 489 | 3 / 4 | 3 | 9 |
+| **`P4`** | [`P4_ManyBodyCondensed/`](P4_ManyBodyCondensed/README.md) | `many-body-condensed` | `P4 · many-body-condensed` | 127 | 2 / 3 | 2 | 5 |
+| **`P5`** | [`P5_ClassicalPde/`](P5_ClassicalPde/README.md) | `classical-pde` | `P5 · classical-pde` | 66 | 2 / 3 | 2 | 5 |
 | **`P6`** | [`P6_GravityHolography/`](P6_GravityHolography/README.md) | `gravity-holography` | `P6 · gravity-holography` | 76 | 2 / 3 | 2 | 4 |
-| **`P7`** | [`P7_ComputeInfoSilicon/`](P7_ComputeInfoSilicon/README.md) | `compute-info-silicon` | `P7 · compute-info-silicon` | 186 | 3 / 4 | 3 | 7 |
+| **`P7`** | [`P7_ComputeInfoSilicon/`](P7_ComputeInfoSilicon/README.md) | `compute-info-silicon` | `P7 · compute-info-silicon` | 183 | 3 / 4 | 3 | 7 |
 | **`P8`** | [`P8_NumberTheoryZeta/`](P8_NumberTheoryZeta/README.md) | `number-theory-zeta` | `P8 · number-theory-zeta` | 53 | 1 / 2 | 1 | 3 |
-| **`P9`** | [`P9_EmpiricalEpistemic/`](P9_EmpiricalEpistemic/README.md) | `empirical-epistemic` | `P9 · empirical-epistemic` | 400 | 2 / 3 | 2 | 5 |
-| **Total** | **9 GUT-PCI Pillars + [`Completed/`](Completed/)** | — | `9 + Cross-Pillar` | **1760** | **20 / 29** | **20** | **52** |
+| **`P9`** | [`P9_EmpiricalEpistemic/`](P9_EmpiricalEpistemic/README.md) | `empirical-epistemic` | `P9 · empirical-epistemic` | 412 | 2 / 3 | 2 | 5 |
+| **Total** | **9 GUT-PCI Pillars + [`Completed/`](Completed/)** | — | `9 + Cross-Pillar` | **1777** | **20 / 29** | **20** | **52** |
 <!-- END:PILLAR_TABLE -->
 
 ## Deterministic Tooling

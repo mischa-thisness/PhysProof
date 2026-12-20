@@ -11,7 +11,7 @@ facades = [
   "PhysProof.Foundations.ConstructorTheory",
   "PhysProof.Foundations.ItFromBit",
   "PhysProof.Computable",
-  "PhysProof.Wheeler",
+  "PhysProof.Foundations.ItFromBit.WheelerCatalogue",
 ]
 source_dirs = [
   "PhysProof/Foundations/*.lean",
@@ -23,7 +23,6 @@ source_dirs = [
   "PhysProof/Foundations/ConstructorTheory",
   "PhysProof/Foundations/ItFromBit",
   "PhysProof/Computable",
-  "PhysProof/Wheeler",
   "PhysProof/ThirdParty/DeepMind/Chaitin",
   "PhysProof/ThirdParty/DeepMind/ConstructorTheory",
   "PhysProof/ThirdParty/DeepMind/Lean4Lean",

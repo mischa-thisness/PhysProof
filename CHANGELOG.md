@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Documentation & Tooling
+- **Portfolio Alignment, M-Gemini Provenance, Blueprint Sync & OLED Visual Refresh (`README.md`, `AGENTS.md`, `TRUST.md`, `llms.txt`, `formalization.yaml`, `docs/README.md`, `roadmaps/`, `.github/scripts/{build_pages_blueprint,test_roadmap_tooling}.py`, `docs/assets/*.png` — 2026-12-19):**
+  - Added upfront and bottom **M-Gemini** (**Mischa** + **Gemini** via Google Antigravity) team attribution across docs and all 5 regenerated 2× Retina OLED graphics (`hero-banner`, `social-preview`, `stack-architecture`, `epistemic-firewall`, `corpus-atlas`).
+  - Synchronized all corpus & companion counts (`1,778` project + `9,095` vendored = `10,873` modules, `825,177` LOC, `43,579` theorems, `66,399` audited + `55,843` auto decls, `58 whole` / `24 clauses` / `102` graded headlines, `34` `0F5X` witnesses covering `36/40` heads, `72` live / `51` retired axioms, `467` locked citations, `0` `native_decide`, `Lean v4.37.0`, `112` live `nanoda_lib` browser closures [`71` `PhysProof` + `41` `physproof-system`], consolidated `physproof-system/metal/`, `physproof-forge` `231/231` tests / `84/84` mutants, `physproof-live` `v0.18.89` / `13` Wasm cores), populated empty `PP-0224` module field in `formalization.yaml`, and refreshed `roadmaps/` `STATUS.md` + `build_pages_blueprint.py` (`1,778` files, `102` headlines).
+
 ### Changed
 - **Retired Predecessor Link Cleanup (`README.md`, `TRUST.md` — 2026-12-19):** Replaced links to retired/deleted predecessor repositories (`physproof-soc`, `lean-os`, `physproof-site`, `lean-quantum-info`) with clean historical lineage prose while retaining the live public link to [`PhysProof-early`](https://github.com/mischa-thisness/PhysProof-early).
 - **Dual-Substrate Proof-to-Silicon Mission Alignment (`README.md` — 2026-12-19, `CNL-20261220-BC75`):** Updated top-level repository summary to reflect `physproof-system`'s consolidated dual-substrate silicon layer (custom open-foundry RTL/GDSII in `physproof-system/silicon/` alongside bare-metal commercial silicon enclaves in `physproof-system/metal/`), preserving pure-Lean `CC0-1.0` root hygiene.

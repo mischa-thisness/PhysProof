@@ -200,7 +200,7 @@ class LivePhysProofRepoTests(unittest.TestCase):
             self.assertIsNone(pii_pat.search(index_txt))
             self.assertIsNone(pii_pat.search(data_txt))
             parsed = json.loads(data_txt)
-            self.assertEqual(parsed["totals"]["files"], 1760)
+            self.assertEqual(parsed["totals"]["files"], 1777)
 
 
 class IsolatedFixtureAndNegativeTests(unittest.TestCase):
