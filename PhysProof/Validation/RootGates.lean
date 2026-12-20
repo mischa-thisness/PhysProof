@@ -257,7 +257,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene in PhysProof
 
 /--
-error: -- Found 7 errors in 66399 declarations (plus 55843 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 7 errors in 66497 declarations (plus 55925 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -1069,11 +1069,17 @@ assert_zero_axioms PhysProof.Validation.RawData.StorzSuperconductingBellCert.sto
 assert_zero_axioms PhysProof.NeuralControl.KernelReplay.Quadrotor6DCert.quadrotor6d_crown_e4_certificate
 assert_zero_axioms PhysProof.NeuralControl.KernelReplay.Symplectic4DCert.symplectic4d_crown_e4_certificate
 assert_zero_axioms PhysProof.NeuralControl.KernelReplay.Lindblad2QCert.lindblad2q_crown_e4_certificate
+assert_zero_axioms PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge.eulerForm_functional_eq
+assert_zero_axioms PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge.hasse_weil_local_functional_and_positivity
+assert_zero_axioms PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge.frobenius_newton_trace_cassini_positivity
+assert_zero_axioms PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge.frobMat_cayley_hamilton
+assert_zero_axioms PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge.frobenius_gram_conformal_unitarity_iff_hasse
+assert_zero_axioms PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge.bsd_benchmark_curves_11a1_37a1_hasse_verified
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap: premises not cheaply refutable; witnessed 4/5 (unwitnessed: PhysProof.WightmanTheory.hasClassicalLimit)
 PhysProof.Quantum.PhotonNumber.entropy_photon_number_inequality: premises not cheaply refutable; witnessed 0/3 (unwitnessed: OAI.EntropyPhotonNumber.State, OAI.EntropyPhotonNumber.FiniteEnergy, OAI.EntropyPhotonNumber.IsBeamSplitterOutput)
-66 headlines probed: 0 refutable, 0 bumped-universe, 36/40 project premise heads witnessed
+67 headlines probed: 0 refutable, 0 bumped-universe, 36/40 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises

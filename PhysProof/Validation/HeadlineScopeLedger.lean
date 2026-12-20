@@ -47,8 +47,9 @@ import PhysProof.Foundations.Complexity.RandomSATBridge
 import PhysProof.Physics.Classical.NavierStokesTuringBridge
 import PhysProof.Physics.Quantum.AmplitudeDampingBridge
 import PhysProof.Physics.Quantum.PhotonNumberBridge
+import PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 66 root headlines (102 total with Wave1/2A/2B/2C/3). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 67 root headlines (103 total with Wave1/2A/2A2/2B/2B2/2C/3). -/
 
 headline_scope PhysProof.yang_mills_existence_and_mass_gap
   (pillar := "qft-gauge-geometry")
@@ -564,6 +565,15 @@ headline_scope PhysProof.bkt_bishop_reppy_e3_empirical_bridge
   (not_verified := "Microscopic 2D XY RG derivation and multi-film frequency-dependent \
     dynamical torsional oscillator fits.")
 
+headline_scope PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge.frobenius_gram_conformal_unitarity_iff_hasse
+  (pillar := "number-theory-zeta")
+  (source := "Hasse (1936), Weil (1949): pure CIC_0 local Euler functional eq, \
+    Cassini trace positivity, conformal Gram unitarity iff a^2 < 4p, and 11a1/37a1 Hasse bounds.")
+  (grade := whole)
+  (axioms := [])
+  (not_verified := "Global L(E,s) analytic continuation, global BSD rank formula, modularity, \
+    and general Hasse-Weil theorem over arbitrary curves.")
+
 /--
 error: headline_scope failed: the axiom footprint of 'PhysProof.cpt_theorem_unconditional' is
 not the one written.
@@ -625,7 +635,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_unconditional
     "PhysProof.constructive_yang_mills_existence_axiom"
   ])
 
-assert_headline_scope_count 66
+assert_headline_scope_count 67
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

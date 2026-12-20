@@ -1,8 +1,15 @@
-import Mathlib.Util.AssertNoSorry
-import OAI.Analysis.Quantum.DimensionTen.Channel
-import PhysProof.Util.AssertPureKernel
+module
+
+public meta import Mathlib.Util.AssertNoSorry
+public import OAI.Analysis.Quantum.DimensionTen.Channel
+public meta import PhysProof.Util.AssertPureKernel
+meta import PhysProof.Linter
+meta import PhysProof.Axioms.LiveAxiomInventory
 
 /-! Dimension-21 PPT² Counterexample Bridge — Existence of a trace-preserving PPT quantum channel on M_21(C) whose square is not entanglement-breaking. -/
+
+public section
+
 
 namespace PhysProof.Quantum.DimensionTenChannel
 
@@ -17,7 +24,11 @@ theorem exists_ppt_channel_non_eb_square :
 
 assert_no_sorry exists_ppt_channel_non_eb_square
 assert_pure_kernel exists_ppt_channel_non_eb_square
+assert_shard_nolint_and_underscore_hyps_confined
+#lint only unusedPhysicsHyp sorryInDef in PhysProof
 
 end
 
 end PhysProof.Quantum.DimensionTenChannel
+
+end

@@ -1,8 +1,15 @@
-import Mathlib.Util.AssertNoSorry
-import OAI.Analysis.Triangular.Energy.Universal
-import PhysProof.Util.AssertPureKernel
+module
+
+public meta import Mathlib.Util.AssertNoSorry
+public import OAI.Analysis.Triangular.Energy.Universal
+public meta import PhysProof.Util.AssertPureKernel
+meta import PhysProof.Linter
+meta import PhysProof.Axioms.LiveAxiomInventory
 
 /-! Universal Optimality of the 2D Triangular Lattice Bridge — The 2D triangular lattice minimizes energy among all density-one configurations for every nonnegative completely monotone potential. -/
+
+public section
+
 
 namespace PhysProof.Physics.CondensedMatter.TriangularLattice
 
@@ -20,7 +27,11 @@ theorem triangular_lattice_universal_energy_minimum
 
 assert_no_sorry triangular_lattice_universal_energy_minimum
 assert_pure_kernel triangular_lattice_universal_energy_minimum
+assert_shard_nolint_and_underscore_hyps_confined
+#lint only unusedPhysicsHyp sorryInDef in PhysProof
 
 end
 
 end PhysProof.Physics.CondensedMatter.TriangularLattice
+
+end

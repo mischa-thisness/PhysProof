@@ -1,8 +1,15 @@
-import Mathlib.Util.AssertNoSorry
-import OAI.Analysis.HardSphere.Main
-import PhysProof.Util.AssertPureKernel
+module
+
+public meta import Mathlib.Util.AssertNoSorry
+public import OAI.Analysis.HardSphere.Main
+public meta import PhysProof.Util.AssertPureKernel
+meta import PhysProof.Linter
+meta import PhysProof.Axioms.LiveAxiomInventory
 
 /-! 3D Hard-Sphere Bose-Einstein Condensation Bridge — Macroscopic periodic-torus ground-state condensation for all existing pure, mixed, and normalized-projection ground states of the 3D dilute hard-sphere Bose gas. -/
+
+public section
+
 
 namespace PhysProof.Physics.CondensedMatter.HardSphereBEC
 
@@ -30,7 +37,11 @@ theorem hard_sphere_condensation_all_ground_states :
 
 assert_no_sorry hard_sphere_condensation_all_ground_states
 assert_pure_kernel hard_sphere_condensation_all_ground_states
+assert_shard_nolint_and_underscore_hyps_confined
+#lint only unusedPhysicsHyp sorryInDef in PhysProof
 
 end
 
 end PhysProof.Physics.CondensedMatter.HardSphereBEC
+
+end

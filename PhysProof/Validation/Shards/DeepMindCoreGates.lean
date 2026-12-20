@@ -1,0 +1,51 @@
+import PhysProof.Linter
+import PhysProof.Axioms.LiveAxiomInventory
+import PhysProof.Util.AssertPureKernel
+import PhysProof.Util.HeadlineScope
+import PhysProof.Util.ProbePremises
+import PhysProof.Physics.QFT.Constructive.SymmetryRecovery
+import PhysProof.Physics.Quantum.FermionSineDPP
+import PhysProof.ThirdParty.DeepMind.BCHZassenhaus.BCHDynkin
+import PhysProof.ThirdParty.DeepMind.BCHZassenhaus.BCHDynkinWordSeries
+import PhysProof.ThirdParty.DeepMind.BCHZassenhaus.BCHExplicitBounds
+import PhysProof.ThirdParty.DeepMind.BCHZassenhaus.BCHTwoOperators
+import PhysProof.ThirdParty.DeepMind.BCHZassenhaus.UnitaryEstimates
+import PhysProof.ThirdParty.DeepMind.BCHZassenhaus.Zassenhaus
+import PhysProof.ThirdParty.DeepMind.PaperLib.Algebra.Lie.Zassenhaus.FormalODE
+import PhysProof.ThirdParty.DeepMind.PaperLib.LinearAlgebra.FreeAlgebra.AugmentedFiltration.Coordinates
+import PhysProof.ThirdParty.DeepMind.PaperLib.LinearAlgebra.FreeAlgebra.FormalSeries
+
+/-! Sharded DeepMind Leaf Root — Kernel and linter gates for BCH, Wilson, and FermionDPP. -/
+
+set_option linter.style.longLine false
+
+namespace PhysProof.Validation.Shards.DeepMindCore
+
+assert_headline_scope_count 0
+
+assert_pure_kernel PhysProof.Constructive.WilsonActionClassicalLimitHolds.placeholder
+assert_pure_kernel PhysProof.Constructive.wilsonAction_classical_limit
+assert_pure_kernel PhysProof.Constructive.wilsonAction_classical_limit_su2_nonvacuous
+assert_pure_kernel PhysProof.Quantum.FermionSineDPP.slaterTwoPoint_bounds
+assert_pure_kernel PhysProof.Quantum.FermionSineDPP.coincidence_statistics_controls
+assert_pure_kernel PhysProof.Quantum.FermionSineDPP.fermionSineKernel_pairCorrelation_tendsto
+assert_pure_kernel PhysProof.Quantum.FermionSineDPP.fermionSineKernel_pairCorrelation_quadratic_sandwich
+assert_pure_kernel PhysProof.Quantum.FermionSineDPP.fermionSineKernel_pairCorrelation_isBigO
+assert_pure_kernel PhysProof.Quantum.FermionSineDPP.unit_tent_structureFactor_duality
+
+assert_imported_axioms_in_live_inventory
+assert_vendored_axiom_inventory_matches_env
+assert_vendored_openai_pi_exponent_zero_sorry
+assert_shard_zero_native_axioms
+assert_shard_nolint_and_underscore_hyps_confined
+
+#lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene in PhysProof
+#lint only unusedPhysicsHyp in PhysProof
+
+/--
+info: 0 headlines probed: 0 refutable, 0 bumped-universe, 0/0 project premise heads witnessed
+-/
+#guard_msgs (whitespace := lax) in
+#probe_headline_premises
+
+end PhysProof.Validation.Shards.DeepMindCore

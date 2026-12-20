@@ -1,8 +1,15 @@
-import Mathlib.Util.AssertNoSorry
-import OAI.Analysis.VlasovMaxwell.Main
-import PhysProof.Util.AssertPureKernel
+module
+
+public meta import Mathlib.Util.AssertNoSorry
+public import OAI.Analysis.VlasovMaxwell.Main
+public meta import PhysProof.Util.AssertPureKernel
+meta import PhysProof.Linter
+meta import PhysProof.Axioms.LiveAxiomInventory
 
 /-! Relativistic Vlasov-Maxwell Bridge — Global-in-time existence, smoothness, and uniqueness for one-species 3D relativistic Vlasov-Maxwell fields. -/
+
+public section
+
 
 namespace PhysProof.Physics.Classical.VlasovMaxwell
 
@@ -19,7 +26,11 @@ theorem global_classical_relativistic_vlasov_maxwell
 
 assert_no_sorry global_classical_relativistic_vlasov_maxwell
 assert_pure_kernel global_classical_relativistic_vlasov_maxwell
+assert_shard_nolint_and_underscore_hyps_confined
+#lint only unusedPhysicsHyp sorryInDef in PhysProof
 
 end
 
 end PhysProof.Physics.Classical.VlasovMaxwell
+
+end

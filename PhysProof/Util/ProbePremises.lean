@@ -64,6 +64,70 @@ def mkPremiseRefutationType (ty : Expr) : MetaM (Option Expr) := do
       return none
     return some (← mkForallFVars xs (mkConst ``False))
 
+private partial def collectExistentialSpecRefutationTypesAux
+    (outer : Array Expr) (e : Expr) (underExists : Bool) (depth : Nat) : MetaM (Array Expr) := do
+  if depth == 0 then return #[]
+  let eRed ← withReducible (whnf e)
+  if isStopRelationHead eRed.consumeMData.getAppFn then
+    return #[]
+  let ew ← whnf eRed
+  if let some (dom, pred) := ew.app2? ``Exists then
+    let predLam ← if pred.isLambda then pure pred else whnf pred
+    if predLam.isLambda then
+      return ← lambdaTelescope predLam fun ys body =>
+        collectExistentialSpecRefutationTypesAux (outer ++ ys) body true (depth - 1)
+    else
+      return ← withLocalDeclD `x dom fun x =>
+        collectExistentialSpecRefutationTypesAux (outer.push x) (mkApp pred x) true (depth - 1)
+  if let some (lhs, rhs) := ew.app2? ``And then
+    let l ← collectExistentialSpecRefutationTypesAux outer lhs underExists (depth - 1)
+    let r ← collectExistentialSpecRefutationTypesAux outer rhs underExists (depth - 1)
+    return l ++ r
+  if underExists then
+    return ← forallPremiseTelescope e fun zs innerConcl => do
+      if zs.isEmpty then return #[]
+      let mut out ← collectExistentialSpecRefutationTypesAux (outer ++ zs) innerConcl true (depth - 1)
+      let iw ← withReducible (whnf innerConcl)
+      if !iw.isConstOf ``False && !iw.isAppOfArity ``Not 1 then
+        out := out.push (← mkForallFVars (outer ++ zs) (mkConst ``False))
+      return out
+  return #[]
+
+def mkExistentialSpecRefutationTypes (ty : Expr) : MetaM (Array Expr) := do
+  forallPremiseTelescope ty fun xs concl =>
+    collectExistentialSpecRefutationTypesAux xs concl false 6
+
+def collectZeroPinnedPolyConsts (env : Environment) (e : Expr) : Array Name :=
+  Id.run do
+    let mut found : Array Name := #[]
+    let mut visited : Std.HashSet Expr := {}
+    let mut stack : List Expr := [e]
+    while !stack.isEmpty do
+      match stack with
+      | [] => break
+      | cur :: rest =>
+        stack := rest
+        if visited.contains cur then
+          continue
+        visited := visited.insert cur
+        match cur with
+        | .const c us =>
+          if !us.isEmpty && us.any (fun u => u.normalize.isZero) &&
+              PhysProof.ProjectScope.isProjectDecl env c then
+            if let some ci := env.find? c then
+              if !ci.levelParams.isEmpty then
+                let norm := (privateToUserName? c).getD c
+                if !found.contains norm then
+                  found := found.push norm
+        | .app f a => stack := f :: a :: stack
+        | .lam _ t b _ => stack := t :: b :: stack
+        | .forallE _ t b _ => stack := t :: b :: stack
+        | .letE _ t v b _ => stack := t :: v :: b :: stack
+        | .mdata _ inner => stack := inner :: stack
+        | .proj _ _ s => stack := s :: stack
+        | _ => pure ()
+    return found
+
 def refutesWith (self : Name) (falseGoal : Expr) (tac : Syntax.Tactic) (budget : Nat) :
     TermElabM Bool := do
   let saved ← Term.saveState
@@ -88,10 +152,15 @@ def refutesWith (self : Name) (falseGoal : Expr) (tac : Syntax.Tactic) (budget :
 def premisesRefutable? (decl : Name) : TermElabM (Option String) := do
   let info ← getConstInfo decl
   unless ← isProp info.type do return none
-  let some falseGoal ← mkPremiseRefutationType info.type | return none
-  for (label, tac) in ← refutationPortfolio do
-    if ← refutesWith decl falseGoal tac heartbeatBudget then
-      return some label
+  let portfolio ← refutationPortfolio
+  if let some falseGoal ← mkPremiseRefutationType info.type then
+    for (label, tac) in portfolio do
+      if ← refutesWith decl falseGoal tac heartbeatBudget then
+        return some label
+  for exGoal in ← mkExistentialSpecRefutationTypes info.type do
+    for (label, tac) in portfolio do
+      if ← refutesWith decl exGoal tac heartbeatBudget then
+        return some s!"existential-spec:{label}"
   return none
 
 partial def isBumpedUniverseLevel : Level → Bool
@@ -233,12 +302,14 @@ structure PremiseReport where
   witnessedTypes : Array Name
   unwitnessedTypes : Array Name
   bumpedUniverseBinders : Array Name
+  zeroPinnedPolyConsts : Array Name := #[]
   deriving BEq, Inhabited, Repr
 
 def probeDeclarationPremises (decl : Name) : TermElabM PremiseReport := do
   let env ← getEnv
   let info ← getConstInfo decl
   let refutable ← premisesRefutable? decl
+  let zeroPinned := collectZeroPinnedPolyConsts env info.type
   let (projHeads, bumped) ← forallPremiseTelescope info.type fun xs _ => do
     let mut projHeads : Array Name := #[]
     let mut bumped : Array Name := #[]
@@ -261,6 +332,7 @@ def probeDeclarationPremises (decl : Name) : TermElabM PremiseReport := do
     witnessedTypes := witnessed
     unwitnessedTypes := unwitnessed
     bumpedUniverseBinders := bumped
+    zeroPinnedPolyConsts := zeroPinned
   }
 
 def PremiseReport.render (r : PremiseReport) : String :=
@@ -284,7 +356,8 @@ def PremiseReport.toJson (r : PremiseReport) : Json :=
     ("projectPremiseTypes", Lean.toJson (r.projectPremiseTypes.map toString)),
     ("witnessedTypes", Lean.toJson (r.witnessedTypes.map toString)),
     ("unwitnessedTypes", Lean.toJson (r.unwitnessedTypes.map toString)),
-    ("bumpedUniverseBinders", Lean.toJson (r.bumpedUniverseBinders.map toString))
+    ("bumpedUniverseBinders", Lean.toJson (r.bumpedUniverseBinders.map toString)),
+    ("zeroPinnedPolyConsts", Lean.toJson (r.zeroPinnedPolyConsts.map toString))
   ]
 
 def WitnessEntry.toJson (w : WitnessEntry) : Json :=
@@ -432,5 +505,63 @@ error: assert_premises_not_refutable failed: the premises of '_pp_wrapped_contra
 -/
 #guard_msgs (whitespace := lax) in
 assert_premises_not_refutable _pp_wrapped_contradictory_hyps
+
+private theorem _pp_existential_spec_bundle_vacuous :
+    ∃ (Spec : Nat → Prop), ∀ (n : Nat), n = 0 → n = 1 → Spec n := by
+  refine ⟨fun _ => False, fun n h1 h2 => ?_⟩
+  omega
+
+/--
+error: assert_premises_not_refutable failed: the premises of '_pp_existential_spec_bundle_vacuous' imply `False` via `existential-spec:omega`, so the theorem holds vacuously.
+-/
+#guard_msgs (whitespace := lax) in
+assert_premises_not_refutable _pp_existential_spec_bundle_vacuous
+
+private theorem _pp_existential_conj_vacuous :
+    ∃ (Spec : Nat → Prop), Spec 0 ∧ (∀ (n : Nat), n = 0 → n = 1 → Spec n) := by
+  refine ⟨fun n => n = 0, rfl, fun n h1 h2 => ?_⟩
+  omega
+
+/--
+error: assert_premises_not_refutable failed: the premises of '_pp_existential_conj_vacuous' imply `False` via `existential-spec:omega`, so the theorem holds vacuously.
+-/
+#guard_msgs (whitespace := lax) in
+assert_premises_not_refutable _pp_existential_conj_vacuous
+
+private def _pp_wrapped_exists : Prop :=
+  ∃ (Spec : Nat → Prop), ∀ (n : Nat), n = 0 → n = 1 → Spec n
+
+private theorem _pp_wrapped_exists_vacuous : _pp_wrapped_exists := by
+  refine ⟨fun _ => False, fun n h1 h2 => ?_⟩
+  omega
+
+/--
+error: assert_premises_not_refutable failed: the premises of '_pp_wrapped_exists_vacuous' imply `False` via `existential-spec:omega`, so the theorem holds vacuously.
+-/
+#guard_msgs (whitespace := lax) in
+assert_premises_not_refutable _pp_wrapped_exists_vacuous
+
+private theorem _pp_existential_spec_bundle_genuine :
+    ∃ (f : Nat → Nat), ∀ (n : Nat), 0 < n → n < f n := by
+  exact ⟨fun n => n + 1, fun _ _ => Nat.lt_succ_self _⟩
+
+assert_premises_not_refutable _pp_existential_spec_bundle_genuine
+
+private def _pp_polyBox.{u} (α : Type u) : Type u := α
+
+private theorem _pp_zeroPinnedPoly_positive (x : _pp_polyBox.{0} Nat) : x = x := rfl
+
+open Lean Elab Command in
+/--
+info: genuine=0 positive=1
+-/
+#guard_msgs (whitespace := lax) in
+run_cmd do
+  let env ← getEnv
+  let some ciGen := env.find? ``_pp_genuine | throwError "missing _pp_genuine"
+  let some ciPos := env.find? ``_pp_zeroPinnedPoly_positive | throwError "missing _pp_zeroPinnedPoly_positive"
+  let nGen := (PhysProof.ProbePremises.collectZeroPinnedPolyConsts env ciGen.type).size
+  let nPos := (PhysProof.ProbePremises.collectZeroPinnedPolyConsts env ciPos.type).size
+  logInfo m!"genuine={nGen} positive={nPos}"
 
 end ProbePremisesTests

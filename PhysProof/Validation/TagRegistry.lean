@@ -57,6 +57,7 @@ import PhysProof.NumberTheory.Pi.HotSpotPolylog
 import PhysProof.NumberTheory.Pi.HypothesisABarrier
 import PhysProof.NumberTheory.Pi.NormalWitness
 import PhysProof.NumberTheory.Pi.PiExponentBridge
+import PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge
 
 /-! Permanent `PP-XXXX` Tag Registry — Assigns unique `PP-XXXX` tags, `@[phys_tier]` purity pins, `@[lit_ref]` citations, and `0F5X` premise witnesses. -/
 
@@ -620,6 +621,18 @@ add_to_phys_tag "PP-0233" "Dupuis Renyi-a PA" PhysProof.Foundations.QuantumCrypt
 add_to_phys_tier kernel_pure "quantum-info" PhysProof.Foundations.QuantumCrypto.dupuis_renyi_privacy_amplification
 add_to_lit_ref ARXIV "2105.05342" "Dupuis Thm 8 PA" PhysProof.Foundations.QuantumCrypto.dupuis_renyi_privacy_amplification
 
+add_to_phys_tag "PP-0234" "Hasse-Weil local func eq" PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge.hasse_weil_local_functional_and_positivity
+add_to_phys_tier zero_axiom "number-theory-zeta" PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge.hasse_weil_local_functional_and_positivity
+
+add_to_phys_tag "PP-0235" "Frobenius Cassini pos" PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge.frobenius_newton_trace_cassini_positivity
+add_to_phys_tier zero_axiom "number-theory-zeta" PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge.frobenius_newton_trace_cassini_positivity
+
+add_to_phys_tag "PP-0236" "Frobenius Gram unitarity" PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge.frobenius_gram_conformal_unitarity_iff_hasse
+add_to_phys_tier zero_axiom "number-theory-zeta" PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge.frobenius_gram_conformal_unitarity_iff_hasse
+
+add_to_phys_tag "PP-0237" "Cremona 11a1/37a1 Hasse" PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge.bsd_benchmark_curves_11a1_37a1_hasse_verified
+add_to_phys_tier zero_axiom "number-theory-zeta" PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge.bsd_benchmark_curves_11a1_37a1_hasse_verified
+
 def zUnitsBundle : PhysProof.LocallyTrivialPrincipalBundle ℤˣ ℤˣ Unit Unit :=
   (PhysProof.probeUnitTrivialization (G := ℤˣ)).toLocallyTrivial
 
@@ -1163,5 +1176,9 @@ assert_premises_not_refutable PhysProof.Physics.Quantum.GOERMTUniversality.goe_w
 assert_premises_not_refutable PhysProof.Physics.QFT.ScaleToConformal4D.so42_full_15d_lie_algebra_and_polchinski_improvement
 assert_premises_not_refutable PhysProof.bkt_bishop_reppy_e3_empirical_bridge
 assert_premises_not_refutable PhysProof.Analysis.Sobolev.rellich_kondrachov_H01_isCompact
+assert_premises_not_refutable PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge.hasse_weil_local_functional_and_positivity
+assert_premises_not_refutable PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge.frobenius_newton_trace_cassini_positivity
+assert_premises_not_refutable PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge.frobenius_gram_conformal_unitarity_iff_hasse
+assert_premises_not_refutable PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge.bsd_benchmark_curves_11a1_37a1_hasse_verified
 
 end PhysProof.TagRegistry

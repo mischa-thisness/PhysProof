@@ -1,6 +1,6 @@
 import PhysProof.Targets.Grid.GridThreeBoxClusterGround
 
-/-! Grid Three Box Cluster Gap Obstruction — The actual cluster vector (0000 + 0011 + 1100 - 1111)/2 has the normalized orthogonal partner (0000 + 0011 - 1100 + 1111)/2, in F,G,H,K order. -/
+/-! Grid Three Box Cluster Gap Obstruction — Proves the three-box cluster state has an orthogonal equal-energy partner for all 2-local Hamiltonians. -/
 
 noncomputable section
 open scoped BigOperators ComplexOrder Matrix
@@ -16,9 +16,8 @@ private theorem basis_inner (i j : Fin 4) :
     inner ℂ (b i) (b j) = if i = j then 1 else 0 := by
   by_cases hij : i = j
   · subst hij
-    simp [b, productGround, PiLp.single_apply]
-  · have hji : j ≠ i := Ne.symm hij
-    simp [b, productGround, PiLp.single_apply, configuration_injective.eq_iff, hij, hji]
+    simp [b, productGround]
+  · simp [b, productGround, EuclideanSpace.inner_single_left, configuration_injective.eq_iff, hij]
 
 private theorem cluster_superposition :
     threeBoxClusterState = (1 / 2 : ℂ) • (b 0 + b 1 + b 2 - b 3) := by

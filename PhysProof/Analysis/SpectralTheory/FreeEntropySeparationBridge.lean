@@ -1,8 +1,15 @@
-import Mathlib.Util.AssertNoSorry
-import OAI.Analysis.FreeEntropy.Main
-import PhysProof.Util.AssertPureKernel
+module
+
+public meta import Mathlib.Util.AssertNoSorry
+public import OAI.Analysis.FreeEntropy.Main
+public meta import PhysProof.Util.AssertPureKernel
+meta import PhysProof.Linter
+meta import PhysProof.Axioms.LiveAxiomInventory
 
 /-! Voiculescu Free Entropy Separation Bridge — Strict finite-entropy separation chi <= chi* - 1/2 for a self-adjoint tuple in a tracial von Neumann algebra. -/
+
+public section
+
 
 namespace PhysProof.Analysis.SpectralTheory.FreeEntropySeparation
 
@@ -25,7 +32,11 @@ theorem voiculescu_free_entropy_separation :
 
 assert_no_sorry voiculescu_free_entropy_separation
 assert_pure_kernel voiculescu_free_entropy_separation
+assert_shard_nolint_and_underscore_hyps_confined
+#lint only unusedPhysicsHyp sorryInDef in PhysProof
 
 end
 
 end PhysProof.Analysis.SpectralTheory.FreeEntropySeparation
+
+end

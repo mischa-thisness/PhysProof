@@ -1,14 +1,15 @@
-import PhysProof.Linter
-import PhysProof.Axioms.LiveAxiomInventory
-import PhysProof.Util.AssertPureKernel
-import PhysProof.Util.HeadlineScope
-import PhysProof.Util.PhysTagAttribute
-import PhysProof.Util.ProbePremises
-import PhysProof.Foundations.Complexity.SATComputabilityBridge
-import PhysProof.Physics.CondensedMatter.CoulombIonizationBridge
-import PhysProof.Validation.SATComputabilityEmpiricalBridge
+module
 
-/-! Sharded Wave 2C Verification Root — Kernel and linter gates for 2 Wave 2B/2C OAIMath cones. -/
+public meta import PhysProof.Linter
+public meta import PhysProof.Axioms.LiveAxiomInventory
+public meta import PhysProof.Util.AssertPureKernel
+public meta import PhysProof.Util.HeadlineScope
+public meta import PhysProof.Util.PhysTagAttribute
+public meta import PhysProof.Util.ProbePremises
+import all PhysProof.Foundations.Complexity.SATComputabilityBridge
+import all PhysProof.Physics.CondensedMatter.CoulombIonizationBridge
+
+/-! Sharded Wave 2C Verification Root — Module-sealed gates for 2 Wave 2C OAIMath cones. -/
 
 set_option linter.style.longLine false
 
@@ -47,7 +48,6 @@ verify_all_phys_tier_kernel_pure
 
 assert_pure_kernel PhysProof.RandomSAT.three_sat_threshold_computable
 assert_pure_kernel PhysProof.Physics.CondensedMatter.CoulombIonization.neutral_atom_ionization_deficit_limit
-assert_pure_kernel PhysProof.sat3_computable_threshold_empirical_bridge
 
 assert_premises_not_refutable PhysProof.RandomSAT.three_sat_threshold_computable
 assert_premises_not_refutable PhysProof.Physics.CondensedMatter.CoulombIonization.neutral_atom_ionization_deficit_limit

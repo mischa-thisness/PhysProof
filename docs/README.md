@@ -10,6 +10,7 @@ All documents in this archive have been scrubbed of local workstation paths, hos
 
 | ID / Date | Verdict | Consensus | Paired Dossier | Document |
 | :--- | :--- | :---: | :--- | :--- |
+| `CNL-20261220-BEA0` (2026-12-19) | `APPROVE_WITH_GATES` (91%) | 5/6 | [DR-20261220-6205](research/DR-20261220-6205_openai_bsd_family386_audit_synthesis.md) | [Execute 4-Repo OpenAI WeakBSD / Family 386 Synthesis Wave Behind Gate-0 Soundness, VMA Sharding & Detached Replay](council/CNL-20261220-BEA0_bsd_family386_synthesis.md) |
 | `CNL-20261214-1A9F` (2026-12-14) | `PIVOT` (94%) | 7/7 | [DR-20261214-6434](research/DR-20261214-6434_rh_quantum_chaos_atg_physproof.md) | [Pivot Strogatz RH Synthesis to Clean-Room Quantum Leaves, `A-0` Confinement & `#lab/zeta`](council/CNL-20261214-1A9F_rh_quantum_chaos_pivot.md) |
 | `CNL-20261214-15F6` (2026-12-14) | `APPROVE_WITH_GATES` (94%) | 7/7 | [DR-20261214-CE6C](research/DR-20261214-CE6C_colab_gpu_empirical_bridges_and_lab_v2.md) | [Four-Wave Split-Kernel Empirical Grounding, Colab-GPU & Sharded `#lab` v2 Charter](council/CNL-20261214-15F6_empirical_grounding_colab_gpu_and_lab_v2.md) |
 | `CNL-20261214-7FEF` (2026-12-13) | `APPROVE_WITH_GATES` (94%) | 7/7 | [Tier-0 `CIC_0` Blueprint](blueprints/2026-12-13_tier0_cic0_implementation_plan.md) | [Stratified Pure-CIC (`CIC_0`) Zero-Axiom Micro-Kernels from CMOS Static Discipline to Lab Telemetry](council/CNL-20261214-7FEF_tier0_zero_axiom_stack.md) |
@@ -28,6 +29,7 @@ All documents in this archive have been scrubbed of local workstation paths, hos
 
 | ID / Date | Grade · Conf | Primary Ratio | Document |
 | :--- | :---: | :---: | :--- |
+| `DR-20261220-6205` (2026-12-19) | `A` · 92% | 100% (`896`-p. TeX + `14,694`-file Lean) | [Forensic Primary-Source Audit of OpenAI `WeakBSD` (Family 386, 896-Page LaTeX & 14,694-Module Lean 4.34.1), Cross-Stack Soundness Findings & Clean-Room `PhysProof` Synthesis](research/DR-20261220-6205_openai_bsd_family386_audit_synthesis.md) |
 | `DR-20261220-4B50` (2026-12-19) | `A` · 91% | 96.6% (`86/89` strict primary/acad/code) | [Beyond Lean: Prover-Independent Pure `CIC_0`, Alternative Verifiers & Formal Epistemologies for PhysProof](research/DR-20261220-4B50_prover_independent_cic0_epistemology.md) |
 | 2026-12-18 | Monograph · 6 Waves | `1,819/1,819` Dossiers · `92` `E3` · `72` Axioms | [The GUT-PCI Unification Monograph: 100% Corpus Dossier v3 Coverage, Full-Corpus Blind Epistemic Auditing, Physics–Computation–Information Bridges & Clean-Room `TauCeti` Upstream Staging](research/2026-12-18_gut_pci_unification_monograph.md) |
 | `DR-20261216-A1C3` (2026-12-16) | `A` · 96% | 97% (56/58 code/API) | [PhysProof Corpus-Wide Module & Dossier Audit, 9-Pillar GUT-PCI Unification, `TauCeti` Upstream & 54-Cone Swarm Investigation](research/DR-20261216-A1C3_corpus_module_unification_audit.md) |

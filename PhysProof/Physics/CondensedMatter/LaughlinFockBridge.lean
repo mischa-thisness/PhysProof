@@ -1,8 +1,15 @@
-import Mathlib.Util.AssertNoSorry
-import OAI.Analysis.LaughlinFock.Main
-import PhysProof.Util.AssertPureKernel
+module
+
+public meta import Mathlib.Util.AssertNoSorry
+public import OAI.Analysis.LaughlinFock.Main
+public meta import PhysProof.Util.AssertPureKernel
+meta import PhysProof.Linter
+meta import PhysProof.Axioms.LiveAxiomInventory
 
 /-! Laughlin Fock-Space Spectral Gap Bridge — Quadratic Haldane-pseudopotential Fock inequality H_Q^2 >= gamma H_Q for every positive gamma < gammaStar and all sufficiently large flux Q. -/
+
+public section
+
 
 namespace PhysProof.Physics.CondensedMatter.LaughlinFock
 
@@ -16,7 +23,11 @@ theorem laughlin_fock_spectral_gap_inequality
 
 assert_no_sorry laughlin_fock_spectral_gap_inequality
 assert_pure_kernel laughlin_fock_spectral_gap_inequality
+assert_shard_nolint_and_underscore_hyps_confined
+#lint only unusedPhysicsHyp sorryInDef in PhysProof
 
 end
 
 end PhysProof.Physics.CondensedMatter.LaughlinFock
+
+end
