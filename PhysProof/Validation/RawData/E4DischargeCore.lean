@@ -882,6 +882,233 @@ theorem sample_qpu_e35_locked_and_disclosed :
     sampleQuantumProcessorE35Core.provenance.zeroBundledRawData = true :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
+structure ArbBall where
+  mid : Int
+  rad : Nat
+  exp : Int
+deriving DecidableEq, Repr
+
+def ArbBall.loScaled (b : ArbBall) : Int :=
+  b.mid - (b.rad : Int)
+
+def ArbBall.hiScaled (b : ArbBall) : Int :=
+  b.mid + (b.rad : Int)
+
+def ArbBall.containsScaled (b : ArbBall) (x : Int) : Prop :=
+  b.loScaled ≤ x ∧ x ≤ b.hiScaled
+
+def ArbBall.strictlyPositive (b : ArbBall) : Bool :=
+  decide (0 < b.loScaled)
+
+def ArbBall.addSameExp (a b : ArbBall) (hexp : a.exp = b.exp := by rfl) : ArbBall :=
+  let _ := hexp
+  ⟨a.mid + b.mid, a.rad + b.rad, a.exp⟩
+
+def ArbBall.neg (a : ArbBall) : ArbBall :=
+  ⟨-a.mid, a.rad, a.exp⟩
+
+def ArbBall.subSameExp (a b : ArbBall) (hexp : a.exp = b.exp := by rfl) : ArbBall :=
+  let _ := hexp
+  ⟨a.mid - b.mid, a.rad + b.rad, a.exp⟩
+
+def ArbBall.mul (a b : ArbBall) : ArbBall :=
+  let radTerm := a.mid.natAbs * b.rad + b.mid.natAbs * a.rad + a.rad * b.rad
+  ⟨a.mid * b.mid, radTerm, a.exp + b.exp⟩
+
+theorem ArbBall.mid_mem (b : ArbBall) : b.containsScaled b.mid := by
+  unfold ArbBall.containsScaled ArbBall.loScaled ArbBall.hiScaled
+  omega
+
+theorem ArbBall.strictlyPositive_sound (b : ArbBall) (x : Int)
+    (hpos : b.strictlyPositive = true) (hx : b.containsScaled x) :
+    0 < x := by
+  unfold ArbBall.strictlyPositive at hpos
+  have hlo : 0 < b.loScaled := of_decide_eq_true hpos
+  exact Int.lt_of_lt_of_le hlo hx.1
+
+theorem ArbBall.addSameExp_sound (a b : ArbBall) (hexp : a.exp = b.exp) (x y : Int)
+    (hx : a.containsScaled x) (hy : b.containsScaled y) :
+    (a.addSameExp b hexp).containsScaled (x + y) ∧ (a.addSameExp b hexp).exp = b.exp := by
+  rcases hx with ⟨hx1, hx2⟩
+  rcases hy with ⟨hy1, hy2⟩
+  dsimp only [ArbBall.containsScaled, ArbBall.loScaled, ArbBall.hiScaled, ArbBall.addSameExp] at *
+  exact ⟨⟨by omega, by omega⟩, hexp⟩
+
+theorem ArbBall.subSameExp_sound (a b : ArbBall) (hexp : a.exp = b.exp) (x y : Int)
+    (hx : a.containsScaled x) (hy : b.containsScaled y) :
+    (a.subSameExp b hexp).containsScaled (x - y) ∧ (a.subSameExp b hexp).exp = b.exp := by
+  rcases hx with ⟨hx1, hx2⟩
+  rcases hy with ⟨hy1, hy2⟩
+  dsimp only [ArbBall.containsScaled, ArbBall.loScaled, ArbBall.hiScaled, ArbBall.subSameExp] at *
+  exact ⟨⟨by omega, by omega⟩, hexp⟩
+
+theorem ArbBall.neg_sound (a : ArbBall) (x : Int)
+    (hx : a.containsScaled x) :
+    a.neg.containsScaled (-x) := by
+  rcases hx with ⟨hx1, hx2⟩
+  dsimp only [ArbBall.containsScaled, ArbBall.loScaled, ArbBall.hiScaled, ArbBall.neg] at *
+  constructor <;> omega
+
+private theorem neg_natAbs_le_self : ∀ z : Int, -(z.natAbs : Int) ≤ z
+  | Int.ofNat n => by change -((n : Nat) : Int) ≤ (n : Int); omega
+  | Int.negSucc n => by
+      change -((n + 1 : Nat) : Int) ≤ Int.negSucc n
+      rw [Int.negSucc_eq]
+      omega
+
+private theorem int_mul_le_natAbs_mul (u v : Int) (ru rv : Nat)
+    (hu : -(ru : Int) ≤ u ∧ u ≤ (ru : Int))
+    (hv : -(rv : Int) ≤ v ∧ v ≤ (rv : Int)) :
+    -((ru * rv : Nat) : Int) ≤ u * v ∧ u * v ≤ ((ru * rv : Nat) : Int) := by
+  have h1 : u.natAbs ≤ ru := by omega
+  have h2 : v.natAbs ≤ rv := by omega
+  have hmul : (u * v).natAbs ≤ ru * rv := by
+    rw [Int.natAbs_mul]
+    exact Nat.mul_le_mul h1 h2
+  have hle : u * v ≤ ((u * v).natAbs : Int) := Int.le_natAbs
+  have hge : -((u * v).natAbs : Int) ≤ u * v := neg_natAbs_le_self (u * v)
+  have hcast : ((u * v).natAbs : Int) ≤ ((ru * rv : Nat) : Int) := Int.ofNat_le.mpr hmul
+  omega
+
+theorem ArbBall.mul_sound (a b : ArbBall) (x y : Int)
+    (hx : a.containsScaled x) (hy : b.containsScaled y) :
+    (a.mul b).containsScaled (x * y) ∧ (a.mul b).exp = a.exp + b.exp := by
+  rcases hx with ⟨hx1, hx2⟩
+  rcases hy with ⟨hy1, hy2⟩
+  dsimp only [ArbBall.containsScaled, ArbBall.loScaled, ArbBall.hiScaled, ArbBall.mul] at *
+  let dx : Int := x - a.mid
+  let dy : Int := y - b.mid
+  have hdx : -(a.rad : Int) ≤ dx ∧ dx ≤ (a.rad : Int) := ⟨by omega, by omega⟩
+  have hdy : -(b.rad : Int) ≤ dy ∧ dy ≤ (b.rad : Int) := ⟨by omega, by omega⟩
+  have hma : -(a.mid.natAbs : Int) ≤ a.mid ∧ a.mid ≤ (a.mid.natAbs : Int) :=
+    ⟨neg_natAbs_le_self a.mid, Int.le_natAbs⟩
+  have hmb : -(b.mid.natAbs : Int) ≤ b.mid ∧ b.mid ≤ (b.mid.natAbs : Int) :=
+    ⟨neg_natAbs_le_self b.mid, Int.le_natAbs⟩
+  have ht1 := int_mul_le_natAbs_mul a.mid dy a.mid.natAbs b.rad hma hdy
+  have ht2 := int_mul_le_natAbs_mul b.mid dx b.mid.natAbs a.rad hmb hdx
+  have ht3 := int_mul_le_natAbs_mul dx dy a.rad b.rad hdx hdy
+  have hexpand : x * y - a.mid * b.mid = a.mid * dy + b.mid * dx + dx * dy := by
+    have hxm : x = a.mid + dx := by omega
+    have hym : y = b.mid + dy := by omega
+    rw [hxm, hym, Int.add_mul, Int.mul_add, Int.mul_add, Int.mul_comm dx b.mid]
+    omega
+  have hrad :
+      ((a.mid.natAbs * b.rad + b.mid.natAbs * a.rad + a.rad * b.rad : Nat) : Int) =
+      ((a.mid.natAbs * b.rad : Nat) : Int) + ((b.mid.natAbs * a.rad : Nat) : Int) +
+      ((a.rad * b.rad : Nat) : Int) := by
+    omega
+  refine ⟨⟨?_, ?_⟩, rfl⟩ <;> omega
+
+def listDisjoint (a b : List String) : Bool :=
+  a.all (fun x => !b.contains x)
+
+theorem listDisjoint_empty_left (b : List String) : listDisjoint [] b = true := rfl
+
+theorem listDisjoint_shared_ancestor_rejected (anc : String) (a b : List String) :
+    listDisjoint (anc :: a) (anc :: b) = false := by
+  simp [listDisjoint]
+
+structure ApparatusModel where
+  instrumentId : String
+  analogSystematicHalfWidth : Nat
+  systematic_pos : 0 < analogSystematicHalfWidth
+  adcBitDepth : Nat
+  adcBitDepth_pos : 0 < adcBitDepth
+  calAncestors : List String
+  calAncestorsNonEmpty : calAncestors ≠ []
+
+theorem ApparatusModel.systematic_ne_zero (m : ApparatusModel) :
+    m.analogSystematicHalfWidth ≠ 0 :=
+  Nat.ne_of_gt m.systematic_pos
+
+structure IndependentEProcessReceipt where
+  receiptId : String
+  eValueLB : MicroKernel.DyadicLBInt
+  apparatus : ApparatusModel
+
+def combineIndependentEProcesses (p1 p2 : IndependentEProcessReceipt)
+    (hDisjoint : listDisjoint p1.apparatus.calAncestors p2.apparatus.calAncestors = true) :
+    MicroKernel.DyadicLBInt :=
+  let _ := hDisjoint
+  MicroKernel.DyadicLBInt.mulExact p1.eValueLB p2.eValueLB
+
+theorem combineIndependentEProcesses_shared_cal_rejected :
+    listDisjoint ["CODATA-2022-alpha", "Rb87-recoil"] ["CODATA-2022-alpha", "Cs133-recoil"] = false :=
+  rfl
+
+structure BranchedConstant where
+  symbol : String
+  branchA : String
+  branchB : String
+  tensionSqNum : Nat
+  tensionSqDen : Nat
+  tensionSqDen_pos : 0 < tensionSqDen
+
+def BranchedConstant.isQuarantined (bc : BranchedConstant) : Bool :=
+  Nat.blt (9 * bc.tensionSqDen) bc.tensionSqNum
+
+def rbCsAlphaBranch : BranchedConstant where
+  symbol := "alpha_inv"
+  branchA := "Morel2020_Rb87"
+  branchB := "Parker2018_Cs133"
+  tensionSqNum := 301401
+  tensionSqDen := 10000
+  tensionSqDen_pos := Nat.succ_pos 9999
+
+def neutronLifetimeBranch : BranchedConstant where
+  symbol := "tau_n"
+  branchA := "Bottle_UCNtau"
+  branchB := "Beam_NIST"
+  tensionSqNum := 1936
+  tensionSqDen := 100
+  tensionSqDen_pos := Nat.succ_pos 99
+
+def muonG2WP25ControlBranch : BranchedConstant where
+  symbol := "a_mu"
+  branchA := "FNAL_2025_Final"
+  branchB := "WP25_Lattice_BMW"
+  tensionSqNum := 36
+  tensionSqDen := 100
+  tensionSqDen_pos := Nat.succ_pos 99
+
+theorem branched_constants_quarantine_controls :
+    rbCsAlphaBranch.isQuarantined = true ∧
+    neutronLifetimeBranch.isQuarantined = true ∧
+    muonG2WP25ControlBranch.isQuarantined = false :=
+  ⟨rfl, rfl, rfl⟩
+
+structure OedPreCommittedWitness where
+  witnessId : String
+  causalStatus : CausalStatus
+  causalLocked : causalStatus = CausalStatus.ProspectivePreCommitted
+  preReg : PreRegistrationCommitment
+  preRegValid : preReg.isValidPreCommitment = true
+  apparatus : ApparatusModel
+  eigLowerBall : ArbBall
+  eigStrictlyPositive : eigLowerBall.strictlyPositive = true
+  targetBranch : BranchedConstant
+  targetBranchQuarantined : targetBranch.isQuarantined = true
+
+theorem OedPreCommittedWitness.epistemic_class_A_eligible (w : OedPreCommittedWitness) :
+    w.causalStatus.isValidForE4 = true ∧
+    w.preReg.preRegTimestampUtc < w.preReg.dataReleaseTimestampUtc ∧
+    0 < w.eigLowerBall.loScaled ∧
+    0 < w.apparatus.analogSystematicHalfWidth := by
+  refine ⟨?_, isValidPreCommitment_lt_timestamp w.preRegValid, ?_, w.apparatus.systematic_pos⟩
+  · rw [w.causalLocked]; rfl
+  · exact of_decide_eq_true w.eigStrictlyPositive
+
+structure E4CertificateDescriptor where
+  certId : String
+  moduleName : String
+  certTheoremName : String
+  domain : DataDomain
+  etier : EmpiricalTier
+  causalStatus : CausalStatus
+  causalStatusValid : causalStatus.isValidForE4 = true
+  isZeroAxiomCic0 : Bool
+  witnessPassed : Bool
+
 assert_pure_kernel postHocSandbox_invalid_for_E4
 assert_pure_kernel retrospectiveCanonical_valid_for_E4
 assert_pure_kernel prospectivePreCommitted_valid_for_E4
@@ -920,5 +1147,17 @@ assert_pure_kernel sampleFoldWealthBlocks_linked
 assert_pure_kernel sampleFoldWealthLB_sound
 assert_pure_kernel prospective_valid_prereg_accepted
 assert_pure_kernel sample_qpu_e35_locked_and_disclosed
+assert_pure_kernel ArbBall.mid_mem
+assert_pure_kernel ArbBall.strictlyPositive_sound
+assert_pure_kernel ArbBall.addSameExp_sound
+assert_pure_kernel ArbBall.subSameExp_sound
+assert_pure_kernel ArbBall.neg_sound
+assert_pure_kernel ArbBall.mul_sound
+assert_pure_kernel listDisjoint_empty_left
+assert_pure_kernel listDisjoint_shared_ancestor_rejected
+assert_pure_kernel ApparatusModel.systematic_ne_zero
+assert_pure_kernel combineIndependentEProcesses_shared_cal_rejected
+assert_pure_kernel branched_constants_quarantine_controls
+assert_pure_kernel OedPreCommittedWitness.epistemic_class_A_eligible
 
 end PhysProof.Validation.RawData

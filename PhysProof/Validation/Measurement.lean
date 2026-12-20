@@ -38,7 +38,8 @@ theorem Measurement.value_mem_interval (m : Measurement) :
   · have h : (0 : ℝ) ≤ (m.uncertainty : ℝ) := by exact_mod_cast m.uncertainty_nonneg
     linarith
 
-def Measurement.addValues (m1 m2 : Measurement) : Measurement where
+def Measurement.addValues (m1 m2 : Measurement)
+    (hdim : m1.dimension = m2.dimension := by rfl) : Measurement where
   experimentName := m1.experimentName ++ " + " ++ m2.experimentName
   source := "derived"
   doi := ""
@@ -49,8 +50,9 @@ def Measurement.addValues (m1 m2 : Measurement) : Measurement where
   dimension := m1.dimension
 
 theorem Measurement.addValues_interval_contains (m1 m2 : Measurement)
+    (hdim : m1.dimension = m2.dimension)
     (x : ℝ) (y : ℝ) (hx : x ∈ m1.interval) (hy : y ∈ m2.interval) :
-    x + y ∈ (m1.addValues m2).interval := by
+    x + y ∈ (m1.addValues m2 hdim).interval := by
   simp only [interval, addValues, Set.mem_Icc] at *
   push_cast
   constructor <;> linarith
@@ -91,7 +93,8 @@ theorem Measurement.scaleValue_interval_contains (q : ℚ) (m : Measurement)
       exact le_of_abs_le habs
     linarith
 
-def Measurement.subValues (m1 m2 : Measurement) : Measurement where
+def Measurement.subValues (m1 m2 : Measurement)
+    (hdim : m1.dimension = m2.dimension := by rfl) : Measurement where
   experimentName := m1.experimentName ++ " - " ++ m2.experimentName
   source := "derived"
   doi := ""
@@ -102,8 +105,9 @@ def Measurement.subValues (m1 m2 : Measurement) : Measurement where
   dimension := m1.dimension
 
 theorem Measurement.subValues_interval_contains (m1 m2 : Measurement)
+    (hdim : m1.dimension = m2.dimension)
     (x : ℝ) (y : ℝ) (hx : x ∈ m1.interval) (hy : y ∈ m2.interval) :
-    x - y ∈ (m1.subValues m2).interval := by
+    x - y ∈ (m1.subValues m2 hdim).interval := by
   simp only [interval, subValues, Set.mem_Icc] at *
   push_cast
   constructor <;> linarith

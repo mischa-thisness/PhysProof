@@ -20,7 +20,6 @@ import PhysProof.Analysis.UnboundedOperator.PhaseMultiplicationOnL2
 import PhysProof.Physics.QFT.FreeField.PoincareActionLaw
 import PhysProof.Analysis.UnboundedOperator.CyclicCovariance
 import PhysProof.Physics.QFT.Axioms.WightmanAxioms
-import PhysProof.Foundations.PhysicalConstants
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Util.AssertNotAxiom

@@ -1,3 +1,4 @@
+import Mathlib.Analysis.Real.Pi.Bounds
 import PhysProof.Physics.QFT.HKClustering.Fredenhagen
 
 /-! Controls for the abstract Fredenhagen theorem — Finite-dimensional models cannot exhibit nonzero covariance: `twoLevel_premises_force_zero`. -/

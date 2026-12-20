@@ -257,7 +257,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene in PhysProof
 
 /--
-error: -- Found 7 errors in 66497 declarations (plus 55925 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 7 errors in 66750 declarations (plus 56252 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -439,13 +439,28 @@ private def extractEqRhsNat? (env : Environment) (decl : Name) : Option Nat :=
     else none
   | none => none
 
+private def evalPriorRegimeAuditExpr (e : Expr) : MetaM (Option Name) := do
+  let r := (← whnf e).consumeMData
+  match r with
+  | .const c _ =>
+    if c == ``PhysProof.PriorRegimeAudit.ExplicitlyAudited ||
+       c == ``PhysProof.PriorRegimeAudit.UnauditedLegacy then
+      return some c
+    else
+      return none
+  | _ => return none
+
+private def validationUnauditedPriorCeiling : Nat := 244
+
+private def bandUnauditedPriorCeiling : Nat := 51
+
 private partial def collectValidatedPredictionEntries (env : Environment) (e : Expr)
-    (visited : Std.HashSet Name) (acc : Array (Expr × Expr)) :
-    Std.HashSet Name × Array (Expr × Expr) :=
+    (visited : Std.HashSet Name) (acc : Array (Expr × Expr × Expr)) :
+    Std.HashSet Name × Array (Expr × Expr × Expr) :=
   let e := e.consumeMData
-  if e.isAppOfArity ``PhysProof.ValidatedPrediction.mk 5 then
+  if e.isAppOfArity ``PhysProof.ValidatedPrediction.mk 6 then
     let args := e.getAppArgs
-    (visited, acc.push (args[0]!, args[3]!))
+    (visited, acc.push (args[0]!, args[3]!, args[5]!))
   else
     match e with
     | .const c _ =>
@@ -471,12 +486,12 @@ private partial def collectValidatedPredictionEntries (env : Environment) (e : E
       collectValidatedPredictionEntries env s visited acc
     | _ => (visited, acc)
 
-private partial def collectBandClaimEntries (e : Expr) (acc : Array (Expr × Expr)) :
-    Array (Expr × Expr) :=
+private partial def collectBandClaimEntries (e : Expr) (acc : Array (Expr × Expr × Expr)) :
+    Array (Expr × Expr × Expr) :=
   let e := e.consumeMData
-  if e.isAppOfArity ``PhysProof.BandClaim.mk 5 then
+  if e.isAppOfArity ``PhysProof.BandClaim.mk 6 then
     let args := e.getAppArgs
-    acc.push (args[0]!, args[3]!)
+    acc.push (args[0]!, args[3]!, args[5]!)
   else
     match e with
     | .app f a => collectBandClaimEntries a (collectBandClaimEntries f acc)
@@ -534,27 +549,7 @@ private def checkValidationPriorRegimesClean : MetaM Unit := do
             errors := errors.push s!"PriorRegimeOf instance `{n}` has non-constant target `{targetExpr}`"
   if quarantinedCount == 0 then
     errors := errors.push "no `GlobalFitQuarantined` `PriorRegimeOf` declarations found in `PhysProof.*`"
-  for (expExpr, regExpr) in entries do
-    let expCanon := (← withTransparency .reducible (whnf expExpr)).consumeMData
-    match expCanon with
-    | .const expName _ =>
-      match ← evalPriorRegimeExpr regExpr with
-      | none =>
-        errors := errors.push s!"validationRegistry entry `{expName}` has non-concrete `priorRegime`"
-      | some entryReg =>
-        if entryReg == ``PhysProof.PriorRegime.GlobalFitQuarantined ||
-           entryReg == ``PhysProof.PriorRegime.HistoricalBenchQuarantined then
-          errors := errors.push s!"validationRegistry entry `{expName}` has forbidden priorRegime `{entryReg}`"
-        match regimeByTarget[expName]? with
-        | none => pure ()
-        | some (instName, instReg) =>
-          if instReg == ``PhysProof.PriorRegime.GlobalFitQuarantined ||
-             instReg == ``PhysProof.PriorRegime.HistoricalBenchQuarantined then
-            errors := errors.push s!"quarantined experiment `{expName}` (`{instName}` = `{instReg}`) must not appear in `validationRegistry`"
-          else if instReg != entryReg then
-            errors := errors.push s!"validationRegistry entry `{expName}` declares `{entryReg}` but `{instName}` declares `{instReg}`"
-    | _ =>
-      errors := errors.push s!"validationRegistry entry has non-constant experiment `{expCanon}`"
+  let mut tpInstByExp : Std.HashMap Name Expr := {}
   let mut quarantinedMeasurements : Std.HashSet Name := {}
   for (n, ci) in env.constants do
     if let .defnInfo d := ci then
@@ -566,11 +561,12 @@ private def checkValidationPriorRegimesClean : MetaM Unit := do
           let expCanon := (← withTransparency .reducible (whnf ty.appArg!)).consumeMData
           match expCanon with
           | .const expName _ =>
+            let instConst := mkConst n (d.levelParams.map Level.param)
+            tpInstByExp := tpInstByExp.insert expName instConst
             match regimeByTarget[expName]? with
             | some (_, instReg) =>
               if instReg == ``PhysProof.PriorRegime.GlobalFitQuarantined ||
                  instReg == ``PhysProof.PriorRegime.HistoricalBenchQuarantined then
-                let instConst := mkConst n (d.levelParams.map Level.param)
                 let instVal := (← whnf instConst).consumeMData
                 let measExpr :=
                   if instVal.isAppOfArity ``PhysProof.TestablePrediction.mk 3 then
@@ -587,6 +583,54 @@ private def checkValidationPriorRegimesClean : MetaM Unit := do
           | _ => pure ()
   if quarantinedMeasurements.isEmpty then
     errors := errors.push "extracted 0 `Measurement` constants from quarantined `TestablePrediction` instances"
+  let mut valUnauditedCount : Nat := 0
+  for (expExpr, regExpr, auditExpr) in entries do
+    let expCanon := (← withTransparency .reducible (whnf expExpr)).consumeMData
+    match expCanon with
+    | .const expName _ =>
+      let auditOpt ← evalPriorRegimeAuditExpr auditExpr
+      match auditOpt with
+      | none =>
+        errors := errors.push s!"validationRegistry entry `{expName}` has non-concrete `priorRegimeAudit`"
+      | some auditCtor =>
+        if auditCtor == ``PhysProof.PriorRegimeAudit.UnauditedLegacy &&
+           !regimeByTarget.contains expName then
+          valUnauditedCount := valUnauditedCount + 1
+      match ← evalPriorRegimeExpr regExpr with
+      | none =>
+        errors := errors.push s!"validationRegistry entry `{expName}` has non-concrete `priorRegime`"
+      | some entryReg =>
+        if entryReg == ``PhysProof.PriorRegime.GlobalFitQuarantined ||
+           entryReg == ``PhysProof.PriorRegime.HistoricalBenchQuarantined then
+          errors := errors.push s!"validationRegistry entry `{expName}` has forbidden priorRegime `{entryReg}`"
+        match regimeByTarget[expName]? with
+        | none => pure ()
+        | some (instName, instReg) =>
+          if instReg == ``PhysProof.PriorRegime.GlobalFitQuarantined ||
+             instReg == ``PhysProof.PriorRegime.HistoricalBenchQuarantined then
+            errors := errors.push s!"quarantined experiment `{expName}` (`{instName}` = `{instReg}`) must not appear in `validationRegistry`"
+          else if instReg != entryReg then
+            errors := errors.push s!"validationRegistry entry `{expName}` declares `{entryReg}` but `{instName}` declares `{instReg}`"
+        if let some instConst := tpInstByExp[expName]? then
+          let instConsts := collectTransitivePhysProofConsts env instConst {}
+          for c in instConsts do
+            if c == ``PhysProof.alpha_inverse_codata2022 ||
+               c == ``PhysProof.alpha_inverse_codata2018 ||
+               quarantinedMeasurements.contains c then
+              errors := errors.push s!"validationRegistry entry `{expName}` transitively uses quarantined datum `{c}`"
+            match regimeByTarget[c]? with
+            | some (instName, instReg) =>
+              if instReg == ``PhysProof.PriorRegime.GlobalFitQuarantined ||
+                 instReg == ``PhysProof.PriorRegime.HistoricalBenchQuarantined then
+                errors := errors.push s!"validationRegistry entry `{expName}` transitively uses quarantined target `{c}` (`{instName}` = `{instReg}`)"
+              else if entryReg == ``PhysProof.PriorRegime.DirectPriorFree &&
+                      instReg == ``PhysProof.PriorRegime.ConditionalBranch then
+                errors := errors.push s!"validationRegistry entry `{expName}` declares `DirectPriorFree` but transitively uses `ConditionalBranch` target `{c}` (`{instName}`)"
+            | none => pure ()
+    | _ =>
+      errors := errors.push s!"validationRegistry entry has non-constant experiment `{expCanon}`"
+  if valUnauditedCount > validationUnauditedPriorCeiling then
+    errors := errors.push s!"validationRegistry unaudited legacy priorRegime count ({valUnauditedCount}) exceeds downward-ratcheted ceiling ({validationUnauditedPriorCeiling})"
   let some (.defnInfo bandInfo) := env.find? ``PhysProof.bandRegistry
     | throwError "assert_validation_prior_regimes_clean failed: `PhysProof.bandRegistry` not found"
   let some expectedBandLen := extractEqRhsNat? env ``PhysProof.bandRegistry_length
@@ -595,10 +639,19 @@ private def checkValidationPriorRegimesClean : MetaM Unit := do
   if bandEntries.size != expectedBandLen then
     errors := errors.push s!"extracted {bandEntries.size} entries from `bandRegistry`, expected {expectedBandLen}"
   let mut sawConditionalElectronAe := false
-  for (datumExpr, regExpr) in bandEntries do
+  let mut bandUnauditedCount : Nat := 0
+  for (datumExpr, regExpr, auditExpr) in bandEntries do
     let datumCanon := (← withTransparency .reducible (whnf datumExpr)).consumeMData
     match datumCanon with
     | .const datumName _ =>
+      let auditOpt ← evalPriorRegimeAuditExpr auditExpr
+      match auditOpt with
+      | none =>
+        errors := errors.push s!"bandRegistry entry `{datumName}` has non-concrete `priorRegimeAudit`"
+      | some auditCtor =>
+        if auditCtor == ``PhysProof.PriorRegimeAudit.UnauditedLegacy &&
+           !regimeByTarget.contains datumName then
+          bandUnauditedCount := bandUnauditedCount + 1
       match ← evalPriorRegimeExpr regExpr with
       | none =>
         errors := errors.push s!"bandRegistry entry `{datumName}` has non-concrete `priorRegime`"
@@ -635,6 +688,8 @@ private def checkValidationPriorRegimesClean : MetaM Unit := do
             errors := errors.push s!"bandRegistry entry `{datumName}` must declare `ConditionalBranch`, got `{entryReg}`"
     | _ =>
       errors := errors.push s!"bandRegistry entry has non-constant datum `{datumCanon}`"
+  if bandUnauditedCount > bandUnauditedPriorCeiling then
+    errors := errors.push s!"bandRegistry unaudited legacy priorRegime count ({bandUnauditedCount}) exceeds downward-ratcheted ceiling ({bandUnauditedPriorCeiling})"
   unless sawConditionalElectronAe do
     errors := errors.push "expected `ConditionalCsRecoilQED.electron_ae_qed` tagged `ConditionalBranch` in `bandRegistry`"
   unless errors.isEmpty do
@@ -1075,6 +1130,14 @@ assert_zero_axioms PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge.frobenius
 assert_zero_axioms PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge.frobMat_cayley_hamilton
 assert_zero_axioms PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge.frobenius_gram_conformal_unitarity_iff_hasse
 assert_zero_axioms PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge.bsd_benchmark_curves_11a1_37a1_hasse_verified
+assert_pure_kernel PhysProof.UnitChart.basisDet_ne_zero
+assert_pure_kernel PhysProof.PhysConst.alpha_chart_invariant
+assert_pure_kernel PhysProof.PhysConst.meter_ne_planckLength_in_SI
+assert_pure_kernel PhysProof.alpha_mutant_killed_by_point_prediction
+assert_pure_kernel PhysProof.e4CertificateRegistry_length
+assert_pure_kernel PhysProof.e4_certificate_omnibus
+assert_pure_kernel PhysProof.Validation.RawData.OedPreCommittedWitness.epistemic_class_A_eligible
+assert_pure_kernel PhysProof.Wave1AMutantControls.wave1a_epistemic_ratchet_bundle
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap: premises not cheaply refutable; witnessed 4/5 (unwitnessed: PhysProof.WightmanTheory.hasClassicalLimit)

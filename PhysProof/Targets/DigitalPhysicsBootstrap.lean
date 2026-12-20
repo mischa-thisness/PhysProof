@@ -2,7 +2,6 @@ import PhysProof.Linter
 import PhysProof.Foundations.ItFromBit.ItFromBit
 import PhysProof.Foundations.ItFromBit.TuringComplete
 import PhysProof.Foundations.ItFromBit.Brainfuck
-import PhysProof.Foundations.PhysicalConstants
 import PhysProof.Foundations.InformationThermodynamics.LandauerErasure
 import PhysProof.Foundations.Metatheory.Soundness
 import PhysProof.Analysis.UnboundedOperator.SpectralMeasure

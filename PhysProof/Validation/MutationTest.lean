@@ -498,6 +498,66 @@ theorem mut_s1010_margin_scaling_matches_derived :
           by rw [Measurement.consistentWith_Icc_iff]
              refine ⟨?_, ?_⟩ <;> simp [alpha_inverse_codata2022] <;> norm_num⟩
 
+def alphaInversePointPred : PointPrediction where
+  measurement := alpha_inverse_codata2022
+  predictedValue := 137035999177 / 1000000000
+  predictedUncertainty := 0
+  predictedUncertainty_nonneg := le_refl 0
+  predictedDimension := Dimension.dimensionless
+  dimMatch := rfl
+  combinedVarPos := by simp [alpha_inverse_codata2022]
+
+def alphaInverseMutantPointPred : PointPrediction where
+  measurement := alpha_inverse_mutant
+  predictedValue := 137035999177 / 1000000000
+  predictedUncertainty := 0
+  predictedUncertainty_nonneg := le_refl 0
+  predictedDimension := Dimension.dimensionless
+  dimMatch := rfl
+  combinedVarPos := by simp [alpha_inverse_mutant]
+
+def alphaSPointPred : PointPrediction where
+  measurement := alpha_s_mz
+  predictedValue := 1180 / 10000
+  predictedUncertainty := 0
+  predictedUncertainty_nonneg := le_refl 0
+  predictedDimension := Dimension.dimensionless
+  dimMatch := rfl
+  combinedVarPos := by simp [alpha_s_mz]
+
+def alphaS5SigmaMutantPointPred : PointPrediction where
+  measurement := alpha_s_5sigma_high
+  predictedValue := 1180 / 10000
+  predictedUncertainty := 0
+  predictedUncertainty_nonneg := le_refl 0
+  predictedDimension := Dimension.dimensionless
+  dimMatch := rfl
+  combinedVarPos := by simp [alpha_s_5sigma_high]
+
+theorem alpha_mutant_killed_by_point_prediction :
+    alphaInversePointPred.pullSq = 0 ∧
+    alphaInversePointPred.consistentWithinSigma 1 ∧
+    alphaInverseMutantPointPred.pullSq = 32400 / 49 ∧
+    ¬ alphaInverseMutantPointPred.consistentWithinSigma 5 ∧
+    ¬ alphaInverseMutantPointPred.consistentWithinSigma 25 ∧
+    alphaSPointPred.consistentWithinSigma 1 ∧
+    alphaS5SigmaMutantPointPred.pullSq = 25 ∧
+    ¬ alphaS5SigmaMutantPointPred.consistentWithinSigma 3 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · unfold PointPrediction.pullSq alphaInversePointPred alpha_inverse_codata2022; norm_num
+  · unfold PointPrediction.consistentWithinSigma PointPrediction.pullSq alphaInversePointPred alpha_inverse_codata2022
+    constructor <;> norm_num
+  · unfold PointPrediction.pullSq alphaInverseMutantPointPred alpha_inverse_mutant; norm_num
+  · apply PointPrediction.rejected_of_gt_sigma
+    unfold PointPrediction.pullSq alphaInverseMutantPointPred alpha_inverse_mutant; norm_num
+  · apply PointPrediction.rejected_of_gt_sigma
+    unfold PointPrediction.pullSq alphaInverseMutantPointPred alpha_inverse_mutant; norm_num
+  · unfold PointPrediction.consistentWithinSigma PointPrediction.pullSq alphaSPointPred alpha_s_mz
+    constructor <;> norm_num
+  · unfold PointPrediction.pullSq alphaS5SigmaMutantPointPred alpha_s_5sigma_high; norm_num
+  · apply PointPrediction.rejected_of_gt_sigma
+    unfold PointPrediction.pullSq alphaS5SigmaMutantPointPred alpha_s_5sigma_high; norm_num
+
 assert_pure_kernel mutation_z_and_alpha_rejection_matches_derived
 assert_pure_kernel mutation_unit_and_sign_rejection_matches_derived
 assert_pure_kernel mutation_alpha_s_5sigma_shift_matches_derived
@@ -515,5 +575,6 @@ assert_pure_kernel mutation_s1006_pull_difference_cancellation_and_proton_electr
 assert_pure_kernel mutation_s1006_asymmetric_band_shift_and_z_alpha_s_margin_products_matches_derived
 assert_pure_kernel mut_s1010_pull_shift_law_matches_derived
 assert_pure_kernel mut_s1010_margin_scaling_matches_derived
+assert_pure_kernel alpha_mutant_killed_by_point_prediction
 
 end PhysProof

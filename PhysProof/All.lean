@@ -1698,5 +1698,6 @@ import PhysProof.Validation.TheoPhysEvalGeminiTest
 import PhysProof.Validation.UltimateLaptopTest
 import PhysProof.Validation.Unified
 import PhysProof.Validation.VericodingTest
+import PhysProof.Validation.Wave1AMutantControls
 
 /-! PhysProof Module Index — Complete alphabetical import manifest of all PhysProof Lean modules. -/

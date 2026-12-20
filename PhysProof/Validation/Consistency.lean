@@ -140,11 +140,11 @@ example : precisionMeasurement.consistentWith (Set.Icc 0 5) := by
   norm_num
 
 theorem consistency_additive_propagation_matches_derived
-    (m₁ m₂ : Measurement) (lo₁ hi₁ lo₂ hi₂ : ℝ)
+    (m₁ m₂ : Measurement) (hdim : m₁.dimension = m₂.dimension) (lo₁ hi₁ lo₂ hi₂ : ℝ)
     (h₁ : m₁.consistentWith (Set.Icc lo₁ hi₁))
     (h₂ : m₂.consistentWith (Set.Icc lo₂ hi₂)) :
-    (m₁.addValues m₂).consistentWith (Set.Icc (lo₁ + lo₂) (hi₁ + hi₂)) ∧
-    (m₁.subValues m₂).consistentWith (Set.Icc (lo₁ - hi₂) (hi₁ - lo₂)) := by
+    (m₁.addValues m₂ hdim).consistentWith (Set.Icc (lo₁ + lo₂) (hi₁ + hi₂)) ∧
+    (m₁.subValues m₂ hdim).consistentWith (Set.Icc (lo₁ - hi₂) (hi₁ - lo₂)) := by
   rw [Measurement.consistentWith_Icc_iff] at h₁ h₂
   rw [Measurement.consistentWith_Icc_iff, Measurement.consistentWith_Icc_iff]
   simp only [Measurement.addValues, Measurement.subValues]
@@ -235,10 +235,10 @@ theorem consistency_reflection_and_neg_disjoint_matches_derived :
       (by simp [Measurement.scaleValue, testMeasurement, precisionMeasurement]; norm_num)
 
 theorem consistency_convex_average_enclosure_matches_derived :
-    (∀ (m₁ m₂ : Measurement) (lo₁ hi₁ lo₂ hi₂ : ℝ),
+    (∀ (m₁ m₂ : Measurement) (hdim : m₁.dimension = m₂.dimension) (lo₁ hi₁ lo₂ hi₂ : ℝ),
       m₁.consistentWith (Set.Icc lo₁ hi₁) →
       m₂.consistentWith (Set.Icc lo₂ hi₂) →
-      (Measurement.scaleValue (1 / 2) (m₁.addValues m₂)).consistentWith
+      (Measurement.scaleValue (1 / 2) (m₁.addValues m₂ hdim)).consistentWith
         (Set.Icc ((lo₁ + lo₂) / 2) ((hi₁ + hi₂) / 2))) ∧
     (Measurement.scaleValue (1 / 2) (testMeasurement.addValues precisionMeasurement)).value =
       221 / 100 ∧
@@ -250,7 +250,7 @@ theorem consistency_convex_average_enclosure_matches_derived :
           by simp [Measurement.scaleValue, Measurement.addValues, testMeasurement, precisionMeasurement]; norm_num,
           by simp [Measurement.scaleValue, Measurement.addValues, testMeasurement, precisionMeasurement]; norm_num,
           ?_⟩
-  · intro m₁ m₂ lo₁ hi₁ lo₂ hi₂ h₁ h₂
+  · intro m₁ m₂ hdim lo₁ hi₁ lo₂ hi₂ h₁ h₂
     rw [Measurement.consistentWith_Icc_iff] at h₁ h₂ ⊢
     simp only [Measurement.scaleValue, Measurement.addValues]
     have habs : |(1 / 2 : ℚ)| = 1 / 2 := by norm_num
@@ -282,11 +282,11 @@ theorem consistency_w16_difference_disjoint_and_interval_span_matches_derived :
       (by simp [Measurement.subValues, Measurement.scaleValue, testMeasurement, precisionMeasurement]; norm_num)
 
 theorem consistency_w16_three_quarter_weighted_blend_matches_derived :
-    (∀ (m₁ m₂ : Measurement) (lo₁ hi₁ lo₂ hi₂ : ℝ),
+    (∀ (m₁ m₂ : Measurement) (hdim : m₁.dimension = m₂.dimension) (lo₁ hi₁ lo₂ hi₂ : ℝ),
       m₁.consistentWith (Set.Icc lo₁ hi₁) →
       m₂.consistentWith (Set.Icc lo₂ hi₂) →
       ((Measurement.scaleValue (1 / 4) m₁).addValues
-        (Measurement.scaleValue (3 / 4) m₂)).consistentWith
+        (Measurement.scaleValue (3 / 4) m₂) hdim).consistentWith
         (Set.Icc ((lo₁ + 3 * lo₂) / 4) ((hi₁ + 3 * hi₂) / 4))) ∧
     ((Measurement.scaleValue (1 / 4) testMeasurement).addValues
       (Measurement.scaleValue (3 / 4) precisionMeasurement)).value = 463 / 200 ∧
@@ -299,7 +299,7 @@ theorem consistency_w16_three_quarter_weighted_blend_matches_derived :
           by simp [Measurement.scaleValue, Measurement.addValues, testMeasurement, precisionMeasurement]; norm_num,
           by simp [Measurement.scaleValue, Measurement.addValues, testMeasurement, precisionMeasurement]; norm_num,
           ?_⟩
-  · intro m₁ m₂ lo₁ hi₁ lo₂ hi₂ h₁ h₂
+  · intro m₁ m₂ hdim lo₁ hi₁ lo₂ hi₂ h₁ h₂
     rw [Measurement.consistentWith_Icc_iff] at h₁ h₂ ⊢
     simp only [Measurement.scaleValue, Measurement.addValues]
     have habs1 : |(1 / 4 : ℚ)| = 1 / 4 := by norm_num
@@ -312,11 +312,11 @@ theorem consistency_w16_three_quarter_weighted_blend_matches_derived :
       (by simp [Measurement.scaleValue, Measurement.addValues, testMeasurement, precisionMeasurement]; norm_num)
 
 theorem consistency_w20_two_thirds_weighted_blend_matches_derived :
-    (∀ (m₁ m₂ : Measurement) (lo₁ hi₁ lo₂ hi₂ : ℝ),
+    (∀ (m₁ m₂ : Measurement) (hdim : m₁.dimension = m₂.dimension) (lo₁ hi₁ lo₂ hi₂ : ℝ),
       m₁.consistentWith (Set.Icc lo₁ hi₁) →
       m₂.consistentWith (Set.Icc lo₂ hi₂) →
       ((Measurement.scaleValue (2 / 3) m₁).addValues
-        (Measurement.scaleValue (1 / 3) m₂)).consistentWith
+        (Measurement.scaleValue (1 / 3) m₂) hdim).consistentWith
         (Set.Icc ((2 * lo₁ + lo₂) / 3) ((2 * hi₁ + hi₂) / 3))) ∧
     ((Measurement.scaleValue (2 / 3) testMeasurement).addValues
       (Measurement.scaleValue (1 / 3) precisionMeasurement)).value = 107 / 50 ∧
@@ -329,7 +329,7 @@ theorem consistency_w20_two_thirds_weighted_blend_matches_derived :
           by simp [Measurement.scaleValue, Measurement.addValues, testMeasurement, precisionMeasurement]; norm_num,
           by simp [Measurement.scaleValue, Measurement.addValues, testMeasurement, precisionMeasurement]; norm_num,
           ?_⟩
-  · intro m₁ m₂ lo₁ hi₁ lo₂ hi₂ h₁ h₂
+  · intro m₁ m₂ hdim lo₁ hi₁ lo₂ hi₂ h₁ h₂
     rw [Measurement.consistentWith_Icc_iff] at h₁ h₂ ⊢
     simp only [Measurement.scaleValue, Measurement.addValues]
     have habs2 : |(2 / 3 : ℚ)| = 2 / 3 := by norm_num
@@ -361,10 +361,10 @@ theorem consistency_w20_double_minus_triple_disjoint_matches_derived :
       (by simp [Measurement.scaleValue, Measurement.subValues, testMeasurement, precisionMeasurement]; norm_num)
 
 theorem consistency_w24_three_fifths_weighted_blend_matches_derived :
-    (∀ (m₁ m₂ : Measurement) (lo₁ hi₁ lo₂ hi₂ : ℝ),
+    (∀ (m₁ m₂ : Measurement) (hdim : m₁.dimension = m₂.dimension) (lo₁ hi₁ lo₂ hi₂ : ℝ),
       m₁.consistentWith (Set.Icc lo₁ hi₁) →
       m₂.consistentWith (Set.Icc lo₂ hi₂) →
-      ((Measurement.scaleValue (3 / 5) m₁).addValues (Measurement.scaleValue (2 / 5) m₂)).consistentWith
+      ((Measurement.scaleValue (3 / 5) m₁).addValues (Measurement.scaleValue (2 / 5) m₂) hdim).consistentWith
         (Set.Icc ((3 / 5 : ℝ) * lo₁ + (2 / 5 : ℝ) * lo₂) ((3 / 5 : ℝ) * hi₁ + (2 / 5 : ℝ) * hi₂))) ∧
     ((Measurement.scaleValue (3 / 5) testMeasurement).addValues
       (Measurement.scaleValue (2 / 5) precisionMeasurement)).value = 271 / 125 ∧
@@ -377,7 +377,7 @@ theorem consistency_w24_three_fifths_weighted_blend_matches_derived :
           by simp [Measurement.scaleValue, Measurement.addValues, testMeasurement, precisionMeasurement]; norm_num,
           by simp [Measurement.scaleValue, Measurement.addValues, testMeasurement, precisionMeasurement]; norm_num,
           ?_⟩
-  · intro m₁ m₂ lo₁ hi₁ lo₂ hi₂ h₁ h₂
+  · intro m₁ m₂ hdim lo₁ hi₁ lo₂ hi₂ h₁ h₂
     rw [Measurement.consistentWith_Icc_iff] at h₁ h₂ ⊢
     simp only [Measurement.scaleValue, Measurement.addValues]
     have habs3 : |(3 / 5 : ℚ)| = 3 / 5 := by norm_num
@@ -409,10 +409,10 @@ theorem consistency_w24_triple_minus_quadruple_disjoint_matches_derived :
       (by simp [Measurement.scaleValue, Measurement.subValues, testMeasurement, precisionMeasurement]; norm_num)
 
 theorem consistency_w28_four_fifths_weighted_blend_matches_derived :
-    (∀ (m₁ m₂ : Measurement) (lo₁ hi₁ lo₂ hi₂ : ℝ),
+    (∀ (m₁ m₂ : Measurement) (hdim : m₁.dimension = m₂.dimension) (lo₁ hi₁ lo₂ hi₂ : ℝ),
       m₁.consistentWith (Set.Icc lo₁ hi₁) →
       m₂.consistentWith (Set.Icc lo₂ hi₂) →
-      ((Measurement.scaleValue (4 / 5) m₁).addValues (Measurement.scaleValue (1 / 5) m₂)).consistentWith
+      ((Measurement.scaleValue (4 / 5) m₁).addValues (Measurement.scaleValue (1 / 5) m₂) hdim).consistentWith
         (Set.Icc ((4 / 5 : ℝ) * lo₁ + (1 / 5 : ℝ) * lo₂) ((4 / 5 : ℝ) * hi₁ + (1 / 5 : ℝ) * hi₂))) ∧
     ((Measurement.scaleValue (4 / 5) testMeasurement).addValues
       (Measurement.scaleValue (1 / 5) precisionMeasurement)).value = 521 / 250 ∧
@@ -425,7 +425,7 @@ theorem consistency_w28_four_fifths_weighted_blend_matches_derived :
           by simp [Measurement.scaleValue, Measurement.addValues, testMeasurement, precisionMeasurement]; norm_num,
           by simp [Measurement.scaleValue, Measurement.addValues, testMeasurement, precisionMeasurement]; norm_num,
           ?_⟩
-  · intro m₁ m₂ lo₁ hi₁ lo₂ hi₂ h₁ h₂
+  · intro m₁ m₂ hdim lo₁ hi₁ lo₂ hi₂ h₁ h₂
     rw [Measurement.consistentWith_Icc_iff] at h₁ h₂ ⊢
     simp only [Measurement.scaleValue, Measurement.addValues]
     have habs4 : |(4 / 5 : ℚ)| = 4 / 5 := by norm_num
@@ -457,10 +457,10 @@ theorem consistency_w28_quadruple_minus_quintuple_disjoint_matches_derived :
       (by simp [Measurement.scaleValue, Measurement.subValues, testMeasurement, precisionMeasurement]; norm_num)
 
 theorem consistency_w32_five_sixths_blend_matches_derived :
-    (∀ (m₁ m₂ : Measurement) (lo₁ hi₁ lo₂ hi₂ : ℝ),
+    (∀ (m₁ m₂ : Measurement) (hdim : m₁.dimension = m₂.dimension) (lo₁ hi₁ lo₂ hi₂ : ℝ),
       m₁.consistentWith (Set.Icc lo₁ hi₁) →
       m₂.consistentWith (Set.Icc lo₂ hi₂) →
-      ((Measurement.scaleValue (5 / 6) m₁).addValues (Measurement.scaleValue (1 / 6) m₂)).consistentWith
+      ((Measurement.scaleValue (5 / 6) m₁).addValues (Measurement.scaleValue (1 / 6) m₂) hdim).consistentWith
         (Set.Icc ((5 / 6 : ℝ) * lo₁ + (1 / 6 : ℝ) * lo₂) ((5 / 6 : ℝ) * hi₁ + (1 / 6 : ℝ) * hi₂))) ∧
     ((Measurement.scaleValue (5 / 6) testMeasurement).addValues
       (Measurement.scaleValue (1 / 6) precisionMeasurement)).value = 207 / 100 ∧
@@ -473,7 +473,7 @@ theorem consistency_w32_five_sixths_blend_matches_derived :
           by simp [Measurement.scaleValue, Measurement.addValues, testMeasurement, precisionMeasurement]; norm_num,
           by simp [Measurement.scaleValue, Measurement.addValues, testMeasurement, precisionMeasurement]; norm_num,
           ?_⟩
-  · intro m₁ m₂ lo₁ hi₁ lo₂ hi₂ h₁ h₂
+  · intro m₁ m₂ hdim lo₁ hi₁ lo₂ hi₂ h₁ h₂
     rw [Measurement.consistentWith_Icc_iff] at h₁ h₂ ⊢
     simp only [Measurement.scaleValue, Measurement.addValues]
     have habs5 : |(5 / 6 : ℚ)| = 5 / 6 := by norm_num

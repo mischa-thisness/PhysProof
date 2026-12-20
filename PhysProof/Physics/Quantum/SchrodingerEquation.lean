@@ -122,9 +122,9 @@ def schrodingerWavefunction (m : ℝ) (_hm : 0 < m)
   ∀ t : ℝ, ∀ x : EuclideanSpace ℝ (Fin 3),
     HasDerivAt (fun s => ψ s x) (
       (-Complex.I) * (
-        (-(PhysConst.hbar.val ^ 2 / (2 * m)) : ℝ) • (Laplacian.laplacian (ψ t) x) +
+        (-((PhysConst.hbarChart .Natural).val ^ 2 / (2 * m)) : ℝ) • (Laplacian.laplacian (ψ t) x) +
         (V x : ℂ) * ψ t x
-      ) / PhysConst.hbar.val
+      ) / (PhysConst.hbarChart .Natural).val
     ) t
 
 theorem born_rule_preserved (m : ℝ) (hm : 0 < m)

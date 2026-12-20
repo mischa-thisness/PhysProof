@@ -91,8 +91,17 @@ import PhysProof.Validation.QuantumInfo.SuperDenseCodingTest
 import PhysProof.Validation.QuantumInfo.SuperdenseCapacityTest
 import PhysProof.Validation.QuantumInfo.TeleportationTest
 import PhysProof.Validation.QuantumSpeedLimitTest
+import PhysProof.Validation.RawData.AlphaRecoilTabletopCert
 import PhysProof.Validation.RawData.BellBridge
+import PhysProof.Validation.RawData.CmsDimuonBMinusLCert
+import PhysProof.Validation.RawData.CosmologyLDLCert
+import PhysProof.Validation.RawData.LandauerRawTrajectoryCert
+import PhysProof.Validation.RawData.LvkKerrAreaCert
+import PhysProof.Validation.RawData.NeutrinoOscillationPoissonCert
+import PhysProof.Validation.RawData.NistBell2015Cert
+import PhysProof.Validation.RawData.QpuShotCert
 import PhysProof.Validation.RawData.RawDataDischarge
+import PhysProof.Validation.RawData.StorzSuperconductingBellCert
 import PhysProof.Validation.SATHardnessTest
 import PhysProof.Validation.SATPopperCellBinomial
 import PhysProof.Validation.SolarComputeTest
@@ -120,12 +129,18 @@ set_option linter.style.longLine false
 
 namespace PhysProof
 
+inductive PriorRegimeAudit where
+  | ExplicitlyAudited
+  | UnauditedLegacy
+deriving DecidableEq, Repr
+
 structure ValidatedPrediction where
   (Experiment : Type)
   [inst : TestablePrediction Experiment]
   consistent : @TestablePrediction.isConsistent Experiment inst
   priorRegime : PriorRegime := .DirectPriorFree
   priorRegimeValid : priorRegime.isRegistryAdmissible = true := by rfl
+  priorRegimeAudit : PriorRegimeAudit := .UnauditedLegacy
 
 theorem ValidatedPrediction.cannot_be_globalFitQuarantined (v : ValidatedPrediction) :
     v.priorRegime ≠ PriorRegime.GlobalFitQuarantined :=
@@ -196,20 +211,20 @@ noncomputable def validationChunk1 : List ValidatedPrediction :=
     { Experiment := DeSitterEntropyTest, consistent := deSitterEntropyTest_consistent },
     { Experiment := DeSitterTemperatureTest, consistent := deSitterTemperatureTest_consistent },
     { Experiment := UniverseEntropyTest, consistent := universeEntropyTest_consistent },
-    { Experiment := GW250114PrimaryMassTest, consistent := gw250114PrimaryMassTest_consistent, priorRegime := .ConditionalBranch },
-    { Experiment := GW250114SecondaryMassTest, consistent := gw250114SecondaryMassTest_consistent, priorRegime := .ConditionalBranch },
+    { Experiment := GW250114PrimaryMassTest, consistent := gw250114PrimaryMassTest_consistent, priorRegime := .ConditionalBranch, priorRegimeAudit := .ExplicitlyAudited },
+    { Experiment := GW250114SecondaryMassTest, consistent := gw250114SecondaryMassTest_consistent, priorRegime := .ConditionalBranch, priorRegimeAudit := .ExplicitlyAudited },
     { Experiment := GW250114DeltaF220Test, consistent := gw250114DeltaF220Test_consistent },
     { Experiment := GW250114DeltaTau220Test, consistent := gw250114DeltaTau220Test_consistent },
     { Experiment := GW250114DeltaF221Test, consistent := gw250114DeltaF221Test_consistent },
-    { Experiment := GW250114IMRMassTest, consistent := gw250114IMRMassTest_consistent, priorRegime := .ConditionalBranch },
-    { Experiment := GW250114IMRSpinTest, consistent := gw250114IMRSpinTest_consistent, priorRegime := .ConditionalBranch },
+    { Experiment := GW250114IMRMassTest, consistent := gw250114IMRMassTest_consistent, priorRegime := .ConditionalBranch, priorRegimeAudit := .ExplicitlyAudited },
+    { Experiment := GW250114IMRSpinTest, consistent := gw250114IMRSpinTest_consistent, priorRegime := .ConditionalBranch, priorRegimeAudit := .ExplicitlyAudited },
     { Experiment := GW250114F220Test, consistent := gw250114F220Test_consistent },
     { Experiment := GW250114Tau220Test, consistent := gw250114Tau220Test_consistent },
     { Experiment := GravitySpeedTest, consistent := gravitySpeedTest_consistent },
-    { Experiment := GW150914FinalMassTest, consistent := gw150914FinalMassTest_consistent, priorRegime := .ConditionalBranch },
-    { Experiment := GW150914PrimaryMassTest, consistent := gw150914PrimaryMassTest_consistent, priorRegime := .ConditionalBranch },
-    { Experiment := GW150914SecondaryMassTest, consistent := gw150914SecondaryMassTest_consistent, priorRegime := .ConditionalBranch },
-    { Experiment := GW150914EnergyRadiatedTest, consistent := gw150914EnergyRadiatedTest_consistent, priorRegime := .ConditionalBranch },
+    { Experiment := GW150914FinalMassTest, consistent := gw150914FinalMassTest_consistent, priorRegime := .ConditionalBranch, priorRegimeAudit := .ExplicitlyAudited },
+    { Experiment := GW150914PrimaryMassTest, consistent := gw150914PrimaryMassTest_consistent, priorRegime := .ConditionalBranch, priorRegimeAudit := .ExplicitlyAudited },
+    { Experiment := GW150914SecondaryMassTest, consistent := gw150914SecondaryMassTest_consistent, priorRegime := .ConditionalBranch, priorRegimeAudit := .ExplicitlyAudited },
+    { Experiment := GW150914EnergyRadiatedTest, consistent := gw150914EnergyRadiatedTest_consistent, priorRegime := .ConditionalBranch, priorRegimeAudit := .ExplicitlyAudited },
     { Experiment := LigoBBHCountTest, consistent := ligoBBHCountTest_consistent },
     { Experiment := Holography.HawkingRadiatedEnergyTest, consistent := Holography.hawkingRadiatedEnergyTest_consistent },
     { Experiment := CowNeutronPhaseTest, consistent := cowNeutronPhaseTest_consistent },
@@ -260,7 +275,7 @@ noncomputable def validationChunk2 : List ValidatedPrediction :=
     { Experiment := BaseQMRatioTest, consistent := baseTest_consistent },
     { Experiment := AlphaAntihydrogenTest, consistent := alphaTest_consistent },
     { Experiment := KaonCPTMassTest, consistent := kaonCPTTest_consistent },
-    { Experiment := JarlskogCPTest, consistent := jarlskogCPTest_consistent, priorRegime := .ConditionalBranch },
+    { Experiment := JarlskogCPTest, consistent := jarlskogCPTest_consistent, priorRegime := .ConditionalBranch, priorRegimeAudit := .ExplicitlyAudited },
     { Experiment := NeutronChargeTest, consistent := neutronChargeTest_consistent },
     { Experiment := MatterNeutralityTest, consistent := matterNeutralityTest_consistent },
     { Experiment := CKMDirectRow1Test, consistent := ckmDirectRow1Test_consistent },
@@ -542,6 +557,7 @@ structure BandClaim where
   holds : datum.consistentWith band
   priorRegime : PriorRegime := .DirectPriorFree
   priorRegimeValid : priorRegime.isRegistryAdmissible = true := by rfl
+  priorRegimeAudit : PriorRegimeAudit := .UnauditedLegacy
 
 theorem BandClaim.cannot_be_globalFitQuarantined (b : BandClaim) :
     b.priorRegime ≠ PriorRegime.GlobalFitQuarantined :=
@@ -566,12 +582,12 @@ noncomputable def bandRegistry : List BandClaim :=
     { datum := m87_shadow_diameter, band := (Set.Icc (38 : ℝ) 46), holds := m87_shadow_consistent_with_gr },
     { datum := m87_bh_mass, band := (Set.Icc (4 : ℝ) 10), holds := m87_bh_mass_consistent_with_estimate_bracket },
     { datum := sgra_shadow_diameter, band := (Set.Icc (47 : ℝ) 56), holds := sgra_shadow_consistent_with_gr },
-    { datum := alpha_s_mz, band := (Set.Icc (10/100) (13/100)), holds := alpha_s_consistent, priorRegime := .ConditionalBranch },
-    { datum := sin2_theta_w, band := (Set.Icc (22/100) (24/100)), holds := sin2_theta_w_consistent, priorRegime := .ConditionalBranch },
-    { datum := proton_electron_mass_ratio, band := (Set.Icc 1836 1837), holds := mass_ratio_consistent, priorRegime := .ConditionalBranch },
-    { datum := rydberg_constant, band := (Set.Icc 10973731 10973732), holds := rydberg_consistent, priorRegime := .ConditionalBranch },
-    { datum := gravitational_constant_scaled, band := (Set.Icc (667/100) (668/100)), holds := gravitational_constant_consistent, priorRegime := .ConditionalBranch },
-    { datum := proton_charge_radius, band := (Set.Icc (82/100) (88/100)), holds := proton_charge_radius_consistent, priorRegime := .ConditionalBranch },
+    { datum := alpha_s_mz, band := (Set.Icc (10/100) (13/100)), holds := alpha_s_consistent, priorRegime := .ConditionalBranch, priorRegimeAudit := .ExplicitlyAudited },
+    { datum := sin2_theta_w, band := (Set.Icc (22/100) (24/100)), holds := sin2_theta_w_consistent, priorRegime := .ConditionalBranch, priorRegimeAudit := .ExplicitlyAudited },
+    { datum := proton_electron_mass_ratio, band := (Set.Icc 1836 1837), holds := mass_ratio_consistent, priorRegime := .ConditionalBranch, priorRegimeAudit := .ExplicitlyAudited },
+    { datum := rydberg_constant, band := (Set.Icc 10973731 10973732), holds := rydberg_consistent, priorRegime := .ConditionalBranch, priorRegimeAudit := .ExplicitlyAudited },
+    { datum := gravitational_constant_scaled, band := (Set.Icc (667/100) (668/100)), holds := gravitational_constant_consistent, priorRegime := .ConditionalBranch, priorRegimeAudit := .ExplicitlyAudited },
+    { datum := proton_charge_radius, band := (Set.Icc (82/100) (88/100)), holds := proton_charge_radius_consistent, priorRegime := .ConditionalBranch, priorRegimeAudit := .ExplicitlyAudited },
     { datum := alpha_inverse_mutant, band := (Set.Icc ((13703 : ℝ)/100) (13704/100)), holds := alpha_transposed_passes_canonical_band },
     { datum := alpha_s_5sigma_high, band := (Set.Icc (10/100) (13/100)), holds := alpha_s_5sigma_still_passes },
     { datum := hensen2015, band := (Set.Icc 0 (2 * Real.sqrt 2)), holds := hensen_consistent_with_qm },
@@ -579,14 +595,14 @@ noncomputable def bandRegistry : List BandClaim :=
     { datum := giustina2015, band := (Set.Icc 0 (2 * Real.sqrt 2)), holds := giustina_consistent_with_qm },
     { datum := shalm2015, band := (Set.Icc 0 (2 * Real.sqrt 2)), holds := shalm_consistent_with_qm },
     { datum := electron_ae_measured, band := (Set.Icc (1159 / 1000000) (1160 / 1000000)), holds := electron_ae_consistent_with_qed_bound },
-    { datum := ConditionalCsRecoilQED.electron_ae_qed, band := (Set.Icc (1159 / 1000000) (1160 / 1000000)), holds := ConditionalCsRecoilQED.electron_ae_qed_in_bound, priorRegime := .ConditionalBranch },
+    { datum := ConditionalCsRecoilQED.electron_ae_qed, band := (Set.Icc (1159 / 1000000) (1160 / 1000000)), holds := ConditionalCsRecoilQED.electron_ae_qed_in_bound, priorRegime := .ConditionalBranch, priorRegimeAudit := .ExplicitlyAudited },
     { datum := hydrogen_ground_state_energy, band := (Set.Icc (-1362 / 100) (-1359 / 100)), holds := hydrogen_ground_state_consistent },
     { datum := hydrogen_lyman_alpha, band := (Set.Icc (1019 / 100) (1022 / 100)), holds := hydrogen_lyman_alpha_consistent },
     { datum := hydrogen_balmer_alpha, band := (Set.Icc (187 / 100) (190 / 100)), holds := hydrogen_balmer_alpha_consistent },
     { datum := lamb_shift_2s_2p, band := (Set.Icc 1050 1065), holds := lamb_shift_in_qed_window },
-    { datum := lamb_shift_qed_prediction, band := (Set.Icc 1050 1065), holds := lamb_shift_qed_in_window, priorRegime := .ConditionalBranch },
+    { datum := lamb_shift_qed_prediction, band := (Set.Icc 1050 1065), holds := lamb_shift_qed_in_window, priorRegime := .ConditionalBranch, priorRegimeAudit := .ExplicitlyAudited },
     { datum := muon_amu_exp_2025, band := (Set.Icc (1/1000 : ℝ) (2/1000)), holds := muon_amu_consistent_with_qed_scale },
-    { datum := muon_amu_sm_wp25, band := (TestablePrediction.theoreticalBound (alpha := MuonGMinus2Test)), holds := muon_amu_sm_wp25_consistent_with_bound, priorRegime := .ConditionalBranch },
+    { datum := muon_amu_sm_wp25, band := (TestablePrediction.theoreticalBound (alpha := MuonGMinus2Test)), holds := muon_amu_sm_wp25_consistent_with_bound, priorRegime := .ConditionalBranch, priorRegimeAudit := .ExplicitlyAudited },
     { datum := neutrino_generations_pdg2026, band := (Set.Icc (298/100 : ℝ) (302/100)), holds := three_generations },
     { datum := neutrino_mass_katrin, band := (Set.Icc 0 2), holds := katrin_seesaw_band_consistent },
     { datum := delta_m21_squared, band := (Set.Icc 6 9), holds := delta_m21_solar_band_consistent },
@@ -1306,7 +1322,7 @@ private partial def collectValidatedExperiments (env : Environment) (e : Expr)
     (visited : Std.HashSet Name) (acc : Std.HashSet Name) :
     Std.HashSet Name × Std.HashSet Name :=
   let e := e.consumeMData
-  if e.isAppOfArity ``ValidatedPrediction.mk 5 then
+  if e.isAppOfArity ``ValidatedPrediction.mk 6 then
     match (e.getAppArgs[0]!).consumeMData with
     | .const expName _ => (visited, acc.insert expName)
     | _ => (visited, acc)
@@ -1422,6 +1438,116 @@ def rawValidationRegistry : List PhysProof.Validation.RawData.RawDataDischarge :
 theorem rawValidationRegistry_length : rawValidationRegistry.length = 1 :=
   rfl
 
+def e4CertificateRegistry : List PhysProof.Validation.RawData.E4CertificateDescriptor :=
+  [ { certId := "hensen2015_bell_e4"
+      moduleName := "PhysProof.Validation.RawData.MicroKernel"
+      certTheoremName := "PhysProof.Validation.RawData.MicroKernel.hensen2015_e4_certificate"
+      domain := .BellOptics
+      etier := .E4RawKernel
+      causalStatus := .RetrospectiveCanonical
+      causalStatusValid := rfl
+      isZeroAxiomCic0 := true
+      witnessPassed := true },
+    { certId := "nist2015_bell_four_holdouts_e4"
+      moduleName := "PhysProof.Validation.RawData.NistBell2015Cert"
+      certTheoremName := "PhysProof.Validation.RawData.NistBell2015Cert.nist_combined_four_holdouts_e4_certificate"
+      domain := .BellOptics
+      etier := .E4RawKernel
+      causalStatus := .RetrospectiveCanonical
+      causalStatusValid := rfl
+      isZeroAxiomCic0 := true
+      witnessPassed := true },
+    { certId := "c3a_cms_dimuon_bg_free_e4"
+      moduleName := "PhysProof.Validation.RawData.CmsDimuonBMinusLCert"
+      certTheoremName := "PhysProof.Validation.RawData.CmsDimuonBMinusLCert.c3a_cms_dimuon_bg_free_e4_certificate"
+      domain := .Collider
+      etier := .E4RawKernel
+      causalStatus := .RetrospectiveCanonical
+      causalStatusValid := rfl
+      isZeroAxiomCic0 := true
+      witnessPassed := true },
+    { certId := "c3a_cms_dimuon_drell_yan_e35"
+      moduleName := "PhysProof.Validation.RawData.CmsDimuonBMinusLCert"
+      certTheoremName := "PhysProof.Validation.RawData.CmsDimuonBMinusLCert.c3a_cms_dimuon_drell_yan_e35_certificate"
+      domain := .Collider
+      etier := .E35OffKernelReduction
+      causalStatus := .RetrospectiveCanonical
+      causalStatusValid := rfl
+      isZeroAxiomCic0 := true
+      witnessPassed := true },
+    { certId := "c4_cosmology_ldlt_e35"
+      moduleName := "PhysProof.Validation.RawData.CosmologyLDLCert"
+      certTheoremName := "PhysProof.Validation.RawData.CosmologyLDLCert.c4_cosmology_ldlt_e35_certificate"
+      domain := .Cosmology
+      etier := .E35OffKernelReduction
+      causalStatus := .RetrospectiveCanonical
+      causalStatusValid := rfl
+      isZeroAxiomCic0 := true
+      witnessPassed := true },
+    { certId := "c2_lvk_kerr_area_e35"
+      moduleName := "PhysProof.Validation.RawData.LvkKerrAreaCert"
+      certTheoremName := "PhysProof.Validation.RawData.LvkKerrAreaCert.c2_lvk_kerr_area_e35_certificate"
+      domain := .GravitationalWave
+      etier := .E35OffKernelReduction
+      causalStatus := .RetrospectiveCanonical
+      causalStatusValid := rfl
+      isZeroAxiomCic0 := true
+      witnessPassed := true },
+    { certId := "c5_qpu_dual_sdp_e35"
+      moduleName := "PhysProof.Validation.RawData.QpuShotCert"
+      certTheoremName := "PhysProof.Validation.RawData.QpuShotCert.c5_qpu_dual_sdp_e35_certificate"
+      domain := .QuantumProcessor
+      etier := .E35OffKernelReduction
+      causalStatus := .RetrospectiveCanonical
+      causalStatusValid := rfl
+      isZeroAxiomCic0 := true
+      witnessPassed := true },
+    { certId := "landauer_raw_trajectory_e4"
+      moduleName := "PhysProof.Validation.RawData.LandauerRawTrajectoryCert"
+      certTheoremName := "PhysProof.Validation.RawData.LandauerRawTrajectoryCert.landauer_raw_trajectory_e4_certificate"
+      domain := .TabletopPrecision
+      etier := .E4RawKernel
+      causalStatus := .RetrospectiveCanonical
+      causalStatusValid := rfl
+      isZeroAxiomCic0 := true
+      witnessPassed := true },
+    { certId := "alpha_recoil_tabletop_e4"
+      moduleName := "PhysProof.Validation.RawData.AlphaRecoilTabletopCert"
+      certTheoremName := "PhysProof.Validation.RawData.AlphaRecoilTabletopCert.alpha_recoil_tabletop_e4_certificate"
+      domain := .TabletopPrecision
+      etier := .E4RawKernel
+      causalStatus := .RetrospectiveCanonical
+      causalStatusValid := rfl
+      isZeroAxiomCic0 := true
+      witnessPassed := true },
+    { certId := "neutrino_oscillation_poisson_e4"
+      moduleName := "PhysProof.Validation.RawData.NeutrinoOscillationPoissonCert"
+      certTheoremName := "PhysProof.Validation.RawData.NeutrinoOscillationPoissonCert.neutrino_oscillation_poisson_e4_certificate"
+      domain := .Neutrino
+      etier := .E4RawKernel
+      causalStatus := .RetrospectiveCanonical
+      causalStatusValid := rfl
+      isZeroAxiomCic0 := true
+      witnessPassed := true },
+    { certId := "storz_superconducting_bell_e4"
+      moduleName := "PhysProof.Validation.RawData.StorzSuperconductingBellCert"
+      certTheoremName := "PhysProof.Validation.RawData.StorzSuperconductingBellCert.storz_superconducting_bell_e4_certificate"
+      domain := .BellOptics
+      etier := .E4RawKernel
+      causalStatus := .RetrospectiveCanonical
+      causalStatusValid := rfl
+      isZeroAxiomCic0 := true
+      witnessPassed := true } ]
+
+theorem e4CertificateRegistry_length : e4CertificateRegistry.length = 11 :=
+  rfl
+
+theorem e4_certificate_omnibus :
+    e4CertificateRegistry.all (fun d => d.causalStatus.isValidForE4 && d.witnessPassed) = true ∧
+    (e4CertificateRegistry.filter (fun d => d.isZeroAxiomCic0)).length = 11 ∧
+    PhysProof.Validation.RawData.BellBridge.hensen2015RawDataDischarge.fixedHorizonPBound < 1 :=
+  ⟨rfl, rfl, PhysProof.Validation.RawData.BellBridge.hensen2015RawDataDischarge.fixedHorizonPBound_lt_one⟩
+
 theorem raw_validation_omnibus :
     ∀ r ∈ rawValidationRegistry,
       r.causalStatus.isValidForE4 = true ∧
@@ -1432,6 +1558,9 @@ theorem raw_validation_omnibus :
 assert_no_sorry raw_validation_omnibus
 assert_pure_kernel raw_validation_omnibus
 assert_pure_kernel rawValidationRegistry_length
+assert_no_sorry e4_certificate_omnibus
+assert_pure_kernel e4_certificate_omnibus
+assert_pure_kernel e4CertificateRegistry_length
 
 private partial def collectRawDischarges (env : Environment) (e : Expr)
     (visited : Std.HashSet Name) (acc : Std.HashSet Name) :
@@ -1462,6 +1591,22 @@ private partial def collectRawDischarges (env : Environment) (e : Expr)
     collectRawDischarges env s visited acc
   | _ => (visited, acc)
 
+private partial def collectE4CertDescriptors (e : Expr)
+    (acc : Array (String × String × Bool)) : Array (String × String × Bool) :=
+  let e := e.consumeMData
+  if e.isAppOfArity ``PhysProof.Validation.RawData.E4CertificateDescriptor.mk 9 then
+    match e.getAppArgs[1]!.consumeMData, e.getAppArgs[2]!.consumeMData, e.getAppArgs[7]!.consumeMData with
+    | .lit (.strVal modStr), .lit (.strVal thmStr), .const bName _ =>
+      acc.push (modStr, thmStr, bName == ``Bool.true)
+    | _, _, _ => acc
+  else
+    match e with
+    | .app f a => collectE4CertDescriptors a (collectE4CertDescriptors f acc)
+    | .letE _ _ v b _ => collectE4CertDescriptors b (collectE4CertDescriptors v acc)
+    | .lam _ _ b _ => collectE4CertDescriptors b acc
+    | .proj _ _ s => collectE4CertDescriptors s acc
+    | _ => acc
+
 elab "assert_raw_omnibus_complete" : command => do
   let env ← getEnv
   let some (.defnInfo regInfo) := env.find? ``rawValidationRegistry
@@ -1469,8 +1614,42 @@ elab "assert_raw_omnibus_complete" : command => do
   let (_, registered) := collectRawDischarges env regInfo.value {} {}
   if registered.size == 0 then
     throwError "assert_raw_omnibus_complete failed: extracted 0 discharges from `rawValidationRegistry`"
+  let some (.defnInfo e4Info) := env.find? ``e4CertificateRegistry
+    | throwError "assert_raw_omnibus_complete failed: `PhysProof.e4CertificateRegistry` not found"
+  let descriptors := collectE4CertDescriptors e4Info.value #[]
   let mods := env.header.moduleNames
+  let mut registeredCertMods : Std.HashSet String := {}
   let mut missing : Array String := #[]
+  for (modStr, thmStr, expectZeroAx) in descriptors do
+    registeredCertMods := registeredCertMods.insert modStr
+    let thmName := thmStr.toName
+    match env.find? thmName with
+    | some (.thmInfo ti) =>
+      if ti.value.hasSorry then
+        missing := missing.push s!"{thmStr} (contains sorry)"
+      let actualMod :=
+        match env.getModuleIdxFor? thmName with
+        | some idx => (mods[idx.toNat]?.map Name.toString).getD ""
+        | none => env.header.mainModule.toString
+      if actualMod != modStr then
+        missing := missing.push s!"{thmStr} (declared in `{actualMod}`, expected `{modStr}`)"
+      let audit ← liftCoreM (auditZeroAxiomCone thmName)
+      if expectZeroAx then
+        if !audit.isClean then
+          missing := missing.push s!"{thmStr} (claimed zero-axiom CIC_0 but failed auditZeroAxiomCone: axioms={audit.axioms}, quots={audit.quots}, opaques={audit.opaques})"
+      else
+        for ax in audit.axioms do
+          if ax != ``propext && ax != ``Classical.choice && ax != ``Quot.sound then
+            missing := missing.push s!"{thmStr} (uses non-standard axiom `{ax}`)"
+    | _ =>
+      missing := missing.push s!"{thmStr} (missing proved theorem in kernel env)"
+  if registeredCertMods.size < 10 then
+    throwError "assert_raw_omnibus_complete failed: expected >= 10 raw cert modules in `e4CertificateRegistry`, got {registeredCertMods.size}"
+  for m in mods do
+    let ms := m.toString
+    if ms.startsWith "PhysProof.Validation.RawData." && ms.endsWith "Cert" then
+      if !registeredCertMods.contains ms then
+        missing := missing.push s!"{ms} (missing from e4CertificateRegistry)"
   for (n, ci) in env.constants do
     if let .defnInfo d := ci then
       if !(env.getProjectionFnInfo? n).isSome then
@@ -1487,8 +1666,8 @@ elab "assert_raw_omnibus_complete" : command => do
               missing := missing.push s!"{n}"
   unless missing.isEmpty do
     let sorted := missing.qsort (· < ·)
-    throwError "assert_raw_omnibus_complete failed: {sorted.size} `RawDataDischarge` definition(s) \
-      in `PhysProof.Validation.*` missing from `rawValidationRegistry`:\n  \
+    throwError "assert_raw_omnibus_complete failed: {sorted.size} raw certificate(s) \
+      in `PhysProof.Validation.*` missing from raw registries:\n  \
       {"\n  ".intercalate sorted.toList}"
 
 assert_raw_omnibus_complete
