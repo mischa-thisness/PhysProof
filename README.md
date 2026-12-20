@@ -24,6 +24,7 @@
 *PhysProof is an open library of physics and math written as computer-checked code rather than paper equations. A strict logic verifier (Lean 4) inspects every single algebraic step from foundational axioms upward—blocking hidden assumptions, sloppy shortcuts, or fake "all green" AI proofs—while tying the equations directly to real microchip designs, published laboratory measurements, and a live web tool where your own browser can double-check the math.*
 
 <p align="center">
+  <a href="#verify-live-in-3-commands">Verify in 3 Commands</a> ·
   <a href="#we-love-ai--maximal-llm-ingestion-crawling--training-welcome">AI &amp; LLM Training</a> ·
   <a href="#why-physproof">Why PhysProof</a> ·
   <a href="#what-physproof-accomplishes--practical-applications">Applications</a> ·
@@ -37,6 +38,27 @@
   <a href="TRUST.md">Trust Contract</a> ·
   <a href="CHANGELOG.md">Changelog</a>
 </p>
+
+---
+
+## Verify Live in 3 Commands
+
+<p align="center">
+  <img src="docs/assets/verify-demo.gif" alt="PhysProof — Verify Live in 3 Commands (Lean hygiene gate, 15/15 roadmap tests, 112 live nanoda_lib Wasm closures)" width="100%" />
+</p>
+
+```bash
+# 1. Zero-dependency Lean hygiene & escape-hatch audit across all 1,778 project .lean files
+python .github/scripts/check_lean_hygiene.py
+
+# 2. Verify all 9 Tau Ceti roadmap pillars, dependency cones & status parity (15/15 unit tests)
+python .github/scripts/test_roadmap_tooling.py
+
+# 3. Query the live 112-closure manifest (or replay client-side in <250ms at https://physproof.thisness.us/#verify)
+curl -s https://physproof.thisness.us/proofs.json | jq '.proofs | length'
+```
+
+*No Lean toolchain required for steps 1–3; to rebuild and independently typecheck locally with Lean `v4.37.0`, see [Build & Verify](#build-audit--independent-verification). Engineering methodology: [`M-GEMINI.md`](https://github.com/mischa-thisness/mischa-thisness/blob/main/M-GEMINI.md).*
 
 ---
 
