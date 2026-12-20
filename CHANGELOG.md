@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added & Hardened
+- **`CNL-20261220-3702` Wave 0 (`G0-P0`) — Trust Surface Parity & `nanoda_lib #95/#96/#100–#102` + `lean4#17202` Advisory Closure (`TRUST.md` — 2026-12-20):**
+  - Updated `TRUST.md` advisory ledger and provenance pins to cover all `7/7` pre-flight hardened advisories (`lean4#17202`, `nanoda_lib #94/#95/#96/#100/#101/#102`), `116/116` Aeneas-verified `con-ron --verified` Arena parity (`75` `PhysProof` + `41` `physproof-system`), and content-addressed `in-toto v1.2` / `SLSA v1.2` `epistemic_manifest.json` synchronization.
+
 ### Added
 - **Noetheron, Autophysis & Prover-Independent Epistemology Research, Council & 5-Wave Master Execution Archive (`docs/research/DR-20261217-39F1_robust_lean_alternative_microkernel.md`, `docs/research/DR-20261219-E82E_noetheron_autophysis_unified_physics_language.md`, `docs/council/CNL-20261220-3702_noetheron_autophysis_execution_strategy.md`, `docs/blueprints/2026-12-19_noetheron_autophysis_epistemology_master_plan.md`, `docs/blueprints/2026-12-19_noetheron_autophysis_epistemology_launch_prompt.md`, `docs/README.md` — 2026-12-19):**
   - Published Grade-A Deep Research Dossiers `DR-20261217-39F1` (`94%` confidence, `55/55` primary sources — verified micro-kernel & `.bdag` `ConvCert`/RegVM/LRAT design) and `DR-20261219-E82E` (`95%` confidence, `69/69` primary sources — **Noetheron** `.edag`, quotient `UnitChart`, `Stoch_QBS` Markov copy-naturality, dual-$P_{61}$ post-ADC MAC & **Autophysis** clean-room `ArbBall` OED).
