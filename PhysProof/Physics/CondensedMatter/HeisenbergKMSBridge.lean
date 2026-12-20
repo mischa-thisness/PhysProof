@@ -1,4 +1,3 @@
-import Mathlib.Util.AssertNoSorry
 import OAI.MathematicalPhysics.Heisenberg.Main
 import PhysProof.Util.AssertPureKernel
 
@@ -18,7 +17,6 @@ theorem spontaneous_magnetization (d ℓ : ℕ) (hd : 3 ≤ d) (hℓ : 1 ≤ ℓ
           (ℓ : ℝ) / 8 ≤ (ω.functional (OAI.Heisenberg.spinZ d ℓ 0)).re :=
   OAI.Heisenberg.spontaneous_magnetization d ℓ hd hℓ
 
-assert_no_sorry spontaneous_magnetization
 assert_pure_kernel spontaneous_magnetization
 
 end

@@ -1,4 +1,3 @@
-import Mathlib.Util.AssertNoSorry
 import OAI.InformationTheory.AmplitudeDamping.Main
 import PhysProof.Util.AssertPureKernel
 
@@ -29,11 +28,8 @@ theorem gad_capacity_complete (γ ν : ℝ) (hγ : γ ∈ Set.Icc (0 : ℝ) 1)
       OAI.GAD.holevo γ ν n = OAI.GAD.phaseValue γ ν p n) :=
   OAI.GAD.main γ ν hγ hν
 
-assert_no_sorry holevo_additive
 assert_pure_kernel holevo_additive
-assert_no_sorry capacity_eq_single_letter_holevo
 assert_pure_kernel capacity_eq_single_letter_holevo
-assert_no_sorry gad_capacity_complete
 assert_pure_kernel gad_capacity_complete
 
 end

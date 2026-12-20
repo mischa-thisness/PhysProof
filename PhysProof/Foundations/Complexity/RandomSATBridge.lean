@@ -1,4 +1,3 @@
-import Mathlib.Util.AssertNoSorry
 import OAI.Probability.RandomSAT.Main
 import OAI.Probability.SATVariance.Main
 import PhysProof.Util.AssertPureKernel
@@ -38,11 +37,8 @@ theorem sat_threshold_variance_scaling (k : ℕ) (hk : 3 ≤ k) :
           (OAI.RandomKSAT.streamLaw n k))) :=
   OAI.RandomKSAT.variance_main k hk
 
-assert_no_sorry fixed_clause_limiting_threshold
 assert_pure_kernel fixed_clause_limiting_threshold
-assert_no_sorry fixed_clause_supercritical_limit
 assert_pure_kernel fixed_clause_supercritical_limit
-assert_no_sorry sat_threshold_variance_scaling
 assert_pure_kernel sat_threshold_variance_scaling
 
 end

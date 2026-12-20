@@ -1,4 +1,3 @@
-import Mathlib.Util.AssertNoSorry
 import OAI.MathematicalPhysics.NavierStokes.BalancedTransport.MainResult
 import PhysProof.Util.AssertPureKernel
 
@@ -36,7 +35,6 @@ theorem forced_navier_stokes_turing_universal :
           (∀ name : ℕ → ℚ, RealName name ν → EffectiveFieldIn {nameOracle name} f) :=
   OAI.BalancedTransport.balanced_three_stack_realization
 
-assert_no_sorry forced_navier_stokes_turing_universal
 assert_pure_kernel forced_navier_stokes_turing_universal
 
 end

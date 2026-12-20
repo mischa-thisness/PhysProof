@@ -1,4 +1,3 @@
-import Mathlib.Util.AssertNoSorry
 import OAI.Analysis.Brenier.Stability
 import PhysProof.Util.AssertPureKernel
 
@@ -42,9 +41,7 @@ theorem brenier_one_third_sharp (d : ℕ) (hd : 2 ≤ d) (α : ℝ) (hα : (1 / 
         OAI.Problem358.mapL2Dist (OAI.Problem358.uniformMeasure (OAI.Problem358.cube d)) Tμ Tν :=
   OAI.Problem358.one_third_exponent_is_sharp d hd α hα C hC
 
-assert_no_sorry brenier_one_third_stability
 assert_pure_kernel brenier_one_third_stability
-assert_no_sorry brenier_one_third_sharp
 assert_pure_kernel brenier_one_third_sharp
 
 end
