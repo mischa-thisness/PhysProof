@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Changed
+- **Retired Predecessor Link Cleanup (`README.md`, `TRUST.md` — 2026-12-19):** Replaced links to retired/deleted predecessor repositories (`physproof-soc`, `lean-os`, `physproof-site`, `lean-quantum-info`) with clean historical lineage prose while retaining the live public link to [`PhysProof-early`](https://github.com/mischa-thisness/PhysProof-early).
 - **Dual-Substrate Proof-to-Silicon Mission Alignment (`README.md` — 2026-12-19, `CNL-20261220-BC75`):** Updated top-level repository summary to reflect `physproof-system`'s consolidated dual-substrate silicon layer (custom open-foundry RTL/GDSII in `physproof-system/silicon/` alongside bare-metal commercial silicon enclaves in `physproof-system/metal/`), preserving pure-Lean `CC0-1.0` root hygiene.
 
 ### Added
