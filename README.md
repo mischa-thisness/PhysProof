@@ -15,7 +15,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-CC0_1.0-A1A1AA?style=flat-square&labelColor=111116" alt="CC0 1.0 Universal" /></a>
 </p>
 
-> **Machine-checked mathematical physics, operator theory, quantum information, geometric mechanics, analytic number theory, and computational metatheory in Lean 4 (`v4.37.0`)** — paired with compile-time epistemic honesty gates, direct proof-to-silicon bridges into [`physproof-system`](https://github.com/mischa-thisness/physproof-system), an empirical laboratory validation omnibus, and independent client-side WebAssembly kernel checking via [`physproof-live`](https://github.com/mischa-thisness/physproof-live).
+> **Machine-checked mathematical physics, operator theory, quantum information, geometric mechanics, analytic number theory, and computational metatheory in Lean 4 (`v4.37.0`)** — paired with compile-time epistemic honesty gates, direct proof-to-silicon bridges across **both custom open-foundry silicon (`physproof-system/silicon/`) and proof-carrying bare-metal commercial silicon enclaves (`physproof-system/metal/`)**, an empirical laboratory validation omnibus, and independent client-side WebAssembly kernel checking via [`physproof-live`](https://github.com/mischa-thisness/physproof-live).
 >
 > **1,773 project + 9,095 vendored modules · 0 forbidden escape hatches · 0 `native_decide` · 0 sorry-carrying definitions · 102 graded pillar headlines (`whole=58`, `clauses=24`, `special_case=1`, `conditional_on=1`, `toy_model=18`) · 172 `PP-XXXX` tags · 262 DirectPriorFree empirical predictions & 97 formal refutations.**
 
