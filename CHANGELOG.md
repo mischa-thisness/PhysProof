@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+- **Deep Documentation Link Audit (`docs/research/{DR-20261215-97B8_arxiv_2612_15100_dynamic_dictionaries_physproof,2026-12-05_physproof_full_stack_and_restructuring_report}.md`, `docs/council/{CNL-20261220-3702_noetheron_autophysis_execution_strategy,2026-12-06_physproof_monorepo_council_audit}.md` — 2026-12-20):**
+  - Repaired broken relative Wheeler Lean paths in `DR-20261215-97B8` (`PhysProof/Wheeler/{InformationReduction,Reversibility,Thermodynamics}.lean` → `PhysProof/Foundations/ItFromBit/WheelerCatalogue.lean`), retargeted `CNL-20261220-3702`'s `verified-metal` `stage0-lrat-check` link to `physproof-system/metal/tcb/stage0-lrat-check/src/lib.rs`, and retargeted/de-linked retired pre-consolidation `physproof-soc`/`lean-os`/`lean-quantum-info`/`physproof-site` URLs in historical 2026-12-05/06 docs so zero 404 clickable links remain.
+
 ### Changed
 - **Zero-Mathlib Purity Graduation Batches 1–2 (`Mathlib.Util.AssertNoSorry` → `PhysProof.Util.AssertPureKernel`, Lean `v4.37.0` Colab-Verified — `PhysProof/Foundations/ItFromBit/{Brainfuck,GapDetector,TuringComplete,RegisterMachine,HardwareInTheLoop}.lean`, `PhysProof/Foundations/Complexity/RandomSATBridge.lean`, `PhysProof/Physics/Quantum/AmplitudeDampingBridge.lean`, `PhysProof/Physics/Classical/NavierStokesTuringBridge.lean`, `PhysProof/Physics/CondensedMatter/HeisenbergKMSBridge.lean`, `PhysProof/Analysis/Measure/BrenierStabilityBridge.lean` — 2026-12-20):**
   - **Batch 1 (`ItFromBit`, `+8` True Zero-External & Zero-Mathlib `76 → 84`):** Replaced `Mathlib.Util.AssertNoSorry` / `assert_no_sorry` with `PhysProof.Util.AssertPureKernel` / `assert_pure_kernel` across `Brainfuck`, `GapDetector`, `TuringComplete`, `RegisterMachine`, and `HardwareInTheLoop`, transitively unlocking `Compiler`, `CompilerIOFree`, and `Interpreter` (`18` Lean `v4.37.0` targets kernel-verified, `0` rejected, `0` hygiene violations).
