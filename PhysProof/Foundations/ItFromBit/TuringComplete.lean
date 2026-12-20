@@ -1,5 +1,4 @@
 import PhysProof.Foundations.ItFromBit.Compiler
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Bounded BF Simulation — Compiler simulation of register-machine runs with at most 256 instructions and byte-valued registers along the trace. -/
@@ -3388,7 +3387,6 @@ theorem hWfPC_unsatisfiable (rm : RegisterMachine)
   have hlt := hWfPC ⟨rm.instructions.length, fun _ => 0⟩ hstep
   simp at hlt
 
-assert_no_sorry hWfPC_unsatisfiable
 assert_pure_kernel hWfPC_unsatisfiable
 
 theorem multiStepSimulation
@@ -3495,22 +3493,22 @@ theorem brainfuck_simulates_register_machine_from_zero
 end PhysProof
 
 namespace PhysProof
-assert_no_sorry bfMultiStep_bfMoveL
-assert_no_sorry finalization_preserves_cell0
-assert_no_sorry dispatchBlock_nonmatching
-assert_no_sorry dispatchBlock_matching_halt
-assert_no_sorry dispatchBlock_matching_inc
-assert_no_sorry dispatchPrefix_matching
-assert_no_sorry dispatchPrefix_nonmatching
-assert_no_sorry haltSimulation_of_halt
-assert_no_sorry processAllDispatchBlocks
-assert_no_sorry postHaltBlocks
-assert_no_sorry mkBFState_isInterDispatchState
-assert_no_sorry dispatchBlock_matching_decBranch
-assert_no_sorry processAllDispatchBlocks_dec
-assert_no_sorry singleStepSimulation
-assert_no_sorry multiStepSimulation
-assert_no_sorry dispatchBlock_matching_inc_otherCells
-assert_no_sorry dispatchBlock_matching_decBranch_otherCells
-assert_no_sorry brainfuck_simulates_register_machine_from_zero
+assert_pure_kernel bfMultiStep_bfMoveL
+assert_pure_kernel finalization_preserves_cell0
+assert_pure_kernel dispatchBlock_nonmatching
+assert_pure_kernel dispatchBlock_matching_halt
+assert_pure_kernel dispatchBlock_matching_inc
+assert_pure_kernel dispatchPrefix_matching
+assert_pure_kernel dispatchPrefix_nonmatching
+assert_pure_kernel haltSimulation_of_halt
+assert_pure_kernel processAllDispatchBlocks
+assert_pure_kernel postHaltBlocks
+assert_pure_kernel mkBFState_isInterDispatchState
+assert_pure_kernel dispatchBlock_matching_decBranch
+assert_pure_kernel processAllDispatchBlocks_dec
+assert_pure_kernel singleStepSimulation
+assert_pure_kernel multiStepSimulation
+assert_pure_kernel dispatchBlock_matching_inc_otherCells
+assert_pure_kernel dispatchBlock_matching_decBranch_otherCells
+assert_pure_kernel brainfuck_simulates_register_machine_from_zero
 end PhysProof

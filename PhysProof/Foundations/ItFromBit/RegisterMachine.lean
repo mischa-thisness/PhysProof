@@ -1,6 +1,5 @@
 import PhysProof.Foundations.ItFromBit.Brainfuck
 import PhysProof.Foundations.ItFromBit.Interpreter
-import Mathlib.Util.AssertNoSorry
 
 /-! Register Machine — Register machine model (Minsky machine) with fuel-bounded execution, the standard model of computation used to establish BF Turing completeness. -/
 

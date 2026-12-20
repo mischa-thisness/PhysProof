@@ -1,6 +1,6 @@
 import PhysProof.Foundations.ItFromBit.Brainfuck
 import PhysProof.Foundations.ItFromBit.Interpreter
-import Mathlib.Util.AssertNoSorry
+import PhysProof.Util.AssertPureKernel
 
 /-! Gap Detector BF — Concrete 102-character BF program that detects spectral gaps in finite spectra, with unary and bitmap encodings. -/
 
@@ -339,8 +339,8 @@ theorem parse_bitmap : bfParse gapDetectorBitmapStr = some gapDetectorBitmapAST 
 end PhysProof
 
 namespace PhysProof
-assert_no_sorry gapDetectorBitmapAST
-assert_no_sorry gapDetectorBitmapStr
-assert_no_sorry parse_bitmap
-assert_no_sorry parse_unary
+assert_pure_kernel gapDetectorBitmapAST
+assert_pure_kernel gapDetectorBitmapStr
+assert_pure_kernel parse_bitmap
+assert_pure_kernel parse_unary
 end PhysProof

@@ -1,4 +1,4 @@
-import Mathlib.Util.AssertNoSorry
+import PhysProof.Util.AssertPureKernel
 
 /-! BF Syntax & Semantics — Brainfuck instruction set, machine state, small-step operational semantics, and a total recursive-descent parser with well-founded recursion. -/
 
@@ -328,5 +328,5 @@ theorem parse_instrListToString (prog : List BFInstruction) :
 end PhysProof
 
 namespace PhysProof
-assert_no_sorry parse_instrListToString
+assert_pure_kernel parse_instrListToString
 end PhysProof

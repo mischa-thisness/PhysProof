@@ -1,5 +1,5 @@
 import PhysProof.Foundations.ItFromBit.Interpreter
-import Mathlib.Util.AssertNoSorry
+import PhysProof.Util.AssertPureKernel
 
 /-! Hardware-in-the-Loop Verification — Bridge between abstract BF computation and physical hardware execution. -/
 
@@ -22,5 +22,5 @@ theorem hardware_preserves_gap_detection
 end PhysProof
 
 namespace PhysProof
-assert_no_sorry hardware_preserves_gap_detection
+assert_pure_kernel hardware_preserves_gap_detection
 end PhysProof
