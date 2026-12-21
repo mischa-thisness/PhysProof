@@ -17,8 +17,8 @@
 - *Needs:* `P8.1`, `P1.2`, `P9.2`
 - **Done criteria:** Land Wave 3 `382 PiPoly` Diophantine polynomial bridge (under `CNL-20261214-1A9F` 6-Gate Watch) with `assert_pure_kernel` and `headline_scope`, extend The $\pi$ Lab Rung-3 $\Pi_3^0$ obstruction cartography without weakening `HypothesisABarrier`, and export clean-room `BorelNormality` / `NormalWitness` / `HotSpotPolylog` (`T2-3`) via `export_tauceti_pr.py`.
 
-## 3. [ ] `CNL-20261220-BEA0` Wave 2: Detached `0`-LLM-Token `WeakBSD` (`14,694`-Mod) Kernel Replay (`TPU v5e-1`)
+## 3. [x] `CNL-20261220-BEA0` Wave 2: Detached `0`-LLM-Token `WeakBSD` (`14,695`-Mod) Kernel Replay & Stock `leanchecker --fresh`
 - **Tags:** `PP-0234`, `PP-0235`, `PP-0236`, `PP-0237`
-- **Est. Sessions:** `1` · **Colab CU:** `15`
+- **Est. Sessions:** `0` · **Colab CU:** `0`
 - *Needs:* `P8.1`
-- **Done criteria:** Pass Gate `G2-1` 30-min `TPU v5e-1` canary (`LD_PRELOAD` `MMAP=OFF`, `-j 16`, RSS `<= 40 GiB`, zero VM secrets via V4 Signed URLs, host-relayed `room="engine"`), complete all `14,694` `OAI.NumberTheory.BSD.WeakBSD` modules + `comparator` + `ndjson_pin compare-challenge`, and upgrade Milestone `#1` (`bsd-w01-soundness-zeta-cic0`) to `KERNEL_REPLAYED`.
+- **Done criteria:** Completed `2026-12-21` ([receipt](../../docs/research/2026-12-21_weakbsd_wave2_kernel_replay_receipt.md), live Milestone `#2` `bsd-w02-weakbsd-kernel-replayed`): passed Gate `G2-1` (`714` modules in `333.5 s`, `0.332 CU`, peak `103` VMAs via `LD_PRELOAD` `MMAP=OFF`), built all `14,695/14,695` `OAI.NumberTheory.BSD.WeakBSD` `.olean`s on clean pinned `openai/math @ 25d68c07` + unpatched `Mathlib @ d13f23b723b8` + stock `Lean v4.34.1`, and passed canonical stock `lake env leanchecker --fresh OAI.NumberTheory.BSD.WeakBSD` (`rc = 0` in `7,435.6 s` / `123.9 min`, `158.97 GiB` peak `VmHWM`, `129,891` native VMAs, zero `LD_PRELOAD`) plus `WeakBSD.lean` elab, `ComparatorChallenges/BSD.lean`, and exact Clay DefEq with axioms strictly `[propext, Classical.choice, Quot.sound]`.

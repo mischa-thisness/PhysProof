@@ -148,8 +148,8 @@ class LivePhysProofRepoTests(unittest.TestCase):
             self.assertLessEqual(len(p.pillar), 20)
         total_sessions = sum(p.est_sessions for p in pillars)
         total_cu = sum(p.est_cu for p in pillars)
-        self.assertTrue(10 <= total_sessions <= 22, f"Unexpected session total {total_sessions}")
-        self.assertTrue(35 <= total_cu <= 60, f"Unexpected CU total {total_cu}")
+        self.assertTrue(8 <= total_sessions <= 22, f"Unexpected session total {total_sessions}")
+        self.assertTrue(20 <= total_cu <= 60, f"Unexpected CU total {total_cu}")
 
     def test_gen_goals_check_passes_zero_diagnostics_errors(self) -> None:
         rc, msgs = gen_goals.run_gen_goals(REPO_ROOT, write=False, check=True)

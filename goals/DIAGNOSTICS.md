@@ -8,13 +8,13 @@
 - **Dependency Cycles:** `0`
 - **Held Items Blocking Active Cones:** `0`
 - **Orphan Open Sections (outside all goal cones):** `0`
-- **Unique Corpus Remaining Budget:** `13` open sections · `13` sessions · `45` Colab CU
+- **Unique Corpus Remaining Budget:** `12` open sections · `12` sessions · `30` Colab CU
 
 ## Per-Goal Rollup
 
 | Goal | Cone Items | Shipped `[x]` | Open `[ ]` | Held `[~]` | Remaining Sessions | Remaining Colab CU | Generated Cone |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
-| **`GUT-PCI`** | 22 | 18 | 4 | 0 | 4 | 24 | [`GUT-PCI-items.md`](GUT-PCI-items.md) |
+| **`GUT-PCI`** | 22 | 19 | 3 | 0 | 3 | 9 | [`GUT-PCI-items.md`](GUT-PCI-items.md) |
 | **`Lean-v437`** | 5 | 5 | 0 | 0 | 0 | 0 | [`Lean-v437-items.md`](Lean-v437-items.md) |
 | **`Tier0-CIC0-Silicon`** | 10 | 7 | 3 | 0 | 3 | 7 | [`Tier0-CIC0-Silicon-items.md`](Tier0-CIC0-Silicon-items.md) |
 | **`Upstream-TauCeti-Physlib`** | 15 | 9 | 6 | 0 | 6 | 14 | [`Upstream-TauCeti-Physlib-items.md`](Upstream-TauCeti-Physlib-items.md) |

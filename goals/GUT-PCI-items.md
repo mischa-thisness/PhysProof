@@ -6,8 +6,8 @@
 
 - **Manifest:** [`goals/GUT-PCI.toml`](GUT-PCI.toml)
 - **Tracked Issues:** `PhysProof#29`, `PhysProof#5`, `PhysProof#31`
-- **Cone Size:** `22` items (`18` shipped `[x]`, `4` open `[ ]`, `0` held `[~]`)
-- **Remaining Budget:** **`4` single-session `/goal` slices** · **`24` Colab CU**
+- **Cone Size:** `22` items (`19` shipped `[x]`, `3` open `[ ]`, `0` held `[~]`)
+- **Remaining Budget:** **`3` single-session `/goal` slices** · **`9` Colab CU**
 
 ## Topological Execution Order
 
@@ -29,7 +29,7 @@
 | 14 | `P4.3` | `[x]` | `many-body-condensed` | Goal | 0 | 0 | `P4.1`, `P7.1` | [1D Finite-Window Spectral-Gap Tiling Bridge (`Targets/SpectralGapTilingBridge.lean`)](../roadmaps/P4_ManyBodyCondensed/README.md) |
 | 15 | `P7.4` | `[x]` | `compute-info-silicon` | Goal | 0 | 0 | `P7.1`, `P1.1` | [Wasserstein-Landauer Excess Dissipation, Dual `B3+E4` Landauer & Wheeler/ProbBridge Consolidation](../roadmaps/P7_ComputeInfoSilicon/README.md) |
 | 16 | `P8.1` | `[x]` | `number-theory-zeta` | Prereq | 0 | 0 | `P1.1` | [The Pi Lab (mu(pi)=2, Borel Normality Barrier, Stoneham Witness), Berry-Keating No-Go & Pure-CIC_0 `HasseWeilSpectralBridge`](../roadmaps/P8_NumberTheoryZeta/README.md) |
-| 17 | `P8.3` | `[ ]` | `number-theory-zeta` | Goal | 1 | 15 | `P8.1` | [`CNL-20261220-BEA0` Wave 2: Detached `0`-LLM-Token `WeakBSD` (`14,694`-Mod) Kernel Replay (`TPU v5e-1`)](../roadmaps/P8_NumberTheoryZeta/README.md) |
+| 17 | `P8.3` | `[x]` | `number-theory-zeta` | Goal | 0 | 0 | `P8.1` | [`CNL-20261220-BEA0` Wave 2: Detached `0`-LLM-Token `WeakBSD` (`14,695`-Mod) Kernel Replay & Stock `leanchecker --fresh`](../roadmaps/P8_NumberTheoryZeta/README.md) |
 | 18 | `P9.1` | `[x]` | `empirical-epistemic` | Prereq | 0 | 0 | — | [5-Stage Epistemic Firewall, 9 Root Linters, Empirical Omnibus & E4 Raw-Data Foundation](../roadmaps/P9_EmpiricalEpistemic/README.md) |
 | 19 | `P9.2` | `[x]` | `empirical-epistemic` | Goal | 0 | 0 | `P9.1` | [GUT-PCI Dossier v3 (`1,819/1,819`), `export_tauceti_pr.py` & `CNL-20261220-3702` Noetheron/Autophysis Waves 0–1C](../roadmaps/P9_EmpiricalEpistemic/README.md) |
 | 20 | `P9.3` | `[x]` | `empirical-epistemic` | Goal | 0 | 0 | `P9.1`, `P7.1` | [CODATA 2022 / PDG 2024–2026 Parity, `17` `E2->E3` Bridges & `7/7` `DataDomain` Pure-`Init` `E4` Certs](../roadmaps/P9_EmpiricalEpistemic/README.md) |
