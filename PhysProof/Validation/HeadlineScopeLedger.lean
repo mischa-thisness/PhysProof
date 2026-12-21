@@ -57,9 +57,10 @@ import PhysProof.Targets.NeuralControl.AsymptoticEncoderMDL
 import PhysProof.Foundations.Metatheory.AsymptoticMDLCompressionBridge
 import PhysProof.Foundations.InformationTheory.VariationalGibbsMDL
 import PhysProof.Foundations.InformationThermodynamics.PhysicalDescriptionLength
+import PhysProof.Foundations.InformationThermodynamics.PhysicalMDLSiliconBridge
 import PhysProof.Validation.RawData.SaviMdlEProcess
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 77 root headlines (113 total with Wave1/2A/2A2/2B/2B2/2C/3). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 78 root headlines (114 total with Wave1/2A/2A2/2B/2B2/2C/3). -/
 
 headline_scope PhysProof.yang_mills_existence_and_mass_gap
   (pillar := "qft-gauge-geometry")
@@ -674,6 +675,15 @@ headline_scope PhysProof.Validation.RawData.SaviMdlEProcess.bayesian_redundancy_
   (not_verified := "Prequential filtration factorization lifting real-valued E_bayes directly \
     into continuous-time stopping processes beyond DyadicLBInt NullOutcomeModel.")
 
+headline_scope PhysProof.InformationThermodynamics.PhysicalMDLSiliconBridge.physical_mdl_silicon_vertical_bridge
+  (pillar := "compute-info-silicon")
+  (source := "Vertical L6-to-L0 bridge coupling C_twoPart_TR and three-channel encoder dissipation \
+    to PhysProofSoC.LandauerTile 64-bit register erasures, toggles, and Reeb-Wolf heat.")
+  (grade := clauses "register-grid Landauer+AM-GM coupled with C_twoPart_TR")
+  (axioms := [])
+  (not_verified := "Unconstrained EncoderHardwareTrace family (no encoder-to-RTL execution tie), \
+    gate-local fairCoin per-lane resets, and CMOS/SPICE parasitics.")
+
 /--
 error: headline_scope failed: the axiom footprint of 'PhysProof.cpt_theorem_unconditional' is
 not the one written.
@@ -735,7 +745,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_unconditional
     "PhysProof.constructive_yang_mills_existence_axiom"
   ])
 
-assert_headline_scope_count 77
+assert_headline_scope_count 78
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

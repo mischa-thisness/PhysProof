@@ -673,6 +673,13 @@ add_to_phys_tier kernel_pure "empirical-epistemic" PhysProof.Validation.RawData.
 add_to_phys_tier zero_axiom "empirical-epistemic" PhysProof.Validation.RawData.SaviMdlEProcess.savi_mdl_block_domination_cic0_certificate
 add_to_lit_ref ARXIV "2509.22445" "SAVI MDL & U_Z^-1 boost" PhysProof.Validation.RawData.SaviMdlEProcess.bayesian_redundancy_e_expectation_le_one
 
+add_to_phys_tag "PP-0248" "MDL-to-Silicon Vertical" PhysProof.InformationThermodynamics.PhysicalMDLSiliconBridge.physical_mdl_silicon_vertical_bridge
+add_to_phys_tier kernel_pure "compute-info-silicon" PhysProof.InformationThermodynamics.PhysicalMDLSiliconBridge.physical_mdl_silicon_vertical_bridge
+add_to_phys_tier zero_axiom "compute-info-silicon" PhysProof.InformationThermodynamics.PhysicalMDLSiliconBridge.hardware_encoder_erasure_envelope_cic0
+add_to_lit_ref ARXIV "2509.22445" "Shaw et al. encoder MDL" PhysProof.InformationThermodynamics.PhysicalMDLSiliconBridge.physical_mdl_silicon_vertical_bridge
+add_to_lit_ref DOI "10.1088/1367-2630/16/10/103011" "Reeb-Wolf Landauer heat" PhysProof.InformationThermodynamics.PhysicalMDLSiliconBridge.physical_mdl_silicon_vertical_bridge
+add_to_lit_ref DOI "10.1147/rd.53.0183" "Landauer erasure bound" PhysProof.InformationThermodynamics.PhysicalMDLSiliconBridge.physical_mdl_silicon_vertical_bridge
+
 def zUnitsBundle : PhysProof.LocallyTrivialPrincipalBundle ℤˣ ℤˣ Unit Unit :=
   (PhysProof.probeUnitTrivialization (G := ℤˣ)).toLocallyTrivial
 
@@ -1717,6 +1724,27 @@ register_nontrivial_witness
   PhysProof.TagRegistry.unitPhysicalEncoderThermoWitness_nontrivial
   "unit-parameter 16-vocab PhysicalEncoderThermoSpec with wMin = 1 != 0"
 
+def zeroizeByteTraceWitness :
+    PhysProof.InformationThermodynamics.PhysicalMDLSiliconBridge.EncoderHardwareTrace 16 2 4 :=
+  PhysProof.InformationThermodynamics.PhysicalMDLSiliconBridge.zeroizeByteTrace 16 2 4
+
+theorem zeroizeByteTraceWitness_nontrivial :
+    PhysProof.InformationThermodynamics.PhysicalMDLSiliconBridge.traceTotalBitErasures
+      zeroizeByteTraceWitness ≠ 0 := by
+  have h := (PhysProof.InformationThermodynamics.PhysicalMDLSiliconBridge.trace_hardware_zeroize_byte_positive_witness 16 2 4).1
+  unfold zeroizeByteTraceWitness
+  rw [h]
+  decide
+
+assert_pure_kernel zeroizeByteTraceWitness
+assert_pure_kernel zeroizeByteTraceWitness_nontrivial
+
+register_nontrivial_witness
+  PhysProof.InformationThermodynamics.PhysicalMDLSiliconBridge.EncoderHardwareTrace
+  PhysProof.TagRegistry.zeroizeByteTraceWitness
+  PhysProof.TagRegistry.zeroizeByteTraceWitness_nontrivial
+  "16-vocab 4x23 EncoderHardwareTrace (R_t=2, R_s=4) zeroizing 0xFF with 8 bit erasures != 0"
+
 assert_premises_not_refutable PhysProof.InformationTheory.VariationalMDL.variational_eq_kl_posterior_add_bayes
 assert_premises_not_refutable PhysProof.AlgorithmicInfo.AsymptoticTwoPartMDL.codelength_four_level_sandwich
 assert_premises_not_refutable PhysProof.NeuralControl.AsymptoticEncoderMDL.repaired_theorem1_encoder_asymptotic_twoPart
@@ -1724,5 +1752,6 @@ assert_premises_not_refutable PhysProof.Metatheory.AsymptoticMDLCompressionBridg
 assert_premises_not_refutable PhysProof.InformationTheory.VariationalGibbsMDL.variational_gibbs_mdl_isomorphism
 assert_premises_not_refutable PhysProof.InformationThermodynamics.PhysicalDescriptionLength.physical_description_length_synthesis
 assert_premises_not_refutable PhysProof.Validation.RawData.SaviMdlEProcess.bayesian_redundancy_e_expectation_le_one
+assert_premises_not_refutable PhysProof.InformationThermodynamics.PhysicalMDLSiliconBridge.physical_mdl_silicon_vertical_bridge
 
 end PhysProof.TagRegistry

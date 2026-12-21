@@ -257,7 +257,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene in PhysProof
 
 /--
-error: -- Found 7 errors in 68069 declarations (plus 57174 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 7 errors in 68133 declarations (plus 57298 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -1203,10 +1203,29 @@ assert_pure_kernel PhysProof.Validation.RawData.SaviMdlEProcess.upper_bound_elbo
 assert_pure_kernel PhysProof.Validation.RawData.SaviMdlEProcess.dominated_evalue_markov_typeI_control
 assert_pure_kernel PhysProof.Validation.RawData.SaviMdlEProcess.jensen_eq10_breaks_savi_supermartingale
 assert_pure_kernel PhysProof.Validation.RawData.SaviMdlEProcess.dimensional_prior_conditioning_wealth_boost
+assert_zero_axioms PhysProof.InformationThermodynamics.PhysicalMDLSiliconBridge.listBitErasures_le_toggles
+assert_zero_axioms PhysProof.InformationThermodynamics.PhysicalMDLSiliconBridge.listBitToggles_le_min_length
+assert_zero_axioms PhysProof.InformationThermodynamics.PhysicalMDLSiliconBridge.listBitErasures_idle
+assert_zero_axioms PhysProof.InformationThermodynamics.PhysicalMDLSiliconBridge.bankListErasures_le_toggles
+assert_zero_axioms PhysProof.InformationThermodynamics.PhysicalMDLSiliconBridge.bankListToggles_le_capacity
+assert_zero_axioms PhysProof.InformationThermodynamics.PhysicalMDLSiliconBridge.bankListErasures_idle
+assert_zero_axioms PhysProof.InformationThermodynamics.PhysicalMDLSiliconBridge.zeroizeByte64_cic0_witness
+assert_zero_axioms PhysProof.InformationThermodynamics.PhysicalMDLSiliconBridge.hardware_encoder_erasure_envelope_cic0
+assert_pure_kernel PhysProof.InformationThermodynamics.PhysicalMDLSiliconBridge.listBitErasures_bitVec64ToBits
+assert_pure_kernel PhysProof.InformationThermodynamics.PhysicalMDLSiliconBridge.listBitToggles_bitVec64ToBits
+assert_pure_kernel PhysProof.InformationThermodynamics.PhysicalMDLSiliconBridge.bankListErasures_traceToBankList
+assert_pure_kernel PhysProof.InformationThermodynamics.PhysicalMDLSiliconBridge.bankListToggles_traceToBankList
+assert_pure_kernel PhysProof.InformationThermodynamics.PhysicalMDLSiliconBridge.bankListBitCapacity_traceToBankList
+assert_pure_kernel PhysProof.InformationThermodynamics.PhysicalMDLSiliconBridge.traceTotalBitErasures_le_toggles_le_capacity
+assert_pure_kernel PhysProof.InformationThermodynamics.PhysicalMDLSiliconBridge.trace_hardware_landauer_heat_bound
+assert_pure_kernel PhysProof.InformationThermodynamics.PhysicalMDLSiliconBridge.trace_hardware_idle_zero_erasure_and_heat
+assert_pure_kernel PhysProof.InformationThermodynamics.PhysicalMDLSiliconBridge.trace_hardware_zeroize_byte_positive_witness
+assert_pure_kernel PhysProof.InformationThermodynamics.PhysicalMDLSiliconBridge.hardware_mdl_three_channel_dissipation_floor
+assert_pure_kernel PhysProof.InformationThermodynamics.PhysicalMDLSiliconBridge.physical_mdl_silicon_vertical_bridge
 
 /--
 info: PhysProof.Quantum.PhotonNumber.entropy_photon_number_inequality: premises not cheaply refutable; witnessed 0/3 (unwitnessed: OAI.EntropyPhotonNumber.State, OAI.EntropyPhotonNumber.FiniteEnergy, OAI.EntropyPhotonNumber.IsBeamSplitterOutput)
-77 headlines probed: 0 refutable, 0 bumped-universe, 44/47 project premise heads witnessed
+78 headlines probed: 0 refutable, 0 bumped-universe, 46/49 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises
