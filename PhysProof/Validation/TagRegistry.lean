@@ -642,6 +642,37 @@ add_to_phys_tier zero_axiom "quantum-info" PhysProof.NeuralControl.KernelReplay.
 add_to_phys_tag "PP-0240" "Integer Gram PSD CIC_0" PhysProof.Analysis.Operator.IntegerGramPSDCert.integer_gram_psd_cic0_certificate
 add_to_phys_tier zero_axiom "operator-spectral" PhysProof.Analysis.Operator.IntegerGramPSDCert.integer_gram_psd_cic0_certificate
 
+add_to_phys_tag "PP-0241" "Variational ELBO & Kraft" PhysProof.InformationTheory.VariationalMDL.variational_eq_kl_posterior_add_bayes
+add_to_phys_tier kernel_pure "compute-info-silicon" PhysProof.InformationTheory.VariationalMDL.variational_eq_kl_posterior_add_bayes
+add_to_lit_ref ARXIV "2509.22445" "Shaw et al. Eq. 9 & 76" PhysProof.InformationTheory.VariationalMDL.variational_eq_kl_posterior_add_bayes
+
+add_to_phys_tag "PP-0242" "Asymptotic Prefix MDL" PhysProof.AlgorithmicInfo.AsymptoticTwoPartMDL.codelength_four_level_sandwich
+add_to_phys_tier kernel_pure "compute-info-silicon" PhysProof.AlgorithmicInfo.AsymptoticTwoPartMDL.codelength_four_level_sandwich
+add_to_phys_tier zero_axiom "compute-info-silicon" PhysProof.AlgorithmicInfo.AsymptoticTwoPartMDL.prefix_mdl_cic0_certificate
+add_to_lit_ref ARXIV "2509.22445" "Shaw et al. Prop. 1-3" PhysProof.AlgorithmicInfo.AsymptoticTwoPartMDL.codelength_four_level_sandwich
+
+add_to_phys_tag "PP-0243" "Looped Encoder MDL Thm 1" PhysProof.NeuralControl.AsymptoticEncoderMDL.repaired_theorem1_encoder_asymptotic_twoPart
+add_to_phys_tier kernel_pure "compute-info-silicon" PhysProof.NeuralControl.AsymptoticEncoderMDL.repaired_theorem1_encoder_asymptotic_twoPart
+add_to_phys_tier zero_axiom "compute-info-silicon" PhysProof.NeuralControl.AsymptoticEncoderMDL.tm2SymbolToTernaryPair_injective
+add_to_lit_ref ARXIV "2509.22445" "Shaw et al. Thm. 1-2" PhysProof.NeuralControl.AsymptoticEncoderMDL.repaired_theorem1_encoder_asymptotic_twoPart
+
+add_to_phys_tag "PP-0244" "MDL vs Uncomputable K" PhysProof.Metatheory.AsymptoticMDLCompressionBridge.asymptotic_mdl_compression_dichotomy
+add_to_phys_tier kernel_pure "empirical-epistemic" PhysProof.Metatheory.AsymptoticMDLCompressionBridge.asymptotic_mdl_compression_dichotomy
+add_to_lit_ref ARXIV "2509.22445" "GUT-PCI vs uncomp. K" PhysProof.Metatheory.AsymptoticMDLCompressionBridge.asymptotic_mdl_compression_dichotomy
+
+add_to_phys_tag "PP-0245" "Witten-CLPW Gibbs MDL" PhysProof.InformationTheory.VariationalGibbsMDL.variational_gibbs_mdl_isomorphism
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.InformationTheory.VariationalGibbsMDL.variational_gibbs_mdl_isomorphism
+add_to_lit_ref ARXIV "2509.22445" "ELBO vs CLPW S_gen" PhysProof.InformationTheory.VariationalGibbsMDL.variational_gibbs_mdl_isomorphism
+
+add_to_phys_tag "PP-0246" "Physical Description Len" PhysProof.InformationThermodynamics.PhysicalDescriptionLength.physical_description_length_synthesis
+add_to_phys_tier kernel_pure "compute-info-silicon" PhysProof.InformationThermodynamics.PhysicalDescriptionLength.physical_description_length_synthesis
+add_to_lit_ref ARXIV "2509.22445" "3-channel AM-GM & Pareto" PhysProof.InformationThermodynamics.PhysicalDescriptionLength.physical_description_length_synthesis
+
+add_to_phys_tag "PP-0247" "SAVI MDL E-Process Boost" PhysProof.Validation.RawData.SaviMdlEProcess.bayesian_redundancy_e_expectation_le_one
+add_to_phys_tier kernel_pure "empirical-epistemic" PhysProof.Validation.RawData.SaviMdlEProcess.bayesian_redundancy_e_expectation_le_one
+add_to_phys_tier zero_axiom "empirical-epistemic" PhysProof.Validation.RawData.SaviMdlEProcess.savi_mdl_block_domination_cic0_certificate
+add_to_lit_ref ARXIV "2509.22445" "SAVI MDL & U_Z^-1 boost" PhysProof.Validation.RawData.SaviMdlEProcess.bayesian_redundancy_e_expectation_le_one
+
 def zUnitsBundle : PhysProof.LocallyTrivialPrincipalBundle ℤˣ ℤˣ Unit Unit :=
   (PhysProof.probeUnitTrivialization (G := ℤˣ)).toLocallyTrivial
 
@@ -1606,5 +1637,92 @@ assert_premises_not_refutable PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridg
 assert_premises_not_refutable PhysProof.NeuralControl.KernelReplay.AcrobotHybrid4DCert.acrobot_hybrid4d_crown_e4_certificate
 assert_premises_not_refutable PhysProof.NeuralControl.KernelReplay.Toffoli3Q6DCert.toffoli3q6d_crown_e4_certificate
 assert_premises_not_refutable PhysProof.Analysis.Operator.IntegerGramPSDCert.integer_gram_psd_cic0_certificate
+
+noncomputable def finTwoTwoPartCodeWitness :
+    PhysProof.InformationTheory.VariationalMDL.TwoPartCode (Fin 2) (Fin 2) where
+  map := fun h => some h
+  prior := fun _ => 1 / 2
+  prior_nonneg := fun _ => by norm_num
+  prior_summable := (hasSum_fintype _).summable
+  prior_sum_le_one := by
+    rw [tsum_fintype, Fin.sum_univ_two]
+    norm_num
+
+theorem finTwoTwoPartCodeWitness_nontrivial :
+    finTwoTwoPartCodeWitness.prior 0 ≠ 0 := by
+  unfold finTwoTwoPartCodeWitness
+  norm_num
+
+register_nontrivial_witness
+  PhysProof.InformationTheory.VariationalMDL.TwoPartCode
+  PhysProof.TagRegistry.finTwoTwoPartCodeWitness
+  PhysProof.TagRegistry.finTwoTwoPartCodeWitness_nontrivial
+  "uniform 2-hypothesis TwoPartCode on Fin 2 with prior(0) = 1/2 != 0"
+
+noncomputable def finTwoPriorDomWitness :
+    PhysProof.AlgorithmicInfo.AsymptoticTwoPartMDL.PriorDominatedBy
+      finTwoTwoPartCodeWitness (fun _ => (1 / 2 : ℝ)) :=
+  PhysProof.AlgorithmicInfo.AsymptoticTwoPartMDL.PriorDominatedBy.selfBayes
+    finTwoTwoPartCodeWitness (fun _ => (1 / 2 : ℝ))
+
+theorem finTwoPriorDomWitness_nontrivial :
+    finTwoPriorDomWitness.prefixComplexity ≠ 0 := by
+  unfold finTwoPriorDomWitness
+    PhysProof.AlgorithmicInfo.AsymptoticTwoPartMDL.PriorDominatedBy.selfBayes
+    PhysProof.InformationTheory.VariationalMDL.bayesCodeLength
+    PhysProof.InformationTheory.VariationalMDL.bayesMarginalProb
+    PhysProof.InformationTheory.VariationalMDL.bayesTerm
+    finTwoTwoPartCodeWitness
+  dsimp only
+  rw [tsum_fintype, Fin.sum_univ_two]
+  have hsum : (1 / 2 : ℝ) * (1 / 2 : ℝ) + (1 / 2 : ℝ) * (1 / 2 : ℝ) = (2 : ℝ)⁻¹ := by norm_num
+  rw [hsum, Real.logb_inv, Real.logb_self_eq_one (by norm_num)]
+  norm_num
+
+assert_pure_kernel finTwoTwoPartCodeWitness
+assert_pure_kernel finTwoTwoPartCodeWitness_nontrivial
+assert_pure_kernel finTwoPriorDomWitness
+assert_pure_kernel finTwoPriorDomWitness_nontrivial
+
+register_nontrivial_witness
+  PhysProof.AlgorithmicInfo.AsymptoticTwoPartMDL.PriorDominatedBy
+  PhysProof.TagRegistry.finTwoPriorDomWitness
+  PhysProof.TagRegistry.finTwoPriorDomWitness_nontrivial
+  "selfBayes PriorDominatedBy witness on Fin 2 with prefixComplexity = 1 != 0"
+
+noncomputable def unitPhysicalEncoderThermoWitness :
+    PhysProof.InformationThermodynamics.PhysicalDescriptionLength.PhysicalEncoderThermoSpec where
+  vocabSize := 16
+  kB := 1
+  temp := 1
+  mobility := 1
+  wMin := 1
+  holdPower := 1
+  hkB := zero_lt_one
+  htemp := zero_lt_one
+  hmobility := zero_lt_one
+  hwMin := zero_lt_one
+  hholdPower := zero_lt_one
+
+theorem unitPhysicalEncoderThermoWitness_nontrivial :
+    unitPhysicalEncoderThermoWitness.wMin ≠ 0 :=
+  one_ne_zero
+
+assert_pure_kernel unitPhysicalEncoderThermoWitness
+assert_pure_kernel unitPhysicalEncoderThermoWitness_nontrivial
+
+register_nontrivial_witness
+  PhysProof.InformationThermodynamics.PhysicalDescriptionLength.PhysicalEncoderThermoSpec
+  PhysProof.TagRegistry.unitPhysicalEncoderThermoWitness
+  PhysProof.TagRegistry.unitPhysicalEncoderThermoWitness_nontrivial
+  "unit-parameter 16-vocab PhysicalEncoderThermoSpec with wMin = 1 != 0"
+
+assert_premises_not_refutable PhysProof.InformationTheory.VariationalMDL.variational_eq_kl_posterior_add_bayes
+assert_premises_not_refutable PhysProof.AlgorithmicInfo.AsymptoticTwoPartMDL.codelength_four_level_sandwich
+assert_premises_not_refutable PhysProof.NeuralControl.AsymptoticEncoderMDL.repaired_theorem1_encoder_asymptotic_twoPart
+assert_premises_not_refutable PhysProof.Metatheory.AsymptoticMDLCompressionBridge.asymptotic_mdl_compression_dichotomy
+assert_premises_not_refutable PhysProof.InformationTheory.VariationalGibbsMDL.variational_gibbs_mdl_isomorphism
+assert_premises_not_refutable PhysProof.InformationThermodynamics.PhysicalDescriptionLength.physical_description_length_synthesis
+assert_premises_not_refutable PhysProof.Validation.RawData.SaviMdlEProcess.bayesian_redundancy_e_expectation_le_one
 
 end PhysProof.TagRegistry

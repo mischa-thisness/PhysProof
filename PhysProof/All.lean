@@ -309,6 +309,7 @@ import PhysProof.Combinatorics.PlaneColoring.Metric
 import PhysProof.Combinatorics.PlaneColoring.Seven
 import PhysProof.Computable.HydrogenSpectrum
 import PhysProof.Foundations.AlgorithmicInfo.AlgorithmicProbability
+import PhysProof.Foundations.AlgorithmicInfo.AsymptoticTwoPartMDL
 import PhysProof.Foundations.AlgorithmicInfo.BusyBeaver
 import PhysProof.Foundations.AlgorithmicInfo.BusyBeaverHardwareBridge
 import PhysProof.Foundations.AlgorithmicInfo.CanonicalKPlain
@@ -454,11 +455,14 @@ import PhysProof.Foundations.InformationTheory.ShannonEntropy
 import PhysProof.Foundations.InformationTheory.SourceCoding
 import PhysProof.Foundations.InformationTheory.SourceCodingItsCryptoBridge
 import PhysProof.Foundations.InformationTheory.SparseSubframe
+import PhysProof.Foundations.InformationTheory.VariationalGibbsMDL
+import PhysProof.Foundations.InformationTheory.VariationalMDLCode
 import PhysProof.Foundations.InformationThermodynamics.CanonicalFeedback
 import PhysProof.Foundations.InformationThermodynamics.GaiaSimulation
 import PhysProof.Foundations.InformationThermodynamics.LandauerErasure
 import PhysProof.Foundations.InformationThermodynamics.LandauerSiliconBridge
 import PhysProof.Foundations.InformationThermodynamics.MargolusLevitin
+import PhysProof.Foundations.InformationThermodynamics.PhysicalDescriptionLength
 import PhysProof.Foundations.InformationThermodynamics.QuantumLandauerErasure
 import PhysProof.Foundations.InformationThermodynamics.QuantumLandauerFullRank
 import PhysProof.Foundations.InformationThermodynamics.SolarComputeSubstrate
@@ -496,6 +500,7 @@ import PhysProof.Foundations.ItFromBit.RegisterMachine
 import PhysProof.Foundations.ItFromBit.ShortGapDetector
 import PhysProof.Foundations.ItFromBit.TuringComplete
 import PhysProof.Foundations.ItFromBit.WheelerCatalogue
+import PhysProof.Foundations.Metatheory.AsymptoticMDLCompressionBridge
 import PhysProof.Foundations.Metatheory.AwarenessRevElephantBridge
 import PhysProof.Foundations.Metatheory.ChiangTest
 import PhysProof.Foundations.Metatheory.CommonModelCompiled
@@ -1241,6 +1246,7 @@ import PhysProof.Targets.LatticeGapStatementAuditTargets
 import PhysProof.Targets.MassGapFromLattice
 import PhysProof.Targets.MassGapFromOS
 import PhysProof.Targets.NeuralControl.AlphaCrownBridge
+import PhysProof.Targets.NeuralControl.AsymptoticEncoderMDL
 import PhysProof.Targets.NeuralControl.DuffingCert.Assembly
 import PhysProof.Targets.NeuralControl.DuffingCert.Shard00
 import PhysProof.Targets.NeuralControl.DuffingCert.Shard01
@@ -1682,6 +1688,7 @@ import PhysProof.Validation.RawData.NeutrinoOscillationPoissonCert
 import PhysProof.Validation.RawData.NistBell2015Cert
 import PhysProof.Validation.RawData.QpuShotCert
 import PhysProof.Validation.RawData.RawDataDischarge
+import PhysProof.Validation.RawData.SaviMdlEProcess
 import PhysProof.Validation.RawData.StorzSuperconductingBellCert
 import PhysProof.Validation.SATHardnessTest
 import PhysProof.Validation.SATPopperCellBinomial

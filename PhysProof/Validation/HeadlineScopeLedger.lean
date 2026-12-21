@@ -51,8 +51,15 @@ import PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge
 import PhysProof.Targets.NeuralControl.KernelReplay.AcrobotHybrid4DCert
 import PhysProof.Targets.NeuralControl.KernelReplay.Toffoli3Q6DCert
 import PhysProof.Analysis.Operator.IntegerGramPSDCert
+import PhysProof.Foundations.InformationTheory.VariationalMDLCode
+import PhysProof.Foundations.AlgorithmicInfo.AsymptoticTwoPartMDL
+import PhysProof.Targets.NeuralControl.AsymptoticEncoderMDL
+import PhysProof.Foundations.Metatheory.AsymptoticMDLCompressionBridge
+import PhysProof.Foundations.InformationTheory.VariationalGibbsMDL
+import PhysProof.Foundations.InformationThermodynamics.PhysicalDescriptionLength
+import PhysProof.Validation.RawData.SaviMdlEProcess
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 70 root headlines (106 total with Wave1/2A/2A2/2B/2B2/2C/3). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 77 root headlines (113 total with Wave1/2A/2A2/2B/2B2/2C/3). -/
 
 headline_scope PhysProof.yang_mills_existence_and_mass_gap
   (pillar := "qft-gauge-geometry")
@@ -604,6 +611,69 @@ headline_scope PhysProof.Analysis.Operator.IntegerGramPSDCert.integer_gram_psd_c
   (not_verified := "Real/complex Hermitian Gram PSD and infinite-dimensional Hilbert-space \
     operator positivity (covered in Mathlib/TauCeti Analysis modules).")
 
+headline_scope PhysProof.InformationTheory.VariationalMDL.variational_eq_kl_posterior_add_bayes
+  (pillar := "compute-info-silicon")
+  (source := "Shaw et al. (2025), arXiv:2509.22445 Eq. (9) & (76): exact countable sub-probability \
+    ELBO = KL(beta || posterior) + bayesCodeLength identity with HasSum posterior = 1.")
+  (grade := whole)
+  (axioms := [])
+  (not_verified := "Continuous-density Gaussian/Laplace variational posteriors and SGD convergence \
+    guarantees during neural-network optimization.")
+
+headline_scope PhysProof.AlgorithmicInfo.AsymptoticTwoPartMDL.codelength_four_level_sandwich
+  (pillar := "compute-info-silicon")
+  (source := "Shaw et al. (2025), arXiv:2509.22445 Prop. 3 (repaired): four-level MDL sandwich \
+    under PriorDominatedBy and Dirac-bounded ELBO over countable sub-probability TwoPartCode.")
+  (grade := clauses "ELBO-Bayes-Dirac sandwich; assumes PriorDominatedBy")
+  (axioms := [])
+  (not_verified := "Levin Prefix Coding Theorem (PriorDominatedBy is assumed), runtime work-tape \
+    space beyond prefix length, and computable attainment of K_T.")
+
+headline_scope PhysProof.NeuralControl.AsymptoticEncoderMDL.repaired_theorem1_encoder_asymptotic_twoPart
+  (pillar := "compute-info-silicon")
+  (source := "Shaw et al. (2025), arXiv:2509.22445 Thm. 1 (repaired): self-delimiting (R_t+2)-layer \
+    fuel-bounded encoder matching asymptotic finite-domain C_twoPart_T on rational logits.")
+  (grade := clauses "self-delimiting (R_t+2)-layer Code.evaln simulation")
+  (axioms := [])
+  (not_verified := "Compiled Q/K/V attention weight matrices, piecewise-linear TM MLP weights \
+    (sharedLoopLayer abstracts step transitions via Code.evaln), and SGD training.")
+
+headline_scope PhysProof.Metatheory.AsymptoticMDLCompressionBridge.asymptotic_mdl_compression_dichotomy
+  (pillar := "empirical-epistemic")
+  (source := "Synthesis of Shaw et al. (2025) Thm. 1 with Kolmogorov uncomputability: idealized \
+    asymptotic compiler existence vs non-existence of computable additive-constant Kc finders.")
+  (grade := clauses "fuel-bounded Thm. 1 paired with Kc uncomputability")
+  (axioms := [])
+  (not_verified := "Direct uncomputability reduction for dataset C_twoPart_T optimization and \
+    discharge of the 3 protected frontier sorries in CompressionIntelligence.lean.")
+
+headline_scope PhysProof.InformationTheory.VariationalGibbsMDL.variational_gibbs_mdl_isomorphism
+  (pillar := "quantum-info")
+  (source := "Exact beta = ln 2 diagonal MState isomorphism between variational ELBO codelengths \
+    and Witten-CLPW generalized entropy S_gen, modular Gibbs posterior, and trace-shift invariance.")
+  (grade := whole)
+  (axioms := [])
+  (not_verified := "Non-commuting Type II_1 / Type III_1 infinite-dimensional von Neumann algebra \
+    observer-clock factors beyond finite-dimensional diagonal MState encodings.")
+
+headline_scope PhysProof.InformationThermodynamics.PhysicalDescriptionLength.physical_description_length_synthesis
+  (pillar := "compute-info-silicon")
+  (source := "Three-channel encoder dissipation floor (overwrite Landauer + Bennett 0-heat contrast, \
+    W_2 clock transport, register retention AM-GM floor) and finite thermo-MDL Pareto optimum.")
+  (grade := whole)
+  (axioms := [])
+  (not_verified := "Transistor-level CMOS SPICE parasitics, thermal noise below k_B T, and \
+    sub-clock ballistic transport outside the overdamped Wasserstein-2 regime.")
+
+headline_scope PhysProof.Validation.RawData.SaviMdlEProcess.bayesian_redundancy_e_expectation_le_one
+  (pillar := "empirical-epistemic")
+  (source := "Guarded Bayesian redundancy e-variable (E_P0[E_bayes] <= 1), paired with hyper-Bayes \
+    expectation, two-part/ELBO domination, Markov control, and dimensional U_Z^-1 boost.")
+  (grade := clauses "single-shot E_P0[E_bayes] <= 1; Ville on DyadicLBInt")
+  (axioms := [])
+  (not_verified := "Prequential filtration factorization lifting real-valued E_bayes directly \
+    into continuous-time stopping processes beyond DyadicLBInt NullOutcomeModel.")
+
 /--
 error: headline_scope failed: the axiom footprint of 'PhysProof.cpt_theorem_unconditional' is
 not the one written.
@@ -665,7 +735,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_unconditional
     "PhysProof.constructive_yang_mills_existence_axiom"
   ])
 
-assert_headline_scope_count 70
+assert_headline_scope_count 77
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`
