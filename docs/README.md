@@ -30,6 +30,7 @@ All documents in this archive have been scrubbed of local workstation paths, hos
 
 | ID / Date | Grade · Conf | Primary Ratio | Document |
 | :--- | :---: | :---: | :--- |
+| `DR-20261221-F596` (2026-12-20) | `A` · 96% | 100% (`38/38`) | [Bridging Kolmogorov Complexity & Transformers (`arXiv:2509.22445v3`) in PhysProof GUT-PCI: Five Kernel Repairs, Witten–CLPW / Landauer–Wasserstein / SAVI `.edag` Bridges & `PP-0241`–`PP-0246` Blueprint](research/DR-20261221-F596_arxiv_2509_22445_kolmogorov_transformers_gut_pci.md) |
 | `DR-20261220-6205` (2026-12-19) | `A` · 92% | 100% (`896`-p. TeX + `14,694`-file Lean) | [Forensic Primary-Source Audit of OpenAI `WeakBSD` (Family 386, 896-Page LaTeX & 14,694-Module Lean 4.34.1), Cross-Stack Soundness Findings & Clean-Room `PhysProof` Synthesis](research/DR-20261220-6205_openai_bsd_family386_audit_synthesis.md) |
 | `DR-20261220-4B50` (2026-12-19) | `A` · 91% | 96.6% (`86/89` strict primary/acad/code) | [Beyond Lean: Prover-Independent Pure `CIC_0`, Alternative Verifiers & Formal Epistemologies for PhysProof](research/DR-20261220-4B50_prover_independent_cic0_epistemology.md) |
 | `DR-20261219-E82E` (2026-12-19) | `A` · 95% | 100% (`69/69`) | [Noetheron & Autophysis: Substrate-Reflexive Computational Physics & Information Language for Unified Experimental Evidence, Active Discovery & Lean 4 Migration](research/DR-20261219-E82E_noetheron_autophysis_unified_physics_language.md) |
