@@ -1,13 +1,13 @@
 {
   "schema": "physproof-citation-lock-v1",
-  "generated_at_utc": "2026-12-21T03:31:23Z",
+  "generated_at_utc": "2026-12-21T18:29:57Z",
   "sources": {
     "references_bib_sha256": "75acca313e632af77407c1d39c738ceadea1665715a866eec29681fa83b6fc43",
-    "tag_registry_sha256": "5cc6830e2891b8fd76e0d63f93176222eb184f212d1099f5010698974f301391",
+    "tag_registry_sha256": "8898cf614efc03aa883d6020d68edbdfc530690ade92dd400a0572eb14ec049b",
     "validation_dois_sha256": "65f417ee303c2b6a98073ddf7586d666401c253f9376ff50cd22ae28d6361ca6",
     "validation_doi_count": 213,
     "references_bib_count": 265,
-    "total_canonical_entries": 467
+    "total_canonical_entries": 468
   },
   "bib_to_canonical": {
     "Aaronson2020": "doi:10.1145/3427361.3427369",
@@ -1448,6 +1448,34 @@
       },
       "semantic_match": true,
       "notes": ""
+    },
+    "arxiv:2509.22445": {
+      "canonical_key": "arxiv:2509.22445",
+      "kind": "arxiv",
+      "identifier": "2509.22445",
+      "stores": [
+        "TagRegistry.lean"
+      ],
+      "bib_keys": [],
+      "files": [],
+      "source_sha256": "a82c00ff6b55cf9ef11d3efd9fc3b4a9630267b1152c1f43dfe467d652ee51d4",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-21T18:29:57Z",
+      "resolved": {
+        "title": "Bridging Kolmogorov Complexity and Deep Learning: Asymptotically Optimal Description Length Objectives for Transformers",
+        "authors": [
+          "Peter Shaw",
+          "James Cohan",
+          "Jacob Eisenstein",
+          "Kristina Toutanova"
+        ],
+        "year": 2025,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": "validation_only_doi"
     },
     "arxiv:2509.22908": {
       "canonical_key": "arxiv:2509.22908",

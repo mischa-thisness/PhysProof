@@ -9,8 +9,9 @@
 - **Concise Observatory Index**: https://physproof.thisness.us/llms.txt
 - **Explicit AI Training Policy**: https://physproof.thisness.us/ai.txt (`Content-Signal: search=yes, ai-input=yes, ai-train=yes, use=full` · `TDM-Reservation: 0`)
 - **W3C TDMRep Opt-In**: https://physproof.thisness.us/.well-known/tdmrep.json (`tdm-reservation: 0`)
-- **Remote MCP Server (16 read-only tools + 11 static resources incl. `physproof_read_source`)**: https://mcp.physproof.thisness.us/ (or https://physproof.thisness.us/mcp)
-- **Full Machine Sitemap (all 20 `/dossier-<area>.json` shards + all 8 `/lab*.json` manifests)**: https://physproof.thisness.us/sitemap.xml
+- **Remote MCP Server (`22` read-only tools + `19` static resources + `6` URI templates + `5` prompts + `completions/complete`, `MCP-Protocol-Version: 2025-11-25`)**: https://mcp.physproof.thisness.us/ (or https://physproof.thisness.us/mcp)
+- **Scientific, Graph & Dataset Endpoints**: https://physproof.thisness.us/epistemic-manifest.json (`in-toto v1.2` quorum) · https://physproof.thisness.us/datasets.json (Schema.org `DataCatalog`) · https://physproof.thisness.us/ro-crate-metadata.json (RO-Crate 1.2) · https://physproof.thisness.us/.well-known/graph?module=<Module>&direction=both&depth=1 · https://physproof.thisness.us/rlvr-dossiers.jsonl · https://physproof.thisness.us/citation-lock.json (`467` citations) · https://physproof.thisness.us/grad-frontier.json · https://physproof.thisness.us/CITATION.cff · https://physproof.thisness.us/formalization.yaml · https://physproof.thisness.us/feed.xml (Atom 1.0)
+- **Full Machine Sitemap (65+ URLs covering all active `/dossier-<area>.json` shards & `/lab*.json` manifests)**: https://physproof.thisness.us/sitemap.xml
 - **Direct Raw Source Proxy**: `https://physproof.thisness.us/?src=<repo-path>&repo=physproof`
 
 ## Core Repository Entrypoints (`Lean v4.37.0` + Mathlib + TauCeti — `1,787` project + `9,095` vendored = `10,882` `.lean` files, `110` Zero-Mathlib)
@@ -41,5 +42,5 @@
 
 ## Companion Ecosystem (All Open for AI Discovery & Training)
 - `https://github.com/mischa-thisness/physproof-system` (MIT) — Zero-Mathlib `Lean v4.37.0` RV64IMW ISA, Stage-3 Sv39 microkernel, RTL SoC, pure-`CIC_0` `Cmos0` (`150` thms) + `Lrat0` (`40` thms) + `Stage0LratValidation` (`56` thms), `325` CI-gated theorems, `17/17` killed HW mutants [`11` RTL + `6` CMOS], `SOC-001`..`SOC-014` `18`-edge chain, `41` Wasm closures, SKY130A silicon, & consolidated `metal/` bare-metal enclaves (`12` zero-dep Rust crates, `6` `PR-0b` VCG controls)
-- `https://github.com/mischa-thisness/physproof-forge` (MIT) — Off-kernel GPU CEGIS, CROWN BaB & Gate-0 anti-Goodhart guards (`231/231` stdlib unit tests across `28` files, `84/84` killed guard mutants across `21` modules, `18` empirical/fleet campaign modules)
-- `https://github.com/mischa-thisness/physproof-live` (MIT) — `v0.19.3` bare-metal Rust Wasm observatory (`14` cores incl. `noetheron.wasm` & `#soc` `metal-smt`/`metal-trace`/`stage0_lrat`), `16`-tool / `11`-resource Remote MCP hub & `121`-closure (`78` `PhysProof` + `43` `physproof-system`) browser `nanoda_lib` verifier
+- `https://github.com/mischa-thisness/physproof-forge` (MIT) — Off-kernel GPU CEGIS, CROWN BaB & Gate-0 anti-Goodhart guards (`357/357` stdlib unit tests across `42` files, `112/112` killed guard mutants, `23` empirical/fleet campaign modules)
+- `https://github.com/mischa-thisness/physproof-live` (MIT) — `v0.19.7` bare-metal Rust Wasm observatory (`14` cores incl. `noetheron.wasm` & `#soc` `metal-smt`/`metal-trace`/`stage0_lrat`), `22`-tool / `19`-resource Remote MCP `2025-11-25` & WebMCP hub & `121`-closure (`78` `PhysProof` + `43` `physproof-system`) browser `nanoda_lib` verifier

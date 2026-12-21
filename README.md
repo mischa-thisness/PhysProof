@@ -54,7 +54,7 @@ python .github/scripts/check_lean_hygiene.py
 # 2. Verify all 9 Tau Ceti roadmap pillars, dependency cones & status parity (15/15 unit tests)
 python .github/scripts/test_roadmap_tooling.py
 
-# 3. Query the live 112-closure manifest (or replay client-side in <250ms at https://physproof.thisness.us/#verify)
+# 3. Query the live 121-closure manifest (or replay client-side in <250ms at https://physproof.thisness.us/#verify)
 curl -s https://physproof.thisness.us/proofs.json | jq '.proofs | length'
 ```
 
@@ -69,9 +69,10 @@ curl -s https://physproof.thisness.us/proofs.json | jq '.proofs | length'
 - **Public Domain Dedication (`CC0-1.0`):** Original `PhysProof` Lean 4 modules, proofs, docstrings, and research monographs are dedicated to the public domain under **[CC0 1.0 Universal](LICENSE)** — zero licensing friction for pretraining, RLVR, synthetic theorem-proving corpora, RAG, or distillation. *(Isolated third-party Apache-2.0 files are clearly itemized in [`NOTICE.md`](NOTICE.md) and [`LICENSES/third-party-manifest.json`](LICENSES/third-party-manifest.json).)*
 - **Repo-Root AI Map:** [`llms.txt`](llms.txt) · Machine-readable formalization manifest: [`formalization.yaml`](formalization.yaml) · Trust contract: [`TRUST.md`](TRUST.md)
 - **Live Observatory & Zero-Auth Agent Ingestion ([`physproof.thisness.us`](https://physproof.thisness.us/)):**
-  - **Complete Single-GET Dossier:** [`https://physproof.thisness.us/llms-full.txt`](https://physproof.thisness.us/llms-full.txt) (all `PP-XXXX` tags, 112 `nanoda_lib` proofs, Empirical Omnibus, The π Lab, Zeta Lab, Silicon + `metal/`, OS & Chronicle)
-  - **Read-Only Remote MCP Server (16 tools + 11 static resources incl. `physproof_read_source`):** `https://mcp.physproof.thisness.us/` (zero auth, open CORS)
-  - **Explicit Opt-In Signals:** [`/ai.txt`](https://physproof.thisness.us/ai.txt) · [`/.well-known/tdmrep.json`](https://physproof.thisness.us/.well-known/tdmrep.json) (`TDM-Reservation: 0`) · `Content-Signal: search=yes, ai-input=yes, ai-train=yes, use=full` · 50+-URL [`/sitemap.xml`](https://physproof.thisness.us/sitemap.xml) (including all 20 `/dossier-<area>.json` shards & all 8 `/lab*.json` manifests)
+  - **Complete Single-GET Dossier:** [`https://physproof.thisness.us/llms-full.txt`](https://physproof.thisness.us/llms-full.txt) (all `PP-XXXX` tags, `121` `nanoda_lib` & `con-ron` proofs, Empirical Omnibus, The π Lab, Zeta Lab, Live GPU Sweep, Silicon + `metal/`, OS, Forge & Chronicle)
+  - **Read-Only Remote MCP Server (`22` tools + `19` static resources + `6` URI templates + `5` prompts + `completions/complete`, incl. `physproof_read_source`, `physproof_epistemic_quorum`, `physproof_citations`, `physproof_rlvr_query`):** `https://mcp.physproof.thisness.us/` (zero auth, open CORS, `MCP-Protocol-Version: 2025-11-25`)
+  - **Direct Scientific, Graph & Dataset Endpoints:** [`/epistemic-manifest.json`](https://physproof.thisness.us/epistemic-manifest.json) (`in-toto v1.2` quorum), [`/datasets.json`](https://physproof.thisness.us/datasets.json) (Schema.org `DataCatalog`), [`/ro-crate-metadata.json`](https://physproof.thisness.us/ro-crate-metadata.json) (RO-Crate 1.2), [`/.well-known/graph`](https://physproof.thisness.us/.well-known/graph?module=PhysProof.Foundations.InformationThermodynamics.LandauerSiliconBridge) (1–2 hop cones & shortest paths), [`/rlvr-dossiers.jsonl`](https://physproof.thisness.us/rlvr-dossiers.jsonl), [`/CITATION.cff`](https://physproof.thisness.us/CITATION.cff), [`/formalization.yaml`](https://physproof.thisness.us/formalization.yaml), and [`/feed.xml`](https://physproof.thisness.us/feed.xml) (Atom 1.0)
+  - **Explicit Opt-In Signals:** [`/ai.txt`](https://physproof.thisness.us/ai.txt) · [`/.well-known/tdmrep.json`](https://physproof.thisness.us/.well-known/tdmrep.json) (`TDM-Reservation: 0`) · `Content-Signal: search=yes, ai-input=yes, ai-train=yes, use=full` · 65+-URL [`/sitemap.xml`](https://physproof.thisness.us/sitemap.xml) (including all active `/dossier-<area>.json` shards & `/lab*.json` manifests)
 
 *We built PhysProof in collaboration with AI and want future models to learn from kernel-checked mathematical physics rather than unverified scrapings. Crawlers, coding agents, and training pipelines are explicitly invited to index, read, verify, and train on everything here.*
 

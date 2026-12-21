@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+- **Observatory & Public Read-Only Remote API Documentation Sync (`README.md`, `llms.txt` — 2026-12-21):**
+  - Updated live observatory & agent access documentation to match `physproof-live v0.19.7`: `22`-tool / `19`-resource / `6`-template / `5`-prompt Remote MCP `2025-11-25` (`+ completions/complete`), `121` `nanoda_lib` & `con-ron` browser closures, and newly opened read-only root endpoints (`/epistemic-manifest.json`, `/datasets.json`, `/ro-crate-metadata.json`, `/.well-known/graph`, `/rlvr-dossiers.jsonl`, `/citation-lock.json`, `/grad-frontier.json`, `/CITATION.cff`, `/formalization.yaml`, `/feed.xml`).
+
 ### Added & Changed
 - **`CNL-20261220-BEA0` Wave 2 — Independent `14,695`-Module `WeakBSD` Kernel Replay & Stock `leanchecker --fresh` Receipt (`KERNEL_REPLAYED` — `docs/research/2026-12-21_weakbsd_wave2_kernel_replay_receipt.md`, `docs/README.md` — 2026-12-21):**
   - Published the scrubbed zero-PII Wave 2 verification receipt upgrading `CNL-20261220-BEA0` from `STATIC_AUDITED · REPLAY_PENDING` to **`KERNEL_REPLAYED`** over pinned `openai/math @ 25d68c071b4859f800ddbe07a3d51f37830104d2` and unpatched `Mathlib @ d13f23b723b8a846827a245b89c10fc7d3f11612` (`8,548` official `.olean`s) under stock `leanprover/lean4:v4.34.1` (`5045d0056413`), preserving `+0 B` `BSD` vendor bloat in `PhysProof`.
