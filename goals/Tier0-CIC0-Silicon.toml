@@ -4,6 +4,8 @@ description = "Wire synthesizable Zkt pp_ct_mul_ctrl into SocCore, splice CEGIS 
 github_issues = ["PhysProof#35", "physproof-system#6", "physproof-forge#2"]
 targets = [
   "P5.2",
+  "P5.4",
   "P7.2",
   "P7.3",
+  "P7.5",
 ]

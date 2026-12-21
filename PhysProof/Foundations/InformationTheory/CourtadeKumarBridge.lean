@@ -1,4 +1,3 @@
-import Mathlib.Util.AssertNoSorry
 import OAI.InformationTheory.BooleanNoise.Main
 import PhysProof.Util.AssertPureKernel
 
@@ -17,9 +16,7 @@ theorem courtade_kumar_bound {n : ℕ} (ε : ℝ) (hε0 : 0 ≤ ε) (hεhalf : �
 theorem courtade_kumar_and_attainment : OAI.LeanBlast.CourtadeKumar.FullStatement :=
   OAI.LeanBlast.CourtadeKumar.courtadeKumarAndAttainment
 
-assert_no_sorry courtade_kumar_bound
 assert_pure_kernel courtade_kumar_bound
-assert_no_sorry courtade_kumar_and_attainment
 assert_pure_kernel courtade_kumar_and_attainment
 
 end

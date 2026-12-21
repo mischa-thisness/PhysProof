@@ -1,4 +1,3 @@
-import Mathlib.Util.AssertNoSorry
 import OAI.Analysis.FactorGeneration.Main
 import PhysProof.Util.AssertPureKernel
 
@@ -17,7 +16,6 @@ theorem single_generation_of_II1_separable_predual
     OAI.Generator.SinglyGenerated S :=
   OAI.Generator.single_generation_of_II1_separable_predual S hS hsep
 
-assert_no_sorry single_generation_of_II1_separable_predual
 assert_pure_kernel single_generation_of_II1_separable_predual
 
 end

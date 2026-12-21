@@ -48,8 +48,11 @@ import PhysProof.Physics.Classical.NavierStokesTuringBridge
 import PhysProof.Physics.Quantum.AmplitudeDampingBridge
 import PhysProof.Physics.Quantum.PhotonNumberBridge
 import PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge
+import PhysProof.Targets.NeuralControl.KernelReplay.AcrobotHybrid4DCert
+import PhysProof.Targets.NeuralControl.KernelReplay.Toffoli3Q6DCert
+import PhysProof.Analysis.Operator.IntegerGramPSDCert
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 67 root headlines (103 total with Wave1/2A/2A2/2B/2B2/2C/3). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 70 root headlines (106 total with Wave1/2A/2A2/2B/2B2/2C/3). -/
 
 headline_scope PhysProof.yang_mills_existence_and_mass_gap
   (pillar := "qft-gauge-geometry")
@@ -574,6 +577,33 @@ headline_scope PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge.frobenius_gra
   (not_verified := "Global L(E,s) analytic continuation, global BSD rank formula, modularity, \
     and general Hasse-Weil theorem over arbitrary curves.")
 
+headline_scope PhysProof.NeuralControl.KernelReplay.AcrobotHybrid4DCert.acrobot_hybrid4d_crown_e4_certificate
+  (pillar := "classical-pde")
+  (source := "Pure CIC_0 hybrid Acrobot Q4.11 cert: 216-tile Q20 energy pumping, \
+    catch-box handoff (41944<44814), 981-leaf Aff4 geometry, ballZ trap, and 1-LSB/u=0 controls.")
+  (grade := clauses "216-tile energy grid, catch handoff, 981-leaf geometry")
+  (axioms := [])
+  (not_verified := "Formal 4D-to-2D energy projection linking Stage A to 4D upright ODEs and \
+    in-kernel replay of all 981 individual Aff4 decrease leaves (replayed off-kernel).")
+
+headline_scope PhysProof.NeuralControl.KernelReplay.Toffoli3Q6DCert.toffoli3q6d_crown_e4_certificate
+  (pillar := "quantum-info")
+  (source := "Pure CIC_0 3-qubit Toffoli/phase-flip stabilizer Q4.11 Aff6 cert: full \
+    17,847-leaf partition geometry, ballZ trap, sampled-leaf contraction, and 1-LSB/u=0 controls.")
+  (grade := clauses "17,847-leaf Aff6 geometry, ballZ trap & sampled leaves")
+  (axioms := [])
+  (not_verified := "In-kernel replay of all 15,554 individual Aff6 decrease leaves (replayed \
+    off-kernel in physproof-forge) and continuous-time Lindblad semigroup truncation error.")
+
+headline_scope PhysProof.Analysis.Operator.IntegerGramPSDCert.integer_gram_psd_cic0_certificate
+  (pillar := "operator-spectral")
+  (source := "Clean-room pure CIC_0 integer Gram matrix PSD (forall m n G v, 0 <= v^T G^T G v), \
+    kernel nullspace iff, left-inverse SPD, Bareiss-Sylvester 3x3/4x4 SPD & indefinite negative controls.")
+  (grade := whole)
+  (axioms := [])
+  (not_verified := "Real/complex Hermitian Gram PSD and infinite-dimensional Hilbert-space \
+    operator positivity (covered in Mathlib/TauCeti Analysis modules).")
+
 /--
 error: headline_scope failed: the axiom footprint of 'PhysProof.cpt_theorem_unconditional' is
 not the one written.
@@ -635,7 +665,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_unconditional
     "PhysProof.constructive_yang_mills_existence_axiom"
   ])
 
-assert_headline_scope_count 67
+assert_headline_scope_count 70
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

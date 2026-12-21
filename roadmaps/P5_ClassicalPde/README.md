@@ -11,14 +11,20 @@
 - *Needs:* `P1.1`
 - **Done criteria:** Full Track 5A geometric mechanics + negative controls (`PP-0030`–`PP-0033`, `PP-0139`–`PP-0144`), Q4.11 Duffing neural ZOH practical stability (`PP-0034`, `PP-0145`–`PP-0149`), SDP-CROWN / α-CROWN kernel certificates (`PP-0036`, `PP-0153`–`PP-0156`), and kinetic/symplectic bridges (`PP-0199`–`PP-0201`, `PP-0214`–`PP-0216`, `PP-0221`) compiled cleanly with zero custom axioms.
 
-## 2. [ ] Tier-0 Pure-CIC_0 Symplectic Wasm Closures & Next CT-BaB / SDP-CROWN Target
+## 2. [x] Tier-0 Pure-CIC_0 Symplectic, CartPole, Quadrotor & Lindblad Wasm Closures (`#110`–`#112`)
 - **Tags:** `PP-0030`, `PP-0032`, `PP-0034`, `PP-0036`
-- **Est. Sessions:** `1` · **Colab CU:** `3`
+- **Est. Sessions:** `0` · **Colab CU:** `0`
 - *Needs:* `P5.1`, `P7.1`
-- **Done criteria:** Add Stratum-0 pure-`CIC_0` (`0`-axiom, zero-`Classical.choice`) finitary symplectic invariant closures verifiable in browser `nanoda_lib` Wasm (`< 500 ms`), and verify the next vectorized CT-BaB / α/SDP-CROWN neural-control certificate emitted by `physproof-forge` (`physproof-forge#2/#9/#10`) with 1-LSB tamper rejection negative controls.
+- **Done criteria:** Shipped pure-`CIC_0` (`0`-axiom, `0`-`Quot`, `0`-`opaque`) `CartPole4DCert`, `Quadrotor6DCert` (`#110`, `16,726` `Aff6` leaves), `Symplectic4DCert` (`#111`, `763` `Aff4` leaves), and `Lindblad2QCert` (`#112`, `1,670` `Aff4` leaves) with 1-LSB tamper rejection controls and RV64IM `.pcbm` browser execution in `stage0_lrat.wasm`.
 
 ## 3. [ ] Upstream Symplectic & Discrete Noether PR Wave (`T1-3` -> TauCeti & Physlib)
 - **Tags:** `PP-0030`, `PP-0031`, `PP-0032`, `PP-0033`, `PP-0139`, `PP-0140`, `PP-0141`, `PP-0142`, `PP-0143`, `PP-0144`
 - **Est. Sessions:** `1` · **Colab CU:** `2`
 - *Needs:* `P5.1`, `P9.2`
-- **Done criteria:** Export all `7` clean-room `CC0-1.0` files under `Physics/Classical/{Symplectic,DiscreteMechanics}` (`2,548` LOC, every file `< 530` LOC) via `export_tauceti_pr.py`, verifying clean compilation against `TauCeti` `OneStepMethodsForODEs` Layer 6.3 and `Physlib/ClassicalMechanics`.
+- **Done criteria:** `T1-3-symplectic-noether` (`7` files, `2,763` LOC) staged via `export_tauceti_pr.py`; verify upstream compilation against `TauCeti` `OneStepMethodsForODEs` Layer 6.3 and `Physlib/ClassicalMechanics` and submit PRs upon human approval.
+
+## 4. [ ] Pure-CIC_0 Global Acrobot Swing-Up (`AcrobotHybrid4D`) & 3-Qubit Toffoli Stabilizer (`Toffoli3Q6D`) Closures
+- **Tags:** `PP-0034`, `PP-0036`
+- **Est. Sessions:** `1` · **Colab CU:** `2`
+- *Needs:* `P5.2`, `P7.1`
+- **Done criteria:** Upstream `AcrobotHybrid4DCert.lean` (`216` `Q20` pumping tiles + `981` upright `Aff4` leaves) and `Toffoli3Q6DCert.lean` (`17,847` `Aff6` 3-qubit stabilizer leaves) as `0`-axiom `CIC_0` theorems (`#117`–`#118`), lower to RV64IM `.pcbm` + `VMP1` verified by `stage0-lrat-check`, and wire interactive 60 FPS panels into `#control`.

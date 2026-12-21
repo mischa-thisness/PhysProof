@@ -633,6 +633,15 @@ add_to_phys_tier zero_axiom "number-theory-zeta" PhysProof.NumberTheory.Zeta.Has
 add_to_phys_tag "PP-0237" "Cremona 11a1/37a1 Hasse" PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge.bsd_benchmark_curves_11a1_37a1_hasse_verified
 add_to_phys_tier zero_axiom "number-theory-zeta" PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge.bsd_benchmark_curves_11a1_37a1_hasse_verified
 
+add_to_phys_tag "PP-0238" "Acrobot 4D hybrid CROWN" PhysProof.NeuralControl.KernelReplay.AcrobotHybrid4DCert.acrobot_hybrid4d_crown_e4_certificate
+add_to_phys_tier zero_axiom "classical-pde" PhysProof.NeuralControl.KernelReplay.AcrobotHybrid4DCert.acrobot_hybrid4d_crown_e4_certificate
+
+add_to_phys_tag "PP-0239" "Toffoli 3Q 6D CROWN cert" PhysProof.NeuralControl.KernelReplay.Toffoli3Q6DCert.toffoli3q6d_crown_e4_certificate
+add_to_phys_tier zero_axiom "quantum-info" PhysProof.NeuralControl.KernelReplay.Toffoli3Q6DCert.toffoli3q6d_crown_e4_certificate
+
+add_to_phys_tag "PP-0240" "Integer Gram PSD CIC_0" PhysProof.Analysis.Operator.IntegerGramPSDCert.integer_gram_psd_cic0_certificate
+add_to_phys_tier zero_axiom "operator-spectral" PhysProof.Analysis.Operator.IntegerGramPSDCert.integer_gram_psd_cic0_certificate
+
 def zUnitsBundle : PhysProof.LocallyTrivialPrincipalBundle ℤˣ ℤˣ Unit Unit :=
   (PhysProof.probeUnitTrivialization (G := ℤˣ)).toLocallyTrivial
 
@@ -852,6 +861,420 @@ theorem quadMassAction_not_zero_el :
     quadMassAction φ φ _ hpos.ne' hderiv
 
 end QuadMassWitness
+
+section FreeScalarClassicalLimitWitness
+
+open MeasureTheory
+
+noncomputable def kleinGordonOp (m : ℝ)
+    (φ : PhysProof.MinkowskiSpace → ℝ) (x : PhysProof.MinkowskiSpace) : ℝ :=
+  let φE : EuclideanSpace ℝ (Fin 4) → ℝ := fun y => φ (WithLp.equiv 2 (Fin 4 → ℝ) y)
+  let xE : EuclideanSpace ℝ (Fin 4) := (WithLp.equiv 2 (Fin 4 → ℝ)).symm x
+  let d2 (μ : Fin 4) : ℝ :=
+    fderiv ℝ (fun y => fderiv ℝ φE y (EuclideanSpace.single μ (1 : ℝ))) xE
+      (EuclideanSpace.single μ (1 : ℝ))
+  d2 0 - (∑ i : Fin 3, d2 i.succ) + (2 * Real.pi * m) ^ 2 * φE xE
+
+noncomputable def kleinGordonSqAction (m : ℝ)
+    (φ : PhysProof.MinkowskiSpace → ℝ) : ℝ :=
+  (1 / 2 : ℝ) * ∫ x : EuclideanSpace ℝ (Fin 4),
+    (kleinGordonOp m φ (WithLp.equiv 2 (Fin 4 → ℝ) x)) ^ 2
+
+noncomputable def kleinGordonSqOp (m : ℝ)
+    (φ : PhysProof.MinkowskiSpace → ℝ) : PhysProof.MinkowskiSpace → ℝ :=
+  kleinGordonOp m (kleinGordonOp m φ)
+
+private lemma kleinGordon_apply_eq_op (m : ℝ) (f : PhysProof.SchwartzSpace4)
+    (x : EuclideanSpace ℝ (Fin 4)) :
+    PhysProof.PauliJordan.kleinGordon m f x =
+      kleinGordonOp m
+        (fun p => f ((WithLp.equiv 2 (Fin 4 → ℝ)).symm p))
+        (WithLp.equiv 2 (Fin 4 → ℝ) x) := by
+  have hd2 (μ : Fin 4) :
+      PhysProof.PauliJordan.coordinateDeriv μ (PhysProof.PauliJordan.coordinateDeriv μ f) x =
+        fderiv ℝ (fun y => fderiv ℝ (⇑f) y (EuclideanSpace.single μ (1 : ℝ))) x
+          (EuclideanSpace.single μ (1 : ℝ)) := by
+    rw [PhysProof.PauliJordan.coordinateDeriv_apply]
+    rfl
+  simp [PhysProof.PauliJordan.kleinGordon, kleinGordonOp, Fin.sum_univ_three, hd2]
+
+private lemma kleinGordon_sq_apply_eq_op (m : ℝ) (f : PhysProof.SchwartzSpace4)
+    (x : EuclideanSpace ℝ (Fin 4)) :
+    PhysProof.PauliJordan.kleinGordon m (PhysProof.PauliJordan.kleinGordon m f) x =
+      kleinGordonSqOp m
+        (fun p => f ((WithLp.equiv 2 (Fin 4 → ℝ)).symm p))
+        (WithLp.equiv 2 (Fin 4 → ℝ) x) := by
+  have hinner : kleinGordonOp m (fun p => f ((WithLp.equiv 2 (Fin 4 → ℝ)).symm p)) =
+      fun p => PhysProof.PauliJordan.kleinGordon m f ((WithLp.equiv 2 (Fin 4 → ℝ)).symm p) := by
+    funext p
+    have h := kleinGordon_apply_eq_op m f ((WithLp.equiv 2 (Fin 4 → ℝ)).symm p)
+    simpa only [Equiv.apply_symm_apply] using h.symm
+  unfold kleinGordonSqOp
+  rw [hinner]
+  exact kleinGordon_apply_eq_op m (PhysProof.PauliJordan.kleinGordon m f) x
+
+private lemma kleinGordonOp_zero (m : ℝ) (x : PhysProof.MinkowskiSpace) :
+    kleinGordonOp m (fun _ => 0) x = 0 := by
+  simp [kleinGordonOp, fderiv_const_apply]
+
+private lemma kleinGordonSqAction_nonneg (m : ℝ) (φ : PhysProof.MinkowskiSpace → ℝ) :
+    0 ≤ kleinGordonSqAction m φ :=
+  mul_nonneg (by norm_num) (integral_nonneg fun _ => sq_nonneg _)
+
+private lemma kleinGordonSqAction_zero (m : ℝ) :
+    kleinGordonSqAction m (fun _ => 0) = 0 := by
+  unfold kleinGordonSqAction
+  simp only [kleinGordonOp_zero, sq, mul_zero, integral_zero]
+
+private lemma fourierInv_toComplex_zero (f : PhysProof.SchwartzSpace4) :
+    FourierTransform.fourierInv (PhysProof.toComplexSchwartz f) 0 =
+      ((∫ x : EuclideanSpace ℝ (Fin 4), f x : ℝ) : ℂ) := by
+  simp only [SchwartzMap.fourierInv_coe, Real.fourierInv_eq', inner_zero_right, mul_zero,
+    Complex.ofReal_zero, zero_mul, Complex.exp_zero, one_smul]
+  change ∫ x : EuclideanSpace ℝ (Fin 4), Complex.ofRealCLM (f x) = Complex.ofRealCLM (∫ x, f x)
+  exact Complex.ofRealCLM.integral_comp_comm (f.integrable (μ := volume))
+
+private lemma integral_coordinateDeriv_eq_zero (μ : Fin 4) (f : PhysProof.SchwartzSpace4) :
+    ∫ x : EuclideanSpace ℝ (Fin 4), PhysProof.PauliJordan.coordinateDeriv μ f x = 0 := by
+  have hg : (fun x : EuclideanSpace ℝ (Fin 4) =>
+      inner ℝ x (EuclideanSpace.single μ (1 : ℝ))).HasTemperateGrowth :=
+    ((innerSL ℝ).flip (EuclideanSpace.single μ (1 : ℝ))).hasTemperateGrowth
+  have h0 : FourierTransform.fourierInv
+      (PhysProof.toComplexSchwartz (PhysProof.PauliJordan.coordinateDeriv μ f)) 0 = 0 := by
+    change FourierTransform.fourierInv
+      (PhysProof.toComplexSchwartz (LineDeriv.lineDerivOp
+        (EuclideanSpace.single μ (1 : ℝ)) f)) 0 = 0
+    rw [PhysProof.PauliJordan.toComplex_lineDeriv, SchwartzMap.fourierInv_lineDerivOp_eq]
+    simp [SchwartzMap.smulLeftCLM_apply_apply hg]
+  rw [fourierInv_toComplex_zero] at h0
+  exact Complex.ofReal_eq_zero.mp h0
+
+private lemma integral_coordinateDeriv_mul (μ : Fin 4) (u v : PhysProof.SchwartzSpace4) :
+    ∫ x : EuclideanSpace ℝ (Fin 4),
+      PhysProof.PauliJordan.coordinateDeriv μ u x * v x =
+    - ∫ x : EuclideanSpace ℝ (Fin 4),
+      u x * PhysProof.PauliJordan.coordinateDeriv μ v x := by
+  let uv : PhysProof.SchwartzSpace4 :=
+    SchwartzMap.pairing (ContinuousLinearMap.mul ℝ ℝ) u v
+  have huv : (⇑uv : EuclideanSpace ℝ (Fin 4) → ℝ) = fun y => u y * v y := by
+    funext y
+    simp [uv, SchwartzMap.pairing_apply_apply]
+  have hprod : (fun x : EuclideanSpace ℝ (Fin 4) =>
+      PhysProof.PauliJordan.coordinateDeriv μ uv x) =
+      fun x => PhysProof.PauliJordan.coordinateDeriv μ u x * v x +
+        u x * PhysProof.PauliJordan.coordinateDeriv μ v x := by
+    funext x
+    rw [PhysProof.PauliJordan.coordinateDeriv_apply,
+      PhysProof.PauliJordan.coordinateDeriv_apply,
+      PhysProof.PauliJordan.coordinateDeriv_apply, huv]
+    have hd := (u.hasFDerivAt x).mul (v.hasFDerivAt x)
+    change (fderiv ℝ (⇑u * ⇑v) x) (EuclideanSpace.single μ (1 : ℝ)) = _
+    rw [hd.fderiv]
+    simp [smul_eq_mul]
+    ring
+  have hzero := integral_coordinateDeriv_eq_zero μ uv
+  rw [hprod, integral_add
+    (schwartz_mul_integrable (PhysProof.PauliJordan.coordinateDeriv μ u) v)
+    (schwartz_mul_integrable u (PhysProof.PauliJordan.coordinateDeriv μ v))] at hzero
+  linarith
+
+private lemma integral_coordinateDeriv_twice_symm (μ : Fin 4)
+    (u v : PhysProof.SchwartzSpace4) :
+    ∫ x : EuclideanSpace ℝ (Fin 4),
+      PhysProof.PauliJordan.coordinateDeriv μ
+        (PhysProof.PauliJordan.coordinateDeriv μ u) x * v x =
+    ∫ x : EuclideanSpace ℝ (Fin 4),
+      u x * PhysProof.PauliJordan.coordinateDeriv μ
+        (PhysProof.PauliJordan.coordinateDeriv μ v) x := by
+  rw [integral_coordinateDeriv_mul, integral_coordinateDeriv_mul, neg_neg]
+
+private lemma integral_kleinGordon_symm (m : ℝ)
+    (u v : PhysProof.SchwartzSpace4) :
+    ∫ x : EuclideanSpace ℝ (Fin 4),
+      PhysProof.PauliJordan.kleinGordon m u x * v x =
+    ∫ x : EuclideanSpace ℝ (Fin 4),
+      u x * PhysProof.PauliJordan.kleinGordon m v x := by
+  let d2 (μ : Fin 4) (w : PhysProof.SchwartzSpace4) : PhysProof.SchwartzSpace4 :=
+    PhysProof.PauliJordan.coordinateDeriv μ (PhysProof.PauliJordan.coordinateDeriv μ w)
+  have hkg (w : PhysProof.SchwartzSpace4) (x : EuclideanSpace ℝ (Fin 4)) :
+      PhysProof.PauliJordan.kleinGordon m w x =
+        (d2 0 w x - ((d2 1 w x + d2 2 w x) + d2 3 w x)) + (2 * Real.pi * m) ^ 2 * w x := by
+    simp [PhysProof.PauliJordan.kleinGordon, d2, Fin.sum_univ_three]
+  have hL : (fun x : EuclideanSpace ℝ (Fin 4) => PhysProof.PauliJordan.kleinGordon m u x * v x) =
+      fun x => ((d2 0 u x * v x - ((d2 1 u x * v x + d2 2 u x * v x) + d2 3 u x * v x)) +
+        (2 * Real.pi * m) ^ 2 * (u x * v x)) := by
+    funext x
+    rw [hkg u x]
+    ring
+  have hR : (fun x : EuclideanSpace ℝ (Fin 4) => u x * PhysProof.PauliJordan.kleinGordon m v x) =
+      fun x => ((u x * d2 0 v x - ((u x * d2 1 v x + u x * d2 2 v x) + u x * d2 3 v x)) +
+        (2 * Real.pi * m) ^ 2 * (u x * v x)) := by
+    funext x
+    rw [hkg v x]
+    ring
+  rw [hL, hR]
+  have iL0 := schwartz_mul_integrable (d2 0 u) v
+  have iL1 := schwartz_mul_integrable (d2 1 u) v
+  have iL2 := schwartz_mul_integrable (d2 2 u) v
+  have iL3 := schwartz_mul_integrable (d2 3 u) v
+  have iR0 := schwartz_mul_integrable u (d2 0 v)
+  have iR1 := schwartz_mul_integrable u (d2 1 v)
+  have iR2 := schwartz_mul_integrable u (d2 2 v)
+  have iR3 := schwartz_mul_integrable u (d2 3 v)
+  have iuv := schwartz_mul_integrable u v
+  have iL12 : Integrable (fun x => d2 1 u x * v x + d2 2 u x * v x) volume := iL1.add iL2
+  have iL123 : Integrable (fun x => (d2 1 u x * v x + d2 2 u x * v x) + d2 3 u x * v x) volume := iL12.add iL3
+  have iL0123 : Integrable (fun x => d2 0 u x * v x - ((d2 1 u x * v x + d2 2 u x * v x) + d2 3 u x * v x)) volume := iL0.sub iL123
+  have iR12 : Integrable (fun x => u x * d2 1 v x + u x * d2 2 v x) volume := iR1.add iR2
+  have iR123 : Integrable (fun x => (u x * d2 1 v x + u x * d2 2 v x) + u x * d2 3 v x) volume := iR12.add iR3
+  have iR0123 : Integrable (fun x => u x * d2 0 v x - ((u x * d2 1 v x + u x * d2 2 v x) + u x * d2 3 v x)) volume := iR0.sub iR123
+  have imuv : Integrable (fun x => (2 * Real.pi * m) ^ 2 * (u x * v x)) volume := iuv.const_mul _
+  rw [integral_add iL0123 imuv, integral_sub iL0 iL123, integral_add iL12 iL3, integral_add iL1 iL2,
+    integral_add iR0123 imuv, integral_sub iR0 iR123, integral_add iR12 iR3, integral_add iR1 iR2,
+    integral_coordinateDeriv_twice_symm 0 u v,
+    integral_coordinateDeriv_twice_symm 1 u v,
+    integral_coordinateDeriv_twice_symm 2 u v,
+    integral_coordinateDeriv_twice_symm 3 u v]
+
+theorem kleinGordonSqAction_isEulerLagrangeOp (m : ℝ) :
+    PhysProof.IsEulerLagrangeOpOf (kleinGordonSqAction m) (kleinGordonSqOp m) := by
+  refine ⟨fun φ h => ?_,
+    fun f => ⟨PhysProof.PauliJordan.kleinGordon m (PhysProof.PauliJordan.kleinGordon m f),
+      fun x => kleinGordon_sq_apply_eq_op m f x⟩⟩
+  set Dφ : PhysProof.SchwartzSpace4 := PhysProof.PauliJordan.kleinGordon m φ
+  set Dh : PhysProof.SchwartzSpace4 := PhysProof.PauliJordan.kleinGordon m h
+  have hDφ2 := schwartz_mul_integrable Dφ Dφ
+  have hDφDh := schwartz_mul_integrable Dφ Dh
+  have hDh2 := schwartz_mul_integrable Dh Dh
+  set a : ℝ := (1 / 2 : ℝ) * ∫ x : EuclideanSpace ℝ (Fin 4), Dφ x * Dφ x
+  set b : ℝ := ∫ x : EuclideanSpace ℝ (Fin 4), Dφ x * Dh x
+  set c : ℝ := (1 / 2 : ℝ) * ∫ x : EuclideanSpace ℝ (Fin 4), Dh x * Dh x
+  have hfun :
+      (fun t : ℝ => kleinGordonSqAction m
+        (fun x : PhysProof.MinkowskiSpace =>
+          φ ((WithLp.equiv 2 (Fin 4 → ℝ)).symm x) +
+            t * h ((WithLp.equiv 2 (Fin 4 → ℝ)).symm x))) =
+      fun t : ℝ => a + t * b + t ^ 2 * c := by
+    funext t
+    have hpt (x : EuclideanSpace ℝ (Fin 4)) :
+        kleinGordonOp m
+          (fun p : PhysProof.MinkowskiSpace =>
+            φ ((WithLp.equiv 2 (Fin 4 → ℝ)).symm p) +
+              t * h ((WithLp.equiv 2 (Fin 4 → ℝ)).symm p))
+          (WithLp.equiv 2 (Fin 4 → ℝ) x) = Dφ x + t * Dh x := by
+      have hlin := (kleinGordon_apply_eq_op m (φ + t • h) x).symm
+      simpa only [Dφ, Dh, map_add, map_smul, add_apply, smul_apply, smul_eq_mul] using hlin
+    unfold kleinGordonSqAction
+    have hexpand :
+        (fun x : EuclideanSpace ℝ (Fin 4) =>
+          (kleinGordonOp m
+            (fun p : PhysProof.MinkowskiSpace =>
+              φ ((WithLp.equiv 2 (Fin 4 → ℝ)).symm p) +
+                t * h ((WithLp.equiv 2 (Fin 4 → ℝ)).symm p))
+            (WithLp.equiv 2 (Fin 4 → ℝ) x)) ^ 2) =
+        fun x => (Dφ x * Dφ x + (2 * t) * (Dφ x * Dh x)) + t ^ 2 * (Dh x * Dh x) := by
+      funext x
+      rw [hpt x]
+      ring
+    have h12 : Integrable (fun x : EuclideanSpace ℝ (Fin 4) =>
+        Dφ x * Dφ x + (2 * t) * (Dφ x * Dh x)) :=
+      hDφ2.add (hDφDh.const_mul (2 * t))
+    rw [hexpand, integral_add h12 (hDh2.const_mul (t ^ 2)),
+      integral_add hDφ2 (hDφDh.const_mul (2 * t)),
+      integral_const_mul, integral_const_mul]
+    dsimp only [a, b, c]
+    ring
+  rw [hfun]
+  have hsymm : b = ∫ x : EuclideanSpace ℝ (Fin 4),
+      kleinGordonSqOp m (fun p => φ ((WithLp.equiv 2 (Fin 4 → ℝ)).symm p))
+        (WithLp.equiv 2 (Fin 4 → ℝ) x) * h x := by
+    have h1 := integral_kleinGordon_symm m Dφ h
+    have h2 : (fun x : EuclideanSpace ℝ (Fin 4) =>
+        PhysProof.PauliJordan.kleinGordon m Dφ x * h x) =
+        fun x => kleinGordonSqOp m (fun p => φ ((WithLp.equiv 2 (Fin 4 → ℝ)).symm p))
+          (WithLp.equiv 2 (Fin 4 → ℝ) x) * h x := by
+      funext x
+      rw [kleinGordon_sq_apply_eq_op m φ x]
+    rw [← h2]
+    exact h1.symm
+  rw [← hsymm]
+  have h1 : HasDerivAt (fun _ : ℝ => a) 0 0 := hasDerivAt_const 0 a
+  have h2 : HasDerivAt (fun t : ℝ => t * b) (1 * b) 0 := (hasDerivAt_id 0).mul_const b
+  have h3 : HasDerivAt (fun t : ℝ => t ^ 2 * c)
+      (((2 : ℕ) : ℝ) * (0 : ℝ) ^ (2 - 1) * c) 0 :=
+    (hasDerivAt_pow 2 (0 : ℝ)).mul_const c
+  convert (h1.add h2).add h3 using 1
+  ring
+
+private lemma exists_bump_kleinGordon_sq_pos :
+    ∃ φ : PhysProof.SchwartzSpace4,
+      0 < ∫ x : EuclideanSpace ℝ (Fin 4),
+        PhysProof.PauliJordan.kleinGordon 1 φ x * PhysProof.PauliJordan.kleinGordon 1 φ x := by
+  obtain ⟨g, _, hg_compact, hg_smooth, _, hg_one⟩ :=
+    exists_contDiff_tsupport_subset (s := Set.univ)
+      (x := (0 : EuclideanSpace ℝ (Fin 4))) (n := ⊤) Filter.univ_mem
+  let φ₀ : PhysProof.SchwartzSpace4 := hg_compact.toSchwartzMap hg_smooth
+  let φ : PhysProof.SchwartzSpace4 :=
+    SchwartzMap.pairing (ContinuousLinearMap.mul ℝ ℝ) φ₀ φ₀
+  have hφ_apply (x : EuclideanSpace ℝ (Fin 4)) : φ x = φ₀ x * φ₀ x := by
+    simp [φ, SchwartzMap.pairing_apply_apply]
+  have hφ_pos : 0 < ∫ x : EuclideanSpace ℝ (Fin 4), φ x := by
+    have hc : Continuous (⇑φ : EuclideanSpace ℝ (Fin 4) → ℝ) := φ.continuous
+    have hi : Integrable (⇑φ : EuclideanSpace ℝ (Fin 4) → ℝ) := φ.integrable (μ := volume)
+    have hnn : ∀ x, 0 ≤ φ x := fun x => by rw [hφ_apply]; exact mul_self_nonneg _
+    have h0 : φ 0 ≠ 0 := by rw [hφ_apply]; change g 0 * g 0 ≠ 0; rw [hg_one]; norm_num
+    exact integral_pos_of_integrable_nonneg_ne_zero hc hi hnn h0
+  set Dφ : PhysProof.SchwartzSpace4 := PhysProof.PauliJordan.kleinGordon 1 φ
+  have hDφ_int : ∫ x : EuclideanSpace ℝ (Fin 4), Dφ x =
+      (2 * Real.pi * 1) ^ 2 * ∫ x : EuclideanSpace ℝ (Fin 4), φ x := by
+    let d2 (μ : Fin 4) : PhysProof.SchwartzSpace4 :=
+      PhysProof.PauliJordan.coordinateDeriv μ (PhysProof.PauliJordan.coordinateDeriv μ φ)
+    have hd2_zero (μ : Fin 4) : ∫ x : EuclideanSpace ℝ (Fin 4), d2 μ x = 0 :=
+      integral_coordinateDeriv_eq_zero μ (PhysProof.PauliJordan.coordinateDeriv μ φ)
+    have hfun : (⇑Dφ : EuclideanSpace ℝ (Fin 4) → ℝ) =
+        fun x => (d2 0 x - ((d2 1 x + d2 2 x) + d2 3 x)) + (2 * Real.pi * 1) ^ 2 * φ x := by
+      funext x
+      simp [Dφ, PhysProof.PauliJordan.kleinGordon, d2, Fin.sum_univ_three]
+    have i0 := (d2 0).integrable (μ := volume)
+    have i1 := (d2 1).integrable (μ := volume)
+    have i2 := (d2 2).integrable (μ := volume)
+    have i3 := (d2 3).integrable (μ := volume)
+    have iφ := φ.integrable (μ := volume)
+    have i12 : Integrable (fun x => d2 1 x + d2 2 x) volume := i1.add i2
+    have i123 : Integrable (fun x => (d2 1 x + d2 2 x) + d2 3 x) volume := i12.add i3
+    have i0123 : Integrable (fun x => d2 0 x - ((d2 1 x + d2 2 x) + d2 3 x)) volume := i0.sub i123
+    have imφ : Integrable (fun x => (2 * Real.pi * 1) ^ 2 * φ x) volume := iφ.const_mul _
+    rw [hfun]
+    dsimp only
+    rw [integral_add i0123 imφ, integral_sub i0 i123, integral_add i12 i3, integral_add i1 i2,
+      integral_const_mul, hd2_zero 0, hd2_zero 1, hd2_zero 2, hd2_zero 3]
+    ring
+  have hDφ_ne_zero : ∃ x₀ : EuclideanSpace ℝ (Fin 4), Dφ x₀ ≠ 0 := by
+    by_contra hall
+    push Not at hall
+    have hzero : ∫ x : EuclideanSpace ℝ (Fin 4), Dφ x = 0 := by
+      simp only [hall, integral_zero]
+    rw [hDφ_int] at hzero
+    have hpos : 0 < (2 * Real.pi * 1) ^ 2 * ∫ x : EuclideanSpace ℝ (Fin 4), φ x :=
+      mul_pos (sq_pos_of_pos (by positivity)) hφ_pos
+    linarith
+  obtain ⟨x₀, hx₀⟩ := hDφ_ne_zero
+  refine ⟨φ, ?_⟩
+  have hc : Continuous (fun x : EuclideanSpace ℝ (Fin 4) => Dφ x * Dφ x) :=
+    Dφ.continuous.mul Dφ.continuous
+  have hi : Integrable (fun x : EuclideanSpace ℝ (Fin 4) => Dφ x * Dφ x) :=
+    schwartz_mul_integrable Dφ Dφ
+  have hnn : ∀ x : EuclideanSpace ℝ (Fin 4), 0 ≤ Dφ x * Dφ x := fun x => mul_self_nonneg (Dφ x)
+  have hne : Dφ x₀ * Dφ x₀ ≠ 0 := mul_ne_zero hx₀ hx₀
+  exact integral_pos_of_integrable_nonneg_ne_zero hc hi hnn hne
+
+theorem kleinGordonSqAction_not_zero_el :
+    ¬ PhysProof.IsEulerLagrangeOpOf (kleinGordonSqAction 1) (fun _ _ => 0) := by
+  obtain ⟨φ, hpos⟩ := exists_bump_kleinGordon_sq_pos
+  have hderiv := (kleinGordonSqAction_isEulerLagrangeOp 1).1 φ φ
+  have hsymm :
+      (∫ x : EuclideanSpace ℝ (Fin 4),
+        kleinGordonSqOp 1 (fun p => φ ((WithLp.equiv 2 (Fin 4 → ℝ)).symm p))
+          (WithLp.equiv 2 (Fin 4 → ℝ) x) * φ x) =
+      ∫ x : EuclideanSpace ℝ (Fin 4),
+        PhysProof.PauliJordan.kleinGordon 1 φ x * PhysProof.PauliJordan.kleinGordon 1 φ x := by
+    have h1 := integral_kleinGordon_symm 1 (PhysProof.PauliJordan.kleinGordon 1 φ) φ
+    have h2 : (fun x : EuclideanSpace ℝ (Fin 4) =>
+        kleinGordonSqOp 1 (fun p => φ ((WithLp.equiv 2 (Fin 4 → ℝ)).symm p))
+          (WithLp.equiv 2 (Fin 4 → ℝ) x) * φ x) =
+        fun x => PhysProof.PauliJordan.kleinGordon 1
+          (PhysProof.PauliJordan.kleinGordon 1 φ) x * φ x := by
+      funext x
+      rw [kleinGordon_sq_apply_eq_op 1 φ x]
+    rw [h2]
+    exact h1
+  rw [hsymm] at hderiv
+  exact PhysProof.not_isEulerLagrangeOpOf_zero_of_hasDerivAt_ne
+    (kleinGordonSqAction 1) φ φ _ hpos.ne' hderiv
+
+theorem freeScalarField_hasClassicalLimit :
+    (PhysProof.freeScalarField 1 zero_lt_one).hasClassicalLimit
+      (kleinGordonSqAction 1) (kleinGordonSqOp 1) := by
+  refine ⟨⟨0, kleinGordonSqAction_nonneg 1⟩,
+    ⟨fun _ => 0, fun φ => by rw [kleinGordonSqAction_zero]; exact kleinGordonSqAction_nonneg 1 φ⟩,
+    ?_, ?_⟩
+  · obtain ⟨φ, hpos⟩ := exists_bump_kleinGordon_sq_pos
+    refine ⟨fun p => φ ((WithLp.equiv 2 (Fin 4 → ℝ)).symm p), ?_⟩
+    have heq : kleinGordonSqAction 1 (fun p => φ ((WithLp.equiv 2 (Fin 4 → ℝ)).symm p)) =
+        (1 / 2 : ℝ) * ∫ x : EuclideanSpace ℝ (Fin 4),
+          PhysProof.PauliJordan.kleinGordon 1 φ x * PhysProof.PauliJordan.kleinGordon 1 φ x := by
+      unfold kleinGordonSqAction
+      congr 1
+      refine congrArg (fun F : EuclideanSpace ℝ (Fin 4) → ℝ => ∫ x, F x) (funext fun x => ?_)
+      rw [← kleinGordon_apply_eq_op 1 φ x, sq]
+    rw [heq]
+    exact ne_of_gt (mul_pos (by norm_num) hpos)
+  · intro i f g
+    refine ⟨PhysProof.PauliJordan.kleinGordon 1 (PhysProof.PauliJordan.kleinGordon 1 f),
+      fun x => kleinGordon_sq_apply_eq_op 1 f x, ?_⟩
+    cases i
+    have h2 := PhysProof.freeScalarField_twoPoint 1 zero_lt_one
+      (PhysProof.PauliJordan.kleinGordon 1 (PhysProof.PauliJordan.kleinGordon 1 f)) g
+    change PhysProof.smearedWightmanFunction (PhysProof.freeScalarField 1 zero_lt_one)
+      [((), PhysProof.PauliJordan.kleinGordon 1 (PhysProof.PauliJordan.kleinGordon 1 f)),
+       ((), g)] = 0
+    rw [h2, PhysProof.FreeScalarLocalRealKleinGordon.restriction_kleinGordon, inner_zero_left]
+
+theorem kleinGordonSqAction_coupled_nontrivial_el :
+    PhysProof.IsEulerLagrangeOpOf (kleinGordonSqAction 1) (kleinGordonSqOp 1) ∧
+    ¬ PhysProof.IsEulerLagrangeOpOf (kleinGordonSqAction 1) (fun _ _ => 0) ∧
+    ∃ (f : PhysProof.SchwartzSpace4) (x : EuclideanSpace ℝ (Fin 4)),
+      kleinGordonSqOp 1
+        (fun p => f ((WithLp.equiv 2 (Fin 4 → ℝ)).symm p))
+        (WithLp.equiv 2 (Fin 4 → ℝ) x) ≠ 0 := by
+  refine ⟨kleinGordonSqAction_isEulerLagrangeOp 1, kleinGordonSqAction_not_zero_el, ?_⟩
+  obtain ⟨φ, hpos⟩ := exists_bump_kleinGordon_sq_pos
+  have hsymm :
+      (∫ x : EuclideanSpace ℝ (Fin 4),
+        kleinGordonSqOp 1 (fun p => φ ((WithLp.equiv 2 (Fin 4 → ℝ)).symm p))
+          (WithLp.equiv 2 (Fin 4 → ℝ) x) * φ x) =
+      ∫ x : EuclideanSpace ℝ (Fin 4),
+        PhysProof.PauliJordan.kleinGordon 1 φ x * PhysProof.PauliJordan.kleinGordon 1 φ x := by
+    have h1 := integral_kleinGordon_symm 1 (PhysProof.PauliJordan.kleinGordon 1 φ) φ
+    have h2 : (fun x : EuclideanSpace ℝ (Fin 4) =>
+        kleinGordonSqOp 1 (fun p => φ ((WithLp.equiv 2 (Fin 4 → ℝ)).symm p))
+          (WithLp.equiv 2 (Fin 4 → ℝ) x) * φ x) =
+        fun x => PhysProof.PauliJordan.kleinGordon 1
+          (PhysProof.PauliJordan.kleinGordon 1 φ) x * φ x := by
+      funext x
+      rw [kleinGordon_sq_apply_eq_op 1 φ x]
+    rw [h2]
+    exact h1
+  by_contra hAll
+  push Not at hAll
+  have hzero :
+      (∫ x : EuclideanSpace ℝ (Fin 4),
+        kleinGordonSqOp 1 (fun p => φ ((WithLp.equiv 2 (Fin 4 → ℝ)).symm p))
+          (WithLp.equiv 2 (Fin 4 → ℝ) x) * φ x) = 0 := by
+    have hfn : (fun x : EuclideanSpace ℝ (Fin 4) =>
+        kleinGordonSqOp 1 (fun p => φ ((WithLp.equiv 2 (Fin 4 → ℝ)).symm p))
+          (WithLp.equiv 2 (Fin 4 → ℝ) x) * φ x) = fun _ => 0 := by
+      funext x
+      rw [hAll φ x, zero_mul]
+    rw [hfn, MeasureTheory.integral_zero]
+  rw [hsymm] at hzero
+  exact hpos.ne' hzero
+
+end FreeScalarClassicalLimitWitness
+
+register_nontrivial_witness
+  PhysProof.WightmanTheory.hasClassicalLimit
+  PhysProof.TagRegistry.freeScalarField_hasClassicalLimit
+  PhysProof.TagRegistry.kleinGordonSqAction_coupled_nontrivial_el
+  "4th-order squared-residual KG action on free scalar field with coupled nonzero EL op"
+
+assert_pure_kernel kleinGordonOp
+assert_pure_kernel kleinGordonSqAction
+assert_pure_kernel kleinGordonSqOp
+assert_pure_kernel kleinGordonSqAction_isEulerLagrangeOp
+assert_pure_kernel kleinGordonSqAction_not_zero_el
+assert_pure_kernel kleinGordonSqAction_coupled_nontrivial_el
+assert_pure_kernel freeScalarField_hasClassicalLimit
 
 register_nontrivial_witness
   PhysProof.IsEulerLagrangeOpOf
@@ -1180,5 +1603,8 @@ assert_premises_not_refutable PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridg
 assert_premises_not_refutable PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge.frobenius_newton_trace_cassini_positivity
 assert_premises_not_refutable PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge.frobenius_gram_conformal_unitarity_iff_hasse
 assert_premises_not_refutable PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge.bsd_benchmark_curves_11a1_37a1_hasse_verified
+assert_premises_not_refutable PhysProof.NeuralControl.KernelReplay.AcrobotHybrid4DCert.acrobot_hybrid4d_crown_e4_certificate
+assert_premises_not_refutable PhysProof.NeuralControl.KernelReplay.Toffoli3Q6DCert.toffoli3q6d_crown_e4_certificate
+assert_premises_not_refutable PhysProof.Analysis.Operator.IntegerGramPSDCert.integer_gram_psd_cic0_certificate
 
 end PhysProof.TagRegistry

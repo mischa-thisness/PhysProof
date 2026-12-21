@@ -15,6 +15,6 @@ source_dirs = [
   "PhysProof/ThirdParty/DeepMind/BerryKeatingDilation",
   "PhysProof/Targets/RiemannHypothesis.lean",
 ]
-est_sessions = 1
-est_cu = 3
+est_sessions = 2
+est_cu = 18
 github_project_pillar = "P8 · number-theory-zeta"

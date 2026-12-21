@@ -1,4 +1,3 @@
-import Mathlib.Util.AssertNoSorry
 import OAI.Analysis.CoulombTransport.Main
 import PhysProof.Util.AssertPureKernel
 
@@ -12,7 +11,6 @@ theorem coulomb_counterexample_and_equal_infima :
     ∃ rho : OAI.Problem356.E3 → ℝ, OAI.Problem356.HasFullCoulombConclusion rho :=
   OAI.Problem356.coulomb_counterexample_and_equal_infima
 
-assert_no_sorry coulomb_counterexample_and_equal_infima
 assert_pure_kernel coulomb_counterexample_and_equal_infima
 
 end

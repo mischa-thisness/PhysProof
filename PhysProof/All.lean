@@ -212,6 +212,7 @@ import PhysProof.Analysis.ModularTheory.StrongIntegrals
 import PhysProof.Analysis.ModularTheory.StrongLimits
 import PhysProof.Analysis.ModularTheory.TomitaFundamental
 import PhysProof.Analysis.ModularTheory.TomitaResolvent
+import PhysProof.Analysis.Operator.IntegerGramPSDCert
 import PhysProof.Analysis.OrthogonalizingSpectralEvolution
 import PhysProof.Analysis.PerronFrobenius
 import PhysProof.Analysis.Polynomial.RationalComplexRootBounds
@@ -1259,6 +1260,7 @@ import PhysProof.Targets.NeuralControl.DuffingCert.Shard14
 import PhysProof.Targets.NeuralControl.DuffingCert.Shard15
 import PhysProof.Targets.NeuralControl.DuffingCert.Spec
 import PhysProof.Targets.NeuralControl.DuffingCert.Theorem
+import PhysProof.Targets.NeuralControl.KernelReplay.AcrobotHybrid4DCert
 import PhysProof.Targets.NeuralControl.KernelReplay.AlphaCrown
 import PhysProof.Targets.NeuralControl.KernelReplay.CartPole4DCert
 import PhysProof.Targets.NeuralControl.KernelReplay.CertTree
@@ -1267,6 +1269,7 @@ import PhysProof.Targets.NeuralControl.KernelReplay.Lindblad2QCert
 import PhysProof.Targets.NeuralControl.KernelReplay.MLP
 import PhysProof.Targets.NeuralControl.KernelReplay.Quadrotor6DCert
 import PhysProof.Targets.NeuralControl.KernelReplay.Symplectic4DCert
+import PhysProof.Targets.NeuralControl.KernelReplay.Toffoli3Q6DCert
 import PhysProof.Targets.NeuralControl.RealBridge
 import PhysProof.Targets.NeuralControl.SDPCrown.EllipsoidTheory
 import PhysProof.Targets.NeuralControl.SDPCrown.KernelWitness

@@ -1,4 +1,3 @@
-import Mathlib.Util.AssertNoSorry
 import OAI.Analysis.InterpolatedFactors.Interpolation
 import PhysProof.Util.AssertPureKernel
 
@@ -39,11 +38,8 @@ theorem interpolated_free_group_factor_amplification_formula
         (ENNReal.ofReal (1 + (r - 1) / t ^ 2)))) :=
   OAI.FreeGroupFactorMain.Interpolation.interpolationAmplificationFormula r hr t ht p hp hpτ
 
-assert_no_sorry interpolated_free_group_factors_all_isomorphic
 assert_pure_kernel interpolated_free_group_factors_all_isomorphic
-assert_no_sorry interpolated_free_group_factor_fundamental_group_eq_pos
 assert_pure_kernel interpolated_free_group_factor_fundamental_group_eq_pos
-assert_no_sorry interpolated_free_group_factor_amplification_formula
 assert_pure_kernel interpolated_free_group_factor_amplification_formula
 
 end

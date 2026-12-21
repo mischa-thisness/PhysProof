@@ -16,5 +16,5 @@ source_dirs = [
   "PhysProof/Foundations/ComputableAnalysis",
 ]
 est_sessions = 2
-est_cu = 5
+est_cu = 4
 github_project_pillar = "P5 · classical-pde"

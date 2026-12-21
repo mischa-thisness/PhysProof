@@ -4,6 +4,7 @@ description = "Complete 100% corpus Dossier v3 coverage across all 1,760 project
 github_issues = ["PhysProof#29", "PhysProof#5", "PhysProof#31"]
 targets = [
   "P1.3",
+  "P1.5",
   "P2.2",
   "P3.3",
   "P4.2",
@@ -11,6 +12,8 @@ targets = [
   "P6.2",
   "P6.3",
   "P7.4",
+  "P8.3",
   "P9.2",
   "P9.3",
+  "P9.4",
 ]

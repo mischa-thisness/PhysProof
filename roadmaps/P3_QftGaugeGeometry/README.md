@@ -11,20 +11,20 @@
 - *Needs:* `P1.1`
 - **Done criteria:** Pure-kernel Bose/Fermi Fock CCR/CAR & Pauli exclusion (`PP-0107`–`PP-0109`), spacelike locality (`PP-0111`), 4D polydisc analyticity & Local Reeh–Schlieder (`PP-0128`–`PP-0130`), $SU(5)$ & gravitational anomaly cancellation (`PP-0009`–`PP-0010`), principal bundle shrinking (`PP-0112`–`PP-0113`), Čech cohomology (`PP-0114`–`PP-0116`), VOA conformal net (`PP-0205`), and full 15D $\mathfrak{so}(4,2)$ Polchinski improvement (`PP-0228`, `PP-0231`) compiled cleanly with all open Millennium Yang–Mills targets explicitly graded `toy_model` / `conditional_on`.
 
-## 2. [ ] Lean v4.37.0 Toolchain Alignment & Bidirectional TauCeti Connection Pull
+## 2. [x] Full-Stack Lean v4.37.0 Toolchain Alignment & `< 45k`-VMA Native `module` Sharding
 - **Tags:** `PP-0112`, `PP-0113`
-- **Est. Sessions:** `1` · **Colab CU:** `4`
+- **Est. Sessions:** `0` · **Colab CU:** `0`
 - *Needs:* `P3.1`
-- **Done criteria:** Upgrade `PhysProof` `lean-toolchain` + `lake-manifest.json` from `v4.36.0` to `v4.37.0` cleanly on Colab High-RAM (`0` regressions across `RootGates` and all 3 shards), import `TauCeti`'s `IsConnectionForm.existsUnique_isHorizontalMap` to retire the `2` fiber-bundle smoothness axioms and `2` `Connection.lean` `sorry`s, and refresh the `.olean` release cache.
+- **Done criteria:** Upgraded all 4 repos (`PhysProof@ee39828a`, `physproof-system`, `physproof-forge`, `physproof-live@v0.18.80`) to `leanprover/lean4:v4.37.0` + Mathlib `b19a33db` + `TauCeti@5eceea90`, refactored TCB harness and `Wave2*`/`Wave3`/`DeepMindCore` shards to `< 45,000`-VMA native `module` syntax, and refreshed `116/116` `v4.37.0` browser Wasm closures + `.olean` cache.
 
-## 3. [ ] AQFT-DHR Equivalence Bridge & WightmanTheory.hasClassicalLimit Premise Audit
-- **Tags:** `PP-0008`, `PP-0129`, `PP-0205`
+## 3. [ ] WightmanTheory.hasClassicalLimit Premise Audit & Bidirectional TauCeti Connection Pull
+- **Tags:** `PP-0008`, `PP-0112`, `PP-0129`, `PP-0205`
 - **Est. Sessions:** `1` · **Colab CU:** `3`
-- *Needs:* `P3.1`, `P1.1`
-- **Done criteria:** Land `PhysProof/Physics/QFT/Axioms/AQFTDHRBridge.lean` unifying clean-room free-field nets with `DeepMind/AQFTDHR` without Apache-2.0 bleed, audit `WightmanTheory.hasClassicalLimit` (`PhysProof#14`) to document or construct a non-vacuous Lorentzian premise witness without weakening `PP-0008`, and pass `RootGates` + blind 3-mode `/lean-audit`.
+- *Needs:* `P3.1`, `P3.2`, `P1.1`
+- **Done criteria:** (`AQFTDHRBridge.lean` shipped in Wave 4 `8de572f7`.) Audit `WightmanTheory.hasClassicalLimit` (`PhysProof#14`) to document or construct a non-vacuous Lorentzian `0F5X` premise witness without weakening `PP-0008`, and pull `TauCeti`'s `IsConnectionForm.existsUnique_isHorizontalMap` to retire the `2` fiber-bundle smoothness axioms and `2` `Connection.lean` `sorry`s.
 
 ## 4. [ ] Upstream RQFT Complex-Cone & Lie/Spin(10) Transpiler Slices (`T1-2`, `T2-2`)
 - **Tags:** `PP-0128`, `PP-0129`, `PP-0130`, `PP-0009`
 - **Est. Sessions:** `1` · **Colab CU:** `2`
 - *Needs:* `P3.1`, `P3.2`, `P9.2`
-- **Done criteria:** Export `T1-2` (`ForwardConeLaplace`, `RealAxisGluing`, `RealCenteredBallGluing`, `AnalyticCollarDecay`, `UniformStripFourierExtension`) targeting `TauCeti` `RelativisticQuantumFieldTheory` (`RQFT0`/`RQFT4`) and stage the clean 20-line `CompactSimple.lean` split unlocking Geck $E_8$ & $\mathrm{Spin}(10)$ upstream PRs.
+- **Done criteria:** `T1-2-forward-cone-gluing` (`6` files, `2,563` LOC, `6/6` `.olean`s compiled) staged via `export_tauceti_pr.py`; stage the clean 20-line `CompactSimple.lean` split unlocking Geck $E_8$ & $\mathrm{Spin}(10)$ upstream PRs (`T2-2`) and submit upon human approval.

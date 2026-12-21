@@ -30,6 +30,6 @@ source_dirs = [
   "PhysProof/Targets/ConstructiveProofChain.lean",
   "PhysProof/Targets/LatticeGapStatementAuditTargets.lean",
 ]
-est_sessions = 3
-est_cu = 9
+est_sessions = 2
+est_cu = 5
 github_project_pillar = "P3 · qft-gauge-geometry"

@@ -23,6 +23,6 @@ source_dirs = [
   "PhysProof/Targets/HolographicEntropyCone.lean",
   "PhysProof/Targets/PregeometryTarget.lean",
 ]
-est_sessions = 2
-est_cu = 4
+est_sessions = 0
+est_cu = 0
 github_project_pillar = "P6 · gravity-holography"

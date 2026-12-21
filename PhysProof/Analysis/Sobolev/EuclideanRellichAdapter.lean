@@ -2,7 +2,6 @@ import EllipticPdes.Analysis.FrechetKolmogorov
 import EllipticPdes.Analysis.LpExtendByZero
 import EllipticPdes.Analysis.LpTranslation
 import EllipticPdes.Spectrum.RellichGeneral
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Euclidean Rellich Adapter — H1 translation modulus, zero-extension, and Rellich-Kondrachov. -/
@@ -201,18 +200,6 @@ theorem rellich_kondrachov_H01_bounded_seq_subseq
       hK M).tendsto_subseq hmem
   exact ⟨w, φ, hφ, hw⟩
 
-assert_no_sorry c1_compactSupport_l2_translation_bound
-assert_no_sorry c1_compactSupport_l2_translation_bound_euclidean
-assert_no_sorry c1_compactSupport_transL2_modulus
-assert_no_sorry lpExtendByZero_norm_eq
-assert_no_sorry lpExtendByZero_ae_zero_compl
-assert_no_sorry h01_extendByZero_translation_modulus
-assert_no_sorry frechet_kolmogorov_lipschitz_totallyBounded
-assert_no_sorry c1_compactSupport_totallyBounded_in_L2
-assert_no_sorry c1_compactSupport_totallyBounded_on_finiteDim
-assert_no_sorry rellich_kondrachov_H01_isCompact
-assert_no_sorry rellich_kondrachov_H01_euclidean_isCompact
-assert_no_sorry rellich_kondrachov_H01_bounded_seq_subseq
 
 assert_pure_kernel c1_compactSupport_l2_translation_bound
 assert_pure_kernel c1_compactSupport_l2_translation_bound_euclidean

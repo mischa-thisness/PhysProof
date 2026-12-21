@@ -148,7 +148,7 @@ class LivePhysProofRepoTests(unittest.TestCase):
             self.assertLessEqual(len(p.pillar), 20)
         total_sessions = sum(p.est_sessions for p in pillars)
         total_cu = sum(p.est_cu for p in pillars)
-        self.assertTrue(18 <= total_sessions <= 22, f"Unexpected session total {total_sessions}")
+        self.assertTrue(10 <= total_sessions <= 22, f"Unexpected session total {total_sessions}")
         self.assertTrue(35 <= total_cu <= 60, f"Unexpected CU total {total_cu}")
 
     def test_gen_goals_check_passes_zero_diagnostics_errors(self) -> None:
@@ -200,7 +200,11 @@ class LivePhysProofRepoTests(unittest.TestCase):
             self.assertIsNone(pii_pat.search(index_txt))
             self.assertIsNone(pii_pat.search(data_txt))
             parsed = json.loads(data_txt)
-            self.assertEqual(parsed["totals"]["files"], 1777)
+            self.assertGreaterEqual(parsed["totals"]["files"], 1784)
+            self.assertEqual(
+                parsed["totals"]["files"],
+                sum(p["status"]["files"] for p in parsed["pillars"]),
+            )
 
 
 class IsolatedFixtureAndNegativeTests(unittest.TestCase):

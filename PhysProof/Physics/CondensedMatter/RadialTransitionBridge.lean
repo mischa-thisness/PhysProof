@@ -1,4 +1,3 @@
-import Mathlib.Util.AssertNoSorry
 import OAI.Probability.RadialTransition.Main
 import PhysProof.Util.AssertPureKernel
 
@@ -22,7 +21,6 @@ theorem radial_pair_potential_phase_transition :
       OAI.RadialTransition.StrictTemperatureCorner f βc :=
   OAI.RadialTransition.main
 
-assert_no_sorry radial_pair_potential_phase_transition
 assert_pure_kernel radial_pair_potential_phase_transition
 
 end

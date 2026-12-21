@@ -1,4 +1,3 @@
-import Mathlib.Util.AssertNoSorry
 import OAI.Analysis.Crouzeix.Main
 import PhysProof.Util.AssertPureKernel
 
@@ -17,7 +16,6 @@ theorem crouzeix_hilbert (H : Type u) [NormedAddCommGroup H] [InnerProductSpace 
     OAI.CrouzeixHilbert.SharpConstant :=
   OAI.CrouzeixHilbert.hilbert H A
 
-assert_no_sorry crouzeix_hilbert
 assert_pure_kernel crouzeix_hilbert
 
 end

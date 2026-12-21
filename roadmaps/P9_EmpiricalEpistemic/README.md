@@ -11,14 +11,20 @@
 - *Needs:* (none)
 - **Done criteria:** Zero forbidden escape hatches, zero `native_decide` (`24 -> 0`), `9` root linters passing (`unusedPhysicsHyp` down from `28 -> 7`), `101` graded headlines (`whole=57, clauses=24, special_case=1, conditional_on=1, toy_model=18`), `170` `PP-XXXX` tags, `262` predictions / `97` refutations (`PP-0124`), and `Hensen 2015` / `NIST` / `LVK` / `CMS` `E4` raw-data certificates verified.
 
-## 2. [ ] GUT-PCI Dossier v3 54-Cone Swarm, 100% Blind Audit & Out-of-Tree TauCeti Transpiler
+## 2. [x] GUT-PCI Dossier v3 (`1,819/1,819`), `export_tauceti_pr.py` & `CNL-20261220-3702` Noetheron/Autophysis Waves 0–1C
 - **Tags:** `PP-0124`, `PP-0125`, `PP-0161`
-- **Est. Sessions:** `1` · **Colab CU:** `3`
+- **Est. Sessions:** `0` · **Colab CU:** `0`
 - *Needs:* `P9.1`
-- **Done criteria:** Complete Waves 1–3 of `DR-20261216-A1C3` (`1,760 / 1,760` Dossier v3 modules passing 20-gate verifier + 100% blind `lean-epistemic-auditor` audit), convert `Metatheory/*` `rfl` enum lookup theorems to `#guard`/`example`s clearing `ProbeDegenerate` modules, and land `physproof-forge/tools/export_tauceti_pr.py` with automated transitive SPDX checks.
+- **Done criteria:** Completed `1,819/1,819` Dossier v3 modules (`100%` blind audit, 20-gate PASS), staged `24` `CC0-1.0` files (`8,752` LOC) via `export_tauceti_pr.py`, and executed all 5 waves of `CNL-20261220-3702` (`7/7` kernel advisories closed, `116/116` Triple-Checker Arena, quotient `UnitChart`, 4 validation ratchets, clean-room `ArbBall` OED, `8.19 KiB` `noetheron.wasm`, `4` non-Lean co-anchors, `in-toto v1.2` `epistemic_manifest.json`).
 
-## 3. [ ] CODATA 2022 / PDG 2024 Parity, 17 E2->E3 Bridges & 4 New E4 Raw-Data Certs (`7/7` Domains)
+## 3. [x] CODATA 2022 / PDG 2024–2026 Parity, `17` `E2->E3` Bridges & `7/7` `DataDomain` Pure-`Init` `E4` Certs
 - **Tags:** `PP-0035`, `PP-0124`, `PP-0150`, `PP-0151`, `PP-0152`, `PP-0232`
-- **Est. Sessions:** `1` · **Colab CU:** `2`
+- **Est. Sessions:** `0` · **Colab CU:** `0`
 - *Needs:* `P9.1`, `P7.1`
-- **Done criteria:** Ship `Foundations/PhysicalConstantsSI.lean` (2019 SI exact rationals alongside untouched natural-unit `PhysicalConstants.lean`), enforce equal-dimension `Measurement.disjointFrom`, reconcile PDG 2024 charm/Higgs entries, promote `17` `E2 -> E3` bridges, and land `4` pure-`Init` `E4` certificates (`LandauerRawTrajectoryCert`, `AlphaRecoilTabletopCert`, `NeutrinoOscillationPoissonCert`, `StorzSuperconductingBellCert`) achieving `7/7` `DataDomain` coverage.
+- **Done criteria:** Shipped `PhysicalConstantsSI.lean`, `Measurement.addValues/subValues` dim lock, `17` `E2 -> E3` promotions (`92` `E3` modules), `4` new pure-`Init` `E4` raw-data certs (`LandauerRawTrajectoryCert`, `AlphaRecoilTabletopCert`, `NeutrinoOscillationPoissonCert`, `StorzSuperconductingBellCert`, `7/7` domains), unified `11/11` `e4CertificateRegistry`, and 5-standard metrology adapters (`PDG 2026.0`, `HEPData 1.0.1`, `HS3`, `CODATA 2022`, `BIPM GUM/D-SI`).
+
+## 4. [ ] Zero-Mathlib Purity Graduation (`90 -> 150+`), Noetheron Phase-2 Co-Anchor Expansion & `G1-Human` `C3b`
+- **Tags:** `PP-0124`, `PP-0161`
+- **Est. Sessions:** `1` · **Colab CU:** `3`
+- *Needs:* `P9.2`, `P9.3`
+- **Done criteria:** Advance `PhysProof` zero-Mathlib modules via `purity_graduation_worker.py` (`77 -> 90 -> 115+ -> 150+`), scale `noetheron-core-bdag` + `mm0-c`/CakeML/`Ethos`/`Carcara` co-anchoring across newly landed pure-`CIC_0` and RFC 8439 crypto closures, and execute `G1-Human`-gated `C3b` CMS Leptoquarks once human HEPData bundle is supplied.

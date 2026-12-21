@@ -1,4 +1,3 @@
-import Mathlib.Util.AssertNoSorry
 import OAI.Probability.StrongRayleigh.Main
 import PhysProof.Util.AssertPureKernel
 
@@ -29,9 +28,7 @@ theorem translation_invariant_kernel_dpp_factor
       OAI.Problem336AdditiveD139.HasEquivariantIIDFactor μ :=
   OAI.Problem336AdditiveD139.translation_invariant_kernel_dpp_factor Γ K hK htrans
 
-assert_no_sorry countable_positive_contraction_dpp_exists_unique
 assert_pure_kernel countable_positive_contraction_dpp_exists_unique
-assert_no_sorry translation_invariant_kernel_dpp_factor
 assert_pure_kernel translation_invariant_kernel_dpp_factor
 
 end

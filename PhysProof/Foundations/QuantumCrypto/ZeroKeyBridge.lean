@@ -1,4 +1,3 @@
-import Mathlib.Util.AssertNoSorry
 import OAI.InformationTheory.SecretKey.Main
 import PhysProof.Util.AssertPureKernel
 
@@ -24,9 +23,7 @@ theorem explicit_zero_key_clauses :
       OAI.ZeroKey.Explicit.rhoFin OAI.ZeroKey.Explicit.rhoFin_density :=
   OAI.ZeroKey.Explicit.mainClaim_iff_original.{u}.mp OAI.ZeroKey.Explicit.main.{u}
 
-assert_no_sorry explicit_zero_distillable_secret_key
 assert_pure_kernel explicit_zero_distillable_secret_key
-assert_no_sorry explicit_zero_key_clauses
 assert_pure_kernel explicit_zero_key_clauses
 
 end

@@ -16,6 +16,6 @@ source_dirs = [
   "PhysProof/Physics/Quantum",
   "PhysProof/Foundations/Probability",
 ]
-est_sessions = 2
-est_cu = 6
+est_sessions = 1
+est_cu = 2
 github_project_pillar = "P2 · quantum-info"

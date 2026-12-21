@@ -1,4 +1,3 @@
-import Mathlib.Util.AssertNoSorry
 import OAI.Analysis.LiebThirring.Main
 import PhysProof.Util.AssertPureKernel
 
@@ -11,7 +10,6 @@ noncomputable section
 theorem sharp_lieb_thirring : OAI.SharpLiebThirring.MainClaim :=
   OAI.SharpLiebThirring.sharp_lieb_thirring
 
-assert_no_sorry sharp_lieb_thirring
 assert_pure_kernel sharp_lieb_thirring
 
 end

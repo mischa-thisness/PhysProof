@@ -6,8 +6,8 @@
 
 - **Manifest:** [`goals/Tier0-CIC0-Silicon.toml`](Tier0-CIC0-Silicon.toml)
 - **Tracked Issues:** `PhysProof#35`, `physproof-system#6`, `physproof-forge#2`
-- **Cone Size:** `8` items (`4` shipped `[x]`, `4` open `[ ]`, `0` held `[~]`)
-- **Remaining Budget:** **`4` single-session `/goal` slices** · **`12` Colab CU**
+- **Cone Size:** `10` items (`7` shipped `[x]`, `3` open `[ ]`, `0` held `[~]`)
+- **Remaining Budget:** **`3` single-session `/goal` slices** · **`7` Colab CU**
 
 ## Topological Execution Order
 
@@ -15,9 +15,11 @@
 | :---: | :---: | :---: | :--- | :---: | ---: | ---: | :--- | :--- |
 | 1 | `P1.1` | `[x]` | `operator-spectral` | Prereq | 0 | 0 | — | [Unbounded Operator, Spectral, von Neumann Factor & Sobolev Foundation](../roadmaps/P1_OperatorSpectral/README.md) |
 | 2 | `P3.1` | `[x]` | `qft-gauge-geometry` | Prereq | 0 | 0 | `P1.1` | [Free Scalar QFT, Reeh-Schlieder, SU(5) Anomalies, so(4,2) & Gauge Bundles Foundation](../roadmaps/P3_QftGaugeGeometry/README.md) |
-| 3 | `P3.2` | `[ ]` | `qft-gauge-geometry` | Prereq | 1 | 4 | `P3.1` | [Lean v4.37.0 Toolchain Alignment & Bidirectional TauCeti Connection Pull](../roadmaps/P3_QftGaugeGeometry/README.md) |
+| 3 | `P3.2` | `[x]` | `qft-gauge-geometry` | Prereq | 0 | 0 | `P3.1` | [Full-Stack Lean v4.37.0 Toolchain Alignment & `< 45k`-VMA Native `module` Sharding](../roadmaps/P3_QftGaugeGeometry/README.md) |
 | 4 | `P5.1` | `[x]` | `classical-pde` | Prereq | 0 | 0 | `P1.1` | [Symplectic Integrators, Discrete Noether, Kinetic PDEs & Certified Neural Control Foundation](../roadmaps/P5_ClassicalPde/README.md) |
 | 5 | `P7.1` | `[x]` | `compute-info-silicon` | Prereq | 0 | 0 | — | [Landauer Silicon, Shannon ITS Crypto, Busy Beaver RTL & Pure-CIC_0 Cell-Probe Foundation](../roadmaps/P7_ComputeInfoSilicon/README.md) |
-| 6 | `P5.2` | `[ ]` | `classical-pde` | Goal | 1 | 3 | `P5.1`, `P7.1` | [Tier-0 Pure-CIC_0 Symplectic Wasm Closures & Next CT-BaB / SDP-CROWN Target](../roadmaps/P5_ClassicalPde/README.md) |
-| 7 | `P7.2` | `[ ]` | `compute-info-silicon` | Goal | 1 | 3 | `P7.1`, `P3.2` | [Phase 4 Silicon `pp_ct_mul_ctrl` SocCore Wiring & Stage-3 CEGIS ROM Splice](../roadmaps/P7_ComputeInfoSilicon/README.md) |
-| 8 | `P7.3` | `[ ]` | `compute-info-silicon` | Goal | 1 | 2 | `P7.1`, `P7.2` | [Tier-0 Pure-CIC_0 Landauer/Crypto Wasm Closures & arXiv:2612.15100 Phase D IPC Bridge](../roadmaps/P7_ComputeInfoSilicon/README.md) |
+| 6 | `P5.2` | `[x]` | `classical-pde` | Goal | 0 | 0 | `P5.1`, `P7.1` | [Tier-0 Pure-CIC_0 Symplectic, CartPole, Quadrotor & Lindblad Wasm Closures (`#110`–`#112`)](../roadmaps/P5_ClassicalPde/README.md) |
+| 7 | `P5.4` | `[ ]` | `classical-pde` | Goal | 1 | 2 | `P5.2`, `P7.1` | [Pure-CIC_0 Global Acrobot Swing-Up (`AcrobotHybrid4D`) & 3-Qubit Toffoli Stabilizer (`Toffoli3Q6D`) Closures](../roadmaps/P5_ClassicalPde/README.md) |
+| 8 | `P7.2` | `[x]` | `compute-info-silicon` | Goal | 0 | 0 | `P7.1`, `P3.2` | [Phase 4 Silicon `pp_ct_mul_ctrl` SocCore Wiring, Stage-3 `P61` CEGIS Splice, `244`-Bit Dual-$P_{61}$ MAC & `noetheron-core-bdag`](../roadmaps/P7_ComputeInfoSilicon/README.md) |
+| 9 | `P7.3` | `[ ]` | `compute-info-silicon` | Goal | 1 | 2 | `P7.1`, `P7.2` | [RFC 8439 `ChaCha20-Poly1305` CT RV64IM Proofs, Multi-Checker Co-Anchors & `arXiv:2612.15100` Phase D IPC](../roadmaps/P7_ComputeInfoSilicon/README.md) |
+| 10 | `P7.5` | `[ ]` | `compute-info-silicon` | Goal | 1 | 3 | `P7.2`, `P7.3` | [`CNL-20261220-BC75` Ratified P1 (RV64-Only): Lean-Verified RV64IM Stage-0 VCG & Post-Hoc `.pcbm` Validation](../roadmaps/P7_ComputeInfoSilicon/README.md) |

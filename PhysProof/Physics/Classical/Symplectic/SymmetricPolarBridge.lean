@@ -1,4 +1,3 @@
-import Mathlib.Util.AssertNoSorry
 import OAI.Geometry.PolarProducts.Main
 import PhysProof.Util.AssertPureKernel
 
@@ -17,7 +16,6 @@ theorem symmetric_polar_gromov_width {n : ℕ} (hn : 2 ≤ n)
         HasSymplecticEmbedding (capacityBall n c) (polarProduct K) :=
   OAI.SymmetricPolar.symmetric_polar_main hn K hK
 
-assert_no_sorry symmetric_polar_gromov_width
 assert_pure_kernel symmetric_polar_gromov_width
 
 end

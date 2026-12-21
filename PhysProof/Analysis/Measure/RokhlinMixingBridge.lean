@@ -1,4 +1,3 @@
-import Mathlib.Util.AssertNoSorry
 import OAI.Dynamics.MultipleMixing.Main
 import PhysProof.Util.AssertPureKernel
 
@@ -16,7 +15,6 @@ theorem mixing_all_finite_orders {Ω : Type*} [MeasurableSpace Ω]
     ∀ k : ℕ, 3 ≤ k → OAI.Rokhlin.MixingOfOrder μ T k :=
   OAI.Rokhlin.mixing_all_finite_orders μ T h_pres h_mix
 
-assert_no_sorry mixing_all_finite_orders
 assert_pure_kernel mixing_all_finite_orders
 
 end

@@ -5,14 +5,20 @@
 - **Project #3 Pillar:** `P8 · number-theory-zeta`
 - **Status Snapshot:** [`STATUS.md`](STATUS.md) · **Milestone Log:** [`PROGRESS.md`](PROGRESS.md)
 
-## 1. [x] The Pi Lab (mu(pi)=2, Borel Normality Barrier, Stoneham Witness) & Berry-Keating No-Go
-- **Tags:** `PP-0018`, `PP-0019`, `PP-0162`, `PP-0163`, `PP-0164`, `PP-0165`, `PP-0166`, `PP-0167`, `PP-0168`, `PP-0169`, `PP-0170`, `PP-0171`, `PP-0172`, `PP-0173`, `PP-0174`, `PP-0175`, `PP-0176`, `PP-0177`, `PP-0178`, `PP-0179`, `PP-0180`, `PP-0181`
+## 1. [x] The Pi Lab (mu(pi)=2, Borel Normality Barrier, Stoneham Witness), Berry-Keating No-Go & Pure-CIC_0 `HasseWeilSpectralBridge`
+- **Tags:** `PP-0018`, `PP-0019`, `PP-0162`, `PP-0163`, `PP-0164`, `PP-0165`, `PP-0166`, `PP-0167`, `PP-0168`, `PP-0169`, `PP-0170`, `PP-0171`, `PP-0172`, `PP-0173`, `PP-0174`, `PP-0175`, `PP-0176`, `PP-0177`, `PP-0178`, `PP-0179`, `PP-0180`, `PP-0181`, `PP-0234`, `PP-0235`, `PP-0236`, `PP-0237`
 - **Est. Sessions:** `0` · **Colab CU:** `0`
 - *Needs:* `P1.1`
-- **Done criteria:** All `12` pure-kernel `number-theory` headlines (`PP-0162`, `PP-0165`, `PP-0166`, `PP-0168`–`PP-0176`) and `20` `PP-0162`–`PP-0181` tags compiled cleanly, `118,315/118,315` declarations independently re-checked via Rust `nanoda_lib 0.4.33`, `15` browser Wasm closures live on `#lab/pi`, and `BerryKeatingDilation` no-go pins locked in `RootGates.lean`.
+- **Done criteria:** All `12` pure-kernel `number-theory` headlines (`PP-0162`, `PP-0165`, `PP-0166`, `PP-0168`–`PP-0176`), `20` `PP-0162`–`PP-0181` tags, `15` `#lab/pi` Wasm closures, `BerryKeatingDilation` no-go pins, and clean-room `CC0-1.0` pure-`CIC_0` `HasseWeilSpectralBridge` (`PP-0234`–`PP-0237`, `4` `#lab/zeta` Wasm closures, `CNL-20261220-BEA0` Wave 1) verified cleanly.
 
 ## 2. [ ] Wave 3 `382 PiPoly` Frontier, Pi Lab Rung-3 Barrier & Upstream Number-Theory Slice (`T2-3`)
 - **Tags:** `PP-0162`, `PP-0165`, `PP-0170`, `PP-0173`, `PP-0175`, `PP-0180`, `PP-0181`
 - **Est. Sessions:** `1` · **Colab CU:** `3`
 - *Needs:* `P8.1`, `P1.2`, `P9.2`
-- **Done criteria:** Land Wave 3 `382 PiPoly` Diophantine polynomial bridge with `assert_pure_kernel` and `headline_scope`, extend The $\pi$ Lab Rung-3 $\Pi_3^0$ obstruction cartography without weakening `HypothesisABarrier`, and export clean-room `BorelNormality` / `NormalWitness` / `HotSpotPolylog` (`T2-3`) via `export_tauceti_pr.py` for `TauCeti` `ProbabilisticAndMetricNumberTheory` Layer 2.
+- **Done criteria:** Land Wave 3 `382 PiPoly` Diophantine polynomial bridge (under `CNL-20261214-1A9F` 6-Gate Watch) with `assert_pure_kernel` and `headline_scope`, extend The $\pi$ Lab Rung-3 $\Pi_3^0$ obstruction cartography without weakening `HypothesisABarrier`, and export clean-room `BorelNormality` / `NormalWitness` / `HotSpotPolylog` (`T2-3`) via `export_tauceti_pr.py`.
+
+## 3. [ ] `CNL-20261220-BEA0` Wave 2: Detached `0`-LLM-Token `WeakBSD` (`14,694`-Mod) Kernel Replay (`TPU v5e-1`)
+- **Tags:** `PP-0234`, `PP-0235`, `PP-0236`, `PP-0237`
+- **Est. Sessions:** `1` · **Colab CU:** `15`
+- *Needs:* `P8.1`
+- **Done criteria:** Pass Gate `G2-1` 30-min `TPU v5e-1` canary (`LD_PRELOAD` `MMAP=OFF`, `-j 16`, RSS `<= 40 GiB`, zero VM secrets via V4 Signed URLs, host-relayed `room="engine"`), complete all `14,694` `OAI.NumberTheory.BSD.WeakBSD` modules + `comparator` + `ndjson_pin compare-challenge`, and upgrade Milestone `#1` (`bsd-w01-soundness-zeta-cic0`) to `KERNEL_REPLAYED`.

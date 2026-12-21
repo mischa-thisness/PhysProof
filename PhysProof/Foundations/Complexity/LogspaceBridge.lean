@@ -1,4 +1,3 @@
-import Mathlib.Util.AssertNoSorry
 import OAI.Computability.Logspace.Equality
 import PhysProof.Util.AssertPureKernel
 
@@ -16,9 +15,7 @@ theorem exact_logarithmic_space_derandomization :
 theorem bpl_subset_l : OAI.ExactDerandomization.BPL ⊆ OAI.ExactDerandomization.L :=
   OAI.ExactDerandomization.BPL_subset_L
 
-assert_no_sorry exact_logarithmic_space_derandomization
 assert_pure_kernel exact_logarithmic_space_derandomization
-assert_no_sorry bpl_subset_l
 assert_pure_kernel bpl_subset_l
 
 end

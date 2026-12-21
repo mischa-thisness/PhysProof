@@ -1,4 +1,3 @@
-import Mathlib.Util.AssertNoSorry
 import OAI.Probability.MemoryPrecision.Main
 import PhysProof.Util.AssertPureKernel
 
@@ -49,9 +48,7 @@ theorem memory_precision_sphere_stream_bound :
                   (OAI.MemoryPrecision.Kernel.BlockCount T ((d-1)/8):ℝ)))^(((d:ℝ)-1)/2))) :=
   OAI.MemoryPrecision.main.{u}.2.2.2.2.2.2.2.2.2
 
-assert_no_sorry memory_precision_cube_sample_lower_bound
 assert_pure_kernel memory_precision_cube_sample_lower_bound
-assert_no_sorry memory_precision_sphere_stream_bound
 assert_pure_kernel memory_precision_sphere_stream_bound
 
 end

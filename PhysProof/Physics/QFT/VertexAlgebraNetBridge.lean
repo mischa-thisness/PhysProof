@@ -1,4 +1,3 @@
-import Mathlib.Util.AssertNoSorry
 import OAI.RepresentationTheory.VertexAlgebra.MinimalComparator
 import PhysProof.Util.AssertPureKernel
 
@@ -21,7 +20,6 @@ theorem strongly_rational_voa_conformal_net
       (OAI.MinimalVertex.intervalAlgebra U hSR.2.2)) :=
   OAI.MinimalVertex.main U hSimple hSR
 
-assert_no_sorry strongly_rational_voa_conformal_net
 assert_pure_kernel strongly_rational_voa_conformal_net
 
 end

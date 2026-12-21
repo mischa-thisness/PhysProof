@@ -6,8 +6,8 @@
 
 - **Manifest:** [`goals/Upstream-TauCeti-Physlib.toml`](Upstream-TauCeti-Physlib.toml)
 - **Tracked Issues:** `PhysProof#32`, `PhysProof#33`, `PhysProof#36`
-- **Cone Size:** `15` items (`7` shipped `[x]`, `8` open `[ ]`, `0` held `[~]`)
-- **Remaining Budget:** **`8` single-session `/goal` slices** · **`21` Colab CU**
+- **Cone Size:** `15` items (`9` shipped `[x]`, `6` open `[ ]`, `0` held `[~]`)
+- **Remaining Budget:** **`6` single-session `/goal` slices** · **`14` Colab CU**
 
 ## Topological Execution Order
 
@@ -16,13 +16,13 @@
 | 1 | `P1.1` | `[x]` | `operator-spectral` | Prereq | 0 | 0 | — | [Unbounded Operator, Spectral, von Neumann Factor & Sobolev Foundation](../roadmaps/P1_OperatorSpectral/README.md) |
 | 2 | `P2.1` | `[x]` | `quantum-info` | Prereq | 0 | 0 | `P1.1` | [Clean-Room QuantumInfo, Darwinism, Channels, QKD & GOE RMT Foundation](../roadmaps/P2_QuantumInfo/README.md) |
 | 3 | `P3.1` | `[x]` | `qft-gauge-geometry` | Prereq | 0 | 0 | `P1.1` | [Free Scalar QFT, Reeh-Schlieder, SU(5) Anomalies, so(4,2) & Gauge Bundles Foundation](../roadmaps/P3_QftGaugeGeometry/README.md) |
-| 4 | `P3.2` | `[ ]` | `qft-gauge-geometry` | Prereq | 1 | 4 | `P3.1` | [Lean v4.37.0 Toolchain Alignment & Bidirectional TauCeti Connection Pull](../roadmaps/P3_QftGaugeGeometry/README.md) |
+| 4 | `P3.2` | `[x]` | `qft-gauge-geometry` | Prereq | 0 | 0 | `P3.1` | [Full-Stack Lean v4.37.0 Toolchain Alignment & `< 45k`-VMA Native `module` Sharding](../roadmaps/P3_QftGaugeGeometry/README.md) |
 | 5 | `P4.1` | `[x]` | `many-body-condensed` | Prereq | 0 | 0 | `P1.1` | [Spin Phases, BKT Universal Jump, Laughlin Gap, Hard-Sphere BEC & Coulomb Stability Foundation](../roadmaps/P4_ManyBodyCondensed/README.md) |
-| 6 | `P1.2` | `[ ]` | `operator-spectral` | Goal | 1 | 3 | `P1.1`, `P4.1` | [Wave 3 OpenAI-Math Continuum Coulomb Hardness (`275 ContinuumCoulombHardness`)](../roadmaps/P1_OperatorSpectral/README.md) |
+| 6 | `P1.2` | `[ ]` | `operator-spectral` | Goal | 1 | 3 | `P1.1`, `P4.1` | [Wave 3 OpenAI-Math Continuum Coulomb Hardness (`275 ContinuumCoulombHardness`, VMA-Gated)](../roadmaps/P1_OperatorSpectral/README.md) |
 | 7 | `P5.1` | `[x]` | `classical-pde` | Prereq | 0 | 0 | `P1.1` | [Symplectic Integrators, Discrete Noether, Kinetic PDEs & Certified Neural Control Foundation](../roadmaps/P5_ClassicalPde/README.md) |
-| 8 | `P8.1` | `[x]` | `number-theory-zeta` | Prereq | 0 | 0 | `P1.1` | [The Pi Lab (mu(pi)=2, Borel Normality Barrier, Stoneham Witness) & Berry-Keating No-Go](../roadmaps/P8_NumberTheoryZeta/README.md) |
+| 8 | `P8.1` | `[x]` | `number-theory-zeta` | Prereq | 0 | 0 | `P1.1` | [The Pi Lab (mu(pi)=2, Borel Normality Barrier, Stoneham Witness), Berry-Keating No-Go & Pure-CIC_0 `HasseWeilSpectralBridge`](../roadmaps/P8_NumberTheoryZeta/README.md) |
 | 9 | `P9.1` | `[x]` | `empirical-epistemic` | Prereq | 0 | 0 | — | [5-Stage Epistemic Firewall, 9 Root Linters, Empirical Omnibus & E4 Raw-Data Foundation](../roadmaps/P9_EmpiricalEpistemic/README.md) |
-| 10 | `P9.2` | `[ ]` | `empirical-epistemic` | Prereq | 1 | 3 | `P9.1` | [GUT-PCI Dossier v3 54-Cone Swarm, 100% Blind Audit & Out-of-Tree TauCeti Transpiler](../roadmaps/P9_EmpiricalEpistemic/README.md) |
+| 10 | `P9.2` | `[x]` | `empirical-epistemic` | Prereq | 0 | 0 | `P9.1` | [GUT-PCI Dossier v3 (`1,819/1,819`), `export_tauceti_pr.py` & `CNL-20261220-3702` Noetheron/Autophysis Waves 0–1C](../roadmaps/P9_EmpiricalEpistemic/README.md) |
 | 11 | `P1.4` | `[ ]` | `operator-spectral` | Goal | 1 | 2 | `P1.1`, `P9.2` | [Upstream CC0-1.0 Operator & PhysProof/Mathlib Transpiler Slices (`T1-1`, `T1-5`)](../roadmaps/P1_OperatorSpectral/README.md) |
 | 12 | `P2.3` | `[ ]` | `quantum-info` | Goal | 1 | 2 | `P2.1`, `P9.2` | [Upstream Clean-Room PhysProof/QuantumInfo Slices (`T1-4` -> Physlib & TauCeti)](../roadmaps/P2_QuantumInfo/README.md) |
 | 13 | `P3.4` | `[ ]` | `qft-gauge-geometry` | Goal | 1 | 2 | `P3.1`, `P3.2`, `P9.2` | [Upstream RQFT Complex-Cone & Lie/Spin(10) Transpiler Slices (`T1-2`, `T2-2`)](../roadmaps/P3_QftGaugeGeometry/README.md) |

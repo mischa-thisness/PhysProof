@@ -1,4 +1,3 @@
-import Mathlib.Util.AssertNoSorry
 import OAI.NumberTheory.SingleFold.Main
 import PhysProof.Util.AssertPureKernel
 
@@ -15,9 +14,7 @@ theorem recursively_enumerable_single_fold {n : ℕ} {p : (Fin n → ℕ) → Pr
     (hp : REPred p) : OAI.SingleFold.Compiler.SF p :=
   OAI.SingleFold.recursively_enumerable_sf hp
 
-assert_no_sorry single_fold_diophantine_universality
 assert_pure_kernel single_fold_diophantine_universality
-assert_no_sorry recursively_enumerable_single_fold
 assert_pure_kernel recursively_enumerable_single_fold
 
 end

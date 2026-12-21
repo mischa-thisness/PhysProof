@@ -6,27 +6,32 @@
 
 - **Manifest:** [`goals/GUT-PCI.toml`](GUT-PCI.toml)
 - **Tracked Issues:** `PhysProof#29`, `PhysProof#5`, `PhysProof#31`
-- **Cone Size:** `17` items (`7` shipped `[x]`, `10` open `[ ]`, `0` held `[~]`)
-- **Remaining Budget:** **`10` single-session `/goal` slices** · **`26` Colab CU**
+- **Cone Size:** `22` items (`18` shipped `[x]`, `4` open `[ ]`, `0` held `[~]`)
+- **Remaining Budget:** **`4` single-session `/goal` slices** · **`24` Colab CU**
 
 ## Topological Execution Order
 
 | # | Key | Status | Pillar | Target | Est. Sessions | Colab CU | Needs | Title |
 | :---: | :---: | :---: | :--- | :---: | ---: | ---: | :--- | :--- |
 | 1 | `P1.1` | `[x]` | `operator-spectral` | Prereq | 0 | 0 | — | [Unbounded Operator, Spectral, von Neumann Factor & Sobolev Foundation](../roadmaps/P1_OperatorSpectral/README.md) |
-| 2 | `P1.3` | `[ ]` | `operator-spectral` | Goal | 1 | 3 | `P1.1` | [Crossed-Product Type II_1 Entropy Bridge & Wave 1A Mathlib-Debt Retirement](../roadmaps/P1_OperatorSpectral/README.md) |
-| 3 | `P2.1` | `[x]` | `quantum-info` | Prereq | 0 | 0 | `P1.1` | [Clean-Room QuantumInfo, Darwinism, Channels, QKD & GOE RMT Foundation](../roadmaps/P2_QuantumInfo/README.md) |
-| 4 | `P2.2` | `[ ]` | `quantum-info` | Goal | 1 | 4 | `P2.1` | [QIP 2027 Paper #166 Dupuis Rényi Privacy Amplification (`PP-0039`) & Axiom Retirement](../roadmaps/P2_QuantumInfo/README.md) |
-| 5 | `P3.1` | `[x]` | `qft-gauge-geometry` | Prereq | 0 | 0 | `P1.1` | [Free Scalar QFT, Reeh-Schlieder, SU(5) Anomalies, so(4,2) & Gauge Bundles Foundation](../roadmaps/P3_QftGaugeGeometry/README.md) |
-| 6 | `P3.3` | `[ ]` | `qft-gauge-geometry` | Goal | 1 | 3 | `P3.1`, `P1.1` | [AQFT-DHR Equivalence Bridge & WightmanTheory.hasClassicalLimit Premise Audit](../roadmaps/P3_QftGaugeGeometry/README.md) |
-| 7 | `P4.1` | `[x]` | `many-body-condensed` | Prereq | 0 | 0 | `P1.1` | [Spin Phases, BKT Universal Jump, Laughlin Gap, Hard-Sphere BEC & Coulomb Stability Foundation](../roadmaps/P4_ManyBodyCondensed/README.md) |
-| 8 | `P4.2` | `[ ]` | `many-body-condensed` | Goal | 1 | 3 | `P4.1`, `P2.1` | [Quantum Spin Phase Diagram Bridge (High-T Clustering <-> Low-T KMS Order)](../roadmaps/P4_ManyBodyCondensed/README.md) |
-| 9 | `P6.1` | `[x]` | `gravity-holography` | Prereq | 0 | 0 | `P1.1`, `P2.1` | [Kerr Cauchy-Horizon Instability, Cyclic Cosmology & HaPPY QEC Foundation](../roadmaps/P6_GravityHolography/README.md) |
-| 10 | `P6.2` | `[ ]` | `gravity-holography` | Goal | 1 | 2 | `P6.1`, `P1.3` | [HaPPY Tensor <-> Holographic Entropy Cone & de Sitter Crossed-Product Bridge](../roadmaps/P6_GravityHolography/README.md) |
-| 11 | `P7.1` | `[x]` | `compute-info-silicon` | Prereq | 0 | 0 | — | [Landauer Silicon, Shannon ITS Crypto, Busy Beaver RTL & Pure-CIC_0 Cell-Probe Foundation](../roadmaps/P7_ComputeInfoSilicon/README.md) |
-| 12 | `P4.3` | `[ ]` | `many-body-condensed` | Goal | 1 | 2 | `P4.1`, `P7.1` | [1D Finite-Window Spectral-Gap Tiling Bridge (`Targets/SpectralGapTilingBridge.lean`)](../roadmaps/P4_ManyBodyCondensed/README.md) |
-| 13 | `P7.4` | `[ ]` | `compute-info-silicon` | Goal | 1 | 2 | `P7.1`, `P1.1` | [Wasserstein-Landauer Excess Dissipation & Wheeler/ProbBridge Consolidation](../roadmaps/P7_ComputeInfoSilicon/README.md) |
-| 14 | `P9.1` | `[x]` | `empirical-epistemic` | Prereq | 0 | 0 | — | [5-Stage Epistemic Firewall, 9 Root Linters, Empirical Omnibus & E4 Raw-Data Foundation](../roadmaps/P9_EmpiricalEpistemic/README.md) |
-| 15 | `P9.2` | `[ ]` | `empirical-epistemic` | Goal | 1 | 3 | `P9.1` | [GUT-PCI Dossier v3 54-Cone Swarm, 100% Blind Audit & Out-of-Tree TauCeti Transpiler](../roadmaps/P9_EmpiricalEpistemic/README.md) |
-| 16 | `P9.3` | `[ ]` | `empirical-epistemic` | Goal | 1 | 2 | `P9.1`, `P7.1` | [CODATA 2022 / PDG 2024 Parity, 17 E2->E3 Bridges & 4 New E4 Raw-Data Certs (`7/7` Domains)](../roadmaps/P9_EmpiricalEpistemic/README.md) |
-| 17 | `P6.3` | `[ ]` | `gravity-holography` | Goal | 1 | 2 | `P6.1`, `P9.3` | [Cyclic Cosmology & Benincasa-Dowker `E2 -> E3` Empirical Grounding](../roadmaps/P6_GravityHolography/README.md) |
+| 2 | `P1.3` | `[x]` | `operator-spectral` | Goal | 0 | 0 | `P1.1` | [Crossed-Product Type II_1 Entropy Bridge (Wave 4)](../roadmaps/P1_OperatorSpectral/README.md) |
+| 3 | `P1.5` | `[ ]` | `operator-spectral` | Goal | 1 | 3 | `P1.1`, `P1.3` | [Pure-CIC_0 Integer Gram PSD (`CNL-20261220-BEA0` PR 3A) & Wave 1A Mathlib-Debt Retirement](../roadmaps/P1_OperatorSpectral/README.md) |
+| 4 | `P2.1` | `[x]` | `quantum-info` | Prereq | 0 | 0 | `P1.1` | [Clean-Room QuantumInfo, Darwinism, Channels, QKD & GOE RMT Foundation](../roadmaps/P2_QuantumInfo/README.md) |
+| 5 | `P2.2` | `[x]` | `quantum-info` | Goal | 0 | 0 | `P2.1` | [QIP 2027 Paper #166 Dupuis Rényi Privacy Amplification (`PP-0039`, `PP-0233`) & Axiom Retirement](../roadmaps/P2_QuantumInfo/README.md) |
+| 6 | `P3.1` | `[x]` | `qft-gauge-geometry` | Prereq | 0 | 0 | `P1.1` | [Free Scalar QFT, Reeh-Schlieder, SU(5) Anomalies, so(4,2) & Gauge Bundles Foundation](../roadmaps/P3_QftGaugeGeometry/README.md) |
+| 7 | `P3.2` | `[x]` | `qft-gauge-geometry` | Prereq | 0 | 0 | `P3.1` | [Full-Stack Lean v4.37.0 Toolchain Alignment & `< 45k`-VMA Native `module` Sharding](../roadmaps/P3_QftGaugeGeometry/README.md) |
+| 8 | `P3.3` | `[ ]` | `qft-gauge-geometry` | Goal | 1 | 3 | `P3.1`, `P3.2`, `P1.1` | [WightmanTheory.hasClassicalLimit Premise Audit & Bidirectional TauCeti Connection Pull](../roadmaps/P3_QftGaugeGeometry/README.md) |
+| 9 | `P4.1` | `[x]` | `many-body-condensed` | Prereq | 0 | 0 | `P1.1` | [Spin Phases, BKT Universal Jump, Laughlin Gap, Hard-Sphere BEC & Coulomb Stability Foundation](../roadmaps/P4_ManyBodyCondensed/README.md) |
+| 10 | `P4.2` | `[x]` | `many-body-condensed` | Goal | 0 | 0 | `P4.1`, `P2.1` | [Quantum Spin Phase Diagram Bridge (High-T Clustering <-> Low-T KMS Order)](../roadmaps/P4_ManyBodyCondensed/README.md) |
+| 11 | `P6.1` | `[x]` | `gravity-holography` | Prereq | 0 | 0 | `P1.1`, `P2.1` | [Kerr Cauchy-Horizon Instability, Cyclic Cosmology & HaPPY QEC Foundation](../roadmaps/P6_GravityHolography/README.md) |
+| 12 | `P6.2` | `[x]` | `gravity-holography` | Goal | 0 | 0 | `P6.1`, `P1.3` | [HaPPY Tensor <-> Holographic Entropy Cone & de Sitter Crossed-Product Bridge](../roadmaps/P6_GravityHolography/README.md) |
+| 13 | `P7.1` | `[x]` | `compute-info-silicon` | Prereq | 0 | 0 | — | [Landauer Silicon, Shannon ITS Crypto, Busy Beaver RTL & Pure-CIC_0 Cell-Probe Foundation](../roadmaps/P7_ComputeInfoSilicon/README.md) |
+| 14 | `P4.3` | `[x]` | `many-body-condensed` | Goal | 0 | 0 | `P4.1`, `P7.1` | [1D Finite-Window Spectral-Gap Tiling Bridge (`Targets/SpectralGapTilingBridge.lean`)](../roadmaps/P4_ManyBodyCondensed/README.md) |
+| 15 | `P7.4` | `[x]` | `compute-info-silicon` | Goal | 0 | 0 | `P7.1`, `P1.1` | [Wasserstein-Landauer Excess Dissipation, Dual `B3+E4` Landauer & Wheeler/ProbBridge Consolidation](../roadmaps/P7_ComputeInfoSilicon/README.md) |
+| 16 | `P8.1` | `[x]` | `number-theory-zeta` | Prereq | 0 | 0 | `P1.1` | [The Pi Lab (mu(pi)=2, Borel Normality Barrier, Stoneham Witness), Berry-Keating No-Go & Pure-CIC_0 `HasseWeilSpectralBridge`](../roadmaps/P8_NumberTheoryZeta/README.md) |
+| 17 | `P8.3` | `[ ]` | `number-theory-zeta` | Goal | 1 | 15 | `P8.1` | [`CNL-20261220-BEA0` Wave 2: Detached `0`-LLM-Token `WeakBSD` (`14,694`-Mod) Kernel Replay (`TPU v5e-1`)](../roadmaps/P8_NumberTheoryZeta/README.md) |
+| 18 | `P9.1` | `[x]` | `empirical-epistemic` | Prereq | 0 | 0 | — | [5-Stage Epistemic Firewall, 9 Root Linters, Empirical Omnibus & E4 Raw-Data Foundation](../roadmaps/P9_EmpiricalEpistemic/README.md) |
+| 19 | `P9.2` | `[x]` | `empirical-epistemic` | Goal | 0 | 0 | `P9.1` | [GUT-PCI Dossier v3 (`1,819/1,819`), `export_tauceti_pr.py` & `CNL-20261220-3702` Noetheron/Autophysis Waves 0–1C](../roadmaps/P9_EmpiricalEpistemic/README.md) |
+| 20 | `P9.3` | `[x]` | `empirical-epistemic` | Goal | 0 | 0 | `P9.1`, `P7.1` | [CODATA 2022 / PDG 2024–2026 Parity, `17` `E2->E3` Bridges & `7/7` `DataDomain` Pure-`Init` `E4` Certs](../roadmaps/P9_EmpiricalEpistemic/README.md) |
+| 21 | `P6.3` | `[x]` | `gravity-holography` | Goal | 0 | 0 | `P6.1`, `P9.3` | [Cyclic Cosmology & Benincasa-Dowker `E2 -> E3` Empirical Grounding](../roadmaps/P6_GravityHolography/README.md) |
+| 22 | `P9.4` | `[ ]` | `empirical-epistemic` | Goal | 1 | 3 | `P9.2`, `P9.3` | [Zero-Mathlib Purity Graduation (`90 -> 150+`), Noetheron Phase-2 Co-Anchor Expansion & `G1-Human` `C3b`](../roadmaps/P9_EmpiricalEpistemic/README.md) |

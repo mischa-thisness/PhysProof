@@ -1,4 +1,3 @@
-import Mathlib.Util.AssertNoSorry
 import OAI.MathematicalPhysics.CriticalSK.Main
 import PhysProof.Util.AssertPureKernel
 
@@ -34,11 +33,8 @@ theorem mixing_gap_reduction_lower {ε β C : ℝ} (hε : 0 < ε) (hβ : β ≤ 
         (OAI.CriticalSK.disorderLaw n).real (OAI.CriticalSK.twoClockMixingEvent n ε) :=
   OAI.CriticalSK.mixingGapReduction_lower hε hβ hsmall hC
 
-assert_no_sorry critical_mixing_lower_bounds
 assert_pure_kernel critical_mixing_lower_bounds
-assert_no_sorry covariance_and_linear_tests
 assert_pure_kernel covariance_and_linear_tests
-assert_no_sorry mixing_gap_reduction_lower
 assert_pure_kernel mixing_gap_reduction_lower
 
 end

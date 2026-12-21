@@ -1,4 +1,3 @@
-import Mathlib.Util.AssertNoSorry
 import OAI.MeasureTheory.SelfSimilar.Main
 import PhysProof.Util.AssertPureKernel
 
@@ -17,7 +16,6 @@ theorem entropy_rate_dimension {ι : Type*} [Fintype ι] [Nonempty ι]
       ENNReal.ofReal (min 1 (S.entropyRate / S.lyapunov)) :=
   OAI.EntropyRateDimension.entropy_rate_dimension S μ hμ
 
-assert_no_sorry entropy_rate_dimension
 assert_pure_kernel entropy_rate_dimension
 
 end
