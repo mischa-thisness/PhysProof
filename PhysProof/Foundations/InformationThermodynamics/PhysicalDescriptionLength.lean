@@ -1,6 +1,5 @@
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Data.Finset.Max
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Foundations.InformationThermodynamics.LandauerErasure
 import PhysProof.Foundations.InformationThermodynamics.SpaceBoundedCellProbeThermo
@@ -33,7 +32,7 @@ structure PhysicalEncoderThermoSpec where
   hkB : 0 < kB
   htemp : 0 < temp
   hmobility : 0 < mobility
-  hwMin : 0 < wMin
+  hwMin : 0 ≤ wMin
   hholdPower : 0 < holdPower
 
 noncomputable def overwriteErasureFloor (P : PhysicalEncoderThermoSpec)
@@ -55,7 +54,7 @@ noncomputable def layerProtocol (P : PhysicalEncoderThermoSpec)
   htemp := P.htemp
   hmobility := P.hmobility
   hduration := hτ
-  hw2_nonneg := P.hwMin.le
+  hw2_nonneg := P.hwMin
 
 noncomputable def layerTransportWork (P : PhysicalEncoderThermoSpec)
     (R_t : ℕ) (τ_layer : ℝ) : ℝ :=
@@ -67,6 +66,19 @@ theorem layerTransportWork_eq_protocol_sum (P : PhysicalEncoderThermoSpec)
       ∑ _i : Fin (R_t + 2), transportExcessWork (layerProtocol P τ_layer hτ) := by
   unfold layerTransportWork transportExcessWork layerProtocol
   simp [Finset.sum_const, nsmul_eq_mul]
+
+theorem layerTransportWork_eq_zero_of_wMin_zero (P : PhysicalEncoderThermoSpec)
+    (hw0 : P.wMin = 0) (R_t : ℕ) (τ_layer : ℝ) :
+    layerTransportWork P R_t τ_layer = 0 := by
+  unfold layerTransportWork
+  rw [hw0]
+  simp
+
+theorem id_transport_work_zero (P : PhysicalEncoderThermoSpec)
+    (hw0 : P.wMin = 0) (R_t : ℕ) (τ_layer : ℝ) (hτ : 0 < τ_layer) :
+    (∑ _i : Fin (R_t + 2), transportExcessWork (layerProtocol P τ_layer hτ)) = 0 := by
+  rw [← layerTransportWork_eq_protocol_sum P R_t τ_layer hτ,
+    layerTransportWork_eq_zero_of_wMin_zero P hw0]
 
 theorem layerTransportWork_total_latency (P : PhysicalEncoderThermoSpec)
     (R_t : ℕ) (τ_layer : ℝ) (hτ : 0 < τ_layer) :
@@ -140,11 +152,11 @@ noncomputable def dynamicDissipationFloor (P : PhysicalEncoderThermoSpec)
 noncomputable def optimalLayerDuration (P : PhysicalEncoderThermoSpec) (R_s : ℕ) : ℝ :=
   P.wMin / Real.sqrt (((P.vocabSize + R_s + 3 : ℕ) : ℝ) * P.holdPower * P.mobility)
 
-theorem optimalLayerDuration_pos (P : PhysicalEncoderThermoSpec) (R_s : ℕ) :
+theorem optimalLayerDuration_pos (P : PhysicalEncoderThermoSpec) (hw : 0 < P.wMin) (R_s : ℕ) :
     0 < optimalLayerDuration P R_s := by
   unfold optimalLayerDuration
   have hreg : (0 : ℝ) < ((P.vocabSize + R_s + 3 : ℕ) : ℝ) := by positivity
-  exact div_pos P.hwMin (Real.sqrt_pos.mpr (mul_pos (mul_pos hreg P.hholdPower) P.hmobility))
+  exact div_pos hw (Real.sqrt_pos.mpr (mul_pos (mul_pos hreg P.hholdPower) P.hmobility))
 
 theorem bennett_reversible_channelA_zero
     {S B : Type} [Fintype S] [Fintype B]
@@ -186,7 +198,6 @@ theorem three_channel_amgm_lower_bound (P : PhysicalEncoderThermoSpec)
   have hLcnt : 0 < Lcnt := by positivity
   have hμ : 0 < P.mobility := P.hmobility
   have hPh : 0 < P.holdPower := P.hholdPower
-  have hw : 0 < P.wMin := P.hwMin
   set a : ℝ := P.wMin / Real.sqrt (P.mobility * τ_layer)
   set b : ℝ := Real.sqrt (Rreg * P.holdPower * τ_layer)
   have ha2 : a ^ 2 = P.wMin ^ 2 / (P.mobility * τ_layer) := by
@@ -224,7 +235,7 @@ theorem threeChannelDissipation_ge_erasure_add_floor (P : PhysicalEncoderThermoS
   exact ⟨by linarith, by linarith⟩
 
 theorem dynamicDissipation_attained_at_optimal_duration (P : PhysicalEncoderThermoSpec)
-    (R_t R_s : ℕ) :
+    (hw : 0 < P.wMin) (R_t R_s : ℕ) :
     dynamicDissipation P R_t R_s (optimalLayerDuration P R_s) =
       dynamicDissipationFloor P R_t R_s := by
   set Rreg : ℝ := ((P.vocabSize + R_s + 3 : ℕ) : ℝ)
@@ -232,7 +243,6 @@ theorem dynamicDissipation_attained_at_optimal_duration (P : PhysicalEncoderTher
   have hRreg : 0 < Rreg := by positivity
   have hμ : 0 < P.mobility := P.hmobility
   have hPh : 0 < P.holdPower := P.hholdPower
-  have hw : 0 < P.wMin := P.hwMin
   set sProd : ℝ := Real.sqrt (Rreg * P.holdPower * P.mobility)
   have hsProd_pos : 0 < sProd := Real.sqrt_pos.mpr (mul_pos (mul_pos hRreg hPh) hμ)
   have hsProd_sq : sProd ^ 2 = Rreg * P.holdPower * P.mobility :=
@@ -264,12 +274,12 @@ theorem dynamicDissipation_attained_at_optimal_duration (P : PhysicalEncoderTher
   ring
 
 theorem dynamicDissipationFloor_diverges_in_Rt (P : PhysicalEncoderThermoSpec)
-    (R_s : ℕ) (B : ℝ) :
+    (hw : 0 < P.wMin) (R_s : ℕ) (B : ℝ) :
     ∃ R_t : ℕ, B < dynamicDissipationFloor P R_t R_s := by
   have hreg : (0 : ℝ) < ((P.vocabSize + R_s + 3 : ℕ) : ℝ) := by positivity
   have hc : 0 < 2 * P.wMin *
       Real.sqrt (((P.vocabSize + R_s + 3 : ℕ) : ℝ) * P.holdPower / P.mobility) :=
-    mul_pos (mul_pos two_pos P.hwMin)
+    mul_pos (mul_pos two_pos hw)
       (Real.sqrt_pos.mpr (div_pos (mul_pos hreg P.hholdPower) P.hmobility))
   obtain ⟨n, hn⟩ := exists_nat_gt (B / (2 * P.wMin *
       Real.sqrt (((P.vocabSize + R_s + 3 : ℕ) : ℝ) * P.holdPower / P.mobility)))
@@ -280,10 +290,9 @@ theorem dynamicDissipationFloor_diverges_in_Rt (P : PhysicalEncoderThermoSpec)
   nlinarith
 
 theorem dynamicDissipationFloor_diverges_in_Rs (P : PhysicalEncoderThermoSpec)
-    (R_t : ℕ) (B : ℝ) :
+    (hw : 0 < P.wMin) (R_t : ℕ) (B : ℝ) :
     ∃ R_s : ℕ, B < dynamicDissipationFloor P R_t R_s := by
   have hL : (0 : ℝ) < 2 * ((R_t + 2 : ℕ) : ℝ) * P.wMin := by
-    have hw := P.hwMin
     positivity
   have hrate : 0 < P.holdPower / P.mobility := div_pos P.hholdPower P.hmobility
   set target : ℝ := (max 0 B / (2 * ((R_t + 2 : ℕ) : ℝ) * P.wMin)) ^ 2 / (P.holdPower / P.mobility)
@@ -311,6 +320,7 @@ theorem dynamicDissipationFloor_diverges_in_Rs (P : PhysicalEncoderThermoSpec)
   linarith
 
 theorem finite_thermo_mdl_pareto_optimum (P : PhysicalEncoderThermoSpec)
+    (hw : 0 < P.wMin)
     (mdlBits : ℕ → ℕ → ℝ) (hmdl_nn : ∀ R_t R_s, 0 ≤ mdlBits R_t R_s)
     (lam : ℝ) (hlam : 0 < lam) :
     let obj : ℕ → ℕ → ℝ → ℝ := fun R_t R_s τ => mdlBits R_t R_s + lam * dynamicDissipation P R_t R_s τ
@@ -326,11 +336,11 @@ theorem finite_thermo_mdl_pareto_optimum (P : PhysicalEncoderThermoSpec)
     have h0 := hmdl_nn 0 0
     have hd : 0 ≤ dynamicDissipationFloor P 0 0 := by
       unfold dynamicDissipationFloor
-      have hw := P.hwMin.le
+      have hw0 := hw.le
       positivity
     nlinarith
   have hbase_rate : 0 < 2 * P.wMin * Real.sqrt (P.holdPower / P.mobility) :=
-    mul_pos (mul_pos two_pos P.hwMin)
+    mul_pos (mul_pos two_pos hw)
       (Real.sqrt_pos.mpr (div_pos P.hholdPower P.hmobility))
   set B_t : ℕ := ⌈M0 / (lam * (2 * P.wMin * Real.sqrt (P.holdPower / P.mobility)))⌉₊ + 1
   have hRt_bound : ∀ R_t R_s, B_t ≤ R_t → M0 < lam * dynamicDissipationFloor P R_t R_s := by
@@ -350,7 +360,7 @@ theorem finite_thermo_mdl_pareto_optimum (P : PhysicalEncoderThermoSpec)
         dynamicDissipationFloor P R_t R_s := by
       unfold dynamicDissipationFloor
       have hfac_nn : 0 ≤ 2 * ((R_t + 2 : ℕ) : ℝ) * P.wMin := by
-        have hw := P.hwMin.le
+        have hw0 := hw.le
         positivity
       have hmul := mul_le_mul_of_nonneg_left hsqrt_ge hfac_nn
       linarith
@@ -366,7 +376,7 @@ theorem finite_thermo_mdl_pareto_optimum (P : PhysicalEncoderThermoSpec)
       mul_pos hlam hbase_rate
     have hstrict := (div_lt_iff₀ hden_pos).mp hRt_gt
     nlinarith [mul_le_mul_of_nonneg_left hfloor_ge hlam.le]
-  have hL0_pos : 0 < lam * (4 * P.wMin) := mul_pos hlam (mul_pos (by norm_num) P.hwMin)
+  have hL0_pos : 0 < lam * (4 * P.wMin) := mul_pos hlam (mul_pos (by norm_num) hw)
   have hrate_pos : 0 < P.holdPower / P.mobility := div_pos P.hholdPower P.hmobility
   set B_s : ℕ := ⌈(M0 / (lam * (4 * P.wMin))) ^ 2 / (P.holdPower / P.mobility)⌉₊ + 1
   have hRs_bound : ∀ R_t R_s, B_s ≤ R_s → M0 < lam * dynamicDissipationFloor P R_t R_s := by
@@ -395,7 +405,7 @@ theorem finite_thermo_mdl_pareto_optimum (P : PhysicalEncoderThermoSpec)
     have hRt2 : (2 : ℝ) ≤ ((R_t + 2 : ℕ) : ℝ) := by exact_mod_cast (by omega : 2 ≤ R_t + 2)
     have hsqrt_nn : 0 ≤ Real.sqrt (((P.vocabSize + R_s + 3 : ℕ) : ℝ) * P.holdPower / P.mobility) :=
       Real.sqrt_nonneg _
-    have h2 : 4 * P.wMin ≤ 2 * ((R_t + 2 : ℕ) : ℝ) * P.wMin := by nlinarith [P.hwMin]
+    have h2 : 4 * P.wMin ≤ 2 * ((R_t + 2 : ℕ) : ℝ) * P.wMin := by nlinarith [hw]
     unfold dynamicDissipationFloor
     nlinarith [mul_le_mul_of_nonneg_right h2 hsqrt_nn,
       mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right h2 hsqrt_nn) hlam.le]
@@ -405,9 +415,9 @@ theorem finite_thermo_mdl_pareto_optimum (P : PhysicalEncoderThermoSpec)
   let g : ℕ × ℕ → ℝ := fun p => mdlBits p.1 p.2 + lam * dynamicDissipationFloor P p.1 p.2
   obtain ⟨⟨R_t_opt, R_s_opt⟩, hmem_opt, hmin_box⟩ := Finset.exists_min_image box g hbox_ne
   set τ_opt : ℝ := optimalLayerDuration P R_s_opt
-  have hτ_pos : 0 < τ_opt := optimalLayerDuration_pos P R_s_opt
+  have hτ_pos : 0 < τ_opt := optimalLayerDuration_pos P hw R_s_opt
   have hobj_opt : obj R_t_opt R_s_opt τ_opt = g (R_t_opt, R_s_opt) := by
-    simp only [obj, g, τ_opt, dynamicDissipation_attained_at_optimal_duration]
+    simp only [obj, g, τ_opt, dynamicDissipation_attained_at_optimal_duration P hw]
   have h00_mem : (0, 0) ∈ box := Finset.mem_product.mpr
     ⟨Finset.mem_range.mpr (by omega), Finset.mem_range.mpr (by omega)⟩
   have hopt_le_M0 : g (R_t_opt, R_s_opt) ≤ M0 := hmin_box (0, 0) h00_mem
@@ -443,6 +453,7 @@ theorem finite_thermo_mdl_pareto_optimum (P : PhysicalEncoderThermoSpec)
   linarith
 
 theorem finite_thermo_ereal_pareto_optimum (P : PhysicalEncoderThermoSpec)
+    (hw : 0 < P.wMin)
     (mdlBits : ℕ → ℕ → EReal) (hmdl_nn : ∀ R_t R_s, (0 : EReal) ≤ mdlBits R_t R_s)
     (R_t₀ R_s₀ : ℕ) (m₀ : ℝ) (hfeas : mdlBits R_t₀ R_s₀ = (m₀ : EReal))
     (lam : ℝ) (hlam : 0 < lam) :
@@ -462,11 +473,11 @@ theorem finite_thermo_ereal_pareto_optimum (P : PhysicalEncoderThermoSpec)
   have hM0_nn : 0 ≤ M0 := by
     have hd : 0 ≤ dynamicDissipationFloor P R_t₀ R_s₀ := by
       unfold dynamicDissipationFloor
-      have hw := P.hwMin.le
+      have hw0 := hw.le
       positivity
     nlinarith
   have hbase_rate : 0 < 2 * P.wMin * Real.sqrt (P.holdPower / P.mobility) :=
-    mul_pos (mul_pos two_pos P.hwMin)
+    mul_pos (mul_pos two_pos hw)
       (Real.sqrt_pos.mpr (div_pos P.hholdPower P.hmobility))
   set B_t : ℕ := max (R_t₀ + 1)
     (⌈M0 / (lam * (2 * P.wMin * Real.sqrt (P.holdPower / P.mobility)))⌉₊ + 1)
@@ -487,7 +498,7 @@ theorem finite_thermo_ereal_pareto_optimum (P : PhysicalEncoderThermoSpec)
         dynamicDissipationFloor P R_t R_s := by
       unfold dynamicDissipationFloor
       have hfac_nn : 0 ≤ 2 * ((R_t + 2 : ℕ) : ℝ) * P.wMin := by
-        have hw := P.hwMin.le
+        have hw0 := hw.le
         positivity
       have hmul := mul_le_mul_of_nonneg_left hsqrt_ge hfac_nn
       linarith
@@ -507,7 +518,7 @@ theorem finite_thermo_ereal_pareto_optimum (P : PhysicalEncoderThermoSpec)
       mul_pos hlam hbase_rate
     have hstrict := (div_lt_iff₀ hden_pos).mp hRt_gt
     nlinarith [mul_le_mul_of_nonneg_left hfloor_ge hlam.le]
-  have hL0_pos : 0 < lam * (4 * P.wMin) := mul_pos hlam (mul_pos (by norm_num) P.hwMin)
+  have hL0_pos : 0 < lam * (4 * P.wMin) := mul_pos hlam (mul_pos (by norm_num) hw)
   have hrate_pos : 0 < P.holdPower / P.mobility := div_pos P.hholdPower P.hmobility
   set B_s : ℕ := max (R_s₀ + 1)
     (⌈(M0 / (lam * (4 * P.wMin))) ^ 2 / (P.holdPower / P.mobility)⌉₊ + 1)
@@ -541,7 +552,7 @@ theorem finite_thermo_ereal_pareto_optimum (P : PhysicalEncoderThermoSpec)
     have hRt2 : (2 : ℝ) ≤ ((R_t + 2 : ℕ) : ℝ) := by exact_mod_cast (by omega : 2 ≤ R_t + 2)
     have hsqrt_nn : 0 ≤ Real.sqrt (((P.vocabSize + R_s + 3 : ℕ) : ℝ) * P.holdPower / P.mobility) :=
       Real.sqrt_nonneg _
-    have h2 : 4 * P.wMin ≤ 2 * ((R_t + 2 : ℕ) : ℝ) * P.wMin := by nlinarith [P.hwMin]
+    have h2 : 4 * P.wMin ≤ 2 * ((R_t + 2 : ℕ) : ℝ) * P.wMin := by nlinarith [hw]
     unfold dynamicDissipationFloor
     nlinarith [mul_le_mul_of_nonneg_right h2 hsqrt_nn,
       mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right h2 hsqrt_nn) hlam.le]
@@ -554,7 +565,7 @@ theorem finite_thermo_ereal_pareto_optimum (P : PhysicalEncoderThermoSpec)
     mdlBits p.1 p.2 + ((lam * dynamicDissipationFloor P p.1 p.2 : ℝ) : EReal)
   obtain ⟨⟨R_t_opt, R_s_opt⟩, _, hmin_box⟩ := Finset.exists_min_image box g hbox_ne
   set τ_opt : ℝ := optimalLayerDuration P R_s_opt
-  have hτ_pos : 0 < τ_opt := optimalLayerDuration_pos P R_s_opt
+  have hτ_pos : 0 < τ_opt := optimalLayerDuration_pos P hw R_s_opt
   have hopt_le_M0 : g (R_t_opt, R_s_opt) ≤ (M0 : EReal) := by
     have hle0 := hmin_box (R_t₀, R_s₀) h0_mem
     have hg0 : g (R_t₀, R_s₀) = (M0 : EReal) := by
@@ -574,7 +585,7 @@ theorem finite_thermo_ereal_pareto_optimum (P : PhysicalEncoderThermoSpec)
   have hm_opt_eq : mdlBits R_t_opt R_s_opt = (m_opt : EReal) :=
     (EReal.coe_toReal hopt_ne_top hopt_ne_bot).symm
   have hobj_opt : obj R_t_opt R_s_opt τ_opt = g (R_t_opt, R_s_opt) := by
-    simp only [obj, g, τ_opt, dynamicDissipation_attained_at_optimal_duration]
+    simp only [obj, g, τ_opt, dynamicDissipation_attained_at_optimal_duration P hw]
   have hglobal : ∀ (R_t R_s : ℕ) (τ : ℝ), 0 < τ → obj R_t_opt R_s_opt τ_opt ≤ obj R_t R_s τ := by
     intro R_t R_s τ hτ
     have hfloor_le : g (R_t, R_s) ≤ obj R_t R_s τ := by
@@ -617,7 +628,7 @@ theorem finite_thermo_ereal_pareto_optimum (P : PhysicalEncoderThermoSpec)
 
 theorem finite_thermo_twoPart_pareto_optimum {X Y : Type*}
     [Encodable X] [DecidableEq X] [Fintype Y] [Nonempty Y]
-    (P : PhysicalEncoderThermoSpec) (S : Finset X)
+    (P : PhysicalEncoderThermoSpec) (hw : 0 < P.wMin) (S : Finset X)
     (decodeLogits : ℕ → Option (Y → ℚ)) (D : List (X × Y))
     (hnonempty : ∃ e₀, HaltsOnSet S decodeLogits e₀)
     (lam : ℝ) (hlam : 0 < lam) :
@@ -659,12 +670,13 @@ theorem finite_thermo_twoPart_pareto_optimum {X Y : Type*}
       exact EReal.coe_ne_top _
   have hnb : C_twoPart_TR S R_t₀ R_s₀ decodeLogits D ≠ ⊥ :=
     ne_of_gt (lt_of_lt_of_le (EReal.bot_lt_coe 0) (hctr_nn R_t₀ R_s₀))
-  exact finite_thermo_ereal_pareto_optimum P
+  exact finite_thermo_ereal_pareto_optimum P hw
     (fun R_t R_s => C_twoPart_TR S R_t R_s decodeLogits D) hctr_nn
     R_t₀ R_s₀ (C_twoPart_TR S R_t₀ R_s₀ decodeLogits D).toReal
     (EReal.coe_toReal hfin hnb).symm lam hlam
 
 theorem physical_description_length_synthesis (P : PhysicalEncoderThermoSpec)
+    (hw : 0 < P.wMin)
     (nErase : ℕ) (ε : ℝ) (R_t R_s : ℕ) (τ_layer : ℝ) (hτ : 0 < τ_layer)
     (mdlBits : ℕ → ℕ → ℝ) (hmdl_nn : ∀ r_t r_s, 0 ≤ mdlBits r_t r_s)
     (lam : ℝ) (hlam : 0 < lam) :
@@ -687,31 +699,17 @@ theorem physical_description_length_synthesis (P : PhysicalEncoderThermoSpec)
           q = (dynamicDissipation P r_t r_s τ, mdlBits r_t r_s)}
       Minimal (· ∈ S_front) (dynamicDissipation P R_t_opt R_s_opt τ_opt, mdlBits R_t_opt R_s_opt)) := by
   obtain ⟨R_t_opt, R_s_opt, τ_opt, hτ_opt, hmin, hpar⟩ :=
-    finite_thermo_mdl_pareto_optimum P mdlBits hmdl_nn lam hlam
+    finite_thermo_mdl_pareto_optimum P hw mdlBits hmdl_nn lam hlam
   exact ⟨(threeChannelDissipation_ge_erasure_add_floor P nErase ε R_t R_s τ_layer hτ).1,
-    dynamicDissipation_attained_at_optimal_duration P R_t R_s,
+    dynamicDissipation_attained_at_optimal_duration P hw R_t R_s,
     fun S B _ _ E perm p b => bennett_reversible_channelA_zero E perm p b,
-    fun B => ⟨dynamicDissipationFloor_diverges_in_Rt P R_s B,
-      dynamicDissipationFloor_diverges_in_Rs P R_t B⟩,
+    fun B => ⟨dynamicDissipationFloor_diverges_in_Rt P hw R_s B,
+      dynamicDissipationFloor_diverges_in_Rs P hw R_t B⟩,
     ⟨R_t_opt, R_s_opt, τ_opt, hτ_opt, hmin, hpar⟩⟩
 
-assert_no_sorry layerTransportWork_eq_protocol_sum
-assert_no_sorry layerTransportWork_total_latency
-assert_no_sorry layerTransportWork_nonuniform_cauchy_schwarz
-assert_no_sorry optimalLayerDuration_pos
-assert_no_sorry bennett_reversible_channelA_zero
-assert_no_sorry space_capped_channelA_positive_bridge
-assert_no_sorry three_channel_amgm_lower_bound
-assert_no_sorry threeChannelDissipation_ge_erasure_add_floor
-assert_no_sorry dynamicDissipation_attained_at_optimal_duration
-assert_no_sorry dynamicDissipationFloor_diverges_in_Rt
-assert_no_sorry dynamicDissipationFloor_diverges_in_Rs
-assert_no_sorry finite_thermo_mdl_pareto_optimum
-assert_no_sorry finite_thermo_ereal_pareto_optimum
-assert_no_sorry finite_thermo_twoPart_pareto_optimum
-assert_no_sorry physical_description_length_synthesis
-
 assert_pure_kernel layerTransportWork_eq_protocol_sum
+assert_pure_kernel layerTransportWork_eq_zero_of_wMin_zero
+assert_pure_kernel id_transport_work_zero
 assert_pure_kernel layerTransportWork_total_latency
 assert_pure_kernel layerTransportWork_nonuniform_cauchy_schwarz
 assert_pure_kernel optimalLayerDuration_pos

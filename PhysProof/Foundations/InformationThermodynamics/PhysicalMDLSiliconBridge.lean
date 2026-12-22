@@ -528,7 +528,8 @@ theorem hardware_mdl_three_channel_dissipation_floor {B : Type} [Fintype B] [Non
 theorem physical_mdl_silicon_vertical_bridge.{u} {X Y : Type u}
     [Encodable X] [DecidableEq X] [Fintype Y] [Nonempty Y]
     {B : Type} [Fintype B] [Nonempty B]
-    (P : PhysicalEncoderThermoSpec) (R_t R_s : ℕ) (τ_layer : ℝ) (hτ : 0 < τ_layer)
+    (P : PhysicalEncoderThermoSpec) (hw : 0 < P.wMin)
+    (R_t R_s : ℕ) (τ_layer : ℝ) (hτ : 0 < τ_layer)
     (E : B → ℝ)
     (T_fam : ∀ r_t r_s, EncoderHardwareTrace P.vocabSize r_t r_s)
     (U_fam : ∀ r_t r_s,
@@ -632,7 +633,7 @@ theorem physical_mdl_silicon_vertical_bridge.{u} {X Y : Type u}
     dsimp only [mdlPlusA]
     rw [hc₀, EReal.coe_add]
   obtain ⟨R_t_opt, R_s_opt, τ_opt, m_opt, hτ_opt, hm_opt_eq, hmin_raw, _⟩ :=
-    finite_thermo_ereal_pareto_optimum P mdlPlusA hmdlPlusA_nn R_t₀ R_s₀
+    finite_thermo_ereal_pareto_optimum P hw mdlPlusA hmdlPlusA_nn R_t₀ R_s₀
       (c₀ + lam * eA R_t₀ R_s₀) hfeas lam hlam
   have hopt_ne_top : C_twoPart_TR S R_t_opt R_s_opt decodeLogits D ≠ ⊤ := by
     intro htop

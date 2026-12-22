@@ -219,8 +219,30 @@ theorem wave1a_epistemic_ratchet_bundle :
    rfl,
    combineIndependentEProcesses_shared_cal_rejected⟩
 
+def hbarSIArbBall43 : ArbBall := ⟨1054571817, 1, -43⟩
+
+def hbarSIArbBall46 : ArbBall := ⟨1054571817646, 1, -46⟩
+
+theorem hbarSI_enclosed_by_arbBall43 :
+    hbarSIArbBall43.strictlyPositive = true ∧
+    (hbarSIArbBall43.loScaled : ℝ) / (10 : ℝ) ^ 43 < PhysConst.hbarSI.siVal ∧
+    PhysConst.hbarSI.siVal < (hbarSIArbBall43.hiScaled : ℝ) / (10 : ℝ) ^ 43 := by
+  refine ⟨rfl, ?_, ?_⟩
+  · simpa [hbarSIArbBall43, ArbBall.loScaled] using PhysConst.hbarSI_interval_43.1
+  · simpa [hbarSIArbBall43, ArbBall.hiScaled] using PhysConst.hbarSI_interval_43.2
+
+theorem hbarSI_enclosed_by_arbBall46 :
+    hbarSIArbBall46.strictlyPositive = true ∧
+    (hbarSIArbBall46.loScaled : ℝ) / (10 : ℝ) ^ 46 < PhysConst.hbarSI.siVal ∧
+    PhysConst.hbarSI.siVal < (hbarSIArbBall46.hiScaled : ℝ) / (10 : ℝ) ^ 46 := by
+  refine ⟨rfl, ?_, ?_⟩
+  · simpa [hbarSIArbBall46, ArbBall.loScaled] using PhysConst.hbarSI_interval_46.1
+  · simpa [hbarSIArbBall46, ArbBall.hiScaled] using PhysConst.hbarSI_interval_46.2
+
 assert_pure_kernel univ_not_refutable
 assert_pure_kernel zero_crossing_ball_not_positive
+assert_pure_kernel hbarSI_enclosed_by_arbBall43
+assert_pure_kernel hbarSI_enclosed_by_arbBall46
 assert_pure_kernel wave1a_epistemic_ratchet_bundle
 
 end PhysProof.Wave1AMutantControls

@@ -660,9 +660,9 @@ add_to_phys_tag "PP-0244" "MDL vs Uncomputable K" PhysProof.Metatheory.Asymptoti
 add_to_phys_tier kernel_pure "empirical-epistemic" PhysProof.Metatheory.AsymptoticMDLCompressionBridge.asymptotic_mdl_compression_dichotomy
 add_to_lit_ref ARXIV "2509.22445" "GUT-PCI vs uncomp. K" PhysProof.Metatheory.AsymptoticMDLCompressionBridge.asymptotic_mdl_compression_dichotomy
 
-add_to_phys_tag "PP-0245" "Witten-CLPW Gibbs MDL" PhysProof.InformationTheory.VariationalGibbsMDL.variational_gibbs_mdl_isomorphism
-add_to_phys_tier kernel_pure "quantum-info" PhysProof.InformationTheory.VariationalGibbsMDL.variational_gibbs_mdl_isomorphism
-add_to_lit_ref ARXIV "2509.22445" "ELBO vs CLPW S_gen" PhysProof.InformationTheory.VariationalGibbsMDL.variational_gibbs_mdl_isomorphism
+add_to_phys_tag "PP-0245" "Witten-CLPW Gibbs MDL" PhysProof.InformationTheory.VariationalGibbsMDL.finite_diagonal_gibbs_mdl_isomorphism
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.InformationTheory.VariationalGibbsMDL.finite_diagonal_gibbs_mdl_isomorphism
+add_to_lit_ref ARXIV "2509.22445" "ELBO vs CLPW S_gen" PhysProof.InformationTheory.VariationalGibbsMDL.finite_diagonal_gibbs_mdl_isomorphism
 
 add_to_phys_tag "PP-0246" "Physical Description Len" PhysProof.InformationThermodynamics.PhysicalDescriptionLength.physical_description_length_synthesis
 add_to_phys_tier kernel_pure "compute-info-silicon" PhysProof.InformationThermodynamics.PhysicalDescriptionLength.physical_description_length_synthesis
@@ -1727,7 +1727,7 @@ noncomputable def unitPhysicalEncoderThermoWitness :
   hkB := zero_lt_one
   htemp := zero_lt_one
   hmobility := zero_lt_one
-  hwMin := zero_lt_one
+  hwMin := zero_le_one
   hholdPower := zero_lt_one
 
 theorem unitPhysicalEncoderThermoWitness_nontrivial :
@@ -1839,7 +1839,7 @@ assert_premises_not_refutable PhysProof.InformationTheory.VariationalMDL.variati
 assert_premises_not_refutable PhysProof.AlgorithmicInfo.AsymptoticTwoPartMDL.codelength_four_level_sandwich
 assert_premises_not_refutable PhysProof.NeuralControl.AsymptoticEncoderMDL.repaired_theorem1_encoder_asymptotic_twoPart
 assert_premises_not_refutable PhysProof.Metatheory.AsymptoticMDLCompressionBridge.asymptotic_mdl_compression_dichotomy
-assert_premises_not_refutable PhysProof.InformationTheory.VariationalGibbsMDL.variational_gibbs_mdl_isomorphism
+assert_premises_not_refutable PhysProof.InformationTheory.VariationalGibbsMDL.finite_diagonal_gibbs_mdl_isomorphism
 assert_premises_not_refutable PhysProof.InformationThermodynamics.PhysicalDescriptionLength.physical_description_length_synthesis
 assert_premises_not_refutable PhysProof.Validation.RawData.SaviMdlEProcess.bayesian_redundancy_e_expectation_le_one
 assert_premises_not_refutable PhysProof.InformationThermodynamics.PhysicalMDLSiliconBridge.physical_mdl_silicon_vertical_bridge

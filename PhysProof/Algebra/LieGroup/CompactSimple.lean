@@ -347,7 +347,8 @@ def DynkinType.dim : DynkinType → ℕ
   | .A n _ => n * (n + 2)
   | .B n _ => n * (2 * n + 1)
   | .C n _ => n * (2 * n + 1)
-  | .D n _ => n * (2 * n - 1)
+  | .D 0 _ => 0
+  | .D (k + 1) _ => (k + 1) * (2 * k + 1)
   | .E₆    => 78
   | .E₇    => 133
   | .E₈    => 248
@@ -361,8 +362,9 @@ theorem DynkinType.dim_pos : ∀ τ : DynkinType, 0 < τ.dim := by
   | B n h => simp [DynkinType.dim]; positivity
   | C n h => simp [DynkinType.dim]; positivity
   | D n h =>
-    simp [DynkinType.dim]
-    omega
+    cases n with
+    | zero => omega
+    | succ k => simp [DynkinType.dim]
   | E₆ => simp [DynkinType.dim]
   | E₇ => simp [DynkinType.dim]
   | E₈ => simp [DynkinType.dim]
@@ -378,21 +380,118 @@ def DynkinType.dimCollision : DynkinType → DynkinType → Prop
   | .E₆,    .C n _ => n = 6
   | _,      _      => False
 
+private theorem DynkinType.dim_D_add (n : ℕ) (hn : 4 ≤ n) :
+    (DynkinType.D n hn).dim + n = 2 * n * n := by
+  cases n with
+  | zero => omega
+  | succ k => simp [DynkinType.dim]; ring
+
 theorem dynkinType_rank_dim_classifies (σ τ : DynkinType)
     (hr : σ.rank = τ.rank) (hd : σ.dim = τ.dim) :
     σ = τ ∨ σ.dimCollision τ := by
-  cases σ <;> cases τ <;>
-    simp_all [DynkinType.rank, DynkinType.dim, DynkinType.dimCollision] <;>
-    first
-      | rfl
-      | omega
-      | nlinarith
-      | (subst_vars; omega)
-      | (subst_vars; norm_num)
-      | (subst_vars; rfl)
-      | (right; omega)
-      | (left; rfl)
-      | tauto
+  cases σ with
+  | A m hm =>
+    cases τ with
+    | A n hn => left; simp only [DynkinType.rank] at hr; subst hr; rfl
+    | B n hn => simp only [DynkinType.rank, DynkinType.dim] at hr hd; subst hr; nlinarith
+    | C n hn => simp only [DynkinType.rank, DynkinType.dim] at hr hd; subst hr; nlinarith
+    | D n hn =>
+      have hD := DynkinType.dim_D_add n hn
+      simp only [DynkinType.rank] at hr; subst hr
+      rw [← hd] at hD; simp only [DynkinType.dim] at hD; nlinarith
+    | E₆ | E₇ | E₈ | F₄ | G₂ =>
+      simp only [DynkinType.rank, DynkinType.dim] at hr hd; subst hr; norm_num at hd
+  | B m hm =>
+    cases τ with
+    | A n hn => simp only [DynkinType.rank, DynkinType.dim] at hr hd; subst hr; nlinarith
+    | B n hn => left; simp only [DynkinType.rank] at hr; subst hr; rfl
+    | C n hn => right; simp only [DynkinType.rank] at hr; exact hr
+    | D n hn =>
+      have hD := DynkinType.dim_D_add n hn
+      simp only [DynkinType.rank] at hr; subst hr
+      rw [← hd] at hD; simp only [DynkinType.dim] at hD; nlinarith
+    | E₆ => right; simp only [DynkinType.rank] at hr; exact hr
+    | E₇ | E₈ | F₄ | G₂ =>
+      simp only [DynkinType.rank, DynkinType.dim] at hr hd; subst hr; norm_num at hd
+  | C m hm =>
+    cases τ with
+    | A n hn => simp only [DynkinType.rank, DynkinType.dim] at hr hd; subst hr; nlinarith
+    | B n hn => right; simp only [DynkinType.rank] at hr; exact hr
+    | C n hn => left; simp only [DynkinType.rank] at hr; subst hr; rfl
+    | D n hn =>
+      have hD := DynkinType.dim_D_add n hn
+      simp only [DynkinType.rank] at hr; subst hr
+      rw [← hd] at hD; simp only [DynkinType.dim] at hD; nlinarith
+    | E₆ => right; simp only [DynkinType.rank] at hr; exact hr
+    | E₇ | E₈ | F₄ | G₂ =>
+      simp only [DynkinType.rank, DynkinType.dim] at hr hd; subst hr; norm_num at hd
+  | D m hm =>
+    have hDm := DynkinType.dim_D_add m hm
+    cases τ with
+    | A n hn =>
+      simp only [DynkinType.rank] at hr; subst hr
+      rw [hd] at hDm; simp only [DynkinType.dim] at hDm; nlinarith
+    | B n hn =>
+      simp only [DynkinType.rank] at hr; subst hr
+      rw [hd] at hDm; simp only [DynkinType.dim] at hDm; nlinarith
+    | C n hn =>
+      simp only [DynkinType.rank] at hr; subst hr
+      rw [hd] at hDm; simp only [DynkinType.dim] at hDm; nlinarith
+    | D n hn => left; simp only [DynkinType.rank] at hr; subst hr; rfl
+    | E₆ | E₇ | E₈ | F₄ | G₂ =>
+      simp only [DynkinType.rank] at hr; subst hr
+      rw [hd] at hDm; simp only [DynkinType.dim] at hDm; norm_num at hDm
+  | E₆ =>
+    cases τ with
+    | B n hn => right; simp only [DynkinType.rank] at hr; exact hr.symm
+    | C n hn => right; simp only [DynkinType.rank] at hr; exact hr.symm
+    | D n hn =>
+      have hD := DynkinType.dim_D_add n hn
+      simp only [DynkinType.rank] at hr; subst hr
+      rw [← hd] at hD; simp only [DynkinType.dim] at hD; norm_num at hD
+    | E₆ => left; rfl
+    | A n hn => simp only [DynkinType.rank, DynkinType.dim] at hr hd; subst hr; norm_num at hd
+    | E₇ | E₈ | F₄ | G₂ => simp only [DynkinType.rank] at hr; omega
+  | E₇ =>
+    cases τ with
+    | D n hn =>
+      have hD := DynkinType.dim_D_add n hn
+      simp only [DynkinType.rank] at hr; subst hr
+      rw [← hd] at hD; simp only [DynkinType.dim] at hD; norm_num at hD
+    | E₇ => left; rfl
+    | A n hn | B n hn | C n hn =>
+      simp only [DynkinType.rank, DynkinType.dim] at hr hd; subst hr; norm_num at hd
+    | E₆ | E₈ | F₄ | G₂ => simp only [DynkinType.rank] at hr; omega
+  | E₈ =>
+    cases τ with
+    | D n hn =>
+      have hD := DynkinType.dim_D_add n hn
+      simp only [DynkinType.rank] at hr; subst hr
+      rw [← hd] at hD; simp only [DynkinType.dim] at hD; norm_num at hD
+    | E₈ => left; rfl
+    | A n hn | B n hn | C n hn =>
+      simp only [DynkinType.rank, DynkinType.dim] at hr hd; subst hr; norm_num at hd
+    | E₆ | E₇ | F₄ | G₂ => simp only [DynkinType.rank] at hr; omega
+  | F₄ =>
+    cases τ with
+    | D n hn =>
+      have hD := DynkinType.dim_D_add n hn
+      simp only [DynkinType.rank] at hr; subst hr
+      rw [← hd] at hD; simp only [DynkinType.dim] at hD; norm_num at hD
+    | F₄ => left; rfl
+    | A n hn | B n hn | C n hn =>
+      simp only [DynkinType.rank, DynkinType.dim] at hr hd; subst hr; norm_num at hd
+    | E₆ | E₇ | E₈ | G₂ => simp only [DynkinType.rank] at hr; omega
+  | G₂ =>
+    cases τ with
+    | D n hn =>
+      have hD := DynkinType.dim_D_add n hn
+      simp only [DynkinType.rank] at hr; subst hr
+      rw [← hd] at hD; simp only [DynkinType.dim] at hD; norm_num at hD
+    | G₂ => left; rfl
+    | A n hn | B n hn | C n hn =>
+      simp only [DynkinType.rank, DynkinType.dim] at hr hd; subst hr; norm_num at hd
+    | E₆ | E₇ | E₈ | F₄ => simp only [DynkinType.rank] at hr; omega
 
 theorem dynkinType_dimCollision_sound (σ τ : DynkinType) (h : σ.dimCollision τ) :
     σ.rank = τ.rank ∧ σ.dim = τ.dim := by
@@ -405,11 +504,17 @@ theorem dynkinType_rank6_dim78_triple :
     DynkinType.E₆.rank = 6 ∧ DynkinType.E₆.dim = 78 := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> norm_num [DynkinType.rank, DynkinType.dim]
 
-def HasDynkinType (G : Type*) [TopologicalSpace G] [Group G]
+open scoped ContDiff Manifold in
+def HasDynkinType.{u} (G : Type u) [TopologicalSpace G] [Group G]
     [CompactSimpleLieGroup G] (τ : DynkinType) : Prop :=
   ∃ (Φ : RootSystem (EuclideanSpace ℝ (Fin τ.rank))),
     Φ.IsIrreducible ∧
-    Φ.roots.card = τ.dim - τ.rank
+    Φ.roots.card + τ.rank = τ.dim ∧
+    ∃ (E : Type u) (_ : NormedAddCommGroup E) (_ : NormedSpace ℝ E)
+      (_ : FiniteDimensional ℝ E)
+      (H : Type u) (_ : TopologicalSpace H) (I : ModelWithCorners ℝ E H)
+      (_ : ChartedSpace H G) (_ : LieGroup I ∞ G),
+      Module.finrank ℝ (LeftInvariantDerivation I G) = τ.dim
 
 axiom compact_simple_classification (G : Type*) [TopologicalSpace G] [Group G]
     [CompactSimpleLieGroup G] :
@@ -426,7 +531,10 @@ theorem lieDim_pos (G : Type*) [TopologicalSpace G] [Group G]
   | A n h => simp [DynkinType.dim]; positivity
   | B n h => simp [DynkinType.dim]; positivity
   | C n h => simp [DynkinType.dim]; positivity
-  | D n h => simp [DynkinType.dim]; omega
+  | D n h =>
+    cases n with
+    | zero => omega
+    | succ k => simp [DynkinType.dim]
   | E₆ => simp [DynkinType.dim]
   | E₇ => simp [DynkinType.dim]
   | E₈ => simp [DynkinType.dim]

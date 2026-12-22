@@ -4,7 +4,6 @@ import Mathlib.Data.EReal.Basic
 import Mathlib.Data.Rat.Cast.Order
 import Mathlib.Topology.Algebra.InfiniteSum.Real
 import Mathlib.Topology.Algebra.InfiniteSum.Order
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Foundations.InformationTheory.BayesMixture
 import PhysProof.Foundations.InformationTheory.SourceCoding
@@ -727,7 +726,7 @@ inductive Ternary where
   | pos
 deriving DecidableEq, Repr
 
-instance : Fintype Ternary where
+scoped instance : Fintype Ternary where
   elems := {.neg, .zero, .pos}
   complete x := by cases x <;> simp
 
@@ -806,26 +805,6 @@ theorem variational_mdl_core_synthesis :
         (S.card : ℝ)) := by
   obtain ⟨h0, h1, _, hgt⟩ := jensen_log_marginal_kraft_counterexample
   exact ⟨⟨h0, h1, hgt⟩, rademacher_free_bit_prompt_kl⟩
-
-assert_no_sorry softmaxProb_pos
-assert_no_sorry softmaxProb_sum_one
-assert_no_sorry datasetProb_pos
-assert_no_sorry datasetProb_le_one
-assert_no_sorry datasetNLL_nonneg
-assert_no_sorry twoPart_min_eq_inf_im
-assert_no_sorry bayesPosterior_hasSum_one
-assert_no_sorry variational_eq_kl_posterior_add_bayes
-assert_no_sorry VariationalCode.elbo_ge_bayes
-assert_no_sorry logMarginalVariationalCode_le_finELBO
-assert_no_sorry jensen_log_marginal_kraft_counterexample
-assert_no_sorry variational_dirac_equiv
-assert_no_sorry variational_dirac_ge_bayes
-assert_no_sorry AdaptiveVariationalCode.hyperBayes_le_elbo
-assert_no_sorry empirical_mixture_kl_eq_mul_Hb
-assert_no_sorry empirical_mixture_crossEntropy_ge_mul_Hb
-assert_no_sorry rademacher_free_bit_prompt_kl
-assert_no_sorry twoPart_minimizer_pareto
-assert_no_sorry variational_mdl_core_synthesis
 
 assert_pure_kernel softmaxProb_pos
 assert_pure_kernel softmaxProb_sum_one

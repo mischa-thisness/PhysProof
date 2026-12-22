@@ -12,7 +12,7 @@ public meta import Lean.Util.ForEachExpr
 public meta import PhysProof.Util.PhysTagAttribute
 public meta import PhysProof.Util.ProjectScope
 
-/-! PhysProof Compile-Time Linters — Seven `@[env_linter]` honesty checks plus unsuppressable `@[nolint]` and underscore/anonymous hypothesis confinement. -/
+/-! PhysProof Compile-Time Linters — Nine `@[env_linter]` honesty checks plus unsuppressable `@[nolint]` and underscore/anonymous hypothesis confinement. -/
 
 public meta section
 
@@ -1063,7 +1063,6 @@ public def pinnedNolintDecls : Array (String × Array String) := #[
   ("PhysProof.CompactSimpleLieGroup", #["vacuousDecl"]),
   ("PhysProof.ConstructorTheory.Constructor", #["vacuousDecl"]),
   ("PhysProof.GaussianMeasure", #["vacuousDecl"]),
-  ("PhysProof.LCQFT.LocCovQFTTheory.einsteinCausality", #["synTaut"]),
   ("PhysProof.LieAlgValued1Form", #["vacuousDecl"]),
   ("PhysProof.LieAlgValued2Form", #["vacuousDecl"]),
   ("PhysProof.LieGroupRep", #["vacuousDecl"]),
@@ -1300,7 +1299,8 @@ private def checkNolintAndUnderscoreHypsConfined : MetaM Unit := do
   let mut forbiddenNolints : Array String := #[]
   for (ns, ls) in nolints do
     if ls.contains "unusedPhysicsHyp" || ls.contains "universeBumpWitness" ||
-        ls.contains "tierZeroHygiene" then
+        ls.contains "tierZeroHygiene" || ls.contains "unusedPhysicsDataBinder" ||
+        ls.contains "partialDomainJunk" then
       forbiddenNolints := forbiddenNolints.push s!"{ns} -> {ls}"
   unless forbiddenNolints.isEmpty do
     throwError "assert_nolint_and_underscore_hyps_confined failed: forbidden @[nolint] on \
@@ -1376,6 +1376,609 @@ private def checkNolintAndUnderscoreHypsConfined : MetaM Unit := do
 
 elab "assert_nolint_and_underscore_hyps_confined" : command =>
   Elab.Command.liftTermElabM checkNolintAndUnderscoreHypsConfined
+
+private def isPhantomUnitType (e : Expr) : Bool :=
+  let fn := e.consumeMData.getAppFn
+  fn.isConstOf `PhysProof.PhysQty ||
+    fn.isConstOf `PhysProof.Coord ||
+    fn.isConstOf `PhysProof.Quantity
+
+private def exprUsesPhantomDimIndex (e : Expr) (fv : FVarId) : Bool :=
+  runST fun σ => do
+    let hit ← ST.mkRef (σ := σ) false
+    e.forEach fun cur => do
+      if ← hit.get then return
+      if isPhantomUnitType cur && cur.getAppArgs.any (·.containsFVar fv) then
+        hit.set true
+    hit.get
+
+public def findUnusedExplicitDataBinders (ty : Expr) (val? : Option Expr) :
+    MetaM (Array Name) := do
+  if let some val := val? then
+    if val.hasSorry then return #[]
+  let k := ty.getNumHeadForalls
+  let tyBinders := headForallBinders ty k
+  let runCheck := fun (xs : Array Expr) (body? : Option Expr) (concl : Expr) => do
+    let n := xs.size
+    let dead := match body? with | some b => hasDeadBinding b | none => false
+    let essBody := match body? with
+      | some b => if dead then collectEssentialFVars b else {}
+      | none => {}
+    let mut live : Array Bool := Array.replicate n false
+    let mut decls : Array LocalDecl := #[]
+    for i in [:n] do
+      decls := decls.push (← xs[i]!.fvarId!.getDecl)
+    for i in [:n] do
+      let fv := xs[i]!.fvarId!
+      let inBody := match body? with
+        | some b => if dead then essBody.contains fv else b.containsFVar fv
+        | none => false
+      if inBody || usedEssentially concl fv then
+        live := live.set! i true
+    for rev in [:n] do
+      let j := n - 1 - rev
+      if live[j]! then
+        let tyJ := decls[j]!.type
+        for i in [:j] do
+          if !live[i]! && usedEssentially tyJ xs[i]!.fvarId! then
+            live := live.set! i true
+    let mut unused : Array Name := #[]
+    for i in [:n] do
+      if live[i]! then continue
+      let (bn, bi) := tyBinders[i]!
+      let cleanName := bn.eraseMacroScopes
+      if !bi.isExplicit || bn.hasMacroScopes || cleanName.isAnonymous ||
+          cleanName.toString.startsWith "_" then
+        continue
+      let d := decls[i]!
+      if ← isProp d.type then continue
+      let dTyWhnf ← withReducible (whnf d.type)
+      let fv := xs[i]!.fvarId!
+      if dTyWhnf.isSort then
+        let mut hasDepInst := false
+        for j in [i + 1 : n] do
+          if decls[j]!.binderInfo.isInstImplicit && decls[j]!.type.containsFVar fv then
+            hasDepInst := true
+        if !hasDepInst then continue
+      if dTyWhnf.isConstOf `PhysProof.Dimension then
+        let mut isPhantomDim := exprUsesPhantomDimIndex concl fv
+        if !isPhantomDim then
+          if let some b := body? then
+            isPhantomDim := exprUsesPhantomDimIndex b fv
+        if !isPhantomDim then
+          for j in [i + 1 : n] do
+            if exprUsesPhantomDimIndex decls[j]!.type fv then
+              isPhantomDim := true
+        if isPhantomDim then continue
+      unused := unused.push cleanName
+    return unused
+  match val? with
+  | some val =>
+    lambdaBoundedTelescopePastLets val k #[] fun xs0 body0 => do
+      let remTy ← instantiateForall ty xs0
+      forallBoundedTelescope remTy (some (k - xs0.size)) fun xsRem concl => do
+        let xs := xs0 ++ xsRem
+        let body := if xsRem.isEmpty then body0 else mkAppN body0 xsRem
+        runCheck xs (some body) concl
+  | none =>
+    forallBoundedTelescope ty (some k) fun xs concl =>
+      runCheck xs none concl
+
+private def checkUnusedPhysicsDataBinder (declName : Name) : MetaM (Option MessageData) := do
+  let env ← getEnv
+  unless isPhysProofDecl env declName do return none
+  if ← Batteries.Tactic.Lint.isAutoDecl declName then return none
+  if PhysProof.ProjectScope.isCompilerInternalAux env declName then return none
+  if env.isProjectionFn declName || env.isConstructor declName || isStructure env declName then
+    return none
+  if ← Meta.isInstance declName then return none
+  let info ← getConstInfo declName
+  let unused ← match info with
+    | .thmInfo val => findUnusedExplicitDataBinders val.type (some val.value)
+    | .defnInfo val => findUnusedExplicitDataBinders val.type (some val.value)
+    | .axiomInfo val => findUnusedExplicitDataBinders val.type none
+    | _ => pure #[]
+  if unused.isEmpty then return none
+  let names := unused.map (fun n => m!"`{n}`") |>.toList
+  return some m!"explicit non-Prop data/type binder(s) never used in body or conclusion: \
+    {MessageData.joinSep names ", "}"
+
+/-- Linter that flags explicit non-`Prop` data or type parameters never used in
+a declaration's body or conclusion (via backward binder liveness), while
+exempting pure `Type u` universe carriers (no dependent instance binders) and
+phantom `Dimension` unit indices of `PhysQty`/`Coord`/`Quantity`. -/
+@[env_linter] public def unusedPhysicsDataBinder : Batteries.Tactic.Lint.Linter where
+  test := checkUnusedPhysicsDataBinder
+  noErrorsFound := "No unused explicit data/type binders found in PhysProof."
+  errorsFound := "UNUSED EXPLICIT DATA/TYPE BINDERS FOUND. Bind physical objects \
+    genuinely into the specification or remove the vacuous parameter."
+
+run_elab withoutModifyingEnv do
+  let unusedData ← withLocalDeclD `x (mkConst ``Nat) fun x =>
+    withLocalDeclD `n (mkConst ``Nat) fun n => do
+      mkLambdaFVars #[x, n] (← mkEqRefl n)
+  let flaggedData ← findUnusedExplicitDataBinders (← inferType unusedData) (some unusedData)
+  unless flaggedData == #[`x] do
+    throwError s!"unusedPhysicsDataBinder missed unused data binder: {flaggedData}"
+  let pureUniv ← withLocalDeclD `α (mkSort 1) fun α =>
+    withLocalDeclD `n (mkConst ``Nat) fun n => do
+      mkLambdaFVars #[α, n] n
+  let flaggedUniv ← findUnusedExplicitDataBinders (← inferType pureUniv) (some pureUniv)
+  unless flaggedUniv.isEmpty do
+    throwError s!"unusedPhysicsDataBinder falsely flagged pure universe carrier: {flaggedUniv}"
+  let unusedGrpTy ← withLocalDeclD `G (mkSort 1) fun G =>
+    withLocalDecl `inst .instImplicit (mkApp (mkConst ``Nonempty [1]) G) fun inst =>
+      withLocalDeclD `n (mkConst ``Nat) fun n => do
+        mkForallFVars #[G, inst, n] (← mkEq n n)
+  let flaggedGrp ← findUnusedExplicitDataBinders unusedGrpTy none
+  unless flaggedGrp == #[`G] do
+    throwError s!"unusedPhysicsDataBinder missed ignored type with instance: {flaggedGrp}"
+
+private def isPosNumLit (e : Expr) : Option Nat :=
+  let e := e.consumeMData
+  if let some n := e.rawNatLit? then some n
+  else if e.isAppOfArity ``OfNat.ofNat 3 then
+    e.getAppArgs[1]!.rawNatLit?
+  else if e.isAppOfArity ``Zero.zero 2 then some 0
+  else none
+
+private def unwrapRatOrNatLit (e : Expr) : Option Nat :=
+  let e := e.consumeMData
+  if let some n := isPosNumLit e then some n
+  else if e.isAppOfArity ``Nat.cast 3 then
+    isPosNumLit e.getAppArgs[2]!
+  else if e.isAppOfArity ``Int.cast 3 then
+    let arg := e.getAppArgs[2]!.consumeMData
+    if arg.isAppOfArity ``OfNat.ofNat 3 then arg.getAppArgs[1]!.rawNatLit?
+    else none
+  else none
+
+private partial def isKnownNonneg (hyps : Array Expr) (e : Expr) : Bool :=
+  let e := e.consumeMData
+  if unwrapRatOrNatLit e |>.isSome then true
+  else if e.isConstOf `Real.pi || e.isAppOfArity `Real.exp 1 || e.isAppOfArity `Real.sqrt 1 ||
+      e.isAppOfArity `abs 3 || e.isAppOfArity `norm 3 || e.isAppOfArity `Norm.norm 3 ||
+      e.isAppOfArity `NNReal.toReal 1 || e.isAppOfArity `ENNReal.toReal 1 ||
+      e.isAppOfArity `Finset.card 2 then true
+  else if e.isAppOfArity ``HPow.hPow 6 then
+    let args := e.getAppArgs
+    match isPosNumLit args[5]! with
+    | some k => k % 2 == 0 || isKnownNonneg hyps args[4]!
+    | none => isKnownNonneg hyps args[4]!
+  else if e.isAppOfArity ``HAdd.hAdd 6 then
+    isKnownNonneg hyps e.getAppArgs[4]! && isKnownNonneg hyps e.getAppArgs[5]!
+  else if e.isAppOfArity ``HMul.hMul 6 then
+    isKnownNonneg hyps e.getAppArgs[4]! && isKnownNonneg hyps e.getAppArgs[5]!
+  else if e.isAppOfArity ``HDiv.hDiv 6 then
+    isKnownNonneg hyps e.getAppArgs[4]! && isKnownNonneg hyps e.getAppArgs[5]!
+  else
+    hyps.any fun h =>
+      let h := h.consumeMData
+      (if h.isAppOfArity ``LE.le 4 then
+        let a := h.getAppArgs
+        (unwrapRatOrNatLit a[2]! == some 0 && a[3]! == e)
+      else if h.isAppOfArity ``LT.lt 4 then
+        let a := h.getAppArgs
+        (unwrapRatOrNatLit a[2]! == some 0 && a[3]! == e)
+      else if h.isAppOfArity ``GE.ge 4 then
+        let a := h.getAppArgs
+        (unwrapRatOrNatLit a[3]! == some 0 && a[2]! == e)
+      else if h.isAppOfArity ``GT.gt 4 then
+        let a := h.getAppArgs
+        (unwrapRatOrNatLit a[3]! == some 0 && a[2]! == e)
+      else false)
+
+private partial def isKnownPos (hyps : Array Expr) (e : Expr) : Bool :=
+  let e := e.consumeMData
+  if (unwrapRatOrNatLit e).any (· > 0) then true
+  else if e.isConstOf `Real.pi || e.isAppOfArity `Real.exp 1 then true
+  else if e.isAppOfArity ``HPow.hPow 6 then
+    isKnownPos hyps e.getAppArgs[4]!
+  else if e.isAppOfArity ``HMul.hMul 6 then
+    isKnownPos hyps e.getAppArgs[4]! && isKnownPos hyps e.getAppArgs[5]!
+  else if e.isAppOfArity ``HDiv.hDiv 6 then
+    isKnownPos hyps e.getAppArgs[4]! && isKnownPos hyps e.getAppArgs[5]!
+  else if e.isAppOfArity ``HAdd.hAdd 6 then
+    (isKnownPos hyps e.getAppArgs[4]! && isKnownNonneg hyps e.getAppArgs[5]!) ||
+    (isKnownNonneg hyps e.getAppArgs[4]! && isKnownPos hyps e.getAppArgs[5]!)
+  else
+    hyps.any fun h =>
+      let h := h.consumeMData
+      if h.isAppOfArity ``LT.lt 4 then
+        let a := h.getAppArgs
+        unwrapRatOrNatLit a[2]! == some 0 && a[3]! == e
+      else if h.isAppOfArity ``GT.gt 4 then
+        let a := h.getAppArgs
+        unwrapRatOrNatLit a[3]! == some 0 && a[2]! == e
+      else if h.isAppOfArity ``Membership.mem 5 then
+        let a := h.getAppArgs
+        a[4]! == e && a[3]!.consumeMData.isAppOfArity `Set.Ioi 2 &&
+          unwrapRatOrNatLit a[3]!.getAppArgs[1]! == some 0
+      else false
+
+private partial def isKnownNonzero (hyps : Array Expr) (e : Expr) : Bool :=
+  let e := e.consumeMData
+  if isKnownPos hyps e then true
+  else if e.isAppOfArity ``Neg.neg 3 then
+    isKnownNonzero hyps e.getAppArgs[2]!
+  else if e.isAppOfArity ``HMul.hMul 6 then
+    isKnownNonzero hyps e.getAppArgs[4]! && isKnownNonzero hyps e.getAppArgs[5]!
+  else if e.isAppOfArity ``HPow.hPow 6 then
+    isKnownNonzero hyps e.getAppArgs[4]!
+  else if e.isAppOfArity ``HDiv.hDiv 6 then
+    isKnownNonzero hyps e.getAppArgs[4]! && isKnownNonzero hyps e.getAppArgs[5]!
+  else
+    hyps.any fun h =>
+      let h := h.consumeMData
+      if h.isAppOfArity ``Ne 3 then
+        let a := h.getAppArgs
+        (a[1]! == e && unwrapRatOrNatLit a[2]! == some 0) ||
+        (a[2]! == e && unwrapRatOrNatLit a[1]! == some 0)
+      else if h.isAppOfArity ``Not 1 then
+        let inner := h.getAppArgs[0]!.consumeMData
+        if let some (_, x, y) := inner.eq? then
+          (x == e && unwrapRatOrNatLit y == some 0) || (y == e && unwrapRatOrNatLit x == some 0)
+        else false
+      else if h.isAppOfArity ``LT.lt 4 then
+        let a := h.getAppArgs
+        (a[2]! == e && unwrapRatOrNatLit a[3]! == some 0)
+      else if h.isAppOfArity ``GT.gt 4 then
+        let a := h.getAppArgs
+        (a[3]! == e && unwrapRatOrNatLit a[2]! == some 0)
+      else false
+
+private def isNatSubGuarded (hyps : Array Expr) (a b : Expr) : Bool :=
+  let a := a.consumeMData
+  let b := b.consumeMData
+  if a == b || unwrapRatOrNatLit b == some 0 then true
+  else if let (some na, some nb) := (isPosNumLit a, isPosNumLit b) then nb ≤ na
+  else if a.isAppOfArity ``Nat.succ 1 && a.getAppArgs[0]! == b then true
+  else if a.isAppOfArity ``HAdd.hAdd 6 &&
+      (a.getAppArgs[4]! == b || a.getAppArgs[5]! == b) then true
+  else
+    hyps.any fun h =>
+      let h := h.consumeMData
+      if h.isAppOfArity ``LE.le 4 then
+        let args := h.getAppArgs
+        (args[2]! == b && args[3]! == a)
+      else if h.isAppOfArity ``LT.lt 4 then
+        let args := h.getAppArgs
+        (args[2]! == b && args[3]! == a)
+      else if h.isAppOfArity ``GE.ge 4 then
+        let args := h.getAppArgs
+        (args[3]! == b && args[2]! == a)
+      else if h.isAppOfArity ``GT.gt 4 then
+        let args := h.getAppArgs
+        (args[3]! == b && args[2]! == a)
+      else if let some (_, lhs, rhs) := h.eq? then
+        (lhs == a && rhs.isAppOfArity ``HAdd.hAdd 6 &&
+          (rhs.getAppArgs[4]! == b || rhs.getAppArgs[5]! == b)) ||
+        (rhs == a && lhs.isAppOfArity ``HAdd.hAdd 6 &&
+          (lhs.getAppArgs[4]! == b || lhs.getAppArgs[5]! == b))
+      else false
+
+private partial def collectHypConjuncts (h : Expr) : Array Expr :=
+  let h := h.consumeMData
+  if let some (p, q) := h.app2? ``And then
+    collectHypConjuncts p ++ collectHypConjuncts q
+  else #[h]
+
+private partial def scanSpecPartialJunk (hyps : Array Expr) (e : Expr) (acc : Array String) :
+    MetaM (Array String) := do
+  let e := e.consumeMData
+  match e with
+  | .forallE bn ty body bi =>
+    withLocalDecl bn bi ty fun fvar => do
+      let hyps' := if (← isProp ty) then hyps ++ collectHypConjuncts ty else hyps
+      let acc ← scanSpecPartialJunk hyps ty acc
+      scanSpecPartialJunk hyps' (body.instantiate1 fvar) acc
+  | .lam bn ty body bi =>
+    withLocalDecl bn bi ty fun fvar => do
+      let acc ← scanSpecPartialJunk hyps ty acc
+      scanSpecPartialJunk hyps (body.instantiate1 fvar) acc
+  | .letE bn ty val body nonDep =>
+    withLetDecl bn ty val (nondep := nonDep) fun fvar => do
+      let acc ← scanSpecPartialJunk hyps ty acc
+      let acc ← scanSpecPartialJunk hyps val acc
+      let hyps' := if (← isProp ty) then hyps ++ collectHypConjuncts ty else hyps
+      scanSpecPartialJunk hyps' (body.instantiate1 fvar) acc
+  | .app .. =>
+    if let some (p, q) := e.app2? ``And then
+      let acc ← scanSpecPartialJunk hyps p acc
+      return ← scanSpecPartialJunk (hyps ++ collectHypConjuncts p) q acc
+    if e.isAppOfArity ``Exists 2 then
+      let pred := e.getAppArgs[1]!
+      if pred.isLambda then
+        return ← lambdaTelescope pred fun _ys body =>
+          scanSpecPartialJunk hyps body acc
+    if e.isAppOfArity ``dite 5 then
+      let args := e.getAppArgs
+      let cond := args[1]!
+      let acc ← scanSpecPartialJunk hyps cond acc
+      let acc ← if args[3]!.isLambda then
+          lambdaTelescope args[3]! fun _ b =>
+            scanSpecPartialJunk (hyps ++ collectHypConjuncts cond) b acc
+        else
+          scanSpecPartialJunk (hyps ++ collectHypConjuncts cond) args[3]! acc
+      let notCond := mkApp (mkConst ``Not) cond
+      return ← if args[4]!.isLambda then
+          lambdaTelescope args[4]! fun _ b =>
+            scanSpecPartialJunk (hyps.push notCond) b acc
+        else
+          scanSpecPartialJunk (hyps.push notCond) args[4]! acc
+    let mut acc := acc
+    if e.isAppOfArity `Real.log 1 then
+      let x := e.getAppArgs[0]!.consumeMData
+      if !isKnownPos hyps x then
+        acc := acc.push "Real.log"
+    else if e.isAppOfArity `Real.sqrt 1 then
+      let x := e.getAppArgs[0]!.consumeMData
+      if !isKnownNonneg hyps x then
+        acc := acc.push "Real.sqrt"
+    else if e.isAppOfArity ``HDiv.hDiv 6 then
+      let args := e.getAppArgs
+      let ty := args[0]!.consumeMData
+      if ty.isConstOf `Real || ty.isConstOf ``Rat || ty.isConstOf `Complex then
+        if !isKnownNonzero hyps args[5]!.consumeMData then
+          acc := acc.push "div"
+    else if e.isAppOfArity ``Div.div 3 then
+      let args := e.getAppArgs
+      let ty := args[0]!.consumeMData
+      if ty.isConstOf `Real || ty.isConstOf ``Rat || ty.isConstOf `Complex then
+        if !isKnownNonzero hyps args[2]!.consumeMData then
+          acc := acc.push "div"
+    else if e.isAppOfArity ``Nat.sub 2 then
+      let args := e.getAppArgs
+      if !isNatSubGuarded hyps args[0]!.consumeMData args[1]!.consumeMData then
+        acc := acc.push "Nat.sub"
+    else if e.isAppOfArity ``HSub.hSub 6 then
+      let args := e.getAppArgs
+      if args[0]!.consumeMData.isConstOf ``Nat then
+        if !isNatSubGuarded hyps args[4]!.consumeMData args[5]!.consumeMData then
+          acc := acc.push "Nat.sub"
+    for a in e.getAppArgs do
+      acc ← scanSpecPartialJunk hyps a acc
+    return acc
+  | .proj _ _ s => scanSpecPartialJunk hyps s acc
+  | _ => return acc
+
+private partial def withOuterHypsAndConcl {α : Type} (ty : Expr) (hyps : Array Expr)
+    (k : Array Expr → Expr → MetaM α) : MetaM α := do
+  forallTelescope ty fun xs concl => do
+    let mut hs := hyps
+    for x in xs do
+      let d ← x.fvarId!.getDecl
+      if ← isProp d.type then
+        hs := hs ++ collectHypConjuncts d.type
+    let conclRed ← withReducible (whnf concl)
+    if conclRed.isForall then
+      withOuterHypsAndConcl conclRed hs k
+    else
+      k hs concl
+
+private def exprMentionsPartialOp (e : Expr) : Bool :=
+  e.getUsedConstants.any fun c =>
+    c == `Real.log || c == `Real.sqrt ||
+    c == ``HDiv.hDiv || c == ``Div.div ||
+    c == ``Nat.sub || c == ``HSub.hSub
+
+private def checkPartialDomainJunk (declName : Name) : MetaM (Option MessageData) := do
+  let env ← getEnv
+  unless isPhysProofDecl env declName do return none
+  if ← Batteries.Tactic.Lint.isAutoDecl declName then return none
+  if PhysProof.ProjectScope.isCompilerInternalAux env declName then return none
+  if env.isProjectionFn declName || env.isConstructor declName || isStructure env declName then
+    return none
+  if ← Meta.isInstance declName then return none
+  let info ← getConstInfo declName
+  let hits ← match info with
+    | .thmInfo val =>
+      if !exprMentionsPartialOp val.type then pure #[]
+      else withOuterHypsAndConcl val.type #[] fun hs concl =>
+        scanSpecPartialJunk hs concl #[]
+    | .axiomInfo val =>
+      if !exprMentionsPartialOp val.type then pure #[]
+      else withOuterHypsAndConcl val.type #[] fun hs concl =>
+        scanSpecPartialJunk hs concl #[]
+    | .defnInfo val =>
+      if !exprMentionsPartialOp val.value then pure #[]
+      else
+        let returnsProp ← forallTelescopeReducing val.type fun _ ty => do
+          pure (← withReducible (whnf ty)).isProp
+        if returnsProp then
+          lambdaTelescope val.value fun xs body => do
+            let mut hs : Array Expr := #[]
+            for x in xs do
+              let d ← x.fvarId!.getDecl
+              if ← isProp d.type then
+                hs := hs ++ collectHypConjuncts d.type
+            scanSpecPartialJunk hs body #[]
+        else
+          pure #[]
+    | _ => pure #[]
+  if hits.isEmpty then return none
+  let uniq := hits.toList.eraseDups
+  let names := uniq.map (fun s => m!"`{s}`")
+  return some m!"spec contains unguarded partial op(s): {MessageData.joinSep names ", "}"
+
+/-- Spec-scoped linter flagging unguarded Mathlib totalized partial operations
+(`Real.log`, `/`, `Real.sqrt`, `Nat.sub`) in theorem/axiom conclusions and
+`Prop` specification definitions (never guarded proof bodies). -/
+@[env_linter] public def partialDomainJunk : Batteries.Tactic.Lint.Linter where
+  test := checkPartialDomainJunk
+  noErrorsFound := "No unguarded partial operations found in PhysProof specs."
+  errorsFound := "UNGUARDED PARTIAL OPS IN SPECS FOUND. Guard `Real.log`, `/`, \
+    `Real.sqrt`, and `Nat.sub` in theorem conclusions and `Prop` specs, or \
+    rewrite subtraction additively."
+
+run_elab withoutModifyingEnv do
+  let realTy := mkConst `Real
+  withLocalDeclD `x realTy fun x => do
+    let logX := mkApp (mkConst `Real.log) x
+    let badLog ← scanSpecPartialJunk #[] logX #[]
+    unless badLog.contains "Real.log" do
+      throwError s!"partialDomainJunk missed unguarded Real.log: {badLog}"
+    let posX := mkApp4 (mkConst ``LT.lt [0]) realTy (mkConst `Real.instLT) (mkNatLit 0) x
+    let goodLog ← scanSpecPartialJunk #[posX] logX #[]
+    unless goodLog.isEmpty do
+      throwError s!"partialDomainJunk falsely flagged guarded Real.log: {goodLog}"
+  let badSubTy ← Lean.Elab.Term.elabType (← `(∀ a b : Nat, a - b = 0))
+  let h3 ← withOuterHypsAndConcl badSubTy #[] fun hs3 c3 => scanSpecPartialJunk hs3 c3 #[]
+  unless h3.contains "Nat.sub" do
+    throwError s!"partialDomainJunk missed unguarded Nat.sub: {h3}"
+  let goodSubTy ← Lean.Elab.Term.elabType (← `(∀ a b : Nat, b ≤ a → a - b = 0))
+  let h4 ← withOuterHypsAndConcl goodSubTy #[] fun hs4 c4 => scanSpecPartialJunk hs4 c4 #[]
+  unless h4.isEmpty do
+    throwError s!"partialDomainJunk falsely flagged guarded Nat.sub: {h4}"
+
+private def partialDomainJunkCeiling : Nat := 3389
+private def partialDomainJunkNoTPCeiling : Nat := 2892
+private def partialDomainJunkNatSubCeiling : Nat := 324
+private def partialDomainJunkDivCeiling : Nat := 2230
+private def partialDomainJunkSqrtCeiling : Nat := 248
+private def partialDomainJunkLogCeiling : Nat := 793
+
+private def checkPartialDomainJunkRatchet : MetaM Unit := do
+  let env ← getEnv
+  let mut total : Nat := 0
+  let mut totalNoTP : Nat := 0
+  let mut natSubCnt : Nat := 0
+  let mut divCnt : Nat := 0
+  let mut sqrtCnt : Nat := 0
+  let mut logCnt : Nat := 0
+  for idx in [:env.header.moduleNames.size] do
+    let modName := env.header.moduleNames[idx]!
+    if modName.getRoot == `PhysProof then
+      let isTP := (`ThirdParty ∈ modName.components)
+      let mdata := env.header.moduleData[idx]!
+      for ci in mdata.constants do
+        let declName := ci.name
+        if ← Batteries.Tactic.Lint.isAutoDecl declName then continue
+        if PhysProof.ProjectScope.isCompilerInternalAux env declName then continue
+        if env.isProjectionFn declName || env.isConstructor declName || isStructure env declName then
+          continue
+        if ← Meta.isInstance declName then continue
+        let hits ← match ci with
+          | .thmInfo val =>
+            if !exprMentionsPartialOp val.type then pure #[]
+            else withOuterHypsAndConcl val.type #[] fun hs concl =>
+              scanSpecPartialJunk hs concl #[]
+          | .axiomInfo val =>
+            if !exprMentionsPartialOp val.type then pure #[]
+            else withOuterHypsAndConcl val.type #[] fun hs concl =>
+              scanSpecPartialJunk hs concl #[]
+          | .defnInfo val =>
+            if !exprMentionsPartialOp val.value then pure #[]
+            else
+              let returnsProp ← forallTelescopeReducing val.type fun _ ty => do
+                pure (← withReducible (whnf ty)).isProp
+              if returnsProp then
+                lambdaTelescope val.value fun xs body => do
+                  let mut hs : Array Expr := #[]
+                  for x in xs do
+                    let d ← x.fvarId!.getDecl
+                    if ← isProp d.type then
+                      hs := hs ++ collectHypConjuncts d.type
+                  scanSpecPartialJunk hs body #[]
+              else
+                pure #[]
+          | _ => pure #[]
+        if !hits.isEmpty then
+          total := total + 1
+          if !isTP then totalNoTP := totalNoTP + 1
+          let uniq := hits.toList.eraseDups
+          if uniq.contains "Nat.sub" then natSubCnt := natSubCnt + 1
+          if uniq.contains "div" then divCnt := divCnt + 1
+          if uniq.contains "Real.sqrt" then sqrtCnt := sqrtCnt + 1
+          if uniq.contains "Real.log" then logCnt := logCnt + 1
+  if total > partialDomainJunkCeiling || totalNoTP > partialDomainJunkNoTPCeiling ||
+      natSubCnt > partialDomainJunkNatSubCeiling || divCnt > partialDomainJunkDivCeiling ||
+      sqrtCnt > partialDomainJunkSqrtCeiling || logCnt > partialDomainJunkLogCeiling then
+    throwError s!"#ratchet_partial_domain_junk exceeded ceiling: total={total} (≤{partialDomainJunkCeiling}), \
+      noTP={totalNoTP} (≤{partialDomainJunkNoTPCeiling}), Nat.sub={natSubCnt} (≤{partialDomainJunkNatSubCeiling}), \
+      div={divCnt} (≤{partialDomainJunkDivCeiling}), Real.sqrt={sqrtCnt} (≤{partialDomainJunkSqrtCeiling}), \
+      Real.log={logCnt} (≤{partialDomainJunkLogCeiling})"
+  logInfo m!"partialDomainJunk: total={total} noTP={totalNoTP} Nat.sub={natSubCnt} div={divCnt} Real.sqrt={sqrtCnt} Real.log={logCnt}"
+
+elab "#ratchet_partial_domain_junk" : command =>
+  Elab.Command.liftTermElabM checkPartialDomainJunkRatchet
+
+private def globalUserSimpAllCeiling : Nat := 3912
+private def globalUserSimpNoTPCeiling : Nat := 1380
+private def globalSimpAllCeiling : Nat := 6014
+private def scopedSimpFloor : Nat := 0
+private def globalMathlibInstAllCeiling : Nat := 602
+private def globalMathlibInstNoTPCeiling : Nat := 368
+
+private def checkSimpAndMathlibInstRatchet : MetaM Unit := do
+  let env ← getEnv
+  let mut globalSimpAll : Nat := 0
+  let mut globalUserSimpAll : Nat := 0
+  let mut globalUserSimpNoTP : Nat := 0
+  let mut scopedSimp : Nat := 0
+  for idx in [:env.header.moduleNames.size] do
+    let modName := env.header.moduleNames[idx]!
+    if modName.getRoot == `PhysProof then
+      let isTP := (`ThirdParty ∈ modName.components)
+      let entries := Lean.Meta.simpExtension.ext.getModuleEntries env idx
+      for e in entries do
+        match e with
+        | .global (.thm t) =>
+          globalSimpAll := globalSimpAll + 1
+          let isUser := match t.origin with
+            | .decl dn _ _ =>
+              !(PhysProof.ProjectScope.isCompilerInternalAux env dn) && !(dn.toString.contains "._")
+            | _ => false
+          if isUser then
+            globalUserSimpAll := globalUserSimpAll + 1
+            if !isTP then globalUserSimpNoTP := globalUserSimpNoTP + 1
+        | .scoped _ (.thm _) =>
+          scopedSimp := scopedSimp + 1
+        | _ => pure ()
+  let mut mathlibAll : Nat := 0
+  let mut mathlibNoTP : Nat := 0
+  let mut scopedInst : Nat := 0
+  for idx in [:env.header.moduleNames.size] do
+    let modName := env.header.moduleNames[idx]!
+    if modName.getRoot == `PhysProof then
+      let isTP := (`ThirdParty ∈ modName.components)
+      let entries := Lean.Meta.instanceExtension.ext.getModuleEntries env idx
+      for e in entries do
+        match e with
+        | .scoped _ _ => scopedInst := scopedInst + 1
+        | .global ie =>
+          let some instName := ie.globalName? | continue
+          let some ci := env.find? instName | continue
+          if PhysProof.ProjectScope.isCompilerInternalAux env instName then continue
+          if (env.getProjectionFnInfo? instName).isSome then continue
+          let head := Id.run do
+            let mut t := ci.type.consumeMData
+            while t.isForall do
+              t := t.bindingBody!.consumeMData
+            t.getAppFn.constName?.getD Name.anonymous
+          let headRoot := match env.getModuleIdxFor? head with
+            | some hidx =>
+              (env.header.moduleNames[hidx.toNat]?.map (fun m => m.getRoot.toString)).getD "local"
+            | none => "local"
+          if headRoot == "Mathlib" then
+            mathlibAll := mathlibAll + 1
+            if !isTP then mathlibNoTP := mathlibNoTP + 1
+  if globalUserSimpAll > globalUserSimpAllCeiling ||
+      globalUserSimpNoTP > globalUserSimpNoTPCeiling ||
+      globalSimpAll > globalSimpAllCeiling ||
+      scopedSimp < scopedSimpFloor ||
+      mathlibAll > globalMathlibInstAllCeiling ||
+      mathlibNoTP > globalMathlibInstNoTPCeiling then
+    throwError s!"#ratchet_simp_and_mathlib_instances exceeded ceiling: \
+      userSimpAll={globalUserSimpAll} (≤{globalUserSimpAllCeiling}), \
+      userSimpNoTP={globalUserSimpNoTP} (≤{globalUserSimpNoTPCeiling}), \
+      simpAll={globalSimpAll} (≤{globalSimpAllCeiling}), \
+      mathlibInstAll={mathlibAll} (≤{globalMathlibInstAllCeiling}), \
+      mathlibInstNoTP={mathlibNoTP} (≤{globalMathlibInstNoTPCeiling})"
+  logInfo m!"simp_and_instances: userSimpAll={globalUserSimpAll} userSimpNoTP={globalUserSimpNoTP} simpAll={globalSimpAll} scopedSimp={scopedSimp} mathlibInstAll={mathlibAll} mathlibInstNoTP={mathlibNoTP} scopedInst={scopedInst}"
+
+elab "#ratchet_simp_and_mathlib_instances" : command =>
+  Elab.Command.liftTermElabM checkSimpAndMathlibInstRatchet
 
 end PhysProof.Linter
 

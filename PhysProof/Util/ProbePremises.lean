@@ -415,6 +415,18 @@ elab "#probe_headline_premises" : command => do
   logInfo (MessageData.joinSep lines.toList "\n")
 
 open PhysProof.ProbePremises in
+elab "assert_headline_premises_witnessed" : command => do
+  let entries := PhysProof.HeadlineScope.allEntries (← getEnv)
+  let mut failures : Array MessageData := #[]
+  for e in entries do
+    let rep ← liftTermElabM <| probeDeclarationPremises e.declName
+    if !rep.unwitnessedTypes.isEmpty then
+      failures := failures.push m!"{rep.declName}: unwitnessed {rep.unwitnessedTypes.toList}"
+  unless failures.isEmpty do
+    throwError "assert_headline_premises_witnessed failed:\n  \
+      {MessageData.joinSep failures.toList "\n  "}"
+
+open PhysProof.ProbePremises in
 elab "#probe_premises_json" : command => do
   let env ← getEnv
   let ws := allWitnesses env

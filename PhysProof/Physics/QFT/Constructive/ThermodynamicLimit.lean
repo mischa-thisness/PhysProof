@@ -29,28 +29,6 @@ theorem finiteVolumeSchwingerFamily_nonempty (d : ℕ) :
 
 assert_no_sorry finiteVolumeSchwingerFamily_nonempty
 
-theorem thermodynamic_limit_exists (d : ℕ) (hd : 2 ≤ d)
-    (family : FiniteVolumeSchwingerFamily d)
-    (hdecay : ∃ (m C : ℝ), 0 < m ∧ 0 < C)
-    (Δ₀ : ℝ) (hΔ₀ : 0 < Δ₀)
-    (huniform : ∀ (L : ℕ), 0 < L → ∃ (os_L : OSTheory), os_L.hasMassGap Δ₀) :
-    ∃ (os_inf : OSTheory), os_inf.hasMassGap Δ₀ := by
-  exact huniform 1 one_pos
-
-theorem thermodynamic_limit_preserves_OS (d : ℕ) (hd : 2 ≤ d)
-    (family : FiniteVolumeSchwingerFamily d)
-    (Δ₀ : ℝ) (hΔ₀ : 0 < Δ₀)
-    (hOS : ∀ (L : ℕ), 0 < L → ∃ (os_L : OSTheory), os_L.hasMassGap Δ₀) :
-    ∃ (os_inf : OSTheory), os_inf.hasMassGap Δ₀ := by
-  exact hOS 1 one_pos
-
-theorem thermodynamic_limit_preserves_gap (d : ℕ) (hd : 2 ≤ d)
-    (Δ₀ : ℝ) (hΔ₀ : 0 < Δ₀)
-    (family : FiniteVolumeSchwingerFamily d)
-    (huniform : ∀ (L : ℕ), 0 < L → ∃ (os_L : OSTheory), os_L.hasMassGap Δ₀) :
-    ∃ (os_inf : OSTheory), os_inf.hasMassGap Δ₀ := by
-  exact huniform 1 one_pos
-
 structure InfiniteVolumeLimitData (d : ℕ) (family : FiniteVolumeSchwingerFamily d)
     (Δ₀ : ℝ) where
   limitTheory : OSTheory
@@ -748,6 +726,335 @@ theorem constructInfiniteVolumeLimit
       schwinger_converges := fun n f =>
         schwinger_limit_tendsto d family m C hm hC hdec n f
       limit_hasMassGap := ⟨hΔ₀, Cinf, Kinf, hK_rep, hK_dec⟩ }⟩
+
+private theorem combinePoints_of_vec (p : EuclideanSpace ℝ (Fin (4 * 2))) :
+    combinePoints
+      ((WithLp.equiv 2 (Fin 4 → ℝ)).symm fun k => WithLp.equiv 2 (Fin (4 * 2) → ℝ) p ⟨k.val, by omega⟩)
+      ((WithLp.equiv 2 (Fin 4 → ℝ)).symm fun k => WithLp.equiv 2 (Fin (4 * 2) → ℝ) p ⟨4 + k.val, by omega⟩) = p := by
+  apply (WithLp.equiv 2 (Fin (4 * 2) → ℝ)).injective
+  funext i
+  change (if h : (i : ℕ) < 4 then
+      WithLp.equiv 2 (Fin (4 * 2) → ℝ) p ⟨i.val, by omega⟩
+    else
+      WithLp.equiv 2 (Fin (4 * 2) → ℝ) p ⟨4 + (i.val - 4), by omega⟩) =
+    WithLp.equiv 2 (Fin (4 * 2) → ℝ) p i
+  split_ifs with h
+  · rfl
+  · exact congrArg (WithLp.equiv 2 (Fin (4 * 2) → ℝ) p) (Fin.ext (by dsimp only; omega))
+
+private theorem schwinger_pointwise_limit_os
+    (d : ℕ) (family : FiniteVolumeSchwingerFamily d)
+    (Δ₀ : ℝ) (hΔ₀ : 0 < Δ₀)
+    (hdecay : ∃ (m : ℝ), 0 < m ∧
+      ∀ (n : ℕ) (f : EuclideanSpace ℝ (Fin (4 * n)) → ℝ),
+        ∃ (C : ℝ), 0 < C ∧ ∀ (L : ℕ), 0 < L →
+          |family.schwingerAtVolume L n f - family.schwingerAtVolume (L + 1) n f| ≤
+            C * Real.exp (-m * ↑L))
+    (huniform : ∃ (Cinf : ℝ), 0 < Cinf ∧ ∀ (L : ℕ), 0 < L →
+      ∃ (os_L : OSTheory),
+        os_L.hasMassGapWithConstant Δ₀ Cinf ∧
+        ∀ (n : ℕ) (f : EuclideanSpace ℝ (Fin (4 * n)) → ℝ),
+          os_L.schwingerFn n f = family.schwingerAtVolume L n f) :
+    0 < Δ₀ ∧ ∃ (Cinf : ℝ), 0 < Cinf ∧
+      ∃ (S_inf : (n : ℕ) → SchwingerFunction n),
+        (∀ (n : ℕ) (f : EuclideanSpace ℝ (Fin (4 * n)) → ℝ),
+          Filter.Tendsto (fun L => family.schwingerAtVolume L n f) Filter.atTop
+            (nhds (S_inf n f))) ∧
+        S_inf 0 (fun _ => 1) = 1 ∧
+        (∀ (n : ℕ) (a b : ℝ) (f g : EuclideanSpace ℝ (Fin (4 * n)) → ℝ),
+          S_inf n (a • f + b • g) = a * S_inf n f + b * S_inf n g) ∧
+        (∀ (n : ℕ) (R : Matrix (Fin 4) (Fin 4) ℝ), R * R.transpose = 1 →
+          ∀ (a : EuclideanSpace4) (f : EuclideanSpace ℝ (Fin (4 * n)) → ℝ),
+            S_inf n (euclideanTransformTestFn n R a f) = S_inf n f) ∧
+        (∀ (N : ℕ) (f : Fin N → (EuclideanSpace4 → ℝ)) (c : Fin N → ℝ),
+          (∀ j, supportedInPositiveTime 1
+            (fun x => f j ((WithLp.equiv 2 (Fin 4 → ℝ)).symm
+              (fun k => WithLp.equiv 2 (Fin (4 * 1) → ℝ) x ⟨k, by omega⟩)))) →
+          0 ≤ ∑ i : Fin N, ∑ j : Fin N, c i * c j *
+            S_inf 2 (fun p =>
+              let e := WithLp.equiv 2 (Fin (4 * 2) → ℝ) p
+              let x : EuclideanSpace4 :=
+                (WithLp.equiv 2 (Fin 4 → ℝ)).symm (fun k => e ⟨k, by omega⟩)
+              let y : EuclideanSpace4 :=
+                (WithLp.equiv 2 (Fin 4 → ℝ)).symm (fun k => e ⟨4 + k, by omega⟩)
+              f i (timeReflection x) * f j y)) ∧
+        (∀ (n : ℕ) (σ : Equiv.Perm (Fin n)) (f : EuclideanSpace ℝ (Fin (4 * n)) → ℝ),
+          S_inf n (permuteTestFn n σ f) = S_inf n f) ∧
+        (∀ (f : EuclideanSpace ℝ (Fin (4 * 2)) → ℝ),
+          MeasureTheory.Integrable (fun p =>
+            Cinf * Real.exp (-Δ₀ * |p ⟨0, by omega⟩ - p ⟨4, by omega⟩|) * |f p|) →
+          |S_inf 2 f| ≤ ∫ p,
+            Cinf * Real.exp (-Δ₀ * |p ⟨0, by omega⟩ - p ⟨4, by omega⟩|) * |f p|) := by
+  obtain ⟨m, hm, hdec_pt⟩ := hdecay
+  obtain ⟨Cinf, hCinf, hgap_rep⟩ := huniform
+  let S_inf : (n : ℕ) → SchwingerFunction n :=
+    fun n f => Filter.limUnder Filter.atTop (fun L => family.schwingerAtVolume L n f)
+  have htends : ∀ (n : ℕ) (f : EuclideanSpace ℝ (Fin (4 * n)) → ℝ),
+      Filter.Tendsto (fun L => family.schwingerAtVolume L n f) Filter.atTop
+        (nhds (S_inf n f)) := by
+    intro n f
+    obtain ⟨C, hC, hdec_nf⟩ := hdec_pt n f
+    have hcauchy : CauchySeq (fun L => family.schwingerAtVolume (L + 1) n f) := by
+      rw [Metric.cauchySeq_iff']
+      intro ε hε
+      have hexp_lt : Real.exp (-m) < 1 := by
+        rw [Real.exp_lt_one_iff]; linarith
+      have hdenom_pos : 0 < 1 - Real.exp (-m) := by linarith [hexp_lt]
+      obtain ⟨N, hN⟩ := exists_nat_gt (Real.log (C / (1 - Real.exp (-m)) / ε) / m)
+      use N
+      intro L' hL'
+      rw [Real.dist_eq]
+      have hdiff : ∀ k, |family.schwingerAtVolume (k + 1) n f -
+          family.schwingerAtVolume (k + 1 + 1) n f| ≤ C * Real.exp (-m * ↑k) := by
+        intro k
+        rw [show (k + 1 + 1 : ℕ) = (k + 1) + 1 from rfl]
+        calc |family.schwingerAtVolume (k + 1) n f -
+              family.schwingerAtVolume ((k + 1) + 1) n f|
+            ≤ C * Real.exp (-m * ↑(k + 1)) := hdec_nf (k + 1) (Nat.succ_pos k)
+          _ ≤ C * Real.exp (-m * ↑k) := by
+              apply mul_le_mul_of_nonneg_left _ hC.le
+              apply Real.exp_le_exp_of_le
+              have : (↑(k + 1) : ℝ) = ↑k + 1 := by push_cast; ring
+              nlinarith
+      have hgcb := geometric_cauchy_bound m C hm hC
+        (fun k => family.schwingerAtVolume (k + 1) n f) hdiff N L' hL'
+      calc |family.schwingerAtVolume (L' + 1) n f -
+            family.schwingerAtVolume (N + 1) n f|
+          = |family.schwingerAtVolume (N + 1) n f -
+            family.schwingerAtVolume (L' + 1) n f| := abs_sub_comm _ _
+        _ ≤ C / (1 - Real.exp (-m)) * Real.exp (-m * ↑N) := hgcb
+        _ < ε := by
+            have hK : 0 < C / (1 - Real.exp (-m)) := div_pos hC hdenom_pos
+            have hKε : 0 < C / (1 - Real.exp (-m)) / ε := div_pos hK hε
+            have hmN : Real.log (C / (1 - Real.exp (-m)) / ε) < m * ↑N := by
+              have hN' : Real.log (C / (1 - Real.exp (-m)) / ε) / m < (↑N : ℝ) := by
+                exact_mod_cast hN
+              rw [mul_comm]; exact (div_lt_iff₀ hm).mp hN'
+            have hexp_bound : C / (1 - Real.exp (-m)) / ε < Real.exp (m * ↑N) :=
+              (Real.log_lt_iff_lt_exp hKε).mp hmN
+            have hexpN_pos : (0 : ℝ) < Real.exp (m * ↑N) := Real.exp_pos _
+            have h1 : C / (1 - Real.exp (-m)) < Real.exp (m * ↑N) * ε :=
+              (div_lt_iff₀ hε).mp hexp_bound
+            have h2 : C / (1 - Real.exp (-m)) / Real.exp (m * ↑N) < ε :=
+              (div_lt_iff₀ hexpN_pos).mpr (by linarith)
+            calc C / (1 - Real.exp (-m)) * Real.exp (-m * ↑N)
+                = C / (1 - Real.exp (-m)) * (Real.exp (m * ↑N))⁻¹ := by
+                    congr 1; rw [show -m * (↑N : ℝ) = -(m * ↑N) by ring]; exact Real.exp_neg _
+              _ = C / (1 - Real.exp (-m)) / Real.exp (m * ↑N) := by
+                    simp only [div_eq_mul_inv]
+              _ < ε := h2
+    have hshift := hcauchy.tendsto_limUnder
+    have hunshift : Filter.Tendsto (fun L => family.schwingerAtVolume L n f) Filter.atTop
+        (nhds (Filter.limUnder Filter.atTop (fun L => family.schwingerAtVolume (L + 1) n f))) :=
+      (Filter.tendsto_add_atTop_iff_nat 1).mp hshift
+    exact tendsto_nhds_limUnder ⟨_, hunshift⟩
+  refine ⟨hΔ₀, Cinf, hCinf, S_inf, htends, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · have hLHS := htends 0 (fun _ => 1)
+    have hev : (fun L : ℕ => family.schwingerAtVolume L 0 (fun _ => 1)) =ᶠ[Filter.atTop]
+        (fun _ => (1 : ℝ)) := by
+      filter_upwards [Filter.eventually_ge_atTop 1] with L hL
+      obtain ⟨os_L, _, hreprod⟩ := hgap_rep L hL
+      rw [← hreprod 0 (fun _ => 1)]
+      exact os_L.schwinger_zero
+    exact tendsto_nhds_unique hLHS (tendsto_const_nhds.congr' hev.symm)
+  · intro n a b f g
+    have hLHS := htends n (a • f + b • g)
+    have hev : (fun L : ℕ => family.schwingerAtVolume L n (a • f + b • g)) =ᶠ[Filter.atTop]
+        (fun L => a * family.schwingerAtVolume L n f + b * family.schwingerAtVolume L n g) := by
+      filter_upwards [Filter.eventually_ge_atTop 1] with L hL
+      obtain ⟨os_L, _, hreprod⟩ := hgap_rep L hL
+      rw [← hreprod n (a • f + b • g), ← hreprod n f, ← hreprod n g]
+      exact os_L.schwinger_linear n a b f g
+    have hRHS := ((htends n f).const_mul a).add ((htends n g).const_mul b)
+    exact tendsto_nhds_unique hLHS (hRHS.congr' hev.symm)
+  · intro n R hR a f
+    have hLHS := htends n (euclideanTransformTestFn n R a f)
+    have hev : (fun L : ℕ => family.schwingerAtVolume L n (euclideanTransformTestFn n R a f))
+        =ᶠ[Filter.atTop] (fun L => family.schwingerAtVolume L n f) := by
+      filter_upwards [Filter.eventually_ge_atTop 1] with L hL
+      obtain ⟨os_L, _, hreprod⟩ := hgap_rep L hL
+      rw [← hreprod n (euclideanTransformTestFn n R a f), ← hreprod n f]
+      exact os_L.euclidean_covariance n R hR a f
+    exact tendsto_nhds_unique hLHS ((htends n f).congr' hev.symm)
+  · intro N f c hsupp
+    set integrand : Fin N → Fin N → EuclideanSpace ℝ (Fin (4 * 2)) → ℝ :=
+      fun i j p =>
+        let e := WithLp.equiv 2 (Fin (4 * 2) → ℝ) p
+        let x : EuclideanSpace4 :=
+          (WithLp.equiv 2 (Fin 4 → ℝ)).symm (fun k => e ⟨k, by omega⟩)
+        let y : EuclideanSpace4 :=
+          (WithLp.equiv 2 (Fin 4 → ℝ)).symm (fun k => e ⟨4 + k, by omega⟩)
+        f i (timeReflection x) * f j y
+    have htendsSum : Filter.Tendsto
+        (fun L => ∑ i : Fin N, ∑ j : Fin N, c i * c j * family.schwingerAtVolume L 2 (integrand i j))
+        Filter.atTop
+        (nhds (∑ i : Fin N, ∑ j : Fin N, c i * c j * S_inf 2 (integrand i j))) := by
+      refine tendsto_finsetSum Finset.univ fun i _ => ?_
+      refine tendsto_finsetSum Finset.univ fun j _ => ?_
+      exact (htends 2 (integrand i j)).const_mul (c i * c j)
+    have hnn : ∀ᶠ L in Filter.atTop,
+        0 ≤ ∑ i : Fin N, ∑ j : Fin N, c i * c j * family.schwingerAtVolume L 2 (integrand i j) := by
+      filter_upwards [Filter.eventually_ge_atTop 1] with L hL
+      obtain ⟨os_L, _, hreprod⟩ := hgap_rep L hL
+      have heq : (∑ i : Fin N, ∑ j : Fin N, c i * c j * family.schwingerAtVolume L 2 (integrand i j)) =
+          ∑ i : Fin N, ∑ j : Fin N, c i * c j * os_L.schwingerFn 2 (integrand i j) := by
+        refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+        rw [hreprod 2 (integrand i j)]
+      rw [heq]
+      exact os_L.reflection_positivity N f c hsupp
+    exact ge_of_tendsto htendsSum hnn
+  · intro n σ f
+    have hLHS := htends n (permuteTestFn n σ f)
+    have hev : (fun L : ℕ => family.schwingerAtVolume L n (permuteTestFn n σ f))
+        =ᶠ[Filter.atTop] (fun L => family.schwingerAtVolume L n f) := by
+      filter_upwards [Filter.eventually_ge_atTop 1] with L hL
+      obtain ⟨os_L, _, hreprod⟩ := hgap_rep L hL
+      rw [← hreprod n (permuteTestFn n σ f), ← hreprod n f]
+      exact os_L.permutation_symmetry n σ f
+    exact tendsto_nhds_unique hLHS ((htends n f).congr' hev.symm)
+  · intro f hf_int
+    have hLHS := (htends 2 f).abs
+    have hbound : ∀ᶠ L in Filter.atTop,
+        |family.schwingerAtVolume L 2 f| ≤
+          ∫ p, Cinf * Real.exp (-Δ₀ * |p ⟨0, by omega⟩ - p ⟨4, by omega⟩|) * |f p| := by
+      filter_upwards [Filter.eventually_ge_atTop 1] with L hL
+      obtain ⟨os_L, hmg, hreprod⟩ := hgap_rep L hL
+      obtain ⟨_, _, K_L, hK_rep, hK_dec⟩ := hmg
+      rw [← hreprod 2 f, hK_rep f]
+      by_cases hint : MeasureTheory.Integrable (fun p => K_L p * f p)
+      · calc |∫ p, K_L p * f p|
+            ≤ ∫ p, |K_L p * f p| := MeasureTheory.abs_integral_le_integral_abs
+          _ ≤ ∫ p, Cinf * Real.exp (-Δ₀ * |p ⟨0, by omega⟩ - p ⟨4, by omega⟩|) * |f p| := by
+              refine MeasureTheory.integral_mono hint.abs hf_int ?_
+              intro p
+              dsimp only
+              rw [abs_mul]
+              refine mul_le_mul_of_nonneg_right ?_ (abs_nonneg (f p))
+              have hsplit := hK_dec
+                ((WithLp.equiv 2 (Fin 4 → ℝ)).symm fun k => WithLp.equiv 2 (Fin (4 * 2) → ℝ) p ⟨k.val, by omega⟩)
+                ((WithLp.equiv 2 (Fin 4 → ℝ)).symm fun k => WithLp.equiv 2 (Fin (4 * 2) → ℝ) p ⟨4 + k.val, by omega⟩)
+              rw [combinePoints_of_vec p] at hsplit
+              exact hsplit
+      · rw [MeasureTheory.integral_undef hint, abs_zero]
+        exact MeasureTheory.integral_nonneg fun p => by positivity
+    exact le_of_tendsto hLHS hbound
+
+theorem thermodynamic_limit_exists (d : ℕ)
+    (family : FiniteVolumeSchwingerFamily d)
+    (hdecay : ∃ (m : ℝ), 0 < m ∧
+      ∀ (n : ℕ) (f : EuclideanSpace ℝ (Fin (4 * n)) → ℝ),
+        ∃ (C : ℝ), 0 < C ∧ ∀ (L : ℕ), 0 < L →
+          |family.schwingerAtVolume L n f - family.schwingerAtVolume (L + 1) n f| ≤
+            C * Real.exp (-m * ↑L))
+    (Δ₀ : ℝ) (hΔ₀ : 0 < Δ₀)
+    (huniform : ∃ (Cinf : ℝ), 0 < Cinf ∧ ∀ (L : ℕ), 0 < L →
+      ∃ (os_L : OSTheory),
+        os_L.hasMassGapWithConstant Δ₀ Cinf ∧
+        ∀ (n : ℕ) (f : EuclideanSpace ℝ (Fin (4 * n)) → ℝ),
+          os_L.schwingerFn n f = family.schwingerAtVolume L n f) :
+    0 < Δ₀ ∧ ∃ (Cinf : ℝ), 0 < Cinf ∧
+      ∃ (S_inf : (n : ℕ) → SchwingerFunction n),
+        (∀ (n : ℕ) (f : EuclideanSpace ℝ (Fin (4 * n)) → ℝ),
+          Filter.Tendsto (fun L => family.schwingerAtVolume L n f) Filter.atTop
+            (nhds (S_inf n f))) ∧
+        S_inf 0 (fun _ => 1) = 1 ∧
+        (∀ (n : ℕ) (a b : ℝ) (f g : EuclideanSpace ℝ (Fin (4 * n)) → ℝ),
+          S_inf n (a • f + b • g) = a * S_inf n f + b * S_inf n g) ∧
+        (∀ (n : ℕ) (R : Matrix (Fin 4) (Fin 4) ℝ), R * R.transpose = 1 →
+          ∀ (a : EuclideanSpace4) (f : EuclideanSpace ℝ (Fin (4 * n)) → ℝ),
+            S_inf n (euclideanTransformTestFn n R a f) = S_inf n f) ∧
+        (∀ (N : ℕ) (f : Fin N → (EuclideanSpace4 → ℝ)) (c : Fin N → ℝ),
+          (∀ j, supportedInPositiveTime 1
+            (fun x => f j ((WithLp.equiv 2 (Fin 4 → ℝ)).symm
+              (fun k => WithLp.equiv 2 (Fin (4 * 1) → ℝ) x ⟨k, by omega⟩)))) →
+          0 ≤ ∑ i : Fin N, ∑ j : Fin N, c i * c j *
+            S_inf 2 (fun p =>
+              let e := WithLp.equiv 2 (Fin (4 * 2) → ℝ) p
+              let x : EuclideanSpace4 :=
+                (WithLp.equiv 2 (Fin 4 → ℝ)).symm (fun k => e ⟨k, by omega⟩)
+              let y : EuclideanSpace4 :=
+                (WithLp.equiv 2 (Fin 4 → ℝ)).symm (fun k => e ⟨4 + k, by omega⟩)
+              f i (timeReflection x) * f j y)) ∧
+        (∀ (n : ℕ) (σ : Equiv.Perm (Fin n)) (f : EuclideanSpace ℝ (Fin (4 * n)) → ℝ),
+          S_inf n (permuteTestFn n σ f) = S_inf n f) ∧
+        (∀ (f : EuclideanSpace ℝ (Fin (4 * 2)) → ℝ),
+          MeasureTheory.Integrable (fun p =>
+            Cinf * Real.exp (-Δ₀ * |p ⟨0, by omega⟩ - p ⟨4, by omega⟩|) * |f p|) →
+          |S_inf 2 f| ≤ ∫ p,
+            Cinf * Real.exp (-Δ₀ * |p ⟨0, by omega⟩ - p ⟨4, by omega⟩|) * |f p|) :=
+  schwinger_pointwise_limit_os d family Δ₀ hΔ₀ hdecay huniform
+
+theorem thermodynamic_limit_preserves_OS (d : ℕ)
+    (family : FiniteVolumeSchwingerFamily d)
+    (Δ₀ : ℝ) (hΔ₀ : 0 < Δ₀)
+    (hdecay : ∃ (m : ℝ), 0 < m ∧
+      ∀ (n : ℕ) (f : EuclideanSpace ℝ (Fin (4 * n)) → ℝ),
+        ∃ (C : ℝ), 0 < C ∧ ∀ (L : ℕ), 0 < L →
+          |family.schwingerAtVolume L n f - family.schwingerAtVolume (L + 1) n f| ≤
+            C * Real.exp (-m * ↑L))
+    (hOS : ∃ (Cinf : ℝ), 0 < Cinf ∧ ∀ (L : ℕ), 0 < L →
+      ∃ (os_L : OSTheory),
+        os_L.hasMassGapWithConstant Δ₀ Cinf ∧
+        ∀ (n : ℕ) (f : EuclideanSpace ℝ (Fin (4 * n)) → ℝ),
+          os_L.schwingerFn n f = family.schwingerAtVolume L n f) :
+    0 < Δ₀ ∧ ∃ (Cinf : ℝ), 0 < Cinf ∧
+      ∃ (S_inf : (n : ℕ) → SchwingerFunction n),
+        (∀ (n : ℕ) (f : EuclideanSpace ℝ (Fin (4 * n)) → ℝ),
+          Filter.Tendsto (fun L => family.schwingerAtVolume L n f) Filter.atTop
+            (nhds (S_inf n f))) ∧
+        S_inf 0 (fun _ => 1) = 1 ∧
+        (∀ (n : ℕ) (a b : ℝ) (f g : EuclideanSpace ℝ (Fin (4 * n)) → ℝ),
+          S_inf n (a • f + b • g) = a * S_inf n f + b * S_inf n g) ∧
+        (∀ (n : ℕ) (R : Matrix (Fin 4) (Fin 4) ℝ), R * R.transpose = 1 →
+          ∀ (a : EuclideanSpace4) (f : EuclideanSpace ℝ (Fin (4 * n)) → ℝ),
+            S_inf n (euclideanTransformTestFn n R a f) = S_inf n f) ∧
+        (∀ (N : ℕ) (f : Fin N → (EuclideanSpace4 → ℝ)) (c : Fin N → ℝ),
+          (∀ j, supportedInPositiveTime 1
+            (fun x => f j ((WithLp.equiv 2 (Fin 4 → ℝ)).symm
+              (fun k => WithLp.equiv 2 (Fin (4 * 1) → ℝ) x ⟨k, by omega⟩)))) →
+          0 ≤ ∑ i : Fin N, ∑ j : Fin N, c i * c j *
+            S_inf 2 (fun p =>
+              let e := WithLp.equiv 2 (Fin (4 * 2) → ℝ) p
+              let x : EuclideanSpace4 :=
+                (WithLp.equiv 2 (Fin 4 → ℝ)).symm (fun k => e ⟨k, by omega⟩)
+              let y : EuclideanSpace4 :=
+                (WithLp.equiv 2 (Fin 4 → ℝ)).symm (fun k => e ⟨4 + k, by omega⟩)
+              f i (timeReflection x) * f j y)) ∧
+        (∀ (n : ℕ) (σ : Equiv.Perm (Fin n)) (f : EuclideanSpace ℝ (Fin (4 * n)) → ℝ),
+          S_inf n (permuteTestFn n σ f) = S_inf n f) ∧
+        (∀ (f : EuclideanSpace ℝ (Fin (4 * 2)) → ℝ),
+          MeasureTheory.Integrable (fun p =>
+            Cinf * Real.exp (-Δ₀ * |p ⟨0, by omega⟩ - p ⟨4, by omega⟩|) * |f p|) →
+          |S_inf 2 f| ≤ ∫ p,
+            Cinf * Real.exp (-Δ₀ * |p ⟨0, by omega⟩ - p ⟨4, by omega⟩|) * |f p|) :=
+  schwinger_pointwise_limit_os d family Δ₀ hΔ₀ hdecay hOS
+
+theorem thermodynamic_limit_preserves_gap (d : ℕ)
+    (Δ₀ : ℝ) (hΔ₀ : 0 < Δ₀)
+    (family : FiniteVolumeSchwingerFamily d)
+    (hdecay : ∃ (m : ℝ), 0 < m ∧
+      ∀ (n : ℕ) (f : EuclideanSpace ℝ (Fin (4 * n)) → ℝ),
+        ∃ (C : ℝ), 0 < C ∧ ∀ (L : ℕ), 0 < L →
+          |family.schwingerAtVolume L n f - family.schwingerAtVolume (L + 1) n f| ≤
+            C * Real.exp (-m * ↑L))
+    (huniform : ∃ (Cinf : ℝ), 0 < Cinf ∧ ∀ (L : ℕ), 0 < L →
+      ∃ (os_L : OSTheory),
+        os_L.hasMassGapWithConstant Δ₀ Cinf ∧
+        ∀ (n : ℕ) (f : EuclideanSpace ℝ (Fin (4 * n)) → ℝ),
+          os_L.schwingerFn n f = family.schwingerAtVolume L n f) :
+    0 < Δ₀ ∧ ∃ (Cinf : ℝ), 0 < Cinf ∧
+      ∃ (S_inf : (n : ℕ) → SchwingerFunction n),
+        (∀ (n : ℕ) (f : EuclideanSpace ℝ (Fin (4 * n)) → ℝ),
+          Filter.Tendsto (fun L => family.schwingerAtVolume L n f) Filter.atTop
+            (nhds (S_inf n f))) ∧
+        (∀ (f : EuclideanSpace ℝ (Fin (4 * 2)) → ℝ),
+          MeasureTheory.Integrable (fun p =>
+            Cinf * Real.exp (-Δ₀ * |p ⟨0, by omega⟩ - p ⟨4, by omega⟩|) * |f p|) →
+          |S_inf 2 f| ≤ ∫ p,
+            Cinf * Real.exp (-Δ₀ * |p ⟨0, by omega⟩ - p ⟨4, by omega⟩|) * |f p|) := by
+  obtain ⟨hpos, Cinf, hCinf, S_inf, htends, _, _, _, _, _, hgap⟩ :=
+    schwinger_pointwise_limit_os d family Δ₀ hΔ₀ hdecay huniform
+  exact ⟨hpos, Cinf, hCinf, S_inf, htends, hgap⟩
 
 theorem thermodynamic_limit_exists_unconditional
     (d : ℕ) (_hd : 2 ≤ d)

@@ -1,7 +1,6 @@
 import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Topology.Algebra.InfiniteSum.Real
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Validation.RawData.E4DischargeCore
 import PhysProof.Foundations.InformationTheory.VariationalMDLCode
@@ -408,7 +407,7 @@ theorem jensen_eq10_breaks_savi_supermartingale :
 noncomputable def unitChartConditionedPrior {H : Type*} [DecidableEq H]
     (α : H → ℝ) (dimOf : H → Dimension) (d_target : Dimension)
     (U_Z : ℝ) (h : H) : ℝ :=
-  if dimOf h = d_target then α h / U_Z else 0
+  if 0 < U_Z ∧ dimOf h = d_target then α h / U_Z else 0
 
 theorem dimensional_prior_conditioning_wealth_boost {H F : Type*} [DecidableEq H]
     (d_target : Dimension) (dimOf : H → Dimension)
@@ -431,6 +430,7 @@ theorem dimensional_prior_conditioning_wealth_boost {H F : Type*} [DecidableEq H
       -Real.logb 2 (unitChartConditionedPrior M.prior dimOf d_target U_Z h) =
         -Real.logb 2 (M.prior h) - (-Real.logb 2 U_Z)) := by
   intro U_Z
+  have hUZ0 : 0 < U_Z := hUZ_pos
   have hexcl_pos : 0 < ∑ h ∈ F_excl, M.prior h :=
     Finset.sum_pos (fun h hh => (hF_ill h hh).2) hF_ne
   have hUZ_lt1 : U_Z < 1 := by linarith
@@ -467,7 +467,7 @@ theorem dimensional_prior_conditioning_wealth_boost {H F : Type*} [DecidableEq H
       fun h => (if dimOf h = d_target then M.prior h else 0) / U_Z := by
     funext h
     unfold unitChartConditionedPrior
-    split_ifs <;> simp
+    by_cases hd : dimOf h = d_target <;> simp [hUZ0, hd]
   have hcond_summ : Summable (unitChartConditionedPrior M.prior dimOf d_target U_Z) := by
     rw [hcond_eq]
     exact hdim_summ.div_const U_Z
@@ -495,10 +495,10 @@ theorem dimensional_prior_conditioning_wealth_boost {H F : Type*} [DecidableEq H
   obtain ⟨h₀, f₀, hd₀, hm₀, hα₀⟩ := h_good
   have hnonvac : ∃ h f, 0 < M_cond.prior h ∧ M_cond.map h = some f := by
     refine ⟨h₀, f₀, ?_, hm₀⟩
-    show 0 < unitChartConditionedPrior M.prior dimOf d_target U_Z h₀
+    change 0 < unitChartConditionedPrior M.prior dimOf d_target U_Z h₀
     unfold unitChartConditionedPrior
-    simp only [hd₀, ↓reduceIte]
-    exact div_pos hα₀ hUZ_pos
+    simp only [hUZ0, hd₀, and_self, ↓reduceIte]
+    exact div_pos hα₀ hUZ0
   refine ⟨hUZ_lt1, hinv_gt1, hbits_pos,
     ⟨M_cond, M_restr, hnonvac, fun _ => rfl, fun _ => rfl, ?_⟩, ?_⟩
   · intro L₀ lik hlik_nn _
@@ -522,9 +522,9 @@ theorem dimensional_prior_conditioning_wealth_boost {H F : Type*} [DecidableEq H
         | none => simp
         | some f =>
           unfold unitChartConditionedPrior
-          split_ifs
-          · ring
-          · simp
+          by_cases hd : dimOf h = d_target
+          · simp only [hUZ0, hd, and_self, ↓reduceIte]; ring
+          · simp [hd]
       exact (tsum_congr hterm).trans tsum_mul_left
     refine ⟨hZ_scale, ?_⟩
     unfold bayesRedundancyE
@@ -548,23 +548,9 @@ theorem dimensional_prior_conditioning_wealth_boost {H F : Type*} [DecidableEq H
   · intro h hd hαh
     have hval : unitChartConditionedPrior M.prior dimOf d_target U_Z h = M.prior h / U_Z := by
       unfold unitChartConditionedPrior
-      simp only [hd, ↓reduceIte]
+      simp only [hUZ0, hd, and_self, ↓reduceIte]
     rw [hval, Real.logb_div hαh.ne' hUZ_pos.ne']
     ring
-
-assert_no_sorry dyadic_dominated_block_linked
-assert_no_sorry savi_mdl_block_domination_cic0_certificate
-assert_no_sorry savi_mdl_ville_domination_certificate
-assert_no_sorry bayesRedundancyE_eq_ratio
-assert_no_sorry bayesian_redundancy_e_expectation_le_one
-assert_no_sorry hyperBayes_redundancy_e_expectation_le_one
-assert_no_sorry twoPart_redundancy_dominated_by_bayes
-assert_no_sorry elbo_redundancy_dominated_by_bayes
-assert_no_sorry adaptiveElbo_redundancy_dominated_by_hyperBayes
-assert_no_sorry upper_bound_elbo_redundancy_dominated_by_bayes
-assert_no_sorry dominated_evalue_markov_typeI_control
-assert_no_sorry jensen_eq10_breaks_savi_supermartingale
-assert_no_sorry dimensional_prior_conditioning_wealth_boost
 
 assert_zero_axioms dyadic_dominated_block_linked
 assert_zero_axioms savi_mdl_block_domination_cic0_certificate

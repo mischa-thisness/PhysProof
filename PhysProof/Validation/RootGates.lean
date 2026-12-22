@@ -257,7 +257,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene in PhysProof
 
 /--
-error: -- Found 7 errors in 68923 declarations (plus 58135 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 4 errors in 68984 declarations (plus 58204 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -268,11 +268,6 @@ This linter can be disabled with `@[nolint unusedPhysicsHyp]`. -/
 -- PhysProof.Geometry.FiberBundle.Curvature
 #check @PhysProof.CurvatureForm.is_horizontal /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hv` -/
 
--- PhysProof.Physics.QFT.Constructive.ThermodynamicLimit
-#check PhysProof.Constructive.thermodynamic_limit_exists /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hd`, `hdecay`, `hΔ₀` -/
-#check PhysProof.Constructive.thermodynamic_limit_preserves_OS /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hd`, `hΔ₀` -/
-#check PhysProof.Constructive.thermodynamic_limit_preserves_gap /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hd`, `hΔ₀` -/
-
 -- PhysProof.Targets.DigitalPhysicsBootstrap
 #check PhysProof.verified_digital_physics_bootstrap /- completed theorem does not use explicit Prop hypothesis/hypotheses: `h_sound` -/
 
@@ -281,6 +276,86 @@ This linter can be disabled with `@[nolint unusedPhysicsHyp]`. -/
 -/
 #guard_msgs (whitespace := lax) in
 #lint only unusedPhysicsHyp in PhysProof
+
+/--
+error: -- Found 23 errors in 68984 declarations (plus 58204 automatically generated ones) in PhysProof with 1 linters
+
+/- The `unusedPhysicsDataBinder` linter reports:
+UNUSED EXPLICIT DATA/TYPE BINDERS FOUND. Bind physical objects genuinely into the specification or remove the vacuous parameter.
+This linter can be disabled with `@[nolint unusedPhysicsDataBinder]`. -/
+-- PhysProof.Analysis.Measure.MinlosConcentration
+#check @PhysProof.kernel_eval_ae_zero /- explicit non-Prop data/type binder(s) never used in body or conclusion: `p` -/
+
+-- PhysProof.Analysis.Measure.MinlosProjection
+#check @PhysProof.extensionFun /- explicit non-Prop data/type binder(s) never used in body or conclusion: `p` -/
+
+-- PhysProof.Analysis.SpectralGap.CorrelationDecay
+#check @PhysProof.spectral_gap_implies_exponential_decay /- explicit non-Prop data/type binder(s) never used in body or conclusion: `E` -/
+
+-- PhysProof.Analysis.UnboundedOperator.PVMIntegration
+#check @PhysProof.ProjectionValuedMeasure.pvmIntegralMap /- explicit non-Prop data/type binder(s) never used in body or conclusion: `C` -/
+#check @PhysProof.ProjectionValuedMeasure.cauchySeq_stepApprox_fixed /- explicit non-Prop data/type binder(s) never used in body or conclusion: `C` -/
+
+-- PhysProof.Foundations.Metatheory.SheafOfSorries
+#check PhysProof.Metatheory.SheafOfSorries.correspondence_falsifier_specified_to_H1 /- explicit non-Prop data/type binder(s) never used in body or conclusion: `G`, `classify` -/
+#check PhysProof.Metatheory.SheafOfSorries.correspondence_falsifier_axiom_discharged_to_H2 /- explicit non-Prop data/type binder(s) never used in body or conclusion: `G`, `classify` -/
+
+-- PhysProof.Foundations.Metatheory.Soundness
+#check PhysProof.Metatheory.typeCheck_sound /- explicit non-Prop data/type binder(s) never used in body or conclusion: `fuel` -/
+#check PhysProof.Metatheory.verified_typeCheck_bf_simulable /- explicit non-Prop data/type binder(s) never used in body or conclusion: `env`, `decl`, `fuel` -/
+
+-- PhysProof.Geometry.FiberBundle.AssociatedBundle
+#check @PhysProof.CovariantDerivativeAssoc /- explicit non-Prop data/type binder(s) never used in body or conclusion: `PB` -/
+
+-- PhysProof.Geometry.FiberBundle.Curvature
+#check @PhysProof.covariantExteriorDerivative /- explicit non-Prop data/type binder(s) never used in body or conclusion: `PB` -/
+#check @PhysProof.yangMillsActionBundle /- explicit non-Prop data/type binder(s) never used in body or conclusion: `PB` -/
+
+-- PhysProof.Geometry.FiberBundle.HolonomyIdentification
+#check @PhysProof.UnitaryBundleLift.Identification.expCurve_coeff✝ /- explicit non-Prop data/type binder(s) never used in body or conclusion: `t` -/
+
+-- PhysProof.Geometry.FiberBundle.HorizontalLiftGap
+#check PhysProof.HorizontalLiftGap.zeroAssignment_isWitness /- explicit non-Prop data/type binder(s) never used in body or conclusion: `P`, `p`, `t` -/
+
+-- PhysProof.Physics.Classical.YangMillsClassical
+#check PhysProof.ymLieAlgebra /- explicit non-Prop data/type binder(s) never used in body or conclusion: `G` -/
+#check @PhysProof.fieldStrength_gauge_covariant /- explicit non-Prop data/type binder(s) never used in body or conclusion: `killingForm` -/
+
+-- PhysProof.Physics.QFT.Axioms.HaagKastler
+#check @PhysProof.borchers_wightman_hk_net /- explicit non-Prop data/type binder(s) never used in body or conclusion: `qft` -/
+
+-- PhysProof.Physics.QFT.Constructive.ThermodynamicLimit
+#check PhysProof.Constructive.schwinger_limit /- explicit non-Prop data/type binder(s) never used in body or conclusion: `m`, `C` -/
+
+-- PhysProof.Physics.QFT.HKClustering.FredenhagenNet
+#check PhysProof.FredenhagenNet.collar_empty /- explicit non-Prop data/type binder(s) never used in body or conclusion: `r` -/
+
+-- PhysProof.Physics.Quantum.SchrodingerEquation
+#check PhysProof.born_rule_preserved /- explicit non-Prop data/type binder(s) never used in body or conclusion: `m`, `V` -/
+
+-- PhysProof.QuantumInfo.HermitianMat
+#check @HermitianMat.conjLinear /- explicit non-Prop data/type binder(s) never used in body or conclusion: `𝕜` -/
+
+-- PhysProof.Targets.MassGapFromOS
+#check PhysProof.YMConfigSpace /- explicit non-Prop data/type binder(s) never used in body or conclusion: `G` -/
+
+-- PhysProof.Targets.YangMillsMassGap
+#check PhysProof.yang_mills_lattice_mass_gap /- explicit non-Prop data/type binder(s) never used in body or conclusion: `G` -/
+-/
+#guard_msgs (whitespace := lax) in
+#lint only unusedPhysicsDataBinder in PhysProof
+
+/--
+info: partialDomainJunk: total=3389 noTP=2892 Nat.sub=324 div=2230 Real.sqrt=248 Real.log=793
+-/
+#guard_msgs (whitespace := lax) in
+#ratchet_partial_domain_junk
+
+/--
+info: simp_and_instances: userSimpAll=3912 userSimpNoTP=1380 simpAll=6014 scopedSimp=0 mathlibInstAll=602 mathlibInstNoTP=368 scopedInst=62
+-/
+#guard_msgs (whitespace := lax) in
+#ratchet_simp_and_mathlib_instances
 
 assert_axiom_retired "PhysProof.spectralPVM_exists_axiom"
 
@@ -1191,7 +1266,9 @@ assert_pure_kernel PhysProof.InformationTheory.VariationalGibbsMDL.witten_clpw_d
 assert_pure_kernel PhysProof.InformationTheory.VariationalGibbsMDL.trace_shift_savi_log_evalue_isomorphism
 assert_pure_kernel PhysProof.InformationTheory.VariationalGibbsMDL.mdl_gibbsState_shift_eq
 assert_pure_kernel PhysProof.InformationTheory.VariationalGibbsMDL.finiteVariationalELBO_eq_variationalELBO
-assert_pure_kernel PhysProof.InformationTheory.VariationalGibbsMDL.variational_gibbs_mdl_isomorphism
+assert_pure_kernel PhysProof.InformationTheory.VariationalGibbsMDL.finite_diagonal_gibbs_mdl_isomorphism
+assert_pure_kernel PhysProof.InformationThermodynamics.PhysicalDescriptionLength.layerTransportWork_eq_zero_of_wMin_zero
+assert_pure_kernel PhysProof.InformationThermodynamics.PhysicalDescriptionLength.id_transport_work_zero
 assert_pure_kernel PhysProof.InformationThermodynamics.PhysicalDescriptionLength.layerTransportWork_nonuniform_cauchy_schwarz
 assert_pure_kernel PhysProof.InformationThermodynamics.PhysicalDescriptionLength.bennett_reversible_channelA_zero
 assert_pure_kernel PhysProof.InformationThermodynamics.PhysicalDescriptionLength.space_capped_channelA_positive_bridge

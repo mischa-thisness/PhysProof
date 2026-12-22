@@ -2,7 +2,6 @@ import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Computability.PartrecCode
 import Mathlib.Computability.TuringMachine.ToPartrec
 import Mathlib.Data.Rat.Cast.Order
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Foundations.InformationTheory.VariationalMDLCode
 import PhysProof.Foundations.AlgorithmicInfo.AsymptoticTwoPartMDL
@@ -17,7 +16,7 @@ open Real Finset
 open Nat.Partrec (Code)
 open PhysProof.InformationTheory PhysProof.InformationTheory.VariationalMDL
 open PhysProof.AlgorithmicInfo.AsymptoticTwoPartMDL
-open scoped BigOperators
+open scoped BigOperators PhysProof.InformationTheory.VariationalMDL
 
 def listMaxQ : List ℚ → ℚ
   | [] => 0
@@ -743,22 +742,6 @@ theorem encoder_prompt_roundtrip_certificate :
       decodeSelfDelimitingTape R_s (encodeSelfDelimitingTape R_s z) = some z) ∧
     Function.Injective tm2SymbolToTernaryPair :=
   ⟨decodeSelfDelimitingTape_encode, tm2SymbolToTernaryPair_injective⟩
-
-assert_no_sorry avgHardmax_two_unique_left
-assert_no_sorry avgHardmax_two_unique_right
-assert_no_sorry avgHardmax_two_tie_mean
-assert_no_sorry decodeSelfDelimitingTape_invariant_suffix
-assert_no_sorry decodeSelfDelimitingTape_encode
-assert_no_sorry tm2SymbolToTernaryPair_injective
-assert_no_sorry loopedEncoder_simulates_evaln_on_tape
-assert_no_sorry canonicalEncoder_run_on_haltsWithin
-assert_no_sorry repaired_theorem1_encoder_asymptotic_twoPart
-assert_no_sorry promptTapeProb_sum_one
-assert_no_sorry discrete_theorem2_variational_free_bit_mdl
-assert_no_sorry table2_ablation_hierarchy
-assert_no_sorry elias_gamma_list_bool_kraft_le_one
-assert_no_sorry elias_gamma_length_header_upgrade
-assert_no_sorry encoder_prompt_roundtrip_certificate
 
 assert_zero_axioms tm2SymbolToTernaryPair_injective
 

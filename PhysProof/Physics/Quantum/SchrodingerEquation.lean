@@ -17,13 +17,13 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 
 set_option synthInstance.maxHeartbeats 320000
 
-private instance : SMulCommClass ℂ ℝ H := SMulCommClass.symm ℝ ℂ H
+local instance : SMulCommClass ℂ ℝ H := SMulCommClass.symm ℝ ℂ H
 
-private instance : IsScalarTower ℝ ℂ H where
+local instance : IsScalarTower ℝ ℂ H where
   smul_assoc := fun r c x => by
     rw [Algebra.smul_def r c, mul_smul]; rfl
 
-private instance : IsScalarTower ℝ ℂ (H →L[ℂ] H) where
+local instance : IsScalarTower ℝ ℂ (H →L[ℂ] H) where
   smul_assoc := fun r c F => by
     ext x; simp [Algebra.smul_def]
 

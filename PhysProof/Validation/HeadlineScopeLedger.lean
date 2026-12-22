@@ -653,11 +653,11 @@ headline_scope PhysProof.Metatheory.AsymptoticMDLCompressionBridge.asymptotic_md
   (not_verified := "Direct uncomputability reduction for dataset C_twoPart_T optimization and \
     discharge of the 3 protected frontier sorries in CompressionIntelligence.lean.")
 
-headline_scope PhysProof.InformationTheory.VariationalGibbsMDL.variational_gibbs_mdl_isomorphism
+headline_scope PhysProof.InformationTheory.VariationalGibbsMDL.finite_diagonal_gibbs_mdl_isomorphism
   (pillar := "quantum-info")
   (source := "Exact beta = ln 2 diagonal MState isomorphism between variational ELBO codelengths \
     and Witten-CLPW generalized entropy S_gen, modular Gibbs posterior, and trace-shift invariance.")
-  (grade := whole)
+  (grade := toy_model "finite-dim diagonal MState only; no Type II_1/III_1")
   (axioms := [])
   (not_verified := "Non-commuting Type II_1 / Type III_1 infinite-dimensional von Neumann algebra \
     observer-clock factors beyond finite-dimensional diagonal MState encodings.")

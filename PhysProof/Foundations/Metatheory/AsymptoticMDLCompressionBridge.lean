@@ -1,4 +1,3 @@
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Foundations.Metatheory.CompressionIntelligence
 import PhysProof.Foundations.AlgorithmicInfo.KolmogorovUncomputable
@@ -74,11 +73,6 @@ theorem asymptotic_mdl_compression_dichotomy_concrete :
    no_computable_prefix_optimal_finder,
    rfl,
    rfl⟩
-
-assert_no_sorry no_computable_prefix_optimal_finder
-assert_no_sorry compression_optimal_gap_classified
-assert_no_sorry asymptotic_mdl_compression_dichotomy
-assert_no_sorry asymptotic_mdl_compression_dichotomy_concrete
 
 assert_pure_kernel no_computable_prefix_optimal_finder
 assert_pure_kernel compression_optimal_gap_classified

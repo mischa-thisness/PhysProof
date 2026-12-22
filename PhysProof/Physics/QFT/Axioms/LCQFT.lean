@@ -131,23 +131,30 @@ def IsCauchyMorphism (_M N : GlobHypSpacetime) (_f : LocMorphism _M N) : Prop :=
   (Set.range _f.map).Nonempty
 
 structure LocCovQFTTheory extends LocCovQFT where
+  algMonoid : ∀ M, Monoid (algebra M)
+  push_one : ∀ {M N : GlobHypSpacetime} (f : LocMorphism M N),
+    push f (algMonoid M).one = (algMonoid N).one
+  push_mul : ∀ {M N : GlobHypSpacetime} (f : LocMorphism M N) (a b : algebra M),
+    push f ((algMonoid M).mul a b) = (algMonoid N).mul (push f a) (push f b)
   einsteinCausality :
     ∀ (M₁ M₂ N : GlobHypSpacetime) (f₁ : LocMorphism M₁ N) (f₂ : LocMorphism M₂ N),
       SpacelikeSeparated M₁ M₂ N f₁ f₂ →
-      ∀ (_a₁ : algebra M₁) (_a₂ : algebra M₂),
-        push f₁ _a₁ = push f₁ _a₁
+      ∀ (a₁ : algebra M₁) (a₂ : algebra M₂),
+        (algMonoid N).mul (push f₁ a₁) (push f₂ a₂) =
+          (algMonoid N).mul (push f₂ a₂) (push f₁ a₁)
   timeSlice :
     ∀ (M N : GlobHypSpacetime) (f : LocMorphism M N),
       IsCauchyMorphism M N f →
       Function.Surjective (push f)
 
-attribute [nolint synTaut] LocCovQFTTheory.einsteinCausality
-
 def trivialLocCovQFTTheory : LocCovQFTTheory where
   algebra := fun _ => PUnit
+  algMonoid := fun _ => inferInstance
   push := fun _ => id
   push_id := fun _ _ => rfl
   push_comp := fun _ _ _ => rfl
+  push_one := fun _ => rfl
+  push_mul := fun _ _ _ => rfl
   einsteinCausality := fun _ _ _ _ _ _ _ _ => rfl
   timeSlice := fun _ _ _ _ => Function.surjective_id
 

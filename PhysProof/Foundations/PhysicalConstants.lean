@@ -1,4 +1,5 @@
 import PhysProof.Foundations.Units
+import PhysProof.Foundations.PhysicalConstantsSI
 import PhysProof.Util.AssertPureKernel
 
 /-! Physical Constants — Chart-free `PhysQty` and symbolic quotient `UnitChart` coordinates (`SI`, `Natural`, `Planck`) with non-tautological unit-chart laws. -/
@@ -96,23 +97,26 @@ def G_dim : Dimension := ⟨3, -1, -2, 0, 0, 0, 0⟩
 
 def kB_dim : Dimension := ⟨2, 1, -2, 0, -1, 0, 0⟩
 
+noncomputable def hSI : PhysQty action :=
+  ⟨(PhysConstSI.h_J_s : ℝ)⟩
+
 noncomputable def hbarSI : PhysQty action :=
-  ⟨1054571817 / (10 : ℝ) ^ 43⟩
+  ⟨(PhysConstSI.h_J_s : ℝ) / (2 * Real.pi)⟩
 
 noncomputable def cSI : PhysQty velocity :=
-  ⟨299792458⟩
+  ⟨(PhysConstSI.c_m_per_s : ℝ)⟩
 
 noncomputable def GSI : PhysQty G_dim :=
   ⟨667430 / (10 : ℝ) ^ 16⟩
 
 noncomputable def eChargeSI : PhysQty charge :=
-  ⟨1602176634 / (10 : ℝ) ^ 28⟩
+  ⟨(PhysConstSI.e_C : ℝ)⟩
 
 noncomputable def kBSI : PhysQty kB_dim :=
-  ⟨1380649 / (10 : ℝ) ^ 29⟩
+  ⟨(PhysConstSI.kB_J_per_K : ℝ)⟩
 
 noncomputable def gevMassSI : PhysQty mass_ :=
-  ⟨17826619216 / (10 : ℝ) ^ 37⟩
+  ⟨(PhysConstSI.gevMass_kg : ℝ)⟩
 
 noncomputable def planckLength : PhysQty length_ :=
   ⟨Real.sqrt (hbarSI.siVal * GSI.siVal / cSI.siVal ^ 3)⟩
@@ -123,11 +127,80 @@ noncomputable def oneMeter : PhysQty length_ :=
 noncomputable def alphaFineStructure : PhysQty dimensionless :=
   ⟨1000000000 / (137035999177 : ℝ)⟩
 
-theorem hbarSI_pos : 0 < hbarSI.siVal := by unfold hbarSI; positivity
-theorem cSI_pos : 0 < cSI.siVal := by unfold cSI; positivity
+theorem hSI_pos : 0 < hSI.siVal := by
+  dsimp only [hSI]
+  exact_mod_cast PhysConstSI.si_defining_constants_pos.2.1
+
+theorem hbarSI_pos : 0 < hbarSI.siVal := by
+  dsimp only [hbarSI]
+  exact div_pos (by exact_mod_cast PhysConstSI.si_defining_constants_pos.2.1) (by positivity)
+
+theorem cSI_pos : 0 < cSI.siVal := by
+  dsimp only [cSI]
+  exact_mod_cast PhysConstSI.si_defining_constants_pos.1
+
 theorem GSI_pos : 0 < GSI.siVal := by unfold GSI; positivity
-theorem kBSI_pos : 0 < kBSI.siVal := by unfold kBSI; positivity
-theorem gevMassSI_pos : 0 < gevMassSI.siVal := by unfold gevMassSI; positivity
+
+theorem eChargeSI_pos : 0 < eChargeSI.siVal := by
+  dsimp only [eChargeSI]
+  exact_mod_cast PhysConstSI.si_defining_constants_pos.2.2.1
+
+theorem kBSI_pos : 0 < kBSI.siVal := by
+  dsimp only [kBSI]
+  exact_mod_cast PhysConstSI.si_defining_constants_pos.2.2.2.1
+
+theorem gevMassSI_pos : 0 < gevMassSI.siVal := by
+  dsimp only [gevMassSI]
+  exact_mod_cast PhysConstSI.gevMass_kg_pos
+
+theorem cSI_eq_physConstSI : cSI.siVal = PhysConstSI.c_SI.val := rfl
+
+theorem hSI_eq_physConstSI : hSI.siVal = PhysConstSI.h_SI.val := rfl
+
+theorem eChargeSI_eq_physConstSI : eChargeSI.siVal = PhysConstSI.e_SI.val := rfl
+
+theorem kBSI_eq_physConstSI : kBSI.siVal = PhysConstSI.kB_SI.val := rfl
+
+theorem gevMassSI_eq_def :
+    gevMassSI.siVal = 10 ^ 9 * (PhysConstSI.e_C : ℝ) / (PhysConstSI.c_m_per_s : ℝ) ^ 2 := by
+  unfold gevMassSI PhysConstSI.gevMass_kg
+  push_cast
+  rfl
+
+theorem two_pi_mul_hbarSI : 2 * Real.pi * hbarSI.siVal = (PhysConstSI.h_J_s : ℝ) := by
+  unfold hbarSI
+  have hden : (2 * Real.pi : ℝ) ≠ 0 := by positivity
+  exact mul_div_cancel₀ (PhysConstSI.h_J_s : ℝ) hden
+
+theorem hbarSI_interval_43 :
+    (1054571816 : ℝ) / (10 : ℝ) ^ 43 < hbarSI.siVal ∧
+    hbarSI.siVal < (1054571818 : ℝ) / (10 : ℝ) ^ 43 := by
+  unfold hbarSI PhysConstSI.h_J_s
+  have hlo : (3.14159265358979323846 : ℝ) < Real.pi := Real.pi_gt_d20
+  have hhi : Real.pi < (3.14159265358979323847 : ℝ) := Real.pi_lt_d20
+  have hden : (0 : ℝ) < 2 * Real.pi := by positivity
+  constructor
+  · rw [lt_div_iff₀ hden]
+    push_cast
+    nlinarith
+  · rw [div_lt_iff₀ hden]
+    push_cast
+    nlinarith
+
+theorem hbarSI_interval_46 :
+    (1054571817645 : ℝ) / (10 : ℝ) ^ 46 < hbarSI.siVal ∧
+    hbarSI.siVal < (1054571817647 : ℝ) / (10 : ℝ) ^ 46 := by
+  unfold hbarSI PhysConstSI.h_J_s
+  have hlo : (3.14159265358979323846 : ℝ) < Real.pi := Real.pi_gt_d20
+  have hhi : Real.pi < (3.14159265358979323847 : ℝ) := Real.pi_lt_d20
+  have hden : (0 : ℝ) < 2 * Real.pi := by positivity
+  constructor
+  · rw [lt_div_iff₀ hden]
+    push_cast
+    nlinarith
+  · rw [div_lt_iff₀ hden]
+    push_cast
+    nlinarith
 
 end PhysConst
 
@@ -390,9 +463,15 @@ theorem kB_planck_eq_one : (kBChart .Planck).val = 1 := by
       kBSI.siVal := by field_simp
   rw [hsimp, div_self (ne_of_gt hk)]
 
+theorem two_pi_mul_hbarChart_SI :
+    2 * Real.pi * (hbarChart .SI).val = (PhysConstSI.h_J_s : ℝ) := by
+  simp only [hbarChart, PhysQty.toCoord, UnitChart.scale_SI, div_one]
+  exact two_pi_mul_hbarSI
+
 theorem hbar_si_ne_one : (hbarChart .SI).val ≠ 1 := by
-  simp only [hbarChart, PhysQty.toCoord, hbarSI, UnitChart.scale_SI, div_one]
-  norm_num
+  simp only [hbarChart, PhysQty.toCoord, UnitChart.scale_SI, div_one]
+  have hlt := hbarSI_interval_43.2
+  linarith [show (1054571818 : ℝ) / (10 : ℝ) ^ 43 < 1 by norm_num]
 
 theorem hbar_pos (U : UnitChart) : (0 : ℝ) < (hbarChart U).val :=
   div_pos hbarSI_pos (U.scale_pos action)
@@ -420,8 +499,16 @@ theorem meter_ne_planckLength_in_SI :
   have hlt : (10 : ℝ) ^ 34 * (planckLength.toCoord .SI).val < (oneMeter.toCoord .SI).val := by
     simp only [PhysQty.toCoord, oneMeter, planckLength, UnitChart.scale_SI, div_one]
     have hsq : hbarSI.siVal * GSI.siVal / cSI.siVal ^ 3 < ((10 : ℝ) ^ 34)⁻¹ ^ 2 := by
-      unfold hbarSI GSI cSI
-      norm_num
+      have hhi := hbarSI_interval_43.2
+      have hc : cSI.siVal = 299792458 := by unfold cSI PhysConstSI.c_m_per_s; push_cast; rfl
+      have hG : GSI.siVal = 667430 / (10 : ℝ) ^ 16 := rfl
+      have hGpos : (0 : ℝ) < GSI.siVal := GSI_pos
+      have hcpos : (0 : ℝ) < cSI.siVal ^ 3 := by positivity
+      calc hbarSI.siVal * GSI.siVal / cSI.siVal ^ 3
+          < ((1054571818 : ℝ) / (10 : ℝ) ^ 43) * GSI.siVal / cSI.siVal ^ 3 := by
+            gcongr
+        _ < ((10 : ℝ) ^ 34)⁻¹ ^ 2 := by
+            rw [hc, hG]; norm_num
     have hsqrt : Real.sqrt (hbarSI.siVal * GSI.siVal / cSI.siVal ^ 3) < ((10 : ℝ) ^ 34)⁻¹ := by
       rw [Real.sqrt_lt' (by positivity)]
       exact hsq
@@ -472,6 +559,21 @@ assert_pure_kernel UnitChart.scale_SI
 assert_pure_kernel PhysQty.toCoord_toPhysQty
 assert_pure_kernel Coord.toPhysQty_toCoord
 assert_pure_kernel PhysQty.toCoord_dimensionless_invariant
+assert_pure_kernel PhysConst.hSI_pos
+assert_pure_kernel PhysConst.hbarSI_pos
+assert_pure_kernel PhysConst.cSI_pos
+assert_pure_kernel PhysConst.eChargeSI_pos
+assert_pure_kernel PhysConst.kBSI_pos
+assert_pure_kernel PhysConst.gevMassSI_pos
+assert_pure_kernel PhysConst.cSI_eq_physConstSI
+assert_pure_kernel PhysConst.hSI_eq_physConstSI
+assert_pure_kernel PhysConst.eChargeSI_eq_physConstSI
+assert_pure_kernel PhysConst.kBSI_eq_physConstSI
+assert_pure_kernel PhysConst.gevMassSI_eq_def
+assert_pure_kernel PhysConst.two_pi_mul_hbarSI
+assert_pure_kernel PhysConst.two_pi_mul_hbarChart_SI
+assert_pure_kernel PhysConst.hbarSI_interval_43
+assert_pure_kernel PhysConst.hbarSI_interval_46
 assert_pure_kernel PhysConst.hbar_natural_eq_one
 assert_pure_kernel PhysConst.c_natural_eq_one
 assert_pure_kernel PhysConst.kB_natural_eq_one

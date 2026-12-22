@@ -36,6 +36,8 @@ def eV_in_Joules : ℚ := e_C
 
 def thermalVoltPerKelvin_V_per_K : ℚ := kB_J_per_K / e_C
 
+def gevMass_kg : ℚ := 10 ^ 9 * e_C / (c_m_per_s ^ 2)
+
 noncomputable def c_SI : Quantity velocity := Quantity.ofReal velocity (c_m_per_s : ℝ)
 
 noncomputable def h_SI : Quantity action := Quantity.ofReal action (h_J_s : ℝ)
@@ -79,7 +81,12 @@ theorem room_temp_300K_electron_volt_scale :
   unfold thermalVoltPerKelvin_V_per_K kB_J_per_K eV_in_Joules e_C
   norm_num
 
+theorem gevMass_kg_pos : 0 < gevMass_kg := by
+  unfold gevMass_kg e_C c_m_per_s
+  norm_num
+
 assert_pure_kernel si_defining_constants_pos
+assert_pure_kernel gevMass_kg_pos
 assert_pure_kernel josephson_von_klitzing_exact_quantum_triangle
 assert_pure_kernel molar_gas_and_faraday_exact_codata2022
 assert_pure_kernel room_temp_300K_electron_volt_scale

@@ -1,9 +1,9 @@
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
+import PhysProof.Foundations.InformationTheory.ProbBridge
 import PhysProof.Foundations.InformationTheory.VariationalMDLCode
 import PhysProof.Analysis.ModularTheory.CrossedProductEntropyBridge
 
-/-! Variational Gibbs-MDL Isomorphism — Exact `β = ln 2` Witten-CLPW generalized-entropy equivalence with ELBO variational MDL, pure-state two-part projection, and SAVI trace-shift invariance. -/
+/-! Finite-Dimensional Diagonal Gibbs-MDL Isomorphism — Finite-dimensional diagonal `MState` special case equating `β = ln 2` generalized entropy with ELBO variational MDL, pure-state two-part projection, and SAVI trace-shift invariance. -/
 
 set_option linter.style.longLine false
 
@@ -17,12 +17,8 @@ noncomputable section
 
 variable {H : Type} [Fintype H] [DecidableEq H]
 
-def finDistToProbDist (q : FinDist H) : ProbDistribution H where
-  prob := fun h => ⟨q.prob h, q.nonneg h, q.prob_le_one h⟩
-  normalized' := q.sum_one
-
 def finDistToMState (q : FinDist H) : MState H :=
-  MState.ofClassical (finDistToProbDist q)
+  MState.ofClassical q.toProbDistribution
 
 def mdlModularHamiltonian (α lik : H → ℝ) : HermitianMat H ℂ :=
   HermitianMat.diagonal ℂ (fun h => - Real.logb 2 (α h) - Real.logb 2 (lik h))
@@ -103,9 +99,7 @@ theorem finDistToMState_exp_val_diagonal (q : FinDist H) (f : H → ℝ) :
 
 theorem Sᵥₙ_finDistToMState (q : FinDist H) :
     Sᵥₙ (finDistToMState q) = PhysProof.InformationTheory.H q := by
-  unfold finDistToMState
-  rw [Sᵥₙ_ofClassical]
-  rfl
+  rw [finDistToMState, Sᵥₙ_ofClassical, ← H_eq_Hₛ]
 
 theorem neg_generalizedEntropy_div_log2_eq_variationalELBO (α lik : H → ℝ)
     (hα : ∀ h, 0 < α h) (q : FinDist H) :
@@ -365,7 +359,7 @@ theorem finiteVariationalELBO_eq_variationalELBO {F : Type*} [Nonempty H]
       · simp [hq0, hmap h]
   exact ⟨hZ, hpost, helbo⟩
 
-theorem variational_gibbs_mdl_isomorphism [Nonempty H]
+theorem finite_diagonal_gibbs_mdl_isomorphism [Nonempty H]
     (α lik : H → ℝ) (hα : ∀ h, 0 < α h) (hlik : ∀ h, 0 < lik h)
     (L₀ : ℝ) (q : FinDist H) (h₀ : H) :
     let Hmod := mdlModularHamiltonian α lik
@@ -400,17 +394,6 @@ theorem variational_gibbs_mdl_isomorphism [Nonempty H]
     htr2,
     mdl_gibbsState_shift_eq α lik hα hlik L₀⟩
 
-assert_no_sorry mdl_partitionFunction_eq_marginal
-assert_no_sorry mdl_gibbsState_eq_posterior
-assert_no_sorry neg_generalizedEntropy_div_log2_eq_variationalELBO
-assert_no_sorry neg_generalizedEntropy_gibbs_div_log2_eq_bayesCodeLength
-assert_no_sorry witten_clpw_deficit_eq_posterior_kl_bits
-assert_no_sorry pure_state_projection_recovers_twoPart
-assert_no_sorry trace_shift_savi_log_evalue_isomorphism
-assert_no_sorry mdl_gibbsState_shift_eq
-assert_no_sorry finiteVariationalELBO_eq_variationalELBO
-assert_no_sorry variational_gibbs_mdl_isomorphism
-
 assert_pure_kernel mdl_partitionFunction_eq_marginal
 assert_pure_kernel mdl_gibbsState_eq_posterior
 assert_pure_kernel neg_generalizedEntropy_div_log2_eq_variationalELBO
@@ -420,7 +403,7 @@ assert_pure_kernel pure_state_projection_recovers_twoPart
 assert_pure_kernel trace_shift_savi_log_evalue_isomorphism
 assert_pure_kernel mdl_gibbsState_shift_eq
 assert_pure_kernel finiteVariationalELBO_eq_variationalELBO
-assert_pure_kernel variational_gibbs_mdl_isomorphism
+assert_pure_kernel finite_diagonal_gibbs_mdl_isomorphism
 
 end
 

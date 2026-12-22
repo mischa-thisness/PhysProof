@@ -6,6 +6,7 @@ public meta import PhysProof.Util.AssertPureKernel
 public meta import PhysProof.Util.HeadlineScope
 public meta import PhysProof.Util.PhysTagAttribute
 public meta import PhysProof.Util.ProbePremises
+public meta import PhysProof.Util.SorryCarriers
 import all PhysProof.Foundations.Complexity.SATComputabilityBridge
 import all PhysProof.Physics.CondensedMatter.CoulombIonizationBridge
 
@@ -57,6 +58,8 @@ assert_vendored_axiom_inventory_matches_env
 assert_vendored_openai_pi_exponent_zero_sorry
 assert_shard_zero_native_axioms
 assert_shard_nolint_and_underscore_hyps_confined
+assert_sorry_thm_carriers_confined to
+assert_headline_premises_witnessed
 
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene in PhysProof
 #lint only unusedPhysicsHyp in PhysProof

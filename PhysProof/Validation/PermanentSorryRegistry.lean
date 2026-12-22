@@ -1,12 +1,15 @@
-import Lean.Elab.Command
+module
+
+public meta import Lean.Elab.Command
+public meta import Lean.Util.CollectAxioms
 
 /-! Permanent Sorry Registry — Permanent-by-design and honest-gap sorry module registry with compile-time validation. -/
 
+@[expose] public section
+
 namespace PhysProof.Validation
 
-open Lean Elab Command
-
-def permanentSorryModules : List Name := [
+meta def permanentSorryModules : List Lean.Name := [
   `PhysProof.Foundations.Awareness.Sun,
   `PhysProof.Foundations.Cognition.AwarenessBridge,
   `PhysProof.Foundations.InformationThermodynamics.GaiaSimulation,
@@ -20,6 +23,16 @@ def permanentSorryModules : List Name := [
   `PhysProof.Foundations.Metatheory.TaoICM,
   `PhysProof.Foundations.Metatheory.TegmarkIPAM
 ]
+
+end PhysProof.Validation
+
+end
+
+public meta section
+
+namespace PhysProof.Validation
+
+open Lean Elab Command
 
 elab "assert_permanent_sorry_registry_valid" : command => do
   let env ← getEnv
@@ -45,7 +58,14 @@ elab "assert_permanent_sorry_registry_valid" : command => do
       if let some m := mods[idx.toNat]? then
         if seen.contains m then
           let valSorry := ((ci.value? (allowOpaque := true)).map (·.hasSorry)).getD false
-          if ci.type.hasSorry || valSorry then
+          let axSorry ←
+            if env.header.isModule && !valSorry && !ci.type.hasSorry then
+              match ci with
+              | .axiomInfo _ | .thmInfo _ =>
+                pure ((← liftCoreM <| Lean.collectAxioms n).contains ``sorryAx)
+              | _ => pure false
+            else pure false
+          if ci.type.hasSorry || valSorry || axSorry then
             withSorry := withSorry.insert m
   let discharged := permanentSorryModules.filter (fun m => !withSorry.contains m)
   unless discharged.isEmpty do
@@ -53,3 +73,5 @@ elab "assert_permanent_sorry_registry_valid" : command => do
       no longer carry any direct `sorry`: {discharged}"
 
 end PhysProof.Validation
+
+end

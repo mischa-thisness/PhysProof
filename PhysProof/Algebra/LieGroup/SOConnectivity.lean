@@ -2527,7 +2527,7 @@ private lemma matrix_noSmallSubgroups_complex (m : ℕ) :
 
 end MatrixNSS
 
-instance instIsTopologicalGroupSU (n : ℕ) : IsTopologicalGroup (SpecialUnitaryGroup n) where
+def instIsTopologicalGroupSU (n : ℕ) : IsTopologicalGroup (SpecialUnitaryGroup n) where
   continuous_mul := by
     apply Continuous.subtype_mk
     exact continuous_subtype_val.fst'.matrix_mul continuous_subtype_val.snd'

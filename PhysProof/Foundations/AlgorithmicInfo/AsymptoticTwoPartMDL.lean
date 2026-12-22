@@ -4,7 +4,6 @@ import Mathlib.Computability.PartrecCode
 import Mathlib.Data.Finset.Max
 import Mathlib.Data.Nat.Log
 import Mathlib.Topology.Algebra.InfiniteSum.Real
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Foundations.InformationTheory.VariationalMDLCode
 import PhysProof.Foundations.AlgorithmicInfo.KolmogorovUncomputable
@@ -730,22 +729,6 @@ theorem prefix_mdl_cic0_certificate :
     (∀ w₁ w₂ : List Bool, prefixEncode w₁ <+: prefixEncode w₂ → w₁ = w₂) ∧
     (∀ w : List Bool, (prefixEncode w).length = 2 * w.length + 1) :=
   ⟨fun _ _ h => prefixEncode_prefixFree h, prefixEncode_length⟩
-
-assert_no_sorry prefixEncode_length
-assert_no_sorry prefixEncode_prefixFree
-assert_no_sorry natPrefixLen_kraft_finset_le_one
-assert_no_sorry natPrefixLen_kraft_tsum_le_one
-assert_no_sorry prefixCodeLength_kraft_tsum_le_one
-assert_no_sorry K_TR_antitone
-assert_no_sorry C_twoPart_TR_eq_inf_K_TR
-assert_no_sorry C_twoPart_T_eq_inf_K_T
-assert_no_sorry C_twoPart_TR_antitone
-assert_no_sorry C_twoPart_T_attained
-assert_no_sorry C_twoPart_TR_eventually_eq
-assert_no_sorry universal_twoPart_le_of_prefixPrior
-assert_no_sorry codelength_four_level_sandwich
-assert_no_sorry codelength_three_level_inf_sandwich
-assert_no_sorry prefix_mdl_cic0_certificate
 
 assert_zero_axioms prefixEncode_length
 assert_zero_axioms prefixEncode_prefixFree
