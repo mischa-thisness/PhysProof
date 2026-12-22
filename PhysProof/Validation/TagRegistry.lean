@@ -680,6 +680,17 @@ add_to_lit_ref ARXIV "2509.22445" "Shaw et al. encoder MDL" PhysProof.Informatio
 add_to_lit_ref DOI "10.1088/1367-2630/16/10/103011" "Reeb-Wolf Landauer heat" PhysProof.InformationThermodynamics.PhysicalMDLSiliconBridge.physical_mdl_silicon_vertical_bridge
 add_to_lit_ref DOI "10.1147/rd.53.0183" "Landauer erasure bound" PhysProof.InformationThermodynamics.PhysicalMDLSiliconBridge.physical_mdl_silicon_vertical_bridge
 
+add_to_phys_tag "PP-0249" "C* Trace Cone Ideal Iso" PhysProof.Analysis.CStarAlgebra.ExtendedTraceIdealTransport.traceConeEquiv_induces_closedIdeal_orderIso
+add_to_phys_tier kernel_pure "operator-spectral" PhysProof.Analysis.CStarAlgebra.ExtendedTraceIdealTransport.traceConeEquiv_induces_closedIdeal_orderIso
+
+add_to_phys_tag "PP-0250" "Companion Exp Gauge Law" PhysProof.Analysis.Matrix.CompanionExponentialGauge.companion_exponential_gauge_synthesis
+add_to_phys_tier kernel_pure "operator-spectral" PhysProof.Analysis.Matrix.CompanionExponentialGauge.companion_exponential_gauge_synthesis
+
+add_to_phys_tag "PP-0251" "Companion Gauge CIC_0" PhysProof.Analysis.Matrix.CompanionExponentialGaugeCert.companion_exponential_gauge_cic0_certificate
+add_to_phys_tier zero_axiom "operator-spectral" PhysProof.Analysis.Matrix.CompanionExponentialGaugeCert.companion_exponential_gauge_cic0_certificate
+add_to_phys_tier zero_axiom "operator-spectral" PhysProof.Analysis.Matrix.CompanionExponentialGaugeCert.companion_gauge_intertwine_cic0
+add_to_phys_tier zero_axiom "operator-spectral" PhysProof.Analysis.Matrix.CompanionExponentialGaugeCert.witness3_companion_gauge_exact
+
 def zUnitsBundle : PhysProof.LocallyTrivialPrincipalBundle ℤˣ ℤˣ Unit Unit :=
   (PhysProof.probeUnitTrivialization (G := ℤˣ)).toLocallyTrivial
 
@@ -1745,6 +1756,33 @@ register_nontrivial_witness
   PhysProof.TagRegistry.zeroizeByteTraceWitness_nontrivial
   "16-vocab 4x23 EncoderHardwareTrace (R_t=2, R_s=4) zeroizing 0xFF with 8 bit erasures != 0"
 
+open scoped ComplexOrder PhysProof.Analysis.CStarAlgebra.ExtendedTraceIdealTransport in
+noncomputable def complexExtendedTraceWitness :
+    PhysProof.Analysis.CStarAlgebra.ExtendedTraceIdealTransport.ExtendedTrace ℂ :=
+  (PhysProof.Analysis.CStarAlgebra.ExtendedTraceIdealTransport.ClosedTwoSidedIdeal.bot
+    (A := ℂ)).indicatorTrace
+
+open scoped ComplexOrder PhysProof.Analysis.CStarAlgebra.ExtendedTraceIdealTransport in
+theorem complexExtendedTraceWitness_nontrivial :
+    complexExtendedTraceWitness ⟨1, zero_le_one⟩ ≠ 0 := by
+  change (PhysProof.Analysis.CStarAlgebra.ExtendedTraceIdealTransport.ClosedTwoSidedIdeal.bot
+    (A := ℂ)).indicatorTrace ⟨1, zero_le_one⟩ ≠ 0
+  have h1 : (1 : ℂ) ∉
+      PhysProof.Analysis.CStarAlgebra.ExtendedTraceIdealTransport.ClosedTwoSidedIdeal.bot (A := ℂ) := by
+    intro hmem
+    have hzero : (1 : ℂ) = 0 := hmem
+    exact one_ne_zero hzero
+  simp [PhysProof.Analysis.CStarAlgebra.ExtendedTraceIdealTransport.ClosedTwoSidedIdeal.indicatorTrace, h1]
+
+assert_pure_kernel complexExtendedTraceWitness
+assert_pure_kernel complexExtendedTraceWitness_nontrivial
+
+register_nontrivial_witness
+  PhysProof.Analysis.CStarAlgebra.ExtendedTraceIdealTransport.ExtendedTrace
+  PhysProof.TagRegistry.complexExtendedTraceWitness
+  PhysProof.TagRegistry.complexExtendedTraceWitness_nontrivial
+  "indicator ExtendedTrace of the zero ideal on ℂ mapping 1 to ⊤ != 0"
+
 assert_premises_not_refutable PhysProof.InformationTheory.VariationalMDL.variational_eq_kl_posterior_add_bayes
 assert_premises_not_refutable PhysProof.AlgorithmicInfo.AsymptoticTwoPartMDL.codelength_four_level_sandwich
 assert_premises_not_refutable PhysProof.NeuralControl.AsymptoticEncoderMDL.repaired_theorem1_encoder_asymptotic_twoPart
@@ -1753,5 +1791,8 @@ assert_premises_not_refutable PhysProof.InformationTheory.VariationalGibbsMDL.va
 assert_premises_not_refutable PhysProof.InformationThermodynamics.PhysicalDescriptionLength.physical_description_length_synthesis
 assert_premises_not_refutable PhysProof.Validation.RawData.SaviMdlEProcess.bayesian_redundancy_e_expectation_le_one
 assert_premises_not_refutable PhysProof.InformationThermodynamics.PhysicalMDLSiliconBridge.physical_mdl_silicon_vertical_bridge
+assert_premises_not_refutable PhysProof.Analysis.CStarAlgebra.ExtendedTraceIdealTransport.traceConeEquiv_induces_closedIdeal_orderIso
+assert_premises_not_refutable PhysProof.Analysis.Matrix.CompanionExponentialGauge.companion_exponential_gauge_synthesis
+assert_premises_not_refutable PhysProof.Analysis.Matrix.CompanionExponentialGaugeCert.companion_exponential_gauge_cic0_certificate
 
 end PhysProof.TagRegistry

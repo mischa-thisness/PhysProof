@@ -49,7 +49,7 @@ Automation (`--stamp-trust`) **never** edits or relaxes this block. Any breach f
 | `physproof_closures` | `81` | `physproof-live/public/data/proofs.json` |
 <!-- END TRUST-PINS -->
 
-- **Headline Scope Grades**: **114** pillar headlines (`whole=63`, `clauses=31`, `special_case=1`, `conditional_on=1`, `toy_model=18`) verified at compile time across `PhysProof/Validation/HeadlineScopeLedger.lean` (`78`) and the 10 Colab-safe sharded verification roots `PhysProof/Validation/Shards/Wave{1,2A,2A2,2B,2B2,2C,2Empirical,3}Gates.lean` (`23 + 4 + 3 + 2 + 1 + 2 + 0 + 1 = 36`) + `DeepMindGates.lean` (`0`) + `DeepMindCoreGates.lean` (`0`).
+- **Headline Scope Grades**: **117** pillar headlines (`whole=66`, `clauses=31`, `special_case=1`, `conditional_on=1`, `toy_model=18`) verified at compile time across `PhysProof/Validation/HeadlineScopeLedger.lean` (`81`) and the 10 Colab-safe sharded verification roots `PhysProof/Validation/Shards/Wave{1,2A,2A2,2B,2B2,2C,2Empirical,3}Gates.lean` (`23 + 4 + 3 + 2 + 1 + 2 + 0 + 1 = 36`) + `DeepMindGates.lean` (`0`) + `DeepMindCoreGates.lean` (`0`).
 
 ---
 

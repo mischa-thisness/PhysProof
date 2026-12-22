@@ -257,7 +257,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene in PhysProof
 
 /--
-error: -- Found 7 errors in 68133 declarations (plus 57298 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 7 errors in 68261 declarations (plus 57477 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -1222,10 +1222,29 @@ assert_pure_kernel PhysProof.InformationThermodynamics.PhysicalMDLSiliconBridge.
 assert_pure_kernel PhysProof.InformationThermodynamics.PhysicalMDLSiliconBridge.trace_hardware_zeroize_byte_positive_witness
 assert_pure_kernel PhysProof.InformationThermodynamics.PhysicalMDLSiliconBridge.hardware_mdl_three_channel_dissipation_floor
 assert_pure_kernel PhysProof.InformationThermodynamics.PhysicalMDLSiliconBridge.physical_mdl_silicon_vertical_bridge
+assert_pure_kernel PhysProof.Analysis.CStarAlgebra.ExtendedTraceIdealTransport.closedIdeal_mem_of_star_mul_le
+assert_pure_kernel PhysProof.Analysis.CStarAlgebra.ExtendedTraceIdealTransport.closedIdeal_hereditary
+assert_pure_kernel PhysProof.Analysis.CStarAlgebra.ExtendedTraceIdealTransport.ExtendedTrace.idempotent_eq_indicatorTrace
+assert_pure_kernel PhysProof.Analysis.CStarAlgebra.ExtendedTraceIdealTransport.closedIdealOrderIsoOfTraceConeEquiv
+assert_pure_kernel PhysProof.Analysis.CStarAlgebra.ExtendedTraceIdealTransport.traceConeEquiv_induces_closedIdeal_orderIso
+assert_pure_kernel PhysProof.Analysis.Matrix.CompanionExponentialGauge.pascalGauge_mul
+assert_pure_kernel PhysProof.Analysis.Matrix.CompanionExponentialGauge.pascalGauge_det
+assert_pure_kernel PhysProof.Analysis.Matrix.CompanionExponentialGauge.jordanShift_mul_pascalGauge
+assert_pure_kernel PhysProof.Analysis.Matrix.CompanionExponentialGauge.companion_exponential_gauge_conjugation
+assert_pure_kernel PhysProof.Analysis.Matrix.CompanionExponentialGauge.companionPoly_taylor_shift
+assert_pure_kernel PhysProof.Analysis.Matrix.CompanionExponentialGauge.companion_exact_jordan_of_power_poly
+assert_pure_kernel PhysProof.Analysis.Matrix.CompanionExponentialGauge.gaugeDefect_rank_le_one
+assert_pure_kernel PhysProof.Analysis.Matrix.CompanionExponentialGauge.companion_exponential_gauge_synthesis
+assert_zero_axioms PhysProof.Analysis.Matrix.CompanionExponentialGaugeCert.pascal_jordan_intertwine
+assert_zero_axioms PhysProof.Analysis.Matrix.CompanionExponentialGaugeCert.pascalEntry_diag
+assert_zero_axioms PhysProof.Analysis.Matrix.CompanionExponentialGaugeCert.companion_gauge_intertwine_cic0
+assert_zero_axioms PhysProof.Analysis.Matrix.CompanionExponentialGaugeCert.witness3_exact_jordan_zero_defect
+assert_zero_axioms PhysProof.Analysis.Matrix.CompanionExponentialGaugeCert.witness3_companion_gauge_exact
+assert_zero_axioms PhysProof.Analysis.Matrix.CompanionExponentialGaugeCert.companion_exponential_gauge_cic0_certificate
 
 /--
 info: PhysProof.Quantum.PhotonNumber.entropy_photon_number_inequality: premises not cheaply refutable; witnessed 0/3 (unwitnessed: OAI.EntropyPhotonNumber.State, OAI.EntropyPhotonNumber.FiniteEnergy, OAI.EntropyPhotonNumber.IsBeamSplitterOutput)
-78 headlines probed: 0 refutable, 0 bumped-universe, 46/49 project premise heads witnessed
+81 headlines probed: 0 refutable, 0 bumped-universe, 46/49 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises

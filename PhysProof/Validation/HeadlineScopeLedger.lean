@@ -59,8 +59,11 @@ import PhysProof.Foundations.InformationTheory.VariationalGibbsMDL
 import PhysProof.Foundations.InformationThermodynamics.PhysicalDescriptionLength
 import PhysProof.Foundations.InformationThermodynamics.PhysicalMDLSiliconBridge
 import PhysProof.Validation.RawData.SaviMdlEProcess
+import PhysProof.Analysis.CStarAlgebra.ExtendedTraceIdealTransport
+import PhysProof.Analysis.Matrix.CompanionExponentialGauge
+import PhysProof.Analysis.Matrix.CompanionExponentialGaugeCert
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 78 root headlines (114 total with Wave1/2A/2A2/2B/2B2/2C/3). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 81 root headlines (117 total with Wave1/2A/2A2/2B/2B2/2C/3). -/
 
 headline_scope PhysProof.yang_mills_existence_and_mass_gap
   (pillar := "qft-gauge-geometry")
@@ -684,6 +687,33 @@ headline_scope PhysProof.InformationThermodynamics.PhysicalMDLSiliconBridge.phys
   (not_verified := "Unconstrained EncoderHardwareTrace family (no encoder-to-RTL execution tie), \
     gate-local fairCoin per-lane resets, and CMOS/SPICE parasitics.")
 
+headline_scope PhysProof.Analysis.CStarAlgebra.ExtendedTraceIdealTransport.traceConeEquiv_induces_closedIdeal_orderIso
+  (pillar := "operator-spectral")
+  (source := "Clean-room CC0-1.0 operator-algebraic transport: additive bijection of extended \
+    trace cones on non-unital C*-algebras induces an order isomorphism of closed two-sided *-ideals.")
+  (grade := whole)
+  (axioms := [])
+  (not_verified := "Cuntz-semigroup or Elliott classification beyond the closed two-sided *-ideal \
+    inclusion poset induced by idempotent l.s.c. extended traces.")
+
+headline_scope PhysProof.Analysis.Matrix.CompanionExponentialGauge.companion_exponential_gauge_synthesis
+  (pillar := "operator-spectral")
+  (source := "Clean-room CC0-1.0 Pascal unipotent gauge synthesis over commutative rings with \
+    strong rank condition: group law, det=1, companion conjugation, Taylor shift, and rank <= 1 defect.")
+  (grade := whole)
+  (axioms := [])
+  (not_verified := "Matrix.exp(z N) identification over Q-algebras, arbitrary CommRings without \
+    StrongRankCondition for rank, and infinite-dimensional shift operators.")
+
+headline_scope PhysProof.Analysis.Matrix.CompanionExponentialGaugeCert.companion_exponential_gauge_cic0_certificate
+  (pillar := "operator-spectral")
+  (source := "Tier-0 pure CIC_0 (0 axioms, 0 quots, 0 opaques) integer Pascal gauge certificate: \
+    unit diagonal, universal companion intertwining with row-m defect, and exact 3x3 z=2 Jordan witness.")
+  (grade := whole)
+  (axioms := [])
+  (not_verified := "Two-sided conjugation P(-z)CP(z), formal matrix rank <= 1, and scalar lifts \
+    beyond Int (proved separately in CompanionExponentialGauge.lean).")
+
 /--
 error: headline_scope failed: the axiom footprint of 'PhysProof.cpt_theorem_unconditional' is
 not the one written.
@@ -745,7 +775,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_unconditional
     "PhysProof.constructive_yang_mills_existence_axiom"
   ])
 
-assert_headline_scope_count 78
+assert_headline_scope_count 81
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

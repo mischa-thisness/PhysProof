@@ -103,6 +103,7 @@ import PhysProof.Algebra.LieGroup.SpecialUnitarySpinLift
 import PhysProof.Algebra.LieGroup.SpecialUnitaryTwoPlane
 import PhysProof.Algebra.LieGroup.SpecialUnitaryTwoPlaneGeneration
 import PhysProof.Algebra.LieGroup.UnitarySphereSection
+import PhysProof.Analysis.CStarAlgebra.ExtendedTraceIdealTransport
 import PhysProof.Analysis.CStarAlgebra.FourExponentialDecomposition
 import PhysProof.Analysis.CStarAlgebra.StrongExponentialApproximation
 import PhysProof.Analysis.ComplexAnalysis.AnalyticCollarDecay
@@ -164,6 +165,8 @@ import PhysProof.Analysis.Hermitian.TensorDifference
 import PhysProof.Analysis.HilbertSchmidt
 import PhysProof.Analysis.JentzschSimplicity
 import PhysProof.Analysis.MargolusLevitinBound
+import PhysProof.Analysis.Matrix.CompanionExponentialGauge
+import PhysProof.Analysis.Matrix.CompanionExponentialGaugeCert
 import PhysProof.Analysis.Matrix.DeterminantDerivative
 import PhysProof.Analysis.Matrix.KroneckerMulVec
 import PhysProof.Analysis.Matrix.UnitaryGroupCompact
