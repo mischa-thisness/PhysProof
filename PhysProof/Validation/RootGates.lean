@@ -257,7 +257,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene in PhysProof
 
 /--
-error: -- Found 7 errors in 68261 declarations (plus 57477 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 7 errors in 68537 declarations (plus 57717 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -1242,10 +1242,18 @@ assert_zero_axioms PhysProof.Analysis.Matrix.CompanionExponentialGaugeCert.compa
 assert_zero_axioms PhysProof.Analysis.Matrix.CompanionExponentialGaugeCert.witness3_exact_jordan_zero_defect
 assert_zero_axioms PhysProof.Analysis.Matrix.CompanionExponentialGaugeCert.witness3_companion_gauge_exact
 assert_zero_axioms PhysProof.Analysis.Matrix.CompanionExponentialGaugeCert.companion_exponential_gauge_cic0_certificate
+assert_pure_kernel PhysProof.PBR.overlap_pow_le
+assert_pure_kernel PhysProof.PBR.pbr_zero_plus
+assert_pure_kernel PhysProof.PBR.exists_antidistinguishing_measurement
+assert_pure_kernel PhysProof.PBR.pbr_theorem
+assert_pure_kernel PhysProof.PBR.pbr_premises_satisfiable
+assert_pure_kernel PhysProof.PBR.overlap_sq_le_sum_min
+assert_pure_kernel PhysProof.PBR.overlapping_models_without_independence
+assert_pure_kernel PhysProof.PBR.independence_not_removable
 
 /--
 info: PhysProof.Quantum.PhotonNumber.entropy_photon_number_inequality: premises not cheaply refutable; witnessed 0/3 (unwitnessed: OAI.EntropyPhotonNumber.State, OAI.EntropyPhotonNumber.FiniteEnergy, OAI.EntropyPhotonNumber.IsBeamSplitterOutput)
-81 headlines probed: 0 refutable, 0 bumped-universe, 46/49 project premise heads witnessed
+82 headlines probed: 0 refutable, 0 bumped-universe, 49/52 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises

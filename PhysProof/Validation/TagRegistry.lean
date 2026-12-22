@@ -691,6 +691,10 @@ add_to_phys_tier zero_axiom "operator-spectral" PhysProof.Analysis.Matrix.Compan
 add_to_phys_tier zero_axiom "operator-spectral" PhysProof.Analysis.Matrix.CompanionExponentialGaugeCert.companion_gauge_intertwine_cic0
 add_to_phys_tier zero_axiom "operator-spectral" PhysProof.Analysis.Matrix.CompanionExponentialGaugeCert.witness3_companion_gauge_exact
 
+add_to_phys_tag "PP-0252" "PBR Psi-Ontology" PhysProof.PBR.pbr_theorem
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.PBR.pbr_theorem
+add_to_lit_ref ARXIV "1111.3328" "PBR reality of the state" PhysProof.PBR.pbr_theorem
+
 def zUnitsBundle : PhysProof.LocallyTrivialPrincipalBundle ℤˣ ℤˣ Unit Unit :=
   (PhysProof.probeUnitTrivialization (G := ℤˣ)).toLocallyTrivial
 
@@ -1783,6 +1787,50 @@ register_nontrivial_witness
   PhysProof.TagRegistry.complexExtendedTraceWitness_nontrivial
   "indicator ExtendedTrace of the zero ideal on ℂ mapping 1 to ⊤ != 0"
 
+open MeasureTheory in
+noncomputable def qubitPBRModelWitness :
+    PhysProof.PBR.OntologicalModel ![PhysProof.PBR.ketZero, PhysProof.PBR.ketPlus]
+      (fun t : Fin 2 => Measure.dirac t) 2 :=
+  PhysProof.PBR.diracModel _ 2
+
+theorem qubitPBRModelWitness_nontrivial :
+    MState.pure PhysProof.PBR.ketZero ≠ MState.pure PhysProof.PBR.ketPlus ∧
+      qubitPBRModelWitness.PreparationIndependent :=
+  ⟨PhysProof.PBR.pbr_premises_satisfiable.1, PhysProof.PBR.pbr_premises_satisfiable.2 2⟩
+
+theorem qubitPBRModelWitness_preparationIndependent :
+    qubitPBRModelWitness.PreparationIndependent :=
+  qubitPBRModelWitness_nontrivial.2
+
+theorem ketPlus_amplitudes_ne_zero :
+    PhysProof.PBR.ketPlus.vec 0 ≠ 0 ∧ PhysProof.PBR.ketPlus.vec 1 ≠ 0 := by
+  have h : ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ ≠ 0 :=
+    inv_ne_zero (Complex.ofReal_ne_zero.2 (Real.sqrt_ne_zero'.2 zero_lt_two))
+  exact ⟨h, h⟩
+
+assert_pure_kernel qubitPBRModelWitness
+assert_pure_kernel qubitPBRModelWitness_nontrivial
+assert_pure_kernel qubitPBRModelWitness_preparationIndependent
+assert_pure_kernel ketPlus_amplitudes_ne_zero
+
+register_nontrivial_witness
+  PhysProof.PBR.OntologicalModel
+  PhysProof.TagRegistry.qubitPBRModelWitness
+  PhysProof.TagRegistry.qubitPBRModelWitness_nontrivial
+  "preparation-independent two-copy model of the distinct qubit states |0> and |+>"
+
+register_nontrivial_witness
+  PhysProof.PBR.OntologicalModel.PreparationIndependent
+  PhysProof.TagRegistry.qubitPBRModelWitness_preparationIndependent
+  PhysProof.TagRegistry.qubitPBRModelWitness_nontrivial
+  "independent two-copy preparations of the distinct qubit states |0> and |+>"
+
+register_nontrivial_witness
+  Ket
+  PhysProof.PBR.ketPlus
+  PhysProof.TagRegistry.ketPlus_amplitudes_ne_zero
+  "qubit superposition |+> with both amplitudes 1/sqrt 2 != 0"
+
 assert_premises_not_refutable PhysProof.InformationTheory.VariationalMDL.variational_eq_kl_posterior_add_bayes
 assert_premises_not_refutable PhysProof.AlgorithmicInfo.AsymptoticTwoPartMDL.codelength_four_level_sandwich
 assert_premises_not_refutable PhysProof.NeuralControl.AsymptoticEncoderMDL.repaired_theorem1_encoder_asymptotic_twoPart
@@ -1794,5 +1842,6 @@ assert_premises_not_refutable PhysProof.InformationThermodynamics.PhysicalMDLSil
 assert_premises_not_refutable PhysProof.Analysis.CStarAlgebra.ExtendedTraceIdealTransport.traceConeEquiv_induces_closedIdeal_orderIso
 assert_premises_not_refutable PhysProof.Analysis.Matrix.CompanionExponentialGauge.companion_exponential_gauge_synthesis
 assert_premises_not_refutable PhysProof.Analysis.Matrix.CompanionExponentialGaugeCert.companion_exponential_gauge_cic0_certificate
+assert_premises_not_refutable PhysProof.PBR.pbr_theorem
 
 end PhysProof.TagRegistry

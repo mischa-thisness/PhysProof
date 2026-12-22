@@ -62,8 +62,9 @@ import PhysProof.Validation.RawData.SaviMdlEProcess
 import PhysProof.Analysis.CStarAlgebra.ExtendedTraceIdealTransport
 import PhysProof.Analysis.Matrix.CompanionExponentialGauge
 import PhysProof.Analysis.Matrix.CompanionExponentialGaugeCert
+import PhysProof.Physics.Quantum.PBRTheorem
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 81 root headlines (117 total with Wave1/2A/2A2/2B/2B2/2C/3). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 82 root headlines (118 total with Wave1/2A/2A2/2B/2B2/2C/3). -/
 
 headline_scope PhysProof.yang_mills_existence_and_mass_gap
   (pillar := "qft-gauge-geometry")
@@ -714,6 +715,15 @@ headline_scope PhysProof.Analysis.Matrix.CompanionExponentialGaugeCert.companion
   (not_verified := "Two-sided conjugation P(-z)CP(z), formal matrix rank <= 1, and scalar lifts \
     beyond Int (proved separately in CompanionExponentialGauge.lean).")
 
+headline_scope PhysProof.PBR.pbr_theorem
+  (pillar := "quantum-info")
+  (source := "Pusey-Barrett-Rudolph (2012, arXiv:1111.3328): preparation-independent ontological \
+    models of distinct finite-dimensional pure states have mutually singular ontic measures.")
+  (grade := clauses "exact zero-noise no-go; robust Eq. (7) not included")
+  (axioms := [])
+  (not_verified := "Noise-robust bound D >= 1 - 2 eps^(1/n), explicit copy number, mixed or \
+    infinite-dimensional states, and joint ontic states beyond lists of single-system ones.")
+
 /--
 error: headline_scope failed: the axiom footprint of 'PhysProof.cpt_theorem_unconditional' is
 not the one written.
@@ -775,7 +785,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_unconditional
     "PhysProof.constructive_yang_mills_existence_axiom"
   ])
 
-assert_headline_scope_count 81
+assert_headline_scope_count 82
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

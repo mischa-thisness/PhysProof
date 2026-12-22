@@ -1134,6 +1134,7 @@ import PhysProof.Physics.Quantum.MetrologyOptimalPhase
 import PhysProof.Physics.Quantum.MetrologySensitivity
 import PhysProof.Physics.Quantum.MultipartiteGramEntropy
 import PhysProof.Physics.Quantum.NeutronGravityPhase
+import PhysProof.Physics.Quantum.PBRTheorem
 import PhysProof.Physics.Quantum.PageWoottersClockPOVM
 import PhysProof.Physics.Quantum.PageWoottersConditioning
 import PhysProof.Physics.Quantum.PageWoottersFiniteHamiltonian
