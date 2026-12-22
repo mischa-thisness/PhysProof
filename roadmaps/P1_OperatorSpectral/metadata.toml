@@ -33,6 +33,7 @@ source_dirs = [
   "PhysProof/Analysis/Sobolev",
   "PhysProof/Mathlib",
   "PhysProof/ThirdParty/DeepMind/BCHZassenhaus",
+  "PhysProof/Targets/SpectralGap",
   "PhysProof/Targets/SpectralGapHierarchy.lean",
   "PhysProof/Targets/SpectralGapUndecidability.lean",
 ]

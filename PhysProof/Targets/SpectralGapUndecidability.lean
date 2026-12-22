@@ -11,8 +11,9 @@ import PhysProof.Foundations.ComputableAnalysis.FiniteMatrixGap
 import PhysProof.Analysis.Hermitian.PositiveScaling
 import Mathlib.NumberTheory.Zsqrtd.GaussianInt
 import Mathlib.Data.List.GetD
+import PhysProof.Targets.SpectralGap.GadgetEncoding
 
-/-! Spectral Gap Undecidability — Spectral gap undecidability (Cubitt-Perez-Garcia-Wolf 2015). -/
+/-! Spectral Gap Undecidability — Undecidability of the spectral gap on periodic grids with growing local dimension (Cubitt-Perez-Garcia-Wolf 2015, remark on periodic boundaries after Corollary 7). -/
 
 namespace PhysProof
 
@@ -166,6 +167,64 @@ noncomputable def LatticeHamiltonianDesc.finiteVolumeGap
 def LatticeHamiltonianDesc.hasSpectralGap (desc : LatticeHamiltonianDesc) : Prop :=
   ∃ (Δ : ℝ), 0 < Δ ∧ ∃ (L₀ : ℕ), ∀ (L : ℕ), L₀ ≤ L → desc.finiteVolumeGap L ≥ Δ
 
+def LatticeHamiltonianDesc.isGapless (desc : LatticeHamiltonianDesc) : Prop :=
+  ∃ c : ℝ, 0 < c ∧ ∀ ε : ℝ, 0 < ε → ∀ L₀ : ℕ, ∃ L, L₀ ≤ L ∧ ∃ E₀ : ℝ,
+    IsLeast (spectrum ℝ (desc.finiteVolumeHamiltonian L)) E₀ ∧
+      ∀ x ∈ Set.Icc E₀ (E₀ + c),
+        ∃ μ ∈ spectrum ℝ (desc.finiteVolumeHamiltonian L), |μ - x| ≤ ε
+
+open scoped ComplexOrder in
+def LatticeHamiltonianDesc.isFrustrationFree (desc : LatticeHamiltonianDesc) : Prop :=
+  desc.interaction.PosSemidef ∧
+    ∀ L, 2 ≤ L → IsLeast (spectrum ℝ (desc.finiteVolumeHamiltonian L)) 0
+
+theorem LatticeHamiltonianDesc.isGapless.not_hasSpectralGap {desc : LatticeHamiltonianDesc}
+    (h : desc.isGapless) : ¬ desc.hasSpectralGap := by
+  rintro ⟨Δ, hΔ, L₀, hgap⟩
+  obtain ⟨c, hc, hdense⟩ := h
+  have hm : 0 < min Δ c := lt_min hΔ hc
+  obtain ⟨L, hL, E₀, hE₀, hwin⟩ := hdense (min Δ c / 4) (by linarith) L₀
+  obtain ⟨μ, hμ, hμx⟩ := hwin (E₀ + min Δ c / 2)
+    ⟨by linarith, by linarith [min_le_right Δ c]⟩
+  rw [abs_le] at hμx
+  have h1 : E₀ < μ := by linarith
+  have h2 : μ - E₀ < Δ := by linarith [min_le_left Δ c]
+  refine absurd (hgap L hL) (not_le.mpr ?_)
+  unfold LatticeHamiltonianDesc.finiteVolumeGap
+  by_cases hN : desc.localDim ^ (L * L) < 2
+  · simpa only [dite_eq_left hN] using hΔ
+  by_cases hH : (desc.finiteVolumeHamiltonian L).IsHermitian
+  swap
+  · simpa only [dite_eq_right hN, dite_eq_right hH] using hΔ
+  have hspec : ∀ x, x ∈ spectrum ℝ (desc.finiteVolumeHamiltonian L) ↔
+      ∃ i, hH.eigenvalues₀ i = x := fun x => by
+    rw [hH.spectrum_real_eq_range_eigenvalues]
+    refine ⟨fun ⟨i, hi⟩ => ⟨_, hi⟩, fun ⟨k, hk⟩ =>
+      ⟨Fintype.equivOfCardEq (Fintype.card_fin _) k, ?_⟩⟩
+    rw [← hk, Matrix.IsHermitian.eigenvalues, Equiv.symm_apply_apply]
+  obtain ⟨i, hi⟩ := (hspec μ).mp hμ
+  obtain ⟨j, hj⟩ := (hspec E₀).mp hE₀.1
+  have hlast : ∀ k : Fin (Fintype.card (Fin (desc.localDim ^ (L * L)))),
+      k.val ≤ desc.localDim ^ (L * L) - 1 := fun k => by
+    have := k.isLt
+    simp only [Fintype.card_fin] at this
+    omega
+  simp only [dite_eq_right hN, dite_eq_left hH]
+  have hlow : E₀ ≤ hH.eigenvalues₀ ⟨desc.localDim ^ (L * L) - 1, by
+      rw [Fintype.card_fin]; omega⟩ := hE₀.2 ((hspec _).mpr ⟨_, rfl⟩)
+  have hhigh : hH.eigenvalues₀ ⟨desc.localDim ^ (L * L) - 2, by
+      rw [Fintype.card_fin]; omega⟩ ≤ μ := by
+    rw [← hi]
+    refine hH.eigenvalues₀_antitone (Fin.le_def.mpr ?_)
+    have hne : i.val ≠ desc.localDim ^ (L * L) - 1 := fun h => by
+      have : hH.eigenvalues₀ i ≤ hH.eigenvalues₀ j :=
+        hH.eigenvalues₀_antitone (Fin.le_def.mpr (h ▸ hlast j))
+      linarith
+    have := hlast i
+    change i.val ≤ desc.localDim ^ (L * L) - 2
+    omega
+  linarith
+
 theorem spectral_gap_undecidable
     (encode : Nat.Partrec.Code → LatticeHamiltonianDesc)
     (h_comp : Computable encode)
@@ -233,16 +292,417 @@ theorem halting_iff_gapped_not_halting_iff_gapless
   iff_not_self ((h_gapped Nat.Partrec.Code.zero).symm.trans
     (h_gapless Nat.Partrec.Code.zero))
 
-axiom cubitt_perez_wolf_encoding :
-    Nat.Partrec.Code → LatticeHamiltonianDesc
+section GadgetHamiltonian
 
-axiom cubitt_perez_wolf_encoding_computable :
-    Computable cubitt_perez_wolf_encoding
+open SpectralGap CounterUniversality
 
-axiom cubitt_perez_wolf_encoding_halting :
+private theorem latticeBonds_eq_image {L : ℕ} [NeZero L] (hL : 2 ≤ L) :
+    latticeBonds L = Finset.univ.image fun b : Bond L =>
+      (siteIndex L (bondSrc b), siteIndex L (bondTgt b)) := by
+  have : Fact (1 < L) := ⟨hL⟩
+  have hL0 : L ≠ 0 := by omega
+  have hsucc : ∀ x : ZMod L, (x + 1).val = (x.val + 1) % L := fun x => by
+    rw [ZMod.val_add, ZMod.val_one]
+  have hcast : ∀ x : Fin L, ((x.val : ZMod L)).val = x.val := fun x =>
+    ZMod.val_natCast_of_lt x.isLt
+  ext ⟨i, j⟩
+  simp only [latticeBonds, dite_eq_right hL0, Finset.mem_union, Finset.mem_image,
+    Finset.mem_univ, true_and]
+  constructor
+  · rintro (⟨⟨x, y⟩, h⟩ | ⟨⟨x, y⟩, h⟩)
+    · refine ⟨((x.val, y.val), false), h ▸ Prod.ext (Fin.ext ?_) (Fin.ext ?_)⟩
+      · simp only [siteIndex_val, bondSrc, Bool.false_eq_true, ite_false, hcast]
+      · simp only [siteIndex_val, bondTgt, Bool.false_eq_true, ite_false, hcast, hsucc]
+    · refine ⟨((x.val, y.val), true), h ▸ Prod.ext (Fin.ext ?_) (Fin.ext ?_)⟩
+      · simp only [siteIndex_val, bondSrc, ite_true, hcast, hsucc]
+      · simp only [siteIndex_val, bondTgt, ite_true, hcast]
+  · rintro ⟨⟨⟨x, y⟩, b⟩, h⟩
+    cases b with
+    | false =>
+      refine Or.inl ⟨(⟨x.val, ZMod.val_lt x⟩, ⟨y.val, ZMod.val_lt y⟩),
+        h ▸ Prod.ext (Fin.ext ?_) (Fin.ext ?_)⟩
+      · simp only [siteIndex_val, bondSrc, Bool.false_eq_true, ite_false]
+      · simp only [siteIndex_val, bondTgt, Bool.false_eq_true, ite_false, hsucc]
+    | true =>
+      refine Or.inr ⟨(⟨x.val, ZMod.val_lt x⟩, ⟨y.val, ZMod.val_lt y⟩),
+        h ▸ Prod.ext (Fin.ext ?_) (Fin.ext ?_)⟩
+      · simp only [siteIndex_val, bondSrc, ite_true, hsucc]
+      · simp only [siteIndex_val, bondTgt, ite_true]
+
+private theorem bondIndex_injective {L : ℕ} [NeZero L] (hL : 2 ≤ L) :
+    Function.Injective fun b : Bond L =>
+      (siteIndex L (bondSrc b), siteIndex L (bondTgt b)) := by
+  have : Fact (1 < L) := ⟨hL⟩
+  rintro ⟨⟨x, y⟩, b⟩ ⟨⟨x', y'⟩, b'⟩ h
+  obtain ⟨h1, h2⟩ := Prod.mk.inj h
+  replace h1 := (siteIndex L).injective h1
+  replace h2 := (siteIndex L).injective h2
+  cases b <;> cases b' <;>
+    simp only [bondSrc, bondTgt, Bool.false_eq_true, ite_false, ite_true, Prod.mk.injEq] at h1 h2
+  · rw [h1.1, h1.2]
+  · exact absurd (h1.1.symm.trans h2.1) (by simp)
+  · exact absurd (h1.1.trans h2.1.symm) (by simp)
+  · rw [h2.1, h2.2]
+
+variable {Q J : Type} [Fintype Q] [Fintype J] [DecidableEq J]
+
+noncomputable def gadgetDesc (M : Counter.Machine Q J) (r : J) (n : ℕ) :
+    LatticeHamiltonianDesc where
+  localDim := gadgetDim Q J n
+  localDim_ge := two_le_gadgetDim n
+  interactionData := gadgetData M r n
+  interactionData_length := gadgetData_length M r n
+
+theorem primrec_gadgetDesc (M : Counter.Machine Q J) (r : J) : Primrec (gadgetDesc M r) :=
+  (Primrec.of_equiv_iff LatticeHamiltonianDesc.equivSubtype).mp
+    ((Primrec.subtypeVal_iff (hp := isValidLHDData_primrec)).mp
+      (primrec_gadgetDim.pair (primrec_gadgetData M r)))
+
+theorem gadgetDesc_interaction (M : Counter.Machine Q J) (r : J) (n : ℕ)
+    (i j : Fin (gadgetDim Q J n * gadgetDim Q J n)) :
+    (gadgetDesc M r n).interaction i j = ((machineEntry M r n i.val j.val : ℚ) : ℂ) := by
+  have h := gadgetData_getD M r n i.isLt j.isLt
+  change (⟨(((gadgetData M r n).getD (i.val * (gadgetDim Q J n * gadgetDim Q J n) + j.val)
+    (0, 0)).1 : ℝ), (((gadgetData M r n).getD
+      (i.val * (gadgetDim Q J n * gadgetDim Q J n) + j.val) (0, 0)).2 : ℝ)⟩ : ℂ) = _
+  rw [h]
+  apply Complex.ext <;> simp
+
+theorem gadgetDesc_interaction_isHermitian (M : Counter.Machine Q J) (r : J) (n : ℕ) :
+    (gadgetDesc M r n).interaction.IsHermitian := by
+  refine Matrix.IsHermitian.ext fun i j => ?_
+  have h1 := gadgetDesc_interaction M r n i j
+  have h2 := gadgetDesc_interaction M r n j i
+  rw [h1, h2, machineEntry, machineEntry, gadgetEntry_symm]
+  simp
+
+private theorem finiteVolumeHamiltonian_apply (desc : LatticeHamiltonianDesc) {L : ℕ} [NeZero L]
+    (hL : 2 ≤ L) (i j : Fin (desc.localDim ^ (L * L))) :
+    desc.finiteVolumeHamiltonian L i j = ∑ b : Bond L, embedBondInteraction desc.localDim L
+      (siteIndex L (bondSrc b)) (siteIndex L (bondTgt b)) desc.interaction i j := by
+  unfold LatticeHamiltonianDesc.finiteVolumeHamiltonian
+  rw [latticeBonds_eq_image hL, Finset.sum_image (bondIndex_injective hL).injOn, Matrix.sum_apply]
+
+private theorem embed_gadget (M : Counter.Machine Q J) (r : J) (n : ℕ)
+    {h : Matrix (Fin (gadgetDim Q J n * gadgetDim Q J n))
+      (Fin (gadgetDim Q J n * gadgetDim Q J n)) ℂ}
+    (hh : ∀ i j, h i j = ((machineEntry M r n i.val j.val : ℚ) : ℂ)) {L : ℕ} [NeZero L]
+    [DecidableEq (Config (MachineTile Q J n × Bool) L)] (hL : 2 ≤ L) (b : Bond L)
+    (s t : Config (MachineTile Q J n × Bool) L) :
+    embedBondInteraction (gadgetDim Q J n) L (siteIndex L (bondSrc b)) (siteIndex L (bondTgt b)) h
+      (configIndex (cellIndex n) L s) (configIndex (cellIndex n) L t) =
+      ((∑ c : Bool, ((if s = t then
+        termPenalty (machineRel M r n) (vacuumTile Q J n) (b, c) s else 0) +
+        ((if s = t then 1 else 0) -
+          (if termMove (machineRel M r n) (b, c) s = t then 1 else 0)) / 2) : ℚ) : ℂ) := by
+  classical
+  have hd : gadgetDim Q J n ≠ 0 := by
+    have := two_le_gadgetDim (Q := Q) (J := J) n
+    omega
+  refine Eq.trans ?_ (congrArg _ (gadgetEntry_config _ _ hL s t b))
+  unfold embedBondInteraction
+  rw [dite_eq_right hd]
+  simp only [Matrix.of_apply, siteValue, combinedSiteIdx, hh, configIndex_digit, machineEntry,
+    pairAt_cellIndex]
+  by_cases hag : ∀ i, i ≠ bondSrc b → i ≠ bondTgt b → s i = t i
+  · rw [ite_eq_left ((agree_iff (cellIndex n) s t b).mpr hag), ite_eq_left hag]
+  · rw [ite_eq_right (mt (agree_iff (cellIndex n) s t b).mp hag), ite_eq_right hag, Rat.cast_zero]
+
+theorem gadgetDesc_matrix (M : Counter.Machine Q J) (r : J) (n : ℕ) {L : ℕ} [NeZero L]
+    [DecidableEq (Config (MachineTile Q J n × Bool) L)] (hL : 2 ≤ L)
+    (s t : Config (MachineTile Q J n × Bool) L) :
+    (gadgetDesc M r n).finiteVolumeHamiltonian L (configIndex (cellIndex n) L s)
+      (configIndex (cellIndex n) L t) =
+      ∑ b : Bond L × Bool, ((if s = t then
+        (((termPenalty (machineRel M r n) (vacuumTile Q J n) b s : ℚ) : ℝ) : ℂ) else 0) +
+        ((if s = t then 1 else 0) -
+          (if termMove (machineRel M r n) b s = t then 1 else 0)) / 2) := by
+  refine (finiteVolumeHamiltonian_apply (gadgetDesc M r n) hL _ _).trans
+    (Eq.trans ?_ (Fintype.sum_prod_type _).symm)
+  refine Finset.sum_congr rfl fun b _ => ?_
+  refine (embed_gadget M r n (gadgetDesc_interaction M r n) hL b s t).trans
+    ((Rat.cast_sum _ _).trans ?_)
+  refine Finset.sum_congr rfl fun c _ => ?_
+  split_ifs <;> push_cast <;> rfl
+
+noncomputable def pairIndex (n : ℕ) :
+    Cell (MachineTile Q J n × Bool) × Cell (MachineTile Q J n × Bool) ≃
+      Fin (gadgetDim Q J n * gadgetDim Q J n) :=
+  ((cellIndex n).prodCongr (cellIndex n)).trans finProdFinEquiv
+
+theorem pairAt_pairIndex (n : ℕ)
+    (p : Cell (MachineTile Q J n × Bool) × Cell (MachineTile Q J n × Bool)) :
+    pairAt n (pairIndex n p).val = p := by
+  obtain ⟨a, b⟩ := p
+  have h : (pairIndex n (a, b)).val =
+      (cellIndex n a).val * gadgetDim Q J n + (cellIndex n b).val := by
+    change (cellIndex n b).val + gadgetDim Q J n * (cellIndex n a).val = _
+    ring
+  rw [h, pairAt_cellIndex]
+
+noncomputable def pairPenalty (M : Counter.Machine Q J) (r : J) (n : ℕ) (c : Bool)
+    (p : Cell (MachineTile Q J n × Bool) × Cell (MachineTile Q J n × Bool)) : ℝ :=
+  if c then 0 else
+    ((cellPenalty (machineRel M r n).withSpin (vacuumTile Q J n, false) p.1 p.2 : ℚ) : ℝ)
+
+noncomputable def pairMove (M : Counter.Machine Q J) (r : J) (n : ℕ) (c : Bool) :
+    Cell (MachineTile Q J n × Bool) × Cell (MachineTile Q J n × Bool) →
+      Cell (MachineTile Q J n × Bool) × Cell (MachineTile Q J n × Bool) :=
+  if c then cellSwap else cellFlip (machineRel M r n).withSpin
+
+omit [Fintype Q] [Fintype J] in
+theorem pairPenalty_nonneg (M : Counter.Machine Q J) (r : J) (n : ℕ) (c : Bool)
+    (p : Cell (MachineTile Q J n × Bool) × Cell (MachineTile Q J n × Bool)) :
+    0 ≤ pairPenalty M r n c p := by
+  cases c
+  · exact Rat.cast_nonneg.mpr (cellPenalty_nonneg _ _ _ _)
+  · exact le_rfl
+
+omit [Fintype Q] [Fintype J] in
+theorem pairPenalty_le (M : Counter.Machine Q J) (r : J) (n : ℕ) (c : Bool)
+    (p : Cell (MachineTile Q J n × Bool) × Cell (MachineTile Q J n × Bool)) :
+    pairPenalty M r n c p ≤ if c then 0 else 1 := by
+  cases c
+  · change ((cellPenalty (machineRel M r n).withSpin (vacuumTile Q J n, false) p.1 p.2 : ℚ) : ℝ) ≤ 1
+    exact_mod_cast cellPenalty_le_one _ _ _ _
+  · exact le_rfl
+
+omit [Fintype Q] [Fintype J] in
+theorem pairMove_involutive (M : Counter.Machine Q J) (r : J) (n : ℕ) (c : Bool) :
+    Function.Involutive (pairMove M r n c) := by
+  cases c
+  · exact cellFlip_involutive _
+  · exact cellSwap_involutive
+
+theorem gadgetDesc_interaction_pairs (M : Counter.Machine Q J) (r : J) (n : ℕ)
+    [DecidableEq (Cell (MachineTile Q J n × Bool) × Cell (MachineTile Q J n × Bool))]
+    (p q : Cell (MachineTile Q J n × Bool) × Cell (MachineTile Q J n × Bool)) :
+    (gadgetDesc M r n).interaction (pairIndex n p) (pairIndex n q) =
+      ∑ c : Bool, ((if p = q then ((pairPenalty M r n c p : ℝ) : ℂ) else 0) +
+        ((if p = q then 1 else 0) - (if pairMove M r n c p = q then 1 else 0)) / 2) := by
+  have h := gadgetDesc_interaction M r n (pairIndex n p) (pairIndex n q)
+  rw [machineEntry, pairAt_pairIndex, pairAt_pairIndex] at h
+  rw [h, gadgetEntry, Fintype.sum_bool, add_comm]
+  simp only [pairEntry, pairPenalty, pairMove, Pi.zero_apply, Bool.false_eq_true, ite_true,
+    ite_false]
+  split_ifs <;> push_cast <;> ring
+
+open scoped ComplexOrder in
+theorem gadgetDesc_interaction_posSemidef (M : Counter.Machine Q J) (r : J) (n : ℕ) :
+    (gadgetDesc M r n).interaction.PosSemidef := by
+  classical
+  exact posSemidef_bonds (pairIndex n) (gadgetDesc_interaction_isHermitian M r n)
+    (gadgetDesc_interaction_pairs M r n) (pairMove_involutive M r n) (pairPenalty_nonneg M r n)
+
+open scoped Matrix.Norms.L2Operator in
+theorem gadgetDesc_interaction_norm_le (M : Counter.Machine Q J) (r : J) (n : ℕ) :
+    ‖(gadgetDesc M r n).interaction‖ ≤ 3 := by
+  classical
+  refine (norm_bonds_le (pairIndex n) (gadgetDesc_interaction_isHermitian M r n)
+    (gadgetDesc_interaction_pairs M r n) (pairMove_involutive M r n) (pairPenalty_nonneg M r n)
+    (c := fun c => if c then 0 else 1) (fun c => ?_) (pairPenalty_le M r n)).trans_eq ?_
+  · cases c <;> norm_num
+  · rw [Fintype.sum_bool]
+    norm_num
+
+private theorem two_le_gadgetSize (n L : ℕ) (hL : 2 ≤ L) : 2 ≤ gadgetDim Q J n ^ (L * L) :=
+  calc 2 ≤ gadgetDim Q J n ^ 1 := by rw [pow_one]; exact two_le_gadgetDim n
+    _ ≤ gadgetDim Q J n ^ (L * L) :=
+      Nat.pow_le_pow_right (by have := two_le_gadgetDim (Q := Q) (J := J) n; omega) (by nlinarith)
+
+theorem gadgetDesc_isLeast_zero (M : Counter.Machine Q J) (r : J) (n : ℕ) {L : ℕ}
+    (hL : 2 ≤ L) : IsLeast (spectrum ℝ ((gadgetDesc M r n).finiteVolumeHamiltonian L)) 0 := by
+  classical
+  have : NeZero L := ⟨by omega⟩
+  have hv : VacuumFree (machineRel M r n) (vacuumTile Q J n) := flagged_vacuumFree _ _
+  exact isLeast_spectrum_bonds (configIndex (cellIndex n) L)
+    ((gadgetDesc M r n).finiteVolumeHamiltonian_isHermitian L
+      (gadgetDesc_interaction_isHermitian M r n))
+    (pen := fun b s => ((termPenalty (machineRel M r n) (vacuumTile Q J n) b s : ℚ) : ℝ))
+    (φ := termMove (machineRel M r n)) (gadgetDesc_matrix M r n hL) (termMove_involutive hL)
+    (fun b s => by exact_mod_cast termPenalty_nonneg (vacuumTile Q J n) b s)
+    (ω := vacuumConfig (vacuumTile Q J n, false) L)
+    fun b => ⟨by exact_mod_cast (vacuum_term hv hL b).1, (vacuum_term hv hL b).2⟩
+
+theorem gadgetDesc_band (M : Counter.Machine Q J) (r : J) (n : ℕ) {L : ℕ} (hL : 2 ≤ L)
+    (h3 : 3 ∣ L) (ht : (counterTiles (loader M r n) (loaderStart Q n)).TilesTorus L) (k : ℕ) :
+    1 - Real.cos (2 * Real.pi * k / L) ∈
+      spectrum ℝ ((gadgetDesc M r n).finiteVolumeHamiltonian L) := by
+  classical
+  have : NeZero L := ⟨by omega⟩
+  obtain ⟨w, hw0, hw⟩ := exists_band_vector (R := machineRel M r n) hL
+    ((flagged_tilesTorus_iff _ L).mpr ht) h3 (vacuumTile Q J n) k
+  exact mem_spectrum_bonds (configIndex (cellIndex n) L) (gadgetDesc_matrix M r n hL) hw0 hw
+
+theorem gadgetDesc_gap_ge (M : Counter.Machine Q J) (r : J) (n : ℕ) {L : ℕ} (hL : 2 ≤ L)
+    (hno : ¬ (3 ∣ L ∧ (counterTiles (loader M r n) (loaderStart Q n)).TilesTorus L)) :
+    1 / 2 ≤ (gadgetDesc M r n).finiteVolumeGap L := by
+  classical
+  have : NeZero L := ⟨by omega⟩
+  have hN := two_le_gadgetSize (Q := Q) (J := J) n L hL
+  have hH := (gadgetDesc M r n).finiteVolumeHamiltonian_isHermitian L
+    (gadgetDesc_interaction_isHermitian M r n)
+  have hv : VacuumFree (machineRel M r n) (vacuumTile Q J n) := flagged_vacuumFree _ _
+  have hnt : ¬ (3 ∣ L ∧ (machineRel M r n).TilesTorus L) :=
+    fun h => hno ⟨h.1, (flagged_tilesTorus_iff _ L).mp h.2⟩
+  unfold LatticeHamiltonianDesc.finiteVolumeGap
+  rw [dite_eq_right (show ¬ (gadgetDesc M r n).localDim ^ (L * L) < 2 from not_lt.mpr hN),
+    dite_eq_left hH]
+  refine matrix_gap_ge (configIndex (cellIndex n) L) hH
+    (pen := fun b s => ((termPenalty (machineRel M r n) (vacuumTile Q J n) b s : ℚ) : ℝ))
+    (φ := termMove (machineRel M r n)) (gadgetDesc_matrix M r n hL) (termMove_involutive hL)
+    (ω := vacuumConfig (vacuumTile Q J n, false) L)
+    (fun b => ⟨by exact_mod_cast (vacuum_term hv hL b).1, (vacuum_term hv hL b).2⟩)
+    (fun v h0 => ?_) hN _ _
+  have h := spun_energy_ge hv hL hnt v h0
+  linarith
+
+theorem gadgetDesc_gap_ge_of_not_halts (M : Counter.Machine Q J) (r : J) (n : ℕ)
+    (hno : ¬ ProgHalts (loader M r n) (loaderStart Q n)) {L : ℕ} (hL : 2 ≤ L) :
+    1 / 2 ≤ (gadgetDesc M r n).finiteVolumeGap L :=
+  have : NeZero L := ⟨by omega⟩
+  gadgetDesc_gap_ge M r n hL fun h => hno (halts_of_tilesTorus h.2)
+
+theorem gadgetDesc_isGapless (M : Counter.Machine Q J) (r : J) (n : ℕ)
+    (hhalt : ProgHalts (loader M r n) (loaderStart Q n)) : (gadgetDesc M r n).isGapless := by
+  refine ⟨2, two_pos, fun ε hε L₀ => ?_⟩
+  obtain ⟨L₁, hpos, ht⟩ := tilesTorus_of_halts (loader M r n) (loaderStart Q n) hhalt
+  obtain ⟨K, hK⟩ := exists_nat_ge (2 * Real.pi / ε)
+  have hbig : 3 * (L₀ + K + 1) ≤ 3 * (L₀ + K + 1) * L₁ := Nat.le_mul_of_pos_right _ hpos
+  have htile := ht.mul (3 * (L₀ + K + 1))
+  have h3 : 3 ∣ 3 * (L₀ + K + 1) * L₁ := ⟨(L₀ + K + 1) * L₁, by ring⟩
+  generalize 3 * (L₀ + K + 1) * L₁ = L at hbig htile h3
+  have hL : 2 ≤ L := by omega
+  have hL' : (0 : ℝ) < L := by exact_mod_cast (by omega : 0 < L)
+  have hKL : (K : ℝ) ≤ L := by exact_mod_cast (by omega : K ≤ L)
+  refine ⟨L, by omega, 0, gadgetDesc_isLeast_zero M r n hL, fun x hx => ?_⟩
+  obtain ⟨k, hk⟩ := exists_band_near (by omega : 0 < L) hx.1 (by simpa using hx.2)
+  refine ⟨_, gadgetDesc_band M r n hL h3 htile k, hk.trans ?_⟩
+  rw [div_le_iff₀ hε] at hK
+  rw [div_le_iff₀ hL']
+  nlinarith
+
+theorem gadgetDesc_hasSpectralGap_iff (M : Counter.Machine Q J) (r : J) (n : ℕ) :
+    (gadgetDesc M r n).hasSpectralGap ↔
+      ¬ Counter.Halts M (Function.update (fun _ => 0) r (n + 1)) := by
+  rw [← loader_halts_iff]
+  exact ⟨fun hgap hhalt => (gadgetDesc_isGapless M r n hhalt).not_hasSpectralGap hgap,
+    fun hno => ⟨1 / 2, by norm_num, 2, fun _ hL =>
+      gadgetDesc_gap_ge_of_not_halts M r n hno hL⟩⟩
+
+theorem gadgetDesc_isGapless_iff (M : Counter.Machine Q J) (r : J) (n : ℕ) :
+    (gadgetDesc M r n).isGapless ↔
+      Counter.Halts M (Function.update (fun _ => 0) r (n + 1)) := by
+  refine ⟨fun h => ?_, fun h => gadgetDesc_isGapless M r n ((loader_halts_iff M r n).mpr h)⟩
+  by_contra hno
+  exact h.not_hasSpectralGap ((gadgetDesc_hasSpectralGap_iff M r n).mpr hno)
+
+open scoped Matrix.Norms.L2Operator in
+theorem exists_halting_encoding :
+    ∃ encode : Nat.Partrec.Code → LatticeHamiltonianDesc, Computable encode ∧ ∀ c,
+      (encode c).isFrustrationFree ∧ ‖(encode c).interaction‖ ≤ 3 ∧
+      ((Nat.Partrec.Code.eval c 0).Dom → (encode c).isGapless) ∧
+      (¬ (Nat.Partrec.Code.eval c 0).Dom →
+        ∀ L, 2 ≤ L → 1 / 2 ≤ (encode c).finiteVolumeGap L) := by
+  have hp : REPred fun n : ℕ =>
+      (Nat.Partrec.Code.eval (Denumerable.ofNat Nat.Partrec.Code n) 0).Dom :=
+    (ComputablePred.halting_problem_re 0).comp (Computable.ofNat _)
+  obtain ⟨Q, J, _, _, _, M, r, h⟩ := exists_loader hp
+  have hc : ∀ c : Nat.Partrec.Code, (Nat.Partrec.Code.eval c 0).Dom ↔
+      ProgHalts (loader M r (Encodable.encode c)) (loaderStart Q (Encodable.encode c)) :=
+    fun c => by rw [← h, Denumerable.ofNat_encode]
+  refine ⟨fun c => gadgetDesc M r (Encodable.encode c),
+    (primrec_gadgetDesc M r).to_comp.comp Computable.encode, fun c =>
+      ⟨⟨gadgetDesc_interaction_posSemidef M r _, fun L => gadgetDesc_isLeast_zero M r _⟩,
+        gadgetDesc_interaction_norm_le M r _,
+        fun hd => gadgetDesc_isGapless M r _ ((hc c).mp hd),
+        fun hd _ hL => gadgetDesc_gap_ge_of_not_halts M r _ (mt (hc c).mpr hd) hL⟩⟩
+
+end GadgetHamiltonian
+
+noncomputable def cubitt_perez_wolf_encoding :
+    Nat.Partrec.Code → LatticeHamiltonianDesc :=
+  exists_halting_encoding.choose
+
+theorem cubitt_perez_wolf_encoding_computable :
+    Computable cubitt_perez_wolf_encoding :=
+  exists_halting_encoding.choose_spec.1
+
+theorem cubitt_perez_wolf_encoding_isFrustrationFree (c : Nat.Partrec.Code) :
+    (cubitt_perez_wolf_encoding c).isFrustrationFree :=
+  (exists_halting_encoding.choose_spec.2 c).1
+
+open scoped Matrix.Norms.L2Operator in
+theorem cubitt_perez_wolf_encoding_norm_le (c : Nat.Partrec.Code) :
+    ‖(cubitt_perez_wolf_encoding c).interaction‖ ≤ 3 :=
+  (exists_halting_encoding.choose_spec.2 c).2.1
+
+theorem cubitt_perez_wolf_encoding_isGapless (c : Nat.Partrec.Code)
+    (hd : (Nat.Partrec.Code.eval c 0).Dom) : (cubitt_perez_wolf_encoding c).isGapless :=
+  (exists_halting_encoding.choose_spec.2 c).2.2.1 hd
+
+theorem cubitt_perez_wolf_encoding_gap_ge (c : Nat.Partrec.Code)
+    (hd : ¬ (Nat.Partrec.Code.eval c 0).Dom) {L : ℕ} (hL : 2 ≤ L) :
+    1 / 2 ≤ (cubitt_perez_wolf_encoding c).finiteVolumeGap L :=
+  (exists_halting_encoding.choose_spec.2 c).2.2.2 hd L hL
+
+theorem cubitt_perez_wolf_encoding_halting :
     ∀ (c : Nat.Partrec.Code),
       (Nat.Partrec.Code.eval c 0).Dom ↔
-        ¬ (cubitt_perez_wolf_encoding c).hasSpectralGap
+        ¬ (cubitt_perez_wolf_encoding c).hasSpectralGap := by
+  refine fun c => ⟨fun hd => (cubitt_perez_wolf_encoding_isGapless c hd).not_hasSpectralGap,
+    fun h => ?_⟩
+  by_contra hd
+  exact h ⟨1 / 2, by norm_num, 2, fun L hL => cubitt_perez_wolf_encoding_gap_ge c hd hL⟩
+
+open scoped Matrix.Norms.L2Operator in
+theorem exists_gapped_not_certified {p : LatticeHamiltonianDesc → Prop} (hp : REPred p)
+    (hsound : ∀ desc : LatticeHamiltonianDesc, desc.isFrustrationFree →
+      ‖desc.interaction‖ ≤ 3 → desc.isGapless → ¬ p desc) :
+    ∃ desc : LatticeHamiltonianDesc, desc.isFrustrationFree ∧ ‖desc.interaction‖ ≤ 3 ∧
+      (∀ L, 2 ≤ L → 1 / 2 ≤ desc.finiteVolumeGap L) ∧ ¬ p desc := by
+  by_contra hno
+  have hre : REPred fun c => p (cubitt_perez_wolf_encoding c) :=
+    hp.comp cubitt_perez_wolf_encoding_computable
+  refine ComputablePred.halting_problem_not_re 0
+    (REPred.of_eq hre fun c => ⟨fun hpc hd => ?_, fun hd => ?_⟩)
+  · exact hsound _ (cubitt_perez_wolf_encoding_isFrustrationFree c)
+      (cubitt_perez_wolf_encoding_norm_le c) (cubitt_perez_wolf_encoding_isGapless c hd) hpc
+  · by_contra hpc
+    exact hno ⟨_, cubitt_perez_wolf_encoding_isFrustrationFree c,
+      cubitt_perez_wolf_encoding_norm_le c,
+      fun L hL => cubitt_perez_wolf_encoding_gap_ge c hd hL, hpc⟩
+
+open scoped Matrix.Norms.L2Operator in
+theorem gapped_or_gapless_undecidable :
+    ¬ ∃ f : LatticeHamiltonianDesc →. Bool, Partrec f ∧ ∀ desc : LatticeHamiltonianDesc,
+      desc.isFrustrationFree → ‖desc.interaction‖ ≤ 3 →
+        ((∀ L, 2 ≤ L → 1 / 2 ≤ desc.finiteVolumeGap L) → true ∈ f desc) ∧
+          (desc.isGapless → false ∈ f desc) := by
+  rintro ⟨f, hf, h⟩
+  have hb : Partrec₂ fun (_ : LatticeHamiltonianDesc) (b : Bool) =>
+      cond b (Part.some ()) Part.none :=
+    Partrec.cond Computable.snd (Computable.const ()) Partrec.none
+  have hre : REPred fun desc => true ∈ f desc := by
+    refine (hf.bind hb).dom_re.of_eq fun desc => ?_
+    rw [Part.bind_dom]
+    exact exists_congr fun hd => by cases (f desc).get hd <;> simp
+  obtain ⟨desc, hff, hnorm, hgap, hno⟩ := exists_gapped_not_certified hre
+    fun desc hff hnorm hgl ht =>
+      absurd (Part.mem_unique ht ((h desc hff hnorm).2 hgl)) (by decide)
+  exact hno ((h desc hff hnorm).1 hgap)
+
+assert_pure_kernel LatticeHamiltonianDesc.isGapless.not_hasSpectralGap
+assert_pure_kernel gadgetDesc_interaction_norm_le
+assert_pure_kernel gadgetDesc_gap_ge
+assert_pure_kernel gadgetDesc_band
+assert_pure_kernel gadgetDesc_hasSpectralGap_iff
+assert_pure_kernel gadgetDesc_isGapless_iff
+assert_pure_kernel cubitt_perez_wolf_encoding
+assert_pure_kernel cubitt_perez_wolf_encoding_computable
+assert_pure_kernel cubitt_perez_wolf_encoding_halting
+assert_pure_kernel exists_gapped_not_certified
+assert_pure_kernel gapped_or_gapless_undecidable
 
 def CubittPerezWolfEncodingProperty : Prop :=
   ∃ (encode : Nat.Partrec.Code → LatticeHamiltonianDesc),

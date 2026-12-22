@@ -161,8 +161,6 @@ status:
     - PhysProof.LCQFT.PreservesOrientationM.placeholder
     - PhysProof.LieAlgValued1FormIsSmooth.placeholder
     - PhysProof.LieAlgValued2FormIsSmooth.placeholder
-    - PhysProof.Metatheory.IsDefEq.uniq
-    - PhysProof.Metatheory.Lean4LeanAdapter.uniq_through_adapter
     - PhysProof.Metatheory.SheafOfSorries.correspondence_falsifier_axiom_discharged_to_H2
     - PhysProof.Metatheory.SheafOfSorries.correspondence_falsifier_specified_to_H1
     - PhysProof.Metatheory.typeCheck_sound
@@ -210,9 +208,6 @@ status:
     - PhysProof.borchers_wightman_hk_net
     - PhysProof.compact_simple_classification
     - PhysProof.constructive_yang_mills_existence_axiom
-    - PhysProof.cubitt_perez_wolf_encoding
-    - PhysProof.cubitt_perez_wolf_encoding_computable
-    - PhysProof.cubitt_perez_wolf_encoding_halting
     - PhysProof.gribov_no_global_gauge_axiom
     - PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom
     - PhysProof.wightman_forward_tube_analyticity_axiom

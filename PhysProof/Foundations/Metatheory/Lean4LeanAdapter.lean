@@ -194,14 +194,6 @@ def AgreesWithLean4Lean
     (env : VEnv) (n : Nat) (ctx : VCtx) (e e' α : VExpr) : Prop :=
   (toDmEnv env).IsDefEq n (toDmCtx (toVExprCtx ctx)) (toDmExpr e) (toDmExpr e') (toDmExpr α)
 
-axiom uniq_through_adapter
-    (env : VEnv) (n : Nat) (ctx : VCtx) (e α β : VExpr)
-    (_hWF : WFEnv env) (_hOn : OnCtx env n (toVExprCtx ctx))
-    (_hCl : CtxClosed (toVExprCtx ctx))
-    (_ha : AgreesWithLean4Lean env n ctx e e α)
-    (_hb : AgreesWithLean4Lean env n ctx e e β) :
-    ∃ u : VLevel, AgreesWithLean4Lean env n ctx α β (VExpr.sort u)
-
 theorem closedN'_of_ctxClosed
     (env : VEnv) (n : Nat) (ctx : VCtx) (e e' α : VExpr)
     (hWF : WFEnv env) (hCl : CtxClosed (toVExprCtx ctx))

@@ -695,6 +695,10 @@ add_to_phys_tag "PP-0252" "PBR Psi-Ontology" PhysProof.PBR.pbr_theorem
 add_to_phys_tier kernel_pure "quantum-info" PhysProof.PBR.pbr_theorem
 add_to_lit_ref ARXIV "1111.3328" "PBR reality of the state" PhysProof.PBR.pbr_theorem
 
+add_to_phys_tag "PP-0253" "Spectral Gap Undecidable" PhysProof.gapped_or_gapless_undecidable
+add_to_phys_tier kernel_pure "operator-spectral" PhysProof.gapped_or_gapless_undecidable
+add_to_lit_ref ARXIV "1502.04573" "Cor. 7 remark (periodic)" PhysProof.gapped_or_gapless_undecidable
+
 def zUnitsBundle : PhysProof.LocallyTrivialPrincipalBundle ℤˣ ℤˣ Unit Unit :=
   (PhysProof.probeUnitTrivialization (G := ℤˣ)).toLocallyTrivial
 

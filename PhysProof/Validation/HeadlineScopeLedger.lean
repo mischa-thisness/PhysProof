@@ -63,8 +63,9 @@ import PhysProof.Analysis.CStarAlgebra.ExtendedTraceIdealTransport
 import PhysProof.Analysis.Matrix.CompanionExponentialGauge
 import PhysProof.Analysis.Matrix.CompanionExponentialGaugeCert
 import PhysProof.Physics.Quantum.PBRTheorem
+import PhysProof.Targets.SpectralGapUndecidability
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 82 root headlines (118 total with Wave1/2A/2A2/2B/2B2/2C/3). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 83 root headlines (119 total with Wave1/2A/2A2/2B/2B2/2C/3). -/
 
 headline_scope PhysProof.yang_mills_existence_and_mass_gap
   (pillar := "qft-gauge-geometry")
@@ -724,6 +725,16 @@ headline_scope PhysProof.PBR.pbr_theorem
   (not_verified := "Noise-robust bound D >= 1 - 2 eps^(1/n), explicit copy number, mixed or \
     infinite-dimensional states, and joint ontic states beyond lists of single-system ones.")
 
+headline_scope PhysProof.gapped_or_gapless_undecidable
+  (pillar := "operator-spectral")
+  (source := "Cubitt, Perez-Garcia, Wolf, arXiv:1502.04573, remark on periodic boundaries after \
+    Corollary 7 (growing local dimension): gapped or gapless is undecidable for rational, \
+    frustration-free interactions.")
+  (grade := clauses "periodic grid, growing dimension, norm ≤ 3, gap ≥ 1/2")
+  (axioms := [])
+  (not_verified := "Fixed local dimension (their Theorem 3), open boundaries, gaplessness at \
+    every large size, norm near 1 with gap 1. Polarity: halting gives gapless.")
+
 /--
 error: headline_scope failed: the axiom footprint of 'PhysProof.cpt_theorem_unconditional' is
 not the one written.
@@ -785,7 +796,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_unconditional
     "PhysProof.constructive_yang_mills_existence_axiom"
   ])
 
-assert_headline_scope_count 82
+assert_headline_scope_count 83
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

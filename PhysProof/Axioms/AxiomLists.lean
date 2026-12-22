@@ -128,13 +128,9 @@ def activeMathlibDebtItems : List String :=
     "borchers_wightman_hk_gap_transfer",
     "os_reconstruction_with_mass_gap_and_nontriviality_axiom",
     "transferMatrix_spectral_square_root_exists",
-    "cubitt_perez_wolf_encoding",
-    "cubitt_perez_wolf_encoding_computable",
-    "cubitt_perez_wolf_encoding_halting",
     "constructive_yang_mills_existence_axiom",
     "LieAlgValued1FormIsSmooth.placeholder",
-    "LieAlgValued2FormIsSmooth.placeholder",
-    "uniq_through_adapter"
+    "LieAlgValued2FormIsSmooth.placeholder"
   ]
 
 def retiredMathlibDebtItems : List String :=
@@ -168,7 +164,11 @@ def retiredMathlibDebtItems : List String :=
     "cameron_martin_withDensity_axiom",
     "son_simple_axiom",
     "psu_simple_axiom",
-    "minlos_extension_axiom"
+    "minlos_extension_axiom",
+    "cubitt_perez_wolf_encoding",
+    "cubitt_perez_wolf_encoding_computable",
+    "cubitt_perez_wolf_encoding_halting",
+    "uniq_through_adapter"
   ]
 
 def activeMathlibDebtCount : Nat := activeMathlibDebtItems.length
@@ -190,8 +190,7 @@ def gaugePrivateUnlistedAxioms : List String :=
   ]
 
 def metatheoryUnlistedAxioms : List String :=
-  [ "IsDefEq.uniq",
-    "typeCheck_sound",
+  [ "typeCheck_sound",
     "correspondence_falsifier_specified_to_H1",
     "correspondence_falsifier_axiom_discharged_to_H2"
   ]
@@ -208,7 +207,6 @@ def unlistedLiveAxiomItems : List String :=
     "mathlib_debt_limit_temperedness",
     "compact_simple_classification",
     "gribov_no_global_gauge_axiom",
-    "IsDefEq.uniq",
     "typeCheck_sound",
     "correspondence_falsifier_specified_to_H1",
     "correspondence_falsifier_axiom_discharged_to_H2",

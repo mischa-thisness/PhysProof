@@ -1,13 +1,17 @@
 import PhysProof.Foundations.Metatheory.VExpr
 import PhysProof.Foundations.Metatheory.Lean4LeanAdapter
+import PhysProof.ThirdParty.DeepMind.Lean4Lean.Conjectures
 import PhysProof.Foundations.ItFromBit.TuringComplete
 import PhysProof.Foundations.ItFromBit.GapDetector
 import PhysProof.Util.AssertPureKernel
+import Batteries.Tactic.OpenPrivate
 import Mathlib.Util.AssertNoSorry
 
-/-! Lean4Lean Soundness — Metatheorems of Lean's type theory (type uniqueness, soundness, weakening) plus the kernel-to-BF simulation bridge. -/
+/-! Lean4Lean Soundness — Weakening, closedness, and type uniqueness in well-formed contexts (`OnCtx`) assuming `UniqueTypingConjecture`, plus the kernel-to-BF simulation bridge. -/
 
 namespace PhysProof.Metatheory
+
+open private empty_isDefEq_headOk from PhysProof.ThirdParty.DeepMind.Lean4Lean.Metatheory
 
 def IsDefEq (env : VEnv) (n : Nat) (ctx : VCtx)
     (e e' α : VExpr) : Prop :=
@@ -42,14 +46,41 @@ theorem IsDefEq.isType (env : VEnv) (n : Nat) (ctx : VCtx)
   Lean4LeanAdapter.isType_through_adapter env n ctx e α hWF hOn
     (Lean4LeanAdapter.onCtx_ctxClosed hWF hOn) h
 
-axiom IsDefEq.uniq (env : VEnv) (n : Nat) (ctx : VCtx)
-    (e α β : VExpr) :
-    HasType env n ctx e α →
-    HasType env n ctx e β →
+def emptyVEnv : VEnv := ⟨fun _ => none, fun _ => False⟩
+
+theorem hasType_in_illFormed_ctx :
+    HasType emptyVEnv 0 [.vlam (.bvar 100)] (.bvar 0) (.bvar 101) :=
+  .bvar (.zero (A := .bvar 100) (Γ := []))
+
+theorem not_uniq_without_wellFormed_ctx :
+    ¬ ∀ (env : VEnv) (n : Nat) (ctx : VCtx) (e α β : VExpr),
+      HasType env n ctx e α →
+      HasType env n ctx e β →
+      ∃ u : VLevel,
+        HasType env n ctx α (VExpr.sort u) ∧
+        HasType env n ctx β (VExpr.sort u) ∧
+        IsDefEq env n ctx α β (VExpr.sort u) := by
+  intro h
+  obtain ⟨u, hα, -, -⟩ := h _ _ _ _ _ _ hasType_in_illFormed_ctx hasType_in_illFormed_ctx
+  have hlt : (101 : ℕ) < 1 := (empty_isDefEq_headOk (n := 0) hα).1
+  omega
+
+theorem IsDefEq.uniq_of_uniqueTypingConjecture (env : VEnv) (n : Nat) (ctx : VCtx)
+    (e α β : VExpr)
+    (hUniq : PhysProof.ThirdParty.DeepMind.Lean4Lean.UniqueTypingConjecture
+      (Lean4LeanAdapter.toDmEnv env))
+    (hOn : Lean4LeanAdapter.OnCtx env n (Lean4LeanAdapter.toVExprCtx ctx))
+    (hα : HasType env n ctx e α)
+    (hβ : HasType env n ctx e β) :
     ∃ u : VLevel,
       HasType env n ctx α (VExpr.sort u) ∧
       HasType env n ctx β (VExpr.sort u) ∧
-      IsDefEq env n ctx α β (VExpr.sort u)
+      IsDefEq env n ctx α β (VExpr.sort u) := by
+  obtain ⟨l, hl⟩ := hUniq hOn hα hβ
+  have h : IsDefEq env n ctx α β (VExpr.sort (Lean4LeanAdapter.ofDmLevel l)) := by
+    simpa only [IsDefEq, Lean4LeanAdapter.AgreesWithLean4Lean, Lean4LeanAdapter.toDmExpr,
+      Lean4LeanAdapter.toDmLevel_ofDmLevel] using hl
+  exact ⟨_, h.hasType_left, h.hasType_right, h⟩
 
 axiom typeCheck_sound (env : VEnv) (decl : VConstant) (fuel : Nat) :
     typeCheck env decl fuel = .accepted →
@@ -216,4 +247,6 @@ assert_no_sorry verified_typeCheck_bf_simulable
 assert_pure_kernel PhysProof.Metatheory.IsDefEq.closedN'
 assert_pure_kernel PhysProof.Metatheory.IsDefEq.weakN
 assert_pure_kernel PhysProof.Metatheory.IsDefEq.isType
+assert_pure_kernel PhysProof.Metatheory.not_uniq_without_wellFormed_ctx
+assert_pure_kernel PhysProof.Metatheory.IsDefEq.uniq_of_uniqueTypingConjecture
 end PhysProof.Metatheory

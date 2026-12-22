@@ -45,23 +45,23 @@ assert_axiom_carriers_confined
   PhysProof.RiemannHypothesis.ConnesTraceFormulaHolds.placeholder to
   PhysProof.RiemannHypothesis.ConnesTraceFormulaHolds.placeholder
   PhysProof.RiemannHypothesis.connesTraceFormula
-assert_axiom_carriers_confined
-  PhysProof.cubitt_perez_wolf_encoding to
-  PhysProof.cubitt_perez_wolf_encoding
-  PhysProof.cubitt_perez_wolf_encoding_computable
-  PhysProof.cubitt_perez_wolf_encoding_halting
-  PhysProof.cubittPerezWolfEncodingProperty
-  PhysProof.spectral_gap_halting_reduction_unconditional
-assert_axiom_carriers_confined
-  PhysProof.cubitt_perez_wolf_encoding_computable to
-  PhysProof.cubitt_perez_wolf_encoding_computable
-  PhysProof.cubittPerezWolfEncodingProperty
-  PhysProof.spectral_gap_halting_reduction_unconditional
-assert_axiom_carriers_confined
-  PhysProof.cubitt_perez_wolf_encoding_halting to
-  PhysProof.cubitt_perez_wolf_encoding_halting
-  PhysProof.cubittPerezWolfEncodingProperty
-  PhysProof.spectral_gap_halting_reduction_unconditional
+
+assert_axiom_retired "PhysProof.cubitt_perez_wolf_encoding"
+assert_axiom_retired "PhysProof.cubitt_perez_wolf_encoding_computable"
+assert_axiom_retired "PhysProof.cubitt_perez_wolf_encoding_halting"
+assert_pure_kernel PhysProof.cubitt_perez_wolf_encoding
+assert_pure_kernel PhysProof.cubitt_perez_wolf_encoding_computable
+assert_pure_kernel PhysProof.cubitt_perez_wolf_encoding_halting
+assert_pure_kernel PhysProof.cubittPerezWolfEncodingProperty
+assert_pure_kernel PhysProof.spectral_gap_halting_reduction_unconditional
+assert_pure_kernel PhysProof.gadgetDesc_hasSpectralGap_iff
+assert_pure_kernel PhysProof.gadgetDesc_isGapless_iff
+assert_pure_kernel PhysProof.cubitt_perez_wolf_encoding_isFrustrationFree
+assert_pure_kernel PhysProof.cubitt_perez_wolf_encoding_isGapless
+assert_pure_kernel PhysProof.cubitt_perez_wolf_encoding_gap_ge
+assert_pure_kernel PhysProof.gapped_or_gapless_undecidable
+assert_pure_kernel PhysProof.exists_gapped_not_certified
+assert_pure_kernel PhysProof.SpectralGap.tiles_iff_halts
 
 assert_axiom_retired "PhysProof.UnboundedOperator.nelson_analytic_vector_ess_self_adjoint_axiom"
 assert_pure_kernel PhysProof.UnboundedOperator.nelson_analytic_vector_ess_self_adjoint_axiom
@@ -257,7 +257,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene in PhysProof
 
 /--
-error: -- Found 7 errors in 68537 declarations (plus 57717 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 7 errors in 68923 declarations (plus 58135 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -297,12 +297,22 @@ assert_axiom_retired "PhysProof.Metatheory.IsDefEq"
 assert_axiom_retired "PhysProof.Metatheory.IsDefEq.closedN'"
 assert_axiom_retired "PhysProof.Metatheory.IsDefEq.weakN"
 assert_axiom_retired "PhysProof.Metatheory.IsDefEq.isType"
+assert_axiom_retired "PhysProof.Metatheory.IsDefEq.uniq"
 assert_axiom_retired "PhysProof.Metatheory.Lean4LeanAdapter.closedN'_through_adapter"
 assert_axiom_retired "PhysProof.Metatheory.Lean4LeanAdapter.weakN_through_adapter"
 assert_axiom_retired "PhysProof.Metatheory.Lean4LeanAdapter.isType_through_adapter"
+assert_axiom_retired "PhysProof.Metatheory.Lean4LeanAdapter.uniq_through_adapter"
 assert_pure_kernel PhysProof.Metatheory.IsDefEq.closedN'
 assert_pure_kernel PhysProof.Metatheory.IsDefEq.weakN
 assert_pure_kernel PhysProof.Metatheory.IsDefEq.isType
+assert_pure_kernel PhysProof.Metatheory.not_uniq_without_wellFormed_ctx
+assert_pure_kernel PhysProof.Metatheory.IsDefEq.uniq_of_uniqueTypingConjecture
+assert_pure_kernel PhysProof.GraphModel.sound
+assert_pure_kernel PhysProof.GraphModel.Declared.sortDefEqInv
+assert_pure_kernel PhysProof.GraphModel.Declared.sortForallEDefEqInv
+assert_pure_kernel PhysProof.GraphModel.ordered_not_uniqueTyping
+assert_pure_kernel PhysProof.GraphModel.ordered_not_forallEDefEqInv
+assert_pure_kernel PhysProof.GraphModel.not_uniq_through_adapter
 assert_pure_kernel PhysProof.Metatheory.Lean4LeanAdapter.closedN'_through_adapter
 assert_pure_kernel PhysProof.Metatheory.Lean4LeanAdapter.weakN_through_adapter
 assert_pure_kernel PhysProof.Metatheory.Lean4LeanAdapter.isType_through_adapter
@@ -1253,7 +1263,7 @@ assert_pure_kernel PhysProof.PBR.independence_not_removable
 
 /--
 info: PhysProof.Quantum.PhotonNumber.entropy_photon_number_inequality: premises not cheaply refutable; witnessed 0/3 (unwitnessed: OAI.EntropyPhotonNumber.State, OAI.EntropyPhotonNumber.FiniteEnergy, OAI.EntropyPhotonNumber.IsBeamSplitterOutput)
-82 headlines probed: 0 refutable, 0 bumped-universe, 49/52 project premise heads witnessed
+83 headlines probed: 0 refutable, 0 bumped-universe, 49/52 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises

@@ -510,6 +510,7 @@ import PhysProof.Foundations.Metatheory.ChiangTest
 import PhysProof.Foundations.Metatheory.CommonModelCompiled
 import PhysProof.Foundations.Metatheory.CompressionIntelligence
 import PhysProof.Foundations.Metatheory.GlobalWorkspace
+import PhysProof.Foundations.Metatheory.GraphModel
 import PhysProof.Foundations.Metatheory.HonestGaps
 import PhysProof.Foundations.Metatheory.LanguageOfThought
 import PhysProof.Foundations.Metatheory.Lean4LeanAdapter
@@ -527,6 +528,7 @@ import PhysProof.Foundations.Metatheory.TaoMath2
 import PhysProof.Foundations.Metatheory.TegmarkIPAM
 import PhysProof.Foundations.Metatheory.TheoPhysEvalGemini
 import PhysProof.Foundations.Metatheory.TheoremIsoHash
+import PhysProof.Foundations.Metatheory.UniqueTyping
 import PhysProof.Foundations.Metatheory.VExpr
 import PhysProof.Foundations.PhysicalConstants
 import PhysProof.Foundations.PhysicalConstantsSI
@@ -1289,6 +1291,17 @@ import PhysProof.Targets.NeuralControl.SDPCrown.RatKernel
 import PhysProof.Targets.NeuralVerification
 import PhysProof.Targets.PregeometryTarget
 import PhysProof.Targets.RiemannHypothesis
+import PhysProof.Targets.SpectralGap.BondMatrix
+import PhysProof.Targets.SpectralGap.BottomGap
+import PhysProof.Targets.SpectralGap.CounterTiles
+import PhysProof.Targets.SpectralGap.EntangledGadget
+import PhysProof.Targets.SpectralGap.GadgetEncoding
+import PhysProof.Targets.SpectralGap.GadgetSpectrum
+import PhysProof.Targets.SpectralGap.LoaderProgram
+import PhysProof.Targets.SpectralGap.MagnonBand
+import PhysProof.Targets.SpectralGap.PenaltyLaplacian
+import PhysProof.Targets.SpectralGap.TilePatterns
+import PhysProof.Targets.SpectralGap.TorusTiling
 import PhysProof.Targets.SpectralGapHierarchy
 import PhysProof.Targets.SpectralGapTilingBridge
 import PhysProof.Targets.SpectralGapUndecidability
