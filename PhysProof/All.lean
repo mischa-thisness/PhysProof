@@ -1280,6 +1280,7 @@ import PhysProof.Targets.NeuralControl.KernelReplay.MLP
 import PhysProof.Targets.NeuralControl.KernelReplay.Quadrotor6DCert
 import PhysProof.Targets.NeuralControl.KernelReplay.Symplectic4DCert
 import PhysProof.Targets.NeuralControl.KernelReplay.Toffoli3Q6DCert
+import PhysProof.Targets.NeuralControl.KernelReplay.Wave3UnstableCtrlCert
 import PhysProof.Targets.NeuralControl.RealBridge
 import PhysProof.Targets.NeuralControl.SDPCrown.EllipsoidTheory
 import PhysProof.Targets.NeuralControl.SDPCrown.KernelWitness
