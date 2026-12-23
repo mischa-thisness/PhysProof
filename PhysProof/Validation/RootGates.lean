@@ -257,7 +257,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene in PhysProof
 
 /--
-error: -- Found 4 errors in 69985 declarations (plus 59003 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 4 errors in 70064 declarations (plus 59061 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -278,7 +278,7 @@ This linter can be disabled with `@[nolint unusedPhysicsHyp]`. -/
 #lint only unusedPhysicsHyp in PhysProof
 
 /--
-error: -- Found 22 errors in 69985 declarations (plus 59003 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 21 errors in 70064 declarations (plus 59061 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsDataBinder` linter reports:
 UNUSED EXPLICIT DATA/TYPE BINDERS FOUND. Bind physical objects genuinely into the specification or remove the vacuous parameter.
@@ -302,7 +302,6 @@ This linter can be disabled with `@[nolint unusedPhysicsDataBinder]`. -/
 
 -- PhysProof.Foundations.Metatheory.Soundness
 #check PhysProof.Metatheory.typeCheck_sound /- explicit non-Prop data/type binder(s) never used in body or conclusion: `fuel` -/
-#check PhysProof.Metatheory.verified_typeCheck_bf_simulable /- explicit non-Prop data/type binder(s) never used in body or conclusion: `env`, `decl`, `fuel` -/
 
 -- PhysProof.Geometry.FiberBundle.AssociatedBundle
 #check @PhysProof.CovariantDerivativeAssoc /- explicit non-Prop data/type binder(s) never used in body or conclusion: `PB` -/
@@ -507,7 +506,7 @@ PhysProof.horizontalLift_exists_unconditional: unused hp₀
 PhysProof.hydrogen_hamiltonian_selfadjoint_unconditional: unused _e_sq, _he
 PhysProof.latticeGapSurvivesContinuumLimit_unconditional: unused _G
 PhysProof.neural_extends_bf_gap_detection_unconditional: unused _hn, _hR
-13 of 80 _unconditional theorems flagged
+13 of 79 _unconditional theorems flagged
 -/
 #guard_msgs (whitespace := lax) in
 #probe_unconditional
