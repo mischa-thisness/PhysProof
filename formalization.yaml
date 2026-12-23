@@ -56,14 +56,14 @@ sources:
     type: article
     relationship: formalizes
     note: Pure-kernel local Reeh-Schlieder cyclicity for the massive 4D free scalar field.
-  - title: Quantum Darwinism and Spectrum Broadcast Structures
-    authors: [Jaroslaw K. Korbicz, Roberto Horodecki, Pawel Horodecki]
+  - title: Strong Quantum Darwinism and Strong Independence is equivalent to Spectrum Broadcast Structure
+    authors: [Thao P. Le, Alexandra Olaya-Castro]
     id: "arXiv:1803.08936"
     type: article
     relationship: formalizes
     note: Pure-kernel PGM Holevo bound and basis-free Strong QD to approximate isometric SBS.
-  - title: Quantum Cyclic Universes
-    authors: [Sean M. Carroll, A. Diachenko, S. Dulani]
+  - title: Toward a Phenomenologically Acceptable Quantum Cyclic Universe
+    authors: [Sean M. Carroll, Nadiia Diachenko, Saakshi Dulani]
     id: "arXiv:2605.30405"
     type: article
     relationship: formalizes

@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+- **Citations Match Their Papers (`references.bib`, `formalization.yaml`, `citation_lock.json` — 2026-12-23):** `arXiv:1803.08936` and `arXiv:2605.30405` had the wrong titles and authors, and three more bibliography entries had a wrong title or author. All five now match arXiv, and the lock is refreshed.
+- **Quick Start (`README.md`, `roadmaps/` — 2026-12-23):** step 1 pointed to a scanner that is not in this repository. It now runs the one in `physproof-live`. The roadmap status pages were out of date, which failed 2 of the 15 tests in step 2; they are regenerated.
+- **Hardware Wording (`README.md` — 2026-12-23):** the bridges are proved about Lean models of the `physproof-system` design, not about actual or manufactured hardware. The text now says so and links to that repository's scope table.
+
 ### Added
 - **Quantum Contextuality, Magic-State Polytopes & Pure-`CIC_0` Farkas Certificates (`PhysProof/Physics/Quantum/Contextuality/{PeresMerminMagicSquare,StabilizerPolytopeFarkas,FarkasMagicCert}.lean`, `PhysProof/All.lean` — 2026-12-23):**
   - `PeresMerminMagicSquare.lean`: Clean-room `CC0-1.0` formalization of the 3x3 2-qubit Pauli Peres–Mermin magic square (`pmOp`, Hermitian, involutive, row/col commuting, row products `+I`, col products `+I, +I, -I`, cross anticommutation), state-independent witness `pmWitnessOp = 6 • 1` (`Tr(ρ W) = 6` for every trace-1 operator and `⟨ψ|W|ψ⟩ = 6` for every unit ket, instantiated on `maximallyMixed2` and `ket00`), impossibility of deterministic integer NCHV (`no_deterministic_nchv`), probabilistic NCHV score `<= 4` vs quantum `6` (`quantum_beats_probabilistic_nchv`), plus non-vacuity controls (`classical_five_contexts_satisfiable`, `contextual_assignment_satisfies_all_six`, `dichotomic_hypothesis_necessary`).
