@@ -1,7 +1,7 @@
 import OAI.Probability.StrongRayleigh.Main
 import PhysProof.Util.AssertPureKernel
 
-/-! Strongly Rayleigh Determinantal Point Process Bridge — Existence, uniqueness, and equivariant Bernoulli factors for positive-contraction DPPs on countable groups. -/
+/-! Strongly Rayleigh Determinantal Point Process Bridge — Existence and uniqueness of positive-contraction DPPs on any index set, and equivariant Bernoulli factors on countable groups. -/
 
 namespace PhysProof.Analysis.Measure.StronglyRayleighDPP
 
@@ -12,7 +12,7 @@ open MeasureTheory
 universe u
 
 theorem countable_positive_contraction_dpp_exists_unique
-    (I : Type u) [Countable I] (K : I → I → ℂ)
+    (I : Type u) (K : I → I → ℂ)
     (hK : OAI.Problem336AdditiveD139.PositiveContractionKernel K) :
     ∃! μ : ProbabilityMeasure (I → Bool),
       OAI.Problem336AdditiveD139.IsDeterminantalLaw μ K :=
