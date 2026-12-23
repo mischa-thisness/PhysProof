@@ -1,13 +1,13 @@
 {
   "schema": "physproof-citation-lock-v1",
-  "generated_at_utc": "2026-12-23T18:42:04Z",
+  "generated_at_utc": "2026-12-23T22:55:08Z",
   "sources": {
     "references_bib_sha256": "5e08ebe77c33064a4f546c120852bf937111c19c68dedc0c72bfdec9516d4346",
-    "tag_registry_sha256": "06334c63c4d0ca84dad187868cf599aa5b341c7a74eeb6364fd5e8a2380f5847",
+    "tag_registry_sha256": "c38d01e46855b3a2fec9efd0970aac315b57da0f5a2d36f1e2b617a71c058bb1",
     "validation_dois_sha256": "8171bf1c420757e4c6d237e0d6d3dd5f68e1ce78ba2871e3b247aa37f03b21b2",
     "validation_doi_count": 214,
     "references_bib_count": 269,
-    "total_canonical_entries": 474
+    "total_canonical_entries": 479
   },
   "bib_to_canonical": {
     "Aaronson2020": "doi:10.1145/3427361.3427369",
@@ -516,6 +516,34 @@
       "semantic_match": true,
       "notes": ""
     },
+    "arxiv:1201.1256": {
+      "canonical_key": "arxiv:1201.1256",
+      "kind": "arxiv",
+      "identifier": "1201.1256",
+      "stores": [
+        "TagRegistry.lean"
+      ],
+      "bib_keys": [],
+      "files": [],
+      "source_sha256": "a5b0724e3bdd7c76ac4bc674e26ecbff6e7609ef246b34c76bbb38337b9761db",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-23T22:55:08Z",
+      "resolved": {
+        "title": "Negative Quasi-Probability as a Resource for Quantum Computation",
+        "authors": [
+          "Victor Veitch",
+          "Christopher Ferrie",
+          "David Gross",
+          "Joseph Emerson"
+        ],
+        "year": 2012,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": "validation_only_doi"
+    },
     "arxiv:1210.7439": {
       "canonical_key": "arxiv:1210.7439",
       "kind": "arxiv",
@@ -718,6 +746,32 @@
       },
       "semantic_match": true,
       "notes": ""
+    },
+    "arxiv:1609.07488": {
+      "canonical_key": "arxiv:1609.07488",
+      "kind": "arxiv",
+      "identifier": "1609.07488",
+      "stores": [
+        "TagRegistry.lean"
+      ],
+      "bib_keys": [],
+      "files": [],
+      "source_sha256": "abb7644cbb86c8b88be3bed58cee9ef36011f330cdf954c9fd1b02bcbe760f9a",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-23T22:55:08Z",
+      "resolved": {
+        "title": "Application of a resource theory for magic states to fault-tolerant quantum computing",
+        "authors": [
+          "Mark Howard",
+          "Earl T. Campbell"
+        ],
+        "year": 2016,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": "validation_only_doi"
     },
     "arxiv:1710.01722": {
       "canonical_key": "arxiv:1710.01722",
@@ -2050,6 +2104,31 @@
       },
       "semantic_match": true,
       "notes": ""
+    },
+    "arxiv:quant-ph/0602001": {
+      "canonical_key": "arxiv:quant-ph/0602001",
+      "kind": "arxiv",
+      "identifier": "quant-ph/0602001",
+      "stores": [
+        "TagRegistry.lean"
+      ],
+      "bib_keys": [],
+      "files": [],
+      "source_sha256": "82eba1b1bfcce7b0198cd38e9ee3dfbe6dffb188a26e87a5abf88ab1bf6618c8",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-23T22:55:08Z",
+      "resolved": {
+        "title": "Hudson's Theorem for finite-dimensional quantum systems",
+        "authors": [
+          "D. Gross"
+        ],
+        "year": 2006,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": "validation_only_doi"
     },
     "arxiv:quant-ph/9710043": {
       "canonical_key": "arxiv:quant-ph/9710043",
@@ -3956,6 +4035,31 @@
       "semantic_match": true,
       "notes": ""
     },
+    "doi:10.1016/0375-9601(90)90172-k": {
+      "canonical_key": "doi:10.1016/0375-9601(90)90172-k",
+      "kind": "doi",
+      "identifier": "10.1016/0375-9601(90)90172-k",
+      "stores": [
+        "TagRegistry.lean"
+      ],
+      "bib_keys": [],
+      "files": [],
+      "source_sha256": "64a2712c5760cabe57f8edc021cedf7b5af0a2df4a324e2cf08750345c492ff3",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-23T22:55:08Z",
+      "resolved": {
+        "title": "Incompatible results of quantum measurements",
+        "authors": [
+          "Peres, Asher"
+        ],
+        "year": 1990,
+        "container": "Physics Letters A"
+      },
+      "semantic_match": true,
+      "notes": "validation_only_doi"
+    },
     "doi:10.1016/0550-3213(88)90179-4": {
       "canonical_key": "doi:10.1016/0550-3213(88)90179-4",
       "kind": "doi",
@@ -4972,6 +5076,7 @@
       "kind": "doi",
       "identifier": "10.1038/nature08172",
       "stores": [
+        "TagRegistry.lean",
         "references.bib",
         "validation"
       ],
@@ -10088,6 +10193,31 @@
       "checked_at_utc": "2026-12-06T08:21:32Z",
       "resolved": {
         "title": "Extreme quantum entanglement in a superposition of macroscopically distinct states",
+        "authors": [
+          "Mermin, N. David"
+        ],
+        "year": 1990,
+        "container": "Physical Review Letters"
+      },
+      "semantic_match": true,
+      "notes": "validation_only_doi"
+    },
+    "doi:10.1103/physrevlett.65.3373": {
+      "canonical_key": "doi:10.1103/physrevlett.65.3373",
+      "kind": "doi",
+      "identifier": "10.1103/physrevlett.65.3373",
+      "stores": [
+        "TagRegistry.lean"
+      ],
+      "bib_keys": [],
+      "files": [],
+      "source_sha256": "88028ef3119b63e06c324304303e67e54e6fd450c6a8849cc95f05b8c7dee858",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-23T22:55:08Z",
+      "resolved": {
+        "title": "Simple unified form for the major no-hidden-variables theorems",
         "authors": [
           "Mermin, N. David"
         ],

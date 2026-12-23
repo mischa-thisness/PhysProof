@@ -63,10 +63,13 @@ import PhysProof.Analysis.CStarAlgebra.ExtendedTraceIdealTransport
 import PhysProof.Analysis.Matrix.CompanionExponentialGauge
 import PhysProof.Analysis.Matrix.CompanionExponentialGaugeCert
 import PhysProof.Physics.Quantum.PBRTheorem
+import PhysProof.Physics.Quantum.Contextuality.FarkasMagicCert
+import PhysProof.Physics.Quantum.Contextuality.PeresMerminMagicSquare
+import PhysProof.Physics.Quantum.Contextuality.StabilizerPolytopeFarkas
 import PhysProof.Targets.SpectralGapUndecidability
 import PhysProof.Foundations.NeuralControl.SimplexEnvelope0
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 84 root headlines (120 total with Wave1/2A/2A2/2B/2B2/2C/3). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 88 root headlines (124 total with Wave1/2A/2A2/2B/2B2/2C/3). -/
 
 headline_scope PhysProof.yang_mills_existence_and_mass_gap
   (pillar := "qft-gauge-geometry")
@@ -748,6 +751,40 @@ headline_scope PhysProof.Foundations.NeuralControl.SimplexEnvelope0.simplex_enve
   (not_verified := "Real HasDerivAt Picard-Lindelof ODEs, [0,h] tube/linear ZOH drift, concrete \
     plant f(x,u)/V(x) for deltaVSeq, standalone quadrotor/acrobot params, and hardware.")
 
+headline_scope PhysProof.Quantum.Contextuality.PeresMermin.quantum_beats_probabilistic_nchv
+  (pillar := "quantum-info")
+  (source := "Peres (1990) & Mermin (1990): explicit 3x3 two-qubit Pauli array gives \
+    state-independent witness 6*I across every trace-1 state while probabilistic NCHV <= 4.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoCS_rom_exact_eleven_fifths
+  (pillar := "quantum-info")
+  (source := "Howard & Campbell (2017, arXiv:1609.07488): exact strong-duality Robustness of \
+    Magic RoM(|CS>) = 11/5 over all 60 pure 2-qubit stabilizer projectors (dual + primal).")
+  (grade := clauses "exact RoM(|CS>) = 11/5 over 60 pure 2q stabilizers")
+  (axioms := [])
+  (not_verified := "Other 2q states beyond |CS>, 2q Clifford-orbit equivalence, H-rep facets \
+    (n >= 2), n >= 3 RoM, monotonicity, submultiplicativity & distillation.")
+
+headline_scope PhysProof.Quantum.Contextuality.StabilizerPolytope.gross_discrete_hudson_qutrit_iff
+  (pillar := "quantum-info")
+  (source := "Gross (2006) & Veitch et al. (2012): single-qutrit (d=3) pure-state iff discrete \
+    Hudson theorem — W(|psi><psi|) >= 0 on (Z/3Z)^2 iff stabilizer.")
+  (grade := clauses "single-qutrit (d=3) pure-state iff discrete Hudson")
+  (axioms := [])
+  (not_verified := "Odd prime/composite dimensions d > 3, multi-qutrit n >= 2 tensor-product \
+    stabilizer states, and mixed-state Wigner-positive polytope boundaries.")
+
+headline_scope PhysProof.Quantum.Contextuality.FarkasMagicCert.farkas_magic_cic0_certificate
+  (pillar := "quantum-info")
+  (source := "Tier-0 pure CIC_0 (0 axioms, 0 quots, 0 opaques) 1-qubit integer-scaled Farkas \
+    separation for truncated |T> (577/1000), |H> (707/1000), and |0> control.")
+  (grade := clauses "pure CIC_0 1q rational Farkas on truncated |T>,|H> & |0>")
+  (axioms := [])
+  (not_verified := "Exact irrational |T>/|H> (interior norms), real hull, complex matrix tie, \
+    concrete 60v 2q |CS> (only abstract-hV sibling in CIC_0) & PM parity.")
+
 /--
 error: headline_scope failed: the axiom footprint of 'PhysProof.cpt_theorem_unconditional' is
 not the one written.
@@ -809,7 +846,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_unconditional
     "PhysProof.constructive_yang_mills_existence_axiom"
   ])
 
-assert_headline_scope_count 84
+assert_headline_scope_count 88
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

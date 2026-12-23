@@ -2769,6 +2769,631 @@ theorem rhoStrange3_rom_three_attained :
       norm_num
   exact ⟨c, hc_sum, hdecomp, hc_l1⟩
 
+theorem rhoCS_rom_exact_eleven_fifths :
+    (∀ c : Fin 60 → ℝ,
+      rhoCS = ∑ i : Fin 60, (c i : ℂ) • rhoStab2 i →
+      (11 / 5 : ℝ) ≤ ∑ i : Fin 60, |c i|) ∧
+    (∃ c : Fin 60 → ℝ,
+      (∑ i : Fin 60, c i = 1) ∧
+      rhoCS = ∑ i : Fin 60, (c i : ℂ) • rhoStab2 i ∧
+      (∑ i : Fin 60, |c i| = 11 / 5)) :=
+  ⟨rhoCS_rom_ge_eleven_fifths, rhoCS_rom_eleven_fifths_attained⟩
+
+private theorem star_mul_self_re (z : ℂ) : (star z * z).re = Complex.normSq z := by
+  simp only [RCLike.star_def, Complex.mul_re, Complex.conj_re, Complex.conj_im,
+    Complex.normSq_apply]
+  ring
+
+private theorem star_mul_self_eq_normSq (z : ℂ) : star z * z = (Complex.normSq z : ℂ) := by
+  apply Complex.ext
+  · simpa using star_mul_self_re z
+  · simp only [RCLike.star_def, Complex.mul_im, Complex.conj_re, Complex.conj_im,
+      Complex.ofReal_im]
+    ring
+
+private theorem omega3_re_two : 2 * omega3.re = -1 := by
+  have h0 := congrArg Complex.re omega3_sum
+  simp only [Complex.add_re, Complex.one_re, Complex.zero_re] at h0
+  have h2 : (omega3 ^ 2).re = omega3.re := by
+    rw [← omega3_conj, RCLike.star_def, Complex.conj_re]
+  linarith
+
+private theorem omega3_normSq_eq_one : Complex.normSq omega3 = 1 := by
+  have h1 : star omega3 * omega3 = 1 := by
+    rw [omega3_conj, ← pow_succ, omega3_cube]
+  have hre := congrArg Complex.re h1
+  rw [star_mul_self_re, Complex.one_re] at hre
+  exact hre
+
+private theorem omega3_im_sq_four : 4 * omega3.im ^ 2 = 3 := by
+  have h1 := omega3_normSq_eq_one
+  rw [Complex.normSq_apply] at h1
+  have hr := omega3_re_two
+  nlinarith
+
+private theorem omega3_pow_mod3 (n : ℕ) : omega3 ^ n = omega3 ^ (n % 3) := by
+  conv_lhs => rw [← Nat.div_add_mod n 3, pow_add, pow_mul, omega3_cube, one_pow, one_mul]
+
+private theorem omega3_pow_eq_one_mod3 {n : ℕ} (h : omega3 ^ n = 1) : n % 3 = 0 := by
+  rw [omega3_pow_mod3] at h
+  have hlt : n % 3 < 3 := Nat.mod_lt n (by norm_num)
+  have hr := omega3_re_two
+  have h2re : (omega3 ^ 2).re = omega3.re := by
+    rw [← omega3_conj, RCLike.star_def, Complex.conj_re]
+  interval_cases hm : n % 3
+  · rfl
+  · rw [pow_one] at h
+    have hre := congrArg Complex.re h
+    simp only [Complex.one_re] at hre
+    linarith
+  · have hre := congrArg Complex.re h
+    simp only [Complex.one_re] at hre
+    linarith
+
+private theorem qutrit_col_identity (r2 : ℝ) (z : ℂ) :
+    (r2 + 2 * z.re) * (r2 + 2 * (z * omega3).re) +
+    (r2 + 2 * (z * omega3).re) * (r2 + 2 * (z * omega3 ^ 2).re) +
+    (r2 + 2 * (z * omega3 ^ 2).re) * (r2 + 2 * z.re) =
+      3 * (r2 ^ 2 - Complex.normSq z) := by
+  have hconj : (z * omega3 ^ 2).re = z.re * omega3.re + z.im * omega3.im := by
+    rw [← omega3_conj, RCLike.star_def, Complex.mul_re, Complex.conj_re, Complex.conj_im]
+    ring
+  have hmul : (z * omega3).re = z.re * omega3.re - z.im * omega3.im := Complex.mul_re z omega3
+  rw [hconj, hmul, Complex.normSq_apply]
+  have hr : omega3.re = -(1 / 2 : ℝ) := by linarith [omega3_re_two]
+  have hi := omega3_im_sq_four
+  rw [hr]
+  linear_combination -z.im ^ 2 * hi
+
+private theorem qutrit_col_sum (r2 : ℝ) (z : ℂ) :
+    (r2 + 2 * z.re) + (r2 + 2 * (z * omega3).re) + (r2 + 2 * (z * omega3 ^ 2).re) = 3 * r2 := by
+  have hconj : (z * omega3 ^ 2).re = z.re * omega3.re + z.im * omega3.im := by
+    rw [← omega3_conj, RCLike.star_def, Complex.mul_re, Complex.conj_re, Complex.conj_im]
+    ring
+  have hmul : (z * omega3).re = z.re * omega3.re - z.im * omega3.im := Complex.mul_re z omega3
+  rw [hconj, hmul]
+  have hr := omega3_re_two
+  linear_combination 2 * z.re * hr
+
+private theorem qutrit_col_normSq_le (r2 : ℝ) (z : ℂ)
+    (h0 : 0 ≤ r2 + 2 * z.re)
+    (h1 : 0 ≤ r2 + 2 * (z * omega3).re)
+    (h2 : 0 ≤ r2 + 2 * (z * omega3 ^ 2).re) :
+    Complex.normSq z ≤ r2 ^ 2 := by
+  have hid := qutrit_col_identity r2 z
+  nlinarith [mul_nonneg h0 h1, mul_nonneg h1 h2, mul_nonneg h2 h0]
+
+private theorem complex_eq_ofReal_of_re_and_normSq {w : ℂ} {r : ℝ}
+    (hre : w.re = r) (hns : Complex.normSq w = r ^ 2) : w = (r : ℂ) := by
+  rw [Complex.normSq_apply, hre] at hns
+  have him : w.im = 0 := by nlinarith [sq_nonneg w.im]
+  exact Complex.ext (by simp [hre]) (by simp [him])
+
+private theorem qutrit_col_eq_case (r2 : ℝ) (z : ℂ) (hr2 : 0 < r2)
+    (h0 : 0 ≤ r2 + 2 * z.re)
+    (h1 : 0 ≤ r2 + 2 * (z * omega3).re)
+    (h2 : 0 ≤ r2 + 2 * (z * omega3 ^ 2).re)
+    (heq : Complex.normSq z = r2 ^ 2) :
+    ∃ p : ZMod 3,
+      z * omega3 ^ p.val = (r2 : ℂ) ∧
+      ∀ k : ZMod 3, r2 + 2 * (z * omega3 ^ k.val).re = if k = p then 3 * r2 else 0 := by
+  set w0 : ℝ := r2 + 2 * z.re
+  set w1 : ℝ := r2 + 2 * (z * omega3).re
+  set w2 : ℝ := r2 + 2 * (z * omega3 ^ 2).re
+  have hid : w0 * w1 + w1 * w2 + w2 * w0 = 0 := by
+    have := qutrit_col_identity r2 z
+    dsimp only [w0, w1, w2]
+    linarith
+  have hsum : w0 + w1 + w2 = 3 * r2 := qutrit_col_sum r2 z
+  have hp01 : w0 * w1 = 0 := by nlinarith [mul_nonneg h0 h1, mul_nonneg h1 h2, mul_nonneg h2 h0]
+  have hp12 : w1 * w2 = 0 := by nlinarith [mul_nonneg h0 h1, mul_nonneg h1 h2, mul_nonneg h2 h0]
+  have hp20 : w2 * w0 = 0 := by nlinarith [mul_nonneg h0 h1, mul_nonneg h1 h2, mul_nonneg h2 h0]
+  obtain ⟨hv0, hv1, hv2, _, _, _, _, _, _⟩ := zmod3_arith
+  have hpos : 0 < w0 ∨ 0 < w1 ∨ 0 < w2 := by
+    by_contra hnot
+    push Not at hnot
+    linarith
+  have h01 : (0 : ZMod 3) ≠ 1 := by decide
+  have h02 : (0 : ZMod 3) ≠ 2 := by decide
+  have h10 : (1 : ZMod 3) ≠ 0 := by decide
+  have h12 : (1 : ZMod 3) ≠ 2 := by decide
+  have h20 : (2 : ZMod 3) ≠ 0 := by decide
+  have h21 : (2 : ZMod 3) ≠ 1 := by decide
+  rcases hpos with hw0 | hw1 | hw2
+  · have h1z : w1 = 0 := (mul_eq_zero.mp hp01).resolve_left (ne_of_gt hw0)
+    have h2z : w2 = 0 := (mul_eq_zero.mp hp20).resolve_right (ne_of_gt hw0)
+    have h0eq : w0 = 3 * r2 := by linarith
+    have hz : z = (r2 : ℂ) := complex_eq_ofReal_of_re_and_normSq (by dsimp only [w0] at h0eq; linarith) heq
+    refine ⟨0, ?_, ?_⟩
+    · simp only [hv0, pow_zero, mul_one, hz]
+    · intro k
+      have hk : k = 0 ∨ k = 1 ∨ k = 2 := (by decide : ∀ x : ZMod 3, x = 0 ∨ x = 1 ∨ x = 2) k
+      rcases hk with rfl | rfl | rfl
+      · simp only [hv0, pow_zero, mul_one, ↓reduceIte]; exact h0eq
+      · simp only [hv1, pow_one, h10, ↓reduceIte]; exact h1z
+      · simp only [hv2, h20, ↓reduceIte]; exact h2z
+  · have h0z : w0 = 0 := (mul_eq_zero.mp hp01).resolve_right (ne_of_gt hw1)
+    have h2z : w2 = 0 := (mul_eq_zero.mp hp12).resolve_left (ne_of_gt hw1)
+    have h1eq : w1 = 3 * r2 := by linarith
+    have hns1 : Complex.normSq (z * omega3) = r2 ^ 2 := by
+      rw [map_mul, heq, omega3_normSq_eq_one, mul_one]
+    have hz : z * omega3 = (r2 : ℂ) :=
+      complex_eq_ofReal_of_re_and_normSq (by dsimp only [w1] at h1eq; linarith) hns1
+    refine ⟨1, ?_, ?_⟩
+    · simp only [hv1, pow_one, hz]
+    · intro k
+      have hk : k = 0 ∨ k = 1 ∨ k = 2 := (by decide : ∀ x : ZMod 3, x = 0 ∨ x = 1 ∨ x = 2) k
+      rcases hk with rfl | rfl | rfl
+      · simp only [hv0, pow_zero, mul_one, h01, ↓reduceIte]; exact h0z
+      · simp only [hv1, pow_one, ↓reduceIte]; exact h1eq
+      · simp only [hv2, h21, ↓reduceIte]; exact h2z
+  · have h1z : w1 = 0 := (mul_eq_zero.mp hp12).resolve_right (ne_of_gt hw2)
+    have h0z : w0 = 0 := (mul_eq_zero.mp hp20).resolve_left (ne_of_gt hw2)
+    have h2eq : w2 = 3 * r2 := by linarith
+    have hns2 : Complex.normSq (z * omega3 ^ 2) = r2 ^ 2 := by
+      rw [map_mul, map_pow, heq, omega3_normSq_eq_one, one_pow, mul_one]
+    have hz : z * omega3 ^ 2 = (r2 : ℂ) :=
+      complex_eq_ofReal_of_re_and_normSq (by dsimp only [w2] at h2eq; linarith) hns2
+    refine ⟨2, ?_, ?_⟩
+    · simp only [hv2, hz]
+    · intro k
+      have hk : k = 0 ∨ k = 1 ∨ k = 2 := (by decide : ∀ x : ZMod 3, x = 0 ∨ x = 1 ∨ x = 2) k
+      rcases hk with rfl | rfl | rfl
+      · simp only [hv0, pow_zero, mul_one, h02, ↓reduceIte]; exact h0z
+      · simp only [hv1, pow_one, h12, ↓reduceIte]; exact h1z
+      · simp only [hv2, ↓reduceIte]; exact h2eq
+
+private theorem re_add_conj_pair (a : ℂ) : (a + star a).re = 2 * a.re := by
+  rw [Complex.add_re, RCLike.star_def, Complex.conj_re]
+  ring
+
+private theorem grossWigner_pure3_q0 (ψ : Fin 3 → ℂ) (p : ZMod 3) :
+    3 * grossWigner (Matrix.vecMulVec ψ (star ψ)) (0, p) =
+      Complex.normSq (ψ 0) + 2 * (star (ψ 2) * ψ 1 * omega3 ^ p.val).re := by
+  unfold grossWigner
+  rw [trace_vecMulVec_mul]
+  have h3 : 3 * ((star ψ ⬝ᵥ (grossPhasePoint (0, p) *ᵥ ψ)).re / 3) =
+      (star ψ ⬝ᵥ (grossPhasePoint (0, p) *ᵥ ψ)).re := by ring
+  rw [h3]
+  obtain ⟨hv0, hv1, hv2, _, _, _, _, _, _⟩ := zmod3_arith
+  have hp : p = 0 ∨ p = 1 ∨ p = 2 := (by decide : ∀ x : ZMod 3, x = 0 ∨ x = 1 ∨ x = 2) p
+  rcases hp with rfl | rfl | rfl
+  · have hexp : star ψ ⬝ᵥ (grossPhasePoint (0, 0) *ᵥ ψ) =
+        star (ψ 0) * ψ 0 + (star (ψ 2) * ψ 1 + star (star (ψ 2) * ψ 1)) := by
+      simp [dotProduct, Matrix.mulVec, Fin.sum_univ_three, grossPhasePoint, hv0]
+      ring
+    rw [hexp, Complex.add_re, star_mul_self_re, re_add_conj_pair]
+    simp [hv0]
+  · have hexp : star ψ ⬝ᵥ (grossPhasePoint (0, 1) *ᵥ ψ) =
+        star (ψ 0) * ψ 0 + (star (ψ 2) * ψ 1 * omega3 + star (star (ψ 2) * ψ 1 * omega3)) := by
+      simp [dotProduct, Matrix.mulVec, Fin.sum_univ_three, grossPhasePoint, hv0, hv1,
+        omega3_conj_ring]
+      ring
+    rw [hexp, Complex.add_re, star_mul_self_re, re_add_conj_pair]
+    simp [hv1]
+  · have hexp : star ψ ⬝ᵥ (grossPhasePoint (0, 2) *ᵥ ψ) =
+        star (ψ 0) * ψ 0 + (star (ψ 2) * ψ 1 * omega3 ^ 2 + star (star (ψ 2) * ψ 1 * omega3 ^ 2)) := by
+      simp [dotProduct, Matrix.mulVec, Fin.sum_univ_three, grossPhasePoint, hv0, hv2,
+        omega3_conj_ring, omega3_pow2_sq]
+      ring
+    rw [hexp, Complex.add_re, star_mul_self_re, re_add_conj_pair]
+    simp [hv2]
+
+private theorem grossWigner_pure3_q1 (ψ : Fin 3 → ℂ) (p : ZMod 3) :
+    3 * grossWigner (Matrix.vecMulVec ψ (star ψ)) (1, p) =
+      Complex.normSq (ψ 1) + 2 * (star (ψ 0) * ψ 2 * omega3 ^ p.val).re := by
+  unfold grossWigner
+  rw [trace_vecMulVec_mul]
+  have h3 : 3 * ((star ψ ⬝ᵥ (grossPhasePoint (1, p) *ᵥ ψ)).re / 3) =
+      (star ψ ⬝ᵥ (grossPhasePoint (1, p) *ᵥ ψ)).re := by ring
+  rw [h3]
+  obtain ⟨hv0, hv1, hv2, _, _, _, _, _, _⟩ := zmod3_arith
+  have hp : p = 0 ∨ p = 1 ∨ p = 2 := (by decide : ∀ x : ZMod 3, x = 0 ∨ x = 1 ∨ x = 2) p
+  rcases hp with rfl | rfl | rfl
+  · have hexp : star ψ ⬝ᵥ (grossPhasePoint (1, 0) *ᵥ ψ) =
+        star (ψ 1) * ψ 1 + (star (ψ 0) * ψ 2 + star (star (ψ 0) * ψ 2)) := by
+      simp [dotProduct, Matrix.mulVec, Fin.sum_univ_three, grossPhasePoint, hv0, hv1]
+      ring
+    rw [hexp, Complex.add_re, star_mul_self_re, re_add_conj_pair]
+    simp [hv0]
+  · have hexp : star ψ ⬝ᵥ (grossPhasePoint (1, 1) *ᵥ ψ) =
+        star (ψ 1) * ψ 1 + (star (ψ 0) * ψ 2 * omega3 + star (star (ψ 0) * ψ 2 * omega3)) := by
+      simp [dotProduct, Matrix.mulVec, Fin.sum_univ_three, grossPhasePoint, hv1,
+        omega3_conj_ring]
+      ring
+    rw [hexp, Complex.add_re, star_mul_self_re, re_add_conj_pair]
+    simp [hv1]
+  · have hexp : star ψ ⬝ᵥ (grossPhasePoint (1, 2) *ᵥ ψ) =
+        star (ψ 1) * ψ 1 + (star (ψ 0) * ψ 2 * omega3 ^ 2 + star (star (ψ 0) * ψ 2 * omega3 ^ 2)) := by
+      simp [dotProduct, Matrix.mulVec, Fin.sum_univ_three, grossPhasePoint, hv1, hv2,
+        omega3_conj_ring, omega3_pow2_sq]
+      ring
+    rw [hexp, Complex.add_re, star_mul_self_re, re_add_conj_pair]
+    simp [hv2]
+
+private theorem grossWigner_pure3_q2 (ψ : Fin 3 → ℂ) (p : ZMod 3) :
+    3 * grossWigner (Matrix.vecMulVec ψ (star ψ)) (2, p) =
+      Complex.normSq (ψ 2) + 2 * (star (ψ 1) * ψ 0 * omega3 ^ p.val).re := by
+  unfold grossWigner
+  rw [trace_vecMulVec_mul]
+  have h3 : 3 * ((star ψ ⬝ᵥ (grossPhasePoint (2, p) *ᵥ ψ)).re / 3) =
+      (star ψ ⬝ᵥ (grossPhasePoint (2, p) *ᵥ ψ)).re := by ring
+  rw [h3]
+  obtain ⟨hv0, hv1, hv2, _, _, _, _, _, _⟩ := zmod3_arith
+  have hp : p = 0 ∨ p = 1 ∨ p = 2 := (by decide : ∀ x : ZMod 3, x = 0 ∨ x = 1 ∨ x = 2) p
+  rcases hp with rfl | rfl | rfl
+  · have hexp : star ψ ⬝ᵥ (grossPhasePoint (2, 0) *ᵥ ψ) =
+        star (ψ 2) * ψ 2 + (star (ψ 1) * ψ 0 + star (star (ψ 1) * ψ 0)) := by
+      simp [dotProduct, Matrix.mulVec, Fin.sum_univ_three, grossPhasePoint, hv0, hv2]
+      ring
+    rw [hexp, Complex.add_re, star_mul_self_re, re_add_conj_pair]
+    simp [hv0]
+  · have hexp : star ψ ⬝ᵥ (grossPhasePoint (2, 1) *ᵥ ψ) =
+        star (ψ 2) * ψ 2 + (star (ψ 1) * ψ 0 * omega3 + star (star (ψ 1) * ψ 0 * omega3)) := by
+      simp [dotProduct, Matrix.mulVec, Fin.sum_univ_three, grossPhasePoint, hv1, hv2,
+        omega3_conj_ring]
+      ring
+    rw [hexp, Complex.add_re, star_mul_self_re, re_add_conj_pair]
+    simp [hv1]
+  · have hexp : star ψ ⬝ᵥ (grossPhasePoint (2, 2) *ᵥ ψ) =
+        star (ψ 2) * ψ 2 + (star (ψ 1) * ψ 0 * omega3 ^ 2 + star (star (ψ 1) * ψ 0 * omega3 ^ 2)) := by
+      simp [dotProduct, Matrix.mulVec, Fin.sum_univ_three, grossPhasePoint, hv2,
+        omega3_conj_ring, omega3_pow2_sq]
+      ring
+    rw [hexp, Complex.add_re, star_mul_self_re, re_add_conj_pair]
+    simp [hv2]
+
+private theorem grossWigner_rhoQutritStab_mul3 (i : Fin 12) (u : Phase3) :
+    3 * grossWigner (rhoQutritStab i) u = if qutritStabLineHit i u then 1 else 0 := by
+  unfold rhoQutritStab
+  rw [grossWigner_clifford_zero_eq]
+  unfold qutritStabLineHit
+  by_cases h : ((cliffordWordSymp (qutritStabWord i)).invApply u).1 = 0
+  · simp [h]
+  · simp [h]
+
+private theorem qutrit_vert_line (a : ZMod 3) :
+    ∃ i : Fin 12, ∀ q p : ZMod 3, qutritStabLineHit i (q, p) = (q == a) := by
+  revert a; decide
+
+private theorem qutrit_line_of_sum_zero (p0 p1 p2 : ZMod 3) (hsum : p0 + p1 + p2 = 0) :
+    ∃ i : Fin 12, ∀ q p : ZMod 3,
+      qutritStabLineHit i (q, p) =
+        (if q = 0 then p == p0 else if q = 1 then p == p1 else p == p2) := by
+  revert p0 p1 p2; decide
+
+theorem gross_discrete_hudson_qutrit_converse (ψ : Fin 3 → ℂ)
+    (hnorm : star ψ ⬝ᵥ ψ = 1)
+    (hnonneg : ∀ u : Phase3, 0 ≤ grossWigner (Matrix.vecMulVec ψ (star ψ)) u) :
+    ∃ i : Fin 12, Matrix.vecMulVec ψ (star ψ) = rhoQutritStab i := by
+  set a : ℝ := Complex.normSq (ψ 0)
+  set b : ℝ := Complex.normSq (ψ 1)
+  set c : ℝ := Complex.normSq (ψ 2)
+  have ha_nn : 0 ≤ a := Complex.normSq_nonneg _
+  have hb_nn : 0 ≤ b := Complex.normSq_nonneg _
+  have hc_nn : 0 ≤ c := Complex.normSq_nonneg _
+  have habc : a + b + c = 1 := by
+    have hre := congrArg Complex.re hnorm
+    simp only [dotProduct, Fin.sum_univ_three, Pi.star_apply, Complex.add_re, Complex.one_re,
+      star_mul_self_re] at hre
+    exact hre
+  obtain ⟨hv0, hv1, hv2, _, _, _, _, _, _⟩ := zmod3_arith
+  have hw_nn : ∀ q p : ZMod 3, 0 ≤ 3 * grossWigner (Matrix.vecMulVec ψ (star ψ)) (q, p) :=
+    fun q p => by linarith [hnonneg (q, p)]
+  set z0 : ℂ := star (ψ 2) * ψ 1
+  set z1 : ℂ := star (ψ 0) * ψ 2
+  set z2 : ℂ := star (ψ 1) * ψ 0
+  have hz0_ns : Complex.normSq z0 = b * c := by
+    simp only [z0, map_mul, RCLike.star_def, Complex.normSq_conj, b, c]; ring
+  have hz1_ns : Complex.normSq z1 = a * c := by
+    simp only [z1, map_mul, RCLike.star_def, Complex.normSq_conj, a, c]
+  have hz2_ns : Complex.normSq z2 = a * b := by
+    simp only [z2, map_mul, RCLike.star_def, Complex.normSq_conj, a, b]; ring
+  have h0_0 : 0 ≤ a + 2 * z0.re := by
+    have h := hw_nn 0 0; rw [grossWigner_pure3_q0, hv0, pow_zero, mul_one] at h; exact h
+  have h0_1 : 0 ≤ a + 2 * (z0 * omega3).re := by
+    have h := hw_nn 0 1; rw [grossWigner_pure3_q0, hv1, pow_one] at h; exact h
+  have h0_2 : 0 ≤ a + 2 * (z0 * omega3 ^ 2).re := by
+    have h := hw_nn 0 2; rw [grossWigner_pure3_q0, hv2] at h; exact h
+  have h1_0 : 0 ≤ b + 2 * z1.re := by
+    have h := hw_nn 1 0; rw [grossWigner_pure3_q1, hv0, pow_zero, mul_one] at h; exact h
+  have h1_1 : 0 ≤ b + 2 * (z1 * omega3).re := by
+    have h := hw_nn 1 1; rw [grossWigner_pure3_q1, hv1, pow_one] at h; exact h
+  have h1_2 : 0 ≤ b + 2 * (z1 * omega3 ^ 2).re := by
+    have h := hw_nn 1 2; rw [grossWigner_pure3_q1, hv2] at h; exact h
+  have h2_0 : 0 ≤ c + 2 * z2.re := by
+    have h := hw_nn 2 0; rw [grossWigner_pure3_q2, hv0, pow_zero, mul_one] at h; exact h
+  have h2_1 : 0 ≤ c + 2 * (z2 * omega3).re := by
+    have h := hw_nn 2 1; rw [grossWigner_pure3_q2, hv1, pow_one] at h; exact h
+  have h2_2 : 0 ≤ c + 2 * (z2 * omega3 ^ 2).re := by
+    have h := hw_nn 2 2; rw [grossWigner_pure3_q2, hv2] at h; exact h
+  have hbc_le : b * c ≤ a ^ 2 := by
+    rw [← hz0_ns]; exact qutrit_col_normSq_le a z0 h0_0 h0_1 h0_2
+  have hac_le : a * c ≤ b ^ 2 := by
+    rw [← hz1_ns]; exact qutrit_col_normSq_le b z1 h1_0 h1_1 h1_2
+  have hab_le : a * b ≤ c ^ 2 := by
+    rw [← hz2_ns]; exact qutrit_col_normSq_le c z2 h2_0 h2_1 h2_2
+  by_cases hall_pos : 0 < a ∧ 0 < b ∧ 0 < c
+  · obtain ⟨ha_pos, hb_pos, hc_pos⟩ := hall_pos
+    have hbal :
+        (a ^ 2 - b * c) * (b ^ 2 * c ^ 2) +
+        (b ^ 2 - a * c) * (b * c ^ 3) +
+        (c ^ 2 - a * b) * (a * b * c ^ 2) = 0 := by ring
+    have hbc_eq : b * c = a ^ 2 := by
+      have hm1 : 0 < b ^ 2 * c ^ 2 := by positivity
+      have hm2 : 0 ≤ (b ^ 2 - a * c) * (b * c ^ 3) := mul_nonneg (by linarith) (by positivity)
+      have hm3 : 0 ≤ (c ^ 2 - a * b) * (a * b * c ^ 2) := mul_nonneg (by linarith) (by positivity)
+      nlinarith
+    have hac_eq : a * c = b ^ 2 := by
+      have hm1 : 0 ≤ (a ^ 2 - b * c) * (b ^ 2 * c ^ 2) := mul_nonneg (by linarith) (by positivity)
+      have hm2 : 0 < b * c ^ 3 := by positivity
+      have hm3 : 0 ≤ (c ^ 2 - a * b) * (a * b * c ^ 2) := mul_nonneg (by linarith) (by positivity)
+      nlinarith
+    have hab_eq : a * b = c ^ 2 := by
+      have hm1 : 0 ≤ (a ^ 2 - b * c) * (b ^ 2 * c ^ 2) := mul_nonneg (by linarith) (by positivity)
+      have hm2 : 0 ≤ (b ^ 2 - a * c) * (b * c ^ 3) := mul_nonneg (by linarith) (by positivity)
+      have hm3 : 0 < a * b * c ^ 2 := by positivity
+      nlinarith
+    have hab_same : a = b := by nlinarith
+    have hbc_same : b = c := by nlinarith
+    have ha3 : 3 * a = 1 := by linarith
+    have hb3 : 3 * b = 1 := by linarith
+    have hc3 : 3 * c = 1 := by linarith
+    obtain ⟨p0, hp0_eq, hp0_w⟩ := qutrit_col_eq_case a z0 ha_pos h0_0 h0_1 h0_2 (by rw [hz0_ns, hbc_eq])
+    obtain ⟨p1, hp1_eq, hp1_w⟩ := qutrit_col_eq_case b z1 hb_pos h1_0 h1_1 h1_2 (by rw [hz1_ns, hac_eq])
+    obtain ⟨p2, hp2_eq, hp2_w⟩ := qutrit_col_eq_case c z2 hc_pos h2_0 h2_1 h2_2 (by rw [hz2_ns, hab_eq])
+    have hprod_z : z0 * z1 * z2 = (a : ℂ) * (b : ℂ) * (c : ℂ) := by
+      have hreorder : z0 * z1 * z2 = (star (ψ 0) * ψ 0) * (star (ψ 1) * ψ 1) * (star (ψ 2) * ψ 2) := by
+        dsimp only [z0, z1, z2]; ring
+      rw [hreorder, star_mul_self_eq_normSq, star_mul_self_eq_normSq, star_mul_self_eq_normSq]
+    have hprod_eq : (a : ℂ) * (b : ℂ) * (c : ℂ) * omega3 ^ (p0.val + p1.val + p2.val) =
+        (a : ℂ) * (b : ℂ) * (c : ℂ) := by
+      calc (a : ℂ) * (b : ℂ) * (c : ℂ) * omega3 ^ (p0.val + p1.val + p2.val)
+          = (z0 * z1 * z2) * (omega3 ^ p0.val * omega3 ^ p1.val * omega3 ^ p2.val) := by
+              rw [hprod_z, pow_add, pow_add]
+        _ = (z0 * omega3 ^ p0.val) * (z1 * omega3 ^ p1.val) * (z2 * omega3 ^ p2.val) := by ring
+        _ = (a : ℂ) * (b : ℂ) * (c : ℂ) := by rw [hp0_eq, hp1_eq, hp2_eq]
+    have habc_ne : (a : ℂ) * (b : ℂ) * (c : ℂ) ≠ 0 := by
+      refine mul_ne_zero (mul_ne_zero ?_ ?_) ?_ <;> exact Complex.ofReal_ne_zero.mpr (ne_of_gt ‹_›)
+    have hom_one : omega3 ^ (p0.val + p1.val + p2.val) = 1 :=
+      mul_left_cancel₀ habc_ne (by rw [hprod_eq, mul_one])
+    have hmod0 : (p0.val + p1.val + p2.val) % 3 = 0 := omega3_pow_eq_one_mod3 hom_one
+    have hsum0 : p0 + p1 + p2 = 0 := by
+      have hcast : ((p0.val + p1.val + p2.val : ℕ) : ZMod 3) = 0 := by
+        rw [ZMod.natCast_eq_zero_iff]
+        exact Nat.dvd_of_mod_eq_zero hmod0
+      simpa [Nat.cast_add, ZMod.natCast_zmod_val] using hcast
+    obtain ⟨i, hi⟩ := qutrit_line_of_sum_zero p0 p1 p2 hsum0
+    refine ⟨i, grossWigner_injective_hermitian (outer_posSemidef ψ).isHermitian (rhoQutritStab_isHermitian i) ?_⟩
+    intro ⟨q, p⟩
+    suffices h3eq : 3 * grossWigner (Matrix.vecMulVec ψ (star ψ)) (q, p) = 3 * grossWigner (rhoQutritStab i) (q, p) by
+      linarith
+    rw [grossWigner_rhoQutritStab_mul3, hi q p]
+    have hq : q = 0 ∨ q = 1 ∨ q = 2 := by revert q; decide
+    rcases hq with rfl | rfl | rfl
+    · rw [grossWigner_pure3_q0, hp0_w p, ha3]
+      by_cases hpp : p = p0 <;> simp [hpp]
+    · have h10 : (1 : ZMod 3) ≠ 0 := by decide
+      rw [grossWigner_pure3_q1, hp1_w p, hb3]
+      by_cases hpp : p = p1 <;> simp [h10, hpp]
+    · have h20 : (2 : ZMod 3) ≠ 0 := by decide
+      have h21 : (2 : ZMod 3) ≠ 1 := by decide
+      rw [grossWigner_pure3_q2, hp2_w p, hc3]
+      by_cases hpp : p = p2 <;> simp [h20, h21, hpp]
+  · have hzero : a = 0 ∨ b = 0 ∨ c = 0 := by
+      by_contra hnz
+      push Not at hnz
+      exact hall_pos ⟨lt_of_le_of_ne ha_nn (Ne.symm hnz.1),
+        lt_of_le_of_ne hb_nn (Ne.symm hnz.2.1), lt_of_le_of_ne hc_nn (Ne.symm hnz.2.2)⟩
+    have hbasis : (a = 1 ∧ b = 0 ∧ c = 0) ∨ (a = 0 ∧ b = 1 ∧ c = 0) ∨ (a = 0 ∧ b = 0 ∧ c = 1) := by
+      rcases hzero with ha0 | hb0 | hc0
+      · have hbc0 : b * c = 0 := by nlinarith
+        rcases mul_eq_zero.mp hbc0 with hb0 | hc0
+        · right; right; exact ⟨ha0, hb0, by linarith⟩
+        · right; left; exact ⟨ha0, by linarith, hc0⟩
+      · have hac0 : a * c = 0 := by nlinarith
+        rcases mul_eq_zero.mp hac0 with ha0 | hc0
+        · right; right; exact ⟨ha0, hb0, by linarith⟩
+        · left; exact ⟨by linarith, hb0, hc0⟩
+      · have hab0 : a * b = 0 := by nlinarith
+        rcases mul_eq_zero.mp hab0 with ha0 | hb0
+        · right; left; exact ⟨ha0, by linarith, hc0⟩
+        · left; exact ⟨by linarith, hb0, hc0⟩
+    have hz_zero : z0 = 0 ∧ z1 = 0 ∧ z2 = 0 := by
+      have h0z : Complex.normSq z0 = 0 := by
+        rw [hz0_ns]; rcases hbasis with ⟨ha0, hb0, hc0⟩ | ⟨ha0, hb0, hc0⟩ | ⟨ha0, hb0, hc0⟩ <;> simp [hb0, hc0]
+      have h1z : Complex.normSq z1 = 0 := by
+        rw [hz1_ns]; rcases hbasis with ⟨ha0, hb0, hc0⟩ | ⟨ha0, hb0, hc0⟩ | ⟨ha0, hb0, hc0⟩ <;> simp [ha0, hc0]
+      have h2z : Complex.normSq z2 = 0 := by
+        rw [hz2_ns]; rcases hbasis with ⟨ha0, hb0, hc0⟩ | ⟨ha0, hb0, hc0⟩ | ⟨ha0, hb0, hc0⟩ <;> simp [ha0, hb0]
+      exact ⟨Complex.normSq_eq_zero.mp h0z, Complex.normSq_eq_zero.mp h1z, Complex.normSq_eq_zero.mp h2z⟩
+    obtain ⟨hz0_0, hz1_0, hz2_0⟩ := hz_zero
+    have h01 : (0 : ZMod 3) ≠ 1 := by decide
+    have h02 : (0 : ZMod 3) ≠ 2 := by decide
+    have h10 : (1 : ZMod 3) ≠ 0 := by decide
+    have h12 : (1 : ZMod 3) ≠ 2 := by decide
+    have h20 : (2 : ZMod 3) ≠ 0 := by decide
+    have h21 : (2 : ZMod 3) ≠ 1 := by decide
+    have hmatch : ∀ k : ZMod 3,
+        (a = (if k = 0 then 1 else 0) ∧ b = (if k = 1 then 1 else 0) ∧ c = (if k = 2 then 1 else 0)) →
+        ∃ i : Fin 12, Matrix.vecMulVec ψ (star ψ) = rhoQutritStab i := fun k ⟨ha_k, hb_k, hc_k⟩ => by
+      obtain ⟨i, hi⟩ := qutrit_vert_line k
+      refine ⟨i, grossWigner_injective_hermitian (outer_posSemidef ψ).isHermitian (rhoQutritStab_isHermitian i) ?_⟩
+      intro ⟨q, p⟩
+      suffices h3eq : 3 * grossWigner (Matrix.vecMulVec ψ (star ψ)) (q, p) = 3 * grossWigner (rhoQutritStab i) (q, p) by
+        linarith
+      rw [grossWigner_rhoQutritStab_mul3, hi q p]
+      have hq : q = 0 ∨ q = 1 ∨ q = 2 := (by decide : ∀ x : ZMod 3, x = 0 ∨ x = 1 ∨ x = 2) q
+      have hk : k = 0 ∨ k = 1 ∨ k = 2 := (by decide : ∀ x : ZMod 3, x = 0 ∨ x = 1 ∨ x = 2) k
+      rcases hq with rfl | rfl | rfl <;> rcases hk with rfl | rfl | rfl
+      · rw [grossWigner_pure3_q0, show star (ψ 2) * ψ 1 = z0 from rfl, hz0_0, zero_mul,
+            Complex.zero_re, mul_zero, add_zero, show Complex.normSq (ψ 0) = a from rfl, ha_k]
+        simp
+      · rw [grossWigner_pure3_q0, show star (ψ 2) * ψ 1 = z0 from rfl, hz0_0, zero_mul,
+            Complex.zero_re, mul_zero, add_zero, show Complex.normSq (ψ 0) = a from rfl, ha_k]
+        simp [h01, h10]
+      · rw [grossWigner_pure3_q0, show star (ψ 2) * ψ 1 = z0 from rfl, hz0_0, zero_mul,
+            Complex.zero_re, mul_zero, add_zero, show Complex.normSq (ψ 0) = a from rfl, ha_k]
+        simp [h02, h20]
+      · rw [grossWigner_pure3_q1, show star (ψ 0) * ψ 2 = z1 from rfl, hz1_0, zero_mul,
+            Complex.zero_re, mul_zero, add_zero, show Complex.normSq (ψ 1) = b from rfl, hb_k]
+        simp [h01, h10]
+      · rw [grossWigner_pure3_q1, show star (ψ 0) * ψ 2 = z1 from rfl, hz1_0, zero_mul,
+            Complex.zero_re, mul_zero, add_zero, show Complex.normSq (ψ 1) = b from rfl, hb_k]
+        simp
+      · rw [grossWigner_pure3_q1, show star (ψ 0) * ψ 2 = z1 from rfl, hz1_0, zero_mul,
+            Complex.zero_re, mul_zero, add_zero, show Complex.normSq (ψ 1) = b from rfl, hb_k]
+        simp [h12, h21]
+      · rw [grossWigner_pure3_q2, show star (ψ 1) * ψ 0 = z2 from rfl, hz2_0, zero_mul,
+            Complex.zero_re, mul_zero, add_zero, show Complex.normSq (ψ 2) = c from rfl, hc_k]
+        simp [h02, h20]
+      · rw [grossWigner_pure3_q2, show star (ψ 1) * ψ 0 = z2 from rfl, hz2_0, zero_mul,
+            Complex.zero_re, mul_zero, add_zero, show Complex.normSq (ψ 2) = c from rfl, hc_k]
+        simp [h12, h21]
+      · rw [grossWigner_pure3_q2, show star (ψ 1) * ψ 0 = z2 from rfl, hz2_0, zero_mul,
+            Complex.zero_re, mul_zero, add_zero, show Complex.normSq (ψ 2) = c from rfl, hc_k]
+        simp
+    rcases hbasis with ⟨ha1, hb0, hc0⟩ | ⟨ha0, hb1, hc0⟩ | ⟨ha0, hb0, hc1⟩
+    · exact hmatch 0 ⟨by simp [ha1], by simp [hb0, h01], by simp [hc0, h02]⟩
+    · exact hmatch 1 ⟨by simp [ha0, h10], by simp [hb1], by simp [hc0, h12]⟩
+    · exact hmatch 2 ⟨by simp [ha0, h20], by simp [hb0, h21], by simp [hc1]⟩
+
+theorem gross_discrete_hudson_qutrit_iff (ψ : Fin 3 → ℂ)
+    (hnorm : star ψ ⬝ᵥ ψ = 1) :
+    (∀ u : Phase3, 0 ≤ grossWigner (Matrix.vecMulVec ψ (star ψ)) u) ↔
+      ∃ i : Fin 12, Matrix.vecMulVec ψ (star ψ) = rhoQutritStab i := by
+  constructor
+  · exact gross_discrete_hudson_qutrit_converse ψ hnorm
+  · rintro ⟨i, hi⟩ u
+    rw [hi]
+    exact grossWigner_qutritStab_nonneg i u
+
+theorem gross_discrete_hudson_qutrit_negativity_iff (ψ : Fin 3 → ℂ)
+    (hnorm : star ψ ⬝ᵥ ψ = 1) :
+    wignerNegativity (grossWigner (Matrix.vecMulVec ψ (star ψ))) = 0 ↔
+      ∃ i : Fin 12, Matrix.vecMulVec ψ (star ψ) = rhoQutritStab i := by
+  rw [wignerNegativity_eq_zero_iff]
+  exact gross_discrete_hudson_qutrit_iff ψ hnorm
+
+private theorem pure_density3_eq_vecMulVec (ρ : Mat3)
+    (hH : ρ.IsHermitian) (hId : ρ * ρ = ρ) (hTr : Matrix.trace ρ = 1) :
+    ∃ ψ : Fin 3 → ℂ, star ψ ⬝ᵥ ψ = 1 ∧ ρ = Matrix.vecMulVec ψ (star ψ) := by
+  have hdiag : ∀ a : Fin 3, ρ a a = ∑ k : Fin 3, (Complex.normSq (ρ k a) : ℂ) := fun a => by
+    have hmul : (ρ * ρ) a a = ρ a a := congrFun (congrFun hId a) a
+    rw [← hmul, Matrix.mul_apply]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    have hba : ρ a k = star (ρ k a) := by
+      have := congrFun (congrFun (show ρᴴ = ρ from hH) a) k
+      simpa [Matrix.conjTranspose_apply] using this.symm
+    rw [hba, star_mul_self_eq_normSq]
+  have hdiag_im : ∀ a : Fin 3, (ρ a a).im = 0 := fun a => by
+    rw [hdiag a, Complex.im_sum]
+    simp
+  have hdiag_eq : ∀ a : Fin 3, ρ a a = ((ρ a a).re : ℂ) := fun a =>
+    Complex.ext (by simp) (by simp [hdiag_im a])
+  have htr_re : (ρ 0 0).re + (ρ 1 1).re + (ρ 2 2).re = 1 := by
+    have h := congrArg Complex.re hTr
+    simpa [Matrix.trace, Matrix.diag, Fin.sum_univ_three] using h
+  have hex_pos : ∃ a : Fin 3, 0 < (ρ a a).re := by
+    by_contra hall
+    push Not at hall
+    linarith [hall 0, hall 1, hall 2]
+  obtain ⟨a, ha_pos⟩ := hex_pos
+  set s : ℝ := Real.sqrt (ρ a a).re
+  have hs_pos : 0 < s := Real.sqrt_pos.mpr ha_pos
+  have hs_sq : (s : ℂ) * (s : ℂ) = ρ a a := by
+    rw [← Complex.ofReal_mul, show s * s = (ρ a a).re from Real.mul_self_sqrt (le_of_lt ha_pos),
+        ← hdiag_eq a]
+  have hs_ne : (s : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (ne_of_gt hs_pos)
+  let ψ : Fin 3 → ℂ := fun j => ρ j a / (s : ℂ)
+  have hψ_norm : star ψ ⬝ᵥ ψ = 1 := by
+    have hsum : star ψ ⬝ᵥ ψ = (∑ k : Fin 3, (Complex.normSq (ρ k a) : ℂ)) / ((s : ℂ) * (s : ℂ)) := by
+      simp only [dotProduct, Pi.star_apply, ψ, RCLike.star_def, map_div₀, Complex.conj_ofReal]
+      rw [Finset.sum_div]
+      refine Finset.sum_congr rfl fun k _ => ?_
+      rw [div_mul_div_comm, ← RCLike.star_def, star_mul_self_eq_normSq]
+    rw [hsum, ← hdiag a, hs_sq, div_self (by rw [← hs_sq]; exact mul_ne_zero hs_ne hs_ne)]
+  set P : Mat3 := Matrix.vecMulVec ψ (star ψ)
+  have hP_herm : P.IsHermitian := (outer_posSemidef ψ).isHermitian
+  have hP_tr : Matrix.trace P = 1 := by
+    dsimp only [P]; rw [trace_vecMulVec, hψ_norm]
+  have hρψ : ρ *ᵥ ψ = ψ := by
+    ext i
+    simp only [Matrix.mulVec, dotProduct, ψ]
+    have hmul : ∑ k : Fin 3, ρ i k * (ρ k a / (s : ℂ)) = (∑ k : Fin 3, ρ i k * ρ k a) / (s : ℂ) := by
+      rw [Finset.sum_div]
+      refine Finset.sum_congr rfl fun k _ => by ring
+    rw [hmul]
+    have hij : ∑ k : Fin 3, ρ i k * ρ k a = ρ i a := congrFun (congrFun hId i) a
+    rw [hij]
+  have hρP : ρ * P = P := by
+    ext i j
+    simp only [Matrix.mul_apply, P, Matrix.vecMulVec_apply]
+    have hmul : ∑ k : Fin 3, ρ i k * (ψ k * star ψ j) = (∑ k : Fin 3, ρ i k * ψ k) * star ψ j := by
+      rw [Finset.sum_mul]
+      refine Finset.sum_congr rfl fun k _ => by ring
+    rw [hmul]
+    have hi : ∑ k : Fin 3, ρ i k * ψ k = ψ i := congrFun hρψ i
+    rw [hi]
+  have hPρ : P * ρ = P := by
+    have h := congrArg Matrix.conjTranspose hρP
+    rw [Matrix.conjTranspose_mul, show Pᴴ = P from hP_herm, show ρᴴ = ρ from hH] at h
+    exact h
+  have hPP : P * P = P := by
+    ext i j
+    simp only [Matrix.mul_apply, P, Matrix.vecMulVec_apply]
+    have hmul : ∑ k : Fin 3, ψ i * star ψ k * (ψ k * star ψ j) =
+        ψ i * (star ψ ⬝ᵥ ψ) * star ψ j := by
+      simp only [dotProduct, Finset.mul_sum, Finset.sum_mul]
+      refine Finset.sum_congr rfl fun k _ => by ring
+    rw [hmul, hψ_norm, mul_one]
+  set Q : Mat3 := ρ - P
+  have hQ_herm : Q.IsHermitian := by
+    change (ρ - P)ᴴ = ρ - P
+    rw [Matrix.conjTranspose_sub, show ρᴴ = ρ from hH, show Pᴴ = P from hP_herm]
+  have hQ_id : Q * Q = Q := by
+    dsimp only [Q]
+    rw [sub_mul, mul_sub, mul_sub, hId, hρP, hPρ, hPP]
+    abel
+  have hQ_tr : Matrix.trace Q = 0 := by
+    dsimp only [Q]
+    rw [Matrix.trace_sub, hTr, hP_tr, sub_self]
+  have hQ_sum : ∑ i : Fin 3, ∑ j : Fin 3, Complex.normSq (Q i j) = 0 := by
+    have htr2 : Matrix.trace (Qᴴ * Q) = ∑ i : Fin 3, ∑ j : Fin 3, (Complex.normSq (Q j i) : ℂ) := by
+      simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.conjTranspose_apply]
+      refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => star_mul_self_eq_normSq (Q j i)
+    rw [show Qᴴ = Q from hQ_herm, hQ_id, hQ_tr] at htr2
+    have hre := congrArg Complex.re htr2.symm
+    simp only [Complex.re_sum, Complex.ofReal_re, Complex.zero_re] at hre
+    rw [Finset.sum_comm]
+    exact hre
+  have hQ_zero : Q = 0 := by
+    ext i j
+    have hi := (Finset.sum_eq_zero_iff_of_nonneg (fun r _ =>
+      Finset.sum_nonneg fun c _ => Complex.normSq_nonneg (Q r c))).mp hQ_sum i (Finset.mem_univ i)
+    have hij := (Finset.sum_eq_zero_iff_of_nonneg (fun c _ =>
+      Complex.normSq_nonneg (Q i c))).mp hi j (Finset.mem_univ j)
+    exact Complex.normSq_eq_zero.mp hij
+  exact ⟨ψ, hψ_norm, sub_eq_zero.mp hQ_zero⟩
+
+theorem gross_discrete_hudson_qutrit_pure_density_iff (ρ : Mat3)
+    (hH : ρ.IsHermitian) (hId : ρ * ρ = ρ) (hTr : Matrix.trace ρ = 1) :
+    (∀ u : Phase3, 0 ≤ grossWigner ρ u) ↔ ∃ i : Fin 12, ρ = rhoQutritStab i := by
+  obtain ⟨ψ, hnorm, rfl⟩ := pure_density3_eq_vecMulVec ρ hH hId hTr
+  exact gross_discrete_hudson_qutrit_iff ψ hnorm
+
+theorem ketZero3_norm : star ketZero3 ⬝ᵥ ketZero3 = 1 := by
+  rw [← trace_vecMulVec]
+  exact rhoZero3_trace
+
+theorem ketStrange3_norm : star ketStrange3 ⬝ᵥ ketStrange3 = 1 := by
+  rw [← trace_vecMulVec]
+  exact rhoStrange3_trace
+
+theorem rhoStrange3_not_qutritStab : ¬ ∃ i : Fin 12, rhoStrange3 = rhoQutritStab i := by
+  rintro ⟨i, hi⟩
+  exact rhoStrange3_not_in_qutritStabPolytope (hi ▸ rhoQutritStab_mem_polytope i)
+
 end PhysProof.Quantum.Contextuality.StabilizerPolytope
 
 assert_no_sorry PhysProof.Quantum.Contextuality.StabilizerPolytope.blochDensity_posSemidef
@@ -2923,3 +3548,16 @@ assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.inQutritSt
 assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoStrange3_not_in_qutritStabPolytope
 assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoStrange3_rom_ge_three
 assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoStrange3_rom_three_attained
+assert_no_sorry PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoCS_rom_exact_eleven_fifths
+assert_no_sorry PhysProof.Quantum.Contextuality.StabilizerPolytope.gross_discrete_hudson_qutrit_converse
+assert_no_sorry PhysProof.Quantum.Contextuality.StabilizerPolytope.gross_discrete_hudson_qutrit_iff
+assert_no_sorry PhysProof.Quantum.Contextuality.StabilizerPolytope.gross_discrete_hudson_qutrit_negativity_iff
+assert_no_sorry PhysProof.Quantum.Contextuality.StabilizerPolytope.gross_discrete_hudson_qutrit_pure_density_iff
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoCS_rom_exact_eleven_fifths
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.gross_discrete_hudson_qutrit_converse
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.gross_discrete_hudson_qutrit_iff
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.gross_discrete_hudson_qutrit_negativity_iff
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.gross_discrete_hudson_qutrit_pure_density_iff
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.ketZero3_norm
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.ketStrange3_norm
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoStrange3_not_qutritStab

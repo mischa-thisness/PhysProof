@@ -257,44 +257,37 @@ theorem farkas_convex_hull_impossibility_cic0 {m d : Nat}
   have h4 : Dw * (B * Dx) < Dw * dotInt y x := int_mul_lt_mul_of_pos_left hDw_pos hsep
   exact int_not_lt_of_le h3 h4
 
-def stab1Vertices (i : Fin 6) (k : Fin 3) : Int :=
-  match i.val, k.val with
-  | 0, 0 => 1
-  | 1, 0 => -1
-  | 2, 1 => 1
-  | 3, 1 => -1
-  | 4, 2 => 1
-  | 5, 2 => -1
-  | _, _ => 0
-
-def ketTApprox (k : Fin 3) : Int :=
-  match k.val with
-  | 0 => 577
-  | 1 => 577
-  | _ => 577
-
-def ketHApprox (k : Fin 3) : Int :=
-  match k.val with
-  | 0 => 707
-  | 1 => 0
-  | _ => 707
-
-def ketZeroScaled (k : Fin 3) : Int :=
-  match k.val with
-  | 2 => 1000
+private def select3 (k : Nat) (a b c : Int) : Int :=
+  match k with
+  | 0 => a
+  | 1 => b
+  | 2 => c
   | _ => 0
 
+def stab1Vertices (i : Fin 6) (k : Fin 3) : Int :=
+  match i.val with
+  | 0 => select3 k.val 1 0 0
+  | 1 => select3 k.val (-1) 0 0
+  | 2 => select3 k.val 0 1 0
+  | 3 => select3 k.val 0 (-1) 0
+  | 4 => select3 k.val 0 0 1
+  | 5 => select3 k.val 0 0 (-1)
+  | _ => 0
+
+def ketTApprox (k : Fin 3) : Int :=
+  select3 k.val 577 577 577
+
+def ketHApprox (k : Fin 3) : Int :=
+  select3 k.val 707 0 707
+
+def ketZeroScaled (k : Fin 3) : Int :=
+  select3 k.val 0 0 1000
+
 def witnessT (k : Fin 3) : Int :=
-  match k.val with
-  | 0 => 1
-  | 1 => 1
-  | _ => 1
+  select3 k.val 1 1 1
 
 def witnessH (k : Fin 3) : Int :=
-  match k.val with
-  | 0 => 1
-  | 1 => 0
-  | _ => 1
+  select3 k.val 1 0 1
 
 private def f3_0 : Fin 3 := ⟨0, Nat.zero_lt_succ 2⟩
 private def f3_1 : Fin 3 := ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩
@@ -363,7 +356,8 @@ theorem ketHApprox_outside_stab1_cic0 :
 
 theorem ketZero_inside_stab1_cic0 :
     InScaledConvexHull stab1Vertices ketZeroScaled 1000 := by
-  refine ⟨fun i => match i.val with | 4 => 1 | _ => 0, 1, ?_, Int.NonNeg.mk 0, rfl, ?_⟩
+  refine ⟨fun i => match i.val with
+    | 0 => 0 | 1 => 0 | 2 => 0 | 3 => 0 | 4 => 1 | _ => 0, 1, ?_, Int.NonNeg.mk 0, rfl, ?_⟩
   · exact fin6_cases (Int.NonNeg.mk 0) (Int.NonNeg.mk 0) (Int.NonNeg.mk 0)
       (Int.NonNeg.mk 0) (Int.NonNeg.mk 1) (Int.NonNeg.mk 0)
   · exact fin3_cases rfl rfl rfl

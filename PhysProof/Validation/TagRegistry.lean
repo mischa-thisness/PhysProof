@@ -708,6 +708,27 @@ add_to_phys_tier zero_axiom "classical-pde" PhysProof.Foundations.NeuralControl.
 add_to_phys_tier zero_axiom "classical-pde" PhysProof.Foundations.NeuralControl.SimplexEnvelope0.simplex_single_step_contraction_universal
 add_to_phys_tier zero_axiom "classical-pde" PhysProof.Foundations.NeuralControl.SimplexEnvelope0.simplex_multistep_target_ball_invariance
 
+add_to_phys_tag "PP-0261" "Peres-Mermin Square" PhysProof.Quantum.Contextuality.PeresMermin.quantum_beats_probabilistic_nchv
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.Quantum.Contextuality.PeresMermin.quantum_beats_probabilistic_nchv
+add_to_lit_ref DOI "10.1016/0375-9601(90)90172-K" "Peres 1990 square" PhysProof.Quantum.Contextuality.PeresMermin.quantum_beats_probabilistic_nchv
+add_to_lit_ref DOI "10.1103/PhysRevLett.65.3373" "Mermin 1990 form" PhysProof.Quantum.Contextuality.PeresMermin.quantum_beats_probabilistic_nchv
+add_to_lit_ref DOI "10.1038/nature08172" "Kirchmair 2009 ions" PhysProof.Quantum.Contextuality.PeresMermin.quantum_beats_probabilistic_nchv
+
+add_to_phys_tag "PP-0262" "Exact RoM(|CS>)=11/5" PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoCS_rom_exact_eleven_fifths
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoCS_rom_exact_eleven_fifths
+add_to_lit_ref ARXIV "1609.07488" "Howard-Campbell RoM" PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoCS_rom_exact_eleven_fifths
+
+add_to_phys_tag "PP-0263" "Qutrit Gross Hudson iff" PhysProof.Quantum.Contextuality.StabilizerPolytope.gross_discrete_hudson_qutrit_iff
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.Quantum.Contextuality.StabilizerPolytope.gross_discrete_hudson_qutrit_iff
+add_to_lit_ref ARXIV "quant-ph/0602001" "Gross 2006 d=3 Hudson" PhysProof.Quantum.Contextuality.StabilizerPolytope.gross_discrete_hudson_qutrit_iff
+add_to_lit_ref ARXIV "1201.1256" "Veitch Wigner negativity" PhysProof.Quantum.Contextuality.StabilizerPolytope.gross_discrete_hudson_qutrit_iff
+
+add_to_phys_tag "PP-0264" "Farkas Magic CIC_0" PhysProof.Quantum.Contextuality.FarkasMagicCert.farkas_magic_cic0_certificate
+add_to_phys_tier zero_axiom "quantum-info" PhysProof.Quantum.Contextuality.FarkasMagicCert.farkas_magic_cic0_certificate
+add_to_phys_tier zero_axiom "quantum-info" PhysProof.Quantum.Contextuality.FarkasMagicCert.farkas_convex_hull_impossibility_cic0
+add_to_phys_tier zero_axiom "quantum-info" PhysProof.Quantum.Contextuality.FarkasMagicCert.twoQubit_cs_outside_any_bound3_polytope_cic0
+add_to_phys_tier zero_axiom "quantum-info" PhysProof.Quantum.Contextuality.FarkasMagicCert.peres_mermin_no_nchv_cic0
+
 def zUnitsBundle : PhysProof.LocallyTrivialPrincipalBundle ℤˣ ℤˣ Unit Unit :=
   (PhysProof.probeUnitTrivialization (G := ℤˣ)).toLocallyTrivial
 
@@ -1856,6 +1877,24 @@ register_nontrivial_witness
   PhysProof.TagRegistry.ketPlus_amplitudes_ne_zero
   "qubit superposition |+> with both amplitudes 1/sqrt 2 != 0"
 
+theorem pmDichotomicWitness :
+    PhysProof.Quantum.Contextuality.PeresMermin.IsDichotomic (fun _ _ => 1) :=
+  fun _ _ => Or.inl rfl
+
+assert_pure_kernel pmDichotomicWitness
+
+register_nontrivial_witness
+  PhysProof.Quantum.Contextuality.PeresMermin.IsDichotomic
+  PhysProof.TagRegistry.pmDichotomicWitness
+  PhysProof.Quantum.Contextuality.PeresMermin.classical_five_contexts_satisfiable
+  "concrete +-1 NCHV assignment scoring 4 across five Peres-Mermin contexts"
+
+register_nontrivial_witness
+  PhysProof.Quantum.Contextuality.PeresMermin.Op2
+  PhysProof.Quantum.Contextuality.PeresMermin.maximallyMixed2
+  PhysProof.Quantum.Contextuality.PeresMermin.maximallyMixed2_witness_eq_six
+  "two-qubit maximally mixed density operator I/4 with witness expectation 6"
+
 assert_premises_not_refutable PhysProof.InformationTheory.VariationalMDL.variational_eq_kl_posterior_add_bayes
 assert_premises_not_refutable PhysProof.AlgorithmicInfo.AsymptoticTwoPartMDL.codelength_four_level_sandwich
 assert_premises_not_refutable PhysProof.NeuralControl.AsymptoticEncoderMDL.repaired_theorem1_encoder_asymptotic_twoPart
@@ -1868,5 +1907,9 @@ assert_premises_not_refutable PhysProof.Analysis.CStarAlgebra.ExtendedTraceIdeal
 assert_premises_not_refutable PhysProof.Analysis.Matrix.CompanionExponentialGauge.companion_exponential_gauge_synthesis
 assert_premises_not_refutable PhysProof.Analysis.Matrix.CompanionExponentialGaugeCert.companion_exponential_gauge_cic0_certificate
 assert_premises_not_refutable PhysProof.PBR.pbr_theorem
+assert_premises_not_refutable PhysProof.Quantum.Contextuality.PeresMermin.quantum_beats_probabilistic_nchv
+assert_premises_not_refutable PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoCS_rom_exact_eleven_fifths
+assert_premises_not_refutable PhysProof.Quantum.Contextuality.StabilizerPolytope.gross_discrete_hudson_qutrit_iff
+assert_premises_not_refutable PhysProof.Quantum.Contextuality.FarkasMagicCert.farkas_magic_cic0_certificate
 
 end PhysProof.TagRegistry
