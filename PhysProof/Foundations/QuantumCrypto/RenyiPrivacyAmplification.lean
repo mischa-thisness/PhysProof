@@ -4490,7 +4490,7 @@ private theorem genPowMat_kronecker {E₁ E₂ : Type*}
 
 private theorem traceRpowMat_kronecker {d₁ d₂ : Type*}
     [Fintype d₁] [DecidableEq d₁] [Fintype d₂] [DecidableEq d₂]
-    {α : ℝ} (hα : 0 < α) {X : Matrix d₁ d₁ ℂ} {Y : Matrix d₂ d₂ ℂ}
+    {α : ℝ} {X : Matrix d₁ d₁ ℂ} {Y : Matrix d₂ d₂ ℂ}
     (hX : X.PosSemidef) (hY : Y.PosSemidef) :
     traceRpowMat α (X ⊗ₖ Y) = traceRpowMat α X * traceRpowMat α Y := by
   have hXY : (X ⊗ₖ Y).PosSemidef := hX.PosSemidef_kronecker hY
@@ -4517,7 +4517,6 @@ private theorem traceRpowMat_kronecker {d₁ d₂ : Type*}
     have hUval : UXY.val = UX.val ⊗ₖ UY.val := rfl
     have hUhval : UXY.valᴴ = UX.valᴴ ⊗ₖ UY.valᴴ := Matrix.conjTranspose_kronecker UX.val UY.val
     rw [hspecX, hspecY, hUhval, hUval, ← hdiag, ← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul]
-  have _ := hα
   unfold traceRpowMat
   rw [dif_pos hXY.isHermitian, dif_pos hX.isHermitian, dif_pos hY.isHermitian]
   change (HXY.cfc (fun x : ℝ => x ^ α)).trace =
@@ -4732,7 +4731,7 @@ theorem sandwichedRenyiCond_bipartiteTensor {A₁ E₁ A₂ E₂ : Type*}
   have hY₁ : (sandwichedOpMat α σ₁.m ρ₁.m).PosSemidef := sandwichedOpMat_posSemidef α σ₁.m ρ₁.psd
   have hY₂ : (sandwichedOpMat α σ₂.m ρ₂.m).PosSemidef := sandwichedOpMat_posSemidef α σ₂.m ρ₂.psd
   rw [traceRpowMat_submatrix_equiv α (bipartiteProdEquiv A₁ E₁ A₂ E₂) (hY₁.PosSemidef_kronecker hY₂).isHermitian,
-    traceRpowMat_kronecker hα hY₁ hY₂]
+    traceRpowMat_kronecker hY₁ hY₂]
   have hpos₁ := traceRpowMat_sandwichedOpMat_pos hα ρ₁ σ₁.psd h₁
   have hpos₂ := traceRpowMat_sandwichedOpMat_pos hα ρ₂ σ₂.psd h₂
   rw [Real.logb_mul hpos₁.ne' hpos₂.ne', mul_add]
