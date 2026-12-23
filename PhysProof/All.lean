@@ -816,6 +816,7 @@ import PhysProof.Physics.QFT.Constructive.SU2HaarMoments
 import PhysProof.Physics.QFT.Constructive.SpectralCorrelationDecay
 import PhysProof.Physics.QFT.Constructive.SymmetryRecovery
 import PhysProof.Physics.QFT.Constructive.ThermodynamicLimit
+import PhysProof.Physics.QFT.Constructive.TimeDecaySpectralGap
 import PhysProof.Physics.QFT.Constructive.TransferMatrix
 import PhysProof.Physics.QFT.Constructive.TransferMatrixKernelAudit
 import PhysProof.Physics.QFT.Constructive.TransferMatrixL2
