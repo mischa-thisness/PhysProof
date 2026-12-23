@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+- **No Typed Proof Counts in the README (`README.md`, `TRUST.md` — 2026-12-22):** the README gave the number of published browser proofs as `121` in some places and as `112` in others. There are `127`, and `84` of them come from this repository. The README now names no total and links to the [observatory](https://physproof.thisness.us/#verify), which counts them itself. A line under the animation dates the counts in the pictures, and the `physproof_closures` pin in `TRUST.md` is `84` instead of `83`.
+
 ### Changed
 - **Constitutional Model Policy (`AGENTS.md` — 2026-12-22):** Authorized `Gemini Carbon` (`High` default, `Medium`, `Low`, `Orchestrator (Carbon)`) strictly for research, `/deep-research`, reconnaissance, and planning (`run_scope="research"`), upgraded the default Gemini model for swarms, coding, theorem proving (`/theorem-solve`), and blind audits (`/lean-audit`) to `Gemini Neon (XHigh)`, and preserved the `>= 50`-module `corpus_module_swarm` restriction on `Gemini Helium` (`0` `Argon`/`Flash`/`Hydrogen`/`7B` across all scopes).
 
