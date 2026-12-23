@@ -1,5 +1,4 @@
 import PhysProof.Foundations.ItFromBit.GapCorrectness
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! It from Bit — The philosophical capstone: FiniteSpectrumHasGap <-> hasGap, and the meta-theorem connecting physics to BF computation. -/
@@ -128,7 +127,6 @@ theorem it_from_bit (spec : FiniteSpectrum) (fuel : Nat)
 end PhysProof
 
 namespace PhysProof
-assert_no_sorry it_from_bit
 end PhysProof
 
 namespace PhysProof

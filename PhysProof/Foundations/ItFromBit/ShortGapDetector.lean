@@ -1,6 +1,5 @@
 import PhysProof.Foundations.ItFromBit.ItFromBit
 import PhysProof.Foundations.Interpretability.FuelBoundedAgreeBF
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Short Gap Detector (the encoding does the work) — Schmidhuber's "find a program that compresses the observed data better than the best previously known program" (2009, Section 1). -/
@@ -422,35 +421,6 @@ example (spec : FiniteSpectrum) :
 end PhysProof.ItFromBit.ShortGapDetector
 
 namespace PhysProof.ItFromBit.ShortGapDetector
-assert_no_sorry bfExecOne_inputBuf_nil
-assert_no_sorry bfRun_inputBuf_nil
-assert_no_sorry bfExecOne_addTail
-assert_no_sorry bfRun_addTail
-assert_no_sorry gapDetectorDirect_iff
-assert_no_sorry foldl_max_eq_or_mem
-assert_no_sorry encodeUnary_length_cons
-assert_no_sorry exists_ge_two_of_three_le_length
-assert_no_sorry one_mem_of_length_two
-assert_no_sorry hasGap_eq_gapFromPrefix2
-assert_no_sorry two_one_not_encoding
-assert_no_sorry tinyGapDetector_on_tapesUpToTwo
-assert_no_sorry tinyGapDetector_on_tapesOfThree
-assert_no_sorry tinyGapDetector_correct_of_vals_fuel
-assert_no_sorry tinyGapDetector_correct_of_vals
-assert_no_sorry tinyGapDetector_correct_on_encodings
-assert_no_sorry it_from_bit_tiny
-assert_no_sorry it_from_bit_tiny_fuel
-assert_no_sorry tinyGapDetector_agrees_on_encodings
-assert_no_sorry tinyGapDetector_differs_off_image
-assert_no_sorry tinyGapDetector_differs_off_image_fuel
-assert_no_sorry tinyGapDetector_wrong_off_alphabet
-assert_no_sorry tinyGapDetector_both_verdicts
-assert_no_sorry tinyGapDetector_fuel_eighteen_insufficient
-assert_no_sorry it_from_bit_tiny_fuel_sharp
-assert_no_sorry flatCount_tinyGapDetector
-assert_no_sorry flatCount_gapDetectorUnaryAST
-assert_no_sorry tinyGapDetector_rendered_length
-assert_no_sorry gapDetectorUnaryAST_rendered_length
 assert_pure_kernel bfExecOne_inputBuf_nil
 assert_pure_kernel bfRun_inputBuf_nil
 assert_pure_kernel bfExecOne_addTail
