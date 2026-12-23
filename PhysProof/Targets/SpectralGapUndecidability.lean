@@ -245,17 +245,6 @@ theorem spectral_gap_undecidable
     rw [h_halting c, hpc]
     rcases hfe : f (encode c) with _ | _ <;> simp [hfe]
 
-theorem spectral_gap_halting_reduction
-    (encode : Nat.Partrec.Code → LatticeHamiltonianDesc)
-    (h_comp : Computable encode)
-    (h_halting : ∀ (c : Nat.Partrec.Code),
-      (Nat.Partrec.Code.eval c 0).Dom ↔ ¬ (encode c).hasSpectralGap) :
-    ∃ (encode : Nat.Partrec.Code → LatticeHamiltonianDesc),
-      Computable encode ∧
-      ∀ (c : Nat.Partrec.Code),
-        (Nat.Partrec.Code.eval c 0).Dom ↔ ¬ (encode c).hasSpectralGap :=
-  ⟨encode, h_comp, h_halting⟩
-
 def CubittPerezWolfTheorem1Property : Prop :=
   ∃ (encode : Nat.Partrec.Code → LatticeHamiltonianDesc),
     Computable encode ∧
@@ -1359,7 +1348,6 @@ assert_no_sorry isValidLHDData_primrec
 assert_no_sorry embedBondInteraction_isHermitian
 assert_no_sorry LatticeHamiltonianDesc.finiteVolumeHamiltonian_isHermitian
 assert_no_sorry gap_detector_correct_but_not_universal
-assert_no_sorry spectral_gap_halting_reduction
 assert_no_sorry spectral_gap_halting_reduction_unconditional
 assert_no_sorry spectral_gap_undecidable
 assert_no_sorry finite_lattice_gap_decidable

@@ -41,19 +41,6 @@ structure QuantumToClassicalChain (d : ℕ) (H_S H_E : Type*)
       model.correlation 1 0 = quantumCorrelation_singlet (π / 2) (π / 4) ∧
       model.correlation 1 1 = quantumCorrelation_singlet (π / 2) (-(π / 4))
 
-theorem quantum_classical_without_LHV
-    {d : ℕ} {H_S H_E : Type*}
-    [NormedAddCommGroup H_S] [InnerProductSpace ℂ H_S] [FiniteDimensional ℂ H_S]
-    [NormedAddCommGroup H_E] [InnerProductSpace ℂ H_E] [FiniteDimensional ℂ H_E]
-    (chain : QuantumToClassicalChain d H_S H_E) :
-    chain.decoherence_model.HasDecoherence ∧
-    ¬ ∃ (model : LocalHiddenVariableModel),
-      model.correlation 0 0 = quantumCorrelation_singlet 0 (π / 4) ∧
-      model.correlation 0 1 = quantumCorrelation_singlet 0 (-(π / 4)) ∧
-      model.correlation 1 0 = quantumCorrelation_singlet (π / 2) (π / 4) ∧
-      model.correlation 1 1 = quantumCorrelation_singlet (π / 2) (-(π / 4)) :=
-  ⟨chain.has_decoherence, chain.no_hidden_variables⟩
-
 structure ObjectiveQuantumToClassicalChain (d : ℕ) (H_S H_E : Type*)
     [NormedAddCommGroup H_S] [InnerProductSpace ℂ H_S] [FiniteDimensional ℂ H_S]
     [NormedAddCommGroup H_E] [InnerProductSpace ℂ H_E] [FiniteDimensional ℂ H_E]
@@ -86,7 +73,6 @@ theorem wheeler_survives_bell :
   bells_theorem
 
 assert_no_sorry wheeler_bit_not_hidden_variable
-assert_no_sorry quantum_classical_without_LHV
 assert_no_sorry wheeler_survives_bell
 assert_no_sorry ObjectiveQuantumToClassicalChain.redundancy_ge_two
 

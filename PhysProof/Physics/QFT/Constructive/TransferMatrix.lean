@@ -100,18 +100,6 @@ theorem transferMatrix_kernel_mul (β : ℝ)
   rw [← Real.exp_add]
   ring_nf
 
-theorem transferMatrix_positive (L : ℕ) (β : ℝ) (_hβ : 0 < β)
-    (μ : MeasureTheory.Measure G)
-    (temporalAction : (Fin ((d - 1) * L ^ (d - 1)) → G) →
-                      (Fin ((d - 1) * L ^ (d - 1)) → G) → ℝ)
-    (A : SpatialLatticeHilbert d L G → SpatialLatticeHilbert d L G)
-    (h_factor : ∀ (ψ : SpatialLatticeHilbert d L G),
-      transferMatrix G d L β μ temporalAction ψ = A (A ψ)) :
-    ∃ (A : SpatialLatticeHilbert d L G → SpatialLatticeHilbert d L G),
-      ∀ (ψ : SpatialLatticeHilbert d L G),
-        transferMatrix G d L β μ temporalAction ψ = A (A ψ) :=
-  ⟨A, h_factor⟩
-
 def TransferMatrixSquareRootProperty (L : ℕ) (β : ℝ)
     (μ : MeasureTheory.Measure G)
     (temporalAction : (Fin ((d - 1) * L ^ (d - 1)) → G) →
@@ -215,18 +203,6 @@ theorem transferMatrix_squareRoot_extract_spec
       transferMatrix_squareRoot_extract d G L β μ temporalAction h
         (transferMatrix_squareRoot_extract d G L β μ temporalAction h ψ) :=
   Classical.choose_spec h
-
-theorem transferMatrix_squareRoot_pointwise_factor
-    (L : ℕ) (β : ℝ)
-    (μ : MeasureTheory.Measure G)
-    (temporalAction : (Fin ((d - 1) * L ^ (d - 1)) → G) →
-                      (Fin ((d - 1) * L ^ (d - 1)) → G) → ℝ)
-    (h : TransferMatrixSquareRootProperty d G L β μ temporalAction)
-    (ψ₀ : SpatialLatticeHilbert d L G) :
-    ∃ (A : SpatialLatticeHilbert d L G → SpatialLatticeHilbert d L G),
-      transferMatrix G d L β μ temporalAction ψ₀ = A (A ψ₀) := by
-  obtain ⟨A, hA⟩ := h
-  exact ⟨A, hA ψ₀⟩
 
 theorem transferMatrix_squareRoot_extract_comp_eq
     (L : ℕ) (β : ℝ)
@@ -477,7 +453,6 @@ assert_no_sorry transferMatrix_kernel_mul
 assert_no_sorry transferMatrix_kernel_os_factorization
 assert_no_sorry os_spatial_factor_pos
 assert_no_sorry os_kinetic_kernel_symm
-assert_no_sorry transferMatrix_positive
 assert_no_sorry transferMatrix_positive_unconditional
 assert_no_sorry TransferMatrixSquareRootProperty
 assert_no_sorry transferMatrix_squareRoot_double_application
@@ -487,7 +462,6 @@ assert_no_sorry transferMatrix_squareRoot_idempotent_iff
 assert_no_sorry transferMatrix_squareRoot_via_T_squared
 assert_no_sorry transferMatrix_squareRoot_extract
 assert_no_sorry transferMatrix_squareRoot_extract_spec
-assert_no_sorry transferMatrix_squareRoot_pointwise_factor
 assert_no_sorry transferMatrix_squareRoot_extract_comp_eq
 assert_no_sorry transferEigenvalue2D
 assert_no_sorry transferEigenvalue2D_pos

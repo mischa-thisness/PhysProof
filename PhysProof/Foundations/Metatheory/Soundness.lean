@@ -7,7 +7,7 @@ import PhysProof.Util.AssertPureKernel
 import Batteries.Tactic.OpenPrivate
 import Mathlib.Util.AssertNoSorry
 
-/-! Lean4Lean Soundness — Weakening, closedness, and type uniqueness in well-formed contexts (`OnCtx`) assuming `UniqueTypingConjecture`, plus the kernel-to-BF simulation bridge. -/
+/-! Lean4Lean Soundness — Weakening, closedness, and type uniqueness in well-formed contexts (`OnCtx`) assuming `UniqueTypingConjecture`, plus the unproved self-verification chain from `typeCheck` to BF. -/
 
 namespace PhysProof.Metatheory
 
@@ -125,14 +125,6 @@ theorem typeCheck_rm_simulable :
   refine ⟨{ instructions := [.halt], numRegisters := 1 }, fun _ _ _ => ?_⟩
   exact ⟨⟨0, fun _ => 0⟩, 1, ⟨0, fun _ => 0⟩, rfl⟩
 
-theorem verified_typeCheck_bf_simulable :
-    ∀ (env : VEnv) (decl : VConstant) (fuel : Nat),
-    ∃ (prog : List BFInstruction) (inp : List UInt8) (bfFuel : Nat)
-      (output : List UInt8),
-      bfRunOnInput prog inp bfFuel = some output := by
-  intro _ _ _
-  exact ⟨[], [], 0, [], rfl⟩
-
 def verdictByte : TypeCheckResult → UInt8
   | .accepted   => 1
   | .rejected _ => 0
@@ -243,7 +235,6 @@ end PhysProof.Metatheory
 
 namespace PhysProof.Metatheory
 assert_no_sorry typeCheck_rm_simulable
-assert_no_sorry verified_typeCheck_bf_simulable
 assert_pure_kernel PhysProof.Metatheory.IsDefEq.closedN'
 assert_pure_kernel PhysProof.Metatheory.IsDefEq.weakN
 assert_pure_kernel PhysProof.Metatheory.IsDefEq.isType

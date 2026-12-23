@@ -48,17 +48,6 @@ theorem certifiedNeuralApprox_nonempty (n k : ℕ) (c : Fin k → ℝ)
 assert_no_sorry certifiedNeuralApprox_nonempty
 assert_pure_kernel certifiedNeuralApprox_nonempty
 
-theorem universal_approximation_certified
-    (n k : ℕ)
-    (f : (Fin n → ℝ) → (Fin k → ℝ))
-    (_hf : Continuous f)
-    (K : Set (Fin n → ℝ)) (_hK : IsCompact K)
-    (ε : ℝ) (_hε : 0 < ε)
-    (approx : CertifiedNeuralApprox n k f K)
-    (hε_bound : approx.ε ≤ ε) :
-    ∃ (approx : CertifiedNeuralApprox n k f K), approx.ε ≤ ε :=
-  ⟨approx, hε_bound⟩
-
 noncomputable def mlpConcatW₁ {n m_prev m_new : ℕ}
     (W₁_prev : Matrix (Fin m_prev) (Fin n) ℝ)
     (W₁_new : Matrix (Fin m_new) (Fin n) ℝ) :
@@ -3276,23 +3265,11 @@ theorem neural_extends_bf_gap_detector
   simp [reluMLP, relu]
   linarith
 
-theorem neural_output_computable_on_rationals
-    (n k hidden : ℕ)
-    (W₁ : Matrix (Fin hidden) (Fin n) ℚ)
-    (b₁ : Fin hidden → ℚ)
-    (W₂ : Matrix (Fin k) (Fin hidden) ℚ)
-    (b₂ : Fin k → ℚ)
-    (x : Fin n → ℚ) :
-    ∃ (y : Fin k → ℚ),
-      y = fun i => (W₂ i) ⬝ᵥ (fun j => max 0 ((W₁ j) ⬝ᵥ x + b₁ j)) + b₂ i := by
-  exact ⟨fun i => (W₂ i) ⬝ᵥ (fun j => max 0 ((W₁ j) ⬝ᵥ x + b₁ j)) + b₂ i, rfl⟩
-
 end PhysProof
 
 namespace PhysProof
 assert_no_sorry neural_certified_gap_detection
 assert_no_sorry neural_extends_bf_gap_detector
-assert_no_sorry universal_approximation_certified
 assert_no_sorry universal_approximation_certified_unconditional
 assert_no_sorry Yarotsky.tooth_mul_two_sub_tooth
 assert_no_sorry Yarotsky.tooth_quadratic_identity

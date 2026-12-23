@@ -121,7 +121,7 @@ def constructiveProofChain : List ProofStep := [
     modulePath := "Physics.QFT.Axioms.Reconstruction"
     status := .partiallyDone
     dependsOn := [5, 6]
-    keyResult := "os_reconstruction_with_mass_gap"
+    keyResult := "os_reconstruction_with_mass_gap_unconditional"
     output := "Wightman theory (H, Omega, phi, U) " ++
       "with mass gap Delta > 0"
     physicsContent := "Euclidean -> Minkowski. " ++

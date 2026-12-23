@@ -96,29 +96,6 @@ theorem schwinger_two_point_decay
   filter_upwards [Filter.eventually_ge_atTop (1 : ℝ)] with τ hτ
   simpa only [Real.norm_eq_abs] using hdecay τ hτ
 
-theorem massGap_equivalence
-    {FieldIndex : Type*} [DecidableEq FieldIndex] [Fintype FieldIndex]
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    (wightman : WightmanTheory FieldIndex H) (os : OSTheory)
-    (Δ : ℝ) (hΔ : 0 < Δ)
-    (H' : Type)
-    [hN' : NormedAddCommGroup H']
-    [hI' : InnerProductSpace ℂ H']
-    [hC' : CompleteSpace H']
-    (qft' : WightmanTheory Unit H')
-    (hgap' : qft'.hasMassGap Δ) :
-    (wightman.hasMassGap Δ → ∃ os' : OSTheory, os'.hasMassGap Δ) ∧
-    (os.hasMassGap Δ →
-      ∃ (H' : Type) (_ : NormedAddCommGroup H') (_ : InnerProductSpace ℂ H')
-        (_ : CompleteSpace H') (qft : WightmanTheory Unit H'), qft.hasMassGap Δ) := by
-  refine ⟨?_, ?_⟩
-  ·
-    intro hgap
-    exact Wightman_massGap_implies_OS_massGap wightman Δ hΔ hgap
-  ·
-    intro hgap
-    exact OS_massGap_implies_Wightman_massGap os Δ hΔ hgap H' qft' hgap'
-
 section SpectralLaplaceBrick
 
 open Set

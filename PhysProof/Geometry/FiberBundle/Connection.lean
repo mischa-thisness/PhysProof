@@ -291,13 +291,6 @@ theorem PathVelocityCoordsProperty.constant_path_sq_zero
     (h.assignment (fun _ => p) t n) ^ 2 = 0 := by
   rw [h.constant_path_apply p t n]; ring
 
-theorem PathVelocityCoordsProperty.assignment_total
-    {P : Type*} [TopologicalSpace P]
-    (h : PathVelocityCoordsProperty P)
-    (σ : Set.Icc (0 : ℝ) 1 → P) (t : Set.Icc (0 : ℝ) 1) :
-    ∃ (v : ℕ → ℝ), h.assignment σ t = v :=
-  ⟨h.assignment σ t, rfl⟩
-
 theorem PathVelocityCoordsProperty.zero_witness
     (P : Type*) [TopologicalSpace P] :
     ∃ (V : (Set.Icc (0 : ℝ) 1 → P) → Set.Icc (0 : ℝ) 1 → ℕ → ℝ),

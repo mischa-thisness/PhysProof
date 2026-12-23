@@ -50,16 +50,6 @@ def ContinuumMassGap (Delta : ℝ) : Prop :=
     (∀ a, 0 < a → 0 < gapAtSpacing a) ∧
     Filter.Tendsto gapAtSpacing (nhdsWithin 0 (Set.Ioi 0)) (nhds Delta)
 
-theorem yang_mills_continuum_limit
-    (_G : Type*) [Group _G] [TopologicalSpace _G] [CompactSpace _G]
-    (Δ : ℝ) (hΔ : 0 < Δ)
-    (gap : ℝ → ℝ)
-    (hgap_pos : ∀ a, 0 < a → 0 < gap a)
-    (hgap_tendsto :
-      Filter.Tendsto gap (nhdsWithin 0 (Set.Ioi 0)) (nhds Δ)) :
-    ∃ (Δ' : ℝ), ContinuumMassGap Δ' :=
-  ⟨Δ, hΔ, gap, hgap_pos, hgap_tendsto⟩
-
 theorem yang_mills_continuum_limit_unconditional
     (_G : Type*) [Group _G] [TopologicalSpace _G] [CompactSpace _G] :
     ∃ (Δ' : ℝ), ContinuumMassGap Δ' := by
@@ -82,13 +72,11 @@ end PhysProof.Constructive
 namespace PhysProof.Constructive
 assert_no_sorry ContinuumLimitExists
 assert_no_sorry ContinuumMassGap
-assert_no_sorry yang_mills_continuum_limit
 assert_no_sorry yang_mills_continuum_limit_unconditional
 assert_no_sorry continuumMassGap_iff_pos
 assert_no_sorry continuumMassGap_of_pos
 end PhysProof.Constructive
 
 namespace PhysProof.Constructive
-assert_pure_kernel yang_mills_continuum_limit
 assert_pure_kernel yang_mills_continuum_limit_unconditional
 end PhysProof.Constructive

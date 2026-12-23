@@ -147,18 +147,6 @@ noncomputable def coulombPotential (e_sq : ℝ) (x : EuclideanSpace ℝ (Fin 3))
     (_hx : x ≠ 0) : ℝ :=
   -e_sq / ‖x‖
 
-theorem hydrogen_hamiltonian_selfadjoint (_e_sq : ℝ) (_he : 0 < _e_sq)
-    (H_hilb : Type)
-    [hnag : NormedAddCommGroup H_hilb]
-    [hips : InnerProductSpace ℂ H_hilb]
-    [hcs : CompleteSpace H_hilb]
-    (T : UnboundedOperator H_hilb)
-    (hT : T.IsSelfAdjoint) :
-    ∃ (H_hilb : Type) (_ : NormedAddCommGroup H_hilb) (_ : InnerProductSpace ℂ H_hilb)
-      (_ : CompleteSpace H_hilb) (T : UnboundedOperator H_hilb),
-      T.IsSelfAdjoint :=
-  ⟨H_hilb, hnag, hips, hcs, T, hT⟩
-
 theorem hydrogen_hamiltonian_selfadjoint_unconditional (_e_sq : ℝ) (_he : 0 < _e_sq) :
     ∃ (H_hilb : Type) (_ : NormedAddCommGroup H_hilb) (_ : InnerProductSpace ℂ H_hilb)
       (_ : CompleteSpace H_hilb) (T : UnboundedOperator H_hilb),
@@ -174,7 +162,6 @@ assert_no_sorry schrodingerWavefunction
 assert_no_sorry schrodinger_equation
 assert_no_sorry schrodinger_unitarity
 assert_no_sorry born_rule_preserved
-assert_no_sorry hydrogen_hamiltonian_selfadjoint
 assert_no_sorry hydrogen_hamiltonian_selfadjoint_unconditional
 assert_pure_kernel hydrogen_hamiltonian_selfadjoint_unconditional
 end PhysProof

@@ -207,21 +207,6 @@ theorem ym_os_has_mass_gap {G : Type*}
     simp only [abs_zero, one_mul]
     exact le_of_lt (Real.exp_pos _)
 
-theorem os_reconstruction_with_mass_gap {G : Type*}
-    [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G]
-    (_os : OSTheory) (_Δ : ℝ) (_hgap : _os.hasMassGap _Δ)
-    (H_space : Type)
-    [hnag : NormedAddCommGroup H_space]
-    [hips : InnerProductSpace ℂ H_space]
-    [hcs : CompleteSpace H_space]
-    (qft : WightmanTheory (yangMillsFieldContent G) H_space)
-    (hnt : qft.isNontrivial)
-    (Δ' : ℝ) (hΔ' : 0 < Δ') (hgap' : qft.hasMassGap Δ') :
-    ∃ (H_space : Type) (_ : NormedAddCommGroup H_space) (_ : InnerProductSpace ℂ H_space)
-      (_ : CompleteSpace H_space) (qft : WightmanTheory (yangMillsFieldContent G) H_space),
-      qft.isNontrivial ∧ ∃ Δ' : ℝ, 0 < Δ' ∧ qft.hasMassGap Δ' :=
-  ⟨H_space, hnag, hips, hcs, qft, hnt, Δ', hΔ', hgap'⟩
-
 theorem os_reconstruction_with_mass_gap_unconditional {G : Type*}
     [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G]
     (os : OSTheory) (Δ : ℝ) (hgap : os.hasMassGap Δ) :
@@ -236,22 +221,6 @@ theorem os_reconstruction_with_mass_gap_unconditional {G : Type*}
     os_reconstruction_with_mass_gap_and_nontriviality_axiom
       (FI := yangMillsFieldContent G) os Δ hΔ hgap
   exact ⟨H, hnag, hips, hcs, qft, hnt, Δ, hΔ, hgap'⟩
-
-theorem ym_wightman_from_os {G : Type*}
-    [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G]
-    (H_space : Type)
-    [hN : NormedAddCommGroup H_space]
-    [hI : InnerProductSpace ℂ H_space]
-    [hC : CompleteSpace H_space]
-    (qft : WightmanTheory (yangMillsFieldContent G) H_space)
-    (h_nt : qft.isNontrivial)
-    (Δ' : ℝ) (hΔ' : 0 < Δ') (hgap : qft.hasMassGap Δ') :
-    ∃ (H_space : Type) (_ : NormedAddCommGroup H_space) (_ : InnerProductSpace ℂ H_space)
-      (_ : CompleteSpace H_space) (qft : WightmanTheory (yangMillsFieldContent G) H_space),
-      qft.isNontrivial ∧ ∃ Δ : ℝ, 0 < Δ ∧ qft.hasMassGap Δ := by
-  have h_os_gap := ym_os_has_mass_gap (G := G)
-  exact os_reconstruction_with_mass_gap (G := G) ymOSTheory 1 h_os_gap
-    H_space qft h_nt Δ' hΔ' hgap
 
 end PhysProof
 
@@ -268,7 +237,5 @@ assert_no_sorry ymOSTheory
 assert_no_sorry YMEuclideanMeasure
 assert_no_sorry ym_os_has_mass_gap
 assert_no_sorry ym_exponential_decay
-assert_no_sorry ym_wightman_from_os
-assert_no_sorry os_reconstruction_with_mass_gap
 assert_no_sorry os_reconstruction_with_mass_gap_unconditional
 end PhysProof

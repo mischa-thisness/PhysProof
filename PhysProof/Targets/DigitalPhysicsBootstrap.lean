@@ -78,21 +78,6 @@ theorem landauer_bridge (computation : KernelComputation) (T : ℝ) (hT : 0 < T)
     0 < landauerBound computation.steps T hT :=
   landauerBound_pos computation.steps hne T hT
 
-theorem digital_physics_bootstrap :
-    (∀ (spec : FiniteSpectrum) (fuel : ℕ)
-        (hfuel : (encodeUnary spec).length * 25 + 1200 ≤ fuel),
-      (∃ Δ : ℕ, FiniteSpectrumHasGap spec Δ) ↔
-        bfRunOnInput gapDetectorUnaryAST (encodeUnary spec) fuel = some [1])
-    →
-    ∀ (spec : FiniteSpectrum),
-      ∃ (detector : List BFInstruction) (encoding : List UInt8) (fuel : ℕ),
-        ((∃ Δ : ℕ, FiniteSpectrumHasGap spec Δ) ↔
-          bfRunOnInput detector encoding fuel = some [1]) := by
-  intro h_itfrombit spec
-  exact ⟨gapDetectorUnaryAST, encodeUnary spec,
-    (encodeUnary spec).length * 25 + 1200,
-    h_itfrombit spec ((encodeUnary spec).length * 25 + 1200) le_rfl⟩
-
 def reductionPhysicsCorrespondence : KernelReduction → String
   | .beta  => "Interaction (S-matrix: function applied to incoming states)"
   | .delta => "Measurement (observation unfolds a quantum state)"
@@ -357,7 +342,6 @@ assert_pure_kernel kernel_simulable_by_bf
 assert_pure_kernel landauerBound_pos
 assert_pure_kernel landauer_unit_matches_derived
 assert_pure_kernel landauer_bridge
-assert_pure_kernel digital_physics_bootstrap
 assert_pure_kernel all_reductions_are_physical
 assert_pure_kernel it_from_bit_not_LHV
 assert_pure_kernel kernel_verified_roundtrip
