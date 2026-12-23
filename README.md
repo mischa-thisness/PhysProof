@@ -47,7 +47,7 @@
   <img src="docs/assets/verify-demo.gif" alt="PhysProof — Verify Live in 3 Commands (Lean hygiene gate, 15/15 roadmap tests, live nanoda_lib Wasm closures)" width="100%" />
 </p>
 
-*The proof counts in the pictures on this page are from 19 December 2026. The [observatory](https://physproof.thisness.us/#verify) shows the current ones.*
+*The proof counts in the pictures on this page are from 19 December 2026. The recording above also shows an older path for step 1; use the commands below. The [observatory](https://physproof.thisness.us/#verify) shows the current ones.*
 
 ```bash
 # 1. Zero-dependency Lean hygiene & escape-hatch audit (the scanner lives in physproof-live; takes a few minutes)
