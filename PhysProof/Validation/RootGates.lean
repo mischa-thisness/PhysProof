@@ -257,7 +257,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene in PhysProof
 
 /--
-error: -- Found 4 errors in 70064 declarations (plus 59061 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 4 errors in 70338 declarations (plus 59350 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -278,7 +278,7 @@ This linter can be disabled with `@[nolint unusedPhysicsHyp]`. -/
 #lint only unusedPhysicsHyp in PhysProof
 
 /--
-error: -- Found 21 errors in 70064 declarations (plus 59061 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 21 errors in 70338 declarations (plus 59350 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsDataBinder` linter reports:
 UNUSED EXPLICIT DATA/TYPE BINDERS FOUND. Bind physical objects genuinely into the specification or remove the vacuous parameter.
@@ -390,7 +390,7 @@ info: partialDomainJunk: total=3069 noTP=2582 Nat.sub=232 div=1703 inv=358 Real.
 #ratchet_partial_domain_junk "pins/partial_domain_junk.txt"
 
 /--
-info: simp_and_instances: userSimpAll=3912 userSimpNoTP=1380 simpAll=6014 scopedSimp=0 mathlibInstAll=602 mathlibInstNoTP=368 scopedInst=65
+info: simp_and_instances: userSimpAll=3912 userSimpNoTP=1380 simpAll=6014 scopedSimp=14 mathlibInstAll=602 mathlibInstNoTP=368 scopedInst=65
 -/
 #guard_msgs (whitespace := lax) in
 #ratchet_simp_and_mathlib_instances
@@ -506,7 +506,7 @@ PhysProof.horizontalLift_exists_unconditional: unused hp₀
 PhysProof.hydrogen_hamiltonian_selfadjoint_unconditional: unused _e_sq, _he
 PhysProof.latticeGapSurvivesContinuumLimit_unconditional: unused _G
 PhysProof.neural_extends_bf_gap_detection_unconditional: unused _hn, _hR
-13 of 79 _unconditional theorems flagged
+13 of 80 _unconditional theorems flagged
 -/
 #guard_msgs (whitespace := lax) in
 #probe_unconditional
@@ -1402,9 +1402,40 @@ assert_zero_axioms PhysProof.Foundations.NeuralControl.SimplexEnvelope0.quadroto
 assert_zero_axioms PhysProof.Foundations.NeuralControl.SimplexEnvelope0.simplex_multistep_premises_satisfiable_quadrotor6d
 assert_zero_axioms PhysProof.Foundations.NeuralControl.SimplexEnvelope0.simplex_envelope0_headline_bundle
 
+assert_axiom_retired "PhysProof.Constructive.transferMatrix_spectral_square_root_exists"
+assert_axiom_retired "PhysProof.FmsMechanismHolds.placeholder"
+assert_axiom_retired "PhysProof.BekensteinVerificationBoundHolds.placeholder"
+assert_axiom_retired "PhysProof.gribov_no_global_gauge_axiom"
+assert_pure_kernel PhysProof.Constructive.transferMatrix_positive_unconditional
+assert_pure_kernel PhysProof.Constructive.temporalTransferMatrix_positive_unconditional
+assert_pure_kernel PhysProof.WilsonDurhuusFrohlichAreaLaw.abs_wilsonW_durhuusFrohlich_geometric
+assert_pure_kernel PhysProof.WilsonDurhuusFrohlichAreaLaw.strongCouplingStringTension_pos
+assert_pure_kernel PhysProof.WilsonDurhuusFrohlichAreaLaw.wilsonW_durhuusFrohlich_area_law_beta
+assert_pure_kernel PhysProof.WilsonDurhuusFrohlichAreaLaw.wilsonW_durhuusFrohlich_area_law_uniform
+assert_pure_kernel PhysProof.WilsonDurhuusFrohlichAreaLaw.wilsonW_even_torus_two_sided_area_law
+assert_pure_kernel PhysProof.WilsonDurhuusFrohlichAreaLaw.durhuusFrohlich_and_decayRate_four_log_two
+assert_pure_kernel PhysProof.WilsonDurhuusFrohlichAreaLaw.wilsonW_N_one_violates_area_law
+assert_pure_kernel PhysProof.WilsonDurhuusFrohlichAreaLaw.wilsonW_area_law_nonvacuous_witness
+assert_pure_kernel PhysProof.FmsMechanismHolds
+assert_pure_kernel PhysProof.FmsMechanismHolds.placeholder
+assert_pure_kernel PhysProof.fms_mechanism_statement
+assert_pure_kernel PhysProof.fms_countercontrols_nonvacuous
+assert_pure_kernel PhysProof.BekensteinVerificationBoundHolds
+assert_pure_kernel PhysProof.BekensteinVerificationBoundHolds.placeholder
+assert_pure_kernel PhysProof.gribovAdmissibleTopology_c0
+assert_pure_kernel PhysProof.gribovAdmissibleTopology_inhabited
+assert_pure_kernel PhysProof.pointedGaugeAct_free
+assert_pure_kernel PhysProof.gribov_no_global_gauge
+assert_pure_kernel PhysProof.gribov_affine_interpolation_witness
+assert_pure_kernel PhysProof.abelian_circle_pi_three_trivial
+assert_pure_kernel PhysProof.legacy_connectionForm_subsingleton
+assert_pure_kernel PhysProof.smoothSU2Connection3_nontrivial
+assert_pure_kernel PhysProof.gribov_connectedness_is_necessary
+assert_pure_kernel PhysProof.gribov_c0_upper_bound_is_necessary
+
 /--
 info: PhysProof.Quantum.PhotonNumber.entropy_photon_number_inequality: premises not cheaply refutable; witnessed 0/3 (unwitnessed: OAI.EntropyPhotonNumber.State, OAI.EntropyPhotonNumber.FiniteEnergy, OAI.EntropyPhotonNumber.IsBeamSplitterOutput)
-84 headlines probed: 0 refutable, 0 bumped-universe, 51/54 project premise heads witnessed
+87 headlines probed: 0 refutable, 0 bumped-universe, 53/56 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises

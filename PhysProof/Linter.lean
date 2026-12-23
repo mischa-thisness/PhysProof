@@ -1114,7 +1114,6 @@ public def pinnedUnderscorePropHypDecls : Array String := #[
   "PhysProof.Constructive.thermodynamic_limit_exists_unconditional",
   "PhysProof.Constructive.thermodynamic_limit_preserves_OS_unconditional",
   "PhysProof.Constructive.thermodynamic_limit_preserves_gap_unconditional",
-  "PhysProof.Constructive.transferMatrix_positive_unconditional",
   "PhysProof.CoulombAtom.sorted_potential_stability",
   "PhysProof.FreeScalarRemoteBoxApproximationObstruction.eventually_remote_box_error_floor",
   "PhysProof.FreeScalarRemoteBoxGrowingBudget.eventually_remote_box_error_floor_of_weighted_budget",

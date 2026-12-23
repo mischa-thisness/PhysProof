@@ -756,6 +756,7 @@ import PhysProof.Physics.GUT.BetaCoefficientsFromContent
 import PhysProof.Physics.GUT.CouplingUnification
 import PhysProof.Physics.GUT.ElectroweakHiggs
 import PhysProof.Physics.GUT.ElitzurInequality
+import PhysProof.Physics.GUT.FmsMechanism
 import PhysProof.Physics.GUT.GUTEmbeddingKernelBoundary
 import PhysProof.Physics.GUT.GUTStandardModelSpinDiagram
 import PhysProof.Physics.GUT.GeorgiGlashow
@@ -841,6 +842,7 @@ import PhysProof.Physics.QFT.Constructive.WilsonBlockTower
 import PhysProof.Physics.QFT.Constructive.WilsonConfiguration
 import PhysProof.Physics.QFT.Constructive.WilsonCovarianceComparison
 import PhysProof.Physics.QFT.Constructive.WilsonDecimationRG
+import PhysProof.Physics.QFT.Constructive.WilsonDurhuusFrohlichAreaLaw
 import PhysProof.Physics.QFT.Constructive.WilsonEvenTorusLinkReflection
 import PhysProof.Physics.QFT.Constructive.WilsonEvenTorusRectangleTower
 import PhysProof.Physics.QFT.Constructive.WilsonEvenTorusReflection

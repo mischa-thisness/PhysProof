@@ -65,8 +65,11 @@ import PhysProof.Analysis.Matrix.CompanionExponentialGaugeCert
 import PhysProof.Physics.Quantum.PBRTheorem
 import PhysProof.Targets.SpectralGapUndecidability
 import PhysProof.Foundations.NeuralControl.SimplexEnvelope0
+import PhysProof.Physics.QFT.Constructive.WilsonDurhuusFrohlichAreaLaw
+import PhysProof.Physics.GUT.SymmetryBreaking
+import PhysProof.Geometry.FiberBundle.GaugeTransformation
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 84 root headlines (120 total with Wave1/2A/2A2/2B/2B2/2C/3). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 87 root headlines (123 total with Wave1/2A/2A2/2B/2B2/2C/3). -/
 
 headline_scope PhysProof.yang_mills_existence_and_mass_gap
   (pillar := "qft-gauge-geometry")
@@ -119,12 +122,14 @@ headline_scope PhysProof.stones_theorem_unconditional
   (not_verified := "Non-Hilbert Banach-space semigroups, explicit self-adjointness cores for \
     singular potentials, and nonlinear evolution flows.")
 
-headline_scope PhysProof.Constructive.transferMatrix_positive_unconditional
+headline_scope PhysProof.Constructive.temporalTransferMatrix_positive_unconditional
   (pillar := "qft-gauge-geometry")
-  (source := "Positivity of the lattice gauge theory transfer matrix on L2 of the spatial link \
-    variables (Osterwalder and Seiler 1978; the module cites Kogut and Susskind 1975).")
-  (grade := toy_model "bare-function A with T=A∘A; no L2, adjoint or positivity")
-  (axioms := ["PhysProof.Constructive.transferMatrix_spectral_square_root_exists"])
+  (source := "Osterwalder and Seiler (1978): positivity and unique bounded L2 square root \
+    T = A* A of the finite-lattice SU(N) Wilson temporal transfer matrix for arbitrary N, ds, L.")
+  (grade := clauses "finite periodic lattice SU(N) transfer matrix; no continuum")
+  (axioms := [])
+  (not_verified := "Continuum a -> 0 Hamiltonian reconstruction, thermodynamic L -> infinity \
+    limit, and weak-coupling mass gap survival.")
 
 headline_scope PhysProof.cpt_theorem_unconditional
   (pillar := "qft-gauge-geometry")
@@ -748,6 +753,33 @@ headline_scope PhysProof.Foundations.NeuralControl.SimplexEnvelope0.simplex_enve
   (not_verified := "Real HasDerivAt Picard-Lindelof ODEs, [0,h] tube/linear ZOH drift, concrete \
     plant f(x,u)/V(x) for deltaVSeq, standalone quadrotor/acrobot params, and hardware.")
 
+headline_scope PhysProof.WilsonDurhuusFrohlichAreaLaw.wilsonW_durhuusFrohlich_area_law_beta
+  (pillar := "qft-gauge-geometry")
+  (source := "Osterwalder-Seiler (1978) & Durhuus-Frohlich (1980): finite-box-uniform R x T \
+    Wilson loop area law |<W(R,T)>| <= exp(-sigma(beta) R T) for 4D strong-coupling SU(N) YM.")
+  (grade := special_case "strong coupling 0 < beta <= 1/160 on finite 4D SU(N) torus")
+  (axioms := [])
+  (not_verified := "Weak-coupling beta >> 1 phase, continuum a -> 0 limit, and Clay 4D continuum \
+    YM mass gap (frontier axiom in YangMillsMassGap.lean).")
+
+headline_scope PhysProof.fms_mechanism_statement
+  (pillar := "qft-gauge-geometry")
+  (source := "Frohlich-Morchio-Strocchi (1980, 1981): SU(2) gauge-Higgs composite Higgs radial \
+    covariance expansion, dressed vector Proca match, and Elitzur <Phi>=0 with positive vector channel.")
+  (grade := clauses "finite-lattice SU(2) FMS radial covariance & London Gibbs")
+  (axioms := [])
+  (not_verified := "Continuum 4D renormalized pole-mass matching, full lattice phase diagram \
+    analyticity, and custodial U(1)_Y hypercharge mixing beyond SU(2).")
+
+headline_scope PhysProof.gribov_no_global_gauge
+  (pillar := "qft-gauge-geometry")
+  (source := "Gribov (1978) & Singer (1978): no continuous global slice for smooth SU(2) \
+    connections on D^3 under boundary-trivial gauge maps descending to S^3, via pi_3(SU(2)) ~= Z.")
+  (grade := special_case "3D compactified S^3 = D^3 / dD^3 pointed SU(2) connections")
+  (axioms := [])
+  (not_verified := "Four-dimensional S^4 instanton obstruction via pi_4(S^3) = Z/2, Sobolev H^s \
+    Hilbert-space slice completion, and PDE elliptic existence of Coulomb Gribov copies.")
+
 /--
 error: headline_scope failed: the axiom footprint of 'PhysProof.cpt_theorem_unconditional' is
 not the one written.
@@ -809,7 +841,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_unconditional
     "PhysProof.constructive_yang_mills_existence_axiom"
   ])
 
-assert_headline_scope_count 84
+assert_headline_scope_count 87
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

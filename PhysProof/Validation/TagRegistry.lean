@@ -94,9 +94,9 @@ add_to_phys_tier kernel_pure "operator-spectral" PhysProof.stones_theorem_uncond
 add_to_lit_ref WIKIDATA "Q7618991" "Stone's theorem" PhysProof.stones_theorem_unconditional
 add_to_lit_ref RS "I VIII.7-8" "generator bijection" PhysProof.stones_theorem_unconditional
 
-add_to_phys_tag "PP-0007" "transfer matrix" PhysProof.Constructive.transferMatrix_positive_unconditional
-add_to_phys_tier frontier "qft-gauge-geometry" PhysProof.Constructive.transferMatrix_positive_unconditional
-add_to_lit_ref OS "OS 1978" "lattice transfer" PhysProof.Constructive.transferMatrix_positive_unconditional
+add_to_phys_tag "PP-0007" "transfer matrix" PhysProof.Constructive.temporalTransferMatrix_positive_unconditional
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.Constructive.temporalTransferMatrix_positive_unconditional
+add_to_lit_ref OS "OS 1978" "lattice transfer" PhysProof.Constructive.temporalTransferMatrix_positive_unconditional
 
 add_to_phys_tag "PP-0008" "CPT theorem" PhysProof.cpt_theorem_unconditional
 add_to_phys_tier frontier "qft-gauge-geometry" PhysProof.cpt_theorem_unconditional
@@ -700,6 +700,20 @@ add_to_phys_tag "PP-0253" "Spectral Gap Undecidable" PhysProof.gapped_or_gapless
 add_to_phys_tier kernel_pure "operator-spectral" PhysProof.gapped_or_gapless_undecidable
 add_to_lit_ref ARXIV "1502.04573" "Cor. 7 remark (periodic)" PhysProof.gapped_or_gapless_undecidable
 
+add_to_phys_tag "PP-0254" "Durhuus-Frohlich Area" PhysProof.WilsonDurhuusFrohlichAreaLaw.wilsonW_durhuusFrohlich_area_law_beta
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.WilsonDurhuusFrohlichAreaLaw.wilsonW_durhuusFrohlich_area_law_beta
+add_to_lit_ref DOI "10.1016/0003-4916(78)90039-8" "OS 1978 strong coupling" PhysProof.WilsonDurhuusFrohlichAreaLaw.wilsonW_durhuusFrohlich_area_law_beta
+add_to_lit_ref DOI "10.1007/BF01222514" "Durhuus-Frohlich 1980" PhysProof.WilsonDurhuusFrohlichAreaLaw.wilsonW_durhuusFrohlich_area_law_beta
+
+add_to_phys_tag "PP-0255" "FMS Composite Higgs" PhysProof.fms_mechanism_statement
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.fms_mechanism_statement
+add_to_lit_ref DOI "10.1016/0550-3213(81)90448-X" "FMS 1981 Nucl. Phys. B" PhysProof.fms_mechanism_statement
+
+add_to_phys_tag "PP-0256" "3D Singer-Gribov Slice" PhysProof.gribov_no_global_gauge
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.gribov_no_global_gauge
+add_to_lit_ref DOI "10.1007/BF01609471" "Singer 1978 CMP" PhysProof.gribov_no_global_gauge
+add_to_lit_ref DOI "10.1016/0550-3213(78)90175-X" "Gribov 1978 NPB" PhysProof.gribov_no_global_gauge
+
 add_to_phys_tag "PP-0260" "Simplex ODE Envelope" PhysProof.Foundations.NeuralControl.SimplexEnvelope0.simplex_envelope0_headline_bundle
 add_to_phys_tier zero_axiom "classical-pde" PhysProof.Foundations.NeuralControl.SimplexEnvelope0.simplex_envelope0_headline_bundle
 add_to_phys_tier zero_axiom "classical-pde" PhysProof.Foundations.NeuralControl.SimplexEnvelope0.epsOdeMarginNat_mul_ge
@@ -1022,8 +1036,10 @@ private lemma integral_coordinateDeriv_eq_zero (μ : Fin 4) (f : PhysProof.Schwa
     change FourierTransform.fourierInv
       (PhysProof.toComplexSchwartz (LineDeriv.lineDerivOp
         (EuclideanSpace.single μ (1 : ℝ)) f)) 0 = 0
+    have hg' : (fun x : EuclideanSpace ℝ (Fin 4) => x.ofLp μ).HasTemperateGrowth := by
+      simpa using hg
     rw [PhysProof.PauliJordan.toComplex_lineDeriv, SchwartzMap.fourierInv_lineDerivOp_eq]
-    simp [SchwartzMap.smulLeftCLM_apply_apply hg]
+    simp [SchwartzMap.smulLeftCLM_apply_apply hg']
   rw [fourierInv_toComplex_zero] at h0
   exact Complex.ofReal_eq_zero.mp h0
 
@@ -1598,7 +1614,7 @@ assert_premises_not_refutable PhysProof.yang_mills_3d_mass_gap_unconditional
 assert_premises_not_refutable PhysProof.Constructive.yang_mills_continuum_limit_unconditional
 assert_premises_not_refutable PhysProof.OS_reconstruction_unconditional
 assert_premises_not_refutable PhysProof.stones_theorem_unconditional
-assert_premises_not_refutable PhysProof.Constructive.transferMatrix_positive_unconditional
+assert_premises_not_refutable PhysProof.Constructive.temporalTransferMatrix_positive_unconditional
 assert_premises_not_refutable PhysProof.cpt_theorem_unconditional
 assert_premises_not_refutable PhysProof.anomaly_cancels_su5
 assert_premises_not_refutable PhysProof.gravitational_anomaly_cancels
@@ -1867,6 +1883,39 @@ assert_premises_not_refutable PhysProof.InformationThermodynamics.PhysicalMDLSil
 assert_premises_not_refutable PhysProof.Analysis.CStarAlgebra.ExtendedTraceIdealTransport.traceConeEquiv_induces_closedIdeal_orderIso
 assert_premises_not_refutable PhysProof.Analysis.Matrix.CompanionExponentialGauge.companion_exponential_gauge_synthesis
 assert_premises_not_refutable PhysProof.Analysis.Matrix.CompanionExponentialGaugeCert.companion_exponential_gauge_cic0_certificate
+def latticeSite4Witness : PhysProof.LatticeRectangle.Site 4 2 := fun _ => 0
+
+theorem latticeSite4Witness_nontrivial :
+    latticeSite4Witness ≠ (fun _ => (1 : ZMod 2)) := by
+  intro h
+  have h0 := congrFun h 0
+  exact (by decide : (0 : ZMod 2) ≠ 1) h0
+
+assert_pure_kernel latticeSite4Witness
+assert_pure_kernel latticeSite4Witness_nontrivial
+
+register_nontrivial_witness
+  PhysProof.LatticeRectangle.Site
+  PhysProof.TagRegistry.latticeSite4Witness
+  PhysProof.TagRegistry.latticeSite4Witness_nontrivial
+  "origin site on the 4D periodic torus (ZMod 2)^4 distinct from the unit-shifted site"
+
+theorem gribovAdmissibleTopology_c0_nontrivial :
+    ∃ g₁ : PhysProof.PointedSU2GaugeGroup3, PhysProof.su2Winding g₁ ≠ 1 :=
+  let ⟨g₁, _, hne, _⟩ := PhysProof.gribov_affine_interpolation_witness
+  ⟨g₁, hne⟩
+
+assert_pure_kernel gribovAdmissibleTopology_c0_nontrivial
+
+register_nontrivial_witness
+  PhysProof.GribovAdmissibleTopology
+  PhysProof.gribovAdmissibleTopology_c0
+  PhysProof.TagRegistry.gribovAdmissibleTopology_c0_nontrivial
+  "c0ConnectionTopology is connected, <= itself, and hosts nontrivial winding-1 SU(2) gauge maps"
+
 assert_premises_not_refutable PhysProof.PBR.pbr_theorem
+assert_premises_not_refutable PhysProof.WilsonDurhuusFrohlichAreaLaw.wilsonW_durhuusFrohlich_area_law_beta
+assert_premises_not_refutable PhysProof.fms_mechanism_statement
+assert_premises_not_refutable PhysProof.gribov_no_global_gauge
 
 end PhysProof.TagRegistry
