@@ -257,7 +257,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene in PhysProof
 
 /--
-error: -- Found 4 errors in 69944 declarations (plus 58990 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 4 errors in 69985 declarations (plus 59003 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -278,7 +278,7 @@ This linter can be disabled with `@[nolint unusedPhysicsHyp]`. -/
 #lint only unusedPhysicsHyp in PhysProof
 
 /--
-error: -- Found 23 errors in 69944 declarations (plus 58990 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 22 errors in 69985 declarations (plus 59003 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsDataBinder` linter reports:
 UNUSED EXPLICIT DATA/TYPE BINDERS FOUND. Bind physical objects genuinely into the specification or remove the vacuous parameter.
@@ -338,9 +338,6 @@ This linter can be disabled with `@[nolint unusedPhysicsDataBinder]`. -/
 
 -- PhysProof.Targets.MassGapFromOS
 #check PhysProof.YMConfigSpace /- explicit non-Prop data/type binder(s) never used in body or conclusion: `G` -/
-
--- PhysProof.Targets.YangMillsMassGap
-#check PhysProof.yang_mills_lattice_mass_gap /- explicit non-Prop data/type binder(s) never used in body or conclusion: `G` -/
 -/
 #guard_msgs (whitespace := lax) in
 #lint only unusedPhysicsDataBinder in PhysProof

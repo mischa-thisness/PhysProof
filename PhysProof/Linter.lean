@@ -1192,12 +1192,9 @@ public def pinnedUnderscorePropHypDecls : Array String := #[
   "PhysProof.finite_lattice_gap_decidable",
   "PhysProof.first_variation_by_parts",
   "PhysProof.first_variation_formula",
-  "PhysProof.fourthHaarMoment_ne_zero",
-  "PhysProof.fourthHaarMoment_pos",
   "PhysProof.gaussian_quadForm_integral_le",
   "PhysProof.givensRotation_det",
   "PhysProof.gribov_hypothesis_is_necessary",
-  "PhysProof.haarKurtosis_ne_gaussian",
   "PhysProof.hamilton_eulerLagrange_equiv",
   "PhysProof.hermitian_middle_eigenvalues_sum_continuous",
   "PhysProof.highest_weight_classification",
@@ -1269,8 +1266,7 @@ public def pinnedUnderscorePropHypDecls : Array String := #[
   "_private.PhysProof.ThirdParty.DeepMind.GaugePiThree.NullhomotopicSubgroup.0.Papers.arxiv_2502_16151.exists_smooth_nullhomotopy_of_collar",
   "_private.PhysProof.ThirdParty.DeepMind.PaperLib.Analysis.UnboundedOperator.SelfAdjointExtensions.0.LinearPMap.cayleyGraph_singleValued",
   "_private.PhysProof.ThirdParty.DeepMind.PaperLib.Geometry.Lorentzian.LocalConeChart.0.Lorentzian.flatCone_perturbation_bounds",
-  "_private.PhysProof.ThirdParty.DeepMind.PaperLib.InformationTheory.QuantumEntropy.SandwichedRenyi.0.Matrix.beigi_right_bound",
-  "fourthHaarMoment_pos"
+  "_private.PhysProof.ThirdParty.DeepMind.PaperLib.InformationTheory.QuantumEntropy.SandwichedRenyi.0.Matrix.beigi_right_bound"
 ]
 
 private def checkNolintAndUnderscoreHypsConfined : MetaM Unit := do
