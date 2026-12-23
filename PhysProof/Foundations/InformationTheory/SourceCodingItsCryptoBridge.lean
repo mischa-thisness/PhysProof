@@ -296,6 +296,34 @@ theorem otp_perfect_secrecy_key_min_expected_length (n : ℕ) (pM pK : FinDist (
     exact div_le_div_of_nonneg_right hH hlog2.le
   exact le_trans hHb (entropy_le_expected_length pK ℓ hKraft)
 
+theorem otp_perfect_secrecy_key_min_expected_length_needs_kraft :
+    ¬ ∀ (n : ℕ) (pM pK : FinDist (BitVec n)), mutualInfo (otpJoint pM pK) = 0 →
+      ∀ ℓ : BitVec n → ℕ, Hb pM ≤ L pK ℓ := by
+  intro h
+  have h1 := h 1 _ _ (otp_perfect_secrecy_zero_mutualInfo (uniformDist (BitVec 1))) fun _ => 0
+  rw [Hb_uniform_bitVec] at h1
+  simp only [L, Nat.cast_zero, mul_zero, Finset.sum_const_zero, Nat.cast_one] at h1
+  linarith
+
+theorem otp_perfect_secrecy_key_min_expected_length_needs_perfect_secrecy :
+    ¬ ∀ (n : ℕ) (pM pK : FinDist (BitVec n)) (ℓ : BitVec n → ℕ), kraftAdmissible ℓ →
+      Hb pM ≤ L pK ℓ := by
+  intro h
+  have hK : kraftAdmissible (fun k : BitVec 2 => if k = 0#2 then 1 else 3) := by
+    have hsplit : ∀ k : BitVec 2, (1 / 2 : ℝ) ^ (if k = 0#2 then 1 else 3) =
+        (if k = 0#2 then (3 / 8 : ℝ) else 0) + 1 / 8 := by
+      intro k
+      split_ifs <;> norm_num
+    rw [kraftAdmissible]
+    simp only [hsplit, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
+      Finset.sum_const, Finset.card_univ, card_bitVec, nsmul_eq_mul]
+    norm_num
+  have h1 := h 2 (uniformDist (BitVec 2)) (dirac 0#2) _ hK
+  rw [Hb_uniform_bitVec] at h1
+  simp only [L, dirac_prob, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq, Finset.sum_ite_eq',
+    Finset.mem_univ, ite_true, Nat.cast_one] at h1
+  norm_num at h1
+
 abbrev ByteSlice (k : ℕ) : Type := { l : List (BitVec 8) // l.length = k }
 
 def byteSliceEquivFn (k : ℕ) : ByteSlice k ≃ (Fin k → BitVec 8) where
@@ -554,6 +582,8 @@ assert_pure_kernel otpJoint_fst
 assert_pure_kernel H_otpJoint
 assert_pure_kernel otp_perfect_secrecy_implies_key_entropy_ge
 assert_pure_kernel otp_perfect_secrecy_key_min_expected_length
+assert_pure_kernel otp_perfect_secrecy_key_min_expected_length_needs_kraft
+assert_pure_kernel otp_perfect_secrecy_key_min_expected_length_needs_perfect_secrecy
 assert_pure_kernel card_byteSlice
 assert_pure_kernel otpByteSlice_unique_key
 assert_pure_kernel Hb_uniform_byteSlice

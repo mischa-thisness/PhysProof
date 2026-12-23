@@ -707,8 +707,10 @@ import PhysProof.NumberTheory.Pi.HypothesisABarrier
 import PhysProof.NumberTheory.Pi.NormalWitness
 import PhysProof.NumberTheory.Pi.PiExponentBridge
 import PhysProof.NumberTheory.Pi.SahaSinhaSeries
+import PhysProof.NumberTheory.Pi.StonehamControls
 import PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge
 import PhysProof.Physics.Classical.DiscreteMechanics.DiscreteNoether
+import PhysProof.Physics.Classical.DiscreteMechanics.DiscreteNoetherControls
 import PhysProof.Physics.Classical.DiscreteMechanics.Variational
 import PhysProof.Physics.Classical.Hamiltonian
 import PhysProof.Physics.Classical.Lagrangian

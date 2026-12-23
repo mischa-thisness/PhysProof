@@ -88,6 +88,21 @@ theorem sdpCrown_ball_lb {n : ℕ} (c xhat g x : Fin n → ℝ) (rho lam : ℝ)
         -((∑ i : Fin n, (sdpPhi c xhat g lam i) ^ 2) / (2 * lam)) := neg_div _ _
   linarith
 
+theorem sdpCrown_ball_lb_needs_ball :
+    ¬ ∀ {n : ℕ} (c xhat g x : Fin n → ℝ) (rho lam : ℝ), 0 < lam →
+      ∑ i : Fin n, g i * x i + sdpH c xhat g rho lam ≤ ∑ i : Fin n, c i * relu (x i) := by
+  intro h
+  have h1 := h (n := 1) (fun _ => 0) (fun _ => 0) (fun _ => 1) (fun _ => 1) 0 1 one_pos
+  norm_num [sdpH, sdpPhi, relu] at h1
+
+theorem sdpCrown_ball_lb_needs_pos_lam :
+    ¬ ∀ {n : ℕ} (c xhat g x : Fin n → ℝ) (rho lam : ℝ),
+      ∑ i : Fin n, (x i - xhat i) ^ 2 ≤ rho ^ 2 →
+      ∑ i : Fin n, g i * x i + sdpH c xhat g rho lam ≤ ∑ i : Fin n, c i * relu (x i) := by
+  intro h
+  have h1 := h (n := 1) (fun _ => 0) (fun _ => 0) (fun _ => 1) (fun _ => 1) 1 (-1) (by norm_num)
+  norm_num [sdpH, sdpPhi, relu] at h1
+
 def sdpPhi0 {n : ℕ} (c g : Fin n → ℝ) (i : Fin n) : ℝ :=
   min (min (c i - g i) (g i)) 0
 
@@ -413,6 +428,8 @@ theorem sdpCrown_ext_counterexample_without_crossing_box :
     norm_num
 
 assert_pure_kernel sdpCrown_ball_lb
+assert_pure_kernel sdpCrown_ball_lb_needs_ball
+assert_pure_kernel sdpCrown_ball_lb_needs_pos_lam
 assert_pure_kernel sdpCrown_zeroCenter_lb
 assert_pure_kernel sdpCrown_zeroCenter_tight
 assert_pure_kernel sdpCrown_ellipsoid_box_lb
