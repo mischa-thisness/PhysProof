@@ -16,7 +16,7 @@
 
 ## Core Repository Entrypoints (`Lean v4.37.0` + Mathlib + TauCeti — `1,844` project + `9,095` vendored = `10,939` `.lean` files, `112` Zero-Mathlib)
 - **Team Provenance (`M-Gemini`):** Built collaboratively by **M-Gemini** (**Mischa** + **Gemini** via Google Antigravity); AI stays strictly outside every formal verification TCB.
-- `README.md` — Full technical + plain-English guide, corpus atlas (`877,753` project LOC, `62,599` decls, `45,475` theorems), and kernel refutations
+- `README.md` — Full technical + plain-English guide, corpus atlas (`884,410` project LOC, `62,940` decls, `45,707` theorems), and kernel refutations
 - `TRUST.md` — Two-tier `TRUST-SCHEMA-v1` contract (`0` forbidden hooks: `implemented_by`, `csimp`, `@[extern]`, `unsafe`, `skipKernelTC`, `trustedArith`, `bv_decide`, `native_decide`, `prelude`, `mkEmptyEnvironment`, `Lean.ofReduceBool`)
 - `formalization.yaml` — Schema v0.4 machine-readable formalization provenance
 - `AGENTS.md` — Epistemic charter and verification discipline for AI coding & theorem-proving agents
