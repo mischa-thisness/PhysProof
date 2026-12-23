@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 - **Current Totals in `llms.txt` (2026-12-22):** four lines still had the module, declaration, theorem, line and premise totals from before the CPT repair (`PP-0008`) or older. They now match `RootGates.lean` and `README.md`.
+- **`unusedPhysicsHyp` Count in `llms.txt` (2026-12-23):** the line on the root linters still gave `7` findings. It now gives `4`, the count pinned in `RootGates.lean` and stated in `README.md`.
 - **No Typed Proof Counts in the README (`README.md`, `TRUST.md` — 2026-12-22):** the README gave the number of published browser proofs as `121` in some places and as `112` in others. There are `127`, and `84` of them come from this repository. The README now names no total and links to the [observatory](https://physproof.thisness.us/#verify), which counts them itself. A line under the animation dates the counts in the pictures, and the `physproof_closures` pin in `TRUST.md` is `84` instead of `83`.
 
 ### Changed
