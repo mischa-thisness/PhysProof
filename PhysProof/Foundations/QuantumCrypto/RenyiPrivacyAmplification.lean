@@ -4351,6 +4351,1222 @@ theorem cqTwoQubitWitness_offdiag_ne_zero :
 
 end SiliconCoupledCQPA
 
+section IidTensorPowerRenyiChainRule
+
+open scoped RealInnerProductSpace
+
+abbrev PowIdx (X : Type) : ℕ → Type
+  | 0 => PUnit
+  | n + 1 => X × PowIdx X n
+
+scoped instance instFintypePowIdx (X : Type) [Fintype X] : ∀ n : ℕ, Fintype (PowIdx X n)
+  | 0 => inferInstanceAs (Fintype PUnit)
+  | n + 1 =>
+      letI := instFintypePowIdx X n
+      inferInstanceAs (Fintype (X × PowIdx X n))
+
+scoped instance instDecidableEqPowIdx (X : Type) [DecidableEq X] : ∀ n : ℕ, DecidableEq (PowIdx X n)
+  | 0 => inferInstanceAs (DecidableEq PUnit)
+  | n + 1 =>
+      letI := instDecidableEqPowIdx X n
+      inferInstanceAs (DecidableEq (X × PowIdx X n))
+
+scoped instance instNonemptyPowIdx (X : Type) [Nonempty X] : ∀ n : ℕ, Nonempty (PowIdx X n)
+  | 0 => ⟨PUnit.unit⟩
+  | n + 1 =>
+      letI := instNonemptyPowIdx X n
+      inferInstanceAs (Nonempty (X × PowIdx X n))
+
+def bipartiteProdEquiv (A₁ E₁ A₂ E₂ : Type*) :
+    (A₁ × A₂) × (E₁ × E₂) ≃ (A₁ × E₁) × (A₂ × E₂) where
+  toFun p := ((p.1.1, p.2.1), (p.1.2, p.2.2))
+  invFun q := ((q.1.1, q.2.1), (q.1.2, q.2.2))
+  left_inv _ := rfl
+  right_inv _ := rfl
+
+def mstateKronecker {d₁ d₂ : Type*} [Fintype d₁] [DecidableEq d₁] [Fintype d₂] [DecidableEq d₂]
+    (ρ₁ : MState d₁) (ρ₂ : MState d₂) : MState (d₁ × d₂) where
+  M := HermitianMat.kronecker ρ₁.M ρ₂.M
+  nonneg := HermitianMat.kronecker_nonneg ρ₁.nonneg ρ₂.nonneg
+  tr := by
+    change (ρ₁.m ⊗ₖ ρ₂.m).trace.re = 1
+    rw [Matrix.trace_kronecker, ρ₁.trace_m, ρ₂.trace_m, mul_one, Complex.one_re]
+
+def bipartiteTensor {A₁ E₁ A₂ E₂ : Type*}
+    [Fintype A₁] [DecidableEq A₁] [Fintype E₁] [DecidableEq E₁]
+    [Fintype A₂] [DecidableEq A₂] [Fintype E₂] [DecidableEq E₂]
+    (ρ₁ : MState (A₁ × E₁)) (ρ₂ : MState (A₂ × E₂)) :
+    MState ((A₁ × A₂) × (E₁ × E₂)) :=
+  (mstateKronecker ρ₁ ρ₂).relabel (bipartiteProdEquiv A₁ E₁ A₂ E₂)
+
+def bipartiteTensorPow {A E : Type} [Fintype A] [DecidableEq A] [Fintype E] [DecidableEq E]
+    (ρ : MState (A × E)) : (n : ℕ) → MState (PowIdx A n × PowIdx E n)
+  | 0 => MState.uniform
+  | n + 1 => bipartiteTensor ρ (bipartiteTensorPow ρ n)
+
+theorem isCQMat_bipartiteTensor {A₁ E₁ A₂ E₂ : Type*}
+    [Fintype A₁] [DecidableEq A₁] [Fintype E₁] [DecidableEq E₁]
+    [Fintype A₂] [DecidableEq A₂] [Fintype E₂] [DecidableEq E₂]
+    {ρ₁ : MState (A₁ × E₁)} {ρ₂ : MState (A₂ × E₂)}
+    (h₁ : IsCQMat ρ₁.m) (h₂ : IsCQMat ρ₂.m) :
+    IsCQMat (bipartiteTensor ρ₁ ρ₂).m := by
+  intro ⟨a₁, a₂⟩ ⟨a₁', a₂'⟩ ⟨e₁, e₂⟩ ⟨e₁', e₂'⟩ hne
+  change ρ₁.m (a₁, e₁) (a₁', e₁') * ρ₂.m (a₂, e₂) (a₂', e₂') = 0
+  by_cases ha₁ : a₁ = a₁'
+  · have ha₂ : a₂ ≠ a₂' := fun h => hne (Prod.ext ha₁ h)
+    rw [h₂ a₂ a₂' e₂ e₂' ha₂, mul_zero]
+  · rw [h₁ a₁ a₁' e₁ e₁' ha₁, zero_mul]
+
+theorem isCQMat_bipartiteTensorPow {A E : Type} [Fintype A] [DecidableEq A]
+    [Fintype E] [DecidableEq E] {ρ : MState (A × E)} (hρ : IsCQMat ρ.m) :
+    ∀ n : ℕ, IsCQMat (bipartiteTensorPow ρ n).m
+  | 0 => by
+      intro a a' _ _ hne
+      exact absurd (Subsingleton.elim a a') hne
+  | n + 1 => isCQMat_bipartiteTensor hρ (isCQMat_bipartiteTensorPow hρ n)
+
+private theorem spectral_decomp_matrix {d : Type*} [Fintype d] [DecidableEq d]
+    {M : Matrix d d ℂ} (hM : M.IsHermitian) :
+    M = hM.eigenvectorUnitary.val *
+      Matrix.diagonal (fun i => (hM.eigenvalues i : ℂ)) *
+      hM.eigenvectorUnitary.valᴴ := by
+  simpa [Unitary.conjStarAlgAut_apply, Matrix.star_eq_conjTranspose, Function.comp_def] using
+    hM.spectral_theorem
+
+private theorem genPowMat_kronecker {E₁ E₂ : Type*}
+    [Fintype E₁] [DecidableEq E₁] [Fintype E₂] [DecidableEq E₂]
+    (s : ℝ) {σ₁ : Matrix E₁ E₁ ℂ} {σ₂ : Matrix E₂ E₂ ℂ}
+    (hσ₁ : σ₁.PosSemidef) (hσ₂ : σ₂.PosSemidef) :
+    genPowMat s (σ₁ ⊗ₖ σ₂) = genPowMat s σ₁ ⊗ₖ genPowMat s σ₂ := by
+  have hσ₁₂ : (σ₁ ⊗ₖ σ₂).PosSemidef := hσ₁.PosSemidef_kronecker hσ₂
+  let H₁ : HermitianMat E₁ ℂ := mkHerm σ₁ hσ₁.isHermitian
+  let H₂ : HermitianMat E₂ ℂ := mkHerm σ₂ hσ₂.isHermitian
+  let H₁₂ : HermitianMat (E₁ × E₂) ℂ := mkHerm (σ₁ ⊗ₖ σ₂) hσ₁₂.isHermitian
+  let U₁ := H₁.H.eigenvectorUnitary
+  let U₂ := H₂.H.eigenvectorUnitary
+  let U₁₂ := unitaryKronecker U₁ U₂
+  let ev₁ := H₁.H.eigenvalues
+  let ev₂ := H₂.H.eigenvalues
+  let lam : E₁ × E₂ → ℝ := fun p => ev₁ p.1 * ev₂ p.2
+  have hspec₁ : σ₁ = U₁.val * Matrix.diagonal (fun i => (ev₁ i : ℂ)) * U₁.valᴴ :=
+    spectral_decomp_matrix hσ₁.isHermitian
+  have hspec₂ : σ₂ = U₂.val * Matrix.diagonal (fun j => (ev₂ j : ℂ)) * U₂.valᴴ :=
+    spectral_decomp_matrix hσ₂.isHermitian
+  have hdiag : Matrix.diagonal (fun i => (ev₁ i : ℂ)) ⊗ₖ Matrix.diagonal (fun j => (ev₂ j : ℂ)) =
+      Matrix.diagonal (fun p : E₁ × E₂ => (lam p : ℂ)) := by
+    ext ⟨i₁, j₁⟩ ⟨i₂, j₂⟩
+    simp only [lam, Matrix.kronecker_apply, Matrix.diagonal_apply, Prod.mk.injEq, Complex.ofReal_mul]
+    by_cases hi : i₁ = i₂ <;> by_cases hj : j₁ = j₂ <;> simp [hi, hj]
+  have hH₁₂ : H₁₂.mat = U₁₂.val * Matrix.diagonal (fun p => (lam p : ℂ)) * U₁₂.valᴴ := by
+    change σ₁ ⊗ₖ σ₂ = _
+    have hUval : U₁₂.val = U₁.val ⊗ₖ U₂.val := rfl
+    have hUhval : U₁₂.valᴴ = U₁.valᴴ ⊗ₖ U₂.valᴴ := Matrix.conjTranspose_kronecker U₁.val U₂.val
+    rw [hspec₁, hspec₂, hUhval, hUval, ← hdiag, ← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul]
+  let f : ℝ → ℝ := fun x => if x = 0 then 0 else x ^ s
+  have hf_mul : ∀ p : E₁ × E₂, f (lam p) = f (ev₁ p.1) * f (ev₂ p.2) := fun p => by
+    simp only [f, lam]
+    have h1 : 0 ≤ ev₁ p.1 := hσ₁.eigenvalues_nonneg p.1
+    have h2 : 0 ≤ ev₂ p.2 := hσ₂.eigenvalues_nonneg p.2
+    by_cases hz1 : ev₁ p.1 = 0
+    · simp [hz1]
+    · by_cases hz2 : ev₂ p.2 = 0
+      · simp [hz2]
+      · have hprod : ev₁ p.1 * ev₂ p.2 ≠ 0 := mul_ne_zero hz1 hz2
+        rw [if_neg hprod, if_neg hz1, if_neg hz2, Real.mul_rpow h1 h2]
+  have hdiag_f : Matrix.diagonal (fun p : E₁ × E₂ => (f (lam p) : ℂ)) =
+      Matrix.diagonal (fun i => (f (ev₁ i) : ℂ)) ⊗ₖ Matrix.diagonal (fun j => (f (ev₂ j) : ℂ)) := by
+    ext ⟨i₁, j₁⟩ ⟨i₂, j₂⟩
+    simp only [Matrix.kronecker_apply, Matrix.diagonal_apply, Prod.mk.injEq]
+    by_cases hi : i₁ = i₂ <;> by_cases hj : j₁ = j₂ <;> simp [hi, hj, hf_mul]
+  unfold genPowMat
+  rw [dif_pos hσ₁₂.isHermitian, dif_pos hσ₁.isHermitian, dif_pos hσ₂.isHermitian]
+  unfold genPowHerm
+  change (H₁₂.cfc f).mat = (H₁.cfc f).mat ⊗ₖ (H₂.cfc f).mat
+  rw [HermitianMat.cfc_eq_of_eigenvector_basis H₁₂ f U₁₂ lam hH₁₂, hdiag_f,
+    HermitianMat.cfc_mat_eq H₁ f, HermitianMat.cfc_mat_eq H₂ f]
+  have hUval : U₁₂.val = U₁.val ⊗ₖ U₂.val := rfl
+  have hUhval : U₁₂.valᴴ = U₁.valᴴ ⊗ₖ U₂.valᴴ := Matrix.conjTranspose_kronecker U₁.val U₂.val
+  rw [hUhval, hUval, ← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul]
+
+private theorem traceRpowMat_kronecker {d₁ d₂ : Type*}
+    [Fintype d₁] [DecidableEq d₁] [Fintype d₂] [DecidableEq d₂]
+    {α : ℝ} (hα : 0 < α) {X : Matrix d₁ d₁ ℂ} {Y : Matrix d₂ d₂ ℂ}
+    (hX : X.PosSemidef) (hY : Y.PosSemidef) :
+    traceRpowMat α (X ⊗ₖ Y) = traceRpowMat α X * traceRpowMat α Y := by
+  have hXY : (X ⊗ₖ Y).PosSemidef := hX.PosSemidef_kronecker hY
+  let HX : HermitianMat d₁ ℂ := mkHerm X hX.isHermitian
+  let HY : HermitianMat d₂ ℂ := mkHerm Y hY.isHermitian
+  let HXY : HermitianMat (d₁ × d₂) ℂ := mkHerm (X ⊗ₖ Y) hXY.isHermitian
+  let UX := HX.H.eigenvectorUnitary
+  let UY := HY.H.eigenvectorUnitary
+  let UXY := unitaryKronecker UX UY
+  let evX := HX.H.eigenvalues
+  let evY := HY.H.eigenvalues
+  let lam : d₁ × d₂ → ℝ := fun p => evX p.1 * evY p.2
+  have hspecX : X = UX.val * Matrix.diagonal (fun i => (evX i : ℂ)) * UX.valᴴ :=
+    spectral_decomp_matrix hX.isHermitian
+  have hspecY : Y = UY.val * Matrix.diagonal (fun j => (evY j : ℂ)) * UY.valᴴ :=
+    spectral_decomp_matrix hY.isHermitian
+  have hdiag : Matrix.diagonal (fun i => (evX i : ℂ)) ⊗ₖ Matrix.diagonal (fun j => (evY j : ℂ)) =
+      Matrix.diagonal (fun p : d₁ × d₂ => (lam p : ℂ)) := by
+    ext ⟨i₁, j₁⟩ ⟨i₂, j₂⟩
+    simp only [lam, Matrix.kronecker_apply, Matrix.diagonal_apply, Prod.mk.injEq, Complex.ofReal_mul]
+    by_cases hi : i₁ = i₂ <;> by_cases hj : j₁ = j₂ <;> simp [hi, hj]
+  have hHXY : HXY.mat = UXY.val * Matrix.diagonal (fun p => (lam p : ℂ)) * UXY.valᴴ := by
+    change X ⊗ₖ Y = _
+    have hUval : UXY.val = UX.val ⊗ₖ UY.val := rfl
+    have hUhval : UXY.valᴴ = UX.valᴴ ⊗ₖ UY.valᴴ := Matrix.conjTranspose_kronecker UX.val UY.val
+    rw [hspecX, hspecY, hUhval, hUval, ← hdiag, ← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul]
+  have _ := hα
+  unfold traceRpowMat
+  rw [dif_pos hXY.isHermitian, dif_pos hX.isHermitian, dif_pos hY.isHermitian]
+  change (HXY.cfc (fun x : ℝ => x ^ α)).trace =
+    (HX.cfc (fun x : ℝ => x ^ α)).trace * (HY.cfc (fun x : ℝ => x ^ α)).trace
+  rw [HermitianMat.trace_cfc_eq HX, HermitianMat.trace_cfc_eq HY]
+  have htrXY : (HXY.cfc (fun x : ℝ => x ^ α)).trace = ∑ p : d₁ × d₂, (lam p) ^ α := by
+    change ((HXY.cfc (fun x : ℝ => x ^ α)).mat).trace.re = _
+    rw [HermitianMat.cfc_eq_of_eigenvector_basis HXY (fun x : ℝ => x ^ α) UXY lam hHXY,
+      Matrix.trace_mul_cycle, unitary_conj_mul UXY, Matrix.one_mul, Matrix.trace_diagonal]
+    simp
+  rw [htrXY, Fintype.sum_prod_type, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  exact Real.mul_rpow (hX.eigenvalues_nonneg i) (hY.eigenvalues_nonneg j)
+
+private theorem submatrix_equiv_mul {d₁ d₂ : Type*} [Fintype d₁] [Fintype d₂]
+    (e : d₁ ≃ d₂) (M N : Matrix d₂ d₂ ℂ) :
+    M.submatrix e e * N.submatrix e e = (M * N).submatrix e e := by
+  ext i j
+  simp only [Matrix.mul_apply, Matrix.submatrix_apply]
+  exact Equiv.sum_comp e (fun k => M (e i) k * N k (e j))
+
+private theorem traceRpowMat_submatrix_equiv {d₁ d₂ : Type*}
+    [Fintype d₁] [DecidableEq d₁] [Fintype d₂] [DecidableEq d₂]
+    (α : ℝ) (e : d₁ ≃ d₂) {X : Matrix d₂ d₂ ℂ} (hX : X.IsHermitian) :
+    traceRpowMat α (X.submatrix e e) = traceRpowMat α X := by
+  have hXe : (X.submatrix e e).IsHermitian := by
+    ext i j
+    simp only [Matrix.conjTranspose_apply, Matrix.submatrix_apply]
+    have h := congrFun₂ hX.eq (e i) (e j)
+    simpa [Matrix.conjTranspose_apply] using h
+  let HX : HermitianMat d₂ ℂ := mkHerm X hX
+  let HXe : HermitianMat d₁ ℂ := mkHerm (X.submatrix e e) hXe
+  let UX := HX.H.eigenvectorUnitary
+  let evX := HX.H.eigenvalues
+  let Ue : Matrix.unitaryGroup d₁ ℂ :=
+    ⟨UX.val.submatrix e e, unitary_mk_of_conj_mul (by
+      have hct : (UX.val.submatrix e e)ᴴ = UX.valᴴ.submatrix e e := by
+        ext i j; simp [Matrix.conjTranspose_apply, Matrix.submatrix_apply]
+      rw [hct, submatrix_equiv_mul, unitary_conj_mul UX]
+      ext i j
+      simp [Matrix.submatrix_apply, Matrix.one_apply, e.injective.eq_iff])⟩
+  have hspecX : X = UX.val * Matrix.diagonal (fun j => (evX j : ℂ)) * UX.valᴴ :=
+    spectral_decomp_matrix hX
+  have hspecXe : HXe.mat = Ue.val * Matrix.diagonal (fun i => (evX (e i) : ℂ)) * Ue.valᴴ := by
+    change X.submatrix e e = _
+    have hdiag_sub : (Matrix.diagonal (fun j => (evX j : ℂ))).submatrix e e =
+        Matrix.diagonal (fun i => (evX (e i) : ℂ)) := by
+      ext i j
+      simp [Matrix.submatrix_apply, Matrix.diagonal_apply, e.injective.eq_iff]
+    have hct : Ue.valᴴ = UX.valᴴ.submatrix e e := by
+      ext i j; simp [Ue, Matrix.conjTranspose_apply, Matrix.submatrix_apply]
+    calc X.submatrix e e
+      _ = (UX.val * Matrix.diagonal (fun j => (evX j : ℂ)) * UX.valᴴ).submatrix e e := by rw [hspecX]
+      _ = (UX.val * Matrix.diagonal (fun j => (evX j : ℂ))).submatrix e e * UX.valᴴ.submatrix e e := by
+          rw [← submatrix_equiv_mul]
+      _ = UX.val.submatrix e e * (Matrix.diagonal (fun j => (evX j : ℂ))).submatrix e e *
+            UX.valᴴ.submatrix e e := by rw [← submatrix_equiv_mul]
+      _ = Ue.val * Matrix.diagonal (fun i => (evX (e i) : ℂ)) * Ue.valᴴ := by
+          rw [hdiag_sub, hct]
+  unfold traceRpowMat
+  rw [dif_pos hXe, dif_pos hX]
+  change (HXe.cfc (fun x : ℝ => x ^ α)).trace = (HX.cfc (fun x : ℝ => x ^ α)).trace
+  rw [HermitianMat.trace_cfc_eq HX]
+  have htrXe : (HXe.cfc (fun x : ℝ => x ^ α)).trace = ∑ i : d₁, (evX (e i)) ^ α := by
+    change ((HXe.cfc (fun x : ℝ => x ^ α)).mat).trace.re = _
+    rw [HermitianMat.cfc_eq_of_eigenvector_basis HXe (fun x : ℝ => x ^ α) Ue (fun i => evX (e i)) hspecXe,
+      Matrix.trace_mul_cycle, unitary_conj_mul Ue, Matrix.one_mul, Matrix.trace_diagonal]
+    simp
+  rw [htrXe]
+  exact Equiv.sum_comp e (fun j => (evX j) ^ α)
+
+private theorem one_kron_kronecker_submatrix {A₁ E₁ A₂ E₂ : Type*}
+    [DecidableEq A₁] [DecidableEq A₂]
+    (K₁ : Matrix E₁ E₁ ℂ) (K₂ : Matrix E₂ E₂ ℂ) :
+    (1 : Matrix (A₁ × A₂) (A₁ × A₂) ℂ) ⊗ₖ (K₁ ⊗ₖ K₂) =
+      (((1 : Matrix A₁ A₁ ℂ) ⊗ₖ K₁) ⊗ₖ ((1 : Matrix A₂ A₂ ℂ) ⊗ₖ K₂)).submatrix
+        (bipartiteProdEquiv A₁ E₁ A₂ E₂) (bipartiteProdEquiv A₁ E₁ A₂ E₂) := by
+  ext ⟨⟨a₁, a₂⟩, ⟨e₁, e₂⟩⟩ ⟨⟨a₁', a₂'⟩, ⟨e₁', e₂'⟩⟩
+  simp only [bipartiteProdEquiv, Equiv.coe_fn_mk, Matrix.submatrix_apply, Matrix.kronecker_apply,
+    Matrix.one_apply, Prod.mk.injEq]
+  by_cases h1 : a₁ = a₁' <;> by_cases h2 : a₂ = a₂' <;> simp [h1, h2] <;> ring
+
+private theorem sandwichedOpMat_bipartiteTensor {A₁ E₁ A₂ E₂ : Type*}
+    [Fintype A₁] [DecidableEq A₁] [Fintype E₁] [DecidableEq E₁]
+    [Fintype A₂] [DecidableEq A₂] [Fintype E₂] [DecidableEq E₂]
+    (α : ℝ) (ρ₁ : MState (A₁ × E₁)) (ρ₂ : MState (A₂ × E₂))
+    {σ₁ : Matrix E₁ E₁ ℂ} {σ₂ : Matrix E₂ E₂ ℂ}
+    (hσ₁ : σ₁.PosSemidef) (hσ₂ : σ₂.PosSemidef) :
+    sandwichedOpMat α (σ₁ ⊗ₖ σ₂) (bipartiteTensor ρ₁ ρ₂).m =
+      (sandwichedOpMat α σ₁ ρ₁.m ⊗ₖ sandwichedOpMat α σ₂ ρ₂.m).submatrix
+        (bipartiteProdEquiv A₁ E₁ A₂ E₂) (bipartiteProdEquiv A₁ E₁ A₂ E₂) := by
+  unfold sandwichedOpMat
+  rw [genPowMat_kronecker ((1 - α) / (2 * α)) hσ₁ hσ₂,
+    one_kron_kronecker_submatrix (genPowMat ((1 - α) / (2 * α)) σ₁) (genPowMat ((1 - α) / (2 * α)) σ₂)]
+  have hρ : (bipartiteTensor ρ₁ ρ₂).m =
+      (ρ₁.m ⊗ₖ ρ₂.m).submatrix (bipartiteProdEquiv A₁ E₁ A₂ E₂) (bipartiteProdEquiv A₁ E₁ A₂ E₂) := rfl
+  rw [hρ, submatrix_equiv_mul, submatrix_equiv_mul, ← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul]
+
+private theorem supportedOnMat_kronecker {d₁ d₂ : Type*} [Fintype d₁] [DecidableEq d₁]
+    [Fintype d₂] [DecidableEq d₂]
+    {A₁ B₁ : Matrix d₁ d₁ ℂ} {A₂ B₂ : Matrix d₂ d₂ ℂ}
+    (h₁ : SupportedOnMat A₁ B₁) (h₂ : SupportedOnMat A₂ B₂) :
+    SupportedOnMat (A₁ ⊗ₖ A₂) (B₁ ⊗ₖ B₂) := by
+  intro y hy
+  rcases hy with ⟨x, rfl⟩
+  rw [Matrix.mulVecLin_apply]
+  have hx : x = ∑ p : d₁ × d₂, x p • Pi.single p (1 : ℂ) := by
+    ext q
+    simp [Finset.sum_apply, Pi.single_apply]
+  rw [hx, Matrix.mulVec_sum]
+  refine Submodule.sum_mem _ fun p _ => ?_
+  rw [Matrix.mulVec_smul]
+  refine Submodule.smul_mem _ _ ?_
+  obtain ⟨w₁, hw₁⟩ := h₁ ⟨Pi.single p.1 1, rfl⟩
+  obtain ⟨w₂, hw₂⟩ := h₂ ⟨Pi.single p.2 1, rfl⟩
+  simp only [Matrix.mulVecLin_apply] at hw₁ hw₂
+  refine ⟨fun q => w₁ q.1 * w₂ q.2, ?_⟩
+  rw [Matrix.mulVecLin_apply]
+  ext ⟨i₁, i₂⟩
+  have hL : ((B₁ ⊗ₖ B₂).mulVec (fun q => w₁ q.1 * w₂ q.2)) (i₁, i₂) =
+      B₁.mulVec w₁ i₁ * B₂.mulVec w₂ i₂ := by
+    simp only [Matrix.mulVec, dotProduct, Matrix.kronecker_apply, Fintype.sum_prod_type]
+    rw [Finset.sum_mul]
+    refine Finset.sum_congr rfl fun j₁ _ => ?_
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun j₂ _ => by ring
+  have hR : ((A₁ ⊗ₖ A₂).mulVec (Pi.single p 1)) (i₁, i₂) =
+      A₁.mulVec (Pi.single p.1 1) i₁ * A₂.mulVec (Pi.single p.2 1) i₂ := by
+    simp only [Matrix.mulVec, dotProduct, Matrix.kronecker_apply, Pi.single_apply]
+    rw [Finset.sum_eq_single p (fun q _ hq => by simp [hq]) (by simp),
+      Finset.sum_eq_single p.1 (fun j _ hj => by simp [hj]) (by simp),
+      Finset.sum_eq_single p.2 (fun j _ hj => by simp [hj]) (by simp)]
+    simp
+  rw [hL, hR, hw₁, hw₂]
+
+private theorem supportedOnMat_submatrix_equiv {d₁ d₂ : Type*} [Fintype d₁] [Fintype d₂]
+    (e : d₁ ≃ d₂) {A B : Matrix d₂ d₂ ℂ} (h : SupportedOnMat A B) :
+    SupportedOnMat (A.submatrix e e) (B.submatrix e e) := by
+  intro y hy
+  rcases hy with ⟨x, rfl⟩
+  rw [Matrix.mulVecLin_apply]
+  have hx_eq : (A.submatrix e e).mulVec x = (A.mulVec (x ∘ e.symm)) ∘ e := by
+    ext i
+    simp only [Function.comp_apply, Matrix.mulVec, dotProduct, Matrix.submatrix_apply]
+    calc ∑ j : d₁, A (e i) (e j) * x j
+      _ = ∑ j : d₁, A (e i) (e j) * x (e.symm (e j)) := by simp
+      _ = ∑ k : d₂, A (e i) k * x (e.symm k) :=
+          Equiv.sum_comp e (fun k => A (e i) k * x (e.symm k))
+  obtain ⟨w, hw⟩ := h ⟨x ∘ e.symm, rfl⟩
+  simp only [Matrix.mulVecLin_apply] at hw
+  refine ⟨w ∘ e, ?_⟩
+  rw [Matrix.mulVecLin_apply, hx_eq, ← hw]
+  ext i
+  simp only [Function.comp_apply, Matrix.mulVec, dotProduct, Matrix.submatrix_apply]
+  exact Equiv.sum_comp e (fun k => B (e i) k * w k)
+
+private theorem supportedOnMat_bipartiteTensor {A₁ E₁ A₂ E₂ : Type*}
+    [Fintype A₁] [DecidableEq A₁] [Fintype E₁] [DecidableEq E₁]
+    [Fintype A₂] [DecidableEq A₂] [Fintype E₂] [DecidableEq E₂]
+    {ρ₁ : MState (A₁ × E₁)} {ρ₂ : MState (A₂ × E₂)}
+    {σ₁ : Matrix E₁ E₁ ℂ} {σ₂ : Matrix E₂ E₂ ℂ}
+    (h₁ : SupportedOnMat ρ₁.m ((1 : Matrix A₁ A₁ ℂ) ⊗ₖ σ₁))
+    (h₂ : SupportedOnMat ρ₂.m ((1 : Matrix A₂ A₂ ℂ) ⊗ₖ σ₂)) :
+    SupportedOnMat (bipartiteTensor ρ₁ ρ₂).m
+      ((1 : Matrix (A₁ × A₂) (A₁ × A₂) ℂ) ⊗ₖ (σ₁ ⊗ₖ σ₂)) := by
+  rw [one_kron_kronecker_submatrix σ₁ σ₂]
+  exact supportedOnMat_submatrix_equiv (bipartiteProdEquiv A₁ E₁ A₂ E₂)
+    (supportedOnMat_kronecker h₁ h₂)
+
+private theorem traceRpowMat_sandwichedOpMat_pos {A E : Type*}
+    [Fintype A] [DecidableEq A] [Fintype E] [DecidableEq E]
+    {α : ℝ} (hα : 0 < α) (ρ : MState (A × E)) {σ : Matrix E E ℂ}
+    (hσ : σ.PosSemidef) (hsupp : SupportedOnMat ρ.m ((1 : Matrix A A ℂ) ⊗ₖ σ)) :
+    0 < traceRpowMat α (sandwichedOpMat α σ ρ.m) := by
+  let Y := sandwichedOpMat α σ ρ.m
+  have hY_psd : Y.PosSemidef := sandwichedOpMat_posSemidef α σ ρ.psd
+  have hrec := recover_from_sandwichedOpMat (α := α) ρ.Hermitian hσ hsupp
+  have hY_ne0 : Y ≠ 0 := by
+    intro h0
+    rw [show sandwichedOpMat α σ ρ.m = 0 from h0, Matrix.mul_zero, Matrix.zero_mul] at hrec
+    have htr := ρ.trace_m
+    rw [← hrec, Matrix.trace_zero] at htr
+    norm_num at htr
+  have hsn_pos : 0 < schattenNorm α Y :=
+    lt_of_le_of_ne (schattenNorm_nonneg Y)
+      (Ne.symm ((schattenNorm_eq_zero_iff hα Y).not.mpr hY_ne0))
+  have hY_rpow_eq : traceRpowMat α Y = schattenNorm α Y ^ α := by
+    unfold traceRpowMat
+    rw [dif_pos hY_psd.isHermitian]
+    have hsn := schattenNorm_posSemidef_eq hY_psd (p := α)
+    have htr_nn : 0 ≤ ((mkHerm Y hY_psd.isHermitian).cfc (fun x => x ^ α)).trace := by
+      rw [HermitianMat.trace_cfc_eq]
+      exact Finset.sum_nonneg fun i _ => Real.rpow_nonneg (hY_psd.eigenvalues_nonneg i) α
+    rw [hsn, ← Real.rpow_mul htr_nn, one_div_mul_cancel hα.ne', Real.rpow_one]
+  rw [hY_rpow_eq]
+  exact Real.rpow_pos_of_pos hsn_pos α
+
+theorem sandwichedRenyiCond_bipartiteTensor {A₁ E₁ A₂ E₂ : Type*}
+    [Fintype A₁] [DecidableEq A₁] [Fintype E₁] [DecidableEq E₁]
+    [Fintype A₂] [DecidableEq A₂] [Fintype E₂] [DecidableEq E₂]
+    {α : ℝ} (hα : 0 < α) (ρ₁ : MState (A₁ × E₁)) (ρ₂ : MState (A₂ × E₂))
+    (σ₁ : MState E₁) (σ₂ : MState E₂)
+    (h₁ : SupportedOnMat ρ₁.m ((1 : Matrix A₁ A₁ ℂ) ⊗ₖ σ₁.m))
+    (h₂ : SupportedOnMat ρ₂.m ((1 : Matrix A₂ A₂ ℂ) ⊗ₖ σ₂.m)) :
+    sandwichedRenyiCond α (bipartiteTensor ρ₁ ρ₂).m (mstateKronecker σ₁ σ₂).m =
+      sandwichedRenyiCond α ρ₁.m σ₁.m + sandwichedRenyiCond α ρ₂.m σ₂.m := by
+  unfold sandwichedRenyiCond
+  change (1 / (1 - α)) * Real.logb 2 (traceRpowMat α (sandwichedOpMat α (σ₁.m ⊗ₖ σ₂.m) (bipartiteTensor ρ₁ ρ₂).m)) = _
+  rw [sandwichedOpMat_bipartiteTensor α ρ₁ ρ₂ σ₁.psd σ₂.psd]
+  have hY₁ : (sandwichedOpMat α σ₁.m ρ₁.m).PosSemidef := sandwichedOpMat_posSemidef α σ₁.m ρ₁.psd
+  have hY₂ : (sandwichedOpMat α σ₂.m ρ₂.m).PosSemidef := sandwichedOpMat_posSemidef α σ₂.m ρ₂.psd
+  rw [traceRpowMat_submatrix_equiv α (bipartiteProdEquiv A₁ E₁ A₂ E₂) (hY₁.PosSemidef_kronecker hY₂).isHermitian,
+    traceRpowMat_kronecker hα hY₁ hY₂]
+  have hpos₁ := traceRpowMat_sandwichedOpMat_pos hα ρ₁ σ₁.psd h₁
+  have hpos₂ := traceRpowMat_sandwichedOpMat_pos hα ρ₂ σ₂.psd h₂
+  rw [Real.logb_mul hpos₁.ne' hpos₂.ne', mul_add]
+
+private theorem ereal_coe_le_of_forall_sub_pos {r : ℝ} {x : EReal}
+    (h : ∀ ε : ℝ, 0 < ε → ((r - ε : ℝ) : EReal) ≤ x) :
+    (r : EReal) ≤ x := by
+  cases x with
+  | bot =>
+      exact absurd (h 1 zero_lt_one) (not_le.mpr (EReal.bot_lt_coe (r - 1)))
+  | top => exact le_top
+  | coe y =>
+      rw [EReal.coe_le_coe_iff]
+      apply le_of_forall_pos_le_add
+      intro ε hε
+      have h1 := EReal.coe_le_coe_iff.mp (h ε hε)
+      linarith
+
+theorem condRenyiOptExt_bipartiteTensor_ge {A₁ E₁ A₂ E₂ : Type*}
+    [Fintype A₁] [DecidableEq A₁] [Fintype E₁] [DecidableEq E₁]
+    [Fintype A₂] [DecidableEq A₂] [Fintype E₂] [DecidableEq E₂]
+    {α : ℝ} (hα1 : 1 < α)
+    (ρ₁ : MState (A₁ × E₁)) (ρ₂ : MState (A₂ × E₂))
+    {r₁ r₂ : ℝ}
+    (h₁ : (r₁ : EReal) ≤ condRenyiOptExt α ρ₁.m)
+    (h₂ : (r₂ : EReal) ≤ condRenyiOptExt α ρ₂.m) :
+    ((r₁ + r₂ : ℝ) : EReal) ≤ condRenyiOptExt α (bipartiteTensor ρ₁ ρ₂).m := by
+  have hα0 : 0 < α := zero_lt_one.trans hα1
+  apply ereal_coe_le_of_forall_sub_pos
+  intro ε hε
+  have hlt₁ : ((r₁ - ε / 2 : ℝ) : EReal) < condRenyiOptExt α ρ₁.m :=
+    lt_of_lt_of_le (EReal.coe_lt_coe_iff.mpr (by linarith)) h₁
+  have hlt₂ : ((r₂ - ε / 2 : ℝ) : EReal) < condRenyiOptExt α ρ₂.m :=
+    lt_of_lt_of_le (EReal.coe_lt_coe_iff.mpr (by linarith)) h₂
+  obtain ⟨σ₁, hσ₁⟩ := lt_iSup_iff.mp hlt₁
+  obtain ⟨σ₂, hσ₂⟩ := lt_iSup_iff.mp hlt₂
+  have hsupp₁ : SupportedOnMat ρ₁.m ((1 : Matrix A₁ A₁ ℂ) ⊗ₖ σ₁.m) := by
+    have hnb : condRenyiExt α ρ₁.m σ₁.m ≠ ⊥ := ne_of_gt (lt_of_le_of_lt bot_le hσ₁)
+    unfold condRenyiExt at hnb
+    split_ifs at hnb with hc
+    · rcases hc with ⟨hlt, _⟩ | hs
+      · linarith
+      · exact hs
+    · exact absurd rfl hnb
+  have hsupp₂ : SupportedOnMat ρ₂.m ((1 : Matrix A₂ A₂ ℂ) ⊗ₖ σ₂.m) := by
+    have hnb : condRenyiExt α ρ₂.m σ₂.m ≠ ⊥ := ne_of_gt (lt_of_le_of_lt bot_le hσ₂)
+    unfold condRenyiExt at hnb
+    split_ifs at hnb with hc
+    · rcases hc with ⟨hlt, _⟩ | hs
+      · linarith
+      · exact hs
+    · exact absurd rfl hnb
+  have hval₁ : r₁ - ε / 2 < sandwichedRenyiCond α ρ₁.m σ₁.m := by
+    unfold condRenyiExt at hσ₁
+    rw [if_pos (Or.inr hsupp₁), EReal.coe_lt_coe_iff] at hσ₁
+    exact hσ₁
+  have hval₂ : r₂ - ε / 2 < sandwichedRenyiCond α ρ₂.m σ₂.m := by
+    unfold condRenyiExt at hσ₂
+    rw [if_pos (Or.inr hsupp₂), EReal.coe_lt_coe_iff] at hσ₂
+    exact hσ₂
+  have hsupp₁₂ := supportedOnMat_bipartiteTensor hsupp₁ hsupp₂
+  have hadd := sandwichedRenyiCond_bipartiteTensor hα0 ρ₁ ρ₂ σ₁ σ₂ hsupp₁ hsupp₂
+  refine le_trans ?_ (le_iSup (fun ω : MState (E₁ × E₂) => condRenyiExt α (bipartiteTensor ρ₁ ρ₂).m ω.m)
+    (mstateKronecker σ₁ σ₂))
+  change ((r₁ + r₂ - ε : ℝ) : EReal) ≤ condRenyiExt α (bipartiteTensor ρ₁ ρ₂).m (σ₁.m ⊗ₖ σ₂.m)
+  unfold condRenyiExt
+  rw [if_pos (Or.inr hsupp₁₂), EReal.coe_le_coe_iff]
+  change r₁ + r₂ - ε ≤ sandwichedRenyiCond α (bipartiteTensor ρ₁ ρ₂).m (mstateKronecker σ₁ σ₂).m
+  rw [hadd]
+  linarith
+
+private theorem condRenyiOptExt_zero_pow {A E : Type} [Fintype A] [DecidableEq A]
+    [Fintype E] [DecidableEq E] {α : ℝ} (ρ : MState (A × E)) :
+    (0 : EReal) ≤ condRenyiOptExt α (bipartiteTensorPow ρ 0).m := by
+  let σ₀ : MState PUnit := MState.uniform
+  have hσ₀_eq : σ₀.m = (1 : Matrix PUnit PUnit ℂ) := by
+    ext ⟨⟩ ⟨⟩
+    simp [σ₀, MState.m, MState.uniform, MState.ofClassical, HermitianMat.diagonal_mat,
+      ProbDistribution.uniform_def]
+  have hρ₀_eq : (bipartiteTensorPow ρ 0).m = (1 : Matrix (PUnit × PUnit) (PUnit × PUnit) ℂ) := by
+    ext ⟨⟨⟩, ⟨⟩⟩ ⟨⟨⟩, ⟨⟩⟩
+    simp [bipartiteTensorPow, MState.m, MState.uniform, MState.ofClassical, HermitianMat.diagonal_mat,
+      ProbDistribution.uniform_def]
+  have hsupp : SupportedOnMat (bipartiteTensorPow ρ 0).m ((1 : Matrix PUnit PUnit ℂ) ⊗ₖ σ₀.m) := by
+    intro v _
+    refine ⟨v, ?_⟩
+    rw [Matrix.mulVecLin_apply, hσ₀_eq]
+    have h11 : (1 : Matrix PUnit PUnit ℂ) ⊗ₖ (1 : Matrix PUnit PUnit ℂ) =
+        (1 : Matrix (PUnit × PUnit) (PUnit × PUnit) ℂ) := Matrix.one_kronecker_one
+    rw [h11, Matrix.one_mulVec]
+  have hgp : genPowMat ((1 - α) / (2 * α)) σ₀.m = (1 : Matrix PUnit PUnit ℂ) := by
+    unfold genPowMat
+    rw [dif_pos σ₀.Hermitian]
+    unfold genPowHerm
+    have hdiag1 : mkHerm σ₀.m σ₀.Hermitian = HermitianMat.diagonal ℂ (fun _ : PUnit => (1 : ℝ)) := by
+      apply HermitianMat.ext
+      change σ₀.m = (HermitianMat.diagonal ℂ (fun _ : PUnit => (1 : ℝ))).mat
+      rw [hσ₀_eq]
+      ext ⟨⟩ ⟨⟩
+      simp [HermitianMat.diagonal_mat]
+    rw [hdiag1, HermitianMat.cfc_diagonal]
+    ext ⟨⟩ ⟨⟩
+    simp [HermitianMat.diagonal_mat]
+  have hsand : sandwichedOpMat α σ₀.m (bipartiteTensorPow ρ 0).m =
+      (1 : Matrix (PUnit × PUnit) (PUnit × PUnit) ℂ) := by
+    unfold sandwichedOpMat
+    rw [hgp, hρ₀_eq]
+    have h11 : (1 : Matrix PUnit PUnit ℂ) ⊗ₖ (1 : Matrix PUnit PUnit ℂ) =
+        (1 : Matrix (PUnit × PUnit) (PUnit × PUnit) ℂ) := Matrix.one_kronecker_one
+    rw [h11, Matrix.one_mul, Matrix.mul_one]
+  have htr : traceRpowMat α (sandwichedOpMat α σ₀.m (bipartiteTensorPow ρ 0).m) = 1 := by
+    rw [hsand]
+    have hH1 : (1 : Matrix (PUnit × PUnit) (PUnit × PUnit) ℂ).IsHermitian := Matrix.isHermitian_one
+    unfold traceRpowMat
+    rw [dif_pos hH1]
+    have hdiag1 : mkHerm (1 : Matrix (PUnit × PUnit) (PUnit × PUnit) ℂ) hH1 =
+        HermitianMat.diagonal ℂ (fun _ : PUnit × PUnit => (1 : ℝ)) := by
+      apply HermitianMat.ext
+      ext ⟨⟨⟩, ⟨⟩⟩ ⟨⟨⟩, ⟨⟩⟩
+      simp [mkHerm, HermitianMat.diagonal_mat]
+    rw [hdiag1, HermitianMat.cfc_diagonal, HermitianMat.trace_diagonal]
+    simp
+  have hval : sandwichedRenyiCond α (bipartiteTensorPow ρ 0).m σ₀.m = 0 := by
+    unfold sandwichedRenyiCond
+    rw [htr, Real.logb_one, mul_zero]
+  refine le_trans ?_ (le_iSup (fun ω : MState PUnit => condRenyiExt α (bipartiteTensorPow ρ 0).m ω.m) σ₀)
+  unfold condRenyiExt
+  rw [if_pos (Or.inr hsupp), hval]
+  exact le_rfl
+
+theorem condRenyiOptExt_bipartiteTensorPow_ge {A E : Type} [Fintype A] [DecidableEq A]
+    [Fintype E] [DecidableEq E] {α : ℝ} (hα1 : 1 < α)
+    (ρ : MState (A × E)) {r : ℝ} (h : (r : EReal) ≤ condRenyiOptExt α ρ.m) :
+    ∀ n : ℕ, (((n : ℝ) * r : ℝ) : EReal) ≤ condRenyiOptExt α (bipartiteTensorPow ρ n).m
+  | 0 => by
+      simpa using condRenyiOptExt_zero_pow ρ
+  | n + 1 => by
+      have ih := condRenyiOptExt_bipartiteTensorPow_ge hα1 ρ h n
+      have hstep := condRenyiOptExt_bipartiteTensor_ge hα1 ρ (bipartiteTensorPow ρ n) h ih
+      have heq : r + (n : ℝ) * r = ((n + 1 : ℕ) : ℝ) * r := by push_cast; ring
+      rwa [heq] at hstep
+
+theorem traceRpowMat_mono_of_posSemidef_sub {d : Type*} [Fintype d] [DecidableEq d]
+    {α : ℝ} (hα1 : 1 < α) {X Y : Matrix d d ℂ}
+    (hX : X.PosSemidef) (hY : Y.PosSemidef) (hXY : (Y - X).PosSemidef) :
+    traceRpowMat α X ≤ traceRpowMat α Y := by
+  have hα0 : 0 < α := zero_lt_one.trans hα1
+  have hαm1 : 0 < α - 1 := sub_pos.mpr hα1
+  let HX : HermitianMat d ℂ := mkHerm X hX.isHermitian
+  let HY : HermitianMat d ℂ := mkHerm Y hY.isHermitian
+  let Z : HermitianMat d ℂ := HX.cfc (fun x : ℝ => x ^ (α - 1))
+  have hZ_nn : 0 ≤ Z :=
+    HermitianMat.cfc_nonneg_of_nonneg HX _ fun i => Real.rpow_nonneg (hX.eigenvalues_nonneg i) _
+  have hZ_psd : Z.mat.PosSemidef := HermitianMat.zero_le_iff.mp hZ_nn
+  have hTX_eq : traceRpowMat α X = ∑ i : d, HX.H.eigenvalues i ^ α := by
+    unfold traceRpowMat
+    rw [dif_pos hX.isHermitian]
+    exact HermitianMat.trace_cfc_eq HX (fun x : ℝ => x ^ α)
+  have hTY_eq : traceRpowMat α Y = ∑ i : d, HY.H.eigenvalues i ^ α := by
+    unfold traceRpowMat
+    rw [dif_pos hY.isHermitian]
+    exact HermitianMat.trace_cfc_eq HY (fun x : ℝ => x ^ α)
+  have hTX_nn : 0 ≤ traceRpowMat α X := by
+    rw [hTX_eq]
+    exact Finset.sum_nonneg fun i _ => Real.rpow_nonneg (hX.eigenvalues_nonneg i) α
+  have hTY_nn : 0 ≤ traceRpowMat α Y := by
+    rw [hTY_eq]
+    exact Finset.sum_nonneg fun i _ => Real.rpow_nonneg (hY.eigenvalues_nonneg i) α
+  by_cases hTX0 : traceRpowMat α X = 0
+  · linarith
+  have hTX_pos : 0 < traceRpowMat α X := lt_of_le_of_ne hTX_nn (Ne.symm hTX0)
+  have hinner_X : ⟪Z, HX⟫ = traceRpowMat α X := by
+    rw [HermitianMat.inner_eq_re_trace]
+    have hcomm : (Z.mat * HX.mat).trace.re = (HX.mat * Z.mat).trace.re := by
+      rw [Matrix.trace_mul_comm]
+    rw [hcomm, HermitianMat.trace_mul_cfc HX (fun x : ℝ => x ^ (α - 1)), hTX_eq]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    have hev : 0 ≤ HX.H.eigenvalues i := hX.eigenvalues_nonneg i
+    by_cases hz : HX.H.eigenvalues i = 0
+    · rw [hz, zero_mul, Real.zero_rpow hα0.ne']
+    · have hpos : 0 < HX.H.eigenvalues i := lt_of_le_of_ne hev (Ne.symm hz)
+      conv_lhs => arg 1; rw [← Real.rpow_one (HX.H.eigenvalues i)]
+      rw [← Real.rpow_add hpos]
+      congr 1; ring
+  have hle_mat : HX ≤ HY := by
+    rw [HermitianMat.le_iff]
+    exact hXY
+  have hle_inner : traceRpowMat α X ≤ ⟪Z, HY⟫ := by
+    rw [← hinner_X]
+    exact HermitianMat.inner_mono hZ_nn hle_mat
+  have hZ_herm : Z.matᴴ = Z.mat := Z.H.eq
+  have hinner_Y_le : ⟪Z, HY⟫ ≤ ‖(Z.matᴴ * Y).trace‖ := by
+    rw [HermitianMat.inner_eq_re_trace]
+    change (Z.mat * Y).trace.re ≤ ‖(Z.matᴴ * Y).trace‖
+    rw [hZ_herm]
+    exact Complex.re_le_norm _
+  let q : ℝ := α / (α - 1)
+  have hq1 : 1 < q := by
+    dsimp only [q]
+    rw [one_lt_div hαm1]
+    linarith
+  have hpq : 1 / α + 1 / q = 1 := by
+    dsimp only [q]
+    field_simp [hα0.ne', hαm1.ne']
+    ring
+  have hholder := norm_trace_conjTranspose_mul_le_holder (X := Y) (Y := Z.mat) hα1 hq1 hpq
+  have hsnY : schattenNorm α Y = traceRpowMat α Y ^ (1 / α) := by
+    rw [schattenNorm_posSemidef_eq hY (p := α)]
+    unfold traceRpowMat
+    rw [dif_pos hY.isHermitian]
+  have hsnZ : schattenNorm q Z.mat = traceRpowMat α X ^ ((α - 1) / α) := by
+    rw [schattenNorm_posSemidef_eq hZ_psd (p := q)]
+    have hcomp : (mkHerm Z.mat hZ_psd.isHermitian).cfc (fun x : ℝ => x ^ q) =
+        HX.cfc (fun x : ℝ => x ^ α) := by
+      have hmk : mkHerm Z.mat hZ_psd.isHermitian = Z := rfl
+      rw [hmk, HermitianMat.cfc_comp]
+      refine HermitianMat.cfc_congr_of_nonneg HX _ _ (HermitianMat.zero_le_iff.mpr hX) fun x hx => ?_
+      change (x ^ (α - 1)) ^ q = x ^ α
+      rw [← Real.rpow_mul hx]
+      congr 1
+      dsimp only [q]
+      field_simp [hαm1.ne']
+    have hinvq : 1 / q = (α - 1) / α := by
+      dsimp only [q]; field_simp [hα0.ne', hαm1.ne']
+    rw [hcomp, hinvq]
+    unfold traceRpowMat
+    rw [dif_pos hX.isHermitian]
+  have hcomb : traceRpowMat α X ≤ traceRpowMat α Y ^ (1 / α) * traceRpowMat α X ^ ((α - 1) / α) := by
+    calc traceRpowMat α X
+      _ ≤ ⟪Z, HY⟫ := hle_inner
+      _ ≤ ‖(Z.matᴴ * Y).trace‖ := hinner_Y_le
+      _ ≤ schattenNorm α Y * schattenNorm q Z.mat := hholder
+      _ = traceRpowMat α Y ^ (1 / α) * traceRpowMat α X ^ ((α - 1) / α) := by rw [hsnY, hsnZ]
+  have hsplit : traceRpowMat α X = traceRpowMat α X ^ (1 / α) * traceRpowMat α X ^ ((α - 1) / α) := by
+    rw [← Real.rpow_add hTX_pos]
+    have h1 : 1 / α + (α - 1) / α = 1 := by field_simp [hα0.ne']; ring
+    rw [h1, Real.rpow_one]
+  have hfac_pos : 0 < traceRpowMat α X ^ ((α - 1) / α) := Real.rpow_pos_of_pos hTX_pos _
+  have hroot_le : traceRpowMat α X ^ (1 / α) ≤ traceRpowMat α Y ^ (1 / α) :=
+    le_of_mul_le_mul_right (hsplit.symm.le.trans hcomb) hfac_pos
+  have hpow := Real.rpow_le_rpow (Real.rpow_nonneg hTX_nn _) hroot_le hα0.le
+  rw [← Real.rpow_mul hTX_nn, ← Real.rpow_mul hTY_nn, one_div_mul_cancel hα0.ne',
+    Real.rpow_one, Real.rpow_one] at hpow
+  exact hpow
+
+private theorem psd_mulVec_eq_zero_of_quad_zero {d : Type*} [Fintype d] [DecidableEq d]
+    {M : Matrix d d ℂ} (hM : M.PosSemidef) {v : d → ℂ} (hv : star v ⬝ᵥ M.mulVec v = 0) :
+    M.mulVec v = 0 := by
+  let H : HermitianMat d ℂ := mkHerm M hM.isHermitian
+  let S : Matrix d d ℂ := (H.cfc Real.sqrt).mat
+  have hS_herm : S.IsHermitian := (H.cfc Real.sqrt).H
+  have hS_sq : Sᴴ * S = M := by
+    rw [hS_herm.eq]
+    have hmul : S * S = (H.cfc (fun x => Real.sqrt x * Real.sqrt x)).mat := by
+      exact (HermitianMat.mat_cfc_mul_apply H Real.sqrt Real.sqrt).symm
+    rw [hmul]
+    have hcongr : H.cfc (fun x => Real.sqrt x * Real.sqrt x) = H.cfc id :=
+      HermitianMat.cfc_congr_of_nonneg H _ _ (HermitianMat.zero_le_iff.mpr hM) fun x hx =>
+        Real.mul_self_sqrt hx
+    rw [hcongr, HermitianMat.cfc_id]; rfl
+  have hnorm0 : ∑ i : d, ‖S.mulVec v i‖ ^ 2 = 0 := by
+    have hquad : star v ⬝ᵥ M.mulVec v = ∑ i : d, star (S.mulVec v i) * S.mulVec v i := by
+      rw [← hS_sq, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, Matrix.vecMul_conjTranspose,
+        star_star]
+      rfl
+    rw [hquad] at hv
+    have hre := congrArg Complex.re hv
+    rw [Complex.re_sum, Complex.zero_re] at hre
+    rw [← hre]
+    exact Finset.sum_congr rfl fun i _ => (re_star_mul_self (S.mulVec v i)).symm
+  have hSv0 : S.mulVec v = 0 := by
+    ext i
+    have hi := (Finset.sum_eq_zero_iff_of_nonneg fun k _ => sq_nonneg ‖S.mulVec v k‖).mp
+      hnorm0 i (Finset.mem_univ i)
+    exact norm_eq_zero.mp (sq_eq_zero_iff.mp hi)
+  rw [← hS_sq, ← Matrix.mulVec_mulVec, hSv0, Matrix.mulVec_zero]
+
+private theorem supportedOnMat_of_smul_le {A E : Type*} [Fintype A] [DecidableEq A]
+    [Fintype E] [DecidableEq E] {q : ℝ} (hq : 0 < q)
+    {ρ_cond ρ_tot : Matrix (A × E) (A × E) ℂ} {σ : Matrix E E ℂ}
+    (hcond : ρ_cond.PosSemidef) (htot : ρ_tot.PosSemidef) (hσ : σ.PosSemidef)
+    (hle : (ρ_tot - (q : ℂ) • ρ_cond).PosSemidef)
+    (hsupp : SupportedOnMat ρ_tot ((1 : Matrix A A ℂ) ⊗ₖ σ)) :
+    SupportedOnMat ρ_cond ((1 : Matrix A A ℂ) ⊗ₖ σ) := by
+  let P : Matrix (A × E) (A × E) ℂ := (1 : Matrix A A ℂ) ⊗ₖ genPowMat 0 σ
+  have hP_herm : P.IsHermitian := by
+    rw [Matrix.IsHermitian, Matrix.conjTranspose_kronecker, Matrix.conjTranspose_one,
+      (genPowMat_isHermitian 0 σ).eq]
+  have hP_idem : P * P = P := by
+    change ((1 : Matrix A A ℂ) ⊗ₖ genPowMat 0 σ) * ((1 : Matrix A A ℂ) ⊗ₖ genPowMat 0 σ) = _
+    rw [← Matrix.mul_kronecker_mul, Matrix.one_mul]
+    have h00 : genPowMat 0 σ * genPowMat 0 σ = genPowMat 0 σ := by
+      have := genPowMat_mul_inv_eq_proj (s := 0) hσ
+      simpa using this
+    rw [h00]
+  have hP_tot := supportedOnMat_proj_mul htot.isHermitian hσ hsupp
+  have hQ_cond : (1 - P) * ρ_cond = 0 := by
+    have hcond_Q : ρ_cond * (1 - P) = 0 := by
+      apply Matrix.ext_of_mulVec_single
+      intro j
+      let w : A × E → ℂ := (1 - P).mulVec (Pi.single j 1)
+      have hPw : P.mulVec w = 0 := by
+        dsimp only [w]
+        rw [Matrix.mulVec_mulVec, Matrix.mul_sub, Matrix.mul_one, hP_idem, sub_self, Matrix.zero_mulVec]
+      have htot_w : ρ_tot.mulVec w = 0 := by
+        rw [← hP_tot.2, ← Matrix.mulVec_mulVec, hPw, Matrix.mulVec_zero]
+      have hquad_tot : star w ⬝ᵥ ρ_tot.mulVec w = 0 := by rw [htot_w, dotProduct_zero]
+      have hquad_diff : 0 ≤ star w ⬝ᵥ (ρ_tot - (q : ℂ) • ρ_cond).mulVec w :=
+        (Matrix.posSemidef_iff_dotProduct_mulVec.mp hle).2 w
+      have hquad_cond_nn : 0 ≤ star w ⬝ᵥ ρ_cond.mulVec w :=
+        (Matrix.posSemidef_iff_dotProduct_mulVec.mp hcond).2 w
+      have hdiff_eq : star w ⬝ᵥ (ρ_tot - (q : ℂ) • ρ_cond).mulVec w =
+          -((q : ℂ) * (star w ⬝ᵥ ρ_cond.mulVec w)) := by
+        rw [Matrix.sub_mulVec, Matrix.smul_mulVec, dotProduct_sub, dotProduct_smul, hquad_tot,
+          zero_sub, smul_eq_mul]
+      rw [hdiff_eq] at hquad_diff
+      have hre_le : -(q * (star w ⬝ᵥ ρ_cond.mulVec w).re) ≥ 0 := by
+        have hre_ge : 0 ≤ (-((q : ℂ) * (star w ⬝ᵥ ρ_cond.mulVec w))).re :=
+          (Complex.le_def.mp hquad_diff).1
+        simpa using hre_ge
+      have hcond_re_nn : 0 ≤ (star w ⬝ᵥ ρ_cond.mulVec w).re := (Complex.le_def.mp hquad_cond_nn).1
+      have hcond_im : (star w ⬝ᵥ ρ_cond.mulVec w).im = 0 := (Complex.le_def.mp hquad_cond_nn).2.symm
+      have hcond_re0 : (star w ⬝ᵥ ρ_cond.mulVec w).re = 0 := by nlinarith
+      have hquad_cond0 : star w ⬝ᵥ ρ_cond.mulVec w = 0 := Complex.ext hcond_re0 hcond_im
+      change (ρ_cond * (1 - P)).mulVec (Pi.single j 1) = (0 : Matrix _ _ ℂ).mulVec (Pi.single j 1)
+      rw [Matrix.zero_mulVec, ← Matrix.mulVec_mulVec]
+      exact psd_mulVec_eq_zero_of_quad_zero hcond hquad_cond0
+    have hconj := congrArg Matrix.conjTranspose hcond_Q
+    rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_sub, Matrix.conjTranspose_one,
+      hP_herm.eq, hcond.isHermitian.eq, Matrix.conjTranspose_zero] at hconj
+    exact hconj
+  have hP_cond : P * ρ_cond = ρ_cond := by
+    have h1 : ρ_cond - P * ρ_cond = 0 := by
+      have hsub : (1 - P) * ρ_cond = ρ_cond - P * ρ_cond := by
+        rw [Matrix.sub_mul, Matrix.one_mul]
+      rw [← hsub]
+      exact hQ_cond
+    exact (sub_eq_zero.mp h1).symm
+  have hσ_factor : σ * genPowMat (-1) σ = genPowMat 0 σ := by
+    have h1 : genPowMat 1 σ = σ := by
+      unfold genPowMat
+      rw [dif_pos hσ.isHermitian]
+      unfold genPowHerm
+      have hcongr : (mkHerm σ hσ.isHermitian).cfc (fun x : ℝ => if x = 0 then 0 else x ^ (1 : ℝ)) =
+          (mkHerm σ hσ.isHermitian).cfc id :=
+        HermitianMat.cfc_congr_of_nonneg (mkHerm σ hσ.isHermitian) _ _
+          (HermitianMat.zero_le_iff.mpr hσ) fun x _ => by
+            by_cases hx : x = 0 <;> simp [hx]
+      rw [hcongr, HermitianMat.cfc_id]; rfl
+    conv_lhs => arg 1; rw [← h1]
+    exact genPowMat_mul_inv_eq_proj hσ 1
+  intro y hy
+  rcases hy with ⟨x, rfl⟩
+  rw [Matrix.mulVecLin_apply, ← hP_cond]
+  refine ⟨(((1 : Matrix A A ℂ) ⊗ₖ genPowMat (-1) σ) * ρ_cond).mulVec x, ?_⟩
+  rw [Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, ← Matrix.mul_assoc,
+    ← Matrix.mul_kronecker_mul, Matrix.one_mul, hσ_factor]
+
+theorem condRenyiOptExt_substate_ge {A E : Type*} [Fintype A] [DecidableEq A]
+    [Fintype E] [DecidableEq E] {α q : ℝ} (hα1 : 1 < α) (hq : 0 < q)
+    (ρ_cond ρ_tot : MState (A × E))
+    (hle : (ρ_tot.m - (q : ℂ) • ρ_cond.m).PosSemidef)
+    {r : ℝ} (h : (r : EReal) ≤ condRenyiOptExt α ρ_tot.m) :
+    ((r - α / (α - 1) * Real.logb 2 (1 / q) : ℝ) : EReal) ≤ condRenyiOptExt α ρ_cond.m := by
+  have hα0 : 0 < α := zero_lt_one.trans hα1
+  have hαm1 : 0 < α - 1 := sub_pos.mpr hα1
+  apply ereal_coe_le_of_forall_sub_pos
+  intro ε hε
+  have hlt : ((r - ε : ℝ) : EReal) < condRenyiOptExt α ρ_tot.m :=
+    lt_of_lt_of_le (EReal.coe_lt_coe_iff.mpr (by linarith)) h
+  obtain ⟨σ, hσ⟩ := lt_iSup_iff.mp hlt
+  have hsupp_tot : SupportedOnMat ρ_tot.m ((1 : Matrix A A ℂ) ⊗ₖ σ.m) := by
+    have hnb : condRenyiExt α ρ_tot.m σ.m ≠ ⊥ := ne_of_gt (lt_of_le_of_lt bot_le hσ)
+    unfold condRenyiExt at hnb
+    split_ifs at hnb with hc
+    · rcases hc with ⟨hlt1, _⟩ | hs
+      · linarith
+      · exact hs
+    · exact absurd rfl hnb
+  have hval_tot : r - ε < sandwichedRenyiCond α ρ_tot.m σ.m := by
+    unfold condRenyiExt at hσ
+    rw [if_pos (Or.inr hsupp_tot), EReal.coe_lt_coe_iff] at hσ
+    exact hσ
+  have hsupp_cond : SupportedOnMat ρ_cond.m ((1 : Matrix A A ℂ) ⊗ₖ σ.m) :=
+    supportedOnMat_of_smul_le hq ρ_cond.psd ρ_tot.psd σ.psd hle hsupp_tot
+  let Yc := sandwichedOpMat α σ.m ρ_cond.m
+  let Yt := sandwichedOpMat α σ.m ρ_tot.m
+  have hYc_psd : Yc.PosSemidef := sandwichedOpMat_posSemidef α σ.m ρ_cond.psd
+  have hYt_psd : Yt.PosSemidef := sandwichedOpMat_posSemidef α σ.m ρ_tot.psd
+  have hqYc_psd : ((q : ℂ) • Yc).PosSemidef := by
+    rw [← real_smul_mat]
+    exact hYc_psd.smul hq.le
+  have hsub_sand : (Yt - (q : ℂ) • Yc).PosSemidef := by
+    have heq : Yt - (q : ℂ) • Yc = sandwichedOpMat α σ.m (ρ_tot.m - (q : ℂ) • ρ_cond.m) := by
+      simp only [Yt, Yc, sandwichedOpMat, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul]
+    rw [heq]
+    exact sandwichedOpMat_posSemidef α σ.m hle
+  have hmono := traceRpowMat_mono_of_posSemidef_sub hα1 hqYc_psd hYt_psd hsub_sand
+  have hscale_tr : traceRpowMat α ((q : ℂ) • Yc) = q ^ α * traceRpowMat α Yc := by
+    have hsn1 : traceRpowMat α ((q : ℂ) • Yc) = schattenNorm α ((q : ℂ) • Yc) ^ α := by
+      unfold traceRpowMat
+      rw [dif_pos hqYc_psd.isHermitian]
+      have hsn := schattenNorm_posSemidef_eq hqYc_psd (p := α)
+      have hnn : 0 ≤ ((mkHerm ((q : ℂ) • Yc) hqYc_psd.isHermitian).cfc (fun x => x ^ α)).trace := by
+        rw [HermitianMat.trace_cfc_eq]
+        exact Finset.sum_nonneg fun i _ => Real.rpow_nonneg (hqYc_psd.eigenvalues_nonneg i) α
+      rw [hsn, ← Real.rpow_mul hnn, one_div_mul_cancel hα0.ne', Real.rpow_one]
+    have hsn2 : traceRpowMat α Yc = schattenNorm α Yc ^ α := by
+      unfold traceRpowMat
+      rw [dif_pos hYc_psd.isHermitian]
+      have hsn := schattenNorm_posSemidef_eq hYc_psd (p := α)
+      have hnn : 0 ≤ ((mkHerm Yc hYc_psd.isHermitian).cfc (fun x => x ^ α)).trace := by
+        rw [HermitianMat.trace_cfc_eq]
+        exact Finset.sum_nonneg fun i _ => Real.rpow_nonneg (hYc_psd.eigenvalues_nonneg i) α
+      rw [hsn, ← Real.rpow_mul hnn, one_div_mul_cancel hα0.ne', Real.rpow_one]
+    rw [hsn1, hsn2, schattenNorm_smul hα0, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hq,
+      Real.mul_rpow hq.le (schattenNorm_nonneg Yc)]
+  rw [hscale_tr] at hmono
+  have hpos_c : 0 < traceRpowMat α Yc := traceRpowMat_sandwichedOpMat_pos hα0 ρ_cond σ.psd hsupp_cond
+  have hpos_t : 0 < traceRpowMat α Yt := traceRpowMat_sandwichedOpMat_pos hα0 ρ_tot σ.psd hsupp_tot
+  have hlog_le : Real.logb 2 (q ^ α * traceRpowMat α Yc) ≤ Real.logb 2 (traceRpowMat α Yt) :=
+    Real.logb_le_logb_of_le (by norm_num) (mul_pos (Real.rpow_pos_of_pos hq α) hpos_c) hmono
+  rw [Real.logb_mul (Real.rpow_pos_of_pos hq α).ne' hpos_c.ne',
+    Real.logb_rpow_eq_mul_logb_of_pos hq] at hlog_le
+  have hdiv_neg : 1 / (1 - α) < 0 := div_neg_of_pos_of_neg zero_lt_one (by linarith)
+  have hmul_ge := mul_le_mul_of_nonpos_left hlog_le hdiv_neg.le
+  have hlog_inv : Real.logb 2 (1 / q) = -Real.logb 2 q := by
+    rw [one_div, Real.logb_inv]
+  have hcond_ge : sandwichedRenyiCond α ρ_tot.m σ.m - α / (α - 1) * Real.logb 2 (1 / q) ≤
+      sandwichedRenyiCond α ρ_cond.m σ.m := by
+    unfold sandwichedRenyiCond
+    change (1 / (1 - α)) * Real.logb 2 (traceRpowMat α Yt) - α / (α - 1) * Real.logb 2 (1 / q) ≤
+      (1 / (1 - α)) * Real.logb 2 (traceRpowMat α Yc)
+    rw [hlog_inv]
+    have hcoeff : (1 / (1 - α)) * (α * Real.logb 2 q) = -(α / (α - 1)) * Real.logb 2 q := by
+      have h1mα : 1 - α ≠ 0 := by linarith
+      field_simp [h1mα, hαm1.ne']; ring
+    linarith [hmul_ge, hcoeff]
+  refine le_trans ?_ (le_iSup (fun ω : MState E => condRenyiExt α ρ_cond.m ω.m) σ)
+  unfold condRenyiExt
+  rw [if_pos (Or.inr hsupp_cond), EReal.coe_le_coe_iff]
+  linarith
+
+theorem condRenyiOptExt_iid_conditioned_chain_rule {A E : Type}
+    [Fintype A] [DecidableEq A] [Fintype E] [DecidableEq E]
+    (ρ₁ : MState (A × E)) (n : ℕ)
+    (ρ_cond : MState (PowIdx A n × PowIdx E n))
+    (q f V : ℝ) (hq0 : 0 < q)
+    (hle : ((bipartiteTensorPow ρ₁ n).m - (q : ℂ) • ρ_cond.m).PosSemidef)
+    (h_single : ∀ α : ℝ, 1 < α → α ≤ 2 →
+      ((f - ((α - 1) / 4) * V ^ 2 : ℝ) : EReal) ≤ condRenyiOptExt α ρ₁.m) :
+    ∀ α : ℝ, 1 < α → α ≤ 2 →
+      ((n * f - n * ((α - 1) / 4) * V ^ 2 - α / (α - 1) * Real.logb 2 (1 / q) : ℝ) : EReal) ≤
+        condRenyiOptExt α ρ_cond.m := by
+  intro α hα1 hα2
+  have hpow := condRenyiOptExt_bipartiteTensorPow_ge hα1 ρ₁ (h_single α hα1 hα2) n
+  have hsub := condRenyiOptExt_substate_ge hα1 hq0 ρ_cond (bipartiteTensorPow ρ₁ n) hle hpow
+  have heq : (n : ℝ) * (f - ((α - 1) / 4) * V ^ 2) - α / (α - 1) * Real.logb 2 (1 / q) =
+      (n : ℝ) * f - (n : ℝ) * ((α - 1) / 4) * V ^ 2 - α / (α - 1) * Real.logb 2 (1 / q) := by ring
+  rwa [heq] at hsub
+
+theorem dupuis_renyi_error_exponent_iid {A E C : Type}
+    [Fintype A] [DecidableEq A] [Fintype E] [DecidableEq E] [Fintype C] [DecidableEq C]
+    {H : Type*} (p : PMF H) (n m : ℕ)
+    (hash : H → PowIdx A n → C) (R : ℝ)
+    (hC : Fintype.card C = 2 ^ m) (hm : (m : ℝ) = n * R)
+    (hrand : IsRandomizingCQFamily (PowIdx E n) p hash 1)
+    (ρ₁ : MState (A × E))
+    (ρ_cond : MState (PowIdx A n × PowIdx E n)) (hcq : IsCQMat ρ_cond.m)
+    (q f V : ℝ) (hq0 : 0 < q)
+    (hle : ((bipartiteTensorPow ρ₁ n).m - (q : ℂ) • ρ_cond.m).PosSemidef)
+    (h_single : ∀ α : ℝ, 1 < α → α ≤ 2 →
+      ((f - ((α - 1) / 4) * V ^ 2 : ℝ) : EReal) ≤ condRenyiOptExt α ρ₁.m)
+    (hfR : 0 < f - R) (hfRV : f - R ≤ V ^ 2 / 2) :
+    ENNReal.ofReal q *
+        ∑' h, p h * ENNReal.ofReal (schattenNorm 1
+          (tensorIdMap (hashChannelMap (hash h)) ρ_cond.m -
+            ((((2 : ℂ) ^ m)⁻¹ • (1 : Matrix C C ℂ)) ⊗ₖ ρ_cond.m.traceLeft))) ≤
+      ENNReal.ofReal (2 * (2 : ℝ) ^ (-(n * ((1 / 2) * ((f - R) / V) ^ 2)))) :=
+  dupuis_renyi_error_exponent p hash n m R hC hm hrand ρ_cond hcq q f V hq0
+    (condRenyiOptExt_iid_conditioned_chain_rule ρ₁ n ρ_cond q f V hq0 hle h_single)
+    hfR hfRV
+
+theorem dupuis_renyi_error_exponent_iid_unconditioned {A E C : Type}
+    [Fintype A] [DecidableEq A] [Fintype E] [DecidableEq E] [Fintype C] [DecidableEq C]
+    {H : Type*} (p : PMF H) (n m : ℕ)
+    (hash : H → PowIdx A n → C) (R : ℝ)
+    (hC : Fintype.card C = 2 ^ m) (hm : (m : ℝ) = n * R)
+    (hrand : IsRandomizingCQFamily (PowIdx E n) p hash 1)
+    (ρ₁ : MState (A × E)) (hcq₁ : IsCQMat ρ₁.m)
+    (f V : ℝ)
+    (h_single : ∀ α : ℝ, 1 < α → α ≤ 2 →
+      ((f - ((α - 1) / 4) * V ^ 2 : ℝ) : EReal) ≤ condRenyiOptExt α ρ₁.m)
+    (hfR : 0 < f - R) (hfRV : f - R ≤ V ^ 2 / 2) :
+    ∑' h, p h * ENNReal.ofReal (schattenNorm 1
+        (tensorIdMap (hashChannelMap (hash h)) (bipartiteTensorPow ρ₁ n).m -
+          ((((2 : ℂ) ^ m)⁻¹ • (1 : Matrix C C ℂ)) ⊗ₖ (bipartiteTensorPow ρ₁ n).m.traceLeft))) ≤
+      ENNReal.ofReal (2 * (2 : ℝ) ^ (-(n * ((1 / 2) * ((f - R) / V) ^ 2)))) := by
+  have hle : ((bipartiteTensorPow ρ₁ n).m - ((1 : ℝ) : ℂ) • (bipartiteTensorPow ρ₁ n).m).PosSemidef := by
+    simp [Matrix.PosSemidef.zero]
+  have hmain := dupuis_renyi_error_exponent_iid p n m hash R hC hm hrand ρ₁
+    (bipartiteTensorPow ρ₁ n) (isCQMat_bipartiteTensorPow hcq₁ n) 1 f V zero_lt_one hle h_single hfR hfRV
+  simpa using hmain
+
+theorem uniformBitProduct_condRenyiOptExt_ge_one (α : ℝ) (hα1 : 1 < α) :
+    (1 : EReal) ≤ condRenyiOptExt α (MState.uniform : MState (Fin 2 × Fin 2)).m := by
+  have hα0 : 0 < α := zero_lt_one.trans hα1
+  let ρ : MState (Fin 2 × Fin 2) := MState.uniform
+  let σ : MState (Fin 2) := MState.uniform
+  have hρ_mat : ρ.m = ((4 : ℂ)⁻¹) • (1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) := by
+    ext ⟨a₁, e₁⟩ ⟨a₂, e₂⟩
+    simp only [ρ, MState.m, MState.uniform, MState.ofClassical, HermitianMat.diagonal_mat,
+      Matrix.diagonal_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul,
+      ProbDistribution.uniform_def, Fintype.card_prod, Fintype.card_fin]
+    norm_num
+  have hσ_mat : σ.m = ((2 : ℂ)⁻¹) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
+    ext e₁ e₂
+    simp only [σ, MState.m, MState.uniform, MState.ofClassical, HermitianMat.diagonal_mat,
+      Matrix.diagonal_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul,
+      ProbDistribution.uniform_def, Fintype.card_fin]
+    norm_num
+  have hsupp : SupportedOnMat ρ.m ((1 : Matrix (Fin 2) (Fin 2) ℂ) ⊗ₖ σ.m) := by
+    have hid : (1 : Matrix (Fin 2) (Fin 2) ℂ) ⊗ₖ σ.m =
+        ((2 : ℂ)⁻¹) • (1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) := by
+      rw [hσ_mat, Matrix.kronecker_smul, Matrix.one_kronecker_one]
+    intro v _
+    refine ⟨(2 : ℂ) • v, ?_⟩
+    rw [Matrix.mulVecLin_apply, hid, Matrix.smul_mulVec, Matrix.one_mulVec, smul_smul,
+      inv_mul_cancel₀ (by norm_num : (2 : ℂ) ≠ 0), one_smul]
+  have hgp : genPowMat ((1 - α) / (2 * α)) σ.m =
+      ((((2 : ℝ)⁻¹ ^ ((1 - α) / (2 * α)) : ℝ) : ℂ)) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
+    unfold genPowMat
+    rw [dif_pos σ.Hermitian]
+    unfold genPowHerm
+    have hdiag : mkHerm σ.m σ.Hermitian = HermitianMat.diagonal ℂ (fun _ : Fin 2 => (2 : ℝ)⁻¹) := by
+      apply HermitianMat.ext
+      change σ.m = (HermitianMat.diagonal ℂ (fun _ : Fin 2 => (2 : ℝ)⁻¹)).mat
+      rw [hσ_mat]
+      ext e₁ e₂
+      by_cases h : e₁ = e₂ <;> simp [HermitianMat.diagonal_mat, h]
+    rw [hdiag, HermitianMat.cfc_diagonal]
+    ext e₁ e₂
+    have hne : (2 : ℝ)⁻¹ ≠ 0 := by norm_num
+    by_cases h : e₁ = e₂ <;> simp [HermitianMat.diagonal_mat, h, hne]
+  let c : ℝ := (2 : ℝ)⁻¹ ^ ((1 - α) / (2 * α)) * (4 : ℝ)⁻¹ * (2 : ℝ)⁻¹ ^ ((1 - α) / (2 * α))
+  have hc_val : c = (2 : ℝ) ^ (-(1 + 1 / α)) := by
+    dsimp only [c]
+    have h2 : (2 : ℝ)⁻¹ = (2 : ℝ) ^ (-1 : ℝ) := by norm_num
+    have h4 : (4 : ℝ)⁻¹ = (2 : ℝ) ^ (-2 : ℝ) := by norm_num
+    rw [h2, h4, ← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2),
+      ← Real.rpow_add (by norm_num : (0 : ℝ) < 2),
+      ← Real.rpow_add (by norm_num : (0 : ℝ) < 2)]
+    congr 1
+    field_simp [hα0.ne']; ring
+  have hsand : sandwichedOpMat α σ.m ρ.m =
+      (c : ℂ) • (1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) := by
+    unfold sandwichedOpMat
+    rw [hgp, hρ_mat, Matrix.kronecker_smul, Matrix.one_kronecker_one, Matrix.smul_mul, Matrix.one_mul,
+      Matrix.mul_smul, Matrix.mul_one, smul_smul, smul_smul]
+    congr 1
+    simp only [c, Complex.ofReal_mul, Complex.ofReal_inv, Complex.ofReal_ofNat]
+    ring
+  have htr : traceRpowMat α (sandwichedOpMat α σ.m ρ.m) = (2 : ℝ) ^ (1 - α) := by
+    rw [hsand]
+    have hH : ((c : ℂ) • (1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ)).IsHermitian := by
+      rw [Matrix.IsHermitian, Matrix.conjTranspose_smul, Matrix.conjTranspose_one, Complex.star_def,
+        Complex.conj_ofReal]
+    unfold traceRpowMat
+    rw [dif_pos hH]
+    have hdiag : mkHerm ((c : ℂ) • (1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ)) hH =
+        HermitianMat.diagonal ℂ (fun _ : Fin 2 × Fin 2 => c) := by
+      apply HermitianMat.ext
+      ext p q
+      by_cases h : p = q <;> simp [mkHerm, HermitianMat.diagonal_mat, h]
+    rw [hdiag, HermitianMat.cfc_diagonal, HermitianMat.trace_diagonal]
+    simp only [Function.comp_apply, Finset.sum_const, Finset.card_univ, Fintype.card_prod,
+      Fintype.card_fin, nsmul_eq_mul, Nat.cast_mul, Nat.cast_ofNat, hc_val]
+    have h4 : (2 : ℝ) * 2 = (2 : ℝ) ^ (2 : ℝ) := by norm_num
+    rw [h4, ← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2), ← Real.rpow_add (by norm_num : (0 : ℝ) < 2)]
+    congr 1
+    field_simp [hα0.ne']; ring
+  have hval : sandwichedRenyiCond α ρ.m σ.m = 1 := by
+    unfold sandwichedRenyiCond
+    rw [htr, Real.logb_rpow (by norm_num) (by norm_num)]
+    have h1mα : 1 - α ≠ 0 := by linarith
+    field_simp [h1mα]
+  refine le_trans ?_ (le_iSup (fun ω : MState (Fin 2) => condRenyiExt α ρ.m ω.m) σ)
+  unfold condRenyiExt
+  rw [if_pos (Or.inr hsupp), hval]
+  exact le_rfl
+
+theorem uniformBitProduct_iid_h15_witness (n : ℕ) (V : ℝ) :
+    ∀ α : ℝ, 1 < α → α ≤ 2 →
+      ((n * (1 : ℝ) - n * ((α - 1) / 4) * V ^ 2 - α / (α - 1) * Real.logb 2 (1 / 1) : ℝ) : EReal) ≤
+        condRenyiOptExt α (bipartiteTensorPow (MState.uniform : MState (Fin 2 × Fin 2)) n).m := by
+  have hle : ((bipartiteTensorPow (MState.uniform : MState (Fin 2 × Fin 2)) n).m -
+      ((1 : ℝ) : ℂ) • (bipartiteTensorPow (MState.uniform : MState (Fin 2 × Fin 2)) n).m).PosSemidef := by
+    simp [Matrix.PosSemidef.zero]
+  refine condRenyiOptExt_iid_conditioned_chain_rule (MState.uniform : MState (Fin 2 × Fin 2)) n
+    (bipartiteTensorPow (MState.uniform : MState (Fin 2 × Fin 2)) n) 1 1 V zero_lt_one hle ?_
+  intro α hα1 _
+  have h1 := uniformBitProduct_condRenyiOptExt_ge_one α hα1
+  have hle_r : ((1 - ((α - 1) / 4) * V ^ 2 : ℝ) : EReal) ≤ (1 : EReal) := by
+    rw [← EReal.coe_one, EReal.coe_le_coe_iff]
+    have hnn : 0 ≤ ((α - 1) / 4) * V ^ 2 := mul_nonneg (by linarith) (sq_nonneg V)
+    linarith
+  exact hle_r.trans h1
+
+def powDotBit : (n : ℕ) → PowIdx (Fin 2) n → PowIdx (Fin 2) n → Fin 2
+  | 0, _, _ => 0
+  | n + 1, (k₁, k₂), (a₁, a₂) =>
+      ⟨(k₁.val * a₁.val + (powDotBit n k₂ a₂).val) % 2, Nat.mod_lt _ (by decide)⟩
+
+private theorem powDotBit_collision_card : ∀ (n : ℕ) (a₁ a₂ : PowIdx (Fin 2) n), a₁ ≠ a₂ →
+    (Finset.univ.filter (fun k : PowIdx (Fin 2) n => powDotBit n k a₁ = powDotBit n k a₂)).card * 2 =
+      Fintype.card (PowIdx (Fin 2) n)
+  | 0, a₁, a₂, hne => absurd (Subsingleton.elim a₁ a₂) hne
+  | n + 1, (x₁, r₁), (x₂, r₂), hne => by
+      by_cases hx : x₁ = x₂
+      · subst hx
+        have hr : r₁ ≠ r₂ := fun h => hne (Prod.ext rfl h)
+        have hfilt : Finset.univ.filter
+              (fun k : Fin 2 × PowIdx (Fin 2) n =>
+                powDotBit (n + 1) k (x₁, r₁) = powDotBit (n + 1) k (x₁, r₂)) =
+            (Finset.univ : Finset (Fin 2)) ×ˢ
+              Finset.univ.filter (fun k₂ : PowIdx (Fin 2) n => powDotBit n k₂ r₁ = powDotBit n k₂ r₂) := by
+          ext ⟨k₁, k₂⟩
+          simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_product, powDotBit,
+            Fin.ext_iff]
+          have h1 := (powDotBit n k₂ r₁).isLt
+          have h2 := (powDotBit n k₂ r₂).isLt
+          omega
+        rw [hfilt, Finset.card_product, Finset.card_univ, Fintype.card_fin,
+          Fintype.card_prod, Fintype.card_fin]
+        have ih := powDotBit_collision_card n r₁ r₂ hr
+        omega
+      · have hsum_card : (Finset.univ.filter
+              (fun k : Fin 2 × PowIdx (Fin 2) n =>
+                powDotBit (n + 1) k (x₁, r₁) = powDotBit (n + 1) k (x₂, r₂))).card =
+            ∑ k₂ : PowIdx (Fin 2) n,
+              (Finset.univ.filter (fun k₁ : Fin 2 =>
+                powDotBit (n + 1) (k₁, k₂) (x₁, r₁) = powDotBit (n + 1) (k₁, k₂) (x₂, r₂))).card := by
+          rw [Finset.card_filter, Fintype.sum_prod_type_right]
+          refine Finset.sum_congr rfl fun k₂ _ => ?_
+          rw [Finset.card_filter]
+        have heach : ∀ k₂ : PowIdx (Fin 2) n,
+            (Finset.univ.filter (fun k₁ : Fin 2 =>
+              powDotBit (n + 1) (k₁, k₂) (x₁, r₁) = powDotBit (n + 1) (k₁, k₂) (x₂, r₂))).card = 1 := by
+          intro k₂
+          rw [Finset.card_filter, Fin.sum_univ_two]
+          simp only [powDotBit, Fin.ext_iff]
+          fin_cases x₁ <;> fin_cases x₂
+          · exact absurd rfl hx
+          · generalize powDotBit n k₂ r₁ = b₁
+            generalize powDotBit n k₂ r₂ = b₂
+            fin_cases b₁ <;> fin_cases b₂ <;> decide
+          · generalize powDotBit n k₂ r₁ = b₁
+            generalize powDotBit n k₂ r₂ = b₂
+            fin_cases b₁ <;> fin_cases b₂ <;> decide
+          · exact absurd rfl hx
+        rw [hsum_card]
+        simp_rw [heach]
+        rw [Finset.sum_const, Finset.card_univ, smul_eq_mul, mul_one,
+          Fintype.card_prod, Fintype.card_fin, mul_comm]
+
+theorem powDotBit_isExactTwoUniversal (n : ℕ) :
+    IsExactTwoUniversal (uniformPMF (PowIdx (Fin 2) n)) (powDotBit n) := by
+  intro a₁ a₂ hne
+  rw [PMF.toOuterMeasure_apply]
+  have hsum : ∑' k : PowIdx (Fin 2) n,
+        ({k : PowIdx (Fin 2) n | powDotBit n k a₁ = powDotBit n k a₂}.indicator
+          (uniformPMF (PowIdx (Fin 2) n)) k) =
+      ((Finset.univ.filter (fun k : PowIdx (Fin 2) n => powDotBit n k a₁ = powDotBit n k a₂)).card : ℝ≥0∞) *
+        ((Fintype.card (PowIdx (Fin 2) n) : ℝ≥0∞))⁻¹ := by
+    rw [tsum_fintype]
+    have h1 : ∑ k : PowIdx (Fin 2) n,
+          ({k : PowIdx (Fin 2) n | powDotBit n k a₁ = powDotBit n k a₂}.indicator
+            (uniformPMF (PowIdx (Fin 2) n)) k) =
+        ∑ k : PowIdx (Fin 2) n,
+          if powDotBit n k a₁ = powDotBit n k a₂ then ((Fintype.card (PowIdx (Fin 2) n) : ℝ≥0∞))⁻¹ else 0 :=
+      Finset.sum_congr rfl fun k _ => by
+        by_cases hk : powDotBit n k a₁ = powDotBit n k a₂ <;>
+          simp [Set.indicator, hk, uniformPMF_apply]
+    rw [h1, ← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
+  rw [hsum, Fintype.card_fin]
+  have hcard := powDotBit_collision_card n a₁ a₂ hne
+  have hcard_pos : 0 < (Finset.univ.filter
+      (fun k : PowIdx (Fin 2) n => powDotBit n k a₁ = powDotBit n k a₂)).card := by
+    have htot_pos : 0 < Fintype.card (PowIdx (Fin 2) n) := Fintype.card_pos
+    omega
+  have hc_ne : ((Finset.univ.filter
+      (fun k : PowIdx (Fin 2) n => powDotBit n k a₁ = powDotBit n k a₂)).card : ℝ≥0∞) ≠ 0 := by
+    exact_mod_cast hcard_pos.ne'
+  have hc_top : ((Finset.univ.filter
+      (fun k : PowIdx (Fin 2) n => powDotBit n k a₁ = powDotBit n k a₂)).card : ℝ≥0∞) ≠ ⊤ :=
+    ENNReal.natCast_ne_top _
+  have hcast : (Fintype.card (PowIdx (Fin 2) n) : ℝ≥0∞) =
+      ((Finset.univ.filter
+        (fun k : PowIdx (Fin 2) n => powDotBit n k a₁ = powDotBit n k a₂)).card : ℝ≥0∞) *
+        (2 : ℝ≥0∞) := by
+    exact_mod_cast hcard.symm
+  rw [hcast, ENNReal.mul_inv (Or.inl hc_ne) (Or.inl hc_top), ← mul_assoc,
+    ENNReal.mul_inv_cancel hc_ne hc_top, one_mul]
+  simp
+
+def bit0CQState : MState (Fin 2 × Fin 2) where
+  M := HermitianMat.diagonal ℂ (fun p : Fin 2 × Fin 2 => if p.1 = 0 then (2 : ℝ)⁻¹ else 0)
+  nonneg := by
+    rw [HermitianMat.zero_le_iff]
+    change (Matrix.diagonal (fun p : Fin 2 × Fin 2 => (((if p.1 = 0 then (2 : ℝ)⁻¹ else 0 : ℝ) : ℂ)))).PosSemidef
+    rw [Matrix.posSemidef_diagonal_iff]
+    intro p
+    by_cases hp : p.1 = 0 <;> simp [hp]
+  tr := by
+    rw [HermitianMat.trace_diagonal, Fintype.sum_prod_type, Fin.sum_univ_two]
+    simp only [Fin.sum_univ_two, ite_true, one_ne_zero, ite_false, add_zero]
+    norm_num
+
+theorem dupuis_renyi_error_exponent_iid_parametric_witness (k : ℕ) :
+    let ρ₁ : MState (Fin 2 × Fin 2) := MState.uniform
+    let ρ_tot := bipartiteTensorPow ρ₁ (k + 2)
+    let ρ_cond := bipartiteTensor bit0CQState (bipartiteTensorPow ρ₁ (k + 1))
+    ρ_cond ≠ ρ_tot ∧
+      ENNReal.ofReal (1 / 2 : ℝ) *
+          ∑' h : PowIdx (Fin 2) (k + 2),
+            uniformPMF (PowIdx (Fin 2) (k + 2)) h * ENNReal.ofReal (schattenNorm 1
+              (tensorIdMap (hashChannelMap (powDotBit (k + 2) h)) ρ_cond.m -
+                ((((2 : ℂ) ^ 1)⁻¹ • (1 : Matrix (Fin 2) (Fin 2) ℂ)) ⊗ₖ ρ_cond.m.traceLeft))) ≤
+        ENNReal.ofReal (2 * (2 : ℝ) ^ (-(((k + 2 : ℕ) : ℝ) *
+          ((1 / 2) * ((1 - 1 / ((k + 2 : ℕ) : ℝ)) / 2) ^ 2)))) := by
+  intro ρ₁ ρ_tot ρ_cond
+  have hρ₁_cq : IsCQMat ρ₁.m := by
+    intro a₁ a₂ e₁ e₂ hne
+    have hne' : (a₁, e₁) ≠ (a₂, e₂) := fun h => hne (congrArg Prod.fst h)
+    simp [ρ₁, MState.m, MState.uniform, MState.ofClassical, HermitianMat.diagonal_mat, hne']
+  have hbit0_cq : IsCQMat bit0CQState.m := by
+    intro a₁ a₂ e₁ e₂ hne
+    have hne' : (a₁, e₁) ≠ (a₂, e₂) := fun h => hne (congrArg Prod.fst h)
+    simp [bit0CQState, MState.m, HermitianMat.diagonal_mat, hne']
+  have hρ_cond_cq : IsCQMat ρ_cond.m :=
+    isCQMat_bipartiteTensor hbit0_cq (isCQMat_bipartiteTensorPow hρ₁_cq (k + 1))
+  have hsub1_psd : (ρ₁.m - ((1 / 2 : ℝ) : ℂ) • bit0CQState.m).PosSemidef := by
+    have hdiag : ρ₁.m - ((1 / 2 : ℝ) : ℂ) • bit0CQState.m =
+        Matrix.diagonal (fun p : Fin 2 × Fin 2 =>
+          if p.1 = 0 then (0 : ℂ) else (4 : ℂ)⁻¹) := by
+      ext ⟨a₁, e₁⟩ ⟨a₂, e₂⟩
+      simp only [ρ₁, bit0CQState, MState.m, MState.uniform, MState.ofClassical,
+        HermitianMat.diagonal_mat, Matrix.sub_apply, Matrix.smul_apply, Matrix.diagonal_apply,
+        smul_eq_mul, ProbDistribution.uniform_def, Fintype.card_prod, Fintype.card_fin]
+      by_cases heq : (a₁, e₁) = (a₂, e₂)
+      · obtain ⟨rfl, rfl⟩ := Prod.mk.inj heq
+        by_cases ha : a₁ = 0
+        · simp [ha]; norm_num
+        · simp [ha]
+      · simp [heq]
+    rw [hdiag, Matrix.posSemidef_diagonal_iff]
+    intro p
+    by_cases hp : p.1 = 0
+    · simp [hp]
+    · simp only [hp, ite_false]
+      simp
+  have hle : (ρ_tot.m - ((1 / 2 : ℝ) : ℂ) • ρ_cond.m).PosSemidef := by
+    have hmat : ρ_tot.m - ((1 / 2 : ℝ) : ℂ) • ρ_cond.m =
+        ((ρ₁.m - ((1 / 2 : ℝ) : ℂ) • bit0CQState.m) ⊗ₖ (bipartiteTensorPow ρ₁ (k + 1)).m).submatrix
+          (bipartiteProdEquiv (Fin 2) (Fin 2) (PowIdx (Fin 2) (k + 1)) (PowIdx (Fin 2) (k + 1)))
+          (bipartiteProdEquiv (Fin 2) (Fin 2) (PowIdx (Fin 2) (k + 1)) (PowIdx (Fin 2) (k + 1))) := by
+      ext ⟨⟨a₁, a₂⟩, ⟨e₁, e₂⟩⟩ ⟨⟨a₁', a₂'⟩, ⟨e₁', e₂'⟩⟩
+      change ρ₁.m (a₁, e₁) (a₁', e₁') * (bipartiteTensorPow ρ₁ (k + 1)).m (a₂, e₂) (a₂', e₂') -
+          ((1 / 2 : ℝ) : ℂ) * (bit0CQState.m (a₁, e₁) (a₁', e₁') *
+            (bipartiteTensorPow ρ₁ (k + 1)).m (a₂, e₂) (a₂', e₂')) =
+        (ρ₁.m (a₁, e₁) (a₁', e₁') - ((1 / 2 : ℝ) : ℂ) * bit0CQState.m (a₁, e₁) (a₁', e₁')) *
+          (bipartiteTensorPow ρ₁ (k + 1)).m (a₂, e₂) (a₂', e₂')
+      ring
+    rw [hmat]
+    exact (hsub1_psd.PosSemidef_kronecker (bipartiteTensorPow ρ₁ (k + 1)).psd).submatrix _
+  have hne_state : ρ_cond ≠ ρ_tot := by
+    intro heq
+    have htr_diag : ∀ m : ℕ, ∃ a : PowIdx (Fin 2) m, ∃ e : PowIdx (Fin 2) m,
+        (bipartiteTensorPow ρ₁ m).m (a, e) (a, e) ≠ 0 := by
+      intro m
+      induction m with
+      | zero =>
+          refine ⟨PUnit.unit, PUnit.unit, ?_⟩
+          simp [bipartiteTensorPow, MState.m, MState.uniform, MState.ofClassical,
+            HermitianMat.diagonal_mat, ProbDistribution.uniform_def]
+      | succ j ih =>
+          obtain ⟨aj, ej, hj⟩ := ih
+          refine ⟨(0, aj), (0, ej), ?_⟩
+          change ρ₁.m (0, 0) (0, 0) * (bipartiteTensorPow ρ₁ j).m (aj, ej) (aj, ej) ≠ 0
+          refine mul_ne_zero ?_ hj
+          simp [ρ₁, MState.m, MState.uniform, MState.ofClassical, HermitianMat.diagonal_mat,
+            ProbDistribution.uniform_def]
+    obtain ⟨a₂, e₂, hnz⟩ := htr_diag (k + 1)
+    have hent := congrFun₂ (congrArg MState.m heq) ((1, a₂), (0, e₂)) ((1, a₂), (0, e₂))
+    change bit0CQState.m (1, 0) (1, 0) * (bipartiteTensorPow ρ₁ (k + 1)).m (a₂, e₂) (a₂, e₂) =
+        ρ₁.m (1, 0) (1, 0) * (bipartiteTensorPow ρ₁ (k + 1)).m (a₂, e₂) (a₂, e₂) at hent
+    have hbit0_zero : bit0CQState.m (1, 0) (1, 0) = 0 := by
+      simp [bit0CQState, MState.m, HermitianMat.diagonal_mat]
+    have hρ₁_nz : ρ₁.m (1, 0) (1, 0) ≠ 0 := by
+      simp [ρ₁, MState.m, MState.uniform, MState.ofClassical, HermitianMat.diagonal_mat,
+        ProbDistribution.uniform_def]
+    rw [hbit0_zero, zero_mul] at hent
+    exact mul_ne_zero hρ₁_nz hnz hent.symm
+  refine ⟨hne_state, ?_⟩
+  have hn_pos : (0 : ℝ) < ((k + 2 : ℕ) : ℝ) := by positivity
+  have hn_ge2 : (2 : ℝ) ≤ ((k + 2 : ℕ) : ℝ) := by exact_mod_cast (show 2 ≤ k + 2 by omega)
+  have hC : Fintype.card (Fin 2) = 2 ^ 1 := by simp
+  have hm : ((1 : ℕ) : ℝ) = ((k + 2 : ℕ) : ℝ) * (1 / ((k + 2 : ℕ) : ℝ)) := by
+    push_cast
+    field_simp [hn_pos.ne']
+  have hrand : IsRandomizingCQFamily (PowIdx (Fin 2) (k + 2))
+      (uniformPMF (PowIdx (Fin 2) (k + 2))) (powDotBit (k + 2)) 1 :=
+    exactTwoUniversal_isRandomizingCQ (uniformPMF (PowIdx (Fin 2) (k + 2)))
+      (powDotBit (k + 2)) (powDotBit_isExactTwoUniversal (k + 2)) (PowIdx (Fin 2) (k + 2))
+  have hsingle : ∀ α : ℝ, 1 < α → α ≤ 2 →
+      (((1 : ℝ) - ((α - 1) / 4) * (2 : ℝ) ^ 2 : ℝ) : EReal) ≤ condRenyiOptExt α ρ₁.m := by
+    intro α hα1 _
+    have h1 := uniformBitProduct_condRenyiOptExt_ge_one α hα1
+    have hle_r : (((1 : ℝ) - ((α - 1) / 4) * (2 : ℝ) ^ 2 : ℝ) : EReal) ≤ (1 : EReal) := by
+      rw [← EReal.coe_one, EReal.coe_le_coe_iff]
+      linarith
+    exact hle_r.trans h1
+  have hinv_le : 1 / ((k + 2 : ℕ) : ℝ) ≤ 1 / 2 := by
+    rw [one_div_le_one_div hn_pos (by norm_num)]
+    exact hn_ge2
+  have hinv_pos : 0 < 1 / ((k + 2 : ℕ) : ℝ) := one_div_pos.mpr hn_pos
+  have hfR : 0 < (1 : ℝ) - 1 / ((k + 2 : ℕ) : ℝ) := by linarith
+  have hfRV : (1 : ℝ) - 1 / ((k + 2 : ℕ) : ℝ) ≤ (2 : ℝ) ^ 2 / 2 := by linarith
+  exact dupuis_renyi_error_exponent_iid (uniformPMF (PowIdx (Fin 2) (k + 2)))
+    (k + 2) 1 (powDotBit (k + 2)) (1 / ((k + 2 : ℕ) : ℝ))
+    hC hm hrand ρ₁ ρ_cond hρ_cond_cq (1 / 2) 1 2 (by norm_num) hle hsingle hfR hfRV
+
+end IidTensorPowerRenyiChainRule
+
 assert_pure_kernel svd_exists
 assert_pure_kernel schattenNorm_eq_sum_rpow_of_svd
 assert_pure_kernel schattenNorm_one_eq_traceNorm
@@ -4379,5 +5595,19 @@ assert_pure_kernel bitDotHash42_isExactTwoUniversal
 assert_pure_kernel cqTwoQubitWitness_isCQ
 assert_pure_kernel cqTwoQubitWitness_supportedOn_uniform
 assert_pure_kernel cqTwoQubitWitness_offdiag_ne_zero
+assert_pure_kernel isCQMat_bipartiteTensor
+assert_pure_kernel isCQMat_bipartiteTensorPow
+assert_pure_kernel sandwichedRenyiCond_bipartiteTensor
+assert_pure_kernel condRenyiOptExt_bipartiteTensor_ge
+assert_pure_kernel condRenyiOptExt_bipartiteTensorPow_ge
+assert_pure_kernel traceRpowMat_mono_of_posSemidef_sub
+assert_pure_kernel condRenyiOptExt_substate_ge
+assert_pure_kernel condRenyiOptExt_iid_conditioned_chain_rule
+assert_pure_kernel dupuis_renyi_error_exponent_iid
+assert_pure_kernel dupuis_renyi_error_exponent_iid_unconditioned
+assert_pure_kernel uniformBitProduct_condRenyiOptExt_ge_one
+assert_pure_kernel uniformBitProduct_iid_h15_witness
+assert_pure_kernel powDotBit_isExactTwoUniversal
+assert_pure_kernel dupuis_renyi_error_exponent_iid_parametric_witness
 
 end PhysProof.Foundations.QuantumCrypto
