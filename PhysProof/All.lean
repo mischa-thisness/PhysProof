@@ -418,6 +418,7 @@ import PhysProof.Foundations.Complexity.QMAUnitary
 import PhysProof.Foundations.Complexity.QuantumEncoding
 import PhysProof.Foundations.Complexity.RandomSAT
 import PhysProof.Foundations.Complexity.RandomSATBridge
+import PhysProof.Foundations.Computability.BlindSpot
 import PhysProof.Foundations.Computability.CounterUniversality.CounterMachine
 import PhysProof.Foundations.Computability.CounterUniversality.MacroMachine
 import PhysProof.Foundations.Computability.CounterUniversality.PortChecks
