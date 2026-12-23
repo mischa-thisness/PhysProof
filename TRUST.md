@@ -34,22 +34,22 @@ Automation (`--stamp-trust`) **never** edits or relaxes this block. Any breach f
 | `pinned_sha` | `e887e3fa6fdaf5c533363d3b132957130114d1f6` | `PhysProof` `HEAD` |
 | `toolchain` | `leanprover/lean4:v4.37.0` | `lean-toolchain` |
 | `mathlib_rev` | `b19a33db3379b26e9dd8e640ee93c4f0548fca0a` | `lake-manifest.json` |
-| `lean_files` | `1840` | `check_lean_hygiene.py` lexer scan |
-| `audited_decls` | `70064` | `PhysProof/Validation/RootGates.lean` |
+| `lean_files` | `1844` | `check_lean_hygiene.py` lexer scan |
+| `audited_decls` | `70413` | `PhysProof/Validation/RootGates.lean` |
 | `unused_physics_hyp` | `4` | `PhysProof/Validation/RootGates.lean` |
 | `forbidden_escape_hatches` | `0` | `check_lean_hygiene.py --vendor-audit` |
 | `native_decide_hits` | `0` | `check_lean_hygiene.py` (`NATIVE_DECIDE_PINNED_COUNTS`) |
 | `native_decide_files` | `0` | `check_lean_hygiene.py` (`NATIVE_DECIDE_PINNED_COUNTS`) |
 | `bv_decide_hits` | `0` | `check_lean_hygiene.py` |
 | `root_linters` | `10` | `PhysProof/Validation/RootGates.lean` (`8` zero-error + `2` pinned baseline + `2` `#ratchet_*`) |
-| `live_project_axioms` | `67` | `PhysProof/Axioms/LiveAxiomInventory.lean` |
-| `retired_axioms` | `56` | `PhysProof/Validation/RootGates.lean` (`assert_axiom_retired`) |
+| `live_project_axioms` | `61` | `PhysProof/Axioms/LiveAxiomInventory.lean` |
+| `retired_axioms` | `62` | `PhysProof/Validation/RootGates.lean` (`assert_axiom_retired`) |
 | `permanent_sorry_modules` | `12` | `PhysProof/Validation/PermanentSorryRegistry.lean` |
 | `quantum_info_cleanroom_files` | `15` | `PhysProof/QuantumInfo/**/*.lean` (`CC0-1.0`, zero `sorry`) |
-| `physproof_closures` | `90` | `physproof-live/public/data/proofs.json` |
+| `physproof_closures` | `92` | `physproof-live/public/data/proofs.json` |
 <!-- END TRUST-PINS -->
 
-- **Headline Scope Grades**: **124** pillar headlines (`whole=66`, `clauses=37`, `special_case=1`, `conditional_on=1`, `toy_model=19`) verified at compile time across `PhysProof/Validation/HeadlineScopeLedger.lean` (`88`) and the 10 Colab-safe sharded verification roots `PhysProof/Validation/Shards/Wave{1,2A,2A2,2B,2B2,2C,2Empirical,3}Gates.lean` (`23 + 4 + 3 + 2 + 1 + 2 + 0 + 1 = 36`) + `DeepMindGates.lean` (`0`) + `DeepMindCoreGates.lean` (`0`).
+- **Headline Scope Grades**: **127** pillar headlines (`whole=66`, `clauses=39`, `special_case=3`, `conditional_on=1`, `toy_model=18`) verified at compile time across `PhysProof/Validation/HeadlineScopeLedger.lean` (`91`) and the 10 Colab-safe sharded verification roots `PhysProof/Validation/Shards/Wave{1,2A,2A2,2B,2B2,2C,2Empirical,3}Gates.lean` (`23 + 4 + 3 + 2 + 1 + 2 + 0 + 1 = 36`) + `DeepMindGates.lean` (`0`) + `DeepMindCoreGates.lean` (`0`).
 
 ---
 

@@ -145,13 +145,10 @@ status:
     - Classical.choice
     - Quot.sound
     - sorryAx
-    - PhysProof.BekensteinVerificationBoundHolds.placeholder
     - PhysProof.Constructive.ContinuumLimitImpliesPoincareHolds.placeholder
     - PhysProof.Constructive.ItFromBitHandlesContinuousSymmetriesHolds.placeholder
     - PhysProof.Constructive.mathlib_debt_limit_cluster_decomposition
     - PhysProof.Constructive.mathlib_debt_limit_temperedness
-    - PhysProof.Constructive.transferMatrix_spectral_square_root_exists
-    - PhysProof.FmsMechanismHolds.placeholder
     - PhysProof.HolographicEntropy.BoussoBoundHolds.placeholder
     - PhysProof.HolographicEntropy.EntanglementIsGeometryHolds.placeholder
     - PhysProof.HolographicEntropy.HolographicPrincipleHolds.placeholder
@@ -188,8 +185,6 @@ status:
     - PhysProof.Pregeometry.SpinfoamReggeLimitHolds.placeholder
     - PhysProof.Pregeometry.SpontaneousDimensionalReductionHolds.placeholder
     - PhysProof.Pregeometry.VolumeOperatorSelfAdjointHolds.placeholder
-    - PhysProof.Pregeometry.bekenstein_constrains_causet_size
-    - PhysProof.Pregeometry.order_plus_number_eq_geometry
     - PhysProof.PregeometryTarget.BitsToGeometryHolds.placeholder
     - PhysProof.PregeometryTarget.BootstrapHolds.placeholder
     - PhysProof.PregeometryTarget.GeometryToGravityHolds.placeholder
@@ -208,7 +203,6 @@ status:
     - PhysProof.borchers_wightman_hk_net
     - PhysProof.compact_simple_classification
     - PhysProof.constructive_yang_mills_existence_axiom
-    - PhysProof.gribov_no_global_gauge_axiom
     - PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom
     - PhysProof.wightman_forward_tube_analyticity_axiom
     - PhysProof.wightman_reconstruction_antiunitary_axiom
@@ -601,11 +595,11 @@ alignment:
       module: PhysProof.Analysis.UnboundedOperator.StonesTheorem
       status: whole
       note: PP-0006; operator-spectral
-    - source: Positivity of the lattice gauge theory transfer matrix on L2 of the spatial link variables (Osterwalder and Seiler 1978; the module cites Kogut and Susskind…
-      lean: PhysProof.Constructive.transferMatrix_positive_unconditional
-      module: PhysProof.Physics.QFT.Constructive.TransferMatrix
-      status: toy_model
-      note: "PP-0007; qft-gauge-geometry; bare-function A with T=A∘A; no L2, adjoint or positivity; axioms=PhysProof.Constructive.transferMatrix_spectral_square_root_exists"
+    - source: "Osterwalder and Seiler (1978): positivity and unique bounded L2 square root T = A* A of the finite-lattice SU(N) Wilson temporal transfer matrix for arbitrary N, ds, L."
+      lean: PhysProof.Constructive.temporalTransferMatrix_positive_unconditional
+      module: PhysProof.Physics.QFT.Constructive.WilsonDurhuusFrohlichAreaLaw
+      status: clauses
+      note: "PP-0007; qft-gauge-geometry; finite periodic lattice SU(N) transfer matrix; no continuum"
     - source: "Jost (1957); Streater and Wightman, PCT, Spin and Statistics, and All That, Section 4-3: the CPT theorem for Wightman fields."
       lean: PhysProof.cpt_theorem_unconditional
       module: PhysProof.Physics.QFT.Axioms.CPTTheorem
@@ -1081,4 +1075,19 @@ alignment:
       module: PhysProof.Analysis.SpectralTheory.StrongKadisonKastlerBridge
       status: whole
       note: PP-0224; operator-spectral; Wave3Gates
+    - source: "Osterwalder-Seiler (1978) & Durhuus-Frohlich (1980): finite-box-uniform R x T Wilson loop area law |<W(R,T)>| <= exp(-sigma(beta) R T) for 4D strong-coupling SU(N) YM."
+      lean: PhysProof.WilsonDurhuusFrohlichAreaLaw.wilsonW_durhuusFrohlich_area_law_beta
+      module: PhysProof.Physics.QFT.Constructive.WilsonDurhuusFrohlichAreaLaw
+      status: special_case
+      note: "PP-0254; qft-gauge-geometry; strong coupling 0 < beta <= 1/160 on finite 4D SU(N) torus"
+    - source: "Frohlich-Morchio-Strocchi (1980, 1981): SU(2) gauge-Higgs composite Higgs radial covariance expansion, dressed vector Proca match, and Elitzur <Phi>=0 with positive vector channel."
+      lean: PhysProof.fms_mechanism_statement
+      module: PhysProof.Physics.GUT.SymmetryBreaking
+      status: clauses
+      note: "PP-0255; qft-gauge-geometry; finite-lattice SU(2) FMS radial covariance & London Gibbs"
+    - source: "Gribov (1978) & Singer (1978): no continuous global slice for smooth SU(2) connections on D^3 under boundary-trivial gauge maps descending to S^3, via pi_3(SU(2)) ~= Z."
+      lean: PhysProof.gribov_no_global_gauge
+      module: PhysProof.Geometry.FiberBundle.GaugeTransformation
+      status: special_case
+      note: "PP-0256; qft-gauge-geometry; 3D compactified S^3 = D^3 / dD^3 pointed SU(2) connections"
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), and vendored openai/math OAIMath unification cones (8,185 files across 41 cones, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."
