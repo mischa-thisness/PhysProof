@@ -1,7 +1,7 @@
 import OAI.InformationTheory.BooleanNoise.Main
 import PhysProof.Util.AssertPureKernel
 
-/-! Courtade-Kumar Most Informative Boolean Function Bridge — Unconditional mutual information ceiling `1 - h(ε)` and dictator attainment over binary symmetric channels. -/
+/-! Courtade-Kumar Most Informative Boolean Function Bridge — Unconditional mutual information ceiling `1 - h(ε)` for flip rates in `[0, 1]`, attained by dictators on `[0, 1/2]`. Outside `[0, 1]` the bare formulas can exceed it. -/
 
 namespace PhysProof.InformationTheory.CourtadeKumar
 
@@ -49,9 +49,12 @@ theorem binaryEntropy_one_sub (ε : ℝ) : binaryEntropy (1 - ε) = binaryEntrop
   unfold binaryEntropy
   rw [sub_sub_cancel, add_comm]
 
-theorem courtade_kumar_bound {n : ℕ} (ε : ℝ) (hε0 : 0 ≤ ε) (hεhalf : ε ≤ (1 : ℝ) / 2)
-    (f : Cube n → Bool) : mutualInformation ε f ≤ 1 - binaryEntropy ε :=
-  courtadeKumar_bound ε hε0 hεhalf f
+theorem courtade_kumar_bound {n : ℕ} (ε : ℝ) (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1)
+    (f : Cube n → Bool) : mutualInformation ε f ≤ 1 - binaryEntropy ε := by
+  rcases le_total ε (1 / 2) with h | h
+  · exact courtadeKumar_bound ε hε0 h f
+  · have h1 := courtadeKumar_bound (1 - ε) (by linarith) (by linarith) f
+    rwa [mutualInformation_one_sub, binaryEntropy_one_sub] at h1
 
 theorem mutualInformation_dictator_two :
     mutualInformation 2 (fun x : Cube 1 => x 0) = 4 := by
