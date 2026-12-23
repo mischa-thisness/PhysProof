@@ -187,8 +187,7 @@ theorem global_section_iff_trivial
     {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     {P : Type*} [TopologicalSpace P] [MulAction G P]
     {M : Type*} [TopologicalSpace M]
-    (PB : PrincipalBundle G P M)
-    (orbit_isOpenMap : ∀ p : P, IsOpenMap (fun g : G => g • p)) :
+    (PB : PrincipalBundle G P M) :
     (∃ sigma : C(M, P), ∀ x : M, PB.proj (sigma x) = x) ↔
     PB.IsTrivializable := by
   constructor
