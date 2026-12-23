@@ -3,6 +3,7 @@ import Mathlib.Algebra.Order.Archimedean.Real.Hom
 import Mathlib.Analysis.CStarAlgebra.Module.Constructions
 import PhysProof.Physics.QFT.Axioms.WightmanAxioms
 import PhysProof.Physics.QFT.Axioms.OsterwalderSchrader
+import PhysProof.Physics.QFT.Axioms.SchwingerHierarchy
 import PhysProof.Physics.QFT.FreeField.ScalarField
 import PhysProof.Analysis.FunctionalIntegral.ReflectionPositivity
 import PhysProof.Analysis.UnboundedOperator.Semigroup
@@ -811,137 +812,98 @@ theorem OS_massGap_implies_Wightman_massGap (_os : OSTheory) (Δ : ℝ) (_hΔ : 
       qft.hasMassGap Δ :=
   ⟨H_space, hnag, hips, hcs, qft, hgap⟩
 
-def OSReconstructionTwoPointTie {FI : Type*} [Fintype FI] [DecidableEq FI]
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
-    [CompleteSpace H]
-    (os : OSTheory) (qft : WightmanTheory FI H) : Prop :=
-  ∃ R : (EuclideanSpace4 → ℝ) → H,
-    (∀ f g : EuclideanSpace4 → ℝ,
-      (∀ x, f x ≠ 0 → x ∈ positiveHalfSpace) →
-      (∀ x, g x ≠ 0 → x ∈ positiveHalfSpace) →
-      @inner ℂ H _ (R f) (R g) =
-        ((os.schwingerFn 2 (fun p =>
-          let e := WithLp.equiv 2 (Fin (4 * 2) → ℝ) p
-          let x : EuclideanSpace4 :=
-            (WithLp.equiv 2 (Fin 4 → ℝ)).symm (fun k => e ⟨k, by omega⟩)
-          let y : EuclideanSpace4 :=
-            (WithLp.equiv 2 (Fin 4 → ℝ)).symm (fun k => e ⟨4 + k, by omega⟩)
-          f (timeReflection x) * g y) : ℝ) : ℂ)) ∧
-    (∀ (s : ℝ), 0 ≤ s →
-      ∀ f g : EuclideanSpace4 → ℝ,
-      (∀ x, f x ≠ 0 → x ∈ positiveHalfSpace) →
-      (∀ x, g x ≠ 0 → x ∈ positiveHalfSpace) →
-      BorelPVM.offDiagIntegralB qft.spectralMeasureH.pvm
-          (fun lam => ((Real.exp (-(s * lam)) : ℝ) : ℂ)) (R f) (R g) =
-        ((os.schwingerFn 2 (fun p =>
-          let e := WithLp.equiv 2 (Fin (4 * 2) → ℝ) p
-          let x : EuclideanSpace4 :=
-            (WithLp.equiv 2 (Fin 4 → ℝ)).symm (fun k => e ⟨k, by omega⟩)
-          let y : EuclideanSpace4 :=
-            (WithLp.equiv 2 (Fin 4 → ℝ)).symm (fun k => e ⟨4 + k, by omega⟩)
-          let y' : EuclideanSpace4 :=
-            (WithLp.equiv 2 (Fin 4 → ℝ)).symm
-              (fun k => if k = (0 : Fin 4) then
-                  WithLp.equiv 2 (Fin 4 → ℝ) y k - s
-                else WithLp.equiv 2 (Fin 4 → ℝ) y k)
-          f (timeReflection x) * g y') : ℝ) : ℂ))
-
-def OSReconstructionWithMassGapProperty
-    (FI : Type) [Fintype FI] [DecidableEq FI] [Nonempty FI]
-    (os : OSTheory) (Δ : ℝ) (_hΔ : 0 < Δ) (_hos : os.hasMassGap Δ) : Prop :=
-  ∃ (H : Type) (_ : NormedAddCommGroup H) (_ : InnerProductSpace ℂ H)
-    (_ : CompleteSpace H) (qft : WightmanTheory FI H),
-    qft.isNontrivial ∧ qft.hasMassGap Δ ∧ OSReconstructionTwoPointTie os qft
+def OSReconstructionWithMassGapProperty (S : OSSchwartz.Hierarchy) (Δ : ℝ) (_hΔ : 0 < Δ) :
+    Prop :=
+  OSSchwartz.HasReconstructedTheory S Δ
 
 axiom os_reconstruction_with_mass_gap_and_nontriviality_axiom
-    {FI : Type} [Fintype FI] [DecidableEq FI] [Nonempty FI]
-    (_os : OSTheory) (_Δ : ℝ) (_hΔ : 0 < _Δ) (_hos : _os.hasMassGap _Δ) :
-    OSReconstructionWithMassGapProperty FI _os _Δ _hΔ _hos
+    (S : OSSchwartz.Hierarchy) (Δ : ℝ) (hΔ : 0 < Δ) (hS : OSSchwartz.OSAxioms S)
+    (hgap : OSSchwartz.HasExponentialClustering S Δ)
+    (hconnected : OSSchwartz.HasConnectedTwoPoint S) :
+    OSReconstructionWithMassGapProperty S Δ hΔ
 
 noncomputable def OSReconstructionWithMassGapProperty.hilbertSpace
-    {FI : Type} [Fintype FI] [DecidableEq FI] [Nonempty FI]
-    {os : OSTheory} {Δ : ℝ} {hΔ : 0 < Δ} {hos : os.hasMassGap Δ}
-    (h : OSReconstructionWithMassGapProperty FI os Δ hΔ hos) : Type :=
+    {S : OSSchwartz.Hierarchy} {Δ : ℝ} {hΔ : 0 < Δ}
+    (h : OSReconstructionWithMassGapProperty S Δ hΔ) : Type :=
   h.choose
 
 noncomputable instance OSReconstructionWithMassGapProperty.hilbertSpace_normedAddCommGroup
-    {FI : Type} [Fintype FI] [DecidableEq FI] [Nonempty FI]
-    {os : OSTheory} {Δ : ℝ} {hΔ : 0 < Δ} {hos : os.hasMassGap Δ}
-    (h : OSReconstructionWithMassGapProperty FI os Δ hΔ hos) :
+    {S : OSSchwartz.Hierarchy} {Δ : ℝ} {hΔ : 0 < Δ}
+    (h : OSReconstructionWithMassGapProperty S Δ hΔ) :
     NormedAddCommGroup h.hilbertSpace :=
   h.choose_spec.choose
 
 noncomputable instance OSReconstructionWithMassGapProperty.hilbertSpace_innerProductSpace
-    {FI : Type} [Fintype FI] [DecidableEq FI] [Nonempty FI]
-    {os : OSTheory} {Δ : ℝ} {hΔ : 0 < Δ} {hos : os.hasMassGap Δ}
-    (h : OSReconstructionWithMassGapProperty FI os Δ hΔ hos) :
+    {S : OSSchwartz.Hierarchy} {Δ : ℝ} {hΔ : 0 < Δ}
+    (h : OSReconstructionWithMassGapProperty S Δ hΔ) :
     InnerProductSpace ℂ h.hilbertSpace :=
   h.choose_spec.choose_spec.choose
 
 noncomputable instance OSReconstructionWithMassGapProperty.hilbertSpace_completeSpace
-    {FI : Type} [Fintype FI] [DecidableEq FI] [Nonempty FI]
-    {os : OSTheory} {Δ : ℝ} {hΔ : 0 < Δ} {hos : os.hasMassGap Δ}
-    (h : OSReconstructionWithMassGapProperty FI os Δ hΔ hos) :
+    {S : OSSchwartz.Hierarchy} {Δ : ℝ} {hΔ : 0 < Δ}
+    (h : OSReconstructionWithMassGapProperty S Δ hΔ) :
     CompleteSpace h.hilbertSpace :=
   h.choose_spec.choose_spec.choose_spec.choose
 
 noncomputable def OSReconstructionWithMassGapProperty.qft
-    {FI : Type} [Fintype FI] [DecidableEq FI] [Nonempty FI]
-    {os : OSTheory} {Δ : ℝ} {hΔ : 0 < Δ} {hos : os.hasMassGap Δ}
-    (h : OSReconstructionWithMassGapProperty FI os Δ hΔ hos) :
-    WightmanTheory FI h.hilbertSpace :=
+    {S : OSSchwartz.Hierarchy} {Δ : ℝ} {hΔ : 0 < Δ}
+    (h : OSReconstructionWithMassGapProperty S Δ hΔ) :
+    WightmanTheory Unit h.hilbertSpace :=
   h.choose_spec.choose_spec.choose_spec.choose_spec.choose
 
-theorem OSReconstructionWithMassGapProperty.qft_isNontrivial
-    {FI : Type} [Fintype FI] [DecidableEq FI] [Nonempty FI]
-    {os : OSTheory} {Δ : ℝ} {hΔ : 0 < Δ} {hos : os.hasMassGap Δ}
-    (h : OSReconstructionWithMassGapProperty FI os Δ hΔ hos) :
-    h.qft.isNontrivial :=
+theorem OSReconstructionWithMassGapProperty.qft_hermitianCyclicFields
+    {S : OSSchwartz.Hierarchy} {Δ : ℝ} {hΔ : 0 < Δ}
+    (h : OSReconstructionWithMassGapProperty S Δ hΔ) :
+    Nonempty (HermitianCyclicFields h.qft) :=
   h.choose_spec.choose_spec.choose_spec.choose_spec.choose_spec.1
 
-theorem OSReconstructionWithMassGapProperty.qft_osTwoPointTie
-    {FI : Type} [Fintype FI] [DecidableEq FI] [Nonempty FI]
-    {os : OSTheory} {Δ : ℝ} {hΔ : 0 < Δ} {hos : os.hasMassGap Δ}
-    (h : OSReconstructionWithMassGapProperty FI os Δ hΔ hos) :
-    OSReconstructionTwoPointTie os h.qft :=
-  h.choose_spec.choose_spec.choose_spec.choose_spec.choose_spec.2.2
-
-theorem OSReconstructionWithMassGapProperty.qft_hasMassGap
-    {FI : Type} [Fintype FI] [DecidableEq FI] [Nonempty FI]
-    {os : OSTheory} {Δ : ℝ} {hΔ : 0 < Δ} {hos : os.hasMassGap Δ}
-    (h : OSReconstructionWithMassGapProperty FI os Δ hΔ hos) :
-    h.qft.hasMassGap Δ :=
+theorem OSReconstructionWithMassGapProperty.qft_isNontrivial
+    {S : OSSchwartz.Hierarchy} {Δ : ℝ} {hΔ : 0 < Δ}
+    (h : OSReconstructionWithMassGapProperty S Δ hΔ) :
+    h.qft.isNontrivial :=
   h.choose_spec.choose_spec.choose_spec.choose_spec.choose_spec.2.1
 
+theorem OSReconstructionWithMassGapProperty.qft_hasMassGap
+    {S : OSSchwartz.Hierarchy} {Δ : ℝ} {hΔ : 0 < Δ}
+    (h : OSReconstructionWithMassGapProperty S Δ hΔ) :
+    h.qft.hasMassGap Δ :=
+  h.choose_spec.choose_spec.choose_spec.choose_spec.choose_spec.2.2.1
+
+theorem OSReconstructionWithMassGapProperty.qft_schwingerTie
+    {S : OSSchwartz.Hierarchy} {Δ : ℝ} {hΔ : 0 < Δ}
+    (h : OSReconstructionWithMassGapProperty S Δ hΔ) :
+    OSSchwartz.SchwingerTie S h.qft :=
+  h.choose_spec.choose_spec.choose_spec.choose_spec.choose_spec.2.2.2
+
 theorem OSReconstructionWithMassGapProperty.gap_pos
-    {FI : Type} [Fintype FI] [DecidableEq FI] [Nonempty FI]
-    {os : OSTheory} {Δ : ℝ} {hΔ : 0 < Δ} {hos : os.hasMassGap Δ}
-    (_h : OSReconstructionWithMassGapProperty FI os Δ hΔ hos) :
+    {S : OSSchwartz.Hierarchy} {Δ : ℝ} {hΔ : 0 < Δ}
+    (_h : OSReconstructionWithMassGapProperty S Δ hΔ) :
     0 < Δ :=
   hΔ
 
 theorem OSReconstructionWithMassGapProperty.exists_pos_gap
-    {FI : Type} [Fintype FI] [DecidableEq FI] [Nonempty FI]
-    {os : OSTheory} {Δ : ℝ} {hΔ : 0 < Δ} {hos : os.hasMassGap Δ}
-    (h : OSReconstructionWithMassGapProperty FI os Δ hΔ hos) :
+    {S : OSSchwartz.Hierarchy} {Δ : ℝ} {hΔ : 0 < Δ}
+    (h : OSReconstructionWithMassGapProperty S Δ hΔ) :
     ∃ Δ' : ℝ, 0 < Δ' ∧ h.qft.hasMassGap Δ' :=
   ⟨Δ, hΔ, h.qft_hasMassGap⟩
 
 theorem OSReconstructionWithMassGapProperty.qft_isNontrivial_and_exists_pos_gap
-    {FI : Type} [Fintype FI] [DecidableEq FI] [Nonempty FI]
-    {os : OSTheory} {Δ : ℝ} {hΔ : 0 < Δ} {hos : os.hasMassGap Δ}
-    (h : OSReconstructionWithMassGapProperty FI os Δ hΔ hos) :
+    {S : OSSchwartz.Hierarchy} {Δ : ℝ} {hΔ : 0 < Δ}
+    (h : OSReconstructionWithMassGapProperty S Δ hΔ) :
     h.qft.isNontrivial ∧ ∃ Δ' : ℝ, 0 < Δ' ∧ h.qft.hasMassGap Δ' :=
   ⟨h.qft_isNontrivial, h.exists_pos_gap⟩
 
 theorem OS_massGap_implies_Wightman_massGap_unconditional
-    (os : OSTheory) (Δ : ℝ) (hΔ : 0 < Δ) (hos : os.hasMassGap Δ) :
+    (S : OSSchwartz.Hierarchy) (Δ : ℝ) (hΔ : 0 < Δ) (hS : OSSchwartz.OSAxioms S)
+    (hgap : OSSchwartz.HasExponentialClustering S Δ)
+    (hconnected : OSSchwartz.HasConnectedTwoPoint S) :
     ∃ (H_space : Type) (_ : NormedAddCommGroup H_space) (_ : InnerProductSpace ℂ H_space)
       (_ : CompleteSpace H_space) (qft : WightmanTheory Unit H_space),
-      qft.hasMassGap Δ := by
-  obtain ⟨H, hnag, hips, hcs, qft, _hnt, hgap, _htie⟩ :=
-    os_reconstruction_with_mass_gap_and_nontriviality_axiom (FI := Unit) os Δ hΔ hos
-  exact ⟨H, hnag, hips, hcs, qft, hgap⟩
+      Nonempty (HermitianCyclicFields qft) ∧ qft.hasMassGap Δ ∧
+        OSSchwartz.SchwingerTie S qft := by
+  obtain ⟨H, hnag, hips, hcs, qft, hF, _hnt, hgap_w, htie⟩ :=
+    os_reconstruction_with_mass_gap_and_nontriviality_axiom S Δ hΔ hS hgap hconnected
+  exact ⟨H, hnag, hips, hcs, qft, hF, hgap_w, htie⟩
 
 theorem Wightman_massGap_implies_OS_massGap {FI : Type*} [Fintype FI] [DecidableEq FI]
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
@@ -990,6 +952,8 @@ assert_no_sorry OS_massGap_implies_Wightman_massGap
 assert_no_sorry OS_massGap_implies_Wightman_massGap_unconditional
 assert_no_sorry OS_reconstruction
 assert_no_sorry OS_reconstruction_unconditional
+assert_no_sorry OSReconstructionWithMassGapProperty.qft_hermitianCyclicFields
+assert_no_sorry OSReconstructionWithMassGapProperty.qft_schwingerTie
 assert_no_sorry OSReconstructionWithMassGapProperty.qft_isNontrivial
 assert_no_sorry OSReconstructionWithMassGapProperty.qft_hasMassGap
 assert_no_sorry OSReconstructionWithMassGapProperty.gap_pos

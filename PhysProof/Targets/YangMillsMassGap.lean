@@ -7,9 +7,11 @@ import Mathlib.Tactic.Positivity
 import PhysProof.Physics.QFT.Axioms.WightmanAxioms
 import PhysProof.Physics.QFT.Axioms.OsterwalderSchrader
 import PhysProof.Physics.QFT.Axioms.Reconstruction
+import PhysProof.Physics.QFT.Constructive.WilsonContinuumLimit
 import PhysProof.Physics.Classical.YangMillsClassical
 import PhysProof.Algebra.LieGroup.CompactSimple
 import PhysProof.Physics.QFT.FreeField.ScalarField
+import PhysProof.Physics.QFT.FreeField.ScalarMassGapConstruction
 import PhysProof.Targets.ItFromBitBridge
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Analysis.UnboundedOperator.ClampedIntegral
@@ -111,45 +113,15 @@ theorem YangMillsExistence.massGap
   exact ⟨H, hnag, hips, hcs, qft, hnt, hgap⟩
 
 axiom constructive_yang_mills_existence_axiom
-    (G : Type*) [TopologicalSpace G] [Group G]
-    [CompactSimpleLieGroup G]
-    (classicalAction : (MinkowskiSpace → ℝ) → ℝ)
-    (eulerLagrangeOp : (MinkowskiSpace → ℝ) → MinkowskiSpace → ℝ)
-    (hEL : IsEulerLagrangeOpOf classicalAction eulerLagrangeOp)
-    (hBoundedBelow : ∃ C : ℝ, ∀ φ : MinkowskiSpace → ℝ, classicalAction φ ≥ C)
-    (hMinimizer : ∃ φ₀ : MinkowskiSpace → ℝ,
-      ∀ φ : MinkowskiSpace → ℝ, classicalAction φ₀ ≤ classicalAction φ)
-    (hNontrivial : ∃ φ : MinkowskiSpace → ℝ, classicalAction φ ≠ 0) :
-    ∃ (H_space : Type)
-      (_ : NormedAddCommGroup H_space)
-      (_ : InnerProductSpace ℂ H_space)
-      (_ : CompleteSpace H_space)
-      (qft : WightmanTheory (yangMillsFieldContent G) H_space),
-      qft.isNontrivial ∧
-      (∃ Δ : ℝ, 0 < Δ ∧ qft.hasMassGap Δ) ∧
-      qft.hasClassicalLimit classicalAction eulerLagrangeOp
+    (G : Type*) [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G] :
+    WilsonContinuum.YangMillsMassGap G
 
 theorem yang_mills_existence_and_mass_gap_unconditional
-    (G : Type*) [TopologicalSpace G] [Group G]
-    [CompactSimpleLieGroup G]
-    (classicalAction : (MinkowskiSpace → ℝ) → ℝ)
-    (eulerLagrangeOp : (MinkowskiSpace → ℝ) → MinkowskiSpace → ℝ)
-    (hEL : IsEulerLagrangeOpOf classicalAction eulerLagrangeOp)
-    (hBoundedBelow : ∃ C : ℝ, ∀ φ : MinkowskiSpace → ℝ, classicalAction φ ≥ C)
-    (hMinimizer : ∃ φ₀ : MinkowskiSpace → ℝ,
-      ∀ φ : MinkowskiSpace → ℝ, classicalAction φ₀ ≤ classicalAction φ)
-    (hNontrivial : ∃ φ : MinkowskiSpace → ℝ, classicalAction φ ≠ 0) :
-    ∃ (H_space : Type)
-      (_ : NormedAddCommGroup H_space)
-      (_ : InnerProductSpace ℂ H_space)
-      (_ : CompleteSpace H_space)
-      (qft : WightmanTheory (yangMillsFieldContent G) H_space),
-      qft.isNontrivial ∧
-      (∃ Δ : ℝ, 0 < Δ ∧ qft.hasMassGap Δ) ∧
-      qft.hasClassicalLimit classicalAction eulerLagrangeOp := by
-  exact yang_mills_existence_and_mass_gap_of_existence G
-    (constructive_yang_mills_existence_axiom G) classicalAction eulerLagrangeOp hEL
-      hBoundedBelow hMinimizer hNontrivial
+    (G : Type*) [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G] :
+    WilsonContinuum.HasYangMillsTheory G := by
+  obtain ⟨S, Δ, hΔ, hYM, hS, hgap, hconnected⟩ := constructive_yang_mills_existence_axiom G
+  exact ⟨S, Δ, hΔ, hYM,
+    os_reconstruction_with_mass_gap_and_nontriviality_axiom S Δ hΔ hS hgap hconnected⟩
 
 theorem constructive_yang_mills_existence_unbounded_action_yields_false
     {G : Type} [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G]
@@ -221,6 +193,47 @@ theorem yang_mills_3d_mass_gap
       ∃ Δ : ℝ, 0 < Δ ∧ qft.hasMassGap Δ :=
   ⟨H_space, hnag, hips, hcs, qft, hnt, Δ, hΔ, hgap⟩
 
+noncomputable def WightmanTheory.constantMultiplet (FI : Type*) [Fintype FI] [DecidableEq FI]
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (q : WightmanTheory Unit H) : WightmanTheory FI H where
+  separable := q.separable
+  commonDomain := q.commonDomain
+  domain_dense := q.domain_dense
+  vacuum := q.vacuum
+  vacuum_in_domain := q.vacuum_in_domain
+  vacuum_norm := q.vacuum_norm
+  poincareRep := q.poincareRep
+  poincareRep_mul := q.poincareRep_mul
+  poincareRep_one := q.poincareRep_one
+  poincareRep_unitary := q.poincareRep_unitary
+  vacuum_invariant := q.vacuum_invariant
+  vacuum_unique := q.vacuum_unique
+  energyMomentumOp := q.energyMomentumOp
+  momentum_selfAdjoint := q.momentum_selfAdjoint
+  translations_generated := q.translations_generated
+  spectralMeasureH := q.spectralMeasureH
+  jointSpectralMeasure := q.jointSpectralMeasure
+  spectralCondition := q.spectralCondition
+  fieldMap := fun _ => q.fieldMap ()
+  spinRep := fun A α β => if α = β then q.spinRep A () () else 0
+  poincareRep_domain := q.poincareRep_domain
+  covariance := by
+    intro g α f x
+    have h := q.covariance g () f x
+    rw [Fintype.sum_unique] at h
+    rw [Finset.sum_eq_single α (fun β _ hβ => by rw [ite_eq_right (Ne.symm hβ), zero_smul])
+      (fun hα => absurd (Finset.mem_univ α) hα), ite_eq_left rfl]
+    exact h
+  locality := fun _ _ f g hfg x => q.locality () () f g hfg x
+
+theorem WightmanTheory.constantMultiplet_isNontrivial (FI : Type*) [Fintype FI]
+    [DecidableEq FI] [hFI : Nonempty FI]
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (q : WightmanTheory Unit H) (h : q.isNontrivial) :
+    (q.constantMultiplet FI).isNontrivial := by
+  obtain ⟨_, f, hf⟩ := h
+  exact ⟨hFI.some, f, hf⟩
+
 theorem yang_mills_3d_mass_gap_unconditional
     (G : Type*) [TopologicalSpace G] [Group G]
     [CompactSimpleLieGroup G] :
@@ -231,17 +244,13 @@ theorem yang_mills_3d_mass_gap_unconditional
       (qft : WightmanTheory (yangMillsFieldContent G) H_space),
       qft.isNontrivial ∧
       ∃ Δ : ℝ, 0 < Δ ∧ qft.hasMassGap Δ := by
-  set os : OSTheory := trivialOSTheory with hos_def
-  have hΔ : (0 : ℝ) < 1 := one_pos
-  have hgap_os : os.hasMassGap 1 := by
-    rw [hos_def]; exact trivialOSTheory_hasMassGap hΔ
-  have hne : Nonempty (yangMillsFieldContent G) := by
+  haveI hne : Nonempty (yangMillsFieldContent G) := by
     unfold yangMillsFieldContent
     exact ⟨(⟨0, by omega⟩, ⟨0, lieDim_pos G⟩)⟩
-  obtain ⟨H, hnag, hips, hcs, qft, hnt, hgap_w, _htie⟩ :=
-    os_reconstruction_with_mass_gap_and_nontriviality_axiom
-      (FI := yangMillsFieldContent G) os 1 hΔ hgap_os
-  exact ⟨H, hnag, hips, hcs, qft, hnt, 1, hΔ, hgap_w⟩
+  exact ⟨ScalarFockSpace 1 one_pos, inferInstance, inferInstance, inferInstance,
+    (freeScalarField 1 one_pos).constantMultiplet (yangMillsFieldContent G),
+    WightmanTheory.constantMultiplet_isNontrivial _ _ (freeScalarField_isWightman 1 one_pos),
+    1, one_pos, freeScalarField_massGap_unconditional 1 one_pos⟩
 
 theorem free_scalar_has_mass_gap (m : ℝ) (hm : 0 < m)
     (h_vanish_below_gap : ∀ (S : Set ℝ) (hS : MeasurableSet S), S ⊆ Set.Ioo 0 m →
@@ -293,6 +302,8 @@ assert_no_sorry yang_mills_it_from_bit_of_hasMassGap
 assert_no_sorry yang_mills_lattice_mass_gap
 assert_no_sorry yang_mills_3d_mass_gap
 assert_no_sorry yang_mills_3d_mass_gap_unconditional
+assert_not_axiom yang_mills_3d_mass_gap_unconditional uses
+  os_reconstruction_with_mass_gap_and_nontriviality_axiom
 assert_no_sorry yang_mills_existence_and_mass_gap
 assert_no_sorry yang_mills_existence_and_mass_gap_unconditional
 assert_no_sorry yang_mills_existence_and_mass_gap_of_existence

@@ -78,22 +78,21 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_unconditional
   (pillar := "qft-gauge-geometry")
   (source := "Jaffe and Witten (2000), Quantum Yang-Mills Theory (Clay problem statement): a \
     nontrivial quantum Yang-Mills theory with a mass gap exists for every compact simple G. Open.")
-  (grade := toy_model "= constructive_yang_mills_existence_axiom; arbitrary action")
+  (grade := toy_model "assumes an action-density Yang-Mills axiom plus OS axiom")
   (axioms := [
-    "PhysProof.compact_simple_classification",
-    "PhysProof.constructive_yang_mills_existence_axiom"
+    "PhysProof.constructive_yang_mills_existence_axiom",
+    "PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom"
   ])
+  (not_verified := "Other gauge-invariant fields, asymptotic freedom at short distances, stress \
+    tensor and operator product expansion. No clause asks for a non-Gaussian limit.")
 
 headline_scope PhysProof.yang_mills_3d_mass_gap_unconditional
   (pillar := "qft-gauge-geometry")
   (source := "Mass gap of three-dimensional Yang-Mills theory, as named. No established theorem \
     identified: the cited Magnen, Rivasseau and Seneor (1993) paper constructs YM_4 with an \
     infrared cutoff.")
-  (grade := toy_model "4D WightmanTheory from trivialOSTheory via axiom; not 3D YM")
-  (axioms := [
-    "PhysProof.compact_simple_classification",
-    "PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom"
-  ])
+  (grade := toy_model "free scalar copied to every index; 4D, not 3D Yang-Mills")
+  (axioms := ["PhysProof.compact_simple_classification"])
 
 headline_scope PhysProof.Constructive.yang_mills_continuum_limit_unconditional
   (pillar := "qft-gauge-geometry")
@@ -155,40 +154,40 @@ headline_scope PhysProof.grand_unified_proof_su5_unconditional
   (pillar := "qft-gauge-geometry")
   (source := "Georgi and Glashow (1974) SU(5) unification (SM/Z6 embedding, anomaly freedom, \
     adjoint-VEV stabilizer) together with the Jaffe-Witten mass gap at G = SU(5).")
-  (grade := toy_model "mass gap stand-in via YM axiom; clause 4 = hypothesis f")
+  (grade := toy_model "mass gap = YM and OS axioms; clause 4 = hypothesis f")
   (axioms := [
-    "PhysProof.compact_simple_classification",
-    "PhysProof.constructive_yang_mills_existence_axiom"
+    "PhysProof.constructive_yang_mills_existence_axiom",
+    "PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom"
   ])
 
 headline_scope PhysProof.grand_unified_proof_spin10_unconditional
   (pillar := "qft-gauge-geometry")
   (source := "Baez and Huerta (2010) Spin(10) unification square and one generation as the \
     anomaly-free 16, together with the Jaffe-Witten mass gap at G = Spin(10).")
-  (grade := toy_model "mass gap via YM axiom; BH square on concrete embeddings")
+  (grade := toy_model "mass gap = YM and OS axioms; BH square concrete")
   (axioms := [
-    "PhysProof.compact_simple_classification",
-    "PhysProof.constructive_yang_mills_existence_axiom"
+    "PhysProof.constructive_yang_mills_existence_axiom",
+    "PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom"
   ])
 
 headline_scope PhysProof.mass_gap_universality_unconditional
   (pillar := "qft-gauge-geometry")
   (source := "Jaffe and Witten (2000) existence and mass gap, read as holding at once for SU(3), \
     SU(5) and Spin(10).")
-  (grade := toy_model "any gapped Wightman QFT, G-independent index; YM axiom")
+  (grade := toy_model "YM and OS axioms applied to three groups")
   (axioms := [
-    "PhysProof.compact_simple_classification",
-    "PhysProof.constructive_yang_mills_existence_axiom"
+    "PhysProof.constructive_yang_mills_existence_axiom",
+    "PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom"
   ])
 
 headline_scope PhysProof.grand_unified_bootstrap_unconditional
   (pillar := "qft-gauge-geometry")
   (source := "PhysProof's own Grand Unified Bootstrap synthesis, not a literature theorem: QCD \
     mass gap, GUT anomaly freedom, a gap-detecting program and a Bekenstein bound, closing a loop.")
-  (grade := toy_model "conj 4 floor witness; conj 1 YM-axiom stand-in; toy gap")
+  (grade := toy_model "conj 4 floor witness; conj 1 = YM and OS axioms; toy gap")
   (axioms := [
-    "PhysProof.compact_simple_classification",
-    "PhysProof.constructive_yang_mills_existence_axiom"
+    "PhysProof.constructive_yang_mills_existence_axiom",
+    "PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom"
   ])
 
 headline_scope PhysProof.it_from_bit
@@ -784,8 +783,8 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap
 /--
 error: headline_scope failed: 'PhysProof.yang_mills_existence_and_mass_gap_unconditional' is
 graded 'whole', which claims the full source result, but its proof rests on
-["PhysProof.compact_simple_classification",
-"PhysProof.constructive_yang_mills_existence_axiom"]. Grade it 'conditional_on' and name what
+["PhysProof.constructive_yang_mills_existence_axiom",
+"PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom"]. Grade it 'conditional_on' and name what
 it is conditional on.
 -/
 #guard_msgs (whitespace := lax) in
@@ -794,8 +793,8 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_unconditional
   (source := "Control: the whole grade on a headline that rests on axioms.")
   (grade := whole)
   (axioms := [
-    "PhysProof.compact_simple_classification",
-    "PhysProof.constructive_yang_mills_existence_axiom"
+    "PhysProof.constructive_yang_mills_existence_axiom",
+    "PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom"
   ])
 
 assert_headline_scope_count 83

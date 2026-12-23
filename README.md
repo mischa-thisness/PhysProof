@@ -353,8 +353,8 @@ Every row below is mechanically enforced at compile time across [`PhysProof/Vali
 | Tag | Pillar | Lean Declaration | Grade | Custom Axioms | Scope Notes |
 | :---: | :--- | :--- | :---: | :---: | :--- |
 | `PP-0001` | `yang-mills` | `PhysProof.yang_mills_existence_and_mass_gap` | `toy_model` | `1` | Open Clay problem; restates hyps, arbitrary action |
-| `PP-0002` | `yang-mills` | `PhysProof.yang_mills_existence_and_mass_gap_unconditional` | `toy_model` | `2` | Rests on `constructive_yang_mills_existence_axiom` |
-| `PP-0003` | `yang-mills` | `PhysProof.yang_mills_3d_mass_gap_unconditional` | `toy_model` | `2` | 4D `WightmanTheory` from `trivialOSTheory` via axiom |
+| `PP-0002` | `yang-mills` | `PhysProof.yang_mills_existence_and_mass_gap_unconditional` | `toy_model` | `2` | Assumes an action-density form of the open problem: Wilson-limit YM axiom plus OS axiom |
+| `PP-0003` | `yang-mills` | `PhysProof.yang_mills_3d_mass_gap_unconditional` | `toy_model` | `1` | Free scalar copied to every index; 4D, not 3D Yang–Mills |
 | `PP-0004` | `yang-mills` | `PhysProof.Constructive.yang_mills_continuum_limit_unconditional` | `toy_model` | `0` | Open problem; stand-in `∃ D, 0 < D` witness (`_G` unused) |
 | `PP-0005` | `yang-mills` | `PhysProof.OS_reconstruction_unconditional` | `toy_model` | `0` | Free scalar witness (`_os` unused, no Schwinger link) |
 | `PP-0006` | `yang-mills` | `PhysProof.stones_theorem_unconditional` | **`whole`** | **`0`** | **Full Stone (1932) unitary-group $U(t) = e^{itA}$ bijection** |
@@ -362,10 +362,10 @@ Every row below is mechanically enforced at compile time across [`PhysProof/Vali
 | `PP-0008` | `yang-mills` | `PhysProof.cpt_theorem_unconditional` | `conditional_on` | `2` | PCT field law for commuting Hermitian fields with cyclic vacuum, asserted by the antiunitary axiom; no Fermi fields |
 | `PP-0009` | `gup` | `PhysProof.anomaly_cancels_su5` | **`whole`** | **`0`** | **Georgi–Glashow $SU(5)$ cubic anomaly $A(\bar{5})+A(10)=0$** |
 | `PP-0010` | `gup` | `PhysProof.gravitational_anomaly_cancels` | **`whole`** | **`0`** | **SM chiral mixed gauge-gravitational $\mathrm{Tr}(Y)=0$** |
-| `PP-0011` | `gup` | `PhysProof.grand_unified_proof_su5_unconditional` | `toy_model` | `2` | Combines $SU(5)$ algebra with YM mass-gap axiom stand-in |
-| `PP-0012` | `gup` | `PhysProof.grand_unified_proof_spin10_unconditional` | `toy_model` | `2` | Baez–Huerta `Spin(10)` square + YM mass-gap axiom stand-in |
-| `PP-0013` | `gup` | `PhysProof.mass_gap_universality_unconditional` | `toy_model` | `2` | $G$-independent index via YM axiom stand-in |
-| `PP-0014` | `gup` | `PhysProof.grand_unified_bootstrap_unconditional` | `toy_model` | `2` | 4-conjunct synthesis with YM axiom & toy spectral gap |
+| `PP-0011` | `gup` | `PhysProof.grand_unified_proof_su5_unconditional` | `toy_model` | `2` | $SU(5)$ algebra; mass gap assumed by the YM and OS axioms |
+| `PP-0012` | `gup` | `PhysProof.grand_unified_proof_spin10_unconditional` | `toy_model` | `2` | Baez–Huerta `Spin(10)` square; mass gap assumed by the YM and OS axioms |
+| `PP-0013` | `gup` | `PhysProof.mass_gap_universality_unconditional` | `toy_model` | `2` | YM and OS axioms applied to $SU(3)$, $SU(5)$ and `Spin(10)` |
+| `PP-0014` | `gup` | `PhysProof.grand_unified_bootstrap_unconditional` | `toy_model` | `2` | 4-conjunct synthesis with YM and OS axioms & toy spectral gap |
 | `PP-0015` | `bootstrap` | `PhysProof.it_from_bit` | `toy_model` | `0` | Wheeler thesis stand-in over `List Nat` finite spectrum |
 | `PP-0016` | `bootstrap` | `PhysProof.kernel_simulable_by_bf` | `toy_model` | `0` | List-of-tags kernel simulated by minimal Brainfuck model |
 | `PP-0017` | `bootstrap` | `PhysProof.gapDetectorUnary_correct` | `toy_model` | `0` | Unary BF program meets `Bool` `hasGap` spec on `List Nat` |

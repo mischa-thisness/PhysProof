@@ -787,6 +787,8 @@ import PhysProof.Physics.QFT.Axioms.SchwartzOSTheory
 import PhysProof.Physics.QFT.Axioms.SchwartzPositiveControls
 import PhysProof.Physics.QFT.Axioms.SchwartzTestFunctions
 import PhysProof.Physics.QFT.Axioms.SchwartzYukawaControl
+import PhysProof.Physics.QFT.Axioms.SchwingerHierarchy
+import PhysProof.Physics.QFT.Axioms.SchwingerHierarchyControls
 import PhysProof.Physics.QFT.Axioms.TemperedWightman
 import PhysProof.Physics.QFT.Axioms.WightmanAxioms
 import PhysProof.Physics.QFT.Constructive.ActivatedPlaquette
@@ -831,6 +833,8 @@ import PhysProof.Physics.QFT.Constructive.WilsonBlockOperator
 import PhysProof.Physics.QFT.Constructive.WilsonBlockResampling
 import PhysProof.Physics.QFT.Constructive.WilsonBlockTower
 import PhysProof.Physics.QFT.Constructive.WilsonConfiguration
+import PhysProof.Physics.QFT.Constructive.WilsonContinuumControls
+import PhysProof.Physics.QFT.Constructive.WilsonContinuumLimit
 import PhysProof.Physics.QFT.Constructive.WilsonCovarianceComparison
 import PhysProof.Physics.QFT.Constructive.WilsonDecimationRG
 import PhysProof.Physics.QFT.Constructive.WilsonEvenTorusLinkReflection
@@ -947,6 +951,7 @@ import PhysProof.Physics.QFT.FreeField.FreeScalarTubeBudgetControls
 import PhysProof.Physics.QFT.FreeField.FreeScalarTubeErrorAttainment
 import PhysProof.Physics.QFT.FreeField.FreeScalarTubeErrorProjection
 import PhysProof.Physics.QFT.FreeField.FreeScalarTubeErrorStability
+import PhysProof.Physics.QFT.FreeField.FreeScalarTwoPointTube
 import PhysProof.Physics.QFT.FreeField.FreeScalarUniformCovarianceTransfer
 import PhysProof.Physics.QFT.FreeField.FreeScalarVacuumAlgebraNet
 import PhysProof.Physics.QFT.FreeField.FreeScalarVacuumCyclicity
