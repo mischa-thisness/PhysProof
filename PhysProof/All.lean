@@ -581,6 +581,7 @@ import PhysProof.Foundations.ProofEconomy.LivingNetwork
 import PhysProof.Foundations.ProofEconomy.Pipeline
 import PhysProof.Foundations.ProofEconomy.RedBlueTeam
 import PhysProof.Foundations.ProofEconomy.Renewal
+import PhysProof.Foundations.ProofEconomy.RestartCost
 import PhysProof.Foundations.QuantumCrypto.AuthenticatedPAComposition
 import PhysProof.Foundations.QuantumCrypto.CQTraceDistance
 import PhysProof.Foundations.QuantumCrypto.ClassicalLHL
