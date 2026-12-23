@@ -1059,6 +1059,9 @@ import PhysProof.Physics.Quantum.CasimirModeSum
 import PhysProof.Physics.Quantum.ClassicalHOM
 import PhysProof.Physics.Quantum.ClassicalTeleportationBound
 import PhysProof.Physics.Quantum.CloningOptimality
+import PhysProof.Physics.Quantum.Contextuality.FarkasMagicCert
+import PhysProof.Physics.Quantum.Contextuality.PeresMerminMagicSquare
+import PhysProof.Physics.Quantum.Contextuality.StabilizerPolytopeFarkas
 import PhysProof.Physics.Quantum.CoulombAction
 import PhysProof.Physics.Quantum.CoulombCharge
 import PhysProof.Physics.Quantum.CoulombDiracPolynomialWitness
