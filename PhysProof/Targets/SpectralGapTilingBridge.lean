@@ -76,16 +76,13 @@ theorem feynmanKitaevClock_gap_vanishes_with_run_length (ε : ℝ) (hε : 0 < ε
   have hden : 0 < ((T : ℝ) + 1) ^ 2 := by positivity
   exact (div_lt_iff₀ hden).mpr hsq
 
-theorem finite_volume_decidable_vs_thermodynamic_undecidable
-    (encode : Nat.Partrec.Code → LatticeHamiltonianDesc)
-    (h_comp : Computable encode)
-    (h_halting : ∀ c : Nat.Partrec.Code,
-      (Nat.Partrec.Code.eval c 0).Dom ↔ ¬ (encode c).hasSpectralGap) :
+theorem finite_volume_decidable_vs_thermodynamic_undecidable :
     (∀ L : ℕ, 0 < L →
       ComputablePred (fun desc : LatticeHamiltonianDesc => desc.finiteVolumeHasGap L)) ∧
     ¬ ComputablePred (fun desc : LatticeHamiltonianDesc => desc.hasSpectralGap) :=
   ⟨fun L hL => finite_lattice_gap_decidable L hL,
-   spectral_gap_undecidable encode h_comp h_halting⟩
+   spectral_gap_undecidable cubitt_perez_wolf_encoding cubitt_perez_wolf_encoding_computable
+     cubitt_perez_wolf_encoding_halting⟩
 
 assert_pure_kernel frustrationFree_iff_zero_defect_sum
 assert_pure_kernel mismatched_tiling_has_unit_energy_gap
