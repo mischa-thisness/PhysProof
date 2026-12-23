@@ -606,11 +606,11 @@ alignment:
       module: PhysProof.Physics.QFT.Constructive.TransferMatrix
       status: toy_model
       note: "PP-0007; qft-gauge-geometry; bare-function A with T=A∘A; no L2, adjoint or positivity; axioms=PhysProof.Constructive.transferMatrix_spectral_square_root_exists"
-    - source: "Jost (1957); Streater and Wightman, PCT, Spin and Statistics, and All That, Theorem 4-3: the CPT theorem for Wightman fields."
+    - source: "Jost (1957); Streater and Wightman, PCT, Spin and Statistics, and All That, Section 4-3: the CPT theorem for Wightman fields."
       lean: PhysProof.cpt_theorem_unconditional
       module: PhysProof.Physics.QFT.Axioms.CPTTheorem
       status: conditional_on
-      note: "PP-0008; qft-gauge-geometry; wightman_reconstruction_antiunitary_axiom; no field law; axioms=PhysProof.wightman_forward_tube_analyticity_axiom,PhysProof.wightman_reconstruction_antiunitary_axiom"
+      note: "PP-0008; qft-gauge-geometry; = wightman_reconstruction_antiunitary_axiom; no Fermi fields; axioms=PhysProof.wightman_forward_tube_analyticity_axiom,PhysProof.wightman_reconstruction_antiunitary_axiom"
     - source: "Georgi and Glashow (1974): the cubic gauge anomaly of the SU(5) fermion content 5bar + 10 vanishes, A(5bar) + A(10) = 0."
       lean: PhysProof.anomaly_cancels_su5
       module: PhysProof.Physics.GUT.AnomalyCancellation

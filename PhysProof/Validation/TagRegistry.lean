@@ -13,6 +13,7 @@ import PhysProof.Physics.QFT.FreeField.FockSpace
 import PhysProof.Physics.QFT.FreeField.ScalarField
 import PhysProof.Physics.QFT.FreeField.ScalarMassGapConstruction
 import PhysProof.Physics.QFT.FreeField.FreeScalarJointAnalyticity
+import PhysProof.Physics.QFT.FreeField.PCTStatementControls
 import PhysProof.Geometry.FiberBundle.LocalTriviality
 import PhysProof.Topology.StacksCoreCover
 import PhysProof.Foundations.Awareness.Rich
@@ -99,7 +100,7 @@ add_to_lit_ref OS "OS 1978" "lattice transfer" PhysProof.Constructive.transferMa
 
 add_to_phys_tag "PP-0008" "CPT theorem" PhysProof.cpt_theorem_unconditional
 add_to_phys_tier frontier "qft-gauge-geometry" PhysProof.cpt_theorem_unconditional
-add_to_lit_ref SW "Thm 4-3" "PCT theorem" PhysProof.cpt_theorem_unconditional
+add_to_lit_ref SW "§4-3" "PCT theorem" PhysProof.cpt_theorem_unconditional
 add_to_lit_ref WIKIDATA "Q260060" "CPT symmetry" PhysProof.cpt_theorem_unconditional
 
 add_to_phys_tag "PP-0009" "SU(5) anomaly" PhysProof.anomaly_cancels_su5
@@ -773,6 +774,12 @@ register_nontrivial_witness
   PhysProof.freeScalarField_massGap_unconditional
   PhysProof.freeScalarField_isWightman
   "pure-kernel unconditional mass gap m > 0 for massive free scalar field"
+
+register_nontrivial_witness
+  PhysProof.HermitianCyclicFields
+  PhysProof.PCTStatementControls.freeScalarFields
+  PhysProof.PCTStatementControls.freeScalar_isPCTOperator
+  "massive free scalar field: Hermitian, cyclic vacuum, with an explicit PCT operator"
 
 register_nontrivial_witness
   PhysProof.OSTheory

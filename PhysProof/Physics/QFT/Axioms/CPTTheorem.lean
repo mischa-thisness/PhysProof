@@ -1,6 +1,8 @@
 import PhysProof.Physics.QFT.Axioms.WightmanAxioms
+import PhysProof.Physics.QFT.Axioms.HermitianCyclicFields
 import PhysProof.Analysis.UnboundedOperator.AntiunitaryConjugation
 import PhysProof.Analysis.UnboundedOperator.AntiunitaryBorelConjugation
+import PhysProof.Analysis.UnboundedOperator.TranslationReversingConjugation
 import Mathlib.Util.AssertNoSorry
 
 /-! CPT Theorem — The CPT theorem is one of the most profound results in quantum field theory. -/
@@ -219,88 +221,106 @@ theorem jost_point_total_reflection_axiom
     JostPointReflectionProperty qft :=
   ⟨_hExtendedTube, negI_in_identityComponent⟩
 
+structure IsPCTOperator
+    {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    {qft : WightmanTheory FieldIndex H} (hF : HermitianCyclicFields qft)
+    (Θ : CPTOperator H) : Prop where
+  vacuum_fixed : Θ.toFun qft.vacuum = qft.vacuum
+  poincare_reversal : ∀ (g : PoincareCover) (v : H),
+    Θ.toFun (qft.poincareRep g v) =
+      qft.poincareRep ((-g.1 : MinkowskiSpace), g.2) (Θ.toFun v)
+  domain_stable : ∀ v, v ∈ qft.vacuumDomain → Θ.toFun v ∈ qft.vacuumDomain
+  field_reflection : ∀ (α : FieldIndex) (f : SchwartzSpace4) (v : H)
+    (hv : v ∈ qft.vacuumDomain),
+    Θ.toFun (qft.fieldMap α f ⟨v, qft.vacuumDomain_le_commonDomain hv⟩ : H) =
+      ∑ β, hF.pctMatrix (hF.starIndex α) β • (qft.fieldMap β (totalReflect f)
+        ⟨Θ.toFun v, qft.vacuumDomain_le_commonDomain (domain_stable v hv)⟩ : H)
+
 def WightmanReconstructionAntiunitaryProperty
     {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    (qft : WightmanTheory FieldIndex H) : Prop :=
-  JostPointReflectionProperty qft ∧
-  ∃ (Θ : CPTOperator H),
-    Θ.toFun qft.vacuum = qft.vacuum ∧
-    (∀ (v : H), v ∈ qft.commonDomain → Θ.toFun v ∈ qft.commonDomain) ∧
-    (∀ (a : MinkowskiSpace) (v : H), v ∈ qft.commonDomain →
-      Θ.toFun (qft.poincareRep (a, 1) v) =
-      qft.poincareRep ((-a : MinkowskiSpace), 1) (Θ.toFun v))
+    (qft : WightmanTheory FieldIndex H) (hF : HermitianCyclicFields qft) : Prop :=
+  JostPointReflectionProperty qft ∧ ∃ Θ : CPTOperator H, IsPCTOperator hF Θ
 
 axiom wightman_reconstruction_antiunitary_axiom
     {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    (qft : WightmanTheory FieldIndex H)
+    (qft : WightmanTheory FieldIndex H) (hF : HermitianCyclicFields qft)
     (_hJostIdentity : JostPointReflectionProperty qft) :
-    WightmanReconstructionAntiunitaryProperty qft
+    WightmanReconstructionAntiunitaryProperty qft hF
 
 noncomputable def WightmanReconstructionAntiunitaryProperty.cptOperator
     {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    {qft : WightmanTheory FieldIndex H}
-    (h : WightmanReconstructionAntiunitaryProperty qft) :
+    {qft : WightmanTheory FieldIndex H} {hF : HermitianCyclicFields qft}
+    (h : WightmanReconstructionAntiunitaryProperty qft hF) :
     CPTOperator H :=
   h.2.choose
+
+theorem WightmanReconstructionAntiunitaryProperty.cptOperator_isPCTOperator
+    {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    {qft : WightmanTheory FieldIndex H} {hF : HermitianCyclicFields qft}
+    (h : WightmanReconstructionAntiunitaryProperty qft hF) :
+    IsPCTOperator hF h.cptOperator :=
+  h.2.choose_spec
 
 theorem WightmanReconstructionAntiunitaryProperty.cptOperator_vacuum
     {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    {qft : WightmanTheory FieldIndex H}
-    (h : WightmanReconstructionAntiunitaryProperty qft) :
+    {qft : WightmanTheory FieldIndex H} {hF : HermitianCyclicFields qft}
+    (h : WightmanReconstructionAntiunitaryProperty qft hF) :
     h.cptOperator.toFun qft.vacuum = qft.vacuum :=
-  h.2.choose_spec.1
+  h.cptOperator_isPCTOperator.vacuum_fixed
 
 theorem WightmanReconstructionAntiunitaryProperty.cptOperator_domain
     {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    {qft : WightmanTheory FieldIndex H}
-    (h : WightmanReconstructionAntiunitaryProperty qft) :
-    ∀ (v : H), v ∈ qft.commonDomain → h.cptOperator.toFun v ∈ qft.commonDomain :=
-  h.2.choose_spec.2.1
+    {qft : WightmanTheory FieldIndex H} {hF : HermitianCyclicFields qft}
+    (h : WightmanReconstructionAntiunitaryProperty qft hF) :
+    ∀ (v : H), v ∈ qft.vacuumDomain → h.cptOperator.toFun v ∈ qft.vacuumDomain :=
+  h.cptOperator_isPCTOperator.domain_stable
 
 theorem WightmanReconstructionAntiunitaryProperty.cptOperator_intertwine
     {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    {qft : WightmanTheory FieldIndex H}
-    (h : WightmanReconstructionAntiunitaryProperty qft) :
-    ∀ (a : MinkowskiSpace) (v : H), v ∈ qft.commonDomain →
-      h.cptOperator.toFun (qft.poincareRep (a, 1) v) =
-      qft.poincareRep ((-a : MinkowskiSpace), 1) (h.cptOperator.toFun v) :=
-  h.2.choose_spec.2.2
+    {qft : WightmanTheory FieldIndex H} {hF : HermitianCyclicFields qft}
+    (h : WightmanReconstructionAntiunitaryProperty qft hF) :
+    ∀ (g : PoincareCover) (v : H),
+      h.cptOperator.toFun (qft.poincareRep g v) =
+      qft.poincareRep ((-g.1 : MinkowskiSpace), g.2) (h.cptOperator.toFun v) :=
+  h.cptOperator_isPCTOperator.poincare_reversal
 
 theorem WightmanReconstructionAntiunitaryProperty.cptOperator_preserves_norm
     {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    {qft : WightmanTheory FieldIndex H}
-    (h : WightmanReconstructionAntiunitaryProperty qft) (x : H) :
+    {qft : WightmanTheory FieldIndex H} {hF : HermitianCyclicFields qft}
+    (h : WightmanReconstructionAntiunitaryProperty qft hF) (x : H) :
     ‖h.cptOperator.toFun x‖ = ‖x‖ :=
   h.cptOperator.preserves_norm x
 
 theorem WightmanReconstructionAntiunitaryProperty.cptOperator_bijective
     {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    {qft : WightmanTheory FieldIndex H}
-    (h : WightmanReconstructionAntiunitaryProperty qft) :
+    {qft : WightmanTheory FieldIndex H} {hF : HermitianCyclicFields qft}
+    (h : WightmanReconstructionAntiunitaryProperty qft hF) :
     Function.Bijective h.cptOperator.toFun :=
   h.cptOperator.bijective
 
 theorem WightmanReconstructionAntiunitaryProperty.cptOperator_self_inverse
     {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    {qft : WightmanTheory FieldIndex H}
-    (h : WightmanReconstructionAntiunitaryProperty qft) (x : H) :
+    {qft : WightmanTheory FieldIndex H} {hF : HermitianCyclicFields qft}
+    (h : WightmanReconstructionAntiunitaryProperty qft hF) (x : H) :
     h.cptOperator.toFun (h.cptOperator.toFun x) = x :=
   h.cptOperator.involution x
 
 theorem WightmanReconstructionAntiunitaryProperty.cptOperator_inner_swap
     {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    {qft : WightmanTheory FieldIndex H}
-    (h : WightmanReconstructionAntiunitaryProperty qft) (x y : H) :
+    {qft : WightmanTheory FieldIndex H} {hF : HermitianCyclicFields qft}
+    (h : WightmanReconstructionAntiunitaryProperty qft hF) (x y : H) :
     @inner ℂ H _ (h.cptOperator.toFun x) y =
     @inner ℂ H _ (h.cptOperator.toFun y) x := by
   conv_lhs => rw [← h.cptOperator.involution y]
@@ -318,49 +338,52 @@ theorem BargmannHallWightmanProperty.feeds_jost_point
 theorem BargmannHallWightmanProperty.feeds_wightman_reconstruction
     {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    (qft : WightmanTheory FieldIndex H)
+    (qft : WightmanTheory FieldIndex H) (hF : HermitianCyclicFields qft)
     (hForwardTube : WightmanForwardTubeProperty qft) :
-    WightmanReconstructionAntiunitaryProperty qft :=
-  wightman_reconstruction_antiunitary_axiom qft
+    WightmanReconstructionAntiunitaryProperty qft hF :=
+  wightman_reconstruction_antiunitary_axiom qft hF
     (BargmannHallWightmanProperty.feeds_jost_point qft hForwardTube)
 
 theorem jost_cpt_theorem {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    (qft : WightmanTheory FieldIndex H) :
-    ∃ (Θ : CPTOperator H),
-      Θ.toFun qft.vacuum = qft.vacuum ∧
-      (∀ (v : H), v ∈ qft.commonDomain → Θ.toFun v ∈ qft.commonDomain) ∧
-      (∀ (a : MinkowskiSpace) (v : H), v ∈ qft.commonDomain →
-        Θ.toFun (qft.poincareRep (a, 1) v) =
-        qft.poincareRep ((-a : MinkowskiSpace), 1) (Θ.toFun v)) := by
+    (qft : WightmanTheory FieldIndex H) (hF : HermitianCyclicFields qft) :
+    ∃ Θ : CPTOperator H, IsPCTOperator hF Θ := by
   have hA : WightmanForwardTubeProperty qft :=
     wightman_forward_tube_analyticity_axiom qft
   have hB : BargmannHallWightmanProperty qft :=
     bargmann_hall_wightman_extension_axiom qft hA
   have hC : JostPointReflectionProperty qft :=
     jost_point_total_reflection_axiom qft hB
-  have hD : WightmanReconstructionAntiunitaryProperty qft :=
-    wightman_reconstruction_antiunitary_axiom qft hC
+  have hD : WightmanReconstructionAntiunitaryProperty qft hF :=
+    wightman_reconstruction_antiunitary_axiom qft hF hC
   exact hD.2
 
 theorem cpt_theorem_unconditional {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (qft : WightmanTheory FieldIndex H) (hF : HermitianCyclicFields qft) :
+    ∃ Θ : CPTOperator H, IsPCTOperator hF Θ :=
+  jost_cpt_theorem qft hF
+
+theorem exists_translation_reversing_cpt
+    {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     (qft : WightmanTheory FieldIndex H) :
-    ∃ (Θ : CPTOperator H),
-      Θ.toFun qft.vacuum = qft.vacuum ∧
-      (∀ (v : H), v ∈ qft.commonDomain → Θ.toFun v ∈ qft.commonDomain) ∧
-      (∀ (a : MinkowskiSpace) (v : H), v ∈ qft.commonDomain →
+    ∃ Θ : CPTOperator H, Θ.toFun qft.vacuum = qft.vacuum ∧
+      ∀ (a : MinkowskiSpace) (v : H),
         Θ.toFun (qft.poincareRep (a, 1) v) =
-        qft.poincareRep ((-a : MinkowskiSpace), 1) (Θ.toFun v)) := by
-  obtain ⟨Θ, hvac, hdom, hint⟩ := jost_cpt_theorem qft
-  have hnorm : ‖Θ.toFun qft.vacuum‖ = ‖qft.vacuum‖ := Θ.preserves_norm qft.vacuum
-  refine ⟨Θ, ?_, ?_, ?_⟩
-  ·
-    exact hvac
-  ·
-    exact hdom
-  ·
-    exact hint
+        qft.poincareRep ((-a : MinkowskiSpace), 1) (Θ.toFun v) := by
+  let T : MinkowskiSpace → PoincareCover := fun a => (a, 1)
+  have hmul : ∀ a b : MinkowskiSpace, T (a + b) = T a * T b := fun a b => by
+    change (⟨a + b, 1⟩ : PoincareCover) = ⟨a + lorentzAction (sl2c_to_lorentz 1) b, 1 * 1⟩
+    simp [lorentzAction, map_one, RestrictedLorentzGroup.one_val, Matrix.one_mulVec]
+  obtain ⟨Θ, hΩ, hrev⟩ := TranslationReversingConjugation.exists_conjugation
+    (U := fun a : MinkowskiSpace => qft.poincareRep (T a))
+    (fun a b v => congrArg (fun A : H →L[ℂ] H => A v)
+      ((congrArg qft.poincareRep (hmul a b)).trans (qft.poincareRep_mul (T a) (T b))))
+    (fun v => congrArg (fun A : H →L[ℂ] H => A v) qft.poincareRep_one)
+    (fun a v w => qft.poincareRep_unitary _ v w)
+    qft.vacuum (fun a => qft.vacuum_invariant _)
+  exact ⟨⟨Θ.toFun, Θ.antilinear, Θ.antiunitary, Θ.involution⟩, hΩ, hrev⟩
 
 theorem cpt_implies_equal_masses {FieldIndex : Type*} [Fintype FieldIndex]
     [DecidableEq FieldIndex]
@@ -384,8 +407,8 @@ theorem cpt_implies_equal_masses_unconditional {FieldIndex : Type*} [Fintype Fie
       ∀ (a : MinkowskiSpace) (v : H), v ∈ qft.commonDomain →
         Θ.toFun (qft.poincareRep (a, 1) v) =
         qft.poincareRep ((-a : MinkowskiSpace), 1) (Θ.toFun v) := by
-  obtain ⟨Θ, _hvac, _hdom, hint⟩ := jost_cpt_theorem qft
-  exact ⟨Θ, hint⟩
+  obtain ⟨Θ, _hvac, hint⟩ := exists_translation_reversing_cpt qft
+  exact ⟨Θ, fun a v _ => hint a v⟩
 
 theorem cpt_translation_inner_product
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
@@ -567,7 +590,9 @@ assert_no_sorry cplear_mass_test_bound_pos
 assert_no_sorry cpt_implies_equal_masses
 assert_no_sorry cpt_theorem
 assert_no_sorry cpt_theorem_unconditional
+assert_no_sorry exists_translation_reversing_cpt
 assert_no_sorry cpt_implies_equal_masses_unconditional
+assert_no_sorry WightmanReconstructionAntiunitaryProperty.cptOperator_isPCTOperator
 assert_no_sorry WightmanReconstructionAntiunitaryProperty.cptOperator_vacuum
 assert_no_sorry WightmanReconstructionAntiunitaryProperty.cptOperator_domain
 assert_no_sorry WightmanReconstructionAntiunitaryProperty.cptOperator_intertwine

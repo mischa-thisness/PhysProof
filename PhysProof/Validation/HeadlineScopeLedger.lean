@@ -127,13 +127,15 @@ headline_scope PhysProof.Constructive.transferMatrix_positive_unconditional
 
 headline_scope PhysProof.cpt_theorem_unconditional
   (pillar := "qft-gauge-geometry")
-  (source := "Jost (1957); Streater and Wightman, PCT, Spin and Statistics, and All That, Theorem \
+  (source := "Jost (1957); Streater and Wightman, PCT, Spin and Statistics, and All That, Section \
     4-3: the CPT theorem for Wightman fields.")
-  (grade := conditional_on "wightman_reconstruction_antiunitary_axiom; no field law")
+  (grade := conditional_on "= wightman_reconstruction_antiunitary_axiom; no Fermi fields")
   (axioms := [
     "PhysProof.wightman_forward_tube_analyticity_axiom",
     "PhysProof.wightman_reconstruction_antiunitary_axiom"
   ])
+  (not_verified := "The proof of the field law from Wightman functions. Stated only for \
+    fields that commute at spacelike separation, so Fermi fields are not covered.")
 
 headline_scope PhysProof.anomaly_cancels_su5
   (pillar := "qft-gauge-geometry")

@@ -257,7 +257,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene in PhysProof
 
 /--
-error: -- Found 4 errors in 68984 declarations (plus 58204 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 4 errors in 69326 declarations (plus 58433 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -278,7 +278,7 @@ This linter can be disabled with `@[nolint unusedPhysicsHyp]`. -/
 #lint only unusedPhysicsHyp in PhysProof
 
 /--
-error: -- Found 23 errors in 68984 declarations (plus 58204 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 23 errors in 69326 declarations (plus 58433 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsDataBinder` linter reports:
 UNUSED EXPLICIT DATA/TYPE BINDERS FOUND. Bind physical objects genuinely into the specification or remove the vacuous parameter.
@@ -1337,10 +1337,25 @@ assert_pure_kernel PhysProof.PBR.pbr_premises_satisfiable
 assert_pure_kernel PhysProof.PBR.overlap_sq_le_sum_min
 assert_pure_kernel PhysProof.PBR.overlapping_models_without_independence
 assert_pure_kernel PhysProof.PBR.independence_not_removable
+assert_pure_kernel PhysProof.FreeScalarCPTDomainRefuted.not_forall_domain_preserving_cpt
+assert_pure_kernel PhysProof.FreeScalarCPTDomainRefuted.not_forall_jost_domain_preserving_cpt
+assert_pure_kernel PhysProof.exists_translation_reversing_cpt
+assert_pure_kernel PhysProof.cpt_implies_equal_masses_unconditional
+assert_pure_kernel PhysProof.HermitianCyclicFields.pctMatrix_unique
+assert_pure_kernel PhysProof.IsPCTOperator.toFun_eq
+assert_pure_kernel PhysProof.PCTStatementControls.freeScalar_isPCTOperator
+assert_pure_kernel PhysProof.PCTStatementControls.logPhaseTheory_not_hermitianCyclic
+assert_pure_kernel PhysProof.PCTStatementControls.phaseDoublet_isPCTOperator
+assert_pure_kernel PhysProof.PCTStatementControls.phaseDoublet_no_starless_reflection
+assert_pure_kernel PhysProof.PCTScalarVectorControl.scalarVector_isPCTOperator
+assert_pure_kernel PhysProof.PCTScalarVectorControl.scalarVector_no_unsigned_reflection
+assert_pure_kernel PhysProof.PCTDomainControl.waveTheory_isPCTOperator
+assert_pure_kernel PhysProof.PCTDomainControl.not_forall_hermitianCyclic_domain_preserving_cpt
+assert_pure_kernel PhysProof.ChargedScalarField.isPCTOperator
 
 /--
 info: PhysProof.Quantum.PhotonNumber.entropy_photon_number_inequality: premises not cheaply refutable; witnessed 0/3 (unwitnessed: OAI.EntropyPhotonNumber.State, OAI.EntropyPhotonNumber.FiniteEnergy, OAI.EntropyPhotonNumber.IsBeamSplitterOutput)
-83 headlines probed: 0 refutable, 0 bumped-universe, 49/52 project premise heads witnessed
+83 headlines probed: 0 refutable, 0 bumped-universe, 50/53 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises

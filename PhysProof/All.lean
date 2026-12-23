@@ -289,6 +289,8 @@ import PhysProof.Analysis.UnboundedOperator.SpectralQuantumBridge
 import PhysProof.Analysis.UnboundedOperator.SpectralTheorem
 import PhysProof.Analysis.UnboundedOperator.Spectrum
 import PhysProof.Analysis.UnboundedOperator.StonesTheorem
+import PhysProof.Analysis.UnboundedOperator.TranslationReversingConjugation
+import PhysProof.Analysis.UnboundedOperator.TwoSheetedL2
 import PhysProof.Analysis.UnboundedOperator.UnboundedMultiplicationOnL2
 import PhysProof.Analysis.UnboundedOperator.UnboundedMultiplicationSelfAdjoint
 import PhysProof.Analysis.UnboundedOperator.UnboundedMultiplicationSpectrum
@@ -770,12 +772,14 @@ import PhysProof.Physics.QFT.Axioms.CausalStructure
 import PhysProof.Physics.QFT.Axioms.ForwardConeLaplaceW3
 import PhysProof.Physics.QFT.Axioms.HaagKastler
 import PhysProof.Physics.QFT.Axioms.HaagKastlerAlgebra
+import PhysProof.Physics.QFT.Axioms.HermitianCyclicFields
 import PhysProof.Physics.QFT.Axioms.LCQFT
 import PhysProof.Physics.QFT.Axioms.LCQFTCausalLocality
 import PhysProof.Physics.QFT.Axioms.MinkowskiCausal
 import PhysProof.Physics.QFT.Axioms.OSHalfSpaceBridge
 import PhysProof.Physics.QFT.Axioms.OSTheoryCollapse
 import PhysProof.Physics.QFT.Axioms.OsterwalderSchrader
+import PhysProof.Physics.QFT.Axioms.PCTOperatorCriteria
 import PhysProof.Physics.QFT.Axioms.PoincareGroup
 import PhysProof.Physics.QFT.Axioms.Reconstruction
 import PhysProof.Physics.QFT.Axioms.SchwartzMassiveControl
@@ -885,6 +889,7 @@ import PhysProof.Physics.QFT.Constructive.WilsonTransferL2Real
 import PhysProof.Physics.QFT.Constructive.WilsonTransferL2SquareRoot
 import PhysProof.Physics.QFT.Constructive.WilsonTransferL2Strict
 import PhysProof.Physics.QFT.Constructive.WilsonTransferSquareRoot
+import PhysProof.Physics.QFT.FreeField.ChargedScalarField
 import PhysProof.Physics.QFT.FreeField.FockAntiunitary
 import PhysProof.Physics.QFT.FreeField.FockAntiunitaryCovariance
 import PhysProof.Physics.QFT.FreeField.FockAntiunitaryPoincare
@@ -892,6 +897,7 @@ import PhysProof.Physics.QFT.FreeField.FockAntiunitaryTranslations
 import PhysProof.Physics.QFT.FreeField.FockCyclicity
 import PhysProof.Physics.QFT.FreeField.FockImplementerRigidity
 import PhysProof.Physics.QFT.FreeField.FockIsometricIntertwiner
+import PhysProof.Physics.QFT.FreeField.FockJointSpectralMeasure
 import PhysProof.Physics.QFT.FreeField.FockPoincareStrongContinuity
 import PhysProof.Physics.QFT.FreeField.FockSecondQuantization
 import PhysProof.Physics.QFT.FreeField.FockSpace
@@ -899,6 +905,7 @@ import PhysProof.Physics.QFT.FreeField.FockSpaceContinuityHarness
 import PhysProof.Physics.QFT.FreeField.FockStrongContinuity
 import PhysProof.Physics.QFT.FreeField.FockWeakMixing
 import PhysProof.Physics.QFT.FreeField.FreeScalarAnalyticGluing
+import PhysProof.Physics.QFT.FreeField.FreeScalarCPTDomainRefuted
 import PhysProof.Physics.QFT.FreeField.FreeScalarCPTWightman
 import PhysProof.Physics.QFT.FreeField.FreeScalarCPTWitness
 import PhysProof.Physics.QFT.FreeField.FreeScalarCompactLocalMode
@@ -947,6 +954,9 @@ import PhysProof.Physics.QFT.FreeField.FreeScalarVacuumSpectralProjection
 import PhysProof.Physics.QFT.FreeField.MassShellConjugation
 import PhysProof.Physics.QFT.FreeField.MassShellLorentz
 import PhysProof.Physics.QFT.FreeField.MassShellSpectrum
+import PhysProof.Physics.QFT.FreeField.PCTDomainControl
+import PhysProof.Physics.QFT.FreeField.PCTScalarVectorControl
+import PhysProof.Physics.QFT.FreeField.PCTStatementControls
 import PhysProof.Physics.QFT.FreeField.PauliJordan
 import PhysProof.Physics.QFT.FreeField.PauliJordanCausalSupport
 import PhysProof.Physics.QFT.FreeField.PauliJordanClassicalSolution
