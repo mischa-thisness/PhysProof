@@ -1,7 +1,7 @@
 import OAI.Dynamics.MultipleMixing.Main
 import PhysProof.Util.AssertPureKernel
 
-/-! Rokhlin Multiple Mixing Bridge — Strong mixing implies mixing of all finite orders `k ≥ 3` for probability-preserving measurable automorphisms. -/
+/-! Rokhlin Multiple Mixing Bridge — Strong mixing on a probability space forces measure preservation and implies mixing of every finite order. -/
 
 namespace PhysProof.Analysis.Measure.RokhlinMixing
 
@@ -64,9 +64,13 @@ theorem mixingOfOrder_of_lt_three {Ω : Type*} [MeasurableSpace Ω]
 
 theorem mixing_all_finite_orders {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ]
-    (T : Ω ≃ᵐ Ω) (h_pres : MeasurePreserving T μ μ) (h_mix : OAI.Rokhlin.IsMixing μ T) :
-    ∀ k : ℕ, 3 ≤ k → OAI.Rokhlin.MixingOfOrder μ T k :=
-  OAI.Rokhlin.mixing_all_finite_orders μ T h_pres h_mix
+    (T : Ω ≃ᵐ Ω) (h_mix : OAI.Rokhlin.IsMixing μ T) :
+    ∀ k : ℕ, OAI.Rokhlin.MixingOfOrder μ T k := by
+  intro k
+  rcases Nat.lt_or_ge k 3 with hk | hk
+  · exact mixingOfOrder_of_lt_three μ T h_mix hk
+  · exact OAI.Rokhlin.mixing_all_finite_orders μ T (measurePreserving_of_isMixing μ T h_mix)
+      h_mix k hk
 
 assert_pure_kernel measurePreserving_of_isMixing
 assert_pure_kernel mixingOfOrder_of_lt_three
