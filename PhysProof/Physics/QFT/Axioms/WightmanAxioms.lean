@@ -393,20 +393,6 @@ theorem WightmanTheory.isNonGaussian_implies_field_nonzero
     smearedWightman_vanishes_of_fields_annihilate qft h _ (by simp)
   simp [hw4, hw2_12, hw2_34, hw2_13, hw2_24, hw2_14, hw2_23]
 
-def fourthHaarMoment_SUN (_N : ℕ) : ℝ := 2
-
-theorem fourthHaarMoment_pos (N : ℕ) (_hN : 2 ≤ N) :
-    0 < fourthHaarMoment_SUN N := by
-  unfold fourthHaarMoment_SUN; positivity
-
-theorem fourthHaarMoment_ne_zero (N : ℕ) (_hN : 2 ≤ N) :
-    fourthHaarMoment_SUN N ≠ 0 :=
-  ne_of_gt (fourthHaarMoment_pos N _hN)
-
-theorem haarKurtosis_ne_gaussian (N : ℕ) (_hN : 2 ≤ N) :
-    fourthHaarMoment_SUN N / (1 : ℝ) ^ 2 ≠ 3 := by
-  simp [fourthHaarMoment_SUN]
-
 end PhysProof
 
 namespace PhysProof

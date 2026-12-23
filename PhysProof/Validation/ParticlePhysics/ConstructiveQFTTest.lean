@@ -1,6 +1,7 @@
 import PhysProof.Physics.QFT.TwoDimensional.YangMills2D
 import PhysProof.Physics.QFT.Constructive.RenormalizationGroup
 import PhysProof.Physics.QFT.Constructive.ClusterExpansion
+import PhysProof.Physics.QFT.Constructive.SU2HaarMoments
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Analysis.Complex.ExponentialBounds
@@ -12,6 +13,8 @@ set_option linter.style.longLine false
 noncomputable section
 
 open PhysProof.TwoDimensional PhysProof.Constructive PhysProof.ClusterExpansion
+open PhysProof PhysProof.WilsonConfiguration
+open scoped MeasureTheory
 
 example : betaCoefficient_SUN 2 = 22 / (48 * Real.pi ^ 2) := by
   unfold betaCoefficient_SUN; ring
@@ -137,19 +140,6 @@ example : killingFormCoefficient_SUN 3 = 6 := by
 example : killingFormCoefficient_SUN 5 = 10 := by
   unfold killingFormCoefficient_SUN; norm_num
 
-def fourthHaarMoment_SUN (_N : ℕ) : ℕ := 2
-
-theorem fourthHaarMoment_pos (N : ℕ) (_hN : 0 < N) :
-    0 < fourthHaarMoment_SUN N := by
-  unfold fourthHaarMoment_SUN; norm_num
-
-example : fourthHaarMoment_SUN 2 = 2 := rfl
-example : fourthHaarMoment_SUN 3 = 2 := rfl
-example : fourthHaarMoment_SUN 5 = 2 := rfl
-
-example : 0 < fourthHaarMoment_SUN 2 := fourthHaarMoment_pos 2 (by norm_num)
-example : 0 < fourthHaarMoment_SUN 3 := fourthHaarMoment_pos 3 (by norm_num)
-
 example (κ C : ℝ) : kpMargin κ C = κ - Real.log C := rfl
 
 example {κ C : ℝ} (hC : 0 < C) (h : Real.log C < κ) :
@@ -261,14 +251,14 @@ theorem cqft_val_casimir_haar_and_kp_matches_derived :
      quadraticCasimir_SU2 2 = 6 ∧
      quadraticCasimir_SU2 1 - quadraticCasimir_SU2 0 = 2) ∧
     (bakryEmeryCurvature_SUN 2 = 1 / 2 ∧ bakryEmeryCurvature_SUN 3 = 3 / 4) ∧
-    (∀ N : ℕ, fourthHaarMoment_SUN N = 2) ∧
+    (∫ U : GaugeGroup 2, (U : Matrix (Fin 2) (Fin 2) ℂ).trace.re ^ 4 ∂suHaar 2 = 2) ∧
     (∀ κ C ε : ℝ, kpMargin (κ - ε) C = kpMargin κ C - ε) :=
   ⟨⟨by simp [quadraticCasimir_SU2],
     by simp [quadraticCasimir_SU2]; ring,
     by simp [quadraticCasimir_SU2]; ring,
     casimir_gap_SU2⟩,
    ⟨bakryEmeryCurvature_SU2, bakryEmeryCurvature_SU3⟩,
-   fun _ => rfl,
+   SU2HaarMoments.integral_trace_pow_four,
    fun _ _ _ => kpMargin_sub⟩
 
 theorem cqft_val_mass_gap_coupling_scaling_matches_derived :

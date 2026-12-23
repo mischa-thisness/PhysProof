@@ -812,6 +812,7 @@ import PhysProof.Physics.QFT.Constructive.RectangleExpectation
 import PhysProof.Physics.QFT.Constructive.RectangleHaarPoint
 import PhysProof.Physics.QFT.Constructive.RenormalizationGroup
 import PhysProof.Physics.QFT.Constructive.RenormalizationGroupStatementAudit
+import PhysProof.Physics.QFT.Constructive.SU2HaarMoments
 import PhysProof.Physics.QFT.Constructive.SpectralCorrelationDecay
 import PhysProof.Physics.QFT.Constructive.SymmetryRecovery
 import PhysProof.Physics.QFT.Constructive.ThermodynamicLimit
@@ -872,6 +873,7 @@ import PhysProof.Physics.QFT.Constructive.WilsonReflectionBounds
 import PhysProof.Physics.QFT.Constructive.WilsonReflectionKernel
 import PhysProof.Physics.QFT.Constructive.WilsonReflectionPairing
 import PhysProof.Physics.QFT.Constructive.WilsonReflectionPositivity
+import PhysProof.Physics.QFT.Constructive.WilsonRepresentationGap
 import PhysProof.Physics.QFT.Constructive.WilsonSquareRootGroundStates
 import PhysProof.Physics.QFT.Constructive.WilsonStrongCouplingDecay
 import PhysProof.Physics.QFT.Constructive.WilsonStrongCouplingDecayGeneral

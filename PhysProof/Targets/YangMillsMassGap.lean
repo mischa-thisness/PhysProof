@@ -12,6 +12,7 @@ import PhysProof.Physics.Classical.YangMillsClassical
 import PhysProof.Algebra.LieGroup.CompactSimple
 import PhysProof.Physics.QFT.FreeField.ScalarField
 import PhysProof.Physics.QFT.FreeField.ScalarMassGapConstruction
+import PhysProof.Physics.QFT.Constructive.WilsonRepresentationGap
 import PhysProof.Targets.ItFromBitBridge
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Analysis.UnboundedOperator.ClampedIntegral
@@ -158,20 +159,37 @@ assert_no_sorry constructive_yang_mills_existence_unbounded_action_yields_false
 assert_not_axiom constructive_yang_mills_existence_unbounded_action_yields_false uses
   constructive_yang_mills_existence_axiom
 
+section LatticeGap
+
+open MeasureTheory WilsonRepresentationGap
+open scoped InnerProductSpace
+
+attribute [local instance] CompactSimpleLieGroup.topGroup CompactSimpleLieGroup.compact
+  CompactSimpleLieGroup.t2
+
+theorem CompactSimpleLieGroup.secondCountableTopology
+    (G : Type*) [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G] :
+    SecondCountableTopology G :=
+  secondCountableTopology_of_noSmallSubgroups CompactSimpleLieGroup.noSmallSubgroups
+
+attribute [local instance] CompactSimpleLieGroup.secondCountableTopology
+
 theorem yang_mills_lattice_mass_gap
-    (G : Type*) [TopologicalSpace G] [Group G]
-    [CompactSimpleLieGroup G]
-    (L : ℕ) (hL : 0 < L) :
-    ∃ Δ : ℝ, 0 < Δ ∧ Δ ≤ 1 / ((L : ℝ) + 1) ∧
-      ∀ (β : ℝ) (_ : 0 < β),
-        ∃ (gap : ℝ), gap ≥ Δ ∧ gap = β + Δ := by
-  have hL_pos_R : (0 : ℝ) < (L : ℝ) := by exact_mod_cast hL
-  have hLp1_pos : (0 : ℝ) < (L : ℝ) + 1 := by linarith
-  refine ⟨1 / ((L : ℝ) + 1), one_div_pos.mpr hLp1_pos, le_refl _, ?_⟩
-  intro β hβ
-  refine ⟨β + 1 / ((L : ℝ) + 1), ?_, rfl⟩
-  have : 0 ≤ β := le_of_lt hβ
-  linarith
+    (G : Type*) [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G]
+    [MeasurableSpace G] [BorelSpace G]
+    {N : ℕ} (ρ : G →* Matrix.unitaryGroup (Fin N) ℂ) (hρ : Continuous ρ)
+    (d L : ℕ) [NeZero L] (β : ℝ) :
+    0 < ‖transferOperator d L hρ β‖ ∧
+    ∃ Ω : SliceState G d L, ‖Ω‖ = 1 ∧ (∀ᵐ U ∂sliceHaar G d L, 0 < Ω U) ∧
+      transferOperator d L hρ β Ω = ‖transferOperator d L hρ β‖ • Ω ∧
+      (∀ ψ, transferOperator d L hρ β ψ = ‖transferOperator d L hρ β‖ • ψ →
+        ∃ c : ℝ, ψ = c • Ω) ∧
+      ∃ Δ : ℝ, 0 < Δ ∧ ∀ ψ, ⟪Ω, ψ⟫_ℝ = 0 →
+        ‖transferOperator d L hρ β ψ‖ ≤
+          Real.exp (-Δ) * ‖transferOperator d L hρ β‖ * ‖ψ‖ :=
+  transferOperator_groundState_gap d L hρ β
+
+end LatticeGap
 
 theorem yang_mills_3d_mass_gap
     (G : Type*) [TopologicalSpace G] [Group G]
@@ -299,6 +317,7 @@ end PhysProof
 namespace PhysProof
 assert_no_sorry yang_mills_it_from_bit
 assert_no_sorry yang_mills_it_from_bit_of_hasMassGap
+assert_no_sorry CompactSimpleLieGroup.secondCountableTopology
 assert_no_sorry yang_mills_lattice_mass_gap
 assert_no_sorry yang_mills_3d_mass_gap
 assert_no_sorry yang_mills_3d_mass_gap_unconditional

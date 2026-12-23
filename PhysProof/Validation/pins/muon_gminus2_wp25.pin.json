@@ -4,7 +4,7 @@
   "decl": "PhysProof.muon_gminus2_wp25_zero_tension_bundle",
   "kind": "theorem",
   "statement_sha256": "f778d64bce98735fa1f2b0dffd26d498ecea7f07948c2afdc96a01385c40c388",
-  "statement_and_defs_sha256": "6b2de8fdbb402219a556593f704a3f500f7d47834643cdaf1553f4ea7b34565f",
+  "statement_and_defs_sha256": "26134f55f2dbaef6bd71c374a6c1897ad066be0687021960c2d5cf7832a261ba",
   "cone_size": 690,
   "anonymous_instances_hashed": 123,
   "syntax_decls_hashed": 281,
@@ -1328,7 +1328,7 @@
       "file": "PhysProof/Linter.lean",
       "kind": "def",
       "name": "PhysProof.Linter.hasCandidateUnderscoreOrAnon",
-      "sha256": "b7ce734efdcb3f42cde03b81fe4daa22c7df8a45f3e009fcaadcd723297e3636"
+      "sha256": "52a40e79fa2546d7e595b30f0cabee71d1d37f928d8beea4602740b6609a7a10"
     },
     {
       "file": "PhysProof/Linter.lean",
