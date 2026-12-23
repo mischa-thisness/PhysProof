@@ -178,78 +178,6 @@ theorem timeEvolution_unitary (H_op : Observable H) (t : ℝ) :
   simp only [ContinuousLinearMap.star_eq_adjoint] at hmem
   exact hmem.1
 
-private lemma commutator_skewAdj (A B : H →L[ℂ] H)
-    (hA : IsSelfAdjoint A) (hB : IsSelfAdjoint B) :
-    star (commutator A B) = -commutator A B := by
-  unfold commutator
-  simp only [star_sub, star_mul, hA.star_eq, hB.star_eq, neg_sub]
-
-private lemma eq_zero_of_selfAdj_and_skewAdj (T : H →L[ℂ] H)
-    (hsa : IsSelfAdjoint T) (hskew : star T = -T) : T = 0 := by
-  have heq : T = -T := by rw [← hskew]; exact hsa.star_eq.symm
-  have h1 : T + T = 0 := by
-    nth_rw 1 [heq]
-    exact neg_add_cancel T
-  have h2 : (2 : ℂ) • T = 0 := by rw [two_smul]; exact h1
-  rwa [smul_eq_zero, or_iff_right (two_ne_zero' ℂ)] at h2
-
-private lemma commutator_eq_zero_of_selfAdj (A H_op : Observable H)
-    (hcomm : IsSelfAdjoint (commutator A.op H_op.op)) :
-    commutator A.op H_op.op = 0 :=
-  eq_zero_of_selfAdj_and_skewAdj _ hcomm
-    (commutator_skewAdj A.op H_op.op A.isSelfAdj H_op.isSelfAdj)
-
-private lemma commute_timeEvolution_of_commutator_zero (A H_op : Observable H) (t : ℝ)
-    (hzero : commutator A.op H_op.op = 0) :
-    Commute A.op (timeEvolution H_op t) := by
-  unfold timeEvolution
-  have hcomm : Commute A.op H_op.op := by
-    unfold commutator at hzero
-    rwa [sub_eq_zero] at hzero
-  exact (hcomm.smul_right _).exp_right
-
-private lemma expectationValue_const_of_commutator_zero (A H_op : Observable H)
-    (ψ : QuantumState H) (hevo : ∀ t, ‖timeEvolution H_op t ψ.1‖ = 1)
-    (hzero : commutator A.op H_op.op = 0) (t : ℝ) :
-    expectationValue A ⟨timeEvolution H_op t ψ.1, hevo t⟩ =
-    expectationValue A ψ := by
-  unfold expectationValue
-  have hc := commute_timeEvolution_of_commutator_zero A H_op t hzero
-  have hAU : A.op (timeEvolution H_op t ψ.1) = timeEvolution H_op t (A.op ψ.1) := by
-    have := hc.eq
-    exact congr_fun (congr_arg DFunLike.coe this) ψ.1
-  rw [hAU]
-  have hunit := timeEvolution_unitary H_op t
-  rw [show (inner (𝕜 := ℂ) (timeEvolution H_op t ψ.1) (timeEvolution H_op t (A.op ψ.1))) =
-      (inner (𝕜 := ℂ) ψ.1 (A.op ψ.1)) from by
-    rw [← ContinuousLinearMap.adjoint_inner_left (timeEvolution H_op t)]
-    simp only [← ContinuousLinearMap.comp_apply]
-    rw [show (timeEvolution H_op t).adjoint ∘L timeEvolution H_op t =
-      (timeEvolution H_op t).adjoint * timeEvolution H_op t from rfl]
-    rw [hunit]
-    simp]
-
-theorem ehrenfest (A H_op : Observable H) (ψ : QuantumState H)
-    (hevo : ∀ t, ‖timeEvolution H_op t ψ.1‖ = 1)
-    (hcomm : IsSelfAdjoint (commutator A.op H_op.op)) :
-    HasDerivAt (fun t =>
-      expectationValue A ⟨timeEvolution H_op t ψ.1, hevo t⟩) 0 0 ↔
-    expectationValue ⟨commutator A.op H_op.op, hcomm⟩ ψ = 0 := by
-  have hzero := commutator_eq_zero_of_selfAdj A H_op hcomm
-  constructor
-  ·
-    intro _
-    unfold expectationValue
-    simp [hzero]
-  ·
-    intro _
-    have hconst : (fun t => expectationValue A ⟨timeEvolution H_op t ψ.1, hevo t⟩) =
-        fun _ => expectationValue A ψ := by
-      ext t
-      exact expectationValue_const_of_commutator_zero A H_op ψ hevo hzero t
-    rw [hconst]
-    exact hasDerivAt_const _ _
-
 private instance : IsScalarTower ℝ ℂ H := IsScalarTower.of_algebraMap_smul fun _ _ => rfl
 private instance : IsScalarTower ℝ ℂ (H →L[ℂ] H) :=
   IsScalarTower.of_algebraMap_smul fun _ _ => rfl
@@ -837,7 +765,6 @@ end PhysProof
 namespace PhysProof
 assert_no_sorry timeEvolution_unitary
 assert_no_sorry uncertainty_principle
-assert_no_sorry ehrenfest
 assert_no_sorry timeEvolution_hasDerivAt
 assert_no_sorry identityObservable_expectation
 assert_no_sorry timeEvolution_hasDerivAt_apply
