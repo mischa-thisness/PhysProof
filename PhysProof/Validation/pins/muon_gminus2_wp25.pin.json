@@ -4,10 +4,10 @@
   "decl": "PhysProof.muon_gminus2_wp25_zero_tension_bundle",
   "kind": "theorem",
   "statement_sha256": "f778d64bce98735fa1f2b0dffd26d498ecea7f07948c2afdc96a01385c40c388",
-  "statement_and_defs_sha256": "9a069956664552eb1c07a7dfbd4112bc778dc242cec5ecd58d3e12ed1a165fba",
-  "cone_size": 674,
+  "statement_and_defs_sha256": "6b2de8fdbb402219a556593f704a3f500f7d47834643cdaf1553f4ea7b34565f",
+  "cone_size": 690,
   "anonymous_instances_hashed": 123,
-  "syntax_decls_hashed": 279,
+  "syntax_decls_hashed": 281,
   "modules_scanned": 112,
   "cone": [
     {
@@ -485,6 +485,30 @@
       "sha256": "0214bb278d6f5404b883083c3134a2adfba7431597e98aa221faf5b2c5714295"
     },
     {
+      "file": "PhysProof/Algebra/LieGroup/E8RootOrbitCertificate.lean",
+      "kind": "def",
+      "name": "PhysProof.E8RootOrbitCertificate.blockColumn",
+      "sha256": "9cfa8a7a7f2ec459b321dbbe6813e87c9491e796907de77c04d1e77793927745"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8RootOrbitCertificate.lean",
+      "kind": "def",
+      "name": "PhysProof.E8RootOrbitCertificate.blockRow",
+      "sha256": "14d66b7344f3ccd51bf117adae60cb83f80fa51b9491b64d097c846c80bcdfdb"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8RootOrbitCertificate.lean",
+      "kind": "def",
+      "name": "PhysProof.E8RootOrbitCertificate.parent",
+      "sha256": "f67b1024ff777456a394c241aca432b7cd8d969b8c41aa121849ccc91514a3f3"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8RootOrbitCertificate.lean",
+      "kind": "def",
+      "name": "PhysProof.E8RootOrbitCertificate.parentBlocks",
+      "sha256": "691a5b715f8c0620c310a71171109aada3c68c1cf616ee6c7142e7994e1b53a7"
+    },
+    {
       "file": "PhysProof/Algebra/LieGroup/E8RootSystem.lean",
       "kind": "abbrev",
       "name": "PhysProof.E8RootSystem.Root",
@@ -621,6 +645,12 @@
       "kind": "def",
       "name": "PhysProof.Octonion.ofLinearEquiv",
       "sha256": "0216096a85eed91a97309817194fd8c36c55a0d167277b5815ac3cc2bc977288"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/OctonionAutomorphism.lean",
+      "kind": "def",
+      "name": "PhysProof.Octonion.one",
+      "sha256": "a5f0aaf36698d1ea7c6fd7f9dce8214104f8f7470d480df58ccbd1640bd3d2f8"
     },
     {
       "file": "PhysProof/Algebra/LieGroup/PositiveAdjointMatrixLieAlgebra.lean",
@@ -996,6 +1026,12 @@
     },
     {
       "file": "PhysProof/Foundations/Units.lean",
+      "kind": "def",
+      "name": "PhysProof.Quantity.ofReal",
+      "sha256": "a7bee16abb6c6bb8ce6f75e8c3cb46ce0148ec36c0052fb4639e04a9471cb930"
+    },
+    {
+      "file": "PhysProof/Foundations/Units.lean",
       "kind": "instance",
       "name": "PhysProof.__anon_instance#1",
       "sha256": "fb3c8b436c2a0d98d85cdde57161a7eb82e9092cca7d94afecccb19e5955bf06"
@@ -1182,6 +1218,12 @@
     },
     {
       "file": "PhysProof/Linter.lean",
+      "kind": "inductive",
+      "name": "PhysProof.Linter.GuardFact",
+      "sha256": "3aad4f80afca9a1e38f750c439fd14be833b22d05319b21d758097094e222052"
+    },
+    {
+      "file": "PhysProof/Linter.lean",
       "kind": "elab",
       "name": "PhysProof.Linter.__syntax_elab#1",
       "sha256": "4fc3b987d3052bb53b4aa10fcd3e05fde8c8c6831d9536dd3492921107ff3d42"
@@ -1190,12 +1232,24 @@
       "file": "PhysProof/Linter.lean",
       "kind": "elab",
       "name": "PhysProof.Linter.__syntax_elab#2",
-      "sha256": "3370753e5062a2dd50561df420f8d9dce6af8c3c23f4b18d52ebc957db9ca52b"
+      "sha256": "a3d13081bb66793ebe6892837667c0a3f844a731729c34514ed6a28a4b8bcbb3"
     },
     {
       "file": "PhysProof/Linter.lean",
       "kind": "elab",
       "name": "PhysProof.Linter.__syntax_elab#3",
+      "sha256": "7f2f218157135dd2db91e51f5224d7dc7268a0c9dc326f256a44974000773678"
+    },
+    {
+      "file": "PhysProof/Linter.lean",
+      "kind": "elab",
+      "name": "PhysProof.Linter.__syntax_elab#4",
+      "sha256": "9baed72c0c597bdededf2549632cde0238419417ed77be1e808b87fd31253a75"
+    },
+    {
+      "file": "PhysProof/Linter.lean",
+      "kind": "elab",
+      "name": "PhysProof.Linter.__syntax_elab#5",
       "sha256": "bf18bb47310b9e9c11b63003c3486b50f4c9c8e92374593b2a94e4bc1f10dad3"
     },
     {
@@ -1207,26 +1261,32 @@
     {
       "file": "PhysProof/Linter.lean",
       "kind": "def",
-      "name": "PhysProof.Linter.checkPartialDomainJunkRatchet",
-      "sha256": "4fa401d221fb5c8bf568080475d8208415b35885cbeaea739486c4909d314bbc"
-    },
-    {
-      "file": "PhysProof/Linter.lean",
-      "kind": "def",
       "name": "PhysProof.Linter.checkSimpAndMathlibInstRatchet",
       "sha256": "bba6fb7c9dbd3b66126b9cd2259b2e0e8935898c8f451b20f24ad7497fc453cf"
     },
     {
       "file": "PhysProof/Linter.lean",
       "kind": "def",
-      "name": "PhysProof.Linter.collectHypConjuncts",
-      "sha256": "68529f0543f7589ed80096ef8dcc10b617fc61d4d5b53aafcaa54c0a1cfaa00d"
+      "name": "PhysProof.Linter.collectGuardFacts",
+      "sha256": "d6db712d18e969b39fc0570ec47036b69e10f4e96afef9e10652ca2792b0c322"
+    },
+    {
+      "file": "PhysProof/Linter.lean",
+      "kind": "def",
+      "name": "PhysProof.Linter.constructorPartialJunk",
+      "sha256": "041c2975250c015bd2f7a449e9ad07ec2a2c94fddd0c41ed2565665716cc1e1a"
+    },
+    {
+      "file": "PhysProof/Linter.lean",
+      "kind": "def",
+      "name": "PhysProof.Linter.divisionStructures",
+      "sha256": "7b412a2498971f4511f27120d3094f2a0a490472f283c7a6aef9f44fbba4b281"
     },
     {
       "file": "PhysProof/Linter.lean",
       "kind": "def",
       "name": "PhysProof.Linter.exprMentionsPartialOp",
-      "sha256": "6334df25d248e74f23897eaac3b13348ad14b7108780ca1cff27d9b70614035f"
+      "sha256": "b3a76d73bab4ee027913e15851ddad1307268f0ee27e0abe3fc1ca590ae8458a"
     },
     {
       "file": "PhysProof/Linter.lean",
@@ -1261,6 +1321,12 @@
     {
       "file": "PhysProof/Linter.lean",
       "kind": "def",
+      "name": "PhysProof.Linter.guardFactsOf",
+      "sha256": "568ee63d7f3f82bdded56eadb83fe7ee3730bd3d09ea10d0c1028b7ffed28765"
+    },
+    {
+      "file": "PhysProof/Linter.lean",
+      "kind": "def",
       "name": "PhysProof.Linter.hasCandidateUnderscoreOrAnon",
       "sha256": "b7ce734efdcb3f42cde03b81fe4daa22c7df8a45f3e009fcaadcd723297e3636"
     },
@@ -1279,38 +1345,62 @@
     {
       "file": "PhysProof/Linter.lean",
       "kind": "def",
+      "name": "PhysProof.Linter.hasJunkDivision",
+      "sha256": "0f65bdd5c1d0875b3a08a99fa78c0787cd79d3556f8127ef544480fe5d5edca8"
+    },
+    {
+      "file": "PhysProof/Linter.lean",
+      "kind": "def",
       "name": "PhysProof.Linter.headForallBinders",
       "sha256": "8f214af4ca2649d76c47db8842e9fb56819199a9dcb591ae9cd769dd7be515bf"
     },
     {
       "file": "PhysProof/Linter.lean",
       "kind": "def",
+      "name": "PhysProof.Linter.isFloorDivType",
+      "sha256": "8d73b9f70953f76ddaf8000b88817e686dc46b2f2d0a0d703ddcaa79ed570b75"
+    },
+    {
+      "file": "PhysProof/Linter.lean",
+      "kind": "def",
       "name": "PhysProof.Linter.isKnownNonneg",
-      "sha256": "da862cc3faff587958073d46bf2e86cffddac8dba1c3004b28f9c9b708ea6252"
+      "sha256": "c8fb54ffcad58ff7c201d57bcf4b7ddecc8d12cbc33d9b8a685467d6ae324f93"
     },
     {
       "file": "PhysProof/Linter.lean",
       "kind": "def",
       "name": "PhysProof.Linter.isKnownNonzero",
-      "sha256": "601e61870296af5f343e05c9536bc3d0b7a6d7b3fd918c4d5b575dafa2c22317"
+      "sha256": "a989a70ba002b302002e93431e7a59b9eb9241c2f9c35574263bb46c4cf06468"
     },
     {
       "file": "PhysProof/Linter.lean",
       "kind": "def",
       "name": "PhysProof.Linter.isKnownPos",
-      "sha256": "78802c6ff7db8b3adadfcabcfd133d9e475528816ea86c250b50d72fd1c7fc05"
+      "sha256": "81591e2f624d8c2d438e345f90686ccccb41a5afdde905d8b3817d847515b60f"
     },
     {
       "file": "PhysProof/Linter.lean",
       "kind": "def",
       "name": "PhysProof.Linter.isNatSubGuarded",
-      "sha256": "ce0e3919ce9b1ab0b988a127497e654b36d2d85636372012ef5f634c2b25fd7b"
+      "sha256": "94a7dad6af0f34931aca9ff6a89fae60cd288142b0ee882116a9e8ea1a615c5f"
     },
     {
       "file": "PhysProof/Linter.lean",
       "kind": "def",
-      "name": "PhysProof.Linter.isPosNumLit",
-      "sha256": "8e1c164e49697f1b0c60683ec0e0e8259c7e3b7634d9bcbcf6130cd07c610832"
+      "name": "PhysProof.Linter.isNonnegType",
+      "sha256": "17f2456fdee9577589d0e3f6dac2fed720abc75170f2c9f3a75adcf7906df7ff"
+    },
+    {
+      "file": "PhysProof/Linter.lean",
+      "kind": "def",
+      "name": "PhysProof.Linter.isNumCast",
+      "sha256": "8c0ef8c65dd5d88b19cd90bc598033291a1c31599b9f467bf58c115075abc498"
+    },
+    {
+      "file": "PhysProof/Linter.lean",
+      "kind": "def",
+      "name": "PhysProof.Linter.isOrderedNumType",
+      "sha256": "8c6f03d5f7563f0d74d1b760323d9f2dd6ed885b90ad128277ae3ecead269d56"
     },
     {
       "file": "PhysProof/Linter.lean",
@@ -1321,44 +1411,44 @@
     {
       "file": "PhysProof/Linter.lean",
       "kind": "def",
+      "name": "PhysProof.Linter.isTypeIn",
+      "sha256": "a97a3da12f0e7cb15cfdff9e58f5a550baa21b3f18830192e8cc126c7bb11a2e"
+    },
+    {
+      "file": "PhysProof/Linter.lean",
+      "kind": "def",
+      "name": "PhysProof.Linter.isZeroLit",
+      "sha256": "51d2664886b0eac2a2c9532b132242cb03215fa6c8670c58d590301ec6b730c2"
+    },
+    {
+      "file": "PhysProof/Linter.lean",
+      "kind": "def",
       "name": "PhysProof.Linter.lambdaBoundedTelescopePastLets",
       "sha256": "bd373d607dfbd85ba59736b62ee4343dfc7cf08523f5f3e504cb28287b3208a6"
     },
     {
       "file": "PhysProof/Linter.lean",
       "kind": "def",
-      "name": "PhysProof.Linter.partialDomainJunkCeiling",
-      "sha256": "bf09794330e148bead6c64435fd6f9774ddb903aaea569c85a40f022d4707098"
+      "name": "PhysProof.Linter.natLit",
+      "sha256": "b0000522a1a2ae26bbbea684f58eb0af5599812bb768826265bdac8380423fde"
     },
     {
       "file": "PhysProof/Linter.lean",
       "kind": "def",
-      "name": "PhysProof.Linter.partialDomainJunkDivCeiling",
-      "sha256": "eaf4f57c33ec306a84b3c545ee93e6527e7847e785cf36d24e579d19a33c4c26"
+      "name": "PhysProof.Linter.numeralSign",
+      "sha256": "8d1b4bba2c3bd385c94a9bdc68020427f51b28cc67b3fc7334d05df4e0833c09"
     },
     {
       "file": "PhysProof/Linter.lean",
       "kind": "def",
-      "name": "PhysProof.Linter.partialDomainJunkLogCeiling",
-      "sha256": "484d80b224f5896ef557058374112be73a38ab52ace1c970bf3f8814c0bfde9f"
+      "name": "PhysProof.Linter.partialDomainFindings",
+      "sha256": "81de98231045757f3118ad1893bf6a90a626da953033be5630b00a57383c67f5"
     },
     {
       "file": "PhysProof/Linter.lean",
       "kind": "def",
-      "name": "PhysProof.Linter.partialDomainJunkNatSubCeiling",
-      "sha256": "ecf230fd49c962c25ba6fa3ab6151324dc470406815a4bde8f8dff94aa162849"
-    },
-    {
-      "file": "PhysProof/Linter.lean",
-      "kind": "def",
-      "name": "PhysProof.Linter.partialDomainJunkNoTPCeiling",
-      "sha256": "c3bf6f2a4c050f0580e2cf348827022aa711f25a443bb67ed61ef8d2b7ed391f"
-    },
-    {
-      "file": "PhysProof/Linter.lean",
-      "kind": "def",
-      "name": "PhysProof.Linter.partialDomainJunkSqrtCeiling",
-      "sha256": "5e31adc3da8d6cddf6b917be3a2145d86d2cdc64f920933c570e9e2f45fb65cc"
+      "name": "PhysProof.Linter.partialDomainKinds",
+      "sha256": "0a80e9ce6ffb5b4faa199aed8043004fa1035eed53980c7059c6b9a3974270ad"
     },
     {
       "file": "PhysProof/Linter.lean",
@@ -1369,8 +1459,14 @@
     {
       "file": "PhysProof/Linter.lean",
       "kind": "def",
+      "name": "PhysProof.Linter.sameExpr",
+      "sha256": "5b30e81d6378cb9593a6447f7aeb8290eabe2f77598eef8747a3a0ff72f0b61b"
+    },
+    {
+      "file": "PhysProof/Linter.lean",
+      "kind": "def",
       "name": "PhysProof.Linter.scanSpecPartialJunk",
-      "sha256": "2db58bc71e5c618c9a1eb22a248ec236d8dfcb288d1ab0f6264697db46ab78d5"
+      "sha256": "8db9aeb6c6f17cae9e2337e44d7c58e7e2e35aee45d78c8c58a95204c2236391"
     },
     {
       "file": "PhysProof/Linter.lean",
@@ -1381,14 +1477,14 @@
     {
       "file": "PhysProof/Linter.lean",
       "kind": "def",
-      "name": "PhysProof.Linter.unwrapRatOrNatLit",
-      "sha256": "fae85ad65a969020e4252fab59ad267fa3bae864992bb99abb11171dc90cb53f"
+      "name": "PhysProof.Linter.statementPartialJunk",
+      "sha256": "fe24bb06d9694be0c31f93e827114d29c59bc17a71ba108ae7d77400dec9c7bd"
     },
     {
       "file": "PhysProof/Linter.lean",
       "kind": "def",
-      "name": "PhysProof.Linter.withOuterHypsAndConcl",
-      "sha256": "18cf2888ba150176e9221ec181f2a0228ed900545719376f0b8d7361a64fb09a"
+      "name": "PhysProof.Linter.withOuterFactsAndConcl",
+      "sha256": "5b39e38f5866ac5fb1439c5dc380d1e99790d4642ab74ccfc652827b5c43431c"
     },
     {
       "file": "PhysProof/Physics/GUT/GeorgiGlashow.lean",

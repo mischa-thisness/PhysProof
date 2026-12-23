@@ -257,7 +257,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene in PhysProof
 
 /--
-error: -- Found 4 errors in 69326 declarations (plus 58433 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 4 errors in 69672 declarations (plus 58816 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -278,7 +278,7 @@ This linter can be disabled with `@[nolint unusedPhysicsHyp]`. -/
 #lint only unusedPhysicsHyp in PhysProof
 
 /--
-error: -- Found 23 errors in 69326 declarations (plus 58433 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 23 errors in 69672 declarations (plus 58816 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsDataBinder` linter reports:
 UNUSED EXPLICIT DATA/TYPE BINDERS FOUND. Bind physical objects genuinely into the specification or remove the vacuous parameter.
@@ -345,14 +345,56 @@ This linter can be disabled with `@[nolint unusedPhysicsDataBinder]`. -/
 #guard_msgs (whitespace := lax) in
 #lint only unusedPhysicsDataBinder in PhysProof
 
-/--
-info: partialDomainJunk: total=3389 noTP=2892 Nat.sub=324 div=2230 Real.sqrt=248 Real.log=793
--/
-#guard_msgs (whitespace := lax) in
-#ratchet_partial_domain_junk
+assert_partial_domain_junk "div" : ∀ z : Complex, 1 / (1 + z ^ 2) = z
+assert_partial_domain_junk "div" : ∀ s : Complex, 1 / (1 + 2 ^ s) = s
+assert_partial_domain_junk "div" : ∀ x : Real, x ≠ 0 → 1 / x ^ ((1:Real) / 2) = x
+assert_partial_domain_junk "inv" : ∀ x : Real, x⁻¹ = x
+assert_partial_domain_junk "inv" : ∀ a b : Real, a * b⁻¹ = a
+assert_partial_domain_junk "Real.log" : ∀ l : List Real, l.map Real.log = l
+assert_partial_domain_junk "div" : ∀ (K : Type) [Field K] (u v : K), u / v = u
+assert_partial_domain_junk "div" : ∀ (K : Type) [Field K] (u : K), u / 2 = u
+assert_partial_domain_junk "Real.log" : ∀ x : Real, (fun t : Real => Real.log t = t) x
+assert_partial_domain_junk "Real.log" : ∀ x : Real, 0 ≤ x → Real.log x = x
+assert_partial_domain_junk "Real.log" : ∀ x : Real, -1 < x → Real.log x = x
+assert_partial_domain_junk "Real.log" : ∀ x : Real, x ∈ Set.Icc (0:Real) 1 → Real.log x = x
+assert_partial_domain_junk "Real.log" : ∀ x : Real, x ∈ Set.Iio (0:Real) → Real.log x = x
+assert_partial_domain_junk "Real.sqrt" : ∀ x : Real, Real.sqrt (x ^ 3) = x
+assert_partial_domain_junk "div" : ∀ x y : Real, x < y → 1 / (x + y) = x
+assert_partial_domain_junk "Real.log" : ∀ x y : Real, x < y → y < x → Real.log x = x
+assert_partial_domain_junk "div" : ∀ n k : Nat, k ≠ 0 → (1:Real) / ((k / n : Nat) : Real) = 1
+assert_partial_domain_junk : ∀ x : Real, 0 < x → Real.log x = x
+assert_partial_domain_junk : ∀ x : Real, 1 / (1 + x ^ 2) = x
+assert_partial_domain_junk : ∀ x : Real, 1 / (1 + x * x) = x
+assert_partial_domain_junk : ∀ x : Real, Real.sqrt |x| = x
+assert_partial_domain_junk : ∀ x : Real, x ∈ Set.Ioi (0:Real) → Real.log x = x
+assert_partial_domain_junk : ∀ x : Real, x ∈ Set.Ioo (0:Real) 1 → Real.log x = x
+assert_partial_domain_junk : ∀ x : Real, x ∈ Set.Icc (1:Real) 2 → Real.log x = x
+assert_partial_domain_junk : ∀ x : Real, (if 0 < x then Real.log x else 0) = x
+assert_partial_domain_junk : ∀ x : Real, (if x ≤ 0 then 0 else Real.log x) = x
+assert_partial_domain_junk : ∀ (x : Real) (n : Nat), x / ((n : Real) + 1) = x
+assert_partial_domain_junk : ∀ n : Nat, Real.sqrt (n : Real) = 0
+assert_partial_domain_junk : ∀ n : Nat, 0 < n → (1:Real) / n = 0
+assert_partial_domain_junk : ∀ n : Nat, [NeZero n] → (n:Real)⁻¹ = 0
+assert_partial_domain_junk : ∀ x : Real, x / 0.5 = x
+assert_partial_domain_junk : ∀ x : Real, 1 < x → Real.log x = x
+assert_partial_domain_junk : ∀ x y : Real, 0 < x → x < y → Real.log y = x
+assert_partial_domain_junk : ∀ x : Real, Real.log x = x ∧ 0 < x
+assert_partial_domain_junk : ∀ x y : Real, x < y → 1 / (y - x) = x
+assert_partial_domain_junk : ∀ x y : Real, x ≠ y → (x - y)⁻¹ = x
+assert_partial_domain_junk : ∀ x : Real, x ≠ 0 → 1 / x ^ 2 = x
+assert_partial_domain_junk : ∀ x : Real, 0 < x → 1 / x ^ ((1:Real) / 2) = x
+assert_partial_domain_junk : ∀ z : Complex, z / (2 * (Real.pi : Complex)) = z
+assert_partial_domain_junk : ∀ (K : Type) [Field K] (u v : K), v ≠ 0 → u / v = u
+assert_partial_domain_junk : ∀ (G : Type) [Group G] (u v : G), u / v = u * v⁻¹
 
 /--
-info: simp_and_instances: userSimpAll=3912 userSimpNoTP=1380 simpAll=6014 scopedSimp=0 mathlibInstAll=602 mathlibInstNoTP=368 scopedInst=62
+info: partialDomainJunk: total=3069 noTP=2582 Nat.sub=232 div=1703 inv=358 Real.sqrt=173 Real.log=754
+-/
+#guard_msgs (whitespace := lax) in
+#ratchet_partial_domain_junk "pins/partial_domain_junk.txt"
+
+/--
+info: simp_and_instances: userSimpAll=3912 userSimpNoTP=1380 simpAll=6014 scopedSimp=0 mathlibInstAll=602 mathlibInstNoTP=368 scopedInst=65
 -/
 #guard_msgs (whitespace := lax) in
 #ratchet_simp_and_mathlib_instances

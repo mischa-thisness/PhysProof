@@ -35,7 +35,7 @@ Automation (`--stamp-trust`) **never** edits or relaxes this block. Any breach f
 | `toolchain` | `leanprover/lean4:v4.37.0` | `lean-toolchain` |
 | `mathlib_rev` | `b19a33db3379b26e9dd8e640ee93c4f0548fca0a` | `lake-manifest.json` |
 | `lean_files` | `1823` | `check_lean_hygiene.py` lexer scan |
-| `audited_decls` | `69326` | `PhysProof/Validation/RootGates.lean` |
+| `audited_decls` | `69672` | `PhysProof/Validation/RootGates.lean` |
 | `unused_physics_hyp` | `4` | `PhysProof/Validation/RootGates.lean` |
 | `forbidden_escape_hatches` | `0` | `check_lean_hygiene.py --vendor-audit` |
 | `native_decide_hits` | `0` | `check_lean_hygiene.py` (`NATIVE_DECIDE_PINNED_COUNTS`) |

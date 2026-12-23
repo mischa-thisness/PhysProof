@@ -1514,272 +1514,316 @@ run_elab withoutModifyingEnv do
   unless flaggedGrp == #[`G] do
     throwError s!"unusedPhysicsDataBinder missed ignored type with instance: {flaggedGrp}"
 
-private def isPosNumLit (e : Expr) : Option Nat :=
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
+private inductive GuardFact where
+  | lt (a b : Expr)
+  | le (a b : Expr)
+  | ne (a b : Expr)
+  | eq (a b : Expr)
+
+private def isTypeIn (names : List Name) (ty : Expr) : Bool :=
+  match ty.consumeMData.getAppFn with
+  | .const n _ => ty.consumeMData.getAppNumArgs == 0 && names.contains n
+  | _ => false
+
+private def isNonnegType : Expr → Bool := isTypeIn [``Nat, `NNReal, `NNRat]
+
+private def isOrderedNumType : Expr → Bool :=
+  isTypeIn [``Nat, ``Int, ``Rat, `Real, `NNReal, `NNRat]
+
+private def isFloorDivType : Expr → Bool := isTypeIn [``Nat, ``Int]
+
+private def natLit? (e : Expr) : Option Nat :=
   let e := e.consumeMData
   if let some n := e.rawNatLit? then some n
-  else if e.isAppOfArity ``OfNat.ofNat 3 then
-    e.getAppArgs[1]!.rawNatLit?
+  else if e.isAppOfArity ``OfNat.ofNat 3 then e.getAppArgs[1]!.consumeMData.rawNatLit?
   else if e.isAppOfArity ``Zero.zero 2 then some 0
+  else if e.isAppOfArity ``One.one 2 then some 1
   else none
 
-private def unwrapRatOrNatLit (e : Expr) : Option Nat :=
+private def isNumCast (e : Expr) : Bool :=
+  e.isAppOfArity ``Nat.cast 3 || e.isAppOfArity ``Int.cast 3 || e.isAppOfArity `Rat.cast 3 ||
+    e.isAppOfArity `Complex.ofReal 1 || e.isAppOfArity `NNReal.toReal 1
+
+private partial def numeralSign? (e : Expr) : Option Nat :=
   let e := e.consumeMData
-  if let some n := isPosNumLit e then some n
-  else if e.isAppOfArity ``Nat.cast 3 then
-    isPosNumLit e.getAppArgs[2]!
-  else if e.isAppOfArity ``Int.cast 3 then
-    let arg := e.getAppArgs[2]!.consumeMData
-    if arg.isAppOfArity ``OfNat.ofNat 3 then arg.getAppArgs[1]!.rawNatLit?
-    else none
+  if let some n := natLit? e then some n
+  else if e.isAppOfArity ``OfScientific.ofScientific 5 then natLit? e.getAppArgs[2]!
+  else if isNumCast e then numeralSign? e.appArg!
   else none
 
-private partial def isKnownNonneg (hyps : Array Expr) (e : Expr) : Bool :=
+private def isZeroLit (e : Expr) : Bool := numeralSign? e == some 0
+
+private partial def collectGuardFacts (h : Expr) : Array GuardFact :=
+  let h := h.cleanupAnnotations
+  let args := h.getAppArgs
+  let ne := fun (ty a b : Expr) =>
+    if isNonnegType ty then
+      if isZeroLit b then #[.ne a b, .lt b a]
+      else if isZeroLit a then #[.ne a b, .lt a b]
+      else #[.ne a b]
+    else #[.ne a b]
+  if h.isAppOfArity ``And 2 then collectGuardFacts args[0]! ++ collectGuardFacts args[1]!
+  else if h.isAppOfArity ``LT.lt 4 then #[.lt args[2]! args[3]!]
+  else if h.isAppOfArity ``GT.gt 4 then #[.lt args[3]! args[2]!]
+  else if h.isAppOfArity ``LE.le 4 then #[.le args[2]! args[3]!]
+  else if h.isAppOfArity ``GE.ge 4 then #[.le args[3]! args[2]!]
+  else if h.isAppOfArity ``Ne 3 then ne args[0]! args[1]! args[2]!
+  else if h.isAppOfArity ``Eq 3 then #[.eq args[1]! args[2]!]
+  else if h.isAppOfArity `NeZero 3 then ne args[0]! args[2]! (mkRawNatLit 0)
+  else if h.isAppOfArity `Fact 1 then collectGuardFacts args[0]!
+  else if h.isAppOfArity ``Not 1 then
+    let p := args[0]!.cleanupAnnotations
+    let ty := p.getAppArgs[0]?.getD p
+    if p.isAppOfArity ``Eq 3 then ne ty p.getAppArgs[1]! p.getAppArgs[2]!
+    else if isOrderedNumType ty then
+      match collectGuardFacts p with
+      | #[.lt a b] => #[.le b a]
+      | #[.le a b] => #[.lt b a]
+      | _ => #[]
+    else #[]
+  else if h.isAppOfArity ``Membership.mem 5 then
+    let s := args[3]!.consumeMData
+    let x := args[4]!
+    let b := s.getAppArgs
+    match s.getAppFn.constName?, b.size with
+    | some `Set.Ioi, 3 => #[.lt b[2]! x]
+    | some `Set.Ici, 3 => #[.le b[2]! x]
+    | some `Set.Iio, 3 => #[.lt x b[2]!]
+    | some `Set.Iic, 3 => #[.le x b[2]!]
+    | some `Set.Ioo, 4 => #[.lt b[2]! x, .lt x b[3]!]
+    | some `Set.Ioc, 4 => #[.lt b[2]! x, .le x b[3]!]
+    | some `Set.Ico, 4 => #[.le b[2]! x, .lt x b[3]!]
+    | some `Set.Icc, 4 => #[.le b[2]! x, .le x b[3]!]
+    | _, _ => #[]
+  else #[]
+
+private def sameExpr (a b : Expr) : Bool := a.consumeMData == b.consumeMData
+
+private partial def isKnownNonneg (facts : Array GuardFact) (e : Expr) (fuel : Nat := 2) : Bool :=
   let e := e.consumeMData
-  if unwrapRatOrNatLit e |>.isSome then true
+  let args := e.getAppArgs
+  let rec' := fun x => isKnownNonneg facts x fuel
+  if (numeralSign? e).isSome then true
   else if e.isConstOf `Real.pi || e.isAppOfArity `Real.exp 1 || e.isAppOfArity `Real.sqrt 1 ||
-      e.isAppOfArity `abs 3 || e.isAppOfArity `norm 3 || e.isAppOfArity `Norm.norm 3 ||
+      e.isAppOfArity `Real.cosh 1 || e.isAppOfArity `abs 4 || e.isAppOfArity `Norm.norm 3 ||
       e.isAppOfArity `NNReal.toReal 1 || e.isAppOfArity `ENNReal.toReal 1 ||
-      e.isAppOfArity `Finset.card 2 then true
-  else if e.isAppOfArity ``HPow.hPow 6 then
-    let args := e.getAppArgs
-    match isPosNumLit args[5]! with
-    | some k => k % 2 == 0 || isKnownNonneg hyps args[4]!
-    | none => isKnownNonneg hyps args[4]!
-  else if e.isAppOfArity ``HAdd.hAdd 6 then
-    isKnownNonneg hyps e.getAppArgs[4]! && isKnownNonneg hyps e.getAppArgs[5]!
-  else if e.isAppOfArity ``HMul.hMul 6 then
-    isKnownNonneg hyps e.getAppArgs[4]! && isKnownNonneg hyps e.getAppArgs[5]!
-  else if e.isAppOfArity ``HDiv.hDiv 6 then
-    isKnownNonneg hyps e.getAppArgs[4]! && isKnownNonneg hyps e.getAppArgs[5]!
+      e.isAppOfArity ``Nat.cast 3 then true
+  else if isNumCast e then rec' e.appArg!
+  else if (e.isAppOfArity ``HAdd.hAdd 6 || e.isAppOfArity ``HMul.hMul 6 || e.isAppOfArity ``HDiv.hDiv 6 ||
+      e.isAppOfArity ``HSub.hSub 6 || e.isAppOfArity ``HPow.hPow 6) && isNonnegType args[0]! then true
+  else if e.isAppOfArity ``HPow.hPow 6 &&
+      ((isOrderedNumType args[0]! && (natLit? args[5]!).any (· % 2 == 0)) ||
+        (isOrderedNumType args[1]! && rec' args[4]!)) then true
+  else if e.isAppOfArity ``HMul.hMul 6 && isOrderedNumType args[0]! && sameExpr args[4]! args[5]! then true
+  else if (e.isAppOfArity ``HAdd.hAdd 6 || e.isAppOfArity ``HMul.hMul 6 || e.isAppOfArity ``HDiv.hDiv 6) &&
+      rec' args[4]! && rec' args[5]! then true
+  else if e.isAppOfArity ``Inv.inv 3 && rec' args[2]! then true
   else
-    hyps.any fun h =>
-      let h := h.consumeMData
-      (if h.isAppOfArity ``LE.le 4 then
-        let a := h.getAppArgs
-        (unwrapRatOrNatLit a[2]! == some 0 && a[3]! == e)
-      else if h.isAppOfArity ``LT.lt 4 then
-        let a := h.getAppArgs
-        (unwrapRatOrNatLit a[2]! == some 0 && a[3]! == e)
-      else if h.isAppOfArity ``GE.ge 4 then
-        let a := h.getAppArgs
-        (unwrapRatOrNatLit a[3]! == some 0 && a[2]! == e)
-      else if h.isAppOfArity ``GT.gt 4 then
-        let a := h.getAppArgs
-        (unwrapRatOrNatLit a[3]! == some 0 && a[2]! == e)
-      else false)
+    let isDiff := e.isAppOfArity ``HSub.hSub 6
+    facts.any fun
+      | .lt a b | .le a b =>
+        (isDiff && sameExpr a args[5]! && sameExpr b args[4]!) ||
+          (sameExpr b e && (isZeroLit a || (fuel > 0 && isKnownNonneg facts a (fuel - 1))))
+      | .eq a b =>
+        fuel > 0 && ((sameExpr a e && isKnownNonneg facts b (fuel - 1)) ||
+          (sameExpr b e && isKnownNonneg facts a (fuel - 1)))
+      | .ne .. => false
 
-private partial def isKnownPos (hyps : Array Expr) (e : Expr) : Bool :=
+private partial def isKnownPos (facts : Array GuardFact) (e : Expr) (fuel : Nat := 2) : Bool :=
   let e := e.consumeMData
-  if (unwrapRatOrNatLit e).any (· > 0) then true
-  else if e.isConstOf `Real.pi || e.isAppOfArity `Real.exp 1 then true
-  else if e.isAppOfArity ``HPow.hPow 6 then
-    isKnownPos hyps e.getAppArgs[4]!
-  else if e.isAppOfArity ``HMul.hMul 6 then
-    isKnownPos hyps e.getAppArgs[4]! && isKnownPos hyps e.getAppArgs[5]!
-  else if e.isAppOfArity ``HDiv.hDiv 6 then
-    isKnownPos hyps e.getAppArgs[4]! && isKnownPos hyps e.getAppArgs[5]!
-  else if e.isAppOfArity ``HAdd.hAdd 6 then
-    (isKnownPos hyps e.getAppArgs[4]! && isKnownNonneg hyps e.getAppArgs[5]!) ||
-    (isKnownNonneg hyps e.getAppArgs[4]! && isKnownPos hyps e.getAppArgs[5]!)
+  let args := e.getAppArgs
+  let rec' := fun x => isKnownPos facts x fuel
+  if let some n := numeralSign? e then n > 0
+  else if e.isConstOf `Real.pi || e.isAppOfArity `Real.exp 1 || e.isAppOfArity `Real.cosh 1 ||
+      e.isAppOfArity `Nat.factorial 1 || e.isAppOfArity ``Nat.succ 1 then true
+  else if isNumCast e && rec' e.appArg! then true
+  else if e.isAppOfArity ``HPow.hPow 6 && isOrderedNumType args[1]! && rec' args[4]! then true
+  else if e.isAppOfArity ``HMul.hMul 6 && rec' args[4]! && rec' args[5]! then true
+  else if e.isAppOfArity ``HDiv.hDiv 6 && !isFloorDivType args[0]! && rec' args[4]! && rec' args[5]! then true
+  else if e.isAppOfArity ``Inv.inv 3 && rec' args[2]! then true
+  else if e.isAppOfArity ``HAdd.hAdd 6 &&
+      ((rec' args[4]! && (isNonnegType args[0]! || isKnownNonneg facts args[5]! fuel)) ||
+        (rec' args[5]! && (isNonnegType args[0]! || isKnownNonneg facts args[4]! fuel))) then true
   else
-    hyps.any fun h =>
-      let h := h.consumeMData
-      if h.isAppOfArity ``LT.lt 4 then
-        let a := h.getAppArgs
-        unwrapRatOrNatLit a[2]! == some 0 && a[3]! == e
-      else if h.isAppOfArity ``GT.gt 4 then
-        let a := h.getAppArgs
-        unwrapRatOrNatLit a[3]! == some 0 && a[2]! == e
-      else if h.isAppOfArity ``Membership.mem 5 then
-        let a := h.getAppArgs
-        a[4]! == e && a[3]!.consumeMData.isAppOfArity `Set.Ioi 2 &&
-          unwrapRatOrNatLit a[3]!.getAppArgs[1]! == some 0
-      else false
+    let isDiff := e.isAppOfArity ``HSub.hSub 6
+    facts.any fun
+      | .lt a b =>
+        (isDiff && sameExpr a args[5]! && sameExpr b args[4]!) ||
+          (sameExpr b e && (isZeroLit a || (fuel > 0 && isKnownNonneg facts a (fuel - 1))))
+      | .le a b => sameExpr b e && fuel > 0 && isKnownPos facts a (fuel - 1)
+      | .eq a b =>
+        fuel > 0 && ((sameExpr a e && isKnownPos facts b (fuel - 1)) ||
+          (sameExpr b e && isKnownPos facts a (fuel - 1)))
+      | .ne .. => false
 
-private partial def isKnownNonzero (hyps : Array Expr) (e : Expr) : Bool :=
+private partial def isKnownNonzero (charZero : Bool) (facts : Array GuardFact) (e : Expr) (fuel : Nat := 2) : Bool :=
   let e := e.consumeMData
-  if isKnownPos hyps e then true
-  else if e.isAppOfArity ``Neg.neg 3 then
-    isKnownNonzero hyps e.getAppArgs[2]!
-  else if e.isAppOfArity ``HMul.hMul 6 then
-    isKnownNonzero hyps e.getAppArgs[4]! && isKnownNonzero hyps e.getAppArgs[5]!
-  else if e.isAppOfArity ``HPow.hPow 6 then
-    isKnownNonzero hyps e.getAppArgs[4]!
-  else if e.isAppOfArity ``HDiv.hDiv 6 then
-    isKnownNonzero hyps e.getAppArgs[4]! && isKnownNonzero hyps e.getAppArgs[5]!
+  let args := e.getAppArgs
+  let rec' := fun x => isKnownNonzero charZero facts x fuel
+  if natLit? e == some 1 || (charZero && (isKnownPos facts e fuel || e.isConstOf `Complex.I)) then true
+  else if e.isAppOfArity ``Neg.neg 3 && rec' args[2]! then true
+  else if e.isAppOfArity ``Inv.inv 3 && rec' args[2]! then true
+  else if charZero && isNumCast e && rec' e.appArg! then true
+  else if e.isAppOfArity ``HMul.hMul 6 && rec' args[4]! && rec' args[5]! then true
+  else if e.isAppOfArity ``HDiv.hDiv 6 && !isFloorDivType args[0]! && rec' args[4]! && rec' args[5]! then true
+  else if e.isAppOfArity ``HPow.hPow 6 && rec' args[4]! &&
+      (!(isTypeIn [`Real] args[0]! && isTypeIn [`Real] args[1]!) || (natLit? args[5]!).isSome) then true
   else
-    hyps.any fun h =>
-      let h := h.consumeMData
-      if h.isAppOfArity ``Ne 3 then
-        let a := h.getAppArgs
-        (a[1]! == e && unwrapRatOrNatLit a[2]! == some 0) ||
-        (a[2]! == e && unwrapRatOrNatLit a[1]! == some 0)
-      else if h.isAppOfArity ``Not 1 then
-        let inner := h.getAppArgs[0]!.consumeMData
-        if let some (_, x, y) := inner.eq? then
-          (x == e && unwrapRatOrNatLit y == some 0) || (y == e && unwrapRatOrNatLit x == some 0)
-        else false
-      else if h.isAppOfArity ``LT.lt 4 then
-        let a := h.getAppArgs
-        (a[2]! == e && unwrapRatOrNatLit a[3]! == some 0)
-      else if h.isAppOfArity ``GT.gt 4 then
-        let a := h.getAppArgs
-        (a[3]! == e && unwrapRatOrNatLit a[2]! == some 0)
-      else false
+    let isDiff := e.isAppOfArity ``HSub.hSub 6 && !isNonnegType args[0]!
+    let differ := fun a b => isDiff &&
+      ((sameExpr a args[4]! && sameExpr b args[5]!) || (sameExpr a args[5]! && sameExpr b args[4]!))
+    facts.any fun
+      | .ne a b | .lt a b => differ a b || (sameExpr a e && isZeroLit b) || (sameExpr b e && isZeroLit a)
+      | .eq a b =>
+        fuel > 0 && ((sameExpr a e && isKnownNonzero charZero facts b (fuel - 1)) ||
+          (sameExpr b e && isKnownNonzero charZero facts a (fuel - 1)))
+      | .le .. => false
 
-private def isNatSubGuarded (hyps : Array Expr) (a b : Expr) : Bool :=
+private def isNatSubGuarded (facts : Array GuardFact) (a b : Expr) : Bool :=
   let a := a.consumeMData
   let b := b.consumeMData
-  if a == b || unwrapRatOrNatLit b == some 0 then true
-  else if let (some na, some nb) := (isPosNumLit a, isPosNumLit b) then nb ≤ na
-  else if a.isAppOfArity ``Nat.succ 1 && a.getAppArgs[0]! == b then true
-  else if a.isAppOfArity ``HAdd.hAdd 6 &&
-      (a.getAppArgs[4]! == b || a.getAppArgs[5]! == b) then true
+  let isSumWith := fun (s x : Expr) => s.consumeMData.isAppOfArity ``HAdd.hAdd 6 &&
+    (sameExpr s.consumeMData.getAppArgs[4]! x || sameExpr s.consumeMData.getAppArgs[5]! x)
+  let atLeast := fun (s : Expr) (k : Nat) =>
+    (natLit? s).any (k ≤ ·) ||
+      (s.isAppOfArity ``HAdd.hAdd 6 &&
+        ((natLit? s.getAppArgs[4]!).any (k ≤ ·) || (natLit? s.getAppArgs[5]!).any (k ≤ ·)))
+  sameExpr a b || isZeroLit b || isSumWith a b ||
+    (a.isAppOfArity ``Nat.succ 1 && sameExpr a.appArg! b) ||
+    (natLit? b).any (fun k => atLeast a k || (k == 1 && isKnownPos facts a)) ||
+    facts.any fun
+      | .le x y => sameExpr y a && (sameExpr x b || (natLit? b).any (atLeast x))
+      | .lt x y => sameExpr y a && (sameExpr x b || (natLit? b).any fun k => atLeast x (k - 1))
+      | .eq x y => (sameExpr x a && isSumWith y b) || (sameExpr y a && isSumWith x b)
+      | .ne .. => false
+
+private def divisionStructures : List Name :=
+  [`Field, `Semifield, `DivisionRing, `DivisionSemiring, `GroupWithZero, `CommGroupWithZero, `RCLike,
+   `NormedField, `NormedDivisionRing, `NontriviallyNormedField, `DenselyNormedField]
+
+private def hasJunkDivision? (ty inst : Expr) : Option Bool :=
+  if isOrderedNumType ty || isTypeIn [`Complex] ty then some true
   else
-    hyps.any fun h =>
-      let h := h.consumeMData
-      if h.isAppOfArity ``LE.le 4 then
-        let args := h.getAppArgs
-        (args[2]! == b && args[3]! == a)
-      else if h.isAppOfArity ``LT.lt 4 then
-        let args := h.getAppArgs
-        (args[2]! == b && args[3]! == a)
-      else if h.isAppOfArity ``GE.ge 4 then
-        let args := h.getAppArgs
-        (args[3]! == b && args[2]! == a)
-      else if h.isAppOfArity ``GT.gt 4 then
-        let args := h.getAppArgs
-        (args[3]! == b && args[2]! == a)
-      else if let some (_, lhs, rhs) := h.eq? then
-        (lhs == a && rhs.isAppOfArity ``HAdd.hAdd 6 &&
-          (rhs.getAppArgs[4]! == b || rhs.getAppArgs[5]! == b)) ||
-        (rhs == a && lhs.isAppOfArity ``HAdd.hAdd 6 &&
-          (lhs.getAppArgs[4]! == b || lhs.getAppArgs[5]! == b))
-      else false
+    let used := inst.getUsedConstants.map Name.getPrefix
+    if used.contains `RCLike then some true
+    else if used.any divisionStructures.contains then some false
+    else none
 
-private partial def collectHypConjuncts (h : Expr) : Array Expr :=
-  let h := h.consumeMData
-  if let some (p, q) := h.app2? ``And then
-    collectHypConjuncts p ++ collectHypConjuncts q
-  else #[h]
+private def guardFactsOf (xs : Array Expr) : MetaM (Array GuardFact) := do
+  let mut facts := #[]
+  for x in xs do
+    let ty ← inferType x
+    if ← isProp ty then
+      facts := facts ++ collectGuardFacts ty
+  return facts
 
-private partial def scanSpecPartialJunk (hyps : Array Expr) (e : Expr) (acc : Array String) :
+private partial def scanSpecPartialJunk (facts : Array GuardFact) (e : Expr) (acc : Array String) :
     MetaM (Array String) := do
   let e := e.consumeMData
   match e with
-  | .forallE bn ty body bi =>
+  | .const n _ =>
+    return if n == `Real.log then acc.push "Real.log" else if n == `Real.sqrt then acc.push "Real.sqrt" else acc
+  | .forallE bn ty body bi | .lam bn ty body bi =>
     withLocalDecl bn bi ty fun fvar => do
-      let hyps' := if (← isProp ty) then hyps ++ collectHypConjuncts ty else hyps
-      let acc ← scanSpecPartialJunk hyps ty acc
-      scanSpecPartialJunk hyps' (body.instantiate1 fvar) acc
-  | .lam bn ty body bi =>
-    withLocalDecl bn bi ty fun fvar => do
-      let acc ← scanSpecPartialJunk hyps ty acc
-      scanSpecPartialJunk hyps (body.instantiate1 fvar) acc
+      let acc ← scanSpecPartialJunk facts ty acc
+      scanSpecPartialJunk (facts ++ (← guardFactsOf #[fvar])) (body.instantiate1 fvar) acc
   | .letE bn ty val body nonDep =>
     withLetDecl bn ty val (nondep := nonDep) fun fvar => do
-      let acc ← scanSpecPartialJunk hyps ty acc
-      let acc ← scanSpecPartialJunk hyps val acc
-      let hyps' := if (← isProp ty) then hyps ++ collectHypConjuncts ty else hyps
-      scanSpecPartialJunk hyps' (body.instantiate1 fvar) acc
+      let acc ← scanSpecPartialJunk facts ty acc
+      let acc ← scanSpecPartialJunk facts val acc
+      scanSpecPartialJunk (facts ++ (← guardFactsOf #[fvar])) (body.instantiate1 fvar) acc
   | .app .. =>
-    if let some (p, q) := e.app2? ``And then
-      let acc ← scanSpecPartialJunk hyps p acc
-      return ← scanSpecPartialJunk (hyps ++ collectHypConjuncts p) q acc
-    if e.isAppOfArity ``Exists 2 then
-      let pred := e.getAppArgs[1]!
-      if pred.isLambda then
-        return ← lambdaTelescope pred fun _ys body =>
-          scanSpecPartialJunk hyps body acc
-    if e.isAppOfArity ``dite 5 then
-      let args := e.getAppArgs
+    let args := e.getAppArgs
+    let fn := e.getAppFn.consumeMData
+    if fn.isLambda then
+      return ← scanSpecPartialJunk facts e.headBeta acc
+    if e.isAppOfArity ``And 2 then
+      let acc ← scanSpecPartialJunk (facts ++ collectGuardFacts args[1]!) args[0]! acc
+      return ← scanSpecPartialJunk (facts ++ collectGuardFacts args[0]!) args[1]! acc
+    if e.isAppOfArity ``Exists 2 && args[1]!.isLambda then
+      return ← lambdaTelescope args[1]! fun ys body => do
+        scanSpecPartialJunk (facts ++ (← guardFactsOf ys)) body acc
+    let isDite := e.isAppOfArity ``dite 5
+    if isDite || e.isAppOfArity ``ite 5 then
       let cond := args[1]!
-      let acc ← scanSpecPartialJunk hyps cond acc
-      let acc ← if args[3]!.isLambda then
-          lambdaTelescope args[3]! fun _ b =>
-            scanSpecPartialJunk (hyps ++ collectHypConjuncts cond) b acc
-        else
-          scanSpecPartialJunk (hyps ++ collectHypConjuncts cond) args[3]! acc
-      let notCond := mkApp (mkConst ``Not) cond
-      return ← if args[4]!.isLambda then
-          lambdaTelescope args[4]! fun _ b =>
-            scanSpecPartialJunk (hyps.push notCond) b acc
-        else
-          scanSpecPartialJunk (hyps.push notCond) args[4]! acc
+      let mut acc ← scanSpecPartialJunk facts cond acc
+      for (branch, fact) in [(args[3]!, cond), (args[4]!, mkApp (mkConst ``Not) cond)] do
+        let facts := facts ++ collectGuardFacts fact
+        acc ← if isDite && branch.isLambda then
+            lambdaBoundedTelescope branch 1 fun _ b => scanSpecPartialJunk facts b acc
+          else scanSpecPartialJunk facts branch acc
+      return acc
     let mut acc := acc
     if e.isAppOfArity `Real.log 1 then
-      let x := e.getAppArgs[0]!.consumeMData
-      if !isKnownPos hyps x then
-        acc := acc.push "Real.log"
+      if !isKnownPos facts args[0]! then acc := acc.push "Real.log"
     else if e.isAppOfArity `Real.sqrt 1 then
-      let x := e.getAppArgs[0]!.consumeMData
-      if !isKnownNonneg hyps x then
-        acc := acc.push "Real.sqrt"
-    else if e.isAppOfArity ``HDiv.hDiv 6 then
-      let args := e.getAppArgs
-      let ty := args[0]!.consumeMData
-      if ty.isConstOf `Real || ty.isConstOf ``Rat || ty.isConstOf `Complex then
-        if !isKnownNonzero hyps args[5]!.consumeMData then
-          acc := acc.push "div"
-    else if e.isAppOfArity ``Div.div 3 then
-      let args := e.getAppArgs
-      let ty := args[0]!.consumeMData
-      if ty.isConstOf `Real || ty.isConstOf ``Rat || ty.isConstOf `Complex then
-        if !isKnownNonzero hyps args[2]!.consumeMData then
-          acc := acc.push "div"
-    else if e.isAppOfArity ``Nat.sub 2 then
-      let args := e.getAppArgs
-      if !isNatSubGuarded hyps args[0]!.consumeMData args[1]!.consumeMData then
-        acc := acc.push "Nat.sub"
-    else if e.isAppOfArity ``HSub.hSub 6 then
-      let args := e.getAppArgs
-      if args[0]!.consumeMData.isConstOf ``Nat then
-        if !isNatSubGuarded hyps args[4]!.consumeMData args[5]!.consumeMData then
-          acc := acc.push "Nat.sub"
-    for a in e.getAppArgs do
-      acc ← scanSpecPartialJunk hyps a acc
+      if !isKnownNonneg facts args[0]! then acc := acc.push "Real.sqrt"
+    else if e.isAppOfArity ``HDiv.hDiv 6 || e.isAppOfArity ``Div.div 4 then
+      let instIdx := if e.isAppOfArity ``HDiv.hDiv 6 then 3 else 1
+      if let some charZero := hasJunkDivision? args[0]! args[instIdx]! then
+        if !isKnownNonzero charZero facts e.appArg! then acc := acc.push "div"
+    else if e.isAppOfArity ``Inv.inv 3 then
+      if let some charZero := hasJunkDivision? args[0]! args[1]! then
+        if !isKnownNonzero charZero facts args[2]! then acc := acc.push "inv"
+    else if e.isAppOfArity ``Nat.sub 2 ||
+        (e.isAppOfArity ``HSub.hSub 6 && args[0]!.consumeMData.isConstOf ``Nat) then
+      if !isNatSubGuarded facts e.appFn!.appArg! e.appArg! then acc := acc.push "Nat.sub"
+    unless fn.isConst do
+      acc ← scanSpecPartialJunk facts fn acc
+    for a in args do
+      acc ← scanSpecPartialJunk facts a acc
     return acc
-  | .proj _ _ s => scanSpecPartialJunk hyps s acc
+  | .proj _ _ s => scanSpecPartialJunk facts s acc
   | _ => return acc
 
-private partial def withOuterHypsAndConcl {α : Type} (ty : Expr) (hyps : Array Expr)
-    (k : Array Expr → Expr → MetaM α) : MetaM α := do
+private partial def withOuterFactsAndConcl {α : Type} (ty : Expr) (facts : Array GuardFact)
+    (k : Array GuardFact → Expr → MetaM α) : MetaM α := do
   forallTelescope ty fun xs concl => do
-    let mut hs := hyps
-    for x in xs do
-      let d ← x.fvarId!.getDecl
-      if ← isProp d.type then
-        hs := hs ++ collectHypConjuncts d.type
+    let facts := facts ++ (← guardFactsOf xs)
     let conclRed ← withReducible (whnf concl)
     if conclRed.isForall then
-      withOuterHypsAndConcl conclRed hs k
+      withOuterFactsAndConcl conclRed facts k
     else
-      k hs concl
+      k facts concl
 
 private def exprMentionsPartialOp (e : Expr) : Bool :=
   e.getUsedConstants.any fun c =>
     c == `Real.log || c == `Real.sqrt ||
-    c == ``HDiv.hDiv || c == ``Div.div ||
+    c == ``HDiv.hDiv || c == ``Div.div || c == ``Inv.inv ||
     c == ``Nat.sub || c == ``HSub.hSub
 
-private def checkPartialDomainJunk (declName : Name) : MetaM (Option MessageData) := do
+private def statementPartialJunk (ty : Expr) : MetaM (Array String) := do
+  if !exprMentionsPartialOp ty then return #[]
+  withOuterFactsAndConcl ty #[] fun facts concl => scanSpecPartialJunk facts concl #[]
+
+private def constructorPartialJunk (val : InductiveVal) : MetaM (Array String) := do
+  let mut acc := #[]
+  for c in val.ctors do
+    let ty := (← getConstInfo c).type
+    if !exprMentionsPartialOp ty then continue
+    acc ← forallTelescope ty fun xs res => do
+      let facts ← guardFactsOf xs
+      let mut acc := acc
+      for x in xs.toList.drop val.numParams do
+        let fieldTy ← inferType x
+        if ← isProp fieldTy then
+          acc ← scanSpecPartialJunk facts fieldTy acc
+      scanSpecPartialJunk facts res acc
+  return acc
+
+private def partialDomainKinds (info : ConstantInfo) : MetaM (List String) := do
   let env ← getEnv
-  unless isPhysProofDecl env declName do return none
-  if ← Batteries.Tactic.Lint.isAutoDecl declName then return none
-  if PhysProof.ProjectScope.isCompilerInternalAux env declName then return none
-  if env.isProjectionFn declName || env.isConstructor declName || isStructure env declName then
-    return none
-  if ← Meta.isInstance declName then return none
-  let info ← getConstInfo declName
+  let declName := info.name
+  if ← Batteries.Tactic.Lint.isAutoDecl declName then return []
+  if PhysProof.ProjectScope.isCompilerInternalAux env declName then return []
+  if env.isProjectionFn declName || env.isConstructor declName then return []
+  if ← Meta.isInstance declName then return []
   let hits ← match info with
-    | .thmInfo val =>
-      if !exprMentionsPartialOp val.type then pure #[]
-      else withOuterHypsAndConcl val.type #[] fun hs concl =>
-        scanSpecPartialJunk hs concl #[]
-    | .axiomInfo val =>
-      if !exprMentionsPartialOp val.type then pure #[]
-      else withOuterHypsAndConcl val.type #[] fun hs concl =>
-        scanSpecPartialJunk hs concl #[]
+    | .thmInfo val => statementPartialJunk val.type
+    | .axiomInfo val => statementPartialJunk val.type
+    | .inductInfo val => constructorPartialJunk val
     | .defnInfo val =>
       if !exprMentionsPartialOp val.value then pure #[]
       else
@@ -1787,121 +1831,115 @@ private def checkPartialDomainJunk (declName : Name) : MetaM (Option MessageData
           pure (← withReducible (whnf ty)).isProp
         if returnsProp then
           lambdaTelescope val.value fun xs body => do
-            let mut hs : Array Expr := #[]
-            for x in xs do
-              let d ← x.fvarId!.getDecl
-              if ← isProp d.type then
-                hs := hs ++ collectHypConjuncts d.type
-            scanSpecPartialJunk hs body #[]
+            scanSpecPartialJunk (← guardFactsOf xs) body #[]
         else
           pure #[]
     | _ => pure #[]
-  if hits.isEmpty then return none
-  let uniq := hits.toList.eraseDups
-  let names := uniq.map (fun s => m!"`{s}`")
+  return hits.toList.eraseDups
+
+private def checkPartialDomainJunk (declName : Name) : MetaM (Option MessageData) := do
+  unless isPhysProofDecl (← getEnv) declName do return none
+  let kinds ← partialDomainKinds (← getConstInfo declName)
+  if kinds.isEmpty then return none
+  let names := kinds.map (fun s => m!"`{s}`")
   return some m!"spec contains unguarded partial op(s): {MessageData.joinSep names ", "}"
 
-/-- Spec-scoped linter flagging unguarded Mathlib totalized partial operations
-(`Real.log`, `/`, `Real.sqrt`, `Nat.sub`) in theorem/axiom conclusions and
-`Prop` specification definitions (never guarded proof bodies). -/
+/-- Spec-scoped linter flagging unguarded totalized partial operations
+(`Real.log`, `Real.sqrt`, `/`, `⁻¹`, `Nat.sub`) in theorem and axiom conclusions,
+`Prop` definitions, and the laws stored in structures and inductive propositions.
+It does not look at proofs, at theorem hypotheses, or inside definitions of data.
+Over `ℂ`, squares, and positive numbers raised to a complex power, do not count as positive.
+A real power with a fractional exponent counts as nonzero only for a positive base, since
+`(-1) ^ (1 / 2) = 0`. Division in a plain group is exact and never flagged.
+`#list_partial_domain_junk` prints the findings, and `#ratchet_partial_domain_junk "file"`
+requires exactly the ones listed in `file`, a path relative to the current file. -/
 @[env_linter] public def partialDomainJunk : Batteries.Tactic.Lint.Linter where
   test := checkPartialDomainJunk
   noErrorsFound := "No unguarded partial operations found in PhysProof specs."
-  errorsFound := "UNGUARDED PARTIAL OPS IN SPECS FOUND. Guard `Real.log`, `/`, \
-    `Real.sqrt`, and `Nat.sub` in theorem conclusions and `Prop` specs, or \
+  errorsFound := "UNGUARDED PARTIAL OPS IN SPECS FOUND. Guard `Real.log`, `Real.sqrt`, `/`, \
+    `⁻¹`, and `Nat.sub` in theorem conclusions, `Prop` specs and structure laws, or \
     rewrite subtraction additively."
 
-run_elab withoutModifyingEnv do
-  let realTy := mkConst `Real
-  withLocalDeclD `x realTy fun x => do
-    let logX := mkApp (mkConst `Real.log) x
-    let badLog ← scanSpecPartialJunk #[] logX #[]
-    unless badLog.contains "Real.log" do
-      throwError s!"partialDomainJunk missed unguarded Real.log: {badLog}"
-    let posX := mkApp4 (mkConst ``LT.lt [0]) realTy (mkConst `Real.instLT) (mkNatLit 0) x
-    let goodLog ← scanSpecPartialJunk #[posX] logX #[]
-    unless goodLog.isEmpty do
-      throwError s!"partialDomainJunk falsely flagged guarded Real.log: {goodLog}"
-  let badSubTy ← Lean.Elab.Term.elabType (← `(∀ a b : Nat, a - b = 0))
-  let h3 ← withOuterHypsAndConcl badSubTy #[] fun hs3 c3 => scanSpecPartialJunk hs3 c3 #[]
-  unless h3.contains "Nat.sub" do
-    throwError s!"partialDomainJunk missed unguarded Nat.sub: {h3}"
-  let goodSubTy ← Lean.Elab.Term.elabType (← `(∀ a b : Nat, b ≤ a → a - b = 0))
-  let h4 ← withOuterHypsAndConcl goodSubTy #[] fun hs4 c4 => scanSpecPartialJunk hs4 c4 #[]
-  unless h4.isEmpty do
-    throwError s!"partialDomainJunk falsely flagged guarded Nat.sub: {h4}"
+elab "assert_partial_domain_junk" kinds:(ppSpace str)* " : " stmt:term : command =>
+  Elab.Command.liftTermElabM do
+    let ty ← instantiateMVars (← Elab.Term.elabTermAndSynthesize stmt (some (mkSort .zero)))
+    let found := (← statementPartialJunk ty).toList.eraseDups
+    let want := (kinds.map (·.getString)).toList
+    unless found.length == want.length && want.all found.contains do
+      throwError "partialDomainJunk found {found} but {want} was expected in{indentExpr ty}"
 
-private def partialDomainJunkCeiling : Nat := 3389
-private def partialDomainJunkNoTPCeiling : Nat := 2892
-private def partialDomainJunkNatSubCeiling : Nat := 324
-private def partialDomainJunkDivCeiling : Nat := 2230
-private def partialDomainJunkSqrtCeiling : Nat := 248
-private def partialDomainJunkLogCeiling : Nat := 793
+assert_partial_domain_junk "Nat.sub" : ∀ a b : Nat, a - b = 0
+assert_partial_domain_junk "Nat.sub" : ∀ n : Nat, 1 ≤ n → n - 2 = 0
+assert_partial_domain_junk "Nat.sub" : ∀ a b : Nat, a ≤ b → a - b = 0
+assert_partial_domain_junk "div" : ∀ n k : Nat, n / k = 0
+assert_partial_domain_junk "div" : ∀ n : Nat, 0 < n → n / (n / 2) = 0
+assert_partial_domain_junk "div" : ∀ i j : Int, i / j = 0
+assert_partial_domain_junk "div" : ∀ n : Nat, (fun k : Nat => n / k = 0) n
+assert_partial_domain_junk : ∀ a b : Nat, b ≤ a → a - b = 0
+assert_partial_domain_junk : ∀ n : Nat, 0 < n → n - 1 = 0
+assert_partial_domain_junk : ∀ n : Nat, n ≠ 0 → n - 1 = 0
+assert_partial_domain_junk : ∀ n : Nat, ¬ n = 0 → n - 1 = 0
+assert_partial_domain_junk : ∀ n : Nat, 3 ≤ n → n - 2 = 0
+assert_partial_domain_junk : ∀ n : Nat, 1 < n → n - 2 = 0
+assert_partial_domain_junk : ∀ n : Nat, n + 2 - 1 = n + 1
+assert_partial_domain_junk : ∀ n k : Nat, n / (k + 1) = 0
+assert_partial_domain_junk : ∀ n k : Nat, n / k = 0 ∧ k ≠ 0
+assert_partial_domain_junk : ∀ n k : Nat, (if 0 < k then n / k else 0) = 0
+assert_partial_domain_junk "div" : ∀ n k : Nat, (if 0 < k then 0 else n / k) = 0
 
-private def checkPartialDomainJunkRatchet : MetaM Unit := do
+run_cmd withoutModifyingEnv do
+  let bad := mkIdent `partialDomainJunkBadLaw
+  let good := mkIdent `partialDomainJunkGoodLaw
+  let ind := mkIdent `partialDomainJunkBadInductive
+  Elab.Command.elabCommand (← `(command| structure $bad (a b : Nat) : Prop where law : a - b = 0))
+  Elab.Command.elabCommand (← `(command| structure $good where
+    (a b : Nat)
+    law : a - b = 0
+    le : b ≤ a))
+  Elab.Command.elabCommand (← `(command| inductive $ind : Nat → Nat → Prop where | mk (a b : Nat) (h : a - b = 0) : $ind a b))
+  Elab.Command.liftTermElabM do
+    for (id, want) in [(bad, ["Nat.sub"]), (good, []), (ind, ["Nat.sub"])] do
+      let found ← partialDomainKinds (← getConstInfo (← resolveGlobalConstNoOverload id))
+      unless found == want do
+        throwError "partialDomainJunk found {found} but {want} was expected in {id.getId}"
+
+private def partialDomainFindings : MetaM (Array String × MessageData) := do
   let env ← getEnv
-  let mut total : Nat := 0
-  let mut totalNoTP : Nat := 0
-  let mut natSubCnt : Nat := 0
-  let mut divCnt : Nat := 0
-  let mut sqrtCnt : Nat := 0
-  let mut logCnt : Nat := 0
+  let mut lines : Array String := #[]
+  let mut noTP : Nat := 0
+  let mut counts : Array (String × Nat) :=
+    #[("Nat.sub", 0), ("div", 0), ("inv", 0), ("Real.sqrt", 0), ("Real.log", 0)]
   for idx in [:env.header.moduleNames.size] do
     let modName := env.header.moduleNames[idx]!
     if modName.getRoot == `PhysProof then
-      let isTP := (`ThirdParty ∈ modName.components)
-      let mdata := env.header.moduleData[idx]!
-      for ci in mdata.constants do
-        let declName := ci.name
-        if ← Batteries.Tactic.Lint.isAutoDecl declName then continue
-        if PhysProof.ProjectScope.isCompilerInternalAux env declName then continue
-        if env.isProjectionFn declName || env.isConstructor declName || isStructure env declName then
-          continue
-        if ← Meta.isInstance declName then continue
-        let hits ← match ci with
-          | .thmInfo val =>
-            if !exprMentionsPartialOp val.type then pure #[]
-            else withOuterHypsAndConcl val.type #[] fun hs concl =>
-              scanSpecPartialJunk hs concl #[]
-          | .axiomInfo val =>
-            if !exprMentionsPartialOp val.type then pure #[]
-            else withOuterHypsAndConcl val.type #[] fun hs concl =>
-              scanSpecPartialJunk hs concl #[]
-          | .defnInfo val =>
-            if !exprMentionsPartialOp val.value then pure #[]
-            else
-              let returnsProp ← forallTelescopeReducing val.type fun _ ty => do
-                pure (← withReducible (whnf ty)).isProp
-              if returnsProp then
-                lambdaTelescope val.value fun xs body => do
-                  let mut hs : Array Expr := #[]
-                  for x in xs do
-                    let d ← x.fvarId!.getDecl
-                    if ← isProp d.type then
-                      hs := hs ++ collectHypConjuncts d.type
-                  scanSpecPartialJunk hs body #[]
-              else
-                pure #[]
-          | _ => pure #[]
-        if !hits.isEmpty then
-          total := total + 1
-          if !isTP then totalNoTP := totalNoTP + 1
-          let uniq := hits.toList.eraseDups
-          if uniq.contains "Nat.sub" then natSubCnt := natSubCnt + 1
-          if uniq.contains "div" then divCnt := divCnt + 1
-          if uniq.contains "Real.sqrt" then sqrtCnt := sqrtCnt + 1
-          if uniq.contains "Real.log" then logCnt := logCnt + 1
-  if total > partialDomainJunkCeiling || totalNoTP > partialDomainJunkNoTPCeiling ||
-      natSubCnt > partialDomainJunkNatSubCeiling || divCnt > partialDomainJunkDivCeiling ||
-      sqrtCnt > partialDomainJunkSqrtCeiling || logCnt > partialDomainJunkLogCeiling then
-    throwError s!"#ratchet_partial_domain_junk exceeded ceiling: total={total} (≤{partialDomainJunkCeiling}), \
-      noTP={totalNoTP} (≤{partialDomainJunkNoTPCeiling}), Nat.sub={natSubCnt} (≤{partialDomainJunkNatSubCeiling}), \
-      div={divCnt} (≤{partialDomainJunkDivCeiling}), Real.sqrt={sqrtCnt} (≤{partialDomainJunkSqrtCeiling}), \
-      Real.log={logCnt} (≤{partialDomainJunkLogCeiling})"
-  logInfo m!"partialDomainJunk: total={total} noTP={totalNoTP} Nat.sub={natSubCnt} div={divCnt} Real.sqrt={sqrtCnt} Real.log={logCnt}"
+      for ci in env.header.moduleData[idx]!.constants do
+        let kinds ← partialDomainKinds ci
+        if kinds.isEmpty then continue
+        lines := lines.push s!"{ci.name}: {", ".intercalate (kinds.mergeSort (· ≤ ·))}"
+        if !(`ThirdParty ∈ modName.components) then noTP := noTP + 1
+        counts := counts.map fun (k, n) => (k, if kinds.contains k then n + 1 else n)
+  let totals := " ".intercalate (counts.toList.map fun (k, n) => s!"{k}={n}")
+  return (lines.qsort (· < ·), m!"partialDomainJunk: total={lines.size} noTP={noTP} {totals}")
 
-elab "#ratchet_partial_domain_junk" : command =>
-  Elab.Command.liftTermElabM checkPartialDomainJunkRatchet
+elab "#list_partial_domain_junk" : command => Elab.Command.liftTermElabM do
+  let (lines, totals) ← partialDomainFindings
+  logInfo m!"{totals}\n{"\n".intercalate lines.toList}"
+
+elab "#ratchet_partial_domain_junk" file:(ppSpace str) : command => Elab.Command.liftTermElabM do
+  let some dir := (System.FilePath.mk (← getFileName)).parent
+    | throwError "cannot resolve the folder of {← getFileName}"
+  let pinned := ((← IO.FS.readFile (dir / file.getString)).splitOn "\n").filter fun l =>
+    !l.trimAscii.isEmpty && !l.startsWith "#"
+  let (found, totals) ← partialDomainFindings
+  let pinnedSet := Std.HashSet.ofList pinned
+  let foundSet := Std.HashSet.ofList found.toList
+  let new := found.toList.filter (!pinnedSet.contains ·)
+  let stale := pinned.filter (!foundSet.contains ·)
+  unless new.isEmpty && stale.isEmpty do
+    throwError "#ratchet_partial_domain_junk does not match {file.getString}.\n\
+      New, to be guarded: {"\n  ".intercalate ("" :: new)}\n\
+      No longer found, to be removed from the list: {"\n  ".intercalate ("" :: stale)}"
+  logInfo totals
 
 private def globalUserSimpAllCeiling : Nat := 3912
 private def globalUserSimpNoTPCeiling : Nat := 1380
