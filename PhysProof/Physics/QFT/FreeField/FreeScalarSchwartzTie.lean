@@ -6,7 +6,7 @@ import PhysProof.Physics.QFT.FreeField.FreeScalarTranslationSpectrum
 import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
 import PhysProof.Util.AssertPureKernel
 
-/-! Free Scalar Schwartz Tie — `SchwartzMassiveControl.lean` states the repaired OS-to-Wightman specification `SchwartzOSReconstructionWithMassGapSpec`. -/
+/-! Free Scalar Schwartz Tie — The free scalar field meets `SchwartzTwoPointTie` for the Yukawa two-point function of its own mass, and so does the same theory with every field set to zero. -/
 
 noncomputable section
 
@@ -462,7 +462,7 @@ theorem freeWightman_euclidean_massGap :
     yukawa_satisfies_massGapHypotheses (yukawaMass_pos m hm),
     freeScalar_schwartzTwoPointTie m hm⟩
 
-theorem freeWightman_reconstruction_instance :
+theorem freeWightman_twoPointTie_instance :
     SchwartzOSMassGapHypotheses
         (yukawaSchwartzTwoPoint (2 * Real.pi * m) (yukawaMass_pos m hm)) (2 * Real.pi * m) ∧
       ∃ (H : Type) (_ : NormedAddCommGroup H) (_ : InnerProductSpace ℂ H)
@@ -730,7 +730,7 @@ assert_pure_kernel inner_yukawaFockVector
 assert_pure_kernel offDiagIntegralB_heat_yukawaFockVector
 assert_pure_kernel freeScalar_schwartzTwoPointTie
 assert_pure_kernel freeWightman_euclidean_massGap
-assert_pure_kernel freeWightman_reconstruction_instance
+assert_pure_kernel freeWightman_twoPointTie_instance
 assert_pure_kernel zeroFieldTheory_schwartzTwoPointTie
 assert_pure_kernel zeroFieldTheory_euclidean_massGap
 assert_pure_kernel id_sub_rankOne_apply_of_inner_eq_zero

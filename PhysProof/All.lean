@@ -787,6 +787,7 @@ import PhysProof.Physics.QFT.Axioms.SchwartzOSTheory
 import PhysProof.Physics.QFT.Axioms.SchwartzPositiveControls
 import PhysProof.Physics.QFT.Axioms.SchwartzTestFunctions
 import PhysProof.Physics.QFT.Axioms.SchwartzYukawaControl
+import PhysProof.Physics.QFT.Axioms.SpinRepComposition
 import PhysProof.Physics.QFT.Axioms.TemperedWightman
 import PhysProof.Physics.QFT.Axioms.WightmanAxioms
 import PhysProof.Physics.QFT.Constructive.ActivatedPlaquette
@@ -912,6 +913,7 @@ import PhysProof.Physics.QFT.FreeField.FreeScalarCompactLocalMode
 import PhysProof.Physics.QFT.FreeField.FreeScalarCompactSmearingApproximation
 import PhysProof.Physics.QFT.FreeField.FreeScalarComplexTimeCorrelation
 import PhysProof.Physics.QFT.FreeField.FreeScalarEuclideanDecay
+import PhysProof.Physics.QFT.FreeField.FreeScalarFieldTie
 import PhysProof.Physics.QFT.FreeField.FreeScalarFiniteTubeCovarianceReduction
 import PhysProof.Physics.QFT.FreeField.FreeScalarFiniteTubeGeometry
 import PhysProof.Physics.QFT.FreeField.FreeScalarFutureTubeCorrelation
@@ -1024,6 +1026,7 @@ import PhysProof.Physics.QFT.HKClustering.FredenhagenNet
 import PhysProof.Physics.QFT.HKClustering.FredenhagenOperator
 import PhysProof.Physics.QFT.HKClustering.FredenhagenSharp
 import PhysProof.Physics.QFT.HKClustering.FreeRealizedNotHasMassGap
+import PhysProof.Physics.QFT.HKClustering.NoEnergyEigenvector
 import PhysProof.Physics.QFT.HKClustering.RealizedTransfer
 import PhysProof.Physics.QFT.HKClustering.Relations
 import PhysProof.Physics.QFT.HKClustering.Separation
