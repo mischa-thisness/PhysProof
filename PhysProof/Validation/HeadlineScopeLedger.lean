@@ -737,6 +737,16 @@ headline_scope PhysProof.gapped_or_gapless_undecidable
   (not_verified := "Fixed local dimension (their Theorem 3), open boundaries, gaplessness at \
     every large size, norm near 1 with gap 1. Polarity: halting gives gapless.")
 
+headline_scope PhysProof.Foundations.NeuralControl.SimplexEnvelope0.simplex_envelope0_headline_bundle
+  (pillar := "classical-pde")
+  (source := "Tier-0 pure CIC_0 (0 axioms, 0 quots, 0 opaques) Q20 Picard-Taylor inter-sample ODE \
+    remainder algebra over ZOH step h = 1/16 and two-regime ModelPlex runtime Simplex target-ball \
+    switching invariants.")
+  (grade := clauses "Q20 Picard-Taylor margin & abstract Simplex guard only")
+  (axioms := [])
+  (not_verified := "Real HasDerivAt Picard-Lindelof ODEs, [0,h] tube/linear ZOH drift, concrete \
+    plant f(x,u)/V(x) for deltaVSeq, standalone quadrotor/acrobot params, and hardware.")
+
 /--
 error: headline_scope failed: the axiom footprint of 'PhysProof.cpt_theorem_unconditional' is
 not the one written.
@@ -798,7 +808,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_unconditional
     "PhysProof.constructive_yang_mills_existence_axiom"
   ])
 
-assert_headline_scope_count 83
+assert_headline_scope_count 84
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

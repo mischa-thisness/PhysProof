@@ -532,6 +532,7 @@ import PhysProof.Foundations.Metatheory.TheoPhysEvalGemini
 import PhysProof.Foundations.Metatheory.TheoremIsoHash
 import PhysProof.Foundations.Metatheory.UniqueTyping
 import PhysProof.Foundations.Metatheory.VExpr
+import PhysProof.Foundations.NeuralControl.SimplexEnvelope0
 import PhysProof.Foundations.PhysicalConstants
 import PhysProof.Foundations.PhysicalConstantsSI
 import PhysProof.Foundations.Pregeometry.BenincasaDowkerAction

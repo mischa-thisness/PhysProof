@@ -700,6 +700,14 @@ add_to_phys_tag "PP-0253" "Spectral Gap Undecidable" PhysProof.gapped_or_gapless
 add_to_phys_tier kernel_pure "operator-spectral" PhysProof.gapped_or_gapless_undecidable
 add_to_lit_ref ARXIV "1502.04573" "Cor. 7 remark (periodic)" PhysProof.gapped_or_gapless_undecidable
 
+add_to_phys_tag "PP-0260" "Simplex ODE Envelope" PhysProof.Foundations.NeuralControl.SimplexEnvelope0.simplex_envelope0_headline_bundle
+add_to_phys_tier zero_axiom "classical-pde" PhysProof.Foundations.NeuralControl.SimplexEnvelope0.simplex_envelope0_headline_bundle
+add_to_phys_tier zero_axiom "classical-pde" PhysProof.Foundations.NeuralControl.SimplexEnvelope0.epsOdeMarginNat_mul_ge
+add_to_phys_tier zero_axiom "classical-pde" PhysProof.Foundations.NeuralControl.SimplexEnvelope0.picard_taylor_remainder_le_epsOdeMargin
+add_to_phys_tier zero_axiom "classical-pde" PhysProof.Foundations.NeuralControl.SimplexEnvelope0.picard_taylor_intersample_tube_sound
+add_to_phys_tier zero_axiom "classical-pde" PhysProof.Foundations.NeuralControl.SimplexEnvelope0.simplex_single_step_contraction_universal
+add_to_phys_tier zero_axiom "classical-pde" PhysProof.Foundations.NeuralControl.SimplexEnvelope0.simplex_multistep_target_ball_invariance
+
 def zUnitsBundle : PhysProof.LocallyTrivialPrincipalBundle ℤˣ ℤˣ Unit Unit :=
   (PhysProof.probeUnitTrivialization (G := ℤˣ)).toLocallyTrivial
 
@@ -726,6 +734,12 @@ register_nontrivial_witness
   PhysProof.TagRegistry.zUnitsBundle
   PhysProof.TagRegistry.zUnitsBundle_nontrivial_fiber
   "discrete Zx principal bundle over Unit with distinct fiber elements -1 != 1"
+
+register_nontrivial_witness
+  PhysProof.Foundations.NeuralControl.SimplexEnvelope0.OdeTubeParams0
+  PhysProof.Foundations.NeuralControl.SimplexEnvelope0.quadrotor6dParams
+  PhysProof.Foundations.NeuralControl.SimplexEnvelope0.quadrotor6d_and_acrobot4d_simplex_controls
+  "concrete 6D quadrotor Q20 Picard-Taylor tube parameters (epsOde = 8192, rho = 32768)"
 
 register_nontrivial_witness
   PhysProof.Awareness.RichAwareSystem
