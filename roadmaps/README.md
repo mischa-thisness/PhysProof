@@ -18,14 +18,14 @@ Completed pillars or finished multi-session campaigns are archived under [`Compl
 | :---: | :--- | :--- | :--- | ---: | :---: | ---: | ---: |
 | **`P1`** | [`P1_OperatorSpectral/`](P1_OperatorSpectral/README.md) | `operator-spectral` | `P1 · operator-spectral` | 195 | 3 / 5 | 3 | 8 |
 | **`P2`** | [`P2_QuantumInfo/`](P2_QuantumInfo/README.md) | `quantum-info` | `P2 · quantum-info` | 196 | 1 / 3 | 1 | 2 |
-| **`P3`** | [`P3_QftGaugeGeometry/`](P3_QftGaugeGeometry/README.md) | `qft-gauge-geometry` | `P3 · qft-gauge-geometry` | 497 | 2 / 4 | 2 | 5 |
+| **`P3`** | [`P3_QftGaugeGeometry/`](P3_QftGaugeGeometry/README.md) | `qft-gauge-geometry` | `P3 · qft-gauge-geometry` | 502 | 2 / 4 | 2 | 5 |
 | **`P4`** | [`P4_ManyBodyCondensed/`](P4_ManyBodyCondensed/README.md) | `many-body-condensed` | `P4 · many-body-condensed` | 127 | 0 / 3 | 0 | 0 |
 | **`P5`** | [`P5_ClassicalPde/`](P5_ClassicalPde/README.md) | `classical-pde` | `P5 · classical-pde` | 70 | 2 / 4 | 2 | 4 |
 | **`P6`** | [`P6_GravityHolography/`](P6_GravityHolography/README.md) | `gravity-holography` | `P6 · gravity-holography` | 76 | 0 / 3 | 0 | 0 |
 | **`P7`** | [`P7_ComputeInfoSilicon/`](P7_ComputeInfoSilicon/README.md) | `compute-info-silicon` | `P7 · compute-info-silicon` | 188 | 2 / 5 | 2 | 5 |
 | **`P8`** | [`P8_NumberTheoryZeta/`](P8_NumberTheoryZeta/README.md) | `number-theory-zeta` | `P8 · number-theory-zeta` | 53 | 1 / 3 | 1 | 3 |
 | **`P9`** | [`P9_EmpiricalEpistemic/`](P9_EmpiricalEpistemic/README.md) | `empirical-epistemic` | `P9 · empirical-epistemic` | 421 | 1 / 4 | 1 | 3 |
-| **Total** | **9 GUT-PCI Pillars + [`Completed/`](Completed/)** | — | `9 + Cross-Pillar` | **1823** | **12 / 34** | **12** | **30** |
+| **Total** | **9 GUT-PCI Pillars + [`Completed/`](Completed/)** | — | `9 + Cross-Pillar` | **1828** | **12 / 34** | **12** | **30** |
 <!-- END:PILLAR_TABLE -->
 
 ## Deterministic Tooling
