@@ -41,7 +41,7 @@ structure TemperedWightmanEnhancement
     ∀ (α β : FI), qft.spinRep 1 α β = if α = β then 1 else 0
   spinRep_mul :
     ∀ (A B : SL2C) (α γ : FI),
-      qft.spinRep (A * B) α γ = ∑ β : FI, qft.spinRep A α β * qft.spinRep B β γ
+      qft.spinRep (A * B) α γ = ∑ β : FI, qft.spinRep B α β * qft.spinRep A β γ
 
 section Consequences
 
@@ -184,13 +184,13 @@ theorem TemperedWightmanEnhancement.spinRep_inv_mul_cancel
     (enh : TemperedWightmanEnhancement qft) (A : SL2C) (α γ : FI) :
     (∑ β : FI, qft.spinRep A⁻¹ α β * qft.spinRep A β γ) =
       if α = γ then 1 else 0 := by
-  rw [← enh.spinRep_mul A⁻¹ A α γ, inv_mul_cancel, enh.spinRep_one]
+  rw [← enh.spinRep_mul A A⁻¹ α γ, mul_inv_cancel, enh.spinRep_one]
 
 theorem TemperedWightmanEnhancement.spinRep_mul_inv_cancel
     (enh : TemperedWightmanEnhancement qft) (A : SL2C) (α γ : FI) :
     (∑ β : FI, qft.spinRep A α β * qft.spinRep A⁻¹ β γ) =
       if α = γ then 1 else 0 := by
-  rw [← enh.spinRep_mul A A⁻¹ α γ, mul_inv_cancel, enh.spinRep_one]
+  rw [← enh.spinRep_mul A⁻¹ A α γ, inv_mul_cancel, enh.spinRep_one]
 
 end Consequences
 

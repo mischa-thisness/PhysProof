@@ -1,6 +1,5 @@
 import PhysProof.Foundations.Awareness.Core
 import PhysProof.Foundations.Metatheory.RevElephantTaxonomy
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Awareness ↔ RevElephant Bridge (§4 closures) — Paper The In-Verse Elephant, Compiled §4 enumerates four disagreements with Jaimungal's obstruction catalogue. -/
@@ -101,7 +100,6 @@ example : closedGaps.length + admittedGaps.length = 7 := rfl
 end PhysProof.Metatheory.RevElephant
 
 namespace PhysProof.Metatheory.RevElephant
-assert_no_sorry state_to_measurement_closure_via_A2_A3
 end PhysProof.Metatheory.RevElephant
 
 namespace PhysProof.Metatheory.RevElephant

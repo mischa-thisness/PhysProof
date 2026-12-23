@@ -532,6 +532,7 @@ import PhysProof.Foundations.Metatheory.TheoPhysEvalGemini
 import PhysProof.Foundations.Metatheory.TheoremIsoHash
 import PhysProof.Foundations.Metatheory.UniqueTyping
 import PhysProof.Foundations.Metatheory.VExpr
+import PhysProof.Foundations.NeuralControl.SimplexEnvelope0
 import PhysProof.Foundations.PhysicalConstants
 import PhysProof.Foundations.PhysicalConstantsSI
 import PhysProof.Foundations.Pregeometry.BenincasaDowkerAction
@@ -789,6 +790,7 @@ import PhysProof.Physics.QFT.Axioms.SchwartzTestFunctions
 import PhysProof.Physics.QFT.Axioms.SchwartzYukawaControl
 import PhysProof.Physics.QFT.Axioms.SchwingerHierarchy
 import PhysProof.Physics.QFT.Axioms.SchwingerHierarchyControls
+import PhysProof.Physics.QFT.Axioms.SpinRepComposition
 import PhysProof.Physics.QFT.Axioms.TemperedWightman
 import PhysProof.Physics.QFT.Axioms.WightmanAxioms
 import PhysProof.Physics.QFT.Constructive.ActivatedPlaquette
@@ -916,6 +918,7 @@ import PhysProof.Physics.QFT.FreeField.FreeScalarCompactLocalMode
 import PhysProof.Physics.QFT.FreeField.FreeScalarCompactSmearingApproximation
 import PhysProof.Physics.QFT.FreeField.FreeScalarComplexTimeCorrelation
 import PhysProof.Physics.QFT.FreeField.FreeScalarEuclideanDecay
+import PhysProof.Physics.QFT.FreeField.FreeScalarFieldTie
 import PhysProof.Physics.QFT.FreeField.FreeScalarFiniteTubeCovarianceReduction
 import PhysProof.Physics.QFT.FreeField.FreeScalarFiniteTubeGeometry
 import PhysProof.Physics.QFT.FreeField.FreeScalarFutureTubeCorrelation
@@ -1029,6 +1032,7 @@ import PhysProof.Physics.QFT.HKClustering.FredenhagenNet
 import PhysProof.Physics.QFT.HKClustering.FredenhagenOperator
 import PhysProof.Physics.QFT.HKClustering.FredenhagenSharp
 import PhysProof.Physics.QFT.HKClustering.FreeRealizedNotHasMassGap
+import PhysProof.Physics.QFT.HKClustering.NoEnergyEigenvector
 import PhysProof.Physics.QFT.HKClustering.RealizedTransfer
 import PhysProof.Physics.QFT.HKClustering.Relations
 import PhysProof.Physics.QFT.HKClustering.Separation
@@ -1695,6 +1699,7 @@ import PhysProof.Validation.QuantumInfo.IdentityCapacityBenchmark
 import PhysProof.Validation.QuantumInfo.MagicStateDistillationThreshold
 import PhysProof.Validation.QuantumInfo.MerminCorpusTest
 import PhysProof.Validation.QuantumInfo.MerminGHZTest
+import PhysProof.Validation.QuantumInfo.PeresMerminContextualityTest
 import PhysProof.Validation.QuantumInfo.QDAttemptedTrialsBridge
 import PhysProof.Validation.QuantumInfo.QDBiseparableBridge
 import PhysProof.Validation.QuantumInfo.QDBranchingBBridge

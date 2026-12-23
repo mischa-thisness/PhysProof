@@ -1172,6 +1172,17 @@ theorem massiveGaussianSchwartzTwoPoint_not_O4_invariant {m : ℝ} (hm : 0 < m) 
   ⟨timeReflect positiveTimeWitness, timeShift (2 * m + 16) positiveTimeWitness,
     (massiveGaussianSchwartzTwoPoint_pullbackSwap01_lt hm).ne⟩
 
+def SchwartzEuclideanTwoPoint.IsEuclideanInvariant (T : SchwartzEuclideanTwoPoint) : Prop :=
+  ∀ (R : Spacetime4 ≃ₗᵢ[ℝ] Spacetime4) (f g : SchwartzSpace4),
+    T.S₂ (PhysProof.OSSchwartz.pullback R.toContinuousLinearEquiv f)
+      (PhysProof.OSSchwartz.pullback R.toContinuousLinearEquiv g) = T.S₂ f g
+
+theorem massiveGaussianSchwartzTwoPoint_not_isEuclideanInvariant {m : ℝ} (hm : 0 < m) :
+    ¬ (massiveGaussianSchwartzTwoPoint m hm).IsEuclideanInvariant := by
+  intro h
+  obtain ⟨f, g, hne⟩ := massiveGaussianSchwartzTwoPoint_not_O4_invariant hm
+  exact hne (h swapTimeSpace01 f g)
+
 structure SchwartzOSMassGapHypotheses (T : SchwartzEuclideanTwoPoint) (m : ℝ) : Prop where
   mass_pos : 0 < m
   connected_variance_pos :
@@ -1197,13 +1208,29 @@ def SchwartzTwoPointTie {FI : Type*} [Fintype FI] [DecidableEq FI]
     (∃ f : SchwartzSpace4, PositiveTimeSupported f ∧
       R f - (@inner ℂ H _ qft.vacuum (R f)) • qft.vacuum ≠ 0)
 
+def wickTransform (s : ℂ) (f : SchwartzSpace4) (p : Fin 4 → ℝ) : ℂ :=
+  ∫ x : Spacetime4, Complex.exp (Complex.I *
+    (s * coord0 x * p 0 + coord1 x * p 1 + coord2 x * p 2 + coord3 x * p 3)) * f x
+
+def SchwartzFieldTie {FI : Type*} [Fintype FI] [DecidableEq FI]
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (T : SchwartzEuclideanTwoPoint) (qft : PhysProof.WightmanTheory FI H) (α : FI) : Prop :=
+  (∀ f : SchwartzSpace4, smearedWightmanFunction qft [(α, f)] = ((T.S₁ f : ℝ) : ℂ)) ∧
+    ∃ ν : Measure (Fin 4 → ℝ), ν.HasTemperateGrowth ∧ ν PhysProof.forwardLightConeᶜ = 0 ∧
+      (∀ f g : SchwartzSpace4, smearedWightmanFunction qft [(α, f), (α, g)] =
+        ∫ p, starRingEnd ℂ (wickTransform 1 f p) * wickTransform 1 g p ∂ν) ∧
+      (∀ f g : SchwartzSpace4, PositiveTimeSupported f → PositiveTimeSupported g →
+        ((T.S₂ (timeReflect f) g : ℝ) : ℂ) =
+          ∫ p, starRingEnd ℂ (wickTransform Complex.I f p) * wickTransform Complex.I g p ∂ν)
+
 def SchwartzOSReconstructionWithMassGapSpec
     (FI : Type) [Fintype FI] [DecidableEq FI] [Nonempty FI] : Prop :=
   ∀ (T : SchwartzEuclideanTwoPoint) (m : ℝ),
-    SchwartzOSMassGapHypotheses T m →
+    T.IsEuclideanInvariant → SchwartzOSMassGapHypotheses T m →
       ∃ (H : Type) (_ : NormedAddCommGroup H) (_ : InnerProductSpace ℂ H)
-        (_ : CompleteSpace H) (qft : PhysProof.WightmanTheory FI H),
-        qft.isNontrivial ∧ qft.hasMassGap m ∧ SchwartzTwoPointTie T qft
+        (_ : CompleteSpace H) (qft : PhysProof.WightmanTheory FI H) (α : FI),
+        qft.isNontrivial ∧ qft.hasMassGap m ∧ SchwartzTwoPointTie T qft ∧
+          SchwartzFieldTie T qft α
 
 theorem vacuum_perp_norm_sq_eq_connected_variance
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
@@ -1319,6 +1346,8 @@ assert_no_sorry massiveGaussianSchwartzTwoPoint_ne_zero
 assert_no_sorry massiveGaussianSchwartzTwoPoint_ne_integralProduct
 assert_no_sorry SchwartzOSMassGapHypotheses
 assert_no_sorry SchwartzTwoPointTie
+assert_no_sorry wickTransform
+assert_no_sorry SchwartzFieldTie
 assert_no_sorry SchwartzOSReconstructionWithMassGapSpec
 assert_no_sorry vacuum_perp_norm_sq_eq_connected_variance
 assert_no_sorry massiveGaussian_satisfies_massGapHypotheses
@@ -1333,6 +1362,8 @@ assert_no_sorry massiveGaussianKernel_not_O4_invariant
 assert_no_sorry massiveGaussianPairing_pullbackSwap01
 assert_no_sorry massiveGaussianSchwartzTwoPoint_pullbackSwap01_lt
 assert_no_sorry massiveGaussianSchwartzTwoPoint_not_O4_invariant
+assert_no_sorry SchwartzEuclideanTwoPoint.IsEuclideanInvariant
+assert_no_sorry massiveGaussianSchwartzTwoPoint_not_isEuclideanInvariant
 
 assert_pure_kernel coord0
 assert_pure_kernel coord1
@@ -1365,6 +1396,8 @@ assert_pure_kernel massiveGaussianSchwartzTwoPoint_ne_zero
 assert_pure_kernel massiveGaussianSchwartzTwoPoint_ne_integralProduct
 assert_pure_kernel SchwartzOSMassGapHypotheses
 assert_pure_kernel SchwartzTwoPointTie
+assert_pure_kernel wickTransform
+assert_pure_kernel SchwartzFieldTie
 assert_pure_kernel SchwartzOSReconstructionWithMassGapSpec
 assert_pure_kernel vacuum_perp_norm_sq_eq_connected_variance
 assert_pure_kernel massiveGaussian_satisfies_massGapHypotheses
@@ -1379,5 +1412,7 @@ assert_pure_kernel massiveGaussianKernel_not_O4_invariant
 assert_pure_kernel massiveGaussianPairing_pullbackSwap01
 assert_pure_kernel massiveGaussianSchwartzTwoPoint_pullbackSwap01_lt
 assert_pure_kernel massiveGaussianSchwartzTwoPoint_not_O4_invariant
+assert_pure_kernel SchwartzEuclideanTwoPoint.IsEuclideanInvariant
+assert_pure_kernel massiveGaussianSchwartzTwoPoint_not_isEuclideanInvariant
 
 end PhysProof.Physics.QFT.Axioms

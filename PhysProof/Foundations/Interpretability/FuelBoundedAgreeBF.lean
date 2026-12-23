@@ -1,5 +1,4 @@
 import PhysProof.Foundations.ItFromBit.ItFromBit
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Fuel Bounded Agree BF — Fuel-bounded agreement stated directly on PhysProof's Brainfuck interpreter (`bfRun` / `bfRunOnInput`, `Foundations/ItFromBit/Interpreter.lean`). -/
@@ -268,34 +267,6 @@ example : ¬ ∃ Δ : Nat, FiniteSpectrumHasGap [0, 1, 2] Δ := by
 end PhysProof.Interpretability
 
 namespace PhysProof.Interpretability
-assert_no_sorry bfFuelBoundedAgree_refl
-assert_no_sorry bfFuelBoundedAgree_symm
-assert_no_sorry bfFuelBoundedAgree_trans
-assert_no_sorry bfFuelBoundedAgree_mono
-assert_no_sorry bfRun_zero_of_ne_nil
-assert_no_sorry bfRunOnInput_zero_of_ne_nil
-assert_no_sorry bfFuelBoundedAgree_zero_of_ne_nil
-assert_no_sorry bfRunOnInput_nil_zero
-assert_no_sorry bfRun_nil
-assert_no_sorry bfRun_add_of_eq_some
-assert_no_sorry bfRun_of_eq_some_of_le
-assert_no_sorry bfRunOnInput_of_eq_some_of_le
-assert_no_sorry bfFuelBoundedAgree_of_le
-assert_no_sorry bfFuelBoundedAgree_of_meets
-assert_no_sorry bfFuelBoundedMeets_of_le
-assert_no_sorry gapOracle_isSome
-assert_no_sorry gapDetector_meets_gapOracle
-assert_no_sorry it_from_bit_of_meets
-assert_no_sorry it_from_bit_on_finset
-assert_no_sorry it_from_bit_via_meets
-assert_no_sorry gapDetector_meets_gapOracle_of_le
-assert_no_sorry gapDetector_meets_gapOracle_three_spectra
-assert_no_sorry bfRunOnInput_eq_iff_forall_bfFuelBoundedAgree
-assert_no_sorry it_from_bit_of_meets'
-assert_no_sorry gapDetectorBitmap_meets_gapOracle
-assert_no_sorry it_from_bit_bitmap_on_finset
-assert_no_sorry it_from_bit_via_meets_bitmap
-assert_no_sorry gapDetectorBitmap_meets_gapOracle_of_le
 assert_pure_kernel bfFuelBoundedAgree_refl
 assert_pure_kernel bfFuelBoundedAgree_symm
 assert_pure_kernel bfFuelBoundedAgree_trans

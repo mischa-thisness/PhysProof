@@ -257,7 +257,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene in PhysProof
 
 /--
-error: -- Found 4 errors in 69831 declarations (plus 58904 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 4 errors in 70103 declarations (plus 59078 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -278,7 +278,7 @@ This linter can be disabled with `@[nolint unusedPhysicsHyp]`. -/
 #lint only unusedPhysicsHyp in PhysProof
 
 /--
-error: -- Found 23 errors in 69831 declarations (plus 58904 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 23 errors in 70103 declarations (plus 59078 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsDataBinder` linter reports:
 UNUSED EXPLICIT DATA/TYPE BINDERS FOUND. Bind physical objects genuinely into the specification or remove the vacuous parameter.
@@ -1401,10 +1401,21 @@ assert_pure_kernel PhysProof.SchwingerHierarchyControls.rankOneTheory_not_hermit
 assert_pure_kernel PhysProof.FreeScalarTwoPointTube.twoPoint_control
 assert_pure_kernel PhysProof.WilsonContinuum.IsWilsonContinuumLimit.not_hasConnectedTwoPoint
 assert_pure_kernel PhysProof.WilsonContinuum.zeroHierarchy_meets_all_but_connected
+assert_zero_axioms PhysProof.Foundations.NeuralControl.SimplexEnvelope0.ceilDivNat_mul_ge
+assert_zero_axioms PhysProof.Foundations.NeuralControl.SimplexEnvelope0.le_ceilDivNat_of_mul_le
+assert_zero_axioms PhysProof.Foundations.NeuralControl.SimplexEnvelope0.epsOdeMarginNat_mul_ge
+assert_zero_axioms PhysProof.Foundations.NeuralControl.SimplexEnvelope0.picard_taylor_remainder_le_epsOdeMargin
+assert_zero_axioms PhysProof.Foundations.NeuralControl.SimplexEnvelope0.picard_taylor_intersample_tube_sound
+assert_zero_axioms PhysProof.Foundations.NeuralControl.SimplexEnvelope0.simplex_single_step_contraction_universal
+assert_zero_axioms PhysProof.Foundations.NeuralControl.SimplexEnvelope0.simplex_multistep_target_ball_invariance
+assert_zero_axioms PhysProof.Foundations.NeuralControl.SimplexEnvelope0.quadrotor6d_and_acrobot4d_simplex_controls
+assert_zero_axioms PhysProof.Foundations.NeuralControl.SimplexEnvelope0.quadrotorWitnessVSeq_nonneg
+assert_zero_axioms PhysProof.Foundations.NeuralControl.SimplexEnvelope0.simplex_multistep_premises_satisfiable_quadrotor6d
+assert_zero_axioms PhysProof.Foundations.NeuralControl.SimplexEnvelope0.simplex_envelope0_headline_bundle
 
 /--
 info: PhysProof.Quantum.PhotonNumber.entropy_photon_number_inequality: premises not cheaply refutable; witnessed 0/3 (unwitnessed: OAI.EntropyPhotonNumber.State, OAI.EntropyPhotonNumber.FiniteEnergy, OAI.EntropyPhotonNumber.IsBeamSplitterOutput)
-83 headlines probed: 0 refutable, 0 bumped-universe, 49/52 project premise heads witnessed
+84 headlines probed: 0 refutable, 0 bumped-universe, 50/53 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises

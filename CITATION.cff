@@ -1,22 +1,412 @@
 cff-version: 1.2.0
-title: PhysProof
-message: "If you use or reference PhysProof, please cite it using the metadata below."
+title: "PhysProof: Machine-Checked Mathematical Physics, Quantum Information, Operator Theory, and Computational Metatheory in Lean 4"
+message: "If you use or reference PhysProof (including any PP-XXXX tag, HeadlineScopeLedger grade, or exported proof closure), please cite it using the metadata below and record the verified Git commit SHA."
 type: software
 authors:
   - name: Mischa
+    website: "https://github.com/mischa-thisness"
+contact:
+  - name: Mischa
+    alias: mischa-thisness
+    website: "https://github.com/mischa-thisness"
 repository-code: "https://github.com/mischa-thisness/PhysProof"
+repository-artifact: "https://physproof.thisness.us/proofs.json"
 url: "https://physproof.thisness.us/"
 license: CC0-1.0
+license-url: "https://github.com/mischa-thisness/PhysProof/blob/main/LICENSE"
+date-released: 2026-12-23
+identifiers:
+  - type: url
+    value: "https://github.com/mischa-thisness/PhysProof"
+    description: "Canonical GitHub source repository (Layer 6, CC0-1.0)."
+  - type: url
+    value: "https://physproof.thisness.us/"
+    description: "Live bare-metal verification observatory and client-side WebAssembly kernel checker."
+  - type: url
+    value: "https://github.com/mischa-thisness/PhysProof/blob/main/TRUST.md"
+    description: "TRUST-SCHEMA-v1 Trust Surface & Verification Contract (Tier A ratchets and Tier B inventory pins)."
+  - type: url
+    value: "https://github.com/mischa-thisness/PhysProof/blob/main/formalization.yaml"
+    description: "Machine-readable formalization provenance manifest (schema v0.4)."
+  - type: url
+    value: "https://github.com/mischa-thisness/PhysProof/blob/main/NOTICE.md"
+    description: "Third-party and vendored Apache-2.0 attribution notices and dataset licensing boundary."
+  - type: url
+    value: "https://physproof.thisness.us/epistemic-manifest.json"
+    description: "Prover-independent in-toto v1.2 / SLSA v1.2 epistemic quorum manifest."
+  - type: url
+    value: "https://physproof.thisness.us/citation-lock.json"
+    description: "Content-addressed locked scientific citations provenance ledger."
+  - type: url
+    value: "https://mcp.physproof.thisness.us/"
+    description: "Zero-auth read-only Remote MCP 2025-11-25 endpoint."
 keywords:
   - lean4
   - mathlib
+  - tauceti
   - formal-verification
+  - theorem-proving
   - mathematical-physics
   - quantum-information
   - quantum-field-theory
+  - quantum-darwinism
   - operator-theory
+  - spectral-theory
+  - c-star-algebras
+  - symplectic-geometry
+  - geometric-integration
+  - neural-network-verification
+  - information-thermodynamics
+  - landauer-principle
+  - analytic-number-theory
+  - irrationality-measure
+  - computational-metatheory
+  - spectral-gap-undecidability
+  - proof-to-silicon
+  - epistemic-verification
+  - anti-goodhart
+  - zero-axiom
+  - cic0
+  - nanoda-lib
+  - physproof
 abstract: >-
-  Standalone Lean 4 + Mathlib formalization of mathematical physics, quantum
-  information, operator theory, and computational metatheory, paired with
-  compile-time axiom inventories, graded headline-scope ledgers, permanent
-  PP-XXXX tags, and 0F5X-style premise-witness checks.
+  Standalone Lean 4 (v4.37.0) + Mathlib + TauCeti formalization of mathematical
+  physics, operator theory, quantum information, geometric mechanics, analytic
+  number theory, and computational metatheory forming Layer 6 of the 4-repository
+  PhysProof verified computing stack. Domains span unbounded self-adjoint operator
+  theory (Borel functional calculus, Stone unitary-group bijection, Nelson analytic
+  vectors, Weyl perturbation, compact self-adjoint eigenbases, and C*-algebra trace
+  ideals), relativistic QFT and gauge geometry (4D massive free scalar QFT, Bose/Fermi
+  Fock CCR/CAR, spacelike locality, Local Reeh-Schlieder cyclicity, edge-of-the-wedge
+  rigidity, SU(5) and gravitational anomaly cancellation, principal bundle shrinking,
+  and smooth Cauchy splitting), clean-room CC0-1.0 quantum information and foundations
+  (von Neumann strong subadditivity, Pretty Good Measurement Holevo decoding, Strong
+  Quantum Darwinism to approximate isometric Spectrum Broadcast Structures, the
+  Pusey-Barrett-Rudolph theorem, and i.i.d. Renyi privacy amplification), geometric
+  integration and certified Q4.11 CROWN-BaB neural control with negative controls,
+  analytic number theory (irrationality measure mu(pi)=2, Flint-Hills convergence,
+  BBP/Bailey-Crandall orbits, Stoneham normal-vs-Martin-Lof-random separation, and
+  Borel normality counter-barriers), spectral-gap undecidability on periodic grids
+  (PP-0253), variational and asymptotic minimum description length thermodynamics
+  (PP-0241 through PP-0248), direct Lake-coupled Proof-to-Silicon bridges over
+  physproof-system (Landauer erasure, information-theoretic Wegman-Carter MAC61,
+  and Busy Beaver hardware horizons), and an empirical validation omnibus anchored
+  to locked peer-reviewed experimental measurements and formal rival-bound refutations.
+  Epistemic honesty is enforced at compile time via zero forbidden compiler escape
+  hatches, zero native_decide and bv_decide, zero sorry-carrying definitions,
+  unsuppressable Tier-0 pure-CIC_0 hygiene and downward-ratcheted root linters
+  across sharded verification roots, two-sided live/retired axiom and permanent-sorry
+  registries, compile-time HeadlineScopeLedger grades (whole, clauses, special_case,
+  conditional_on, toy_model), permanent PP-XXXX tags, 0F5X non-trivial premise
+  witnesses, and independent multi-kernel replay of exported lean4export 3.1.0
+  closures in Rust nanoda_lib 0.4.33, con-ron, and con-leche. Original PhysProof
+  modules are dedicated to the public domain under CC0-1.0; isolated third-party
+  and vendored Apache-2.0 material is itemized in NOTICE.md and
+  LICENSES/third-party-manifest.json. Built collaboratively by M-Gemini (Mischa
+  directing architecture, epistemic firewalls, and physical grounding, with Gemini
+  via Google Antigravity strictly outside every formal verification TCB;
+  review.status: agent-reviewed).
+references:
+  - type: software
+    title: "PhysProof System: Zero-Mathlib Lean 4 RISC-V ISA, Stage-3 Microkernel, Pure-CIC0 CMOS & Proof-to-Transistor Silicon, and Bare-Metal Enclave Stack"
+    authors:
+      - name: Mischa
+        website: "https://github.com/mischa-thisness"
+    repository-code: "https://github.com/mischa-thisness/physproof-system"
+    url: "https://physproof.thisness.us/#soc"
+    license: MIT
+    scope: "Layers 1-4 zero-Mathlib ISA and silicon packages imported directly via Lake require for PP-0027, PP-0028, PP-0029, and PP-0248 bridges."
+  - type: software
+    title: "PhysProof Forge: Zero-Trust Off-Kernel Synthesis, Exact Q4.11 CROWN BaB & Pure-CIC0 Certificate Compilation, Empirical Campaigns, and Gate-0 Anti-Goodhart Guards"
+    authors:
+      - name: Mischa
+        website: "https://github.com/mischa-thisness"
+    repository-code: "https://github.com/mischa-thisness/physproof-forge"
+    url: "https://physproof.thisness.us/#engine"
+    license: MIT
+    scope: "Layer 6.5 zero-trust off-kernel synthesizer and Gate-0 anti-Goodhart guard suite."
+  - type: software
+    title: "PhysProof Live: Bare-Metal Rust WebAssembly Formal Verification Observatory, Independent Browser Kernel Checker, and Read-Only Remote MCP Hub"
+    authors:
+      - name: Mischa
+        website: "https://github.com/mischa-thisness"
+    repository-code: "https://github.com/mischa-thisness/physproof-live"
+    url: "https://physproof.thisness.us/"
+    license: MIT
+    scope: "Layers 5 and 7 live observatory, client-side nanoda_lib WebAssembly kernel verifier, and Remote MCP hub."
+  - type: conference-paper
+    title: "The Lean 4 Theorem Prover and Programming Language"
+    authors:
+      - family-names: de Moura
+        given-names: Leonardo
+      - family-names: Ullrich
+        given-names: Sebastian
+    year: 2021
+    collection-title: "Automated Deduction -- CADE 28"
+    volume: 12699
+    start: 625
+    end: 635
+    publisher:
+      name: Springer
+    doi: "10.1007/978-3-030-79876-5_37"
+    scope: "Core dependent-type theorem prover kernel (leanprover/lean4:v4.37.0)."
+  - type: conference-paper
+    title: "The Lean Mathematical Library"
+    authors:
+      - name: The mathlib Community
+    year: 2020
+    collection-title: "Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)"
+    publisher:
+      name: Association for Computing Machinery
+    doi: "10.1145/3372885.3373824"
+    url: "https://github.com/leanprover-community/mathlib4"
+    scope: "Primary Lean 4 mathematical library dependency (Mathlib4 v4.37.0)."
+  - type: software
+    title: "TauCeti: A Lean 4 Mathematical Physics Library"
+    authors:
+      - name: TauCetiProject Contributors
+    repository-code: "https://github.com/TauCetiProject/TauCeti"
+    license: Apache-2.0
+    scope: "Upstream Lean 4 mathematical physics library dependency."
+  - type: software
+    title: "nanoda_lib: Independent Rust Typechecker for Lean 4 Exports"
+    authors:
+      - name: ammkrn
+    repository-code: "https://github.com/ammkrn/nanoda_lib"
+    version: "0.4.33"
+    license: Apache-2.0
+    scope: "Independent external Lean 4 typechecker used for native and browser WebAssembly proof-closure verification."
+  - type: software
+    title: "con-ron: Rust External Lean 4 Kernel Port of con-leche"
+    authors:
+      - name: Lean FRO
+    repository-code: "https://github.com/leanprover/con-ron"
+    scope: "Independent Aeneas-verified Rust kernel used for multi-kernel proof-closure quorum."
+  - type: book
+    title: "Methods of Modern Mathematical Physics, Vol. I: Functional Analysis"
+    authors:
+      - family-names: Reed
+        given-names: Michael
+      - family-names: Simon
+        given-names: Barry
+    year: 1980
+    edition: "Revised and Enlarged"
+    publisher:
+      name: Academic Press
+    doi: "10.1016/B978-0-12-585001-8.X5001-6"
+    scope: "Unbounded Borel spectral theorem and Stone unitary-group generator bijection (PP-0006, PP-0101)."
+  - type: book
+    title: "PCT, Spin and Statistics, and All That"
+    authors:
+      - family-names: Streater
+        given-names: Raymond F.
+      - family-names: Wightman
+        given-names: Arthur S.
+    year: 1964
+    publisher:
+      name: Princeton University Press
+    doi: "10.1515/9781400884230"
+    scope: "Wightman axiomatics, Fock CCR/CAR, edge-of-the-wedge rigidity, and Local Reeh-Schlieder."
+  - type: book
+    title: "Quantum Physics: A Functional Integral Point of View"
+    authors:
+      - family-names: Glimm
+        given-names: James
+      - family-names: Jaffe
+        given-names: Arthur
+    year: 1987
+    edition: "2nd"
+    publisher:
+      name: Springer
+    doi: "10.1007/978-1-4612-4728-9"
+    scope: "Constructive QFT interfaces, free scalar Hilbert space, and reflection positivity."
+  - type: article
+    title: "Axioms for Euclidean Green's Functions II"
+    authors:
+      - family-names: Osterwalder
+        given-names: Konrad
+      - family-names: Schrader
+        given-names: Robert
+    journal: "Communications in Mathematical Physics"
+    volume: 42
+    start: 281
+    end: 305
+    year: 1975
+    doi: "10.1007/BF01608978"
+    scope: "Osterwalder-Schrader reconstruction interfaces and reflection-positivity lemmas."
+  - type: article
+    title: "Bemerkungen zur Unitäräquivalenz von Lorentzinvarianten Feldern"
+    authors:
+      - family-names: Reeh
+        given-names: Helmut
+      - family-names: Schlieder
+        given-names: Siegfried
+    journal: "Il Nuovo Cimento"
+    volume: 22
+    start: 1051
+    end: 1068
+    year: 1961
+    doi: "10.1007/BF02787889"
+    scope: "Pure-kernel Local Reeh-Schlieder cyclicity for the massive 4D free scalar field (PP-0129)."
+  - type: article
+    title: "Irreversibility and Heat Generation in the Computing Process"
+    authors:
+      - family-names: Landauer
+        given-names: Rolf
+    journal: "IBM Journal of Research and Development"
+    volume: 5
+    issue: 3
+    start: 183
+    end: 191
+    year: 1961
+    doi: "10.1147/rd.53.0183"
+    scope: "Information thermodynamics and Proof-to-Silicon erasure bounds (PP-0027, PP-0248)."
+  - type: article
+    title: "An Improved Landauer Principle with Finite-Size Corrections"
+    authors:
+      - family-names: Reeb
+        given-names: David
+      - family-names: Wolf
+        given-names: Michael M.
+    journal: "New Journal of Physics"
+    volume: 16
+    start: "103011"
+    year: 2014
+    doi: "10.1088/1367-2630/16/10/103011"
+    scope: "Finite-bath Landauer dissipation coupled to 64-bit hardware erasure counters."
+  - type: article
+    title: "New Hash Functions and Their Use in Authentication and Set Equality"
+    authors:
+      - family-names: Wegman
+        given-names: Mark N.
+      - family-names: Carter
+        given-names: J. Lawrence
+    journal: "Journal of Computer and System Sciences"
+    volume: 22
+    issue: 3
+    start: 265
+    end: 279
+    year: 1981
+    doi: "10.1016/0022-0000(81)90033-7"
+    scope: "Information-theoretic message authentication bridged to hardware circuits (PP-0028)."
+  - type: article
+    title: "Loophole-Free Bell Inequality Violation Using Electron Spins Separated by 1.3 Kilometres"
+    authors:
+      - family-names: Hensen
+        given-names: B.
+      - family-names: Bernien
+        given-names: H.
+      - family-names: Dréau
+        given-names: A. E.
+      - family-names: Reiserer
+        given-names: A.
+      - family-names: Kalb
+        given-names: N.
+      - family-names: Blok
+        given-names: M. S.
+      - family-names: Ruitenberg
+        given-names: J.
+      - family-names: Vermeulen
+        given-names: R. F. L.
+      - family-names: Schouten
+        given-names: R. N.
+      - family-names: Abellán
+        given-names: C.
+      - family-names: Amaya
+        given-names: W.
+      - family-names: Pruneri
+        given-names: V.
+      - family-names: Mitchell
+        given-names: M. W.
+      - family-names: Markham
+        given-names: M.
+      - family-names: Twitchen
+        given-names: D. J.
+      - family-names: Elkouss
+        given-names: D.
+      - family-names: Wehner
+        given-names: S.
+      - family-names: Taminiau
+        given-names: T. H.
+      - family-names: Hanson
+        given-names: R.
+    journal: "Nature"
+    volume: 526
+    start: 682
+    end: 686
+    year: 2015
+    doi: "10.1038/nature15759"
+    scope: "Pure-CIC_0 E4 raw-data experimental verification witness (Hensen 2015 Fig. 4a counts)."
+  - type: article
+    title: "Undecidability of the Spectral Gap"
+    authors:
+      - family-names: Cubitt
+        given-names: Toby S.
+      - family-names: Perez-Garcia
+        given-names: David
+      - family-names: Wolf
+        given-names: Michael M.
+    journal: "Nature"
+    volume: 528
+    start: 207
+    end: 211
+    year: 2015
+    doi: "10.1038/nature16059"
+    scope: "Spectral-gap undecidability on periodic grids with unconstrained local dimension (PP-0253)."
+  - type: article
+    title: "On the reality of the quantum state"
+    authors:
+      - family-names: Pusey
+        given-names: Matthew F.
+      - family-names: Barrett
+        given-names: Jonathan
+      - family-names: Rudolph
+        given-names: Terry
+    journal: "Nature Physics"
+    volume: 8
+    start: 475
+    end: 478
+    year: 2012
+    doi: "10.1038/nphys2309"
+    scope: "Pure-kernel Pusey-Barrett-Rudolph theorem and independence negative control (PP-0252)."
+  - type: article
+    title: "Privacy Amplification and Decoupling Without Smoothing"
+    authors:
+      - family-names: Dupuis
+        given-names: Frédéric
+    journal: "IEEE Transactions on Information Theory"
+    volume: 69
+    issue: 12
+    start: 7784
+    end: 7792
+    year: 2023
+    doi: "10.1109/TIT.2023.3301812"
+    scope: "Sandwiched Renyi privacy amplification and i.i.d. tensor-power chain rule."
+  - type: book
+    title: "Geometric Numerical Integration: Structure-Preserving Algorithms for Ordinary Differential Equations"
+    authors:
+      - family-names: Hairer
+        given-names: Ernst
+      - family-names: Lubich
+        given-names: Christian
+      - family-names: Wanner
+        given-names: Gerhard
+    edition: "2nd"
+    volume: 31
+    year: 2006
+    publisher:
+      name: Springer
+    doi: "10.1007/3-540-30666-8"
+    scope: "Symplectic integrators, shadow Hamiltonians, Discrete Noether invariants, and negative controls."
+  - type: unpublished
+    title: "Lean4Lean: Verifying a Typechecker for Lean, in Lean"
+    authors:
+      - family-names: Carneiro
+        given-names: Mario
+    year: 2024
+    url: "https://arxiv.org/abs/2403.14064"
+    identifiers:
+      - type: other
+        value: "arXiv:2403.14064"
+        description: "arXiv preprint identifier."
+    scope: "Kernel metatheory adapter interface and formal typechecker verification context."

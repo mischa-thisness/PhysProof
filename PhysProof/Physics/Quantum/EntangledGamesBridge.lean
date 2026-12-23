@@ -1,4 +1,3 @@
-import Mathlib.Util.AssertNoSorry
 import OAI.Probability.EntangledGames.Main
 import PhysProof.Physics.Quantum.EntangledGames
 import PhysProof.Util.AssertPureKernel
@@ -112,7 +111,6 @@ theorem threshold_parallel_repetition :
   · rw [thresholdValue_eq]
     exact hval
 
-assert_no_sorry threshold_parallel_repetition
 assert_pure_kernel threshold_parallel_repetition
 
 end
