@@ -824,6 +824,8 @@ theorem wignerNegativity_eq_zero_iff (w : Phase3 → ℝ) :
   · intro h u _
     exact max_eq_left (by linarith [h u])
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure SymplecticAffine3 where
   a : ZMod 3
   b : ZMod 3
@@ -1404,6 +1406,8 @@ theorem qutritFourier3_grossPhasePoint_cov (u : Phase3) :
   rcases u with ⟨q, p⟩
   exact qutritFourier3_cov_at q p (by decide +revert) (by decide +revert)
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 inductive QutritCliffordGen
   | shift
   | clock
