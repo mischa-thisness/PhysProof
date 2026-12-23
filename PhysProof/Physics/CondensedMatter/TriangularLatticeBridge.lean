@@ -38,12 +38,11 @@ theorem locallyFinite_of_densityOne (C : Set OAI.AtomicTriangular.Plane)
 theorem triangular_lattice_universal_energy_minimum
     (g : ℝ → ℝ) (C : Set OAI.AtomicTriangular.Plane)
     (hg : OAI.AtomicTriangular.AdmissiblePotential g)
-    (hC : OAI.AtomicTriangular.LocallyFinite C)
     (hd : OAI.AtomicTriangular.DensityOne C) :
     OAI.AtomicTriangular.latticeEnergy g ≤ OAI.AtomicTriangular.energy g C ∧
       OAI.AtomicTriangular.latticeEnergy g =
         OAI.AtomicTriangular.energy g OAI.AtomicTriangular.A :=
-  OAI.AtomicTriangular.universal_energy_minimum g C hg hC hd
+  OAI.AtomicTriangular.universal_energy_minimum g C hg (locallyFinite_of_densityOne C hd) hd
 
 assert_no_sorry triangular_lattice_universal_energy_minimum
 assert_pure_kernel triangular_lattice_universal_energy_minimum
