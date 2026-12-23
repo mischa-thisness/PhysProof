@@ -196,9 +196,7 @@ def metatheoryUnlistedAxioms : List String :=
   ]
 
 def foundationsUnlistedAxioms : List String :=
-  [ "order_plus_number_eq_geometry",
-    "bekenstein_constrains_causet_size"
-  ]
+  []
 
 def unlistedLiveAxiomItems : List String :=
   [
@@ -209,9 +207,7 @@ def unlistedLiveAxiomItems : List String :=
     "gribov_no_global_gauge_axiom",
     "typeCheck_sound",
     "correspondence_falsifier_specified_to_H1",
-    "correspondence_falsifier_axiom_discharged_to_H2",
-    "order_plus_number_eq_geometry",
-    "bekenstein_constrains_causet_size"
+    "correspondence_falsifier_axiom_discharged_to_H2"
   ]
 
 def unlistedLiveAxiomCount : Nat := unlistedLiveAxiomItems.length

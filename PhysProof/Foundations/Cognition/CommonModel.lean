@@ -1,10 +1,6 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Common Model of Cognition (hub theorems) — The Common Model of Cognition (Laird, Lebiere & Rosenbloom 2017) as finite directed combinatorics. -/
-
-set_option linter.style.longLine false
 
 namespace PhysProof.Cognition
 
@@ -63,13 +59,16 @@ theorem isHub_iff_relaysThrough (c : CMCModule) :
     A.IsHub c ↔ A.RelaysThrough c := by
   constructor
   · intro h a b ha hb hmem
-    rcases h (a, b) hmem with h1 | h2
-    · exact ha h1
-    · exact hb h2
+    match h (a, b) hmem with
+    | Or.inl h1 => exact ha h1
+    | Or.inr h2 => exact hb h2
   · intro h e hmem
-    by_contra hc
-    push Not at hc
-    exact h e.1 e.2 hc.1 hc.2 (by simpa using hmem)
+    if h1 : e.1 = c then
+      exact Or.inl h1
+    else if h2 : e.2 = c then
+      exact Or.inr h2
+    else
+      exact False.elim (h e.1 e.2 h1 h2 hmem)
 
 end Architecture
 
@@ -154,16 +153,16 @@ theorem mixedCMC_relaysThrough_workingMemory :
 theorem mixedCMC_peripheral_out_is_workingMemory
     {a x : CMCModule} (ha : a ≠ CMCModule.workingMemory)
     (h : (a, x) ∈ mixedCMC.links) :
-    x = CMCModule.workingMemory := by
-  by_contra hx
-  exact mixedCMC_relaysThrough_workingMemory a x ha hx h
+    x = CMCModule.workingMemory :=
+  if hx : x = CMCModule.workingMemory then hx
+  else False.elim (mixedCMC_relaysThrough_workingMemory a x ha hx h)
 
 theorem mixedCMC_peripheral_in_is_workingMemory
     {x b : CMCModule} (hb : b ≠ CMCModule.workingMemory)
     (h : (x, b) ∈ mixedCMC.links) :
-    x = CMCModule.workingMemory := by
-  by_contra hx
-  exact mixedCMC_relaysThrough_workingMemory x b hx hb h
+    x = CMCModule.workingMemory :=
+  if hx : x = CMCModule.workingMemory then hx
+  else False.elim (mixedCMC_relaysThrough_workingMemory x b hx hb h)
 
 theorem mixedCMC_two_step_relay
     {a x b : CMCModule} (ha : a ≠ CMCModule.workingMemory)
@@ -177,13 +176,17 @@ theorem no_hub_of_two_disjoint_links {A : Architecture} {a b c d : CMCModule}
     (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) :
     ∀ h : CMCModule, ¬ A.IsHub h := by
   intro h hhub
-  rcases hhub (a, b) h1 with rfl | rfl
-  · rcases hhub (c, d) h2 with h3 | h4
-    · exact hac h3.symm
-    · exact had h4.symm
-  · rcases hhub (c, d) h2 with h3 | h4
-    · exact hbc h3.symm
-    · exact hbd h4.symm
+  cases hhub (a, b) h1 with
+  | inl h1' =>
+    subst h1'
+    cases hhub (c, d) h2 with
+    | inl h3 => exact hac h3.symm
+    | inr h4 => exact had h4.symm
+  | inr h2' =>
+    subst h2'
+    cases hhub (c, d) h2 with
+    | inl h3 => exact hbc h3.symm
+    | inr h4 => exact hbd h4.symm
 
 theorem daisyChainLinks_head (a b : CMCModule) (rest : List CMCModule) :
     (a, b) ∈ daisyChainLinks (a :: b :: rest) := by
@@ -228,7 +231,13 @@ theorem mixed_is_join_of_modulatory_direct :
     (∀ m, m ∈ mixedCMC.modulations ↔
       m ∈ modulatoryCMC.modulations ∨ m ∈ directCMC.modulations) := by
   constructor
-  · intro e; simp [mixedCMC, modulatoryCMC, directCMC]; tauto
+  · intro e
+    constructor
+    · intro h; exact Or.inr h
+    · intro h
+      cases h with
+      | inl hm => exact List.mem_cons_of_mem _ hm
+      | inr hd => exact hd
   · intro m; simp [mixedCMC, modulatoryCMC, directCMC]
 
 theorem modulatory_strictly_below_mixed :
@@ -284,18 +293,12 @@ example : mixedCMC.links ≠
 end PhysProof.Cognition
 
 namespace PhysProof.Cognition
-assert_no_sorry mixedCMC_workingMemory_isHub
-assert_no_sorry mixedCMC_hub_unique
-assert_no_sorry mixedCMC_relaysThrough_workingMemory
-assert_no_sorry no_hub_of_two_disjoint_links
-assert_no_sorry daisyChain_no_hub
-assert_no_sorry mixedCMC_not_daisyChain
-assert_no_sorry mixedCMC_ne_starProcedural
-assert_no_sorry modulatory_incomparable_direct
 assert_pure_kernel mixedCMC_workingMemory_isHub
 assert_pure_kernel mixedCMC_hub_unique
+assert_pure_kernel mixedCMC_relaysThrough_workingMemory
 assert_pure_kernel no_hub_of_two_disjoint_links
 assert_pure_kernel daisyChain_no_hub
 assert_pure_kernel mixedCMC_not_daisyChain
 assert_pure_kernel mixedCMC_ne_starProcedural
+assert_pure_kernel modulatory_incomparable_direct
 end PhysProof.Cognition

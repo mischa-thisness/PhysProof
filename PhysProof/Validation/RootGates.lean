@@ -257,7 +257,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene in PhysProof
 
 /--
-error: -- Found 4 errors in 70064 declarations (plus 59061 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 4 errors in 70109 declarations (plus 59136 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -278,7 +278,7 @@ This linter can be disabled with `@[nolint unusedPhysicsHyp]`. -/
 #lint only unusedPhysicsHyp in PhysProof
 
 /--
-error: -- Found 21 errors in 70064 declarations (plus 59061 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 21 errors in 70109 declarations (plus 59136 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsDataBinder` linter reports:
 UNUSED EXPLICIT DATA/TYPE BINDERS FOUND. Bind physical objects genuinely into the specification or remove the vacuous parameter.
@@ -1401,6 +1401,28 @@ assert_zero_axioms PhysProof.Foundations.NeuralControl.SimplexEnvelope0.quadroto
 assert_zero_axioms PhysProof.Foundations.NeuralControl.SimplexEnvelope0.quadrotorWitnessVSeq_nonneg
 assert_zero_axioms PhysProof.Foundations.NeuralControl.SimplexEnvelope0.simplex_multistep_premises_satisfiable_quadrotor6d
 assert_zero_axioms PhysProof.Foundations.NeuralControl.SimplexEnvelope0.simplex_envelope0_headline_bundle
+assert_axiom_retired "PhysProof.Pregeometry.order_plus_number_eq_geometry"
+assert_axiom_retired "PhysProof.Pregeometry.bekenstein_constrains_causet_size"
+assert_pure_kernel PhysProof.Pregeometry.volume_alexandrovDiamond2D
+assert_pure_kernel PhysProof.Pregeometry.order_plus_number_eq_geometry
+assert_pure_kernel PhysProof.Pregeometry.lorentzBoost2D_preserves_order_and_volume
+assert_pure_kernel PhysProof.Pregeometry.conformalDilation2D_preserves_order_violates_volume_and_metric
+assert_pure_kernel PhysProof.Pregeometry.reflection2D_preserves_diamond_volume_violates_order_and_metric
+assert_pure_kernel PhysProof.Pregeometry.bipartitePartialOrder_injective
+assert_pure_kernel PhysProof.Pregeometry.bekenstein_constrains_causet_size
+assert_pure_kernel PhysProof.Pregeometry.bekenstein_allows_parametric_bipartite_causet
+assert_pure_kernel PhysProof.Pregeometry.bekenstein_forbids_unbounded_bipartite_causet
+assert_pure_kernel PhysProof.Pregeometry.BipartiteCount.bipartite_causet_family_injective
+assert_pure_kernel PhysProof.InformationThermodynamics.LandauerErasureCert.pigeonhole_nat
+assert_pure_kernel PhysProof.InformationThermodynamics.LandauerErasureCert.landauer_fiber_bath_bound
+assert_pure_kernel PhysProof.InformationThermodynamics.LandauerErasureCert.cert_landauer_1bit_reset_refutes_bath1
+assert_pure_kernel PhysProof.InformationThermodynamics.LandauerErasureCert.cert_landauer_2bit_nand_refutes_bath2
+assert_pure_kernel PhysProof.InformationThermodynamics.LandauerErasureCert.cert_landauer_3bit_majority_refutes_bath3
+assert_pure_kernel PhysProof.InformationThermodynamics.LandauerErasureCert.cert_landauer_4bit_clear_refutes_bath15
+assert_pure_kernel PhysProof.InformationThermodynamics.LandauerErasureCert.control_reversible_not_gate_admits_bath1
+assert_pure_kernel PhysProof.InformationThermodynamics.LandauerErasureCert.control_landauer_2bit_nand_admits_bath3
+assert_zero_axioms PhysProof.Cognition.Architecture.isHub_iff_relaysThrough
+assert_pure_kernel PhysProof.Validation.TheoPhysEvalClaude.Quivers.p7f_dual
 
 /--
 info: PhysProof.Quantum.PhotonNumber.entropy_photon_number_inequality: premises not cheaply refutable; witnessed 0/3 (unwitnessed: OAI.EntropyPhotonNumber.State, OAI.EntropyPhotonNumber.FiniteEnergy, OAI.EntropyPhotonNumber.IsBeamSplitterOutput)
