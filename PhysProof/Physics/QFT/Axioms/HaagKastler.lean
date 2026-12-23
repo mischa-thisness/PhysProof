@@ -472,14 +472,6 @@ theorem vacuumFunctional_conj_invariant
   rw [← ContinuousLinearMap.adjoint_inner_left (qft.poincareRep g),
     poincareRep_adjoint_eq_inv, qft.vacuum_invariant g⁻¹]
 
-theorem wightman_to_haagKastler {FI : Type*} [Fintype FI] [DecidableEq FI]
-    {H : Type u} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    (qft : WightmanTheory FI H)
-    (hk : HKTheory.{u, u})
-    (h_gap : ∀ Δ : ℝ, qft.hasMassGap Δ → hk.hasMassGap Δ) :
-    ∃ hk : HKTheory.{u, u}, ∀ Δ : ℝ, qft.hasMassGap Δ → hk.hasMassGap Δ :=
-  ⟨hk, h_gap⟩
-
 axiom borchers_wightman_hk_net {FI : Type*} [Fintype FI] [DecidableEq FI]
     {H : Type u} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     (qft : WightmanTheory FI H) : HKTheory.{u, u}
@@ -725,7 +717,6 @@ assert_no_sorry petzRecoveryBound_antitone
 assert_no_sorry massGap_implies_clustering_implies_recovery
 assert_no_sorry clustering_squared_bound
 assert_no_sorry massGap_information_bridge
-assert_no_sorry wightman_to_haagKastler
 assert_no_sorry wightman_to_haagKastler_unconditional
 assert_no_sorry BorchersWightmanHKNetProperty
 assert_no_sorry borchersWightmanHKNetProperty

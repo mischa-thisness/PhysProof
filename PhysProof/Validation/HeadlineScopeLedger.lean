@@ -66,7 +66,7 @@ import PhysProof.Physics.Quantum.PBRTheorem
 import PhysProof.Targets.SpectralGapUndecidability
 import PhysProof.Foundations.NeuralControl.SimplexEnvelope0
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 83 root headlines (119 total with Wave1/2A/2A2/2B/2B2/2C/3). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 84 root headlines (120 total with Wave1/2A/2A2/2B/2B2/2C/3). -/
 
 headline_scope PhysProof.yang_mills_existence_and_mass_gap
   (pillar := "qft-gauge-geometry")

@@ -9,6 +9,7 @@ public meta import PhysProof.Util.ProbePremises
 public meta import PhysProof.Util.SorryCarriers
 import all PhysProof.Physics.Classical.VlasovMaxwellBridge
 import all PhysProof.Physics.CondensedMatter.TriangularLatticeBridge
+import all PhysProof.Physics.CondensedMatter.TriangularLatticeControls
 import all PhysProof.Physics.CondensedMatter.LaughlinFockBridge
 
 /-! Sharded Wave 2A2 Verification Root — Module-sealed gates for 3 Wave 2A OAIMath cones. -/
@@ -109,10 +110,6 @@ theorem triExpPotential_admissible :
 
 theorem triExpPotential_strictly_positive :
     0 < triExpPotential 1 := Real.exp_pos _
-
-theorem triangularLattice_locallyFinite :
-    OAI.AtomicTriangular.LocallyFinite OAI.TriangularUniversal.triangularLattice :=
-  OAI.TriangularUniversal.triangular_locallyFinite
 
 theorem triangularLattice_nonempty_nonzero :
     ∃ x ∈ OAI.TriangularUniversal.triangularLattice, x ≠ 0 := by
@@ -585,12 +582,6 @@ register_nontrivial_witness
   "strictly positive completely monotone exponential potential exp(-t)"
 
 register_nontrivial_witness
-  OAI.AtomicTriangular.LocallyFinite
-  PhysProof.Validation.Shards.Wave2A2.triangularLattice_locallyFinite
-  PhysProof.Validation.Shards.Wave2A2.triangularLattice_nonempty_nonzero
-  "unit-covolume 2D triangular lattice containing nonzero lattice vector"
-
-register_nontrivial_witness
   OAI.AtomicTriangular.DensityOne
   PhysProof.Validation.Shards.Wave2A2.triangularLattice_densityOne
   PhysProof.Validation.Shards.Wave2A2.triangularLattice_nonempty_nonzero
@@ -619,7 +610,7 @@ assert_headline_premises_witnessed
 #lint only unusedPhysicsHyp in PhysProof
 
 /--
-info: 3 headlines probed: 0 refutable, 0 bumped-universe, 5/5 project premise heads witnessed
+info: 3 headlines probed: 0 refutable, 0 bumped-universe, 4/4 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises

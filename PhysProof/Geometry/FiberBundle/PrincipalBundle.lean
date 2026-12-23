@@ -187,64 +187,30 @@ theorem global_section_iff_trivial
     {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     {P : Type*} [TopologicalSpace P] [MulAction G P]
     {M : Type*} [TopologicalSpace M]
-    (PB : PrincipalBundle G P M)
-    (orbit_isOpenMap : ∀ p : P, IsOpenMap (fun g : G => g • p)) :
+    (PB : PrincipalBundle G P M) :
     (∃ sigma : C(M, P), ∀ x : M, PB.proj (sigma x) = x) ↔
     PB.IsTrivializable := by
   constructor
-  ·
-    intro ⟨sigma, hsigma⟩
-    have fiber_eq : ∀ p : P, PB.proj (sigma (PB.proj p)) = PB.proj p :=
-      fun p => by rw [hsigma]
-    set gcoord : P → G := fun p =>
-      (PB.fiber_is_torsor (sigma (PB.proj p)) p (fiber_eq p)).choose
-    have gcoord_spec : ∀ p : P, gcoord p • sigma (PB.proj p) = p :=
-      fun p => (PB.fiber_is_torsor (sigma (PB.proj p)) p (fiber_eq p)).choose_spec.1
-    have gcoord_unique : ∀ (p : P) (g : G), g • sigma (PB.proj p) = p → g = gcoord p :=
-      fun p g hg => (PB.fiber_is_torsor (sigma (PB.proj p)) p (fiber_eq p)).choose_spec.2 g hg
-    set psi : M × G → P := fun xg => xg.2 • sigma xg.1
-    have psi_continuous : Continuous psi := by
-      change Continuous (fun xg : M × G => xg.2 • sigma xg.1)
-      exact PB.action_continuous.comp (continuous_snd.prodMk (sigma.continuous.comp continuous_fst))
-    have left_inv : ∀ p, psi (PB.proj p, gcoord p) = p := fun p => gcoord_spec p
-    have right_inv : ∀ xg : M × G, (PB.proj (psi xg), gcoord (psi xg)) = xg := by
-      rintro ⟨x, g⟩; simp only [psi]
-      exact Prod.ext (by rw [PB.action_preserves_fiber, hsigma])
-        (by symm; apply gcoord_unique; rw [PB.action_preserves_fiber (sigma x) g, hsigma])
-    set e : P ≃ M × G :=
-      ⟨fun p => (PB.proj p, gcoord p), psi, left_inv, fun xg => right_inv xg⟩
-    have psi_isOpenMap : IsOpenMap psi := by
-      intro S hS
-      rw [isOpen_iff_forall_mem_open]
-      rintro p ⟨⟨x, g⟩, hxg, rfl⟩
-      obtain ⟨U, V, hU, hV, hxU, hgV, hUV⟩ := isOpen_prod_iff.mp hS x g hxg
-      refine ⟨psi '' (U ×ˢ V), Set.image_mono (fun q hq => hUV hq),
-        ?_, ⟨(x, g), ⟨hxU, hgV⟩, rfl⟩⟩
-      convert isOpen_biUnion (fun x' (_ : x' ∈ U) =>
-        orbit_isOpenMap (sigma x') V hV) using 1
-      ext q
-      constructor
-      · rintro ⟨⟨x', g'⟩, ⟨hx', hg'⟩, hq⟩
-        exact Set.mem_iUnion₂.mpr ⟨x', hx', g', hg', hq⟩
-      · intro hq
-        obtain ⟨x', hx', g', hg', hq⟩ := Set.mem_iUnion₂.mp hq
-        exact ⟨(x', g'), ⟨hx', hg'⟩, hq⟩
-    have psi_bij : Function.Bijective psi := e.symm.bijective
-    have h_homeo : IsHomeomorph psi := ⟨psi_continuous, psi_isOpenMap, psi_bij⟩
-    have h_inv_eq : ∀ p, (h_homeo.homeomorph psi).symm p = e p := by
-      intro p
-      apply (h_homeo.homeomorph psi).injective
-      rw [Homeomorph.apply_symm_apply]
-      exact (left_inv p).symm
-    have phi_continuous : Continuous e :=
-      (h_homeo.homeomorph psi).symm.continuous.congr h_inv_eq
-    exact ⟨⟨⟨e, phi_continuous, psi_continuous⟩,
-      fun _ => rfl,
-      fun g p => by
-        change (PB.proj (g • p), gcoord (g • p)) = (PB.proj p, g * gcoord p)
-        exact Prod.ext (PB.action_preserves_fiber p g)
-          (by symm; apply gcoord_unique
-              rw [PB.action_preserves_fiber p g, mul_smul, gcoord_spec])⟩⟩
+  · rintro ⟨sigma, hsigma⟩
+    have hfib : ∀ p : P, PB.proj (sigma (PB.proj p)) = PB.proj p := fun p => hsigma _
+    refine ⟨⟨⟨⟨fun p => (PB.proj p, PB.division (sigma (PB.proj p), p)),
+      fun xg => xg.2 • sigma xg.1, fun p => PB.division_smul (hfib p), ?_⟩, ?_, ?_⟩,
+      fun _ => rfl, fun g p => ?_⟩⟩
+    · rintro ⟨x, g⟩
+      have hx : PB.proj (g • sigma x) = x := by rw [PB.action_preserves_fiber, hsigma]
+      refine Prod.ext hx ?_
+      change PB.division (sigma (PB.proj (g • sigma x)), g • sigma x) = g
+      rw [hx]
+      exact (PB.eq_division rfl).symm
+    · exact PB.proj_continuous.prodMk (PB.continuousOn_division.comp_continuous
+        ((sigma.continuous.comp PB.proj_continuous).prodMk continuous_id) hfib)
+    · exact PB.action_continuous.comp
+        (continuous_snd.prodMk (sigma.continuous.comp continuous_fst))
+    · refine Prod.ext (PB.action_preserves_fiber p g) ?_
+      change PB.division (sigma (PB.proj (g • p)), g • p) =
+        g * PB.division (sigma (PB.proj p), p)
+      rw [PB.action_preserves_fiber]
+      exact (PB.eq_division (by rw [mul_smul, PB.division_smul (hfib p)])).symm
   ·
     intro ⟨triv⟩
     refine ⟨⟨fun x => triv.toHomeomorph.symm (x, 1),
@@ -252,6 +218,66 @@ theorem global_section_iff_trivial
       fun x => ?_⟩
     rw [← triv.proj_commutes]
     simp [triv.toHomeomorph.apply_symm_apply]
+
+theorem PrincipalBundle.discrete_base_of_isOpenMap_orbit
+    {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+    {P : Type*} [TopologicalSpace P] [MulAction G P]
+    {M : Type*} [TopologicalSpace M]
+    (PB : PrincipalBundle G P M)
+    (orbit_isOpenMap : ∀ p : P, IsOpenMap (fun g : G => g • p))
+    (hsec : ∃ sigma : C(M, P), ∀ x : M, PB.proj (sigma x) = x) (x : M) :
+    IsOpen ({x} : Set M) := by
+  obtain ⟨sigma, hsigma⟩ := hsec
+  have hx : ({x} : Set M) = sigma ⁻¹' ((fun g : G => g • sigma x) '' Set.univ) := by
+    ext y
+    constructor
+    · rintro rfl
+      exact ⟨1, trivial, one_smul _ _⟩
+    · rintro ⟨g, -, hg⟩
+      have h1 := congrArg PB.proj hg
+      simp only [PB.action_preserves_fiber, hsigma] at h1
+      exact h1.symm
+  rw [hx]
+  exact (orbit_isOpenMap (sigma x) Set.univ isOpen_univ).preimage sigma.continuous
+
+abbrev PrincipalBundle.productAction (G M : Type*) [Group G] : MulAction G (M × G) where
+  smul g p := (p.1, g * p.2)
+  one_smul _ := Prod.ext rfl (one_mul _)
+  mul_smul _ _ _ := Prod.ext rfl (mul_assoc _ _ _)
+
+def PrincipalBundle.product (G M : Type*) [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+    [TopologicalSpace M] :
+    letI := PrincipalBundle.productAction G M
+    PrincipalBundle G (M × G) M :=
+  letI := PrincipalBundle.productAction G M
+  { proj := Prod.fst
+    proj_continuous := continuous_fst
+    proj_surjective := fun x => ⟨(x, 1), rfl⟩
+    action_continuous := (continuous_fst.comp continuous_snd).prodMk
+      (continuous_fst.mul (continuous_snd.comp continuous_snd))
+    action_preserves_fiber := fun _ _ => rfl
+    action_free := fun p g h => by
+      have h1 : g * p.2 = p.2 := congrArg Prod.snd h
+      simpa using h1
+    action_transitive := fun p q h =>
+      ⟨q.2 * p.2⁻¹, Prod.ext h (by change q.2 * p.2⁻¹ * p.2 = q.2; group)⟩
+    division_continuous :=
+      ⟨fun pq => pq.2.2 * pq.1.2⁻¹,
+        ((continuous_snd.comp continuous_snd).mul
+          (continuous_snd.comp continuous_fst).inv).continuousOn,
+        fun p q h => Prod.ext h (by change q.2 * p.2⁻¹ * p.2 = q.2; group)⟩ }
+
+theorem PrincipalBundle.product_real_section_and_orbit_not_isOpenMap
+    (G : Type*) [Group G] [TopologicalSpace G] [IsTopologicalGroup G] :
+    letI := PrincipalBundle.productAction G ℝ
+    (∃ sigma : C(ℝ, ℝ × G), ∀ x : ℝ, (PrincipalBundle.product G ℝ).proj (sigma x) = x) ∧
+      ¬ ∀ p : ℝ × G, IsOpenMap (fun g : G => g • p) := by
+  letI := PrincipalBundle.productAction G ℝ
+  have hsec : ∃ sigma : C(ℝ, ℝ × G), ∀ x : ℝ,
+      (PrincipalBundle.product G ℝ).proj (sigma x) = x :=
+    ⟨⟨fun x => (x, 1), continuous_id.prodMk continuous_const⟩, fun _ => rfl⟩
+  exact ⟨hsec, fun h => not_isOpen_singleton (0 : ℝ)
+    ((PrincipalBundle.product G ℝ).discrete_base_of_isOpenMap_orbit h hsec 0)⟩
 
 structure PrincipalBundleMorphism
     {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
@@ -310,6 +336,8 @@ assert_no_sorry GaugeTransformation.determined_by_function
 assert_no_sorry PrincipalBundle.transitionFunction
 assert_no_sorry PrincipalBundle.transition_cocycle
 assert_no_sorry global_section_iff_trivial
+assert_no_sorry PrincipalBundle.discrete_base_of_isOpenMap_orbit
+assert_no_sorry PrincipalBundle.product_real_section_and_orbit_not_isOpenMap
 
 section SmokeTests
 variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]

@@ -1,13 +1,13 @@
 {
   "schema": "physproof-citation-lock-v1",
-  "generated_at_utc": "2026-12-23T11:07:30Z",
+  "generated_at_utc": "2026-12-23T18:42:04Z",
   "sources": {
-    "references_bib_sha256": "7149d11f20ec9271ae257120aa358a42a4f0cccf2b4245b75aca90ce91e0eec8",
-    "tag_registry_sha256": "7047c97aae5fb346944d2c7eebebcbced04b5db9359d238f6927999790a9efb0",
+    "references_bib_sha256": "5e08ebe77c33064a4f546c120852bf937111c19c68dedc0c72bfdec9516d4346",
+    "tag_registry_sha256": "06334c63c4d0ca84dad187868cf599aa5b341c7a74eeb6364fd5e8a2380f5847",
     "validation_dois_sha256": "8171bf1c420757e4c6d237e0d6d3dd5f68e1ce78ba2871e3b247aa37f03b21b2",
     "validation_doi_count": 214,
-    "references_bib_count": 267,
-    "total_canonical_entries": 472
+    "references_bib_count": 269,
+    "total_canonical_entries": 474
   },
   "bib_to_canonical": {
     "Aaronson2020": "doi:10.1145/3427361.3427369",
@@ -145,6 +145,7 @@
     "Ji2021MIPStarRE": "doi:10.1145/3485628",
     "Joshi2023": "doi:10.1038/s41586-023-06768-0",
     "Jun2014": "doi:10.1103/physrevlett.113.190601",
+    "KaoMaSipserYin1998": "arxiv:cs/0101028",
     "Kato1951Hydrogen": "doi:10.1090/s0002-9947-1951-0041010-x",
     "Kato1976": "doi:10.1007/978-3-642-66282-9",
     "Kirchmair2009": "doi:10.1038/nature08172",
@@ -166,6 +167,7 @@
     "LiebRuskai1973": "doi:10.1063/1.1666274",
     "Lindley1956": "doi:10.1214/aoms/1177728069",
     "Lloyd2000": "doi:10.1038/35023282",
+    "LopezOrtizAngelopoulosHamel2014": "doi:10.1613/jair.4360",
     "MagnenRivasseauSeneor1993": "doi:10.1007/bf02097397",
     "MansurogluSahlmann2023": "doi:10.1007/jhep02(2023)062",
     "Manzano2024PRX": "doi:10.1103/physrevx.14.021026",
@@ -1909,6 +1911,36 @@
       },
       "semantic_match": true,
       "notes": "validation_only_doi"
+    },
+    "arxiv:cs/0101028": {
+      "canonical_key": "arxiv:cs/0101028",
+      "kind": "arxiv",
+      "identifier": "cs/0101028",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "KaoMaSipserYin1998"
+      ],
+      "files": [],
+      "source_sha256": "55f768996014b2ca9cb1ab46ce417a12a274b32edf08c04982efe621bb453f71",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-23T11:19:28Z",
+      "resolved": {
+        "title": "Optimal Constructions of Hybrid Algorithms",
+        "authors": [
+          "Ming-Yang Kao",
+          "Yuan Ma",
+          "Michael Sipser",
+          "Yiqun Yin"
+        ],
+        "year": 2001,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": ""
     },
     "arxiv:gr-qc/9504004": {
       "canonical_key": "arxiv:gr-qc/9504004",
@@ -12194,6 +12226,35 @@
         ],
         "year": 2017,
         "container": "AI Magazine"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1613/jair.4360": {
+      "canonical_key": "doi:10.1613/jair.4360",
+      "kind": "doi",
+      "identifier": "10.1613/jair.4360",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "LopezOrtizAngelopoulosHamel2014"
+      ],
+      "files": [],
+      "source_sha256": "235add8a67d1a2def0a2e16098204afeefdc1be8a43e127159066113eadf9a02",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-23T11:19:28Z",
+      "resolved": {
+        "title": "Optimal Scheduling of Contract Algorithms for Anytime Problem-Solving",
+        "authors": [
+          "Lopez-Ortiz, A.",
+          "Angelopoulos, S.",
+          "Hamel, A. M."
+        ],
+        "year": 2014,
+        "container": "Journal of Artificial Intelligence Research"
       },
       "semantic_match": true,
       "notes": ""

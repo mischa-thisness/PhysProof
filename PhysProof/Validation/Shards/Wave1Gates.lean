@@ -9,6 +9,7 @@ import PhysProof.Validation.UnificationWavesCertificate
 import PhysProof.Analysis.Measure.BrenierStabilityBridge
 import PhysProof.Analysis.Measure.FKCRTBridge
 import PhysProof.Analysis.Measure.RokhlinMixingBridge
+import PhysProof.Analysis.Measure.RokhlinMixingControls
 import PhysProof.Analysis.Measure.SelfSimilarDimensionBridge
 import PhysProof.Analysis.Measure.StronglyRayleighDPPBridge
 import PhysProof.Analysis.SpectralTheory.CrouzeixHilbertBridge

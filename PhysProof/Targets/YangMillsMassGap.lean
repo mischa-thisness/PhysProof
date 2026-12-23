@@ -191,26 +191,6 @@ theorem yang_mills_lattice_mass_gap
 
 end LatticeGap
 
-theorem yang_mills_3d_mass_gap
-    (G : Type*) [TopologicalSpace G] [Group G]
-    [CompactSimpleLieGroup G]
-    (H_space : Type)
-    [hnag : NormedAddCommGroup H_space]
-    [hips : InnerProductSpace ℂ H_space]
-    [hcs : CompleteSpace H_space]
-    (qft : WightmanTheory (yangMillsFieldContent G) H_space)
-    (hnt : qft.isNontrivial)
-    (Δ : ℝ) (hΔ : 0 < Δ)
-    (hgap : qft.hasMassGap Δ) :
-    ∃ (H_space : Type)
-      (_ : NormedAddCommGroup H_space)
-      (_ : InnerProductSpace ℂ H_space)
-      (_ : CompleteSpace H_space)
-      (qft : WightmanTheory (yangMillsFieldContent G) H_space),
-      qft.isNontrivial ∧
-      ∃ Δ : ℝ, 0 < Δ ∧ qft.hasMassGap Δ :=
-  ⟨H_space, hnag, hips, hcs, qft, hnt, Δ, hΔ, hgap⟩
-
 noncomputable def WightmanTheory.constantMultiplet (FI : Type*) [Fintype FI] [DecidableEq FI]
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     (q : WightmanTheory Unit H) : WightmanTheory FI H where
@@ -319,7 +299,6 @@ assert_no_sorry yang_mills_it_from_bit
 assert_no_sorry yang_mills_it_from_bit_of_hasMassGap
 assert_no_sorry CompactSimpleLieGroup.secondCountableTopology
 assert_no_sorry yang_mills_lattice_mass_gap
-assert_no_sorry yang_mills_3d_mass_gap
 assert_no_sorry yang_mills_3d_mass_gap_unconditional
 assert_not_axiom yang_mills_3d_mass_gap_unconditional uses
   os_reconstruction_with_mass_gap_and_nontriviality_axiom

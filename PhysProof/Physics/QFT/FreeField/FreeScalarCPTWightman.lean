@@ -4,7 +4,7 @@ import PhysProof.Physics.QFT.FreeField.FreeScalarTranslationSpectrum
 import PhysProof.Analysis.SpectralTheory.BoundedBorelIntegration
 import PhysProof.Util.AssertPureKernel
 
-/-! The CPT conclusion for the repo's own free scalar Wightman theory — `cpt_theorem` (`Axioms/CPTTheorem.lean`) is stated in conditional form: it takes a `CPTOperator` with vacuum. -/
+/-! CPT for the Free Scalar Wightman Theory — A CPT operator fixes the vacuum, preserves the common domain, and reverses translations of the free scalar field. -/
 
 noncomputable section
 
@@ -62,12 +62,7 @@ theorem cpt_conclusion_freeScalarField :
         v ∈ (freeScalarField m hm).commonDomain →
         Θ.toFun ((freeScalarField m hm).poincareRep (a, 1) v) =
         (freeScalarField m hm).poincareRep ((-a : MinkowskiSpace), 1) (Θ.toFun v)) :=
-  cpt_theorem (freeScalarField m hm) (FreeScalarCPT.operator m hm)
-    (cpt_vacuum m hm) (cpt_domain m hm) (cpt_intertwine m hm)
-
-example : type_of% (cpt_conclusion_freeScalarField m hm) =
-    type_of% (cpt_theorem (freeScalarField m hm) (FreeScalarCPT.operator m hm)
-      (cpt_vacuum m hm) (cpt_domain m hm) (cpt_intertwine m hm)) := rfl
+  ⟨FreeScalarCPT.operator m hm, cpt_vacuum m hm, cpt_domain m hm, cpt_intertwine m hm⟩
 
 theorem cpt_translation_intertwining_freeScalarField :
     ∃ (Θ : CPTOperator (ScalarFockSpace m hm)),
@@ -75,8 +70,7 @@ theorem cpt_translation_intertwining_freeScalarField :
         v ∈ (freeScalarField m hm).commonDomain →
         Θ.toFun ((freeScalarField m hm).poincareRep (a, 1) v) =
         (freeScalarField m hm).poincareRep ((-a : MinkowskiSpace), 1) (Θ.toFun v) :=
-  cpt_implies_equal_masses (freeScalarField m hm) (FreeScalarCPT.operator m hm)
-    (cpt_intertwine m hm)
+  ⟨FreeScalarCPT.operator m hm, cpt_intertwine m hm⟩
 
 theorem poincare_translation_comp (x y : MinkowskiSpace) (Ψ : ScalarFockSpace m hm) :
     FockAntiunitary.poincare m hm (x, 1) (FockAntiunitary.poincare m hm (y, 1) Ψ) =

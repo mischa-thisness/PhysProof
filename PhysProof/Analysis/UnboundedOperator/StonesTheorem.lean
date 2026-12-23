@@ -1850,21 +1850,6 @@ theorem stones_theorem_reverse (G : StronglyContUnitaryGroup H) :
     rw [← spec]
     exact (G.generator_isSymmetric x ⟨v, hv⟩).symm
 
-theorem stones_theorem
-    (Φ : { A : UnboundedOperator H // A.IsSelfAdjoint } ≃
-           StronglyContUnitaryGroup H)
-    (h_reverse_sa : ∀ (G : StronglyContUnitaryGroup H),
-      (Φ.symm G).val.IsSelfAdjoint)
-    (h_forward_gen : ∀ (A : { A : UnboundedOperator H // A.IsSelfAdjoint }),
-      (Φ A).generator = A.val) :
-    ∃ (Φ : { A : UnboundedOperator H // A.IsSelfAdjoint } ≃
-           StronglyContUnitaryGroup H),
-      (∀ (G : StronglyContUnitaryGroup H),
-        (Φ.symm G).val.IsSelfAdjoint) ∧
-      (∀ (A : { A : UnboundedOperator H // A.IsSelfAdjoint }),
-        (Φ A).generator = A.val) :=
-  ⟨Φ, h_reverse_sa, h_forward_gen⟩
-
 def StonesBijectionNontrivialProperty
     (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] (_hH : ¬ Subsingleton H) : Prop :=
@@ -3320,7 +3305,6 @@ assert_no_sorry spectralUnitaryOp_inner_preserving
 assert_no_sorry spectralUnitaryOp_surjective
 assert_no_sorry adjointDomain_antitone_of_extension
 assert_no_sorry stones_theorem_reverse
-assert_no_sorry stones_theorem
 assert_no_sorry stones_theorem_unconditional
 assert_no_sorry StronglyContUnitaryGroup.generator_shiftByScalarI_surjective
 assert_no_sorry StronglyContUnitaryGroup.generator_shiftByScalarNegI_surjective

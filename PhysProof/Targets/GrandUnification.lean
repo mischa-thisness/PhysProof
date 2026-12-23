@@ -218,33 +218,6 @@ theorem grand_unified_proof_spin10
   ⟨baez_huerta_commutative, spinor_dim_formula, anomaly_cancels_spin10_spinor, hym,
     spinor_su5_decomposition⟩
 
-theorem mass_gap_universality :
-    (∀ G : Type, ∀ [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G],
-      ∃ (H_space : Type)
-        (_ : NormedAddCommGroup H_space)
-        (_ : InnerProductSpace ℂ H_space)
-        (_ : CompleteSpace H_space)
-        (qft : WightmanTheory (yangMillsFieldContent G) H_space),
-        qft.isNontrivial ∧
-        ∃ Δ : ℝ, 0 < Δ ∧ qft.hasMassGap Δ) →
-    (∃ (H3 : Type) (_ : NormedAddCommGroup H3) (_ : InnerProductSpace ℂ H3)
-       (_ : CompleteSpace H3)
-       (qft3 : WightmanTheory (yangMillsFieldContent
-         (Matrix.specialUnitaryGroup (Fin 3) ℂ)) H3),
-       qft3.isNontrivial ∧ ∃ Δ : ℝ, 0 < Δ ∧ qft3.hasMassGap Δ) ∧
-    (∃ (H5 : Type) (_ : NormedAddCommGroup H5) (_ : InnerProductSpace ℂ H5)
-       (_ : CompleteSpace H5)
-       (qft5 : WightmanTheory (yangMillsFieldContent SU5) H5),
-       qft5.isNontrivial ∧ ∃ Δ : ℝ, 0 < Δ ∧ qft5.hasMassGap Δ) ∧
-    (∃ (H10 : Type) (_ : NormedAddCommGroup H10) (_ : InnerProductSpace ℂ H10)
-       (_ : CompleteSpace H10)
-       (qft10 : WightmanTheory (yangMillsFieldContent Spin10) H10),
-       qft10.isNontrivial ∧ ∃ Δ : ℝ, 0 < Δ ∧ qft10.hasMassGap Δ) := by
-  intro h_universal
-  exact ⟨h_universal (↥(Matrix.specialUnitaryGroup (Fin 3) ℂ)),
-         h_universal SU5,
-         h_universal Spin10⟩
-
 opaque BekensteinVerificationBoundHolds : Prop
 axiom BekensteinVerificationBoundHolds.placeholder :
     BekensteinVerificationBoundHolds

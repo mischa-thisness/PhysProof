@@ -17,11 +17,6 @@ theorem confinement_implies_stable_hadrons
     0 < Δ_qcd :=
   hgap.1
 
-theorem atoms_form_crystals
-    (Δ_qcd : ℝ) (_hgap : 0 < Δ_qcd) :
-    ∃ (Δ_band : ℝ), 0 < Δ_band :=
-  ⟨Δ_qcd, _hgap⟩
-
 theorem atoms_form_crystals_unconditional
     (Δ_qcd : ℝ) (hgap : 0 < Δ_qcd) :
     ∃ (Δ_band : ℝ), 0 < Δ_band ∧
@@ -98,7 +93,6 @@ end PhysProof
 
 namespace PhysProof
 assert_no_sorry spectral_gap_hierarchy
-assert_no_sorry atoms_form_crystals
 assert_no_sorry atoms_form_crystals_unconditional
 assert_no_sorry spectral_gap_hierarchy_unconditional
 end PhysProof

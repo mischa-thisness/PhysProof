@@ -680,19 +680,6 @@ theorem lattice_massGap_pos {G : Type*}
     (transferMatrix_eigenvalue_gap (G := G) _β trace n htrace _hβ _hN hgap)
     _ha
 
-theorem lattice_massGap_uniform {G : Type*}
-    [TopologicalSpace G] [Group G] [IsTopologicalGroup G]
-    [CompactSpace G] [MeasurableSpace G] [BorelSpace G] [CompactSimpleLieGroup G]
-    [SecondCountableTopology G]
-    (_N : ℕ) (_β : ℝ) (trace : G → ℝ) (n : ℕ)
-    (htrace : Continuous trace)
-    (Δ₀ : ℝ) (hΔ₀ : 0 < Δ₀)
-    (hbound : ∀ a : ℝ, 0 < a →
-      latticeMassGap (G := G) (N := _N) _β a trace n htrace ≥ Δ₀) :
-    ∃ Δ₀' : ℝ, 0 < Δ₀' ∧ ∀ a : ℝ, 0 < a →
-      latticeMassGap (G := G) (N := _N) _β a trace n htrace ≥ Δ₀' :=
-  ⟨Δ₀, hΔ₀, hbound⟩
-
 theorem lattice_massGap_uniform_hbound_unsatisfiable {G : Type*}
     [TopologicalSpace G] [Group G] [IsTopologicalGroup G]
     [CompactSpace G] [MeasurableSpace G] [BorelSpace G] [CompactSimpleLieGroup G]
@@ -718,25 +705,6 @@ theorem lattice_massGap_uniform_hbound_unsatisfiable {G : Type*}
     rw [div_div_eq_mul_div, div_lt_iff₀ hpos]
     nlinarith [abs_nonneg C]
   linarith
-
-theorem lattice_to_wightman {G : Type*}
-    [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G]
-    (H_space : Type)
-    [hnag : NormedAddCommGroup H_space]
-    [hips : InnerProductSpace ℂ H_space]
-    [hcs : CompleteSpace H_space]
-    (qft : WightmanTheory (yangMillsFieldContent G) H_space)
-    (hnt : qft.isNontrivial)
-    (Δ : ℝ) (hΔ : 0 < Δ)
-    (hgap : qft.hasMassGap Δ) :
-    ∃ (H_space : Type)
-      (_ : NormedAddCommGroup H_space)
-      (_ : InnerProductSpace ℂ H_space)
-      (_ : CompleteSpace H_space)
-      (qft : WightmanTheory (yangMillsFieldContent G) H_space),
-      qft.isNontrivial ∧
-      ∃ Δ : ℝ, 0 < Δ ∧ qft.hasMassGap Δ :=
-  ⟨H_space, hnag, hips, hcs, qft, hnt, Δ, hΔ, hgap⟩
 
 theorem lattice_to_wightman_unconditional {G : Type*}
     [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G] :
@@ -815,8 +783,6 @@ assert_no_sorry sSup_sdiff_pos
 assert_no_sorry sSup_sdiff_singleton_lt_of_bound
 assert_no_sorry transferMatrix_eigenvalue_le_one
 assert_no_sorry transferMatrix_eigenvalues_bddAbove
-assert_no_sorry lattice_massGap_uniform
-assert_no_sorry lattice_to_wightman
 assert_no_sorry lattice_to_wightman_unconditional
 assert_no_sorry transferMatrix_eigenvalue_gap
 assert_no_sorry transferMatrix_largestEigenvalue_pos

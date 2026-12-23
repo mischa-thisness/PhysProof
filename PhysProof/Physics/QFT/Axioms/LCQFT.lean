@@ -186,26 +186,6 @@ theorem haagKastler_is_lcqft_on_minkowski_unconditional
       ((O : Set M_Mink.carrier) → subalg O → A.algebra M_Mink)) := by
   sorry
 
-theorem relative_cauchy_evolution (A : LocCovQFTTheory) (M : GlobHypSpacetime) :
-    ∀ (a : A.algebra M), ∃ (b : A.algebra M),
-      A.push (LocMorphism.id M) a = b := by
-  intro a
-  exact ⟨a, A.push_id M a⟩
-
-theorem relative_cauchy_evolution_unconditional
-    (A : LocCovQFTTheory) (M N : GlobHypSpacetime) (f : LocMorphism M N)
-    (hf : IsCauchyMorphism M N f) :
-    ∀ (b : A.algebra N), ∃ (a : A.algebra M), A.push f a = b := by
-  intro b
-  exact A.timeSlice M N f hf b
-
-theorem minkowski_recovers_poincare (A : LocCovQFTTheory)
-    (M : GlobHypSpacetime) (f : LocMorphism M M) :
-    ∀ (a : A.algebra M), ∃ (b : A.algebra M),
-      A.push f a = b := by
-  intro a
-  exact ⟨A.push f a, rfl⟩
-
 theorem minkowski_recovers_poincare_unconditional
     (A : LocCovQFTTheory) (M_Mink : GlobHypSpacetime) :
     ∃ (ρ : LocMorphism M_Mink M_Mink → (A.algebra M_Mink → A.algebra M_Mink)),
@@ -297,15 +277,10 @@ end SmoothLorentzianSpacetime
 end PhysProof.LCQFT
 
 assert_no_sorry PhysProof.LCQFT.haagKastler_is_lcqft_on_minkowski
-assert_no_sorry PhysProof.LCQFT.minkowski_recovers_poincare
-assert_no_sorry PhysProof.LCQFT.relative_cauchy_evolution
 
 namespace PhysProof.LCQFT
 assert_no_sorry haagKastler_is_lcqft_on_minkowski
-assert_no_sorry minkowski_recovers_poincare
-assert_no_sorry relative_cauchy_evolution
 assert_no_sorry minkowski_recovers_poincare_unconditional
-assert_no_sorry relative_cauchy_evolution_unconditional
 assert_no_sorry locMorphism_need_not_be_isometric
 assert_no_sorry IsometricLocMorphism.comp
 assert_no_sorry HasCauchySurfaceP.placeholder

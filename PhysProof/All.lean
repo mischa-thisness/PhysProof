@@ -418,6 +418,7 @@ import PhysProof.Foundations.Complexity.QMAUnitary
 import PhysProof.Foundations.Complexity.QuantumEncoding
 import PhysProof.Foundations.Complexity.RandomSAT
 import PhysProof.Foundations.Complexity.RandomSATBridge
+import PhysProof.Foundations.Computability.BlindSpot
 import PhysProof.Foundations.Computability.CounterUniversality.CounterMachine
 import PhysProof.Foundations.Computability.CounterUniversality.MacroMachine
 import PhysProof.Foundations.Computability.CounterUniversality.PortChecks
@@ -581,6 +582,7 @@ import PhysProof.Foundations.ProofEconomy.LivingNetwork
 import PhysProof.Foundations.ProofEconomy.Pipeline
 import PhysProof.Foundations.ProofEconomy.RedBlueTeam
 import PhysProof.Foundations.ProofEconomy.Renewal
+import PhysProof.Foundations.ProofEconomy.RestartCost
 import PhysProof.Foundations.QuantumCrypto.AuthenticatedPAComposition
 import PhysProof.Foundations.QuantumCrypto.CQTraceDistance
 import PhysProof.Foundations.QuantumCrypto.ClassicalLHL
@@ -705,8 +707,10 @@ import PhysProof.NumberTheory.Pi.HypothesisABarrier
 import PhysProof.NumberTheory.Pi.NormalWitness
 import PhysProof.NumberTheory.Pi.PiExponentBridge
 import PhysProof.NumberTheory.Pi.SahaSinhaSeries
+import PhysProof.NumberTheory.Pi.StonehamControls
 import PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge
 import PhysProof.Physics.Classical.DiscreteMechanics.DiscreteNoether
+import PhysProof.Physics.Classical.DiscreteMechanics.DiscreteNoetherControls
 import PhysProof.Physics.Classical.DiscreteMechanics.Variational
 import PhysProof.Physics.Classical.Hamiltonian
 import PhysProof.Physics.Classical.Lagrangian
@@ -816,6 +820,7 @@ import PhysProof.Physics.QFT.Constructive.SU2HaarMoments
 import PhysProof.Physics.QFT.Constructive.SpectralCorrelationDecay
 import PhysProof.Physics.QFT.Constructive.SymmetryRecovery
 import PhysProof.Physics.QFT.Constructive.ThermodynamicLimit
+import PhysProof.Physics.QFT.Constructive.TimeDecaySpectralGap
 import PhysProof.Physics.QFT.Constructive.TransferMatrix
 import PhysProof.Physics.QFT.Constructive.TransferMatrixKernelAudit
 import PhysProof.Physics.QFT.Constructive.TransferMatrixL2

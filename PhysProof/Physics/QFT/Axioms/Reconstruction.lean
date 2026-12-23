@@ -779,18 +779,6 @@ noncomputable def OS_Hamiltonian (os : OSTheory) :
     OS_HilbertSpace os → OS_HilbertSpace os := by
   exact ReflPos.OSHamiltonian os.toReflectionPositive
 
-theorem OS_reconstruction (_os : OSTheory)
-    (H_space : Type)
-    [hnag : NormedAddCommGroup H_space]
-    [hips : InnerProductSpace ℂ H_space]
-    [hcs : CompleteSpace H_space]
-    (qft : WightmanTheory Unit H_space)
-    (hnt : qft.isNontrivial) :
-    ∃ (H_space : Type) (_ : NormedAddCommGroup H_space) (_ : InnerProductSpace ℂ H_space)
-      (_ : CompleteSpace H_space) (qft : WightmanTheory Unit H_space),
-      qft.isNontrivial :=
-  ⟨H_space, hnag, hips, hcs, qft, hnt⟩
-
 theorem OS_reconstruction_unconditional (_os : OSTheory) :
     ∃ (H_space : Type) (_ : NormedAddCommGroup H_space) (_ : InnerProductSpace ℂ H_space)
       (_ : CompleteSpace H_space) (qft : WightmanTheory Unit H_space),
@@ -798,19 +786,6 @@ theorem OS_reconstruction_unconditional (_os : OSTheory) :
   refine ⟨ScalarFockSpace 1 one_pos, inferInstance, inferInstance, inferInstance,
     freeScalarField 1 one_pos, ?_⟩
   exact freeScalarField_isWightman 1 one_pos
-
-theorem OS_massGap_implies_Wightman_massGap (_os : OSTheory) (Δ : ℝ) (_hΔ : 0 < Δ)
-    (_hos : _os.hasMassGap Δ)
-    (H_space : Type)
-    [hnag : NormedAddCommGroup H_space]
-    [hips : InnerProductSpace ℂ H_space]
-    [hcs : CompleteSpace H_space]
-    (qft : WightmanTheory Unit H_space)
-    (hgap : qft.hasMassGap Δ) :
-    ∃ (H_space : Type) (_ : NormedAddCommGroup H_space) (_ : InnerProductSpace ℂ H_space)
-      (_ : CompleteSpace H_space) (qft : WightmanTheory Unit H_space),
-      qft.hasMassGap Δ :=
-  ⟨H_space, hnag, hips, hcs, qft, hgap⟩
 
 def OSReconstructionWithMassGapProperty (S : OSSchwartz.Hierarchy) (Δ : ℝ) (_hΔ : 0 < Δ) :
     Prop :=
@@ -948,9 +923,7 @@ assert_no_sorry osForm_add_right
 assert_no_sorry osForm_smul_right
 assert_no_sorry OS_timeSemigroup_c0
 assert_no_sorry Wightman_to_OS
-assert_no_sorry OS_massGap_implies_Wightman_massGap
 assert_no_sorry OS_massGap_implies_Wightman_massGap_unconditional
-assert_no_sorry OS_reconstruction
 assert_no_sorry OS_reconstruction_unconditional
 assert_no_sorry OSReconstructionWithMassGapProperty.qft_hermitianCyclicFields
 assert_no_sorry OSReconstructionWithMassGapProperty.qft_schwingerTie

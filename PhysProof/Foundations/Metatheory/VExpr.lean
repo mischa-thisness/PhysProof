@@ -71,10 +71,6 @@ def typeCheck (_env : VEnv) (_decl : VConstant) (_fuel : Nat) :
     TypeCheckResult :=
   .outOfFuel
 
-theorem typeCheck_total (env : VEnv) (decl : VConstant) (fuel : Nat) :
-    ∃ result : TypeCheckResult, typeCheck env decl fuel = result :=
-  ⟨typeCheck env decl fuel, rfl⟩
-
 noncomputable def VEnv.size (env : VEnv) : Nat :=
   Set.ncard {n : Lean.Name | (env.constants n).isSome}
 

@@ -1,4 +1,5 @@
 import PhysProof.Analysis.UnboundedOperator.SpectralMeasure
+import PhysProof.Foundations.Computability.BlindSpot
 import PhysProof.Foundations.ItFromBit.TuringComplete
 import PhysProof.Foundations.ItFromBit.ItFromBit
 import Mathlib.Computability.Halting
@@ -243,17 +244,6 @@ theorem spectral_gap_undecidable
     apply propext
     rw [h_halting c, hpc]
     rcases hfe : f (encode c) with _ | _ <;> simp [hfe]
-
-theorem spectral_gap_halting_reduction
-    (encode : Nat.Partrec.Code → LatticeHamiltonianDesc)
-    (h_comp : Computable encode)
-    (h_halting : ∀ (c : Nat.Partrec.Code),
-      (Nat.Partrec.Code.eval c 0).Dom ↔ ¬ (encode c).hasSpectralGap) :
-    ∃ (encode : Nat.Partrec.Code → LatticeHamiltonianDesc),
-      Computable encode ∧
-      ∀ (c : Nat.Partrec.Code),
-        (Nat.Partrec.Code.eval c 0).Dom ↔ ¬ (encode c).hasSpectralGap :=
-  ⟨encode, h_comp, h_halting⟩
 
 def CubittPerezWolfTheorem1Property : Prop :=
   ∃ (encode : Nat.Partrec.Code → LatticeHamiltonianDesc),
@@ -656,22 +646,64 @@ theorem cubitt_perez_wolf_encoding_halting :
   exact h ⟨1 / 2, by norm_num, 2, fun L hL => cubitt_perez_wolf_encoding_gap_ge c hd hL⟩
 
 open scoped Matrix.Norms.L2Operator in
+def LatticeHamiltonianDesc.isPromiseGapped (desc : LatticeHamiltonianDesc) : Prop :=
+  desc.isFrustrationFree ∧ ‖desc.interaction‖ ≤ 3 ∧ ∀ L, 2 ≤ L → 1 / 2 ≤ desc.finiteVolumeGap L
+
+open scoped Matrix.Norms.L2Operator in
+def LatticeHamiltonianDesc.isPromiseGapless (desc : LatticeHamiltonianDesc) : Prop :=
+  desc.isFrustrationFree ∧ ‖desc.interaction‖ ≤ 3 ∧ desc.isGapless
+
+theorem cubitt_perez_wolf_encoding_isPromiseGapless (c : Nat.Partrec.Code)
+    (hd : (Nat.Partrec.Code.eval c 0).Dom) : (cubitt_perez_wolf_encoding c).isPromiseGapless :=
+  ⟨cubitt_perez_wolf_encoding_isFrustrationFree c, cubitt_perez_wolf_encoding_norm_le c,
+    cubitt_perez_wolf_encoding_isGapless c hd⟩
+
+theorem cubitt_perez_wolf_encoding_isPromiseGapped (c : Nat.Partrec.Code)
+    (hd : ¬ (Nat.Partrec.Code.eval c 0).Dom) : (cubitt_perez_wolf_encoding c).isPromiseGapped :=
+  ⟨cubitt_perez_wolf_encoding_isFrustrationFree c, cubitt_perez_wolf_encoding_norm_le c,
+    fun _ hL => cubitt_perez_wolf_encoding_gap_ge c hd hL⟩
+
+open Foundations.Computability in
+theorem computable_gapped_blind_spot :
+    ∃ G : Nat.Partrec.Code → LatticeHamiltonianDesc, Computable G ∧
+      ∀ s : Nat.Partrec.Code,
+        (∀ desc : LatticeHamiltonianDesc, desc.isPromiseGapless → ¬ BlindSpot.Accepts s desc) →
+          (G s).isPromiseGapped ∧ ¬ BlindSpot.Accepts s (G s) :=
+  BlindSpot.computable_blind_spot _ cubitt_perez_wolf_encoding_computable
+    cubitt_perez_wolf_encoding_isPromiseGapless cubitt_perez_wolf_encoding_isPromiseGapped
+
+open Foundations.Computability in
+theorem exists_gapped_missed_by_sequence (s : ℕ → Nat.Partrec.Code) (hs : Computable s)
+    (hsound : ∀ (n : ℕ) (desc : LatticeHamiltonianDesc),
+      desc.isPromiseGapless → ¬ BlindSpot.Accepts (s n) desc) :
+    ∃ desc : LatticeHamiltonianDesc, desc.isPromiseGapped ∧
+      ∀ n, ¬ BlindSpot.Accepts (s n) desc :=
+  BlindSpot.computable_sequence_misses _ cubitt_perez_wolf_encoding_computable
+    cubitt_perez_wolf_encoding_isPromiseGapless cubitt_perez_wolf_encoding_isPromiseGapped
+    s hs hsound
+
+open Foundations.Computability in
+theorem exists_gapped_search_silent (S : LatticeHamiltonianDesc → ℕ → Option Bool)
+    (hS : Computable₂ S)
+    (htrue : ∀ desc b, S desc b = some true → ¬ desc.isPromiseGapless)
+    (hfalse : ∀ desc b, S desc b = some false → ¬ desc.isPromiseGapped) :
+    ∃ desc : LatticeHamiltonianDesc, desc.isPromiseGapped ∧ ∀ b, S desc b = none :=
+  BlindSpot.dual_search_silent _ cubitt_perez_wolf_encoding_computable
+    cubitt_perez_wolf_encoding_isPromiseGapless cubitt_perez_wolf_encoding_isPromiseGapped
+    S hS htrue hfalse
+
+open scoped Matrix.Norms.L2Operator in
+open Foundations.Computability in
 theorem exists_gapped_not_certified {p : LatticeHamiltonianDesc → Prop} (hp : REPred p)
     (hsound : ∀ desc : LatticeHamiltonianDesc, desc.isFrustrationFree →
       ‖desc.interaction‖ ≤ 3 → desc.isGapless → ¬ p desc) :
     ∃ desc : LatticeHamiltonianDesc, desc.isFrustrationFree ∧ ‖desc.interaction‖ ≤ 3 ∧
       (∀ L, 2 ≤ L → 1 / 2 ≤ desc.finiteVolumeGap L) ∧ ¬ p desc := by
-  by_contra hno
-  have hre : REPred fun c => p (cubitt_perez_wolf_encoding c) :=
-    hp.comp cubitt_perez_wolf_encoding_computable
-  refine ComputablePred.halting_problem_not_re 0
-    (REPred.of_eq hre fun c => ⟨fun hpc hd => ?_, fun hd => ?_⟩)
-  · exact hsound _ (cubitt_perez_wolf_encoding_isFrustrationFree c)
-      (cubitt_perez_wolf_encoding_norm_le c) (cubitt_perez_wolf_encoding_isGapless c hd) hpc
-  · by_contra hpc
-    exact hno ⟨_, cubitt_perez_wolf_encoding_isFrustrationFree c,
-      cubitt_perez_wolf_encoding_norm_le c,
-      fun L hL => cubitt_perez_wolf_encoding_gap_ge c hd hL, hpc⟩
+  obtain ⟨desc, ⟨hff, hnorm, hgap⟩, hno⟩ :=
+    BlindSpot.semidecidable_misses _ cubitt_perez_wolf_encoding_computable
+      cubitt_perez_wolf_encoding_isPromiseGapless cubitt_perez_wolf_encoding_isPromiseGapped hp
+      fun desc h => hsound desc h.1 h.2.1 h.2.2
+  exact ⟨desc, hff, hnorm, hgap, hno⟩
 
 open scoped Matrix.Norms.L2Operator in
 theorem gapped_or_gapless_undecidable :
@@ -701,6 +733,9 @@ assert_pure_kernel gadgetDesc_isGapless_iff
 assert_pure_kernel cubitt_perez_wolf_encoding
 assert_pure_kernel cubitt_perez_wolf_encoding_computable
 assert_pure_kernel cubitt_perez_wolf_encoding_halting
+assert_pure_kernel computable_gapped_blind_spot
+assert_pure_kernel exists_gapped_missed_by_sequence
+assert_pure_kernel exists_gapped_search_silent
 assert_pure_kernel exists_gapped_not_certified
 assert_pure_kernel gapped_or_gapless_undecidable
 
@@ -1313,7 +1348,6 @@ assert_no_sorry isValidLHDData_primrec
 assert_no_sorry embedBondInteraction_isHermitian
 assert_no_sorry LatticeHamiltonianDesc.finiteVolumeHamiltonian_isHermitian
 assert_no_sorry gap_detector_correct_but_not_universal
-assert_no_sorry spectral_gap_halting_reduction
 assert_no_sorry spectral_gap_halting_reduction_unconditional
 assert_no_sorry spectral_gap_undecidable
 assert_no_sorry finite_lattice_gap_decidable

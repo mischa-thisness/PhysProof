@@ -45,23 +45,6 @@ theorem CPTOperator.surjective {H : Type*} [NormedAddCommGroup H]
     Function.Surjective Θ.toFun :=
   Θ.bijective.surjective
 
-theorem cpt_theorem {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    (qft : WightmanTheory FieldIndex H)
-    (Θ : CPTOperator H)
-    (h_vac : Θ.toFun qft.vacuum = qft.vacuum)
-    (h_dom : ∀ (v : H), v ∈ qft.commonDomain → Θ.toFun v ∈ qft.commonDomain)
-    (h_intertwine : ∀ (a : MinkowskiSpace) (v : H), v ∈ qft.commonDomain →
-      Θ.toFun (qft.poincareRep (a, 1) v) =
-      qft.poincareRep ((-a : MinkowskiSpace), 1) (Θ.toFun v)) :
-    ∃ (Θ : CPTOperator H),
-      Θ.toFun qft.vacuum = qft.vacuum ∧
-      (∀ (v : H), v ∈ qft.commonDomain → Θ.toFun v ∈ qft.commonDomain) ∧
-      (∀ (a : MinkowskiSpace) (v : H), v ∈ qft.commonDomain →
-        Θ.toFun (qft.poincareRep (a, 1) v) =
-        qft.poincareRep ((-a : MinkowskiSpace), 1) (Θ.toFun v)) :=
-  ⟨Θ, h_vac, h_dom, h_intertwine⟩
-
 def WightmanForwardTubeProperty
     {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
@@ -385,20 +368,6 @@ theorem exists_translation_reversing_cpt
     qft.vacuum (fun a => qft.vacuum_invariant _)
   exact ⟨⟨Θ.toFun, Θ.antilinear, Θ.antiunitary, Θ.involution⟩, hΩ, hrev⟩
 
-theorem cpt_implies_equal_masses {FieldIndex : Type*} [Fintype FieldIndex]
-    [DecidableEq FieldIndex]
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    (qft : WightmanTheory FieldIndex H)
-    (Θ : CPTOperator H)
-    (h_intertwine : ∀ (a : MinkowskiSpace) (v : H), v ∈ qft.commonDomain →
-      Θ.toFun (qft.poincareRep (a, 1) v) =
-      qft.poincareRep ((-a : MinkowskiSpace), 1) (Θ.toFun v)) :
-    ∃ (Θ : CPTOperator H),
-      ∀ (a : MinkowskiSpace) (v : H), v ∈ qft.commonDomain →
-        Θ.toFun (qft.poincareRep (a, 1) v) =
-        qft.poincareRep ((-a : MinkowskiSpace), 1) (Θ.toFun v) :=
-  ⟨Θ, h_intertwine⟩
-
 theorem cpt_implies_equal_masses_unconditional {FieldIndex : Type*} [Fintype FieldIndex]
     [DecidableEq FieldIndex]
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
@@ -587,8 +556,6 @@ assert_no_sorry cpt_preserves_mass_gap
 assert_no_sorry cpt_translation_inner_product
 assert_no_sorry cpt_mass_expectation_invariant
 assert_no_sorry cplear_mass_test_bound_pos
-assert_no_sorry cpt_implies_equal_masses
-assert_no_sorry cpt_theorem
 assert_no_sorry cpt_theorem_unconditional
 assert_no_sorry exists_translation_reversing_cpt
 assert_no_sorry cpt_implies_equal_masses_unconditional
