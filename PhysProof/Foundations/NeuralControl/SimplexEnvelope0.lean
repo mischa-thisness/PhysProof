@@ -277,6 +277,8 @@ theorem int_le_or_gt (a b : Int) : a ≤ b ∨ b < a := by
   | true => exact Or.inl (int_le_of_intLeBool_true hb)
   | false => exact Or.inr (int_lt_of_intLeBool_false hb)
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure OdeTubeParams0 where
   lipBound   : Nat
   fieldBound : Nat

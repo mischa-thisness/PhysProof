@@ -1,13 +1,13 @@
 {
   "schema": "physproof-citation-lock-v1",
-  "generated_at_utc": "2026-12-23T10:37:52Z",
+  "generated_at_utc": "2026-12-23T11:07:30Z",
   "sources": {
-    "references_bib_sha256": "dc6035865d3383cf1d2b15716334713e26d53ec7cf2a22c9ef0ccdd12eff2640",
+    "references_bib_sha256": "7149d11f20ec9271ae257120aa358a42a4f0cccf2b4245b75aca90ce91e0eec8",
     "tag_registry_sha256": "7047c97aae5fb346944d2c7eebebcbced04b5db9359d238f6927999790a9efb0",
-    "validation_dois_sha256": "65f417ee303c2b6a98073ddf7586d666401c253f9376ff50cd22ae28d6361ca6",
-    "validation_doi_count": 213,
-    "references_bib_count": 266,
-    "total_canonical_entries": 470
+    "validation_dois_sha256": "8171bf1c420757e4c6d237e0d6d3dd5f68e1ce78ba2871e3b247aa37f03b21b2",
+    "validation_doi_count": 214,
+    "references_bib_count": 267,
+    "total_canonical_entries": 472
   },
   "bib_to_canonical": {
     "Aaronson2020": "doi:10.1145/3427361.3427369",
@@ -147,6 +147,7 @@
     "Jun2014": "doi:10.1103/physrevlett.113.190601",
     "Kato1951Hydrogen": "doi:10.1090/s0002-9947-1951-0041010-x",
     "Kato1976": "doi:10.1007/978-3-642-66282-9",
+    "Kirchmair2009": "doi:10.1038/nature08172",
     "KobayashiNomizu1963": "manual:KobayashiNomizu1963",
     "Kolchinsky2017Mismatch": "doi:10.1088/1742-5468/aa7ee1",
     "Kolchinsky2020Turing": "doi:10.1103/physrevresearch.2.033312",
@@ -386,6 +387,40 @@
         "authors": [
           "John C. Baez",
           "John Huerta"
+        ],
+        "year": 2009,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "arxiv:0904.1655": {
+      "canonical_key": "arxiv:0904.1655",
+      "kind": "arxiv",
+      "identifier": "0904.1655",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Kirchmair2009"
+      ],
+      "files": [],
+      "source_sha256": "e7e580cae8cf3377dae140e5f44a2860b0f9b150413f421508c53fe977ffbf52",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-23T11:07:30Z",
+      "resolved": {
+        "title": "State-independent experimental test of quantum contextuality",
+        "authors": [
+          "G. Kirchmair",
+          "F. Zähringer",
+          "R. Gerritsma",
+          "M. Kleinmann",
+          "O. Gühne",
+          "A. Cabello",
+          "R. Blatt",
+          "C. F. Roos"
         ],
         "year": 2009,
         "container": "arXiv"
@@ -4899,6 +4934,43 @@
       },
       "semantic_match": true,
       "notes": "validation_only_doi"
+    },
+    "doi:10.1038/nature08172": {
+      "canonical_key": "doi:10.1038/nature08172",
+      "kind": "doi",
+      "identifier": "10.1038/nature08172",
+      "stores": [
+        "references.bib",
+        "validation"
+      ],
+      "bib_keys": [
+        "Kirchmair2009"
+      ],
+      "files": [
+        "PhysProof/Validation/QuantumInfo/PeresMerminContextualityTest.lean"
+      ],
+      "source_sha256": "b26b1eee27431f1e8b0598176a9218db6107900ccc35b22a2946d50538c774f7",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-23T11:07:30Z",
+      "resolved": {
+        "title": "State-independent experimental test of quantum contextuality",
+        "authors": [
+          "Kirchmair, G.",
+          "Zähringer, F.",
+          "Gerritsma, R.",
+          "Kleinmann, M.",
+          "Gühne, O.",
+          "Cabello, A.",
+          "Blatt, R.",
+          "Roos, C. F."
+        ],
+        "year": 2009,
+        "container": "Nature"
+      },
+      "semantic_match": true,
+      "notes": ""
     },
     "doi:10.1038/nature08363": {
       "canonical_key": "doi:10.1038/nature08363",

@@ -1565,6 +1565,1210 @@ theorem grossWigner_cliffordMixture3_nonneg {k : ℕ} (p : Fin k → ℝ)
   rw [grossWigner_cliffordMixture3_eq]
   exact Finset.sum_nonneg fun i _ => mul_nonneg (hp_nn i) (hρ _)
 
+private theorem pauli1_isHermitian (a : Fin 4) : (pauli1 a).IsHermitian := by
+  fin_cases a
+  · change σIᴴ = σI
+    ext i j; fin_cases i <;> fin_cases j <;> simp [σI, Matrix.conjTranspose_apply]
+  · exact σX_isHermitian
+  · exact σY_isHermitian
+  · exact σZ_isHermitian
+
+private theorem pauli1_sq (a : Fin 4) : pauli1 a * pauli1 a = 1 := by
+  fin_cases a
+  · ext i j; fin_cases i <;> fin_cases j <;> simp [pauli1, σI, Matrix.mul_apply, Fin.sum_univ_two]
+  · exact σX_mul_σX
+  · exact σY_mul_σY
+  · exact σZ_mul_σZ
+
+private theorem trace_pauli1 (a : Fin 4) : Matrix.trace (pauli1 a) = if a = 0 then 2 else 0 := by
+  fin_cases a
+  · simp [pauli1, trace_σI]
+  · simp [pauli1, trace_σX]
+  · simp [pauli1, trace_σY]
+  · simp [pauli1, trace_σZ]
+
+private theorem trace_pauli1_mul (a b : Fin 4) :
+    Matrix.trace (pauli1 a * pauli1 b) = if a = b then 2 else 0 := by
+  fin_cases a <;> fin_cases b <;>
+    (simp [pauli1, Matrix.trace_fin_two, σI, σX, σY, σZ]; try norm_num)
+
+private def pauli1Mul (a b : Fin 4) : Fin 4 :=
+  ⟨a.val ^^^ b.val, by
+    have ha := a.isLt
+    have hb := b.isLt
+    have : a.val = 0 ∨ a.val = 1 ∨ a.val = 2 ∨ a.val = 3 := by omega
+    have : b.val = 0 ∨ b.val = 1 ∨ b.val = 2 ∨ b.val = 3 := by omega
+    rcases ‹a.val = 0 ∨ _› with h | h | h | h <;>
+      rcases ‹b.val = 0 ∨ _› with k | k | k | k <;>
+      simp [h, k]⟩
+
+private def pauli1Phase (a b : Fin 4) : Fin 4 :=
+  match a.val, b.val with
+  | 1, 2 | 2, 3 | 3, 1 => 1
+  | 2, 1 | 3, 2 | 1, 3 => 3
+  | _, _ => 0
+
+private theorem pauli1_mul_eq (a b : Fin 4) :
+    pauli1 a * pauli1 b = (Complex.I ^ (pauli1Phase a b).val) • pauli1 (pauli1Mul a b) := by
+  fin_cases a <;> fin_cases b <;>
+    (dsimp only [pauli1Mul, pauli1Phase, pauli1];
+     ext i j; fin_cases i <;> fin_cases j <;>
+       simp [σI, σX, σY, σZ, Matrix.mul_apply, Fin.sum_univ_two, pow_succ, Complex.I_sq])
+
+noncomputable def pauli2Full (idx : Fin 16) : Op2 :=
+  pauli1 ⟨idx.val / 4, by omega⟩ ⊗ₖ pauli1 ⟨idx.val % 4, by omega⟩
+
+private def pauli2Mul (a b : Fin 16) : Fin 16 :=
+  ⟨(pauli1Mul ⟨a.val / 4, by omega⟩ ⟨b.val / 4, by omega⟩).val * 4 +
+    (pauli1Mul ⟨a.val % 4, by omega⟩ ⟨b.val % 4, by omega⟩).val, by
+    have h1 := (pauli1Mul ⟨a.val / 4, by omega⟩ ⟨b.val / 4, by omega⟩).isLt
+    have h2 := (pauli1Mul ⟨a.val % 4, by omega⟩ ⟨b.val % 4, by omega⟩).isLt
+    omega⟩
+
+private def pauli2Phase (a b : Fin 16) : Fin 4 :=
+  ⟨((pauli1Phase ⟨a.val / 4, by omega⟩ ⟨b.val / 4, by omega⟩).val +
+    (pauli1Phase ⟨a.val % 4, by omega⟩ ⟨b.val % 4, by omega⟩).val) % 4, by omega⟩
+
+private def pauli2Comm (a b : Fin 16) : Bool :=
+  (pauli2Phase a b).val % 2 == 0
+
+private theorem pauli2Full_zero : pauli2Full 0 = 1 := by
+  ext ⟨i1, i2⟩ ⟨j1, j2⟩
+  fin_cases i1 <;> fin_cases i2 <;> fin_cases j1 <;> fin_cases j2 <;>
+    simp [pauli2Full, pauli1, σI]
+
+private theorem pauli2Full_succ (k : Fin 15) :
+    pauli2Full ⟨k.val + 1, by omega⟩ = pauli2 k := rfl
+
+private theorem complex_I_pow_mod4 (n : ℕ) : Complex.I ^ n = Complex.I ^ (n % 4) := by
+  conv_lhs => rw [← Nat.div_add_mod n 4, pow_add, pow_mul, Complex.I_pow_four, one_pow, one_mul]
+
+private theorem pauli2Full_mul (a b : Fin 16) :
+    pauli2Full a * pauli2Full b =
+      (Complex.I ^ (pauli2Phase a b).val) • pauli2Full (pauli2Mul a b) := by
+  unfold pauli2Full
+  rw [← Matrix.mul_kronecker_mul, pauli1_mul_eq, pauli1_mul_eq,
+      Matrix.smul_kronecker, Matrix.kronecker_smul, smul_smul, ← pow_add, complex_I_pow_mod4]
+  have h1 := (pauli1Mul ⟨a.val / 4, by omega⟩ ⟨b.val / 4, by omega⟩).isLt
+  have h2 := (pauli1Mul ⟨a.val % 4, by omega⟩ ⟨b.val % 4, by omega⟩).isLt
+  have hdiv : (pauli2Mul a b).val / 4 = (pauli1Mul ⟨a.val / 4, by omega⟩ ⟨b.val / 4, by omega⟩).val := by
+    dsimp only [pauli2Mul]; omega
+  have hmod : (pauli2Mul a b).val % 4 = (pauli1Mul ⟨a.val % 4, by omega⟩ ⟨b.val % 4, by omega⟩).val := by
+    dsimp only [pauli2Mul]; omega
+  have hq : (⟨(pauli2Mul a b).val / 4, by omega⟩ : Fin 4) =
+      pauli1Mul ⟨a.val / 4, by omega⟩ ⟨b.val / 4, by omega⟩ := Fin.ext hdiv
+  have hr : (⟨(pauli2Mul a b).val % 4, by omega⟩ : Fin 4) =
+      pauli1Mul ⟨a.val % 4, by omega⟩ ⟨b.val % 4, by omega⟩ := Fin.ext hmod
+  rw [hq, hr]
+  rfl
+
+theorem pauli2_isHermitian (k : Fin 15) : (pauli2 k).IsHermitian := by
+  change (pauli2 k)ᴴ = pauli2 k
+  unfold pauli2
+  rw [Matrix.conjTranspose_kronecker]
+  have h1 : (pauli1 ⟨(k.val + 1) / 4, by omega⟩)ᴴ = pauli1 ⟨(k.val + 1) / 4, by omega⟩ :=
+    pauli1_isHermitian _
+  have h2 : (pauli1 ⟨(k.val + 1) % 4, by omega⟩)ᴴ = pauli1 ⟨(k.val + 1) % 4, by omega⟩ :=
+    pauli1_isHermitian _
+  rw [h1, h2]
+
+theorem pauli2_sq (k : Fin 15) : pauli2 k * pauli2 k = 1 := by
+  unfold pauli2
+  rw [← Matrix.mul_kronecker_mul, pauli1_sq, pauli1_sq, Matrix.one_kronecker_one]
+
+theorem trace_pauli2 (k : Fin 15) : Matrix.trace (pauli2 k) = 0 := by
+  unfold pauli2
+  rw [Matrix.trace_kronecker, trace_pauli1, trace_pauli1]
+  have hne : ¬ (⟨(k.val + 1) / 4, by omega⟩ = (0 : Fin 4) ∧
+      ⟨(k.val + 1) % 4, by omega⟩ = (0 : Fin 4)) := by
+    intro ⟨h1, h2⟩
+    have h1' : (k.val + 1) / 4 = 0 := congrArg Fin.val h1
+    have h2' : (k.val + 1) % 4 = 0 := congrArg Fin.val h2
+    omega
+  split_ifs with h1 h2
+  · exact False.elim (hne ⟨h1, h2⟩)
+  · simp
+  · simp
+  · simp
+
+theorem trace_pauli2_mul (j k : Fin 15) :
+    Matrix.trace (pauli2 j * pauli2 k) = if j = k then 4 else 0 := by
+  unfold pauli2
+  rw [← Matrix.mul_kronecker_mul, Matrix.trace_kronecker, trace_pauli1_mul, trace_pauli1_mul]
+  by_cases hjk : j = k
+  · subst hjk
+    simp
+    norm_num
+  · have hne : ¬ (⟨(j.val + 1) / 4, by omega⟩ = (⟨(k.val + 1) / 4, by omega⟩ : Fin 4) ∧
+        ⟨(j.val + 1) % 4, by omega⟩ = (⟨(k.val + 1) % 4, by omega⟩ : Fin 4)) := by
+      intro ⟨h1, h2⟩
+      have h1' : (j.val + 1) / 4 = (k.val + 1) / 4 := congrArg Fin.val h1
+      have h2' : (j.val + 1) % 4 = (k.val + 1) % 4 := congrArg Fin.val h2
+      exact hjk (Fin.ext (by omega))
+    rw [if_neg hjk]
+    split_ifs with h1 h2
+    · exact False.elim (hne ⟨h1, h2⟩)
+    · simp
+    · simp
+    · simp
+
+private theorem trace_mul_isReal_of_isHermitian {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {A B : Matrix ι ι ℂ} (hA : A.IsHermitian) (hB : B.IsHermitian) :
+    (Matrix.trace (A * B)).im = 0 := by
+  have hconj : star (Matrix.trace (A * B)) = Matrix.trace (A * B) := by
+    rw [← Matrix.trace_conjTranspose, Matrix.conjTranspose_mul,
+        show Bᴴ = B from hB, show Aᴴ = A from hA, Matrix.trace_mul_comm]
+  have him := congrArg Complex.im hconj
+  simp only [RCLike.star_def, Complex.conj_im] at him
+  linarith
+
+private theorem trace_mul_eq_ofReal_re_of_isHermitian {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {A B : Matrix ι ι ℂ} (hA : A.IsHermitian) (hB : B.IsHermitian) :
+    Matrix.trace (A * B) = ((Matrix.trace (A * B)).re : ℂ) := by
+  apply Complex.ext
+  · simp
+  · simp [trace_mul_isReal_of_isHermitian hA hB]
+
+private theorem pauli1_completeness (s r i j : Fin 2) :
+    ∑ a : Fin 4, pauli1 a s r * pauli1 a i j = if s = j ∧ r = i then 2 else 0 := by
+  fin_cases s <;> fin_cases r <;> fin_cases i <;> fin_cases j <;>
+    (simp [Fin.sum_univ_four, pauli1, σI, σX, σY, σZ]; try norm_num)
+
+private theorem sum_pauli2Full_eq (f : Op2 → Op2) :
+    f 1 + ∑ k : Fin 15, f (pauli2 k) = ∑ a : Fin 4, ∑ b : Fin 4, f (pauli1 a ⊗ₖ pauli1 b) := by
+  have h0 : (pauli1 0 ⊗ₖ pauli1 0 : Op2) = 1 := pauli2Full_zero
+  have h16 : ∑ idx : Fin 16, f (pauli2Full idx) = f 1 + ∑ k : Fin 15, f (pauli2 k) := by
+    rw [Fin.sum_univ_succ, pauli2Full_zero]
+    rfl
+  rw [← h16]
+  have hbij : ∑ idx : Fin 16, f (pauli2Full idx) =
+      ∑ p : Fin 4 × Fin 4, f (pauli1 p.1 ⊗ₖ pauli1 p.2) := by
+    let e : Fin 16 ≃ Fin 4 × Fin 4 :=
+      { toFun := fun idx => (⟨idx.val / 4, by omega⟩, ⟨idx.val % 4, by omega⟩)
+        invFun := fun p => ⟨p.1.val * 4 + p.2.val, by omega⟩
+        left_inv := fun idx => Fin.ext (by dsimp only; omega)
+        right_inv := fun ⟨a, b⟩ => Prod.ext (Fin.ext (by dsimp only; omega))
+          (Fin.ext (by dsimp only; omega)) }
+    exact Fintype.sum_equiv e _ _ (fun _ => rfl)
+  rw [hbij, Fintype.sum_prod_type]
+
+theorem op2_pauli_expansion (M : Op2) :
+    M = (1 / 4 : ℂ) • (Matrix.trace M • (1 : Op2) +
+      ∑ k : Fin 15, Matrix.trace (M * pauli2 k) • pauli2 k) := by
+  have hsum := sum_pauli2Full_eq (fun P => Matrix.trace (M * P) • P)
+  rw [Matrix.mul_one] at hsum
+  rw [hsum]
+  ext ⟨i1, i2⟩ ⟨j1, j2⟩
+  simp only [Matrix.smul_apply, Matrix.sum_apply, smul_eq_mul, Matrix.trace, Matrix.diag,
+    Matrix.mul_apply]
+  have hswap :
+      (∑ a : Fin 4, ∑ b : Fin 4,
+        (∑ r : Fin 2 × Fin 2, ∑ s : Fin 2 × Fin 2,
+          M r s * (pauli1 a ⊗ₖ pauli1 b) s r) * (pauli1 a ⊗ₖ pauli1 b) (i1, i2) (j1, j2)) =
+      ∑ r : Fin 2 × Fin 2, ∑ s : Fin 2 × Fin 2,
+        M r s * ((∑ a : Fin 4, pauli1 a s.1 r.1 * pauli1 a i1 j1) *
+          (∑ b : Fin 4, pauli1 b s.2 r.2 * pauli1 b i2 j2)) := by
+    simp_rw [Finset.sum_mul, Finset.mul_sum, Matrix.kronecker_apply]
+    rw [Finset.sum_comm]
+    calc ∑ b : Fin 4, ∑ a : Fin 4, ∑ r : Fin 2 × Fin 2, ∑ s : Fin 2 × Fin 2,
+            M r s * (pauli1 a s.1 r.1 * pauli1 b s.2 r.2) * (pauli1 a i1 j1 * pauli1 b i2 j2)
+        = ∑ b : Fin 4, ∑ r : Fin 2 × Fin 2, ∑ a : Fin 4, ∑ s : Fin 2 × Fin 2,
+            M r s * (pauli1 a s.1 r.1 * pauli1 b s.2 r.2) * (pauli1 a i1 j1 * pauli1 b i2 j2) :=
+          Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+      _ = ∑ r : Fin 2 × Fin 2, ∑ b : Fin 4, ∑ a : Fin 4, ∑ s : Fin 2 × Fin 2,
+            M r s * (pauli1 a s.1 r.1 * pauli1 b s.2 r.2) * (pauli1 a i1 j1 * pauli1 b i2 j2) :=
+          Finset.sum_comm
+      _ = ∑ r : Fin 2 × Fin 2, ∑ b : Fin 4, ∑ s : Fin 2 × Fin 2, ∑ a : Fin 4,
+            M r s * (pauli1 a s.1 r.1 * pauli1 b s.2 r.2) * (pauli1 a i1 j1 * pauli1 b i2 j2) :=
+          Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+      _ = ∑ r : Fin 2 × Fin 2, ∑ s : Fin 2 × Fin 2, ∑ b : Fin 4, ∑ a : Fin 4,
+            M r s * (pauli1 a s.1 r.1 * pauli1 b s.2 r.2) * (pauli1 a i1 j1 * pauli1 b i2 j2) :=
+          Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+      _ = ∑ r : Fin 2 × Fin 2, ∑ s : Fin 2 × Fin 2, ∑ a : Fin 4, ∑ b : Fin 4,
+            M r s * (pauli1 a s.1 r.1 * pauli1 b s.2 r.2) * (pauli1 a i1 j1 * pauli1 b i2 j2) :=
+          Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+      _ = _ := by
+          refine Finset.sum_congr rfl fun r _ => Finset.sum_congr rfl fun s _ => ?_
+          refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
+  rw [hswap]
+  simp_rw [pauli1_completeness]
+  simp only [Fintype.sum_prod_type]
+  have heval :
+      (∑ r1 : Fin 2, ∑ r2 : Fin 2, ∑ s1 : Fin 2, ∑ s2 : Fin 2,
+        M (r1, r2) (s1, s2) *
+          ((if s1 = j1 ∧ r1 = i1 then (2 : ℂ) else 0) *
+           (if s2 = j2 ∧ r2 = i2 then (2 : ℂ) else 0))) =
+      4 * M (i1, i2) (j1, j2) := by
+    fin_cases i1 <;> fin_cases i2 <;> fin_cases j1 <;> fin_cases j2 <;>
+      (simp [Fin.sum_univ_two]; ring)
+  rw [heval]
+  ring
+
+theorem op2_eq_of_trace_pauli2 {A B : Op2} (hA : A.IsHermitian) (hB : B.IsHermitian)
+    (htr : Matrix.trace A = Matrix.trace B)
+    (hp : ∀ k : Fin 15, pauli2Expectation A k = pauli2Expectation B k) :
+    A = B := by
+  rw [op2_pauli_expansion A, op2_pauli_expansion B, htr]
+  congr 2
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [trace_mul_eq_ofReal_re_of_isHermitian hA (pauli2_isHermitian k),
+      trace_mul_eq_ofReal_re_of_isHermitian hB (pauli2_isHermitian k)]
+  have hk := hp k
+  unfold pauli2Expectation at hk
+  rw [hk]
+
+private theorem hermitian_idempotent_posSemidef {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {P : Matrix ι ι ℂ} (hH : P.IsHermitian) (hId : P * P = P) : P.PosSemidef := by
+  rw [Matrix.posSemidef_iff_dotProduct_mulVec]
+  refine ⟨hH, fun v => ?_⟩
+  have h1 : P = Pᴴ * P := by rw [show Pᴴ = P from hH, hId]
+  have hquad : star v ⬝ᵥ (P *ᵥ v) = star (P *ᵥ v) ⬝ᵥ (P *ᵥ v) := by
+    conv_lhs => rw [h1, ← Matrix.mulVec_mulVec]
+    simp only [dotProduct, Matrix.mulVec, Matrix.conjTranspose_apply, Pi.star_apply,
+      star_sum, star_mul']
+    simp_rw [Finset.mul_sum, Finset.sum_mul]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    symm
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun k _ => by ring
+  rw [hquad, Complex.le_def]
+  have hsum : star (P *ᵥ v) ⬝ᵥ (P *ᵥ v) =
+      ∑ i : ι, ((Complex.normSq ((P *ᵥ v) i) : ℝ) : ℂ) := by
+    simp only [dotProduct, Pi.star_apply, RCLike.star_def]
+    refine Finset.sum_congr rfl fun i _ => by
+      rw [Complex.conj_mul', Complex.normSq_eq_norm_sq, Complex.ofReal_pow]
+  rw [hsum, Complex.zero_re, Complex.zero_im, Complex.re_sum, Complex.im_sum]
+  refine ⟨Finset.sum_nonneg fun i _ => ?_, ?_⟩
+  · simp only [Complex.ofReal_re]; exact Complex.normSq_nonneg _
+  · simp only [Complex.ofReal_im, Finset.sum_const_zero]
+
+private theorem pauli2Full_commute_iff (a b : Fin 16) :
+    Commute (pauli2Full a) (pauli2Full b) ↔ pauli2Comm a b = true := by
+  have hmul_comm : pauli2Mul a b = pauli2Mul b a := by
+    revert a b; decide
+  have hph_cases : ∀ x y : Fin 16,
+      (pauli2Comm x y = true → pauli2Phase x y = pauli2Phase y x) ∧
+      (pauli2Comm x y = false →
+        (pauli2Phase x y).val = ((pauli2Phase y x).val + 2) % 4) := by
+    decide
+  change pauli2Full a * pauli2Full b = pauli2Full b * pauli2Full a ↔ pauli2Comm a b = true
+  rw [pauli2Full_mul a b, pauli2Full_mul b a, hmul_comm]
+  constructor
+  · intro heq
+    by_contra hfalse
+    have hcf : pauli2Comm a b = false := by
+      cases h : pauli2Comm a b
+      · rfl
+      · exact False.elim (hfalse h)
+    have hshift := (hph_cases a b).2 hcf
+    have hcoeff : Complex.I ^ (pauli2Phase a b).val = -(Complex.I ^ (pauli2Phase b a).val) := by
+      rw [hshift, ← complex_I_pow_mod4, pow_add, Complex.I_sq]
+      ring
+    rw [hcoeff, neg_smul] at heq
+    have h2 : (2 : ℂ) • (Complex.I ^ (pauli2Phase b a).val • pauli2Full (pauli2Mul b a)) = 0 := by
+      have hsub : (Complex.I ^ (pauli2Phase b a).val • pauli2Full (pauli2Mul b a)) +
+          (Complex.I ^ (pauli2Phase b a).val • pauli2Full (pauli2Mul b a)) = 0 := by
+        calc _ = -(Complex.I ^ (pauli2Phase b a).val • pauli2Full (pauli2Mul b a)) +
+              (Complex.I ^ (pauli2Phase b a).val • pauli2Full (pauli2Mul b a)) := by rw [heq]
+          _ = 0 := neg_add_cancel _
+      rw [two_smul]
+      exact hsub
+    have hsq : pauli2Full (pauli2Mul b a) * pauli2Full (pauli2Mul b a) = 1 := by
+      unfold pauli2Full
+      rw [← Matrix.mul_kronecker_mul, pauli1_sq, pauli1_sq, Matrix.one_kronecker_one]
+    have htr := congrArg (fun M : Op2 => Matrix.trace (M * pauli2Full (pauli2Mul b a))) h2
+    simp only [Matrix.zero_mul, Matrix.trace_zero, Matrix.smul_mul, Matrix.trace_smul,
+      hsq, Matrix.trace_one, Fintype.card_prod, Fintype.card_fin, smul_eq_mul] at htr
+    have hIpow : Complex.I ^ (pauli2Phase b a).val ≠ 0 := pow_ne_zero _ Complex.I_ne_zero
+    have h2ne : (2 : ℂ) ≠ 0 := by norm_num
+    have h4ne : ((2 * 2 : ℕ) : ℂ) ≠ 0 := by norm_num
+    have hprod_ne : (2 : ℂ) * (Complex.I ^ (pauli2Phase b a).val * ((2 * 2 : ℕ) : ℂ)) ≠ 0 :=
+      mul_ne_zero h2ne (mul_ne_zero hIpow h4ne)
+    exact hprod_ne htr
+  · intro htrue
+    rw [(hph_cases a b).1 htrue]
+
+private def stab2TripleBase (t : Fin 15) : Fin 15 × Fin 15 :=
+  match t.val with
+  | 0 => (0, 3)
+  | 1 => (0, 7)
+  | 2 => (0, 11)
+  | 3 => (1, 3)
+  | 4 => (1, 7)
+  | 5 => (1, 11)
+  | 6 => (2, 3)
+  | 7 => (2, 7)
+  | 8 => (2, 11)
+  | 9 => (4, 9)
+  | 10 => (4, 10)
+  | 11 => (5, 8)
+  | 12 => (5, 10)
+  | 13 => (6, 8)
+  | _ => (6, 9)
+
+private def signBool (b : Bool) : ℤ := if b then 1 else -1
+
+def stab2Gen (i : Fin 60) : (Fin 15 × Bool) × (Fin 15 × Bool) :=
+  let base := stab2TripleBase ⟨i.val / 4, by omega⟩
+  let sa : Bool := (i.val % 4) / 2 == 0
+  let sb : Bool := i.val % 2 == 0
+  ((base.1, sa), (base.2, sb))
+
+private def pauli2ProdIdx (a b : Fin 15) : Fin 16 :=
+  pauli2Mul ⟨a.val + 1, by omega⟩ ⟨b.val + 1, by omega⟩
+
+private def pauli2ProdSign (a b : Fin 15) : ℤ :=
+  if (pauli2Phase ⟨a.val + 1, by omega⟩ ⟨b.val + 1, by omega⟩).val == 0 then 1 else -1
+
+private def stab2PairVertex (a b : Fin 15) (sa sb : Bool) (k : Fin 15) : ℤ :=
+  let s1 := signBool sa
+  let s2 := signBool sb
+  let s3 := s1 * s2 * pauli2ProdSign a b
+  let c := pauli2ProdIdx a b
+  if k = a then s1
+  else if k = b then s2
+  else if k.val + 1 = c.val then s3
+  else 0
+
+def stab2Vertex (i : Fin 60) (k : Fin 15) : ℤ :=
+  let g := stab2Gen i
+  stab2PairVertex g.1.1 g.2.1 g.1.2 g.2.2 k
+
+noncomputable def stab2PairRho (a b : Fin 15) (sa sb : Bool) : Op2 :=
+  (1 / 4 : ℂ) • ((1 + (signBool sa : ℂ) • pauli2 a) * (1 + (signBool sb : ℂ) • pauli2 b))
+
+noncomputable def rhoStab2 (i : Fin 60) : Op2 :=
+  let g := stab2Gen i
+  stab2PairRho g.1.1 g.2.1 g.1.2 g.2.2
+
+private theorem signBool_sq_c (b : Bool) : (signBool b : ℂ) * (signBool b : ℂ) = 1 := by
+  cases b <;> simp [signBool]
+
+private theorem signBool_conj_c (b : Bool) : star (signBool b : ℂ) = (signBool b : ℂ) := by
+  cases b <;> simp [signBool]
+
+private theorem stab2PairRho_isHermitian (a b : Fin 15) (sa sb : Bool)
+    (hcomm : Commute (pauli2 a) (pauli2 b)) :
+    (stab2PairRho a b sa sb).IsHermitian := by
+  change (stab2PairRho a b sa sb)ᴴ = stab2PairRho a b sa sb
+  unfold stab2PairRho
+  have hA : ((1 : Op2) + (signBool sa : ℂ) • pauli2 a)ᴴ = 1 + (signBool sa : ℂ) • pauli2 a := by
+    rw [Matrix.conjTranspose_add, Matrix.conjTranspose_one, Matrix.conjTranspose_smul,
+        signBool_conj_c, show (pauli2 a)ᴴ = pauli2 a from pauli2_isHermitian a]
+  have hB : ((1 : Op2) + (signBool sb : ℂ) • pauli2 b)ᴴ = 1 + (signBool sb : ℂ) • pauli2 b := by
+    rw [Matrix.conjTranspose_add, Matrix.conjTranspose_one, Matrix.conjTranspose_smul,
+        signBool_conj_c, show (pauli2 b)ᴴ = pauli2 b from pauli2_isHermitian b]
+  rw [Matrix.conjTranspose_smul, Matrix.conjTranspose_mul, hA, hB]
+  have h14 : star (1 / 4 : ℂ) = (1 / 4 : ℂ) := by norm_num
+  rw [h14]
+  congr 1
+  simp only [mul_add, add_mul, one_mul, mul_one, Matrix.mul_smul, Matrix.smul_mul, smul_smul]
+  have hba : pauli2 b * pauli2 a = pauli2 a * pauli2 b := hcomm.symm
+  rw [hba, mul_comm (signBool sb : ℂ) (signBool sa : ℂ)]
+  abel
+
+private theorem stab2PairRho_idempotent (a b : Fin 15) (sa sb : Bool)
+    (hcomm : Commute (pauli2 a) (pauli2 b)) :
+    stab2PairRho a b sa sb * stab2PairRho a b sa sb = stab2PairRho a b sa sb := by
+  unfold stab2PairRho
+  set A : Op2 := (signBool sa : ℂ) • pauli2 a
+  set B : Op2 := (signBool sb : ℂ) • pauli2 b
+  have hA2 : A * A = 1 := by
+    simp only [A, Matrix.smul_mul, Matrix.mul_smul, smul_smul, signBool_sq_c, pauli2_sq, one_smul]
+  have hB2 : B * B = 1 := by
+    simp only [B, Matrix.smul_mul, Matrix.mul_smul, smul_smul, signBool_sq_c, pauli2_sq, one_smul]
+  have hAB : A * B = B * A := by
+    simp only [A, B, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
+    rw [mul_comm (signBool sa : ℂ) (signBool sb : ℂ), hcomm]
+  have h1A : (1 + A) * (1 + A) = (2 : ℂ) • (1 + A) := by
+    simp only [mul_add, add_mul, one_mul, mul_one, hA2, two_smul]
+    abel
+  have h1B : (1 + B) * (1 + B) = (2 : ℂ) • (1 + B) := by
+    simp only [mul_add, add_mul, one_mul, mul_one, hB2, two_smul]
+    abel
+  have hcomm1 : (1 + B) * (1 + A) = (1 + A) * (1 + B) := by
+    simp only [mul_add, add_mul, one_mul, mul_one, hAB]
+    abel
+  rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul]
+  have hmid : ((1 + A) * (1 + B)) * ((1 + A) * (1 + B)) =
+      ((1 + A) * (1 + A)) * ((1 + B) * (1 + B)) := by
+    calc ((1 + A) * (1 + B)) * ((1 + A) * (1 + B))
+        = (1 + A) * ((1 + B) * (1 + A)) * (1 + B) := by simp [Matrix.mul_assoc]
+      _ = (1 + A) * ((1 + A) * (1 + B)) * (1 + B) := by rw [hcomm1]
+      _ = ((1 + A) * (1 + A)) * ((1 + B) * (1 + B)) := by simp [Matrix.mul_assoc]
+  rw [hmid, h1A, h1B, Matrix.smul_mul, Matrix.mul_smul, smul_smul, smul_smul]
+  have hc : (1 / 4 : ℂ) * (1 / 4 : ℂ) * 2 * 2 = (1 / 4 : ℂ) := by norm_num
+  rw [hc]
+
+private theorem stab2PairRho_posSemidef (a b : Fin 15) (sa sb : Bool)
+    (hcomm : Commute (pauli2 a) (pauli2 b)) :
+    (stab2PairRho a b sa sb).PosSemidef :=
+  hermitian_idempotent_posSemidef (stab2PairRho_isHermitian a b sa sb hcomm)
+    (stab2PairRho_idempotent a b sa sb hcomm)
+
+private theorem pauli2_mul_of_comm (a b : Fin 15) (hne : a ≠ b)
+    (hcomm : pauli2Comm ⟨a.val + 1, by omega⟩ ⟨b.val + 1, by omega⟩ = true) :
+    ∃ c : Fin 15, c.val + 1 = (pauli2ProdIdx a b).val ∧
+      c ≠ a ∧ c ≠ b ∧
+      pauli2 a * pauli2 b = (pauli2ProdSign a b : ℂ) • pauli2 c := by
+  have hprop : ∀ x y : Fin 15, x ≠ y →
+      pauli2Comm ⟨x.val + 1, by omega⟩ ⟨y.val + 1, by omega⟩ = true →
+      0 < (pauli2ProdIdx x y).val ∧
+      (pauli2ProdIdx x y).val ≠ x.val + 1 ∧
+      (pauli2ProdIdx x y).val ≠ y.val + 1 ∧
+      ((pauli2Phase ⟨x.val + 1, by omega⟩ ⟨y.val + 1, by omega⟩).val = 0 ∨
+       (pauli2Phase ⟨x.val + 1, by omega⟩ ⟨y.val + 1, by omega⟩).val = 2) := by
+    decide
+  obtain ⟨hpos, hca, hcb, hph⟩ := hprop a b hne hcomm
+  let c : Fin 15 := ⟨(pauli2ProdIdx a b).val - 1, by
+    have := (pauli2ProdIdx a b).isLt; omega⟩
+  have hcval : c.val + 1 = (pauli2ProdIdx a b).val := by dsimp only [c]; omega
+  refine ⟨c, hcval, ?_, ?_, ?_⟩
+  · intro heq; exact hca (by rw [← hcval, heq])
+  · intro heq; exact hcb (by rw [← hcval, heq])
+  · rw [← pauli2Full_succ a, ← pauli2Full_succ b, pauli2Full_mul, ← pauli2Full_succ c]
+    have hidx : (⟨c.val + 1, by omega⟩ : Fin 16) = pauli2ProdIdx a b := Fin.ext hcval
+    rw [hidx]
+    rcases hph with h0 | h2
+    · simp only [pauli2ProdSign, h0, beq_self_eq_true, ↓reduceIte, pow_zero, Int.cast_one]
+      rfl
+    · simp only [pauli2ProdSign, h2]
+      simp [Complex.I_sq]
+      rfl
+
+private theorem stab2PairRho_trace (a b : Fin 15) (sa sb : Bool) (hne : a ≠ b)
+    (hcomm : Commute (pauli2 a) (pauli2 b)) :
+    Matrix.trace (stab2PairRho a b sa sb) = 1 := by
+  have hcb : pauli2Comm ⟨a.val + 1, by omega⟩ ⟨b.val + 1, by omega⟩ = true := by
+    rw [← pauli2Full_commute_iff, pauli2Full_succ, pauli2Full_succ]
+    exact hcomm
+  obtain ⟨c, _, _, _, hmul⟩ := pauli2_mul_of_comm a b hne hcb
+  unfold stab2PairRho
+  simp only [mul_add, add_mul, one_mul, mul_one, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
+    hmul, Matrix.trace_smul, Matrix.trace_add, Matrix.trace_one, Fintype.card_prod,
+    Fintype.card_fin, trace_pauli2, smul_eq_mul, mul_zero, add_zero]
+  norm_num
+
+private theorem stab2PairRho_pauli2Expectation (a b : Fin 15) (sa sb : Bool) (hne : a ≠ b)
+    (hcomm : Commute (pauli2 a) (pauli2 b)) (k : Fin 15) :
+    pauli2Expectation (stab2PairRho a b sa sb) k = (stab2PairVertex a b sa sb k : ℝ) := by
+  have hcb : pauli2Comm ⟨a.val + 1, by omega⟩ ⟨b.val + 1, by omega⟩ = true := by
+    rw [← pauli2Full_commute_iff, pauli2Full_succ, pauli2Full_succ]
+    exact hcomm
+  obtain ⟨c, hcval, hca, hcb_ne, hmul⟩ := pauli2_mul_of_comm a b hne hcb
+  unfold pauli2Expectation stab2PairRho stab2PairVertex
+  simp only [mul_add, add_mul, one_mul, mul_one, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
+    hmul, Matrix.trace_smul, Matrix.trace_add, trace_pauli2, trace_pauli2_mul, smul_eq_mul,
+    zero_add]
+  by_cases hka : k = a
+  · subst hka
+    have hbk : b ≠ k := hne.symm
+    have hck : c ≠ k := hca
+    simp only [if_neg hbk, if_neg hck, mul_zero, add_zero, ↓reduceIte]
+    cases sa <;> norm_num [signBool]
+  · have hak : a ≠ k := fun h => hka h.symm
+    by_cases hkb : k = b
+    · subst hkb
+      have hck : c ≠ k := hcb_ne
+      simp only [if_neg hak, if_neg hka, if_neg hck,
+        mul_zero, zero_add, add_zero, ↓reduceIte]
+      cases sb <;> norm_num [signBool]
+    · have hbk : b ≠ k := fun h => hkb h.symm
+      by_cases hkc : k = c
+      · subst hkc
+        simp only [if_neg hak, if_neg hbk, if_neg hka,
+          if_neg hkb, if_pos hcval, mul_zero, zero_add, ↓reduceIte]
+        have hps : pauli2ProdSign a b = 1 ∨ pauli2ProdSign a b = -1 := by
+          unfold pauli2ProdSign; split_ifs <;> simp
+        cases sa <;> cases sb <;> rcases hps with hp | hp <;> simp [signBool, hp]
+      · have hck : c ≠ k := fun h => hkc h.symm
+        have hck_val : k.val + 1 ≠ (pauli2ProdIdx a b).val := by
+          rw [← hcval]; intro h; exact hkc (Fin.ext (by omega))
+        simp [hak, hbk, hck, hka, hkb, hck_val]
+
+private theorem stab2Gen_valid :
+    ∀ i : Fin 60,
+      (stab2Gen i).1.1 ≠ (stab2Gen i).2.1 ∧
+      pauli2Comm ⟨(stab2Gen i).1.1.val + 1, by omega⟩ ⟨(stab2Gen i).2.1.val + 1, by omega⟩ = true := by
+  decide
+
+private theorem stab2Gen_commute (i : Fin 60) :
+    Commute (pauli2 (stab2Gen i).1.1) (pauli2 (stab2Gen i).2.1) := by
+  rw [← pauli2Full_succ, ← pauli2Full_succ, pauli2Full_commute_iff]
+  exact (stab2Gen_valid i).2
+
+theorem rhoStab2_isHermitian (i : Fin 60) : (rhoStab2 i).IsHermitian :=
+  stab2PairRho_isHermitian _ _ _ _ (stab2Gen_commute i)
+
+theorem rhoStab2_idempotent (i : Fin 60) : rhoStab2 i * rhoStab2 i = rhoStab2 i :=
+  stab2PairRho_idempotent _ _ _ _ (stab2Gen_commute i)
+
+theorem rhoStab2_posSemidef (i : Fin 60) : (rhoStab2 i).PosSemidef :=
+  stab2PairRho_posSemidef _ _ _ _ (stab2Gen_commute i)
+
+theorem rhoStab2_trace (i : Fin 60) : Matrix.trace (rhoStab2 i) = 1 :=
+  stab2PairRho_trace _ _ _ _ (stab2Gen_valid i).1 (stab2Gen_commute i)
+
+theorem rhoStab2_pauli2Expectation (i : Fin 60) (k : Fin 15) :
+    pauli2Expectation (rhoStab2 i) k = (stab2Vertex i k : ℝ) :=
+  stab2PairRho_pauli2Expectation _ _ _ _ (stab2Gen_valid i).1 (stab2Gen_commute i) k
+
+theorem stab2Vertex_injective : Function.Injective stab2Vertex := by
+  have hdec : ∀ i j : Fin 60, (∀ k : Fin 15, stab2Vertex i k = stab2Vertex j k) → i = j := by
+    decide
+  intro i j hij
+  exact hdec i j (fun k => congrFun hij k)
+
+theorem rhoStab2_injective : Function.Injective rhoStab2 := by
+  intro i j hij
+  apply stab2Vertex_injective
+  funext k
+  have hk : pauli2Expectation (rhoStab2 i) k = pauli2Expectation (rhoStab2 j) k := by
+    rw [hij]
+  rw [rhoStab2_pauli2Expectation, rhoStab2_pauli2Expectation] at hk
+  exact_mod_cast hk
+
+theorem stab2_complete (a b : Fin 15) (sa sb : Bool) (hne : a ≠ b)
+    (hcomm : Commute (pauli2 a) (pauli2 b)) :
+    ∃ i : Fin 60, stab2PairRho a b sa sb = rhoStab2 i := by
+  have hcb : pauli2Comm ⟨a.val + 1, by omega⟩ ⟨b.val + 1, by omega⟩ = true := by
+    rw [← pauli2Full_commute_iff, pauli2Full_succ, pauli2Full_succ]
+    exact hcomm
+  have hdec : ∀ x y : Fin 15, ∀ sx sy : Bool, x ≠ y →
+      pauli2Comm ⟨x.val + 1, by omega⟩ ⟨y.val + 1, by omega⟩ = true →
+      ∃ i : Fin 60, ∀ k : Fin 15, stab2PairVertex x y sx sy k = stab2Vertex i k := by
+    decide
+  obtain ⟨i, hi⟩ := hdec a b sa sb hne hcb
+  refine ⟨i, op2_eq_of_trace_pauli2
+    (stab2PairRho_isHermitian a b sa sb hcomm) (rhoStab2_isHermitian i) ?_ ?_⟩
+  · rw [stab2PairRho_trace a b sa sb hne hcomm, rhoStab2_trace i]
+  · intro k
+    rw [stab2PairRho_pauli2Expectation a b sa sb hne hcomm k,
+        rhoStab2_pauli2Expectation i k, hi k]
+
+theorem robustness_of_magic_affine_dual_lower_bound {m d : ℕ}
+    (V : Fin m → Fin d → ℝ) (x y : Fin d → ℝ) (y₀ B : ℝ)
+    (hB : 0 < B)
+    (hV : ∀ i, |y₀ + ∑ k, y k * V i k| ≤ B)
+    (c : Fin m → ℝ) (hsum : ∑ i, c i = 1) (hc : ∀ k, x k = ∑ i, c i * V i k) :
+    |y₀ + ∑ k, y k * x k| / B ≤ ∑ i, |c i| := by
+  have h1 : y₀ + ∑ k, y k * x k = ∑ i, c i * (y₀ + ∑ k, y k * V i k) := by
+    have hdot : ∑ k, y k * x k = ∑ i, c i * (∑ k, y k * V i k) := by
+      calc ∑ k, y k * x k
+          = ∑ k, y k * (∑ i, c i * V i k) :=
+              Finset.sum_congr rfl fun k _ => by rw [hc k]
+        _ = ∑ k, ∑ i, c i * (y k * V i k) :=
+              Finset.sum_congr rfl fun k _ => by
+                rw [Finset.mul_sum]
+                exact Finset.sum_congr rfl fun i _ => by ring
+        _ = ∑ i, ∑ k, c i * (y k * V i k) := Finset.sum_comm
+        _ = ∑ i, c i * (∑ k, y k * V i k) :=
+              Finset.sum_congr rfl fun i _ => (Finset.mul_sum _ _ _).symm
+    calc y₀ + ∑ k, y k * x k
+        = (∑ i, c i) * y₀ + ∑ i, c i * (∑ k, y k * V i k) := by rw [hsum, one_mul, hdot]
+      _ = ∑ i, c i * y₀ + ∑ i, c i * (∑ k, y k * V i k) := by rw [Finset.sum_mul]
+      _ = ∑ i, c i * (y₀ + ∑ k, y k * V i k) := by
+            rw [← Finset.sum_add_distrib]
+            exact Finset.sum_congr rfl fun i _ => by ring
+  have h2 : |y₀ + ∑ k, y k * x k| ≤ (∑ i, |c i|) * B := by
+    rw [h1]
+    calc |∑ i, c i * (y₀ + ∑ k, y k * V i k)|
+        ≤ ∑ i, |c i * (y₀ + ∑ k, y k * V i k)| := Finset.abs_sum_le_sum_abs _ _
+      _ = ∑ i, |c i| * |y₀ + ∑ k, y k * V i k| :=
+            Finset.sum_congr rfl fun i _ => abs_mul _ _
+      _ ≤ ∑ i, |c i| * B := Finset.sum_le_sum fun i _ =>
+            mul_le_mul_of_nonneg_left (hV i) (abs_nonneg _)
+      _ = (∑ i, |c i|) * B := (Finset.sum_mul _ _ _).symm
+  exact (div_le_iff₀ hB).mpr h2
+
+def csOptDualY (k : Fin 15) : ℤ :=
+  match k.val with
+  | 0 => 3
+  | 1 => 2
+  | 2 => 0
+  | 3 => 2
+  | 4 => 1
+  | 5 => 2
+  | 6 => 2
+  | 7 => 1
+  | 8 => 2
+  | 9 => 3
+  | 10 => -3
+  | 11 => 0
+  | 12 => 1
+  | 13 => -2
+  | _ => 0
+
+private theorem csOptDual_int_bound (i : Fin 60) :
+    (-5 : ℤ) ≤ -1 + ∑ k : Fin 15, csOptDualY k * stab2Vertex i k ∧
+      -1 + ∑ k : Fin 15, csOptDualY k * stab2Vertex i k ≤ 5 := by
+  revert i; decide
+
+theorem csOptDual_bound_on_stab2 (i : Fin 60) :
+    |(-1 : ℝ) + ∑ k : Fin 15, (csOptDualY k : ℝ) * pauli2Expectation (rhoStab2 i) k| ≤ 5 := by
+  simp_rw [rhoStab2_pauli2Expectation]
+  have ⟨hlo, hhi⟩ := csOptDual_int_bound i
+  rw [abs_le]
+  constructor
+  · have hlo' : ((-5 : ℤ) : ℝ) ≤ ((-1 + ∑ k : Fin 15, csOptDualY k * stab2Vertex i k : ℤ) : ℝ) := by
+      exact_mod_cast hlo
+    push_cast at hlo'
+    linarith
+  · have hhi' : ((-1 + ∑ k : Fin 15, csOptDualY k * stab2Vertex i k : ℤ) : ℝ) ≤ ((5 : ℤ) : ℝ) := by
+      exact_mod_cast hhi
+    push_cast at hhi'
+    linarith
+
+theorem csOptDual_on_rhoCS :
+    (-1 : ℝ) + ∑ k : Fin 15, (csOptDualY k : ℝ) * pauli2Expectation rhoCS k = 11 := by
+  simp_rw [rhoCS_pauli2Expectation]
+  simp [Fin.sum_univ_succ, csOptDualY, csDualInt]
+  norm_num
+
+def InStab2Polytope (ρ : Op2) : Prop :=
+  ∃ w : Fin 60 → ℝ, (∀ i, 0 ≤ w i) ∧ (∑ i, w i = 1) ∧ ρ = ∑ i : Fin 60, (w i : ℂ) • rhoStab2 i
+
+theorem rhoStab2_mem_stab2_polytope (i : Fin 60) : InStab2Polytope (rhoStab2 i) := by
+  refine ⟨fun j => if j = i then 1 else 0, ?_, ?_, ?_⟩
+  · intro j; dsimp only; split_ifs <;> norm_num
+  · simp
+  · simp
+
+theorem rhoCS_rom_ge_eleven_fifths_pauli (c : Fin 60 → ℝ)
+    (hsum : ∑ i : Fin 60, c i = 1)
+    (hc : ∀ k : Fin 15, pauli2Expectation rhoCS k = ∑ i : Fin 60, c i * pauli2Expectation (rhoStab2 i) k) :
+    (11 / 5 : ℝ) ≤ ∑ i : Fin 60, |c i| := by
+  have h := robustness_of_magic_affine_dual_lower_bound
+    (fun i k => pauli2Expectation (rhoStab2 i) k)
+    (pauli2Expectation rhoCS) (fun k => (csOptDualY k : ℝ)) (-1) 5
+    (by norm_num) csOptDual_bound_on_stab2 c hsum hc
+  rw [csOptDual_on_rhoCS] at h
+  norm_num at h
+  exact h
+
+theorem rhoCS_rom_ge_eleven_fifths (c : Fin 60 → ℝ)
+    (hdecomp : rhoCS = ∑ i : Fin 60, (c i : ℂ) • rhoStab2 i) :
+    (11 / 5 : ℝ) ≤ ∑ i : Fin 60, |c i| := by
+  have hsum_c : (∑ i : Fin 60, (c i : ℂ)) = 1 := by
+    have htr := congrArg Matrix.trace hdecomp
+    rw [rhoCS_trace, Matrix.trace_sum] at htr
+    simp_rw [Matrix.trace_smul, rhoStab2_trace, smul_eq_mul, mul_one] at htr
+    exact htr.symm
+  have hsum : ∑ i : Fin 60, c i = 1 := by
+    have hre := congrArg Complex.re hsum_c
+    simp only [Complex.re_sum, Complex.ofReal_re, Complex.one_re] at hre
+    exact hre
+  have hc : ∀ k : Fin 15,
+      pauli2Expectation rhoCS k = ∑ i : Fin 60, c i * pauli2Expectation (rhoStab2 i) k := by
+    intro k
+    unfold pauli2Expectation
+    rw [hdecomp, Matrix.sum_mul, Matrix.trace_sum, Complex.re_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul, Complex.re_ofReal_mul]
+  exact rhoCS_rom_ge_eleven_fifths_pauli c hsum hc
+
+theorem rhoCS_not_in_stab2_polytope : ¬ InStab2Polytope rhoCS := by
+  intro ⟨w, hw_nn, hw_sum, hdecomp⟩
+  have hrom := rhoCS_rom_ge_eleven_fifths w hdecomp
+  have habs : ∑ i : Fin 60, |w i| = 1 := by
+    calc ∑ i : Fin 60, |w i| = ∑ i : Fin 60, w i :=
+          Finset.sum_congr rfl fun i _ => abs_of_nonneg (hw_nn i)
+      _ = 1 := hw_sum
+  linarith
+
+private def csPrimalWeight10 (i : Fin 60) : ℤ :=
+  match i.val with
+  | 4 | 12 | 41 | 56 => 4
+  | 10 | 23 | 25 | 31 | 39 | 47 => -1
+  | _ => 0
+
+private theorem csPrimalWeight10_sum : ∑ i : Fin 60, csPrimalWeight10 i = 10 := by
+  decide
+
+private theorem csPrimalWeight10_l1 : ∑ i : Fin 60, |csPrimalWeight10 i| = 22 := by
+  decide
+
+private theorem csPrimalWeight10_pauli :
+    ∀ k : Fin 15, ∑ i : Fin 60, csPrimalWeight10 i * stab2Vertex i k = 5 * csDualInt k := by
+  decide
+
+theorem rhoCS_rom_eleven_fifths_attained :
+    ∃ c : Fin 60 → ℝ,
+      (∑ i : Fin 60, c i = 1) ∧
+      rhoCS = ∑ i : Fin 60, (c i : ℂ) • rhoStab2 i ∧
+      (∑ i : Fin 60, |c i| = 11 / 5) := by
+  let c : Fin 60 → ℝ := fun i => (csPrimalWeight10 i : ℝ) / 10
+  have hc_sum : ∑ i : Fin 60, c i = 1 := by
+    simp only [c, ← Finset.sum_div]
+    have h10 : (∑ i : Fin 60, (csPrimalWeight10 i : ℝ)) = 10 := by
+      exact_mod_cast csPrimalWeight10_sum
+    rw [h10]; norm_num
+  have hc_l1 : ∑ i : Fin 60, |c i| = 11 / 5 := by
+    have hpt : ∀ i : Fin 60, |c i| = (|csPrimalWeight10 i| : ℝ) / 10 := fun i => by
+      simp only [c, abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 10)]
+    simp_rw [hpt, ← Finset.sum_div]
+    have h22 : (∑ i : Fin 60, (|csPrimalWeight10 i| : ℝ)) = 22 := by
+      exact_mod_cast csPrimalWeight10_l1
+    rw [h22]; norm_num
+  have hrhs_herm : (∑ i : Fin 60, (c i : ℂ) • rhoStab2 i).IsHermitian := by
+    change (∑ i : Fin 60, (c i : ℂ) • rhoStab2 i)ᴴ = ∑ i : Fin 60, (c i : ℂ) • rhoStab2 i
+    rw [Matrix.conjTranspose_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [Matrix.conjTranspose_smul, Complex.star_def, Complex.conj_ofReal,
+        show (rhoStab2 i)ᴴ = rhoStab2 i from rhoStab2_isHermitian i]
+  have hdecomp : rhoCS = ∑ i : Fin 60, (c i : ℂ) • rhoStab2 i := by
+    apply op2_eq_of_trace_pauli2 rhoCS_posSemidef.isHermitian hrhs_herm
+    · rw [rhoCS_trace, Matrix.trace_sum]
+      simp_rw [Matrix.trace_smul, rhoStab2_trace, smul_eq_mul, mul_one]
+      rw [← Complex.ofReal_sum, hc_sum, Complex.ofReal_one]
+    · intro k
+      rw [rhoCS_pauli2Expectation k]
+      unfold pauli2Expectation
+      rw [Matrix.sum_mul, Matrix.trace_sum, Complex.re_sum]
+      have hterm : ∀ i : Fin 60,
+          (Matrix.trace (((c i : ℂ) • rhoStab2 i) * pauli2 k)).re =
+            ((csPrimalWeight10 i * stab2Vertex i k : ℤ) : ℝ) / 10 := fun i => by
+        rw [Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul, Complex.re_ofReal_mul]
+        have he := rhoStab2_pauli2Expectation i k
+        unfold pauli2Expectation at he
+        rw [he]
+        simp only [c, Int.cast_mul]
+        ring
+      simp_rw [hterm, ← Finset.sum_div]
+      have h5 : (∑ i : Fin 60, ((csPrimalWeight10 i * stab2Vertex i k : ℤ) : ℝ)) =
+          ((5 * csDualInt k : ℤ) : ℝ) := by
+        exact_mod_cast csPrimalWeight10_pauli k
+      rw [h5]
+      push_cast
+      ring
+  exact ⟨c, hc_sum, hdecomp, hc_l1⟩
+
+theorem grossPhasePoint_mul_trace (u v : Phase3) :
+    Matrix.trace (grossPhasePoint u * grossPhasePoint v) = if u = v then 3 else 0 := by
+  obtain ⟨hv0, hv1, hv2, _, _, _, _, _, _⟩ := zmod3_arith
+  have h01 : (0 : ZMod 3) ≠ 1 := by decide
+  have h02 : (0 : ZMod 3) ≠ 2 := by decide
+  have h10 : (1 : ZMod 3) ≠ 0 := by decide
+  have h12 : (1 : ZMod 3) ≠ 2 := by decide
+  have h20 : (2 : ZMod 3) ≠ 0 := by decide
+  have h21 : (2 : ZMod 3) ≠ 1 := by decide
+  have h3 := omega3_cube
+  have h4 := omega3_pow4
+  have hsum := omega3_sum
+  rcases u with ⟨q1, p1⟩
+  rcases v with ⟨q2, p2⟩
+  have hq1 : q1 = 0 ∨ q1 = 1 ∨ q1 = 2 := by decide +revert
+  have hp1 : p1 = 0 ∨ p1 = 1 ∨ p1 = 2 := by decide +revert
+  have hq2 : q2 = 0 ∨ q2 = 1 ∨ q2 = 2 := by decide +revert
+  have hp2 : p2 = 0 ∨ p2 = 1 ∨ p2 = 2 := by decide +revert
+  rcases hq1 with rfl | rfl | rfl <;> rcases hp1 with rfl | rfl | rfl <;>
+    rcases hq2 with rfl | rfl | rfl <;> rcases hp2 with rfl | rfl | rfl <;> (
+      simp [Matrix.trace, Matrix.diag, Matrix.mul_apply, Fin.sum_univ_three,
+        grossPhasePoint, hv0, hv1, hv2, h01, h02, h10, h12, h20, h21];
+      try ring_nf;
+      try simp only [h3, h4];
+      try norm_num;
+      try linear_combination hsum)
+
+private theorem sum_zmod3_c (f : ZMod 3 → ℂ) : ∑ x : ZMod 3, f x = f 0 + f 1 + f 2 := by
+  have hu : (Finset.univ : Finset (ZMod 3)) = {0, 1, 2} := by decide
+  rw [hu, Finset.sum_insert (by decide), Finset.sum_insert (by decide), Finset.sum_singleton]
+  ring
+
+private theorem grossPhasePoint_completeness (s r i j : Fin 3) :
+    ∑ u : Phase3, grossPhasePoint u s r * grossPhasePoint u i j =
+      if s = j ∧ r = i then 3 else 0 := by
+  obtain ⟨hv0, hv1, hv2, _, _, _, _, _, _⟩ := zmod3_arith
+  have h3 := omega3_cube
+  have h4 := omega3_pow4
+  have hsum := omega3_sum
+  rw [Fintype.sum_prod_type]
+  simp only [sum_zmod3_c]
+  fin_cases s <;> fin_cases r <;> fin_cases i <;> fin_cases j <;> (
+    simp [grossPhasePoint, hv0, hv1, hv2];
+    try ring_nf;
+    try simp only [h3, h4];
+    try norm_num;
+    try linear_combination hsum)
+
+theorem grossPhasePoint_tomography (ρ : Mat3) :
+    ρ = ∑ u : Phase3, ((1 / 3 : ℂ) * Matrix.trace (ρ * grossPhasePoint u)) • grossPhasePoint u := by
+  ext i j
+  simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Matrix.trace, Matrix.diag,
+    Matrix.mul_apply]
+  have hswap :
+      (∑ u : Phase3,
+        (1 / 3 : ℂ) * (∑ r : Fin 3, ∑ s : Fin 3, ρ r s * grossPhasePoint u s r) *
+          grossPhasePoint u i j) =
+      (1 / 3 : ℂ) * ∑ r : Fin 3, ∑ s : Fin 3,
+        ρ r s * (∑ u : Phase3, grossPhasePoint u s r * grossPhasePoint u i j) := by
+    simp_rw [Finset.mul_sum, Finset.sum_mul]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun r _ => ?_
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun s _ => ?_
+    refine Finset.sum_congr rfl fun u _ => by ring
+  rw [hswap]
+  simp_rw [grossPhasePoint_completeness]
+  fin_cases i <;> fin_cases j <;> (simp [Fin.sum_univ_three]; ring)
+
+theorem grossWigner_injective_hermitian {ρ₁ ρ₂ : Mat3}
+    (h1 : ρ₁.IsHermitian) (h2 : ρ₂.IsHermitian)
+    (hw : ∀ u : Phase3, grossWigner ρ₁ u = grossWigner ρ₂ u) :
+    ρ₁ = ρ₂ := by
+  rw [grossPhasePoint_tomography ρ₁, grossPhasePoint_tomography ρ₂]
+  refine Finset.sum_congr rfl fun u _ => ?_
+  have htr1 := trace_mul_eq_ofReal_re_of_isHermitian h1 (grossPhasePoint_isHermitian u)
+  have htr2 := trace_mul_eq_ofReal_re_of_isHermitian h2 (grossPhasePoint_isHermitian u)
+  have hu := hw u
+  unfold grossWigner at hu
+  have hre : (Matrix.trace (ρ₁ * grossPhasePoint u)).re =
+      (Matrix.trace (ρ₂ * grossPhasePoint u)).re := by linarith
+  rw [htr1, htr2, hre]
+
+theorem grossWigner_zero_eq (u : Phase3) :
+    grossWigner rhoZero3 u = if u.1 = 0 then (1 / 3 : ℝ) else 0 := by
+  obtain ⟨hv0, hv1, hv2, _, _, _, _, _, _⟩ := zmod3_arith
+  have h10 : (1 : ZMod 3) ≠ 0 := by decide
+  have h20 : (2 : ZMod 3) ≠ 0 := by decide
+  unfold grossWigner rhoZero3
+  rw [trace_vecMulVec_mul, zero3_quad]
+  rcases u with ⟨q, p⟩
+  have hq : q = 0 ∨ q = 1 ∨ q = 2 := by decide +revert
+  have hp : p = 0 ∨ p = 1 ∨ p = 2 := by decide +revert
+  rcases hq with rfl | rfl | rfl <;> rcases hp with rfl | rfl | rfl <;>
+    simp [grossPhasePoint, hv0, hv1, hv2, h10, h20]
+
+def qutritStabWord (i : Fin 12) : List QutritCliffordGen :=
+  match i.val with
+  | 0 => []
+  | 1 => [.shift]
+  | 2 => [.shift, .shift]
+  | 3 => [.fourier]
+  | 4 => [.clock, .fourier]
+  | 5 => [.clock, .clock, .fourier]
+  | 6 => [.phase, .fourier]
+  | 7 => [.clock, .phase, .fourier]
+  | 8 => [.clock, .clock, .phase, .fourier]
+  | 9 => [.phase, .phase, .fourier]
+  | 10 => [.clock, .phase, .phase, .fourier]
+  | _ => [.clock, .clock, .phase, .phase, .fourier]
+
+noncomputable def rhoQutritStab (i : Fin 12) : Mat3 :=
+  cliffordWordMat (qutritStabWord i) * rhoZero3 * (cliffordWordMat (qutritStabWord i))ᴴ
+
+private theorem rhoZero3_idempotent : rhoZero3 * rhoZero3 = rhoZero3 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp only [Matrix.mul_apply, rhoZero3, Matrix.vecMulVec_apply, ketZero3, Fin.sum_univ_three,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, Pi.star_apply,
+      RCLike.star_def, map_one, map_zero, mul_zero, zero_mul, mul_one, one_mul, add_zero]
+
+private theorem cliffordConj_isHermitian (w : List QutritCliffordGen) {ρ : Mat3}
+    (hρ : ρ.IsHermitian) : (cliffordWordMat w * ρ * (cliffordWordMat w)ᴴ).IsHermitian := by
+  change (cliffordWordMat w * ρ * (cliffordWordMat w)ᴴ)ᴴ =
+    cliffordWordMat w * ρ * (cliffordWordMat w)ᴴ
+  rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
+      show ρᴴ = ρ from hρ, Matrix.mul_assoc]
+
+private theorem cliffordConj_idempotent (w : List QutritCliffordGen) {ρ : Mat3}
+    (hρ : ρ * ρ = ρ) :
+    (cliffordWordMat w * ρ * (cliffordWordMat w)ᴴ) *
+      (cliffordWordMat w * ρ * (cliffordWordMat w)ᴴ) =
+    cliffordWordMat w * ρ * (cliffordWordMat w)ᴴ := by
+  have hU := cliffordWord_unitary w
+  calc cliffordWordMat w * ρ * (cliffordWordMat w)ᴴ *
+          (cliffordWordMat w * ρ * (cliffordWordMat w)ᴴ)
+      = cliffordWordMat w * ρ * ((cliffordWordMat w)ᴴ * cliffordWordMat w) *
+          ρ * (cliffordWordMat w)ᴴ := by simp [Matrix.mul_assoc]
+    _ = cliffordWordMat w * (ρ * ρ) * (cliffordWordMat w)ᴴ := by
+          rw [hU.2, Matrix.mul_one]; simp [Matrix.mul_assoc]
+    _ = cliffordWordMat w * ρ * (cliffordWordMat w)ᴴ := by rw [hρ]
+
+theorem rhoQutritStab_isHermitian (i : Fin 12) : (rhoQutritStab i).IsHermitian :=
+  cliffordConj_isHermitian (qutritStabWord i) rhoZero3_posSemidef.isHermitian
+
+theorem rhoQutritStab_idempotent (i : Fin 12) :
+    rhoQutritStab i * rhoQutritStab i = rhoQutritStab i :=
+  cliffordConj_idempotent (qutritStabWord i) rhoZero3_idempotent
+
+theorem rhoQutritStab_posSemidef (i : Fin 12) : (rhoQutritStab i).PosSemidef :=
+  hermitian_idempotent_posSemidef (rhoQutritStab_isHermitian i) (rhoQutritStab_idempotent i)
+
+theorem rhoQutritStab_trace (i : Fin 12) : Matrix.trace (rhoQutritStab i) = 1 := by
+  unfold rhoQutritStab
+  have hU := cliffordWord_unitary (qutritStabWord i)
+  calc Matrix.trace (cliffordWordMat (qutritStabWord i) * rhoZero3 *
+          (cliffordWordMat (qutritStabWord i))ᴴ)
+      = Matrix.trace ((cliffordWordMat (qutritStabWord i))ᴴ *
+          (cliffordWordMat (qutritStabWord i) * rhoZero3)) := Matrix.trace_mul_comm _ _
+    _ = Matrix.trace (((cliffordWordMat (qutritStabWord i))ᴴ *
+          cliffordWordMat (qutritStabWord i)) * rhoZero3) := by simp [Matrix.mul_assoc]
+    _ = Matrix.trace rhoZero3 := by rw [hU.2, Matrix.one_mul]
+    _ = 1 := rhoZero3_trace
+
+theorem grossWigner_clifford_zero_eq (w : List QutritCliffordGen) (u : Phase3) :
+    grossWigner (cliffordWordMat w * rhoZero3 * (cliffordWordMat w)ᴴ) u =
+      if ((cliffordWordSymp w).invApply u).1 = 0 then (1 / 3 : ℝ) else 0 := by
+  rw [grossWigner_cliffordWord_cov]
+  unfold SymplecticAffine3.push
+  exact grossWigner_zero_eq _
+
+theorem grossWigner_any_clifford_stabilizer_nonneg (w : List QutritCliffordGen) (u : Phase3) :
+    0 ≤ grossWigner (cliffordWordMat w * rhoZero3 * (cliffordWordMat w)ᴴ) u := by
+  rw [grossWigner_clifford_zero_eq]
+  split_ifs <;> norm_num
+
+theorem grossWigner_qutritStab_nonneg (i : Fin 12) (u : Phase3) :
+    0 ≤ grossWigner (rhoQutritStab i) u :=
+  grossWigner_any_clifford_stabilizer_nonneg (qutritStabWord i) u
+
+theorem wignerNegativity_qutritStab_eq_zero (i : Fin 12) :
+    wignerNegativity (grossWigner (rhoQutritStab i)) = 0 :=
+  (wignerNegativity_eq_zero_iff (grossWigner (rhoQutritStab i))).mpr (grossWigner_qutritStab_nonneg i)
+
+private def qutritStabLineHit (i : Fin 12) (u : Phase3) : Bool :=
+  ((cliffordWordSymp (qutritStabWord i)).invApply u).1 == 0
+
+theorem rhoQutritStab_injective : Function.Injective rhoQutritStab := by
+  have hdec : ∀ i j : Fin 12,
+      (∀ u : Phase3, qutritStabLineHit i u = qutritStabLineHit j u) → i = j := by
+    decide
+  intro i j hij
+  apply hdec i j
+  intro u
+  have hu : grossWigner (rhoQutritStab i) u = grossWigner (rhoQutritStab j) u := by rw [hij]
+  unfold rhoQutritStab at hu
+  rw [grossWigner_clifford_zero_eq, grossWigner_clifford_zero_eq] at hu
+  unfold qutritStabLineHit
+  by_cases hi : ((cliffordWordSymp (qutritStabWord i)).invApply u).1 = 0 <;>
+    by_cases hj : ((cliffordWordSymp (qutritStabWord j)).invApply u).1 = 0
+  · simp [hi, hj]
+  · simp [hi, hj] at hu
+  · simp [hi, hj] at hu
+  · simp [hi, hj]
+
+private theorem qutritStab_gen_line_closed :
+    ∀ (g : QutritCliffordGen) (i : Fin 12), ∃ j : Fin 12,
+      ∀ u : Phase3,
+        (((g.symp.comp (cliffordWordSymp (qutritStabWord i))).invApply u).1 == 0) =
+          qutritStabLineHit j u := by
+  intro g
+  cases g <;> decide
+
+theorem qutritStab_clifford_orbit_complete (w : List QutritCliffordGen) :
+    ∃ i : Fin 12, cliffordWordMat w * rhoZero3 * (cliffordWordMat w)ᴴ = rhoQutritStab i := by
+  induction w with
+  | nil =>
+      refine ⟨0, ?_⟩
+      simp [rhoQutritStab, qutritStabWord]
+  | cons g gs ih =>
+      obtain ⟨i, hi⟩ := ih
+      obtain ⟨j, hj⟩ := qutritStab_gen_line_closed g i
+      refine ⟨j, ?_⟩
+      have hstep :
+          cliffordWordMat (g :: gs) * rhoZero3 * (cliffordWordMat (g :: gs))ᴴ =
+            g.mat * rhoQutritStab i * g.matᴴ := by
+        simp only [cliffordWordMat, Matrix.conjTranspose_mul]
+        calc g.mat * cliffordWordMat gs * rhoZero3 * ((cliffordWordMat gs)ᴴ * g.matᴴ)
+            = g.mat * (cliffordWordMat gs * rhoZero3 * (cliffordWordMat gs)ᴴ) * g.matᴴ := by
+                simp [Matrix.mul_assoc]
+          _ = g.mat * rhoQutritStab i * g.matᴴ := by rw [hi]
+      rw [hstep]
+      have hEqWord : g.mat * rhoQutritStab i * g.matᴴ =
+          cliffordWordMat (g :: qutritStabWord i) * rhoZero3 *
+            (cliffordWordMat (g :: qutritStabWord i))ᴴ := by
+        unfold rhoQutritStab
+        simp only [cliffordWordMat, Matrix.conjTranspose_mul]
+        simp [Matrix.mul_assoc]
+      rw [hEqWord]
+      apply grossWigner_injective_hermitian
+        (cliffordConj_isHermitian (g :: qutritStabWord i) rhoZero3_posSemidef.isHermitian)
+        (rhoQutritStab_isHermitian j)
+      intro u
+      unfold rhoQutritStab
+      rw [grossWigner_clifford_zero_eq, grossWigner_clifford_zero_eq]
+      have hju := hj u
+      unfold qutritStabLineHit at hju
+      simp only [cliffordWordSymp]
+      by_cases h1 : ((g.symp.comp (cliffordWordSymp (qutritStabWord i))).invApply u).1 = 0 <;>
+        by_cases h2 : ((cliffordWordSymp (qutritStabWord j)).invApply u).1 = 0
+      · simp [h1, h2]
+      · simp [h1, h2] at hju
+      · simp [h1, h2] at hju
+      · simp [h1, h2]
+
+def InQutritStabPolytope (ρ : Mat3) : Prop :=
+  ∃ w : Fin 12 → ℝ, (∀ i, 0 ≤ w i) ∧ (∑ i, w i = 1) ∧ ρ = ∑ i : Fin 12, (w i : ℂ) • rhoQutritStab i
+
+theorem rhoQutritStab_mem_polytope (i : Fin 12) : InQutritStabPolytope (rhoQutritStab i) := by
+  refine ⟨fun j => if j = i then 1 else 0, ?_, ?_, ?_⟩
+  · intro j; dsimp only; split_ifs <;> norm_num
+  · simp
+  · simp
+
+theorem grossWigner_qutritStab_linear (c : Fin 12 → ℝ) (u : Phase3) :
+    grossWigner (∑ i : Fin 12, (c i : ℂ) • rhoQutritStab i) u =
+      ∑ i : Fin 12, c i * grossWigner (rhoQutritStab i) u := by
+  unfold grossWigner
+  rw [Matrix.sum_mul, Matrix.trace_sum, Complex.re_sum, Finset.sum_div]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul, Complex.re_ofReal_mul, mul_div_assoc]
+
+theorem inQutritStabPolytope_grossWigner_nonneg {ρ : Mat3} (hρ : InQutritStabPolytope ρ)
+    (u : Phase3) : 0 ≤ grossWigner ρ u := by
+  obtain ⟨w, hw_nn, _, rfl⟩ := hρ
+  rw [grossWigner_qutritStab_linear]
+  exact Finset.sum_nonneg fun i _ => mul_nonneg (hw_nn i) (grossWigner_qutritStab_nonneg i u)
+
+theorem inQutritStabPolytope_wignerNegativity_zero {ρ : Mat3} (hρ : InQutritStabPolytope ρ) :
+    wignerNegativity (grossWigner ρ) = 0 :=
+  (wignerNegativity_eq_zero_iff (grossWigner ρ)).mpr (inQutritStabPolytope_grossWigner_nonneg hρ)
+
+theorem rhoStrange3_not_in_qutritStabPolytope : ¬ InQutritStabPolytope rhoStrange3 := by
+  intro hmem
+  have hnn := inQutritStabPolytope_grossWigner_nonneg hmem (0, 0)
+  rw [grossWigner_strange_at_origin] at hnn
+  norm_num at hnn
+
+private theorem qutritStab_origin_hit (i : Fin 12) :
+    qutritStabLineHit i (0, 0) = (i.val % 3 == 0) := by
+  revert i; decide
+
+private theorem grossWigner_qutritStab_origin (i : Fin 12) :
+    grossWigner (rhoQutritStab i) (0, 0) = if i.val % 3 = 0 then (1 / 3 : ℝ) else 0 := by
+  unfold rhoQutritStab
+  rw [grossWigner_clifford_zero_eq]
+  have h := qutritStab_origin_hit i
+  unfold qutritStabLineHit at h
+  by_cases h0 : ((cliffordWordSymp (qutritStabWord i)).invApply (0, 0)).1 = 0 <;>
+    by_cases hm : i.val % 3 = 0
+  · simp [h0, hm]
+  · simp [h0, hm] at h
+  · simp [h0, hm] at h
+  · simp [h0, hm]
+
+theorem rhoStrange3_rom_ge_three (c : Fin 12 → ℝ)
+    (hdecomp : rhoStrange3 = ∑ i : Fin 12, (c i : ℂ) • rhoQutritStab i) :
+    (3 : ℝ) ≤ ∑ i : Fin 12, |c i| := by
+  have hsum_c : (∑ i : Fin 12, (c i : ℂ)) = 1 := by
+    have htr := congrArg Matrix.trace hdecomp
+    rw [rhoStrange3_trace, Matrix.trace_sum] at htr
+    simp_rw [Matrix.trace_smul, rhoQutritStab_trace, smul_eq_mul, mul_one] at htr
+    exact htr.symm
+  have hsum : ∑ i : Fin 12, c i = 1 := by
+    have hre := congrArg Complex.re hsum_c
+    simp only [Complex.re_sum, Complex.ofReal_re, Complex.one_re] at hre
+    exact hre
+  have h00 : grossWigner rhoStrange3 (0, 0) =
+      ∑ i : Fin 12, c i * (if i.val % 3 = 0 then (1 / 3 : ℝ) else 0) := by
+    rw [hdecomp, grossWigner_qutritStab_linear]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [grossWigner_qutritStab_origin i]
+  rw [grossWigner_strange_at_origin] at h00
+  have horig : ∑ i : Fin 12, (if i.val % 3 = 0 then c i else 0) = -1 := by
+    have h3 : ∑ i : Fin 12, c i * (if i.val % 3 = 0 then (1 / 3 : ℝ) else 0) =
+        (∑ i : Fin 12, (if i.val % 3 = 0 then c i else 0)) / 3 := by
+      rw [Finset.sum_div]
+      refine Finset.sum_congr rfl fun i _ => by split_ifs <;> ring
+    rw [h3] at h00
+    linarith
+  have hnonorig : ∑ i : Fin 12, (if i.val % 3 = 0 then (0 : ℝ) else c i) = 2 := by
+    have hsplit :
+        (∑ i : Fin 12, (if i.val % 3 = 0 then c i else 0)) +
+          (∑ i : Fin 12, (if i.val % 3 = 0 then (0 : ℝ) else c i)) =
+        ∑ i : Fin 12, c i := by
+      rw [← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun i _ => by split_ifs <;> ring
+    linarith
+  have hle1 : (1 : ℝ) ≤ ∑ i : Fin 12, (if i.val % 3 = 0 then |c i| else 0) := by
+    have ha : |∑ i : Fin 12, (if i.val % 3 = 0 then c i else 0)| ≤
+        ∑ i : Fin 12, |if i.val % 3 = 0 then c i else 0| := Finset.abs_sum_le_sum_abs _ _
+    rw [horig] at ha
+    have heq : ∑ i : Fin 12, |if i.val % 3 = 0 then c i else 0| =
+        ∑ i : Fin 12, (if i.val % 3 = 0 then |c i| else 0) :=
+      Finset.sum_congr rfl fun i _ => by split_ifs <;> simp
+    rw [heq] at ha
+    norm_num at ha
+    exact ha
+  have hle2 : (2 : ℝ) ≤ ∑ i : Fin 12, (if i.val % 3 = 0 then (0 : ℝ) else |c i|) := by
+    have ha : |∑ i : Fin 12, (if i.val % 3 = 0 then (0 : ℝ) else c i)| ≤
+        ∑ i : Fin 12, |if i.val % 3 = 0 then (0 : ℝ) else c i| := Finset.abs_sum_le_sum_abs _ _
+    rw [hnonorig] at ha
+    have heq : ∑ i : Fin 12, |if i.val % 3 = 0 then (0 : ℝ) else c i| =
+        ∑ i : Fin 12, (if i.val % 3 = 0 then (0 : ℝ) else |c i|) :=
+      Finset.sum_congr rfl fun i _ => by split_ifs <;> simp
+    rw [heq] at ha
+    norm_num at ha
+    exact ha
+  have hsplit_abs :
+      (∑ i : Fin 12, (if i.val % 3 = 0 then |c i| else 0)) +
+        (∑ i : Fin 12, (if i.val % 3 = 0 then (0 : ℝ) else |c i|)) =
+      ∑ i : Fin 12, |c i| := by
+    rw [← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun i _ => by split_ifs <;> ring
+  linarith
+
+private theorem qutritStrange_primal_int (u : Phase3) :
+    ∑ i : Fin 12,
+        (if i.val % 3 = 0 then (-1 : ℤ) else 1) * (if qutritStabLineHit i u then 1 else 0) =
+      if u = (0, 0) then -4 else 2 := by
+  revert u; decide
+
+theorem rhoStrange3_rom_three_attained :
+    ∃ c : Fin 12 → ℝ,
+      (∑ i : Fin 12, c i = 1) ∧
+      rhoStrange3 = ∑ i : Fin 12, (c i : ℂ) • rhoQutritStab i ∧
+      (∑ i : Fin 12, |c i| = 3) := by
+  let c : Fin 12 → ℝ := fun i => if i.val % 3 = 0 then -(1 / 4 : ℝ) else (1 / 4 : ℝ)
+  have hc_sum : ∑ i : Fin 12, c i = 1 := by
+    simp only [c, Fin.sum_univ_succ, Fin.sum_univ_zero]
+    norm_num
+  have hc_l1 : ∑ i : Fin 12, |c i| = 3 := by
+    have hpt : ∀ i : Fin 12, |c i| = (1 / 4 : ℝ) := fun i => by
+      simp only [c]
+      split_ifs <;> norm_num
+    simp_rw [hpt]
+    norm_num
+  have hrhs_herm : (∑ i : Fin 12, (c i : ℂ) • rhoQutritStab i).IsHermitian := by
+    change (∑ i : Fin 12, (c i : ℂ) • rhoQutritStab i)ᴴ =
+      ∑ i : Fin 12, (c i : ℂ) • rhoQutritStab i
+    rw [Matrix.conjTranspose_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [Matrix.conjTranspose_smul, Complex.star_def, Complex.conj_ofReal,
+        show (rhoQutritStab i)ᴴ = rhoQutritStab i from rhoQutritStab_isHermitian i]
+  have hdecomp : rhoStrange3 = ∑ i : Fin 12, (c i : ℂ) • rhoQutritStab i := by
+    apply grossWigner_injective_hermitian rhoStrange3_posSemidef.isHermitian hrhs_herm
+    intro u
+    rw [grossWigner_qutritStab_linear]
+    have hterm : ∀ i : Fin 12,
+        c i * grossWigner (rhoQutritStab i) u =
+          (((if i.val % 3 = 0 then (-1 : ℤ) else 1) *
+            (if qutritStabLineHit i u then (1 : ℤ) else 0) : ℤ) : ℝ) / 12 := fun i => by
+      unfold rhoQutritStab
+      rw [grossWigner_clifford_zero_eq]
+      unfold qutritStabLineHit
+      simp only [c]
+      by_cases hhit : ((cliffordWordSymp (qutritStabWord i)).invApply u).1 = 0 <;>
+        by_cases hm : i.val % 3 = 0 <;>
+        simp [hhit, hm] <;> norm_num
+    simp_rw [hterm, ← Finset.sum_div]
+    have hint : (∑ i : Fin 12,
+        (((if i.val % 3 = 0 then (-1 : ℤ) else 1) *
+          (if qutritStabLineHit i u then (1 : ℤ) else 0) : ℤ) : ℝ)) =
+        ((if u = (0, 0) then (-4 : ℤ) else 2 : ℤ) : ℝ) := by
+      exact_mod_cast qutritStrange_primal_int u
+    rw [hint]
+    by_cases hu : u = (0, 0)
+    · subst hu
+      rw [grossWigner_strange_at_origin]
+      norm_num
+    · rw [grossWigner_strange_off_origin u hu]
+      simp [hu]
+      norm_num
+  exact ⟨c, hc_sum, hdecomp, hc_l1⟩
+
 end PhysProof.Quantum.Contextuality.StabilizerPolytope
 
 assert_no_sorry PhysProof.Quantum.Contextuality.StabilizerPolytope.blochDensity_posSemidef
@@ -1653,3 +2857,69 @@ assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.grossWigne
 assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.wignerNegativity_gross_cliffordWord_invariant
 assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.grossWigner_cliffordMixture3_negativity_le
 assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.grossWigner_cliffordMixture3_nonneg
+assert_no_sorry PhysProof.Quantum.Contextuality.StabilizerPolytope.op2_pauli_expansion
+assert_no_sorry PhysProof.Quantum.Contextuality.StabilizerPolytope.op2_eq_of_trace_pauli2
+assert_no_sorry PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoStab2_posSemidef
+assert_no_sorry PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoStab2_trace
+assert_no_sorry PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoStab2_pauli2Expectation
+assert_no_sorry PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoStab2_injective
+assert_no_sorry PhysProof.Quantum.Contextuality.StabilizerPolytope.stab2_complete
+assert_no_sorry PhysProof.Quantum.Contextuality.StabilizerPolytope.robustness_of_magic_affine_dual_lower_bound
+assert_no_sorry PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoCS_not_in_stab2_polytope
+assert_no_sorry PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoCS_rom_ge_eleven_fifths
+assert_no_sorry PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoCS_rom_eleven_fifths_attained
+assert_no_sorry PhysProof.Quantum.Contextuality.StabilizerPolytope.grossPhasePoint_tomography
+assert_no_sorry PhysProof.Quantum.Contextuality.StabilizerPolytope.grossWigner_injective_hermitian
+assert_no_sorry PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoQutritStab_posSemidef
+assert_no_sorry PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoQutritStab_trace
+assert_no_sorry PhysProof.Quantum.Contextuality.StabilizerPolytope.grossWigner_qutritStab_nonneg
+assert_no_sorry PhysProof.Quantum.Contextuality.StabilizerPolytope.wignerNegativity_qutritStab_eq_zero
+assert_no_sorry PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoQutritStab_injective
+assert_no_sorry PhysProof.Quantum.Contextuality.StabilizerPolytope.qutritStab_clifford_orbit_complete
+assert_no_sorry PhysProof.Quantum.Contextuality.StabilizerPolytope.inQutritStabPolytope_grossWigner_nonneg
+assert_no_sorry PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoStrange3_not_in_qutritStabPolytope
+assert_no_sorry PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoStrange3_rom_ge_three
+assert_no_sorry PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoStrange3_rom_three_attained
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.pauli2_isHermitian
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.pauli2_sq
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.trace_pauli2
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.trace_pauli2_mul
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.op2_pauli_expansion
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.op2_eq_of_trace_pauli2
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoStab2_isHermitian
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoStab2_idempotent
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoStab2_posSemidef
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoStab2_trace
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoStab2_pauli2Expectation
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.stab2Vertex_injective
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoStab2_injective
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.stab2_complete
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.robustness_of_magic_affine_dual_lower_bound
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.csOptDual_bound_on_stab2
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.csOptDual_on_rhoCS
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoStab2_mem_stab2_polytope
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoCS_rom_ge_eleven_fifths_pauli
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoCS_rom_ge_eleven_fifths
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoCS_not_in_stab2_polytope
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoCS_rom_eleven_fifths_attained
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.grossPhasePoint_mul_trace
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.grossPhasePoint_tomography
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.grossWigner_injective_hermitian
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.grossWigner_zero_eq
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoQutritStab_isHermitian
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoQutritStab_idempotent
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoQutritStab_posSemidef
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoQutritStab_trace
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.grossWigner_clifford_zero_eq
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.grossWigner_any_clifford_stabilizer_nonneg
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.grossWigner_qutritStab_nonneg
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.wignerNegativity_qutritStab_eq_zero
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoQutritStab_injective
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.qutritStab_clifford_orbit_complete
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoQutritStab_mem_polytope
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.grossWigner_qutritStab_linear
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.inQutritStabPolytope_grossWigner_nonneg
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.inQutritStabPolytope_wignerNegativity_zero
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoStrange3_not_in_qutritStabPolytope
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoStrange3_rom_ge_three
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoStrange3_rom_three_attained

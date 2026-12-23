@@ -84,6 +84,7 @@ import PhysProof.Validation.QuantumInfo.HBTCoherenceTest
 import PhysProof.Validation.QuantumInfo.HOMDipTest
 import PhysProof.Validation.QuantumInfo.MerminCorpusTest
 import PhysProof.Validation.QuantumInfo.MerminGHZTest
+import PhysProof.Validation.QuantumInfo.PeresMerminContextualityTest
 import PhysProof.Validation.QuantumInfo.QuantumAlgorithmBenchmarksTest
 import PhysProof.Validation.QuantumInfo.QuantumDarwinismTest
 import PhysProof.Validation.QuantumInfo.SorkinThreeSlitTest
@@ -123,7 +124,7 @@ import Lean.Elab.Command
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Validation Omnibus — Aggregates all 262 predictions, raw discharges, and the pi Lab pillar. -/
+/-! Validation Omnibus — Aggregates all 264 predictions, raw discharges, and the pi Lab pillar. -/
 
 set_option linter.style.longLine false
 
@@ -442,7 +443,9 @@ noncomputable def validationChunk6 : List ValidatedPrediction :=
     { Experiment := AlphaFourWayBridge.QHECalculableCapacitorAlphaTest, consistent := AlphaFourWayBridge.qheCalculableCapacitorAlphaTest_consistent },
     { Experiment := AlphaFourWayBridge.MuoniumLambShiftTest, consistent := AlphaFourWayBridge.muoniumLambShiftTest_consistent },
     { Experiment := VudNeutronSuperallowedRatio.UCNTauBottleLifetimeTest, consistent := VudNeutronSuperallowedRatio.ucnTauBottleLifetimeTest_consistent },
-    { Experiment := BKTBishopReppyUniversalJumpTest, consistent := bkt_bishop_reppy_universal_jump_consistent }
+    { Experiment := BKTBishopReppyUniversalJumpTest, consistent := bkt_bishop_reppy_universal_jump_consistent },
+    { Experiment := Kirchmair2009PMSingletTest, consistent := kirchmair2009PMSingletTest_consistent, priorRegime := .DirectPriorFree, priorRegimeAudit := .ExplicitlyAudited },
+    { Experiment := Kirchmair2009PMMin10Test, consistent := kirchmair2009PMMin10Test_consistent, priorRegime := .DirectPriorFree, priorRegimeAudit := .ExplicitlyAudited }
   ]
 
 noncomputable def validationRegistry : List ValidatedPrediction :=
@@ -548,7 +551,9 @@ noncomputable def refutationRegistry : List RefutedBound :=
     { datum := duda_2013_rans_overhead, rivalBand := (Set.Iio (0 : ℝ)), refuted := duda_2013_sub_entropy_falsified },
     { datum := vip2_2022_pauli_exclusion_bound, rivalBand := (Set.Ici ((1 : ℝ) / 10 ^ 40)), refuted := vip2_2022_falsifies_order_1e40_pep_violation },
     { datum := AlphaFourWayBridge.muonium_lamb_shift_ohayon2022, rivalBand := (Set.Icc (10578 / 10 : ℝ) (10579 / 10)), refuted := AlphaFourWayBridge.muonium_lamb_inconsistent_with_hydrogen_band },
-    { datum := gw250114_tau_220, rivalBand := (Set.Icc (0 : ℝ) (2713 / 1000000)), refuted := KerrRingdownShadowBridge.gw250114_tau_refutes_schwarzschild_band }
+    { datum := gw250114_tau_220, rivalBand := (Set.Icc (0 : ℝ) (2713 / 1000000)), refuted := KerrRingdownShadowBridge.gw250114_tau_refutes_schwarzschild_band },
+    { datum := kirchmair2009_pm_singlet, rivalBand := (Set.Iic 4), refuted := kirchmair2009_pm_singlet_refutes_nchv },
+    { datum := kirchmair2009_pm_min10, rivalBand := (Set.Iic 4), refuted := kirchmair2009_pm_min10_refutes_nchv }
   ]
 
 structure BandClaim where
@@ -632,11 +637,11 @@ noncomputable def bandRegistry : List BandClaim :=
     { datum := stacksFidelity_frontier_overstated_either, band := (Set.Icc 2 12), holds := stacksFidelity_either_in_band }
   ]
 
-theorem validationRegistry_length : validationRegistry.length = 262 := by
+theorem validationRegistry_length : validationRegistry.length = 264 := by
   simp only [validationRegistry, validationChunk0, validationChunk1, validationChunk2, validationChunk3, validationChunk4, validationChunk5, validationChunk6, List.length_append, List.length_cons,
     List.length_nil]
 
-theorem refutationRegistry_length : refutationRegistry.length = 97 := by
+theorem refutationRegistry_length : refutationRegistry.length = 99 := by
   simp only [refutationRegistry, List.length_cons, List.length_nil]
 
 theorem bandRegistry_length : bandRegistry.length = 60 := by
@@ -968,14 +973,18 @@ private theorem validation_omnibus_step16 :
     TestablePrediction.isConsistent (alpha := AlphaFourWayBridge.QHECalculableCapacitorAlphaTest) ∧
     TestablePrediction.isConsistent (alpha := AlphaFourWayBridge.MuoniumLambShiftTest) ∧
     TestablePrediction.isConsistent (alpha := VudNeutronSuperallowedRatio.UCNTauBottleLifetimeTest) ∧
-    TestablePrediction.isConsistent (alpha := BKTBishopReppyUniversalJumpTest) :=
+    TestablePrediction.isConsistent (alpha := BKTBishopReppyUniversalJumpTest) ∧
+    TestablePrediction.isConsistent (alpha := Kirchmair2009PMSingletTest) ∧
+    TestablePrediction.isConsistent (alpha := Kirchmair2009PMMin10Test) :=
   ⟨smbhEntropyDominanceTest_consistent, schwarzschildBoussoSaturationTest_consistent,
    duda2013RansOverheadTest_consistent, qdPhotonicPointerCoherenceATest_consistent,
    qdPhotonicPointerCoherenceBTest_consistent, vip2PauliExclusionTest_consistent,
    AlphaFourWayBridge.qheCalculableCapacitorAlphaTest_consistent,
    AlphaFourWayBridge.muoniumLambShiftTest_consistent,
    VudNeutronSuperallowedRatio.ucnTauBottleLifetimeTest_consistent,
-   bkt_bishop_reppy_universal_jump_consistent⟩
+   bkt_bishop_reppy_universal_jump_consistent,
+   kirchmair2009PMSingletTest_consistent,
+   kirchmair2009PMMin10Test_consistent⟩
 
 set_option maxRecDepth 4096 in
 theorem validation_omnibus_conj :
@@ -1240,7 +1249,9 @@ theorem validation_omnibus_conj :
     TestablePrediction.isConsistent (alpha := AlphaFourWayBridge.QHECalculableCapacitorAlphaTest) ∧
     TestablePrediction.isConsistent (alpha := AlphaFourWayBridge.MuoniumLambShiftTest) ∧
     TestablePrediction.isConsistent (alpha := VudNeutronSuperallowedRatio.UCNTauBottleLifetimeTest) ∧
-    TestablePrediction.isConsistent (alpha := BKTBishopReppyUniversalJumpTest) :=
+    TestablePrediction.isConsistent (alpha := BKTBishopReppyUniversalJumpTest) ∧
+    TestablePrediction.isConsistent (alpha := Kirchmair2009PMSingletTest) ∧
+    TestablePrediction.isConsistent (alpha := Kirchmair2009PMMin10Test) :=
   validation_omnibus_step0 <|
   validation_omnibus_step1 <|
   validation_omnibus_step2 <|

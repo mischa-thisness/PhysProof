@@ -1694,6 +1694,7 @@ import PhysProof.Validation.QuantumInfo.IdentityCapacityBenchmark
 import PhysProof.Validation.QuantumInfo.MagicStateDistillationThreshold
 import PhysProof.Validation.QuantumInfo.MerminCorpusTest
 import PhysProof.Validation.QuantumInfo.MerminGHZTest
+import PhysProof.Validation.QuantumInfo.PeresMerminContextualityTest
 import PhysProof.Validation.QuantumInfo.QDAttemptedTrialsBridge
 import PhysProof.Validation.QuantumInfo.QDBiseparableBridge
 import PhysProof.Validation.QuantumInfo.QDBranchingBBridge

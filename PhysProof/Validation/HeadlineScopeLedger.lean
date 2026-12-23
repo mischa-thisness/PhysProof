@@ -64,6 +64,7 @@ import PhysProof.Analysis.Matrix.CompanionExponentialGauge
 import PhysProof.Analysis.Matrix.CompanionExponentialGaugeCert
 import PhysProof.Physics.Quantum.PBRTheorem
 import PhysProof.Targets.SpectralGapUndecidability
+import PhysProof.Foundations.NeuralControl.SimplexEnvelope0
 
 /-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 83 root headlines (119 total with Wave1/2A/2A2/2B/2B2/2C/3). -/
 
