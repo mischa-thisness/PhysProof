@@ -14,9 +14,11 @@ import PhysProof.Physics.GUT.CouplingUnification
 import PhysProof.Targets.YangMillsMassGap
 import PhysProof.Targets.ItFromBitBridge
 import PhysProof.Targets.DigitalPhysicsBootstrap
+import PhysProof.Targets.HolographicEntropy
 import PhysProof.Algebra.LieGroup.CompactSimple
 import PhysProof.Algebra.LieGroup.SOConnectivity
 import Mathlib.Util.AssertNoSorry
+import PhysProof.Util.AssertPureKernel
 
 /-! THE Grand Unified Proof — formal statement that the Yang-Mills mass gap theorem, GUT structure, and It from Bit self-reference form a coherent mathematical framework. -/
 
@@ -218,9 +220,42 @@ theorem grand_unified_proof_spin10
   ⟨baez_huerta_commutative, spinor_dim_formula, anomaly_cancels_spin10_spinor, hym,
     spinor_su5_decomposition⟩
 
-opaque BekensteinVerificationBoundHolds : Prop
-axiom BekensteinVerificationBoundHolds.placeholder :
-    BekensteinVerificationBoundHolds
+def BekensteinVerificationBoundHolds : Prop :=
+  (∀ {d : Type} [Fintype d] [DecidableEq d] [Nonempty d]
+    (R : ℝ), 0 < R → ∀ (H : HermitianMat d ℂ) (ρ : MState d),
+    let σ := QuantumLandauerErasure.gibbsState (2 * Real.pi * R) H
+    (0 < 2 * Real.pi * R) ∧
+    (Sᵥₙ ρ - Sᵥₙ σ ≤ bekensteinBound R (ρ.exp_val H - σ.exp_val H)) ∧
+    ((Sᵥₙ ρ - Sᵥₙ σ = bekensteinBound R (ρ.exp_val H - σ.exp_val H)) ↔ ρ = σ) ∧
+    (Real.exp (Sᵥₙ ρ - Sᵥₙ σ) ≤ bekensteinMaxStates R (ρ.exp_val H - σ.exp_val H))) ∧
+  (let H := QuantumLandauerErasure.qubitHamiltonian
+   let σ := QuantumLandauerErasure.gibbsState 1 H
+   let ρ : MState (Fin 2) := MState.uniform
+   ρ ≠ σ ∧
+   Sᵥₙ ρ - Sᵥₙ σ < bekensteinBound (1 / (2 * Real.pi)) (ρ.exp_val H - σ.exp_val H) ∧
+   ¬ (Sᵥₙ ρ - Sᵥₙ σ ≤ bekensteinBound (1 / (2 * Real.pi))
+     (ρ.exp_val (-H) - σ.exp_val (-H))))
+
+theorem BekensteinVerificationBoundHolds.placeholder :
+    BekensteinVerificationBoundHolds := by
+  refine ⟨?_, ?_⟩
+  · intro d _ _ _ R hR H ρ σ
+    have hcb := HolographicEntropy.casini_bekenstein_from_relative_entropy (2 * Real.pi * R) H ρ
+    have hle : Sᵥₙ ρ - Sᵥₙ σ ≤ bekensteinBound R (ρ.exp_val H - σ.exp_val H) := by
+      simpa only [bekensteinBound] using hcb.2.1
+    have heq : (Sᵥₙ ρ - Sᵥₙ σ = bekensteinBound R (ρ.exp_val H - σ.exp_val H)) ↔ ρ = σ := by
+      simpa only [bekensteinBound] using hcb.2.2
+    exact ⟨mul_pos (mul_pos two_pos Real.pi_pos) hR, hle, heq, Real.exp_le_exp.mpr hle⟩
+  · have hctrl := HolographicEntropy.casini_bound_negative_controls
+    have hpi : (2 * Real.pi) * (1 / (2 * Real.pi)) = 1 := by
+      field_simp [Real.pi_ne_zero]
+    have hbek : ∀ E : ℝ, bekensteinBound (1 / (2 * Real.pi)) E = 1 * E := by
+      intro E
+      unfold bekensteinBound
+      rw [hpi]
+    dsimp only at hctrl ⊢
+    rw [hbek, hbek]
+    exact hctrl
 
 theorem grand_unified_bootstrap :
     (∀ G : Type, ∀ [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G],
@@ -393,8 +428,12 @@ end PhysProof
 namespace PhysProof
 assert_no_sorry grand_unified_proof_spin10
 assert_no_sorry grand_unified_proof_su5
+assert_no_sorry BekensteinVerificationBoundHolds.placeholder
+assert_no_sorry grand_unified_bootstrap
 assert_no_sorry grand_unified_bootstrap_unconditional
 assert_no_sorry grand_unified_proof_spin10_unconditional
 assert_no_sorry grand_unified_proof_su5_unconditional
 assert_no_sorry mass_gap_universality_unconditional
+assert_pure_kernel BekensteinVerificationBoundHolds
+assert_pure_kernel BekensteinVerificationBoundHolds.placeholder
 end PhysProof

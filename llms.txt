@@ -14,17 +14,17 @@
 - **Full Machine Sitemap (65+ URLs covering all active `/dossier-<area>.json` shards & `/lab*.json` manifests)**: https://physproof.thisness.us/sitemap.xml
 - **Direct Raw Source Proxy**: `https://physproof.thisness.us/?src=<repo-path>&repo=physproof`
 
-## Core Repository Entrypoints (`Lean v4.37.0` + Mathlib + TauCeti — `1,840` project + `9,095` vendored = `10,935` `.lean` files, `112` Zero-Mathlib)
+## Core Repository Entrypoints (`Lean v4.37.0` + Mathlib + TauCeti — `1,844` project + `9,095` vendored = `10,939` `.lean` files, `112` Zero-Mathlib)
 - **Team Provenance (`M-Gemini`):** Built collaboratively by **M-Gemini** (**Mischa** + **Gemini** via Google Antigravity); AI stays strictly outside every formal verification TCB.
-- `README.md` — Full technical + plain-English guide, corpus atlas (`877,753` project LOC, `62,599` decls, `45,475` theorems), and kernel refutations
+- `README.md` — Full technical + plain-English guide, corpus atlas (`884,400+` project LOC, `63,000+` decls, `45,700+` theorems), and kernel refutations
 - `TRUST.md` — Two-tier `TRUST-SCHEMA-v1` contract (`0` forbidden hooks: `implemented_by`, `csimp`, `@[extern]`, `unsafe`, `skipKernelTC`, `trustedArith`, `bv_decide`, `native_decide`, `prelude`, `mkEmptyEnvironment`, `Lean.ofReduceBool`)
 - `formalization.yaml` — Schema v0.4 machine-readable formalization provenance
 - `AGENTS.md` — Epistemic charter and verification discipline for AI coding & theorem-proving agents
-- `PhysProof/Validation/HeadlineScopeLedger.lean` (+ `PhysProof/Validation/Shards/Wave{1,2A,2A2,2B,2B2,2C,2Empirical,3}Gates.lean` & `DeepMindGates.lean`) — 120 graded pillar headlines (`84` root + `23` Wave1 + `7` Wave2A + `3` Wave2B + `2` Wave2C + `1` Wave3: `whole=65`, `clauses=34`, `special_case=1`, `conditional_on=1`, `toy_model=19`)
-- `PhysProof/Validation/TagRegistry.lean` (+ sharded gates) — 193 permanent `PP-XXXX` theorem citations (`157` root + `36` sharded, max `PP-0260`) & `0F5X` non-trivial premise witnesses (`45` witnesses covering `51/54` root premise heads — 100% of native `PhysProof.*` premise heads including `OdeTubeParams0` and coupled 4th-order squared-residual Klein–Gordon witness for `WightmanTheory.hasClassicalLimit`, `0` refutable, `0` bumped)
-- `PhysProof/Validation/Omnibus.lean` — 264 DirectPriorFree empirical predictions, 99 formal refutations & 60 certified experimental bands locked to `474` entries in `citation_lock.json`
-- `PhysProof/Validation/PermanentSorryRegistry.lean` — 12 explicitly quarantined open frontier problems (`0` sorry-carrying defs, `67` live / `56` retired project axioms)
-- `PhysProof/Validation/RootGates.lean` — 9 root linters (`8` zero-error incl. unsuppressable `tierZeroHygiene` + `1` `#guard_msgs`-pinned `unusedPhysicsHyp` at `4` across `70,064` audited decls + `59,061` auto-gen) & `0` `native_decide` across all verification roots (`RootGates` + sharded gates; pure-TCB harness + `Wave2*`/`Wave3Gates` upgraded to native Lean `v4.37.0` `module` syntax)
+- `PhysProof/Validation/HeadlineScopeLedger.lean` (+ `PhysProof/Validation/Shards/Wave{1,2A,2A2,2B,2B2,2C,2Empirical,3}Gates.lean` & `DeepMindGates.lean`) — 127 graded pillar headlines (`91` root + `36` sharded: `whole=66`, `clauses=39`, `special_case=3`, `conditional_on=1`, `toy_model=18`)
+- `PhysProof/Validation/TagRegistry.lean` (+ sharded gates) — 200 permanent `PP-XXXX` theorem citations (`164` root + `36` sharded, max `PP-0264`) & `0F5X` non-trivial premise witnesses (`53/56` root premise heads — 100% of native `PhysProof.*` premise heads including `LatticeRectangle.Site` and `OdeTubeParams0`, `0` refutable, `0` bumped)
+- `PhysProof/Validation/Omnibus.lean` — 264 DirectPriorFree empirical predictions, 99 formal refutations & 60 certified experimental bands locked to `483` entries in `citation_lock.json`
+- `PhysProof/Validation/PermanentSorryRegistry.lean` — 12 explicitly quarantined open frontier problems (`0` sorry-carrying defs, `61` live / `62` retired project axioms)
+- `PhysProof/Validation/RootGates.lean` — 10 root linters (`8` zero-error incl. unsuppressable `tierZeroHygiene` + `2` `#guard_msgs`-pinned baselines `unusedPhysicsHyp` at `4` and `unusedPhysicsDataBinder` at `21` across `70,338` audited decls + `59,350` auto-gen + `#ratchet_partial_domain_junk` + `#ratchet_simp_and_mathlib_instances`) & `0` `native_decide` across all verification roots (`RootGates` + sharded gates; pure-TCB harness + `Wave2*`/`Wave3Gates` upgraded to native Lean `v4.37.0` `module` syntax)
 - `PhysProof/Linter.lean` — 7 custom `@[env_linter]` anti-fake-green checks (incl. unsuppressable `tierZeroHygiene`, paired with `2` Batteries linters in `RootGates.lean`)
 - `docs/README.md` — Indexed archive of 11 Executive Council decisions, 18 Deep Research dossiers & monographs, and 15 blueprints
 

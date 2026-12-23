@@ -8,6 +8,7 @@ import Mathlib.RingTheory.SimpleRing.Principal
 import PhysProof.Physics.GUT.StandardModelGroup
 import PhysProof.Physics.GUT.GeorgiGlashow
 import PhysProof.Physics.GUT.ElitzurInequality
+import PhysProof.Physics.GUT.FmsMechanism
 import PhysProof.Algebra.LieGroup.Representations
 import PhysProof.Linter
 import Mathlib.Util.AssertNoSorry
@@ -453,11 +454,88 @@ theorem elitzur_countercontrols_nonvacuous :
     ElitzurInequality.wilson_expectation_pos⟩,
    fun hJ => ElitzurInequality.control_source_polarizes hJ⟩
 
-opaque FmsMechanismHolds : Prop
-axiom FmsMechanismHolds.placeholder : FmsMechanismHolds
+def FmsMechanismHolds : Prop :=
+  (∀ {V E : Type} (G : ElitzurInequality.LinkGraph V E) (g : V → FmsMechanism.SU2)
+      (U : E → FmsMechanism.SU2) (Φ : V → FmsMechanism.HiggsDoublet),
+      (∀ x, FmsMechanism.fmsHiggsComposite (FmsMechanism.gaugeActHiggs g Φ) x =
+        FmsMechanism.fmsHiggsComposite Φ x) ∧
+      (∀ a e, FmsMechanism.fmsVectorComposite G a e (FmsMechanism.gaugeActLink G g U)
+        (FmsMechanism.gaugeActHiggs g Φ) = FmsMechanism.fmsVectorComposite G a e U Φ)) ∧
+  ((∀ {V : Type} (v : ℝ) (η : V → ℝ) (h : V → FmsMechanism.SU2) (x : V),
+      FmsMechanism.fmsHiggsComposite (FmsMechanism.radialHiggs (fun y => v + η y) h) x =
+        v ^ 2 + 2 * v * η x + η x ^ 2) ∧
+    (∀ {Ω : Type} [MeasurableSpace Ω] (μ : MeasureTheory.Measure Ω)
+      [MeasureTheory.IsProbabilityMeasure μ] (η₁ η₂ : Ω → ℝ) (v : ℝ),
+      MeasureTheory.MemLp η₁ 2 μ → MeasureTheory.MemLp η₂ 2 μ →
+      MeasureTheory.MemLp (fun ω => η₁ ω ^ 2) 2 μ →
+      MeasureTheory.MemLp (fun ω => η₂ ω ^ 2) 2 μ →
+      ProbabilityTheory.covariance (fun ω => v ^ 2 + 2 * v * η₁ ω + η₁ ω ^ 2)
+        (fun ω => v ^ 2 + 2 * v * η₂ ω + η₂ ω ^ 2) μ =
+        4 * v ^ 2 * ProbabilityTheory.covariance η₁ η₂ μ +
+        2 * v * (ProbabilityTheory.covariance η₁ (fun ω => η₂ ω ^ 2) μ +
+          ProbabilityTheory.covariance (fun ω => η₁ ω ^ 2) η₂ μ) +
+        ProbabilityTheory.covariance (fun ω => η₁ ω ^ 2) (fun ω => η₂ ω ^ 2) μ) ∧
+    (∀ {V E : Type} (G : ElitzurInequality.LinkGraph V E) (a : Fin 3) (e : E)
+      (U : E → FmsMechanism.SU2) (Φ : V → FmsMechanism.HiggsDoublet)
+      (hsrc : 0 < FmsMechanism.higgsNormSq (Φ (G.src e)))
+      (htgt : 0 < FmsMechanism.higgsNormSq (Φ (G.tgt e))),
+      let Vlink := FmsMechanism.dressedLink G e U Φ hsrc htgt
+      FmsMechanism.fmsVectorComposite G a e U Φ =
+        Real.sqrt (FmsMechanism.higgsNormSq (Φ (G.src e))) *
+          Real.sqrt (FmsMechanism.higgsNormSq (Φ (G.tgt e))) *
+          (Matrix.trace (FmsMechanism.pauliMat a * Vlink.1)).im ∧
+      (∑ b : Fin 3, FmsMechanism.su2VectorComp b Vlink ^ 2) / 2 ≤ 1 - (Vlink.1 0 0).re)) ∧
+  (∀ {V E : Type} [Fintype V] [Fintype E] [DecidableEq V]
+      (G : ElitzurInequality.LinkGraph V E) (S : FmsMechanism.GaugeHiggsConfig V E → ℝ),
+      Continuous S → FmsMechanism.IsGaugeInvariantHiggsAction G S →
+      ∀ (β v : ℝ), v ≠ 0 →
+        (∀ (x₀ : V) (i : Fin 2),
+          (∫ p, FmsMechanism.fixedLengthHiggs v p.2 x₀ i ∂FmsMechanism.fmsGibbs S β) = 0) ∧
+        (∀ (a : Fin 3) (e : E),
+          0 < ∫ p, FmsMechanism.fmsVectorComposite G a e p.1
+            (FmsMechanism.fixedLengthHiggs v p.2) ^ 2 ∂FmsMechanism.fmsGibbs S β))
+
+theorem FmsMechanismHolds.placeholder : FmsMechanismHolds :=
+  ⟨fun G g U Φ =>
+      ⟨fun x => FmsMechanism.fmsHiggsComposite_gauge_inv g Φ x,
+       fun a e => FmsMechanism.fmsVectorComposite_gauge_inv G a e g U Φ⟩,
+   ⟨fun v η h x => FmsMechanism.fmsHiggsComposite_radial_expansion v η h x,
+    fun μ _ η₁ η₂ v h1 h2 hs1 hs2 =>
+      FmsMechanism.fmsHiggsComposite_covariance_expansion μ η₁ η₂ v h1 h2 hs1 hs2,
+    fun G a e U Φ hsrc htgt =>
+      ⟨FmsMechanism.fmsVectorComposite_dressed_eq G a e U Φ hsrc htgt,
+       FmsMechanism.su2_proca_mass_lower_bound _⟩⟩,
+   fun G S hS hinv β v hv =>
+      ⟨fun x₀ i => FmsMechanism.fms_elitzur_naive_vev_zero G S hS hinv β v x₀ i,
+       fun a e => FmsMechanism.fms_composite_vector_sq_pos G S hS β hv a e⟩⟩
 
 theorem fms_mechanism_statement : FmsMechanismHolds :=
   FmsMechanismHolds.placeholder
+
+theorem fms_countercontrols_nonvacuous :
+    (∃ (g : Fin 2 → FmsMechanism.SU2) (Φ : Fin 2 → FmsMechanism.HiggsDoublet),
+      FmsMechanism.brokenVectorComposite ElitzurInequality.twoLinkGraph 0 (0 : Fin 2)
+        (FmsMechanism.gaugeActHiggs g Φ) ≠
+      FmsMechanism.brokenVectorComposite ElitzurInequality.twoLinkGraph 0 (0 : Fin 2) Φ) ∧
+    (¬ FmsMechanism.IsGaugeInvariantHiggsAction ElitzurInequality.twoLinkGraph
+        FmsMechanism.tiltedHiggsAction ∧
+      0 < (∫ p, FmsMechanism.fixedLengthHiggs 1 p.2 0 0
+        ∂FmsMechanism.fmsGibbs FmsMechanism.tiltedHiggsAction 1).re) ∧
+    ((∫ p, FmsMechanism.fmsVectorComposite ElitzurInequality.twoLinkGraph 0 (0 : Fin 2) p.1
+        (FmsMechanism.fixedLengthHiggs 0 p.2) ^ 2
+        ∂FmsMechanism.fmsGibbs (FmsMechanism.twoLinkHoppingAction 1) 1) = 0) ∧
+    (Continuous (FmsMechanism.twoLinkHoppingAction 1) ∧
+      FmsMechanism.IsGaugeInvariantHiggsAction ElitzurInequality.twoLinkGraph
+        (FmsMechanism.twoLinkHoppingAction 1) ∧
+      FmsMechanism.twoLinkHoppingAction 1 (1, 1) ≠
+        FmsMechanism.twoLinkHoppingAction 1 (fun _ => FmsMechanism.pauliSU2 0, 1)) :=
+  ⟨FmsMechanism.brokenVectorComposite_not_gauge_inv,
+   ⟨FmsMechanism.tiltedHiggsAction_not_gauge_inv, FmsMechanism.fms_tilted_naive_vev_re_pos⟩,
+   FmsMechanism.fms_composite_vector_sq_zero_at_v_zero ElitzurInequality.twoLinkGraph
+     (FmsMechanism.twoLinkHoppingAction 1) 1 0 0,
+   ⟨FmsMechanism.continuous_twoLinkHoppingAction 1,
+    FmsMechanism.twoLinkHoppingAction_gauge_inv 1,
+    FmsMechanism.twoLinkHoppingAction_nonconst⟩⟩
 
 example : (16 : ℕ) - 2 = 14 := by norm_num
 
@@ -476,4 +554,8 @@ assert_pure_kernel ElitzurTheoremHolds.placeholder
 assert_pure_kernel elitzur_theorem_statement
 assert_pure_kernel elitzur_z2_twoLink_witness
 assert_pure_kernel elitzur_countercontrols_nonvacuous
+assert_pure_kernel FmsMechanismHolds
+assert_pure_kernel FmsMechanismHolds.placeholder
+assert_pure_kernel fms_mechanism_statement
+assert_pure_kernel fms_countercontrols_nonvacuous
 end PhysProof
