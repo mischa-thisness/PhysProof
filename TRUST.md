@@ -46,7 +46,7 @@ Automation (`--stamp-trust`) **never** edits or relaxes this block. Any breach f
 | `retired_axioms` | `62` | `PhysProof/Validation/RootGates.lean` (`assert_axiom_retired`) |
 | `permanent_sorry_modules` | `12` | `PhysProof/Validation/PermanentSorryRegistry.lean` |
 | `quantum_info_cleanroom_files` | `15` | `PhysProof/QuantumInfo/**/*.lean` (`CC0-1.0`, zero `sorry`) |
-| `physproof_closures` | `92` | `physproof-live/public/data/proofs.json` |
+| `physproof_closures` | `97` | `physproof-live/public/data/proofs.json` |
 <!-- END TRUST-PINS -->
 
 - **Headline Scope Grades**: **127** pillar headlines (`whole=66`, `clauses=39`, `special_case=3`, `conditional_on=1`, `toy_model=18`) verified at compile time across `PhysProof/Validation/HeadlineScopeLedger.lean` (`91`) and the 10 Colab-safe sharded verification roots `PhysProof/Validation/Shards/Wave{1,2A,2A2,2B,2B2,2C,2Empirical,3}Gates.lean` (`23 + 4 + 3 + 2 + 1 + 2 + 0 + 1 = 36`) + `DeepMindGates.lean` (`0`) + `DeepMindCoreGates.lean` (`0`).
