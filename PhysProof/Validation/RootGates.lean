@@ -1465,7 +1465,22 @@ assert_pure_kernel PhysProof.gribov_c0_upper_bound_is_necessary
 
 /--
 info: PhysProof.Quantum.PhotonNumber.entropy_photon_number_inequality: premises not cheaply refutable; witnessed 0/3 (unwitnessed: OAI.EntropyPhotonNumber.State, OAI.EntropyPhotonNumber.FiniteEnergy, OAI.EntropyPhotonNumber.IsBeamSplitterOutput)
-91 headlines probed: 0 refutable, 0 bumped-universe, 55/58 project premise heads witnessed
+PhysProof.InformationThermodynamics.LandauerErasureCert.landauer_fiber_bath_bound: premises not cheaply refutable; witnessed 0/1 (unwitnessed: PhysProof.InformationThermodynamics.LandauerErasureCert.ReversibleGateEmbedding)
+PhysProof.SU2PolynomialUnitaryClebschGordan.unitaryEquiv_equivariant: premises not cheaply refutable; witnessed 0/2 (unwitnessed: PhysProof.SU2PolynomialRepresentation.SU2, PhysProof.SU2PolynomialUnitaryClebschGordan.CoupledHilbert)
+PhysProof.ModularTheory.BoundedRecovery.bounded_recovery: premises not cheaply refutable; witnessed 0/3 (unwitnessed: PhysProof.ModularTheory.BoundedRecovery.StandardModularData, PhysProof.ModularTheory.BoundedRecovery.StandardModularData.ScalarCentralizer, PhysProof.ModularTheory.BoundedRecovery.RealSpectralCalculus.HasSpectralSupport)
+PhysProof.ModularTheory.BoundedRecovery.StandardModularData.modular_covariance_iff: premises not cheaply refutable; witnessed 0/1 (unwitnessed: PhysProof.ModularTheory.BoundedRecovery.StandardModularData)
+PhysProof.Analysis.ModularTheory.CrossedProductEntropyBridge.modular_gibbs_maximizes_generalized_entropy: premises not cheaply refutable; witnessed 1/2 (unwitnessed: HermitianMat)
+sandwichedRenyiEntropy_DPI: premises not cheaply refutable; witnessed 1/2 (unwitnessed: CPTPMap)
+CPTPMap.choi_PSD_of_CPTP: premises not cheaply refutable; witnessed 0/1 (unwitnessed: CPTPMap)
+PhysProof.QuantumInfo.LiebRobinson.ratLiebRobinsonEnvelope_sound: premises not cheaply refutable; witnessed 0/4 (unwitnessed: PhysProof.QuantumInfo.LiebRobinson.LocalHamiltonian, PhysProof.QuantumInfo.LiebRobinson.LocalHamiltonian.IsSupportedOn, PhysProof.QuantumInfo.LiebRobinson.LocalHamiltonian.BoundaryBounded, PhysProof.QuantumInfo.LiebRobinson.HopSeparated)
+Ket.MES_isEntangled: premises not cheaply refutable; witnessed 0/1 (unwitnessed: Ket.IsProd)
+PhysProof.MyrheimMeyerStrongLaw.ae_prefixFraction_tendsto: premises not cheaply refutable; witnessed 0/1 (unwitnessed: PhysProof.MyrheimMeyerDiamondTransport.Diamond)
+PhysProof.GridAreaLaw.abs_condMutualInfo_le_symm_min_colSupport_rowSupport_log_bdry_of_properBox: premises not cheaply refutable; witnessed 0/1 (unwitnessed: PhysProof.GridQuantumState.State)
+PhysProof.GridAreaLaw.abs_condMutualInfo_biUnion_union_right_compl_union_edge_circuit_le_min_depth_properBox_everyLine: premises not cheaply refutable; witnessed 0/1 (unwitnessed: PhysProof.GridQuantumState.Configuration)
+PhysProof.UniformStripFourierExtension.differentiableOn_extension: premises not cheaply refutable; witnessed 0/1 (unwitnessed: PhysProof.UniformStripFourierExtension.HasStripSlices)
+PhysProof.UnboundedOperator.nelson_analytic_vector_ess_self_adjoint_axiom: premises not cheaply refutable; witnessed 0/3 (unwitnessed: PhysProof.UnboundedOperator, PhysProof.UnboundedOperator.IsSymmetric, PhysProof.UnboundedOperator.HasDenseAnalyticVectors)
+PhysProof.minlos_extension: premises not cheaply refutable; witnessed 0/2 (unwitnessed: PhysProof.IsHilbertNuclear, PhysProof.CylindricalMeasure)
+145 headlines probed: 0 refutable, 0 bumped-universe, 59/86 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises

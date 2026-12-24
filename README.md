@@ -22,9 +22,9 @@ Every headline theorem carries a grade in [`HeadlineScopeLedger.lean`](PhysProof
 
 | Grade | Headlines | What it means |
 | :--- | ---: | :--- |
-| `whole` | 66 | The full mathematical statement, from Lean's three standard axioms only |
-| `clauses` | 39 | A named part of the statement, or a stated regime |
-| `special_case` | 3 | A restricted version |
+| `whole` | 94 | The full mathematical statement, from Lean's three standard axioms only |
+| `clauses` | 45 | A named part of the statement, or a stated regime |
+| `special_case` | 23 | A restricted version |
 | `conditional_on` | 1 | Proved from named extra axioms |
 | `toy_model` | 18 | A small stand-in. The Yang–Mills mass gap and the Riemann hypothesis are here: they are open, and PhysProof does not solve them |
 
