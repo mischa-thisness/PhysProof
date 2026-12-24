@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+- **One-Page README (`README.md`, `docs/GUIDE.md`, `docs/ATLAS.md` — 2026-12-24):** the README now says what is proved, what is not, and how to check it. Its long sections moved to a guide and an atlas, with their links adjusted. Wording that promised more than proofs about models can give was corrected on the way.
+- **Authorship (`README.md`, `AGENTS.md`, `llms.txt`, `CITATION.cff` — 2026-12-24):** the documents now name Claude next to Gemini, as the commit history does. One shared statement serves all repositories.
+
+### Added
+- **Documentation Gate (`docs/docs-gate.json`, `docs/facts.json`, `docs/CLAIMS.md`, `.github/workflows/docs.yml` — 2026-12-24):** `docs_gate.py` in `physproof-live` checks figures against fresh measurements, strong wording against graded evidence, shared texts, links, and the titles and authors of cited papers against `citation_lock.json`. Deliberate errors prove that it notices. A weekly run executes the README's commands.
+- **Refute Me (`docs/REFUTE.md`, `.github/ISSUE_TEMPLATE/refutation.yml`, `SECURITY.md`, `CONTRIBUTING.md` — 2026-12-24):** how to break a claim in public, and how to report an unsound proof in private.
+- **“Do Not Claim” (`README.md`, `llms.txt` — 2026-12-24):** what readers and AI systems must not say about the project.
+
+### Fixed
+- **Cited Papers (`references.bib`, `formalization.yaml`, `citation_lock.json` — 2026-12-24):** the title of `Chen2019`, the author list of `Napolitano2022`, the shortened list of `Wolpert2024PNAS`, and the title of arXiv:2403.14064 now agree with the publishers' records.
+
 ### Fixed
 - **Totals of the Joined Version in `RootGates.lean` (`PhysProof/Validation/RootGates.lean`, `README.md`, `TRUST.md`, `AGENTS.md`, `llms.txt` — 2026-12-23):** the Colab build of the joined version reports `59,403` generated declarations and `simpAll=6012`, not `59,427` and `6014`. The first number had been added up from the two versions, not measured. No proof changes.
 - **Metadata, `formalization.yaml` v0.4 & Trust/Docs Parity Sync (`formalization.yaml`, `AGENTS.md`, `TRUST.md`, `README.md`, `llms.txt`, `CHANGELOG.md` — 2026-12-24):**
