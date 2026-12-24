@@ -17,8 +17,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 - **Cited Papers (`references.bib`, `formalization.yaml`, `citation_lock.json` — 2026-12-24):** the title of `Chen2019`, the author list of `Napolitano2022`, the shortened list of `Wolpert2024PNAS`, and the title of arXiv:2403.14064 now agree with the publishers' records.
-
-### Fixed
 - **Totals of the Joined Version in `RootGates.lean` (`PhysProof/Validation/RootGates.lean`, `README.md`, `TRUST.md`, `AGENTS.md`, `llms.txt` — 2026-12-23):** the Colab build of the joined version reports `59,403` generated declarations and `simpAll=6012`, not `59,427` and `6014`. The first number had been added up from the two versions, not measured. No proof changes.
 - **Metadata, `formalization.yaml` v0.4 & Trust/Docs Parity Sync (`formalization.yaml`, `AGENTS.md`, `TRUST.md`, `README.md`, `llms.txt`, `CHANGELOG.md` — 2026-12-24):**
   - **`formalization.yaml` 1:1 Headline & Axiom Parity:** Added all `22` missing graded pillar headlines (`PP-0236`, `PP-0238`–`PP-0253`, `PP-0260`–`PP-0264`) to `alignment.statements` (`105 → 127`, matching `HeadlineScopeLedger.lean` [`91`] + `10` shards [`36`] 1:1), removed `2` retired axioms (`bekenstein_constrains_causet_size`, `order_plus_number_eq_geometry`) from `status.axioms` (`63 → 61` live custom axioms), updated `PP-0124` omnibus count (`262 → 264`), and synced `review.notes` to all `10` `#lint` root linters + `2` `#ratchet_*` gates (`9` custom `@[env_linter]`s).
