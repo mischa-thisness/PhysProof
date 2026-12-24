@@ -33,6 +33,17 @@ assert_axiom_carriers_confined
   PhysProof.grand_unified_proof_su5_unconditional
 
 assert_axiom_carriers_confined
+  PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom to
+  PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom
+  PhysProof.OS_massGap_implies_Wightman_massGap_unconditional
+  PhysProof.os_reconstruction_with_mass_gap_unconditional
+  PhysProof.yang_mills_existence_and_mass_gap_unconditional
+  PhysProof.mass_gap_universality_unconditional
+  PhysProof.grand_unified_bootstrap_unconditional
+  PhysProof.grand_unified_proof_spin10_unconditional
+  PhysProof.grand_unified_proof_su5_unconditional
+
+assert_axiom_carriers_confined
   PhysProof.RiemannHypothesis.riemann_hypothesis_axiom to
   PhysProof.RiemannHypothesis.riemann_hypothesis_axiom
   PhysProof.RiemannHypothesis.berry_keating_operator_existence_axiom

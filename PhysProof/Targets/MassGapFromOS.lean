@@ -213,11 +213,11 @@ theorem os_reconstruction_with_mass_gap_unconditional
     (hconnected : OSSchwartz.HasConnectedTwoPoint S) :
     ∃ (H_space : Type) (_ : NormedAddCommGroup H_space) (_ : InnerProductSpace ℂ H_space)
       (_ : CompleteSpace H_space) (qft : WightmanTheory Unit H_space),
-      Nonempty (HermitianCyclicFields qft) ∧ qft.isNontrivial ∧
-        ∃ Δ' : ℝ, 0 < Δ' ∧ qft.hasMassGap Δ' := by
-  obtain ⟨H, hnag, hips, hcs, qft, hF, hnt, hgap_w, _htie⟩ :=
+      Nonempty (HermitianCyclicFields qft) ∧ qft.isNontrivial ∧ qft.hasMassGap Δ ∧
+        OSSchwartz.SchwingerTie S qft := by
+  obtain ⟨H, hnag, hips, hcs, qft, hF, hnt, hgap_w, htie⟩ :=
     os_reconstruction_with_mass_gap_and_nontriviality_axiom S Δ hΔ hS hgap hconnected
-  exact ⟨H, hnag, hips, hcs, qft, hF, hnt, Δ, hΔ, hgap_w⟩
+  exact ⟨H, hnag, hips, hcs, qft, hF, hnt, hgap_w, htie⟩
 
 end PhysProof
 

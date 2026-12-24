@@ -90,8 +90,8 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_unconditional
     "PhysProof.constructive_yang_mills_existence_axiom",
     "PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom"
   ])
-  (not_verified := "Other gauge-invariant fields, asymptotic freedom at short distances, stress \
-    tensor and operator product expansion. No clause asks for a non-Gaussian limit.")
+  (not_verified := "Other gauge-invariant fields and states only they create, short-distance \
+    asymptotic freedom, stress tensor, operator product expansion, a non-Gaussian limit.")
 
 headline_scope PhysProof.yang_mills_3d_mass_gap_unconditional
   (pillar := "qft-gauge-geometry")
@@ -168,6 +168,8 @@ headline_scope PhysProof.grand_unified_proof_su5_unconditional
     "PhysProof.constructive_yang_mills_existence_axiom",
     "PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom"
   ])
+  (not_verified := "Other gauge-invariant fields and states only they create, short-distance \
+    asymptotic freedom, stress tensor, operator product expansion, a non-Gaussian limit.")
 
 headline_scope PhysProof.grand_unified_proof_spin10_unconditional
   (pillar := "qft-gauge-geometry")
@@ -178,6 +180,8 @@ headline_scope PhysProof.grand_unified_proof_spin10_unconditional
     "PhysProof.constructive_yang_mills_existence_axiom",
     "PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom"
   ])
+  (not_verified := "Other gauge-invariant fields and states only they create, short-distance \
+    asymptotic freedom, stress tensor, operator product expansion, a non-Gaussian limit.")
 
 headline_scope PhysProof.mass_gap_universality_unconditional
   (pillar := "qft-gauge-geometry")
@@ -188,6 +192,8 @@ headline_scope PhysProof.mass_gap_universality_unconditional
     "PhysProof.constructive_yang_mills_existence_axiom",
     "PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom"
   ])
+  (not_verified := "Other gauge-invariant fields and states only they create, short-distance \
+    asymptotic freedom, stress tensor, operator product expansion, a non-Gaussian limit.")
 
 headline_scope PhysProof.grand_unified_bootstrap_unconditional
   (pillar := "qft-gauge-geometry")
@@ -198,6 +204,8 @@ headline_scope PhysProof.grand_unified_bootstrap_unconditional
     "PhysProof.constructive_yang_mills_existence_axiom",
     "PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom"
   ])
+  (not_verified := "Other gauge-invariant fields and states only they create, short-distance \
+    asymptotic freedom, stress tensor, operator product expansion, a non-Gaussian limit.")
 
 headline_scope PhysProof.it_from_bit
   (pillar := "compute-info-silicon")
