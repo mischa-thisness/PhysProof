@@ -1,13 +1,13 @@
 {
   "schema": "physproof-citation-lock-v1",
-  "generated_at_utc": "2026-12-23T18:42:04Z",
+  "generated_at_utc": "2026-12-24T00:55:28Z",
   "sources": {
-    "references_bib_sha256": "5e08ebe77c33064a4f546c120852bf937111c19c68dedc0c72bfdec9516d4346",
-    "tag_registry_sha256": "06334c63c4d0ca84dad187868cf599aa5b341c7a74eeb6364fd5e8a2380f5847",
+    "references_bib_sha256": "b75e45636be5b858ad9fde609818699d4c90a4382d08bca958af911980ef0e61",
+    "tag_registry_sha256": "9c8fec88a8c395ce3c5b24a4f522bac4d73d6f8444a6868c854a3051034ba4b5",
     "validation_dois_sha256": "8171bf1c420757e4c6d237e0d6d3dd5f68e1ce78ba2871e3b247aa37f03b21b2",
     "validation_doi_count": 214,
-    "references_bib_count": 269,
-    "total_canonical_entries": 474
+    "references_bib_count": 273,
+    "total_canonical_entries": 483
   },
   "bib_to_canonical": {
     "Aaronson2020": "doi:10.1145/3427361.3427369",
@@ -101,6 +101,7 @@
     "DouglasBochner2026": "manual:DouglasBochner2026",
     "Duda2013": "doi:10.48550/arxiv.1311.2540",
     "Dupuis2021": "doi:10.1109/tit.2023.3301812",
+    "DurhuusFrohlich1980": "doi:10.1007/bf01222514",
     "EHT2019": "doi:10.3847/2041-8213/ab0ec7",
     "EganLineweaver2010": "doi:10.1088/0004-637x/710/2/1825",
     "ElkoussWehner2016": "doi:10.1038/npjqi.2016.26",
@@ -110,6 +111,7 @@
     "Folland2008": "manual:Folland2008",
     "FrancoPaull1983": "doi:10.1016/0166-218x(83)90017-3",
     "Fredenhagen1985Clustering": "doi:10.1007/bf01213409",
+    "FrohlichMorchioStrocchi1981": "doi:10.1016/0550-3213(81)90448-x",
     "Gaudenzi2018": "doi:10.1038/s41567-018-0070-7",
     "GelfandVilenkin1964": "manual:GelfandVilenkin1964",
     "GeorgiGlashow1974": "doi:10.1103/physrevlett.32.438",
@@ -119,6 +121,7 @@
     "GlimmJaffe1987": "doi:10.1007/978-1-4612-4728-9",
     "Godel1931": "doi:10.1007/bf01700692",
     "Gogioso2023": "doi:10.4204/eptcs.397.9",
+    "Gribov1978": "doi:10.1016/0550-3213(78)90175-x",
     "GriffithsSchroeter2018": "doi:10.1017/9781316995433",
     "Grimaldi2026EntropyCone": "arxiv:2508.21823",
     "GrossWilczek1973": "doi:10.1103/physrevlett.30.1343",
@@ -236,6 +239,7 @@
     "Shannon1948": "doi:10.1002/j.1538-7305.1948.tb01338.x",
     "Shannon1949": "doi:10.1002/j.1538-7305.1949.tb00928.x",
     "ShepherdsonSturgis1963": "doi:10.1145/321160.321170",
+    "Singer1978": "doi:10.1007/bf01609471",
     "Solomonoff1964": "doi:10.1016/s0019-9958(64)90223-2",
     "SotoFranco2026EllipticPDE": "arxiv:2609.32561",
     "StacksProject": "manual:StacksProject",
@@ -516,6 +520,34 @@
       "semantic_match": true,
       "notes": ""
     },
+    "arxiv:1201.1256": {
+      "canonical_key": "arxiv:1201.1256",
+      "kind": "arxiv",
+      "identifier": "1201.1256",
+      "stores": [
+        "TagRegistry.lean"
+      ],
+      "bib_keys": [],
+      "files": [],
+      "source_sha256": "a5b0724e3bdd7c76ac4bc674e26ecbff6e7609ef246b34c76bbb38337b9761db",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-23T22:55:08Z",
+      "resolved": {
+        "title": "Negative Quasi-Probability as a Resource for Quantum Computation",
+        "authors": [
+          "Victor Veitch",
+          "Christopher Ferrie",
+          "David Gross",
+          "Joseph Emerson"
+        ],
+        "year": 2012,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": "validation_only_doi"
+    },
     "arxiv:1210.7439": {
       "canonical_key": "arxiv:1210.7439",
       "kind": "arxiv",
@@ -718,6 +750,32 @@
       },
       "semantic_match": true,
       "notes": ""
+    },
+    "arxiv:1609.07488": {
+      "canonical_key": "arxiv:1609.07488",
+      "kind": "arxiv",
+      "identifier": "1609.07488",
+      "stores": [
+        "TagRegistry.lean"
+      ],
+      "bib_keys": [],
+      "files": [],
+      "source_sha256": "abb7644cbb86c8b88be3bed58cee9ef36011f330cdf954c9fd1b02bcbe760f9a",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-23T22:55:08Z",
+      "resolved": {
+        "title": "Application of a resource theory for magic states to fault-tolerant quantum computing",
+        "authors": [
+          "Mark Howard",
+          "Earl T. Campbell"
+        ],
+        "year": 2016,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": "validation_only_doi"
     },
     "arxiv:1710.01722": {
       "canonical_key": "arxiv:1710.01722",
@@ -2051,6 +2109,31 @@
       "semantic_match": true,
       "notes": ""
     },
+    "arxiv:quant-ph/0602001": {
+      "canonical_key": "arxiv:quant-ph/0602001",
+      "kind": "arxiv",
+      "identifier": "quant-ph/0602001",
+      "stores": [
+        "TagRegistry.lean"
+      ],
+      "bib_keys": [],
+      "files": [],
+      "source_sha256": "82eba1b1bfcce7b0198cd38e9ee3dfbe6dffb188a26e87a5abf88ab1bf6618c8",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-23T22:55:08Z",
+      "resolved": {
+        "title": "Hudson's Theorem for finite-dimensional quantum systems",
+        "authors": [
+          "D. Gross"
+        ],
+        "year": 2006,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": "validation_only_doi"
+    },
     "arxiv:quant-ph/9710043": {
       "canonical_key": "arxiv:quant-ph/9710043",
       "kind": "arxiv",
@@ -2876,6 +2959,35 @@
       "semantic_match": true,
       "notes": ""
     },
+    "doi:10.1007/bf01222514": {
+      "canonical_key": "doi:10.1007/bf01222514",
+      "kind": "doi",
+      "identifier": "10.1007/bf01222514",
+      "stores": [
+        "TagRegistry.lean",
+        "references.bib"
+      ],
+      "bib_keys": [
+        "DurhuusFrohlich1980"
+      ],
+      "files": [],
+      "source_sha256": "cc2898f51d3d376a1312fb58a870f4af881427d3c4b8053f3779de70fbda768b",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-23T21:11:06Z",
+      "resolved": {
+        "title": "A connection between ?-dimensional Yang-Mills theory and (??1)-dimensional, non-linear ?-models",
+        "authors": [
+          "Durhuus, B.",
+          "Fr�hlich, J."
+        ],
+        "year": 1980,
+        "container": "Communications in Mathematical Physics"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "doi:10.1007/bf01341281": {
       "canonical_key": "doi:10.1007/bf01341281",
       "kind": "doi",
@@ -2980,6 +3092,34 @@
           "Schrader, Robert"
         ],
         "year": 1975,
+        "container": "Communications in Mathematical Physics"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1007/bf01609471": {
+      "canonical_key": "doi:10.1007/bf01609471",
+      "kind": "doi",
+      "identifier": "10.1007/bf01609471",
+      "stores": [
+        "TagRegistry.lean",
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Singer1978"
+      ],
+      "files": [],
+      "source_sha256": "05a0422bcdf81eb2cad6f4d1e2e7ec6c8e1f74625e9008e95df40fb054a641f3",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-23T21:11:06Z",
+      "resolved": {
+        "title": "Some remarks on the Gribov ambiguity",
+        "authors": [
+          "Singer, I. M."
+        ],
+        "year": 1978,
         "container": "Communications in Mathematical Physics"
       },
       "semantic_match": true,
@@ -3848,6 +3988,7 @@
       "kind": "doi",
       "identifier": "10.1016/0003-4916(78)90039-8",
       "stores": [
+        "TagRegistry.lean",
         "references.bib"
       ],
       "bib_keys": [
@@ -3952,6 +4093,89 @@
         ],
         "year": 1990,
         "container": "Physics Letters A"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1016/0375-9601(90)90172-k": {
+      "canonical_key": "doi:10.1016/0375-9601(90)90172-k",
+      "kind": "doi",
+      "identifier": "10.1016/0375-9601(90)90172-k",
+      "stores": [
+        "TagRegistry.lean"
+      ],
+      "bib_keys": [],
+      "files": [],
+      "source_sha256": "64a2712c5760cabe57f8edc021cedf7b5af0a2df4a324e2cf08750345c492ff3",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-23T22:55:08Z",
+      "resolved": {
+        "title": "Incompatible results of quantum measurements",
+        "authors": [
+          "Peres, Asher"
+        ],
+        "year": 1990,
+        "container": "Physics Letters A"
+      },
+      "semantic_match": true,
+      "notes": "validation_only_doi"
+    },
+    "doi:10.1016/0550-3213(78)90175-x": {
+      "canonical_key": "doi:10.1016/0550-3213(78)90175-x",
+      "kind": "doi",
+      "identifier": "10.1016/0550-3213(78)90175-x",
+      "stores": [
+        "TagRegistry.lean",
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Gribov1978"
+      ],
+      "files": [],
+      "source_sha256": "93dc8757eb671c7d3d78af25a8408a0affb5db717f8b255cc7368ed0aafd9a01",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-23T21:11:06Z",
+      "resolved": {
+        "title": "Quantization of non-Abelian gauge theories",
+        "authors": [
+          "Gribov, V.N."
+        ],
+        "year": 1978,
+        "container": "Nuclear Physics B"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1016/0550-3213(81)90448-x": {
+      "canonical_key": "doi:10.1016/0550-3213(81)90448-x",
+      "kind": "doi",
+      "identifier": "10.1016/0550-3213(81)90448-x",
+      "stores": [
+        "TagRegistry.lean",
+        "references.bib"
+      ],
+      "bib_keys": [
+        "FrohlichMorchioStrocchi1981"
+      ],
+      "files": [],
+      "source_sha256": "2f24756ea54de471ba4a80efa2ae6ba4d25591b0e383c62be7938459f779dc18",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-23T21:11:06Z",
+      "resolved": {
+        "title": "Higgs phenomenon without symmetry breaking order parameter",
+        "authors": [
+          "Fröhlich, J.",
+          "Morchio, G.",
+          "Strocchi, F."
+        ],
+        "year": 1981,
+        "container": "Nuclear Physics B"
       },
       "semantic_match": true,
       "notes": ""
@@ -4972,6 +5196,7 @@
       "kind": "doi",
       "identifier": "10.1038/nature08172",
       "stores": [
+        "TagRegistry.lean",
         "references.bib",
         "validation"
       ],
@@ -10088,6 +10313,31 @@
       "checked_at_utc": "2026-12-06T08:21:32Z",
       "resolved": {
         "title": "Extreme quantum entanglement in a superposition of macroscopically distinct states",
+        "authors": [
+          "Mermin, N. David"
+        ],
+        "year": 1990,
+        "container": "Physical Review Letters"
+      },
+      "semantic_match": true,
+      "notes": "validation_only_doi"
+    },
+    "doi:10.1103/physrevlett.65.3373": {
+      "canonical_key": "doi:10.1103/physrevlett.65.3373",
+      "kind": "doi",
+      "identifier": "10.1103/physrevlett.65.3373",
+      "stores": [
+        "TagRegistry.lean"
+      ],
+      "bib_keys": [],
+      "files": [],
+      "source_sha256": "88028ef3119b63e06c324304303e67e54e6fd450c6a8849cc95f05b8c7dee858",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-23T22:55:08Z",
+      "resolved": {
+        "title": "Simple unified form for the major no-hidden-variables theorems",
         "authors": [
           "Mermin, N. David"
         ],

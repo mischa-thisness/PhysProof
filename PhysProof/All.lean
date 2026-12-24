@@ -466,6 +466,7 @@ import PhysProof.Foundations.InformationTheory.VariationalMDLCode
 import PhysProof.Foundations.InformationThermodynamics.CanonicalFeedback
 import PhysProof.Foundations.InformationThermodynamics.GaiaSimulation
 import PhysProof.Foundations.InformationThermodynamics.LandauerErasure
+import PhysProof.Foundations.InformationThermodynamics.LandauerErasureCert
 import PhysProof.Foundations.InformationThermodynamics.LandauerSiliconBridge
 import PhysProof.Foundations.InformationThermodynamics.MargolusLevitin
 import PhysProof.Foundations.InformationThermodynamics.PhysicalDescriptionLength
@@ -539,6 +540,7 @@ import PhysProof.Foundations.PhysicalConstantsSI
 import PhysProof.Foundations.Pregeometry.BenincasaDowkerAction
 import PhysProof.Foundations.Pregeometry.CausalDynamicalTriangulations
 import PhysProof.Foundations.Pregeometry.CausalSet
+import PhysProof.Foundations.Pregeometry.CausalSetBipartiteCount
 import PhysProof.Foundations.Pregeometry.ClassicalSequentialGrowth
 import PhysProof.Foundations.Pregeometry.DimensionalEmergence
 import PhysProof.Foundations.Pregeometry.FaithfulEmbedding
@@ -756,6 +758,7 @@ import PhysProof.Physics.GUT.BetaCoefficientsFromContent
 import PhysProof.Physics.GUT.CouplingUnification
 import PhysProof.Physics.GUT.ElectroweakHiggs
 import PhysProof.Physics.GUT.ElitzurInequality
+import PhysProof.Physics.GUT.FmsMechanism
 import PhysProof.Physics.GUT.GUTEmbeddingKernelBoundary
 import PhysProof.Physics.GUT.GUTStandardModelSpinDiagram
 import PhysProof.Physics.GUT.GeorgiGlashow
@@ -845,6 +848,7 @@ import PhysProof.Physics.QFT.Constructive.WilsonContinuumControls
 import PhysProof.Physics.QFT.Constructive.WilsonContinuumLimit
 import PhysProof.Physics.QFT.Constructive.WilsonCovarianceComparison
 import PhysProof.Physics.QFT.Constructive.WilsonDecimationRG
+import PhysProof.Physics.QFT.Constructive.WilsonDurhuusFrohlichAreaLaw
 import PhysProof.Physics.QFT.Constructive.WilsonEvenTorusLinkReflection
 import PhysProof.Physics.QFT.Constructive.WilsonEvenTorusRectangleTower
 import PhysProof.Physics.QFT.Constructive.WilsonEvenTorusReflection

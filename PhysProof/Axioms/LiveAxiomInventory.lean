@@ -6,14 +6,12 @@ public meta import PhysProof.Axioms.AxiomLists
 public import PhysProof.Axioms.DegenerateStatements
 public meta import PhysProof.Axioms.DegenerateStatements
 public import Mathlib.Data.List.Basic
-public import Mathlib.Data.List.Nodup
-public meta import Mathlib.Util.AssertNoSorry
 public meta import PhysProof.Linter
 public meta import PhysProof.Util.AssertPureKernel
 public meta import PhysProof.Util.AssertNativeCount
 public meta import PhysProof.Util.ProjectScope
 
-/-! Live Axiom Inventory — Partition of 67 live project, 0 vendored, and 0 native axioms. -/
+/-! Live Axiom Inventory — Partition of 61 live project, 0 vendored, and 0 native axioms. -/
 
 public section
 
@@ -28,15 +26,15 @@ theorem unlistedLiveAxiomItems_eq_categories :
       foundationsUnlistedAxioms := by
   decide
 
-theorem unlistedLiveAxiomCount_eq : unlistedLiveAxiomCount = 10 := by
+theorem unlistedLiveAxiomCount_eq : unlistedLiveAxiomCount = 7 := by
   decide
 
 theorem unlistedLiveAxiomItems_category_lengths :
     constructiveQftUnlistedAxioms.length = 3 ∧
     lieGutUnlistedAxioms.length = 1 ∧
-    gaugePrivateUnlistedAxioms.length = 1 ∧
+    gaugePrivateUnlistedAxioms.length = 0 ∧
     metatheoryUnlistedAxioms.length = 3 ∧
-    foundationsUnlistedAxioms.length = 2 := by
+    foundationsUnlistedAxioms.length = 0 := by
   decide
 
 theorem unlistedLiveAxiomItems_nodup : unlistedLiveAxiomItems.Nodup := by
@@ -51,10 +49,10 @@ theorem frontierResearchAxiomNames_nodup : frontierResearchAxiomNames.Nodup := b
 theorem retiredFrontierResearchItems_nodup : retiredFrontierResearchItems.Nodup := by
   decide
 
-theorem activeFrontierResearchItems_length : activeFrontierResearchItems.length = 48 := by
+theorem activeFrontierResearchItems_length : activeFrontierResearchItems.length = 46 := by
   decide
 
-theorem retiredFrontierResearchItems_length : retiredFrontierResearchItems.length = 11 := by
+theorem retiredFrontierResearchItems_length : retiredFrontierResearchItems.length = 13 := by
   decide
 
 theorem retiredFrontierResearchItems_sub_frontier :
@@ -70,10 +68,13 @@ theorem frontierResearchItems_partition (x : String) :
     · exact Or.inr hr
     · left
       simp [activeFrontierResearchItems, hx, hr]
-  · rintro (ha | hr)
-    · simp only [activeFrontierResearchItems, List.mem_filter] at ha
+  · intro h
+    cases h with
+    | inl ha =>
+      simp only [activeFrontierResearchItems, List.mem_filter] at ha
       exact ha.1
-    · exact retiredFrontierResearchItems_sub_frontier x hr
+    | inr hr =>
+      exact retiredFrontierResearchItems_sub_frontier x hr
 
 theorem active_retired_frontier_disjoint :
     List.Disjoint activeFrontierResearchItems retiredFrontierResearchItems := by
@@ -99,7 +100,7 @@ theorem disjoint_activeMathlibDebt_frontierResearch :
     List.Disjoint activeMathlibDebtItems frontierResearchAxiomNames := by
   rw [List.Disjoint]; decide
 
-theorem allLiveAxiomCount_eq : allLiveAxiomCount = 67 := by
+theorem allLiveAxiomCount_eq : allLiveAxiomCount = 61 := by
   decide
 
 theorem allLiveAxiomItems_nodup : allLiveAxiomItems.Nodup := by
@@ -110,13 +111,16 @@ theorem degenerateStatementItems_subset_allLive :
   decide
 
 theorem degenerateStatementItems_stratum_counts :
-    degenerateStatementItems.length = 9 ∧
-    (degenerateStatementItems.filter (· ∈ activeMathlibDebtItems)).length = 4 ∧
+    degenerateStatementItems.length = 8 ∧
+    (degenerateStatementItems.filter (· ∈ activeMathlibDebtItems)).length = 3 ∧
     (degenerateStatementItems.filter (· ∈ activeFrontierResearchItems)).length = 0 ∧
     (degenerateStatementItems.filter (· ∈ unlistedLiveAxiomItems)).length = 5 := by
   decide
 
-example : "gribov_no_global_gauge_axiom" ∈ unlistedLiveAxiomItems := by decide
+example : "gribov_no_global_gauge_axiom" ∉ unlistedLiveAxiomItems := by decide
+example : "transferMatrix_spectral_square_root_exists" ∉ activeMathlibDebtItems := by decide
+example : "FmsMechanismHolds.placeholder" ∉ activeFrontierResearchItems := by decide
+example : "BekensteinVerificationBoundHolds.placeholder" ∉ activeFrontierResearchItems := by decide
 example : "OSHamiltonian_axiom" ∈ unlistedLiveAxiomItems := by decide
 example : "riemann_hypothesis_axiom" ∈ activeFrontierResearchItems := by decide
 example : "MyrheimMeyer2dHolds.placeholder" ∉ activeFrontierResearchItems := by decide
@@ -129,27 +133,6 @@ example :
 end PhysProof.Axioms
 
 namespace PhysProof.Axioms
-assert_no_sorry unlistedLiveAxiomItems
-assert_no_sorry allLiveAxiomItems
-assert_no_sorry unlistedLiveAxiomItems_eq_categories
-assert_no_sorry unlistedLiveAxiomCount_eq
-assert_no_sorry unlistedLiveAxiomItems_category_lengths
-assert_no_sorry unlistedLiveAxiomItems_nodup
-assert_no_sorry activeMathlibDebtItems_nodup
-assert_no_sorry frontierResearchAxiomNames_nodup
-assert_no_sorry activeFrontierResearchItems_length
-assert_no_sorry frontierResearchItems_partition
-assert_no_sorry active_retired_frontier_disjoint
-assert_no_sorry disjoint_unlisted_activeMathlibDebt
-assert_no_sorry disjoint_unlisted_mathlibDebtAll
-assert_no_sorry disjoint_unlisted_frontierResearch
-assert_no_sorry disjoint_unlisted_activeFrontierResearch
-assert_no_sorry disjoint_activeMathlibDebt_frontierResearch
-assert_no_sorry allLiveAxiomCount_eq
-assert_no_sorry allLiveAxiomItems_nodup
-assert_no_sorry degenerateStatementItems_subset_allLive
-assert_no_sorry degenerateStatementItems_stratum_counts
-
 assert_pure_kernel unlistedLiveAxiomItems_eq_categories
 assert_pure_kernel unlistedLiveAxiomCount_eq
 assert_pure_kernel unlistedLiveAxiomItems_category_lengths

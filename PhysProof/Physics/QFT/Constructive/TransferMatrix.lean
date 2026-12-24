@@ -108,13 +108,6 @@ def TransferMatrixSquareRootProperty (L : ℕ) (β : ℝ)
     ∀ (ψ : SpatialLatticeHilbert d L G),
       transferMatrix G d L β μ temporalAction ψ = A (A ψ)
 
-axiom transferMatrix_spectral_square_root_exists
-    (L : ℕ) (β : ℝ) (_hβ : 0 < β) (_hL : 1 ≤ L) (_hd : 2 ≤ d)
-    (μ : MeasureTheory.Measure G)
-    (temporalAction : (Fin ((d - 1) * L ^ (d - 1)) → G) →
-                      (Fin ((d - 1) * L ^ (d - 1)) → G) → ℝ) :
-    TransferMatrixSquareRootProperty d G L β μ temporalAction
-
 theorem transferMatrix_squareRoot_double_application
     (L : ℕ) (β : ℝ)
     (μ : MeasureTheory.Measure G)
@@ -215,61 +208,6 @@ theorem transferMatrix_squareRoot_extract_comp_eq
     transferMatrix G d L β μ temporalAction := by
   funext ψ
   simpa using (transferMatrix_squareRoot_extract_spec d G L β μ temporalAction h ψ).symm
-
-theorem transferMatrix_positive_unconditional (L : ℕ) (β : ℝ) (_hβ : 0 < β)
-    (μ : MeasureTheory.Measure G)
-    (temporalAction : (Fin ((d - 1) * L ^ (d - 1)) → G) →
-                      (Fin ((d - 1) * L ^ (d - 1)) → G) → ℝ) :
-    ∃ (A : SpatialLatticeHilbert d L G → SpatialLatticeHilbert d L G),
-      ∀ (ψ : SpatialLatticeHilbert d L G),
-        transferMatrix G d L β μ temporalAction ψ = A (A ψ) := by
-  by_cases hN : (d - 1) * L ^ (d - 1) = 0
-  ·
-    have hIsEmpty : IsEmpty (Fin ((d - 1) * L ^ (d - 1))) := by
-      rw [hN]; exact Fin.isEmpty
-    have hPi : MeasureTheory.Measure.pi (fun _ : Fin ((d - 1) * L ^ (d - 1)) => μ) =
-        MeasureTheory.Measure.dirac (isEmptyElim) :=
-      MeasureTheory.Measure.pi_of_empty _ _
-    refine ⟨fun ψ U => (Real.exp (-β * temporalAction U U / 2) : ℂ) * ψ U, ?_⟩
-    intro ψ
-    funext U
-    simp only [transferMatrix]
-    rw [hPi]
-    rw [MeasureTheory.integral_dirac']
-    ·
-      have hU : U = isEmptyElim := Subsingleton.elim _ _
-      rw [hU]
-      set S := temporalAction (isEmptyElim : Fin ((d - 1) * L ^ (d - 1)) → G)
-               (isEmptyElim : Fin ((d - 1) * L ^ (d - 1)) → G) with hS_def
-      have hExp : Complex.exp (-(β : ℂ) * ((S : ℝ) : ℂ)) = ((Real.exp (-β * S) : ℝ) : ℂ) := by
-        have h1 : (-(β : ℂ) * ((S : ℝ) : ℂ)) = (((-β * S) : ℝ) : ℂ) := by
-          push_cast; ring
-        rw [h1, ← Complex.ofReal_exp]
-      rw [hExp]
-      rw [← mul_assoc]
-      congr 1
-      rw [show (Real.exp (-β * S) : ℂ) =
-          ((Real.exp (-β * S / 2) : ℝ) : ℂ) * ((Real.exp (-β * S / 2) : ℝ) : ℂ) from by
-        rw [← Complex.ofReal_mul, ← Real.exp_add]
-        congr 1
-        ring_nf]
-    ·
-      have hUnique : Unique (Fin ((d - 1) * L ^ (d - 1)) → G) :=
-        Pi.uniqueOfIsEmpty _
-      have hSub : Subsingleton (Fin ((d - 1) * L ^ (d - 1)) → G) := hUnique.instSubsingleton
-      exact MeasureTheory.StronglyMeasurable.of_subsingleton_dom
-  ·
-    have hd : 2 ≤ d := by
-      by_contra h
-      push_neg at h
-      interval_cases d <;> simp at hN
-    have hL : 1 ≤ L := by
-      by_contra h
-      push_neg at h
-      interval_cases L
-      have hpow : (0 : ℕ) ^ (d - 1) = 0 := Nat.zero_pow (by omega)
-      simp [hpow] at hN
-    exact transferMatrix_spectral_square_root_exists d G L β _hβ hL hd μ temporalAction
 
 noncomputable def partitionFunction (d L Nt : ℕ) (β : ℝ)
     (μ : MeasureTheory.Measure G)
@@ -453,7 +391,6 @@ assert_no_sorry transferMatrix_kernel_mul
 assert_no_sorry transferMatrix_kernel_os_factorization
 assert_no_sorry os_spatial_factor_pos
 assert_no_sorry os_kinetic_kernel_symm
-assert_no_sorry transferMatrix_positive_unconditional
 assert_no_sorry TransferMatrixSquareRootProperty
 assert_no_sorry transferMatrix_squareRoot_double_application
 assert_no_sorry transferMatrix_squareRoot_comp_eq

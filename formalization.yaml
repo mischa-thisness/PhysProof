@@ -145,13 +145,10 @@ status:
     - Classical.choice
     - Quot.sound
     - sorryAx
-    - PhysProof.BekensteinVerificationBoundHolds.placeholder
     - PhysProof.Constructive.ContinuumLimitImpliesPoincareHolds.placeholder
     - PhysProof.Constructive.ItFromBitHandlesContinuousSymmetriesHolds.placeholder
     - PhysProof.Constructive.mathlib_debt_limit_cluster_decomposition
     - PhysProof.Constructive.mathlib_debt_limit_temperedness
-    - PhysProof.Constructive.transferMatrix_spectral_square_root_exists
-    - PhysProof.FmsMechanismHolds.placeholder
     - PhysProof.HolographicEntropy.BoussoBoundHolds.placeholder
     - PhysProof.HolographicEntropy.EntanglementIsGeometryHolds.placeholder
     - PhysProof.HolographicEntropy.HolographicPrincipleHolds.placeholder
@@ -188,8 +185,6 @@ status:
     - PhysProof.Pregeometry.SpinfoamReggeLimitHolds.placeholder
     - PhysProof.Pregeometry.SpontaneousDimensionalReductionHolds.placeholder
     - PhysProof.Pregeometry.VolumeOperatorSelfAdjointHolds.placeholder
-    - PhysProof.Pregeometry.bekenstein_constrains_causet_size
-    - PhysProof.Pregeometry.order_plus_number_eq_geometry
     - PhysProof.PregeometryTarget.BitsToGeometryHolds.placeholder
     - PhysProof.PregeometryTarget.BootstrapHolds.placeholder
     - PhysProof.PregeometryTarget.GeometryToGravityHolds.placeholder
@@ -208,7 +203,6 @@ status:
     - PhysProof.borchers_wightman_hk_net
     - PhysProof.compact_simple_classification
     - PhysProof.constructive_yang_mills_existence_axiom
-    - PhysProof.gribov_no_global_gauge_axiom
     - PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom
     - PhysProof.wightman_forward_tube_analyticity_axiom
     - PhysProof.wightman_reconstruction_antiunitary_axiom
@@ -332,7 +326,7 @@ status:
       file: PhysProof/Validation/Omnibus.lean
       sorry_count: 0
       axioms: [propext, Classical.choice, Quot.sound]
-      note: "PP-0124: omnibus 262"
+      note: "PP-0124: omnibus 264"
     - declaration: PhysProof.stacksFidelity_falsifies_label_means_scope
       file: PhysProof/Validation/StacksLabelFidelityTest.lean
       sorry_count: 0
@@ -567,7 +561,7 @@ fidelity:
   divergences: "Across all graded pillar headline declarations in PhysProof/Validation/HeadlineScopeLedger.lean (and sharded verification roots under PhysProof/Validation/Shards/), every headline is classified into one of the 9 canonical GUT-PCI unification pillars (operator-spectral, quantum-info, qft-gauge-geometry, many-body-condensed, classical-pde, gravity-holography, compute-info-silicon, number-theory-zeta, empirical-epistemic) with honest scope grades (whole, clauses, special_case, conditional_on, toy_model) and exact kernel axiom closures recorded in alignment.statements. Pure-kernel flagship mathematical landmarks are promoted in status.main_results and verified at compile time to depend only on propext, Classical.choice, and Quot.sound. status.axioms includes live project axioms and vendored axioms (0 across all vendored trees, 0 native_decide across the entire corpus); permanent-by-design research frontier sorrys are tracked explicitly in PhysProof/Validation/PermanentSorryRegistry.lean."
 review:
   status: agent-reviewed
-  notes: "Machine-checked on every build by 9 root linters (8 zero-error: vacuousDecl, sorryInDef, barePropField, impossibleInstance, synTaut, checkUnivs, universeBumpWitness, tierZeroHygiene; plus 1 pinned-baseline unusedPhysicsHyp), two-sided project and vendored axiom inventory gates, sorry-def and sorry-thm carrier confinement, PermanentSorryRegistry validation, Omnibus completeness, 0F5X premise-witness probes, and HeadlineScopeLedger negative controls. No human peer review claimed."
+  notes: "Machine-checked on every build by 10 root linters (8 zero-error: vacuousDecl, sorryInDef, barePropField, impossibleInstance, synTaut, checkUnivs, universeBumpWitness, tierZeroHygiene; plus 2 pinned-baseline: unusedPhysicsHyp [4] and unusedPhysicsDataBinder [21]) plus #ratchet_partial_domain_junk (partialDomainJunk, 9th custom @[env_linter], 3,069 pinned) and #ratchet_simp_and_mathlib_instances, two-sided project and vendored axiom inventory gates, sorry-def and sorry-thm carrier confinement, PermanentSorryRegistry validation, Omnibus completeness, 0F5X premise-witness probes, and HeadlineScopeLedger negative controls. No human peer review claimed."
 alignment:
   namespace: PhysProof
   statements:
@@ -601,11 +595,11 @@ alignment:
       module: PhysProof.Analysis.UnboundedOperator.StonesTheorem
       status: whole
       note: PP-0006; operator-spectral
-    - source: Positivity of the lattice gauge theory transfer matrix on L2 of the spatial link variables (Osterwalder and Seiler 1978; the module cites Kogut and Susskind…
-      lean: PhysProof.Constructive.transferMatrix_positive_unconditional
-      module: PhysProof.Physics.QFT.Constructive.TransferMatrix
-      status: toy_model
-      note: "PP-0007; qft-gauge-geometry; bare-function A with T=A∘A; no L2, adjoint or positivity; axioms=PhysProof.Constructive.transferMatrix_spectral_square_root_exists"
+    - source: "Osterwalder and Seiler (1978): positivity and unique bounded L2 square root T = A* A of the finite-lattice SU(N) Wilson temporal transfer matrix for arbitrary N, ds, L."
+      lean: PhysProof.Constructive.temporalTransferMatrix_positive_unconditional
+      module: PhysProof.Physics.QFT.Constructive.WilsonDurhuusFrohlichAreaLaw
+      status: clauses
+      note: "PP-0007; qft-gauge-geometry; finite periodic lattice SU(N) transfer matrix; no continuum"
     - source: "Jost (1957); Streater and Wightman, PCT, Spin and Statistics, and All That, Section 4-3: the CPT theorem for Wightman fields."
       lean: PhysProof.cpt_theorem_unconditional
       module: PhysProof.Physics.QFT.Axioms.CPTTheorem
@@ -1081,4 +1075,129 @@ alignment:
       module: PhysProof.Analysis.SpectralTheory.StrongKadisonKastlerBridge
       status: whole
       note: PP-0224; operator-spectral; Wave3Gates
+    - source: "Osterwalder-Seiler (1978) & Durhuus-Frohlich (1980): finite-box-uniform R x T Wilson loop area law |<W(R,T)>| <= exp(-sigma(beta) R T) for 4D strong-coupling SU(N) YM."
+      lean: PhysProof.WilsonDurhuusFrohlichAreaLaw.wilsonW_durhuusFrohlich_area_law_beta
+      module: PhysProof.Physics.QFT.Constructive.WilsonDurhuusFrohlichAreaLaw
+      status: special_case
+      note: "PP-0254; qft-gauge-geometry; strong coupling 0 < beta <= 1/160 on finite 4D SU(N) torus"
+    - source: "Frohlich-Morchio-Strocchi (1980, 1981): SU(2) gauge-Higgs composite Higgs radial covariance expansion, dressed vector Proca match, and Elitzur <Phi>=0 with positive vector channel."
+      lean: PhysProof.fms_mechanism_statement
+      module: PhysProof.Physics.GUT.SymmetryBreaking
+      status: clauses
+      note: "PP-0255; qft-gauge-geometry; finite-lattice SU(2) FMS radial covariance & London Gibbs"
+    - source: "Gribov (1978) & Singer (1978): no continuous global slice for smooth SU(2) connections on D^3 under boundary-trivial gauge maps descending to S^3, via pi_3(SU(2)) ~= Z."
+      lean: PhysProof.gribov_no_global_gauge
+      module: PhysProof.Geometry.FiberBundle.GaugeTransformation
+      status: special_case
+      note: "PP-0256; qft-gauge-geometry; 3D compactified S^3 = D^3 / dD^3 pointed SU(2) connections"
+    - source: "Hasse (1936), Weil (1949): pure CIC_0 local Euler functional eq, Cassini trace positivity, conformal Gram unitarity iff a^2 < 4p, and 11a1/37a1 Hasse bounds."
+      lean: PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge.frobenius_gram_conformal_unitarity_iff_hasse
+      module: PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge
+      status: whole
+      note: PP-0236; number-theory-zeta
+    - source: "Pure CIC_0 hybrid Acrobot Q4.11 cert: 216-tile Q20 energy pumping, catch-box handoff (41944<44814), 981-leaf Aff4 geometry, ballZ trap, and 1-LSB/u=0 controls."
+      lean: PhysProof.NeuralControl.KernelReplay.AcrobotHybrid4DCert.acrobot_hybrid4d_crown_e4_certificate
+      module: PhysProof.Targets.NeuralControl.KernelReplay.AcrobotHybrid4DCert
+      status: clauses
+      note: "PP-0238; classical-pde; 216-tile energy grid, catch handoff, 981-leaf geometry"
+    - source: "Pure CIC_0 3-qubit Toffoli/phase-flip stabilizer Q4.11 Aff6 cert: full 17,847-leaf partition geometry, ballZ trap, sampled-leaf contraction, and 1-LSB/u=0 controls."
+      lean: PhysProof.NeuralControl.KernelReplay.Toffoli3Q6DCert.toffoli3q6d_crown_e4_certificate
+      module: PhysProof.Targets.NeuralControl.KernelReplay.Toffoli3Q6DCert
+      status: clauses
+      note: "PP-0239; quantum-info; 17,847-leaf Aff6 geometry, ballZ trap & sampled leaves"
+    - source: "Clean-room pure CIC_0 integer Gram matrix PSD (forall m n G v, 0 <= v^T G^T G v), kernel nullspace iff, left-inverse SPD, Bareiss-Sylvester 3x3/4x4 SPD & indefinite negative controls."
+      lean: PhysProof.Analysis.Operator.IntegerGramPSDCert.integer_gram_psd_cic0_certificate
+      module: PhysProof.Analysis.Operator.IntegerGramPSDCert
+      status: whole
+      note: PP-0240; operator-spectral
+    - source: "Shaw et al. (2025), arXiv:2509.22445 Eq. (9) & (76): exact countable sub-probability ELBO = KL(beta || posterior) + bayesCodeLength identity with HasSum posterior = 1."
+      lean: PhysProof.InformationTheory.VariationalMDL.variational_eq_kl_posterior_add_bayes
+      module: PhysProof.Foundations.InformationTheory.VariationalMDLCode
+      status: whole
+      note: PP-0241; compute-info-silicon
+    - source: "Shaw et al. (2025), arXiv:2509.22445 Prop. 3 (repaired): four-level MDL sandwich under PriorDominatedBy and Dirac-bounded ELBO over countable sub-probability TwoPartCode."
+      lean: PhysProof.AlgorithmicInfo.AsymptoticTwoPartMDL.codelength_four_level_sandwich
+      module: PhysProof.Foundations.AlgorithmicInfo.AsymptoticTwoPartMDL
+      status: clauses
+      note: "PP-0242; compute-info-silicon; ELBO-Bayes-Dirac sandwich; assumes PriorDominatedBy"
+    - source: "Shaw et al. (2025), arXiv:2509.22445 Thm. 1 (repaired): self-delimiting (R_t+2)-layer fuel-bounded encoder matching asymptotic finite-domain C_twoPart_T on rational logits."
+      lean: PhysProof.NeuralControl.AsymptoticEncoderMDL.repaired_theorem1_encoder_asymptotic_twoPart
+      module: PhysProof.Targets.NeuralControl.AsymptoticEncoderMDL
+      status: clauses
+      note: "PP-0243; compute-info-silicon; self-delimiting (R_t+2)-layer Code.evaln simulation"
+    - source: "Synthesis of Shaw et al. (2025) Thm. 1 with Kolmogorov uncomputability: idealized asymptotic compiler existence vs non-existence of computable additive-constant Kc finders."
+      lean: PhysProof.Metatheory.AsymptoticMDLCompressionBridge.asymptotic_mdl_compression_dichotomy
+      module: PhysProof.Foundations.Metatheory.AsymptoticMDLCompressionBridge
+      status: clauses
+      note: "PP-0244; empirical-epistemic; fuel-bounded Thm. 1 paired with Kc uncomputability"
+    - source: "Exact beta = ln 2 diagonal MState isomorphism between variational ELBO codelengths and Witten-CLPW generalized entropy S_gen, modular Gibbs posterior, and trace-shift invariance."
+      lean: PhysProof.InformationTheory.VariationalGibbsMDL.finite_diagonal_gibbs_mdl_isomorphism
+      module: PhysProof.Foundations.InformationTheory.VariationalGibbsMDL
+      status: toy_model
+      note: "PP-0245; quantum-info; finite-dim diagonal MState only; no Type II_1/III_1"
+    - source: "Three-channel encoder dissipation floor (overwrite Landauer + Bennett 0-heat contrast, W_2 clock transport, register retention AM-GM floor) and finite thermo-MDL Pareto optimum."
+      lean: PhysProof.InformationThermodynamics.PhysicalDescriptionLength.physical_description_length_synthesis
+      module: PhysProof.Foundations.InformationThermodynamics.PhysicalDescriptionLength
+      status: whole
+      note: PP-0246; compute-info-silicon
+    - source: "Guarded Bayesian redundancy e-variable (E_P0[E_bayes] <= 1), paired with hyper-Bayes expectation, two-part/ELBO domination, Markov control, and dimensional U_Z^-1 boost."
+      lean: PhysProof.Validation.RawData.SaviMdlEProcess.bayesian_redundancy_e_expectation_le_one
+      module: PhysProof.Validation.RawData.SaviMdlEProcess
+      status: clauses
+      note: "PP-0247; empirical-epistemic; single-shot E_P0[E_bayes] <= 1; Ville on DyadicLBInt"
+    - source: "Vertical L6-to-L0 bridge coupling C_twoPart_TR and three-channel encoder dissipation to PhysProofSoC.LandauerTile 64-bit register erasures, toggles, and Reeb-Wolf heat."
+      lean: PhysProof.InformationThermodynamics.PhysicalMDLSiliconBridge.physical_mdl_silicon_vertical_bridge
+      module: PhysProof.Foundations.InformationThermodynamics.PhysicalMDLSiliconBridge
+      status: clauses
+      note: "PP-0248; compute-info-silicon; register-grid Landauer+AM-GM coupled with C_twoPart_TR"
+    - source: "Clean-room CC0-1.0 operator-algebraic transport: additive bijection of extended trace cones on non-unital C*-algebras induces an order isomorphism of closed two-sided *-ideals."
+      lean: PhysProof.Analysis.CStarAlgebra.ExtendedTraceIdealTransport.traceConeEquiv_induces_closedIdeal_orderIso
+      module: PhysProof.Analysis.CStarAlgebra.ExtendedTraceIdealTransport
+      status: whole
+      note: PP-0249; operator-spectral
+    - source: "Clean-room CC0-1.0 Pascal unipotent gauge synthesis over commutative rings with strong rank condition: group law, det=1, companion conjugation, Taylor shift, and rank <= 1 defect."
+      lean: PhysProof.Analysis.Matrix.CompanionExponentialGauge.companion_exponential_gauge_synthesis
+      module: PhysProof.Analysis.Matrix.CompanionExponentialGauge
+      status: whole
+      note: PP-0250; operator-spectral
+    - source: "Tier-0 pure CIC_0 (0 axioms, 0 quots, 0 opaques) integer Pascal gauge certificate: unit diagonal, universal companion intertwining with row-m defect, and exact 3x3 z=2 Jordan witness."
+      lean: PhysProof.Analysis.Matrix.CompanionExponentialGaugeCert.companion_exponential_gauge_cic0_certificate
+      module: PhysProof.Analysis.Matrix.CompanionExponentialGaugeCert
+      status: whole
+      note: PP-0251; operator-spectral
+    - source: "Pusey-Barrett-Rudolph (2012, arXiv:1111.3328): preparation-independent ontological models of distinct finite-dimensional pure states have mutually singular ontic measures."
+      lean: PhysProof.PBR.pbr_theorem
+      module: PhysProof.Physics.Quantum.PBRTheorem
+      status: clauses
+      note: "PP-0252; quantum-info; exact zero-noise no-go; robust Eq. (7) not included"
+    - source: "Cubitt, Perez-Garcia, Wolf, arXiv:1502.04573, remark on periodic boundaries after Corollary 7 (growing local dimension): gapped or gapless is undecidable for rational, frustration-free interactions."
+      lean: PhysProof.gapped_or_gapless_undecidable
+      module: PhysProof.Targets.SpectralGapUndecidability
+      status: clauses
+      note: "PP-0253; operator-spectral; periodic grid, growing dimension, norm <= 3, gap >= 1/2"
+    - source: "Tier-0 pure CIC_0 (0 axioms, 0 quots, 0 opaques) Q20 Picard-Taylor inter-sample ODE remainder algebra over ZOH step h = 1/16 and two-regime ModelPlex runtime Simplex target-ball switching invariants."
+      lean: PhysProof.Foundations.NeuralControl.SimplexEnvelope0.simplex_envelope0_headline_bundle
+      module: PhysProof.Foundations.NeuralControl.SimplexEnvelope0
+      status: clauses
+      note: "PP-0260; classical-pde; Q20 Picard-Taylor margin & abstract Simplex guard only"
+    - source: "Peres (1990) & Mermin (1990): explicit 3x3 two-qubit Pauli array gives state-independent witness 6*I across every trace-1 state while probabilistic NCHV <= 4."
+      lean: PhysProof.Quantum.Contextuality.PeresMermin.quantum_beats_probabilistic_nchv
+      module: PhysProof.Physics.Quantum.Contextuality.PeresMerminMagicSquare
+      status: whole
+      note: PP-0261; quantum-info
+    - source: "Howard & Campbell (2017, arXiv:1609.07488): exact strong-duality Robustness of Magic RoM(|CS>) = 11/5 over all 60 pure 2-qubit stabilizer projectors (dual + primal)."
+      lean: PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoCS_rom_exact_eleven_fifths
+      module: PhysProof.Physics.Quantum.Contextuality.StabilizerPolytopeFarkas
+      status: clauses
+      note: "PP-0262; quantum-info; exact RoM(|CS>) = 11/5 over 60 pure 2q stabilizers"
+    - source: "Gross (2006) & Veitch et al. (2012): single-qutrit (d=3) pure-state iff discrete Hudson theorem — W(|psi><psi|) >= 0 on (Z/3Z)^2 iff stabilizer."
+      lean: PhysProof.Quantum.Contextuality.StabilizerPolytope.gross_discrete_hudson_qutrit_iff
+      module: PhysProof.Physics.Quantum.Contextuality.StabilizerPolytopeFarkas
+      status: clauses
+      note: "PP-0263; quantum-info; single-qutrit (d=3) pure-state iff discrete Hudson"
+    - source: "Tier-0 pure CIC_0 (0 axioms, 0 quots, 0 opaques) 1-qubit integer-scaled Farkas separation for truncated |T> (577/1000), |H> (707/1000), and |0> control."
+      lean: PhysProof.Quantum.Contextuality.FarkasMagicCert.farkas_magic_cic0_certificate
+      module: PhysProof.Physics.Quantum.Contextuality.FarkasMagicCert
+      status: clauses
+      note: "PP-0264; quantum-info; pure CIC_0 1q rational Farkas on truncated |T>, |H> & |0>"
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), and vendored openai/math OAIMath unification cones (8,185 files across 41 cones, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."

@@ -127,7 +127,6 @@ def activeMathlibDebtItems : List String :=
     "borchers_wightman_hk_net",
     "borchers_wightman_hk_gap_transfer",
     "os_reconstruction_with_mass_gap_and_nontriviality_axiom",
-    "transferMatrix_spectral_square_root_exists",
     "constructive_yang_mills_existence_axiom",
     "LieAlgValued1FormIsSmooth.placeholder",
     "LieAlgValued2FormIsSmooth.placeholder"
@@ -168,7 +167,8 @@ def retiredMathlibDebtItems : List String :=
     "cubitt_perez_wolf_encoding",
     "cubitt_perez_wolf_encoding_computable",
     "cubitt_perez_wolf_encoding_halting",
-    "uniq_through_adapter"
+    "uniq_through_adapter",
+    "transferMatrix_spectral_square_root_exists"
   ]
 
 def activeMathlibDebtCount : Nat := activeMathlibDebtItems.length
@@ -186,8 +186,7 @@ def lieGutUnlistedAxioms : List String :=
   ]
 
 def gaugePrivateUnlistedAxioms : List String :=
-  [ "gribov_no_global_gauge_axiom"
-  ]
+  []
 
 def metatheoryUnlistedAxioms : List String :=
   [ "typeCheck_sound",
@@ -196,9 +195,7 @@ def metatheoryUnlistedAxioms : List String :=
   ]
 
 def foundationsUnlistedAxioms : List String :=
-  [ "order_plus_number_eq_geometry",
-    "bekenstein_constrains_causet_size"
-  ]
+  []
 
 def unlistedLiveAxiomItems : List String :=
   [
@@ -206,12 +203,9 @@ def unlistedLiveAxiomItems : List String :=
     "mathlib_debt_limit_cluster_decomposition",
     "mathlib_debt_limit_temperedness",
     "compact_simple_classification",
-    "gribov_no_global_gauge_axiom",
     "typeCheck_sound",
     "correspondence_falsifier_specified_to_H1",
-    "correspondence_falsifier_axiom_discharged_to_H2",
-    "order_plus_number_eq_geometry",
-    "bekenstein_constrains_causet_size"
+    "correspondence_falsifier_axiom_discharged_to_H2"
   ]
 
 def unlistedLiveAxiomCount : Nat := unlistedLiveAxiomItems.length
@@ -229,7 +223,9 @@ def retiredFrontierResearchItems : List String :=
     "SprinklingExpectedCountHolds.placeholder",
     "MyrheimMeyerDimensionHolds.placeholder",
     "CasiniBoundHolds.placeholder",
-    "ConstructorRetainsAbility.placeholder" ]
+    "ConstructorRetainsAbility.placeholder",
+    "FmsMechanismHolds.placeholder",
+    "BekensteinVerificationBoundHolds.placeholder" ]
 
 def activeFrontierResearchItems : List String :=
   frontierResearchItems.filter (fun name => !retiredFrontierResearchItems.contains name)

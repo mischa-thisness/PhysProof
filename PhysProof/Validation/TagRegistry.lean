@@ -94,9 +94,9 @@ add_to_phys_tier kernel_pure "operator-spectral" PhysProof.stones_theorem_uncond
 add_to_lit_ref WIKIDATA "Q7618991" "Stone's theorem" PhysProof.stones_theorem_unconditional
 add_to_lit_ref RS "I VIII.7-8" "generator bijection" PhysProof.stones_theorem_unconditional
 
-add_to_phys_tag "PP-0007" "transfer matrix" PhysProof.Constructive.transferMatrix_positive_unconditional
-add_to_phys_tier frontier "qft-gauge-geometry" PhysProof.Constructive.transferMatrix_positive_unconditional
-add_to_lit_ref OS "OS 1978" "lattice transfer" PhysProof.Constructive.transferMatrix_positive_unconditional
+add_to_phys_tag "PP-0007" "transfer matrix" PhysProof.Constructive.temporalTransferMatrix_positive_unconditional
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.Constructive.temporalTransferMatrix_positive_unconditional
+add_to_lit_ref OS "OS 1978" "lattice transfer" PhysProof.Constructive.temporalTransferMatrix_positive_unconditional
 
 add_to_phys_tag "PP-0008" "CPT theorem" PhysProof.cpt_theorem_unconditional
 add_to_phys_tier frontier "qft-gauge-geometry" PhysProof.cpt_theorem_unconditional
@@ -700,6 +700,20 @@ add_to_phys_tag "PP-0253" "Spectral Gap Undecidable" PhysProof.gapped_or_gapless
 add_to_phys_tier kernel_pure "operator-spectral" PhysProof.gapped_or_gapless_undecidable
 add_to_lit_ref ARXIV "1502.04573" "Cor. 7 remark (periodic)" PhysProof.gapped_or_gapless_undecidable
 
+add_to_phys_tag "PP-0254" "Durhuus-Frohlich Area" PhysProof.WilsonDurhuusFrohlichAreaLaw.wilsonW_durhuusFrohlich_area_law_beta
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.WilsonDurhuusFrohlichAreaLaw.wilsonW_durhuusFrohlich_area_law_beta
+add_to_lit_ref DOI "10.1016/0003-4916(78)90039-8" "OS 1978 strong coupling" PhysProof.WilsonDurhuusFrohlichAreaLaw.wilsonW_durhuusFrohlich_area_law_beta
+add_to_lit_ref DOI "10.1007/BF01222514" "Durhuus-Frohlich 1980" PhysProof.WilsonDurhuusFrohlichAreaLaw.wilsonW_durhuusFrohlich_area_law_beta
+
+add_to_phys_tag "PP-0255" "FMS Composite Higgs" PhysProof.fms_mechanism_statement
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.fms_mechanism_statement
+add_to_lit_ref DOI "10.1016/0550-3213(81)90448-X" "FMS 1981 Nucl. Phys. B" PhysProof.fms_mechanism_statement
+
+add_to_phys_tag "PP-0256" "3D Singer-Gribov Slice" PhysProof.gribov_no_global_gauge
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.gribov_no_global_gauge
+add_to_lit_ref DOI "10.1007/BF01609471" "Singer 1978 CMP" PhysProof.gribov_no_global_gauge
+add_to_lit_ref DOI "10.1016/0550-3213(78)90175-X" "Gribov 1978 NPB" PhysProof.gribov_no_global_gauge
+
 add_to_phys_tag "PP-0260" "Simplex ODE Envelope" PhysProof.Foundations.NeuralControl.SimplexEnvelope0.simplex_envelope0_headline_bundle
 add_to_phys_tier zero_axiom "classical-pde" PhysProof.Foundations.NeuralControl.SimplexEnvelope0.simplex_envelope0_headline_bundle
 add_to_phys_tier zero_axiom "classical-pde" PhysProof.Foundations.NeuralControl.SimplexEnvelope0.epsOdeMarginNat_mul_ge
@@ -707,6 +721,27 @@ add_to_phys_tier zero_axiom "classical-pde" PhysProof.Foundations.NeuralControl.
 add_to_phys_tier zero_axiom "classical-pde" PhysProof.Foundations.NeuralControl.SimplexEnvelope0.picard_taylor_intersample_tube_sound
 add_to_phys_tier zero_axiom "classical-pde" PhysProof.Foundations.NeuralControl.SimplexEnvelope0.simplex_single_step_contraction_universal
 add_to_phys_tier zero_axiom "classical-pde" PhysProof.Foundations.NeuralControl.SimplexEnvelope0.simplex_multistep_target_ball_invariance
+
+add_to_phys_tag "PP-0261" "Peres-Mermin Square" PhysProof.Quantum.Contextuality.PeresMermin.quantum_beats_probabilistic_nchv
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.Quantum.Contextuality.PeresMermin.quantum_beats_probabilistic_nchv
+add_to_lit_ref DOI "10.1016/0375-9601(90)90172-K" "Peres 1990 square" PhysProof.Quantum.Contextuality.PeresMermin.quantum_beats_probabilistic_nchv
+add_to_lit_ref DOI "10.1103/PhysRevLett.65.3373" "Mermin 1990 form" PhysProof.Quantum.Contextuality.PeresMermin.quantum_beats_probabilistic_nchv
+add_to_lit_ref DOI "10.1038/nature08172" "Kirchmair 2009 ions" PhysProof.Quantum.Contextuality.PeresMermin.quantum_beats_probabilistic_nchv
+
+add_to_phys_tag "PP-0262" "Exact RoM(|CS>)=11/5" PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoCS_rom_exact_eleven_fifths
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoCS_rom_exact_eleven_fifths
+add_to_lit_ref ARXIV "1609.07488" "Howard-Campbell RoM" PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoCS_rom_exact_eleven_fifths
+
+add_to_phys_tag "PP-0263" "Qutrit Gross Hudson iff" PhysProof.Quantum.Contextuality.StabilizerPolytope.gross_discrete_hudson_qutrit_iff
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.Quantum.Contextuality.StabilizerPolytope.gross_discrete_hudson_qutrit_iff
+add_to_lit_ref ARXIV "quant-ph/0602001" "Gross 2006 d=3 Hudson" PhysProof.Quantum.Contextuality.StabilizerPolytope.gross_discrete_hudson_qutrit_iff
+add_to_lit_ref ARXIV "1201.1256" "Veitch Wigner negativity" PhysProof.Quantum.Contextuality.StabilizerPolytope.gross_discrete_hudson_qutrit_iff
+
+add_to_phys_tag "PP-0264" "Farkas Magic CIC_0" PhysProof.Quantum.Contextuality.FarkasMagicCert.farkas_magic_cic0_certificate
+add_to_phys_tier zero_axiom "quantum-info" PhysProof.Quantum.Contextuality.FarkasMagicCert.farkas_magic_cic0_certificate
+add_to_phys_tier zero_axiom "quantum-info" PhysProof.Quantum.Contextuality.FarkasMagicCert.farkas_convex_hull_impossibility_cic0
+add_to_phys_tier zero_axiom "quantum-info" PhysProof.Quantum.Contextuality.FarkasMagicCert.twoQubit_cs_outside_any_bound3_polytope_cic0
+add_to_phys_tier zero_axiom "quantum-info" PhysProof.Quantum.Contextuality.FarkasMagicCert.peres_mermin_no_nchv_cic0
 
 def zUnitsBundle : PhysProof.LocallyTrivialPrincipalBundle ℤˣ ℤˣ Unit Unit :=
   (PhysProof.probeUnitTrivialization (G := ℤˣ)).toLocallyTrivial
@@ -1022,8 +1057,10 @@ private lemma integral_coordinateDeriv_eq_zero (μ : Fin 4) (f : PhysProof.Schwa
     change FourierTransform.fourierInv
       (PhysProof.toComplexSchwartz (LineDeriv.lineDerivOp
         (EuclideanSpace.single μ (1 : ℝ)) f)) 0 = 0
+    have hg' : (fun x : EuclideanSpace ℝ (Fin 4) => x.ofLp μ).HasTemperateGrowth := by
+      simpa using hg
     rw [PhysProof.PauliJordan.toComplex_lineDeriv, SchwartzMap.fourierInv_lineDerivOp_eq]
-    simp [SchwartzMap.smulLeftCLM_apply_apply hg]
+    simp [SchwartzMap.smulLeftCLM_apply_apply hg']
   rw [fourierInv_toComplex_zero] at h0
   exact Complex.ofReal_eq_zero.mp h0
 
@@ -1598,7 +1635,7 @@ assert_premises_not_refutable PhysProof.yang_mills_3d_mass_gap_unconditional
 assert_premises_not_refutable PhysProof.Constructive.yang_mills_continuum_limit_unconditional
 assert_premises_not_refutable PhysProof.OS_reconstruction_unconditional
 assert_premises_not_refutable PhysProof.stones_theorem_unconditional
-assert_premises_not_refutable PhysProof.Constructive.transferMatrix_positive_unconditional
+assert_premises_not_refutable PhysProof.Constructive.temporalTransferMatrix_positive_unconditional
 assert_premises_not_refutable PhysProof.cpt_theorem_unconditional
 assert_premises_not_refutable PhysProof.anomaly_cancels_su5
 assert_premises_not_refutable PhysProof.gravitational_anomaly_cancels
@@ -1856,6 +1893,24 @@ register_nontrivial_witness
   PhysProof.TagRegistry.ketPlus_amplitudes_ne_zero
   "qubit superposition |+> with both amplitudes 1/sqrt 2 != 0"
 
+theorem pmDichotomicWitness :
+    PhysProof.Quantum.Contextuality.PeresMermin.IsDichotomic (fun _ _ => 1) :=
+  fun _ _ => Or.inl rfl
+
+assert_pure_kernel pmDichotomicWitness
+
+register_nontrivial_witness
+  PhysProof.Quantum.Contextuality.PeresMermin.IsDichotomic
+  PhysProof.TagRegistry.pmDichotomicWitness
+  PhysProof.Quantum.Contextuality.PeresMermin.classical_five_contexts_satisfiable
+  "concrete +-1 NCHV assignment scoring 4 across five Peres-Mermin contexts"
+
+register_nontrivial_witness
+  PhysProof.Quantum.Contextuality.PeresMermin.Op2
+  PhysProof.Quantum.Contextuality.PeresMermin.maximallyMixed2
+  PhysProof.Quantum.Contextuality.PeresMermin.maximallyMixed2_witness_eq_six
+  "two-qubit maximally mixed density operator I/4 with witness expectation 6"
+
 assert_premises_not_refutable PhysProof.InformationTheory.VariationalMDL.variational_eq_kl_posterior_add_bayes
 assert_premises_not_refutable PhysProof.AlgorithmicInfo.AsymptoticTwoPartMDL.codelength_four_level_sandwich
 assert_premises_not_refutable PhysProof.NeuralControl.AsymptoticEncoderMDL.repaired_theorem1_encoder_asymptotic_twoPart
@@ -1867,6 +1922,43 @@ assert_premises_not_refutable PhysProof.InformationThermodynamics.PhysicalMDLSil
 assert_premises_not_refutable PhysProof.Analysis.CStarAlgebra.ExtendedTraceIdealTransport.traceConeEquiv_induces_closedIdeal_orderIso
 assert_premises_not_refutable PhysProof.Analysis.Matrix.CompanionExponentialGauge.companion_exponential_gauge_synthesis
 assert_premises_not_refutable PhysProof.Analysis.Matrix.CompanionExponentialGaugeCert.companion_exponential_gauge_cic0_certificate
+def latticeSite4Witness : PhysProof.LatticeRectangle.Site 4 2 := fun _ => 0
+
+theorem latticeSite4Witness_nontrivial :
+    latticeSite4Witness ≠ (fun _ => (1 : ZMod 2)) := by
+  intro h
+  have h0 := congrFun h 0
+  exact (by decide : (0 : ZMod 2) ≠ 1) h0
+
+assert_pure_kernel latticeSite4Witness
+assert_pure_kernel latticeSite4Witness_nontrivial
+
+register_nontrivial_witness
+  PhysProof.LatticeRectangle.Site
+  PhysProof.TagRegistry.latticeSite4Witness
+  PhysProof.TagRegistry.latticeSite4Witness_nontrivial
+  "origin site on the 4D periodic torus (ZMod 2)^4 distinct from the unit-shifted site"
+
+theorem gribovAdmissibleTopology_c0_nontrivial :
+    ∃ g₁ : PhysProof.PointedSU2GaugeGroup3, PhysProof.su2Winding g₁ ≠ 1 :=
+  let ⟨g₁, _, hne, _⟩ := PhysProof.gribov_affine_interpolation_witness
+  ⟨g₁, hne⟩
+
+assert_pure_kernel gribovAdmissibleTopology_c0_nontrivial
+
+register_nontrivial_witness
+  PhysProof.GribovAdmissibleTopology
+  PhysProof.gribovAdmissibleTopology_c0
+  PhysProof.TagRegistry.gribovAdmissibleTopology_c0_nontrivial
+  "c0ConnectionTopology is connected, <= itself, and hosts nontrivial winding-1 SU(2) gauge maps"
+
 assert_premises_not_refutable PhysProof.PBR.pbr_theorem
+assert_premises_not_refutable PhysProof.Quantum.Contextuality.PeresMermin.quantum_beats_probabilistic_nchv
+assert_premises_not_refutable PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoCS_rom_exact_eleven_fifths
+assert_premises_not_refutable PhysProof.Quantum.Contextuality.StabilizerPolytope.gross_discrete_hudson_qutrit_iff
+assert_premises_not_refutable PhysProof.Quantum.Contextuality.FarkasMagicCert.farkas_magic_cic0_certificate
+assert_premises_not_refutable PhysProof.WilsonDurhuusFrohlichAreaLaw.wilsonW_durhuusFrohlich_area_law_beta
+assert_premises_not_refutable PhysProof.fms_mechanism_statement
+assert_premises_not_refutable PhysProof.gribov_no_global_gauge
 
 end PhysProof.TagRegistry

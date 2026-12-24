@@ -257,7 +257,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene in PhysProof
 
 /--
-error: -- Found 4 errors in 70223 declarations (plus 59149 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 4 errors in 70572 declarations (plus 59491 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -278,7 +278,7 @@ This linter can be disabled with `@[nolint unusedPhysicsHyp]`. -/
 #lint only unusedPhysicsHyp in PhysProof
 
 /--
-error: -- Found 21 errors in 70223 declarations (plus 59149 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 21 errors in 70572 declarations (plus 59491 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsDataBinder` linter reports:
 UNUSED EXPLICIT DATA/TYPE BINDERS FOUND. Bind physical objects genuinely into the specification or remove the vacuous parameter.
@@ -390,7 +390,7 @@ info: partialDomainJunk: total=3069 noTP=2582 Nat.sub=232 div=1703 inv=358 Real.
 #ratchet_partial_domain_junk "pins/partial_domain_junk.txt"
 
 /--
-info: simp_and_instances: userSimpAll=3912 userSimpNoTP=1380 simpAll=6014 scopedSimp=0 mathlibInstAll=602 mathlibInstNoTP=368 scopedInst=65
+info: simp_and_instances: userSimpAll=3912 userSimpNoTP=1380 simpAll=6012 scopedSimp=14 mathlibInstAll=602 mathlibInstNoTP=368 scopedInst=65
 -/
 #guard_msgs (whitespace := lax) in
 #ratchet_simp_and_mathlib_instances
@@ -506,7 +506,7 @@ PhysProof.horizontalLift_exists_unconditional: unused hp₀
 PhysProof.hydrogen_hamiltonian_selfadjoint_unconditional: unused _e_sq, _he
 PhysProof.latticeGapSurvivesContinuumLimit_unconditional: unused _G
 PhysProof.neural_extends_bf_gap_detection_unconditional: unused _hn, _hR
-13 of 79 _unconditional theorems flagged
+13 of 80 _unconditional theorems flagged
 -/
 #guard_msgs (whitespace := lax) in
 #probe_unconditional
@@ -1408,10 +1408,71 @@ assert_zero_axioms PhysProof.Foundations.NeuralControl.SimplexEnvelope0.quadroto
 assert_zero_axioms PhysProof.Foundations.NeuralControl.SimplexEnvelope0.quadrotorWitnessVSeq_nonneg
 assert_zero_axioms PhysProof.Foundations.NeuralControl.SimplexEnvelope0.simplex_multistep_premises_satisfiable_quadrotor6d
 assert_zero_axioms PhysProof.Foundations.NeuralControl.SimplexEnvelope0.simplex_envelope0_headline_bundle
+assert_axiom_retired "PhysProof.Pregeometry.order_plus_number_eq_geometry"
+assert_axiom_retired "PhysProof.Pregeometry.bekenstein_constrains_causet_size"
+assert_pure_kernel PhysProof.Pregeometry.volume_alexandrovDiamond2D
+assert_pure_kernel PhysProof.Pregeometry.order_plus_number_eq_geometry
+assert_pure_kernel PhysProof.Pregeometry.lorentzBoost2D_preserves_order_and_volume
+assert_pure_kernel PhysProof.Pregeometry.conformalDilation2D_preserves_order_violates_volume_and_metric
+assert_pure_kernel PhysProof.Pregeometry.reflection2D_preserves_diamond_volume_violates_order_and_metric
+assert_pure_kernel PhysProof.Pregeometry.bipartitePartialOrder_injective
+assert_pure_kernel PhysProof.Pregeometry.bekenstein_constrains_causet_size
+assert_pure_kernel PhysProof.Pregeometry.bekenstein_allows_parametric_bipartite_causet
+assert_pure_kernel PhysProof.Pregeometry.bekenstein_forbids_unbounded_bipartite_causet
+assert_pure_kernel PhysProof.Pregeometry.BipartiteCount.bipartite_causet_family_injective
+assert_pure_kernel PhysProof.InformationThermodynamics.LandauerErasureCert.pigeonhole_nat
+assert_pure_kernel PhysProof.InformationThermodynamics.LandauerErasureCert.landauer_fiber_bath_bound
+assert_pure_kernel PhysProof.InformationThermodynamics.LandauerErasureCert.cert_landauer_1bit_reset_refutes_bath1
+assert_pure_kernel PhysProof.InformationThermodynamics.LandauerErasureCert.cert_landauer_2bit_nand_refutes_bath2
+assert_pure_kernel PhysProof.InformationThermodynamics.LandauerErasureCert.cert_landauer_3bit_majority_refutes_bath3
+assert_pure_kernel PhysProof.InformationThermodynamics.LandauerErasureCert.cert_landauer_4bit_clear_refutes_bath15
+assert_pure_kernel PhysProof.InformationThermodynamics.LandauerErasureCert.control_reversible_not_gate_admits_bath1
+assert_pure_kernel PhysProof.InformationThermodynamics.LandauerErasureCert.control_landauer_2bit_nand_admits_bath3
+assert_zero_axioms PhysProof.Cognition.Architecture.isHub_iff_relaysThrough
+assert_pure_kernel PhysProof.Validation.TheoPhysEvalClaude.Quivers.p7f_dual
+assert_pure_kernel PhysProof.Quantum.Contextuality.PeresMermin.quantum_beats_probabilistic_nchv
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoCS_rom_exact_eleven_fifths
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.gross_discrete_hudson_qutrit_converse
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.gross_discrete_hudson_qutrit_iff
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.gross_discrete_hudson_qutrit_negativity_iff
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.gross_discrete_hudson_qutrit_pure_density_iff
+assert_zero_axioms PhysProof.Quantum.Contextuality.FarkasMagicCert.farkas_convex_hull_impossibility_cic0
+assert_zero_axioms PhysProof.Quantum.Contextuality.FarkasMagicCert.farkas_magic_cic0_certificate
+
+assert_axiom_retired "PhysProof.Constructive.transferMatrix_spectral_square_root_exists"
+assert_axiom_retired "PhysProof.FmsMechanismHolds.placeholder"
+assert_axiom_retired "PhysProof.BekensteinVerificationBoundHolds.placeholder"
+assert_axiom_retired "PhysProof.gribov_no_global_gauge_axiom"
+assert_pure_kernel PhysProof.Constructive.transferMatrix_positive_unconditional
+assert_pure_kernel PhysProof.Constructive.temporalTransferMatrix_positive_unconditional
+assert_pure_kernel PhysProof.WilsonDurhuusFrohlichAreaLaw.abs_wilsonW_durhuusFrohlich_geometric
+assert_pure_kernel PhysProof.WilsonDurhuusFrohlichAreaLaw.strongCouplingStringTension_pos
+assert_pure_kernel PhysProof.WilsonDurhuusFrohlichAreaLaw.wilsonW_durhuusFrohlich_area_law_beta
+assert_pure_kernel PhysProof.WilsonDurhuusFrohlichAreaLaw.wilsonW_durhuusFrohlich_area_law_uniform
+assert_pure_kernel PhysProof.WilsonDurhuusFrohlichAreaLaw.wilsonW_even_torus_two_sided_area_law
+assert_pure_kernel PhysProof.WilsonDurhuusFrohlichAreaLaw.durhuusFrohlich_and_decayRate_four_log_two
+assert_pure_kernel PhysProof.WilsonDurhuusFrohlichAreaLaw.wilsonW_N_one_violates_area_law
+assert_pure_kernel PhysProof.WilsonDurhuusFrohlichAreaLaw.wilsonW_area_law_nonvacuous_witness
+assert_pure_kernel PhysProof.FmsMechanismHolds
+assert_pure_kernel PhysProof.FmsMechanismHolds.placeholder
+assert_pure_kernel PhysProof.fms_mechanism_statement
+assert_pure_kernel PhysProof.fms_countercontrols_nonvacuous
+assert_pure_kernel PhysProof.BekensteinVerificationBoundHolds
+assert_pure_kernel PhysProof.BekensteinVerificationBoundHolds.placeholder
+assert_pure_kernel PhysProof.gribovAdmissibleTopology_c0
+assert_pure_kernel PhysProof.gribovAdmissibleTopology_inhabited
+assert_pure_kernel PhysProof.pointedGaugeAct_free
+assert_pure_kernel PhysProof.gribov_no_global_gauge
+assert_pure_kernel PhysProof.gribov_affine_interpolation_witness
+assert_pure_kernel PhysProof.abelian_circle_pi_three_trivial
+assert_pure_kernel PhysProof.legacy_connectionForm_subsingleton
+assert_pure_kernel PhysProof.smoothSU2Connection3_nontrivial
+assert_pure_kernel PhysProof.gribov_connectedness_is_necessary
+assert_pure_kernel PhysProof.gribov_c0_upper_bound_is_necessary
 
 /--
 info: PhysProof.Quantum.PhotonNumber.entropy_photon_number_inequality: premises not cheaply refutable; witnessed 0/3 (unwitnessed: OAI.EntropyPhotonNumber.State, OAI.EntropyPhotonNumber.FiniteEnergy, OAI.EntropyPhotonNumber.IsBeamSplitterOutput)
-84 headlines probed: 0 refutable, 0 bumped-universe, 50/53 project premise heads witnessed
+91 headlines probed: 0 refutable, 0 bumped-universe, 54/57 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises

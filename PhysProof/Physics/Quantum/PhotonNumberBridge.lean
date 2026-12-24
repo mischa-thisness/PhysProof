@@ -1,8 +1,7 @@
-import Mathlib.Util.AssertNoSorry
 import OAI.InformationTheory.PhotonNumber.Inequality
 import PhysProof.Util.AssertPureKernel
 
-/-! Bosonic Entropy-Photon-Number Inequality Bridge — Exact beam-splitter EPNI for finite-energy n-mode bosonic states. -/
+/-! Bosonic EPNI Bridge — Exact beam-splitter EPNI for finite-energy n-mode bosonic states. -/
 
 namespace PhysProof.Quantum.PhotonNumber
 
@@ -25,9 +24,7 @@ theorem epni_entropy_closed {n : ℕ} (hn : 1 ≤ n) {η : ℝ} (hη : η ∈ Se
       entropy (beamOutput η hη ρ σ) / n :=
   OAI.EntropyPhotonNumber.epni_entropy_closed hn hη hρ hσ
 
-assert_no_sorry entropy_photon_number_inequality
 assert_pure_kernel entropy_photon_number_inequality
-assert_no_sorry epni_entropy_closed
 assert_pure_kernel epni_entropy_closed
 
 end
