@@ -102,10 +102,10 @@ abstract: >-
   closures in Rust nanoda_lib 0.4.33, con-ron, and con-leche. Original PhysProof
   modules are dedicated to the public domain under CC0-1.0; isolated third-party
   and vendored Apache-2.0 material is itemized in NOTICE.md and
-  LICENSES/third-party-manifest.json. Built collaboratively by M-Gemini (Mischa
-  directing architecture, epistemic firewalls, and physical grounding, with Gemini
-  via Google Antigravity strictly outside every formal verification TCB;
-  review.status: agent-reviewed).
+  LICENSES/third-party-manifest.json. Mischa directs the architecture,
+  epistemic firewalls and physical grounding. Gemini (via Google Antigravity) and
+  Claude (via Claude Code) draft code, proofs and documents, strictly outside every
+  formal verification TCB (review.status: agent-reviewed).
 references:
   - type: software
     title: "PhysProof System: Zero-Mathlib Lean 4 RISC-V ISA, Stage-3 Microkernel, Pure-CIC0 CMOS & Proof-to-Transistor Silicon, and Bare-Metal Enclave Stack"

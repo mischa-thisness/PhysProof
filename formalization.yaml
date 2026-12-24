@@ -68,7 +68,7 @@ sources:
     type: article
     relationship: formalizes
     note: State and quantum Boltzmann entropy periodicity on commensurable finite spectra.
-  - title: "Lean4Lean: Towards a Verified Typechecker for Lean, in Lean"
+  - title: "Lean4Lean: Verifying a Typechecker for Lean, in Lean"
     authors: [Mario Carneiro]
     id: "arXiv:2403.14064"
     type: article
