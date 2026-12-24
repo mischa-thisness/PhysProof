@@ -1,0 +1,226 @@
+{
+  "prose": [
+    "README.md",
+    "AGENTS.md",
+    "TRUST.md",
+    "llms.txt",
+    "CITATION.cff",
+    "NOTICE.md",
+    "SECURITY.md",
+    "CONTRIBUTING.md",
+    "docs/GUIDE.md",
+    "docs/ATLAS.md",
+    "docs/REFUTE.md"
+  ],
+  "facts": [
+    {
+      "name": "project_lean_files",
+      "command": "git ls-files '*.lean' | grep -vc '^vendor/'",
+      "patterns": [
+        "\\b(\\d,\\d{3}) (?:Lean files of its own|project\\b)",
+        "`(\\d,\\d{3})` (?:project|Project)",
+        "<code>(\\d,\\d{3})</code> Project"
+      ]
+    },
+    {
+      "name": "vendored_lean_files",
+      "command": "git ls-files 'vendor/*.lean' | wc -l",
+      "patterns": [
+        "\\b(9,\\d{3}) vendored",
+        "`(9,\\d{3})` vendored"
+      ]
+    },
+    {
+      "name": "lean_files",
+      "command": "git ls-files '*.lean' | wc -l",
+      "patterns": [
+        "`(1\\d,\\d{3})` total",
+        "all (1\\d,\\d{3}) files",
+        "across (1\\d,\\d{3}) files",
+        "entire (1\\d,\\d{3})-file"
+      ]
+    },
+    {
+      "name": "headlines_whole",
+      "command": "grep -cE '^ +status: whole$' formalization.yaml",
+      "patterns": [
+        "\\| `whole` \\| (\\d+) \\|",
+        "`whole=(\\d+)`",
+        "\\*\\*`whole` \\(`(\\d+)` headlines?\\)"
+      ]
+    },
+    {
+      "name": "headlines_clauses",
+      "command": "grep -cE '^ +status: clauses$' formalization.yaml",
+      "patterns": [
+        "\\| `clauses` \\| (\\d+) \\|",
+        "`clauses=(\\d+)`",
+        "\\*\\*`clauses` \\(`(\\d+)` headlines?\\)"
+      ]
+    },
+    {
+      "name": "headlines_special_case",
+      "command": "grep -cE '^ +status: special_case$' formalization.yaml",
+      "patterns": [
+        "\\| `special_case` \\| (\\d+) \\|",
+        "`special_case=(\\d+)`",
+        "\\*\\*`special_case` \\(`(\\d+)` headlines?\\)"
+      ]
+    },
+    {
+      "name": "headlines_conditional_on",
+      "command": "grep -cE '^ +status: conditional_on$' formalization.yaml",
+      "patterns": [
+        "\\| `conditional_on` \\| (\\d+) \\|",
+        "`conditional_on=(\\d+)`",
+        "\\*\\*`conditional_on` \\(`(\\d+)` headlines?\\)"
+      ]
+    },
+    {
+      "name": "headlines_toy_model",
+      "command": "grep -cE '^ +status: toy_model$' formalization.yaml",
+      "patterns": [
+        "\\| `toy_model` \\| (\\d+) \\|",
+        "`toy_model=(\\d+)`",
+        "\\*\\*`toy_model` \\(`(\\d+)` headlines?\\)",
+        "(?m)Proudly Displays `(\\d+)` `toy_model`"
+      ]
+    },
+    {
+      "name": "headlines",
+      "command": "grep -cE '^ +status: (whole|clauses|special_case|conditional_on|toy_model)$' formalization.yaml",
+      "patterns": [
+        "\\b(\\d{3}) graded pillar headlines",
+        "`(\\d{3})/\\d{3}` graded headlines"
+      ]
+    },
+    {
+      "name": "citation_lock_entries",
+      "command": "python3 -c \"import json; print(len(json.load(open('citation_lock.json', encoding='utf-8'))['entries']))\"",
+      "patterns": [
+        "`(\\d{3})` (?:locked )?entries",
+        "`(\\d{3})` (?:Crossref/arXiv-verified|locked)",
+        "& (\\d{3}) Crossref/arXiv-locked"
+      ]
+    },
+    {
+      "name": "bibliography_entries",
+      "command": "grep -c '^@' references.bib",
+      "patterns": [
+        "`(\\d{3})` BibTeX",
+        "\\b(\\d{3}) BibTeX refs"
+      ]
+    },
+    {
+      "name": "custom_linters",
+      "command": "grep -c '^@\\[env_linter\\]' PhysProof/Linter.lean",
+      "patterns": [
+        "\\b(\\d+) custom `@\\[env_linter\\]`"
+      ]
+    },
+    {
+      "name": "permanent_tags",
+      "command": "git grep -hoE 'PP-[0-9]{4}' -- PhysProof/Validation/TagRegistry.lean PhysProof/Validation/Shards | sort -u | wc -l",
+      "patterns": [
+        "\\b(\\d{3}) `PP-XXXX` tags",
+        "\\b(\\d{3}) permanent `PP-XXXX`"
+      ]
+    },
+    {
+      "name": "refutations",
+      "command": "sed -nE 's/.*refutationRegistry\\.length = ([0-9]+).*/\\1/p' PhysProof/Validation/Omnibus.lean",
+      "patterns": [
+        "\\b(\\d+) formal refutations",
+        "`(\\d+)` formally refuted"
+      ]
+    },
+    {
+      "name": "council_records",
+      "command": "git ls-files 'docs/council/*.md' | wc -l",
+      "patterns": [
+        "\\b(\\d+) council decisions"
+      ]
+    },
+    {
+      "name": "research_dossiers",
+      "command": "git ls-files 'docs/research/*.md' | wc -l",
+      "patterns": [
+        "\\b(\\d+) research dossiers"
+      ]
+    },
+    {
+      "name": "blueprints",
+      "command": "git ls-files 'docs/blueprints/*.md' | wc -l",
+      "patterns": [
+        "\\b(\\d+) blueprints"
+      ]
+    }
+  ],
+  "citations": {
+    "lock": "citation_lock.json",
+    "bibliography": "references.bib",
+    "manifest": "formalization.yaml",
+    "accepted": {
+      "ZeilbergerZudilin2020": "The titles differ only in how they write pi and the digits.",
+      "DurhuusFrohlich1980": "The registry's record holds a broken letter in Fröhlich."
+    }
+  },
+  "mutants": [
+    {
+      "name": "a wrong file count",
+      "check": "facts",
+      "file": "README.md",
+      "find": "{{project_lean_files,}} Lean files of its own",
+      "replace": "1,000 Lean files of its own"
+    },
+    {
+      "name": "a better grade total",
+      "check": "facts",
+      "file": "README.md",
+      "find": "| `toy_model` | {{headlines_toy_model}} |",
+      "replace": "| `toy_model` | 8 |"
+    },
+    {
+      "name": "a wrong author in the bibliography",
+      "check": "citations",
+      "file": "references.bib",
+      "find": "Le, Thao P.",
+      "replace": "Korbicz, Jaros{\\l}aw K."
+    },
+    {
+      "name": "a wrong title in the manifest",
+      "check": "citations",
+      "file": "formalization.yaml",
+      "find": "Toward a Phenomenologically Acceptable Quantum Cyclic Universe",
+      "replace": "Quantum Recurrence and Boltzmann Brains"
+    },
+    {
+      "name": "a model that becomes hardware",
+      "check": "claims",
+      "file": "docs/GUIDE.md",
+      "find": "the `BitVec 64` definitions of the Lean hardware models",
+      "replace": "real hardware definitions"
+    },
+    {
+      "name": "a first that nobody checked",
+      "check": "claims",
+      "file": "docs/GUIDE.md",
+      "find": "An Independent Rust",
+      "replace": "World's First Independent Rust"
+    },
+    {
+      "name": "a softened warning",
+      "check": "shared",
+      "file": "llms.txt",
+      "find": "It has not been fabricated",
+      "replace": "It is ready to be fabricated"
+    },
+    {
+      "name": "a link to a missing file",
+      "check": "links",
+      "file": "README.md",
+      "find": "(docs/ATLAS.md)",
+      "replace": "(docs/ATLASS.md)"
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "note": "Written by physproof-live/scripts/docs_gate.py. Do not edit.",
+  "measured_on_top_of": "4607d544f93619860333c493ebf7146c36f3a847",
+  "facts": {
+    "project_lean_files": {
+      "value": "1844",
+      "command": "git ls-files '*.lean' | grep -vc '^vendor/'"
+    },
+    "vendored_lean_files": {
+      "value": "9095",
+      "command": "git ls-files 'vendor/*.lean' | wc -l"
+    },
+    "lean_files": {
+      "value": "10939",
+      "command": "git ls-files '*.lean' | wc -l"
+    },
+    "headlines_whole": {
+      "value": "66",
+      "command": "grep -cE '^ +status: whole$' formalization.yaml"
+    },
+    "headlines_clauses": {
+      "value": "39",
+      "command": "grep -cE '^ +status: clauses$' formalization.yaml"
+    },
+    "headlines_special_case": {
+      "value": "3",
+      "command": "grep -cE '^ +status: special_case$' formalization.yaml"
+    },
+    "headlines_conditional_on": {
+      "value": "1",
+      "command": "grep -cE '^ +status: conditional_on$' formalization.yaml"
+    },
+    "headlines_toy_model": {
+      "value": "18",
+      "command": "grep -cE '^ +status: toy_model$' formalization.yaml"
+    },
+    "headlines": {
+      "value": "127",
+      "command": "grep -cE '^ +status: (whole|clauses|special_case|conditional_on|toy_model)$' formalization.yaml"
+    },
+    "citation_lock_entries": {
+      "value": "483",
+      "command": "python3 -c \"import json; print(len(json.load(open('citation_lock.json', encoding='utf-8'))['entries']))\""
+    },
+    "bibliography_entries": {
+      "value": "273",
+      "command": "grep -c '^@' references.bib"
+    },
+    "custom_linters": {
+      "value": "9",
+      "command": "grep -c '^@\\[env_linter\\]' PhysProof/Linter.lean"
+    },
+    "permanent_tags": {
+      "value": "200",
+      "command": "git grep -hoE 'PP-[0-9]{4}' -- PhysProof/Validation/TagRegistry.lean PhysProof/Validation/Shards | sort -u | wc -l"
+    },
+    "refutations": {
+      "value": "99",
+      "command": "sed -nE 's/.*refutationRegistry\\.length = ([0-9]+).*/\\1/p' PhysProof/Validation/Omnibus.lean"
+    },
+    "council_records": {
+      "value": "15",
+      "command": "git ls-files 'docs/council/*.md' | wc -l"
+    },
+    "research_dossiers": {
+      "value": "30",
+      "command": "git ls-files 'docs/research/*.md' | wc -l"
+    },
+    "blueprints": {
+      "value": "17",
+      "command": "git ls-files 'docs/blueprints/*.md' | wc -l"
+    }
+  }
+}

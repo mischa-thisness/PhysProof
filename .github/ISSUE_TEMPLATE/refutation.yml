@@ -1,0 +1,47 @@
+name: Refutation
+description: Show that a claim is wrong, empty or overstated.
+title: "[refutation]: "
+labels: ["refutation"]
+body:
+  - type: markdown
+    attributes:
+      value: "Did you make a checker accept a false proof? Please use the private route in SECURITY.md instead."
+  - type: input
+    id: claim
+    attributes:
+      label: The claim
+      description: A theorem name, a PP-XXXX tag, or a sentence with a link to it.
+    validations:
+      required: true
+  - type: input
+    id: commit
+    attributes:
+      label: The commit you looked at
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is wrong
+      options:
+        - The statement is not what the prose says
+        - The proof is empty
+        - A grade is too high
+        - A citation is wrong
+        - A documented command fails
+        - A figure is wrong
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: What shows it
+      description: A few lines of Lean are ideal. A clear argument, a source or the output of a command is enough.
+    validations:
+      required: true
+  - type: input
+    id: credit
+    attributes:
+      label: How should we name you in the list of accepted refutations?
+      description: Leave this empty to stay unnamed.
