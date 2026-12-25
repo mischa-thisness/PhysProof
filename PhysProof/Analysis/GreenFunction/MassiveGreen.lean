@@ -168,13 +168,14 @@ theorem subordination {a ω : ℝ} (ha : 0 < a) (hω : 0 < ω) :
         show (4 : ℝ) = 2 ^ 2 by norm_num, sqrt_sq (by norm_num)]
     rw [← mul_assoc (rexp (ω * a)), ← mul_assoc (rexp (-(ω * a))), ep, em, hs4]
     generalize rexp (-(a ^ 2 / (4 * s)) - ω ^ 2 * s) = e
-    generalize √s = u at hu ⊢
+    generalize √s = u at hu
     field_simp
     ring
   · have hp : Tendsto (fun s : ℝ => ω * √s + a / 2 * (√s)⁻¹) (𝓝[>] 0) atTop :=
       hlin0.add_atTop hsqrtinv
     have hm : Tendsto (fun s : ℝ => ω * √s - a / 2 * (√s)⁻¹) (𝓝[>] 0) atBot := by
-      simpa only [sub_eq_add_neg] using hlin0.add_atBot (tendsto_neg_atTop_atBot.comp hsqrtinv)
+      simp only [sub_eq_add_neg]
+      exact hlin0.add_atBot (tendsto_neg_atTop_atBot.comp hsqrtinv)
     exact (((tendsto_gaussPrimitive_atTop.comp hp).const_mul _).add
       ((tendsto_gaussPrimitive_atBot.comp hm).const_mul _)).const_mul _
   · have hp : Tendsto (fun s : ℝ => ω * √s + a / 2 * (√s)⁻¹) atTop atTop :=
