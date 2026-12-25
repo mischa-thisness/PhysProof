@@ -797,6 +797,7 @@ import PhysProof.Physics.QFT.Axioms.SchwartzTestFunctions
 import PhysProof.Physics.QFT.Axioms.SchwartzYukawaControl
 import PhysProof.Physics.QFT.Axioms.SchwingerFamily
 import PhysProof.Physics.QFT.Axioms.SchwingerFamilyControls
+import PhysProof.Physics.QFT.Axioms.SchwingerFamilyOneField
 import PhysProof.Physics.QFT.Axioms.SchwingerHierarchy
 import PhysProof.Physics.QFT.Axioms.SchwingerHierarchyControls
 import PhysProof.Physics.QFT.Axioms.SpinRepComposition
@@ -846,7 +847,6 @@ import PhysProof.Physics.QFT.Constructive.WilsonBlockOperator
 import PhysProof.Physics.QFT.Constructive.WilsonBlockResampling
 import PhysProof.Physics.QFT.Constructive.WilsonBlockTower
 import PhysProof.Physics.QFT.Constructive.WilsonConfiguration
-import PhysProof.Physics.QFT.Constructive.WilsonContinuumControls
 import PhysProof.Physics.QFT.Constructive.WilsonContinuumLimit
 import PhysProof.Physics.QFT.Constructive.WilsonCovarianceComparison
 import PhysProof.Physics.QFT.Constructive.WilsonDecimationRG

@@ -1,9 +1,8 @@
 import PhysProof.Algebra.LieGroup.SpecialUnitaryAdjoint
 import PhysProof.Physics.QFT.Axioms.SchwingerFamilyControls
-import PhysProof.Physics.QFT.Constructive.WilsonContinuumControls
 import PhysProof.Physics.QFT.Constructive.YangMillsFields
 
-/-! Yang-Mills Fields Controls — The Casimir number of SU(2) is 4, and a zero field or a scale-invariant one fails the short-distance clauses. -/
+/-! Yang-Mills Fields Controls — SU(2) has Casimir number 4, and a two-point function that is zero or like c/|x|⁸ fails. -/
 
 noncomputable section
 open Filter MeasureTheory
@@ -11,6 +10,17 @@ open scoped Topology
 
 namespace PhysProof.WilsonContinuum
 open OSSchwartz SpecialUnitaryGroup SpecialUnitaryAdjoint SpecialUnitaryGroup.SU2
+open SpecialUnitaryAdjoint.SU2Control (T₁_val T₂_val T₃_val)
+
+def specialUnitaryEmbedding (n : ℕ) : UnitaryEmbedding (SpecialUnitaryGroup n) where
+  dim := n
+  hom :=
+    { toFun := fun A => ⟨A.val, Matrix.mem_unitaryGroup_iff.mpr A.prop.1⟩
+      map_one' := Subtype.ext rfl
+      map_mul' := fun _ _ => Subtype.ext rfl }
+  continuous_hom := continuous_subtypeVal.subtype_mk _
+  injective_hom := fun _ _ h =>
+    Subtype.ext (congrArg (fun U : Matrix.unitaryGroup (Fin n) ℂ => U.val) h)
 
 section casimir
 
@@ -35,7 +45,8 @@ theorem mem_lieAlgebraSet_specialUnitary {X : Matrix (Fin 2) (Fin 2) ℂ} :
         (NormedSpace.exp ((t : ℂ) • X)).conjTranspose = 1 ∧
           (NormedSpace.exp ((t : ℂ) • X)).det = 1 := fun t => by
       obtain ⟨g, hg⟩ := hX t
-      rw [← hg]
+      have hg' : g.val = NormedSpace.exp ((t : ℂ) • X) := hg
+      rw [← hg']
       exact g.prop
     have h0 : ∀ i j, NormedSpace.exp (((0 : ℝ) : ℂ) • X) i j =
         (1 : Matrix (Fin 2) (Fin 2) ℂ) i j := fun i j => by
@@ -57,7 +68,7 @@ theorem mem_lieAlgebraSet_specialUnitary {X : Matrix (Fin 2) (Fin 2) ℂ} :
       have h3 := h1.unique (hasDerivAt_const (0 : ℝ) _)
       simp only [h0, Fin.sum_univ_two] at h3
       rw [← h3]
-      fin_cases i <;> fin_cases j <;> simp [Matrix.one_apply]
+      fin_cases i <;> fin_cases j <;> simp [Matrix.one_apply, add_comm]
     refine ⟨?_, ?_⟩
     · ext i j
       rw [Matrix.conjTranspose_apply, Matrix.neg_apply]
@@ -103,7 +114,7 @@ theorem exists_coordinates {X : Matrix (Fin 2) (Fin 2) ℂ} (h : X.conjTranspose
     simp [T₁_val, T₂_val, T₃_val]
     ring
   · refine e01.trans ?_
-    simp [T₁_val, T₂_val, T₃_val]
+    simp [T₁_val, T₂_val, T₃_val, -Complex.re_add_im]
     ring
   · refine e10.trans ?_
     simp [T₁_val, T₂_val, T₃_val]
@@ -117,8 +128,7 @@ def su2Basis : Fin 3 → Matrix (Fin 2) (Fin 2) ℂ := ![T₁.val, T₂.val, T�
 theorem trace_su2Basis (a b : Fin 3) :
     Matrix.trace (su2Basis a * su2Basis b) = if a = b then -(1 / 2) else 0 := by
   fin_cases a <;> fin_cases b <;>
-    simp [su2Basis, T₁_val, T₂_val, T₃_val, Matrix.trace_fin_two, Matrix.mul_apply,
-      Fin.sum_univ_two] <;> ring_nf <;> simp <;> norm_num
+    simp [su2Basis, T₁_val, T₂_val, T₃_val, Matrix.trace_fin_two] <;> ring_nf <;> simp <;> norm_num
 
 theorem casimir_su2Basis (X : Matrix (Fin 2) (Fin 2) ℂ)
     (h : X.conjTranspose = -X) (ht : X.trace = 0) :
@@ -142,6 +152,14 @@ theorem isAdjointCasimir_su2 : IsAdjointCasimir (specialUnitaryEmbedding 2) 4 :=
     · exact T₁.prop
     · exact T₂.prop
     · exact T₃.prop
+  change ∃ (m : ℕ) (E : Fin m → Matrix (Fin 2) (Fin 2) ℂ),
+    (∀ a, E a ∈ lieAlgebraSet (specialUnitaryEmbedding 2)) ∧
+    (∀ a b, -(Matrix.trace (E a * E b)).re = if a = b then 1 else 0) ∧
+    (∀ X : Matrix (Fin 2) (Fin 2) ℂ, X ∈ lieAlgebraSet (specialUnitaryEmbedding 2) →
+      X = ∑ a, ((-(Matrix.trace (E a * X)).re : ℝ) : ℂ) • E a) ∧
+    (∃ X : Matrix (Fin 2) (Fin 2) ℂ, X ∈ lieAlgebraSet (specialUnitaryEmbedding 2) ∧ X ≠ 0) ∧
+    ∀ X : Matrix (Fin 2) (Fin 2) ℂ, X ∈ lieAlgebraSet (specialUnitaryEmbedding 2) →
+      ∑ a, (E a * (E a * X - X * E a) - (E a * X - X * E a) * E a) = -((4 : ℝ) : ℂ) • X
   refine ⟨3, fun a => ((Real.sqrt 2 : ℝ) : ℂ) • su2Basis a, fun a => ?_, fun a b => ?_,
     fun X hX => ?_, ⟨T₁.val, mem_lieAlgebraSet_specialUnitary.mpr T₁.prop, fun h => ?_⟩,
       fun X hX => ?_⟩
@@ -187,7 +205,7 @@ theorem isAdjointCasimir_su2 : IsAdjointCasimir (specialUnitaryEmbedding 2) 4 :=
 theorem bareCoupling_su2 {β : ℝ} :
     bareCoupling (specialUnitaryEmbedding 2) 4 β = 11 / (6 * Real.pi ^ 2 * β) := by
   unfold bareCoupling
-  show 11 * 4 * ((2 : ℕ) : ℝ) / (48 * Real.pi ^ 2 * β) = _
+  change 11 * 4 * ((2 : ℕ) : ℝ) / (48 * Real.pi ^ 2 * β) = _
   rw [show 11 * 4 * ((2 : ℕ) : ℝ) = 8 * 11 by norm_num,
     show 48 * Real.pi ^ 2 * β = 8 * (6 * Real.pi ^ 2 * β) by ring]
   exact mul_div_mul_left _ _ (by norm_num)

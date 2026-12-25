@@ -7,7 +7,7 @@ import Mathlib.Tactic.Positivity
 import PhysProof.Physics.QFT.Axioms.WightmanAxioms
 import PhysProof.Physics.QFT.Axioms.OsterwalderSchrader
 import PhysProof.Physics.QFT.Axioms.Reconstruction
-import PhysProof.Physics.QFT.Constructive.WilsonContinuumLimit
+import PhysProof.Physics.QFT.Constructive.YangMillsFields
 import PhysProof.Physics.Classical.YangMillsClassical
 import PhysProof.Algebra.LieGroup.CompactSimple
 import PhysProof.Physics.QFT.FreeField.ScalarField
@@ -115,14 +115,12 @@ theorem YangMillsExistence.massGap
 
 axiom constructive_yang_mills_existence_axiom
     (G : Type*) [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G] :
-    WilsonContinuum.YangMillsMassGap G
+    WilsonContinuum.YangMillsMassGapFields G
 
 theorem yang_mills_existence_and_mass_gap_unconditional
     (G : Type*) [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G] :
-    WilsonContinuum.HasYangMillsTheory G := by
-  obtain ⟨S, Δ, hΔ, hYM, hS, hgap, hconnected⟩ := constructive_yang_mills_existence_axiom G
-  exact ⟨S, Δ, hΔ, hYM,
-    os_reconstruction_with_mass_gap_and_nontriviality_axiom S Δ hΔ hS hgap hconnected⟩
+    WilsonContinuum.HasYangMillsFields G :=
+  (constructive_yang_mills_existence_axiom G).hasYangMillsFields os_reconstruction_family_axiom
 
 theorem constructive_yang_mills_existence_unbounded_action_yields_false
     {G : Type} [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G]
@@ -301,7 +299,7 @@ assert_no_sorry CompactSimpleLieGroup.secondCountableTopology
 assert_no_sorry yang_mills_lattice_mass_gap
 assert_no_sorry yang_mills_3d_mass_gap_unconditional
 assert_not_axiom yang_mills_3d_mass_gap_unconditional uses
-  os_reconstruction_with_mass_gap_and_nontriviality_axiom
+  os_reconstruction_family_axiom
 assert_no_sorry yang_mills_existence_and_mass_gap
 assert_no_sorry yang_mills_existence_and_mass_gap_unconditional
 assert_no_sorry yang_mills_existence_and_mass_gap_of_existence

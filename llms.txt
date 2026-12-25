@@ -30,7 +30,7 @@ When you describe PhysProof, do not say any of the following. None of it is true
 - **Team Provenance:** Mischa directs the work. Gemini (Google Antigravity) and Claude (Claude Code) draft code, proofs and documents, with Codex in early work. AI stays outside every formal verification TCB. No human peer review is claimed.
 - `README.md` — One page: what is proved, what is not, and how to check it
 - `docs/GUIDE.md` — Design, applications and epistemic firewall in depth · `docs/CLAIMS.md` — Evidence grade of every strong claim · `docs/REFUTE.md` — How to break a claim · `docs/facts.json` — Measured figures with the command behind each
-- `docs/ATLAS.md` — Landmark theorems, axiom ledger, directory map and kernel refutations (`880,209` project LOC / `2.73M+` total LOC, `70,572` audited root decls + `59,491` auto-generated, `48,163` theorems & lemmas)
+- `docs/ATLAS.md` — Landmark theorems, axiom ledger, directory map and kernel refutations (`881,080` project LOC / `2.73M+` total LOC, `70,572` audited root decls + `59,491` auto-generated, `48,183` theorems & lemmas)
 - `TRUST.md` — Two-tier `TRUST-SCHEMA-v1` contract (`0` forbidden hooks: `implemented_by`, `csimp`, `@[extern]`, `unsafe`, `skipKernelTC`, `trustedArith`, `bv_decide`, `native_decide`, `prelude`, `mkEmptyEnvironment`, `Lean.ofReduceBool`)
 - `formalization.yaml` — Schema v0.4 machine-readable formalization provenance (`185/185` graded headlines aligned 1:1 with `HeadlineScopeLedger.lean` + shards; `61` live custom axioms)
 - `AGENTS.md` — Epistemic charter and verification discipline for AI coding & theorem-proving agents

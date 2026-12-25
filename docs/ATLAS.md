@@ -25,7 +25,7 @@ A major validation for formalizing physics is **what breaks when you force every
 
 ## Corpus Atlas & Flagship Landmarks
 
-At current `HEAD`, PhysProof spans **1,853 project `.lean` modules** (`880,209` project LOC, `70,572` audited root declarations + `59,491` auto-generated, `48,163` theorems & lemmas, `257` `module`-mode files) plus **9,095 vendored pure Apache-2.0 modules** (`41` in `vendor/elliptic-pde/` + `869` in `vendor/openai-pi-exponent/` + `8,185` in `vendor/openai-math/` covering all `41/41` `openai/math` unification cones, `0` vendored axioms, `0` vendored `sorry`s) = **10,948 Lean 4 modules** (`2.73M+` total LOC):
+At current `HEAD`, PhysProof spans **1,853 project `.lean` modules** (`881,080` project LOC, `70,572` audited root declarations + `59,491` auto-generated, `48,183` theorems & lemmas, `257` `module`-mode files) plus **9,095 vendored pure Apache-2.0 modules** (`41` in `vendor/elliptic-pde/` + `869` in `vendor/openai-pi-exponent/` + `8,185` in `vendor/openai-math/` covering all `41/41` `openai/math` unification cones, `0` vendored axioms, `0` vendored `sorry`s) = **10,948 Lean 4 modules** (`2.73M+` total LOC):
 
 *The full library spans over 2.73 million lines of machine-checked code across 10,948 files—including 9,095 bundled Apache-2.0 PDE, Diophantine-geometry, and mathematical-physics files ("vendored modules") pinned directly in the repo with zero `sorry`s and zero custom axioms so nothing breaks upstream. Below are the flagship results proved strictly from Lean's three standard textbook axioms of logic, with zero custom assumptions and zero unproved placeholders.*
 
@@ -59,7 +59,7 @@ Every row below is mechanically enforced at compile time across [`PhysProof/Vali
 | Tag | Pillar | Lean Declaration | Grade | Custom Axioms | Scope Notes |
 | :---: | :--- | :--- | :---: | :---: | :--- |
 | `PP-0001` | `yang-mills` | `PhysProof.yang_mills_existence_and_mass_gap` | `toy_model` | `1` | Open Clay problem; restates hyps, arbitrary action |
-| `PP-0002` | `yang-mills` | `PhysProof.yang_mills_existence_and_mass_gap_unconditional` | `toy_model` | `2` | Assumes an action-density form of the open problem: Wilson-limit YM axiom plus OS axiom |
+| `PP-0002` | `yang-mills` | `PhysProof.yang_mills_existence_and_mass_gap_unconditional` | `toy_model` | `2` | Assumes the open problem as an axiom on Wilson-limit fields, plus the OS family axiom |
 | `PP-0003` | `yang-mills` | `PhysProof.yang_mills_3d_mass_gap_unconditional` | `toy_model` | `1` | Free scalar copied to every index; 4D, not 3D Yang–Mills |
 | `PP-0004` | `yang-mills` | `PhysProof.Constructive.yang_mills_continuum_limit_unconditional` | `toy_model` | `0` | Open problem; stand-in `∃ D, 0 < D` witness (`_G` unused) |
 | `PP-0005` | `yang-mills` | `PhysProof.OS_reconstruction_unconditional` | `toy_model` | `0` | Free scalar witness (`_os` unused, no Schwinger link) |
@@ -239,8 +239,8 @@ Every row below is mechanically enforced at compile time across [`PhysProof/Vali
 | `PP-0330` | `operator-spectral` | `PhysProof.minlos_extension` | **`whole`** | **`0`** | **Minlos (1959) / Gelfand-Vilenkin (1964): every cylindrical measure with continuous characteristic functional on a nuclear space extends to a probability measure on its weak dual.** |
 | `PP-0331` | `qft-gauge-geometry` | `PhysProof.UnitaryBundleLift.Identification.norm_rectHolonomy_sub_area_le` | `clauses` | **`0`** | constant-connection rectangular plaquette O(ST(S+T)) bound (Kobayashi-Nomizu (1963): quantitative rectangular plaquette holonomy expansion rectHolonomy(a,b,S,T) = 1 - S*T*[a,b] + O(S*T*(S+T)) in a Banach algebra.) |
 | `PP-0332` | `qft-gauge-geometry` | `PhysProof.WilsonEvenTorusLinkReflection.internalTangentLinkTraceEven_pair_nonneg` | **`whole`** | **`0`** | **Osterwalder-Seiler (1978): link reflection positivity of the Wilson lattice gauge Gibbs measure on general even periodic tori (Z/2mZ)^d for all d >= 1 and beta >= 0.** |
-| `PP-0346` | `yang-mills` | `PhysProof.OS_massGap_implies_Wightman_massGap_unconditional` | `conditional_on` | `1` | Restates part of the OS reconstruction axiom for one real scalar field; no example meets every hypothesis yet |
-| `PP-0347` | `yang-mills` | `PhysProof.os_reconstruction_with_mass_gap_unconditional` | `conditional_on` | `1` | Restates the OS reconstruction axiom for one real scalar field; no example meets every hypothesis yet |
+| `PP-0346` | `yang-mills` | `PhysProof.OS_massGap_implies_Wightman_massGap_unconditional` | `conditional_on` | `1` | One-field case of part of the OS family axiom; no example meets every hypothesis yet |
+| `PP-0347` | `yang-mills` | `PhysProof.os_reconstruction_with_mass_gap_unconditional` | `conditional_on` | `1` | One-field case of the OS family axiom; no example meets every hypothesis yet |
 | `PP-0348` | `yang-mills` | `PhysProof.lattice_to_wightman_unconditional` | `toy_model` | `1` | Free scalar copied to every index; nothing from the lattice is used |
 | `PP-0349` | `yang-mills` | `PhysProof.lattice_to_wightman_unconditional_strong` | `toy_model` | `1` | As `PP-0348`; the extra positive-norm clause follows from non-triviality |
 

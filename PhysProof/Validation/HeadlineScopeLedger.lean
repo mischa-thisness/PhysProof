@@ -140,13 +140,13 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_unconditional
   (pillar := "qft-gauge-geometry")
   (source := "Jaffe and Witten (2000), Quantum Yang-Mills Theory (Clay problem statement): a \
     nontrivial quantum Yang-Mills theory with a mass gap exists for every compact simple G. Open.")
-  (grade := toy_model "assumes an action-density Yang-Mills axiom plus OS axiom")
+  (grade := toy_model "assumes the Yang-Mills fields axiom and the OS family axiom")
   (axioms := [
     "PhysProof.constructive_yang_mills_existence_axiom",
-    "PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom"
+    "PhysProof.os_reconstruction_family_axiom"
   ])
-  (not_verified := "Other gauge-invariant fields and states only they create, short-distance \
-    asymptotic freedom, stress tensor, operator product expansion, a non-Gaussian limit.")
+  (not_verified := "Operator product expansion and higher orders of perturbation theory. That \
+    the Wightman theories of successive orders extend one another.")
 
 headline_scope PhysProof.yang_mills_3d_mass_gap_unconditional
   (pillar := "qft-gauge-geometry")
@@ -160,19 +160,19 @@ headline_scope PhysProof.OS_massGap_implies_Wightman_massGap_unconditional
   (pillar := "qft-gauge-geometry")
   (source := "Osterwalder and Schrader (1975), Axioms for Euclidean Green's Functions II, \
     with the standard corollary that exponential clustering gives a mass gap.")
-  (grade := conditional_on "= OS reconstruction axiom; one real scalar field")
-  (axioms := ["PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom"])
-  (not_verified := "The reconstruction, which the axiom asserts. No Schwinger functions in \
-    the library are shown to meet every hypothesis.")
+  (grade := conditional_on "one-field case of the OS family axiom")
+  (axioms := ["PhysProof.os_reconstruction_family_axiom"])
+  (not_verified := "The reconstruction, which the axiom asserts for tensor fields. No \
+    Schwinger functions in the library are shown to meet every hypothesis.")
 
 headline_scope PhysProof.os_reconstruction_with_mass_gap_unconditional
   (pillar := "qft-gauge-geometry")
   (source := "Osterwalder and Schrader (1975), Axioms for Euclidean Green's Functions II, \
     with the standard corollary that exponential clustering gives a mass gap.")
-  (grade := conditional_on "= OS reconstruction axiom; one real scalar field")
-  (axioms := ["PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom"])
-  (not_verified := "The reconstruction, which the axiom asserts. No Schwinger functions in \
-    the library are shown to meet every hypothesis.")
+  (grade := conditional_on "one-field case of the OS family axiom")
+  (axioms := ["PhysProof.os_reconstruction_family_axiom"])
+  (not_verified := "The reconstruction, which the axiom asserts for tensor fields. No \
+    Schwinger functions in the library are shown to meet every hypothesis.")
 
 headline_scope PhysProof.lattice_to_wightman_unconditional
   (pillar := "qft-gauge-geometry")
@@ -257,10 +257,10 @@ headline_scope PhysProof.grand_unified_proof_su5_unconditional
   (grade := toy_model "mass gap = YM and OS axioms; clause 4 = hypothesis f")
   (axioms := [
     "PhysProof.constructive_yang_mills_existence_axiom",
-    "PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom"
+    "PhysProof.os_reconstruction_family_axiom"
   ])
-  (not_verified := "Other gauge-invariant fields and states only they create, short-distance \
-    asymptotic freedom, stress tensor, operator product expansion, a non-Gaussian limit.")
+  (not_verified := "Operator product expansion and higher orders of perturbation theory. That \
+    the Wightman theories of successive orders extend one another.")
 
 headline_scope PhysProof.grand_unified_proof_spin10_unconditional
   (pillar := "qft-gauge-geometry")
@@ -269,10 +269,10 @@ headline_scope PhysProof.grand_unified_proof_spin10_unconditional
   (grade := toy_model "mass gap = YM and OS axioms; BH square concrete")
   (axioms := [
     "PhysProof.constructive_yang_mills_existence_axiom",
-    "PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom"
+    "PhysProof.os_reconstruction_family_axiom"
   ])
-  (not_verified := "Other gauge-invariant fields and states only they create, short-distance \
-    asymptotic freedom, stress tensor, operator product expansion, a non-Gaussian limit.")
+  (not_verified := "Operator product expansion and higher orders of perturbation theory. That \
+    the Wightman theories of successive orders extend one another.")
 
 headline_scope PhysProof.mass_gap_universality_unconditional
   (pillar := "qft-gauge-geometry")
@@ -281,10 +281,10 @@ headline_scope PhysProof.mass_gap_universality_unconditional
   (grade := toy_model "YM and OS axioms applied to three groups")
   (axioms := [
     "PhysProof.constructive_yang_mills_existence_axiom",
-    "PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom"
+    "PhysProof.os_reconstruction_family_axiom"
   ])
-  (not_verified := "Other gauge-invariant fields and states only they create, short-distance \
-    asymptotic freedom, stress tensor, operator product expansion, a non-Gaussian limit.")
+  (not_verified := "Operator product expansion and higher orders of perturbation theory. That \
+    the Wightman theories of successive orders extend one another.")
 
 headline_scope PhysProof.grand_unified_bootstrap_unconditional
   (pillar := "qft-gauge-geometry")
@@ -293,10 +293,10 @@ headline_scope PhysProof.grand_unified_bootstrap_unconditional
   (grade := toy_model "conj 4 floor witness; conj 1 = YM and OS axioms; toy gap")
   (axioms := [
     "PhysProof.constructive_yang_mills_existence_axiom",
-    "PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom"
+    "PhysProof.os_reconstruction_family_axiom"
   ])
-  (not_verified := "Other gauge-invariant fields and states only they create, short-distance \
-    asymptotic freedom, stress tensor, operator product expansion, a non-Gaussian limit.")
+  (not_verified := "Operator product expansion and higher orders of perturbation theory. That \
+    the Wightman theories of successive orders extend one another.")
 
 headline_scope PhysProof.it_from_bit
   (pillar := "compute-info-silicon")
@@ -1314,7 +1314,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap
 error: headline_scope failed: 'PhysProof.yang_mills_existence_and_mass_gap_unconditional' is
 graded 'whole', which claims the full source result, but its proof rests on
 ["PhysProof.constructive_yang_mills_existence_axiom",
-"PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom"]. Grade it 'conditional_on' and name what
+"PhysProof.os_reconstruction_family_axiom"]. Grade it 'conditional_on' and name what
 it is conditional on.
 -/
 #guard_msgs (whitespace := lax) in
@@ -1324,7 +1324,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_unconditional
   (grade := whole)
   (axioms := [
     "PhysProof.constructive_yang_mills_existence_axiom",
-    "PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom"
+    "PhysProof.os_reconstruction_family_axiom"
   ])
 
 assert_headline_scope_count 149
