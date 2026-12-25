@@ -35,7 +35,7 @@ Automation (`--stamp-trust`) **never** edits or relaxes this block. Any breach f
 | `toolchain` | `leanprover/lean4:v4.37.0` | `lean-toolchain` |
 | `mathlib_rev` | `b19a33db3379b26e9dd8e640ee93c4f0548fca0a` | `lake-manifest.json` |
 | `lean_files` | `1849` | `check_lean_hygiene.py` lexer scan |
-| `audited_decls` | `70572` | `PhysProof/Validation/RootGates.lean` |
+| `audited_decls` | `70697` | `PhysProof/Validation/RootGates.lean` |
 | `unused_physics_hyp` | `4` | `PhysProof/Validation/RootGates.lean` |
 | `forbidden_escape_hatches` | `0` | `check_lean_hygiene.py --vendor-audit` |
 | `native_decide_hits` | `0` | `check_lean_hygiene.py` (`NATIVE_DECIDE_PINNED_COUNTS`) |
@@ -66,7 +66,7 @@ Automation (`--stamp-trust`) **never** edits or relaxes this block. Any breach f
 
 ## 4. Ten Root Linters & Compile-Time Gate Table
 
-`PhysProof/Linter.lean` defines **9** custom `@[env_linter]` checks (`vacuousDecl`, `sorryInDef`, `barePropField`, `checkUnivs`, `universeBumpWitness`, `unusedPhysicsHyp`, `tierZeroHygiene`, `unusedPhysicsDataBinder`, `partialDomainJunk`). `PhysProof/Validation/RootGates.lean` runs **10** `#lint only` root linters (**8** zero-error — `6` from `Linter.lean` + `2` Batteries `impossibleInstance`/`synTaut` — plus **2** `#guard_msgs`-pinned downward ratchets `unusedPhysicsHyp` and `unusedPhysicsDataBinder`) alongside **2** `#ratchet_*` gates (`#ratchet_partial_domain_junk` and `#ratchet_simp_and_mathlib_instances`) across `70,572` audited + `59,491` auto-generated declarations.
+`PhysProof/Linter.lean` defines **9** custom `@[env_linter]` checks (`vacuousDecl`, `sorryInDef`, `barePropField`, `checkUnivs`, `universeBumpWitness`, `unusedPhysicsHyp`, `tierZeroHygiene`, `unusedPhysicsDataBinder`, `partialDomainJunk`). `PhysProof/Validation/RootGates.lean` runs **10** `#lint only` root linters (**8** zero-error — `6` from `Linter.lean` + `2` Batteries `impossibleInstance`/`synTaut` — plus **2** `#guard_msgs`-pinned downward ratchets `unusedPhysicsHyp` and `unusedPhysicsDataBinder`) alongside **2** `#ratchet_*` gates (`#ratchet_partial_domain_junk` and `#ratchet_simp_and_mathlib_instances`) across `70,697` audited + `59,564` auto-generated declarations.
 
 | Gate / Linter | Classification | What It Enforces | Source Location |
 | :--- | :--- | :--- | :--- |
@@ -79,8 +79,8 @@ Automation (`--stamp-trust`) **never** edits or relaxes this block. Any breach f
 | **`universeBumpWitness`** | Zero-error root linter (`#lint only`) | Recursively catches bumped-universe trivialization witnesses | `PhysProof/Linter.lean` · `PhysProof/Validation/RootGates.lean` |
 | **`tierZeroHygiene`** | **Unsuppressable** zero-error `@[env_linter]` (`#lint only`) | Enforces pure-`CIC_0` hygiene (`0` axioms, `0` `Quot`, `0` `opaque`) on Tier-0 targets; explicitly forbids `@[nolint]` suppression | `PhysProof/Linter.lean` · `PhysProof/Validation/RootGates.lean` |
 | **`unusedPhysicsHyp`** | Two-sided pinned-baseline root linter (`#lint only`, `#guard_msgs`) | Reads `val.type` binder names with point-free eta-expansion and DAG-memoized `usedEssentially` closing single- and multi-arg dead `have _ := h` / `.letE` / `let`-before-`intro` discards; pinned at `4` findings and ratchets downward only | `PhysProof/Linter.lean` · `PhysProof/Validation/RootGates.lean` |
-| **`unusedPhysicsDataBinder`** | Two-sided pinned-baseline root linter (`#lint only`, `#guard_msgs`) | Flags unused non-`Prop` data binders across theorem signatures; pinned at `21` findings across `70,572` audited declarations and ratchets downward only | `PhysProof/Linter.lean` · `PhysProof/Validation/RootGates.lean` |
-| **`partialDomainJunk` / `#ratchet_partial_domain_junk`** | 9th custom `@[env_linter]` + file-pinned ratchet | Flags unguarded total-by-convention partial operations (`/`, `⁻¹`, `Real.log`, `Real.sqrt`, `Nat` subtraction) in statements against `3,069` named pins in `PhysProof/Validation/pins/partial_domain_junk.txt` | `PhysProof/Linter.lean` · `PhysProof/Validation/RootGates.lean` |
+| **`unusedPhysicsDataBinder`** | Two-sided pinned-baseline root linter (`#lint only`, `#guard_msgs`) | Flags unused non-`Prop` data binders across theorem signatures; pinned at `21` findings across `70,697` audited declarations and ratchets downward only | `PhysProof/Linter.lean` · `PhysProof/Validation/RootGates.lean` |
+| **`partialDomainJunk` / `#ratchet_partial_domain_junk`** | 9th custom `@[env_linter]` + file-pinned ratchet | Flags unguarded total-by-convention partial operations (`/`, `⁻¹`, `Real.log`, `Real.sqrt`, `Nat` subtraction) in statements against `3,073` named pins in `PhysProof/Validation/pins/partial_domain_junk.txt` | `PhysProof/Linter.lean` · `PhysProof/Validation/RootGates.lean` |
 | **`#ratchet_simp_and_mathlib_instances`** | Simp & Mathlib-instance ceiling ratchet | Locks global `@[simp]` and Mathlib-typeclass instance counts (`simpAll = 6,012`, `userSimpAll = 3,912`, `mathlibInstAll = 602`) against silent tactic-surface drift | `PhysProof/Validation/RootGates.lean` |
 | **`verify_all_phys_tier_zero_axiom`** | Tier-0 `CIC_0` compile-time gate | Verifies zero `propext`, `Classical.choice`, `Quot.sound`, `Quot.lift`, `opaque`, or `sorry` across all Tier-0 declarations identically across Lean, Python, and Rust Wasm | `PhysProof/Validation/RootGates.lean` |
 | **`PriorRegimeRootGate`** | Prior-regime validity gate | Runs `assert_validation_prior_regimes_clean` confirming validation regime boundaries remain consistent and non-degenerate | `PhysProof/Validation/RootGates.lean` |
