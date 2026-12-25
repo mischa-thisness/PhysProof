@@ -8,6 +8,7 @@ import PhysProof.Targets.MassGapFromLattice
 import PhysProof.Targets.MassGapFromOS
 import PhysProof.Physics.QFT.Constructive.ContinuumLimit
 import PhysProof.Physics.QFT.Axioms.Reconstruction
+import PhysProof.Physics.QFT.FreeField.FreeSchwingerOSAxioms
 import PhysProof.Analysis.UnboundedOperator.StonesTheorem
 import PhysProof.Physics.QFT.Constructive.TransferMatrix
 import PhysProof.Physics.QFT.Axioms.CPTTheorem
@@ -165,7 +166,7 @@ import PhysProof.Physics.QFT.Constructive.ClusterExpansion
 import PhysProof.ThirdParty.DeepMind.Chaitin.Chaitin
 import PhysProof.ThirdParty.DeepMind.Chaitin.Sorites
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 231 root headlines (267 total with Wave1/2A/2A2/2B/2B2/2C/3). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 232 root headlines (268 total with Wave1/2A/2A2/2B/2B2/2C/3). -/
 
 set_option linter.style.longLine false
 
@@ -205,7 +206,7 @@ headline_scope PhysProof.OS_massGap_implies_Wightman_massGap_unconditional
   (grade := conditional_on "one-field case of the OS family axiom")
   (axioms := ["PhysProof.os_reconstruction_family_axiom"])
   (not_verified := "Fields that are not real, integer-spin, reflection-symmetric. The tensor \
-    extension of the 1975 theorem is unchecked; no example meets every hypothesis.")
+    extension of the 1975 theorem is unchecked. The only example: the free field (PP-0342).")
 
 headline_scope PhysProof.os_reconstruction_with_mass_gap_unconditional
   (pillar := "qft-gauge-geometry")
@@ -214,7 +215,16 @@ headline_scope PhysProof.os_reconstruction_with_mass_gap_unconditional
   (grade := conditional_on "one-field case of the OS family axiom")
   (axioms := ["PhysProof.os_reconstruction_family_axiom"])
   (not_verified := "Fields that are not real, integer-spin, reflection-symmetric. The tensor \
-    extension of the 1975 theorem is unchecked; no example meets every hypothesis.")
+    extension of the 1975 theorem is unchecked. The only example: the free field (PP-0342).")
+
+headline_scope PhysProof.FreeSchwinger.freeField_meets_reconstruction_hypotheses
+  (pillar := "qft-gauge-geometry")
+  (source := "Osterwalder and Schrader (1975), axioms with linear growth, checked for the free \
+    massive scalar field in four dimensions; free covariance as in Glimm and Jaffe (1987).")
+  (grade := whole)
+  (axioms := [])
+  (not_verified := "Real test functions. That no rate above m works is not proved. The \
+    measure form of Glimm and Jaffe (OS0-OS4) is not stated.")
 
 headline_scope PhysProof.lattice_to_wightman_unconditional
   (pillar := "qft-gauge-geometry")
@@ -1908,7 +1918,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_unconditional
     "PhysProof.os_reconstruction_family_axiom"
   ])
 
-assert_headline_scope_count 231
+assert_headline_scope_count 232
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`
