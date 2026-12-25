@@ -57,21 +57,6 @@ theorem black_hole_computer_ceilings_positive :
     (0 : ℚ) < black_hole_computer.bit_capacity_ceiling := by
   refine ⟨?_, ?_⟩ <;> simp only [black_hole_computer] <;> positivity
 
-theorem lloyd_coefficient_in_tetrahedron :
-    ∃ side ∈ ({canonicalTetrahedron.landauer_side,
-               canonicalTetrahedron.szilard_side,
-               canonicalTetrahedron.speed_limit_side,
-               canonicalTetrahedron.operational_time_side} : Set _),
-      side.year = 1945 ∨ side.year = 1929 ∨ side.year = 2014 := by
-  refine ⟨canonicalTetrahedron.speed_limit_side, ?_, ?_⟩
-  · simp
-  · left
-    simp [canonicalTetrahedron, mandelstam_tamm_saturation_coefficient]
-
-theorem operational_vertex_year_2014 :
-    canonicalTetrahedron.operational_time_side.year = 2014 := by
-  simp [canonicalTetrahedron, moreva_2014_external_visibility]
-
 def lloyd_rational_ceiling : ℚ := 6366 / 10000
 
 theorem lloyd_rational_ceiling_lt_one :

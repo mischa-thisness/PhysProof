@@ -19,8 +19,8 @@ def barreiro_2008_sdc_capacity : Measurement where
   uncertainty_nonneg := by norm_num
   dimension := Dimension.dimensionless
 
-def sdc_linear_optics_classical_bound : Measurement where
-  experimentName := "SDC linear-optics no-go log₂(3) ≈ 1.585 (bits/qubit)"
+def sdc_linear_optics_classical_bound : TheoryValue where
+  quantityName := "SDC linear-optics no-go log₂(3) ≈ 1.585 (bits/qubit)"
   source := "Lütkenhaus, Calsamiglia & Suominen, PRA 59, 3295 (1999)"
   doi := "10.1103/PhysRevA.59.3295"
   year := 1999
@@ -29,8 +29,8 @@ def sdc_linear_optics_classical_bound : Measurement where
   uncertainty_nonneg := by norm_num
   dimension := Dimension.dimensionless
 
-def sdc_quantum_theoretical_maximum : Measurement where
-  experimentName := "SDC quantum maximum 2 bits/qubit (Bennett-Wiesner 1992)"
+def sdc_quantum_theoretical_maximum : TheoryValue where
+  quantityName := "SDC quantum maximum 2 bits/qubit (Bennett-Wiesner 1992)"
   source := "Bennett & Wiesner, PRL 69, 2881 (1992)"
   doi := "10.1103/PhysRevLett.69.2881"
   year := 1992
@@ -68,20 +68,9 @@ theorem linear_optics_below_quantum_maximum :
   norm_num
 
 inductive Barreiro2008SDCTest : Type
-inductive SDCLinearOpticsBoundTest : Type
-inductive SDCQuantumMaxTest : Type
-
 noncomputable instance : TestablePrediction Barreiro2008SDCTest where
   theoreticalBound := Set.Icc (1585/1000) 2
   measurement := barreiro_2008_sdc_capacity
-
-noncomputable instance : TestablePrediction SDCLinearOpticsBoundTest where
-  theoreticalBound := Set.Icc (1584/1000) (1586/1000)
-  measurement := sdc_linear_optics_classical_bound
-
-noncomputable instance : TestablePrediction SDCQuantumMaxTest where
-  theoreticalBound := Set.Icc 2 2
-  measurement := sdc_quantum_theoretical_maximum
 
 theorem barreiro2008SDCTest_consistent :
     TestablePrediction.isConsistent (alpha := Barreiro2008SDCTest) := by
@@ -89,17 +78,14 @@ theorem barreiro2008SDCTest_consistent :
   rw [Measurement.consistentWith_Icc_iff]
   refine ⟨?_, ?_⟩ <;> simp [barreiro_2008_sdc_capacity] <;> norm_num
 
-theorem sdcLinearOpticsBoundTest_consistent :
-    TestablePrediction.isConsistent (alpha := SDCLinearOpticsBoundTest) := by
-  change sdc_linear_optics_classical_bound.consistentWith
-         (Set.Icc (1584/1000) (1586/1000))
-  rw [Measurement.consistentWith_Icc_iff]
+theorem sdc_linear_optics_classical_bound_band :
+    sdc_linear_optics_classical_bound.interval ⊆ Set.Icc (1584 / 1000 : ℝ) (1586 / 1000) := by
+  rw [TheoryValue.interval_subset_Icc_iff]
   refine ⟨?_, ?_⟩ <;> simp [sdc_linear_optics_classical_bound] <;> norm_num
 
-theorem sdcQuantumMaxTest_consistent :
-    TestablePrediction.isConsistent (alpha := SDCQuantumMaxTest) := by
-  change sdc_quantum_theoretical_maximum.consistentWith (Set.Icc 2 2)
-  rw [Measurement.consistentWith_Icc_iff]
+theorem sdc_quantum_theoretical_maximum_band :
+    sdc_quantum_theoretical_maximum.interval ⊆ Set.Icc (2 : ℝ) 2 := by
+  rw [TheoryValue.interval_subset_Icc_iff]
   refine ⟨?_, ?_⟩ <;> simp [sdc_quantum_theoretical_maximum]
 
 theorem trans_quantum_sdc_rate_falsified :
@@ -188,7 +174,7 @@ theorem sdc_linear_optics_bound_matches_derived :
     |(sdc_linear_optics_classical_bound.value : ℝ) - Real.logb 2 3| ≤
       (sdc_linear_optics_classical_bound.uncertainty : ℝ) ∧
     Real.logb 2 3 ∈
-      TestablePrediction.theoreticalBound (alpha := SDCLinearOpticsBoundTest) := by
+      Set.Icc (1584 / 1000 : ℝ) (1586 / 1000) := by
   obtain ⟨h1, h2⟩ := sdc_log2_three_bracket
   constructor
   · have hunc : (sdc_linear_optics_classical_bound.uncertainty : ℝ) = 1 / 1000 := by
@@ -260,45 +246,56 @@ theorem sdc_s989_local_pauli_encoding_and_five_message_nogo_matches_derived :
         Quantum.SuperdenseCoding.bellDensity t).trace.re = if s = t then 1 else 0) ∧
     (∀ (B : Type) [Fintype B] [DecidableEq B] (C : Quantum.SuperdenseCoding.Code B),
       C.messages = 5 → ¬ (∀ a, (C.decoding a * C.encoding a).trace.re = 1)) ∧
-    TestablePrediction.isConsistent (alpha := SDCQuantumMaxTest) ∧
+    sdc_quantum_theoretical_maximum.interval ⊆ Set.Icc (2 : ℝ) 2 ∧
     ¬ barreiro_2008_sdc_capacity.consistentWith (Set.Ici (21 / 10 : ℝ)) :=
   ⟨Quantum.SuperdenseCoding.pauliEncoding_unitary,
    Quantum.SuperdenseCoding.bell_encoding_local,
    Quantum.SuperdenseCoding.bellDensity_marginal,
    Quantum.SuperdenseCoding.bell_decoding_probability,
    fun _ _ _ C hM => Quantum.SuperdenseCoding.five_messages_rejected C hM,
-   sdcQuantumMaxTest_consistent,
+   sdc_quantum_theoretical_maximum_band,
    trans_quantum_sdc_rate_falsified⟩
 
 theorem sdc_s989_entanglement_doubling_and_barreiro_margins_matches_derived :
     Real.logb 2 2 = 1 ∧
     (sdc_quantum_theoretical_maximum.value : ℝ) = 2 * Real.logb 2 2 ∧
-    sdc_linear_optics_classical_bound.disjointFrom barreiro_2008_sdc_capacity ∧
-    barreiro_2008_sdc_capacity.disjointFrom sdc_quantum_theoretical_maximum ∧
+    Disjoint sdc_linear_optics_classical_bound.interval barreiro_2008_sdc_capacity.interval ∧
+    Disjoint barreiro_2008_sdc_capacity.interval sdc_quantum_theoretical_maximum.interval ∧
     (∀ x ∈ barreiro_2008_sdc_capacity.interval,
       38 / 1000 < x - Real.logb 2 3 ∧
       364 / 1000 ≤ Real.logb 2 4 - x) ∧
     TestablePrediction.isConsistent (alpha := Barreiro2008SDCTest) ∧
-    TestablePrediction.isConsistent (alpha := SDCLinearOpticsBoundTest) ∧
-    TestablePrediction.isConsistent (alpha := SDCQuantumMaxTest) := by
+    sdc_linear_optics_classical_bound.interval ⊆ Set.Icc (1584 / 1000 : ℝ) (1586 / 1000) ∧
+    sdc_quantum_theoretical_maximum.interval ⊆ Set.Icc (2 : ℝ) 2 := by
   have hlog2 : Real.logb 2 2 = 1 := Real.logb_self_eq_one (by norm_num)
   refine ⟨hlog2,
           by rw [sdc_quantum_theoretical_maximum_value, hlog2, mul_one],
-          Measurement.disjointFrom_of_upper_lt_lower _ _
-            (by simp [sdc_linear_optics_classical_bound, barreiro_2008_sdc_capacity]; norm_num),
-          Measurement.disjointFrom_of_upper_lt_lower _ _
-            (by simp [barreiro_2008_sdc_capacity, sdc_quantum_theoretical_maximum]; norm_num),
-          ?_,
+          ?_, ?_, ?_,
           barreiro2008SDCTest_consistent,
-          sdcLinearOpticsBoundTest_consistent,
-          sdcQuantumMaxTest_consistent⟩
-  intro x hx
-  rw [Measurement.interval, Set.mem_Icc] at hx
-  simp only [barreiro_2008_sdc_capacity] at hx
-  push_cast at hx
-  have h3 := sdc_log2_three_bracket.2
-  rw [log2_four_eq_two]
-  constructor <;> linarith [hx.1, hx.2, h3]
+          sdc_linear_optics_classical_bound_band,
+          sdc_quantum_theoretical_maximum_band⟩
+  · rw [Set.disjoint_left]
+    intro x hx hy
+    rw [TheoryValue.interval, Set.mem_Icc] at hx
+    rw [Measurement.interval, Set.mem_Icc] at hy
+    norm_num [sdc_linear_optics_classical_bound] at hx
+    norm_num [barreiro_2008_sdc_capacity] at hy
+    linarith [hx.2, hy.1]
+  · rw [Set.disjoint_left]
+    intro x hx hy
+    rw [Measurement.interval, Set.mem_Icc] at hx
+    rw [TheoryValue.interval, Set.mem_Icc] at hy
+    simp only [barreiro_2008_sdc_capacity] at hx
+    simp only [sdc_quantum_theoretical_maximum] at hy
+    push_cast at hx hy
+    linarith [hx.2, hy.1]
+  · intro x hx
+    rw [Measurement.interval, Set.mem_Icc] at hx
+    simp only [barreiro_2008_sdc_capacity] at hx
+    push_cast at hx
+    have h3 := sdc_log2_three_bracket.2
+    rw [log2_four_eq_two]
+    constructor <;> linarith [hx.1, hx.2, h3]
 
 theorem sdc_w15_convergent_log3_sandwich_and_barreiro_ratio_matches_derived :
     (198 / 125 : ℝ) < Real.logb 2 3 ∧
@@ -339,10 +336,10 @@ theorem sdc_w15_bell_code_saturation_and_suboptimal_message_gaps_matches_derived
     (∀ m : ℕ, 0 < m → m ≤ 3 →
       Real.logb 2 (m : ℝ) ∉ barreiro_2008_sdc_capacity.interval ∧
       ∀ x ∈ barreiro_2008_sdc_capacity.interval, Real.logb 2 (m : ℝ) < x) ∧
-    TestablePrediction.isConsistent (alpha := SDCQuantumMaxTest) := by
+    sdc_quantum_theoretical_maximum.interval ⊆ Set.Icc (2 : ℝ) 2 := by
   have hbell4 : Quantum.SuperdenseCoding.bellCode.messages = 4 := by
     simp [Quantum.SuperdenseCoding.bellCode]
-  refine ⟨hbell4, ?_, ?_, sdcQuantumMaxTest_consistent⟩
+  refine ⟨hbell4, ?_, ?_, sdc_quantum_theoretical_maximum_band⟩
   · rw [hbell4]
     push_cast
     rw [log2_four_eq_two, sdc_quantum_theoretical_maximum_value]
@@ -395,8 +392,8 @@ theorem sdc_w19_bell_density_purity_and_trace_sum_matches_derived :
       (Quantum.SuperdenseCoding.bellCode.decoding a *
         Quantum.SuperdenseCoding.bellCode.encoding a).trace.re) =
       (sdc_quantum_theoretical_maximum.value : ℝ) ∧
-    sdc_linear_optics_classical_bound.consistentWith (Set.Icc (1584 / 1000 : ℝ) (1586 / 1000)) ∧
-    sdc_quantum_theoretical_maximum.consistentWith (Set.Icc (2 : ℝ) 2) := by
+    sdc_linear_optics_classical_bound.interval ⊆ Set.Icc (1584 / 1000 : ℝ) (1586 / 1000) ∧
+    sdc_quantum_theoretical_maximum.interval ⊆ Set.Icc (2 : ℝ) 2 := by
   have hsum :
       (∑ a : Fin Quantum.SuperdenseCoding.bellCode.messages,
         (Quantum.SuperdenseCoding.bellCode.decoding a *
@@ -405,9 +402,9 @@ theorem sdc_w19_bell_density_purity_and_trace_sum_matches_derived :
       Finset.card_univ, Fintype.card_fin]
     simp [Quantum.SuperdenseCoding.bellCode]
   refine ⟨fun s => by simpa using Quantum.SuperdenseCoding.bell_decoding_probability s s,
-    hsum, ?_, ?_, sdcQuantumMaxTest_consistent⟩
+    hsum, ?_, ?_, sdc_quantum_theoretical_maximum_band⟩
   · rw [hsum, log2_four_eq_two, sdc_quantum_theoretical_maximum_value]
-  · rw [Measurement.consistentWith_Icc_iff]
+  · rw [TheoryValue.interval_subset_Icc_iff]
     norm_num [sdc_linear_optics_classical_bound]
 
 theorem sdc_w23_log2_six_decomposition_and_barreiro_quantum_headroom_band_matches_derived :
@@ -439,19 +436,19 @@ theorem sdc_w23_linear_optics_convergent_inclusion_and_bell_row_sums_matches_der
       (∑ t : Fin 4,
         (Quantum.SuperdenseCoding.bellDensity s *
           Quantum.SuperdenseCoding.bellDensity t).trace.re) = 1) ∧
-    sdc_linear_optics_classical_bound.consistentWith (Set.Icc (1584 / 1000 : ℝ) (1586 / 1000)) ∧
-    sdc_quantum_theoretical_maximum.consistentWith (Set.Icc (2 : ℝ) 2) := by
+    sdc_linear_optics_classical_bound.interval ⊆ Set.Icc (1584 / 1000 : ℝ) (1586 / 1000) ∧
+    sdc_quantum_theoretical_maximum.interval ⊆ Set.Icc (2 : ℝ) 2 := by
   have h15 := sdc_w15_convergent_log3_sandwich_and_barreiro_ratio_matches_derived
-  refine ⟨⟨le_of_lt h15.1, le_of_lt h15.2.1⟩, ?_, ?_, ?_, sdcQuantumMaxTest_consistent⟩
+  refine ⟨⟨le_of_lt h15.1, le_of_lt h15.2.1⟩, ?_, ?_, ?_, sdc_quantum_theoretical_maximum_band⟩
   · intro x hx
     rw [Set.mem_Icc] at hx
-    rw [Measurement.interval, Set.mem_Icc]
+    rw [TheoryValue.interval, Set.mem_Icc]
     simp only [sdc_linear_optics_classical_bound]
     push_cast
     exact ⟨by linarith [hx.1], by linarith [hx.2]⟩
   · intro s
     simp [Quantum.SuperdenseCoding.bell_decoding_probability]
-  · rw [Measurement.consistentWith_Icc_iff]
+  · rw [TheoryValue.interval_subset_Icc_iff]
     norm_num [sdc_linear_optics_classical_bound]
 
 theorem sdc_w27_log2_nine_and_twentyfour_decompositions_and_barreiro_ratio_band_matches_derived :
@@ -483,12 +480,13 @@ theorem sdc_w27_linear_optics_to_barreiro_gap_band_and_bell_off_diagonal_orthogo
     (∀ s t : Fin 4, s ≠ t →
       (Quantum.SuperdenseCoding.bellDensity s *
         Quantum.SuperdenseCoding.bellDensity t).trace.re = 0) ∧
-    sdc_linear_optics_classical_bound.consistentWith (Set.Icc (1584 / 1000 : ℝ) (1586 / 1000)) ∧
-    sdc_quantum_theoretical_maximum.consistentWith (Set.Icc (2 : ℝ) 2) := by
+    sdc_linear_optics_classical_bound.interval ⊆ Set.Icc (1584 / 1000 : ℝ) (1586 / 1000) ∧
+    sdc_quantum_theoretical_maximum.interval ⊆ Set.Icc (2 : ℝ) 2 := by
   have h23 := sdc_w23_linear_optics_convergent_inclusion_and_bell_row_sums_matches_derived
-  refine ⟨?_, ?_, h23.2.2.2.1, sdcQuantumMaxTest_consistent⟩
+  refine ⟨?_, ?_, h23.2.2.2.1, sdc_quantum_theoretical_maximum_band⟩
   · intro l hl b hb
-    rw [Measurement.interval, Set.mem_Icc] at hl hb
+    rw [TheoryValue.interval, Set.mem_Icc] at hl
+    rw [Measurement.interval, Set.mem_Icc] at hb
     simp only [sdc_linear_optics_classical_bound] at hl
     simp only [barreiro_2008_sdc_capacity] at hb
     push_cast at hl hb
@@ -513,7 +511,8 @@ theorem sdc_w31_log2_eighteen_gap_matches_derived :
   · rw [h27.2.1, h23.1, sdc_quantum_theoretical_maximum_value]
     ring
   · intro l hl b hb
-    rw [Measurement.interval, Set.mem_Icc] at hl hb
+    rw [TheoryValue.interval, Set.mem_Icc] at hl
+    rw [Measurement.interval, Set.mem_Icc] at hb
     simp only [sdc_linear_optics_classical_bound] at hl
     simp only [barreiro_2008_sdc_capacity] at hb
     push_cast at hl hb
@@ -528,15 +527,15 @@ theorem sdc_w31_bell_matrix_sum_matches_derived :
     (∀ l ∈ sdc_linear_optics_classical_bound.interval,
       (sdc_quantum_theoretical_maximum.value : ℝ) - l ∈
         Set.Icc (414 / 1000 : ℝ) (416 / 1000)) ∧
-    sdc_linear_optics_classical_bound.consistentWith (Set.Icc (1584 / 1000 : ℝ) (1586 / 1000)) ∧
-    sdc_quantum_theoretical_maximum.consistentWith (Set.Icc (2 : ℝ) 2) := by
+    sdc_linear_optics_classical_bound.interval ⊆ Set.Icc (1584 / 1000 : ℝ) (1586 / 1000) ∧
+    sdc_quantum_theoretical_maximum.interval ⊆ Set.Icc (2 : ℝ) 2 := by
   have h23 := sdc_w23_linear_optics_convergent_inclusion_and_bell_row_sums_matches_derived
-  refine ⟨?_, ?_, h23.2.2.2.1, sdcQuantumMaxTest_consistent⟩
+  refine ⟨?_, ?_, h23.2.2.2.1, sdc_quantum_theoretical_maximum_band⟩
   · simp only [h23.2.2.1, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
       sdc_quantum_theoretical_maximum_value]
     norm_num
   · intro l hl
-    rw [Measurement.interval, Set.mem_Icc] at hl
+    rw [TheoryValue.interval, Set.mem_Icc] at hl
     simp only [sdc_linear_optics_classical_bound, sdc_quantum_theoretical_maximum] at hl ⊢
     push_cast at hl ⊢
     rw [Set.mem_Icc]

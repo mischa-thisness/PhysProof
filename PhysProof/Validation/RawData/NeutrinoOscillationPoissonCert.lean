@@ -1,13 +1,13 @@
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Util.ZeroAxiomKit
 
-/-! Neutrino Oscillation Poisson E4 Cert — Pure CIC_0 KamLAND, Daya Bay, and T2K zero-mixing exclusion. -/
+/-! Neutrino Oscillation Poisson E3 Cert — Pure CIC_0 zero-mixing exclusion from published KamLAND, Daya Bay, and T2K totals, expectations, and errors. -/
 
 namespace PhysProof.Validation.RawData.NeutrinoOscillationPoissonCert
 
 open PhysProof.ZeroAxiomKit
 
-def neutrinoEmpiricalTierCode : Nat := 4
+def neutrinoEmpiricalTierCode : Nat := 3
 def neutrinoCausalStatus : String := "RetrospectiveCanonical"
 def neutrinoZeroBundledRawData : Bool := true
 def kamland2005Doi : String := "10.1103/PhysRevLett.94.081801"
@@ -154,8 +154,8 @@ theorem negControl_zero_mixing_hypotheses_rejected :
     isPhysicalOscParams mutantUnphysicalOsc = false :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
-theorem neutrino_oscillation_poisson_e4_certificate :
-    neutrinoEmpiricalTierCode = 4 ∧
+theorem neutrino_oscillation_poisson_certificate :
+    neutrinoEmpiricalTierCode = 3 ∧
     neutrinoZeroBundledRawData = true ∧
     checkNeutrinoOscillationSuite kamland2005Bin kamland2008Bin dayaBay2012Eh3 t2k2014ObsNue = true ∧
     (10 * kamland2008Bin.obsEvents < kamland2008Bin.expNoOsc10 ∧
@@ -196,6 +196,6 @@ assert_zero_axioms zero_mass_splitting_implies_unit_survival
 assert_zero_axioms checkDisappearanceDeficitSigma_sound
 assert_zero_axioms checkRatioBelowOneSigma_sound
 assert_zero_axioms negControl_zero_mixing_hypotheses_rejected
-assert_zero_axioms neutrino_oscillation_poisson_e4_certificate
+assert_zero_axioms neutrino_oscillation_poisson_certificate
 
 end PhysProof.Validation.RawData.NeutrinoOscillationPoissonCert

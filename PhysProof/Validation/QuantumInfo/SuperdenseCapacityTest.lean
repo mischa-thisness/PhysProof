@@ -81,7 +81,7 @@ theorem sdc_w6_dual_experiment_capacity_hierarchy_matches_derived :
     SuperdenseCapacityCertificate := by
   refine ⟨?_, ?_, superdense_capacity_certificate⟩
   · intro x hx y hy z hz
-    norm_num [Measurement.interval, sdc_linear_optics_classical_bound] at hx
+    norm_num [TheoryValue.interval, sdc_linear_optics_classical_bound] at hx
     norm_num [Measurement.interval, barreiro_2008_sdc_capacity] at hy
     norm_num [Measurement.interval, williams2017_sdc_capacity] at hz
     rw [log2_four_eq_two]
@@ -322,7 +322,8 @@ theorem sdc_cap_w27_williams_linear_optics_gap_band_and_log2_twelve_ceiling_matc
   have h23 := sdc_cap_w23_williams_barreiro_difference_band_and_quantum_headroom_matches_derived
   refine ⟨by linarith [h12], ?_, h23.2.1, williams2017CapacityTest_consistent⟩
   intro l hl w hw
-  rw [Measurement.interval, Set.mem_Icc] at hl hw
+  rw [TheoryValue.interval, Set.mem_Icc] at hl
+  rw [Measurement.interval, Set.mem_Icc] at hw
   simp only [sdc_linear_optics_classical_bound] at hl
   simp only [williams2017_sdc_capacity] at hw
   push_cast at hl hw
@@ -342,7 +343,8 @@ theorem sdc_cap_w27_three_benchmark_sum_band_and_williams_shortfall_ratio_matche
     push_cast
     norm_num
   · intro l hl b hb w hw
-    rw [Measurement.interval, Set.mem_Icc] at hl hb hw
+    rw [TheoryValue.interval, Set.mem_Icc] at hl
+    rw [Measurement.interval, Set.mem_Icc] at hb hw
     simp only [sdc_linear_optics_classical_bound] at hl
     simp only [barreiro_2008_sdc_capacity] at hb
     simp only [williams2017_sdc_capacity] at hw

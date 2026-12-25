@@ -36,7 +36,7 @@ theorem qMutualInfo_pure_pos_of_not_separable (ψ : Ket (a × b)) (h : ¬ (MStat
     0 < qMutualInfo (MState.pure ψ) := by
   rw [qMutualInfo, ← Sᵥₙ_of_partial_eq ψ, Sᵥₙ_of_pure_zero]
   have hne : Sᵥₙ (MState.pure ψ).traceLeft ≠ 0 := fun hz => by
-    obtain ⟨φ, hφ⟩ := (Sᵥₙ_eq_zero_iff_pure _).mp hz; exact h ((MState.pure_separable_iff_traceLeft_pure ψ).mpr ⟨φ, hφ.symm⟩)
+    obtain ⟨φ, hφ⟩ := (Sᵥₙ_eq_zero_iff_pure _).mp hz; exact h ((MState.pure_separable_iff_traceLeft_pure_het ψ).mpr ⟨φ, hφ.symm⟩)
   linarith [lt_of_le_of_ne (Sᵥₙ_nonneg (MState.pure ψ).traceLeft) (Ne.symm hne)]
 
 private def hadamardMap (C : Matrix d d ℂ) : MatrixMap d d ℂ where

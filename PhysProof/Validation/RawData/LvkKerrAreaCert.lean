@@ -1,10 +1,10 @@
 import PhysProof.Util.AssertPureKernel
 
-/-! LVK C2 Kerr Area Cert — Init-only E4 strain gate and E3.5 disjoint ringdown Kerr area checks. -/
+/-! LVK C2 Kerr Area Cert — Init-only E3.5 strain timing gate and disjoint ringdown Kerr area checks on values fitted outside the kernel. -/
 
 namespace PhysProof.Validation.RawData.LvkKerrAreaCert
 
-def c2StrainTierCode : Nat := 4
+def c2StrainTierCode : Nat := 5
 def c2PeTierCode : Nat := 5
 def c2CausalStatus : String := "RetrospectiveCanonical"
 def c2Sku : String := "cpu-highram"
@@ -210,7 +210,7 @@ def negControlFloMutant : QNat := ⟨1714, 1000⟩
 def negControlFhiMutant : QNat := ⟨1715, 1000⟩
 
 theorem c2_metadata_provenance_and_quarantine_ok :
-    c2StrainTierCode = 4 ∧
+    c2StrainTierCode = 5 ∧
     c2PeTierCode = 5 ∧
     c2ZeroBundledRawData = true ∧
     c2FullImrBilbyQuarantined = true ∧
@@ -257,7 +257,7 @@ theorem c2_malmquist_o4b_concordance_and_negative_controls :
   ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 theorem c2_lvk_kerr_area_e35_certificate :
-    c2StrainTierCode = 4 ∧
+    c2StrainTierCode = 5 ∧
     c2PeTierCode = 5 ∧
     c2ZeroBundledRawData = true ∧
     c2FullImrBilbyQuarantined = true ∧

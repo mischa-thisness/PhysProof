@@ -87,20 +87,14 @@ theorem pw_povm_w6_noise_nonidentification_matches_derived :
       (jointPOVM sharp θ).measure noisyState bj :=
   readout_does_not_identify_clock_noise
 
-theorem pw_povm_s987_sixth_turn_extrema_and_lower_bound_matches_derived (θ : ℝ) (b : Bool) :
+theorem pw_povm_s987_sixth_turn_extrema_and_clock_probability_matches_derived (θ : ℝ) (b : Bool) :
     conditional sixthTurn 0 false 0 (stateDensity singlet singlet_normalized) = 1 / 4 ∧
     conditional sixthTurn (Real.pi / 2) false 0 (stateDensity singlet singlet_normalized) = 3 / 4 ∧
-    readoutContrast (fun φ => conditional sixthTurn φ false 0
-      (stateDensity singlet singlet_normalized)) ∈
-      TestablePrediction.theoreticalBound (alpha := Moreva2014ExternalVisibilityTest) ∧
     clockProbability sixthTurn θ b (stateDensity singlet singlet_normalized) = 1 / 2 := by
-  refine ⟨?_, ?_, ?_, singlet_clock_probability sixthTurn θ b⟩
+  refine ⟨?_, ?_, singlet_clock_probability sixthTurn θ b⟩
   · rw [sixthTurn_conditional_H]
     norm_num
   · rw [sixthTurn_conditional_H, Real.sin_pi_div_two]
-    norm_num
-  · rw [sixthTurn_contrast]
-    change (1 / 2 : ℝ) ∈ Set.Icc (5 / 10 : ℝ) 1
     norm_num
 
 theorem pw_povm_s987_sharp_ceiling_and_symmetric_jitter_matches_derived
@@ -135,7 +129,7 @@ theorem pw_povm_s991_joint_affine_and_quadrature_probabilities_matches_derived :
     norm_num
   have h0 : conditional sixthTurn 0 false 0
       (stateDensity singlet singlet_normalized) = 1 / 4 :=
-    (pw_povm_s987_sixth_turn_extrema_and_lower_bound_matches_derived 0 false).1
+    (pw_povm_s987_sixth_turn_extrema_and_clock_probability_matches_derived 0 false).1
   refine ⟨hcond, ?_, ?_, ?_, ?_⟩
   · rw [singlet_joint_H sixthTurn (Real.pi / 4), hcond]
     norm_num
@@ -151,13 +145,11 @@ theorem pw_povm_s991_product_eigen_flat_and_noisy_joint_matches_derived :
       ((jointPOVM sixthTurn θ).measure
         (stateDensity productEigen productEigen_normalized) bj : ℝ) = 1 / 4) ∧
     ((jointPOVM sharp 0).measure noisyState (false, 0) : ℝ) = 1 / 8 ∧
-    ((jointPOVM sharp (Real.pi / 2)).measure noisyState (false, 0) : ℝ) = 3 / 8 ∧
-    TestablePrediction.isConsistent (alpha := Moreva2014ExternalVisibilityTest) := by
+    ((jointPOVM sharp (Real.pi / 2)).measure noisyState (false, 0) : ℝ) = 3 / 8 := by
   have hpi2 : conditional sixthTurn (Real.pi / 2) false 0
       (stateDensity singlet singlet_normalized) = 3 / 4 :=
-    (pw_povm_s987_sixth_turn_extrema_and_lower_bound_matches_derived 0 false).2.1
-  refine ⟨fun θ bj => productEigen_joint_flat sixthTurn θ bj, ?_, ?_,
-    moreva2014ExternalVisibilityTest_consistent⟩
+    (pw_povm_s987_sixth_turn_extrema_and_clock_probability_matches_derived 0 false).2.1
+  refine ⟨fun θ bj => productEigen_joint_flat sixthTurn θ bj, ?_, ?_⟩
   · rw [← clock_state_noise_identical 0 (false, 0)]
     exact pw_povm_s991_joint_affine_and_quadrature_probabilities_matches_derived.2.2.2.1
   · rw [← clock_state_noise_identical (Real.pi / 2) (false, 0),
@@ -183,7 +175,7 @@ theorem pw_povm_w18_sixth_turn_and_third_turn_conditional_and_joint_matches_deri
     norm_num
   have hpi2 : conditional sixthTurn (Real.pi / 2) false 0
       (stateDensity singlet singlet_normalized) = 3 / 4 :=
-    (pw_povm_s987_sixth_turn_extrema_and_lower_bound_matches_derived 0 false).2.1
+    (pw_povm_s987_sixth_turn_extrema_and_clock_probability_matches_derived 0 false).2.1
   refine ⟨h6, ?_, ?_, ?_, ?_, ?_⟩
   · rw [sixthTurn_conditional_H, Real.sin_pi_div_three, div_pow, Real.sq_sqrt (by norm_num)]
     norm_num
@@ -202,10 +194,7 @@ theorem pw_povm_w18_symmetric_jitter_special_angles_and_noisy_complement_matches
     readoutContrast (fun θ => conditional (symmetric (Real.pi / 4)) θ false 0
       (stateDensity singlet singlet_normalized)) = 0 ∧
     ((jointPOVM sharp 0).measure noisyState (false, 1) : ℝ) = 3 / 8 ∧
-    ((jointPOVM sharp (Real.pi / 4)).measure noisyState (false, 0) : ℝ) = 1 / 4 ∧
-    readoutContrast (fun θ => conditional (symmetric (Real.pi / 6)) θ false 0
-      (stateDensity singlet singlet_normalized)) ∈
-      TestablePrediction.theoreticalBound (alpha := Moreva2014ExternalVisibilityTest) := by
+    ((jointPOVM sharp (Real.pi / 4)).measure noisyState (false, 0) : ℝ) = 1 / 4 := by
   have hsym6 : readoutContrast (fun θ => conditional (symmetric (Real.pi / 6)) θ false 0
       (stateDensity singlet singlet_normalized)) = 1 / 2 := by
     have hcos6 : 0 ≤ Real.cos (2 * (Real.pi / 6)) := by
@@ -213,7 +202,7 @@ theorem pw_povm_w18_symmetric_jitter_special_angles_and_noisy_complement_matches
       norm_num
     rw [(pw_povm_s987_sharp_ceiling_and_symmetric_jitter_matches_derived (Real.pi / 6) hcos6).2.1,
       show 2 * (Real.pi / 6) = Real.pi / 3 by ring, Real.cos_pi_div_three]
-  refine ⟨hsym6, ?_, ?_, ?_, ?_⟩
+  refine ⟨hsym6, ?_, ?_, ?_⟩
   · have hcos4 : 0 ≤ Real.cos (2 * (Real.pi / 4)) := by
       rw [show 2 * (Real.pi / 4) = Real.pi / 2 by ring, Real.cos_pi_div_two]
     rw [(pw_povm_s987_sharp_ceiling_and_symmetric_jitter_matches_derived (Real.pi / 4) hcos4).2.1,
@@ -222,9 +211,6 @@ theorem pw_povm_w18_symmetric_jitter_special_angles_and_noisy_complement_matches
     exact pw_povm_s991_joint_affine_and_quadrature_probabilities_matches_derived.2.2.2.2
   · rw [← clock_state_noise_identical (Real.pi / 4) (false, 0)]
     exact pw_povm_s991_joint_affine_and_quadrature_probabilities_matches_derived.2.1
-  · rw [hsym6]
-    change (1 / 2 : ℝ) ∈ Set.Icc (5 / 10 : ℝ) 1
-    norm_num
 
 theorem pw_povm_w22_sixth_turn_sharp_interpolation_and_noisy_sixth_turn_matches_derived :
     (∀ θ : ℝ, conditional sixthTurn θ false 0
@@ -236,26 +222,19 @@ theorem pw_povm_w22_sixth_turn_sharp_interpolation_and_noisy_sixth_turn_matches_
       (1 + 4 * ((jointPOVM sharp θ).measure
         (stateDensity singlet singlet_normalized) (false, 0) : ℝ)) / 8) ∧
     ((jointPOVM sharp (Real.pi / 6)).measure noisyState (false, 0) : ℝ) = 3 / 16 ∧
-    ((jointPOVM sharp (Real.pi / 6)).measure noisyState (false, 1) : ℝ) = 5 / 16 ∧
-    TestablePrediction.isConsistent (alpha := Moreva2014ExternalVisibilityTest) := by
+    ((jointPOVM sharp (Real.pi / 6)).measure noisyState (false, 1) : ℝ) = 5 / 16 := by
   have h18 := pw_povm_w18_sixth_turn_and_third_turn_conditional_and_joint_matches_derived
-  refine ⟨fun θ => by rw [sixthTurn_conditional_H, sharp_conditional_H]; ring,
-    fun θ => by
+  exact ⟨fun θ => by rw [sixthTurn_conditional_H, sharp_conditional_H]; ring, fun θ => by
       rw [singlet_joint_H sixthTurn θ, singlet_joint_H sharp θ,
         sixthTurn_conditional_H, sharp_conditional_H]
-      ring,
-    by rw [← clock_state_noise_identical (Real.pi / 6) (false, 0)]; exact h18.2.2.1,
-    by rw [← clock_state_noise_identical (Real.pi / 6) (false, 1)]; exact h18.2.2.2.1,
-    moreva2014ExternalVisibilityTest_consistent⟩
+      ring, by rw [← clock_state_noise_identical (Real.pi / 6) (false, 0)]; exact h18.2.2.1,
+    by rw [← clock_state_noise_identical (Real.pi / 6) (false, 1)]; exact h18.2.2.2.1⟩
 
-theorem pw_povm_w22_symmetric_twelfth_turn_contrast_and_moreva_visibility_matches_derived :
+theorem pw_povm_w22_symmetric_twelfth_turn_contrast_matches_derived :
     readoutContrast (fun θ => conditional (symmetric (Real.pi / 12)) θ false 0
       (stateDensity singlet singlet_normalized)) = Real.sqrt 3 / 2 ∧
     (readoutContrast (fun θ => conditional (symmetric (Real.pi / 12)) θ false 0
       (stateDensity singlet singlet_normalized))) ^ 2 = 3 / 4 ∧
-    (readoutContrast (fun θ => conditional (symmetric (Real.pi / 12)) θ false 0
-      (stateDensity singlet singlet_normalized))) ^ 2 ∈
-      moreva_2014_external_visibility.interval ∧
     ((jointPOVM sharp (Real.pi / 2)).measure noisyState (false, 1) : ℝ) = 1 / 8 := by
   have hsym12 : readoutContrast (fun θ => conditional (symmetric (Real.pi / 12)) θ false 0
       (stateDensity singlet singlet_normalized)) = Real.sqrt 3 / 2 := by
@@ -269,12 +248,7 @@ theorem pw_povm_w22_symmetric_twelfth_turn_contrast_and_moreva_visibility_matche
       (stateDensity singlet singlet_normalized))) ^ 2 = 3 / 4 := by
     rw [hsym12, div_pow, Real.sq_sqrt (by norm_num)]
     norm_num
-  refine ⟨hsym12, hsq, ?_, ?_⟩
-  · rw [hsq]
-    unfold Measurement.interval
-    rw [Set.mem_Icc]
-    simp [moreva_2014_external_visibility]
-    norm_num
+  refine ⟨hsym12, hsq, ?_⟩
   · rw [← clock_state_noise_identical (Real.pi / 2) (false, 1)]
     exact pw_povm_w18_sixth_turn_and_third_turn_conditional_and_joint_matches_derived.2.2.2.2.2
 
@@ -285,10 +259,7 @@ theorem pw_povm_w26_third_turn_joint_and_noisy_sharp_probabilities_matches_deriv
       (stateDensity singlet singlet_normalized) (false, 1) : ℝ) = 3 / 16 ∧
     ((jointPOVM sharp (Real.pi / 3)).measure noisyState (false, 0) : ℝ) = 5 / 16 ∧
     ((jointPOVM sharp (Real.pi / 3)).measure noisyState (false, 1) : ℝ) = 3 / 16 ∧
-    ((jointPOVM sharp (Real.pi / 4)).measure noisyState (false, 1) : ℝ) = 1 / 4 ∧
-    conditional sixthTurn (Real.pi / 3) false 0
-      (stateDensity singlet singlet_normalized) ∈
-      TestablePrediction.theoreticalBound (alpha := Moreva2014ExternalVisibilityTest) := by
+    ((jointPOVM sharp (Real.pi / 4)).measure noisyState (false, 1) : ℝ) = 1 / 4 := by
   have h18 := pw_povm_w18_sixth_turn_and_third_turn_conditional_and_joint_matches_derived
   have h991 := pw_povm_s991_joint_affine_and_quadrature_probabilities_matches_derived
   have hj0 : ((jointPOVM sixthTurn (Real.pi / 3)).measure
@@ -299,24 +270,18 @@ theorem pw_povm_w26_third_turn_joint_and_noisy_sharp_probabilities_matches_deriv
       (stateDensity singlet singlet_normalized) (false, 1) : ℝ) = 3 / 16 := by
     rw [singlet_joint_V sixthTurn (Real.pi / 3), singlet_joint_H sixthTurn (Real.pi / 3), h18.2.1]
     norm_num
-  refine ⟨hj0, hj1,
-    by rw [← clock_state_noise_identical (Real.pi / 3) (false, 0)]; exact hj0,
+  exact ⟨hj0, hj1, by rw [← clock_state_noise_identical (Real.pi / 3) (false, 0)]; exact hj0,
     by rw [← clock_state_noise_identical (Real.pi / 3) (false, 1)]; exact hj1,
-    by rw [← clock_state_noise_identical (Real.pi / 4) (false, 1)]; exact h991.2.2.1,
-    by rw [h18.2.1]; change (5 / 8 : ℝ) ∈ Set.Icc (5 / 10 : ℝ) 1; norm_num⟩
+    by rw [← clock_state_noise_identical (Real.pi / 4) (false, 1)]; exact h991.2.2.1⟩
 
 theorem pw_povm_w26_symmetric_eighth_turn_contrast_and_sixth_turn_v_complement_matches_derived :
     readoutContrast (fun θ => conditional (symmetric (Real.pi / 8)) θ false 0
       (stateDensity singlet singlet_normalized)) = Real.sqrt 2 / 2 ∧
     (readoutContrast (fun θ => conditional (symmetric (Real.pi / 8)) θ false 0
       (stateDensity singlet singlet_normalized))) ^ 2 = 1 / 2 ∧
-    (readoutContrast (fun θ => conditional (symmetric (Real.pi / 8)) θ false 0
-      (stateDensity singlet singlet_normalized))) ^ 2 ∈
-      TestablePrediction.theoreticalBound (alpha := Moreva2014ExternalVisibilityTest) ∧
     (∀ θ : ℝ, conditional sixthTurn θ false 0 (stateDensity singlet singlet_normalized) +
       conditional sixthTurn (Real.pi / 2 - θ) false 0
-        (stateDensity singlet singlet_normalized) = 1) ∧
-    TestablePrediction.isConsistent (alpha := Moreva2014InternalStationarityTest) := by
+        (stateDensity singlet singlet_normalized) = 1) := by
   have hsym8 : readoutContrast (fun θ => conditional (symmetric (Real.pi / 8)) θ false 0
       (stateDensity singlet singlet_normalized)) = Real.sqrt 2 / 2 := by
     have hcos8 : 0 ≤ Real.cos (2 * (Real.pi / 8)) := by
@@ -329,10 +294,7 @@ theorem pw_povm_w26_symmetric_eighth_turn_contrast_and_sixth_turn_v_complement_m
       (stateDensity singlet singlet_normalized))) ^ 2 = 1 / 2 := by
     rw [hsym8, div_pow, Real.sq_sqrt (by norm_num)]
     norm_num
-  refine ⟨hsym8, hsq, ?_, ?_, moreva2014InternalStationarityTest_consistent⟩
-  · rw [hsq]
-    change (1 / 2 : ℝ) ∈ Set.Icc (5 / 10 : ℝ) 1
-    norm_num
+  refine ⟨hsym8, hsq, ?_⟩
   · intro θ
     rw [sixthTurn_conditional_H, sixthTurn_conditional_H, Real.sin_pi_div_two_sub]
     linarith [Real.sin_sq_add_cos_sq θ]
@@ -347,13 +309,10 @@ theorem pw_povm_w30_sixth_turn_branch_bias_and_special_angles_matches_derived :
     1 - 2 * conditional sixthTurn (Real.pi / 3) false 0 (stateDensity singlet singlet_normalized) =
       -(1 / 4) ∧
     1 - 2 * conditional sixthTurn (Real.pi / 2) false 0 (stateDensity singlet singlet_normalized) =
-      -(1 / 2) ∧
-    1 - conditional sixthTurn 0 false 0 (stateDensity singlet singlet_normalized) ∈
-      moreva_2014_external_visibility.interval ∧
-    TestablePrediction.isConsistent (alpha := Moreva2014ExternalVisibilityTest) := by
-  have hs987 := pw_povm_s987_sixth_turn_extrema_and_lower_bound_matches_derived 0 false
+      -(1 / 2) := by
+  have hs987 := pw_povm_s987_sixth_turn_extrema_and_clock_probability_matches_derived 0 false
   have hw18 := pw_povm_w18_sixth_turn_and_third_turn_conditional_and_joint_matches_derived
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, moreva2014ExternalVisibilityTest_consistent⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro θ
     rw [sixthTurn_conditional_H]
     linarith [Real.sin_sq_add_cos_sq θ]
@@ -364,11 +323,6 @@ theorem pw_povm_w30_sixth_turn_branch_bias_and_special_angles_matches_derived :
   · rw [hw18.2.1]
     norm_num
   · rw [hs987.2.1]
-    norm_num
-  · rw [hs987.1]
-    unfold Measurement.interval
-    rw [Set.mem_Icc]
-    simp [moreva_2014_external_visibility]
     norm_num
 
 theorem pw_povm_w30_symmetric_twelfth_sixth_pythagorean_and_sharp_ceiling_matches_derived :
@@ -382,11 +336,6 @@ theorem pw_povm_w30_symmetric_twelfth_sixth_pythagorean_and_sharp_ceiling_matche
       (stateDensity singlet singlet_normalized))) ^ 2 +
       (readoutContrast (fun θ => conditional sixthTurn θ false 0
         (stateDensity singlet singlet_normalized))) ^ 2 = 3 / 4 ∧
-    (readoutContrast (fun θ => conditional (symmetric (Real.pi / 8)) θ false 0
-      (stateDensity singlet singlet_normalized))) ^ 2 +
-      (readoutContrast (fun θ => conditional sixthTurn θ false 0
-        (stateDensity singlet singlet_normalized))) ^ 2 ∈
-      moreva_2014_external_visibility.interval ∧
     readoutContrast (fun θ => conditional (symmetric 0) θ false 0
       (stateDensity singlet singlet_normalized)) ∈ page_wootters_qm_ceiling.interval ∧
     TestablePrediction.isConsistent (alpha := PageWoottersQMCeilingTest) := by
@@ -394,7 +343,7 @@ theorem pw_povm_w30_symmetric_twelfth_sixth_pythagorean_and_sharp_ceiling_matche
       (stateDensity singlet singlet_normalized)) = 1 := by
     rw [(pw_povm_s987_sharp_ceiling_and_symmetric_jitter_matches_derived 0 (by simp)).2.1]
     simp
-  have h12 := pw_povm_w22_symmetric_twelfth_turn_contrast_and_moreva_visibility_matches_derived.2.1
+  have h12 := pw_povm_w22_symmetric_twelfth_turn_contrast_matches_derived.2.1
   have h6 := pw_povm_w18_symmetric_jitter_special_angles_and_noisy_complement_matches_derived.1
   have h8 := pw_povm_w26_symmetric_eighth_turn_contrast_and_sixth_turn_v_complement_matches_derived.2.1
   have hsum34 :
@@ -404,13 +353,8 @@ theorem pw_povm_w30_symmetric_twelfth_sixth_pythagorean_and_sharp_ceiling_matche
         (stateDensity singlet singlet_normalized))) ^ 2 = 3 / 4 := by
     rw [h8, sixthTurn_contrast]
     norm_num
-  refine ⟨hsym0, ?_, hsum34, ?_, ?_, pageWoottersQMCeilingTest_consistent⟩
+  refine ⟨hsym0, ?_, hsum34, ?_, pageWoottersQMCeilingTest_consistent⟩
   · rw [h12, h6]
-    norm_num
-  · rw [hsum34]
-    unfold Measurement.interval
-    rw [Set.mem_Icc]
-    simp [moreva_2014_external_visibility]
     norm_num
   · rw [hsym0]
     unfold Measurement.interval
@@ -431,10 +375,7 @@ theorem pw_povm_w34_5pi6_prob_matches_derived :
       (stateDensity singlet singlet_normalized) (false, 0) : ℝ) = 3 / 16 ∧
     ((jointPOVM sixthTurn (5 * Real.pi / 6)).measure
       (stateDensity singlet singlet_normalized) (false, 1) : ℝ) = 5 / 16 ∧
-    ((jointPOVM sharp (5 * Real.pi / 6)).measure noisyState (false, 0) : ℝ) = 3 / 16 ∧
-    conditional sixthTurn (2 * Real.pi / 3) false 0
-      (stateDensity singlet singlet_normalized) ∈
-      TestablePrediction.theoreticalBound (alpha := Moreva2014ExternalVisibilityTest) := by
+    ((jointPOVM sharp (5 * Real.pi / 6)).measure noisyState (false, 0) : ℝ) = 3 / 16 := by
   have h18 := pw_povm_w18_sixth_turn_and_third_turn_conditional_and_joint_matches_derived
   have hsym : ∀ θ : ℝ,
       conditional sixthTurn (Real.pi - θ) false 0
@@ -458,9 +399,8 @@ theorem pw_povm_w34_5pi6_prob_matches_derived :
     rw [singlet_joint_V sixthTurn (5 * Real.pi / 6),
       singlet_joint_H sixthTurn (5 * Real.pi / 6), h56]
     norm_num
-  refine ⟨hsym, h56, h23, hj0, hj1,
-    by rw [← clock_state_noise_identical (5 * Real.pi / 6) (false, 0)]; exact hj0,
-    by rw [h23]; change (5 / 8 : ℝ) ∈ Set.Icc (5 / 10 : ℝ) 1; norm_num⟩
+  exact ⟨hsym, h56, h23, hj0, hj1,
+    by rw [← clock_state_noise_identical (5 * Real.pi / 6) (false, 0)]; exact hj0⟩
 
 theorem pw_povm_w34_sq_gap_matches_derived :
     (readoutContrast (fun θ => conditional (symmetric 0) θ false 0
@@ -474,15 +414,9 @@ theorem pw_povm_w34_sq_gap_matches_derived :
     (readoutContrast (fun θ => conditional (symmetric (Real.pi / 8)) θ false 0
       (stateDensity singlet singlet_normalized))) ^ 2 -
       (readoutContrast (fun θ => conditional sixthTurn θ false 0
-        (stateDensity singlet singlet_normalized))) ^ 2 = 1 / 4 ∧
-    (readoutContrast (fun θ => conditional (symmetric 0) θ false 0
-      (stateDensity singlet singlet_normalized))) ^ 2 -
-      (readoutContrast (fun θ => conditional sixthTurn θ false 0
-        (stateDensity singlet singlet_normalized))) ^ 2 ∈
-      moreva_2014_external_visibility.interval ∧
-    TestablePrediction.isConsistent (alpha := Moreva2014InternalStationarityTest) := by
+        (stateDensity singlet singlet_normalized))) ^ 2 = 1 / 4 := by
   have h30 := pw_povm_w30_symmetric_twelfth_sixth_pythagorean_and_sharp_ceiling_matches_derived
-  have h12 := pw_povm_w22_symmetric_twelfth_turn_contrast_and_moreva_visibility_matches_derived.2.1
+  have h12 := pw_povm_w22_symmetric_twelfth_turn_contrast_matches_derived.2.1
   have h6 := pw_povm_w18_symmetric_jitter_special_angles_and_noisy_complement_matches_derived.1
   have h8 := pw_povm_w26_symmetric_eighth_turn_contrast_and_sixth_turn_v_complement_matches_derived.2.1
   have hgap34 :
@@ -492,15 +426,10 @@ theorem pw_povm_w34_sq_gap_matches_derived :
         (stateDensity singlet singlet_normalized))) ^ 2 = 3 / 4 := by
     rw [h30.1, sixthTurn_contrast]
     norm_num
-  refine ⟨hgap34, ?_, ?_, ?_, moreva2014InternalStationarityTest_consistent⟩
+  refine ⟨hgap34, ?_, ?_⟩
   · rw [h12, h6]
     norm_num
   · rw [h8, sixthTurn_contrast]
-    norm_num
-  · rw [hgap34]
-    unfold Measurement.interval
-    rw [Set.mem_Icc]
-    simp [moreva_2014_external_visibility]
     norm_num
 
 assert_pure_kernel attained_extrema
@@ -513,14 +442,14 @@ assert_pure_kernel pw_povm_moment_contrast_matches_derived
 assert_pure_kernel pw_sixth_turn_contrast_matches_derived
 assert_pure_kernel pw_povm_w6_attained_extrema_matches_derived
 assert_pure_kernel pw_povm_w6_noise_nonidentification_matches_derived
-assert_pure_kernel pw_povm_s987_sixth_turn_extrema_and_lower_bound_matches_derived
+assert_pure_kernel pw_povm_s987_sixth_turn_extrema_and_clock_probability_matches_derived
 assert_pure_kernel pw_povm_s987_sharp_ceiling_and_symmetric_jitter_matches_derived
 assert_pure_kernel pw_povm_s991_joint_affine_and_quadrature_probabilities_matches_derived
 assert_pure_kernel pw_povm_s991_product_eigen_flat_and_noisy_joint_matches_derived
 assert_pure_kernel pw_povm_w18_sixth_turn_and_third_turn_conditional_and_joint_matches_derived
 assert_pure_kernel pw_povm_w18_symmetric_jitter_special_angles_and_noisy_complement_matches_derived
 assert_pure_kernel pw_povm_w22_sixth_turn_sharp_interpolation_and_noisy_sixth_turn_matches_derived
-assert_pure_kernel pw_povm_w22_symmetric_twelfth_turn_contrast_and_moreva_visibility_matches_derived
+assert_pure_kernel pw_povm_w22_symmetric_twelfth_turn_contrast_matches_derived
 assert_pure_kernel pw_povm_w26_third_turn_joint_and_noisy_sharp_probabilities_matches_derived
 assert_pure_kernel pw_povm_w26_symmetric_eighth_turn_contrast_and_sixth_turn_v_complement_matches_derived
 assert_pure_kernel pw_povm_w30_sixth_turn_branch_bias_and_special_angles_matches_derived

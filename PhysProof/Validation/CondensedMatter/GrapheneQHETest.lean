@@ -6,40 +6,40 @@ import PhysProof.Util.AssertPureKernel
 set_option linter.style.longLine false
 namespace PhysProof
 
-def graphene_rxy_nu2 : Measurement where
-  experimentName := "Graphene R_xy at filling factor ν = 2 (Novoselov 2005)"
-  source := "Novoselov et al., Nature 438, 197 (2005)"
-  doi := "10.1038/nature04233"
-  year := 2005
+def graphene_rxy_nu2 : TheoryValue where
+  quantityName := "Ideal graphene Hall resistance h/(2 e^2), in ohm"
+  source := "h/(nu e^2) with the exact SI values of h and e (2019)"
+  doi := ""
+  year := 2019
   value := 12906403725 / 1000000
   uncertainty := 1 / 1000
   uncertainty_nonneg := by norm_num
   dimension := Dimension.dimensionless
 
-def graphene_rxy_nu6 : Measurement where
-  experimentName := "Graphene R_xy at filling factor ν = 6 (Zhang 2005)"
-  source := "Zhang et al., Nature 438, 201 (2005)"
-  doi := "10.1038/nature04235"
-  year := 2005
+def graphene_rxy_nu6 : TheoryValue where
+  quantityName := "Ideal graphene Hall resistance h/(6 e^2), in ohm"
+  source := "h/(nu e^2) with the exact SI values of h and e (2019)"
+  doi := ""
+  year := 2019
   value := 430213 / 100
   uncertainty := 1 / 100
   uncertainty_nonneg := by norm_num
   dimension := Dimension.dimensionless
 
-def graphene_rxy_nu10 : Measurement where
-  experimentName := "Graphene R_xy at filling factor ν = 10"
-  source := "Novoselov et al., Nature 438, 197 (2005); metrological follow-ups"
-  doi := "10.1038/nature04233"
-  year := 2005
+def graphene_rxy_nu10 : TheoryValue where
+  quantityName := "Ideal graphene Hall resistance h/(10 e^2), in ohm"
+  source := "h/(nu e^2) with the exact SI values of h and e (2019)"
+  doi := ""
+  year := 2019
   value := 2581280745 / 1000000
   uncertainty := 1 / 1000
   uncertainty_nonneg := by norm_num
   dimension := Dimension.dimensionless
 
-def graphene_berry_phase : Measurement where
-  experimentName := "Graphene Dirac-point Berry phase (Shubnikov-de Haas phase shift)"
-  source := "Zhang et al., Nature 438, 201 (2005); Novoselov et al., Nature 438, 197 (2005)"
-  doi := "10.1038/nature04235"
+def graphene_berry_phase : TheoryValue where
+  quantityName := "Berry phase of a Dirac cone, the number pi"
+  source := "Decimal value of pi"
+  doi := ""
   year := 2005
   value := 314159 / 100000
   uncertainty := 1 / 1000
@@ -85,59 +85,30 @@ theorem graphene_plateau_ordering :
   · simp [graphene_rxy_nu6, graphene_rxy_nu10]; norm_num
   · simp [graphene_rxy_nu2, graphene_rxy_nu6]; norm_num
 
-inductive GrapheneRxyNu2Test : Type
-inductive GrapheneRxyNu6Test : Type
-inductive GrapheneRxyNu10Test : Type
-inductive GrapheneBerryPhaseTest : Type
-
-noncomputable instance : TestablePrediction GrapheneRxyNu2Test where
-  theoreticalBound := Set.Icc (129064 / 10 : ℝ) (1290641 / 100)
-  measurement := graphene_rxy_nu2
-
-noncomputable instance : TestablePrediction GrapheneRxyNu6Test where
-  theoreticalBound := Set.Icc (43021 / 10 : ℝ) (430215 / 100)
-  measurement := graphene_rxy_nu6
-
-noncomputable instance : TestablePrediction GrapheneRxyNu10Test where
-  theoreticalBound := Set.Icc (2581279 / 1000 : ℝ) (2581282 / 1000)
-  measurement := graphene_rxy_nu10
-
-noncomputable instance : TestablePrediction GrapheneBerryPhaseTest where
-  theoreticalBound := Set.Icc (314 / 100 : ℝ) (3145 / 1000)
-  measurement := graphene_berry_phase
-
-theorem graphene_rxy_nu2_consistent :
-    TestablePrediction.isConsistent (alpha := GrapheneRxyNu2Test) := by
-  change graphene_rxy_nu2.consistentWith
-    (Set.Icc (129064 / 10 : ℝ) (1290641 / 100))
-  rw [Measurement.consistentWith_Icc_iff]
+theorem graphene_rxy_nu2_band :
+    graphene_rxy_nu2.interval ⊆ Set.Icc (129064 / 10 : ℝ) (1290641 / 100) := by
+  rw [TheoryValue.interval_subset_Icc_iff]
   refine ⟨?_, ?_⟩ <;> simp [graphene_rxy_nu2] <;> norm_num
 
-theorem graphene_rxy_nu6_consistent :
-    TestablePrediction.isConsistent (alpha := GrapheneRxyNu6Test) := by
-  change graphene_rxy_nu6.consistentWith
-    (Set.Icc (43021 / 10 : ℝ) (430215 / 100))
-  rw [Measurement.consistentWith_Icc_iff]
+theorem graphene_rxy_nu6_band :
+    graphene_rxy_nu6.interval ⊆ Set.Icc (43021 / 10 : ℝ) (430215 / 100) := by
+  rw [TheoryValue.interval_subset_Icc_iff]
   refine ⟨?_, ?_⟩ <;> simp [graphene_rxy_nu6] <;> norm_num
 
-theorem graphene_rxy_nu10_consistent :
-    TestablePrediction.isConsistent (alpha := GrapheneRxyNu10Test) := by
-  change graphene_rxy_nu10.consistentWith
-    (Set.Icc (2581279 / 1000 : ℝ) (2581282 / 1000))
-  rw [Measurement.consistentWith_Icc_iff]
+theorem graphene_rxy_nu10_band :
+    graphene_rxy_nu10.interval ⊆ Set.Icc (2581279 / 1000 : ℝ) (2581282 / 1000) := by
+  rw [TheoryValue.interval_subset_Icc_iff]
   refine ⟨?_, ?_⟩ <;> simp [graphene_rxy_nu10] <;> norm_num
 
-theorem graphene_berry_phase_consistent :
-    TestablePrediction.isConsistent (alpha := GrapheneBerryPhaseTest) := by
-  change graphene_berry_phase.consistentWith
-    (Set.Icc (314 / 100 : ℝ) (3145 / 1000))
-  rw [Measurement.consistentWith_Icc_iff]
+theorem graphene_berry_phase_band :
+    graphene_berry_phase.interval ⊆ Set.Icc (314 / 100 : ℝ) (3145 / 1000) := by
+  rw [TheoryValue.interval_subset_Icc_iff]
   refine ⟨?_, ?_⟩ <;> simp [graphene_berry_phase] <;> norm_num
 
 theorem graphene_berry_phase_matches_derived :
     Real.pi ∈ Set.Icc (314 / 100 : ℝ) (3145 / 1000) ∧
-      TestablePrediction.isConsistent (alpha := GrapheneBerryPhaseTest) := by
-  refine ⟨?_, graphene_berry_phase_consistent⟩
+      graphene_berry_phase.interval ⊆ Set.Icc (314 / 100 : ℝ) (3145 / 1000) := by
+  refine ⟨?_, graphene_berry_phase_band⟩
   rw [Set.mem_Icc]
   exact ⟨by linarith [Real.pi_gt_d2], by linarith [Real.pi_lt_d4]⟩
 
@@ -228,30 +199,30 @@ theorem graphene_qhe_dirac_plateaus_matches_derived :
     graphene_qhe_diracHallResistance 1 ∈ graphene_rxy_nu6.interval ∧
     graphene_qhe_diracHallResistance 2 = (graphene_rxy_nu10.value : ℝ) ∧
     graphene_qhe_diracHallResistance 2 ∈ graphene_rxy_nu10.interval ∧
-    TestablePrediction.isConsistent (alpha := GrapheneRxyNu2Test) ∧
-    TestablePrediction.isConsistent (alpha := GrapheneRxyNu6Test) ∧
-    TestablePrediction.isConsistent (alpha := GrapheneRxyNu10Test) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, graphene_rxy_nu2_consistent,
-    graphene_rxy_nu6_consistent, graphene_rxy_nu10_consistent⟩
+    graphene_rxy_nu2.interval ⊆ Set.Icc (129064 / 10 : ℝ) (1290641 / 100) ∧
+    graphene_rxy_nu6.interval ⊆ Set.Icc (43021 / 10 : ℝ) (430215 / 100) ∧
+    graphene_rxy_nu10.interval ⊆ Set.Icc (2581279 / 1000 : ℝ) (2581282 / 1000) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, graphene_rxy_nu2_band,
+    graphene_rxy_nu6_band, graphene_rxy_nu10_band⟩
   · simp [graphene_qhe_diracHallResistance, graphene_qhe_rk_ohm, graphene_rxy_nu2]; norm_num
   · simp [graphene_qhe_diracHallResistance, graphene_qhe_rk_ohm,
-      Measurement.interval, graphene_rxy_nu2]; norm_num
+      TheoryValue.interval, graphene_rxy_nu2]; norm_num
   · simp [graphene_qhe_diracHallResistance, graphene_qhe_rk_ohm,
-      Measurement.interval, graphene_rxy_nu6]; norm_num
+      TheoryValue.interval, graphene_rxy_nu6]; norm_num
   · simp [graphene_qhe_diracHallResistance, graphene_qhe_rk_ohm, graphene_rxy_nu10]; norm_num
   · simp [graphene_qhe_diracHallResistance, graphene_qhe_rk_ohm,
-      Measurement.interval, graphene_rxy_nu10]; norm_num
+      TheoryValue.interval, graphene_rxy_nu10]; norm_num
 
 theorem graphene_qhe_no_nu1_and_berry_pi_matches_derived :
     Real.pi ∈ graphene_berry_phase.interval ∧
-    Real.pi ∈ TestablePrediction.theoreticalBound (alpha := GrapheneBerryPhaseTest) ∧
+    Real.pi ∈ Set.Icc (314 / 100 : ℝ) (3145 / 1000) ∧
     graphene_qhe_rk_ohm ∉ Set.range graphene_qhe_diracHallResistance ∧
     (∀ M N : ℕ, M < N →
       graphene_qhe_diracHallResistance N < graphene_qhe_diracHallResistance M) ∧
-    TestablePrediction.isConsistent (alpha := GrapheneBerryPhaseTest) := by
+    graphene_berry_phase.interval ⊆ Set.Icc (314 / 100 : ℝ) (3145 / 1000) := by
   refine ⟨?_, graphene_berry_phase_matches_derived.1, ?_, ?_,
-    graphene_berry_phase_consistent⟩
-  · simpa [Measurement.interval] using graphene_berry_phase_literal_encloses_pi
+    graphene_berry_phase_band⟩
+  · simpa [TheoryValue.interval] using graphene_berry_phase_literal_encloses_pi
   · simpa [graphene_qhe_diracHallResistance, graphene_qhe_rk_ohm] using
       graphene_no_integer_nu1_derived
   · intro M N hMN
@@ -284,15 +255,15 @@ theorem gqhe_w7_hall_conductance_spacing_matches_derived :
     1 / (graphene_rxy_nu10.value : ℝ) - 1 / (graphene_rxy_nu2.value : ℝ) =
       8 / graphene_qhe_rk_ohm ∧
     graphene_qhe_diracHallResistance 0 ∈
-      TestablePrediction.theoreticalBound (alpha := GrapheneRxyNu2Test) ∧
+      Set.Icc (129064 / 10 : ℝ) (1290641 / 100) ∧
     graphene_qhe_diracHallResistance 1 ∈
-      TestablePrediction.theoreticalBound (alpha := GrapheneRxyNu6Test) ∧
+      Set.Icc (43021 / 10 : ℝ) (430215 / 100) ∧
     graphene_qhe_diracHallResistance 2 ∈
-      TestablePrediction.theoreticalBound (alpha := GrapheneRxyNu10Test) ∧
-    Disjoint (TestablePrediction.theoreticalBound (alpha := GrapheneRxyNu2Test))
-             (TestablePrediction.theoreticalBound (alpha := GrapheneRxyNu6Test)) ∧
-    Disjoint (TestablePrediction.theoreticalBound (alpha := GrapheneRxyNu6Test))
-             (TestablePrediction.theoreticalBound (alpha := GrapheneRxyNu10Test)) := by
+      Set.Icc (2581279 / 1000 : ℝ) (2581282 / 1000) ∧
+    Disjoint (Set.Icc (129064 / 10 : ℝ) (1290641 / 100))
+             (Set.Icc (43021 / 10 : ℝ) (430215 / 100)) ∧
+    Disjoint (Set.Icc (43021 / 10 : ℝ) (430215 / 100))
+             (Set.Icc (2581279 / 1000 : ℝ) (2581282 / 1000)) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_,
     graphene_plateau_bands_disjoint_2_6, graphene_plateau_bands_disjoint_6_10⟩
   · intro N
@@ -307,14 +278,11 @@ theorem gqhe_w7_hall_conductance_spacing_matches_derived :
     ring
   · simp [graphene_rxy_nu10, graphene_rxy_nu2, graphene_qhe_rk_ohm]
     norm_num
-  · change graphene_qhe_diracHallResistance 0 ∈ Set.Icc (129064 / 10 : ℝ) (1290641 / 100)
-    simp [graphene_qhe_diracHallResistance, graphene_qhe_rk_ohm]
+  · simp [graphene_qhe_diracHallResistance, graphene_qhe_rk_ohm]
     norm_num
-  · change graphene_qhe_diracHallResistance 1 ∈ Set.Icc (43021 / 10 : ℝ) (430215 / 100)
-    simp [graphene_qhe_diracHallResistance, graphene_qhe_rk_ohm]
+  · simp [graphene_qhe_diracHallResistance, graphene_qhe_rk_ohm]
     norm_num
-  · change graphene_qhe_diracHallResistance 2 ∈ Set.Icc (2581279 / 1000 : ℝ) (2581282 / 1000)
-    simp [graphene_qhe_diracHallResistance, graphene_qhe_rk_ohm]
+  · simp [graphene_qhe_diracHallResistance, graphene_qhe_rk_ohm]
     norm_num
 
 theorem gqhe_w7_bilayer_exclusion_and_sdh_phase_matches_derived :
@@ -324,9 +292,9 @@ theorem gqhe_w7_bilayer_exclusion_and_sdh_phase_matches_derived :
       gqhe_w7_sdhPhaseOffset ϕ ∈ Set.Icc (499 / 1000 : ℝ) (501 / 1000)) ∧
     (∀ M N : ℕ, graphene_qhe_diracHallResistance M ≠ gqhe_w7_bilayerHallResistance N) ∧
     gqhe_w7_bilayerHallResistance 0 ∉
-      (TestablePrediction.theoreticalBound (alpha := GrapheneRxyNu2Test) ∪
-       TestablePrediction.theoreticalBound (alpha := GrapheneRxyNu6Test) ∪
-       TestablePrediction.theoreticalBound (alpha := GrapheneRxyNu10Test)) := by
+      (Set.Icc (129064 / 10 : ℝ) (1290641 / 100) ∪
+       Set.Icc (43021 / 10 : ℝ) (430215 / 100) ∪
+       Set.Icc (2581279 / 1000 : ℝ) (2581282 / 1000)) := by
   have hsdh : gqhe_w7_sdhPhaseOffset Real.pi = 1 / 2 := by
     unfold gqhe_w7_sdhPhaseOffset
     have hpi : Real.pi ≠ 0 := Real.pi_ne_zero
@@ -337,7 +305,7 @@ theorem gqhe_w7_bilayer_exclusion_and_sdh_phase_matches_derived :
     unfold gqhe_w7_diracFillingFactor
     ring
   · intro ϕ hϕ
-    simp only [Measurement.interval, graphene_berry_phase, Set.mem_Icc] at hϕ ⊢
+    simp only [TheoryValue.interval, graphene_berry_phase, Set.mem_Icc] at hϕ ⊢
     push_cast at hϕ
     unfold gqhe_w7_sdhPhaseOffset
     have hpi_pos : (0 : ℝ) < 2 * Real.pi := by linarith [Real.pi_pos]
@@ -358,11 +326,7 @@ theorem gqhe_w7_bilayer_exclusion_and_sdh_phase_matches_derived :
       linarith
     have hMN_nat : 2 * M + 1 = 2 * N + 2 := by exact_mod_cast hMN_real
     omega
-  · change gqhe_w7_bilayerHallResistance 0 ∉
-      (Set.Icc (129064 / 10 : ℝ) (1290641 / 100) ∪
-       Set.Icc (43021 / 10 : ℝ) (430215 / 100) ∪
-       Set.Icc (2581279 / 1000 : ℝ) (2581282 / 1000))
-    intro hmem
+  · intro hmem
     simp only [gqhe_w7_bilayerHallResistance, graphene_qhe_rk_ohm,
       Set.mem_union, Set.mem_Icc] at hmem
     rcases hmem with (⟨hb, _⟩ | ⟨_, hb⟩) | ⟨_, hb⟩ <;> norm_num at hb
@@ -391,11 +355,11 @@ theorem gqhe_w12_plateau_step_drops_and_harmonic_linearity_matches_derived :
     gqhe_w12_plateauStepDrop 1 ∈ Set.Icc (172085 / 100 : ℝ) (172086 / 100) ∧
     |((graphene_rxy_nu6.value : ℝ) - (graphene_rxy_nu10.value : ℝ)) -
       gqhe_w12_plateauStepDrop 1| ≤ 5 / 1000 ∧
-    TestablePrediction.isConsistent (alpha := GrapheneRxyNu2Test) ∧
-    TestablePrediction.isConsistent (alpha := GrapheneRxyNu6Test) ∧
-    TestablePrediction.isConsistent (alpha := GrapheneRxyNu10Test) := by
+    graphene_rxy_nu2.interval ⊆ Set.Icc (129064 / 10 : ℝ) (1290641 / 100) ∧
+    graphene_rxy_nu6.interval ⊆ Set.Icc (43021 / 10 : ℝ) (430215 / 100) ∧
+    graphene_rxy_nu10.interval ⊆ Set.Icc (2581279 / 1000 : ℝ) (2581282 / 1000) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_,
-    graphene_rxy_nu2_consistent, graphene_rxy_nu6_consistent, graphene_rxy_nu10_consistent⟩
+    graphene_rxy_nu2_band, graphene_rxy_nu6_band, graphene_rxy_nu10_band⟩
   · intro N
     unfold gqhe_w12_plateauStepDrop graphene_qhe_diracHallResistance
     push_cast
@@ -435,11 +399,11 @@ theorem gqhe_w12_harmonic_sum_rule_and_berry_half_integer_matches_derived :
     gqhe_w12_berryPhaseNormalized Real.pi = 2 * gqhe_w7_sdhPhaseOffset Real.pi ∧
     (∀ phi ∈ graphene_berry_phase.interval,
       gqhe_w12_berryPhaseNormalized phi ∈ Set.Icc (98 / 100 : ℝ) (102 / 100)) ∧
-    TestablePrediction.isConsistent (alpha := GrapheneBerryPhaseTest) := by
+    graphene_berry_phase.interval ⊆ Set.Icc (314 / 100 : ℝ) (3145 / 1000) := by
   have hpi_lo := Real.pi_gt_d6
   have hpi_hi := Real.pi_lt_d6
   have hpi_pos : (0 : ℝ) < Real.pi := Real.pi_pos
-  refine ⟨?_, ?_, ?_, ?_, ?_, graphene_berry_phase_consistent⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, graphene_berry_phase_band⟩
   · unfold graphene_qhe_diracHallResistance graphene_qhe_rk_ohm
     norm_num
   · unfold gqhe_w12_plateauStepDrop graphene_qhe_diracHallResistance graphene_qhe_rk_ohm
@@ -450,7 +414,7 @@ theorem gqhe_w12_harmonic_sum_rule_and_berry_half_integer_matches_derived :
     have hne : Real.pi ≠ 0 := ne_of_gt hpi_pos
     field_simp [hne]
   · intro phi hphi
-    simp only [Measurement.interval, graphene_berry_phase, gqhe_w12_berryPhaseNormalized,
+    simp only [TheoryValue.interval, graphene_berry_phase, gqhe_w12_berryPhaseNormalized,
       Set.mem_Icc] at hphi ⊢
     push_cast at hphi
     constructor
@@ -474,11 +438,11 @@ theorem gqhe_w15_two_step_telescoping_and_filling_invariants_matches_derived :
       4 * (graphene_rxy_nu10.value : ℝ) ∧
     |((graphene_rxy_nu2.value : ℝ) - (graphene_rxy_nu10.value : ℝ)) -
       (gqhe_w12_plateauStepDrop 0 + gqhe_w12_plateauStepDrop 1)| ≤ 1 / 1000 ∧
-    TestablePrediction.isConsistent (alpha := GrapheneRxyNu2Test) ∧
-    TestablePrediction.isConsistent (alpha := GrapheneRxyNu6Test) ∧
-    TestablePrediction.isConsistent (alpha := GrapheneRxyNu10Test) := by
+    graphene_rxy_nu2.interval ⊆ Set.Icc (129064 / 10 : ℝ) (1290641 / 100) ∧
+    graphene_rxy_nu6.interval ⊆ Set.Icc (43021 / 10 : ℝ) (430215 / 100) ∧
+    graphene_rxy_nu10.interval ⊆ Set.Icc (2581279 / 1000 : ℝ) (2581282 / 1000) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_,
-    graphene_rxy_nu2_consistent, graphene_rxy_nu6_consistent, graphene_rxy_nu10_consistent⟩
+    graphene_rxy_nu2_band, graphene_rxy_nu6_band, graphene_rxy_nu10_band⟩
   · intro N
     unfold gqhe_w12_plateauStepDrop
     ring
@@ -508,10 +472,10 @@ theorem gqhe_w15_bilayer_harmonic_interleaving_and_sdh_duality_matches_derived :
     gqhe_w12_berryPhaseNormalized (2 * Real.pi) = 2 ∧
     gqhe_w7_sdhPhaseOffset (2 * Real.pi) = 1 ∧
     2 * Real.pi ∉ graphene_berry_phase.interval ∧
-    TestablePrediction.isConsistent (alpha := GrapheneBerryPhaseTest) := by
+    graphene_berry_phase.interval ⊆ Set.Icc (314 / 100 : ℝ) (3145 / 1000) := by
   have hpi_ne : Real.pi ≠ 0 := Real.pi_ne_zero
   have hpi_lo := Real.pi_gt_d4
-  refine ⟨?_, ?_, ?_, ?_, ?_, graphene_berry_phase_consistent⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, graphene_berry_phase_band⟩
   · intro N
     unfold gqhe_w7_diracHallConductance gqhe_w7_diracFillingFactor gqhe_w7_bilayerHallResistance
     rw [one_div_div]
@@ -524,7 +488,7 @@ theorem gqhe_w15_bilayer_harmonic_interleaving_and_sdh_duality_matches_derived :
     exact mul_div_cancel_right₀ 2 hpi_ne
   · unfold gqhe_w7_sdhPhaseOffset
     exact div_self (mul_ne_zero two_ne_zero hpi_ne)
-  · simp only [Measurement.interval, graphene_berry_phase, Set.mem_Icc]
+  · simp only [TheoryValue.interval, graphene_berry_phase, Set.mem_Icc]
     push_cast
     rintro ⟨_, hhi⟩
     linarith [hpi_lo]
@@ -546,13 +510,13 @@ theorem gqhe_w20_dirac_resistance_conductance_reciprocity_and_three_plateau_sum_
     |((graphene_rxy_nu2.value : ℝ) + (graphene_rxy_nu6.value : ℝ) + (graphene_rxy_nu10.value : ℝ)) -
       (graphene_qhe_diracHallResistance 0 + graphene_qhe_diracHallResistance 1 +
         graphene_qhe_diracHallResistance 2)| ≤ 5 / 1000 ∧
-    TestablePrediction.isConsistent (alpha := GrapheneRxyNu2Test) ∧
-    TestablePrediction.isConsistent (alpha := GrapheneRxyNu6Test) ∧
-    TestablePrediction.isConsistent (alpha := GrapheneRxyNu10Test) := by
+    graphene_rxy_nu2.interval ⊆ Set.Icc (129064 / 10 : ℝ) (1290641 / 100) ∧
+    graphene_rxy_nu6.interval ⊆ Set.Icc (43021 / 10 : ℝ) (430215 / 100) ∧
+    graphene_rxy_nu10.interval ⊆ Set.Icc (2581279 / 1000 : ℝ) (2581282 / 1000) := by
   have hrk_ne : (graphene_qhe_rk_ohm : ℝ) ≠ 0 := by
     unfold graphene_qhe_rk_ohm; norm_num
   refine ⟨?_, ?_, ?_, ?_,
-    graphene_rxy_nu2_consistent, graphene_rxy_nu6_consistent, graphene_rxy_nu10_consistent⟩
+    graphene_rxy_nu2_band, graphene_rxy_nu6_band, graphene_rxy_nu10_band⟩
   · intro N
     have hnu_ne : (4 * (N : ℝ) + 2) ≠ 0 := by positivity
     unfold graphene_qhe_diracHallResistance gqhe_w20_singleValleySpinConductance
@@ -579,18 +543,18 @@ theorem gqhe_w20_bilayer_conductance_ladder_and_berry_phase_residual_matches_der
         gqhe_w7_diracHallConductance 0) ∧
     |Real.pi - (graphene_berry_phase.value : ℝ)| ≤ 3 / 10 ^ 6 ∧
     |gqhe_w12_berryPhaseNormalized (graphene_berry_phase.value : ℝ) - 1| ≤ 1 / 10 ^ 6 ∧
-    TestablePrediction.isConsistent (alpha := GrapheneRxyNu2Test) ∧
-    TestablePrediction.isConsistent (alpha := GrapheneRxyNu6Test) ∧
-    TestablePrediction.isConsistent (alpha := GrapheneRxyNu10Test) ∧
-    TestablePrediction.isConsistent (alpha := GrapheneBerryPhaseTest) := by
+    graphene_rxy_nu2.interval ⊆ Set.Icc (129064 / 10 : ℝ) (1290641 / 100) ∧
+    graphene_rxy_nu6.interval ⊆ Set.Icc (43021 / 10 : ℝ) (430215 / 100) ∧
+    graphene_rxy_nu10.interval ⊆ Set.Icc (2581279 / 1000 : ℝ) (2581282 / 1000) ∧
+    graphene_berry_phase.interval ⊆ Set.Icc (314 / 100 : ℝ) (3145 / 1000) := by
   have hrk_ne : (graphene_qhe_rk_ohm : ℝ) ≠ 0 := by
     unfold graphene_qhe_rk_ohm; norm_num
   have hpi_lo := Real.pi_gt_d6
   have hpi_hi := Real.pi_lt_d6
   have hpi_pos : (0 : ℝ) < Real.pi := Real.pi_pos
   refine ⟨?_, ?_, ?_,
-    graphene_rxy_nu2_consistent, graphene_rxy_nu6_consistent,
-    graphene_rxy_nu10_consistent, graphene_berry_phase_consistent⟩
+    graphene_rxy_nu2_band, graphene_rxy_nu6_band,
+    graphene_rxy_nu10_band, graphene_berry_phase_band⟩
   · intro N
     have hbl_ne : (4 * ((N : ℝ) + 1)) ≠ 0 := by positivity
     unfold gqhe_w7_bilayerHallResistance gqhe_w20_bilayerHallConductance
@@ -629,9 +593,9 @@ theorem gqhe_w24_dirac_plateau_cross_ratios_and_conductance_sum_matches_derived 
       gqhe_w7_diracHallConductance 2 = 3 * gqhe_w7_diracHallConductance 1 ∧
     (graphene_rxy_nu2.value : ℝ) / (graphene_rxy_nu6.value : ℝ) ∈
       Set.Icc (29999 / 10000 : ℝ) (30001 / 10000) ∧
-    TestablePrediction.isConsistent (alpha := GrapheneRxyNu2Test) ∧
-    TestablePrediction.isConsistent (alpha := GrapheneRxyNu6Test) ∧
-    TestablePrediction.isConsistent (alpha := GrapheneRxyNu10Test) := by
+    graphene_rxy_nu2.interval ⊆ Set.Icc (129064 / 10 : ℝ) (1290641 / 100) ∧
+    graphene_rxy_nu6.interval ⊆ Set.Icc (43021 / 10 : ℝ) (430215 / 100) ∧
+    graphene_rxy_nu10.interval ⊆ Set.Icc (2581279 / 1000 : ℝ) (2581282 / 1000) := by
   have hrk_ne : (graphene_qhe_rk_ohm : ℝ) ≠ 0 := by
     unfold graphene_qhe_rk_ohm; norm_num
   have hrat : ∀ N : ℕ,
@@ -650,7 +614,7 @@ theorem gqhe_w24_dirac_plateau_cross_ratios_and_conductance_sum_matches_derived 
   have h1 : gqhe_w24_adjacentResistanceRatio 1 = 5 / 3 := by
     rw [(hrat 1).1]; norm_num
   refine ⟨hrat, h0, h1, by rw [h0, h1]; norm_num, ?_, ?_,
-    graphene_rxy_nu2_consistent, graphene_rxy_nu6_consistent, graphene_rxy_nu10_consistent⟩
+    graphene_rxy_nu2_band, graphene_rxy_nu6_band, graphene_rxy_nu10_band⟩
   · unfold gqhe_w7_diracHallConductance gqhe_w7_diracFillingFactor
     push_cast; ring
   · simp only [graphene_rxy_nu2, graphene_rxy_nu6, Set.mem_Icc]
@@ -666,7 +630,7 @@ theorem gqhe_w24_bilayer_to_dirac_resistance_ratio_and_sdh_berry_sum_matches_der
     (∀ γ : ℝ, 2 * gqhe_w7_sdhPhaseOffset γ = gqhe_w12_berryPhaseNormalized γ) ∧
     gqhe_w7_sdhPhaseOffset (graphene_berry_phase.value : ℝ) ∈
       Set.Icc (499999 / 10 ^ 6 : ℝ) (500001 / 10 ^ 6) ∧
-    TestablePrediction.isConsistent (alpha := GrapheneBerryPhaseTest) := by
+    graphene_berry_phase.interval ⊆ Set.Icc (314 / 100 : ℝ) (3145 / 1000) := by
   have hrk_ne : (graphene_qhe_rk_ohm : ℝ) ≠ 0 := by
     unfold graphene_qhe_rk_ohm; norm_num
   have hpi_lo := Real.pi_gt_d6
@@ -690,7 +654,7 @@ theorem gqhe_w24_bilayer_to_dirac_resistance_ratio_and_sdh_berry_sum_matches_der
     field_simp [h2]
     ring
   refine ⟨hbl, by rw [(hbl 0).1]; norm_num, by rw [(hbl 1).1]; norm_num,
-    by rw [(hbl 2).1]; norm_num, ?_, ?_, graphene_berry_phase_consistent⟩
+    by rw [(hbl 2).1]; norm_num, ?_, ?_, graphene_berry_phase_band⟩
   · intro γ
     unfold gqhe_w7_sdhPhaseOffset gqhe_w12_berryPhaseNormalized
     ring
@@ -728,9 +692,9 @@ theorem gqhe_w28_relative_plateau_step_drop_and_adjacent_partition_matches_deriv
     ((graphene_rxy_nu2.value : ℝ) - (graphene_rxy_nu6.value : ℝ)) -
       ((graphene_rxy_nu6.value : ℝ) - (graphene_rxy_nu10.value : ℝ)) =
       688342447 / 100000 ∧
-    TestablePrediction.isConsistent (alpha := GrapheneRxyNu2Test) ∧
-    TestablePrediction.isConsistent (alpha := GrapheneRxyNu6Test) ∧
-    TestablePrediction.isConsistent (alpha := GrapheneRxyNu10Test) := by
+    graphene_rxy_nu2.interval ⊆ Set.Icc (129064 / 10 : ℝ) (1290641 / 100) ∧
+    graphene_rxy_nu6.interval ⊆ Set.Icc (43021 / 10 : ℝ) (430215 / 100) ∧
+    graphene_rxy_nu10.interval ⊆ Set.Icc (2581279 / 1000 : ℝ) (2581282 / 1000) := by
   have hrk_ne : (graphene_qhe_rk_ohm : ℝ) ≠ 0 := by
     unfold graphene_qhe_rk_ohm; norm_num
   have hdrop : ∀ N : ℕ,
@@ -753,7 +717,7 @@ theorem gqhe_w28_relative_plateau_step_drop_and_adjacent_partition_matches_deriv
     ring
   refine ⟨hdrop, by rw [(hdrop 0).1]; norm_num, by rw [(hdrop 1).1]; norm_num,
     by rw [(hdrop 2).1]; norm_num, ?_,
-    graphene_rxy_nu2_consistent, graphene_rxy_nu6_consistent, graphene_rxy_nu10_consistent⟩
+    graphene_rxy_nu2_band, graphene_rxy_nu6_band, graphene_rxy_nu10_band⟩
   simp only [graphene_rxy_nu2, graphene_rxy_nu6, graphene_rxy_nu10]; norm_num
 
 theorem gqhe_w28_bilayer_dirac_conductance_offset_and_berry_uncertainty_ratio_matches_derived :
@@ -764,10 +728,10 @@ theorem gqhe_w28_bilayer_dirac_conductance_offset_and_berry_uncertainty_ratio_ma
         gqhe_w7_diracHallConductance N + gqhe_w7_diracHallConductance 0) ∧
     (graphene_berry_phase.uncertainty : ℝ) / (graphene_berry_phase.value : ℝ) = 100 / 314159 ∧
     (100 / 314159 : ℝ) ∈ Set.Icc (318 / 10 ^ 6 : ℝ) (319 / 10 ^ 6) ∧
-    TestablePrediction.isConsistent (alpha := GrapheneBerryPhaseTest) := by
+    graphene_berry_phase.interval ⊆ Set.Icc (314 / 100 : ℝ) (3145 / 1000) := by
   have hrk_ne : (graphene_qhe_rk_ohm : ℝ) ≠ 0 := by
     unfold graphene_qhe_rk_ohm; norm_num
-  refine ⟨?_, ?_, ?_, graphene_berry_phase_consistent⟩
+  refine ⟨?_, ?_, ?_, graphene_berry_phase_band⟩
   · intro N
     unfold gqhe_w28_bilayerConductanceExcess gqhe_w20_bilayerHallConductance
       gqhe_w7_diracHallConductance gqhe_w7_diracFillingFactor
@@ -790,11 +754,11 @@ theorem gqhe_w32_two_step_ratio_matches_derived :
     graphene_qhe_diracHallResistance 0 / graphene_qhe_diracHallResistance 2 = 5 ∧
     (1 - gqhe_w28_relativePlateauStepDrop 0) *
       (1 - gqhe_w28_relativePlateauStepDrop 1) = 1 / 5 ∧
-    TestablePrediction.isConsistent (alpha := GrapheneRxyNu2Test) ∧
-    TestablePrediction.isConsistent (alpha := GrapheneRxyNu10Test) := by
+    graphene_rxy_nu2.interval ⊆ Set.Icc (129064 / 10 : ℝ) (1290641 / 100) ∧
+    graphene_rxy_nu10.interval ⊆ Set.Icc (2581279 / 1000 : ℝ) (2581282 / 1000) := by
   have hrk_ne : (graphene_qhe_rk_ohm : ℝ) ≠ 0 := by
     unfold graphene_qhe_rk_ohm; norm_num
-  refine ⟨?_, ?_, ?_, graphene_rxy_nu2_consistent, graphene_rxy_nu10_consistent⟩
+  refine ⟨?_, ?_, ?_, graphene_rxy_nu2_band, graphene_rxy_nu10_band⟩
   · intro N
     have hnu0 : (4 * (N : ℝ) + 2) ≠ 0 := by positivity
     have hnu1 : (4 * ((N : ℝ) + 1) + 2) ≠ 0 := by positivity
@@ -819,8 +783,8 @@ theorem gqhe_w32_bilayer_excess_matches_derived :
     gqhe_w28_bilayerConductanceExcess 1 / gqhe_w20_bilayerHallConductance 1 = 1 / 4 ∧
     (graphene_rxy_nu6.uncertainty : ℝ) / (graphene_rxy_nu6.value : ℝ) = 1 / 430213 ∧
     (1 / 430213 : ℝ) ∈ Set.Icc (232 / 10 ^ 8 : ℝ) (233 / 10 ^ 8) ∧
-    TestablePrediction.isConsistent (alpha := GrapheneRxyNu6Test) ∧
-    TestablePrediction.isConsistent (alpha := GrapheneBerryPhaseTest) := by
+    graphene_rxy_nu6.interval ⊆ Set.Icc (43021 / 10 : ℝ) (430215 / 100) ∧
+    graphene_berry_phase.interval ⊆ Set.Icc (314 / 100 : ℝ) (3145 / 1000) := by
   have hrk_ne : (graphene_qhe_rk_ohm : ℝ) ≠ 0 := by
     unfold graphene_qhe_rk_ohm; norm_num
   have hrel : ∀ N : ℕ,
@@ -833,7 +797,7 @@ theorem gqhe_w32_bilayer_excess_matches_derived :
       gqhe_w7_diracHallConductance gqhe_w7_diracFillingFactor
     field_simp [hrk_ne, hden, h4]
     ring
-  refine ⟨hrel, ?_, ?_, ?_, graphene_rxy_nu6_consistent, graphene_berry_phase_consistent⟩
+  refine ⟨hrel, ?_, ?_, ?_, graphene_rxy_nu6_band, graphene_berry_phase_band⟩
   · rw [hrel 1]; norm_num
   · simp [graphene_rxy_nu6]; norm_num
   · rw [Set.mem_Icc]; constructor <;> norm_num

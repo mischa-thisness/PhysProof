@@ -736,8 +736,8 @@ assert_pure_kernel infobench_w28_shannon_capacity_bilinear_scaling_and_dyadic_sn
 assert_pure_kernel infobench_w32_snr_eight_matches_derived
 assert_pure_kernel infobench_w32_qkd_affine_matches_derived
 
-def duda_2013_rans_overhead : Measurement where
-  experimentName := "ANS/rANS stream-coding redundancy band E[L] - H(p) in bits/symbol (Duda 2013)"
+def duda_2013_rans_overhead : TheoryValue where
+  quantityName := "ANS/rANS stream-coding redundancy band E[L] - H(p) in bits/symbol (Duda 2013)"
   source := "Duda, Asymmetric Numeral Systems, arXiv:1311.2540 (2013); theoretical/benchmark redundancy band ~1e-3..1e-2 bits/symbol"
   doi := "10.48550/arXiv.1311.2540"
   year := 2013
@@ -746,27 +746,13 @@ def duda_2013_rans_overhead : Measurement where
   uncertainty_nonneg := by norm_num
   dimension := Dimension.dimensionless
 
-inductive Duda2013RansOverheadTest : Type
-
-noncomputable instance : TestablePrediction Duda2013RansOverheadTest where
-  theoreticalBound := Set.Ico 0 1
-  measurement := duda_2013_rans_overhead
-
-theorem duda2013RansOverheadTest_consistent :
-    TestablePrediction.isConsistent (alpha := Duda2013RansOverheadTest) := by
-  change duda_2013_rans_overhead.consistentWith (Set.Ico (0 : ℝ) 1)
+theorem duda_2013_rans_overhead_band :
+    duda_2013_rans_overhead.interval ⊆ Set.Ico (0 : ℝ) 1 := by
   intro x hx
-  simp only [Measurement.interval, duda_2013_rans_overhead, Set.mem_Icc] at hx
+  simp only [TheoryValue.interval, duda_2013_rans_overhead, Set.mem_Icc] at hx
   push_cast at hx
   rw [Set.mem_Ico]
   constructor <;> linarith [hx.1, hx.2]
-
-theorem duda_2013_sub_entropy_falsified :
-    ¬ duda_2013_rans_overhead.consistentWith (Set.Iio (0 : ℝ)) := by
-  intro hc
-  have hval := hc duda_2013_rans_overhead.value_mem_interval
-  simp only [Set.mem_Iio, duda_2013_rans_overhead] at hval
-  norm_num at hval
 
 theorem source_coding_uniform3_kraft_redundancy_gt_duda2013_rans
     (ℓ : Fin 3 → ℕ) (hadm : InformationTheory.kraftAdmissible ℓ)
@@ -824,7 +810,7 @@ theorem source_coding_uniform3_kraft_redundancy_gt_duda2013_rans
       push_cast at hpow
       exact hpow
     linarith
-  simp only [Measurement.interval, duda_2013_rans_overhead, Set.mem_Icc] at hr
+  simp only [TheoryValue.interval, duda_2013_rans_overhead, Set.mem_Icc] at hr
   push_cast at hr
   linarith
 
@@ -872,12 +858,11 @@ theorem source_coding_dyadic_robotNew_zero_redundancy_lt_duda2013_rans
       InformationTheory.Hb InformationTheory.robotNew = 0 :=
     sub_eq_zero.mpr (le_antisymm hle hge)
   refine ⟨ℓ, hadm, hzero, ?_⟩
-  simp only [Measurement.interval, duda_2013_rans_overhead, Set.mem_Icc] at hr
+  simp only [TheoryValue.interval, duda_2013_rans_overhead, Set.mem_Icc] at hr
   push_cast at hr
   linarith
 
-assert_pure_kernel duda2013RansOverheadTest_consistent
-assert_pure_kernel duda_2013_sub_entropy_falsified
+assert_pure_kernel duda_2013_rans_overhead_band
 assert_pure_kernel source_coding_uniform3_kraft_redundancy_gt_duda2013_rans
 assert_pure_kernel source_coding_uniform3_achieves_bracket_above_duda2013_rans
 assert_pure_kernel source_coding_dyadic_robotNew_zero_redundancy_lt_duda2013_rans

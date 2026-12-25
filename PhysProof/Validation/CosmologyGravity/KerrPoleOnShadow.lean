@@ -336,9 +336,9 @@ theorem poleOn_diameter_mem_kerrSpinDiameterWindow :
   · nlinarith
   · nlinarith
 
-theorem extremal_poleOn_radius_outside_registered_band :
+theorem extremal_poleOn_radius_outside_schwarzschild_band :
     poleOnRadius (1 + Real.sqrt 2) ∉
-        TestablePrediction.theoreticalBound (alpha := KerrShadowCoefficientTest) ∧
+        Set.Icc (518 / 100 : ℝ) (521 / 100) ∧
       poleOnRadius (1 + Real.sqrt 2) < 5 ∧
       36 / 100 < Real.sqrt 27 - poleOnRadius (1 + Real.sqrt 2) ∧
       poleOnRadius (1 + Real.sqrt 2) < 93 / 100 * Real.sqrt 27 := by
@@ -397,7 +397,7 @@ assert_pure_kernel poleOnRadius_mem_Icc
 assert_pure_kernel poleOnRadius_lt_iff_spinSq_lt
 assert_pure_kernel poleOn_band_iff_spin_le
 assert_pure_kernel poleOn_diameter_mem_kerrSpinDiameterWindow
-assert_pure_kernel extremal_poleOn_radius_outside_registered_band
+assert_pure_kernel extremal_poleOn_radius_outside_schwarzschild_band
 assert_pure_kernel m87_extremal_poleOn_diameter_below_prose_range
 
 end
