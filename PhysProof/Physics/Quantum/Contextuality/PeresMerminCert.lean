@@ -4,17 +4,20 @@ import PhysProof.Util.AssertPureKernel
 
 namespace PhysProof.Quantum.Contextuality.PeresMerminCert
 
+set_option genSizeOfSpec false in
 inductive Idx3 : Type where
   | i0 : Idx3
   | i1 : Idx3
   | i2 : Idx3
 
+set_option genSizeOfSpec false in
 inductive Idx4 : Type where
   | j0 : Idx4
   | j1 : Idx4
   | j2 : Idx4
   | j3 : Idx4
 
+set_option genSizeOfSpec false in
 inductive Sign : Type where
   | pos : Sign
   | neg : Sign
@@ -29,6 +32,8 @@ def signToInt : Sign → Int
   | .pos => 1
   | .neg => -1
 
+set_option genSizeOfSpec false in
+set_option genInjectivity false in
 structure GaussInt : Type where
   re : Int
   im : Int
@@ -93,6 +98,7 @@ def mmul (A B : Mat4) : Mat4 :=
       (gadd (gmul (A r .j0) (B .j0 c)) (gmul (A r .j1) (B .j1 c)))
       (gadd (gmul (A r .j2) (B .j2 c)) (gmul (A r .j3) (B .j3 c)))
 
+set_option genSizeOfSpec false in
 inductive PauliTag : Type where
   | pI : PauliTag
   | pX : PauliTag

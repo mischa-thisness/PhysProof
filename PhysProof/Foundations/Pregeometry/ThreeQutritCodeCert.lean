@@ -7,11 +7,13 @@ namespace PhysProof.Pregeometry.ThreeQutritCodeCert
 
 open PhysProof.ZeroAxiomKit
 
+set_option genSizeOfSpec false in
 inductive Trit : Type where
   | t0 : Trit
   | t1 : Trit
   | t2 : Trit
 
+set_option genSizeOfSpec false in
 inductive Shard : Type where
   | s0 : Shard
   | s1 : Shard
