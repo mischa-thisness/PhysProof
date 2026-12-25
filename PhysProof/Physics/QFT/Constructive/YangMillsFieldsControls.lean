@@ -452,15 +452,19 @@ theorem correlation_linear (D : LatticeSequence ρ) (i : ℕ) {n : ℕ}
       D.expectation i (fun U => ∏ k, A k (windowAt U (x k))) =
         z * D.expectation i (fun U => ∏ k, B k (windowAt U (x k))) +
           κ * D.expectation i (fun U => ∏ k, C k (windowAt U (x k))) := fun x => by
-    rw [← expectation_const_mul, ← expectation_const_mul, ← expectation_add D i
-      (continuous_const.mul (continuous_finsetProd _ fun k _ => (hB k).comp (hw (x k))))
-      (continuous_const.mul (continuous_finsetProd _ fun k _ => (hC k).comp (hw (x k))))]
+    have hc : ∀ (a : ℝ) {F : Fin n → Window G → ℝ}, (∀ k, Continuous (F k)) → Continuous
+        fun U : LatticeRectangle.Edge 4 (D.size i) → G => a * ∏ k, F k (windowAt U (x k)) :=
+      fun a F hF => continuous_const.mul (continuous_finsetProd Finset.univ fun k _ =>
+        show Continuous fun U => F k (windowAt U (x k)) from (hF k).comp (hw (x k)))
+    rw [← expectation_const_mul, ← expectation_const_mul]
+    refine Eq.trans ?_ (expectation_add D i (hc z hB) (hc κ hC))
     exact congrArg _ (funext fun U => h fun k => windowAt U (x k))
   unfold LatticeSequence.correlation
   simp only [hE]
-  rw [mul_left_comm z, mul_left_comm κ, ← mul_add, Finset.mul_sum, Finset.mul_sum,
-    ← Finset.sum_add_distrib]
-  exact congrArg _ (Finset.sum_congr rfl fun x _ => by ring)
+  rw [mul_left_comm z, mul_left_comm κ, ← mul_add]
+  refine congrArg _ ?_
+  rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+  exact Finset.sum_congr rfl fun x _ => by ring
 
 theorem firstPoints_assemble_append {j k : ℕ} (p : Fin j → Spacetime) (q : Fin k → Spacetime) :
     firstPoints (assemble (Fin.append p q)) = assemble p := by
@@ -491,6 +495,7 @@ theorem correlation_one_append (D : LatticeSequence ρ) (i : ℕ) {f g : Test 1}
     D.correlation i (Fin.append (fun _ : Fin 1 => fun _ => 1) (fun _ : Fin 1 => Q)) h =
       D.correlation i (fun _ : Fin 1 => fun _ => 1) (timeReflect f) *
         D.correlation i (fun _ : Fin 1 => Q) g := by
+  have : NeZero (D.size i) := ⟨(D.size_pos i).ne'⟩
   have hpos : ∀ x y : Fin 1 → LatticeRectangle.Site 4 (D.size i),
       (fun k => latticePosition (D.spacing i) (Fin.append x y k)) =
         Fin.append (fun k => latticePosition (D.spacing i) (x k))
