@@ -2,7 +2,7 @@ import PhysProof.Algebra.LieGroup.SpecialUnitaryAdjoint
 import PhysProof.Physics.QFT.Axioms.SchwingerFamilyControls
 import PhysProof.Physics.QFT.Constructive.YangMillsFields
 
-/-! Yang-Mills Fields Controls — SU(2) has Casimir number 4 and a lattice sequence; a two-point function like c/|x|⁸ fails. -/
+/-! Yang-Mills Fields Controls — SU(2) has a lattice sequence; zero, copied, rescaled and scale-free fields each fail a clause. -/
 
 noncomputable section
 open Filter MeasureTheory
@@ -287,6 +287,133 @@ theorem not_hasAsymptoticFreedomAt_of_scaling {S : Family ι} {i : ι}
 
 end zeroField
 
+section independence
+
+variable {ι : Type}
+
+theorem not_independentFields_of_factorizes {S : Family ι} {b : Finset ι} {β : ι} (hβ : β ∈ b)
+    (h : ∀ (γ : ι) (f g : Test 1) (h : Test (1 + 1)), HasCompactSupport f → HasCompactSupport g →
+      (∀ x ∈ tsupport f, 0 < time (point x 0)) → (∀ x ∈ tsupport g, 0 < time (point x 0)) →
+        IsReflectedProduct f g h →
+          S (1 + 1) (Fin.append (fun _ : Fin 1 => γ) (fun _ : Fin 1 => β)) h =
+            S 1 (fun _ => γ) (timeReflect f) * S 1 (fun _ => β) g) :
+    ¬ IndependentFields S b := by
+  classical
+  intro hS
+  obtain ⟨γ, f, g, p, hf, hg, hf0, hg0, hp, hne⟩ :=
+    hS (fun α => if α = β then 1 else 0) ⟨β, hβ, by simp⟩
+  refine hne (Finset.sum_eq_zero fun α _ => ?_)
+  by_cases hα : α = β
+  · subst hα
+    rw [h γ f g p hf hg hf0 hg0 hp, sub_self, mul_zero]
+  · simp only [hα, ite_false, zero_mul]
+
+theorem not_independentFields_of_copy {S : Family ι} {b : Finset ι} {β β' : ι} (hβ : β ∈ b)
+    (hβ' : β' ∈ b) (hne : β ≠ β')
+    (h2 : ∀ (γ : ι) (h : Test (1 + 1)),
+      S (1 + 1) (Fin.append (fun _ : Fin 1 => γ) (fun _ : Fin 1 => β)) h =
+        S (1 + 1) (Fin.append (fun _ : Fin 1 => γ) (fun _ : Fin 1 => β')) h)
+    (h1 : ∀ f : Test 1, S 1 (fun _ => β) f = S 1 (fun _ => β') f) :
+    ¬ IndependentFields S b := by
+  classical
+  intro hS
+  obtain ⟨γ, f, g, p, -, -, -, -, -, hsum⟩ :=
+    hS (fun α => (if α = β then 1 else 0) - if α = β' then 1 else 0) ⟨β, hβ, by simp [hne]⟩
+  refine hsum ?_
+  simp only [sub_mul, ite_mul, one_mul, zero_mul, Finset.sum_sub_distrib, Finset.sum_ite_eq', hβ,
+    hβ', ite_true]
+  rw [h2, h1]
+  ring
+
+theorem independentFields_singleton {S : Family ι} {i : ι} (h : ConnectedTwoPointAt S i) :
+    IndependentFields S {i} := by
+  rintro c ⟨β, hβ, hc⟩
+  obtain rfl := Finset.mem_singleton.mp hβ
+  obtain ⟨f, p, hf, hf0, hp, hne⟩ := h
+  have hword : Fin.append (fun _ : Fin 1 => β) (fun _ : Fin 1 => β) = fun _ => β := by
+    funext k
+    refine Fin.addCases (fun l => ?_) (fun l => ?_) k
+    · rw [Fin.append_left]
+    · rw [Fin.append_right]
+  refine ⟨β, f, f, p, hf, hf, hf0, hf0, hp, ?_⟩
+  rw [Finset.sum_singleton, hword]
+  exact mul_ne_zero hc (sub_ne_zero.mpr hne)
+
+end independence
+
+section rescaled
+
+variable {G : Type*} [TopologicalSpace G] [Group G] [IsTopologicalGroup G] [CompactSpace G]
+  [MeasurableSpace G] [BorelSpace G] {ρ : UnitaryEmbedding G}
+
+theorem expectation_const_mul (D : LatticeSequence ρ) (i : ℕ) (c : ℝ)
+    (A : (LatticeRectangle.Edge 4 (D.size i) → G) → ℝ) :
+    D.expectation i (fun U => c * A U) = c * D.expectation i A := by
+  unfold LatticeSequence.expectation wilsonExpectation
+  simp only [mul_assoc]
+  rw [integral_const_mul, mul_div_assoc]
+
+theorem correlation_const_mul (D : LatticeSequence ρ) (i : ℕ) {n : ℕ} (w : Fin n → ℝ)
+    (O : Fin n → Window G → ℝ) (f : Test n) :
+    D.correlation i (fun k V => w k * O k V) f = (∏ k, w k) * D.correlation i O f := by
+  unfold LatticeSequence.correlation
+  simp only [Finset.prod_mul_distrib, expectation_const_mul]
+  refine Eq.trans (congrArg _ ?_) (mul_left_comm _ _ _)
+  rw [Finset.mul_sum]
+  exact Finset.sum_congr rfl fun x _ => mul_left_comm _ _ _
+
+theorem separatedSupport_reflectedProduct {f g : Test 1} {h : Test (1 + 1)}
+    (hf : HasCompactSupport f) (hg : HasCompactSupport g)
+    (hf0 : ∀ x ∈ tsupport f, 0 < time (point x 0)) (hg0 : ∀ x ∈ tsupport g, 0 < time (point x 0))
+    (hh : IsReflectedProduct f g h) : SeparatedSupport h := by
+  refine ⟨hasCompactSupport_reflectedProduct hf hg hh, fun x hx => ?_⟩
+  obtain ⟨h1, h2⟩ := tsupport_reflectedProduct_subset hh hx
+  have t1 := hf0 _ h1
+  have t2 := hg0 _ h2
+  rw [time_point_timeReflectConfig, point_firstPoints] at t1
+  rw [point_lastPoints] at t2
+  have key : point x (Fin.castAdd 1 0) ≠ point x (Fin.natAdd 1 0) := fun he => by
+    rw [he] at t1
+    linarith
+  intro j k hjk
+  fin_cases j <;> fin_cases k
+  · exact absurd rfl hjk
+  · exact key
+  · exact key.symm
+  · exact absurd rfl hjk
+
+theorem not_independentFields_of_rescaled {ι' : Type} [DecidableEq ι'] (D : LatticeSequence ρ)
+    {O : ℕ → ι' → Window G → ℝ} {S S' : Family ι'} {b : Finset ι'} {β : ι'} (hβ : β ∈ b)
+    (hS : ∀ (n : ℕ) (α : Fin n → ι') (f : Test n), SeparatedSupport f →
+      Tendsto (fun i => D.correlation i (fun k => O i (α k)) f) atTop (𝓝 (S n α f)))
+    (hS' : ∀ (n : ℕ) (α : Fin n → ι') (f : Test n), SeparatedSupport f →
+      Tendsto (fun i => D.correlation i
+        (fun k V => (if α k = β then D.spacing i else 1) * O i (α k) V) f) atTop (𝓝 (S' n α f))) :
+    ¬ IndependentFields S' b := by
+  have hzero : ∀ (n : ℕ) (α : Fin n → ι') (k : Fin n) (f : Test n), α k = β →
+      SeparatedSupport f → S' n α f = 0 := by
+    intro n α k f hk hf
+    have hw : Tendsto (fun i => ∏ l, if α l = β then D.spacing i else 1) atTop
+        (𝓝 (∏ l, if α l = β then (0 : ℝ) else 1)) := by
+      refine tendsto_finsetProd _ fun l _ => ?_
+      by_cases hl : α l = β
+      · simpa only [hl, ite_true] using D.spacing_tendsto
+      · simpa only [hl, ite_false] using tendsto_const_nhds
+    have h0 : (∏ l, if α l = β then (0 : ℝ) else 1) = 0 :=
+      Finset.prod_eq_zero (Finset.mem_univ k) (by rw [hk, ite_eq_left rfl])
+    have h1 := hw.mul (hS n α f hf)
+    rw [h0, zero_mul] at h1
+    exact tendsto_nhds_unique
+      ((hS' n α f hf).congr fun i => correlation_const_mul D i _ _ f) h1
+  refine not_independentFields_of_factorizes hβ fun γ f g h hf hg hf0 hg0 hh => ?_
+  have hg1 : SeparatedSupport g :=
+    ⟨hg, fun x _ j k hjk => absurd (Subsingleton.elim j k) hjk⟩
+  rw [hzero (1 + 1) _ (Fin.natAdd 1 0) h (by rw [Fin.append_right])
+      (separatedSupport_reflectedProduct hf hg hf0 hg0 hh),
+    hzero 1 (fun _ => β) 0 g rfl hg1, mul_zero]
+
+end rescaled
+
 end PhysProof.WilsonContinuum
 
 assert_pure_kernel PhysProof.WilsonContinuum.isAdjointCasimir_su2
@@ -294,3 +421,6 @@ assert_pure_kernel PhysProof.WilsonContinuum.bareCoupling_su2
 assert_pure_kernel PhysProof.WilsonContinuum.nonempty_latticeSequence_su2
 assert_pure_kernel PhysProof.WilsonContinuum.not_connectedFourPointAt_of_eq_zero
 assert_pure_kernel PhysProof.WilsonContinuum.not_hasAsymptoticFreedomAt_of_scaling
+assert_pure_kernel PhysProof.WilsonContinuum.not_independentFields_of_copy
+assert_pure_kernel PhysProof.WilsonContinuum.independentFields_singleton
+assert_pure_kernel PhysProof.WilsonContinuum.not_independentFields_of_rescaled

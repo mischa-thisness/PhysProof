@@ -118,6 +118,7 @@ structure FieldData (G : Type*) where
   type : TensorType (Fin card)
   schwinger : Family (Fin card)
   observable : ℕ → Fin card → Window G → ℝ
+  basis : Finset (Fin card)
   action : Fin card
   stress : Fin 4 → Fin 4 → Fin card
 
@@ -131,6 +132,7 @@ structure FieldData.IsRestriction (F K : FieldData G) (e : Fin F.card → Fin K.
   sign : ∀ α, K.type.sign (e α) = F.type.sign α
   rep : ∀ R α β, K.type.rep R (e α) (e β) = F.type.rep R α β
   rep_closed : ∀ R α β, (∀ γ, β ≠ e γ) → K.type.rep R (e α) β = 0
+  basis : ∀ β ∈ F.basis, e β ∈ K.basis
   action : e F.action = K.action
   stress : ∀ μ ν, e (F.stress μ ν) = K.stress μ ν
 
@@ -153,9 +155,20 @@ def linkPolynomials (ρ : UnitaryEmbedding G) : Subalgebra ℝ (Window G → ℝ
     (F = fun V => ((ρ.hom (V e) : Matrix (Fin ρ.dim) (Fin ρ.dim) ℂ) a b).re) ∨
     (F = fun V => ((ρ.hom (V e) : Matrix (Fin ρ.dim) (Fin ρ.dim) ℂ) a b).im)}
 
+def IndependentFields {ι : Type} (S : Family ι) (b : Finset ι) : Prop :=
+  ∀ c : ι → ℝ, (∃ β ∈ b, c β ≠ 0) → ∃ (γ : ι) (f g : Test 1) (h : Test (1 + 1)),
+    HasCompactSupport f ∧ HasCompactSupport g ∧ (∀ x ∈ tsupport f, 0 < time (point x 0)) ∧
+      (∀ x ∈ tsupport g, 0 < time (point x 0)) ∧ IsReflectedProduct f g h ∧
+        ∑ β ∈ b, c β * (S (1 + 1) (Fin.append (fun _ : Fin 1 => γ) (fun _ : Fin 1 => β)) h -
+          S 1 (fun _ => γ) (timeReflect f) * S 1 (fun _ => β) g) ≠ 0
+
+def remainder {ι : Type} (O : ι → Window G → ℝ) (b : Finset ι) (z : ι → ℝ) (v : ℝ)
+    (B : Window G → ℝ) : Window G → ℝ :=
+  fun V => B V - v - ∑ β ∈ b, z β * O β V
+
 structure IsFieldFamily {ρ : UnitaryEmbedding G} (D : LatticeSequence ρ) (d : ℕ) (Δ : ℝ)
     {ι : Type} [Fintype ι] [DecidableEq ι] (T : TensorType ι) (S : Family ι)
-    (O : ℕ → ι → Window G → ℝ) (s : ι) (θ : Fin 4 → Fin 4 → ι) : Prop where
+    (O : ℕ → ι → Window G → ℝ) (b : Finset ι) (s : ι) (θ : Fin 4 → Fin 4 → ι) : Prop where
   observable : ∃ r, ∀ i α, IsLocalObservable r (O i α) ∧ O i α ∈ linkPolynomials ρ
   tendsto : ∀ (n : ℕ) (α : Fin n → ι) (f : Test n), SeparatedSupport f →
     Tendsto (fun i => D.correlation i (fun k => O i (α k)) f) atTop (𝓝 (S n α f))
@@ -170,15 +183,22 @@ structure IsFieldFamily {ρ : UnitaryEmbedding G} (D : LatticeSequence ρ) (d : 
   outer : ∀ τ : G ≃* G, Continuous τ → (∀ g : G, ∃ x, τ x ≠ g * x * g⁻¹) →
     ∃ (α : ι) (r : ℕ) (B : ℕ → Window G → ℝ), ConnectedTwoPointAt S α ∧
       ∀ i, IsLocalObservable r (B i) ∧ ∀ V, O i α V = B i V - B i (fun e => τ (V e))
-  complete : ∀ (r : ℕ) (B : Window G → ℝ), IsLocalObservable r B → B ∈ linkPolynomials ρ →
-    ∃ (z : ℕ → ι → ℝ) (v : ℕ → ℝ), ∀ (n : ℕ) (α : Fin n → ι) (f : Test (1 + n)),
-      SeparatedSupport f → Tendsto (fun i => (D.spacing i ^ d)⁻¹ * D.correlation i
-        (Fin.append (fun _ V => B V - v i - ∑ β, z i β * O i β V) fun k => O i (α k)) f)
-          atTop (𝓝 0)
+  independent : IndependentFields S b
+  complete : ∃ (z : (Window G → ℝ) → ℕ → ι → ℝ) (v : (Window G → ℝ) → ℕ → ℝ),
+    (∀ (r : ℕ) (B : Window G → ℝ), IsLocalObservable r B → B ∈ linkPolynomials ρ →
+      ∀ (n : ℕ) (α : Fin n → ι) (f : Test (1 + n)), SeparatedSupport f →
+        Tendsto (fun i => (D.spacing i ^ d)⁻¹ * D.correlation i
+          (Fin.append (fun _ => remainder (O i) b (z B i) (v B i) B) fun k => O i (α k)) f)
+            atTop (𝓝 0)) ∧
+    ∀ (r : ℕ) (B B' : Window G → ℝ), IsLocalObservable r B → B ∈ linkPolynomials ρ →
+      IsLocalObservable r B' → B' ∈ linkPolynomials ρ → ∀ f : Test 2, SeparatedSupport f →
+        Tendsto (fun i => (D.spacing i ^ (2 * d))⁻¹ * D.correlation i
+          ![remainder (O i) b (z B i) (v B i) B, remainder (O i) b (z B' i) (v B' i) B'] f)
+            atTop (𝓝 0)
 
 def FieldData.IsFamily (F : FieldData G) {ρ : UnitaryEmbedding G} (D : LatticeSequence ρ)
     (d : ℕ) (Δ : ℝ) : Prop :=
-  IsFieldFamily D d Δ F.type F.schwinger F.observable F.action F.stress
+  IsFieldFamily D d Δ F.type F.schwinger F.observable F.basis F.action F.stress
 
 end fields
 
