@@ -27,6 +27,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Records Corrected (`BellTest`, `LorentzViolationGRBTest`, `references.bib` — 2026-12-25):**
   - GRB 221009A limit on linear Lorentz violation: from `1.2 × 10^19` GeV to `1.0 × 10^20` GeV (subluminal, 95 % confidence), as in the paper. The theorems that use it are recomputed. Most of their lag examples now assume a travel time of `2 × 10^14` s, which is illustrative: the burst is much farther away.
   - Aspect (1982): the citation named the December paper, but the value stands in the July one (Phys. Rev. Lett. 49, 91), and it is `S = 2.697 ± 0.015`, not the rounded `2.70`. The theorems that use it are recomputed.
+- **Verification (`RootGates.lean`, `pins/partial_domain_junk.txt`):** Measured on stock Lean `v4.37.0`: `70,242` audited and `59,155` generated declarations, `0` errors from the 8 strict linters, `3,044` named pins (three fewer) and `simpAll=6013`. The eight changed browser proofs are accepted by `nanoda_lib`, `con-ron` and `con-leche`, with no axioms.
 
 ### Added
 - **Experiment Papers (`references.bib`, `citation_lock.json` — 2026-12-25):** `24` papers that the validation files or the module pages compare with now have their own BibTeX entry (`273 → 297`), so a page can name the right experiment instead of a table of constants. Four of them, on neutrinos (KamLAND 2005 and 2008, Daya Bay 2012, T2K 2014), are new to `citation_lock.json` (`483 → 487`). No Lean file changed.
