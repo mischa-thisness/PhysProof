@@ -1,7 +1,7 @@
 import PhysProof.Validation.TestablePrediction
 import PhysProof.Util.AssertPureKernel
 
-/-! Myrheim-Meyer Dimension Estimator — Chain Abundance Ratio — Rational values of the Myrheim-Meyer chain-abundance ratio f(d) = C_2 / C_1^2 for a causal set sprinkled. -/
+/-! Myrheim-Meyer Dimension Estimator — Chain Abundance Ratio — Value at d = 2 of the Myrheim-Meyer chain-abundance ratio f(d) = C_2 / C_1^2 for a causal set sprinkled. -/
 
 set_option linter.style.longLine false
 namespace PhysProof

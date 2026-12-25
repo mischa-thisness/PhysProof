@@ -703,7 +703,7 @@ theorem lv_grb_s1005_convex_energy_interpolation_and_quarter_span_lag_matches_de
                eqg_lower_bound_linear, grb221009a_time_lag_bound]
     constructor <;> push_cast <;> norm_num
 
-theorem lv_grb_s1005_eqg_upper_edge_suppression_and_combined_energy_interval_matches_derived :
+theorem lv_grb_s1005_eqg_doubled_scale_suppression_and_combined_energy_interval_matches_derived :
     (∀ E E_QG L_over_c : ℝ,
       livTimeDelay E (2 * E_QG) L_over_c = (1 / 2) * livTimeDelay E E_QG L_over_c) ∧
     livTimeDelay
@@ -751,7 +751,7 @@ theorem lv_grb_s1005_eqg_upper_edge_suppression_and_combined_energy_interval_mat
     constructor <;> linarith [hE₁.1, hE₁.2, hE₂.1, hE₂.2]
 
 assert_pure_kernel lv_grb_s1005_convex_energy_interpolation_and_quarter_span_lag_matches_derived
-assert_pure_kernel lv_grb_s1005_eqg_upper_edge_suppression_and_combined_energy_interval_matches_derived
+assert_pure_kernel lv_grb_s1005_eqg_doubled_scale_suppression_and_combined_energy_interval_matches_derived
 
 theorem lv_grb_s1009_five_eqg_scaling_matches_derived :
     (∀ E E_QG L_over_c : ℝ,

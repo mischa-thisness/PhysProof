@@ -1,6 +1,6 @@
 # P9 · Empirical Metrology, E4 Raw-Data Certificates & Epistemic Metatheory (`empirical-epistemic`)
 
-**Scope:** The 5-stage anti-fake-green epistemic firewall (`Linter.lean`, `RootGates.lean`, `HeadlineScopeLedger.lean`, `TagRegistry.lean`, `PermanentSorryRegistry.lean`, `LiveAxiomInventory.lean`, `DegenerateStatements.lean`, `0F5X` premise witnesses), the Empirical Omnibus (`180` prior-free predictions, `83` refutations, `52` bands, `408` locked citations), pure-`Init` `E4`/`E3.5` raw-data certificates (`Hensen 2015`, `NIST Bell 2015`, `LVK GW250114`, `CERN CMS dimuon`, `BlackJAX`, `OSIRIS QPU`), metatheory/proof-economy modules, and the audited third-party verification library (`DeepMind/PaperLib`).
+**Scope:** The 5-stage anti-fake-green epistemic firewall (`Linter.lean`, `RootGates.lean`, `HeadlineScopeLedger.lean`, `TagRegistry.lean`, `PermanentSorryRegistry.lean`, `LiveAxiomInventory.lean`, `DegenerateStatements.lean`, `0F5X` premise witnesses), the Empirical Omnibus (`180` prior-free predictions, `83` refutations, `52` bands, `480` locked citations), pure-`Init` `E4`/`E3.5` raw-data certificates (`Hensen 2015`, `NIST Bell 2015`, `LVK GW250114`, `CERN CMS dimuon`, `BlackJAX`, `OSIRIS QPU`), metatheory/proof-economy modules, and the audited third-party verification library (`DeepMind/PaperLib`).
 
 - **Project #3 Pillar:** `P9 · empirical-epistemic`
 - **Status Snapshot:** [`STATUS.md`](STATUS.md) · **Milestone Log:** [`PROGRESS.md`](PROGRESS.md)

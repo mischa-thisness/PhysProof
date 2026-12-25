@@ -426,7 +426,7 @@ theorem bell_w34_2pi3_shift_matches_derived :
     rw [show (0 : ℝ) - 4 * Real.pi / 3 = -(Real.pi / 3 + Real.pi) by ring,
       Real.cos_neg, Real.cos_add_pi, Real.cos_pi_div_three, neg_neg]
 
-theorem bell_w34_3sigma_span_matches_derived :
+theorem bell_w34_aspect_10sigma_window_matches_derived :
     (aspect1982.value : ℝ) - 10 * aspect1982.uncertainty = 2547 / 1000 ∧
     (aspect1982.value : ℝ) + 10 * aspect1982.uncertainty = 2847 / 1000 ∧
     (5 / 2 : ℝ) < (aspect1982.value : ℝ) - 10 * aspect1982.uncertainty ∧
@@ -451,6 +451,6 @@ assert_pure_kernel bell_w26_popescu_rohrlich_headroom_matches_derived
 assert_pure_kernel bell_w30_singlet_five_sixth_turn_and_aspect_hensen_shift_matches_derived
 assert_pure_kernel bell_w30_multi_sigma_lhv_clearance_and_sub_220_refutations_matches_derived
 assert_pure_kernel bell_w34_2pi3_shift_matches_derived
-assert_pure_kernel bell_w34_3sigma_span_matches_derived
+assert_pure_kernel bell_w34_aspect_10sigma_window_matches_derived
 
 end PhysProof
