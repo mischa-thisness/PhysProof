@@ -447,7 +447,8 @@ theorem wick_union (hC : ∀ a b, C a b = C b a) :
       · rw [sum_range_succ' (n := L + 1)]
         simp only [Nat.cast_zero, zero_mul, zero_div, add_zero, Finset.mul_sum, Finset.sum_div]
         rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl fun l _ => Finset.sum_congr rfl fun b _ => ?_
+        refine Finset.sum_congr rfl fun l _ => ?_
+        refine Finset.sum_congr rfl fun b _ => ?_
         have hl : ((l : ℝ) + 1) ≠ 0 := by positivity
         have hf : (l.factorial : ℝ) ≠ 0 := by positivity
         rw [Nat.add_sub_cancel, Nat.factorial_succ]
