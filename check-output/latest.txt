@@ -1,15 +1,15 @@
-commit 9bf9fa93 (compared with 6e9753b0)
+commit ef17abb4 (compared with 35545b89)
 not checked here (needs the full build): PhysProof/All.lean, PhysProof/Validation/HeadlineScopeLedger.lean, PhysProof/Validation/RootGates.lean, PhysProof/Validation/TagRegistry.lean
-prerequisites ready in 11s: PhysProof.Physics.QFT.Axioms.SchwingerHierarchy, PhysProof.Util.AssertPureKernel
-done PhysProof/Combinatorics/WickPairing.lean: 0 error(s), 8s
-done PhysProof/Physics/QFT/FreeField/FreeSchwingerConfigurations.lean: 0 error(s), 10s
-done PhysProof/Analysis/GreenFunction/MassiveGreen.lean: 0 error(s), 11s
-done PhysProof/Combinatorics/WickAmplitude.lean: 0 error(s), 4s
-done PhysProof/Physics/QFT/FreeField/FreeSchwingerHierarchy.lean: 0 error(s), 5s
-done PhysProof/Physics/QFT/FreeField/FreeSchwingerFlatness.lean: 0 error(s), 36s
-done PhysProof/Physics/QFT/FreeField/FreeSchwingerSplitting.lean: 0 error(s), 5s
-done PhysProof/Physics/QFT/FreeField/FreeSchwingerReflection.lean: 0 error(s), 5s
-done PhysProof/Physics/QFT/FreeField/FreeSchwingerOSAxioms.lean: 0 error(s), 4s
+prerequisites ready in 17s: PhysProof.Physics.QFT.Axioms.SchwingerFamilyOneField, PhysProof.Physics.QFT.Axioms.SchwingerHierarchy, PhysProof.Util.AssertPureKernel
+done PhysProof/Combinatorics/WickPairing.lean: 0 error(s), 37s
+done PhysProof/Combinatorics/WickAmplitude.lean: 0 error(s), 15s
+done PhysProof/Analysis/GreenFunction/MassiveGreen.lean: 0 error(s), 54s
+done PhysProof/Physics/QFT/FreeField/FreeSchwingerConfigurations.lean: 0 error(s), 62s
+done PhysProof/Physics/QFT/FreeField/FreeSchwingerHierarchy.lean: 0 error(s), 4s
+done PhysProof/Physics/QFT/FreeField/FreeSchwingerFlatness.lean: 0 error(s), 28s
+done PhysProof/Physics/QFT/FreeField/FreeSchwingerSplitting.lean: 0 error(s), 3s
+done PhysProof/Physics/QFT/FreeField/FreeSchwingerReflection.lean: 0 error(s), 4s
+done PhysProof/Physics/QFT/FreeField/FreeSchwingerOSAxioms.lean: 0 error(s), 3s
 
 === PhysProof/Analysis/GreenFunction/MassiveGreen.lean: PASS ===
 === PhysProof/Combinatorics/WickAmplitude.lean: PASS ===
