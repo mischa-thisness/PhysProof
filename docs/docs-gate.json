@@ -87,8 +87,17 @@
       ]
     },
     {
+      "name": "headlines_refutes",
+      "command": "grep -cE '^ +status: refutes$' formalization.yaml",
+      "patterns": [
+        "\\| `refutes` \\| (\\d+) \\|",
+        "`refutes=(\\d+)`",
+        "\\*\\*`refutes` \\(`(\\d+)` headlines?\\)"
+      ]
+    },
+    {
       "name": "headlines",
-      "command": "grep -cE '^ +status: (whole|clauses|special_case|conditional_on|toy_model)$' formalization.yaml",
+      "command": "grep -cE '^ +status: (whole|clauses|special_case|conditional_on|toy_model|refutes)$' formalization.yaml",
       "patterns": [
         "\\b(\\d{3}) graded pillar headlines",
         "`(\\d{3})/\\d{3}` graded headlines"

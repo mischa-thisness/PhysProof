@@ -1,6 +1,6 @@
 {
   "note": "Written by physproof-live/scripts/docs_gate.py. Do not edit.",
-  "measured_on_top_of": "9fa23a446b2f8e7dcbc4af3c23a01e0ed625a73e",
+  "measured_on_top_of": "e34a484d318cb25db26626f4b0051c7a423b93de",
   "facts": {
     "project_lean_files": {
       "value": "1844",
@@ -15,15 +15,15 @@
       "command": "git ls-files '*.lean' | wc -l"
     },
     "headlines_whole": {
-      "value": "94",
+      "value": "140",
       "command": "grep -cE '^ +status: whole$' formalization.yaml"
     },
     "headlines_clauses": {
-      "value": "45",
+      "value": "57",
       "command": "grep -cE '^ +status: clauses$' formalization.yaml"
     },
     "headlines_special_case": {
-      "value": "23",
+      "value": "37",
       "command": "grep -cE '^ +status: special_case$' formalization.yaml"
     },
     "headlines_conditional_on": {
@@ -34,9 +34,13 @@
       "value": "18",
       "command": "grep -cE '^ +status: toy_model$' formalization.yaml"
     },
+    "headlines_refutes": {
+      "value": "10",
+      "command": "grep -cE '^ +status: refutes$' formalization.yaml"
+    },
     "headlines": {
-      "value": "181",
-      "command": "grep -cE '^ +status: (whole|clauses|special_case|conditional_on|toy_model)$' formalization.yaml"
+      "value": "263",
+      "command": "grep -cE '^ +status: (whole|clauses|special_case|conditional_on|toy_model|refutes)$' formalization.yaml"
     },
     "citation_lock_entries": {
       "value": "483",
