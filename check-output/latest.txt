@@ -1,15 +1,17 @@
-commit 66e67934 (compared with ba9e71e0)
+commit ddce0cbf (compared with fea5719c)
 not checked here (needs the full build): PhysProof/All.lean, PhysProof/Validation/HeadlineScopeLedger.lean, PhysProof/Validation/RootGates.lean, PhysProof/Validation/TagRegistry.lean
-prerequisites ready in 3s: PhysProof.Physics.QFT.Axioms.SchwingerHierarchy, PhysProof.Util.AssertPureKernel
-done PhysProof/Combinatorics/WickPairing.lean: 0 error(s), 9s
-done PhysProof/Physics/QFT/FreeField/FreeSchwingerConfigurations.lean: 0 error(s), 9s
-done PhysProof/Analysis/GreenFunction/MassiveGreen.lean: 0 error(s), 10s
-done PhysProof/Combinatorics/WickAmplitude.lean: 0 error(s), 4s
-done PhysProof/Physics/QFT/FreeField/FreeSchwingerHierarchy.lean: 0 error(s), 5s
-done PhysProof/Physics/QFT/FreeField/FreeSchwingerFlatness.lean: 0 error(s), 28s
-done PhysProof/Physics/QFT/FreeField/FreeSchwingerSplitting.lean: 0 error(s), 6s
-done PhysProof/Physics/QFT/FreeField/FreeSchwingerReflection.lean: 0 error(s), 6s
-done PhysProof/Physics/QFT/FreeField/FreeSchwingerOSAxioms.lean: 0 error(s), 5s
+prerequisites ready in 8s: PhysProof.Physics.QFT.Axioms.SchwingerHierarchy, PhysProof.Util.AssertPureKernel
+[physproof-colab] poll timeout (1); retrying...
+done PhysProof/Physics/QFT/FreeField/FreeSchwingerConfigurations.lean: 0 error(s), 71s
+done PhysProof/Combinatorics/WickPairing.lean: 0 error(s), 71s
+done PhysProof/Analysis/GreenFunction/MassiveGreen.lean: 0 error(s), 73s
+done PhysProof/Combinatorics/WickAmplitude.lean: 0 error(s), 10s
+done PhysProof/Physics/QFT/FreeField/FreeSchwingerHierarchy.lean: 0 error(s), 8s
+[physproof-colab] poll timeout (1); retrying...
+done PhysProof/Physics/QFT/FreeField/FreeSchwingerFlatness.lean: 0 error(s), 40s
+done PhysProof/Physics/QFT/FreeField/FreeSchwingerSplitting.lean: 0 error(s), 7s
+done PhysProof/Physics/QFT/FreeField/FreeSchwingerReflection.lean: 0 error(s), 7s
+done PhysProof/Physics/QFT/FreeField/FreeSchwingerOSAxioms.lean: 0 error(s), 6s
 
 === PhysProof/Analysis/GreenFunction/MassiveGreen.lean: PASS ===
 === PhysProof/Combinatorics/WickAmplitude.lean: PASS ===
