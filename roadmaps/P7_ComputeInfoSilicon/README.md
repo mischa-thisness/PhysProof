@@ -23,11 +23,11 @@
 - *Needs:* `P7.1`, `P7.2`
 - **Done criteria:** Formalize constant-time CEGIS RFC 8439 `ChaCha20` ARX quarter-round & `Poly1305` $F_{2^{130}-5}$ reduction in `physproof-system/os/PhysProofOS/SuperoptChaChaPoly.lean` (`0` `bv_decide`, closure `#120`), co-anchor in `Ethos 0.3.0`, `Carcara 1.2.0`, `mm0-c -DBARE`, and `noetheron-core-bdag`, and wire `arXiv:2612.15100` Phase D RV64 IPC bounds.
 
-## 4. [x] Wasserstein-Landauer Excess Dissipation, Dual `B3+E4` Landauer & Wheeler/ProbBridge Consolidation
+## 4. [x] Wasserstein-Landauer Excess Dissipation, Dual `B3+E3` Landauer & Wheeler/ProbBridge Consolidation
 - **Tags:** `PP-0027`, `PP-0134`, `PP-0182`, `PP-0197`
 - **Est. Sessions:** `0` · **Colab CU:** `0`
 - *Needs:* `P7.1`, `P1.1`
-- **Done criteria:** Shipped `WassersteinLandauerBridge.lean`, `ProbBridge.lean`, `WheelerCatalogue.lean` (retiring `8` `Wheeler/*` micro-files), `CanonicalKPlain.lean`, and dual `B3 + E4` `LandauerRawBridge.lean` (`8de572f7`), passing `RootGates` + blind 3-mode `/lean-audit`.
+- **Done criteria:** Shipped `WassersteinLandauerBridge.lean`, `ProbBridge.lean`, `WheelerCatalogue.lean` (retiring `8` `Wheeler/*` micro-files), `CanonicalKPlain.lean`, and dual `B3 + E3` `LandauerRawBridge.lean` (`8de572f7`), passing `RootGates` + blind 3-mode `/lean-audit`.
 
 ## 5. [ ] `CNL-20261220-BC75` Ratified P1 (RV64-Only): Lean-Verified RV64IM Stage-0 VCG & Post-Hoc `.pcbm` Validation
 - **Tags:** `SOC-014`

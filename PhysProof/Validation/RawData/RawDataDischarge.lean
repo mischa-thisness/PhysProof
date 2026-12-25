@@ -198,6 +198,7 @@ def RawDataDischarge.toE4Core (d : RawDataDischarge)
   kernelScopeNonEmpty := rfl
   etierHonestyValid := fun _ => rfl
   e35DisclosesOffKernel := fun h => by cases h
+  e3HasNoDischarge := fun h => by cases h
   heraldingFilterKernelChecked := d.assumptions.heraldingFilterKernelChecked
   externalIngestionScope :=
     if d.assumptions.heraldingFilterKernelChecked then "" else d.assumptions.fairSamplingScope

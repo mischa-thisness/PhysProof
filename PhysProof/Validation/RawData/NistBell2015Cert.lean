@@ -2,7 +2,7 @@ import PhysProof.Util.AssertPureKernel
 import PhysProof.Util.ZeroAxiomKit
 import PhysProof.Validation.RawData.MicroKernel
 
-/-! NIST Photonic Bell E4 Cert — Init-only K=1 biased-setting (tau=1/2000) holdout Ville bounds. -/
+/-! NIST Photonic Bell E3.5 Cert — Init-only K=1 biased-setting (tau=1/2000) holdout Ville bounds on counts tallied from the raw files outside the kernel. -/
 
 namespace PhysProof.Validation.RawData.NistBell2015Cert
 
@@ -227,7 +227,7 @@ private theorem inv_bound_of_wealth_lb_unit {d : DyadicLBInt} {wNum pNum pDen : 
     exact Nat.mul_le_mul_left pNum hw
   exact Nat.le_trans h1 h2
 
-theorem nist_19_45_e4_certificate :
+theorem nist_19_45_certificate :
     nist1945Counts.totalTrials = 182659855 ∧
     IsLhv16VertexAdmissible nistCal0111Bet nistTauNum nistTauDen ∧
     nist1945WealthLB.leRat (nist1945Counts.betProductNum nistCal0111Bet)
@@ -261,7 +261,7 @@ theorem nist_19_45_e4_certificate :
         W 182659855 100 2155 nist_01_11_pef_admissible mixWeight hW,
     negControl_bell16_biased_overBet_rejected⟩
 
-theorem nist_17_04_completeblind_e4_certificate :
+theorem nist_17_04_completeblind_certificate :
     nist1704Counts.totalTrials = 356464574 ∧
     IsLhv16VertexAdmissible nistCal0111Bet nistTauNum nistTauDen ∧
     nist1704WealthLB.leRat (nist1704Counts.betProductNum nistCal0111Bet)
@@ -295,7 +295,7 @@ theorem nist_17_04_completeblind_e4_certificate :
         W 356464574 1 68720 nist_01_11_pef_admissible mixWeight hW,
     negControl_bell16_biased_overBet_rejected⟩
 
-theorem nist_02_54_e4_certificate :
+theorem nist_02_54_certificate :
     nist0254Counts.totalTrials = 203681462 ∧
     IsLhv16VertexAdmissible nistCal0111Bet nistTauNum nistTauDen ∧
     nist0254WealthLB.leRat (nist0254Counts.betProductNum nistCal0111Bet)
@@ -327,7 +327,7 @@ theorem nist_02_54_e4_certificate :
         (biasedSettingCorners nistTauNum nistTauDen) (settingCornerDen nistTauDen)
         W 203681462 100 7960 nist_01_11_pef_admissible mixWeight hW⟩
 
-theorem nist_03_43_e4_certificate :
+theorem nist_03_43_certificate :
     nist0343Counts.totalTrials = 107109596 ∧
     IsLhv16VertexAdmissible nistCal0111Bet nistTauNum nistTauDen ∧
     nist0343WealthLB.leRat (nist0343Counts.betProductNum nistCal0111Bet)
@@ -430,7 +430,7 @@ private theorem nat_not_mem_four {x a b c d : Nat}
         | head => exact hd rfl
         | tail _ hm => cases hm
 
-theorem nist_combined_four_holdouts_e4_certificate :
+theorem nist_combined_four_holdouts_certificate :
     nistCalibrationRunCode ∉ nistHoldoutRunCodes ∧
     nistBlockedRunCode ∉ nistHoldoutRunCodes ∧
     nistHoldoutRecords.map Prod.fst = nistHoldoutRunCodes ∧
@@ -497,11 +497,11 @@ theorem nist_combined_four_holdouts_e4_certificate :
 assert_zero_axioms nist_01_11_pef_admissible
 assert_zero_axioms nist_01_11_factors_leBet
 assert_zero_axioms negControl_bell16_biased_overBet_rejected
-assert_zero_axioms nist_19_45_e4_certificate
-assert_zero_axioms nist_17_04_completeblind_e4_certificate
-assert_zero_axioms nist_02_54_e4_certificate
-assert_zero_axioms nist_03_43_e4_certificate
+assert_zero_axioms nist_19_45_certificate
+assert_zero_axioms nist_17_04_completeblind_certificate
+assert_zero_axioms nist_02_54_certificate
+assert_zero_axioms nist_03_43_certificate
 assert_zero_axioms nist_negControl_lhv_biased_100M_certificate
-assert_zero_axioms nist_combined_four_holdouts_e4_certificate
+assert_zero_axioms nist_combined_four_holdouts_certificate
 
 end PhysProof.Validation.RawData.NistBell2015Cert

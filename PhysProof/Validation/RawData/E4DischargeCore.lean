@@ -18,15 +18,18 @@ deriving DecidableEq, Repr
 inductive EmpiricalTier where
   | E4RawKernel
   | E35OffKernelReduction
+  | E3PublishedValue
 deriving DecidableEq, Repr
 
 def EmpiricalTier.code : EmpiricalTier → Nat
   | .E4RawKernel => 4
   | .E35OffKernelReduction => 5
+  | .E3PublishedValue => 3
 
 def EmpiricalTier.tierLabel : EmpiricalTier → String
   | .E4RawKernel => "tier_e4_kernel_statistical_reduction"
   | .E35OffKernelReduction => "tier_e35_off_kernel_reduction"
+  | .E3PublishedValue => "tier_e3_published_value"
 
 structure RawDatasetProvenance where
   experimentName : String
@@ -228,6 +231,7 @@ structure E4DischargeCore where
     etier = EmpiricalTier.E4RawKernel → isNonEmptyScope offKernelReductionScope = false
   e35DisclosesOffKernel :
     etier = EmpiricalTier.E35OffKernelReduction → isNonEmptyScope offKernelReductionScope = true
+  e3HasNoDischarge : etier ≠ EmpiricalTier.E3PublishedValue
   heraldingFilterKernelChecked : Bool
   externalIngestionScope : String
   externalIngestionDisclosed :
@@ -273,6 +277,7 @@ def E4DischargeCore.effectiveEpistemicClass (e : E4DischargeCore) : String :=
   else
     match e.etier with
     | .E35OffKernelReduction => "class_c_empirical_unverified_by_kernel"
+    | .E3PublishedValue => "class_c_empirical_unverified_by_kernel"
     | .E4RawKernel =>
       if e.nullModelKernelChecked && e.heraldingFilterKernelChecked then
         "class_a_raw_kernel_verified"
@@ -504,6 +509,7 @@ theorem E4DischargeCore.offKernel_forces_e35 (e : E4DischargeCore)
     e.etier = EmpiricalTier.E35OffKernelReduction ∧ e.etier.code = 5 := by
   cases het : e.etier with
   | E35OffKernelReduction => exact ⟨rfl, rfl⟩
+  | E3PublishedValue => exact absurd het e.e3HasNoDischarge
   | E4RawKernel =>
     have hempty := e.etierHonestyValid het
     rw [hempty] at hOff
@@ -773,6 +779,7 @@ def sampleCosmologyProspectiveCore : E4DischargeCore where
   kernelScopeNonEmpty := rfl
   etierHonestyValid := fun h => by cases h
   e35DisclosesOffKernel := fun _ => rfl
+  e3HasNoDischarge := fun h => by cases h
   heraldingFilterKernelChecked := true
   externalIngestionScope := ""
   externalIngestionDisclosed := fun h => by cases h
@@ -845,6 +852,7 @@ def sampleQuantumProcessorE35Core : E4DischargeCore where
   kernelScopeNonEmpty := rfl
   etierHonestyValid := fun h => by cases h
   e35DisclosesOffKernel := fun _ => rfl
+  e3HasNoDischarge := fun h => by cases h
   heraldingFilterKernelChecked := false
   externalIngestionScope := "raw-iq-readout-to-bitstring-demodulation-off-kernel"
   externalIngestionDisclosed := fun _ => rfl

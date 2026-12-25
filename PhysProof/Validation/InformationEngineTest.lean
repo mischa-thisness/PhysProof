@@ -1,7 +1,7 @@
 import PhysProof.Validation.TestablePrediction
 import PhysProof.Foundations.InformationThermodynamics.CanonicalFeedback
 
-/-! Information Engines — Maxwell's Demon & Szilard's Bound — Three Maxwell-demon / information-to-energy benchmarks confronting the Szilard 1929 / Sagawa-Ueda 2010 theoretical bound. -/
+/-! Information Engines — Maxwell's Demon & Szilard's Bound — Two Maxwell-demon / information-to-energy measurements confronting the Szilard 1929 / Sagawa-Ueda 2010 theoretical bound. -/
 
 set_option linter.style.longLine false
 
@@ -27,8 +27,8 @@ def koski_set_demon_work_ratio : Measurement where
   uncertainty_nonneg := by norm_num
   dimension := Dimension.dimensionless
 
-def szilard_theoretical_ceiling : Measurement where
-  experimentName := "Szilard 1929 engine ceiling ln 2 ≈ 0.693 (W/kT max per bit)"
+def szilard_theoretical_ceiling : TheoryValue where
+  quantityName := "Szilard 1929 engine ceiling ln 2 ≈ 0.693 (W/kT max per bit)"
   source := "Szilard, Z. Phys. 53, 840 (1929); Sagawa-Ueda PRL 104, 090602 (2010)"
   doi := "10.1007/BF01341281"
   year := 1929
@@ -81,8 +81,6 @@ theorem experimental_engines_under_szilard_ceiling :
 
 inductive ToyabeInfoEngineTest : Type
 inductive KoskiSETDemonTest : Type
-inductive SzilardCeilingTest : Type
-
 noncomputable instance : TestablePrediction ToyabeInfoEngineTest where
   theoreticalBound := Set.Icc 0 (7/10)
   measurement := toyabe_info_engine_work_ratio
@@ -90,10 +88,6 @@ noncomputable instance : TestablePrediction ToyabeInfoEngineTest where
 noncomputable instance : TestablePrediction KoskiSETDemonTest where
   theoreticalBound := Set.Icc 0 (7/10)
   measurement := koski_set_demon_work_ratio
-
-noncomputable instance : TestablePrediction SzilardCeilingTest where
-  theoreticalBound := Set.Icc (692/1000) (694/1000)
-  measurement := szilard_theoretical_ceiling
 
 theorem toyabeInfoEngineTest_consistent :
     TestablePrediction.isConsistent (alpha := ToyabeInfoEngineTest) := by
@@ -107,10 +101,9 @@ theorem koskiSETDemonTest_consistent :
   rw [Measurement.consistentWith_Icc_iff]
   refine ⟨?_, ?_⟩ <;> simp [koski_set_demon_work_ratio] <;> norm_num
 
-theorem szilardCeilingTest_consistent :
-    TestablePrediction.isConsistent (alpha := SzilardCeilingTest) := by
-  change szilard_theoretical_ceiling.consistentWith (Set.Icc (692/1000) (694/1000))
-  rw [Measurement.consistentWith_Icc_iff]
+theorem szilard_theoretical_ceiling_band :
+    szilard_theoretical_ceiling.interval ⊆ Set.Icc (692 / 1000 : ℝ) (694 / 1000) := by
+  rw [TheoryValue.interval_subset_Icc_iff]
   refine ⟨?_, ?_⟩ <;> simp [szilard_theoretical_ceiling] <;> norm_num
 
 theorem szilard_ceiling_in_ln2_band :
@@ -120,8 +113,8 @@ theorem szilard_ceiling_in_ln2_band :
 
 theorem szilard_ceiling_matches_derived :
     Real.log 2 ∈ Set.Icc (692 / 1000 : ℝ) (694 / 1000) ∧
-      TestablePrediction.isConsistent (alpha := SzilardCeilingTest) :=
-  ⟨szilard_ceiling_in_ln2_band, szilardCeilingTest_consistent⟩
+      szilard_theoretical_ceiling.interval ⊆ Set.Icc (692 / 1000 : ℝ) (694 / 1000) :=
+  ⟨szilard_ceiling_in_ln2_band, szilard_theoretical_ceiling_band⟩
 
 theorem toyabe_koski_exact_szilard_band_matches_derived :
     toyabe_info_engine_work_ratio.consistentWith (Set.Icc 0 (Real.log 2)) ∧
@@ -239,7 +232,7 @@ theorem koski_and_szilard_ceiling_ratio_matches_derived :
   have hu := Real.log_two_lt_d9
   have hln2_pos : (0 : ℝ) < Real.log 2 := by linarith
   refine ⟨?_, ?_, ?_, ?_⟩
-  · simp only [Measurement.interval, szilard_theoretical_ceiling, Set.mem_Icc]
+  · simp only [TheoryValue.interval, szilard_theoretical_ceiling, Set.mem_Icc]
     constructor <;> linarith
   · rw [koski_set_demon_work_ratio_value, Set.mem_Icc]
     constructor
@@ -259,13 +252,13 @@ theorem info_engine_dissipated_work_headroom_matches_derived :
       Set.Icc (393 / 1000 : ℝ) (394 / 1000) ∧
     TestablePrediction.isConsistent (alpha := ToyabeInfoEngineTest) ∧
     TestablePrediction.isConsistent (alpha := KoskiSETDemonTest) ∧
-    TestablePrediction.isConsistent (alpha := SzilardCeilingTest) := by
+    szilard_theoretical_ceiling.interval ⊆ Set.Icc (692 / 1000 : ℝ) (694 / 1000) := by
   have hl := Real.log_two_gt_d9
   have hu := Real.log_two_lt_d9
   refine ⟨?_, ?_, ?_,
     toyabeInfoEngineTest_consistent,
     koskiSETDemonTest_consistent,
-    szilardCeilingTest_consistent⟩
+    szilard_theoretical_ceiling_band⟩
   · intro w; unfold szilardHeadroom; ring
   · unfold szilardHeadroom
     rw [toyabe_info_engine_work_ratio_value, Set.mem_Icc]
@@ -332,7 +325,7 @@ theorem info_w16_szilard_utilization_partition_and_canonical_headroom_matches_de
       Set.Icc (393 / 1000 : ℝ) (399 / 1000) ∧
     TestablePrediction.isConsistent (alpha := ToyabeInfoEngineTest) ∧
     TestablePrediction.isConsistent (alpha := KoskiSETDemonTest) ∧
-    TestablePrediction.isConsistent (alpha := SzilardCeilingTest) := by
+    szilard_theoretical_ceiling.interval ⊆ Set.Icc (692 / 1000 : ℝ) (694 / 1000) := by
   have hl := Real.log_two_gt_d9
   have hu := Real.log_two_lt_d9
   have hln2_pos : (0 : ℝ) < Real.log 2 := by linarith
@@ -341,7 +334,7 @@ theorem info_w16_szilard_utilization_partition_and_canonical_headroom_matches_de
   have hw_br := canonical_binary_engine_numerical_bracket_matches_derived.1
   rw [Set.mem_Icc] at hw_br
   refine ⟨?_, ?_, ?_, ?_,
-    toyabeInfoEngineTest_consistent, koskiSETDemonTest_consistent, szilardCeilingTest_consistent⟩
+    toyabeInfoEngineTest_consistent, koskiSETDemonTest_consistent, szilard_theoretical_ceiling_band⟩
   · intro w
     unfold info_w16_szilardUtilizationFraction info_w16_dissipatedHeadroomFraction szilardHeadroom
     rw [← add_div, add_sub_cancel, div_self hln2_ne]
@@ -366,12 +359,12 @@ theorem info_w16_experimental_1sigma_headroom_envelopes_matches_derived :
       info_w16_szilardUtilizationFraction w ∈ Set.Icc (21 / 100 : ℝ) (65 / 100)) ∧
     TestablePrediction.isConsistent (alpha := ToyabeInfoEngineTest) ∧
     TestablePrediction.isConsistent (alpha := KoskiSETDemonTest) ∧
-    TestablePrediction.isConsistent (alpha := SzilardCeilingTest) := by
+    szilard_theoretical_ceiling.interval ⊆ Set.Icc (692 / 1000 : ℝ) (694 / 1000) := by
   have hl := Real.log_two_gt_d9
   have hu := Real.log_two_lt_d9
   have hln2_pos : (0 : ℝ) < Real.log 2 := by linarith
   refine ⟨?_, ?_, ?_,
-    toyabeInfoEngineTest_consistent, koskiSETDemonTest_consistent, szilardCeilingTest_consistent⟩
+    toyabeInfoEngineTest_consistent, koskiSETDemonTest_consistent, szilard_theoretical_ceiling_band⟩
   · intro w1 w2; unfold szilardHeadroom; ring
   · intro w hw
     simp only [Measurement.interval, toyabe_info_engine_work_ratio, szilardHeadroom,
@@ -434,7 +427,7 @@ theorem info_w20_canonical_dissipated_fraction_and_multi_cycle_headroom_matches_
       Set.Icc (601 / 1000 : ℝ) (607 / 1000) ∧
     (∀ c ∈ szilard_theoretical_ceiling.interval,
       info_w16_szilardUtilizationFraction c ∈ Set.Icc (998 / 1000 : ℝ) (1002 / 1000)) ∧
-    TestablePrediction.isConsistent (alpha := SzilardCeilingTest) := by
+    szilard_theoretical_ceiling.interval ⊆ Set.Icc (692 / 1000 : ℝ) (694 / 1000) := by
   have hl := Real.log_two_gt_d9
   have hu := Real.log_two_lt_d9
   have hln2_pos : (0 : ℝ) < Real.log 2 := by linarith
@@ -445,14 +438,14 @@ theorem info_w20_canonical_dissipated_fraction_and_multi_cycle_headroom_matches_
       (fun _ => binaryEnergy) binaryFeedback)
   have hutil_br := hpart.2.2.2.1
   rw [Set.mem_Icc] at hutil_br
-  refine ⟨?_, ?_, ?_, ?_, ?_, szilardCeilingTest_consistent⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, szilard_theoretical_ceiling_band⟩
   · intro n w; unfold szilardHeadroom; ring
   · unfold info_w16_szilardUtilizationFraction; exact div_self hln2_ne
   · unfold info_w16_dissipatedHeadroomFraction szilardHeadroom; simp
   · rw [Set.mem_Icc]
     constructor <;> linarith [hutil_part, hutil_br.1, hutil_br.2]
   · intro c hc
-    simp only [Measurement.interval, szilard_theoretical_ceiling,
+    simp only [TheoryValue.interval, szilard_theoretical_ceiling,
       info_w16_szilardUtilizationFraction, Set.mem_Icc] at hc ⊢
     push_cast at hc
     constructor
@@ -511,13 +504,13 @@ theorem info_w24_canonical_to_experimental_work_offsets_and_ceiling_gap_matches_
       szilardHeadroom c ∈ Set.Icc (-9 / 10000 : ℝ) (12 / 10000)) ∧
     TestablePrediction.isConsistent (alpha := ToyabeInfoEngineTest) ∧
     TestablePrediction.isConsistent (alpha := KoskiSETDemonTest) ∧
-    TestablePrediction.isConsistent (alpha := SzilardCeilingTest) := by
+    szilard_theoretical_ceiling.interval ⊆ Set.Icc (692 / 1000 : ℝ) (694 / 1000) := by
   have hl := Real.log_two_gt_d9
   have hu := Real.log_two_lt_d9
   have hw_br := canonical_binary_engine_numerical_bracket_matches_derived.1
   rw [Set.mem_Icc] at hw_br
   refine ⟨?_, ?_, ?_, ?_,
-    toyabeInfoEngineTest_consistent, koskiSETDemonTest_consistent, szilardCeilingTest_consistent⟩
+    toyabeInfoEngineTest_consistent, koskiSETDemonTest_consistent, szilard_theoretical_ceiling_band⟩
   · intro w c; unfold szilardHeadroom; ring
   · simp only [toyabe_info_engine_work_ratio, Set.mem_Icc]
     push_cast
@@ -526,7 +519,7 @@ theorem info_w24_canonical_to_experimental_work_offsets_and_ceiling_gap_matches_
     push_cast
     constructor <;> linarith [hw_br.1, hw_br.2]
   · intro c hc
-    simp only [Measurement.interval, szilard_theoretical_ceiling, szilardHeadroom,
+    simp only [TheoryValue.interval, szilard_theoretical_ceiling, szilardHeadroom,
       Set.mem_Icc] at hc ⊢
     push_cast at hc
     constructor <;> linarith [hl, hu, hc.1, hc.2]
@@ -544,12 +537,12 @@ theorem info_w28_dissipated_work_difference_and_koski_toyabe_utilization_gap_mat
         szilardHeadroom t - szilardHeadroom k ∈ Set.Icc (-17 / 100 : ℝ) (21 / 100)) ∧
     TestablePrediction.isConsistent (alpha := ToyabeInfoEngineTest) ∧
     TestablePrediction.isConsistent (alpha := KoskiSETDemonTest) ∧
-    TestablePrediction.isConsistent (alpha := SzilardCeilingTest) := by
+    szilard_theoretical_ceiling.interval ⊆ Set.Icc (692 / 1000 : ℝ) (694 / 1000) := by
   have hl := Real.log_two_gt_d9
   have hu := Real.log_two_lt_d9
   have hpos : (0 : ℝ) < Real.log 2 := by linarith
   refine ⟨?_, ?_, ?_,
-    toyabeInfoEngineTest_consistent, koskiSETDemonTest_consistent, szilardCeilingTest_consistent⟩
+    toyabeInfoEngineTest_consistent, koskiSETDemonTest_consistent, szilard_theoretical_ceiling_band⟩
   · intro w₁ w₂
     unfold info_w16_dissipatedHeadroomFraction info_w16_szilardUtilizationFraction szilardHeadroom
     exact ⟨by ring, by ring⟩
@@ -578,14 +571,14 @@ theorem info_w28_canonical_utilization_bracket_and_weighted_headroom_matches_der
         szilardHeadroom ((t + k) / 2) ∈ Set.Icc (308 / 1000 : ℝ) (499 / 1000)) ∧
     TestablePrediction.isConsistent (alpha := ToyabeInfoEngineTest) ∧
     TestablePrediction.isConsistent (alpha := KoskiSETDemonTest) ∧
-    TestablePrediction.isConsistent (alpha := SzilardCeilingTest) := by
+    szilard_theoretical_ceiling.interval ⊆ Set.Icc (692 / 1000 : ℝ) (694 / 1000) := by
   have hl := Real.log_two_gt_d9
   have hu := Real.log_two_lt_d9
   have hpos : (0 : ℝ) < Real.log 2 := by linarith
   have hw_br := canonical_binary_engine_numerical_bracket_matches_derived.1
   rw [Set.mem_Icc] at hw_br
   refine ⟨?_, ?_, ?_,
-    toyabeInfoEngineTest_consistent, koskiSETDemonTest_consistent, szilardCeilingTest_consistent⟩
+    toyabeInfoEngineTest_consistent, koskiSETDemonTest_consistent, szilard_theoretical_ceiling_band⟩
   · intro a b w₁ w₂ hab
     unfold szilardHeadroom
     linear_combination -Real.log 2 * hab
@@ -614,7 +607,7 @@ theorem info_w32_dissipated_excess_matches_derived :
     (∀ t ∈ toyabe_info_engine_work_ratio.interval,
       szilardHeadroom t - t ∈ Set.Icc (53 / 1000 : ℝ) (214 / 1000)) ∧
     TestablePrediction.isConsistent (alpha := ToyabeInfoEngineTest) ∧
-    TestablePrediction.isConsistent (alpha := SzilardCeilingTest) := by
+    szilard_theoretical_ceiling.interval ⊆ Set.Icc (692 / 1000 : ℝ) (694 / 1000) := by
   have hl := Real.log_two_gt_d9
   have hu := Real.log_two_lt_d9
   have hpos : (0 : ℝ) < Real.log 2 := by linarith
@@ -628,7 +621,7 @@ theorem info_w32_dissipated_excess_matches_derived :
     ring
   have hutil := info_w28_canonical_utilization_bracket_and_weighted_headroom_matches_derived.2.1
   rw [Set.mem_Icc] at hutil
-  refine ⟨hId, ?_, ?_, toyabeInfoEngineTest_consistent, szilardCeilingTest_consistent⟩
+  refine ⟨hId, ?_, ?_, toyabeInfoEngineTest_consistent, szilard_theoretical_ceiling_band⟩
   · rw [hId, Set.mem_Icc]
     constructor <;> linarith [hutil.1, hutil.2]
   · intro t ht
@@ -644,12 +637,12 @@ theorem info_w32_headroom_reflect_matches_derived :
     (∀ k ∈ koski_set_demon_work_ratio.interval,
       szilardHeadroom k - k ∈ Set.Icc (-207 / 1000 : ℝ) (394 / 1000)) ∧
     TestablePrediction.isConsistent (alpha := KoskiSETDemonTest) ∧
-    TestablePrediction.isConsistent (alpha := SzilardCeilingTest) := by
+    szilard_theoretical_ceiling.interval ⊆ Set.Icc (692 / 1000 : ℝ) (694 / 1000) := by
   have hl := Real.log_two_gt_d9
   have hu := Real.log_two_lt_d9
   refine ⟨fun w => by unfold szilardHeadroom; ring,
     fun w₁ w₂ => by unfold szilardHeadroom; ring, ?_,
-    koskiSETDemonTest_consistent, szilardCeilingTest_consistent⟩
+    koskiSETDemonTest_consistent, szilard_theoretical_ceiling_band⟩
   intro k hk
   simp only [Measurement.interval, koski_set_demon_work_ratio, szilardHeadroom,
     Set.mem_Icc] at hk ⊢

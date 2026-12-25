@@ -1,13 +1,13 @@
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Util.ZeroAxiomKit
 
-/-! Alpha-Recoil Tabletop E4 Cert — Pure CIC_0 Rb-87 vs Cs-133 fine-structure tension bounds. -/
+/-! Alpha-Recoil Tabletop E3 Cert — Pure CIC_0 Rb-87 vs Cs-133 tension bounds on four published 1/alpha values and errors. -/
 
 namespace PhysProof.Validation.RawData.AlphaRecoilTabletopCert
 
 open PhysProof.ZeroAxiomKit
 
-def alphaEmpiricalTierCode : Nat := 4
+def alphaEmpiricalTierCode : Nat := 3
 def alphaCausalStatus : String := "RetrospectiveCanonical"
 def alphaZeroBundledRawData : Bool := true
 def alphaRb87Morel2020Doi : String := "10.1038/s41586-020-2964-7"
@@ -154,8 +154,8 @@ theorem negControl_inflated_sigma_rejected :
     exceedsTensionTenthSigma mutantInflatedSigmaRb87 mutantInflatedSigmaCs133 54 = false :=
   ⟨rfl, rfl⟩
 
-theorem alpha_recoil_tabletop_e4_certificate :
-    alphaEmpiricalTierCode = 4 ∧
+theorem alpha_recoil_tabletop_certificate :
+    alphaEmpiricalTierCode = 3 ∧
     alphaZeroBundledRawData = true ∧
     checkFourWayAlphaTension rb87Morel2020 cs133Parker2018 aeFan2023Qed codata2022World = true ∧
     54 * 54 * (rb87Morel2020.sigma1e9 * rb87Morel2020.sigma1e9 +
@@ -185,6 +185,6 @@ assert_zero_axioms exceedsTensionTenthSigma_sound
 assert_zero_axioms globalThreeWayChi2Exceeds_sound
 assert_zero_axioms negControl_zero_tension_rejected
 assert_zero_axioms negControl_inflated_sigma_rejected
-assert_zero_axioms alpha_recoil_tabletop_e4_certificate
+assert_zero_axioms alpha_recoil_tabletop_certificate
 
 end PhysProof.Validation.RawData.AlphaRecoilTabletopCert

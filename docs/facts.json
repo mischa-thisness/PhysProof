@@ -1,9 +1,9 @@
 {
   "note": "Written by physproof-live/scripts/docs_gate.py. Do not edit.",
-  "measured_on_top_of": "bdefc086ef1af362cb3bf2797b4ad542164d6007",
+  "measured_on_top_of": "c04067845eb5c7f9f91fb3fe6f45e9cfd55dc92d",
   "facts": {
     "project_lean_files": {
-      "value": "1847",
+      "value": "1841",
       "command": "git ls-files '*.lean' | grep -vc '^vendor/'"
     },
     "vendored_lean_files": {
@@ -11,7 +11,7 @@
       "command": "git ls-files 'vendor/*.lean' | wc -l"
     },
     "lean_files": {
-      "value": "10942",
+      "value": "10936",
       "command": "git ls-files '*.lean' | wc -l"
     },
     "headlines_whole": {
@@ -43,7 +43,7 @@
       "command": "grep -cE '^ +status: (whole|clauses|special_case|conditional_on|toy_model|refutes)$' formalization.yaml"
     },
     "citation_lock_entries": {
-      "value": "487",
+      "value": "480",
       "command": "python3 -c \"import json; print(len(json.load(open('citation_lock.json', encoding='utf-8'))['entries']))\""
     },
     "bibliography_entries": {
@@ -59,7 +59,7 @@
       "command": "git grep -hoE 'PP-[0-9]{4}' -- PhysProof/Validation/TagRegistry.lean PhysProof/Validation/Shards | sort -u | wc -l"
     },
     "refutations": {
-      "value": "99",
+      "value": "83",
       "command": "sed -nE 's/.*refutationRegistry\\.length = ([0-9]+).*/\\1/p' PhysProof/Validation/Omnibus.lean"
     },
     "council_records": {
@@ -67,7 +67,7 @@
       "command": "git ls-files 'docs/council/*.md' | wc -l"
     },
     "research_dossiers": {
-      "value": "31",
+      "value": "30",
       "command": "git ls-files 'docs/research/*.md' | wc -l"
     },
     "blueprints": {

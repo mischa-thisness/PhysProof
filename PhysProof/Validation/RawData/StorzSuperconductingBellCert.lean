@@ -1,13 +1,13 @@
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Util.ZeroAxiomKit
 
-/-! Storz 2023 Superconducting Bell E4 Cert — Pure CIC_0 CHSH S > 2 violation and LHV refutation. -/
+/-! Storz 2023 Superconducting Bell E3 Cert — Pure CIC_0 check of the published CHSH S > 2; the win table is worked back from S and is not observed counts. -/
 
 namespace PhysProof.Validation.RawData.StorzSuperconductingBellCert
 
 open PhysProof.ZeroAxiomKit
 
-def storzEmpiricalTierCode : Nat := 4
+def storzEmpiricalTierCode : Nat := 3
 def storzCausalStatus : String := "RetrospectiveCanonical"
 def storzZeroBundledRawData : Bool := true
 def storz2023Doi : String := "10.1038/s41586-023-05885-0"
@@ -159,7 +159,7 @@ theorem checkHoeffdingExponentGe_sound {nTrials sLo1e4 minExponent : Nat}
 
 def storz2023Summary : ChshSummary := ⟨1, 1048576, 20747, 33⟩
 
-def storz2023BalancedCountTable : ChshCountTable where
+def storz2023TableFromPublishedS : ChshCountTable where
   n00 := 262144
   win00 := 199056
   n01 := 262144
@@ -198,8 +198,8 @@ theorem negControl_lhv_and_tsirelson_mutants_rejected :
     have hnn : Int.NonNeg (800000000 - (30000 * 30000 + 1)) := h
     cases hnn
 
-theorem storz_superconducting_bell_e4_certificate :
-    storzEmpiricalTierCode = 4 ∧
+theorem storz_superconducting_bell_certificate :
+    storzEmpiricalTierCode = 3 ∧
     storzZeroBundledRawData = true ∧
     (∀ a0 a1 b0 b1 : Bool,
       -2 ≤ chshDeterministicS a0 a1 b0 b1 ∧ chshDeterministicS a0 a1 b0 b1 ≤ 2) ∧
@@ -208,9 +208,9 @@ theorem storz_superconducting_bell_e4_certificate :
     storz2023Summary.sMean1e4 * storz2023Summary.sMean1e4 < 800000000 ∧
     chshLocalBound1e4 < storz2023Summary.sMean1e4 - 3 * storz2023Summary.sigma1e4 ∧
     226 * storz2023Summary.sigma1e4 < 10 * (storz2023Summary.sMean1e4 - chshLocalBound1e4) ∧
-    storz2023BalancedCountTable.totalTrials = 1048576 ∧
-    storz2023BalancedCountTable.totalWins = 796223 ∧
-    3 * storz2023BalancedCountTable.totalTrials < 4 * storz2023BalancedCountTable.totalWins ∧
+    storz2023TableFromPublishedS.totalTrials = 1048576 ∧
+    storz2023TableFromPublishedS.totalWins = 796223 ∧
+    3 * storz2023TableFromPublishedS.totalTrials < 4 * storz2023TableFromPublishedS.totalWins ∧
     checkHoeffdingExponentGe 1048576 20648 137 = true ∧
     137 * 80000 * 80000 ≤ 2 * 1048576 * (20648 - 20000) * (20648 - 20000) ∧
     checkChshViolation mutantLhvBoundarySummary 226 = false ∧
@@ -224,7 +224,7 @@ theorem storz_superconducting_bell_e4_certificate :
    (checkChshViolation_sound (c := storz2023Summary) (k := 226) rfl).2.2.2.2.1,
    (checkChshViolation_sound (c := storz2023Summary) (k := 226) rfl).2.2.2.2.2,
    rfl, rfl,
-   checkBalancedTableViolatesLhv_sound (t := storz2023BalancedCountTable) rfl,
+   checkBalancedTableViolatesLhv_sound (t := storz2023TableFromPublishedS) rfl,
    rfl,
    (checkHoeffdingExponentGe_sound (nTrials := 1048576) (sLo1e4 := 20648) (minExponent := 137) rfl).2,
    rfl, rfl, rfl⟩
@@ -235,6 +235,6 @@ assert_zero_axioms checkChshViolation_sound
 assert_zero_axioms checkBalancedTableViolatesLhv_sound
 assert_zero_axioms checkHoeffdingExponentGe_sound
 assert_zero_axioms negControl_lhv_and_tsirelson_mutants_rejected
-assert_zero_axioms storz_superconducting_bell_e4_certificate
+assert_zero_axioms storz_superconducting_bell_certificate
 
 end PhysProof.Validation.RawData.StorzSuperconductingBellCert

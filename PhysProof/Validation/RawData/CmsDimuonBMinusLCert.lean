@@ -1,13 +1,13 @@
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Util.ZeroAxiomKit
 
-/-! CMS Dimuon U(1)_{B-L} Cert — Init-only E4 background-free Poisson and E3.5 Drell-Yan CL_s. -/
+/-! CMS Dimuon U(1)_{B-L} Cert — Init-only E3.5 background-free Poisson and Drell-Yan CL_s on bins tallied outside the kernel. -/
 
 namespace PhysProof.Validation.RawData.CmsDimuonBMinusLCert
 
 open PhysProof.ZeroAxiomKit
 
-def c3aBgFreeEmpiricalTierCode : Nat := 4
+def c3aBgFreeEmpiricalTierCode : Nat := 5
 def c3aDrellYanBgFitTierCode : Nat := 5
 def c3aCausalStatus : String := "RetrospectiveCanonical"
 def c3aSpdxTier : String := "CC0-1.0"
@@ -204,8 +204,8 @@ theorem checkGrossVitellsUpper_sound
 def gvExpLowerNum : Nat := expTaylorScaledNum 7133 5000 10
 def gvExpLowerDen : Nat := expTaylorScaledDen 5000 10
 
-theorem c3a_cms_dimuon_bg_free_e4_certificate :
-    c3aBgFreeEmpiricalTierCode = 4 ∧
+theorem c3a_cms_dimuon_bg_free_certificate :
+    c3aBgFreeEmpiricalTierCode = 5 ∧
     c3aZeroBundledRawData = true ∧
     c3aFilesProcessed = 57 ∧
     c3aRecids = [30522, 30555] ∧
@@ -262,7 +262,7 @@ assert_zero_axioms checkPoissonUpper_sound
 assert_zero_axioms checkPoissonLowerExceeds_sound
 assert_zero_axioms expTaylorScaledNum_mono_step
 assert_zero_axioms checkGrossVitellsUpper_sound
-assert_zero_axioms c3a_cms_dimuon_bg_free_e4_certificate
+assert_zero_axioms c3a_cms_dimuon_bg_free_certificate
 assert_zero_axioms c3a_cms_dimuon_drell_yan_e35_certificate
 
 end PhysProof.Validation.RawData.CmsDimuonBMinusLCert

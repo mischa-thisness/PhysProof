@@ -6,6 +6,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+- **Evidence Grades That Claimed Too Much (`PhysProof/Validation/`, `formalization.yaml`, `docs/`, `AGENTS.md`, `llms.txt` — 2026-12-25):** `E4` now means that the kernel computes the result from published outcome counts. Of the 11 pure-`CIC_0` experiment certificates, only Hensen (2015) does.
+  - `E4` to `E3.5`, because the counts were tallied or fitted outside the kernel: NIST Bell, CMS dimuon, LVK strain gate.
+  - `E4` to `E3`, because the inputs are published averages, totals, or values: Storz Bell, Landauer erasure, neutrino oscillation, alpha recoil. `EmpiricalTier` gains the case `E3PublishedValue`. The Storz win table is worked back from the published S, and its new name `storz2023TableFromPublishedS` says so. The Landauer entry no longer names Hong (2016) and Dago (2021), whose data the file never held.
+  - Eleven theorems lose the grade in their names, such as `nist_combined_four_holdouts_certificate`. `PP-XXXX` numbers stay.
+  - 18 ladder theorems go. They compared a theorem with an unrelated measurement, or a theoretical number with itself.
+  - 69 registry values were **mislabelled**: theory values, unit definitions, estimates, or designs of planned experiments, listed as measurements. The numbers stay, but they leave the omnibus. 11 of them get the new type `TheoryValue`, which no experimental test accepts (`kerr_shadow_radius_coefficient`, `buzek_hillery_universal_1to2_ceiling`, `sdc_linear_optics_classical_bound`, `sdc_quantum_theoretical_maximum`, `duda_2013_rans_overhead`, `szilard_theoretical_ceiling`, `graphene_rxy_nu2`, `graphene_rxy_nu6`, `graphene_rxy_nu10`, `graphene_berry_phase`, `bcs_gap_ratio`). The other 58 are named with a reason in `nonMeasuredExperiments`, and `assert_omnibus_complete` fails if one returns, if the list grows, or if a listed name has no test.
+  - The omnibus now holds 180 predictions, 83 refutations, and 52 bands.
+  - Known and still counted: seven of the 52 bands are not measurements. `muon_amu_sm_wp25` and `electron_ae_qed` are theoretical predictions. `hydrogen_ground_state_energy`, `hydrogen_lyman_alpha` and `hydrogen_balmer_alpha` are values of the Bohr model. `alpha_inverse_mutant` and `alpha_s_5sigma_high` are wrong on purpose, to show what the wide bands accept. A later change removes them from the count.
+- **Registered Values That Were Wrong (`PhysProof/Validation/`, `references.bib`, `citation_lock.json` — 2026-12-25):** 15 values had no support in the cited paper, or contradicted it. They are removed with every theorem that rests on them; theorems with other correct parts keep those parts, and lose the words in their names that told of the rest.
+  - Giustina (2015) `2.36` and Shalm (2015) `2.37`, two entries each: neither paper reports a CHSH value in its main text. Both test inequalities of the Clauser–Horne type.
+  - Cummins (2002) `0.8333 ± 0.01`: the paper gives 5/6 only as the ideal cloning fidelity.
+  - Sciarrino (2005) `0.833 ± 0.02`: this is the theoretical value. The paper measured `0.76 ± 0.01` and `0.80 ± 0.01`.
+  - Magic-state input fidelity: the DOI led to an unrelated paper, and the value was not found in the intended one.
+  - Moreva (2014) `0.95` and `0.85`: neither number is in the text of the paper (arXiv:1310.4691).
+  - The modern Hong–Ou–Mandel visibility: no source could be found for it.
+  - Myrheim–Meyer ratios for dimensions 4 to 7, and the dimension inferred from one of them: the formula in `MyrheimMeyerTest` was wrong above two dimensions. `PhysProof.MyrheimMeyerGammaRatio.ratio` in Foundations has the correct one. `MyrheimMeyerHighDimTest` is deleted.
+  - The graphene plateaus, the graphene Berry phase, and the BCS gap ratio, counted above as `TheoryValue`, were also wrong as measurements: they were exact theory values with invented error bars.
+- **Records Corrected (`BellTest`, `LorentzViolationGRBTest`, `references.bib` — 2026-12-25):**
+  - GRB 221009A limit on linear Lorentz violation: from `1.2 × 10^19` GeV to `1.0 × 10^20` GeV (subluminal, 95 % confidence), as in the paper. The theorems that use it are recomputed. Most of their lag examples now assume a travel time of `2 × 10^14` s, which is illustrative: the burst is much farther away.
+  - Aspect (1982): the citation named the December paper, but the value stands in the July one (Phys. Rev. Lett. 49, 91), and it is `S = 2.697 ± 0.015`, not the rounded `2.70`. The theorems that use it are recomputed.
+- **Verification (`RootGates.lean`, `pins/partial_domain_junk.txt`):** Measured on stock Lean `v4.37.0`: `70,242` audited and `59,155` generated declarations, `0` errors from the 8 strict linters, `3,044` named pins (three fewer) and `simpAll=6013`. The eight changed browser proofs are accepted by `nanoda_lib`, `con-ron` and `con-leche`, with no axioms.
+
 ### Added
 - **Exhibits v2 Pure-`CIC_0` Companion Certificates (`PeresMerminCert`, `ThreeQutritCodeCert`, `GoodhartCert`) & Research Monograph (`DR-20261225-82A6`) (`PhysProof/Physics/Quantum/Contextuality/PeresMerminCert.lean`, `PhysProof/Foundations/Pregeometry/ThreeQutritCodeCert.lean`, `PhysProof/Foundations/ProofEconomy/GoodhartCert.lean`, `PhysProof/All.lean`, `PhysProof/Validation/RootGates.lean`, `docs/research/DR-20261225-82A6_physproof_interactive_exhibits_v2.md`, `docs/assets/exhibits-v2-*.png`, `docs/README.md` — 2026-12-25):**
   - `PhysProof.Physics.Quantum.Contextuality.PeresMerminCert` (`peres_mermin_cic0_certificate`): zero-Mathlib, zero-axiom (`{}` axioms, `0` `Quot`, `0` `opaque`) `4×4` Gaussian-integer 2-qubit Pauli algebra certifying Hermiticity, involution, row/column commutation, cross-anticommutation, `pmWitnessMat = 6·I_4`, NCHV parity impossibility, sharp `nchvScore v ≤ 4`, and explicit `+4` attainment; exported as browser closure `magic_peres_mermin_cic0` (`201,671` B gz / `1,313,433` B raw, `122` type-cone decls).

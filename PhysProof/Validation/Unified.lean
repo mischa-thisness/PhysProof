@@ -201,14 +201,11 @@ theorem werner_symmetric_subspace_dimension_and_universal_step_matches_derived :
         (k : ℚ) / (3 * N * (N + k)) ∧
       phaseCovariantFidelityOdd N - phaseCovariantFidelityOdd (N + k) =
         (k : ℚ) / (4 * N * (N + k))) ∧
-    TestablePrediction.isConsistent (alpha := BuzekHilleryCeilingTest) ∧
-    TestablePrediction.isConsistent (alpha := CumminsNMRCloningTest) := by
-  refine ⟨by rw [Quantum.CloningOptimality.symProj_trace]; unfold qubitSymmetricSubspaceDim; norm_num,
-    Quantum.CloningOptimality.antiProj_trace,
-    fun N hN => ?_,
-    fun N k hN => ?_,
-    buzekHilleryCeilingTest_consistent,
-    cumminsNMRCloningTest_consistent⟩
+    buzek_hillery_universal_1to2_ceiling.interval ⊆ Set.Icc (83 / 100 : ℝ) (84 / 100) := by
+  refine ⟨
+    by rw [Quantum.CloningOptimality.symProj_trace]; unfold qubitSymmetricSubspaceDim; norm_num,
+    Quantum.CloningOptimality.antiProj_trace, fun N hN => ?_, fun N k hN => ?_,
+    buzek_hillery_universal_1to2_ceiling_band⟩
   · have hNq : (N : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hN
     unfold wernerUniversalFidelity qubitSymmetricSubspaceDim
     field_simp [hNq]
@@ -231,8 +228,6 @@ def UniversalCloningCertificate : Prop :=
       ((wernerUniversalFidelity 2 : ℚ) : ℝ) ∧
     ((wernerUniversalFidelity 2 : ℚ) : ℝ) ∈
       buzek_hillery_universal_1to2_ceiling.interval ∧
-    ((wernerUniversalFidelity 2 : ℚ) : ℝ) ∈
-      cummins_nmr_cloning_fidelity.interval ∧
     (lamas_linares_photon_cloning_fidelity.value : ℝ) +
       lamas_linares_photon_cloning_fidelity.uncertainty <
       Quantum.UniversalCloning.sixStateFidelity Quantum.UniversalCloning.bhChannel) ∧
@@ -245,11 +240,10 @@ def UniversalCloningCertificate : Prop :=
         (k : ℚ) / (3 * N * (N + k)) ∧
       phaseCovariantFidelityOdd N - phaseCovariantFidelityOdd (N + k) =
         (k : ℚ) / (4 * N * (N + k))) ∧
-    TestablePrediction.isConsistent (alpha := BuzekHilleryCeilingTest) ∧
-    TestablePrediction.isConsistent (alpha := CumminsNMRCloningTest))
+    buzek_hillery_universal_1to2_ceiling.interval ⊆ Set.Icc (83 / 100 : ℝ) (84 / 100))
 
 theorem universal_cloning_certificate : UniversalCloningCertificate :=
-  ⟨cloning_cptp_six_state_and_experiments_matches_derived,
+  ⟨cloning_cptp_six_state_and_photon_experiment_matches_derived,
     werner_symmetric_subspace_dimension_and_universal_step_matches_derived⟩
 
 theorem mandelstam_tamm_cosine_orthogonality_and_universal_power_reciprocity_matches_derived :
@@ -469,7 +463,7 @@ theorem schwarzschild_geodesic_photon_sphere_extremum_matches_derived :
         (α / β) * Physics.Gravity.PhotonSphere.shadowAngularDiameter M D) ∧
     TestablePrediction.isConsistent (alpha := EHTM872019Test) ∧
     TestablePrediction.isConsistent (alpha := EHTSgrA2022Test) ∧
-    TestablePrediction.isConsistent (alpha := KerrShadowCoefficientTest) := by
+    kerr_shadow_radius_coefficient.interval ⊆ Set.Icc (518 / 100 : ℝ) (521 / 100) := by
   refine ⟨fun M r hr =>
       ⟨Physics.Gravity.PhotonSphere.hasDerivAt_schwarzschildNullPotential M r hr,
        Physics.Gravity.PhotonSphere.schwarzschildNullPotentialDeriv_eq_zero_iff M r hr⟩,
@@ -483,14 +477,14 @@ theorem schwarzschild_geodesic_photon_sphere_extremum_matches_derived :
       (Physics.Gravity.PhotonSphere.shadowAngularDiameter_universal_scaling M D α β hβ).1,
     ehtM872019Test_consistent,
     ehtSgrA2022Test_consistent,
-    kerrShadowCoefficientTest_consistent⟩
+    kerr_shadow_radius_coefficient_band⟩
   have h1 : Physics.Gravity.PhotonSphere.criticalImpactParameter 1 = Real.sqrt 27 := by
     unfold Physics.Gravity.PhotonSphere.criticalImpactParameter
     ring
   rw [h1]
-  have hband := kerr_shadow_coefficient_in_measured_sigma_band
+  have hband := kerr_shadow_coefficient_in_recorded_band
   rw [Set.mem_Icc] at hband
-  unfold Measurement.interval kerr_shadow_radius_coefficient
+  unfold TheoryValue.interval kerr_shadow_radius_coefficient
   rw [Set.mem_Icc]
   push_cast
   constructor <;> linarith [hband.1, hband.2]
@@ -517,7 +511,7 @@ def PhotonSphereShadowCertificate : Prop :=
       (α / β) * Physics.Gravity.PhotonSphere.shadowAngularDiameter M D) ∧
   TestablePrediction.isConsistent (alpha := EHTM872019Test) ∧
   TestablePrediction.isConsistent (alpha := EHTSgrA2022Test) ∧
-  TestablePrediction.isConsistent (alpha := KerrShadowCoefficientTest)
+  kerr_shadow_radius_coefficient.interval ⊆ Set.Icc (518 / 100 : ℝ) (521 / 100)
 
 theorem photon_sphere_shadow_certificate : PhotonSphereShadowCertificate :=
   schwarzschild_geodesic_photon_sphere_extremum_matches_derived
@@ -860,15 +854,8 @@ theorem page_wootters_relational_time_calculus_and_stationarity_matches_derived 
       (pw_time_malusProb θ_R θ_C + pw_time_malusProb θ_R (θ_C + Real.pi)) / 2 = 1 / 2 ∧
       HasDerivAt (fun x : ℝ =>
         (pw_time_malusProb θ_R x + pw_time_malusProb θ_R (x + Real.pi)) / 2) 0 θ_C) ∧
-    ¬ moreva_2014_external_visibility.consistentWith (Set.Iic (2 / 10 : ℝ)) ∧
-    TestablePrediction.isConsistent (alpha := Moreva2014ExternalVisibilityTest) ∧
-    TestablePrediction.isConsistent (alpha := Moreva2014InternalStationarityTest) ∧
     TestablePrediction.isConsistent (alpha := PageWoottersQMCeilingTest) := by
-  refine ⟨?_, ?_,
-    sub_coherence_visibility_falsified,
-    moreva2014ExternalVisibilityTest_consistent,
-    moreva2014InternalStationarityTest_consistent,
-    pageWoottersQMCeilingTest_consistent⟩
+  refine ⟨?_, ?_, pageWoottersQMCeilingTest_consistent⟩
   · intro θ_R θ_C
     refine ⟨?_, pw_time_malus_visibility_matches_derived.1 θ_C⟩
     unfold pw_time_malusProb quantumCorrelation_singlet
@@ -884,7 +871,7 @@ theorem page_wootters_relational_time_calculus_and_stationarity_matches_derived 
       ((hasDerivAt_const θ_C (1 : ℝ)).sub hcos.neg).div_const 2
     exact hprob.congr_deriv (by ring)
   · intro θ_R θ_C
-    have hstat := pw_time_internal_stationarity_matches_derived.1 θ_R
+    have hstat := pw_time_internal_stationarity_matches_derived θ_R
     refine ⟨hstat θ_C, ?_⟩
     have hfun : (fun x : ℝ =>
         (pw_time_malusProb θ_R x + pw_time_malusProb θ_R (x + Real.pi)) / 2) =
@@ -904,9 +891,6 @@ def PageWoottersRelationalTimeCertificate : Prop :=
     (pw_time_malusProb θ_R θ_C + pw_time_malusProb θ_R (θ_C + Real.pi)) / 2 = 1 / 2 ∧
     HasDerivAt (fun x : ℝ =>
       (pw_time_malusProb θ_R x + pw_time_malusProb θ_R (x + Real.pi)) / 2) 0 θ_C) ∧
-  ¬ moreva_2014_external_visibility.consistentWith (Set.Iic (2 / 10 : ℝ)) ∧
-  TestablePrediction.isConsistent (alpha := Moreva2014ExternalVisibilityTest) ∧
-  TestablePrediction.isConsistent (alpha := Moreva2014InternalStationarityTest) ∧
   TestablePrediction.isConsistent (alpha := PageWoottersQMCeilingTest)
 
 theorem page_wootters_relational_time_certificate : PageWoottersRelationalTimeCertificate :=
