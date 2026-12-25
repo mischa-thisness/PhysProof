@@ -1,0 +1,22 @@
+commit bda3861a (compared with 574f085a)
+not checked here (needs the full build): PhysProof/All.lean, PhysProof/Validation/HeadlineScopeLedger.lean, PhysProof/Validation/RootGates.lean, PhysProof/Validation/TagRegistry.lean
+prerequisites ready in 266s: PhysProof.Physics.QFT.Axioms.SchwingerFamilyOneField, PhysProof.Physics.QFT.Axioms.SchwingerHierarchy, PhysProof.Util.AssertPureKernel
+done PhysProof/Combinatorics/WickPairing.lean: 0 error(s), 3s
+done PhysProof/Physics/QFT/FreeField/FreeSchwingerConfigurations.lean: 0 error(s), 4s
+done PhysProof/Analysis/GreenFunction/MassiveGreen.lean: 0 error(s), 5s
+done PhysProof/Combinatorics/WickAmplitude.lean: 0 error(s), 2s
+done PhysProof/Physics/QFT/FreeField/FreeSchwingerHierarchy.lean: 0 error(s), 3s
+done PhysProof/Physics/QFT/FreeField/FreeSchwingerFlatness.lean: 0 error(s), 21s
+done PhysProof/Physics/QFT/FreeField/FreeSchwingerSplitting.lean: 0 error(s), 3s
+done PhysProof/Physics/QFT/FreeField/FreeSchwingerReflection.lean: 0 error(s), 3s
+done PhysProof/Physics/QFT/FreeField/FreeSchwingerOSAxioms.lean: 0 error(s), 2s
+
+=== PhysProof/Analysis/GreenFunction/MassiveGreen.lean: PASS ===
+=== PhysProof/Combinatorics/WickAmplitude.lean: PASS ===
+=== PhysProof/Combinatorics/WickPairing.lean: PASS ===
+=== PhysProof/Physics/QFT/FreeField/FreeSchwingerConfigurations.lean: PASS ===
+=== PhysProof/Physics/QFT/FreeField/FreeSchwingerFlatness.lean: PASS ===
+=== PhysProof/Physics/QFT/FreeField/FreeSchwingerHierarchy.lean: PASS ===
+=== PhysProof/Physics/QFT/FreeField/FreeSchwingerOSAxioms.lean: PASS ===
+=== PhysProof/Physics/QFT/FreeField/FreeSchwingerReflection.lean: PASS ===
+=== PhysProof/Physics/QFT/FreeField/FreeSchwingerSplitting.lean: PASS ===
