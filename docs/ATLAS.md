@@ -25,9 +25,9 @@ A major validation for formalizing physics is **what breaks when you force every
 
 ## Corpus Atlas & Flagship Landmarks
 
-At current `HEAD`, PhysProof spans **1,861 project `.lean` modules** (`880,209` project LOC, `70,572` audited root declarations + `59,491` auto-generated, `48,163` theorems & lemmas, `257` `module`-mode files) plus **9,095 vendored pure Apache-2.0 modules** (`41` in `vendor/elliptic-pde/` + `869` in `vendor/openai-pi-exponent/` + `8,185` in `vendor/openai-math/` covering all `41/41` `openai/math` unification cones, `0` vendored axioms, `0` vendored `sorry`s) = **10,944 Lean 4 modules** (`2.73M+` total LOC):
+At current `HEAD`, PhysProof spans **1,862 project `.lean` modules** (`880,209` project LOC, `70,572` audited root declarations + `59,491` auto-generated, `48,163` theorems & lemmas, `257` `module`-mode files) plus **9,095 vendored pure Apache-2.0 modules** (`41` in `vendor/elliptic-pde/` + `869` in `vendor/openai-pi-exponent/` + `8,185` in `vendor/openai-math/` covering all `41/41` `openai/math` unification cones, `0` vendored axioms, `0` vendored `sorry`s) = **10,944 Lean 4 modules** (`2.73M+` total LOC):
 
-*The full library spans over 2.73 million lines of machine-checked code across 10,956 files—including 9,095 bundled Apache-2.0 PDE, Diophantine-geometry, and mathematical-physics files ("vendored modules") pinned directly in the repo with zero `sorry`s and zero custom axioms so nothing breaks upstream. Below are the flagship results proved strictly from Lean's three standard textbook axioms of logic, with zero custom assumptions and zero unproved placeholders.*
+*The full library spans over 2.73 million lines of machine-checked code across 10,957 files—including 9,095 bundled Apache-2.0 PDE, Diophantine-geometry, and mathematical-physics files ("vendored modules") pinned directly in the repo with zero `sorry`s and zero custom axioms so nothing breaks upstream. Below are the flagship results proved strictly from Lean's three standard textbook axioms of logic, with zero custom assumptions and zero unproved placeholders.*
 
 <p align="center">
   <img src="assets/corpus-atlas.png" alt="PhysProof Corpus Domain Atlas — Exact Module & Theorem Distribution across Domains, 102 Graded Pillar Headlines, Live Axiom Partition, and Empirical Omnibus Telemetry" width="100%" />
@@ -265,7 +265,7 @@ Enforced by exact two-sided environment equality in [`LiveAxiomInventory.lean`](
 </details>
 
 <details>
-<summary><strong>Repository Directory Map (<code>1,861</code> Project + <code>9,095</code> Vendored Lean Modules)</strong></summary>
+<summary><strong>Repository Directory Map (<code>1,862</code> Project + <code>9,095</code> Vendored Lean Modules)</strong></summary>
 
 ```text
 PhysProof/

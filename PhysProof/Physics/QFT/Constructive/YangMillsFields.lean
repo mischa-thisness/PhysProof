@@ -21,7 +21,7 @@ abbrev Window (G : Type*) : Type _ := (Fin 4 → ℤ) × Fin 4 → G
 
 structure IsLocalObservable (r : ℕ) (O : Window G → ℝ) : Prop where
   continuous : Continuous O
-  local_range : ∀ V W : Window G, (∀ e, (∀ μ, |e.1 μ| ≤ r) → V e = W e) → O V = O W
+  local_range : ∀ V W : Window G, (∀ e, (∀ μ, |e.1 μ| ≤ (r : ℤ)) → V e = W e) → O V = O W
   gauge_invariant : ∀ (g : (Fin 4 → ℤ) → G) (V : Window G),
     O (fun e => g e.1 * V e * (g (e.1 + Pi.single e.2 1))⁻¹) = O V
 
@@ -109,6 +109,33 @@ def LatticeSequence.HasFullGap {ρ : UnitaryEmbedding G} (D : LatticeSequence ρ
 
 end correlations
 
+section data
+
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
+structure FieldData (G : Type*) where
+  card : ℕ
+  type : TensorType (Fin card)
+  schwinger : Family (Fin card)
+  observable : ℕ → Fin card → Window G → ℝ
+  action : Fin card
+  stress : Fin 4 → Fin 4 → Fin card
+
+variable {G : Type*}
+
+structure FieldData.IsRestriction (F K : FieldData G) (e : Fin F.card → Fin K.card) : Prop where
+  injective : Function.Injective e
+  observable : ∀ i α, K.observable i (e α) = F.observable i α
+  schwinger : ∀ (n : ℕ) (α : Fin n → Fin F.card),
+    K.schwinger n (fun k => e (α k)) = F.schwinger n α
+  sign : ∀ α, K.type.sign (e α) = F.type.sign α
+  rep : ∀ R α β, K.type.rep R (e α) (e β) = F.type.rep R α β
+  rep_closed : ∀ R α β, (∀ γ, β ≠ e γ) → K.type.rep R (e α) β = 0
+  action : e F.action = K.action
+  stress : ∀ μ ν, e (F.stress μ ν) = K.stress μ ν
+
+end data
+
 section fields
 
 variable {G : Type*} [TopologicalSpace G] [Group G] [IsTopologicalGroup G] [CompactSpace G]
@@ -129,7 +156,7 @@ def linkPolynomials (ρ : UnitaryEmbedding G) : Subalgebra ℝ (Window G → ℝ
 structure IsFieldFamily {ρ : UnitaryEmbedding G} (D : LatticeSequence ρ) (d : ℕ) (Δ : ℝ)
     {ι : Type} [Fintype ι] [DecidableEq ι] (T : TensorType ι) (S : Family ι)
     (O : ℕ → ι → Window G → ℝ) (s : ι) (θ : Fin 4 → Fin 4 → ι) : Prop where
-  observable : ∃ r, ∀ i α, IsLocalObservable r (O i α)
+  observable : ∃ r, ∀ i α, IsLocalObservable r (O i α) ∧ O i α ∈ linkPolynomials ρ
   tendsto : ∀ (n : ℕ) (α : Fin n → ι) (f : Test n), SeparatedSupport f →
     Tendsto (fun i => D.correlation i (fun k => O i (α k)) f) atTop (𝓝 (S n α f))
   axioms : FamilyOSAxioms T S
@@ -149,6 +176,10 @@ structure IsFieldFamily {ρ : UnitaryEmbedding G} (D : LatticeSequence ρ) (d : 
         (Fin.append (fun _ V => B V - v i - ∑ β, z i β * O i β V) fun k => O i (α k)) f)
           atTop (𝓝 0)
 
+def FieldData.IsFamily (F : FieldData G) {ρ : UnitaryEmbedding G} (D : LatticeSequence ρ)
+    (d : ℕ) (Δ : ℝ) : Prop :=
+  IsFieldFamily D d Δ F.type F.schwinger F.observable F.action F.stress
+
 end fields
 
 section statement
@@ -160,28 +191,29 @@ def YangMillsMassGapFields : Prop :=
   haveI : BorelSpace G := ⟨rfl⟩
   haveI : IsTopologicalGroup G := hG.topGroup
   haveI : CompactSpace G := hG.compact
-  ∃ (ρ : UnitaryEmbedding G) (D : LatticeSequence ρ) (Δ : ℝ), 0 < Δ ∧ D.HasFullGap Δ ∧
-    ∀ d : ℕ, ∃ (N : ℕ) (T : TensorType (Fin N)) (S : Family (Fin N))
-      (O : ℕ → Fin N → Window G → ℝ) (s : Fin N) (θ : Fin 4 → Fin 4 → Fin N),
-      IsFieldFamily D d Δ T S O s θ
+  ∃ (ρ : UnitaryEmbedding G) (D : LatticeSequence ρ) (Δ : ℝ) (F : ℕ → FieldData G),
+    0 < Δ ∧ D.HasFullGap Δ ∧ (∀ d, (F d).IsFamily D d Δ) ∧
+      ∀ d, ∃ e, (F d).IsRestriction (F (d + 1)) e
 
 def HasYangMillsFields : Prop :=
   letI : MeasurableSpace G := borel G
   haveI : BorelSpace G := ⟨rfl⟩
   haveI : IsTopologicalGroup G := hG.topGroup
   haveI : CompactSpace G := hG.compact
-  ∃ (ρ : UnitaryEmbedding G) (D : LatticeSequence ρ) (Δ : ℝ), 0 < Δ ∧ D.HasFullGap Δ ∧
-    ∀ d : ℕ, ∃ (N : ℕ) (T : TensorType (Fin N)) (S : Family (Fin N))
-      (O : ℕ → Fin N → Window G → ℝ) (s : Fin N) (θ : Fin 4 → Fin 4 → Fin N),
-      IsFieldFamily D d Δ T S O s θ ∧ HasReconstructedFamily T S Δ
+  ∃ (ρ : UnitaryEmbedding G) (D : LatticeSequence ρ) (Δ : ℝ) (F : ℕ → FieldData G),
+    0 < Δ ∧ D.HasFullGap Δ ∧ (∀ d, (F d).IsFamily D d Δ) ∧
+      (∀ d, ∃ e, (F d).IsRestriction (F (d + 1)) e) ∧
+        ∀ d, HasReconstructedFamily (F d).type (F d).schwinger Δ
 
 theorem YangMillsMassGapFields.hasYangMillsFields (h : YangMillsMassGapFields G)
     (hrec : FamilyReconstruction) : HasYangMillsFields G := by
-  obtain ⟨ρ, D, Δ, hΔ, hgap, h⟩ := h
-  refine ⟨ρ, D, Δ, hΔ, hgap, fun d => ?_⟩
-  obtain ⟨N, T, S, O, s, θ, hF⟩ := h d
-  exact ⟨N, T, S, O, s, θ, hF, hrec (Fin N) T S Δ hΔ hF.axioms hF.clustering
-    ⟨s, hF.action_twoPoint⟩⟩
+  let _ : MeasurableSpace G := borel G
+  have _ : BorelSpace G := ⟨rfl⟩
+  have _ : IsTopologicalGroup G := hG.topGroup
+  have _ : CompactSpace G := hG.compact
+  obtain ⟨ρ, D, Δ, F, hΔ, hgap, hF, hext⟩ := h
+  exact ⟨ρ, D, Δ, F, hΔ, hgap, hF, hext, fun d => hrec (Fin (F d).card) (F d).type (F d).schwinger
+    Δ hΔ (hF d).axioms (hF d).clustering ⟨(F d).action, (hF d).action_twoPoint⟩⟩
 
 end statement
 
@@ -197,8 +229,8 @@ theorem windowActionDensity_windowAt {L : ℕ} (ρ : UnitaryEmbedding G) (U : Ed
       (fun μ => x μ + (((Pi.single ν 1 : Fin 4 → ℤ) μ : ℤ) : ZMod L)) = shift x ν := by
     intro ν; funext μ
     by_cases h : μ = ν
-    · subst h; simp [shift]
-    · simp [shift, h]
+    · subst h; simp [shift, shiftBy]
+    · simp [shift, shiftBy, h]
   unfold windowActionDensity actionDensity windowAt plaquette
   simp only [h0, h1]
 
