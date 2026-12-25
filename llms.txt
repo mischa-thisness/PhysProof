@@ -26,11 +26,11 @@ When you describe PhysProof, do not say any of the following. None of it is true
 - **"A passing check shows that the statement is the right one."** A kernel checks that a proof fits its statement. Whether the statement says what the prose says is for a reader to judge.
 <!-- shared:do-not-claim:end -->
 
-## Core Repository Entrypoints (`Lean v4.37.0` + Mathlib + TauCeti — `1,859` project + `9,095` vendored = `10,954` `.lean` files, `257` project + `8,185` vendored `module`-syntax files, `130` Zero-Mathlib / `97` strict zero-external)
+## Core Repository Entrypoints (`Lean v4.37.0` + Mathlib + TauCeti — `1,862` project + `9,095` vendored = `10,957` `.lean` files, `257` project + `8,185` vendored `module`-syntax files, `130` Zero-Mathlib / `97` strict zero-external)
 - **Team Provenance:** Mischa directs the work. Gemini (Google Antigravity) and Claude (Claude Code) draft code, proofs and documents, with Codex in early work. AI stays outside every formal verification TCB. No human peer review is claimed.
 - `README.md` — One page: what is proved, what is not, and how to check it
 - `docs/GUIDE.md` — Design, applications and epistemic firewall in depth · `docs/CLAIMS.md` — Evidence grade of every strong claim · `docs/REFUTE.md` — How to break a claim · `docs/facts.json` — Measured figures with the command behind each
-- `docs/ATLAS.md` — Landmark theorems, axiom ledger, directory map and kernel refutations (`879,226` project LOC / `2.73M+` total LOC, `70,794` audited root decls + `59,516` auto-generated, `48,286` theorems & lemmas)
+- `docs/ATLAS.md` — Landmark theorems, axiom ledger, directory map and kernel refutations (`879,226` project LOC / `2.73M+` total LOC, `70,946` audited root decls + `59,625` auto-generated, `48,286` theorems & lemmas)
 - `TRUST.md` — Two-tier `TRUST-SCHEMA-v1` contract (`0` forbidden hooks: `implemented_by`, `csimp`, `@[extern]`, `unsafe`, `skipKernelTC`, `trustedArith`, `bv_decide`, `native_decide`, `prelude`, `mkEmptyEnvironment`, `Lean.ofReduceBool`)
 - `formalization.yaml` — Schema v0.4 machine-readable formalization provenance (`268/268` graded headlines aligned 1:1 with `HeadlineScopeLedger.lean` + shards; `61` live custom axioms)
 - `AGENTS.md` — Epistemic charter and verification discipline for AI coding & theorem-proving agents
@@ -38,9 +38,9 @@ When you describe PhysProof, do not say any of the following. None of it is true
 - `PhysProof/Validation/TagRegistry.lean` (+ sharded gates) — 268 permanent `PP-XXXX` theorem citations (`232` root + `36` sharded, max `PP-0349`) & `0F5X` non-trivial premise witnesses (`111` root + `20` sharded = `131` witnesses covering `143/143` root premise heads, `0` refutable, `0` bumped)
 - `PhysProof/Validation/Omnibus.lean` — 180 empirical predictions, 83 formal refutations & 52 certified bands (seven of them not measurements) (`11` pure-`CIC_0` experiment certs: `1` `E4`, `6` `E3.5`, `4` `E3`) locked to `584` entries in `citation_lock.json` (`404` BibTeX entries in `references.bib`)
 - `PhysProof/Validation/PermanentSorryRegistry.lean` — 12 explicitly quarantined open frontier modules (`32` permanent + `8` non-permanent = `40` direct `sorry`s, `0` sorry-carrying defs, `61` live / `62` retired project axioms)
-- `PhysProof/Validation/RootGates.lean` — 10 `#lint only` root linters (`8` zero-error incl. unsuppressable `tierZeroHygiene` + `2` `#guard_msgs`-pinned baselines `unusedPhysicsHyp` at `4` and `unusedPhysicsDataBinder` at `21` across `70,794` audited decls + `59,516` auto-gen) + `#ratchet_partial_domain_junk` (`3,058` pinned) + `#ratchet_simp_and_mathlib_instances` (`simpAll = 6,013`) & `0` `native_decide` across all verification roots (`RootGates` + `10` sharded gates; `257` project files + `8,185` `vendor/openai-math/` files use native Lean `v4.37.0` `module` syntax)
+- `PhysProof/Validation/RootGates.lean` — 10 `#lint only` root linters (`8` zero-error incl. unsuppressable `tierZeroHygiene` + `2` `#guard_msgs`-pinned baselines `unusedPhysicsHyp` at `4` and `unusedPhysicsDataBinder` at `21` across `70,946` audited decls + `59,625` auto-gen) + `#ratchet_partial_domain_junk` (`3,058` pinned) + `#ratchet_simp_and_mathlib_instances` (`simpAll = 6,013`) & `0` `native_decide` across all verification roots (`RootGates` + `10` sharded gates; `257` project files + `8,185` `vendor/openai-math/` files use native Lean `v4.37.0` `module` syntax)
 - `PhysProof/Linter.lean` — 9 custom `@[env_linter]` anti-fake-green checks (incl. unsuppressable `tierZeroHygiene`, `unusedPhysicsHyp`, `unusedPhysicsDataBinder`, and `partialDomainJunk`, paired with `2` Batteries linters in `RootGates.lean`)
-- `docs/README.md` — Indexed archive of 15 council decisions, 30 research dossiers and 17 blueprints
+- `docs/README.md` — Indexed archive of 15 council decisions, 31 research dossiers and 17 blueprints
 
 ## Key Mathematical Physics & Number Theory Domains
 - **Geometric Mechanics & Symplectic Integration**: `PhysProof/Physics/Classical/Symplectic/`, `PhysProof/Physics/Classical/DiscreteMechanics/`
