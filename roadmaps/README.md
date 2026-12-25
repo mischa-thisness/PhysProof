@@ -24,8 +24,8 @@ Completed pillars or finished multi-session campaigns are archived under [`Compl
 | **`P6`** | [`P6_GravityHolography/`](P6_GravityHolography/README.md) | `gravity-holography` | `P6 · gravity-holography` | 77 | 0 / 3 | 0 | 0 |
 | **`P7`** | [`P7_ComputeInfoSilicon/`](P7_ComputeInfoSilicon/README.md) | `compute-info-silicon` | `P7 · compute-info-silicon` | 190 | 2 / 5 | 2 | 5 |
 | **`P8`** | [`P8_NumberTheoryZeta/`](P8_NumberTheoryZeta/README.md) | `number-theory-zeta` | `P8 · number-theory-zeta` | 54 | 1 / 3 | 1 | 3 |
-| **`P9`** | [`P9_EmpiricalEpistemic/`](P9_EmpiricalEpistemic/README.md) | `empirical-epistemic` | `P9 · empirical-epistemic` | 421 | 1 / 4 | 1 | 3 |
-| **Total** | **9 GUT-PCI Pillars + [`Completed/`](Completed/)** | — | `9 + Cross-Pillar` | **1838** | **12 / 34** | **12** | **30** |
+| **`P9`** | [`P9_EmpiricalEpistemic/`](P9_EmpiricalEpistemic/README.md) | `empirical-epistemic` | `P9 · empirical-epistemic` | 420 | 1 / 4 | 1 | 3 |
+| **Total** | **9 GUT-PCI Pillars + [`Completed/`](Completed/)** | — | `9 + Cross-Pillar` | **1837** | **12 / 34** | **12** | **30** |
 <!-- END:PILLAR_TABLE -->
 
 ## Deterministic Tooling

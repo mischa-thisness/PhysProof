@@ -25,9 +25,9 @@ A major validation for formalizing physics is **what breaks when you force every
 
 ## Corpus Atlas & Flagship Landmarks
 
-At current `HEAD`, PhysProof spans **1,842 project `.lean` modules** (`875,330` project LOC, `70,413` audited root declarations + `59,403` auto-generated, `48,079` theorems & lemmas, `257` `module`-mode files) plus **9,095 vendored pure Apache-2.0 modules** (`41` in `vendor/elliptic-pde/` + `869` in `vendor/openai-pi-exponent/` + `8,185` in `vendor/openai-math/` covering all `41/41` `openai/math` unification cones, `0` vendored axioms, `0` vendored `sorry`s) = **10,939 Lean 4 modules** (`2.73M+` total LOC):
+At current `HEAD`, PhysProof spans **1,841 project `.lean` modules** (`875,330` project LOC, `70,413` audited root declarations + `59,403` auto-generated, `48,079` theorems & lemmas, `257` `module`-mode files) plus **9,095 vendored pure Apache-2.0 modules** (`41` in `vendor/elliptic-pde/` + `869` in `vendor/openai-pi-exponent/` + `8,185` in `vendor/openai-math/` covering all `41/41` `openai/math` unification cones, `0` vendored axioms, `0` vendored `sorry`s) = **10,939 Lean 4 modules** (`2.73M+` total LOC):
 
-*The full library spans over 2.73 million lines of machine-checked code across 10,937 files—including 9,095 bundled Apache-2.0 PDE, Diophantine-geometry, and mathematical-physics files ("vendored modules") pinned directly in the repo with zero `sorry`s and zero custom axioms so nothing breaks upstream. Below are the flagship results proved strictly from Lean's three standard textbook axioms of logic, with zero custom assumptions and zero unproved placeholders.*
+*The full library spans over 2.73 million lines of machine-checked code across 10,936 files—including 9,095 bundled Apache-2.0 PDE, Diophantine-geometry, and mathematical-physics files ("vendored modules") pinned directly in the repo with zero `sorry`s and zero custom axioms so nothing breaks upstream. Below are the flagship results proved strictly from Lean's three standard textbook axioms of logic, with zero custom assumptions and zero unproved placeholders.*
 
 <p align="center">
   <img src="assets/corpus-atlas.png" alt="PhysProof Corpus Domain Atlas — Exact Module & Theorem Distribution across Domains, 102 Graded Pillar Headlines, Live Axiom Partition, and Empirical Omnibus Telemetry" width="100%" />
@@ -260,7 +260,7 @@ Enforced by exact two-sided environment equality in [`LiveAxiomInventory.lean`](
 </details>
 
 <details>
-<summary><strong>Repository Directory Map (<code>1,842</code> Project + <code>9,095</code> Vendored Lean Modules)</strong></summary>
+<summary><strong>Repository Directory Map (<code>1,841</code> Project + <code>9,095</code> Vendored Lean Modules)</strong></summary>
 
 ```text
 PhysProof/
@@ -269,7 +269,7 @@ PhysProof/
 ├── lakefile.toml / lake-manifest.json # Mathlib v4.37.0 + TauCeti v4.37.0 + PhysProofISA & PhysProofSoC + EllipticPDE + OAI
 ├── TRUST.md                          # Machine-paired trust surface & escape-hatch ratchet contract
 ├── formalization.yaml                # Schema-v0.4 formalization manifest (mathlib-initiative)
-├── references.bib / citation_lock.json # 273 BibTeX refs & 483 Crossref/arXiv-locked citation entries
+├── references.bib / citation_lock.json # 273 BibTeX refs & 476 Crossref/arXiv-locked citation entries
 ├── CITATION.cff / NOTICE.md          # Standardized citation & 337 third-party Apache-2.0 notices + 3 vendored trees
 ├── LICENSES/third-party-manifest.json # Exact allowlist of 337 protected Apache-2.0 files + vendored EllipticPDE & OAI
 ├── vendor/elliptic-pde/              # 41 vendored pure Apache-2.0 modules (alejandro-soto-franco/EllipticPDE A1c, 0 MIT / 0 sorry / 0 axioms)
@@ -285,7 +285,7 @@ PhysProof/
     ├── Foundations/                  # 326 modules: Complexity (76), QuantumDarwinism (39), Pregeometry (36), Metatheory (26), ItFromBit (23), InfoTheory (18), Awareness (17), InfoThermo (15), ComputableAnalysis (12), ProofEconomy (10), Cognition (8), AlgorithmicInfo (7), Computability (7), Interpretability (7), QuantumCrypto (6), ...
     ├── ThirdParty/DeepMind/          # 229 modules: ported Apache-2.0 PaperLib + 11 papers (Lean4Lean, Chaitin, BCH, AME(6,2), Cluster, KMS, DHR, π₃(SU(2)), ProcessTheory)
     ├── Analysis/                     # 206 modules: UnboundedOperator (62), ComplexAnalysis (27), ModularTheory (27), Measure (24), SpectralTheory (18), CoulombForm (10), Distribution (6), Hermitian (6), Sobolev (1), HilbertSchmidt, ...
-    ├── Validation/                   # 214 modules: RootGates, HeadlineScopeLedger, TagRegistry, PermanentSorryRegistry, Omnibus (246 pred / 95 refut / 59 bands), Shards (10), RawData E4/E3.5/E3 certs (15), domain bridges
+    ├── Validation/                   # 214 modules: RootGates, HeadlineScopeLedger, TagRegistry, PermanentSorryRegistry, Omnibus (180 pred / 83 refut / 52 bands), Shards (10), RawData E4/E3.5/E3 certs (15), domain bridges
     ├── Algebra/LieGroup/             # 105 modules: SU(n), Spin(10), SO connectivity, G₂, E₈ Geck compact construction, compact simple classification
     ├── Targets/                      # 135 modules: GridIsoperimetry, NeuralVerification, NeuralControl, TheoryCerts, YangMillsMassGap, GrandUnification, DigitalPhysicsBootstrap, ...
     ├── Geometry/                     # 60 modules: FiberBundle local triviality, connections, holonomy, curvature, Lorentzian smooth Cauchy splitting

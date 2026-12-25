@@ -811,33 +811,6 @@ theorem fidelityThreshold_mem :
 theorem node_band_edge_lt_fidelityThreshold : (8585 / 10000 : ℝ) < 1 - bkThreshold := by
   linarith [bkThreshold_mem_Icc.2]
 
-theorem derived_band_subset_node_band :
-    Icc (1 - bkThreshold) 1 ⊆
-      TestablePrediction.theoreticalBound (alpha := MagicStateFidelityTest) := by
-  change Icc (1 - bkThreshold) 1 ⊆ Icc ((8585 : ℝ) / 10000) 1
-  exact Icc_subset_Icc node_band_edge_lt_fidelityThreshold.le le_rfl
-
-theorem magic_state_input_fidelity_consistent_derived :
-    magic_state_input_fidelity.consistentWith (Icc (1 - bkThreshold) 1) := by
-  rw [Measurement.consistentWith_Icc_iff]
-  have h1 := bkThreshold_mem_Icc.1
-  constructor
-  · simp only [magic_state_input_fidelity]
-    push_cast
-    linarith
-  · simp only [magic_state_input_fidelity]
-    norm_num
-
-theorem worst_case_input_distills :
-    epsOut (1 - ((magic_state_input_fidelity.value : ℝ) - magic_state_input_fidelity.uncertainty)) <
-      1 - ((magic_state_input_fidelity.value : ℝ) - magic_state_input_fidelity.uncertainty) := by
-  have h : 1 - ((magic_state_input_fidelity.value : ℝ) - magic_state_input_fidelity.uncertainty) =
-      6 / 100 := by
-    simp only [magic_state_input_fidelity]; push_cast; norm_num
-  rw [h]
-  have hmem : (6 / 100 : ℝ) ∈ Ioo (0 : ℝ) (1 / 2) := by constructor <;> norm_num
-  exact (epsOut_lt_self_iff hmem).2 (by linarith [bkThreshold_mem_Icc.1])
-
 theorem ye2023_quoted_threshold_near : |(1 - bkThreshold) - 859 / 1000| < 5 / 10000 := by
   obtain ⟨h1, h2⟩ := bkThreshold_mem_Icc
   rw [abs_lt]
@@ -865,20 +838,6 @@ theorem ye2023_Htype_intervals_distill {F : ℝ}
     rcases hF with ⟨ha, hb⟩ | ⟨ha, hb⟩ <;> constructor <;> linarith
   have hmem : 1 - F ∈ Ioo (0 : ℝ) (1 / 2) := by constructor <;> linarith [hF'.1, hF'.2]
   exact (epsOut_lt_self_iff hmem).2 (by linarith [hT.1, hF'.1])
-
-theorem node_record_interval_misses_ye2023_values :
-    ∀ F ∈ Icc ((8771 - 9) / 10000 : ℝ) ((8771 + 9) / 10000) ∪
-        Icc ((9090 - 9) / 10000 : ℝ) ((9090 + 9) / 10000) ∪
-        Icc ((8890 - 10) / 10000 : ℝ) ((8890 + 10) / 10000),
-      F ∉ magic_state_input_fidelity.interval := by
-  intro F hF hmem
-  have hlo : ((magic_state_input_fidelity.value : ℝ) - magic_state_input_fidelity.uncertainty) ≤ F :=
-    hmem.1
-  have hrec : ((magic_state_input_fidelity.value : ℝ) - magic_state_input_fidelity.uncertainty) =
-      94 / 100 := by
-    simp only [magic_state_input_fidelity]; push_cast; norm_num
-  rw [hrec] at hlo
-  rcases hF with (⟨_, hb⟩ | ⟨_, hb⟩) | ⟨_, hb⟩ <;> linarith
 
 theorem leadingOrder_fixedPoint :
     qalgo_bk15to1OutputError (1 / Real.sqrt 35) = 1 / Real.sqrt 35 := by
@@ -996,9 +955,6 @@ assert_pure_kernel literal_sub_bkThreshold_mem
 assert_pure_kernel literal_does_not_distill
 assert_pure_kernel fidelityThreshold_mem
 assert_pure_kernel node_band_edge_lt_fidelityThreshold
-assert_pure_kernel derived_band_subset_node_band
-assert_pure_kernel magic_state_input_fidelity_consistent_derived
-assert_pure_kernel worst_case_input_distills
 assert_pure_kernel leadingOrder_fixedPoint
 assert_pure_kernel bkThreshold_lt_leadingOrder_fixedPoint
 assert_pure_kernel leadingOrder_misjudges
@@ -1008,7 +964,6 @@ assert_pure_kernel ye2023_quoted_threshold_near
 assert_pure_kernel ye2023_quoted_threshold_not_four_digits
 assert_pure_kernel ye2023_Htype_intervals_in_derived_band
 assert_pure_kernel ye2023_Htype_intervals_distill
-assert_pure_kernel node_record_interval_misses_ye2023_values
 
 assert_pure_kernel bitWeight_mem_range
 assert_pure_kernel bkThreshold_mem_Ioo

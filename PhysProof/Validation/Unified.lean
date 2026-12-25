@@ -201,14 +201,11 @@ theorem werner_symmetric_subspace_dimension_and_universal_step_matches_derived :
         (k : ℚ) / (3 * N * (N + k)) ∧
       phaseCovariantFidelityOdd N - phaseCovariantFidelityOdd (N + k) =
         (k : ℚ) / (4 * N * (N + k))) ∧
-    buzek_hillery_universal_1to2_ceiling.interval ⊆ Set.Icc (83 / 100 : ℝ) (84 / 100) ∧
-    TestablePrediction.isConsistent (alpha := CumminsNMRCloningTest) := by
-  refine ⟨by rw [Quantum.CloningOptimality.symProj_trace]; unfold qubitSymmetricSubspaceDim; norm_num,
-    Quantum.CloningOptimality.antiProj_trace,
-    fun N hN => ?_,
-    fun N k hN => ?_,
-    buzek_hillery_universal_1to2_ceiling_band,
-    cumminsNMRCloningTest_consistent⟩
+    buzek_hillery_universal_1to2_ceiling.interval ⊆ Set.Icc (83 / 100 : ℝ) (84 / 100) := by
+  refine ⟨
+    by rw [Quantum.CloningOptimality.symProj_trace]; unfold qubitSymmetricSubspaceDim; norm_num,
+    Quantum.CloningOptimality.antiProj_trace, fun N hN => ?_, fun N k hN => ?_,
+    buzek_hillery_universal_1to2_ceiling_band⟩
   · have hNq : (N : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hN
     unfold wernerUniversalFidelity qubitSymmetricSubspaceDim
     field_simp [hNq]
@@ -231,8 +228,6 @@ def UniversalCloningCertificate : Prop :=
       ((wernerUniversalFidelity 2 : ℚ) : ℝ) ∧
     ((wernerUniversalFidelity 2 : ℚ) : ℝ) ∈
       buzek_hillery_universal_1to2_ceiling.interval ∧
-    ((wernerUniversalFidelity 2 : ℚ) : ℝ) ∈
-      cummins_nmr_cloning_fidelity.interval ∧
     (lamas_linares_photon_cloning_fidelity.value : ℝ) +
       lamas_linares_photon_cloning_fidelity.uncertainty <
       Quantum.UniversalCloning.sixStateFidelity Quantum.UniversalCloning.bhChannel) ∧
@@ -245,8 +240,7 @@ def UniversalCloningCertificate : Prop :=
         (k : ℚ) / (3 * N * (N + k)) ∧
       phaseCovariantFidelityOdd N - phaseCovariantFidelityOdd (N + k) =
         (k : ℚ) / (4 * N * (N + k))) ∧
-    buzek_hillery_universal_1to2_ceiling.interval ⊆ Set.Icc (83 / 100 : ℝ) (84 / 100) ∧
-    TestablePrediction.isConsistent (alpha := CumminsNMRCloningTest))
+    buzek_hillery_universal_1to2_ceiling.interval ⊆ Set.Icc (83 / 100 : ℝ) (84 / 100))
 
 theorem universal_cloning_certificate : UniversalCloningCertificate :=
   ⟨cloning_cptp_six_state_and_experiments_matches_derived,
@@ -860,15 +854,8 @@ theorem page_wootters_relational_time_calculus_and_stationarity_matches_derived 
       (pw_time_malusProb θ_R θ_C + pw_time_malusProb θ_R (θ_C + Real.pi)) / 2 = 1 / 2 ∧
       HasDerivAt (fun x : ℝ =>
         (pw_time_malusProb θ_R x + pw_time_malusProb θ_R (x + Real.pi)) / 2) 0 θ_C) ∧
-    ¬ moreva_2014_external_visibility.consistentWith (Set.Iic (2 / 10 : ℝ)) ∧
-    TestablePrediction.isConsistent (alpha := Moreva2014ExternalVisibilityTest) ∧
-    TestablePrediction.isConsistent (alpha := Moreva2014InternalStationarityTest) ∧
     TestablePrediction.isConsistent (alpha := PageWoottersQMCeilingTest) := by
-  refine ⟨?_, ?_,
-    sub_coherence_visibility_falsified,
-    moreva2014ExternalVisibilityTest_consistent,
-    moreva2014InternalStationarityTest_consistent,
-    pageWoottersQMCeilingTest_consistent⟩
+  refine ⟨?_, ?_, pageWoottersQMCeilingTest_consistent⟩
   · intro θ_R θ_C
     refine ⟨?_, pw_time_malus_visibility_matches_derived.1 θ_C⟩
     unfold pw_time_malusProb quantumCorrelation_singlet
@@ -884,7 +871,7 @@ theorem page_wootters_relational_time_calculus_and_stationarity_matches_derived 
       ((hasDerivAt_const θ_C (1 : ℝ)).sub hcos.neg).div_const 2
     exact hprob.congr_deriv (by ring)
   · intro θ_R θ_C
-    have hstat := pw_time_internal_stationarity_matches_derived.1 θ_R
+    have hstat := pw_time_internal_stationarity_matches_derived θ_R
     refine ⟨hstat θ_C, ?_⟩
     have hfun : (fun x : ℝ =>
         (pw_time_malusProb θ_R x + pw_time_malusProb θ_R (x + Real.pi)) / 2) =
@@ -904,9 +891,6 @@ def PageWoottersRelationalTimeCertificate : Prop :=
     (pw_time_malusProb θ_R θ_C + pw_time_malusProb θ_R (θ_C + Real.pi)) / 2 = 1 / 2 ∧
     HasDerivAt (fun x : ℝ =>
       (pw_time_malusProb θ_R x + pw_time_malusProb θ_R (x + Real.pi)) / 2) 0 θ_C) ∧
-  ¬ moreva_2014_external_visibility.consistentWith (Set.Iic (2 / 10 : ℝ)) ∧
-  TestablePrediction.isConsistent (alpha := Moreva2014ExternalVisibilityTest) ∧
-  TestablePrediction.isConsistent (alpha := Moreva2014InternalStationarityTest) ∧
   TestablePrediction.isConsistent (alpha := PageWoottersQMCeilingTest)
 
 theorem page_wootters_relational_time_certificate : PageWoottersRelationalTimeCertificate :=

@@ -12,7 +12,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - `E4` to `E3`, because the inputs are published averages, totals, or values: Storz Bell, Landauer erasure, neutrino oscillation, alpha recoil. `EmpiricalTier` gains the case `E3PublishedValue`. The Storz win table is worked back from the published S, and its new name `storz2023TableFromPublishedS` says so. The Landauer entry no longer names Hong (2016) and Dago (2021), whose data the file never held.
   - Eleven theorems lose the grade in their names, such as `nist_combined_four_holdouts_certificate`. `PP-XXXX` numbers stay.
   - 18 ladder theorems go. They compared a theorem with an unrelated measurement, or a theoretical number with itself.
-  - 18 registry values are theoretical or assumed, not measured, and leave the omnibus, which holds 246 predictions, 95 refutations, and 59 bands. For 12 of them `assert_omnibus_complete` fails if they return. The other 6 (`kerr_shadow_radius_coefficient`, `buzek_hillery_universal_1to2_ceiling`, `sdc_linear_optics_classical_bound`, `sdc_quantum_theoretical_maximum`, `duda_2013_rans_overhead`, `szilard_theoretical_ceiling`) get the new type `TheoryValue`, which no experimental test accepts.
+  - 69 registry values were **mislabelled**: theory values, unit definitions, estimates, or designs of planned experiments, listed as measurements. The numbers stay, but they leave the omnibus. 11 of them get the new type `TheoryValue`, which no experimental test accepts (`kerr_shadow_radius_coefficient`, `buzek_hillery_universal_1to2_ceiling`, `sdc_linear_optics_classical_bound`, `sdc_quantum_theoretical_maximum`, `duda_2013_rans_overhead`, `szilard_theoretical_ceiling`, `graphene_rxy_nu2`, `graphene_rxy_nu6`, `graphene_rxy_nu10`, `graphene_berry_phase`, `bcs_gap_ratio`). The other 58 are named with a reason in `nonMeasuredExperiments`, and `assert_omnibus_complete` fails if one returns.
+  - The omnibus now holds 180 predictions, 83 refutations, and 52 bands.
+- **Registered Values That Were Wrong (`PhysProof/Validation/`, `references.bib`, `citation_lock.json` — 2026-12-25):** 15 values had no support in the cited paper, or contradicted it. They are removed with every theorem that rests on them; theorems with other correct parts keep those parts.
+  - Giustina (2015) `2.36` and Shalm (2015) `2.37`, two entries each: neither paper reports a CHSH value in its main text. Both test inequalities of the Clauser–Horne type.
+  - Cummins (2002) `0.8333 ± 0.01`: the paper gives 5/6 only as the ideal cloning fidelity.
+  - Sciarrino (2005) `0.833 ± 0.02`: this is the theoretical value. The paper measured `0.76 ± 0.01` and `0.80 ± 0.01`.
+  - Magic-state input fidelity: the DOI led to an unrelated paper, and the value was not found in the intended one.
+  - Moreva (2014) `0.95` and `0.85`: neither number is in the text of the paper (arXiv:1310.4691).
+  - The modern Hong–Ou–Mandel visibility: no source could be found for it.
+  - Myrheim–Meyer ratios for dimensions 4 to 7, and the dimension inferred from one of them: the formula in `MyrheimMeyerTest` was wrong above two dimensions. `PhysProof.MyrheimMeyerGammaRatio.ratio` in Foundations has the correct one. `MyrheimMeyerHighDimTest` is deleted.
+  - The graphene plateaus, the graphene Berry phase, and the BCS gap ratio, counted above as `TheoryValue`, were also wrong as measurements: they were exact theory values with invented error bars.
+- **Records Corrected (`BellTest`, `LorentzViolationGRBTest`, `references.bib` — 2026-12-25):**
+  - GRB 221009A limit on linear Lorentz violation: from `1.2 × 10^19` GeV to `1.0 × 10^20` GeV (subluminal, 95 % confidence), as in the paper. The theorems that use it are recomputed.
+  - Aspect `S = 2.697 ± 0.015`: the value was right, but the citation named the December 1982 paper. It is in the July 1982 one (Phys. Rev. Lett. 49, 91).
 
 ### Added
 - **Path A Curated Pillar Landmark Sweep (`PP-0279`–`PP-0332`: `54` New Tags & Graded Headlines Across `51` Modules) (`PhysProof/Validation/{HeadlineScopeLedger,TagRegistry,RootGates}.lean`, `.github/scripts/update_status.py`, `formalization.yaml`, `docs/{ATLAS,GUIDE,facts.json}`, `README.md`, `TRUST.md`, `AGENTS.md`, `llms.txt` — 2026-12-24):**

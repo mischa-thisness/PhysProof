@@ -1684,7 +1684,6 @@ import PhysProof.Validation.QuantumGravity.ImmirziBarberoTest
 import PhysProof.Validation.QuantumGravity.LoopQuantumCosmologyBounceTest
 import PhysProof.Validation.QuantumGravity.LorentzViolationGRBTest
 import PhysProof.Validation.QuantumGravity.MeissnerImmirziRoot
-import PhysProof.Validation.QuantumGravity.MyrheimMeyerHighDimTest
 import PhysProof.Validation.QuantumGravity.MyrheimMeyerTest
 import PhysProof.Validation.QuantumGravity.SpinNetworkTest
 import PhysProof.Validation.QuantumInfo.AharonovBohmInterferenceBridge

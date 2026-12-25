@@ -384,7 +384,7 @@ assert_partial_domain_junk : ∀ (K : Type) [Field K] (u v : K), v ≠ 0 → u /
 assert_partial_domain_junk : ∀ (G : Type) [Group G] (u v : G), u / v = u * v⁻¹
 
 /--
-info: partialDomainJunk: total=3064 noTP=2577 Nat.sub=232 div=1698 inv=358 Real.sqrt=173 Real.log=754
+info: partialDomainJunk: total=3047 noTP=2560 Nat.sub=232 div=1681 inv=358 Real.sqrt=173 Real.log=754
 -/
 #guard_msgs (whitespace := lax) in
 #ratchet_partial_domain_junk "pins/partial_domain_junk.txt"
@@ -573,9 +573,9 @@ private def evalPriorRegimeAuditExpr (e : Expr) : MetaM (Option Name) := do
       return none
   | _ => return none
 
-private def validationUnauditedPriorCeiling : Nat := 226
+private def validationUnauditedPriorCeiling : Nat := 160
 
-private def bandUnauditedPriorCeiling : Nat := 50
+private def bandUnauditedPriorCeiling : Nat := 44
 
 private partial def collectValidatedPredictionEntries (env : Environment) (e : Expr)
     (visited : Std.HashSet Name) (acc : Array (Expr × Expr × Expr)) :
@@ -861,9 +861,6 @@ assert_pure_kernel PhysProof.BusyBeaverHardwareBridge.counterLoopSoc_tight_3bit_
 assert_pure_kernel PhysProof.source_coding_uniform3_kraft_redundancy_gt_duda2013_rans
 assert_pure_kernel PhysProof.source_coding_uniform3_achieves_bracket_above_duda2013_rans
 assert_pure_kernel PhysProof.source_coding_dyadic_robotNew_zero_redundancy_lt_duda2013_rans
-assert_pure_kernel PhysProof.pw_twoTime_michelson_contrast_below_moreva_external_visibility
-assert_pure_kernel PhysProof.pw_twoTime_VV_michelson_contrast_below_moreva_external_visibility
-assert_pure_kernel PhysProof.pw_twoTime_luders_visibility_deficit_exceeds_moreva_deficit
 assert_pure_kernel PhysProof.sbs_dephasingGap_mem_qdPhotonicPointerCoherenceA
 assert_pure_kernel PhysProof.coherent_dephasingGap_bits_not_mem_qdPhotonicPointerCoherenceA
 assert_pure_kernel PhysProof.coherent_dephasingGap_bits_not_mem_qdPhotonicPointerCoherenceB

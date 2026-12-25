@@ -37,40 +37,10 @@ theorem Measurement.overlap_iff_bounds (m₁ m₂ : Measurement) :
   · rintro ⟨h, h'⟩
     exact Measurement.intervals_overlap m₁ m₂ h h'
 
-theorem bell_hensen_giustina_overlap :
-    ∃ x : ℝ, x ∈ hensen2015.interval ∧ x ∈ giustina2015.interval :=
-  Measurement.intervals_overlap _ _
-    (by simp [hensen2015, giustina2015]; norm_num)
-    (by simp [hensen2015, giustina2015]; norm_num)
-
-theorem bell_hensen_shalm_overlap :
-    ∃ x : ℝ, x ∈ hensen2015.interval ∧ x ∈ shalm2015.interval :=
-  Measurement.intervals_overlap _ _
-    (by simp [hensen2015, shalm2015]; norm_num)
-    (by simp [hensen2015, shalm2015]; norm_num)
-
-theorem bell_giustina_shalm_overlap :
-    ∃ x : ℝ, x ∈ giustina2015.interval ∧ x ∈ shalm2015.interval :=
-  Measurement.intervals_overlap _ _
-    (by simp [giustina2015, shalm2015]; norm_num)
-    (by simp [giustina2015, shalm2015]; norm_num)
-
-theorem bell_2015_pairwise_consistent :
-    (∃ x : ℝ, x ∈ hensen2015.interval ∧ x ∈ giustina2015.interval) ∧
-    (∃ x : ℝ, x ∈ hensen2015.interval ∧ x ∈ shalm2015.interval) ∧
-    (∃ x : ℝ, x ∈ giustina2015.interval ∧ x ∈ shalm2015.interval) :=
-  ⟨bell_hensen_giustina_overlap, bell_hensen_shalm_overlap, bell_giustina_shalm_overlap⟩
-
-theorem aspect_disjoint_from_2015_tests :
-    hensen2015.disjointFrom aspect1982 ∧
-    giustina2015.disjointFrom aspect1982 ∧
-    shalm2015.disjointFrom aspect1982 :=
-  ⟨Measurement.disjointFrom_of_upper_lt_lower _ _
-      (by simp [hensen2015, aspect1982]; norm_num),
-   Measurement.disjointFrom_of_upper_lt_lower _ _
-      (by simp [giustina2015, aspect1982]; norm_num),
-   Measurement.disjointFrom_of_upper_lt_lower _ _
-      (by simp [shalm2015, aspect1982]; norm_num)⟩
+theorem aspect_disjoint_from_hensen2015 :
+    hensen2015.disjointFrom aspect1982 :=
+  Measurement.disjointFrom_of_upper_lt_lower _ _
+      (by simp [hensen2015, aspect1982]; norm_num)
 
 theorem w_z_distinct_particles :
     w_boson_mass_cms.disjointFrom z_boson_mass_pdg :=
@@ -104,9 +74,6 @@ theorem glueball_spectrum_resolved :
   ⟨glueball_0pp_2pp_disjoint, glueball_0pp_0mp_disjoint, glueball_2pp_0mp_overlap⟩
 
 theorem crossvalidation_long_chain_4_domain_meta_witness :
-    ((∃ x : ℝ, x ∈ hensen2015.interval ∧ x ∈ giustina2015.interval) ∧
-     (∃ x : ℝ, x ∈ hensen2015.interval ∧ x ∈ shalm2015.interval) ∧
-     (∃ x : ℝ, x ∈ giustina2015.interval ∧ x ∈ shalm2015.interval)) ∧
     w_boson_mass_cms.disjointFrom z_boson_mass_pdg ∧
     (alpha_s_1tev.disjointFrom alpha_s_mz ∧
      alpha_s_mz.disjointFrom alpha_s_tau ∧
@@ -114,31 +81,14 @@ theorem crossvalidation_long_chain_4_domain_meta_witness :
     (glueball_0pp.disjointFrom glueball_2pp ∧
      glueball_0pp.disjointFrom glueball_0mp ∧
      (∃ x : ℝ, x ∈ glueball_2pp.interval ∧ x ∈ glueball_0mp.interval)) :=
-  ⟨bell_2015_pairwise_consistent,
-   w_z_distinct_particles,
-   alpha_s_running_fully_resolved,
-   glueball_spectrum_resolved⟩
+  ⟨w_z_distinct_particles, alpha_s_running_fully_resolved, glueball_spectrum_resolved⟩
 
 open scoped Matrix.Norms.L2Operator in
 theorem crossval_bell_reproducibility_tsirelson_matches_derived :
     ‖PhysProof.Quantum.PauliCHSH.chshOp‖ = 2 * Real.sqrt 2 ∧
-    ((∃ x : ℝ, x ∈ hensen2015.interval ∧ x ∈ giustina2015.interval) ∧
-     (∃ x : ℝ, x ∈ hensen2015.interval ∧ x ∈ shalm2015.interval) ∧
-     (∃ x : ℝ, x ∈ giustina2015.interval ∧ x ∈ shalm2015.interval)) ∧
-    (hensen2015.disjointFrom aspect1982 ∧
-     giustina2015.disjointFrom aspect1982 ∧
-     shalm2015.disjointFrom aspect1982) ∧
     TestablePrediction.isConsistent (alpha := HensenBellTest) ∧
-    TestablePrediction.isConsistent (alpha := GiustinaBellTest) ∧
-    TestablePrediction.isConsistent (alpha := ShalmBellTest) ∧
     TestablePrediction.isConsistent (alpha := AspectBellTest) :=
-  ⟨chsh_tsirelson_matches_derived.1,
-   bell_2015_pairwise_consistent,
-   aspect_disjoint_from_2015_tests,
-   hensenBellTest_consistent,
-   giustinaBellTest_consistent,
-   shalmBellTest_consistent,
-   aspectBellTest_consistent⟩
+  ⟨chsh_tsirelson_matches_derived.1, hensenBellTest_consistent, aspectBellTest_consistent⟩
 
 theorem crossval_gauge_sector_resolution_matches_derived :
     (0 : ℝ) < Constructive.betaCoefficient_SUN 3 ∧
@@ -227,39 +177,12 @@ example :
   xval_w7_electroweak_boson_hierarchy_matches_derived.2.2.2.1.2.1
 
 open scoped Matrix.Norms.L2Operator in
-theorem xval_s989_bell_2015_triple_intersection_and_tsirelson_matches_derived :
+theorem xval_s989_singlet_optimal_and_tsirelson_matches_derived :
     bell_w5_singletOptimalCHSH = ‖PhysProof.Quantum.PauliCHSH.chshOp‖ ∧
-    ‖PhysProof.Quantum.PauliCHSH.chshOp‖ ^ 2 = 8 ∧
-    (∀ S ∈ Set.Icc (228 / 100 : ℝ) (246 / 100),
-      S ∈ hensen2015.interval ∧
-      S ∈ giustina2015.interval ∧
-      S ∈ shalm2015.interval ∧
-      2 < S ∧
-      S ^ 2 < ‖PhysProof.Quantum.PauliCHSH.chshOp‖ ^ 2) ∧
-    (hensen2015.disjointFrom aspect1982 ∧
-     giustina2015.disjointFrom aspect1982 ∧
-     shalm2015.disjointFrom aspect1982) := by
+    ‖PhysProof.Quantum.PauliCHSH.chshOp‖ ^ 2 = 8 := by
   have hsq : ‖PhysProof.Quantum.PauliCHSH.chshOp‖ ^ 2 = 8 :=
     bell_w6_landau_commutator_obstruction_and_squared_window_matches_derived.2.2.1
-  refine ⟨bell_w6_singlet_exact_tsirelson_and_bells_nogo_matches_derived.2.1,
-          hsq, ?_, aspect_disjoint_from_2015_tests⟩
-  intro S hS
-  rw [Set.mem_Icc] at hS
-  refine ⟨?_, ?_, ?_, by linarith [hS.1], ?_⟩
-  · rw [Measurement.interval, Set.mem_Icc]
-    simp only [hensen2015]
-    push_cast
-    constructor <;> linarith [hS.1, hS.2]
-  · rw [Measurement.interval, Set.mem_Icc]
-    simp only [giustina2015]
-    push_cast
-    constructor <;> linarith [hS.1, hS.2]
-  · rw [Measurement.interval, Set.mem_Icc]
-    simp only [shalm2015]
-    push_cast
-    constructor <;> linarith [hS.1, hS.2]
-  · rw [hsq]
-    nlinarith [hS.1, hS.2]
+  exact ⟨bell_w6_singlet_exact_tsirelson_and_bells_nogo_matches_derived.2.1, hsq⟩
 
 theorem xval_s989_sm_gauge_couplings_and_cdf_tension_matches_derived :
     Constructive.betaCoefficient_SUN 2 < Constructive.betaCoefficient_SUN 3 ∧
@@ -660,7 +583,7 @@ theorem xval_s1011_qcd_step_odds_matches_derived :
     field_simp [hspan, hlo]
     ring
 
-assert_pure_kernel xval_s989_bell_2015_triple_intersection_and_tsirelson_matches_derived
+assert_pure_kernel xval_s989_singlet_optimal_and_tsirelson_matches_derived
 assert_pure_kernel xval_s989_sm_gauge_couplings_and_cdf_tension_matches_derived
 assert_pure_kernel xval_s991_electroweak_mass_ratios_and_gaps_matches_derived
 assert_pure_kernel xval_s991_glueball_ratios_and_qcd_hierarchy_matches_derived
