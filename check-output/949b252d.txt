@@ -1,0 +1,435 @@
+commit 949b252d (compared with 15a727c3)
+prerequisites ready in 3s: PhysProof.Physics.QFT.Axioms.SchwingerHierarchy, PhysProof.Util.AssertPureKernel
+done PhysProof/Physics/QFT/FreeField/FreeSchwingerConfigurations.lean: 1 error(s), 6s
+done PhysProof/Combinatorics/WickPairing.lean: 2 error(s), 5s
+done PhysProof/Analysis/GreenFunction/MassiveGreen.lean: 3 error(s), 44s
+done PhysProof/Combinatorics/WickAmplitude.lean: 8 error(s), 44s
+done PhysProof/Physics/QFT/FreeField/FreeSchwingerHierarchy.lean: 11 error(s), 44s
+done PhysProof/Physics/QFT/FreeField/FreeSchwingerFlatness.lean: 6 error(s), 20s
+done PhysProof/Physics/QFT/FreeField/FreeSchwingerSplitting.lean: 13 error(s), 5s
+done PhysProof/Physics/QFT/FreeField/FreeSchwingerReflection.lean: 11 error(s), 41s
+done PhysProof/Physics/QFT/FreeField/FreeSchwingerOSAxioms.lean: 11 error(s), 4s
+
+=== PhysProof/Analysis/GreenFunction/MassiveGreen.lean: FAIL, 3 error(s) ===
+128:15: error: (deterministic) timeout at `isDefEq`, maximum number of heartbeats (500000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+
+95:0: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (500000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+
+412:8: error: (kernel) unknown constant 'PhysProof.MassiveGreen.subordination'
+
+=== PhysProof/Combinatorics/WickAmplitude.lean: FAIL, 8 error(s) ===
+  imports files that still have errors: PhysProof/Combinatorics/WickPairing.lean
+66:10: error: Unknown identifier `tendsto_finset_sum`
+
+126:35: error: Application type mismatch: The argument
+  fun i ↦ Measurable.comp (measurable_pi_apply ?m.166) measurable_snd
+has type
+  ∀ (i : ?m.162), Measurable ((fun f ↦ f ?m.166) ∘ Prod.snd)
+but is expected to have type
+  MeasurableSet ?m.161
+in the application
+  measurable_pi_lambda ?m.160 fun i ↦ Measurable.comp (measurable_pi_apply ?m.166) measurable_snd
+
+126:65: error: Invalid field notation: Type of
+  i
+is not known; cannot resolve field `succ`
+
+146:10: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (500000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+
+146:11: error: (deterministic) timeout at `«synthesize pending MVars»`, maximum number of heartbeats (500000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+
+162:29: error: unsolved goals
+ι : Type u_1
+κ : Type u_2
+P : Type u_3
+inst✝³ : DecidableEq ι
+inst✝² : DecidableEq κ
+inst✝¹ : MeasurableSpace P
+μ : Measure P
+inst✝ : SigmaFinite μ
+C₁ : ι → ι → ℝ
+C₂ : κ → κ → ℝ
+D : ι → κ → ℝ
+E₁ : P → ι → ℂ
+E₂ : P → κ → ℂ
+hi : ∀ (a : ι) (b : κ), Integrable (fun q ↦ (starRingEnd ℂ) (E₁ q a) * E₂ q b) μ
+hD : ∀ (a : ι) (b : κ), ∫ (q : P), (starRingEnd ℂ) (E₁ q a) * E₂ q b ∂μ = ↑(D a b)
+X : Finset ι
+Y : Finset κ
+⊢ ‖↑(wick C₁ X)‖ₑ * ‖↑(wick C₂ Y)‖ₑ < ⊤
+
+178:12: error: Unknown identifier `integrable_finset_sum`
+
+179:10: error: Unknown identifier `integral_finset_sum`
+
+=== PhysProof/Combinatorics/WickPairing.lean: FAIL, 2 error(s) ===
+28:9: error: typeclass instance problem is stuck
+  AddCommMonoid ?m.81
+
+Note: Lean will not try to resolve this typeclass instance problem because the type argument to `AddCommMonoid` is a metavariable. This argument must be fully determined before Lean will try to resolve the typeclass.
+
+Hint: Adding type annotations and supplying implicit arguments to functions can give Lean more information for typeclass resolution. For example, if you have a variable `x` that you intend to be a `Nat`, but Lean reports it as having an unresolved type like `?m`, replacing `x` with `(x : Nat)` can get typeclass resolution un-stuck.
+
+450:15: error: typeclass instance problem is stuck
+  AddCommMonoid ?m.787
+
+Note: Lean will not try to resolve this typeclass instance problem because the type argument to `AddCommMonoid` is a metavariable. This argument must be fully determined before Lean will try to resolve the typeclass.
+
+Hint: Adding type annotations and supplying implicit arguments to functions can give Lean more information for typeclass resolution. For example, if you have a variable `x` that you intend to be a `Nat`, but Lean reports it as having an unresolved type like `?m`, replacing `x` with `(x : Nat)` can get typeclass resolution un-stuck.
+
+=== PhysProof/Physics/QFT/FreeField/FreeSchwingerConfigurations.lean: FAIL, 1 error(s) ===
+71:34: error: Application type mismatch: The argument
+  fun i ↦ ?m.62
+has type
+  (i : ?m.60) → ?m.63 i
+but is expected to have type
+  MeasurableSet ?m.59
+in the application
+  measurable_pi_lambda ?m.58 fun i ↦ ?m.62
+
+=== PhysProof/Physics/QFT/FreeField/FreeSchwingerFlatness.lean: FAIL, 6 error(s) ===
+  imports files that still have errors: PhysProof/Physics/QFT/FreeField/FreeSchwingerHierarchy.lean
+144:19: error: Invalid field `time_pos`: The environment does not contain `And.time_pos`, so it is not possible to project the field `time_pos` from an expression
+  hf
+of type
+  SupportedInPositiveTime f ∧ TimeOrdered f
+
+187:66: error: Invalid field `eq_zero_of_time_le`: The environment does not contain `And.eq_zero_of_time_le`, so it is not possible to project the field `eq_zero_of_time_le` from an expression
+  hf
+of type
+  SupportedInPositiveTime f ∧ TimeOrdered f
+
+188:8: error: No goals to be solved
+
+208:23: error: Invalid field `time_pos`: The environment does not contain `And.time_pos`, so it is not possible to project the field `time_pos` from an expression
+  hf
+of type
+  SupportedInPositiveTime f ∧ TimeOrdered f
+
+208:53: error: Invalid field `eq_zero_of_time_nonpos`: The environment does not contain `And.eq_zero_of_time_nonpos`, so it is not possible to project the field `eq_zero_of_time_nonpos` from an expression
+  hf
+of type
+  SupportedInPositiveTime f ∧ TimeOrdered f
+
+209:10: error: No goals to be solved
+
+=== PhysProof/Physics/QFT/FreeField/FreeSchwingerHierarchy.lean: FAIL, 11 error(s) ===
+  imports files that still have errors: PhysProof/Analysis/GreenFunction/MassiveGreen.lean, PhysProof/Combinatorics/WickAmplitude.lean, PhysProof/Physics/QFT/FreeField/FreeSchwingerConfigurations.lean
+36:0: error: (deterministic) timeout at `isDefEq`, maximum number of heartbeats (500000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+
+53:8: error: (kernel) unknown constant 'PhysProof.FreeSchwinger.Measurable.propagator'
+
+107:8: error: (kernel) unknown constant 'PhysProof.FreeSchwinger.Measurable.propagator'
+
+116:40: error: invalid `▸` notation, expected result type of cast is 
+  a ∈ s
+however, the equality 
+  h
+of type 
+  ?m.24 = ?m.25
+does not contain the expected result type on either the left or the right hand side
+
+113:0: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (500000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+
+141:8: error: Unknown identifier `lintegral_finset_sum`
+
+185:12: error: Unknown identifier `lintegral_finset_sum`
+
+150:8: error: (kernel) unknown constant 'PhysProof.FreeSchwinger.weighted_update'
+
+251:8: error: Function expected at
+  prod_le_prod fun i x ↦ ?m.120
+but this term has type
+  ∏ i ∈ ?m.116, ?m.114 i ≤ ∏ i ∈ ?m.116, ?m.115 i
+
+Note: Expected a function because this term is being applied to the argument
+  fun i _ => pow_le_pow_left₀ (by positivity) (by linarith [norm_point_le x i]) 5
+
+251:43: error: failed to synthesize
+  Zero ?m.111
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+
+254:71: error: Tactic `rewrite` failed: motive is not type correct:
+  fun _a ↦ (1 + ‖x‖) ^ (5 * n) = (1 + ‖x‖) ^ (n * 5)
+Error: Application type mismatch: The argument
+  PiLp.instNorm 2 fun x ↦ ℝ
+has type
+  Norm (PiLp 2 fun x ↦ ℝ)
+but is expected to have type
+  Norm (Configuration n)
+in the application
+  @norm (Configuration n) (PiLp.instNorm 2 fun x ↦ ℝ)
+
+Explanation: The rewrite tactic rewrites an expression 'e' using an equality 'a = b' by the following process. First, it looks for all 'a' in 'e'. Second, it tries to abstract these occurrences of 'a' to create a function 'm := fun _a => ...', called the *motive*, with the property that 'm a' is definitionally equal to 'e'. Third, we observe that 'congrArg' implies that 'm a = m b', which can be used with lemmas such as 'Eq.mpr' to change the goal. However, if 'e' depends on specific properties of 'a', then the motive 'm' might not typecheck.
+
+Possible solutions: use rewrite's 'occs' configuration option to limit which occurrences are rewritten, or use 'simp' or 'conv' mode, which have strategies for certain kinds of dependencies (these tactics can handle proofs and 'Decidable' instances whose types depend on the rewritten term, and 'simp' can apply user-defined '@[congr]' theorems as well).
+
+n : ℕ
+x : Configuration n
+⊢ (1 + ‖x‖) ^ (5 * n) = (1 + ‖x‖) ^ (n * 5)
+
+=== PhysProof/Physics/QFT/FreeField/FreeSchwingerOSAxioms.lean: FAIL, 11 error(s) ===
+  imports files that still have errors: PhysProof/Physics/QFT/FreeField/FreeSchwingerReflection.lean
+70:70: error: Application type mismatch: The argument
+  integral_zero'
+has type
+  ∀ (α : Type ?u.18) (G : Type ?u.17) [inst : NormedAddCommGroup G] [inst_1 : NormedSpace ℝ G] {m : MeasurableSpace α}
+    {μ : Measure α}, MeasureTheory.integral μ 0 = 0
+but is expected to have type
+  ∫ (a : Configuration 1), ?m.24 a = 0
+in the application
+  Eq.trans (integral_congr_ae (Eventually.of_forall fun x ↦ ?m.29)) integral_zero'
+
+68:76: error: unsolved goals
+m : ℝ
+hm : 0 < m
+f : Test 1
+⊢ ∫ (x : Configuration 1), density m 1 x * f x = 0
+
+103:41: error: Invalid field `time_pos`: The environment does not contain `And.time_pos`, so it is not possible to project the field `time_pos` from an expression
+  hf
+of type
+  SupportedInPositiveTime bumpTest ∧ TimeOrdered bumpTest
+
+104:41: error: Invalid field `time_pos`: The environment does not contain `And.time_pos`, so it is not possible to project the field `time_pos` from an expression
+  hf
+of type
+  SupportedInPositiveTime bumpTest ∧ TimeOrdered bumpTest
+
+136:0: error: assert_pure_kernel failed: 'PhysProof.FreeSchwinger.hierarchy_apply' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+
+137:0: error: assert_pure_kernel failed: 'PhysProof.MassiveGreen.green_eq_momentum' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+
+138:0: error: assert_pure_kernel failed: 'PhysProof.FreeSchwinger.hierarchy_osAxioms' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+
+139:0: error: assert_pure_kernel failed: 'PhysProof.FreeSchwinger.hierarchy_hasExponentialClustering' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+
+140:0: error: assert_pure_kernel failed: 'PhysProof.FreeSchwinger.hierarchy_hasConnectedTwoPoint' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+
+141:0: error: assert_pure_kernel failed: 'PhysProof.FreeSchwinger.freeField_meets_reconstruction_hypotheses' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+
+142:0: error: assert_pure_kernel failed: 'PhysProof.FreeSchwinger.exists_hierarchy_with_reconstruction_hypotheses' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+
+=== PhysProof/Physics/QFT/FreeField/FreeSchwingerReflection.lean: FAIL, 11 error(s) ===
+  imports files that still have errors: PhysProof/Physics/QFT/FreeField/FreeSchwingerSplitting.lean
+23:31: error: Application type mismatch: The argument
+  fun i ↦ Measurable.comp (measurable_pi_apply ?m.36) (PiLp.volume_preserving_ofLp (Fin 4)).measurable
+has type
+  ∀ (i : ?m.32), Measurable ((fun f ↦ f ?m.36) ∘ WithLp.ofLp)
+but is expected to have type
+  MeasurableSet ?m.31
+in the application
+  measurable_pi_lambda ?m.30 fun i ↦
+    Measurable.comp (measurable_pi_apply ?m.36) (PiLp.volume_preserving_ofLp (Fin 4)).measurable
+
+23:61: error: Invalid field notation: Type of
+  i
+is not known; cannot resolve field `succ`
+
+63:64: error: unsolved goals
+m : ℝ
+hm : 0 < m
+u v : Spacetime
+p : Momentum
+h1 : √(momentumWeight m p) * √(momentumWeight m p) = momentumWeight m p
+h2 :
+  Real.exp (-(energy m p * (time u + time v))) = Real.exp (-(energy m p * time u)) * Real.exp (-(energy m p * time v))
+h3 :
+  Complex.exp (Complex.I * ↑⟪spatial v - spatial u, p⟫) =
+    Complex.exp (-Complex.I * ↑⟪spatial u, p⟫) * Complex.exp (Complex.I * ↑⟪spatial v, p⟫)
+⊢ ↑√(√(momentumWeight m p) ^ 2) ^ 2 * Complex.exp (-(↑(energy m p) * ↑(time u))) *
+          Complex.exp (-(Complex.I * ↑⟪spatial u, p⟫)) *
+        Complex.exp (-(↑(energy m p) * ↑(time v))) *
+      Complex.exp (Complex.I * ↑⟪spatial v, p⟫) =
+    Complex.exp (-(↑(energy m p) * ↑(time u))) * Complex.exp (-(Complex.I * ↑⟪spatial u, p⟫)) *
+          Complex.exp (-(↑(energy m p) * ↑(time v))) *
+        Complex.exp (Complex.I * ↑⟪spatial v, p⟫) *
+      ↑√(momentumWeight m p) ^ 2
+
+138:16: error: Unknown constant `Measurable.propagator`
+
+134:0: error: (deterministic) timeout at `isDefEq`, maximum number of heartbeats (500000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+
+145:8: error: (kernel) unknown constant 'PhysProof.FreeSchwinger.measurable_particleAmp'
+
+157:33: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (500000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+
+185:32: error: Invalid field `time_pos`: The environment does not contain `And.time_pos`, so it is not possible to project the field `time_pos` from an expression
+  hf
+of type
+  SupportedInPositiveTime f ∧ TimeOrdered f
+
+185:51: error: Invalid field `time_pos`: The environment does not contain `And.time_pos`, so it is not possible to project the field `time_pos` from an expression
+  hg
+of type
+  SupportedInPositiveTime g ∧ TimeOrdered g
+
+285:7: error: Unknown identifier `integral_finset_sum`
+
+286:10: error: Unknown identifier `integral_finset_sum`
+
+=== PhysProof/Physics/QFT/FreeField/FreeSchwingerSplitting.lean: FAIL, 13 error(s) ===
+  imports files that still have errors: PhysProof/Physics/QFT/FreeField/FreeSchwingerFlatness.lean
+80:2: error: Unknown constant `Measurable.propagator`
+
+87:16: error: Unknown constant `Measurable.propagator`
+
+89:16: error: Unknown constant `Measurable.propagator`
+
+169:34: error: Invalid field `time_pos`: The environment does not contain `And.time_pos`, so it is not possible to project the field `time_pos` from an expression
+  hf
+of type
+  SupportedInPositiveTime f ∧ TimeOrdered f
+
+169:53: error: Invalid field `time_pos`: The environment does not contain `And.time_pos`, so it is not possible to project the field `time_pos` from an expression
+  hg
+of type
+  SupportedInPositiveTime g ∧ TimeOrdered g
+
+187:35: error: Type mismatch
+  abs_crossAt_mul_le hm hd hf hg l p
+has type
+  |crossAt m d l p.1 p.2 * testPair f g p| ≤ Real.exp (-(m * time d)) ^ l * majorant f g p
+but is expected to have type
+  ‖?m.57 p‖ ≤ ?m.69 * majorant f g p
+
+206:13: error: don't know how to synthesize implicit argument `μ`
+  @integral_map (Configuration (j + k)) ℝ Real.normedAddCommGroup RCLike.toInnerProductSpaceReal.toNormedSpace
+    (WithLp.measurableSpace 2 ((i : Fin (4 * (j + k))) → (fun x ↦ ℝ) i)) ?m.225 (Configuration j × Configuration k)
+    Prod.instMeasurableSpace (splitMap d) (Measurable.aemeasurable hmp.measurable) F
+    (Measurable.aestronglyMeasurable hFm)
+context:
+m : ℝ
+j k : ℕ
+hm : 0 < m
+d : Spacetime
+hd : 0 ≤ time d
+f : Test j
+g : Test k
+hf : PositiveTimeOrdered f
+hg : PositiveTimeOrdered g
+h : Test (j + k)
+hh : IsReflectedProduct f ((blockTranslate d) g) h
+L : ℕ
+hL : j ≤ L
+F : Configuration j × Configuration k → ℝ := ⋯
+hFm : Measurable F
+hpoint : ∀ (z : Configuration (j + k)), density m (j + k) z * h z = F (splitMap d z)
+hmp : MeasurePreserving (splitMap d) volume volume
+⊢ Measure (Configuration (j + k))
+
+207:13: error: don't know how to synthesize implicit argument `μ`
+  @Measurable.aestronglyMeasurable (Configuration j × Configuration k) ℝ
+    PseudoMetricSpace.toUniformSpace.toTopologicalSpace Prod.instMeasurableSpace Prod.instMeasurableSpace
+    (Measure.map (splitMap d) ?m.225) F Real.measurableSpace PseudoEMetricSpace.pseudoMetrizableSpace
+    instSecondCountableTopologyReal BorelSpace.opensMeasurable hFm
+context:
+m : ℝ
+j k : ℕ
+hm : 0 < m
+d : Spacetime
+hd : 0 ≤ time d
+f : Test j
+g : Test k
+hf : PositiveTimeOrdered f
+hg : PositiveTimeOrdered g
+h : Test (j + k)
+hh : IsReflectedProduct f ((blockTranslate d) g) h
+L : ℕ
+hL : j ≤ L
+F : Configuration j × Configuration k → ℝ := ⋯
+hFm : Measurable F
+hpoint : ∀ (z : Configuration (j + k)), density m (j + k) z * h z = F (splitMap d z)
+hmp : MeasurePreserving (splitMap d) volume volume
+⊢ Measure (Configuration j × Configuration k)
+
+206:26: error: don't know how to synthesize implicit argument `μ`
+  @Measurable.aemeasurable (Configuration (j + k)) (Configuration j × Configuration k)
+    (WithLp.measurableSpace 2 ((i : Fin (4 * (j + k))) → (fun x ↦ ℝ) i)) Prod.instMeasurableSpace (splitMap d) ?m.225
+    hmp.measurable
+context:
+m : ℝ
+j k : ℕ
+hm : 0 < m
+d : Spacetime
+hd : 0 ≤ time d
+f : Test j
+g : Test k
+hf : PositiveTimeOrdered f
+hg : PositiveTimeOrdered g
+h : Test (j + k)
+hh : IsReflectedProduct f ((blockTranslate d) g) h
+L : ℕ
+hL : j ≤ L
+F : Configuration j × Configuration k → ℝ := ⋯
+hFm : Measurable F
+hpoint : ∀ (z : Configuration (j + k)), density m (j + k) z * h z = F (splitMap d z)
+hmp : MeasurePreserving (splitMap d) volume volume
+⊢ Measure (Configuration (j + k))
+
+206:7: error: failed to infer `have` declaration type
+
+193:67: error: unsolved goals
+m : ℝ
+j k : ℕ
+hm : 0 < m
+d : Spacetime
+hd : 0 ≤ time d
+f : Test j
+g : Test k
+hf : PositiveTimeOrdered f
+hg : PositiveTimeOrdered g
+h : Test (j + k)
+hh : IsReflectedProduct f ((blockTranslate d) g) h
+L : ℕ
+hL : j ≤ L
+F : Configuration j × Configuration k → ℝ :=
+  fun p ↦ ∑ l ∈ range (L + 1), crossAt m d l p.1 p.2 * testPair f g p / ↑l.factorial
+hFm : Measurable F
+hpoint : ∀ (z : Configuration (j + k)), density m (j + k) z * h z = F (splitMap d z)
+hmp : MeasurePreserving (splitMap d) volume volume
+⊢ (hierarchy m hm (j + k)) h = ∑ l ∈ range (L + 1), joined m d f g l / ↑l.factorial
+
+276:4: error: Type mismatch: The rewritten hypothesis
+  h5
+has type
+  ‖t • a‖ - ‖point y b - reflectPoint (point x i)‖ ≤ ‖t • a - u‖
+but is expected to have type
+  ‖t • a‖ - ‖u‖ ≤ ‖u - t • a‖
+
+318:15: error: Unknown identifier `tendsto_finset_sum`
+
+
