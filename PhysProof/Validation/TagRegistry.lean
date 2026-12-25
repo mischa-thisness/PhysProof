@@ -59,6 +59,18 @@ import PhysProof.NumberTheory.Pi.HypothesisABarrier
 import PhysProof.NumberTheory.Pi.NormalWitness
 import PhysProof.NumberTheory.Pi.PiExponentBridge
 import PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge
+import PhysProof.Analysis.Measure.RapidDecreaseNuclear
+import PhysProof.Foundations.Pregeometry.TensorNetwork
+import PhysProof.Physics.QFT.Constructive.ClusterExpansion
+import PhysProof.Physics.QFT.FreeField.SegalFieldSelfAdjoint
+import PhysProof.Targets.Grid.GridThreeBoxClusterControls
+import PhysProof.ThirdParty.DeepMind.AQFTDHR.Counterexamples
+import PhysProof.ThirdParty.DeepMind.AQFTDHR.LatticeWitnesses
+import PhysProof.ThirdParty.DeepMind.AQFTDHR.Parastatistics
+import PhysProof.ThirdParty.DeepMind.Chaitin.Chaitin
+import PhysProof.ThirdParty.DeepMind.Chaitin.Sorites
+import PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.NoQubitCodes
+import PhysProof.ThirdParty.DeepMind.QuantumSpinKMS.ThermodynamicLimit
 
 /-! Permanent `PP-XXXX` Tag Registry — Assigns unique `PP-XXXX` tags, `@[phys_tier]` purity pins, `@[lit_ref]` citations, and `0F5X` premise witnesses. -/
 
@@ -1843,6 +1855,44 @@ add_to_phys_tag "PP-0332" "Even-torus Wilson RP" PhysProof.WilsonEvenTorusLinkRe
 add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.WilsonEvenTorusLinkReflection.internalTangentLinkTraceEven_pair_nonneg
 add_to_lit_ref BIB "OsterwalderSeiler1978" "Even-torus link RP" PhysProof.WilsonEvenTorusLinkReflection.internalTangentLinkTraceEven_pair_nonneg
 
+add_to_phys_tag "PP-0333" "Quantum spin KMS limit" Papers.arxiv_2508_15907.cor_thermodynamic_limit
+add_to_phys_tier kernel_pure "many-body-condensed" Papers.arxiv_2508_15907.cor_thermodynamic_limit
+add_to_lit_ref BIB "Adhikari2025" "KMS & DoC thermo limit" Papers.arxiv_2508_15907.cor_thermodynamic_limit
+
+add_to_phys_tag "PP-0334" "DHR det subobject" Papers.arxiv_2306_08449.exists_simple_det_subobject
+add_to_phys_tier kernel_pure "qft-gauge-geometry" Papers.arxiv_2306_08449.exists_simple_det_subobject
+add_to_lit_ref BIB "CiolliRuzziVasselli2024" "DHR parastat det sector" Papers.arxiv_2306_08449.exists_simple_det_subobject
+add_to_lit_ref BIB "DoplicherHaagRoberts1971" "DHR statistics sectors" Papers.arxiv_2306_08449.exists_simple_det_subobject
+
+add_to_phys_tag "PP-0335" "AME(6,2) wheel tensor" PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.isPerfectTensor_wheelFiveQubitState
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.isPerfectTensor_wheelFiveQubitState
+add_to_lit_ref BIB "Pastawski2015" "6-qubit AME(6,2) state" PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.isPerfectTensor_wheelFiveQubitState
+add_to_lit_ref BIB "MansurogluSahlmann2023" "wheel [[5,1,3]] perfect" PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.isPerfectTensor_wheelFiveQubitState
+
+add_to_phys_tag "PP-0336" "No SU(2) perfect qubit" PhysProof.Pregeometry.no_su2_invariant_perfect_qubit_code
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.no_su2_invariant_perfect_qubit_code
+add_to_lit_ref BIB "MansurogluSahlmann2023" "Cor 5.2 no SU(2) code" PhysProof.Pregeometry.no_su2_invariant_perfect_qubit_code
+
+add_to_phys_tag "PP-0337" "Dobrushin-Sokal cluster" PhysProof.ClusterExpansion.dobrushin_sokal_convergence
+add_to_phys_tier kernel_pure "many-body-condensed" PhysProof.ClusterExpansion.dobrushin_sokal_convergence
+add_to_lit_ref BIB "GlimmJaffe1987" "Multi-body cluster conv" PhysProof.ClusterExpansion.dobrushin_sokal_convergence
+
+add_to_phys_tag "PP-0338" "Gruber-Kunz polymer gas" PhysProof.ClusterExpansion.gruber_kunz_polymer_convergence
+add_to_phys_tier kernel_pure "many-body-condensed" PhysProof.ClusterExpansion.gruber_kunz_polymer_convergence
+add_to_lit_ref BIB "GlimmJaffe1987" "Polymer Mayer series" PhysProof.ClusterExpansion.gruber_kunz_polymer_convergence
+
+add_to_phys_tag "PP-0339" "pi_3(SU(2)) iso Z" PhysProof.su2_pi_three_iso_int
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.su2_pi_three_iso_int
+add_to_lit_ref BIB "Singer1978" "pi_3(SU(2)) ~= Z" PhysProof.su2_pi_three_iso_int
+
+add_to_phys_tag "PP-0340" "Chaitin 1st incompl" PhysProof.ThirdParty.DeepMind.Chaitin.chaitin_unprovable
+add_to_phys_tier kernel_pure "compute-info-silicon" PhysProof.ThirdParty.DeepMind.Chaitin.chaitin_unprovable
+add_to_lit_ref BIB "LiVitanyi2019" "Internalized Chaitin" PhysProof.ThirdParty.DeepMind.Chaitin.chaitin_unprovable
+
+add_to_phys_tag "PP-0341" "Godel 2nd via Sorites" PhysProof.ThirdParty.DeepMind.Chaitin.not_thm_con
+add_to_phys_tier kernel_pure "compute-info-silicon" PhysProof.ThirdParty.DeepMind.Chaitin.not_thm_con
+add_to_lit_ref BIB "Godel1931" "Sorites 2nd incompl" PhysProof.ThirdParty.DeepMind.Chaitin.not_thm_con
+
 assert_phys_tags_unique
 verify_phys_tier_kernel_pure
 
@@ -2232,5 +2282,1112 @@ assert_premises_not_refutable PhysProof.UnboundedOperator.nelson_analytic_vector
 assert_premises_not_refutable PhysProof.minlos_extension
 assert_premises_not_refutable PhysProof.UnitaryBundleLift.Identification.norm_rectHolonomy_sub_area_le
 assert_premises_not_refutable PhysProof.WilsonEvenTorusLinkReflection.internalTangentLinkTraceEven_pair_nonneg
+assert_premises_not_refutable Papers.arxiv_2508_15907.cor_thermodynamic_limit
+assert_premises_not_refutable Papers.arxiv_2306_08449.exists_simple_det_subobject
+assert_premises_not_refutable PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.isPerfectTensor_wheelFiveQubitState
+assert_premises_not_refutable PhysProof.Pregeometry.no_su2_invariant_perfect_qubit_code
+assert_premises_not_refutable PhysProof.ClusterExpansion.dobrushin_sokal_convergence
+assert_premises_not_refutable PhysProof.ClusterExpansion.gruber_kunz_polymer_convergence
+assert_premises_not_refutable PhysProof.su2_pi_three_iso_int
+assert_premises_not_refutable PhysProof.ThirdParty.DeepMind.Chaitin.chaitin_unprovable
+assert_premises_not_refutable PhysProof.ThirdParty.DeepMind.Chaitin.not_thm_con
+
+register_nontrivial_witness
+  PhysProof.InformationThermodynamics.LandauerErasureCert.ReversibleGateEmbedding
+  PhysProof.InformationThermodynamics.LandauerErasureCert.control_landauer_2bit_nand_admits_bath3
+  PhysProof.InformationThermodynamics.LandauerErasureCert.cert_landauer_2bit_nand_refutes_bath2
+  "2-bit NAND reversible embedding at bath size 3 (sharply refuting bath size 2)"
+
+theorem su2Mixer_offdiag_ne_zero :
+    PhysProof.SU2PolynomialRepresentation.action 1 PhysProof.SU2PolynomialIrreducibility.mixer
+      (PhysProof.SU2PolynomialIrreducibility.basisVector 1 0) 1 ≠ 0 :=
+  PhysProof.SU2PolynomialIrreducibility.mixer_highest_to_all_ne_zero 1 1
+
+assert_pure_kernel su2Mixer_offdiag_ne_zero
+
+register_nontrivial_witness
+  PhysProof.SU2PolynomialRepresentation.SU2
+  PhysProof.SU2PolynomialIrreducibility.mixer
+  PhysProof.TagRegistry.su2Mixer_offdiag_ne_zero
+  "Pythagorean SU(2) rotation (3/5, 4/5) mixing spin-1/2 basis states with nonzero off-diagonal"
+
+noncomputable def coupledSpinHalfSinglet :
+    PhysProof.SU2PolynomialUnitaryClebschGordan.CoupledHilbert 1 1 :=
+  WithLp.toLp 2 fun idx =>
+    if idx = ⟨(1 : PhysProof.SU2PolynomialClebschGordan.Component 1 1),
+      (0 : Fin (PhysProof.SU2PolynomialClebschGordan.componentDegree 1 1 1 + 1))⟩
+    then (1 : ℂ) else 0
+
+theorem coupledSpinHalfSinglet_ne_zero : coupledSpinHalfSinglet ≠ 0 := by
+  intro h
+  have h0 := congrArg (fun v : PhysProof.SU2PolynomialUnitaryClebschGordan.CoupledHilbert 1 1 =>
+    v.ofLp ⟨(1 : PhysProof.SU2PolynomialClebschGordan.Component 1 1),
+      (0 : Fin (PhysProof.SU2PolynomialClebschGordan.componentDegree 1 1 1 + 1))⟩) h
+  change (1 : ℂ) = 0 at h0
+  exact one_ne_zero h0
+
+assert_pure_kernel coupledSpinHalfSinglet
+assert_pure_kernel coupledSpinHalfSinglet_ne_zero
+
+register_nontrivial_witness
+  PhysProof.SU2PolynomialUnitaryClebschGordan.CoupledHilbert
+  PhysProof.TagRegistry.coupledSpinHalfSinglet
+  PhysProof.TagRegistry.coupledSpinHalfSinglet_ne_zero
+  "unit singlet basis vector in the spin-1/2 x spin-1/2 coupled Hilbert space (!= 0)"
+
+section ModularWitness
+
+open PhysProof.ModularTheory.BoundedRecovery
+
+private noncomputable def complexPointCalculus :
+    BoundedContinuousFunction ℝ ℂ →⋆ₐ[ℂ] (ℂ →L[ℂ] ℂ) where
+  toFun f := f 0 • ContinuousLinearMap.id ℂ ℂ
+  map_one' := by
+    ext
+    simp
+  map_mul' f g := by
+    ext
+    simp [mul_comm]
+  map_zero' := by
+    ext
+    simp
+  map_add' f g := by
+    ext
+    simp
+  commutes' c := by
+    ext
+    simp [Algebra.algebraMap_eq_smul_one]
+  map_star' f := by
+    change star (f 0) • ContinuousLinearMap.id ℂ ℂ = star (f 0 • ContinuousLinearMap.id ℂ ℂ)
+    rw [star_smul]
+    change star (f 0) • (1 : ℂ →L[ℂ] ℂ) = star (f 0) • star (1 : ℂ →L[ℂ] ℂ)
+    rw [star_one]
+
+private noncomputable def complexSpectralCalculus : RealSpectralCalculus ℂ where
+  calculus := complexPointCalculus
+  nondegenerate := by
+    let tent : BoundedContinuousFunction ℝ ℂ :=
+      BoundedContinuousFunction.ofNormedAddCommGroup
+        (fun u : ℝ => ((max (0 : ℝ) (1 - |u|) : ℝ) : ℂ))
+        (Complex.continuous_ofReal.comp
+          (continuous_const.max (continuous_const.sub continuous_abs))) 1 (by
+          intro u
+          rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (le_max_left _ _)]
+          exact max_le zero_le_one (by linarith [abs_nonneg u]))
+    have htent0 : tent 0 = 1 := by simp [tent]
+    have hsupp : HasCompactSupport (tent : ℝ → ℂ) := by
+      refine HasCompactSupport.of_support_subset_isCompact (isCompact_Icc (a := (-1 : ℝ)) (b := 1)) ?_
+      intro u hu
+      rw [Function.mem_support] at hu
+      have hpos : 0 < max (0 : ℝ) (1 - |u|) := by
+        by_contra hle
+        push Not at hle
+        have h0 : max (0 : ℝ) (1 - |u|) = 0 := le_antisymm hle (le_max_left _ _)
+        apply hu
+        change ((max (0 : ℝ) (1 - |u|) : ℝ) : ℂ) = 0
+        rw [h0, Complex.ofReal_zero]
+      have hlt : |u| < 1 := by
+        by_contra hge
+        push Not at hge
+        have h0 : max (0 : ℝ) (1 - |u|) = 0 := max_eq_left (by linarith)
+        linarith
+      exact abs_le.mp hlt.le
+    have hset : {h : ℂ | ∃ f : BoundedContinuousFunction ℝ ℂ,
+        HasCompactSupport (f : ℝ → ℂ) ∧ ∃ k : ℂ, complexPointCalculus f k = h} = Set.univ := by
+      ext h
+      simp only [Set.mem_ofPred_eq, Set.mem_univ, iff_true]
+      exact ⟨tent, hsupp, h, by simp [complexPointCalculus, htent0]⟩
+    rw [hset]
+    exact dense_univ
+
+private noncomputable def complexConjJ : ℂ ≃ₗᵢ⋆[ℂ] ℂ where
+  toFun := starRingEnd ℂ
+  invFun := starRingEnd ℂ
+  map_add' := map_add (starRingEnd ℂ)
+  map_smul' c z := map_mul (starRingEnd ℂ) c z
+  left_inv := Complex.conj_conj
+  right_inv := Complex.conj_conj
+  norm_map' := Complex.norm_conj
+
+private lemma complexCLM_eq_smul_id (a : ℂ →L[ℂ] ℂ) :
+    a = a 1 • ContinuousLinearMap.id ℂ ℂ := by
+  ext
+  simp
+
+noncomputable def complexModularData : StandardModularData ℂ where
+  M := ⊤
+  xi := 1
+  norm_xi := norm_one
+  cyclic := by
+    have hset : {h : ℂ | ∃ a : ℂ →L[ℂ] ℂ, a ∈ (⊤ : VonNeumannAlgebra ℂ) ∧ a 1 = h} = Set.univ := by
+      ext h
+      simp only [Set.mem_ofPred_eq, Set.mem_univ, iff_true]
+      exact ⟨h • ContinuousLinearMap.id ℂ ℂ, by simp, by simp⟩
+    rw [hset]
+    exact dense_univ
+  separating a _ ha := by
+    rw [complexCLM_eq_smul_id a, ha]
+    exact zero_smul ℂ _
+  D := complexSpectralCalculus
+  J := complexConjJ
+  conjugation := Complex.conj_conj
+  tomita_graph := by
+    have hleft : {p : ℂ × ℂ | ∃ a : ℂ →L[ℂ] ℂ,
+        a ∈ (⊤ : VonNeumannAlgebra ℂ) ∧ p = (a 1, (star a) 1)} =
+        {p : ℂ × ℂ | p.2 = star p.1} := by
+      ext ⟨x, y⟩
+      simp only [Set.mem_ofPred_eq]
+      constructor
+      · rintro ⟨a, _, hxy⟩
+        have hx : x = a 1 := congrArg Prod.fst hxy
+        have hy : y = (star a) 1 := congrArg Prod.snd hxy
+        have ha := complexCLM_eq_smul_id a
+        have hstar : star a = star (a 1) • (1 : ℂ →L[ℂ] ℂ) := by
+          conv_lhs => rw [ha]
+          change star (a 1 • (1 : ℂ →L[ℂ] ℂ)) = _
+          rw [star_smul, star_one]
+        rw [hy, hstar, hx]
+        simp
+      · intro hxy
+        refine ⟨x • ContinuousLinearMap.id ℂ ℂ, by simp, ?_⟩
+        have hstar : star (x • ContinuousLinearMap.id ℂ ℂ) = star x • (1 : ℂ →L[ℂ] ℂ) := by
+          change star (x • (1 : ℂ →L[ℂ] ℂ)) = _
+          rw [star_smul, star_one]
+        apply Prod.ext
+        · simp
+        · rw [hstar]
+          simpa using hxy
+    have hclosed : IsClosed {p : ℂ × ℂ | p.2 = star p.1} :=
+      isClosed_eq continuous_snd (continuous_star.comp continuous_fst)
+    rw [hleft, hclosed.closure_eq]
+    ext ⟨x, y⟩
+    simp only [Set.mem_ofPred_eq]
+    have hcut : ∀ n : ℕ, complexSpectralCalculus.calculus (halfExponentialCutoff n) x = x := by
+      intro n
+      change (halfExponentialCutoff n 0) • x = x
+      have h0 : halfExponentialCutoff n 0 = 1 := by
+        change ((Real.exp (min (n : ℝ) 0 / 2) : ℝ) : ℂ) = 1
+        rw [min_eq_right (Nat.cast_nonneg n), zero_div, Real.exp_zero, Complex.ofReal_one]
+      rw [h0, one_smul]
+    constructor
+    · intro hy
+      refine ⟨x, ?_, hy⟩
+      change Filter.Tendsto (fun n : ℕ => complexSpectralCalculus.calculus (halfExponentialCutoff n) x)
+        Filter.atTop (nhds x)
+      simp_rw [hcut]
+      exact tendsto_const_nhds
+    · rintro ⟨q, hq, hy⟩
+      change Filter.Tendsto (fun n : ℕ => complexSpectralCalculus.calculus (halfExponentialCutoff n) x)
+        Filter.atTop (nhds q) at hq
+      simp_rw [hcut] at hq
+      have hxq : x = q := tendsto_const_nhds_iff.mp hq
+      rw [hy, ← hxq]
+      rfl
+
+theorem complexModularData_scalarCentralizer :
+    complexModularData.ScalarCentralizer := by
+  intro a _ _
+  exact ⟨a 1, complexCLM_eq_smul_id a⟩
+
+theorem complexModularData_xi_spectralSupport :
+    complexModularData.D.HasSpectralSupport {0} complexModularData.xi :=
+  complexModularData.xi_spectralSupport
+
+theorem complexModularData_nontrivial :
+    complexModularData.xi ≠ 0 ∧ complexModularData.J Complex.I ≠ Complex.I := by
+  refine ⟨one_ne_zero, ?_⟩
+  change star Complex.I ≠ Complex.I
+  intro h
+  have him := congrArg Complex.im h
+  norm_num at him
+
+end ModularWitness
+
+assert_pure_kernel complexModularData
+assert_pure_kernel complexModularData_scalarCentralizer
+assert_pure_kernel complexModularData_xi_spectralSupport
+assert_pure_kernel complexModularData_nontrivial
+
+register_nontrivial_witness
+  PhysProof.ModularTheory.BoundedRecovery.StandardModularData
+  PhysProof.TagRegistry.complexModularData
+  PhysProof.TagRegistry.complexModularData_nontrivial
+  "standard modular data on C with cyclic unit vector xi=1 and nontrivial antiunitary J(i)=-i"
+
+register_nontrivial_witness
+  PhysProof.ModularTheory.BoundedRecovery.StandardModularData.ScalarCentralizer
+  PhysProof.TagRegistry.complexModularData_scalarCentralizer
+  PhysProof.TagRegistry.complexModularData_nontrivial
+  "scalar centralizer of the standard modular triple on C with nontrivial antiunitary conjugation"
+
+register_nontrivial_witness
+  PhysProof.ModularTheory.BoundedRecovery.RealSpectralCalculus.HasSpectralSupport
+  PhysProof.TagRegistry.complexModularData_xi_spectralSupport
+  PhysProof.TagRegistry.complexModularData_nontrivial
+  "cyclic unit vector xi=1 has spectral support {0} under the point spectral calculus on C"
+
+noncomputable def pauliZHermitianMat : HermitianMat (Fin 2) ℂ :=
+  HermitianMat.diagonal ℂ ![1, -1]
+
+theorem pauliZHermitianMat_distinct_diag :
+    pauliZHermitianMat.mat 0 0 ≠ pauliZHermitianMat.mat 1 1 := by
+  simp [pauliZHermitianMat, HermitianMat.diagonal_mat]
+  norm_num
+
+assert_pure_kernel pauliZHermitianMat
+assert_pure_kernel pauliZHermitianMat_distinct_diag
+
+register_nontrivial_witness
+  HermitianMat
+  PhysProof.TagRegistry.pauliZHermitianMat
+  PhysProof.TagRegistry.pauliZHermitianMat_distinct_diag
+  "2x2 Pauli-Z HermitianMat diag(1, -1) with distinct eigenvalues 1 != -1"
+
+noncomputable def qubitPlusPrepChannel : CPTPMap (Fin 2) (Fin 2) :=
+  CPTPMap.replacement (MState.pure PhysProof.PBR.ketPlus)
+
+theorem qubitPlusPrepChannel_coherence_ne_zero :
+    (qubitPlusPrepChannel MState.uniform).m 0 1 ≠ 0 := by
+  rw [qubitPlusPrepChannel, CPTPMap.replacement_apply]
+  change PhysProof.PBR.ketPlus.vec 0 * star (PhysProof.PBR.ketPlus.vec 1) ≠ 0
+  exact mul_ne_zero ketPlus_amplitudes_ne_zero.1 (star_ne_zero.mpr ketPlus_amplitudes_ne_zero.2)
+
+assert_pure_kernel qubitPlusPrepChannel
+assert_pure_kernel qubitPlusPrepChannel_coherence_ne_zero
+
+register_nontrivial_witness
+  CPTPMap
+  PhysProof.TagRegistry.qubitPlusPrepChannel
+  PhysProof.TagRegistry.qubitPlusPrepChannel_coherence_ne_zero
+  "qubit |+><+| state-preparation CPTP channel generating nonzero coherence m(0,1)=1/2"
+
+section LiebRobinsonWitness
+
+open PhysProof.QuantumInfo.LiebRobinson
+
+private abbrev TwoQubitH := EuclideanSpace ℂ (Fin 2 × Fin 2)
+
+private noncomputable def lrXIOp : TwoQubitH →L[ℂ] TwoQubitH :=
+  LinearMap.toContinuousLinearMap
+    { toFun := fun v => WithLp.toLp 2 fun p : Fin 2 × Fin 2 =>
+        v.ofLp (if p.1 = 0 then 1 else 0, p.2)
+      map_add' := fun u v => by
+        ext ⟨a, b⟩
+        fin_cases a <;> fin_cases b <;> simp
+      map_smul' := fun c v => by
+        ext ⟨a, b⟩
+        fin_cases a <;> fin_cases b <;> simp }
+
+private noncomputable def lrZZOp : TwoQubitH →L[ℂ] TwoQubitH :=
+  LinearMap.toContinuousLinearMap
+    { toFun := fun v => WithLp.toLp 2 fun p : Fin 2 × Fin 2 =>
+        (if p.1 = p.2 then (1 : ℂ) else -1) * v.ofLp p
+      map_add' := fun u v => by
+        ext ⟨a, b⟩
+        fin_cases a <;> fin_cases b <;> simp [mul_add]
+      map_smul' := fun c v => by
+        ext ⟨a, b⟩
+        fin_cases a <;> fin_cases b <;> simp }
+
+private noncomputable def lrIXOp : TwoQubitH →L[ℂ] TwoQubitH :=
+  LinearMap.toContinuousLinearMap
+    { toFun := fun v => WithLp.toLp 2 fun p : Fin 2 × Fin 2 =>
+        v.ofLp (p.1, if p.2 = 0 then 1 else 0)
+      map_add' := fun u v => by
+        ext ⟨a, b⟩
+        fin_cases a <;> fin_cases b <;> simp
+      map_smul' := fun c v => by
+        ext ⟨a, b⟩
+        fin_cases a <;> fin_cases b <;> simp }
+
+private lemma lrXIOp_apply (v : TwoQubitH) (p : Fin 2 × Fin 2) :
+    (lrXIOp v).ofLp p = v.ofLp (if p.1 = 0 then 1 else 0, p.2) := rfl
+
+private lemma lrZZOp_apply (v : TwoQubitH) (p : Fin 2 × Fin 2) :
+    (lrZZOp v).ofLp p = (if p.1 = p.2 then (1 : ℂ) else -1) * v.ofLp p := rfl
+
+private lemma lrIXOp_apply (v : TwoQubitH) (p : Fin 2 × Fin 2) :
+    (lrIXOp v).ofLp p = v.ofLp (p.1, if p.2 = 0 then 1 else 0) := rfl
+
+private lemma lrXIOp_sa : IsSelfAdjoint lrXIOp := by
+  rw [ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric]
+  intro u v
+  simp only [ContinuousLinearMap.coe_coe, EuclideanSpace.inner_eq_star_dotProduct, dotProduct,
+    Fintype.sum_prod_type, Fin.sum_univ_two, Pi.star_apply, lrXIOp_apply]
+  simp only [↓reduceIte, Fin.one_eq_zero_iff, Nat.reduceEqDiff]
+  ring
+
+private lemma lrZZOp_sa : IsSelfAdjoint lrZZOp := by
+  rw [ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric]
+  intro u v
+  simp only [ContinuousLinearMap.coe_coe, EuclideanSpace.inner_eq_star_dotProduct, dotProduct,
+    Fintype.sum_prod_type, Fin.sum_univ_two, Pi.star_apply, lrZZOp_apply]
+  simp only [↓reduceIte, Fin.zero_ne_one, Fin.one_eq_zero_iff, Nat.reduceEqDiff,
+    one_mul, neg_one_mul, star_neg]
+  ring
+
+private lemma lrIXOp_sa : IsSelfAdjoint lrIXOp := by
+  rw [ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric]
+  intro u v
+  simp only [ContinuousLinearMap.coe_coe, EuclideanSpace.inner_eq_star_dotProduct, dotProduct,
+    Fintype.sum_prod_type, Fin.sum_univ_two, Pi.star_apply, lrIXOp_apply]
+  simp only [↓reduceIte, Fin.one_eq_zero_iff, Nat.reduceEqDiff]
+  ring
+
+private lemma lr_comm_xi_ix : commOp lrXIOp lrIXOp = 0 := by
+  ext v ⟨a, b⟩
+  fin_cases a <;> fin_cases b <;> simp [commOp, lrXIOp_apply, lrIXOp_apply]
+
+private lemma lr_comm_ix_xi : commOp lrIXOp lrXIOp = 0 := by
+  ext v ⟨a, b⟩
+  fin_cases a <;> fin_cases b <;> simp [commOp, lrXIOp_apply, lrIXOp_apply]
+
+private lemma lrXIOp_norm_le : ‖lrXIOp‖ ≤ 1 := by
+  refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun v => ?_
+  rw [one_mul]
+  have hsq : ‖lrXIOp v‖ ^ 2 = ‖v‖ ^ 2 := by
+    simp only [EuclideanSpace.norm_sq_eq, Fintype.sum_prod_type, Fin.sum_univ_two, lrXIOp_apply]
+    simp only [↓reduceIte, Fin.one_eq_zero_iff, Nat.reduceEqDiff]
+    ring
+  nlinarith [norm_nonneg (lrXIOp v), norm_nonneg v]
+
+private lemma lrZZOp_norm_le : ‖lrZZOp‖ ≤ 1 := by
+  refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun v => ?_
+  rw [one_mul]
+  have hsq : ‖lrZZOp v‖ ^ 2 = ‖v‖ ^ 2 := by
+    simp only [EuclideanSpace.norm_sq_eq, Fintype.sum_prod_type, Fin.sum_univ_two, lrZZOp_apply]
+    simp only [↓reduceIte, Fin.zero_ne_one, Fin.one_eq_zero_iff, Nat.reduceEqDiff,
+      one_mul, neg_one_mul, norm_neg]
+  nlinarith [norm_nonneg (lrZZOp v), norm_nonneg v]
+
+private lemma lrIXOp_norm_le : ‖lrIXOp‖ ≤ 1 := by
+  refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun v => ?_
+  rw [one_mul]
+  have hsq : ‖lrIXOp v‖ ^ 2 = ‖v‖ ^ 2 := by
+    simp only [EuclideanSpace.norm_sq_eq, Fintype.sum_prod_type, Fin.sum_univ_two, lrIXOp_apply]
+    simp only [↓reduceIte, Fin.one_eq_zero_iff, Nat.reduceEqDiff]
+    ring
+  nlinarith [norm_nonneg (lrIXOp v), norm_nonneg v]
+
+noncomputable def isingChainLH : LocalHamiltonian TwoQubitH ℕ (Fin 3) where
+  supp i := {i.val, i.val + 1}
+  term i := match i with
+    | ⟨0, _⟩ => lrXIOp
+    | ⟨1, _⟩ => lrZZOp
+    | ⟨2, _⟩ => lrIXOp
+  term_sa i := by
+    fin_cases i
+    · exact lrXIOp_sa
+    · exact lrZZOp_sa
+    · exact lrIXOp_sa
+  disjoint_comm i j hdisj := by
+    fin_cases i <;> fin_cases j
+    · exact False.elim ((Finset.not_disjoint_iff.mpr ⟨0, by decide, by decide⟩) hdisj)
+    · exact False.elim ((Finset.not_disjoint_iff.mpr ⟨1, by decide, by decide⟩) hdisj)
+    · exact lr_comm_xi_ix
+    · exact False.elim ((Finset.not_disjoint_iff.mpr ⟨1, by decide, by decide⟩) hdisj)
+    · exact False.elim ((Finset.not_disjoint_iff.mpr ⟨1, by decide, by decide⟩) hdisj)
+    · exact False.elim ((Finset.not_disjoint_iff.mpr ⟨2, by decide, by decide⟩) hdisj)
+    · exact lr_comm_ix_xi
+    · exact False.elim ((Finset.not_disjoint_iff.mpr ⟨2, by decide, by decide⟩) hdisj)
+    · exact False.elim ((Finset.not_disjoint_iff.mpr ⟨2, by decide, by decide⟩) hdisj)
+
+theorem isingChainLH_term0_isSupportedOn :
+    isingChainLH.IsSupportedOn (isingChainLH.term 0) (isingChainLH.supp 0) :=
+  isingChainLH.term_isSupportedOn 0
+
+theorem isingChainLH_boundaryBounded :
+    isingChainLH.BoundaryBounded 3 {0} := by
+  have hle : ∀ s : Finset (Fin 3), ∑ i ∈ s, ‖isingChainLH.term i‖ ≤ (3 : ℝ) := by
+    intro s
+    calc ∑ i ∈ s, ‖isingChainLH.term i‖
+      _ ≤ ∑ i ∈ (Finset.univ : Finset (Fin 3)), ‖isingChainLH.term i‖ :=
+          Finset.sum_le_univ_sum_of_nonneg fun i => norm_nonneg _
+      _ ≤ ∑ _i ∈ (Finset.univ : Finset (Fin 3)), (1 : ℝ) := by
+          refine Finset.sum_le_sum fun i _ => ?_
+          fin_cases i
+          · exact lrXIOp_norm_le
+          · exact lrZZOp_norm_le
+          · exact lrIXOp_norm_le
+      _ = 3 := by norm_num
+  exact ⟨hle _, fun _ => hle _⟩
+
+theorem isingChainLH_hopSeparated :
+    HopSeparated isingChainLH {2} 2 {0} :=
+  chain1D_hopSeparated isingChainLH (fun _ => rfl) 2 0 2 (by omega)
+
+theorem isingChainLH_noncommuting :
+    commOp (isingChainLH.term 0) (isingChainLH.term 1) ≠ 0 := by
+  intro h
+  let e00 : TwoQubitH := WithLp.toLp 2 fun p : Fin 2 × Fin 2 => if p = (0, 0) then (1 : ℂ) else 0
+  have h10 := congrArg (fun T : TwoQubitH →L[ℂ] TwoQubitH => (T e00).ofLp (1, 0)) h
+  change (lrXIOp (lrZZOp e00)).ofLp (1, 0) - (lrZZOp (lrXIOp e00)).ofLp (1, 0) = 0 at h10
+  rw [lrXIOp_apply, lrZZOp_apply, lrZZOp_apply, lrXIOp_apply] at h10
+  simp only [e00, ↓reduceIte, Fin.one_eq_zero_iff, Nat.reduceEqDiff] at h10
+  norm_num at h10
+
+end LiebRobinsonWitness
+
+assert_pure_kernel isingChainLH
+assert_pure_kernel isingChainLH_term0_isSupportedOn
+assert_pure_kernel isingChainLH_boundaryBounded
+assert_pure_kernel isingChainLH_hopSeparated
+assert_pure_kernel isingChainLH_noncommuting
+
+register_nontrivial_witness
+  PhysProof.QuantumInfo.LiebRobinson.LocalHamiltonian
+  PhysProof.TagRegistry.isingChainLH
+  PhysProof.TagRegistry.isingChainLH_noncommuting
+  "non-commuting 2-qubit transverse-field Ising 3-bond chain (X*I, Z*Z, I*X) with [term0,term1] != 0"
+
+register_nontrivial_witness
+  PhysProof.QuantumInfo.LiebRobinson.LocalHamiltonian.IsSupportedOn
+  PhysProof.TagRegistry.isingChainLH_term0_isSupportedOn
+  PhysProof.TagRegistry.isingChainLH_noncommuting
+  "bond-0 operator X*I supported on {0,1} in non-commuting Ising chain with [X*I, Z*Z] != 0"
+
+register_nontrivial_witness
+  PhysProof.QuantumInfo.LiebRobinson.LocalHamiltonian.BoundaryBounded
+  PhysProof.TagRegistry.isingChainLH_boundaryBounded
+  PhysProof.TagRegistry.isingChainLH_noncommuting
+  "boundary-bounded (J=3) non-commuting transverse-field Ising chain with [term0,term1] != 0"
+
+register_nontrivial_witness
+  PhysProof.QuantumInfo.LiebRobinson.HopSeparated
+  PhysProof.TagRegistry.isingChainLH_hopSeparated
+  PhysProof.TagRegistry.isingChainLH_noncommuting
+  "2-hop separation between sites {0} and {2} on the non-commuting 3-bond Ising chain"
+
+theorem ketProdZeroPlus_isProd :
+    Ket.IsProd ((Ket.basis (0 : Fin 2)).prod PhysProof.PBR.ketPlus) :=
+  ⟨Ket.basis 0, PhysProof.PBR.ketPlus, rfl⟩
+
+theorem ketProdZeroPlus_nontrivial :
+    ((Ket.basis (0 : Fin 2)).prod PhysProof.PBR.ketPlus) (0, 0) ≠ 0 ∧
+      ((Ket.basis (0 : Fin 2)).prod PhysProof.PBR.ketPlus) (0, 1) ≠ 0 := by
+  refine ⟨?_, ?_⟩
+  · change (if (0 : Fin 2) = 0 then (1 : ℂ) else 0) * PhysProof.PBR.ketPlus.vec 0 ≠ 0
+    simpa using ketPlus_amplitudes_ne_zero.1
+  · change (if (0 : Fin 2) = 0 then (1 : ℂ) else 0) * PhysProof.PBR.ketPlus.vec 1 ≠ 0
+    simpa using ketPlus_amplitudes_ne_zero.2
+
+assert_pure_kernel ketProdZeroPlus_isProd
+assert_pure_kernel ketProdZeroPlus_nontrivial
+
+register_nontrivial_witness
+  Ket.IsProd
+  PhysProof.TagRegistry.ketProdZeroPlus_isProd
+  PhysProof.TagRegistry.ketProdZeroPlus_nontrivial
+  "2-qubit product ket |0> x |+> with two nonzero superposition amplitudes"
+
+register_nontrivial_witness
+  PhysProof.MyrheimMeyerDiamondTransport.Diamond
+  PhysProof.MyrheimMeyerDiamondTransport.tiltedDiamond
+  PhysProof.MyrheimMeyerDiamondTransport.tilted_control
+  "tilted 2D causal diamond (-2,3)->(3,4) with null widths widthU=6 and widthV=4"
+
+def threeBoxClusterConfig3 : PhysProof.GridQuantumState.Configuration 3 2 :=
+  PhysProof.GridAreaLaw.threeBoxClusterConfiguration 3
+
+theorem threeBoxClusterConfig3_nontrivial :
+    threeBoxClusterConfig3 (1, 2) ≠ threeBoxClusterConfig3 (2, 2) := by
+  decide
+
+assert_pure_kernel threeBoxClusterConfig3
+assert_pure_kernel threeBoxClusterConfig3_nontrivial
+
+register_nontrivial_witness
+  PhysProof.GridQuantumState.State
+  PhysProof.GridAreaLaw.threeBoxClusterState
+  PhysProof.GridAreaLaw.threeBoxClusterState_norm
+  "unit-norm 4-party entangled 3x3 cluster state on GridQuantumState.State 3 2"
+
+register_nontrivial_witness
+  PhysProof.GridQuantumState.Configuration
+  PhysProof.TagRegistry.threeBoxClusterConfig3
+  PhysProof.TagRegistry.threeBoxClusterConfig3_nontrivial
+  "3x3 binary spin configuration with active site (1,2)=1 distinct from spectator site (2,2)=0"
+
+private noncomputable def stripProbePoint : Fin 4 → ℂ :=
+  fun _ => -(3 / 4 : ℂ) * Complex.I
+
+theorem mFourierOnes_hasStripSlices :
+    PhysProof.UniformStripFourierExtension.HasStripSlices
+      (UnitAddTorus.mFourier (fun _ : Fin 4 => 1)) 1 (Real.exp (2 * Real.pi)) :=
+  PhysProof.UniformStripFourierExtension.full_product_strip_control.1
+
+theorem mFourierOnes_stripExtension_gt :
+    Real.exp (2 * Real.pi) <
+      ‖PhysProof.UniformStripFourierExtension.extension
+        (UnitAddTorus.mFourier (fun _ : Fin 4 => 1)) stripProbePoint‖ :=
+  PhysProof.UniformStripFourierExtension.full_product_strip_control.2.2
+
+assert_pure_kernel mFourierOnes_hasStripSlices
+assert_pure_kernel mFourierOnes_stripExtension_gt
+
+register_nontrivial_witness
+  PhysProof.UniformStripFourierExtension.HasStripSlices
+  PhysProof.TagRegistry.mFourierOnes_hasStripSlices
+  PhysProof.TagRegistry.mFourierOnes_stripExtension_gt
+  "4D torus Fourier monomial e^{2pi i sum theta_j} with analytic strip slices and exponential growth"
+
+noncomputable def segalUnitOperator : PhysProof.UnboundedOperator (PhysProof.BoseFockSpace ℂ) :=
+  PhysProof.BoseFockSpace.segalOperator (1 : ℂ)
+
+theorem segalUnitOperator_isSymmetric :
+    PhysProof.UnboundedOperator.IsSymmetric segalUnitOperator :=
+  PhysProof.BoseFockSpace.segalOperator_symmetric (1 : ℂ)
+
+theorem segalUnitOperator_hasDenseAnalyticVectors :
+    PhysProof.UnboundedOperator.HasDenseAnalyticVectors segalUnitOperator :=
+  PhysProof.BoseFockSpace.segalOperator_dense_analytic (1 : ℂ)
+
+theorem segalUnitOperator_closure_isSelfAdjoint :
+    PhysProof.UnboundedOperator.IsSelfAdjoint (PhysProof.UnboundedOperator.closure segalUnitOperator) :=
+  PhysProof.BoseFockSpace.segalOperator_closure_selfAdjoint (1 : ℂ)
+
+theorem segalUnitOperator_unbounded :
+    ¬ ∃ C : ℝ, ∀ Ψ : segalUnitOperator.domain,
+      ‖segalUnitOperator.toFun Ψ‖ ≤ C * ‖(Ψ : PhysProof.BoseFockSpace ℂ)‖ :=
+  PhysProof.BoseFockSpace.segalOperator_no_uniform_bound (1 : ℂ) one_ne_zero
+
+assert_pure_kernel segalUnitOperator
+assert_pure_kernel segalUnitOperator_isSymmetric
+assert_pure_kernel segalUnitOperator_hasDenseAnalyticVectors
+assert_pure_kernel segalUnitOperator_closure_isSelfAdjoint
+assert_pure_kernel segalUnitOperator_unbounded
+
+register_nontrivial_witness
+  PhysProof.UnboundedOperator
+  PhysProof.TagRegistry.segalUnitOperator
+  PhysProof.TagRegistry.segalUnitOperator_unbounded
+  "genuinely unbounded Segal field operator Phi(1) on infinite-dimensional Bose Fock space"
+
+register_nontrivial_witness
+  PhysProof.UnboundedOperator.IsSymmetric
+  PhysProof.TagRegistry.segalUnitOperator_isSymmetric
+  PhysProof.TagRegistry.segalUnitOperator_unbounded
+  "symmetry of genuinely unbounded Segal field operator Phi(1) on finite-particle Bose Fock domain"
+
+register_nontrivial_witness
+  PhysProof.UnboundedOperator.HasDenseAnalyticVectors
+  PhysProof.TagRegistry.segalUnitOperator_hasDenseAnalyticVectors
+  PhysProof.TagRegistry.segalUnitOperator_unbounded
+  "dense Nelson analytic vectors for genuinely unbounded Segal field operator Phi(1)"
+
+register_nontrivial_witness
+  PhysProof.UnboundedOperator.IsSelfAdjoint
+  PhysProof.TagRegistry.segalUnitOperator_closure_isSelfAdjoint
+  PhysProof.TagRegistry.segalUnitOperator_unbounded
+  "self-adjoint closure of genuinely unbounded Segal field operator Phi(1) on Bose Fock space"
+
+register_nontrivial_witness
+  PhysProof.IsHilbertNuclear
+  PhysProof.isHilbertNuclear_rapidDecrease
+  PhysProof.RapidDecrease.not_finiteDimensional
+  "infinite-dimensional rapid-decrease nuclear Frechet space s(N) (proved not finite-dimensional)"
+
+register_nontrivial_witness
+  PhysProof.CylindricalMeasure
+  PhysProof.rankOneGaussian
+  PhysProof.minlos_rankOneGaussian
+  "rank-one Gaussian cylindrical measure on s(N) extending to a non-Dirac Radon probability measure"
+
+private noncomputable def halfBeamTransmittance : ℝ := 1 / 2
+
+private lemma halfBeamTransmittance_mem : halfBeamTransmittance ∈ Set.Icc (0 : ℝ) 1 := by
+  unfold halfBeamTransmittance
+  constructor <;> norm_num
+
+noncomputable def bosonicThermalState1 : OAI.EntropyPhotonNumber.State 1 :=
+  OAI.EntropyPhotonNumber.thermalState 1 1 zero_lt_one
+
+theorem bosonicThermalState1_finiteEnergy :
+    OAI.EntropyPhotonNumber.FiniteEnergy bosonicThermalState1 :=
+  OAI.EntropyPhotonNumber.thermalState_finiteEnergy 1 1 zero_lt_one
+
+theorem bosonicThermalBeamOutput_spec :
+    OAI.EntropyPhotonNumber.IsBeamSplitterOutput halfBeamTransmittance
+      bosonicThermalState1 bosonicThermalState1
+      (OAI.EntropyPhotonNumber.beamOutput halfBeamTransmittance halfBeamTransmittance_mem
+        bosonicThermalState1 bosonicThermalState1) :=
+  OAI.EntropyPhotonNumber.beamOutput_spec halfBeamTransmittance halfBeamTransmittance_mem
+    bosonicThermalState1 bosonicThermalState1
+
+theorem bosonicThermalState1_excited_pos :
+    0 < (OAI.EntropyPhotonNumber.entry bosonicThermalState1.op (fun _ => 1) (fun _ => 1)).re := by
+  rw [bosonicThermalState1, OAI.EntropyPhotonNumber.thermalState_diagonal]
+  exact OAI.QuantumTrace.thermalWeight_pos 1 zero_lt_one _
+
+assert_pure_kernel bosonicThermalState1
+assert_pure_kernel bosonicThermalState1_finiteEnergy
+assert_pure_kernel bosonicThermalBeamOutput_spec
+assert_pure_kernel bosonicThermalState1_excited_pos
+
+register_nontrivial_witness
+  OAI.EntropyPhotonNumber.State
+  PhysProof.TagRegistry.bosonicThermalState1
+  PhysProof.TagRegistry.bosonicThermalState1_excited_pos
+  "1-mode bosonic thermal state (r=1) with strictly positive 1-photon occupation probability"
+
+register_nontrivial_witness
+  OAI.EntropyPhotonNumber.FiniteEnergy
+  PhysProof.TagRegistry.bosonicThermalState1_finiteEnergy
+  PhysProof.TagRegistry.bosonicThermalState1_excited_pos
+  "finite-energy 1-mode bosonic thermal state (r=1) with positive excited occupation"
+
+register_nontrivial_witness
+  OAI.EntropyPhotonNumber.IsBeamSplitterOutput
+  PhysProof.TagRegistry.bosonicThermalBeamOutput_spec
+  PhysProof.TagRegistry.bosonicThermalState1_excited_pos
+  "50:50 passive beam-splitter output of two 1-mode bosonic thermal states (r=1)"
+
+noncomputable def qubitTripartiteEntropyWitness :
+    PhysProof.QuantumDarwinism.TripartiteEntropy
+      (EuclideanSpace ℂ (Fin 2)) (EuclideanSpace ℂ (Fin 2)) (EuclideanSpace ℂ (Fin 2)) :=
+  PhysProof.QuantumDarwinism.trivialTripartiteEntropy
+    (EuclideanSpace.single (0 : Fin 2) (1 : ℂ))
+    (EuclideanSpace.single (0 : Fin 2) (1 : ℂ))
+    (EuclideanSpace.single (0 : Fin 2) (1 : ℂ))
+    (by simp) (by simp) (by simp)
+
+theorem qubitTripartiteEntropyWitness_nontrivial :
+    LinearMap.trace ℂ _ qubitTripartiteEntropyWitness.ρ_ABC.op = 1 :=
+  qubitTripartiteEntropyWitness.ρ_ABC.trace_one
+
+assert_pure_kernel qubitTripartiteEntropyWitness
+assert_pure_kernel qubitTripartiteEntropyWitness_nontrivial
+
+register_nontrivial_witness
+  PhysProof.QuantumDarwinism.TripartiteEntropy
+  PhysProof.TagRegistry.qubitTripartiteEntropyWitness
+  PhysProof.TagRegistry.qubitTripartiteEntropyWitness_nontrivial
+  "3-qubit tripartite density-operator system with unit-trace joint state rho_ABC"
+
+noncomputable def boseVacuumWitness : PhysProof.BoseFockSpace ℂ :=
+  PhysProof.BoseFockSpace.vacuum ℂ
+
+theorem boseVacuumWitness_norm : ‖boseVacuumWitness‖ = 1 :=
+  PhysProof.BoseFockSpace.vacuum_norm ℂ
+
+assert_pure_kernel boseVacuumWitness
+assert_pure_kernel boseVacuumWitness_norm
+
+register_nontrivial_witness
+  PhysProof.BoseFockSpace
+  PhysProof.TagRegistry.boseVacuumWitness
+  PhysProof.TagRegistry.boseVacuumWitness_norm
+  "unit-norm vacuum state in the bosonic Fock space over C"
+
+noncomputable def fermiVacuumWitness : PhysProof.FermiFockSpace ℂ :=
+  PhysProof.FermiFockSpace.vacuum ℂ
+
+theorem fermiVacuumWitness_ne_zero : fermiVacuumWitness ≠ 0 := by
+  intro h
+  have h0 : fermiVacuumWitness.toFun 0 = 0 := congrArg (fun Ψ => Ψ.toFun 0) h
+  simp only [fermiVacuumWitness, PhysProof.FermiFockSpace.vacuum] at h0
+  have halg : PhysProof.FermiFockSpace.vacuumAlg ℂ = 0 :=
+    UniformSpace.Completion.coe_injective (α := PhysProof.FermionNParticleSpaceAlg ℂ 0) h0
+  have h1 : (1 : ExteriorAlgebra ℂ ℂ) = 0 := congrArg Subtype.val halg
+  have hlift := congrArg (ExteriorAlgebra.lift ℂ ⟨(0 : ℂ →ₗ[ℂ] ℂ), fun _ => mul_zero 0⟩) h1
+  simp at hlift
+
+assert_pure_kernel fermiVacuumWitness
+assert_pure_kernel fermiVacuumWitness_ne_zero
+
+register_nontrivial_witness
+  PhysProof.FermiFockSpace
+  PhysProof.TagRegistry.fermiVacuumWitness
+  PhysProof.TagRegistry.fermiVacuumWitness_ne_zero
+  "nonzero vacuum state in the fermionic Fock space over C"
+
+def twoNodeImp : Bool → Bool → Prop := fun a b => a = false ∧ b = true
+
+def twoNodeLocalFamily : PhysProof.CategoryTheory.CechSet.LocalFamily twoNodeImp Bool :=
+  PhysProof.CategoryTheory.CechSet.restrictFamily twoNodeImp id
+
+theorem twoNodeLocalFamily_isCompatible :
+    PhysProof.CategoryTheory.CechSet.IsCompatible twoNodeImp [false, true] twoNodeLocalFamily :=
+  PhysProof.CategoryTheory.CechSet.isGlobalSection_of_fun twoNodeImp [false, true] id
+
+theorem twoNodeLocalFamily_nontrivial :
+    twoNodeLocalFamily false true (PhysProof.CategoryTheory.CechSet.memDown_of_imports twoNodeImp ⟨rfl, rfl⟩) ≠
+      twoNodeLocalFamily false false (PhysProof.CategoryTheory.CechSet.memDown_self twoNodeImp false) := by
+  decide
+
+assert_pure_kernel twoNodeImp
+assert_pure_kernel twoNodeLocalFamily
+assert_pure_kernel twoNodeLocalFamily_isCompatible
+assert_pure_kernel twoNodeLocalFamily_nontrivial
+
+register_nontrivial_witness
+  PhysProof.CategoryTheory.CechSet.LocalFamily
+  PhysProof.TagRegistry.twoNodeLocalFamily
+  PhysProof.TagRegistry.twoNodeLocalFamily_nontrivial
+  "non-constant Cech local family on the 2-node edge false->true taking distinct Bool values"
+
+register_nontrivial_witness
+  PhysProof.CategoryTheory.CechSet.IsCompatible
+  PhysProof.TagRegistry.twoNodeLocalFamily_isCompatible
+  PhysProof.TagRegistry.twoNodeLocalFamily_nontrivial
+  "compatible non-constant Cech local family on the 2-node cover [false, true]"
+
+def pauliZRatHermitian : PhysProof.RatHermitian 2 :=
+  ⟨!![1, 0; 0, -1], fun i j => by fin_cases i <;> fin_cases j <;> rfl⟩
+
+theorem pauliZRatHermitian_distinct :
+    pauliZRatHermitian.entries 0 0 ≠ pauliZRatHermitian.entries 1 1 := by
+  decide
+
+assert_pure_kernel pauliZRatHermitian
+assert_pure_kernel pauliZRatHermitian_distinct
+
+register_nontrivial_witness
+  PhysProof.RatHermitian
+  PhysProof.TagRegistry.pauliZRatHermitian
+  PhysProof.TagRegistry.pauliZRatHermitian_distinct
+  "2x2 rational Pauli-Z Hermitian matrix diag(1, -1) with distinct diagonal entries"
+
+noncomputable def coinProbDist : ProbDistribution (Fin 2) :=
+  ProbDistribution.uniform
+
+theorem coinProbDist_pos : (0 : ℝ) < coinProbDist 0 := by
+  rw [coinProbDist, ProbDistribution.uniform_def]
+  norm_num
+
+assert_pure_kernel coinProbDist
+assert_pure_kernel coinProbDist_pos
+
+register_nontrivial_witness
+  ProbDistribution
+  PhysProof.TagRegistry.coinProbDist
+  PhysProof.TagRegistry.coinProbDist_pos
+  "fair binary ProbDistribution on Fin 2 with strictly positive weight 1/2"
+
+section SymplecticWitness
+
+private noncomputable def hoFieldCLM : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ) :=
+  LinearMap.toContinuousLinearMap
+    { toFun := fun z => (z.2, -z.1)
+      map_add' := fun u v => by
+        apply Prod.ext
+        · rfl
+        · simp only [Prod.fst_add, Prod.snd_add]
+          ring
+      map_smul' := fun c z => by ext <;> simp }
+
+private noncomputable def hoField (z : ℝ × ℝ) : ℝ × ℝ := hoFieldCLM z
+
+private noncomputable def hoMidpoint (z : ℝ × ℝ) : ℝ × ℝ :=
+  ((3 / 5 : ℝ) * z.1 + (4 / 5 : ℝ) * z.2, -(4 / 5 : ℝ) * z.1 + (3 / 5 : ℝ) * z.2)
+
+theorem hoField_isHamiltonianAt :
+    PhysProof.Symplectic.IsHamiltonianVectorFieldAt hoField (0, 0) := by
+  refine ⟨hoFieldCLM.differentiableAt, ?_⟩
+  rw [show fderiv ℝ hoField (0, 0) = hoFieldCLM from hoFieldCLM.fderiv]
+  intro u v
+  simp only [PhysProof.canonicalSymplecticForm, hoFieldCLM,
+    LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk,
+    RCLike.inner_apply, conj_trivial]
+  ring
+
+theorem hoMidpoint_isImplicitMidpointStep :
+    PhysProof.Symplectic.IsImplicitMidpointStep 1 hoField hoMidpoint := by
+  intro ⟨q, p⟩
+  simp only [hoField, hoFieldCLM, hoMidpoint, LinearMap.coe_toContinuousLinearMap',
+    LinearMap.coe_mk, AddHom.coe_mk, one_smul, Prod.smul_mk, smul_eq_mul, Prod.mk_add_mk,
+    Prod.mk_sub_mk]
+  ext <;> ring
+
+theorem hoMidpoint_nontrivial : hoMidpoint (1, 0) ≠ (1, 0) := by
+  intro h
+  have h1 := congrArg Prod.fst h
+  norm_num [hoMidpoint] at h1
+
+theorem canonicalJ1_isInfinitesimalSymplectic :
+    PhysProof.Symplectic.IsInfinitesimalSymplecticMatrix
+      (PhysProof.Symplectic.canonicalJ 1 * (1 : Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) ℝ)) :=
+  PhysProof.Symplectic.hamiltonianMatrix_isInfinitesimalSymplectic 1 Matrix.transpose_one
+
+theorem canonicalJ1_nontrivial :
+    (PhysProof.Symplectic.canonicalJ 1 * (1 : Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) ℝ))
+      (Sum.inl 0) (Sum.inr 0) ≠ 0 := by
+  simp [PhysProof.Symplectic.canonicalJ]
+
+end SymplecticWitness
+
+assert_pure_kernel hoField_isHamiltonianAt
+assert_pure_kernel hoMidpoint_isImplicitMidpointStep
+assert_pure_kernel hoMidpoint_nontrivial
+assert_pure_kernel canonicalJ1_isInfinitesimalSymplectic
+assert_pure_kernel canonicalJ1_nontrivial
+
+register_nontrivial_witness
+  PhysProof.Symplectic.IsImplicitMidpointStep
+  PhysProof.TagRegistry.hoMidpoint_isImplicitMidpointStep
+  PhysProof.TagRegistry.hoMidpoint_nontrivial
+  "exact h=1 implicit midpoint Pythagorean (3/5, 4/5) rotation of the 1D harmonic oscillator"
+
+register_nontrivial_witness
+  PhysProof.Symplectic.IsHamiltonianVectorFieldAt
+  PhysProof.TagRegistry.hoField_isHamiltonianAt
+  PhysProof.TagRegistry.hoMidpoint_nontrivial
+  "linear Hamiltonian vector field X(q,p)=(p,-q) of the 1D harmonic oscillator at the origin"
+
+register_nontrivial_witness
+  PhysProof.Symplectic.IsInfinitesimalSymplecticMatrix
+  PhysProof.TagRegistry.canonicalJ1_isInfinitesimalSymplectic
+  PhysProof.TagRegistry.canonicalJ1_nontrivial
+  "2x2 canonical symplectic generator J_1 in sp(2, R) with nonzero upper-right entry 1"
+
+register_nontrivial_witness
+  PhysProof.NeuralControl.KernelReplay.LyapCertSpec
+  PhysProof.NeuralControl.DuffingCert.duffingSpec
+  PhysProof.NeuralControl.DuffingCert.duffing_cert_tree_ok
+  "verified Q4.11 Duffing oscillator Lyapunov specification passing the 592-cell CROWN replay"
+
+register_nontrivial_witness
+  PhysProof.NeuralControl.KernelReplay.CertTree
+  PhysProof.NeuralControl.DuffingCert.duffingCertTree
+  PhysProof.NeuralControl.DuffingCert.duffing_cert_tree_ok
+  "verified 592-cell Q4.11 Duffing BaB certificate tree checked in Lean kernel"
+
+def allTrueLhvVertex : PhysProof.Validation.RawData.MicroKernel.LhvVertex :=
+  ⟨true, true, true, true⟩
+
+theorem allTrueLhvVertex_wins_three :
+    PhysProof.Validation.RawData.MicroKernel.lhvWinCount allTrueLhvVertex = 3 := by
+  decide
+
+assert_pure_kernel allTrueLhvVertex
+assert_pure_kernel allTrueLhvVertex_wins_three
+
+register_nontrivial_witness
+  PhysProof.Validation.RawData.MicroKernel.LhvVertex
+  PhysProof.TagRegistry.allTrueLhvVertex
+  PhysProof.TagRegistry.allTrueLhvVertex_wins_three
+  "deterministic CHSH all-true LHV vertex attaining the tight classical bound of 3/4 wins"
+
+register_nontrivial_witness
+  PhysProof.NeuralControl.SDPCrown.RatBallWitness
+  PhysProof.NeuralControl.SDPCrown.witness4NeuronSdp
+  PhysProof.NeuralControl.SDPCrown.sdpCrown_4neuron_witness_ok
+  "4-neuron rational SDP-CROWN dual ball witness verified by checkRatBallWitness"
+
+def unitAff2Bounds : PhysProof.NeuralControl.KernelReplay.Aff2Bounds :=
+  PhysProof.NeuralControl.KernelReplay.Aff2Bounds.const 1
+
+theorem unitAff2Bounds_contains :
+    PhysProof.NeuralControl.Aff2BoundsContains unitAff2Bounds 0 0 (PhysProof.NeuralControl.toReal 1) :=
+  PhysProof.NeuralControl.aff2Bounds_const_sound 1 0 0
+
+theorem unitAff2Bounds_nontrivial : unitAff2Bounds.lo.c0 ≠ 0 := by
+  decide
+
+assert_pure_kernel unitAff2Bounds
+assert_pure_kernel unitAff2Bounds_contains
+assert_pure_kernel unitAff2Bounds_nontrivial
+
+register_nontrivial_witness
+  PhysProof.NeuralControl.KernelReplay.Aff2Bounds
+  PhysProof.TagRegistry.unitAff2Bounds
+  PhysProof.TagRegistry.unitAff2Bounds_nontrivial
+  "nonzero Q4.11 affine interval envelope Aff2Bounds.const 1 with c0 = 1 != 0"
+
+register_nontrivial_witness
+  PhysProof.NeuralControl.Aff2BoundsContains
+  PhysProof.TagRegistry.unitAff2Bounds_contains
+  PhysProof.TagRegistry.unitAff2Bounds_nontrivial
+  "sound containment of toReal 1 inside Aff2Bounds.const 1 at origin"
+
+theorem commOp_distinct :
+    PhysProof.Metatheory.TheoremIsoHash.CommOp.or ≠ PhysProof.Metatheory.TheoremIsoHash.CommOp.iff := by
+  decide
+
+def samplePisoTm : PhysProof.Metatheory.TheoremIsoHash.PisoTm :=
+  .commBin .or (.atom 0) (.atom 1)
+
+theorem samplePisoTm_nontrivial :
+    samplePisoTm ≠ .top := by
+  decide
+
+assert_pure_kernel commOp_distinct
+assert_pure_kernel samplePisoTm
+assert_pure_kernel samplePisoTm_nontrivial
+
+register_nontrivial_witness
+  PhysProof.Metatheory.TheoremIsoHash.CommOp
+  PhysProof.Metatheory.TheoremIsoHash.CommOp.or
+  PhysProof.TagRegistry.commOp_distinct
+  "distinct commutative binary connectives CommOp.or != CommOp.iff"
+
+register_nontrivial_witness
+  PhysProof.Metatheory.TheoremIsoHash.PisoTm
+  PhysProof.TagRegistry.samplePisoTm
+  PhysProof.TagRegistry.samplePisoTm_nontrivial
+  "non-atomic PisoTm disjunction commBin or (atom 0) (atom 1) distinct from top"
+
+theorem pi_effectiveIrrationality_three :
+    PhysProof.NumberTheory.Pi.HasEffectiveIrrationalityBound Real.pi 3
+      (Classical.choose PhysProof.NumberTheory.Pi.pi_hasEffectiveIrrationalityBound_three) :=
+  Classical.choose_spec PhysProof.NumberTheory.Pi.pi_hasEffectiveIrrationalityBound_three
+
+theorem pi_effectiveIrrationality_three_pos :
+    0 < Classical.choose PhysProof.NumberTheory.Pi.pi_hasEffectiveIrrationalityBound_three :=
+  pi_effectiveIrrationality_three.1
+
+assert_pure_kernel pi_effectiveIrrationality_three
+assert_pure_kernel pi_effectiveIrrationality_three_pos
+
+register_nontrivial_witness
+  PhysProof.NumberTheory.Pi.HasEffectiveIrrationalityBound
+  PhysProof.TagRegistry.pi_effectiveIrrationality_three
+  PhysProof.TagRegistry.pi_effectiveIrrationality_three_pos
+  "unconditional effective irrationality bound for pi at exponent 3 with positive constant C > 0"
+
+register_nontrivial_witness
+  Papers.arxiv_2306_08449.CausalPoset
+  Papers.arxiv_2306_08449.OpenBall3.instCausalPosetOpenBall3
+  Papers.arxiv_2306_08449.latticeNet_hasNonTrivialLocalAlgebras
+  "3D open-ball causal poset hosting the infinite-dimensional lattice observable net"
+
+register_nontrivial_witness
+  Papers.arxiv_2306_08449.CausalSymmetry
+  Papers.arxiv_2306_08449.OpenBall3.instCausalSymmetryOpenBall3
+  Papers.arxiv_2306_08449.exists_latticePhaseCocycle_roberts_ne_one
+  "R^3 translation symmetry of the 3D open-ball causal poset with nontrivial Roberts cocycle"
+
+register_nontrivial_witness
+  Papers.arxiv_2306_08449.ObservableNet
+  Papers.arxiv_2306_08449.latticeNet
+  Papers.arxiv_2306_08449.latticeNet_hasNonTrivialLocalAlgebras
+  "infinite-dimensional 3D lattice AQFT observable net with nontrivial local von Neumann algebras"
+
+register_nontrivial_witness
+  Papers.arxiv_2306_08449.CovariantCocycle
+  Papers.arxiv_2306_08449.latticePhaseCocycle
+  Papers.arxiv_2306_08449.exists_latticePhaseCocycle_roberts_ne_one
+  "nontrivial Z_2 Pauli-Z covariant 1-cocycle on latticeNet with Roberts transporter != 1"
+
+register_nontrivial_witness
+  Papers.arxiv_2306_08449.CovariantCocycle.IsIrreducible
+  Papers.arxiv_2306_08449.latticePhaseCocycle_isIrreducible
+  Papers.arxiv_2306_08449.exists_latticePhaseCocycle_roberts_ne_one
+  "irreducibility of the nontrivial Z_2 Pauli-Z covariant cocycle on latticeNet"
+
+register_nontrivial_witness
+  Papers.arxiv_2306_08449.CovariantCocycle.HasFiniteStatistics
+  Papers.arxiv_2306_08449.latticePhaseCocycle_hasFiniteStatistics
+  Papers.arxiv_2306_08449.exists_latticePhaseCocycle_roberts_ne_one
+  "finite statistics (d=1, phase=+1) of the nontrivial Z_2 Pauli-Z covariant cocycle on latticeNet"
+
+register_nontrivial_witness
+  PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.IsInvariantPerfectTensor
+  PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.isInvariantPerfectTensor_twoSpinSinglet
+  PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.twoSpinSinglet_ne_zero
+  "nonzero 2-qubit SU(2)-invariant perfect singlet tensor (Levi-Civita)"
+
+noncomputable def finTwoPolymerPotential :
+    Papers.arxiv_2606_29404.Potential (Papers.arxiv_2606_29404.Polymer (Fin 2)) :=
+  Papers.arxiv_2606_29404.polymerPotential
+
+theorem finTwoPolymerPotential_isSimple :
+    Papers.arxiv_2606_29404.IsSimplePotential finTwoPolymerPotential :=
+  Papers.arxiv_2606_29404.isSimplePotential_polymerPotential (Fin 2)
+
+theorem finTwoPolymerPotential_overlap_ne_zero :
+    let P : Papers.arxiv_2606_29404.Polymer (Fin 2) := ⟨{0}, Finset.singleton_nonempty 0⟩
+    finTwoPolymerPotential (Papers.arxiv_2606_29404.diracConfig P + Papers.arxiv_2606_29404.diracConfig P) ≠ 0 := by
+  dsimp only
+  let P : Papers.arxiv_2606_29404.Polymer (Fin 2) := ⟨{0}, Finset.singleton_nonempty 0⟩
+  change Papers.arxiv_2606_29404.polymerPotential
+    (Papers.arxiv_2606_29404.diracConfig P + Papers.arxiv_2606_29404.diracConfig P) ≠ 0
+  rw [Papers.arxiv_2606_29404.polymerPotential_diracConfig_add_diracConfig]
+  have hov : ∃ x : Fin 2, x ∈ P.val ∧ x ∈ P.val := ⟨0, Finset.mem_singleton_self 0, Finset.mem_singleton_self 0⟩
+  rw [ite_eq_left hov, ← WithTop.coe_zero]
+  exact WithTop.top_ne_coe
+
+noncomputable def finTwoDobAlpha : Fin 2 → ℝ := fun _ => 1
+
+noncomputable def finTwoDobR : Fin 2 → ℝ :=
+  Papers.arxiv_2606_29404.dobrushinR finTwoDobAlpha
+
+theorem finTwoDobrushinPair :
+    Papers.arxiv_2606_29404.IsDobrushinPair finTwoDobR finTwoDobAlpha :=
+  Papers.arxiv_2606_29404.isDobrushinPair_dobrushinR (fun _ => zero_le_one)
+
+theorem finTwoWeightFinite :
+    Papers.arxiv_2606_29404.IsWeightFinite finTwoDobR ((Finset.univ : Finset (Fin 2)) : Set (Fin 2)) :=
+  Papers.arxiv_2606_29404.isWeightFinite_coe_finset Finset.univ (fun x _ => finTwoDobrushinPair.r_nonneg x)
+
+theorem finTwoDobR_pos : 0 < finTwoDobR 0 := by
+  rw [finTwoDobR, Papers.arxiv_2606_29404.dobrushinR_apply, finTwoDobAlpha]
+  norm_num
+
+assert_pure_kernel finTwoPolymerPotential
+assert_pure_kernel finTwoPolymerPotential_isSimple
+assert_pure_kernel finTwoPolymerPotential_overlap_ne_zero
+assert_pure_kernel finTwoDobAlpha
+assert_pure_kernel finTwoDobR
+assert_pure_kernel finTwoDobrushinPair
+assert_pure_kernel finTwoWeightFinite
+assert_pure_kernel finTwoDobR_pos
+
+register_nontrivial_witness
+  Papers.arxiv_2606_29404.Potential
+  PhysProof.TagRegistry.finTwoPolymerPotential
+  PhysProof.TagRegistry.finTwoPolymerPotential_overlap_ne_zero
+  "hard-core polymer gas potential on Fin 2 taking infinite repulsion top != 0 on overlapping pairs"
+
+register_nontrivial_witness
+  Papers.arxiv_2606_29404.IsSimplePotential
+  PhysProof.TagRegistry.finTwoPolymerPotential_isSimple
+  PhysProof.TagRegistry.finTwoPolymerPotential_overlap_ne_zero
+  "hard-core exclusion polymer gas potential on Fin 2 satisfying IsSimplePotential"
+
+register_nontrivial_witness
+  Papers.arxiv_2606_29404.IsDobrushinPair
+  PhysProof.TagRegistry.finTwoDobrushinPair
+  PhysProof.TagRegistry.finTwoDobR_pos
+  "positive Dobrushin pair (r=1/2, alpha=1) on Fin 2 with r(0) > 0"
+
+register_nontrivial_witness
+  Papers.arxiv_2606_29404.IsWeightFinite
+  PhysProof.TagRegistry.finTwoWeightFinite
+  PhysProof.TagRegistry.finTwoDobR_pos
+  "finite positive weight sum for r=1/2 over the 2-site volume Fin 2"
+
+noncomputable def futureTubeUnitPoint :
+    PhysProof.FreeScalarFutureTubeCorrelation.ComplexSpacetime :=
+  fun i => if i = 0 then Complex.I else 0
+
+theorem futureTubeUnitPoint_im_pos : 0 < (futureTubeUnitPoint 0).im := by
+  change (0 : ℝ) < Complex.I.im
+  rw [Complex.I_im]
+  exact zero_lt_one
+
+assert_pure_kernel futureTubeUnitPoint
+assert_pure_kernel futureTubeUnitPoint_im_pos
+
+register_nontrivial_witness
+  PhysProof.FreeScalarFutureTubeCorrelation.ComplexSpacetime
+  PhysProof.TagRegistry.futureTubeUnitPoint
+  PhysProof.TagRegistry.futureTubeUnitPoint_im_pos
+  "complex spacetime point (i, 0, 0, 0) in the forward tube with Im(z_0) = 1 > 0"
+
+noncomputable def scalarVacuumUnitMass : PhysProof.ScalarFockSpace 1 zero_lt_one :=
+  PhysProof.BoseFockSpace.vacuum (PhysProof.OneParticleSpace 1 zero_lt_one)
+
+theorem scalarVacuumUnitMass_norm : ‖scalarVacuumUnitMass‖ = 1 :=
+  PhysProof.BoseFockSpace.vacuum_norm (PhysProof.OneParticleSpace 1 zero_lt_one)
+
+assert_pure_kernel scalarVacuumUnitMass
+assert_pure_kernel scalarVacuumUnitMass_norm
+
+register_nontrivial_witness
+  PhysProof.ScalarFockSpace
+  PhysProof.TagRegistry.scalarVacuumUnitMass
+  PhysProof.TagRegistry.scalarVacuumUnitMass_norm
+  "unit-norm vacuum state in the massive (m=1) free scalar Fock space"
 
 end PhysProof.TagRegistry

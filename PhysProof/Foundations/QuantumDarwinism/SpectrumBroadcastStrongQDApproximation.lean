@@ -539,7 +539,10 @@ theorem strongQD_isometricSBS_approximation_in_basis (ρ : MState (ι × (a × b
     rw [hhol] at hleg2
     linarith
 
-theorem strongQD_isometricSBS_approximation (ρ : MState (ι × (a × b × c))) :
+theorem strongQD_isometricSBS_approximation.{u} {ι a b c : Type u}
+    [Fintype ι] [DecidableEq ι] [Fintype a] [DecidableEq a]
+    [Fintype b] [DecidableEq b] [Fintype c] [DecidableEq c]
+    (ρ : MState (ι × (a × b × c))) :
     ∃ U : Matrix.unitaryGroup ι ℂ,
       AdmissiblePointer ρ U ∧
       localLossSum ρ U = commonPointerLoss ρ ∧

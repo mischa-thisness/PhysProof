@@ -15,7 +15,7 @@ theorem pure_eq_prod_of_traceLeft_pure (ψ : Ket (a × b)) (φ : Ket b)
     (h : (MState.pure ψ).traceLeft = MState.pure φ) :
     MState.pure ψ = (MState.pure ψ).traceRight.prod (MState.pure φ) := by
   obtain ⟨ξ, η, hψη⟩ := (MState.pure_separable_iff_IsProd ψ).mp
-    ((MState.pure_separable_iff_traceLeft_pure ψ).mpr ⟨φ, h.symm⟩)
+    ((MState.pure_separable_iff_traceLeft_pure_het ψ).mpr ⟨φ, h.symm⟩)
   rw [hψη, MState.pure_prod_pure, MState.traceLeft_prod_eq] at h
   rw [hψη, MState.pure_prod_pure, MState.traceRight_prod_eq, h]
 
