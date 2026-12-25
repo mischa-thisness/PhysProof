@@ -1,6 +1,6 @@
 {
   "note": "Written by physproof-live/scripts/docs_gate.py. Do not edit.",
-  "measured_on_top_of": "e34a484d318cb25db26626f4b0051c7a423b93de",
+  "measured_on_top_of": "bdefc086ef1af362cb3bf2797b4ad542164d6007",
   "facts": {
     "project_lean_files": {
       "value": "1847",
@@ -15,15 +15,15 @@
       "command": "git ls-files '*.lean' | wc -l"
     },
     "headlines_whole": {
-      "value": "94",
+      "value": "140",
       "command": "grep -cE '^ +status: whole$' formalization.yaml"
     },
     "headlines_clauses": {
-      "value": "45",
+      "value": "57",
       "command": "grep -cE '^ +status: clauses$' formalization.yaml"
     },
     "headlines_special_case": {
-      "value": "23",
+      "value": "37",
       "command": "grep -cE '^ +status: special_case$' formalization.yaml"
     },
     "headlines_conditional_on": {
@@ -34,16 +34,20 @@
       "value": "18",
       "command": "grep -cE '^ +status: toy_model$' formalization.yaml"
     },
+    "headlines_refutes": {
+      "value": "10",
+      "command": "grep -cE '^ +status: refutes$' formalization.yaml"
+    },
     "headlines": {
-      "value": "181",
-      "command": "grep -cE '^ +status: (whole|clauses|special_case|conditional_on|toy_model)$' formalization.yaml"
+      "value": "263",
+      "command": "grep -cE '^ +status: (whole|clauses|special_case|conditional_on|toy_model|refutes)$' formalization.yaml"
     },
     "citation_lock_entries": {
-      "value": "483",
+      "value": "487",
       "command": "python3 -c \"import json; print(len(json.load(open('citation_lock.json', encoding='utf-8'))['entries']))\""
     },
     "bibliography_entries": {
-      "value": "273",
+      "value": "297",
       "command": "grep -c '^@' references.bib"
     },
     "custom_linters": {
@@ -51,7 +55,7 @@
       "command": "grep -c '^@\\[env_linter\\]' PhysProof/Linter.lean"
     },
     "permanent_tags": {
-      "value": "254",
+      "value": "263",
       "command": "git grep -hoE 'PP-[0-9]{4}' -- PhysProof/Validation/TagRegistry.lean PhysProof/Validation/Shards | sort -u | wc -l"
     },
     "refutations": {
