@@ -23,11 +23,13 @@ theorem sum_pairs_at {s : Finset ι} {a : ι} (ha : a ∈ s) (F : ι → ι → 
     ∑ c ∈ s, ∑ d ∈ s.erase c, F c d =
       ∑ d ∈ s.erase a, F a d + (∑ c ∈ s.erase a, F c a +
         ∑ c ∈ s.erase a, ∑ d ∈ (s.erase a).erase c, F c d) := by
-  rw [← Finset.add_sum_erase s (fun c => ∑ d ∈ s.erase c, F c d) ha, ← Finset.sum_add_distrib]
-  congr 1
-  refine Finset.sum_congr rfl fun c hc => ?_
-  have hac : a ∈ s.erase c := mem_erase.mpr ⟨(ne_of_mem_erase hc).symm, ha⟩
-  rw [← Finset.add_sum_erase (s.erase c) (F c) hac, erase_right_comm]
+  have key : ∑ c ∈ s.erase a, ∑ d ∈ s.erase c, F c d = ∑ c ∈ s.erase a, F c a +
+      ∑ c ∈ s.erase a, ∑ d ∈ (s.erase a).erase c, F c d := by
+    rw [← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun c hc => ?_
+    have hac : a ∈ s.erase c := mem_erase.mpr ⟨(ne_of_mem_erase hc).symm, ha⟩
+    rw [← Finset.add_sum_erase (s.erase c) (F c) hac, erase_right_comm]
+  rw [← Finset.add_sum_erase s (fun c => ∑ d ∈ s.erase c, F c d) ha, key]
 
 end sums
 
@@ -445,7 +447,8 @@ theorem wick_union (hC : ∀ a b, C a b = C b a) :
         exact Finset.sum_congr rfl fun l _ => Finset.sum_congr rfl fun d _ =>
           (mul_div_assoc _ _ _).symm
       · rw [sum_range_succ' (n := L + 1)]
-        simp only [Nat.cast_zero, zero_mul, zero_div, add_zero, Finset.mul_sum, Finset.sum_div]
+        simp only [Nat.cast_zero, zero_mul, zero_div, add_zero]
+        simp only [Finset.mul_sum, Finset.sum_div]
         rw [Finset.sum_comm]
         refine Finset.sum_congr rfl fun l _ => ?_
         refine Finset.sum_congr rfl fun b _ => ?_

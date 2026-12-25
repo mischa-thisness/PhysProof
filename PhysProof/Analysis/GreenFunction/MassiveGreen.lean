@@ -92,6 +92,7 @@ theorem tendsto_gaussPrimitive_atBot : Tendsto gaussPrimitive atBot (𝓝 (-(√
   refine h.congr fun z => ?_
   simp [gaussPrimitive_neg]
 
+attribute [local irreducible] gaussPrimitive in
 theorem subordination {a ω : ℝ} (ha : 0 < a) (hω : 0 < ω) :
     IntegrableOn (fun s : ℝ => (√(4 * π * s))⁻¹ * rexp (-(a ^ 2 / (4 * s)) - ω ^ 2 * s)) (Ioi 0) ∧
       ∫ s in Ioi 0, (√(4 * π * s))⁻¹ * rexp (-(a ^ 2 / (4 * s)) - ω ^ 2 * s) =
@@ -125,12 +126,29 @@ theorem subordination {a ω : ℝ} (ha : 0 < a) (hω : 0 < ω) :
     have hus : √s ^ 2 = s := sq_sqrt hs.le
     have d0 : HasDerivAt (fun s : ℝ => √s) (1 / (2 * √s)) s := hasDerivAt_sqrt hs.ne'
     have d1 : HasDerivAt (fun s : ℝ => (√s)⁻¹) (-(1 / (2 * √s)) / √s ^ 2) s := d0.inv hu.ne'
-    have dp := (hasDerivAt_gaussPrimitive (ω * √s + a / 2 * (√s)⁻¹)).comp s
-      ((d0.const_mul ω).add (d1.const_mul (a / 2)))
-    have dm := (hasDerivAt_gaussPrimitive (ω * √s - a / 2 * (√s)⁻¹)).comp s
-      ((d0.const_mul ω).sub (d1.const_mul (a / 2)))
-    have hF := (((dp.const_mul (rexp (ω * a))).add
-      (dm.const_mul (rexp (-(ω * a))))).const_mul (2 * √π * ω)⁻¹)
+    have ip : HasDerivAt (fun s : ℝ => ω * √s + a / 2 * (√s)⁻¹)
+        (ω * (1 / (2 * √s)) + a / 2 * (-(1 / (2 * √s)) / √s ^ 2)) s :=
+      (d0.const_mul ω).add (d1.const_mul (a / 2))
+    have im : HasDerivAt (fun s : ℝ => ω * √s - a / 2 * (√s)⁻¹)
+        (ω * (1 / (2 * √s)) - a / 2 * (-(1 / (2 * √s)) / √s ^ 2)) s :=
+      (d0.const_mul ω).sub (d1.const_mul (a / 2))
+    have dp : HasDerivAt (fun s : ℝ => gaussPrimitive (ω * √s + a / 2 * (√s)⁻¹))
+        (rexp (-1 * (ω * √s + a / 2 * (√s)⁻¹) ^ 2) *
+          (ω * (1 / (2 * √s)) + a / 2 * (-(1 / (2 * √s)) / √s ^ 2))) s :=
+      HasDerivAt.comp (h₂ := gaussPrimitive) (h := fun s : ℝ => ω * √s + a / 2 * (√s)⁻¹) s
+        (hasDerivAt_gaussPrimitive _) ip
+    have dm : HasDerivAt (fun s : ℝ => gaussPrimitive (ω * √s - a / 2 * (√s)⁻¹))
+        (rexp (-1 * (ω * √s - a / 2 * (√s)⁻¹) ^ 2) *
+          (ω * (1 / (2 * √s)) - a / 2 * (-(1 / (2 * √s)) / √s ^ 2))) s :=
+      HasDerivAt.comp (h₂ := gaussPrimitive) (h := fun s : ℝ => ω * √s - a / 2 * (√s)⁻¹) s
+        (hasDerivAt_gaussPrimitive _) im
+    have hF : HasDerivAt F ((2 * √π * ω)⁻¹ *
+        (rexp (ω * a) * (rexp (-1 * (ω * √s + a / 2 * (√s)⁻¹) ^ 2) *
+            (ω * (1 / (2 * √s)) + a / 2 * (-(1 / (2 * √s)) / √s ^ 2))) +
+          rexp (-(ω * a)) * (rexp (-1 * (ω * √s - a / 2 * (√s)⁻¹) ^ 2) *
+            (ω * (1 / (2 * √s)) - a / 2 * (-(1 / (2 * √s)) / √s ^ 2))))) s :=
+      ((dp.const_mul (rexp (ω * a))).add
+        (dm.const_mul (rexp (-(ω * a))))).const_mul (2 * √π * ω)⁻¹
     refine hF.congr_deriv ?_
     have huv : √s * (√s)⁻¹ = 1 := mul_inv_cancel₀ hu.ne'
     have hv2 : (√s)⁻¹ ^ 2 = s⁻¹ := by rw [inv_pow, hus]
