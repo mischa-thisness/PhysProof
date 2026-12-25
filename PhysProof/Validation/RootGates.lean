@@ -269,7 +269,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene in PhysProof
 
 /--
-error: -- Found 4 errors in 70816 declarations (plus 59668 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 4 errors in 70547 declarations (plus 59328 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -290,7 +290,7 @@ This linter can be disabled with `@[nolint unusedPhysicsHyp]`. -/
 #lint only unusedPhysicsHyp in PhysProof
 
 /--
-error: -- Found 21 errors in 70816 declarations (plus 59668 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 21 errors in 70547 declarations (plus 59328 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsDataBinder` linter reports:
 UNUSED EXPLICIT DATA/TYPE BINDERS FOUND. Bind physical objects genuinely into the specification or remove the vacuous parameter.
@@ -396,13 +396,13 @@ assert_partial_domain_junk : ∀ (K : Type) [Field K] (u v : K), v ≠ 0 → u /
 assert_partial_domain_junk : ∀ (G : Type) [Group G] (u v : G), u / v = u * v⁻¹
 
 /--
-info: partialDomainJunk: total=3073 noTP=2586 Nat.sub=232 div=1705 inv=359 Real.sqrt=173 Real.log=755
+info: partialDomainJunk: total=3048 noTP=2561 Nat.sub=232 div=1680 inv=359 Real.sqrt=173 Real.log=755
 -/
 #guard_msgs (whitespace := lax) in
 #ratchet_partial_domain_junk "pins/partial_domain_junk.txt"
 
 /--
-info: simp_and_instances: userSimpAll=3912 userSimpNoTP=1380 simpAll=6012 scopedSimp=14 mathlibInstAll=602 mathlibInstNoTP=368 scopedInst=65
+info: simp_and_instances: userSimpAll=3912 userSimpNoTP=1380 simpAll=6013 scopedSimp=14 mathlibInstAll=602 mathlibInstNoTP=368 scopedInst=65
 -/
 #guard_msgs (whitespace := lax) in
 #ratchet_simp_and_mathlib_instances
@@ -585,9 +585,9 @@ private def evalPriorRegimeAuditExpr (e : Expr) : MetaM (Option Name) := do
       return none
   | _ => return none
 
-private def validationUnauditedPriorCeiling : Nat := 244
+private def validationUnauditedPriorCeiling : Nat := 160
 
-private def bandUnauditedPriorCeiling : Nat := 51
+private def bandUnauditedPriorCeiling : Nat := 44
 
 private partial def collectValidatedPredictionEntries (env : Environment) (e : Expr)
     (visited : Std.HashSet Name) (acc : Array (Expr × Expr × Expr)) :
@@ -873,9 +873,6 @@ assert_pure_kernel PhysProof.BusyBeaverHardwareBridge.counterLoopSoc_tight_3bit_
 assert_pure_kernel PhysProof.source_coding_uniform3_kraft_redundancy_gt_duda2013_rans
 assert_pure_kernel PhysProof.source_coding_uniform3_achieves_bracket_above_duda2013_rans
 assert_pure_kernel PhysProof.source_coding_dyadic_robotNew_zero_redundancy_lt_duda2013_rans
-assert_pure_kernel PhysProof.pw_twoTime_michelson_contrast_below_moreva_external_visibility
-assert_pure_kernel PhysProof.pw_twoTime_VV_michelson_contrast_below_moreva_external_visibility
-assert_pure_kernel PhysProof.pw_twoTime_luders_visibility_deficit_exceeds_moreva_deficit
 assert_pure_kernel PhysProof.sbs_dephasingGap_mem_qdPhotonicPointerCoherenceA
 assert_pure_kernel PhysProof.coherent_dephasingGap_bits_not_mem_qdPhotonicPointerCoherenceA
 assert_pure_kernel PhysProof.coherent_dephasingGap_bits_not_mem_qdPhotonicPointerCoherenceB
@@ -1012,16 +1009,16 @@ assert_pure_kernel PhysProof.QuantumInfo.LiebRobinson.ratLiebRobinsonEnvelope_so
 assert_pure_kernel PhysProof.QuantumInfo.LiebRobinson.negControl_overlapping_support_refutes_zero_time_lightcone
 assert_pure_kernel PhysProof.Validation.RawData.MicroKernel.negControl_bell16_fairCoin_wealth_lt_one
 assert_pure_kernel PhysProof.Validation.RawData.NistBell2015Cert.nist_01_11_pef_admissible
-assert_pure_kernel PhysProof.Validation.RawData.NistBell2015Cert.nist_19_45_e4_certificate
-assert_pure_kernel PhysProof.Validation.RawData.NistBell2015Cert.nist_17_04_completeblind_e4_certificate
-assert_pure_kernel PhysProof.Validation.RawData.NistBell2015Cert.nist_02_54_e4_certificate
-assert_pure_kernel PhysProof.Validation.RawData.NistBell2015Cert.nist_03_43_e4_certificate
+assert_pure_kernel PhysProof.Validation.RawData.NistBell2015Cert.nist_19_45_certificate
+assert_pure_kernel PhysProof.Validation.RawData.NistBell2015Cert.nist_17_04_completeblind_certificate
+assert_pure_kernel PhysProof.Validation.RawData.NistBell2015Cert.nist_02_54_certificate
+assert_pure_kernel PhysProof.Validation.RawData.NistBell2015Cert.nist_03_43_certificate
 assert_pure_kernel PhysProof.Validation.RawData.NistBell2015Cert.nist_negControl_lhv_biased_100M_certificate
-assert_pure_kernel PhysProof.Validation.RawData.NistBell2015Cert.nist_combined_four_holdouts_e4_certificate
+assert_pure_kernel PhysProof.Validation.RawData.NistBell2015Cert.nist_combined_four_holdouts_certificate
 assert_pure_kernel PhysProof.Validation.RawData.QpuShotCert.checkDephasingDualSDP_sound
 assert_pure_kernel PhysProof.Validation.RawData.QpuShotCert.checkThreeBasisHoeffdingSlack_sound
 assert_pure_kernel PhysProof.Validation.RawData.QpuShotCert.c5_qpu_dual_sdp_e35_certificate
-assert_pure_kernel PhysProof.Validation.RawData.CmsDimuonBMinusLCert.c3a_cms_dimuon_bg_free_e4_certificate
+assert_pure_kernel PhysProof.Validation.RawData.CmsDimuonBMinusLCert.c3a_cms_dimuon_bg_free_certificate
 assert_pure_kernel PhysProof.Validation.RawData.CmsDimuonBMinusLCert.c3a_cms_dimuon_drell_yan_e35_certificate
 assert_pure_kernel PhysProof.Validation.RawData.CosmologyLDLCert.int_ldlt_det_identity
 assert_pure_kernel PhysProof.Validation.RawData.CosmologyLDLCert.int_mahalanobis_num_nonneg
@@ -1252,10 +1249,10 @@ assert_pure_kernel PhysProof.HolographicEntropy.CasiniBoundHolds.placeholder
 assert_pure_kernel PhysProof.HolographicEntropy.casini_bekenstein_rindler_witness
 assert_pure_kernel PhysProof.HolographicEntropy.casini_bound_negative_controls
 assert_zero_axioms PhysProof.NeuralControl.KernelReplay.CartPole4DCert.cartpole4d_crown_e4_certificate
-assert_zero_axioms PhysProof.Validation.RawData.LandauerRawTrajectoryCert.landauer_raw_trajectory_e4_certificate
-assert_zero_axioms PhysProof.Validation.RawData.AlphaRecoilTabletopCert.alpha_recoil_tabletop_e4_certificate
-assert_zero_axioms PhysProof.Validation.RawData.NeutrinoOscillationPoissonCert.neutrino_oscillation_poisson_e4_certificate
-assert_zero_axioms PhysProof.Validation.RawData.StorzSuperconductingBellCert.storz_superconducting_bell_e4_certificate
+assert_zero_axioms PhysProof.Validation.RawData.LandauerRawTrajectoryCert.landauer_raw_trajectory_certificate
+assert_zero_axioms PhysProof.Validation.RawData.AlphaRecoilTabletopCert.alpha_recoil_tabletop_certificate
+assert_zero_axioms PhysProof.Validation.RawData.NeutrinoOscillationPoissonCert.neutrino_oscillation_poisson_certificate
+assert_zero_axioms PhysProof.Validation.RawData.StorzSuperconductingBellCert.storz_superconducting_bell_certificate
 assert_zero_axioms PhysProof.NeuralControl.KernelReplay.Quadrotor6DCert.quadrotor6d_crown_e4_certificate
 assert_zero_axioms PhysProof.NeuralControl.KernelReplay.Symplectic4DCert.symplectic4d_crown_e4_certificate
 assert_zero_axioms PhysProof.NeuralControl.KernelReplay.Lindblad2QCert.lindblad2q_crown_e4_certificate

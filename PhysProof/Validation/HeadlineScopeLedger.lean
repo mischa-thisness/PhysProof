@@ -972,39 +972,40 @@ headline_scope PhysProof.sat_hardness_first_moment_bound_matches_derived
   (axioms := [])
   (not_verified := "Exact asymptotic satisfiability threshold alpha_c ~ 4.267 and second-moment lower bounds.")
 
-headline_scope PhysProof.Validation.RawData.NistBell2015Cert.nist_combined_four_holdouts_e4_certificate
+headline_scope PhysProof.Validation.RawData.NistBell2015Cert.nist_combined_four_holdouts_certificate
   (pillar := "empirical-epistemic")
-  (source := "Shalm et al. (2015): kernel-checked E4 PEF supermartingale certification across four NIST loophole-free Bell holdout runs with 100M LHV control.")
+  (source := "Shalm et al. (2015): kernel-checked E3.5 PEF supermartingale certification across four NIST loophole-free Bell holdout runs, on counts tallied outside the kernel, with 100M LHV control.")
   (grade := whole)
   (axioms := [])
+  (not_verified := "The tally that turns the raw NIST files into outcome counts.")
 
-headline_scope PhysProof.Validation.RawData.CmsDimuonBMinusLCert.c3a_cms_dimuon_bg_free_e4_certificate
+headline_scope PhysProof.Validation.RawData.CmsDimuonBMinusLCert.c3a_cms_dimuon_bg_free_certificate
   (pillar := "empirical-epistemic")
-  (source := "CMS Open Data (recids 30522/30555): zero-axiom CIC_0 E4 Poisson upper-tail and Gross-Vitells trials-factor certificate on 56 dimuon bins.")
-  (grade := special_case "56-bin bg-free Poisson E4 cert on 57 CMS Open Data files")
+  (source := "CMS Open Data (recids 30522/30555): zero-axiom CIC_0 E3.5 Poisson upper-tail certificate on 56 dimuon bins tallied outside the kernel.")
+  (grade := special_case "56-bin bg-free Poisson E3.5 cert on 57 CMS Open Data files")
   (axioms := [])
   (not_verified := "Full detector-level CMS MC unfolding, full systematic nuisance covariance, and Run-3 proprietary datasets.")
 
-headline_scope PhysProof.Validation.RawData.StorzSuperconductingBellCert.storz_superconducting_bell_e4_certificate
+headline_scope PhysProof.Validation.RawData.StorzSuperconductingBellCert.storz_superconducting_bell_certificate
   (pillar := "empirical-epistemic")
-  (source := "Storz et al. (2023): pure CIC_0 E4 CHSH violation and Hoeffding-tail certificate for superconducting-circuit loophole-free Bell test.")
-  (grade := special_case "Storz 2023 concrete E4 CHSH & Hoeffding CIC_0 replay")
+  (source := "Storz et al. (2023): pure CIC_0 E3 check of the published CHSH value and Hoeffding tail for the superconducting-circuit loophole-free Bell test, with a win table worked back from S.")
+  (grade := special_case "Storz 2023 published-S E3 CHSH & Hoeffding CIC_0 replay")
   (axioms := [])
-  (not_verified := "Arbitrary non-i.i.d. adversarial memory channels beyond the published Storz 2023 summary table.")
+  (not_verified := "Observed outcome counts, which the file does not hold, and non-i.i.d. adversarial memory channels beyond the published S.")
 
-headline_scope PhysProof.Validation.RawData.NeutrinoOscillationPoissonCert.neutrino_oscillation_poisson_e4_certificate
+headline_scope PhysProof.Validation.RawData.NeutrinoOscillationPoissonCert.neutrino_oscillation_poisson_certificate
   (pillar := "empirical-epistemic")
-  (source := "KamLAND / Daya Bay / T2K: pure CIC_0 E4 Poisson deficit and zero-mixing rejection certificate across reactor and accelerator neutrino bins.")
+  (source := "KamLAND / Daya Bay / T2K: pure CIC_0 E3 Poisson deficit and zero-mixing rejection certificate on published reactor and accelerator totals, expectations, and errors.")
   (grade := clauses "KamLAND/Daya Bay/T2K exact rational Poisson deficit")
   (axioms := [])
   (not_verified := "Full 3-flavor matter-effect MSW global fit and unbinned event-level detector likelihoods.")
 
-headline_scope PhysProof.Validation.RawData.LandauerRawTrajectoryCert.landauer_raw_trajectory_e4_certificate
+headline_scope PhysProof.Validation.RawData.LandauerRawTrajectoryCert.landauer_raw_trajectory_certificate
   (pillar := "empirical-epistemic")
-  (source := "Berut (2012) / Jun (2014) / Hong (2016) / Dago (2021): pure CIC_0 E4 rational ln(2) bracket verification across four published Landauer erasure experiments.")
-  (grade := special_case "4 published Landauer trajectory experiments CIC_0 replay")
+  (source := "Berut (2012) / Jun (2014): pure CIC_0 E3 rational ln(2) bracket verification on four published mean erasure works from two experiments.")
+  (grade := special_case "4 published means, 2 Landauer experiments, CIC_0 replay")
   (axioms := [])
-  (not_verified := "General non-equilibrium finite-time protocols beyond the four published experimental records.")
+  (not_verified := "The raw trajectories behind the four published averages, and general non-equilibrium finite-time protocols.")
 
 headline_scope PhysProof.Validation.RawData.LvkKerrAreaCert.c2_lvk_kerr_area_e35_certificate
   (pillar := "gravity-holography")
@@ -1027,9 +1028,9 @@ headline_scope PhysProof.Validation.RawData.QpuShotCert.c5_qpu_dual_sdp_e35_cert
   (axioms := [])
   (not_verified := "Full multi-qubit correlated crosstalk process tomography beyond effective single-qubit Pauli channels.")
 
-headline_scope PhysProof.Validation.RawData.AlphaRecoilTabletopCert.alpha_recoil_tabletop_e4_certificate
+headline_scope PhysProof.Validation.RawData.AlphaRecoilTabletopCert.alpha_recoil_tabletop_certificate
   (pillar := "empirical-epistemic")
-  (source := "Morel (2020) / Parker (2018) / Fan (2023) / CODATA 2022: pure CIC_0 E4 exact rational 5.4-sigma Rb-87 vs Cs-133 fine-structure tension certificate.")
+  (source := "Morel (2020) / Parker (2018) / Fan (2023) / CODATA 2022: pure CIC_0 E3 exact rational 5.4-sigma Rb-87 vs Cs-133 tension certificate on published 1/alpha values.")
   (grade := special_case "Rb-87 vs Cs-133 vs Fan 2023 4-way alpha tension CIC_0")
   (axioms := [])
   (not_verified := "Unpublished experimental systematics or full QED 5-loop Feynman integral evaluation.")
@@ -1464,10 +1465,10 @@ headline_scope PhysProof.Awareness.bf_unrestrictedSRT_false
 
 headline_scope PhysProof.validation_omnibus_conj
   (pillar := "empirical-epistemic")
-  (source := "PhysProof Validation Omnibus: master conjunction verifying every TestablePrediction.isConsistent witness against locked experimental error bars.")
+  (source := "PhysProof Validation Omnibus: master conjunction of the isConsistent witness of every registered prediction against its recorded value and error bar.")
   (grade := special_case "finite conjunction of Omnibus empirical consistency checks")
   (axioms := [])
-  (not_verified := "Finite published-band interval checks in Omnibus.lean; does not prove underlying physical laws or unseen future measurements.")
+  (not_verified := "Finite interval checks in Omnibus.lean, without the values listed there as not measured; does not prove underlying physical laws or unseen future measurements.")
 
 headline_scope PhysProof.stacksFidelity_falsifies_label_means_scope
   (pillar := "empirical-epistemic")
@@ -1913,13 +1914,13 @@ assert_headline_scope_count 231
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`
 PhysProof.Constructive.yang_mills_continuum_limit_unconditional (toy_model): unused _G
 PhysProof.OS_reconstruction_unconditional (toy_model): unused _os
-PhysProof.Validation.RawData.CmsDimuonBMinusLCert.c3a_cms_dimuon_bg_free_e4_certificate (special_case): closed by `trivial`
-PhysProof.Validation.RawData.StorzSuperconductingBellCert.storz_superconducting_bell_e4_certificate (special_case): closed by `trivial`
-PhysProof.Validation.RawData.LandauerRawTrajectoryCert.landauer_raw_trajectory_e4_certificate (special_case): closed by `trivial`
+PhysProof.Validation.RawData.CmsDimuonBMinusLCert.c3a_cms_dimuon_bg_free_certificate (special_case): closed by `trivial`
+PhysProof.Validation.RawData.StorzSuperconductingBellCert.storz_superconducting_bell_certificate (special_case): closed by `trivial`
+PhysProof.Validation.RawData.LandauerRawTrajectoryCert.landauer_raw_trajectory_certificate (special_case): closed by `trivial`
 PhysProof.Validation.RawData.LvkKerrAreaCert.c2_lvk_kerr_area_e35_certificate (special_case): closed by `trivial`
 PhysProof.Validation.RawData.CosmologyLDLCert.c4_cosmology_ldlt_e35_certificate (special_case): closed by `trivial`
 PhysProof.Validation.RawData.QpuShotCert.c5_qpu_dual_sdp_e35_certificate (special_case): closed by `trivial`
-PhysProof.Validation.RawData.AlphaRecoilTabletopCert.alpha_recoil_tabletop_e4_certificate (special_case): closed by `trivial`
+PhysProof.Validation.RawData.AlphaRecoilTabletopCert.alpha_recoil_tabletop_certificate (special_case): closed by `trivial`
 PhysProof.TheoryCerts.Mvw2Pilot.cert_bundle_all_controls_pass (special_case): closed by `trivial`
 PhysProof.TheoryCerts.UvZPrimeLeptoquark.cert_bundle_all_controls_pass (special_case): closed by `trivial`
 PhysProof.multivariate_UAT_relu_mlp_certified (clauses): unused _hK_nontrivial

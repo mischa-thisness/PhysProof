@@ -2,7 +2,7 @@ import PhysProof.Validation.TestablePrediction
 import PhysProof.Validation.CosmologyGravity.GravitationalWaveTest
 import Mathlib.Util.AssertNoSorry
 
-/-! Lorentz Violation GRB Test — Lorentz-invariance violation (LIV) is a generic low-energy signature of quantum gravity. -/
+/-! Lorentz Violation GRB Test — Lorentz-invariance violation (LIV) is a generic low-energy signature of quantum gravity. The travel times in the lag examples are illustrative; the burst is much farther away. -/
 
 set_option linter.style.longLine false
 
@@ -61,17 +61,17 @@ def grb221009a_time_lag_bound : Measurement where
   dimension := Dimension.time_
 
 def eqg_lower_bound_linear : Measurement where
-  experimentName := "Linear QG energy scale lower bound E_QG (GRB 221009A)"
+  experimentName := "Linear QG energy scale lower bound E_QG,1 in 10^18 GeV, subluminal, 95% CL (GRB 221009A)"
   source := "LHAASO Collaboration, Phys. Rev. Lett. 133, 071501 (2024)"
   doi := "10.1103/PhysRevLett.133.071501"
   year := 2024
-  value := 12
+  value := 100
   uncertainty := 0
   uncertainty_nonneg := le_refl 0
   dimension := Dimension.energy
 
-theorem eqg_bound_at_planck_scale :
-    (eqg_lower_bound_linear.value : ℝ) ≥ 10 := by
+theorem eqg_bound_above_eight_planck_masses :
+    8 * (122 / 10 : ℝ) ≤ (eqg_lower_bound_linear.value : ℝ) := by
   norm_num [eqg_lower_bound_linear]
 
 theorem grb_photon_energies_positive :
@@ -83,7 +83,7 @@ theorem grb_photon_energies_positive :
 
 theorem liv_deviation_at_grb_bound_exact :
     1 - livDispersion ((grb221009a_photon_energy.value : ℝ) * 10 ^ 3)
-        ((eqg_lower_bound_linear.value : ℝ) * 10 ^ 18) = 13 / (12 * 10 ^ 15) := by
+        ((eqg_lower_bound_linear.value : ℝ) * 10 ^ 18) = 13 / 10 ^ 17 := by
   rw [livDispersion_deviation]
   norm_num [grb221009a_photon_energy, eqg_lower_bound_linear]
 
@@ -157,12 +157,12 @@ noncomputable def livTimeDelay (E E_QG L_over_c : ℝ) : ℝ :=
 
 theorem liv_grb221009a_velocity_deficit_matches_derived :
     1 - livDispersion ((grb221009a_photon_energy.value : ℝ) * 10 ^ 3)
-        ((eqg_lower_bound_linear.value : ℝ) * 10 ^ 18) = 13 / (12 * 10 ^ 15) ∧
+        ((eqg_lower_bound_linear.value : ℝ) * 10 ^ 18) = 13 / 10 ^ 17 ∧
     (∀ E_TeV E_QG_18 : ℝ,
       E_TeV ∈ grb221009a_photon_energy.interval →
       (eqg_lower_bound_linear.value : ℝ) ≤ E_QG_18 →
       1 - livDispersion (E_TeV * 10 ^ 3) (E_QG_18 * 10 ^ 18) ∈
-        Set.Icc (0 : ℝ) (5 / (4 * 10 ^ 15))) ∧
+        Set.Icc (0 : ℝ) (3 / (2 * 10 ^ 16))) ∧
     TestablePrediction.isConsistent (alpha := GRBPhotonEnergyTest) ∧
     TestablePrediction.isConsistent (alpha := EQGLowerBoundTest) := by
   refine ⟨liv_deviation_at_grb_bound_exact, ?_,
@@ -202,8 +202,8 @@ theorem liv_grb221009a_time_delay_matches_derived :
       mul_nonneg hdef.1 hL.1
     have hup : livTimeDelay (E_TeV * 10 ^ 3) (E_QG_18 * 10 ^ 18) L_over_c ≤ 1 := by
       calc livTimeDelay (E_TeV * 10 ^ 3) (E_QG_18 * 10 ^ 18) L_over_c
-        _ ≤ (5 / (4 * 10 ^ 15 : ℝ)) * (8 * 10 ^ 14) := mul_le_mul hdef.2 hL.2 hL.1 (by norm_num)
-        _ = 1 := by norm_num
+        _ ≤ (3 / (2 * 10 ^ 16 : ℝ)) * (8 * 10 ^ 14) := mul_le_mul hdef.2 hL.2 hL.1 (by norm_num)
+        _ ≤ 1 := by norm_num
     have hlo : ((0 : ℚ) : ℝ) - ((1 : ℚ) : ℝ) = -1 := by norm_num
     have hhi : ((0 : ℚ) : ℝ) + ((1 : ℚ) : ℝ) = 1 := by norm_num
     exact ⟨by linarith, by linarith⟩
@@ -214,12 +214,11 @@ noncomputable def lv_grb_w5_eqgLowerBoundFromLag (E delta_t L_over_c : ℝ) : �
 noncomputable def lv_grb_w5_highEnergyVelocityDeficit (E_TeV E_QG_18 : ℝ) : ℝ :=
   1 - livDispersion (E_TeV * 10 ^ 3) (E_QG_18 * 10 ^ 18)
 
-theorem lv_grb_w5_eqg_inversion_matches_derived :
+theorem lv_grb_w5_eqg_inversion_below_published_limit :
     lv_grb_w5_eqgLowerBoundFromLag
         ((grb221009a_photon_energy.value : ℝ) * 10 ^ 3)
         (grb221009a_time_lag_bound.uncertainty : ℝ) (10 ^ 15) = 13 * 10 ^ 18 ∧
-    (eqg_lower_bound_linear.value : ℝ) * 10 ^ 18 ∈
-      Set.Icc (11 * 10 ^ 18 : ℝ) (15 * 10 ^ 18) ∧
+    (15 * 10 ^ 18 : ℝ) < (eqg_lower_bound_linear.value : ℝ) * 10 ^ 18 ∧
     (∀ E_TeV ∈ grb221009a_photon_energy.interval,
       lv_grb_w5_eqgLowerBoundFromLag (E_TeV * 10 ^ 3)
         (grb221009a_time_lag_bound.uncertainty : ℝ) (10 ^ 15) ∈
@@ -244,12 +243,12 @@ theorem lv_grb_w5_eqg_inversion_matches_derived :
 theorem lv_grb_w5_high_energy_velocity_deficit_matches_derived :
     lv_grb_w5_highEnergyVelocityDeficit
         (grb221009a_photon_energy_high.value : ℝ)
-        (eqg_lower_bound_linear.value : ℝ) = 251 / (12 * 10 ^ 15) ∧
+        (eqg_lower_bound_linear.value : ℝ) = 251 / 10 ^ 17 ∧
     (∀ E_TeV E_QG_18 : ℝ,
       E_TeV ∈ grb221009a_photon_energy_high.interval →
       (eqg_lower_bound_linear.value : ℝ) ≤ E_QG_18 →
       lv_grb_w5_highEnergyVelocityDeficit E_TeV E_QG_18 ∈
-        Set.Icc (0 : ℝ) (87 / (4 * 10 ^ 15))) ∧
+        Set.Icc (0 : ℝ) (261 / 10 ^ 17)) ∧
     TestablePrediction.isConsistent (alpha := GRBPhotonEnergyHighTest) ∧
     TestablePrediction.isConsistent (alpha := EQGLowerBoundTest) := by
   refine ⟨?_, ?_, grbPhotonEnergyHighTest_consistent, eqgLowerBoundTest_consistent⟩
@@ -275,7 +274,7 @@ example : lv_grb_w5_eqgLowerBoundFromLag (13 * 10 ^ 3) 1 (10 ^ 15) = 13 * 10 ^ 1
 
 assert_pure_kernel liv_grb221009a_velocity_deficit_matches_derived
 assert_pure_kernel liv_grb221009a_time_delay_matches_derived
-assert_pure_kernel lv_grb_w5_eqg_inversion_matches_derived
+assert_pure_kernel lv_grb_w5_eqg_inversion_below_published_limit
 assert_pure_kernel lv_grb_w5_high_energy_velocity_deficit_matches_derived
 
 noncomputable def lv_grb_s988_differentialTimeDelay (E_hi E_lo E_QG L_over_c : ℝ) : ℝ :=
@@ -290,7 +289,7 @@ theorem lv_grb_s988_differential_channel_lag_matches_derived :
         (eqg_lower_bound_linear.value : ℝ) -
       lv_grb_w5_highEnergyVelocityDeficit
         (grb221009a_photon_energy.value : ℝ)
-        (eqg_lower_bound_linear.value : ℝ) = 119 / (6 * 10 ^ 15) ∧
+        (eqg_lower_bound_linear.value : ℝ) = 119 / (5 * 10 ^ 16) ∧
     (∀ E_lo ∈ grb221009a_photon_energy.interval,
       ∀ E_hi ∈ grb221009a_photon_energy_high.interval,
         lv_grb_w5_highEnergyVelocityDeficit E_lo (eqg_lower_bound_linear.value : ℝ) <
@@ -315,15 +314,15 @@ theorem lv_grb_s988_differential_channel_lag_matches_derived :
     push_cast at hlo hhi ⊢
     linarith [hlo.2, hhi.1]
 
-theorem lv_grb_s988_ten_planck_lhaaso_scale_comparison_matches_derived :
+theorem lv_grb_s988_tenfold_scale_comparison_matches_derived :
     (∀ E E_QG L_over_c : ℝ,
       livTimeDelay E (10 * E_QG) L_over_c = (1 / 10) * livTimeDelay E E_QG L_over_c) ∧
     lv_grb_w5_highEnergyVelocityDeficit
         (grb221009a_photon_energy.value : ℝ)
-        (10 * (eqg_lower_bound_linear.value : ℝ)) = 13 / (12 * 10 ^ 16) ∧
+        (10 * (eqg_lower_bound_linear.value : ℝ)) = 13 / 10 ^ 18 ∧
     lv_grb_w5_highEnergyVelocityDeficit
         (grb221009a_photon_energy_high.value : ℝ)
-        (10 * (eqg_lower_bound_linear.value : ℝ)) = 251 / (12 * 10 ^ 16) ∧
+        (10 * (eqg_lower_bound_linear.value : ℝ)) = 251 / 10 ^ 18 ∧
     (10 * (eqg_lower_bound_linear.value : ℝ)) ∈
       TestablePrediction.theoreticalBound (alpha := EQGLowerBoundTest) ∧
     (∀ E_TeV ∈ grb221009a_photon_energy_high.interval,
@@ -361,7 +360,7 @@ theorem lv_grb_s988_ten_planck_lhaaso_scale_comparison_matches_derived :
     constructor <;> nlinarith [hE.1, hE.2, hL.1, hL.2]
 
 assert_pure_kernel lv_grb_s988_differential_channel_lag_matches_derived
-assert_pure_kernel lv_grb_s988_ten_planck_lhaaso_scale_comparison_matches_derived
+assert_pure_kernel lv_grb_s988_tenfold_scale_comparison_matches_derived
 
 theorem lv_grb_s992_differential_delay_cocycle_and_energy_ratio_matches_derived :
     (∀ E₁ E₂ E₃ E_QG L_over_c : ℝ,
@@ -399,26 +398,26 @@ theorem lv_grb_s992_differential_delay_cocycle_and_energy_ratio_matches_derived 
     simp only [grb221009a_photon_energy_high, grb221009a_photon_energy]
     constructor <;> push_cast <;> norm_num
 
-theorem lv_grb_s992_eqg_lower_edge_worst_case_lag_matches_derived :
+theorem lv_grb_s992_eqg_lower_edge_short_baseline_lag_matches_derived :
     lv_grb_w5_highEnergyVelocityDeficit
         ((grb221009a_photon_energy.value : ℝ) + grb221009a_photon_energy.uncertainty)
         (eqg_lower_bound_linear.value : ℝ) =
-      5 / (4 * 10 ^ 15) ∧
+      3 / (2 * 10 ^ 16) ∧
     lv_grb_w5_highEnergyVelocityDeficit
         ((grb221009a_photon_energy_high.value : ℝ) + grb221009a_photon_energy_high.uncertainty)
         (eqg_lower_bound_linear.value : ℝ) =
-      87 / (4 * 10 ^ 15) ∧
+      261 / 10 ^ 17 ∧
     livTimeDelay ((grb221009a_photon_energy_high.value : ℝ) * 10 ^ 3)
         ((eqg_lower_bound_linear.value : ℝ) * 10 ^ 18)
-        (24 * 10 ^ 12) = 251 / 500 ∧
+        (2 * 10 ^ 14) = 251 / 500 ∧
     livTimeDelay ((grb221009a_photon_energy_high.value : ℝ) * 10 ^ 3)
         ((eqg_lower_bound_linear.value : ℝ) * 10 ^ 18)
-        (24 * 10 ^ 12) ∈ grb221009a_time_lag_bound.interval ∧
+        (2 * 10 ^ 14) ∈ grb221009a_time_lag_bound.interval ∧
     lv_grb_s988_differentialTimeDelay
         ((grb221009a_photon_energy_high.value : ℝ) * 10 ^ 3)
         ((grb221009a_photon_energy.value : ℝ) * 10 ^ 3)
         ((eqg_lower_bound_linear.value : ℝ) * 10 ^ 18)
-        (24 * 10 ^ 12) ∈ Set.Icc (47 / 100 : ℝ) (48 / 100) ∧
+        (2 * 10 ^ 14) ∈ Set.Icc (47 / 100 : ℝ) (48 / 100) ∧
     TestablePrediction.isConsistent (alpha := EQGLowerBoundTest) ∧
     TestablePrediction.isConsistent (alpha := GRBTimeLagBoundTest) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, eqgLowerBoundTest_consistent, grbTimeLagBoundTest_consistent⟩
@@ -449,7 +448,7 @@ theorem lv_grb_s992_eqg_lower_edge_worst_case_lag_matches_derived :
     constructor <;> push_cast <;> norm_num
 
 assert_pure_kernel lv_grb_s992_differential_delay_cocycle_and_energy_ratio_matches_derived
-assert_pure_kernel lv_grb_s992_eqg_lower_edge_worst_case_lag_matches_derived
+assert_pure_kernel lv_grb_s992_eqg_lower_edge_short_baseline_lag_matches_derived
 
 theorem lv_grb_s997_baseline_linearity_and_eqg_lower_corner_lag_matches_derived :
     (∀ E E_QG L₁ L₂ : ℝ,
@@ -462,15 +461,15 @@ theorem lv_grb_s997_baseline_linearity_and_eqg_lower_corner_lag_matches_derived 
     livTimeDelay
         (((grb221009a_photon_energy_high.value : ℝ) + grb221009a_photon_energy_high.uncertainty) * 10 ^ 3)
         ((eqg_lower_bound_linear.value : ℝ) * 10 ^ 18)
-        (24 * 10 ^ 12) = 261 / 500 ∧
+        (2 * 10 ^ 14) = 261 / 500 ∧
     livTimeDelay
         (((grb221009a_photon_energy_high.value : ℝ) + grb221009a_photon_energy_high.uncertainty) * 10 ^ 3)
         ((eqg_lower_bound_linear.value : ℝ) * 10 ^ 18)
-        (24 * 10 ^ 12) ∈ Set.Icc (521 / 1000 : ℝ) (523 / 1000) ∧
+        (2 * 10 ^ 14) ∈ Set.Icc (521 / 1000 : ℝ) (523 / 1000) ∧
     livTimeDelay
         (((grb221009a_photon_energy_high.value : ℝ) + grb221009a_photon_energy_high.uncertainty) * 10 ^ 3)
         ((eqg_lower_bound_linear.value : ℝ) * 10 ^ 18)
-        (24 * 10 ^ 12) ∈ grb221009a_time_lag_bound.interval ∧
+        (2 * 10 ^ 14) ∈ grb221009a_time_lag_bound.interval ∧
     TestablePrediction.isConsistent (alpha := EQGLowerBoundTest) ∧
     TestablePrediction.isConsistent (alpha := GRBTimeLagBoundTest) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, eqgLowerBoundTest_consistent, grbTimeLagBoundTest_consistent⟩
@@ -509,7 +508,7 @@ theorem lv_grb_s997_energy_uncertainty_band_differential_lag_matches_derived :
         lv_grb_s988_differentialTimeDelay
           (E₂ * 10 ^ 3) (E₁ * 10 ^ 3)
           ((eqg_lower_bound_linear.value : ℝ) * 10 ^ 18)
-          (24 * 10 ^ 12) ∈ Set.Icc (452 / 1000 : ℝ) (500 / 1000)) ∧
+          (2 * 10 ^ 14) ∈ Set.Icc (452 / 1000 : ℝ) (500 / 1000)) ∧
     TestablePrediction.isConsistent (alpha := GRBPhotonEnergyTest) ∧
     TestablePrediction.isConsistent (alpha := GRBPhotonEnergyHighTest) := by
   refine ⟨?_, ?_, ?_, grbPhotonEnergyTest_consistent, grbPhotonEnergyHighTest_consistent⟩
@@ -550,17 +549,17 @@ theorem lv_grb_s1001_dispersion_average_and_midpoint_energy_lag_matches_derived 
         ((((grb221009a_photon_energy.value : ℝ) +
           (grb221009a_photon_energy_high.value : ℝ)) / 2) * 10 ^ 3)
         ((eqg_lower_bound_linear.value : ℝ) * 10 ^ 18)
-        (24 * 10 ^ 12) = 33 / 125 ∧
+        (2 * 10 ^ 14) = 33 / 125 ∧
     livTimeDelay
         ((((grb221009a_photon_energy.value : ℝ) +
           (grb221009a_photon_energy_high.value : ℝ)) / 2) * 10 ^ 3)
         ((eqg_lower_bound_linear.value : ℝ) * 10 ^ 18)
-        (24 * 10 ^ 12) ∈ Set.Icc (263 / 1000 : ℝ) (265 / 1000) ∧
+        (2 * 10 ^ 14) ∈ Set.Icc (263 / 1000 : ℝ) (265 / 1000) ∧
     livTimeDelay
         ((((grb221009a_photon_energy.value : ℝ) +
           (grb221009a_photon_energy_high.value : ℝ)) / 2) * 10 ^ 3)
         ((eqg_lower_bound_linear.value : ℝ) * 10 ^ 18)
-        (24 * 10 ^ 12) ∈ grb221009a_time_lag_bound.interval ∧
+        (2 * 10 ^ 14) ∈ grb221009a_time_lag_bound.interval ∧
     TestablePrediction.isConsistent (alpha := GRBPhotonEnergyTest) ∧
     TestablePrediction.isConsistent (alpha := GRBPhotonEnergyHighTest) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_,
@@ -599,11 +598,11 @@ theorem lv_grb_s1001_lower_edge_photon_energy_deficits_and_lag_sum_matches_deriv
     lv_grb_w5_highEnergyVelocityDeficit
         ((grb221009a_photon_energy.value : ℝ) - grb221009a_photon_energy.uncertainty)
         (eqg_lower_bound_linear.value : ℝ) =
-      11 / (12 * 10 ^ 15) ∧
+      11 / 10 ^ 17 ∧
     lv_grb_w5_highEnergyVelocityDeficit
         ((grb221009a_photon_energy_high.value : ℝ) - grb221009a_photon_energy_high.uncertainty)
         (eqg_lower_bound_linear.value : ℝ) =
-      241 / (12 * 10 ^ 15) ∧
+      241 / 10 ^ 17 ∧
     lv_grb_w5_highEnergyVelocityDeficit
         ((grb221009a_photon_energy_high.value : ℝ) - grb221009a_photon_energy_high.uncertainty)
         (eqg_lower_bound_linear.value : ℝ) /
@@ -658,22 +657,22 @@ theorem lv_grb_s1005_convex_energy_interpolation_and_quarter_span_lag_matches_de
       (grb221009a_photon_energy_high.value : ℝ) = 264 ∧
     livTimeDelay ((grb221009a_photon_energy.value : ℝ) * 10 ^ 3)
         ((eqg_lower_bound_linear.value : ℝ) * 10 ^ 18)
-        (24 * 10 ^ 12) +
+        (2 * 10 ^ 14) +
       livTimeDelay ((grb221009a_photon_energy_high.value : ℝ) * 10 ^ 3)
         ((eqg_lower_bound_linear.value : ℝ) * 10 ^ 18)
-        (24 * 10 ^ 12) = 66 / 125 ∧
+        (2 * 10 ^ 14) = 66 / 125 ∧
     (livTimeDelay ((grb221009a_photon_energy.value : ℝ) * 10 ^ 3)
         ((eqg_lower_bound_linear.value : ℝ) * 10 ^ 18)
-        (24 * 10 ^ 12) +
+        (2 * 10 ^ 14) +
       livTimeDelay ((grb221009a_photon_energy_high.value : ℝ) * 10 ^ 3)
         ((eqg_lower_bound_linear.value : ℝ) * 10 ^ 18)
-        (24 * 10 ^ 12)) ∈ Set.Icc (527 / 1000 : ℝ) (529 / 1000) ∧
+        (2 * 10 ^ 14)) ∈ Set.Icc (527 / 1000 : ℝ) (529 / 1000) ∧
     (livTimeDelay ((grb221009a_photon_energy.value : ℝ) * 10 ^ 3)
         ((eqg_lower_bound_linear.value : ℝ) * 10 ^ 18)
-        (24 * 10 ^ 12) +
+        (2 * 10 ^ 14) +
       livTimeDelay ((grb221009a_photon_energy_high.value : ℝ) * 10 ^ 3)
         ((eqg_lower_bound_linear.value : ℝ) * 10 ^ 18)
-        (24 * 10 ^ 12)) ∈ grb221009a_time_lag_bound.interval ∧
+        (2 * 10 ^ 14)) ∈ grb221009a_time_lag_bound.interval ∧
     TestablePrediction.isConsistent (alpha := GRBPhotonEnergyTest) ∧
     TestablePrediction.isConsistent (alpha := GRBPhotonEnergyHighTest) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_,
@@ -704,21 +703,21 @@ theorem lv_grb_s1005_convex_energy_interpolation_and_quarter_span_lag_matches_de
                eqg_lower_bound_linear, grb221009a_time_lag_bound]
     constructor <;> push_cast <;> norm_num
 
-theorem lv_grb_s1005_eqg_upper_edge_suppression_and_combined_energy_interval_matches_derived :
+theorem lv_grb_s1005_eqg_doubled_scale_suppression_and_combined_energy_interval_matches_derived :
     (∀ E E_QG L_over_c : ℝ,
       livTimeDelay E (2 * E_QG) L_over_c = (1 / 2) * livTimeDelay E E_QG L_over_c) ∧
     livTimeDelay
         ((grb221009a_photon_energy_high.value : ℝ) * 10 ^ 3)
         (2 * (eqg_lower_bound_linear.value : ℝ) * 10 ^ 18)
-        (24 * 10 ^ 12) = 251 / 1000 ∧
+        (2 * 10 ^ 14) = 251 / 1000 ∧
     livTimeDelay
         ((grb221009a_photon_energy_high.value : ℝ) * 10 ^ 3)
         (2 * (eqg_lower_bound_linear.value : ℝ) * 10 ^ 18)
-        (24 * 10 ^ 12) ∈ Set.Icc (250 / 1000 : ℝ) (252 / 1000) ∧
+        (2 * 10 ^ 14) ∈ Set.Icc (250 / 1000 : ℝ) (252 / 1000) ∧
     livTimeDelay
         ((grb221009a_photon_energy_high.value : ℝ) * 10 ^ 3)
         (2 * (eqg_lower_bound_linear.value : ℝ) * 10 ^ 18)
-        (24 * 10 ^ 12) ∈ grb221009a_time_lag_bound.interval ∧
+        (2 * 10 ^ 14) ∈ grb221009a_time_lag_bound.interval ∧
     (∀ E₁ ∈ grb221009a_photon_energy.interval,
       ∀ E₂ ∈ grb221009a_photon_energy_high.interval,
         E₁ + E₂ ∈ Set.Icc (252 : ℝ) 276) ∧
@@ -752,7 +751,7 @@ theorem lv_grb_s1005_eqg_upper_edge_suppression_and_combined_energy_interval_mat
     constructor <;> linarith [hE₁.1, hE₁.2, hE₂.1, hE₂.2]
 
 assert_pure_kernel lv_grb_s1005_convex_energy_interpolation_and_quarter_span_lag_matches_derived
-assert_pure_kernel lv_grb_s1005_eqg_upper_edge_suppression_and_combined_energy_interval_matches_derived
+assert_pure_kernel lv_grb_s1005_eqg_doubled_scale_suppression_and_combined_energy_interval_matches_derived
 
 theorem lv_grb_s1009_five_eqg_scaling_matches_derived :
     (∀ E E_QG L_over_c : ℝ,
@@ -763,15 +762,15 @@ theorem lv_grb_s1009_five_eqg_scaling_matches_derived :
     livTimeDelay
         ((grb221009a_photon_energy_high.value : ℝ) * 10 ^ 3)
         (5 * (eqg_lower_bound_linear.value : ℝ) * 10 ^ 18)
-        (24 * 10 ^ 12) = 251 / 2500 ∧
+        (2 * 10 ^ 14) = 251 / 2500 ∧
     livTimeDelay
         ((grb221009a_photon_energy_high.value : ℝ) * 10 ^ 3)
         (5 * (eqg_lower_bound_linear.value : ℝ) * 10 ^ 18)
-        (24 * 10 ^ 12) ∈ Set.Icc (100 / 1000 : ℝ) (101 / 1000) ∧
+        (2 * 10 ^ 14) ∈ Set.Icc (100 / 1000 : ℝ) (101 / 1000) ∧
     livTimeDelay
         ((grb221009a_photon_energy_high.value : ℝ) * 10 ^ 3)
         (5 * (eqg_lower_bound_linear.value : ℝ) * 10 ^ 18)
-        (24 * 10 ^ 12) ∈ grb221009a_time_lag_bound.interval ∧
+        (2 * 10 ^ 14) ∈ grb221009a_time_lag_bound.interval ∧
     TestablePrediction.isConsistent (alpha := EQGLowerBoundTest) ∧
     TestablePrediction.isConsistent (alpha := GRBTimeLagBoundTest) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, eqgLowerBoundTest_consistent, grbTimeLagBoundTest_consistent⟩
@@ -810,12 +809,12 @@ theorem lv_grb_s1009_quartile_energy_matches_derived :
         ((383 / 2 : ℝ) * 10 ^ 3)
         ((145 / 2 : ℝ) * 10 ^ 3)
         ((eqg_lower_bound_linear.value : ℝ) * 10 ^ 18)
-        (24 * 10 ^ 12) = 119 / 500 ∧
+        (2 * 10 ^ 14) = 119 / 500 ∧
     lv_grb_s988_differentialTimeDelay
         ((383 / 2 : ℝ) * 10 ^ 3)
         ((145 / 2 : ℝ) * 10 ^ 3)
         ((eqg_lower_bound_linear.value : ℝ) * 10 ^ 18)
-        (24 * 10 ^ 12) ∈ Set.Icc (237 / 1000 : ℝ) (239 / 1000) ∧
+        (2 * 10 ^ 14) ∈ Set.Icc (237 / 1000 : ℝ) (239 / 1000) ∧
     (∀ E₁ ∈ grb221009a_photon_energy.interval,
       ∀ E₂ ∈ grb221009a_photon_energy_high.interval,
         (E₂ - E₁) / 2 ∈ Set.Icc (113 : ℝ) 125) ∧

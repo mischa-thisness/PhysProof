@@ -412,21 +412,6 @@ theorem not_universal_at_werner :
   have := h 1 0 (by simp)
   linarith [pole_lt_wernerUniversalFidelity_three]
 
-theorem equatorial_mem_sciarrino_interval {a b : ℂ} (ha : Complex.normSq a = 1 / 2)
-    (hb : Complex.normSq b = 1 / 2) :
-    cloneFidelity a b ∈ sciarrino_1to3_phase_covariant_cloning.interval := by
-  rw [cloneFidelity_equatorial ha hb]
-  simp only [Measurement.interval, sciarrino_1to3_phase_covariant_cloning, Set.mem_Icc]
-  constructor <;> push_cast <;> norm_num
-
-theorem equatorial_mem_sciarrino_band {a b : ℂ} (ha : Complex.normSq a = 1 / 2)
-    (hb : Complex.normSq b = 1 / 2) :
-    cloneFidelity a b ∈
-      TestablePrediction.theoreticalBound (alpha := SciarrinoPhaseCovariantTest) := by
-  rw [cloneFidelity_equatorial ha hb]
-  change (5 / 6 : ℝ) ∈ Set.Icc (7 / 9) (86 / 100)
-  constructor <;> norm_num
-
 theorem phase_covariant_1to3_achievability_matches_derived :
     (∀ a b a' b' : ℂ, (∑ p : Fin 2, ∑ q : Fin 2, ∑ r : Fin 2,
       (starRingEnd ℂ) (pcOutput a b p q r) * pcOutput a' b' p q r) =
@@ -435,20 +420,16 @@ theorem phase_covariant_1to3_achievability_matches_derived :
       qform (marginal1 a b) a b = ((phaseCovariantFidelityOdd 3 : ℚ) : ℂ) ∧
       qform (marginal2 a b) a b = ((phaseCovariantFidelityOdd 3 : ℚ) : ℂ) ∧
       qform (marginal3 a b) a b = ((phaseCovariantFidelityOdd 3 : ℚ) : ℂ)) ∧
-    ((phaseCovariantFidelityOdd 3 : ℚ) : ℝ) ∈ sciarrino_1to3_phase_covariant_cloning.interval ∧
     (1 / (4 * Real.pi)) * ∫ φ in (0 : ℝ)..(2 * Real.pi), ∫ θ in (0 : ℝ)..Real.pi,
       cloneFidelity (blochA θ) (blochB θ φ) * Real.sin θ =
       ((wernerUniversalFidelity 3 : ℚ) : ℝ) ∧
     cloneFidelity 1 0 < ((wernerUniversalFidelity 3 : ℚ) : ℝ) := by
-  refine ⟨pcOutput_inner, fun a b ha hb => ?_, ?_,
-    blochAverage_eq_wernerUniversalFidelity_three, pole_lt_wernerUniversalFidelity_three⟩
+  refine ⟨pcOutput_inner, fun a b ha hb => ?_, blochAverage_eq_wernerUniversalFidelity_three,
+    pole_lt_wernerUniversalFidelity_three⟩
   · obtain ⟨h1, h2, h3⟩ := clones_equatorial_fidelity ha hb
     rw [phaseCovariantFidelityOdd_three]
     push_cast
     exact ⟨h1, h2, h3⟩
-  · rw [phaseCovariantFidelityOdd_three]
-    simp only [Measurement.interval, sciarrino_1to3_phase_covariant_cloning, Set.mem_Icc]
-    constructor <;> push_cast <;> norm_num
 
 example : cloneFidelity ((1 + Complex.I) / 2) ((1 - Complex.I) / 2) = 5 / 6 := by
   apply cloneFidelity_equatorial
@@ -513,8 +494,6 @@ assert_pure_kernel equatorial_eq_phaseCovariantFidelityOdd
 assert_pure_kernel blochAverage_eq_wernerUniversalFidelity_three
 assert_pure_kernel pole_lt_wernerUniversalFidelity_three
 assert_pure_kernel not_universal_at_werner
-assert_pure_kernel equatorial_mem_sciarrino_interval
-assert_pure_kernel equatorial_mem_sciarrino_band
 assert_pure_kernel phase_covariant_1to3_achievability_matches_derived
 
 end PhysProof.Quantum.PhaseCovariantCloning

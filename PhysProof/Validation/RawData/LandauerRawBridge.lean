@@ -6,7 +6,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import PhysProof.Util.AssertPureKernel
 
-/-! Landauer Raw-Data Continuum Bridge — Couples pure-CIC_0 Bérut (2012) and Jun (2014) E4 trajectory certificates to continuum Reeb-Wolf `LandauerErasure` bounds. -/
+/-! Landauer Continuum Bridge — Couples the pure-CIC_0 E3 check of published Bérut (2012) and Jun (2014) averages to continuum Reeb-Wolf `LandauerErasure` bounds. -/
 
 namespace PhysProof.Validation.RawData.LandauerRawBridge
 
@@ -46,13 +46,13 @@ theorem berut_and_jun_asymptotic_clear_continuum_fairCoin_floor :
   push_cast at hlo hhi ⊢
   refine ⟨by linarith, by linarith, by linarith⟩
 
-theorem landauer_e4_cert_coupled_to_reeb_wolf_erasure
+theorem landauer_cert_coupled_to_reeb_wolf_erasure
     {B : Type*} [Fintype B] [Nonempty B]
     (β : ℝ) (hβ : 0 < β) (E : B → ℝ)
     (U : (Bool × B) ≃ (Bool × B))
     (ε : ℝ) (hε : ε ≤ 1 / 2)
     (herr : erasureError U fairCoin (gibbs β E) ≤ ε) :
-    landauerEmpiricalTierCode = 4 ∧
+    landauerEmpiricalTierCode = 3 ∧
     berut2012SummaryProvenance.zeroBundledRawData = true ∧
     isSha256Hex berut2012SummaryProvenance.sha256 = true ∧
     (H fairCoin - Real.binEntropy ε) / β ≤ bathHeat E U fairCoin (gibbs β E) ∧
@@ -63,6 +63,6 @@ theorem landauer_e4_cert_coupled_to_reeb_wolf_erasure
 
 assert_pure_kernel ln2_cert_brackets_fairCoin_entropy
 assert_pure_kernel berut_and_jun_asymptotic_clear_continuum_fairCoin_floor
-assert_pure_kernel landauer_e4_cert_coupled_to_reeb_wolf_erasure
+assert_pure_kernel landauer_cert_coupled_to_reeb_wolf_erasure
 
 end PhysProof.Validation.RawData.LandauerRawBridge

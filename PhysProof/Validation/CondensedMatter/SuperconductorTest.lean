@@ -7,11 +7,11 @@ import PhysProof.Physics.CondensedMatter.BCSGapRatio
 set_option linter.style.longLine false
 namespace PhysProof
 
-def bcs_gap_ratio : Measurement where
-  experimentName := "BCS gap ratio 2Delta/kT_c (conventional)"
-  source := "Townsend & Sutton, Phys. Rev. 128, 591 (1962)"
-  doi := "10.1103/PhysRev.128.591"
-  year := 1962
+def bcs_gap_ratio : TheoryValue where
+  quantityName := "Weak-coupling BCS gap ratio 2 Delta / (k T_c)"
+  source := "Bardeen, Cooper & Schrieffer, Phys. Rev. 108, 1175 (1957)"
+  doi := "10.1103/PhysRev.108.1175"
+  year := 1957
   value := 353 / 100
   uncertainty := 2 / 100
   uncertainty_nonneg := by norm_num
@@ -48,8 +48,9 @@ def ybco_critical_temp : Measurement where
   dimension := Dimension.dimensionless
 
 theorem bcs_gap_ratio_consistent :
-    bcs_gap_ratio.consistentWith (Set.Icc (350/100 : ℝ) (356/100)) := by
-  apply Measurement.consistentWith_Icc
+    bcs_gap_ratio.interval ⊆ Set.Icc (350/100 : ℝ) (356/100) := by
+  rw [TheoryValue.interval_subset_Icc_iff]
+  constructor
   · simp [bcs_gap_ratio]; norm_num
   · simp [bcs_gap_ratio]; norm_num
 
@@ -69,10 +70,10 @@ theorem bcs_gap_ratio_matches_derived :
     rw [Set.mem_Icc] at h ⊢
     exact ⟨by linarith [h.1], by linarith [h.2]⟩
 
-theorem bcs_gap_ratio_prediction_mem_measurement :
+theorem bcs_gap_ratio_prediction_mem_recorded_band :
     bcsGapRatio ∈ bcs_gap_ratio.interval := by
   have h := bcsGapRatio_mem_precise_band
-  norm_num [Measurement.interval, bcs_gap_ratio, Set.mem_Icc] at *
+  norm_num [TheoryValue.interval, bcs_gap_ratio, Set.mem_Icc] at *
   constructor <;> linarith [h.1, h.2]
 
 theorem bcs_gap_ratio_prediction_error :
@@ -86,10 +87,10 @@ theorem bcs_gap_ratio_shifted_prediction_rejected :
     bcsGapRatio + (1 / 10 : ℝ) ∉ bcs_gap_ratio.interval := by
   intro h
   have hlo := bcsGapRatio_mem_precise_band.1
-  norm_num [Measurement.interval, bcs_gap_ratio, Set.mem_Icc] at h
+  norm_num [TheoryValue.interval, bcs_gap_ratio, Set.mem_Icc] at h
   linarith [h.2]
 
-assert_pure_kernel bcs_gap_ratio_prediction_mem_measurement
+assert_pure_kernel bcs_gap_ratio_prediction_mem_recorded_band
 assert_pure_kernel bcs_gap_ratio_prediction_error
 assert_pure_kernel bcs_gap_ratio_shifted_prediction_rejected
 
@@ -133,16 +134,10 @@ theorem high_tc_low_tc_disjoint : nb_critical_temp.disjointFrom ybco_critical_te
   Measurement.disjointFrom_of_upper_lt_lower nb_critical_temp ybco_critical_temp
     (by simp [nb_critical_temp, ybco_critical_temp]; norm_num)
 
-inductive BCSGapRatioTest : Type
-
-noncomputable instance : TestablePrediction BCSGapRatioTest where
-  theoreticalBound := Set.Icc (350/100 : ℝ) (356/100)
-  measurement := bcs_gap_ratio
-
-theorem bcsGapRatioTest_consistent :
-    TestablePrediction.isConsistent (alpha := BCSGapRatioTest) := by
-  change bcs_gap_ratio.consistentWith (Set.Icc (350/100 : ℝ) (356/100))
-  apply Measurement.consistentWith_Icc
+theorem bcs_gap_ratio_band :
+    bcs_gap_ratio.interval ⊆ Set.Icc (350/100 : ℝ) (356/100) := by
+  rw [TheoryValue.interval_subset_Icc_iff]
+  constructor
   · simp [bcs_gap_ratio]; norm_num
   · simp [bcs_gap_ratio]; norm_num
 
@@ -177,7 +172,7 @@ theorem ybcoCriticalTempTest_consistent :
   ybco_critical_temp_consistent
 
 theorem superconductor_long_chain_bcs_vs_cuprate :
-    bcs_gap_ratio.consistentWith (Set.Icc (350/100 : ℝ) (356/100)) ∧
+    bcs_gap_ratio.interval ⊆ Set.Icc (350/100 : ℝ) (356/100) ∧
     nb_critical_temp.consistentWith (Set.Icc (9 : ℝ) 10) ∧
     (ybco_critical_temp.value : ℝ) -
       (ybco_critical_temp.uncertainty : ℝ) > 77 ∧
@@ -197,12 +192,12 @@ theorem sc_val_bcs_precise_enclosure_matches_derived :
     bcsGapRatio ∈ bcs_gap_ratio.interval ∧
     |bcsGapRatio - (bcs_gap_ratio.value : ℝ)| ≤ (1 / 100 : ℝ) ∧
     bcsGapRatio + (1 / 10 : ℝ) ∉ bcs_gap_ratio.interval ∧
-    TestablePrediction.isConsistent (alpha := BCSGapRatioTest) :=
+    bcs_gap_ratio.interval ⊆ Set.Icc (350/100 : ℝ) (356/100) :=
   ⟨bcsGapRatio_mem_precise_band,
-   bcs_gap_ratio_prediction_mem_measurement,
+   bcs_gap_ratio_prediction_mem_recorded_band,
    bcs_gap_ratio_prediction_error,
    bcs_gap_ratio_shifted_prediction_rejected,
-   bcsGapRatioTest_consistent⟩
+   bcs_gap_ratio_band⟩
 
 theorem sc_val_nb_ybco_gap_scale_matches_derived :
     (∀ Tc ∈ nb_critical_temp.interval,
@@ -245,13 +240,13 @@ theorem sc_w7_bcs_single_gap_and_euler_identity_matches_derived :
     sc_w7_bcsSingleGapRatio ∈ Set.Icc (176 / 100 : ℝ) (177 / 100) ∧
     (∀ Tc ∈ nb_critical_temp.interval,
       sc_w7_bcsSingleGap_K Tc ∈ Set.Icc (162 / 10 : ℝ) (165 / 10)) ∧
-    bcsGapRatio ∈ TestablePrediction.theoreticalBound (alpha := BCSGapRatioTest) ∧
-    TestablePrediction.isConsistent (alpha := BCSGapRatioTest) ∧
+    bcsGapRatio ∈ Set.Icc (350/100 : ℝ) (356/100) ∧
+    bcs_gap_ratio.interval ⊆ Set.Icc (350/100 : ℝ) (356/100) ∧
     TestablePrediction.isConsistent (alpha := NbCriticalTempTest) := by
   have hmul := bcsGapRatio_mul_exp_eulerMascheroni
   have hbcs := bcsGapRatio_mem_precise_band
   rw [Set.mem_Icc] at hbcs
-  refine ⟨?_, ?_, ?_, ?_, ?_, bcsGapRatioTest_consistent, nbCriticalTempTest_consistent⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, bcs_gap_ratio_band, nbCriticalTempTest_consistent⟩
   · unfold sc_w7_bcsSingleGapRatio
     linarith [hmul]
   · intro Tc
@@ -265,8 +260,7 @@ theorem sc_w7_bcs_single_gap_and_euler_identity_matches_derived :
       sc_w7_bcsSingleGapRatio, Set.mem_Icc] at hTc ⊢
     push_cast at hTc
     constructor <;> nlinarith [hbcs.1, hbcs.2, hTc.1, hTc.2]
-  · change bcsGapRatio ∈ Set.Icc (350 / 100 : ℝ) (356 / 100)
-    rw [Set.mem_Icc]
+  · rw [Set.mem_Icc]
     constructor <;> linarith [hbcs.1, hbcs.2]
 
 theorem sc_w7_london_stiffness_and_ybco_scale_matches_derived :
@@ -337,7 +331,7 @@ theorem sc_w12_bcs_gap_inversion_and_tc_ratio_matches_derived :
     sc_val_bcsDoubleGap_K (ybco_critical_temp.value : ℝ) /
       sc_val_bcsDoubleGap_K (nb_critical_temp.value : ℝ) = sc_w12_ybcoOverNbTcRatio ∧
     sc_w12_ybcoOverNbTcRatio ∈ Set.Icc (994 / 100 : ℝ) (995 / 100) ∧
-    TestablePrediction.isConsistent (alpha := BCSGapRatioTest) ∧
+    bcs_gap_ratio.interval ⊆ Set.Icc (350/100 : ℝ) (356/100) ∧
     TestablePrediction.isConsistent (alpha := NbCriticalTempTest) := by
   have hbcs := bcsGapRatio_mem_precise_band
   rw [Set.mem_Icc] at hbcs
@@ -348,7 +342,7 @@ theorem sc_w12_bcs_gap_inversion_and_tc_ratio_matches_derived :
     constructor
     · rw [le_div_iff₀ hbcs_pos]; linarith [hbcs.2]
     · rw [div_le_iff₀ hbcs_pos]; linarith [hbcs.1]
-  refine ⟨?_, hinferred, ?_, ?_, ?_, bcsGapRatioTest_consistent, nbCriticalTempTest_consistent⟩
+  refine ⟨?_, hinferred, ?_, ?_, ?_, bcs_gap_ratio_band, nbCriticalTempTest_consistent⟩
   · intro Tc
     unfold sc_w12_bcsInferredTc_K sc_val_bcsDoubleGap_K
     exact mul_div_cancel_left₀ Tc (ne_of_gt hbcs_pos)
@@ -415,14 +409,14 @@ theorem sc_w16_bcs_condensation_scale_and_nb_ybco_ratio_matches_derived :
       sc_w16_bcsCondensationScale_K2 (nb_critical_temp.value : ℝ) =
       sc_w12_ybcoOverNbTcRatio ^ 2 ∧
     sc_w12_ybcoOverNbTcRatio ^ 2 ∈ Set.Icc (989 / 10 : ℝ) (990 / 10) ∧
-    TestablePrediction.isConsistent (alpha := BCSGapRatioTest) ∧
+    bcs_gap_ratio.interval ⊆ Set.Icc (350/100 : ℝ) (356/100) ∧
     TestablePrediction.isConsistent (alpha := NbCriticalTempTest) ∧
     TestablePrediction.isConsistent (alpha := YBCOCriticalTempTest) := by
   have hbcs := bcsGapRatio_mem_precise_band
   rw [Set.mem_Icc] at hbcs
   have hbcs_ne : bcsGapRatio ≠ 0 := by linarith [hbcs.1]
   refine ⟨?_, ?_, ?_, ?_, ?_,
-    bcsGapRatioTest_consistent, nbCriticalTempTest_consistent, ybcoCriticalTempTest_consistent⟩
+    bcs_gap_ratio_band, nbCriticalTempTest_consistent, ybcoCriticalTempTest_consistent⟩
   · intro Tc
     unfold sc_w16_bcsCondensationScale_K2 sc_w7_bcsSingleGap_K
       sc_w7_bcsSingleGapRatio sc_val_bcsDoubleGap_K
@@ -455,7 +449,7 @@ theorem sc_w16_london_stiffness_scaling_and_bcs_residual_matches_derived :
     |bcsGapRatio - (bcs_gap_ratio.value : ℝ)| ≤ 1 / 100 ∧
     |bcsGapRatio - (bcs_gap_ratio.value : ℝ)| ≤ (bcs_gap_ratio.uncertainty : ℝ) / 2 ∧
     TestablePrediction.isConsistent (alpha := LondonPenetrationAlTest) ∧
-    TestablePrediction.isConsistent (alpha := BCSGapRatioTest) := by
+    bcs_gap_ratio.interval ⊆ Set.Icc (350/100 : ℝ) (356/100) := by
   have hbcs := bcsGapRatio_mem_precise_band
   rw [Set.mem_Icc] at hbcs
   have hrel : ∀ lam1 lam2 : ℝ, lam1 ≠ 0 → lam2 ≠ 0 →
@@ -464,7 +458,7 @@ theorem sc_w16_london_stiffness_scaling_and_bcs_residual_matches_derived :
     unfold sc_w16_londonStiffnessRatio sc_w7_londonInverseSq_nm2
     field_simp [h1, h2]
   refine ⟨hrel, ?_, ?_, bcs_gap_ratio_prediction_error, ?_,
-    londonPenetrationAlTest_consistent, bcsGapRatioTest_consistent⟩
+    londonPenetrationAlTest_consistent, bcs_gap_ratio_band⟩
   · unfold sc_w16_londonStiffnessRatio sc_w7_londonInverseSq_nm2
     simp [london_penetration_al]; norm_num
   · intro lam hlam
@@ -498,14 +492,14 @@ theorem sc_w20_bcs_single_gap_inversion_and_nb_condensation_sweeps_matches_deriv
     (ybco_critical_temp.value : ℝ) - (nb_critical_temp.value : ℝ) = 331 / 4 ∧
     sc_w12_nitrogenMargin_K (nb_critical_temp.value : ℝ) = -271 / 4 ∧
     sc_w12_nitrogenMargin_K (ybco_critical_temp.value : ℝ) = 15 ∧
-    TestablePrediction.isConsistent (alpha := BCSGapRatioTest) ∧
+    bcs_gap_ratio.interval ⊆ Set.Icc (350/100 : ℝ) (356/100) ∧
     TestablePrediction.isConsistent (alpha := NbCriticalTempTest) ∧
     TestablePrediction.isConsistent (alpha := YBCOCriticalTempTest) := by
   have hbcs := bcsGapRatio_mem_precise_band
   rw [Set.mem_Icc] at hbcs
   have hbcs_ne : bcsGapRatio ≠ 0 := by linarith [hbcs.1]
   refine ⟨?_, ?_, ?_, ?_, ?_,
-    bcsGapRatioTest_consistent, nbCriticalTempTest_consistent, ybcoCriticalTempTest_consistent⟩
+    bcs_gap_ratio_band, nbCriticalTempTest_consistent, ybcoCriticalTempTest_consistent⟩
   · intro Tc
     unfold sc_w20_bcsInferredTcFromSingleGap_K sc_w7_bcsSingleGap_K
       sc_w7_bcsSingleGapRatio sc_w12_bcsInferredTc_K
@@ -536,9 +530,9 @@ theorem sc_w20_london_screening_attenuation_and_bcs_exp_gamma_product_matches_de
       sc_val_bcsDoubleGap_K Tc * Real.exp Real.eulerMascheroniConstant = 2 * Real.pi * Tc ∧
       sc_w7_bcsSingleGap_K Tc * Real.exp Real.eulerMascheroniConstant = Real.pi * Tc) ∧
     TestablePrediction.isConsistent (alpha := LondonPenetrationAlTest) ∧
-    TestablePrediction.isConsistent (alpha := BCSGapRatioTest) := by
+    bcs_gap_ratio.interval ⊆ Set.Icc (350/100 : ℝ) (356/100) := by
   have hmul := bcsGapRatio_mul_exp_eulerMascheroni
-  refine ⟨?_, ?_, ?_, londonPenetrationAlTest_consistent, bcsGapRatioTest_consistent⟩
+  refine ⟨?_, ?_, ?_, londonPenetrationAlTest_consistent, bcs_gap_ratio_band⟩
   · intro x_nm lam_nm
     unfold sc_w20_londonSurfaceScreeningRatio sc_w7_londonInverseSq_nm2
     ring
@@ -607,8 +601,8 @@ theorem sc_w24_london_stiffness_reciprocity_and_al_half_depth_matches_derived :
     (sc_w7_londonInverseSq_nm2 45 - sc_w7_londonInverseSq_nm2 55) /
       sc_w7_londonInverseSq_nm2 50 = 4000 / 9801 ∧
     TestablePrediction.isConsistent (alpha := LondonPenetrationAlTest) ∧
-    TestablePrediction.isConsistent (alpha := BCSGapRatioTest) := by
-  refine ⟨?_, ?_, ?_, ?_, londonPenetrationAlTest_consistent, bcsGapRatioTest_consistent⟩
+    bcs_gap_ratio.interval ⊆ Set.Icc (350/100 : ℝ) (356/100) := by
+  refine ⟨?_, ?_, ?_, ?_, londonPenetrationAlTest_consistent, bcs_gap_ratio_band⟩
   · intro lam1 lam2 h1 h2
     unfold sc_w16_londonStiffnessRatio sc_w7_londonInverseSq_nm2
     field_simp [h1, h2]
@@ -644,14 +638,14 @@ theorem sc_w28_bcs_gap_difference_linearity_and_ybco_nb_gap_separation_matches_d
       Set.Icc (291 : ℝ) 293 ∧
     (nb_critical_temp.uncertainty : ℝ) / (nb_critical_temp.value : ℝ) = 2 / 925 ∧
     (ybco_critical_temp.uncertainty : ℝ) / (ybco_critical_temp.value : ℝ) = 1 / 92 ∧
-    TestablePrediction.isConsistent (alpha := BCSGapRatioTest) ∧
+    bcs_gap_ratio.interval ⊆ Set.Icc (350/100 : ℝ) (356/100) ∧
     TestablePrediction.isConsistent (alpha := NbCriticalTempTest) ∧
     TestablePrediction.isConsistent (alpha := YBCOCriticalTempTest) := by
   have hbcs := bcsGapRatio_mem_precise_band
   rw [Set.mem_Icc] at hbcs
   have hbcs_ne : bcsGapRatio ≠ 0 := by linarith [hbcs.1]
   refine ⟨?_, ?_, ?_, ?_,
-    bcsGapRatioTest_consistent, nbCriticalTempTest_consistent, ybcoCriticalTempTest_consistent⟩
+    bcs_gap_ratio_band, nbCriticalTempTest_consistent, ybcoCriticalTempTest_consistent⟩
   · intro T1 T2
     unfold sc_w28_bcsGapDifference_K sc_val_bcsDoubleGap_K sc_w12_bcsInferredTc_K
     refine ⟨by ring, ?_⟩
@@ -671,8 +665,8 @@ theorem sc_w28_london_stiffness_convexity_bias_and_bcs_relative_uncertainty_matc
       sc_w28_londonMeanEndpointStiffness_nm2 ∧
     (bcs_gap_ratio.uncertainty : ℝ) / (bcs_gap_ratio.value : ℝ) = 2 / 353 ∧
     TestablePrediction.isConsistent (alpha := LondonPenetrationAlTest) ∧
-    TestablePrediction.isConsistent (alpha := BCSGapRatioTest) := by
-  refine ⟨?_, ?_, ?_, ?_, londonPenetrationAlTest_consistent, bcsGapRatioTest_consistent⟩
+    bcs_gap_ratio.interval ⊆ Set.Icc (350/100 : ℝ) (356/100) := by
+  refine ⟨?_, ?_, ?_, ?_, londonPenetrationAlTest_consistent, bcs_gap_ratio_band⟩
   · unfold sc_w28_londonMeanEndpointStiffness_nm2 sc_w7_londonInverseSq_nm2; norm_num
   · unfold sc_w28_londonMeanEndpointStiffness_nm2 sc_w7_londonInverseSq_nm2
     simp [london_penetration_al]; norm_num
@@ -689,14 +683,14 @@ theorem sc_w32_single_gap_diff_matches_derived :
     sc_w7_bcsSingleGap_K (ybco_critical_temp.value : ℝ) -
       sc_w7_bcsSingleGap_K (nb_critical_temp.value : ℝ) ∈
       Set.Icc (145 : ℝ) 147 ∧
-    TestablePrediction.isConsistent (alpha := BCSGapRatioTest) ∧
+    bcs_gap_ratio.interval ⊆ Set.Icc (350/100 : ℝ) (356/100) ∧
     TestablePrediction.isConsistent (alpha := NbCriticalTempTest) ∧
     TestablePrediction.isConsistent (alpha := YBCOCriticalTempTest) := by
   have hbcs := bcsGapRatio_mem_precise_band
   rw [Set.mem_Icc] at hbcs
   have hbcs_ne : bcsGapRatio ≠ 0 := by linarith [hbcs.1]
   refine ⟨?_, ?_,
-    bcsGapRatioTest_consistent, nbCriticalTempTest_consistent, ybcoCriticalTempTest_consistent⟩
+    bcs_gap_ratio_band, nbCriticalTempTest_consistent, ybcoCriticalTempTest_consistent⟩
   · intro T1 T2
     unfold sc_w20_bcsInferredTcFromSingleGap_K sc_w7_bcsSingleGap_K
       sc_w7_bcsSingleGapRatio sc_w28_bcsGapDifference_K sc_val_bcsDoubleGap_K
@@ -715,8 +709,8 @@ theorem sc_w32_london_convexity_matches_derived :
       sc_w7_londonInverseSq_nm2 (london_penetration_al.value : ℝ) = 299 / 9801 ∧
     (299 / 9801 : ℝ) ∈ Set.Icc (305 / 10000 : ℝ) (306 / 10000) ∧
     TestablePrediction.isConsistent (alpha := LondonPenetrationAlTest) ∧
-    TestablePrediction.isConsistent (alpha := BCSGapRatioTest) := by
-  refine ⟨?_, ?_, ?_, londonPenetrationAlTest_consistent, bcsGapRatioTest_consistent⟩
+    bcs_gap_ratio.interval ⊆ Set.Icc (350/100 : ℝ) (356/100) := by
+  refine ⟨?_, ?_, ?_, londonPenetrationAlTest_consistent, bcs_gap_ratio_band⟩
   · unfold sc_w28_londonMeanEndpointStiffness_nm2 sc_w7_londonInverseSq_nm2
     simp [london_penetration_al]; norm_num
   · unfold sc_w28_londonMeanEndpointStiffness_nm2 sc_w7_londonInverseSq_nm2

@@ -1591,7 +1591,6 @@ import PhysProof.Validation.CondensedMatter.JosephsonTest
 import PhysProof.Validation.CondensedMatter.SuperconductorTest
 import PhysProof.Validation.CondensedMatter.ThermalPartitionBridge
 import PhysProof.Validation.Consistency
-import PhysProof.Validation.CosmologyComplexityEmpiricalLadderTest
 import PhysProof.Validation.CosmologyGravity.BBNDeuteriumTest
 import PhysProof.Validation.CosmologyGravity.BlackHoleShadowTest
 import PhysProof.Validation.CosmologyGravity.BlackHoleTest
@@ -1694,7 +1693,6 @@ import PhysProof.Validation.QuantumGravity.ImmirziBarberoTest
 import PhysProof.Validation.QuantumGravity.LoopQuantumCosmologyBounceTest
 import PhysProof.Validation.QuantumGravity.LorentzViolationGRBTest
 import PhysProof.Validation.QuantumGravity.MeissnerImmirziRoot
-import PhysProof.Validation.QuantumGravity.MyrheimMeyerHighDimTest
 import PhysProof.Validation.QuantumGravity.MyrheimMeyerTest
 import PhysProof.Validation.QuantumGravity.SpinNetworkTest
 import PhysProof.Validation.QuantumInfo.AharonovBohmInterferenceBridge
@@ -1728,7 +1726,6 @@ import PhysProof.Validation.QuantumInfo.SorkinThreeSlitTest
 import PhysProof.Validation.QuantumInfo.SuperDenseCodingTest
 import PhysProof.Validation.QuantumInfo.SuperdenseCapacityTest
 import PhysProof.Validation.QuantumInfo.TeleportationTest
-import PhysProof.Validation.QuantumInfoEmpiricalLadderTest
 import PhysProof.Validation.QuantumInfoParityGate
 import PhysProof.Validation.QuantumSpeedLimitDatumTest
 import PhysProof.Validation.QuantumSpeedLimitTest
