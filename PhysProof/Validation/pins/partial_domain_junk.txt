@@ -685,6 +685,9 @@ PhysProof.FreeScalarSignDefect.L2_quot_tendsto: inv
 PhysProof.FreeScalarTubeApproximationError.eventually_bestError_pos_of_weighted_budget: div
 PhysProof.FreeScalarTubeBoundaryGluing.norm_lower_le: Real.sqrt
 PhysProof.FreeScalarTubeBoundaryGluing.slice_radius: Real.sqrt
+PhysProof.FreeSchwinger.exists_gap_bound: inv
+PhysProof.FreeSchwinger.exists_order_bound: inv
+PhysProof.FreeSchwinger.le_singular: inv
 PhysProof.GUTEmbeddingKernelBoundary.mismatch_SU5_matrix: inv
 PhysProof.GaussianTimeLocalization.kernel_apply: inv
 PhysProof.GraphModel.den_inst: Nat.sub
@@ -1438,6 +1441,12 @@ PhysProof.MagicStateDistillation.tendsto_epsOut_div_leadingOrder: div
 PhysProof.MassShellLorentz.jacobianMatrix_det: div
 PhysProof.MassShellLorentz.jacobian_det: div
 PhysProof.MassShellSpectrum.invariantMass_lower_bound: Real.sqrt
+PhysProof.MassiveGreen.integral_inv_sq_mul_exp: div, inv
+PhysProof.MassiveGreen.integral_mixed_scale: div
+PhysProof.MassiveGreen.norm_mixed: Real.sqrt, div, inv
+PhysProof.MassiveGreen.sqrt_factor: inv
+PhysProof.MassiveGreen.subordination: Real.sqrt, div, inv
+PhysProof.MassiveGreen.tendsto_div_atTop_of_pos: div
 PhysProof.MeasureLogSobolev.FiniteLSI.poincare: div
 PhysProof.MeasureLogSobolev.scalar_entropy_lower: Real.log
 PhysProof.MeissnerImmirzi.exp_div_mem_taylor: div
@@ -1973,6 +1982,7 @@ PhysProof.WMassRadiativeWindow.one_sub_ratio_pos: div
 PhysProof.WeylPerturbation.antitone_lt_iff: Nat.sub
 PhysProof.Wheeler.wheeler_finite_energy_bounds_orthogonalization_time: div
 PhysProof.Wheeler.wheeler_orthogonalization_time_pos: div
+PhysProof.WickPairing.cross_eq_sum: Nat.sub
 PhysProof.WilsonActivatedConnectionBound.unionJoint_connected_le_support_card: Nat.sub
 PhysProof.WilsonActivatedConnectionBound.unionJoint_four_connected_le: div
 PhysProof.WilsonActivatedConnectivity.card_touching_le: Nat.sub

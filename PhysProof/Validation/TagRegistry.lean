@@ -62,6 +62,7 @@ import PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge
 import PhysProof.Analysis.Measure.RapidDecreaseNuclear
 import PhysProof.Foundations.Pregeometry.TensorNetwork
 import PhysProof.Physics.QFT.Constructive.ClusterExpansion
+import PhysProof.Physics.QFT.FreeField.FreeSchwingerOSAxioms
 import PhysProof.Physics.QFT.FreeField.SegalFieldSelfAdjoint
 import PhysProof.Targets.Grid.GridThreeBoxClusterControls
 import PhysProof.ThirdParty.DeepMind.AQFTDHR.Counterexamples
@@ -847,6 +848,42 @@ register_nontrivial_witness
   PhysProof.trivialOSTheory
   PhysProof.OS_reconstruction_unconditional
   "trivialOSTheory inhabits OSTheory (non-trivial interacting OS witness remains open)"
+
+register_nontrivial_witness
+  PhysProof.OSSchwartz.Hierarchy
+  PhysProof.FreeSchwinger.hierarchy
+  PhysProof.FreeSchwinger.hierarchy_hasConnectedTwoPoint
+  "free massive scalar field in four dimensions, with a connected two-point function"
+
+register_nontrivial_witness
+  PhysProof.OSSchwartz.OSAxioms
+  PhysProof.FreeSchwinger.hierarchy_osAxioms
+  PhysProof.FreeSchwinger.hierarchy_hasConnectedTwoPoint
+  "free massive scalar field in four dimensions"
+
+register_nontrivial_witness
+  PhysProof.OSSchwartz.HasExponentialClustering
+  PhysProof.FreeSchwinger.hierarchy_hasExponentialClustering
+  PhysProof.FreeSchwinger.hierarchy_hasConnectedTwoPoint
+  "free massive scalar field clusters at rate m"
+
+register_nontrivial_witness
+  PhysProof.OSSchwartz.HasConnectedTwoPoint
+  PhysProof.FreeSchwinger.hierarchy_hasConnectedTwoPoint
+  PhysProof.FreeSchwinger.hierarchy_hasConnectedTwoPoint
+  "free massive scalar field at a bump function around time one"
+
+example (m : ℝ) (hm : 0 < m) :=
+  PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom
+    (PhysProof.FreeSchwinger.hierarchy m hm) m hm
+    (PhysProof.FreeSchwinger.hierarchy_osAxioms hm)
+    (PhysProof.FreeSchwinger.hierarchy_hasExponentialClustering hm)
+    (PhysProof.FreeSchwinger.hierarchy_hasConnectedTwoPoint hm)
+
+example (m : ℝ) (hm : 0 < m) :=
+  have h := PhysProof.FreeSchwinger.freeField_family_meets_reconstruction_hypotheses m hm
+  PhysProof.os_reconstruction_family_axiom Unit PhysProof.OSSchwartz.scalarType
+    (PhysProof.FreeSchwinger.hierarchy m hm).toFamily m hm h.1 h.2.1 h.2.2
 
 def gappedTwoLevelFiniteSpectrum : PhysProof.FiniteSpectrum := [0, 3]
 
@@ -1893,6 +1930,11 @@ add_to_phys_tag "PP-0341" "Godel 2nd via Sorites" PhysProof.ThirdParty.DeepMind.
 add_to_phys_tier kernel_pure "compute-info-silicon" PhysProof.ThirdParty.DeepMind.Chaitin.not_thm_con
 add_to_lit_ref BIB "Godel1931" "Sorites 2nd incompl" PhysProof.ThirdParty.DeepMind.Chaitin.not_thm_con
 
+add_to_phys_tag "PP-0342" "Free field meets OS" PhysProof.FreeSchwinger.freeField_meets_reconstruction_hypotheses
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.FreeSchwinger.freeField_meets_reconstruction_hypotheses
+add_to_lit_ref OS "CMP 42 (1975)" "free-field example" PhysProof.FreeSchwinger.freeField_meets_reconstruction_hypotheses
+add_to_lit_ref BIB "GlimmJaffe1987" "free field OS axioms" PhysProof.FreeSchwinger.freeField_meets_reconstruction_hypotheses
+
 add_to_phys_tag "PP-0346" "OS gap to Wightman" PhysProof.OS_massGap_implies_Wightman_massGap_unconditional
 add_to_phys_tier frontier "qft-gauge-geometry" PhysProof.OS_massGap_implies_Wightman_massGap_unconditional
 add_to_lit_ref OS "CMP 42 (1975)" "axiom-based form" PhysProof.OS_massGap_implies_Wightman_massGap_unconditional
@@ -2307,6 +2349,7 @@ assert_premises_not_refutable PhysProof.ClusterExpansion.gruber_kunz_polymer_con
 assert_premises_not_refutable PhysProof.su2_pi_three_iso_int
 assert_premises_not_refutable PhysProof.ThirdParty.DeepMind.Chaitin.chaitin_unprovable
 assert_premises_not_refutable PhysProof.ThirdParty.DeepMind.Chaitin.not_thm_con
+assert_premises_not_refutable PhysProof.FreeSchwinger.freeField_meets_reconstruction_hypotheses
 
 register_nontrivial_witness
   PhysProof.InformationThermodynamics.LandauerErasureCert.ReversibleGateEmbedding

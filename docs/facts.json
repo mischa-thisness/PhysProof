@@ -3,7 +3,7 @@
   "measured_on_top_of": "c04067845eb5c7f9f91fb3fe6f45e9cfd55dc92d",
   "facts": {
     "project_lean_files": {
-      "value": "1850",
+      "value": "1859",
       "command": "git ls-files '*.lean' | grep -vc '^vendor/'"
     },
     "vendored_lean_files": {
@@ -11,11 +11,11 @@
       "command": "git ls-files 'vendor/*.lean' | wc -l"
     },
     "lean_files": {
-      "value": "10945",
+      "value": "10954",
       "command": "git ls-files '*.lean' | wc -l"
     },
     "headlines_whole": {
-      "value": "140",
+      "value": "141",
       "command": "grep -cE '^ +status: whole$' formalization.yaml"
     },
     "headlines_clauses": {
@@ -39,7 +39,7 @@
       "command": "grep -cE '^ +status: refutes$' formalization.yaml"
     },
     "headlines": {
-      "value": "267",
+      "value": "268",
       "command": "grep -cE '^ +status: (whole|clauses|special_case|conditional_on|toy_model|refutes)$' formalization.yaml"
     },
     "citation_lock_entries": {
@@ -55,7 +55,7 @@
       "command": "grep -c '^@\\[env_linter\\]' PhysProof/Linter.lean"
     },
     "permanent_tags": {
-      "value": "267",
+      "value": "268",
       "command": "git grep -hoE 'PP-[0-9]{4}' -- PhysProof/Validation/TagRegistry.lean PhysProof/Validation/Shards | sort -u | wc -l"
     },
     "refutations": {
