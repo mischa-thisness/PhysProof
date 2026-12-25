@@ -1,14 +1,15 @@
-commit 0d657653 (compared with 15a727c3)
-prerequisites ready in 3s: PhysProof.Physics.QFT.Axioms.SchwingerHierarchy, PhysProof.Util.AssertPureKernel
-done PhysProof/Physics/QFT/FreeField/FreeSchwingerConfigurations.lean: 0 error(s), 5s (unchanged, reused)
+commit 72d4a421 (compared with 54df4c5c)
+not checked here (needs the full build): PhysProof/All.lean, PhysProof/Validation/HeadlineScopeLedger.lean, PhysProof/Validation/RootGates.lean, PhysProof/Validation/TagRegistry.lean
+prerequisites ready in 5s: PhysProof.Physics.QFT.Axioms.SchwingerHierarchy, PhysProof.Util.AssertPureKernel
 done PhysProof/Combinatorics/WickPairing.lean: 0 error(s), 6s (unchanged, reused)
+done PhysProof/Physics/QFT/FreeField/FreeSchwingerConfigurations.lean: 0 error(s), 5s (unchanged, reused)
+done PhysProof/Analysis/GreenFunction/MassiveGreen.lean: 0 error(s), 5s (unchanged, reused)
 done PhysProof/Combinatorics/WickAmplitude.lean: 0 error(s), 5s (unchanged, reused)
-done PhysProof/Analysis/GreenFunction/MassiveGreen.lean: 0 error(s), 5s
-done PhysProof/Physics/QFT/FreeField/FreeSchwingerHierarchy.lean: 0 error(s), 4s
-done PhysProof/Physics/QFT/FreeField/FreeSchwingerFlatness.lean: 0 error(s), 21s
-done PhysProof/Physics/QFT/FreeField/FreeSchwingerSplitting.lean: 0 error(s), 4s
-done PhysProof/Physics/QFT/FreeField/FreeSchwingerReflection.lean: 0 error(s), 4s
-done PhysProof/Physics/QFT/FreeField/FreeSchwingerOSAxioms.lean: 0 error(s), 3s
+done PhysProof/Physics/QFT/FreeField/FreeSchwingerHierarchy.lean: 0 error(s), 4s (unchanged, reused)
+done PhysProof/Physics/QFT/FreeField/FreeSchwingerFlatness.lean: 0 error(s), 21s (unchanged, reused)
+done PhysProof/Physics/QFT/FreeField/FreeSchwingerSplitting.lean: 0 error(s), 4s (unchanged, reused)
+done PhysProof/Physics/QFT/FreeField/FreeSchwingerReflection.lean: 0 error(s), 4s (unchanged, reused)
+done PhysProof/Physics/QFT/FreeField/FreeSchwingerOSAxioms.lean: 0 error(s), 5s
 
 === PhysProof/Analysis/GreenFunction/MassiveGreen.lean: PASS ===
 === PhysProof/Combinatorics/WickAmplitude.lean: PASS ===
