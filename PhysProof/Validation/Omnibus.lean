@@ -121,7 +121,7 @@ import Lean.Elab.Command
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Validation Omnibus — Aggregates all 180 predictions, raw discharges, and the pi Lab pillar. -/
+/-! Validation Omnibus — Aggregates all 178 predictions, raw discharges, and the pi Lab pillar. -/
 
 set_option linter.style.longLine false
 
@@ -224,8 +224,6 @@ noncomputable def validationChunk2 : List ValidatedPrediction :=
     { Experiment := LandauerHong2016Test, consistent := landauerHong2016Test_consistent },
     { Experiment := LandauerJun2014AsymptoticTest, consistent := landauerJun2014AsymptoticTest_consistent },
     { Experiment := LandauerGaudenzi2018Test, consistent := landauerGaudenzi2018Test_consistent },
-    { Experiment := LandauerTest, consistent := landauerTest_consistent },
-    { Experiment := LandauerBerutTest, consistent := landauerBerutTest_consistent },
     { Experiment := AphasicInductionExperiment, consistent := aphasic_induction_consistent },
     { Experiment := AsymptoticFreedomTest, consistent := asymptoticFreedomTest_consistent },
     { Experiment := AlphaSTauTest, consistent := alphaSTauTest_consistent },
@@ -387,7 +385,7 @@ noncomputable def refutationRegistry : List RefutedBound :=
     { datum := toyabe_info_engine_work_ratio, rivalBand := (Set.Ici (8/10 : ℝ)), refuted := toyabe_trans_szilard_extraction_falsified },
     { datum := holevo_superluminal_claim, rivalBand := (TestablePrediction.theoreticalBound (alpha := HolevoQubitTest)), refuted := holevo_superluminal_rate_falsified },
     { datum := landauer_hong2016_nanomagnet, rivalBand := (Set.Iio (1 : ℝ)), refuted := landauer_hong2016_not_sub_landauer },
-    { datum := sub_landauer_mutant, rivalBand := (TestablePrediction.theoreticalBound (alpha := LandauerTest)), refuted := sub_landauer_claim_falsified },
+    { datum := sub_landauer_mutant, rivalBand := (TestablePrediction.theoreticalBound (alpha := LandauerJun2014AsymptoticTest)), refuted := sub_landauer_claim_falsified },
     { datum := z_mass_mutant, rivalBand := (Set.Icc 88 95), refuted := z_mass_mutant_rejected },
     { datum := alpha_inverse_mutant, rivalBand := (Set.Icc ((137035999156 : ℝ) / 1000000000)
                  ((137035999198 : ℝ) / 1000000000)), refuted := alpha_mutant_rejected },
@@ -487,18 +485,11 @@ noncomputable def bandRegistry : List BandClaim :=
     { datum := rydberg_constant, band := (Set.Icc 10973731 10973732), holds := rydberg_consistent, priorRegime := .ConditionalBranch, priorRegimeAudit := .ExplicitlyAudited },
     { datum := gravitational_constant_scaled, band := (Set.Icc (667/100) (668/100)), holds := gravitational_constant_consistent, priorRegime := .ConditionalBranch, priorRegimeAudit := .ExplicitlyAudited },
     { datum := proton_charge_radius, band := (Set.Icc (82/100) (88/100)), holds := proton_charge_radius_consistent, priorRegime := .ConditionalBranch, priorRegimeAudit := .ExplicitlyAudited },
-    { datum := alpha_inverse_mutant, band := (Set.Icc ((13703 : ℝ)/100) (13704/100)), holds := alpha_transposed_passes_canonical_band },
-    { datum := alpha_s_5sigma_high, band := (Set.Icc (10/100) (13/100)), holds := alpha_s_5sigma_still_passes },
     { datum := hensen2015, band := (Set.Icc 0 (2 * Real.sqrt 2)), holds := hensen_consistent_with_qm },
     { datum := aspect1982, band := (Set.Icc 0 (2 * Real.sqrt 2)), holds := aspect_consistent_with_qm },
     { datum := electron_ae_measured, band := (Set.Icc (1159 / 1000000) (1160 / 1000000)), holds := electron_ae_consistent_with_qed_bound },
-    { datum := ConditionalCsRecoilQED.electron_ae_qed, band := (Set.Icc (1159 / 1000000) (1160 / 1000000)), holds := ConditionalCsRecoilQED.electron_ae_qed_in_bound, priorRegime := .ConditionalBranch, priorRegimeAudit := .ExplicitlyAudited },
-    { datum := hydrogen_ground_state_energy, band := (Set.Icc (-1362 / 100) (-1359 / 100)), holds := hydrogen_ground_state_consistent },
-    { datum := hydrogen_lyman_alpha, band := (Set.Icc (1019 / 100) (1022 / 100)), holds := hydrogen_lyman_alpha_consistent },
-    { datum := hydrogen_balmer_alpha, band := (Set.Icc (187 / 100) (190 / 100)), holds := hydrogen_balmer_alpha_consistent },
     { datum := lamb_shift_2s_2p, band := (Set.Icc 1050 1065), holds := lamb_shift_in_qed_window },
     { datum := muon_amu_exp_2025, band := (Set.Icc (1/1000 : ℝ) (2/1000)), holds := muon_amu_consistent_with_qed_scale },
-    { datum := muon_amu_sm_wp25, band := (TestablePrediction.theoreticalBound (alpha := MuonGMinus2Test)), holds := muon_amu_sm_wp25_consistent_with_bound, priorRegime := .ConditionalBranch, priorRegimeAudit := .ExplicitlyAudited },
     { datum := neutrino_generations_pdg2026, band := (Set.Icc (298/100 : ℝ) (302/100)), holds := three_generations },
     { datum := neutrino_mass_katrin, band := (Set.Icc 0 2), holds := katrin_seesaw_band_consistent },
     { datum := delta_m21_squared, band := (Set.Icc 6 9), holds := delta_m21_solar_band_consistent },
@@ -526,14 +517,14 @@ noncomputable def bandRegistry : List BandClaim :=
     { datum := stacksFidelity_frontier_overstated_either, band := (Set.Icc 2 12), holds := stacksFidelity_either_in_band }
   ]
 
-theorem validationRegistry_length : validationRegistry.length = 180 := by
+theorem validationRegistry_length : validationRegistry.length = 178 := by
   simp only [validationRegistry, validationChunk0, validationChunk1, validationChunk2, validationChunk3, validationChunk4, validationChunk5, validationChunk6, List.length_append, List.length_cons,
     List.length_nil]
 
 theorem refutationRegistry_length : refutationRegistry.length = 83 := by
   simp only [refutationRegistry, List.length_cons, List.length_nil]
 
-theorem bandRegistry_length : bandRegistry.length = 52 := by
+theorem bandRegistry_length : bandRegistry.length = 45 := by
   simp only [bandRegistry, List.length_cons, List.length_nil]
 
 private theorem validation_omnibus_step0 {R : Prop} (hR : R) :
@@ -618,12 +609,10 @@ private theorem validation_omnibus_step5 {R : Prop} (hR : R) :
     TestablePrediction.isConsistent (alpha := LandauerHong2016Test) ∧
     TestablePrediction.isConsistent (alpha := LandauerJun2014AsymptoticTest) ∧
     TestablePrediction.isConsistent (alpha := LandauerGaudenzi2018Test) ∧
-    TestablePrediction.isConsistent (alpha := LandauerTest) ∧
-    TestablePrediction.isConsistent (alpha := LandauerBerutTest) ∧
     TestablePrediction.isConsistent (alpha := AphasicInductionExperiment) ∧
     TestablePrediction.isConsistent (alpha := AsymptoticFreedomTest) ∧
     R :=
-  ⟨toyabeInfoEngineTest_consistent, koskiSETDemonTest_consistent, miciusQKDTest_consistent, landauerHong2016Test_consistent, landauerJun2014AsymptoticTest_consistent, landauerGaudenzi2018Test_consistent, landauerTest_consistent, landauerBerutTest_consistent, aphasic_induction_consistent, asymptoticFreedomTest_consistent, hR⟩
+  ⟨toyabeInfoEngineTest_consistent, koskiSETDemonTest_consistent, miciusQKDTest_consistent, landauerHong2016Test_consistent, landauerJun2014AsymptoticTest_consistent, landauerGaudenzi2018Test_consistent, aphasic_induction_consistent, asymptoticFreedomTest_consistent, hR⟩
 
 private theorem validation_omnibus_step6 {R : Prop} (hR : R) :
     TestablePrediction.isConsistent (alpha := AlphaSTauTest) ∧
@@ -853,8 +842,6 @@ theorem validation_omnibus_conj :
     TestablePrediction.isConsistent (alpha := LandauerHong2016Test) ∧
     TestablePrediction.isConsistent (alpha := LandauerJun2014AsymptoticTest) ∧
     TestablePrediction.isConsistent (alpha := LandauerGaudenzi2018Test) ∧
-    TestablePrediction.isConsistent (alpha := LandauerTest) ∧
-    TestablePrediction.isConsistent (alpha := LandauerBerutTest) ∧
     TestablePrediction.isConsistent (alpha := AphasicInductionExperiment) ∧
     TestablePrediction.isConsistent (alpha := AsymptoticFreedomTest) ∧
     TestablePrediction.isConsistent (alpha := AlphaSTauTest) ∧

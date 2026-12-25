@@ -43,11 +43,11 @@
       "command": "grep -cE '^ +status: (whole|clauses|special_case|conditional_on|toy_model|refutes)$' formalization.yaml"
     },
     "citation_lock_entries": {
-      "value": "480",
+      "value": "481",
       "command": "python3 -c \"import json; print(len(json.load(open('citation_lock.json', encoding='utf-8'))['entries']))\""
     },
     "bibliography_entries": {
-      "value": "297",
+      "value": "298",
       "command": "grep -c '^@' references.bib"
     },
     "custom_linters": {

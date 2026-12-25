@@ -35,8 +35,8 @@ theorem rydbergEnergy_eV_matches_derived :
   simp only [rydbergFrequency]
   refine ⟨?_, ?_, ?_, ?_⟩ <;> norm_num
 
-def hydrogen_ground_state_energy : Measurement where
-  experimentName := "Hydrogen ground state energy — Bohr model, derived (not a datum)"
+def hydrogen_ground_state_energy : TheoryValue where
+  quantityName := "Hydrogen ground state energy — Bohr model, derived (not a datum)"
   source := "derived"
   doi := ""
   year := 2026
@@ -45,8 +45,8 @@ def hydrogen_ground_state_energy : Measurement where
   uncertainty_nonneg := by norm_num
   dimension := Dimension.energy
 
-def hydrogen_lyman_alpha : Measurement where
-  experimentName := "Hydrogen Lyman-alpha energy — Bohr model, derived (not a datum)"
+def hydrogen_lyman_alpha : TheoryValue where
+  quantityName := "Hydrogen Lyman-alpha energy — Bohr model, derived (not a datum)"
   source := "derived"
   doi := ""
   year := 2026
@@ -55,8 +55,8 @@ def hydrogen_lyman_alpha : Measurement where
   uncertainty_nonneg := by norm_num
   dimension := Dimension.energy
 
-def hydrogen_balmer_alpha : Measurement where
-  experimentName := "Hydrogen Balmer-alpha energy — Bohr model, derived (not a datum)"
+def hydrogen_balmer_alpha : TheoryValue where
+  quantityName := "Hydrogen Balmer-alpha energy — Bohr model, derived (not a datum)"
   source := "derived"
   doi := ""
   year := 2026
@@ -111,22 +111,22 @@ def hydrogen_ionization_nist : Measurement where
   dimension := Dimension.energy
 
 theorem hydrogen_ground_state_consistent :
-    hydrogen_ground_state_energy.consistentWith (Set.Icc (-1362 / 100) (-1359 / 100)) :=
-  Measurement.consistentWith_Icc _ _ _
-    (by simp [hydrogen_ground_state_energy]; norm_num)
-    (by simp [hydrogen_ground_state_energy]; norm_num)
+    hydrogen_ground_state_energy.interval ⊆ Set.Icc (-1362 / 100) (-1359 / 100) :=
+  (TheoryValue.interval_subset_Icc_iff _ _ _).mpr
+    ⟨by simp only [hydrogen_ground_state_energy]; push_cast; norm_num,
+     by simp only [hydrogen_ground_state_energy]; push_cast; norm_num⟩
 
 theorem hydrogen_lyman_alpha_consistent :
-    hydrogen_lyman_alpha.consistentWith (Set.Icc (1019 / 100) (1022 / 100)) :=
-  Measurement.consistentWith_Icc _ _ _
-    (by simp [hydrogen_lyman_alpha]; norm_num)
-    (by simp [hydrogen_lyman_alpha]; norm_num)
+    hydrogen_lyman_alpha.interval ⊆ Set.Icc (1019 / 100) (1022 / 100) :=
+  (TheoryValue.interval_subset_Icc_iff _ _ _).mpr
+    ⟨by simp only [hydrogen_lyman_alpha]; push_cast; norm_num,
+     by simp only [hydrogen_lyman_alpha]; push_cast; norm_num⟩
 
 theorem hydrogen_balmer_alpha_consistent :
-    hydrogen_balmer_alpha.consistentWith (Set.Icc (187 / 100) (190 / 100)) :=
-  Measurement.consistentWith_Icc _ _ _
-    (by simp [hydrogen_balmer_alpha]; norm_num)
-    (by simp [hydrogen_balmer_alpha]; norm_num)
+    hydrogen_balmer_alpha.interval ⊆ Set.Icc (187 / 100) (190 / 100) :=
+  (TheoryValue.interval_subset_Icc_iff _ _ _).mpr
+    ⟨by simp only [hydrogen_balmer_alpha]; push_cast; norm_num,
+     by simp only [hydrogen_balmer_alpha]; push_cast; norm_num⟩
 
 theorem hydrogen_ground_state_band_contains_nist :
     - hydrogen_ionization_nist.value ∈ Set.Icc (-1362 / 100 : ℚ) (-1359 / 100) := by

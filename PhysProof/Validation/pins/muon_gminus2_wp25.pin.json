@@ -3,9 +3,9 @@
   "file": "PhysProof/Validation/ParticlePhysics/MuonGMinus2Test.lean",
   "decl": "PhysProof.muon_gminus2_wp25_zero_tension_bundle",
   "kind": "theorem",
-  "statement_sha256": "f778d64bce98735fa1f2b0dffd26d498ecea7f07948c2afdc96a01385c40c388",
-  "statement_and_defs_sha256": "a246a89b459d9fe259a2ac9269be2cce9a7f71beb5fa34273e46467b7418468f",
-  "cone_size": 690,
+  "statement_sha256": "b572526143df6db0cdf429ae179c48ddbdd484ca183d61a46a094399850024db",
+  "statement_and_defs_sha256": "ed9b963f6f5244bbaee7dd2ff02b44c7b86bb880533ae7a450653a4a369dbbe3",
+  "cone_size": 691,
   "anonymous_instances_hashed": 123,
   "syntax_decls_hashed": 281,
   "modules_scanned": 112,
@@ -3593,6 +3593,12 @@
       "sha256": "a0a902e23d05af868c4480b2fd7220ce2354f5af4873afab13bc40e2016c207d"
     },
     {
+      "file": "PhysProof/Validation/Measurement.lean",
+      "kind": "structure",
+      "name": "PhysProof.TheoryValue",
+      "sha256": "55bb72fe3b50c418c25f495247703ffb540641c71239bead68b8584a480c9126"
+    },
+    {
       "file": "PhysProof/Validation/ParticlePhysics/AsymptoticFreedomTest.lean",
       "kind": "inductive",
       "name": "PhysProof.Alpha1InvMZTest",
@@ -3704,7 +3710,7 @@
       "file": "PhysProof/Validation/ParticlePhysics/ElectronGMinus2Test.lean",
       "kind": "structure",
       "name": "PhysProof.ConditionalCsRecoilQED.CsConditionalQEDBranch",
-      "sha256": "3e5efde73f12fd14011cb90cdc3e724ce2391d193e50c310c1870948837c7ad2"
+      "sha256": "842db31ff8d60df6f9c593b4e4e524d196ea1c3368bf4881d5e8ae1c02366aa1"
     },
     {
       "file": "PhysProof/Validation/ParticlePhysics/ElectronGMinus2Test.lean",
@@ -3830,7 +3836,7 @@
       "file": "PhysProof/Validation/ParticlePhysics/MuonGMinus2Test.lean",
       "kind": "def",
       "name": "PhysProof.muon_amu_sm_wp25",
-      "sha256": "9d28a4879f0f53e85643eb0306465cae8dfb20effa1e0d1e1ded93936e794ce2"
+      "sha256": "2fbce34e3256ba2e246fb8bb9a4db79b6ee459d76f36aecb18398ef712cfb665"
     },
     {
       "file": "PhysProof/Validation/ParticlePhysics/WBosonTest.lean",

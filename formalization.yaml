@@ -561,7 +561,7 @@ fidelity:
   divergences: "Across all graded pillar headline declarations in PhysProof/Validation/HeadlineScopeLedger.lean (and sharded verification roots under PhysProof/Validation/Shards/), every headline is classified into one of the 9 canonical GUT-PCI unification pillars (operator-spectral, quantum-info, qft-gauge-geometry, many-body-condensed, classical-pde, gravity-holography, compute-info-silicon, number-theory-zeta, empirical-epistemic) with honest scope grades (whole, clauses, special_case, conditional_on, toy_model, refutes) and exact kernel axiom closures recorded in alignment.statements. Pure-kernel flagship mathematical landmarks are promoted in status.main_results and verified at compile time to depend only on propext, Classical.choice, and Quot.sound. status.axioms includes live project axioms and vendored axioms (0 across all vendored trees, 0 native_decide across the entire corpus); permanent-by-design research frontier sorrys are tracked explicitly in PhysProof/Validation/PermanentSorryRegistry.lean."
 review:
   status: agent-reviewed
-  notes: "Machine-checked on every build by 10 root linters (8 zero-error: vacuousDecl, sorryInDef, barePropField, impossibleInstance, synTaut, checkUnivs, universeBumpWitness, tierZeroHygiene; plus 2 pinned-baseline: unusedPhysicsHyp [4] and unusedPhysicsDataBinder [21]) plus #ratchet_partial_domain_junk (partialDomainJunk, 9th custom @[env_linter], 3,044 pinned) and #ratchet_simp_and_mathlib_instances, two-sided project and vendored axiom inventory gates, sorry-def and sorry-thm carrier confinement, PermanentSorryRegistry validation, Omnibus completeness, 0F5X premise-witness probes, and HeadlineScopeLedger negative controls. No human peer review claimed."
+  notes: "Machine-checked on every build by 10 root linters (8 zero-error: vacuousDecl, sorryInDef, barePropField, impossibleInstance, synTaut, checkUnivs, universeBumpWitness, tierZeroHygiene; plus 2 pinned-baseline: unusedPhysicsHyp [4] and unusedPhysicsDataBinder [21]) plus #ratchet_partial_domain_junk (partialDomainJunk, 9th custom @[env_linter], 3,041 pinned) and #ratchet_simp_and_mathlib_instances, two-sided project and vendored axiom inventory gates, sorry-def and sorry-thm carrier confinement, PermanentSorryRegistry validation, Omnibus completeness, 0F5X premise-witness probes, and HeadlineScopeLedger negative controls. No human peer review claimed."
 alignment:
   namespace: PhysProof
   statements:
@@ -1230,11 +1230,11 @@ alignment:
       module: PhysProof.Validation.RawData.NeutrinoOscillationPoissonCert
       status: clauses
       note: "PP-0284; empirical-epistemic; KamLAND/Daya Bay/T2K exact rational Poisson deficit"
-    - source: "Berut (2012) / Jun (2014): pure CIC_0 E3 rational ln(2) bracket verification on four published mean erasure works from two experiments."
+    - source: "Jun (2014): pure CIC_0 E3 rational ln(2) bracket verification on the one published asymptotic erasure work, 0.71 +/- 0.03 kT."
       lean: PhysProof.Validation.RawData.LandauerRawTrajectoryCert.landauer_raw_trajectory_certificate
       module: PhysProof.Validation.RawData.LandauerRawTrajectoryCert
       status: special_case
-      note: "PP-0285; empirical-epistemic; 4 published means, 2 Landauer experiments, CIC_0 replay"
+      note: "PP-0285; empirical-epistemic; 1 published asymptotic work (Jun 2014), CIC_0 replay"
     - source: "Hawking (1971) / LVK GWOSC: pure CIC_0 E3.5 certificate verifying Kerr black-hole area increase across causal windows and Malmquist negative controls."
       lean: PhysProof.Validation.RawData.LvkKerrAreaCert.c2_lvk_kerr_area_e35_certificate
       module: PhysProof.Validation.RawData.LvkKerrAreaCert

@@ -17,11 +17,11 @@ def ppn_gamma : Measurement where
   dimension := Dimension.dimensionless
 
 def ppn_beta : Measurement where
-  experimentName := "PPN parameter β (Lunar Laser Ranging)"
-  source := "Williams, Turyshev, Boggs, Class. Quantum Grav. 29, 184004 (2012)"
-  doi := "10.1088/0264-9381/29/18/184004"
-  year := 2012
-  value := 1000041 / 1000000
+  experimentName := "PPN parameter β (INPOP10a planetary ephemerides, γ fixed to the Cassini value, interval in which residuals change by less than 5 %)"
+  source := "Fienga et al., Celest. Mech. Dyn. Astron. 111, 363 (2011), Table 4 (arXiv:1108.5546)"
+  doi := "10.1007/s10569-011-9377-8"
+  year := 2011
+  value := 999959 / 1000000
   uncertainty := 78 / 1000000
   uncertainty_nonneg := by norm_num
   dimension := Dimension.dimensionless
@@ -49,7 +49,7 @@ def gw_speed_ratio : Measurement where
 theorem ppn_gamma_value : (ppn_gamma.value : ℝ) = 1000021 / 1000000 := by
   simp [ppn_gamma]
 
-theorem ppn_beta_value : (ppn_beta.value : ℝ) = 1000041 / 1000000 := by
+theorem ppn_beta_value : (ppn_beta.value : ℝ) = 999959 / 1000000 := by
   simp [ppn_beta]
 
 theorem hulse_taylor_ratio_value : (hulse_taylor_ratio.value : ℝ) = 9983 / 10000 := by
@@ -193,7 +193,7 @@ theorem pgr_w5_nordtvedt_ppn_matches_derived :
     (1 : ℝ) ∈ ppn_beta.interval ∧
     (∀ γ ∈ ppn_gamma.interval, ∀ β ∈ ppn_beta.interval,
       pgr_w5_nordtvedtParameter γ β ∈
-        Set.Icc (-208 / 1000000 : ℝ) (478 / 1000000)) ∧
+        Set.Icc (-520 / 1000000 : ℝ) (150 / 1000000)) ∧
     TestablePrediction.isConsistent (alpha := PPNBetaTest) := by
   refine ⟨by unfold pgr_w5_nordtvedtParameter; norm_num,
           gr_prediction_mem_ppn_beta_interval, ?_, ppnBetaTest_consistent⟩
@@ -209,7 +209,7 @@ theorem pgr_w5_perihelion_and_gw_speed_matches_derived :
     pgr_w5_perihelionFactor 1 1 = 1 ∧
     (∀ γ ∈ ppn_gamma.interval, ∀ β ∈ ppn_beta.interval,
       pgr_w5_perihelionFactor γ β ∈
-        Set.Icc (1 - 41 / 1000000 : ℝ) (1 + 43 / 1000000)) ∧
+        Set.Icc (1 - 14 / 1000000 : ℝ) (1 + 69 / 1000000)) ∧
     (1 : ℝ) ∈ gw_speed_ratio.interval ∧
     TestablePrediction.isConsistent (alpha := GWSpeedTest) ∧
     TestablePrediction.isConsistent (alpha := HulseTaylorTest) := by
@@ -284,21 +284,17 @@ theorem pgr_s991_shapiro_perihelion_inversion_and_overlap_matches_derived :
     (∀ γ : ℚ, 2 * ppnShapiroFactor (γ - 1) - 1 = γ) ∧
     (∀ γ β : ℚ,
       4 * ppnShapiroFactor (γ - 1) - 3 * pgr_w5_perihelionFactor γ β = β) ∧
-    ppn_gamma.interval ⊆ ppn_beta.interval ∧
+    (1 : ℝ) ∈ ppn_gamma.interval ∩ ppn_beta.interval ∧
     TestablePrediction.isConsistent (alpha := PPNGammaTest) ∧
     TestablePrediction.isConsistent (alpha := PPNBetaTest) := by
-  refine ⟨?_, ?_, ?_, ppnGammaTest_consistent, ppnBetaTest_consistent⟩
+  refine ⟨?_, ?_, ⟨gr_prediction_mem_ppn_gamma_interval, gr_prediction_mem_ppn_beta_interval⟩,
+          ppnGammaTest_consistent, ppnBetaTest_consistent⟩
   · intro γ
     unfold ppnShapiroFactor
     ring
   · intro γ β
     unfold ppnShapiroFactor pgr_w5_perihelionFactor
     ring
-  · intro x hx
-    rw [Measurement.interval, Set.mem_Icc] at hx ⊢
-    simp only [ppn_gamma, ppn_beta] at hx ⊢
-    norm_num at hx ⊢
-    constructor <;> linarith [hx.1, hx.2]
 
 theorem pgr_s991_gw_upper_lag_and_quadrupole_band_matches_derived :
     pgr_s987_gwFractionalSpeedBound (174 / 100) (26 * 30857 * 10 ^ 18) ∈
@@ -372,16 +368,16 @@ theorem pgr_s995_hulse_taylor_deficit_and_gw_lag_window_matches_derived :
     rw [Set.mem_Icc]
     constructor <;> linarith [hr.1, hr.2]
 
-theorem pgr_s999_gamma_elimination_and_cassini_llr_pull_matches_derived :
+theorem pgr_s999_gamma_elimination_and_cassini_inpop_pull_matches_derived :
     (∀ γ β : ℝ,
       3 * pgr_w5_perihelionFactor γ β + 2 * pgr_w5_nordtvedtParameter γ β = 7 * β - 4 ∧
       4 * pgr_s995_ppnDeflectionFactor γ - 3 * pgr_w5_perihelionFactor γ β = β) ∧
     3 * pgr_w5_perihelionFactor (ppn_gamma.value : ℝ) (ppn_beta.value : ℝ) +
       2 * pgr_w5_nordtvedtParameter (ppn_gamma.value : ℝ) (ppn_beta.value : ℝ) =
-        3000287 / 1000000 ∧
-    (3000287 / 1000000 : ℝ) ∈ Set.Icc (3 : ℝ) (30003 / 10000) ∧
+        2999713 / 1000000 ∧
+    (2999713 / 1000000 : ℝ) ∈ Set.Icc (29997 / 10000 : ℝ) 3 ∧
     (((ppn_gamma.value : ℝ) - 1) / ppn_gamma.uncertainty = 21 / 23 ∧
-     ((ppn_beta.value : ℝ) - 1) / ppn_beta.uncertainty = 41 / 78) ∧
+     ((ppn_beta.value : ℝ) - 1) / ppn_beta.uncertainty = -(41 / 78)) ∧
     TestablePrediction.isConsistent (alpha := PPNGammaTest) ∧
     TestablePrediction.isConsistent (alpha := PPNBetaTest) := by
   refine ⟨?_,
@@ -431,8 +427,8 @@ theorem pgr_s1003_ppn_perihelion_excess_and_joint_chi_sq_matches_derived :
       3 * pgr_s1003_ppnPerihelionExcess γ β + 2 * pgr_w5_nordtvedtParameter γ β =
         7 * (β - 1)) ∧
     (pgr_s1003_ppnPerihelionExcess (ppn_gamma.value : ℝ) (ppn_beta.value : ℝ) =
-       1 / 3000000 ∧
-     (1 / 3000000 : ℝ) ∈ Set.Icc (3 / 10000000 : ℝ) (4 / 10000000)) ∧
+       83 / 3000000 ∧
+     (83 / 3000000 : ℝ) ∈ Set.Icc (27 / 1000000 : ℝ) (28 / 1000000)) ∧
     ((((ppn_gamma.value : ℝ) - 1) / ppn_gamma.uncertainty) ^ 2 +
        (((ppn_beta.value : ℝ) - 1) / ppn_beta.uncertainty) ^ 2 ∈
        Set.Icc (110 / 100 : ℝ) (112 / 100)) ∧
@@ -543,10 +539,10 @@ theorem pgr_s1011_ppn_excess_sum_matches_derived :
       6 * pgr_s1003_ppnPerihelionExcess γ β + pgr_w5_nordtvedtParameter γ β =
         6 * pgr_s1007_ppnShapiroExcess γ + 2 * (β - 1)) ∧
     (pgr_s1007_ppnShapiroExcess (ppn_gamma.value : ℝ) /
-       pgr_s1003_ppnPerihelionExcess (ppn_gamma.value : ℝ) (ppn_beta.value : ℝ) = 63 / 2 ∧
-     (63 / 2 : ℝ) ∈ Set.Icc (31 : ℝ) 32) ∧
-    (pgr_w5_nordtvedtParameter (ppn_gamma.value : ℝ) (ppn_beta.value : ℝ) = 143 / 1000000 ∧
-     (143 / 1000000 : ℝ) ∈ Set.Icc (14 / 100000 : ℝ) (15 / 100000)) ∧
+       pgr_s1003_ppnPerihelionExcess (ppn_gamma.value : ℝ) (ppn_beta.value : ℝ) = 63 / 166 ∧
+     (63 / 166 : ℝ) ∈ Set.Icc (37 / 100 : ℝ) (38 / 100)) ∧
+    (pgr_w5_nordtvedtParameter (ppn_gamma.value : ℝ) (ppn_beta.value : ℝ) = -(185 / 1000000) ∧
+     (-(185 / 1000000) : ℝ) ∈ Set.Icc (-(19 / 100000) : ℝ) (-(18 / 100000))) ∧
     TestablePrediction.isConsistent (alpha := PPNGammaTest) ∧
     TestablePrediction.isConsistent (alpha := PPNBetaTest) := by
   refine ⟨?_,
@@ -599,7 +595,7 @@ assert_pure_kernel pgr_s991_shapiro_perihelion_inversion_and_overlap_matches_der
 assert_pure_kernel pgr_s991_gw_upper_lag_and_quadrupole_band_matches_derived
 assert_pure_kernel pgr_s995_deflection_perihelion_nordtvedt_elimination_matches_derived
 assert_pure_kernel pgr_s995_hulse_taylor_deficit_and_gw_lag_window_matches_derived
-assert_pure_kernel pgr_s999_gamma_elimination_and_cassini_llr_pull_matches_derived
+assert_pure_kernel pgr_s999_gamma_elimination_and_cassini_inpop_pull_matches_derived
 assert_pure_kernel pgr_s999_gw_distance_scaling_and_hulse_taylor_pull_matches_derived
 assert_pure_kernel pgr_s1003_ppn_perihelion_excess_and_joint_chi_sq_matches_derived
 assert_pure_kernel pgr_s1003_gw_light_travel_time_and_hulse_taylor_chi_sq_matches_derived

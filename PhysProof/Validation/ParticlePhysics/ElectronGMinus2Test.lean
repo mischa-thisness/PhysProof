@@ -404,8 +404,8 @@ assert_pure_kernel eg2_w34_meas_2loop_matches_derived
 
 namespace ConditionalCsRecoilQED
 
-def electron_ae_qed : Measurement where
-  experimentName := "Electron a_e QED prediction, Cs-2018 recoil branch (Aoyama et al. 2019)"
+def electron_ae_qed : TheoryValue where
+  quantityName := "Electron a_e QED prediction, Cs-2018 recoil branch (Aoyama et al. 2019)"
   source := "Aoyama et al., Atoms 7, 28 (2019) using Parker et al., Science 360, 191 (2018) Cs recoil"
   doi := "10.3390/atoms7010028"
   year := 2019
@@ -466,9 +466,13 @@ theorem recoil_alpha_sign_flip_brackets_ae :
     by simp only [alpha_inv_rb2020, alpha_inv_ae_akn2019]; push_cast; norm_num⟩
 
 theorem electron_ae_qed_tension :
-    electron_ae_measured.disjointFrom electron_ae_qed := by
-  apply Measurement.disjointFrom_of_upper_lt_lower
-  simp [electron_ae_measured, electron_ae_qed]; norm_num
+    Disjoint electron_ae_measured.interval electron_ae_qed.interval := by
+  rw [Set.disjoint_left]
+  intro x hx hy
+  simp only [Measurement.interval, TheoryValue.interval, electron_ae_measured, electron_ae_qed,
+    Set.mem_Icc] at hx hy
+  push_cast at hx hy
+  linarith [hx.2, hy.1]
 
 theorem electron_ae_tension_exceeds_3sigma :
     ((electron_ae_qed.value : ℝ) - (electron_ae_measured.value : ℝ))^2 >
@@ -480,14 +484,14 @@ theorem electron_ae_tension_exceeds_3sigma :
 
 structure CsConditionalQEDBranch where
   aeMeasured : Measurement
-  aePrediction : Measurement
+  aePrediction : TheoryValue
   alphaCs : Measurement
   alphaRb : Measurement
   alphaFromAe : Measurement
   csBelowAe : (alphaCs.value : ℝ) < alphaFromAe.value
   aeBelowRb : (alphaFromAe.value : ℝ) < alphaRb.value
   recoilDisjoint : alphaCs.disjointFrom alphaRb
-  aeMeasuredDisjointCsPred : aeMeasured.disjointFrom aePrediction
+  aeMeasuredDisjointCsPred : Disjoint aeMeasured.interval aePrediction.interval
   csPullExceeds3Sigma :
     9 * ((aeMeasured.uncertainty : ℝ) ^ 2 + (aePrediction.uncertainty : ℝ) ^ 2) <
       ((aePrediction.value : ℝ) - (aeMeasured.value : ℝ)) ^ 2
@@ -530,8 +534,8 @@ theorem canonicalCsConditionalQEDBranch_flips_sign :
       canonicalCsConditionalQEDBranch.alphaRb.value ∧
     canonicalCsConditionalQEDBranch.alphaCs.disjointFrom
       canonicalCsConditionalQEDBranch.alphaRb ∧
-    canonicalCsConditionalQEDBranch.aeMeasured.disjointFrom
-      canonicalCsConditionalQEDBranch.aePrediction :=
+    Disjoint canonicalCsConditionalQEDBranch.aeMeasured.interval
+      canonicalCsConditionalQEDBranch.aePrediction.interval :=
   ⟨canonicalCsConditionalQEDBranch.csBelowAe,
    canonicalCsConditionalQEDBranch.aeBelowRb,
    canonicalCsConditionalQEDBranch.recoilDisjoint,
@@ -545,17 +549,17 @@ theorem electron_ae_qed_tension_2sigma :
   norm_num
 
 theorem electron_ae_qed_in_bound :
-    electron_ae_qed.consistentWith (Set.Icc (1159 / 1000000) (1160 / 1000000)) := by
-  apply Measurement.consistentWith_Icc
-  · simp [electron_ae_qed]; norm_num
-  · simp [electron_ae_qed]; norm_num
+    electron_ae_qed.interval ⊆ Set.Icc (1159 / 1000000) (1160 / 1000000) := by
+  rw [TheoryValue.interval_subset_Icc_iff]
+  simp only [electron_ae_qed]
+  push_cast
+  constructor <;> norm_num
 
 theorem electron_ae_long_chain_QED_with_tension_bundle :
-    electron_ae_measured.disjointFrom electron_ae_qed ∧
+    Disjoint electron_ae_measured.interval electron_ae_qed.interval ∧
     electron_ae_measured.consistentWith
       (Set.Icc (1159 / 1000000 : ℝ) (1160 / 1000000)) ∧
-    electron_ae_qed.consistentWith
-      (Set.Icc (1159 / 1000000 : ℝ) (1160 / 1000000)) ∧
+    electron_ae_qed.interval ⊆ Set.Icc (1159 / 1000000 : ℝ) (1160 / 1000000) ∧
     ¬ electron_ae_measured.consistentWith (Set.Icc (0 : ℝ) 0) :=
   ⟨electron_ae_qed_tension,
    electron_ae_consistent_with_qed_bound,
@@ -610,7 +614,7 @@ theorem eg2_w6_alpha_shift_tension_matches_derived :
       79 / 10 ^ 14 ∧
     eg2_w6_alphaCODATA2018 / (2 * Real.pi) - alphaCODATA2022 / (2 * Real.pi) <
       (electron_ae_qed.value : ℝ) - (electron_ae_measured.value : ℝ) ∧
-    electron_ae_measured.disjointFrom electron_ae_qed := by
+    Disjoint electron_ae_measured.interval electron_ae_qed.interval := by
   have hα22 : alphaCODATA2022 = 10 ^ 9 / 137035999177 := by
     unfold alphaCODATA2022
     simp only [alpha_inverse_codata2022]
@@ -652,7 +656,7 @@ theorem eg2_quadrature_tension_window_and_falsification_matches_derived :
     (electron_ae_qed.value : ℝ) - 3 * electron_ae_qed.uncertainty <
       (electron_ae_measured.value : ℝ) + 3 * electron_ae_measured.uncertainty ∧
     TestablePrediction.isConsistent (alpha := ElectronGMinus2Test) ∧
-    electron_ae_qed.consistentWith (Set.Icc (1159 / 1000000) (1160 / 1000000)) ∧
+    electron_ae_qed.interval ⊆ Set.Icc (1159 / 1000000) (1160 / 1000000) ∧
     ¬ electron_ae_measured.consistentWith (Set.Icc (0 : ℝ) 0) := by
   refine ⟨electron_ae_tension_exceeds_3sigma, ?_,
     electron_ae_qed_tension_2sigma, ?_,
@@ -690,7 +694,7 @@ theorem eg2_w14_three_loop_increment_and_fine_structure_ratio_matches_derived :
       Set.Icc (147 / 10 ^ 10 : ℝ) (149 / 10 ^ 10) ∧
     (alpha_inverse_codata2022.value : ℝ) - alpha_inverse_codata2018.value = 93 / 10 ^ 9 ∧
     (electron_ae_measured.uncertainty : ℝ) + electron_ae_qed.uncertainty = 36 / 10 ^ 14 ∧
-    electron_ae_qed.consistentWith (Set.Icc (1159 / 1000000) (1160 / 1000000)) :=
+    electron_ae_qed.interval ⊆ Set.Icc (1159 / 1000000) (1160 / 1000000) :=
   ⟨three_loop_increment_mem_band.1,
    three_loop_increment_mem_band.2,
    by simp [alpha_inverse_codata2022, alpha_inverse_codata2018]; norm_num,
@@ -705,7 +709,7 @@ theorem eg2_w18_gyromagnetic_three_loop_and_sub_ppt_precision_matches_derived :
       Set.Icc (112 / 10 ^ 12 : ℝ) (113 / 10 ^ 12) ∧
     (electron_ae_qed.uncertainty : ℝ) / electron_ae_qed.value ∈
       Set.Icc (198 / 10 ^ 12 : ℝ) (199 / 10 ^ 12) ∧
-    electron_ae_qed.consistentWith (Set.Icc (1159 / 1000000) (1160 / 1000000)) := by
+    electron_ae_qed.interval ⊆ Set.Icc (1159 / 1000000) (1160 / 1000000) := by
   have h3 := (Set.mem_Icc.mp
     eg2_w18_three_loop_window_and_post_schwinger_shift_matches_derived.2.1)
   refine ⟨by unfold eg2_electronGFactor; ring, ?_, ?_, ?_, electron_ae_qed_in_bound⟩
@@ -776,7 +780,7 @@ theorem eg2_w26_five_loop_post_three_loop_residual_and_gyromagnetic_gap_matches_
     eg2_electronGFactor electron_ae_qed.value -
       eg2_electronGFactor eg2_w6_threeLoopSum ∈
       Set.Icc (-83678 / 10 ^ 14 : ℝ) (56322 / 10 ^ 14) ∧
-    electron_ae_qed.consistentWith (Set.Icc (1159 / 1000000) (1160 / 1000000)) := by
+    electron_ae_qed.interval ⊆ Set.Icc (1159 / 1000000) (1160 / 1000000) := by
   have h3 := (Set.mem_Icc.mp
     eg2_w18_three_loop_window_and_post_schwinger_shift_matches_derived.2.1)
   have hq : (electron_ae_qed.value : ℝ) = 115965218161 / 10 ^ 14 := by
@@ -857,7 +861,7 @@ theorem eg2_w34_qed_2loop_g_matches_derived :
         ((electron_ae_qed.value : ℝ) - eg2_w6_threeLoopSum)) / 2 ∧
     (((electron_ae_measured.value : ℝ) + electron_ae_qed.value) / 2) - eg2_w6_threeLoopSum ∈
       Set.Icc (-4189 / 10 ^ 13 : ℝ) (2811 / 10 ^ 13) ∧
-    electron_ae_qed.consistentWith (Set.Icc (1159 / 1000000) (1160 / 1000000)) := by
+    electron_ae_qed.interval ⊆ Set.Icc (1159 / 1000000) (1160 / 1000000) := by
   have h2 := two_loop_sum_in_band
   have h3 := (Set.mem_Icc.mp
     eg2_w18_three_loop_window_and_post_schwinger_shift_matches_derived.2.1)

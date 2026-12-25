@@ -703,11 +703,10 @@ theorem landauer_shannon_entropy_max_and_universal_scaling_matches_derived :
     (∀ kB T c : ℝ,
       kB * T * binaryShannonEntropy (1 / 2) = landauer_w5_jouleFloor kB T ∧
       landauer_w5_jouleFloor kB (c * T) = c * landauer_w5_jouleFloor kB T) ∧
-    landauerCompatible landauer_erasure_jun.value ∧
+    landauerCompatible landauer_jun2014_asymptotic.value ∧
     ¬ sub_landauer_mutant.consistentWith
-        (TestablePrediction.theoreticalBound (alpha := LandauerTest)) ∧
-    TestablePrediction.isConsistent (alpha := LandauerTest) ∧
-    TestablePrediction.isConsistent (alpha := LandauerBerutTest) := by
+        (TestablePrediction.theoreticalBound (alpha := LandauerJun2014AsymptoticTest)) ∧
+    TestablePrediction.isConsistent (alpha := LandauerJun2014AsymptoticTest) := by
   have hhalf : binaryShannonEntropy (1 / 2) = Real.log 2 := by
     unfold binaryShannonEntropy
     have h1 : (1 - (1 / 2 : ℝ)) = (2 : ℝ)⁻¹ := by norm_num
@@ -717,8 +716,7 @@ theorem landauer_shannon_entropy_max_and_universal_scaling_matches_derived :
   refine ⟨?_, hhalf, by norm_num, ?_,
     jun_is_landauer_compatible,
     sub_landauer_claim_falsified,
-    landauerTest_consistent,
-    landauerBerutTest_consistent⟩
+    landauerJun2014AsymptoticTest_consistent⟩
   · intro p hp0 hp1
     have h1p : 0 < 1 - p := sub_pos.mpr hp1
     have hp_ne : p ≠ 0 := ne_of_gt hp0
@@ -784,11 +782,10 @@ def LandauerThermodynamicsCertificate : Prop :=
   (∀ kB T c : ℝ,
     kB * T * binaryShannonEntropy (1 / 2) = landauer_w5_jouleFloor kB T ∧
     landauer_w5_jouleFloor kB (c * T) = c * landauer_w5_jouleFloor kB T) ∧
-  landauerCompatible landauer_erasure_jun.value ∧
+  landauerCompatible landauer_jun2014_asymptotic.value ∧
   ¬ sub_landauer_mutant.consistentWith
-      (TestablePrediction.theoreticalBound (alpha := LandauerTest)) ∧
-  TestablePrediction.isConsistent (alpha := LandauerTest) ∧
-  TestablePrediction.isConsistent (alpha := LandauerBerutTest)
+      (TestablePrediction.theoreticalBound (alpha := LandauerJun2014AsymptoticTest)) ∧
+  TestablePrediction.isConsistent (alpha := LandauerJun2014AsymptoticTest)
 
 theorem landauer_thermodynamics_certificate : LandauerThermodynamicsCertificate :=
   landauer_shannon_entropy_max_and_universal_scaling_matches_derived

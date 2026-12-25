@@ -2,7 +2,7 @@ import PhysProof.Physics.Gravity.SchwarzschildPPN
 import PhysProof.Validation.CosmologyGravity.PrecisionGRTest
 import PhysProof.Util.AssertPureKernel
 
-/-! PPN Schwarzschild Cassini Tie — Routes the iff theorems of SchwarzschildPPN (the isotropic Schwarzschild expansion admits exactly γ = 1 and β = 1) into the Cassini and Lunar Laser Ranging measurement intervals. -/
+/-! PPN Schwarzschild Cassini Tie — Routes the iff theorems of SchwarzschildPPN (the isotropic Schwarzschild expansion admits exactly γ = 1 and β = 1) into the Cassini and INPOP10a planetary-ephemeris intervals. -/
 
 set_option linter.style.longLine false
 
@@ -20,8 +20,8 @@ theorem cassini_interval_eq :
   rw [Measurement.interval]
   congr 1 <;> simp [ppn_gamma] <;> norm_num
 
-theorem llr_interval_eq :
-    ppn_beta.interval = Set.Icc (999963 / 1000000 : ℝ) (1000119 / 1000000) := by
+theorem inpop_interval_eq :
+    ppn_beta.interval = Set.Icc (999881 / 1000000 : ℝ) (1000037 / 1000000) := by
   rw [Measurement.interval]
   congr 1 <;> simp [ppn_beta] <;> norm_num
 
@@ -40,7 +40,7 @@ theorem schwarzschild_gamma_mem_cassini (γ : ℝ)
   rw [(ppn_gamma_iff γ).mp h]
   exact gr_prediction_mem_ppn_gamma_interval
 
-theorem schwarzschild_beta_mem_llr (β : ℝ)
+theorem schwarzschild_beta_mem_inpop (β : ℝ)
     (h : (fun u => ppnLapse u - (1 - 2 * u + 2 * β * u ^ 2)) =o[𝓝[>] 0] (fun u => u ^ 2)) :
     β ∈ ppn_beta.interval := by
   rw [(ppn_beta_iff β).mp h]
@@ -53,7 +53,7 @@ theorem isotropic_grr_gamma_mem_cassini (M : ℝ) (hM : 0 < M) (γ : ℝ)
   rw [(isotropic_ppn_gamma_iff_grr M hM γ).mp h]
   exact gr_prediction_mem_ppn_gamma_interval
 
-theorem isotropic_lapse_beta_mem_llr (M : ℝ) (hM : 0 < M) (β : ℝ)
+theorem isotropic_lapse_beta_mem_inpop (M : ℝ) (hM : 0 < M) (β : ℝ)
     (h : (fun ρ => isotropicLapse M ρ - (1 - 2 * (M / ρ) + 2 * β * (M / ρ) ^ 2)) =o[atTop]
         (fun ρ => (M / ρ) ^ 2)) :
     β ∈ ppn_beta.interval := by
@@ -83,7 +83,7 @@ theorem schwarzschild_beta_mem_ppnBetaTest_bound (β : ℝ)
   show (1 : ℝ) ∈ Set.Icc (999 / 1000 : ℝ) (1001 / 1000)
   constructor <;> norm_num
 
-theorem schwarzschild_ppn_cassini_llr_tie :
+theorem schwarzschild_ppn_cassini_inpop_tie :
     {γ : ℝ | (fun u => ppnSpatial u - (1 + 2 * γ * u)) =o[𝓝[>] 0] (fun u => u)} = {1} ∧
     {β : ℝ | (fun u => ppnLapse u - (1 - 2 * u + 2 * β * u ^ 2)) =o[𝓝[>] 0]
         (fun u => u ^ 2)} = {1} ∧
@@ -98,8 +98,8 @@ theorem schwarzschild_ppn_cassini_llr_tie :
       (fun ρ => isotropicLapse M ρ - (1 - 2 * (M / ρ) + 2 * β * (M / ρ) ^ 2)) =o[atTop]
         (fun ρ => (M / ρ) ^ 2) → β ∈ ppn_beta.interval) :=
   ⟨schwarzschild_admitted_gamma_eq_singleton, schwarzschild_admitted_beta_eq_singleton,
-    fun γ h => schwarzschild_gamma_mem_cassini γ h, fun β h => schwarzschild_beta_mem_llr β h,
-    isotropic_grr_gamma_mem_cassini, isotropic_lapse_beta_mem_llr⟩
+    fun γ h => schwarzschild_gamma_mem_cassini γ h, fun β h => schwarzschild_beta_mem_inpop β h,
+    isotropic_grr_gamma_mem_cassini, isotropic_lapse_beta_mem_inpop⟩
 
 theorem without_lapse_gamma_not_mem_cassini (M : ℝ) (hM : 0 < M) (γ : ℝ)
     (h : (fun ρ => deriv (isotropicRadius M) ρ ^ 2 - (1 + 2 * γ * (M / ρ)))
@@ -124,7 +124,7 @@ theorem isotropic_beta_tie_needs_positive_mass :
         (fun ρ => (M / ρ) ^ 2) → β ∈ ppn_beta.interval := by
   intro h
   have h0 := h 0 0 (isotropic_beta_massless_admits_any 0)
-  rw [llr_interval_eq, Set.mem_Icc] at h0
+  rw [inpop_interval_eq, Set.mem_Icc] at h0
   norm_num at h0
 
 def bransDickeGamma (ω : ℝ) : ℝ := (1 + ω) / (2 + ω)
@@ -278,7 +278,7 @@ example : (1 : ℝ) ∈ ppn_gamma.interval :=
   schwarzschild_gamma_mem_cassini 1 ((ppn_gamma_iff 1).mpr rfl)
 
 example : (1 : ℝ) ∈ ppn_beta.interval :=
-  isotropic_lapse_beta_mem_llr 1 one_pos 1 ((isotropic_ppn_beta_iff 1 one_pos 1).mpr rfl)
+  isotropic_lapse_beta_mem_inpop 1 one_pos 1 ((isotropic_ppn_beta_iff 1 one_pos 1).mpr rfl)
 
 example : bransDickeGamma 0 = 1 / 2 ∧ bransDickeGamma 0 ∉ ppn_gamma.interval := by
   refine ⟨by norm_num [bransDickeGamma], ?_⟩
@@ -292,17 +292,17 @@ example : bransDickeGamma (-1000000) = 999999 / 999998 := by
   norm_num [bransDickeGamma]
 
 assert_pure_kernel cassini_interval_eq
-assert_pure_kernel llr_interval_eq
+assert_pure_kernel inpop_interval_eq
 assert_pure_kernel cassiniTwoSigma_eq
 assert_pure_kernel schwarzschild_gamma_mem_cassini
-assert_pure_kernel schwarzschild_beta_mem_llr
+assert_pure_kernel schwarzschild_beta_mem_inpop
 assert_pure_kernel isotropic_grr_gamma_mem_cassini
-assert_pure_kernel isotropic_lapse_beta_mem_llr
+assert_pure_kernel isotropic_lapse_beta_mem_inpop
 assert_pure_kernel schwarzschild_admitted_gamma_eq_singleton
 assert_pure_kernel schwarzschild_admitted_beta_eq_singleton
 assert_pure_kernel schwarzschild_gamma_mem_ppnGammaTest_bound
 assert_pure_kernel schwarzschild_beta_mem_ppnBetaTest_bound
-assert_pure_kernel schwarzschild_ppn_cassini_llr_tie
+assert_pure_kernel schwarzschild_ppn_cassini_inpop_tie
 assert_pure_kernel without_lapse_gamma_not_mem_cassini
 assert_pure_kernel isotropic_beta_massless_admits_any
 assert_pure_kernel isotropic_beta_tie_needs_positive_mass

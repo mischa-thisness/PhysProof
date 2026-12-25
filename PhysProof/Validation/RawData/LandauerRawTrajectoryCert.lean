@@ -1,7 +1,7 @@
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Util.ZeroAxiomKit
 
-/-! Landauer Published-Average E3 Cert — Pure CIC_0 rational ln(2) bracket against four printed mean erasure works from Bérut (2012) and Jun (2014). -/
+/-! Landauer Published-Value E3 Cert — Pure CIC_0 rational ln(2) bracket against the one asymptotic erasure work printed by Jun (2014), 0.71 ± 0.03 kT. -/
 
 namespace PhysProof.Validation.RawData.LandauerRawTrajectoryCert
 
@@ -10,7 +10,6 @@ open PhysProof.ZeroAxiomKit
 def landauerEmpiricalTierCode : Nat := 3
 def landauerCausalStatus : String := "RetrospectiveCanonical"
 def landauerZeroBundledRawData : Bool := true
-def landauerBerut2012Doi : String := "10.1038/nature10872"
 def landauerJun2014Doi : String := "10.1103/PhysRevLett.113.190601"
 
 def ln2Lo1e6 : Int := 693147
@@ -100,12 +99,10 @@ structure LandauerTrajectory where
   idCode : Nat
   wMean1e6 : Int
   sigma1e6 : Int
-  nTrajectories : Nat
   isFiniteTime : Bool
 
 def checkLandauerTrajectory (t : LandauerTrajectory) : Bool :=
   intLtBool 0 t.sigma1e6 &&
-  Nat.ble 100 t.nTrajectories &&
   intLeBool ln2Hi1e6 t.wMean1e6 &&
   (if t.isFiniteTime then
     intLeBool ln2Hi1e6 (t.wMean1e6 - 3 * t.sigma1e6)
@@ -115,40 +112,25 @@ def checkLandauerTrajectory (t : LandauerTrajectory) : Bool :=
 
 theorem checkLandauerTrajectory_sound {t : LandauerTrajectory}
     (h : checkLandauerTrajectory t = true) :
-    0 < t.sigma1e6 ∧ 100 ≤ t.nTrajectories ∧ ln2Hi1e6 ≤ t.wMean1e6 := by
-  have h123 := bool_and_left h
-  have h12 := bool_and_left h123
-  exact ⟨of_intLtBool (bool_and_left h12),
-         Nat.le_of_ble_eq_true (bool_and_right h12),
-         of_intLeBool (bool_and_right h123)⟩
+    0 < t.sigma1e6 ∧ ln2Hi1e6 ≤ t.wMean1e6 := by
+  have h12 := bool_and_left h
+  exact ⟨of_intLtBool (bool_and_left h12), of_intLeBool (bool_and_right h12)⟩
 
 def isSubLandauerViolation (t : LandauerTrajectory) (nSigma : Int) : Bool :=
   intLtBool 0 t.sigma1e6 &&
   intLtBool 0 nSigma &&
   intLtBool (t.wMean1e6 + nSigma * t.sigma1e6) ln2Lo1e6
 
-def berut2012Asymptotic : LandauerTrajectory := ⟨1, 710000, 50000, 600, false⟩
-def berut2012Tau5s : LandauerTrajectory := ⟨2, 1050000, 70000, 600, true⟩
-def jun2014Asymptotic : LandauerTrajectory := ⟨3, 710000, 30000, 1000, false⟩
-def jun2014Finite4Tau0 : LandauerTrajectory := ⟨4, 860000, 30000, 1000, true⟩
+def jun2014Asymptotic : LandauerTrajectory := ⟨3, 710000, 30000, false⟩
 
-def mutantSubLandauerAsymptotic : LandauerTrajectory := ⟨901, 520000, 30000, 1000, false⟩
-def mutantSubLandauerFiniteTime : LandauerTrajectory := ⟨902, 700000, 30000, 1000, true⟩
+def mutantSubLandauerAsymptotic : LandauerTrajectory := ⟨901, 520000, 30000, false⟩
+def mutantSubLandauerFiniteTime : LandauerTrajectory := ⟨902, 700000, 30000, true⟩
 
 def allPublishedTrajectories : List LandauerTrajectory :=
-  [berut2012Asymptotic, berut2012Tau5s, jun2014Asymptotic, jun2014Finite4Tau0]
+  [jun2014Asymptotic]
 
 def allMutantControls : List LandauerTrajectory :=
   [mutantSubLandauerAsymptotic, mutantSubLandauerFiniteTime]
-
-def checkInverseVarCombinedAsymptotic (t1 t2 : LandauerTrajectory) : Bool :=
-  let s1sq := t1.sigma1e6 * t1.sigma1e6
-  let s2sq := t2.sigma1e6 * t2.sigma1e6
-  let wNum := t1.wMean1e6 * s2sq + t2.wMean1e6 * s1sq
-  let wDen := s1sq + s2sq
-  intLtBool 0 s1sq && intLtBool 0 s2sq && intLtBool 0 wDen &&
-  intLeBool (1024 * ln2Hi1e6 * wDen) (1000 * wNum) &&
-  intLtBool (s1sq * s2sq) (26000 * 26000 * wDen)
 
 theorem negControl_subLandauer_asymptotic_rejected :
     checkLandauerTrajectory mutantSubLandauerAsymptotic = false ∧
@@ -171,20 +153,15 @@ theorem landauer_raw_trajectory_certificate :
     landauerEmpiricalTierCode = 3 ∧
     landauerZeroBundledRawData = true ∧
     checkLn2RationalBracket = true ∧
-    allPublishedTrajectories.length = 4 ∧
+    allPublishedTrajectories.length = 1 ∧
     allPublishedTrajectories.all checkLandauerTrajectory = true ∧
-    (0 < berut2012Asymptotic.sigma1e6 ∧ ln2Hi1e6 ≤ berut2012Asymptotic.wMean1e6) ∧
     (0 < jun2014Asymptotic.sigma1e6 ∧ ln2Hi1e6 ≤ jun2014Asymptotic.wMean1e6) ∧
-    checkInverseVarCombinedAsymptotic berut2012Asymptotic jun2014Asymptotic = true ∧
     allMutantControls.all (fun m => !checkLandauerTrajectory m) = true ∧
     isSubLandauerViolation mutantSubLandauerAsymptotic 5 = true ∧
     ¬ (ln2Hi1e6 ≤ mutantSubLandauerAsymptotic.wMean1e6) :=
   ⟨rfl, rfl, rfl, rfl, rfl,
-   ⟨(checkLandauerTrajectory_sound (t := berut2012Asymptotic) rfl).1,
-    (checkLandauerTrajectory_sound (t := berut2012Asymptotic) rfl).2.2⟩,
-   ⟨(checkLandauerTrajectory_sound (t := jun2014Asymptotic) rfl).1,
-    (checkLandauerTrajectory_sound (t := jun2014Asymptotic) rfl).2.2⟩,
-   rfl, rfl, rfl, negControl_subLandauer_asymptotic_rejected.2.2⟩
+   checkLandauerTrajectory_sound (t := jun2014Asymptotic) rfl,
+   rfl, rfl, negControl_subLandauer_asymptotic_rejected.2.2⟩
 
 assert_zero_axioms ln2_rational_bracket_exact
 assert_zero_axioms checkLandauerTrajectory_sound

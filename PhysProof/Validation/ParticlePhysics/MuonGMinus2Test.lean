@@ -17,8 +17,8 @@ def muon_amu_exp_2025 : Measurement where
   uncertainty_nonneg := by norm_num
   dimension := Dimension.dimensionless
 
-def muon_amu_sm_wp25 : Measurement where
-  experimentName := "Muon a_mu SM prediction (2025 Theory Initiative White Paper WP25, lattice-QCD LO HVP)"
+def muon_amu_sm_wp25 : TheoryValue where
+  quantityName := "Muon a_mu SM prediction (2025 Theory Initiative White Paper WP25, lattice-QCD LO HVP)"
   source := "Aliberti et al. (Muon g-2 Theory Initiative), Phys. Rept. 1143, 1-158 (2025)"
   doi := "10.1016/j.physrep.2025.08.002"
   year := 2025
@@ -33,7 +33,7 @@ theorem muon_amu_exp_2025_positive :
 
 theorem muon_amu_exp_2025_mem_wp25_interval :
     (muon_amu_exp_2025.value : ℝ) ∈ muon_amu_sm_wp25.interval := by
-  simp only [Measurement.interval, Set.mem_Icc, muon_amu_exp_2025, muon_amu_sm_wp25]
+  simp only [TheoryValue.interval, Set.mem_Icc, muon_amu_exp_2025, muon_amu_sm_wp25]
   push_cast
   constructor <;> norm_num
 
@@ -44,12 +44,10 @@ theorem muon_gminus2_wp25_consistent :
   · simp [muon_amu_exp_2025, muon_amu_sm_wp25]; norm_num
 
 theorem muon_gminus2_wp25_not_disjoint :
-    ¬ muon_amu_sm_wp25.disjointFrom muon_amu_exp_2025 := by
+    ¬ Disjoint muon_amu_sm_wp25.interval muon_amu_exp_2025.interval := by
   intro hd
-  exact Measurement.no_common_value_of_disjoint _ _ hd
-    ⟨(muon_amu_exp_2025.value : ℝ),
-      muon_amu_exp_2025_mem_wp25_interval,
-      muon_amu_exp_2025.value_mem_interval⟩
+  exact Set.disjoint_left.mp hd muon_amu_exp_2025_mem_wp25_interval
+    muon_amu_exp_2025.value_mem_interval
 
 theorem muon_gminus2_wp25_sub_one_sigma_derived :
     ((60 : ℝ) / 100) ^ 2 *
@@ -99,14 +97,8 @@ theorem muonGMinus2Test_consistent :
     TestablePrediction.isConsistent (alpha := MuonGMinus2Test) :=
   muon_gminus2_wp25_consistent
 
-theorem muon_amu_sm_wp25_consistent_with_bound :
-    muon_amu_sm_wp25.consistentWith
-      (TestablePrediction.theoreticalBound (alpha := MuonGMinus2Test)) := by
-  change muon_amu_sm_wp25.interval ⊆ muon_amu_sm_wp25.interval
-  exact Set.Subset.rfl
-
 theorem muon_gminus2_wp25_zero_tension_bundle :
-    ¬ muon_amu_sm_wp25.disjointFrom muon_amu_exp_2025 ∧
+    ¬ Disjoint muon_amu_sm_wp25.interval muon_amu_exp_2025.interval ∧
     muon_amu_exp_2025.consistentWith muon_amu_sm_wp25.interval ∧
     ((60 : ℝ) / 100) ^ 2 *
         ((muon_amu_exp_2025.uncertainty : ℝ) ^ 2 + (muon_amu_sm_wp25.uncertainty : ℝ) ^ 2) ≤

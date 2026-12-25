@@ -17,12 +17,12 @@ structure Triangle where
   speed_limit_side : Measurement
 
 def canonicalTriangle : Triangle where
-  landauer_side := landauer_erasure_jun
+  landauer_side := landauer_jun2014_asymptotic
   szilard_side := szilard_theoretical_ceiling
   speed_limit_side := mandelstam_tamm_saturation_coefficient
 
 theorem canonicalTriangle_landauer :
-    canonicalTriangle.landauer_side = landauer_erasure_jun := rfl
+    canonicalTriangle.landauer_side = landauer_jun2014_asymptotic := rfl
 
 theorem canonicalTriangle_szilard :
     canonicalTriangle.szilard_side = szilard_theoretical_ceiling := rfl
@@ -31,15 +31,11 @@ theorem canonicalTriangle_speed_limit :
     canonicalTriangle.speed_limit_side = mandelstam_tamm_saturation_coefficient := rfl
 
 theorem landauer_jun_szilard_normalized_agree :
-    |((landauer_erasure_jun.value : ℝ) - 1)| ≤
-      (landauer_erasure_jun.uncertainty : ℝ) := by
-  simp only [landauer_erasure_jun]
+    |((landauer_jun2014_asymptotic.value : ℝ) - 1)| ≤
+      (landauer_jun2014_asymptotic.uncertainty : ℝ) := by
+  simp only [landauer_jun2014_asymptotic]
   rw [abs_le]
   refine ⟨?_, ?_⟩ <;> push_cast <;> norm_num
-
-theorem landauer_berut_above_saturation :
-    1 < (landauer_erasure_berut.value : ℝ) := by
-  simp only [landauer_erasure_berut]; norm_num
 
 theorem szilard_ceiling_in_kt_ln2_units :
     (szilard_theoretical_ceiling.value : ℝ) / (693 / 1000) = 1 := by
@@ -55,15 +51,10 @@ theorem triangle_sides_dimensional_types :
   · rfl
 
 theorem triangle_numeric_hierarchy :
-    (landauer_erasure_jun.value : ℝ) <
-      (landauer_erasure_berut.value : ℝ) ∧
-    (landauer_erasure_berut.value : ℝ) <
+    (landauer_jun2014_asymptotic.value : ℝ) <
       (mandelstam_tamm_saturation_coefficient.value : ℝ) := by
-  refine ⟨?_, ?_⟩
-  · simp only [landauer_erasure_berut, landauer_erasure_jun]; norm_num
-  · simp only [landauer_erasure_berut,
-               mandelstam_tamm_saturation_coefficient]
-    norm_num
+  simp only [landauer_jun2014_asymptotic, mandelstam_tamm_saturation_coefficient]
+  norm_num
 
 theorem page_wootters_ceiling_below_mt_coefficient :
     (page_wootters_qm_ceiling.value : ℝ) <

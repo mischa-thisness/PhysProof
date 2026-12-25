@@ -8,24 +8,24 @@ import PhysProof.Util.AssertPureKernel
 namespace PhysProof
 
 def vip2_2022_pauli_exclusion_bound : Measurement where
-  experimentName := "VIP-2 LNGS open-system electron Pauli Exclusion Principle limit (beta^2 / 2)"
+  experimentName := "VIP-2 LNGS open-system electron Pauli Exclusion Principle upper limit on beta^2 / 2 (90 % confidence level)"
   source := "Napolitano et al. (VIP-2 Collaboration), Symmetry 14(5), 893 (2022)"
   doi := "10.3390/sym14050893"
   year := 2022
   value := 0
-  uncertainty := 68 / 10 ^ 43
+  uncertainty := 68 / 10 ^ 44
   uncertainty_nonneg := by norm_num
   dimension := Dimension.dimensionless
 
 inductive VIP2PauliExclusionTest : Type
 
 noncomputable instance : TestablePrediction VIP2PauliExclusionTest where
-  theoreticalBound := Set.Icc (-71 / 10 ^ 43) (71 / 10 ^ 43)
+  theoreticalBound := Set.Icc (-71 / 10 ^ 44) (71 / 10 ^ 44)
   measurement := vip2_2022_pauli_exclusion_bound
 
 theorem vip2PauliExclusionTest_consistent :
     TestablePrediction.isConsistent (alpha := VIP2PauliExclusionTest) := by
-  change vip2_2022_pauli_exclusion_bound.consistentWith (Set.Icc (-71 / 10 ^ 43) (71 / 10 ^ 43))
+  change vip2_2022_pauli_exclusion_bound.consistentWith (Set.Icc (-71 / 10 ^ 44) (71 / 10 ^ 44))
   rw [Measurement.consistentWith_Icc_iff]
   refine ⟨?_, ?_⟩ <;> simp [vip2_2022_pauli_exclusion_bound] <;> norm_num
 

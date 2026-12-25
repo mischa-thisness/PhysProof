@@ -384,7 +384,7 @@ assert_partial_domain_junk : ∀ (K : Type) [Field K] (u v : K), v ≠ 0 → u /
 assert_partial_domain_junk : ∀ (G : Type) [Group G] (u v : G), u / v = u * v⁻¹
 
 /--
-info: partialDomainJunk: total=3044 noTP=2557 Nat.sub=232 div=1678 inv=358 Real.sqrt=173 Real.log=754
+info: partialDomainJunk: total=3041 noTP=2554 Nat.sub=232 div=1675 inv=358 Real.sqrt=173 Real.log=754
 -/
 #guard_msgs (whitespace := lax) in
 #ratchet_partial_domain_junk "pins/partial_domain_junk.txt"
@@ -573,9 +573,9 @@ private def evalPriorRegimeAuditExpr (e : Expr) : MetaM (Option Name) := do
       return none
   | _ => return none
 
-private def validationUnauditedPriorCeiling : Nat := 160
+private def validationUnauditedPriorCeiling : Nat := 158
 
-private def bandUnauditedPriorCeiling : Nat := 44
+private def bandUnauditedPriorCeiling : Nat := 39
 
 private partial def collectValidatedPredictionEntries (env : Environment) (e : Expr)
     (visited : Std.HashSet Name) (acc : Array (Expr × Expr × Expr)) :
@@ -761,7 +761,6 @@ private def checkValidationPriorRegimesClean : MetaM Unit := do
   let bandEntries := collectBandClaimEntries bandInfo.value #[]
   if bandEntries.size != expectedBandLen then
     errors := errors.push s!"extracted {bandEntries.size} entries from `bandRegistry`, expected {expectedBandLen}"
-  let mut sawConditionalElectronAe := false
   let mut bandUnauditedCount : Nat := 0
   for (datumExpr, regExpr, auditExpr) in bandEntries do
     let datumCanon := (← withTransparency .reducible (whnf datumExpr)).consumeMData
@@ -805,16 +804,13 @@ private def checkValidationPriorRegimesClean : MetaM Unit := do
                     instReg == ``PhysProof.PriorRegime.ConditionalBranch then
               errors := errors.push s!"bandRegistry entry `{datumName}` declares `DirectPriorFree` but transitively uses `ConditionalBranch` target `{c}` (`{instName}`)"
           | none => pure ()
-        if datumName == ``PhysProof.ConditionalCsRecoilQED.electron_ae_qed then
-          sawConditionalElectronAe := true
-          if entryReg != ``PhysProof.PriorRegime.ConditionalBranch then
-            errors := errors.push s!"bandRegistry entry `{datumName}` must declare `ConditionalBranch`, got `{entryReg}`"
+        if datumName == ``PhysProof.alpha_inverse_mutant ||
+           datumName == ``PhysProof.alpha_s_5sigma_high then
+          errors := errors.push s!"bandRegistry entry `{datumName}` is a value made up for a mutation test, not a measurement"
     | _ =>
       errors := errors.push s!"bandRegistry entry has non-constant datum `{datumCanon}`"
   if bandUnauditedCount > bandUnauditedPriorCeiling then
     errors := errors.push s!"bandRegistry unaudited legacy priorRegime count ({bandUnauditedCount}) exceeds downward-ratcheted ceiling ({bandUnauditedPriorCeiling})"
-  unless sawConditionalElectronAe do
-    errors := errors.push "expected `ConditionalCsRecoilQED.electron_ae_qed` tagged `ConditionalBranch` in `bandRegistry`"
   unless errors.isEmpty do
     let sorted := errors.qsort (· < ·)
     throwError "assert_validation_prior_regimes_clean failed ({sorted.size} error(s)):\n  \
