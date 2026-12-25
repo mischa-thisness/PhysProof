@@ -269,7 +269,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene in PhysProof
 
 /--
-error: -- Found 4 errors in 70766 declarations (plus 59486 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 4 errors in 70918 declarations (plus 59595 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -290,7 +290,7 @@ This linter can be disabled with `@[nolint unusedPhysicsHyp]`. -/
 #lint only unusedPhysicsHyp in PhysProof
 
 /--
-error: -- Found 21 errors in 70766 declarations (plus 59486 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 21 errors in 70918 declarations (plus 59595 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsDataBinder` linter reports:
 UNUSED EXPLICIT DATA/TYPE BINDERS FOUND. Bind physical objects genuinely into the specification or remove the vacuous parameter.
@@ -1453,6 +1453,9 @@ assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.gross_disc
 assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.gross_discrete_hudson_qutrit_pure_density_iff
 assert_zero_axioms PhysProof.Quantum.Contextuality.FarkasMagicCert.farkas_convex_hull_impossibility_cic0
 assert_zero_axioms PhysProof.Quantum.Contextuality.FarkasMagicCert.farkas_magic_cic0_certificate
+assert_zero_axioms PhysProof.Quantum.Contextuality.PeresMerminCert.peres_mermin_cic0_certificate
+assert_zero_axioms PhysProof.Pregeometry.ThreeQutritCodeCert.three_qutrit_cic0_certificate
+assert_zero_axioms PhysProof.ProofEconomy.GoodhartCert.goodhart_divergence_cic0_certificate
 
 assert_axiom_retired "PhysProof.Constructive.transferMatrix_spectral_square_root_exists"
 assert_axiom_retired "PhysProof.FmsMechanismHolds.placeholder"
