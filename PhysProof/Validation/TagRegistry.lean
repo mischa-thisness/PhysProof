@@ -325,7 +325,7 @@ add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.WilsonGibbs.haar_poi
 add_to_phys_tag "PP-0123" "refute unres SRT" PhysProof.Awareness.bf_unrestrictedSRT_false
 add_to_phys_tier kernel_pure "empirical-epistemic" PhysProof.Awareness.bf_unrestrictedSRT_false
 
-add_to_phys_tag "PP-0124" "omnibus 262" PhysProof.validation_omnibus_conj
+add_to_phys_tag "PP-0124" "omnibus 252" PhysProof.validation_omnibus_conj
 add_to_phys_tier kernel_pure "empirical-epistemic" PhysProof.validation_omnibus_conj
 
 add_to_phys_tag "PP-0125" "Stacks fidelity" PhysProof.stacksFidelity_falsifies_label_means_scope
@@ -1634,25 +1634,26 @@ add_to_phys_tag "PP-0280" "3-SAT 1st moment bound" PhysProof.sat_hardness_first_
 add_to_phys_tier kernel_pure "compute-info-silicon" PhysProof.sat_hardness_first_moment_bound_matches_derived
 add_to_lit_ref BIB "FrancoPaull1983" "random 3-SAT bound" PhysProof.sat_hardness_first_moment_bound_matches_derived
 
-add_to_phys_tag "PP-0281" "NIST 2015 E4 Bell cert" PhysProof.Validation.RawData.NistBell2015Cert.nist_combined_four_holdouts_e4_certificate
-add_to_phys_tier kernel_pure "empirical-epistemic" PhysProof.Validation.RawData.NistBell2015Cert.nist_combined_four_holdouts_e4_certificate
-add_to_lit_ref BIB "Shalm2015" "NIST 2015 E4 holdouts" PhysProof.Validation.RawData.NistBell2015Cert.nist_combined_four_holdouts_e4_certificate
+add_to_phys_tag "PP-0281" "NIST 2015 E3.5 Bell cert" PhysProof.Validation.RawData.NistBell2015Cert.nist_combined_four_holdouts_certificate
+add_to_phys_tier kernel_pure "empirical-epistemic" PhysProof.Validation.RawData.NistBell2015Cert.nist_combined_four_holdouts_certificate
+add_to_lit_ref BIB "Shalm2015" "NIST 2015 E3.5 holdouts" PhysProof.Validation.RawData.NistBell2015Cert.nist_combined_four_holdouts_certificate
 
-add_to_phys_tag "PP-0282" "CMS Dimuon B-L E4 cert" PhysProof.Validation.RawData.CmsDimuonBMinusLCert.c3a_cms_dimuon_bg_free_e4_certificate
-add_to_phys_tier zero_axiom "empirical-epistemic" PhysProof.Validation.RawData.CmsDimuonBMinusLCert.c3a_cms_dimuon_bg_free_e4_certificate
-add_to_lit_ref BIB "PDG2024" "CMS Open Data E4 cert" PhysProof.Validation.RawData.CmsDimuonBMinusLCert.c3a_cms_dimuon_bg_free_e4_certificate
+add_to_phys_tag "PP-0282" "CMS Dimuon B-L E3.5 cert" PhysProof.Validation.RawData.CmsDimuonBMinusLCert.c3a_cms_dimuon_bg_free_certificate
+add_to_phys_tier zero_axiom "empirical-epistemic" PhysProof.Validation.RawData.CmsDimuonBMinusLCert.c3a_cms_dimuon_bg_free_certificate
+add_to_lit_ref BIB "PDG2024" "CMS Open Data E3.5 cert" PhysProof.Validation.RawData.CmsDimuonBMinusLCert.c3a_cms_dimuon_bg_free_certificate
 
-add_to_phys_tag "PP-0283" "Storz 2023 Bell E4" PhysProof.Validation.RawData.StorzSuperconductingBellCert.storz_superconducting_bell_e4_certificate
-add_to_phys_tier zero_axiom "empirical-epistemic" PhysProof.Validation.RawData.StorzSuperconductingBellCert.storz_superconducting_bell_e4_certificate
-add_to_lit_ref BIB "Storz2023" "Supercond Bell E4" PhysProof.Validation.RawData.StorzSuperconductingBellCert.storz_superconducting_bell_e4_certificate
+add_to_phys_tag "PP-0283" "Storz 2023 Bell E3" PhysProof.Validation.RawData.StorzSuperconductingBellCert.storz_superconducting_bell_certificate
+add_to_phys_tier zero_axiom "empirical-epistemic" PhysProof.Validation.RawData.StorzSuperconductingBellCert.storz_superconducting_bell_certificate
+add_to_lit_ref BIB "Storz2023" "Supercond Bell E3" PhysProof.Validation.RawData.StorzSuperconductingBellCert.storz_superconducting_bell_certificate
 
-add_to_phys_tag "PP-0284" "Neutrino Osc E4 cert" PhysProof.Validation.RawData.NeutrinoOscillationPoissonCert.neutrino_oscillation_poisson_e4_certificate
-add_to_phys_tier zero_axiom "empirical-epistemic" PhysProof.Validation.RawData.NeutrinoOscillationPoissonCert.neutrino_oscillation_poisson_e4_certificate
-add_to_lit_ref BIB "PDG2024" "KamLAND/DayaBay/T2K E4" PhysProof.Validation.RawData.NeutrinoOscillationPoissonCert.neutrino_oscillation_poisson_e4_certificate
+add_to_phys_tag "PP-0284" "Neutrino Osc E3 cert" PhysProof.Validation.RawData.NeutrinoOscillationPoissonCert.neutrino_oscillation_poisson_certificate
+add_to_phys_tier zero_axiom "empirical-epistemic" PhysProof.Validation.RawData.NeutrinoOscillationPoissonCert.neutrino_oscillation_poisson_certificate
+add_to_lit_ref BIB "PDG2024" "KamLAND/DayaBay/T2K E3" PhysProof.Validation.RawData.NeutrinoOscillationPoissonCert.neutrino_oscillation_poisson_certificate
 
-add_to_phys_tag "PP-0285" "Landauer Raw E4 cert" PhysProof.Validation.RawData.LandauerRawTrajectoryCert.landauer_raw_trajectory_e4_certificate
-add_to_phys_tier zero_axiom "empirical-epistemic" PhysProof.Validation.RawData.LandauerRawTrajectoryCert.landauer_raw_trajectory_e4_certificate
-add_to_lit_ref BIB "Dago2021LandauerPRL" "4-exp Landauer E4 cert" PhysProof.Validation.RawData.LandauerRawTrajectoryCert.landauer_raw_trajectory_e4_certificate
+add_to_phys_tag "PP-0285" "Landauer means E3 cert" PhysProof.Validation.RawData.LandauerRawTrajectoryCert.landauer_raw_trajectory_certificate
+add_to_phys_tier zero_axiom "empirical-epistemic" PhysProof.Validation.RawData.LandauerRawTrajectoryCert.landauer_raw_trajectory_certificate
+add_to_lit_ref BIB "Berut2012" "2 mean erasure works" PhysProof.Validation.RawData.LandauerRawTrajectoryCert.landauer_raw_trajectory_certificate
+add_to_lit_ref BIB "Jun2014" "2 mean erasure works" PhysProof.Validation.RawData.LandauerRawTrajectoryCert.landauer_raw_trajectory_certificate
 
 add_to_phys_tag "PP-0286" "LVK Kerr Area E3.5" PhysProof.Validation.RawData.LvkKerrAreaCert.c2_lvk_kerr_area_e35_certificate
 add_to_phys_tier zero_axiom "gravity-holography" PhysProof.Validation.RawData.LvkKerrAreaCert.c2_lvk_kerr_area_e35_certificate
@@ -1666,9 +1667,9 @@ add_to_phys_tag "PP-0288" "QPU Dual-SDP E3.5" PhysProof.Validation.RawData.QpuSh
 add_to_phys_tier zero_axiom "quantum-info" PhysProof.Validation.RawData.QpuShotCert.c5_qpu_dual_sdp_e35_certificate
 add_to_lit_ref BIB "PhysProof2026" "6-archive QPU SDP E3.5" PhysProof.Validation.RawData.QpuShotCert.c5_qpu_dual_sdp_e35_certificate
 
-add_to_phys_tag "PP-0289" "Alpha-Recoil E4 cert" PhysProof.Validation.RawData.AlphaRecoilTabletopCert.alpha_recoil_tabletop_e4_certificate
-add_to_phys_tier zero_axiom "empirical-epistemic" PhysProof.Validation.RawData.AlphaRecoilTabletopCert.alpha_recoil_tabletop_e4_certificate
-add_to_lit_ref BIB "Morel2020RubidiumAlpha" "Rb-87 vs Cs-133 E4" PhysProof.Validation.RawData.AlphaRecoilTabletopCert.alpha_recoil_tabletop_e4_certificate
+add_to_phys_tag "PP-0289" "Alpha-Recoil E3 cert" PhysProof.Validation.RawData.AlphaRecoilTabletopCert.alpha_recoil_tabletop_certificate
+add_to_phys_tier zero_axiom "empirical-epistemic" PhysProof.Validation.RawData.AlphaRecoilTabletopCert.alpha_recoil_tabletop_certificate
+add_to_lit_ref BIB "Morel2020RubidiumAlpha" "Rb-87 vs Cs-133 E3" PhysProof.Validation.RawData.AlphaRecoilTabletopCert.alpha_recoil_tabletop_certificate
 
 add_to_phys_tag "PP-0290" "CartPole 4D CROWN CIC0" PhysProof.NeuralControl.KernelReplay.CartPole4DCert.cartpole4d_crown_e4_certificate
 add_to_phys_tier zero_axiom "classical-pde" PhysProof.NeuralControl.KernelReplay.CartPole4DCert.cartpole4d_crown_e4_certificate
@@ -2179,15 +2180,15 @@ assert_premises_not_refutable PhysProof.gribov_no_global_gauge
 
 assert_premises_not_refutable PhysProof.elitzur_theorem_statement
 assert_premises_not_refutable PhysProof.sat_hardness_first_moment_bound_matches_derived
-assert_premises_not_refutable PhysProof.Validation.RawData.NistBell2015Cert.nist_combined_four_holdouts_e4_certificate
-assert_premises_not_refutable PhysProof.Validation.RawData.CmsDimuonBMinusLCert.c3a_cms_dimuon_bg_free_e4_certificate
-assert_premises_not_refutable PhysProof.Validation.RawData.StorzSuperconductingBellCert.storz_superconducting_bell_e4_certificate
-assert_premises_not_refutable PhysProof.Validation.RawData.NeutrinoOscillationPoissonCert.neutrino_oscillation_poisson_e4_certificate
-assert_premises_not_refutable PhysProof.Validation.RawData.LandauerRawTrajectoryCert.landauer_raw_trajectory_e4_certificate
+assert_premises_not_refutable PhysProof.Validation.RawData.NistBell2015Cert.nist_combined_four_holdouts_certificate
+assert_premises_not_refutable PhysProof.Validation.RawData.CmsDimuonBMinusLCert.c3a_cms_dimuon_bg_free_certificate
+assert_premises_not_refutable PhysProof.Validation.RawData.StorzSuperconductingBellCert.storz_superconducting_bell_certificate
+assert_premises_not_refutable PhysProof.Validation.RawData.NeutrinoOscillationPoissonCert.neutrino_oscillation_poisson_certificate
+assert_premises_not_refutable PhysProof.Validation.RawData.LandauerRawTrajectoryCert.landauer_raw_trajectory_certificate
 assert_premises_not_refutable PhysProof.Validation.RawData.LvkKerrAreaCert.c2_lvk_kerr_area_e35_certificate
 assert_premises_not_refutable PhysProof.Validation.RawData.CosmologyLDLCert.c4_cosmology_ldlt_e35_certificate
 assert_premises_not_refutable PhysProof.Validation.RawData.QpuShotCert.c5_qpu_dual_sdp_e35_certificate
-assert_premises_not_refutable PhysProof.Validation.RawData.AlphaRecoilTabletopCert.alpha_recoil_tabletop_e4_certificate
+assert_premises_not_refutable PhysProof.Validation.RawData.AlphaRecoilTabletopCert.alpha_recoil_tabletop_certificate
 assert_premises_not_refutable PhysProof.NeuralControl.KernelReplay.CartPole4DCert.cartpole4d_crown_e4_certificate
 assert_premises_not_refutable PhysProof.NeuralControl.KernelReplay.Quadrotor6DCert.quadrotor6d_crown_e4_certificate
 assert_premises_not_refutable PhysProof.NeuralControl.KernelReplay.Symplectic4DCert.symplectic4d_crown_e4_certificate

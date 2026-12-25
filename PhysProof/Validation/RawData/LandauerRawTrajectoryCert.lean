@@ -1,13 +1,13 @@
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Util.ZeroAxiomKit
 
-/-! Landauer Raw Trajectory E4 Cert — Pure CIC_0 rational ln(2) bracket and erasure work bounds. -/
+/-! Landauer Published-Average E3 Cert — Pure CIC_0 rational ln(2) bracket against four printed mean erasure works from Bérut (2012) and Jun (2014). -/
 
 namespace PhysProof.Validation.RawData.LandauerRawTrajectoryCert
 
 open PhysProof.ZeroAxiomKit
 
-def landauerEmpiricalTierCode : Nat := 4
+def landauerEmpiricalTierCode : Nat := 3
 def landauerCausalStatus : String := "RetrospectiveCanonical"
 def landauerZeroBundledRawData : Bool := true
 def landauerBerut2012Doi : String := "10.1038/nature10872"
@@ -167,8 +167,8 @@ theorem negControl_subLandauer_finiteTime_rejected :
   have hnn : Int.NonNeg (610000 - 693148) := h
   cases hnn
 
-theorem landauer_raw_trajectory_e4_certificate :
-    landauerEmpiricalTierCode = 4 ∧
+theorem landauer_raw_trajectory_certificate :
+    landauerEmpiricalTierCode = 3 ∧
     landauerZeroBundledRawData = true ∧
     checkLn2RationalBracket = true ∧
     allPublishedTrajectories.length = 4 ∧
@@ -190,6 +190,6 @@ assert_zero_axioms ln2_rational_bracket_exact
 assert_zero_axioms checkLandauerTrajectory_sound
 assert_zero_axioms negControl_subLandauer_asymptotic_rejected
 assert_zero_axioms negControl_subLandauer_finiteTime_rejected
-assert_zero_axioms landauer_raw_trajectory_e4_certificate
+assert_zero_axioms landauer_raw_trajectory_certificate
 
 end PhysProof.Validation.RawData.LandauerRawTrajectoryCert

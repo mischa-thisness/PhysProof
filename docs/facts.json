@@ -1,9 +1,9 @@
 {
   "note": "Written by physproof-live/scripts/docs_gate.py. Do not edit.",
-  "measured_on_top_of": "9fa23a446b2f8e7dcbc4af3c23a01e0ed625a73e",
+  "measured_on_top_of": "e34a484d318cb25db26626f4b0051c7a423b93de",
   "facts": {
     "project_lean_files": {
-      "value": "1844",
+      "value": "1842",
       "command": "git ls-files '*.lean' | grep -vc '^vendor/'"
     },
     "vendored_lean_files": {
@@ -11,7 +11,7 @@
       "command": "git ls-files 'vendor/*.lean' | wc -l"
     },
     "lean_files": {
-      "value": "10939",
+      "value": "10937",
       "command": "git ls-files '*.lean' | wc -l"
     },
     "headlines_whole": {
@@ -55,7 +55,7 @@
       "command": "git grep -hoE 'PP-[0-9]{4}' -- PhysProof/Validation/TagRegistry.lean PhysProof/Validation/Shards | sort -u | wc -l"
     },
     "refutations": {
-      "value": "99",
+      "value": "96",
       "command": "sed -nE 's/.*refutationRegistry\\.length = ([0-9]+).*/\\1/p' PhysProof/Validation/Omnibus.lean"
     },
     "council_records": {

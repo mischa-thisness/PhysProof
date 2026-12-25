@@ -117,14 +117,12 @@ import PhysProof.NumberTheory.Pi.HypothesisABarrier
 import PhysProof.NumberTheory.Pi.NormalWitness
 import PhysProof.NumberTheory.Pi.PiExponentBridge
 import PhysProof.NumberTheory.Pi.SahaSinhaSeries
-import PhysProof.Validation.CosmologyComplexityEmpiricalLadderTest
-import PhysProof.Validation.QuantumInfoEmpiricalLadderTest
 import PhysProof.Validation.SiliconThermoEmpiricalLadderTest
 import Lean.Elab.Command
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Validation Omnibus — Aggregates all 264 predictions, raw discharges, and the pi Lab pillar. -/
+/-! Validation Omnibus — Aggregates all 252 predictions, raw discharges, and the pi Lab pillar. -/
 
 set_option linter.style.longLine false
 
@@ -158,10 +156,6 @@ structure RefutedBound where
 
 noncomputable def validationChunk0 : List ValidatedPrediction :=
   [
-    { Experiment := AwarenessA1Test, consistent := awarenessA1Test_consistent },
-    { Experiment := AwarenessA2Test, consistent := awarenessA2Test_consistent },
-    { Experiment := AwarenessA3Test, consistent := awarenessA3Test_consistent },
-    { Experiment := AwarenessA4Test, consistent := awarenessA4Test_consistent },
     { Experiment := CMCPreferenceExperiment, consistent := cmc_preference_consistent },
     { Experiment := CollectiveSparseCodeTest, consistent := collectiveSparseCodeTest_consistent },
     { Experiment := CasimirEffectTest, consistent := casimirEffectTest_consistent },
@@ -358,8 +352,6 @@ noncomputable def validationChunk4 : List ValidatedPrediction :=
     { Experiment := BMVCoherenceTimeTest, consistent := bmvCoherenceTimeTest_consistent },
     { Experiment := GravitonMassTest, consistent := gravitonMassTest_consistent },
     { Experiment := AnalogHawkingTest, consistent := analogHawkingTest_consistent },
-    { Experiment := ImmirziDreyer2003Test, consistent := immirziDreyer2003Test_consistent },
-    { Experiment := ImmirziMeissner2004Test, consistent := immirziMeissner2004Test_consistent },
     { Experiment := LQCCriticalDensityTest, consistent := lqcCriticalDensityTest_consistent },
     { Experiment := LQCAreaGapTest, consistent := lqcAreaGapTest_consistent },
     { Experiment := LQCBounceIdentityTest, consistent := lqcBounceIdentityTest_consistent },
@@ -377,9 +369,6 @@ noncomputable def validationChunk5 : List ValidatedPrediction :=
     { Experiment := MMRatioDim2Test, consistent := mmRatioDim2Test_consistent },
     { Experiment := MMRatioDim4Test, consistent := mmRatioDim4Test_consistent },
     { Experiment := MMDimInferredTest, consistent := mmDimInferredTest_consistent },
-    { Experiment := LQGMinSpinTest, consistent := lqgMinSpinTest_consistent },
-    { Experiment := LQGSpinHalfCasimirTest, consistent := lqgSpinHalfCasimirTest_consistent },
-    { Experiment := LQGBarberoImmirziTest, consistent := lqgBarberoImmirziTest_consistent },
     { Experiment := AharonovBohmTest, consistent := aharonovBohmTest_consistent },
     { Experiment := Somaschi2016AntibunchingTest, consistent := somaschi2016AntibunchingTest_consistent },
     { Experiment := Rosenfeld2017CHSHTest, consistent := rosenfeld2017CHSHTest_consistent },
@@ -418,9 +407,6 @@ noncomputable def validationChunk5 : List ValidatedPrediction :=
 
 noncomputable def validationChunk6 : List ValidatedPrediction :=
   [
-    { Experiment := MandelstamTammCoefficientTest, consistent := mandelstamTammCoefficientTest_consistent },
-    { Experiment := MargolusLevitinCoefficientTest, consistent := margolusLevitinCoefficientTest_consistent },
-    { Experiment := LloydComputationCoefficientTest, consistent := lloydComputationCoefficientTest_consistent },
     { Experiment := Sat3FirstMomentN60Test, consistent := sat3FirstMomentN60Test_consistent },
     { Experiment := SatPopperCell.Sat3PopperCellTest, consistent := SatPopperCell.sat3PopperCellTest_consistent },
     { Experiment := SatPopperCell.Sat3TailBandN60A55Test, consistent := SatPopperCell.sat3TailBandN60A55Test_consistent },
@@ -543,9 +529,6 @@ noncomputable def refutationRegistry : List RefutedBound :=
     { datum := grover_3qubit_iterations, rivalBand := (Set.Icc (0 : ℝ) 1), refuted := grover_sub_optimal_iterations_falsified },
     { datum := barreiro_2008_sdc_capacity, rivalBand := (Set.Ici (21/10 : ℝ)), refuted := trans_quantum_sdc_rate_falsified },
     { datum := williams2017_sdc_capacity, rivalBand := (Set.Iic (Real.logb 2 3)), refuted := williams2017_refutes_three_state_band },
-    { datum := mandelstam_tamm_saturation_coefficient, rivalBand := (Set.Iic (1 : ℝ)), refuted := sub_mandelstam_tamm_evolution_falsified },
-    { datum := mandelstam_tamm_saturation_coefficient, rivalBand := (Set.Iio mtSaturationCoefficient), refuted := sub_mandelstam_tamm_evolution_falsified_tight },
-    { datum := mandelstam_tamm_saturation_coefficient, rivalBand := (Set.Iio ((15707 : ℝ) / 10000)), refuted := sub_mandelstam_tamm_evolution_falsified_rational },
     { datum := biosphere_neuronal_rate_measurement, rivalBand := (Set.Ici ((69 : ℝ) * 10 ^ 44)), refuted := biosphere_below_sun_compute_ceiling_falsified },
     { datum := lloyd_2000_ultimate_ceiling_ops_per_second, rivalBand := (Set.Ici ((55 : ℝ) * 10 ^ 49)), refuted := above_lloyd_ceiling_falsified },
     { datum := duda_2013_rans_overhead, rivalBand := (Set.Iio (0 : ℝ)), refuted := duda_2013_sub_entropy_falsified },
@@ -574,7 +557,6 @@ theorem BandClaim.cannot_be_historicalBenchQuarantined (b : BandClaim) :
 
 noncomputable def bandRegistry : List BandClaim :=
   [
-    { datum := awareness_A2_temperature, band := (Set.Ioc 0 500), holds := awarenessA2Test_consistent_paper_bound },
     { datum := co_vibrational_spacing_ratio, band := (Set.Icc (985 / 1000 : ℝ) (99 / 100)), holds := co_spacing_ratio_within_anharmonic_band },
     { datum := casimir_force_decca, band := (Set.Icc (99/100) (101/100)), holds := casimir_matches_qft },
     { datum := josephson_cgpm_1988, band := (Set.Icc (4835977 / 10 : ℝ) (4835981 / 10)), holds := josephson_cgpm_consistent_with_exact },
@@ -637,21 +619,17 @@ noncomputable def bandRegistry : List BandClaim :=
     { datum := stacksFidelity_frontier_overstated_either, band := (Set.Icc 2 12), holds := stacksFidelity_either_in_band }
   ]
 
-theorem validationRegistry_length : validationRegistry.length = 264 := by
+theorem validationRegistry_length : validationRegistry.length = 252 := by
   simp only [validationRegistry, validationChunk0, validationChunk1, validationChunk2, validationChunk3, validationChunk4, validationChunk5, validationChunk6, List.length_append, List.length_cons,
     List.length_nil]
 
-theorem refutationRegistry_length : refutationRegistry.length = 99 := by
+theorem refutationRegistry_length : refutationRegistry.length = 96 := by
   simp only [refutationRegistry, List.length_cons, List.length_nil]
 
-theorem bandRegistry_length : bandRegistry.length = 60 := by
+theorem bandRegistry_length : bandRegistry.length = 59 := by
   simp only [bandRegistry, List.length_cons, List.length_nil]
 
 private theorem validation_omnibus_step0 {R : Prop} (hR : R) :
-    TestablePrediction.isConsistent (alpha := AwarenessA1Test) ∧
-    TestablePrediction.isConsistent (alpha := AwarenessA2Test) ∧
-    TestablePrediction.isConsistent (alpha := AwarenessA3Test) ∧
-    TestablePrediction.isConsistent (alpha := AwarenessA4Test) ∧
     TestablePrediction.isConsistent (alpha := CMCPreferenceExperiment) ∧
     TestablePrediction.isConsistent (alpha := CollectiveSparseCodeTest) ∧
     TestablePrediction.isConsistent (alpha := CasimirEffectTest) ∧
@@ -664,7 +642,7 @@ private theorem validation_omnibus_step0 {R : Prop} (hR : R) :
     TestablePrediction.isConsistent (alpha := DebyeCopperTest) ∧
     TestablePrediction.isConsistent (alpha := BKTUniversalJumpTest) ∧
     R :=
-  ⟨awarenessA1Test_consistent, awarenessA2Test_consistent, awarenessA3Test_consistent, awarenessA4Test_consistent, cmc_preference_consistent, collectiveSparseCodeTest_consistent, casimirEffectTest_consistent, casimirLamoreauxTest_consistent, qheTest_consistent, josephsonKJTest_consistent, vonKlitzingRKTest_consistent, helium4_lambda_consistent, von_klitzing_1980_consistent, debye_copper_consistent, bkt_universal_jump_consistent, hR⟩
+  ⟨cmc_preference_consistent, collectiveSparseCodeTest_consistent, casimirEffectTest_consistent, casimirLamoreauxTest_consistent, qheTest_consistent, josephsonKJTest_consistent, vonKlitzingRKTest_consistent, helium4_lambda_consistent, von_klitzing_1980_consistent, debye_copper_consistent, bkt_universal_jump_consistent, hR⟩
 
 private theorem validation_omnibus_step1 {R : Prop} (hR : R) :
     TestablePrediction.isConsistent (alpha := AluminumCoherenceTest) ∧
@@ -876,12 +854,10 @@ private theorem validation_omnibus_step11 {R : Prop} (hR : R) :
     TestablePrediction.isConsistent (alpha := BMVCoherenceTimeTest) ∧
     TestablePrediction.isConsistent (alpha := GravitonMassTest) ∧
     TestablePrediction.isConsistent (alpha := AnalogHawkingTest) ∧
-    TestablePrediction.isConsistent (alpha := ImmirziDreyer2003Test) ∧
-    TestablePrediction.isConsistent (alpha := ImmirziMeissner2004Test) ∧
     TestablePrediction.isConsistent (alpha := LQCCriticalDensityTest) ∧
     TestablePrediction.isConsistent (alpha := LQCAreaGapTest) ∧
     R :=
-  ⟨sgrABekensteinTest_consistent, m87BekensteinTest_consistent, bd2DCoeffC0Test_consistent, bd2DCoeffC1Test_consistent, bd2DCoeffC2Test_consistent, bd2DChainActionTest_consistent, bmvDetectabilityTest_consistent, bmvTestMassTest_consistent, bmvSeparationTest_consistent, bmvCoherenceTimeTest_consistent, gravitonMassTest_consistent, analogHawkingTest_consistent, immirziDreyer2003Test_consistent, immirziMeissner2004Test_consistent, lqcCriticalDensityTest_consistent, lqcAreaGapTest_consistent, hR⟩
+  ⟨sgrABekensteinTest_consistent, m87BekensteinTest_consistent, bd2DCoeffC0Test_consistent, bd2DCoeffC1Test_consistent, bd2DCoeffC2Test_consistent, bd2DChainActionTest_consistent, bmvDetectabilityTest_consistent, bmvTestMassTest_consistent, bmvSeparationTest_consistent, bmvCoherenceTimeTest_consistent, gravitonMassTest_consistent, analogHawkingTest_consistent, lqcCriticalDensityTest_consistent, lqcAreaGapTest_consistent, hR⟩
 
 private theorem validation_omnibus_step12 {R : Prop} (hR : R) :
     TestablePrediction.isConsistent (alpha := LQCBounceIdentityTest) ∧
@@ -895,13 +871,10 @@ private theorem validation_omnibus_step12 {R : Prop} (hR : R) :
     TestablePrediction.isConsistent (alpha := MMRatioDim2Test) ∧
     TestablePrediction.isConsistent (alpha := MMRatioDim4Test) ∧
     TestablePrediction.isConsistent (alpha := MMDimInferredTest) ∧
-    TestablePrediction.isConsistent (alpha := LQGMinSpinTest) ∧
-    TestablePrediction.isConsistent (alpha := LQGSpinHalfCasimirTest) ∧
-    TestablePrediction.isConsistent (alpha := LQGBarberoImmirziTest) ∧
     TestablePrediction.isConsistent (alpha := AharonovBohmTest) ∧
     TestablePrediction.isConsistent (alpha := Somaschi2016AntibunchingTest) ∧
     R :=
-  ⟨lqcBounceIdentityTest_consistent, eqgLowerBoundTest_consistent, grbPhotonEnergyTest_consistent, grbPhotonEnergyHighTest_consistent, grbTimeLagBoundTest_consistent, mmRatioDim5Test_consistent, mmRatioDim6Test_consistent, mmRatioDim7Test_consistent, mmRatioDim2Test_consistent, mmRatioDim4Test_consistent, mmDimInferredTest_consistent, lqgMinSpinTest_consistent, lqgSpinHalfCasimirTest_consistent, lqgBarberoImmirziTest_consistent, aharonovBohmTest_consistent, somaschi2016AntibunchingTest_consistent, hR⟩
+  ⟨lqcBounceIdentityTest_consistent, eqgLowerBoundTest_consistent, grbPhotonEnergyTest_consistent, grbPhotonEnergyHighTest_consistent, grbTimeLagBoundTest_consistent, mmRatioDim5Test_consistent, mmRatioDim6Test_consistent, mmRatioDim7Test_consistent, mmRatioDim2Test_consistent, mmRatioDim4Test_consistent, mmDimInferredTest_consistent, aharonovBohmTest_consistent, somaschi2016AntibunchingTest_consistent, hR⟩
 
 private theorem validation_omnibus_step13 {R : Prop} (hR : R) :
     TestablePrediction.isConsistent (alpha := Rosenfeld2017CHSHTest) ∧
@@ -944,9 +917,6 @@ private theorem validation_omnibus_step14 {R : Prop} (hR : R) :
   ⟨merminGHZTest_consistent, merminGHZQMIdealTest_consistent, merminGHZLHVCeilingTest_consistent, groverThreeQubitTest_consistent, heisenbergScalingTest_consistent, magicStateFidelityTest_consistent, qdPhotonicObjectivityTestA_consistent, qdPhotonicObjectivityTestB_consistent, sorkinKautenTest_consistent, sorkinSinhaTest_consistent, barreiro2008SDCTest_consistent, sdcLinearOpticsBoundTest_consistent, sdcQuantumMaxTest_consistent, williams2017CapacityTest_consistent, teleportationTest_consistent, sycamoreXebTest_consistent, hR⟩
 
 private theorem validation_omnibus_step15 {R : Prop} (hR : R) :
-    TestablePrediction.isConsistent (alpha := MandelstamTammCoefficientTest) ∧
-    TestablePrediction.isConsistent (alpha := MargolusLevitinCoefficientTest) ∧
-    TestablePrediction.isConsistent (alpha := LloydComputationCoefficientTest) ∧
     TestablePrediction.isConsistent (alpha := Sat3FirstMomentN60Test) ∧
     TestablePrediction.isConsistent (alpha := SatPopperCell.Sat3PopperCellTest) ∧
     TestablePrediction.isConsistent (alpha := SatPopperCell.Sat3TailBandN60A55Test) ∧
@@ -961,7 +931,7 @@ private theorem validation_omnibus_step15 {R : Prop} (hR : R) :
     TestablePrediction.isConsistent (alpha := UniverseEntropyEganLineweaverTest) ∧
     TestablePrediction.isConsistent (alpha := CosmicHorizonBoussoBoundTest) ∧
     R :=
-  ⟨mandelstamTammCoefficientTest_consistent, margolusLevitinCoefficientTest_consistent, lloydComputationCoefficientTest_consistent, sat3FirstMomentN60Test_consistent, SatPopperCell.sat3PopperCellTest_consistent, SatPopperCell.sat3TailBandN60A55Test_consistent, biosphere_consistent_below_sun_ceiling, stacksFidelity_label_overstatement_consistent, apple_m4_max_consistent_with_lloyd_ceiling, commodity_2003_consistent_with_lloyd_ceiling, lloyd_printed_value_consistent_with_own_band, spec_failure_consistent, bcsRatioTinTest_consistent, bcsRatioAluminumTest_consistent, universeEntropyEganLineweaverTest_consistent, cosmicHorizonBoussoBoundTest_consistent, hR⟩
+  ⟨sat3FirstMomentN60Test_consistent, SatPopperCell.sat3PopperCellTest_consistent, SatPopperCell.sat3TailBandN60A55Test_consistent, biosphere_consistent_below_sun_ceiling, stacksFidelity_label_overstatement_consistent, apple_m4_max_consistent_with_lloyd_ceiling, commodity_2003_consistent_with_lloyd_ceiling, lloyd_printed_value_consistent_with_own_band, spec_failure_consistent, bcsRatioTinTest_consistent, bcsRatioAluminumTest_consistent, universeEntropyEganLineweaverTest_consistent, cosmicHorizonBoussoBoundTest_consistent, hR⟩
 
 private theorem validation_omnibus_step16 :
     TestablePrediction.isConsistent (alpha := SmbhEntropyDominanceTest) ∧
@@ -988,10 +958,6 @@ private theorem validation_omnibus_step16 :
 
 set_option maxRecDepth 4096 in
 theorem validation_omnibus_conj :
-    TestablePrediction.isConsistent (alpha := AwarenessA1Test) ∧
-    TestablePrediction.isConsistent (alpha := AwarenessA2Test) ∧
-    TestablePrediction.isConsistent (alpha := AwarenessA3Test) ∧
-    TestablePrediction.isConsistent (alpha := AwarenessA4Test) ∧
     TestablePrediction.isConsistent (alpha := CMCPreferenceExperiment) ∧
     TestablePrediction.isConsistent (alpha := CollectiveSparseCodeTest) ∧
     TestablePrediction.isConsistent (alpha := CasimirEffectTest) ∧
@@ -1172,8 +1138,6 @@ theorem validation_omnibus_conj :
     TestablePrediction.isConsistent (alpha := BMVCoherenceTimeTest) ∧
     TestablePrediction.isConsistent (alpha := GravitonMassTest) ∧
     TestablePrediction.isConsistent (alpha := AnalogHawkingTest) ∧
-    TestablePrediction.isConsistent (alpha := ImmirziDreyer2003Test) ∧
-    TestablePrediction.isConsistent (alpha := ImmirziMeissner2004Test) ∧
     TestablePrediction.isConsistent (alpha := LQCCriticalDensityTest) ∧
     TestablePrediction.isConsistent (alpha := LQCAreaGapTest) ∧
     TestablePrediction.isConsistent (alpha := LQCBounceIdentityTest) ∧
@@ -1187,9 +1151,6 @@ theorem validation_omnibus_conj :
     TestablePrediction.isConsistent (alpha := MMRatioDim2Test) ∧
     TestablePrediction.isConsistent (alpha := MMRatioDim4Test) ∧
     TestablePrediction.isConsistent (alpha := MMDimInferredTest) ∧
-    TestablePrediction.isConsistent (alpha := LQGMinSpinTest) ∧
-    TestablePrediction.isConsistent (alpha := LQGSpinHalfCasimirTest) ∧
-    TestablePrediction.isConsistent (alpha := LQGBarberoImmirziTest) ∧
     TestablePrediction.isConsistent (alpha := AharonovBohmTest) ∧
     TestablePrediction.isConsistent (alpha := Somaschi2016AntibunchingTest) ∧
     TestablePrediction.isConsistent (alpha := Rosenfeld2017CHSHTest) ∧
@@ -1224,9 +1185,6 @@ theorem validation_omnibus_conj :
     TestablePrediction.isConsistent (alpha := Williams2017CapacityTest) ∧
     TestablePrediction.isConsistent (alpha := TeleportationTest) ∧
     TestablePrediction.isConsistent (alpha := SycamoreXebTest) ∧
-    TestablePrediction.isConsistent (alpha := MandelstamTammCoefficientTest) ∧
-    TestablePrediction.isConsistent (alpha := MargolusLevitinCoefficientTest) ∧
-    TestablePrediction.isConsistent (alpha := LloydComputationCoefficientTest) ∧
     TestablePrediction.isConsistent (alpha := Sat3FirstMomentN60Test) ∧
     TestablePrediction.isConsistent (alpha := SatPopperCell.Sat3PopperCellTest) ∧
     TestablePrediction.isConsistent (alpha := SatPopperCell.Sat3TailBandN60A55Test) ∧
@@ -1402,6 +1360,20 @@ private def collectQuarantinedPriorExperiments (env : Environment) :
             | _ => pure ()
   return out
 
+private def nonMeasuredExperiments : List (Name × String) :=
+  [ (``AwarenessA1Test, "Length of the empty code, set by this project; no experiment."),
+    (``AwarenessA2Test, "Room temperature of 295 K assumed by this project; no experiment."),
+    (``AwarenessA3Test, "Number of classes produced by this project's own classifier; no experiment."),
+    (``AwarenessA4Test, "Error budget chosen by this project; no experiment."),
+    (``MandelstamTammCoefficientTest, "Decimal value of pi/2 from the 1945 theory paper; no experiment."),
+    (``MargolusLevitinCoefficientTest, "Decimal value of pi/2 from the 1998 theory paper; no experiment."),
+    (``LloydComputationCoefficientTest, "Decimal value of 2/pi from the 2000 theory paper; no experiment."),
+    (``LQGMinSpinTest, "Smallest spin label of the theory; no experiment."),
+    (``LQGSpinHalfCasimirTest, "Exact Casimir value 3/4 of the theory; no experiment."),
+    (``LQGBarberoImmirziTest, "Barbero-Immirzi parameter fixed by matching black-hole entropy in theory; no experiment."),
+    (``ImmirziDreyer2003Test, "Barbero-Immirzi parameter derived in theory; no experiment."),
+    (``ImmirziMeissner2004Test, "Barbero-Immirzi parameter derived in theory; no experiment.") ]
+
 private def checkOmnibusComplete : MetaM Unit := do
   let env ← getEnv
   let some (.defnInfo regInfo) := env.find? ``validationRegistry
@@ -1409,6 +1381,9 @@ private def checkOmnibusComplete : MetaM Unit := do
   let (_, registered) := collectValidatedExperiments env regInfo.value {} {}
   if registered.size == 0 then
     throwError "assert_omnibus_complete failed: extracted 0 experiments from `validationRegistry`"
+  for (expName, why) in nonMeasuredExperiments do
+    if registered.contains expName then
+      throwError "assert_omnibus_complete failed: `{expName}` is registered but is not a measurement: {why}"
   let quarantined ← collectQuarantinedPriorExperiments env
   let mods := env.header.moduleNames
   let mut missing : Array String := #[]
@@ -1429,7 +1404,8 @@ private def checkOmnibusComplete : MetaM Unit := do
             | .const expName _ =>
               if expName != ``ToyExperiment &&
                  !registered.contains expName &&
-                 !quarantined.contains expName then
+                 !quarantined.contains expName &&
+                 !nonMeasuredExperiments.any (·.1 == expName) then
                 missing := missing.push s!"{expName} (instance {n})"
             | _ => pure ()
   unless missing.isEmpty do
@@ -1459,20 +1435,20 @@ def e4CertificateRegistry : List PhysProof.Validation.RawData.E4CertificateDescr
       causalStatusValid := rfl
       isZeroAxiomCic0 := true
       witnessPassed := true },
-    { certId := "nist2015_bell_four_holdouts_e4"
+    { certId := "nist2015_bell_four_holdouts"
       moduleName := "PhysProof.Validation.RawData.NistBell2015Cert"
-      certTheoremName := "PhysProof.Validation.RawData.NistBell2015Cert.nist_combined_four_holdouts_e4_certificate"
+      certTheoremName := "PhysProof.Validation.RawData.NistBell2015Cert.nist_combined_four_holdouts_certificate"
       domain := .BellOptics
-      etier := .E4RawKernel
+      etier := .E35OffKernelReduction
       causalStatus := .RetrospectiveCanonical
       causalStatusValid := rfl
       isZeroAxiomCic0 := true
       witnessPassed := true },
-    { certId := "c3a_cms_dimuon_bg_free_e4"
+    { certId := "c3a_cms_dimuon_bg_free"
       moduleName := "PhysProof.Validation.RawData.CmsDimuonBMinusLCert"
-      certTheoremName := "PhysProof.Validation.RawData.CmsDimuonBMinusLCert.c3a_cms_dimuon_bg_free_e4_certificate"
+      certTheoremName := "PhysProof.Validation.RawData.CmsDimuonBMinusLCert.c3a_cms_dimuon_bg_free_certificate"
       domain := .Collider
-      etier := .E4RawKernel
+      etier := .E35OffKernelReduction
       causalStatus := .RetrospectiveCanonical
       causalStatusValid := rfl
       isZeroAxiomCic0 := true
@@ -1513,38 +1489,38 @@ def e4CertificateRegistry : List PhysProof.Validation.RawData.E4CertificateDescr
       causalStatusValid := rfl
       isZeroAxiomCic0 := true
       witnessPassed := true },
-    { certId := "landauer_raw_trajectory_e4"
+    { certId := "landauer_raw_trajectory"
       moduleName := "PhysProof.Validation.RawData.LandauerRawTrajectoryCert"
-      certTheoremName := "PhysProof.Validation.RawData.LandauerRawTrajectoryCert.landauer_raw_trajectory_e4_certificate"
+      certTheoremName := "PhysProof.Validation.RawData.LandauerRawTrajectoryCert.landauer_raw_trajectory_certificate"
       domain := .TabletopPrecision
-      etier := .E4RawKernel
+      etier := .E3PublishedValue
       causalStatus := .RetrospectiveCanonical
       causalStatusValid := rfl
       isZeroAxiomCic0 := true
       witnessPassed := true },
-    { certId := "alpha_recoil_tabletop_e4"
+    { certId := "alpha_recoil_tabletop"
       moduleName := "PhysProof.Validation.RawData.AlphaRecoilTabletopCert"
-      certTheoremName := "PhysProof.Validation.RawData.AlphaRecoilTabletopCert.alpha_recoil_tabletop_e4_certificate"
+      certTheoremName := "PhysProof.Validation.RawData.AlphaRecoilTabletopCert.alpha_recoil_tabletop_certificate"
       domain := .TabletopPrecision
-      etier := .E4RawKernel
+      etier := .E3PublishedValue
       causalStatus := .RetrospectiveCanonical
       causalStatusValid := rfl
       isZeroAxiomCic0 := true
       witnessPassed := true },
-    { certId := "neutrino_oscillation_poisson_e4"
+    { certId := "neutrino_oscillation_poisson"
       moduleName := "PhysProof.Validation.RawData.NeutrinoOscillationPoissonCert"
-      certTheoremName := "PhysProof.Validation.RawData.NeutrinoOscillationPoissonCert.neutrino_oscillation_poisson_e4_certificate"
+      certTheoremName := "PhysProof.Validation.RawData.NeutrinoOscillationPoissonCert.neutrino_oscillation_poisson_certificate"
       domain := .Neutrino
-      etier := .E4RawKernel
+      etier := .E3PublishedValue
       causalStatus := .RetrospectiveCanonical
       causalStatusValid := rfl
       isZeroAxiomCic0 := true
       witnessPassed := true },
-    { certId := "storz_superconducting_bell_e4"
+    { certId := "storz_superconducting_bell"
       moduleName := "PhysProof.Validation.RawData.StorzSuperconductingBellCert"
-      certTheoremName := "PhysProof.Validation.RawData.StorzSuperconductingBellCert.storz_superconducting_bell_e4_certificate"
+      certTheoremName := "PhysProof.Validation.RawData.StorzSuperconductingBellCert.storz_superconducting_bell_certificate"
       domain := .BellOptics
-      etier := .E4RawKernel
+      etier := .E3PublishedValue
       causalStatus := .RetrospectiveCanonical
       causalStatusValid := rfl
       isZeroAxiomCic0 := true

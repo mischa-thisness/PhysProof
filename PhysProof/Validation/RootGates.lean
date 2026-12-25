@@ -384,7 +384,7 @@ assert_partial_domain_junk : ∀ (K : Type) [Field K] (u v : K), v ≠ 0 → u /
 assert_partial_domain_junk : ∀ (G : Type) [Group G] (u v : G), u / v = u * v⁻¹
 
 /--
-info: partialDomainJunk: total=3069 noTP=2582 Nat.sub=232 div=1703 inv=358 Real.sqrt=173 Real.log=754
+info: partialDomainJunk: total=3064 noTP=2577 Nat.sub=232 div=1698 inv=358 Real.sqrt=173 Real.log=754
 -/
 #guard_msgs (whitespace := lax) in
 #ratchet_partial_domain_junk "pins/partial_domain_junk.txt"
@@ -573,9 +573,9 @@ private def evalPriorRegimeAuditExpr (e : Expr) : MetaM (Option Name) := do
       return none
   | _ => return none
 
-private def validationUnauditedPriorCeiling : Nat := 244
+private def validationUnauditedPriorCeiling : Nat := 232
 
-private def bandUnauditedPriorCeiling : Nat := 51
+private def bandUnauditedPriorCeiling : Nat := 50
 
 private partial def collectValidatedPredictionEntries (env : Environment) (e : Expr)
     (visited : Std.HashSet Name) (acc : Array (Expr × Expr × Expr)) :
@@ -1000,16 +1000,16 @@ assert_pure_kernel PhysProof.QuantumInfo.LiebRobinson.ratLiebRobinsonEnvelope_so
 assert_pure_kernel PhysProof.QuantumInfo.LiebRobinson.negControl_overlapping_support_refutes_zero_time_lightcone
 assert_pure_kernel PhysProof.Validation.RawData.MicroKernel.negControl_bell16_fairCoin_wealth_lt_one
 assert_pure_kernel PhysProof.Validation.RawData.NistBell2015Cert.nist_01_11_pef_admissible
-assert_pure_kernel PhysProof.Validation.RawData.NistBell2015Cert.nist_19_45_e4_certificate
-assert_pure_kernel PhysProof.Validation.RawData.NistBell2015Cert.nist_17_04_completeblind_e4_certificate
-assert_pure_kernel PhysProof.Validation.RawData.NistBell2015Cert.nist_02_54_e4_certificate
-assert_pure_kernel PhysProof.Validation.RawData.NistBell2015Cert.nist_03_43_e4_certificate
+assert_pure_kernel PhysProof.Validation.RawData.NistBell2015Cert.nist_19_45_certificate
+assert_pure_kernel PhysProof.Validation.RawData.NistBell2015Cert.nist_17_04_completeblind_certificate
+assert_pure_kernel PhysProof.Validation.RawData.NistBell2015Cert.nist_02_54_certificate
+assert_pure_kernel PhysProof.Validation.RawData.NistBell2015Cert.nist_03_43_certificate
 assert_pure_kernel PhysProof.Validation.RawData.NistBell2015Cert.nist_negControl_lhv_biased_100M_certificate
-assert_pure_kernel PhysProof.Validation.RawData.NistBell2015Cert.nist_combined_four_holdouts_e4_certificate
+assert_pure_kernel PhysProof.Validation.RawData.NistBell2015Cert.nist_combined_four_holdouts_certificate
 assert_pure_kernel PhysProof.Validation.RawData.QpuShotCert.checkDephasingDualSDP_sound
 assert_pure_kernel PhysProof.Validation.RawData.QpuShotCert.checkThreeBasisHoeffdingSlack_sound
 assert_pure_kernel PhysProof.Validation.RawData.QpuShotCert.c5_qpu_dual_sdp_e35_certificate
-assert_pure_kernel PhysProof.Validation.RawData.CmsDimuonBMinusLCert.c3a_cms_dimuon_bg_free_e4_certificate
+assert_pure_kernel PhysProof.Validation.RawData.CmsDimuonBMinusLCert.c3a_cms_dimuon_bg_free_certificate
 assert_pure_kernel PhysProof.Validation.RawData.CmsDimuonBMinusLCert.c3a_cms_dimuon_drell_yan_e35_certificate
 assert_pure_kernel PhysProof.Validation.RawData.CosmologyLDLCert.int_ldlt_det_identity
 assert_pure_kernel PhysProof.Validation.RawData.CosmologyLDLCert.int_mahalanobis_num_nonneg
@@ -1240,10 +1240,10 @@ assert_pure_kernel PhysProof.HolographicEntropy.CasiniBoundHolds.placeholder
 assert_pure_kernel PhysProof.HolographicEntropy.casini_bekenstein_rindler_witness
 assert_pure_kernel PhysProof.HolographicEntropy.casini_bound_negative_controls
 assert_zero_axioms PhysProof.NeuralControl.KernelReplay.CartPole4DCert.cartpole4d_crown_e4_certificate
-assert_zero_axioms PhysProof.Validation.RawData.LandauerRawTrajectoryCert.landauer_raw_trajectory_e4_certificate
-assert_zero_axioms PhysProof.Validation.RawData.AlphaRecoilTabletopCert.alpha_recoil_tabletop_e4_certificate
-assert_zero_axioms PhysProof.Validation.RawData.NeutrinoOscillationPoissonCert.neutrino_oscillation_poisson_e4_certificate
-assert_zero_axioms PhysProof.Validation.RawData.StorzSuperconductingBellCert.storz_superconducting_bell_e4_certificate
+assert_zero_axioms PhysProof.Validation.RawData.LandauerRawTrajectoryCert.landauer_raw_trajectory_certificate
+assert_zero_axioms PhysProof.Validation.RawData.AlphaRecoilTabletopCert.alpha_recoil_tabletop_certificate
+assert_zero_axioms PhysProof.Validation.RawData.NeutrinoOscillationPoissonCert.neutrino_oscillation_poisson_certificate
+assert_zero_axioms PhysProof.Validation.RawData.StorzSuperconductingBellCert.storz_superconducting_bell_certificate
 assert_zero_axioms PhysProof.NeuralControl.KernelReplay.Quadrotor6DCert.quadrotor6d_crown_e4_certificate
 assert_zero_axioms PhysProof.NeuralControl.KernelReplay.Symplectic4DCert.symplectic4d_crown_e4_certificate
 assert_zero_axioms PhysProof.NeuralControl.KernelReplay.Lindblad2QCert.lindblad2q_crown_e4_certificate

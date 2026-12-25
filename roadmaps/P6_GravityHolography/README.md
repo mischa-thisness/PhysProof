@@ -21,4 +21,4 @@
 - **Tags:** `PP-0227`, `PP-0124`
 - **Est. Sessions:** `0` · **Colab CU:** `0`
 - *Needs:* `P6.1`, `P9.3`
-- **Done criteria:** Shipped `PhysProof/Validation/CosmologyComplexityEmpiricalLadderTest.lean` (`8de572f7`), promoting cosmology/causet/Kerr bridges from `E2` to `E3` under `PriorRegime` with locked citations and zero custom axioms.
+- **Done criteria:** Shipped cosmology/causet/Kerr bridges under `PriorRegime` with locked citations and zero custom axioms. `CosmologyComplexityEmpiricalLadderTest.lean` (`8de572f7`) was later removed: it compared theorems with unrelated numbers, so those modules are `E0`.
