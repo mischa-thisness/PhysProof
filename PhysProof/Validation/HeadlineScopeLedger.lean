@@ -958,7 +958,7 @@ headline_scope PhysProof.Validation.RawData.LandauerRawTrajectoryCert.landauer_r
   (source := "Jun (2014): pure CIC_0 E3 rational ln(2) bracket verification on the one published asymptotic erasure work, 0.71 +/- 0.03 kT.")
   (grade := special_case "1 published asymptotic work (Jun 2014), CIC_0 replay")
   (axioms := [])
-  (not_verified := "The raw trajectories behind the four published averages, and general non-equilibrium finite-time protocols.")
+  (not_verified := "The raw trajectories behind the published average, and general non-equilibrium finite-time protocols.")
 
 headline_scope PhysProof.Validation.RawData.LvkKerrAreaCert.c2_lvk_kerr_area_e35_certificate
   (pillar := "gravity-holography")

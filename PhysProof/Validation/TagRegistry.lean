@@ -1664,7 +1664,7 @@ add_to_lit_ref BIB "PDG2024" "KamLAND/DayaBay/T2K E3" PhysProof.Validation.RawDa
 
 add_to_phys_tag "PP-0285" "Landauer work E3 cert" PhysProof.Validation.RawData.LandauerRawTrajectoryCert.landauer_raw_trajectory_certificate
 add_to_phys_tier zero_axiom "empirical-epistemic" PhysProof.Validation.RawData.LandauerRawTrajectoryCert.landauer_raw_trajectory_certificate
-add_to_lit_ref BIB "Jun2014" "0.71 +/- 0.03 kT, Table I" PhysProof.Validation.RawData.LandauerRawTrajectoryCert.landauer_raw_trajectory_certificate
+add_to_lit_ref BIB "Jun2014" "0.71(3) kT, Table I" PhysProof.Validation.RawData.LandauerRawTrajectoryCert.landauer_raw_trajectory_certificate
 
 add_to_phys_tag "PP-0286" "LVK Kerr Area E3.5" PhysProof.Validation.RawData.LvkKerrAreaCert.c2_lvk_kerr_area_e35_certificate
 add_to_phys_tier zero_axiom "gravity-holography" PhysProof.Validation.RawData.LvkKerrAreaCert.c2_lvk_kerr_area_e35_certificate
