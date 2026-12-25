@@ -1,6 +1,6 @@
 # P9 · Empirical Metrology, E4 Raw-Data Certificates & Epistemic Metatheory (`empirical-epistemic`)
 
-**Scope:** The 5-stage anti-fake-green epistemic firewall (`Linter.lean`, `RootGates.lean`, `HeadlineScopeLedger.lean`, `TagRegistry.lean`, `PermanentSorryRegistry.lean`, `LiveAxiomInventory.lean`, `DegenerateStatements.lean`, `0F5X` premise witnesses), the Empirical Omnibus (`180` prior-free predictions, `83` refutations, `52` bands, `480` locked citations), pure-`Init` `E4`/`E3.5` raw-data certificates (`Hensen 2015`, `NIST Bell 2015`, `LVK GW250114`, `CERN CMS dimuon`, `BlackJAX`, `OSIRIS QPU`), metatheory/proof-economy modules, and the audited third-party verification library (`DeepMind/PaperLib`).
+**Scope:** The 5-stage anti-fake-green epistemic firewall (`Linter.lean`, `RootGates.lean`, `HeadlineScopeLedger.lean`, `TagRegistry.lean`, `PermanentSorryRegistry.lean`, `LiveAxiomInventory.lean`, `DegenerateStatements.lean`, `0F5X` premise witnesses), the Empirical Omnibus (`180` predictions, `83` refutations, `52` bands, `480` locked citations), pure-`Init` `E4`/`E3.5` raw-data certificates (`Hensen 2015`, `NIST Bell 2015`, `LVK GW250114`, `CERN CMS dimuon`, `BlackJAX`, `OSIRIS QPU`), metatheory/proof-economy modules, and the audited third-party verification library (`DeepMind/PaperLib`).
 
 - **Project #3 Pillar:** `P9 · empirical-epistemic`
 - **Status Snapshot:** [`STATUS.md`](STATUS.md) · **Milestone Log:** [`PROGRESS.md`](PROGRESS.md)
@@ -9,7 +9,7 @@
 - **Tags:** `PP-0020`, `PP-0021`, `PP-0035`, `PP-0117`, `PP-0118`, `PP-0123`, `PP-0124`, `PP-0125`, `PP-0150`, `PP-0151`, `PP-0152`, `PP-0161`, `PP-0232`
 - **Est. Sessions:** `0` · **Colab CU:** `0`
 - *Needs:* (none)
-- **Done criteria:** Zero forbidden escape hatches, zero `native_decide` (`24 -> 0`), `9` root linters passing (`unusedPhysicsHyp` down from `28 -> 7`), `101` graded headlines (`whole=57, clauses=24, special_case=1, conditional_on=1, toy_model=18`), `170` `PP-XXXX` tags, `262` predictions / `97` refutations (`PP-0124`), and `Hensen 2015` `E4` and `NIST` / `LVK` / `CMS` `E3.5` certificates verified.
+- **Done criteria:** Zero forbidden escape hatches, zero `native_decide` (`24 -> 0`), `9` root linters passing (`unusedPhysicsHyp` down from `28 -> 7`), `101` graded headlines (`whole=57, clauses=24, special_case=1, conditional_on=1, toy_model=18`), `170` `PP-XXXX` tags, `180` predictions / `83` refutations (`PP-0124`), and `Hensen 2015` `E4` and `NIST` / `LVK` / `CMS` `E3.5` certificates verified.
 
 ## 2. [x] GUT-PCI Dossier v3 (`1,819/1,819`), `export_tauceti_pr.py` & `CNL-20261220-3702` Noetheron/Autophysis Waves 0–1C
 - **Tags:** `PP-0124`, `PP-0125`, `PP-0161`

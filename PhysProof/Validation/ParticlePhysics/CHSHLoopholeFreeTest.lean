@@ -279,7 +279,7 @@ theorem chsh_lf_w18_storz_disjoint_from_hensen_and_22sigma_lhv_gap_matches_deriv
     by unfold Measurement.interval; simp [storz_chsh]; norm_num,
     by unfold Measurement.disjointFrom Measurement.interval; rw [Set.disjoint_left]; intro x hx1 hx2; rw [Set.mem_Icc] at hx1 hx2; simp only [storz_chsh, hensen_chsh] at hx1 hx2; norm_num at hx1 hx2; linarith⟩
 
-theorem chsh_lf_w22_visibility_quadratic_scaling_and_pairwise_platform_shifts_matches_derived :
+theorem chsh_lf_w22_visibility_quadratic_scaling_and_hensen_storz_shift_matches_derived :
     (∀ c s : ℝ, chsh_lf_w5_visibilitySq (c * s) = c ^ 2 * chsh_lf_w5_visibilitySq s) ∧
     (hensen_chsh.value : ℝ) - storz_chsh.value = 3453 / 10000 ∧
     TestablePrediction.isConsistent (alpha := HensenCHSHTest) ∧
@@ -355,7 +355,7 @@ assert_pure_kernel chsh_lf_w14_visibility_headroom_and_central_window_matches_de
 assert_pure_kernel chsh_lf_w14_lhv_pulls_and_pr_box_gap_matches_derived
 assert_pure_kernel chsh_lf_w18_visibility_excess_over_lhv_floor_and_partition_matches_derived
 assert_pure_kernel chsh_lf_w18_storz_disjoint_from_hensen_and_22sigma_lhv_gap_matches_derived
-assert_pure_kernel chsh_lf_w22_visibility_quadratic_scaling_and_pairwise_platform_shifts_matches_derived
+assert_pure_kernel chsh_lf_w22_visibility_quadratic_scaling_and_hensen_storz_shift_matches_derived
 assert_pure_kernel chsh_lf_w22_three_sigma_lhv_clearance_and_pr_box_headroom_matches_derived
 assert_pure_kernel chsh_lf_w26_visibility_polarization_identity_matches_derived
 assert_pure_kernel chsh_lf_w26_relative_lhv_excess_fractions_and_sub_225_storz_separation_matches_derived

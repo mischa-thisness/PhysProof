@@ -264,7 +264,7 @@ theorem phase_covariant_three_copy_fidelity_matches_derived :
   exact ⟨by rw [wernerUniversalFidelity_three]; norm_num,
     by rw [phaseCovariantFidelityOdd_three]; norm_num, phase_covariant_1to3_eq_universal_1to2⟩
 
-theorem cloning_cptp_six_state_and_experiments_matches_derived :
+theorem cloning_cptp_six_state_and_photon_experiment_matches_derived :
     (∀ C : Quantum.UniversalCloning.Channel,
       Quantum.UniversalCloning.sixStateFidelity C ≤ ((wernerUniversalFidelity 2 : ℚ) : ℝ)) ∧
     Quantum.UniversalCloning.sixStateFidelity Quantum.UniversalCloning.bhChannel =
@@ -502,7 +502,7 @@ assert_pure_kernel buzek_hillery_optimality_matches_derived
 assert_pure_kernel lamas_linares_below_derived_cloning_ceiling
 assert_pure_kernel supra_derived_universal_cloner_impossible
 assert_pure_kernel phase_covariant_three_copy_fidelity_matches_derived
-assert_pure_kernel cloning_cptp_six_state_and_experiments_matches_derived
+assert_pure_kernel cloning_cptp_six_state_and_photon_experiment_matches_derived
 assert_pure_kernel cloning_shrinking_marginal_and_isometry_matches_derived
 assert_pure_kernel cloning_choi_dual_certificate_and_no_cloning_matches_derived
 assert_pure_kernel cloning_isometry_norm_and_homogeneous_fidelity_matches_derived

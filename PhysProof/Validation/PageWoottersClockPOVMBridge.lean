@@ -87,7 +87,7 @@ theorem pw_povm_w6_noise_nonidentification_matches_derived :
       (jointPOVM sharp θ).measure noisyState bj :=
   readout_does_not_identify_clock_noise
 
-theorem pw_povm_s987_sixth_turn_extrema_and_lower_bound_matches_derived (θ : ℝ) (b : Bool) :
+theorem pw_povm_s987_sixth_turn_extrema_and_clock_probability_matches_derived (θ : ℝ) (b : Bool) :
     conditional sixthTurn 0 false 0 (stateDensity singlet singlet_normalized) = 1 / 4 ∧
     conditional sixthTurn (Real.pi / 2) false 0 (stateDensity singlet singlet_normalized) = 3 / 4 ∧
     clockProbability sixthTurn θ b (stateDensity singlet singlet_normalized) = 1 / 2 := by
@@ -129,7 +129,7 @@ theorem pw_povm_s991_joint_affine_and_quadrature_probabilities_matches_derived :
     norm_num
   have h0 : conditional sixthTurn 0 false 0
       (stateDensity singlet singlet_normalized) = 1 / 4 :=
-    (pw_povm_s987_sixth_turn_extrema_and_lower_bound_matches_derived 0 false).1
+    (pw_povm_s987_sixth_turn_extrema_and_clock_probability_matches_derived 0 false).1
   refine ⟨hcond, ?_, ?_, ?_, ?_⟩
   · rw [singlet_joint_H sixthTurn (Real.pi / 4), hcond]
     norm_num
@@ -148,7 +148,7 @@ theorem pw_povm_s991_product_eigen_flat_and_noisy_joint_matches_derived :
     ((jointPOVM sharp (Real.pi / 2)).measure noisyState (false, 0) : ℝ) = 3 / 8 := by
   have hpi2 : conditional sixthTurn (Real.pi / 2) false 0
       (stateDensity singlet singlet_normalized) = 3 / 4 :=
-    (pw_povm_s987_sixth_turn_extrema_and_lower_bound_matches_derived 0 false).2.1
+    (pw_povm_s987_sixth_turn_extrema_and_clock_probability_matches_derived 0 false).2.1
   refine ⟨fun θ bj => productEigen_joint_flat sixthTurn θ bj, ?_, ?_⟩
   · rw [← clock_state_noise_identical 0 (false, 0)]
     exact pw_povm_s991_joint_affine_and_quadrature_probabilities_matches_derived.2.2.2.1
@@ -175,7 +175,7 @@ theorem pw_povm_w18_sixth_turn_and_third_turn_conditional_and_joint_matches_deri
     norm_num
   have hpi2 : conditional sixthTurn (Real.pi / 2) false 0
       (stateDensity singlet singlet_normalized) = 3 / 4 :=
-    (pw_povm_s987_sixth_turn_extrema_and_lower_bound_matches_derived 0 false).2.1
+    (pw_povm_s987_sixth_turn_extrema_and_clock_probability_matches_derived 0 false).2.1
   refine ⟨h6, ?_, ?_, ?_, ?_, ?_⟩
   · rw [sixthTurn_conditional_H, Real.sin_pi_div_three, div_pow, Real.sq_sqrt (by norm_num)]
     norm_num
@@ -310,7 +310,7 @@ theorem pw_povm_w30_sixth_turn_branch_bias_and_special_angles_matches_derived :
       -(1 / 4) ∧
     1 - 2 * conditional sixthTurn (Real.pi / 2) false 0 (stateDensity singlet singlet_normalized) =
       -(1 / 2) := by
-  have hs987 := pw_povm_s987_sixth_turn_extrema_and_lower_bound_matches_derived 0 false
+  have hs987 := pw_povm_s987_sixth_turn_extrema_and_clock_probability_matches_derived 0 false
   have hw18 := pw_povm_w18_sixth_turn_and_third_turn_conditional_and_joint_matches_derived
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro θ
@@ -442,7 +442,7 @@ assert_pure_kernel pw_povm_moment_contrast_matches_derived
 assert_pure_kernel pw_sixth_turn_contrast_matches_derived
 assert_pure_kernel pw_povm_w6_attained_extrema_matches_derived
 assert_pure_kernel pw_povm_w6_noise_nonidentification_matches_derived
-assert_pure_kernel pw_povm_s987_sixth_turn_extrema_and_lower_bound_matches_derived
+assert_pure_kernel pw_povm_s987_sixth_turn_extrema_and_clock_probability_matches_derived
 assert_pure_kernel pw_povm_s987_sharp_ceiling_and_symmetric_jitter_matches_derived
 assert_pure_kernel pw_povm_s991_joint_affine_and_quadrature_probabilities_matches_derived
 assert_pure_kernel pw_povm_s991_product_eigen_flat_and_noisy_joint_matches_derived

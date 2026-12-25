@@ -70,7 +70,7 @@ theorem bcs_gap_ratio_matches_derived :
     rw [Set.mem_Icc] at h ⊢
     exact ⟨by linarith [h.1], by linarith [h.2]⟩
 
-theorem bcs_gap_ratio_prediction_mem_measurement :
+theorem bcs_gap_ratio_prediction_mem_recorded_band :
     bcsGapRatio ∈ bcs_gap_ratio.interval := by
   have h := bcsGapRatio_mem_precise_band
   norm_num [TheoryValue.interval, bcs_gap_ratio, Set.mem_Icc] at *
@@ -90,7 +90,7 @@ theorem bcs_gap_ratio_shifted_prediction_rejected :
   norm_num [TheoryValue.interval, bcs_gap_ratio, Set.mem_Icc] at h
   linarith [h.2]
 
-assert_pure_kernel bcs_gap_ratio_prediction_mem_measurement
+assert_pure_kernel bcs_gap_ratio_prediction_mem_recorded_band
 assert_pure_kernel bcs_gap_ratio_prediction_error
 assert_pure_kernel bcs_gap_ratio_shifted_prediction_rejected
 
@@ -194,7 +194,7 @@ theorem sc_val_bcs_precise_enclosure_matches_derived :
     bcsGapRatio + (1 / 10 : ℝ) ∉ bcs_gap_ratio.interval ∧
     bcs_gap_ratio.interval ⊆ Set.Icc (350/100 : ℝ) (356/100) :=
   ⟨bcsGapRatio_mem_precise_band,
-   bcs_gap_ratio_prediction_mem_measurement,
+   bcs_gap_ratio_prediction_mem_recorded_band,
    bcs_gap_ratio_prediction_error,
    bcs_gap_ratio_shifted_prediction_rejected,
    bcs_gap_ratio_band⟩

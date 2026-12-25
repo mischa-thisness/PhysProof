@@ -243,7 +243,7 @@ def UniversalCloningCertificate : Prop :=
     buzek_hillery_universal_1to2_ceiling.interval ⊆ Set.Icc (83 / 100 : ℝ) (84 / 100))
 
 theorem universal_cloning_certificate : UniversalCloningCertificate :=
-  ⟨cloning_cptp_six_state_and_experiments_matches_derived,
+  ⟨cloning_cptp_six_state_and_photon_experiment_matches_derived,
     werner_symmetric_subspace_dimension_and_universal_step_matches_derived⟩
 
 theorem mandelstam_tamm_cosine_orthogonality_and_universal_power_reciprocity_matches_derived :
