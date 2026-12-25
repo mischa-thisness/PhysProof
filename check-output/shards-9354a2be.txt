@@ -1,0 +1,22 @@
+=== SHARDS (extra check), built at the commit named below
+head 9354a2befa71b587af62d8c8a94624211cb90bdb start 16:59:50
+stopped by request 20:08:02 at [33992/34807], errors before the stop: 0
+ℹ [17967/18125] Built PhysProof.Validation.Shards.DeepMindCoreGates (127s)
+ℹ [18186/18635] Built PhysProof.Validation.Shards.DeepMindGates (218s)
+⚠ [28066/28215] Built PhysProof.Validation.Shards.Wave2A2Gates (87s)
+⚠ [28181/28671] Built PhysProof.Validation.Shards.Wave1Gates (751s)
+ℹ [32686/33711] Built PhysProof.Validation.Shards.Wave2AGates (24s)
+⚠ [32937/33831] Built PhysProof.Validation.Shards.Wave2BGates (105s)
+info: PhysProof/Validation/Shards/DeepMindCoreGates.lean:45:0: -- Found 0 errors in 1560 declarations (plus 2078 automatically generated ones) in PhysProof with 8 linters
+info: PhysProof/Validation/Shards/DeepMindCoreGates.lean:46:0: -- Found 0 errors in 1560 declarations (plus 2078 automatically generated ones) in PhysProof with 1 linters
+info: PhysProof/Validation/Shards/DeepMindGates.lean:70:0: -- Found 0 errors in 3842 declarations (plus 2414 automatically generated ones) in PhysProof with 8 linters
+info: PhysProof/Validation/Shards/DeepMindGates.lean:71:0: -- Found 0 errors in 3842 declarations (plus 2414 automatically generated ones) in PhysProof with 1 linters
+info: PhysProof/Validation/Shards/Wave2A2Gates.lean:609:0: -- Found 0 errors in 501 declarations (plus 286 automatically generated ones) in PhysProof with 8 linters
+info: PhysProof/Validation/Shards/Wave2A2Gates.lean:610:0: -- Found 0 errors in 501 declarations (plus 286 automatically generated ones) in PhysProof with 1 linters
+info: PhysProof/Validation/Shards/Wave1Gates.lean:2978:0: -- Found 0 errors in 1169 declarations (plus 1171 automatically generated ones) in PhysProof with 8 linters
+info: PhysProof/Validation/Shards/Wave1Gates.lean:2979:0: -- Found 0 errors in 1169 declarations (plus 1171 automatically generated ones) in PhysProof with 1 linters
+info: PhysProof/Validation/Shards/Wave2AGates.lean:90:0: -- Found 0 errors in 446 declarations (plus 250 automatically generated ones) in PhysProof with 8 linters
+info: PhysProof/Validation/Shards/Wave2AGates.lean:91:0: -- Found 0 errors in 446 declarations (plus 250 automatically generated ones) in PhysProof with 1 linters
+info: PhysProof/Validation/Shards/Wave2BGates.lean:1995:0: -- Found 0 errors in 486 declarations (plus 318 automatically generated ones) in PhysProof with 8 linters
+info: PhysProof/Validation/Shards/Wave2BGates.lean:1996:0: -- Found 0 errors in 486 declarations (plus 318 automatically generated ones) in PhysProof with 1 linters
+Not reached: Wave2B2Gates, Wave2CGates, Wave2EmpiricalGates, Wave3Gates. None of the ten shards imports a file that the free field branch changed.
