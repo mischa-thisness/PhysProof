@@ -1,9 +1,9 @@
 {
   "schema": "physproof-citation-lock-v1",
-  "generated_at_utc": "2026-12-25T03:38:52Z",
+  "generated_at_utc": "2026-12-25T05:22:22Z",
   "sources": {
     "references_bib_sha256": "fe259669a5b8287cbb7ee9f764d5130662b993710af3cf3d25c536c9dcb27990",
-    "tag_registry_sha256": "28fd632a7f73b17198f9c950fac2762e678e78479f517b76e5e7b00884c84aa0",
+    "tag_registry_sha256": "69309cabd48093f30d20f9ecf506751135b71bb98c6e6b5ea26f8720bbbea50b",
     "validation_dois_sha256": "8171bf1c420757e4c6d237e0d6d3dd5f68e1ce78ba2871e3b247aa37f03b21b2",
     "validation_doi_count": 214,
     "references_bib_count": 273,
@@ -1488,6 +1488,7 @@
       "kind": "arxiv",
       "identifier": "2508.15907",
       "stores": [
+        "TagRegistry.lean",
         "references.bib"
       ],
       "bib_keys": [
@@ -2445,6 +2446,7 @@
       "kind": "doi",
       "identifier": "10.1007/978-1-4612-4728-9",
       "stores": [
+        "TagRegistry.lean",
         "references.bib"
       ],
       "bib_keys": [
@@ -2637,6 +2639,7 @@
       "kind": "doi",
       "identifier": "10.1007/978-3-030-11298-1",
       "stores": [
+        "TagRegistry.lean",
         "references.bib"
       ],
       "bib_keys": [
@@ -3160,6 +3163,7 @@
       "kind": "doi",
       "identifier": "10.1007/bf01700692",
       "stores": [
+        "TagRegistry.lean",
         "references.bib"
       ],
       "bib_keys": [
@@ -3214,6 +3218,7 @@
       "kind": "doi",
       "identifier": "10.1007/bf01877742",
       "stores": [
+        "TagRegistry.lean",
         "references.bib"
       ],
       "bib_keys": [
@@ -3412,6 +3417,7 @@
       "kind": "doi",
       "identifier": "10.1007/jhep02(2023)062",
       "stores": [
+        "TagRegistry.lean",
         "references.bib"
       ],
       "bib_keys": [
@@ -3881,6 +3887,7 @@
       "kind": "doi",
       "identifier": "10.1007/s00220-023-04919-y",
       "stores": [
+        "TagRegistry.lean",
         "references.bib"
       ],
       "bib_keys": [

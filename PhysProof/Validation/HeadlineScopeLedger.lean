@@ -125,7 +125,47 @@ import PhysProof.Analysis.Measure.Minlos
 import PhysProof.Geometry.FiberBundle.HolonomyIdentification
 import PhysProof.Physics.QFT.Constructive.WilsonEvenTorusLinkReflection
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 149 root headlines (185 total with Wave1/2A/2A2/2B/2B2/2C/3). -/
+import PhysProof.Analysis.UnboundedOperator.BorelGradeUnbounded
+import PhysProof.Analysis.UnboundedOperator.PVMIntegration
+import PhysProof.CategoryTheory.CechSetCohomology
+import PhysProof.Foundations.AlgorithmicInfo.BusyBeaver
+import PhysProof.Foundations.Awareness.Rich
+import PhysProof.Foundations.Awareness.RichWitness
+import PhysProof.Foundations.ComputableAnalysis.CybenkoLemma1
+import PhysProof.Foundations.ComputableAnalysis.FiniteDimSpectral
+import PhysProof.Foundations.ComputableAnalysis.NeuralApproximation
+import PhysProof.Foundations.ComputableAnalysis.NeuralGapDetection
+import PhysProof.Foundations.Metatheory.TheoremIsoHash
+import PhysProof.Foundations.QuantumCrypto.CQTraceDistance
+import PhysProof.Foundations.QuantumCrypto.ClassicalLHL
+import PhysProof.Foundations.QuantumCrypto.TwoUniversalHash
+import PhysProof.Foundations.QuantumDarwinism.DensityOperator
+import PhysProof.Foundations.QuantumDarwinism.FiniteQuantumPGMDecoding
+import PhysProof.Foundations.QuantumDarwinism.SpectrumBroadcastStrongQDApproximation
+import PhysProof.Geometry.FiberBundle.LocalTriviality
+import PhysProof.Physics.Classical.Symplectic.NegativeControls
+import PhysProof.Physics.QFT.Constructive.HaarPointExpectation
+import PhysProof.Physics.QFT.FreeField.FockSpace
+import PhysProof.Physics.QFT.FreeField.FreeScalarJointAnalyticity
+import PhysProof.Physics.QFT.FreeField.ScalarField
+import PhysProof.Physics.QFT.FreeField.ScalarMassShell
+import PhysProof.Targets.NeuralControl.AlphaCrownBridge
+import PhysProof.Targets.NeuralControl.DuffingCert.Assembly
+import PhysProof.Targets.NeuralControl.DuffingCert.Spec
+import PhysProof.Targets.NeuralControl.RealBridge
+import PhysProof.Targets.NeuralControl.SDPCrown.KernelWitness
+import PhysProof.Validation.Omnibus
+import PhysProof.Validation.RawData.MicroKernel
+import PhysProof.Validation.StacksLabelFidelityTest
+import PhysProof.ThirdParty.DeepMind.QuantumSpinKMS.ThermodynamicLimit
+import PhysProof.ThirdParty.DeepMind.AQFTDHR.Parastatistics
+import PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.NoQubitCodes
+import PhysProof.Foundations.Pregeometry.TensorNetwork
+import PhysProof.Physics.QFT.Constructive.ClusterExpansion
+import PhysProof.ThirdParty.DeepMind.Chaitin.Chaitin
+import PhysProof.ThirdParty.DeepMind.Chaitin.Sorites
+
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 231 root headlines (267 total with Wave1/2A/2A2/2B/2B2/2C/3). -/
 
 set_option linter.style.longLine false
 
@@ -1268,6 +1308,544 @@ headline_scope PhysProof.WilsonEvenTorusLinkReflection.internalTangentLinkTraceE
   (grade := whole)
   (axioms := [])
 
+
+headline_scope PhysProof.BorelPVM.spectral_theoremB_operator
+  (pillar := "operator-spectral")
+  (source := "Reed and Simon vol. I (Thm. VIII.6) / Schmudgen (2012): unique Borel projection-valued spectral measure E representing any unbounded self-adjoint operator T = integral id dE.")
+  (grade := whole)
+  (axioms := [])
+  (not_verified := "Trivial zero-dimensional Hilbert space case ([Nontrivial H] assumed).")
+
+headline_scope PhysProof.WeylPerturbation.weyl
+  (pillar := "classical-pde")
+  (source := "Bhatia (1997, Thm. VI.2.1): Weyl eigenvalue perturbation bound |lambda_k(B) - lambda_k(A)| <= ||B - A||_op for real symmetric n x n matrices.")
+  (grade := clauses "real symmetric finite-dimensional matrices (Fin n x Fin n)")
+  (axioms := [])
+  (not_verified := "Complex Hermitian matrices and infinite-dimensional compact self-adjoint Weyl perturbation.")
+
+headline_scope PhysProof.QuantumDarwinism.strongSubadditivity
+  (pillar := "quantum-info")
+  (source := "Lieb and Ruskai (1973): strong subadditivity of von Neumann entropy S(rho_ABC) + S(rho_B) <= S(rho_AB) + S(rho_BC) for arbitrary finite-dimensional tripartite density operators.")
+  (grade := whole)
+  (axioms := [])
+  (not_verified := "Infinite-dimensional Type I/III von Neumann algebra strong subadditivity.")
+
+headline_scope PhysProof.ShallowRelu.approx_of_continuous
+  (pillar := "classical-pde")
+  (source := "Cybenko (1989) / Leshno et al. (1993): single-hidden-layer ReLU neural networks uniformly approximate any continuous function f : R^n -> R on any compact set K.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.multivariate_UAT_relu_mlp_certified
+  (pillar := "classical-pde")
+  (source := "Hornik / Leshno et al. (1993): certified multivariate ReLU MLP uniform approximation for continuous maps f : R^n -> R^k (n >= 2) on compact sets K.")
+  (grade := clauses "multivariate ReLU MLP UAT for n >= 2 with certified bound")
+  (axioms := [])
+  (not_verified := "Width/depth rates on Sobolev classes and n = 1 (handled by PP-0104); retains legacy unused _hK_nontrivial binder.")
+
+headline_scope PhysProof.CybenkoLemma1.jordan_parts_eq_on_halfspace
+  (pillar := "classical-pde")
+  (source := "Cybenko (1989, Lemma 1): any compactly supported signed Borel measure on R^n annihilating all ReLU ridge functions assigns equal Jordan mass to every closed half-space.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.BoseFockSpace.ccr
+  (pillar := "qft-gauge-geometry")
+  (source := "Streater and Wightman / Reed and Simon vol. II: canonical commutation relation [a(f), a*(g)] = <f, g> I on the finite-particle core of symmetric Bosonic Fock space.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.FermiFockSpace.car
+  (pillar := "qft-gauge-geometry")
+  (source := "Streater and Wightman / Bratteli and Robinson vol. II: canonical anticommutation relation {c(f), c*(g)} = <f, g> I everywhere on antisymmetric Fermionic Fock space.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.FermiFockSpace.pauli_exclusion
+  (pillar := "qft-gauge-geometry")
+  (source := "Pauli (1925) / Bratteli and Robinson vol. II: algebraic Pauli exclusion principle c*(f)^2 = 0 on antisymmetric Fermionic Fock space.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.OneParticleSpace.separableSpace
+  (pillar := "qft-gauge-geometry")
+  (source := "Glimm and Jaffe (1987): separability of the massive 4D relativistic free-scalar one-particle Hilbert space L^2(R^3, d^3p / 2 omega_p) for every mass m > 0.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.freeScalarField_locality_iff_im_massShell_inner_eq_zero
+  (pillar := "qft-gauge-geometry")
+  (source := "Streater and Wightman (Wightman W3): equivalence between spacelike commutativity of 4D massive free Segal scalar fields and vanishing imaginary mass-shell inner product.")
+  (grade := clauses "W3 spacelike locality iff Im <Ef, Eg> = 0 on mass shell")
+  (axioms := [])
+  (not_verified := "Pauli-Jordan distribution computation proving Im <Ef, Eg> = 0 for all spacelike-separated Schwartz test functions.")
+
+headline_scope PhysProof.LocallyTrivialPrincipalBundle.exists_subdivision_along_path
+  (pillar := "qft-gauge-geometry")
+  (source := "Kobayashi and Nomizu (1963, Ch. II): every continuous path on [0, 1] into the base of a locally trivial principal bundle admits a finite subdivision inside local trivializations.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.LocallyTrivialPrincipalBundle.exists_relatively_compact_refinement
+  (pillar := "qft-gauge-geometry")
+  (source := "Stacks Project Tag 09UV: every locally trivial principal bundle over a compact Hausdorff base admits a shrinking refinement with closure(U'_i) subset U_i preserving trivializations.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.CategoryTheory.CechSet.gluingProperty_holds
+  (pillar := "qft-gauge-geometry")
+  (source := "Johnstone, Sketches of an Elephant (Sec. 6, Prop. 6.1): degree-0 Cech gluing property for compatible local families on finite-top poset downset covers.")
+  (grade := clauses "degree-0 gluing on finite-top poset downset covers")
+  (axioms := [])
+  (not_verified := "General Grothendieck-site sheafification and higher-degree descent on arbitrary topological covers.")
+
+headline_scope PhysProof.CategoryTheory.CechSet.TriangleWitness.h1Nontrivial_triangle
+  (pillar := "qft-gauge-geometry")
+  (source := "Concrete combinatorial Cech cohomology witness: nontrivial non-abelian H^1 class on the hollow triangle nerve with coefficient group S_3.")
+  (grade := special_case "concrete hollow-triangle nontrivial Cech H^1 witness in S_3")
+  (axioms := [])
+  (not_verified := "General non-abelian Cech H^1 classification for arbitrary CW complexes or principal bundles.")
+
+headline_scope PhysProof.CategoryTheory.CechSet.TetrahedronWitness.h2Nontrivial_tetrahedron
+  (pillar := "qft-gauge-geometry")
+  (source := "Concrete combinatorial Cech cohomology witness: nontrivial H^2 class on the hollow tetrahedron nerve with coefficient group S_3.")
+  (grade := special_case "concrete hollow-tetrahedron Cech H^2 witness in S_3")
+  (axioms := [])
+  (not_verified := "General non-abelian gerbe classification and continuous Cech H^2 over manifolds.")
+
+headline_scope PhysProof.Awareness.physproof_isAwareRich
+  (pillar := "empirical-epistemic")
+  (source := "Concrete Brainfuck model realization of the Rich A1-A4 physical awareness axioms (superseding legacy Unit stubs PP-0020 and PP-0021).")
+  (grade := special_case "concrete Brainfuck system meeting Rich A1-A4 criteria")
+  (axioms := [])
+  (not_verified := "Phenomenal consciousness or biological awareness beyond the formal Brainfuck A1-A4 benchmark.")
+
+headline_scope PhysProof.Awareness.declared_strictly_below_rich
+  (pillar := "empirical-epistemic")
+  (source := "Strict separation between declared awareness and Rich A1-A4 awareness via an explicit thermostat countermodel.")
+  (grade := special_case "thermostat witness separates declared vs Rich awareness")
+  (axioms := [])
+  (not_verified := "Necessary-and-sufficient taxonomy of all physical awareness models beyond the thermostat separation.")
+
+headline_scope PhysProof.ProjectionValuedMeasure.weighted_stepFun_L2_convergence_refuted
+  (pillar := "operator-spectral")
+  (source := "Kernel refutation of naive dyadic step-function L^2 convergence for unbounded Borel spectral integrals via an explicit Dirac PVM at 1/3.")
+  (grade := refutes "naive dyadic step-function L^2 PVM convergence axiom")
+  (axioms := [])
+  (not_verified := "Refutes only the naive dyadic step-function L^2 hypothesis; exact Borel PVM lifts are proved in PP-0101.")
+
+headline_scope PhysProof.bisectLimit_is_eigenvalue_hypothesis_yields_false
+  (pillar := "classical-pde")
+  (source := "Kernel refutation showing the naive computable bisection-limit eigenvalue hypothesis for RatHermitian matrices implies False.")
+  (grade := refutes "naive bisection-limit eigenvalue hypothesis on RatHermitian")
+  (axioms := [])
+  (not_verified := "Refutes the naive bisection-limit assumption via a Sturm counterexample; does not affect exact Weyl bounds (PP-0102).")
+
+headline_scope PhysProof.hminors_forall_threshold_unsatisfiable
+  (pillar := "classical-pde")
+  (source := "Kernel refutation showing no positive-dimensional RatHermitian matrix satisfies a universal nonzero leading-minor condition across all rational thresholds.")
+  (grade := refutes "universal nonzero leading-minor threshold hypothesis")
+  (axioms := [])
+  (not_verified := "Refutes universal nonzero principal minors across all rational shifts t; Sturm sign-count on regular shifts remains valid.")
+
+headline_scope PhysProof.WilsonGibbs.haar_point_refutes_positivity
+  (pillar := "qft-gauge-geometry")
+  (source := "Kernel refutation exhibiting an explicit SU(2) lattice plaquette counterexample where naive pointwise positivity fails at beta = 0.")
+  (grade := refutes "pointwise Wilson plaquette positivity at beta = 0")
+  (axioms := [])
+  (not_verified := "Refutes strict positivity at beta = 0 (infinite temperature) only; finite-beta reflection positivity holds (PP-0332).")
+
+headline_scope PhysProof.Awareness.bf_unrestrictedSRT_false
+  (pillar := "empirical-epistemic")
+  (source := "Diagonalization refutation showing unrestricted self-referential fixed points fail for arbitrary Brainfuck program transformers.")
+  (grade := refutes "unrestricted Brainfuck self-referential fixed-point claim")
+  (axioms := [])
+  (not_verified := "Refutes unrestricted non-computable code transformers F; Kleene recursion theorem for computable F is not contradicted.")
+
+headline_scope PhysProof.validation_omnibus_conj
+  (pillar := "empirical-epistemic")
+  (source := "PhysProof Validation Omnibus: master conjunction verifying every TestablePrediction.isConsistent witness against locked experimental error bars.")
+  (grade := special_case "finite conjunction of Omnibus empirical consistency checks")
+  (axioms := [])
+  (not_verified := "Finite published-band interval checks in Omnibus.lean; does not prove underlying physical laws or unseen future measurements.")
+
+headline_scope PhysProof.stacksFidelity_falsifies_label_means_scope
+  (pillar := "empirical-epistemic")
+  (source := "Stacks label-fidelity audit (arXiv:2509.22908 comparison): refutes any theory predicting zero agreed scope-overstatement rows in the sampled unreviewed tier.")
+  (grade := refutes "hypothesis that tag labels guarantee zero scope inflation")
+  (axioms := [])
+  (not_verified := "Based on a finite 32-row audit sample of AxiomMath/Stacks; does not quantify population-wide inflation rates.")
+
+headline_scope PhysProof.QuantumDarwinism.FiniteQuantumPGMDecoding.pgm_error_le_holevoDeficit
+  (pillar := "quantum-info")
+  (source := "Barnum and Knill (2002) / Le and Olaya-Castro (2019): singular-safe Pretty Good Measurement decoding error bounded by the Holevo deficit 1 - P_succ <= H(p) - chi.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.QuantumDarwinism.SpectrumBroadcastStrongQDApproximation.strongQD_isometricSBS_approximation
+  (pillar := "quantum-info")
+  (source := "Le and Olaya-Castro (2019, PRL 122, 010403 / arXiv:1803.08936): basis-free quantitative Strong Quantum Darwinism to approximate isometric Spectrum Broadcast Structure bound.")
+  (grade := clauses "3-fragment finite-dim Strong QD -> approx isometric SBS")
+  (axioms := [])
+  (not_verified := "Arbitrary N-fragment asymptotic scaling and infinite-dimensional Hilbert-space Spectrum Broadcast Structures.")
+
+headline_scope PhysProof.FreeScalarJointAnalyticity.analyticOnNhd_of_differentiableOn
+  (pillar := "qft-gauge-geometry")
+  (source := "Hormander (1990) / Streater and Wightman: 4D complex-spacetime polydisc Cauchy-Goursat theorem showing C-differentiability on open U subset C^4 implies joint analyticity.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.FreeScalarJointAnalyticity.local_reeh_schlieder
+  (pillar := "qft-gauge-geometry")
+  (source := "Reeh and Schlieder (1961) / Streater and Wightman (Thm. 4-2): local algebra cyclicity of the vacuum vector for every nonempty open region O in 4D massive free scalar QFT.")
+  (grade := clauses "massive 4D free scalar field local vacuum cyclicity")
+  (axioms := [])
+  (not_verified := "General interacting Wightman QFT Reeh-Schlieder cyclicity and separating property for wedge algebras.")
+
+headline_scope PhysProof.FreeScalarJointAnalyticity.continuation_eqOn_of_real_open
+  (pillar := "qft-gauge-geometry")
+  (source := "Streater and Wightman (Sec. 2-5): global edge-of-the-wedge analytic continuation rigidity for massive 4D free-scalar truncated two-point functions.")
+  (grade := clauses "free massive scalar 2-point edge-of-the-wedge rigidity")
+  (axioms := [])
+  (not_verified := "General n-point interacting Wightman Bargmann-Hall-Wightman and Bogoliubov edge-of-the-wedge theorems.")
+
+headline_scope PhysProof.BusyBeaver.BBFuelSize_eventually_gt
+  (pillar := "compute-info-silicon")
+  (source := "Rado (1962): Busy Beaver fuel-size function BBFuelSize eventually dominates every computable function f : N -> N.")
+  (grade := whole)
+  (axioms := [])
+  (not_verified := "Standard n-state 2-symbol Turing machine BB(n) values beyond the Nat.Partrec.Code fuel-size Busy Beaver analog.")
+
+headline_scope PhysProof.BusyBeaver.KcSettle_le_BBFuel_Kc
+  (pillar := "compute-info-silicon")
+  (source := "Aaronson (2020): the settling time KcSettle(x) of plain Kolmogorov complexity is bounded above by BBFuel(Kc(x)).")
+  (grade := whole)
+  (axioms := [])
+  (not_verified := "Prefix-free universal Turing machine settling constants beyond the Nat.Partrec.Code model.")
+
+headline_scope PhysProof.BusyBeaver.bitvec_machine_reachability_lt_two_pow
+  (pillar := "compute-info-silicon")
+  (source := "Finite-state pigeonhole reachability theorem: any reachable predicate on a deterministic B-bit state machine is reached strictly before 2^B steps.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.LandauerSiliconBridge.register_landauer_zeroize_exact_bound
+  (pillar := "compute-info-silicon")
+  (source := "Reeb and Wolf (2014) / Landauer (1961): exact 64-bit register zeroization bath-heat lower bound proportional to popcount64(secret) over the Lean LandauerTile model.")
+  (grade := whole)
+  (axioms := [])
+  (not_verified := "Physical CMOS parasitics and fabricated chip behavior beyond the Lean LandauerTile model.")
+
+headline_scope PhysProof.InformationTheory.ItsCryptoBridge.otp_perfect_secrecy_zero_mutualInfo
+  (pillar := "compute-info-silicon")
+  (source := "Shannon (1949): exact zero mutual information I(M; C) = 0 for the uniform-key n-bit BitVec one-time pad over PhysProofISA.ItsCrypto.otpEncrypt.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.InformationTheory.ItsCryptoBridge.wcMac61_distinct_tags_zero_mutualInfo
+  (pillar := "compute-info-silicon")
+  (source := "Wegman and Carter (1981): exact zero mutual information and 1/P61^2 joint uniformity for distinct-message MAC tags over the Mersenne prime P61 = 2^61 - 1.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.BusyBeaverHardwareBridge.busy_beaver_dominates_soc_watchdog
+  (pillar := "compute-info-silicon")
+  (source := "Rado (1962) / PhysProofSoC bridge: BBFuelSize(B) eventually dominates both the 4 * 2^B 4-phase RTL recurrence horizon and every computable SoC watchdog.")
+  (grade := whole)
+  (axioms := [])
+  (not_verified := "Physical chip timing beyond the Lean PhysProofSoC 4-phase RTL model.")
+
+headline_scope PhysProof.BusyBeaverHardwareBridge.counterLoopSoc_tight_3bit_horizon
+  (pillar := "compute-info-silicon")
+  (source := "Concrete tightness witness on PhysProofSoC.SocCore.rtlRunUmode: a 3-bit RV64I counter loop visiting all 2^3 = 8 distinct states across 32 RTL cycles.")
+  (grade := special_case "tight 3-bit RV64I U-mode RTL 8-state / 32-cycle witness")
+  (axioms := [])
+  (not_verified := "Arbitrary B-bit program tightness constructions beyond the concrete 3-bit RV64I RTL witness.")
+
+headline_scope PhysProof.Symplectic.implicitMidpoint_isSymplecticAt
+  (pillar := "classical-pde")
+  (source := "Hairer, Lubich, and Wanner (2006, Thm. VI.4.1): pointwise canonical symplecticity of the implicit midpoint integrator for Hamiltonian vector fields on real Hilbert spaces.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.Symplectic.cayley_transform_isSymplectic
+  (pillar := "classical-pde")
+  (source := "Hairer, Lubich, and Wanner (2006, Sec. IV.8): Cayley transform of any infinitesimal symplectic 2n x 2n real matrix is symplectic whenever (I - h/2 A) is invertible.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.DiscreteMechanics.discrete_rotation_angular_momentum_conservation
+  (pillar := "classical-pde")
+  (source := "Marsden and West (2001, Sec. 1.3.3): exact SO(2) discrete angular momentum conservation along trapezoidal discrete Euler-Lagrange trajectories for radially symmetric 2D potentials.")
+  (grade := clauses "2D SO(2) trapezoidal discrete Lagrangian angular momentum")
+  (axioms := [])
+  (not_verified := "3D SO(3) rigid-body and general non-abelian Lie-group variational integrators.")
+
+headline_scope PhysProof.Symplectic.explicitEulerHO_energy_unbounded
+  (pillar := "classical-pde")
+  (source := "Hairer, Lubich, and Wanner (2006, Sec. I.2): negative control proving explicit Euler energy grows unboundedly along every nonzero-energy harmonic oscillator trajectory.")
+  (grade := refutes "explicit Euler energy stability (1D harmonic oscillator)")
+  (axioms := [])
+  (not_verified := "Nonlinear damped systems where explicit Euler can remain bounded for small step sizes.")
+
+headline_scope PhysProof.Symplectic.rk4HO_not_symplectic
+  (pillar := "classical-pde")
+  (source := "Hairer, Lubich, and Wanner (2006, Sec. VI.4): formal refutation proving classical 4th-order Runge-Kutta fails to preserve the symplectic form on the harmonic oscillator.")
+  (grade := refutes "classical RK4 symplecticity (1D harmonic oscillator)")
+  (axioms := [])
+  (not_verified := "Nonlinear non-quadratic Hamiltonian symplecticity failure beyond the harmonic oscillator determinant calculation.")
+
+headline_scope PhysProof.Symplectic.adaptiveStormerVerletHO_not_symplectic
+  (pillar := "classical-pde")
+  (source := "Hairer, Lubich, and Wanner (2006, Sec. VIII.2): formal refutation proving naive state-dependent adaptive step sizes destroy symplecticity of Stormer-Verlet.")
+  (grade := refutes "naive adaptive-step Verlet symplecticity (HO counterexample)")
+  (axioms := [])
+  (not_verified := "Time-reparameterized Sundman symplectic variable-step schemes are not refuted by this naive adaptive-step counterexample.")
+
+headline_scope PhysProof.NeuralControl.duffingZOHStepReal_eq_stormerVerlet
+  (pillar := "classical-pde")
+  (source := "Exact discrete-dynamics bridge showing the zero-control real Duffing ZOH plant step reduces identically to symplectic Stormer-Verlet.")
+  (grade := special_case "zero-control 2D Duffing ZOH equals Stormer-Verlet")
+  (axioms := [])
+  (not_verified := "Nonzero neural-control or general nonlinear ODE ZOH equivalences.")
+
+headline_scope PhysProof.NeuralControl.zoh_practical_stability
+  (pillar := "classical-pde")
+  (source := "Soundness theorem for Q4.11 CROWN-BaB Lyapunov certificate trees: any verified spec and tree guarantees finite-time practical stability into the target ball with sublevel invariance.")
+  (grade := whole)
+  (axioms := [])
+  (not_verified := "Continuous-time intersample ODE error between ZOH discretization steps.")
+
+headline_scope PhysProof.NeuralControl.DuffingCert.duffing_cert_tree_ok
+  (pillar := "classical-pde")
+  (source := "Concrete 592-cell Q4.11 CROWN-BaB Lyapunov certificate tree kernel replay for the 2D dissipative Duffing neural controller.")
+  (grade := special_case "concrete 592-cell Q4.11 Duffing CROWN-BaB certificate tree")
+  (axioms := [])
+  (not_verified := "Continuous-time intersample ODE drift and stability outside the certified Q4.11 Duffing state domain.")
+
+headline_scope PhysProof.NeuralControl.DuffingCert.duffing_1lsb_tamper_rejected
+  (pillar := "classical-pde")
+  (source := "Negative control for Duffing Q4.11 CROWN-BaB replay: a 1-LSB perturbation to the neural controller weights fails leaf verification on the tightest cell.")
+  (grade := special_case "1-LSB weight-tamper rejection on Duffing tightest leaf")
+  (axioms := [])
+  (not_verified := "Single tightest-leaf tamper witness; exhaustive perturbation sensitivity across all 592 cells is not proved here.")
+
+headline_scope PhysProof.NeuralControl.DuffingCert.duffing_passive_u0_rejected
+  (pillar := "classical-pde")
+  (source := "Negative control for Duffing Q4.11 CROWN-BaB replay: zeroing the neural control law (u = 0) fails leaf verification on the tightest cell.")
+  (grade := special_case "passive u=0 controller rejection on Duffing tightest leaf")
+  (axioms := [])
+  (not_verified := "Single tightest-leaf control witness showing passive dynamics fail the Lyapunov certificate decrease check.")
+
+headline_scope PhysProof.Validation.RawData.MicroKernel.hensen2015_e4_certificate
+  (pillar := "empirical-epistemic")
+  (source := "Hensen et al. (2015, Nature 526, Fig. 4a): pure-Init E4 certificate verifying the 245-trial loophole-free Bell CHSH, Elkouss-Wehner, and setting-conditional Ville bounds.")
+  (grade := special_case "Hensen 2015 Fig. 4a 245-trial E4 pure-Init Bell replay")
+  (axioms := [])
+  (not_verified := "Raw photon-detector time-tag parsing and hardware loophole closure outside the published 245-trial Fig. 4a record.")
+
+headline_scope PhysProof.Validation.RawData.MicroKernel.finiteTree_ville_bound
+  (pillar := "empirical-epistemic")
+  (source := "Ville (1939) / Ramdas et al. (2023, arXiv:2210.01948): exact rational finite-tree supermartingale Ville stopping-time inequality in zero-Mathlib Lean.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.Validation.RawData.BellBridge.lhvVertex_winCount_le_three_via_chsh_pointwise
+  (pillar := "empirical-epistemic")
+  (source := "Clauser-Horne-Shimony-Holt (1969): pointwise CHSH win-count bound lhvWinCount(v) <= 3 for every deterministic local hidden-variable vertex, proved via PhysProof's Bell theorem.")
+  (grade := special_case "16-vertex deterministic CHSH win-count bound <= 3")
+  (axioms := [])
+  (not_verified := "Non-signaling or Tsirelson 2*sqrt(2) quantum upper bounds beyond classical deterministic LHV vertices.")
+
+headline_scope PhysProof.NeuralControl.SDPCrown.sdpCrown_strictly_tighter_sqrt_n
+  (pillar := "classical-pde")
+  (source := "SDP-CROWN (arXiv:2506.06665, Thm. 5.3): exact sqrt(n) strict tightness improvement of the SDP-CROWN l2-ball bound over standard linear chord relaxation for all n >= 2.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.NeuralControl.SDPCrown.sdpCrown_ext_counterexample_without_crossing_box
+  (pillar := "classical-pde")
+  (source := "SDP-CROWN (arXiv:2506.06665, Thm. C.1 control): explicit 1D counterexample refuting soundness of the extended SDP-CROWN formula when the crossing-box hypothesis is dropped.")
+  (grade := refutes "extended SDP-CROWN Thm. C.1 without crossing-box hyp")
+  (axioms := [])
+  (not_verified := "Refutes only the unguarded version omitting the crossing-box hypothesis; valid l2-ball SDP-CROWN holds in PP-0036.")
+
+headline_scope PhysProof.NeuralControl.SDPCrown.checkRatBallWitness_sound
+  (pillar := "classical-pde")
+  (source := "SDP-CROWN (arXiv:2506.06665): universal soundness of exact rational dual-witness replay checkRatBallWitness for certifying l2-ball ReLU lower bounds in arbitrary dimension n.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.NeuralControl.affReLUWithAlpha_sound
+  (pillar := "classical-pde")
+  (source := "Xu et al. (2021) / arXiv:2612.06067: soundness of asymmetric lower-slope alpha-CROWN Q4.11 affine ReLU relaxation.")
+  (grade := clauses "single-neuron asymmetric alpha-CROWN 2D Q4.11 affine step")
+  (axioms := [])
+  (not_verified := "Multi-layer joint alpha optimization convergence and arbitrary-dimension general tensor alpha-CROWN.")
+
+headline_scope PhysProof.Foundations.QuantumCrypto.wcMac61_isStronglyTwoUniversal
+  (pillar := "quantum-info")
+  (source := "Wegman and Carter (1981) / arXiv:2610.30645: exact strong 2-universality of the Mersenne-prime polynomial MAC hash family wcMacHash over F_{2^61 - 1}.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.Foundations.QuantumCrypto.classical_leftover_hash_lemma
+  (pillar := "quantum-info")
+  (source := "Impagliazzo, Levin, and Luby (1989) / arXiv:2610.30645: classical Leftover Hash Lemma bounding total variation distance from uniform by (1/2) * sqrt(|Y| * P_coll(X)).")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.Foundations.QuantumCrypto.trDistance_ofClassical_eq_tvDist
+  (pillar := "quantum-info")
+  (source := "Nielsen and Chuang (2010) / arXiv:2610.30645: exact equality between quantum trace distance on diagonal classical density states and classical total variation distance.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.Analysis.SpectralTheory.hilbertSchmidt_discrete_spectrum
+  (pillar := "operator-spectral")
+  (source := "Evans (App. D.5, Thm. 6) / arXiv:2609.32561: discrete Riesz-Schauder spectrum theorem for Hilbert-Schmidt operators on infinite-dimensional complex Hilbert spaces.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.Metatheory.TheoremIsoHash.pisoHash_commBin_comm
+  (pillar := "empirical-epistemic")
+  (source := "arXiv:2611.29603: commutative-binary invariance of the 8-rule PISO theorem-isomorphism normalizer hash pisoHash.")
+  (grade := clauses "commutative-binary invariance of 8-rule PISO hash")
+  (axioms := [])
+  (not_verified := "Full soundness and completeness of all 8 rewriting rules on general Lean 4 CIC Expr terms beyond PisoTm.")
+
+headline_scope PhysProof.NumberTheory.Pi.intervalDiscrepancy_le_erdosTuran
+  (pillar := "number-theory-zeta")
+  (source := "Erdos and Turan (1948): quantitative interval discrepancy upper bound via exponential sums for arbitrary real sequences mod 1.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.NumberTheory.Pi.bbp_pi_identity
+  (pillar := "number-theory-zeta")
+  (source := "Bailey, Borwein, and Plouffe (1997, Math. Comp. 66): exact base-16 BBP polylogarithmic series identity for pi.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.NumberTheory.Pi.tableMakersDilemma_defeat
+  (pillar := "number-theory-zeta")
+  (source := "Effective irrationality bound implies linear Table-Maker's Dilemma defeat L <= (M - 1) * n + K for constant 0 or (b - 1) digit runs in every base b >= 2.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.NumberTheory.Pi.bbp_log_two_identity
+  (pillar := "number-theory-zeta")
+  (source := "Bailey, Borwein, and Plouffe (1997): exact base-2 BBP series identity log 2 = sum_{k>=0} 1 / ((k + 1) * 2^(k + 1)).")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.NumberTheory.Pi.irrational_log_two
+  (pillar := "number-theory-zeta")
+  (source := "Lambert / Lindemann / Bailey-Crandall (2001): unconditional pure-kernel proof that log 2 is irrational.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.NumberTheory.Pi.piSqOrbit_equidistributed_iff_borelNormal_16
+  (pillar := "number-theory-zeta")
+  (source := "Bailey and Crandall (2001): exact equivalence between equidistribution mod 1 of the degree-2 BBP orbit for pi^2 and base-16 Borel normality of pi^2.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.NumberTheory.Pi.decay_and_irrationality_insufficient_for_hotSpot
+  (pillar := "number-theory-zeta")
+  (source := "Pyateckii-Shapiro (1951) / Pi Lab barrier: explicit irrational BBP-type orbit with O(1/n^2) tail decay violating bounded cylinder density with unbounded word-density blowup.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.NumberTheory.Pi.baileyCrandallOrbit_polyShift_ratPerturb_not_tendsto_finite_set
+  (pillar := "number-theory-zeta")
+  (source := "Pi Lab finite-attractor exclusion: no polynomial-shifted, rationally perturbed Bailey-Crandall orbit of pi can converge mod 1 to any finite set.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.Foundations.QuantumCrypto.dupuis_renyi_privacy_amplification
+  (pillar := "quantum-info")
+  (source := "Dupuis (2023, arXiv:2105.05342, Thm. 8): full quantum and classical-quantum sandwiched Renyi-alpha (1 < alpha <= 2) privacy amplification bound in trace norm.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge.hasse_weil_local_functional_and_positivity
+  (pillar := "number-theory-zeta")
+  (source := "Hasse (1936) / Weil (1949): pure CIC_0 local Euler-factor functional equation and equivalence a^2 <= 4p iff the Euler quadratic form is everywhere nonnegative.")
+  (grade := clauses "pure-CIC_0 local Euler quadratic form functional eq & PSD")
+  (axioms := [])
+  (not_verified := "Global L(E,s) analytic continuation, modularity, and general Hasse-Weil theorem over arbitrary curves.")
+
+headline_scope PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge.frobenius_newton_trace_cassini_positivity
+  (pillar := "number-theory-zeta")
+  (source := "Hasse (1936) / Weil (1949): pure CIC_0 Frobenius Newton-trace Cassini identity T_{k+1}^2 - T_k T_{k+2} = (4p - a^2) p^k and strict sign trichotomy for all k.")
+  (grade := clauses "pure-CIC_0 Frobenius trace Cassini identity & sign law")
+  (axioms := [])
+  (not_verified := "Global L(E,s) analytic continuation, modularity, and arbitrary-genus Weil conjectures.")
+
+headline_scope PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge.bsd_benchmark_curves_11a1_37a1_hasse_verified
+  (pillar := "number-theory-zeta")
+  (source := "Birch and Swinnerton-Dyer / Hasse (1936): pure CIC_0 good-prime point counts, Frobenius traces, Hasse bounds, and 5-torsion separation for Cremona curves 11a1 and 37a1.")
+  (grade := special_case "Cremona 11a1 & 37a1 Hasse-Weil finite good-prime table")
+  (axioms := [])
+  (not_verified := "General Hasse-Weil bound for arbitrary elliptic curves and global BSD analytic rank proofs.")
+
+headline_scope Papers.arxiv_2508_15907.cor_thermodynamic_limit
+  (pillar := "many-body-condensed")
+  (source := "Quantum spin lattice thermodynamic limit (arXiv:2508.15907, Cor. 1): existence of thermodynamic C*-dynamics, KMS Gibbs limits, local indistinguishability, and exponential clustering.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope Papers.arxiv_2306_08449.exists_simple_det_subobject
+  (pillar := "qft-gauge-geometry")
+  (source := "Doplicher-Haag-Roberts / arXiv:2306.08449: every irreducible finite-statistics DHR covariant cocycle admits a simple determinant subobject with signed-projector intertwiner.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.isPerfectTensor_wheelFiveQubitState
+  (pillar := "gravity-holography")
+  (source := "Pastawski et al. (2015) / arXiv:2412.16044: explicit construction proving the 6-qubit wheel state (AME(6,2)) is a perfect tensor.")
+  (grade := special_case "explicit 6-qubit AME(6,2) wheel perfect tensor witness")
+  (axioms := [])
+  (not_verified := "Hyperbolic pentagon-tiling HaPPY bulk-to-boundary tensor network assembly beyond the single 6-qubit AME(6,2) tensor.")
+
+headline_scope PhysProof.Pregeometry.no_su2_invariant_perfect_qubit_code
+  (pillar := "gravity-holography")
+  (source := "Eastin-Knill / Pastawski et al. / arXiv:2412.16044: no nonzero SU(2)-invariant spin-1/2 perfect qubit tensor exists for any n >= 3 legs.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.ClusterExpansion.dobrushin_sokal_convergence
+  (pillar := "many-body-condensed")
+  (source := "Dobrushin (1996) / Sokal (2005) / arXiv:2505.05288: Dobrushin-Sokal criterion guarantees absolute convergence of Ursell correlation series and uniform effective-activity bounds.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.ClusterExpansion.gruber_kunz_polymer_convergence
+  (pillar := "many-body-condensed")
+  (source := "Gruber and Kunz (1971) / Fernandez-Procacci (2007) / arXiv:2505.05288: Gruber-Kunz polymer criterion guarantees nonvanishing partition function Z = exp(Mayer series).")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.su2_pi_three_iso_int
+  (pillar := "qft-gauge-geometry")
+  (source := "Bott / Milnor / arXiv:2502.16151: explicit group isomorphism pi_3(SU(2)) ~= Z for the third homotopy group of SU(2).")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.ThirdParty.DeepMind.Chaitin.chaitin_unprovable
+  (pillar := "compute-info-silicon")
+  (source := "Chaitin (1974) / arXiv:2606.12462: Chaitin incompleteness theorem proving no lower bound K(r) > L* is provable in the consistent formal arithmetic system T.")
+  (grade := whole)
+  (axioms := [])
+  (not_verified := "Arbitrary r.e. extensions of PA beyond the specific formalized combinatory arithmetic system T of arXiv:2606.12462.")
+
+headline_scope PhysProof.ThirdParty.DeepMind.Chaitin.not_thm_con
+  (pillar := "compute-info-silicon")
+  (source := "Godel (1931) / Kritchman and Raz (2010) / arXiv:2606.12462: second incompleteness theorem (not Thm(Con_T)) proved via the Chaitin-sorites route.")
+  (grade := whole)
+  (axioms := [])
+  (not_verified := "Arbitrary r.e. extensions of PA beyond the specific formalized combinatory arithmetic system T of arXiv:2606.12462.")
+
 /--
 error: headline_scope failed: the axiom footprint of 'PhysProof.cpt_theorem_unconditional' is
 not the one written.
@@ -1329,7 +1907,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_unconditional
     "PhysProof.os_reconstruction_family_axiom"
   ])
 
-assert_headline_scope_count 149
+assert_headline_scope_count 231
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`
@@ -1344,6 +1922,9 @@ PhysProof.Validation.RawData.QpuShotCert.c5_qpu_dual_sdp_e35_certificate (specia
 PhysProof.Validation.RawData.AlphaRecoilTabletopCert.alpha_recoil_tabletop_e4_certificate (special_case): closed by `trivial`
 PhysProof.TheoryCerts.Mvw2Pilot.cert_bundle_all_controls_pass (special_case): closed by `trivial`
 PhysProof.TheoryCerts.UvZPrimeLeptoquark.cert_bundle_all_controls_pass (special_case): closed by `trivial`
+PhysProof.multivariate_UAT_relu_mlp_certified (clauses): unused _hK_nontrivial
+PhysProof.NeuralControl.DuffingCert.duffing_1lsb_tamper_rejected (special_case): closed by `trivial`
+PhysProof.NeuralControl.DuffingCert.duffing_passive_u0_rejected (special_case): closed by `trivial`
 -/
 #guard_msgs (whitespace := lax) in
 #headline_scope_flags

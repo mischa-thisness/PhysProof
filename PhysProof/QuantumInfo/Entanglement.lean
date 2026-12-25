@@ -12,6 +12,8 @@ open scoped BigOperators ComplexOrder Matrix MatrixOrder Kronecker RealInnerProd
 
 namespace MState
 
+section Hetero
+
 variable {a b : Type*} [Fintype a] [DecidableEq a] [Fintype b] [DecidableEq b]
 
 def IsSeparable (ρ : MState (a × b)) : Prop :=
@@ -195,7 +197,7 @@ theorem pure_separable_iff_IsProd (ψ : Ket (a × b)) :
     rw [pure_prod_pure]
     exact IsSeparable_prod (pure ξ) (pure φ)
 
-theorem pure_separable_iff_traceLeft_pure (ψ : Ket (a × b)) :
+theorem pure_separable_iff_traceLeft_pure_het (ψ : Ket (a × b)) :
     (pure ψ).IsSeparable ↔ ∃ φ : Ket b, pure φ = (pure ψ).traceLeft := by
   rw [pure_separable_iff_IsProd]
   constructor
@@ -300,5 +302,12 @@ theorem pure_separable_iff_traceLeft_pure (ψ : Ket (a × b)) :
       Finset.sum_nonneg fun y _ => sq_nonneg _).mp hdiff0 i (Finset.mem_univ i)
     have hij := (Finset.sum_eq_zero_iff_of_nonneg fun y _ => sq_nonneg _).mp hi j (Finset.mem_univ j)
     exact sub_eq_zero.mp (norm_eq_zero.mp (sq_eq_zero_iff.mp hij))
+
+end Hetero
+
+theorem pure_separable_iff_traceLeft_pure.{u} {a b : Type u}
+    [Fintype a] [DecidableEq a] [Fintype b] [DecidableEq b] (ψ : Ket (a × b)) :
+    (pure ψ).IsSeparable ↔ ∃ φ : Ket b, pure φ = (pure ψ).traceLeft :=
+  pure_separable_iff_traceLeft_pure_het ψ
 
 end MState
