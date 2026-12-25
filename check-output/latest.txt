@@ -1,9 +1,9 @@
-commit 9354a2be (compared with 325688e4)
+commit 430ee1da (compared with 325688e4)
 not checked here (needs the full build): PhysProof/All.lean, PhysProof/Validation/HeadlineScopeLedger.lean, PhysProof/Validation/RootGates.lean, PhysProof/Validation/TagRegistry.lean
-prerequisites ready in 34s: PhysProof.Physics.QFT.Axioms.SchwingerFamilyOneField, PhysProof.Physics.QFT.Axioms.SchwingerHierarchy, PhysProof.Util.AssertPureKernel
-done PhysProof/Analysis/GreenFunction/MassiveGreen.lean: 0 error(s), 9s (unchanged, reused)
+prerequisites ready in 31s: PhysProof.Physics.QFT.Axioms.SchwingerFamilyOneField, PhysProof.Physics.QFT.Axioms.SchwingerHierarchy, PhysProof.Util.AssertPureKernel
 done PhysProof/Physics/QFT/FreeField/FreeSchwingerConfigurations.lean: 0 error(s), 8s (unchanged, reused)
 done PhysProof/Combinatorics/WickPairing.lean: 0 error(s), 6s (unchanged, reused)
+done PhysProof/Analysis/GreenFunction/MassiveGreen.lean: 0 error(s), 9s (unchanged, reused)
 done PhysProof/Combinatorics/WickAmplitude.lean: 0 error(s), 5s (unchanged, reused)
 done PhysProof/Physics/QFT/FreeField/FreeSchwingerHierarchy.lean: 0 error(s), 6s (unchanged, reused)
 done PhysProof/Physics/QFT/FreeField/FreeSchwingerFlatness.lean: 0 error(s), 47s (unchanged, reused)
