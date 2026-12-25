@@ -23,11 +23,11 @@ theorem sum_pairs_at {s : Finset ι} {a : ι} (ha : a ∈ s) (F : ι → ι → 
     ∑ c ∈ s, ∑ d ∈ s.erase c, F c d =
       ∑ d ∈ s.erase a, F a d + (∑ c ∈ s.erase a, F c a +
         ∑ c ∈ s.erase a, ∑ d ∈ (s.erase a).erase c, F c d) := by
-  rw [← Finset.add_sum_erase s _ ha, ← Finset.sum_add_distrib]
+  rw [← Finset.add_sum_erase s (fun c => ∑ d ∈ s.erase c, F c d) ha, ← Finset.sum_add_distrib]
   congr 1
   refine Finset.sum_congr rfl fun c hc => ?_
   have hac : a ∈ s.erase c := mem_erase.mpr ⟨(ne_of_mem_erase hc).symm, ha⟩
-  rw [← Finset.add_sum_erase (s.erase c) _ hac, erase_right_comm]
+  rw [← Finset.add_sum_erase (s.erase c) (F c) hac, erase_right_comm]
 
 end sums
 
@@ -422,11 +422,22 @@ theorem wick_union (hC : ∀ a b, C a b = C b a) :
         rw [erase_union_distrib, erase_eq_of_notMem (disjoint_right.mp hdis hb)]
         exact ih _ (by omega) _ _ _ rfl (disjoint_of_subset_right (erase_subset b _) hdis)
           (by omega)
-      rw [wick_eq_sum hC (mem_union_left Y ha), hset, sum_union hdis,
-        Finset.sum_congr rfl fun d hd => congrArg (C a d * ·) (h1 d hd),
-        Finset.sum_congr rfl fun b hb => congrArg (C a b * ·) (h2 b hb),
-        Finset.sum_congr rfl fun l _ => congrArg (· / (l.factorial : ℝ))
-          (cross_eq_sum (C₂ := C) (D := C) hC l X Y a ha)]
+      have h1' : ∑ d ∈ X.erase a, C a d * wick C ((X.erase a ∪ Y).erase d) =
+          ∑ d ∈ X.erase a, C a d * ∑ l ∈ range (L + 1 + 1),
+            cross C C C l ((X.erase a).erase d) Y / (l.factorial : ℝ) :=
+        Finset.sum_congr rfl fun d hd => by rw [h1 d hd]
+      have h2' : ∑ b ∈ Y, C a b * wick C ((X.erase a ∪ Y).erase b) =
+          ∑ b ∈ Y, C a b * ∑ l ∈ range (L + 1),
+            cross C C C l (X.erase a) (Y.erase b) / (l.factorial : ℝ) :=
+        Finset.sum_congr rfl fun b hb => by rw [h2 b hb]
+      have h3 : ∑ l ∈ range (L + 1 + 1), cross C C C l X Y / (l.factorial : ℝ) =
+          ∑ l ∈ range (L + 1 + 1),
+            (∑ d ∈ X.erase a, C a d * cross C C C l ((X.erase a).erase d) Y +
+              (l : ℝ) * ∑ b ∈ Y, C a b * cross C C C (l - 1) (X.erase a) (Y.erase b)) /
+                (l.factorial : ℝ) :=
+        Finset.sum_congr rfl fun l _ => by
+          rw [cross_eq_sum (C₂ := C) (D := C) hC l X Y a ha]
+      rw [wick_eq_sum hC (mem_union_left Y ha), hset, sum_union hdis, h1', h2', h3]
       simp only [add_div, Finset.sum_add_distrib]
       congr 1
       · simp only [Finset.mul_sum, Finset.sum_div]

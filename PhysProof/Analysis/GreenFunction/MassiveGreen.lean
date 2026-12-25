@@ -17,7 +17,7 @@ theorem integral_Ioi_zero_of_hasDerivAt {F f : ℝ → ℝ} {l₀ l₁ : ℝ}
   have hG : ∀ x, 0 < x → Function.update F 0 l₀ x = F x := fun x hx =>
     Function.update_of_ne hx.ne' _ _
   have hcont : ContinuousWithinAt (Function.update F 0 l₀) (Ici 0) 0 := by
-    rw [continuousWithinAt_update_same, Ici_diff_left]
+    rw [continuousWithinAt_update_same, Ici_sdiff_left]
     exact h₀
   have hderiv : ∀ x ∈ Ioi (0 : ℝ), HasDerivAt (Function.update F 0 l₀) (f x) x := by
     intro x hx
@@ -132,24 +132,25 @@ theorem subordination {a ω : ℝ} (ha : 0 < a) (hω : 0 < ω) :
     have hF := (((dp.const_mul (rexp (ω * a))).add
       (dm.const_mul (rexp (-(ω * a))))).const_mul (2 * √π * ω)⁻¹)
     refine hF.congr_deriv ?_
+    have huv : √s * (√s)⁻¹ = 1 := mul_inv_cancel₀ hu.ne'
+    have hv2 : (√s)⁻¹ ^ 2 = s⁻¹ := by rw [inv_pow, hus]
+    have hq : a ^ 2 / (4 * s) = a ^ 2 / 4 * s⁻¹ := by rw [← div_div, div_eq_mul_inv (a ^ 2 / 4)]
     have ep : rexp (ω * a) * rexp (-1 * (ω * √s + a / 2 * (√s)⁻¹) ^ 2) =
         rexp (-(a ^ 2 / (4 * s)) - ω ^ 2 * s) := by
-      rw [← exp_add]
+      rw [← exp_add, hq]
       congr 1
-      rw [← hus]
-      field_simp
-      ring
+      linear_combination (-ω ^ 2) * hus + (-(a ^ 2 / 4)) * hv2 + (-(ω * a)) * huv
     have em : rexp (-(ω * a)) * rexp (-1 * (ω * √s - a / 2 * (√s)⁻¹) ^ 2) =
         rexp (-(a ^ 2 / (4 * s)) - ω ^ 2 * s) := by
-      rw [← exp_add]
+      rw [← exp_add, hq]
       congr 1
-      rw [← hus]
-      field_simp
-      ring
+      linear_combination (-ω ^ 2) * hus + (-(a ^ 2 / 4)) * hv2 + (ω * a) * huv
     have hs4 : √(4 * π * s) = 2 * √π * √s := by
       rw [sqrt_mul (by positivity), sqrt_mul (by norm_num),
         show (4 : ℝ) = 2 ^ 2 by norm_num, sqrt_sq (by norm_num)]
     rw [← mul_assoc (rexp (ω * a)), ← mul_assoc (rexp (-(ω * a))), ep, em, hs4]
+    generalize rexp (-(a ^ 2 / (4 * s)) - ω ^ 2 * s) = e
+    generalize √s = u at hu
     field_simp
     ring
   · have hp : Tendsto (fun s : ℝ => ω * √s + a / 2 * (√s)⁻¹) (𝓝[>] 0) atTop :=
@@ -252,7 +253,8 @@ theorem green_pos (hm : 0 ≤ m) {q : ℝ} (hq : 0 < q) : 0 < green m q := by
 
 theorem tendsto_green_atTop (hm : 0 ≤ m) : Tendsto (green m) atTop (𝓝 0) := by
   have h : Tendsto (fun q : ℝ => (4 * π ^ 2)⁻¹ * q⁻¹) atTop (𝓝 0) := by
-    simpa using tendsto_inv_atTop_zero.const_mul ((4 * π ^ 2)⁻¹)
+    have h1 := (tendsto_inv_atTop_zero (𝕜 := ℝ)).const_mul ((4 * π ^ 2)⁻¹)
+    rwa [mul_zero] at h1
   refine squeeze_zero' (Eventually.of_forall fun q => green_nonneg m q) ?_ h
   filter_upwards [eventually_gt_atTop 0] with q hq
   refine (green_le hm (sqrt_pos.mpr hq) le_rfl (by rw [sq_sqrt hq.le]; simp)).trans_eq ?_
@@ -264,7 +266,7 @@ theorem ofReal_green_le (m q : ℝ) :
   · exact (ofReal_integral_eq_lintegral_ofReal h
       (Eventually.of_forall fun s => heatWeight_nonneg m q s)).le
   · rw [green, integral_undef h, ENNReal.ofReal_zero]
-    exact zero_le _
+    exact zero_le
 
 theorem lintegral_heatWeight {s : ℝ} (hs : 0 < s) :
     ∫⁻ x : EuclideanSpace ℝ (Fin 4), ENNReal.ofReal (heatWeight m (‖x‖ ^ 2) s) =
@@ -281,9 +283,13 @@ theorem lintegral_heatWeight {s : ℝ} (hs : 0 < s) :
   have hform : ∀ x : EuclideanSpace ℝ (Fin 4), heatWeight m (‖x‖ ^ 2) s =
       ((4 * π * s) ^ 2)⁻¹ * rexp (-m ^ 2 * s) * rexp (-(4 * s)⁻¹ * ‖x‖ ^ 2) := by
     intro x
-    rw [heatWeight, mul_assoc, ← exp_add]
-    congr 2
-    field_simp
+    have he : rexp (-(‖x‖ ^ 2 / (4 * s)) - m ^ 2 * s) =
+        rexp (-m ^ 2 * s) * rexp (-(4 * s)⁻¹ * ‖x‖ ^ 2) := by
+      rw [← exp_add]
+      congr 1
+      rw [div_eq_mul_inv]
+      ring
+    rw [heatWeight, he]
     ring
   simp only [hform]
   rw [← ofReal_integral_eq_lintegral_ofReal (hint.const_mul _)
@@ -357,13 +363,15 @@ theorem sqrt_factor {s : ℝ} (hs : 0 < s) :
   have hr : 0 < √(4 * π * s) := sqrt_pos.mpr (by positivity)
   have hr2 : √(4 * π * s) ^ 2 = 4 * π * s := sq_sqrt (by positivity)
   have h1 : √(π / s) = √(4 * π * s) / (2 * s) := by
-    rw [sqrt_eq_iff_of_pos (by positivity), div_pow, hr2]
+    rw [sqrt_eq_iff_eq_sq (by positivity) (by positivity), div_pow, hr2]
     field_simp
     ring
   have h2 : (π / s) ^ ((3 : ℝ) / 2) = √(π / s) ^ 3 := by
     rw [sqrt_eq_rpow, ← rpow_natCast, ← rpow_mul (by positivity)]
     norm_num
-  rw [h2, h1, div_pow, show √(4 * π * s) ^ 3 = √(4 * π * s) * (4 * π * s) by rw [← hr2]; ring]
+  rw [h2, h1, div_pow, show √(4 * π * s) ^ 3 = √(4 * π * s) * (4 * π * s) by
+    rw [pow_succ, hr2]
+    ring]
   field_simp
   ring
 

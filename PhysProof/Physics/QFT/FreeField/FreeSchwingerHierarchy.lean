@@ -93,7 +93,7 @@ theorem lintegral_propagator_tail_le (v : Spacetime) :
     ∫⁻ u, ENNReal.ofReal (propagator m u v) * ENNReal.ofReal (tail u) ≤ growthConstant m := by
   calc ∫⁻ u, ENNReal.ofReal (propagator m u v) * ENNReal.ofReal (tail u)
       ≤ ∫⁻ u, ENNReal.ofReal (green m (‖u - v‖ ^ 2)) := lintegral_mono fun u =>
-        mul_le_of_le_one_right (zero_le _) (ENNReal.ofReal_le_one.mpr (tail_le_one u))
+        mul_le_of_le_one_right zero_le (ENNReal.ofReal_le_one.mpr (tail_le_one u))
     _ = ∫⁻ u : Spacetime, ENNReal.ofReal (green m (‖u‖ ^ 2)) :=
         lintegral_sub_right_eq_self (fun u : Spacetime => ENNReal.ofReal (green m (‖u‖ ^ 2))) v
     _ ≤ growthConstant m := (le_max_left _ _).trans (le_max_right _ _)
