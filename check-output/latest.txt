@@ -20,3 +20,81 @@ done PhysProof/Physics/QFT/FreeField/FreeSchwingerOSAxioms.lean: 0 error(s), 5s
 === PhysProof/Physics/QFT/FreeField/FreeSchwingerOSAxioms.lean: PASS ===
 === PhysProof/Physics/QFT/FreeField/FreeSchwingerReflection.lean: PASS ===
 === PhysProof/Physics/QFT/FreeField/FreeSchwingerSplitting.lean: PASS ===
+
+=== Hygiene (checker from physproof-live c608da5d) ===
+Lean hygiene gate PASSED cleanly (1859 project .lean files, 337 protected third-party Apache files, 0 violations in 31.18s).
+
+=== Axioms, declaration counts and linters, nine modules ===
+==CNT
+CNT PhysProof.Combinatorics.WickPairing: audited 26, generated 48, stored 74
+CNT PhysProof.Combinatorics.WickAmplitude: audited 15, generated 23, stored 38
+CNT PhysProof.Analysis.GreenFunction.MassiveGreen: audited 39, generated 19, stored 58
+CNT PhysProof.Physics.QFT.FreeField.FreeSchwingerConfigurations: audited 22, generated 28, stored 50
+CNT PhysProof.Physics.QFT.FreeField.FreeSchwingerHierarchy: audited 47, generated 19, stored 66
+CNT PhysProof.Physics.QFT.FreeField.FreeSchwingerFlatness: audited 28, generated 22, stored 50
+CNT PhysProof.Physics.QFT.FreeField.FreeSchwingerSplitting: audited 29, generated 14, stored 43
+CNT PhysProof.Physics.QFT.FreeField.FreeSchwingerReflection: audited 26, generated 7, stored 33
+CNT PhysProof.Physics.QFT.FreeField.FreeSchwingerOSAxioms: audited 15, generated 8, stored 23
+CNT TOTAL: audited 247, generated 188, sum 435, stored 435
+rc 0
+==AX
+PhysProof.FreeSchwinger.freeField_family_meets_reconstruction_hypotheses : ∀ (m : ℝ) (hm : 0 < m),
+  PhysProof.OSSchwartz.FamilyOSAxioms PhysProof.OSSchwartz.scalarType
+      (PhysProof.FreeSchwinger.hierarchy m hm).toFamily ∧
+    PhysProof.OSSchwartz.FamilyExponentialClustering (PhysProof.FreeSchwinger.hierarchy m hm).toFamily m ∧
+      ∃ i, PhysProof.OSSchwartz.ConnectedTwoPointAt (PhysProof.FreeSchwinger.hierarchy m hm).toFamily i
+'PhysProof.FreeSchwinger.freeField_family_meets_reconstruction_hypotheses' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+PhysProof.FreeSchwinger.freeField_meets_reconstruction_hypotheses : ∀ (m : ℝ) (hm : 0 < m),
+  PhysProof.OSSchwartz.OSAxioms (PhysProof.FreeSchwinger.hierarchy m hm) ∧
+    PhysProof.OSSchwartz.HasExponentialClustering (PhysProof.FreeSchwinger.hierarchy m hm) m ∧
+      PhysProof.OSSchwartz.HasConnectedTwoPoint (PhysProof.FreeSchwinger.hierarchy m hm)
+'PhysProof.FreeSchwinger.freeField_meets_reconstruction_hypotheses' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PhysProof.FreeSchwinger.exists_hierarchy_with_reconstruction_hypotheses' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom' depends on axioms: [propext,
+ Classical.choice,
+ PhysProof.os_reconstruction_family_axiom,
+ Quot.sound]
+rc 0
+==AX2
+  PhysProof.OSReconstructionWithMassGapProperty (PhysProof.FreeSchwinger.hierarchy m hm) m hm
+'ffTest.oneField' depends on axioms: [propext, Classical.choice, PhysProof.os_reconstruction_family_axiom, Quot.sound]
+ffTest.family : ∀ (m : ℝ) (hm : 0 < m),
+  PhysProof.OSSchwartz.HasReconstructedFamily PhysProof.OSSchwartz.scalarType
+    (PhysProof.FreeSchwinger.hierarchy m hm).toFamily m
+'ffTest.family' depends on axioms: [propext, Classical.choice, PhysProof.os_reconstruction_family_axiom, Quot.sound]
+rc 0
+==LINT
+declarations: 435; linters: [barePropField,
+## barePropField: 0
+## checkUnivs: 0
+## impossibleInstance: 0
+## partialDomainJunk: 10
+FOUND partialDomainJunk | PhysProof.FreeSchwinger.exists_gap_bound | spec contains unguarded partial op(s): `inv`
+FOUND partialDomainJunk | PhysProof.FreeSchwinger.exists_order_bound | spec contains unguarded partial op(s): `inv`
+FOUND partialDomainJunk | PhysProof.FreeSchwinger.le_singular | spec contains unguarded partial op(s): `inv`
+FOUND partialDomainJunk | PhysProof.MassiveGreen.integral_inv_sq_mul_exp | spec contains unguarded partial op(s): `inv`, `div`
+FOUND partialDomainJunk | PhysProof.MassiveGreen.integral_mixed_scale | spec contains unguarded partial op(s): `div`
+FOUND partialDomainJunk | PhysProof.MassiveGreen.norm_mixed | spec contains unguarded partial op(s): `inv`, `Real.sqrt`, `div`
+FOUND partialDomainJunk | PhysProof.MassiveGreen.sqrt_factor | spec contains unguarded partial op(s): `inv`
+FOUND partialDomainJunk | PhysProof.MassiveGreen.subordination | spec contains unguarded partial op(s): `inv`, `Real.sqrt`, `div`
+FOUND partialDomainJunk | PhysProof.MassiveGreen.tendsto_div_atTop_of_pos | spec contains unguarded partial op(s): `div`
+FOUND partialDomainJunk | PhysProof.WickPairing.cross_eq_sum | spec contains unguarded partial op(s): `Nat.sub`
+## sorryInDef: 0
+## synTaut: 0
+## tierZeroHygiene: 0
+## universeBumpWitness: 0
+## unusedPhysicsDataBinder: 0
+## unusedPhysicsHyp: 0
+## vacuousDecl: 0
+rc 0
+
+
+=== Registry builds: HeadlineScopeLedger and TagRegistry ===
+HeadlineScopeLedger built (128s), TagRegistry built (1371s)
+Build completed successfully (23864 jobs). exit 0, 0 errors
