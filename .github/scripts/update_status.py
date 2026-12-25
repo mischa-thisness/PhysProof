@@ -230,7 +230,7 @@ def load_tags_by_module(
         # Exclude #guard_msgs negative-control blocks
         cleaned = re.sub(r"#guard_msgs[\s\S]*?(?=\nheadline_scope\s|\Z)", "", cleaned)
         for m in re.finditer(
-            r"headline_scope\s+([A-Za-z0-9_.']+)[\s\S]*?\(grade\s*:=\s*([a-z_]+)",
+            r"headline_scope\s+([^\s(]+)[\s\S]*?\(grade\s*:=\s*([a-z_]+)",
             cleaned,
         ):
             decl_grade[m.group(1)] = m.group(2)
@@ -240,7 +240,7 @@ def load_tags_by_module(
         if not tf.is_file():
             continue
         raw = tf.read_text(encoding="utf-8", errors="ignore")
-        for m in re.finditer(r'add_to_phys_tag\s+"(PP-\d{4})"\s+"[^"]*"\s+([A-Za-z0-9_.\']+)', raw):
+        for m in re.finditer(r'add_to_phys_tag\s+"(PP-\d{4})"\s+"[^"]*"\s+([^\s"]+)', raw):
             tags_found.append((m.group(1), m.group(2)))
 
     by_mod: Dict[str, List[dict]] = {}

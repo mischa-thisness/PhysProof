@@ -1,6 +1,6 @@
 {
   "note": "Written by physproof-live/scripts/docs_gate.py. Do not edit.",
-  "measured_on_top_of": "cce378663cb3eb5c4ac24fbe5760cee88e531c0e",
+  "measured_on_top_of": "9fa23a446b2f8e7dcbc4af3c23a01e0ed625a73e",
   "facts": {
     "project_lean_files": {
       "value": "1849",
@@ -15,15 +15,15 @@
       "command": "git ls-files '*.lean' | wc -l"
     },
     "headlines_whole": {
-      "value": "66",
+      "value": "94",
       "command": "grep -cE '^ +status: whole$' formalization.yaml"
     },
     "headlines_clauses": {
-      "value": "39",
+      "value": "45",
       "command": "grep -cE '^ +status: clauses$' formalization.yaml"
     },
     "headlines_special_case": {
-      "value": "3",
+      "value": "23",
       "command": "grep -cE '^ +status: special_case$' formalization.yaml"
     },
     "headlines_conditional_on": {
@@ -35,7 +35,7 @@
       "command": "grep -cE '^ +status: toy_model$' formalization.yaml"
     },
     "headlines": {
-      "value": "127",
+      "value": "181",
       "command": "grep -cE '^ +status: (whole|clauses|special_case|conditional_on|toy_model)$' formalization.yaml"
     },
     "citation_lock_entries": {
@@ -51,7 +51,7 @@
       "command": "grep -c '^@\\[env_linter\\]' PhysProof/Linter.lean"
     },
     "permanent_tags": {
-      "value": "200",
+      "value": "254",
       "command": "git grep -hoE 'PP-[0-9]{4}' -- PhysProof/Validation/TagRegistry.lean PhysProof/Validation/Shards | sort -u | wc -l"
     },
     "refutations": {
