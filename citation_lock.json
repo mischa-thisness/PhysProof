@@ -1,9 +1,9 @@
 {
   "schema": "physproof-citation-lock-v1",
-  "generated_at_utc": "2026-12-25T03:37:21Z",
+  "generated_at_utc": "2026-12-25T05:59:14Z",
   "sources": {
     "references_bib_sha256": "bbdffd6bd5c73cd4a2fe570963ea987e183bc4fe72300f2b3e5d37d9b652536e",
-    "tag_registry_sha256": "45e5ab621f0a6dd054c67134313b711513962be04f5de6f8b46be2c2d30545d8",
+    "tag_registry_sha256": "0a099e8af88d29babb2858a7456e9e32e50c2059440ac07e9327a1b63b0fd820",
     "validation_dois_sha256": "8171bf1c420757e4c6d237e0d6d3dd5f68e1ce78ba2871e3b247aa37f03b21b2",
     "validation_doi_count": 214,
     "references_bib_count": 297,
@@ -1512,6 +1512,7 @@
       "kind": "arxiv",
       "identifier": "2508.15907",
       "stores": [
+        "TagRegistry.lean",
         "references.bib"
       ],
       "bib_keys": [
@@ -2469,6 +2470,7 @@
       "kind": "doi",
       "identifier": "10.1007/978-1-4612-4728-9",
       "stores": [
+        "TagRegistry.lean",
         "references.bib"
       ],
       "bib_keys": [
@@ -2661,6 +2663,7 @@
       "kind": "doi",
       "identifier": "10.1007/978-3-030-11298-1",
       "stores": [
+        "TagRegistry.lean",
         "references.bib"
       ],
       "bib_keys": [
@@ -3184,6 +3187,7 @@
       "kind": "doi",
       "identifier": "10.1007/bf01700692",
       "stores": [
+        "TagRegistry.lean",
         "references.bib"
       ],
       "bib_keys": [
@@ -3238,6 +3242,7 @@
       "kind": "doi",
       "identifier": "10.1007/bf01877742",
       "stores": [
+        "TagRegistry.lean",
         "references.bib"
       ],
       "bib_keys": [
@@ -3436,6 +3441,7 @@
       "kind": "doi",
       "identifier": "10.1007/jhep02(2023)062",
       "stores": [
+        "TagRegistry.lean",
         "references.bib"
       ],
       "bib_keys": [
@@ -3905,6 +3911,7 @@
       "kind": "doi",
       "identifier": "10.1007/s00220-023-04919-y",
       "stores": [
+        "TagRegistry.lean",
         "references.bib"
       ],
       "bib_keys": [
@@ -4994,7 +5001,7 @@
       "status": "verified",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-25T03:37:21Z",
+      "checked_at_utc": "2026-12-25T05:58:27Z",
       "resolved": {
         "title": "Experimental test of quantum nonlocality in three-photon Greenberger–Horne–Zeilinger entanglement",
         "authors": [
@@ -5091,7 +5098,7 @@
       "status": "verified",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-25T03:37:21Z",
+      "checked_at_utc": "2026-12-25T05:58:27Z",
       "resolved": {
         "title": "A test of general relativity using radio links with the Cassini spacecraft",
         "authors": [
@@ -5459,7 +5466,7 @@
       "status": "verified",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-25T03:37:21Z",
+      "checked_at_utc": "2026-12-25T05:58:27Z",
       "resolved": {
         "title": "Ground-to-satellite quantum teleportation",
         "authors": [
@@ -5530,7 +5537,7 @@
       "status": "verified",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-25T03:37:21Z",
+      "checked_at_utc": "2026-12-25T05:58:27Z",
       "resolved": {
         "title": "Experimental three-photon quantum nonlocality under strict locality conditions",
         "authors": [
@@ -5567,7 +5574,7 @@
       "status": "verified",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-25T03:37:21Z",
+      "checked_at_utc": "2026-12-25T05:59:14Z",
       "resolved": {
         "title": "Near-optimal single-photon sources in the solid state",
         "authors": [
@@ -5631,7 +5638,7 @@
       "status": "verified",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-25T03:37:21Z",
+      "checked_at_utc": "2026-12-25T05:58:27Z",
       "resolved": {
         "title": "Experimental demonstration of information-to-energy conversion and validation of the generalized Jarzynski equality",
         "authors": [
@@ -6041,7 +6048,7 @@
       "status": "verified",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-25T03:37:21Z",
+      "checked_at_utc": "2026-12-25T05:58:27Z",
       "resolved": {
         "title": "A device-independent quantum key distribution system for distant users",
         "authors": [
@@ -6251,7 +6258,7 @@
       "status": "verified",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-25T03:37:21Z",
+      "checked_at_utc": "2026-12-25T05:58:27Z",
       "resolved": {
         "title": "Sub-part-per-trillion test of the Standard Model with atomic hydrogen",
         "authors": [
@@ -6896,7 +6903,7 @@
       "status": "verified",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-25T03:37:21Z",
+      "checked_at_utc": "2026-12-25T05:58:27Z",
       "resolved": {
         "title": "New International Electrical Reference Standards Based on the Josephson and Quantum Hall Effects",
         "authors": [
@@ -7044,7 +7051,7 @@
       "status": "verified",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-25T03:37:21Z",
+      "checked_at_utc": "2026-12-25T05:58:27Z",
       "resolved": {
         "title": "Lunar laser ranging tests of the equivalence principle",
         "authors": [
@@ -7221,7 +7228,7 @@
       "status": "verified",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-25T03:37:21Z",
+      "checked_at_utc": "2026-12-25T05:58:27Z",
       "resolved": {
         "title": "Obtaining tight bounds on higher-order interferences with a 5-path interferometer",
         "authors": [
@@ -8034,7 +8041,7 @@
       "status": "verified",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-25T03:37:21Z",
+      "checked_at_utc": "2026-12-25T05:59:14Z",
       "resolved": {
         "title": "Two-wavelength-difference measurement of gravitationally induced quantum interference phases",
         "authors": [
@@ -8903,7 +8910,7 @@
       "status": "verified",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-25T03:37:21Z",
+      "checked_at_utc": "2026-12-25T05:58:27Z",
       "resolved": {
         "title": "Precision Measurement of Neutrino Oscillation Parameters with KamLAND",
         "authors": [
@@ -8997,7 +9004,7 @@
       "status": "verified",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-25T03:37:21Z",
+      "checked_at_utc": "2026-12-25T05:58:27Z",
       "resolved": {
         "title": "Observation of Electron-Antineutrino Disappearance at Daya Bay",
         "authors": [
@@ -9061,7 +9068,7 @@
       "status": "verified",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-25T03:37:21Z",
+      "checked_at_utc": "2026-12-25T05:58:27Z",
       "resolved": {
         "title": "Precision Measurement of the Hydrogen\n                    <mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\">\n                      <mml:mn>1</mml:mn>\n                      <mml:mi>S</mml:mi>\n                      <mml:mtext mathvariant=\"normal\">−</mml:mtext>\n                      <mml:mn>2</mml:mn>\n                      <mml:mi>S</mml:mi>\n                    </mml:math>\n                    Frequency via a 920-km Fiber Link",
         "authors": [
@@ -9129,7 +9136,7 @@
       "status": "verified",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-25T03:37:21Z",
+      "checked_at_utc": "2026-12-25T05:58:27Z",
       "resolved": {
         "title": "Observation of Electron Neutrino Appearance in a Muon Neutrino Beam",
         "authors": [
@@ -9166,7 +9173,7 @@
       "status": "verified",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-25T03:37:21Z",
+      "checked_at_utc": "2026-12-25T05:58:27Z",
       "resolved": {
         "title": "Experimental Observation of the Role of Mutual Information in the Nonequilibrium Dynamics of a Maxwell Demon",
         "authors": [
@@ -10474,7 +10481,7 @@
       "status": "verified",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-25T03:37:21Z",
+      "checked_at_utc": "2026-12-25T05:59:14Z",
       "resolved": {
         "title": "Measurement of subpicosecond time intervals between two photons by interference",
         "authors": [
@@ -10586,7 +10593,7 @@
       "status": "verified",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-25T03:37:21Z",
+      "checked_at_utc": "2026-12-25T05:58:27Z",
       "resolved": {
         "title": "Experimental Evidence for Quantized Flux in Superconducting Cylinders",
         "authors": [
@@ -10733,7 +10740,7 @@
       "status": "verified",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-25T03:37:21Z",
+      "checked_at_utc": "2026-12-25T05:58:27Z",
       "resolved": {
         "title": "Violation of Bell's Inequality under Strict Einstein Locality Conditions",
         "authors": [
@@ -10920,7 +10927,7 @@
       "status": "verified",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-25T03:37:21Z",
+      "checked_at_utc": "2026-12-25T05:58:27Z",
       "resolved": {
         "title": "Measurement of Neutrino Oscillation with KamLAND: Evidence of Spectral Distortion",
         "authors": [
@@ -11639,7 +11646,7 @@
       "status": "verified",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-25T03:37:21Z",
+      "checked_at_utc": "2026-12-25T05:58:27Z",
       "resolved": {
         "title": "Experimental Quantum Cloning of Single Photons",
         "authors": [
@@ -11730,7 +11737,7 @@
       "status": "verified",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-25T03:37:21Z",
+      "checked_at_utc": "2026-12-25T05:58:27Z",
       "resolved": {
         "title": "Beating the Standard Quantum Limit with Four-Entangled Photons",
         "authors": [
@@ -11764,7 +11771,7 @@
       "status": "verified",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-25T03:37:21Z",
+      "checked_at_utc": "2026-12-25T05:58:27Z",
       "resolved": {
         "title": "Ruling Out Multi-Order Interference in Quantum Mechanics",
         "authors": [
