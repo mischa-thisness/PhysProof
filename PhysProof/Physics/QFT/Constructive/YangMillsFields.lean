@@ -21,7 +21,7 @@ abbrev Window (G : Type*) : Type _ := (Fin 4 → ℤ) × Fin 4 → G
 
 structure IsLocalObservable (r : ℕ) (O : Window G → ℝ) : Prop where
   continuous : Continuous O
-  local_range : ∀ V W : Window G, (∀ e, (∀ μ, |e.1 μ| ≤ r) → V e = W e) → O V = O W
+  local_range : ∀ V W : Window G, (∀ e, (∀ μ, |e.1 μ| ≤ (r : ℤ)) → V e = W e) → O V = O W
   gauge_invariant : ∀ (g : (Fin 4 → ℤ) → G) (V : Window G),
     O (fun e => g e.1 * V e * (g (e.1 + Pi.single e.2 1))⁻¹) = O V
 
@@ -177,6 +177,10 @@ def HasYangMillsFields : Prop :=
 
 theorem YangMillsMassGapFields.hasYangMillsFields (h : YangMillsMassGapFields G)
     (hrec : FamilyReconstruction) : HasYangMillsFields G := by
+  let _ : MeasurableSpace G := borel G
+  have _ : BorelSpace G := ⟨rfl⟩
+  have _ : IsTopologicalGroup G := hG.topGroup
+  have _ : CompactSpace G := hG.compact
   obtain ⟨ρ, D, Δ, hΔ, hgap, h⟩ := h
   refine ⟨ρ, D, Δ, hΔ, hgap, fun d => ?_⟩
   obtain ⟨N, T, S, O, s, θ, hF⟩ := h d
@@ -197,8 +201,8 @@ theorem windowActionDensity_windowAt {L : ℕ} (ρ : UnitaryEmbedding G) (U : Ed
       (fun μ => x μ + (((Pi.single ν 1 : Fin 4 → ℤ) μ : ℤ) : ZMod L)) = shift x ν := by
     intro ν; funext μ
     by_cases h : μ = ν
-    · subst h; simp [shift]
-    · simp [shift, h]
+    · subst h; simp [shift, shiftBy]
+    · simp [shift, shiftBy, h]
   unfold windowActionDensity actionDensity windowAt plaquette
   simp only [h0, h1]
 

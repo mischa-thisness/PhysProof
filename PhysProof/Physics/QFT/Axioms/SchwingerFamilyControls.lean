@@ -35,7 +35,7 @@ theorem not_connectedFourPointAt_of_shifted_gaussian {S : Family ι} {i : ι} (v
     simp [hz]
   refine hne ?_
   rw [h4 f h hh]
-  simp only [hpair, hz, mul_zero, zero_mul, add_zero]
+  simp only [hpair, hz, mul_zero, add_zero]
 
 end gaussian
 
@@ -82,8 +82,8 @@ theorem vanishesAtCoincidence_of_positiveTimeOrdered {n : ℕ} {f : Test n}
       exact h.symm
     show time (point _ j) < time (point _ i)
     rw [time_point, time_point]
-    simp only [WithLp.equiv_apply, PiLp.add_apply, PiLp.smul_apply, EuclideanSpace.single_apply,
-      if_neg hne, if_true, smul_eq_mul, mul_zero, mul_one, add_zero, hx0]
+    simp only [WithLp.equiv_apply, PiLp.add_apply, PiLp.smul_apply, PiLp.single_apply,
+      ite_eq_right hne, ite_true, smul_eq_mul, mul_zero, mul_one, add_zero, hx0]
     linarith
   rintro x ⟨i, j, hij, hx⟩ l
   rcases lt_or_gt_of_ne hij with h | h
@@ -119,7 +119,7 @@ theorem HasReconstructedFamily.toTheory {S : Hierarchy} {Δ : ℝ}
   refine ⟨F, hc.holomorphic, hc.boundary_value, fun f hf => ?_⟩
   have h := hc.euclidean_value f hf
   have hw : ∏ _i : Fin n, scalarType.wick () = 1 :=
-    Finset.prod_eq_one fun _ _ => if_pos rfl
+    Finset.prod_eq_one fun _ _ => ite_eq_left rfl
   rw [hw, one_mul] at h
   exact h
 
@@ -189,7 +189,7 @@ theorem det_rotateIsometry (R : Rotation) :
   funext i
   show (R : Matrix (Fin 4) (Fin 4) ℝ).mulVec
     (WithLp.equiv 2 (Fin 4 → ℝ) ((EuclideanSpace.basisFun (Fin 4) ℝ).toBasis j)) i = _
-  simp [Matrix.mulVec, dotProduct, EuclideanSpace.single_apply, Finset.sum_apply]
+  simp [Matrix.mulVec, dotProduct, PiLp.single_apply, Finset.sum_apply]
 
 def timeReflection : Rotation :=
   ⟨Matrix.diagonal fun μ => if μ = 0 then -1 else 1, by
