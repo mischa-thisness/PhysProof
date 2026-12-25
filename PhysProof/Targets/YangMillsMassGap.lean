@@ -120,7 +120,7 @@ axiom constructive_yang_mills_existence_axiom
 theorem yang_mills_existence_and_mass_gap_unconditional
     (G : Type*) [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G] :
     WilsonContinuum.HasYangMillsFields G :=
-  (constructive_yang_mills_existence_axiom G).hasYangMillsFields os_reconstruction_family_axiom
+  (constructive_yang_mills_existence_axiom G).hasYangMillsFields G os_reconstruction_family_axiom
 
 theorem constructive_yang_mills_existence_unbounded_action_yields_false
     {G : Type} [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G]
