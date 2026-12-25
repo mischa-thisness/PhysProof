@@ -3,7 +3,7 @@
   "measured_on_top_of": "15a727c313c72b850418475043acb0ce665771a7",
   "facts": {
     "project_lean_files": {
-      "value": "1849",
+      "value": "1852",
       "command": "git ls-files '*.lean' | grep -vc '^vendor/'"
     },
     "vendored_lean_files": {
@@ -11,7 +11,7 @@
       "command": "git ls-files 'vendor/*.lean' | wc -l"
     },
     "lean_files": {
-      "value": "10944",
+      "value": "10947",
       "command": "git ls-files '*.lean' | wc -l"
     },
     "headlines_whole": {
