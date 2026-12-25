@@ -1,15 +1,15 @@
-commit 62c99a07 (compared with 574f085a)
+commit 5c314883 (compared with 6e57a0e1)
 not checked here (needs the full build): PhysProof/All.lean, PhysProof/Validation/HeadlineScopeLedger.lean, PhysProof/Validation/RootGates.lean, PhysProof/Validation/TagRegistry.lean
-prerequisites ready in 6s: PhysProof.Physics.QFT.Axioms.SchwingerFamilyOneField, PhysProof.Physics.QFT.Axioms.SchwingerHierarchy, PhysProof.Util.AssertPureKernel
-done PhysProof/Physics/QFT/FreeField/FreeSchwingerConfigurations.lean: 0 error(s), 4s (unchanged, reused)
-done PhysProof/Analysis/GreenFunction/MassiveGreen.lean: 0 error(s), 5s (unchanged, reused)
-done PhysProof/Combinatorics/WickPairing.lean: 0 error(s), 3s (unchanged, reused)
-done PhysProof/Combinatorics/WickAmplitude.lean: 0 error(s), 2s (unchanged, reused)
-done PhysProof/Physics/QFT/FreeField/FreeSchwingerHierarchy.lean: 0 error(s), 3s (unchanged, reused)
-done PhysProof/Physics/QFT/FreeField/FreeSchwingerFlatness.lean: 0 error(s), 21s (unchanged, reused)
-done PhysProof/Physics/QFT/FreeField/FreeSchwingerSplitting.lean: 0 error(s), 3s (unchanged, reused)
-done PhysProof/Physics/QFT/FreeField/FreeSchwingerReflection.lean: 0 error(s), 3s (unchanged, reused)
-done PhysProof/Physics/QFT/FreeField/FreeSchwingerOSAxioms.lean: 0 error(s), 2s (unchanged, reused)
+prerequisites ready in 579s: PhysProof.Physics.QFT.Axioms.SchwingerFamilyOneField, PhysProof.Physics.QFT.Axioms.SchwingerHierarchy, PhysProof.Util.AssertPureKernel
+done PhysProof/Combinatorics/WickPairing.lean: 0 error(s), 6s
+done PhysProof/Physics/QFT/FreeField/FreeSchwingerConfigurations.lean: 0 error(s), 8s
+done PhysProof/Analysis/GreenFunction/MassiveGreen.lean: 0 error(s), 9s
+done PhysProof/Combinatorics/WickAmplitude.lean: 0 error(s), 5s
+done PhysProof/Physics/QFT/FreeField/FreeSchwingerHierarchy.lean: 0 error(s), 6s
+done PhysProof/Physics/QFT/FreeField/FreeSchwingerFlatness.lean: 0 error(s), 47s
+done PhysProof/Physics/QFT/FreeField/FreeSchwingerSplitting.lean: 0 error(s), 6s
+done PhysProof/Physics/QFT/FreeField/FreeSchwingerReflection.lean: 0 error(s), 7s
+done PhysProof/Physics/QFT/FreeField/FreeSchwingerOSAxioms.lean: 0 error(s), 5s
 
 === PhysProof/Analysis/GreenFunction/MassiveGreen.lean: PASS ===
 === PhysProof/Combinatorics/WickAmplitude.lean: PASS ===
