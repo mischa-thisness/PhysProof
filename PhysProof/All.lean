@@ -569,6 +569,7 @@ import PhysProof.Foundations.Pregeometry.Sprinkling
 import PhysProof.Foundations.Pregeometry.SprinklingExpectedCountBoundary
 import PhysProof.Foundations.Pregeometry.TensorNetwork
 import PhysProof.Foundations.Pregeometry.ThreeQutritBulkEntropy
+import PhysProof.Foundations.Pregeometry.ThreeQutritCodeCert
 import PhysProof.Foundations.Pregeometry.ThreeQutritErasureCode
 import PhysProof.Foundations.Pregeometry.ThreeQutritOperatorReconstruction
 import PhysProof.Foundations.Pregeometry.Triangle
@@ -579,6 +580,7 @@ import PhysProof.Foundations.ProofEconomy.ExpositionChannel
 import PhysProof.Foundations.ProofEconomy.FilterPrecision
 import PhysProof.Foundations.ProofEconomy.Frontier
 import PhysProof.Foundations.ProofEconomy.Goodhart
+import PhysProof.Foundations.ProofEconomy.GoodhartCert
 import PhysProof.Foundations.ProofEconomy.LiveRoad
 import PhysProof.Foundations.ProofEconomy.LivingNetwork
 import PhysProof.Foundations.ProofEconomy.Pipeline
@@ -1075,6 +1077,7 @@ import PhysProof.Physics.Quantum.ClassicalHOM
 import PhysProof.Physics.Quantum.ClassicalTeleportationBound
 import PhysProof.Physics.Quantum.CloningOptimality
 import PhysProof.Physics.Quantum.Contextuality.FarkasMagicCert
+import PhysProof.Physics.Quantum.Contextuality.PeresMerminCert
 import PhysProof.Physics.Quantum.Contextuality.PeresMerminMagicSquare
 import PhysProof.Physics.Quantum.Contextuality.StabilizerPolytopeFarkas
 import PhysProof.Physics.Quantum.CoulombAction

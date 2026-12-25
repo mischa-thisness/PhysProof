@@ -32,6 +32,7 @@ All documents in this archive have been scrubbed of local workstation paths, hos
 
 | ID / Date | Grade · Conf | Primary Ratio | Document |
 | :--- | :---: | :---: | :--- |
+| `DR-20261225-82A6` (2026-12-24) | `A` · 89% | 100% (`104` sources · `78` origins) | [PhysProof Exhibits v2: 13 Curated Interactive AMOLED Exhibits, Topology D Architecture, Pure-`CIC_0` Companion Closures & 9-Pillar GUT-PCI Pedagogy](research/DR-20261225-82A6_physproof_interactive_exhibits_v2.md) |
 | `DR-20261223-9700` (2026-12-23) | `C` · 36% *(composite)* | 100% (`124/124` non-lateral · `34` origins) | [Reconciling GR & QM (Dec 2026): Semiclassical & Type-II Consensus Core, UV Obstructions, Oppenheim CQ vs. BMV Falsifiers & `PhysProof` Lean `v4.37.0` Architecture](research/DR-20261223-9700_reconciling_quantum_gravity_physproof_architecture.md) |
 | `DR-20261223-4978` (2026-12-23) | `B` · 78% | 100% (`114/114` strict primary) | [GUT-PCI End-to-End 4-Repo & Primary-Literature Reconciliation Blueprint (`0/9` Monograph-vs-`P1..P9` Taxonomy Audit, Gate-20 Transitive `CC0-1.0` Firewall, `AF-4` / `G5` Zero-Fiat Bridge Repairs & 5-Wave Merge Plan)](research/DR-20261223-4978_gut_pci_4repo_reconciliation_blueprint.md) |
 | `DR-20261223-49DF` Synthesis (2026-12-23) | Monograph · **`ROOTGATES_GREEN`** | `4` Axioms Retired (`67 → 63`) · `2` `CIC_0` Dual-Wasm · `#lab/ym` | [Constructive 4D Yang–Mills Area Law, Gauge-Invariant FMS Higgs, 3D Singer–Gribov Obstruction & Pure-`CIC_0` Dual-Wasm Certificates (`DR-20261223-49DF`)](research/2026-12-23_constructive_ym_fms_gribov_expedition.md) |
