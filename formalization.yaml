@@ -1470,4 +1470,24 @@ alignment:
       module: PhysProof.Physics.QFT.Constructive.WilsonEvenTorusLinkReflection
       status: whole
       note: "PP-0332; qft-gauge-geometry"
+    - source: "Osterwalder and Schrader (1975), Axioms for Euclidean Green's Functions II, with the standard corollary that exponential clustering gives a mass gap."
+      lean: PhysProof.OS_massGap_implies_Wightman_massGap_unconditional
+      module: PhysProof.Physics.QFT.Axioms.Reconstruction
+      status: conditional_on
+      note: "PP-0346; qft-gauge-geometry; = OS reconstruction axiom; one real scalar field; axioms=PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom"
+    - source: "Osterwalder and Schrader (1975), Axioms for Euclidean Green's Functions II, with the standard corollary that exponential clustering gives a mass gap."
+      lean: PhysProof.os_reconstruction_with_mass_gap_unconditional
+      module: PhysProof.Targets.MassGapFromOS
+      status: conditional_on
+      note: "PP-0347; qft-gauge-geometry; = OS reconstruction axiom; one real scalar field; axioms=PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom"
+    - source: "Continuum limit of lattice Yang-Mills theory as a Wightman theory with a mass gap, as the name suggests. Open; no established theorem identified."
+      lean: PhysProof.lattice_to_wightman_unconditional
+      module: PhysProof.Targets.MassGapFromLattice
+      status: toy_model
+      note: "PP-0348; qft-gauge-geometry; free scalar copied to every index; uses no lattice; axioms=PhysProof.compact_simple_classification"
+    - source: "Continuum limit of lattice Yang-Mills theory as a Wightman theory with a mass gap, as the name suggests. Open; no established theorem identified."
+      lean: PhysProof.lattice_to_wightman_unconditional_strong
+      module: PhysProof.Targets.MassGapFromLattice
+      status: toy_model
+      note: "PP-0349; qft-gauge-geometry; free scalar copied to every index; uses no lattice; axioms=PhysProof.compact_simple_classification"
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), and vendored openai/math OAIMath unification cones (8,185 files across 41 cones, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."

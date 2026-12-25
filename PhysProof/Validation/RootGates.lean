@@ -1482,7 +1482,9 @@ assert_pure_kernel PhysProof.gribov_connectedness_is_necessary
 assert_pure_kernel PhysProof.gribov_c0_upper_bound_is_necessary
 
 /--
-info: PhysProof.Quantum.PhotonNumber.entropy_photon_number_inequality: premises not cheaply refutable; witnessed 0/3 (unwitnessed: OAI.EntropyPhotonNumber.State, OAI.EntropyPhotonNumber.FiniteEnergy, OAI.EntropyPhotonNumber.IsBeamSplitterOutput)
+info: PhysProof.OS_massGap_implies_Wightman_massGap_unconditional: premises not cheaply refutable; witnessed 0/4 (unwitnessed: PhysProof.OSSchwartz.Hierarchy, PhysProof.OSSchwartz.OSAxioms, PhysProof.OSSchwartz.HasExponentialClustering, PhysProof.OSSchwartz.HasConnectedTwoPoint)
+PhysProof.os_reconstruction_with_mass_gap_unconditional: premises not cheaply refutable; witnessed 0/4 (unwitnessed: PhysProof.OSSchwartz.Hierarchy, PhysProof.OSSchwartz.OSAxioms, PhysProof.OSSchwartz.HasExponentialClustering, PhysProof.OSSchwartz.HasConnectedTwoPoint)
+PhysProof.Quantum.PhotonNumber.entropy_photon_number_inequality: premises not cheaply refutable; witnessed 0/3 (unwitnessed: OAI.EntropyPhotonNumber.State, OAI.EntropyPhotonNumber.FiniteEnergy, OAI.EntropyPhotonNumber.IsBeamSplitterOutput)
 PhysProof.InformationThermodynamics.LandauerErasureCert.landauer_fiber_bath_bound: premises not cheaply refutable; witnessed 0/1 (unwitnessed: PhysProof.InformationThermodynamics.LandauerErasureCert.ReversibleGateEmbedding)
 PhysProof.SU2PolynomialUnitaryClebschGordan.unitaryEquiv_equivariant: premises not cheaply refutable; witnessed 0/2 (unwitnessed: PhysProof.SU2PolynomialRepresentation.SU2, PhysProof.SU2PolynomialUnitaryClebschGordan.CoupledHilbert)
 PhysProof.ModularTheory.BoundedRecovery.bounded_recovery: premises not cheaply refutable; witnessed 0/3 (unwitnessed: PhysProof.ModularTheory.BoundedRecovery.StandardModularData, PhysProof.ModularTheory.BoundedRecovery.StandardModularData.ScalarCentralizer, PhysProof.ModularTheory.BoundedRecovery.RealSpectralCalculus.HasSpectralSupport)
@@ -1498,7 +1500,7 @@ PhysProof.GridAreaLaw.abs_condMutualInfo_biUnion_union_right_compl_union_edge_ci
 PhysProof.UniformStripFourierExtension.differentiableOn_extension: premises not cheaply refutable; witnessed 0/1 (unwitnessed: PhysProof.UniformStripFourierExtension.HasStripSlices)
 PhysProof.UnboundedOperator.nelson_analytic_vector_ess_self_adjoint_axiom: premises not cheaply refutable; witnessed 0/3 (unwitnessed: PhysProof.UnboundedOperator, PhysProof.UnboundedOperator.IsSymmetric, PhysProof.UnboundedOperator.HasDenseAnalyticVectors)
 PhysProof.minlos_extension: premises not cheaply refutable; witnessed 0/2 (unwitnessed: PhysProof.IsHilbertNuclear, PhysProof.CylindricalMeasure)
-145 headlines probed: 0 refutable, 0 bumped-universe, 58/85 project premise heads witnessed
+149 headlines probed: 0 refutable, 0 bumped-universe, 60/95 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises
