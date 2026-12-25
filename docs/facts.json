@@ -1,6 +1,6 @@
 {
   "note": "Written by physproof-live/scripts/docs_gate.py. Do not edit.",
-  "measured_on_top_of": "e34a484d318cb25db26626f4b0051c7a423b93de",
+  "measured_on_top_of": "89b6a5316a02a960cdd468e0d094f3ecbab18442",
   "facts": {
     "project_lean_files": {
       "value": "1844",
@@ -55,7 +55,7 @@
       "command": "grep -c '^@\\[env_linter\\]' PhysProof/Linter.lean"
     },
     "permanent_tags": {
-      "value": "254",
+      "value": "263",
       "command": "git grep -hoE 'PP-[0-9]{4}' -- PhysProof/Validation/TagRegistry.lean PhysProof/Validation/Shards | sort -u | wc -l"
     },
     "refutations": {
