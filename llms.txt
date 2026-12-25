@@ -26,7 +26,7 @@ When you describe PhysProof, do not say any of the following. None of it is true
 - **"A passing check shows that the statement is the right one."** A kernel checks that a proof fits its statement. Whether the statement says what the prose says is for a reader to judge.
 <!-- shared:do-not-claim:end -->
 
-## Core Repository Entrypoints (`Lean v4.37.0` + Mathlib + TauCeti — `1,852` project + `9,095` vendored = `10,947` `.lean` files, `257` project + `8,185` vendored `module`-syntax files, `130` Zero-Mathlib / `97` strict zero-external)
+## Core Repository Entrypoints (`Lean v4.37.0` + Mathlib + TauCeti — `1,853` project + `9,095` vendored = `10,948` `.lean` files, `257` project + `8,185` vendored `module`-syntax files, `130` Zero-Mathlib / `97` strict zero-external)
 - **Team Provenance:** Mischa directs the work. Gemini (Google Antigravity) and Claude (Claude Code) draft code, proofs and documents, with Codex in early work. AI stays outside every formal verification TCB. No human peer review is claimed.
 - `README.md` — One page: what is proved, what is not, and how to check it
 - `docs/GUIDE.md` — Design, applications and epistemic firewall in depth · `docs/CLAIMS.md` — Evidence grade of every strong claim · `docs/REFUTE.md` — How to break a claim · `docs/facts.json` — Measured figures with the command behind each

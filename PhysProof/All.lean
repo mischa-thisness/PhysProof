@@ -909,6 +909,7 @@ import PhysProof.Physics.QFT.Constructive.WilsonTransferL2SquareRoot
 import PhysProof.Physics.QFT.Constructive.WilsonTransferL2Strict
 import PhysProof.Physics.QFT.Constructive.WilsonTransferSquareRoot
 import PhysProof.Physics.QFT.Constructive.YangMillsFields
+import PhysProof.Physics.QFT.Constructive.YangMillsFieldsControls
 import PhysProof.Physics.QFT.FreeField.ChargedScalarField
 import PhysProof.Physics.QFT.FreeField.FockAntiunitary
 import PhysProof.Physics.QFT.FreeField.FockAntiunitaryCovariance
