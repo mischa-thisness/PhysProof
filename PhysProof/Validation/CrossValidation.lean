@@ -177,12 +177,22 @@ example :
   xval_w7_electroweak_boson_hierarchy_matches_derived.2.2.2.1.2.1
 
 open scoped Matrix.Norms.L2Operator in
-theorem xval_s989_singlet_optimal_and_tsirelson_matches_derived :
+theorem xval_s989_hensen_interval_between_local_and_tsirelson_matches_derived :
     bell_w5_singletOptimalCHSH = ‖PhysProof.Quantum.PauliCHSH.chshOp‖ ∧
-    ‖PhysProof.Quantum.PauliCHSH.chshOp‖ ^ 2 = 8 := by
+    ‖PhysProof.Quantum.PauliCHSH.chshOp‖ ^ 2 = 8 ∧
+    (∀ S ∈ hensen2015.interval, 2 < S ∧ S ^ 2 < ‖PhysProof.Quantum.PauliCHSH.chshOp‖ ^ 2) ∧
+    hensen2015.disjointFrom aspect1982 := by
   have hsq : ‖PhysProof.Quantum.PauliCHSH.chshOp‖ ^ 2 = 8 :=
     bell_w6_landau_commutator_obstruction_and_squared_window_matches_derived.2.2.1
-  exact ⟨bell_w6_singlet_exact_tsirelson_and_bells_nogo_matches_derived.2.1, hsq⟩
+  refine ⟨bell_w6_singlet_exact_tsirelson_and_bells_nogo_matches_derived.2.1,
+          hsq, ?_, aspect_disjoint_from_hensen2015⟩
+  intro S hS
+  rw [Measurement.interval, Set.mem_Icc] at hS
+  simp only [hensen2015] at hS
+  push_cast at hS
+  refine ⟨by linarith [hS.1], ?_⟩
+  rw [hsq]
+  nlinarith [hS.1, hS.2]
 
 theorem xval_s989_sm_gauge_couplings_and_cdf_tension_matches_derived :
     Constructive.betaCoefficient_SUN 2 < Constructive.betaCoefficient_SUN 3 ∧
@@ -583,7 +593,7 @@ theorem xval_s1011_qcd_step_odds_matches_derived :
     field_simp [hspan, hlo]
     ring
 
-assert_pure_kernel xval_s989_singlet_optimal_and_tsirelson_matches_derived
+assert_pure_kernel xval_s989_hensen_interval_between_local_and_tsirelson_matches_derived
 assert_pure_kernel xval_s989_sm_gauge_couplings_and_cdf_tension_matches_derived
 assert_pure_kernel xval_s991_electroweak_mass_ratios_and_gaps_matches_derived
 assert_pure_kernel xval_s991_glueball_ratios_and_qcd_hierarchy_matches_derived
