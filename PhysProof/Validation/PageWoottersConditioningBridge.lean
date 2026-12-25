@@ -149,7 +149,7 @@ theorem pw_cond_w18_complementary_angle_duality_matches_derived :
   rw [Set.mem_Icc]
   simp [page_wootters_qm_ceiling]
 
-theorem pw_cond_w22_pi_periodicity_parity_and_stationarity_interval_matches_derived :
+theorem pw_cond_w22_pi_periodicity_parity_matches_derived :
     (∀ θ : ℝ, conditionalProb singlet (clockKet (θ + Real.pi)) 0 =
       conditionalProb singlet (clockKet θ) 0) ∧
     (∀ θ : ℝ, conditionalProb singlet (clockKet (θ + Real.pi)) 1 =
@@ -266,7 +266,7 @@ theorem pw_cond_w34_7pi6_prob_matches_derived :
     conditionalProb singlet (clockKet (7 * Real.pi / 6)) 1 = 3 / 4 ∧
     conditionalProb singlet (clockKet (4 * Real.pi / 3)) 0 = 3 / 4 ∧
     conditionalProb singlet (clockKet (4 * Real.pi / 3)) 1 = 1 / 4 := by
-  have h22 := pw_cond_w22_pi_periodicity_parity_and_stationarity_interval_matches_derived
+  have h22 := pw_cond_w22_pi_periodicity_parity_matches_derived
   have h18 := pw_cond_w18_sixth_and_third_turn_conditional_probabilities_matches_derived
   have h76_0 : conditionalProb singlet (clockKet (7 * Real.pi / 6)) 0 = 1 / 4 := by
     rw [show 7 * Real.pi / 6 = Real.pi / 6 + Real.pi by ring, h22.1, h18.1]
@@ -326,7 +326,7 @@ assert_pure_kernel pw_cond_s991_quadrature_equipartition_and_zero_clock_control_
 assert_pure_kernel pw_cond_s991_product_no_evolution_matches_derived
 assert_pure_kernel pw_cond_w18_sixth_and_third_turn_conditional_probabilities_matches_derived
 assert_pure_kernel pw_cond_w18_complementary_angle_duality_matches_derived
-assert_pure_kernel pw_cond_w22_pi_periodicity_parity_and_stationarity_interval_matches_derived
+assert_pure_kernel pw_cond_w22_pi_periodicity_parity_matches_derived
 assert_pure_kernel pw_cond_w22_branch_bias_identity_and_sixth_third_turn_bias_matches_derived
 assert_pure_kernel pw_cond_w26_v_branch_parity_and_supplementary_angle_symmetry_matches_derived
 assert_pure_kernel pw_cond_w26_squared_probability_sum_and_quadrature_variance_matches_derived

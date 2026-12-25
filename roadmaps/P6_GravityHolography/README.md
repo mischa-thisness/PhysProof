@@ -17,7 +17,7 @@
 - *Needs:* `P6.1`, `P1.3`
 - **Done criteria:** Shipped `PhysProof/Targets/HolographicEntropyCone.lean` (`8de572f7`, `cut_monogamyMI` + `HaPPYCode` cone membership) alongside `CrossedProductEntropyBridge.lean`, passing `RootGates` + blind 3-mode `/lean-audit`.
 
-## 3. [x] Cyclic Cosmology & Benincasa-Dowker `E2 -> E3` Empirical Grounding
+## 3. [x] Cyclic Cosmology & Benincasa-Dowker Bridges
 - **Tags:** `PP-0227`, `PP-0124`
 - **Est. Sessions:** `0` · **Colab CU:** `0`
 - *Needs:* `P6.1`, `P9.3`

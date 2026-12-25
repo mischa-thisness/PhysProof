@@ -2,7 +2,7 @@ import PhysProof.Validation.TestablePrediction
 import PhysProof.Validation.CosmologyGravity.GravitationalWaveTest
 import Mathlib.Util.AssertNoSorry
 
-/-! Lorentz Violation GRB Test — Lorentz-invariance violation (LIV) is a generic low-energy signature of quantum gravity. -/
+/-! Lorentz Violation GRB Test — Lorentz-invariance violation (LIV) is a generic low-energy signature of quantum gravity. The travel times in the lag examples are illustrative; the burst is much farther away. -/
 
 set_option linter.style.longLine false
 
@@ -70,7 +70,7 @@ def eqg_lower_bound_linear : Measurement where
   uncertainty_nonneg := le_refl 0
   dimension := Dimension.energy
 
-theorem eqg_bound_at_planck_scale :
+theorem eqg_bound_above_eight_planck_masses :
     8 * (122 / 10 : ℝ) ≤ (eqg_lower_bound_linear.value : ℝ) := by
   norm_num [eqg_lower_bound_linear]
 
@@ -214,7 +214,7 @@ noncomputable def lv_grb_w5_eqgLowerBoundFromLag (E delta_t L_over_c : ℝ) : �
 noncomputable def lv_grb_w5_highEnergyVelocityDeficit (E_TeV E_QG_18 : ℝ) : ℝ :=
   1 - livDispersion (E_TeV * 10 ^ 3) (E_QG_18 * 10 ^ 18)
 
-theorem lv_grb_w5_eqg_inversion_matches_derived :
+theorem lv_grb_w5_eqg_inversion_below_published_limit :
     lv_grb_w5_eqgLowerBoundFromLag
         ((grb221009a_photon_energy.value : ℝ) * 10 ^ 3)
         (grb221009a_time_lag_bound.uncertainty : ℝ) (10 ^ 15) = 13 * 10 ^ 18 ∧
@@ -274,7 +274,7 @@ example : lv_grb_w5_eqgLowerBoundFromLag (13 * 10 ^ 3) 1 (10 ^ 15) = 13 * 10 ^ 1
 
 assert_pure_kernel liv_grb221009a_velocity_deficit_matches_derived
 assert_pure_kernel liv_grb221009a_time_delay_matches_derived
-assert_pure_kernel lv_grb_w5_eqg_inversion_matches_derived
+assert_pure_kernel lv_grb_w5_eqg_inversion_below_published_limit
 assert_pure_kernel lv_grb_w5_high_energy_velocity_deficit_matches_derived
 
 noncomputable def lv_grb_s988_differentialTimeDelay (E_hi E_lo E_QG L_over_c : ℝ) : ℝ :=
@@ -398,7 +398,7 @@ theorem lv_grb_s992_differential_delay_cocycle_and_energy_ratio_matches_derived 
     simp only [grb221009a_photon_energy_high, grb221009a_photon_energy]
     constructor <;> push_cast <;> norm_num
 
-theorem lv_grb_s992_eqg_lower_edge_worst_case_lag_matches_derived :
+theorem lv_grb_s992_eqg_lower_edge_short_baseline_lag_matches_derived :
     lv_grb_w5_highEnergyVelocityDeficit
         ((grb221009a_photon_energy.value : ℝ) + grb221009a_photon_energy.uncertainty)
         (eqg_lower_bound_linear.value : ℝ) =
@@ -448,7 +448,7 @@ theorem lv_grb_s992_eqg_lower_edge_worst_case_lag_matches_derived :
     constructor <;> push_cast <;> norm_num
 
 assert_pure_kernel lv_grb_s992_differential_delay_cocycle_and_energy_ratio_matches_derived
-assert_pure_kernel lv_grb_s992_eqg_lower_edge_worst_case_lag_matches_derived
+assert_pure_kernel lv_grb_s992_eqg_lower_edge_short_baseline_lag_matches_derived
 
 theorem lv_grb_s997_baseline_linearity_and_eqg_lower_corner_lag_matches_derived :
     (∀ E E_QG L₁ L₂ : ℝ,

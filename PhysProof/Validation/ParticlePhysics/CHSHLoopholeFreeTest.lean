@@ -3,7 +3,7 @@ import PhysProof.Physics.Quantum.BellTheorem
 import PhysProof.Validation.ParticlePhysics.BellTest
 import PhysProof.Util.AssertPureKernel
 
-/-! Loophole-Free CHSH Benchmarks — Four loophole-free CHSH experiments (Hensen/Shalm/Giustina 2015 + Storz 2023) encoded as TestablePredictions that S > 2. -/
+/-! Loophole-Free CHSH Benchmarks — Two loophole-free CHSH experiments (Hensen 2015, Storz 2023) encoded as TestablePredictions that S > 2. -/
 
 set_option linter.style.longLine false
 namespace PhysProof
@@ -220,7 +220,7 @@ theorem chsh_lf_w6_excess_over_lhv_and_pauli_dichotomy_matches_derived :
     PhysProof.Quantum.PauliCHSH.pauli_chsh_sq_explicit, by simp [hensen_chsh]; norm_num,
     by simp [storz_chsh]; norm_num⟩
 
-theorem chsh_lf_w6_platform_hierarchy_and_tsirelson_headroom_matches_derived :
+theorem chsh_lf_w6_tsirelson_headroom_matches_derived :
     ‖PhysProof.Quantum.PauliCHSH.chshOp‖ ^ 2 = 8 ∧
     chsh_lf_w5_visibilitySq ‖PhysProof.Quantum.PauliCHSH.chshOp‖ -
       chsh_lf_w5_visibilitySq 2 = 1 / 2 ∧
@@ -249,7 +249,7 @@ theorem chsh_lf_w14_visibility_headroom_and_central_window_matches_derived :
     by unfold chsh_lf_w5_visibilitySq; rw [Set.mem_Icc]; simp [storz_chsh]; norm_num,
     hensenCHSHTest_consistent, storzCHSHTest_consistent⟩
 
-theorem chsh_lf_w14_lhv_pull_hierarchy_and_pr_box_gap_matches_derived :
+theorem chsh_lf_w14_lhv_pulls_and_pr_box_gap_matches_derived :
     chsh_lf_w14_lhvPull hensen_chsh = 21 / 10 ∧
     chsh_lf_w14_lhvPull storz_chsh = 747 / 33 ∧
     ¬ hensen_chsh.consistentWith (Set.Icc 4 4) ∧
@@ -289,22 +289,23 @@ theorem chsh_lf_w22_visibility_quadratic_scaling_and_pairwise_platform_shifts_ma
 
 theorem chsh_lf_w22_three_sigma_lhv_clearance_and_pr_box_headroom_matches_derived :
     (storz_chsh.value : ℝ) - 3 * storz_chsh.uncertainty = 2581 / 1250 ∧
+    (2 : ℝ) < (storz_chsh.value : ℝ) - 3 * storz_chsh.uncertainty ∧
     4 - (hensen_chsh.value : ℝ) = 79 / 50 ∧
     4 - (storz_chsh.value : ℝ) = 19253 / 10000 := by
-  exact ⟨by simp [storz_chsh]; norm_num, by simp [hensen_chsh]; norm_num, by simp [storz_chsh]; norm_num⟩
+  exact ⟨by simp [storz_chsh]; norm_num, by norm_num [storz_chsh], by simp [hensen_chsh]; norm_num, by simp [storz_chsh]; norm_num⟩
 
-theorem chsh_lf_w26_visibility_polarization_identity_and_hensen_band_matches_derived :
+theorem chsh_lf_w26_visibility_polarization_identity_matches_derived :
     (∀ s1 s2 : ℝ, chsh_lf_w5_visibilitySq s1 - chsh_lf_w5_visibilitySq s2 =
-      (s1 - s2) * (s1 + s2) / 8) ∧
-    (59 / 25 : ℝ) ∈ hensen_chsh.interval := by
-  exact ⟨fun s1 s2 => by unfold chsh_lf_w5_visibilitySq; ring,
-    by unfold Measurement.interval; rw [Set.mem_Icc]; simp [hensen_chsh]; norm_num⟩
+      (s1 - s2) * (s1 + s2) / 8) :=
+  fun s1 s2 => by unfold chsh_lf_w5_visibilitySq; ring
 
 theorem chsh_lf_w26_relative_lhv_excess_fractions_and_sub_225_storz_separation_matches_derived :
     ((hensen_chsh.value : ℝ) - 2) / 2 = 21 / 100 ∧
     ((storz_chsh.value : ℝ) - 2) / 2 = 747 / 20000 ∧
-    (storz_chsh.value : ℝ) + 5 * storz_chsh.uncertainty = 1307 / 625 := by
-  exact ⟨by simp [hensen_chsh]; norm_num, by simp [storz_chsh]; norm_num, by simp [storz_chsh]; norm_num⟩
+    (storz_chsh.value : ℝ) + 5 * storz_chsh.uncertainty = 1307 / 625 ∧
+    (storz_chsh.value : ℝ) + 5 * storz_chsh.uncertainty < 9 / 4 := by
+  exact ⟨by simp [hensen_chsh]; norm_num, by simp [storz_chsh]; norm_num, by simp [storz_chsh]; norm_num,
+    by norm_num [storz_chsh]⟩
 
 theorem chsh_lf_w30_visibility_midpoint_convexity_and_fine_brackets_matches_derived :
     (∀ s1 s2 : ℝ,
@@ -349,14 +350,14 @@ example : chsh_lf_w5_visibilitySq 2 = 1 / 2 :=
 assert_pure_kernel chsh_lf_w5_pauli_eigenstate_and_consistency_matches_derived
 assert_pure_kernel chsh_lf_w5_visibility_fraction_and_lhv_gap_matches_derived
 assert_pure_kernel chsh_lf_w6_excess_over_lhv_and_pauli_dichotomy_matches_derived
-assert_pure_kernel chsh_lf_w6_platform_hierarchy_and_tsirelson_headroom_matches_derived
+assert_pure_kernel chsh_lf_w6_tsirelson_headroom_matches_derived
 assert_pure_kernel chsh_lf_w14_visibility_headroom_and_central_window_matches_derived
-assert_pure_kernel chsh_lf_w14_lhv_pull_hierarchy_and_pr_box_gap_matches_derived
+assert_pure_kernel chsh_lf_w14_lhv_pulls_and_pr_box_gap_matches_derived
 assert_pure_kernel chsh_lf_w18_visibility_excess_over_lhv_floor_and_partition_matches_derived
 assert_pure_kernel chsh_lf_w18_storz_disjoint_from_hensen_and_22sigma_lhv_gap_matches_derived
 assert_pure_kernel chsh_lf_w22_visibility_quadratic_scaling_and_pairwise_platform_shifts_matches_derived
 assert_pure_kernel chsh_lf_w22_three_sigma_lhv_clearance_and_pr_box_headroom_matches_derived
-assert_pure_kernel chsh_lf_w26_visibility_polarization_identity_and_hensen_band_matches_derived
+assert_pure_kernel chsh_lf_w26_visibility_polarization_identity_matches_derived
 assert_pure_kernel chsh_lf_w26_relative_lhv_excess_fractions_and_sub_225_storz_separation_matches_derived
 assert_pure_kernel chsh_lf_w30_visibility_midpoint_convexity_and_fine_brackets_matches_derived
 assert_pure_kernel chsh_lf_w30_multi_sigma_lhv_clearance_and_storz_10sigma_window_matches_derived

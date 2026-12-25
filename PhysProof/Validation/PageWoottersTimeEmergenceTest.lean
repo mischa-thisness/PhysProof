@@ -2,7 +2,7 @@ import PhysProof.Validation.TestablePrediction
 import PhysProof.Physics.Quantum.BellTheorem
 import PhysProof.Physics.Quantum.PageWoottersTwoTimeInstrument
 
-/-! Page-Wootters Time Emergence — Moreva 2014 — Three benchmarks testing the Page-Wootters mechanism (time emerges from entanglement in a static universe) via the Moreva et al. -/
+/-! Page-Wootters Time Emergence — Theory of the ideal clock fringe in the Page-Wootters mechanism (time emerges from entanglement in a static universe); no laboratory data. -/
 
 set_option linter.style.longLine false
 
@@ -119,7 +119,7 @@ theorem pw_time_shift_invariance_and_exchange_symmetry_matches_derived :
     have hcos_hi := Real.cos_le_one (θ_R - θ_C)
     constructor <;> linarith
 
-theorem pw_time_pi_third_evolution_and_lower_edge_matches_derived :
+theorem pw_time_pi_third_evolution_matches_derived :
     (∀ θ_C : ℝ,
       pw_time_malusProb (θ_C + Real.pi / 3 + Real.pi) θ_C = 1 / 4) := by
   intro θ_C
@@ -128,7 +128,7 @@ theorem pw_time_pi_third_evolution_and_lower_edge_matches_derived :
       Real.cos_add_pi, Real.cos_pi_div_three]
   ring
 
-theorem pw_time_uncertainty_ratio_and_overlap_width_matches_derived :
+theorem pw_time_quarter_turn_average_matches_derived :
     (∀ θ_C : ℝ,
       (pw_time_malusProb θ_C θ_C + pw_time_malusProb (θ_C + Real.pi / 2) θ_C) / 2 = 3 / 4) ∧
     TestablePrediction.isConsistent (alpha := PageWoottersQMCeilingTest) := by
@@ -168,7 +168,7 @@ theorem pw_time_w20_two_pi_thirds_evolution_and_contrast_matches_derived :
     rw [hpi3 θ_C, h2pi3 θ_C]
     constructor <;> norm_num
 
-theorem pw_time_w20_four_phase_tomography_average_and_overlap_bounds_matches_derived :
+theorem pw_time_w20_four_phase_tomography_average_matches_derived :
     (∀ θ_R θ_C : ℝ,
       (pw_time_malusProb θ_R θ_C +
         pw_time_malusProb (θ_R + Real.pi / 2) θ_C +
@@ -250,7 +250,7 @@ theorem pw_time_w28_pi_sixth_evolution_and_complement_product_matches_derived :
   have hsq : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
   linear_combination -(1 / 16 : ℝ) * hsq
 
-theorem pw_time_w28_complement_product_quarter_sin_sq_and_fidelity_deficit_matches_derived :
+theorem pw_time_w28_complement_product_quarter_sin_sq_matches_derived :
     (∀ θ_R θ_C : ℝ,
       pw_time_malusProb θ_R θ_C * pw_time_malusProb (θ_R + Real.pi) θ_C =
         (1 / 4 : ℝ) * Real.sin (θ_R - θ_C) ^ 2) ∧
@@ -308,14 +308,14 @@ assert_pure_kernel pw_time_malus_visibility_matches_derived
 assert_pure_kernel pw_time_internal_stationarity_matches_derived
 assert_pure_kernel pw_time_quadrature_and_conservation_matches_derived
 assert_pure_kernel pw_time_shift_invariance_and_exchange_symmetry_matches_derived
-assert_pure_kernel pw_time_pi_third_evolution_and_lower_edge_matches_derived
-assert_pure_kernel pw_time_uncertainty_ratio_and_overlap_width_matches_derived
+assert_pure_kernel pw_time_pi_third_evolution_matches_derived
+assert_pure_kernel pw_time_quarter_turn_average_matches_derived
 assert_pure_kernel pw_time_w20_two_pi_thirds_evolution_and_contrast_matches_derived
-assert_pure_kernel pw_time_w20_four_phase_tomography_average_and_overlap_bounds_matches_derived
+assert_pure_kernel pw_time_w20_four_phase_tomography_average_matches_derived
 assert_pure_kernel pw_time_w24_quadrature_variance_and_four_phase_second_moment_matches_derived
 assert_pure_kernel pw_time_w24_pi_fourth_diagonal_contrast_matches_derived
 assert_pure_kernel pw_time_w28_pi_sixth_evolution_and_complement_product_matches_derived
-assert_pure_kernel pw_time_w28_complement_product_quarter_sin_sq_and_fidelity_deficit_matches_derived
+assert_pure_kernel pw_time_w28_complement_product_quarter_sin_sq_matches_derived
 assert_pure_kernel pw_time_w32_malus_diff_matches_derived
 assert_pure_kernel pw_time_w32_eight_phase_matches_derived
 

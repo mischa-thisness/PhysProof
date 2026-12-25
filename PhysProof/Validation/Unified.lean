@@ -482,7 +482,7 @@ theorem schwarzschild_geodesic_photon_sphere_extremum_matches_derived :
     unfold Physics.Gravity.PhotonSphere.criticalImpactParameter
     ring
   rw [h1]
-  have hband := kerr_shadow_coefficient_in_measured_sigma_band
+  have hband := kerr_shadow_coefficient_in_recorded_band
   rw [Set.mem_Icc] at hband
   unfold TheoryValue.interval kerr_shadow_radius_coefficient
   rw [Set.mem_Icc]

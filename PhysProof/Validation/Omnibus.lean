@@ -1192,6 +1192,9 @@ private def checkOmnibusComplete : MetaM Unit := do
   for (expName, why) in nonMeasuredExperiments do
     if registered.contains expName then
       throwError "assert_omnibus_complete failed: `{expName}` is registered but is not a measurement: {why}"
+  if nonMeasuredExperiments.length > 58 then
+    throwError "assert_omnibus_complete failed: `nonMeasuredExperiments` may only shrink (at most 58 entries)"
+  let mut seen : Std.HashSet Name := {}
   let quarantined ← collectQuarantinedPriorExperiments env
   let mods := env.header.moduleNames
   let mut missing : Array String := #[]
@@ -1210,12 +1213,16 @@ private def checkOmnibusComplete : MetaM Unit := do
           if ty.isAppOfArity ``TestablePrediction 1 then
             match ty.appArg!.consumeMData with
             | .const expName _ =>
+              seen := seen.insert expName
               if expName != ``ToyExperiment &&
                  !registered.contains expName &&
                  !quarantined.contains expName &&
                  !nonMeasuredExperiments.any (·.1 == expName) then
                 missing := missing.push s!"{expName} (instance {n})"
             | _ => pure ()
+  for (expName, _) in nonMeasuredExperiments do
+    unless seen.contains expName do
+      throwError "assert_omnibus_complete failed: `{expName}` in `nonMeasuredExperiments` has no `TestablePrediction` instance"
   unless missing.isEmpty do
     let sorted := missing.qsort (· < ·)
     throwError "assert_omnibus_complete failed: {sorted.size} `TestablePrediction` instance(s) \
@@ -1337,6 +1344,10 @@ def e4CertificateRegistry : List PhysProof.Validation.RawData.E4CertificateDescr
 theorem e4CertificateRegistry_length : e4CertificateRegistry.length = 11 :=
   rfl
 
+theorem e4CertificateRegistry_tiers :
+    e4CertificateRegistry.map (fun d => d.etier.code) = [4, 5, 5, 5, 5, 5, 5, 3, 3, 3, 3] :=
+  rfl
+
 theorem e4_certificate_omnibus :
     e4CertificateRegistry.all (fun d => d.causalStatus.isValidForE4 && d.witnessPassed) = true ∧
     (e4CertificateRegistry.filter (fun d => d.isZeroAxiomCic0)).length = 11 ∧
@@ -1356,6 +1367,7 @@ assert_pure_kernel rawValidationRegistry_length
 assert_no_sorry e4_certificate_omnibus
 assert_pure_kernel e4_certificate_omnibus
 assert_pure_kernel e4CertificateRegistry_length
+assert_pure_kernel e4CertificateRegistry_tiers
 
 private partial def collectRawDischarges (env : Environment) (e : Expr)
     (visited : Std.HashSet Name) (acc : Std.HashSet Name) :

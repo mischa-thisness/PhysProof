@@ -1,7 +1,7 @@
 import PhysProof.Validation.TestablePrediction
 import PhysProof.Foundations.InformationThermodynamics.CanonicalFeedback
 
-/-! Information Engines — Maxwell's Demon & Szilard's Bound — Three Maxwell-demon / information-to-energy benchmarks confronting the Szilard 1929 / Sagawa-Ueda 2010 theoretical bound. -/
+/-! Information Engines — Maxwell's Demon & Szilard's Bound — Two Maxwell-demon / information-to-energy measurements confronting the Szilard 1929 / Sagawa-Ueda 2010 theoretical bound. -/
 
 set_option linter.style.longLine false
 

@@ -1,6 +1,6 @@
 id = "GUT-PCI"
 title = "6-Wave Corpus Dossier v3, 9-Pillar GUT-PCI Unification & Wave 4 Bridges / E4 Certs"
-description = "Complete 100% corpus Dossier v3 coverage across all 1,760 project modules, 100% blind raw-source epistemic audit, CODATA 2022 / PDG 2024 metrology parity, 17 E2->E3 promotions, 4 new pure-Init E4 raw-data certificates (7/7 DataDomains), and Wave 4 cross-pillar unification bridges."
+description = "Complete 100% corpus Dossier v3 coverage across all 1,760 project modules, 100% blind raw-source epistemic audit, CODATA 2022 / PDG 2024 metrology parity, 17 E2->E3 promotions, 4 new pure-Init E3 experiment certificates (7/7 DataDomains), and Wave 4 cross-pillar unification bridges."
 github_issues = ["PhysProof#29", "PhysProof#5", "PhysProof#31"]
 targets = [
   "P1.3",

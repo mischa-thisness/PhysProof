@@ -1585,7 +1585,7 @@ alignment:
       module: PhysProof.Foundations.Awareness.RichWitness
       status: refutes
       note: PP-0123; empirical-epistemic; unrestricted Brainfuck self-referential fixed-point claim
-    - source: "PhysProof Validation Omnibus: master conjunction verifying every TestablePrediction.isConsistent witness against locked experimental error bars."
+    - source: "PhysProof Validation Omnibus: master conjunction of the isConsistent witness of every registered prediction against its recorded value and error bar."
       lean: PhysProof.validation_omnibus_conj
       module: PhysProof.Validation.Omnibus
       status: special_case

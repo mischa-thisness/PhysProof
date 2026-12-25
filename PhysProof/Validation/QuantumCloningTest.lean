@@ -4,7 +4,7 @@ import PhysProof.Physics.Quantum.BuzekHillery
 import PhysProof.Physics.Quantum.UniversalCloningBound
 import Mathlib.Analysis.RCLike.Inner
 
-/-! Quantum Cloning Bounds — Bužek-Hillery, Werner, Sciarrino — Four optimal-quantum-cloning fidelity benchmarks confronting the Bužek-Hillery 1996 / Werner 1998 universal-cloning. -/
+/-! Quantum Cloning Bounds — Bužek-Hillery, Werner — One measured cloning fidelity compared with the Bužek-Hillery 1996 / Werner 1998 universal-cloning bound. -/
 
 set_option linter.style.longLine false
 

@@ -12,7 +12,7 @@
 | :--- | ---: |
 | `.lean` Files | 420 |
 | Total LOC | 251,262 |
-| `theorem` / `lemma` Declarations | 13,431 |
+| `theorem` / `lemma` Declarations | 13,432 |
 | `axiom` Declarations (comment-stripped) | 3 |
 | `sorry` Tokens (comment-stripped) | 31 |
 | Pillar `PP-XXXX` Tags | 30 |

@@ -1,7 +1,7 @@
 import PhysProof.Validation.TestablePrediction
 import PhysProof.Util.AssertPureKernel
 
-/-! Quantum-Algorithm Benchmarks — Grover, Heisenberg, Magic-State — Three canonical quantum-algorithm bounds confronted with experimental data. -/
+/-! Quantum-Algorithm Benchmarks — Grover, Heisenberg, Magic-State — Theory of three quantum-algorithm bounds; only the Heisenberg phase scaling is compared with experimental data. -/
 
 set_option linter.style.longLine false
 
@@ -196,7 +196,7 @@ theorem qalgo_w19_grover_four_qubit_and_half_marked_refl_matches_derived :
   · unfold qalgo_groverSuccessProb1; norm_num
   · unfold qalgo_groverSuccessProb2; norm_num
 
-theorem qalgo_w19_bk_fixed_point_gap_and_fisher_midpoint_matches_derived :
+theorem qalgo_w19_fisher_midpoint_matches_derived :
     qalgo_fisherScalingExponent (3 / 2) = 3 / 4 ∧
     (qalgo_fisherScalingExponent 1 + qalgo_fisherScalingExponent 2) / 2 =
       qalgo_fisherScalingExponent (3 / 2) ∧
@@ -230,7 +230,7 @@ theorem qalgo_w23_grover_chebyshev_difference_factorization_and_three_quarter_ma
   · unfold qalgo_groverSuccessProb1; norm_num
   · unfold qalgo_groverSuccessProb2; norm_num
 
-theorem qalgo_w23_bk_cubic_scaling_and_threshold_clearance_band_matches_derived :
+theorem qalgo_w23_bk_cubic_scaling_matches_derived :
     (∀ c ε : ℝ,
       qalgo_bk15to1OutputError (c * ε) = c ^ 3 * qalgo_bk15to1OutputError ε) ∧
     qalgo_bk15to1OutputError (1 / 40) = 7 / 12800 ∧
@@ -263,7 +263,7 @@ theorem qalgo_w27_grover_complement_factorization_and_five_qubit_matches_derived
   · rw [Measurement.consistentWith_Icc_iff]
     simp [grover_3qubit_iterations]
 
-theorem qalgo_w27_fisher_linear_additivity_and_bk_ratio_band_matches_derived :
+theorem qalgo_w27_fisher_linear_additivity_and_bk_ratio_matches_derived :
     (∀ a b p q : ℝ,
       qalgo_fisherScalingExponent (a * p + b * q) =
         a * qalgo_fisherScalingExponent p + b * qalgo_fisherScalingExponent q) ∧
@@ -325,11 +325,11 @@ assert_pure_kernel qalgo_w4_fisher_exponent_band_matches_derived
 assert_pure_kernel qalgo_w15_grover_quarter_exact_and_three_qubit_gain_matches_derived
 assert_pure_kernel qalgo_w15_heisenberg_margin_matches_derived
 assert_pure_kernel qalgo_w19_grover_four_qubit_and_half_marked_refl_matches_derived
-assert_pure_kernel qalgo_w19_bk_fixed_point_gap_and_fisher_midpoint_matches_derived
+assert_pure_kernel qalgo_w19_fisher_midpoint_matches_derived
 assert_pure_kernel qalgo_w23_grover_chebyshev_difference_factorization_and_three_quarter_matches_derived
-assert_pure_kernel qalgo_w23_bk_cubic_scaling_and_threshold_clearance_band_matches_derived
+assert_pure_kernel qalgo_w23_bk_cubic_scaling_matches_derived
 assert_pure_kernel qalgo_w27_grover_complement_factorization_and_five_qubit_matches_derived
-assert_pure_kernel qalgo_w27_fisher_linear_additivity_and_bk_ratio_band_matches_derived
+assert_pure_kernel qalgo_w27_fisher_linear_additivity_and_bk_ratio_matches_derived
 assert_pure_kernel qalgo_w31_grover_six_qubit_matches_derived
 assert_pure_kernel qalgo_w31_bk_diff_heisenberg_matches_derived
 

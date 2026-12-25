@@ -1,6 +1,6 @@
 # P9 · Empirical Metrology, E4 Raw-Data Certificates & Epistemic Metatheory (`empirical-epistemic`)
 
-**Scope:** The 5-stage anti-fake-green epistemic firewall (`Linter.lean`, `RootGates.lean`, `HeadlineScopeLedger.lean`, `TagRegistry.lean`, `PermanentSorryRegistry.lean`, `LiveAxiomInventory.lean`, `DegenerateStatements.lean`, `0F5X` premise witnesses), the Empirical Omnibus (`262` prior-free predictions, `97` refutations, `60` bands, `408` locked citations), pure-`Init` `E4`/`E3.5` raw-data certificates (`Hensen 2015`, `NIST Bell 2015`, `LVK GW250114`, `CERN CMS dimuon`, `BlackJAX`, `OSIRIS QPU`), metatheory/proof-economy modules, and the audited third-party verification library (`DeepMind/PaperLib`).
+**Scope:** The 5-stage anti-fake-green epistemic firewall (`Linter.lean`, `RootGates.lean`, `HeadlineScopeLedger.lean`, `TagRegistry.lean`, `PermanentSorryRegistry.lean`, `LiveAxiomInventory.lean`, `DegenerateStatements.lean`, `0F5X` premise witnesses), the Empirical Omnibus (`180` prior-free predictions, `83` refutations, `52` bands, `408` locked citations), pure-`Init` `E4`/`E3.5` raw-data certificates (`Hensen 2015`, `NIST Bell 2015`, `LVK GW250114`, `CERN CMS dimuon`, `BlackJAX`, `OSIRIS QPU`), metatheory/proof-economy modules, and the audited third-party verification library (`DeepMind/PaperLib`).
 
 - **Project #3 Pillar:** `P9 · empirical-epistemic`
 - **Status Snapshot:** [`STATUS.md`](STATUS.md) · **Milestone Log:** [`PROGRESS.md`](PROGRESS.md)
@@ -21,7 +21,7 @@
 - **Tags:** `PP-0035`, `PP-0124`, `PP-0150`, `PP-0151`, `PP-0152`, `PP-0232`
 - **Est. Sessions:** `0` · **Colab CU:** `0`
 - *Needs:* `P9.1`, `P7.1`
-- **Done criteria:** Shipped `PhysicalConstantsSI.lean`, `Measurement.addValues/subValues` dim lock, `17` `E2 -> E3` promotions (`92` `E3` modules), `4` new pure-`Init` experiment certs, since corrected from `E4` to `E3` (`LandauerRawTrajectoryCert`, `AlphaRecoilTabletopCert`, `NeutrinoOscillationPoissonCert`, `StorzSuperconductingBellCert`, `7/7` domains), unified `11/11` `e4CertificateRegistry`, and 5-standard metrology adapters (`PDG 2026.0`, `HEPData 1.0.1`, `HS3`, `CODATA 2022`, `BIPM GUM/D-SI`).
+- **Done criteria:** Shipped `PhysicalConstantsSI.lean`, `Measurement.addValues/subValues` dim lock, `17` `E2 -> E3` promotions (`92` `E3` modules; most were later withdrawn), `4` new pure-`Init` experiment certs, since corrected from `E4` to `E3` (`LandauerRawTrajectoryCert`, `AlphaRecoilTabletopCert`, `NeutrinoOscillationPoissonCert`, `StorzSuperconductingBellCert`, `7/7` domains), unified `11/11` `e4CertificateRegistry`, and 5-standard metrology adapters (`PDG 2026.0`, `HEPData 1.0.1`, `HS3`, `CODATA 2022`, `BIPM GUM/D-SI`).
 
 ## 4. [ ] Zero-Mathlib Purity Graduation (`90 -> 150+`), Noetheron Phase-2 Co-Anchor Expansion & `G1-Human` `C3b`
 - **Tags:** `PP-0124`, `PP-0161`

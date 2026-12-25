@@ -930,6 +930,7 @@ headline_scope PhysProof.Validation.RawData.NistBell2015Cert.nist_combined_four_
   (source := "Shalm et al. (2015): kernel-checked E3.5 PEF supermartingale certification across four NIST loophole-free Bell holdout runs, on counts tallied outside the kernel, with 100M LHV control.")
   (grade := whole)
   (axioms := [])
+  (not_verified := "The tally that turns the raw NIST files into outcome counts.")
 
 headline_scope PhysProof.Validation.RawData.CmsDimuonBMinusLCert.c3a_cms_dimuon_bg_free_certificate
   (pillar := "empirical-epistemic")
@@ -1417,10 +1418,10 @@ headline_scope PhysProof.Awareness.bf_unrestrictedSRT_false
 
 headline_scope PhysProof.validation_omnibus_conj
   (pillar := "empirical-epistemic")
-  (source := "PhysProof Validation Omnibus: master conjunction verifying every TestablePrediction.isConsistent witness against locked experimental error bars.")
+  (source := "PhysProof Validation Omnibus: master conjunction of the isConsistent witness of every registered prediction against its recorded value and error bar.")
   (grade := special_case "finite conjunction of Omnibus empirical consistency checks")
   (axioms := [])
-  (not_verified := "Finite published-band interval checks in Omnibus.lean; does not prove underlying physical laws or unseen future measurements.")
+  (not_verified := "Finite interval checks in Omnibus.lean, without the values listed there as not measured; does not prove underlying physical laws or unseen future measurements.")
 
 headline_scope PhysProof.stacksFidelity_falsifies_label_means_scope
   (pillar := "empirical-epistemic")

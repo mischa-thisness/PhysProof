@@ -73,7 +73,7 @@ theorem glueball_spectrum_resolved :
     (∃ x : ℝ, x ∈ glueball_2pp.interval ∧ x ∈ glueball_0mp.interval) :=
   ⟨glueball_0pp_2pp_disjoint, glueball_0pp_0mp_disjoint, glueball_2pp_0mp_overlap⟩
 
-theorem crossvalidation_long_chain_4_domain_meta_witness :
+theorem crossvalidation_long_chain_3_domain_meta_witness :
     w_boson_mass_cms.disjointFrom z_boson_mass_pdg ∧
     (alpha_s_1tev.disjointFrom alpha_s_mz ∧
      alpha_s_mz.disjointFrom alpha_s_tau ∧
@@ -84,7 +84,7 @@ theorem crossvalidation_long_chain_4_domain_meta_witness :
   ⟨w_z_distinct_particles, alpha_s_running_fully_resolved, glueball_spectrum_resolved⟩
 
 open scoped Matrix.Norms.L2Operator in
-theorem crossval_bell_reproducibility_tsirelson_matches_derived :
+theorem crossval_bell_hensen_aspect_and_tsirelson_matches_derived :
     ‖PhysProof.Quantum.PauliCHSH.chshOp‖ = 2 * Real.sqrt 2 ∧
     TestablePrediction.isConsistent (alpha := HensenBellTest) ∧
     TestablePrediction.isConsistent (alpha := AspectBellTest) :=
@@ -118,7 +118,7 @@ theorem crossval_gauge_sector_resolution_matches_derived :
 
 example : w_boson_mass_cms.disjointFrom higgs_mass_combined :=
   crossval_gauge_sector_resolution_matches_derived.2.2.2.2.1
-assert_pure_kernel crossval_bell_reproducibility_tsirelson_matches_derived
+assert_pure_kernel crossval_bell_hensen_aspect_and_tsirelson_matches_derived
 assert_pure_kernel crossval_gauge_sector_resolution_matches_derived
 
 theorem xval_w7_electroweak_boson_hierarchy_matches_derived :
@@ -366,16 +366,13 @@ theorem xval_s999_electroweak_electric_charge_and_weinberg_product_matches_deriv
   unfold xval_s999_treeElectricChargeSq
   field_simp [hv, hmZ]
 
-theorem xval_s999_qcd_three_scale_running_ratios_and_bell_margin_matches_derived :
+theorem xval_s999_qcd_three_scale_running_ratios_matches_derived :
     (∀ a_tau a_mz a_tev : ℝ,
       a_tev⁻¹ - a_tau⁻¹ = (a_tev⁻¹ - a_mz⁻¹) + (a_mz⁻¹ - a_tau⁻¹)) ∧
     ((alpha_s_mz.value : ℝ)⁻¹ - (alpha_s_tau.value : ℝ)⁻¹ = 49000 / 9263 ∧
      (49000 / 9263 : ℝ) ∈ Set.Icc (528 / 100 : ℝ) (529 / 100)) ∧
     ((alpha_s_1tev.value : ℝ)⁻¹ - (alpha_s_tau.value : ℝ)⁻¹ = 283000 / 34383 ∧
      (283000 / 34383 : ℝ) ∈ Set.Icc (823 / 100 : ℝ) (824 / 100)) ∧
-    (∀ S ∈ Set.Icc (228 / 100 : ℝ) (246 / 100),
-      S - 2 ∈ Set.Icc (28 / 100 : ℝ) (46 / 100) ∧
-      8 - S ^ 2 ∈ Set.Icc (194 / 100 : ℝ) (281 / 100)) ∧
     TestablePrediction.isConsistent (alpha := AlphaSTauTest) ∧
     TestablePrediction.isConsistent (alpha := AsymptoticFreedomTest) ∧
     TestablePrediction.isConsistent (alpha := AlphaS1TeVTest) := by
@@ -384,17 +381,9 @@ theorem xval_s999_qcd_three_scale_running_ratios_and_bell_margin_matches_derived
            by rw [Set.mem_Icc]; norm_num⟩,
           ⟨by norm_num [alpha_s_1tev, alpha_s_tau],
            by rw [Set.mem_Icc]; norm_num⟩,
-          ?_,
           alphaSTauTest_consistent,
           asymptoticFreedomTest_consistent,
           alphaS1TeVTest_consistent⟩
-  intro S hS
-  rw [Set.mem_Icc] at hS
-  refine ⟨?_, ?_⟩
-  · rw [Set.mem_Icc]
-    constructor <;> linarith [hS.1, hS.2]
-  · rw [Set.mem_Icc]
-    constructor <;> nlinarith [hS.1, hS.2]
 
 noncomputable def xval_s1003_treeHyperchargeCouplingSq (mW mZ v : ℝ) : ℝ :=
   4 * (mZ ^ 2 - mW ^ 2) / v ^ 2
@@ -600,7 +589,7 @@ assert_pure_kernel xval_s991_glueball_ratios_and_qcd_hierarchy_matches_derived
 assert_pure_kernel xval_s995_higgs_quartic_vev_ratio_and_electroweak_sum_matches_derived
 assert_pure_kernel xval_s995_sm_inverse_coupling_gaps_and_glueball_splitting_matches_derived
 assert_pure_kernel xval_s999_electroweak_electric_charge_and_weinberg_product_matches_derived
-assert_pure_kernel xval_s999_qcd_three_scale_running_ratios_and_bell_margin_matches_derived
+assert_pure_kernel xval_s999_qcd_three_scale_running_ratios_matches_derived
 assert_pure_kernel xval_s1003_electroweak_hypercharge_coupling_and_neutral_current_sum_matches_derived
 assert_pure_kernel xval_s1003_glueball_span_partition_and_qcd_coupling_product_matches_derived
 assert_pure_kernel xval_s1007_electroweak_tan_weinberg_sq_and_secant_identity_matches_derived

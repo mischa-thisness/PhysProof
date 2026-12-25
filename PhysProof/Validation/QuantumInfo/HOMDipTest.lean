@@ -385,7 +385,7 @@ theorem hom_s1002_three_fourths_splitting_and_classical_transition_matches_deriv
 
 assert_pure_kernel hom_s1002_three_fourths_splitting_and_classical_transition_matches_derived
 
-theorem hom_s1002_polarization_endpoint_bands_and_uncertainty_ratio_matches_derived :
+theorem hom_s1002_polarization_endpoint_bands_matches_derived :
     (∀ a b : ℂ, Complex.normSq a = 78 / 100 → Complex.normSq b = 22 / 100 →
       1 - polarizedCoincidence
           (evolvePolarized balancedAmplitude balancedAmplitude
@@ -410,7 +410,7 @@ theorem hom_s1002_polarization_endpoint_bands_and_uncertainty_ratio_matches_deri
     rw [hom_polarization_visibility_matches_derived a b hnorm, ha]
     norm_num [hom_dip_hom_1987]
 
-assert_pure_kernel hom_s1002_polarization_endpoint_bands_and_uncertainty_ratio_matches_derived
+assert_pure_kernel hom_s1002_polarization_endpoint_bands_matches_derived
 
 theorem hom_s1006_visibility_product_sum_identity_and_unbalanced_three_fifths_matches_derived :
     (∀ t r : ℝ,

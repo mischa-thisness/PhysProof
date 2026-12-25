@@ -2,7 +2,7 @@ import PhysProof.Validation.TestablePrediction
 import PhysProof.Validation.CosmologyGravity.BlackHoleTest
 import PhysProof.Util.AssertPureKernel
 
-/-! Black Hole Shadows — EHT M87* & Sgr A* vs Kerr Geometry — Three black-hole-shadow benchmarks confronting Kerr general relativity with millimeter-VLBI measurements. -/
+/-! Black Hole Shadows — EHT M87* & Sgr A* vs Kerr Geometry — Two millimeter-VLBI shadow measurements compared with Kerr general relativity. -/
 
 set_option linter.style.longLine false
 
@@ -108,7 +108,7 @@ theorem kerr_shadow_coefficient_matches_derived :
       kerr_shadow_radius_coefficient.interval ⊆ Set.Icc (518 / 100 : ℝ) (521 / 100) :=
   ⟨kerr_shadow_coefficient_in_sqrt27_band, kerr_shadow_radius_coefficient_band⟩
 
-theorem kerr_shadow_coefficient_in_measured_sigma_band :
+theorem kerr_shadow_coefficient_in_recorded_band :
     Real.sqrt 27 ∈ Set.Icc (5191 / 1000 : ℝ) (5201 / 1000) := by
   rw [Set.mem_Icc]
   refine ⟨Real.le_sqrt_of_sq_le (by norm_num), le_of_lt ?_⟩
@@ -223,7 +223,7 @@ theorem bh_shadow_sgra_thetag_co_lock_matches_derived :
     TestablePrediction.isConsistent (alpha := EHTSgrA2022Test) ∧
     sgra_shadow_diameter.value = eht_sgr_a_2022_ring_diameter_uas.value ∧
     sgra_shadow_diameter.uncertainty = eht_sgr_a_2022_ring_diameter_uas.uncertainty := by
-  have hkerr := kerr_shadow_coefficient_in_measured_sigma_band
+  have hkerr := kerr_shadow_coefficient_in_recorded_band
   have hsgra := sgra_kerr_diameter_matches_derived.2
   rw [Set.mem_Icc] at hkerr hsgra
   refine ⟨?_, ?_, kerr_shadow_radius_coefficient_band,

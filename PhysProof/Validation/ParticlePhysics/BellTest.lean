@@ -4,7 +4,7 @@ import PhysProof.Physics.Quantum.BellTheorem
 import PhysProof.Physics.Quantum.MerminGHZ
 import PhysProof.Physics.Quantum.PauliCHSH
 
-/-! Bell Test Showcase — Four Bell test experiments formally consistent with QM and violating LHV. -/
+/-! Bell Test Showcase — Two Bell test experiments (Aspect 1982, Hensen 2015) formally consistent with QM and violating LHV. -/
 
 set_option linter.style.longLine false
 namespace PhysProof
@@ -363,22 +363,21 @@ theorem bell_w26_singlet_shift_invariance_sixth_turn_and_3sigma_lhv_clearance_ma
     (∀ a b θ : ℝ, quantumCorrelation_singlet (a + θ) (b + θ) = quantumCorrelation_singlet a b) ∧
     quantumCorrelation_singlet 0 (Real.pi / 6) = -(Real.sqrt 3 / 2) ∧
     (quantumCorrelation_singlet 0 (Real.pi / 6)) ^ 2 = 3 / 4 ∧
-    (aspect1982.value : ℝ) - 3 * aspect1982.uncertainty = 663 / 250 := by
+    (aspect1982.value : ℝ) - 3 * aspect1982.uncertainty = 663 / 250 ∧
+    (2 : ℝ) < (aspect1982.value : ℝ) - 3 * aspect1982.uncertainty := by
   have hpi6 : quantumCorrelation_singlet 0 (Real.pi / 6) = -(Real.sqrt 3 / 2) := by
     unfold quantumCorrelation_singlet
     rw [show (0 : ℝ) - Real.pi / 6 = -(Real.pi / 6) by ring, Real.cos_neg, Real.cos_pi_div_six]
   exact ⟨
     fun a b θ => by unfold quantumCorrelation_singlet; rw [show (a + θ) - (b + θ) = a - b by ring],
     hpi6, by rw [hpi6, neg_sq, div_pow, Real.sq_sqrt (by norm_num)]; norm_num,
-    by simp [aspect1982]; norm_num⟩
+    by simp [aspect1982]; norm_num, by norm_num [aspect1982]⟩
 
-theorem bell_w26_popescu_rohrlich_headroom_and_loophole_free_overlap_matches_derived :
+theorem bell_w26_popescu_rohrlich_headroom_matches_derived :
     4 - (hensen2015.value : ℝ) = 79 / 50 ∧
     4 - (aspect1982.value : ℝ) = 1303 / 1000 ∧
-    (59 / 25 : ℝ) ∈ hensen2015.interval ∧
     ¬ aspect1982.consistentWith (Set.Icc 4 4) := by
   exact ⟨by simp [hensen2015]; norm_num, by simp [aspect1982]; norm_num,
-    by unfold Measurement.interval; rw [Set.mem_Icc]; simp [hensen2015]; norm_num,
     by intro h; have hv := h (Measurement.value_mem_interval _); rw [Set.mem_Icc] at hv; norm_num [aspect1982] at hv⟩
 
 theorem bell_w30_singlet_five_sixth_turn_and_aspect_hensen_shift_matches_derived :
@@ -416,11 +415,9 @@ theorem bell_w34_2pi3_shift_matches_derived :
     quantumCorrelation_singlet 0 (4 * Real.pi / 3) = 1 / 2 ∧
     quantumCorrelation_singlet 0 (Real.pi / 3) +
       quantumCorrelation_singlet 0 (2 * Real.pi / 3) = 0 ∧
-    (143 / 60 : ℝ) ∈ hensen2015.interval ∧
     TestablePrediction.isConsistent (alpha := HensenBellTest) := by
   have h18 := bell_w18_singlet_special_angle_correlations_and_squared_excess_matches_derived
   refine ⟨?_, ?_, by linarith [h18.1, h18.2.1],
-    by unfold Measurement.interval; rw [Set.mem_Icc]; simp [hensen2015]; norm_num,
     hensenBellTest_consistent⟩
   · intro a b
     unfold quantumCorrelation_singlet
@@ -450,7 +447,7 @@ assert_pure_kernel bell_w18_squared_tsirelson_headroom_and_disjoint_aspect_looph
 assert_pure_kernel bell_w22_singlet_angle_reflection_half_turn_and_1sigma_intervals_matches_derived
 assert_pure_kernel bell_w22_relative_lhv_excess_fraction_and_five_halves_threshold_matches_derived
 assert_pure_kernel bell_w26_singlet_shift_invariance_sixth_turn_and_3sigma_lhv_clearance_matches_derived
-assert_pure_kernel bell_w26_popescu_rohrlich_headroom_and_loophole_free_overlap_matches_derived
+assert_pure_kernel bell_w26_popescu_rohrlich_headroom_matches_derived
 assert_pure_kernel bell_w30_singlet_five_sixth_turn_and_aspect_hensen_shift_matches_derived
 assert_pure_kernel bell_w30_multi_sigma_lhv_clearance_and_sub_220_refutations_matches_derived
 assert_pure_kernel bell_w34_2pi3_shift_matches_derived
