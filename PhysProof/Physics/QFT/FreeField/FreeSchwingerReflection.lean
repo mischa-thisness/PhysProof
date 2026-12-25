@@ -1,4 +1,4 @@
-import Mathlib
+import Mathlib.MeasureTheory.Function.SpecialFunctions.Inner
 import PhysProof.Physics.QFT.FreeField.FreeSchwingerSplitting
 
 /-! Free Schwinger Reflection Positivity — Each term of the splitting is an integral over momenta of a squared modulus, so the free Schwinger functions are reflection positive. -/

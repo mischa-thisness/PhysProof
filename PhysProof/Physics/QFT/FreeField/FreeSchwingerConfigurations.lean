@@ -1,4 +1,3 @@
-import Mathlib
 import PhysProof.Physics.QFT.Axioms.SchwingerHierarchy
 
 /-! Free Schwinger Configurations — Volume-preserving coordinates on configurations: separate points, two groups of points, and maps applied to each point. -/

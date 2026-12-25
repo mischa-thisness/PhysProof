@@ -1,4 +1,3 @@
-import Mathlib
 import PhysProof.Analysis.GreenFunction.MassiveGreen
 import PhysProof.Combinatorics.WickAmplitude
 import PhysProof.Physics.QFT.FreeField.FreeSchwingerConfigurations

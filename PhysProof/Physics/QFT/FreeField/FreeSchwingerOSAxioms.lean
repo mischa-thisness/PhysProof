@@ -1,4 +1,3 @@
-import Mathlib
 import PhysProof.Physics.QFT.FreeField.FreeSchwingerReflection
 import PhysProof.Util.AssertPureKernel
 

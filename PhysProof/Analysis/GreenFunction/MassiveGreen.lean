@@ -1,4 +1,4 @@
-import Mathlib
+import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 
 /-! Massive Euclidean Green Function — The heat-kernel integral for the massive propagator in four dimensions as a function of squared distance, its size and decay, its finite total mass, and its spatial momentum form. -/
 

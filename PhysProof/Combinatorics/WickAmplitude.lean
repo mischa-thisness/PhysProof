@@ -1,4 +1,4 @@
-import Mathlib
+import Mathlib.MeasureTheory.Integral.Prod
 import PhysProof.Combinatorics.WickPairing
 
 /-! Wick Amplitudes — The part of a pairing sum with a fixed number of joining pairs is an inner product of amplitudes when the joining kernel is one. -/

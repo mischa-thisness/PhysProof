@@ -1,4 +1,6 @@
-import Mathlib
+import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-! Wick Pairing Sums — Sums over perfect matchings, their expansion at any point, and their splitting by the number of pairs that join two groups. -/
 

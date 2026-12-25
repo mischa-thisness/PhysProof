@@ -1,4 +1,5 @@
-import Mathlib
+import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.MeasureTheory.Order.Group.Lattice
 import PhysProof.Physics.QFT.FreeField.FreeSchwingerHierarchy
 
 /-! Free Schwinger Flatness — Test functions ordered in positive time vanish fast enough at time zero and at equal times to be integrated against every inverse power of the time gaps. -/

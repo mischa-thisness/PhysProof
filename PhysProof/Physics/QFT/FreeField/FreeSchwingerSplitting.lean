@@ -1,4 +1,3 @@
-import Mathlib
 import PhysProof.Physics.QFT.FreeField.FreeSchwingerFlatness
 
 /-! Free Schwinger Splitting — A Schwinger function of a reflected product is a finite sum over the number of joining pairs, which gives clustering and the exponential rate. -/
