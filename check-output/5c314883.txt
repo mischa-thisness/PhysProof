@@ -98,3 +98,40 @@ rc 0
 === Registry builds: HeadlineScopeLedger and TagRegistry ===
 HeadlineScopeLedger built (128s), TagRegistry built (1371s)
 Build completed successfully (23864 jobs). exit 0, 0 errors
+
+=== FULL ROOT BUILD at 5c3148838325f05db3f345a0231a61e1d4731b02
+--- stages (UTC)
+all start 15:49:02
+all rc=0 end 16:18:25
+gates start 16:18:25
+export start 16:20:45
+export rc=0 end 17:01:37
+gates stopped by me after RootGates passed 18:09:03
+rootmodule start 18:09:03 5c314883 dirty=0
+rootmodule rc=0 end 18:10:18
+--- PhysProof.All
+✔ [25494/25495] Built PhysProof.All (7.5s)
+Build completed successfully (25495 jobs).
+--- RootGates
+⚠ [36137/36593] Built PhysProof.Validation.RootGates (5550s)
+warning: PhysProof/Validation/RootGates.lean:3:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+warning: PhysProof/Validation/RootGates.lean:1:1: * `-/`:
+Copyright too short!
+
+
+Note: This linter can be disabled with `set_option linter.style.header false`
+info: PhysProof/Validation/RootGates.lean:269:0: -- Found 0 errors in 70794 declarations (plus 59516 automatically generated ones) in PhysProof with 8 linters
+
+
+-- All linting checks passed!
+--- root module
+Build completed successfully (25499 jobs).
+--- errors in all logs: 0
+--- manifest export
+[manifest-v2] phase5 e3 done witnesses=2236 rejected=124 (+2173839 ms)
+[manifest-v2] phase6 revDeps done tags=232 (+2302166 ms)
+[manifest-v2] phase7 json assembly done mods=2856 (+2424387 ms)
+
+Measured in RootGates (all pinned lines match): declarations 70794 + 59516 generated; partialDomainJunk total=3058 noTP=2571; simpAll=6013; 232 headlines probed, 0 refutable, 143/143 premise heads witnessed.
