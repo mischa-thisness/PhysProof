@@ -355,7 +355,7 @@ PhysProof/
 ├── lakefile.toml / lake-manifest.json # Mathlib v4.37.0 + TauCeti v4.37.0 + PhysProofISA & PhysProofSoC + EllipticPDE + OAI
 ├── TRUST.md                          # Machine-paired trust surface & escape-hatch ratchet contract
 ├── formalization.yaml                # Schema-v0.4 formalization manifest (mathlib-initiative)
-├── references.bib / citation_lock.json # 273 BibTeX refs & 483 Crossref/arXiv-locked citation entries
+├── references.bib / citation_lock.json # 297 BibTeX refs & 487 Crossref/arXiv-locked citation entries
 ├── CITATION.cff / NOTICE.md          # Standardized citation & 337 third-party Apache-2.0 notices + 3 vendored trees
 ├── LICENSES/third-party-manifest.json # Exact allowlist of 337 protected Apache-2.0 files + vendored EllipticPDE & OAI
 ├── vendor/elliptic-pde/              # 41 vendored pure Apache-2.0 modules (alejandro-soto-franco/EllipticPDE A1c, 0 MIT / 0 sorry / 0 axioms)

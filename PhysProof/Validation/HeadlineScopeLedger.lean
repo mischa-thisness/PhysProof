@@ -186,7 +186,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_unconditional
     "PhysProof.os_reconstruction_family_axiom"
   ])
   (not_verified := "Operator product expansion; perturbation theory beyond one two-point shape; \
-    independence of representation, lattice, order; spin matrices of dependent fields.")
+    uniqueness of the limit; one theory for all orders; spins of dependent fields.")
 
 headline_scope PhysProof.yang_mills_3d_mass_gap_unconditional
   (pillar := "qft-gauge-geometry")
@@ -302,7 +302,7 @@ headline_scope PhysProof.grand_unified_proof_su5_unconditional
     "PhysProof.os_reconstruction_family_axiom"
   ])
   (not_verified := "Operator product expansion; perturbation theory beyond one two-point shape; \
-    independence of representation, lattice, order; spin matrices of dependent fields.")
+    uniqueness of the limit; one theory for all orders; spins of dependent fields.")
 
 headline_scope PhysProof.grand_unified_proof_spin10_unconditional
   (pillar := "qft-gauge-geometry")
@@ -314,7 +314,7 @@ headline_scope PhysProof.grand_unified_proof_spin10_unconditional
     "PhysProof.os_reconstruction_family_axiom"
   ])
   (not_verified := "Operator product expansion; perturbation theory beyond one two-point shape; \
-    independence of representation, lattice, order; spin matrices of dependent fields.")
+    uniqueness of the limit; one theory for all orders; spins of dependent fields.")
 
 headline_scope PhysProof.mass_gap_universality_unconditional
   (pillar := "qft-gauge-geometry")
@@ -326,7 +326,7 @@ headline_scope PhysProof.mass_gap_universality_unconditional
     "PhysProof.os_reconstruction_family_axiom"
   ])
   (not_verified := "Operator product expansion; perturbation theory beyond one two-point shape; \
-    independence of representation, lattice, order; spin matrices of dependent fields.")
+    uniqueness of the limit; one theory for all orders; spins of dependent fields.")
 
 headline_scope PhysProof.grand_unified_bootstrap_unconditional
   (pillar := "qft-gauge-geometry")
@@ -338,7 +338,7 @@ headline_scope PhysProof.grand_unified_bootstrap_unconditional
     "PhysProof.os_reconstruction_family_axiom"
   ])
   (not_verified := "Operator product expansion; perturbation theory beyond one two-point shape; \
-    independence of representation, lattice, order; spin matrices of dependent fields.")
+    uniqueness of the limit; one theory for all orders; spins of dependent fields.")
 
 headline_scope PhysProof.it_from_bit
   (pillar := "compute-info-silicon")
