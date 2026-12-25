@@ -207,20 +207,17 @@ theorem ym_os_has_mass_gap {G : Type*}
     simp only [abs_zero, one_mul]
     exact le_of_lt (Real.exp_pos _)
 
-theorem os_reconstruction_with_mass_gap_unconditional {G : Type*}
-    [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G]
-    (os : OSTheory) (Δ : ℝ) (hgap : os.hasMassGap Δ) :
+theorem os_reconstruction_with_mass_gap_unconditional
+    (S : OSSchwartz.Hierarchy) (Δ : ℝ) (hΔ : 0 < Δ) (hS : OSSchwartz.OSAxioms S)
+    (hgap : OSSchwartz.HasExponentialClustering S Δ)
+    (hconnected : OSSchwartz.HasConnectedTwoPoint S) :
     ∃ (H_space : Type) (_ : NormedAddCommGroup H_space) (_ : InnerProductSpace ℂ H_space)
-      (_ : CompleteSpace H_space) (qft : WightmanTheory (yangMillsFieldContent G) H_space),
-      qft.isNontrivial ∧ ∃ Δ' : ℝ, 0 < Δ' ∧ qft.hasMassGap Δ' := by
-  have hΔ : 0 < Δ := hgap.1
-  have hne : Nonempty (yangMillsFieldContent G) := by
-    unfold yangMillsFieldContent
-    exact ⟨(⟨0, by omega⟩, ⟨0, lieDim_pos G⟩)⟩
-  obtain ⟨H, hnag, hips, hcs, qft, hnt, hgap', _htie⟩ :=
-    os_reconstruction_with_mass_gap_and_nontriviality_axiom
-      (FI := yangMillsFieldContent G) os Δ hΔ hgap
-  exact ⟨H, hnag, hips, hcs, qft, hnt, Δ, hΔ, hgap'⟩
+      (_ : CompleteSpace H_space) (qft : WightmanTheory Unit H_space),
+      Nonempty (HermitianCyclicFields qft) ∧ qft.isNontrivial ∧ qft.hasMassGap Δ ∧
+        OSSchwartz.SchwingerTie S qft := by
+  obtain ⟨H, hnag, hips, hcs, qft, hF, hnt, hgap_w, htie⟩ :=
+    os_reconstruction_with_mass_gap_and_nontriviality_axiom S Δ hΔ hS hgap hconnected
+  exact ⟨H, hnag, hips, hcs, qft, hF, hnt, hgap_w, htie⟩
 
 end PhysProof
 

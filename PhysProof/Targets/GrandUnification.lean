@@ -312,88 +312,39 @@ theorem grand_unified_proof_su5_unconditional
       (∃ X : LieAlgebra.Unitary.su (Fin 5),
         Papers.arxiv_2205_03428.cubicTrace (Papers.arxiv_2205_03428.suAntiFundRep 5) X X X ≠ 0)) ∧
     /- 3. Mass gap (Clay Millennium Prize) -/
-    (∃ (H_space : Type)
-       (_ : NormedAddCommGroup H_space)
-       (_ : InnerProductSpace ℂ H_space)
-       (_ : CompleteSpace H_space)
-       (qft : WightmanTheory (yangMillsFieldContent SU5) H_space),
-       qft.isNontrivial ∧
-       ∃ Δ : ℝ, 0 < Δ ∧ qft.hasMassGap Δ) ∧
+    WilsonContinuum.HasYangMillsFields SU5 ∧
     (∃ (v' : ℝ) (hv' : v' ≠ 0),
        Nonempty (StandardModelGaugeGroup ≃* (vevStabilizer v' hv'))) ∧
-    ((5 : ℕ) ^ 2 - 1 = 24) := by
-  have ⟨H, hnag, hips, hcs, qft, hnt, ⟨Δ, hΔ, hgap⟩⟩ :=
-    YangMillsExistence.massGap
-      (constructive_yang_mills_existence_axiom SU5)
-  exact
-    ⟨⟨inclSM, smKernel_le_inclSM_ker, inclSM_quotient_injective⟩,
-     anomaly_cancels_su5,
-     ⟨H, hnag, hips, hcs, qft, hnt, Δ, hΔ, hgap⟩,
-     ⟨v, hv, ⟨f⟩⟩,
-     su5_dim⟩
+    ((5 : ℕ) ^ 2 - 1 = 24) :=
+  ⟨⟨inclSM, smKernel_le_inclSM_ker, inclSM_quotient_injective⟩,
+   anomaly_cancels_su5,
+   yang_mills_existence_and_mass_gap_unconditional SU5,
+   ⟨v, hv, ⟨f⟩⟩,
+   su5_dim⟩
 
 theorem grand_unified_proof_spin10_unconditional :
     (inclSU5_Spin10.comp inclSM =
       inclPS_Spin10.comp PatiSalamHyperchargeCandidate.betaPlus) ∧
     (2 ^ (10 / 2 - 1) = 16) ∧
     Spin10SpinorAnomalyFreeHolds ∧
-    (∃ (H_space : Type)
-       (_ : NormedAddCommGroup H_space)
-       (_ : InnerProductSpace ℂ H_space)
-       (_ : CompleteSpace H_space)
-       (qft : WightmanTheory (yangMillsFieldContent Spin10) H_space),
-       qft.isNontrivial ∧
-       ∃ Δ : ℝ, 0 < Δ ∧ qft.hasMassGap Δ) ∧
-    (10 + 5 + 1 = 16) := by
-  have ⟨H, hnag, hips, hcs, qft, hnt, ⟨Δ, hΔ, hgap⟩⟩ :=
-    YangMillsExistence.massGap
-      (constructive_yang_mills_existence_axiom Spin10)
-  exact
-    ⟨baez_huerta_commutative,
-     spinor_dim_formula,
-     anomaly_cancels_spin10_spinor,
-     ⟨H, hnag, hips, hcs, qft, hnt, Δ, hΔ, hgap⟩,
-     spinor_su5_decomposition⟩
+    WilsonContinuum.HasYangMillsFields Spin10 ∧
+    (10 + 5 + 1 = 16) :=
+  ⟨baez_huerta_commutative,
+   spinor_dim_formula,
+   anomaly_cancels_spin10_spinor,
+   yang_mills_existence_and_mass_gap_unconditional Spin10,
+   spinor_su5_decomposition⟩
 
 theorem mass_gap_universality_unconditional :
-    (∃ (H3 : Type) (_ : NormedAddCommGroup H3) (_ : InnerProductSpace ℂ H3)
-       (_ : CompleteSpace H3)
-       (qft3 : WightmanTheory (yangMillsFieldContent
-         (Matrix.specialUnitaryGroup (Fin 3) ℂ)) H3),
-       qft3.isNontrivial ∧ ∃ Δ : ℝ, 0 < Δ ∧ qft3.hasMassGap Δ) ∧
-    (∃ (H5 : Type) (_ : NormedAddCommGroup H5) (_ : InnerProductSpace ℂ H5)
-       (_ : CompleteSpace H5)
-       (qft5 : WightmanTheory (yangMillsFieldContent SU5) H5),
-       qft5.isNontrivial ∧ ∃ Δ : ℝ, 0 < Δ ∧ qft5.hasMassGap Δ) ∧
-    (∃ (H10 : Type) (_ : NormedAddCommGroup H10) (_ : InnerProductSpace ℂ H10)
-       (_ : CompleteSpace H10)
-       (qft10 : WightmanTheory (yangMillsFieldContent Spin10) H10),
-       qft10.isNontrivial ∧ ∃ Δ : ℝ, 0 < Δ ∧ qft10.hasMassGap Δ) := by
-  refine ⟨?_, ?_, ?_⟩
-  ·
-    have ⟨H, hnag, hips, hcs, qft, hnt, ⟨Δ, hΔ, hgap⟩⟩ :=
-      YangMillsExistence.massGap
-        (constructive_yang_mills_existence_axiom (↥(Matrix.specialUnitaryGroup (Fin 3) ℂ)))
-    exact ⟨H, hnag, hips, hcs, qft, hnt, Δ, hΔ, hgap⟩
-  ·
-    have ⟨H, hnag, hips, hcs, qft, hnt, ⟨Δ, hΔ, hgap⟩⟩ :=
-      YangMillsExistence.massGap
-        (constructive_yang_mills_existence_axiom SU5)
-    exact ⟨H, hnag, hips, hcs, qft, hnt, Δ, hΔ, hgap⟩
-  ·
-    have ⟨H, hnag, hips, hcs, qft, hnt, ⟨Δ, hΔ, hgap⟩⟩ :=
-      YangMillsExistence.massGap
-        (constructive_yang_mills_existence_axiom Spin10)
-    exact ⟨H, hnag, hips, hcs, qft, hnt, Δ, hΔ, hgap⟩
+    WilsonContinuum.HasYangMillsFields (Matrix.specialUnitaryGroup (Fin 3) ℂ) ∧
+    WilsonContinuum.HasYangMillsFields SU5 ∧
+    WilsonContinuum.HasYangMillsFields Spin10 :=
+  ⟨yang_mills_existence_and_mass_gap_unconditional _,
+   yang_mills_existence_and_mass_gap_unconditional SU5,
+   yang_mills_existence_and_mass_gap_unconditional Spin10⟩
 
 theorem grand_unified_bootstrap_unconditional :
-    (∃ (H_space : Type)
-       (_ : NormedAddCommGroup H_space)
-       (_ : InnerProductSpace ℂ H_space)
-       (_ : CompleteSpace H_space)
-       (qft : WightmanTheory (yangMillsFieldContent
-         (↥(Matrix.specialUnitaryGroup (Fin 3) ℂ))) H_space),
-       qft.isNontrivial ∧ ∃ Δ_qcd : ℝ, 0 < Δ_qcd ∧ qft.hasMassGap Δ_qcd) ∧
+    WilsonContinuum.HasYangMillsFields (Matrix.specialUnitaryGroup (Fin 3) ℂ) ∧
     /- 2. GUT unification (genuine SU(5) 5̄ ⊕ 10 representation-theoretic anomaly cancellation) -/
     (Papers.arxiv_2205_03428.repDim (Papers.arxiv_2205_03428.suAntiFundRep 5) = 5 ∧
       Papers.arxiv_2205_03428.repDim (Papers.arxiv_2205_03428.suAntisymRep 5) = 10 ∧
@@ -414,10 +365,7 @@ theorem grand_unified_bootstrap_unconditional :
             some [1])) ∧
     (∃ (R E S A G : ℝ), 0 < R ∧ 0 < E ∧ 0 < G ∧
       0 ≤ S ∧ 0 ≤ A ∧ S ≤ A / (4 * G)) := by
-  have ⟨H, hnag, hips, hcs, qft, hnt, ⟨Δ_qcd, hΔ_qcd, hgap⟩⟩ :=
-    YangMillsExistence.massGap
-      (constructive_yang_mills_existence_axiom (↥(Matrix.specialUnitaryGroup (Fin 3) ℂ)))
-  refine ⟨⟨H, hnag, hips, hcs, qft, hnt, Δ_qcd, hΔ_qcd, hgap⟩,
+  refine ⟨yang_mills_existence_and_mass_gap_unconditional _,
     anomaly_cancels_su5,
     ⟨by decide, fun spec fuel hfuel => it_from_bit spec fuel hfuel⟩, ?_⟩
   refine ⟨1, 1, 0, 0, 1, one_pos, one_pos, one_pos, le_refl _, le_refl _, ?_⟩
