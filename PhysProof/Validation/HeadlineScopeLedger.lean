@@ -915,7 +915,7 @@ headline_scope PhysProof.Validation.RawData.NeutrinoOscillationPoissonCert.neutr
 headline_scope PhysProof.Validation.RawData.LandauerRawTrajectoryCert.landauer_raw_trajectory_certificate
   (pillar := "empirical-epistemic")
   (source := "Berut (2012) / Jun (2014): pure CIC_0 E3 rational ln(2) bracket verification on four published mean erasure works from two experiments.")
-  (grade := special_case "4 published mean works from 2 Landauer experiments CIC_0 replay")
+  (grade := special_case "4 published means, 2 Landauer experiments, CIC_0 replay")
   (axioms := [])
   (not_verified := "The raw trajectories behind the four published averages, and general non-equilibrium finite-time protocols.")
 

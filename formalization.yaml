@@ -1234,7 +1234,7 @@ alignment:
       lean: PhysProof.Validation.RawData.LandauerRawTrajectoryCert.landauer_raw_trajectory_certificate
       module: PhysProof.Validation.RawData.LandauerRawTrajectoryCert
       status: special_case
-      note: "PP-0285; empirical-epistemic; 4 published mean works from 2 Landauer experiments CIC_0 replay"
+      note: "PP-0285; empirical-epistemic; 4 published means, 2 Landauer experiments, CIC_0 replay"
     - source: "Hawking (1971) / LVK GWOSC: pure CIC_0 E3.5 certificate verifying Kerr black-hole area increase across causal windows and Malmquist negative controls."
       lean: PhysProof.Validation.RawData.LvkKerrAreaCert.c2_lvk_kerr_area_e35_certificate
       module: PhysProof.Validation.RawData.LvkKerrAreaCert
