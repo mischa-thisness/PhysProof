@@ -145,8 +145,8 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_unconditional
     "PhysProof.constructive_yang_mills_existence_axiom",
     "PhysProof.os_reconstruction_family_axiom"
   ])
-  (not_verified := "Operator product expansion and higher orders of perturbation theory. That \
-    the Wightman theories of successive orders extend one another.")
+  (not_verified := "Operator product expansion, higher orders of perturbation theory, independence \
+    of representation and lattices, that theories of successive orders agree.")
 
 headline_scope PhysProof.yang_mills_3d_mass_gap_unconditional
   (pillar := "qft-gauge-geometry")
@@ -162,8 +162,8 @@ headline_scope PhysProof.OS_massGap_implies_Wightman_massGap_unconditional
     with the standard corollary that exponential clustering gives a mass gap.")
   (grade := conditional_on "one-field case of the OS family axiom")
   (axioms := ["PhysProof.os_reconstruction_family_axiom"])
-  (not_verified := "The reconstruction, which the axiom asserts for tensor fields. No \
-    Schwinger functions in the library are shown to meet every hypothesis.")
+  (not_verified := "The axiom, whose extension of the 1975 theorem to tensor fields is not \
+    checked against the source. No example in the library meets every hypothesis.")
 
 headline_scope PhysProof.os_reconstruction_with_mass_gap_unconditional
   (pillar := "qft-gauge-geometry")
@@ -171,8 +171,8 @@ headline_scope PhysProof.os_reconstruction_with_mass_gap_unconditional
     with the standard corollary that exponential clustering gives a mass gap.")
   (grade := conditional_on "one-field case of the OS family axiom")
   (axioms := ["PhysProof.os_reconstruction_family_axiom"])
-  (not_verified := "The reconstruction, which the axiom asserts for tensor fields. No \
-    Schwinger functions in the library are shown to meet every hypothesis.")
+  (not_verified := "The axiom, whose extension of the 1975 theorem to tensor fields is not \
+    checked against the source. No example in the library meets every hypothesis.")
 
 headline_scope PhysProof.lattice_to_wightman_unconditional
   (pillar := "qft-gauge-geometry")
@@ -259,8 +259,8 @@ headline_scope PhysProof.grand_unified_proof_su5_unconditional
     "PhysProof.constructive_yang_mills_existence_axiom",
     "PhysProof.os_reconstruction_family_axiom"
   ])
-  (not_verified := "Operator product expansion and higher orders of perturbation theory. That \
-    the Wightman theories of successive orders extend one another.")
+  (not_verified := "Operator product expansion, higher orders of perturbation theory, independence \
+    of representation and lattices, that theories of successive orders agree.")
 
 headline_scope PhysProof.grand_unified_proof_spin10_unconditional
   (pillar := "qft-gauge-geometry")
@@ -271,8 +271,8 @@ headline_scope PhysProof.grand_unified_proof_spin10_unconditional
     "PhysProof.constructive_yang_mills_existence_axiom",
     "PhysProof.os_reconstruction_family_axiom"
   ])
-  (not_verified := "Operator product expansion and higher orders of perturbation theory. That \
-    the Wightman theories of successive orders extend one another.")
+  (not_verified := "Operator product expansion, higher orders of perturbation theory, independence \
+    of representation and lattices, that theories of successive orders agree.")
 
 headline_scope PhysProof.mass_gap_universality_unconditional
   (pillar := "qft-gauge-geometry")
@@ -283,8 +283,8 @@ headline_scope PhysProof.mass_gap_universality_unconditional
     "PhysProof.constructive_yang_mills_existence_axiom",
     "PhysProof.os_reconstruction_family_axiom"
   ])
-  (not_verified := "Operator product expansion and higher orders of perturbation theory. That \
-    the Wightman theories of successive orders extend one another.")
+  (not_verified := "Operator product expansion, higher orders of perturbation theory, independence \
+    of representation and lattices, that theories of successive orders agree.")
 
 headline_scope PhysProof.grand_unified_bootstrap_unconditional
   (pillar := "qft-gauge-geometry")
@@ -295,8 +295,8 @@ headline_scope PhysProof.grand_unified_bootstrap_unconditional
     "PhysProof.constructive_yang_mills_existence_axiom",
     "PhysProof.os_reconstruction_family_axiom"
   ])
-  (not_verified := "Operator product expansion and higher orders of perturbation theory. That \
-    the Wightman theories of successive orders extend one another.")
+  (not_verified := "Operator product expansion, higher orders of perturbation theory, independence \
+    of representation and lattices, that theories of successive orders agree.")
 
 headline_scope PhysProof.it_from_bit
   (pillar := "compute-info-silicon")

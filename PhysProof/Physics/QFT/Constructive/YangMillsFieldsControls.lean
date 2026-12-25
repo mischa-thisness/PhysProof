@@ -2,7 +2,7 @@ import PhysProof.Algebra.LieGroup.SpecialUnitaryAdjoint
 import PhysProof.Physics.QFT.Axioms.SchwingerFamilyControls
 import PhysProof.Physics.QFT.Constructive.YangMillsFields
 
-/-! Yang-Mills Fields Controls — SU(2) has Casimir number 4, and a two-point function that is zero or like c/|x|⁸ fails. -/
+/-! Yang-Mills Fields Controls — SU(2) has Casimir number 4 and a lattice sequence; a two-point function like c/|x|⁸ fails. -/
 
 noncomputable section
 open Filter MeasureTheory
@@ -210,6 +210,46 @@ theorem bareCoupling_su2 {β : ℝ} :
     show 48 * Real.pi ^ 2 * β = 8 * (6 * Real.pi ^ 2 * β) by ring]
   exact mul_div_mul_left _ _ (by norm_num)
 
+theorem tendsto_twoLoopScale : Tendsto twoLoopScale (𝓝[>] 0) (𝓝 0) := by
+  have h := (tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero (51 / 121) (1 / 2)
+    (by norm_num)).comp tendsto_inv_nhdsGT_zero
+  refine h.congr fun x => ?_
+  change x⁻¹ ^ (51 / 121 : ℝ) * Real.exp (-(1 / 2) * x⁻¹) =
+    Real.exp (-(1 / (2 * x))) * x ^ (-(51 / 121) : ℝ)
+  have e : -(1 / 2 : ℝ) * x⁻¹ = -(1 / (2 * x)) := by
+    rw [one_div, one_div, mul_inv, neg_mul]
+  rw [e, Real.rpow_neg_eq_inv_rpow]
+  exact mul_comm _ _
+
+theorem nonempty_latticeSequence_su2 :
+    Nonempty (LatticeSequence (specialUnitaryEmbedding 2)) := by
+  let x : ℕ → ℝ := fun i => bareCoupling (specialUnitaryEmbedding 2) 4 ((i : ℝ) + 1)
+  have hcoupling : Tendsto (fun i : ℕ => (i : ℝ) + 1) atTop atTop :=
+    tendsto_atTop_add_const_right atTop 1 tendsto_natCast_atTop_atTop
+  have hx : ∀ i, 0 < x i := fun i => by
+    change 0 < bareCoupling (specialUnitaryEmbedding 2) 4 ((i : ℝ) + 1)
+    rw [bareCoupling_su2]
+    positivity
+  have hx0 : Tendsto x atTop (𝓝[>] 0) := by
+    refine tendsto_nhdsWithin_iff.mpr ⟨?_, Eventually.of_forall hx⟩
+    have h := (Tendsto.const_mul_atTop (show (0 : ℝ) < 6 * Real.pi ^ 2 by positivity)
+      hcoupling).const_div_atTop 11
+    exact h.congr fun i => bareCoupling_su2.symm
+  have hs : ∀ i, 0 < twoLoopScale (x i) := fun i =>
+    mul_pos (Real.exp_pos _) (Real.rpow_pos_of_pos (hx i) _)
+  exact ⟨{
+    spacing := fun i => twoLoopScale (x i)
+    spacing_pos := hs
+    size := fun i => ⌈((i : ℝ) + 1) / twoLoopScale (x i)⌉₊
+    size_pos := fun i => Nat.ceil_pos.mpr (div_pos (Nat.cast_add_one_pos i) (hs i))
+    inverseCoupling := fun i => (i : ℝ) + 1
+    spacing_tendsto := tendsto_twoLoopScale.comp hx0
+    volume_tendsto := tendsto_atTop_mono
+      (fun i => (div_le_iff₀' (hs i)).mp (Nat.le_ceil _)) hcoupling
+    inverseCoupling_tendsto := hcoupling
+    asymptotic_scaling := ⟨4, 1, isAdjointCasimir_su2, one_pos,
+      tendsto_const_nhds.congr fun i => (div_self (hs i).ne').symm⟩ }⟩
+
 end casimir
 
 section zeroField
@@ -251,5 +291,6 @@ end PhysProof.WilsonContinuum
 
 assert_pure_kernel PhysProof.WilsonContinuum.isAdjointCasimir_su2
 assert_pure_kernel PhysProof.WilsonContinuum.bareCoupling_su2
+assert_pure_kernel PhysProof.WilsonContinuum.nonempty_latticeSequence_su2
 assert_pure_kernel PhysProof.WilsonContinuum.not_connectedFourPointAt_of_eq_zero
 assert_pure_kernel PhysProof.WilsonContinuum.not_hasAsymptoticFreedomAt_of_scaling
