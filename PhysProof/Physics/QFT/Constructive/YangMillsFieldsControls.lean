@@ -2,7 +2,7 @@ import PhysProof.Algebra.LieGroup.SpecialUnitaryAdjoint
 import PhysProof.Physics.QFT.Axioms.SchwingerFamilyControls
 import PhysProof.Physics.QFT.Constructive.YangMillsFields
 
-/-! Yang-Mills Fields Controls — SU(2) has a lattice sequence; zero, copied, rescaled and scale-free fields each fail a clause. -/
+/-! Yang-Mills Fields Controls — SU(2) has a lattice sequence; zero, copied, rescaled and scale-free fields and an empty basis each fail a clause. -/
 
 noncomputable section
 open Filter MeasureTheory
@@ -414,6 +414,192 @@ theorem not_independentFields_of_rescaled {ι' : Type} [DecidableEq ι'] (D : La
 
 end rescaled
 
+section emptyBasis
+
+variable {G : Type*} [TopologicalSpace G] [Group G] [IsTopologicalGroup G] [CompactSpace G]
+  [MeasurableSpace G] [BorelSpace G] [SecondCountableTopology G] {ρ : UnitaryEmbedding G}
+
+theorem integrable_wilsonWeight {L : ℕ} [NeZero L] (ρ : UnitaryEmbedding G) (β : ℝ)
+    {A : (LatticeRectangle.Edge 4 L → G) → ℝ} (hA : Continuous A) :
+    Integrable (fun U => A U * Real.exp (-β * wilsonAction ρ U)) (haarLinks G L) := by
+  haveI : IsProbabilityMeasure (haarLinks G L) := haarLinks_isProbabilityMeasure
+  exact (hA.mul (Real.continuous_exp.comp (continuous_const.mul
+    (continuous_wilsonAction ρ)))).integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _)
+
+theorem expectation_add (D : LatticeSequence ρ) (i : ℕ)
+    {A B : (LatticeRectangle.Edge 4 (D.size i) → G) → ℝ} (hA : Continuous A) (hB : Continuous B) :
+    D.expectation i (fun U => A U + B U) = D.expectation i A + D.expectation i B := by
+  haveI : NeZero (D.size i) := ⟨(D.size_pos i).ne'⟩
+  unfold LatticeSequence.expectation wilsonExpectation
+  simp only [add_mul]
+  rw [integral_add (integrable_wilsonWeight ρ _ hA) (integrable_wilsonWeight ρ _ hB), add_div]
+
+theorem expectation_one (D : LatticeSequence ρ) (i : ℕ) : D.expectation i (fun _ => 1) = 1 := by
+  haveI : NeZero (D.size i) := ⟨(D.size_pos i).ne'⟩
+  exact wilsonExpectation_one ρ _
+
+theorem correlation_linear (D : LatticeSequence ρ) (i : ℕ) {n : ℕ}
+    {A B C : Fin n → Window G → ℝ} (z κ : ℝ) (hB : ∀ k, Continuous (B k))
+    (hC : ∀ k, Continuous (C k))
+    (h : ∀ V : Fin n → Window G, ∏ k, A k (V k) = z * ∏ k, B k (V k) + κ * ∏ k, C k (V k))
+    (f : Test n) :
+    D.correlation i A f = z * D.correlation i B f + κ * D.correlation i C f := by
+  have hw : ∀ x : LatticeRectangle.Site 4 (D.size i), Continuous
+      fun U : LatticeRectangle.Edge 4 (D.size i) → G => windowAt U x := fun x =>
+    continuous_pi fun _ => continuous_apply _
+  have hE : ∀ x : Fin n → LatticeRectangle.Site 4 (D.size i),
+      D.expectation i (fun U => ∏ k, A k (windowAt U (x k))) =
+        z * D.expectation i (fun U => ∏ k, B k (windowAt U (x k))) +
+          κ * D.expectation i (fun U => ∏ k, C k (windowAt U (x k))) := fun x => by
+    rw [← expectation_const_mul, ← expectation_const_mul, ← expectation_add D i
+      (continuous_const.mul (continuous_finsetProd _ fun k _ => (hB k).comp (hw (x k))))
+      (continuous_const.mul (continuous_finsetProd _ fun k _ => (hC k).comp (hw (x k))))]
+    exact congrArg _ (funext fun U => h fun k => windowAt U (x k))
+  unfold LatticeSequence.correlation
+  simp only [hE]
+  rw [mul_left_comm z, mul_left_comm κ, ← mul_add, Finset.mul_sum, Finset.mul_sum,
+    ← Finset.sum_add_distrib]
+  exact congrArg _ (Finset.sum_congr rfl fun x _ => by ring)
+
+theorem firstPoints_assemble_append {j k : ℕ} (p : Fin j → Spacetime) (q : Fin k → Spacetime) :
+    firstPoints (assemble (Fin.append p q)) = assemble p := by
+  apply (WithLp.equiv 2 (Fin (4 * j) → ℝ)).injective
+  funext l
+  rw [firstPoints_coord, assemble_coord, assemble_coord]
+  have hl : (l : ℕ) / 4 < j := by omega
+  have e : Fin.append p q ⟨(l : ℕ) / 4, by omega⟩ = p ⟨(l : ℕ) / 4, hl⟩ :=
+    Fin.append_left p q ⟨(l : ℕ) / 4, hl⟩
+  exact congrFun (congrArg (WithLp.equiv 2 (Fin 4 → ℝ)) e) _
+
+theorem lastPoints_assemble_append {j k : ℕ} (p : Fin j → Spacetime) (q : Fin k → Spacetime) :
+    lastPoints (assemble (Fin.append p q)) = assemble q := by
+  apply (WithLp.equiv 2 (Fin (4 * k) → ℝ)).injective
+  funext l
+  rw [lastPoints_coord, assemble_coord, assemble_coord]
+  have hl : (l : ℕ) / 4 < k := by omega
+  have hi : (⟨(4 * j + (l : ℕ)) / 4, by omega⟩ : Fin (j + k)) = Fin.natAdd j ⟨(l : ℕ) / 4, hl⟩ :=
+    Fin.ext (show (4 * j + (l : ℕ)) / 4 = j + (l : ℕ) / 4 by omega)
+  have hm : (⟨(4 * j + (l : ℕ)) % 4, by omega⟩ : Fin 4) = ⟨(l : ℕ) % 4, by omega⟩ :=
+    Fin.ext (show (4 * j + (l : ℕ)) % 4 = (l : ℕ) % 4 by omega)
+  change WithLp.equiv 2 (Fin 4 → ℝ) (Fin.append p q ⟨(4 * j + (l : ℕ)) / 4, by omega⟩)
+    ⟨(4 * j + (l : ℕ)) % 4, by omega⟩ = _
+  rw [hi, hm, Fin.append_right]
+
+theorem correlation_one_append (D : LatticeSequence ρ) (i : ℕ) {f g : Test 1} {h : Test (1 + 1)}
+    (hh : IsReflectedProduct f g h) (Q : Window G → ℝ) :
+    D.correlation i (Fin.append (fun _ : Fin 1 => fun _ => 1) (fun _ : Fin 1 => Q)) h =
+      D.correlation i (fun _ : Fin 1 => fun _ => 1) (timeReflect f) *
+        D.correlation i (fun _ : Fin 1 => Q) g := by
+  have hpos : ∀ x y : Fin 1 → LatticeRectangle.Site 4 (D.size i),
+      (fun k => latticePosition (D.spacing i) (Fin.append x y k)) =
+        Fin.append (fun k => latticePosition (D.spacing i) (x k))
+          (fun k => latticePosition (D.spacing i) (y k)) := fun x y => by
+    funext k
+    refine Fin.addCases (fun l => ?_) (fun l => ?_) k
+    · rw [Fin.append_left, Fin.append_left]
+    · rw [Fin.append_right, Fin.append_right]
+  unfold LatticeSequence.correlation
+  rw [← Equiv.sum_comp (Fin.appendEquiv 1 1), Fintype.sum_prod_type, mul_mul_mul_comm,
+    Finset.sum_mul_sum, ← pow_add]
+  refine congrArg _ (Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => ?_)
+  change h (assemble fun k => latticePosition (D.spacing i) (Fin.append x y k)) *
+    D.expectation i (fun U => ∏ k, Fin.append (fun _ : Fin 1 => fun _ => 1) (fun _ : Fin 1 => Q) k
+      (windowAt U (Fin.append x y k))) = _
+  rw [hpos, hh, firstPoints_assemble_append, lastPoints_assemble_append, timeReflect_apply]
+  simp only [Fin.prod_univ_add, Fin.append_left, Fin.append_right, Finset.prod_const_one, one_mul,
+    expectation_one, mul_one]
+  ring
+
+theorem not_connectedTwoPointAt_of_remainder {ι' : Type} (D : LatticeSequence ρ) {d : ℕ}
+    {O : ℕ → ι' → Window G → ℝ} {S : Family ι'} {s : ι'} {P : Window G → ℝ} (hP : Continuous P)
+    (hS : ∀ (n : ℕ) (α : Fin n → ι') (f : Test n), SeparatedSupport f →
+      Tendsto (fun i => D.correlation i (fun k => O i (α k)) f) atTop (𝓝 (S n α f)))
+    {z v w : ℕ → ℝ} {y : ℕ → ι' → ℝ} {K : ℝ} (hO : ∀ i V, O i s V = z i * (P V - v i))
+    (hz : ∀ i, |z i| ≤ K * (D.spacing i ^ d)⁻¹)
+    (hR : ∀ (n : ℕ) (α : Fin n → ι') (f : Test (1 + n)), SeparatedSupport f →
+      Tendsto (fun i => (D.spacing i ^ d)⁻¹ * D.correlation i
+        (Fin.append (fun _ => remainder (O i) ∅ (y i) (w i) P) fun k => O i (α k)) f)
+          atTop (𝓝 0)) : ¬ ConnectedTwoPointAt S s := by
+  rintro ⟨f, h, hf, hf0, hh, hne⟩
+  let κ : ℕ → ℝ := fun i => z i * (w i - v i)
+  have hOs : ∀ i V, O i s V = z i * remainder (O i) ∅ (y i) (w i) P V + κ i := fun i V => by
+    change O i s V = z i * (P V - w i - ∑ β ∈ (∅ : Finset ι'), y i β * O i β V) +
+      z i * (w i - v i)
+    rw [hO, Finset.sum_empty]
+    ring
+  have hRc : ∀ i, Continuous (remainder (O i) ∅ (y i) (w i) P) := fun i => by
+    unfold remainder
+    simp only [Finset.sum_empty, sub_zero]
+    exact hP.sub continuous_const
+  have hOc : ∀ i, Continuous (O i s) := fun i => by
+    rw [show O i s = fun V => z i * (P V - v i) from funext (hO i)]
+    exact continuous_const.mul (hP.sub continuous_const)
+  have hbound : ∀ c : ℕ → ℝ, Tendsto (fun i => (D.spacing i ^ d)⁻¹ * c i) atTop (𝓝 0) →
+      Tendsto (fun i => z i * c i) atTop (𝓝 0) := fun c hc => by
+    have h1 := hc.norm.const_mul K
+    rw [norm_zero, mul_zero] at h1
+    refine squeeze_zero_norm (fun i => ?_) h1
+    have h2 : 0 ≤ (D.spacing i ^ d)⁻¹ := inv_nonneg.mpr (pow_nonneg (D.spacing_pos i).le d)
+    rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_mul, abs_mul, abs_of_nonneg h2, ← mul_assoc]
+    exact mul_le_mul_of_nonneg_right (hz i) (abs_nonneg _)
+  have hsf : SeparatedSupport f :=
+    ⟨hf, fun x _ j k hjk => absurd (Subsingleton.elim j k) hjk⟩
+  have hsr : SeparatedSupport (timeReflect f) :=
+    ⟨hf.comp_homeomorph (timeReflectCLE 1).toHomeomorph,
+      fun x _ j k hjk => absurd (Subsingleton.elim j k) hjk⟩
+  have hsh : SeparatedSupport h := separatedSupport_reflectedProduct hf hf hf0 hf0 hh
+  have hword : ∀ i, Fin.append (fun _ : Fin 1 => remainder (O i) ∅ (y i) (w i) P)
+      (fun k : Fin 0 => O i (Fin.elim0 k)) = fun _ => remainder (O i) ∅ (y i) (w i) P := fun i => by
+    funext k
+    refine Fin.addCases (fun l => ?_) (fun l => l.elim0) k
+    rw [Fin.append_left]
+  have h1 : Tendsto (fun i => κ i * D.correlation i (fun _ : Fin 1 => fun _ => 1) (timeReflect f))
+      atTop (𝓝 (S 1 (fun _ => s) (timeReflect f))) := by
+    have h2 := (hS 1 (fun _ => s) (timeReflect f) hsr).sub
+      (hbound _ (hR 0 (fun k => k.elim0) (timeReflect f) hsr))
+    rw [sub_zero] at h2
+    refine h2.congr fun i => ?_
+    rw [hword i, sub_eq_iff_eq_add']
+    refine correlation_linear D i (z i) (κ i) (fun _ => hRc i) (fun _ => continuous_const)
+      (fun V => ?_) (timeReflect f)
+    simp only [Fin.prod_univ_one, mul_one]
+    exact hOs i (V 0)
+  have h3 : Tendsto (fun i => κ i * D.correlation i
+      (Fin.append (fun _ : Fin 1 => fun _ => 1) (fun _ : Fin 1 => O i s)) h)
+        atTop (𝓝 (S (1 + 1) (fun _ => s) h)) := by
+    have h2 := (hS (1 + 1) (fun _ => s) h hsh).sub (hbound _ (hR 1 (fun _ => s) h hsh))
+    rw [sub_zero] at h2
+    refine h2.congr fun i => ?_
+    rw [sub_eq_iff_eq_add']
+    have hc : ∀ F : Window G → ℝ, Continuous F → ∀ k : Fin (1 + 1),
+        Continuous (Fin.append (fun _ : Fin 1 => F) (fun _ : Fin 1 => O i s) k) := fun F hF k => by
+      refine Fin.addCases (fun l => ?_) (fun l => ?_) k
+      · rw [Fin.append_left]
+        exact hF
+      · rw [Fin.append_right]
+        exact hOc i
+    refine correlation_linear D i (z i) (κ i) (hc _ (hRc i)) (hc _ continuous_const)
+      (fun V => ?_) h
+    simp only [Fin.prod_univ_add, Fin.append_left, Fin.append_right, Fin.prod_univ_one]
+    rw [hOs i (V (Fin.castAdd 1 0))]
+    ring
+  refine hne (tendsto_nhds_unique h3 ((h1.mul (hS 1 (fun _ => s) f hsf)).congr fun i => ?_))
+  rw [correlation_one_append D i hh, mul_assoc]
+
+theorem not_isFieldFamily_of_empty_basis {ι' : Type} [Fintype ι'] [DecidableEq ι']
+    {D : LatticeSequence ρ} {d r : ℕ} {Δ K : ℝ} {T : TensorType ι'} {S : Family ι'}
+    {O : ℕ → ι' → Window G → ℝ} {s : ι'} {θ : Fin 4 → Fin 4 → ι'} {P : Window G → ℝ}
+    (hP : IsLocalObservable r P) (hmem : P ∈ linkPolynomials ρ) {z v : ℕ → ℝ}
+    (hO : ∀ i V, O i s V = z i * (P V - v i)) (hz : ∀ i, |z i| ≤ K * (D.spacing i ^ d)⁻¹) :
+    ¬ IsFieldFamily D d Δ T S O ∅ s θ := by
+  intro h
+  obtain ⟨y, w, hR, -⟩ := h.complete
+  exact not_connectedTwoPointAt_of_remainder D hP.continuous h.tendsto hO hz (hR r P hP hmem)
+    h.action_twoPoint
+
+end emptyBasis
+
 end PhysProof.WilsonContinuum
 
 assert_pure_kernel PhysProof.WilsonContinuum.isAdjointCasimir_su2
@@ -424,3 +610,4 @@ assert_pure_kernel PhysProof.WilsonContinuum.not_hasAsymptoticFreedomAt_of_scali
 assert_pure_kernel PhysProof.WilsonContinuum.not_independentFields_of_copy
 assert_pure_kernel PhysProof.WilsonContinuum.independentFields_singleton
 assert_pure_kernel PhysProof.WilsonContinuum.not_independentFields_of_rescaled
+assert_pure_kernel PhysProof.WilsonContinuum.not_isFieldFamily_of_empty_basis

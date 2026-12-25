@@ -145,8 +145,8 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_unconditional
     "PhysProof.constructive_yang_mills_existence_axiom",
     "PhysProof.os_reconstruction_family_axiom"
   ])
-  (not_verified := "Operator product expansion, perturbation theory beyond the shape of one \
-    two-point function, independence of representation and lattices, that orders agree.")
+  (not_verified := "Operator product expansion; perturbation theory beyond one two-point shape; \
+    independence of representation, lattice, order; spin matrices of dependent fields.")
 
 headline_scope PhysProof.yang_mills_3d_mass_gap_unconditional
   (pillar := "qft-gauge-geometry")
@@ -261,8 +261,8 @@ headline_scope PhysProof.grand_unified_proof_su5_unconditional
     "PhysProof.constructive_yang_mills_existence_axiom",
     "PhysProof.os_reconstruction_family_axiom"
   ])
-  (not_verified := "Operator product expansion, perturbation theory beyond the shape of one \
-    two-point function, independence of representation and lattices, that orders agree.")
+  (not_verified := "Operator product expansion; perturbation theory beyond one two-point shape; \
+    independence of representation, lattice, order; spin matrices of dependent fields.")
 
 headline_scope PhysProof.grand_unified_proof_spin10_unconditional
   (pillar := "qft-gauge-geometry")
@@ -273,8 +273,8 @@ headline_scope PhysProof.grand_unified_proof_spin10_unconditional
     "PhysProof.constructive_yang_mills_existence_axiom",
     "PhysProof.os_reconstruction_family_axiom"
   ])
-  (not_verified := "Operator product expansion, perturbation theory beyond the shape of one \
-    two-point function, independence of representation and lattices, that orders agree.")
+  (not_verified := "Operator product expansion; perturbation theory beyond one two-point shape; \
+    independence of representation, lattice, order; spin matrices of dependent fields.")
 
 headline_scope PhysProof.mass_gap_universality_unconditional
   (pillar := "qft-gauge-geometry")
@@ -285,8 +285,8 @@ headline_scope PhysProof.mass_gap_universality_unconditional
     "PhysProof.constructive_yang_mills_existence_axiom",
     "PhysProof.os_reconstruction_family_axiom"
   ])
-  (not_verified := "Operator product expansion, perturbation theory beyond the shape of one \
-    two-point function, independence of representation and lattices, that orders agree.")
+  (not_verified := "Operator product expansion; perturbation theory beyond one two-point shape; \
+    independence of representation, lattice, order; spin matrices of dependent fields.")
 
 headline_scope PhysProof.grand_unified_bootstrap_unconditional
   (pillar := "qft-gauge-geometry")
@@ -297,8 +297,8 @@ headline_scope PhysProof.grand_unified_bootstrap_unconditional
     "PhysProof.constructive_yang_mills_existence_axiom",
     "PhysProof.os_reconstruction_family_axiom"
   ])
-  (not_verified := "Operator product expansion, perturbation theory beyond the shape of one \
-    two-point function, independence of representation and lattices, that orders agree.")
+  (not_verified := "Operator product expansion; perturbation theory beyond one two-point shape; \
+    independence of representation, lattice, order; spin matrices of dependent fields.")
 
 headline_scope PhysProof.it_from_bit
   (pillar := "compute-info-silicon")
