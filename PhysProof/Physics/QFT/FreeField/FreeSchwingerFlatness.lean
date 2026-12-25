@@ -206,6 +206,7 @@ theorem exists_gap_bound {f : Test n} (hf : PositiveTimeOrdered f) (w : Wall n) 
     · rw [hx, abs_zero, mul_zero, zero_mul]
       exact hC
     · refine h x _ (hf.time_pos hx a) fun s hs => hf.eq_zero_of_time_nonpos (a := a) ?_
+      have hs' : time (point x a) ≤ s := hs
       rw [time_point_sub_timeUnit, if_pos rfl]
       linarith
   | some (a, some b) =>

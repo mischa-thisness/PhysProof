@@ -164,15 +164,15 @@ theorem measurable_integrand (m : ℝ) (f : Test j) (g : Test k) (l : ℕ) :
     Measurable (integrand m f g l) := by
   have h1 : Measurable fun z : (Configuration j × Configuration k) × (Fin l → Momentum) =>
       smeared f l m z.2 z.1.1 := by
-    have h := (measurable_smeared f l m).comp
-      ((measurable_fst.comp (measurable_fst (α := Configuration j × Configuration k)
-        (β := Fin l → Momentum))).prodMk measurable_snd)
+    have hz : Measurable fun z : (Configuration j × Configuration k) × (Fin l → Momentum) =>
+        (z.1.1, z.2) := (measurable_fst.comp measurable_fst).prodMk measurable_snd
+    have h := (measurable_smeared f l m).comp hz
     exact h
   have h2 : Measurable fun z : (Configuration j × Configuration k) × (Fin l → Momentum) =>
       smeared g l m z.2 z.1.2 := by
-    have h := (measurable_smeared g l m).comp
-      ((measurable_snd.comp (measurable_fst (α := Configuration j × Configuration k)
-        (β := Fin l → Momentum))).prodMk measurable_snd)
+    have hz : Measurable fun z : (Configuration j × Configuration k) × (Fin l → Momentum) =>
+        (z.1.2, z.2) := (measurable_snd.comp measurable_fst).prodMk measurable_snd
+    have h := (measurable_smeared g l m).comp hz
     exact h
   exact (Complex.continuous_conj.measurable.comp h1).mul h2
 
