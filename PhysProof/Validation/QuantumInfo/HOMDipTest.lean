@@ -175,10 +175,14 @@ theorem hom_w7_randomized_mixture_and_phase_average_matches_derived :
       1 - (1 / (2 * Real.pi)) * ∫ φ in (0 : ℝ)..(2 * Real.pi), Real.sin φ ^ 2 ∧
     (Quantum.ClassicalHOM.singlePulse Quantum.ClassicalHOM.unitPulse
       Quantum.ClassicalHOM.fourPhases).visibility = (hom_classical_ceiling.value : ℝ) ∧
+    (∀ (m : Quantum.ClassicalHOM.Mixture (Fin 1) (Fin 4)),
+      m.Randomized → 0 < m.baseline →
+        m.visibility ∉ hom_dip_hom_1987.interval) ∧
     TestablePrediction.isConsistent (alpha := HOMClassicalCeilingTest) ∧
     TestablePrediction.isConsistent (alpha := HOMDipTest) := by
-  refine ⟨hom_classical_ceiling_matches_derived, ?_, homClassicalCeilingTest_consistent,
-    homDipTest_consistent⟩
+  refine ⟨hom_classical_ceiling_matches_derived, ?_,
+    fun m hm hD => hom_1987_excludes_randomized_classical_model m hm hD,
+    homClassicalCeilingTest_consistent, homDipTest_consistent⟩
   rw [Quantum.ClassicalHOM.fourPhases_attains_half.2.2]
   simp [hom_classical_ceiling]
 
