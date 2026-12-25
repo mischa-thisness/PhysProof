@@ -269,7 +269,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene in PhysProof
 
 /--
-error: -- Found 4 errors in 70520 declarations (plus 59298 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 4 errors in 70766 declarations (plus 59486 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -290,7 +290,7 @@ This linter can be disabled with `@[nolint unusedPhysicsHyp]`. -/
 #lint only unusedPhysicsHyp in PhysProof
 
 /--
-error: -- Found 21 errors in 70520 declarations (plus 59298 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 21 errors in 70766 declarations (plus 59486 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsDataBinder` linter reports:
 UNUSED EXPLICIT DATA/TYPE BINDERS FOUND. Bind physical objects genuinely into the specification or remove the vacuous parameter.
@@ -396,7 +396,7 @@ assert_partial_domain_junk : ∀ (K : Type) [Field K] (u v : K), v ≠ 0 → u /
 assert_partial_domain_junk : ∀ (G : Type) [Group G] (u v : G), u / v = u * v⁻¹
 
 /--
-info: partialDomainJunk: total=3045 noTP=2558 Nat.sub=232 div=1677 inv=359 Real.sqrt=173 Real.log=755
+info: partialDomainJunk: total=3055 noTP=2568 Nat.sub=233 div=1682 inv=366 Real.sqrt=175 Real.log=755
 -/
 #guard_msgs (whitespace := lax) in
 #ratchet_partial_domain_junk "pins/partial_domain_junk.txt"
@@ -1486,9 +1486,7 @@ assert_pure_kernel PhysProof.gribov_connectedness_is_necessary
 assert_pure_kernel PhysProof.gribov_c0_upper_bound_is_necessary
 
 /--
-info: PhysProof.OS_massGap_implies_Wightman_massGap_unconditional: premises not cheaply refutable; witnessed 0/4 (unwitnessed: PhysProof.OSSchwartz.Hierarchy, PhysProof.OSSchwartz.OSAxioms, PhysProof.OSSchwartz.HasExponentialClustering, PhysProof.OSSchwartz.HasConnectedTwoPoint)
-PhysProof.os_reconstruction_with_mass_gap_unconditional: premises not cheaply refutable; witnessed 0/4 (unwitnessed: PhysProof.OSSchwartz.Hierarchy, PhysProof.OSSchwartz.OSAxioms, PhysProof.OSSchwartz.HasExponentialClustering, PhysProof.OSSchwartz.HasConnectedTwoPoint)
-231 headlines probed: 0 refutable, 0 bumped-universe, 135/143 project premise heads witnessed
+info: 232 headlines probed: 0 refutable, 0 bumped-universe, 143/143 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises

@@ -1880,6 +1880,11 @@ alignment:
       module: PhysProof.ThirdParty.DeepMind.Chaitin.Sorites
       status: whole
       note: PP-0341; compute-info-silicon
+    - source: "Osterwalder and Schrader (1975), axioms with linear growth, checked for the free massive scalar field in four dimensions; free covariance as in Glimm and Jaffe (1987)."
+      lean: PhysProof.FreeSchwinger.freeField_meets_reconstruction_hypotheses
+      module: PhysProof.Physics.QFT.FreeField.FreeSchwingerOSAxioms
+      status: whole
+      note: "PP-0342; qft-gauge-geometry"
     - source: "Osterwalder and Schrader (1975), Axioms for Euclidean Green's Functions II, with the standard corollary that exponential clustering gives a mass gap."
       lean: PhysProof.OS_massGap_implies_Wightman_massGap_unconditional
       module: PhysProof.Physics.QFT.Axioms.Reconstruction
