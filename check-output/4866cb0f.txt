@@ -1,0 +1,148 @@
+commit 4866cb0f (compared with 15a727c3)
+prerequisites ready in 3s: PhysProof.Physics.QFT.Axioms.SchwingerHierarchy, PhysProof.Util.AssertPureKernel
+done PhysProof/Combinatorics/WickPairing.lean: 0 error(s), 6s (unchanged, reused)
+done PhysProof/Physics/QFT/FreeField/FreeSchwingerConfigurations.lean: 0 error(s), 5s
+done PhysProof/Combinatorics/WickAmplitude.lean: 0 error(s), 5s
+done PhysProof/Analysis/GreenFunction/MassiveGreen.lean: 1 error(s), 7s
+done PhysProof/Physics/QFT/FreeField/FreeSchwingerHierarchy.lean: 0 error(s), 4s
+done PhysProof/Physics/QFT/FreeField/FreeSchwingerFlatness.lean: 1 error(s), 21s
+done PhysProof/Physics/QFT/FreeField/FreeSchwingerSplitting.lean: 0 error(s), 4s
+done PhysProof/Physics/QFT/FreeField/FreeSchwingerReflection.lean: 8 error(s), 4s
+done PhysProof/Physics/QFT/FreeField/FreeSchwingerOSAxioms.lean: 6 error(s), 3s
+
+=== PhysProof/Analysis/GreenFunction/MassiveGreen.lean: FAIL, 1 error(s) ===
+177:6: error: Type mismatch: After simplification, term
+  Tendsto.add_atBot hlin0 (Tendsto.comp tendsto_neg_atTop_atBot hsqrtinv)
+ has type
+  @Tendsto ℝ ℝ (fun x ↦ ω * √x + (Neg.neg ∘ fun s ↦ a / 2 * (√s)⁻¹) x) (𝓝[>] 0) atBot
+but is expected to have type
+  @Tendsto ℝ ℝ (fun s ↦ ω * √s + -(a / 2 * (√s)⁻¹)) (𝓝[>] 0) atBot
+
+=== PhysProof/Combinatorics/WickAmplitude.lean: PASS ===
+=== PhysProof/Combinatorics/WickPairing.lean: PASS ===
+=== PhysProof/Physics/QFT/FreeField/FreeSchwingerConfigurations.lean: PASS ===
+=== PhysProof/Physics/QFT/FreeField/FreeSchwingerFlatness.lean: FAIL, 1 error(s) ===
+210:6: error: linarith failed to find a contradiction
+case neg
+n : ℕ
+f : Test n
+hf : PositiveTimeOrdered f
+w : Wall n
+K N : ℕ
+htriv : ∀ (x : Configuration n), ∀ r ≤ 1, (1 + ‖x‖) ^ K * |f x| * r ≤ (1 + ‖x‖) ^ K * |f x|
+C₀ : ℝ
+hC₀ : 0 ≤ C₀
+h₀ : ∀ (x : Configuration n), (1 + ‖x‖) ^ K * |f x| ≤ C₀
+a : Fin n
+C : ℝ
+hC : 0 ≤ C
+h :
+  ∀ (x : Configuration n) (δ : ℝ),
+    0 < δ → (∀ (s : ℝ), δ ≤ s → f (x - s • timeUnit a) = 0) → (1 + ‖x‖) ^ K * |f x| * (δ ^ 2)⁻¹ ^ N ≤ C
+x : Configuration n
+hx : ¬f x = 0
+s : ℝ
+hs : wallGap x (some (a, none)) ≤ s
+a✝ : 0 < time (point x a) - s
+⊢ False
+failed
+
+=== PhysProof/Physics/QFT/FreeField/FreeSchwingerHierarchy.lean: PASS ===
+  imports files that still have errors: PhysProof/Analysis/GreenFunction/MassiveGreen.lean
+=== PhysProof/Physics/QFT/FreeField/FreeSchwingerOSAxioms.lean: FAIL, 6 error(s) ===
+  imports files that still have errors: PhysProof/Physics/QFT/FreeField/FreeSchwingerReflection.lean
+135:0: error: assert_pure_kernel failed: 'PhysProof.MassiveGreen.green_eq_momentum' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+
+136:0: error: assert_pure_kernel failed: 'PhysProof.FreeSchwinger.hierarchy_osAxioms' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+
+137:0: error: assert_pure_kernel failed: 'PhysProof.FreeSchwinger.hierarchy_hasExponentialClustering' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+
+138:0: error: assert_pure_kernel failed: 'PhysProof.FreeSchwinger.hierarchy_hasConnectedTwoPoint' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+
+139:0: error: assert_pure_kernel failed: 'PhysProof.FreeSchwinger.freeField_meets_reconstruction_hypotheses' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+
+140:0: error: assert_pure_kernel failed: 'PhysProof.FreeSchwinger.exists_hierarchy_with_reconstruction_hypotheses' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+
+=== PhysProof/Physics/QFT/FreeField/FreeSchwingerReflection.lean: FAIL, 8 error(s) ===
+167:14: error: don't know how to synthesize implicit argument `mα`
+  @Measurable.comp ((Configuration j × Configuration k) × (Fin l → Momentum)) (Configuration j × (Fin l → Momentum)) ℂ
+    Prod.instMeasurableSpace Prod.instMeasurableSpace Complex.measurableSpace (fun z ↦ smeared f l m z.2 z.1)
+    (fun a ↦ ((Prod.fst ∘ Prod.fst) a, a.2)) (measurable_smeared f l m)
+    (Measurable.prodMk (Measurable.comp measurable_fst measurable_fst) measurable_snd)
+context:
+j k : ℕ
+m : ℝ
+f : Test j
+g : Test k
+l : ℕ
+⊢ MeasurableSpace ((Configuration j × Configuration k) × (Fin l → Momentum))
+
+168:7: error: don't know how to synthesize implicit argument `m`
+  @Measurable.prodMk ((Configuration j × Configuration k) × (Fin l → Momentum)) Prod.instMeasurableSpace
+    (Configuration j) (Fin l → Momentum) (WithLp.measurableSpace 2 ((i : Fin (4 * j)) → (fun x ↦ ℝ) i))
+    MeasurableSpace.pi (Prod.fst ∘ Prod.fst) Prod.snd (Measurable.comp measurable_fst measurable_fst) measurable_snd
+context:
+j k : ℕ
+m : ℝ
+f : Test j
+g : Test k
+l : ℕ
+⊢ MeasurableSpace ((Configuration j × Configuration k) × (Fin l → Momentum))
+
+169:41: error: don't know how to synthesize implicit argument
+  @measurable_snd (Configuration j × Configuration k) (Fin l → Momentum) Prod.instMeasurableSpace MeasurableSpace.pi
+context:
+j k : ℕ
+m : ℝ
+f : Test j
+g : Test k
+l : ℕ
+⊢ MeasurableSpace (Configuration j × Configuration k)
+
+168:8: error: don't know how to synthesize implicit argument `mβ`
+  @Measurable.comp ((Configuration j × Configuration k) × (Fin l → Momentum)) (Configuration j × Configuration k)
+    (Configuration j) Prod.instMeasurableSpace Prod.instMeasurableSpace
+    (WithLp.measurableSpace 2 ((i : Fin (4 * j)) → (fun x ↦ ℝ) i)) Prod.fst Prod.fst measurable_fst measurable_fst
+context:
+j k : ℕ
+m : ℝ
+f : Test j
+g : Test k
+l : ℕ
+⊢ MeasurableSpace (Configuration j × Configuration k)
+
+168:8: error: don't know how to synthesize implicit argument `mα`
+  @Measurable.comp ((Configuration j × Configuration k) × (Fin l → Momentum)) (Configuration j × Configuration k)
+    (Configuration j) Prod.instMeasurableSpace Prod.instMeasurableSpace
+    (WithLp.measurableSpace 2 ((i : Fin (4 * j)) → (fun x ↦ ℝ) i)) Prod.fst Prod.fst measurable_fst measurable_fst
+context:
+j k : ℕ
+m : ℝ
+f : Test j
+g : Test k
+l : ℕ
+⊢ MeasurableSpace ((Configuration j × Configuration k) × (Fin l → Momentum))
+
+168:29: error: don't know how to synthesize implicit argument
+  @measurable_fst (Configuration j × Configuration k) (Fin l → Momentum) Prod.instMeasurableSpace MeasurableSpace.pi
+context:
+j k : ℕ
+m : ℝ
+f : Test j
+g : Test k
+l : ℕ
+⊢ MeasurableSpace (Configuration j × Configuration k)
+
+168:23: error: don't know how to synthesize placeholder
+context:
+j k : ℕ
+m : ℝ
+f : Test j
+g : Test k
+l : ℕ
+⊢ MeasurableSpace (Configuration k)
+
+167:9: error: failed to infer `have` declaration type
+
+=== PhysProof/Physics/QFT/FreeField/FreeSchwingerSplitting.lean: PASS ===
+  imports files that still have errors: PhysProof/Physics/QFT/FreeField/FreeSchwingerFlatness.lean
