@@ -459,7 +459,7 @@ theorem integrable_mixed_momentum (a : ℝ) (y : Momentum) {s : ℝ} (hs : 0 < s
   exact (integrable_norm_iff
     ((measurable_mixed m a y).comp measurable_prodMk_left).aestronglyMeasurable).mp hn
 
-theorem integrable_mixed (hm : 0 < m) {a : ℝ} (ha : 0 < a) (y : Momentum) :
+theorem integrable_mixed {a : ℝ} (ha : 0 < a) (y : Momentum) :
     Integrable (fun z : ℝ × Momentum => mixed m a y z.1 z.2)
       ((volume.restrict (Ioi 0)).prod volume) := by
   rw [integrable_prod_iff (measurable_mixed m a y).aestronglyMeasurable]
@@ -478,7 +478,7 @@ theorem green_eq_momentum (hm : 0 < m) {a : ℝ} (ha : 0 < a) (y : Momentum) :
       (green m (a ^ 2 + ‖y‖ ^ 2) : ℂ) =
         ∫ p, ((momentumWeight m p * rexp (-(energy m p * a)) : ℝ) : ℂ) *
           Complex.exp (Complex.I * ⟪y, p⟫) := by
-  have hI := integrable_mixed hm ha y
+  have hI := integrable_mixed (m := m) ha y
   have hform : ∀ p, ∫ s in Ioi 0, mixed m a y s p =
       ((momentumWeight m p * rexp (-(energy m p * a)) : ℝ) : ℂ) *
         Complex.exp (Complex.I * ⟪y, p⟫) := by

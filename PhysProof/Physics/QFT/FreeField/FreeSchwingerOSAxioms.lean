@@ -75,7 +75,7 @@ theorem crossAt_one (d : Spacetime) (x y : Configuration 1) :
   rw [crossAt, cross_succ, show (univ : Finset (Fin 1)) = {0} from rfl, sum_singleton,
     sum_singleton, cross_zero, erase_singleton, wick_empty, wick_empty, one_mul, mul_one]
 
-theorem joined_one_pos (hm : 0 < m) : 0 < joined m 0 bumpTest bumpTest 1 := by
+theorem joined_one_pos : 0 < joined m 0 bumpTest bumpTest 1 := by
   have hf := bumpTest_positiveTimeOrdered
   have hnn : ∀ p : Configuration 1 × Configuration 1,
       0 ≤ crossAt m 0 1 p.1 p.2 * testPair bumpTest bumpTest p := fun p => by
@@ -110,7 +110,7 @@ theorem hierarchy_hasConnectedTwoPoint (hm : 0 < m) :
   have h0 := hierarchy_sub_eq hm (d := 0) (le_of_eq rfl) hf hf
     (by rw [blockTranslate_zero]; exact hh)
   rw [sum_range_one] at h0
-  have hpos := joined_one_pos hm
+  have hpos := joined_one_pos (m := m)
   intro heq
   rw [heq, sub_self] at h0
   simp at h0

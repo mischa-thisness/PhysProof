@@ -798,6 +798,8 @@ import PhysProof.Physics.QFT.Axioms.SchwartzOSTheory
 import PhysProof.Physics.QFT.Axioms.SchwartzPositiveControls
 import PhysProof.Physics.QFT.Axioms.SchwartzTestFunctions
 import PhysProof.Physics.QFT.Axioms.SchwartzYukawaControl
+import PhysProof.Physics.QFT.Axioms.SchwingerFamily
+import PhysProof.Physics.QFT.Axioms.SchwingerFamilyControls
 import PhysProof.Physics.QFT.Axioms.SchwingerHierarchy
 import PhysProof.Physics.QFT.Axioms.SchwingerHierarchyControls
 import PhysProof.Physics.QFT.Axioms.SpinRepComposition
@@ -909,6 +911,7 @@ import PhysProof.Physics.QFT.Constructive.WilsonTransferL2Real
 import PhysProof.Physics.QFT.Constructive.WilsonTransferL2SquareRoot
 import PhysProof.Physics.QFT.Constructive.WilsonTransferL2Strict
 import PhysProof.Physics.QFT.Constructive.WilsonTransferSquareRoot
+import PhysProof.Physics.QFT.Constructive.YangMillsFields
 import PhysProof.Physics.QFT.FreeField.ChargedScalarField
 import PhysProof.Physics.QFT.FreeField.FockAntiunitary
 import PhysProof.Physics.QFT.FreeField.FockAntiunitaryCovariance
