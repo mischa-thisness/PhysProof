@@ -1,6 +1,6 @@
 import Mathlib
 
-/-! Massive Euclidean Green Function — The heat-kernel integral for the massive propagator in four dimensions, its size and decay, its finite total mass, and its spatial momentum form. -/
+/-! Massive Euclidean Green Function — The heat-kernel integral for the massive propagator in four dimensions as a function of squared distance, its size and decay, its finite total mass, and its spatial momentum form. -/
 
 noncomputable section
 open MeasureTheory Set Filter Real
@@ -211,8 +211,7 @@ theorem green_nonneg (m q : ℝ) : 0 ≤ green m q :=
 theorem measurable_green (m : ℝ) : Measurable (green m) :=
   ((measurable_heatWeight m).stronglyMeasurable.integral_prod_right).measurable
 
-theorem heatWeight_le (hm : 0 ≤ m) {q v t s : ℝ} (ht : 0 ≤ t) (hq : v ^ 2 + t ^ 2 ≤ q)
-    (hs : 0 < s) :
+theorem heatWeight_le {q v t s : ℝ} (hq : v ^ 2 + t ^ 2 ≤ q) (hs : 0 < s) :
     heatWeight m q s ≤
       rexp (-(m * t)) * (16 * π ^ 2)⁻¹ * ((s ^ 2)⁻¹ * rexp (-(v ^ 2 / 4 / s))) := by
   have h1 : -(q / (4 * s)) - m ^ 2 * s ≤ -(m * t) + -(v ^ 2 / 4 / s) := by
@@ -232,7 +231,7 @@ theorem heatWeight_le (hm : 0 ≤ m) {q v t s : ℝ} (ht : 0 ≤ t) (hq : v ^ 2 
         field_simp
         ring
 
-theorem integrableOn_heatWeight (hm : 0 ≤ m) {q : ℝ} (hq : 0 < q) :
+theorem integrableOn_heatWeight {q : ℝ} (hq : 0 < q) :
     IntegrableOn (heatWeight m q) (Ioi 0) := by
   have hv : 0 < √q := sqrt_pos.mpr hq
   have hi := (integral_inv_sq_mul_exp (c := √q ^ 2 / 4) (by positivity)).1.const_mul
@@ -241,26 +240,26 @@ theorem integrableOn_heatWeight (hm : 0 ≤ m) {q : ℝ} (hq : 0 < q) :
     (((measurable_heatWeight m).comp measurable_prodMk_left).aestronglyMeasurable) ?_
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with s hs
   rw [norm_of_nonneg (heatWeight_nonneg m q s)]
-  exact heatWeight_le hm le_rfl (by rw [sq_sqrt hq.le]; simp) hs
+  exact heatWeight_le (t := 0) (by rw [sq_sqrt hq.le]; simp) hs
 
-theorem green_le (hm : 0 ≤ m) {q v t : ℝ} (hv : 0 < v) (ht : 0 ≤ t) (hq : v ^ 2 + t ^ 2 ≤ q) :
+theorem green_le {q v t : ℝ} (hv : 0 < v) (hq : v ^ 2 + t ^ 2 ≤ q) :
     green m q ≤ rexp (-(m * t)) / (4 * π ^ 2 * v ^ 2) := by
   have hq0 : 0 < q := lt_of_lt_of_le (by positivity) hq
   obtain ⟨h1, h2⟩ := integral_inv_sq_mul_exp (c := v ^ 2 / 4) (by positivity)
   calc green m q
       ≤ ∫ s in Ioi 0, rexp (-(m * t)) * (16 * π ^ 2)⁻¹ *
           ((s ^ 2)⁻¹ * rexp (-(v ^ 2 / 4 / s))) :=
-        setIntegral_mono_on (integrableOn_heatWeight hm hq0) (h1.const_mul _) measurableSet_Ioi
-          fun s hs => heatWeight_le hm ht hq hs
+        setIntegral_mono_on (integrableOn_heatWeight hq0) (h1.const_mul _) measurableSet_Ioi
+          fun s hs => heatWeight_le hq hs
     _ = _ := by
         rw [integral_const_mul, h2]
         field_simp
         ring
 
-theorem green_pos (hm : 0 ≤ m) {q : ℝ} (hq : 0 < q) : 0 < green m q := by
+theorem green_pos {q : ℝ} (hq : 0 < q) : 0 < green m q := by
   unfold green
   rw [setIntegral_pos_iff_support_of_nonneg_ae
-    (Eventually.of_forall fun s => heatWeight_nonneg m q s) (integrableOn_heatWeight hm hq)]
+    (Eventually.of_forall fun s => heatWeight_nonneg m q s) (integrableOn_heatWeight (m := m) hq)]
   have hsub : Ioi (0 : ℝ) ⊆ Function.support (heatWeight m q) ∩ Ioi 0 := by
     intro s hs
     have hs' : (0 : ℝ) < s := hs
@@ -270,13 +269,13 @@ theorem green_pos (hm : 0 ≤ m) {q : ℝ} (hq : 0 < q) : 0 < green m q := by
   refine lt_of_lt_of_le ?_ (measure_mono hsub)
   simp
 
-theorem tendsto_green_atTop (hm : 0 ≤ m) : Tendsto (green m) atTop (𝓝 0) := by
+theorem tendsto_green_atTop : Tendsto (green m) atTop (𝓝 0) := by
   have h : Tendsto (fun q : ℝ => (4 * π ^ 2)⁻¹ * q⁻¹) atTop (𝓝 0) := by
     have h1 := (tendsto_inv_atTop_zero (𝕜 := ℝ)).const_mul ((4 * π ^ 2)⁻¹)
     rwa [mul_zero] at h1
   refine squeeze_zero' (Eventually.of_forall fun q => green_nonneg m q) ?_ h
   filter_upwards [eventually_gt_atTop 0] with q hq
-  refine (green_le hm (sqrt_pos.mpr hq) le_rfl (by rw [sq_sqrt hq.le]; simp)).trans_eq ?_
+  refine (green_le (m := m) (t := 0) (sqrt_pos.mpr hq) (by rw [sq_sqrt hq.le]; simp)).trans_eq ?_
   rw [sq_sqrt hq.le, mul_zero, neg_zero, exp_zero, one_div, mul_inv]
 
 theorem ofReal_green_le (m q : ℝ) :
@@ -467,7 +466,7 @@ theorem integrable_mixed (hm : 0 < m) {a : ℝ} (ha : 0 < a) (y : Momentum) :
   constructor
   · filter_upwards [ae_restrict_mem measurableSet_Ioi] with s hs
     exact integrable_mixed_momentum a y hs
-  · refine (integrableOn_heatWeight hm.le (show 0 < a ^ 2 by positivity)).congr ?_
+  · refine (integrableOn_heatWeight (m := m) (show 0 < a ^ 2 by positivity)).congr ?_
     filter_upwards [ae_restrict_mem measurableSet_Ioi] with s hs
     exact (integral_norm_mixed a y hs).symm
 

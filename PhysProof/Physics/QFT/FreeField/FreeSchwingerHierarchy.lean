@@ -86,13 +86,10 @@ theorem lintegral_tail_lt_top : ∫⁻ u, ENNReal.ofReal (tail u) < ∞ := by
   exact ENNReal.ofReal_lt_top
 
 def growthConstant (m : ℝ) : ℝ≥0∞ :=
-  max 1 (max (∫⁻ u : Spacetime, ENNReal.ofReal (green m (‖u‖ ^ 2)))
-    (∫⁻ u, ENNReal.ofReal (tail u)))
-
-theorem one_le_growthConstant : 1 ≤ growthConstant m := le_max_left _ _
+  max (∫⁻ u : Spacetime, ENNReal.ofReal (green m (‖u‖ ^ 2))) (∫⁻ u, ENNReal.ofReal (tail u))
 
 theorem growthConstant_lt_top (hm : 0 < m) : growthConstant m < ∞ :=
-  max_lt ENNReal.one_lt_top (max_lt (lintegral_green_lt_top hm) lintegral_tail_lt_top)
+  max_lt (lintegral_green_lt_top hm) lintegral_tail_lt_top
 
 theorem lintegral_propagator_tail_le (v : Spacetime) :
     ∫⁻ u, ENNReal.ofReal (propagator m u v) * ENNReal.ofReal (tail u) ≤ growthConstant m := by
@@ -101,10 +98,10 @@ theorem lintegral_propagator_tail_le (v : Spacetime) :
         mul_le_of_le_one_right zero_le (ENNReal.ofReal_le_one.mpr (tail_le_one u))
     _ = ∫⁻ u : Spacetime, ENNReal.ofReal (green m (‖u‖ ^ 2)) :=
         lintegral_sub_right_eq_self (fun u : Spacetime => ENNReal.ofReal (green m (‖u‖ ^ 2))) v
-    _ ≤ growthConstant m := (le_max_left _ _).trans (le_max_right _ _)
+    _ ≤ growthConstant m := le_max_left _ _
 
 theorem lintegral_tail_le : ∫⁻ u, ENNReal.ofReal (tail u) ≤ growthConstant m :=
-  (le_max_right _ _).trans (le_max_right _ _)
+  le_max_right _ _
 
 def weighted (m : ℝ) (s : Finset (Fin n)) (p : Fin n → Spacetime) : ℝ≥0∞ :=
   ENNReal.ofReal (wick (pointKernel m p) s) * ∏ i ∈ s, ENNReal.ofReal (tail (p i))

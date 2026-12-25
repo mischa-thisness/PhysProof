@@ -83,12 +83,6 @@ theorem conj_wave_mul_wave (hm : 0 < m) (u v : Spacetime) (p : Momentum) :
   rw [← h4]
   ring
 
-theorem norm_wave (u : Spacetime) (p : Momentum) :
-    ‖wave m u p‖ = √(momentumWeight m p) * Real.exp (-(energy m p * time u)) := by
-  unfold wave
-  rw [norm_mul, mul_comm Complex.I, Complex.norm_exp_ofReal_mul_I, mul_one, Complex.norm_real,
-    Real.norm_of_nonneg (by positivity)]
-
 theorem propagator_reflect_eq (u v : Spacetime) :
     propagator m (reflectPoint u) v =
       green m ((time u + time v) ^ 2 + ‖spatial v - spatial u‖ ^ 2) := by
@@ -112,7 +106,8 @@ theorem integral_norm_wave (hm : 0 < m) {u v : Spacetime} (hu : 0 < time u)
   have h := green_eq_momentum hm (add_pos hu hv) 0
   have hform : ∀ p, ((momentumWeight m p *
       Real.exp (-(energy m p * (time u + time v))) : ℝ) : ℂ) *
-        Complex.exp (Complex.I * ⟪(0 : Momentum), p⟫) = ((‖wave m u p‖ * ‖wave m v p‖ : ℝ) : ℂ) := by
+        Complex.exp (Complex.I * ⟪(0 : Momentum), p⟫) =
+          ((‖wave m u p‖ * ‖wave m v p‖ : ℝ) : ℂ) := by
     intro p
     have h1 := congrArg norm (conj_wave_mul_wave hm u v p)
     rw [norm_mul, RCLike.norm_conj, norm_mul, mul_comm Complex.I, Complex.norm_exp_ofReal_mul_I,
@@ -233,12 +228,12 @@ theorem momentum_section (hm : 0 < m) (hf : PositiveTimeOrdered f) (hg : Positiv
             mul_le_mul_of_nonneg_left h1 (abs_nonneg _)
         _ ≤ majorant f g q := by
             rw [mul_comm]
-            refine cross_le_majorant hm.le hf hg hx hy (fun a b => green_nonneg _ _)
+            refine cross_le_majorant hf hg hx hy (fun a b => green_nonneg _ _)
               (fun a b => ?_) l
             have hpa := hf.time_pos hx a
             have hpb := hg.time_pos hy b
-            have h2 := green_le (m := m) hm.le (q := (time (point q.1 a) + time (point q.2 b)) ^ 2)
-              hpa le_rfl (by nlinarith)
+            have h2 := green_le (m := m) (q := (time (point q.1 a) + time (point q.2 b)) ^ 2)
+              hpa (t := 0) (by nlinarith)
             rw [mul_zero, neg_zero, Real.exp_zero] at h2
             refine (h2.trans ?_).trans (le_singular q.1 (some (a, none)))
             show 1 / (4 * Real.pi ^ 2 * time (point q.1 a) ^ 2) ≤ (time (point q.1 a) ^ 2)⁻¹

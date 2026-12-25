@@ -1470,7 +1470,7 @@ alignment:
       module: PhysProof.Physics.QFT.Constructive.WilsonEvenTorusLinkReflection
       status: whole
       note: "PP-0332; qft-gauge-geometry"
-    - source: "Osterwalder and Schrader (1973, 1975) and Glimm and Jaffe (1987): the free scalar field of mass m > 0 in four dimensions satisfies the Osterwalder-Schrader axioms with linear growth, clusters exponentially at rate m and has a connected two-point function."
+    - source: "Osterwalder and Schrader (1975), axioms with linear growth, checked for the free massive scalar field in four dimensions; free covariance as in Glimm and Jaffe (1987)."
       lean: PhysProof.FreeSchwinger.freeField_meets_reconstruction_hypotheses
       module: PhysProof.Physics.QFT.FreeField.FreeSchwingerOSAxioms
       status: whole

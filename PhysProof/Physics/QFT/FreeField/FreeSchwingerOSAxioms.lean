@@ -2,7 +2,7 @@ import Mathlib
 import PhysProof.Physics.QFT.FreeField.FreeSchwingerReflection
 import PhysProof.Util.AssertPureKernel
 
-/-! Free Schwinger OS Axioms — The free massive scalar field meets every hypothesis of the reconstruction axiom: the OS axioms with linear growth, exponential clustering at its mass, and a connected two-point function. -/
+/-! Free Schwinger OS Axioms — The free massive scalar field meets every hypothesis of the reconstruction axiom: the OS axioms with linear growth, exponential clustering with rate its mass, and a nonzero connected two-point function. -/
 
 noncomputable section
 open MeasureTheory Finset Filter
@@ -31,8 +31,6 @@ def bumpCenter : Configuration 1 := assemble fun _ => timeSpacetime 1
 def bump : ContDiffBump bumpCenter := ⟨1 / 4, 1 / 2, by norm_num, by norm_num⟩
 
 def bumpTest : Test 1 := bump.hasCompactSupport.toSchwartzMap bump.contDiff
-
-theorem bumpTest_apply (x : Configuration 1) : bumpTest x = bump x := rfl
 
 theorem bumpTest_nonneg (x : Configuration 1) : 0 ≤ bumpTest x := bump.nonneg
 
@@ -84,7 +82,7 @@ theorem joined_one_pos (hm : 0 < m) : 0 < joined m 0 bumpTest bumpTest 1 := by
     rw [crossAt_one]
     exact mul_nonneg (joinKernel_nonneg _ _ _ _ _)
       (mul_nonneg (bumpTest_nonneg _) (bumpTest_nonneg _))
-  have hI := integrable_joined (m := m) hm.le (d := 0) (le_of_eq rfl) hf hf 1
+  have hI := integrable_joined (m := m) (d := 0) (le_of_eq rfl) hf hf 1
   refine (integral_pos_iff_support_of_nonneg hnn hI).mpr ?_
   let U : Set (Configuration 1 × Configuration 1) := {p | testPair bumpTest bumpTest p ≠ 0}
   have hcont : Continuous (testPair bumpTest bumpTest) :=
@@ -101,7 +99,7 @@ theorem joined_one_pos (hm : 0 < m) : 0 < joined m 0 bumpTest bumpTest 1 := by
   have hx : 0 < time (point p.1 0) := hf.time_pos (left_ne_zero_of_mul hp) 0
   have hy : 0 < time (point p.2 0) := hf.time_pos (right_ne_zero_of_mul hp) 0
   rw [crossAt_one, joinKernel, add_zero, propagator_reflect_eq]
-  exact green_pos hm.le (by positivity)
+  exact green_pos (by positivity)
 
 theorem hierarchy_hasConnectedTwoPoint (hm : 0 < m) :
     HasConnectedTwoPoint (hierarchy m hm) := by

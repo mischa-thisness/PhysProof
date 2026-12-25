@@ -131,20 +131,22 @@ theorem time_point_sub_timeUnit (x : Configuration n) (s : ℝ) (a i : Fin n) :
     exact and_iff_left rfl
   simp only [h2, smul_eq_mul, mul_ite, mul_one, mul_zero]
 
-theorem _root_.PhysProof.OSSchwartz.PositiveTimeOrdered.time_pos {f : Test n} (hf : PositiveTimeOrdered f)
-    {x : Configuration n} (hx : f x ≠ 0) (a : Fin n) : 0 < time (point x a) := by
+theorem _root_.PhysProof.OSSchwartz.PositiveTimeOrdered.time_pos {f : Test n}
+    (hf : PositiveTimeOrdered f) {x : Configuration n} (hx : f x ≠ 0) (a : Fin n) :
+    0 < time (point x a) := by
   by_contra h
   refine hx (hf.1 x ⟨a, ?_⟩)
   rw [← time_point]
   exact not_lt.mp h
 
-theorem _root_.PhysProof.OSSchwartz.PositiveTimeOrdered.eq_zero_of_time_nonpos {f : Test n} (hf : PositiveTimeOrdered f)
-    {x : Configuration n} {a : Fin n} (h : time (point x a) ≤ 0) : f x = 0 := by
+theorem _root_.PhysProof.OSSchwartz.PositiveTimeOrdered.eq_zero_of_time_nonpos {f : Test n}
+    (hf : PositiveTimeOrdered f) {x : Configuration n} {a : Fin n}
+    (h : time (point x a) ≤ 0) : f x = 0 := by
   by_contra hx
   exact absurd (hf.time_pos hx a) (not_lt.mpr h)
 
-theorem _root_.PhysProof.OSSchwartz.PositiveTimeOrdered.eq_zero_of_time_le {f : Test n} (hf : PositiveTimeOrdered f)
-    {x : Configuration n} {a b : Fin n} (hab : a < b)
+theorem _root_.PhysProof.OSSchwartz.PositiveTimeOrdered.eq_zero_of_time_le {f : Test n}
+    (hf : PositiveTimeOrdered f) {x : Configuration n} {a b : Fin n} (hab : a < b)
     (h : time (point x b) ≤ time (point x a)) : f x = 0 := by
   by_contra hx
   exact absurd (hf.2 x hx a b hab) (not_lt.mpr h)
@@ -259,7 +261,8 @@ theorem integrable_mul_singular {f : Test n} (hf : PositiveTimeOrdered f) (N : �
       push_cast
       linarith)).const_mul C
   refine hdom.mono' ((f.continuous.measurable.abs).mul
-    (measurable_singular.pow_const N)).aestronglyMeasurable (Filter.Eventually.of_forall fun x => ?_)
+    (measurable_singular.pow_const N)).aestronglyMeasurable
+    (Filter.Eventually.of_forall fun x => ?_)
   have h0 : 0 ≤ singular x := zero_le_one.trans (one_le_singular x)
   rw [Real.norm_of_nonneg (by positivity), Real.rpow_neg (by positivity), Real.rpow_natCast,
     ← div_eq_mul_inv, le_div_iff₀ (by positivity)]
@@ -277,26 +280,26 @@ theorem time_sub (u v : Spacetime) : time (u - v) = time u - time v := rfl
 
 theorem time_add (u v : Spacetime) : time (u + v) = time u + time v := rfl
 
-theorem propagator_le (hm : 0 ≤ m) {u w : Spacetime} {v t : ℝ} (hv : 0 < v) (ht : 0 ≤ t)
+theorem propagator_le {u w : Spacetime} {v t : ℝ} (hv : 0 < v) (ht : 0 ≤ t)
     (h : v + t ≤ |time u - time w|) :
     propagator m u w ≤ Real.exp (-(m * t)) * (v ^ 2)⁻¹ := by
   have h1 : v + t ≤ ‖u - w‖ := h.trans (abs_time_le (u - w))
   have h2 : v ^ 2 + t ^ 2 ≤ ‖u - w‖ ^ 2 := by
     nlinarith [mul_nonneg hv.le ht, norm_nonneg (u - w)]
-  refine (green_le hm hv ht h2).trans ?_
+  refine (green_le (m := m) hv h2).trans ?_
   rw [← div_eq_mul_inv]
   refine div_le_div_of_nonneg_left (Real.exp_pos _).le (by positivity) ?_
   have hpi : 1 ≤ 4 * Real.pi ^ 2 := by nlinarith [Real.pi_gt_three]
   exact le_mul_of_one_le_left (by positivity) hpi
 
-theorem pointKernel_le_singular (hm : 0 ≤ m) {f : Test n} (hf : PositiveTimeOrdered f)
+theorem pointKernel_le_singular {f : Test n} (hf : PositiveTimeOrdered f)
     {x : Configuration n} (hx : f x ≠ 0) {a b : Fin n} (hab : a ≠ b) :
     pointKernel m (point x) a b ≤ singular x := by
   have hne : time (point x a) - time (point x b) ≠ 0 := by
     rcases lt_or_gt_of_ne hab with h | h
     · exact (sub_neg.mpr (hf.2 x hx a b h)).ne
     · exact (sub_pos.mpr (hf.2 x hx b a h)).ne'
-  have h := propagator_le (m := m) hm (abs_pos.mpr hne) le_rfl
+  have h := propagator_le (m := m) (abs_pos.mpr hne) le_rfl
     (add_zero |time (point x a) - time (point x b)|).le
   rw [mul_zero, neg_zero, Real.exp_zero, one_mul, sq_abs] at h
   exact h.trans (le_singular x (some (a, some b)))
@@ -308,7 +311,7 @@ def joinKernel {j k : ℕ} (m : ℝ) (d : Spacetime) (x : Configuration j) (y : 
 theorem joinKernel_nonneg {j k : ℕ} (d : Spacetime) (x : Configuration j) (y : Configuration k)
     (a : Fin j) (b : Fin k) : 0 ≤ joinKernel m d x y a b := propagator_nonneg _ _
 
-theorem joinKernel_le {j k : ℕ} (hm : 0 ≤ m) {d : Spacetime} (hd : 0 ≤ time d)
+theorem joinKernel_le {j k : ℕ} {d : Spacetime} (hd : 0 ≤ time d)
     {x : Configuration j} {y : Configuration k} {a : Fin j} {b : Fin k}
     (hx : 0 < time (point x a)) (hy : 0 < time (point y b)) :
     joinKernel m d x y a b ≤ Real.exp (-(m * time d)) * singular x := by
@@ -317,7 +320,7 @@ theorem joinKernel_le {j k : ℕ} (hm : 0 ≤ m) {d : Spacetime} (hd : 0 ≤ tim
     rw [time_reflectPoint, time_add]
     refine le_trans ?_ (neg_le_abs _)
     linarith
-  refine (propagator_le hm hx hd h).trans ?_
+  refine (propagator_le (m := m) hx hd h).trans ?_
   exact mul_le_mul_of_nonneg_left (le_singular x (some (a, none))) (Real.exp_pos _).le
 
 end kernels

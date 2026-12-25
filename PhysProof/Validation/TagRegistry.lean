@@ -59,6 +59,7 @@ import PhysProof.NumberTheory.Pi.HypothesisABarrier
 import PhysProof.NumberTheory.Pi.NormalWitness
 import PhysProof.NumberTheory.Pi.PiExponentBridge
 import PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge
+import PhysProof.Physics.QFT.FreeField.FreeSchwingerOSAxioms
 
 /-! Permanent `PP-XXXX` Tag Registry — Assigns unique `PP-XXXX` tags, `@[phys_tier]` purity pins, `@[lit_ref]` citations, and `0F5X` premise witnesses. -/
 
@@ -859,6 +860,13 @@ register_nontrivial_witness
   PhysProof.FreeSchwinger.hierarchy_hasConnectedTwoPoint
   PhysProof.FreeSchwinger.hierarchy_hasConnectedTwoPoint
   "free massive scalar field at a bump function around time one"
+
+example (m : ℝ) (hm : 0 < m) :=
+  PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom
+    (PhysProof.FreeSchwinger.hierarchy m hm) m hm
+    (PhysProof.FreeSchwinger.hierarchy_osAxioms hm)
+    (PhysProof.FreeSchwinger.hierarchy_hasExponentialClustering hm)
+    (PhysProof.FreeSchwinger.hierarchy_hasConnectedTwoPoint hm)
 
 def gappedTwoLevelFiniteSpectrum : PhysProof.FiniteSpectrum := [0, 3]
 

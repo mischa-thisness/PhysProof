@@ -115,7 +115,7 @@ theorem integrable_majorant {f : Test j} {g : Test k} (hf : PositiveTimeOrdered 
   (Integrable.mul_prod (integrable_mul_singular hf (j + k))
     (integrable_mul_singular hg (j + k))).const_mul _
 
-theorem cross_le_majorant (hm : 0 ≤ m) {f : Test j} {g : Test k} (hf : PositiveTimeOrdered f)
+theorem cross_le_majorant {f : Test j} {g : Test k} (hf : PositiveTimeOrdered f)
     (hg : PositiveTimeOrdered g) {p : Configuration j × Configuration k} (hx : f p.1 ≠ 0)
     (hy : g p.2 ≠ 0) {D : Fin j → Fin k → ℝ} (hD0 : ∀ a b, 0 ≤ D a b)
     (hD : ∀ a b, D a b ≤ singular p.1) (l : ℕ) :
@@ -134,15 +134,15 @@ theorem cross_le_majorant (hm : 0 ≤ m) {f : Test j} {g : Test k} (hf : Positiv
     (one_le_mul_of_one_le_of_one_le h1 h2) l univ univ
     (by rw [card_univ, Fintype.card_fin]; exact_mod_cast (by omega : j ≤ j + k + 1))
     (by rw [card_univ, Fintype.card_fin]; exact_mod_cast (by omega : k ≤ j + k + 1))
-    (fun a _ b _ hab => (pointKernel_le_singular hm hf hx hab).trans hl)
-    (fun a _ b _ hab => (pointKernel_le_singular hm hg hy hab).trans hr)
+    (fun a _ b _ hab => (pointKernel_le_singular (m := m) hf hx hab).trans hl)
+    (fun a _ b _ hab => (pointKernel_le_singular (m := m) hg hy hab).trans hr)
     (fun a _ b _ => (hD a b).trans hl)
   rw [card_univ, card_univ, Fintype.card_fin, Fintype.card_fin] at h
   refine (mul_le_mul_of_nonneg_right h (abs_nonneg _)).trans_eq ?_
   rw [testPair, abs_mul, majorant, mul_pow, mul_pow]
   ring
 
-theorem abs_crossAt_mul_le (hm : 0 ≤ m) {d : Spacetime} (hd : 0 ≤ time d) {f : Test j}
+theorem abs_crossAt_mul_le {d : Spacetime} (hd : 0 ≤ time d) {f : Test j}
     {g : Test k} (hf : PositiveTimeOrdered f) (hg : PositiveTimeOrdered g) (l : ℕ)
     (p : Configuration j × Configuration k) :
     |crossAt m d l p.1 p.2 * testPair f g p| ≤
@@ -162,31 +162,31 @@ theorem abs_crossAt_mul_le (hm : 0 ≤ m) {d : Spacetime} (hd : 0 ≤ time d) {f
       refine cross_congr l _ _ (fun _ _ _ _ _ => rfl) (fun _ _ _ _ _ => rfl) fun a _ b _ => ?_
       rw [mul_inv_cancel_left₀ he.ne']
     rw [abs_mul, abs_of_nonneg hc0, hscale, mul_assoc]
-    refine mul_le_mul_of_nonneg_left (cross_le_majorant hm hf hg hx hy
+    refine mul_le_mul_of_nonneg_left (cross_le_majorant hf hg hx hy
       (fun a b => mul_nonneg (inv_nonneg.mpr he.le) (joinKernel_nonneg d _ _ a b))
       (fun a b => ?_) l) (by positivity)
     rw [inv_mul_le_iff₀ he]
-    exact joinKernel_le hm hd (hf.time_pos hx a) (hg.time_pos hy b)
+    exact joinKernel_le hd (hf.time_pos hx a) (hg.time_pos hy b)
 
 def joined (m : ℝ) (d : Spacetime) (f : Test j) (g : Test k) (l : ℕ) : ℝ :=
   ∫ p : Configuration j × Configuration k, crossAt m d l p.1 p.2 * testPair f g p
 
-theorem integrable_joined (hm : 0 ≤ m) {d : Spacetime} (hd : 0 ≤ time d) {f : Test j}
+theorem integrable_joined {d : Spacetime} (hd : 0 ≤ time d) {f : Test j}
     {g : Test k} (hf : PositiveTimeOrdered f) (hg : PositiveTimeOrdered g) (l : ℕ) :
     Integrable fun p : Configuration j × Configuration k =>
       crossAt m d l p.1 p.2 * testPair f g p :=
   ((integrable_majorant hf hg).const_mul _).mono'
     ((measurable_crossAt d l).mul (measurable_testPair f g)).aestronglyMeasurable
-    (Eventually.of_forall fun p => abs_crossAt_mul_le hm hd hf hg l p)
+    (Eventually.of_forall fun p => abs_crossAt_mul_le (m := m) hd hf hg l p)
 
-theorem abs_joined_le (hm : 0 ≤ m) {d : Spacetime} (hd : 0 ≤ time d) {f : Test j} {g : Test k}
+theorem abs_joined_le {d : Spacetime} (hd : 0 ≤ time d) {f : Test j} {g : Test k}
     (hf : PositiveTimeOrdered f) (hg : PositiveTimeOrdered g) (l : ℕ) :
     |joined m d f g l| ≤ Real.exp (-(m * time d)) ^ l * ∫ p, majorant f g p := by
   have h := norm_integral_le_of_norm_le
     (f := fun p : Configuration j × Configuration k => crossAt m d l p.1 p.2 * testPair f g p)
     ((integrable_majorant hf hg).const_mul (Real.exp (-(m * time d)) ^ l))
     (Eventually.of_forall fun p =>
-      (Real.norm_eq_abs _).trans_le (abs_crossAt_mul_le hm hd hf hg l p))
+      (Real.norm_eq_abs _).trans_le (abs_crossAt_mul_le (m := m) hd hf hg l p))
   rw [integral_const_mul, Real.norm_eq_abs] at h
   exact h
 
@@ -213,7 +213,7 @@ theorem hierarchy_eq_sum_joined (hm : 0 < m) {d : Spacetime} (hd : 0 ≤ time d)
   rw [hmp.map_eq] at h1
   rw [hierarchy_apply, integral_congr_ae (Eventually.of_forall hpoint), ← h1]
   show ∫ p, ∑ l ∈ range (L + 1), crossAt m d l p.1 p.2 * testPair f g p / (l.factorial : ℝ) = _
-  rw [integral_finsetSum _ fun l _ => (integrable_joined hm.le hd hf hg l).div_const _]
+  rw [integral_finsetSum _ fun l _ => (integrable_joined (m := m) hd hf hg l).div_const _]
   exact Finset.sum_congr rfl fun l _ => integral_div _ _
 
 theorem joined_zero (hm : 0 < m) (d : Spacetime) (f : Test j) (g : Test k) :
@@ -248,7 +248,7 @@ theorem hierarchy_hasExponentialClustering (hm : 0 < m) :
         Finset.abs_sum_le_sum_abs _ _
     _ ≤ ∑ _l ∈ range j, Real.exp (-(m * t)) * ∫ p, majorant f g p := by
         refine Finset.sum_le_sum fun l _ => ?_
-        have h1 := abs_joined_le hm.le hd hf hg (l + 1)
+        have h1 := abs_joined_le (m := m) hd hf hg (l + 1)
         rw [htime] at h1
         have hfac : (1 : ℝ) ≤ ((l + 1).factorial : ℝ) := by
           exact_mod_cast Nat.one_le_iff_ne_zero.mpr (Nat.factorial_ne_zero _)
@@ -261,7 +261,7 @@ theorem hierarchy_hasExponentialClustering (hm : 0 < m) :
         rw [sum_const, card_range, nsmul_eq_mul]
         ring
 
-theorem tendsto_joinKernel (hm : 0 ≤ m) {a : Spacetime} (ha : a ≠ 0) (x : Configuration j)
+theorem tendsto_joinKernel {a : Spacetime} (ha : a ≠ 0) (x : Configuration j)
     (y : Configuration k) (i : Fin j) (b : Fin k) :
     Tendsto (fun t : ℝ => joinKernel m (t • a) x y i b) atTop (𝓝 0) := by
   have hna : 0 < ‖a‖ := norm_pos_iff.mpr ha
@@ -278,9 +278,9 @@ theorem tendsto_joinKernel (hm : 0 ≤ m) {a : Spacetime} (ha : a ≠ 0) (x : Co
     have h4 : ‖t • a‖ = t * ‖a‖ := by rw [norm_smul, Real.norm_of_nonneg ht]
     rw [h3, ← h4]
     exact (norm_sub_norm_le (t • a) u).trans_eq (norm_sub_rev _ _)
-  exact (tendsto_green_atTop hm).comp ((tendsto_pow_atTop two_ne_zero).comp h2)
+  exact (tendsto_green_atTop (m := m)).comp ((tendsto_pow_atTop two_ne_zero).comp h2)
 
-theorem tendsto_joined (hm : 0 ≤ m) {a : Spacetime} (ha0 : time a = 0) (ha : a ≠ 0) {f : Test j}
+theorem tendsto_joined {a : Spacetime} (ha0 : time a = 0) (ha : a ≠ 0) {f : Test j}
     {g : Test k} (hf : PositiveTimeOrdered f) (hg : PositiveTimeOrdered g) (l : ℕ) :
     Tendsto (fun t : ℝ => joined m (t • a) f g (l + 1)) atTop (𝓝 0) := by
   have ht : ∀ t : ℝ, time (t • a) = 0 := fun t => by
@@ -291,7 +291,7 @@ theorem tendsto_joined (hm : 0 ≤ m) {a : Spacetime} (ha0 : time a = 0) (ha : a
         (𝓝 0) := by
     intro p
     have h1 := tendsto_cross (C₁ := pointKernel m (point p.1)) (C₂ := pointKernel m (point p.2))
-      (fun i b => tendsto_joinKernel hm ha p.1 p.2 i b) (l + 1) univ univ
+      (fun i b => tendsto_joinKernel (m := m) ha p.1 p.2 i b) (l + 1) univ univ
     rw [cross_zero_kernel] at h1
     have h2 := h1.mul_const (testPair f g p)
     rw [zero_mul] at h2
@@ -301,7 +301,7 @@ theorem tendsto_joined (hm : 0 ≤ m) {a : Spacetime} (ha0 : time a = 0) (ha : a
       ((measurable_crossAt (m := m) (t • a) (l + 1)).mul
         (measurable_testPair f g)).aestronglyMeasurable)
     (Eventually.of_forall fun t : ℝ => Eventually.of_forall fun p => by
-      have h1 := abs_crossAt_mul_le hm (ht t).ge hf hg (l + 1) p
+      have h1 := abs_crossAt_mul_le (m := m) (ht t).ge hf hg (l + 1) p
       rw [ht, mul_zero, neg_zero, Real.exp_zero, one_pow, one_mul] at h1
       exact h1)
     (integrable_majorant hf hg) (Eventually.of_forall hlim)
@@ -320,7 +320,7 @@ theorem hierarchy_cluster (hm : 0 < m) (f : Test j) (g : Test k) (a : Spacetime)
   have h1 : Tendsto (fun t : ℝ => ∑ l ∈ range j,
       joined m (t • a) f g (l + 1) / ((l + 1).factorial : ℝ)) atTop (𝓝 0) := by
     have h2 := tendsto_finsetSum (range j) fun l _ =>
-      (tendsto_joined hm.le ha0 ha hf hg l).div_const ((l + 1).factorial : ℝ)
+      (tendsto_joined (m := m) ha0 ha hf hg l).div_const ((l + 1).factorial : ℝ)
     simpa using h2
   have h3 := h1.add_const (hierarchy m hm j f * hierarchy m hm k g)
   rw [zero_add] at h3

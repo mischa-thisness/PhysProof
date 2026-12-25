@@ -8,6 +8,7 @@ import PhysProof.Targets.MassGapFromLattice
 import PhysProof.Targets.MassGapFromOS
 import PhysProof.Physics.QFT.Constructive.ContinuumLimit
 import PhysProof.Physics.QFT.Axioms.Reconstruction
+import PhysProof.Physics.QFT.FreeField.FreeSchwingerOSAxioms
 import PhysProof.Analysis.UnboundedOperator.StonesTheorem
 import PhysProof.Physics.QFT.Constructive.TransferMatrix
 import PhysProof.Physics.QFT.Axioms.CPTTheorem
@@ -176,11 +177,12 @@ headline_scope PhysProof.os_reconstruction_with_mass_gap_unconditional
 
 headline_scope PhysProof.FreeSchwinger.freeField_meets_reconstruction_hypotheses
   (pillar := "qft-gauge-geometry")
-  (source := "Osterwalder and Schrader (1973, 1975) and Glimm and Jaffe (1987): the free scalar \
-    field of mass m > 0 in four dimensions satisfies the Osterwalder-Schrader axioms with \
-    linear growth, clusters exponentially at rate m and has a connected two-point function.")
+  (source := "Osterwalder and Schrader (1975), axioms with linear growth, checked for the free \
+    massive scalar field in four dimensions; free covariance as in Glimm and Jaffe (1987).")
   (grade := whole)
   (axioms := [])
+  (not_verified := "Real test functions. Rate m is an upper bound; that it is sharp is not \
+    proved. The measure form of Glimm and Jaffe (OS0-OS4) is not stated.")
 
 headline_scope PhysProof.lattice_to_wightman_unconditional
   (pillar := "qft-gauge-geometry")
