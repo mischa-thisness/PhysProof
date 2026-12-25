@@ -146,8 +146,8 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_unconditional
     "PhysProof.constructive_yang_mills_existence_axiom",
     "PhysProof.os_reconstruction_family_axiom"
   ])
-  (not_verified := "Operator product expansion, higher orders of perturbation theory, independence \
-    of representation and lattices, that theories of successive orders agree.")
+  (not_verified := "Operator product expansion; perturbation theory beyond one two-point shape; \
+    independence of representation, lattice, order; spin matrices of dependent fields.")
 
 headline_scope PhysProof.yang_mills_3d_mass_gap_unconditional
   (pillar := "qft-gauge-geometry")
@@ -156,6 +156,8 @@ headline_scope PhysProof.yang_mills_3d_mass_gap_unconditional
     infrared cutoff.")
   (grade := toy_model "free scalar copied to every index; 4D, not 3D Yang-Mills")
   (axioms := ["PhysProof.compact_simple_classification"])
+  (not_verified := "Any gauge theory, and any theory in three dimensions. The witness is a free \
+    scalar field in four dimensions, copied to every index.")
 
 headline_scope PhysProof.OS_massGap_implies_Wightman_massGap_unconditional
   (pillar := "qft-gauge-geometry")
@@ -163,8 +165,8 @@ headline_scope PhysProof.OS_massGap_implies_Wightman_massGap_unconditional
     with the standard corollary that exponential clustering gives a mass gap.")
   (grade := conditional_on "one-field case of the OS family axiom")
   (axioms := ["PhysProof.os_reconstruction_family_axiom"])
-  (not_verified := "The axiom; its extension of the 1975 theorem to tensor fields is not \
-    checked against the source. Only the free field (PP-0342) is shown to meet its hypotheses.")
+  (not_verified := "Fields that are not real, integer-spin, reflection-symmetric. The tensor \
+    extension of the 1975 theorem is unchecked. The only example: the free field (PP-0342).")
 
 headline_scope PhysProof.os_reconstruction_with_mass_gap_unconditional
   (pillar := "qft-gauge-geometry")
@@ -172,8 +174,8 @@ headline_scope PhysProof.os_reconstruction_with_mass_gap_unconditional
     with the standard corollary that exponential clustering gives a mass gap.")
   (grade := conditional_on "one-field case of the OS family axiom")
   (axioms := ["PhysProof.os_reconstruction_family_axiom"])
-  (not_verified := "The axiom; its extension of the 1975 theorem to tensor fields is not \
-    checked against the source. Only the free field (PP-0342) is shown to meet its hypotheses.")
+  (not_verified := "Fields that are not real, integer-spin, reflection-symmetric. The tensor \
+    extension of the 1975 theorem is unchecked. The only example: the free field (PP-0342).")
 
 headline_scope PhysProof.FreeSchwinger.freeField_meets_reconstruction_hypotheses
   (pillar := "qft-gauge-geometry")
@@ -269,8 +271,8 @@ headline_scope PhysProof.grand_unified_proof_su5_unconditional
     "PhysProof.constructive_yang_mills_existence_axiom",
     "PhysProof.os_reconstruction_family_axiom"
   ])
-  (not_verified := "Operator product expansion, higher orders of perturbation theory, independence \
-    of representation and lattices, that theories of successive orders agree.")
+  (not_verified := "Operator product expansion; perturbation theory beyond one two-point shape; \
+    independence of representation, lattice, order; spin matrices of dependent fields.")
 
 headline_scope PhysProof.grand_unified_proof_spin10_unconditional
   (pillar := "qft-gauge-geometry")
@@ -281,8 +283,8 @@ headline_scope PhysProof.grand_unified_proof_spin10_unconditional
     "PhysProof.constructive_yang_mills_existence_axiom",
     "PhysProof.os_reconstruction_family_axiom"
   ])
-  (not_verified := "Operator product expansion, higher orders of perturbation theory, independence \
-    of representation and lattices, that theories of successive orders agree.")
+  (not_verified := "Operator product expansion; perturbation theory beyond one two-point shape; \
+    independence of representation, lattice, order; spin matrices of dependent fields.")
 
 headline_scope PhysProof.mass_gap_universality_unconditional
   (pillar := "qft-gauge-geometry")
@@ -293,8 +295,8 @@ headline_scope PhysProof.mass_gap_universality_unconditional
     "PhysProof.constructive_yang_mills_existence_axiom",
     "PhysProof.os_reconstruction_family_axiom"
   ])
-  (not_verified := "Operator product expansion, higher orders of perturbation theory, independence \
-    of representation and lattices, that theories of successive orders agree.")
+  (not_verified := "Operator product expansion; perturbation theory beyond one two-point shape; \
+    independence of representation, lattice, order; spin matrices of dependent fields.")
 
 headline_scope PhysProof.grand_unified_bootstrap_unconditional
   (pillar := "qft-gauge-geometry")
@@ -305,8 +307,8 @@ headline_scope PhysProof.grand_unified_bootstrap_unconditional
     "PhysProof.constructive_yang_mills_existence_axiom",
     "PhysProof.os_reconstruction_family_axiom"
   ])
-  (not_verified := "Operator product expansion, higher orders of perturbation theory, independence \
-    of representation and lattices, that theories of successive orders agree.")
+  (not_verified := "Operator product expansion; perturbation theory beyond one two-point shape; \
+    independence of representation, lattice, order; spin matrices of dependent fields.")
 
 headline_scope PhysProof.it_from_bit
   (pillar := "compute-info-silicon")

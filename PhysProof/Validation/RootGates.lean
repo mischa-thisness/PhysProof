@@ -269,7 +269,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene in PhysProof
 
 /--
-error: -- Found 4 errors in 70697 declarations (plus 59564 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 4 errors in 70718 declarations (plus 59576 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -290,7 +290,7 @@ This linter can be disabled with `@[nolint unusedPhysicsHyp]`. -/
 #lint only unusedPhysicsHyp in PhysProof
 
 /--
-error: -- Found 21 errors in 70697 declarations (plus 59564 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 21 errors in 70718 declarations (plus 59576 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsDataBinder` linter reports:
 UNUSED EXPLICIT DATA/TYPE BINDERS FOUND. Bind physical objects genuinely into the specification or remove the vacuous parameter.
@@ -1415,6 +1415,10 @@ assert_pure_kernel PhysProof.WilsonContinuum.isAdjointCasimir_su2
 assert_pure_kernel PhysProof.WilsonContinuum.nonempty_latticeSequence_su2
 assert_pure_kernel PhysProof.WilsonContinuum.not_connectedFourPointAt_of_eq_zero
 assert_pure_kernel PhysProof.WilsonContinuum.not_hasAsymptoticFreedomAt_of_scaling
+assert_pure_kernel PhysProof.WilsonContinuum.not_independentFields_of_copy
+assert_pure_kernel PhysProof.WilsonContinuum.independentFields_singleton
+assert_pure_kernel PhysProof.WilsonContinuum.not_independentFields_of_rescaled
+assert_pure_kernel PhysProof.WilsonContinuum.not_isFieldFamily_of_empty_basis
 assert_zero_axioms PhysProof.Foundations.NeuralControl.SimplexEnvelope0.ceilDivNat_mul_ge
 assert_zero_axioms PhysProof.Foundations.NeuralControl.SimplexEnvelope0.le_ceilDivNat_of_mul_le
 assert_zero_axioms PhysProof.Foundations.NeuralControl.SimplexEnvelope0.epsOdeMarginNat_mul_ge
