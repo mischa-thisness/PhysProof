@@ -131,19 +131,19 @@ theorem time_point_sub_timeUnit (x : Configuration n) (s : ℝ) (a i : Fin n) :
     exact and_iff_left rfl
   simp only [h2, smul_eq_mul, mul_ite, mul_one, mul_zero]
 
-theorem PositiveTimeOrdered.time_pos {f : Test n} (hf : PositiveTimeOrdered f)
+theorem _root_.PhysProof.OSSchwartz.PositiveTimeOrdered.time_pos {f : Test n} (hf : PositiveTimeOrdered f)
     {x : Configuration n} (hx : f x ≠ 0) (a : Fin n) : 0 < time (point x a) := by
   by_contra h
   refine hx (hf.1 x ⟨a, ?_⟩)
   rw [← time_point]
   exact not_lt.mp h
 
-theorem PositiveTimeOrdered.eq_zero_of_time_nonpos {f : Test n} (hf : PositiveTimeOrdered f)
+theorem _root_.PhysProof.OSSchwartz.PositiveTimeOrdered.eq_zero_of_time_nonpos {f : Test n} (hf : PositiveTimeOrdered f)
     {x : Configuration n} {a : Fin n} (h : time (point x a) ≤ 0) : f x = 0 := by
   by_contra hx
   exact absurd (hf.time_pos hx a) (not_lt.mpr h)
 
-theorem PositiveTimeOrdered.eq_zero_of_time_le {f : Test n} (hf : PositiveTimeOrdered f)
+theorem _root_.PhysProof.OSSchwartz.PositiveTimeOrdered.eq_zero_of_time_le {f : Test n} (hf : PositiveTimeOrdered f)
     {x : Configuration n} {a b : Fin n} (hab : a < b)
     (h : time (point x b) ≤ time (point x a)) : f x = 0 := by
   by_contra hx

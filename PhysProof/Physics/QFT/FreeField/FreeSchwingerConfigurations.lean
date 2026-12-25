@@ -68,7 +68,7 @@ def pointsEquiv (n : ℕ) : Configuration n ≃ᵐ (Fin n → Spacetime) where
   measurable_invFun := by
     unfold assemble
     refine (PiLp.volume_preserving_toLp (Fin (4 * n))).measurable.comp ?_
-    refine measurable_pi_lambda _ fun i => ?_
+    refine Measurable.of_eval fun i => ?_
     have h := (PiLp.volume_preserving_ofLp (Fin 4)).measurable
     exact (measurable_pi_apply _).comp (h.comp (measurable_pi_apply _))
 

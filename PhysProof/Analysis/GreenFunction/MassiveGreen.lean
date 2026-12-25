@@ -168,7 +168,7 @@ theorem subordination {a ω : ℝ} (ha : 0 < a) (hω : 0 < ω) :
         show (4 : ℝ) = 2 ^ 2 by norm_num, sqrt_sq (by norm_num)]
     rw [← mul_assoc (rexp (ω * a)), ← mul_assoc (rexp (-(ω * a))), ep, em, hs4]
     generalize rexp (-(a ^ 2 / (4 * s)) - ω ^ 2 * s) = e
-    generalize √s = u at hu
+    generalize √s = u at hu ⊢
     field_simp
     ring
   · have hp : Tendsto (fun s : ℝ => ω * √s + a / 2 * (√s)⁻¹) (𝓝[>] 0) atTop :=
@@ -497,5 +497,7 @@ theorem green_eq_momentum (hm : 0 < m) {a : ℝ} (ha : 0 < a) (y : Momentum) :
       _ = _ := integral_congr_ae (Eventually.of_forall hform)
 
 end momentum
+
+attribute [irreducible] green
 
 end PhysProof.MassiveGreen

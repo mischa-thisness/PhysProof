@@ -33,9 +33,10 @@ theorem measurable_propagator (m : ℝ) :
     Measurable fun z : Spacetime × Spacetime => propagator m z.1 z.2 :=
   (measurable_green m).comp (by fun_prop)
 
-theorem Measurable.propagator {α : Type*} [MeasurableSpace α] {f g : α → Spacetime}
-    (hf : Measurable f) (hg : Measurable g) : Measurable fun z => propagator m (f z) (g z) :=
-  (measurable_propagator m).comp (hf.prodMk hg)
+theorem measurable_propagator_comp {α : Type*} [MeasurableSpace α] {f g : α → Spacetime}
+    (hf : Measurable f) (hg : Measurable g) : Measurable fun z => propagator m (f z) (g z) := by
+  have h := (measurable_propagator m).comp (hf.prodMk hg)
+  exact h
 
 def pointKernel (m : ℝ) (p : Fin n → Spacetime) (i j : Fin n) : ℝ := propagator m (p i) (p j)
 
@@ -45,13 +46,17 @@ theorem pointKernel_comm (p : Fin n → Spacetime) (i j : Fin n) :
 theorem pointKernel_nonneg (p : Fin n → Spacetime) (i j : Fin n) : 0 ≤ pointKernel m p i j :=
   propagator_nonneg _ _
 
+theorem measurable_pointKernel (a b : Fin n) :
+    Measurable fun x : Configuration n => pointKernel m (point x) a b :=
+  measurable_propagator_comp (measurable_point a) (measurable_point b)
+
 def density (m : ℝ) (n : ℕ) (x : Configuration n) : ℝ := wick (pointKernel m (point x)) univ
 
 theorem density_nonneg (x : Configuration n) : 0 ≤ density m n x :=
   wick_nonneg (pointKernel_nonneg _) _
 
 theorem measurable_density (m : ℝ) (n : ℕ) : Measurable (density m n) :=
-  measurable_wick (fun a b => Measurable.propagator (measurable_point a) (measurable_point b)) _
+  measurable_wick measurable_pointKernel _
 
 section growth
 
@@ -106,19 +111,21 @@ def weighted (m : ℝ) (s : Finset (Fin n)) (p : Fin n → Spacetime) : ℝ≥0�
 
 theorem measurable_weighted (s : Finset (Fin n)) : Measurable (weighted m s) := by
   refine Measurable.mul (Measurable.ennreal_ofReal (measurable_wick (fun a b =>
-    Measurable.propagator (measurable_pi_apply a) (measurable_pi_apply b)) s)) ?_
+    measurable_propagator_comp (measurable_pi_apply a) (measurable_pi_apply b)) s)) ?_
   exact Finset.measurable_prod _ fun i _ =>
     (measurable_tail.comp (measurable_pi_apply i)).ennreal_ofReal
 
 theorem weighted_update {s : Finset (Fin n)} {a : Fin n} (ha : a ∉ s) (p : Fin n → Spacetime)
     (z : Spacetime) : weighted m s (Function.update p a z) = weighted m s p := by
-  have h : ∀ i ∈ s, Function.update p a z i = p i := fun i hi =>
-    Function.update_of_ne (fun h => ha (h ▸ hi)) _ _
-  unfold weighted
-  congr 1
-  · congr 1
-    exact wick_congr fun i hi j hj _ => by simp only [pointKernel, h i hi, h j hj]
-  · exact Finset.prod_congr rfl fun i hi => by rw [h i hi]
+  have h : ∀ i ∈ s, Function.update p a z i = p i := fun i hi => by
+    have hne : i ≠ a := fun e => ha (e ▸ hi)
+    exact Function.update_of_ne hne z p
+  have h1 : wick (pointKernel m (Function.update p a z)) s = wick (pointKernel m p) s :=
+    wick_congr fun i hi j hj _ => by rw [pointKernel, pointKernel, h i hi, h j hj]
+  have h2 : ∏ i ∈ s, ENNReal.ofReal (tail (Function.update p a z i)) =
+      ∏ i ∈ s, ENNReal.ofReal (tail (p i)) :=
+    Finset.prod_congr rfl fun i hi => by rw [h i hi]
+  rw [weighted, weighted, h1, h2]
 
 theorem weighted_expand {s : Finset (Fin n)} {a : Fin n} (ha : a ∈ s) (p : Fin n → Spacetime) :
     weighted m s p = ∑ b ∈ s.erase a,
@@ -133,12 +140,12 @@ theorem weighted_expand {s : Finset (Fin n)} {a : Fin n} (ha : a ∈ s) (p : Fin
   show ENNReal.ofReal (propagator m (p a) (p b)) * _ * _ = _
   ring
 
-theorem lmarginal_finset_sum {ι : Type*} (t : Finset ι) (s : Finset (Fin n))
+theorem lmarginal_finsetSum {ι : Type*} (t : Finset ι) (s : Finset (Fin n))
     {F : ι → (Fin n → Spacetime) → ℝ≥0∞} (hF : ∀ i, Measurable (F i)) (p : Fin n → Spacetime) :
     (∫⋯∫⁻_s, (fun q => ∑ i ∈ t, F i q) ∂fun _ => (volume : Measure Spacetime)) p =
       ∑ i ∈ t, (∫⋯∫⁻_s, F i ∂fun _ => (volume : Measure Spacetime)) p := by
   simp only [lmarginal]
-  exact lintegral_finset_sum _ fun i _ => (hF i).comp measurable_updateFinset
+  exact lintegral_finsetSum _ fun i _ => (hF i).comp measurable_updateFinset
 
 theorem lmarginal_const_mul (s : Finset (Fin n)) (c : ℝ≥0∞)
     {F : (Fin n → Spacetime) → ℝ≥0∞} (hF : Measurable F) (p : Fin n → Spacetime) :
@@ -178,11 +185,11 @@ theorem lmarginal_weighted_le :
             weighted_update fun h => notMem_erase a s (mem_of_mem_erase h)]
         have hmz : ∀ b, Measurable fun z =>
             ENNReal.ofReal (propagator m z (q b)) * ENNReal.ofReal (tail z) := fun b =>
-          (Measurable.propagator measurable_id measurable_const).ennreal_ofReal.mul
+          (measurable_propagator_comp measurable_id measurable_const).ennreal_ofReal.mul
             measurable_tail.ennreal_ofReal
         show ∫⁻ z, weighted m s (Function.update q a z) ≤ _
         simp only [he]
-        rw [lintegral_finset_sum _ fun b _ => (hmz b).mul_const _]
+        rw [lintegral_finsetSum _ fun b _ => (hmz b).mul_const _]
         refine Finset.sum_le_sum fun b _ => ?_
         rw [lintegral_mul_const _ (hmz b)]
         exact mul_le_mul_left (lintegral_propagator_tail_le (q b)) (G b q)
@@ -209,7 +216,7 @@ theorem lmarginal_weighted_le :
         exact mul_le_mul_right (ih (N - 2) (by omega) _ (by omega) p) c
       rw [lmarginal_erase' _ (measurable_weighted s) ha]
       refine (lmarginal_mono hfirst p).trans ?_
-      rw [lmarginal_finset_sum _ _ fun b => (hG b).const_mul c]
+      rw [lmarginal_finsetSum _ _ fun b => (hG b).const_mul c]
       calc ∑ b ∈ s.erase a, (∫⋯∫⁻_s.erase a, (fun q => c * G b q)
               ∂fun _ => (volume : Measure Spacetime)) p
           ≤ ∑ _b ∈ s.erase a, c * (c * (((N - 2).factorial : ℝ≥0∞) * c ^ (N - 2))) := by
@@ -248,10 +255,10 @@ theorem inv_pow_le_prod_tail (x : Configuration n) :
   rw [Finset.prod_inv_distrib]
   refine inv_anti₀ (Finset.prod_pos fun i _ => by positivity) ?_
   calc ∏ i, (1 + ‖point x i‖) ^ 5 ≤ ∏ _i : Fin n, (1 + ‖x‖) ^ 5 :=
-        Finset.prod_le_prod (fun i _ => by positivity) fun i _ =>
+        Finset.prod_le_prod₀ (fun i _ => by positivity) fun i _ =>
           pow_le_pow_left₀ (by positivity) (by linarith [norm_point_le x i]) 5
     _ = (1 + ‖x‖) ^ (n * 5) := by
-        rw [Finset.prod_const, card_univ, Fintype.card_fin, ← pow_mul, mul_comm]
+        rw [Finset.prod_const, card_univ, Fintype.card_fin, ← pow_mul, mul_comm 5 n]
 
 theorem lintegral_density_mul_le {f : Configuration n → ℝ} {Q : ℝ} (hQ : 0 ≤ Q)
     (hf : ∀ x, (1 + ‖x‖) ^ (n * 5) * |f x| ≤ Q) :

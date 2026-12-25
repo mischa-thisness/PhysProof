@@ -77,16 +77,16 @@ theorem density_split (d : Spacetime) (z : Configuration (j + k)) {L : ℕ} (hL 
 
 theorem measurable_joinKernel (d : Spacetime) (a : Fin j) (b : Fin k) :
     Measurable fun p : Configuration j × Configuration k => joinKernel m d p.1 p.2 a b :=
-  Measurable.propagator (reflectPoint.continuous.measurable.comp
+  measurable_propagator_comp (reflectPoint.continuous.measurable.comp
     ((measurable_point a).comp measurable_fst))
       (((measurable_point b).comp measurable_snd).add_const d)
 
 theorem measurable_crossAt (d : Spacetime) (l : ℕ) :
     Measurable fun p : Configuration j × Configuration k => crossAt m d l p.1 p.2 :=
   measurable_cross
-    (fun a b => Measurable.propagator ((measurable_point a).comp measurable_fst)
+    (fun a b => measurable_propagator_comp ((measurable_point a).comp measurable_fst)
       ((measurable_point b).comp measurable_fst))
-    (fun a b => Measurable.propagator ((measurable_point a).comp measurable_snd)
+    (fun a b => measurable_propagator_comp ((measurable_point a).comp measurable_snd)
       ((measurable_point b).comp measurable_snd))
     (fun a b => measurable_joinKernel d a b) l _ _
 
@@ -182,9 +182,13 @@ theorem integrable_joined (hm : 0 ≤ m) {d : Spacetime} (hd : 0 ≤ time d) {f 
 theorem abs_joined_le (hm : 0 ≤ m) {d : Spacetime} (hd : 0 ≤ time d) {f : Test j} {g : Test k}
     (hf : PositiveTimeOrdered f) (hg : PositiveTimeOrdered g) (l : ℕ) :
     |joined m d f g l| ≤ Real.exp (-(m * time d)) ^ l * ∫ p, majorant f g p := by
-  rw [← integral_const_mul]
-  exact norm_integral_le_of_norm_le ((integrable_majorant hf hg).const_mul _)
-    (Eventually.of_forall fun p => abs_crossAt_mul_le hm hd hf hg l p)
+  have h := norm_integral_le_of_norm_le
+    (f := fun p : Configuration j × Configuration k => crossAt m d l p.1 p.2 * testPair f g p)
+    ((integrable_majorant hf hg).const_mul (Real.exp (-(m * time d)) ^ l))
+    (Eventually.of_forall fun p =>
+      (Real.norm_eq_abs _).trans_le (abs_crossAt_mul_le hm hd hf hg l p))
+  rw [integral_const_mul, Real.norm_eq_abs] at h
+  exact h
 
 theorem hierarchy_eq_sum_joined (hm : 0 < m) {d : Spacetime} (hd : 0 ≤ time d) {f : Test j}
     {g : Test k} (hf : PositiveTimeOrdered f) (hg : PositiveTimeOrdered g) {h : Test (j + k)}
@@ -203,12 +207,13 @@ theorem hierarchy_eq_sum_joined (hm : 0 < m) {d : Spacetime} (hd : 0 ≤ time d)
       (f (timeReflectConfig j (firstPoints z)) * g (lastPoints z - blockDisp k d)) / _
     ring
   have hmp := measurePreserving_splitMap (j := j) (k := k) d
-  have h1 := integral_map hmp.measurable.aemeasurable
+  have h1 := integral_map (μ := (volume : Measure (Configuration (j + k))))
+    hmp.measurable.aemeasurable
     (f := F) hFm.aestronglyMeasurable
   rw [hmp.map_eq] at h1
   rw [hierarchy_apply, integral_congr_ae (Eventually.of_forall hpoint), ← h1]
   show ∫ p, ∑ l ∈ range (L + 1), crossAt m d l p.1 p.2 * testPair f g p / (l.factorial : ℝ) = _
-  rw [integral_finset_sum _ fun l _ => (integrable_joined hm.le hd hf hg l).div_const _]
+  rw [integral_finsetSum _ fun l _ => (integrable_joined hm.le hd hf hg l).div_const _]
   exact Finset.sum_congr rfl fun l _ => integral_div _ _
 
 theorem joined_zero (hm : 0 < m) (d : Spacetime) (f : Test j) (g : Test k) :
@@ -272,8 +277,7 @@ theorem tendsto_joinKernel (hm : 0 ≤ m) {a : Spacetime} (ha : a ≠ 0) (x : Co
       abel
     have h4 : ‖t • a‖ = t * ‖a‖ := by rw [norm_smul, Real.norm_of_nonneg ht]
     rw [h3, ← h4]
-    have h5 := norm_sub_norm_le (t • a) u
-    rwa [norm_sub_rev] at h5
+    exact (norm_sub_norm_le (t • a) u).trans_eq (norm_sub_rev _ _)
   exact (tendsto_green_atTop hm).comp ((tendsto_pow_atTop two_ne_zero).comp h2)
 
 theorem tendsto_joined (hm : 0 ≤ m) {a : Spacetime} (ha0 : time a = 0) (ha : a ≠ 0) {f : Test j}
@@ -315,7 +319,7 @@ theorem hierarchy_cluster (hm : 0 < m) (f : Test j) (g : Test k) (a : Spacetime)
     rw [h, ha0, mul_zero]
   have h1 : Tendsto (fun t : ℝ => ∑ l ∈ range j,
       joined m (t • a) f g (l + 1) / ((l + 1).factorial : ℝ)) atTop (𝓝 0) := by
-    have h2 := tendsto_finset_sum (range j) fun l _ =>
+    have h2 := tendsto_finsetSum (range j) fun l _ =>
       (tendsto_joined hm.le ha0 ha hf hg l).div_const ((l + 1).factorial : ℝ)
     simpa using h2
   have h3 := h1.add_const (hierarchy m hm j f * hierarchy m hm k g)

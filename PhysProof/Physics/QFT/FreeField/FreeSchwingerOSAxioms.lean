@@ -66,13 +66,11 @@ theorem bumpTest_positiveTimeOrdered : PositiveTimeOrdered bumpTest :=
   positiveTimeOrdered_of_tsupport fun _ hx => time_pos_of_mem_tsupport hx
 
 theorem hierarchy_one (hm : 0 < m) (f : Test 1) : hierarchy m hm 1 f = 0 := by
-  rw [hierarchy_apply]
-  refine (integral_congr_ae (Eventually.of_forall fun x => ?_)).trans integral_zero'
-  have h : density m 1 x = 0 := by
+  have h : ∀ x : Configuration 1, density m 1 x = 0 := fun x => by
     rw [density, wick_eq_sum (pointKernel_comm _) (mem_univ (0 : Fin 1)),
       show (univ : Finset (Fin 1)).erase 0 = ∅ from rfl, sum_empty]
-  show density m 1 x * f x = 0
-  rw [h, zero_mul]
+  rw [hierarchy_apply]
+  simp only [h, zero_mul, integral_zero]
 
 theorem crossAt_one (d : Spacetime) (x y : Configuration 1) :
     crossAt m d 1 x y = joinKernel m d x y 0 0 := by

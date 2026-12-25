@@ -20,7 +20,7 @@ theorem spatial_sub (u v : Spacetime) : spatial (u - v) = spatial u - spatial v 
 
 theorem measurable_spatial : Measurable spatial := by
   refine (PiLp.volume_preserving_toLp (Fin 3)).measurable.comp ?_
-  exact measurable_pi_lambda _ fun i => (measurable_pi_apply i.succ).comp
+  exact Measurable.of_eval fun i => (measurable_pi_apply i.succ).comp
     (PiLp.volume_preserving_ofLp (Fin 4)).measurable
 
 theorem spatial_reflectPoint (u : Spacetime) : spatial (reflectPoint u) = spatial u := by
@@ -74,10 +74,13 @@ theorem conj_wave_mul_wave (hm : 0 < m) (u v : Spacetime) (p : Momentum) :
     congr 1
     push_cast
     ring
+  have h4 : ((√(momentumWeight m p) : ℝ) : ℂ) * ((√(momentumWeight m p) : ℝ) : ℂ) =
+      ((momentumWeight m p : ℝ) : ℂ) := by rw [← Complex.ofReal_mul, h1]
   unfold wave
   rw [map_mul, Complex.conj_ofReal, ← Complex.exp_conj, map_mul, Complex.conj_I,
-    Complex.conj_ofReal, h2, h3, ← h1]
-  push_cast
+    Complex.conj_ofReal, h2, h3]
+  simp only [Complex.ofReal_mul]
+  rw [← h4]
   ring
 
 theorem norm_wave (u : Spacetime) (p : Momentum) :
@@ -132,12 +135,18 @@ def particleAmp (m : ℝ) (l : ℕ) (x : Configuration j) (p : Fin l → Momentu
   amp (pointKernel m (point x)) (fun q a => wave m (point x a) q) l p univ
 
 theorem measurable_particleAmp (m : ℝ) (l : ℕ) :
-    Measurable fun z : Configuration j × (Fin l → Momentum) => particleAmp m l z.1 z.2 :=
-  measurable_amp (C := fun x : Configuration j => pointKernel m (point x))
+    Measurable fun z : Configuration j × (Fin l → Momentum) => particleAmp m l z.1 z.2 := by
+  have hE : ∀ a : Fin j, Measurable fun q : Configuration j × Momentum =>
+      wave m (point q.1 a) q.2 := by
+    intro a
+    have h1 : Measurable fun q : Configuration j × Momentum => point q.1 a :=
+      (measurable_point a).comp measurable_fst
+    have h2 := (measurable_wave m).comp (h1.prodMk measurable_snd)
+    exact h2
+  have h := measurable_amp (C := fun x : Configuration j => pointKernel m (point x))
     (E := fun (x : Configuration j) (q : Momentum) (a : Fin j) => wave m (point x a) q)
-    (fun a b => Measurable.propagator (measurable_point a) (measurable_point b))
-    (fun a => (measurable_wave m).comp
-      (((measurable_point a).comp measurable_fst).prodMk measurable_snd)) l univ
+    measurable_pointKernel hE l univ
+  exact h
 
 def smeared (f : Test j) (l : ℕ) (m : ℝ) (p : Fin l → Momentum) (x : Configuration j) : ℂ :=
   (f x : ℂ) * particleAmp m l x p
@@ -154,11 +163,17 @@ def integrand (m : ℝ) (f : Test j) (g : Test k) (l : ℕ)
 theorem measurable_integrand (m : ℝ) (f : Test j) (g : Test k) (l : ℕ) :
     Measurable (integrand m f g l) := by
   have h1 : Measurable fun z : (Configuration j × Configuration k) × (Fin l → Momentum) =>
-      smeared f l m z.2 z.1.1 := (measurable_smeared f l m).comp
-    ((measurable_fst.comp measurable_fst).prodMk measurable_snd)
+      smeared f l m z.2 z.1.1 := by
+    have h := (measurable_smeared f l m).comp
+      ((measurable_fst.comp (measurable_fst (α := Configuration j × Configuration k)
+        (β := Fin l → Momentum))).prodMk measurable_snd)
+    exact h
   have h2 : Measurable fun z : (Configuration j × Configuration k) × (Fin l → Momentum) =>
-      smeared g l m z.2 z.1.2 := (measurable_smeared g l m).comp
-    ((measurable_snd.comp measurable_fst).prodMk measurable_snd)
+      smeared g l m z.2 z.1.2 := by
+    have h := (measurable_smeared g l m).comp
+      ((measurable_snd.comp (measurable_fst (α := Configuration j × Configuration k)
+        (β := Fin l → Momentum))).prodMk measurable_snd)
+    exact h
   exact (Complex.continuous_conj.measurable.comp h1).mul h2
 
 theorem integrand_eq (f : Test j) (g : Test k) (l : ℕ)
@@ -282,9 +297,9 @@ theorem sum_joined_nonneg (hm : 0 < m) (N l : ℕ) (f : (n : ℕ) → Test n)
     simp only [Complex.ofReal_sum]
     rw [Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun k _ => (hterm j k).2]
     rw [Finset.sum_congr rfl fun j _ =>
-      (integral_finset_sum (range N) fun k _ => (hterm j k).1).symm]
-    rw [← integral_finset_sum (range N) fun j _ =>
-      integrable_finset_sum (range N) fun k _ => (hterm j k).1]
+      (integral_finsetSum (range N) fun k _ => (hterm j k).1).symm]
+    rw [← integral_finsetSum (range N) fun j _ =>
+      integrable_finsetSum (range N) fun k _ => (hterm j k).1]
     refine integral_congr_ae (Eventually.of_forall fun p => ?_)
     show ∑ j ∈ range N, ∑ k ∈ range N,
       conj (momentumState m (f j) l p) * momentumState m (f k) l p = _

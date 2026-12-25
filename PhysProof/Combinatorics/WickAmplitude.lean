@@ -63,7 +63,7 @@ theorem tendsto_cross {C₁ : ι → ι → ℝ} {C₂ : κ → κ → ℝ} {D :
   | succ l ih =>
     intro X Y
     simp only [cross_succ]
-    exact tendsto_finset_sum _ fun a _ => tendsto_finset_sum _ fun b _ => (hD a b).mul (ih _ _)
+    exact tendsto_finsetSum _ fun a _ => tendsto_finsetSum _ fun b _ => (hD a b).mul (ih _ _)
 
 theorem cross_zero_kernel {C₁ : ι → ι → ℝ} {C₂ : κ → κ → ℝ} (l : ℕ) (X : Finset ι)
     (Y : Finset κ) : cross C₁ C₂ (fun _ _ => 0) (l + 1) X Y = 0 := by
@@ -123,7 +123,7 @@ theorem measurable_amp [MeasurableSpace α] [MeasurableSpace P] {C : α → ι �
     refine Finset.measurable_sum _ fun a _ => Measurable.mul ?_ ?_
     · exact (hE a).comp (measurable_fst.prodMk ((measurable_pi_apply 0).comp measurable_snd))
     · refine (ih (s.erase a)).comp (measurable_fst.prodMk ?_)
-      exact measurable_pi_lambda _ fun i => (measurable_pi_apply i.succ).comp measurable_snd
+      exact Measurable.of_eval fun i => (measurable_pi_apply i.succ).comp measurable_snd
 
 variable [MeasurableSpace P] {μ : Measure P} [SigmaFinite μ]
 
@@ -132,7 +132,9 @@ theorem integral_split_first {l : ℕ} {F : P → ℂ} {G : (Fin l → P) → �
     Integrable (fun p : Fin (l + 1) → P => F (p 0) * G (Fin.tail p)) (Measure.pi fun _ => μ) ∧
       ∫ p : Fin (l + 1) → P, F (p 0) * G (Fin.tail p) ∂(Measure.pi fun _ => μ) =
         (∫ q, F q ∂μ) * ∫ q, G q ∂(Measure.pi fun _ => μ) := by
-  have hmp := measurePreserving_piFinSuccAbove (fun _ : Fin (l + 1) => μ) 0
+  have hmp : MeasurePreserving (MeasurableEquiv.piFinSuccAbove (fun _ : Fin (l + 1) => P) 0)
+      (Measure.pi fun _ => μ) (μ.prod (Measure.pi fun _ : Fin l => μ)) :=
+    measurePreserving_piFinSuccAbove (fun _ : Fin (l + 1) => μ) 0
   have hfun : (fun p : Fin (l + 1) → P => F (p 0) * G (Fin.tail p)) =
       (fun q : P × (Fin l → P) => F q.1 * G q.2) ∘
         MeasurableEquiv.piFinSuccAbove (fun _ : Fin (l + 1) => P) 0 := by
@@ -142,9 +144,11 @@ theorem integral_split_first {l : ℕ} {F : P → ℂ} {G : (Fin l → P) → �
   · rw [hfun]
     exact (hmp.integrable_comp_emb (MeasurableEquiv.measurableEmbedding _)).mpr
       (Integrable.mul_prod hF hG)
-  · rw [hfun]
-    exact (hmp.integral_comp (MeasurableEquiv.measurableEmbedding _) _).trans
-      (integral_prod_mul F G)
+  · have h1 := hmp.integral_comp (MeasurableEquiv.measurableEmbedding _)
+      (fun q : P × (Fin l → P) => F q.1 * G q.2)
+    have h2 := integral_prod_mul (μ := μ) (ν := Measure.pi fun _ : Fin l => μ) F G
+    rw [hfun]
+    exact h1.trans h2
 
 theorem cross_eq_integral {C₁ : ι → ι → ℝ} {C₂ : κ → κ → ℝ} {D : ι → κ → ℝ} {E₁ : P → ι → ℂ}
     {E₂ : P → κ → ℂ} (hi : ∀ a b, Integrable (fun q => conj (E₁ q a) * E₂ q b) μ)
@@ -159,7 +163,7 @@ theorem cross_eq_integral {C₁ : ι → ι → ℝ} {C₂ : κ → κ → ℝ} 
     intro X Y
     simp only [amp, Complex.conj_ofReal, cross_zero, Complex.ofReal_mul]
     rw [Measure.pi_of_empty]
-    exact ⟨integrable_dirac (by simp), by simp⟩
+    exact ⟨integrable_dirac enorm_lt_top, by simp⟩
   | succ l ih =>
     intro X Y
     have hfun : (fun p : Fin (l + 1) → P =>
@@ -175,11 +179,11 @@ theorem cross_eq_integral {C₁ : ι → ι → ℝ} {C₂ : κ → κ → ℝ} 
     have hterm := fun a b => integral_split_first (hi a b) (ih (X.erase a) (Y.erase b)).1
     rw [hfun]
     constructor
-    · exact integrable_finset_sum _ fun a _ => integrable_finset_sum _ fun b _ => (hterm a b).1
-    · rw [integral_finset_sum _ fun a _ => integrable_finset_sum _ fun b _ => (hterm a b).1,
+    · exact integrable_finsetSum _ fun a _ => integrable_finsetSum _ fun b _ => (hterm a b).1
+    · rw [integral_finsetSum _ fun a _ => integrable_finsetSum _ fun b _ => (hterm a b).1,
         cross_succ, Complex.ofReal_sum]
       refine Finset.sum_congr rfl fun a _ => ?_
-      rw [integral_finset_sum _ fun b _ => (hterm a b).1, Complex.ofReal_sum]
+      rw [integral_finsetSum _ fun b _ => (hterm a b).1, Complex.ofReal_sum]
       refine Finset.sum_congr rfl fun b _ => ?_
       rw [(hterm a b).2, hD, (ih _ _).2, Complex.ofReal_mul]
 
