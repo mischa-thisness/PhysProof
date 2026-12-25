@@ -312,7 +312,7 @@ theorem grand_unified_proof_su5_unconditional
       (∃ X : LieAlgebra.Unitary.su (Fin 5),
         Papers.arxiv_2205_03428.cubicTrace (Papers.arxiv_2205_03428.suAntiFundRep 5) X X X ≠ 0)) ∧
     /- 3. Mass gap (Clay Millennium Prize) -/
-    WilsonContinuum.HasYangMillsTheory SU5 ∧
+    WilsonContinuum.HasYangMillsFields SU5 ∧
     (∃ (v' : ℝ) (hv' : v' ≠ 0),
        Nonempty (StandardModelGaugeGroup ≃* (vevStabilizer v' hv'))) ∧
     ((5 : ℕ) ^ 2 - 1 = 24) :=
@@ -327,7 +327,7 @@ theorem grand_unified_proof_spin10_unconditional :
       inclPS_Spin10.comp PatiSalamHyperchargeCandidate.betaPlus) ∧
     (2 ^ (10 / 2 - 1) = 16) ∧
     Spin10SpinorAnomalyFreeHolds ∧
-    WilsonContinuum.HasYangMillsTheory Spin10 ∧
+    WilsonContinuum.HasYangMillsFields Spin10 ∧
     (10 + 5 + 1 = 16) :=
   ⟨baez_huerta_commutative,
    spinor_dim_formula,
@@ -336,15 +336,15 @@ theorem grand_unified_proof_spin10_unconditional :
    spinor_su5_decomposition⟩
 
 theorem mass_gap_universality_unconditional :
-    WilsonContinuum.HasYangMillsTheory (Matrix.specialUnitaryGroup (Fin 3) ℂ) ∧
-    WilsonContinuum.HasYangMillsTheory SU5 ∧
-    WilsonContinuum.HasYangMillsTheory Spin10 :=
+    WilsonContinuum.HasYangMillsFields (Matrix.specialUnitaryGroup (Fin 3) ℂ) ∧
+    WilsonContinuum.HasYangMillsFields SU5 ∧
+    WilsonContinuum.HasYangMillsFields Spin10 :=
   ⟨yang_mills_existence_and_mass_gap_unconditional _,
    yang_mills_existence_and_mass_gap_unconditional SU5,
    yang_mills_existence_and_mass_gap_unconditional Spin10⟩
 
 theorem grand_unified_bootstrap_unconditional :
-    WilsonContinuum.HasYangMillsTheory (Matrix.specialUnitaryGroup (Fin 3) ℂ) ∧
+    WilsonContinuum.HasYangMillsFields (Matrix.specialUnitaryGroup (Fin 3) ℂ) ∧
     /- 2. GUT unification (genuine SU(5) 5̄ ⊕ 10 representation-theoretic anomaly cancellation) -/
     (Papers.arxiv_2205_03428.repDim (Papers.arxiv_2205_03428.suAntiFundRep 5) = 5 ∧
       Papers.arxiv_2205_03428.repDim (Papers.arxiv_2205_03428.suAntisymRep 5) = 10 ∧

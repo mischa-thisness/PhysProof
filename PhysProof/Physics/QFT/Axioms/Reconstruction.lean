@@ -3,6 +3,7 @@ import Mathlib.Algebra.Order.Archimedean.Real.Hom
 import Mathlib.Analysis.CStarAlgebra.Module.Constructions
 import PhysProof.Physics.QFT.Axioms.WightmanAxioms
 import PhysProof.Physics.QFT.Axioms.OsterwalderSchrader
+import PhysProof.Physics.QFT.Axioms.SchwingerFamilyOneField
 import PhysProof.Physics.QFT.Axioms.SchwingerHierarchy
 import PhysProof.Physics.QFT.FreeField.ScalarField
 import PhysProof.Analysis.FunctionalIntegral.ReflectionPositivity
@@ -791,11 +792,14 @@ def OSReconstructionWithMassGapProperty (S : OSSchwartz.Hierarchy) (Δ : ℝ) (_
     Prop :=
   OSSchwartz.HasReconstructedTheory S Δ
 
-axiom os_reconstruction_with_mass_gap_and_nontriviality_axiom
+axiom os_reconstruction_family_axiom : OSSchwartz.FamilyReconstruction
+
+theorem os_reconstruction_with_mass_gap_and_nontriviality_axiom
     (S : OSSchwartz.Hierarchy) (Δ : ℝ) (hΔ : 0 < Δ) (hS : OSSchwartz.OSAxioms S)
     (hgap : OSSchwartz.HasExponentialClustering S Δ)
     (hconnected : OSSchwartz.HasConnectedTwoPoint S) :
-    OSReconstructionWithMassGapProperty S Δ hΔ
+    OSReconstructionWithMassGapProperty S Δ hΔ :=
+  os_reconstruction_family_axiom.oneField S Δ hΔ hS hgap hconnected
 
 noncomputable def OSReconstructionWithMassGapProperty.hilbertSpace
     {S : OSSchwartz.Hierarchy} {Δ : ℝ} {hΔ : 0 < Δ}

@@ -1990,6 +1990,10 @@ PhysProof.WilsonAxisTwoPoint.abs_axisTwoPoint_exponential: div
 PhysProof.WilsonBlockResampling.exists_weight_fiber_bound: inv
 PhysProof.WilsonBlockResampling.heatBath_eq_weighted: inv
 PhysProof.WilsonBlockResampling.integral_mul_heatBath: inv
+PhysProof.WilsonContinuum.HasAsymptoticFreedomAt: Real.log
+PhysProof.WilsonContinuum.IsFieldFamily: inv
+PhysProof.WilsonContinuum.LatticeSequence: div
+PhysProof.WilsonContinuum.bareCoupling_su2: div
 PhysProof.WilsonDecimationRG.blockEffAction_univ: Real.log
 PhysProof.WilsonDecimationRG.const_mutant_fails_exactness: Real.log
 PhysProof.WilsonDecimationRG.const_mutant_normalizes: Real.log

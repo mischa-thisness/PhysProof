@@ -1,3 +1,4 @@
+import PhysProof.Physics.QFT.Axioms.SchwingerFamilyOneField
 import PhysProof.Physics.QFT.FreeField.FreeSchwingerReflection
 import PhysProof.Util.AssertPureKernel
 
@@ -123,6 +124,15 @@ theorem freeField_meets_reconstruction_hypotheses (m : ℝ) (hm : 0 < m) :
   ⟨hierarchy_osAxioms hm, hierarchy_hasExponentialClustering hm,
     hierarchy_hasConnectedTwoPoint hm⟩
 
+theorem freeField_family_meets_reconstruction_hypotheses (m : ℝ) (hm : 0 < m) :
+    FamilyOSAxioms scalarType (hierarchy m hm).toFamily ∧
+      FamilyExponentialClustering (hierarchy m hm).toFamily m ∧
+        ∃ i, ConnectedTwoPointAt (hierarchy m hm).toFamily i :=
+  have h := hierarchy_osAxioms hm
+  ⟨familyOSAxioms_toFamily h,
+    hasExponentialClustering_toFamily h (hierarchy_hasExponentialClustering hm),
+    (), connectedTwoPointAt_toFamily h (hierarchy_hasConnectedTwoPoint hm)⟩
+
 theorem exists_hierarchy_with_reconstruction_hypotheses :
     ∃ (S : Hierarchy) (Δ : ℝ), 0 < Δ ∧ OSAxioms S ∧ HasExponentialClustering S Δ ∧
       HasConnectedTwoPoint S :=
@@ -134,6 +144,7 @@ assert_pure_kernel hierarchy_osAxioms
 assert_pure_kernel hierarchy_hasExponentialClustering
 assert_pure_kernel hierarchy_hasConnectedTwoPoint
 assert_pure_kernel freeField_meets_reconstruction_hypotheses
+assert_pure_kernel freeField_family_meets_reconstruction_hypotheses
 assert_pure_kernel exists_hierarchy_with_reconstruction_hypotheses
 
 end PhysProof.FreeSchwinger

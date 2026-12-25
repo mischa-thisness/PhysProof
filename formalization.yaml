@@ -203,7 +203,7 @@ status:
     - PhysProof.borchers_wightman_hk_net
     - PhysProof.compact_simple_classification
     - PhysProof.constructive_yang_mills_existence_axiom
-    - PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom
+    - PhysProof.os_reconstruction_family_axiom
     - PhysProof.wightman_forward_tube_analyticity_axiom
     - PhysProof.wightman_reconstruction_antiunitary_axiom
   main_results:
@@ -561,7 +561,7 @@ fidelity:
   divergences: "Across all graded pillar headline declarations in PhysProof/Validation/HeadlineScopeLedger.lean (and sharded verification roots under PhysProof/Validation/Shards/), every headline is classified into one of the 9 canonical GUT-PCI unification pillars (operator-spectral, quantum-info, qft-gauge-geometry, many-body-condensed, classical-pde, gravity-holography, compute-info-silicon, number-theory-zeta, empirical-epistemic) with honest scope grades (whole, clauses, special_case, conditional_on, toy_model) and exact kernel axiom closures recorded in alignment.statements. Pure-kernel flagship mathematical landmarks are promoted in status.main_results and verified at compile time to depend only on propext, Classical.choice, and Quot.sound. status.axioms includes live project axioms and vendored axioms (0 across all vendored trees, 0 native_decide across the entire corpus); permanent-by-design research frontier sorrys are tracked explicitly in PhysProof/Validation/PermanentSorryRegistry.lean."
 review:
   status: agent-reviewed
-  notes: "Machine-checked on every build by 10 root linters (8 zero-error: vacuousDecl, sorryInDef, barePropField, impossibleInstance, synTaut, checkUnivs, universeBumpWitness, tierZeroHygiene; plus 2 pinned-baseline: unusedPhysicsHyp [4] and unusedPhysicsDataBinder [21]) plus #ratchet_partial_domain_junk (partialDomainJunk, 9th custom @[env_linter], 3,079 pinned) and #ratchet_simp_and_mathlib_instances, two-sided project and vendored axiom inventory gates, sorry-def and sorry-thm carrier confinement, PermanentSorryRegistry validation, Omnibus completeness, 0F5X premise-witness probes, and HeadlineScopeLedger negative controls. No human peer review claimed."
+  notes: "Machine-checked on every build by 10 root linters (8 zero-error: vacuousDecl, sorryInDef, barePropField, impossibleInstance, synTaut, checkUnivs, universeBumpWitness, tierZeroHygiene; plus 2 pinned-baseline: unusedPhysicsHyp [4] and unusedPhysicsDataBinder [21]) plus #ratchet_partial_domain_junk (partialDomainJunk, 9th custom @[env_linter], 3,083 pinned) and #ratchet_simp_and_mathlib_instances, two-sided project and vendored axiom inventory gates, sorry-def and sorry-thm carrier confinement, PermanentSorryRegistry validation, Omnibus completeness, 0F5X premise-witness probes, and HeadlineScopeLedger negative controls. No human peer review claimed."
 alignment:
   namespace: PhysProof
   statements:
@@ -574,7 +574,7 @@ alignment:
       lean: PhysProof.yang_mills_existence_and_mass_gap_unconditional
       module: PhysProof.Targets.YangMillsMassGap
       status: toy_model
-      note: "PP-0002; qft-gauge-geometry; assumes an action-density Yang-Mills axiom plus OS axiom; axioms=PhysProof.constructive_yang_mills_existence_axiom,PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom"
+      note: "PP-0002; qft-gauge-geometry; assumes the Yang-Mills fields axiom and the OS family axiom; axioms=PhysProof.constructive_yang_mills_existence_axiom,PhysProof.os_reconstruction_family_axiom"
     - source: "Mass gap of three-dimensional Yang-Mills theory, as named. No established theorem identified: the cited Magnen, Rivasseau and Seneor (1993) paper constructs…"
       lean: PhysProof.yang_mills_3d_mass_gap_unconditional
       module: PhysProof.Targets.YangMillsMassGap
@@ -619,22 +619,22 @@ alignment:
       lean: PhysProof.grand_unified_proof_su5_unconditional
       module: PhysProof.Targets.GrandUnification
       status: toy_model
-      note: "PP-0011; qft-gauge-geometry; mass gap = YM and OS axioms; clause 4 = hypothesis f; axioms=PhysProof.constructive_yang_mills_existence_axiom,PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom"
+      note: "PP-0011; qft-gauge-geometry; mass gap = YM and OS axioms; clause 4 = hypothesis f; axioms=PhysProof.constructive_yang_mills_existence_axiom,PhysProof.os_reconstruction_family_axiom"
     - source: "Baez and Huerta (2010) Spin(10) unification square and one generation as the anomaly-free 16, together with the Jaffe-Witten mass gap at G = Spin(10)."
       lean: PhysProof.grand_unified_proof_spin10_unconditional
       module: PhysProof.Targets.GrandUnification
       status: toy_model
-      note: "PP-0012; qft-gauge-geometry; mass gap = YM and OS axioms; BH square concrete; axioms=PhysProof.constructive_yang_mills_existence_axiom,PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom"
+      note: "PP-0012; qft-gauge-geometry; mass gap = YM and OS axioms; BH square concrete; axioms=PhysProof.constructive_yang_mills_existence_axiom,PhysProof.os_reconstruction_family_axiom"
     - source: "Jaffe and Witten (2000) existence and mass gap, read as holding at once for SU(3), SU(5) and Spin(10)."
       lean: PhysProof.mass_gap_universality_unconditional
       module: PhysProof.Targets.GrandUnification
       status: toy_model
-      note: "PP-0013; qft-gauge-geometry; YM and OS axioms applied to three groups; axioms=PhysProof.constructive_yang_mills_existence_axiom,PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom"
+      note: "PP-0013; qft-gauge-geometry; YM and OS axioms applied to three groups; axioms=PhysProof.constructive_yang_mills_existence_axiom,PhysProof.os_reconstruction_family_axiom"
     - source: "PhysProof's own Grand Unified Bootstrap synthesis, not a literature theorem: QCD mass gap, GUT anomaly freedom, a gap-detecting program and a Bekenstein…"
       lean: PhysProof.grand_unified_bootstrap_unconditional
       module: PhysProof.Targets.GrandUnification
       status: toy_model
-      note: "PP-0014; qft-gauge-geometry; conj 4 floor witness; conj 1 = YM and OS axioms; toy gap; axioms=PhysProof.constructive_yang_mills_existence_axiom,PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom"
+      note: "PP-0014; qft-gauge-geometry; conj 4 floor witness; conj 1 = YM and OS axioms; toy gap; axioms=PhysProof.constructive_yang_mills_existence_axiom,PhysProof.os_reconstruction_family_axiom"
     - source: "Wheeler (1990), Information, Physics, Quantum: The Search for Links: the It from Bit thesis. A thesis, not a theorem."
       lean: PhysProof.it_from_bit
       module: PhysProof.Foundations.ItFromBit.ItFromBit
@@ -1479,12 +1479,12 @@ alignment:
       lean: PhysProof.OS_massGap_implies_Wightman_massGap_unconditional
       module: PhysProof.Physics.QFT.Axioms.Reconstruction
       status: conditional_on
-      note: "PP-0346; qft-gauge-geometry; = OS reconstruction axiom; one real scalar field; axioms=PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom"
+      note: "PP-0346; qft-gauge-geometry; one-field case of the OS family axiom; axioms=PhysProof.os_reconstruction_family_axiom"
     - source: "Osterwalder and Schrader (1975), Axioms for Euclidean Green's Functions II, with the standard corollary that exponential clustering gives a mass gap."
       lean: PhysProof.os_reconstruction_with_mass_gap_unconditional
       module: PhysProof.Targets.MassGapFromOS
       status: conditional_on
-      note: "PP-0347; qft-gauge-geometry; = OS reconstruction axiom; one real scalar field; axioms=PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom"
+      note: "PP-0347; qft-gauge-geometry; one-field case of the OS family axiom; axioms=PhysProof.os_reconstruction_family_axiom"
     - source: "Continuum limit of lattice Yang-Mills theory as a Wightman theory with a mass gap, as the name suggests. Open; no established theorem identified."
       lean: PhysProof.lattice_to_wightman_unconditional
       module: PhysProof.Targets.MassGapFromLattice

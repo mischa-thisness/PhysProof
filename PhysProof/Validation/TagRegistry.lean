@@ -868,6 +868,11 @@ example (m : ℝ) (hm : 0 < m) :=
     (PhysProof.FreeSchwinger.hierarchy_hasExponentialClustering hm)
     (PhysProof.FreeSchwinger.hierarchy_hasConnectedTwoPoint hm)
 
+example (m : ℝ) (hm : 0 < m) :=
+  have h := PhysProof.FreeSchwinger.freeField_family_meets_reconstruction_hypotheses m hm
+  PhysProof.os_reconstruction_family_axiom Unit PhysProof.OSSchwartz.scalarType
+    (PhysProof.FreeSchwinger.hierarchy m hm).toFamily m hm h.1 h.2.1 h.2.2
+
 def gappedTwoLevelFiniteSpectrum : PhysProof.FiniteSpectrum := [0, 3]
 
 theorem gappedTwoLevelFiniteSpectrum_hasGap :

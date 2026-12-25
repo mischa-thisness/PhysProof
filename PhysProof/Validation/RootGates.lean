@@ -33,7 +33,8 @@ assert_axiom_carriers_confined
   PhysProof.grand_unified_proof_su5_unconditional
 
 assert_axiom_carriers_confined
-  PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom to
+  PhysProof.os_reconstruction_family_axiom to
+  PhysProof.os_reconstruction_family_axiom
   PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom
   PhysProof.OS_massGap_implies_Wightman_massGap_unconditional
   PhysProof.os_reconstruction_with_mass_gap_unconditional
@@ -395,7 +396,7 @@ assert_partial_domain_junk : ∀ (K : Type) [Field K] (u v : K), v ≠ 0 → u /
 assert_partial_domain_junk : ∀ (G : Type) [Group G] (u v : G), u / v = u * v⁻¹
 
 /--
-info: partialDomainJunk: total=3079 noTP=2592 Nat.sub=233 div=1708 inv=365 Real.sqrt=175 Real.log=754
+info: partialDomainJunk: total=3083 noTP=2596 Nat.sub=233 div=1710 inv=366 Real.sqrt=175 Real.log=755
 -/
 #guard_msgs (whitespace := lax) in
 #ratchet_partial_domain_junk "pins/partial_domain_junk.txt"
@@ -1406,8 +1407,14 @@ assert_pure_kernel PhysProof.SchwingerHierarchyControls.zeroHierarchy_not_hasCon
 assert_pure_kernel PhysProof.SchwingerHierarchyControls.meanField_schwingerTie
 assert_pure_kernel PhysProof.SchwingerHierarchyControls.rankOneTheory_not_hermitianCyclic
 assert_pure_kernel PhysProof.FreeScalarTwoPointTube.twoPoint_control
-assert_pure_kernel PhysProof.WilsonContinuum.IsWilsonContinuumLimit.not_hasConnectedTwoPoint
-assert_pure_kernel PhysProof.WilsonContinuum.zeroHierarchy_meets_all_but_connected
+assert_pure_kernel PhysProof.OSSchwartz.FamilyReconstruction.oneField
+assert_pure_kernel PhysProof.OSSchwartz.sign_eq_neg_one_of_neg
+assert_pure_kernel PhysProof.OSSchwartz.not_connectedFourPointAt_of_shifted_gaussian
+assert_pure_kernel PhysProof.WilsonContinuum.windowActionDensity_windowAt
+assert_pure_kernel PhysProof.WilsonContinuum.isAdjointCasimir_su2
+assert_pure_kernel PhysProof.WilsonContinuum.nonempty_latticeSequence_su2
+assert_pure_kernel PhysProof.WilsonContinuum.not_connectedFourPointAt_of_eq_zero
+assert_pure_kernel PhysProof.WilsonContinuum.not_hasAsymptoticFreedomAt_of_scaling
 assert_zero_axioms PhysProof.Foundations.NeuralControl.SimplexEnvelope0.ceilDivNat_mul_ge
 assert_zero_axioms PhysProof.Foundations.NeuralControl.SimplexEnvelope0.le_ceilDivNat_of_mul_le
 assert_zero_axioms PhysProof.Foundations.NeuralControl.SimplexEnvelope0.epsOdeMarginNat_mul_ge
