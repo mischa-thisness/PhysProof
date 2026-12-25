@@ -59,7 +59,6 @@ theorem black_hole_computer_ceilings_positive :
 
 theorem lloyd_coefficient_in_tetrahedron :
     ∃ side ∈ ({canonicalTetrahedron.landauer_side,
-               canonicalTetrahedron.szilard_side,
                canonicalTetrahedron.speed_limit_side,
                canonicalTetrahedron.operational_time_side} : Set _),
       side.year = 1945 ∨ side.year = 1929 ∨ side.year = 2014 := by

@@ -1,6 +1,6 @@
 {
   "note": "Written by physproof-live/scripts/docs_gate.py. Do not edit.",
-  "measured_on_top_of": "e34a484d318cb25db26626f4b0051c7a423b93de",
+  "measured_on_top_of": "6cbde332d2369a8b99ba98d3c9c9c336f7b04568",
   "facts": {
     "project_lean_files": {
       "value": "1842",
@@ -55,7 +55,7 @@
       "command": "git grep -hoE 'PP-[0-9]{4}' -- PhysProof/Validation/TagRegistry.lean PhysProof/Validation/Shards | sort -u | wc -l"
     },
     "refutations": {
-      "value": "96",
+      "value": "95",
       "command": "sed -nE 's/.*refutationRegistry\\.length = ([0-9]+).*/\\1/p' PhysProof/Validation/Omnibus.lean"
     },
     "council_records": {

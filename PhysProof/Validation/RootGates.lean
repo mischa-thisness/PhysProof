@@ -573,7 +573,7 @@ private def evalPriorRegimeAuditExpr (e : Expr) : MetaM (Option Name) := do
       return none
   | _ => return none
 
-private def validationUnauditedPriorCeiling : Nat := 232
+private def validationUnauditedPriorCeiling : Nat := 226
 
 private def bandUnauditedPriorCeiling : Nat := 50
 

@@ -28,8 +28,8 @@ def eht_sgr_a_2022_ring_diameter_uas : Measurement where
   uncertainty_nonneg := by norm_num
   dimension := Dimension.dimensionless
 
-def kerr_shadow_radius_coefficient : Measurement where
-  experimentName := "Kerr shadow coefficient √27 ≈ 5.196 (Schwarzschild)"
+def kerr_shadow_radius_coefficient : TheoryValue where
+  quantityName := "Kerr shadow coefficient √27 ≈ 5.196 (Schwarzschild)"
   source := "Bardeen 1973 Black Holes (Les Houches); Synge MNRAS 131, 463 (1966)"
   doi := "10.1093/mnras/131.3.463"
   year := 1966
@@ -71,8 +71,6 @@ theorem eht_measurements_positive :
 
 inductive EHTM872019Test : Type
 inductive EHTSgrA2022Test : Type
-inductive KerrShadowCoefficientTest : Type
-
 noncomputable instance : TestablePrediction EHTM872019Test where
   theoreticalBound := Set.Icc 30 55
   measurement := eht_m87_2019_ring_diameter_uas
@@ -80,10 +78,6 @@ noncomputable instance : TestablePrediction EHTM872019Test where
 noncomputable instance : TestablePrediction EHTSgrA2022Test where
   theoreticalBound := Set.Icc 40 60
   measurement := eht_sgr_a_2022_ring_diameter_uas
-
-noncomputable instance : TestablePrediction KerrShadowCoefficientTest where
-  theoreticalBound := Set.Icc (518/100) (521/100)
-  measurement := kerr_shadow_radius_coefficient
 
 theorem ehtM872019Test_consistent :
     TestablePrediction.isConsistent (alpha := EHTM872019Test) := by
@@ -97,11 +91,9 @@ theorem ehtSgrA2022Test_consistent :
   rw [Measurement.consistentWith_Icc_iff]
   refine ⟨?_, ?_⟩ <;> simp [eht_sgr_a_2022_ring_diameter_uas] <;> norm_num
 
-theorem kerrShadowCoefficientTest_consistent :
-    TestablePrediction.isConsistent (alpha := KerrShadowCoefficientTest) := by
-  change kerr_shadow_radius_coefficient.consistentWith
-         (Set.Icc (518/100) (521/100))
-  rw [Measurement.consistentWith_Icc_iff]
+theorem kerr_shadow_radius_coefficient_band :
+    kerr_shadow_radius_coefficient.interval ⊆ Set.Icc (518 / 100 : ℝ) (521 / 100) := by
+  rw [TheoryValue.interval_subset_Icc_iff]
   refine ⟨?_, ?_⟩ <;> simp [kerr_shadow_radius_coefficient] <;> norm_num
 
 theorem kerr_shadow_coefficient_in_sqrt27_band :
@@ -113,8 +105,8 @@ theorem kerr_shadow_coefficient_in_sqrt27_band :
 
 theorem kerr_shadow_coefficient_matches_derived :
     Real.sqrt 27 ∈ Set.Icc (518 / 100 : ℝ) (521 / 100) ∧
-      TestablePrediction.isConsistent (alpha := KerrShadowCoefficientTest) :=
-  ⟨kerr_shadow_coefficient_in_sqrt27_band, kerrShadowCoefficientTest_consistent⟩
+      kerr_shadow_radius_coefficient.interval ⊆ Set.Icc (518 / 100 : ℝ) (521 / 100) :=
+  ⟨kerr_shadow_coefficient_in_sqrt27_band, kerr_shadow_radius_coefficient_band⟩
 
 theorem kerr_shadow_coefficient_in_measured_sigma_band :
     Real.sqrt 27 ∈ Set.Icc (5191 / 1000 : ℝ) (5201 / 1000) := by
@@ -227,16 +219,16 @@ theorem bh_shadow_m87_thetag_band_matches_derived :
 theorem bh_shadow_sgra_thetag_co_lock_matches_derived :
     Real.sqrt 27 ∈ kerr_shadow_radius_coefficient.interval ∧
     2 * Real.sqrt 27 * (sgra_theta_g : ℝ) ∈ eht_sgr_a_2022_ring_diameter_uas.interval ∧
-    TestablePrediction.isConsistent (alpha := KerrShadowCoefficientTest) ∧
+    kerr_shadow_radius_coefficient.interval ⊆ Set.Icc (518 / 100 : ℝ) (521 / 100) ∧
     TestablePrediction.isConsistent (alpha := EHTSgrA2022Test) ∧
     sgra_shadow_diameter.value = eht_sgr_a_2022_ring_diameter_uas.value ∧
     sgra_shadow_diameter.uncertainty = eht_sgr_a_2022_ring_diameter_uas.uncertainty := by
   have hkerr := kerr_shadow_coefficient_in_measured_sigma_band
   have hsgra := sgra_kerr_diameter_matches_derived.2
   rw [Set.mem_Icc] at hkerr hsgra
-  refine ⟨?_, ?_, kerrShadowCoefficientTest_consistent,
+  refine ⟨?_, ?_, kerr_shadow_radius_coefficient_band,
     ehtSgrA2022Test_consistent, eht_shadow_shared_literal_co_lock.2.2⟩
-  · simp only [Measurement.interval, kerr_shadow_radius_coefficient, Set.mem_Icc]
+  · simp only [TheoryValue.interval, kerr_shadow_radius_coefficient, Set.mem_Icc]
     push_cast
     constructor <;> linarith [hkerr.1, hkerr.2]
   · simp only [Measurement.interval, eht_sgr_a_2022_ring_diameter_uas,
@@ -263,13 +255,13 @@ theorem bhshad_w7_bardeen_impact_and_m87_scale_matches_derived :
     (∀ θ : ℝ, bhshad_w7_kerrRingPrediction θ = bh_val_kerrShadowDiameter θ) ∧
     |bhshad_w7_bardeenCriticalImpact - (kerr_shadow_radius_coefficient.value : ℝ)| ≤ 1 / 1000 ∧
     bhshad_w7_shadowDiameterCoeff ∉
-      TestablePrediction.theoreticalBound (alpha := KerrShadowCoefficientTest) ∧
+      Set.Icc (518 / 100 : ℝ) (521 / 100) ∧
     bhshad_w7_shadowDiameterCoeff ∈ Set.Icc (1038 / 100 : ℝ) (1040 / 100) ∧
     ((eht_m87_2019_ring_diameter_uas.value : ℝ) +
        (eht_m87_2019_ring_diameter_uas.uncertainty : ℝ)) ≤
       9 * ((kerr_shadow_radius_coefficient.value : ℝ) -
            (kerr_shadow_radius_coefficient.uncertainty : ℝ)) ∧
-    TestablePrediction.isConsistent (alpha := KerrShadowCoefficientTest) ∧
+    kerr_shadow_radius_coefficient.interval ⊆ Set.Icc (518 / 100 : ℝ) (521 / 100) ∧
     TestablePrediction.isConsistent (alpha := EHTM872019Test) := by
   have hlo : (5196 / 1000 : ℝ) ≤ Real.sqrt 27 := Real.le_sqrt_of_sq_le (by norm_num)
   have hhi : Real.sqrt 27 < 5197 / 1000 := by
@@ -279,7 +271,7 @@ theorem bhshad_w7_bardeen_impact_and_m87_scale_matches_derived :
     kerr_diameter_coefficient_not_in_radius_band.1,
     kerr_diameter_coefficient_not_in_radius_band.2,
     m87_kerr_implied_ratio_long_chain,
-    kerrShadowCoefficientTest_consistent,
+    kerr_shadow_radius_coefficient_band,
     ehtM872019Test_consistent⟩
   · intro θ
     rfl
@@ -357,13 +349,13 @@ theorem bhshad_w12_fractional_deviation_and_unlensed_horizon_exclusion_matches_d
       (eht_sgr_a_2022_ring_diameter_uas.value : ℝ) (sgra_theta_g : ℝ)| ≤ 3 / 100 ∧
     TestablePrediction.isConsistent (alpha := EHTM872019Test) ∧
     TestablePrediction.isConsistent (alpha := EHTSgrA2022Test) ∧
-    TestablePrediction.isConsistent (alpha := KerrShadowCoefficientTest) := by
+    kerr_shadow_radius_coefficient.interval ⊆ Set.Icc (518 / 100 : ℝ) (521 / 100) := by
   have h1 : (519 / 100 : ℝ) ≤ Real.sqrt 27 := Real.le_sqrt_of_sq_le (by norm_num)
   have h2 : Real.sqrt 27 < 520 / 100 := by
     rw [Real.sqrt_lt' (by norm_num)]
     norm_num
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_,
-    ehtM872019Test_consistent, ehtSgrA2022Test_consistent, kerrShadowCoefficientTest_consistent⟩
+    ehtM872019Test_consistent, ehtSgrA2022Test_consistent, kerr_shadow_radius_coefficient_band⟩
   · unfold bhshad_w12_unlensedHorizonDiameter
     simp [m87_theta_g]; norm_num
   · unfold bhshad_w12_unlensedHorizonDiameter
@@ -455,12 +447,12 @@ theorem bhshad_w16_inferred_bardeen_coeff_and_eht_intervals_matches_derived :
     (∀ d ∈ eht_sgr_a_2022_ring_diameter_uas.interval,
       bhshad_w16_inferredBardeenCoeff d (sgra_theta_g : ℝ) ∈
         Set.Icc (198 / 41 : ℝ) (2164 / 410)) ∧
-    TestablePrediction.isConsistent (alpha := KerrShadowCoefficientTest) ∧
+    kerr_shadow_radius_coefficient.interval ⊆ Set.Icc (518 / 100 : ℝ) (521 / 100) ∧
     TestablePrediction.isConsistent (alpha := EHTM872019Test) ∧
     TestablePrediction.isConsistent (alpha := EHTSgrA2022Test) := by
   have hsqrt27_ne : Real.sqrt 27 ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr (by norm_num))
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_,
-    kerrShadowCoefficientTest_consistent, ehtM872019Test_consistent, ehtSgrA2022Test_consistent⟩
+    kerr_shadow_radius_coefficient_band, ehtM872019Test_consistent, ehtSgrA2022Test_consistent⟩
   · intro theta_g hne
     unfold bhshad_w16_inferredBardeenCoeff bhshad_w7_kerrRingPrediction
       bhshad_w7_shadowDiameterCoeff
@@ -478,7 +470,7 @@ theorem bhshad_w16_inferred_bardeen_coeff_and_eht_intervals_matches_derived :
   · unfold bhshad_w16_inferredBardeenCoeff
     simp [eht_sgr_a_2022_ring_diameter_uas, sgra_theta_g]; norm_num
   · unfold bhshad_w16_inferredBardeenCoeff
-    simp only [Measurement.interval, eht_sgr_a_2022_ring_diameter_uas,
+    simp only [Measurement.interval, TheoryValue.interval, eht_sgr_a_2022_ring_diameter_uas,
       kerr_shadow_radius_coefficient, sgra_theta_g, Set.mem_Icc]
     push_cast; norm_num
   · intro d hd
@@ -562,14 +554,14 @@ theorem bhshad_w20_extremal_kerr_spin_corridor_and_bardeen_ratio_matches_derived
     bhshad_w7_bardeenCriticalImpact ∈ Set.Icc (195 / 38 : ℝ) (225 / 38) ∧
     TestablePrediction.isConsistent (alpha := EHTM872019Test) ∧
     TestablePrediction.isConsistent (alpha := EHTSgrA2022Test) ∧
-    TestablePrediction.isConsistent (alpha := KerrShadowCoefficientTest) := by
+    kerr_shadow_radius_coefficient.interval ⊆ Set.Icc (518 / 100 : ℝ) (521 / 100) := by
   have h1 : (5196 / 1000 : ℝ) ≤ Real.sqrt 27 := Real.le_sqrt_of_sq_le (by norm_num)
   have h2 : Real.sqrt 27 < 5197 / 1000 := by
     rw [Real.sqrt_lt' (by norm_num)]
     norm_num
   have hsq27 : Real.sqrt 27 ^ 2 = 27 := Real.sq_sqrt (by norm_num)
   refine ⟨?_, ?_, ?_, ?_, ?_,
-    ehtM872019Test_consistent, ehtSgrA2022Test_consistent, kerrShadowCoefficientTest_consistent⟩
+    ehtM872019Test_consistent, ehtSgrA2022Test_consistent, kerr_shadow_radius_coefficient_band⟩
   · intro d_obs theta_g hne
     unfold bhshad_w20_squaredBardeenCoeff
     rw [bhshad_w16_inferred_bardeen_coeff_and_eht_intervals_matches_derived.1 theta_g hne]
@@ -683,7 +675,7 @@ theorem bhshad_w24_sgra_bardeen_interval_and_kerr_spin_width_matches_derived :
       bhshad_w16_inferredBardeenCoeff d (sgra_theta_g : ℝ) ∈
         Set.Icc (198 / 41 : ℝ) (2164 / 410)) ∧
     bhshad_w7_bardeenCriticalImpact ∈ Set.Icc (198 / 41 : ℝ) (2164 / 410) ∧
-    TestablePrediction.isConsistent (alpha := KerrShadowCoefficientTest) := by
+    kerr_shadow_radius_coefficient.interval ⊆ Set.Icc (518 / 100 : ℝ) (521 / 100) := by
   have h1 : (5196 / 1000 : ℝ) ≤ Real.sqrt 27 := Real.le_sqrt_of_sq_le (by norm_num)
   have h2 : Real.sqrt 27 < 5197 / 1000 := by
     rw [Real.sqrt_lt' (by norm_num)]
@@ -696,7 +688,7 @@ theorem bhshad_w24_sgra_bardeen_interval_and_kerr_spin_width_matches_derived :
     ring
   refine ⟨hform, ?_, ?_,
     bhshad_w16_inferred_bardeen_coeff_and_eht_intervals_matches_derived.2.2.2.2.2.2.1,
-    ?_, kerrShadowCoefficientTest_consistent⟩
+    ?_, kerr_shadow_radius_coefficient_band⟩
   · rw [hform (m87_theta_g : ℝ), Set.mem_Icc]
     simp only [m87_theta_g]; push_cast
     constructor <;> linarith [h1, h2]
@@ -778,8 +770,8 @@ theorem bhshad_w28_extremal_kerr_diameter_decomposition_and_coeff_relative_uncer
     bhshad_w28_extremalKerrShadowDiameter (sgra_theta_g : ℝ) = 246 / 5 ∧
     (kerr_shadow_radius_coefficient.uncertainty : ℝ) /
       (kerr_shadow_radius_coefficient.value : ℝ) = 5 / 5196 ∧
-    TestablePrediction.isConsistent (alpha := KerrShadowCoefficientTest) := by
-  refine ⟨?_, ?_, ?_, ?_, kerrShadowCoefficientTest_consistent⟩
+    kerr_shadow_radius_coefficient.interval ⊆ Set.Icc (518 / 100 : ℝ) (521 / 100) := by
+  refine ⟨?_, ?_, ?_, ?_, kerr_shadow_radius_coefficient_band⟩
   · intro theta_g
     unfold bhshad_w28_extremalKerrShadowDiameter bhshad_w24_kerrSpinDiameterWidth
       bhshad_w12_unlensedHorizonDiameter
@@ -827,8 +819,8 @@ theorem bhshad_w32_bardeen_mean_matches_derived :
       (eht_m87_2019_ring_diameter_uas.value : ℝ) = 1 / 14 ∧
     (eht_sgr_a_2022_ring_diameter_uas.uncertainty : ℝ) /
       (eht_sgr_a_2022_ring_diameter_uas.value : ℝ) = 23 / 518 ∧
-    TestablePrediction.isConsistent (alpha := KerrShadowCoefficientTest) := by
-  refine ⟨?_, ?_, ?_, ?_, kerrShadowCoefficientTest_consistent⟩
+    kerr_shadow_radius_coefficient.interval ⊆ Set.Icc (518 / 100 : ℝ) (521 / 100) := by
+  refine ⟨?_, ?_, ?_, ?_, kerr_shadow_radius_coefficient_band⟩
   · unfold bhshad_w16_inferredBardeenCoeff
     simp [eht_m87_2019_ring_diameter_uas, m87_theta_g,
       eht_sgr_a_2022_ring_diameter_uas, sgra_theta_g]

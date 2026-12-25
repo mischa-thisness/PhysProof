@@ -201,13 +201,13 @@ theorem werner_symmetric_subspace_dimension_and_universal_step_matches_derived :
         (k : ℚ) / (3 * N * (N + k)) ∧
       phaseCovariantFidelityOdd N - phaseCovariantFidelityOdd (N + k) =
         (k : ℚ) / (4 * N * (N + k))) ∧
-    TestablePrediction.isConsistent (alpha := BuzekHilleryCeilingTest) ∧
+    buzek_hillery_universal_1to2_ceiling.interval ⊆ Set.Icc (83 / 100 : ℝ) (84 / 100) ∧
     TestablePrediction.isConsistent (alpha := CumminsNMRCloningTest) := by
   refine ⟨by rw [Quantum.CloningOptimality.symProj_trace]; unfold qubitSymmetricSubspaceDim; norm_num,
     Quantum.CloningOptimality.antiProj_trace,
     fun N hN => ?_,
     fun N k hN => ?_,
-    buzekHilleryCeilingTest_consistent,
+    buzek_hillery_universal_1to2_ceiling_band,
     cumminsNMRCloningTest_consistent⟩
   · have hNq : (N : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hN
     unfold wernerUniversalFidelity qubitSymmetricSubspaceDim
@@ -245,7 +245,7 @@ def UniversalCloningCertificate : Prop :=
         (k : ℚ) / (3 * N * (N + k)) ∧
       phaseCovariantFidelityOdd N - phaseCovariantFidelityOdd (N + k) =
         (k : ℚ) / (4 * N * (N + k))) ∧
-    TestablePrediction.isConsistent (alpha := BuzekHilleryCeilingTest) ∧
+    buzek_hillery_universal_1to2_ceiling.interval ⊆ Set.Icc (83 / 100 : ℝ) (84 / 100) ∧
     TestablePrediction.isConsistent (alpha := CumminsNMRCloningTest))
 
 theorem universal_cloning_certificate : UniversalCloningCertificate :=
@@ -469,7 +469,7 @@ theorem schwarzschild_geodesic_photon_sphere_extremum_matches_derived :
         (α / β) * Physics.Gravity.PhotonSphere.shadowAngularDiameter M D) ∧
     TestablePrediction.isConsistent (alpha := EHTM872019Test) ∧
     TestablePrediction.isConsistent (alpha := EHTSgrA2022Test) ∧
-    TestablePrediction.isConsistent (alpha := KerrShadowCoefficientTest) := by
+    kerr_shadow_radius_coefficient.interval ⊆ Set.Icc (518 / 100 : ℝ) (521 / 100) := by
   refine ⟨fun M r hr =>
       ⟨Physics.Gravity.PhotonSphere.hasDerivAt_schwarzschildNullPotential M r hr,
        Physics.Gravity.PhotonSphere.schwarzschildNullPotentialDeriv_eq_zero_iff M r hr⟩,
@@ -483,14 +483,14 @@ theorem schwarzschild_geodesic_photon_sphere_extremum_matches_derived :
       (Physics.Gravity.PhotonSphere.shadowAngularDiameter_universal_scaling M D α β hβ).1,
     ehtM872019Test_consistent,
     ehtSgrA2022Test_consistent,
-    kerrShadowCoefficientTest_consistent⟩
+    kerr_shadow_radius_coefficient_band⟩
   have h1 : Physics.Gravity.PhotonSphere.criticalImpactParameter 1 = Real.sqrt 27 := by
     unfold Physics.Gravity.PhotonSphere.criticalImpactParameter
     ring
   rw [h1]
   have hband := kerr_shadow_coefficient_in_measured_sigma_band
   rw [Set.mem_Icc] at hband
-  unfold Measurement.interval kerr_shadow_radius_coefficient
+  unfold TheoryValue.interval kerr_shadow_radius_coefficient
   rw [Set.mem_Icc]
   push_cast
   constructor <;> linarith [hband.1, hband.2]
@@ -517,7 +517,7 @@ def PhotonSphereShadowCertificate : Prop :=
       (α / β) * Physics.Gravity.PhotonSphere.shadowAngularDiameter M D) ∧
   TestablePrediction.isConsistent (alpha := EHTM872019Test) ∧
   TestablePrediction.isConsistent (alpha := EHTSgrA2022Test) ∧
-  TestablePrediction.isConsistent (alpha := KerrShadowCoefficientTest)
+  kerr_shadow_radius_coefficient.interval ⊆ Set.Icc (518 / 100 : ℝ) (521 / 100)
 
 theorem photon_sphere_shadow_certificate : PhotonSphereShadowCertificate :=
   schwarzschild_geodesic_photon_sphere_extremum_matches_derived

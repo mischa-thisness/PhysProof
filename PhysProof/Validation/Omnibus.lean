@@ -122,7 +122,7 @@ import Lean.Elab.Command
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Validation Omnibus — Aggregates all 252 predictions, raw discharges, and the pi Lab pillar. -/
+/-! Validation Omnibus — Aggregates all 246 predictions, raw discharges, and the pi Lab pillar. -/
 
 set_option linter.style.longLine false
 
@@ -188,7 +188,6 @@ noncomputable def validationChunk0 : List ValidatedPrediction :=
     { Experiment := BBNHelium4Test, consistent := bbnHelium4Test_consistent },
     { Experiment := EHTM872019Test, consistent := ehtM872019Test_consistent },
     { Experiment := EHTSgrA2022Test, consistent := ehtSgrA2022Test_consistent },
-    { Experiment := KerrShadowCoefficientTest, consistent := kerrShadowCoefficientTest_consistent },
     { Experiment := M87ShadowTest, consistent := m87ShadowTest_consistent },
     { Experiment := SgrAShadowTest, consistent := sgrAShadowTest_consistent }
   ]
@@ -239,7 +238,6 @@ noncomputable def validationChunk2 : List ValidatedPrediction :=
   [
     { Experiment := ToyabeInfoEngineTest, consistent := toyabeInfoEngineTest_consistent },
     { Experiment := KoskiSETDemonTest, consistent := koskiSETDemonTest_consistent },
-    { Experiment := SzilardCeilingTest, consistent := szilardCeilingTest_consistent },
     { Experiment := ShannonHartleyV92Test, consistent := shannonHartleyV92Test_consistent },
     { Experiment := HolevoQubitTest, consistent := holevoQubitTest_consistent },
     { Experiment := MiciusQKDTest, consistent := miciusQKDTest_consistent },
@@ -336,7 +334,6 @@ noncomputable def validationChunk4 : List ValidatedPrediction :=
     { Experiment := UpsilonMassTest, consistent := upsilonMassTest_consistent },
     { Experiment := NeutronLifetimeTest, consistent := neutronLifetimeTest_consistent },
     { Experiment := MuonLifetimeTest, consistent := muonLifetimeTest_consistent },
-    { Experiment := BuzekHilleryCeilingTest, consistent := buzekHilleryCeilingTest_consistent },
     { Experiment := LamasLinaresCloningTest, consistent := lamasLinaresCloningTest_consistent },
     { Experiment := CumminsNMRCloningTest, consistent := cumminsNMRCloningTest_consistent },
     { Experiment := SciarrinoPhaseCovariantTest, consistent := sciarrinoPhaseCovariantTest_consistent },
@@ -398,8 +395,6 @@ noncomputable def validationChunk5 : List ValidatedPrediction :=
     { Experiment := SorkinKautenTest, consistent := sorkinKautenTest_consistent },
     { Experiment := SorkinSinhaTest, consistent := sorkinSinhaTest_consistent },
     { Experiment := Barreiro2008SDCTest, consistent := barreiro2008SDCTest_consistent },
-    { Experiment := SDCLinearOpticsBoundTest, consistent := sdcLinearOpticsBoundTest_consistent },
-    { Experiment := SDCQuantumMaxTest, consistent := sdcQuantumMaxTest_consistent },
     { Experiment := Williams2017CapacityTest, consistent := williams2017CapacityTest_consistent },
     { Experiment := TeleportationTest, consistent := teleportationTest_consistent },
     { Experiment := SycamoreXebTest, consistent := sycamoreXebTest_consistent }
@@ -422,7 +417,6 @@ noncomputable def validationChunk6 : List ValidatedPrediction :=
     { Experiment := CosmicHorizonBoussoBoundTest, consistent := cosmicHorizonBoussoBoundTest_consistent },
     { Experiment := SmbhEntropyDominanceTest, consistent := smbhEntropyDominanceTest_consistent },
     { Experiment := SchwarzschildBoussoSaturationTest, consistent := schwarzschildBoussoSaturationTest_consistent },
-    { Experiment := Duda2013RansOverheadTest, consistent := duda2013RansOverheadTest_consistent },
     { Experiment := QDPhotonicPointerCoherenceATest, consistent := qdPhotonicPointerCoherenceATest_consistent },
     { Experiment := QDPhotonicPointerCoherenceBTest, consistent := qdPhotonicPointerCoherenceBTest_consistent },
     { Experiment := VIP2PauliExclusionTest, consistent := vip2PauliExclusionTest_consistent },
@@ -531,7 +525,6 @@ noncomputable def refutationRegistry : List RefutedBound :=
     { datum := williams2017_sdc_capacity, rivalBand := (Set.Iic (Real.logb 2 3)), refuted := williams2017_refutes_three_state_band },
     { datum := biosphere_neuronal_rate_measurement, rivalBand := (Set.Ici ((69 : ℝ) * 10 ^ 44)), refuted := biosphere_below_sun_compute_ceiling_falsified },
     { datum := lloyd_2000_ultimate_ceiling_ops_per_second, rivalBand := (Set.Ici ((55 : ℝ) * 10 ^ 49)), refuted := above_lloyd_ceiling_falsified },
-    { datum := duda_2013_rans_overhead, rivalBand := (Set.Iio (0 : ℝ)), refuted := duda_2013_sub_entropy_falsified },
     { datum := vip2_2022_pauli_exclusion_bound, rivalBand := (Set.Ici ((1 : ℝ) / 10 ^ 40)), refuted := vip2_2022_falsifies_order_1e40_pep_violation },
     { datum := AlphaFourWayBridge.muonium_lamb_shift_ohayon2022, rivalBand := (Set.Icc (10578 / 10 : ℝ) (10579 / 10)), refuted := AlphaFourWayBridge.muonium_lamb_inconsistent_with_hydrogen_band },
     { datum := gw250114_tau_220, rivalBand := (Set.Icc (0 : ℝ) (2713 / 1000000)), refuted := KerrRingdownShadowBridge.gw250114_tau_refutes_schwarzschild_band },
@@ -619,11 +612,11 @@ noncomputable def bandRegistry : List BandClaim :=
     { datum := stacksFidelity_frontier_overstated_either, band := (Set.Icc 2 12), holds := stacksFidelity_either_in_band }
   ]
 
-theorem validationRegistry_length : validationRegistry.length = 252 := by
+theorem validationRegistry_length : validationRegistry.length = 246 := by
   simp only [validationRegistry, validationChunk0, validationChunk1, validationChunk2, validationChunk3, validationChunk4, validationChunk5, validationChunk6, List.length_append, List.length_cons,
     List.length_nil]
 
-theorem refutationRegistry_length : refutationRegistry.length = 96 := by
+theorem refutationRegistry_length : refutationRegistry.length = 95 := by
   simp only [refutationRegistry, List.length_cons, List.length_nil]
 
 theorem bandRegistry_length : bandRegistry.length = 59 := by
@@ -670,7 +663,6 @@ private theorem validation_omnibus_step2 {R : Prop} (hR : R) :
     TestablePrediction.isConsistent (alpha := BBNHelium4Test) ∧
     TestablePrediction.isConsistent (alpha := EHTM872019Test) ∧
     TestablePrediction.isConsistent (alpha := EHTSgrA2022Test) ∧
-    TestablePrediction.isConsistent (alpha := KerrShadowCoefficientTest) ∧
     TestablePrediction.isConsistent (alpha := M87ShadowTest) ∧
     TestablePrediction.isConsistent (alpha := SgrAShadowTest) ∧
     TestablePrediction.isConsistent (alpha := M87MassTest) ∧
@@ -682,7 +674,7 @@ private theorem validation_omnibus_step2 {R : Prop} (hR : R) :
     TestablePrediction.isConsistent (alpha := NANOGravGWBTest) ∧
     TestablePrediction.isConsistent (alpha := GW170817ChirpMassTest) ∧
     R :=
-  ⟨bbnDeuteriumTest_consistent, bbnDeuteriumPredictedTest_consistent, bbnHelium4Test_consistent, ehtM872019Test_consistent, ehtSgrA2022Test_consistent, kerrShadowCoefficientTest_consistent, m87ShadowTest_consistent, sgrAShadowTest_consistent, m87MassTest_consistent_with_estimate_bracket, cmbTemperatureTest_consistent, hubblePlanckTest_consistent, darkEnergyTest_consistent, hubbleShoesTest_consistent, mercuryPerihelionTest_consistent, nanoGravGWBTest_consistent, gw170817ChirpMassTest_consistent, hR⟩
+  ⟨bbnDeuteriumTest_consistent, bbnDeuteriumPredictedTest_consistent, bbnHelium4Test_consistent, ehtM872019Test_consistent, ehtSgrA2022Test_consistent, m87ShadowTest_consistent, sgrAShadowTest_consistent, m87MassTest_consistent_with_estimate_bracket, cmbTemperatureTest_consistent, hubblePlanckTest_consistent, darkEnergyTest_consistent, hubbleShoesTest_consistent, mercuryPerihelionTest_consistent, nanoGravGWBTest_consistent, gw170817ChirpMassTest_consistent, hR⟩
 
 private theorem validation_omnibus_step3 {R : Prop} (hR : R) :
     TestablePrediction.isConsistent (alpha := DeSitterEntropyTest) ∧
@@ -725,7 +717,6 @@ private theorem validation_omnibus_step4 {R : Prop} (hR : R) :
 private theorem validation_omnibus_step5 {R : Prop} (hR : R) :
     TestablePrediction.isConsistent (alpha := ToyabeInfoEngineTest) ∧
     TestablePrediction.isConsistent (alpha := KoskiSETDemonTest) ∧
-    TestablePrediction.isConsistent (alpha := SzilardCeilingTest) ∧
     TestablePrediction.isConsistent (alpha := ShannonHartleyV92Test) ∧
     TestablePrediction.isConsistent (alpha := HolevoQubitTest) ∧
     TestablePrediction.isConsistent (alpha := MiciusQKDTest) ∧
@@ -740,7 +731,7 @@ private theorem validation_omnibus_step5 {R : Prop} (hR : R) :
     TestablePrediction.isConsistent (alpha := PageWoottersQMCeilingTest) ∧
     TestablePrediction.isConsistent (alpha := AsymptoticFreedomTest) ∧
     R :=
-  ⟨toyabeInfoEngineTest_consistent, koskiSETDemonTest_consistent, szilardCeilingTest_consistent, shannonHartleyV92Test_consistent, holevoQubitTest_consistent, miciusQKDTest_consistent, landauerHong2016Test_consistent, landauerJun2014AsymptoticTest_consistent, landauerGaudenzi2018Test_consistent, landauerTest_consistent, landauerBerutTest_consistent, aphasic_induction_consistent, moreva2014ExternalVisibilityTest_consistent, moreva2014InternalStationarityTest_consistent, pageWoottersQMCeilingTest_consistent, asymptoticFreedomTest_consistent, hR⟩
+  ⟨toyabeInfoEngineTest_consistent, koskiSETDemonTest_consistent, shannonHartleyV92Test_consistent, holevoQubitTest_consistent, miciusQKDTest_consistent, landauerHong2016Test_consistent, landauerJun2014AsymptoticTest_consistent, landauerGaudenzi2018Test_consistent, landauerTest_consistent, landauerBerutTest_consistent, aphasic_induction_consistent, moreva2014ExternalVisibilityTest_consistent, moreva2014InternalStationarityTest_consistent, pageWoottersQMCeilingTest_consistent, asymptoticFreedomTest_consistent, hR⟩
 
 private theorem validation_omnibus_step6 {R : Prop} (hR : R) :
     TestablePrediction.isConsistent (alpha := AlphaSTauTest) ∧
@@ -834,12 +825,11 @@ private theorem validation_omnibus_step10 {R : Prop} (hR : R) :
     TestablePrediction.isConsistent (alpha := UpsilonMassTest) ∧
     TestablePrediction.isConsistent (alpha := NeutronLifetimeTest) ∧
     TestablePrediction.isConsistent (alpha := MuonLifetimeTest) ∧
-    TestablePrediction.isConsistent (alpha := BuzekHilleryCeilingTest) ∧
     TestablePrediction.isConsistent (alpha := LamasLinaresCloningTest) ∧
     TestablePrediction.isConsistent (alpha := CumminsNMRCloningTest) ∧
     TestablePrediction.isConsistent (alpha := SciarrinoPhaseCovariantTest) ∧
     R :=
-  ⟨electronMassTest_consistent, muonMassTest_consistent, tauMassTest_consistent, protonMassTest_consistent, neutronMassTest_consistent, pionChargedMassTest_consistent, pionNeutralMassTest_consistent, kaonMassTest_consistent, jpsiMassTest_consistent, upsilonMassTest_consistent, neutronLifetimeTest_consistent, muonLifetimeTest_consistent, buzekHilleryCeilingTest_consistent, lamasLinaresCloningTest_consistent, cumminsNMRCloningTest_consistent, sciarrinoPhaseCovariantTest_consistent, hR⟩
+  ⟨electronMassTest_consistent, muonMassTest_consistent, tauMassTest_consistent, protonMassTest_consistent, neutronMassTest_consistent, pionChargedMassTest_consistent, pionNeutralMassTest_consistent, kaonMassTest_consistent, jpsiMassTest_consistent, upsilonMassTest_consistent, neutronLifetimeTest_consistent, muonLifetimeTest_consistent, lamasLinaresCloningTest_consistent, cumminsNMRCloningTest_consistent, sciarrinoPhaseCovariantTest_consistent, hR⟩
 
 private theorem validation_omnibus_step11 {R : Prop} (hR : R) :
     TestablePrediction.isConsistent (alpha := SgrABekensteinTest) ∧
@@ -908,13 +898,11 @@ private theorem validation_omnibus_step14 {R : Prop} (hR : R) :
     TestablePrediction.isConsistent (alpha := SorkinKautenTest) ∧
     TestablePrediction.isConsistent (alpha := SorkinSinhaTest) ∧
     TestablePrediction.isConsistent (alpha := Barreiro2008SDCTest) ∧
-    TestablePrediction.isConsistent (alpha := SDCLinearOpticsBoundTest) ∧
-    TestablePrediction.isConsistent (alpha := SDCQuantumMaxTest) ∧
     TestablePrediction.isConsistent (alpha := Williams2017CapacityTest) ∧
     TestablePrediction.isConsistent (alpha := TeleportationTest) ∧
     TestablePrediction.isConsistent (alpha := SycamoreXebTest) ∧
     R :=
-  ⟨merminGHZTest_consistent, merminGHZQMIdealTest_consistent, merminGHZLHVCeilingTest_consistent, groverThreeQubitTest_consistent, heisenbergScalingTest_consistent, magicStateFidelityTest_consistent, qdPhotonicObjectivityTestA_consistent, qdPhotonicObjectivityTestB_consistent, sorkinKautenTest_consistent, sorkinSinhaTest_consistent, barreiro2008SDCTest_consistent, sdcLinearOpticsBoundTest_consistent, sdcQuantumMaxTest_consistent, williams2017CapacityTest_consistent, teleportationTest_consistent, sycamoreXebTest_consistent, hR⟩
+  ⟨merminGHZTest_consistent, merminGHZQMIdealTest_consistent, merminGHZLHVCeilingTest_consistent, groverThreeQubitTest_consistent, heisenbergScalingTest_consistent, magicStateFidelityTest_consistent, qdPhotonicObjectivityTestA_consistent, qdPhotonicObjectivityTestB_consistent, sorkinKautenTest_consistent, sorkinSinhaTest_consistent, barreiro2008SDCTest_consistent, williams2017CapacityTest_consistent, teleportationTest_consistent, sycamoreXebTest_consistent, hR⟩
 
 private theorem validation_omnibus_step15 {R : Prop} (hR : R) :
     TestablePrediction.isConsistent (alpha := Sat3FirstMomentN60Test) ∧
@@ -936,7 +924,6 @@ private theorem validation_omnibus_step15 {R : Prop} (hR : R) :
 private theorem validation_omnibus_step16 :
     TestablePrediction.isConsistent (alpha := SmbhEntropyDominanceTest) ∧
     TestablePrediction.isConsistent (alpha := SchwarzschildBoussoSaturationTest) ∧
-    TestablePrediction.isConsistent (alpha := Duda2013RansOverheadTest) ∧
     TestablePrediction.isConsistent (alpha := QDPhotonicPointerCoherenceATest) ∧
     TestablePrediction.isConsistent (alpha := QDPhotonicPointerCoherenceBTest) ∧
     TestablePrediction.isConsistent (alpha := VIP2PauliExclusionTest) ∧
@@ -947,7 +934,7 @@ private theorem validation_omnibus_step16 :
     TestablePrediction.isConsistent (alpha := Kirchmair2009PMSingletTest) ∧
     TestablePrediction.isConsistent (alpha := Kirchmair2009PMMin10Test) :=
   ⟨smbhEntropyDominanceTest_consistent, schwarzschildBoussoSaturationTest_consistent,
-   duda2013RansOverheadTest_consistent, qdPhotonicPointerCoherenceATest_consistent,
+   qdPhotonicPointerCoherenceATest_consistent,
    qdPhotonicPointerCoherenceBTest_consistent, vip2PauliExclusionTest_consistent,
    AlphaFourWayBridge.qheCalculableCapacitorAlphaTest_consistent,
    AlphaFourWayBridge.muoniumLambShiftTest_consistent,
@@ -990,7 +977,6 @@ theorem validation_omnibus_conj :
     TestablePrediction.isConsistent (alpha := BBNHelium4Test) ∧
     TestablePrediction.isConsistent (alpha := EHTM872019Test) ∧
     TestablePrediction.isConsistent (alpha := EHTSgrA2022Test) ∧
-    TestablePrediction.isConsistent (alpha := KerrShadowCoefficientTest) ∧
     TestablePrediction.isConsistent (alpha := M87ShadowTest) ∧
     TestablePrediction.isConsistent (alpha := SgrAShadowTest) ∧
     TestablePrediction.isConsistent (alpha := M87MassTest) ∧
@@ -1033,7 +1019,6 @@ theorem validation_omnibus_conj :
     TestablePrediction.isConsistent (alpha := NagataSensitivityTest) ∧
     TestablePrediction.isConsistent (alpha := ToyabeInfoEngineTest) ∧
     TestablePrediction.isConsistent (alpha := KoskiSETDemonTest) ∧
-    TestablePrediction.isConsistent (alpha := SzilardCeilingTest) ∧
     TestablePrediction.isConsistent (alpha := ShannonHartleyV92Test) ∧
     TestablePrediction.isConsistent (alpha := HolevoQubitTest) ∧
     TestablePrediction.isConsistent (alpha := MiciusQKDTest) ∧
@@ -1122,7 +1107,6 @@ theorem validation_omnibus_conj :
     TestablePrediction.isConsistent (alpha := UpsilonMassTest) ∧
     TestablePrediction.isConsistent (alpha := NeutronLifetimeTest) ∧
     TestablePrediction.isConsistent (alpha := MuonLifetimeTest) ∧
-    TestablePrediction.isConsistent (alpha := BuzekHilleryCeilingTest) ∧
     TestablePrediction.isConsistent (alpha := LamasLinaresCloningTest) ∧
     TestablePrediction.isConsistent (alpha := CumminsNMRCloningTest) ∧
     TestablePrediction.isConsistent (alpha := SciarrinoPhaseCovariantTest) ∧
@@ -1180,8 +1164,6 @@ theorem validation_omnibus_conj :
     TestablePrediction.isConsistent (alpha := SorkinKautenTest) ∧
     TestablePrediction.isConsistent (alpha := SorkinSinhaTest) ∧
     TestablePrediction.isConsistent (alpha := Barreiro2008SDCTest) ∧
-    TestablePrediction.isConsistent (alpha := SDCLinearOpticsBoundTest) ∧
-    TestablePrediction.isConsistent (alpha := SDCQuantumMaxTest) ∧
     TestablePrediction.isConsistent (alpha := Williams2017CapacityTest) ∧
     TestablePrediction.isConsistent (alpha := TeleportationTest) ∧
     TestablePrediction.isConsistent (alpha := SycamoreXebTest) ∧
@@ -1200,7 +1182,6 @@ theorem validation_omnibus_conj :
     TestablePrediction.isConsistent (alpha := CosmicHorizonBoussoBoundTest) ∧
     TestablePrediction.isConsistent (alpha := SmbhEntropyDominanceTest) ∧
     TestablePrediction.isConsistent (alpha := SchwarzschildBoussoSaturationTest) ∧
-    TestablePrediction.isConsistent (alpha := Duda2013RansOverheadTest) ∧
     TestablePrediction.isConsistent (alpha := QDPhotonicPointerCoherenceATest) ∧
     TestablePrediction.isConsistent (alpha := QDPhotonicPointerCoherenceBTest) ∧
     TestablePrediction.isConsistent (alpha := VIP2PauliExclusionTest) ∧

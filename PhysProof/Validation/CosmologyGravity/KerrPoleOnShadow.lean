@@ -338,7 +338,7 @@ theorem poleOn_diameter_mem_kerrSpinDiameterWindow :
 
 theorem extremal_poleOn_radius_outside_registered_band :
     poleOnRadius (1 + Real.sqrt 2) ∉
-        TestablePrediction.theoreticalBound (alpha := KerrShadowCoefficientTest) ∧
+        Set.Icc (518 / 100 : ℝ) (521 / 100) ∧
       poleOnRadius (1 + Real.sqrt 2) < 5 ∧
       36 / 100 < Real.sqrt 27 - poleOnRadius (1 + Real.sqrt 2) ∧
       poleOnRadius (1 + Real.sqrt 2) < 93 / 100 * Real.sqrt 27 := by

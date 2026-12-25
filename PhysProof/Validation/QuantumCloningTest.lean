@@ -10,8 +10,8 @@ set_option linter.style.longLine false
 
 namespace PhysProof
 
-def buzek_hillery_universal_1to2_ceiling : Measurement where
-  experimentName := "Bužek-Hillery 1->2 universal cloning ceiling F = 5/6"
+def buzek_hillery_universal_1to2_ceiling : TheoryValue where
+  quantityName := "Bužek-Hillery 1->2 universal cloning ceiling F = 5/6"
   source := "Bužek & Hillery, PRA 54, 1844 (1996); Werner, PRA 58, 1827 (1998)"
   doi := "10.1103/PhysRevA.54.1844"
   year := 1996
@@ -88,14 +88,9 @@ theorem cloning_fidelities_below_unity :
   · simp [cummins_nmr_cloning_fidelity]; norm_num
   · simp [sciarrino_1to3_phase_covariant_cloning]; norm_num
 
-inductive BuzekHilleryCeilingTest : Type
 inductive LamasLinaresCloningTest : Type
 inductive CumminsNMRCloningTest : Type
 inductive SciarrinoPhaseCovariantTest : Type
-
-noncomputable instance : TestablePrediction BuzekHilleryCeilingTest where
-  theoreticalBound := Set.Icc (83 / 100) (84 / 100)
-  measurement := buzek_hillery_universal_1to2_ceiling
 
 noncomputable instance : TestablePrediction LamasLinaresCloningTest where
   theoreticalBound := Set.Icc 0 (8333 / 10000)
@@ -109,11 +104,9 @@ noncomputable instance : TestablePrediction SciarrinoPhaseCovariantTest where
   theoreticalBound := Set.Icc (7 / 9) (86 / 100)
   measurement := sciarrino_1to3_phase_covariant_cloning
 
-theorem buzekHilleryCeilingTest_consistent :
-    TestablePrediction.isConsistent (alpha := BuzekHilleryCeilingTest) := by
-  change buzek_hillery_universal_1to2_ceiling.consistentWith
-    (Set.Icc (83 / 100) (84 / 100))
-  rw [Measurement.consistentWith_Icc_iff]
+theorem buzek_hillery_universal_1to2_ceiling_band :
+    buzek_hillery_universal_1to2_ceiling.interval ⊆ Set.Icc (83 / 100 : ℝ) (84 / 100) := by
+  rw [TheoryValue.interval_subset_Icc_iff]
   refine ⟨?_, ?_⟩ <;> simp [buzek_hillery_universal_1to2_ceiling] <;> norm_num
 
 theorem lamasLinaresCloningTest_consistent :
@@ -398,7 +391,7 @@ theorem cloning_cptp_six_state_and_experiments_matches_derived :
     push_cast
     exact Quantum.UniversalCloning.sixStateFidelity_le C
   · rw [wernerUniversalFidelity_two]
-    norm_num [Measurement.interval, buzek_hillery_universal_1to2_ceiling]
+    norm_num [TheoryValue.interval, buzek_hillery_universal_1to2_ceiling]
   · rw [wernerUniversalFidelity_two]
     norm_num [Measurement.interval, cummins_nmr_cloning_fidelity]
   · rw [hbh]
@@ -453,12 +446,12 @@ theorem cloning_choi_dual_certificate_and_no_cloning_matches_derived :
           cummins_nmr_cloning_fidelity.uncertainty ≤
           Quantum.UniversalCloning.fidelityB C P)) ∧
     TestablePrediction.isConsistent (alpha := CumminsNMRCloningTest) ∧
-    TestablePrediction.isConsistent (alpha := BuzekHilleryCeilingTest) := by
+    buzek_hillery_universal_1to2_ceiling.interval ⊆ Set.Icc (83 / 100 : ℝ) (84 / 100) := by
   refine ⟨Quantum.UniversalCloning.score_le,
     Quantum.UniversalCloning.sixStateFidelity_eq_choi,
     no_perfect_cloning_tensor, ?_,
     cumminsNMRCloningTest_consistent,
-    buzekHilleryCeilingTest_consistent⟩
+    buzek_hillery_universal_1to2_ceiling_band⟩
   intro C
   apply supra_derived_universal_cloner_impossible C
   norm_num [cummins_nmr_cloning_fidelity]
@@ -554,10 +547,10 @@ theorem cloning_w20_experimental_fidelity_ratios_and_cummins_bh_lock_matches_der
     (∀ w ∈ sciarrino_1to3_phase_covariant_cloning.interval,
       w - ((wernerUniversalFidelity 3 : ℚ) : ℝ) ∈ Set.Icc (317 / 9000 : ℝ) (677 / 9000)) ∧
     TestablePrediction.isConsistent (alpha := CumminsNMRCloningTest) ∧
-    TestablePrediction.isConsistent (alpha := BuzekHilleryCeilingTest) := by
+    buzek_hillery_universal_1to2_ceiling.interval ⊆ Set.Icc (83 / 100 : ℝ) (84 / 100) := by
   refine ⟨?_, ?_, ?_, ?_, ?_,
     cumminsNMRCloningTest_consistent,
-    buzekHilleryCeilingTest_consistent⟩
+    buzek_hillery_universal_1to2_ceiling_band⟩
   · rw [wernerUniversalFidelity_two]; norm_num [lamas_linares_photon_cloning_fidelity]
   · rw [wernerUniversalFidelity_two]; norm_num [cummins_nmr_cloning_fidelity]
   · rw [phaseCovariantFidelityOdd_three]; norm_num [sciarrino_1to3_phase_covariant_cloning]
@@ -612,10 +605,10 @@ theorem cloning_w24_adjacent_copy_step_and_experimental_infidelity_envelopes_mat
       (1 - l) - (1 - ((wernerUniversalFidelity 2 : ℚ) : ℝ)) ∈
         Set.Icc (1 / 75 : ℝ) (1 / 30)) ∧
     TestablePrediction.isConsistent (alpha := LamasLinaresCloningTest) ∧
-    TestablePrediction.isConsistent (alpha := BuzekHilleryCeilingTest) := by
+    buzek_hillery_universal_1to2_ceiling.interval ⊆ Set.Icc (83 / 100 : ℝ) (84 / 100) := by
   refine ⟨?_, ?_,
     lamasLinaresCloningTest_consistent,
-    buzekHilleryCeilingTest_consistent⟩
+    buzek_hillery_universal_1to2_ceiling_band⟩
   · intro N hN
     have hNq : (N : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hN
     have hN1 : (N : ℚ) + 1 ≠ 0 := by positivity
@@ -642,14 +635,14 @@ theorem cloning_w28_odd_step_degradation_and_nine_copy_law_matches_derived :
     wernerUniversalFidelity 9 = 19 / 27 ∧
     phaseCovariantFidelityOdd 9 - wernerUniversalFidelity 9 = 2 / 27 ∧
     TestablePrediction.isConsistent (alpha := SciarrinoPhaseCovariantTest) ∧
-    TestablePrediction.isConsistent (alpha := BuzekHilleryCeilingTest) := by
+    buzek_hillery_universal_1to2_ceiling.interval ⊆ Set.Icc (83 / 100 : ℝ) (84 / 100) := by
   refine ⟨?_,
     by unfold phaseCovariantFidelityOdd; norm_num,
     by unfold phaseCovariantFidelityOdd wernerUniversalFidelity; norm_num,
     by unfold wernerUniversalFidelity; norm_num,
     by unfold phaseCovariantFidelityOdd wernerUniversalFidelity; norm_num,
     sciarrinoPhaseCovariantTest_consistent,
-    buzekHilleryCeilingTest_consistent⟩
+    buzek_hillery_universal_1to2_ceiling_band⟩
   intro M hM
   have hMq : (M : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hM
   have hM2 : (M : ℚ) + 2 ≠ 0 := by positivity
@@ -696,7 +689,7 @@ theorem cloning_w32_eleven_copy_matches_derived :
       s - ((phaseCovariantFidelityOdd 11 : ℚ) : ℝ) ∈
         Set.Icc (886 / 22000 : ℝ) (1766 / 22000)) ∧
     TestablePrediction.isConsistent (alpha := SciarrinoPhaseCovariantTest) ∧
-    TestablePrediction.isConsistent (alpha := BuzekHilleryCeilingTest) := by
+    buzek_hillery_universal_1to2_ceiling.interval ⊆ Set.Icc (83 / 100 : ℝ) (84 / 100) := by
   have h11 : phaseCovariantFidelityOdd 11 = 17 / 22 := by
     unfold phaseCovariantFidelityOdd; norm_num
   refine ⟨?_, h11,
@@ -704,7 +697,7 @@ theorem cloning_w32_eleven_copy_matches_derived :
     by unfold phaseCovariantFidelityOdd wernerUniversalFidelity; norm_num,
     ?_,
     sciarrinoPhaseCovariantTest_consistent,
-    buzekHilleryCeilingTest_consistent⟩
+    buzek_hillery_universal_1to2_ceiling_band⟩
   · intro N hN
     have hNq : (N : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hN
     unfold wernerUniversalFidelity phaseCovariantFidelityOdd

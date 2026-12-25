@@ -325,7 +325,7 @@ add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.WilsonGibbs.haar_poi
 add_to_phys_tag "PP-0123" "refute unres SRT" PhysProof.Awareness.bf_unrestrictedSRT_false
 add_to_phys_tier kernel_pure "empirical-epistemic" PhysProof.Awareness.bf_unrestrictedSRT_false
 
-add_to_phys_tag "PP-0124" "omnibus 252" PhysProof.validation_omnibus_conj
+add_to_phys_tag "PP-0124" "omnibus 246" PhysProof.validation_omnibus_conj
 add_to_phys_tier kernel_pure "empirical-epistemic" PhysProof.validation_omnibus_conj
 
 add_to_phys_tag "PP-0125" "Stacks fidelity" PhysProof.stacksFidelity_falsifies_label_means_scope

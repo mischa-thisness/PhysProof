@@ -13,7 +13,7 @@ namespace InformationThermodynamics
 
 structure Triangle where
   landauer_side : Measurement
-  szilard_side : Measurement
+  szilard_side : TheoryValue
   speed_limit_side : Measurement
 
 def canonicalTriangle : Triangle where
@@ -142,16 +142,6 @@ def face_theoretical_triangle : Triangle := canonicalTetrahedron.toTriangle
 def face_landauer_szilard_operational : Triangle where
   landauer_side := canonicalTetrahedron.landauer_side
   szilard_side := canonicalTetrahedron.szilard_side
-  speed_limit_side := canonicalTetrahedron.operational_time_side
-
-def face_landauer_mt_operational : Triangle where
-  landauer_side := canonicalTetrahedron.landauer_side
-  szilard_side := canonicalTetrahedron.speed_limit_side
-  speed_limit_side := canonicalTetrahedron.operational_time_side
-
-def face_szilard_mt_operational : Triangle where
-  landauer_side := canonicalTetrahedron.szilard_side
-  szilard_side := canonicalTetrahedron.speed_limit_side
   speed_limit_side := canonicalTetrahedron.operational_time_side
 
 theorem face_theoretical_triangle_eq :

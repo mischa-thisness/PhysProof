@@ -38,6 +38,25 @@ theorem Measurement.value_mem_interval (m : Measurement) :
   · have h : (0 : ℝ) ≤ (m.uncertainty : ℝ) := by exact_mod_cast m.uncertainty_nonneg
     linarith
 
+structure TheoryValue where
+  quantityName : String
+  source : String
+  doi : String
+  year : ℕ
+  value : ℚ
+  uncertainty : ℚ
+  uncertainty_nonneg : 0 ≤ uncertainty
+  dimension : Dimension
+
+noncomputable def TheoryValue.interval (t : TheoryValue) : Set ℝ :=
+  Set.Icc ((t.value : ℝ) - t.uncertainty) ((t.value : ℝ) + t.uncertainty)
+
+theorem TheoryValue.interval_subset_Icc_iff (t : TheoryValue) (lo hi : ℝ) :
+    t.interval ⊆ Set.Icc lo hi ↔
+    lo ≤ (t.value : ℝ) - t.uncertainty ∧ (t.value : ℝ) + t.uncertainty ≤ hi := by
+  have h : (0 : ℝ) ≤ (t.uncertainty : ℝ) := by exact_mod_cast t.uncertainty_nonneg
+  exact Set.Icc_subset_Icc_iff (by linarith)
+
 def Measurement.addValues (m1 m2 : Measurement)
     (hdim : m1.dimension = m2.dimension := by rfl) : Measurement where
   experimentName := m1.experimentName ++ " + " ++ m2.experimentName
