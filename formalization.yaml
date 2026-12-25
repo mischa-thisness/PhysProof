@@ -203,7 +203,7 @@ status:
     - PhysProof.borchers_wightman_hk_net
     - PhysProof.compact_simple_classification
     - PhysProof.constructive_yang_mills_existence_axiom
-    - PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom
+    - PhysProof.os_reconstruction_family_axiom
     - PhysProof.wightman_forward_tube_analyticity_axiom
     - PhysProof.wightman_reconstruction_antiunitary_axiom
   main_results:
@@ -574,12 +574,12 @@ alignment:
       lean: PhysProof.yang_mills_existence_and_mass_gap_unconditional
       module: PhysProof.Targets.YangMillsMassGap
       status: toy_model
-      note: "PP-0002; qft-gauge-geometry; = constructive_yang_mills_existence_axiom; arbitrary action; axioms=PhysProof.compact_simple_classification,PhysProof.constructive_yang_mills_existence_axiom"
+      note: "PP-0002; qft-gauge-geometry; assumes the Yang-Mills fields axiom and the OS family axiom; axioms=PhysProof.constructive_yang_mills_existence_axiom,PhysProof.os_reconstruction_family_axiom"
     - source: "Mass gap of three-dimensional Yang-Mills theory, as named. No established theorem identified: the cited Magnen, Rivasseau and Seneor (1993) paper constructs…"
       lean: PhysProof.yang_mills_3d_mass_gap_unconditional
       module: PhysProof.Targets.YangMillsMassGap
       status: toy_model
-      note: "PP-0003; qft-gauge-geometry; 4D WightmanTheory from trivialOSTheory via axiom; not 3D YM; axioms=PhysProof.compact_simple_classification,PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom"
+      note: "PP-0003; qft-gauge-geometry; free scalar copied to every index; 4D, not 3D Yang-Mills; axioms=PhysProof.compact_simple_classification"
     - source: "Continuum limit of four-dimensional lattice Yang-Mills theory with a mass gap surviving the limit. Open; Balaban's papers give ultraviolet stability only."
       lean: PhysProof.Constructive.yang_mills_continuum_limit_unconditional
       module: PhysProof.Physics.QFT.Constructive.ContinuumLimit
@@ -619,22 +619,22 @@ alignment:
       lean: PhysProof.grand_unified_proof_su5_unconditional
       module: PhysProof.Targets.GrandUnification
       status: toy_model
-      note: "PP-0011; qft-gauge-geometry; mass gap stand-in via YM axiom; clause 4 = hypothesis f; axioms=PhysProof.compact_simple_classification,PhysProof.constructive_yang_mills_existence_axiom"
+      note: "PP-0011; qft-gauge-geometry; mass gap = YM and OS axioms; clause 4 = hypothesis f; axioms=PhysProof.constructive_yang_mills_existence_axiom,PhysProof.os_reconstruction_family_axiom"
     - source: "Baez and Huerta (2010) Spin(10) unification square and one generation as the anomaly-free 16, together with the Jaffe-Witten mass gap at G = Spin(10)."
       lean: PhysProof.grand_unified_proof_spin10_unconditional
       module: PhysProof.Targets.GrandUnification
       status: toy_model
-      note: "PP-0012; qft-gauge-geometry; mass gap via YM axiom; BH square on concrete embeddings; axioms=PhysProof.compact_simple_classification,PhysProof.constructive_yang_mills_existence_axiom"
+      note: "PP-0012; qft-gauge-geometry; mass gap = YM and OS axioms; BH square concrete; axioms=PhysProof.constructive_yang_mills_existence_axiom,PhysProof.os_reconstruction_family_axiom"
     - source: "Jaffe and Witten (2000) existence and mass gap, read as holding at once for SU(3), SU(5) and Spin(10)."
       lean: PhysProof.mass_gap_universality_unconditional
       module: PhysProof.Targets.GrandUnification
       status: toy_model
-      note: "PP-0013; qft-gauge-geometry; any gapped Wightman QFT, G-independent index; YM axiom; axioms=PhysProof.compact_simple_classification,PhysProof.constructive_yang_mills_existence_axiom"
+      note: "PP-0013; qft-gauge-geometry; YM and OS axioms applied to three groups; axioms=PhysProof.constructive_yang_mills_existence_axiom,PhysProof.os_reconstruction_family_axiom"
     - source: "PhysProof's own Grand Unified Bootstrap synthesis, not a literature theorem: QCD mass gap, GUT anomaly freedom, a gap-detecting program and a Bekenstein…"
       lean: PhysProof.grand_unified_bootstrap_unconditional
       module: PhysProof.Targets.GrandUnification
       status: toy_model
-      note: "PP-0014; qft-gauge-geometry; conj 4 floor witness; conj 1 YM-axiom stand-in; toy gap; axioms=PhysProof.compact_simple_classification,PhysProof.constructive_yang_mills_existence_axiom"
+      note: "PP-0014; qft-gauge-geometry; conj 4 floor witness; conj 1 = YM and OS axioms; toy gap; axioms=PhysProof.constructive_yang_mills_existence_axiom,PhysProof.os_reconstruction_family_axiom"
     - source: "Wheeler (1990), Information, Physics, Quantum: The Search for Links: the It from Bit thesis. A thesis, not a theorem."
       lean: PhysProof.it_from_bit
       module: PhysProof.Foundations.ItFromBit.ItFromBit
@@ -1880,4 +1880,24 @@ alignment:
       module: PhysProof.ThirdParty.DeepMind.Chaitin.Sorites
       status: whole
       note: PP-0341; compute-info-silicon
+    - source: "Osterwalder and Schrader (1975), Axioms for Euclidean Green's Functions II, with the standard corollary that exponential clustering gives a mass gap."
+      lean: PhysProof.OS_massGap_implies_Wightman_massGap_unconditional
+      module: PhysProof.Physics.QFT.Axioms.Reconstruction
+      status: conditional_on
+      note: "PP-0346; qft-gauge-geometry; one-field case of the OS family axiom; axioms=PhysProof.os_reconstruction_family_axiom"
+    - source: "Osterwalder and Schrader (1975), Axioms for Euclidean Green's Functions II, with the standard corollary that exponential clustering gives a mass gap."
+      lean: PhysProof.os_reconstruction_with_mass_gap_unconditional
+      module: PhysProof.Targets.MassGapFromOS
+      status: conditional_on
+      note: "PP-0347; qft-gauge-geometry; one-field case of the OS family axiom; axioms=PhysProof.os_reconstruction_family_axiom"
+    - source: "Continuum limit of lattice Yang-Mills theory as a Wightman theory with a mass gap, as the name suggests. Open; no established theorem identified."
+      lean: PhysProof.lattice_to_wightman_unconditional
+      module: PhysProof.Targets.MassGapFromLattice
+      status: toy_model
+      note: "PP-0348; qft-gauge-geometry; free scalar copied to every index; uses no lattice; axioms=PhysProof.compact_simple_classification"
+    - source: "Continuum limit of lattice Yang-Mills theory as a Wightman theory with a mass gap, as the name suggests. Open; no established theorem identified."
+      lean: PhysProof.lattice_to_wightman_unconditional_strong
+      module: PhysProof.Targets.MassGapFromLattice
+      status: toy_model
+      note: "PP-0349; qft-gauge-geometry; free scalar copied to every index; uses no lattice; axioms=PhysProof.compact_simple_classification"
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), and vendored openai/math OAIMath unification cones (8,185 files across 41 cones, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."

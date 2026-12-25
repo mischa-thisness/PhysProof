@@ -714,18 +714,8 @@ theorem lattice_to_wightman_unconditional {G : Type*}
       (_ : CompleteSpace H_space)
       (qft : WightmanTheory (yangMillsFieldContent G) H_space),
       qft.isNontrivial ∧
-      ∃ Δ : ℝ, 0 < Δ ∧ qft.hasMassGap Δ := by
-  set os : OSTheory := ymOSTheory (G := G) with hos_def
-  have hgap_os : os.hasMassGap 1 := by
-    rw [hos_def]; exact ym_os_has_mass_gap (G := G)
-  have hΔ : (0 : ℝ) < 1 := one_pos
-  have hne : Nonempty (yangMillsFieldContent G) := by
-    unfold yangMillsFieldContent
-    exact ⟨(⟨0, by omega⟩, ⟨0, lieDim_pos G⟩)⟩
-  obtain ⟨H, hnag, hips, hcs, qft, hnt, hgap_w, _htie⟩ :=
-    os_reconstruction_with_mass_gap_and_nontriviality_axiom
-      (FI := yangMillsFieldContent G) os 1 hΔ hgap_os
-  exact ⟨H, hnag, hips, hcs, qft, hnt, 1, hΔ, hgap_w⟩
+      ∃ Δ : ℝ, 0 < Δ ∧ qft.hasMassGap Δ :=
+  yang_mills_3d_mass_gap_unconditional G
 
 theorem lattice_to_wightman_unconditional_strong {G : Type*}
     [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G] :
@@ -741,17 +731,8 @@ theorem lattice_to_wightman_unconditional_strong {G : Type*}
           ⟨qft.vacuum, qft.vacuum_in_domain⟩
         let φf : H_space := qft.fieldMap alpha f vac
         0 < (@inner ℂ H_space _ φf φf).re) := by
-  set os : OSTheory := ymOSTheory (G := G) with hos_def
-  have hgap_os : os.hasMassGap 1 := by
-    rw [hos_def]; exact ym_os_has_mass_gap (G := G)
-  have hΔ : (0 : ℝ) < 1 := one_pos
-  have hne : Nonempty (yangMillsFieldContent G) := by
-    unfold yangMillsFieldContent
-    exact ⟨(⟨0, by omega⟩, ⟨0, lieDim_pos G⟩)⟩
-  obtain ⟨H, hnag, hips, hcs, qft, hnt, hgap_w, _htie⟩ :=
-    os_reconstruction_with_mass_gap_and_nontriviality_axiom
-      (FI := yangMillsFieldContent G) os 1 hΔ hgap_os
-  refine ⟨H, hnag, hips, hcs, qft, hnt, ⟨1, hΔ, hgap_w⟩, ?_⟩
+  obtain ⟨H, hnag, hips, hcs, qft, hnt, hgap⟩ := yang_mills_3d_mass_gap_unconditional G
+  refine ⟨H, hnag, hips, hcs, qft, hnt, hgap, ?_⟩
   obtain ⟨α, f, h_nontriv⟩ := hnt
   refine ⟨α, f, ?_⟩
   set vacD : qft.commonDomain :=

@@ -33,6 +33,18 @@ assert_axiom_carriers_confined
   PhysProof.grand_unified_proof_su5_unconditional
 
 assert_axiom_carriers_confined
+  PhysProof.os_reconstruction_family_axiom to
+  PhysProof.os_reconstruction_family_axiom
+  PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom
+  PhysProof.OS_massGap_implies_Wightman_massGap_unconditional
+  PhysProof.os_reconstruction_with_mass_gap_unconditional
+  PhysProof.yang_mills_existence_and_mass_gap_unconditional
+  PhysProof.mass_gap_universality_unconditional
+  PhysProof.grand_unified_bootstrap_unconditional
+  PhysProof.grand_unified_proof_spin10_unconditional
+  PhysProof.grand_unified_proof_su5_unconditional
+
+assert_axiom_carriers_confined
   PhysProof.RiemannHypothesis.riemann_hypothesis_axiom to
   PhysProof.RiemannHypothesis.riemann_hypothesis_axiom
   PhysProof.RiemannHypothesis.berry_keating_operator_existence_axiom
@@ -257,7 +269,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene in PhysProof
 
 /--
-error: -- Found 4 errors in 70242 declarations (plus 59155 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 4 errors in 70547 declarations (plus 59328 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -278,7 +290,7 @@ This linter can be disabled with `@[nolint unusedPhysicsHyp]`. -/
 #lint only unusedPhysicsHyp in PhysProof
 
 /--
-error: -- Found 21 errors in 70242 declarations (plus 59155 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 21 errors in 70547 declarations (plus 59328 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsDataBinder` linter reports:
 UNUSED EXPLICIT DATA/TYPE BINDERS FOUND. Bind physical objects genuinely into the specification or remove the vacuous parameter.
@@ -384,7 +396,7 @@ assert_partial_domain_junk : ∀ (K : Type) [Field K] (u v : K), v ≠ 0 → u /
 assert_partial_domain_junk : ∀ (G : Type) [Group G] (u v : G), u / v = u * v⁻¹
 
 /--
-info: partialDomainJunk: total=3044 noTP=2557 Nat.sub=232 div=1678 inv=358 Real.sqrt=173 Real.log=754
+info: partialDomainJunk: total=3048 noTP=2561 Nat.sub=232 div=1680 inv=359 Real.sqrt=173 Real.log=755
 -/
 #guard_msgs (whitespace := lax) in
 #ratchet_partial_domain_junk "pins/partial_domain_junk.txt"
@@ -1387,6 +1399,23 @@ assert_pure_kernel PhysProof.PCTScalarVectorControl.scalarVector_no_unsigned_ref
 assert_pure_kernel PhysProof.PCTDomainControl.waveTheory_isPCTOperator
 assert_pure_kernel PhysProof.PCTDomainControl.not_forall_hermitianCyclic_domain_preserving_cpt
 assert_pure_kernel PhysProof.ChargedScalarField.isPCTOperator
+assert_pure_kernel PhysProof.SchwingerHierarchyControls.zeroHierarchy_osAxioms
+assert_pure_kernel PhysProof.SchwingerHierarchyControls.zeroHierarchy_not_hasConnectedTwoPoint
+assert_pure_kernel PhysProof.SchwingerHierarchyControls.meanField_schwingerTie
+assert_pure_kernel PhysProof.SchwingerHierarchyControls.rankOneTheory_not_hermitianCyclic
+assert_pure_kernel PhysProof.FreeScalarTwoPointTube.twoPoint_control
+assert_pure_kernel PhysProof.OSSchwartz.FamilyReconstruction.oneField
+assert_pure_kernel PhysProof.OSSchwartz.sign_eq_neg_one_of_neg
+assert_pure_kernel PhysProof.OSSchwartz.not_connectedFourPointAt_of_shifted_gaussian
+assert_pure_kernel PhysProof.WilsonContinuum.windowActionDensity_windowAt
+assert_pure_kernel PhysProof.WilsonContinuum.isAdjointCasimir_su2
+assert_pure_kernel PhysProof.WilsonContinuum.nonempty_latticeSequence_su2
+assert_pure_kernel PhysProof.WilsonContinuum.not_connectedFourPointAt_of_eq_zero
+assert_pure_kernel PhysProof.WilsonContinuum.not_hasAsymptoticFreedomAt_of_scaling
+assert_pure_kernel PhysProof.WilsonContinuum.not_independentFields_of_copy
+assert_pure_kernel PhysProof.WilsonContinuum.independentFields_singleton
+assert_pure_kernel PhysProof.WilsonContinuum.not_independentFields_of_rescaled
+assert_pure_kernel PhysProof.WilsonContinuum.not_isFieldFamily_of_empty_basis
 assert_zero_axioms PhysProof.Foundations.NeuralControl.SimplexEnvelope0.ceilDivNat_mul_ge
 assert_zero_axioms PhysProof.Foundations.NeuralControl.SimplexEnvelope0.le_ceilDivNat_of_mul_le
 assert_zero_axioms PhysProof.Foundations.NeuralControl.SimplexEnvelope0.epsOdeMarginNat_mul_ge
@@ -1464,7 +1493,9 @@ assert_pure_kernel PhysProof.gribov_connectedness_is_necessary
 assert_pure_kernel PhysProof.gribov_c0_upper_bound_is_necessary
 
 /--
-info: 227 headlines probed: 0 refutable, 0 bumped-universe, 134/134 project premise heads witnessed
+info: PhysProof.OS_massGap_implies_Wightman_massGap_unconditional: premises not cheaply refutable; witnessed 0/4 (unwitnessed: PhysProof.OSSchwartz.Hierarchy, PhysProof.OSSchwartz.OSAxioms, PhysProof.OSSchwartz.HasExponentialClustering, PhysProof.OSSchwartz.HasConnectedTwoPoint)
+PhysProof.os_reconstruction_with_mass_gap_unconditional: premises not cheaply refutable; witnessed 0/4 (unwitnessed: PhysProof.OSSchwartz.Hierarchy, PhysProof.OSSchwartz.OSAxioms, PhysProof.OSSchwartz.HasExponentialClustering, PhysProof.OSSchwartz.HasConnectedTwoPoint)
+231 headlines probed: 0 refutable, 0 bumped-universe, 135/143 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises

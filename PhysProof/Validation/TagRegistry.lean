@@ -1893,6 +1893,22 @@ add_to_phys_tag "PP-0341" "Godel 2nd via Sorites" PhysProof.ThirdParty.DeepMind.
 add_to_phys_tier kernel_pure "compute-info-silicon" PhysProof.ThirdParty.DeepMind.Chaitin.not_thm_con
 add_to_lit_ref BIB "Godel1931" "Sorites 2nd incompl" PhysProof.ThirdParty.DeepMind.Chaitin.not_thm_con
 
+add_to_phys_tag "PP-0346" "OS gap to Wightman" PhysProof.OS_massGap_implies_Wightman_massGap_unconditional
+add_to_phys_tier frontier "qft-gauge-geometry" PhysProof.OS_massGap_implies_Wightman_massGap_unconditional
+add_to_lit_ref OS "CMP 42 (1975)" "axiom-based form" PhysProof.OS_massGap_implies_Wightman_massGap_unconditional
+
+add_to_phys_tag "PP-0347" "OS recon with gap" PhysProof.os_reconstruction_with_mass_gap_unconditional
+add_to_phys_tier frontier "qft-gauge-geometry" PhysProof.os_reconstruction_with_mass_gap_unconditional
+add_to_lit_ref OS "CMP 42 (1975)" "axiom-based form" PhysProof.os_reconstruction_with_mass_gap_unconditional
+
+add_to_phys_tag "PP-0348" "lattice stand-in" PhysProof.lattice_to_wightman_unconditional
+add_to_phys_tier frontier "qft-gauge-geometry" PhysProof.lattice_to_wightman_unconditional
+add_to_lit_ref YM "Clay §1" "named target only" PhysProof.lattice_to_wightman_unconditional
+
+add_to_phys_tag "PP-0349" "lattice stand-in +" PhysProof.lattice_to_wightman_unconditional_strong
+add_to_phys_tier frontier "qft-gauge-geometry" PhysProof.lattice_to_wightman_unconditional_strong
+add_to_lit_ref YM "Clay §1" "named target only" PhysProof.lattice_to_wightman_unconditional_strong
+
 assert_phys_tags_unique
 verify_phys_tier_kernel_pure
 
@@ -3389,5 +3405,9 @@ register_nontrivial_witness
   PhysProof.TagRegistry.scalarVacuumUnitMass
   PhysProof.TagRegistry.scalarVacuumUnitMass_norm
   "unit-norm vacuum state in the massive (m=1) free scalar Fock space"
+assert_premises_not_refutable PhysProof.OS_massGap_implies_Wightman_massGap_unconditional
+assert_premises_not_refutable PhysProof.os_reconstruction_with_mass_gap_unconditional
+assert_premises_not_refutable PhysProof.lattice_to_wightman_unconditional
+assert_premises_not_refutable PhysProof.lattice_to_wightman_unconditional_strong
 
 end PhysProof.TagRegistry

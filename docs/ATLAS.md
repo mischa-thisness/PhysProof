@@ -25,9 +25,9 @@ A major validation for formalizing physics is **what breaks when you force every
 
 ## Corpus Atlas & Flagship Landmarks
 
-At current `HEAD`, PhysProof spans **1,841 project `.lean` modules** (`873,738` project LOC, `70,242` audited root declarations + `59,155` auto-generated, `47,899` theorems & lemmas, `257` `module`-mode files) plus **9,095 vendored pure Apache-2.0 modules** (`41` in `vendor/elliptic-pde/` + `869` in `vendor/openai-pi-exponent/` + `8,185` in `vendor/openai-math/` covering all `41/41` `openai/math` unification cones, `0` vendored axioms, `0` vendored `sorry`s) = **10,936 Lean 4 modules** (`2.73M+` total LOC):
+At current `HEAD`, PhysProof spans **1,850 project `.lean` modules** (`876,223` project LOC, `70,547` audited root declarations + `59,328` auto-generated, `48,084` theorems & lemmas, `257` `module`-mode files) plus **9,095 vendored pure Apache-2.0 modules** (`41` in `vendor/elliptic-pde/` + `869` in `vendor/openai-pi-exponent/` + `8,185` in `vendor/openai-math/` covering all `41/41` `openai/math` unification cones, `0` vendored axioms, `0` vendored `sorry`s) = **10,945 Lean 4 modules** (`2.73M+` total LOC):
 
-*The full library spans over 2.73 million lines of machine-checked code across 10,936 files—including 9,095 bundled Apache-2.0 PDE, Diophantine-geometry, and mathematical-physics files ("vendored modules") pinned directly in the repo with zero `sorry`s and zero custom axioms so nothing breaks upstream. Below are the flagship results proved strictly from Lean's three standard textbook axioms of logic, with zero custom assumptions and zero unproved placeholders.*
+*The full library spans over 2.73 million lines of machine-checked code across 10,945 files—including 9,095 bundled Apache-2.0 PDE, Diophantine-geometry, and mathematical-physics files ("vendored modules") pinned directly in the repo with zero `sorry`s and zero custom axioms so nothing breaks upstream. Below are the flagship results proved strictly from Lean's three standard textbook axioms of logic, with zero custom assumptions and zero unproved placeholders.*
 
 <p align="center">
   <img src="assets/corpus-atlas.png" alt="PhysProof Corpus Domain Atlas — Exact Module & Theorem Distribution across Domains, 102 Graded Pillar Headlines, Live Axiom Partition, and Empirical Omnibus Telemetry" width="100%" />
@@ -50,17 +50,17 @@ Every theorem below is compile-time verified by `assert_pure_kernel` in [`RootGa
 | **Analytic Number Theory & The $\pi$ Lab** | `PP-0162`–`PP-0181` | Exact irrationality measure $\mu(\pi) = 2$ & Flint Hills convergence $\sum \frac{1}{n^3 \sin^2 n} < \infty$ (over 869-file `nanoda_lib`-audited `vendor/openai-pi-exponent/`), optimal $O(N^{-(1-\eta)})$ linear discrepancy for $\{n\pi\}$, linear $L \le 2n+K$ Table-Maker's Dilemma defeat, Saha–Sinha (2024 *PRL*) string-amplitude $\pi$ series & Madhava–Leibniz limit, Wall's theorem, Pyateckii-Shapiro Hot-Spot equivalence, BBP spigots & chaotic orbits for $\pi$, $\log 2$, and $\pi^2$, binary-program `K_plain` / `ComputableMLRandom` duality, constructive Stoneham normal-vs-ML-random separation (`borelNormal_and_not_computableMLRandom_witness`), and Hypothesis A / Hot-Spot counter-barrier<br>*Proves optimal rational-approximation and spacing laws for $\pi$, connects string-theory amplitudes and hexadecimal digit-jumping formulas across $\pi$, $\log 2$, and $\pi^2$, proves on an explicit Stoneham constant that digit normality is strictly weaker than algorithmic randomness, and maps the exact barrier blocking a proof of $\pi$'s digit normality.* | [`PiExponentBridge.lean`](../PhysProof/NumberTheory/Pi/PiExponentBridge.lean) · [`NormalWitness.lean`](../PhysProof/NumberTheory/Pi/NormalWitness.lean) · [`HotSpotPolylog.lean`](../PhysProof/NumberTheory/Pi/HotSpotPolylog.lean) · [`BorelNormality.lean`](../PhysProof/NumberTheory/Pi/BorelNormality.lean) · [`BaileyCrandall.lean`](../PhysProof/NumberTheory/Pi/BaileyCrandall.lean) · [`SahaSinhaSeries.lean`](../PhysProof/NumberTheory/Pi/SahaSinhaSeries.lean) · [`DigitDecidability.lean`](../PhysProof/NumberTheory/Pi/DigitDecidability.lean) · [`HypothesisABarrier.lean`](../PhysProof/NumberTheory/Pi/HypothesisABarrier.lean) |
 
 <details>
-<summary><strong>Complete 263-Headline Graded Scope Ledger (<code>PP-0001</code>–<code>PP-0039</code> + 73 Legacy Landmarks <code>PP-0101</code>–<code>PP-0237</code> + 12 <code>number-theory</code> + <code>PP-0210</code>–<code>PP-0211</code> + 41 Unification Waves + <code>PP-0225</code>–<code>PP-0264</code> + 54 Curated Landmarks <code>PP-0279</code>–<code>PP-0332</code> + 9 DeepMind Landmarks <code>PP-0333</code>–<code>PP-0341</code>: 140 <code>whole</code> · 57 <code>clauses</code> · 37 <code>special_case</code> · 1 <code>conditional_on</code> · 18 <code>toy_model</code> · 10 <code>refutes</code>)</strong></summary>
+<summary><strong>Complete 267-Headline Graded Scope Ledger (<code>PP-0001</code>–<code>PP-0039</code> + 73 Legacy Landmarks <code>PP-0101</code>–<code>PP-0237</code> + 12 <code>number-theory</code> + <code>PP-0210</code>–<code>PP-0211</code> + 41 Unification Waves + <code>PP-0225</code>–<code>PP-0264</code> + 54 Curated Landmarks <code>PP-0279</code>–<code>PP-0332</code> + 9 DeepMind Landmarks <code>PP-0333</code>–<code>PP-0341</code> + 4 axiom-rewrite entries <code>PP-0346</code>–<code>PP-0349</code>: 140 <code>whole</code> · 57 <code>clauses</code> · 37 <code>special_case</code> · 3 <code>conditional_on</code> · 20 <code>toy_model</code> · 10 <code>refutes</code>)</strong></summary>
 
-Every row below is mechanically enforced at compile time across [`PhysProof/Validation/HeadlineScopeLedger.lean`](../PhysProof/Validation/HeadlineScopeLedger.lean) (`227`), [`PhysProof/Validation/TagRegistry.lean`](../PhysProof/Validation/TagRegistry.lean), and the 10 Colab-safe sharded verification roots [`PhysProof/Validation/Shards/`](../PhysProof/Validation/Shards/) (`Wave{1,2A,2A2,2B,2B2,2C,2Empirical,3}Gates.lean` + `DeepMind{,Core}Gates.lean`: `23 + 4 + 3 + 2 + 1 + 2 + 0 + 1 + 0 + 0 = 36`):
+Every row below is mechanically enforced at compile time across [`PhysProof/Validation/HeadlineScopeLedger.lean`](../PhysProof/Validation/HeadlineScopeLedger.lean) (`231`), [`PhysProof/Validation/TagRegistry.lean`](../PhysProof/Validation/TagRegistry.lean), and the 10 Colab-safe sharded verification roots [`PhysProof/Validation/Shards/`](../PhysProof/Validation/Shards/) (`Wave{1,2A,2A2,2B,2B2,2C,2Empirical,3}Gates.lean` + `DeepMind{,Core}Gates.lean`: `23 + 4 + 3 + 2 + 1 + 2 + 0 + 1 + 0 + 0 = 36`):
 
 *Read the Grade column as an honest progress meter: `whole` means the full theorem is proved with zero extra assumptions, `clauses` means a real sub-part is proved, `special_case` means an explicit finitary specialization is proved with zero axioms, `conditional_on` means the proof depends on named assumptions, `toy_model` flags a simplified prototype of an open research problem, and `refutes` formally disproves an over-strong claim or negative control.*
 
 | Tag | Pillar | Lean Declaration | Grade | Custom Axioms | Scope Notes |
 | :---: | :--- | :--- | :---: | :---: | :--- |
 | `PP-0001` | `yang-mills` | `PhysProof.yang_mills_existence_and_mass_gap` | `toy_model` | `1` | Open Clay problem; restates hyps, arbitrary action |
-| `PP-0002` | `yang-mills` | `PhysProof.yang_mills_existence_and_mass_gap_unconditional` | `toy_model` | `2` | Rests on `constructive_yang_mills_existence_axiom` |
-| `PP-0003` | `yang-mills` | `PhysProof.yang_mills_3d_mass_gap_unconditional` | `toy_model` | `2` | 4D `WightmanTheory` from `trivialOSTheory` via axiom |
+| `PP-0002` | `yang-mills` | `PhysProof.yang_mills_existence_and_mass_gap_unconditional` | `toy_model` | `2` | Assumes the open problem as an axiom on Wilson-limit fields, plus the OS family axiom |
+| `PP-0003` | `yang-mills` | `PhysProof.yang_mills_3d_mass_gap_unconditional` | `toy_model` | `1` | Free scalar copied to every index; 4D, not 3D Yang–Mills |
 | `PP-0004` | `yang-mills` | `PhysProof.Constructive.yang_mills_continuum_limit_unconditional` | `toy_model` | `0` | Open problem; stand-in `∃ D, 0 < D` witness (`_G` unused) |
 | `PP-0005` | `yang-mills` | `PhysProof.OS_reconstruction_unconditional` | `toy_model` | `0` | Free scalar witness (`_os` unused, no Schwinger link) |
 | `PP-0006` | `yang-mills` | `PhysProof.stones_theorem_unconditional` | **`whole`** | **`0`** | **Full Stone (1932) unitary-group $U(t) = e^{itA}$ bijection** |
@@ -68,10 +68,10 @@ Every row below is mechanically enforced at compile time across [`PhysProof/Vali
 | `PP-0008` | `yang-mills` | `PhysProof.cpt_theorem_unconditional` | `conditional_on` | `2` | PCT field law for commuting Hermitian fields with cyclic vacuum, asserted by the antiunitary axiom; no Fermi fields |
 | `PP-0009` | `gup` | `PhysProof.anomaly_cancels_su5` | **`whole`** | **`0`** | **Georgi–Glashow $SU(5)$ cubic anomaly $A(\bar{5})+A(10)=0$** |
 | `PP-0010` | `gup` | `PhysProof.gravitational_anomaly_cancels` | **`whole`** | **`0`** | **SM chiral mixed gauge-gravitational $\mathrm{Tr}(Y)=0$** |
-| `PP-0011` | `gup` | `PhysProof.grand_unified_proof_su5_unconditional` | `toy_model` | `2` | Combines $SU(5)$ algebra with YM mass-gap axiom stand-in |
-| `PP-0012` | `gup` | `PhysProof.grand_unified_proof_spin10_unconditional` | `toy_model` | `2` | Baez–Huerta `Spin(10)` square + YM mass-gap axiom stand-in |
-| `PP-0013` | `gup` | `PhysProof.mass_gap_universality_unconditional` | `toy_model` | `2` | $G$-independent index via YM axiom stand-in |
-| `PP-0014` | `gup` | `PhysProof.grand_unified_bootstrap_unconditional` | `toy_model` | `2` | 4-conjunct synthesis with YM axiom & toy spectral gap; `BekensteinVerificationBoundHolds.placeholder` retired via Casini relative-entropy Rindler witness (`0 < R -> 0 < 2πR`) |
+| `PP-0011` | `gup` | `PhysProof.grand_unified_proof_su5_unconditional` | `toy_model` | `2` | $SU(5)$ algebra; mass gap assumed by the YM and OS axioms |
+| `PP-0012` | `gup` | `PhysProof.grand_unified_proof_spin10_unconditional` | `toy_model` | `2` | Baez–Huerta `Spin(10)` square; mass gap assumed by the YM and OS axioms |
+| `PP-0013` | `gup` | `PhysProof.mass_gap_universality_unconditional` | `toy_model` | `2` | YM and OS axioms applied to $SU(3)$, $SU(5)$ and `Spin(10)` |
+| `PP-0014` | `gup` | `PhysProof.grand_unified_bootstrap_unconditional` | `toy_model` | `2` | 4-conjunct synthesis with YM and OS axioms & toy spectral gap; `BekensteinVerificationBoundHolds.placeholder` retired via Casini relative-entropy Rindler witness (`0 < R -> 0 < 2πR`) |
 | `PP-0015` | `bootstrap` | `PhysProof.it_from_bit` | `toy_model` | `0` | Wheeler thesis stand-in over `List Nat` finite spectrum |
 | `PP-0016` | `bootstrap` | `PhysProof.kernel_simulable_by_bf` | `toy_model` | `0` | List-of-tags kernel simulated by minimal Brainfuck model |
 | `PP-0017` | `bootstrap` | `PhysProof.gapDetectorUnary_correct` | `toy_model` | `0` | Unary BF program meets `Bool` `hasGap` spec on `List Nat` |
@@ -321,6 +321,10 @@ Every row below is mechanically enforced at compile time across [`PhysProof/Vali
 | `PP-0339` | `qft-gauge-geometry` | `PhysProof.su2_pi_three_iso_int` | **`whole`** | **`0`** | **Bott / Milnor / arXiv:2502.16151: explicit group isomorphism pi_3(SU(2)) ~= Z for the third homotopy group of SU(2).** |
 | `PP-0340` | `compute-info-silicon` | `PhysProof.ThirdParty.DeepMind.Chaitin.chaitin_unprovable` | **`whole`** | **`0`** | **Chaitin (1974) / arXiv:2606.12462: Chaitin incompleteness theorem proving no lower bound K(r) > L* is provable in the consistent formal arithmetic system T.** |
 | `PP-0341` | `compute-info-silicon` | `PhysProof.ThirdParty.DeepMind.Chaitin.not_thm_con` | **`whole`** | **`0`** | **Godel (1931) / Kritchman and Raz (2010) / arXiv:2606.12462: second incompleteness theorem (not Thm(Con_T)) proved via the Chaitin-sorites route.** |
+| `PP-0346` | `yang-mills` | `PhysProof.OS_massGap_implies_Wightman_massGap_unconditional` | `conditional_on` | `1` | One-field case of part of the OS family axiom; no example meets every hypothesis yet |
+| `PP-0347` | `yang-mills` | `PhysProof.os_reconstruction_with_mass_gap_unconditional` | `conditional_on` | `1` | One-field case of the OS family axiom; no example meets every hypothesis yet |
+| `PP-0348` | `yang-mills` | `PhysProof.lattice_to_wightman_unconditional` | `toy_model` | `1` | Free scalar copied to every index; nothing from the lattice is used |
+| `PP-0349` | `yang-mills` | `PhysProof.lattice_to_wightman_unconditional_strong` | `toy_model` | `1` | As `PP-0348`; the extra positive-norm clause follows from non-triviality |
 
 </details>
 
@@ -342,7 +346,7 @@ Enforced by exact two-sided environment equality in [`LiveAxiomInventory.lean`](
 </details>
 
 <details>
-<summary><strong>Repository Directory Map (<code>1,841</code> Project + <code>9,095</code> Vendored Lean Modules)</strong></summary>
+<summary><strong>Repository Directory Map (<code>1,850</code> Project + <code>9,095</code> Vendored Lean Modules)</strong></summary>
 
 ```text
 PhysProof/
@@ -363,7 +367,7 @@ PhysProof/
     ├── NumberTheory/Pi/              # 9 clean-room CC0-1.0 Pi Lab modules (13,207 LOC: BorelNormality, BaileyCrandall, SahaSinhaSeries, DigitDecidability, HypothesisABarrier, PiExponentBridge, NormalWitness, StonehamControls, HotSpotPolylog)
     ├── QuantumInfo/                  # 15 clean-room CC0-1.0 modules (0 sorry, 0 axioms: HermitianMat, MState, Channel, VonNeumann, Relative, SSA, DPI, DiamondSDP, LiebRobinson, ...)
     ├── Axioms/                       # 4 modules: LiveAxiomInventory, AxiomLists, MathLibDebt, DegenerateStatements
-    ├── Physics/                      # 499 modules: QFT (285), Quantum (134), CondensedMatter (27), Classical (22), GUT (16), Cosmology (12), Gravity (3)
+    ├── Physics/                      # 504 modules: QFT (290), Quantum (134), CondensedMatter (27), Classical (22), GUT (16), Cosmology (12), Gravity (3)
     ├── Foundations/                  # 326 modules: Complexity (76), QuantumDarwinism (39), Pregeometry (36), Metatheory (26), ItFromBit (23), InfoTheory (18), Awareness (17), InfoThermo (15), ComputableAnalysis (12), ProofEconomy (10), Cognition (8), AlgorithmicInfo (7), Computability (7), Interpretability (7), QuantumCrypto (6), ...
     ├── ThirdParty/DeepMind/          # 229 modules: ported Apache-2.0 PaperLib + 11 papers (Lean4Lean, Chaitin, BCH, AME(6,2), Cluster, KMS, DHR, π₃(SU(2)), ProcessTheory)
     ├── Analysis/                     # 206 modules: UnboundedOperator (62), ComplexAnalysis (27), ModularTheory (27), Measure (24), SpectralTheory (18), CoulombForm (10), Distribution (6), Hermitian (6), Sobolev (1), HilbertSchmidt, ...

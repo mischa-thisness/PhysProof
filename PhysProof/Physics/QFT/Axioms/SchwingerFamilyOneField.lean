@@ -1,0 +1,283 @@
+import PhysProof.Physics.QFT.Axioms.SchwingerFamily
+
+/-! One Field as a Family — The reconstruction statement for one scalar field follows from the one for families of tensor fields. -/
+
+noncomputable section
+open MeasureTheory Filter
+open scoped Topology
+
+namespace PhysProof.OSSchwartz
+
+theorem vanishesAtCoincidence_of_positiveTimeOrdered {n : ℕ} {f : Test n}
+    (hf : PositiveTimeOrdered f) : VanishesAtCoincidence f := by
+  have key : ∀ (x : Configuration n) (i j : Fin n), i < j → point x i = point x j →
+      ∀ l : ℕ, iteratedFDeriv ℝ l f x = 0 := by
+    intro x i j hij hx l
+    have hne : (⟨4 * (j : ℕ), by omega⟩ : Fin (4 * n)) ≠ ⟨4 * (i : ℕ), by omega⟩ := fun h => by
+      have h1 := congrArg Fin.val h
+      have h2 : (i : ℕ) < j := hij
+      simp only at h1
+      omega
+    have hopen : IsOpen {y : Configuration n | time (point y j) < time (point y i)} := by
+      simp only [time_point]
+      exact isOpen_lt (EuclideanSpace.proj (𝕜 := ℝ) _).continuous
+        (EuclideanSpace.proj (𝕜 := ℝ) _).continuous
+    have hzero : ∀ y ∈ {y : Configuration n | time (point y j) < time (point y i)},
+        iteratedFDeriv ℝ l f y = 0 := by
+      intro y hy
+      have hev : (f : Configuration n → ℝ) =ᶠ[𝓝 y] fun _ => 0 := by
+        filter_upwards [hopen.mem_nhds hy] with z hz
+        by_contra hne
+        exact absurd (hf.2 z hne i j hij) (not_lt.mpr (le_of_lt hz))
+      rw [(hev.iteratedFDeriv ℝ l).eq_of_nhds]
+      simp
+    have hclosed : IsClosed {y : Configuration n | iteratedFDeriv ℝ l f y = 0} :=
+      isClosed_eq ((f.smooth ⊤).continuous_iteratedFDeriv (mod_cast le_top)) continuous_const
+    have hlim : Tendsto (fun t : ℝ => x + t • EuclideanSpace.single
+        (⟨4 * (i : ℕ), by omega⟩ : Fin (4 * n)) (1 : ℝ)) (𝓝[>] 0) (𝓝 x) := by
+      have hc : Continuous fun t : ℝ => x + t • EuclideanSpace.single
+        (⟨4 * (i : ℕ), by omega⟩ : Fin (4 * n)) (1 : ℝ) := by fun_prop
+      have h0 := (hc.tendsto 0).mono_left (nhdsWithin_le_nhds (s := Set.Ioi 0))
+      simpa using h0
+    refine hclosed.mem_of_tendsto hlim ?_
+    filter_upwards [self_mem_nhdsWithin] with t ht
+    refine hzero _ ?_
+    have ht0 : (0 : ℝ) < t := ht
+    have hx0 : x ⟨4 * (j : ℕ), by omega⟩ = x ⟨4 * (i : ℕ), by omega⟩ := by
+      have h := congrArg time hx
+      rw [time_point, time_point] at h
+      exact h.symm
+    change time (point _ j) < time (point _ i)
+    rw [time_point, time_point]
+    simp only [WithLp.equiv_apply, PiLp.add_apply, PiLp.smul_apply, PiLp.single_apply,
+      ite_eq_right hne, ite_true, smul_eq_mul, mul_zero, mul_one, add_zero, hx0]
+    linarith
+  rintro x ⟨i, j, hij, hx⟩ l
+  rcases lt_or_gt_of_ne hij with h | h
+  · exact key x i j h hx l
+  · exact key x j i h hx.symm l
+
+def Hierarchy.toFamily (S : Hierarchy) : Family Unit := fun n _ => S n
+
+def scalarType : TensorType Unit where
+  rep := 1
+  continuous_rep := continuous_const
+  sign := fun _ => 1
+  sign_eq := fun _ => Or.inl rfl
+  rep_timeReflection := fun _ _ => by
+    ext a b
+    simp
+
+theorem hasExponentialClustering_toFamily {S : Hierarchy} (hS : OSAxioms S) {Δ : ℝ}
+    (h : HasExponentialClustering S Δ) : FamilyExponentialClustering S.toFamily Δ := by
+  intro j k _ _ f g hf hg
+  obtain ⟨C, hC⟩ := h j k f g hf hg
+  refine ⟨C, fun t u ht hu => ?_⟩
+  have hv : VanishesAtCoincidence f := vanishesAtCoincidence_of_positiveTimeOrdered hf
+  change |S (j + k) u - S j (timeReflect f) * S k g| ≤ _
+  rw [hS.reflection_invariant j f hv]
+  exact hC t u ht hu
+
+theorem HasReconstructedFamily.toTheory {S : Hierarchy} {Δ : ℝ}
+    (h : HasReconstructedFamily scalarType S.toFamily Δ) : HasReconstructedTheory S Δ := by
+  obtain ⟨H, i1, i2, i3, qft, hF, hnt, hgap, htie⟩ := h
+  refine ⟨H, i1, i2, i3, qft, hF, hnt, hgap, fun n => ?_⟩
+  obtain ⟨F, hc⟩ := htie n fun _ => ()
+  refine ⟨F, hc.holomorphic, hc.boundary_value, fun f hf => ?_⟩
+  have h := hc.euclidean_value f hf
+  have hw : ∏ _i : Fin n, scalarType.wick () = 1 :=
+    Finset.prod_eq_one fun _ _ => ite_eq_left rfl
+  rw [hw, one_mul] at h
+  exact h
+
+theorem vanishesAtCoincidence_timeReflect {n : ℕ} {f : Test n} (hf : VanishesAtCoincidence f) :
+    VanishesAtCoincidence (timeReflect f) := by
+  rintro x ⟨i, j, hij, hx⟩ l
+  have h1 : point (timeReflectConfig n x) i = point (timeReflectConfig n x) j := by
+    apply (WithLp.equiv 2 (Fin 4 → ℝ)).injective
+    funext μ
+    have h := congrFun (congrArg (WithLp.equiv 2 (Fin 4 → ℝ)) hx) μ
+    rw [point_coord, point_coord] at h
+    rw [point_coord, point_coord, timeReflectConfig_coord, timeReflectConfig_coord, h]
+    have hi : (4 * (i : ℕ) + (μ : ℕ)) % 4 = (4 * (j : ℕ) + (μ : ℕ)) % 4 := by omega
+    simp only [hi]
+  have h2 := (timeReflectCLE n : Configuration n →L[ℝ] Configuration n).iteratedFDeriv_comp_right
+    (f.smooth ⊤) x (i := l) (mod_cast le_top)
+  have h3 : iteratedFDeriv ℝ l f ((timeReflectCLE n : Configuration n →L[ℝ] Configuration n) x) =
+      0 := hf _ ⟨i, j, hij, h1⟩ l
+  rw [h3] at h2
+  exact h2.trans (by ext; rfl)
+
+theorem rotate_mul (R Q : Rotation) (x : Spacetime) :
+    rotate (R * Q) x = rotate R (rotate Q x) := by
+  unfold rotate
+  rw [Equiv.apply_symm_apply, Matrix.mulVec_mulVec]
+  rfl
+
+theorem rotate_one (x : Spacetime) : rotate 1 x = x := by
+  unfold rotate
+  rw [show ((1 : Rotation) : Matrix (Fin 4) (Fin 4) ℝ) = 1 from rfl, Matrix.one_mulVec,
+    Equiv.symm_apply_apply]
+
+theorem norm_rotate (R : Rotation) (x : Spacetime) : ‖rotate R x‖ = ‖x‖ := by
+  have hR : (R : Matrix (Fin 4) (Fin 4) ℝ).transpose * (R : Matrix (Fin 4) (Fin 4) ℝ) = 1 :=
+    (Matrix.mem_orthogonalGroup_iff' _ _).mp R.property
+  have hn : ∀ y : Spacetime, ‖y‖ ^ 2 =
+      dotProduct (WithLp.equiv 2 (Fin 4 → ℝ) y) (WithLp.equiv 2 (Fin 4 → ℝ) y) := fun y => by
+    rw [EuclideanSpace.real_norm_sq_eq]
+    exact Finset.sum_congr rfl fun i _ => sq _
+  refine (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp ?_
+  rw [hn, hn]
+  unfold rotate
+  rw [Equiv.apply_symm_apply, Matrix.dotProduct_mulVec, Matrix.vecMul_mulVec, hR,
+    Matrix.vecMul_one]
+
+def rotateIsometry (R : Rotation) : Spacetime ≃ₗᵢ[ℝ] Spacetime where
+  toFun := rotate R
+  invFun := rotate R⁻¹
+  map_add' x y := by
+    apply (WithLp.equiv 2 (Fin 4 → ℝ)).injective
+    exact Matrix.mulVec_add (R : Matrix (Fin 4) (Fin 4) ℝ) (WithLp.equiv 2 (Fin 4 → ℝ) x)
+      (WithLp.equiv 2 (Fin 4 → ℝ) y)
+  map_smul' c x := by
+    apply (WithLp.equiv 2 (Fin 4 → ℝ)).injective
+    exact Matrix.mulVec_smul (R : Matrix (Fin 4) (Fin 4) ℝ) c (WithLp.equiv 2 (Fin 4 → ℝ) x)
+  left_inv x := by rw [← rotate_mul, inv_mul_cancel, rotate_one]
+  right_inv x := by rw [← rotate_mul, mul_inv_cancel, rotate_one]
+  norm_map' := norm_rotate R
+
+theorem det_rotateIsometry (R : Rotation) :
+    LinearMap.det ((rotateIsometry R).toLinearEquiv : Spacetime →ₗ[ℝ] Spacetime) =
+      (R : Matrix (Fin 4) (Fin 4) ℝ).det := by
+  rw [← LinearMap.det_toLin (EuclideanSpace.basisFun (Fin 4) ℝ).toBasis]
+  congr 1
+
+def timeReflection : Rotation :=
+  ⟨Matrix.diagonal fun μ => if μ = 0 then -1 else 1, by
+    rw [Matrix.mem_orthogonalGroup_iff, Matrix.diagonal_transpose,
+      Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
+    congr 1
+    funext μ
+    by_cases h : μ = 0 <;> simp [h]⟩
+
+theorem det_timeReflection : (timeReflection : Matrix (Fin 4) (Fin 4) ℝ).det = -1 := by
+  change (Matrix.diagonal fun μ : Fin 4 => if μ = 0 then (-1 : ℝ) else 1).det = -1
+  rw [Matrix.det_diagonal, Fin.prod_univ_four]
+  norm_num
+
+theorem assemble_rotate_timeReflection {n : ℕ} (x : Configuration n) :
+    assemble (fun i => rotate timeReflection (point x i)) = timeReflectConfig n x := by
+  apply (WithLp.equiv 2 (Fin (4 * n) → ℝ)).injective
+  funext i
+  rw [assemble_coord, timeReflectConfig_coord]
+  unfold rotate
+  rw [Equiv.apply_symm_apply]
+  change (Matrix.diagonal fun μ : Fin 4 => if μ = 0 then (-1 : ℝ) else 1).mulVec _ _ = _
+  rw [Matrix.mulVec_diagonal, point_coord]
+  have hi : (⟨4 * ((i : ℕ) / 4) + (i : ℕ) % 4, by omega⟩ : Fin (4 * n)) = i := Fin.ext (by
+    change 4 * ((i : ℕ) / 4) + (i : ℕ) % 4 = (i : ℕ)
+    omega)
+  simp only [hi, Fin.ext_iff, Fin.val_zero]
+  split_ifs <;> ring
+
+theorem OSAxioms.rotate_eq {S : Hierarchy} (hS : OSAxioms S) {n : ℕ} (R : Rotation)
+    {f g : Test n} (hf : VanishesAtCoincidence f)
+    (hg : ∀ x, g (assemble fun i => rotate R (point x i)) = f x) : S n g = S n f := by
+  have hinv : ∀ (Q : Rotation) (x : Configuration n), assemble (fun i =>
+      rotate Q (point (assemble fun k => rotate Q⁻¹ (point x k)) i)) = x := fun Q x => by
+    simp only [point_assemble, ← rotate_mul, mul_inv_cancel, rotate_one, assemble_point]
+  have hproper : ∀ (Q : Rotation) (u v : Test n), (Q : Matrix (Fin 4) (Fin 4) ℝ).det = 1 →
+      VanishesAtCoincidence u → (∀ x, v (assemble fun i => rotate Q (point x i)) = u x) →
+        S n v = S n u := by
+    intro Q u v hQ hu hv
+    have hQ' : ((Q⁻¹ : Rotation) : Matrix (Fin 4) (Fin 4) ℝ).det = 1 := by
+      have h : ((Q * Q⁻¹ : Rotation) : Matrix (Fin 4) (Fin 4) ℝ).det = 1 := by
+        rw [mul_inv_cancel]
+        exact Matrix.det_one
+      rw [show ((Q * Q⁻¹ : Rotation) : Matrix (Fin 4) (Fin 4) ℝ) =
+        (Q : Matrix (Fin 4) (Fin 4) ℝ) * ((Q⁻¹ : Rotation) : Matrix (Fin 4) (Fin 4) ℝ) from rfl,
+        Matrix.det_mul, hQ, one_mul] at h
+      exact h
+    refine hS.rotation_invariant n (rotateIsometry Q⁻¹)
+      ((det_rotateIsometry Q⁻¹).trans hQ') u v hu fun x => ?_
+    rw [← hv]
+    exact congrArg v (hinv Q x).symm
+  have hdet : (R : Matrix (Fin 4) (Fin 4) ℝ).det = 1 ∨
+      (R : Matrix (Fin 4) (Fin 4) ℝ).det = -1 := by
+    have h := congrArg Matrix.det ((Matrix.mem_orthogonalGroup_iff' _ _).mp R.property)
+    rw [Matrix.det_mul, Matrix.det_transpose, Matrix.det_one] at h
+    exact mul_self_eq_one_iff.mp h
+  rcases hdet with h | h
+  · exact hproper R f g h hf hg
+  · have hθ : timeReflection * timeReflection = 1 := by
+      apply Subtype.ext
+      change Matrix.diagonal _ * Matrix.diagonal _ = (1 : Matrix (Fin 4) (Fin 4) ℝ)
+      rw [Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
+      congr 1
+      funext μ
+      by_cases hμ : μ = 0 <;> simp [hμ]
+    refine (hproper (R * timeReflection) (timeReflect f) g ?_
+      (vanishesAtCoincidence_timeReflect hf) fun x => ?_).trans (hS.reflection_invariant n f hf)
+    · rw [show ((R * timeReflection : Rotation) : Matrix (Fin 4) (Fin 4) ℝ) =
+        (R : Matrix (Fin 4) (Fin 4) ℝ) * (timeReflection : Matrix (Fin 4) (Fin 4) ℝ) from rfl,
+        Matrix.det_mul, h, det_timeReflection]
+      norm_num
+    · rw [timeReflect_apply, ← assemble_rotate_timeReflection, ← hg]
+      simp only [point_assemble, rotate_mul]
+
+theorem sum_unit_words {n : ℕ} (F : (Fin n → Unit) → ℝ) : ∑ α, F α = F fun _ => () :=
+  Fintype.sum_eq_single _ fun _ hα => absurd (Subsingleton.elim _ _) hα
+
+theorem familyOSAxioms_toFamily {S : Hierarchy} (hS : OSAxioms S) :
+    FamilyOSAxioms scalarType S.toFamily where
+  normalized := fun _ f => hS.normalized f
+  linear_growth := by
+    obtain ⟨r, a, b, h⟩ := hS.linear_growth
+    exact ⟨r, a, b, fun n _ f hf => h n f hf⟩
+  translation_invariant := fun n _ a f hf => hS.translation_invariant n a f hf
+  rotation_covariant := by
+    intro n R α f g hf hg
+    rw [sum_unit_words]
+    have h1 : ∏ i, scalarType.rep R (α i) () = 1 := Finset.prod_eq_one fun i _ =>
+      show (1 : Matrix Unit Unit ℝ) (α i) () = 1 from Matrix.one_apply_eq _
+    rw [h1, one_mul]
+    exact hS.rotate_eq R hf hg
+  permutation_invariant := fun n σ _ f hf => hS.permutation_invariant n σ f hf
+  reflection_positive := by
+    intro N f h hf hh
+    have h1 := hS.reflection_positive N (fun n => f n fun _ => ())
+      (fun j k => h j k (fun _ => ()) fun _ => ()) (fun n => hf n _) fun j k => hh j k _ _
+    refine h1.trans_eq (Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun k _ => ?_)
+    rw [sum_unit_words, sum_unit_words]
+    have hw : scalarType.wordSign (fun _ : Fin j => ()) = 1 := Finset.prod_eq_one fun _ _ => rfl
+    rw [hw, one_mul]
+    rfl
+  cluster := by
+    intro j k _ _ f g a h hf hg ha0 ha hh
+    change Tendsto (fun t => S (j + k) (h t)) atTop (𝓝 (S j (timeReflect f) * S k g))
+    rw [hS.reflection_invariant j f (vanishesAtCoincidence_of_positiveTimeOrdered hf)]
+    exact hS.cluster j k f g a h hf hg ha0 ha hh
+
+theorem connectedTwoPointAt_toFamily {S : Hierarchy} (hS : OSAxioms S)
+    (h : HasConnectedTwoPoint S) : ConnectedTwoPointAt S.toFamily () := by
+  obtain ⟨f, g, hc, hpos, hg, hne⟩ := h
+  refine ⟨f, g, hc, hpos, hg, ?_⟩
+  change S (1 + 1) g ≠ S 1 (timeReflect f) * S 1 f
+  rw [hS.reflection_invariant 1 f fun _ ⟨i, j, hij, _⟩ => absurd (Subsingleton.elim i j) hij]
+  exact hne
+
+theorem FamilyReconstruction.oneField (hrec : FamilyReconstruction) (S : Hierarchy) (Δ : ℝ)
+    (hΔ : 0 < Δ) (hS : OSAxioms S) (hgap : HasExponentialClustering S Δ)
+    (hconnected : HasConnectedTwoPoint S) : HasReconstructedTheory S Δ :=
+  (hrec Unit scalarType S.toFamily Δ hΔ (familyOSAxioms_toFamily hS)
+    (hasExponentialClustering_toFamily hS hgap)
+      ⟨(), connectedTwoPointAt_toFamily hS hconnected⟩).toTheory
+
+assert_pure_kernel vanishesAtCoincidence_of_positiveTimeOrdered
+assert_pure_kernel OSAxioms.rotate_eq
+assert_pure_kernel familyOSAxioms_toFamily
+assert_pure_kernel hasExponentialClustering_toFamily
+assert_pure_kernel HasReconstructedFamily.toTheory
+assert_pure_kernel FamilyReconstruction.oneField
+
+end PhysProof.OSSchwartz

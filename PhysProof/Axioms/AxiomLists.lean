@@ -14,7 +14,7 @@ def mathlibDebtItems : List String :=
     "wightman_reconstruction_antiunitary_axiom",
     "borchers_wightman_hk_net",
     "borchers_wightman_hk_gap_transfer",
-    "os_reconstruction_with_mass_gap_and_nontriviality_axiom",
+    "os_reconstruction_family_axiom",
     "transferMatrix_spectral_square_root_exists",
     "cubitt_perez_wolf_encoding",
     "cubitt_perez_wolf_encoding_computable",
@@ -126,7 +126,7 @@ def activeMathlibDebtItems : List String :=
     "wightman_reconstruction_antiunitary_axiom",
     "borchers_wightman_hk_net",
     "borchers_wightman_hk_gap_transfer",
-    "os_reconstruction_with_mass_gap_and_nontriviality_axiom",
+    "os_reconstruction_family_axiom",
     "constructive_yang_mills_existence_axiom",
     "LieAlgValued1FormIsSmooth.placeholder",
     "LieAlgValued2FormIsSmooth.placeholder"
