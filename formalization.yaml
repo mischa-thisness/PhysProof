@@ -1285,11 +1285,11 @@ alignment:
       module: PhysProof.Targets.TheoryCerts.Mvw2Pilot.Cert
       status: special_case
       note: "PP-0295; empirical-epistemic; WP25 + FNAL 2025 contract pass & 3 mutant rejections"
-    - source: "PDG 2026 BBN / WP25: pure CIC_0 UV Z-prime + leptoquark matching certificate rejecting light L_mu-L_tau and light Dirac nu_R BBN mutants."
+    - source: "Janot and Jadach (2020) / WP25: Z-prime certificate that accepts one anomaly-free charge table and rejects four doctored tables by anomaly, positivity, muon g-2 and Z-width neutrino count."
       lean: PhysProof.TheoryCerts.UvZPrimeLeptoquark.cert_bundle_all_controls_pass
       module: PhysProof.Targets.TheoryCerts.UvZPrimeLeptoquark.Cert
       status: special_case
-      note: "PP-0296; empirical-epistemic; anomaly-free UV matching & BBN/WP25 mutant rejections"
+      note: "PP-0296; empirical-epistemic; anomaly, positivity, g-2 & Z-width N_nu checks; 4 mutants"
     - source: "Landauer (1961): zero-Mathlib constructive finite pigeonhole theorem proving fiberCount T y * bIn <= bOut for any reversible gate embedding."
       lean: PhysProof.InformationThermodynamics.LandauerErasureCert.landauer_fiber_bath_bound
       module: PhysProof.Foundations.InformationThermodynamics.LandauerErasureCert
@@ -1535,7 +1535,7 @@ alignment:
       module: PhysProof.Geometry.FiberBundle.LocalTriviality
       status: whole
       note: PP-0113; qft-gauge-geometry
-    - source: "Johnstone, Sketches of an Elephant (Sec. 6, Prop. 6.1): degree-0 Cech gluing property for compatible local families on finite-top poset downset covers."
+    - source: "Project paper The In-Verse Elephant, Compiled (Sec. 6, Prop. 6.1): degree-0 Cech gluing property for compatible local families on finite-top poset downset covers."
       lean: PhysProof.CategoryTheory.CechSet.gluingProperty_holds
       module: PhysProof.CategoryTheory.CechSetCohomology
       status: clauses

@@ -649,7 +649,7 @@ headline_scope PhysProof.Complexity.CellProbeCleanRoom0.cellProbe0_master_certif
   (grade := special_case "Finitary d=1 & clean-state; no amortized or >1 write amp")
   (axioms := [])
   (not_verified := "No super-unit (>1) write amplification, no amortized dynamic bounds \
-    (incl. d=1), and no asymptotic log* N cell-probe bounds.")
+    (incl. d=1), and no asymptotic log log log N cell-probe bounds.")
 
 headline_scope PhysProof.InformationThermodynamics.SpaceBoundedCellProbeThermo.space_bounded_cell_probe_thermo_synthesis
   (pillar := "compute-info-silicon")
@@ -1079,8 +1079,8 @@ headline_scope PhysProof.TheoryCerts.Mvw2Pilot.cert_bundle_all_controls_pass
 
 headline_scope PhysProof.TheoryCerts.UvZPrimeLeptoquark.cert_bundle_all_controls_pass
   (pillar := "empirical-epistemic")
-  (source := "PDG 2026 BBN / WP25: pure CIC_0 UV Z-prime + leptoquark matching certificate rejecting light L_mu-L_tau and light Dirac nu_R BBN mutants.")
-  (grade := special_case "anomaly-free UV matching & BBN/WP25 mutant rejections")
+  (source := "Janot and Jadach (2020) / WP25: Z-prime certificate that accepts one anomaly-free charge table and rejects four doctored tables by anomaly, positivity, muon g-2 and Z-width neutrino count.")
+  (grade := special_case "anomaly, positivity, g-2 & Z-width N_nu checks; 4 mutants")
   (axioms := [])
   (not_verified := "Full 2-loop RGE running and collider recast beyond encoded PDG/WP25 bounds.")
 
@@ -1379,7 +1379,7 @@ headline_scope PhysProof.freeScalarField_locality_iff_im_massShell_inner_eq_zero
   (source := "Streater and Wightman (Wightman W3): equivalence between spacelike commutativity of 4D massive free Segal scalar fields and vanishing imaginary mass-shell inner product.")
   (grade := clauses "W3 spacelike locality iff Im <Ef, Eg> = 0 on mass shell")
   (axioms := [])
-  (not_verified := "Pauli-Jordan distribution computation proving Im <Ef, Eg> = 0 for all spacelike-separated Schwartz test functions.")
+  (not_verified := "Only the equivalence. That Im <Ef, Eg> is 0 at spacelike separation is proved in freeScalarField_locality_constructed.")
 
 headline_scope PhysProof.LocallyTrivialPrincipalBundle.exists_subdivision_along_path
   (pillar := "qft-gauge-geometry")
@@ -1395,7 +1395,7 @@ headline_scope PhysProof.LocallyTrivialPrincipalBundle.exists_relatively_compact
 
 headline_scope PhysProof.CategoryTheory.CechSet.gluingProperty_holds
   (pillar := "qft-gauge-geometry")
-  (source := "Johnstone, Sketches of an Elephant (Sec. 6, Prop. 6.1): degree-0 Cech gluing property for compatible local families on finite-top poset downset covers.")
+  (source := "Project paper The In-Verse Elephant, Compiled (Sec. 6, Prop. 6.1): degree-0 Cech gluing property for compatible local families on finite-top poset downset covers.")
   (grade := clauses "degree-0 gluing on finite-top poset downset covers")
   (axioms := [])
   (not_verified := "General Grothendieck-site sheafification and higher-degree descent on arbitrary topological covers.")
@@ -1461,7 +1461,7 @@ headline_scope PhysProof.Awareness.bf_unrestrictedSRT_false
   (source := "Diagonalization refutation showing unrestricted self-referential fixed points fail for arbitrary Brainfuck program transformers.")
   (grade := refutes "unrestricted Brainfuck self-referential fixed-point claim")
   (axioms := [])
-  (not_verified := "Refutes unrestricted non-computable code transformers F; Kleene recursion theorem for computable F is not contradicted.")
+  (not_verified := "F is computable. Kleene's theorem is not contradicted: a step-limited language cannot express every computable function.")
 
 headline_scope PhysProof.validation_omnibus_conj
   (pillar := "empirical-epistemic")
