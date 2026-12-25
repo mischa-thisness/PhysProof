@@ -278,14 +278,11 @@ theorem gqhe_w7_hall_conductance_spacing_matches_derived :
     ring
   · simp [graphene_rxy_nu10, graphene_rxy_nu2, graphene_qhe_rk_ohm]
     norm_num
-  · change graphene_qhe_diracHallResistance 0 ∈ Set.Icc (129064 / 10 : ℝ) (1290641 / 100)
-    simp [graphene_qhe_diracHallResistance, graphene_qhe_rk_ohm]
+  · simp [graphene_qhe_diracHallResistance, graphene_qhe_rk_ohm]
     norm_num
-  · change graphene_qhe_diracHallResistance 1 ∈ Set.Icc (43021 / 10 : ℝ) (430215 / 100)
-    simp [graphene_qhe_diracHallResistance, graphene_qhe_rk_ohm]
+  · simp [graphene_qhe_diracHallResistance, graphene_qhe_rk_ohm]
     norm_num
-  · change graphene_qhe_diracHallResistance 2 ∈ Set.Icc (2581279 / 1000 : ℝ) (2581282 / 1000)
-    simp [graphene_qhe_diracHallResistance, graphene_qhe_rk_ohm]
+  · simp [graphene_qhe_diracHallResistance, graphene_qhe_rk_ohm]
     norm_num
 
 theorem gqhe_w7_bilayer_exclusion_and_sdh_phase_matches_derived :
@@ -329,11 +326,7 @@ theorem gqhe_w7_bilayer_exclusion_and_sdh_phase_matches_derived :
       linarith
     have hMN_nat : 2 * M + 1 = 2 * N + 2 := by exact_mod_cast hMN_real
     omega
-  · change gqhe_w7_bilayerHallResistance 0 ∉
-      (Set.Icc (129064 / 10 : ℝ) (1290641 / 100) ∪
-       Set.Icc (43021 / 10 : ℝ) (430215 / 100) ∪
-       Set.Icc (2581279 / 1000 : ℝ) (2581282 / 1000))
-    intro hmem
+  · intro hmem
     simp only [gqhe_w7_bilayerHallResistance, graphene_qhe_rk_ohm,
       Set.mem_union, Set.mem_Icc] at hmem
     rcases hmem with (⟨hb, _⟩ | ⟨_, hb⟩) | ⟨_, hb⟩ <;> norm_num at hb

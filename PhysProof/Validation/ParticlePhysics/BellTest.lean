@@ -40,7 +40,7 @@ def aspect1982 : Measurement where
   source := "Aspect, Grangier & Roger, Phys. Rev. Lett. 49, 91 (1982)"
   doi := "10.1103/PhysRevLett.49.91"
   year := 1982
-  value := 270 / 100
+  value := 2697 / 1000
   uncertainty := 15 / 1000
   uncertainty_nonneg := by norm_num
   dimension := Dimension.dimensionless
@@ -197,6 +197,10 @@ theorem bell_w5_singlet_optimal_chsh_and_two_benchmarks_matches_derived
     (model.correlation 0 0 + model.correlation 0 1 +
       model.correlation 1 0 - model.correlation 1 1) <
       (aspect1982.value : ℝ) - aspect1982.uncertainty := by
+  have hS_upper :
+      model.correlation 0 0 + model.correlation 0 1 +
+      model.correlation 1 0 - model.correlation 1 1 ≤ 2 :=
+    (abs_le.mp (chsh_inequality model)).2
   refine ⟨quantum_violates_chsh, singlet_correlation_matches_derived, hensen2015_chsh_long_chain model, ?_⟩
   · have h : (2 : ℝ) < (aspect1982.value : ℝ) - aspect1982.uncertainty := by
       simp [aspect1982]; norm_num
@@ -258,7 +262,7 @@ noncomputable def bell_w14_lhvSignificance (m : Measurement) : ℝ :=
 
 theorem bell_w14_violation_significance_and_consistency_matches_derived :
     bell_w14_lhvSignificance hensen2015 = 21 / 10 ∧
-    bell_w14_lhvSignificance aspect1982 = 140 / 3 ∧
+    bell_w14_lhvSignificance aspect1982 = 697 / 15 ∧
     TestablePrediction.isConsistent (alpha := HensenBellTest) ∧
     TestablePrediction.isConsistent (alpha := AspectBellTest) := by
   exact ⟨by unfold bell_w14_lhvSignificance; simp [hensen2015]; norm_num,
@@ -273,7 +277,7 @@ theorem bell_w14_singlet_collinear_orthogonality_and_tsirelson_fraction_matches_
     ((hensen2015.value : ℝ) / ‖PhysProof.Quantum.PauliCHSH.chshOp‖) ^ 2 ∈
       Set.Icc (73 / 100 : ℝ) (74 / 100) ∧
     ((aspect1982.value : ℝ) / ‖PhysProof.Quantum.PauliCHSH.chshOp‖) ^ 2 ∈
-      Set.Icc (91 / 100 : ℝ) (92 / 100) := by
+      Set.Icc (90 / 100 : ℝ) (91 / 100) := by
   have hnorm_sq : ‖PhysProof.Quantum.PauliCHSH.chshOp‖ ^ 2 = 8 :=
     bell_w6_landau_commutator_obstruction_and_squared_window_matches_derived.2.2.1
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
@@ -299,7 +303,7 @@ theorem bell_w18_singlet_special_angle_correlations_and_squared_excess_matches_d
     (∀ b : ℝ, (quantumCorrelation_singlet (Real.pi / 2) b) ^ 2 +
       (quantumCorrelation_singlet 0 b) ^ 2 = 1) ∧
     ((hensen2015.value : ℝ) ^ 2 - 4) ∈ Set.Icc (185 / 100 : ℝ) (186 / 100) ∧
-    ((aspect1982.value : ℝ) ^ 2 - 4) ∈ Set.Icc (329 / 100 : ℝ) (330 / 100) := by
+    ((aspect1982.value : ℝ) ^ 2 - 4) ∈ Set.Icc (327 / 100 : ℝ) (328 / 100) := by
   refine ⟨?_, ?_, ?_, by rw [Set.mem_Icc]; simp [hensen2015]; norm_num,
     by rw [Set.mem_Icc]; simp [aspect1982]; norm_num⟩
   · unfold quantumCorrelation_singlet
@@ -319,7 +323,7 @@ theorem bell_w18_squared_tsirelson_headroom_and_disjoint_aspect_loophole_free_ma
     (‖PhysProof.Quantum.PauliCHSH.chshOp‖ ^ 2 - (hensen2015.value : ℝ) ^ 2) ∈
       Set.Icc (214 / 100 : ℝ) (215 / 100) ∧
     (‖PhysProof.Quantum.PauliCHSH.chshOp‖ ^ 2 - (aspect1982.value : ℝ) ^ 2) ∈
-      Set.Icc (70 / 100 : ℝ) (71 / 100) ∧
+      Set.Icc (72 / 100 : ℝ) (73 / 100) ∧
     hensen2015.disjointFrom aspect1982 := by
   have hnorm_sq : ‖PhysProof.Quantum.PauliCHSH.chshOp‖ ^ 2 = 8 :=
     bell_w6_landau_commutator_obstruction_and_squared_window_matches_derived.2.2.1
@@ -331,7 +335,7 @@ theorem bell_w22_singlet_angle_reflection_half_turn_and_1sigma_intervals_matches
     (∀ a b : ℝ, quantumCorrelation_singlet a b = quantumCorrelation_singlet b a) ∧
     (∀ a b : ℝ, quantumCorrelation_singlet a (b + Real.pi) = -quantumCorrelation_singlet a b) ∧
     hensen2015.interval = Set.Icc (111 / 50 : ℝ) (131 / 50) ∧
-    aspect1982.interval = Set.Icc (537 / 200 : ℝ) (543 / 200) := by
+    aspect1982.interval = Set.Icc (1341 / 500 : ℝ) (339 / 125) := by
   refine ⟨?_, ?_, by unfold Measurement.interval; simp [hensen2015]; norm_num,
     by unfold Measurement.interval; simp [aspect1982]; norm_num⟩
   · intro a b
@@ -343,7 +347,7 @@ theorem bell_w22_singlet_angle_reflection_half_turn_and_1sigma_intervals_matches
 
 theorem bell_w22_relative_lhv_excess_fraction_and_five_halves_threshold_matches_derived :
     ((hensen2015.value : ℝ) - 2) / 2 = 21 / 100 ∧
-    ((aspect1982.value : ℝ) - 2) / 2 = 7 / 20 ∧
+    ((aspect1982.value : ℝ) - 2) / 2 = 697 / 2000 ∧
     (hensen2015.value : ℝ) < 5 / 2 ∧
     (5 / 2 : ℝ) < aspect1982.value ∧
     ¬ aspect1982.consistentWith (Set.Icc 0 (5 / 2)) ∧
@@ -359,7 +363,7 @@ theorem bell_w26_singlet_shift_invariance_sixth_turn_and_3sigma_lhv_clearance_ma
     (∀ a b θ : ℝ, quantumCorrelation_singlet (a + θ) (b + θ) = quantumCorrelation_singlet a b) ∧
     quantumCorrelation_singlet 0 (Real.pi / 6) = -(Real.sqrt 3 / 2) ∧
     (quantumCorrelation_singlet 0 (Real.pi / 6)) ^ 2 = 3 / 4 ∧
-    (aspect1982.value : ℝ) - 3 * aspect1982.uncertainty = 531 / 200 := by
+    (aspect1982.value : ℝ) - 3 * aspect1982.uncertainty = 663 / 250 := by
   have hpi6 : quantumCorrelation_singlet 0 (Real.pi / 6) = -(Real.sqrt 3 / 2) := by
     unfold quantumCorrelation_singlet
     rw [show (0 : ℝ) - Real.pi / 6 = -(Real.pi / 6) by ring, Real.cos_neg, Real.cos_pi_div_six]
@@ -370,7 +374,7 @@ theorem bell_w26_singlet_shift_invariance_sixth_turn_and_3sigma_lhv_clearance_ma
 
 theorem bell_w26_popescu_rohrlich_headroom_and_loophole_free_overlap_matches_derived :
     4 - (hensen2015.value : ℝ) = 79 / 50 ∧
-    4 - (aspect1982.value : ℝ) = 13 / 10 ∧
+    4 - (aspect1982.value : ℝ) = 1303 / 1000 ∧
     (59 / 25 : ℝ) ∈ hensen2015.interval ∧
     ¬ aspect1982.consistentWith (Set.Icc 4 4) := by
   exact ⟨by simp [hensen2015]; norm_num, by simp [aspect1982]; norm_num,
@@ -383,7 +387,7 @@ theorem bell_w30_singlet_five_sixth_turn_and_aspect_hensen_shift_matches_derived
     (∀ a b : ℝ,
       (quantumCorrelation_singlet a (b - Real.pi / 2)) ^ 2 +
         (quantumCorrelation_singlet a b) ^ 2 = 1) ∧
-    (aspect1982.value : ℝ) - hensen2015.value = 7 / 25 ∧
+    (aspect1982.value : ℝ) - hensen2015.value = 277 / 1000 ∧
     TestablePrediction.isConsistent (alpha := HensenBellTest) ∧
     TestablePrediction.isConsistent (alpha := AspectBellTest) := by
   have h56 : quantumCorrelation_singlet 0 (5 * Real.pi / 6) = Real.sqrt 3 / 2 := by
@@ -400,7 +404,7 @@ theorem bell_w30_singlet_five_sixth_turn_and_aspect_hensen_shift_matches_derived
   nlinarith [Real.sin_sq_add_cos_sq (b - a)]
 
 theorem bell_w30_multi_sigma_lhv_clearance_and_sub_220_refutations_matches_derived :
-    (aspect1982.value : ℝ) - 5 * aspect1982.uncertainty = 21 / 8 ∧
+    (aspect1982.value : ℝ) - 5 * aspect1982.uncertainty = 1311 / 500 ∧
     (hensen2015.value : ℝ) - 2 * hensen2015.uncertainty = 101 / 50 ∧
     (2 : ℝ) < (hensen2015.value : ℝ) - 2 * hensen2015.uncertainty ∧
     ¬ hensen2015.consistentWith (Set.Icc 0 (11 / 5)) := by
@@ -426,8 +430,8 @@ theorem bell_w34_2pi3_shift_matches_derived :
       Real.cos_neg, Real.cos_add_pi, Real.cos_pi_div_three, neg_neg]
 
 theorem bell_w34_3sigma_span_matches_derived :
-    (aspect1982.value : ℝ) - 10 * aspect1982.uncertainty = 51 / 20 ∧
-    (aspect1982.value : ℝ) + 10 * aspect1982.uncertainty = 57 / 20 ∧
+    (aspect1982.value : ℝ) - 10 * aspect1982.uncertainty = 2547 / 1000 ∧
+    (aspect1982.value : ℝ) + 10 * aspect1982.uncertainty = 2847 / 1000 ∧
     (5 / 2 : ℝ) < (aspect1982.value : ℝ) - 10 * aspect1982.uncertainty ∧
     TestablePrediction.isConsistent (alpha := AspectBellTest) := by
   exact ⟨by simp [aspect1982]; norm_num, by simp [aspect1982]; norm_num, by simp [aspect1982]; norm_num,

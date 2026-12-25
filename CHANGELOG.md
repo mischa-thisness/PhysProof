@@ -14,6 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - 18 ladder theorems go. They compared a theorem with an unrelated measurement, or a theoretical number with itself.
   - 69 registry values were **mislabelled**: theory values, unit definitions, estimates, or designs of planned experiments, listed as measurements. The numbers stay, but they leave the omnibus. 11 of them get the new type `TheoryValue`, which no experimental test accepts (`kerr_shadow_radius_coefficient`, `buzek_hillery_universal_1to2_ceiling`, `sdc_linear_optics_classical_bound`, `sdc_quantum_theoretical_maximum`, `duda_2013_rans_overhead`, `szilard_theoretical_ceiling`, `graphene_rxy_nu2`, `graphene_rxy_nu6`, `graphene_rxy_nu10`, `graphene_berry_phase`, `bcs_gap_ratio`). The other 58 are named with a reason in `nonMeasuredExperiments`, and `assert_omnibus_complete` fails if one returns.
   - The omnibus now holds 180 predictions, 83 refutations, and 52 bands.
+  - Known and still counted: four of the 52 bands are not measurements. `muon_amu_sm_wp25` and `electron_ae_qed` are theoretical predictions. `alpha_inverse_mutant` and `alpha_s_5sigma_high` are wrong on purpose, to show what the wide bands accept. A later change removes them from the count.
 - **Registered Values That Were Wrong (`PhysProof/Validation/`, `references.bib`, `citation_lock.json` — 2026-12-25):** 15 values had no support in the cited paper, or contradicted it. They are removed with every theorem that rests on them; theorems with other correct parts keep those parts.
   - Giustina (2015) `2.36` and Shalm (2015) `2.37`, two entries each: neither paper reports a CHSH value in its main text. Both test inequalities of the Clauser–Horne type.
   - Cummins (2002) `0.8333 ± 0.01`: the paper gives 5/6 only as the ideal cloning fidelity.
@@ -25,7 +26,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - The graphene plateaus, the graphene Berry phase, and the BCS gap ratio, counted above as `TheoryValue`, were also wrong as measurements: they were exact theory values with invented error bars.
 - **Records Corrected (`BellTest`, `LorentzViolationGRBTest`, `references.bib` — 2026-12-25):**
   - GRB 221009A limit on linear Lorentz violation: from `1.2 × 10^19` GeV to `1.0 × 10^20` GeV (subluminal, 95 % confidence), as in the paper. The theorems that use it are recomputed.
-  - Aspect `S = 2.697 ± 0.015`: the value was right, but the citation named the December 1982 paper. It is in the July 1982 one (Phys. Rev. Lett. 49, 91).
+  - Aspect (1982): the citation named the December paper, but the value stands in the July one (Phys. Rev. Lett. 49, 91), and it is `S = 2.697 ± 0.015`, not the rounded `2.70`. The theorems that use it are recomputed.
 
 ### Added
 - **Path A Curated Pillar Landmark Sweep (`PP-0279`–`PP-0332`: `54` New Tags & Graded Headlines Across `51` Modules) (`PhysProof/Validation/{HeadlineScopeLedger,TagRegistry,RootGates}.lean`, `.github/scripts/update_status.py`, `formalization.yaml`, `docs/{ATLAS,GUIDE,facts.json}`, `README.md`, `TRUST.md`, `AGENTS.md`, `llms.txt` — 2026-12-24):**

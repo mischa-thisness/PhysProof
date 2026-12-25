@@ -260,8 +260,7 @@ theorem sc_w7_bcs_single_gap_and_euler_identity_matches_derived :
       sc_w7_bcsSingleGapRatio, Set.mem_Icc] at hTc ⊢
     push_cast at hTc
     constructor <;> nlinarith [hbcs.1, hbcs.2, hTc.1, hTc.2]
-  · change bcsGapRatio ∈ Set.Icc (350 / 100 : ℝ) (356 / 100)
-    rw [Set.mem_Icc]
+  · rw [Set.mem_Icc]
     constructor <;> linarith [hbcs.1, hbcs.2]
 
 theorem sc_w7_london_stiffness_and_ybco_scale_matches_derived :
