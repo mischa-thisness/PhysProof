@@ -156,6 +156,7 @@ import PhysProof.Analysis.Distribution.TemperedDistribution
 import PhysProof.Analysis.FunctionalIntegral.EllTwoGaussian
 import PhysProof.Analysis.FunctionalIntegral.GaussianMeasure
 import PhysProof.Analysis.FunctionalIntegral.ReflectionPositivity
+import PhysProof.Analysis.GreenFunction.MassiveGreen
 import PhysProof.Analysis.Hermitian.CauchyInterlacing
 import PhysProof.Analysis.Hermitian.ComplexJacobiCount
 import PhysProof.Analysis.Hermitian.CourantFischerMinMax
@@ -312,6 +313,8 @@ import PhysProof.Combinatorics.PlaneColoring.MeasurableAssembly
 import PhysProof.Combinatorics.PlaneColoring.MeasurableProper
 import PhysProof.Combinatorics.PlaneColoring.Metric
 import PhysProof.Combinatorics.PlaneColoring.Seven
+import PhysProof.Combinatorics.WickAmplitude
+import PhysProof.Combinatorics.WickPairing
 import PhysProof.Computable.HydrogenSpectrum
 import PhysProof.Foundations.AlgorithmicInfo.AlgorithmicProbability
 import PhysProof.Foundations.AlgorithmicInfo.AsymptoticTwoPartMDL
@@ -970,6 +973,12 @@ import PhysProof.Physics.QFT.FreeField.FreeScalarUniformCovarianceTransfer
 import PhysProof.Physics.QFT.FreeField.FreeScalarVacuumAlgebraNet
 import PhysProof.Physics.QFT.FreeField.FreeScalarVacuumCyclicity
 import PhysProof.Physics.QFT.FreeField.FreeScalarVacuumSpectralProjection
+import PhysProof.Physics.QFT.FreeField.FreeSchwingerConfigurations
+import PhysProof.Physics.QFT.FreeField.FreeSchwingerFlatness
+import PhysProof.Physics.QFT.FreeField.FreeSchwingerHierarchy
+import PhysProof.Physics.QFT.FreeField.FreeSchwingerOSAxioms
+import PhysProof.Physics.QFT.FreeField.FreeSchwingerReflection
+import PhysProof.Physics.QFT.FreeField.FreeSchwingerSplitting
 import PhysProof.Physics.QFT.FreeField.MassShellConjugation
 import PhysProof.Physics.QFT.FreeField.MassShellLorentz
 import PhysProof.Physics.QFT.FreeField.MassShellSpectrum

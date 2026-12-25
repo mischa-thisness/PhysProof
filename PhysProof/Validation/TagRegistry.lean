@@ -836,6 +836,30 @@ register_nontrivial_witness
   PhysProof.OS_reconstruction_unconditional
   "trivialOSTheory inhabits OSTheory (non-trivial interacting OS witness remains open)"
 
+register_nontrivial_witness
+  PhysProof.OSSchwartz.Hierarchy
+  PhysProof.FreeSchwinger.hierarchy
+  PhysProof.FreeSchwinger.hierarchy_hasConnectedTwoPoint
+  "free massive scalar field in four dimensions, with a connected two-point function"
+
+register_nontrivial_witness
+  PhysProof.OSSchwartz.OSAxioms
+  PhysProof.FreeSchwinger.hierarchy_osAxioms
+  PhysProof.FreeSchwinger.hierarchy_hasConnectedTwoPoint
+  "free massive scalar field in four dimensions"
+
+register_nontrivial_witness
+  PhysProof.OSSchwartz.HasExponentialClustering
+  PhysProof.FreeSchwinger.hierarchy_hasExponentialClustering
+  PhysProof.FreeSchwinger.hierarchy_hasConnectedTwoPoint
+  "free massive scalar field clusters at rate m"
+
+register_nontrivial_witness
+  PhysProof.OSSchwartz.HasConnectedTwoPoint
+  PhysProof.FreeSchwinger.hierarchy_hasConnectedTwoPoint
+  PhysProof.FreeSchwinger.hierarchy_hasConnectedTwoPoint
+  "free massive scalar field at a bump function around time one"
+
 def gappedTwoLevelFiniteSpectrum : PhysProof.FiniteSpectrum := [0, 3]
 
 theorem gappedTwoLevelFiniteSpectrum_hasGap :
@@ -1842,6 +1866,11 @@ add_to_phys_tag "PP-0332" "Even-torus Wilson RP" PhysProof.WilsonEvenTorusLinkRe
 add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.WilsonEvenTorusLinkReflection.internalTangentLinkTraceEven_pair_nonneg
 add_to_lit_ref BIB "OsterwalderSeiler1978" "Even-torus link RP" PhysProof.WilsonEvenTorusLinkReflection.internalTangentLinkTraceEven_pair_nonneg
 
+add_to_phys_tag "PP-0342" "Free field meets OS" PhysProof.FreeSchwinger.freeField_meets_reconstruction_hypotheses
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.FreeSchwinger.freeField_meets_reconstruction_hypotheses
+add_to_lit_ref OS "CMP 42 (1975)" "free-field example" PhysProof.FreeSchwinger.freeField_meets_reconstruction_hypotheses
+add_to_lit_ref BIB "GlimmJaffe1987" "free field OS axioms" PhysProof.FreeSchwinger.freeField_meets_reconstruction_hypotheses
+
 add_to_phys_tag "PP-0346" "OS gap to Wightman" PhysProof.OS_massGap_implies_Wightman_massGap_unconditional
 add_to_phys_tier frontier "qft-gauge-geometry" PhysProof.OS_massGap_implies_Wightman_massGap_unconditional
 add_to_lit_ref OS "CMP 42 (1975)" "axiom-based form" PhysProof.OS_massGap_implies_Wightman_massGap_unconditional
@@ -2247,6 +2276,7 @@ assert_premises_not_refutable PhysProof.UnboundedOperator.nelson_analytic_vector
 assert_premises_not_refutable PhysProof.minlos_extension
 assert_premises_not_refutable PhysProof.UnitaryBundleLift.Identification.norm_rectHolonomy_sub_area_le
 assert_premises_not_refutable PhysProof.WilsonEvenTorusLinkReflection.internalTangentLinkTraceEven_pair_nonneg
+assert_premises_not_refutable PhysProof.FreeSchwinger.freeField_meets_reconstruction_hypotheses
 assert_premises_not_refutable PhysProof.OS_massGap_implies_Wightman_massGap_unconditional
 assert_premises_not_refutable PhysProof.os_reconstruction_with_mass_gap_unconditional
 assert_premises_not_refutable PhysProof.lattice_to_wightman_unconditional

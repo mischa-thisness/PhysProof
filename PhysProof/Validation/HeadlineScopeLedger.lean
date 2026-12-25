@@ -125,7 +125,7 @@ import PhysProof.Analysis.Measure.Minlos
 import PhysProof.Geometry.FiberBundle.HolonomyIdentification
 import PhysProof.Physics.QFT.Constructive.WilsonEvenTorusLinkReflection
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 149 root headlines (185 total with Wave1/2A/2A2/2B/2B2/2C/3). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 150 root headlines (186 total with Wave1/2A/2A2/2B/2B2/2C/3). -/
 
 set_option linter.style.longLine false
 
@@ -162,8 +162,8 @@ headline_scope PhysProof.OS_massGap_implies_Wightman_massGap_unconditional
     with the standard corollary that exponential clustering gives a mass gap.")
   (grade := conditional_on "= OS reconstruction axiom; one real scalar field")
   (axioms := ["PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom"])
-  (not_verified := "The reconstruction, which the axiom asserts. No Schwinger functions in \
-    the library are shown to meet every hypothesis.")
+  (not_verified := "The reconstruction, which the axiom asserts. The free \
+    scalar field (PP-0342) is the only example shown to meet every hypothesis.")
 
 headline_scope PhysProof.os_reconstruction_with_mass_gap_unconditional
   (pillar := "qft-gauge-geometry")
@@ -171,8 +171,16 @@ headline_scope PhysProof.os_reconstruction_with_mass_gap_unconditional
     with the standard corollary that exponential clustering gives a mass gap.")
   (grade := conditional_on "= OS reconstruction axiom; one real scalar field")
   (axioms := ["PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom"])
-  (not_verified := "The reconstruction, which the axiom asserts. No Schwinger functions in \
-    the library are shown to meet every hypothesis.")
+  (not_verified := "The reconstruction, which the axiom asserts. The free \
+    scalar field (PP-0342) is the only example shown to meet every hypothesis.")
+
+headline_scope PhysProof.FreeSchwinger.freeField_meets_reconstruction_hypotheses
+  (pillar := "qft-gauge-geometry")
+  (source := "Osterwalder and Schrader (1973, 1975) and Glimm and Jaffe (1987): the free scalar \
+    field of mass m > 0 in four dimensions satisfies the Osterwalder-Schrader axioms with \
+    linear growth, clusters exponentially at rate m and has a connected two-point function.")
+  (grade := whole)
+  (axioms := [])
 
 headline_scope PhysProof.lattice_to_wightman_unconditional
   (pillar := "qft-gauge-geometry")
@@ -1327,7 +1335,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_unconditional
     "PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom"
   ])
 
-assert_headline_scope_count 149
+assert_headline_scope_count 150
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`
