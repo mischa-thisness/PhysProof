@@ -11,7 +11,6 @@ def storzEmpiricalTierCode : Nat := 3
 def storzCausalStatus : String := "RetrospectiveCanonical"
 def storzZeroBundledRawData : Bool := true
 def storz2023Doi : String := "10.1038/s41586-023-05885-0"
-def storz2023Arxiv : String := "2303.00051"
 
 def intLeBool (a b : Int) : Bool :=
   match b - a with
