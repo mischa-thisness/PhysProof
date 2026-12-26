@@ -3,7 +3,7 @@ import Mathlib.Algebra.Order.Archimedean.Basic
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! uv_stability gaming witness — executed — Executes the two stated-but-unexecuted reasons in RenormalizationGroup.lean's uv_stability NOTE. -/
+/-! Renormalization Group Statement Audit — A decreasing sequence of couplings exists without any gauge theory, so its existence is not ultraviolet stability. `CouplingRecursion` excludes the simplest such sequence. -/
 
 namespace PhysProof.Constructive
 

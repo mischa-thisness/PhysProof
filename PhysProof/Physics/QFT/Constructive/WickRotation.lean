@@ -14,16 +14,6 @@ import PhysProof.Analysis.SpectralTheory.BoundedBorelIntegration
 
 namespace PhysProof
 
-theorem wick_rotation_wightman_to_schwinger
-    {FieldIndex : Type*} [DecidableEq FieldIndex] [Fintype FieldIndex]
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    (wightman : WightmanTheory FieldIndex H)
-    (hgap : ∃ Δ : ℝ, 0 < Δ ∧ wightman.hasMassGap Δ) :
-    ∃ (os : OSTheory), ∃ Δ : ℝ, 0 < Δ ∧ os.hasMassGap Δ := by
-  obtain ⟨Δ, hΔpos, hΔgap⟩ := hgap
-  obtain ⟨os, hos⟩ := Wightman_massGap_implies_OS_massGap wightman Δ hΔpos hΔgap
-  exact ⟨os, Δ, hΔpos, hos⟩
-
 theorem schwinger_two_point_decay
     (os : OSTheory) (Δ : ℝ) (hgap : os.hasMassGap Δ) :
     ∃ (C : ℝ) (K : EuclideanSpace ℝ (Fin (4 * 2)) → ℝ),

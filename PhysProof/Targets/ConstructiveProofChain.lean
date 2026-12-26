@@ -112,7 +112,7 @@ def constructiveProofChain : List ProofStep := [
       "Physics.QFT.Constructive.WickRotation"
     status := .partiallyDone
     dependsOn := []
-    keyResult := "wick_rotation_wightman_to_schwinger"
+    keyResult := "schwinger_two_point_decay"
     output := "t -> -i*tau, S_2(tau) ~ " ++
       "exp(-Delta*tau) encodes mass gap"
     physicsContent := "exp(iS) -> exp(-S_E). " ++

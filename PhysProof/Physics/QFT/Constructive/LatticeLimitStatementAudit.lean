@@ -5,7 +5,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! latticeGap statement ladder — executed — Executes the refused-escape registry's own never-run claims about latticeGapSurvivesContinuumLimit_unconditional. -/
+/-! Lattice Gap Statement Audit — Which formulations of a uniform lattice gap have content. `TargetConclusion`, once stated here as an open theorem, says only that a positive number exists. -/
 
 namespace PhysProof.Constructive
 

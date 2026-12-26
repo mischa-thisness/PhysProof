@@ -85,27 +85,6 @@ theorem asymptotic_freedom_SUN (N : ℕ) (hN : 2 ≤ N) :
     h_sqrt_atTop.inv_tendsto_atTop
   exact h_tendsto.congr (fun a => by simp [one_div])
 
-opaque BalabanPolymerRepresentation (d N : ℕ) : Prop
-
-opaque BalabanOscillationBound (d N : ℕ) : Prop
-
-opaque BalabanLargeFieldSuppression (d N : ℕ) : Prop
-
-structure BalabanStructuralPackage (d N : ℕ) where
-  polymer_convergence : BalabanPolymerRepresentation d N
-  oscillation_bound : BalabanOscillationBound d N
-  large_field_suppression : BalabanLargeFieldSuppression d N
-
-theorem uv_stability (N : ℕ) (_hN : 2 ≤ N)
-    (_bsp : BalabanStructuralPackage 4 N) :
-    ∃ (g₀ : ℝ), 0 < g₀ ∧
-      ∀ (g : ℝ), 0 < g → g < g₀ →
-        ∃ (rg_steps : ℕ → RGStep 4),
-          (rg_steps 0).coupling_in = g ∧
-          (∀ k, (rg_steps (k + 1)).coupling_in = (rg_steps k).coupling_out) ∧
-          ∀ k, (rg_steps k).coupling_out < (rg_steps k).coupling_in := by
-  sorry
-
 structure CouplingRecursion where
   N : ℕ
   hN : 2 ≤ N
