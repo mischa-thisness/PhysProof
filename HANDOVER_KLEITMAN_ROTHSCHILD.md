@@ -320,7 +320,7 @@ An independent `Gemini Neon (XHigh)` blind reviewer audited all 3 files directly
 ## 7. Journal Entry & Page Text (Ready for `physproof-live`)
 
 ### 7.1 Milestone JSON Draft (`physproof-live/chronicle/milestones.json`)
-Fill in final commit SHAs, `pp_tags`, and updated `metrics`/`deltas` after integration:
+> Integrator: replace `commits`, `worker_rev`, `metrics`, `deltas`, and populate `pp_tags` with the claimed `PP-XXXX` numbers on landing. This draft passes `chronicle_build.validate_chronicle_source` verbatim when prepended to `milestones.json`.
 
 ```json
 {
@@ -330,49 +330,110 @@ Fill in final commit SHAs, `pp_tags`, and updated `metrics`/`deltas` after integ
   "title": "How many partial orders exist on n elements? Leading-order Kleitman-Rothschild proved",
   "summary": "We proved the leading-order Kleitman-Rothschild asymptotic formula for labeled partial orders on n elements: the base-2 logarithm of their count P_n satisfies log2(P_n) / n^2 -> 1/4 as n grows, or equivalently log2(P_n) = n^2/4 + o(n^2). The lower bound reuses our height-2 bipartite causal-set injection to get at least 2^(floor(n/2) * ceil(n/2)) partial orders, and exact counts for n = 0, 1, 2, 3 (1, 1, 3, 19) are verified in the kernel. For the upper bound, every finite partial order is uniquely recovered from a linear extension and its undirected cover graph, which is always triangle-free, giving P_n <= n! * T_n. Using Szemeredi's regularity lemma, triangle counting, and Mantel's theorem, we also proved the leading-order Erdos-Kleitman-Rothschild limit log2(T_n) / n^2 -> 1/4 for triangle-free graphs. What is not proved: the sharper 3n/2 + O(log n) lower-order terms, the theorem that almost all posets have three layers, general non-T0 finite topologies, or a polynomial error rate (the regularity threshold is tower-type).",
   "commits": {
-    "physproof": "<INTEGRATED_PHYSPROOF_SHA>",
-    "physproof_system": null,
-    "physproof_live": "<INTEGRATED_LIVE_SHA>"
+    "physproof": "17a950087247be1241feef35524bcc1c39bc1dcc",
+    "physproof_system": "c6d328975abadedabcbec203c563f55ad07be1d2",
+    "physproof_live": "990107ae387d6f61ee97d7ab8094073b163454ae"
   },
   "toolchain": "leanprover/lean4:v4.37.0",
-  "worker_rev": "<WORKER_REV>",
+  "worker_rev": "0.19.81",
   "audit_verdict": {
     "status": "PASS",
-    "lean_audit": "All 3 new modules compile with 0 errors and 0 warnings on stock Lean v4.37.0, pass all 11 PhysProof root linters (including partialDomainJunk) with 0 findings across 53 declarations, and passed an independent blind adversarial review (Gemini Neon XHigh, PASS_WITH_NOTES; bookkeeping note on 3 corollary assertions fixed and rebuilt).",
+    "lean_audit": "All 3 new modules compile with 0 errors and 0 warnings on stock Lean v4.37.0, pass all 11 PhysProof root linters (including partialDomainJunk) with 0 findings across 53 declarations (+ 82 auto-generated), and passed an independent blind adversarial review (Gemini Neon XHigh, PASS_WITH_NOTES; bookkeeping note on 3 corollary assertions fixed and rebuilt).",
     "escape_hatches": 0,
     "print_axioms": "All 29 public theorems depend strictly on [propext, Classical.choice, Quot.sound] with 0 custom axioms and 0 sorry."
+  },
+  "metrics": {
+    "dual_b3_e3": 2,
+    "b3_edges": 19,
+    "e3_modules": 33,
+    "e3_witnesses": 659,
+    "whole_headlines": 142,
+    "deep_dossiers": 1919,
+    "live_axioms": 58,
+    "vendored_axioms": 0,
+    "native_decide": 0,
+    "unused_physics_hyp": 4,
+    "val_404_dois": 0,
+    "wasm_proofs": 146
+  },
+  "deltas": {
+    "dual_b3_e3": 0,
+    "b3_edges": 0,
+    "e3_modules": 0,
+    "e3_witnesses": 0,
+    "whole_headlines": 0,
+    "deep_dossiers": 3,
+    "live_axioms": -1,
+    "vendored_axioms": 0,
+    "native_decide": 0,
+    "unused_physics_hyp": 0,
+    "val_404_dois": 0,
+    "wasm_proofs": 0
   },
   "touched_modules": {
     "added": [
       "PhysProof.Foundations.Pregeometry.KleitmanRothschildAsymptotics",
       "PhysProof.Foundations.Pregeometry.PartialOrderCount",
       "PhysProof.Foundations.Pregeometry.TriangleFreeGraphCount"
+    ],
+    "b3_promoted": [],
+    "e3_promoted": [],
+    "dual_b3_e3": [],
+    "refactored_or_repaired": [
+      "PhysProof.Foundations.Pregeometry.FaithfulEmbedding"
+    ],
+    "root_gates": [
+      "PhysProof.Validation.RootGates"
     ]
   },
+  "pp_tags": [],
+  "rtl_blocks": [],
+  "eb_migrations": [],
   "adversarial_audit_catches": [
-    "Pre-merge partialDomainJunk audit caught Nat.sub in (n - n / 2) and unguarded division at n = 0 in Tendsto statements; fixed by using (n + 1) / 2 and positive-index (n + 1), yielding 0 partialDomainJunk findings.",
-    "Blind reviewer noted 3 public corollaries (partialOrderCount_eq_finPoset_card, partialOrderCount_pos, triangleFreeCount_pos) lacked file-bottom assert_pure_kernel/assert_no_sorry guards; added and re-verified."
+    {
+      "id": "KR-AUDIT-01",
+      "title": "Unguarded partial-domain operations in Nat subtraction and unshifted limits",
+      "module": "PhysProof.Foundations.Pregeometry.KleitmanRothschildAsymptotics",
+      "severity": "medium",
+      "caught_before_merge": true,
+      "rejected_shortcut": "Using unguarded natural subtraction (n - n / 2) and division at n = 0 inside asymptotic limit statements.",
+      "kernel_fix": "Rewrote the bipartite exponent as (n / 2) * ((n + 1) / 2) and shifted limit denominators to n + 1, yielding 0 partialDomainJunk findings across all 3 modules."
+    },
+    {
+      "id": "KR-AUDIT-02",
+      "title": "Missing file-bottom kernel assertions on three public corollaries",
+      "module": "PhysProof.Foundations.Pregeometry.PartialOrderCount",
+      "severity": "low",
+      "caught_before_merge": true,
+      "rejected_shortcut": "Omitting explicit file-bottom assert_pure_kernel and assert_no_sorry checks on partialOrderCount_eq_finPoset_card, partialOrderCount_pos, and triangleFreeCount_pos.",
+      "kernel_fix": "Added explicit assert_pure_kernel and assert_no_sorry directives for all three corollaries and rebuilt cleanly."
+    }
   ],
   "links": [],
   "feed": {
     "tag": "PHYSICS",
-    "title": "How many causal orders fit on n points: log2 P_n approaches n^2/4.",
-    "text": "Lean now proves the leading-order Kleitman-Rothschild count for labeled partial orders on n elements, along with the matching triangle-free graph limit, without any extra axioms."
+    "title": "The leading growth rate of finite partial orders.",
+    "text": "As a finite set grows, the base-two logarithm of its partial-order count approaches a quarter of its size squared, matching triangle-free graphs. This proves only the leading rate, not lower-order corrections or the three-layer typical structure."
   }
 }
 ```
 
-### 7.2 Page Text (Dossier `plain_thesis`, `formal_envelope`, and Limits)
+### 7.2 Page Text (Dossier `plain_thesis`, `formal_envelope`, and `limits` — 1:1 per Module)
 
-- **`KleitmanRothschildAsymptotics` (`kleitman_rothschild_leading_order` / `kleitman_rothschild_isLittleO`)**:
-  - `plain_thesis`: "For every positive integer $m$, let $P_m$ be the number of partial orders on a labeled $m$-element set. As $m$ grows without bound, $\log_2(P_m) / m^2$ converges to $1/4$, so $\log_2(P_m) = m^2/4 + o(m^2)$. For every $n$, $P_n$ is at least $2^{\lfloor n/2 \rfloor \lceil n/2 \rceil}$, and exact values $P_0 = 1, P_1 = 1, P_2 = 3, P_3 = 19$ hold."
-  - `formal_envelope`: "Unconditional theorem on `PartialOrder (Fin n)` with `partialOrderCount n = Nat.card (PartialOrder (Fin n))` (proved equal to `@Fintype.card (PartialOrder (Fin n)) inst` for every `Fintype` instance `inst`). Proves `Filter.Tendsto (fun n => Real.logb 2 (partialOrderCount (n + 1) : ℝ) / ((n + 1 : ℕ) : ℝ) ^ 2) Filter.atTop (nhds (1 / 4 : ℝ))` and `(fun n => Real.logb 2 (partialOrderCount n : ℝ) - (n : ℝ) ^ 2 / 4) =o[Filter.atTop] (fun n => (n : ℝ) ^ 2)` using only `[propext, Classical.choice, Quot.sound]`."
-  - `limits`: "Covers only the leading $n^2/4$ term for labeled partial orders. Does not prove the Kleitman-Rothschild (1975) secondary terms $+3n/2 + O(\log n)$, the three-layer structural dominance theorem, non-$T_0$ finite topologies (preorders), unlabeled partial orders, or a polynomial $o(n^2)$ error bound (the Szemerédi regularity threshold $N_0(\varepsilon)$ is tower-type)."
+- **`PartialOrderCount` (`partialOrderCount_le_factorial_mul_triangleFreeCount` / `partialOrderCount_ge_bipartite`)**:
+  - `plain_thesis`: "For every natural number $n$, the count $P_n$ of partial orders on a labeled $n$-element set agrees with the count of reflexive, antisymmetric, transitive relations, takes the exact values $P_0 = 1, P_1 = 1, P_2 = 3, P_3 = 19$, satisfies the two-layer lower bound $P_n \ge 2^{\lfloor n/2 \rfloor \lceil n/2 \rceil} = 2^{\lfloor n^2/4 \rfloor}$, and satisfies the upper reduction $P_n \le n! \cdot T_n$, where $T_n$ is the number of labeled triangle-free simple graphs on $n$ vertices. If $\alpha$ is a finite type of cardinality $k$ carrying a partial order $P$, then $P$ admits a strictly order-preserving bijection to $\mathrm{Fin}\,k$."
+  - `formal_envelope`: "Unconditional combinatorial theorems on `PartialOrder (Fin n)` with `partialOrderCount n = Nat.card (PartialOrder (Fin n))` (proved equal to `@Fintype.card (PartialOrder (Fin n)) inst` for every `Fintype` instance `inst` and to `Nat.card (FinPoset n)` via `partialOrderEquivFinPoset`), together with `exists_linear_extension` (assuming `[Fintype α]` and `Fintype.card α = k`, giving `e : α ≃ Fin k` with `∀ x y, P.lt x y → e x < e y`). Proves `partialOrderCount_zero`/`one`/`two`/`three` (1, 1, 3, 19), `partialOrderCount_ge_bipartite`, `partialOrderCount_ge_pow_quarter`, `partialOrderCount_pos`, `logb_partialOrderCount_ge`, `hasseGraph_cliqueFree_three`, `le_iff_reflTransGen_isCover`, and `partialOrderCount_le_factorial_mul_triangleFreeCount` using only `[propext, Classical.choice, Quot.sound]`."
+  - `limits`: "Covers only exact counts for $n \le 3$, the two-layer bipartite lower bound, linear-extension existence, and the $n! \cdot T_n$ Hasse-graph upper reduction for labeled partial orders on `Fin n`. Does not prove the asymptotic upper bound on $T_n$ or $P_n$ (proved in `TriangleFreeGraphCount` and `KleitmanRothschildAsymptotics`), does not count unlabeled posets, and does not count preorders or non-$T_0$ topologies."
 
 - **`TriangleFreeGraphCount` (`erdos_kleitman_rothschild_leading_order`)**:
-  - `plain_thesis`: "For every positive integer $m$, let $T_m$ be the number of labeled triangle-free simple graphs on $m$ vertices. As $m$ grows without bound, $\log_2(T_m) / m^2$ converges to $1/4$, with $T_n \ge 2^{\lfloor n^2/4 \rfloor}$ for every $n$."
-  - `formal_envelope`: "Unconditional theorem on `{G : SimpleGraph (Fin n) // G.CliqueFree 3}` with `triangleFreeCount n = Nat.card {G : SimpleGraph (Fin n) // G.CliqueFree 3}`. Proves `Filter.Tendsto (fun n => Real.logb 2 (triangleFreeCount (n + 1) : ℝ) / ((n + 1 : ℕ) : ℝ) ^ 2) Filter.atTop (nhds (1 / 4 : ℝ))` from Szemerédi's regularity lemma, triangle counting, and Mantel's theorem using only `[propext, Classical.choice, Quot.sound]`."
+  - `plain_thesis`: "For every positive integer $m$, let $T_m$ be the number of labeled triangle-free simple graphs on $m$ vertices. As $m$ grows without bound, $\log_2(T_m) / m^2$ converges to $1/4$, with $T_n \ge 2^{\lfloor n^2/4 \rfloor}$ for every $n$. If $0 < \eta$, then eventually $\log_2(T_n) \le (1/4 + \eta) n^2$."
+  - `formal_envelope`: "Unconditional theorem on `{G : SimpleGraph (Fin n) // G.CliqueFree 3}` with `triangleFreeCount n = Nat.card {G : SimpleGraph (Fin n) // G.CliqueFree 3}`. Proves `triangleFreeCount_ge_pow_quarter`, `triangleFreeCount_le_regularity` (assuming $0 < \varepsilon \le 1/4$ and $\lceil 4 / \varepsilon \rceil \le n$), `logb_triangleFreeCount_eventually_le` (assuming $0 < \eta$), and `erdos_kleitman_rothschild_leading_order` (`Filter.Tendsto (fun n => Real.logb 2 (triangleFreeCount (n + 1) : ℝ) / ((n + 1 : ℕ) : ℝ) ^ 2) Filter.atTop (nhds (1 / 4 : ℝ))`) from Szemerédi's regularity lemma, triangle counting, and Mantel's theorem using only `[propext, Classical.choice, Quot.sound]`."
   - `limits`: "Covers only the leading $n^2/4$ exponent for triangle-free graphs ($K_3$-free). Does not prove that almost all triangle-free graphs are bipartite, does not generalize to $K_r$-free graphs for $r \ge 4$, and uses a tower-type regularity threshold."
+
+- **`KleitmanRothschildAsymptotics` (`kleitman_rothschild_leading_order` / `kleitman_rothschild_isLittleO`)**:
+  - `plain_thesis`: "For every positive integer $m$, let $P_m$ be the number of partial orders on a labeled $m$-element set. As $m$ grows without bound, $\log_2(P_m) / m^2$ converges to $1/4$, so $\log_2(P_m) = m^2/4 + o(m^2)$. Separately in this module, `kleitman_rothschild_card_lower_bound` proves $P_n \ge 2^{\lfloor n/2 \rfloor \lceil n/2 \rceil}$ for every $n$, and if $0 < \varepsilon$, then `kleitman_rothschild_eventually_sandwiched` traps $\log_2(P_n)$ between $(1/4 - \varepsilon) n^2$ and $(1/4 + \varepsilon) n^2$ for all sufficiently large $n$."
+  - `formal_envelope`: "Unconditional asymptotic theorems on `PartialOrder (Fin n)` with `partialOrderCount n = Nat.card (PartialOrder (Fin n))` (proved equal to `@Fintype.card (PartialOrder (Fin n)) inst` for every `Fintype` instance `inst`). Proves `kleitman_rothschild_leading_order` (`Filter.Tendsto (fun n => Real.logb 2 (partialOrderCount (n + 1) : ℝ) / ((n + 1 : ℕ) : ℝ) ^ 2) Filter.atTop (nhds (1 / 4 : ℝ))`), `kleitman_rothschild_fintype_card` (for any `inst : ∀ n, Fintype (PartialOrder (Fin n))`), `kleitman_rothschild_partialOrderFintype`, `kleitman_rothschild_isLittleO` (`(fun n => Real.logb 2 (partialOrderCount n : ℝ) - (n : ℝ) ^ 2 / 4) =o[Filter.atTop] (fun n => (n : ℝ) ^ 2)`), plus `kleitman_rothschild_card_lower_bound`, `kleitman_rothschild_logb_lower_bound`, and (assuming `0 < ε`) `kleitman_rothschild_logb_upper_bound` and `kleitman_rothschild_eventually_sandwiched`, using only `[propext, Classical.choice, Quot.sound]`."
+  - `limits`: "Covers only the leading $n^2/4$ term for labeled partial orders. Does not prove the Kleitman-Rothschild (1975) secondary terms $+3n/2 + O(\log n)$, the three-layer structural dominance theorem, non-$T_0$ finite topologies (preorders), unlabeled partial orders, or a polynomial $o(n^2)$ error bound (the Szemerédi regularity threshold $N_0(\varepsilon)$ is tower-type)."
 
 ---
 
@@ -412,12 +473,12 @@ assert_premises_not_refutable PhysProof.Pregeometry.KleitmanRothschild.erdos_kle
 ```
 
 ### 8.3 `PhysProof/Validation/HeadlineScopeLedger.lean`
-All string limits checked (`grade <= 60`, `source <= 200`, `not_verified <= 160`):
+All string limits checked (`grade <= 60`, `source <= 200`, `not_verified <= 160`). *(Note: the explicit non-asymptotic lower bound $P_n \ge 2^{\lfloor n/2 \rfloor \lceil n/2 \rceil}$ belongs to `kleitman_rothschild_card_lower_bound`, not `kleitman_rothschild_leading_order`.)*
 ```lean
 headline_scope PhysProof.Pregeometry.KleitmanRothschild.kleitman_rothschild_leading_order
   (pillar := "gravity-holography")
   (source := "Kleitman-Rothschild (1970, 1975): the number P_n of labeled partial orders on n elements \
-    satisfies log2(P_n) / n^2 -> 1/4 as n -> infinity, with P_n >= 2^(floor(n/2)*ceil(n/2)).")
+    satisfies log2(P_n) / n^2 -> 1/4 as n -> infinity.")
   (grade := clauses "leading-order log2 P_n = n^2/4 + o(n^2)")
   (axioms := [])
   (not_verified := "Refined 3n/2 + O(log n) term, 3-layer poset dominance, non-T0 topologies/preorders, \
@@ -452,7 +513,7 @@ assert_pure_kernel PhysProof.Pregeometry.KleitmanRothschild.kleitman_rothschild_
 
 ### 8.5 `docs/ATLAS.md`
 ```markdown
-| `<PP-KR>` | `gravity-holography` | `PhysProof.Pregeometry.KleitmanRothschild.kleitman_rothschild_leading_order` | `clauses` | **`0`** | Kleitman-Rothschild (1970, 1975): the number P_n of labeled partial orders on n elements satisfies log2(P_n) / n^2 -> 1/4 as n -> infinity, with P_n >= 2^(floor(n/2)*ceil(n/2)). Proved for: leading-order log2 P_n = n^2/4 + o(n^2). |
+| `<PP-KR>` | `gravity-holography` | `PhysProof.Pregeometry.KleitmanRothschild.kleitman_rothschild_leading_order` | `clauses` | **`0`** | Kleitman-Rothschild (1970, 1975): the number P_n of labeled partial orders on n elements satisfies log2(P_n) / n^2 -> 1/4 as n -> infinity (explicit bipartite lower bound proved separately in `kleitman_rothschild_card_lower_bound`). Proved for: leading-order log2 P_n = n^2/4 + o(n^2). |
 | `<PP-EKR>` | `gravity-holography` | `PhysProof.Pregeometry.KleitmanRothschild.erdos_kleitman_rothschild_leading_order` | `clauses` | **`0`** | Erdos-Kleitman-Rothschild (1976): the number T_n of labeled triangle-free simple graphs on n vertices satisfies log2(T_n) / n^2 -> 1/4 as n -> infinity. Proved for: leading-order log2 T_n = n^2/4 + o(n^2). |
 ```
 
@@ -501,4 +562,9 @@ In `PhysProof/Foundations/Pregeometry/FaithfulEmbedding.lean` (lines 49–54):
 - `axiom KleitmanRothschildHolds.placeholder (n : ℕ) : KleitmanRothschildHolds n`
 - `theorem kleitman_rothschild_statement {n : ℕ} (_hn : 0 < n) : KleitmanRothschildHolds n`
 
-This empty opaque placeholder axiom (currently tracked in `PhysProof/Axioms/AxiomLists.lean`) should be dropped or replaced by a genuine theorem / retired with `assert_axiom_retired "PhysProof.Pregeometry.KleitmanRothschildHolds.placeholder"` during integration, noting clearly in the retirement record that leading-order $\log_2 P_n = n^2/4 + o(n^2)$ is now proved while the refined 3-layer structure theorem remains open future work.
+Checklist of all files to update when retiring this empty opaque placeholder during integration:
+1. `PhysProof/Foundations/Pregeometry/FaithfulEmbedding.lean:49-54` — remove `KleitmanRothschildHolds`, `KleitmanRothschildHolds.placeholder`, and `kleitman_rothschild_statement` (or replace with a genuine theorem referencing `kleitman_rothschild_leading_order`).
+2. `PhysProof/Axioms/AxiomLists.lean:82` — remove `"KleitmanRothschildHolds.placeholder"` from the tracked placeholder list.
+3. `PhysProof/Axioms/LiveAxiomInventory.lean:237` — remove `"PhysProof.Pregeometry.kleitman_rothschild_statement"` from the pinned underscore-hypothesis inventory once `kleitman_rothschild_statement` is removed or repaired.
+4. `formalization.yaml:173` — remove `PhysProof.Pregeometry.KleitmanRothschildHolds.placeholder` from the live axiom list.
+5. `PhysProof/Validation/RootGates.lean` — add `assert_axiom_retired "PhysProof.Pregeometry.KleitmanRothschildHolds.placeholder"`, noting in the retirement record that leading-order $\log_2 P_n = n^2/4 + o(n^2)$ is now proved while the refined 3-layer structure theorem remains open future work.
