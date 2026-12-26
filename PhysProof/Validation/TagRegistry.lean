@@ -2330,8 +2330,8 @@ register_nontrivial_witness
 
 theorem gribovAdmissibleTopology_c0_nontrivial :
     ∃ g₁ : PhysProof.PointedSU2GaugeGroup3, PhysProof.su2Winding g₁ ≠ 1 :=
-  let ⟨g₁, _, hne, _⟩ := PhysProof.gribov_affine_interpolation_witness
-  ⟨g₁, hne⟩
+  -- Not `let ⟨g₁, …⟩ := …`: that makes a new `match` constant, whose axioms take 7 minutes to collect, twice.
+  PhysProof.gribov_affine_interpolation_witness.imp fun _ h => h.2.1
 
 assert_pure_kernel gribovAdmissibleTopology_c0_nontrivial
 
