@@ -376,7 +376,7 @@ import PhysProof.Foundations.Pregeometry.BenincasaDowkerTwoDimensionalLimit
 ```
 
 ### 7.3 `PhysProof/Validation/TagRegistry.lean`
-Claim fresh `PP-XXXX` / `PP-YYYY` IDs via `physproof-coord claim-pp --count 2` at landing time. All comments below are strictly `<= 24` chars:
+Import `PhysProof.Foundations.Pregeometry.BenincasaDowkerTwoDimensionalLimit` and `PhysProof.Foundations.Pregeometry.BenincasaDowkerTwoDimensionalDAlembertian`, and claim fresh `PP-XXXX` / `PP-YYYY` IDs via `physproof-coord claim-pp --count 2` at landing time. All comments below are strictly `<= 24` chars, and all project premise heads are witnessed (`#probe_headline_premises`: `245 headlines probed: 0 refutable, 0 bumped-universe, 156/156 project premise heads witnessed`; `assert_headline_premises_witnessed` passes):
 ```lean
 add_to_phys_tag "PP-XXXX" "2D BD action limit" PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalLimit.bdAction2d_flat_diamond_continuum_limit
 add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalLimit.bdAction2d_flat_diamond_continuum_limit
@@ -387,8 +387,16 @@ add_to_lit_ref BIB "BuckDowkerJubbSurya2015" "2D joint term 2" PhysProof.Pregeom
 add_to_phys_tag "PP-YYYY" "2D BD d'Alembertian" PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalDAlembertian.expected_discreteDAlembertian2d_tendsto_minkowskiBox
 add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalDAlembertian.expected_discreteDAlembertian2d_tendsto_minkowskiBox
 add_to_lit_ref BIB "BenincasaDowker2010" "2D discrete box limit" PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalDAlembertian.expected_discreteDAlembertian2d_tendsto_minkowskiBox
+
+register_nontrivial_witness
+  PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalDAlembertian.DiamondTestField
+  PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalDAlembertian.quarticWaveField
+  PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalDAlembertian.quarticWaveField_boxAtTip
+  "quartic wave test field (t^2 - x^2)^2 on unitDiamond with Box phi = -16 at the tip"
+
+assert_premises_not_refutable PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalLimit.bdAction2d_flat_diamond_continuum_limit
+assert_premises_not_refutable PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalDAlembertian.expected_discreteDAlembertian2d_tendsto_minkowskiBox
 ```
-And add `assert_premises_not_refutable` for both declarations.
 
 ### 7.4 `PhysProof/Validation/HeadlineScopeLedger.lean`
 Evidence tier: **`E0`** (pure mathematical physics / probability theory; no measured physical data). All text limits verified (`grade <= 60`, `source <= 200`, `not_verified <= 160`):
@@ -427,15 +435,15 @@ headline_scope PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalDAlembertian.e
 - **`limits`:** Pure calculus and measure-theoretic integration identities (`E0`); does not by itself construct a causal set or sprinkling law (those live in `BenincasaDowkerTwoDimensionalLimit`).
 
 ### 8.2 `PhysProof.Foundations.Pregeometry.BenincasaDowkerTwoDimensionalLimit`
-- **`plain_thesis`:** If events are dropped by a uniform Poisson process into any flat 2D causal diamond of volume `V`, the average Benincasa–Dowker action equals `1 - exp(-rho V)`, tending to `1` (or `2` with the Dowker–Glaser factor) while bulk densities vanish.
-- **`formal_envelope`:** Evaluates `benincasaDowkerAction 2 2` on Minkowski-ordered Poisson sprinklings (`poissonLaw`, `finiteVolumeLaw`) for every diamond `D`. Assuming `n >= 1` or nonempty conditioning at `r > 0`, the mean is `1`, while two-point sprinklings take both `0` and `2` with positive probability.
+- **`plain_thesis`:** If events follow a uniform Poisson sprinkling in any flat 2D causal diamond of volume `V`, the mean Benincasa–Dowker action equals `1 - exp(-rho V)`, tending to `1` (or `2` with the Dowker–Glaser factor) while bulk densities vanish.
+- **`formal_envelope`:** Evaluates `benincasaDowkerAction` on `poissonLaw` and `finiteVolumeLaw` for every diamond `D`. Assuming `n >= 1` or nonempty conditioning at `r > 0`, the mean is `1`, while two-point sprinklings take `0` and `2` positively.
 - **`proof_engine`:** Conditional iid integrals, Poisson series interchange, and exact kernel cancellation.
 - **`limits`:** Flat two-dimensional causal diamonds only (`E0`). Does not prove curved two-dimensional manifolds, four-dimensional or general `d > 2` spacetimes, non-diamond causally convex regions, variance bounds, almost-sure convergence, or non-local smearing.
 
 ### 8.3 `PhysProof.Foundations.Pregeometry.BenincasaDowkerTwoDimensionalDAlembertian`
-- **`plain_thesis`:** If a test field is twice differentiable at a flat 2D diamond's future tip and satisfies global null-derivative continuity plus vanishing of `phi`, `ft`, and `fst` along the entire past null lines, its average discrete d'Alembertian tends to `(-d_t^2 + d_x^2) phi`.
-- **`formal_envelope`:** Holds for every boosted 2D diamond `D` and `DiamondTestField D` (global `ℝ²` derivative/continuity hypotheses on `ft, fst, fsst, fsstt`, vanishing of `phi(D.place(1-s,0))`, `ft 1 t`, `fst 1 t` for all `s, t : ℝ`, and `ContDiffAt ℝ 2 F.phi D.future`); constants yield `2 rho c (rho V - 1) exp(-rho V) -> 0`.
-- **`proof_engine`:** Three-fold null-coordinate integration by parts and dominated convergence over Poisson sprinklings.
+- **`plain_thesis`:** If a field is twice differentiable at a flat 2D diamond's tip, has globally continuous null derivatives, and has `phi`, `ft`, `fst` vanishing on the entire past null lines, its mean discrete d'Alembertian tends to `(-d_t^2 + d_x^2) phi`.
+- **`formal_envelope`:** Holds for every boosted 2D diamond `D`, `DiamondTestField D` (global continuity of `ft, fst, fsst, fsstt` and full past-null-line vanishing), and `ContDiffAt ℝ 2 F.phi D.future`; constant fields vanish exponentially.
+- **`proof_engine`:** Null-coordinate integration by parts and dominated convergence over Poisson sprinklings.
 - **`limits`:** Flat two-dimensional diamonds only (`E0`). Requires global `ℝ²` mixed regularity (`fsstt` continuous) and entire past-null-line vanishing of `phi`, `ft`, and `fst` for non-constant fields, and proves expectation convergence only (the unsmeared discrete d'Alembertian has diverging variance as `rho -> ∞`).
 
 ### 8.4 `PhysProof.Foundations.Pregeometry.BenincasaDowkerAction` (Update Note)
@@ -460,7 +468,7 @@ Schema-validated against `chronicle_build.validate_chronicle_source` (refresh `d
   "worker_rev": "0.19.81",
   "audit_verdict": {
     "status": "PASS",
-    "lean_audit": "All three new 2D Benincasa-Dowker modules build with zero warnings on stock Lean v4.37.0, pass all 11 root linters with 0 errors across 223 declarations (+ 245 auto-generated), and emit 0 global simp lemmas and 0 global instances. An independent blind reviewer audited the branch before handover and all four moderate findings were resolved and re-verified.",
+    "lean_audit": "All three new 2D Benincasa-Dowker modules build with zero warnings on stock Lean v4.37.0, pass all 11 root linters with 0 errors across 223 declarations (+ 245 auto-generated), emit 0 global simp lemmas and 0 global instances, and pass #probe_headline_premises and assert_headline_premises_witnessed (245 headlines probed: 0 refutable, 0 bumped-universe, 156/156 project premise heads witnessed). An independent blind reviewer audited the branch before handover and all four moderate findings were resolved and re-verified.",
     "escape_hatches": 0,
     "print_axioms": "All 54 checked theorems across the three modules depend strictly on [propext, Classical.choice, Quot.sound] with zero custom axioms and zero sorry."
   },
