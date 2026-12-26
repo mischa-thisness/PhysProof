@@ -411,6 +411,8 @@ def cStar : Vec FI →ₛₗ[starRingEnd ℂ] Vec FI where
   map_add' _ _ := funext fun _ => map_add conj _ _
   map_smul' _ _ := funext fun _ => map_mul conj _ _
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure Split (n : ℕ) where
   π : Vec FI →ₗ[ℂ] Vec (Fin n)
   σ : Vec (Fin n) →ₗ[ℂ] Vec FI
