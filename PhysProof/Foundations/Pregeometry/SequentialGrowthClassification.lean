@@ -7,7 +7,7 @@ import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic
 import PhysProof.Util.AssertPureKernel
 
-/-! Rideout-Sorkin Classification — Growth laws for finite causal sets with positive probabilities that obey label invariance, order independence, Bell causality, and the sum rule are exactly those given by positive couplings. -/
+/-! Rideout-Sorkin Classification — A growth law for finite causal sets with label invariance, order independence, Bell causality, and room for an unrelated new element has unique couplings t 0 = 1, t n ≥ 0 on every order it can reach. -/
 
 open scoped BigOperators Classical
 
@@ -51,7 +51,8 @@ def restrict (U S : LowerSet P) : LowerSet U where
 
 structure GrowthLaw where
   prob : ∀ (P : Type) [PartialOrder P] [Finite P], LowerSet P → ℝ
-  prob_pos : ∀ (P : Type) [PartialOrder P] [Finite P] (S : LowerSet P), 0 < prob P S
+  prob_nonneg : ∀ (P : Type) [PartialOrder P] [Finite P] (S : LowerSet P), 0 ≤ prob P S
+  prob_bot_pos : ∀ (P : Type) [PartialOrder P] [Finite P], 0 < prob P ⊥
   sum_eq_one : ∀ (P : Type) [PartialOrder P] [Finite P], ∑ᶠ S : LowerSet P, prob P S = 1
   prob_map : ∀ (P Q : Type) [PartialOrder P] [Finite P] [PartialOrder Q] [Finite Q]
     (e : P ≃o Q) (S : LowerSet P), prob Q (LowerSet.map e S) = prob P S
@@ -60,6 +61,14 @@ structure GrowthLaw where
   bell_causality : ∀ (P : Type) [PartialOrder P] [Finite P] (S T : LowerSet P),
     prob P S * prob ↥(S ⊔ T) (restrict (S ⊔ T) T) =
       prob P T * prob ↥(S ⊔ T) (restrict (S ⊔ T) S)
+
+inductive GrowthLaw.Reachable (law : GrowthLaw) :
+    ∀ (P : Type) [PartialOrder P] [Finite P], Prop where
+  | empty (P : Type) [PartialOrder P] [Finite P] : IsEmpty P → law.Reachable P
+  | birth (P : Type) [PartialOrder P] [Finite P] (S : LowerSet P) :
+      law.Reachable P → 0 < law.prob P S → law.Reachable (Extend S)
+  | relabel (P Q : Type) [PartialOrder P] [Finite P] [PartialOrder Q] [Finite Q] (_ : P ≃o Q) :
+      law.Reachable P → law.Reachable Q
 
 noncomputable def pastWeight (t : ℕ → ℝ) (P : Type) [PartialOrder P] (S : LowerSet P) : ℝ :=
   ∑ᶠ A : {A : Set P // lowerClosure A = S}, t A.1.ncard
@@ -224,13 +233,20 @@ private lemma totalWeight_eq_of_card_eq {P Q : Type} [Finite P] [Finite Q] (t : 
       le_antisymm := fun _ _ h _ => h }
   simp [totalWeight_eq_sum_choose, h]
 
-private lemma totalWeight_pos {P : Type} [Finite P] (t : ℕ → ℝ) (ht : ∀ n, 0 < t n) :
-    0 < totalWeight t P :=
-  finsum_pos (fun _ => (ht _).le) ⟨∅, ht _⟩ (Set.toFinite _)
+private lemma totalWeight_pos {P : Type} [Finite P] (t : ℕ → ℝ) (h0 : 0 < t 0)
+    (ht : ∀ n, 0 ≤ t n) : 0 < totalWeight t P :=
+  finsum_pos (fun _ => ht _) ⟨∅, by simpa using h0⟩ (Set.toFinite _)
 
-private lemma pastWeight_pos [Finite P] (t : ℕ → ℝ) (ht : ∀ n, 0 < t n) (S : LowerSet P) :
-    0 < pastWeight t P S :=
-  finsum_pos (fun _ => (ht _).le) ⟨⟨(S : Set P), LowerSet.lowerClosure S⟩, ht _⟩ (Set.toFinite _)
+private lemma pastWeight_nonneg (t : ℕ → ℝ) (ht : ∀ n, 0 ≤ t n) (S : LowerSet P) :
+    0 ≤ pastWeight t P S :=
+  finsum_nonneg fun _ => ht _
+
+private lemma pastWeight_bot (t : ℕ → ℝ) : pastWeight t P ⊥ = t 0 := by
+  have h : ∀ A : {A : Set P // lowerClosure A = ⊥}, A.1 = ∅ := fun A => by
+    simpa using A.2
+  rw [pastWeight, finsum_eq_single _ (⟨∅, lowerClosure_empty⟩ : {A : Set P // lowerClosure A = ⊥})
+    fun A hA => (hA (Subtype.ext (h A))).elim]
+  simp
 
 private lemma finsum_pastWeight [Finite P] (t : ℕ → ℝ) :
     ∑ᶠ S : LowerSet P, pastWeight t P S = totalWeight t P := by
@@ -388,15 +404,19 @@ private lemma pastWeight_restrict (t : ℕ → ℝ) {U S : LowerSet P} (hSU : S 
   rw [pastWeight, pastWeight, ← finsum_comp_equiv φ]
   exact finsum_congr fun A => congrArg t (Set.ncard_image_of_injective A.1 Subtype.val_injective).symm
 
-theorem exists_growthLaw (t : ℕ → ℝ) (ht : ∀ n, 0 < t n) :
+theorem exists_growthLaw (t : ℕ → ℝ) (h0 : 0 < t 0) (ht : ∀ n, 0 ≤ t n) :
     ∃ law : GrowthLaw, ∀ (P : Type) [PartialOrder P] [Finite P] (S : LowerSet P),
       law.prob P S = pastWeight t P S / totalWeight t P := by
   refine ⟨{
     prob := fun P _ _ S => pastWeight t P S / totalWeight t P
-    prob_pos := fun P _ _ S => div_pos (pastWeight_pos t ht S) (totalWeight_pos t ht)
+    prob_nonneg := fun P _ _ S =>
+      div_nonneg (pastWeight_nonneg t ht S) (totalWeight_pos t h0 ht).le
+    prob_bot_pos := fun P _ _ => by
+      rw [pastWeight_bot]
+      exact div_pos h0 (totalWeight_pos t h0 ht)
     sum_eq_one := fun P _ _ => by
       simp_rw [div_eq_mul_inv]
-      rw [← finsum_mul, finsum_pastWeight, mul_inv_cancel₀ (totalWeight_pos (P := P) t ht).ne']
+      rw [← finsum_mul, finsum_pastWeight, mul_inv_cancel₀ (totalWeight_pos (P := P) t h0 ht).ne']
     prob_map := fun P Q _ _ _ _ e S => by
       rw [pastWeight_map, totalWeight_map t e.toEquiv]
     order_independent := fun P _ _ S T => by
@@ -411,7 +431,7 @@ theorem exists_growthLaw (t : ℕ → ℝ) (ht : ∀ n, 0 < t n) :
       ring
   }, fun _ _ _ _ => rfl⟩
 
-private structure Discrete (n : ℕ) : Type where
+structure Discrete (n : ℕ) : Type where
   val : Fin n
 
 private def Discrete.equivFin (n : ℕ) : Discrete n ≃ Fin n where
@@ -420,13 +440,13 @@ private def Discrete.equivFin (n : ℕ) : Discrete n ≃ Fin n where
   left_inv _ := rfl
   right_inv _ := rfl
 
-private instance (n : ℕ) : PartialOrder (Discrete n) where
+instance (n : ℕ) : PartialOrder (Discrete n) where
   le a b := a = b
   le_refl _ := rfl
   le_trans _ _ _ := Eq.trans
   le_antisymm _ _ h _ := h
 
-private instance (n : ℕ) : Finite (Discrete n) :=
+instance (n : ℕ) : Finite (Discrete n) :=
   Finite.of_equiv (Fin n) (Discrete.equivFin n).symm
 
 private lemma card_discrete (n : ℕ) : Nat.card (Discrete n) = n := by
@@ -491,10 +511,10 @@ private lemma coupling_zero (law : GrowthLaw) : coupling law 0 = 1 := by
   have h : (⊤ : LowerSet (Discrete 0)) = ⊥ := by
     ext x
     exact x.val.elim0
-  rw [h, div_self (law.prob_pos _ _).ne']
+  rw [h, div_self (law.prob_bot_pos _).ne']
 
-private lemma coupling_pos (law : GrowthLaw) (n : ℕ) : 0 < coupling law n :=
-  div_pos (law.prob_pos _ _) (law.prob_pos _ _)
+private lemma coupling_nonneg (law : GrowthLaw) (n : ℕ) : 0 ≤ coupling law n :=
+  div_nonneg (law.prob_nonneg _ _) (law.prob_bot_pos _).le
 
 private lemma GrowthLaw.prob_div_bot_eq (law : GrowthLaw) {P : Type} [PartialOrder P] [Finite P]
     (S : LowerSet P) :
@@ -517,12 +537,12 @@ private lemma GrowthLaw.prob_div_bot_eq (law : GrowthLaw) {P : Type} [PartialOrd
   have h2 : law.prob ↥(S ⊔ ⊥) (restrict (S ⊔ ⊥) S) = law.prob ↥S ⊤ := by
     rw [← htop, law.prob_map]
   rw [h1, h2] at hbell
-  have hp1 : law.prob P ⊥ ≠ 0 := (law.prob_pos P ⊥).ne'
-  have hp2 : law.prob ↥S ⊥ ≠ 0 := (law.prob_pos ↥S ⊥).ne'
+  have hp1 : law.prob P ⊥ ≠ 0 := (law.prob_bot_pos P).ne'
+  have hp2 : law.prob ↥S ⊥ ≠ 0 := (law.prob_bot_pos ↥S).ne'
   rw [div_eq_div_iff hp1 hp2, hbell, mul_comm]
 
 private lemma GrowthLaw.prob_extend_bot (law : GrowthLaw) {P : Type} [PartialOrder P] [Finite P]
-    (S : LowerSet P) :
+    (S : LowerSet P) (hS : 0 < law.prob P S) :
     law.prob (Extend S) ⊥ = law.prob (Extend (⊥ : LowerSet P)) ⊥ := by
   have hoi := law.order_independent P S ⊥
   have hliftBot : liftOld S (⊥ : LowerSet P) = ⊥ := by
@@ -543,25 +563,91 @@ private lemma GrowthLaw.prob_extend_bot (law : GrowthLaw) {P : Type} [PartialOrd
       map_rel_iff' := Iff.rfl }
   have h1 := law.prob_div_bot_eq (P := Extend (⊥ : LowerSet P)) (liftOld (⊥ : LowerSet P) S)
   rw [law.prob_top_congr e, law.prob_bot_congr e, ← law.prob_div_bot_eq S] at h1
-  have hp1 : law.prob (Extend (⊥ : LowerSet P)) ⊥ ≠ 0 := (law.prob_pos _ _).ne'
-  have hp2 : law.prob P ⊥ ≠ 0 := (law.prob_pos _ _).ne'
-  have hp3 : law.prob P S ≠ 0 := (law.prob_pos _ _).ne'
+  have hp1 : law.prob (Extend (⊥ : LowerSet P)) ⊥ ≠ 0 := (law.prob_bot_pos _).ne'
+  have hp2 : law.prob P ⊥ ≠ 0 := (law.prob_bot_pos _).ne'
+  have hp3 : law.prob P S ≠ 0 := hS.ne'
   rw [div_eq_div_iff hp1 hp2] at h1
   have hmul : law.prob P S * law.prob (Extend S) ⊥ =
       law.prob P S * law.prob (Extend (⊥ : LowerSet P)) ⊥ := by
     rw [hoi, mul_comm (law.prob P ⊥), h1]
   exact mul_left_cancel₀ hp3 hmul
 
+private noncomputable def isoOfImage {P Q : Type} [PartialOrder P] [PartialOrder Q]
+    (f : Q ↪o P) (U : LowerSet Q) (V : LowerSet P) (h : ∀ p, p ∈ V ↔ ∃ q ∈ U, f q = p) :
+    ↥U ≃o ↥V :=
+  RelIso.ofSurjective
+    (⟨⟨fun u => ⟨f u.1, (h _).2 ⟨u.1, u.2, rfl⟩⟩, fun _ _ huv =>
+      Subtype.ext (f.injective (congrArg Subtype.val huv))⟩, f.le_iff_le⟩ : ↥U ↪o ↥V)
+    fun ⟨p, hp⟩ => by
+      obtain ⟨q, hq, rfl⟩ := (h p).1 hp
+      exact ⟨⟨q, hq⟩, rfl⟩
+
+private lemma GrowthLaw.prob_pos_iff (law : GrowthLaw) {P : Type} [PartialOrder P] [Finite P]
+    (S : LowerSet P) : 0 < law.prob P S ↔ 0 < law.prob ↥S ⊤ := by
+  have h := law.prob_div_bot_eq S
+  rw [← div_pos_iff_of_pos_right (law.prob_bot_pos P), h,
+    div_pos_iff_of_pos_right (law.prob_bot_pos ↥S)]
+
+private def GrowthLaw.PastsPossible (law : GrowthLaw) (P : Type) [PartialOrder P] [Finite P] :
+    Prop :=
+  ∀ x : P, 0 < law.prob ↥(LowerSet.Iio x) ⊤
+
+private lemma GrowthLaw.PastsPossible.of_embedding {law : GrowthLaw} {P Q : Type}
+    [PartialOrder P] [Finite P] [PartialOrder Q] [Finite Q] (hP : law.PastsPossible P)
+    (f : Q ↪o P) (hf : ∀ q p, p < f q → ∃ q', f q' = p) : law.PastsPossible Q := by
+  intro q
+  rw [← law.prob_top_congr (isoOfImage f (LowerSet.Iio q) (LowerSet.Iio (f q)) fun p => ?_)]
+  · exact hP (f q)
+  · constructor
+    · intro hp
+      obtain ⟨q', rfl⟩ := hf q p hp
+      exact ⟨q', f.lt_iff_lt.1 hp, rfl⟩
+    · rintro ⟨q', hq', rfl⟩
+      exact f.lt_iff_lt.2 hq'
+
+private lemma GrowthLaw.PastsPossible.extend {law : GrowthLaw} {P : Type} [PartialOrder P]
+    [Finite P] (hP : law.PastsPossible P) {S : LowerSet P} (hS : 0 < law.prob P S) :
+    law.PastsPossible (Extend S) := by
+  let f : P ↪o Extend S := ⟨⟨some, Option.some_injective P⟩, Iff.rfl⟩
+  rintro (_ | a)
+  · rw [law.prob_top_congr (isoOfImage f S (LowerSet.Iio (none : Extend S)) fun p => ?_)]
+    · exact (law.prob_pos_iff S).1 hS
+    · rcases p with _ | b
+      · exact ⟨fun h => (lt_irrefl _ (LowerSet.mem_Iio_iff.1 h)).elim,
+          fun ⟨_, _, h⟩ => (Option.some_ne_none _ h).elim⟩
+      · refine ⟨fun h => ⟨b, (LowerSet.mem_Iio_iff.1 h).le, rfl⟩, ?_⟩
+        rintro ⟨c, hc, h⟩
+        obtain rfl := Option.some_injective P h
+        exact LowerSet.mem_Iio_iff.2 (lt_of_le_not_ge (α := Extend S) hc fun h => h)
+  · rw [law.prob_top_congr (isoOfImage f (LowerSet.Iio a)
+      (LowerSet.Iio (some a : Extend S)) fun p => ?_)]
+    · exact hP a
+    · rcases p with _ | b
+      · exact ⟨fun h => ((LowerSet.mem_Iio_iff.1 h).le : False).elim,
+          fun ⟨_, _, h⟩ => (Option.some_ne_none _ h).elim⟩
+      · constructor
+        · exact fun h => ⟨b, f.lt_iff_lt.1 h, rfl⟩
+        · rintro ⟨c, hc, h⟩
+          obtain rfl := Option.some_injective P h
+          exact f.lt_iff_lt.2 hc
+
+private lemma GrowthLaw.Reachable.pastsPossible {law : GrowthLaw} {P : Type} [PartialOrder P]
+    [Finite P] (h : law.Reachable P) : law.PastsPossible P := by
+  induction h with
+  | empty P hP => exact fun x => hP.elim x
+  | birth P S _ hS ih => exact ih.extend hS
+  | relabel P Q e _ ih => exact ih.of_embedding e.symm.toOrderEmbedding fun q p _ => ⟨e p, by simp⟩
+
 private noncomputable def strictRelCount (P : Type) [PartialOrder P] : ℕ :=
   ({p : P × P | p.1 < p.2}).ncard
 
 private lemma GrowthLaw.prob_bot_eq_discrete (law : GrowthLaw) :
     ∀ (k : ℕ) (P : Type) [PartialOrder P] [Finite P],
-      strictRelCount P = k → law.prob P ⊥ = law.prob (Discrete (Nat.card P)) ⊥ := by
+      strictRelCount P = k → law.PastsPossible P → law.prob P ⊥ = law.prob (Discrete (Nat.card P)) ⊥ := by
   intro k
   induction k using Nat.strong_induction_on with
   | ind k ih =>
-    intro P _ _ hk
+    intro P _ _ hk hP
     by_cases h0 : k = 0
     · have hempty : ({p : P × P | p.1 < p.2} : Set (P × P)) = ∅ := by
         rw [← Set.ncard_eq_zero]
@@ -612,9 +698,16 @@ private lemma GrowthLaw.prob_bot_eq_discrete (law : GrowthLaw) :
                 change y₁.1 ≤ x ↔ y₁.1 < x
                 exact ⟨fun h => lt_of_le_of_ne h y₁.2, le_of_lt⟩
               | some y₂ => rfl }
+      let g : Q ↪o P := OrderEmbedding.subtype _
+      have hQ : law.PastsPossible Q := hP.of_embedding g fun q p hp =>
+        ⟨⟨p, fun hpx => (maximal_iff.mp hxMax).2 trivial (hpx ▸ hp.le) |>.not_lt (hpx ▸ hp)⟩, rfl⟩
+      have hS : 0 < law.prob Q S := by
+        rw [law.prob_pos_iff, ← law.prob_top_congr (isoOfImage g S (LowerSet.Iio x) fun p =>
+          ⟨fun h => ⟨⟨p, ne_of_lt h⟩, h, rfl⟩, by rintro ⟨q, hq, rfl⟩; exact hq⟩)]
+        exact hP x
       have hbot1 : law.prob P ⊥ = law.prob (Extend S) ⊥ := law.prob_bot_congr e
       have hbot2 : law.prob (Extend S) ⊥ = law.prob (Extend (⊥ : LowerSet Q)) ⊥ :=
-        law.prob_extend_bot S
+        law.prob_extend_bot S hS
       let eFun : Extend (⊥ : LowerSet Q) ≃ P := e.toEquiv
       have hcard : Nat.card (Extend (⊥ : LowerSet Q)) = Nat.card P :=
         Nat.card_congr eFun
@@ -658,7 +751,7 @@ private lemma GrowthLaw.prob_bot_eq_discrete (law : GrowthLaw) :
           cases u with
           | none => exact (lt_irrefl _ huv').elim
           | some y => exact (show False from le_of_lt huv').elim
-      rw [hbot1, hbot2, ih _ hlt_count (Extend (⊥ : LowerSet Q)) rfl, hcard]
+      rw [hbot1, hbot2, ih _ hlt_count (Extend (⊥ : LowerSet Q)) rfl (hQ.extend (law.prob_bot_pos Q)), hcard]
 
 private lemma GrowthLaw.totalWeight_mul_prob_bot_discrete (law : GrowthLaw) (n : ℕ) :
     totalWeight (coupling law) (Discrete n) * law.prob (Discrete n) ⊥ = 1 := by
@@ -673,7 +766,7 @@ private lemma GrowthLaw.totalWeight_mul_prob_bot_discrete (law : GrowthLaw) (n :
     change law.prob (Discrete n) S / law.prob (Discrete n) ⊥ =
       coupling law (S : Set (Discrete n)).ncard at h1
     rw [← pastWeight_discrete (coupling law) n S] at h1
-    have hp : law.prob (Discrete n) ⊥ ≠ 0 := (law.prob_pos _ _).ne'
+    have hp : law.prob (Discrete n) ⊥ ≠ 0 := (law.prob_bot_pos _).ne'
     exact (div_eq_iff hp).mp h1
   calc
     totalWeight (coupling law) (Discrete n) * law.prob (Discrete n) ⊥
@@ -686,20 +779,20 @@ private lemma GrowthLaw.totalWeight_mul_prob_bot_discrete (law : GrowthLaw) (n :
     _ = 1 := law.sum_eq_one (Discrete n)
 
 private lemma GrowthLaw.totalWeight_mul_prob_bot (law : GrowthLaw) {P : Type} [PartialOrder P]
-    [Finite P] :
+    [Finite P] (hP : law.PastsPossible P) :
     totalWeight (coupling law) P * law.prob P ⊥ = 1 := by
-  rw [law.prob_bot_eq_discrete (strictRelCount P) P rfl,
+  rw [law.prob_bot_eq_discrete (strictRelCount P) P rfl hP,
     totalWeight_eq_of_card_eq (Q := Discrete (Nat.card P)) (coupling law) (card_discrete _).symm]
   exact law.totalWeight_mul_prob_bot_discrete (Nat.card P)
 
 private lemma GrowthLaw.prob_eq_pastWeight_mul_prob_bot (law : GrowthLaw) :
     ∀ (n : ℕ) (P : Type) [PartialOrder P] [Finite P],
-      Nat.card P = n → ∀ (S : LowerSet P),
+      Nat.card P = n → law.PastsPossible P → ∀ (S : LowerSet P),
         law.prob P S = pastWeight (coupling law) P S * law.prob P ⊥ := by
   intro n
   induction n using Nat.strong_induction_on with
   | ind n ih =>
-    intro P _ _ hn
+    intro P _ _ hn hP
     have hne_top : ∀ S : LowerSet P, S ≠ ⊤ →
         law.prob P S = pastWeight (coupling law) P S * law.prob P ⊥ := by
       intro S hS
@@ -710,15 +803,16 @@ private lemma GrowthLaw.prob_eq_pastWeight_mul_prob_bot (law : GrowthLaw) :
         intro huniv
         apply hS
         exact SetLike.coe_injective huniv
-      have hih := ih (Nat.card ↥S) hlt ↥S rfl ⊤
+      have hih := ih (Nat.card ↥S) hlt ↥S rfl
+        (hP.of_embedding (OrderEmbedding.subtype _) fun q p hp => ⟨⟨p, S.lower hp.le q.2⟩, rfl⟩) ⊤
       have htop_restrict : (⊤ : LowerSet ↥S) = restrict S S := by
         ext x
         exact ⟨fun _ => x.2, fun _ => trivial⟩
       have hw : pastWeight (coupling law) ↥S ⊤ = pastWeight (coupling law) P S := by
         rw [htop_restrict, pastWeight_restrict _ le_rfl]
       have hbell := law.prob_div_bot_eq S
-      have hpS : law.prob ↥S ⊥ ≠ 0 := (law.prob_pos _ _).ne'
-      have hpP : law.prob P ⊥ ≠ 0 := (law.prob_pos _ _).ne'
+      have hpS : law.prob ↥S ⊥ ≠ 0 := (law.prob_bot_pos _).ne'
+      have hpP : law.prob P ⊥ ≠ 0 := (law.prob_bot_pos _).ne'
       rw [hih, hw, mul_div_cancel_right₀ _ hpS] at hbell
       exact (div_eq_iff hpP).mp hbell
     intro S
@@ -731,30 +825,245 @@ private lemma GrowthLaw.prob_eq_pastWeight_mul_prob_bot (law : GrowthLaw) :
       have hsum2 : pastWeight (coupling law) P ⊤ * law.prob P ⊥ +
           ∑ᶠ (U : LowerSet P) (_ : U ≠ ⊤), pastWeight (coupling law) P U * law.prob P ⊥ = 1 := by
         rw [add_finsum_cond_ne (f := fun U => pastWeight (coupling law) P U * law.prob P ⊥)
-          ⊤ (Set.toFinite _), ← finsum_mul, finsum_pastWeight, law.totalWeight_mul_prob_bot]
+          ⊤ (Set.toFinite _), ← finsum_mul, finsum_pastWeight, law.totalWeight_mul_prob_bot hP]
       have hrest : (∑ᶠ (U : LowerSet P) (_ : U ≠ ⊤), law.prob P U) =
           ∑ᶠ (U : LowerSet P) (_ : U ≠ ⊤), pastWeight (coupling law) P U * law.prob P ⊥ :=
         finsum_congr fun U => finsum_congr fun hU => hne_top U hU
       linarith
     · exact hne_top S hS
 
+private lemma GrowthLaw.prob_eq_div (law : GrowthLaw) {P : Type} [PartialOrder P] [Finite P]
+    (hP : law.PastsPossible P) (S : LowerSet P) :
+    law.prob P S = pastWeight (coupling law) P S / totalWeight (coupling law) P := by
+  have hZ := law.totalWeight_mul_prob_bot hP
+  rw [eq_div_iff (left_ne_zero_of_mul_eq_one hZ),
+    law.prob_eq_pastWeight_mul_prob_bot (Nat.card P) P rfl hP S, mul_assoc,
+    mul_comm (law.prob P ⊥), hZ, mul_one]
+
+theorem GrowthLaw.reachable_discrete (law : GrowthLaw) (n : ℕ) : law.Reachable (Discrete n) := by
+  induction n with
+  | zero => exact .empty _ ⟨fun x => x.val.elim0⟩
+  | succ n ih =>
+    have h := GrowthLaw.Reachable.birth (Discrete n) ⊥ ih (law.prob_bot_pos _)
+    have hdisc : ∀ x y : Extend (⊥ : LowerSet (Discrete n)), x ≤ y → x = y := by
+      rintro (_ | a) (_ | b) hab
+      · rfl
+      · exact (show False from hab).elim
+      · exact (show False from hab).elim
+      · exact congrArg some (show a = b from hab)
+    have e := orderIsoDiscrete hdisc
+    rw [show Nat.card (Extend (⊥ : LowerSet (Discrete n))) = n + 1 from
+      (Finite.card_option (α := Discrete n)).trans (by rw [card_discrete])] at e
+    exact .relabel _ _ e h
+
 theorem GrowthLaw.existsUnique_couplings (law : GrowthLaw) :
+    ∃! t : ℕ → ℝ, t 0 = 1 ∧ (∀ n, 0 ≤ t n) ∧
+      ∀ (P : Type) [PartialOrder P] [Finite P], law.Reachable P → ∀ S : LowerSet P,
+        law.prob P S = pastWeight t P S / totalWeight t P := by
+  refine ⟨coupling law, ⟨coupling_zero law, coupling_nonneg law,
+    fun P _ _ hP S => law.prob_eq_div hP.pastsPossible S⟩, ?_⟩
+  rintro t ⟨ht0, htpos, hteq⟩
+  funext n
+  unfold coupling
+  rw [hteq _ (law.reachable_discrete n) ⊤, hteq _ (law.reachable_discrete n) ⊥,
+    pastWeight_discrete_top, pastWeight_discrete_bot, ht0]
+  have hZne : totalWeight t (Discrete n) ≠ 0 :=
+    (totalWeight_pos t (ht0 ▸ one_pos) htpos).ne'
+  field_simp
+
+theorem GrowthLaw.existsUnique_couplings_of_pos (law : GrowthLaw)
+    (hpos : ∀ (P : Type) [PartialOrder P] [Finite P] (S : LowerSet P), 0 < law.prob P S) :
     ∃! t : ℕ → ℝ, t 0 = 1 ∧ (∀ n, 0 < t n) ∧
       ∀ (P : Type) [PartialOrder P] [Finite P] (S : LowerSet P),
         law.prob P S = pastWeight t P S / totalWeight t P := by
-  refine ⟨coupling law, ⟨coupling_zero law, coupling_pos law, ?_⟩, ?_⟩
-  · intro P _ _ S
-    have hmul := law.prob_eq_pastWeight_mul_prob_bot (Nat.card P) P rfl S
-    have hZ := law.totalWeight_mul_prob_bot (P := P)
-    have hZne : totalWeight (coupling law) P ≠ 0 := (totalWeight_pos _ (coupling_pos law)).ne'
-    rw [eq_div_iff hZne, hmul, mul_assoc, mul_comm (law.prob P ⊥), hZ, mul_one]
-  · rintro t ⟨ht0, htpos, hteq⟩
-    funext n
-    unfold coupling
-    rw [hteq (Discrete n) ⊤, hteq (Discrete n) ⊥,
-      pastWeight_discrete_top, pastWeight_discrete_bot, ht0]
-    have hZne : totalWeight t (Discrete n) ≠ 0 := (totalWeight_pos t htpos).ne'
-    field_simp
+  refine ⟨coupling law, ⟨coupling_zero law, fun n => div_pos (hpos _ _) (hpos _ _),
+    fun P _ _ S => law.prob_eq_div (fun _ => hpos _ _) S⟩, ?_⟩
+  rintro t ⟨ht0, htpos, hteq⟩
+  exact law.existsUnique_couplings.unique ⟨ht0, fun n => (htpos n).le, fun P _ _ _ S => hteq P S⟩
+    ⟨coupling_zero law, coupling_nonneg law, fun P _ _ hP S => law.prob_eq_div hP.pastsPossible S⟩
+
+private noncomputable def pairWeight (P : Type) [PartialOrder P] : ℝ :=
+  if IsEmpty P ∨ Nat.card P = 2 ∧ ∃ a b : P, a < b then 1 else 0
+
+private lemma pairWeight_congr {P Q : Type} [PartialOrder P] [PartialOrder Q] (e : P ≃o Q) :
+    pairWeight P = pairWeight Q := by
+  have h1 : IsEmpty P ↔ IsEmpty Q := e.toEquiv.isEmpty_congr
+  have h2 : (∃ a b : P, a < b) ↔ ∃ a b : Q, a < b :=
+    ⟨fun ⟨a, b, h⟩ => ⟨e a, e b, e.lt_iff_lt.2 h⟩,
+      fun ⟨a, b, h⟩ => ⟨e.symm a, e.symm b, e.symm.lt_iff_lt.2 h⟩⟩
+  rw [pairWeight, pairWeight, h1, h2, Nat.card_congr e.toEquiv]
+
+private lemma pairWeight_nonneg (P : Type) [PartialOrder P] : 0 ≤ pairWeight P := by
+  unfold pairWeight; split_ifs <;> norm_num
+
+private lemma pairWeight_bot : pairWeight ↥(⊥ : LowerSet P) = 1 :=
+  ite_eq_left (Or.inl ⟨fun x => x.2⟩)
+
+private def oldPoint (S : LowerSet P) : P ↪o Extend S := ⟨⟨some, Option.some_injective P⟩, Iff.rfl⟩
+
+private def newPoint (S : LowerSet P) : Extend S := none
+
+private lemma oldPoint_ne (S : LowerSet P) (a : P) : oldPoint S a ≠ newPoint S :=
+  Option.some_ne_none a
+
+private lemma pairWeight_extend [Finite P] {S : LowerSet P} (hS : pairWeight ↥S ≠ 0)
+    {U : LowerSet (Extend S)} (hU : newPoint S ∈ U) : pairWeight ↥U = 0 := by
+  have hsub : insert (newPoint S) (oldPoint S '' (S : Set P)) ⊆ (U : Set (Extend S)) := by
+    rintro x (rfl | ⟨a, ha, rfl⟩)
+    · exact hU
+    · have h : oldPoint S a ≤ newPoint S := ha
+      exact U.lower h hU
+  have hcard : (S : Set P).ncard + 1 ≤ (U : Set (Extend S)).ncard := by
+    refine le_trans (le_of_eq ?_) (Set.ncard_le_ncard hsub (Set.toFinite _))
+    rw [Set.ncard_insert_of_notMem (by rintro ⟨a, _, h⟩; exact oldPoint_ne S a h) (Set.toFinite _),
+      Set.ncard_image_of_injective _ (oldPoint S).injective]
+  refine ite_eq_right ?_
+  rintro (h | ⟨h2, ⟨a, ha⟩, ⟨b, hb⟩, hab⟩)
+  · exact h.elim ⟨newPoint S, hU⟩
+  change (U : Set (Extend S)).ncard = 2 at h2
+  have hS0 : IsEmpty ↥S := by
+    by_contra h
+    refine hS (ite_eq_right ?_)
+    rintro (h' | ⟨h', _⟩)
+    · exact h h'
+    · change (S : Set P).ncard = 2 at h'
+      omega
+  have hab' : a < b := hab
+  have han : a ≠ newPoint S := by
+    rintro rfl
+    rcases b with _ | y
+    · exact lt_irrefl _ hab'
+    · exact (hab'.le : False)
+  have hbn : b ≠ newPoint S := by
+    rintro rfl
+    rcases a with _ | x
+    · exact lt_irrefl _ hab'
+    · exact hS0.elim ⟨x, hab'.le⟩
+  have h3 : ({newPoint S, a, b} : Set (Extend S)).ncard ≤ 2 := by
+    rw [← h2]
+    refine Set.ncard_le_ncard ?_ (Set.toFinite _)
+    rintro z (rfl | rfl | rfl)
+    exacts [hU, ha, hb]
+  rw [Set.ncard_eq_three.2 ⟨newPoint S, a, b, han.symm, hbn.symm, hab'.ne, rfl⟩] at h3
+  omega
+
+private noncomputable def pairTotal (P : Type) [PartialOrder P] : ℝ :=
+  ∑ᶠ S : LowerSet P, pairWeight ↥S
+
+private instance [Finite P] : Finite (LowerSet P) :=
+  Finite.of_injective ((↑) : LowerSet P → Set P) SetLike.coe_injective
+
+private lemma pairTotal_pos [Finite P] : 0 < pairTotal P :=
+  finsum_pos (fun _ => pairWeight_nonneg _) ⟨⊥, by rw [pairWeight_bot]; exact one_pos⟩
+    (Set.toFinite _)
+
+private lemma pairWeight_map {Q : Type} [PartialOrder Q] (e : P ≃o Q) (S : LowerSet P) :
+    pairWeight ↥(LowerSet.map e S) = pairWeight ↥S :=
+  (pairWeight_congr (isoOfImage e.toOrderEmbedding S (LowerSet.map e S) fun p => by
+    rw [LowerSet.mem_map]
+    exact ⟨fun h => ⟨e.symm p, h, e.apply_symm_apply p⟩, by
+      rintro ⟨q, hq, rfl⟩
+      exact (e.symm_apply_apply q).symm ▸ hq⟩)).symm
+
+private lemma pairWeight_restrict {U S : LowerSet P} (hSU : S ≤ U) :
+    pairWeight ↥(restrict U S) = pairWeight ↥S :=
+  pairWeight_congr (isoOfImage (OrderEmbedding.subtype (· ∈ U)) (restrict U S) S fun p =>
+    ⟨fun hp => ⟨⟨p, hSU hp⟩, hp, rfl⟩, by rintro ⟨q, hq, rfl⟩; exact hq⟩)
+
+private lemma pairWeight_liftOld (S T : LowerSet P) :
+    pairWeight ↥(liftOld S T) = pairWeight ↥T :=
+  (pairWeight_congr (isoOfImage
+    (oldPoint S) T (liftOld S T) fun _ =>
+      ⟨fun ⟨a, ha, h⟩ => ⟨a, ha, h.symm⟩, fun ⟨a, ha, h⟩ => ⟨a, ha, h.symm⟩⟩)).symm
+
+private lemma pairTotal_extend [Finite P] {S : LowerSet P} (hS : pairWeight ↥S ≠ 0) :
+    pairTotal (Extend S) = pairTotal P := by
+  have hmem : ∀ (T : LowerSet P) (a : P), oldPoint S a ∈ liftOld S T ↔ a ∈ T := fun T a =>
+    ⟨fun ⟨_, hb, h⟩ => Option.some_injective P h ▸ hb, fun h => ⟨a, h, rfl⟩⟩
+  have hinj : Function.Injective (liftOld S) := fun T T' h => by
+    ext a
+    exact (hmem T a).symm.trans ((SetLike.ext_iff.1 h _).trans (hmem T' a))
+  have hlift : ∀ U : LowerSet (Extend S), newPoint S ∉ U → U ∈ Set.range (liftOld S) := by
+    intro U hU
+    refine ⟨⟨{a | oldPoint S a ∈ U}, fun a b hba ha =>
+      U.lower ((oldPoint S).le_iff_le.2 hba) ha⟩, ?_⟩
+    ext x
+    rcases x with _ | a
+    · exact ⟨fun ⟨_, _, h⟩ => (Option.some_ne_none _ h.symm).elim, fun h => (hU h).elim⟩
+    · exact ⟨fun ⟨b, hb, h⟩ => Option.some_injective P h ▸ hb, fun h => ⟨a, h, rfl⟩⟩
+  have h1 : pairTotal (Extend S) =
+      ∑ᶠ U ∈ Set.range (liftOld S), pairWeight ↥(U : LowerSet (Extend S)) := by
+    refine finsum_congr fun U => ?_
+    by_cases hU : U ∈ Set.range (liftOld S)
+    · rw [finsum_eq_if, ite_eq_left hU]
+    · rw [finsum_eq_if, ite_eq_right hU]
+      exact pairWeight_extend hS (by_contra fun h => hU (hlift U h))
+  rw [h1, finsum_mem_range hinj]
+  exact finsum_congr fun T => pairWeight_liftOld S T
+
+private noncomputable def pairLaw : GrowthLaw where
+  prob := fun P _ _ S => pairWeight ↥S / pairTotal P
+  prob_nonneg := fun _ _ _ _ => div_nonneg (pairWeight_nonneg _) pairTotal_pos.le
+  prob_bot_pos := fun P _ _ => by
+    rw [pairWeight_bot]
+    exact div_pos one_pos pairTotal_pos
+  sum_eq_one := fun P _ _ => by
+    simp_rw [div_eq_mul_inv]
+    rw [← finsum_mul]
+    exact mul_inv_cancel₀ (pairTotal_pos (P := P)).ne'
+  prob_map := fun P Q _ _ _ _ e S => by
+    have h : pairTotal Q = pairTotal P := by
+      rw [pairTotal, ← finsum_comp_equiv (LowerSet.map e).toEquiv]
+      exact finsum_congr fun T => pairWeight_map e T
+    rw [pairWeight_map, h]
+  order_independent := fun P _ _ S T => by
+    rw [pairWeight_liftOld, pairWeight_liftOld]
+    by_cases hS : pairWeight ↥S = 0
+    · simp [hS]
+    by_cases hT : pairWeight ↥T = 0
+    · simp [hT]
+    rw [pairTotal_extend hS, pairTotal_extend hT]
+    ring
+  bell_causality := fun P _ _ S T => by
+    rw [pairWeight_restrict le_sup_right, pairWeight_restrict le_sup_left]
+    ring
+
+theorem exists_growthLaw_without_couplings : ∃ law : GrowthLaw,
+    ¬ ∃ t : ℕ → ℝ, ∀ (P : Type) [PartialOrder P] [Finite P] (S : LowerSet P),
+      law.prob P S = pastWeight t P S / totalWeight t P := by
+  refine ⟨pairLaw, ?_⟩
+  rintro ⟨t, ht⟩
+  have hZ : ∀ (P : Type) [PartialOrder P] [Finite P], totalWeight t P ≠ 0 := fun P _ _ h => by
+    have h1 := pairLaw.prob_bot_pos P
+    rw [ht, h, div_zero] at h1
+    exact lt_irrefl _ h1
+  have hw : ∀ (P : Type) [PartialOrder P] [Finite P], pairWeight ↥(⊤ : LowerSet P) = 0 →
+      pastWeight t P ⊤ = 0 := fun P _ _ h => by
+    have h1 : pairWeight ↥(⊤ : LowerSet P) / pairTotal P = _ := ht P ⊤
+    rw [h, zero_div] at h1
+    exact (div_eq_zero_iff.1 h1.symm).resolve_right (hZ P)
+  have hdisc : ∀ n, 0 < n → t n = 0 := fun n hn => by
+    rw [← pastWeight_discrete_top t n]
+    refine hw _ (ite_eq_right ?_)
+    rintro (h | ⟨_, a, b, hab⟩)
+    · exact h.elim ⟨⟨⟨0, hn⟩⟩, trivial⟩
+    · exact hab.ne (Subtype.ext (show a.1 = b.1 from hab.le))
+  have h2 : pairWeight ↥(⊤ : LowerSet (Fin 2)) / pairTotal (Fin 2) = _ := ht (Fin 2) ⊤
+  have h3 : pairWeight ↥(⊤ : LowerSet (Fin 2)) = 1 := by
+    refine ite_eq_left (Or.inr ⟨?_, ⟨0, trivial⟩, ⟨1, trivial⟩, ?_⟩)
+    · change ((⊤ : LowerSet (Fin 2)) : Set (Fin 2)).ncard = 2
+      rw [LowerSet.coe_top, Set.ncard_univ, Nat.card_eq_fintype_card, Fintype.card_fin]
+    · exact Subtype.mk_lt_mk.2 Fin.zero_lt_one
+  have h4 : pastWeight t (Fin 2) ⊤ = 0 := by
+    rw [pastWeight]
+    refine finsum_eq_zero_of_forall_eq_zero fun A => hdisc _ ?_
+    rw [Set.ncard_pos (Set.toFinite _), ← Set.ne_empty_iff_nonempty]
+    intro hA
+    have h5 := A.2
+    rw [hA, lowerClosure_empty] at h5
+    exact (h5 ▸ trivial : (0 : Fin 2) ∈ (⊥ : LowerSet (Fin 2)))
+  rw [h3, h4, zero_div] at h2
+  exact (div_pos one_pos (pairTotal_pos (P := Fin 2))).ne' h2
 
 end PhysProof.Pregeometry.SequentialGrowth
 
@@ -762,3 +1071,5 @@ assert_pure_kernel PhysProof.Pregeometry.SequentialGrowth.totalWeight_eq_sum_cho
 assert_pure_kernel PhysProof.Pregeometry.SequentialGrowth.pastWeight_eq_sum_choose
 assert_pure_kernel PhysProof.Pregeometry.SequentialGrowth.exists_growthLaw
 assert_pure_kernel PhysProof.Pregeometry.SequentialGrowth.GrowthLaw.existsUnique_couplings
+assert_pure_kernel PhysProof.Pregeometry.SequentialGrowth.GrowthLaw.existsUnique_couplings_of_pos
+assert_pure_kernel PhysProof.Pregeometry.SequentialGrowth.exists_growthLaw_without_couplings
