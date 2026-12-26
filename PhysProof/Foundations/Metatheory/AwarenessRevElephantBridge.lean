@@ -47,27 +47,6 @@ theorem state_to_measurement_closure_via_A2_A3
     (∃ d : List S.A.sym, S.classifier.classify d = ProofKind.genuine) :=
   ⟨hA2, hA3⟩
 
-theorem state_to_measurement_closure_via_A2_A3_unconditional :
-    ∃ (S : PhysicalAwareSystem),
-      (0 < S.P.temperature) ∧
-      (∃ d : List S.A.sym, S.classifier.classify d = ProofKind.genuine) := by
-  refine
-    ⟨{ P := { state := Unit, evolution := id, temperature := 1 },
-       A := { sym := Unit, decEq := inferInstance },
-       f := { interp := fun _ _ => [], enc := fun _ => [], f := fun _ => [] },
-       classifier :=
-         { classify := fun _ => ProofKind.genuine,
-           decGenuine := fun _ => inferInstance },
-       benchmark :=
-         { experiments := [{ predicted := 0, measured := 0, errorBound := 1 }],
-           nonempty := by decide } },
-     ?_, ?_⟩
-  ·
-    show (0 : ℝ) < (1 : ℝ)
-    norm_num
-  ·
-    exact ⟨[], rfl⟩
-
 def closureWitness : RevElephantGap → Type 1
   | .formula_to_is =>
       ∀ (S : PhysicalAwareSystem) (ε : ℝ),
@@ -107,5 +86,4 @@ assert_pure_kernel formula_to_is_closure_via_A4
 assert_pure_kernel syntax_to_semantics_closure_via_A1
 assert_pure_kernel P_to_Q_partial_closure_via_awareness
 assert_pure_kernel state_to_measurement_closure_via_A2_A3
-assert_pure_kernel state_to_measurement_closure_via_A2_A3_unconditional
 end PhysProof.Metatheory.RevElephant

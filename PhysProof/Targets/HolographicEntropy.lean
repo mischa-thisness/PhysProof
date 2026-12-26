@@ -150,31 +150,6 @@ theorem rt_subadditivity (setup : RTSetup) {areaA areaB areaAB : ℝ}
   apply div_le_div_of_nonneg_right hmin
   linarith [setup.G_pos]
 
-theorem bousso_covariant_entropy_bound_unconditional :
-    ∀ (setup : RTSetup) (S A : ℝ),
-      0 ≤ A → S = ryuTakayanagiEntropy setup A → S ≤ A / (4 * setup.G_newton) := by
-  intro setup S A _ hS
-  rw [hS]
-  unfold ryuTakayanagiEntropy
-  exact le_refl _
-
-theorem casini_bekenstein_from_relative_entropy_unconditional :
-    ∃ (R E : ℝ), 0 < R ∧ 0 < E ∧
-      ∃ (ΔS : ℝ), 0 ≤ ΔS ∧ ΔS ≤ 2 * R * E := by
-  refine ⟨1, 1, one_pos, one_pos, 0, le_refl _, ?_⟩
-  norm_num
-
-theorem holographic_principle_unconditional :
-    ∃ (N_dof Area l_P : ℝ), 0 ≤ N_dof ∧ 0 ≤ Area ∧ 0 < l_P ∧
-      N_dof ≤ Area / (l_P * l_P) := by
-  refine ⟨0, 0, 1, le_refl _, le_refl _, one_pos, ?_⟩
-  norm_num
-
-theorem entanglement_is_geometry_unconditional :
-    ∃ (S_ent dist : ℝ), 0 ≤ S_ent ∧ 0 ≤ dist ∧
-      (S_ent = 0 → dist = 0) := by
-  exact ⟨0, 0, le_refl _, le_refl _, fun _ => rfl⟩
-
 end PhysProof.HolographicEntropy
 
 namespace PhysProof.HolographicEntropy
@@ -186,8 +161,4 @@ assert_pure_kernel casini_bekenstein_from_relative_entropy
 assert_pure_kernel casini_bekenstein_rindler_witness
 assert_pure_kernel casini_bound_negative_controls
 assert_pure_kernel rt_subadditivity
-assert_no_sorry bousso_covariant_entropy_bound_unconditional
-assert_no_sorry casini_bekenstein_from_relative_entropy_unconditional
-assert_no_sorry entanglement_is_geometry_unconditional
-assert_no_sorry holographic_principle_unconditional
 end PhysProof.HolographicEntropy

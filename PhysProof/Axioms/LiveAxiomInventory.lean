@@ -183,7 +183,6 @@ public def pinnedNolintDecls : Array (String × Array String) := #[
 public def pinnedUnusedAnonPropHypDecls : Array String := #[
   "PhysProof.FredenhagenNet.collar_empty",
   "PhysProof.FreeScalarCPTWightman.cpt_intertwine",
-  "PhysProof.HolographicEntropy.bousso_covariant_entropy_bound_unconditional",
   "PhysProof.UnitaryBundleLift.hasDerivWithinAt_exp_neg_smul",
   "PhysProof.band_omnibus",
   "PhysProof.raw_validation_omnibus",

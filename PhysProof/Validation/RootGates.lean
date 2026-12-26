@@ -390,7 +390,7 @@ assert_partial_domain_junk : ∀ (K : Type) [Field K] (u v : K), v ≠ 0 → u /
 assert_partial_domain_junk : ∀ (G : Type) [Group G] (u v : G), u / v = u * v⁻¹
 
 /--
-info: partialDomainJunk: total=3089 noTP=2602 Nat.sub=233 div=1690 inv=372 Real.sqrt=188 Real.log=768
+info: partialDomainJunk: total=3088 noTP=2601 Nat.sub=233 div=1689 inv=372 Real.sqrt=188 Real.log=768
 -/
 #guard_msgs (whitespace := lax) in
 #ratchet_partial_domain_junk "pins/partial_domain_junk.txt"
@@ -500,12 +500,8 @@ assert_pure_kernel
 
 /--
 info: PhysProof.Constructive.yang_mills_continuum_limit_unconditional: unused _G
-PhysProof.HolographicEntropy.bousso_covariant_entropy_bound_unconditional: unused a
-PhysProof.HolographicEntropy.entanglement_is_geometry_unconditional: closed by `aesop`
-PhysProof.PregeometryTarget.the_bootstrap_unconditional: closed by `exact ⟨1, by norm_num⟩`
-PhysProof.atoms_form_crystals_unconditional: closed by `aesop`
 PhysProof.neural_extends_bf_gap_detection_unconditional: unused _hn, _hR
-6 of 65 _unconditional theorems flagged
+2 of 52 _unconditional theorems flagged
 -/
 #guard_msgs (whitespace := lax) in
 #probe_unconditional

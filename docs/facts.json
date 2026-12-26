@@ -1,6 +1,6 @@
 {
   "note": "Written by physproof-live/scripts/docs_gate.py. Do not edit.",
-  "measured_on_top_of": "387a8543e6f88376881d5909789644948c3a3259",
+  "measured_on_top_of": "edc9c0675f8a1c805e08565db491358b6a910a57",
   "facts": {
     "project_lean_files": {
       "value": "1886",
@@ -87,7 +87,7 @@
       "command": "sed -nE 's/^info: simp_and_instances:.* simpAll=([0-9]+) .*/\\1/p' PhysProof/Validation/RootGates.lean"
     },
     "partial_domain_pins": {
-      "value": "3089",
+      "value": "3088",
       "command": "grep -vcE '^(#|$)' PhysProof/Validation/pins/partial_domain_junk.txt"
     },
     "root_headlines": {
