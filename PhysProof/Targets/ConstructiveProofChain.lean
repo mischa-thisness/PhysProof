@@ -112,11 +112,11 @@ def constructiveProofChain : List ProofStep := [
       "Physics.QFT.Constructive.WickRotation"
     status := .partiallyDone
     dependsOn := []
-    keyResult := "wick_rotation_wightman_to_schwinger"
-    output := "t -> -i*tau, S_2(tau) ~ " ++
-      "exp(-Delta*tau) encodes mass gap"
+    keyResult := "exists_gapped_vector_schwingerTwoPointB_decay"
+    output := "t -> -i*tau, |S_2(tau)| <= " ++
+      "C*exp(-Delta*tau) above the gap"
     physicsContent := "exp(iS) -> exp(-S_E). " ++
-      "Decay rate = mass gap." },
+      "Decay rate >= mass gap." },
   { name := "OS Reconstruction"
     modulePath := "Physics.QFT.Reconstruction.OneField"
     status := .proved

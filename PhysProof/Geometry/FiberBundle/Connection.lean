@@ -581,26 +581,22 @@ theorem HorizontalLiftOdeUniquenessProperty.existsUnique_lift
   · exact h_horiz_σ
   · exact hex.horizontal
 
-theorem horizontalLift_exists_unconditional
-    {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
-    {P M : Type*} [TopologicalSpace P] [MulAction G P] [TopologicalSpace M]
-    {PB : PrincipalBundle G P M}
-    (ω : ConnectionForm G P M PB)
-    (γ : Set.Icc (0 : ℝ) 1 → M) (p₀ : P)
-    (hp₀ : PB.proj p₀ = γ ⟨0, by norm_num⟩) :
-    ∃ (hp : HorizontalPath ω γ), hp.lift ⟨0, by norm_num⟩ = p₀ := by
-  sorry
+universe u v w
 
-theorem horizontalLift_unique
-    {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
-    {P M : Type*} [TopologicalSpace P] [MulAction G P] [TopologicalSpace M]
-    {PB : PrincipalBundle G P M}
-    (ω : ConnectionForm G P M PB)
-    (γ : Set.Icc (0 : ℝ) 1 → M)
-    (hp₁ hp₂ : HorizontalPath ω γ)
-    (h_start : hp₁.lift ⟨0, by norm_num⟩ = hp₂.lift ⟨0, by norm_num⟩) :
-    ∀ t, hp₁.lift t = hp₂.lift t := by
-  sorry
+def HorizontalLiftExistsClaim : Prop :=
+  ∀ {G : Type u} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+    {P : Type v} {M : Type w} [TopologicalSpace P] [MulAction G P] [TopologicalSpace M]
+    {PB : PrincipalBundle G P M} (ω : ConnectionForm G P M PB)
+    (γ : Set.Icc (0 : ℝ) 1 → M) (p₀ : P) (_hp₀ : PB.proj p₀ = γ ⟨0, by norm_num⟩),
+    ∃ (hp : HorizontalPath ω γ), hp.lift ⟨0, by norm_num⟩ = p₀
+
+def HorizontalLiftUniqueClaim : Prop :=
+  ∀ {G : Type u} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+    {P : Type v} {M : Type w} [TopologicalSpace P] [MulAction G P] [TopologicalSpace M]
+    {PB : PrincipalBundle G P M} (ω : ConnectionForm G P M PB)
+    (γ : Set.Icc (0 : ℝ) 1 → M) (hp₁ hp₂ : HorizontalPath ω γ)
+    (_h_start : hp₁.lift ⟨0, by norm_num⟩ = hp₂.lift ⟨0, by norm_num⟩),
+    ∀ t, hp₁.lift t = hp₂.lift t
 
 noncomputable def parallelTransport
     {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]

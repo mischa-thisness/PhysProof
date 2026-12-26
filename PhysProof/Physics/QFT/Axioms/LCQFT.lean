@@ -286,13 +286,6 @@ theorem haagKastler_is_lcqft_on_minkowski :
   intro A M f g a
   exact A.push_comp f g a
 
-theorem haagKastler_is_lcqft_on_minkowski_unconditional
-    (A : LocCovQFTTheory) (M_Mink : GlobHypSpacetime) :
-    Nonempty (Σ (subalg : Set M_Mink.carrier → Type),
-      ((O₁ O₂ : Set M_Mink.carrier) → O₁ ⊆ O₂ → (subalg O₁ → subalg O₂)) ×
-      ((O : Set M_Mink.carrier) → subalg O → A.algebra M_Mink)) := by
-  sorry
-
 theorem minkowski_recovers_poincare_unconditional
     (A : LocCovQFTTheory) (M_Mink : GlobHypSpacetime) :
     ∃ (ρ : LocMorphism M_Mink M_Mink → (A.algebra M_Mink → A.algebra M_Mink)),

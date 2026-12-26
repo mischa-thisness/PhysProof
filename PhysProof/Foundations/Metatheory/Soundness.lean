@@ -7,7 +7,7 @@ import PhysProof.Util.AssertPureKernel
 import Batteries.Tactic.OpenPrivate
 import Mathlib.Util.AssertNoSorry
 
-/-! Lean4Lean Soundness — Weakening, closedness, and type uniqueness in well-formed contexts (`OnCtx`) assuming `UniqueTypingConjecture`, plus the unproved self-verification chain from `typeCheck` to BF. -/
+/-! Lean4Lean Soundness — Weakening, closedness, and type uniqueness in well-formed contexts (`OnCtx`) assuming `UniqueTypingConjecture`. -/
 
 namespace PhysProof.Metatheory
 
@@ -130,25 +130,6 @@ def verdictByte : TypeCheckResult → UInt8
   | .rejected _ => 0
   | .outOfFuel  => 2
 
-theorem self_verification_chain
-    (h_sound : ∀ (env : VEnv) (decl : VConstant) (fuel : Nat),
-      typeCheck env decl fuel = .accepted →
-      ∃ u : VLevel, HasType env decl.uvars [] decl.type (VExpr.sort u))
-    (h_bf : ∀ (env : VEnv) (decl : VConstant) (fuel : Nat),
-      ∃ (prog : List BFInstruction) (inp : List UInt8)
-        (bfFuel : Nat) (output : List UInt8),
-        bfRunOnInput prog inp bfFuel = some output)
-    (h_itfrombit : ∀ (spec : FiniteSpectrum) (fuel : Nat)
-        (hfuel : (encodeUnary spec).length * 25 + 1200 ≤ fuel),
-      bfRunOnInput gapDetectorUnaryAST (encodeUnary spec) fuel =
-        some [if hasGap spec then 1 else 0]) :
-    ∃ prog : List BFInstruction,
-      ∀ (env : VEnv) (decl : VConstant) (fuel : Nat),
-        ∃ (inp : List UInt8) (bfFuel : Nat),
-          bfRunOnInput prog inp bfFuel =
-            some [verdictByte (typeCheck env decl fuel)] := by
-  sorry
-
 def bfEcho : List BFInstruction := [BFInstruction.input, BFInstruction.output]
 
 theorem bf_echo_reproduces_byte (b : UInt8) :
@@ -165,20 +146,6 @@ theorem self_verification_chain_conclusion_degenerate :
       bf_echo_reproduces_byte _⟩⟩
 
 assert_pure_kernel self_verification_chain_conclusion_degenerate
-
-example : type_of% @self_verification_chain :=
-  no_implicit_lambda% fun (_ : ∀ (env : VEnv) (decl : VConstant) (fuel : Nat),
-        typeCheck env decl fuel = .accepted →
-        ∃ u : VLevel, HasType env decl.uvars [] decl.type (VExpr.sort u))
-      (_ : ∀ (_env : VEnv) (_decl : VConstant) (_fuel : Nat),
-        ∃ (prog : List BFInstruction) (inp : List UInt8)
-          (bfFuel : Nat) (output : List UInt8),
-          bfRunOnInput prog inp bfFuel = some output)
-      (_ : ∀ (spec : FiniteSpectrum) (fuel : Nat)
-          (_hfuel : (encodeUnary spec).length * 25 + 1200 ≤ fuel),
-        bfRunOnInput gapDetectorUnaryAST (encodeUnary spec) fuel =
-          some [if hasGap spec then 1 else 0]) =>
-    no_implicit_lambda% self_verification_chain_conclusion_degenerate
 
 theorem venv_powerset_injects :
     Function.Injective
