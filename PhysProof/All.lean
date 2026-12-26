@@ -799,6 +799,7 @@ import PhysProof.Physics.QFT.Axioms.HaagKastlerAlgebra
 import PhysProof.Physics.QFT.Axioms.HermitianCyclicFields
 import PhysProof.Physics.QFT.Axioms.LCQFT
 import PhysProof.Physics.QFT.Axioms.LCQFTCausalLocality
+import PhysProof.Physics.QFT.Axioms.LCQFTTimeLine
 import PhysProof.Physics.QFT.Axioms.MinkowskiCausal
 import PhysProof.Physics.QFT.Axioms.OSHalfSpaceBridge
 import PhysProof.Physics.QFT.Axioms.OSTheoryCollapse
