@@ -7,7 +7,7 @@ import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic
 import PhysProof.Util.AssertPureKernel
 
-/-! Rideout-Sorkin Classification — A growth law for finite causal sets with label invariance, order independence, Bell causality, and room for an unrelated new element has unique couplings t 0 = 1, t n ≥ 0 on every order it can reach. -/
+/-! Rideout-Sorkin Classification — Growth laws with the sum rule, label invariance, order independence, Bell causality, and P(unrelated birth) > 0 have unique couplings t 0 = 1, t n ≥ 0 on every order they can reach. -/
 
 open scoped BigOperators Classical
 
