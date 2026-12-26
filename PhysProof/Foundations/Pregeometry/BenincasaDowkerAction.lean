@@ -135,7 +135,7 @@ theorem bdAction_2d_chain_example :
   have h01 : (0 : Fin 2) ≤ 1 ∧ (0 : Fin 2) ≠ 1 := by decide
   have h10 : ¬((1 : Fin 2) ≤ 0 ∧ (1 : Fin 2) ≠ 0) := by decide
   have h11 : ¬((1 : Fin 2) ≤ 1 ∧ (1 : Fin 2) ≠ 1) := by decide
-  rw [if_neg h00, if_pos h01, if_neg h10, if_neg h11, h_inner]
+  rw [ite_eq_right h00, ite_eq_left h01, ite_eq_right h10, ite_eq_right h11, h_inner]
   norm_num [bdElementCoefficient]
 
 end PhysProof.Pregeometry
