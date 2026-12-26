@@ -2,7 +2,7 @@ import PhysProof.Foundations.Pregeometry.SpinfoamBoundary
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Spinfoam Cylinder and Gluing — Cylinders over spin networks give matching boundaries with identity state sums, and gluing labelled 2-complexes preserves outer boundaries and composes amplitudes. -/
+/-! Spinfoam Cylinder and Gluing — Cylinder lifts, boundary-matched 2-complex gluing preserving outer boundary evaluations, and an unlabelled state-sum bridge to Foam cylinder and glue laws via seam-continuous amplitudes. -/
 
 open scoped BigOperators
 
@@ -2812,4 +2812,5 @@ assert_no_sorry PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.glue_sou
 assert_no_sorry PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.glue_target_eval
 assert_no_sorry PhysProof.Pregeometry.SpinfoamBoundary.StateSumBridge.cylinder_toUnitFoam_amplitude
 assert_no_sorry PhysProof.Pregeometry.SpinfoamBoundary.StateSumBridge.cylinder_toUnitFoam_amplitude_eq_ite
+assert_no_sorry PhysProof.Pregeometry.SpinfoamBoundary.StateSumBridge.seamContinuousAmplitude_eq_foam_glue
 assert_no_sorry PhysProof.Pregeometry.SpinfoamBoundary.StateSumBridge.seamContinuousAmplitude_comp

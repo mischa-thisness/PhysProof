@@ -3,7 +3,7 @@ import PhysProof.Foundations.Pregeometry.SpinNetworkFunction
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Spinfoam Boundary — The collared boundary of a labelled oriented 2-complex is a spin network whose vertex tensors are intertwiners, with gluing and cylinder laws matching state sums and SU(2) examples. -/
+/-! Spinfoam Boundary — Combinatorial 2-complexes with collared boundaries induce spin networks, with biconditional edge/boundary intertwiners, gauge invariance, and unitary dual, tensor, and full oriented boundaries. -/
 
 open scoped BigOperators
 
@@ -20,17 +20,17 @@ def dualRep {G : Type*} [Group G] {n : ℕ}
     change (ρ (g * h)⁻¹).transpose = (ρ g⁻¹).transpose * (ρ h⁻¹).transpose
     rw [mul_inv_rev, map_mul, Matrix.transpose_mul]
 
-@[simp] theorem dualRep_apply {G : Type*} [Group G] {n : ℕ}
+theorem dualRep_apply {G : Type*} [Group G] {n : ℕ}
     (ρ : G →* Matrix (Fin n) (Fin n) ℂ) (g : G) (i j : Fin n) :
     dualRep ρ g i j = ρ g⁻¹ j i :=
   rfl
 
-@[simp] theorem dualRep_inv_apply {G : Type*} [Group G] {n : ℕ}
+theorem dualRep_inv_apply {G : Type*} [Group G] {n : ℕ}
     (ρ : G →* Matrix (Fin n) (Fin n) ℂ) (g : G) (i j : Fin n) :
     dualRep ρ g⁻¹ i j = ρ g j i := by
   simp [dualRep]
 
-@[simp] theorem dualRep_dualRep {G : Type*} [Group G] {n : ℕ}
+theorem dualRep_dualRep {G : Type*} [Group G] {n : ℕ}
     (ρ : G →* Matrix (Fin n) (Fin n) ℂ) :
     dualRep (dualRep ρ) = ρ := by
   ext g i j
@@ -526,6 +526,7 @@ def SpinNetworkIso.trans {G : Type*} [Group G] {Ψ₁ Ψ₂ Ψ₃ : SpinNetworkD
     refine (φ₂.map_intertwiner (φ₁.eV v) a b).trans ((φ₁.map_intertwiner v _ _).trans ?_)
     congr 1
 
+set_option genSizeOfSpec false in
 inductive Orient : Type
   | incoming
   | outgoing
@@ -535,7 +536,7 @@ def Orient.flip : Orient → Orient
   | .incoming => .outgoing
   | .outgoing => .incoming
 
-@[simp] theorem Orient.flip_flip (o : Orient) : o.flip.flip = o := by
+theorem Orient.flip_flip (o : Orient) : o.flip.flip = o := by
   cases o <;> rfl
 
 set_option genInjectivity false in
@@ -695,6 +696,7 @@ def IsEdgeIntertwiner {G : Type*} [Group G] (K : OrientedTwoComplex)
 
 end OrientedTwoComplex
 
+set_option genSizeOfSpec false in
 inductive BdrySide : Type
   | source
   | target
@@ -1610,7 +1612,7 @@ theorem boundary_factor_eq {G : Type*} [Group G] (d : K.Face → ℕ)
       rw [B.toEdgeOutIdx_eq_inr d side v a b t e h, B.toEdgeOutIdx_eq_inr d side v a' b' t e h]
       simp only [Sum.elim_inr]
       rw [rep_cast_apply d ρ hf g (b e.1) (b' e.1)]
-      simp [bdryRep, e.2]
+      simp [bdryRep, e.2, dualRep_inv_apply]
   have hin :
       (∏ t : K.InSide (B.collarEdge side v),
           ρ t.1.1 g⁻¹ ((B.boundaryIndexEquiv d side v (a', b')).2 t)
@@ -1642,7 +1644,7 @@ theorem boundary_factor_eq {G : Type*} [Group G] (d : K.Face → ℕ)
       rw [B.toEdgeInIdx_eq_inr d side v a' b' t e h, B.toEdgeInIdx_eq_inr d side v a b t e h]
       simp only [Sum.elim_inr]
       rw [rep_cast_apply d ρ hf g⁻¹ (a' e.1) (a e.1)]
-      simp [bdryRep, e.2]
+      simp [bdryRep, e.2, dualRep_apply]
   rw [hout, hin,
     prod_split_pred (fun e : {e : B.BdryEdge side // B.bdrySrc side e = v} => B.matchesSide side e.1),
     prod_split_pred (fun e : {e : B.BdryEdge side // B.bdryTgt side e = v} => B.matchesSide side e.1)]
@@ -1818,6 +1820,7 @@ assert_no_sorry PhysProof.Pregeometry.SpinfoamBoundary.SpinNetworkData.eval_gaug
 assert_no_sorry PhysProof.Pregeometry.SpinfoamBoundary.SpinNetworkData.dual_eval
 assert_no_sorry PhysProof.Pregeometry.SpinfoamBoundary.SpinNetworkData.tensor_eval
 assert_no_sorry PhysProof.Pregeometry.SpinfoamBoundary.SpinNetworkIso.eval_eq
+assert_no_sorry PhysProof.Pregeometry.SpinfoamBoundary.CollaredBoundary.freeEdge_faceIncidenceCount_eq_one
 assert_no_sorry PhysProof.Pregeometry.SpinfoamBoundary.CollaredBoundary.boundary_factor_eq
 assert_no_sorry PhysProof.Pregeometry.SpinfoamBoundary.CollaredBoundary.inducedBdryTensor_isIntertwiner_iff
 assert_no_sorry PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.bdryTensor_isIntertwiner
