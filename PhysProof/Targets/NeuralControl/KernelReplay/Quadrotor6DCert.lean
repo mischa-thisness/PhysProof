@@ -186,12 +186,6 @@ def aff6LinRadius (r : Vec6) (a : Aff6) : Int :=
        iabs c4 * r3 + iabs c5 * r4 + iabs c6 * r5)
       qScaleNat
 
-def aff6Lower (r : Vec6) (a : Aff6) : Int :=
-  a.c0 - aff6LinRadius r a - a.err
-
-def aff6Upper (r : Vec6) (a : Aff6) : Int :=
-  a.c0 + aff6LinRadius r a + a.err
-
 def aff6RoundingSlack (r : Vec6) : Int :=
   match r with
   | ⟨r0, r1, r2, r3, r4, r5⟩ =>
@@ -652,12 +646,6 @@ def aff6QuadDiffUpperWithPtPz (r : Vec6) (pMat pjs ms : Mat6) (aVec sVec : Aff6V
                 qScale2 * rhoQ20 * absQuadForm6 pMat es
             edivCeilNat (k0 + bLin + bQuad + bErrA1 + bErrA2 + bErrS) qScale5Nat
 
-def aff6QuadDiffUpper (r : Vec6) (pMat : Mat6) (aVec sVec : Aff6Vec6) (rhoQ20 : Int) : Int :=
-  let js := aff6VecJac sVec
-  let pjs := mat6Mul pMat js
-  let ms := mat6Mul (mat6Transpose js) pjs
-  aff6QuadDiffUpperWithPtPz r pMat pjs ms aVec sVec rhoQ20
-
 def checkTreeGeometry6 (ballZ : QBox6) (b : QBox6) : CertTree6 → Bool
   | .insideBall => b.nonempty && b.subset ballZ
   | .outsideSublevel => b.nonempty
@@ -838,9 +826,6 @@ def evalDecreaseDvUpper6WithPtPz (s : QuadrotorCertSpec) (pt pz : Mat6) (bz : QB
   let sNext := quadrotorZohStepAff r s.params sAff u1Aff u2Aff
   aff6QuadDiffUpperWithPtPz r s.pMat pt pz sNext sAff s.rhoQ20
 
-def evalDecreaseDvUpper6 (s : QuadrotorCertSpec) (bz : QBox6) : Int :=
-  evalDecreaseDvUpper6WithPtPz s (mat6Mul s.pMat s.tMat) (computePz6 s.tMat s.pMat) bz
-
 def checkDecreaseBox6WithPtPz (s : QuadrotorCertSpec) (pt pz : Mat6) (bz : QBox6) : Bool :=
   match bz.nonempty with
   | false => false
@@ -849,16 +834,10 @@ def checkDecreaseBox6WithPtPz (s : QuadrotorCertSpec) (pt pz : Mat6) (bz : QBox6
     let dvUp := evalDecreaseDvUpper6WithPtPz s pt pz bz
     intLtBool 0 vLo && intLeBool dvUp (-s.etaQ20)
 
-def checkDecreaseBox6 (s : QuadrotorCertSpec) (bz : QBox6) : Bool :=
-  checkDecreaseBox6WithPtPz s (mat6Mul s.pMat s.tMat) (computePz6 s.tMat s.pMat) bz
-
 def checkOutsideSublevelBox6WithPz (s : QuadrotorCertSpec) (pz : Mat6) (bz : QBox6) : Bool :=
   match bz.nonempty with
   | false => false
   | true => intLtBool s.sublevelC (quadLyapZBoxLower6 bz pz s.lamMinQ20)
-
-def checkOutsideSublevelBox6 (s : QuadrotorCertSpec) (bz : QBox6) : Bool :=
-  checkOutsideSublevelBox6WithPz s (computePz6 s.tMat s.pMat) bz
 
 def checkBallTrap6WithPtPz (s : QuadrotorCertSpec) (pt pz : Mat6) : Bool :=
   let bz := s.ballZ
@@ -887,16 +866,10 @@ def checkLeafPath6WithPtPz (s : QuadrotorCertSpec) (pt pz : Mat6) (path : List S
   | some bz => checkDecreaseBox6WithPtPz s pt pz bz
   | none => false
 
-def checkLeafPath6 (s : QuadrotorCertSpec) (path : List SplitStep6) : Bool :=
-  checkLeafPath6WithPtPz s (mat6Mul s.pMat s.tMat) (computePz6 s.tMat s.pMat) path
-
 def checkOutsidePath6WithPz (s : QuadrotorCertSpec) (pz : Mat6) (path : List SplitStep6) : Bool :=
   match followPath6 s.domainZ path with
   | some bz => checkOutsideSublevelBox6WithPz s pz bz
   | none => false
-
-def checkOutsidePath6 (s : QuadrotorCertSpec) (path : List SplitStep6) : Bool :=
-  checkOutsidePath6WithPz s (computePz6 s.tMat s.pMat) path
 
 def checkInsidePath6 (s : QuadrotorCertSpec) (path : List SplitStep6) : Bool :=
   match followPath6 s.domainZ path with

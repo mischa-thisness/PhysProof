@@ -587,13 +587,6 @@ theorem BorchersWightmanHKNetProperty.iff_existential
 def ExponentialClustering (m : ℝ) (η : ℝ → ℝ) : Prop :=
   0 < m ∧ (∀ r, 0 ≤ η r) ∧ ∀ r, 0 < r → η r ≤ Real.exp (-m * r)
 
-structure SplitProperty (hk : HKTheory) where
-  split :
-    ∀ (O₁ O₂ : Set MinkowskiSpace) (h : O₁ ⊆ O₂),
-      ∃ (C : ℝ), 0 < C ∧
-        ∀ (a : hk.net.algebra O₁),
-          ‖hk.net.embed O₂ (hk.net.inclusion O₁ O₂ h a)‖ ≤ C * ‖hk.net.embed O₁ a‖
-
 noncomputable def petzRecoveryBound (m C : ℝ) (r : ℝ) : ℝ :=
   C * Real.exp (-2 * m * r)
 

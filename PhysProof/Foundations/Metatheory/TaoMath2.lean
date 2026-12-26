@@ -423,12 +423,6 @@ example : allMath2Claims.Nodup := by decide
 example : ∀ c : Math2Claim, c ∈ allMath2Claims := by
   intro c; cases c <;> simp [allMath2Claims]
 
-example : classifyMath2Claim .scarcityToAbundance = .modelledInHouse ∧
-    classifyMath2Claim .problemSolvingIsAMisalignedProxy = .modelledInHouse ∧
-    classifyMath2Claim .livingNetwork = .modelledInHouse ∧
-    classifyMath2Claim .specCertifiedNotIntent = .empiricallyAnchored :=
-  ⟨rfl, rfl, rfl, rfl⟩
-
 end PhysProof.Metatheory.TaoMath2
 
 namespace PhysProof.Metatheory.TaoMath2

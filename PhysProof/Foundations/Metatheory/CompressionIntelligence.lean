@@ -278,9 +278,6 @@ theorem series_claims_audit :
       (fun c => classifyCrossEntropyClaim c == .permanentGap)).length = 1 := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> decide
 
-example : ∀ c : EntropyClaim, ∃ v : ClaimDisposition, classifyEntropyClaim c = v :=
-  fun c => ⟨classifyEntropyClaim c, rfl⟩
-
 example :
     (allEntropyClaims.filter (fun c => classifyEntropyClaim c != .provenInHouse)).length = 4 := by
   decide
@@ -289,10 +286,6 @@ example : allEntropyClaims.length = 8 := rfl
 
 example : allCrossEntropyClaims.length = 9 := rfl
 example : allEntropyClaims.length + allCrossEntropyClaims.length = 17 := rfl
-
-example : ∀ c : CrossEntropyClaim,
-    ∃ v : ClaimDisposition, classifyCrossEntropyClaim c = v :=
-  fun c => ⟨classifyCrossEntropyClaim c, rfl⟩
 
 example : compressionPermanentGaps.length = 3 := rfl
 

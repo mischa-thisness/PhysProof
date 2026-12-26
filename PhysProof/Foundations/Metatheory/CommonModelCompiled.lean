@@ -173,9 +173,6 @@ def cmcOpenElsewherePointer : String :=
 
 example : allClaims.length = 20 := rfl
 
-example : ∀ c : CMCClaim, ∃ v : CMCVerdict, classifyCMCClaim c = v :=
-  fun c => ⟨classifyCMCClaim c, rfl⟩
-
 example : (allClaims.filter (fun c => classifyCMCClaim c = .correctedInHouse)).length = 4 ∧
     (allClaims.filter (fun c => classifyCMCClaim c = .correctedInHouse)) =
       (quantitativeClaims.filter (fun c => classifyCMCClaim c = .correctedInHouse)) := by

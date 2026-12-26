@@ -103,27 +103,6 @@ theorem threeBoxClusterWitness_distinguishes :
   rw [threeBoxClusterWitness_entries.1, threeBoxClusterWitness_entries.2] at hentry
   norm_num at hentry
 
-private theorem energy_eq_of_missing_F {T : Operator 3 2} {A : Finset (Vertex 3)}
-    (hT : SupportedOn T A) (hF : (1, 2) ∉ A) :
-    inner ℂ threeBoxClusterState (asMap T threeBoxClusterState) =
-      inner ℂ threeBoxClusterPartner (asMap T threeBoxClusterPartner) := by
-  have hz (i j : Fin 4) (hij : c i (1, 2) ≠ c j (1, 2)) : T (c i) (c j) = 0 :=
-    by
-      obtain ⟨a, rfl⟩ := hT
-      apply ite_eq_right
-      intro hext
-      exact hij (hext (1, 2) hF)
-  have hc : T (c 0) (c 2) - T (c 0) (c 3) + T (c 1) (c 2) - T (c 1) (c 3) +
-      T (c 2) (c 0) + T (c 2) (c 1) - T (c 3) (c 0) - T (c 3) (c 1) = 0 := by
-    rw [hz 0 2 (by decide), hz 0 3 (by decide), hz 1 2 (by decide), hz 1 3 (by decide),
-      hz 2 0 (by decide), hz 2 1 (by decide), hz 3 0 (by decide), hz 3 1 (by decide)]
-    ring
-  rw [cluster_superposition, threeBoxClusterPartner]
-  simp only [map_smul, map_add, map_sub, inner_smul_left, inner_smul_right,
-    inner_add_left, inner_add_right, inner_sub_left, inner_sub_right, basis_energy]
-  norm_num only [map_div₀, map_one, map_ofNat]
-  linear_combination (1 / 2 : ℂ) * hc
-
 example : threeBoxClusterWitnessRestriction 0 ≠ threeBoxClusterWitnessRestriction 2 := by decide
 
 example : reducedDensity threeBoxClusterState {(1, 2), (0, 1)} =
@@ -143,13 +122,6 @@ example : (liftLocal threeBoxClusterWitnessRegion threeBoxClusterWitnessMatrix).
   refine ⟨liftLocal_isHermitian _ _ threeBoxClusterWitness_observable.1, ?_⟩
   rw [threeBoxClusterWitness_observable.2.1, threeBoxClusterWitness_observable.2.2]
   norm_num
-
-example : reducedDensity threeBoxClusterState {(1, 1), (0, 1), (0, 0)} =
-    reducedDensity threeBoxClusterPartner {(1, 1), (0, 1), (0, 0)} := by
-  apply Matrix.ext_iff_trace_mul_left.mpr
-  intro a
-  rw [← inner_liftLocal_eq_trace_reducedDensity, ← inner_liftLocal_eq_trace_reducedDensity]
-  exact energy_eq_of_missing_F ⟨a, rfl⟩ (by decide)
 
 assert_pure_kernel threeBoxClusterWitnessRegion
 assert_pure_kernel threeBoxClusterWitnessRestriction

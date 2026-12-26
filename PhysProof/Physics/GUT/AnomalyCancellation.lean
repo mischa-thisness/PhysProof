@@ -571,6 +571,4 @@ assert_pure_kernel Spin10SpinorAnomalyFreeHolds.placeholder
 assert_pure_kernel spin10_anomaly_quadratic_control
 assert_pure_kernel spin10_anomaly_coordinate_derivative
 
-theorem three_gen_fermion_count : 3 * 16 = 48 := by norm_num
-
 end PhysProof

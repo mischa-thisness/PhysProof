@@ -318,8 +318,6 @@ theorem gFermiSq_corrected_residual_lt_tree_gap :
     rw [abs_le]; constructor <;> linarith
   linarith
 
-example : lifetimeRatioTree = gFermiSqPDG_MeVm4 / gFermiSq_tree_MeVm4 := lifetimeRatioTree_eq
-
 example : lifetimeRatioWith (phaseSpaceF electronMuonMassRatioSq) (kinoshitaSirlinDelta 0) =
     lifetimeRatioNoLoop := by
   unfold lifetimeRatioNoLoop kinoshitaSirlinDelta

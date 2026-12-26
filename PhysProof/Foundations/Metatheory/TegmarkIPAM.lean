@@ -281,16 +281,11 @@ def tegmarkPermanentGaps : List String :=
   , "asymptotic_internal_transparency_open"
   , "deploy_tools_not_minds_is_ought" ]
 
-example : ∀ c : TegmarkClaim, ∃ v : TegmarkVerdict, classifyTegmarkClaim c = v :=
-  fun c => ⟨classifyTegmarkClaim c, rfl⟩
-
 example : allTegmarkClaims.length = 25 := rfl
 
 example :
     (allTegmarkClaims.filter (fun c => classifyTegmarkClaim c == .permanentGap)).length =
       tegmarkPermanentGaps.length := by decide
-
-example : 7 + 2 + 3 + 1 + 2 + 3 + 7 = 25 := by decide
 
 example :
     (allTegmarkClaims.filter (fun c =>

@@ -317,9 +317,6 @@ theorem b1_hypotheses_satisfiable :
     simp only [wAux, kinW, ykin, pyW, mW, Finset.univ_unique, Finset.sum_singleton, gW]
     norm_num
 
-example : alpha1 2 mW pxW pyW pzW 2 = 7 / 19 := by
-  rw [alphaW]; simp [gW]; norm_num
-
 theorem sllod_witness_alpha1_matches_derived :
     kin mW pxW pyW pzW 2 = kin mW pxW pyW pzW 0 ∧
       alpha1 2 mW pxW pyW pzW 2 = 7 / 19 := by

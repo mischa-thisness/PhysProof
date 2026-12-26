@@ -22,8 +22,6 @@ open MeasureTheory
 variable {K : Type*} [TopologicalSpace K] [CompactSpace K] [T2Space K]
   [MeasurableSpace K] [BorelSpace K]
 
-example : ContinuousMap K ℝ = C(K, ℝ) := rfl
-
 def bddPosPartSet (φ : C(K, ℝ) →L[ℝ] ℝ) (f : C(K, ℝ)) : Set ℝ :=
   { y | ∃ g : C(K, ℝ), (∀ x, 0 ≤ g x) ∧ (∀ x, g x ≤ f x) ∧ φ g = y }
 

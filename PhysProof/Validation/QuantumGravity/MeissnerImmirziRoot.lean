@@ -627,14 +627,6 @@ example : meissnerSum (1 / 4) < 1 := by
     (show (1 / 4 : ℝ) ∈ Set.Ioi 0 by norm_num) (by norm_num)
   linarith [meissnerSum_0238_lt_one]
 
-example : (0.55 : ℝ) < punctureTerm 0.237 0 := by
-  have : (0.5507552 : ℝ) ≤ punctureTerm 0.237 0 :=
-    le_punctureTerm_of_bounds (h := 1.732051) (y := 1.289612) (m := 2)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num [abs_le]) (by norm_num [taylorBaseLow, Finset.sum_range_succ, Nat.factorial])
-      (by norm_num [taylorBaseLow, Finset.sum_range_succ, Nat.factorial])
-  linarith
-
 example : (0.5507552 : ℝ) ≤ punctureTerm 0.237 0 ∧ punctureTerm 0.237 0 ≤ 0.55075633 :=
   ⟨le_punctureTerm_of_bounds (h := 1.732051) (y := 1.289612) (m := 2)
       (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)

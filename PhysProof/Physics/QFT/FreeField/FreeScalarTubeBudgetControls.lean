@@ -119,9 +119,6 @@ theorem scalar_covariance_zero (A : Op m hm) (c : ℂ) :
   rw [hc, hi, hi, hΩ]
   ring
 
-example (n : ℕ) : bestError m hm (0 : Op m hm) 3 n = 0 :=
-  bestError_zero_target m hm 3 (by norm_num) n
-
 example (c : ℂ) (n : ℕ) : bestError m hm (c • (1 : Op m hm)) 0 n = ‖c‖ := by
   rw [bestError_scalar m hm c 0 (le_refl 0) n]
   simp only [sub_zero, max_eq_left (norm_nonneg c)]

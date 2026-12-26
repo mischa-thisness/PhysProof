@@ -3066,10 +3066,6 @@ private instance subsingleton_UnboundedOperator [Subsingleton H] :
       rw [h0, LinearMap.map_zero]
     rw [this]
 
-private instance subsingleton_SelfAdjointSubtype [Subsingleton H] :
-    Subsingleton { A : UnboundedOperator H // A.IsSelfAdjoint } :=
-  ⟨fun ⟨a, _⟩ ⟨b, _⟩ => Subtype.ext (Subsingleton.elim a b)⟩
-
 private instance subsingleton_UnitaryOp [Subsingleton H] :
     Subsingleton (UnitaryOp H) := by
   constructor

@@ -237,8 +237,6 @@ example : electricCharge .leptonDoubletL (1/2) = 0 := by norm_num [electricCharg
 
 def weinbergAngle_GUT : ℚ := 3 / 8
 
-theorem weinbergAngle_GUT_value : weinbergAngle_GUT = 3 / 8 := rfl
-
 end PhysProof
 
 namespace PhysProof

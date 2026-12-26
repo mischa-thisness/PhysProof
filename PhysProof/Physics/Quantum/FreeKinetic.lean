@@ -97,7 +97,6 @@ theorem freeKinetic_realizes_zero : RealizesCoulomb 0 freeKinetic := by
     SchwartzMap.smul_apply, SchwartzMap.sum_apply, smul_eq_mul,
     zero_div, Complex.real_smul, Complex.ofReal_zero, zero_mul, sub_zero]
 
-example : freeKinetic.IsSelfAdjoint := freeKinetic_isSelfAdjoint
 assert_pure_kernel kineticSymbol_measurable
 assert_pure_kernel freeKinetic_isSelfAdjoint
 assert_pure_kernel kineticTest_laplacian

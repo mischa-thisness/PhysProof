@@ -67,29 +67,12 @@ theorem storz_falsifies_lhv :
   simp [storz_chsh] at this
   linarith [this.2]
 
-theorem hensen_chsh_value : (hensen_chsh.value : ℝ) = 242 / 100 := by
-  simp [hensen_chsh]
-
-theorem storz_chsh_value : (storz_chsh.value : ℝ) = 20747 / 10000 := by
-  simp [storz_chsh]
-
 theorem hensen_storz_lhv_violations :
     (2 : ℝ) < (hensen_chsh.value : ℝ) - hensen_chsh.uncertainty ∧
     (2 : ℝ) < (storz_chsh.value : ℝ) - storz_chsh.uncertainty := by
   refine ⟨?_, ?_⟩
   · simp [hensen_chsh]; norm_num
   · simp [storz_chsh]; norm_num
-
-theorem chsh_long_chain_hensen_storz_QM_window :
-    (hensen_chsh.value : ℝ) +
-      (hensen_chsh.uncertainty : ℝ) ≤ (283 / 100 : ℝ) ∧
-    (storz_chsh.value : ℝ) +
-      (storz_chsh.uncertainty : ℝ) ≤ (283 / 100 : ℝ) := by
-  refine ⟨?_, ?_⟩
-  ·
-    simp [hensen_chsh]; norm_num
-  ·
-    simp [storz_chsh]; norm_num
 
 theorem storz_chsh_long_chain :
     ∀ (model : LocalHiddenVariableModel),

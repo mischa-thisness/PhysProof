@@ -1984,9 +1984,6 @@ example : ¬ IsCutOperatorAGSP allZeroState rowZeroCut (1 : Operator 2 2) 16 (1 
 example : ¬ IsCutOperatorAGSP allZeroState rowZeroCut rowSwapOperator 15 1 :=
   not_isCutOperatorAGSP_rowSwapOperator allZeroState (by norm_num) 1
 
-example : vonNeumannEntropy originBellDimer ({(0, 0)} : Finset (Vertex 2)) = Real.log 2 :=
-  bell_dimer_cutRank_control.2.2.2.1
-
 assert_pure_kernel card_vertex
 assert_pure_kernel edgeDirSource
 assert_pure_kernel edgeDirSource_injective

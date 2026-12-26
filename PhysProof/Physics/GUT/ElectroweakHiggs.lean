@@ -532,12 +532,6 @@ example : doubletNormSq (unitaryGaugeVEV 2) = 2 := by
   rw [doubletNormSq_unitaryGaugeVEV]
   norm_num
 
-example : (neutralMassSqMatrix (65 / 100) (35 / 100) 246).det = 0 :=
-  det_neutralMassSqMatrix_eq_zero _ _ _
-
-example : rhoParameter (65 / 100) (35 / 100) 246 = 1 :=
-  rhoParameter_eq_one (by norm_num) (by norm_num)
-
 assert_pure_kernel electroweakPotential_min_at_unitaryGaugeVEV
 assert_pure_kernel electroweakPotential_radial_expansion
 assert_pure_kernel annihilates_unitaryGaugeVEV_iff

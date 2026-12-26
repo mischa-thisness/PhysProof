@@ -577,11 +577,6 @@ private noncomputable def bosonZeroCore (h : Type u) [NormedAddCommGroup h]
       rw [map_mul, mul_assoc]
   }
 
-private example (h : Type u) [NormedAddCommGroup h] [InnerProductSpace ℂ h]
-    (n : ℕ) (a : ⨂[ℂ] (_ : Fin n), h) :
-    0 ≤ RCLike.re (inner ℂ (PhysProof.symMap ℂ h n a) (PhysProof.symMap ℂ h n a)) :=
-  inner_self_nonneg
-
 set_option backward.isDefEq.respectTransparency false in
 private theorem conjGramOnPiTensor_left_eq_inv_card_inner_symMap
     (h : Type u) [NormedAddCommGroup h] [InnerProductSpace ℂ h] {n : ℕ}
@@ -1598,9 +1593,6 @@ theorem separableSpace [TopologicalSpace.SeparableSpace h] :
     TopologicalSpace.SeparableSpace (BoseFockSpace h) :=
   instSeparableSpace h
 
-example [TopologicalSpace.SeparableSpace h] (n : ℕ) :
-    TopologicalSpace.SeparableSpace (BosonNParticleSpaceAlg h n) :=
-  BosonNParticleSpaceAlg.separableSpace h n
 example [TopologicalSpace.SeparableSpace h] (n : ℕ) :
     TopologicalSpace.SeparableSpace (BosonNParticleSpace h n) := inferInstance
 example [TopologicalSpace.SeparableSpace h] (n : ℕ) :

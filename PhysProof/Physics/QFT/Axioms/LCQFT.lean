@@ -163,15 +163,6 @@ theorem locCovQFTTheory_nonempty : Nonempty LocCovQFTTheory :=
 
 assert_no_sorry locCovQFTTheory_nonempty
 
-theorem push_id_eq {A : LocCovQFT} {M : GlobHypSpacetime} (a : A.algebra M) :
-    A.push (LocMorphism.id M) a = a :=
-  A.push_id M a
-
-theorem push_comp_eq {A : LocCovQFT} {M N P : GlobHypSpacetime}
-    (f : LocMorphism N P) (g : LocMorphism M N) (a : A.algebra M) :
-    A.push (LocMorphism.comp f g) a = A.push f (A.push g a) :=
-  A.push_comp f g a
-
 theorem haagKastler_is_lcqft_on_minkowski :
     ∀ (A : LocCovQFTTheory) (M : GlobHypSpacetime)
       (f g : LocMorphism M M) (a : A.algebra M),
@@ -275,8 +266,6 @@ theorem SmoothGlobHypSpacetime.exists_compact_lorentzian_no_splitting :
 end SmoothLorentzianSpacetime
 
 end PhysProof.LCQFT
-
-assert_no_sorry PhysProof.LCQFT.haagKastler_is_lcqft_on_minkowski
 
 namespace PhysProof.LCQFT
 assert_no_sorry haagKastler_is_lcqft_on_minkowski

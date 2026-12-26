@@ -190,9 +190,6 @@ def workspacePermanentGaps : List String :=
   [ "jlens_true_workspace_gap"
   , "workspace_monitoring_sufficiency_gap" ]
 
-example : ∀ f : WorkspaceFinding, ∃ r : WorkspaceReception, receiveFinding f = r :=
-  fun f => ⟨receiveFinding f, rfl⟩
-
 example : allFindings.length = 13 := rfl
 
 example :

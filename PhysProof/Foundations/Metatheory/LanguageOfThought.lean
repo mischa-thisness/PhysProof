@@ -163,9 +163,6 @@ def lotPermanentGaps : List String :=
   , "lot_positive_format_open"
   , "language_as_compression_tool_uncompared" ]
 
-example : ∀ c : LotClaim, ∃ v : LotVerdict, classifyLotClaim c = v :=
-  fun c => ⟨classifyLotClaim c, rfl⟩
-
 example : allLotClaims.length = 14 := rfl
 
 example :

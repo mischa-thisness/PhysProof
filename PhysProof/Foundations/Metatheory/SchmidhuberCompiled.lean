@@ -622,12 +622,7 @@ def bridgedClaims : List SchmidhuberClaim :=
 def schmidhuberPermanentGapPointers : List String :=
   [ "PhysProof.Metatheory.HonestGaps.is_implies_ought_gap" ]
 
-example : ∀ c : SchmidhuberClaim, ∃ v : SchmidhuberVerdict, classifySchmidhuberClaim c = v :=
-  fun c => ⟨classifySchmidhuberClaim c, rfl⟩
-
 example : allSchmidhuberClaims.length = 50 := rfl
-
-example : 4 + 1 + 6 + 16 + 1 + 0 + 0 + 1 + 4 + 17 = 50 := by decide
 
 example :
     allSchmidhuberClaims.filter (fun c =>
@@ -644,8 +639,6 @@ example :
     (allSchmidhuberClaims.filter (fun c =>
       (classifySchmidhuberClaim c == .provenInHouse) ||
       (classifySchmidhuberClaim c == .correctedInHouse))).length = 5 := by decide
-
-example : 10 ^ 10 * 10 ^ 4 * 6 / 2 = 3 * 10 ^ 9 * 10 ^ 5 := by norm_num
 
 example (C : ℕ → ℕ → ℝ) (t : ℕ) : stepReward C t = C t (t + 1) - C (t + 1) (t + 1) := rfl
 

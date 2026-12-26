@@ -70,11 +70,6 @@ example :
   simp [Finset.symmDiff_def, vonNeumannEntropy_empty _ bellGridState_norm,
     bellGridState_entropy, abs_of_nonneg hp.le, hp]
 
-example :
-    |vonNeumannEntropy bellGridState ∅ - vonNeumannEntropy bellGridState {(0, 1)}| ≤
-      (∅ ∆ ({(0, 1)} : Finset (Vertex 2))).card * Real.log 2 :=
-  abs_vonNeumannEntropy_sub_le_card_symmDiff bellGridState bellGridState_norm _ _
-
 example (c : Configuration L q) (A B : Finset (Vertex L)) :
     vonNeumannEntropy (productGround c) (A ∆ B) = 0 := by simp
 

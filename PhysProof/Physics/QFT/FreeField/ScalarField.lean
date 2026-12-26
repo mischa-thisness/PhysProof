@@ -1,32 +1,10 @@
 import PhysProof.Physics.QFT.FreeField.ScalarMassShell
 import PhysProof.Physics.QFT.FreeField.PauliJordanCausalSupport
-import PhysProof.Physics.QFT.FreeField.ScalarJointSpectralConstruction
 import Mathlib.Tactic
 import Mathlib.Analysis.CStarAlgebra.Module.Constructions
 import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
 import Mathlib.RingTheory.Flat.TorsionFree
 import Mathlib.RingTheory.SimpleRing.Principal
-import PhysProof.Physics.QFT.FreeField.FockSpace
-import PhysProof.Physics.QFT.FreeField.FockCyclicity
-import PhysProof.Physics.QFT.FreeField.FockImplementerRigidity
-import PhysProof.Physics.QFT.FreeField.FockIsometricIntertwiner
-import PhysProof.Physics.QFT.FreeField.FockStrongContinuity
-import PhysProof.Physics.QFT.FreeField.FockWeakMixing
-import PhysProof.Physics.QFT.FreeField.FockSecondQuantization
-import PhysProof.Physics.QFT.FreeField.MassShellLorentz
-import PhysProof.Physics.QFT.FreeField.PoincareFourierAction
-import PhysProof.Analysis.UnboundedOperator.WeightedPhaseWeakMixing
-import PhysProof.Analysis.UnboundedOperator.PhaseMultiplicationOnL2
-import PhysProof.Physics.QFT.FreeField.PoincareActionLaw
-import PhysProof.Analysis.UnboundedOperator.CyclicCovariance
-import PhysProof.Physics.QFT.Axioms.WightmanAxioms
-import Mathlib.Util.AssertNoSorry
-import PhysProof.Util.AssertPureKernel
-import PhysProof.Util.AssertNotAxiom
-import PhysProof.Linter
-import PhysProof.Analysis.UnboundedOperator.ClampedIntegral
-import PhysProof.Analysis.SpectralTheory.BorelSpectralMeasure
-import PhysProof.Analysis.Distribution.GraphRestrictionDensity
 
 /-! Free Scalar Field — Free massive scalar field as an inhabitant of the repo's WightmanTheory structure with no project axiom: every field of that structure. -/
 
@@ -433,12 +411,6 @@ private theorem freeScalarField_poincareRep_one_axiom (m : ℝ) (hm : 0 < m) :
 example : freeScalarField_poincareRep_axiom 1 (by norm_num) 1 = 1 :=
   freeScalarField_poincareRep_one_axiom 1 (by norm_num)
 
-example : (0 : ℂ →L[ℂ] ℂ) * 0 = 0 := by simp
-example : ¬ (∀ x y : ℂ,
-    inner ℂ ((0 : ℂ →L[ℂ] ℂ) x) ((0 : ℂ →L[ℂ] ℂ) y) = inner ℂ x y) := by
-  intro h
-  have h1 := h 1 1
-  norm_num at h1
 assert_not_axiom freeScalarField_poincareRep_one_axiom uses freeScalarField_poincareRep_one_axiom
 
 private noncomputable def freeScalarField_poincareUnitaryOp (m : ℝ) (hm : 0 < m)

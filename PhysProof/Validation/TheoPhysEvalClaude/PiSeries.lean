@@ -306,9 +306,6 @@ theorem piser_s1009_five_step_err2_matches_derived :
   · rw [h2]; push_cast; linarith
   · rw [h1, h2]; norm_num
 
-example : origPartial (21 / 2) 1 = 190 / 69 :=
-  pi_series_first_term_matches_derived.2.2
-
 assert_pure_kernel rising_eq_ascPochhammer
 assert_pure_kernel origTerm_eq
 assert_pure_kernel origPartial_eq

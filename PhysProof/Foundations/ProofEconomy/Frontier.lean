@@ -268,10 +268,6 @@ example : ProvableWithin unaryConcl 5 3 := (unary_provableWithin_iff 5 3).2 (by 
 example : ¬ ProvableWithin unaryConcl 5 6 := fun h => by
   have := (unary_provableWithin_iff 5 6).1 h; omega
 
-example {concl : List α → Option S} (hinf : {s | Provable concl s}.Infinite)
-    (budget : ℕ → ℕ) (t : ℕ) :
-    budget_never_exhausts hinf budget t = frontier_infinite hinf (budget t) := rfl
-
 example (k : ℕ) : ∃ s, Provable echoConcl s ∧ ¬ ProvableWithin echoConcl k s :=
   difficulty_unbounded echo_provable_infinite k
 

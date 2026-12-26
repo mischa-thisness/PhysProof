@@ -2812,12 +2812,6 @@ set_option linter.style.longLine false in
 example (L q : ℕ) (Ω : State L q) (hΩ : ‖Ω‖ = 1) (A : Finset (Vertex L)) (C : ℝ) : vonNeumannEntropy Ω ∅ ≤ C * boundary (∅ : Finset (Vertex L)) ∧ vonNeumannEntropy Ω Finset.univ ≤ C * boundary (Finset.univ : Finset (Vertex L)) ∧ vonNeumannEntropy Ω Aᶜ = vonNeumannEntropy Ω A := by refine ⟨?_, ?_, vonNeumannEntropy_compl Ω hΩ A⟩ <;> [simp [vonNeumannEntropy_empty Ω hΩ, boundary, Targets.HolographicEntropyCone.cut_empty]; simp [vonNeumannEntropy_univ Ω hΩ, boundary, Targets.HolographicEntropyCone.cut]]
 
 set_option linter.style.longLine false in
-example (C : ℝ) (h : ∀ (hv : Vertex 2 → Operator 2 2) (he : Edge 2 → Operator 2 2) (Ω : State 2 2) (E₀ : ℝ), IsGridHamiltonian 2 hv he → UniqueGround (Hamiltonian hv he) Ω E₀ → FullSystemGap (Hamiltonian hv he) Ω E₀ 1 → ∀ A : Finset (Vertex 2), vonNeumannEntropy Ω A ≤ C * boundary A) : Real.log 2 ≤ C * boundary ({(0, 1)} : Finset (Vertex 2)) := by have hg := bellGrid_ground_gap; have hA := h bellOnsite bellInteraction bellGridState 0 hg.1 hg.2.1 hg.2.2 {(0, 1)}; rwa [bellGridState_entropy] at hA
-
-set_option linter.style.longLine false in
-example : boundary ({(0, 1)} : Finset (Vertex 2)) = 2 := by norm_num [boundary, Targets.HolographicEntropyCone.cut, grid, ForwardAdjacent, Fintype.sum_prod_type, Fin.sum_univ_two]; norm_cast
-
-set_option linter.style.longLine false in
 example (C : ℝ) (h : ∀ (hv : Vertex 2 → Operator 2 2) (he : Edge 2 → Operator 2 2) (Ω : State 2 2) (E₀ : ℝ), IsGridHamiltonian 2 hv he → UniqueGround (Hamiltonian hv he) Ω E₀ → FullSystemGap (Hamiltonian hv he) Ω E₀ 1 → ∀ A : Finset (Vertex 2), vonNeumannEntropy Ω A ≤ C * boundary A) : Real.log 2 / 2 ≤ C := by
   have hg := bellGrid_ground_gap
   have hA := h bellOnsite bellInteraction bellGridState 0 hg.1 hg.2.1 hg.2.2 {(0, 1)}

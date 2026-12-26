@@ -83,23 +83,6 @@ theorem transferMatrix_kernel_le_one (L : ℕ) (β : ℝ)
   rw [Real.exp_le_one_iff]
   linarith [hS U V]
 
-omit [Group G] [TopologicalSpace G] [CompactSpace G] [IsTopologicalGroup G]
-  [MeasurableSpace G] in
-theorem transferMatrix_kernel_nonneg_real (L : ℕ) (β : ℝ)
-    (temporalAction : (Fin ((d - 1) * L ^ (d - 1)) → G) →
-                      (Fin ((d - 1) * L ^ (d - 1)) → G) → ℝ)
-    (U V : Fin ((d - 1) * L ^ (d - 1)) → G) :
-    0 ≤ Real.exp (-β * temporalAction U V) :=
-  le_of_lt (Real.exp_pos _)
-
-omit [Group G] [TopologicalSpace G] [CompactSpace G] [IsTopologicalGroup G]
-  [MeasurableSpace G] in
-theorem transferMatrix_kernel_mul (β : ℝ)
-    (S₁ S₂ : ℝ) :
-    Real.exp (-β * S₁) * Real.exp (-β * S₂) = Real.exp (-β * (S₁ + S₂)) := by
-  rw [← Real.exp_add]
-  ring_nf
-
 def TransferMatrixSquareRootProperty (L : ℕ) (β : ℝ)
     (μ : MeasureTheory.Measure G)
     (temporalAction : (Fin ((d - 1) * L ^ (d - 1)) → G) →
@@ -385,8 +368,6 @@ assert_no_sorry transferMatrix_kernel_eq_ofReal
 assert_no_sorry transferMatrix_kernel_real_pos
 assert_no_sorry transferMatrix_kernel_symm
 assert_no_sorry transferMatrix_kernel_le_one
-assert_no_sorry transferMatrix_kernel_nonneg_real
-assert_no_sorry transferMatrix_kernel_mul
 assert_no_sorry transferMatrix_kernel_os_factorization
 assert_no_sorry os_spatial_factor_pos
 assert_no_sorry os_kinetic_kernel_symm

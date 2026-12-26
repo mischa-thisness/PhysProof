@@ -340,12 +340,6 @@ def restTransportSubgroup : Subgroup (unitary 𝔸) where
 @[simp] theorem mem_restTransportSubgroup {u : unitary 𝔸} :
     u ∈ restTransportSubgroup ↔ IsRestTransport (u : 𝔸) := Iff.rfl
 
-theorem mem_restTransportSubgroup_iff_of_mem_unitary {u : 𝔸} (hu : u ∈ unitary 𝔸) :
-    (⟨u, hu⟩ : unitary 𝔸) ∈ restTransportSubgroup ↔ IsRestTransport u := Iff.rfl
-
-theorem restTransport_mem_subgroup {u : 𝔸} (hu : IsRestTransport u) :
-    (⟨u, restTransport_mem_unitary hu⟩ : unitary 𝔸) ∈ restTransportSubgroup := hu
-
 example {a b : unitary 𝔸} (ha : a ∈ restTransportSubgroup)
     (hb : b ∈ restTransportSubgroup) :
     a * b⁻¹ ∈ restTransportSubgroup :=
@@ -1216,10 +1210,6 @@ theorem rectangleHolonomy_reverse (gb gr gt gl : ℝ → 𝔸) (S T : ℝ) :
   simp only [star_mul, star_star]
   rw [mul_assoc, mul_assoc]
 
-theorem rectangleHolonomy_mul_reverse {u : 𝔸} (hu : IsTransport u) :
-    star u * u = 1 :=
-  (Unitary.mem_iff.mp (isTransport_mem_unitary hu)).1
-
 end PlanarConnection
 
 def holonomySet (P : PlanarConnection 𝔸) : Set (unitary 𝔸) :=
@@ -1337,11 +1327,6 @@ theorem norm_mul_sub_one_le {x y : 𝔸} {a b M : ℝ}
   calc ‖x * y - 1‖ = ‖x * (y - 1) + (x - 1)‖ := by rw [hsplit]
     _ ≤ ‖x * (y - 1)‖ + ‖x - 1‖ := norm_add_le _ _
     _ ≤ M * b + a := add_le_add h1 hx
-
-omit [NormedAlgebra ℝ 𝔸] [CompleteSpace 𝔸] [StarRing 𝔸] [StarModule ℝ 𝔸]
-  [ContinuousStar 𝔸] in
-theorem transport_zero_window {A g : ℝ → 𝔸} (hg0 : g 0 = 1) :
-    ‖g 0 - 1‖ = 0 := by rw [hg0, sub_self, norm_zero]
 
 theorem norm_transport_le_exp {T C : ℝ} {A g : ℝ → 𝔸}
     (hC : ∀ t ∈ Icc (0 : ℝ) T, ‖A t‖ ≤ C)
@@ -1938,8 +1923,6 @@ assert_no_sorry UnitaryBundleLift.star_mem_restTransport
 assert_no_sorry UnitaryBundleLift.mul_mem_restTransport
 assert_no_sorry UnitaryBundleLift.restTransportSubgroup
 assert_no_sorry UnitaryBundleLift.mem_restTransportSubgroup
-assert_no_sorry UnitaryBundleLift.mem_restTransportSubgroup_iff_of_mem_unitary
-assert_no_sorry UnitaryBundleLift.restTransport_mem_subgroup
 assert_no_sorry UnitaryBundleLift.isTransport_endpoint
 assert_no_sorry UnitaryBundleLift.isTransport_of_isRestTransport
 assert_no_sorry UnitaryBundleLift.isRestTransport_of_isTransport
@@ -2015,7 +1998,6 @@ assert_no_sorry UnitaryBundleLift.PlanarConnection.rectangleHolonomy_width_zero
 assert_no_sorry UnitaryBundleLift.PlanarConnection.rectangleHolonomy_height_zero
 assert_no_sorry UnitaryBundleLift.PlanarConnection.rectangleHolonomy_second_component_zero
 assert_no_sorry UnitaryBundleLift.PlanarConnection.rectangleHolonomy_reverse
-assert_no_sorry UnitaryBundleLift.PlanarConnection.rectangleHolonomy_mul_reverse
 assert_no_sorry UnitaryBundleLift.holonomySet
 assert_no_sorry UnitaryBundleLift.closure_holonomySet_le
 assert_no_sorry UnitaryBundleLift.hasDerivWithinAt_exp_neg_smul
@@ -2024,7 +2006,6 @@ assert_no_sorry UnitaryBundleLift.quaternion_holonomySet_ne_one
 assert_no_sorry UnitaryBundleLift.norm_transport_sub_one_le
 assert_no_sorry UnitaryBundleLift.norm_transport_sub_one_le'
 assert_no_sorry UnitaryBundleLift.norm_mul_sub_one_le
-assert_no_sorry UnitaryBundleLift.transport_zero_window
 assert_no_sorry UnitaryBundleLift.norm_transport_le_exp
 assert_no_sorry UnitaryBundleLift.norm_transport_sub_one_le_of_coefficient
 assert_no_sorry UnitaryBundleLift.norm_mul4_sub_one_le
@@ -2073,8 +2054,6 @@ assert_pure_kernel star_mem_restTransport
 assert_pure_kernel mul_mem_restTransport
 assert_pure_kernel restTransportSubgroup
 assert_pure_kernel mem_restTransportSubgroup
-assert_pure_kernel mem_restTransportSubgroup_iff_of_mem_unitary
-assert_pure_kernel restTransport_mem_subgroup
 assert_pure_kernel IsTransport
 assert_pure_kernel isTransport_endpoint
 assert_pure_kernel isTransport_of_isRestTransport
@@ -2156,7 +2135,6 @@ assert_pure_kernel PlanarConnection.rectangleHolonomy_width_zero
 assert_pure_kernel PlanarConnection.rectangleHolonomy_height_zero
 assert_pure_kernel PlanarConnection.rectangleHolonomy_second_component_zero
 assert_pure_kernel PlanarConnection.rectangleHolonomy_reverse
-assert_pure_kernel PlanarConnection.rectangleHolonomy_mul_reverse
 assert_pure_kernel holonomySet
 assert_pure_kernel closure_holonomySet_le
 assert_pure_kernel hasDerivWithinAt_exp_neg_smul
@@ -2165,7 +2143,6 @@ assert_pure_kernel quaternion_holonomySet_ne_one
 assert_pure_kernel norm_transport_sub_one_le
 assert_pure_kernel norm_transport_sub_one_le'
 assert_pure_kernel norm_mul_sub_one_le
-assert_pure_kernel transport_zero_window
 assert_pure_kernel norm_transport_le_exp
 assert_pure_kernel norm_transport_sub_one_le_of_coefficient
 assert_pure_kernel norm_mul4_sub_one_le

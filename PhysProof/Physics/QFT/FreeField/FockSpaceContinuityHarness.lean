@@ -17,30 +17,6 @@ universe u
 
 variable (h : Type u) [NormedAddCommGroup h] [InnerProductSpace ℂ h] [CompleteSpace h]
 
-section Tests
-
-example (h : Type) [NormedAddCommGroup h] [InnerProductSpace ℂ h] [CompleteSpace h]
-    (f : h) (n : ℕ) :
-    BosonNParticleSpaceAlg h n →L[ℂ] BosonNParticleSpaceAlg h (n + 1) :=
-  creationComponentL h f n
-
-example (h : Type) [NormedAddCommGroup h] [InnerProductSpace ℂ h] [CompleteSpace h]
-    (f : h) (n : ℕ) :
-    BosonNParticleSpaceAlg h (n + 1) →L[ℂ] BosonNParticleSpaceAlg h n :=
-  annihilationComponentL h f n
-
-example (h : Type) [NormedAddCommGroup h] [InnerProductSpace ℂ h] [CompleteSpace h]
-    (f : h) (n : ℕ) :
-    BosonNParticleSpace h n →L[ℂ] BosonNParticleSpace h (n + 1) :=
-  creationH h f n
-
-example (h : Type) [NormedAddCommGroup h] [InnerProductSpace ℂ h] [CompleteSpace h]
-    (f : h) (n : ℕ) :
-    BosonNParticleSpace h (n + 1) →L[ℂ] BosonNParticleSpace h n :=
-  annihilationH h f n
-
-end Tests
-
 end BoseFockSpace
 end PhysProof
 

@@ -285,9 +285,6 @@ theorem live_import_hollow_h1 :
     H1Nontrivial imp liveCover (Equiv.Perm ProofKind) :=
   ⟨gLive, gLive_isOneCocycle, gLive_not_isOneCoboundary⟩
 
-example : Overlaps imp .cylindrical .infoMedium := by decide
-example : Overlaps imp .cylindrical .discreteness := by decide
-example : Overlaps imp .infoMedium .discreteness := by decide
 example : ¬ Overlaps imp .assertPK .linter := by decide
 example : imp .cylindrical .linter := by decide
 example : ¬ MemDown imp .linter .cylindrical := by decide

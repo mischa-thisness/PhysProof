@@ -12,11 +12,6 @@ open Complex Real
 
 variable {D : ℕ}
 
-def IsHOSubset (E : Fin D → ℝ) (ω : ℝ) : Prop := ∀ k, ∃ n : ℤ, E k = (n : ℝ) * ω
-
-theorem commensurable_iff_hoSubset (E : Fin D → ℝ) (ω : ℝ) :
-    Commensurable E ω ↔ (0 < ω ∧ IsHOSubset E ω) := Iff.rfl
-
 theorem commensurable_imp_rational_ratios {E : Fin D → ℝ} {ω : ℝ}
     (h : Commensurable E ω) (j k : Fin D) (hEj : E j ≠ 0) :
     ∃ q : ℚ, E k / E j = (q : ℝ) := by
@@ -56,7 +51,6 @@ end CyclicUniverse
 end PhysProof
 
 namespace PhysProof
-assert_no_sorry CyclicUniverse.commensurable_iff_hoSubset
 assert_no_sorry CyclicUniverse.commensurable_imp_rational_ratios
 assert_no_sorry CyclicUniverse.commensurable_dense
 assert_no_sorry CyclicUniverse.commensurable_approx_error

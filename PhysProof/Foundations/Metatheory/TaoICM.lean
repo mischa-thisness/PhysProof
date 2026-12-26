@@ -115,16 +115,6 @@ theorem analysis_orthogonal_to_capability :
   ⟨fun _gen hWH service B => indigestion_under_WH hWH service B,
    fun _ _ h B => indigestion_unconditional h B⟩
 
-example : ∃ s t : CapabilitySpec, ¬ s.atLeastAsStrong t ∧ ¬ t.atLeastAsStrong s :=
-  capability_order_not_total
-
-example :
-    (∀ (gen : ℕ → ℝ), WorkingHypothesis gen → ∀ service B : ℝ,
-        ∃ t : ℕ, service < gen t ∧ ∃ k : ℕ, B < backlog (gen t) service k) ∧
-    (∀ arrival service : ℝ, service < arrival → ∀ B : ℝ,
-        ∃ k : ℕ, B < backlog arrival service k) :=
-  analysis_orthogonal_to_capability
-
 example :
     (∀ i, IsMaxOn (twoGoals i) naturalRegime 1) ∧
     (∀ p : ℝ → ℝ, FaithfulProxy p twoGoals extendedRegime →
@@ -268,17 +258,12 @@ def taoPermanentGaps : List String :=
   , "expert_talk_gate_has_no_verifier"
   , "values_codification_meets_is_ought" ]
 
-example : ∀ c : TaoClaim, ∃ v : Verdict, classifyTaoClaim c = v :=
-  fun c => ⟨classifyTaoClaim c, rfl⟩
-
 example : allTaoClaims.length = 16 := rfl
 
 example : (allTaoClaims.filter (fun c => classifyTaoClaim c != .provenInHouse)).length = 7 := by
   decide
 
 example : taoPermanentGaps.length = 3 := rfl
-
-example (s : CapabilitySpec) : s.atLeastAsStrong s := CapabilitySpec.atLeastAsStrong_refl s
 
 end PhysProof.Metatheory.TaoICM
 

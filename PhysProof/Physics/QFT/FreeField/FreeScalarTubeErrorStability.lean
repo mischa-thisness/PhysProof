@@ -177,9 +177,6 @@ theorem zero_budget_stability_sharp (n : ℕ) :
   rw [vacuum_norm]
   norm_num
 
-example (n : ℕ) : bestError m hm 0 3 n = 0 :=
-  bestError_zero_target m hm 3 (by norm_num) n
-
 example (n : ℕ) :
     |bestError m hm (1 : Op m hm) 0 n - bestError m hm 0 0 n| = 1 :=
   (zero_budget_stability_sharp m hm n).1

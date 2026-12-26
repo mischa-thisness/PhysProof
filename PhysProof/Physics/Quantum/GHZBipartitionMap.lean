@@ -220,11 +220,6 @@ theorem empty_cut_product_control :
   exact three_qubit_self_fidelity
 
 example : ¬ (∅ : Finset (Fin 3)).Nonempty := by simp
-example : ‖ghz 3‖ = 1 := ghz_norm (by norm_num)
-example : (exampleCuts 0).val ≠ (exampleCuts 1).val := exampleCuts_different
-example : ¬ ∃ (x : LeftSpace (singletonCut 0).val) (y : RightSpace (singletonCut 0).val),
-    ‖x‖ = 1 ∧ ‖y‖ = 1 ∧ ghz 3 = cutProduct (singletonCut 0).val x y :=
-  three_qubit_not_product (singletonCut 0)
 
 assert_pure_kernel cutIsometry_basis
 assert_pure_kernel branchBit_injective

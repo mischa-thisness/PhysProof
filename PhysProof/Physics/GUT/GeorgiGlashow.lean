@@ -24,12 +24,6 @@ private lemma circle_star_mul_self (α : Circle) (n : ℤ) :
     rw [norm_zpow]; simp [Circle.norm_coe α]
   rw [← Complex.inv_eq_conj hn, inv_mul_cancel₀ (zpow_ne_zero _ (Circle.coe_ne_zero α))]
 
-private lemma star_reindex_eq (M : Matrix (Fin 3 ⊕ Fin 2) (Fin 3 ⊕ Fin 2) ℂ) :
-    star (Matrix.reindex finSumFinEquiv finSumFinEquiv M) =
-    Matrix.reindex finSumFinEquiv finSumFinEquiv (star M) := by
-  change (Matrix.reindex finSumFinEquiv finSumFinEquiv M).conjTranspose = _
-  rw [Matrix.conjTranspose_reindex]; rfl
-
 private lemma scaled_unitary_ct_mul {n : ℕ} (M : Matrix (Fin n) (Fin n) ℂ)
     (hM : M ∈ Matrix.unitaryGroup (Fin n) ℂ) (α : Circle) (k : ℤ) :
     ((α : ℂ) ^ k • M).conjTranspose * ((α : ℂ) ^ k • M) = 1 := by
@@ -293,14 +287,9 @@ theorem tenRep_dim : Nat.choose 5 2 = 10 := by decide
 
 assert_pure_kernel tenRep_dim
 
-example : (5 : ℕ) ^ 2 - 1 = 24 := by norm_num
-
 theorem adjoint_decomposition_dim : 8 + 3 + 1 + 3 * 2 + 3 * 2 = 24 := by norm_num
 
 theorem num_leptoquark_bosons : 3 * 2 + 3 * 2 = 12 := by norm_num
-
-example : ∃ (d : ℕ), d = 6 ∧ d > 4 := by
-  exact ⟨6, rfl, by norm_num⟩
 
 def protonLifetime_scaling (M_X : ℝ) (α_GUT : ℝ) (m_p : ℝ)
     (hM : 0 < M_X) (hα : 0 < α_GUT) (hm : 0 < m_p) : ℝ :=

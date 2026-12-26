@@ -1582,11 +1582,6 @@ theorem vericoding_w31_engels_errors_matches_derived :
   · exact Measurement.consistentWith_Icc _ _ _
       (by simp [yao_lean_subset_count]) (by simp [yao_lean_subset_count])
 
-example : 3029 + 2334 + 7141 = 12504 := by decide
-example : 62 + 172 + 189 = 423 := by decide
-example : 21 + 79 + 3 + 13 + 7 = 123 := by decide
-example : 657 + 3 + 13 + 7 = 680 := by decide
-
 example : ¬ ((85 : ℚ) / 100 < 557 / 657) := by norm_num
 
 example : ¬ ((19 : ℚ) / 100 < 123 / 680) := by norm_num

@@ -927,7 +927,6 @@ theorem negI_in_identityComponent :
   ·
     exact jostPath_continuous
 
-namespace PhysProof
 assert_no_sorry PoincareCover
 assert_no_sorry PoincareGroup
 assert_no_sorry SL2C
@@ -938,4 +937,3 @@ assert_no_sorry sl2cToLorentzMatrix_orthochronous
 assert_no_sorry sl2cToLorentzMatrix_preserves_metric
 assert_no_sorry jostPath_metric_preserve
 assert_no_sorry negI_in_identityComponent
-end PhysProof

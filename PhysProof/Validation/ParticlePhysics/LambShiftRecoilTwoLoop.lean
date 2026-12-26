@@ -578,12 +578,6 @@ end PhysProof
 
 namespace PhysProof.LambShiftRecoilTwoLoop
 
-example : finiteSize2SAt 1 = finiteSizeUnit_MHz := by
-  unfold finiteSize2SAt
-  ring
-
-example : Real.log (1 : ℝ)⁻¹ = 0 := by simp
-
 example : (99945 / 100000 : ℝ) < reducedMassRatio ∧ reducedMassRatio < 1 := by
   rw [reducedMassRatio_eq]
   constructor <;> norm_num

@@ -497,10 +497,6 @@ example (e : LatticeRectangle.Edge 3 4) (J : ℝ) :
       Real.exp (4 * (3 : ℕ) * |J|) - 1 :=
   z2_torus_link_bound (by norm_num) _ (fun _ _ => rfl) e J
 
-example : gibbsExpect (fun σ => -wilsonLoop σ) linkSource 0 (linkSpin 0) = 0 :=
-  z2_link_expectation_zero_source twoLinkGraph _
-    (fun g σ => congrArg Neg.neg (wilsonLoop_gaugeInvariant g σ)) 0 (by decide)
-
 end Controls
 
 assert_pure_kernel gibbsWeight

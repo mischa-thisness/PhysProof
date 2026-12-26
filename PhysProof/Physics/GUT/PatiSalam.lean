@@ -540,8 +540,6 @@ theorem patiSalam_spin_isomorphism_negative_controls :
 
 theorem patiSalam_fermion_dim : 4 * 2 * 1 + 4 * 1 * 2 = 16 := by norm_num
 
-example : 21 - 12 = 9 := by norm_num
-
 end PhysProof
 
 namespace PhysProof

@@ -399,11 +399,6 @@ example (γ : ℝ → Unit) (hγ : Continuous γ) :
   (probeUnitTrivialization (G := G)).toLocallyTrivial.exists_subdivision_along_path γ hγ
 
 example {P : Type*} [TopologicalSpace P] [MulAction G P] {M : Type*} [TopologicalSpace M]
-    {PB : PrincipalBundle G P M} {U V : Set M} (e : PB.LocalTrivialization U)
-    (hV : IsOpen V) (hVU : V ⊆ U) (p : P) :
-    (e.restrict V hV hVU).coord p = e.coord p := rfl
-
-example {P : Type*} [TopologicalSpace P] [MulAction G P] {M : Type*} [TopologicalSpace M]
     {ι : Type*} (LTB : LocallyTrivialPrincipalBundle G P M ι) :
     HasContinuousDivision G LTB.proj :=
   hasContinuousDivision_of_local_coords LTB.proj LTB.proj_continuous LTB.baseSet

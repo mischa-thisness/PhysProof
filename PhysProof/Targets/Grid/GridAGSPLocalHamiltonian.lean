@@ -1066,14 +1066,6 @@ theorem corner2x2Cut3_local_bellDimer_agsp_control (m : ℕ) :
     exact hfull
   exact ⟨hgrid, hug, hgap, hent, hcard, hagsp6, hfull'⟩
 
-example : boundary rowZeroCut = 2 := by
-  rw [← card_crossingEdge rowZeroCut, (rowZeroCut_local_bellDimer_agsp_control 1).2.2.2.2.1]
-  norm_num
-
-example : boundary corner2x2Cut3 = 4 := by
-  rw [← card_crossingEdge corner2x2Cut3, (corner2x2Cut3_local_bellDimer_agsp_control 1).2.2.2.2.1]
-  norm_num
-
 example : IsCutOperatorAGSP vertBellDimer rowZeroCut
     (richardsonStepMatrix (edgeBellHamiltonian originVertEdge) 0 1 24) 10 (23 / 25 : ℝ) := by
   simpa using (rowZeroCut_local_bellDimer_agsp_control 1).2.2.2.2.2.2.1

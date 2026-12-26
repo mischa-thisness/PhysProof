@@ -283,17 +283,12 @@ def pvsnpPermanentGaps : List String :=
   , "three_sat_threshold_constant_open"
   , "physical_np_hardness_open" ]
 
-example : ∀ c : PvsNPClaim, ∃ v : PvsNPVerdict, classifyPvsNPClaim c = v :=
-  fun c => ⟨classifyPvsNPClaim c, rfl⟩
-
 example : allPvsNPClaims.length = 24 := rfl
 
 example :
     (allPvsNPClaims.filter (fun c =>
       (classifyPvsNPClaim c == .openProblem) || (classifyPvsNPClaim c == .permanentGap))).length =
       pvsnpPermanentGaps.length := by decide
-
-example : 11 + 5 + 1 + 2 + 2 + 1 + 2 = 24 := by decide
 
 example :
     (allPvsNPClaims.filter (fun c =>

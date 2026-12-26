@@ -13,9 +13,6 @@ open scoped NNReal ENNReal
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-noncomputable instance instIsScalarTowerRealComplexHRMK : IsScalarTower ℝ ℂ H :=
-  IsScalarTower.complexToReal
-
 namespace RMKSpectral
 
 private theorem inner_real_smul_right (v w : H) (t : ℝ) :

@@ -82,8 +82,6 @@ theorem coulombSchwartzOperator_isSymmetric (Z : ℝ) :
   rw [coulombSchwartzOperator_apply, coulombSchwartzOperator_apply]
   exact coulombTestAction_symmetric Z f g
 
-example : (coulombSchwartzOperator 1).IsSymmetric :=
-  coulombSchwartzOperator_isSymmetric 1
 assert_pure_kernel coulombTestAction_decompose
 assert_pure_kernel kineticTest_symmetric
 assert_pure_kernel potentialTest_symmetric

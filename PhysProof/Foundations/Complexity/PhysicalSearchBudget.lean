@@ -46,8 +46,6 @@ theorem sqrt_search_exceeds_universe (n : ℕ) (hn : 798 ≤ n) :
     universeOps_lloyd2002 < 2 ^ (n / 2) :=
   brute_force_exceeds_universe (n / 2) (by omega)
 
-example : (2 : ℚ) ^ 10 = 1024 := by norm_num
-
 example : universeOps_lloyd2002 = 10 ^ 120 := rfl
 
 example : universeAge_s = 4351 * 10 ^ 14 := rfl

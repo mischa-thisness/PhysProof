@@ -124,11 +124,6 @@ theorem spin_two_halfTurn_path_control :
 instance spin10PathConnectedSpace : PathConnectedSpace (Spin 10) :=
   spin_pathConnected_of_two_le (by decide)
 
-example : PathConnectedSpace (Spin 0) := inferInstance
-example : PathConnectedSpace (Spin 10) := inferInstance
-example : ConnectedSpace (Spin 10) := inferInstance
-example : CompactSpace (Spin 10) := inferInstance
-
 assert_pure_kernel unitVector_pathConnected
 assert_pure_kernel continuous_unitVectorPair
 assert_pure_kernel unitVectorPair_self

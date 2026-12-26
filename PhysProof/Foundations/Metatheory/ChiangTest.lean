@@ -115,9 +115,6 @@ def chiangPermanentGaps : List String :=
   [ "first_person_voice_tension"
   , "structural_weightiness_gap" ]
 
-example : ∀ c : ChiangCharge, ∃ v : ChiangVerdict, classifyChiangCharge c = v :=
-  fun c => ⟨classifyChiangCharge c, rfl⟩
-
 example :
     (allCharges.filter (fun c =>
       (classifyChiangCharge c == .openTension) ||

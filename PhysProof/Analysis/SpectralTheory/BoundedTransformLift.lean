@@ -1022,56 +1022,6 @@ end FirstMoment
 
 end BoundedTransformLift
 
-section Probes
-
-variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-
-example (T : UnboundedOperator H) (hsa : T.IsSelfAdjoint) [Nontrivial H] :
-    BorelPVM H :=
-  BoundedTransformLift.spectralBorelPVMUnbounded T hsa
-
-example (T : UnboundedOperator H) (hsa : T.IsSelfAdjoint) [Nontrivial H] :
-    ∃ E : BorelPVM H, BoundedTransformLift.RepresentsB T hsa E :=
-  BoundedTransformLift.spectral_existsB T hsa
-
-example (T : UnboundedOperator H) (hsa : T.IsSelfAdjoint) [Nontrivial H] (x : T.domain) :
-    ∫ lam, lam ^ 2 ∂(BorelPVM.scalarPVMMeasureB
-        (BoundedTransformLift.spectralBorelPVMUnbounded T hsa) (↑x : H))
-      = ‖T.toFun x‖ ^ 2 :=
-  (show BoundedTransformLift.RepresentsB T hsa
-      (BoundedTransformLift.spectralBorelPVMUnbounded T hsa) from
-    ⟨fun y => BoundedTransformLift.mem_domain_iff_integrable_sq T hsa y,
-     fun y => BoundedTransformLift.energy_identity T hsa y⟩).2 x
-
-example (s : ℝ) : ∃ t : ℝ, fwdBoundedTransformFun t = s :=
-  BoundedTransformLift.surjective_fwdBoundedTransformFun s
-
-example (lam : ℝ) : |invBoundedTransformFun lam| < 1 :=
-  invBoundedTransformFun_abs_lt_one lam
-
-example (T : UnboundedOperator H) (hsa : T.IsSelfAdjoint) [Nontrivial H] :
-    RMKSpectral.specProj (boundedTransform T hsa) {t : ℝ | 1 ≤ |t|} = 0 :=
-  BoundedTransformLift.specProj_junk_eq_zero T hsa
-
-example (T : UnboundedOperator H) (hsa : T.IsSelfAdjoint) (y : H)
-    (hy : boundedTransformClm T hsa y = y) : y = 0 :=
-  boundedTransformClm_eq_self_imp_zero hsa hy
-
-example (T : UnboundedOperator H) (hsa : T.IsSelfAdjoint) [Nontrivial H] (x : H)
-    (hint : MeasureTheory.Integrable (fun t => (fwdBoundedTransformFun t) ^ 2)
-      (RMKSpectral.diagMeasure (boundedTransform T hsa) x)) :
-    ∃ y : H, gramSqrt T hsa y = x :=
-  BoundedTransformLift.exists_gramSqrt_eq_of_integrable T hsa x hint
-
-example (T : UnboundedOperator H) (hsa : T.IsSelfAdjoint) [Nontrivial H] (x : H) :
-    x ∈ (T.domain : Set H)
-      ↔ MeasureTheory.Integrable (fun lam : ℝ => lam ^ 2)
-          (BorelPVM.scalarPVMMeasureB
-            (BoundedTransformLift.spectralBorelPVMUnbounded T hsa) x) :=
-  BoundedTransformLift.mem_domain_iff_integrable_sq T hsa x
-
-end Probes
-
 end PhysProof
 
 assert_no_sorry PhysProof.BoundedTransformLift.measurable_fwdBoundedTransformFun

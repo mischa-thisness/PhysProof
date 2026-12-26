@@ -334,9 +334,6 @@ theorem zero_matrix_no_good_threshold (t : ℝ)
   rw [ComplexJacobiCount.count_eq_card_eigenvalues_lt hA t hg]
   by_cases ht : 0 < t <;> simp [he, ht]
 
-theorem dimension_one_count_control :
-    (univ.filter (fun _ : Fin 1 => (0 : ℝ) < 1)).card = 1 := by simp
-
 assert_pure_kernel PhysProof.FiniteGapMesh.meshDenominator_pos
 assert_pure_kernel PhysProof.FiniteGapMesh.meshPoint_cast
 assert_pure_kernel PhysProof.FiniteGapMesh.orderedEigenvalues_antitone
@@ -345,7 +342,6 @@ assert_pure_kernel PhysProof.FiniteGapMesh.gaussianCoupling_isHermitian
 assert_pure_kernel PhysProof.FiniteGapMesh.explicit_mesh_point_control
 assert_pure_kernel PhysProof.FiniteGapMesh.gaussianCoupling_good_mesh_control
 assert_pure_kernel PhysProof.FiniteGapMesh.zero_matrix_no_good_threshold
-assert_pure_kernel PhysProof.FiniteGapMesh.dimension_one_count_control
 assert_pure_kernel PhysProof.FiniteGapMesh.exists_good_mesh_of_bottom_gap
 assert_pure_kernel PhysProof.FiniteGapMesh.bottom_gap_iff_exists_good_mesh
 assert_pure_kernel PhysProof.FiniteGapMesh.exists_bounded_grid_point

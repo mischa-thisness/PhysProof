@@ -218,10 +218,6 @@ section Consequences
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-theorem star_eq_adjoint_on_clm (A : H →L[ℂ] H) :
-    star A = ContinuousLinearMap.adjoint A :=
-  ContinuousLinearMap.star_eq_adjoint A
-
 theorem BoundedHKNet.localAlg_one_mem (net : BoundedHKNet H) (O : CausalDiamond) :
     (1 : H →L[ℂ] H) ∈ net.localAlg O :=
   (net.localAlg O).one_mem
