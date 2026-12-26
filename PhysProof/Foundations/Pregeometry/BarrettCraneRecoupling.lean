@@ -62,13 +62,17 @@ private lemma vecCast_single {d₁ d₂ : ℕ} (h : d₁ = d₂) (k : ℕ)
   subst h
   rfl
 
+private lemma degree_comm (n m r : ℕ) : degree n m r = degree m n r := by
+  unfold degree
+  omega
+
 private lemma injection_swap (n m r : ℕ) (hn : r ≤ n) (hm : r ≤ m)
     (v : Vec (degree n m r)) :
     injection n m r hn hm v =
       ((-1 : ℂ) ^ r) •
         TensorProduct.comm ℂ (Vec m) (Vec n)
-          (injection m n r hm hn (vecCast (by unfold degree; omega) v)) := by
-  have hdeg : degree n m r = degree m n r := by unfold degree; omega
+          (injection m n r hm hn (vecCast (degree_comm n m r) v)) := by
+  have hdeg : degree n m r = degree m n r := degree_comm n m r
   let f : Representation.IntertwiningMap
       (normalizedRepresentation (degree n m r)) (tensorRepresentation n m) :=
     intertwiner n m r hn hm
@@ -165,7 +169,7 @@ private lemma componentMatrix_swap (n m r : ℕ) (hn : r ≤ n) (hm : r ≤ m)
   change entries n m (injection n m r hn hm (Pi.single ⟨k, hk1⟩ (1 : ℂ))) j i =
     (-1 : ℂ) ^ r * entries m n (injection m n r hm hn (Pi.single ⟨k, hk2⟩ (1 : ℂ))) i j
   rw [injection_swap n m r hn hm (Pi.single ⟨k, hk1⟩ (1 : ℂ)),
-      vecCast_single (by unfold degree; omega) k hk1 hk2,
+      vecCast_single (degree_comm n m r) k hk1 hk2,
       map_smul, Pi.smul_apply, Pi.smul_apply, entries_comm_apply, smul_eq_mul]
 
 theorem cgEntry_swap (n m k : SpinLabel) (i : Fin (n + 1)) (j : Fin (m + 1)) (l : Fin (k + 1)) :
@@ -808,8 +812,8 @@ theorem wigner9j_sq_swap_col23 (a b c d e f g h i : SpinLabel) :
 
 theorem wigner9j_zero_top_left (b d e f h i : SpinLabel) :
     wigner9j 0 b b d e f d h i =
-      (-1 : ℝ) ^ (i + triPeri d i h + triPeri b i f) /
-        Real.sqrt (((b : ℝ) + 1) * ((d : ℝ) + 1)) * wigner6j b f i d h e := by
+      (-1 : ℝ) ^ (i + triPeri d i h + triPeri b i f) *
+        Real.sqrt (1 / (((b : ℝ) + 1) * ((d : ℝ) + 1))) * wigner6j b f i d h e := by
   unfold wigner9j
   have hcg0 : clebschGordanRange 0 i = {i} := by
     ext m
@@ -840,16 +844,17 @@ theorem wigner9j_zero_top_left (b d e f h i : SpinLabel) :
     have hsq : ((i : ℝ) + 1) *
         (Real.sqrt (1 / (((d : ℝ) + 1) * ((i : ℝ) + 1))) *
           Real.sqrt (1 / (((b : ℝ) + 1) * ((i : ℝ) + 1)))) =
-        1 / Real.sqrt (((b : ℝ) + 1) * ((d : ℝ) + 1)) := by
+        Real.sqrt (1 / (((b : ℝ) + 1) * ((d : ℝ) + 1))) := by
       have hi : (0 : ℝ) < (i : ℝ) + 1 := by positivity
       have hb : (0 : ℝ) < (b : ℝ) + 1 := by positivity
       have hd : (0 : ℝ) < (d : ℝ) + 1 := by positivity
       rw [← Real.sqrt_mul (by positivity)]
       have heq : 1 / (((d : ℝ) + 1) * ((i : ℝ) + 1)) * (1 / (((b : ℝ) + 1) * ((i : ℝ) + 1))) =
-          1 / ((((b : ℝ) + 1) * ((d : ℝ) + 1)) * ((i : ℝ) + 1) ^ 2) := by
+          1 / (((b : ℝ) + 1) * ((d : ℝ) + 1)) * (1 / ((i : ℝ) + 1) ^ 2) := by
         field_simp
-      rw [heq, Real.sqrt_div (by norm_num), Real.sqrt_one, Real.sqrt_mul (by positivity),
-          Real.sqrt_sq hi.le]
+      rw [heq, Real.sqrt_mul (by positivity),
+          Real.sqrt_div (by norm_num : (0 : ℝ) ≤ 1) (((i : ℝ) + 1) ^ 2),
+          Real.sqrt_one, Real.sqrt_sq hi.le]
       field_simp
     calc (-1 : ℝ) ^ i * ((i : ℝ) + 1) *
           ((-1 : ℝ) ^ triPeri d i h * Real.sqrt (1 / (((d : ℝ) + 1) * ((i : ℝ) + 1)))) *
@@ -859,14 +864,14 @@ theorem wigner9j_zero_top_left (b d e f h i : SpinLabel) :
           (((i : ℝ) + 1) * (Real.sqrt (1 / (((d : ℝ) + 1) * ((i : ℝ) + 1))) *
             Real.sqrt (1 / (((b : ℝ) + 1) * ((i : ℝ) + 1))))) *
           wigner6j b f i d h e := by ring
-      _ = _ := by rw [← pow_add, ← pow_add, hsq]; ring
+      _ = _ := by rw [← pow_add, ← pow_add, hsq]
   · rw [h6mid, wigner6j_eq_zero_of_not_tetAdmissible htet]
     ring
 
 theorem wigner9j_sq_zero_top_left (b d e f h i : SpinLabel) :
     (wigner9j 0 b b d e f d h i) ^ 2 =
       (wigner6j b f i d h e) ^ 2 / (((b : ℝ) + 1) * ((d : ℝ) + 1)) := by
-  rw [wigner9j_zero_top_left, mul_pow, div_pow, ← pow_mul, mul_comm _ 2, pow_mul,
+  rw [wigner9j_zero_top_left, mul_pow, mul_pow, ← pow_mul, mul_comm _ 2, pow_mul,
       Real.sq_sqrt (by positivity)]
   have hb : (b : ℝ) + 1 ≠ 0 := by positivity
   have hd : (d : ℝ) + 1 ≠ 0 := by positivity

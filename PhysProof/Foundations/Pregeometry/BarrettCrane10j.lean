@@ -1789,7 +1789,7 @@ theorem barrettCrane10j_allHalf : barrettCrane10j allHalfSimplex = 7 / 18 := by
     h9_202_02, w9_222_211_011, h9_222_02, h9_220_22, h9_202_22, w9_222_all1]
   norm_num
 
-private lemma le_one_of_sq_le_one {x : ℝ} (h0 : 0 ≤ x) (hsq : x ^ 2 ≤ 1) : x ≤ 1 := by
+private lemma le_one_of_sq_le_one {x : ℝ} (hsq : x ^ 2 ≤ 1) : x ≤ 1 := by
   nlinarith [sq_nonneg (x - 1)]
 
 theorem abs_su2_15j_le (J : Simplex4Spins) (l : Fin 5 → SpinLabel) :
@@ -1860,7 +1860,7 @@ theorem abs_su2_15j_le (J : Simplex4Spins) (l : Fin 5 → SpinLabel) :
               (wigner6j (J.spin 4 1) (l 4) (J.spin 4 0) (J.spin 3 0) (l 0) m) ^ 2) := by ring
         _ ≤ 1 * 1 * 1 * 1 * 1 := hm4
         _ = 1 := by norm_num
-    exact le_one_of_sq_le_one (by positivity) hprod_sq
+    exact le_one_of_sq_le_one hprod_sq
   have hsum_dim : (∑ m ∈ clebschGordanRange (l 0) (J.spin 4 1), ((m : ℝ) + 1)) =
       ((l 0 : ℝ) + 1) * ((J.spin 4 1 : ℝ) + 1) := by
     have hnat := clebschGordan_dim_check (l 0) (J.spin 4 1)
