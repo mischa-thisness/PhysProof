@@ -1,5 +1,6 @@
 import PhysProof.Foundations.Pregeometry.BenincasaDowkerTwoDimensionalLimit
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Util.AssertNoSorry
 
 /-! 2D BD discrete d'Alembertian — Exact Poisson expectation and continuum limit. -/
@@ -1133,6 +1134,8 @@ theorem expected_discreteDAlembertian2d_integral (D : Diamond) (density : ℝ≥
     ring
   linarith
 
+set_option genInjectivity false in
+set_option genSizeOf false in
 structure DiamondTestField (D : Diamond) where
   phi : Event → ℝ
   phi_cont : Continuous phi
@@ -1171,11 +1174,7 @@ private theorem hasDerivAt_kerMs_t (r s t : ℝ) :
   have h2 := (hasDerivAt_const t (2 : ℝ)).fun_sub ((hasDerivAt_id' t).const_mul (r * s))
   have h3 := (((hasDerivAt_id' t).const_mul (r * s)).fun_neg).exp
   have h12 : HasDerivAt (fun τ => r * τ * (2 - r * s * τ)) _ t := h1.fun_mul h2
-  have htot := h12.fun_mul h3
-  have heq : (fun τ => r * τ * (2 - r * s * τ) * Real.exp (-(r * s * τ))) =
-      fun τ => r * τ * (2 - r * s * τ) * Real.exp (-(r * s * τ)) := rfl
-  have harg : (fun τ : ℝ => -(r * s * τ)) = fun τ => -(r * s * τ) := rfl
-  refine htot.congr_deriv ?_
+  refine (h12.fun_mul h3).congr_deriv ?_
   unfold bdsExpKernel
   ring
 
@@ -1837,7 +1836,353 @@ theorem expected_discreteDAlembertian2d_tendsto (D : Diamond) (F : DiamondTestFi
   rw [Real.dist_eq]
   exact lt_of_le_of_lt (herr h1) h2
 
+theorem expected_discreteDAlembertian2d_finiteVolume_tendsto (D : Diamond)
+    (F : DiamondTestField D) :
+    Tendsto
+      (fun density : ℝ≥0 =>
+        ∫ ω, discreteDAlembertian2d D density F.phi ω
+          ∂PoissonSpatial.finiteVolumeLaw density ((volume : Measure Event).restrict D.region))
+      atTop (nhds F.boxAtTip) := by
+  simp_rw [← poissonLaw_eq_finiteVolume D]
+  exact expected_discreteDAlembertian2d_tendsto D F
+
+private theorem hasDerivAt_dir_line (p v : Event) (s : ℝ) :
+    HasDerivAt (fun u : ℝ => p + u • v) v s := by
+  have h : HasDerivAt (fun u : ℝ => u • v) ((1 : ℝ) • v) s :=
+    (hasDerivAt_id' s).smul_const v
+  simpa only [one_smul] using h.const_add p
+
+private theorem directional_snd_deriv_eq {phi : Event → ℝ} {p₀ : Event}
+    (hC2 : ContDiffAt ℝ 2 phi p₀) (v w : Event) :
+    HasDerivAt (fun s : ℝ => deriv (fun τ : ℝ => phi (p₀ + s • v + τ • w)) 0)
+      (fderiv ℝ (fderiv ℝ phi) p₀ v w) 0 := by
+  obtain ⟨U, hU, hU_c2⟩ : ∃ U ∈ 𝓝 p₀, ContDiffOn ℝ 2 phi U :=
+    hC2.contDiffOn (m := 2) (by simp) (by simp)
+  rcases mem_nhds_iff.1 hU with ⟨V, hVU, hVopen, hpV⟩
+  have hdiff_V : ∀ y ∈ V, DifferentiableAt ℝ phi y := fun y hy =>
+    ((hU_c2.mono hVU y hy).contDiffAt (hVopen.mem_nhds hy)).differentiableAt two_ne_zero
+  have hline_cont : Continuous (fun s : ℝ => p₀ + s • v) :=
+    continuous_const.add (continuous_id.smul continuous_const)
+  have hnhds_s : ∀ᶠ s : ℝ in 𝓝 (0 : ℝ), p₀ + s • v ∈ V := by
+    have h0 : p₀ + (0 : ℝ) • v ∈ V := by simpa using hpV
+    exact hline_cont.continuousAt.eventually (hVopen.mem_nhds h0)
+  have heq_ev : (fun s : ℝ => deriv (fun τ : ℝ => phi (p₀ + s • v + τ • w)) 0) =ᶠ[𝓝 (0 : ℝ)]
+      fun s : ℝ => fderiv ℝ phi (p₀ + s • v) w := by
+    filter_upwards [hnhds_s] with s hs
+    have hf : HasFDerivAt phi (fderiv ℝ phi (p₀ + s • v)) (p₀ + s • v + (0 : ℝ) • w) := by
+      simpa only [zero_smul, add_zero] using (hdiff_V _ hs).hasFDerivAt
+    have hd := hf.comp_hasDerivAt (0 : ℝ) (hasDerivAt_dir_line (p₀ + s • v) w 0)
+    exact hd.deriv
+  have hfderiv_diff : DifferentiableAt ℝ (fderiv ℝ phi) p₀ :=
+    (hC2.fderiv_right (m := 1) (by norm_num)).differentiableAt one_ne_zero
+  have hcomp : HasDerivAt (fun s : ℝ => fderiv ℝ phi (p₀ + s • v))
+      (fderiv ℝ (fderiv ℝ phi) p₀ v) 0 := by
+    have hf : HasFDerivAt (fderiv ℝ phi) (fderiv ℝ (fderiv ℝ phi) p₀) (p₀ + (0 : ℝ) • v) := by
+      simpa only [zero_smul, add_zero] using hfderiv_diff.hasFDerivAt
+    exact hf.comp_hasDerivAt (0 : ℝ) (hasDerivAt_dir_line p₀ v 0)
+  have happ : HasDerivAt (fun s : ℝ => fderiv ℝ phi (p₀ + s • v) w)
+      (fderiv ℝ (fderiv ℝ phi) p₀ v w) 0 := by
+    have h := hcomp.clm_apply (hasDerivAt_const (0 : ℝ) w)
+    simpa [map_zero, add_zero] using h
+  exact happ.congr_of_eventuallyEq heq_ev
+
+private theorem diamond_place_step_expansion (D : Diamond) (s t : ℝ) :
+    D.place (1 - s, 1 - t) =
+      D.future + s • (-(D.widthU / 2), -(D.widthU / 2)) +
+        t • (-(D.widthV / 2), D.widthV / 2) := by
+  have h1 := D.place_one
+  have ht1 := congrArg Prod.fst h1
+  have hx1 := congrArg Prod.snd h1
+  apply Prod.ext <;>
+    simp only [Diamond.place, Diamond.linearPart, Diamond.scaling, nullEquiv,
+      LinearEquiv.trans_apply, LinearEquiv.coe_mk, LinearMap.coe_mk, AddHom.coe_mk,
+      Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, smul_eq_mul] at ht1 hx1 ⊢ <;>
+    linarith
+
+theorem DiamondTestField.minkowskiBox_eq_boxAtTip {D : Diamond} (F : DiamondTestField D)
+    (hC2 : ContDiffAt ℝ 2 F.phi D.future) :
+    -deriv (fun t => deriv (fun u => F.phi (u, D.future.2)) t) D.future.1 +
+      deriv (fun x => deriv (fun y => F.phi (D.future.1, y)) x) D.future.2 =
+    F.boxAtTip := by
+  set L := fderiv ℝ (fderiv ℝ F.phi) D.future
+  have hsym : L (1, 0) (0, 1) = L (0, 1) (1, 0) :=
+    (hC2.isSymmSndFDerivAt (by simp)) (1, 0) (0, 1)
+  have h_tt : deriv (fun t => deriv (fun u => F.phi (u, D.future.2)) t) D.future.1 =
+      L (1, 0) (1, 0) := by
+    have hdir := directional_snd_deriv_eq hC2 (1, 0) (1, 0)
+    have hshift : (fun s : ℝ => deriv (fun τ : ℝ => F.phi (D.future + s • (1, 0) + τ • (1, 0))) 0) =
+        fun s : ℝ => deriv (fun u : ℝ => F.phi (u, D.future.2)) (D.future.1 + s) := by
+      ext s
+      have harg : (fun τ : ℝ => F.phi (D.future + s • (1, 0) + τ • (1, 0))) =
+          fun τ => (fun u => F.phi (u, D.future.2)) (D.future.1 + s + τ) := by
+        ext τ; congr 1; ext <;> simp
+      rw [harg]
+      simpa [add_zero] using deriv_comp_const_add (fun u => F.phi (u, D.future.2))
+        (D.future.1 + s) (0 : ℝ)
+    rw [hshift] at hdir
+    have hcomp := hdir.deriv
+    simpa [add_zero] using (deriv_comp_const_add
+      (fun t => deriv (fun u => F.phi (u, D.future.2)) t) D.future.1 (0 : ℝ)).symm.trans hcomp
+  have h_xx : deriv (fun x => deriv (fun y => F.phi (D.future.1, y)) x) D.future.2 =
+      L (0, 1) (0, 1) := by
+    have hdir := directional_snd_deriv_eq hC2 (0, 1) (0, 1)
+    have hshift : (fun s : ℝ => deriv (fun τ : ℝ => F.phi (D.future + s • (0, 1) + τ • (0, 1))) 0) =
+        fun s : ℝ => deriv (fun y : ℝ => F.phi (D.future.1, y)) (D.future.2 + s) := by
+      ext s
+      have harg : (fun τ : ℝ => F.phi (D.future + s • (0, 1) + τ • (0, 1))) =
+          fun τ => (fun y => F.phi (D.future.1, y)) (D.future.2 + s + τ) := by
+        ext τ; congr 1; ext <;> simp
+      rw [harg]
+      simpa [add_zero] using deriv_comp_const_add (fun y => F.phi (D.future.1, y))
+        (D.future.2 + s) (0 : ℝ)
+    rw [hshift] at hdir
+    have hcomp := hdir.deriv
+    simpa [add_zero] using (deriv_comp_const_add
+      (fun x => deriv (fun y => F.phi (D.future.1, y)) x) D.future.2 (0 : ℝ)).symm.trans hcomp
+  set vs : Event := (-(D.widthU / 2), -(D.widthU / 2))
+  set vt : Event := (-(D.widthV / 2), D.widthV / 2)
+  have h_st : F.fst 0 0 = L vs vt := by
+    have hdir := directional_snd_deriv_eq hC2 vs vt
+    have hft_eq : (fun s : ℝ => deriv (fun τ : ℝ => F.phi (D.future + s • vs + τ • vt)) 0) =
+        fun s : ℝ => F.ft s 0 := by
+      ext s
+      have harg : (fun τ : ℝ => F.phi (D.future + s • vs + τ • vt)) =
+          fun τ => F.phi (D.place (1 - s, 1 - τ)) := by
+        ext τ; rw [diamond_place_step_expansion]
+      rw [harg]
+      exact (F.hasDerivAt_t s 0).deriv
+    rw [hft_eq] at hdir
+    exact (F.hasDerivAt_st 0 0).unique hdir
+  have hvs_decomp : vs = (-(D.widthU / 2)) • ((1 : ℝ), (0 : ℝ)) +
+      (-(D.widthU / 2)) • ((0 : ℝ), (1 : ℝ)) := by
+    ext <;> simp [vs]
+  have hvt_decomp : vt = (-(D.widthV / 2)) • ((1 : ℝ), (0 : ℝ)) +
+      (D.widthV / 2) • ((0 : ℝ), (1 : ℝ)) := by
+    ext <;> simp [vt]
+  have hL_expand : L vs vt =
+      (D.widthU * D.widthV / 4) * (L (1, 0) (1, 0) - L (0, 1) (0, 1)) := by
+    rw [hvs_decomp, hvt_decomp]
+    simp only [map_add, map_smul]
+    simp [hsym]
+    ring
+  rw [h_tt, h_xx]
+  unfold DiamondTestField.boxAtTip
+  rw [h_st, hL_expand, diamond_region_volume_real D]
+  have hwu : D.widthU ≠ 0 := ne_of_gt D.widthU_pos
+  have hwv : D.widthV ≠ 0 := ne_of_gt D.widthV_pos
+  field_simp [hwu, hwv]
+  ring
+
+theorem expected_discreteDAlembertian2d_tendsto_minkowskiBox (D : Diamond)
+    (F : DiamondTestField D) (hC2 : ContDiffAt ℝ 2 F.phi D.future) :
+    Tendsto
+      (fun density : ℝ≥0 =>
+        ∫ ω, discreteDAlembertian2d D density F.phi ω ∂poissonLaw D (intensity D density))
+      atTop
+      (nhds (-deriv (fun t => deriv (fun u => F.phi (u, D.future.2)) t) D.future.1 +
+        deriv (fun x => deriv (fun y => F.phi (D.future.1, y)) x) D.future.2)) := by
+  rw [F.minkowskiBox_eq_boxAtTip hC2]
+  exact expected_discreteDAlembertian2d_tendsto D F
+
+theorem expected_discreteDAlembertian2d_const (D : Diamond) (density : ℝ≥0) (c : ℝ) :
+    (∫ ω, discreteDAlembertian2d D density (fun _ => c) ω
+        ∂poissonLaw D (intensity D density)) =
+      2 * (density : ℝ) * c *
+        (((density : ℝ) * (volume : Measure Event).real D.region - 1) *
+          Real.exp (-((density : ℝ) * (volume : Measure Event).real D.region))) := by
+  rw [expected_discreteDAlembertian2d_integral D density continuous_const]
+  set r : ℝ := (density : ℝ) * (volume : Measure Event).real D.region
+  have hinner : ∀ s : ℝ,
+      (∫ t in (0 : ℝ)..1, 2 * r * bdsExpKernel (r * s * t)) =
+        r * (2 - r * s) * Real.exp (-(r * s)) := by
+    intro s
+    have hc : Continuous (fun t : ℝ => 2 * r * bdsExpKernel (r * s * t)) :=
+      continuous_const.mul (continuous_bdsExpKernel.comp
+        ((continuous_const.mul continuous_const).mul continuous_id))
+    have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt
+      (fun t _ => hasDerivAt_kerMs_t r s t) (hc.intervalIntegrable (μ := volume) 0 1)
+    simpa [mul_one, mul_zero] using hftc
+  have houter : (∫ s in (0 : ℝ)..1, r * (2 - r * s) * Real.exp (-(r * s))) =
+      1 + (r - 1) * Real.exp (-r) := by
+    have hc : Continuous (fun s : ℝ => r * (2 - r * s) * Real.exp (-(r * s))) :=
+      (continuous_const.mul (continuous_const.sub (continuous_const.mul continuous_id))).mul
+        (Real.continuous_exp.comp ((continuous_const.mul continuous_id).neg))
+    have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt
+      (fun s _ => by simpa [mul_one] using hasDerivAt_kerM_s r s 1)
+      (hc.intervalIntegrable (μ := volume) 0 1)
+    simp only [mul_one, mul_zero, zero_sub, neg_zero, Real.exp_zero, sub_neg_eq_add] at hftc
+    linarith
+  have hH : Continuous (fun p : ℝ × ℝ => 2 * r * bdsExpKernel (r * p.1 * p.2)) :=
+    continuous_const.mul (continuous_bdsExpKernel.comp
+      ((continuous_const.mul continuous_fst).mul continuous_snd))
+  have h2r :
+      2 * r * (∫ t in (0 : ℝ)..1, ∫ s in (0 : ℝ)..1, c * bdsExpKernel (r * s * t)) =
+        c * (1 + (r - 1) * Real.exp (-r)) := by
+    have hpull :
+        (∫ t in (0 : ℝ)..1, ∫ s in (0 : ℝ)..1, c * bdsExpKernel (r * s * t)) =
+          c * ∫ t in (0 : ℝ)..1, ∫ s in (0 : ℝ)..1, bdsExpKernel (r * s * t) := by
+      simp_rw [intervalIntegral.integral_const_mul]
+    rw [hpull]
+    have hmul : 2 * r * (c * ∫ t in (0 : ℝ)..1, ∫ s in (0 : ℝ)..1, bdsExpKernel (r * s * t)) =
+        c * (2 * r * ∫ t in (0 : ℝ)..1, ∫ s in (0 : ℝ)..1, bdsExpKernel (r * s * t)) := by ring
+    rw [hmul]
+    congr 1
+    have hpull2 :
+        2 * r * (∫ t in (0 : ℝ)..1, ∫ s in (0 : ℝ)..1, bdsExpKernel (r * s * t)) =
+          ∫ t in (0 : ℝ)..1, ∫ s in (0 : ℝ)..1, 2 * r * bdsExpKernel (r * s * t) := by
+      simp_rw [← intervalIntegral.integral_const_mul]
+    rw [hpull2, swap_unitSquare_double hH]
+    simp_rw [hinner]
+    exact houter
+  rw [h2r]
+  ring
+
+theorem expected_discreteDAlembertian2d_const_tendsto (D : Diamond) (c : ℝ) :
+    Tendsto
+      (fun density : ℝ≥0 =>
+        ∫ ω, discreteDAlembertian2d D density (fun _ => c) ω
+          ∂poissonLaw D (intensity D density))
+      atTop (nhds 0) := by
+  simp_rw [expected_discreteDAlembertian2d_const D _ c]
+  have hV : 0 < (volume : Measure Event).real D.region := region_volume_real_pos D
+  have hcoe : Tendsto (fun density : ℝ≥0 => (density : ℝ) * (volume : Measure Event).real D.region)
+      atTop atTop :=
+    Tendsto.atTop_mul_const hV (tendsto_atTop_atTop.mpr fun b =>
+      ⟨⟨max b 0, le_max_right _ _⟩, fun x hx => le_trans (le_max_left _ _) hx⟩)
+  have h1 : Tendsto (fun x : ℝ => x * Real.exp (-x)) atTop (nhds 0) := by
+    simpa [Real.exp_neg, div_eq_mul_inv] using
+      Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 1
+  have h2 : Tendsto (fun x : ℝ => x ^ 2 * Real.exp (-x)) atTop (nhds 0) :=
+    Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 2
+  have hcomb : Tendsto (fun x : ℝ => (2 * c / (volume : Measure Event).real D.region) *
+      (x ^ 2 * Real.exp (-x) - x * Real.exp (-x))) atTop (nhds 0) := by
+    simpa using ((h2.sub h1).const_mul (2 * c / (volume : Measure Event).real D.region))
+  refine (hcomb.comp hcoe).congr fun density => ?_
+  dsimp only [Function.comp_apply]
+  have hVne : (volume : Measure Event).real D.region ≠ 0 := hV.ne'
+  field_simp [hVne]
+
+theorem discreteDAlembertian2d_empty_eq (D : Diamond) (density : ℝ≥0) (phi : Event → ℝ)
+    (x : ℕ → Event) :
+    discreteDAlembertian2d D density phi (0, x) = -(2 * (density : ℝ) * phi D.future) := by
+  have hz : ∀ k : ℕ, dalembertianLayerSum D k phi (0, x) = 0 := fun k =>
+    fixedSizeTipLayerSum_zero D k phi (samplePrefix 0 x)
+  unfold discreteDAlembertian2d
+  rw [hz 0, hz 1, hz 2]
+  ring
+
+theorem discreteDAlembertian2d_const_fluctuates (D : Diamond) {density : ℝ≥0} (hρ : 0 < density)
+    {c : ℝ} (hc : c ≠ 0) :
+    0 < (poissonLaw D (intensity D density)).real
+      {ω | discreteDAlembertian2d D density (fun _ => c) ω = -(2 * (density : ℝ) * c)} ∧
+    -(2 * (density : ℝ) * c) ≠ 0 := by
+  have hne : -(2 * (density : ℝ) * c) ≠ 0 := by
+    have hρ' : (density : ℝ) ≠ 0 := ne_of_gt (by exact_mod_cast hρ)
+    exact neg_ne_zero.mpr (mul_ne_zero (mul_ne_zero two_ne_zero hρ') hc)
+  refine ⟨?_, hne⟩
+  have hsub : ({0} ×ˢ (Set.univ : Set (ℕ → Event))) ⊆
+      {ω : ℕ × (ℕ → Event) |
+        discreteDAlembertian2d D density (fun _ => c) ω = -(2 * (density : ℝ) * c)} := by
+    rintro ⟨n, x⟩ ⟨hn, _⟩
+    simp only [Set.mem_singleton_iff] at hn
+    subst hn
+    exact discreteDAlembertian2d_empty_eq D density (fun _ => c) x
+  have hmeas : MeasurableSet {ω : ℕ × (ℕ → Event) |
+      discreteDAlembertian2d D density (fun _ => c) ω = -(2 * (density : ℝ) * c)} :=
+    (measurable_discreteDAlembertian2d D density continuous_const) (measurableSet_singleton _)
+  have hmono : (poissonLaw D (intensity D density)).real ({0} ×ˢ Set.univ) ≤
+      (poissonLaw D (intensity D density)).real
+        {ω | discreteDAlembertian2d D density (fun _ => c) ω = -(2 * (density : ℝ) * c)} :=
+    measureReal_mono hsub
+  have hzero : (poissonLaw D (intensity D density)).real ({0} ×ˢ Set.univ) =
+      Real.exp (-((intensity D density : ℝ≥0) : ℝ)) := by
+    rw [measureReal_def, poissonLaw, PoissonSpatial.spatialLaw, Measure.prod_prod,
+      measure_univ, mul_one, ← measureReal_def, poissonMeasure_real_singleton]
+    simp
+  have hpos : 0 < Real.exp (-((intensity D density : ℝ≥0) : ℝ)) := Real.exp_pos _
+  linarith
+
 def unitDiamond : Diamond := symmetricDiamond 1 zero_lt_one
+
+def diamondQuarticField (D : Diamond) : DiamondTestField D where
+  phi p :=
+    let u := ((p.1 + p.2) - (D.past.1 + D.past.2)) / D.widthU
+    let v := ((p.1 - p.2) - (D.past.1 - D.past.2)) / D.widthV
+    u ^ 2 * v ^ 2
+  phi_cont := by dsimp only; fun_prop
+  ft s t := -2 * (1 - s) ^ 2 * (1 - t)
+  fst s t := 4 * (1 - s) * (1 - t)
+  fsst _ t := -4 * (1 - t)
+  fsstt _ _ := 4
+  ft_cont := by unfold Function.uncurry; fun_prop
+  fst_cont := by unfold Function.uncurry; fun_prop
+  fsst_cont := by unfold Function.uncurry; fun_prop
+  fsstt_cont := by unfold Function.uncurry; fun_prop
+  hasDerivAt_t s t := by
+    have hwu : D.widthU ≠ 0 := ne_of_gt D.widthU_pos
+    have hwv : D.widthV ≠ 0 := ne_of_gt D.widthV_pos
+    have hrew : (fun τ : ℝ =>
+        ((((D.place (1 - s, 1 - τ)).1 + (D.place (1 - s, 1 - τ)).2) -
+            (D.past.1 + D.past.2)) / D.widthU) ^ 2 *
+        ((((D.place (1 - s, 1 - τ)).1 - (D.place (1 - s, 1 - τ)).2) -
+            (D.past.1 - D.past.2)) / D.widthV) ^ 2) =
+        fun τ => (1 - s) ^ 2 * (1 - τ) ^ 2 := by
+      ext τ
+      rw [D.place_u, D.place_v]
+      field_simp [hwu, hwv]
+      ring
+    dsimp only
+    rw [hrew]
+    have h1 := (hasDerivAt_const t (1 : ℝ)).fun_sub (hasDerivAt_id' t)
+    have h2 := (h1.fun_pow 2).const_mul ((1 - s) ^ 2)
+    refine h2.congr_deriv ?_
+    simp only [Nat.reduceSub, pow_one]
+    ring
+  hasDerivAt_st s t := by
+    have h1 := (hasDerivAt_const s (1 : ℝ)).fun_sub (hasDerivAt_id' s)
+    have h2 := ((h1.fun_pow 2).const_mul (-2)).mul_const (1 - t)
+    refine h2.congr_deriv ?_
+    simp only [Nat.reduceSub, pow_one]
+    ring
+  hasDerivAt_sst s t := by
+    have h1 := (hasDerivAt_const s (1 : ℝ)).fun_sub (hasDerivAt_id' s)
+    have h2 := (h1.const_mul 4).mul_const (1 - t)
+    refine h2.congr_deriv ?_
+    ring
+  hasDerivAt_sstt _ t := by
+    have h1 := (hasDerivAt_const t (1 : ℝ)).fun_sub (hasDerivAt_id' t)
+    have h2 := h1.const_mul (-4)
+    refine h2.congr_deriv ?_
+    ring
+  vanish_past_t s := by
+    dsimp only
+    rw [D.place_v]
+    simp
+  vanish_past_s t := by ring
+  vanish_past_st t := by ring
+
+theorem diamondQuarticField_contDiffAt (D : Diamond) :
+    ContDiffAt ℝ 2 (diamondQuarticField D).phi D.future := by
+  have hu : ContDiff ℝ 2 (fun p : Event =>
+      ((p.1 + p.2) - (D.past.1 + D.past.2)) / D.widthU) :=
+    (((contDiff_fst.add contDiff_snd).sub contDiff_const).div_const D.widthU)
+  have hv : ContDiff ℝ 2 (fun p : Event =>
+      ((p.1 - p.2) - (D.past.1 - D.past.2)) / D.widthV) :=
+    (((contDiff_fst.sub contDiff_snd).sub contDiff_const).div_const D.widthV)
+  exact ((hu.pow 2).mul (hv.pow 2)).contDiffAt
+
+theorem tiltedDiamond_quarticField_dalembertian_tendsto :
+    Tendsto
+      (fun density : ℝ≥0 =>
+        ∫ ω, discreteDAlembertian2d tiltedDiamond density (diamondQuarticField tiltedDiamond).phi ω
+          ∂poissonLaw tiltedDiamond (intensity tiltedDiamond density))
+      atTop (nhds (-(2 / 3 : ℝ))) := by
+  have hbox : (diamondQuarticField tiltedDiamond).boxAtTip = -(2 / 3 : ℝ) := by
+    unfold DiamondTestField.boxAtTip diamondQuarticField
+    rw [diamond_region_volume_real tiltedDiamond]
+    norm_num [tiltedDiamond, Diamond.widthU, Diamond.widthV]
+  rw [← hbox]
+  exact expected_discreteDAlembertian2d_tendsto tiltedDiamond (diamondQuarticField tiltedDiamond)
 
 def quarticWaveField : DiamondTestField unitDiamond where
   phi p := (p.1 ^ 2 - p.2 ^ 2) ^ 2
@@ -1955,6 +2300,15 @@ assert_no_sorry expected_dalembertianLayerSum
 assert_no_sorry expected_discreteDAlembertian2d_integral
 assert_no_sorry expected_discreteDAlembertian2d_ibp
 assert_no_sorry expected_discreteDAlembertian2d_tendsto
+assert_no_sorry expected_discreteDAlembertian2d_finiteVolume_tendsto
+assert_no_sorry DiamondTestField.minkowskiBox_eq_boxAtTip
+assert_no_sorry expected_discreteDAlembertian2d_tendsto_minkowskiBox
+assert_no_sorry expected_discreteDAlembertian2d_const
+assert_no_sorry expected_discreteDAlembertian2d_const_tendsto
+assert_no_sorry discreteDAlembertian2d_empty_eq
+assert_no_sorry discreteDAlembertian2d_const_fluctuates
+assert_no_sorry diamondQuarticField_contDiffAt
+assert_no_sorry tiltedDiamond_quarticField_dalembertian_tendsto
 assert_no_sorry quarticWaveField_boxAtTip
 assert_no_sorry quarticWaveField_minkowskiBox_matches
 assert_no_sorry quarticWaveField_dalembertian_tendsto
@@ -1976,7 +2330,17 @@ assert_pure_kernel DiamondTestField
 assert_pure_kernel DiamondTestField.boxAtTip
 assert_pure_kernel expected_discreteDAlembertian2d_ibp
 assert_pure_kernel expected_discreteDAlembertian2d_tendsto
+assert_pure_kernel expected_discreteDAlembertian2d_finiteVolume_tendsto
+assert_pure_kernel DiamondTestField.minkowskiBox_eq_boxAtTip
+assert_pure_kernel expected_discreteDAlembertian2d_tendsto_minkowskiBox
+assert_pure_kernel expected_discreteDAlembertian2d_const
+assert_pure_kernel expected_discreteDAlembertian2d_const_tendsto
+assert_pure_kernel discreteDAlembertian2d_empty_eq
+assert_pure_kernel discreteDAlembertian2d_const_fluctuates
 assert_pure_kernel unitDiamond
+assert_pure_kernel diamondQuarticField
+assert_pure_kernel diamondQuarticField_contDiffAt
+assert_pure_kernel tiltedDiamond_quarticField_dalembertian_tendsto
 assert_pure_kernel quarticWaveField
 assert_pure_kernel quarticWaveField_boxAtTip
 assert_pure_kernel quarticWaveField_minkowskiBox_matches

@@ -2,6 +2,7 @@ import PhysProof.Foundations.Pregeometry.BenincasaDowkerAction
 import PhysProof.Foundations.Pregeometry.MyrheimMeyerPoisson
 import PhysProof.Foundations.Pregeometry.BenincasaDowkerTwoDimensionalIntegrals
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.Util.AssertNoSorry
 
 /-! Two-dimensional BD continuum limit — Exact expectations and limit on flat diamonds. -/
@@ -17,6 +18,8 @@ open MyrheimMeyerDiamondTransport.Diamond
 open MyrheimMeyerPoisson
 open BenincasaDowkerTwoDimensionalIntegrals
 
+set_option genInjectivity false in
+set_option genSizeOf false in
 structure SprinkledPoint (S : Finset Event) where
   val : Event
   mem : val ∈ S
@@ -1459,6 +1462,58 @@ theorem expected_sprinkledAction_finiteVolume_tendsto (D : Diamond) :
   simp_rw [← poissonLaw_eq_finiteVolume D]
   exact expected_sprinkledAction_tendsto D
 
+theorem bd2d_glaser_factor_two :
+    -bdAlpha 2 = 2 * bdElementCoefficient 2 ∧
+    -(bdBeta 2 * glaserCoefficient 2 1) = 2 * bdCoefficient 2 0 ∧
+    -(bdBeta 2 * glaserCoefficient 2 2) = 2 * bdCoefficient 2 1 ∧
+    -(bdBeta 2 * glaserCoefficient 2 3) = 2 * bdCoefficient 2 2 := by
+  have hcd : causalDiamondVolumeCoeff 2 = 1 := by
+    unfold causalDiamondVolumeCoeff
+    have hsqrt : Real.pi ^ ((1 : ℝ) / 2) = Real.sqrt Real.pi := by
+      rw [Real.sqrt_eq_rpow]
+    have hg : Real.Gamma ((1 : ℝ) / 2) = Real.sqrt Real.pi := Real.Gamma_one_half_eq
+    have hsq_ne : Real.sqrt Real.pi ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr Real.pi_pos)
+    norm_num
+    rw [hsqrt, hg]
+    field_simp [hsq_ne]
+  have hGamma1 : Real.Gamma (1 : ℝ) = 1 := Real.Gamma_one
+  have hGamma2 : Real.Gamma (2 : ℝ) = 1 := by norm_num
+  have hGamma3 : Real.Gamma (3 : ℝ) = 2 := by
+    have : (3 : ℝ) = ((2 : ℕ) : ℝ) + 1 := by norm_num
+    rw [this, Real.Gamma_nat_eq_factorial]
+    norm_num
+  have hGamma4 : Real.Gamma (4 : ℝ) = 6 := by
+    have : (4 : ℝ) = ((3 : ℕ) : ℝ) + 1 := by norm_num
+    rw [this, Real.Gamma_nat_eq_factorial]
+    norm_num
+  have hGamma5 : Real.Gamma (5 : ℝ) = 24 := by
+    have : (5 : ℝ) = ((4 : ℕ) : ℝ) + 1 := by norm_num
+    rw [this, Real.Gamma_nat_eq_factorial]
+    norm_num
+  have halpha : -bdAlpha 2 = 2 := by
+    unfold bdAlpha
+    rw [hcd]
+    norm_num [hGamma2]
+  have hbeta : bdBeta 2 = 4 := by
+    unfold bdBeta
+    rw [hcd]
+    norm_num [hGamma1, hGamma2, hGamma3]
+  have hg1 : glaserCoefficient 2 1 = 1 := by
+    unfold glaserCoefficient
+    norm_num [Finset.sum_range_one, hGamma1, hGamma3]
+  have hg2 : glaserCoefficient 2 2 = -2 := by
+    unfold glaserCoefficient
+    norm_num [Finset.sum_range_succ, Finset.sum_range_one, hGamma1, hGamma2, hGamma3, hGamma4]
+  have hg3 : glaserCoefficient 2 3 = 1 := by
+    unfold glaserCoefficient
+    norm_num [Finset.sum_range_succ, Finset.sum_range_one, hGamma1, hGamma2, hGamma3, hGamma4,
+      hGamma5]
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [halpha]; norm_num [bdElementCoefficient]
+  · rw [hbeta, hg1]; norm_num [bdCoefficient, bdCoefficient2d]
+  · rw [hbeta, hg2]; norm_num [bdCoefficient, bdCoefficient2d]
+  · rw [hbeta, hg3]; norm_num [bdCoefficient, bdCoefficient2d]
+
 theorem expected_bdgAction2d_tendsto (D : Diamond) :
     Tendsto
       (fun density : ℝ≥0 =>
@@ -1474,7 +1529,7 @@ theorem expected_bdgAction2d_tendsto (D : Diamond) :
 theorem expected_sprinkledAction_per_expected_element_vanishes (D : Diamond) :
     ∀ ε : ℝ, 0 < ε →
       ∃ ρ₀ : ℝ≥0, 0 < ρ₀ ∧ ∀ density : ℝ≥0, ρ₀ ≤ density →
-        (∫ ω, sprinkledAction ω ∂poissonLaw D (intensity D density)) ≤
+        |∫ ω, sprinkledAction ω ∂poissonLaw D (intensity D density)| ≤
           ε * ((density : ℝ) * (volume : Measure Event).real D.region) := by
   intro ε hε
   have hV : 0 < (volume : Measure Event).real D.region := region_volume_real_pos D
@@ -1482,6 +1537,11 @@ theorem expected_sprinkledAction_per_expected_element_vanishes (D : Diamond) :
   have ht : 0 < t := by positivity
   refine ⟨⟨t, ht.le⟩, ht, fun density hρ => ?_⟩
   rw [expected_sprinkledAction_density D density]
+  have hnonneg : 0 ≤ 1 - Real.exp (-((density : ℝ) * (volume : Measure Event).real D.region)) := by
+    have hprod0 : 0 ≤ (density : ℝ) * (volume : Measure Event).real D.region :=
+      mul_nonneg density.coe_nonneg hV.le
+    linarith [Real.exp_le_one_iff.mpr (neg_nonpos.mpr hprod0)]
+  rw [abs_of_nonneg hnonneg]
   have hle1 : 1 - Real.exp (-((density : ℝ) * (volume : Measure Event).real D.region)) ≤ 1 := by
     have := Real.exp_pos (-((density : ℝ) * (volume : Measure Event).real D.region))
     linarith
@@ -1573,14 +1633,20 @@ theorem symmetricDiamond_volume_real (L : ℝ) (hL : 0 < L) :
 theorem expected_sprinkledAction_per_volume_vanishes_large_diamond (density : ℝ≥0) :
     ∀ ε : ℝ, 0 < ε →
       ∃ L₀ : ℝ, 0 < L₀ ∧ ∀ (L : ℝ) (hL : 0 < L), L₀ ≤ L →
-        (∫ ω, sprinkledAction ω
-          ∂poissonLaw (symmetricDiamond L hL) (intensity (symmetricDiamond L hL) density)) ≤
+        |∫ ω, sprinkledAction ω
+          ∂poissonLaw (symmetricDiamond L hL) (intensity (symmetricDiamond L hL) density)| ≤
           ε * (volume : Measure Event).real (symmetricDiamond L hL).region := by
   intro ε hε
   let L₀ : ℝ := max 1 (2 / ε)
   have hL₀ : 0 < L₀ := lt_of_lt_of_le zero_lt_one (le_max_left _ _)
   refine ⟨L₀, hL₀, fun L hL hge => ?_⟩
   rw [expected_sprinkledAction_density, symmetricDiamond_volume_real L hL]
+  have hnonneg : 0 ≤ 1 - Real.exp (-((density : ℝ) * (L ^ 2 / 2))) := by
+    have hprod0 : 0 ≤ (density : ℝ) * (L ^ 2 / 2) := by
+      have := density.coe_nonneg
+      positivity
+    linarith [Real.exp_le_one_iff.mpr (neg_nonpos.mpr hprod0)]
+  rw [abs_of_nonneg hnonneg]
   have hle1 : 1 - Real.exp (-((density : ℝ) * (L ^ 2 / 2))) ≤ 1 := by
     have := Real.exp_pos (-((density : ℝ) * (L ^ 2 / 2)))
     linarith
@@ -1965,6 +2031,16 @@ theorem single_realization_controls (D : Diamond) (r : ℝ≥0) :
    fixedSizeAction_spacelikeSample_eq_two D,
    sprinkledAction_ne_one_prob_pos D r⟩
 
+theorem single_realization_controls_pos (D : Diamond) {r : ℝ≥0} (hr : 0 < r) :
+    fixedSizeAction 2 (D.sampleMap timelikeSample) = 0 ∧
+    fixedSizeAction 2 (D.sampleMap spacelikeSample) = 2 ∧
+    0 < (poissonLaw D r).real {ω | ω.1 = 2 ∧ sprinkledAction ω = 0} ∧
+    0 < (poissonLaw D r).real {ω | ω.1 = 2 ∧ sprinkledAction ω = 2} :=
+  ⟨fixedSizeAction_timelikeSample_eq_zero D,
+   fixedSizeAction_spacelikeSample_eq_two D,
+   (sprinkledAction_twoPoint_fluctuates (D := D) hr).1,
+   (sprinkledAction_twoPoint_fluctuates (D := D) hr).2⟩
+
 def BDAction2dFlatDiamondContinuumLimit : Prop :=
   ∀ D : Diamond,
     (∀ n : ℕ, 1 ≤ n → (∫ x, fixedSizeAction n x ∂D.iidLaw n) = 1) ∧
@@ -2011,6 +2087,7 @@ assert_no_sorry expected_sprinkledAction_given_size
 assert_no_sorry expected_sprinkledAction_conditioned_nonempty
 assert_no_sorry expected_sprinkledAction_tendsto
 assert_no_sorry expected_sprinkledAction_finiteVolume_tendsto
+assert_no_sorry bd2d_glaser_factor_two
 assert_no_sorry expected_bdgAction2d_tendsto
 assert_no_sorry expected_sprinkledAction_per_expected_element_vanishes
 assert_no_sorry diamond_region_volume_real
@@ -2027,6 +2104,7 @@ assert_no_sorry sprinkledAction_twoPoint_two_prob
 assert_no_sorry sprinkledAction_twoPoint_fluctuates
 assert_no_sorry expected_sprinkledAction_tilted_control
 assert_no_sorry single_realization_controls
+assert_no_sorry single_realization_controls_pos
 assert_no_sorry bdAction2d_flat_diamond_continuum_limit
 
 assert_pure_kernel SprinkledPoint
@@ -2064,6 +2142,7 @@ assert_pure_kernel expected_sprinkledAction_given_size
 assert_pure_kernel expected_sprinkledAction_conditioned_nonempty
 assert_pure_kernel expected_sprinkledAction_tendsto
 assert_pure_kernel expected_sprinkledAction_finiteVolume_tendsto
+assert_pure_kernel bd2d_glaser_factor_two
 assert_pure_kernel expected_bdgAction2d_tendsto
 assert_pure_kernel expected_sprinkledAction_per_expected_element_vanishes
 assert_pure_kernel symmetricDiamond
@@ -2085,6 +2164,7 @@ assert_pure_kernel fixedSizeAction_timelikeSample_eq_zero
 assert_pure_kernel fixedSizeAction_spacelikeSample_eq_two
 assert_pure_kernel sprinkledAction_ne_one_prob_pos
 assert_pure_kernel single_realization_controls
+assert_pure_kernel single_realization_controls_pos
 assert_pure_kernel BDAction2dFlatDiamondContinuumLimit
 assert_pure_kernel bdAction2d_flat_diamond_continuum_limit
 
