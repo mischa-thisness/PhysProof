@@ -1669,6 +1669,7 @@ PhysProof.PoissonMinkowskiDensityStrongLaw.samplingLaw_ae_cube_relative_limit: d
 PhysProof.PoissonMinkowskiDensityStrongLaw.zero_density_control: div
 PhysProof.Pregeometry.Hinge: Nat.sub
 PhysProof.Pregeometry.MyrheimMeyerDimensionHolds: div
+PhysProof.Pregeometry.bekenstein_constrains_unlabeled_causet_size: Real.log
 PhysProof.Pregeometry.happy_ryu_takayanagi: Real.log
 PhysProof.ProjectionValuedMeasure.IndicatorBddRefutation.norm_bad: inv
 PhysProof.ProofEconomy.Net.speedup_le_amdahl: div
@@ -1706,6 +1707,7 @@ PhysProof.Quantity.val_div: div
 PhysProof.Quantum.AmplitudeDamping.gad_capacity_complete: div
 PhysProof.Quantum.ClassicalHOM.Mixture.correlation_visibility_eq: div
 PhysProof.Quantum.ClassicalHOM.Mixture.visibility_eq: div
+PhysProof.Quantum.Contextuality.GrossHudsonOddPrime.IsOddPrimeStabilizerState: inv
 PhysProof.Quantum.FermionSineDPP.fermionSineKernel_pairCorrelation_tendsto: div
 PhysProof.Quantum.FermionSineDPP.norm_normSlaterKernel_unfolded: div
 PhysProof.Quantum.HOMDetectionResponse.detected_polarization_visibility: div
@@ -1728,6 +1730,13 @@ PhysProof.Quantum.SemiclassicalPhotonCounting.unitRate_raw_ratio_control: div
 PhysProof.Quantum.SorkinEnsembleEstimator.Ensemble.ratioOfMeans_eq_mean_add_covariance: div
 PhysProof.QuantumDarwinism.DualRail.energy_ge: div
 PhysProof.QuantumDarwinism.DualRail.energy_ge_len: div
+PhysProof.QuantumDarwinism.EnvironmentRecordDecoherence.norm_entry_le_sqrt_mul_sqrt: Real.sqrt
+PhysProof.QuantumDarwinism.EnvironmentRecordDecoherence.norm_reduced_le_of_record_error: Real.sqrt
+PhysProof.QuantumDarwinism.EnvironmentRecordDecoherence.norm_reduced_le_of_record_errors: Real.sqrt
+PhysProof.QuantumDarwinism.EnvironmentRecordDecoherence.norm_reduced_le_outcome_overlap: Real.sqrt
+PhysProof.QuantumDarwinism.EnvironmentRecordDecoherence.norm_trace_pointerBlock_le: Real.sqrt
+PhysProof.QuantumDarwinism.EnvironmentRecordDecoherence.outcome_overlap_le: Real.sqrt
+PhysProof.QuantumDarwinism.EnvironmentRecordDecoherence.record_error_bound_attained: Real.sqrt
 PhysProof.QuantumDarwinism.FiniteQuantumHolevoSaturation.gramState_apply: Real.sqrt
 PhysProof.QuantumDarwinism.FiniteQuantumHolevoSaturation.purify_cross_pair: Real.sqrt
 PhysProof.QuantumDarwinism.FiniteQuantumHolevoSaturation.saturation_quantum_approximation: Real.sqrt
@@ -1788,6 +1797,13 @@ PhysProof.QuantumDarwinism.hBek_dualRail_casimir: div
 PhysProof.QuantumDarwinism.hBek_singleRail_uniform_casimir: div
 PhysProof.QuantumDarwinism.normalized_T_images_orthonormal: Real.sqrt, inv
 PhysProof.QuantumDarwinism.sum_floor: div
+PhysProof.QuantumInfo.PetzRecovery.fawzi_renner_rotated_petz_bound: Real.log
+PhysProof.QuantumInfo.PetzRecovery.petz_dephasing_strict_dpi_negative_control: inv
+PhysProof.QuantumInfo.PetzRecovery.petz_exact_recovery_unitary_witness: inv
+PhysProof.QuantumInfo.PetzRecovery.rotated_petz_strip_family: Real.log, div
+PhysProof.QuantumInfo.UniversalPetzRecovery.integral_beta0_log_fidelity_le_log_universal: Real.log
+PhysProof.QuantumInfo.UniversalPetzRecovery.jrsww_log_average_recovery_bound: Real.log
+PhysProof.QuantumInfo.UniversalPetzRecovery.ssa_local_log_average_recovery_bound: Real.log
 PhysProof.QuantumLandauerErasure.Sᵥₙ_lt_log_card_of_ne_uniform: Real.log
 PhysProof.QuantumLandauerErasure.gibbs_qubit_M: inv
 PhysProof.QuantumLandauerErasure.log_gibbsState: Real.log
@@ -2895,6 +2911,7 @@ _private.PhysProof.Physics.GUT.GUTEmbeddingKernelBoundary.0.PhysProof.GUTEmbeddi
 _private.PhysProof.Physics.QFT.FreeField.FockSpace.0.PhysProof.conjGramOnPiTensor_left_eq_inv_card_inner_symMap: inv
 _private.PhysProof.Physics.QFT.FreeField.FreeScalarMassiveJointSupport.0.PhysProof.FreeScalarMassiveJointSupport.reverse_cauchy: Real.sqrt
 _private.PhysProof.Physics.QFT.FreeField.MassShellLorentz.0.PhysProof.MassShellLorentz.energy_hasFDerivAt: inv
+_private.PhysProof.Physics.Quantum.Contextuality.OddPrimeStabilizerWeyl.0.PhysProof.Quantum.Contextuality.GrossHudsonOddPrime.quadratic_of_shift_eigenvector: inv
 _private.PhysProof.Physics.Quantum.Contextuality.StabilizerPolytopeFarkas.0.PhysProof.Quantum.Contextuality.StabilizerPolytope.inv_sqrt_three_pow2_c: inv
 _private.PhysProof.Physics.Quantum.Contextuality.StabilizerPolytopeFarkas.0.PhysProof.Quantum.Contextuality.StabilizerPolytope.inv_sqrt_three_sq_c: inv
 _private.PhysProof.Physics.Quantum.Contextuality.StabilizerPolytopeFarkas.0.PhysProof.Quantum.Contextuality.StabilizerPolytope.inv_sqrt_two_pow2_c: inv
@@ -2904,12 +2921,32 @@ _private.PhysProof.Physics.Quantum.HarmonicOscillator.0.PhysProof.hermiteFunctio
 _private.PhysProof.Physics.Quantum.HarmonicOscillator.0.PhysProof.summable_rpow_div_sqrt_factorial: div
 _private.PhysProof.Physics.Quantum.HarmonicOscillator.0.PhysProof.summable_sqrt_rpow_div_sqrt_factorial: div
 _private.PhysProof.QuantumInfo.DPI.0.weyl_twirl_matrix: inv
+_private.PhysProof.QuantumInfo.PetzRecovery.0.PhysProof.QuantumInfo.PetzRecovery.exp_smul_cfc_log_eq_cpow_pr: Real.log
+_private.PhysProof.QuantumInfo.PetzRecovery.0.PhysProof.QuantumInfo.PetzRecovery.hasDerivAt_cpow_real: Real.log
+_private.PhysProof.QuantumInfo.PetzRecovery.0.PhysProof.QuantumInfo.PetzRecovery.hsInner_modBasis_sqrt: Real.sqrt
+_private.PhysProof.QuantumInfo.PetzRecovery.0.PhysProof.QuantumInfo.PetzRecovery.hsInner_sqrt_modOp_modRes: div
+_private.PhysProof.QuantumInfo.PetzRecovery.0.PhysProof.QuantumInfo.PetzRecovery.intervalIntegral_inv_sqrt_resolvent: Real.sqrt, div, inv
+_private.PhysProof.QuantumInfo.PetzRecovery.0.PhysProof.QuantumInfo.PetzRecovery.intervalIntegral_log_kernel: div
+_private.PhysProof.QuantumInfo.PetzRecovery.0.PhysProof.QuantumInfo.PetzRecovery.log_kernel_term_intervalIntegrable: div
+_private.PhysProof.QuantumInfo.PetzRecovery.0.PhysProof.QuantumInfo.PetzRecovery.modOp_modBasis: div
+_private.PhysProof.QuantumInfo.PetzRecovery.0.PhysProof.QuantumInfo.PetzRecovery.mod_inv_sqrt_apply_sqrt: Real.sqrt, div, inv
+_private.PhysProof.QuantumInfo.PetzRecovery.0.PhysProof.QuantumInfo.PetzRecovery.qRelativeEnt_uniform_prod_traceLeft_toReal: Real.log
+_private.PhysProof.QuantumInfo.PetzRecovery.0.PhysProof.QuantumInfo.PetzRecovery.relative_inner_eq_mod_log_sum: Real.log, div
+_private.PhysProof.QuantumInfo.PetzRecovery.0.PhysProof.QuantumInfo.PetzRecovery.tendsto_inv_sqrt_resolvent: div
+_private.PhysProof.QuantumInfo.PetzRecovery.0.PhysProof.QuantumInfo.PetzRecovery.trace_mul_daleckiiKreinCLM_log_pr: Real.log
 _private.PhysProof.QuantumInfo.Relative.0.liebConst_integrable: div
 _private.PhysProof.QuantumInfo.Relative.0.parallel_sum_LR_apply: div
 _private.PhysProof.QuantumInfo.Relative.0.rpow_integrable: div
 _private.PhysProof.QuantumInfo.Relative.0.rpow_mul_rpow_eq_integral: div
 _private.PhysProof.QuantumInfo.Relative.0.tendsto_rpow_diff_div: div
 _private.PhysProof.QuantumInfo.SSA.0.relative_inner_uniform_prod_traceLeft: Real.log
+_private.PhysProof.QuantumInfo.UniversalPetzLogBound.0.PhysProof.QuantumInfo.UniversalPetzRecovery.log_rotatedPetz_fidelity_regular: Real.log
+_private.PhysProof.QuantumInfo.UniversalPetzLogBound.0.PhysProof.QuantumInfo.UniversalPetzRecovery.strip_log_bound: Real.log
+_private.PhysProof.QuantumInfo.UniversalPetzLogBound.0.PhysProof.QuantumInfo.UniversalPetzRecovery.tendsto_integral_betaTheta_div: div
+_private.PhysProof.QuantumInfo.UniversalPetzRecovery.0.PhysProof.QuantumInfo.UniversalPetzRecovery.alphaTheta_eq: div
+_private.PhysProof.QuantumInfo.UniversalPetzRecovery.0.PhysProof.QuantumInfo.UniversalPetzRecovery.betaTheta_antideriv_hasDerivAt: div
+_private.PhysProof.QuantumInfo.UniversalPetzRecovery.0.PhysProof.QuantumInfo.UniversalPetzRecovery.cfc_sqrt_eq_cfc_real_sqrt: Real.sqrt
+_private.PhysProof.QuantumInfo.UniversalPetzRecovery.0.PhysProof.QuantumInfo.UniversalPetzRecovery.trace_sqrt_eq_sum_sqrt_eigenvalues: Real.sqrt
 _private.PhysProof.Targets.Grid.GridAGSP.0.PhysProof.GridAreaLaw.log_le_boundary_of_pow_le: Real.log
 _private.PhysProof.Targets.Grid.GridAGSP.0.PhysProof.GridAreaLaw.opNorm_matrix_le_frobenius: Real.sqrt
 _private.PhysProof.Targets.Grid.GridCheegerProfile.0.PhysProof.GridAreaLaw.half_square_cap: Nat.sub

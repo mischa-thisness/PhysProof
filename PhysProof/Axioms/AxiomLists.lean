@@ -225,7 +225,9 @@ def retiredFrontierResearchItems : List String :=
     "CasiniBoundHolds.placeholder",
     "ConstructorRetainsAbility.placeholder",
     "FmsMechanismHolds.placeholder",
-    "BekensteinVerificationBoundHolds.placeholder" ]
+    "BekensteinVerificationBoundHolds.placeholder",
+    "PageWoottersMechanismHolds.placeholder",
+    "MeraEntanglementAreaLawHolds.placeholder" ]
 
 def activeFrontierResearchItems : List String :=
   frontierResearchItems.filter (fun name => !retiredFrontierResearchItems.contains name)

@@ -1,0 +1,16 @@
+{
+  "schema": "physproof-vendored-build/v1",
+  "inputs": {
+    "vendor": "156481bcbb2c93b6b60e78803863d5f8166537fc",
+    "lean-toolchain": "27eb7cb9b55fe3ff08f63f01d77c471703db8820",
+    "lake-manifest.json": "6e3e05abcb7fea76b8260cf517d968a81b01a808",
+    "lakefile.toml": "0536dcf534fb6b8f6e4cb19bdbe12fa552bc944e"
+  },
+  "compiled": {
+    "modules": 9095,
+    "files": 41999,
+    "bytes": 6804201600,
+    "sha256": "25e14c6908531e944fa68771972e391932d6b61d2210f3c98e263dd9d37a0681"
+  },
+  "commit": "4e596d228a838ae0931d9c9f49d7c9d48340f311"
+}

@@ -20,11 +20,11 @@ def strong_coupling_mz : Measurement where
 
 def proton_mass_pdg : Measurement where
   experimentName := "Proton mass m_p"
-  source := "PDG 2024 world average"
+  source := "PDG 2024, proton mass (CODATA 2018 value), Navas et al., Phys. Rev. D 110, 030001 (2024)"
   doi := "10.1103/PhysRevD.110.030001"
   year := 2024
-  value := 938272088 / 1000000
-  uncertainty := 6 / 1000000
+  value := 93827208816 / 100000000
+  uncertainty := 29 / 100000000
   uncertainty_nonneg := by norm_num
   dimension := Dimension.energy
 
@@ -110,18 +110,19 @@ theorem strongCouplingMZTest_consistent :
   · calc x ≤ (strong_coupling_mz.value : ℝ) + strong_coupling_mz.uncertainty := hx.2
       _ < 1/2 := by simp [strong_coupling_mz]; norm_num
 
-theorem proton_mass_pdg_truncation_exact :
-    proton_mass_mev.value - proton_mass_pdg.value = 143 / 100000000 := by
+theorem proton_mass_codata2022_shift_exact :
+    proton_mass_mev.value - proton_mass_pdg.value = 127 / 100000000 := by
   simp only [proton_mass_mev, proton_mass_pdg]
   norm_num
 
-theorem proton_mass_pdg_within_sigma :
-    |proton_mass_mev.value - proton_mass_pdg.value| <
-      proton_mass_mev.uncertainty + proton_mass_pdg.uncertainty := by
-  rw [proton_mass_pdg_truncation_exact]
+theorem proton_mass_codata2022_shift_exceeds_summed_uncertainty :
+    proton_mass_mev.uncertainty + proton_mass_pdg.uncertainty <
+      |proton_mass_mev.value - proton_mass_pdg.value| := by
+  rw [proton_mass_codata2022_shift_exact]
   simp only [proton_mass_mev, proton_mass_pdg]
-  rw [abs_lt]
-  constructor <;> norm_num
+  rw [lt_abs]
+  left
+  norm_num
 
 theorem strong_coupling_mz_alpha_s_mz_duplicate_lock :
     strong_coupling_mz.value = alpha_s_mz.value ∧
@@ -146,12 +147,12 @@ theorem qcd_strong_coupling_running_and_mass_gap_matches_derived :
       Set.Icc (27 / 10 : ℝ) (63 / 20) ∧
     (23 / (6 * Real.pi)) * Real.log (100000 / 9119) ∈
       Set.Icc (27 / 10 : ℝ) (63 / 20) ∧
-    |proton_mass_mev.value - proton_mass_pdg.value| <
-      proton_mass_mev.uncertainty + proton_mass_pdg.uncertainty ∧
+    proton_mass_mev.uncertainty + proton_mass_pdg.uncertainty <
+      |proton_mass_mev.value - proton_mass_pdg.value| ∧
     TestablePrediction.isConsistent (alpha := StrongCouplingMZTest) ∧
     TestablePrediction.isConsistent (alpha := MassGapScaleTest) := by
-  refine ⟨?_, alpha_s_one_loop_slope_lock.2, proton_mass_pdg_within_sigma,
-    strongCouplingMZTest_consistent, proton_mass_supports_gap⟩
+  refine ⟨?_, alpha_s_one_loop_slope_lock.2,
+    proton_mass_codata2022_shift_exceeds_summed_uncertainty, strongCouplingMZTest_consistent, proton_mass_supports_gap⟩
   rw [strong_coupling_mz_alpha_s_mz_duplicate_lock.1]
   exact alpha_s_one_loop_slope_lock.1
 
@@ -218,7 +219,7 @@ theorem qcd_w9_one_loop_beta_color_decomposition_matches_derived :
     (unfold qcd_w9_beta0 qcd_w5_casimirAdj; norm_num)
 
 theorem qcd_w9_proton_mass_gap_and_pion_chiral_hierarchy_matches_derived :
-    proton_mass_mev.value - proton_mass_pdg.value = 143 / 100000000 ∧
+    proton_mass_mev.value - proton_mass_pdg.value = 127 / 100000000 ∧
     (proton_mass_pdg.value : ℝ) / (pion_neutral_mass.value : ℝ) ∈
       Set.Icc (69 / 10 : ℝ) (70 / 10) ∧
     qcd_w5_casimirFund 3 * (strong_coupling_mz.value : ℝ) ∈
@@ -226,7 +227,7 @@ theorem qcd_w9_proton_mass_gap_and_pion_chiral_hierarchy_matches_derived :
     TestablePrediction.isConsistent (alpha := MassGapScaleTest) ∧
     TestablePrediction.isConsistent (alpha := StrongCouplingMZTest) ∧
     TestablePrediction.isConsistent (alpha := PionNeutralMassTest) := by
-  refine ⟨proton_mass_pdg_truncation_exact, ?_, ?_,
+  refine ⟨proton_mass_codata2022_shift_exact, ?_, ?_,
     proton_mass_supports_gap, strongCouplingMZTest_consistent,
     pionNeutralMassTest_consistent⟩
   · simp only [proton_mass_pdg, pion_neutral_mass, Set.mem_Icc]

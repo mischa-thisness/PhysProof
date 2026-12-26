@@ -4,6 +4,8 @@ import PhysProof.Foundations.Pregeometry.CausalSetBipartiteCount
 import Mathlib.Order.Interval.Finset.Defs
 import Mathlib.Order.Hom.Basic
 import Mathlib.Data.Finset.Card
+import Mathlib.Data.Fintype.Perm
+import Mathlib.Logic.Equiv.Fintype
 import Mathlib.Topology.Order.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -585,5 +587,340 @@ assert_pure_kernel bipartitePartialOrder_injective
 assert_pure_kernel bekenstein_constrains_causet_size
 assert_pure_kernel bekenstein_allows_parametric_bipartite_causet
 assert_pure_kernel bekenstein_forbids_unbounded_bipartite_causet
+
+def OrderIsoRel (n : ℕ) (P Q : PartialOrder (Fin n)) : Prop :=
+  Nonempty (@OrderIso (Fin n) (Fin n) P.toLE Q.toLE)
+
+def orderIsoSetoid (n : ℕ) : Setoid (PartialOrder (Fin n)) where
+  r := OrderIsoRel n
+  iseqv :=
+    { refl := fun P => ⟨@OrderIso.refl (Fin n) P.toLE⟩
+      symm := fun {P Q} ⟨e⟩ => ⟨@OrderIso.symm (Fin n) (Fin n) P.toLE Q.toLE e⟩
+      trans := fun {P Q R} ⟨e₁⟩ ⟨e₂⟩ =>
+        ⟨@OrderIso.trans (Fin n) (Fin n) (Fin n) P.toLE Q.toLE R.toLE e₁ e₂⟩ }
+
+def UnlabeledCauset (n : ℕ) : Type :=
+  Quotient (orderIsoSetoid n)
+
+noncomputable def unlabeledBipartiteCausets (a b : ℕ) : Finset (UnlabeledCauset (a + b)) := by
+  classical
+  exact Finset.univ.image
+    (fun idx => Quotient.mk (orderIsoSetoid (a + b)) (bipartitePartialOrder a b idx))
+
+private theorem bipartiteRel_low_high {a b : ℕ} (E : Fin a → Fin b → Bool) (u : Fin a) (v : Fin b) :
+    BipartiteCount.bipartiteRel a b E (Fin.castAdd b u) (Fin.natAdd a v) ↔ E u v = true := by
+  have hne : Fin.castAdd b u ≠ Fin.natAdd a v := fun h => by
+    have hv : u.val = a + v.val := congrArg Fin.val h
+    omega
+  simp [BipartiteCount.bipartiteRel, hne]
+
+private theorem exists_edge_of_bipartiteRel {a b : ℕ} {E : Fin a → Fin b → Bool}
+    {i j : Fin (a + b)} (h : BipartiteCount.bipartiteRel a b E i j) (hne : i ≠ j) :
+    ∃ u v, Fin.castAdd b u = i ∧ Fin.natAdd a v = j ∧ E u v = true := by
+  rcases h with h | ⟨hi, hj, hE⟩
+  · exact absurd h hne
+  · exact ⟨⟨i.val, hi⟩, ⟨j.val - a, by omega⟩, Fin.ext rfl,
+      Fin.ext (by simp only [Fin.val_natAdd]; omega), hE⟩
+
+private theorem exists_perm_of_partial_match {α X : Type*} [Finite α] (ι : α → X)
+    (hι : Function.Injective ι) (e : X ≃ X) (P' P : α → Prop)
+    (h1 : ∀ u, P' u → ∃ w, P w ∧ ι w = e (ι u))
+    (h2 : ∀ w, P w → ∃ u, P' u ∧ ι w = e (ι u)) :
+    ∃ σ : Equiv.Perm α, (∀ u, P' u → ι (σ u) = e (ι u)) ∧ ∀ u, ¬ P' u → ¬ P (σ u) := by
+  classical
+  choose f hfP hf using h1
+  let F : {u // P' u} → {w // P w} := fun u => ⟨f u.val u.property, hfP u.val u.property⟩
+  have hF : Function.Bijective F := by
+    constructor
+    · intro x y hxy
+      have h : f x.val x.property = f y.val y.property := congrArg Subtype.val hxy
+      exact Subtype.ext (hι (e.injective (by
+        rw [← hf x.val x.property, ← hf y.val y.property, h])))
+    · rintro ⟨w, hw⟩
+      obtain ⟨u, hu, huw⟩ := h2 w hw
+      exact ⟨⟨u, hu⟩, Subtype.ext (hι ((hf u hu).trans huw.symm))⟩
+  refine ⟨(Equiv.ofBijective F hF).extendSubtype, fun u hu => ?_, fun u hu => ?_⟩
+  · rw [Equiv.extendSubtype_apply_of_mem _ u hu]
+    exact hf u hu
+  · exact Equiv.extendSubtype_not_mem _ u hu
+
+theorem orderIsoRel_bipartitePartialOrder_iff (a b : ℕ) (x y : Fin (2 ^ (a * b))) :
+    OrderIsoRel (a + b) (bipartitePartialOrder a b x) (bipartitePartialOrder a b y) ↔
+      ∃ (σ : Equiv.Perm (Fin a)) (τ : Equiv.Perm (Fin b)), ∀ u v,
+        BipartiteCount.finToBipartiteMatrix a b x u v =
+          BipartiteCount.finToBipartiteMatrix a b y (σ u) (τ v) := by
+  generalize hEx : BipartiteCount.finToBipartiteMatrix a b x = E'
+  generalize hEy : BipartiteCount.finToBipartiteMatrix a b y = E
+  constructor
+  · rintro ⟨e⟩
+    have he : ∀ i j, BipartiteCount.bipartiteRel a b E (e.toEquiv i) (e.toEquiv j) ↔
+        BipartiteCount.bipartiteRel a b E' i j := by
+      intro i j
+      rw [← hEx, ← hEy]
+      exact e.map_rel_iff
+    generalize e.toEquiv = f at he
+    have hlow : ∀ u v, Fin.castAdd b u ≠ Fin.natAdd a v := fun u v h => by
+      have hv : u.val = a + v.val := congrArg Fin.val h
+      omega
+    have fwd : ∀ u v, E' u v = true → ∃ u₁ v₁, Fin.castAdd b u₁ = f (Fin.castAdd b u) ∧
+        Fin.natAdd a v₁ = f (Fin.natAdd a v) ∧ E u₁ v₁ = true := fun u v h =>
+      exists_edge_of_bipartiteRel ((he _ _).mpr ((bipartiteRel_low_high E' u v).mpr h))
+        (fun hh => hlow u v (f.injective hh))
+    have bwd : ∀ u₁ v₁, E u₁ v₁ = true → ∃ u v, Fin.castAdd b u₁ = f (Fin.castAdd b u) ∧
+        Fin.natAdd a v₁ = f (Fin.natAdd a v) ∧ E' u v = true := by
+      intro u₁ v₁ h
+      have hrel : BipartiteCount.bipartiteRel a b E' (f.symm (Fin.castAdd b u₁))
+          (f.symm (Fin.natAdd a v₁)) := by
+        rw [← he, f.apply_symm_apply, f.apply_symm_apply]
+        exact (bipartiteRel_low_high E u₁ v₁).mpr h
+      obtain ⟨u, v, hu, hv, hE⟩ := exists_edge_of_bipartiteRel hrel
+        (fun hh => hlow u₁ v₁ (f.symm.injective hh))
+      exact ⟨u, v, by rw [hu, f.apply_symm_apply], by rw [hv, f.apply_symm_apply], hE⟩
+    obtain ⟨σ, hσ, hσ'⟩ := exists_perm_of_partial_match (Fin.castAdd b)
+      (Fin.castAdd_injective a b) f (fun u => ∃ v, E' u v = true) (fun u => ∃ v, E u v = true)
+      (fun u ⟨v, h⟩ => let ⟨u₁, v₁, h1, _, h3⟩ := fwd u v h; ⟨u₁, ⟨v₁, h3⟩, h1⟩)
+      (fun u₁ ⟨v₁, h⟩ => let ⟨u, v, h1, _, h3⟩ := bwd u₁ v₁ h; ⟨u, ⟨v, h3⟩, h1⟩)
+    obtain ⟨τ, hτ, hτ'⟩ := exists_perm_of_partial_match (Fin.natAdd a)
+      (Fin.natAdd_injective b a) f (fun v => ∃ u, E' u v = true) (fun v => ∃ u, E u v = true)
+      (fun v ⟨u, h⟩ => let ⟨u₁, v₁, _, h2, h3⟩ := fwd u v h; ⟨v₁, ⟨u₁, h3⟩, h2⟩)
+      (fun v₁ ⟨u₁, h⟩ => let ⟨u, v, _, h2, h3⟩ := bwd u₁ v₁ h; ⟨v, ⟨u, h3⟩, h2⟩)
+    refine ⟨σ, τ, fun u v => Bool.eq_iff_iff.mpr ?_⟩
+    by_cases hu : ∃ v, E' u v = true
+    · by_cases hv : ∃ u, E' u v = true
+      · rw [← bipartiteRel_low_high E', ← he, ← hσ u hu, ← hτ v hv, bipartiteRel_low_high]
+      · exact ⟨fun h => absurd ⟨u, h⟩ hv, fun h => absurd ⟨σ u, h⟩ (hτ' v hv)⟩
+    · exact ⟨fun h => absurd ⟨v, h⟩ hu, fun h => absurd ⟨τ v, h⟩ (hσ' u hu)⟩
+  · rintro ⟨σ, τ, h⟩
+    let f : Equiv.Perm (Fin (a + b)) :=
+      finSumFinEquiv.symm.trans ((Equiv.sumCongr σ τ).trans finSumFinEquiv)
+    have hfl : ∀ u, f (Fin.castAdd b u) = Fin.castAdd b (σ u) := fun u => by simp [f]
+    have hfr : ∀ v, f (Fin.natAdd a v) = Fin.natAdd a (τ v) := fun v => by simp [f]
+    refine ⟨(⟨f, ?_⟩ : @OrderIso _ _ (bipartitePartialOrder a b x).toLE
+      (bipartitePartialOrder a b y).toLE)⟩
+    intro i j
+    change BipartiteCount.bipartiteRel a b (BipartiteCount.finToBipartiteMatrix a b y) (f i) (f j) ↔
+      BipartiteCount.bipartiteRel a b (BipartiteCount.finToBipartiteMatrix a b x) i j
+    rw [hEx, hEy]
+    by_cases hij : i = j
+    · subst hij
+      exact ⟨fun _ => Or.inl rfl, fun _ => Or.inl rfl⟩
+    constructor
+    · intro hr
+      obtain ⟨u, v, hu, hv, hE⟩ := exists_edge_of_bipartiteRel hr (fun hh => hij (f.injective hh))
+      have hi : i = Fin.castAdd b (σ.symm u) := f.injective (by rw [hfl, σ.apply_symm_apply, hu])
+      have hj : j = Fin.natAdd a (τ.symm v) := f.injective (by rw [hfr, τ.apply_symm_apply, hv])
+      rw [hi, hj, bipartiteRel_low_high, h, σ.apply_symm_apply, τ.apply_symm_apply]
+      exact hE
+    · intro hr
+      obtain ⟨u, v, rfl, rfl, hE⟩ := exists_edge_of_bipartiteRel hr hij
+      rw [hfl, hfr, bipartiteRel_low_high, ← h]
+      exact hE
+
+theorem mem_unlabeledBipartiteCausets_iff (a b : ℕ) (c : UnlabeledCauset (a + b)) :
+    c ∈ unlabeledBipartiteCausets a b ↔
+      ∃ P : PartialOrder (Fin (a + b)), Quotient.mk (orderIsoSetoid (a + b)) P = c ∧
+        ∀ i j, P.lt i j → i.val < a ∧ a ≤ j.val := by
+  classical
+  have hmem : c ∈ unlabeledBipartiteCausets a b ↔ ∃ x,
+      Quotient.mk (orderIsoSetoid (a + b)) (bipartitePartialOrder a b x) = c :=
+    Finset.mem_image.trans
+      ⟨fun ⟨x, _, h⟩ => ⟨x, h⟩, fun ⟨x, h⟩ => ⟨x, Finset.mem_univ _, h⟩⟩
+  rw [hmem]
+  constructor
+  · rintro ⟨x, rfl⟩
+    refine ⟨_, rfl, fun i j hlt => ?_⟩
+    rcases hlt with ⟨h | ⟨hi, hj, _⟩, hn⟩
+    · exact absurd (Or.inl h.symm) hn
+    · exact ⟨hi, hj⟩
+  · rintro ⟨P, rfl, hP⟩
+    have hbij : Function.Bijective (BipartiteCount.finToBipartiteMatrix a b) :=
+      (Fintype.bijective_iff_injective_and_card _).mpr
+        ⟨fun _ _ h => BipartiteCount.finToBipartiteMatrix_injective a b h, by
+          simp [← pow_mul, Nat.mul_comm]⟩
+    obtain ⟨x, hx⟩ := hbij.2 fun u v => decide (P.le (Fin.castAdd b u) (Fin.natAdd a v))
+    refine ⟨x, congrArg _ (PartialOrder.ext fun i j => ?_)⟩
+    change BipartiteCount.bipartiteRel a b (BipartiteCount.finToBipartiteMatrix a b x) i j ↔
+      P.le i j
+    rw [hx]
+    by_cases hij : i = j
+    · subst hij
+      exact ⟨fun _ => P.le_refl i, fun _ => Or.inl rfl⟩
+    constructor
+    · intro hr
+      obtain ⟨u, v, rfl, rfl, hE⟩ := exists_edge_of_bipartiteRel hr hij
+      exact of_decide_eq_true hE
+    · intro hle
+      have hlt : P.lt i j :=
+        (P.lt_iff_le_not_ge i j).mpr ⟨hle, fun hge => hij (P.le_antisymm i j hle hge)⟩
+      obtain ⟨hi, hj⟩ := hP i j hlt
+      refine Or.inr ⟨hi, hj, decide_eq_true ?_⟩
+      have hj' : Fin.natAdd a (⟨j.val - a, by omega⟩ : Fin b) = j :=
+        Fin.ext (by simp only [Fin.val_natAdd]; omega)
+      rw [hj']
+      exact hle
+
+theorem unlabeled_bipartite_causet_card_mul_factorials_ge (a b : ℕ) :
+    2 ^ (a * b) ≤ (unlabeledBipartiteCausets a b).card * (a.factorial * b.factorial) := by
+  classical
+  have h := Finset.card_le_mul_card_image (β := UnlabeledCauset (a + b))
+    (f := fun idx => Quotient.mk (orderIsoSetoid (a + b)) (bipartitePartialOrder a b idx))
+    (Finset.univ : Finset (Fin (2 ^ (a * b)))) (a.factorial * b.factorial) ?_
+  · have hcard : (Finset.univ : Finset (Fin (2 ^ (a * b)))).card = 2 ^ (a * b) := by
+      rw [Finset.card_univ, Fintype.card_fin]
+    rw [Nat.mul_comm (unlabeledBipartiteCausets a b).card]
+    exact hcard.symm.trans_le h
+  · intro c hc
+    obtain ⟨y, _, rfl⟩ := Finset.mem_image.mp hc
+    let M := BipartiteCount.finToBipartiteMatrix a b
+    have hM : Function.Injective M := fun _ _ h =>
+      BipartiteCount.finToBipartiteMatrix_injective a b h
+    let G : Equiv.Perm (Fin a) × Equiv.Perm (Fin b) → Fin a → Fin b → Bool :=
+      fun p u v => M y (p.1 u) (p.2 v)
+    rw [← Finset.card_image_of_injective _ hM]
+    calc
+      _ ≤ (Finset.univ.image G).card := by
+        refine Finset.card_le_card fun N hN => ?_
+        obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hN
+        obtain ⟨σ, τ, h⟩ := (orderIsoRel_bipartitePartialOrder_iff a b x y).mp
+          (Quotient.exact (Finset.mem_filter.mp hx).2)
+        exact Finset.mem_image.mpr ⟨(σ, τ), Finset.mem_univ _, by
+          funext u v; exact (h u v).symm⟩
+      _ ≤ (Finset.univ : Finset (Equiv.Perm (Fin a) × Equiv.Perm (Fin b))).card :=
+        Finset.card_image_le
+      _ = a.factorial * b.factorial := by
+        rw [Finset.card_univ, Fintype.card_prod, Fintype.card_perm, Fintype.card_perm,
+          Fintype.card_fin, Fintype.card_fin]
+
+theorem unlabeled_bipartite_causet_card_ge_div_factorials (a b : ℕ) :
+    ((2 : ℝ) ^ (a * b)) / ((a.factorial : ℝ) * (b.factorial : ℝ)) ≤
+      ((unlabeledBipartiteCausets a b).card : ℝ) := by
+  rw [div_le_iff₀ (by positivity)]
+  exact_mod_cast unlabeled_bipartite_causet_card_mul_factorials_ge a b
+
+theorem unlabeled_bipartite_causet_card_mul_factorial_ge (a b : ℕ) :
+    2 ^ (a * b) ≤ (unlabeledBipartiteCausets a b).card * (a + b).factorial :=
+  (unlabeled_bipartite_causet_card_mul_factorials_ge a b).trans
+    (Nat.mul_le_mul_left _ (Nat.le_of_dvd (Nat.factorial_pos _)
+      (Nat.factorial_mul_factorial_dvd_factorial_add a b)))
+
+theorem unlabeled_bipartite_causet_card_lower_bound (a b : ℕ) :
+    ((2 : ℝ) ^ (a * b)) / ((a + b).factorial : ℝ) ≤
+      ((unlabeledBipartiteCausets a b).card : ℝ) := by
+  rw [div_le_iff₀ (by positivity)]
+  exact_mod_cast unlabeled_bipartite_causet_card_mul_factorial_ge a b
+
+theorem unlabeled_bipartite_causet_card_pos (a b : ℕ) :
+    0 < (unlabeledBipartiteCausets a b).card :=
+  Nat.pos_of_mul_pos_right
+    (lt_of_lt_of_le (by positivity) (unlabeled_bipartite_causet_card_mul_factorial_ge a b))
+
+theorem unlabeled_bipartite_causet_card_le_labeled (a b : ℕ) :
+    (unlabeledBipartiteCausets a b).card ≤ 2 ^ (a * b) := by
+  classical
+  exact Finset.card_image_le.trans (by rw [Finset.card_univ, Fintype.card_fin])
+
+theorem unlabeled_bipartite_causet_strictly_fewer_1_2 :
+    (unlabeledBipartiteCausets 1 2).card < 2 ^ (1 * 2) := by
+  classical
+  have hiso : OrderIsoRel (1 + 2) (bipartitePartialOrder 1 2 ⟨1, by decide⟩)
+      (bipartitePartialOrder 1 2 ⟨2, by decide⟩) :=
+    (orderIsoRel_bipartitePartialOrder_iff 1 2 _ _).mpr
+      ⟨Equiv.refl _, Equiv.swap 0 1, by decide⟩
+  refine lt_of_le_of_ne (unlabeled_bipartite_causet_card_le_labeled 1 2) fun hcard => ?_
+  have hinj := Finset.card_image_iff.mp
+    (hcard.trans (Finset.card_univ.trans (Fintype.card_fin (2 ^ (1 * 2)))).symm)
+  have h12 := hinj (Finset.mem_coe.mpr (Finset.mem_univ _))
+    (Finset.mem_coe.mpr (Finset.mem_univ _)) (Quotient.sound hiso)
+  exact absurd (congrArg Fin.val h12) (by decide)
+
+theorem unlabeled_bipartite_causet_card_zero_left (b : ℕ) :
+    (unlabeledBipartiteCausets 0 b).card = 1 := by
+  have h1 := unlabeled_bipartite_causet_card_le_labeled 0 b
+  have h2 := unlabeled_bipartite_causet_card_pos 0 b
+  rw [Nat.zero_mul, pow_zero] at h1
+  omega
+
+private theorem half_le_log_two : (1 : ℝ) / 2 ≤ Real.log 2 := by
+  have h := Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < (2 : ℝ)⁻¹)
+  rw [Real.log_inv] at h
+  linarith
+
+private theorem log_factorial_le_quad (n : ℕ) (hn : 1 ≤ n) :
+    Real.log (n.factorial : ℝ) ≤ ((n : ℝ) ^ 2) / 32 + 5 * (n : ℝ) := by
+  have hfac_pos : (0 : ℝ) < (n.factorial : ℝ) := Nat.cast_pos.mpr (Nat.factorial_pos n)
+  have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr hn
+  have hpow : (n.factorial : ℝ) ≤ (n : ℝ) ^ n := by
+    exact_mod_cast Nat.factorial_le_pow n
+  have hlog1 : Real.log (n.factorial : ℝ) ≤ (n : ℝ) * Real.log (n : ℝ) :=
+    (Real.log_le_log hfac_pos hpow).trans_eq (Real.log_pow (n : ℝ) n)
+  have hsplit : Real.log (n : ℝ) = Real.log ((n : ℝ) / 32) + Real.log 32 := by
+    rw [← Real.log_mul (by positivity) (by norm_num)]
+    congr 1
+    ring
+  have hstep : Real.log ((n : ℝ) / 32) ≤ (n : ℝ) / 32 - 1 :=
+    Real.log_le_sub_one_of_pos (by positivity)
+  have hlog2_le : Real.log 2 ≤ 1 := by
+    have h := Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)
+    linarith
+  have hlog32 : Real.log 32 ≤ 5 := by
+    have h32 : (32 : ℝ) = (2 : ℝ) ^ (5 : ℕ) := by norm_num
+    rw [h32, Real.log_pow]
+    push_cast
+    linarith
+  have hlogn : Real.log (n : ℝ) ≤ (n : ℝ) / 32 + 5 := by linarith
+  nlinarith
+
+theorem bekenstein_constrains_unlabeled_causet_size
+    (R E hbar c : ℝ) (hhbar : 0 < hbar) (hc : 0 < c) :
+    ∃ Nmax : ℕ, ∀ a b : ℕ, a ≤ b + 1 → b ≤ a + 1 →
+      ∀ _hentropy : Real.log ((unlabeledBipartiteCausets a b).card : ℝ) * (hbar * c) ≤
+        2 * Real.pi * R * E,
+      a + b ≤ Nmax := by
+  have hhc : (0 : ℝ) < hbar * c := mul_pos hhbar hc
+  let B : ℝ := (2 * Real.pi * R * E) / (hbar * c)
+  refine ⟨max 64 (Nat.ceil B + 1), ?_⟩
+  intro a b hab hba hbek
+  by_contra hgt
+  have hn_gt : max 64 (Nat.ceil B + 1) < a + b := Nat.lt_of_not_ge hgt
+  have hn64 : 64 ≤ a + b := le_trans (le_max_left _ _) (Nat.le_of_lt hn_gt)
+  have hlog_le_B : Real.log ((unlabeledBipartiteCausets a b).card : ℝ) ≤ B :=
+    (le_div_iff₀ hhc).mpr hbek
+  have hfac_pos : (0 : ℝ) < ((a + b).factorial : ℝ) :=
+    Nat.cast_pos.mpr (Nat.factorial_pos (a + b))
+  have hpow_pos : (0 : ℝ) < (2 : ℝ) ^ (a * b) := by positivity
+  have hlog_lb :
+      ((a * b : ℕ) : ℝ) * Real.log 2 - Real.log ((a + b).factorial : ℝ) ≤
+        Real.log ((unlabeledBipartiteCausets a b).card : ℝ) := by
+    have h1 := Real.log_le_log (div_pos hpow_pos hfac_pos)
+      (unlabeled_bipartite_causet_card_lower_bound a b)
+    rwa [Real.log_div (ne_of_gt hpow_pos) (ne_of_gt hfac_pos), Real.log_pow] at h1
+  have hfac_ub := log_factorial_le_quad (a + b) (by omega)
+  have hab_sq : (((a + b : ℕ) : ℝ) ^ 2 - 1) ≤ 4 * ((a * b : ℕ) : ℝ) := by
+    have h1 : (a : ℝ) ≤ (b : ℝ) + 1 := by exact_mod_cast hab
+    have h2 : (b : ℝ) ≤ (a : ℝ) + 1 := by exact_mod_cast hba
+    push_cast
+    nlinarith
+  have hlog2 := half_le_log_two
+  have hab_nn : (0 : ℝ) ≤ ((a * b : ℕ) : ℝ) := Nat.cast_nonneg _
+  have hprod_lb : (((a + b : ℕ) : ℝ) ^ 2 - 1) / 8 ≤ ((a * b : ℕ) : ℝ) * Real.log 2 := by
+    nlinarith
+  have hn_real64 : (64 : ℝ) ≤ ((a + b : ℕ) : ℝ) := by exact_mod_cast hn64
+  have hceil_lt : B + 1 < ((a + b : ℕ) : ℝ) := by
+    have hnat : Nat.ceil B + 1 < a + b := lt_of_le_of_lt (le_max_right _ _) hn_gt
+    have hnat_r : ((Nat.ceil B : ℕ) : ℝ) + 1 < ((a + b : ℕ) : ℝ) := by exact_mod_cast hnat
+    linarith [Nat.le_ceil B]
+  nlinarith
+
+assert_pure_kernel orderIsoRel_bipartitePartialOrder_iff
+assert_pure_kernel mem_unlabeledBipartiteCausets_iff
+assert_pure_kernel unlabeled_bipartite_causet_card_mul_factorials_ge
+assert_pure_kernel unlabeled_bipartite_causet_card_ge_div_factorials
+assert_pure_kernel unlabeled_bipartite_causet_card_mul_factorial_ge
+assert_pure_kernel unlabeled_bipartite_causet_card_lower_bound
+assert_pure_kernel unlabeled_bipartite_causet_card_pos
+assert_pure_kernel unlabeled_bipartite_causet_card_le_labeled
+assert_pure_kernel unlabeled_bipartite_causet_strictly_fewer_1_2
+assert_pure_kernel unlabeled_bipartite_causet_card_zero_left
+assert_pure_kernel bekenstein_constrains_unlabeled_causet_size
 
 end PhysProof.Pregeometry

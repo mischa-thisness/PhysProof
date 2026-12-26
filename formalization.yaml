@@ -173,7 +173,6 @@ status:
     - PhysProof.Pregeometry.KleitmanRothschildHolds.placeholder
     - PhysProof.Pregeometry.LawWithoutLawHolds.placeholder
     - PhysProof.Pregeometry.MalamentTheoremHolds.placeholder
-    - PhysProof.Pregeometry.MeraEntanglementAreaLawHolds.placeholder
     - PhysProof.Pregeometry.ReggeParallelsWilsonHolds.placeholder
     - PhysProof.Pregeometry.RideoutSorkinClassificationHolds.placeholder
     - PhysProof.Pregeometry.SpinNetworkFromTriangulationHolds.placeholder
@@ -196,7 +195,6 @@ status:
     - PhysProof.RiemannHypothesis.MontgomeryPairCorrelationHolds.placeholder
     - PhysProof.RiemannHypothesis.riemann_hypothesis_axiom
     - PhysProof.WheelerDeWitt.HartleHawkingNoBoundaryHolds.placeholder
-    - PhysProof.WheelerDeWitt.PageWoottersMechanismHolds.placeholder
     - PhysProof.WheelerDeWitt.WdwVsStoneHolds.placeholder
     - PhysProof.WickTwoPointCompatible.placeholder
     - PhysProof.borchers_wightman_hk_gap_transfer
@@ -561,7 +559,7 @@ fidelity:
   divergences: "Across all graded pillar headline declarations in PhysProof/Validation/HeadlineScopeLedger.lean (and sharded verification roots under PhysProof/Validation/Shards/), every headline is classified into one of the 9 canonical GUT-PCI unification pillars (operator-spectral, quantum-info, qft-gauge-geometry, many-body-condensed, classical-pde, gravity-holography, compute-info-silicon, number-theory-zeta, empirical-epistemic) with honest scope grades (whole, clauses, special_case, conditional_on, toy_model, refutes) and exact kernel axiom closures recorded in alignment.statements. Pure-kernel flagship mathematical landmarks are promoted in status.main_results and verified at compile time to depend only on propext, Classical.choice, and Quot.sound. status.axioms includes live project axioms and vendored axioms (0 across all vendored trees, 0 native_decide across the entire corpus); permanent-by-design research frontier sorrys are tracked explicitly in PhysProof/Validation/PermanentSorryRegistry.lean."
 review:
   status: agent-reviewed
-  notes: "Machine-checked on every build by 10 root linters (8 zero-error: vacuousDecl, sorryInDef, barePropField, impossibleInstance, synTaut, checkUnivs, universeBumpWitness, tierZeroHygiene; plus 2 pinned-baseline: unusedPhysicsHyp [4] and unusedPhysicsDataBinder [21]) plus #ratchet_partial_domain_junk (partialDomainJunk, 9th custom @[env_linter], 3,041 pinned) and #ratchet_simp_and_mathlib_instances, two-sided project and vendored axiom inventory gates, sorry-def and sorry-thm carrier confinement, PermanentSorryRegistry validation, Omnibus completeness, 0F5X premise-witness probes, and HeadlineScopeLedger negative controls. No human peer review claimed."
+  notes: "Machine-checked on every build by 10 root linters (8 zero-error: vacuousDecl, sorryInDef, barePropField, impossibleInstance, synTaut, checkUnivs, universeBumpWitness, tierZeroHygiene; plus 2 pinned-baseline: unusedPhysicsHyp [4] and unusedPhysicsDataBinder [21]) plus #ratchet_partial_domain_junk (partialDomainJunk, 9th custom @[env_linter], 3,080 pinned) and #ratchet_simp_and_mathlib_instances, two-sided project and vendored axiom inventory gates, sorry-def and sorry-thm carrier confinement, PermanentSorryRegistry validation, Omnibus completeness, 0F5X premise-witness probes, and HeadlineScopeLedger negative controls. No human peer review claimed."
 alignment:
   namespace: PhysProof
   statements:
@@ -1195,11 +1193,71 @@ alignment:
       module: PhysProof.Physics.Quantum.Contextuality.StabilizerPolytopeFarkas
       status: clauses
       note: "PP-0263; quantum-info; single-qutrit (d=3) pure-state iff discrete Hudson"
-    - source: "Tier-0 pure CIC_0 (0 axioms, 0 quots, 0 opaques) 1-qubit integer-scaled Farkas separation for truncated |T> (577/1000), |H> (707/1000), and |0> control."
+    - source: "Howard and Campbell (2017): robustness of magic, checked by the kernel with integers: sqrt(2) for |H>, sqrt(3) for Bloch vector (1,1,1)/sqrt(3) (their |F>), 11/5 for |CS>; older rational cuts."
       lean: PhysProof.Quantum.Contextuality.FarkasMagicCert.farkas_magic_cic0_certificate
       module: PhysProof.Physics.Quantum.Contextuality.FarkasMagicCert
       status: clauses
-      note: "PP-0264; quantum-info; pure CIC_0 1q rational Farkas on truncated |T>, |H> & |0>"
+      note: "PP-0264; quantum-info; axiom-free, integer data, weights a + b sqrt(d)"
+    - source: "From Shiraishi, Funo and Saito (2018), eq. (19): 2 TV^2 / A is at most the entropy production of a flux matrix w that carries p to q with total activity A."
+      lean: PhysProof.InformationThermodynamics.FiniteTransport.two_mul_wasserstein1_sq_div_activity_le_entropyProduction
+      module: PhysProof.Foundations.InformationThermodynamics.WassersteinLandauerBridge
+      status: clauses
+      note: "PP-0266; compute-info-silicon; one finite flux matrix, w_xy = 0 iff w_yx = 0, no dynamics"
+    - source: "Tomita's commutation theorem (Takesaki 1970): J M J is the commutant of M. The modular operator and J are given with their polar decomposition."
+      lean: PhysProof.Analysis.ModularTheory.FiniteGNSBridge.jConjugate_image_eq_commutant
+      module: PhysProof.Analysis.ModularTheory.FiniteGNSBridge
+      status: clauses
+      note: "PP-0267; operator-spectral; modular operator and conjugation given as data"
+    - source: "Bennett (1973): compute, copy, uncompute. 2 T + 1 permutations add the result of T steps of any map to the output, clear the scratch registers and keep the input."
+      lean: PhysProof.Foundations.BennettReversibility.runPermList_bennettSchedule
+      module: PhysProof.Foundations.BennettReversibility
+      status: clauses
+      note: "PP-0268; compute-info-silicon; register model, each step one permutation"
+    - source: "Crossed product (Takesaki 1973) of M by a unitary flow: if one s != 0 has a unitary u in M, fixed by the flow, with sigma_s = Ad u on M, then the crossed product is not a factor."
+      lean: PhysProof.Analysis.ModularTheory.ModularCrossedProduct.not_isFactor_crossedProduct_of_fixed_implementer
+      module: PhysProof.Analysis.ModularTheory.ModularCrossedProduct
+      status: whole
+      note: "PP-0270; operator-spectral"
+    - source: "Page and Wootters (1983); Moreva et al. (2014): a clock and a system in a joint state that the total Hamiltonian annihilates; seen from the clock, the system follows Schrodinger's equation."
+      lean: PhysProof.WheelerDeWitt.page_wootters_mechanism
+      module: PhysProof.Physics.Quantum.WheelerDeWitt
+      status: clauses
+      note: "PP-0271; gravity-holography; finite-dimensional clock and system, no interaction"
+    - source: "Swingle (2012), Vidal (2008, quant-ph/0610099): in a binary MERA with at least log2 l layers, the entropy of an interval of l sites is at most (4 log2 l + 5) log chi."
+      lean: PhysProof.Pregeometry.mera_circuit_log_area_law
+      module: PhysProof.Foundations.Pregeometry.TensorNetwork
+      status: clauses
+      note: "PP-0272; gravity-holography; finite binary MERA with at least log2 l layers"
+    - source: "Petz (1986, 1988): a channel keeps the relative entropy of two states exactly when the Petz map recovers the first state."
+      lean: PhysProof.QuantumInfo.PetzRecovery.petz_exact_recovery_iff
+      module: PhysProof.QuantumInfo.PetzRecovery
+      status: clauses
+      note: "PP-0273; quantum-info; finite dimension, states and images of full rank"
+    - source: "Junge, Renner, Sutter, Wilde and Winter (2018), Theorem 2.1: the lost relative entropy is at least the average of -2 log F over the rotated Petz maps, F the root fidelity, with one fixed weight."
+      lean: PhysProof.QuantumInfo.UniversalPetzRecovery.jrsww_log_average_recovery_bound
+      module: PhysProof.QuantumInfo.UniversalPetzLogBound
+      status: clauses
+      note: "PP-0274; quantum-info; finite dimension, states and images of full rank"
+    - source: "Fawzi and Renner (2015); Junge et al. (2018): a channel from B to BC, fixed by the BC marginal, rebuilds rho_ABC from rho_AB with -2 log F <= I(A:C|B), F the root fidelity."
+      lean: PhysProof.QuantumInfo.UniversalPetzRecovery.fawzi_renner_universal_local_recovery_bound
+      module: PhysProof.QuantumInfo.UniversalPetzRecovery
+      status: clauses
+      note: "PP-0275; quantum-info; finite dimension, three-part states of full rank"
+    - source: "The min-cut bound for tensor networks: the entropy of the physical legs on A is at most the log of the least bond product over all cuts that separate the legs on A from the other legs."
+      lean: PhysProof.Pregeometry.tensorNetwork_contraction_min_cut_bound
+      module: PhysProof.Foundations.Pregeometry.TensorNetwork
+      status: clauses
+      note: "PP-0276; gravity-holography; finite networks, upper bound"
+    - source: "Gross (2006): the discrete Hudson theorem. A pure state has a nonnegative Wigner function exactly when it is a stabilizer state, a common eigenvector of a line of Weyl operators."
+      lean: PhysProof.Quantum.Contextuality.GrossHudsonOddPrime.gross_discrete_hudson_odd_prime_weyl_iff
+      module: PhysProof.Physics.Quantum.Contextuality.OddPrimeStabilizerWeyl
+      status: clauses
+      note: "PP-0277; quantum-info; one qudit, every odd prime dimension, pure states"
+    - source: "Pashayan, Wallman and Bartlett (2015): (2/eps^2) M^2 log(2/delta) samples estimate sum q f to error eps with probability 1 - delta, for |f| <= 1 and M the sum of |q|."
+      lean: PhysProof.Quantum.Contextuality.StabilizerPolytope.pwb_quasiprobability_sample_complexity
+      module: PhysProof.Physics.Quantum.Contextuality.StabilizerPolytopeFarkas
+      status: clauses
+      note: "PP-0278; quantum-info; the sampling step, finite phase space"
     - source: "Elitzur (1975): local gauge invariance forbids spontaneous breaking of non-invariant local observables on finite lattices."
       lean: PhysProof.elitzur_theorem_statement
       module: PhysProof.Physics.GUT.SymmetryBreaking
@@ -1385,11 +1443,11 @@ alignment:
       module: PhysProof.Foundations.Pregeometry.CausalSet
       status: special_case
       note: "PP-0315; gravity-holography; 2D Minkowski causal + Alexandrov-volume bijection"
-    - source: "Bekenstein (1981): universal entropy-to-energy bound implies an explicit finite ceiling on causal-set cardinality inside radius R and energy E."
+    - source: "Bekenstein's inequality (1981) as a hypothesis on log 2^(a b), the log-number of labeled two-layer orders: for fixed R, E, hbar, c some Nmax bounds a + b when |a - b| <= 1."
       lean: PhysProof.Pregeometry.bekenstein_constrains_causet_size
       module: PhysProof.Foundations.Pregeometry.CausalSet
-      status: whole
-      note: "PP-0316; gravity-holography"
+      status: special_case
+      note: "PP-0316; gravity-holography; labeled two-layer orders, nearly equal layers"
     - source: "Myrheim (1978) / Meyer (1988) / Surya (2019): almost-sure strong law convergence of causal-set ordering fraction to 1/2 in a 2D Minkowski diamond."
       lean: PhysProof.MyrheimMeyerStrongLaw.ae_prefixFraction_tendsto
       module: PhysProof.Foundations.Pregeometry.MyrheimMeyerStrongLaw
@@ -1905,4 +1963,14 @@ alignment:
       module: PhysProof.Targets.MassGapFromLattice
       status: toy_model
       note: "PP-0349; qft-gauge-geometry; free scalar copied to every index; uses no lattice; axioms=PhysProof.compact_simple_classification"
+    - source: "In finite dimension: if a measurement on the environment finds pointer values i and j with error at most eps <= 1/2 each, then |rho_ij| <= sqrt(p_i p_j) * 2 sqrt(eps (1 - eps)). See Englert (1996)."
+      lean: PhysProof.QuantumDarwinism.EnvironmentRecordDecoherence.norm_reduced_le_of_record_error
+      module: PhysProof.Foundations.QuantumDarwinism.EnvironmentRecordDecoherence
+      status: clauses
+      note: "PP-0350; quantum-info; finite system and environment"
+    - source: "At least 2^(a b) / (a! b!) causal sets have a two-layer order on a + b elements, counted up to order isomorphism; unrelated elements are allowed."
+      lean: PhysProof.Pregeometry.unlabeled_bipartite_causet_card_mul_factorials_ge
+      module: PhysProof.Foundations.Pregeometry.CausalSet
+      status: whole
+      note: "PP-0351; gravity-holography"
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), and vendored openai/math OAIMath unification cones (8,185 files across 41 cones, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."

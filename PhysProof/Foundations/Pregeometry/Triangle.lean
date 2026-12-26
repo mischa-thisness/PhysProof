@@ -16,12 +16,12 @@ structure Triangle where
   lqc_bounce_side : Measurement
 
 def canonicalTriangle : Triangle where
-  causal_set_side := bd_2d_chain_action
+  causal_set_side := bd_2d_single_element_action
   spin_network_side := lqg_min_nonzero_spin_label
   lqc_bounce_side := lqc_area_gap_over_planck_squared
 
 theorem canonicalTriangle_causal_set :
-    canonicalTriangle.causal_set_side = bd_2d_chain_action := rfl
+    canonicalTriangle.causal_set_side = bd_2d_single_element_action := rfl
 
 theorem canonicalTriangle_spin_network :
     canonicalTriangle.spin_network_side = lqg_min_nonzero_spin_label := rfl
@@ -29,9 +29,9 @@ theorem canonicalTriangle_spin_network :
 theorem canonicalTriangle_lqc_bounce :
     canonicalTriangle.lqc_bounce_side = lqc_area_gap_over_planck_squared := rfl
 
-theorem causal_set_value_eq_six :
-    (canonicalTriangle.causal_set_side.value : ℝ) = 6 := by
-  simp [canonicalTriangle, bd_2d_chain_action]
+theorem causal_set_value_eq_one :
+    (canonicalTriangle.causal_set_side.value : ℝ) = 1 := by
+  simp [canonicalTriangle, bd_2d_single_element_action]
 
 theorem spin_network_value_eq_one :
     (canonicalTriangle.spin_network_side.value : ℝ) = 1 := by
@@ -46,7 +46,7 @@ theorem triangle_minimum_quantum :
     (canonicalTriangle.spin_network_side.value : ℝ) ≥ 1 ∧
     (canonicalTriangle.lqc_bounce_side.value : ℝ) ≥ 1 := by
   refine ⟨?_, ?_, ?_⟩
-  · simp only [canonicalTriangle, bd_2d_chain_action]; norm_num
+  · simp only [canonicalTriangle, bd_2d_single_element_action]; norm_num
   · simp only [canonicalTriangle, lqg_min_nonzero_spin_label]; norm_num
   · simp only [canonicalTriangle, lqc_area_gap_over_planck_squared]; norm_num
 
@@ -55,7 +55,7 @@ theorem triangle_all_positive :
     (0 : ℝ) < (canonicalTriangle.spin_network_side.value : ℝ) ∧
     (0 : ℝ) < (canonicalTriangle.lqc_bounce_side.value : ℝ) := by
   refine ⟨?_, ?_, ?_⟩
-  · simp only [canonicalTriangle, bd_2d_chain_action]; norm_num
+  · simp only [canonicalTriangle, bd_2d_single_element_action]; norm_num
   · simp only [canonicalTriangle, lqg_min_nonzero_spin_label]; norm_num
   · simp only [canonicalTriangle, lqc_area_gap_over_planck_squared]; norm_num
 
@@ -72,7 +72,7 @@ structure Tetrahedron extends Triangle where
   operational_calibration_side : Measurement
 
 def canonicalTetrahedron : Tetrahedron where
-  causal_set_side := bd_2d_chain_action
+  causal_set_side := bd_2d_single_element_action
   spin_network_side := lqg_min_nonzero_spin_label
   lqc_bounce_side := lqc_area_gap_over_planck_squared
   operational_calibration_side := lqg_barbero_immirzi_parameter
@@ -102,7 +102,7 @@ theorem tetrahedron_all_positive :
     (0 : ℝ) <
       (canonicalTetrahedron.operational_calibration_side.value : ℝ) := by
   refine ⟨?_, ?_, ?_, ?_⟩
-  · simp only [canonicalTetrahedron, bd_2d_chain_action]; norm_num
+  · simp only [canonicalTetrahedron, bd_2d_single_element_action]; norm_num
   · simp only [canonicalTetrahedron, lqg_min_nonzero_spin_label]; norm_num
   · simp only [canonicalTetrahedron, lqc_area_gap_over_planck_squared]
     norm_num
