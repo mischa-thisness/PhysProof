@@ -620,6 +620,13 @@ structure BoundaryMatch {G : Type*} [Group G] (F₁ F₂ : LabelledSpinFoam G) w
     F₂.boundary.bdryRep F₂.faceDim F₂.faceRep .source (eE e) g
         (Fin.cast (map_dim e).symm i) (Fin.cast (map_dim e).symm j) =
       F₁.boundary.bdryRep F₁.faceDim F₁.faceRep .target e g i j
+  map_intertwiner : ∀ v
+    (a : OutIndex (F₂.boundary.bdrySrc .source) (F₂.boundary.bdryDim F₂.faceDim .source) (eV v))
+    (b : InIndex (F₂.boundary.bdryTgt .source) (F₂.boundary.bdryDim F₂.faceDim .source) (eV v)),
+    F₂.bdryTensor .source (eV v) a b =
+      F₁.bdryTensor .target v
+        (fun e => Fin.cast (map_dim e.val) (a ⟨eE e.val, (map_src e.val).trans (congrArg eV e.property)⟩))
+        (fun e => Fin.cast (map_dim e.val) (b ⟨eE e.val, (map_tgt e.val).trans (congrArg eV e.property)⟩))
 
 def BoundaryMatch.ofIso {G : Type*} [Group G] {F₁ F₂ : LabelledSpinFoam G}
     (φ : SpinNetworkIso F₁.targetBoundary F₂.sourceBoundary) : BoundaryMatch F₁ F₂ where
@@ -629,6 +636,22 @@ def BoundaryMatch.ofIso {G : Type*} [Group G] {F₁ F₂ : LabelledSpinFoam G}
   map_tgt := φ.map_tgt
   map_dim := φ.map_dim
   map_rep := φ.map_rep
+  map_intertwiner := φ.map_intertwiner
+
+def BoundaryMatch.toIso {G : Type*} [Group G] {F₁ F₂ : LabelledSpinFoam G}
+    (φ : BoundaryMatch F₁ F₂) : SpinNetworkIso F₁.targetBoundary F₂.sourceBoundary where
+  eV := φ.eV
+  eE := φ.eE
+  map_src := φ.map_src
+  map_tgt := φ.map_tgt
+  map_dim := φ.map_dim
+  map_rep := φ.map_rep
+  map_intertwiner := φ.map_intertwiner
+
+theorem BoundaryMatch.eval_eq {G : Type*} [Group G] {F₁ F₂ : LabelledSpinFoam G}
+    (φ : BoundaryMatch F₁ F₂) (h : F₂.sourceBoundary.Edge → G) :
+    F₂.sourceBoundary.eval h = F₁.targetBoundary.eval (fun e => h (φ.eE e)) :=
+  φ.toIso.eval_eq h
 
 namespace Gluing
 
@@ -1275,12 +1298,12 @@ private def rightInIdxEquiv (e₂ : {e : F₂.complex.Edge // ¬F₂.boundary.is
     · rfl
   right_inv _ := rfl
 
-private noncomputable def seamSide1 (e₁ : F₁.boundary.BdryEdge .target) :
+noncomputable def seamSide1 (e₁ : F₁.boundary.BdryEdge .target) :
     (glueComplex φ).FaceSide :=
   ⟨Sum.inl (F₁.boundary.uniqueFaceSide e₁.val (F₁.boundary.sideEdge_isFree e₁.property)).fst,
     (F₁.boundary.uniqueFaceSide e₁.val (F₁.boundary.sideEdge_isFree e₁.property)).snd⟩
 
-private noncomputable def seamSide2 (e₁ : F₁.boundary.BdryEdge .target) :
+noncomputable def seamSide2 (e₁ : F₁.boundary.BdryEdge .target) :
     (glueComplex φ).FaceSide :=
   ⟨Sum.inr (F₂.boundary.uniqueFaceSide (φ.eE e₁).val (F₂.boundary.sideEdge_isFree (φ.eE e₁).property)).fst,
     (F₂.boundary.uniqueFaceSide (φ.eE e₁).val (F₂.boundary.sideEdge_isFree (φ.eE e₁).property)).snd⟩
@@ -2775,14 +2798,18 @@ end PhysProof.Pregeometry.SpinfoamBoundary
 
 assert_pure_kernel PhysProof.Pregeometry.SpinfoamBoundary.cylinderSpinFoam_source_eval
 assert_pure_kernel PhysProof.Pregeometry.SpinfoamBoundary.cylinderSpinFoam_target_eval
+assert_pure_kernel PhysProof.Pregeometry.SpinfoamBoundary.BoundaryMatch.eval_eq
 assert_pure_kernel PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.glue_source_eval
 assert_pure_kernel PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.glue_target_eval
+assert_pure_kernel PhysProof.Pregeometry.SpinfoamBoundary.StateSumBridge.cylinder_toUnitFoam_amplitude
 assert_pure_kernel PhysProof.Pregeometry.SpinfoamBoundary.StateSumBridge.cylinder_toUnitFoam_amplitude_eq_ite
 assert_pure_kernel PhysProof.Pregeometry.SpinfoamBoundary.StateSumBridge.seamContinuousAmplitude_eq_foam_glue
 assert_pure_kernel PhysProof.Pregeometry.SpinfoamBoundary.StateSumBridge.seamContinuousAmplitude_comp
 assert_no_sorry PhysProof.Pregeometry.SpinfoamBoundary.cylinderSpinFoam_source_eval
 assert_no_sorry PhysProof.Pregeometry.SpinfoamBoundary.cylinderSpinFoam_target_eval
+assert_no_sorry PhysProof.Pregeometry.SpinfoamBoundary.BoundaryMatch.eval_eq
 assert_no_sorry PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.glue_source_eval
 assert_no_sorry PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.glue_target_eval
+assert_no_sorry PhysProof.Pregeometry.SpinfoamBoundary.StateSumBridge.cylinder_toUnitFoam_amplitude
 assert_no_sorry PhysProof.Pregeometry.SpinfoamBoundary.StateSumBridge.cylinder_toUnitFoam_amplitude_eq_ite
 assert_no_sorry PhysProof.Pregeometry.SpinfoamBoundary.StateSumBridge.seamContinuousAmplitude_comp

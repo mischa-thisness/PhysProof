@@ -420,6 +420,112 @@ theorem SpinNetworkIso.eval_eq {G : Type*} [Group G] {Ψ₁ Ψ₂ : SpinNetworkD
       exact (fin_val_congr b (φ.eE.symm_apply_apply e.1)).symm
   rw [hrep, hint]
 
+private lemma spinNet_intertwiner_cast {G : Type*} [Group G] (Ψ : SpinNetworkData G)
+    {v₁ v₂ : Ψ.Vertex} (hv : v₁ = v₂)
+    (a₁ : OutIndex Ψ.src Ψ.dim v₁) (b₁ : InIndex Ψ.tgt Ψ.dim v₁)
+    (a₂ : OutIndex Ψ.src Ψ.dim v₂) (b₂ : InIndex Ψ.tgt Ψ.dim v₂)
+    (ha : ∀ e : {e : Ψ.Edge // Ψ.src e = v₁}, (a₁ e).val = (a₂ ⟨e.val, e.property.trans hv⟩).val)
+    (hb : ∀ e : {e : Ψ.Edge // Ψ.tgt e = v₁}, (b₁ e).val = (b₂ ⟨e.val, e.property.trans hv⟩).val) :
+    Ψ.intertwiner v₁ a₁ b₁ = Ψ.intertwiner v₂ a₂ b₂ := by
+  subst hv
+  congr 1
+  · funext e
+    exact Fin.ext (ha e)
+  · funext e
+    exact Fin.ext (hb e)
+
+def SpinNetworkIso.symm {G : Type*} [Group G] {Ψ₁ Ψ₂ : SpinNetworkData G}
+    (φ : SpinNetworkIso Ψ₁ Ψ₂) : SpinNetworkIso Ψ₂ Ψ₁ where
+  eV := φ.eV.symm
+  eE := φ.eE.symm
+  map_src e := by
+    have h := φ.map_src (φ.eE.symm e)
+    rw [φ.eE.apply_symm_apply] at h
+    rw [h, φ.eV.symm_apply_apply]
+  map_tgt e := by
+    have h := φ.map_tgt (φ.eE.symm e)
+    rw [φ.eE.apply_symm_apply] at h
+    rw [h, φ.eV.symm_apply_apply]
+  map_dim e :=
+    (φ.map_dim (φ.eE.symm e)).symm.trans (congrArg Ψ₂.dim (φ.eE.apply_symm_apply e))
+  map_rep e g i j := by
+    have he : φ.eE (φ.eE.symm e) = e := φ.eE.apply_symm_apply e
+    have hr := φ.map_rep (φ.eE.symm e) g
+      (Fin.cast ((φ.map_dim (φ.eE.symm e)).symm.trans (congrArg Ψ₂.dim he)).symm i)
+      (Fin.cast ((φ.map_dim (φ.eE.symm e)).symm.trans (congrArg Ψ₂.dim he)).symm j)
+    have hc := rep_cast_apply Ψ₂.dim Ψ₂.rep he g
+      (Fin.cast (φ.map_dim (φ.eE.symm e)).symm
+        (Fin.cast ((φ.map_dim (φ.eE.symm e)).symm.trans (congrArg Ψ₂.dim he)).symm i))
+      (Fin.cast (φ.map_dim (φ.eE.symm e)).symm
+        (Fin.cast ((φ.map_dim (φ.eE.symm e)).symm.trans (congrArg Ψ₂.dim he)).symm j))
+    have hci : Fin.cast (congrArg Ψ₂.dim he)
+        (Fin.cast (φ.map_dim (φ.eE.symm e)).symm
+          (Fin.cast ((φ.map_dim (φ.eE.symm e)).symm.trans (congrArg Ψ₂.dim he)).symm i)) = i :=
+      Fin.ext rfl
+    have hcj : Fin.cast (congrArg Ψ₂.dim he)
+        (Fin.cast (φ.map_dim (φ.eE.symm e)).symm
+          (Fin.cast ((φ.map_dim (φ.eE.symm e)).symm.trans (congrArg Ψ₂.dim he)).symm j)) = j :=
+      Fin.ext rfl
+    rw [hci, hcj] at hc
+    exact hr.symm.trans hc.symm
+  map_intertwiner v a b := by
+    have hv : φ.eV (φ.eV.symm v) = v := φ.eV.apply_symm_apply v
+    let a₂ : OutIndex Ψ₂.src Ψ₂.dim (φ.eV (φ.eV.symm v)) := fun e =>
+      Fin.cast ((φ.map_dim (φ.eE.symm e.val)).symm.trans (congrArg Ψ₂.dim (φ.eE.apply_symm_apply e.val)))
+        (a ⟨φ.eE.symm e.val, by
+          have h := φ.map_src (φ.eE.symm e.val)
+          rw [φ.eE.apply_symm_apply] at h
+          apply φ.eV.injective
+          rw [← h, e.property]⟩)
+    let b₂ : InIndex Ψ₂.tgt Ψ₂.dim (φ.eV (φ.eV.symm v)) := fun e =>
+      Fin.cast ((φ.map_dim (φ.eE.symm e.val)).symm.trans (congrArg Ψ₂.dim (φ.eE.apply_symm_apply e.val)))
+        (b ⟨φ.eE.symm e.val, by
+          have h := φ.map_tgt (φ.eE.symm e.val)
+          rw [φ.eE.apply_symm_apply] at h
+          apply φ.eV.injective
+          rw [← h, e.property]⟩)
+    have h1 := φ.map_intertwiner (φ.eV.symm v) a₂ b₂
+    have h2 : Ψ₁.intertwiner (φ.eV.symm v) a b =
+        Ψ₁.intertwiner (φ.eV.symm v)
+          (fun e => Fin.cast (φ.map_dim e.1)
+            (a₂ ⟨φ.eE e.1, (φ.map_src e.1).trans (congrArg φ.eV e.2)⟩))
+          (fun e => Fin.cast (φ.map_dim e.1)
+            (b₂ ⟨φ.eE e.1, (φ.map_tgt e.1).trans (congrArg φ.eV e.2)⟩)) := by
+      congr 1
+      · funext e
+        apply Fin.ext
+        dsimp only [a₂, Fin.val_cast]
+        exact (fin_val_congr a (Subtype.ext (φ.eE.symm_apply_apply e.val))).symm
+      · funext e
+        apply Fin.ext
+        dsimp only [b₂, Fin.val_cast]
+        exact (fin_val_congr b (Subtype.ext (φ.eE.symm_apply_apply e.val))).symm
+    refine h2.trans (h1.symm.trans (spinNet_intertwiner_cast Ψ₂ hv a₂ b₂ _ _ ?_ ?_))
+    · intro e
+      rfl
+    · intro e
+      rfl
+
+def SpinNetworkIso.trans {G : Type*} [Group G] {Ψ₁ Ψ₂ Ψ₃ : SpinNetworkData G}
+    (φ₁ : SpinNetworkIso Ψ₁ Ψ₂) (φ₂ : SpinNetworkIso Ψ₂ Ψ₃) : SpinNetworkIso Ψ₁ Ψ₃ where
+  eV := φ₁.eV.trans φ₂.eV
+  eE := φ₁.eE.trans φ₂.eE
+  map_src e := (φ₂.map_src (φ₁.eE e)).trans (congrArg φ₂.eV (φ₁.map_src e))
+  map_tgt e := (φ₂.map_tgt (φ₁.eE e)).trans (congrArg φ₂.eV (φ₁.map_tgt e))
+  map_dim e := (φ₂.map_dim (φ₁.eE e)).trans (φ₁.map_dim e)
+  map_rep e g i j := by
+    have h2 := φ₂.map_rep (φ₁.eE e) g (Fin.cast (φ₁.map_dim e).symm i) (Fin.cast (φ₁.map_dim e).symm j)
+    have h1 := φ₁.map_rep e g i j
+    have hci : Fin.cast (φ₂.map_dim (φ₁.eE e)).symm (Fin.cast (φ₁.map_dim e).symm i) =
+        Fin.cast ((φ₂.map_dim (φ₁.eE e)).trans (φ₁.map_dim e)).symm i := Fin.ext rfl
+    have hcj : Fin.cast (φ₂.map_dim (φ₁.eE e)).symm (Fin.cast (φ₁.map_dim e).symm j) =
+        Fin.cast ((φ₂.map_dim (φ₁.eE e)).trans (φ₁.map_dim e)).symm j := Fin.ext rfl
+    rw [hci, hcj] at h2
+    exact h2.trans h1
+  map_intertwiner v a b := by
+    refine (φ₂.map_intertwiner (φ₁.eV v) a b).trans ((φ₁.map_intertwiner v _ _).trans ?_)
+    congr 1
+
 inductive Orient : Type
   | incoming
   | outgoing
@@ -1697,11 +1803,24 @@ end LabelledSpinFoam
 
 end PhysProof.Pregeometry.SpinfoamBoundary
 
+assert_pure_kernel PhysProof.Pregeometry.SpinfoamBoundary.SpinNetworkData.eval_gaugeTransform
+assert_pure_kernel PhysProof.Pregeometry.SpinfoamBoundary.SpinNetworkData.dual_eval
+assert_pure_kernel PhysProof.Pregeometry.SpinfoamBoundary.SpinNetworkData.tensor_eval
+assert_pure_kernel PhysProof.Pregeometry.SpinfoamBoundary.SpinNetworkIso.eval_eq
+assert_pure_kernel PhysProof.Pregeometry.SpinfoamBoundary.CollaredBoundary.freeEdge_faceIncidenceCount_eq_one
+assert_pure_kernel PhysProof.Pregeometry.SpinfoamBoundary.CollaredBoundary.boundary_factor_eq
+assert_pure_kernel PhysProof.Pregeometry.SpinfoamBoundary.CollaredBoundary.inducedBdryTensor_isIntertwiner_iff
 assert_pure_kernel PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.bdryTensor_isIntertwiner
 assert_pure_kernel PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.boundarySpinNetwork_gaugeTransform
+assert_pure_kernel PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.bdryRep_unitary
 assert_pure_kernel PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.fullOrientedBoundary_eval
-assert_pure_kernel PhysProof.Pregeometry.SpinfoamBoundary.CollaredBoundary.inducedBdryTensor_isIntertwiner_iff
-assert_pure_kernel PhysProof.Pregeometry.SpinfoamBoundary.CollaredBoundary.freeEdge_faceIncidenceCount_eq_one
+assert_no_sorry PhysProof.Pregeometry.SpinfoamBoundary.SpinNetworkData.eval_gaugeTransform
+assert_no_sorry PhysProof.Pregeometry.SpinfoamBoundary.SpinNetworkData.dual_eval
+assert_no_sorry PhysProof.Pregeometry.SpinfoamBoundary.SpinNetworkData.tensor_eval
+assert_no_sorry PhysProof.Pregeometry.SpinfoamBoundary.SpinNetworkIso.eval_eq
+assert_no_sorry PhysProof.Pregeometry.SpinfoamBoundary.CollaredBoundary.boundary_factor_eq
+assert_no_sorry PhysProof.Pregeometry.SpinfoamBoundary.CollaredBoundary.inducedBdryTensor_isIntertwiner_iff
 assert_no_sorry PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.bdryTensor_isIntertwiner
 assert_no_sorry PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.boundarySpinNetwork_gaugeTransform
+assert_no_sorry PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.bdryRep_unitary
 assert_no_sorry PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.fullOrientedBoundary_eval

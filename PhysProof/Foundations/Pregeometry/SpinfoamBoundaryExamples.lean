@@ -55,65 +55,12 @@ theorem loopCylinderFoam_unit_amplitude {G : Type*} [Group G] {n : ℕ}
   refine (StateSumBridge.cylinder_toUnitFoam_amplitude_eq_ite (loopSpinNetwork σ) L a b).trans ?_
   exact if_congr ⟨fun hf => congrFun hf (), fun h => funext fun () => h⟩ rfl rfl
 
-private lemma spinNet_rep_congr {G : Type*} [Group G] (Ψ : SpinNetworkData G)
-    {e₁ e₂ : Ψ.Edge} (he : e₁ = e₂) (g : G) (i j : Fin (Ψ.dim e₁)) :
-    Ψ.rep e₂ g (Fin.cast (congrArg Ψ.dim he) i) (Fin.cast (congrArg Ψ.dim he) j) =
-      Ψ.rep e₁ g i j := by
-  subst he
-  rfl
-
-private def matchOfIsos {G : Type*} [Group G] {Ψ : SpinNetworkData G}
+private noncomputable def matchOfIsos {G : Type*} [Group G] {Ψ : SpinNetworkData G}
     {F₁ F₂ : LabelledSpinFoam G}
     (φ₁ : SpinNetworkIso Ψ F₁.targetBoundary)
     (φ₂ : SpinNetworkIso Ψ F₂.sourceBoundary) :
-    BoundaryMatch F₁ F₂ where
-  eV := φ₁.eV.symm.trans φ₂.eV
-  eE := φ₁.eE.symm.trans φ₂.eE
-  map_src e := by
-    let e' : Ψ.Edge := φ₁.eE.symm e
-    have he : φ₁.eE e' = e := φ₁.eE.apply_symm_apply e
-    have h1 : φ₁.eV.symm (F₁.targetBoundary.src e) = Ψ.src e' :=
-      (congrArg φ₁.eV.symm (congrArg F₁.targetBoundary.src he.symm)).trans
-        ((congrArg φ₁.eV.symm (φ₁.map_src e')).trans (φ₁.eV.symm_apply_apply _))
-    exact (φ₂.map_src e').trans (congrArg φ₂.eV h1.symm)
-  map_tgt e := by
-    let e' : Ψ.Edge := φ₁.eE.symm e
-    have he : φ₁.eE e' = e := φ₁.eE.apply_symm_apply e
-    have h1 : φ₁.eV.symm (F₁.targetBoundary.tgt e) = Ψ.tgt e' :=
-      (congrArg φ₁.eV.symm (congrArg F₁.targetBoundary.tgt he.symm)).trans
-        ((congrArg φ₁.eV.symm (φ₁.map_tgt e')).trans (φ₁.eV.symm_apply_apply _))
-    exact (φ₂.map_tgt e').trans (congrArg φ₂.eV h1.symm)
-  map_dim e := by
-    let e' : Ψ.Edge := φ₁.eE.symm e
-    have he : φ₁.eE e' = e := φ₁.eE.apply_symm_apply e
-    have h1 : F₁.targetBoundary.dim e = Ψ.dim e' :=
-      (congrArg F₁.targetBoundary.dim he.symm).trans (φ₁.map_dim e')
-    exact (φ₂.map_dim e').trans h1.symm
-  map_rep e g i j := by
-    have he1 : φ₁.eE (φ₁.eE.symm e) = e := φ₁.eE.apply_symm_apply e
-    have hdim1 : F₁.targetBoundary.dim e = Ψ.dim (φ₁.eE.symm e) :=
-      (congrArg F₁.targetBoundary.dim he1.symm).trans (φ₁.map_dim (φ₁.eE.symm e))
-    let i₀ : Fin (Ψ.dim (φ₁.eE.symm e)) := Fin.cast hdim1 i
-    let j₀ : Fin (Ψ.dim (φ₁.eE.symm e)) := Fin.cast hdim1 j
-    have hr1 := φ₁.map_rep (φ₁.eE.symm e) g i₀ j₀
-    have hr2 := φ₂.map_rep (φ₁.eE.symm e) g i₀ j₀
-    have hc1 := spinNet_rep_congr F₁.targetBoundary he1 g
-      (Fin.cast (φ₁.map_dim (φ₁.eE.symm e)).symm i₀)
-      (Fin.cast (φ₁.map_dim (φ₁.eE.symm e)).symm j₀)
-    have hci : Fin.cast (congrArg F₁.targetBoundary.dim he1)
-        (Fin.cast (φ₁.map_dim (φ₁.eE.symm e)).symm i₀) = i := Fin.ext rfl
-    have hcj : Fin.cast (congrArg F₁.targetBoundary.dim he1)
-        (Fin.cast (φ₁.map_dim (φ₁.eE.symm e)).symm j₀) = j := Fin.ext rfl
-    rw [hci, hcj] at hc1
-    have h1eq : F₁.targetBoundary.rep e g i j = Ψ.rep (φ₁.eE.symm e) g i₀ j₀ :=
-      hc1.trans hr1
-    have hc2 : Fin.cast (φ₂.map_dim (φ₁.eE.symm e)).symm i₀ =
-        Fin.cast (((φ₂.map_dim (φ₁.eE.symm e)).trans hdim1.symm)).symm i := Fin.ext rfl
-    have hc3 : Fin.cast (φ₂.map_dim (φ₁.eE.symm e)).symm j₀ =
-        Fin.cast (((φ₂.map_dim (φ₁.eE.symm e)).trans hdim1.symm)).symm j := Fin.ext rfl
-    change F₂.sourceBoundary.rep (φ₂.eE (φ₁.eE.symm e)) g _ _ = F₁.targetBoundary.rep e g i j
-    exact (congrArg₂ (F₂.sourceBoundary.rep (φ₂.eE (φ₁.eE.symm e)) g) hc2.symm hc3.symm).trans
-      (hr2.trans h1eq.symm)
+    BoundaryMatch F₁ F₂ :=
+  BoundaryMatch.ofIso (φ₁.symm.trans φ₂)
 
 private noncomputable def cylSelfMatch {G : Type*} [Group G] (Ψ : SpinNetworkData G) :
     BoundaryMatch (cylinderSpinFoam Ψ) (cylinderSpinFoam Ψ) :=
@@ -673,12 +620,78 @@ theorem thetaSpinNetwork_eval_one :
   rw [Fin.sum_univ_three, pauli_trace_mul, pauli_trace_mul, pauli_trace_mul]
   norm_num
 
+def thetaDiagHolonomy : Fin 3 → SU2
+  | ⟨0, _⟩ => su2DiagI
+  | ⟨1, _⟩ => su2DiagI
+  | ⟨2, _⟩ => 1
+
+theorem thetaSpinNetwork_eval_diag :
+    thetaSpinNetwork.eval thetaDiagHolonomy = 1 := by
+  unfold SpinNetworkData.eval spinNetworkFunction
+  have hsum :
+      (∑ a : ∀ e : Fin 3, Fin (thetaDim e), ∑ b : ∀ e : Fin 3, Fin (thetaDim e),
+        (∏ e : Fin 3, thetaRep e (thetaDiagHolonomy e) (a e) (b e)) *
+          (∏ v : Bool, thetaTensor v (fun e => a e.val) (fun e => b e.val))) =
+      ∑ p : Fin 2 × Fin 2 × Fin 3, ∑ q : Fin 2 × Fin 2 × Fin 3,
+        (su2DiagI.val p.1 q.1 * su2DiagI.val p.2.1 q.2.1 *
+          (if p.2.2 = q.2.2 then (1 : ℂ) else 0)) *
+          (((1 / 2 : ℂ) * pauli q.2.2 q.1 p.2.1) * pauli p.2.2 q.2.1 p.1) := by
+    refine Fintype.sum_equiv thetaIdxEquiv _ _ fun a => ?_
+    refine Fintype.sum_equiv thetaIdxEquiv _ _ fun b => ?_
+    rw [Fin.prod_univ_three, Fintype.prod_bool]
+    simp only [thetaDiagHolonomy, map_one, Matrix.one_apply, thetaIdxEquiv, Equiv.coe_fn_mk, thetaTensor]
+    rfl
+  have hdiag : ∀ p : Fin 2 × Fin 2 × Fin 3,
+      (∑ q : Fin 2 × Fin 2 × Fin 3,
+        (su2DiagI.val p.1 q.1 * su2DiagI.val p.2.1 q.2.1 *
+          (if p.2.2 = q.2.2 then (1 : ℂ) else 0)) *
+          (((1 / 2 : ℂ) * pauli q.2.2 q.1 p.2.1) * pauli p.2.2 q.2.1 p.1)) =
+      (su2DiagI.val p.1 p.1 * su2DiagI.val p.2.1 p.2.1) *
+        (((1 / 2 : ℂ) * pauli p.2.2 p.1 p.2.1) * pauli p.2.2 p.2.1 p.1) := by
+    intro p
+    rw [Finset.sum_eq_single p]
+    · simp
+    · intro q _ hne
+      by_cases h1 : p.1 = q.1
+      · by_cases h2 : p.2.1 = q.2.1
+        · have h3 : p.2.2 ≠ q.2.2 := fun h3 => hne (Prod.ext h1 (Prod.ext h2 h3)).symm
+          simp [h3]
+        · rcases p with ⟨p1, p2, p3⟩
+          rcases q with ⟨q1, q2, q3⟩
+          fin_cases p2 <;> fin_cases q2 <;>
+            first | exact absurd rfl h2 | simp [su2DiagI]
+      · rcases p with ⟨p1, p2, p3⟩
+        rcases q with ⟨q1, q2, q3⟩
+        fin_cases p1 <;> fin_cases q1 <;>
+          first | exact absurd rfl h1 | simp [su2DiagI]
+    · intro hm
+      exact absurd (Finset.mem_univ p) hm
+  refine hsum.trans ?_
+  simp_rw [hdiag]
+  rw [Fintype.sum_prod_type]
+  simp_rw [Fintype.sum_prod_type]
+  simp [Fin.sum_univ_two, Fin.sum_univ_three, su2DiagI, pauli]
+  ring_nf
+  simp only [Complex.I_sq]
+  ring
+
 noncomputable def thetaCylinderFoam : LabelledSpinFoam SU2 :=
   cylinderSpinFoam thetaSpinNetwork
 
 theorem thetaCylinderFoam_source_eval_one :
     thetaCylinderFoam.sourceBoundary.eval (fun _ => 1) = 3 :=
   (cylinderSpinFoam_source_eval thetaSpinNetwork _).trans thetaSpinNetwork_eval_one
+
+theorem thetaCylinderFoam_source_eval_diag_gaugeTransform
+    (g : thetaCylinderFoam.sourceBoundary.Vertex → SU2)
+    (h : thetaCylinderFoam.sourceBoundary.Edge → SU2)
+    (hh : ∀ e : Fin 3, h ⟨Sum.inl (Sum.inl e), trivial⟩ = thetaDiagHolonomy e) :
+    thetaCylinderFoam.sourceBoundary.eval
+        (gaugeTransform thetaCylinderFoam.sourceBoundary.src
+          thetaCylinderFoam.sourceBoundary.tgt g h) = 1 :=
+  (thetaCylinderFoam.sourceBoundary.eval_gaugeTransform g h).trans
+    ((cylinderSpinFoam_source_eval thetaSpinNetwork h).trans
+      ((congrArg thetaSpinNetwork.eval (funext hh)).trans thetaSpinNetwork_eval_diag))
 
 theorem thetaCylinderFoam_target_eval_one :
     thetaCylinderFoam.targetBoundary.eval (fun _ => 1) = 3 :=
@@ -1661,6 +1674,44 @@ theorem thetaMixedGluedFoam_target_eval_one :
     thetaMixedGluedFoam.targetBoundary.eval (fun _ => 1) = 3 :=
   (LabelledSpinFoam.glue_target_eval _ _ _).trans thetaCylinderFoam_target_eval_one
 
+theorem thetaMixedGluedFoam_seam0_same_orient :
+    let e₀ : thetaFlippedFaceFoam.boundary.BdryEdge .target := ⟨Sum.inl (Sum.inr 0), trivial⟩
+    thetaMixedGluedFoam.complex.sideOrient (Gluing.seamSide1 thetaFlippedToCylinderMatch e₀) = .incoming ∧
+      thetaMixedGluedFoam.complex.sideOrient (Gluing.seamSide2 thetaFlippedToCylinderMatch e₀) = .incoming := by
+  constructor
+  · change thetaFlippedComplex.sideOrient
+      (thetaFlippedBoundary.uniqueFaceSide (Sum.inl (Sum.inr 0)) (Or.inr trivial)) = .incoming
+    rw [flip_uniqueFaceSide_target 0]
+    rfl
+  · change (cylinderComplex Bool (Fin 3) thetaSrc thetaTgt).sideOrient
+      ((cylinderBoundary Bool (Fin 3) thetaSrc thetaTgt).uniqueFaceSide
+        (Sum.inl (Sum.inl 0)) (Or.inl trivial)) = .incoming
+    have hs : (cylinderBoundary Bool (Fin 3) thetaSrc thetaTgt).uniqueFaceSide
+        (Sum.inl (Sum.inl 0)) (Or.inl trivial) = ⟨(0 : Fin 3), (0 : Fin 4)⟩ :=
+      ((cylinderBoundary Bool (Fin 3) thetaSrc thetaTgt).uniqueFaceSide_eq
+        (e := Sum.inl (Sum.inl 0)) (Or.inl trivial) (s := ⟨(0 : Fin 3), (0 : Fin 4)⟩) rfl).symm
+    rw [hs]
+    rfl
+
+theorem thetaMixedGluedFoam_seam1_opp_orient :
+    let e₁ : thetaFlippedFaceFoam.boundary.BdryEdge .target := ⟨Sum.inl (Sum.inr 1), trivial⟩
+    thetaMixedGluedFoam.complex.sideOrient (Gluing.seamSide1 thetaFlippedToCylinderMatch e₁) = .outgoing ∧
+      thetaMixedGluedFoam.complex.sideOrient (Gluing.seamSide2 thetaFlippedToCylinderMatch e₁) = .incoming := by
+  constructor
+  · change thetaFlippedComplex.sideOrient
+      (thetaFlippedBoundary.uniqueFaceSide (Sum.inl (Sum.inr 1)) (Or.inr trivial)) = .outgoing
+    rw [flip_uniqueFaceSide_target 1]
+    rfl
+  · change (cylinderComplex Bool (Fin 3) thetaSrc thetaTgt).sideOrient
+      ((cylinderBoundary Bool (Fin 3) thetaSrc thetaTgt).uniqueFaceSide
+        (Sum.inl (Sum.inl 1)) (Or.inl trivial)) = .incoming
+    have hs : (cylinderBoundary Bool (Fin 3) thetaSrc thetaTgt).uniqueFaceSide
+        (Sum.inl (Sum.inl 1)) (Or.inl trivial) = ⟨(1 : Fin 3), (0 : Fin 4)⟩ :=
+      ((cylinderBoundary Bool (Fin 3) thetaSrc thetaTgt).uniqueFaceSide_eq
+        (e := Sum.inl (Sum.inl 1)) (Or.inl trivial) (s := ⟨(1 : Fin 3), (0 : Fin 4)⟩) rfl).symm
+    rw [hs]
+    rfl
+
 noncomputable def badThetaBdryTensor : ∀ v : Bool, VertexTensor thetaSrc thetaTgt thetaDim v
   | false => fun a b =>
       if (a ⟨0, rfl⟩).val = 0 ∧ (b ⟨1, rfl⟩).val = 0 ∧ (a ⟨2, rfl⟩).val = 2 then 1 else 0
@@ -2011,6 +2062,7 @@ theorem badTheta_breaks_gaugeInvariance :
       _ = 0 := h2
   exact Complex.I_ne_zero hI
 
+assert_pure_kernel loopSpinNetwork_eval
 assert_pure_kernel loopCylinderFoam_source_eval
 assert_pure_kernel loopCylinderFoam_target_eval
 assert_pure_kernel loopCylinderFoam_unit_amplitude
@@ -2020,7 +2072,9 @@ assert_pure_kernel su2_nonabelian
 assert_pure_kernel su2FundRep_unitary
 assert_pure_kernel su2AdjRep_unitary
 assert_pure_kernel thetaSpinNetwork_eval_one
+assert_pure_kernel thetaSpinNetwork_eval_diag
 assert_pure_kernel thetaCylinderFoam_source_eval_one
+assert_pure_kernel thetaCylinderFoam_source_eval_diag_gaugeTransform
 assert_pure_kernel thetaCylinderFoam_target_eval_one
 assert_pure_kernel thetaCylinderFoam_full_eval_one
 assert_pure_kernel thetaGluedFoam_face_count
@@ -2032,15 +2086,22 @@ assert_pure_kernel thetaFlippedFaceFoam_source_eval_one
 assert_pure_kernel thetaFlippedFaceFoam_target_eval_one
 assert_pure_kernel thetaMixedGluedFoam_source_eval_one
 assert_pure_kernel thetaMixedGluedFoam_target_eval_one
+assert_pure_kernel thetaMixedGluedFoam_seam0_same_orient
+assert_pure_kernel thetaMixedGluedFoam_seam1_opp_orient
 assert_pure_kernel badThetaBdryTensor_not_isIntertwiner
 assert_pure_kernel badThetaEdgeTensor_not_isEdgeIntertwiner
 assert_pure_kernel badThetaEdgeTensor_inducedBdry_not_isIntertwiner
+assert_pure_kernel badTheta_eval_holonomy
+assert_pure_kernel badTheta_eval_gaugeTransform
 assert_pure_kernel badTheta_breaks_gaugeInvariance
 assert_no_sorry loopCylinderFoam_source_eval
 assert_no_sorry thetaSpinNetwork_eval_one
+assert_no_sorry thetaSpinNetwork_eval_diag
+assert_no_sorry thetaCylinderFoam_source_eval_diag_gaugeTransform
 assert_no_sorry thetaCylinderFoam_full_eval_one
 assert_no_sorry thetaFlippedFaceFoam_source_eval_one
 assert_no_sorry thetaMixedGluedFoam_source_eval_one
+assert_no_sorry thetaMixedGluedFoam_seam0_same_orient
 assert_no_sorry badThetaBdryTensor_not_isIntertwiner
 assert_no_sorry badThetaEdgeTensor_not_isEdgeIntertwiner
 assert_no_sorry badThetaEdgeTensor_inducedBdry_not_isIntertwiner
