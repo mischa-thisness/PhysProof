@@ -25,7 +25,7 @@ A major validation for formalizing physics is **what breaks when you force every
 
 ## Corpus Atlas & Flagship Landmarks
 
-At current `HEAD`, PhysProof spans **1,907 project `.lean` modules** (`926,106` project LOC, `71,790` audited root declarations + `60,357` auto-generated, `50,875` theorems & lemmas, `257` `module`-mode files) plus **9,812 vendored pure Apache-2.0 modules** (`41` in `vendor/elliptic-pde/` + `869` in `vendor/openai-pi-exponent/` + `8,185` in `vendor/openai-math/` covering all `41/41` `openai/math` unification cones, `0` vendored axioms, `0` vendored `sorry`s) = **11,719 Lean 4 modules** (`3.05M+` total LOC):
+At current `HEAD`, PhysProof spans **1,907 project `.lean` modules** (`917,026` project LOC, `71,790` audited root declarations + `60,357` auto-generated, `50,336` theorems & lemmas, `257` `module`-mode files) plus **9,812 vendored pure Apache-2.0 modules** (`41` in `vendor/elliptic-pde/` + `869` in `vendor/openai-pi-exponent/` + `8,185` in `vendor/openai-math/` covering all `41/41` `openai/math` unification cones, `0` vendored axioms, `0` vendored `sorry`s) = **11,719 Lean 4 modules** (`3.05M+` total LOC):
 
 *The full library spans over 3.05 million lines of machine-checked code across 11,719 files—including 9,812 bundled Apache-2.0 PDE, Diophantine-geometry, and mathematical-physics files ("vendored modules") pinned directly in the repo with zero `sorry`s and zero custom axioms so nothing breaks upstream. Below are the flagship results proved strictly from Lean's three standard textbook axioms of logic, with zero custom assumptions and zero unproved placeholders.*
 
