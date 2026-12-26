@@ -504,10 +504,7 @@ assert_pure_kernel
   PhysProof.ConstructorTheory.ProcessTheory.isPossibleTask_unboundedReversible_bitReset
 
 /--
-info: PhysProof.Constructive.thermodynamic_limit_exists_unconditional: unused _hd
-PhysProof.Constructive.thermodynamic_limit_preserves_OS_unconditional: unused _hd
-PhysProof.Constructive.thermodynamic_limit_preserves_gap_unconditional: unused _hd
-PhysProof.Constructive.yang_mills_continuum_limit_unconditional: unused _G
+info: PhysProof.Constructive.yang_mills_continuum_limit_unconditional: unused _G
 PhysProof.HolographicEntropy.bousso_covariant_entropy_bound_unconditional: unused a
 PhysProof.HolographicEntropy.entanglement_is_geometry_unconditional: closed by `aesop`
 PhysProof.OS_reconstruction_unconditional: unused _os
@@ -517,7 +514,7 @@ PhysProof.horizontalLift_exists_unconditional: unused hp₀
 PhysProof.hydrogen_hamiltonian_selfadjoint_unconditional: unused _e_sq, _he
 PhysProof.latticeGapSurvivesContinuumLimit_unconditional: unused _G
 PhysProof.neural_extends_bf_gap_detection_unconditional: unused _hn, _hR
-13 of 80 _unconditional theorems flagged
+10 of 77 _unconditional theorems flagged
 -/
 #guard_msgs (whitespace := lax) in
 #probe_unconditional
