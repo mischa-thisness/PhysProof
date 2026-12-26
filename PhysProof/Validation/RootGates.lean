@@ -269,7 +269,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene in PhysProof
 
 /--
-error: -- Found 4 errors in 70820 declarations (plus 59439 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 4 errors in 71790 declarations (plus 60357 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -290,7 +290,7 @@ This linter can be disabled with `@[nolint unusedPhysicsHyp]`. -/
 #lint only unusedPhysicsHyp in PhysProof
 
 /--
-error: -- Found 21 errors in 70820 declarations (plus 59439 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 21 errors in 71790 declarations (plus 60357 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsDataBinder` linter reports:
 UNUSED EXPLICIT DATA/TYPE BINDERS FOUND. Bind physical objects genuinely into the specification or remove the vacuous parameter.
@@ -396,7 +396,7 @@ assert_partial_domain_junk : ∀ (K : Type) [Field K] (u v : K), v ≠ 0 → u /
 assert_partial_domain_junk : ∀ (G : Type) [Group G] (u v : G), u / v = u * v⁻¹
 
 /--
-info: partialDomainJunk: total=3043 noTP=2556 Nat.sub=233 div=1670 inv=366 Real.sqrt=175 Real.log=755
+info: partialDomainJunk: total=3080 noTP=2593 Nat.sub=233 div=1682 inv=372 Real.sqrt=187 Real.log=768
 -/
 #guard_msgs (whitespace := lax) in
 #ratchet_partial_domain_junk "pins/partial_domain_junk.txt"
@@ -1461,14 +1461,41 @@ assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.gross_disc
 assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.gross_discrete_hudson_qutrit_iff
 assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.gross_discrete_hudson_qutrit_negativity_iff
 assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.gross_discrete_hudson_qutrit_pure_density_iff
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.cic0_stab2_vertices_exact_bridge
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.cic0_cs_target_exact_bridge
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.cic0_exact_quad_bloch_bridge
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.finite_hoeffding_two_sided
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.pwb_quasiprobability_sample_complexity
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.pwb_gross_wigner_sample_complexity
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.wignerNegativity_depol_le
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.signed_mixture_sample_complexity
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.pwb_overhead_exact_benchmarks
+assert_pure_kernel PhysProof.Quantum.Contextuality.GrossHudsonOddPrime.grossWignerP_isQuasiprob
+assert_pure_kernel PhysProof.Quantum.Contextuality.GrossHudsonOddPrime.gross_discrete_hudson_odd_prime_iff
+assert_pure_kernel PhysProof.Quantum.Contextuality.GrossHudsonOddPrime.gross_discrete_hudson_odd_prime_pure_density_iff
+assert_pure_kernel PhysProof.Quantum.Contextuality.GrossHudsonOddPrime.odd_prime_hudson_recovers_qutrit
+assert_pure_kernel PhysProof.Quantum.Contextuality.GrossHudsonOddPrime.weylP_mul
+assert_pure_kernel PhysProof.Quantum.Contextuality.GrossHudsonOddPrime.weylP_commute_iff
+assert_pure_kernel PhysProof.Quantum.Contextuality.GrossHudsonOddPrime.maximal_isotropic_iff_finrank_eq_one
+assert_pure_kernel PhysProof.Quantum.Contextuality.GrossHudsonOddPrime.isWeylStabilizerState_iff_isOddPrimeStabilizerState
+assert_pure_kernel PhysProof.Quantum.Contextuality.GrossHudsonOddPrime.gross_discrete_hudson_odd_prime_weyl_iff
 assert_zero_axioms PhysProof.Quantum.Contextuality.FarkasMagicCert.farkas_convex_hull_impossibility_cic0
 assert_zero_axioms PhysProof.Quantum.Contextuality.FarkasMagicCert.farkas_magic_cic0_certificate
+assert_zero_axioms PhysProof.Quantum.Contextuality.FarkasMagicCert.signed_affine_dual_rom_cic0
+assert_zero_axioms PhysProof.Quantum.Contextuality.FarkasMagicCert.twoQubit_cs_exact_rom_11_5_cic0
+assert_zero_axioms PhysProof.Quantum.Contextuality.FarkasMagicCert.quad_dual_rom_cic0
+assert_zero_axioms PhysProof.Quantum.Contextuality.FarkasMagicCert.ketHExact_unit_norm_cic0
+assert_zero_axioms PhysProof.Quantum.Contextuality.FarkasMagicCert.ketTExact_unit_norm_cic0
+assert_zero_axioms PhysProof.Quantum.Contextuality.FarkasMagicCert.ketHExact_rom_exact_sqrt2_cic0
+assert_zero_axioms PhysProof.Quantum.Contextuality.FarkasMagicCert.ketTExact_rom_exact_sqrt3_cic0
 assert_zero_axioms PhysProof.Quantum.Contextuality.PeresMerminCert.peres_mermin_cic0_certificate
 assert_zero_axioms PhysProof.Pregeometry.ThreeQutritCodeCert.three_qutrit_cic0_certificate
 assert_zero_axioms PhysProof.ProofEconomy.GoodhartCert.goodhart_divergence_cic0_certificate
 
 assert_axiom_retired "PhysProof.Constructive.transferMatrix_spectral_square_root_exists"
 assert_axiom_retired "PhysProof.FmsMechanismHolds.placeholder"
+assert_axiom_retired "PhysProof.WheelerDeWitt.PageWoottersMechanismHolds.placeholder"
+assert_axiom_retired "PhysProof.Pregeometry.MeraEntanglementAreaLawHolds.placeholder"
 assert_axiom_retired "PhysProof.BekensteinVerificationBoundHolds.placeholder"
 assert_axiom_retired "PhysProof.gribov_no_global_gauge_axiom"
 assert_pure_kernel PhysProof.Constructive.transferMatrix_positive_unconditional
@@ -1483,6 +1510,17 @@ assert_pure_kernel PhysProof.WilsonDurhuusFrohlichAreaLaw.wilsonW_N_one_violates
 assert_pure_kernel PhysProof.WilsonDurhuusFrohlichAreaLaw.wilsonW_area_law_nonvacuous_witness
 assert_pure_kernel PhysProof.FmsMechanismHolds
 assert_pure_kernel PhysProof.FmsMechanismHolds.placeholder
+assert_pure_kernel PhysProof.WheelerDeWitt.PageWoottersMechanismHolds.placeholder
+assert_pure_kernel PhysProof.WheelerDeWitt.page_wootters_mechanism
+assert_pure_kernel PhysProof.WheelerDeWitt.page_wootters_positive_witness
+assert_pure_kernel PhysProof.WheelerDeWitt.page_wootters_parametric_witness
+assert_pure_kernel PhysProof.WheelerDeWitt.page_wootters_negative_controls
+assert_pure_kernel PhysProof.Pregeometry.MeraEntanglementAreaLawHolds.placeholder
+assert_pure_kernel PhysProof.Pregeometry.mera_entanglement_area_law
+assert_pure_kernel PhysProof.Pregeometry.tensorNetwork_contraction_area_law
+assert_pure_kernel PhysProof.Pregeometry.mera_circuit_layer_area_law
+assert_pure_kernel PhysProof.Pregeometry.mera_circuit_log_area_law
+assert_pure_kernel PhysProof.Pregeometry.tensorNetwork_contraction_saturated_witness
 assert_pure_kernel PhysProof.fms_mechanism_statement
 assert_pure_kernel PhysProof.fms_countercontrols_nonvacuous
 assert_pure_kernel PhysProof.BekensteinVerificationBoundHolds
@@ -1497,9 +1535,18 @@ assert_pure_kernel PhysProof.legacy_connectionForm_subsingleton
 assert_pure_kernel PhysProof.smoothSU2Connection3_nontrivial
 assert_pure_kernel PhysProof.gribov_connectedness_is_necessary
 assert_pure_kernel PhysProof.gribov_c0_upper_bound_is_necessary
+assert_pure_kernel PhysProof.Pregeometry.tensorNetwork_contraction_min_cut_bound
+assert_pure_kernel PhysProof.Pregeometry.mera_circuit_log_area_law_depth_necessary
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.wignerNegativity_qutritDepolarize_le
+assert_pure_kernel PhysProof.InformationThermodynamics.FiniteTransport.two_mul_wasserstein1_sq_div_activity_le_entropyProduction
+assert_pure_kernel PhysProof.Analysis.ModularTheory.FiniteGNSBridge.jConjugate_image_eq_commutant
+assert_pure_kernel PhysProof.Analysis.ModularTheory.ModularCrossedProduct.not_isFactor_crossedProduct_of_fixed_implementer
+assert_pure_kernel PhysProof.Foundations.BennettReversibility.runPermList_bennettSchedule
+assert_pure_kernel PhysProof.QuantumDarwinism.EnvironmentRecordDecoherence.norm_reduced_le_of_record_error
+assert_pure_kernel PhysProof.Pregeometry.unlabeled_bipartite_causet_card_mul_factorials_ge
 
 /--
-info: 232 headlines probed: 0 refutable, 0 bumped-universe, 143/143 project premise heads witnessed
+info: 243 headlines probed: 0 refutable, 0 bumped-universe, 153/153 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises
