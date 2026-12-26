@@ -81,13 +81,11 @@ theorem geometric_cauchy_bound (m C : ℝ) (hm : 0 < m) (hC : 0 < C)
               show (↑L : ℝ) * (-m) = ↑L • (-m) from (nsmul_eq_mul L (-m)).symm,
               Real.exp_nsmul]
 
-theorem schwinger_cauchy (d : ℕ) (family : FiniteVolumeSchwingerFamily d)
-    (m C : ℝ) (hm : 0 < m) (hC : 0 < C)
-    (hdecay : ∀ (L : ℕ) (n : ℕ) (f : EuclideanSpace ℝ (Fin (4 * n)) → ℝ),
-        0 < L →
+private theorem cauchySeq_schwingerAtVolume (d : ℕ) (family : FiniteVolumeSchwingerFamily d)
+    (m C : ℝ) (hm : 0 < m) (hC : 0 < C) (n : ℕ) (f : EuclideanSpace ℝ (Fin (4 * n)) → ℝ)
+    (hdecay : ∀ (L : ℕ), 0 < L →
         |family.schwingerAtVolume L n f - family.schwingerAtVolume (L + 1) n f| ≤
-          C * Real.exp (-m * ↑L))
-    (n : ℕ) (f : EuclideanSpace ℝ (Fin (4 * n)) → ℝ) :
+          C * Real.exp (-m * ↑L)) :
     CauchySeq (fun L => family.schwingerAtVolume (L + 1) n f) := by
   rw [Metric.cauchySeq_iff']
   intro ε hε
@@ -105,7 +103,7 @@ theorem schwinger_cauchy (d : ℕ) (family : FiniteVolumeSchwingerFamily d)
     rw [show (k + 1 + 1 : ℕ) = (k + 1) + 1 from rfl]
     calc |family.schwingerAtVolume (k + 1) n f -
           family.schwingerAtVolume ((k + 1) + 1) n f|
-        ≤ C * Real.exp (-m * ↑(k + 1)) := hdecay (k + 1) n f (Nat.succ_pos k)
+        ≤ C * Real.exp (-m * ↑(k + 1)) := hdecay (k + 1) (Nat.succ_pos k)
       _ ≤ C * Real.exp (-m * ↑k) := by
           apply mul_le_mul_of_nonneg_left _ hC.le
           apply Real.exp_le_exp_of_le
@@ -138,6 +136,16 @@ theorem schwinger_cauchy (d : ℕ) (family : FiniteVolumeSchwingerFamily d)
           _ = C / (1 - Real.exp (-m)) / Real.exp (m * ↑N) := by
                 simp only [div_eq_mul_inv]
           _ < ε := h2
+
+theorem schwinger_cauchy (d : ℕ) (family : FiniteVolumeSchwingerFamily d)
+    (m C : ℝ) (hm : 0 < m) (hC : 0 < C)
+    (hdecay : ∀ (L : ℕ) (n : ℕ) (f : EuclideanSpace ℝ (Fin (4 * n)) → ℝ),
+        0 < L →
+        |family.schwingerAtVolume L n f - family.schwingerAtVolume (L + 1) n f| ≤
+          C * Real.exp (-m * ↑L))
+    (n : ℕ) (f : EuclideanSpace ℝ (Fin (4 * n)) → ℝ) :
+    CauchySeq (fun L => family.schwingerAtVolume (L + 1) n f) :=
+  cauchySeq_schwingerAtVolume d family m C hm hC n f fun L => hdecay L n f
 
 noncomputable def schwinger_limit (d : ℕ) (family : FiniteVolumeSchwingerFamily d)
     (m C : ℝ) (hm : 0 < m) (hC : 0 < C)
@@ -741,14 +749,14 @@ private theorem combinePoints_of_vec (p : EuclideanSpace ℝ (Fin (4 * 2))) :
   · rfl
   · exact congrArg (WithLp.equiv 2 (Fin (4 * 2) → ℝ) p) (Fin.ext (by dsimp only; omega))
 
-private theorem schwinger_pointwise_limit_os
-    (d : ℕ) (family : FiniteVolumeSchwingerFamily d)
-    (Δ₀ : ℝ) (hΔ₀ : 0 < Δ₀)
+theorem thermodynamic_limit_exists (d : ℕ)
+    (family : FiniteVolumeSchwingerFamily d)
     (hdecay : ∃ (m : ℝ), 0 < m ∧
       ∀ (n : ℕ) (f : EuclideanSpace ℝ (Fin (4 * n)) → ℝ),
         ∃ (C : ℝ), 0 < C ∧ ∀ (L : ℕ), 0 < L →
           |family.schwingerAtVolume L n f - family.schwingerAtVolume (L + 1) n f| ≤
             C * Real.exp (-m * ↑L))
+    (Δ₀ : ℝ) (hΔ₀ : 0 < Δ₀)
     (huniform : ∃ (Cinf : ℝ), 0 < Cinf ∧ ∀ (L : ℕ), 0 < L →
       ∃ (os_L : OSTheory),
         os_L.hasMassGapWithConstant Δ₀ Cinf ∧
@@ -793,55 +801,7 @@ private theorem schwinger_pointwise_limit_os
         (nhds (S_inf n f)) := by
     intro n f
     obtain ⟨C, hC, hdec_nf⟩ := hdec_pt n f
-    have hcauchy : CauchySeq (fun L => family.schwingerAtVolume (L + 1) n f) := by
-      rw [Metric.cauchySeq_iff']
-      intro ε hε
-      have hexp_lt : Real.exp (-m) < 1 := by
-        rw [Real.exp_lt_one_iff]; linarith
-      have hdenom_pos : 0 < 1 - Real.exp (-m) := by linarith [hexp_lt]
-      obtain ⟨N, hN⟩ := exists_nat_gt (Real.log (C / (1 - Real.exp (-m)) / ε) / m)
-      use N
-      intro L' hL'
-      rw [Real.dist_eq]
-      have hdiff : ∀ k, |family.schwingerAtVolume (k + 1) n f -
-          family.schwingerAtVolume (k + 1 + 1) n f| ≤ C * Real.exp (-m * ↑k) := by
-        intro k
-        rw [show (k + 1 + 1 : ℕ) = (k + 1) + 1 from rfl]
-        calc |family.schwingerAtVolume (k + 1) n f -
-              family.schwingerAtVolume ((k + 1) + 1) n f|
-            ≤ C * Real.exp (-m * ↑(k + 1)) := hdec_nf (k + 1) (Nat.succ_pos k)
-          _ ≤ C * Real.exp (-m * ↑k) := by
-              apply mul_le_mul_of_nonneg_left _ hC.le
-              apply Real.exp_le_exp_of_le
-              have : (↑(k + 1) : ℝ) = ↑k + 1 := by push_cast; ring
-              nlinarith
-      have hgcb := geometric_cauchy_bound m C hm hC
-        (fun k => family.schwingerAtVolume (k + 1) n f) hdiff N L' hL'
-      calc |family.schwingerAtVolume (L' + 1) n f -
-            family.schwingerAtVolume (N + 1) n f|
-          = |family.schwingerAtVolume (N + 1) n f -
-            family.schwingerAtVolume (L' + 1) n f| := abs_sub_comm _ _
-        _ ≤ C / (1 - Real.exp (-m)) * Real.exp (-m * ↑N) := hgcb
-        _ < ε := by
-            have hK : 0 < C / (1 - Real.exp (-m)) := div_pos hC hdenom_pos
-            have hKε : 0 < C / (1 - Real.exp (-m)) / ε := div_pos hK hε
-            have hmN : Real.log (C / (1 - Real.exp (-m)) / ε) < m * ↑N := by
-              have hN' : Real.log (C / (1 - Real.exp (-m)) / ε) / m < (↑N : ℝ) := by
-                exact_mod_cast hN
-              rw [mul_comm]; exact (div_lt_iff₀ hm).mp hN'
-            have hexp_bound : C / (1 - Real.exp (-m)) / ε < Real.exp (m * ↑N) :=
-              (Real.log_lt_iff_lt_exp hKε).mp hmN
-            have hexpN_pos : (0 : ℝ) < Real.exp (m * ↑N) := Real.exp_pos _
-            have h1 : C / (1 - Real.exp (-m)) < Real.exp (m * ↑N) * ε :=
-              (div_lt_iff₀ hε).mp hexp_bound
-            have h2 : C / (1 - Real.exp (-m)) / Real.exp (m * ↑N) < ε :=
-              (div_lt_iff₀ hexpN_pos).mpr (by linarith)
-            calc C / (1 - Real.exp (-m)) * Real.exp (-m * ↑N)
-                = C / (1 - Real.exp (-m)) * (Real.exp (m * ↑N))⁻¹ := by
-                    congr 1; rw [show -m * (↑N : ℝ) = -(m * ↑N) by ring]; exact Real.exp_neg _
-              _ = C / (1 - Real.exp (-m)) / Real.exp (m * ↑N) := by
-                    simp only [div_eq_mul_inv]
-              _ < ε := h2
+    have hcauchy := cauchySeq_schwingerAtVolume d family m C hm hC n f hdec_nf
     have hshift := hcauchy.tendsto_limUnder
     have hunshift : Filter.Tendsto (fun L => family.schwingerAtVolume L n f) Filter.atTop
         (nhds (Filter.limUnder Filter.atTop (fun L => family.schwingerAtVolume (L + 1) n f))) :=
@@ -938,51 +898,6 @@ private theorem schwinger_pointwise_limit_os
         exact MeasureTheory.integral_nonneg fun p => by positivity
     exact le_of_tendsto hLHS hbound
 
-theorem thermodynamic_limit_exists (d : ℕ)
-    (family : FiniteVolumeSchwingerFamily d)
-    (hdecay : ∃ (m : ℝ), 0 < m ∧
-      ∀ (n : ℕ) (f : EuclideanSpace ℝ (Fin (4 * n)) → ℝ),
-        ∃ (C : ℝ), 0 < C ∧ ∀ (L : ℕ), 0 < L →
-          |family.schwingerAtVolume L n f - family.schwingerAtVolume (L + 1) n f| ≤
-            C * Real.exp (-m * ↑L))
-    (Δ₀ : ℝ) (hΔ₀ : 0 < Δ₀)
-    (huniform : ∃ (Cinf : ℝ), 0 < Cinf ∧ ∀ (L : ℕ), 0 < L →
-      ∃ (os_L : OSTheory),
-        os_L.hasMassGapWithConstant Δ₀ Cinf ∧
-        ∀ (n : ℕ) (f : EuclideanSpace ℝ (Fin (4 * n)) → ℝ),
-          os_L.schwingerFn n f = family.schwingerAtVolume L n f) :
-    0 < Δ₀ ∧ ∃ (Cinf : ℝ), 0 < Cinf ∧
-      ∃ (S_inf : (n : ℕ) → SchwingerFunction n),
-        (∀ (n : ℕ) (f : EuclideanSpace ℝ (Fin (4 * n)) → ℝ),
-          Filter.Tendsto (fun L => family.schwingerAtVolume L n f) Filter.atTop
-            (nhds (S_inf n f))) ∧
-        S_inf 0 (fun _ => 1) = 1 ∧
-        (∀ (n : ℕ) (a b : ℝ) (f g : EuclideanSpace ℝ (Fin (4 * n)) → ℝ),
-          S_inf n (a • f + b • g) = a * S_inf n f + b * S_inf n g) ∧
-        (∀ (n : ℕ) (R : Matrix (Fin 4) (Fin 4) ℝ), R * R.transpose = 1 →
-          ∀ (a : EuclideanSpace4) (f : EuclideanSpace ℝ (Fin (4 * n)) → ℝ),
-            S_inf n (euclideanTransformTestFn n R a f) = S_inf n f) ∧
-        (∀ (N : ℕ) (f : Fin N → (EuclideanSpace4 → ℝ)) (c : Fin N → ℝ),
-          (∀ j, supportedInPositiveTime 1
-            (fun x => f j ((WithLp.equiv 2 (Fin 4 → ℝ)).symm
-              (fun k => WithLp.equiv 2 (Fin (4 * 1) → ℝ) x ⟨k, by omega⟩)))) →
-          0 ≤ ∑ i : Fin N, ∑ j : Fin N, c i * c j *
-            S_inf 2 (fun p =>
-              let e := WithLp.equiv 2 (Fin (4 * 2) → ℝ) p
-              let x : EuclideanSpace4 :=
-                (WithLp.equiv 2 (Fin 4 → ℝ)).symm (fun k => e ⟨k, by omega⟩)
-              let y : EuclideanSpace4 :=
-                (WithLp.equiv 2 (Fin 4 → ℝ)).symm (fun k => e ⟨4 + k, by omega⟩)
-              f i (timeReflection x) * f j y)) ∧
-        (∀ (n : ℕ) (σ : Equiv.Perm (Fin n)) (f : EuclideanSpace ℝ (Fin (4 * n)) → ℝ),
-          S_inf n (permuteTestFn n σ f) = S_inf n f) ∧
-        (∀ (f : EuclideanSpace ℝ (Fin (4 * 2)) → ℝ),
-          MeasureTheory.Integrable (fun p =>
-            Cinf * Real.exp (-Δ₀ * |p ⟨0, by omega⟩ - p ⟨4, by omega⟩|) * |f p|) →
-          |S_inf 2 f| ≤ ∫ p,
-            Cinf * Real.exp (-Δ₀ * |p ⟨0, by omega⟩ - p ⟨4, by omega⟩|) * |f p|) :=
-  schwinger_pointwise_limit_os d family Δ₀ hΔ₀ hdecay huniform
-
 theorem thermodynamic_limit_preserves_OS (d : ℕ)
     (family : FiniteVolumeSchwingerFamily d)
     (Δ₀ : ℝ) (hΔ₀ : 0 < Δ₀)
@@ -1026,7 +941,7 @@ theorem thermodynamic_limit_preserves_OS (d : ℕ)
             Cinf * Real.exp (-Δ₀ * |p ⟨0, by omega⟩ - p ⟨4, by omega⟩|) * |f p|) →
           |S_inf 2 f| ≤ ∫ p,
             Cinf * Real.exp (-Δ₀ * |p ⟨0, by omega⟩ - p ⟨4, by omega⟩|) * |f p|) :=
-  schwinger_pointwise_limit_os d family Δ₀ hΔ₀ hdecay hOS
+  thermodynamic_limit_exists d family hdecay Δ₀ hΔ₀ hOS
 
 theorem thermodynamic_limit_preserves_gap (d : ℕ)
     (Δ₀ : ℝ) (hΔ₀ : 0 < Δ₀)
@@ -1052,7 +967,7 @@ theorem thermodynamic_limit_preserves_gap (d : ℕ)
           |S_inf 2 f| ≤ ∫ p,
             Cinf * Real.exp (-Δ₀ * |p ⟨0, by omega⟩ - p ⟨4, by omega⟩|) * |f p|) := by
   obtain ⟨hpos, Cinf, hCinf, S_inf, htends, _, _, _, _, _, hgap⟩ :=
-    schwinger_pointwise_limit_os d family Δ₀ hΔ₀ hdecay huniform
+    thermodynamic_limit_exists d family hdecay Δ₀ hΔ₀ huniform
   exact ⟨hpos, Cinf, hCinf, S_inf, htends, hgap⟩
 
 theorem thermodynamic_limit_exists_unconditional

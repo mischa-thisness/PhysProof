@@ -1084,36 +1084,32 @@ theorem tendsto_integral_sq_sub_clampId
       norm_num)
   simpa using h
 
-theorem stone_quotient_L2_convergence
-    (E : ProjectionValuedMeasure H) (x : H)
-    (hint : Integrable (fun s : ℝ => s ^ 2)
-      (BorelPVM.scalarPVMMeasureB E.toBorelPVM x)) :
-    Filter.Tendsto (fun t : ℝ =>
-      ∫ s, ‖stoneQuotFun t s - (s : ℂ)‖ ^ 2
-        ∂(BorelPVM.scalarPVMMeasureB E.toBorelPVM x))
+namespace BorelPVM
+
+open Filter in
+theorem stoneQuotFun_L2_tendsto (μ : Measure ℝ)
+    (hint : Integrable (fun s : ℝ => s ^ 2) μ) :
+    Tendsto (fun t : ℝ => ∫ s, ‖stoneQuotFun t s - idℂ s‖ ^ 2 ∂μ)
       (nhdsWithin (0 : ℝ) {(0 : ℝ)}ᶜ) (nhds 0) := by
-  have hb : ∀ (t s : ℝ), ‖stoneQuotFun t s - (s : ℂ)‖ ≤ 2 * |s| := by
+  have hb : ∀ (t s : ℝ), ‖stoneQuotFun t s - idℂ s‖ ≤ 2 * |s| := by
     intro t s
-    calc ‖stoneQuotFun t s - (s : ℂ)‖
-        ≤ ‖stoneQuotFun t s‖ + ‖(s : ℂ)‖ := norm_sub_le _ _
+    calc ‖stoneQuotFun t s - idℂ s‖
+        ≤ ‖stoneQuotFun t s‖ + ‖idℂ s‖ := norm_sub_le _ _
       _ ≤ |s| + |s| := by
           refine add_le_add (stoneQuotFun_norm_le_abs t s) ?_
-          rw [Complex.norm_real, Real.norm_eq_abs]
+          simp only [idℂ, Complex.norm_real, Real.norm_eq_abs, le_refl]
       _ = 2 * |s| := by ring
   have h := MeasureTheory.tendsto_integral_filter_of_dominated_convergence
-    (μ := BorelPVM.scalarPVMMeasureB E.toBorelPVM x)
-    (l := nhdsWithin (0 : ℝ) {(0 : ℝ)}ᶜ)
-    (F := fun (t : ℝ) (s : ℝ) => ‖stoneQuotFun t s - (s : ℂ)‖ ^ 2)
+    (μ := μ) (l := nhdsWithin (0 : ℝ) {(0 : ℝ)}ᶜ)
+    (F := fun (t : ℝ) (s : ℝ) => ‖stoneQuotFun t s - idℂ s‖ ^ 2)
     (f := fun _ : ℝ => (0 : ℝ))
     (bound := fun s : ℝ => (2 * |s|) ^ 2)
-    (Filter.Eventually.of_forall fun t =>
-      ((((stoneQuotFun_continuous t).sub
-        Complex.continuous_ofReal).norm.pow 2).aestronglyMeasurable))
-    (Filter.Eventually.of_forall fun t =>
-      Filter.Eventually.of_forall fun s => by
-        show ‖‖stoneQuotFun t s - (s : ℂ)‖ ^ 2‖ ≤ (2 * |s|) ^ 2
-        rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
-        exact pow_le_pow_left₀ (norm_nonneg _) (hb t s) 2)
+    (Eventually.of_forall fun t =>
+      ((((stoneQuotFun_continuous t).measurable.sub idℂ_measurable).norm.pow_const 2).aestronglyMeasurable))
+    (Eventually.of_forall fun t => Eventually.of_forall fun s => by
+      show ‖‖stoneQuotFun t s - idℂ s‖ ^ 2‖ ≤ (2 * |s|) ^ 2
+      rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
+      exact pow_le_pow_left₀ (norm_nonneg _) (hb t s) 2)
     (by
       have heq : (fun s : ℝ => (2 * |s|) ^ 2) = fun s : ℝ => 4 * s ^ 2 := by
         funext s
@@ -1121,12 +1117,24 @@ theorem stone_quotient_L2_convergence
         norm_num
       rw [heq]
       exact hint.const_mul 4)
-    (Filter.Eventually.of_forall fun s => by
-      have hg : Continuous (fun z : ℂ => ‖z - (s : ℂ)‖ ^ 2) :=
+    (Eventually.of_forall fun s => by
+      have hg : Continuous (fun z : ℂ => ‖z - idℂ s‖ ^ 2) :=
         ((continuous_id.sub continuous_const).norm.pow 2)
-      have h3 := (hg.tendsto ((s : ℂ))).comp (stoneQuotFun_tendsto s)
-      simpa [Function.comp_def] using h3)
+      have h3 := (hg.tendsto (idℂ s)).comp (stoneQuotFun_tendsto s)
+      simpa [Function.comp_def, idℂ] using h3)
   simpa using h
+
+end BorelPVM
+
+theorem stone_quotient_L2_convergence
+    (E : ProjectionValuedMeasure H) (x : H)
+    (hint : Integrable (fun s : ℝ => s ^ 2)
+      (BorelPVM.scalarPVMMeasureB E.toBorelPVM x)) :
+    Filter.Tendsto (fun t : ℝ =>
+      ∫ s, ‖stoneQuotFun t s - (s : ℂ)‖ ^ 2
+        ∂(BorelPVM.scalarPVMMeasureB E.toBorelPVM x))
+      (nhdsWithin (0 : ℝ) {(0 : ℝ)}ᶜ) (nhds 0) :=
+  BorelPVM.stoneQuotFun_L2_tendsto _ hint
 
 theorem stone_quotient_eq_integral (E : SpectralMeasure A hsa) (t : ℝ)
     (x : H) :
@@ -2091,43 +2099,6 @@ theorem stoneGroupB_diffQuot_eq_offDiagOpB (E : BorelPVM H) (t : ℝ) (x : H) :
     (offDiagOpB_congr E (funext fun s => (stoneQuotFun_eq_smul_sub t s).symm) hmc hbc
       (stoneQuotFun_measurable t) (stoneQuotFun_norm_le_two_mul t))
 
-theorem stoneQuotFun_L2_tendsto (μ : Measure ℝ)
-    (hint : Integrable (fun s : ℝ => s ^ 2) μ) :
-    Tendsto (fun t : ℝ => ∫ s, ‖stoneQuotFun t s - idℂ s‖ ^ 2 ∂μ)
-      (nhdsWithin (0 : ℝ) {(0 : ℝ)}ᶜ) (nhds 0) := by
-  have hb : ∀ (t s : ℝ), ‖stoneQuotFun t s - idℂ s‖ ≤ 2 * |s| := by
-    intro t s
-    calc ‖stoneQuotFun t s - idℂ s‖
-        ≤ ‖stoneQuotFun t s‖ + ‖idℂ s‖ := norm_sub_le _ _
-      _ ≤ |s| + |s| := by
-          refine add_le_add (stoneQuotFun_norm_le_abs t s) ?_
-          simp only [idℂ, Complex.norm_real, Real.norm_eq_abs, le_refl]
-      _ = 2 * |s| := by ring
-  have h := MeasureTheory.tendsto_integral_filter_of_dominated_convergence
-    (μ := μ) (l := nhdsWithin (0 : ℝ) {(0 : ℝ)}ᶜ)
-    (F := fun (t : ℝ) (s : ℝ) => ‖stoneQuotFun t s - idℂ s‖ ^ 2)
-    (f := fun _ : ℝ => (0 : ℝ))
-    (bound := fun s : ℝ => (2 * |s|) ^ 2)
-    (Eventually.of_forall fun t =>
-      ((((stoneQuotFun_measurable t).sub idℂ_measurable).norm.pow_const 2).aestronglyMeasurable))
-    (Eventually.of_forall fun t => Eventually.of_forall fun s => by
-      show ‖‖stoneQuotFun t s - idℂ s‖ ^ 2‖ ≤ (2 * |s|) ^ 2
-      rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
-      exact pow_le_pow_left₀ (norm_nonneg _) (hb t s) 2)
-    (by
-      have heq : (fun s : ℝ => (2 * |s|) ^ 2) = fun s : ℝ => 4 * s ^ 2 := by
-        funext s
-        rw [mul_pow, sq_abs]
-        norm_num
-      rw [heq]
-      exact hint.const_mul 4)
-    (Eventually.of_forall fun s => by
-      have hg : Continuous (fun z : ℂ => ‖z - idℂ s‖ ^ 2) :=
-        ((continuous_id.sub continuous_const).norm.pow 2)
-      have h3 := (hg.tendsto (idℂ s)).comp (stoneQuotFun_tendsto s)
-      simpa [Function.comp_def, idℂ] using h3)
-  simpa using h
-
 theorem mem_unbDomainB_idℂ_iff (E : BorelPVM H) (x : H) :
     x ∈ unbDomainB E idℂ ↔ Integrable (fun s : ℝ => s ^ 2) (scalarPVMMeasureB E x) := by
   rw [mem_unbDomainB]
@@ -2702,32 +2673,8 @@ noncomputable def unitaryGroup (E : BorelPVM H) : StronglyContUnitaryGroup H whe
 
 theorem stoneQuotFun_L2 (E : BorelPVM H) {x : H} (hx : x ∈ unbDomainB E idℂ) :
     Tendsto (fun t => ∫ s, ‖stoneQuotFun t s - idℂ s‖ ^ 2 ∂(scalarPVMMeasureB E x))
-      (nhdsWithin (0 : ℝ) {(0 : ℝ)}ᶜ) (nhds 0) := by
-  have hb (t s : ℝ) : ‖stoneQuotFun t s - idℂ s‖ ≤ 2 * |s| := by
-    calc ‖stoneQuotFun t s - idℂ s‖ ≤ ‖stoneQuotFun t s‖ + ‖idℂ s‖ := norm_sub_le _ _
-      _ ≤ |s| + |s| := by
-        simpa [idℂ, Complex.norm_real, Real.norm_eq_abs] using
-          add_le_add (stoneQuotFun_norm_le_abs t s) (le_refl ‖idℂ s‖)
-      _ = 2 * |s| := by ring
-  have hint : Integrable (fun s : ℝ => (2 * |s|) ^ 2) (scalarPVMMeasureB E x) := by
-    have hi : Integrable (fun s : ℝ => s ^ 2) (scalarPVMMeasureB E x) := by
-      simpa only [mem_unbDomainB, norm_idℂ_sq] using hx
-    convert hi.const_mul 4 using 1
-    ext s
-    rw [mul_pow, sq_abs]
-    norm_num
-  have h := tendsto_integral_filter_of_dominated_convergence
-    (μ := scalarPVMMeasureB E x) (l := nhdsWithin (0 : ℝ) {(0 : ℝ)}ᶜ)
-    (F := fun t s => ‖stoneQuotFun t s - idℂ s‖ ^ 2)
-    (f := fun _ => (0 : ℝ)) (bound := fun s => (2 * |s|) ^ 2)
-    (Eventually.of_forall fun t =>
-      ((((stoneQuotFun_continuous t).sub Complex.continuous_ofReal).norm.pow 2).aestronglyMeasurable))
-    (Eventually.of_forall fun t => Eventually.of_forall fun s => by
-      rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
-      exact pow_le_pow_left₀ (norm_nonneg _) (hb t s) 2)
-    hint (Eventually.of_forall fun s => by
-      simpa [idℂ] using (((stoneQuotFun_tendsto s).sub_const (s : ℂ)).norm).pow 2)
-  simpa using h
+      (nhdsWithin (0 : ℝ) {(0 : ℝ)}ᶜ) (nhds 0) :=
+  stoneQuotFun_L2_tendsto _ ((mem_unbDomainB_idℂ_iff E x).mp hx)
 
 theorem unitaryGroup_quotient_eq (E : BorelPVM H) (t : ℝ) (x : H) :
     ((t : ℂ) * Complex.I)⁻¹ • (((unitaryGroup E).U t).toClm x - x) =

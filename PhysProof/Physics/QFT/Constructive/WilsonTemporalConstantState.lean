@@ -62,41 +62,17 @@ theorem kineticMass_eq_pow (β : ℝ) :
   simp only
   rw [Finset.mul_sum, Real.exp_sum]
 
+theorem integrable_of_continuous {f : Slice N ds L → ℝ} (hf : Continuous f) :
+    Integrable f (configMeasure N (Edge ds L)) := by
+  obtain ⟨C, hC⟩ := isCompact_univ.exists_bound_of_continuousOn hf.continuousOn
+  exact Integrable.of_bound hf.aestronglyMeasurable C
+    (Filter.Eventually.of_forall fun x => hC x (Set.mem_univ x))
+
 theorem kineticMass_pos (β : ℝ) : 0 < kineticMass N ds L β := by
   unfold kineticMass
-  refine integral_exp_pos (Integrable.of_bound ?_ (Real.exp (|β| * Fintype.card (Edge ds L) * 2))
-    (Filter.Eventually.of_forall fun V => ?_))
-  · refine (Real.continuous_exp.comp (continuous_const.mul
-      (continuous_finsetSum _ fun e _ => ?_))).aestronglyMeasurable
-    exact (continuous_normalizedTrace.comp (continuous_apply e)).sub continuous_const
-  · rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
-    apply Real.exp_le_exp.mpr
-    have hsum : |∑ e : Edge ds L, (normalizedTrace (V e) - 1)| ≤
-        Fintype.card (Edge ds L) * 2 := by
-      calc |∑ e : Edge ds L, (normalizedTrace (V e) - 1)|
-          ≤ ∑ e : Edge ds L, |normalizedTrace (V e) - 1| := Finset.abs_sum_le_sum_abs _ _
-        _ ≤ ∑ _e : Edge ds L, (2 : ℝ) := by
-          refine Finset.sum_le_sum fun e _ => ?_
-          have h1 := normalizedTrace_le_one (V e)
-          have h2 : -1 ≤ normalizedTrace (V e) := by
-            unfold normalizedTrace
-            rcases Nat.eq_zero_or_pos N with hN | hN
-            · subst hN
-              simp
-            · have hN' : (0 : ℝ) < (N : ℝ) := by exact_mod_cast hN
-              have h := (abs_le.mp (abs_re_trace_le (V e))).1
-              rw [one_div, ← div_eq_inv_mul, le_div_iff₀ hN']
-              linarith
-          rw [abs_le]
-          constructor <;> linarith
-        _ = Fintype.card (Edge ds L) * 2 := by
-          rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-    calc β * ∑ e : Edge ds L, (normalizedTrace (V e) - 1)
-        ≤ |β * ∑ e : Edge ds L, (normalizedTrace (V e) - 1)| := le_abs_self _
-      _ = |β| * |∑ e : Edge ds L, (normalizedTrace (V e) - 1)| := abs_mul _ _
-      _ ≤ |β| * (Fintype.card (Edge ds L) * 2) :=
-          mul_le_mul_of_nonneg_left hsum (abs_nonneg β)
-      _ = |β| * Fintype.card (Edge ds L) * 2 := by ring
+  exact integral_exp_pos (integrable_of_continuous (Real.continuous_exp.comp
+    (continuous_const.mul (continuous_finsetSum _ fun e _ =>
+      (continuous_normalizedTrace.comp (continuous_apply e)).sub continuous_const))))
 
 theorem kineticMass_le_one {β : ℝ} (hβ : 0 ≤ β) : kineticMass N ds L β ≤ 1 := by
   have h := integral_kineticWeight (N := N) (ds := ds) (L := L) β 1
@@ -251,12 +227,6 @@ theorem continuous_kineticWeight (β : ℝ) (U : Slice N ds L) :
   refine Real.continuous_exp.comp (continuous_const.mul (continuous_finsetSum _ fun e _ => ?_))
   exact (continuous_normalizedTrace.comp (continuous_const.mul
     (continuous_apply e).inv)).sub continuous_const
-
-theorem integrable_of_continuous {f : Slice N ds L → ℝ} (hf : Continuous f) :
-    Integrable f (configMeasure N (Edge ds L)) := by
-  obtain ⟨C, hC⟩ := isCompact_univ.exists_bound_of_continuousOn hf.continuousOn
-  exact Integrable.of_bound hf.aestronglyMeasurable C
-    (Filter.Eventually.of_forall fun x => hC x (Set.mem_univ x))
 
 theorem continuous_temporalKernel_right (β : ℝ) (U : Slice N ds L) :
     Continuous (fun V => temporalKernel β U V) := by

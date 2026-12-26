@@ -4977,38 +4977,6 @@ theorem traceRpowMat_mono_of_posSemidef_sub {d : Type*} [Fintype d] [DecidableEq
     Real.rpow_one, Real.rpow_one] at hpow
   exact hpow
 
-private theorem psd_mulVec_eq_zero_of_quad_zero {d : Type*} [Fintype d] [DecidableEq d]
-    {M : Matrix d d ℂ} (hM : M.PosSemidef) {v : d → ℂ} (hv : star v ⬝ᵥ M.mulVec v = 0) :
-    M.mulVec v = 0 := by
-  let H : HermitianMat d ℂ := mkHerm M hM.isHermitian
-  let S : Matrix d d ℂ := (H.cfc Real.sqrt).mat
-  have hS_herm : S.IsHermitian := (H.cfc Real.sqrt).H
-  have hS_sq : Sᴴ * S = M := by
-    rw [hS_herm.eq]
-    have hmul : S * S = (H.cfc (fun x => Real.sqrt x * Real.sqrt x)).mat := by
-      exact (HermitianMat.mat_cfc_mul_apply H Real.sqrt Real.sqrt).symm
-    rw [hmul]
-    have hcongr : H.cfc (fun x => Real.sqrt x * Real.sqrt x) = H.cfc id :=
-      HermitianMat.cfc_congr_of_nonneg H _ _ (HermitianMat.zero_le_iff.mpr hM) fun x hx =>
-        Real.mul_self_sqrt hx
-    rw [hcongr, HermitianMat.cfc_id]; rfl
-  have hnorm0 : ∑ i : d, ‖S.mulVec v i‖ ^ 2 = 0 := by
-    have hquad : star v ⬝ᵥ M.mulVec v = ∑ i : d, star (S.mulVec v i) * S.mulVec v i := by
-      rw [← hS_sq, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, Matrix.vecMul_conjTranspose,
-        star_star]
-      rfl
-    rw [hquad] at hv
-    have hre := congrArg Complex.re hv
-    rw [Complex.re_sum, Complex.zero_re] at hre
-    rw [← hre]
-    exact Finset.sum_congr rfl fun i _ => (re_star_mul_self (S.mulVec v i)).symm
-  have hSv0 : S.mulVec v = 0 := by
-    ext i
-    have hi := (Finset.sum_eq_zero_iff_of_nonneg fun k _ => sq_nonneg ‖S.mulVec v k‖).mp
-      hnorm0 i (Finset.mem_univ i)
-    exact norm_eq_zero.mp (sq_eq_zero_iff.mp hi)
-  rw [← hS_sq, ← Matrix.mulVec_mulVec, hSv0, Matrix.mulVec_zero]
-
 private theorem supportedOnMat_of_smul_le {A E : Type*} [Fintype A] [DecidableEq A]
     [Fintype E] [DecidableEq E] {q : ℝ} (hq : 0 < q)
     {ρ_cond ρ_tot : Matrix (A × E) (A × E) ℂ} {σ : Matrix E E ℂ}
@@ -5058,7 +5026,7 @@ private theorem supportedOnMat_of_smul_le {A E : Type*} [Fintype A] [DecidableEq
       have hquad_cond0 : star w ⬝ᵥ ρ_cond.mulVec w = 0 := Complex.ext hcond_re0 hcond_im
       change (ρ_cond * (1 - P)).mulVec (Pi.single j 1) = (0 : Matrix _ _ ℂ).mulVec (Pi.single j 1)
       rw [Matrix.zero_mulVec, ← Matrix.mulVec_mulVec]
-      exact psd_mulVec_eq_zero_of_quad_zero hcond hquad_cond0
+      exact hcond.dotProduct_mulVec_zero_iff.mp hquad_cond0
     have hconj := congrArg Matrix.conjTranspose hcond_Q
     rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_sub, Matrix.conjTranspose_one,
       hP_herm.eq, hcond.isHermitian.eq, Matrix.conjTranspose_zero] at hconj

@@ -497,47 +497,6 @@ private lemma sum_sq_zero_implies_all_zero' {ι : Type*} [Fintype ι]
   have : f i ^ 2 = 0 := le_antisymm (by linarith) (sq_nonneg _)
   exact pow_eq_zero_iff (by norm_num : 2 ≠ 0) |>.mp this
 
-set_option maxHeartbeats 800000 in
-private lemma so3_trace_neg1_sq_eq_one (R : SpecialOrthogonalGroup 3)
-    (htr : Matrix.trace R.val = -1) :
-    R.val * R.val = 1 := by
-  set M := R.val with hM_def
-  have hort : M * M.transpose = 1 := R.prop.1
-  have hdet : M.det = 1 := R.prop.2
-  suffices hsymm : M = M.transpose by
-    rw [show M * M = M * M.transpose from by rw [← hsymm]]; exact hort
-  have hadj := adjugate_eq_transpose_of_so' M hort hdet
-  have htr_adj : Matrix.trace M.adjugate = -1 := by
-    rw [hadj, Matrix.trace_transpose, htr]
-  have newton : Matrix.trace (M * M) =
-      Matrix.trace M ^ 2 - 2 * Matrix.trace M.adjugate := by
-    have hadj3 := Matrix.adjugate_fin_three M
-    simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Fin.sum_univ_three]
-    have ha00 : M.adjugate 0 0 = M 1 1 * M 2 2 - M 1 2 * M 2 1 := by rw [hadj3]; simp
-    have ha11 : M.adjugate 1 1 = M 0 0 * M 2 2 - M 0 2 * M 2 0 := by rw [hadj3]; simp
-    have ha22 : M.adjugate 2 2 = M 0 0 * M 1 1 - M 0 1 * M 1 0 := by rw [hadj3]; simp
-    rw [ha00, ha11, ha22]; ring
-  have htr_sq : Matrix.trace (M * M) = 3 := by rw [newton, htr, htr_adj]; ring
-  have hfrob_sq : ∑ i : Fin 3, ∑ j : Fin 3, M i j ^ 2 = 3 := by
-    have : ∀ i : Fin 3, (∑ j : Fin 3, M i j ^ 2 : ℝ) = 1 := by
-      intro i
-      have h := congr_fun (congr_fun hort i) i
-      simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.one_apply, ite_true] at h
-      convert h using 1; congr 1; ext j; ring
-    simp only [Fin.sum_univ_three] at this ⊢; linarith [this 0, this 1, this 2]
-  have hfrob_diff : ∑ i : Fin 3, ∑ j : Fin 3, (M i j - M j i) ^ 2 = 0 := by
-    have hexp : ∑ i : Fin 3, ∑ j : Fin 3, (M i j - M j i) ^ 2 =
-        2 * (∑ i, ∑ j, M i j ^ 2) - 2 * Matrix.trace (M * M) := by
-      simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Fin.sum_univ_three]; ring
-    rw [hexp, hfrob_sq, htr_sq]; ring
-  ext i j; simp only [Matrix.transpose_apply]
-  have hnn : ∀ i' : Fin 3, 0 ≤ ∑ j' : Fin 3, (M i' j' - M j' i') ^ 2 :=
-    fun i' => Finset.sum_nonneg fun k _ => sq_nonneg _
-  have h3 : ∑ j' : Fin 3, (M i j' - M j' i) ^ 2 = 0 := by
-    have h_le := Finset.single_le_sum (fun k _ => hnn k) (Finset.mem_univ i)
-    linarith [hnn i]
-  exact sub_eq_zero.mp (sum_sq_zero_implies_all_zero' _ h3 j)
-
 private lemma so3_trace_neg1_symmetric (R : SpecialOrthogonalGroup 3)
     (htr : Matrix.trace R.val = -1) :
     R.val = R.val.transpose := by
@@ -576,12 +535,137 @@ private lemma so3_trace_neg1_symmetric (R : SpecialOrthogonalGroup 3)
     linarith [hnn i]
   exact sub_eq_zero.mp (sum_sq_zero_implies_all_zero' _ h3 j)
 
+private lemma so3_trace_neg1_sq_eq_one (R : SpecialOrthogonalGroup 3)
+    (htr : Matrix.trace R.val = -1) :
+    R.val * R.val = 1 := by
+  set M := R.val with hM_def
+  have hort : M * M.transpose = 1 := R.prop.1
+  suffices hsymm : M = M.transpose by
+    rw [show M * M = M * M.transpose from by rw [← hsymm]]; exact hort
+  exact so3_trace_neg1_symmetric R htr
+
 private lemma so3_trace_neg1_isHermitian (R : SpecialOrthogonalGroup 3)
     (htr : Matrix.trace R.val = -1) :
     R.val.IsHermitian := by
   show R.val.conjTranspose = R.val
   rw [Matrix.conjTranspose_eq_transpose_of_trivial]
   exact (so3_trace_neg1_symmetric R htr).symm
+
+set_option maxHeartbeats 1600000 in
+private lemma so3_transitivity_to_e0
+    (u : Fin 3 → ℝ) (hu_dot : dotProduct u u = 1) :
+    ∃ g : SpecialOrthogonalGroup 3,
+      g.val.mulVec u = Pi.single (0 : Fin 3) 1 := by
+  set u0 := u 0; set u1 := u 1; set u2 := u 2
+  have hu_sq : u0 ^ 2 + u1 ^ 2 + u2 ^ 2 = 1 := by
+    have := hu_dot
+    simp [dotProduct, Fin.sum_univ_three] at this; nlinarith
+  by_cases h02 : u0 ^ 2 + u2 ^ 2 = 0
+  ·
+    have hu0 : u0 = 0 := by
+      nlinarith [sq_nonneg u0, sq_nonneg u2]
+    have hu2 : u2 = 0 := by
+      nlinarith [sq_nonneg u0, sq_nonneg u2]
+    have hu1_sq : u1 ^ 2 = 1 := by linarith
+    have h01_pos : (0 : ℝ) < u0 ^ 2 + u1 ^ 2 := by
+      nlinarith [sq_nonneg u1]
+    obtain ⟨θ₂, hcos₂, hsin₂⟩ := givens_zero_entry u0 u1 h01_pos
+    have hsqrt_val : Real.sqrt (u0 ^ 2 + u1 ^ 2) = 1 := by
+      rw [hu0, zero_pow (by norm_num : 2 ≠ 0), zero_add]
+      rw [Real.sqrt_eq_one]; exact hu1_sq
+    rw [hsqrt_val] at hcos₂
+    set G₂ := givensRotationSO (0 : Fin 3) (1 : Fin 3)
+      (show (0 : Fin 3) ≠ 1 from by decide) (-θ₂)
+    refine ⟨G₂, ?_⟩
+    have hu_expand : u = ![u0, u1, u2] := by
+      ext k; fin_cases k <;> rfl
+    rw [hu_expand]
+    ext i; fin_cases i <;>
+      simp only [G₂, givensRotationSO, Matrix.mulVec, dotProduct,
+        Fin.sum_univ_three, givensRotation, Pi.single,
+        Function.update, Real.cos_neg, Real.sin_neg,
+        Fin.isValue, Matrix.cons_val_zero,
+        Matrix.cons_val_one, Matrix.head_cons,
+        Matrix.head_fin_const] <;>
+      simp (config := { decide := true }) <;>
+      linarith [hcos₂, hsin₂, hu0, hu2]
+  ·
+    have h02_pos : (0 : ℝ) < u0 ^ 2 + u2 ^ 2 :=
+      lt_of_le_of_ne (by positivity) (Ne.symm h02)
+    obtain ⟨θ₁, hcos₁, hsin₁⟩ := givens_zero_entry u0 u2 h02_pos
+    set r₁ := Real.sqrt (u0 ^ 2 + u2 ^ 2)
+    set G₁ := givensRotationSO (0 : Fin 3) (2 : Fin 3)
+      (show (0 : Fin 3) ≠ 2 from by decide) (-θ₁)
+    have hr1_sq : r₁ ^ 2 = u0 ^ 2 + u2 ^ 2 :=
+      Real.sq_sqrt (le_of_lt h02_pos)
+    have h_r1u1_sq : r₁ ^ 2 + u1 ^ 2 = 1 := by linarith
+    have h_r1u1_pos : (0 : ℝ) < r₁ ^ 2 + u1 ^ 2 := by
+      linarith
+    obtain ⟨θ₂, hcos₂, hsin₂⟩ :=
+      givens_zero_entry r₁ u1 h_r1u1_pos
+    set G₂ := givensRotationSO (0 : Fin 3) (1 : Fin 3)
+      (show (0 : Fin 3) ≠ 1 from by decide) (-θ₂)
+    refine ⟨G₂ * G₁, ?_⟩
+    have hfact : (G₂ * G₁).val.mulVec u =
+        G₂.val.mulVec (G₁.val.mulVec u) := by
+      change (G₂.val * G₁.val).mulVec u = _
+      rw [Matrix.mulVec_mulVec]
+    rw [hfact]
+    have hu'0 : (G₁.val.mulVec u) 0 = r₁ := by
+      simp only [G₁, givensRotationSO, Matrix.mulVec, dotProduct,
+        Fin.sum_univ_three, givensRotation, Real.cos_neg,
+        Real.sin_neg, Fin.isValue]
+      simp (config := { decide := true })
+      nlinarith [hcos₁, (show u 0 = u0 from rfl),
+        (show u 2 = u2 from rfl)]
+    have hu'1 : (G₁.val.mulVec u) 1 = u1 := by
+      simp only [G₁, givensRotationSO, Matrix.mulVec, dotProduct,
+        Fin.sum_univ_three, givensRotation, Real.cos_neg,
+        Real.sin_neg, Fin.isValue]
+      simp (config := { decide := true })
+      exact (show u 1 = u1 from rfl)
+    have hu'2 : (G₁.val.mulVec u) 2 = 0 := by
+      simp only [G₁, givensRotationSO, Matrix.mulVec, dotProduct,
+        Fin.sum_univ_three, givensRotation, Real.cos_neg,
+        Real.sin_neg, Fin.isValue]
+      simp (config := { decide := true })
+      nlinarith [hsin₁, (show u 0 = u0 from rfl),
+        (show u 2 = u2 from rfl)]
+    have hcos₂' := hcos₂
+    rw [h_r1u1_sq, Real.sqrt_one] at hcos₂'
+    have hv_eq : G₁.val.mulVec u = ![r₁, u1, 0] := by
+      ext k; fin_cases k
+      · exact hu'0
+      · exact hu'1
+      · exact hu'2
+    rw [hv_eq]
+    ext i; fin_cases i
+    ·
+      change (G₂.val.mulVec ![r₁, u1, 0]) 0 = _
+      simp only [G₂, givensRotationSO, Matrix.mulVec, dotProduct,
+        Fin.sum_univ_three, givensRotation, Real.cos_neg,
+        Real.sin_neg, Fin.isValue, Matrix.cons_val_zero,
+        Matrix.cons_val_one, Matrix.head_cons,
+        Matrix.head_fin_const, Pi.single, Function.update]
+      simp (config := { decide := true })
+      linarith [hcos₂']
+    ·
+      change (G₂.val.mulVec ![r₁, u1, 0]) 1 = _
+      simp only [G₂, givensRotationSO, Matrix.mulVec, dotProduct,
+        Fin.sum_univ_three, givensRotation, Real.cos_neg,
+        Real.sin_neg, Fin.isValue, Matrix.cons_val_zero,
+        Matrix.cons_val_one, Matrix.head_cons,
+        Matrix.head_fin_const, Pi.single, Function.update]
+      simp (config := { decide := true })
+      linarith [hsin₂]
+    ·
+      change (G₂.val.mulVec ![r₁, u1, 0]) 2 = _
+      simp only [G₂, givensRotationSO, Matrix.mulVec, dotProduct,
+        Fin.sum_univ_three, givensRotation, Real.cos_neg,
+        Real.sin_neg, Fin.isValue, Matrix.cons_val_zero,
+        Matrix.cons_val_one, Matrix.head_cons,
+        Matrix.head_fin_const, Pi.single, Function.update]
+      simp (config := { decide := true })
 
 set_option maxHeartbeats 1200000 in
 private lemma so3_pi_rotations_conjugate (R S : SpecialOrthogonalGroup 3)
@@ -690,205 +774,95 @@ private lemma so3_pi_rotations_conjugate (R S : SpecialOrthogonalGroup 3)
       (Real.sqrt (dotProduct w w))⁻¹ • w
     rw [Matrix.mulVec_smul, hMw]
 
-  suffices htrans : ∃ g : SpecialOrthogonalGroup 3,
-      g.val.mulVec u = Pi.single (0 : Fin 3) 1 by
-    obtain ⟨g, hgu⟩ := htrans; refine ⟨g, ?_⟩
-    apply Subtype.ext
-    change g.val * M.val * g.val.transpose = piRotX.val
-    have hgTg : g.val.transpose * g.val = 1 := mul_eq_one_comm.mp g.prop.1
-    have hgT_e1 : g.val.transpose.mulVec (Pi.single (0 : Fin 3) 1) = u := by
-      have hinj : Function.Injective g.val.mulVec := by
-        intro x y hxy
-        have h1 := congr_arg g.val.transpose.mulVec hxy
-        rwa [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, hgTg,
-          Matrix.one_mulVec, Matrix.one_mulVec] at h1
-      apply hinj
-      rw [Matrix.mulVec_mulVec, g.prop.1, Matrix.one_mulVec, hgu]
-    set B := g.val * M.val * g.val.transpose
-    have hfix : B.mulVec (Pi.single (0 : Fin 3) 1) = Pi.single 0 1 := by
-      show (g.val * M.val * g.val.transpose).mulVec (Pi.single 0 1) = Pi.single 0 1
-      simp only [← Matrix.mulVec_mulVec]; rw [hgT_e1, hMu, hgu]
-    have hBsymm : B = B.transpose := by
-      show g.val * M.val * g.val.transpose =
-        (g.val * M.val * g.val.transpose).transpose
-      rw [show g.val * M.val * g.val.transpose =
-        (g.val * M.val) * g.val.transpose from rfl,
-        Matrix.transpose_mul, Matrix.transpose_transpose,
-        Matrix.transpose_mul, ← hM_symm, ← Matrix.mul_assoc]
-    have hBsq : B * B = 1 := by
-      show g.val * M.val * g.val.transpose *
-        (g.val * M.val * g.val.transpose) = 1
-      have : g.val * M.val * g.val.transpose *
-          (g.val * M.val * g.val.transpose) =
-          g.val * (M.val * (g.val.transpose * g.val) * M.val) *
-          g.val.transpose := by simp only [Matrix.mul_assoc]
-      rw [this, hgTg, Matrix.mul_one, hM_inv, Matrix.mul_one, g.prop.1]
-    have hBtr : Matrix.trace B = -1 := by
-      show Matrix.trace (g.val * M.val * g.val.transpose) = -1
-      rw [show g.val * M.val * g.val.transpose =
-        (g.val * M.val) * g.val.transpose from rfl,
-        Matrix.trace_mul_comm, ← Matrix.mul_assoc, hgTg, Matrix.one_mul]
-      exact hM
-    have hB00 : B 0 0 = 1 := by
-      have := congr_fun hfix (0 : Fin 3)
-      simp [Matrix.mulVec, dotProduct, Pi.single, Fin.sum_univ_three] at this
-      linarith
-    have hB10 : B 1 0 = 0 := by
-      have := congr_fun hfix (1 : Fin 3)
-      simp [Matrix.mulVec, dotProduct, Pi.single, Fin.sum_univ_three] at this
-      linarith
-    have hB20 : B 2 0 = 0 := by
-      have := congr_fun hfix (2 : Fin 3)
-      simp [Matrix.mulVec, dotProduct, Pi.single, Fin.sum_univ_three] at this
-      linarith
-    have hB01 : B 0 1 = 0 := by
-      have := congr_fun (congr_fun hBsymm 0) 1
-      simp [Matrix.transpose_apply] at this; linarith [hB10]
-    have hB02 : B 0 2 = 0 := by
-      have := congr_fun (congr_fun hBsymm 0) 2
-      simp [Matrix.transpose_apply] at this; linarith [hB20]
-    have hB21_eq : B 2 1 = B 1 2 := by
-      have := congr_fun (congr_fun hBsymm 1) 2
-      simp [Matrix.transpose_apply] at this; exact this.symm
-    have hsq11 : B 1 1 ^ 2 + B 1 2 ^ 2 = 1 := by
-      have h := congr_fun (congr_fun hBsq 1) 1
-      simp [Matrix.mul_apply, Fin.sum_univ_three] at h
-      rw [hB10, hB21_eq] at h; nlinarith
-    have hsq22 : B 1 2 ^ 2 + B 2 2 ^ 2 = 1 := by
-      have h := congr_fun (congr_fun hBsq 2) 2
-      simp [Matrix.mul_apply, Fin.sum_univ_three] at h
-      rw [hB20, hB21_eq] at h; nlinarith
-    have htr' : B 1 1 + B 2 2 = -2 := by
-      have h := hBtr
-      simp [Matrix.trace, Matrix.diag_apply, Fin.sum_univ_three] at h
-      linarith [hB00]
-    have hB11_eq_B22 : B 1 1 = B 2 2 := by
-      have : B 1 1 ^ 2 = B 2 2 ^ 2 := by linarith
-      rcases sq_eq_sq_iff_eq_or_eq_neg.mp this with h | h
-      · exact h
-      · exfalso; linarith
-    have hB11 : B 1 1 = -1 := by linarith
-    have hB22 : B 2 2 = -1 := by linarith
-    have hB12 : B 1 2 = 0 := by nlinarith
-    ext i j
-    change B i j = piRotX.val i j
-    change B i j = givensRotation (1 : Fin 3) (2 : Fin 3) Real.pi i j
-    fin_cases i <;> fin_cases j <;>
-      simp only [givensRotation, Real.cos_pi, Real.sin_pi] <;>
-      simp (config := { decide := true }) <;>
-      first
-      | exact hB00 | exact hB01 | exact hB02
-      | exact hB10 | exact hB11 | exact hB12
-      | exact hB20 | exact hB21_eq.symm ▸ hB12 | exact hB22
-
-  set u0 := u 0; set u1 := u 1; set u2 := u 2
-  have hu_sq : u0 ^ 2 + u1 ^ 2 + u2 ^ 2 = 1 := by
-    have := hu_dot; simp [dotProduct, Fin.sum_univ_three] at this; nlinarith
-  have e0_0 : (Pi.single (0 : Fin 3) (1 : ℝ) : Fin 3 → ℝ) 0 = 1 := by
-    simp [Pi.single]
-  have e0_1 : (Pi.single (0 : Fin 3) (1 : ℝ) : Fin 3 → ℝ) 1 = 0 := by
-    simp [Pi.single, Function.update, show (1 : Fin 3) ≠ 0 from by decide]
-  have e0_2 : (Pi.single (0 : Fin 3) (1 : ℝ) : Fin 3 → ℝ) 2 = 0 := by
-    simp [Pi.single, Function.update, show (2 : Fin 3) ≠ 0 from by decide]
-  by_cases h02 : u0 ^ 2 + u2 ^ 2 = 0
-  ·
-    have hu0 : u0 = 0 := by nlinarith [sq_nonneg u0, sq_nonneg u2]
-    have hu2 : u2 = 0 := by nlinarith [sq_nonneg u0, sq_nonneg u2]
-    have hu1_sq : u1 ^ 2 = 1 := by linarith
-    have h01_pos : (0 : ℝ) < u0 ^ 2 + u1 ^ 2 := by
-      nlinarith [sq_nonneg u1]
-    obtain ⟨θ₂, hcos₂, hsin₂⟩ := givens_zero_entry u0 u1 h01_pos
-    have hsqrt_val : Real.sqrt (u0 ^ 2 + u1 ^ 2) = 1 := by
-      rw [hu0, zero_pow (by norm_num : 2 ≠ 0), zero_add]
-      rw [Real.sqrt_eq_one]; exact hu1_sq
-    rw [hsqrt_val] at hcos₂
-    set G₂ := givensRotationSO (0 : Fin 3) (1 : Fin 3)
-      (show (0 : Fin 3) ≠ 1 from by decide) (-θ₂)
-    refine ⟨G₂, ?_⟩
-    suffices h : G₂.val.mulVec u = (Pi.single (0 : Fin 3) (1 : ℝ) :
-        Fin 3 → ℝ) from h
-    have hu_expand : u = ![u0, u1, u2] := by
-      ext k; fin_cases k <;> rfl
-    rw [hu_expand]
-    ext i; fin_cases i <;>
-      simp only [G₂, givensRotationSO, Matrix.mulVec, dotProduct,
-        Fin.sum_univ_three, givensRotation, Pi.single, Function.update,
-        Real.cos_neg, Real.sin_neg, Fin.isValue, Matrix.cons_val_zero,
-        Matrix.cons_val_one, Matrix.head_cons, Matrix.head_fin_const] <;>
-      simp (config := { decide := true }) <;>
-      linarith [hcos₂, hsin₂, hu0, hu2]
-  ·
-    have h02_pos : (0 : ℝ) < u0 ^ 2 + u2 ^ 2 :=
-      lt_of_le_of_ne (by positivity) (Ne.symm h02)
-    obtain ⟨θ₁, hcos₁, hsin₁⟩ := givens_zero_entry u0 u2 h02_pos
-    set r₁ := Real.sqrt (u0 ^ 2 + u2 ^ 2)
-    set G₁ := givensRotationSO (0 : Fin 3) (2 : Fin 3)
-      (show (0 : Fin 3) ≠ 2 from by decide) (-θ₁)
-    have hr1_sq : r₁ ^ 2 = u0 ^ 2 + u2 ^ 2 :=
-      Real.sq_sqrt (le_of_lt h02_pos)
-    have h_r1u1_sq : r₁ ^ 2 + u1 ^ 2 = 1 := by linarith
-    have h_r1u1_pos : (0 : ℝ) < r₁ ^ 2 + u1 ^ 2 := by linarith
-    obtain ⟨θ₂, hcos₂, hsin₂⟩ := givens_zero_entry r₁ u1 h_r1u1_pos
-    set G₂ := givensRotationSO (0 : Fin 3) (1 : Fin 3)
-      (show (0 : Fin 3) ≠ 1 from by decide) (-θ₂)
-    refine ⟨G₂ * G₁, ?_⟩
-    have hfact : (G₂ * G₁).val.mulVec u =
-        G₂.val.mulVec (G₁.val.mulVec u) := by
-      show (G₂.val * G₁.val).mulVec u = _; rw [Matrix.mulVec_mulVec]
-    rw [hfact]
-    have hu'0 : (G₁.val.mulVec u) 0 = r₁ := by
-      simp only [G₁, givensRotationSO, Matrix.mulVec, dotProduct,
-        Fin.sum_univ_three, givensRotation, Real.cos_neg, Real.sin_neg,
-        Fin.isValue]
-      simp (config := { decide := true })
-      nlinarith [hcos₁, (show u 0 = u0 from rfl), (show u 2 = u2 from rfl)]
-    have hu'1 : (G₁.val.mulVec u) 1 = u1 := by
-      simp only [G₁, givensRotationSO, Matrix.mulVec, dotProduct,
-        Fin.sum_univ_three, givensRotation, Real.cos_neg, Real.sin_neg,
-        Fin.isValue]
-      simp (config := { decide := true })
-      exact (show u 1 = u1 from rfl)
-    have hu'2 : (G₁.val.mulVec u) 2 = 0 := by
-      simp only [G₁, givensRotationSO, Matrix.mulVec, dotProduct,
-        Fin.sum_univ_three, givensRotation, Real.cos_neg, Real.sin_neg,
-        Fin.isValue]
-      simp (config := { decide := true })
-      nlinarith [hsin₁, (show u 0 = u0 from rfl), (show u 2 = u2 from rfl)]
-    have hcos₂' := hcos₂
-    rw [h_r1u1_sq, Real.sqrt_one] at hcos₂'
-    have hv_eq : G₁.val.mulVec u = ![r₁, u1, 0] := by
-      ext k; fin_cases k
-      · exact hu'0
-      · exact hu'1
-      · exact hu'2
-    rw [hv_eq]
-    ext i; fin_cases i
-    ·
-      change (G₂.val.mulVec ![r₁, u1, 0]) 0 = _
-      simp only [G₂, givensRotationSO, Matrix.mulVec, dotProduct,
-        Fin.sum_univ_three, givensRotation, Real.cos_neg, Real.sin_neg,
-        Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.head_cons, Matrix.head_fin_const, Pi.single,
-        Function.update]
-      simp (config := { decide := true })
-      linarith [hcos₂']
-    ·
-      change (G₂.val.mulVec ![r₁, u1, 0]) 1 = _
-      simp only [G₂, givensRotationSO, Matrix.mulVec, dotProduct,
-        Fin.sum_univ_three, givensRotation, Real.cos_neg, Real.sin_neg,
-        Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.head_cons, Matrix.head_fin_const, Pi.single,
-        Function.update]
-      simp (config := { decide := true })
-      linarith [hsin₂]
-    ·
-      change (G₂.val.mulVec ![r₁, u1, 0]) 2 = _
-      simp only [G₂, givensRotationSO, Matrix.mulVec, dotProduct,
-        Fin.sum_univ_three, givensRotation, Real.cos_neg, Real.sin_neg,
-        Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.head_cons, Matrix.head_fin_const, Pi.single,
-        Function.update]
-      simp (config := { decide := true })
+  obtain ⟨g, hgu⟩ := so3_transitivity_to_e0 u hu_dot
+  refine ⟨g, ?_⟩
+  apply Subtype.ext
+  change g.val * M.val * g.val.transpose = piRotX.val
+  have hgTg : g.val.transpose * g.val = 1 := mul_eq_one_comm.mp g.prop.1
+  have hgT_e1 : g.val.transpose.mulVec (Pi.single (0 : Fin 3) 1) = u := by
+    have hinj : Function.Injective g.val.mulVec := by
+      intro x y hxy
+      have h1 := congr_arg g.val.transpose.mulVec hxy
+      rwa [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, hgTg,
+        Matrix.one_mulVec, Matrix.one_mulVec] at h1
+    apply hinj
+    rw [Matrix.mulVec_mulVec, g.prop.1, Matrix.one_mulVec, hgu]
+  set B := g.val * M.val * g.val.transpose
+  have hfix : B.mulVec (Pi.single (0 : Fin 3) 1) = Pi.single 0 1 := by
+    show (g.val * M.val * g.val.transpose).mulVec (Pi.single 0 1) = Pi.single 0 1
+    simp only [← Matrix.mulVec_mulVec]; rw [hgT_e1, hMu, hgu]
+  have hBsymm : B = B.transpose := by
+    show g.val * M.val * g.val.transpose =
+      (g.val * M.val * g.val.transpose).transpose
+    rw [show g.val * M.val * g.val.transpose =
+      (g.val * M.val) * g.val.transpose from rfl,
+      Matrix.transpose_mul, Matrix.transpose_transpose,
+      Matrix.transpose_mul, ← hM_symm, ← Matrix.mul_assoc]
+  have hBsq : B * B = 1 := by
+    show g.val * M.val * g.val.transpose *
+      (g.val * M.val * g.val.transpose) = 1
+    have : g.val * M.val * g.val.transpose *
+        (g.val * M.val * g.val.transpose) =
+        g.val * (M.val * (g.val.transpose * g.val) * M.val) *
+        g.val.transpose := by simp only [Matrix.mul_assoc]
+    rw [this, hgTg, Matrix.mul_one, hM_inv, Matrix.mul_one, g.prop.1]
+  have hBtr : Matrix.trace B = -1 := by
+    show Matrix.trace (g.val * M.val * g.val.transpose) = -1
+    rw [show g.val * M.val * g.val.transpose =
+      (g.val * M.val) * g.val.transpose from rfl,
+      Matrix.trace_mul_comm, ← Matrix.mul_assoc, hgTg, Matrix.one_mul]
+    exact hM
+  have hB00 : B 0 0 = 1 := by
+    have := congr_fun hfix (0 : Fin 3)
+    simp [Matrix.mulVec, dotProduct, Pi.single, Fin.sum_univ_three] at this
+    linarith
+  have hB10 : B 1 0 = 0 := by
+    have := congr_fun hfix (1 : Fin 3)
+    simp [Matrix.mulVec, dotProduct, Pi.single, Fin.sum_univ_three] at this
+    linarith
+  have hB20 : B 2 0 = 0 := by
+    have := congr_fun hfix (2 : Fin 3)
+    simp [Matrix.mulVec, dotProduct, Pi.single, Fin.sum_univ_three] at this
+    linarith
+  have hB01 : B 0 1 = 0 := by
+    have := congr_fun (congr_fun hBsymm 0) 1
+    simp [Matrix.transpose_apply] at this; linarith [hB10]
+  have hB02 : B 0 2 = 0 := by
+    have := congr_fun (congr_fun hBsymm 0) 2
+    simp [Matrix.transpose_apply] at this; linarith [hB20]
+  have hB21_eq : B 2 1 = B 1 2 := by
+    have := congr_fun (congr_fun hBsymm 1) 2
+    simp [Matrix.transpose_apply] at this; exact this.symm
+  have hsq11 : B 1 1 ^ 2 + B 1 2 ^ 2 = 1 := by
+    have h := congr_fun (congr_fun hBsq 1) 1
+    simp [Matrix.mul_apply, Fin.sum_univ_three] at h
+    rw [hB10, hB21_eq] at h; nlinarith
+  have hsq22 : B 1 2 ^ 2 + B 2 2 ^ 2 = 1 := by
+    have h := congr_fun (congr_fun hBsq 2) 2
+    simp [Matrix.mul_apply, Fin.sum_univ_three] at h
+    rw [hB20, hB21_eq] at h; nlinarith
+  have htr' : B 1 1 + B 2 2 = -2 := by
+    have h := hBtr
+    simp [Matrix.trace, Matrix.diag_apply, Fin.sum_univ_three] at h
+    linarith [hB00]
+  have hB11_eq_B22 : B 1 1 = B 2 2 := by
+    have : B 1 1 ^ 2 = B 2 2 ^ 2 := by linarith
+    rcases sq_eq_sq_iff_eq_or_eq_neg.mp this with h | h
+    · exact h
+    · exfalso; linarith
+  have hB11 : B 1 1 = -1 := by linarith
+  have hB22 : B 2 2 = -1 := by linarith
+  have hB12 : B 1 2 = 0 := by nlinarith
+  ext i j
+  change B i j = piRotX.val i j
+  change B i j = givensRotation (1 : Fin 3) (2 : Fin 3) Real.pi i j
+  fin_cases i <;> fin_cases j <;>
+    simp only [givensRotation, Real.cos_pi, Real.sin_pi] <;>
+    simp (config := { decide := true }) <;>
+    first
+    | exact hB00 | exact hB01 | exact hB02
+    | exact hB10 | exact hB11 | exact hB12
+    | exact hB20 | exact hB21_eq.symm ▸ hB12 | exact hB22
 
 private lemma givensRotation12_inv (alpha : ℝ) :
     (givensRotation12 alpha)⁻¹ = givensRotation12 (-alpha) := by
@@ -1065,122 +1039,6 @@ private lemma so3_fixes_e0_mem_of_givens12
     · linarith [hB22_eq]
   rw [hBeq, ← conj_givens12_by_cycle θ]
   exact hN.conj_mem (givensRotation12 θ) (hg12 θ) cyclePerm3
-
-set_option maxHeartbeats 1600000 in
-private lemma so3_transitivity_to_e0
-    (u : Fin 3 → ℝ) (hu_dot : dotProduct u u = 1) :
-    ∃ g : SpecialOrthogonalGroup 3,
-      g.val.mulVec u = Pi.single (0 : Fin 3) 1 := by
-  set u0 := u 0; set u1 := u 1; set u2 := u 2
-  have hu_sq : u0 ^ 2 + u1 ^ 2 + u2 ^ 2 = 1 := by
-    have := hu_dot
-    simp [dotProduct, Fin.sum_univ_three] at this; nlinarith
-  by_cases h02 : u0 ^ 2 + u2 ^ 2 = 0
-  ·
-    have hu0 : u0 = 0 := by
-      nlinarith [sq_nonneg u0, sq_nonneg u2]
-    have hu2 : u2 = 0 := by
-      nlinarith [sq_nonneg u0, sq_nonneg u2]
-    have hu1_sq : u1 ^ 2 = 1 := by linarith
-    have h01_pos : (0 : ℝ) < u0 ^ 2 + u1 ^ 2 := by
-      nlinarith [sq_nonneg u1]
-    obtain ⟨θ₂, hcos₂, hsin₂⟩ := givens_zero_entry u0 u1 h01_pos
-    have hsqrt_val : Real.sqrt (u0 ^ 2 + u1 ^ 2) = 1 := by
-      rw [hu0, zero_pow (by norm_num : 2 ≠ 0), zero_add]
-      rw [Real.sqrt_eq_one]; exact hu1_sq
-    rw [hsqrt_val] at hcos₂
-    set G₂ := givensRotationSO (0 : Fin 3) (1 : Fin 3)
-      (show (0 : Fin 3) ≠ 1 from by decide) (-θ₂)
-    refine ⟨G₂, ?_⟩
-    have hu_expand : u = ![u0, u1, u2] := by
-      ext k; fin_cases k <;> rfl
-    rw [hu_expand]
-    ext i; fin_cases i <;>
-      simp only [G₂, givensRotationSO, Matrix.mulVec, dotProduct,
-        Fin.sum_univ_three, givensRotation, Pi.single,
-        Function.update, Real.cos_neg, Real.sin_neg,
-        Fin.isValue, Matrix.cons_val_zero,
-        Matrix.cons_val_one, Matrix.head_cons,
-        Matrix.head_fin_const] <;>
-      simp (config := { decide := true }) <;>
-      linarith [hcos₂, hsin₂, hu0, hu2]
-  ·
-    have h02_pos : (0 : ℝ) < u0 ^ 2 + u2 ^ 2 :=
-      lt_of_le_of_ne (by positivity) (Ne.symm h02)
-    obtain ⟨θ₁, hcos₁, hsin₁⟩ := givens_zero_entry u0 u2 h02_pos
-    set r₁ := Real.sqrt (u0 ^ 2 + u2 ^ 2)
-    set G₁ := givensRotationSO (0 : Fin 3) (2 : Fin 3)
-      (show (0 : Fin 3) ≠ 2 from by decide) (-θ₁)
-    have hr1_sq : r₁ ^ 2 = u0 ^ 2 + u2 ^ 2 :=
-      Real.sq_sqrt (le_of_lt h02_pos)
-    have h_r1u1_sq : r₁ ^ 2 + u1 ^ 2 = 1 := by linarith
-    have h_r1u1_pos : (0 : ℝ) < r₁ ^ 2 + u1 ^ 2 := by
-      linarith
-    obtain ⟨θ₂, hcos₂, hsin₂⟩ :=
-      givens_zero_entry r₁ u1 h_r1u1_pos
-    set G₂ := givensRotationSO (0 : Fin 3) (1 : Fin 3)
-      (show (0 : Fin 3) ≠ 1 from by decide) (-θ₂)
-    refine ⟨G₂ * G₁, ?_⟩
-    have hfact : (G₂ * G₁).val.mulVec u =
-        G₂.val.mulVec (G₁.val.mulVec u) := by
-      change (G₂.val * G₁.val).mulVec u = _
-      rw [Matrix.mulVec_mulVec]
-    rw [hfact]
-    have hu'0 : (G₁.val.mulVec u) 0 = r₁ := by
-      simp only [G₁, givensRotationSO, Matrix.mulVec, dotProduct,
-        Fin.sum_univ_three, givensRotation, Real.cos_neg,
-        Real.sin_neg, Fin.isValue]
-      simp (config := { decide := true })
-      nlinarith [hcos₁, (show u 0 = u0 from rfl),
-        (show u 2 = u2 from rfl)]
-    have hu'1 : (G₁.val.mulVec u) 1 = u1 := by
-      simp only [G₁, givensRotationSO, Matrix.mulVec, dotProduct,
-        Fin.sum_univ_three, givensRotation, Real.cos_neg,
-        Real.sin_neg, Fin.isValue]
-      simp (config := { decide := true })
-      exact (show u 1 = u1 from rfl)
-    have hu'2 : (G₁.val.mulVec u) 2 = 0 := by
-      simp only [G₁, givensRotationSO, Matrix.mulVec, dotProduct,
-        Fin.sum_univ_three, givensRotation, Real.cos_neg,
-        Real.sin_neg, Fin.isValue]
-      simp (config := { decide := true })
-      nlinarith [hsin₁, (show u 0 = u0 from rfl),
-        (show u 2 = u2 from rfl)]
-    have hcos₂' := hcos₂
-    rw [h_r1u1_sq, Real.sqrt_one] at hcos₂'
-    have hv_eq : G₁.val.mulVec u = ![r₁, u1, 0] := by
-      ext k; fin_cases k
-      · exact hu'0
-      · exact hu'1
-      · exact hu'2
-    rw [hv_eq]
-    ext i; fin_cases i
-    ·
-      change (G₂.val.mulVec ![r₁, u1, 0]) 0 = _
-      simp only [G₂, givensRotationSO, Matrix.mulVec, dotProduct,
-        Fin.sum_univ_three, givensRotation, Real.cos_neg,
-        Real.sin_neg, Fin.isValue, Matrix.cons_val_zero,
-        Matrix.cons_val_one, Matrix.head_cons,
-        Matrix.head_fin_const, Pi.single, Function.update]
-      simp (config := { decide := true })
-      linarith [hcos₂']
-    ·
-      change (G₂.val.mulVec ![r₁, u1, 0]) 1 = _
-      simp only [G₂, givensRotationSO, Matrix.mulVec, dotProduct,
-        Fin.sum_univ_three, givensRotation, Real.cos_neg,
-        Real.sin_neg, Fin.isValue, Matrix.cons_val_zero,
-        Matrix.cons_val_one, Matrix.head_cons,
-        Matrix.head_fin_const, Pi.single, Function.update]
-      simp (config := { decide := true })
-      linarith [hsin₂]
-    ·
-      change (G₂.val.mulVec ![r₁, u1, 0]) 2 = _
-      simp only [G₂, givensRotationSO, Matrix.mulVec, dotProduct,
-        Fin.sum_univ_three, givensRotation, Real.cos_neg,
-        Real.sin_neg, Fin.isValue, Matrix.cons_val_zero,
-        Matrix.cons_val_one, Matrix.head_cons,
-        Matrix.head_fin_const, Pi.single, Function.update]
-      simp (config := { decide := true })
 
 private lemma so3_pi_rotations_cover_all_traces
     (N : Subgroup (SpecialOrthogonalGroup 3)) (hN : N.Normal)

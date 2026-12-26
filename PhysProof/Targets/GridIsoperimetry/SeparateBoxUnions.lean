@@ -2829,6 +2829,27 @@ theorem mutualInfo_biUnion_union_right_edge_circuit_le_add_min_depth_everyLine�
   rw [Finset.union_comm (u.biUnion h) (t.biUnion g)] at hgh
   linarith
 
+theorem vonNeumannEntropy_inter_le_mutualInformation
+    {q : ℕ} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
+    (A B : Finset (Vertex L)) :
+    vonNeumannEntropy Ω (A ∩ B) ≤ mutualInformation Ω A B := by
+  have hsub := vonNeumannEntropy_submodular Ω hΩ A B
+  linarith [show mutualInformation Ω A B =
+    vonNeumannEntropy Ω A + vonNeumannEntropy Ω B - vonNeumannEntropy Ω (A ∪ B) from rfl]
+
+theorem mutualInformation_nonneg
+    {q : ℕ} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
+    (A B : Finset (Vertex L)) :
+    0 ≤ mutualInformation Ω A B :=
+  (vonNeumannEntropy_nonneg Ω hΩ (A ∩ B)).trans
+    (vonNeumannEntropy_inter_le_mutualInformation Ω hΩ A B)
+
+theorem abs_mutualInformation_eq
+    {q : ℕ} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
+    (A B : Finset (Vertex L)) :
+    |mutualInformation Ω A B| = mutualInformation Ω A B :=
+  abs_of_nonneg (mutualInformation_nonneg Ω hΩ A B)
+
 theorem abs_mutualInfo_biUnion_union_le_add_min_colRow_compl_log_bdry_of_everyLine₂
     {q : ℕ} {ι κ μ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -2849,40 +2870,10 @@ theorem abs_mutualInfo_biUnion_union_le_add_min_colRow_compl_log_bdry_of_everyLi
       (min (S₁.card : ℝ) (R₁.card : ℝ) * Real.log q) * ∑ k ∈ s, boundary (f k) +
         (min (S₂.card : ℝ) (R₂.card : ℝ) * Real.log q) *
           (∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
-  have hpos := mutualInfo_biUnion_union_right_le_add_min_colRow_compl_log_bdry_of_everyLine₂
+  rw [abs_mutualInformation_eq Ω hΩ]
+  exact mutualInfo_biUnion_union_right_le_add_min_colRow_compl_log_bdry_of_everyLine₂
     Ω hΩ s f t g u h S₁ R₁ S₂ R₂ hk₀ hrowf₀ hcolf₀ hS₁f₀ hR₁f₀
     hl₀ hrowg₀ hcolg₀ hS₂g₀ hR₂g₀
-  have hneg₁ := neg_mutualInformation_le_vonNeumannEntropy_union
-    Ω hΩ (s.biUnion f) (t.biUnion g ∪ u.biUnion h)
-  have hcomm : s.biUnion f ∪ (t.biUnion g ∪ u.biUnion h) =
-      u.biUnion h ∪ s.biUnion f ∪ t.biUnion g := by
-    rw [← Finset.union_assoc, Finset.union_comm (s.biUnion f ∪ t.biUnion g) (u.biUnion h),
-      Finset.union_assoc]
-  rw [hcomm] at hneg₁
-  have hneg₂ := vonNeumannEntropy_biUnion₃_union_le_min_box_compl_log_bdry_of_everyLine₂
-    Ω hΩ u h s f t g S₁ R₁ S₂ R₂ hk₀ hrowf₀ hcolf₀ hS₁f₀ hR₁f₀
-    hl₀ hrowg₀ hcolg₀ hS₂g₀ hR₂g₀
-  have hbf : 0 ≤ ∑ k ∈ s, boundary (f k) :=
-    Finset.sum_nonneg (fun k _ => boundary_nonneg (f k))
-  have hbgh : 0 ≤ ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m) :=
-    add_nonneg (Finset.sum_nonneg (fun l _ => boundary_nonneg (g l)))
-      (Finset.sum_nonneg (fun m _ => boundary_nonneg (h m)))
-  have hlog : 0 ≤ Real.log (q : ℝ) := Real.log_natCast_nonneg q
-  have hle_f :
-      (min (min (S₁.card : ℝ) (R₁.card : ℝ)) (min (S₂.card : ℝ) (R₂.card : ℝ)) * Real.log q) *
-          ∑ k ∈ s, boundary (f k) ≤
-        (min (S₁.card : ℝ) (R₁.card : ℝ) * Real.log q) * ∑ k ∈ s, boundary (f k) :=
-    mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_right (min_le_left _ _) hlog) hbf
-  have hle_gh :
-      (min (min (S₁.card : ℝ) (R₁.card : ℝ)) (min (S₂.card : ℝ) (R₂.card : ℝ)) * Real.log q) *
-          (∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) ≤
-        (min (S₂.card : ℝ) (R₂.card : ℝ) * Real.log q) *
-          (∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) :=
-    mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_right (min_le_right _ _) hlog) hbgh
-  rw [abs_le]
-  constructor <;> linarith
 
 theorem abs_mutualInfo_biUnion_union_edge_circuit_le_add_min_depth_everyLine₂
     {q : ℕ} {ι κ μ : Type*} (gs : List (EdgeGate L q))
@@ -2908,45 +2899,10 @@ theorem abs_mutualInfo_biUnion_union_edge_circuit_le_add_min_depth_everyLine₂
           ∑ k ∈ s, boundary (f k) +
         (min (2 * (D : ℝ)) (min (S₂.card : ℝ) (R₂.card : ℝ)) * Real.log q) *
           (∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  have hpos := mutualInfo_biUnion_union_right_edge_circuit_le_add_min_depth_everyLine₂
+  rw [abs_mutualInformation_eq _ ((runLocalGates_norm _ _).trans (productGround_norm c))]
+  exact mutualInfo_biUnion_union_right_edge_circuit_le_add_min_depth_everyLine₂
     gs s f t g u h S₁ R₁ S₂ R₂ c D hD hk₀ hrowf₀ hcolf₀ hS₁f₀ hR₁f₀
     hl₀ hrowg₀ hcolg₀ hS₂g₀ hR₂g₀
-  have hneg₁ := neg_mutualInformation_le_vonNeumannEntropy_union
-    _ hΩ (s.biUnion f) (t.biUnion g ∪ u.biUnion h)
-  have hcomm : s.biUnion f ∪ (t.biUnion g ∪ u.biUnion h) =
-      u.biUnion h ∪ s.biUnion f ∪ t.biUnion g := by
-    rw [← Finset.union_assoc, Finset.union_comm (s.biUnion f ∪ t.biUnion g) (u.biUnion h),
-      Finset.union_assoc]
-  rw [hcomm] at hneg₁
-  have hneg₂ := vonNeumannEntropy_biUnion₃_union_edge_circuit_le_min_depth_everyLine₂
-    gs u h s f t g S₁ R₁ S₂ R₂ c D hD hk₀ hrowf₀ hcolf₀ hS₁f₀ hR₁f₀
-    hl₀ hrowg₀ hcolg₀ hS₂g₀ hR₂g₀
-  have hbf : 0 ≤ ∑ k ∈ s, boundary (f k) :=
-    Finset.sum_nonneg (fun k _ => boundary_nonneg (f k))
-  have hbgh : 0 ≤ ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m) :=
-    add_nonneg (Finset.sum_nonneg (fun l _ => boundary_nonneg (g l)))
-      (Finset.sum_nonneg (fun m _ => boundary_nonneg (h m)))
-  have hlog : 0 ≤ Real.log (q : ℝ) := Real.log_natCast_nonneg q
-  have hle_f :
-      (min (2 * (D : ℝ))
-          (min (min (S₁.card : ℝ) (R₁.card : ℝ)) (min (S₂.card : ℝ) (R₂.card : ℝ))) *
-          Real.log q) * ∑ k ∈ s, boundary (f k) ≤
-        (min (2 * (D : ℝ)) (min (S₁.card : ℝ) (R₁.card : ℝ)) * Real.log q) *
-          ∑ k ∈ s, boundary (f k) :=
-    mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_right (min_le_min_left _ (min_le_left _ _)) hlog) hbf
-  have hle_gh :
-      (min (2 * (D : ℝ))
-          (min (min (S₁.card : ℝ) (R₁.card : ℝ)) (min (S₂.card : ℝ) (R₂.card : ℝ))) *
-          Real.log q) * (∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) ≤
-        (min (2 * (D : ℝ)) (min (S₂.card : ℝ) (R₂.card : ℝ)) * Real.log q) *
-          (∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) :=
-    mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_right (min_le_min_left _ (min_le_right _ _)) hlog) hbgh
-  rw [abs_le]
-  constructor <;> linarith
 
 theorem neg_tripartiteInfo_biUnion₃_le_add_min_colRow_compl_log_bdry_of_everyLine₂
     {q : ℕ} {ι κ μ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -3168,27 +3124,6 @@ theorem abs_tripartiteInfo_biUnion₃_edge_circuit_le_max_min_depth_properBox_ev
       (mul_le_mul_of_nonneg_right (le_max_right _ _) hlog) hbf
   rw [abs_le]
   constructor <;> linarith
-
-theorem vonNeumannEntropy_inter_le_mutualInformation
-    {q : ℕ} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
-    (A B : Finset (Vertex L)) :
-    vonNeumannEntropy Ω (A ∩ B) ≤ mutualInformation Ω A B := by
-  have hsub := vonNeumannEntropy_submodular Ω hΩ A B
-  linarith [show mutualInformation Ω A B =
-    vonNeumannEntropy Ω A + vonNeumannEntropy Ω B - vonNeumannEntropy Ω (A ∪ B) from rfl]
-
-theorem mutualInformation_nonneg
-    {q : ℕ} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
-    (A B : Finset (Vertex L)) :
-    0 ≤ mutualInformation Ω A B :=
-  (vonNeumannEntropy_nonneg Ω hΩ (A ∩ B)).trans
-    (vonNeumannEntropy_inter_le_mutualInformation Ω hΩ A B)
-
-theorem abs_mutualInformation_eq
-    {q : ℕ} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
-    (A B : Finset (Vertex L)) :
-    |mutualInformation Ω A B| = mutualInformation Ω A B :=
-  abs_of_nonneg (mutualInformation_nonneg Ω hΩ A B)
 
 theorem abs_mutualInfo_biUnion_union_le_add_min_colRow_log_bdry_of_properBox_everyLine₂
     {q : ℕ} {ι κ μ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)

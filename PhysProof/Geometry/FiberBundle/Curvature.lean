@@ -821,21 +821,9 @@ theorem gellMann_vspin_doublet_in_cartan (X Y : Fin 8 → ℝ)
     bracketSC gellMann X Y 6 = 0 ∧
     bracketSC gellMann X Y 2 = (1 / 2) * (X 3 * Y 4 - X 4 * Y 3) ∧
     bracketSC gellMann X Y 7 = (1 / 2) * (X 3 * Y 4 - X 4 * Y 3) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-  · simp [bracketSC, gellMann, gm3raw, Fin.sum_univ_eight,
-          hX0, hX1, hX5, hX6, hY0, hY1, hY2, hY5, hY6, hY7]
-  · simp [bracketSC, gellMann, gm3raw, Fin.sum_univ_eight,
-          hX0, hX1, hX5, hX6, hY0, hY1, hY2, hY5, hY6, hY7]
-  · simp [bracketSC, gellMann, gm3raw, Fin.sum_univ_eight,
-          hX0, hX1, hX5, hX6, hY0, hY1, hY2, hY5, hY6, hY7]
-  · simp [bracketSC, gellMann, gm3raw, Fin.sum_univ_eight,
-          hX0, hX1, hX5, hX6, hY0, hY1, hY2, hY5, hY6, hY7]
-  · simp [bracketSC, gellMann, gm3raw, Fin.sum_univ_eight,
-          hX0, hX1, hX5, hX6, hY0, hY1, hY2, hY5, hY6, hY7]
-    ring
-  · simp [bracketSC, gellMann, gm3raw, Fin.sum_univ_eight,
-          hX0, hX1, hX5, hX6, hY0, hY1, hY2, hY5, hY6, hY7]
-    ring
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+    simp [bracketSC, gellMann, gm3raw, Fin.sum_univ_eight,
+      hX0, hX1, hX5, hX6, hY0, hY1, hY2, hY5, hY6, hY7] <;> ring
 
 theorem gellMann_uspin_doublet_in_cartan (X Y : Fin 8 → ℝ)
     (hX0 : X 0 = 0) (hX1 : X 1 = 0) (_hX2 : X 2 = 0)
@@ -848,21 +836,9 @@ theorem gellMann_uspin_doublet_in_cartan (X Y : Fin 8 → ℝ)
     bracketSC gellMann X Y 4 = 0 ∧
     bracketSC gellMann X Y 2 = -(1 / 2) * (X 5 * Y 6 - X 6 * Y 5) ∧
     bracketSC gellMann X Y 7 = (1 / 2) * (X 5 * Y 6 - X 6 * Y 5) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-  · simp [bracketSC, gellMann, gm3raw, Fin.sum_univ_eight,
-          hX0, hX1, hX3, hX4, hY0, hY1, hY2, hY3, hY4, hY7]
-  · simp [bracketSC, gellMann, gm3raw, Fin.sum_univ_eight,
-          hX0, hX1, hX3, hX4, hY0, hY1, hY2, hY3, hY4, hY7]
-  · simp [bracketSC, gellMann, gm3raw, Fin.sum_univ_eight,
-          hX0, hX1, hX3, hX4, hY0, hY1, hY2, hY3, hY4, hY7]
-  · simp [bracketSC, gellMann, gm3raw, Fin.sum_univ_eight,
-          hX0, hX1, hX3, hX4, hY0, hY1, hY2, hY3, hY4, hY7]
-  · simp [bracketSC, gellMann, gm3raw, Fin.sum_univ_eight,
-          hX0, hX1, hX3, hX4, hY0, hY1, hY2, hY3, hY4, hY7]
-    ring
-  · simp [bracketSC, gellMann, gm3raw, Fin.sum_univ_eight,
-          hX0, hX1, hX3, hX4, hY0, hY1, hY2, hY3, hY4, hY7]
-    ring
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+    simp [bracketSC, gellMann, gm3raw, Fin.sum_univ_eight,
+      hX0, hX1, hX3, hX4, hY0, hY1, hY2, hY3, hY4, hY7] <;> ring
 
 theorem gellMann_isospin_doublet_in_cartan (X Y : Fin 8 → ℝ)
     (_hX2 : X 2 = 0) (hX3 : X 3 = 0) (hX4 : X 4 = 0)
@@ -875,20 +851,9 @@ theorem gellMann_isospin_doublet_in_cartan (X Y : Fin 8 → ℝ)
     bracketSC gellMann X Y 6 = 0 ∧
     bracketSC gellMann X Y 2 = X 0 * Y 1 - X 1 * Y 0 ∧
     bracketSC gellMann X Y 7 = 0 := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-  · simp [bracketSC, gellMann, gm3raw, Fin.sum_univ_eight,
-          hX3, hX4, hX5, hX6, hY2, hY3, hY4, hY5, hY6, hY7]
-  · simp [bracketSC, gellMann, gm3raw, Fin.sum_univ_eight,
-          hX3, hX4, hX5, hX6, hY2, hY3, hY4, hY5, hY6, hY7]
-  · simp [bracketSC, gellMann, gm3raw, Fin.sum_univ_eight,
-          hX3, hX4, hX5, hX6, hY2, hY3, hY4, hY5, hY6, hY7]
-  · simp [bracketSC, gellMann, gm3raw, Fin.sum_univ_eight,
-          hX3, hX4, hX5, hX6, hY2, hY3, hY4, hY5, hY6, hY7]
-  · simp [bracketSC, gellMann, gm3raw, Fin.sum_univ_eight,
-          hX3, hX4, hX5, hX6, hY2, hY3, hY4, hY5, hY6, hY7]
-    ring
-  · simp [bracketSC, gellMann, gm3raw, Fin.sum_univ_eight,
-          hX3, hX4, hX5, hX6, hY2, hY3, hY4, hY5, hY6, hY7]
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+    simp [bracketSC, gellMann, gm3raw, Fin.sum_univ_eight,
+      hX3, hX4, hX5, hX6, hY2, hY3, hY4, hY5, hY6, hY7] <;> ring
 
 theorem gellMann_ad_v3_vspin_normalized (X : Fin 8 → ℝ) :
     bracketSC gellMann

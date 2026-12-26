@@ -2721,138 +2721,6 @@ theorem creation_adjoint (f : h) (Φ Ψ : BoseFockSpace h)
   refine tsum_congr (fun n => ?_)
   exact creationH_adjoint h f n (Φ.1 n) (Ψ.1 (n + 1))
 
-set_option backward.isDefEq.respectTransparency false in
-theorem ccr_vacuum (f g : h) :
-    annihilation h f (creation h g (vacuum h)) -
-    creation h g (annihilation h f (vacuum h)) =
-    (inner (𝕜 := ℂ) f g : ℂ) • (vacuum h) := by
-  rw [vacuum_annihilation, creation_zero]
-  simp only [sub_zero]
-  apply lp.ext; funext n
-  have hcv := creation_vacuum_component h g
-  set Ψ := creation h g (vacuum h) with hΨ_def
-  set ann_comp : (k : ℕ) → BosonNParticleSpace h k := fun k =>
-    annihilationH h f k (Ψ.1 (k + 1)) with hann_def
-  have hann_zero : ∀ k, k ≥ 1 → ann_comp k = 0 := by
-    intro k hk
-    change annihilationH h f k (Ψ.1 (k + 1)) = 0
-    have : Ψ.1 (k + 1) = 0 := by
-      have h2 : k + 1 ≥ 2 := by omega
-      obtain ⟨m, hm⟩ : ∃ m, k + 1 = m + 2 := ⟨k - 1, by omega⟩
-      rw [hm]; exact hcv (m + 2) ▸ rfl
-    rw [this, map_zero]
-  have hmem : Memℓp ann_comp 2 := by
-    apply (memℓp_zero ?_).of_exponent_ge zero_le
-    apply (Set.finite_singleton 0).subset
-    intro k hk
-    simp only [Set.mem_setOf_eq, Ne] at hk
-    exact Set.mem_singleton_iff.mpr (by
-      by_contra h_ne
-      have : k ≥ 1 := Nat.one_le_iff_ne_zero.mpr h_ne
-      exact hk (hann_zero k this))
-  match n with
-  | 0 =>
-    change (annihilation h f Ψ).1 0 = _
-    simp only [annihilation]
-    rw [dif_pos hmem]
-    show annihilationH h f 0 (Ψ.1 1) = _
-    rw [show Ψ.1 1 = creationH h g 0 ((vacuum h).1 0) from hcv 1]
-    have hvac0 : (vacuum h).1 0 =
-        ((vacuumAlg h : BosonNParticleSpaceAlg h 0) :
-          UniformSpace.Completion (BosonNParticleSpaceAlg h 0)) := by
-      simp only [vacuum, lp.single_apply_self]
-      rfl
-    rw [hvac0]
-    rw [show creationH h g 0
-          ((vacuumAlg h : BosonNParticleSpaceAlg h 0) :
-            UniformSpace.Completion (BosonNParticleSpaceAlg h 0))
-        = ((creationComponentL h g 0 (vacuumAlg h) : BosonNParticleSpaceAlg h 1) :
-            UniformSpace.Completion (BosonNParticleSpaceAlg h 1)) from
-      (creationComponentL h g 0).completion_apply_coe (vacuumAlg h)]
-    rw [show annihilationH h f 0
-          ((creationComponentL h g 0 (vacuumAlg h) : BosonNParticleSpaceAlg h 1) :
-            UniformSpace.Completion (BosonNParticleSpaceAlg h 1))
-        = ((annihilationComponentL h f 0
-            (creationComponentL h g 0 (vacuumAlg h)) : BosonNParticleSpaceAlg h 0) :
-            UniformSpace.Completion (BosonNParticleSpaceAlg h 0)) from
-      (annihilationComponentL h f 0).completion_apply_coe
-        (creationComponentL h g 0 (vacuumAlg h))]
-    have h_alg : annihilationComponentL h f 0
-          (creationComponentL h g 0 (vacuumAlg h)) =
-        (inner (𝕜 := ℂ) f g) • vacuumAlg h := by
-      change annihilationComponent h f 0
-          (creationComponent h g 0 (vacuumAlg h)) =
-        (inner (𝕜 := ℂ) f g) • vacuumAlg h
-      simp only [vacuumAlg]
-      have h_create :
-          creationComponent h g 0
-            (SymmetricPower.tprod ℂ (ι := Fin 0) (M := h) Fin.elim0) =
-          SymmetricPower.tprod ℂ (ι := Fin 1) (M := h) (Fin.cons g Fin.elim0) := by
-        change creationFun h g 0 (SymmetricPower.tprod ℂ Fin.elim0) =
-               SymmetricPower.tprod ℂ (Fin.cons g Fin.elim0)
-        change AddCon.lift _
-          (creationOnPiTensor h g 0).toAddMonoidHom
-          (creationOnPiTensor_respects h g 0)
-          ((addConGen (SymmetricPower.Rel ℂ (Fin 0) h)).mk'
-            (PiTensorProduct.tprod ℂ Fin.elim0)) =
-          (addConGen (SymmetricPower.Rel ℂ (Fin 1) h)).mk'
-            (PiTensorProduct.tprod ℂ (Fin.cons g Fin.elim0))
-        rw [AddCon.lift_mk']
-        change (creationOnPiTensor h g 0)
-          (PiTensorProduct.tprod ℂ Fin.elim0) =
-          (addConGen (SymmetricPower.Rel ℂ (Fin 1) h)).mk'
-            (PiTensorProduct.tprod ℂ (Fin.cons g Fin.elim0))
-        simp only [creationOnPiTensor, PiTensorProduct.lift.tprod,
-          creationMultilinear, MultilinearMap.curryLeft_apply]
-        rfl
-      rw [h_create]
-      have h_annihilate : annihilationComponent h f 0
-          (SymmetricPower.tprod ℂ (ι := Fin 1) (M := h) (Fin.cons g Fin.elim0)) =
-          (inner (𝕜 := ℂ) f g) • SymmetricPower.tprod ℂ (ι := Fin 0) (M := h) Fin.elim0 := by
-        change annihilationFun h f 0
-          (SymmetricPower.tprod ℂ (Fin.cons g Fin.elim0)) =
-          (inner (𝕜 := ℂ) f g) • SymmetricPower.tprod ℂ Fin.elim0
-        change AddCon.lift _
-          (annihilationOnPiTensor h f 0).toAddMonoidHom
-          (annihilationOnPiTensor_respects h f 0)
-          ((addConGen (SymmetricPower.Rel ℂ (Fin 1) h)).mk'
-            (PiTensorProduct.tprod ℂ
-              (Fin.cons g Fin.elim0))) =
-          (inner (𝕜 := ℂ) f g) •
-            SymmetricPower.tprod ℂ Fin.elim0
-        rw [AddCon.lift_mk']
-        change (annihilationOnPiTensor h f 0)
-          (PiTensorProduct.tprod ℂ (Fin.cons g Fin.elim0)) =
-          (inner (𝕜 := ℂ) f g) •
-            SymmetricPower.tprod ℂ Fin.elim0
-        simp only [annihilationOnPiTensor, PiTensorProduct.lift.tprod,
-                    annihilationMultilinear, MultilinearMap.sum_apply]
-        rw [Fin.sum_univ_one]
-        simp only [contractionAtJ, MultilinearMap.coe_mk, Fin.cons_zero]
-        rfl
-      exact h_annihilate
-    rw [h_alg]
-    rw [show ((((inner (𝕜 := ℂ) f g) • vacuumAlg h : BosonNParticleSpaceAlg h 0) :
-              UniformSpace.Completion (BosonNParticleSpaceAlg h 0)))
-        = (inner (𝕜 := ℂ) f g) •
-              ((vacuumAlg h : BosonNParticleSpaceAlg h 0) :
-                UniformSpace.Completion (BosonNParticleSpaceAlg h 0)) from
-      UniformSpace.Completion.coe_smul (inner (𝕜 := ℂ) f g) (vacuumAlg h)]
-    rw [← hvac0]
-    rfl
-  | n + 1 =>
-    change (annihilation h f Ψ).1 (n + 1) = _
-    simp only [annihilation]
-    rw [dif_pos hmem]
-    show annihilationH h f (n + 1) (Ψ.1 (n + 2)) = _
-    have : Ψ.1 (n + 2) = 0 := by
-      rw [show n + 2 = (n) + 2 from rfl]; exact hcv (n + 2) ▸ rfl
-    rw [this, map_zero]
-    symm; change (inner (𝕜 := ℂ) f g) • (vacuum h).1 (n + 1) = 0
-    rw [show (vacuum h).1 (n + 1) = (0 : BosonNParticleSpace h (n + 1)) from by
-      simp [vacuum]]
-    exact smul_zero _
-
 private lemma creationComponent_tprod (f : h) (n : ℕ) (v : Fin n → h) :
     creationComponent h f n (SymmetricPower.tprod ℂ v) =
     SymmetricPower.tprod ℂ (Fin.cons f v) :=
@@ -3077,6 +2945,15 @@ theorem ccr (f g : h) (Ψ : BoseFockSpace h)
         = (inner (𝕜 := ℂ) f g : ℂ) • Ψ.1 (k + 1)
     rw [hcre_valS (k + 1), hann_valS k]
     exact ccr_sectorH_succ h f g k (Ψ.1 (k + 1))
+
+set_option backward.isDefEq.respectTransparency false in
+theorem ccr_vacuum (f g : h) :
+    annihilation h f (creation h g (vacuum h)) -
+    creation h g (annihilation h f (vacuum h)) =
+    (inner (𝕜 := ℂ) f g : ℂ) • (vacuum h) :=
+  ccr h f g (vacuum h) ⟨1, fun n hn => by
+    simp only [vacuum]
+    exact lp.single_apply_ne 2 0 _ (by omega)⟩
 
 def finiteParticle : Submodule ℂ (BoseFockSpace h) where
   carrier := { Ψ | ∃ N, ∀ n, N ≤ n → Ψ.1 n = 0 }
@@ -3303,44 +3180,13 @@ theorem segalFn_not_additive
 
 def FP (Ψ : BoseFockSpace h) : Prop := ∃ N, ∀ n, N ≤ n → Ψ.1 n = 0
 
-lemma creMem (f : h) (Ψ : BoseFockSpace h) (hΨ : FP Ψ) :
-    Memℓp (fun n => match n with
-      | 0 => (0 : BosonNParticleSpace h 0)
-      | k + 1 => creationH h f k (Ψ.1 k)) 2 := by
-  obtain ⟨N, hN⟩ := hΨ
-  apply (memℓp_zero ?_).of_exponent_ge zero_le
-  apply Set.Finite.subset (Set.finite_Iic N)
-  intro n hn
-  simp only [Set.mem_setOf_eq, ne_eq] at hn
-  rw [Set.mem_Iic]
-  match n with
-  | 0 => exact Nat.zero_le N
-  | k + 1 =>
-    by_contra hgt
-    rw [not_le] at hgt
-    apply hn
-    show creationH h f k (Ψ.1 k) = 0
-    rw [hN k (by omega), map_zero]
-
-lemma annMem (f : h) (Ψ : BoseFockSpace h) (hΨ : FP Ψ) :
-    Memℓp (fun n => annihilationH h f n (Ψ.1 (n + 1))) 2 := by
-  obtain ⟨N, hN⟩ := hΨ
-  apply (memℓp_zero ?_).of_exponent_ge zero_le
-  apply Set.Finite.subset (Set.finite_Iic N)
-  intro n hn
-  simp only [Set.mem_setOf_eq, ne_eq] at hn
-  rw [Set.mem_Iic]
-  by_contra hgt
-  rw [not_le] at hgt
-  exact hn (by rw [hN (n + 1) (by omega), map_zero])
-
 set_option backward.isDefEq.respectTransparency false in
 lemma creation_coe_succ (f : h) (Ψ : BoseFockSpace h) (hΨ : FP Ψ) (n : ℕ) :
     (creation h f Ψ).1 (n + 1) = creationH h f n (Ψ.1 n) := by
   simp only [creation]
   split
   · rfl
-  · rename_i hmem; exact absurd (creMem f Ψ hΨ) hmem
+  · rename_i hmem; exact absurd (creation_memℓp_of_finite h f Ψ _ hΨ.choose_spec) hmem
 
 set_option backward.isDefEq.respectTransparency false in
 lemma annihilation_coe (f : h) (Ψ : BoseFockSpace h) (hΨ : FP Ψ) (n : ℕ) :
@@ -3348,7 +3194,7 @@ lemma annihilation_coe (f : h) (Ψ : BoseFockSpace h) (hΨ : FP Ψ) (n : ℕ) :
   simp only [annihilation]
   split
   · rfl
-  · rename_i hmem; exact absurd (annMem f Ψ hΨ) hmem
+  · rename_i hmem; exact absurd (annihilation_memℓp_of_finite h f Ψ _ hΨ.choose_spec) hmem
 
 lemma FP_creation (f : h) (Ψ : BoseFockSpace h) (hΨ : FP Ψ) : FP (creation h f Ψ) := by
   obtain ⟨N, hN⟩ := hΨ
@@ -3445,7 +3291,8 @@ lemma norm_y_eq (f : h) (n : ℕ) : ‖y f n‖ = ‖(y f n).1 n‖ := by
 lemma norm_y_rec (f : h) (n : ℕ) :
     ‖y f (n + 1)‖ ^ 2 = ((n : ℝ) + 1) * ‖f‖ ^ 2 * ‖y f n‖ ^ 2 := by
   have hadj := creation_adjoint h f (y f n) (y f (n + 1))
-      (creMem f (y f n) (FP_y f n)) (annMem f (y f (n + 1)) (FP_y f (n + 1)))
+      (creation_memℓp_of_finite h f (y f n) _ (FP_y f n).choose_spec)
+      (annihilation_memℓp_of_finite h f (y f (n + 1)) _ (FP_y f (n + 1)).choose_spec)
   rw [show creation h f (y f n) = y f (n + 1) from rfl, ann_y f n,
       inner_smul_right] at hadj
   simp only [inner_self_eq_norm_sq_to_K] at hadj
@@ -5006,104 +4853,6 @@ theorem creation_vacuum_component (g : h) (n : ℕ) :
     change fermionicCreationH h g (n + 1) ((vacuum h).1 (n + 1)) = 0
     rw [hvac_succ]; exact map_zero _
 
-set_option backward.isDefEq.respectTransparency false in
-theorem car_vacuum (f g : h) :
-    annihilation h f (creation h g (vacuum h)) +
-    creation h g (annihilation h f (vacuum h)) =
-    (inner (𝕜 := ℂ) f g : ℂ) • (vacuum h) := by
-  rw [vacuum_annihilation, creation_zero]
-  simp only [add_zero]
-  apply lp.ext; funext n
-  have hcv := creation_vacuum_component h g
-  set Ψ := creation h g (vacuum h) with hΨ_def
-  set ann_comp : (k : ℕ) → FermionNParticleSpace h k := fun k =>
-    fermionicAnnihilationH h f k (Ψ.1 (k + 1)) with hann_def
-  have hann_zero : ∀ k, k ≥ 1 → ann_comp k = 0 := by
-    intro k hk
-    change fermionicAnnihilationH h f k (Ψ.1 (k + 1)) = 0
-    have : Ψ.1 (k + 1) = 0 := by
-      have h2 : k + 1 ≥ 2 := by omega
-      obtain ⟨m, hm⟩ : ∃ m, k + 1 = m + 2 := ⟨k - 1, by omega⟩
-      rw [hm]; exact hcv (m + 2) ▸ rfl
-    rw [this, map_zero]
-  have hmem : Memℓp ann_comp 2 := by
-    apply (memℓp_zero ?_).of_exponent_ge zero_le
-    apply (Set.finite_singleton 0).subset
-    intro k hk
-    simp only [Set.mem_setOf_eq, Ne] at hk
-    exact Set.mem_singleton_iff.mpr (by
-      by_contra h_ne
-      have : k ≥ 1 := Nat.one_le_iff_ne_zero.mpr h_ne
-      exact hk (hann_zero k this))
-  match n with
-  | 0 =>
-    change (annihilation h f Ψ).1 0 = _
-    simp only [annihilation]
-    rw [dif_pos hmem]
-    show fermionicAnnihilationH h f 0 (Ψ.1 1) = _
-    rw [show Ψ.1 1 = fermionicCreationH h g 0 ((vacuum h).1 0) from hcv 1]
-    have hvac0 : (vacuum h).1 0 =
-        ((vacuumAlg h : FermionNParticleSpaceAlg h 0) :
-          UniformSpace.Completion (FermionNParticleSpaceAlg h 0)) := by
-      simp only [vacuum, lp.single_apply_self]
-      rfl
-    rw [hvac0]
-    rw [show fermionicCreationH h g 0
-          ((vacuumAlg h : FermionNParticleSpaceAlg h 0) :
-            UniformSpace.Completion (FermionNParticleSpaceAlg h 0))
-        = ((fermionicCreationComponentL h g 0 (vacuumAlg h) : FermionNParticleSpaceAlg h 1) :
-            UniformSpace.Completion (FermionNParticleSpaceAlg h 1)) from
-      (fermionicCreationComponentL h g 0).completion_apply_coe (vacuumAlg h)]
-    rw [show fermionicAnnihilationH h f 0
-          ((fermionicCreationComponentL h g 0 (vacuumAlg h) : FermionNParticleSpaceAlg h 1) :
-            UniformSpace.Completion (FermionNParticleSpaceAlg h 1))
-        = ((fermionicAnnihilationComponentL h f 0
-            (fermionicCreationComponentL h g 0 (vacuumAlg h)) : FermionNParticleSpaceAlg h 0) :
-            UniformSpace.Completion (FermionNParticleSpaceAlg h 0)) from
-      (fermionicAnnihilationComponentL h f 0).completion_apply_coe
-        (fermionicCreationComponentL h g 0 (vacuumAlg h))]
-    have h_alg : fermionicAnnihilationComponentL h f 0
-          (fermionicCreationComponentL h g 0 (vacuumAlg h)) =
-        (inner (𝕜 := ℂ) f g) • vacuumAlg h := by
-      change fermionicAnnihilationComponent h f 0
-          (fermionicCreationComponent h g 0 (vacuumAlg h)) =
-        (inner (𝕜 := ℂ) f g) • vacuumAlg h
-      have hvac₀_val : (vacuumAlg h : ↥(⋀[ℂ]^0 h)).val = (1 : ExteriorAlgebra ℂ h) := rfl
-      have h_create_val :
-          (fermionicCreationComponent h g 0 (vacuumAlg h) : ↥(⋀[ℂ]^1 h)).val =
-          (ExteriorAlgebra.ι ℂ (M := h)) g * (1 : ExteriorAlgebra ℂ h) := by
-        change (ExteriorAlgebra.ι ℂ (M := h)) g * (vacuumAlg h : ↥(⋀[ℂ]^0 h)).val = _
-        rw [hvac₀_val]
-      apply Subtype.ext
-      change CliffordAlgebra.contractLeft ((innerSL ℂ f).toLinearMap)
-          ((fermionicCreationComponent h g 0 (vacuumAlg h) : ↥(⋀[ℂ]^1 h)).val) = _
-      rw [h_create_val]
-      have h_car := car_sector_level h f g (1 : ExteriorAlgebra ℂ h)
-      rw [CliffordAlgebra.contractLeft_one, mul_zero, add_zero] at h_car
-      rw [h_car]
-      rfl
-    rw [h_alg]
-    rw [show ((((inner (𝕜 := ℂ) f g) • vacuumAlg h : FermionNParticleSpaceAlg h 0) :
-              UniformSpace.Completion (FermionNParticleSpaceAlg h 0)))
-        = (inner (𝕜 := ℂ) f g) •
-              ((vacuumAlg h : FermionNParticleSpaceAlg h 0) :
-                UniformSpace.Completion (FermionNParticleSpaceAlg h 0)) from
-      UniformSpace.Completion.coe_smul (inner (𝕜 := ℂ) f g) (vacuumAlg h)]
-    rw [← hvac0]
-    rfl
-  | n + 1 =>
-    change (annihilation h f Ψ).1 (n + 1) = _
-    simp only [annihilation]
-    rw [dif_pos hmem]
-    show fermionicAnnihilationH h f (n + 1) (Ψ.1 (n + 2)) = _
-    have : Ψ.1 (n + 2) = 0 := by
-      rw [show n + 2 = (n) + 2 from rfl]; exact hcv (n + 2) ▸ rfl
-    rw [this, map_zero]
-    symm; change (inner (𝕜 := ℂ) f g) • (vacuum h).1 (n + 1) = 0
-    rw [show (vacuum h).1 (n + 1) = (0 : FermionNParticleSpace h (n + 1)) from by
-      simp [vacuum]]
-    exact smul_zero _
-
 private lemma fermionicCreationH_norm_le (f : h) (n : ℕ) (y : FermionNParticleSpace h n) :
     ‖fermionicCreationH h f n y‖ ≤ ‖f‖ * ‖y‖ := by
   refine UniformSpace.Completion.induction_on y
@@ -5338,6 +5087,13 @@ theorem car (f g : h) (Ψ : FermiFockSpace h) :
         = (inner (𝕜 := ℂ) f g : ℂ) • Ψ.1 (k + 1)
     rw [hcre_valS (k + 1), hann_valS k]
     exact car_sectorH_succ h f g k (Ψ.1 (k + 1))
+
+set_option backward.isDefEq.respectTransparency false in
+theorem car_vacuum (f g : h) :
+    annihilation h f (creation h g (vacuum h)) +
+    creation h g (annihilation h f (vacuum h)) =
+    (inner (𝕜 := ℂ) f g : ℂ) • (vacuum h) :=
+  car h f g (vacuum h)
 
 set_option backward.isDefEq.respectTransparency false in
 theorem pauli_exclusion (f : h) (Ψ : FermiFockSpace h) :

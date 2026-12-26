@@ -1,4 +1,5 @@
 import PhysProof.Physics.QFT.HKClustering.Fredenhagen
+import PhysProof.Physics.QFT.HKClustering.Relations
 import PhysProof.Physics.QFT.FreeField.FreeScalarFiniteTubeCovarianceReduction
 import PhysProof.Physics.QFT.FreeField.FreeScalarTimeWidthClustering
 
@@ -109,70 +110,6 @@ theorem free_net_fredenhagen (O V : Set MinkowskiSpace) {r : ℝ} (hr : 0 < r)
         Real.sqrt (‖A₁.adjoint Ω‖ * ‖B₁ Ω‖ * ‖A₁ Ω‖ * ‖B₁.adjoint Ω‖) :=
   fredenhagen_open (free_gappedVacuum m hm) hr (commutesOnCollar m hm O V r hcollar A B)
 
-def far (R : ℝ) : MinkowskiSpace := ![0, R, 0, 0]
-
-theorem far_collar {R : ℝ} {x : MinkowskiSpace} (hx : x ∈ Metric.ball (far R) (1 / 4))
-    (t : ℝ) (ht : |t| < R - 9 / 2) :
-    poincareActOnRegion (timeElement t) (poincareActOnRegion (translationElement x) box) ⊆
-      causalComplement box := by
-  have hc0 : |x 0| < 1 / 4 := by
-    have hnorm : ‖x - far R‖ < 1 / 4 := by simpa [dist_eq_norm] using hx
-    have hi := norm_le_pi_norm (x - far R) 0
-    simp only [Pi.sub_apply, Real.norm_eq_abs] at hi
-    have : far R 0 = 0 := rfl
-    rw [this, sub_zero] at hi
-    linarith
-  have hc1 : |x 1 - R| < 1 / 4 := by
-    have hnorm : ‖x - far R‖ < 1 / 4 := by simpa [dist_eq_norm] using hx
-    have hi := norm_le_pi_norm (x - far R) 1
-    simp only [Pi.sub_apply, Real.norm_eq_abs] at hi
-    have : far R 1 = R := rfl
-    rw [this] at hi
-    linarith
-  rw [timeElement, translation_region, translationElement, translation_region]
-  rintro _ ⟨_, ⟨w, hw, rfl⟩, rfl⟩ a ha
-  have ha0 := abs_lt.mp (ha 0)
-  have ha1 := abs_lt.mp (ha 1)
-  have hw0 := abs_lt.mp (hw 0)
-  have hw1 := abs_lt.mp (hw 1)
-  have ht' := abs_lt.mp ht
-  have hc0' := abs_lt.mp hc0
-  have hc1' := abs_lt.mp hc1
-  rw [gt_iff_lt, lorentz_square]
-  simp only [Pi.sub_apply, Pi.add_apply, Pi.single_eq_same,
-    Pi.single_eq_of_ne (by decide : (1 : Fin 4) ≠ 0),
-    Pi.single_eq_of_ne (by decide : (2 : Fin 4) ≠ 0),
-    Pi.single_eq_of_ne (by decide : (3 : Fin 4) ≠ 0), add_zero]
-  have hs : R - 9 / 4 < w 1 + x 1 - a 1 := by linarith
-  have htime : |w 0 + x 0 + t - a 0| < R - 9 / 4 := by
-    rw [abs_lt]; constructor <;> linarith
-  have hRpos : 0 < R - 9 / 4 := lt_of_le_of_lt (abs_nonneg _) htime
-  have h1 : (w 0 + x 0 + t - a 0) ^ 2 < (R - 9 / 4) ^ 2 := by
-    rw [← sq_abs]; exact pow_lt_pow_left₀ htime (abs_nonneg _) (by norm_num)
-  have h2 : (R - 9 / 4) ^ 2 < (w 1 + x 1 - a 1) ^ 2 :=
-    pow_lt_pow_left₀ hs hRpos.le (by norm_num)
-  nlinarith [sq_nonneg (w 2 + x 2 - a 2), sq_nonneg (w 3 + x 3 - a 3)]
-
-theorem far_interior {R : ℝ} (hR : 9 / 2 < R) :
-    Metric.ball (far R) (1 / 4) ⊆ interior (localityDomain box box) := by
-  apply Metric.isOpen_ball.subset_interior_iff.mpr
-  intro x hx
-  have h := far_collar hx 0 (by rw [abs_zero]; linarith)
-  have ht0 : timeElement 0 = 1 := by
-    apply Prod.ext
-    · change (Pi.single 0 (0 : ℝ) : MinkowskiSpace) = 0
-      simp
-    · rfl
-  rw [ht0] at h
-  have hone : poincareActOnRegion (1 : PoincareCover)
-      (poincareActOnRegion (translationElement x) box) =
-      poincareActOnRegion (translationElement x) box := by
-    have : (1 : PoincareCover) = ((0 : MinkowskiSpace), (1 : SL2C)) := rfl
-    rw [this, translation_region]
-    simp
-  rw [hone] at h
-  exact h
-
 theorem free_net_nonvacuous (r : ℝ) (hr : 0 < r) :
     ∃ A B : BoseFockSpace (OneParticleSpace m hm) →L[ℂ] BoseFockSpace (OneParticleSpace m hm),
       GappedVacuum (energyPVM m hm) (2 * Real.pi * m) (vacuum (OneParticleSpace m hm)) ∧
@@ -186,11 +123,11 @@ theorem free_net_nonvacuous (r : ℝ) (hr : 0 < r) :
             ‖A (vacuum (OneParticleSpace m hm))‖ *
             ‖B.adjoint (vacuum (OneParticleSpace m hm))‖) := by
   obtain ⟨C, _, _, _, hh⟩ := local_observable_nonzero_control m hm
-  obtain ⟨x, hx, hne⟩ := hh (Metric.ball (far (r + 9 / 2)) (1 / 4)) Metric.isOpen_ball
-    ⟨far (r + 9 / 2), Metric.mem_ball_self (by norm_num)⟩ (far_interior (by linarith))
+  obtain ⟨x, hx, hne⟩ := hh (Metric.ball (Commutation.far (r + 9 / 2)) (1 / 4)) Metric.isOpen_ball
+    ⟨Commutation.far (r + 9 / 2), Metric.mem_ball_self (by norm_num)⟩ (Commutation.far_interior (by linarith))
   have hcollar : ∀ t : ℝ, |t| < r →
       poincareActOnRegion (timeElement t) (poincareActOnRegion (translationElement x) box) ⊆
-        causalComplement box := fun t ht => far_collar hx t (by linarith)
+        causalComplement box := fun t ht => Commutation.far_collar hx t (by linarith)
   let D := transform m hm (translationElement x) box C
   have hc := commutesOnCollar m hm box _ r hcollar (star C) D
   have hcov : covariance (vacuum (OneParticleSpace m hm))

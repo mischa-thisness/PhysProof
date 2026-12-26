@@ -1025,42 +1025,7 @@ theorem continuous_conj (A : HermitianMat d ℂ) :
     refine Continuous.mul ?_ (continuous_star.comp (hcoord j k))
     refine hsum_d Finset.univ _ fun l _ => ?_
     exact (hcoord i l).mul continuous_const
-  rw [continuous_iff_continuousAt]
-  intro C₀
-  rw [ContinuousAt, tendsto_iff_norm_sub_tendsto_zero]
-  have htend_e : ∀ (s : Finset e) (f : e → Matrix e d ℂ → ℝ),
-      (∀ x ∈ s, Filter.Tendsto (f x) (nhds C₀) (nhds 0)) →
-      Filter.Tendsto (fun C => ∑ x ∈ s, f x C) (nhds C₀) (nhds 0) := by
-    intro s f hf
-    classical
-    induction s using Finset.induction_on with
-    | empty => simpa using tendsto_const_nhds
-    | insert a s ha ih =>
-      simp_rw [Finset.sum_insert ha]
-      simpa using (hf a (Finset.mem_insert_self a s)).add
-        (ih fun x hx => hf x (Finset.mem_insert_of_mem hx))
-  have hsq_tend : Filter.Tendsto (fun C : Matrix e d ℂ => ‖A.conj C - A.conj C₀‖ ^ 2)
-      (nhds C₀) (nhds 0) := by
-    have hn : ∀ C : Matrix e d ℂ, ‖A.conj C - A.conj C₀‖ ^ 2 =
-        ∑ i : e, ∑ j : e, ‖(A.conj C).mat i j - (A.conj C₀).mat i j‖ ^ 2 := fun C => by
-      rw [← real_inner_self_eq_norm_sq, inner_eq_re_trace]
-      have hmul : ((A.conj C - A.conj C₀).mat * (A.conj C - A.conj C₀).mat).trace =
-          ∑ i, ∑ j, ((‖(A.conj C - A.conj C₀).mat i j‖ ^ 2 : ℝ) : ℂ) := by
-        simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply]
-        refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-        have hj : (A.conj C - A.conj C₀).mat j i = star ((A.conj C - A.conj C₀).mat i j) := by
-          rw [← Matrix.conjTranspose_apply, (A.conj C - A.conj C₀).H.eq]
-        rw [hj, Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq]
-      have hre := congrArg Complex.re hmul
-      simpa only [Complex.re_sum, Complex.ofReal_re, mat_sub, Matrix.sub_apply] using hre
-    simp_rw [hn]
-    refine htend_e Finset.univ _ fun i _ => htend_e Finset.univ _ fun j _ => ?_
-    have hc : Filter.Tendsto (fun C : Matrix e d ℂ => ‖(A.conj C).mat i j - (A.conj C₀).mat i j‖)
-        (nhds C₀) (nhds 0) :=
-      tendsto_iff_norm_sub_tendsto_zero.mp (hentry_cont i j).continuousAt
-    simpa using hc.pow 2
-  have hsqrt := (Real.continuous_sqrt.tendsto 0).comp hsq_tend
-  simpa [Function.comp_def, Real.sqrt_sq (norm_nonneg _)] using hsqrt
+  exact continuous_of_continuous_mat (continuous_matrix hentry_cont)
 
 theorem eq_conj_diagonal (A : HermitianMat d ℂ) :
     A = (diagonal ℂ A.H.eigenvalues).conj A.H.eigenvectorUnitary.val := by

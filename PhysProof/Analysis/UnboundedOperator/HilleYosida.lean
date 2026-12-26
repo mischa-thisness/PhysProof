@@ -19,6 +19,138 @@ open MeasureTheory Filter Set NormedSpace
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
+theorem dissipative_shiftByScalar_norm_bound
+    (A : UnboundedOperator H)
+    (hdiss : ∀ (x : A.domain), ((@inner ℂ H _ (A.toFun x) (↑x : H)) : ℂ).re ≤ 0)
+    (r : ℝ) (hr : 0 < r) (x : A.domain) :
+    r * ‖(↑x : H)‖ ≤ ‖A.shiftByScalar (↑r : ℂ) x‖ := by
+  by_cases hx : (↑x : H) = 0
+  · simp [hx]
+  ·
+    have hshift : A.shiftByScalar (↑r : ℂ) x = A.toFun x - (↑r : ℂ) • (↑x : H) :=
+      rfl
+    have hre : ((@inner ℂ H _ (A.shiftByScalar (↑r : ℂ) x) (↑x : H)) : ℂ).re
+        = ((@inner ℂ H _ (A.toFun x) (↑x : H)) : ℂ).re - r * ‖(↑x : H)‖ ^ 2 := by
+      rw [hshift, inner_sub_left, Complex.sub_re]
+      congr 1
+      rw [inner_smul_left, Complex.conj_ofReal]
+      rw [inner_self_eq_norm_sq_to_K (𝕜 := ℂ)]
+      change ((↑r : ℂ) * (↑(‖(↑x : H)‖) : ℂ) ^ 2).re = r * ‖(↑x : H)‖ ^ 2
+      have h1 : ((↑(‖(↑x : H)‖) : ℂ) ^ 2 : ℂ) = ((↑(‖(↑x : H)‖ ^ 2) : ℂ) : ℂ) := by
+        push_cast; ring
+      rw [h1, ← Complex.ofReal_mul, Complex.ofReal_re]
+    have hle : ((@inner ℂ H _ (A.shiftByScalar (↑r : ℂ) x) (↑x : H)) : ℂ).re
+        ≤ -(r * ‖(↑x : H)‖ ^ 2) := by
+      rw [hre]; linarith [hdiss x]
+    have hnonpos : ((@inner ℂ H _ (A.shiftByScalar (↑r : ℂ) x) (↑x : H)) : ℂ).re ≤ 0 := by
+      have h1 : 0 ≤ r * ‖(↑x : H)‖ ^ 2 := mul_nonneg hr.le (sq_nonneg _)
+      linarith
+    have habs_re : r * ‖(↑x : H)‖ ^ 2
+        ≤ |(((@inner ℂ H _ (A.shiftByScalar (↑r : ℂ) x) (↑x : H)) : ℂ).re)| := by
+      rw [abs_of_nonpos hnonpos]
+      linarith
+    have hcs : |(((@inner ℂ H _ (A.shiftByScalar (↑r : ℂ) x) (↑x : H)) : ℂ).re)|
+        ≤ ‖A.shiftByScalar (↑r : ℂ) x‖ * ‖(↑x : H)‖ := by
+      calc |(((@inner ℂ H _ (A.shiftByScalar (↑r : ℂ) x) (↑x : H)) : ℂ).re)|
+          ≤ ‖(@inner ℂ H _ (A.shiftByScalar (↑r : ℂ) x) (↑x : H))‖ :=
+            Complex.abs_re_le_norm _
+        _ ≤ ‖A.shiftByScalar (↑r : ℂ) x‖ * ‖(↑x : H)‖ :=
+            norm_inner_le_norm _ _
+    have hxne : ‖(↑x : H)‖ ≠ 0 := norm_ne_zero_iff.mpr hx
+    have hxpos : 0 < ‖(↑x : H)‖ := lt_of_le_of_ne (norm_nonneg _) (Ne.symm hxne)
+    have hchain : r * ‖(↑x : H)‖ ^ 2 ≤ ‖A.shiftByScalar (↑r : ℂ) x‖ * ‖(↑x : H)‖ :=
+      le_trans habs_re hcs
+    have hchain' : r * ‖(↑x : H)‖ * ‖(↑x : H)‖ ≤ ‖A.shiftByScalar (↑r : ℂ) x‖ * ‖(↑x : H)‖ := by
+      rw [sq] at hchain; linarith
+    exact le_of_mul_le_mul_right hchain' hxpos
+
+theorem dissipative_shiftByScalar_injective
+    (A : UnboundedOperator H)
+    (hdiss : ∀ (x : A.domain), ((@inner ℂ H _ (A.toFun x) (↑x : H)) : ℂ).re ≤ 0)
+    (r : ℝ) (hr : 0 < r) :
+    Function.Injective (A.shiftByScalar (↑r : ℂ)) := by
+  intro x y hxy
+  have hdiff : A.shiftByScalar (↑r : ℂ) (x - y) = 0 := by
+    rw [map_sub]; exact sub_eq_zero.mpr hxy
+  have hbound := dissipative_shiftByScalar_norm_bound A hdiss r hr (x - y)
+  rw [hdiff, norm_zero] at hbound
+  have hnorm : ‖(↑(x - y) : H)‖ = 0 := by
+    nlinarith [norm_nonneg (↑(x - y) : H)]
+  rw [norm_eq_zero] at hnorm
+  have hsub_coe : (↑(x - y) : H) = (↑x : H) - (↑y : H) := A.domain.coe_sub x y
+  rw [hsub_coe] at hnorm
+  exact Subtype.ext (sub_eq_zero.mp hnorm)
+
+theorem contraction_semigroup_generator_dissipative
+    (S : C0Semigroup H) (hcontr : S.IsContraction) :
+    ∀ (x : S.generator.domain),
+      ((@inner ℂ H _ (S.generator.toFun x) (↑x : H)) : ℂ).re ≤ 0 := by
+  intro x
+  set v := (↑x : H) with hv_def
+  set Av := S.generator.toFun x with hAv_def
+  have hlim := x.property.choose_spec
+  have hre_cont : Continuous (fun y : H => ((@inner ℂ H _ y v) : ℂ).re) :=
+    Complex.continuous_re.comp (continuous_id.inner continuous_const)
+  have hre_lim : Tendsto
+      (fun t : ℝ => ((@inner ℂ H _
+        (if h : 0 ≤ t then (t⁻¹ : ℝ) • (S.T ⟨t, h⟩ v - v) else 0) v) : ℂ).re)
+      (nhdsWithin (0 : ℝ) (Ioi 0))
+      (nhds ((@inner ℂ H _ Av v) : ℂ).re) :=
+    (hre_cont.continuousAt.tendsto.comp hlim)
+  have hle_evt : ∀ᶠ t in nhdsWithin (0 : ℝ) (Ioi 0),
+      ((@inner ℂ H _
+        (if h : 0 ≤ t then (t⁻¹ : ℝ) • (S.T ⟨t, h⟩ v - v) else 0)
+        v) : ℂ).re ≤ 0 := by
+    apply eventually_nhdsWithin_of_forall
+    intro t ht
+    have ht_pos : 0 < t := mem_Ioi.mp ht
+    simp only [dif_pos (le_of_lt ht_pos)]
+    rw [show (t⁻¹ : ℝ) • (S.T ⟨t, le_of_lt ht_pos⟩ v - v)
+        = (↑(t⁻¹ : ℝ) : ℂ) • (S.T ⟨t, le_of_lt ht_pos⟩ v - v) from
+        (Complex.coe_smul t⁻¹ _).symm]
+    rw [inner_smul_left, Complex.conj_ofReal]
+    simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
+    rw [inner_sub_left, Complex.sub_re]
+    rw [inner_self_eq_norm_sq_to_K (𝕜 := ℂ)]
+    apply mul_nonpos_of_nonneg_of_nonpos (le_of_lt (inv_pos.mpr ht_pos))
+    have hcontr_t := hcontr ⟨t, le_of_lt ht_pos⟩
+    have hTv_bound : ‖S.T ⟨t, le_of_lt ht_pos⟩ v‖ ≤ ‖v‖ :=
+      calc ‖S.T ⟨t, le_of_lt ht_pos⟩ v‖
+          ≤ ‖S.T ⟨t, le_of_lt ht_pos⟩‖ * ‖v‖ := (S.T ⟨t, le_of_lt ht_pos⟩).le_opNorm v
+        _ ≤ 1 * ‖v‖ := mul_le_mul_of_nonneg_right hcontr_t (norm_nonneg _)
+        _ = ‖v‖ := one_mul _
+    have hcs : ((@inner ℂ H _ (S.T ⟨t, le_of_lt ht_pos⟩ v) v) : ℂ).re ≤ ‖v‖ ^ 2 :=
+      calc ((@inner ℂ H _ (S.T ⟨t, le_of_lt ht_pos⟩ v) v) : ℂ).re
+          ≤ ‖(@inner ℂ H _ (S.T ⟨t, le_of_lt ht_pos⟩ v) v : ℂ)‖ := Complex.re_le_norm _
+        _ ≤ ‖S.T ⟨t, le_of_lt ht_pos⟩ v‖ * ‖v‖ := norm_inner_le_norm _ _
+        _ ≤ ‖v‖ * ‖v‖ := mul_le_mul_of_nonneg_right hTv_bound (norm_nonneg _)
+        _ = ‖v‖ ^ 2 := by ring
+    apply sub_nonpos.mpr
+    calc (⟪(S.T ⟨t, le_of_lt ht_pos⟩) v, v⟫_ℂ).re
+        ≤ ‖v‖ ^ 2 := hcs
+      _ = ((↑‖v‖ : ℂ) ^ 2).re := by
+          rw [show ((↑‖v‖ : ℂ) ^ 2 : ℂ) = ((↑(‖v‖ ^ 2) : ℂ) : ℂ) from by
+            push_cast; ring]
+          exact (Complex.ofReal_re _).symm
+  exact le_of_tendsto hre_lim hle_evt
+
+theorem dissipative_of_graph_eq
+    (A B : UnboundedOperator H)
+    (hgraph : (A.graph : Set (H × H)) = (B.graph : Set (H × H)))
+    (hdiss_A : ∀ (x : A.domain),
+      ((@inner ℂ H _ (A.toFun x) (↑x : H)) : ℂ).re ≤ 0) :
+    ∀ (x : B.domain),
+      ((@inner ℂ H _ (B.toFun x) (↑x : H)) : ℂ).re ≤ 0 := by
+  intro x
+  have hx_in_graph : ((↑x : H), B.toFun x) ∈ (B.graph : Set (H × H)) :=
+    ⟨x, rfl⟩
+  rw [← hgraph] at hx_in_graph
+  obtain ⟨x', hx'⟩ := hx_in_graph
+  have hval_eq : (↑x' : H) = (↑x : H) := congr_arg Prod.fst hx'
+  have hfun_eq : A.toFun x' = B.toFun x := congr_arg Prod.snd hx'
+  rw [← hfun_eq, ← hval_eq]
+  exact hdiss_A x'
+
 theorem hille_yosida_forward (A : UnboundedOperator H)
     (S : C0Semigroup H) (hcontr : S.IsContraction)
     (hgraph : (S.generator.graph : Set (H × H)) = (A.graph : Set (H × H))) :
@@ -31,112 +163,11 @@ theorem hille_yosida_forward (A : UnboundedOperator H)
   ·
     have hclosed_A : A.IsClosed := by
       rw [UnboundedOperator.IsClosed, ← hgraph]; exact S.generator_isClosed
-    have hdiss : ∀ (x : A.domain),
-        ((@inner ℂ H _ (A.toFun x) (↑x : H)) : ℂ).re ≤ 0 := by
-      intro x
-      have hx_in_graph : ((↑x : H), A.toFun x) ∈ (A.graph : Set (H × H)) := ⟨x, rfl⟩
-      rw [← hgraph] at hx_in_graph
-      obtain ⟨x', hx'⟩ := hx_in_graph
-      have hval_eq : (↑x' : H) = (↑x : H) := congr_arg Prod.fst hx'
-      have hfun_eq : S.generator.toFun x' = A.toFun x := congr_arg Prod.snd hx'
-      rw [← hfun_eq, ← hval_eq]
-      set v := (↑x' : H) with hv_def
-      set Av := S.generator.toFun x' with hAv_def
-      have hlim := x'.property.choose_spec
-      have hre_cont : Continuous (fun y : H => ((@inner ℂ H _ y v) : ℂ).re) :=
-        Complex.continuous_re.comp (continuous_id.inner continuous_const)
-      have hre_lim : Tendsto
-          (fun t : ℝ => ((@inner ℂ H _
-            (if h : 0 ≤ t then (t⁻¹ : ℝ) • (S.T ⟨t, h⟩ v - v) else 0) v) : ℂ).re)
-          (nhdsWithin (0 : ℝ) (Ioi 0))
-          (nhds ((@inner ℂ H _ Av v) : ℂ).re) :=
-        (hre_cont.continuousAt.tendsto.comp hlim)
-      have hle_evt : ∀ᶠ t in nhdsWithin (0 : ℝ) (Ioi 0),
-          ((@inner ℂ H _
-            (if h : 0 ≤ t then (t⁻¹ : ℝ) • (S.T ⟨t, h⟩ v - v) else 0)
-            v) : ℂ).re ≤ 0 := by
-        apply eventually_nhdsWithin_of_forall
-        intro t ht
-        have ht_pos : 0 < t := mem_Ioi.mp ht
-        simp only [dif_pos (le_of_lt ht_pos)]
-        rw [show (t⁻¹ : ℝ) • (S.T ⟨t, le_of_lt ht_pos⟩ v - v)
-            = (↑(t⁻¹ : ℝ) : ℂ) • (S.T ⟨t, le_of_lt ht_pos⟩ v - v) from
-            (Complex.coe_smul t⁻¹ _).symm]
-        rw [inner_smul_left, Complex.conj_ofReal]
-        simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
-        rw [inner_sub_left, Complex.sub_re]
-        rw [inner_self_eq_norm_sq_to_K (𝕜 := ℂ)]
-        apply mul_nonpos_of_nonneg_of_nonpos (le_of_lt (inv_pos.mpr ht_pos))
-        have hcontr_t := hcontr ⟨t, le_of_lt ht_pos⟩
-        have hTv_bound : ‖S.T ⟨t, le_of_lt ht_pos⟩ v‖ ≤ ‖v‖ :=
-          calc ‖S.T ⟨t, le_of_lt ht_pos⟩ v‖
-              ≤ ‖S.T ⟨t, le_of_lt ht_pos⟩‖ * ‖v‖ := (S.T ⟨t, le_of_lt ht_pos⟩).le_opNorm v
-            _ ≤ 1 * ‖v‖ := mul_le_mul_of_nonneg_right hcontr_t (norm_nonneg _)
-            _ = ‖v‖ := one_mul _
-        have hcs : ((@inner ℂ H _ (S.T ⟨t, le_of_lt ht_pos⟩ v) v) : ℂ).re ≤ ‖v‖ ^ 2 :=
-          calc ((@inner ℂ H _ (S.T ⟨t, le_of_lt ht_pos⟩ v) v) : ℂ).re
-              ≤ ‖(@inner ℂ H _ (S.T ⟨t, le_of_lt ht_pos⟩ v) v : ℂ)‖ := Complex.re_le_norm _
-            _ ≤ ‖S.T ⟨t, le_of_lt ht_pos⟩ v‖ * ‖v‖ := norm_inner_le_norm _ _
-            _ ≤ ‖v‖ * ‖v‖ := mul_le_mul_of_nonneg_right hTv_bound (norm_nonneg _)
-            _ = ‖v‖ ^ 2 := by ring
-        apply sub_nonpos.mpr
-        calc (⟪(S.T ⟨t, le_of_lt ht_pos⟩) v, v⟫_ℂ).re
-            ≤ ‖v‖ ^ 2 := hcs
-          _ = ((↑‖v‖ : ℂ) ^ 2).re := by
-              rw [show ((↑‖v‖ : ℂ) ^ 2 : ℂ) = ((↑(‖v‖ ^ 2) : ℂ) : ℂ) from by
-                push_cast; ring]
-              exact (Complex.ofReal_re _).symm
-      exact le_of_tendsto hre_lim hle_evt
+    have hdiss := dissipative_of_graph_eq S.generator A hgraph
+      (contraction_semigroup_generator_dissipative S hcontr)
     intro r hr
-    have hdiss_bound : ∀ (x : A.domain),
-        r * ‖(↑x : H)‖ ≤ ‖A.shiftByScalar (↑r : ℂ) x‖ := by
-      intro x
-      by_cases hx : (↑x : H) = 0
-      · simp [hx]
-      · have hshift : A.shiftByScalar (↑r : ℂ) x =
-            A.toFun x - (↑r : ℂ) • (↑x : H) := rfl
-        have hre : ((@inner ℂ H _ (A.shiftByScalar (↑r : ℂ) x)
-            (↑x : H)) : ℂ).re =
-            ((@inner ℂ H _ (A.toFun x) (↑x : H)) : ℂ).re -
-              r * ‖(↑x : H)‖ ^ 2 := by
-          rw [hshift, inner_sub_left, Complex.sub_re]
-          congr 1
-          rw [inner_smul_left, Complex.conj_ofReal]
-          rw [inner_self_eq_norm_sq_to_K (𝕜 := ℂ)]
-          change ((↑r : ℂ) * (↑(‖(↑x : H)‖) : ℂ) ^ 2).re = r * ‖(↑x : H)‖ ^ 2
-          rw [show ((↑(‖(↑x : H)‖) : ℂ) ^ 2 : ℂ) = ((↑(‖(↑x : H)‖ ^ 2) : ℂ)) from by
-            push_cast; ring]
-          rw [← Complex.ofReal_mul, Complex.ofReal_re]
-        have hle : ((@inner ℂ H _ (A.shiftByScalar (↑r : ℂ) x)
-            (↑x : H)) : ℂ).re ≤ -(r * ‖(↑x : H)‖ ^ 2) := by
-          rw [hre]; linarith [hdiss x]
-        have hxpos : 0 < ‖(↑x : H)‖ :=
-          lt_of_le_of_ne (norm_nonneg _) (Ne.symm (norm_ne_zero_iff.mpr hx))
-        have hnonpos : ((@inner ℂ H _ (A.shiftByScalar (↑r : ℂ) x)
-            (↑x : H)) : ℂ).re ≤ 0 := by
-          have h1 : 0 ≤ r * ‖(↑x : H)‖ ^ 2 := mul_nonneg hr.le (sq_nonneg _)
-          linarith
-        have habs_re : r * ‖(↑x : H)‖ ^ 2 ≤
-            |(((@inner ℂ H _ (A.shiftByScalar (↑r : ℂ) x)
-              (↑x : H)) : ℂ).re)| := by
-          rw [abs_of_nonpos hnonpos]; linarith
-        have hchain : r * ‖(↑x : H)‖ ^ 2 ≤
-            ‖A.shiftByScalar (↑r : ℂ) x‖ * ‖(↑x : H)‖ :=
-          le_trans habs_re (le_trans (Complex.abs_re_le_norm _)
-            (norm_inner_le_norm _ _))
-        have hchain' : r * ‖(↑x : H)‖ * ‖(↑x : H)‖ ≤
-            ‖A.shiftByScalar (↑r : ℂ) x‖ * ‖(↑x : H)‖ := by
-          rw [sq] at hchain; linarith
-        exact le_of_mul_le_mul_right hchain' hxpos
-    have hinj_r : Function.Injective (A.shiftByScalar (↑r : ℂ)) := by
-      intro x y hxy
-      have hdiff : A.shiftByScalar (↑r : ℂ) (x - y) = 0 := by
-        rw [map_sub]; exact sub_eq_zero.mpr hxy
-      have hbound := hdiss_bound (x - y)
-      rw [hdiff, norm_zero] at hbound
-      have hnorm : ‖(↑(x - y) : H)‖ = 0 := by nlinarith [norm_nonneg (↑(x - y) : H)]
-      rw [norm_eq_zero, Submodule.coe_sub] at hnorm
-      exact Subtype.ext (sub_eq_zero.mp hnorm)
+    have hdiss_bound := dissipative_shiftByScalar_norm_bound A hdiss r hr
+    have hinj_r := dissipative_shiftByScalar_injective A hdiss r hr
     have hsurj_r : Function.Surjective (A.shiftByScalar (↑r : ℂ)) := by
       intro y
       suffices hclosed : ∀ (u : ℕ → H) (y_lim : H),
@@ -338,7 +369,6 @@ theorem resolvent_left_inverse (A : UnboundedOperator H)
   have hright : A.shiftByScalar z
       ⟨Ry, resolvent_maps_to_domain A z hz y⟩ = y :=
     resolvent_shiftByScalar A z hz y
-  have hinj_eq := hinj hright
   have hright2 : A.shiftByScalar z x = y := rfl
   have := hinj (hright.trans hright2.symm)
   exact congr_arg Subtype.val this
@@ -640,10 +670,7 @@ private theorem exp_diff_bound_of_contraction_commute
       exact hcomp
     exact heval
   have hg'_cont : Continuous g' := by
-    have hexp_cont : Continuous (exp : (H →L[ℂ] H) → (H →L[ℂ] H)) := by
-      have := @continuousOn_exp ℂ (H →L[ℂ] H) _ _ _ _
-      rw [expSeries_radius_eq_top, Metric.eball_top_eq_univ] at this
-      exact continuousOn_univ.mp this
+    have hexp_cont : Continuous (exp : (H →L[ℂ] H) → (H →L[ℂ] H)) := exp_continuous
     have hexpB : Continuous (fun s : ℝ => exp ((t - s) • B)) :=
       hexp_cont.comp ((continuous_const.sub continuous_id).smul continuous_const)
     have hexpC : Continuous (fun s : ℝ => exp (s • C)) :=
@@ -1028,6 +1055,52 @@ theorem hille_yosida_reverse (A : UnboundedOperator H)
       rw [Real.dist_eq] at this
       have habs : |t.val - t₀.val| < 1 := by rw [← this]; exact ht_lt_1
       linarith [abs_sub_lt_iff.mp habs]
+    have happrox : ∀ s : { r : ℝ // 0 ≤ r }, s.val ≤ K →
+        ‖Tcl s.val s.property x - E N s.val x‖ < ε / 3 := by
+      intro s hs
+      calc ‖Tcl s.val s.property x - E N s.val x‖
+          = ‖(Tcl s.val s.property (x - ↑y) + Tcl s.val s.property (↑y : H) -
+              E N s.val (↑y : H) - E N s.val (x - ↑y))‖ := by
+            congr 1
+            rw [map_sub (Tcl s.val s.property), map_sub (E N s.val)]
+            abel
+        _ = ‖Tcl s.val s.property (x - ↑y) -
+              E N s.val (x - ↑y) +
+              (Tcl s.val s.property (↑y : H) - E N s.val (↑y : H))‖ := by
+            congr 1; abel
+        _ ≤ ‖Tcl s.val s.property (x - ↑y) - E N s.val (x - ↑y)‖ +
+              ‖Tcl s.val s.property (↑y : H) - E N s.val (↑y : H)‖ :=
+            norm_add_le _ _
+        _ ≤ (‖Tcl s.val s.property (x - ↑y)‖ + ‖E N s.val (x - ↑y)‖) +
+              ‖Tcl s.val s.property (↑y : H) - E N s.val (↑y : H)‖ := by
+            gcongr; exact norm_sub_le _ _
+        _ ≤ (‖x - ↑y‖ + ‖x - ↑y‖) +
+              (s.val * ‖A.toFun y - YA N (↑y : H)‖) := by
+            gcongr
+            · calc ‖Tcl s.val s.property (x - ↑y)‖
+                  ≤ ‖Tcl s.val s.property‖ * ‖x - ↑y‖ :=
+                    (Tcl s.val s.property).le_opNorm _
+                _ ≤ 1 * ‖x - ↑y‖ :=
+                    mul_le_mul_of_nonneg_right (hTcl_contr s.val s.property) (norm_nonneg _)
+                _ = ‖x - ↑y‖ := one_mul _
+            · calc ‖E N s.val (x - ↑y)‖
+                  ≤ ‖E N s.val‖ * ‖x - ↑y‖ := (E N s.val).le_opNorm _
+                _ ≤ 1 * ‖x - ↑y‖ :=
+                    mul_le_mul_of_nonneg_right (hE_contr N s.val s.property)
+                      (norm_nonneg _)
+                _ = ‖x - ↑y‖ := one_mul _
+            · exact hTcl_EN_bound y N s.val s.property
+        _ < (ε / 12 + ε / 12) + K * (ε / (6 * K)) := by
+            apply add_lt_add
+            · exact add_lt_add hy_close hy_close
+            · calc s.val * ‖A.toFun y - YA N (↑y : H)‖
+                  ≤ K * ‖A.toFun y - YA N (↑y : H)‖ :=
+                    mul_le_mul_of_nonneg_right hs (norm_nonneg _)
+                _ < K * (ε / (6 * K)) :=
+                    mul_lt_mul_of_pos_left hN_bound hK_pos
+        _ = ε / 3 := by
+            have hK_ne : K ≠ 0 := ne_of_gt hK_pos
+            field_simp; ring
     rw [dist_eq_norm]
     calc ‖Tcl t.val t.property x - Tcl t₀.val t₀.property x‖
         = ‖(Tcl t.val t.property x - E N t.val x) +
@@ -1045,106 +1118,13 @@ theorem hille_yosida_reverse (A : UnboundedOperator H)
           apply add_lt_add
           apply add_lt_add
           ·
-            calc ‖Tcl t.val t.property x - E N t.val x‖
-                = ‖(Tcl t.val t.property (x - ↑y) + Tcl t.val t.property (↑y : H) -
-                    E N t.val (↑y : H) - E N t.val (x - ↑y))‖ := by
-                  congr 1
-                  rw [map_sub (Tcl t.val t.property), map_sub (E N t.val)]
-                  abel
-              _ = ‖Tcl t.val t.property (x - ↑y) -
-                    E N t.val (x - ↑y) +
-                    (Tcl t.val t.property (↑y : H) - E N t.val (↑y : H))‖ := by
-                  congr 1; abel
-              _ ≤ ‖Tcl t.val t.property (x - ↑y) - E N t.val (x - ↑y)‖ +
-                    ‖Tcl t.val t.property (↑y : H) - E N t.val (↑y : H)‖ :=
-                  norm_add_le _ _
-              _ ≤ (‖Tcl t.val t.property (x - ↑y)‖ + ‖E N t.val (x - ↑y)‖) +
-                    ‖Tcl t.val t.property (↑y : H) - E N t.val (↑y : H)‖ := by
-                  gcongr; exact norm_sub_le _ _
-              _ ≤ (‖x - ↑y‖ + ‖x - ↑y‖) +
-                    (t.val * ‖A.toFun y - YA N (↑y : H)‖) := by
-                  gcongr
-                  · calc ‖Tcl t.val t.property (x - ↑y)‖
-                        ≤ ‖Tcl t.val t.property‖ * ‖x - ↑y‖ :=
-                          (Tcl t.val t.property).le_opNorm _
-                      _ ≤ 1 * ‖x - ↑y‖ :=
-                          mul_le_mul_of_nonneg_right (hTcl_contr t.val t.property) (norm_nonneg _)
-                      _ = ‖x - ↑y‖ := one_mul _
-                  · calc ‖E N t.val (x - ↑y)‖
-                        ≤ ‖E N t.val‖ * ‖x - ↑y‖ := (E N t.val).le_opNorm _
-                      _ ≤ 1 * ‖x - ↑y‖ :=
-                          mul_le_mul_of_nonneg_right (hE_contr N t.val t.property)
-                            (norm_nonneg _)
-                      _ = ‖x - ↑y‖ := one_mul _
-                  · exact hTcl_EN_bound y N t.val t.property
-              _ < (ε / 12 + ε / 12) + K * (ε / (6 * K)) := by
-                  apply add_lt_add
-                  · exact add_lt_add hy_close hy_close
-                  · calc t.val * ‖A.toFun y - YA N (↑y : H)‖
-                        ≤ K * ‖A.toFun y - YA N (↑y : H)‖ :=
-                          mul_le_mul_of_nonneg_right ht_le_K (norm_nonneg _)
-                      _ < K * (ε / (6 * K)) :=
-                          mul_lt_mul_of_pos_left hN_bound hK_pos
-              _ = ε / 3 := by
-                  have hK_ne : K ≠ 0 := ne_of_gt hK_pos
-                  field_simp; ring
+            exact happrox t ht_le_K
           ·
             rw [← dist_eq_norm]
             exact hδ₁ t ht_lt_δ₁
           ·
             rw [norm_sub_rev]
-            calc ‖Tcl t₀.val t₀.property x - E N t₀.val x‖
-                = ‖(Tcl t₀.val t₀.property (x - ↑y) -
-                    E N t₀.val (x - ↑y)) +
-                    (Tcl t₀.val t₀.property (↑y : H) -
-                      E N t₀.val (↑y : H))‖ := by
-                  congr 1
-                  rw [map_sub (Tcl t₀.val t₀.property),
-                      map_sub (E N t₀.val)]
-                  abel
-              _ ≤ ‖Tcl t₀.val t₀.property (x - ↑y) -
-                    E N t₀.val (x - ↑y)‖ +
-                    ‖Tcl t₀.val t₀.property (↑y : H) -
-                      E N t₀.val (↑y : H)‖ := norm_add_le _ _
-              _ ≤ (‖x - ↑y‖ + ‖x - ↑y‖) +
-                    (t₀.val * ‖A.toFun y - YA N (↑y : H)‖) := by
-                  gcongr
-                  · calc ‖Tcl t₀.val t₀.property (x - ↑y) -
-                          E N t₀.val (x - ↑y)‖
-                        ≤ ‖Tcl t₀.val t₀.property (x - ↑y)‖ +
-                            ‖E N t₀.val (x - ↑y)‖ := norm_sub_le _ _
-                      _ ≤ ‖x - ↑y‖ + ‖x - ↑y‖ := by
-                          gcongr
-                          · calc ‖Tcl t₀.val t₀.property (x - ↑y)‖
-                                ≤ ‖Tcl t₀.val t₀.property‖ * ‖x - ↑y‖ :=
-                                  (Tcl t₀.val t₀.property).le_opNorm _
-                              _ ≤ 1 * ‖x - ↑y‖ :=
-                                  mul_le_mul_of_nonneg_right
-                                    (hTcl_contr t₀.val t₀.property)
-                                    (norm_nonneg _)
-                              _ = ‖x - ↑y‖ := one_mul _
-                          · calc ‖E N t₀.val (x - ↑y)‖
-                                ≤ ‖E N t₀.val‖ * ‖x - ↑y‖ :=
-                                  (E N t₀.val).le_opNorm _
-                              _ ≤ 1 * ‖x - ↑y‖ :=
-                                  mul_le_mul_of_nonneg_right
-                                    (hE_contr N t₀.val t₀.property)
-                                    (norm_nonneg _)
-                              _ = ‖x - ↑y‖ := one_mul _
-                  · exact hTcl_EN_bound y N t₀.val t₀.property
-              _ < (ε / 12 + ε / 12) +
-                    K * (ε / (6 * K)) := by
-                  apply add_lt_add
-                  · exact add_lt_add hy_close hy_close
-                  · calc t₀.val * ‖A.toFun y - YA N (↑y : H)‖
-                        ≤ K * ‖A.toFun y - YA N (↑y : H)‖ := by
-                          apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
-                          linarith [t₀.property]
-                      _ < K * (ε / (6 * K)) :=
-                          mul_lt_mul_of_pos_left hN_bound hK_pos
-              _ = ε / 3 := by
-                  have hK_ne : K ≠ 0 := ne_of_gt hK_pos
-                  field_simp; ring
+            exact happrox t₀ (by linarith)
       _ = ε := by ring
   refine ⟨{
     T := fun t => Tcl t.val t.property
@@ -1271,99 +1251,10 @@ theorem hille_yosida_reverse (A : UnboundedOperator H)
       exact ⟨⟨v, hmem⟩, Prod.ext rfl hval⟩
     have hG_sub_A :
         (S.generator.graph : Set (H × H)) ⊆ (A.graph : Set (H × H)) := by
-      have hG_diss : ∀ (x : S.generator.domain),
-          ((@inner ℂ H _ (S.generator.toFun x) (↑x : H)) : ℂ).re ≤ 0 := by
-        intro ⟨x, hx_mem⟩
-        have hquot_le : ∀ (h : ℝ) (hh : 0 < h),
-            ((@inner ℂ H _
-              ((h⁻¹ : ℝ) • (S.T ⟨h, le_of_lt hh⟩ x - x))
-              x) : ℂ).re ≤ 0 := by
-          intro h hh
-          have hval := S.T ⟨h, le_of_lt hh⟩ x - x
-          suffices hsuff : h⁻¹ * ((@inner ℂ H _
-              (S.T ⟨h, le_of_lt hh⟩ x - x) x) : ℂ).re ≤ 0 by
-            convert hsuff using 1
-            set w := S.T ⟨h, le_of_lt hh⟩ x - x
-            have hsmul_eq : (h⁻¹ : ℝ) • w =
-                ((↑h : ℂ))⁻¹ • w := by
-              rw [← Complex.ofReal_inv]
-              exact (algebraMap_smul ℂ (h⁻¹ : ℝ) w).symm
-            rw [hsmul_eq, inner_smul_left, map_inv₀, Complex.conj_ofReal,
-                ← Complex.ofReal_inv, Complex.mul_re, Complex.ofReal_re,
-                Complex.ofReal_im, zero_mul, sub_zero]
-          apply mul_nonpos_of_nonneg_of_nonpos (inv_nonneg.mpr (le_of_lt hh))
-          rw [inner_sub_left, Complex.sub_re]
-          have hcs := norm_inner_le_norm (𝕜 := ℂ) (S.T ⟨h, le_of_lt hh⟩ x) x
-          have hcontr := hTcl_contr h (le_of_lt hh)
-          have hTx_norm : ‖S.T ⟨h, le_of_lt hh⟩ x‖ ≤ ‖x‖ :=
-            calc ‖S.T ⟨h, le_of_lt hh⟩ x‖
-                ≤ ‖S.T ⟨h, le_of_lt hh⟩‖ * ‖x‖ :=
-                  (S.T ⟨h, le_of_lt hh⟩).le_opNorm x
-              _ ≤ 1 * ‖x‖ := by gcongr
-              _ = ‖x‖ := one_mul _
-          have hre_le : ((@inner ℂ H _
-              (S.T ⟨h, le_of_lt hh⟩ x) x) : ℂ).re
-              ≤ ‖x‖ * ‖x‖ := by
-            calc ((@inner ℂ H _
-                  (S.T ⟨h, le_of_lt hh⟩ x) x) : ℂ).re
-                ≤ ‖(@inner ℂ H _
-                    (S.T ⟨h, le_of_lt hh⟩ x) x)‖ :=
-                  Complex.re_le_norm _
-              _ ≤ ‖S.T ⟨h, le_of_lt hh⟩ x‖ * ‖x‖ :=
-                  norm_inner_le_norm _ _
-              _ ≤ ‖x‖ * ‖x‖ := by gcongr
-          have hxx : ((@inner ℂ H _ x x) : ℂ).re = ‖x‖ * ‖x‖ := by
-            rw [inner_self_eq_norm_sq_to_K (𝕜 := ℂ)]
-            simp [Complex.ofReal_re, sq]
-          linarith
-        have inner_x_cont : Continuous (fun w : H =>
-            ((@inner ℂ H _ w x) : ℂ).re) := by
-          exact Complex.continuous_re.comp (continuous_id.inner continuous_const)
-        have hGx_eq : S.generator.toFun ⟨x, hx_mem⟩ = hx_mem.choose := rfl
-        suffices h : ((@inner ℂ H _ hx_mem.choose x) : ℂ).re ≤ 0 by
-          exact h
-        apply le_of_tendsto
-          (inner_x_cont.continuousAt.tendsto.comp hx_mem.choose_spec)
-        rw [Filter.eventually_iff_exists_mem]
-        exact ⟨Ioi 0, self_mem_nhdsWithin, fun h hh => by
-          simp only [Function.comp_def, dif_pos (le_of_lt (mem_Ioi.mp hh))]
-          exact hquot_le h (mem_Ioi.mp hh)⟩
-      have hG_inj : ∀ (r : ℝ) (hr : 0 < r),
-          Function.Injective (S.generator.shiftByScalar (↑r : ℂ)) := by
-        intro r hr x y hxy
-        have hdiff : S.generator.shiftByScalar (↑r : ℂ) (x - y) = 0 := by
-          rw [map_sub]; exact sub_eq_zero.mpr hxy
-        by_cases hne : (↑(x - y) : H) = 0
-        · exact Subtype.ext (sub_eq_zero.mp (by
-            rw [S.generator.domain.coe_sub] at hne; exact hne))
-        · exfalso
-          have hshift : S.generator.shiftByScalar (↑r : ℂ) (x - y)
-              = S.generator.toFun (x - y) - (↑r : ℂ) • (↑(x - y) : H) := rfl
-          have hre : ((@inner ℂ H _
-              (S.generator.shiftByScalar (↑r : ℂ) (x - y))
-              (↑(x - y) : H)) : ℂ).re
-              = ((@inner ℂ H _ (S.generator.toFun (x - y))
-                  (↑(x - y) : H)) : ℂ).re
-                - r * ‖(↑(x - y) : H)‖ ^ 2 := by
-            rw [hshift, inner_sub_left, Complex.sub_re]
-            congr 1
-            rw [inner_smul_left, Complex.conj_ofReal,
-                inner_self_eq_norm_sq_to_K (𝕜 := ℂ)]
-            change ((↑r : ℂ) * (↑(‖(↑(x - y) : H)‖) : ℂ) ^ 2).re
-                = r * ‖(↑(x - y) : H)‖ ^ 2
-            have h1 : ((↑(‖(↑(x - y) : H)‖) : ℂ) ^ 2 : ℂ) =
-                ((↑(‖(↑(x - y) : H)‖ ^ 2) : ℂ) : ℂ) := by push_cast; ring
-            rw [h1, ← Complex.ofReal_mul, Complex.ofReal_re]
-          have hle : ((@inner ℂ H _
-              (S.generator.shiftByScalar (↑r : ℂ) (x - y))
-              (↑(x - y) : H)) : ℂ).re
-              ≤ -(r * ‖(↑(x - y) : H)‖ ^ 2) := by
-            rw [hre]; linarith [hG_diss (x - y)]
-          rw [hdiff] at hle
-          simp only [inner_zero_left, Complex.zero_re] at hle
-          have hpos : 0 < r * ‖(↑(x - y) : H)‖ ^ 2 := by
-            exact mul_pos hr (sq_pos_of_pos (norm_pos_iff.mpr hne))
-          linarith
+      have hG_diss := contraction_semigroup_generator_dissipative S
+        (fun t => hTcl_contr t.val t.property)
+      have hG_inj := fun (r : ℝ) (hr : 0 < r) =>
+        dissipative_shiftByScalar_injective S.generator hG_diss r hr
       have hA_surj : ∀ (r : ℝ) (hr : 0 < r),
           Function.Surjective (A.shiftByScalar (↑r : ℂ)) :=
         fun r hr => (hres r hr).1.2
@@ -1393,68 +1284,6 @@ theorem hille_yosida_reverse (A : UnboundedOperator H)
       · exact hzG_coe.symm.trans (congr_arg Subtype.val hzG_eq_xG)
       · rw [← hGzG_eq_AzA, congr_arg S.generator.toFun hzG_eq_xG]
     exact Set.Subset.antisymm hG_sub_A hA_sub_G
-
-theorem dissipative_shiftByScalar_norm_bound
-    (A : UnboundedOperator H)
-    (hdiss : ∀ (x : A.domain), ((@inner ℂ H _ (A.toFun x) (↑x : H)) : ℂ).re ≤ 0)
-    (r : ℝ) (hr : 0 < r) (x : A.domain) :
-    r * ‖(↑x : H)‖ ≤ ‖A.shiftByScalar (↑r : ℂ) x‖ := by
-  by_cases hx : (↑x : H) = 0
-  · simp [hx]
-  ·
-    have hshift : A.shiftByScalar (↑r : ℂ) x = A.toFun x - (↑r : ℂ) • (↑x : H) :=
-      rfl
-    have hre : ((@inner ℂ H _ (A.shiftByScalar (↑r : ℂ) x) (↑x : H)) : ℂ).re
-        = ((@inner ℂ H _ (A.toFun x) (↑x : H)) : ℂ).re - r * ‖(↑x : H)‖ ^ 2 := by
-      rw [hshift, inner_sub_left, Complex.sub_re]
-      congr 1
-      rw [inner_smul_left, Complex.conj_ofReal]
-      rw [inner_self_eq_norm_sq_to_K (𝕜 := ℂ)]
-      change ((↑r : ℂ) * (↑(‖(↑x : H)‖) : ℂ) ^ 2).re = r * ‖(↑x : H)‖ ^ 2
-      have h1 : ((↑(‖(↑x : H)‖) : ℂ) ^ 2 : ℂ) = ((↑(‖(↑x : H)‖ ^ 2) : ℂ) : ℂ) := by
-        push_cast; ring
-      rw [h1, ← Complex.ofReal_mul, Complex.ofReal_re]
-    have hle : ((@inner ℂ H _ (A.shiftByScalar (↑r : ℂ) x) (↑x : H)) : ℂ).re
-        ≤ -(r * ‖(↑x : H)‖ ^ 2) := by
-      rw [hre]; linarith [hdiss x]
-    have hnonpos : ((@inner ℂ H _ (A.shiftByScalar (↑r : ℂ) x) (↑x : H)) : ℂ).re ≤ 0 := by
-      have h1 : 0 ≤ r * ‖(↑x : H)‖ ^ 2 := mul_nonneg hr.le (sq_nonneg _)
-      linarith
-    have habs_re : r * ‖(↑x : H)‖ ^ 2
-        ≤ |(((@inner ℂ H _ (A.shiftByScalar (↑r : ℂ) x) (↑x : H)) : ℂ).re)| := by
-      rw [abs_of_nonpos hnonpos]
-      linarith
-    have hcs : |(((@inner ℂ H _ (A.shiftByScalar (↑r : ℂ) x) (↑x : H)) : ℂ).re)|
-        ≤ ‖A.shiftByScalar (↑r : ℂ) x‖ * ‖(↑x : H)‖ := by
-      calc |(((@inner ℂ H _ (A.shiftByScalar (↑r : ℂ) x) (↑x : H)) : ℂ).re)|
-          ≤ ‖(@inner ℂ H _ (A.shiftByScalar (↑r : ℂ) x) (↑x : H))‖ :=
-            Complex.abs_re_le_norm _
-        _ ≤ ‖A.shiftByScalar (↑r : ℂ) x‖ * ‖(↑x : H)‖ :=
-            norm_inner_le_norm _ _
-    have hxne : ‖(↑x : H)‖ ≠ 0 := norm_ne_zero_iff.mpr hx
-    have hxpos : 0 < ‖(↑x : H)‖ := lt_of_le_of_ne (norm_nonneg _) (Ne.symm hxne)
-    have hchain : r * ‖(↑x : H)‖ ^ 2 ≤ ‖A.shiftByScalar (↑r : ℂ) x‖ * ‖(↑x : H)‖ :=
-      le_trans habs_re hcs
-    have hchain' : r * ‖(↑x : H)‖ * ‖(↑x : H)‖ ≤ ‖A.shiftByScalar (↑r : ℂ) x‖ * ‖(↑x : H)‖ := by
-      rw [sq] at hchain; linarith
-    exact le_of_mul_le_mul_right hchain' hxpos
-
-theorem dissipative_shiftByScalar_injective
-    (A : UnboundedOperator H)
-    (hdiss : ∀ (x : A.domain), ((@inner ℂ H _ (A.toFun x) (↑x : H)) : ℂ).re ≤ 0)
-    (r : ℝ) (hr : 0 < r) :
-    Function.Injective (A.shiftByScalar (↑r : ℂ)) := by
-  intro x y hxy
-  have hdiff : A.shiftByScalar (↑r : ℂ) (x - y) = 0 := by
-    rw [map_sub]; exact sub_eq_zero.mpr hxy
-  have hbound := dissipative_shiftByScalar_norm_bound A hdiss r hr (x - y)
-  rw [hdiff, norm_zero] at hbound
-  have hnorm : ‖(↑(x - y) : H)‖ = 0 := by
-    nlinarith [norm_nonneg (↑(x - y) : H)]
-  rw [norm_eq_zero] at hnorm
-  have hsub_coe : (↑(x - y) : H) = (↑x : H) - (↑y : H) := A.domain.coe_sub x y
-  rw [hsub_coe] at hnorm
-  exact Subtype.ext (sub_eq_zero.mp hnorm)
 
 theorem dissipative_surjective_resolvent
     (A : UnboundedOperator H)
@@ -1489,67 +1318,8 @@ theorem resolventSet_mem_of_dist_lt
     (A : UnboundedOperator H)
     (z₀ : ℂ) (hz₀ : z₀ ∈ A.resolventSet)
     (w : ℂ) (hw : ‖w - z₀‖ * ‖A.resolvent z₀ hz₀‖ < 1) :
-    w ∈ A.resolventSet := by
-  have hopen := @UnboundedOperator.resolventSet_isOpen _ _ _ _ A
-  rw [Metric.isOpen_iff] at hopen
-  obtain ⟨ε, hε_pos, hball⟩ := hopen z₀ hz₀
-  set R₀ := A.resolvent z₀ hz₀ with hR₀_def
-  have R₀_spec := hz₀.2.choose_spec
-  have hnorm : ‖(w - z₀) • R₀‖ < 1 := by rwa [norm_smul]
-  set S := (w - z₀) • R₀ with hS_def
-  have hunit : IsUnit (1 - S) := isUnit_one_sub_of_norm_lt_one hnorm
-  obtain ⟨u, hu⟩ := hunit
-  set R_w := (↑u⁻¹ : H →L[ℂ] H).comp R₀ with hR_w_def
-  have hu_inv : ∀ v : H, (↑u : H →L[ℂ] H) ((↑u⁻¹ : H →L[ℂ] H) v) = v := by
-    intro v; show ((↑u : H →L[ℂ] H) * ↑u⁻¹) v = v; simp [u.mul_inv]
-  have hu_inv' : ∀ v : H, (↑u⁻¹ : H →L[ℂ] H) ((↑u : H →L[ℂ] H) v) = v := by
-    intro v; show ((↑u⁻¹ : H →L[ℂ] H) * ↑u) v = v; simp [u.inv_mul]
-  have hu_eq : (↑u : H →L[ℂ] H) = 1 - S := hu
-  have hR_w_fp : ∀ y : H, R_w y = R₀ (y + (w - z₀) • R_w y) := by
-    intro y
-    have h1 : (↑u : H →L[ℂ] H) (R_w y) = R₀ y := by
-      simp only [hR_w_def, ContinuousLinearMap.comp_apply]; exact hu_inv (R₀ y)
-    rw [hu_eq] at h1
-    simp only [_root_.sub_apply, _root_.one_apply_eq_self,
-      hS_def, _root_.smul_apply] at h1
-    rw [map_add, map_smul]
-    exact sub_eq_iff_eq_add.mp h1
-  have hinj₀ := hz₀.1.1
-  have hsurj : ∀ y : H, ∃ x₀ : A.domain,
-      A.shiftByScalar w x₀ = y ∧ R_w y = (↑x₀ : H) := by
-    intro y
-    obtain ⟨x₀, hx₀_shift, hR₀_eq⟩ := R₀_spec (y + (w - z₀) • R_w y)
-    have hRx₀ : R_w y = (↑x₀ : H) := (hR_w_fp y).trans hR₀_eq
-    refine ⟨x₀, ?_, hRx₀⟩
-    simp only [UnboundedOperator.shiftByScalar, LinearMap.coe_mk, AddHom.coe_mk] at hx₀_shift ⊢
-    rw [hRx₀] at hx₀_shift
-    have h := sub_eq_iff_eq_add.mp hx₀_shift
-    rw [h, sub_smul]; abel
-  constructor
-  · constructor
-    ·
-      intro a b hab
-      have hsub : A.shiftByScalar w (a - b) = 0 := by rw [map_sub, hab, sub_self]
-      have hrel : A.shiftByScalar z₀ (a - b) = (w - z₀) • (↑(a - b) : H) := by
-        simp only [UnboundedOperator.shiftByScalar, LinearMap.coe_mk, AddHom.coe_mk] at hsub ⊢
-        have : A.toFun (a - b) = w • (↑(a - b) : H) := sub_eq_zero.mp hsub
-        rw [this, sub_smul]
-      obtain ⟨xab, hxab_shift, hxab_R⟩ := R₀_spec (A.shiftByScalar z₀ (a - b))
-      change R₀ (A.shiftByScalar z₀ (a - b)) = ↑xab at hxab_R
-      have hxab_eq : xab = a - b := hinj₀ (by rw [hxab_shift])
-      have hfp : (↑(a - b) : H) = S (↑(a - b) : H) := by
-        have h1 : (↑xab : H) = ↑(a - b) := congr_arg Subtype.val hxab_eq
-        have h2 : R₀ ((w - z₀) • (↑(a - b) : H)) = ↑(a - b) := by
-          rw [← hrel, hxab_R, h1]
-        rw [hS_def, _root_.smul_apply, ← map_smul R₀ (w - z₀), h2]
-      have hzero : (↑u : H →L[ℂ] H) (↑(a - b) : H) = 0 := by
-        rw [hu_eq]; simp only [_root_.sub_apply, _root_.one_apply_eq_self]
-        exact sub_eq_zero.mpr hfp
-      have hcoe : (↑(a - b) : H) = 0 := by rw [← hu_inv' (↑(a - b) : H), hzero, map_zero]
-      rw [Submodule.coe_sub] at hcoe
-      exact Subtype.ext (sub_eq_zero.mp hcoe)
-    · intro y; exact ⟨(hsurj y).choose, (hsurj y).choose_spec.1⟩
-  · exact ⟨R_w, fun y => ⟨(hsurj y).choose, (hsurj y).choose_spec⟩⟩
+    w ∈ A.resolventSet :=
+  A.mem_resolventSet_of_norm_mul_lt z₀ hz₀ w hw
 
 theorem dissipative_resolvent_doubling
     (A : UnboundedOperator H)
@@ -1570,76 +1340,6 @@ theorem dissipative_resolvent_doubling
     _ < s * s⁻¹ := by
         apply mul_lt_mul_of_pos_right habs_lt (inv_pos.mpr hs)
     _ = 1 := mul_inv_cancel₀ (ne_of_gt hs)
-
-theorem contraction_semigroup_generator_dissipative
-    (S : C0Semigroup H) (hcontr : S.IsContraction) :
-    ∀ (x : S.generator.domain),
-      ((@inner ℂ H _ (S.generator.toFun x) (↑x : H)) : ℂ).re ≤ 0 := by
-  intro x
-  set v := (↑x : H) with hv_def
-  set Av := S.generator.toFun x with hAv_def
-  have hlim := x.property.choose_spec
-  have hre_cont : Continuous (fun y : H => ((@inner ℂ H _ y v) : ℂ).re) :=
-    Complex.continuous_re.comp (continuous_id.inner continuous_const)
-  have hre_lim : Tendsto
-      (fun t : ℝ => ((@inner ℂ H _
-        (if h : 0 ≤ t then (t⁻¹ : ℝ) • (S.T ⟨t, h⟩ v - v) else 0) v) : ℂ).re)
-      (nhdsWithin (0 : ℝ) (Ioi 0))
-      (nhds ((@inner ℂ H _ Av v) : ℂ).re) :=
-    (hre_cont.continuousAt.tendsto.comp hlim)
-  have hle_evt : ∀ᶠ t in nhdsWithin (0 : ℝ) (Ioi 0),
-      ((@inner ℂ H _
-        (if h : 0 ≤ t then (t⁻¹ : ℝ) • (S.T ⟨t, h⟩ v - v) else 0)
-        v) : ℂ).re ≤ 0 := by
-    apply eventually_nhdsWithin_of_forall
-    intro t ht
-    have ht_pos : 0 < t := mem_Ioi.mp ht
-    simp only [dif_pos (le_of_lt ht_pos)]
-    rw [show (t⁻¹ : ℝ) • (S.T ⟨t, le_of_lt ht_pos⟩ v - v)
-        = (↑(t⁻¹ : ℝ) : ℂ) • (S.T ⟨t, le_of_lt ht_pos⟩ v - v) from
-        (Complex.coe_smul t⁻¹ _).symm]
-    rw [inner_smul_left, Complex.conj_ofReal]
-    simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
-    rw [inner_sub_left, Complex.sub_re]
-    rw [inner_self_eq_norm_sq_to_K (𝕜 := ℂ)]
-    apply mul_nonpos_of_nonneg_of_nonpos (le_of_lt (inv_pos.mpr ht_pos))
-    have hcontr_t := hcontr ⟨t, le_of_lt ht_pos⟩
-    have hTv_bound : ‖S.T ⟨t, le_of_lt ht_pos⟩ v‖ ≤ ‖v‖ :=
-      calc ‖S.T ⟨t, le_of_lt ht_pos⟩ v‖
-          ≤ ‖S.T ⟨t, le_of_lt ht_pos⟩‖ * ‖v‖ := (S.T ⟨t, le_of_lt ht_pos⟩).le_opNorm v
-        _ ≤ 1 * ‖v‖ := mul_le_mul_of_nonneg_right hcontr_t (norm_nonneg _)
-        _ = ‖v‖ := one_mul _
-    have hcs : ((@inner ℂ H _ (S.T ⟨t, le_of_lt ht_pos⟩ v) v) : ℂ).re ≤ ‖v‖ ^ 2 :=
-      calc ((@inner ℂ H _ (S.T ⟨t, le_of_lt ht_pos⟩ v) v) : ℂ).re
-          ≤ ‖(@inner ℂ H _ (S.T ⟨t, le_of_lt ht_pos⟩ v) v : ℂ)‖ := Complex.re_le_norm _
-        _ ≤ ‖S.T ⟨t, le_of_lt ht_pos⟩ v‖ * ‖v‖ := norm_inner_le_norm _ _
-        _ ≤ ‖v‖ * ‖v‖ := mul_le_mul_of_nonneg_right hTv_bound (norm_nonneg _)
-        _ = ‖v‖ ^ 2 := by ring
-    apply sub_nonpos.mpr
-    calc (⟪(S.T ⟨t, le_of_lt ht_pos⟩) v, v⟫_ℂ).re
-        ≤ ‖v‖ ^ 2 := hcs
-      _ = ((↑‖v‖ : ℂ) ^ 2).re := by
-          rw [show ((↑‖v‖ : ℂ) ^ 2 : ℂ) = ((↑(‖v‖ ^ 2) : ℂ) : ℂ) from by
-            push_cast; ring]
-          exact (Complex.ofReal_re _).symm
-  exact le_of_tendsto hre_lim hle_evt
-
-theorem dissipative_of_graph_eq
-    (A B : UnboundedOperator H)
-    (hgraph : (A.graph : Set (H × H)) = (B.graph : Set (H × H)))
-    (hdiss_A : ∀ (x : A.domain),
-      ((@inner ℂ H _ (A.toFun x) (↑x : H)) : ℂ).re ≤ 0) :
-    ∀ (x : B.domain),
-      ((@inner ℂ H _ (B.toFun x) (↑x : H)) : ℂ).re ≤ 0 := by
-  intro x
-  have hx_in_graph : ((↑x : H), B.toFun x) ∈ (B.graph : Set (H × H)) :=
-    ⟨x, rfl⟩
-  rw [← hgraph] at hx_in_graph
-  obtain ⟨x', hx'⟩ := hx_in_graph
-  have hval_eq : (↑x' : H) = (↑x : H) := congr_arg Prod.fst hx'
-  have hfun_eq : A.toFun x' = B.toFun x := congr_arg Prod.snd hx'
-  rw [← hfun_eq, ← hval_eq]
-  exact hdiss_A x'
 
 theorem hille_yosida :
     ∀ (A : UnboundedOperator H),

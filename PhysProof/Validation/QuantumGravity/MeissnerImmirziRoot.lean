@@ -260,96 +260,6 @@ theorem exp_neg_pi_mul_le_of {γ y r : ℝ} (hγ : 0 ≤ γ) (hy : y ≤ 3.14159
   have ht := exp_le_taylorBaseHigh_pow (-y) (m := 1) (k := 10) (by norm_num) (by norm_num) hy1
   linarith
 
-theorem one_lt_meissnerSum_0237 : 1 < meissnerSum 0.237 := by
-  have h0 : (0.5507552 : ℝ) ≤ punctureTerm 0.237 0 :=
-    le_punctureTerm_of_bounds (h := 1.732051) (y := 1.289612) (m := 2)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num [abs_le]) (by norm_num [taylorBaseLow, taylorBaseHigh, Finset.sum_range_succ, Nat.factorial]) (by norm_num [taylorBaseLow, taylorBaseHigh, Finset.sum_range_succ, Nat.factorial])
-  have h1 : (0.24346528 : ℝ) ≤ punctureTerm 0.237 1 :=
-    le_punctureTerm_of_bounds (h := 2.828428) (y := 2.105928) (m := 3)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num [abs_le]) (by norm_num [taylorBaseLow, taylorBaseHigh, Finset.sum_range_succ, Nat.factorial]) (by norm_num [taylorBaseLow, taylorBaseHigh, Finset.sum_range_succ, Nat.factorial])
-  have h2 : (0.11185904 : ℝ) ≤ punctureTerm 0.237 2 :=
-    le_punctureTerm_of_bounds (h := 3.872984) (y := 2.88366) (m := 3)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num [abs_le]) (by norm_num [taylorBaseLow, taylorBaseHigh, Finset.sum_range_succ, Nat.factorial]) (by norm_num [taylorBaseLow, taylorBaseHigh, Finset.sum_range_succ, Nat.factorial])
-  have h3 : (0.05210845 : ℝ) ≤ punctureTerm 0.237 3 :=
-    le_punctureTerm_of_bounds (h := 4.89898) (y := 3.647573) (m := 4)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num [abs_le]) (by norm_num [taylorBaseLow, taylorBaseHigh, Finset.sum_range_succ, Nat.factorial]) (by norm_num [taylorBaseLow, taylorBaseHigh, Finset.sum_range_succ, Nat.factorial])
-  have h4 : (0.02443553 : ℝ) ≤ punctureTerm 0.237 4 :=
-    le_punctureTerm_of_bounds (h := 5.91608) (y := 4.404862) (m := 5)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num [abs_le]) (by norm_num [taylorBaseLow, taylorBaseHigh, Finset.sum_range_succ, Nat.factorial]) (by norm_num [taylorBaseLow, taylorBaseHigh, Finset.sum_range_succ, Nat.factorial])
-  have h5 : (0.01150122 : ℝ) ≤ punctureTerm 0.237 5 :=
-    le_punctureTerm_of_bounds (h := 6.928204) (y := 5.158447) (m := 6)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num [abs_le]) (by norm_num [taylorBaseLow, taylorBaseHigh, Finset.sum_range_succ, Nat.factorial]) (by norm_num [taylorBaseLow, taylorBaseHigh, Finset.sum_range_succ, Nat.factorial])
-  have h6 : (0.00542572 : ℝ) ≤ punctureTerm 0.237 6 :=
-    le_punctureTerm_of_bounds (h := 7.937254) (y := 5.909743) (m := 6)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num [abs_le]) (by norm_num [taylorBaseLow, taylorBaseHigh, Finset.sum_range_succ, Nat.factorial]) (by norm_num [taylorBaseLow, taylorBaseHigh, Finset.sum_range_succ, Nat.factorial])
-  have h7 : (0.00256349 : ℝ) ≤ punctureTerm 0.237 7 :=
-    le_punctureTerm_of_bounds (h := 8.944272) (y := 6.659526) (m := 7)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num [abs_le]) (by norm_num [taylorBaseLow, taylorBaseHigh, Finset.sum_range_succ, Nat.factorial]) (by norm_num [taylorBaseLow, taylorBaseHigh, Finset.sum_range_succ, Nat.factorial])
-  have h8 : (0.00121244 : ℝ) ≤ punctureTerm 0.237 8 :=
-    le_punctureTerm_of_bounds (h := 9.949875) (y := 7.408255) (m := 8)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num [abs_le]) (by norm_num [taylorBaseLow, taylorBaseHigh, Finset.sum_range_succ, Nat.factorial]) (by norm_num [taylorBaseLow, taylorBaseHigh, Finset.sum_range_succ, Nat.factorial])
-  have hs := sum_range_le_meissnerSum (γ := 0.237) (by norm_num) 9
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero] at hs
-  linarith
-
-theorem meissnerSum_0238_lt_one : meissnerSum 0.238 < 1 := by
-  have h0 : punctureTerm 0.238 0 ≤ (0.5477678 : ℝ) :=
-    punctureTerm_le_of_bounds (l := 1.73205) (y := 1.295051) (m := 2)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num [abs_le]) (by norm_num [taylorBaseLow, taylorBaseHigh, Finset.sum_range_succ, Nat.factorial])
-  have h1 : punctureTerm 0.238 1 ≤ (0.24131219 : ℝ) :=
-    punctureTerm_le_of_bounds (l := 2.828427) (y := 2.114811) (m := 3)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num [abs_le]) (by norm_num [taylorBaseLow, taylorBaseHigh, Finset.sum_range_succ, Nat.factorial])
-  have h2 : punctureTerm 0.238 2 ≤ (0.11050688 : ℝ) :=
-    punctureTerm_le_of_bounds (l := 3.872983) (y := 2.895825) (m := 3)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num [abs_le]) (by norm_num [taylorBaseLow, taylorBaseHigh, Finset.sum_range_succ, Nat.factorial])
-  have h3 : punctureTerm 0.238 3 ≤ (0.05131288 : ℝ) :=
-    punctureTerm_le_of_bounds (l := 4.898979) (y := 3.662961) (m := 4)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num [abs_le]) (by norm_num [taylorBaseLow, taylorBaseHigh, Finset.sum_range_succ, Nat.factorial])
-  have h4 : punctureTerm 0.238 4 ≤ (0.0239857 : ℝ) :=
-    punctureTerm_le_of_bounds (l := 5.916079) (y := 4.423445) (m := 5)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num [abs_le]) (by norm_num [taylorBaseLow, taylorBaseHigh, Finset.sum_range_succ, Nat.factorial])
-  have h5 : punctureTerm 0.238 5 ≤ (0.01125367 : ℝ) :=
-    punctureTerm_le_of_bounds (l := 6.928203) (y := 5.180209) (m := 6)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num [abs_le]) (by norm_num [taylorBaseLow, taylorBaseHigh, Finset.sum_range_succ, Nat.factorial])
-  have h6 : punctureTerm 0.238 6 ≤ (0.00529217 : ℝ) :=
-    punctureTerm_le_of_bounds (l := 7.937253) (y := 5.934675) (m := 6)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num [abs_le]) (by norm_num [taylorBaseLow, taylorBaseHigh, Finset.sum_range_succ, Nat.factorial])
-  have h7 : punctureTerm 0.238 7 ≤ (0.00249249 : ℝ) :=
-    punctureTerm_le_of_bounds (l := 8.944271) (y := 6.687621) (m := 7)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num [abs_le]) (by norm_num [taylorBaseLow, taylorBaseHigh, Finset.sum_range_succ, Nat.factorial])
-  have h8 : punctureTerm 0.238 8 ≤ (0.00117515 : ℝ) :=
-    punctureTerm_le_of_bounds (l := 9.949874) (y := 7.439509) (m := 8)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num [abs_le]) (by norm_num [taylorBaseLow, taylorBaseHigh, Finset.sum_range_succ, Nat.factorial])
-  have h9 : punctureTerm 0.238 9 ≤ (0.00055448 : ℝ) :=
-    punctureTerm_le_of_bounds (l := 10.954451) (y := 8.19063) (m := 9)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num [abs_le]) (by norm_num [taylorBaseLow, taylorBaseHigh, Finset.sum_range_succ, Nat.factorial])
-  have hr : Real.exp (-(Real.pi * 0.238)) ≤ (0.4734552 : ℝ) :=
-    exp_neg_pi_mul_le_of (y := 0.747698) (by norm_num) (by norm_num) (by norm_num [abs_le])
-      (by norm_num [taylorBaseLow, taylorBaseHigh, Finset.sum_range_succ, Nat.factorial])
-  have hs := meissnerSum_le_sum_range_add_tail (γ := 0.238) (by norm_num) hr (by norm_num) 10
-  have ht : 2 * (0.4734552 : ℝ) ^ (10 + 1) / (1 - 0.4734552) ≤ 0.00101781 := by norm_num
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero] at hs
-  linarith
-
 theorem one_lt_meissnerSum_02375 : 1 < meissnerSum 0.2375 := by
   have h0 : (0.54925863 : ℝ) ≤ punctureTerm 0.2375 0 :=
     le_punctureTerm_of_bounds (h := 1.732051) (y := 1.292333) (m := 2)
@@ -406,6 +316,10 @@ theorem one_lt_meissnerSum_02375 : 1 < meissnerSum 0.2375 := by
   have hs := sum_range_le_meissnerSum (γ := 0.2375) (by norm_num) 13
   simp only [Finset.sum_range_succ, Finset.sum_range_zero] at hs
   linarith
+
+theorem one_lt_meissnerSum_0237 : 1 < meissnerSum 0.237 :=
+  one_lt_meissnerSum_02375.trans (meissnerSum_strictAntiOn (Set.mem_Ioi.mpr (by norm_num))
+    (Set.mem_Ioi.mpr (by norm_num)) (by norm_num))
 
 theorem meissnerSum_02376_lt_one : meissnerSum 0.2376 < 1 := by
   have h0 : punctureTerm 0.2376 0 ≤ (0.54896104 : ℝ) :=
@@ -471,6 +385,10 @@ theorem meissnerSum_02376_lt_one : meissnerSum 0.2376 < 1 := by
   have ht : 2 * (0.47405023 : ℝ) ^ (14 + 1) / (1 - 0.47405023) ≤ 0.00005218 := by norm_num
   simp only [Finset.sum_range_succ, Finset.sum_range_zero] at hs
   linarith
+
+theorem meissnerSum_0238_lt_one : meissnerSum 0.238 < 1 :=
+  (meissnerSum_strictAntiOn (Set.mem_Ioi.mpr (by norm_num))
+    (Set.mem_Ioi.mpr (by norm_num)) (by norm_num)).trans meissnerSum_02376_lt_one
 
 theorem mem_Ioo_of_hasSum_one {a b γ : ℝ} (ha : 0 < a) (hb : 0 < b) (hfa : 1 < meissnerSum a)
     (hfb : meissnerSum b < 1) (h : HasSum (punctureTerm γ) 1) : a < γ ∧ γ < b := by

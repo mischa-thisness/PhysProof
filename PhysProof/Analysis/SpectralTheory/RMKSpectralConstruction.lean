@@ -1341,62 +1341,67 @@ theorem indicator_mul_indicator (S U : Set ℝ) (t : ℝ) :
     simp [Set.indicator_of_mem, Set.indicator_of_notMem, hs, hu,
       Set.mem_inter_iff]
 
-theorem inner_cfc_specProj_mixed (c a d b : ℝ) (n : ℕ) (x y : H) :
-    @inner ℂ H _ ((T.cfcApply ⇑(intervalApprox c a n)).toClm x)
-      ((specProj T (Set.Icc d b)) y)
-    = formIntegralOf T (fun t => intervalApprox c a n t *
+theorem inner_cfc_specProj_symbol (g : C_c(ℝ, ℝ)) {C : ℝ}
+    (hg : ∀ t, ‖g t‖ ≤ C) (d b : ℝ) (x y : H) :
+    @inner ℂ H _ ((T.cfcApply ⇑g).toClm x) ((specProj T (Set.Icc d b)) y)
+    = formIntegralOf T (fun t => g t *
         (Set.Icc d b).indicator (fun _ => (1 : ℝ)) t) x y := by
   have hleft : Filter.Tendsto (fun m => @inner ℂ H _
-      ((T.cfcApply ⇑(intervalApprox c a n)).toClm x)
+      ((T.cfcApply ⇑g).toClm x)
       ((T.cfcApply ⇑(intervalApprox d b m)).toClm y)) Filter.atTop
-      (nhds (@inner ℂ H _ ((T.cfcApply ⇑(intervalApprox c a n)).toClm x)
+      (nhds (@inner ℂ H _ ((T.cfcApply ⇑g).toClm x)
         ((specProj T (Set.Icc d b)) y))) :=
     tendsto_inner_cfc_specProj T (Set.Icc d b) measurableSet_Icc
       (intervalApprox d b) (fun k t => intervalApprox_norm_le d b k t)
       (fun t => intervalApprox_tendsto d b t)
-      ((T.cfcApply ⇑(intervalApprox c a n)).toClm x) y
+      ((T.cfcApply ⇑g).toClm x) y
   have hpair : ∀ m, @inner ℂ H _
-      ((T.cfcApply ⇑(intervalApprox c a n)).toClm x)
+      ((T.cfcApply ⇑g).toClm x)
       ((T.cfcApply ⇑(intervalApprox d b m)).toClm y)
       = formIntegralOf T
-        (fun t => intervalApprox c a n t * intervalApprox d b m t) x y := by
+        (fun t => g t * intervalApprox d b m t) x y := by
     intro m
-    have hmul : (⇑((intervalApprox c a n) * (intervalApprox d b m)) : ℝ → ℝ)
-        = fun t => intervalApprox c a n t * intervalApprox d b m t :=
+    have hmul : (⇑(g * (intervalApprox d b m)) : ℝ → ℝ)
+        = fun t => g t * intervalApprox d b m t :=
       coe_ccMul _ _
-    calc @inner ℂ H _ ((T.cfcApply ⇑(intervalApprox c a n)).toClm x)
+    calc @inner ℂ H _ ((T.cfcApply ⇑g).toClm x)
           ((T.cfcApply ⇑(intervalApprox d b m)).toClm y)
-        = @inner ℂ H _ x ((T.cfcApply (fun t => intervalApprox c a n t *
+        = @inner ℂ H _ x ((T.cfcApply (fun t => g t *
             intervalApprox d b m t)).toClm y) :=
-          (inner_cfc_mul_split T ⇑(intervalApprox c a n) ⇑(intervalApprox d b m)
-            (intervalApprox c a n).continuous.continuousOn
+          (inner_cfc_mul_split T ⇑g ⇑(intervalApprox d b m)
+            g.continuous.continuousOn
             (intervalApprox d b m).continuous.continuousOn x y).symm
       _ = @inner ℂ H _ x ((T.cfcApply
-            ⇑((intervalApprox c a n) * (intervalApprox d b m))).toClm y) := by
-            rw [hmul]
-      _ = formIntegral T ((intervalApprox c a n) * (intervalApprox d b m)) x y :=
+            ⇑(g * (intervalApprox d b m))).toClm y) := by rw [hmul]
+      _ = formIntegral T (g * (intervalApprox d b m)) x y :=
             (formIntegral_eq_inner T _ x y).symm
-      _ = formIntegralOf T (fun t => intervalApprox c a n t *
-            intervalApprox d b m t) x y := by
-            rw [← formIntegralOf_coe T
-              ((intervalApprox c a n) * (intervalApprox d b m)) x y]
+      _ = formIntegralOf T (fun t => g t * intervalApprox d b m t) x y := by
+            rw [← formIntegralOf_coe T (g * (intervalApprox d b m)) x y]
             exact congrArg (fun φ : ℝ → ℝ => formIntegralOf T φ x y) hmul
   simp only [hpair] at hleft
-  have hright := tendsto_formIntegralOf T (C := 1)
-    (φ := fun t => intervalApprox c a n t *
-      (Set.Icc d b).indicator (fun _ => (1 : ℝ)) t)
-    (fun m t => intervalApprox c a n t * intervalApprox d b m t)
-    (fun m => (intervalApprox c a n).continuous.mul
-      (intervalApprox d b m).continuous |>.measurable)
+  have hright := tendsto_formIntegralOf T (C := C)
+    (φ := fun t => g t * (Set.Icc d b).indicator (fun _ => (1 : ℝ)) t)
+    (fun m t => g t * intervalApprox d b m t)
+    (fun m => g.continuous.mul (intervalApprox d b m).continuous |>.measurable)
     (fun m t => by
-      have h1 := intervalApprox_mem_Icc c a n t
+      have hgt : |g t| ≤ C := by
+        have := hg t; rwa [Real.norm_eq_abs] at this
       have h2 := intervalApprox_mem_Icc d b m t
-      rw [Real.norm_eq_abs, abs_le]
-      constructor
-      · nlinarith [h1.1, h1.2, h2.1, h2.2]
-      · nlinarith [h1.1, h1.2, h2.1, h2.2])
+      have hb : |intervalApprox d b m t| ≤ 1 := by
+        rw [abs_le]; exact ⟨by linarith [h2.1], h2.2⟩
+      have hstep := mul_le_mul_of_nonneg_left hb (abs_nonneg (g t))
+      rw [mul_one] at hstep
+      rw [Real.norm_eq_abs, abs_mul]
+      linarith)
     (fun t => tendsto_const_nhds.mul (intervalApprox_tendsto d b t)) x y
   exact tendsto_nhds_unique hleft hright
+
+theorem inner_cfc_specProj_mixed (c a d b : ℝ) (n : ℕ) (x y : H) :
+    @inner ℂ H _ ((T.cfcApply ⇑(intervalApprox c a n)).toClm x)
+      ((specProj T (Set.Icc d b)) y)
+    = formIntegralOf T (fun t => intervalApprox c a n t *
+        (Set.Icc d b).indicator (fun _ => (1 : ℝ)) t) x y :=
+  inner_cfc_specProj_symbol T (intervalApprox c a n) (intervalApprox_norm_le c a n) d b x y
 
 theorem inner_specProj_mixed (c a d b : ℝ) (x y : H) :
     @inner ℂ H _ ((specProj T (Set.Icc c a)) x) ((specProj T (Set.Icc d b)) y)
@@ -1837,61 +1842,6 @@ end Assembly
 section TieBrick
 
 variable (T : BoundedSelfAdjoint H) [Nontrivial H]
-
-theorem inner_cfc_specProj_symbol (g : C_c(ℝ, ℝ)) {C : ℝ}
-    (hg : ∀ t, ‖g t‖ ≤ C) (d b : ℝ) (x y : H) :
-    @inner ℂ H _ ((T.cfcApply ⇑g).toClm x) ((specProj T (Set.Icc d b)) y)
-    = formIntegralOf T (fun t => g t *
-        (Set.Icc d b).indicator (fun _ => (1 : ℝ)) t) x y := by
-  have hleft : Filter.Tendsto (fun m => @inner ℂ H _
-      ((T.cfcApply ⇑g).toClm x)
-      ((T.cfcApply ⇑(intervalApprox d b m)).toClm y)) Filter.atTop
-      (nhds (@inner ℂ H _ ((T.cfcApply ⇑g).toClm x)
-        ((specProj T (Set.Icc d b)) y))) :=
-    tendsto_inner_cfc_specProj T (Set.Icc d b) measurableSet_Icc
-      (intervalApprox d b) (fun k t => intervalApprox_norm_le d b k t)
-      (fun t => intervalApprox_tendsto d b t)
-      ((T.cfcApply ⇑g).toClm x) y
-  have hpair : ∀ m, @inner ℂ H _
-      ((T.cfcApply ⇑g).toClm x)
-      ((T.cfcApply ⇑(intervalApprox d b m)).toClm y)
-      = formIntegralOf T
-        (fun t => g t * intervalApprox d b m t) x y := by
-    intro m
-    have hmul : (⇑(g * (intervalApprox d b m)) : ℝ → ℝ)
-        = fun t => g t * intervalApprox d b m t :=
-      coe_ccMul _ _
-    calc @inner ℂ H _ ((T.cfcApply ⇑g).toClm x)
-          ((T.cfcApply ⇑(intervalApprox d b m)).toClm y)
-        = @inner ℂ H _ x ((T.cfcApply (fun t => g t *
-            intervalApprox d b m t)).toClm y) :=
-          (inner_cfc_mul_split T ⇑g ⇑(intervalApprox d b m)
-            g.continuous.continuousOn
-            (intervalApprox d b m).continuous.continuousOn x y).symm
-      _ = @inner ℂ H _ x ((T.cfcApply
-            ⇑(g * (intervalApprox d b m))).toClm y) := by rw [hmul]
-      _ = formIntegral T (g * (intervalApprox d b m)) x y :=
-            (formIntegral_eq_inner T _ x y).symm
-      _ = formIntegralOf T (fun t => g t * intervalApprox d b m t) x y := by
-            rw [← formIntegralOf_coe T (g * (intervalApprox d b m)) x y]
-            exact congrArg (fun φ : ℝ → ℝ => formIntegralOf T φ x y) hmul
-  simp only [hpair] at hleft
-  have hright := tendsto_formIntegralOf T (C := C)
-    (φ := fun t => g t * (Set.Icc d b).indicator (fun _ => (1 : ℝ)) t)
-    (fun m t => g t * intervalApprox d b m t)
-    (fun m => g.continuous.mul (intervalApprox d b m).continuous |>.measurable)
-    (fun m t => by
-      have hgt : |g t| ≤ C := by
-        have := hg t; rwa [Real.norm_eq_abs] at this
-      have h2 := intervalApprox_mem_Icc d b m t
-      have hb : |intervalApprox d b m t| ≤ 1 := by
-        rw [abs_le]; exact ⟨by linarith [h2.1], h2.2⟩
-      have hstep := mul_le_mul_of_nonneg_left hb (abs_nonneg (g t))
-      rw [mul_one] at hstep
-      rw [Real.norm_eq_abs, abs_mul]
-      linarith)
-    (fun t => tendsto_const_nhds.mul (intervalApprox_tendsto d b t)) x y
-  exact tendsto_nhds_unique hleft hright
 
 theorem norm_T_sq_eq_integral (x : H) :
     ‖T.toClm x‖ * ‖T.toClm x‖

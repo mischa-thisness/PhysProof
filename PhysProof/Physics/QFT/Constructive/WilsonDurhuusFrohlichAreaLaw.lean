@@ -21,39 +21,6 @@ open scoped BigOperators ENNReal InnerProductSpace ComplexConjugate
 
 section FinsetHelpers
 
-private theorem finset_integrable_sum {α E ι : Type*} [MeasurableSpace α] {μ : Measure α}
-    [NormedAddCommGroup E] (s : Finset ι) (f : ι → α → E)
-    (hf : ∀ i ∈ s, Integrable (f i) μ) :
-    Integrable (fun x => ∑ i ∈ s, f i x) μ := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a t ha ih =>
-    have hfa : Integrable (f a) μ := hf a (Finset.mem_insert_self a t)
-    have hft : Integrable (fun x => ∑ i ∈ t, f i x) μ :=
-      ih fun i hi => hf i (Finset.mem_insert_of_mem hi)
-    have heq : (fun x => ∑ i ∈ insert a t, f i x) = fun x => f a x + ∑ i ∈ t, f i x := by
-      funext x; exact Finset.sum_insert ha
-    rw [heq]
-    exact hfa.add hft
-
-private theorem finset_integral_sum {α E ι : Type*} [MeasurableSpace α] {μ : Measure α}
-    [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
-    (s : Finset ι) (f : ι → α → E)
-    (hf : ∀ i ∈ s, Integrable (f i) μ) :
-    (∫ x, ∑ i ∈ s, f i x ∂μ) = ∑ i ∈ s, ∫ x, f i x ∂μ := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a t ha ih =>
-    have hfa : Integrable (f a) μ := hf a (Finset.mem_insert_self a t)
-    have hft : Integrable (fun x => ∑ i ∈ t, f i x) μ :=
-      finset_integrable_sum t f fun i hi => hf i (Finset.mem_insert_of_mem hi)
-    have heq : (fun x => ∑ i ∈ insert a t, f i x) = fun x => f a x + ∑ i ∈ t, f i x := by
-      funext x; exact Finset.sum_insert ha
-    rw [heq, integral_add hfa hft, Finset.sum_insert ha,
-      ih fun i hi => hf i (Finset.mem_insert_of_mem hi)]
-
 private theorem finset_sum_biUnion_le {ι α : Type*} [DecidableEq α]
     (s : Finset ι) (t : ι → Finset α) (f : α → ℝ) (hf : ∀ x, 0 ≤ f x) :
     ∑ x ∈ s.biUnion t, f x ≤ ∑ i ∈ s, ∑ x ∈ t i, f x := by
@@ -1210,7 +1177,7 @@ theorem norm_slabOp_le (hN : 2 ≤ N) (t : ZMod L) (Usp : ConfigSpace N (SpEdge 
   have hexpand : (∫ g, slabWeight t Usp β g • conjAct (g b) (g a)⁻¹ X ∂μH) =
       ∑ C ∈ (Finset.univ : Finset (SlabPlaqIdx L ν)).powerset,
         ∫ g, slabActWeight t Usp β C g • conjAct (g b) (g a)⁻¹ X ∂μH := by
-    rw [← finset_integral_sum _ _ fun C _ => hF_int C]
+    rw [← integral_finsetSum _ fun C _ => hF_int C]
     congr 1
     funext g
     rw [← Finset.sum_smul, sum_slabActWeight]
@@ -1340,7 +1307,7 @@ theorem norm_slabOp_le (hN : 2 ≤ N) (t : ZMod L) (Usp : ConfigSpace N (SpEdge 
         _ ≤ ((6 * q) ^ R / (1 - 6 * q)) * slabWeight t Usp β g :=
             mul_le_mul_of_nonneg_right hgeo (slabWeight_pos t Usp β g).le
     have hint_lhs : Integrable (fun g => ∑ C ∈ connSet, slabActWeight t Usp β C g) μH :=
-      finset_integrable_sum _ _ fun C _ =>
+      integrable_finsetSum _ fun C _ =>
         (continuous_slabActWeight t Usp β C).integrable_of_hasCompactSupport
           (HasCompactSupport.of_compactSpace _)
     have hint_rhs : Integrable (fun g =>
@@ -1349,7 +1316,7 @@ theorem norm_slabOp_le (hN : 2 ≤ N) (t : ZMod L) (Usp : ConfigSpace N (SpEdge 
         (HasCompactSupport.of_compactSpace _)
     calc ∑ C ∈ connSet, ∫ g, slabActWeight t Usp β C g ∂μH
         = ∫ g, ∑ C ∈ connSet, slabActWeight t Usp β C g ∂μH :=
-          (finset_integral_sum _ _ fun C _ =>
+          (integral_finsetSum _ fun C _ =>
             (continuous_slabActWeight t Usp β C).integrable_of_hasCompactSupport
               (HasCompactSupport.of_compactSpace _)).symm
       _ ≤ ∫ g, ((6 * q) ^ R / (1 - 6 * q)) * slabWeight t Usp β g ∂μH :=

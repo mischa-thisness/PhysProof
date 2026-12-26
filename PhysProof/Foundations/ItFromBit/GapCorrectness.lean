@@ -9,13 +9,13 @@ set_option maxRecDepth 100000
 
 namespace PhysProof
 
-private theorem foldl_min_le_init (x : Nat) (xs : List Nat) :
+theorem foldl_min_le_init (x : Nat) (xs : List Nat) :
     xs.foldl Nat.min x ≤ x := by
   induction xs generalizing x with
   | nil => exact Nat.le_refl _
   | cons y ys ih => exact Nat.le_trans (ih _) (Nat.min_le_left x y)
 
-private theorem foldl_min_le_of_mem (x : Nat) {y : Nat} {xs : List Nat}
+theorem foldl_min_le_of_mem (x : Nat) {y : Nat} {xs : List Nat}
     (hy : y ∈ xs) : xs.foldl Nat.min x ≤ y := by
   induction xs generalizing x with
   | nil => exact absurd hy List.not_mem_nil
@@ -25,7 +25,7 @@ private theorem foldl_min_le_of_mem (x : Nat) {y : Nat} {xs : List Nat}
     · exact Nat.le_trans (foldl_min_le_init _ _) (Nat.min_le_right x y)
     · exact @ih (Nat.min x z) hmem
 
-private theorem foldl_min_mem_or_eq (x : Nat) (xs : List Nat) :
+theorem foldl_min_mem_or_eq (x : Nat) (xs : List Nat) :
     xs.foldl Nat.min x = x ∨ xs.foldl Nat.min x ∈ xs := by
   induction xs generalizing x with
   | nil => exact Or.inl rfl

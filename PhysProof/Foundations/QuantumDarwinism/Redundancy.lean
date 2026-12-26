@@ -60,6 +60,45 @@ def HasQuantumDarwinism {N : ℕ}
     (setup : QDarwinismSetup N) (δ : ℝ) (R₀ : ℝ) : Prop :=
   redundancy setup δ ≥ R₀
 
+theorem minSufficientFraction_ge_inv_card
+    {N : ℕ} (hN : 0 < N)
+    (setup : QDarwinismSetup N) (δ : ℝ)
+    (hδ1 : δ < 1)
+    (hsys : 0 < setup.system_entropy)
+    (hI_empty : fragmentMutualInfo setup ∅ = 0)
+    (hne : ∃ F : Finset (Fin N),
+      fragmentMutualInfo setup F ≥ (1 - δ) * setup.system_entropy) :
+    1 / (N : ℝ) ≤ minSufficientFraction setup δ := by
+  have hN_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr hN
+  have hempty_not : ¬(fragmentMutualInfo setup ∅ ≥
+      (1 - δ) * setup.system_entropy) := by
+    rw [hI_empty]; push_neg; exact mul_pos (by linarith) hsys
+  obtain ⟨F₀, hF₀⟩ := hne
+  unfold minSufficientFraction
+  apply le_csInf
+  ·
+    exact ⟨(F₀.card : ℝ) / N, F₀, hF₀, rfl⟩
+  ·
+    rintro y ⟨G, hG_thresh, hyeq⟩
+    rw [← hyeq]
+    apply div_le_div_of_nonneg_right _ hN_pos.le
+    rw [Nat.one_le_cast, Nat.one_le_iff_ne_zero, Finset.card_ne_zero]
+    rw [Finset.nonempty_iff_ne_empty]
+    intro hGempty
+    rw [hGempty] at hG_thresh
+    exact hempty_not hG_thresh
+
+theorem minSufficientFraction_pos
+    {N : ℕ} (hN : 0 < N)
+    (setup : QDarwinismSetup N) (δ : ℝ)
+    (hδ1 : δ < 1) (hsys : 0 < setup.system_entropy)
+    (hI_empty : fragmentMutualInfo setup ∅ = 0)
+    (hne : ∃ F : Finset (Fin N),
+      fragmentMutualInfo setup F ≥ (1 - δ) * setup.system_entropy) :
+    0 < minSufficientFraction setup δ :=
+  lt_of_lt_of_le (div_pos one_pos (Nat.cast_pos.mpr hN))
+    (minSufficientFraction_ge_inv_card hN setup δ hδ1 hsys hI_empty hne)
+
 theorem redundancy_scales_linearly
     {N : ℕ} (hN : 0 < N)
     (setup : QDarwinismSetup N)
@@ -111,9 +150,6 @@ theorem redundancy_scales_linearly
       _ = setup.system_entropy := one_mul _
       _ ≤ (N : ℝ) * η := hNη
       _ ≤ fragmentMutualInfo setup Finset.univ := h1
-  have hempty_not : ¬(fragmentMutualInfo setup ∅ ≥
-      (1 - δ) * setup.system_entropy) := by
-    rw [hI_empty]; push_neg; exact mul_pos (by linarith) hsys
   have hmsf_le : minSufficientFraction setup δ ≤ (⌈x⌉₊ : ℝ) / N := by
     unfold minSufficientFraction
     apply csInf_le
@@ -122,23 +158,8 @@ theorem redundancy_scales_linearly
       exact div_nonneg (by positivity) (le_of_lt hN_pos)
     ·
       exact ⟨F, hF_threshold, by rw [hFcard]⟩
-  have hmsf_pos : 0 < minSufficientFraction setup δ := by
-    suffices h : 1 / (N : ℝ) ≤ minSufficientFraction setup δ from
-      lt_of_lt_of_le (div_pos one_pos hN_pos) h
-    unfold minSufficientFraction
-    apply le_csInf
-    ·
-      exact ⟨(Finset.univ.card : ℝ) / N, Finset.univ, huniv_threshold, rfl⟩
-    ·
-      intro y hy
-      obtain ⟨G, hG_thresh, hyeq⟩ := hy
-      rw [← hyeq]
-      apply div_le_div_of_nonneg_right _ hN_pos.le
-      rw [Nat.one_le_cast, Nat.one_le_iff_ne_zero, Finset.card_ne_zero]
-      rw [Finset.nonempty_iff_ne_empty]
-      intro hGempty
-      rw [hGempty] at hG_thresh
-      exact hempty_not hG_thresh
+  have hmsf_pos : 0 < minSufficientFraction setup δ :=
+    minSufficientFraction_pos hN setup δ (by linarith) hsys hI_empty ⟨_, huniv_threshold⟩
   have hred_k : (N : ℝ) / (⌈x⌉₊ : ℝ) ≤ redundancy setup δ := by
     unfold redundancy
     have h := one_div_le_one_div_of_le hmsf_pos hmsf_le
@@ -198,27 +219,8 @@ theorem generic_quantum_darwinism
     ·
       refine ⟨F₀, hF₀_thresh, ?_⟩
       rw [hF₀_card, Nat.cast_one]
-  have hempty_not : ¬ (fragmentMutualInfo setup ∅ ≥ (1 - 1/2) * setup.system_entropy) := by
-    rw [hI_empty]
-    push_neg
-    have h12 : (1 - 1/2 : ℝ) = 1/2 := by norm_num
-    rw [h12]; linarith
-  have hmsf_pos : 0 < minSufficientFraction setup (1/2) := by
-    suffices h : 1 / (N : ℝ) ≤ minSufficientFraction setup (1/2) from
-      lt_of_lt_of_le (div_pos one_pos hN_pos_R) h
-    unfold minSufficientFraction
-    apply le_csInf
-    ·
-      exact ⟨(F₀.card : ℝ) / N, F₀, hF₀_thresh, rfl⟩
-    ·
-      rintro x ⟨F, hF_thresh, hxeq⟩
-      rw [← hxeq]
-      apply div_le_div_of_nonneg_right _ hN_pos_R.le
-      rw [Nat.one_le_cast, Nat.one_le_iff_ne_zero, Finset.card_ne_zero]
-      rw [Finset.nonempty_iff_ne_empty]
-      intro hempty
-      rw [hempty] at hF_thresh
-      exact hempty_not hF_thresh
+  have hmsf_pos : 0 < minSufficientFraction setup (1/2) :=
+    minSufficientFraction_pos hN_pos setup (1/2) (by norm_num) hsys hI_empty ⟨F₀, hF₀_thresh⟩
   show redundancy setup (1/2) ≥ (N : ℝ)
   unfold redundancy
   rw [ge_iff_le, le_div_iff₀ hmsf_pos]
