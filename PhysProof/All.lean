@@ -573,6 +573,7 @@ import PhysProof.Foundations.Pregeometry.PoissonSpatialNoncollision
 import PhysProof.Foundations.Pregeometry.PoissonSpatialRestriction
 import PhysProof.Foundations.Pregeometry.ReggeCalculus
 import PhysProof.Foundations.Pregeometry.SpinNetwork
+import PhysProof.Foundations.Pregeometry.SpinNetworkDualTriangulation
 import PhysProof.Foundations.Pregeometry.SpinNetworkFunction
 import PhysProof.Foundations.Pregeometry.SpinfoamModel
 import PhysProof.Foundations.Pregeometry.Sprinkling
@@ -1217,6 +1218,7 @@ import PhysProof.Physics.Quantum.SorkinEnsembleEstimator
 import PhysProof.Physics.Quantum.SuperdenseCoding
 import PhysProof.Physics.Quantum.TsirelsonBound
 import PhysProof.Physics.Quantum.UniversalCloningBound
+import PhysProof.Physics.Quantum.VerlindeEntropicForce
 import PhysProof.Physics.Quantum.WheelerDeWitt
 import PhysProof.Physics.Quantum.WheelerDeWittEvolution
 import PhysProof.QuantumInfo.Channel

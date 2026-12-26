@@ -118,16 +118,9 @@ axiom VolumeOperatorSelfAdjointHolds.placeholder : VolumeOperatorSelfAdjointHold
 theorem volumeOperator_selfAdjoint : VolumeOperatorSelfAdjointHolds :=
   VolumeOperatorSelfAdjointHolds.placeholder
 
-opaque SpinNetworkFromTriangulationHolds : Prop
-axiom SpinNetworkFromTriangulationHolds.placeholder : SpinNetworkFromTriangulationHolds
-
-theorem spinNetwork_from_triangulation : SpinNetworkFromTriangulationHolds :=
-  SpinNetworkFromTriangulationHolds.placeholder
-
 end PhysProof.Pregeometry
 
 namespace PhysProof.Pregeometry
 assert_no_sorry areaSpectrum_discrete
-assert_no_sorry spinNetwork_from_triangulation
 assert_no_sorry volumeOperator_selfAdjoint
 end PhysProof.Pregeometry
