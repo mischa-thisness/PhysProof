@@ -4,7 +4,7 @@ import Mathlib.Combinatorics.SimpleGraph.Metric
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Util.AssertNoSorry
 
-/-! Dimensional Emergence — Formalizes Wheeler's pregeometry question on how spacetime dimension emerges from information. -/
+/-! Dimensional Emergence — Volume-scaling and spectral dimension of finite causal sets and return probabilities, with their simplest properties. That dimension emerges from information is not claimed. -/
 
 namespace PhysProof.Pregeometry
 
@@ -43,13 +43,6 @@ theorem spectralDimension_of_constant (P : ℕ → ℝ) (hconst : ∀ t, P (t + 
   rw [hconst t]
   simp
 
-opaque SpontaneousDimensionalReductionHolds : Prop
-axiom SpontaneousDimensionalReductionHolds.placeholder :
-    SpontaneousDimensionalReductionHolds
-
-theorem spontaneous_dimensional_reduction : SpontaneousDimensionalReductionHolds :=
-  SpontaneousDimensionalReductionHolds.placeholder
-
 example : spectralDimension (fun _ => (1 : ℝ)) 5 = 0 :=
   spectralDimension_of_constant (fun _ => 1) (fun _ => rfl) 5
 
@@ -63,23 +56,4 @@ theorem n20q_entropy_bound (game : NegativeTwentyQuestions) :
     Fintype.card (Fin game.numQuestions → Bool) = 2 ^ game.numQuestions := by
   simp [Fintype.card_pi]
 
-opaque LawWithoutLawHolds : Prop
-axiom LawWithoutLawHolds.placeholder : LawWithoutLawHolds
-
-theorem law_without_law : LawWithoutLawHolds :=
-  LawWithoutLawHolds.placeholder
-
-opaque BitCountDeterminesDimensionHolds : Prop
-axiom BitCountDeterminesDimensionHolds.placeholder :
-    BitCountDeterminesDimensionHolds
-
-theorem bit_count_determines_dimension : BitCountDeterminesDimensionHolds :=
-  BitCountDeterminesDimensionHolds.placeholder
-
-end PhysProof.Pregeometry
-
-namespace PhysProof.Pregeometry
-assert_no_sorry bit_count_determines_dimension
-assert_no_sorry law_without_law
-assert_no_sorry spontaneous_dimensional_reduction
 end PhysProof.Pregeometry

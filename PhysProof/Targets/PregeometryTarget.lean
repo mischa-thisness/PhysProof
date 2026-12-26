@@ -18,45 +18,9 @@ import PhysProof.Targets.DigitalPhysicsBootstrap
 import PhysProof.Util.AssertPureKernel
 import Mathlib.Util.AssertNoSorry
 
-/-! Wheeler's Pregeometry Thesis: Spacetime from Information — > "It from bit. Otherwise put, every 'it' — every particle, every field > of force. -/
+/-! Pregeometry Target — Simple examples for the steps from causal sets to geometry, gravity and matter. They do not prove Wheeler's thesis that spacetime comes from information; it has no formal statement here. -/
 
 namespace PhysProof.PregeometryTarget
-
-opaque PregeometryThesisHolds : Prop
-axiom PregeometryThesisHolds.placeholder : PregeometryThesisHolds
-
-opaque BitsToGeometryHolds : Prop
-axiom BitsToGeometryHolds.placeholder : BitsToGeometryHolds
-
-opaque GeometryToGravityHolds : Prop
-axiom GeometryToGravityHolds.placeholder : GeometryToGravityHolds
-
-opaque GravityToMatterHolds : Prop
-axiom GravityToMatterHolds.placeholder : GravityToMatterHolds
-
-opaque BootstrapHolds : Prop
-axiom BootstrapHolds.placeholder : BootstrapHolds
-
-opaque UniverseBitCountBoundHolds : Prop
-axiom UniverseBitCountBoundHolds.placeholder : UniverseBitCountBoundHolds
-
-theorem pregeometry_thesis : PregeometryThesisHolds :=
-  PregeometryThesisHolds.placeholder
-
-theorem bits_to_geometry : BitsToGeometryHolds :=
-  BitsToGeometryHolds.placeholder
-
-theorem geometry_to_gravity : GeometryToGravityHolds :=
-  GeometryToGravityHolds.placeholder
-
-theorem gravity_to_matter : GravityToMatterHolds :=
-  GravityToMatterHolds.placeholder
-
-theorem the_bootstrap : BootstrapHolds :=
-  BootstrapHolds.placeholder
-
-theorem universe_bit_count_bound : UniverseBitCountBoundHolds :=
-  UniverseBitCountBoundHolds.placeholder
 
 theorem bits_to_geometry_unconditional
     (C : Type) [_h : PhysProof.Pregeometry.CausalSet C] :
@@ -210,12 +174,6 @@ theorem pregeometry_thesis_unconditional_strong :
 end PhysProof.PregeometryTarget
 
 namespace PhysProof.PregeometryTarget
-assert_no_sorry bits_to_geometry
-assert_no_sorry geometry_to_gravity
-assert_no_sorry gravity_to_matter
-assert_no_sorry pregeometry_thesis
-assert_no_sorry the_bootstrap
-assert_no_sorry universe_bit_count_bound
 assert_no_sorry geometry_to_gravity_unconditional
 assert_no_sorry gravity_to_matter_unconditional
 assert_no_sorry pregeometry_thesis_unconditional

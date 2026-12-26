@@ -270,7 +270,7 @@ lake build PhysProof.Validation.HeadlineScopeLedger     # 243 root graded headli
 lake build PhysProof.Validation.TagRegistry             # 243 root PP-XXXX tags (282 total with shards), lit_refs, 0F5X witnesses
 lake build PhysProof.Validation.PermanentSorryRegistry  # 12 protected permanent-sorry frontier modules
 lake build PhysProof.Validation.Omnibus                 # 156 predictions, 72 refutations, 43 bands, pi_lab_pillar_omnibus
-lake build PhysProof.Validation.RootGates               # 10 #lint root linters (8 zero-error + 2 pinned baselines: unusedPhysicsHyp=4, unusedPhysicsDataBinder=21) + 2 #ratchet_* gates, 0 native_decide, pure-kernel & 80 retired-axiom gates
+lake build PhysProof.Validation.RootGates               # 10 #lint root linters (8 zero-error + 2 pinned baselines: unusedPhysicsHyp=4, unusedPhysicsDataBinder=21) + 2 #ratchet_* gates, 0 native_decide, pure-kernel & 96 retired-axiom gates
 lake build PhysProof.Validation.Shards.Wave1Gates PhysProof.Validation.Shards.Wave2AGates PhysProof.Validation.Shards.Wave2A2Gates PhysProof.Validation.Shards.Wave2BGates PhysProof.Validation.Shards.Wave2B2Gates PhysProof.Validation.Shards.Wave2CGates PhysProof.Validation.Shards.Wave2EmpiricalGates PhysProof.Validation.Shards.Wave3Gates PhysProof.Validation.Shards.DeepMindGates PhysProof.Validation.Shards.DeepMindCoreGates
 lake build PhysProof.NumberTheory.Pi.PiExponentBridge   # The π Lab μ(π)=2, Flint Hills & discrepancy bridge
 lake build PhysProof.Physics.Classical.Symplectic.KernelClosures  # Zero-Mathlib Track 5A closures (<5s)

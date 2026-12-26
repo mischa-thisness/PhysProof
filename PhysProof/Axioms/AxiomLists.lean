@@ -235,7 +235,23 @@ def retiredFrontierResearchItems : List String :=
     "VolumeOperatorSelfAdjointHolds.placeholder",
     "SpinfoamCompositionHolds.placeholder",
     "RideoutSorkinClassificationHolds.placeholder",
-    "BondIsBekenstein.placeholder" ]
+    "BondIsBekenstein.placeholder",
+    "HolographicPrincipleHolds.placeholder",
+    "EntanglementIsGeometryHolds.placeholder",
+    "PregeometryThesisHolds.placeholder",
+    "BitsToGeometryHolds.placeholder",
+    "GeometryToGravityHolds.placeholder",
+    "GravityToMatterHolds.placeholder",
+    "BootstrapHolds.placeholder",
+    "UniverseBitCountBoundHolds.placeholder",
+    "SpontaneousDimensionalReductionHolds.placeholder",
+    "LawWithoutLawHolds.placeholder",
+    "BitCountDeterminesDimensionHolds.placeholder",
+    "ReggeParallelsWilsonHolds.placeholder",
+    "CdtPhaseStructureHolds.placeholder",
+    "CdtSpectralDimensionReductionHolds.placeholder",
+    "HartleHawkingNoBoundaryHolds.placeholder",
+    "ItFromBitHandlesContinuousSymmetriesHolds.placeholder" ]
 
 def activeFrontierResearchItems : List String :=
   frontierResearchItems.filter (fun name => !retiredFrontierResearchItems.contains name)

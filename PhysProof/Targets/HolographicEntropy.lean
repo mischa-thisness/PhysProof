@@ -5,7 +5,7 @@ import PhysProof.Foundations.InformationThermodynamics.QuantumLandauerErasure
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Holographic Entropy: Information Scales with Area — The holographic principle, in its various formulations, states that the information content of a region of spacetime. -/
+/-! Holographic Entropy — The Casini form of the Bekenstein bound in finite dimension, and the Ryu–Takayanagi formula as a definition. The holographic principle has no formal statement here; Bousso's bound is a placeholder. -/
 
 namespace PhysProof.HolographicEntropy
 
@@ -141,18 +141,6 @@ theorem casini_bound_negative_controls :
   rw [hneg_exp]
   linarith
 
-opaque HolographicPrincipleHolds : Prop
-axiom HolographicPrincipleHolds.placeholder : HolographicPrincipleHolds
-
-theorem holographic_principle : HolographicPrincipleHolds :=
-  HolographicPrincipleHolds.placeholder
-
-opaque EntanglementIsGeometryHolds : Prop
-axiom EntanglementIsGeometryHolds.placeholder : EntanglementIsGeometryHolds
-
-theorem entanglement_is_geometry : EntanglementIsGeometryHolds :=
-  EntanglementIsGeometryHolds.placeholder
-
 theorem rt_subadditivity (setup : RTSetup) {areaA areaB areaAB : ℝ}
     (hmin : areaAB ≤ areaA + areaB) :
     ryuTakayanagiEntropy setup areaAB ≤
@@ -198,8 +186,6 @@ assert_pure_kernel casini_bekenstein_from_relative_entropy
 assert_pure_kernel casini_bekenstein_rindler_witness
 assert_pure_kernel casini_bound_negative_controls
 assert_pure_kernel rt_subadditivity
-assert_no_sorry entanglement_is_geometry
-assert_no_sorry holographic_principle
 assert_no_sorry bousso_covariant_entropy_bound_unconditional
 assert_no_sorry casini_bekenstein_from_relative_entropy_unconditional
 assert_no_sorry entanglement_is_geometry_unconditional

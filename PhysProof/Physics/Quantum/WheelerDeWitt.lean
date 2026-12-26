@@ -5,7 +5,7 @@ import PhysProof.Physics.Quantum.PageWoottersTwoTimeInstrument
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! The Wheeler-DeWitt Equation — Finite-dimensional Page-Wootters mechanism: a state of a non-interacting clock and system with total energy zero gives Schrödinger evolution conditioned on the clock; other statements are placeholders. -/
+/-! The Wheeler-DeWitt Equation — Finite-dimensional Page-Wootters mechanism: if clock and system do not interact, a total state of energy zero gives Schrödinger evolution conditioned on the clock. The no-boundary proposal is not stated here. -/
 
 namespace PhysProof.WheelerDeWitt
 
@@ -446,12 +446,6 @@ theorem page_wootters_negative_controls :
     PhysProof.Quantum.PageWoottersFiniteHamiltonian.constraint_is_needed,
     fun t => (PhysProof.Quantum.PageWoottersFiniteHamiltonian.product_static_readout t).2.2⟩
 
-opaque HartleHawkingNoBoundaryHolds : Prop
-axiom HartleHawkingNoBoundaryHolds.placeholder : HartleHawkingNoBoundaryHolds
-
-theorem hartle_hawking_no_boundary : HartleHawkingNoBoundaryHolds :=
-  HartleHawkingNoBoundaryHolds.placeholder
-
 theorem flat_potential_eq (m : MinisuperspaceWDW) (hk : m.spatialCurvature = 0) (a : ℝ) :
     m.potential a = -(m.cosmologicalConstant / 3) * a ^ 4 := by
   simp [MinisuperspaceWDW.potential, hk]
@@ -477,7 +471,6 @@ end PhysProof.WheelerDeWitt
 
 namespace PhysProof.WheelerDeWitt
 assert_no_sorry deSitter_turning_point
-assert_no_sorry hartle_hawking_no_boundary
 assert_no_sorry page_wootters_mechanism
 assert_pure_kernel totalConstraintHamiltonian_mulVec_apply
 assert_pure_kernel totalConstraintHamiltonian_mulVec_eq_zero_iff

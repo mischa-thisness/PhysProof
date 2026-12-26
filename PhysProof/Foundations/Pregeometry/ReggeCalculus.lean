@@ -153,12 +153,6 @@ axiom CheegerMullerSchraderHolds.placeholder : CheegerMullerSchraderHolds
 theorem cheeger_muller_schrader : CheegerMullerSchraderHolds :=
   CheegerMullerSchraderHolds.placeholder
 
-opaque ReggeParallelsWilsonHolds : Prop
-axiom ReggeParallelsWilsonHolds.placeholder : ReggeParallelsWilsonHolds
-
-theorem regge_parallels_wilson : ReggeParallelsWilsonHolds :=
-  ReggeParallelsWilsonHolds.placeholder
-
 theorem reggeAction_disjUnion {d : ℕ} (mesh : SimplicialMesh d)
     (s₁ s₂ : Finset (Hinge d mesh)) (hdisj : Disjoint s₁ s₂) :
     reggeAction mesh (s₁.disjUnion s₂ hdisj) =
@@ -183,5 +177,4 @@ end PhysProof.Pregeometry
 
 namespace PhysProof.Pregeometry
 assert_no_sorry cheeger_muller_schrader
-assert_no_sorry regge_parallels_wilson
 end PhysProof.Pregeometry

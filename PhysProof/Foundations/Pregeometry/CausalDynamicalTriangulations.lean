@@ -57,26 +57,9 @@ theorem cdtReggeLimit {d : ℕ} (F : FoliatedMesh d)
   unfold CDTAction
   ring
 
-opaque CdtPhaseStructureHolds : Prop
-axiom CdtPhaseStructureHolds.placeholder : CdtPhaseStructureHolds
-
-theorem cdtPhaseStructure : CdtPhaseStructureHolds :=
-  CdtPhaseStructureHolds.placeholder
-
-opaque CdtSpectralDimensionReductionHolds : Prop
-axiom CdtSpectralDimensionReductionHolds.placeholder : CdtSpectralDimensionReductionHolds
-
-theorem cdtSpectralDimensionReduction : CdtSpectralDimensionReductionHolds :=
-  CdtSpectralDimensionReductionHolds.placeholder
-
 theorem CDTAction_zero {d : ℕ} (F : FoliatedMesh d) :
     CDTAction F 0 0 0 = 0 := by
   unfold CDTAction
   ring
 
-end PhysProof.Pregeometry
-
-namespace PhysProof.Pregeometry
-assert_no_sorry cdtPhaseStructure
-assert_no_sorry cdtSpectralDimensionReduction
 end PhysProof.Pregeometry
