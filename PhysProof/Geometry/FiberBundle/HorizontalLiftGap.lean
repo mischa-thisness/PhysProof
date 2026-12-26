@@ -17,7 +17,6 @@ def canonicalForm (G : Type*) [Group G] [TopologicalSpace G]
     LieAlgValued1Form G P where
   apply := fun _ v => ⟨v.coords⟩
   linear_in_coords := fun _ _ _ => rfl
-  smooth := LieAlgValued1FormIsSmooth.placeholder _
 
 def canonicalConnection {P M : Type*} [TopologicalSpace P] [MulAction G P]
     [TopologicalSpace M] (PB : PrincipalBundle G P M) :

@@ -20,17 +20,6 @@ structure TangentData (P : Type*) [TopologicalSpace P] where
   basePoint : P
   coords : ℕ → ℝ
 
-opaque LieAlgValued1FormIsSmooth
-    (G : Type*) [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
-    (P : Type*) [TopologicalSpace P]
-    (_apply : P → TangentData P → LieAlgebraOf G) : Prop
-
-axiom LieAlgValued1FormIsSmooth.placeholder
-    {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
-    {P : Type*} [TopologicalSpace P]
-    (apply : P → TangentData P → LieAlgebraOf G) :
-    LieAlgValued1FormIsSmooth G P apply
-
 @[nolint vacuousDecl]
 structure LieAlgValued1Form
     (G : Type*) [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
@@ -39,7 +28,6 @@ structure LieAlgValued1Form
   linear_in_coords : ∀ (p : P) (u v : TangentData P),
     (apply p ⟨p, fun n => u.coords n + v.coords n⟩).coords =
       fun n => (apply p u).coords n + (apply p v).coords n
-  smooth : LieAlgValued1FormIsSmooth G P apply
 
 def adjointAction
     (G : Type*) [Group G] [TopologicalSpace G] [IsTopologicalGroup G] :
@@ -126,8 +114,7 @@ def IsFlat (ω : ConnectionForm G P M PB) : Prop :=
 def maurerCartan (G : Type*) [Group G] [TopologicalSpace G] [IsTopologicalGroup G] :
     LieAlgValued1Form G G :=
   { apply := fun _g v => ⟨v.coords⟩
-    linear_in_coords := fun _p _u _v => rfl
-    smooth := LieAlgValued1FormIsSmooth.placeholder _ }
+    linear_in_coords := fun _p _u _v => rfl }
 
 def horizontalLift (ω : ConnectionForm G P M PB) (p : P)
     (v : TangentData M) : TangentData P :=
@@ -224,8 +211,7 @@ noncomputable def localGaugePotential (ω : ConnectionForm G P M PB) (U : Set M)
         exact ω.form.linear_in_coords (σ.toFun p hp) ⟨σ.toFun p hp, u.coords⟩
           ⟨σ.toFun p hp, v.coords⟩
       · simp only [hp, ↓reduceDIte, LieAlgebraOf.zero]
-        ext n; ring
-    smooth := LieAlgValued1FormIsSmooth.placeholder _ }
+        ext n; ring }
 
 end ConnectionForm
 
@@ -688,45 +674,63 @@ def holonomyGroup
     (hp : PB.proj p = γ ⟨0, by norm_num⟩),
     holonomy ω γ hloop p (hex γ p hp) = g }
 
-theorem parallelTransport_const_loop
+theorem exists_horizontalPath_const
     {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     {P M : Type*} [TopologicalSpace P] [MulAction G P] [TopologicalSpace M]
     {PB : PrincipalBundle G P M}
     (ω : ConnectionForm G P M PB) (p : P) :
-    parallelTransport ω (fun _ => PB.proj p) p
-      (horizontalLift_exists_unconditional ω (fun _ => PB.proj p) p rfl) = p := by
-  let hp_const : HorizontalPath ω (fun _ => PB.proj p) :=
-    { lift := fun _ => p
-      covers := fun _ => rfl
-      is_horizontal := fun t => by
-        rw [pathVelocity_const]
-        exact ConnectionForm.connectionForm_apply_zero ω p }
-  let hp_chosen :=
-    (horizontalLift_exists_unconditional ω (fun _ => PB.proj p) p rfl).choose
-  have h_start : hp_chosen.lift ⟨0, by norm_num⟩ = p :=
-    (horizontalLift_exists_unconditional ω (fun _ => PB.proj p) p rfl).choose_spec
-  have h_eq := horizontalLift_unique ω (fun _ => PB.proj p) hp_chosen hp_const
-    (by rw [h_start])
-  unfold parallelTransport
-  exact h_eq ⟨1, by norm_num⟩
+    ∃ hp : HorizontalPath ω (fun _ => PB.proj p), hp.lift ⟨0, by norm_num⟩ = p :=
+  ⟨{ lift := fun _ => p
+     covers := fun _ => rfl
+     is_horizontal := fun t => by
+       rw [pathVelocity_const]
+       exact ConnectionForm.connectionForm_apply_zero ω p }, rfl⟩
 
-theorem holonomyGroup_one_mem
+theorem parallelTransport_const_loop_of_unique
     {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     {P M : Type*} [TopologicalSpace P] [MulAction G P] [TopologicalSpace M]
     {PB : PrincipalBundle G P M}
-    (ω : ConnectionForm G P M PB) (p : P) :
-    (1 : G) ∈ holonomyGroup ω p (horizontalLift_exists_unconditional ω) := by
-  refine ⟨fun _ => PB.proj p, rfl, rfl, ?_⟩
-  have hpt := parallelTransport_const_loop ω p
-  have huniq := (PB.fiber_is_torsor p
-    (parallelTransport ω (fun _ => PB.proj p) p
-      (horizontalLift_exists_unconditional ω (fun _ => PB.proj p) p rfl))
-    (parallelTransport_same_fiber ω (fun _ => PB.proj p) rfl p
-      (horizontalLift_exists_unconditional ω (fun _ => PB.proj p) p rfl))).choose_spec.2
-  have h1 : (1 : G) • p = parallelTransport ω (fun _ => PB.proj p) p
-      (horizontalLift_exists_unconditional ω (fun _ => PB.proj p) p rfl) := by
-    rw [one_smul]; exact hpt.symm
-  exact (huniq 1 h1).symm
+    (ω : ConnectionForm G P M PB) (p : P)
+    (huniq : ∀ hp₁ hp₂ : HorizontalPath ω (fun _ => PB.proj p),
+      hp₁.lift ⟨0, by norm_num⟩ = hp₂.lift ⟨0, by norm_num⟩ →
+      ∀ t, hp₁.lift t = hp₂.lift t) :
+    parallelTransport ω (fun _ => PB.proj p) p (exists_horizontalPath_const ω p) = p := by
+  have hchosen := (exists_horizontalPath_const ω p).choose_spec
+  obtain ⟨hp_const, hconst⟩ : ∃ hp : HorizontalPath ω (fun _ => PB.proj p), ∀ t, hp.lift t = p :=
+    ⟨{ lift := fun _ => p
+       covers := fun _ => rfl
+       is_horizontal := fun t => by
+         rw [pathVelocity_const]
+         exact ConnectionForm.connectionForm_apply_zero ω p }, fun _ => rfl⟩
+  exact (huniq _ hp_const (hchosen.trans (hconst _).symm) ⟨1, by norm_num⟩).trans (hconst _)
+
+theorem holonomy_const_loop_of_unique
+    {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+    {P M : Type*} [TopologicalSpace P] [MulAction G P] [TopologicalSpace M]
+    {PB : PrincipalBundle G P M}
+    (ω : ConnectionForm G P M PB) (p : P)
+    (huniq : ∀ hp₁ hp₂ : HorizontalPath ω (fun _ => PB.proj p),
+      hp₁.lift ⟨0, by norm_num⟩ = hp₂.lift ⟨0, by norm_num⟩ →
+      ∀ t, hp₁.lift t = hp₂.lift t) :
+    holonomy ω (fun _ => PB.proj p) rfl p (exists_horizontalPath_const ω p) = 1 := by
+  have hpt := parallelTransport_const_loop_of_unique ω p huniq
+  exact ((PB.fiber_is_torsor p _ (parallelTransport_same_fiber ω (fun _ => PB.proj p) rfl p
+    (exists_horizontalPath_const ω p))).choose_spec.2 1
+      ((one_smul G p).trans hpt.symm)).symm
+
+theorem holonomyGroup_one_mem_of_unique
+    {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+    {P M : Type*} [TopologicalSpace P] [MulAction G P] [TopologicalSpace M]
+    {PB : PrincipalBundle G P M}
+    (ω : ConnectionForm G P M PB) (p : P)
+    (hex : ∀ (γ : Set.Icc (0 : ℝ) 1 → M) (p₀ : P),
+      PB.proj p₀ = γ ⟨0, by norm_num⟩ →
+      ∃ (hp : HorizontalPath ω γ), hp.lift ⟨0, by norm_num⟩ = p₀)
+    (huniq : ∀ hp₁ hp₂ : HorizontalPath ω (fun _ => PB.proj p),
+      hp₁.lift ⟨0, by norm_num⟩ = hp₂.lift ⟨0, by norm_num⟩ →
+      ∀ t, hp₁.lift t = hp₂.lift t) :
+    (1 : G) ∈ holonomyGroup ω p hex :=
+  ⟨fun _ => PB.proj p, rfl, rfl, holonomy_const_loop_of_unique ω p huniq⟩
 
 end PhysProof
 
@@ -753,6 +757,10 @@ assert_pure_kernel parallelTransport_same_fiber
 assert_pure_kernel holonomy
 assert_pure_kernel holonomy_spec
 assert_pure_kernel holonomyGroup
+assert_no_sorry exists_horizontalPath_const
+assert_no_sorry parallelTransport_const_loop_of_unique
+assert_no_sorry holonomy_const_loop_of_unique
+assert_no_sorry holonomyGroup_one_mem_of_unique
 assert_no_sorry ConnectionForm.connectionForm_apply_zero
 assert_no_sorry ConnectionForm.horizontalLift_zero
 assert_no_sorry ConnectionForm.horizontalSpace_equivariant
