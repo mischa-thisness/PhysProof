@@ -416,6 +416,15 @@ private theorem sum_range_pair {α : Type*} [AddCommMonoid α] (f : ℕ → α) 
     rw [show 2 * (n + 1) = 2 * n + 2 from by ring, Finset.sum_range_add, ih]
     simp [Finset.sum_range_succ]
 
+theorem proj_apply_eq_zero_of_disjoint (E : ProjectionValuedMeasure H)
+    {S W : Set ℝ} (hSW : Disjoint S W) {y : H}
+    (hy : y = (E.proj W).toClm y) :
+    (E.proj S).toClm y = 0 := by
+  conv_lhs => rw [hy]
+  rw [← ContinuousLinearMap.comp_apply, ← E.proj_inter,
+      Set.disjoint_iff_inter_eq_empty.mp hSW, E.proj_empty]
+  simp [OrthogonalProjection.zero]
+
 private theorem stepApprox_refine_one_step (E : ProjectionValuedMeasure H)
     (g : ℝ → ℂ) (k N : ℕ) (hNk : N ≤ k)
     (hg_const : ∀ (j : ℤ) (t : ℝ),
@@ -653,15 +662,6 @@ private theorem stepApprox_stepFun_eq (E : ProjectionValuedMeasure H)
     rw [stepFun_const_on_interval f n j_n t ht_in,
         stepFun_const_on_interval f n j_n _ hjk_in]
   exact stepApprox_refine_one_step E (stepFun f n) k N (le_trans hnN hkn) hg_const y hy
-
-theorem proj_apply_eq_zero_of_disjoint (E : ProjectionValuedMeasure H)
-    {S W : Set ℝ} (hSW : Disjoint S W) {y : H}
-    (hy : y = (E.proj W).toClm y) :
-    (E.proj S).toClm y = 0 := by
-  conv_lhs => rw [hy]
-  rw [← ContinuousLinearMap.comp_apply, ← E.proj_inter,
-      Set.disjoint_iff_inter_eq_empty.mp hSW, E.proj_empty]
-  simp [OrthogonalProjection.zero]
 
 theorem proj_dyadic_cell_window_eq_zero (E : ProjectionValuedMeasure H)
     (N : ℕ) (m : ℕ) (ik : ℤ)

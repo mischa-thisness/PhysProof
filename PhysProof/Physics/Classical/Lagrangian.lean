@@ -324,7 +324,8 @@ private lemma contDiff_momentum (L : AutonomousLagrangian ℝ) (q : ℝ → ℝ)
     rw [hright.fderiv]
     simp [ContinuousLinearMap.comp_apply, ContinuousLinearMap.inr_apply]
   have hp_c1_comp : ContDiff ℝ 1 (fun s => fderiv ℝ Φ (q s, v s) ((0 : ℝ), (1 : ℝ))) :=
-    ((contDiff_succ_iff_fderiv_apply.mp hL).2.2 ((0 : ℝ), (1 : ℝ))).comp (hq_c1.prodMk hv_c1)
+    (((contDiff_succ_iff_fderiv_apply (n := 1)).mp hL).2.2 ((0 : ℝ), (1 : ℝ))).comp
+      (hq_c1.prodMk hv_c1)
   rwa [show (fun s => fderiv ℝ Φ (q s, v s) ((0 : ℝ), (1 : ℝ))) =
     (fun s => deriv (L.toFun (q s)) (v s)) from
     funext (fun s => (hp_eq s).symm)] at hp_c1_comp
@@ -348,7 +349,7 @@ private lemma continuous_generalizedForce (L : AutonomousLagrangian ℝ) (q : �
     rw [show (fun x' => Φ (x', v s)) = (fun x => L.toFun x (v s)) from rfl] at hleft
     rw [hleft.fderiv]
     simp [ContinuousLinearMap.comp_apply, ContinuousLinearMap.inl_apply]
-  exact (((contDiff_succ_iff_fderiv_apply.mp hL).2.2 ((1 : ℝ), (0 : ℝ))).continuous.comp
+  exact ((((contDiff_succ_iff_fderiv_apply (n := 1)).mp hL).2.2 ((1 : ℝ), (0 : ℝ))).continuous.comp
     ((hq.differentiable (NeZero.ne 2)).continuous.prodMk hv_cont)).congr
       (fun s => (hterm_eq s).symm)
 

@@ -1293,7 +1293,7 @@ theorem abs_tripartiteInfo_biUnion_right_edge_circuit_le_two_min_depth_properBox
         (boundary A + boundary B + ∑ k ∈ s, boundary (f k)) := by
   exact le_two_mul_min_mul_mul
     (by linarith [abs_tripartiteInfo_biUnion_right_edge_circuit_le_add_sum_boundary
-      gs A B s f c D hD])
+          gs A B s f c D hD])
     (abs_tripartiteInfo_biUnion_right_le_two_min_colRow_log_bdry_of_properBox
       _ (edgeCircuit_norm gs c) A B s f S R hproperS hproperR hSA hRA hSB hRB hfS hfR)
 
@@ -1321,7 +1321,7 @@ theorem abs_tripartiteInfo_biUnion_right_edge_circuit_le_two_min_depth_everyLine
         (boundary A + boundary B + ∑ k ∈ s, boundary (f k)) := by
   exact le_two_mul_min_mul_mul
     (by linarith [abs_tripartiteInfo_biUnion_right_edge_circuit_le_add_sum_boundary
-      gs A B s f c D hD])
+          gs A B s f c D hD])
     (abs_tripartiteInfo_biUnion_right_le_two_min_colRow_compl_log_bdry_of_everyLine
       _ (edgeCircuit_norm gs c) A B s f S R hAS hAR hrowB hcolB hSB hRB hk₀ hrow₀ hcol₀ hS₀ hR₀)
 
@@ -1906,7 +1906,7 @@ theorem abs_tripartiteInfo_biUnion₃_edge_circuit_le_two_min_depth_properBox
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
   exact le_two_mul_min_mul_mul
     (by linarith [abs_tripartiteInfo_biUnion₃_edge_circuit_le_add_sum_boundary gs s f t g u h c D
-      hD])
+          hD])
     (abs_tripartiteInfo_biUnion₃_le_two_min_colRow_log_bdry_of_properBox
       _ (edgeCircuit_norm gs c) s f t g u h S R hproperS hproperR hfS hfR hgS hgR hhS hhR)
 
@@ -1939,7 +1939,7 @@ theorem abs_tripartiteInfo_biUnion₃_edge_circuit_le_two_min_depth_everyLine
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
   exact le_two_mul_min_mul_mul
     (by linarith [abs_tripartiteInfo_biUnion₃_edge_circuit_le_add_sum_boundary gs s f t g u h c D
-      hD])
+          hD])
     (abs_tripartiteInfo_biUnion₃_le_two_min_colRow_compl_log_bdry_of_everyLine
       _ (edgeCircuit_norm gs c) s f t g u h S R hk₀ hrowf₀ hcolf₀ hSf₀ hRf₀ hl₀ hrowg₀ hcolg₀ hSg₀
         hRg₀
@@ -2314,7 +2314,7 @@ theorem abs_tripartiteInfo_biUnion₃_edge_circuit_le_two_min_depth_properBox_ev
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
   exact le_two_mul_min_mul_mul
     (by linarith [abs_tripartiteInfo_biUnion₃_edge_circuit_le_add_sum_boundary gs s f t g u h c D
-      hD])
+          hD])
     (abs_tripartiteInfo_biUnion₃_le_two_min_colRow_log_bdry_of_properBox_everyLine
       _ (edgeCircuit_norm gs c) s f t g u h S R hproperS hproperR hfS hfR hl₀ hrowg₀ hcolg₀ hSg₀
         hRg₀
@@ -2747,7 +2747,7 @@ theorem mutualInfo_biUnion_union_biUnion_compl_right_edge_circuit_le_two_min_dep
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l)) := by
   exact le_two_mul_min_mul_mul
     (by linarith [mutualInfo_biUnion_union_biUnion_compl_right_edge_circuit_le_add_sum_boundary
-      gs s f t g c D hD])
+          gs s f t g c D hD])
     (mutualInfo_biUnion_union_biUnion_compl_right_le_two_min_colRow_log_bdry_of_properBox
       _ (edgeCircuit_norm gs c) s f t g S R hproperS hproperR hfS hfR hgS hgR)
 
@@ -2769,7 +2769,7 @@ theorem mutualInfo_biUnion_union_biUnion_compl_right_edge_circuit_le_two_min_dep
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l)) := by
   exact le_two_mul_min_mul_mul
     (by linarith [mutualInfo_biUnion_union_biUnion_compl_right_edge_circuit_le_add_sum_boundary
-      gs s f t g c D hD])
+          gs s f t g c D hD])
     (mutualInfo_biUnion_union_biUnion_compl_right_le_two_min_colRow_compl_log_bdry_of_everyLine
       _ (edgeCircuit_norm gs c) s f t g S R hl₀ hrow₀ hcol₀ hS₀ hR₀)
 
@@ -2950,7 +2950,7 @@ theorem mutualInfo_biUnion₃_union_compl_right_edge_circuit_le_two_min_depth_pr
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
   exact le_two_mul_min_mul_mul
     (by linarith [mutualInfo_biUnion₃_union_compl_right_edge_circuit_le_add_sum_boundary
-      gs s f t g u h c D hD])
+          gs s f t g u h c D hD])
     (mutualInfo_biUnion₃_union_compl_right_le_two_min_colRow_log_bdry_of_properBox
       _ (edgeCircuit_norm gs c) s f t g u h S R hproperS hproperR hfS hfR hgS hgR hhS hhR)
 
@@ -2974,7 +2974,7 @@ theorem mutualInfo_biUnion₃_union_compl_right_edge_circuit_le_two_min_depth_ev
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
   exact le_two_mul_min_mul_mul
     (by linarith [mutualInfo_biUnion₃_union_compl_right_edge_circuit_le_add_sum_boundary
-      gs s f t g u h c D hD])
+          gs s f t g u h c D hD])
     (mutualInfo_biUnion₃_union_compl_right_le_two_min_colRow_compl_log_bdry_of_everyLine
       _ (edgeCircuit_norm gs c) s f t g u h S R hm₀ hrow₀ hcol₀ hS₀ hR₀)
 
