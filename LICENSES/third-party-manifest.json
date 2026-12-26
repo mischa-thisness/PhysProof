@@ -32,6 +32,26 @@
       "copyright": "Copyright 2026 OpenAI",
       "file_count": 8185,
       "notes": "Vendored 8,185-file pure Apache-2.0 module-sealed OAIMath slice covering all 41/41 verified openai/math unification cones (16 Wave 1 + 18 Wave 2A + 6 Wave 2B + Wave 3 StrongKadisonKastler) plus OAI.Compat.{MathlibBase,UniformPMF}; 327 files patched for Lean/Mathlib v4.37.0 compatibility (incl. explicit `hp : p != 0` on WeakDirectionalDerivative.complex_schwartz_shift_memLp forced by Mathlib v4.37.0 MemLp 0 redefinition); verified across RootGates.lean + Colab-safe sharded verification roots PhysProof/Validation/Shards/{Wave1,Wave2A,Wave2B,Wave2C,Wave3,DeepMind}Gates.lean (Wave3Gates in native v4.37.0 module mode) for Linux vm.max_map_count=65530 headroom; 2 internal FKMaps `ghp_*` identifiers renamed to camelCase (`ghpTreeMapBound`, `ghpFromTimeDistortion`), 0 weakened statements, 0 sorries, 0 custom axioms."
+    },
+    {
+      "path": "vendor/os-reconstruction/",
+      "upstream_repo": "https://github.com/xiyin137/OSreconstruction",
+      "upstream_commit": "cf0904e34a7c146a9f312f601e3707dca4a87697",
+      "license": "Apache-2.0",
+      "license_file": "vendor/os-reconstruction/LICENSE",
+      "copyright": "Copyright (c) 2025 ModularPhysics Contributors",
+      "file_count": 682,
+      "notes": "Osterwalder-Schrader reconstruction for one scalar field by Xi Yin, Michael R. Douglas, Anna Mei and other contributors: the analytic core of PhysProof/Physics/QFT/Reconstruction. Ported to Lean 4.37.0 and changed (test functions that vanish at equal times, one contraction semigroup per rotated direction), then cut to the declarations that PhysProof uses by trim.py. Changed headings are listed in CHANGES.md. Two files and seven adapted files are PhysProof additions under the same license. 0 sorries, 0 custom axioms."
+    },
+    {
+      "path": "vendor/gaussian-field/",
+      "upstream_repo": "https://github.com/mrdouglasny/gaussian-field",
+      "upstream_commit": "e28a381288f0c6cdd275f9fd84cfb1b20feea957",
+      "license": "Apache-2.0",
+      "license_file": "vendor/gaussian-field/LICENSE",
+      "copyright": "Copyright (c) 2026 Michael R. Douglas",
+      "file_count": 35,
+      "notes": "Nuclear spaces and the Schwartz space, as used by vendor/os-reconstruction. Ported to Lean 4.37.0 and cut by vendor/os-reconstruction/trim.py; see CHANGES.md. 0 sorries, 0 custom axioms."
     }
   ],
   "protected_files": [
