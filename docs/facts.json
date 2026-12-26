@@ -1,17 +1,17 @@
 {
   "note": "Written by physproof-live/scripts/docs_gate.py. Do not edit.",
-  "measured_on_top_of": "d95b25e6ac447e9b9d49367c0c2b4a7165960463",
+  "measured_on_top_of": "04947af235c99d189c17e031a368e9fd8acd32b1",
   "facts": {
     "project_lean_files": {
-      "value": "1885",
+      "value": "1901",
       "command": "git ls-files '*.lean' | grep -vc '^vendor/'"
     },
     "vendored_lean_files": {
-      "value": "9095",
+      "value": "9812",
       "command": "git ls-files 'vendor/*.lean' | wc -l"
     },
     "lean_files": {
-      "value": "10980",
+      "value": "11713",
       "command": "git ls-files '*.lean' | wc -l"
     },
     "headlines_whole": {
@@ -23,11 +23,11 @@
       "command": "grep -cE '^ +status: clauses$' formalization.yaml"
     },
     "headlines_special_case": {
-      "value": "38",
+      "value": "40",
       "command": "grep -cE '^ +status: special_case$' formalization.yaml"
     },
     "headlines_conditional_on": {
-      "value": "3",
+      "value": "1",
       "command": "grep -cE '^ +status: conditional_on$' formalization.yaml"
     },
     "headlines_toy_model": {
