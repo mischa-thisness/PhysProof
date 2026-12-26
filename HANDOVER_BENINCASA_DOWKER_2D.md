@@ -7,20 +7,20 @@
 - **Toolchain:** `leanprover/lean4:v4.37.0`
 - **New Lean modules (only new files added; zero edits to existing files):**
   1. `PhysProof/Foundations/Pregeometry/BenincasaDowkerTwoDimensionalIntegrals.lean` (734 lines)
-  2. `PhysProof/Foundations/Pregeometry/BenincasaDowkerTwoDimensionalLimit.lean` (2172 lines)
-  3. `PhysProof/Foundations/Pregeometry/BenincasaDowkerTwoDimensionalDAlembertian.lean` (2350 lines)
+  2. `PhysProof/Foundations/Pregeometry/BenincasaDowkerTwoDimensionalLimit.lean` (2171 lines)
+  3. `PhysProof/Foundations/Pregeometry/BenincasaDowkerTwoDimensionalDAlembertian.lean` (2349 lines)
 
-## 2. Placeholder to Retire / Narrow on Integration
+## 2. Placeholder to Retire on Integration
 - **Target placeholder in `PhysProof/Foundations/Pregeometry/BenincasaDowkerAction.lean`:**
   - `opaque BDActionContinuumLimitHolds : Prop`
   - `axiom BDActionContinuumLimitHolds.placeholder : BDActionContinuumLimitHolds`
   - `theorem bdAction_continuum_limit : BDActionContinuumLimitHolds := BDActionContinuumLimitHolds.placeholder`
-- **Recommended landing action:** Retire `BDActionContinuumLimitHolds.placeholder` (register `assert_axiom_retired "PhysProof.Pregeometry.BDActionContinuumLimitHolds.placeholder"` in `PhysProof/Validation/RootGates.lean`) and either drop the opaque placeholder or redirect `BDActionContinuumLimitHolds` to the concrete, proved 2D flat-diamond proposition `PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalLimit.BDAction2dFlatDiamondContinuumLimit` (clearly documenting that curved 2D manifolds and $d > 2$ remain open). Do **not** claim the general curved $d$-dimensional limit is discharged.
+- **Recommended landing action:** Drop the opaque placeholder and `bdAction_continuum_limit` (which have zero downstream callers; redirecting inside `BenincasaDowkerAction.lean` to `BenincasaDowkerTwoDimensionalLimit` would create a circular import since `BenincasaDowkerTwoDimensionalLimit` imports `BenincasaDowkerAction`), register `assert_axiom_retired "PhysProof.Pregeometry.BDActionContinuumLimitHolds.placeholder"` in `PhysProof/Validation/RootGates.lean`, and remove `"BDActionContinuumLimitHolds.placeholder"` from `PhysProof/Axioms/AxiomLists.lean` (line 64) and `formalization.yaml` (line 164). Clearly document that curved 2D manifolds and $d > 2$ remain open; do **not** claim the general curved $d$-dimensional limit is discharged.
 
 ## 3. Exact Lean Statements of Main Proved Theorems
 
 ### 3.1 `BenincasaDowkerTwoDimensionalIntegrals.lean`
-- `integral_bdKernel2d_double (m : ℕ) : (∫ y in (0 : ℝ)..1, ∫ x in (0 : ℝ)..1, (1 - x) * (1 - y) * bdKernel2d m (x * y)) = -(1 / ((m + 2 : ℕ) : ℝ))`
+- `integral_bdKernel2d_double (m : ℕ) : (∫ y in (0 : ℝ)..1, ∫ x in (0 : ℝ)..1, (1 - x) * (1 - y) * bdKernel2d m (x * y)) = -((1 : ℝ) / ((m : ℝ) + 2))`
 - `integral_bds2011_kernel (r : ℝ) : r - 2 * r ^ 2 * (∫ y in (0 : ℝ)..1, ∫ x in (0 : ℝ)..1, (1 - x) * (1 - y) * bdsExpKernel (r * x * y)) = 1 - Real.exp (-r)`
 - `tsum_integral_poisson_binomWeight (r : ℝ≥0) (k : ℕ) : (∑' m : ℕ, (Real.exp (-(r : ℝ)) * (r : ℝ) ^ (m + 2) / ((m + 2).factorial : ℝ)) * (((m + 2 : ℕ) : ℝ) * ((m + 1 : ℕ) : ℝ) * ∫ y in (0 : ℝ)..1, ∫ x in (0 : ℝ)..1, (1 - x) * (1 - y) * binomWeight m k (x * y))) = (r : ℝ) ^ 2 * ∫ y in (0 : ℝ)..1, ∫ x in (0 : ℝ)..1, (1 - x) * (1 - y) * (((r : ℝ) * (x * y)) ^ k / (k.factorial : ℝ) * Real.exp (-((r : ℝ) * (x * y))))`
 
@@ -30,11 +30,12 @@ Directly evaluates `PhysProof.Pregeometry.benincasaDowkerAction 2 2` on the fini
 - **Exact connection to `benincasaDowkerAction 2 2`:**
   ```lean
   def causalSetAction2d (S : Finset Event) : ℝ :=
-    letI : CausalSet (SprinkledPoint S) := sprinkledPointCausalSet S
-    letI : DecidableEq (SprinkledPoint S) := Classical.decEq _
-    letI : Fintype (SprinkledPoint S) := sprinkledPointFintype S
-    letI : DecidableLE (SprinkledPoint S) := Classical.decRel _
-    @benincasaDowkerAction (SprinkledPoint S) _ _ _ _ 2 2
+    @benincasaDowkerAction (SprinkledPoint S)
+      (sprinkledPointCausalSet S)
+      (Classical.decEq _)
+      (sprinkledPointFintype S)
+      (Classical.decRel _)
+      2 2
 
   theorem causalSetAction2d_eq (S : Finset Event) :
       causalSetAction2d S =
@@ -47,7 +48,7 @@ Directly evaluates `PhysProof.Pregeometry.benincasaDowkerAction 2 2` on the fini
   - `integrable_sprinkledIntervalCount (D : Diamond) (r : ℝ≥0) (k : ℕ) : Integrable (sprinkledIntervalCount k) (poissonLaw D r)`
   - `integrable_sprinkledAction (D : Diamond) (r : ℝ≥0) : Integrable sprinkledAction (poissonLaw D r)`
   - `sprinkledFinset_subset_region_ae (D : Diamond) (r : ℝ≥0) : ∀ᵐ ω ∂poissonLaw D r, ∀ p : SprinkledPoint (sprinkledFinset ω), p.val ∈ D.region`
-  - `sprinkledPoint_card_eq_count_ae (D : Diamond) (r : ℝ≥0) : ∀ᵐ ω ∂poissonLaw D r, (sprinkledFinset ω).card = ω.1`
+  - `sprinkledPoint_card_eq_count_ae (D : Diamond) (r : ℝ≥0) : ∀ᵐ ω ∂poissonLaw D r, @Fintype.card (SprinkledPoint (sprinkledFinset ω)) (sprinkledPointFintype _) = ω.1`
   - `expected_sprinkledElementCount (D : Diamond) (r : ℝ≥0) : (∫ ω, ((sprinkledFinset ω).card : ℝ) ∂poissonLaw D r) = (r : ℝ)`
   - `expected_sprinkledAction_eq_alternating_sum (D : Diamond) (r : ℝ≥0) : (∫ ω, sprinkledAction ω ∂poissonLaw D r) = (∫ ω, ((sprinkledFinset ω).card : ℝ) ∂poissonLaw D r) - 2 * (∫ ω, sprinkledIntervalCount 0 ω ∂poissonLaw D r) + 4 * (∫ ω, sprinkledIntervalCount 1 ω ∂poissonLaw D r) - 2 * (∫ ω, sprinkledIntervalCount 2 ω ∂poissonLaw D r)`
 - **Exact fixed-$n$ expectation (Brightwell's theorem, BDS 2011 Eq. 2.1):**
@@ -409,7 +410,7 @@ headline_scope PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalDAlembertian.e
 
 ### 7.5 `PhysProof/Validation/RootGates.lean`
 - Add `assert_pure_kernel` for `bdAction2d_flat_diamond_continuum_limit`, `expected_sprinkledAction_tendsto`, `expected_bdgAction2d_tendsto`, `bd2d_glaser_factor_two`, `single_realization_controls_pos`, `expected_discreteDAlembertian2d_tendsto_minkowskiBox`, and `expected_discreteDAlembertian2d_const_tendsto`.
-- If retiring `BDActionContinuumLimitHolds.placeholder` in `BenincasaDowkerAction.lean`, add `assert_axiom_retired "PhysProof.Pregeometry.BDActionContinuumLimitHolds.placeholder"` (and decrement the live axiom pin by 1).
+- When dropping `BDActionContinuumLimitHolds.placeholder` in `BenincasaDowkerAction.lean`, add `assert_axiom_retired "PhysProof.Pregeometry.BDActionContinuumLimitHolds.placeholder"` in `RootGates.lean`, remove `"BDActionContinuumLimitHolds.placeholder"` from `PhysProof/Axioms/AxiomLists.lean` (line 64) and `formalization.yaml` (line 164), and decrement the live axiom pin by 1.
 
 ### 7.6 `docs/ATLAS.md`
 ```markdown
@@ -420,19 +421,22 @@ headline_scope PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalDAlembertian.e
 ## 8. Per-Module Dossier Page Texts (Explicit Hypotheses & Limits)
 
 ### 8.1 `PhysProof.Foundations.Pregeometry.BenincasaDowkerTwoDimensionalIntegrals`
-- **`plain_thesis`:** Evaluates the exact two-dimensional polynomial and exponential kernel integrals and the Poisson–binomial series interchange used to compute expected order-interval counts and the Benincasa–Dowker action mean on flat two-dimensional diamonds.
-- **`formal_envelope`:** Real elementary analysis and probability on the unit square `[0, 1]^2`. Assuming nonnegative Poisson parameter `r` and natural indices `m, k`, proves exact closed forms for the polynomial alternating kernel `-(1 / (m + 2))`, the exponential kernel `1 - exp(-r)`, and Fubini–Tonelli interchange between the Poisson sum over sample sizes and integration over pairs in a two-dimensional diamond.
+- **`plain_thesis`:** Evaluates the two-dimensional polynomial and exponential kernel integrals and Poisson–binomial series interchange underlying the flat-diamond Benincasa–Dowker mean.
+- **`formal_envelope`:** Assuming nonnegative Poisson intensity `r` and natural indices `m, k`, proves exact unit-square integrals `-(1 / (m + 2))` and `1 - exp(-r)` plus Fubini–Tonelli interchange for expected interval counts.
+- **`proof_engine`:** Elementary real calculus, dominated convergence, and Fubini–Tonelli integration on `[0, 1]^2`.
 - **`limits`:** Pure calculus and measure-theoretic integration identities (`E0`); does not by itself construct a causal set or sprinkling law (those live in `BenincasaDowkerTwoDimensionalLimit`).
 
 ### 8.2 `PhysProof.Foundations.Pregeometry.BenincasaDowkerTwoDimensionalLimit`
-- **`plain_thesis`:** If events are dropped by a uniform Poisson process into any flat two-dimensional spacetime diamond of positive volume `V`, the average Benincasa–Dowker action of the resulting random causal set equals `1 - exp(-rho V)` at every density `rho >= 0`, so as `rho` grows without bound the average tends to `1` (or `2` with the Dowker–Glaser normalization), while the average action per expected element and per large-diamond volume vanish.
-- **`formal_envelope`:** Holds for every flat two-dimensional Minkowski causal diamond `D` (including arbitrary boosts and translations) under the uniform Poisson sprinkling law (`poissonLaw` and `finiteVolumeLaw`), evaluating `benincasaDowkerAction 2 2` on the finite causal set induced by Minkowski precedence. Assuming at least one event (`n >= 1`, or conditioning a positive-intensity sprinkling on being nonempty), the average equals `1` exactly; at positive intensity, two-point sprinklings take both `0` and `2` with strictly positive probability, showing the limit is an ensemble average rather than a property of single causal sets.
+- **`plain_thesis`:** If events are dropped by a uniform Poisson process into any flat 2D causal diamond of volume `V`, the average Benincasa–Dowker action equals `1 - exp(-rho V)`, tending to `1` (or `2` with the Dowker–Glaser factor) while bulk densities vanish.
+- **`formal_envelope`:** Evaluates `benincasaDowkerAction 2 2` on Minkowski-ordered Poisson sprinklings (`poissonLaw`, `finiteVolumeLaw`) for every diamond `D`. Assuming `n >= 1` or nonempty conditioning at `r > 0`, the mean is `1`, while two-point sprinklings take both `0` and `2` with positive probability.
+- **`proof_engine`:** Conditional iid integrals, Poisson series interchange, and exact kernel cancellation.
 - **`limits`:** Flat two-dimensional causal diamonds only (`E0`). Does not prove curved two-dimensional manifolds, four-dimensional or general `d > 2` spacetimes, non-diamond causally convex regions, variance bounds, almost-sure convergence, or non-local smearing.
 
 ### 8.3 `PhysProof.Foundations.Pregeometry.BenincasaDowkerTwoDimensionalDAlembertian`
-- **`plain_thesis`:** If events are dropped by a uniform Poisson process into any flat two-dimensional causal diamond and a smooth test field vanishes together with its first two past-directed derivatives on the diamond's past null boundary, then as the sprinkling density grows without bound the average Benincasa–Dowker discrete wave operator at the future tip converges to the continuum Minkowski wave operator `(-d_t^2 + d_x^2) phi`.
-- **`formal_envelope`:** Holds for every flat two-dimensional Minkowski diamond `D` (invariant under Lorentz boosts and translations) and every `DiamondTestField D` whose field `phi` is twice continuously differentiable at `D.future` (`ContDiffAt ℝ 2 F.phi D.future`), with `F.ft`, `F.fst`, `F.fsst`, `F.fsstt` continuous and vanishing on the past null boundary (`vanish_past_t`, `vanish_past_s`, `vanish_past_st`). For any constant field `phi ≡ c` (without past-boundary vanishing), the exact expectation equals `2 rho c (rho V - 1) exp(-rho V)` and tends to `0` as `rho -> ∞`, while empty sprinklings give `-2 rho c` with positive probability for `rho > 0, c != 0`.
-- **`limits`:** Flat two-dimensional diamonds only (`E0`). Requires `C^4`-style mixed regularity (`fsstt` continuous) and past-null-line vanishing for non-constant fields, and proves expectation convergence only (the unsmeared discrete d'Alembertian has diverging variance as `rho -> ∞`).
+- **`plain_thesis`:** If a test field is twice differentiable at a flat 2D diamond's future tip and satisfies global null-derivative continuity plus vanishing of `phi`, `ft`, and `fst` along the entire past null lines, its average discrete d'Alembertian tends to `(-d_t^2 + d_x^2) phi`.
+- **`formal_envelope`:** Holds for every boosted 2D diamond `D` and `DiamondTestField D` (global `ℝ²` derivative/continuity hypotheses on `ft, fst, fsst, fsstt`, vanishing of `phi(D.place(1-s,0))`, `ft 1 t`, `fst 1 t` for all `s, t : ℝ`, and `ContDiffAt ℝ 2 F.phi D.future`); constants yield `2 rho c (rho V - 1) exp(-rho V) -> 0`.
+- **`proof_engine`:** Three-fold null-coordinate integration by parts and dominated convergence over Poisson sprinklings.
+- **`limits`:** Flat two-dimensional diamonds only (`E0`). Requires global `ℝ²` mixed regularity (`fsstt` continuous) and entire past-null-line vanishing of `phi`, `ft`, and `fst` for non-constant fields, and proves expectation convergence only (the unsmeared discrete d'Alembertian has diverging variance as `rho -> ∞`).
 
 ### 8.4 `PhysProof.Foundations.Pregeometry.BenincasaDowkerAction` (Update Note)
 - Update `open_next_step` and `audit_notes` on landing: the 2D flat-diamond expectation continuum limit (and 2D flat-space discrete d'Alembertian limit) are now proved in `BenincasaDowkerTwoDimensionalLimit` and `BenincasaDowkerTwoDimensionalDAlembertian` with zero custom axioms, leaving curved 2D and $d > 2$ continuum limits open.
