@@ -1,10 +1,12 @@
 {
   "schema": "physproof-vendored-build/v1",
   "inputs": {
-    "vendor": "156481bcbb2c93b6b60e78803863d5f8166537fc",
+    "vendor/elliptic-pde": "2e97eabe4a2ad91c03b355a2bd4d4a111d224c48",
+    "vendor/openai-pi-exponent": "43fa30c46f6829930414d31e2514a58229189440",
+    "vendor/openai-math": "4c883374a506bda7f8bcf9249af43690c4e5babc",
     "lean-toolchain": "27eb7cb9b55fe3ff08f63f01d77c471703db8820",
     "lake-manifest.json": "6e3e05abcb7fea76b8260cf517d968a81b01a808",
-    "lakefile.toml": "0536dcf534fb6b8f6e4cb19bdbe12fa552bc944e"
+    "settings of these libraries": "f9d772a4f77acb5e68935ec3f4a3e38a174836f810698af3746a54d8f26a60fb"
   },
   "compiled": {
     "modules": 9095,

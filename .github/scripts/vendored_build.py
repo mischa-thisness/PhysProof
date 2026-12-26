@@ -15,6 +15,7 @@ import hashlib
 import json
 import subprocess
 import sys
+import tomllib
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -24,8 +25,11 @@ BUILD = ".lake/build/lib/lean"
 LIBRARIES = ("OAI", "EllipticPdes")
 # Everything that Lean loads for an import. The proofs of a sealed module are in `.olean.private`.
 LOADED = (".olean", ".olean.server", ".olean.private", ".ir", ".ir.sig")
-# What the compiled files depend on. If one of these changes, the recorded checksum no longer counts.
-INPUTS = ("vendor", "lean-toolchain", "lake-manifest.json", "lakefile.toml")
+# What the compiled files depend on. If one of these changes, the recorded checksum no longer counts. The sources import
+# nothing but each other, Lean and Mathlib, so other vendored libraries make no difference.
+SOURCES = ("vendor/elliptic-pde", "vendor/openai-pi-exponent", "vendor/openai-math")
+VERSIONS = ("lean-toolchain", "lake-manifest.json")
+LAKEFILE = "lakefile.toml"
 
 
 def git(repo: Path, *cmd: str) -> str:
@@ -33,10 +37,14 @@ def git(repo: Path, *cmd: str) -> str:
 
 
 def inputs(repo: Path) -> dict[str, str]:
-    changed = git(repo, "status", "--porcelain", "--ignored", "--", *INPUTS)
+    changed = git(repo, "status", "--porcelain", "--ignored", "--", *SOURCES, *VERSIONS, LAKEFILE)
     if changed:
         raise SystemExit(f"These files differ from the commit:\n{changed}")
-    return {p: git(repo, "rev-parse", f"HEAD:{p}") for p in INPUTS}
+    lake = tomllib.loads((repo / LAKEFILE).read_text(encoding="utf-8"))
+    lake["lean_lib"] = [lib for lib in lake.get("lean_lib", []) if lib.get("srcDir") in SOURCES]
+    lake.pop("lean_exe", None)
+    settings = hashlib.sha256(json.dumps(lake, sort_keys=True).encode()).hexdigest()
+    return {**{p: git(repo, "rev-parse", f"HEAD:{p}") for p in (*SOURCES, *VERSIONS)}, "settings of these libraries": settings}
 
 
 def compiled_files(repo: Path) -> dict[str, str | int]:

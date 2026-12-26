@@ -21,8 +21,9 @@ class VendoredBuildTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.repo = Path(tmp.name)
         self.git("init", "-q")
-        for name in ("vendor/A.lean", "lean-toolchain", "lake-manifest.json", "lakefile.toml", "PhysProof/Validation/pins/x", "PhysProof/B.lean"):
+        for name in (*(f"{d}/A.lean" for d in vb.SOURCES), *vb.VERSIONS, "PhysProof/Validation/pins/x", "PhysProof/B.lean"):
             self.write(name, name)
+        self.lakefile()
         self.write(".gitignore", ".lake/\n")
         self.commit()
         for name in ("OAI/A.olean", "OAI/A.olean.private", "OAI/A.ir", "OAI/A.trace", "EllipticPdes.olean", "PhysProof/B.olean"):
@@ -36,6 +37,10 @@ class VendoredBuildTests(unittest.TestCase):
         path = self.repo / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
+
+    def lakefile(self, *, package: bool = False, library: bool = False, extra: str = "") -> None:
+        libs = "".join(f'[[lean_lib]]\nname = "L{i}"\nsrcDir = "{d}"\nleanOptions = {{ x = {str(library).lower()} }}\n' for i, d in enumerate(vb.SOURCES))
+        self.write("lakefile.toml", f'name = "P"\n[leanOptions]\ny = {str(package).lower()}\n{libs}{extra}')
 
     def commit(self) -> None:
         self.git("add", "-A")
@@ -75,11 +80,12 @@ class VendoredBuildTests(unittest.TestCase):
         self.assertEqual(self.run_it("check")[0], 1)
 
     def test_a_change_of_what_they_were_built_from_fails(self) -> None:
+        changes = [lambda p=p: self.write(p, "new") for p in (*(f"{d}/A.lean" for d in vb.SOURCES), *vb.VERSIONS)]
+        changes += [lambda: self.lakefile(package=True), lambda: self.lakefile(library=True)]
         self.run_it("record")
-        for name in vb.INPUTS:
-            with self.subTest(name=name):
-                target = "vendor/A.lean" if name == "vendor" else name
-                self.write(target, "new")
+        for number, change in enumerate(changes):
+            with self.subTest(number=number):
+                change()
                 with self.assertRaises(SystemExit):  # not committed yet
                     self.run_it("check")
                 self.commit()
@@ -87,6 +93,13 @@ class VendoredBuildTests(unittest.TestCase):
                 self.assertEqual(code, 1)
                 self.assertIn("(inputs)", out)
                 self.run_it("record")
+
+    def test_another_vendored_library_makes_no_difference(self) -> None:
+        self.run_it("record")
+        self.write("vendor/other/New.lean", "new")
+        self.lakefile(extra='[[lean_lib]]\nname = "Other"\nsrcDir = "vendor/other"\n')
+        self.commit()
+        self.assertEqual(self.run_it("check")[0], 0)
 
     def test_no_compiled_files_cannot_be_recorded(self) -> None:
         for path in list((self.repo / vb.BUILD).rglob("*")):
