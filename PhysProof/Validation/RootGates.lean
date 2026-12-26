@@ -4,6 +4,10 @@ import PhysProof.All
 
 set_option linter.style.longLine false
 
+assert_const_cooccurrence_confined PhysProof.HorizontalLiftExistsClaim
+  PhysProof.HorizontalLiftUniqueClaim to
+  PhysProof.HorizontalLiftChoice.live_pair_unsat
+  PhysProof.HorizontalLiftChoice.live_unique_refutes_exists
 assert_sorry_def_carriers_confined to
 assert_sorry_thm_carriers_confined to
   PhysProof.GridAreaLaw.uniform_area_law_unconditional

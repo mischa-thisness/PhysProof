@@ -4,7 +4,7 @@ import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Topology.Algebra.Order.Floor
 import PhysProof.Util.AssertPureKernel
 
-/-! Lattice Mass Gap Limit — A uniform mass gap of symmetric transfer matrices passes to every limit of their correlation functions, also when the Hilbert space changes with the lattice spacing. -/
+/-! Lattice Mass Gap Limit — If transfer matrices with a uniform gap have convergent norms, vacuum vectors and correlation functions, the limit has the same decay bound. No semigroup law or Hamiltonian is claimed. -/
 
 open Filter Topology
 open scoped InnerProductSpace
@@ -119,7 +119,7 @@ theorem latticeCorrelation_gap_of_tendsto {ι : Type*} {l : Filter ι} [l.NeBot]
   gcongr
   rwa [← norm_sub_vacuum_sq h1, Real.sqrt_sq (norm_nonneg _)]
 
-theorem latticeGapSurvivesContinuumLimit {ι : Type*} {l : Filter ι} [l.NeBot]
+theorem continuumLimit_decay_of_latticeGap {ι : Type*} {l : Filter ι} [l.NeBot]
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     {K : ι → Type*} [∀ i, NormedAddCommGroup (K i)] [∀ i, InnerProductSpace ℂ (K i)]
     {a : ι → ℝ} (ha : Tendsto a l (𝓝[>] 0)) {T : ∀ i, K i →L[ℂ] K i} {ω : ∀ i, K i} {m : ℝ}
@@ -229,5 +229,5 @@ end SharpExample
 end PhysProof
 
 assert_pure_kernel PhysProof.latticeCorrelation_gap_of_tendsto
-assert_pure_kernel PhysProof.latticeGapSurvivesContinuumLimit
+assert_pure_kernel PhysProof.continuumLimit_decay_of_latticeGap
 assert_pure_kernel PhysProof.exists_sharp_continuumLimit
