@@ -38,6 +38,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Faster Scan for `sorry` in Definitions (`PhysProof/Util/SorryCarriers.lean` — 2026-12-26):** the scan keeps the constants that it has already found clean, instead of walking through their dependencies again for each definition. The answers stay the same.
 ### Changed
 - **Premise Checks Run Once (`PhysProof/Util/ProbePremises.lean`, `PhysProof/Util/FormalizationManifest.lean` — 2026-12-26):** `assert_headline_premises_witnessed` no longer runs the search for a contradiction, whose result it never used; `#probe_headline_premises` still runs it for the same headlines. The manifest export reuses the result of a headline for its tag.
+### Changed
+- **Lint Lists Next to the Axiom Inventory (`PhysProof/Linter.lean`, `PhysProof/Axioms/LiveAxiomInventory.lean` — 2026-12-26):** the three lists behind `assert_nolint_and_underscore_hyps_confined` moved, unchanged, with the command itself. An edit to a list now rebuilds 29 dependent modules instead of 788.
 
 ### Fixed
 - **Counts in `AGENTS.md`:** the file still said 180 predictions and 52 bands. The new check found this and refreshes the numbers now.
