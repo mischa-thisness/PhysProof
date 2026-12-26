@@ -9,6 +9,8 @@ import Mathlib.Topology.CompactOpen
 
 noncomputable section
 
+open scoped PhysProof.GNS.PosForm
+
 open scoped ComplexConjugate SchwartzMap InnerProductSpace
 
 namespace PhysProof.GNS
@@ -541,6 +543,8 @@ end PhysProof.GNS
 end
 
 noncomputable section
+
+open scoped PhysProof.GNS.PosForm
 
 open Filter Topology
 open scoped ComplexConjugate SchwartzMap InnerProductSpace

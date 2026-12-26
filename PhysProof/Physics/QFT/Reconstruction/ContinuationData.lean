@@ -16,6 +16,7 @@ namespace PhysProof.Bridge
 variable {ι : Type} {d : ℕ} [NeZero d]
 
 set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure WordContinuation (S : FamilyFunctions ι d) (k : ℕ) (α : Fin (k + 1) → ι) where
   stage : OSIITimeContinuationStage d k
   growth : OSIIFullTimeStageVladimirovGrowthData stage

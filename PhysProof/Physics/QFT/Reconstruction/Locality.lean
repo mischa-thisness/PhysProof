@@ -410,10 +410,6 @@ theorem norm_cut_le (Q : E → ℝ) (p : ℝ × ℝ × E) : ‖cut Q p‖ ≤ 1 
 def cutMul (Q : E → ℝ) (s : ℝ) (f : 𝓢(E, ℂ)) : 𝓢(E, ℂ) :=
   SchwartzMap.smulLeftCLM ℂ (fun x => cut Q (slot s s⁻¹ x)) f
 
-theorem cutMul_apply {Q : E → ℝ} (hQ : Q.HasTemperateGrowth) (s : ℝ) (f : 𝓢(E, ℂ)) (x : E) :
-    cutMul Q s f x = cut Q (slot s s⁻¹ x) * f x :=
-  SchwartzMap.smulLeftCLM_apply_apply ((cut_temperate hQ).comp (slot_temperate s s⁻¹)) f x
-
 theorem cutMul_tendsto {U : Set E} {f : 𝓢(E, ℂ)} (hf : FlatOff U f) {Q : E → ℝ}
     (hQ : Q.HasTemperateGrowth) {p : ℕ}
     (hQU : ∀ x ∈ U, Q x < 1 → ∃ y ∉ U, ‖x - y‖ ^ (p + 1) ≤ Q x) :
@@ -432,7 +428,8 @@ theorem cutMul_tendsto {U : Set E} {f : 𝓢(E, ℂ)} (hf : FlatOff U f) {Q : E 
   have hfun : ⇑(cutMul Q s f - f) = -fun x => G (slot s s⁻¹ x) • f x := by
     funext x
     show cutMul Q s f x - f x = -((1 - cut Q (slot s s⁻¹ x)) * f x)
-    rw [cutMul_apply hQ]
+    rw [show cutMul Q s f x = cut Q (slot s s⁻¹ x) * f x from SchwartzMap.smulLeftCLM_apply_apply
+      ((cut_temperate hQ).comp (slot_temperate s s⁻¹)) f x]
     ring
   rw [hfun, iteratedFDeriv_neg, Pi.neg_apply, norm_neg]
   have hGs : ContDiff ℝ ∞ fun x : E => G (slot s s⁻¹ x) :=
@@ -498,9 +495,11 @@ theorem exists_compact_approx {U : Set E} {f : 𝓢(E, ℂ)} (hf : FlatOff U f) 
     have h1 := congrArg norm (hf 0 x h)
     rw [norm_iteratedFDeriv_zero, norm_zero] at h1
     exact hx (norm_eq_zero.mp h1)
+  have hcut : ∀ (s : ℝ) (x : E), cutMul Q s f x = cut Q (slot s s⁻¹ x) * f x := fun s x =>
+    SchwartzMap.smulLeftCLM_apply_apply ((cut_temperate hQ).comp (slot_temperate s s⁻¹)) f x
   have hs : ∀ (m : ℕ) (x : E), cutMul Q (m + 1) f x ≠ 0 →
       1 ≤ (m + 1 : ℝ) * Q x ∧ ‖x‖ ≤ 2 * (m + 1) ∧ x ∈ U := fun m x hx => by
-    rw [cutMul_apply hQ] at hx
+    rw [hcut] at hx
     obtain ⟨h1, h2⟩ := cut_ne_zero (left_ne_zero_of_mul hx)
     refine ⟨h1, ?_, hfU (right_ne_zero_of_mul hx)⟩
     have h3 : ‖(m + 1 : ℝ)⁻¹ • x‖ ≤ 2 := h2
@@ -517,7 +516,7 @@ theorem exists_compact_approx {U : Set E} {f : 𝓢(E, ℂ)} (hf : FlatOff U f) 
     have h2 : 1 ≤ (m + 1 : ℝ) * Q x := closure_minimal (fun y hy => (hs m y hy).1) h1 hx
     exact hU x (closure_mono (fun y hy => (hs m y hy).2.2) hx)
       (pos_of_mul_pos_right (zero_lt_one.trans_le h2) (by positivity))
-  · rw [cutMul_apply hQ, norm_mul]
+  · rw [hcut, norm_mul]
     exact mul_le_of_le_one_left (norm_nonneg _) (norm_cut_le _ _)
 
 end PhysProof.Bridge
@@ -607,8 +606,9 @@ theorem chronPoly_temperate (n : ℕ) : (chronPoly n).HasTemperateGrowth := by
     simp only [Finset.prod_insert hp]
     exact ((time_temperate p.2).sub (time_temperate p.1)).mul ih
 
-theorem chronPoly_near {n : ℕ} {x : Fin n → RPt} (hx : x ∈ chron n) (h : chronPoly n x < 1) :
-    ∃ y ∉ chron n, ‖x - y‖ ^ ((pairs n).card - 1 + 1) ≤ chronPoly n x := by
+theorem chronPoly_near (n : ℕ) : ∃ p : ℕ, ∀ x ∈ chron n, chronPoly n x < 1 →
+    ∃ y ∉ chron n, ‖x - y‖ ^ (p + 1) ≤ chronPoly n x := by
+  refine ⟨(pairs n).card - 1, fun x hx h => ?_⟩
   have hne : (pairs n).Nonempty := by
     by_contra h1
     rw [chronPoly, Finset.not_nonempty_iff_eq_empty.mp h1, Finset.prod_empty] at h
@@ -632,7 +632,8 @@ theorem chronPoly_near {n : ℕ} {x : Fin n → RPt} (hx : x ∈ chron n) (h : c
 theorem exists_chron_approx {n : ℕ} {f : GNS.NTest n} (hf : FlatOff (chron n) f) :
     ∃ g : ℕ → GNS.NTest n, (∀ m, HasCompactSupport (g m)) ∧ (∀ m, tsupport (g m) ⊆ chron n) ∧
       (∀ m x, ‖g m x‖ ≤ ‖f x‖) ∧ Tendsto g atTop (𝓝 f) := by
-  refine exists_compact_approx hf (chronPoly_temperate n) (fun x => chronPoly_near) ?_
+  obtain ⟨p, hp⟩ := chronPoly_near n
+  refine exists_compact_approx hf (chronPoly_temperate n) hp ?_
   intro x hx h i j hij
   have h1 : x i 0 ≤ x j 0 := closure_minimal (s := chron n) (t := {x | x i 0 ≤ x j 0})
     (fun y hy => (hy i j hij).le) (isClosed_le (by fun_prop) (by fun_prop)) hx
@@ -651,9 +652,11 @@ open scoped SchwartzMap
 
 namespace PhysProof.Bridge
 
-instance isAddHaarMeasure_points (n : ℕ) :
+theorem isAddHaarMeasure_points (n : ℕ) :
     (volume : Measure (Fin n → RPt)).IsAddHaarMeasure :=
   Measure.instIsAddHaarMeasureForallVolumeOfMeasurableAddOfSigmaFinite
+
+attribute [local instance] isAddHaarMeasure_points
 
 theorem le_infDist_cone {k : ℕ} {t : Fin k → RPt} {δ : ℝ} (hδ : 0 < δ)
     (h0 : ∀ j, δ ≤ t j 0) (h1 : ∀ j μ, μ ≠ 0 → t j μ = 0)

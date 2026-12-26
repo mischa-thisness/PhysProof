@@ -145,6 +145,8 @@ end
 
 noncomputable section
 
+open scoped PhysProof.GNS.PosForm
+
 open OSReconstruction
 open scoped ComplexConjugate SchwartzMap InnerProductSpace
 
@@ -708,6 +710,8 @@ end PhysProof.Bridge
 end
 
 noncomputable section
+
+open scoped PhysProof.GNS.PosForm
 
 open OSReconstruction
 open scoped InnerProductSpace

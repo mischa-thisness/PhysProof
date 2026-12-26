@@ -500,10 +500,6 @@ theorem wordWick_mul_conj (T : TensorType ι) (α : Fin n → ι) :
 theorem wordWick_ne_zero (T : TensorType ι) (α : Fin n → ι) : wordWick T α ≠ 0 :=
   left_ne_zero_of_mul_eq_one (wordWick_mul_conj T α)
 
-theorem conj_wordWick_eq_inv (T : TensorType ι) (α : Fin n → ι) :
-    starRingEnd ℂ (wordWick T α) = (wordWick T α)⁻¹ :=
-  eq_inv_of_mul_eq_one_right (wordWick_mul_conj T α)
-
 theorem conj_wordWick (T : TensorType ι) (α : Fin n → ι) :
     starRingEnd ℂ (wordWick T α) = (T.wordSign α : ℂ) * wordWick T α := by
   rw [wordWick, map_prod, TensorType.wordSign, Complex.ofReal_prod, ← Finset.prod_mul_distrib]
@@ -685,13 +681,13 @@ theorem cS_reality (h : FamilyOSAxioms T S) (α : Fin n → ι) (f g : ZeroDiago
     hs]
 
 def complexRep (T : TensorType ι) : Rotation →* Matrix ι ι ℂ where
-  toFun R := Matrix.of fun i i' => (T.wick i)⁻¹ * (T.rep R i i' : ℂ) * T.wick i'
+  toFun R := Matrix.of fun i i' => starRingEnd ℂ (T.wick i) * (T.rep R i i' : ℂ) * T.wick i'
   map_one' := by
     ext i i'
     rw [Matrix.of_apply, map_one, Matrix.one_apply, Matrix.one_apply]
     by_cases h : i = i'
     · subst h
-      simp [Spin.wick_ne_zero T i]
+      rw [if_pos rfl, if_pos rfl, Complex.ofReal_one, mul_one, Spin.conj_wick_mul]
     · simp [h]
   map_mul' R R' := by
     ext i i'
@@ -699,11 +695,11 @@ def complexRep (T : TensorType ι) : Rotation →* Matrix ι ι ℂ where
       Finset.mul_sum, Finset.sum_mul]
     refine Finset.sum_congr rfl fun l _ => ?_
     rw [Matrix.of_apply, Matrix.of_apply, Complex.ofReal_mul]
-    linear_combination (-(T.wick i)⁻¹ * (T.rep R i l : ℂ) * (T.rep R' l i' : ℂ) * T.wick i') *
-      mul_inv_cancel₀ (Spin.wick_ne_zero T l)
+    linear_combination (-starRingEnd ℂ (T.wick i) * (T.rep R i l : ℂ) * (T.rep R' l i' : ℂ) * T.wick i') *
+      Spin.conj_wick_mul T l
 
 theorem complexRep_apply (T : TensorType ι) (R : Rotation) (i i' : ι) :
-    complexRep T R i i' = (T.wick i)⁻¹ * (T.rep R i i' : ℂ) * T.wick i' := rfl
+    complexRep T R i i' = starRingEnd ℂ (T.wick i) * (T.rep R i i' : ℂ) * T.wick i' := rfl
 
 theorem complexRep_eq_lorentzRep (T : TensorType ι) (R : Rotation) :
     complexRep T R = Spin.lorentzRep T (Spin.wickMatrix *
@@ -713,10 +709,8 @@ theorem complexRep_eq_lorentzRep (T : TensorType ι) (R : Rotation) :
 
 theorem prod_complexRep (T : TensorType ι) (R : Rotation) (α β : Fin n → ι) :
     ∏ i, complexRep T R (α i) (β i) =
-      (wordWick T α)⁻¹ * ((∏ i, T.rep R (α i) (β i) : ℝ) : ℂ) * wordWick T β := by
-  simp only [complexRep_apply, Finset.prod_mul_distrib, Finset.prod_inv_distrib,
-    Complex.ofReal_prod]
-  rfl
+      starRingEnd ℂ (wordWick T α) * ((∏ i, T.rep R (α i) (β i) : ℝ) : ℂ) * wordWick T β := by
+  simp only [complexRep_apply, Finset.prod_mul_distrib, Complex.ofReal_prod, wordWick, map_prod]
 
 theorem cS_rotation (h : FamilyOSAxioms T S) (R : Rotation) (α : Fin n → ι)
     (f g : ZeroDiagonalSchwartz 3 n)
@@ -734,8 +728,8 @@ theorem cS_rotation (h : FamilyOSAxioms T S) (R : Rotation) (α : Fin n → ι)
   rw [cS, extendFunctional, h1, h2, Complex.ofReal_sum, Complex.ofReal_sum, Finset.sum_mul,
     ← Finset.sum_add_distrib, Finset.mul_sum]
   refine Finset.sum_congr rfl fun β _ => ?_
-  rw [prod_complexRep, mul_assoc _ (wordWick T β), wordWick_mul_cS, conj_wordWick_eq_inv,
-    extendFunctional, Complex.ofReal_mul, Complex.ofReal_mul]
+  rw [prod_complexRep, mul_assoc _ (wordWick T β), wordWick_mul_cS, extendFunctional,
+    Complex.ofReal_mul, Complex.ofReal_mul]
   ring
 
 theorem extendFunctional_re_of_product {L : Functional (j + k)} {F : SchwartzNPoint 3 j}
@@ -976,6 +970,8 @@ structure IsComplexFamily {ι : Type} [Fintype ι] [DecidableEq ι] (d : ℕ) [N
         S (j + k) (Fin.append α β)
           (ZeroDiagonalSchwartz.ofClassical ((F j α).osConjTensorProduct (F k β)))).re
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure ComplexFamily (ι : Type) [Fintype ι] [DecidableEq ι] (d : ℕ) [NeZero d] where
   rep : OrthogonalMatrix d →* Matrix ι ι ℂ
   S : FamilyFunctions ι d

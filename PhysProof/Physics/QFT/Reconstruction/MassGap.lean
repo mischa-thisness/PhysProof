@@ -6,6 +6,8 @@ import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 
 noncomputable section
 
+open scoped PhysProof.GNS.PosForm
+
 open scoped SchwartzMap ComplexConjugate InnerProductSpace ContDiff
 open Set Filter Topology MeasureTheory
 
@@ -27,6 +29,8 @@ def delay {n : ℕ} (t : ℝ) (y : Fin n → Pt) : Fin n → Pt :=
 def timeOrdered (n : ℕ) : Set (Fin n → Pt) :=
   {x | (∀ i, 0 < x i 0) ∧ ∀ i j, i < j → x i 0 < x j 0}
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure EuclideanLink (D : WightmanData ι) (Δ : ℝ) where
   F : (n : ℕ) → (Fin n → ι) → (Fin n → CPt) → ℂ
   continuation : Continuation D F
@@ -173,6 +177,8 @@ end PhysProof.Gap
 end
 
 noncomputable section
+
+open scoped PhysProof.GNS.PosForm
 
 open scoped SchwartzMap ComplexConjugate InnerProductSpace
 open Set Filter Topology MeasureTheory

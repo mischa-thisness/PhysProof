@@ -152,6 +152,8 @@ namespace PhysProof.GNS
 
 variable {V : Type*} [AddCommGroup V] [Module ℂ V]
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure PosForm (V : Type*) [AddCommGroup V] [Module ℂ V] where
   form : V →ₗ⋆[ℂ] V →ₗ[ℂ] ℂ
   symm : ∀ x y, conj (form y x) = form x y
@@ -163,8 +165,8 @@ def Pre (_ : PosForm V) : Type _ := V
 
 variable (B : PosForm V)
 
-instance : AddCommGroup B.Pre := inferInstanceAs (AddCommGroup V)
-instance : Module ℂ B.Pre := inferInstanceAs (Module ℂ V)
+scoped instance : AddCommGroup B.Pre := inferInstanceAs (AddCommGroup V)
+scoped instance : Module ℂ B.Pre := inferInstanceAs (Module ℂ V)
 
 @[instance_reducible]
 def core : PreInnerProductSpace.Core ℂ B.Pre where
@@ -174,10 +176,10 @@ def core : PreInnerProductSpace.Core ℂ B.Pre where
   add_left x y z := LinearMap.congr_fun (B.form.map_add (show V from x) y) z
   smul_left x y r := LinearMap.congr_fun (B.form.map_smulₛₗ r (show V from x)) y
 
-instance : SeminormedAddCommGroup B.Pre :=
+scoped instance : SeminormedAddCommGroup B.Pre :=
   @InnerProductSpace.Core.toSeminormedAddCommGroup ℂ B.Pre _ _ _ B.core
 
-instance : InnerProductSpace ℂ B.Pre := InnerProductSpace.ofCore B.core
+scoped instance : InnerProductSpace ℂ B.Pre := InnerProductSpace.ofCore B.core
 
 abbrev Space : Type _ := UniformSpace.Completion B.Pre
 

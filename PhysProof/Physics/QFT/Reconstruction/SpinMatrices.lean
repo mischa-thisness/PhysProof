@@ -801,31 +801,33 @@ def wickMatrix : Mat ℂ := diagonal timeFactor
 
 def TensorWick (T : TensorType ι) : Matrix ι ι ℂ := diagonal T.wick
 
-theorem inv_diagonal_of_ne {κ : Type} [Fintype κ] [DecidableEq κ] {d : κ → ℂ}
-    (h : ∀ i, d i ≠ 0) : (diagonal d)⁻¹ = diagonal fun i => (d i)⁻¹ := by
-  refine Matrix.inv_eq_right_inv ?_
+theorem inv_diagonal_of_conj {κ : Type} [Fintype κ] [DecidableEq κ] {d : κ → ℂ}
+    (h : ∀ i, starRingEnd ℂ (d i) * d i = 1) :
+    (diagonal d)⁻¹ = diagonal fun i => starRingEnd ℂ (d i) := by
+  refine Matrix.inv_eq_left_inv ?_
   rw [diagonal_mul_diagonal, ← diagonal_one]
   congr 1
   ext i
-  exact mul_inv_cancel₀ (h i)
+  exact h i
 
-theorem timeFactor_ne_zero (μ : Fin 4) : timeFactor μ ≠ 0 := by
+theorem conj_timeFactor_mul (μ : Fin 4) : starRingEnd ℂ (timeFactor μ) * timeFactor μ = 1 := by
   rw [timeFactor]; split_ifs <;> simp
 
-theorem wick_ne_zero (T : TensorType ι) (i : ι) : T.wick i ≠ 0 := by
+theorem conj_wick_mul (T : TensorType ι) (i : ι) : starRingEnd ℂ (T.wick i) * T.wick i = 1 := by
   rw [TensorType.wick]; split_ifs <;> simp
 
-theorem wickMatrix_inv : wickMatrix⁻¹ = diagonal fun μ => (timeFactor μ)⁻¹ :=
-  inv_diagonal_of_ne timeFactor_ne_zero
+theorem wickMatrix_inv : wickMatrix⁻¹ = diagonal fun μ => starRingEnd ℂ (timeFactor μ) :=
+  inv_diagonal_of_conj conj_timeFactor_mul
 
-theorem tensorWick_inv (T : TensorType ι) : (TensorWick T)⁻¹ = diagonal fun i => (T.wick i)⁻¹ :=
-  inv_diagonal_of_ne (wick_ne_zero T)
+theorem tensorWick_inv (T : TensorType ι) :
+    (TensorWick T)⁻¹ = diagonal fun i => starRingEnd ℂ (T.wick i) :=
+  inv_diagonal_of_conj (conj_wick_mul T)
 
 theorem wickMatrix_mul_inv : wickMatrix * wickMatrix⁻¹ = 1 := by
   rw [wickMatrix_inv, wickMatrix, diagonal_mul_diagonal, ← diagonal_one]
   congr 1
   ext μ
-  exact mul_inv_cancel₀ (timeFactor_ne_zero μ)
+  exact (mul_comm _ _).trans (conj_timeFactor_mul μ)
 
 theorem wickMatrix_inv_mul : wickMatrix⁻¹ * wickMatrix = 1 :=
   mul_eq_one_comm.mp wickMatrix_mul_inv
@@ -834,7 +836,7 @@ theorem tensorWick_mul_inv (T : TensorType ι) : TensorWick T * (TensorWick T)�
   rw [tensorWick_inv, TensorWick, diagonal_mul_diagonal, ← diagonal_one]
   congr 1
   ext i
-  exact mul_inv_cancel₀ (wick_ne_zero T i)
+  exact (mul_comm _ _).trans (conj_wick_mul T i)
 
 theorem tensorWick_inv_mul (T : TensorType ι) : (TensorWick T)⁻¹ * TensorWick T = 1 :=
   mul_eq_one_comm.mp (tensorWick_mul_inv T)
@@ -883,7 +885,7 @@ def lorentzRep (T : TensorType ι) (Λ : Mat ℂ) : Matrix ι ι ℂ :=
   (TensorWick T)⁻¹ * extend T (wickMatrix⁻¹ * Λ * wickMatrix) * TensorWick T
 
 theorem lorentzRep_apply (T : TensorType ι) (Λ : Mat ℂ) (i j : ι) :
-    lorentzRep T Λ i j = (T.wick i)⁻¹ * extend T (toEuclidean Λ) i j * T.wick j := by
+    lorentzRep T Λ i j = starRingEnd ℂ (T.wick i) * extend T (toEuclidean Λ) i j * T.wick j := by
   rw [lorentzRep, tensorWick_inv, TensorWick, mul_diagonal, diagonal_mul]
   rfl
 
@@ -904,8 +906,8 @@ theorem lorentzRep_mul (T : TensorType ι) {Λ Λ' : Mat ℂ} (h : IsLorentz Λ)
 theorem lorentzRep_polynomial (T : TensorType ι) :
     ∃ p : ι → ι → MvPolynomial Entry ℂ, ∀ Λ i j,
       lorentzRep T Λ i j = MvPolynomial.eval (fun e : Entry => Λ e.1 e.2) (p i j) := by
-  refine ⟨fun i j => MvPolynomial.C ((T.wick i)⁻¹ * T.wick j) * precompose wickMatrix⁻¹ wickMatrix
-    (MvPolynomial.map Complex.ofRealHom (polynomialRep T i j)), fun Λ i j => ?_⟩
+  refine ⟨fun i j => MvPolynomial.C (starRingEnd ℂ (T.wick i) * T.wick j) *
+    precompose wickMatrix⁻¹ wickMatrix (MvPolynomial.map Complex.ofRealHom (polynomialRep T i j)), fun Λ i j => ?_⟩
   change _ = MvPolynomial.eval (entries Λ) _
   rw [map_mul, MvPolynomial.eval_C, eval_precompose, ← extend_eq_eval, lorentzRep_apply,
     toEuclidean]
@@ -927,12 +929,13 @@ theorem conj_toEuclidean (Λ : Mat ℝ) :
     split_ifs <;> simp
   ext μ ν
   rw [toEuclidean, wickMatrix_inv, wickMatrix, reflectionMatrix, Matrix.map_apply, mul_diagonal,
-    mul_diagonal, diagonal_mul, diagonal_mul, mul_diagonal, diagonal_mul, map_mul, map_mul, map_inv₀, h, h,
-    mul_inv, show starRingEnd ℂ (complexify Λ μ ν) = complexify Λ μ ν from Complex.conj_ofReal _]
-  have : ((if μ = 0 then -1 else 1 : ℂ))⁻¹ = if μ = 0 then -1 else 1 := by
+    mul_diagonal, diagonal_mul, diagonal_mul, mul_diagonal, diagonal_mul, map_mul, map_mul,
+    Complex.conj_conj, h, h,
+    show starRingEnd ℂ (complexify Λ μ ν) = complexify Λ μ ν from Complex.conj_ofReal _]
+  have : (if μ = 0 then -1 else 1 : ℂ) * (if μ = 0 then -1 else 1) = 1 := by
     split_ifs <;> norm_num
-  rw [this]
-  ring
+  linear_combination (-(timeFactor μ * complexify Λ μ ν *
+    ((if ν = 0 then -1 else 1) * timeFactor ν))) * this
 
 theorem lorentzRep_conj (T : TensorType ι) {Λ : Mat ℝ} (h : IsLorentz (complexify Λ)) (i j : ι) :
     starRingEnd ℂ (lorentzRep T (complexify Λ) i j) = lorentzRep T (complexify Λ) i j := by
@@ -958,14 +961,12 @@ theorem lorentzRep_conj (T : TensorType ι) {Λ : Mat ℝ} (h : IsLorentz (compl
     rw [h1, Matrix.mul_assoc (extend T _) (extend T _) (extend T _), hθ, Matrix.mul_one]
   have hij := congrFun (congrFun hP i) j
   rw [extend_reflection, mul_diagonal, diagonal_mul, Matrix.map_apply] at hij
-  rw [lorentzRep_apply, map_mul, map_mul, map_inv₀, hij, conj_wick, conj_wick, mul_inv]
+  rw [lorentzRep_apply, map_mul, map_mul, Complex.conj_conj, hij, conj_wick, conj_wick]
   have hs : ∀ i, (T.sign i : ℂ) * T.sign i = 1 := by
     intro i
     rcases T.sign_eq i with h | h <;> simp [h]
-  have hs' : ∀ i, ((T.sign i : ℂ))⁻¹ = T.sign i := fun i => inv_eq_of_mul_eq_one_left (hs i)
-  rw [hs']
-  linear_combination ((T.wick i)⁻¹ * extend T (toEuclidean (complexify Λ)) i j * T.wick j) *
-    ((T.sign j : ℂ) * T.sign j * hs i + hs j)
+  linear_combination ((T.sign i : ℂ) * T.wick i * extend T (toEuclidean (complexify Λ)) i j *
+    T.wick j) * hs j
 
 theorem lorentzRep_real (T : TensorType ι) {Λ : Mat ℝ}
     (h : Λᵀ * minkowskiMetric * Λ = minkowskiMetric) (hd : Λ.det = 1) (i j : ι) :
@@ -974,7 +975,7 @@ theorem lorentzRep_real (T : TensorType ι) {Λ : Mat ℝ}
 
 theorem lorentzRep_rotation (T : TensorType ι) (R : Rotation) (i j : ι) :
     lorentzRep T (wickMatrix * complexify (R : Mat ℝ) * wickMatrix⁻¹) i j =
-      (T.wick i)⁻¹ * (T.rep R i j : ℂ) * T.wick j := by
+      starRingEnd ℂ (T.wick i) * (T.rep R i j : ℂ) * T.wick j := by
   rw [lorentzRep_apply, toEuclidean_wick, extend_complexify]
   rfl
 
