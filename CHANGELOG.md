@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+- **Lint Lists Next to the Axiom Inventory (`PhysProof/Linter.lean`, `PhysProof/Axioms/LiveAxiomInventory.lean` — 2026-12-26):** the three lists behind `assert_nolint_and_underscore_hyps_confined` moved, unchanged, with the command itself. An edit to a list now rebuilds 29 dependent modules instead of 788.
+
 ### Fixed
 - **Evidence Grades That Claimed Too Much (`PhysProof/Validation/`, `formalization.yaml`, `docs/`, `AGENTS.md`, `llms.txt` — 2026-12-25):** `E4` now means that the kernel computes the result from published outcome counts. Of the 11 pure-`CIC_0` experiment certificates, only Hensen (2015) does.
   - `E4` to `E3.5`, because the counts were tallied or fitted outside the kernel: NIST Bell, CMS dimuon, LVK strain gate.
