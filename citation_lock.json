@@ -1,13 +1,13 @@
 {
   "schema": "physproof-citation-lock-v1",
-  "generated_at_utc": "2026-12-26T03:37:05Z",
+  "generated_at_utc": "2026-12-26T04:24:23Z",
   "sources": {
-    "references_bib_sha256": "c3146fd7b345e87f00c70514f364bf8f805592a1d0c809c105184a047f7d44ea",
-    "tag_registry_sha256": "baca45615df1cc5c063ea49bb19bf5e463d322e3ca94c53142d4f5215df92970",
+    "references_bib_sha256": "bdc8b6ccd6cfc94ac8bec4b3ed03cb3e09c2d9797a878346ff9b837f61fea681",
+    "tag_registry_sha256": "5e5076371c6f990d8c1d79a6afc01eebf6d869872cc983449bb11c73fb7298d3",
     "validation_dois_sha256": "64d06a88e184f4cc4ac8a76e60eefde72e2e562bc9f0b2770fa1d6af224c5e23",
     "validation_doi_count": 203,
-    "references_bib_count": 413,
-    "total_canonical_entries": 605
+    "references_bib_count": 416,
+    "total_canonical_entries": 609
   },
   "bib_to_canonical": {
     "Aaronson2020": "doi:10.1145/3427361.3427369",
@@ -137,6 +137,7 @@
     "EganLineweaver2010": "doi:10.1088/0004-637x/710/2/1825",
     "Elitzur1975": "doi:10.1103/physrevd.12.3978",
     "ElkoussWehner2016": "doi:10.1038/npjqi.2016.26",
+    "Englert1996": "doi:10.1103/physrevlett.77.2154",
     "ErdosTuran1948": "manual:ErdosTuran1948",
     "Erven2014": "doi:10.1038/nphoton.2014.50",
     "Fan2023ElectronGMinus2": "doi:10.1103/physrevlett.130.071801",
@@ -348,6 +349,7 @@
     "Sheffield2016": "doi:10.1214/15-aop1061",
     "ShepherdsonSturgis1963": "doi:10.1145/321160.321170",
     "SherringtonKirkpatrick1975": "doi:10.1103/physrevlett.35.1792",
+    "ShiraishiFunoSaito2018": "doi:10.1103/physrevlett.121.070601",
     "SiegelYao2025": "doi:10.1007/s00208-025-03221-7",
     "Simon1984": "manual:Simon1984",
     "Sinai1994": "manual:Sinai1994",
@@ -366,6 +368,7 @@
     "Swingle2012": "doi:10.1103/physrevd.86.065007",
     "T2K2014": "doi:10.1103/physrevlett.112.061802",
     "Takesaki1970": "doi:10.1007/bfb0065832",
+    "Takesaki1973Duality": "doi:10.1007/bf02392041",
     "Tao2025Mathstodon0725": "manual:Tao2025Mathstodon0725",
     "Tao2026ICM": "manual:Tao2026ICM",
     "Tao2026Mathstodon0827": "manual:Tao2026Mathstodon0827",
@@ -1121,6 +1124,36 @@
           "Jonathan Luk"
         ],
         "year": 2017,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "arxiv:1802.06554": {
+      "canonical_key": "arxiv:1802.06554",
+      "kind": "arxiv",
+      "identifier": "1802.06554",
+      "stores": [
+        "TagRegistry.lean",
+        "references.bib"
+      ],
+      "bib_keys": [
+        "ShiraishiFunoSaito2018"
+      ],
+      "files": [],
+      "source_sha256": "2e356882152a25a829758cb25aaf8299f0513dc29e14884cc7f063615907a67f",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-26T04:24:23Z",
+      "resolved": {
+        "title": "Speed Limit for Classical Stochastic Processes",
+        "authors": [
+          "Naoto Shiraishi",
+          "Ken Funo",
+          "Keiji Saito"
+        ],
+        "year": 2018,
         "container": "arXiv"
       },
       "semantic_match": true,
@@ -4410,6 +4443,34 @@
         ],
         "year": 1993,
         "container": "Communications in Mathematical Physics"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1007/bf02392041": {
+      "canonical_key": "doi:10.1007/bf02392041",
+      "kind": "doi",
+      "identifier": "10.1007/bf02392041",
+      "stores": [
+        "TagRegistry.lean",
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Takesaki1973Duality"
+      ],
+      "files": [],
+      "source_sha256": "af7de56a0278368da18ab520db31ee4a3d2cb7b0399513900f5b386bc241850b",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-26T04:24:23Z",
+      "resolved": {
+        "title": "Duality for crossed products and the structure of von Neumann algebras of type III",
+        "authors": [
+          "Takesaki, Masamichi"
+        ],
+        "year": 1973,
+        "container": "Acta Mathematica"
       },
       "semantic_match": true,
       "notes": ""
@@ -11665,6 +11726,36 @@
       "semantic_match": true,
       "notes": ""
     },
+    "doi:10.1103/physrevlett.121.070601": {
+      "canonical_key": "doi:10.1103/physrevlett.121.070601",
+      "kind": "doi",
+      "identifier": "10.1103/physrevlett.121.070601",
+      "stores": [
+        "TagRegistry.lean",
+        "references.bib"
+      ],
+      "bib_keys": [
+        "ShiraishiFunoSaito2018"
+      ],
+      "files": [],
+      "source_sha256": "2d669a93fd2201eea6808f35fbd51eee5b3d4d9191794be714e280510a50088e",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-26T04:02:45Z",
+      "resolved": {
+        "title": "Speed Limit for Classical Stochastic Processes",
+        "authors": [
+          "Shiraishi, Naoto",
+          "Funo, Ken",
+          "Saito, Keiji"
+        ],
+        "year": 2018,
+        "container": "Physical Review Letters"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "doi:10.1103/physrevlett.121.241804": {
       "canonical_key": "doi:10.1103/physrevlett.121.241804",
       "kind": "doi",
@@ -12886,6 +12977,34 @@
       },
       "semantic_match": true,
       "notes": "validation_only_doi"
+    },
+    "doi:10.1103/physrevlett.77.2154": {
+      "canonical_key": "doi:10.1103/physrevlett.77.2154",
+      "kind": "doi",
+      "identifier": "10.1103/physrevlett.77.2154",
+      "stores": [
+        "TagRegistry.lean",
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Englert1996"
+      ],
+      "files": [],
+      "source_sha256": "132c26798f1e90b424daed8d5e04e14cb07d58c3452bec4360d5ae9ec1d4c1a3",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-26T04:02:45Z",
+      "resolved": {
+        "title": "Fringe Visibility and Which-Way Information: An Inequality",
+        "authors": [
+          "Englert, Berthold-Georg"
+        ],
+        "year": 1996,
+        "container": "Physical Review Letters"
+      },
+      "semantic_match": true,
+      "notes": ""
     },
     "doi:10.1103/physrevlett.78.5": {
       "canonical_key": "doi:10.1103/physrevlett.78.5",

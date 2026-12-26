@@ -74,6 +74,12 @@ import PhysProof.ThirdParty.DeepMind.Chaitin.Chaitin
 import PhysProof.ThirdParty.DeepMind.Chaitin.Sorites
 import PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.NoQubitCodes
 import PhysProof.ThirdParty.DeepMind.QuantumSpinKMS.ThermodynamicLimit
+import PhysProof.Analysis.ModularTheory.FiniteGNSBridge
+import PhysProof.Foundations.BennettReversibility
+import PhysProof.Foundations.InformationThermodynamics.WassersteinLandauerBridge
+import PhysProof.Foundations.Pregeometry.CausalSet
+import PhysProof.Foundations.QuantumDarwinism.EnvironmentRecordDecoherence
+import PhysProof.Analysis.ModularTheory.ModularCrossedProduct
 
 /-! Permanent `PP-XXXX` Tag Registry — Assigns unique `PP-XXXX` tags, `@[phys_tier]` purity pins, `@[lit_ref]` citations, and `0F5X` premise witnesses. -/
 
@@ -1843,7 +1849,7 @@ add_to_phys_tag "PP-0315" "Order+Number=Geometry" PhysProof.Pregeometry.order_pl
 add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.order_plus_number_eq_geometry
 add_to_lit_ref BIB "Surya2019" "Sec. 3; 2D analogue" PhysProof.Pregeometry.order_plus_number_eq_geometry
 
-add_to_phys_tag "PP-0316" "Bekenstein causet cap" PhysProof.Pregeometry.bekenstein_constrains_causet_size
+add_to_phys_tag "PP-0316" "Two-layer causet cap" PhysProof.Pregeometry.bekenstein_constrains_causet_size
 add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.bekenstein_constrains_causet_size
 add_to_lit_ref BIB "Bekenstein1981" "Bekenstein finiteness" PhysProof.Pregeometry.bekenstein_constrains_causet_size
 
@@ -1983,6 +1989,30 @@ add_to_lit_ref ARXIV "0905.1317" "Swingle 2012" PhysProof.Pregeometry.mera_circu
 add_to_phys_tag "PP-0276" "Min-cut entropy bound" PhysProof.Pregeometry.tensorNetwork_contraction_area_law
 add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.tensorNetwork_contraction_area_law
 add_to_lit_ref ARXIV "0905.1317" "Swingle 2012" PhysProof.Pregeometry.tensorNetwork_contraction_area_law
+
+add_to_phys_tag "PP-0266" "Flux dissipation bound" PhysProof.InformationThermodynamics.FiniteTransport.two_mul_wasserstein1_sq_div_activity_le_entropyProduction
+add_to_phys_tier kernel_pure "compute-info-silicon" PhysProof.InformationThermodynamics.FiniteTransport.two_mul_wasserstein1_sq_div_activity_le_entropyProduction
+add_to_lit_ref ARXIV "1802.06554" "speed limit, one step" PhysProof.InformationThermodynamics.FiniteTransport.two_mul_wasserstein1_sq_div_activity_le_entropyProduction
+add_to_lit_ref DOI "10.1103/PhysRevLett.121.070601" "PRL 121 070601" PhysProof.InformationThermodynamics.FiniteTransport.two_mul_wasserstein1_sq_div_activity_le_entropyProduction
+
+add_to_phys_tag "PP-0267" "Tomita J M J = M'" PhysProof.Analysis.ModularTheory.FiniteGNSBridge.jConjugate_image_eq_commutant
+add_to_phys_tier kernel_pure "operator-spectral" PhysProof.Analysis.ModularTheory.FiniteGNSBridge.jConjugate_image_eq_commutant
+add_to_lit_ref BIB "Takesaki1970" "commutation theorem" PhysProof.Analysis.ModularTheory.FiniteGNSBridge.jConjugate_image_eq_commutant
+
+add_to_phys_tag "PP-0268" "Compute-copy-uncompute" PhysProof.Foundations.BennettReversibility.runPermList_bennettSchedule
+add_to_phys_tier kernel_pure "compute-info-silicon" PhysProof.Foundations.BennettReversibility.runPermList_bennettSchedule
+add_to_lit_ref BIB "Bennett1973" "three-stage schedule" PhysProof.Foundations.BennettReversibility.runPermList_bennettSchedule
+
+add_to_phys_tag "PP-0270" "Crossed product center" PhysProof.Analysis.ModularTheory.ModularCrossedProduct.not_isFactor_crossedProduct_of_fixed_implementer
+add_to_phys_tier kernel_pure "operator-spectral" PhysProof.Analysis.ModularTheory.ModularCrossedProduct.not_isFactor_crossedProduct_of_fixed_implementer
+add_to_lit_ref BIB "Takesaki1973Duality" "crossed product" PhysProof.Analysis.ModularTheory.ModularCrossedProduct.not_isFactor_crossedProduct_of_fixed_implementer
+
+add_to_phys_tag "PP-0350" "Record removes coherence" PhysProof.QuantumDarwinism.EnvironmentRecordDecoherence.norm_reduced_le_of_record_error
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.QuantumDarwinism.EnvironmentRecordDecoherence.norm_reduced_le_of_record_error
+add_to_lit_ref DOI "10.1103/PhysRevLett.77.2154" "related to D^2+V^2<=1" PhysProof.QuantumDarwinism.EnvironmentRecordDecoherence.norm_reduced_le_of_record_error
+
+add_to_phys_tag "PP-0351" "Unlabeled causet count" PhysProof.Pregeometry.unlabeled_bipartite_causet_card_mul_factorials_ge
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.unlabeled_bipartite_causet_card_mul_factorials_ge
 
 assert_phys_tags_unique
 verify_phys_tier_kernel_pure
@@ -3543,8 +3573,45 @@ register_nontrivial_witness
   PhysProof.TagRegistry.tensorNetworkWitness_cut
   "tensors on that network whose entropy reaches the bound"
 
+register_nontrivial_witness
+  PhysProof.Foundations.BennettReversibility.StepMachine
+  PhysProof.Foundations.BennettReversibility.andShiftMachine
+  PhysProof.Foundations.BennettReversibility.andShiftMachine_not_injective
+  "three-bit machine whose two-step function sends different inputs to the same output"
+
+noncomputable def coordinatePOVMWitness : POVM (Fin 2) (Fin 2) :=
+  PhysProof.QuantumDarwinism.FiniteQuantumPOVMInformation.coordinatePOVM
+
+theorem coordinatePOVMWitness_mats_ne :
+    coordinatePOVMWitness.mats 0 ≠ coordinatePOVMWitness.mats 1 := by
+  intro h
+  have h1 := congrArg (fun A : HermitianMat (Fin 2) ℂ => A.mat 0 0) h
+  simp [coordinatePOVMWitness, PhysProof.QuantumDarwinism.FiniteQuantumPOVMInformation.coordinatePOVM,
+    PhysProof.QuantumDarwinism.FiniteQuantumPOVMInformation.coordinateRecord, MState.ofClassical,
+    PhysProof.QuantumDarwinism.SpectrumBroadcastIndependenceBoundary.classical_apply] at h1
+
+assert_pure_kernel coordinatePOVMWitness_mats_ne
+
+register_nontrivial_witness
+  PhysProof.Analysis.ModularTheory.ModularCrossedProduct.ImplementedFlow
+  PhysProof.Analysis.ModularTheory.ModularCrossedProduct.qubitPhaseFlow
+  PhysProof.Analysis.ModularTheory.ModularCrossedProduct.qubitPhaseFlow_nontrivial
+  "phase flow on 2 x 2 matrices that moves the swap matrix"
+
+register_nontrivial_witness
+  POVM
+  PhysProof.TagRegistry.coordinatePOVMWitness
+  PhysProof.TagRegistry.coordinatePOVMWitness_mats_ne
+  "measurement of a qubit in its basis, with two different effects"
+
 assert_premises_not_refutable PhysProof.WheelerDeWitt.page_wootters_mechanism
 assert_premises_not_refutable PhysProof.Pregeometry.tensorNetwork_contraction_area_law
 assert_premises_not_refutable PhysProof.Pregeometry.mera_circuit_log_area_law
+assert_premises_not_refutable PhysProof.InformationThermodynamics.FiniteTransport.two_mul_wasserstein1_sq_div_activity_le_entropyProduction
+assert_premises_not_refutable PhysProof.Analysis.ModularTheory.FiniteGNSBridge.jConjugate_image_eq_commutant
+assert_premises_not_refutable PhysProof.Foundations.BennettReversibility.runPermList_bennettSchedule
+assert_premises_not_refutable PhysProof.QuantumDarwinism.EnvironmentRecordDecoherence.norm_reduced_le_of_record_error
+assert_premises_not_refutable PhysProof.Analysis.ModularTheory.ModularCrossedProduct.not_isFactor_crossedProduct_of_fixed_implementer
+assert_premises_not_refutable PhysProof.Pregeometry.unlabeled_bipartite_causet_card_mul_factorials_ge
 
 end PhysProof.TagRegistry

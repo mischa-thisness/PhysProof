@@ -167,8 +167,13 @@ import PhysProof.Physics.Quantum.WheelerDeWitt
 import PhysProof.Physics.QFT.Constructive.ClusterExpansion
 import PhysProof.ThirdParty.DeepMind.Chaitin.Chaitin
 import PhysProof.ThirdParty.DeepMind.Chaitin.Sorites
+import PhysProof.Analysis.ModularTheory.FiniteGNSBridge
+import PhysProof.Foundations.BennettReversibility
+import PhysProof.Foundations.InformationThermodynamics.WassersteinLandauerBridge
+import PhysProof.Foundations.QuantumDarwinism.EnvironmentRecordDecoherence
+import PhysProof.Analysis.ModularTheory.ModularCrossedProduct
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 237 root headlines (276 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 243 root headlines (282 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
 
 set_option linter.style.longLine false
 
@@ -986,6 +991,51 @@ headline_scope PhysProof.Quantum.Contextuality.StabilizerPolytope.pwb_quasiproba
   (not_verified := "The simulation of a whole circuit with its gates and measurements, and any lower \
     bound on other methods.")
 
+headline_scope PhysProof.InformationThermodynamics.FiniteTransport.two_mul_wasserstein1_sq_div_activity_le_entropyProduction
+  (pillar := "compute-info-silicon")
+  (source := "Shiraishi, Funo and Saito (2018), over one time step: 2 TV^2 / A is at most the entropy production, for \
+    fluxes that carry p to q with total activity A.")
+  (grade := clauses "one finite flux matrix, no time or dynamics")
+  (axioms := [])
+  (not_verified := "The speed limit in time for a master equation, and any statement about heat or temperature.")
+
+headline_scope PhysProof.Analysis.ModularTheory.ModularCrossedProduct.not_isFactor_crossedProduct_of_fixed_implementer
+  (pillar := "operator-spectral")
+  (source := "Crossed product (Takesaki 1973) of M by a unitary flow: if one s != 0 has a unitary u in M, fixed by the \
+    flow, with sigma_s = Ad u on M, then the crossed product is not a factor.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.Analysis.ModularTheory.FiniteGNSBridge.jConjugate_image_eq_commutant
+  (pillar := "operator-spectral")
+  (source := "Tomita's commutation theorem (Takesaki 1970): J M J is the commutant of M. The modular \
+    operator and J are given with their polar decomposition.")
+  (grade := clauses "modular operator and conjugation given as data")
+  (axioms := [])
+  (not_verified := "That every algebra with a cyclic separating vector has these data; the library builds them for finite matrices with a diagonal state.")
+
+headline_scope PhysProof.Foundations.BennettReversibility.runPermList_bennettSchedule
+  (pillar := "compute-info-silicon")
+  (source := "Bennett (1973): compute, copy, uncompute. 2 T + 1 permutations add the result of T steps of any \
+    map to the output, clear the scratch registers and keep the input.")
+  (grade := clauses "register model, each step one permutation")
+  (axioms := [])
+  (not_verified := "A reversible Turing machine, gate or bit counts, saving space with pebbles, and heat.")
+
+headline_scope PhysProof.QuantumDarwinism.EnvironmentRecordDecoherence.norm_reduced_le_of_record_error
+  (pillar := "quantum-info")
+  (source := "If a measurement on the environment tells pointer values i, j apart with error at most eps <= 1/2, \
+    then |rho_ij| <= sqrt(p_i p_j) * 2 sqrt(eps (1 - eps)). Related: Englert (1996).")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.Pregeometry.unlabeled_bipartite_causet_card_mul_factorials_ge
+  (pillar := "gravity-holography")
+  (source := "At least 2^(a b) / (a! b!) causal sets have a two-layer order on a + b elements, counted up to order \
+    isomorphism; unrelated elements are allowed.")
+  (grade := whole)
+  (axioms := [])
+
 headline_scope PhysProof.WilsonDurhuusFrohlichAreaLaw.wilsonW_durhuusFrohlich_area_law_beta
   (pillar := "qft-gauge-geometry")
   (source := "Osterwalder-Seiler (1978) & Durhuus-Frohlich (1980): finite-box-uniform R x T \
@@ -1261,9 +1311,11 @@ headline_scope PhysProof.Pregeometry.order_plus_number_eq_geometry
 
 headline_scope PhysProof.Pregeometry.bekenstein_constrains_causet_size
   (pillar := "gravity-holography")
-  (source := "Bekenstein (1981): universal entropy-to-energy bound implies an explicit finite ceiling on causal-set cardinality inside radius R and energy E.")
-  (grade := whole)
+  (source := "Bekenstein's inequality (1981) as a hypothesis, with entropy log 2^(a b) for labeled two-layer orders: \
+    for fixed R, E, hbar, c some Nmax bounds a + b when |a - b| <= 1.")
+  (grade := special_case "labeled two-layer orders, nearly equal layers")
   (axioms := [])
+  (not_verified := "The Bekenstein bound itself, this choice of entropy, a value of Nmax, other causal sets, and a spacetime region of radius R.")
 
 headline_scope PhysProof.MyrheimMeyerStrongLaw.ae_prefixFraction_tendsto
   (pillar := "gravity-holography")
@@ -1964,7 +2016,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_unconditional
     "PhysProof.os_reconstruction_family_axiom"
   ])
 
-assert_headline_scope_count 237
+assert_headline_scope_count 243
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

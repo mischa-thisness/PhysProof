@@ -10,7 +10,7 @@ import PhysProof.Targets.HolographicEntropyCone
 import PhysProof.QuantumInfo.SSA
 import Mathlib.Data.Nat.Log
 
-/-! Tensor Networks and Holographic Geometry — Tensor networks provide a discrete model of the holographic principle: a bulk geometry (the graph) encodes boundary quantum states. -/
+/-! Tensor Networks — The entropy of a region of a finite tensor network is at most the log-dimension of any cut; for the binary MERA circuit the bound is logarithmic in the interval. Upper bounds only. -/
 
 set_option linter.style.longLine false
 set_option linter.unusedDecidableInType false
@@ -714,8 +714,6 @@ theorem contractKet_factors_across_graphEdgeCut {V : Type*} [Fintype V] [Decidab
         exact v.2 ((Finset.mem_filter.mp hI).2 v.1 e.2)
       simp [eBond, restrictB, hC, hnotI]
 
-/-- The min-cut bound: for a normalized finite tensor network, the entropy of a set of sites is at most the
-logarithm of the product of the bond dimensions on the edges that leave the set. -/
 theorem tensorNetwork_contraction_area_law {V : Type*} [Fintype V] [DecidableEq V]
     (tn : TensorNetwork V) [DecidableRel tn.graph.Adj]
     {phys : V → Type*} [∀ v, Fintype (phys v)] [∀ v, DecidableEq (phys v)]
@@ -1524,7 +1522,6 @@ theorem mera_circuit_depth_bound {m : MERA} (hχ : 1 ≤ m.bondDimension)
         exact Nat.add_le_add_right (Nat.div_le_div_right hw) 2
       omega
 
-/-- An upper bound for every MERA circuit, with the number of layers instead of the interval length. -/
 theorem mera_circuit_layer_area_law (m : MERA) (hχ : 1 ≤ m.bondDimension)
     (c : MERACircuit m) (a b : ℕ)
     (U_A : 𝐔[∀ _ : intervalFinset (N := m.sitesPerLayer ⟨0, Nat.zero_lt_succ m.numLayers⟩) a b,
@@ -1558,9 +1555,6 @@ theorem mera_circuit_layer_area_law (m : MERA) (hχ : 1 ≤ m.bondDimension)
     push_cast; ring
   linarith
 
-/-- In a MERA circuit where each layer joins sites in pairs, the entropy of the interval from `a` to `b` is at
-most `(4 log₂ (b - a + 1) + 5) log χ`, for bond dimension `χ`. An upper bound; nothing here says that it is
-reached. -/
 theorem mera_circuit_log_area_law (m : MERA) (hχ : 1 ≤ m.bondDimension)
     (c : MERACircuit m)
     (hbin : ∀ l : Fin m.numLayers, ∀ x, ((c.isoLayer l).parent x).val = x.val / 2)
@@ -1606,7 +1600,6 @@ theorem mera_circuit_log_area_law (m : MERA) (hχ : 1 ≤ m.bondDimension)
     push_cast; ring
   linarith
 
-/-- The two MERA bounds and the min-cut bound together. This proposition replaced an empty stand-in. -/
 def MeraEntanglementAreaLawHolds : Prop :=
   (∀ (m : MERA), 1 ≤ m.bondDimension →
     ∀ (c : MERACircuit m) (a b : ℕ)
@@ -1780,7 +1773,6 @@ private noncomputable def tnWitnessData : TensorNetworkData tnWitnessTN tnWitnes
       | ⟨2, _⟩ => fun p b => if p.val = (b inc2).val then 1 else 0
       | ⟨3, _⟩ => fun p b => if p.val = (b inc3).val then 1 else 0 }
 
-/-- A network of four tensors that reaches the min-cut bound. -/
 theorem tensorNetwork_contraction_saturated_witness :
     ∃ (tn : TensorNetwork (Fin 4)) (inst : DecidableRel tn.graph.Adj)
       (phys : Fin 4 → Type) (_ : ∀ v, Fintype (phys v)) (_ : ∀ v, DecidableEq (phys v))
@@ -2379,7 +2371,6 @@ private lemma meraWitnessC_boundary (g : Fin 4 → Fin 2) :
   rw [meraWitnessC.layerState_step 0 (by decide)]
   exact meraWitnessC_dis0_apply _ (meraWitnessC_iso0_apply _ meraWitnessC_layer1) g
 
-/-- A circuit on four sites with entropy `log 2` in its first two sites. -/
 theorem mera_circuit_entangled_witness :
     ∃ (m : MERA) (c : MERACircuit m),
       m.numLayers = 2 ∧
@@ -2785,8 +2776,6 @@ private lemma four_mul_add_five_lt_two_pow {L : ℕ} (hL : 5 ≤ L) : 4 * L + 5 
     rw [pow_succ']
     omega
 
-/-- For `L ≥ 5`, a circuit on `2 ^ (L + 1)` sites whose half has entropy `log 2`, where the MERA bound is below
-the trivial bound `2 ^ L log 2`. -/
 theorem mera_parametric_area_beats_volume (L : ℕ) (hL : 5 ≤ L) :
     ∃ (m : MERA) (c : MERACircuit m) (b : ℕ),
       m.numLayers = L + 1 ∧
@@ -2833,7 +2822,6 @@ theorem mera_parametric_area_beats_volume (L : ℕ) (hL : 5 ≤ L) :
   · rw [hS_eq]; exact Real.log_pos (by norm_num : (1 : ℝ) < 2)
   · exact mul_lt_mul_of_pos_right hlt_real (Real.log_pos (by norm_num : (1 : ℝ) < 2))
 
-/-- A state with entropy `2 log 2` that no network with a single bond of dimension 2 on the cut can produce. -/
 theorem mera_area_law_negative_control :
     let B2 := Fin 2 → Fin 2
     let ψ₂ : Ket (B2 × B2) := Ket.MES B2

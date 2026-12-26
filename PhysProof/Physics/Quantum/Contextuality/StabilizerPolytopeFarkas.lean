@@ -11,7 +11,7 @@ import Mathlib.LinearAlgebra.Matrix.Kronecker
 import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Util.AssertNoSorry
 
-/-! Stabilizer Polytopes — Farkas magic witnesses, robustness of magic, Wigner monotonicity, exact CIC_0 bridge, and Pashayan-Wallman-Bartlett sample overhead. -/
+/-! Stabilizer Polytopes — Farkas witnesses of magic, robustness of magic, Wigner monotonicity, exact CIC_0 bridge, and the sample count of the Pashayan-Wallman-Bartlett sampling step. -/
 
 set_option linter.style.longLine false
 
@@ -3753,7 +3753,6 @@ theorem finite_hoeffding_upper_tail {Ω : Type*} [Fintype Ω]
         field_simp [ne_of_gt hM]
         ring
 
-/-- Hoeffding's inequality for `N` independent draws from a finite distribution. -/
 theorem finite_hoeffding_two_sided {Ω : Type*} [Fintype Ω]
     (prob : Ω → ℝ) (hprob_nn : ∀ ω, 0 ≤ prob ω) (hprob_sum : ∑ ω, prob ω = 1)
     (Y : Ω → ℝ) (M ε : ℝ) (hM : 0 < M) (hε : 0 < ε) (hY : ∀ ω, |Y ω| ≤ M)
@@ -3838,8 +3837,6 @@ theorem pwbEstimator_bound {Ω : Type*} [Fintype Ω] (q f : Ω → ℝ)
   calc (∑ x, |q x|) * |f ω| ≤ (∑ x, |q x|) * 1 := mul_le_mul_of_nonneg_left (hf ω) hM_nn
     _ = ∑ x, |q x| := mul_one _
 
-/-- Pashayan, Wallman and Bartlett (2015), the sampling step: to estimate `∑ q f` for a signed distribution `q` and
-`|f| ≤ 1` to within `ε`, except with probability `δ`, `(2 / ε²) (∑ |q|)² log (2 / δ)` samples are enough. -/
 theorem pwb_quasiprobability_sample_complexity {Ω : Type*} [Fintype Ω]
     (q f : Ω → ℝ) (hM : 0 < ∑ x, |q x|) (hf : ∀ ω, |f ω| ≤ 1)
     (ε δ : ℝ) (hε : 0 < ε) (hδ : 0 < δ)
@@ -3872,7 +3869,6 @@ theorem pwb_quasiprobability_sample_complexity {Ω : Type*} [Fintype Ω]
     linarith
   exact le_trans htail hexp_le
 
-/-- The sampling bound for the Wigner function of a qutrit, written with its negativity. -/
 theorem pwb_gross_wigner_sample_complexity (ρ : Mat3) (htr : Matrix.trace ρ = 1)
     (f : Phase3 → ℝ) (hf : ∀ u, |f u| ≤ 1)
     (ε δ : ℝ) (hε : 0 < ε) (hδ : 0 < δ)
@@ -3893,7 +3889,6 @@ theorem pwb_gross_wigner_sample_complexity (ρ : Mat3) (htr : Matrix.trace ρ = 
 noncomputable def depolWigner3 (p : ℝ) (w : Phase3 → ℝ) (u : Phase3) : ℝ :=
   (1 - p) * w u + p / 9
 
-/-- Depolarizing noise of strength `p` lowers the negativity at least by the factor `1 - p`. -/
 theorem wignerNegativity_depol_le (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
     (w : Phase3 → ℝ) :
     wignerNegativity (depolWigner3 p w) ≤ (1 - p) * wignerNegativity w := by
@@ -3905,7 +3900,6 @@ theorem wignerNegativity_depol_le (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
   · have h1 : -((1 - p) * w u + p / 9) ≤ (1 - p) * (-w u) := by linarith
     exact le_trans h1 (mul_le_mul_of_nonneg_left (le_max_right 0 (-w u)) (by linarith))
 
-/-- The sampling bound for a state written as a signed mixture with coefficients `c`. It does not optimize over `c`. -/
 theorem signed_mixture_sample_complexity {m : ℕ} (c : Fin m → ℝ) (hsum : ∑ i, c i = 1)
     (f : Fin m → ℝ) (hf : ∀ i, |f i| ≤ 1)
     (ε δ : ℝ) (hε : 0 < ε) (hδ : 0 < δ)
@@ -3919,8 +3913,6 @@ theorem signed_mixture_sample_complexity {m : ℕ} (c : Fin m → ℝ) (hsum : �
       _ ≤ ∑ i, |c i| := Finset.abs_sum_le_sum_abs _ _
   exact pwb_quasiprobability_sample_complexity c f (by linarith) hf ε δ hε hδ N hN_pos hN_bound
 
-/-- The factor `(∑ |q|)²` for examples: `25 / 9` for the Wigner function of the qutrit Strange state, `1` for the
-stabilizer states, and lower bounds `121 / 25` and `9` for signed mixtures of the CS and the Strange state. -/
 theorem pwb_overhead_exact_benchmarks :
     (1 + 2 * wignerNegativity (grossWigner rhoStrange3)) ^ 2 = (25 / 9 : ℝ) ∧
     (∀ i : Fin 12, (1 + 2 * wignerNegativity (grossWigner (rhoQutritStab i))) ^ 2 = 1) ∧

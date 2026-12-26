@@ -14,18 +14,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# Undoing a quantum channel: the Petz map and its rotated versions
-
-* `petz_exact_recovery_iff`: a channel loses no relative entropy between two states exactly when the Petz map
-  recovers the first state.
-* `rotated_petz_recovery_bound` and `rotated_petz_recovery_iSup_bound`: the relative entropy that is lost bounds
-  the best fidelity among the rotated Petz maps.
-* `ssa_exact_recovery_iff` and `fawzi_renner_rotated_petz_bound`: the same for the conditional mutual information
-  of three systems.
-
-Scope: finite dimension, and `ρ`, `σ`, `T ρ`, `T σ` all positive definite.
--/
+/-! Petz Recovery — A channel loses no relative entropy between two states exactly when the Petz map recovers the first; the loss bounds the rotated Petz maps. Finite dimension; states and images of full rank. -/
 
 set_option linter.style.longLine false
 set_option linter.unusedFintypeInType false
@@ -1286,8 +1275,6 @@ private lemma integral_finset_sum_pr {ι E : Type*} [NormedAddCommGroup E] [Norm
       (intervalIntegrable_finset_sum_pr t fun i hi => hf i (Finset.mem_insert_of_mem hi)),
       ih fun i hi => hf i (Finset.mem_insert_of_mem hi)]
 
-/-- Petz's theorem for full-rank states: `D(T ρ‖T σ) = D(ρ‖σ)` holds exactly when the Petz recovery map of `σ`
-and `T` takes `T ρ` back to `ρ`. -/
 theorem petz_exact_recovery_iff (T : CPTPMap m n) {ρ σ : MState m}
     (hρ : ρ.m.PosDef) (hσ : σ.m.PosDef) (hTρ : (T ρ).m.PosDef) (hTσ : (T σ).m.PosDef) :
     qRelativeEnt (T ρ) (T σ) = qRelativeEnt ρ σ ↔
@@ -3181,8 +3168,6 @@ theorem rotated_petz_strip_family (T : CPTPMap m n) {ρ σ : MState m}
     simp only [zero_add, hMfun_zero, Real.log_one, sub_zero, smul_eq_mul, div_eq_inv_mul]
   exact ⟨Mfun, hlhs_lim, hfamily⟩
 
-/-- If no rotated Petz map recovers `ρ` with root fidelity above `F`, then
-`-2 log F ≤ D(ρ‖σ) - D(T ρ‖T σ)`. Full-rank states and images. -/
 theorem rotated_petz_recovery_bound (T : CPTPMap m n) {ρ σ : MState m}
     (hρ : ρ.m.PosDef) (hσ : σ.m.PosDef)
     (hTρ : (T ρ).m.PosDef) (hTσ : (T σ).m.PosDef)
@@ -3234,7 +3219,6 @@ theorem rotated_petz_recovery_bound (T : CPTPMap m n) {ρ σ : MState m}
   have hle := le_of_tendsto_of_tendsto hlhs_lim hrhs_lim hev
   linarith
 
-/-- `rotated_petz_recovery_bound` for the supremum of the root fidelity over all rotation times. The time may depend on `ρ`. -/
 theorem rotated_petz_recovery_iSup_bound (T : CPTPMap m n) {ρ σ : MState m}
     (hρ : ρ.m.PosDef) (hσ : σ.m.PosDef)
     (hTρ : (T ρ).m.PosDef) (hTσ : (T σ).m.PosDef) :
@@ -3658,7 +3642,6 @@ theorem qcmi_eq_relativeEntropy_diff [Nonempty d₁] {ρ : MState (d₁ × d₂ 
   unfold qcmi
   ring
 
-/-- For a full-rank state of three systems, zero conditional mutual information is the same as exact Petz recovery. -/
 theorem ssa_exact_recovery_iff [Nonempty d₁] {ρ : MState (d₁ × d₂ × d₃)} (hρ : ρ.m.PosDef) :
     let trC : CPTPMap ((d₁ × d₂) × d₃) (d₁ × d₂) := CPTPMap.traceRight
     let A : MState ((d₁ × d₂) × d₃) := ρ.assoc'
@@ -3688,7 +3671,6 @@ theorem ssa_exact_recovery_iff [Nonempty d₁] {ρ : MState (d₁ × d₂ × d�
     have heq := (petz_exact_recovery_iff trC hA hB hTA hTB).mpr hrec
     rw [hdiff, heq, sub_self]
 
-/-- The conditional mutual information bounds the best rotated Petz recovery of a full-rank state of three systems. -/
 theorem fawzi_renner_rotated_petz_bound [Nonempty d₁] {ρ : MState (d₁ × d₂ × d₃)}
     (hρ : ρ.m.PosDef) :
     let trC : CPTPMap ((d₁ × d₂) × d₃) (d₁ × d₂) := CPTPMap.traceRight
@@ -3771,7 +3753,6 @@ def qubitCompleteDephasing : CPTPMap (Fin 2) (Fin 2) where
       Matrix.one_apply, Fin.sum_univ_two]
     fin_cases i <;> fin_cases j <;> simp)
 
-/-- An example with exact recovery. -/
 theorem petz_exact_recovery_unitary_witness :
     let T := CPTPMap.ofUnitary Qubit.H
     let ρ := qubitDiagThreeQuarter
@@ -3847,7 +3828,6 @@ theorem qubitCoherentPosDef_entries :
     norm_num
     linear_combination (2⁻¹ : ℂ) * hsqrt2'
 
-/-- An example without exact recovery: full dephasing of a qubit loses relative entropy, and the Petz map returns `σ`, not `ρ`. -/
 theorem petz_dephasing_strict_dpi_negative_control :
     let T := qubitCompleteDephasing
     let ρ := qubitCoherentPosDef

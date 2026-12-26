@@ -2,9 +2,9 @@ import Mathlib.Logic.Function.Basic
 import Mathlib.Data.Bool.Basic
 import Mathlib.Tactic
 import Mathlib.Analysis.InnerProductSpace.Basic
-import Mathlib.Util.AssertNoSorry
+import PhysProof.Util.AssertPureKernel
 
-/-! Reversible Computation — Fredkin gate universality and Bennett's reversible computation theorem — the thermodynamic complement to Landauer's principle. -/
+/-! Reversible Gates — Fredkin and Toffoli gates are bijective and self-inverse, and Fredkin keeps the number of ones; universality is not proved, and compute-copy-uncompute is in BennettReversibility. -/
 
 namespace PhysProof
 
@@ -52,22 +52,16 @@ structure ReversibleMachine (State : Type*) where
   step : State → State
   step_bijective : Function.Bijective step
 
-theorem bennett_reversibility :
-    ∀ (f : ℕ → ℕ),
-    ∃ (State : Type) (init final : ℕ → State)
-      (steps : ℕ → List (State → State)),
-    (∀ n, ∀ s ∈ steps n, Function.Bijective s) ∧
-    (∀ x, (steps x).foldl (fun s g => g s) (init x) = final (f x)) := by
-  intro f
-  exact ⟨ℕ, f, id, fun _ => [], fun _ => List.forall_mem_nil _, fun _ => rfl⟩
-
 theorem unitary_is_reversible {H : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     (U : H ≃ₗᵢ[ℂ] H) : Function.Bijective U := by
   exact U.bijective
 
-end PhysProof
+assert_pure_kernel fredkinGate_bijective
+assert_pure_kernel fredkinGate_involutive
+assert_pure_kernel fredkinGate_conservative
+assert_pure_kernel toffoliGate_bijective
+assert_pure_kernel toffoliGate_involutive
+assert_pure_kernel unitary_is_reversible
 
-namespace PhysProof
-assert_no_sorry bennett_reversibility
 end PhysProof

@@ -5,7 +5,7 @@ import PhysProof.Physics.Quantum.PageWoottersTwoTimeInstrument
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! The Wheeler-DeWitt Equation: Quantum Cosmology — The Wheeler-DeWitt (WDW) equation is the quantum analog of the Hamiltonian constraint in general relativity. -/
+/-! The Wheeler-DeWitt Equation — Finite-dimensional Page-Wootters mechanism: a stationary state of a clock and a system without interaction gives Schrödinger evolution conditioned on the clock; other statements are placeholders. -/
 
 namespace PhysProof.WheelerDeWitt
 
@@ -103,10 +103,6 @@ theorem totalConstraintHamiltonian_mulVec_eq_zero_iff {C S : Type*} [Fintype C] 
     rw [totalConstraintHamiltonian_mulVec_apply, h]
     rfl
 
-/-- The Page-Wootters mechanism in finite dimension. If `H_C ⊗ 1 + 1 ⊗ H_S` annihilates the joint state, then
-the state of the system, given the clock's reading, follows Schrödinger's equation for `H_S`. The second part
-computes the two-time probabilities of the experiment by Moreva and others. This proposition replaced an empty
-stand-in. -/
 def PageWoottersMechanismHolds : Prop :=
   (∀ {C S : Type} [Fintype C] [Fintype S] [DecidableEq C] [DecidableEq S]
     (HC : Matrix C C ℂ) (HS : Matrix S S ℂ) (Ψ : Matrix C S ℂ),

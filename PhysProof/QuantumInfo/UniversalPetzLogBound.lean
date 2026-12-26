@@ -1,22 +1,7 @@
 import PhysProof.QuantumInfo.UniversalPetzRecovery
 import Mathlib.Analysis.Fourier.AddCircle
 
-/-!
-# The recovery bound with the average of the logarithm
-
-For a channel `T` and full-rank states, the loss of relative entropy bounds the average over `beta0` of
-`-2 log` of the root fidelities that the rotated Petz channels reach.
-
-* `jrsww_log_average_recovery_bound`: the bound of Junge, Renner, Sutter, Wilde and Winter
-  (arXiv 1509.07127, Theorem 2.1).
-* `integral_beta0_log_fidelity_le_log_universal`: this average is at least as strong as the bound for the
-  averaged channel in `UniversalPetzRecovery`.
-* `ssa_local_log_average_recovery_bound`: the same for three systems and conditional mutual information.
-
-Scope: finite dimension, and `ρ`, `σ`, `T ρ`, `T σ` all positive definite.
-
-The step beyond `UniversalPetzRecovery` is Hirschman's form of the three lines theorem, `strip_log_bound`.
--/
+/-! Recovery Bound with the Averaged Logarithm — The lost relative entropy bounds the average of -2 log F over the rotated Petz maps (Junge et al. 2018, Theorem 2.1). Finite dimension, full rank. -/
 
 set_option linter.style.longLine false
 set_option linter.unusedFintypeInType false
@@ -35,7 +20,6 @@ open PhysProof.QuantumInfo.PetzRecovery
 
 section StripLogBound
 
-/-- A bounded continuous function is integrable against the strip kernel. -/
 private lemma integrable_betaTheta_mul {θ : ℝ} (h0 : 0 < θ) (h1 : θ < 1) {u : ℝ → ℝ}
     (hu : Continuous u) {C : ℝ} (hC : ∀ y, |u y| ≤ C) :
     Integrable fun y : ℝ => betaTheta θ y * u y := by
@@ -55,8 +39,6 @@ private lemma tendsto_integral_betaTheta_mul {θ : ℝ} (h0 : 0 < θ) (h1 : θ <
   rw [norm_mul, Real.norm_of_nonneg (betaTheta_pos h0 h1 y).le, Real.norm_eq_abs]
   exact mul_le_mul_of_nonneg_left (hC N y) (betaTheta_pos h0 h1 y).le
 
-/-- `u` is the real part on `Re z = 1` of an entire function whose real part is bounded on the strip,
-vanishes on `Re z = 0`, and has at `θ` the value of the Poisson integral of `u`. -/
 private def IsStripRealPart (θ : ℝ) (u : ℝ → ℝ) : Prop :=
   ∃ G : ℂ → ℂ, Differentiable ℂ G ∧
     (∃ C : ℝ, ∀ z : ℂ, 0 ≤ z.re → z.re ≤ 1 → |(G z).re| ≤ C) ∧
@@ -101,7 +83,6 @@ private lemma isStripRealPart_const {θ : ℝ} (h0 : 0 < θ) (h1 : θ < 1) (a : 
     exact mul_le_of_le_one_right (abs_nonneg a) hz1
   · rw [Complex.re_ofReal_mul, Complex.ofReal_re, integral_mul_const, integral_betaTheta h0 h1, mul_comm]
 
-/-- The wave `Re (c e^{iky})` is the edge value of `(c e^{kz} - c̄ e^{-kz}) / (2 sinh k)`. -/
 private lemma isStripRealPart_wave {θ : ℝ} (h0 : 0 < θ) (h1 : θ < 1) (c : ℂ) {k : ℝ} (hk : k ≠ 0) :
     IsStripRealPart θ fun y => (c * Complex.exp (Complex.I * (k * y : ℝ))).re := by
   have hs : Real.sinh k ≠ 0 := Real.sinh_ne_zero.mpr hk
@@ -163,8 +144,6 @@ private lemma isStripRealPart_wave {θ : ℝ} (h0 : 0 < θ) (h1 : θ < 1) (c : �
   simp only [Complex.reCLM_apply, Complex.re_ofReal_mul, hG0, hG1, mul_zero, integral_zero] at hra hrb
   rw [hpois, Complex.add_re, ← hra, ← hrb, zero_add]
 
-/-- Every bounded continuous function is a pointwise limit of uniformly bounded edge values of the
-explicit entire functions above. -/
 private lemma exists_isStripRealPart_approx {θ : ℝ} (h0 : 0 < θ) (h1 : θ < 1) {u : ℝ → ℝ}
     (hu : Continuous u) {C : ℝ} (hC : ∀ y, |u y| ≤ C) :
     ∃ v : ℕ → ℝ → ℝ, (∀ N, IsStripRealPart θ (v N)) ∧ (∀ N y, |v N y| ≤ C + 1) ∧
@@ -246,7 +225,6 @@ private lemma exists_isStripRealPart_approx {θ : ℝ} (h0 : 0 < θ) (h1 : θ < 
       squeeze_zero_norm (fun N => by simpa using hvu N y) hsmall
     simpa using hdiff.add hlim
 
-/-- Multiplying `h` by `exp (-G)` and using the Poisson formula. -/
 private lemma strip_bound_of_isStripRealPart {θ : ℝ} (h0 : 0 < θ) (h1 : θ < 1)
     {h : ℂ → ℂ} (h_diff : Differentiable ℂ h)
     (h_bdd : BddAbove ((norm ∘ h) '' Complex.HadamardThreeLines.verticalClosedStrip 0 1))
@@ -292,9 +270,6 @@ private lemma strip_bound_of_isStripRealPart {θ : ℝ} (h0 : 0 < θ) (h1 : θ <
     rw [norm_mul, Complex.norm_real, hfn, hG1, Real.norm_of_nonneg hp]
     exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (hb y) (Real.exp_pos _).le) hp
 
-/-- Three lines theorem with the logarithm averaged over the edge `Re z = 1` (Hirschman), for an entire
-function that is bounded on the strip, at most `A` on `Re z = 0`, and at most `g` on `Re z = 1`, where `g`
-is continuous with values in `[c, 1]` for some `c > 0`. -/
 private lemma strip_log_bound {θ : ℝ} (h0 : 0 < θ) (h1 : θ < 1)
     {h : ℂ → ℂ} (h_diff : Differentiable ℂ h)
     (h_bdd : BddAbove ((norm ∘ h) '' Complex.HadamardThreeLines.verticalClosedStrip 0 1))
@@ -366,7 +341,6 @@ section LogAverage
 
 variable {m n : Type u} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
 
-/-- For a full-rank `ρ` the root fidelity with every state is at least one positive constant. -/
 private lemma exists_uhlmannRootFidelity_lower {d : Type*} [Fintype d] [DecidableEq d]
     {ρ : MState d} (hρ : ρ.m.PosDef) :
     ∃ c : ℝ, 0 < c ∧ ∀ σ : MState d, c ≤ uhlmannRootFidelity ρ σ := by
@@ -427,8 +401,6 @@ private lemma exists_uhlmannRootFidelity_lower {d : Type*} [Fintype d] [Decidabl
     rw [inv_le_iff_one_le_mul₀ hP_pos, mul_comm]; exact key σ
   nlinarith
 
-/-- The kernel `betaTheta θ / θ` tends to `beta0` as `θ → 0`, also under the integral against a bounded
-continuous function. -/
 private lemma tendsto_integral_betaTheta_div {g : ℝ → ℝ} (hg : Continuous g) {C : ℝ} (hC : ∀ y, |g y| ≤ C) :
     Tendsto (fun θ : ℝ => ∫ y : ℝ, (betaTheta θ y / θ) * g y) (𝓝[>] 0) (𝓝 (∫ y : ℝ, beta0 y * g y)) := by
   refine tendsto_integral_filter_of_dominated_convergence (fun y => 2 * beta0 y * C) ?_ ?_
@@ -484,8 +456,6 @@ private lemma integrable_beta0_mul {g : ℝ → ℝ} (hg : Continuous g) {C : �
   rw [norm_mul, Real.norm_of_nonneg (beta0_nonneg y), Real.norm_eq_abs]
   exact mul_le_mul_of_nonneg_left (hC y) (beta0_nonneg y)
 
-/-- The logarithm of the root fidelity of the rotated Petz channels is continuous and bounded in the
-rotation time. -/
 private lemma log_rotatedPetz_fidelity_regular (T : CPTPMap m n) {ρ σ : MState m}
     (hρ : ρ.m.PosDef) (hσ : σ.m.PosDef) (hTσ : (T σ).m.PosDef) :
     Continuous (fun t : ℝ => Real.log (uhlmannRootFidelity ρ (rotatedPetzCPTP T hσ hTσ t (T ρ)))) ∧
@@ -496,11 +466,6 @@ private lemma log_rotatedPetz_fidelity_regular (T : CPTPMap m n) {ρ σ : MState
   rw [abs_of_nonpos (Real.log_nonpos (uhlmannRootFidelity_nonneg _ _) (uhlmannRootFidelity_le_one _ _))]
   exact neg_le_neg (Real.log_le_log hc (hcF _))
 
-/-- Junge, Renner, Sutter, Wilde and Winter (arXiv 1509.07127, Theorem 2.1) in finite dimension, for `ρ` and
-`σ` with `ρ`, `σ`, `T ρ` and `T σ` positive definite. The rotated Petz channel at time `t` recovers `ρ` from
-`T ρ` with root fidelity `F t`. The average of `-2 log (F t)` over the density `beta0` is at most the loss of
-relative entropy `D(ρ‖σ) - D(T ρ‖T σ)`. The first part says that the averaged function is integrable, so
-the integral is a true average. -/
 theorem jrsww_log_average_recovery_bound (T : CPTPMap m n) {ρ σ : MState m}
     (hρ : ρ.m.PosDef) (hσ : σ.m.PosDef) (hTρ : (T ρ).m.PosDef) (hTσ : (T σ).m.PosDef) :
     Integrable (fun t : ℝ => beta0 t * Real.log (uhlmannRootFidelity ρ (rotatedPetzCPTP T hσ hTσ t (T ρ)))) ∧
@@ -549,9 +514,6 @@ theorem jrsww_log_average_recovery_bound (T : CPTPMap m n) {ρ σ : MState m}
   rw [hneg] at hle'
   linarith
 
-/-- The averaged logarithm of the root fidelities is at most the logarithm of the root fidelity of the
-averaged channel. So `jrsww_log_average_recovery_bound` implies the bound `-2 log F ≤ D(ρ‖σ) - D(T ρ‖T σ)` of
-`jrsww_universal_petz_recovery_bound`. -/
 theorem integral_beta0_log_fidelity_le_log_universal (T : CPTPMap m n) {ρ σ : MState m}
     (hρ : ρ.m.PosDef) (hσ : σ.m.PosDef) (hTσ : (T σ).m.PosDef) :
     ∫ t : ℝ, beta0 t * Real.log (uhlmannRootFidelity ρ (rotatedPetzCPTP T hσ hTσ t (T ρ))) ≤
@@ -589,9 +551,6 @@ section ThreeSystems
 variable {d₁ d₂ d₃ : Type u}
   [Fintype d₁] [DecidableEq d₁] [Fintype d₂] [DecidableEq d₂] [Fintype d₃] [DecidableEq d₃]
 
-/-- For a full-rank state of three systems, the rotated Petz channels on the middle system alone rebuild the
-lost third system with root fidelities whose averaged `-2 log` is at most the conditional mutual
-information `I(A:C|B)`. -/
 theorem ssa_local_log_average_recovery_bound [Nonempty d₁] {ρ : MState (d₁ × d₂ × d₃)}
     (hρ : ρ.m.PosDef) :
     Integrable (fun t : ℝ => beta0 t * Real.log (uhlmannRootFidelity ρ.assoc'

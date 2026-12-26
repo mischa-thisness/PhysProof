@@ -3,22 +3,7 @@ import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
-/-!
-# One recovery channel for every input state
-
-For a channel `T` and a full-rank reference state `σ`, the universal recovery channel is the average of
-the rotated Petz channels over the density `beta0`. It depends on `T` and `σ`, not on the input state.
-
-* `jrsww_universal_petz_recovery_bound`: the relative entropy that `T` loses bounds how well this one
-  channel recovers `ρ`.
-* `ssa_exact_recovery_local_iff` and `fawzi_renner_universal_local_recovery_bound`: the same for a state
-  of three systems, where the recovery acts on the middle system only.
-* `universalPetz_reference_recovery_bound`: the same with a reference system that the channel leaves alone.
-
-Scope: finite dimension, and `ρ`, `σ`, `T ρ`, `T σ` all positive definite. The bound is for the fidelity of
-the averaged channel. Junge, Renner, Sutter, Wilde and Winter prove a stronger one, with the average of
-the logarithm of the fidelities; that form is proved in `UniversalPetzLogBound`.
--/
+/-! Universal Petz Recovery — One average of the rotated Petz maps recovers every input state within the lost relative entropy, also with a reference system and locally on three systems. Finite dimension, full rank. -/
 
 set_option linter.style.longLine false
 set_option linter.unusedFintypeInType false
@@ -111,7 +96,6 @@ theorem integral_comp_neg_ewr {f : ℝ → ℝ} (hf : Integrable f) :
   rw [heq] at h1
   exact tendsto_nhds_unique h1 h2
 
-/-- The probability density `(π/2) / (cosh (π t) + 1)` on the real line. -/
 def beta0 (t : ℝ) : ℝ :=
   (Real.pi / 2) / (Real.cosh (Real.pi * t) + 1)
 
@@ -481,14 +465,12 @@ private lemma universalPetzMap_isTracePreserving (T : CPTPMap m n) {σ : MState 
   simp_rw [htr]
   rw [integral_mul_const, integral_ofReal_ewr beta0_integrable, integral_beta0, Complex.ofReal_one, one_mul]
 
-/-- The average of the rotated Petz channels over `beta0`. It depends on `T` and `σ` only. -/
 def universalPetzCPTP (T : CPTPMap m n) {σ : MState m}
     (hσ : σ.m.PosDef) (hTσ : (T σ).m.PosDef) : CPTPMap n m where
   map := universalPetzMap T hσ hTσ
   cp := universalPetzMap_isCompletelyPositive T hσ hTσ
   TP := universalPetzMap_isTracePreserving T hσ hTσ
 
-/-- The universal recovery channel recovers the reference state `σ` exactly. -/
 theorem universalPetzCPTP_recover_reference (T : CPTPMap m n) {σ : MState m}
     (hσ : σ.m.PosDef) (hTσ : (T σ).m.PosDef) :
     universalPetzCPTP T hσ hTσ (T σ) = σ := by
@@ -1481,9 +1463,6 @@ private lemma holomorphic_strip_poisson_interp {θ : ℝ} (h0 : 0 < θ) (h1 : θ
     ring
   exact hdiv.trans_eq hrpow
 
-/-- For full-rank `ρ` and `σ` with full-rank images, one channel, chosen without knowing `ρ`, recovers `ρ` from
-`T ρ` with root fidelity `F` such that `-2 log F ≤ D(ρ‖σ) - D(T ρ‖T σ)`. This is the bound for the averaged
-channel; `jrsww_log_average_recovery_bound` is the stronger one. -/
 theorem jrsww_universal_petz_recovery_bound (T : CPTPMap m n) {ρ σ : MState m}
     (hρ : ρ.m.PosDef) (hσ : σ.m.PosDef)
     (hTρ : (T ρ).m.PosDef) (hTσ : (T σ).m.PosDef) :
@@ -2156,8 +2135,6 @@ theorem universalPetzCPTP_ssa_eq_liftLocal [Nonempty d₁] {ρ : MState (d₁ ×
   congr 1
   exact hbasis _ _
 
-/-- For a full-rank state of three systems, the conditional mutual information is zero exactly when the Petz
-channel, acting on the middle system alone, rebuilds the state after the third system is lost. -/
 theorem ssa_exact_recovery_local_iff [Nonempty d₁] {ρ : MState (d₁ × d₂ × d₃)} (hρ : ρ.m.PosDef) :
     qcmi ρ = 0 ↔ liftLocalChannel d₁ (ssaLocalRotatedPetzCPTP hρ 0) ρ.assoc'.traceRight = ρ.assoc' := by
   have h1 := ssa_exact_recovery_iff hρ
@@ -2168,9 +2145,6 @@ theorem ssa_exact_recovery_local_iff [Nonempty d₁] {ρ : MState (d₁ × d₂ 
   rw [h2, htr] at h1
   exact h1
 
-/-- For a full-rank state of three systems, a channel on the middle system alone rebuilds the lost third system
-with root fidelity `F` such that `-2 log F ≤ I(A:C|B)`. Small conditional mutual information means good
-recovery. -/
 theorem fawzi_renner_universal_local_recovery_bound [Nonempty d₁] {ρ : MState (d₁ × d₂ × d₃)}
     (hρ : ρ.m.PosDef) :
     let R_loc : CPTPMap d₂ (d₂ × d₃) := ssaLocalUniversalPetzCPTP hρ
@@ -2230,7 +2204,6 @@ private lemma tripartiteMarkovState_traceRight :
     simp [qubitDiagThreeQuarter, MState.uniform, MState.coe_ofClassical,
       HermitianMat.diagonal_mat, ProbDistribution.uniform_def] <;> norm_num
 
-/-- A full-rank state of three qubits with zero conditional mutual information, recovered exactly. -/
 theorem ssa_tripartite_markov_witness :
     ∃ (ρ : MState (Fin 2 × Fin 2 × Fin 2)) (hρ : ρ.m.PosDef),
       qcmi ρ = 0 ∧
@@ -2351,7 +2324,6 @@ private lemma tripartiteNonMarkovState_no_local_recovery
   have hre := congrArg Complex.re h100
   norm_num at hre
 
-/-- A full-rank state of three qubits that no channel on the middle qubit recovers exactly. -/
 theorem ssa_tripartite_nonmarkov_negative_control :
     ∃ (ρ : MState (Fin 2 × Fin 2 × Fin 2)) (hρ : ρ.m.PosDef),
       0 < qcmi ρ ∧
@@ -2492,7 +2464,6 @@ theorem rotatedPetzCPTP_id_prod_eq_id_prod [Nonempty dR] (N : CPTPMap dIn dOut)
     Finset.sum_congr rfl fun b₁ _ => Finset.sum_congr rfl fun b₂ _ => ?_
   exact congrArg (Y (a₁, b₁) (a₂, b₂) • ·) (hbasis _ _)
 
-/-- The universal recovery channel of `id ⊗ N` is `id ⊗` the universal recovery channel of `N`. -/
 theorem universalPetzCPTP_id_prod_eq_id_prod [Nonempty dR] (N : CPTPMap dIn dOut)
     {σ : MState dIn} (hσ : σ.m.PosDef) (hNσ : (N σ).m.PosDef) :
     let N_R : CPTPMap (dR × dIn) (dR × dOut) := (CPTPMap.id (dIn := dR)).prod N
@@ -2537,8 +2508,6 @@ theorem universalPetzCPTP_id_prod_eq_id_prod [Nonempty dR] (N : CPTPMap dIn dOut
   rw [MatrixMap.kron_map_of_kron_state, MatrixMap.id_apply, Matrix.kronecker_apply]
   rfl
 
-/-- Recovery with a reference system `dR` that the channel `N` leaves alone: the universal recovery channel
-of `N` alone, applied next to the identity on `dR`, satisfies the bound for every full-rank joint state. -/
 theorem universalPetz_reference_recovery_bound [Nonempty dR] (N : CPTPMap dIn dOut)
     {ρ_RB : MState (dR × dIn)} {σ_B : MState dIn}
     (hρ_RB : ρ_RB.m.PosDef) (hσ_B : σ_B.m.PosDef)

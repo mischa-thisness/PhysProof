@@ -3,16 +3,7 @@ import PhysProof.Util.AssertPureKernel
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.Util.AssertNoSorry
 
-/-!
-# Which pure states of a qudit have a nonnegative Wigner function
-
-Gross (2006): for one qudit of odd prime dimension `p`, the discrete Wigner function of a pure state is nowhere
-negative exactly when the state is a stabilizer state. `gross_discrete_hudson_odd_prime_iff` proves both
-directions for every odd prime, and `odd_prime_hudson_recovers_qutrit` checks that `p = 3` gives the 12 known states.
-
-Scope: one qudit, pure states, odd prime dimension. Several qudits, composite dimensions and mixed states are not
-covered.
--/
+/-! Discrete Hudson Theorem — A pure state of one qudit of odd prime dimension has a nonnegative Wigner function exactly when it has the explicit form of a stabilizer state (Gross 2006). -/
 
 set_option linter.style.longLine false
 
@@ -330,8 +321,6 @@ theorem grossWignerP_pure_inv_dft (p : ℕ) [hp : Fact p.Prime] (hp2 : p ≠ 2)
   rw [hlhs] at hsum
   exact (mul_left_cancel₀ hpne hsum).symm
 
-/-- A stabilizer state of one qudit written out: a basis vector up to a phase, or a quadratic phase
-`c * χ (α x² + β x)` with entries of equal size. -/
 def IsOddPrimeStabilizerState (p : ℕ) (ψ : ZMod p → ℂ) : Prop :=
   (∃ q₀ : ZMod p, ∃ c : ℂ, ‖c‖ = 1 ∧ ∀ x : ZMod p, ψ x = if x = q₀ then c else 0) ∨
   (∃ α β : ZMod p, ∃ c : ℂ, ‖c‖ ^ 2 = (p : ℝ)⁻¹ ∧
@@ -810,8 +799,6 @@ theorem gross_discrete_hudson_odd_prime_backward (p : ℕ) [hp : Fact p.Prime] (
     · simp only [hline, ↓reduceIte, Complex.zero_re] at hre
       nlinarith
 
-/-- Discrete Hudson theorem: for every odd prime `p`, a unit vector of dimension `p` has a nonnegative Wigner
-function exactly when it is a stabilizer state. -/
 theorem gross_discrete_hudson_odd_prime_iff (p : ℕ) [Fact p.Prime] (hp2 : p ≠ 2)
     (ψ : ZMod p → ℂ) (hnorm : star ψ ⬝ᵥ ψ = 1) :
     (∀ u : PhaseP p, 0 ≤ grossWignerP p (Matrix.vecMulVec ψ (star ψ)) u) ↔
@@ -912,7 +899,6 @@ private theorem pure_density_eq_vecMulVec_gen {ι : Type*} [Fintype ι]
     exact Complex.normSq_eq_zero.mp hij
   exact ⟨ψ, hψ_norm, sub_eq_zero.mp hQ_zero⟩
 
-/-- The same for a rank-one density matrix. -/
 theorem gross_discrete_hudson_odd_prime_pure_density_iff (p : ℕ) [hp : Fact p.Prime] (hp2 : p ≠ 2)
     (ρ : MatP p) (hH : ρ.IsHermitian) (hId : ρ * ρ = ρ) (hTr : Matrix.trace ρ = 1) :
     (∀ u : PhaseP p, 0 ≤ grossWignerP p ρ u) ↔
@@ -954,7 +940,6 @@ theorem grossWignerP_three_eq (ρ : MatP 3) (u : PhaseP 3) :
   push_cast
   rfl
 
-/-- For `p = 3` the formula gives exactly the 12 stabilizer states of the qutrit. -/
 theorem odd_prime_hudson_recovers_qutrit (ψ : Fin 3 → ℂ) (hnorm : star ψ ⬝ᵥ ψ = 1) :
     IsOddPrimeStabilizerState 3 ψ ↔
       ∃ i : Fin 12, Matrix.vecMulVec ψ (star ψ) = StabilizerPolytope.rhoQutritStab i := by

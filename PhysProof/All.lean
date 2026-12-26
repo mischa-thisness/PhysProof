@@ -195,7 +195,10 @@ import PhysProof.Analysis.ModularTheory.CanonicalPolar
 import PhysProof.Analysis.ModularTheory.CanonicalTomita
 import PhysProof.Analysis.ModularTheory.Commutant
 import PhysProof.Analysis.ModularTheory.CrossedProductEntropyBridge
+import PhysProof.Analysis.ModularTheory.CrossedProductSpectralProjection
 import PhysProof.Analysis.ModularTheory.ErgodicAverages
+import PhysProof.Analysis.ModularTheory.FiniteGNSBridge
+import PhysProof.Analysis.ModularTheory.FiniteModularCrossedProduct
 import PhysProof.Analysis.ModularTheory.FiniteMoments
 import PhysProof.Analysis.ModularTheory.FourierKernels
 import PhysProof.Analysis.ModularTheory.FourierLocalization
@@ -206,11 +209,13 @@ import PhysProof.Analysis.ModularTheory.KernelContinuity
 import PhysProof.Analysis.ModularTheory.Mean
 import PhysProof.Analysis.ModularTheory.Model
 import PhysProof.Analysis.ModularTheory.ModularCovariance
+import PhysProof.Analysis.ModularTheory.ModularCrossedProduct
 import PhysProof.Analysis.ModularTheory.PolarCutoff
 import PhysProof.Analysis.ModularTheory.PositiveKernels
 import PhysProof.Analysis.ModularTheory.RealGraph
 import PhysProof.Analysis.ModularTheory.Recovery
 import PhysProof.Analysis.ModularTheory.SpectralCalculus
+import PhysProof.Analysis.ModularTheory.StandardModularCrossedProduct
 import PhysProof.Analysis.ModularTheory.StoneBridge
 import PhysProof.Analysis.ModularTheory.StrongIntegrals
 import PhysProof.Analysis.ModularTheory.StrongLimits
@@ -340,6 +345,7 @@ import PhysProof.Foundations.Awareness.Sun
 import PhysProof.Foundations.Awareness.Thermo
 import PhysProof.Foundations.Awareness.ThermoBekensteinSI
 import PhysProof.Foundations.Awareness.ThermoQuantumLandauer
+import PhysProof.Foundations.BennettReversibility
 import PhysProof.Foundations.CellularAutomata
 import PhysProof.Foundations.Cognition.A2Constraint
 import PhysProof.Foundations.Cognition.AppraisalSurprisal
@@ -604,6 +610,7 @@ import PhysProof.Foundations.QuantumDarwinism.DiagonalEntropy
 import PhysProof.Foundations.QuantumDarwinism.Einselection
 import PhysProof.Foundations.QuantumDarwinism.EmergenceChain
 import PhysProof.Foundations.QuantumDarwinism.Envariance
+import PhysProof.Foundations.QuantumDarwinism.EnvironmentRecordDecoherence
 import PhysProof.Foundations.QuantumDarwinism.FiniteQuantumHolevoSaturation
 import PhysProof.Foundations.QuantumDarwinism.FiniteQuantumPGMDecoding
 import PhysProof.Foundations.QuantumDarwinism.FiniteQuantumPOVMDecoding
