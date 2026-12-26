@@ -112,15 +112,8 @@ theorem volumeZero_lowValence {gamma_lP2 : ℝ} {edges : List SpinLabel}
   unfold volumeEigenvalue
   rw [if_neg (not_le.mpr hval)]
 
-opaque VolumeOperatorSelfAdjointHolds : Prop
-axiom VolumeOperatorSelfAdjointHolds.placeholder : VolumeOperatorSelfAdjointHolds
-
-theorem volumeOperator_selfAdjoint : VolumeOperatorSelfAdjointHolds :=
-  VolumeOperatorSelfAdjointHolds.placeholder
-
 end PhysProof.Pregeometry
 
 namespace PhysProof.Pregeometry
 assert_no_sorry areaSpectrum_discrete
-assert_no_sorry volumeOperator_selfAdjoint
 end PhysProof.Pregeometry
