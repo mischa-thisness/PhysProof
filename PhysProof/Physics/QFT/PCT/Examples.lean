@@ -32,7 +32,8 @@ theorem scalarVector_spin_nontrivial :
   have h1 := congrFun (congrFun h (some 1)) (some 1)
   have h2 : blockEntry (lorentzC (zRotation Real.pi)) (some 1) (some 1) = 1 :=
     h1.trans (Matrix.one_apply_eq _)
-  simp [blockEntry, lorentzC, ← map_inv, rotation_matrix] at h2
+  simp only [blockEntry, lorentzC, rotation_matrix] at h2
+  norm_num at h2
 
 theorem scalarVector_continuation :
     WightmanForwardTubeProperty (scalarVectorTheory m hm) :=
