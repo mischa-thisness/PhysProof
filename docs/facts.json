@@ -1,9 +1,9 @@
 {
   "note": "Written by physproof-live/scripts/docs_gate.py. Do not edit.",
-  "measured_on_top_of": "be292ca09ad232935df999005ac1b0acdf3166da",
+  "measured_on_top_of": "d95b25e6ac447e9b9d49367c0c2b4a7165960463",
   "facts": {
     "project_lean_files": {
-      "value": "1875",
+      "value": "1885",
       "command": "git ls-files '*.lean' | grep -vc '^vendor/'"
     },
     "vendored_lean_files": {
@@ -11,7 +11,7 @@
       "command": "git ls-files 'vendor/*.lean' | wc -l"
     },
     "lean_files": {
-      "value": "10970",
+      "value": "10980",
       "command": "git ls-files '*.lean' | wc -l"
     },
     "headlines_whole": {
@@ -43,11 +43,11 @@
       "command": "grep -cE '^ +status: (whole|clauses|special_case|conditional_on|toy_model|refutes)$' formalization.yaml"
     },
     "citation_lock_entries": {
-      "value": "608",
+      "value": "612",
       "command": "python3 -c \"import json; print(len(json.load(open('citation_lock.json', encoding='utf-8'))['entries']))\""
     },
     "bibliography_entries": {
-      "value": "418",
+      "value": "422",
       "command": "grep -c '^@' references.bib"
     },
     "custom_linters": {
