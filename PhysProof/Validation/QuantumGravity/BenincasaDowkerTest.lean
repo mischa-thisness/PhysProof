@@ -175,7 +175,7 @@ noncomputable def bd2dCountedAction (n n₁ n₂ n₃ : ℝ) : ℝ :=
 
 theorem bd2dCountedAction_eq (n n₁ n₂ n₃ : ℝ) :
     bd2dCountedAction n n₁ n₂ n₃ = n - 2 * n₁ + 4 * n₂ - 2 * n₃ := by
-  simp only [bd2dCountedAction, bdElementCoefficient, bdCoefficient, bdCoefficient2d, if_true]
+  simp only [bd2dCountedAction, bdElementCoefficient, bdCoefficient, bdCoefficient2d, ↓reduceIte]
   push_cast
   ring
 
@@ -256,7 +256,7 @@ noncomputable def bd2dEmptyIntervalAction (nPairs : ℝ) : ℝ :=
 
 theorem bd2dEmptyIntervalAction_eq (nPairs : ℝ) :
     bd2dEmptyIntervalAction nPairs = -2 * nPairs := by
-  simp only [bd2dEmptyIntervalAction, bdCoefficient, bdCoefficient2d, if_true]
+  simp only [bd2dEmptyIntervalAction, bdCoefficient, bdCoefficient2d, ↓reduceIte]
   push_cast
   ring
 
@@ -297,7 +297,7 @@ theorem bd_2d_polynomial_generating_identity_matches_derived :
       bdCoefficient 2 0 + bdCoefficient 2 1 * x + bdCoefficient 2 2 * x ^ 2 =
         -2 * (1 - x) ^ 2 := by
     intro x
-    simp only [bdCoefficient, bdCoefficient2d, if_true]
+    simp only [bdCoefficient, bdCoefficient2d, ↓reduceIte]
     push_cast
     ring
   refine ⟨hpoly, ?_, ?_, bd2DCoeffC2Test_consistent⟩
@@ -333,7 +333,7 @@ theorem bd_2d_w20_general_chain_scaling_and_alternating_envelope_matches_derived
     rw [bd2dCountedAction_eq]
     ring
   · intro y
-    simp only [bdCoefficient, bdCoefficient2d, if_true]
+    simp only [bdCoefficient, bdCoefficient2d, ↓reduceIte]
     push_cast
     ring
   · intro c₀ hc₀ c₁ hc₁ c₂ hc₂
@@ -374,7 +374,7 @@ theorem bd_2d_w24_cubic_layer_moment_and_linear_combination_law_matches_derived 
   refine ⟨?_, ?_, ?_, ?_,
     bd2DCoeffC1Test_consistent, bd2DCoeffC2Test_consistent, bd2DChainActionTest_consistent⟩
   · intro a b
-    simp only [bdCoefficient, bdCoefficient2d, if_true]
+    simp only [bdCoefficient, bdCoefficient2d, ↓reduceIte]
     push_cast
     ring
   · norm_num [bdCoefficient, bdCoefficient2d, bd_2d_coeff_c2]
