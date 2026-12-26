@@ -2,7 +2,7 @@ import PhysProof.Physics.QFT.Axioms.HermitianCyclicFields
 import PhysProof.Physics.QFT.Axioms.SchwingerHierarchy
 import PhysProof.Physics.QFT.PCT.ReflectionOperator
 
-/-! PCT Theorem for Wightman Fields — Hermitian cyclic fields have correlations holomorphic in the forward tube, integer spin, and an antiunitary operator that reflects every field. -/
+/-! PCT Theorem for Wightman Fields — Hermitian Bose fields with a cyclic vacuum and entire boost matrices have integer spin, correlations holomorphic in the forward tube, and an antiunitary operator that reflects every field. -/
 
 noncomputable section
 open scoped SchwartzMap ComplexConjugate InnerProductSpace ContDiff

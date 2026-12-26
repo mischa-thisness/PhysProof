@@ -1,6 +1,6 @@
 module
 
-/-! Degenerate-Statement Register — Lists the eight project axioms whose statements as typed admit trivial witnesses pending restatement. -/
+/-! Degenerate-Statement Register — Lists the seven project axioms whose statements as typed admit trivial witnesses pending restatement. -/
 
 @[expose] public section
 
@@ -10,7 +10,6 @@ def degenerateStatementItems : List String :=
   [
     "compact_simple_classification",
     "typeCheck_sound",
-    "wightman_forward_tube_analyticity_axiom",
     "OSHamiltonian_axiom",
     "mathlib_debt_limit_cluster_decomposition",
     "mathlib_debt_limit_temperedness",
@@ -22,6 +21,6 @@ def degenerateStatementCount : Nat := degenerateStatementItems.length
 
 end PhysProof.Axioms
 
-example : PhysProof.Axioms.degenerateStatementCount = 8 := rfl
+example : PhysProof.Axioms.degenerateStatementCount = 7 := rfl
 
 end

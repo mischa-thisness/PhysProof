@@ -6,7 +6,7 @@ import PhysProof.Analysis.UnboundedOperator.AntiunitaryBorelConjugation
 import PhysProof.Analysis.UnboundedOperator.TranslationReversingConjugation
 import Mathlib.Util.AssertNoSorry
 
-/-! CPT Theorem — Commuting Hermitian Wightman fields with a cyclic vacuum have an antiunitary PCT operator, and their correlations are boundary values of functions holomorphic in the forward tube. -/
+/-! PCT Theorem — Hermitian Bose fields with a cyclic vacuum have an antiunitary reflection. Beyond Streater and Wightman, entire boost matrices are assumed; Fermi fields and the converse are not covered. -/
 
 namespace PhysProof
 

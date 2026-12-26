@@ -277,13 +277,10 @@ headline_scope PhysProof.cpt_theorem_unconditional
   (pillar := "qft-gauge-geometry")
   (source := "Jost (1957); Streater and Wightman, PCT, Spin and Statistics, and All That, Section \
     4-3: the CPT theorem for Wightman fields.")
-  (grade := conditional_on "= wightman_reconstruction_antiunitary_axiom; no Fermi fields")
-  (axioms := [
-    "PhysProof.wightman_forward_tube_analyticity_axiom",
-    "PhysProof.wightman_reconstruction_antiunitary_axiom"
-  ])
-  (not_verified := "The proof of the field law from Wightman functions. Stated only for \
-    fields that commute at spacelike separation, so Fermi fields are not covered.")
+  (grade := special_case "Bose fields only; boost matrices assumed entire")
+  (axioms := [])
+  (not_verified := "Fermi fields, so no half-integer spin. The converse, that a PCT operator \
+    implies weak local commutativity. Dimensions other than four.")
 
 headline_scope PhysProof.anomaly_cancels_su5
   (pillar := "qft-gauge-geometry")
@@ -1843,19 +1840,17 @@ headline_scope PhysProof.ThirdParty.DeepMind.Chaitin.not_thm_con
   (not_verified := "Arbitrary r.e. extensions of PA beyond the specific formalized combinatory arithmetic system T of arXiv:2606.12462.")
 
 /--
-error: headline_scope failed: the axiom footprint of 'PhysProof.cpt_theorem_unconditional' is
+error: headline_scope failed: the axiom footprint of 'PhysProof.mass_gap_universality_unconditional' is
 not the one written.
-  kernel closure (non-standard axioms): ["PhysProof.wightman_forward_tube_analyticity_axiom",
-    "PhysProof.wightman_reconstruction_antiunitary_axiom"]
+  kernel closure (non-standard axioms): ["PhysProof.constructive_yang_mills_existence_axiom"]
   written in the ledger line:           []
-  in the closure but not written:       ["PhysProof.wightman_forward_tube_analyticity_axiom",
-    "PhysProof.wightman_reconstruction_antiunitary_axiom"]
+  in the closure but not written:       ["PhysProof.constructive_yang_mills_existence_axiom"]
   written but not in the closure:       []
 Update the line, and re-read its grade: a changed footprint can change what the theorem is
 conditional on.
 -/
 #guard_msgs (whitespace := lax) in
-headline_scope PhysProof.cpt_theorem_unconditional
+headline_scope PhysProof.mass_gap_universality_unconditional
   (pillar := "qft-gauge-geometry") (source := "Control: a headline that rests on axioms, written as pure.")
   (grade := conditional_on "control") (axioms := [])
 
