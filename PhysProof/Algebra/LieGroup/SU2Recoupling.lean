@@ -1364,6 +1364,7 @@ theorem recouplingCoeff_pentagon (n₁ n₂ n₃ n₄ n₁₂ n₃₄ n₁₂₃
       simp [hne]
   exact htwo.symm.trans hthree
 
+open Classical in
 def recoupling6j (a b c d e f : SpinLabel) : ℝ :=
   if tetAdmissible a b c d e f then
     (-1 : ℝ) ^ ((a + b + d + e) / 2) * recouplingCoeff a b d e c f /

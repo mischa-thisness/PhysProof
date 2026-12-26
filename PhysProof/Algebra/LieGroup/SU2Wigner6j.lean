@@ -223,13 +223,10 @@ private lemma caseA_term_minus (m b c d e' f : SpinLabel)
     obtain ⟨c₀, rfl⟩ : ∃ c₀ : ℕ, c = c₀ + 1 := ⟨c - 1, by unfold SpinLabel at *; omega⟩
     have hcsub : c₀ + 1 - 1 = c₀ := by omega
     rw [hcsub] at htm ⊢
-    have h1a : triangleAdmissible b (c₀ + 1) (m + 2) :=
-      triangleAdmissible_rot htet.1
     have h1b : triangleAdmissible b (m + 1) c₀ :=
       triangleAdmissible_perm12 htm.1
-    have h2a : triangleAdmissible d (e' + 1) (c₀ + 1) := htet.2.2.2
     have h2b : triangleAdmissible d c₀ e' := triangleAdmissible_perm23 htm.2.2.2
-    rw [racah6j_half_plus_minus h1a h1b, racah6j_half_plus_minus h2a h2b]
+    rw [racah6j_half_plus_minus h1b, racah6j_half_plus_minus h2b]
     unfold racah6j
     simp only [htm, ite_true]
     have hpar_eq : ((1 + (m + 1) + b + d + (m + 2) + f + (c₀ + 1) + e' + (e' + 1) + c₀) / 2 +
@@ -651,10 +648,8 @@ private lemma racah6j_step_caseA (m b c d e' f : SpinLabel)
     dsimp only [p₂]; unfold quadHalf SpinLabel at *; omega
   have hp3 : 1 ≤ p₃ := by dsimp only [p₃]; unfold quadHalf SpinLabel; omega
   rw [← racahSumParams_caseA s₁ s₂ s₃ s₄ p₁ p₂ p₃ hs1 hs2 hs4 hp1 hp2 hp3 hbal]
-  have hf1 : triangleAdmissible f (e' + 1) (m + 2) :=
-    triangleAdmissible_rot (triangleAdmissible_perm23 htet.2.1)
   have hf2 : triangleAdmissible f (m + 1) e' := triangleAdmissible_perm12 h2
-  rw [racah6j_half_plus_minus hf1 hf2]
+  rw [racah6j_half_plus_minus hf2]
   unfold racah6j
   simp only [htet, ite_true]
   unfold racahSum
@@ -761,11 +756,10 @@ private lemma caseB_term_minus (m b c d e : SpinLabel)
     obtain ⟨c₀, rfl⟩ : ∃ c₀ : ℕ, c = c₀ + 1 := ⟨c - 1, by unfold SpinLabel at *; omega⟩
     have hcsub : c₀ + 1 - 1 = c₀ := by omega
     rw [hcsub] at htm ⊢
-    have h1a : triangleAdmissible b (c₀ + 1) (m + 2) := triangleAdmissible_rot htet.1
     have h1b : triangleAdmissible b (m + 1) c₀ := triangleAdmissible_perm12 htm.1
     have h2a : triangleAdmissible d e (c₀ + 1) := htet.2.2.2
     have h2b : triangleAdmissible d c₀ (e + 1) := triangleAdmissible_perm23 htm.2.2.2
-    rw [racah6j_half_plus_minus h1a h1b, racah6j_half_plus_plus h2a h2b]
+    rw [racah6j_half_plus_minus h1b, racah6j_half_plus_plus h2a h2b]
     unfold racah6j
     simp only [htm, ite_true]
     have hpar_eq : ((1 + (m + 1) + b + d + (m + 2) + f + (c₀ + 1) + (e + 1) + e + c₀) / 2 +
@@ -961,10 +955,9 @@ private lemma caseB_term_plus (m b c d e : SpinLabel)
   by_cases htp : tetAdmissible (m + 1) b (c + 1) d (e + 1) f
   · have h1a : triangleAdmissible b c (m + 2) := triangleAdmissible_rot htet.1
     have h1b : triangleAdmissible b (m + 1) (c + 1) := triangleAdmissible_perm12 htp.1
-    have h2a : triangleAdmissible d (e + 1) (c + 1) := hdec1
     have h2b : triangleAdmissible d c e := triangleAdmissible_perm23 htet.2.2.2
     rw [racah6j_swap23 1 (c + 1) c d e (e + 1),
-        racah6j_half_plus_plus h1a h1b, racah6j_half_plus_minus h2a h2b]
+        racah6j_half_plus_plus h1a h1b, racah6j_half_plus_minus h2b]
     unfold racah6j
     simp only [htp, ite_true]
     have hpar_eq : ((1 + (m + 1) + b + d + (m + 2) + f + c + (e + 1) + e + (c + 1)) / 2 +
@@ -1233,9 +1226,7 @@ theorem recoupling6j_eq_racah6j (a b c d e f : SpinLabel) :
           simp_rw [recoupling6j_one_eq_racah6j, ih] at hbe
           rw [← racah6j_step_caseA m b c d e' f htet h2] at hbe
           have hnz : racah6j 1 (m + 1) (m + 2) f (e' + 1) e' ≠ 0 :=
-            racah6j_half_plus_minus_ne_zero
-              (triangleAdmissible_rot (triangleAdmissible_perm23 htet.2.1))
-              (triangleAdmissible_perm12 h2)
+            racah6j_half_plus_minus_ne_zero (triangleAdmissible_perm12 h2)
           exact mul_right_cancel₀ hnz hbe
         · have hfeq : f = (m + 2) + e := by
             obtain ⟨b1, b2, b3, b4⟩ := htet.2.1; unfold SpinLabel at *; omega
@@ -1404,13 +1395,13 @@ theorem wigner6j_zero_left {b c d : SpinLabel} (h : triangleAdmissible b c d) :
   racah6j_zero_left h
 
 theorem wigner6j_half_plus_minus {x w z : SpinLabel}
-    (h1 : triangleAdmissible w (z + 1) (x + 1)) (h2 : triangleAdmissible w x z) :
+    (h2 : triangleAdmissible w x z) :
     wigner6j 1 x (x + 1) w (z + 1) z =
       (-1 : ℝ) ^ (triPeri w (z + 1) (x + 1)) *
         Real.sqrt ((((triHalf (x + 1) (z + 1) w : ℕ) : ℝ) *
           (((triPeri w (z + 1) (x + 1) + 1 : ℕ) : ℝ))) /
           (((x : ℝ) + 1) * ((x : ℝ) + 2) * ((z : ℝ) + 1) * ((z : ℝ) + 2))) :=
-  racah6j_half_plus_minus h1 h2
+  racah6j_half_plus_minus h2
 
 theorem wigner6j_half_plus_plus {x w z : SpinLabel}
     (h1 : triangleAdmissible w z (x + 1)) (h2 : triangleAdmissible w x (z + 1)) :
@@ -1436,8 +1427,8 @@ theorem wigner6j_spin1_all : wigner6j 2 2 2 2 2 2 = 1 / 6 :=
 theorem wigner6j_spin1_singlet : wigner6j 2 2 0 2 2 0 = 1 / 3 :=
   racah6j_spin1_singlet
 
-theorem wigner6j_spin1_quadruplet : wigner6j 2 2 4 2 2 4 = 1 / 30 :=
-  racah6j_spin1_quadruplet
+theorem wigner6j_spin1_quintet : wigner6j 2 2 4 2 2 4 = 1 / 30 :=
+  racah6j_spin1_quintet
 
 theorem wigner6j_spin1_mixed : wigner6j 2 2 2 2 2 4 = 1 / 6 :=
   racah6j_spin1_mixed
@@ -1468,7 +1459,7 @@ assert_pure_kernel wigner6j_half_all_singlet
 assert_pure_kernel wigner6j_half_mixed
 assert_pure_kernel wigner6j_spin1_all
 assert_pure_kernel wigner6j_spin1_singlet
-assert_pure_kernel wigner6j_spin1_quadruplet
+assert_pure_kernel wigner6j_spin1_quintet
 assert_pure_kernel wigner6j_spin1_mixed
 
 assert_no_sorry recoupling6j_eq_racah6j
@@ -1487,7 +1478,7 @@ assert_no_sorry wigner6j_half_all_singlet
 assert_no_sorry wigner6j_half_mixed
 assert_no_sorry wigner6j_spin1_all
 assert_no_sorry wigner6j_spin1_singlet
-assert_no_sorry wigner6j_spin1_quadruplet
+assert_no_sorry wigner6j_spin1_quintet
 assert_no_sorry wigner6j_spin1_mixed
 
 end PhysProof.SU2Wigner6j

@@ -15,10 +15,6 @@ def tetAdmissible (a b c d e f : SpinLabel) : Prop :=
   triangleAdmissible a b c ∧ triangleAdmissible a e f ∧
     triangleAdmissible d b f ∧ triangleAdmissible d e c
 
-scoped instance instDecidableTetAdmissible (a b c d e f : SpinLabel) :
-    Decidable (tetAdmissible a b c d e f) :=
-  inferInstanceAs (Decidable (_ ∧ _ ∧ _ ∧ _))
-
 theorem tetAdmissible_swap12 {a b c d e f : SpinLabel}
     (h : tetAdmissible a b c d e f) : tetAdmissible b a c e d f :=
   ⟨triangleAdmissible_perm12 h.1, triangleAdmissible_perm12 h.2.2.1,
@@ -226,6 +222,7 @@ def racahSum (a b c d e f : SpinLabel) : ℝ :=
     (triPeri a b c) (triPeri a e f) (triPeri d b f) (triPeri d e c)
     (quadHalf a b d e) (quadHalf b c e f) (quadHalf a c d f)
 
+open Classical in
 def racah6j (a b c d e f : SpinLabel) : ℝ :=
   if tetAdmissible a b c d e f then
     triangleDelta a b c * triangleDelta a e f * triangleDelta d b f * triangleDelta d e c *
@@ -461,13 +458,15 @@ theorem triangleDeltaSq_half_succ (x : SpinLabel) :
   ring
 
 theorem racah6j_half_plus_minus {x w z : SpinLabel}
-    (h1 : triangleAdmissible w (z + 1) (x + 1))
     (h2 : triangleAdmissible w x z) :
     racah6j 1 x (x + 1) w (z + 1) z =
       (-1 : ℝ) ^ (triPeri w (z + 1) (x + 1)) *
         Real.sqrt ((((triHalf (x + 1) (z + 1) w : ℕ) : ℝ) *
           (((triPeri w (z + 1) (x + 1) + 1 : ℕ) : ℝ))) /
           (((x : ℝ) + 1) * ((x : ℝ) + 2) * ((z : ℝ) + 1) * ((z : ℝ) + 2))) := by
+  have h1 : triangleAdmissible w (z + 1) (x + 1) := by
+    obtain ⟨b1, b2, b3, b4⟩ := h2
+    unfold triangleAdmissible SpinLabel at *; refine ⟨?_, ?_, ?_, ?_⟩ <;> omega
   have hadm1 : triangleAdmissible 1 x (x + 1) := by
     unfold triangleAdmissible SpinLabel; refine ⟨?_, ?_, ?_, ?_⟩ <;> omega
   have hadm2 : triangleAdmissible 1 (z + 1) z := by
@@ -599,15 +598,13 @@ theorem racah6j_half_plus_minus {x w z : SpinLabel}
   field_simp
 
 theorem racah6j_half_plus_minus_ne_zero {x w z : SpinLabel}
-    (h1 : triangleAdmissible w (z + 1) (x + 1))
     (h2 : triangleAdmissible w x z) :
     racah6j 1 x (x + 1) w (z + 1) z ≠ 0 := by
-  rw [racah6j_half_plus_minus h1 h2]
+  rw [racah6j_half_plus_minus h2]
   apply mul_ne_zero
   · exact pow_ne_zero _ (by norm_num)
   · apply (Real.sqrt_pos.mpr _).ne'
     have hQ : 1 ≤ triHalf (x + 1) (z + 1) w := by
-      obtain ⟨a1, a2, a3, a4⟩ := h1
       obtain ⟨b1, b2, b3, b4⟩ := h2
       unfold triHalf SpinLabel at *; omega
     have hQr : (0 : ℝ) < (triHalf (x + 1) (z + 1) w : ℝ) := by exact_mod_cast (by omega : 0 < triHalf (x + 1) (z + 1) w)
@@ -773,7 +770,7 @@ theorem racah6j_half_plus_plus_ne_zero {x w z : SpinLabel}
     positivity
 
 theorem racah6j_half_all_triplet : racah6j 1 1 2 1 1 2 = 1 / 6 := by
-  have h : tetAdmissible 1 1 2 1 1 2 := by decide
+  have h : tetAdmissible 1 1 2 1 1 2 := by unfold tetAdmissible; decide
   unfold racah6j
   simp only [h, ite_true]
   unfold triangleDelta triangleDeltaSq racahSum racahSumParams racahTerm racahTermRaw racahDenom
@@ -785,7 +782,7 @@ theorem racah6j_half_all_triplet : racah6j 1 1 2 1 1 2 = 1 / 6 := by
   norm_num
 
 theorem racah6j_half_all_singlet : racah6j 1 1 0 1 1 0 = -1 / 2 := by
-  have h : tetAdmissible 1 1 0 1 1 0 := by decide
+  have h : tetAdmissible 1 1 0 1 1 0 := by unfold tetAdmissible; decide
   unfold racah6j
   simp only [h, ite_true]
   unfold triangleDelta triangleDeltaSq racahSum racahSumParams racahTerm racahTermRaw racahDenom
@@ -797,7 +794,7 @@ theorem racah6j_half_all_singlet : racah6j 1 1 0 1 1 0 = -1 / 2 := by
   norm_num
 
 theorem racah6j_half_mixed : racah6j 1 1 2 1 1 0 = 1 / 2 := by
-  have h : tetAdmissible 1 1 2 1 1 0 := by decide
+  have h : tetAdmissible 1 1 2 1 1 0 := by unfold tetAdmissible; decide
   unfold racah6j
   simp only [h, ite_true]
   unfold triangleDelta triangleDeltaSq racahSum racahSumParams racahTerm racahTermRaw racahDenom
@@ -814,7 +811,7 @@ theorem racah6j_half_mixed : racah6j 1 1 2 1 1 0 = 1 / 2 := by
         norm_num
 
 theorem racah6j_spin1_all : racah6j 2 2 2 2 2 2 = 1 / 6 := by
-  have h : tetAdmissible 2 2 2 2 2 2 := by decide
+  have h : tetAdmissible 2 2 2 2 2 2 := by unfold tetAdmissible; decide
   unfold racah6j
   simp only [h, ite_true]
   unfold triangleDelta triangleDeltaSq racahSum racahSumParams racahTerm racahTermRaw racahDenom
@@ -827,7 +824,7 @@ theorem racah6j_spin1_all : racah6j 2 2 2 2 2 2 = 1 / 6 := by
   norm_num
 
 theorem racah6j_spin1_singlet : racah6j 2 2 0 2 2 0 = 1 / 3 := by
-  have h : tetAdmissible 2 2 0 2 2 0 := by decide
+  have h : tetAdmissible 2 2 0 2 2 0 := by unfold tetAdmissible; decide
   unfold racah6j
   simp only [h, ite_true]
   unfold triangleDelta triangleDeltaSq racahSum racahSumParams racahTerm racahTermRaw racahDenom
@@ -838,8 +835,8 @@ theorem racah6j_spin1_singlet : racah6j 2 2 0 2 2 0 = 1 / 3 := by
   rw [mul_assoc ((Real.sqrt 3)⁻¹ * (Real.sqrt 3)⁻¹), ← mul_inv, Real.mul_self_sqrt (by norm_num)]
   norm_num
 
-theorem racah6j_spin1_quadruplet : racah6j 2 2 4 2 2 4 = 1 / 30 := by
-  have h : tetAdmissible 2 2 4 2 2 4 := by decide
+theorem racah6j_spin1_quintet : racah6j 2 2 4 2 2 4 = 1 / 30 := by
+  have h : tetAdmissible 2 2 4 2 2 4 := by unfold tetAdmissible; decide
   unfold racah6j
   simp only [h, ite_true]
   unfold triangleDelta triangleDeltaSq racahSum racahSumParams racahTerm racahTermRaw racahDenom
@@ -851,7 +848,7 @@ theorem racah6j_spin1_quadruplet : racah6j 2 2 4 2 2 4 = 1 / 30 := by
   norm_num
 
 theorem racah6j_spin1_mixed : racah6j 2 2 2 2 2 4 = 1 / 6 := by
-  have h : tetAdmissible 2 2 2 2 2 4 := by decide
+  have h : tetAdmissible 2 2 2 2 2 4 := by unfold tetAdmissible; decide
   unfold racah6j
   simp only [h, ite_true]
   unfold triangleDelta triangleDeltaSq racahSum racahSumParams racahTerm racahTermRaw racahDenom
@@ -1352,7 +1349,7 @@ assert_pure_kernel racah6j_half_all_singlet
 assert_pure_kernel racah6j_half_mixed
 assert_pure_kernel racah6j_spin1_all
 assert_pure_kernel racah6j_spin1_singlet
-assert_pure_kernel racah6j_spin1_quadruplet
+assert_pure_kernel racah6j_spin1_quintet
 assert_pure_kernel racah6j_spin1_mixed
 assert_pure_kernel racahSumParams_caseA
 assert_pure_kernel racahSumParams_caseB_stretched

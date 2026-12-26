@@ -1062,10 +1062,12 @@ theorem recouplingCoeff_one_pred_right (n₂ n₃ n n₁₂ : SpinLabel) :
   linarith
 
 theorem recoupling6j_one_plus_minus (n₂ n₃ n₂₃ : SpinLabel)
-    (h1 : triangleAdmissible n₃ (n₂₃ + 1) (n₂ + 1))
     (h2 : triangleAdmissible n₃ n₂ n₂₃) :
     recoupling6j 1 n₂ (n₂ + 1) n₃ (n₂₃ + 1) n₂₃ =
       racah6j 1 n₂ (n₂ + 1) n₃ (n₂₃ + 1) n₂₃ := by
+  have h1 : triangleAdmissible n₃ (n₂₃ + 1) (n₂ + 1) := by
+    obtain ⟨b1, b2, b3, b4⟩ := h2
+    unfold triangleAdmissible SpinLabel at *; refine ⟨?_, ?_, ?_, ?_⟩ <;> omega
   have hadm1 : triangleAdmissible 1 n₂ (n₂ + 1) := by
     unfold triangleAdmissible SpinLabel; refine ⟨?_, ?_, ?_, ?_⟩ <;> omega
   have hadm2 : triangleAdmissible 1 (n₂₃ + 1) n₂₃ := by
@@ -1329,7 +1331,7 @@ theorem recoupling6j_one_plus_minus (n₂ n₃ n₂₃ : SpinLabel)
     rw [hfn2r]
     field_simp
     ring
-  rw [racah6j_half_plus_minus h1 h2]
+  rw [racah6j_half_plus_minus h2]
   unfold recoupling6j
   simp only [htet, ite_true]
   rw [hcoeff]
@@ -2063,10 +2065,12 @@ theorem recoupling6j_one_plus_plus (n₂ n₃ n : SpinLabel)
   ring
 
 theorem recoupling6j_one_minus_plus (m n₃ n : SpinLabel)
-    (h1 : triangleAdmissible n₃ n m)
-    (h2 : triangleAdmissible n₃ (m + 1) (n + 1)) :
+    (h1 : triangleAdmissible n₃ n m) :
     recoupling6j 1 (m + 1) m n₃ n (n + 1) =
       racah6j 1 (m + 1) m n₃ n (n + 1) := by
+  have h2 : triangleAdmissible n₃ (m + 1) (n + 1) := by
+    obtain ⟨a1, a2, a3, a4⟩ := h1
+    unfold triangleAdmissible SpinLabel at *; refine ⟨?_, ?_, ?_, ?_⟩ <;> omega
   have hadm1 : triangleAdmissible 1 (m + 1) m := by
     unfold triangleAdmissible SpinLabel; refine ⟨?_, ?_, ?_, ?_⟩ <;> omega
   have hadm2 : triangleAdmissible 1 n (n + 1) := by
@@ -2352,8 +2356,7 @@ theorem recoupling6j_one_minus_plus (m n₃ n : SpinLabel)
     rw [hfn2r]
     field_simp
     ring
-  rw [racah6j_swap23, racah6j_half_plus_minus (triangleAdmissible_perm23 h2)
-      (triangleAdmissible_perm23 h1)]
+  rw [racah6j_swap23, racah6j_half_plus_minus (triangleAdmissible_perm23 h1)]
   unfold recoupling6j
   simp only [htet, ite_true]
   rw [hcoeff]
@@ -2381,10 +2384,10 @@ theorem recoupling6j_one_eq_racah6j (n₂ n₁₂ n₃ n n₂₃ : SpinLabel) :
     have h23 : n = n₂₃ + 1 ∨ n₂₃ = n + 1 := by
       obtain ⟨a1, a2, a3, a4⟩ := h.2.1; unfold SpinLabel at *; omega
     rcases h12 with rfl | rfl <;> rcases h23 with rfl | rfl
-    · exact recoupling6j_one_plus_minus n₂ n₃ n₂₃ h.2.2.2 h.2.2.1
+    · exact recoupling6j_one_plus_minus n₂ n₃ n₂₃ h.2.2.1
     · exact recoupling6j_one_plus_plus n₂ n₃ n h.2.2.2 h.2.2.1
     · exact recoupling6j_one_minus_minus n₁₂ n₃ n₂₃ h.2.2.2 h.2.2.1
-    · exact recoupling6j_one_minus_plus n₁₂ n₃ n h.2.2.2 h.2.2.1
+    · exact recoupling6j_one_minus_plus n₁₂ n₃ n h.2.2.2
   · rw [recoupling6j_eq_zero_of_not_tetAdmissible h, racah6j_eq_zero_of_not_tetAdmissible h]
 
 assert_pure_kernel entries_injection_highest
