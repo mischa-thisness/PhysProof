@@ -43,14 +43,6 @@ private lemma rep_cast_apply {G : Type*} [Group G] {F : Type*} (d : F → ℕ)
   subst h
   rfl
 
-private lemma dualRep_cast_apply {G : Type*} [Group G] {F : Type*} (d : F → ℕ)
-    (ρ : ∀ f, G →* Matrix (Fin (d f)) (Fin (d f)) ℂ) {f₁ f₂ : F} (h : f₁ = f₂)
-    (g : G) (i j : Fin (d f₁)) :
-    dualRep (ρ f₂) g (Fin.cast (congrArg d h) i) (Fin.cast (congrArg d h) j) =
-      dualRep (ρ f₁) g i j := by
-  subst h
-  rfl
-
 private lemma unitary_dualRep_apply {G : Type*} [Group G] {n : ℕ}
     (ρ : G →* Matrix (Fin n) (Fin n) ℂ)
     (hU : ∀ g, ρ g ∈ Matrix.unitaryGroup (Fin n) ℂ) (g : G) (i j : Fin n) :
@@ -65,8 +57,6 @@ private lemma unitary_dualRep_apply {G : Type*} [Group G] {n : ℕ}
       _ = Matrix.conjTranspose (ρ g) := Matrix.mul_one _
   change (ρ g⁻¹) j i = star (ρ g i j)
   rw [h2, Matrix.conjTranspose_apply]
-
-private lemma mul3_rev (x y z : ℂ) : x * y * z = z * (y * x) := by ring
 
 private lemma mul4_rearr (a b c d : ℂ) : (a * b) * (c * d) = (a * d) * (c * b) := by ring
 
