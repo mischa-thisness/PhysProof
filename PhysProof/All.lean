@@ -572,6 +572,7 @@ import PhysProof.Foundations.Pregeometry.PoissonSpatialLaw
 import PhysProof.Foundations.Pregeometry.PoissonSpatialNoncollision
 import PhysProof.Foundations.Pregeometry.PoissonSpatialRestriction
 import PhysProof.Foundations.Pregeometry.ReggeCalculus
+import PhysProof.Foundations.Pregeometry.SequentialGrowthClassification
 import PhysProof.Foundations.Pregeometry.SpinNetwork
 import PhysProof.Foundations.Pregeometry.SpinNetworkDualTriangulation
 import PhysProof.Foundations.Pregeometry.SpinNetworkFunction

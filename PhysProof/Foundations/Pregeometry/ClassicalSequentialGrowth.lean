@@ -68,12 +68,6 @@ structure ClassicalSequentialGrowth where
   bell : BellCausality rule
   covariance : GeneralCovariance rule
 
-opaque RideoutSorkinClassificationHolds : Prop
-axiom RideoutSorkinClassificationHolds.placeholder : RideoutSorkinClassificationHolds
-
-theorem rideoutSorkinClassification : RideoutSorkinClassificationHolds :=
-  RideoutSorkinClassificationHolds.placeholder
-
 theorem csg_originary (csg : ClassicalSequentialGrowth)
     (n : ℕ) (order1 order2 : Fin n → Fin n → Prop) (S : Finset (Fin n))
     (hagree : ∀ i j, i ∈ S → j ∈ S → (order1 i j ↔ order2 i j)) :
@@ -146,8 +140,4 @@ example (csg : ClassicalSequentialGrowth) (n : ℕ)
     csg.rule.prob n o1 ∅ = csg.rule.prob n o2 ∅ :=
   csg_originary csg n o1 o2 ∅ hagree
 
-end PhysProof.Pregeometry
-
-namespace PhysProof.Pregeometry
-assert_no_sorry rideoutSorkinClassification
 end PhysProof.Pregeometry
