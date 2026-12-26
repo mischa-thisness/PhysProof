@@ -63,8 +63,8 @@ private lemma sum_cgRange_spinHalf (x y c : SpinLabel) (F : SpinLabel → ℝ)
 
 private lemma triangleDeltaSq_dec_both {u v w : SpinLabel}
     (h1 : triangleAdmissible (u + 1) v (w + 1)) (h2 : triangleAdmissible u v w) :
-    triangleDeltaSq u v w =
-      (((triPeri (u + 1) v (w + 1) + 1 : ℕ) : ℝ) / ((triHalf (u + 1) (w + 1) v : ℕ) : ℝ)) *
+    triangleDeltaSq u v w * ((triHalf (u + 1) (w + 1) v : ℕ) : ℝ) =
+      (((triPeri (u + 1) v (w + 1) + 1 : ℕ) : ℝ)) *
         triangleDeltaSq (u + 1) v (w + 1) := by
   unfold triangleDeltaSq
   simp only [h1, h2, ite_true]
@@ -92,8 +92,8 @@ private lemma triangleDeltaSq_dec_both {u v w : SpinLabel}
 
 private lemma triangleDeltaSq_swap_step {u v w : SpinLabel}
     (h1 : triangleAdmissible (u + 1) v w) (h2 : triangleAdmissible u v (w + 1)) :
-    triangleDeltaSq u v (w + 1) =
-      (((triHalf v w (u + 1) + 1 : ℕ) : ℝ) / ((triHalf (u + 1) v w : ℕ) : ℝ)) *
+    triangleDeltaSq u v (w + 1) * ((triHalf (u + 1) v w : ℕ) : ℝ) =
+      (((triHalf v w (u + 1) + 1 : ℕ) : ℝ)) *
         triangleDeltaSq (u + 1) v w := by
   unfold triangleDeltaSq
   simp only [h1, h2, ite_true]
@@ -149,21 +149,41 @@ private lemma triangleDeltaSq_stretched_step (m e : SpinLabel) :
   field_simp
   ring
 
+private def caseAKA (m b c d e' f : SpinLabel) : ℝ :=
+  let s₂ := triPeri (m + 2) (e' + 1) f
+  let s₃ := triPeri d b f
+  let p₁ := quadHalf (m + 2) b d (e' + 1)
+  let D0 := triangleDelta (m + 2) b c * triangleDelta (m + 2) (e' + 1) f *
+    triangleDelta d b f * triangleDelta d (e' + 1) c
+  (-1 : ℝ) ^ s₂ * D0 *
+    Real.sqrt (((s₂ : ℝ) + 1) / (((m : ℝ) + 2) * ((m : ℝ) + 3) *
+      ((e' : ℝ) + 1) * ((e' : ℝ) + 2) * ((p₁ : ℝ) - (s₃ : ℝ)))) / ((c : ℝ) + 1)
+
+private def caseARhsMinus (m b c d e' f : SpinLabel) : ℝ :=
+  let s₁ := triPeri (m + 2) b c
+  let s₂ := triPeri (m + 2) (e' + 1) f
+  let s₃ := triPeri d b f
+  let s₄ := triPeri d (e' + 1) c
+  let p₁ := quadHalf (m + 2) b d (e' + 1)
+  let p₂ := quadHalf b c (e' + 1) f
+  let p₃ := quadHalf (m + 2) c d f
+  (-((s₁ : ℝ) + 1)) * ((s₄ : ℝ) + 1) *
+    racahSumParams (s₁ - 1) (s₂ - 1) s₃ (s₄ - 1) (p₁ - 1) (p₂ - 1) (p₃ - 1)
+
+private def caseARhsPlus (m b c d e' f : SpinLabel) : ℝ :=
+  let s₁ := triPeri (m + 2) b c
+  let s₂ := triPeri (m + 2) (e' + 1) f
+  let s₃ := triPeri d b f
+  let s₄ := triPeri d (e' + 1) c
+  let p₁ := quadHalf (m + 2) b d (e' + 1)
+  let p₂ := quadHalf b c (e' + 1) f
+  let p₃ := quadHalf (m + 2) c d f
+  ((p₂ : ℝ) - (s₂ : ℝ) + 1) * ((p₃ : ℝ) - (s₂ : ℝ) + 1) *
+    racahSumParams s₁ (s₂ - 1) s₃ s₄ (p₁ - 1) p₂ p₃
+
 private lemma caseA_term_minus (m b c d e' f : SpinLabel)
     (htet : tetAdmissible (m + 2) b c d (e' + 1) f)
     (h2 : triangleAdmissible (m + 1) f e') :
-    let s₁ := triPeri (m + 2) b c
-    let s₂ := triPeri (m + 2) (e' + 1) f
-    let s₃ := triPeri d b f
-    let s₄ := triPeri d (e' + 1) c
-    let p₁ := quadHalf (m + 2) b d (e' + 1)
-    let p₂ := quadHalf b c (e' + 1) f
-    let p₃ := quadHalf (m + 2) c d f
-    let D0 := triangleDelta (m + 2) b c * triangleDelta (m + 2) (e' + 1) f *
-      triangleDelta d b f * triangleDelta d (e' + 1) c
-    let KA := (-1 : ℝ) ^ s₂ * D0 *
-      Real.sqrt (((s₂ : ℝ) + 1) / (((m : ℝ) + 2) * ((m : ℝ) + 3) *
-        ((e' : ℝ) + 1) * ((e' : ℝ) + 2) * ((p₁ : ℝ) - (s₃ : ℝ)))) / ((c : ℝ) + 1)
     (if 1 ≤ c then
       (-1 : ℝ) ^ ((1 + (m + 1) + b + d + (m + 2) + f + c + e' + (e' + 1) + (c - 1)) / 2) *
         (((c - 1 : ℕ) : ℝ) + 1) *
@@ -171,9 +191,21 @@ private lemma caseA_term_minus (m b c d e' f : SpinLabel)
         racah6j 1 (c - 1) c d (e' + 1) e' *
         racah6j (m + 1) b (c - 1) d e' f
     else 0) =
-      KA * (-((s₁ : ℝ) + 1) * ((s₄ : ℝ) + 1) *
-        racahSumParams (s₁ - 1) (s₂ - 1) s₃ (s₄ - 1) (p₁ - 1) (p₂ - 1) (p₃ - 1)) := by
-  intro s₁ s₂ s₃ s₄ p₁ p₂ p₃ D0 KA
+      caseAKA m b c d e' f * caseARhsMinus m b c d e' f := by
+  unfold caseAKA caseARhsMinus
+  dsimp only
+  set s₁ := triPeri (m + 2) b c
+  set s₂ := triPeri (m + 2) (e' + 1) f
+  set s₃ := triPeri d b f
+  set s₄ := triPeri d (e' + 1) c
+  set p₁ := quadHalf (m + 2) b d (e' + 1)
+  set p₂ := quadHalf b c (e' + 1) f
+  set p₃ := quadHalf (m + 2) c d f
+  set D0 := triangleDelta (m + 2) b c * triangleDelta (m + 2) (e' + 1) f *
+    triangleDelta d b f * triangleDelta d (e' + 1) c
+  set KA := (-1 : ℝ) ^ s₂ * D0 *
+    Real.sqrt (((s₂ : ℝ) + 1) / (((m : ℝ) + 2) * ((m : ℝ) + 3) *
+      ((e' : ℝ) + 1) * ((e' : ℝ) + 2) * ((p₁ : ℝ) - (s₃ : ℝ)))) / ((c : ℝ) + 1)
   have hp1s3 : p₁ - s₃ = triHalf (m + 2) (e' + 1) f := by
     obtain ⟨a1, a2, a3, a4⟩ := htet.2.1; obtain ⟨b1, b2, b3, b4⟩ := htet.2.2.1
     dsimp only [p₁, s₃]; unfold quadHalf triPeri triHalf SpinLabel at *; omega
@@ -241,7 +273,24 @@ private lemma caseA_term_minus (m b c d e' f : SpinLabel)
           (Real.sqrt_nonneg _)) ?_
         unfold triangleDelta; positivity
       · dsimp only [D0]; unfold triangleDelta; positivity
-      have hd1 := triangleDeltaSq_dec_both htet.1 htm.1
+      have ht1_pos : (0 : ℝ) < ((triHalf (m + 2) (c₀ + 1) b : ℕ) : ℝ) := by
+        exact_mod_cast (show 0 < triHalf (m + 2) (c₀ + 1) b by
+          obtain ⟨a1, a2, a3, a4⟩ := htet.1; obtain ⟨b1, b2, b3, b4⟩ := htm.1
+          unfold triHalf SpinLabel at *; omega)
+      have ht2_pos : (0 : ℝ) < ((triHalf (m + 2) (e' + 1) f : ℕ) : ℝ) := by
+        exact_mod_cast hp1s3_pos
+      have ht4_pos : (0 : ℝ) < ((triHalf (c₀ + 1) (e' + 1) d : ℕ) : ℝ) := by
+        exact_mod_cast (show 0 < triHalf (c₀ + 1) (e' + 1) d by
+          obtain ⟨a1, a2, a3, a4⟩ := htet.2.2.2; obtain ⟨b1, b2, b3, b4⟩ := htm.2.2.2
+          unfold triHalf SpinLabel at *; omega)
+      have hne1 : ((triHalf (m + 2) (c₀ + 1) b : ℕ) : ℝ) ≠ 0 := ht1_pos.ne'
+      have hne2 : ((triHalf (m + 2) (e' + 1) f : ℕ) : ℝ) ≠ 0 := ht2_pos.ne'
+      have hne4 : ((triHalf (c₀ + 1) (e' + 1) d : ℕ) : ℝ) ≠ 0 := ht4_pos.ne'
+      have hd1 : triangleDeltaSq (m + 1) b c₀ =
+          (((triPeri (m + 2) b (c₀ + 1) + 1 : ℕ) : ℝ) / ((triHalf (m + 2) (c₀ + 1) b : ℕ) : ℝ)) *
+            triangleDeltaSq (m + 2) b (c₀ + 1) := by
+        have h := triangleDeltaSq_dec_both htet.1 htm.1
+        rw [div_mul_eq_mul_div, eq_div_iff hne1]; exact h
       have hd2 : triangleDeltaSq (m + 1) e' f =
           (((s₂ + 1 : ℕ) : ℝ) / ((triHalf (m + 2) (e' + 1) f : ℕ) : ℝ)) *
             triangleDeltaSq (m + 2) (e' + 1) f := by
@@ -251,7 +300,8 @@ private lemma caseA_term_minus (m b c d e' f : SpinLabel)
             triangleDeltaSq_perm23 (m + 2) f (e' + 1)] at h
         have ep : triPeri (m + 2) f (e' + 1) = s₂ := by
           dsimp only [s₂]; unfold triPeri SpinLabel; omega
-        rw [ep] at h; exact h
+        rw [ep] at h
+        rw [div_mul_eq_mul_div, eq_div_iff hne2]; exact h
       have hd4 : triangleDeltaSq d e' c₀ =
           (((s₄ + 1 : ℕ) : ℝ) / ((triHalf (c₀ + 1) (e' + 1) d : ℕ) : ℝ)) *
             triangleDeltaSq d (e' + 1) (c₀ + 1) := by
@@ -263,21 +313,12 @@ private lemma caseA_term_minus (m b c d e' f : SpinLabel)
             triangleDeltaSq_perm23 d (c₀ + 1) (e' + 1)] at h
         have ep : triPeri (c₀ + 1) d (e' + 1) = s₄ := by
           dsimp only [s₄]; unfold triPeri SpinLabel; omega
-        rw [ep] at h; exact h
+        rw [ep] at h
+        rw [div_mul_eq_mul_div, eq_div_iff hne4]; exact h
       have hs1_eq : triPeri b (c₀ + 1) (m + 2) = s₁ := by
         dsimp only [s₁]; unfold triPeri SpinLabel; omega
       have hs1_eq' : triPeri (m + 2) b (c₀ + 1) = s₁ := rfl
       have hs4_eq : triPeri d (e' + 1) (c₀ + 1) = s₄ := rfl
-      have ht1_pos : (0 : ℝ) < ((triHalf (m + 2) (c₀ + 1) b : ℕ) : ℝ) := by
-        exact_mod_cast (show 0 < triHalf (m + 2) (c₀ + 1) b by
-          obtain ⟨a1, a2, a3, a4⟩ := htet.1; obtain ⟨b1, b2, b3, b4⟩ := htm.1
-          unfold triHalf SpinLabel at *; omega)
-      have ht2_pos : (0 : ℝ) < ((triHalf (m + 2) (e' + 1) f : ℕ) : ℝ) := by
-        exact_mod_cast hp1s3_pos
-      have ht4_pos : (0 : ℝ) < ((triHalf (c₀ + 1) (e' + 1) d : ℕ) : ℝ) := by
-        exact_mod_cast (show 0 < triHalf (c₀ + 1) (e' + 1) d by
-          obtain ⟨a1, a2, a3, a4⟩ := htet.2.2.2; obtain ⟨b1, b2, b3, b4⟩ := htm.2.2.2
-          unfold triHalf SpinLabel at *; omega)
       dsimp only [D0]; unfold triangleDelta
       rw [hp1s3_cast, hs1_eq, hs4_eq]
       simp only [mul_pow, div_pow]
@@ -285,9 +326,6 @@ private lemma caseA_term_minus (m b c d e' f : SpinLabel)
       rw [Real.sq_sqrt (by positivity), Real.sq_sqrt (by positivity),
           Real.sq_sqrt (by positivity)]
       rw [hd1, hd2, hd4, hs1_eq']
-      have hne1 : ((triHalf (m + 2) (c₀ + 1) b : ℕ) : ℝ) ≠ 0 := ht1_pos.ne'
-      have hne2 : ((triHalf (m + 2) (e' + 1) f : ℕ) : ℝ) ≠ 0 := ht2_pos.ne'
-      have hne4 : ((triHalf (c₀ + 1) (e' + 1) d : ℕ) : ℝ) ≠ 0 := ht4_pos.ne'
       have hm2 : (m : ℝ) + 2 ≠ 0 := by positivity
       have hm3 : (m : ℝ) + 3 ≠ 0 := by positivity
       have hc1' : (c₀ : ℝ) + 1 ≠ 0 := by positivity
@@ -338,7 +376,7 @@ private lemma caseA_term_minus (m b c d e' f : SpinLabel)
       · have hnt : ¬ tetAdmissible (m + 1) b (c - 1) d e' f := fun ht => hvalid ⟨hc1, ht⟩
         have hfail : ¬ triangleAdmissible (m + 1) b (c - 1) ∨
             ¬ triangleAdmissible d e' (c - 1) := by
-          by_contra hboth; push_neg at hboth
+          by_contra hboth; push Not at hboth
           exact hnt ⟨hboth.1, triangleAdmissible_perm23 h2, htet.2.2.1, hboth.2⟩
         rcases hfail with hf1 | hf2
         · have heq : m + 2 + c = b := by
@@ -365,26 +403,26 @@ private lemma caseA_term_minus (m b c d e' f : SpinLabel)
 private lemma caseA_term_plus (m b c d e' f : SpinLabel)
     (htet : tetAdmissible (m + 2) b c d (e' + 1) f)
     (h2 : triangleAdmissible (m + 1) f e') :
-    let s₁ := triPeri (m + 2) b c
-    let s₂ := triPeri (m + 2) (e' + 1) f
-    let s₃ := triPeri d b f
-    let s₄ := triPeri d (e' + 1) c
-    let p₁ := quadHalf (m + 2) b d (e' + 1)
-    let p₂ := quadHalf b c (e' + 1) f
-    let p₃ := quadHalf (m + 2) c d f
-    let D0 := triangleDelta (m + 2) b c * triangleDelta (m + 2) (e' + 1) f *
-      triangleDelta d b f * triangleDelta d (e' + 1) c
-    let KA := (-1 : ℝ) ^ s₂ * D0 *
-      Real.sqrt (((s₂ : ℝ) + 1) / (((m : ℝ) + 2) * ((m : ℝ) + 3) *
-        ((e' : ℝ) + 1) * ((e' : ℝ) + 2) * ((p₁ : ℝ) - (s₃ : ℝ)))) / ((c : ℝ) + 1)
     (-1 : ℝ) ^ ((1 + (m + 1) + b + d + (m + 2) + f + c + e' + (e' + 1) + (c + 1)) / 2) *
       (((c + 1 : ℕ) : ℝ) + 1) *
       racah6j 1 (m + 1) (m + 2) b c (c + 1) *
       racah6j 1 (c + 1) c d (e' + 1) e' *
       racah6j (m + 1) b (c + 1) d e' f =
-      KA * (((p₂ : ℝ) - (s₂ : ℝ) + 1) * ((p₃ : ℝ) - (s₂ : ℝ) + 1) *
-        racahSumParams s₁ (s₂ - 1) s₃ s₄ (p₁ - 1) p₂ p₃) := by
-  intro s₁ s₂ s₃ s₄ p₁ p₂ p₃ D0 KA
+      caseAKA m b c d e' f * caseARhsPlus m b c d e' f := by
+  unfold caseAKA caseARhsPlus
+  dsimp only
+  set s₁ := triPeri (m + 2) b c
+  set s₂ := triPeri (m + 2) (e' + 1) f
+  set s₃ := triPeri d b f
+  set s₄ := triPeri d (e' + 1) c
+  set p₁ := quadHalf (m + 2) b d (e' + 1)
+  set p₂ := quadHalf b c (e' + 1) f
+  set p₃ := quadHalf (m + 2) c d f
+  set D0 := triangleDelta (m + 2) b c * triangleDelta (m + 2) (e' + 1) f *
+    triangleDelta d b f * triangleDelta d (e' + 1) c
+  set KA := (-1 : ℝ) ^ s₂ * D0 *
+    Real.sqrt (((s₂ : ℝ) + 1) / (((m : ℝ) + 2) * ((m : ℝ) + 3) *
+      ((e' : ℝ) + 1) * ((e' : ℝ) + 2) * ((p₁ : ℝ) - (s₃ : ℝ)))) / ((c : ℝ) + 1)
   have hp1s3 : p₁ - s₃ = triHalf (m + 2) (e' + 1) f := by
     obtain ⟨a1, a2, a3, a4⟩ := htet.2.1; obtain ⟨b1, b2, b3, b4⟩ := htet.2.2.1
     dsimp only [p₁, s₃]; unfold quadHalf triPeri triHalf SpinLabel at *; omega
@@ -462,34 +500,6 @@ private lemma caseA_term_plus (m b c d e' f : SpinLabel)
           (Real.sqrt_nonneg _)) ?_
         unfold triangleDelta; positivity
       · rw [hp2_cast, hp3_cast]; dsimp only [D0]; unfold triangleDelta; positivity
-      have hd1 := triangleDeltaSq_swap_step htet.1 htp.1
-      have hd2 : triangleDeltaSq (m + 1) e' f =
-          (((s₂ + 1 : ℕ) : ℝ) / ((triHalf (m + 2) (e' + 1) f : ℕ) : ℝ)) *
-            triangleDeltaSq (m + 2) (e' + 1) f := by
-        have h := triangleDeltaSq_dec_both (triangleAdmissible_perm23 htet.2.1)
-          (triangleAdmissible_perm23 htp.2.1)
-        rw [triangleDeltaSq_perm23 (m + 1) f e',
-            triangleDeltaSq_perm23 (m + 2) f (e' + 1)] at h
-        have ep : triPeri (m + 2) f (e' + 1) = s₂ := by
-          dsimp only [s₂]; unfold triPeri SpinLabel; omega
-        rw [ep] at h; exact h
-      have hd4 : triangleDeltaSq d e' (c + 1) =
-          (((triHalf d c (e' + 1) + 1 : ℕ) : ℝ) / ((triHalf d (e' + 1) c : ℕ) : ℝ)) *
-            triangleDeltaSq d (e' + 1) c := by
-        have h := triangleDeltaSq_swap_step (triangleAdmissible_perm12 htet.2.2.2)
-          (triangleAdmissible_perm12 htp.2.2.2)
-        rw [triangleDeltaSq_perm12 e' d (c + 1),
-            triangleDeltaSq_perm12 (e' + 1) d c] at h
-        have eA : triHalf (e' + 1) d c = triHalf d (e' + 1) c := by
-          unfold triHalf SpinLabel; omega
-        rw [eA] at h; exact h
-      have he1 : triHalf b (m + 2) c = triHalf (m + 2) b c := by unfold triHalf SpinLabel; omega
-      have he2 : triHalf b (c + 1) (m + 1) = triHalf b c (m + 2) + 1 := by
-        obtain ⟨a1, a2, a3, a4⟩ := htet.1; obtain ⟨b1, b2, b3, b4⟩ := htp.1
-        unfold triHalf SpinLabel at *; omega
-      have he3 : triHalf d (c + 1) e' = triHalf d c (e' + 1) + 1 := by
-        obtain ⟨a1, a2, a3, a4⟩ := htet.2.2.2; obtain ⟨b1, b2, b3, b4⟩ := htp.2.2.2
-        unfold triHalf SpinLabel at *; omega
       have ht1_pos : (0 : ℝ) < ((triHalf (m + 2) b c : ℕ) : ℝ) := by
         exact_mod_cast (show 0 < triHalf (m + 2) b c by
           obtain ⟨a1, a2, a3, a4⟩ := htet.1; obtain ⟨b1, b2, b3, b4⟩ := htp.1
@@ -500,6 +510,43 @@ private lemma caseA_term_plus (m b c d e' f : SpinLabel)
         exact_mod_cast (show 0 < triHalf d (e' + 1) c by
           obtain ⟨a1, a2, a3, a4⟩ := htet.2.2.2; obtain ⟨b1, b2, b3, b4⟩ := htp.2.2.2
           unfold triHalf SpinLabel at *; omega)
+      have hne1 : ((triHalf (m + 2) b c : ℕ) : ℝ) ≠ 0 := ht1_pos.ne'
+      have hne2 : ((triHalf (m + 2) (e' + 1) f : ℕ) : ℝ) ≠ 0 := ht2_pos.ne'
+      have hne4 : ((triHalf d (e' + 1) c : ℕ) : ℝ) ≠ 0 := ht4_pos.ne'
+      have hd1 : triangleDeltaSq (m + 1) b (c + 1) =
+          (((triHalf b c (m + 2) + 1 : ℕ) : ℝ) / ((triHalf (m + 2) b c : ℕ) : ℝ)) *
+            triangleDeltaSq (m + 2) b c := by
+        have h := triangleDeltaSq_swap_step htet.1 htp.1
+        rw [div_mul_eq_mul_div, eq_div_iff hne1]; exact h
+      have hd2 : triangleDeltaSq (m + 1) e' f =
+          (((s₂ + 1 : ℕ) : ℝ) / ((triHalf (m + 2) (e' + 1) f : ℕ) : ℝ)) *
+            triangleDeltaSq (m + 2) (e' + 1) f := by
+        have h := triangleDeltaSq_dec_both (triangleAdmissible_perm23 htet.2.1)
+          (triangleAdmissible_perm23 htp.2.1)
+        rw [triangleDeltaSq_perm23 (m + 1) f e',
+            triangleDeltaSq_perm23 (m + 2) f (e' + 1)] at h
+        have ep : triPeri (m + 2) f (e' + 1) = s₂ := by
+          dsimp only [s₂]; unfold triPeri SpinLabel; omega
+        rw [ep] at h
+        rw [div_mul_eq_mul_div, eq_div_iff hne2]; exact h
+      have hd4 : triangleDeltaSq d e' (c + 1) =
+          (((triHalf d c (e' + 1) + 1 : ℕ) : ℝ) / ((triHalf d (e' + 1) c : ℕ) : ℝ)) *
+            triangleDeltaSq d (e' + 1) c := by
+        have h := triangleDeltaSq_swap_step (triangleAdmissible_perm12 htet.2.2.2)
+          (triangleAdmissible_perm12 htp.2.2.2)
+        rw [triangleDeltaSq_perm12 e' d (c + 1),
+            triangleDeltaSq_perm12 (e' + 1) d c] at h
+        have eA : triHalf (e' + 1) d c = triHalf d (e' + 1) c := by
+          unfold triHalf SpinLabel; omega
+        rw [eA] at h
+        rw [div_mul_eq_mul_div, eq_div_iff hne4]; exact h
+      have he1 : triHalf b (m + 2) c = triHalf (m + 2) b c := by unfold triHalf SpinLabel; omega
+      have he2 : triHalf b (c + 1) (m + 1) = triHalf b c (m + 2) + 1 := by
+        obtain ⟨a1, a2, a3, a4⟩ := htet.1; obtain ⟨b1, b2, b3, b4⟩ := htp.1
+        unfold triHalf SpinLabel at *; omega
+      have he3 : triHalf d (c + 1) e' = triHalf d c (e' + 1) + 1 := by
+        obtain ⟨a1, a2, a3, a4⟩ := htet.2.2.2; obtain ⟨b1, b2, b3, b4⟩ := htp.2.2.2
+        unfold triHalf SpinLabel at *; omega
       dsimp only [D0]; unfold triangleDelta
       rw [hp1s3_cast, hp2_cast, hp3_cast, he1, he2, he3]
       simp only [mul_pow, div_pow]
@@ -507,9 +554,6 @@ private lemma caseA_term_plus (m b c d e' f : SpinLabel)
       rw [Real.sq_sqrt (by positivity), Real.sq_sqrt (by positivity),
           Real.sq_sqrt (by positivity)]
       rw [hd1, hd2, hd4]
-      have hne1 : ((triHalf (m + 2) b c : ℕ) : ℝ) ≠ 0 := ht1_pos.ne'
-      have hne2 : ((triHalf (m + 2) (e' + 1) f : ℕ) : ℝ) ≠ 0 := ht2_pos.ne'
-      have hne4 : ((triHalf d (e' + 1) c : ℕ) : ℝ) ≠ 0 := ht4_pos.ne'
       have hm2 : (m : ℝ) + 2 ≠ 0 := by positivity
       have hm3 : (m : ℝ) + 3 ≠ 0 := by positivity
       have hc1' : (c : ℝ) + 1 ≠ 0 := by positivity
@@ -546,7 +590,7 @@ private lemma caseA_term_plus (m b c d e' f : SpinLabel)
       obtain ⟨c1, c2, c3, c4⟩ := htet.2.2.1; obtain ⟨d1, d2, d3, d4⟩ := htet.2.2.2
       have hfail : ¬ triangleAdmissible (m + 1) b (c + 1) ∨
           ¬ triangleAdmissible d e' (c + 1) := by
-        by_contra hboth; push_neg at hboth
+        by_contra hboth; push Not at hboth
         exact htp ⟨hboth.1, triangleAdmissible_perm23 h2, htet.2.2.1, hboth.2⟩
       rcases hfail with hf1 | hf2
       · have heq : m + 2 + b = c := by
@@ -583,6 +627,8 @@ private lemma racah6j_step_caseA (m b c d e' f : SpinLabel)
         have hnt : ¬ tetAdmissible (m + 1) b c' d e' f := fun ht => h ht.1
         rw [racah6j_eq_zero_of_not_tetAdmissible hnt]; ring)]
   rw [caseA_term_minus m b c d e' f htet h2, caseA_term_plus m b c d e' f htet h2, ← mul_add]
+  unfold caseAKA caseARhsMinus caseARhsPlus
+  dsimp only
   set s₁ := triPeri (m + 2) b c
   set s₂ := triPeri (m + 2) (e' + 1) f
   set s₃ := triPeri d b f
@@ -658,23 +704,32 @@ private lemma racah6j_step_caseA (m b c d e' f : SpinLabel)
   rw [hsq]
   have hcn : (c : ℝ) + 1 ≠ 0 := by positivity
   field_simp
-  ring
+  rfl
+
+private def caseBKB (m b c d e : SpinLabel) : ℝ :=
+  let f := (m + 2) + e
+  let s₂ := triPeri (m + 2) e f
+  let D0 := triangleDelta (m + 2) b c * triangleDelta (m + 2) e f *
+    triangleDelta d b f * triangleDelta d e c
+  (-1 : ℝ) ^ s₂ * D0 *
+    Real.sqrt (1 / (((m : ℝ) + 3) * ((e : ℝ) + 2))) /
+      (((m : ℝ) + 2) * ((c : ℝ) + 1))
+
+private def caseBRhsMinus (m b c d e : SpinLabel) : ℝ :=
+  let f := (m + 2) + e
+  let s₁ := triPeri (m + 2) b c
+  let s₂ := triPeri (m + 2) e f
+  let s₃ := triPeri d b f
+  let s₄ := triPeri d e c
+  let p₁ := quadHalf (m + 2) b d e
+  let p₂ := quadHalf b c e f
+  let p₃ := quadHalf (m + 2) c d f
+  ((s₁ : ℝ) + 1) * ((p₁ : ℝ) - (s₁ : ℝ) + 1) *
+    racahSumParams (s₁ - 1) s₂ s₃ s₄ p₁ p₂ (p₃ - 1)
 
 private lemma caseB_term_minus (m b c d e : SpinLabel)
     (htet : tetAdmissible (m + 2) b c d e ((m + 2) + e)) :
     let f := (m + 2) + e
-    let s₁ := triPeri (m + 2) b c
-    let s₂ := triPeri (m + 2) e f
-    let s₃ := triPeri d b f
-    let s₄ := triPeri d e c
-    let p₁ := quadHalf (m + 2) b d e
-    let p₂ := quadHalf b c e f
-    let p₃ := quadHalf (m + 2) c d f
-    let D0 := triangleDelta (m + 2) b c * triangleDelta (m + 2) e f *
-      triangleDelta d b f * triangleDelta d e c
-    let KB := (-1 : ℝ) ^ s₂ * D0 *
-      Real.sqrt (1 / (((m : ℝ) + 3) * ((e : ℝ) + 2))) /
-        (((m : ℝ) + 2) * ((c : ℝ) + 1))
     (if 1 ≤ c then
       (-1 : ℝ) ^ ((1 + (m + 1) + b + d + (m + 2) + f + c + (e + 1) + e + (c - 1)) / 2) *
         (((c - 1 : ℕ) : ℝ) + 1) *
@@ -682,9 +737,22 @@ private lemma caseB_term_minus (m b c d e : SpinLabel)
         racah6j 1 (c - 1) c d e (e + 1) *
         racah6j (m + 1) b (c - 1) d (e + 1) f
     else 0) =
-      KB * (((s₁ : ℝ) + 1) * ((p₁ : ℝ) - (s₁ : ℝ) + 1) *
-        racahSumParams (s₁ - 1) s₂ s₃ s₄ p₁ p₂ (p₃ - 1)) := by
-  intro f s₁ s₂ s₃ s₄ p₁ p₂ p₃ D0 KB
+      caseBKB m b c d e * caseBRhsMinus m b c d e := by
+  intro f
+  unfold caseBKB caseBRhsMinus
+  dsimp only
+  set s₁ := triPeri (m + 2) b c
+  set s₂ := triPeri (m + 2) e f
+  set s₃ := triPeri d b f
+  set s₄ := triPeri d e c
+  set p₁ := quadHalf (m + 2) b d e
+  set p₂ := quadHalf b c e f
+  set p₃ := quadHalf (m + 2) c d f
+  set D0 := triangleDelta (m + 2) b c * triangleDelta (m + 2) e f *
+    triangleDelta d b f * triangleDelta d e c
+  set KB := (-1 : ℝ) ^ s₂ * D0 *
+    Real.sqrt (1 / (((m : ℝ) + 3) * ((e : ℝ) + 2))) /
+      (((m : ℝ) + 2) * ((c : ℝ) + 1))
   have hf_adm : triangleAdmissible (m + 1) (e + 1) f := by
     dsimp only [f]; unfold triangleAdmissible SpinLabel; refine ⟨?_, ?_, ?_, ?_⟩ <;> omega
   by_cases hvalid : 1 ≤ c ∧ tetAdmissible (m + 1) b (c - 1) d (e + 1) f
@@ -749,7 +817,21 @@ private lemma caseB_term_minus (m b c d e : SpinLabel)
           (Real.sqrt_nonneg _)) ?_
         unfold triangleDelta; positivity
       · rw [hp1s1_cast]; dsimp only [D0]; unfold triangleDelta; positivity
-      have hd1 := triangleDeltaSq_dec_both htet.1 htm.1
+      have ht1_pos : (0 : ℝ) < ((triHalf (m + 2) (c₀ + 1) b : ℕ) : ℝ) := by
+        exact_mod_cast (show 0 < triHalf (m + 2) (c₀ + 1) b by
+          obtain ⟨a1, a2, a3, a4⟩ := htet.1; obtain ⟨b1, b2, b3, b4⟩ := htm.1
+          unfold triHalf SpinLabel at *; omega)
+      have ht4_pos : (0 : ℝ) < ((triHalf d (c₀ + 1) e : ℕ) : ℝ) := by
+        exact_mod_cast (show 0 < triHalf d (c₀ + 1) e by
+          obtain ⟨a1, a2, a3, a4⟩ := htet.2.2.2; obtain ⟨b1, b2, b3, b4⟩ := htm.2.2.2
+          unfold triHalf SpinLabel at *; omega)
+      have hne1 : ((triHalf (m + 2) (c₀ + 1) b : ℕ) : ℝ) ≠ 0 := ht1_pos.ne'
+      have hne4 : ((triHalf d (c₀ + 1) e : ℕ) : ℝ) ≠ 0 := ht4_pos.ne'
+      have hd1 : triangleDeltaSq (m + 1) b c₀ =
+          (((triPeri (m + 2) b (c₀ + 1) + 1 : ℕ) : ℝ) / ((triHalf (m + 2) (c₀ + 1) b : ℕ) : ℝ)) *
+            triangleDeltaSq (m + 2) b (c₀ + 1) := by
+        have h := triangleDeltaSq_dec_both htet.1 htm.1
+        rw [div_mul_eq_mul_div, eq_div_iff hne1]; exact h
       have hd2 := triangleDeltaSq_stretched_step m e
       have hd4 : triangleDeltaSq d (e + 1) c₀ =
           (((triHalf d e (c₀ + 1) + 1 : ℕ) : ℝ) / ((triHalf d (c₀ + 1) e : ℕ) : ℝ)) *
@@ -760,21 +842,14 @@ private lemma caseB_term_minus (m b c d e : SpinLabel)
         rw [triangleDeltaSq_perm12 c₀ d (e + 1), triangleDeltaSq_perm23 d c₀ (e + 1),
             triangleDeltaSq_perm12 (c₀ + 1) d e, triangleDeltaSq_perm23 d (c₀ + 1) e] at h
         have eA : triHalf (c₀ + 1) d e = triHalf d (c₀ + 1) e := by unfold triHalf SpinLabel; omega
-        rw [eA] at h; exact h
+        rw [eA] at h
+        rw [div_mul_eq_mul_div, eq_div_iff hne4]; exact h
       have hs1_eq : triPeri b (c₀ + 1) (m + 2) = s₁ := by
         dsimp only [s₁]; unfold triPeri SpinLabel; omega
       have hs1_eq' : triPeri (m + 2) b (c₀ + 1) = s₁ := rfl
       have he3 : triHalf d (e + 1) c₀ = triHalf d e (c₀ + 1) + 1 := by
         obtain ⟨a1, a2, a3, a4⟩ := htet.2.2.2; obtain ⟨b1, b2, b3, b4⟩ := htm.2.2.2
         unfold triHalf SpinLabel at *; omega
-      have ht1_pos : (0 : ℝ) < ((triHalf (m + 2) (c₀ + 1) b : ℕ) : ℝ) := by
-        exact_mod_cast (show 0 < triHalf (m + 2) (c₀ + 1) b by
-          obtain ⟨a1, a2, a3, a4⟩ := htet.1; obtain ⟨b1, b2, b3, b4⟩ := htm.1
-          unfold triHalf SpinLabel at *; omega)
-      have ht4_pos : (0 : ℝ) < ((triHalf d (c₀ + 1) e : ℕ) : ℝ) := by
-        exact_mod_cast (show 0 < triHalf d (c₀ + 1) e by
-          obtain ⟨a1, a2, a3, a4⟩ := htet.2.2.2; obtain ⟨b1, b2, b3, b4⟩ := htm.2.2.2
-          unfold triHalf SpinLabel at *; omega)
       dsimp only [D0, f]; unfold triangleDelta
       rw [hp1s1_cast, hs1_eq, he3]
       simp only [mul_pow, div_pow]
@@ -782,8 +857,6 @@ private lemma caseB_term_minus (m b c d e : SpinLabel)
       rw [Real.sq_sqrt (by positivity), Real.sq_sqrt (by positivity),
           Real.sq_sqrt (by positivity)]
       rw [hd1, hd2, hd4, hs1_eq']
-      have hne1 : ((triHalf (m + 2) (c₀ + 1) b : ℕ) : ℝ) ≠ 0 := ht1_pos.ne'
-      have hne4 : ((triHalf d (c₀ + 1) e : ℕ) : ℝ) ≠ 0 := ht4_pos.ne'
       have hm2 : (m : ℝ) + 2 ≠ 0 := by positivity
       have hm3 : (m : ℝ) + 3 ≠ 0 := by positivity
       have hc1' : (c₀ : ℝ) + 1 ≠ 0 := by positivity
@@ -833,7 +906,7 @@ private lemma caseB_term_minus (m b c d e : SpinLabel)
       · have hnt : ¬ tetAdmissible (m + 1) b (c - 1) d (e + 1) f := fun ht => hvalid ⟨hc1, ht⟩
         have hfail : ¬ triangleAdmissible (m + 1) b (c - 1) ∨
             ¬ triangleAdmissible d (e + 1) (c - 1) := by
-          by_contra hboth; push_neg at hboth
+          by_contra hboth; push Not at hboth
           exact hnt ⟨hboth.1, hf_adm, htet.2.2.1, hboth.2⟩
         rcases hfail with hf1 | hf2
         · have heq : m + 2 + c = b := by
@@ -951,7 +1024,16 @@ private lemma caseB_term_plus (m b c d e : SpinLabel)
           (Real.sqrt_nonneg _)) ?_
         unfold triangleDelta; positivity
       · rw [hp22_cast, hp23_cast]; dsimp only [D0]; unfold triangleDelta; positivity
-      have hd1 := triangleDeltaSq_swap_step htet.1 htp.1
+      have ht1_pos : (0 : ℝ) < ((triHalf (m + 2) b c : ℕ) : ℝ) := by
+        exact_mod_cast (show 0 < triHalf (m + 2) b c by
+          obtain ⟨a1, a2, a3, a4⟩ := htet.1; obtain ⟨b1, b2, b3, b4⟩ := htp.1
+          unfold triHalf SpinLabel at *; omega)
+      have hne1 : ((triHalf (m + 2) b c : ℕ) : ℝ) ≠ 0 := ht1_pos.ne'
+      have hd1 : triangleDeltaSq (m + 1) b (c + 1) =
+          (((triHalf b c (m + 2) + 1 : ℕ) : ℝ) / ((triHalf (m + 2) b c : ℕ) : ℝ)) *
+            triangleDeltaSq (m + 2) b c := by
+        have h := triangleDeltaSq_swap_step htet.1 htp.1
+        rw [div_mul_eq_mul_div, eq_div_iff hne1]; exact h
       have hd2 := triangleDeltaSq_stretched_step m e
       have hd4 : triangleDeltaSq d (e + 1) (c + 1) =
           (((triHalf (c + 1) (e + 1) d : ℕ) : ℝ) / (((triPeri d (e + 1) (c + 1) + 1 : ℕ) : ℝ))) *
@@ -965,21 +1047,14 @@ private lemma caseB_term_plus (m b c d e : SpinLabel)
         have ep : triPeri (c + 1) d (e + 1) = triPeri d (e + 1) (c + 1) := by
           unfold triPeri SpinLabel; omega
         rw [ep] at h
-        have hpos1 : ((triHalf (c + 1) (e + 1) d : ℕ) : ℝ) ≠ 0 := by
-          exact_mod_cast (show 0 < triHalf (c + 1) (e + 1) d by
-            obtain ⟨d1, d2, d3, d4⟩ := htet.2.2.2; unfold triHalf SpinLabel at *; omega).ne'
         have hpos2 : (((triPeri d (e + 1) (c + 1) + 1 : ℕ) : ℝ)) ≠ 0 := by positivity
-        rw [h]; field_simp
+        rw [div_mul_eq_mul_div, eq_div_iff hpos2]; linarith
       have he1 : triHalf b (m + 2) c = triHalf (m + 2) b c := by unfold triHalf SpinLabel; omega
       have he2 : triHalf b (c + 1) (m + 1) = triHalf b c (m + 2) + 1 := by
         obtain ⟨a1, a2, a3, a4⟩ := htet.1; obtain ⟨b1, b2, b3, b4⟩ := htp.1
         unfold triHalf SpinLabel at *; omega
       have he3 : triHalf (c + 1) (e + 1) d = triHalf e c d + 1 := by
         obtain ⟨d1, d2, d3, d4⟩ := htet.2.2.2; unfold triHalf SpinLabel at *; omega
-      have ht1_pos : (0 : ℝ) < ((triHalf (m + 2) b c : ℕ) : ℝ) := by
-        exact_mod_cast (show 0 < triHalf (m + 2) b c by
-          obtain ⟨a1, a2, a3, a4⟩ := htet.1; obtain ⟨b1, b2, b3, b4⟩ := htp.1
-          unfold triHalf SpinLabel at *; omega)
       dsimp only [D0, f]; unfold triangleDelta
       rw [hp22_cast, hp23_cast, he1, he2]
       simp only [mul_pow, div_pow]
@@ -987,7 +1062,6 @@ private lemma caseB_term_plus (m b c d e : SpinLabel)
       rw [Real.sq_sqrt (by positivity), Real.sq_sqrt (by positivity),
           Real.sq_sqrt (by positivity)]
       rw [hd1, hd2, hd4, he3]
-      have hne1 : ((triHalf (m + 2) b c : ℕ) : ℝ) ≠ 0 := ht1_pos.ne'
       have hm2 : (m : ℝ) + 2 ≠ 0 := by positivity
       have hm3 : (m : ℝ) + 3 ≠ 0 := by positivity
       have hc1' : (c : ℝ) + 1 ≠ 0 := by positivity
@@ -1048,7 +1122,10 @@ private lemma racah6j_step_caseB (m b c d e : SpinLabel)
       (fun c' h => by
         have hnt : ¬ tetAdmissible (m + 1) b c' d (e + 1) f := fun ht => h ht.1
         rw [racah6j_eq_zero_of_not_tetAdmissible hnt]; ring)]
-  rw [caseB_term_minus m b c d e htet, caseB_term_plus m b c d e htet, ← mul_add]
+  rw [caseB_term_minus m b c d e htet, caseB_term_plus m b c d e htet]
+  unfold caseBKB caseBRhsMinus
+  dsimp only
+  rw [← mul_add]
   set s₁ := triPeri (m + 2) b c
   set s₂ := triPeri (m + 2) e f
   set s₃ := triPeri d b f
@@ -1079,8 +1156,13 @@ private lemma racah6j_step_caseB (m b c d e : SpinLabel)
   have hp3 : p₁ ≤ p₃ := by
     obtain ⟨a1, a2, a3, a4⟩ := htet.1; obtain ⟨c1, c2, c3, c4⟩ := htet.2.2.1
     dsimp only [p₁, p₃, f]; unfold quadHalf SpinLabel at *; omega
-  rw [← racahSumParams_caseB_stretched s₁ s₂ s₃ s₄ p₁ p₂ p₃
-      hs1_pos hs1 hs2 hs4 hp1_eq hp2 hp3 hbal]
+  have hp3_pos : 1 ≤ p₃ := by omega
+  have hs1_add : (s₁ - 1) + 1 = s₁ := by omega
+  have hp3_add : (p₃ - 1) + 1 = p₃ := by omega
+  have hcaseB := racahSumParams_caseB_stretched (s₁ - 1) s₂ s₃ s₄ p₁ p₂ (p₃ - 1)
+    (by omega) hs2 hs4 hp1_eq hp2 (by omega) (by omega)
+  rw [hs1_add, hp3_add] at hcaseB
+  rw [← hcaseB]
   have hf1 : triangleAdmissible f e (m + 2) :=
     triangleAdmissible_rot (triangleAdmissible_perm23 htet.2.1)
   have hf2 : triangleAdmissible f (m + 1) (e + 1) := by
@@ -1318,7 +1400,7 @@ theorem wigner6j_biedenharn_elliott_dlmf (a b c d e f p q r : SpinLabel) :
 
 theorem wigner6j_zero_left {b c d : SpinLabel} (h : triangleAdmissible b c d) :
     wigner6j 0 b b d c c =
-      (-1 : ℝ) ^ (triPeri b c d) / Real.sqrt (((b : ℝ) + 1) * ((c : ℝ) + 1)) :=
+      (-1 : ℝ) ^ (triPeri b c d) * Real.sqrt (1 / (((b : ℝ) + 1) * ((c : ℝ) + 1))) :=
   racah6j_zero_left h
 
 theorem wigner6j_half_plus_minus {x w z : SpinLabel}

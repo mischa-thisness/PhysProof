@@ -138,10 +138,13 @@ theorem racahDenom_pos (s₁ s₂ s₃ s₄ p₁ p₂ p₃ t : ℕ) :
   repeat apply Nat.mul_pos
   all_goals exact Nat.factorial_pos _
 
+private def racahTermRaw (s₁ s₂ s₃ s₄ p₁ p₂ p₃ t : ℕ) : ℝ :=
+  (-1 : ℝ) ^ t * (((t + 1).factorial : ℕ) : ℝ) /
+    ((racahDenom s₁ s₂ s₃ s₄ p₁ p₂ p₃ t : ℕ) : ℝ)
+
 def racahTerm (s₁ s₂ s₃ s₄ p₁ p₂ p₃ t : ℕ) : ℝ :=
   if s₁ ≤ t ∧ s₂ ≤ t ∧ s₃ ≤ t ∧ s₄ ≤ t ∧ t ≤ p₁ ∧ t ≤ p₂ ∧ t ≤ p₃ then
-    (-1 : ℝ) ^ t * (((t + 1).factorial : ℕ) : ℝ) /
-      ((racahDenom s₁ s₂ s₃ s₄ p₁ p₂ p₃ t : ℕ) : ℝ)
+    racahTermRaw s₁ s₂ s₃ s₄ p₁ p₂ p₃ t
   else 0
 
 def racahSumParams (s₁ s₂ s₃ s₄ p₁ p₂ p₃ : ℕ) : ℝ :=
@@ -150,9 +153,7 @@ def racahSumParams (s₁ s₂ s₃ s₄ p₁ p₂ p₃ : ℕ) : ℝ :=
 
 private lemma racahTerm_of_bounds {s₁ s₂ s₃ s₄ p₁ p₂ p₃ t : ℕ}
     (h : s₁ ≤ t ∧ s₂ ≤ t ∧ s₃ ≤ t ∧ s₄ ≤ t ∧ t ≤ p₁ ∧ t ≤ p₂ ∧ t ≤ p₃) :
-    racahTerm s₁ s₂ s₃ s₄ p₁ p₂ p₃ t =
-      (-1 : ℝ) ^ t * (((t + 1).factorial : ℕ) : ℝ) /
-        ((racahDenom s₁ s₂ s₃ s₄ p₁ p₂ p₃ t : ℕ) : ℝ) := by
+    racahTerm s₁ s₂ s₃ s₄ p₁ p₂ p₃ t = racahTermRaw s₁ s₂ s₃ s₄ p₁ p₂ p₃ t := by
   unfold racahTerm
   simp [h]
 
@@ -202,9 +203,7 @@ private lemma racahSumParams_singleton_of_bounds {s₁ s₂ s₃ s₄ p₁ p₂ 
     (hp1 : t₀ ≤ p₁) (hp2 : t₀ ≤ p₂) (hp3 : t₀ ≤ p₃)
     (hlo : s₁ = t₀ ∨ s₂ = t₀ ∨ s₃ = t₀ ∨ s₄ = t₀)
     (hhi : p₁ = t₀ ∨ p₂ = t₀ ∨ p₃ = t₀) :
-    racahSumParams s₁ s₂ s₃ s₄ p₁ p₂ p₃ =
-      (-1 : ℝ) ^ t₀ * (((t₀ + 1).factorial : ℕ) : ℝ) /
-        ((racahDenom s₁ s₂ s₃ s₄ p₁ p₂ p₃ t₀ : ℕ) : ℝ) := by
+    racahSumParams s₁ s₂ s₃ s₄ p₁ p₂ p₃ = racahTermRaw s₁ s₂ s₃ s₄ p₁ p₂ p₃ t₀ := by
   have h1 : max (max s₁ s₂) (max s₃ s₄) = t₀ := by
     apply le_antisymm
     · exact max_le (max_le hs1 hs2) (max_le hs3 hs4)
@@ -244,7 +243,9 @@ private lemma racahTerm_perm_s_p {s₁ s₂ s₃ s₄ p₁ p₂ p₃ s₁' s₂'
     (hden : racahDenom s₁ s₂ s₃ s₄ p₁ p₂ p₃ t = racahDenom s₁' s₂' s₃' s₄' p₁' p₂' p₃' t) :
     racahTerm s₁ s₂ s₃ s₄ p₁ p₂ p₃ t = racahTerm s₁' s₂' s₃' s₄' p₁' p₂' p₃' t := by
   by_cases h : s₁ ≤ t ∧ s₂ ≤ t ∧ s₃ ≤ t ∧ s₄ ≤ t ∧ t ≤ p₁ ∧ t ≤ p₂ ∧ t ≤ p₃
-  · rw [racahTerm_of_bounds h, racahTerm_of_bounds (hcond.mp h), hden]
+  · rw [racahTerm_of_bounds h, racahTerm_of_bounds (hcond.mp h)]
+    unfold racahTermRaw
+    rw [hden]
   · rw [racahTerm_of_not_bounds h, racahTerm_of_not_bounds (mt hcond.mpr h)]
 
 private lemma racahSumParams_perm_eq {s₁ s₂ s₃ s₄ p₁ p₂ p₃ s₁' s₂' s₃' s₄' p₁' p₂' p₃' : ℕ}
@@ -368,7 +369,7 @@ theorem triangleDeltaSq_zero_left (b : SpinLabel) :
 theorem racah6j_zero_left {b c d : SpinLabel}
     (h : triangleAdmissible b c d) :
     racah6j 0 b b d c c =
-      (-1 : ℝ) ^ (triPeri b c d) / Real.sqrt (((b : ℝ) + 1) * ((c : ℝ) + 1)) := by
+      (-1 : ℝ) ^ (triPeri b c d) * Real.sqrt (1 / (((b : ℝ) + 1) * ((c : ℝ) + 1))) := by
   have htet : tetAdmissible 0 b b d c c :=
     ⟨triangleAdmissible_trivial b, triangleAdmissible_trivial c,
       triangleAdmissible_perm12 (triangleAdmissible_perm23 h),
@@ -398,7 +399,7 @@ theorem racah6j_zero_left {b c d : SpinLabel}
     simp only [hP_eq1, hP_eq2, hP_eq3, hP_eq4, hQ_eq1, hQ_eq2]
     rw [racahSumParams_singleton_of_bounds hble hcle le_rfl le_rfl le_rfl hPle le_rfl
       (Or.inr (Or.inr (Or.inl rfl))) (Or.inl rfl)]
-    unfold racahDenom
+    unfold racahTermRaw racahDenom
     simp only [Nat.sub_self, Nat.factorial_zero, mul_one]
   have hdb : triPeri b c d - b = triHalf c d b := by
     obtain ⟨h1, h2, h3, h4⟩ := h
@@ -417,11 +418,10 @@ theorem racah6j_zero_left {b c d : SpinLabel}
       rw [triangleDelta_perm13]
     rw [h1, h2, triangleDelta, Real.mul_self_sqrt (triangleDeltaSq_nonneg b c d)]
   have h0_eq : triangleDelta 0 b b * triangleDelta 0 c c =
-      1 / Real.sqrt (((b : ℝ) + 1) * ((c : ℝ) + 1)) := by
+      Real.sqrt (1 / (((b : ℝ) + 1) * ((c : ℝ) + 1))) := by
     unfold triangleDelta
     rw [triangleDeltaSq_zero_left, triangleDeltaSq_zero_left,
-        ← Real.sqrt_mul (by positivity), one_div_mul_one_div, Real.sqrt_div (by positivity),
-        Real.sqrt_one]
+        ← Real.sqrt_mul (by positivity), one_div_mul_one_div]
   have hdsq : triangleDeltaSq b c d =
       (((triHalf b c d).factorial * (triHalf b d c).factorial *
         (triHalf c d b).factorial : ℕ) : ℝ) /
@@ -430,7 +430,7 @@ theorem racah6j_zero_left {b c d : SpinLabel}
     simp only [h, ite_true]
   have hprod : triangleDelta 0 b b * triangleDelta 0 c c *
       triangleDelta d b c * triangleDelta d c b =
-      (1 / Real.sqrt (((b : ℝ) + 1) * ((c : ℝ) + 1))) * triangleDeltaSq b c d := by
+      Real.sqrt (1 / (((b : ℝ) + 1) * ((c : ℝ) + 1))) * triangleDeltaSq b c d := by
     rw [mul_assoc (triangleDelta 0 b b * triangleDelta 0 c c), hd_eq, h0_eq]
   rw [hprod, hdsq]
   have hf1 : ((triHalf b c d).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
@@ -438,8 +438,6 @@ theorem racah6j_zero_left {b c d : SpinLabel}
   have hf3 : ((triHalf c d b).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
   have hf4 : (((triPeri b c d + 1).factorial : ℕ) : ℝ) ≠ 0 := by
     exact_mod_cast (Nat.factorial_pos _).ne'
-  have hsq_ne : Real.sqrt (((b : ℝ) + 1) * ((c : ℝ) + 1)) ≠ 0 :=
-    (Real.sqrt_pos.mpr (by positivity)).ne'
   push_cast
   field_simp
 
@@ -510,7 +508,7 @@ theorem racah6j_half_plus_minus {x w z : SpinLabel}
     change racahSumParams (x + 1) (z + 1) (P - 1) P P (x + z + 1) P = _
     rw [racahSumParams_singleton_of_bounds hP_ge1 hP_ge2 (Nat.sub_le P 1) le_rfl
       le_rfl hP_le le_rfl (Or.inr (Or.inr (Or.inr rfl))) (Or.inl rfl)]
-    unfold racahDenom
+    unfold racahTermRaw racahDenom
     have hK : P - (x + 1) = K := by
       obtain ⟨a1, a2, a3, a4⟩ := h1; unfold P K triPeri triHalf SpinLabel at *; omega
     have hR : P - (z + 1) = R := by
@@ -668,7 +666,7 @@ theorem racah6j_half_plus_plus {x w z : SpinLabel}
     simp only [hs1, hs2, hs3, hs4, hp1, hp2, hp3]
     rw [racahSumParams_singleton_of_bounds hP_ge1 hP_ge2 le_rfl le_rfl
       le_rfl hP_le (Nat.le_succ P) (Or.inr (Or.inr (Or.inl rfl))) (Or.inl rfl)]
-    unfold racahDenom
+    unfold racahTermRaw racahDenom
     have hKsub : P - (x + 1) = K - 1 := by
       obtain ⟨b1, b2, b3, b4⟩ := h2; unfold P K triPeri triHalf SpinLabel at *; omega
     have hRsub : P - (z + 1) = R - 1 := by
@@ -774,39 +772,35 @@ theorem racah6j_half_plus_plus_ne_zero {x w z : SpinLabel}
     have hKr : (0 : ℝ) < (triHalf w (z + 1) x : ℝ) := by exact_mod_cast (by omega : 0 < triHalf w (z + 1) x)
     positivity
 
-private lemma inv_sqrt_mul_inv_sqrt {r : ℝ} (hr : 0 ≤ r) :
-    (Real.sqrt r)⁻¹ * (Real.sqrt r)⁻¹ = r⁻¹ := by
-  rw [← mul_inv, Real.mul_self_sqrt hr]
-
 theorem racah6j_half_all_triplet : racah6j 1 1 2 1 1 2 = 1 / 6 := by
   have h : tetAdmissible 1 1 2 1 1 2 := by decide
   unfold racah6j
   simp only [h, ite_true]
-  unfold triangleDelta triangleDeltaSq racahSum racahSumParams racahTerm racahDenom
+  unfold triangleDelta triangleDeltaSq racahSum racahSumParams racahTerm racahTermRaw racahDenom
     triHalf triPeri quadHalf
   have h1 : triangleAdmissible 1 1 2 := by decide
   simp only [h1, ite_true]
   norm_num [Nat.factorial]
-  rw [mul_assoc ((Real.sqrt 6)⁻¹ * (Real.sqrt 6)⁻¹), inv_sqrt_mul_inv_sqrt (by norm_num)]
+  rw [mul_assoc ((Real.sqrt 6)⁻¹ * (Real.sqrt 6)⁻¹), ← mul_inv, Real.mul_self_sqrt (by norm_num)]
   norm_num
 
 theorem racah6j_half_all_singlet : racah6j 1 1 0 1 1 0 = -1 / 2 := by
   have h : tetAdmissible 1 1 0 1 1 0 := by decide
   unfold racah6j
   simp only [h, ite_true]
-  unfold triangleDelta triangleDeltaSq racahSum racahSumParams racahTerm racahDenom
+  unfold triangleDelta triangleDeltaSq racahSum racahSumParams racahTerm racahTermRaw racahDenom
     triHalf triPeri quadHalf
   have h1 : triangleAdmissible 1 1 0 := by decide
   simp only [h1, ite_true]
   norm_num [Nat.factorial]
-  rw [mul_assoc ((Real.sqrt 2)⁻¹ * (Real.sqrt 2)⁻¹), inv_sqrt_mul_inv_sqrt (by norm_num)]
+  rw [mul_assoc ((Real.sqrt 2)⁻¹ * (Real.sqrt 2)⁻¹), ← mul_inv, Real.mul_self_sqrt (by norm_num)]
   norm_num
 
 theorem racah6j_half_mixed : racah6j 1 1 2 1 1 0 = 1 / 2 := by
   have h : tetAdmissible 1 1 2 1 1 0 := by decide
   unfold racah6j
   simp only [h, ite_true]
-  unfold triangleDelta triangleDeltaSq racahSum racahSumParams racahTerm racahDenom
+  unfold triangleDelta triangleDeltaSq racahSum racahSumParams racahTerm racahTermRaw racahDenom
     triHalf triPeri quadHalf
   have h1 : triangleAdmissible 1 1 2 := by decide
   have h2 : triangleAdmissible 1 1 0 := by decide
@@ -815,51 +809,52 @@ theorem racah6j_half_mixed : racah6j 1 1 2 1 1 0 = 1 / 2 := by
   calc (Real.sqrt 6)⁻¹ * (Real.sqrt 2)⁻¹ * (Real.sqrt 2)⁻¹ * (Real.sqrt 6)⁻¹ * 6
       = ((Real.sqrt 6)⁻¹ * (Real.sqrt 6)⁻¹) * ((Real.sqrt 2)⁻¹ * (Real.sqrt 2)⁻¹) * 6 := by ring
     _ = 1 / 2 := by
-        rw [inv_sqrt_mul_inv_sqrt (by norm_num), inv_sqrt_mul_inv_sqrt (by norm_num)]
+        rw [← mul_inv, Real.mul_self_sqrt (by norm_num),
+            ← mul_inv, Real.mul_self_sqrt (by norm_num)]
         norm_num
 
 theorem racah6j_spin1_all : racah6j 2 2 2 2 2 2 = 1 / 6 := by
   have h : tetAdmissible 2 2 2 2 2 2 := by decide
   unfold racah6j
   simp only [h, ite_true]
-  unfold triangleDelta triangleDeltaSq racahSum racahSumParams racahTerm racahDenom
+  unfold triangleDelta triangleDeltaSq racahSum racahSumParams racahTerm racahTermRaw racahDenom
     triHalf triPeri quadHalf
   have h1 : triangleAdmissible 2 2 2 := by decide
   simp only [h1, ite_true]
   have hIcc : Finset.Icc 3 4 = {3, 4} := by decide
   norm_num [hIcc, Nat.factorial]
-  rw [mul_assoc ((Real.sqrt 24)⁻¹ * (Real.sqrt 24)⁻¹), inv_sqrt_mul_inv_sqrt (by norm_num)]
+  rw [mul_assoc ((Real.sqrt 24)⁻¹ * (Real.sqrt 24)⁻¹), ← mul_inv, Real.mul_self_sqrt (by norm_num)]
   norm_num
 
 theorem racah6j_spin1_singlet : racah6j 2 2 0 2 2 0 = 1 / 3 := by
   have h : tetAdmissible 2 2 0 2 2 0 := by decide
   unfold racah6j
   simp only [h, ite_true]
-  unfold triangleDelta triangleDeltaSq racahSum racahSumParams racahTerm racahDenom
+  unfold triangleDelta triangleDeltaSq racahSum racahSumParams racahTerm racahTermRaw racahDenom
     triHalf triPeri quadHalf
   have h1 : triangleAdmissible 2 2 0 := by decide
   simp only [h1, ite_true]
   norm_num [Nat.factorial]
-  rw [mul_assoc ((Real.sqrt 3)⁻¹ * (Real.sqrt 3)⁻¹), inv_sqrt_mul_inv_sqrt (by norm_num)]
+  rw [mul_assoc ((Real.sqrt 3)⁻¹ * (Real.sqrt 3)⁻¹), ← mul_inv, Real.mul_self_sqrt (by norm_num)]
   norm_num
 
 theorem racah6j_spin1_quadruplet : racah6j 2 2 4 2 2 4 = 1 / 30 := by
   have h : tetAdmissible 2 2 4 2 2 4 := by decide
   unfold racah6j
   simp only [h, ite_true]
-  unfold triangleDelta triangleDeltaSq racahSum racahSumParams racahTerm racahDenom
+  unfold triangleDelta triangleDeltaSq racahSum racahSumParams racahTerm racahTermRaw racahDenom
     triHalf triPeri quadHalf
   have h1 : triangleAdmissible 2 2 4 := by decide
   simp only [h1, ite_true]
   norm_num [Nat.factorial]
-  rw [mul_assoc ((Real.sqrt 30)⁻¹ * (Real.sqrt 30)⁻¹), inv_sqrt_mul_inv_sqrt (by norm_num)]
+  rw [mul_assoc ((Real.sqrt 30)⁻¹ * (Real.sqrt 30)⁻¹), ← mul_inv, Real.mul_self_sqrt (by norm_num)]
   norm_num
 
 theorem racah6j_spin1_mixed : racah6j 2 2 2 2 2 4 = 1 / 6 := by
   have h : tetAdmissible 2 2 2 2 2 4 := by decide
   unfold racah6j
   simp only [h, ite_true]
-  unfold triangleDelta triangleDeltaSq racahSum racahSumParams racahTerm racahDenom
+  unfold triangleDelta triangleDeltaSq racahSum racahSumParams racahTerm racahTermRaw racahDenom
     triHalf triPeri quadHalf
   have h1 : triangleAdmissible 2 2 2 := by decide
   have h2 : triangleAdmissible 2 2 4 := by decide
@@ -869,22 +864,23 @@ theorem racah6j_spin1_mixed : racah6j 2 2 2 2 2 4 = 1 / 6 := by
       = ((Real.sqrt 24)⁻¹ * (Real.sqrt 24)⁻¹) * ((Real.sqrt 30)⁻¹ * (Real.sqrt 30)⁻¹) * 120 := by
         ring
     _ = 1 / 6 := by
-        rw [inv_sqrt_mul_inv_sqrt (by norm_num), inv_sqrt_mul_inv_sqrt (by norm_num)]
+        rw [← mul_inv, Real.mul_self_sqrt (by norm_num),
+            ← mul_inv, Real.mul_self_sqrt (by norm_num)]
         norm_num
+
+private def caseAGRaw (s₁ s₂ s₃ s₄ p₁ p₂ p₃ t : ℕ) : ℝ :=
+  (-1 : ℝ) ^ t * (((t + 1).factorial : ℕ) : ℝ) /
+    (((t - s₁).factorial * (t + 1 - s₂).factorial * (t - s₃).factorial * (t - s₄).factorial *
+      (p₁ - (t + 1)).factorial * (p₂ - (t + 1)).factorial * (p₃ - (t + 1)).factorial : ℕ) : ℝ)
 
 private def caseAG (s₁ s₂ s₃ s₄ p₁ p₂ p₃ t : ℕ) : ℝ :=
   if s₁ ≤ t ∧ s₂ ≤ t + 1 ∧ s₃ ≤ t ∧ s₄ ≤ t ∧ t + 1 ≤ p₁ ∧ t + 1 ≤ p₂ ∧ t + 1 ≤ p₃ then
-    (-1 : ℝ) ^ t * (((t + 1).factorial : ℕ) : ℝ) /
-      (((t - s₁).factorial * (t + 1 - s₂).factorial * (t - s₃).factorial * (t - s₄).factorial *
-        (p₁ - 1 - t).factorial * (p₂ - 1 - t).factorial * (p₃ - 1 - t).factorial : ℕ) : ℝ)
+    caseAGRaw s₁ s₂ s₃ s₄ p₁ p₂ p₃ t
   else 0
 
 private lemma caseAG_of_bounds {s₁ s₂ s₃ s₄ p₁ p₂ p₃ t : ℕ}
     (h : s₁ ≤ t ∧ s₂ ≤ t + 1 ∧ s₃ ≤ t ∧ s₄ ≤ t ∧ t + 1 ≤ p₁ ∧ t + 1 ≤ p₂ ∧ t + 1 ≤ p₃) :
-    caseAG s₁ s₂ s₃ s₄ p₁ p₂ p₃ t =
-      (-1 : ℝ) ^ t * (((t + 1).factorial : ℕ) : ℝ) /
-        (((t - s₁).factorial * (t + 1 - s₂).factorial * (t - s₃).factorial * (t - s₄).factorial *
-          (p₁ - 1 - t).factorial * (p₂ - 1 - t).factorial * (p₃ - 1 - t).factorial : ℕ) : ℝ) := by
+    caseAG s₁ s₂ s₃ s₄ p₁ p₂ p₃ t = caseAGRaw s₁ s₂ s₃ s₄ p₁ p₂ p₃ t := by
   unfold caseAG; simp [h]
 
 private lemma caseAG_of_not_bounds {s₁ s₂ s₃ s₄ p₁ p₂ p₃ t : ℕ}
@@ -900,25 +896,21 @@ private def caseABase (s₁ s₂ s₃ s₄ p₁ p₂ p₃ t : ℕ) : ℝ :=
     (((t - s₁).factorial * (t + 1 - s₂).factorial * (t - s₃).factorial * (t - s₄).factorial *
       (p₁ - t).factorial * (p₂ - t).factorial * (p₃ - t).factorial : ℕ) : ℝ)
 
-private lemma nat_factorial_sub_succ {a b : ℕ} (h : b < a) :
-    ((a - b).factorial : ℝ) = ((a : ℝ) - (b : ℝ)) * ((a - 1 - b).factorial : ℝ) := by
-  have heq : a - b = (a - 1 - b) + 1 := by omega
+private lemma nat_factorial_sub_succ {a b : ℕ} (hle : b ≤ a) (h : b + 1 ≤ a) :
+    ((a - b).factorial : ℝ) = ((a : ℝ) - (b : ℝ)) * ((a - (b + 1)).factorial : ℝ) := by
+  have heq : a - b = (a - (b + 1)) + 1 := by omega
   conv_lhs => rw [heq]
   rw [Nat.factorial_succ]
   push_cast
-  have hcast : ((a - 1 - b : ℕ) : ℝ) + 1 = (a : ℝ) - (b : ℝ) := by
-    have hle : b ≤ a := by omega
-    have hsub : (a - b : ℕ) = a - 1 - b + 1 := heq
+  have hcast : ((a - (b + 1) : ℕ) : ℝ) + 1 = (a : ℝ) - (b : ℝ) := by
     have hc : ((a - b : ℕ) : ℝ) = (a : ℝ) - (b : ℝ) := Nat.cast_sub hle
-    rw [← hc, hsub]
+    rw [← hc, heq]
     push_cast
     ring
   rw [hcast]
 
 private lemma nat_factorial_sub_succ_left {a b : ℕ} (h : b ≤ a) :
-    ((a + 1 - b).factorial : ℝ) = ((a : ℝ) + 1 - (b : ℝ)) * ((a - b).factorial : ℝ) := by
-  have heq : a + 1 - b = (a - b) + 1 := by omega
-  conv_lhs => rw [heq]
+    (((a - b) + 1).factorial : ℝ) = ((a : ℝ) + 1 - (b : ℝ)) * ((a - b).factorial : ℝ) := by
   rw [Nat.factorial_succ]
   push_cast
   have hc : ((a - b : ℕ) : ℝ) = (a : ℝ) - (b : ℝ) := Nat.cast_sub h
@@ -953,7 +945,8 @@ private lemma racahTerm_caseA_pointwise (s₁ s₂ s₃ s₄ p₁ p₂ p₃ t : 
         ((t : ℝ) + 1) * ((t : ℝ) + 1 - (s₂ : ℝ)) * B := by
       by_cases h2 : s₂ ≤ t
       · rw [racahTerm_of_bounds (by omega)]
-        unfold B caseABase racahDenom
+        unfold racahTermRaw B caseABase racahDenom
+        rw [show t + 1 - s₂ = (t - s₂) + 1 by omega]
         push_cast
         rw [hfac_t, nat_factorial_sub_succ_left h2]
         have hnz1 : ((t - s₁).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
@@ -974,10 +967,12 @@ private lemma racahTerm_caseA_pointwise (s₁ s₂ s₃ s₄ p₁ p₂ p₃ t : 
         -((t : ℝ) - (s₃ : ℝ)) * ((t : ℝ) + 1 - (s₂ : ℝ)) * B := by
       by_cases h23 : s₂ ≤ t ∧ s₃ < t
       · rw [racahTerm_of_bounds (by omega)]
-        unfold B caseABase racahDenom
+        unfold racahTermRaw B caseABase racahDenom
         have he1 : t - 1 - (s₁ - 1) = t - s₁ := by omega
         have he2 : t - 1 - (s₂ - 1) = t - s₂ := by omega
+        have he3 : t - 1 - s₃ = t - (s₃ + 1) := by omega
         have he4 : t - 1 - (s₄ - 1) = t - s₄ := by omega
+        have he2' : t + 1 - s₂ = (t - s₂) + 1 := by omega
         have hp1e : p₁ - 1 - (t - 1) = p₁ - t := by omega
         have hp2e : p₂ - 1 - (t - 1) = p₂ - t := by omega
         have hp3e : p₃ - 1 - (t - 1) = p₃ - t := by omega
@@ -985,12 +980,13 @@ private lemma racahTerm_caseA_pointwise (s₁ s₂ s₃ s₄ p₁ p₂ p₃ t : 
         have hpow : (-1 : ℝ) ^ (t - 1) = -((-1 : ℝ) ^ t) := by
           conv_rhs => rw [show t = (t - 1) + 1 by omega, pow_succ]
           ring
-        rw [he1, he2, he4, hp1e, hp2e, hp3e, hts, hpow]
+        rw [he1, he2, he3, he4, he2', hp1e, hp2e, hp3e, hts, hpow]
         push_cast
-        rw [nat_factorial_sub_succ_left h23.1, nat_factorial_sub_succ h23.2]
+        rw [nat_factorial_sub_succ_left h23.1,
+            nat_factorial_sub_succ (by omega : s₃ ≤ t) (by omega : s₃ + 1 ≤ t)]
         have hnz1 : ((t - s₁).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
         have hnz2 : ((t - s₂).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
-        have hnz3 : ((t - 1 - s₃).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
+        have hnz3 : ((t - (s₃ + 1)).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
         have hnz4 : ((t - s₄).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
         have hnz5 : ((p₁ - t).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
         have hnz6 : ((p₂ - t).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
@@ -1011,16 +1007,17 @@ private lemma racahTerm_caseA_pointwise (s₁ s₂ s₃ s₄ p₁ p₂ p₃ t : 
         ((t : ℝ) + 1) * ((p₁ : ℝ) - (t : ℝ)) * B := by
       by_cases hlt1 : t < p₁
       · rw [racahTerm_of_bounds (by omega)]
-        unfold B caseABase racahDenom
+        unfold racahTermRaw B caseABase racahDenom
         have he2 : t - (s₂ - 1) = t + 1 - s₂ := by omega
-        rw [he2]
+        have hp1s : p₁ - 1 - t = p₁ - (t + 1) := by omega
+        rw [he2, hp1s]
         push_cast
-        rw [hfac_t, nat_factorial_sub_succ hlt1]
+        rw [hfac_t, nat_factorial_sub_succ (by omega : t ≤ p₁) (by omega : t + 1 ≤ p₁)]
         have hnz1 : ((t - s₁).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
         have hnz2 : ((t + 1 - s₂).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
         have hnz3 : ((t - s₃).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
         have hnz4 : ((t - s₄).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
-        have hnz5 : ((p₁ - 1 - t).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
+        have hnz5 : ((p₁ - (t + 1)).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
         have hnz6 : ((p₂ - t).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
         have hnz7 : ((p₃ - t).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
         have hnz8 : ((p₁ : ℝ) - (t : ℝ)) ≠ 0 := by
@@ -1033,17 +1030,19 @@ private lemma racahTerm_caseA_pointwise (s₁ s₂ s₃ s₄ p₁ p₂ p₃ t : 
         ((t : ℝ) + 1) * ((p₁ : ℝ) - (t : ℝ)) * ((p₂ : ℝ) - (t : ℝ)) * ((p₃ : ℝ) - (t : ℝ)) * B := by
       by_cases hlt : t < p₁ ∧ t < p₂ ∧ t < p₃
       · rw [caseAG_of_bounds (by omega)]
-        unfold B caseABase
+        unfold caseAGRaw B caseABase
         push_cast
-        rw [hfac_t, nat_factorial_sub_succ hlt.1, nat_factorial_sub_succ hlt.2.1,
-            nat_factorial_sub_succ hlt.2.2]
+        rw [hfac_t,
+            nat_factorial_sub_succ (by omega : t ≤ p₁) (by omega : t + 1 ≤ p₁),
+            nat_factorial_sub_succ (by omega : t ≤ p₂) (by omega : t + 1 ≤ p₂),
+            nat_factorial_sub_succ (by omega : t ≤ p₃) (by omega : t + 1 ≤ p₃)]
         have hnz1 : ((t - s₁).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
         have hnz2 : ((t + 1 - s₂).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
         have hnz3 : ((t - s₃).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
         have hnz4 : ((t - s₄).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
-        have hnz5 : ((p₁ - 1 - t).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
-        have hnz6 : ((p₂ - 1 - t).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
-        have hnz7 : ((p₃ - 1 - t).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
+        have hnz5 : ((p₁ - (t + 1)).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
+        have hnz6 : ((p₂ - (t + 1)).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
+        have hnz7 : ((p₃ - (t + 1)).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
         have hp1n : (p₁ : ℝ) - (t : ℝ) ≠ 0 := by
           have : (t : ℝ) < (p₁ : ℝ) := Nat.cast_lt.mpr hlt.1; linarith
         have hp2n : (p₂ : ℝ) - (t : ℝ) ≠ 0 := by
@@ -1065,23 +1064,29 @@ private lemma racahTerm_caseA_pointwise (s₁ s₂ s₃ s₄ p₁ p₂ p₃ t : 
           ((t : ℝ) - (s₄ : ℝ)) * B := by
       by_cases hgt : s₁ < t ∧ s₂ ≤ t ∧ s₃ < t ∧ s₄ < t
       · rw [caseAG_of_bounds (by omega)]
-        unfold B caseABase
+        unfold caseAGRaw B caseABase
+        have he1 : t - 1 - s₁ = t - (s₁ + 1) := by omega
         have he2 : t - 1 + 1 - s₂ = t - s₂ := by omega
-        have hp1e : p₁ - 1 - (t - 1) = p₁ - t := by omega
-        have hp2e : p₂ - 1 - (t - 1) = p₂ - t := by omega
-        have hp3e : p₃ - 1 - (t - 1) = p₃ - t := by omega
+        have he2' : t + 1 - s₂ = (t - s₂) + 1 := by omega
+        have he3 : t - 1 - s₃ = t - (s₃ + 1) := by omega
+        have he4 : t - 1 - s₄ = t - (s₄ + 1) := by omega
+        have hp1e : p₁ - (t - 1 + 1) = p₁ - t := by omega
+        have hp2e : p₂ - (t - 1 + 1) = p₂ - t := by omega
+        have hp3e : p₃ - (t - 1 + 1) = p₃ - t := by omega
         have hts : t - 1 + 1 = t := by omega
         have hpow : (-1 : ℝ) ^ (t - 1) = -((-1 : ℝ) ^ t) := by
           conv_rhs => rw [show t = (t - 1) + 1 by omega, pow_succ]
           ring
-        rw [he2, hp1e, hp2e, hp3e, hts, hpow]
+        rw [he1, he2, he2', he3, he4, hp1e, hp2e, hp3e, hts, hpow]
         push_cast
-        rw [nat_factorial_sub_succ hgt.1, nat_factorial_sub_succ_left hgt.2.1,
-            nat_factorial_sub_succ hgt.2.2.1, nat_factorial_sub_succ hgt.2.2.2]
-        have hnz1 : ((t - 1 - s₁).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
+        rw [nat_factorial_sub_succ (by omega : s₁ ≤ t) (by omega : s₁ + 1 ≤ t),
+            nat_factorial_sub_succ_left hgt.2.1,
+            nat_factorial_sub_succ (by omega : s₃ ≤ t) (by omega : s₃ + 1 ≤ t),
+            nat_factorial_sub_succ (by omega : s₄ ≤ t) (by omega : s₄ + 1 ≤ t)]
+        have hnz1 : ((t - (s₁ + 1)).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
         have hnz2 : ((t - s₂).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
-        have hnz3 : ((t - 1 - s₃).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
-        have hnz4 : ((t - 1 - s₄).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
+        have hnz3 : ((t - (s₃ + 1)).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
+        have hnz4 : ((t - (s₄ + 1)).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
         have hnz5 : ((p₁ - t).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
         have hnz6 : ((p₂ - t).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
         have hnz7 : ((p₃ - t).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
@@ -1209,110 +1214,114 @@ theorem racahSumParams_caseA (s₁ s₂ s₃ s₄ p₁ p₂ p₃ : ℕ)
   linarith
 
 theorem racahSumParams_caseB_stretched (s₁ s₂ s₃ s₄ p₁ p₂ p₃ : ℕ)
-    (hs1_pos : 1 ≤ s₁) (hs1 : s₁ ≤ p₁) (hs2 : s₂ ≤ p₁) (hs4 : s₄ ≤ p₁)
-    (hp1_eq : p₁ = s₃) (hp2 : p₁ ≤ p₂) (hp3 : p₁ ≤ p₃)
-    (hbal : s₁ + s₂ + s₃ + s₄ = p₁ + p₂ + p₃) :
-    ((s₁ : ℝ) + (s₄ : ℝ) - (p₁ : ℝ) + 1) * ((p₃ : ℝ) - (s₄ : ℝ)) *
-      racahSumParams s₁ s₂ s₃ s₄ p₁ p₂ p₃ =
-    ((s₁ : ℝ) + 1) * ((p₁ : ℝ) - (s₁ : ℝ) + 1) *
-      racahSumParams (s₁ - 1) s₂ s₃ s₄ p₁ p₂ (p₃ - 1) +
-    ((p₂ : ℝ) - (s₂ : ℝ) + 1) * ((p₂ : ℝ) - (s₃ : ℝ) + 1) *
-      racahSumParams s₁ s₂ s₃ (s₄ + 1) p₁ (p₂ + 1) p₃ := by
-  have hT_val : racahSumParams s₁ s₂ s₃ s₄ p₁ p₂ p₃ =
+    (hs1 : s₁ + 1 ≤ p₁) (hs2 : s₂ ≤ p₁) (hs4 : s₄ ≤ p₁)
+    (hp1_eq : p₁ = s₃) (hp2 : p₁ ≤ p₂) (hp3 : p₁ ≤ p₃ + 1)
+    (hbal : (s₁ + 1) + s₂ + s₃ + s₄ = p₁ + p₂ + (p₃ + 1)) :
+    ((((s₁ + 1 : ℕ) : ℝ) + (s₄ : ℝ) - (p₁ : ℝ) + 1) * (((p₃ + 1 : ℕ) : ℝ) - (s₄ : ℝ))) *
+      racahSumParams (s₁ + 1) s₂ s₃ s₄ p₁ p₂ (p₃ + 1) =
+    ((((s₁ + 1 : ℕ) : ℝ) + 1) * ((p₁ : ℝ) - ((s₁ + 1 : ℕ) : ℝ) + 1)) *
+      racahSumParams s₁ s₂ s₃ s₄ p₁ p₂ p₃ +
+    (((p₂ : ℝ) - (s₂ : ℝ) + 1) * ((p₂ : ℝ) - (s₃ : ℝ) + 1)) *
+      racahSumParams (s₁ + 1) s₂ s₃ (s₄ + 1) p₁ (p₂ + 1) (p₃ + 1) := by
+  have hT_val : racahSumParams (s₁ + 1) s₂ s₃ s₄ p₁ p₂ (p₃ + 1) =
       (-1 : ℝ) ^ p₁ * (((p₁ + 1).factorial : ℕ) : ℝ) /
-        (((p₁ - s₁).factorial * (p₁ - s₂).factorial * (p₁ - s₄).factorial *
-          (p₂ - p₁).factorial * (p₃ - p₁).factorial : ℕ) : ℝ) := by
+        (((p₁ - (s₁ + 1)).factorial * (p₁ - s₂).factorial * (p₁ - s₄).factorial *
+          (p₂ - p₁).factorial * (p₃ + 1 - p₁).factorial : ℕ) : ℝ) := by
     rw [racahSumParams_singleton_of_bounds hs1 hs2 (by omega) hs4 le_rfl hp2 hp3
       (Or.inr (Or.inr (Or.inl hp1_eq.symm))) (Or.inl rfl)]
-    unfold racahDenom
+    unfold racahTermRaw racahDenom
     simp only [hp1_eq, Nat.sub_self, Nat.factorial_zero, mul_one]
-  set T := racahSumParams s₁ s₂ s₃ s₄ p₁ p₂ p₃
-  have hSm : ((p₁ : ℝ) - (s₁ : ℝ) + 1) *
-      racahSumParams (s₁ - 1) s₂ s₃ s₄ p₁ p₂ (p₃ - 1) =
-      ((p₃ : ℝ) - (p₁ : ℝ)) * T := by
-    by_cases hlt : p₁ < p₃
+  set T := racahSumParams (s₁ + 1) s₂ s₃ s₄ p₁ p₂ (p₃ + 1)
+  have hSm : ((p₁ : ℝ) - ((s₁ + 1 : ℕ) : ℝ) + 1) *
+      racahSumParams s₁ s₂ s₃ s₄ p₁ p₂ p₃ =
+      (((p₃ + 1 : ℕ) : ℝ) - (p₁ : ℝ)) * T := by
+    by_cases hlt : p₁ < p₃ + 1
     · rw [racahSumParams_singleton_of_bounds (by omega) hs2 (by omega) hs4 le_rfl hp2 (by omega)
         (Or.inr (Or.inr (Or.inl hp1_eq.symm))) (Or.inl rfl)]
-      unfold racahDenom
-      have he1 : p₁ - (s₁ - 1) = p₁ + 1 - s₁ := by omega
-      rw [he1, show T = _ from hT_val]
+      unfold racahTermRaw racahDenom
+      rw [show T = _ from hT_val]
       simp only [hp1_eq, Nat.sub_self, Nat.factorial_zero, mul_one]
+      have he1 : s₃ - s₁ = (s₃ - (s₁ + 1)) + 1 := by omega
+      have he3 : p₃ - s₃ = p₃ + 1 - (s₃ + 1) := by omega
+      rw [he1, he3]
       push_cast
-      rw [nat_factorial_sub_succ_left (by omega : s₁ ≤ s₃),
-          nat_factorial_sub_succ (by omega : s₃ < p₃)]
-      have hnz1 : ((s₃ - s₁).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
+      rw [nat_factorial_sub_succ_left (by omega : s₁ + 1 ≤ s₃),
+          nat_factorial_sub_succ (by omega : s₃ ≤ p₃ + 1) (by omega : s₃ + 1 ≤ p₃ + 1)]
+      have hnz1 : ((s₃ - (s₁ + 1)).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
       have hnz2 : ((s₃ - s₂).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
       have hnz4 : ((s₃ - s₄).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
       have hnz5 : ((p₂ - s₃).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
-      have hnz6 : ((p₃ - 1 - s₃).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
-      have hnz7 : (s₃ : ℝ) + 1 - (s₁ : ℝ) ≠ 0 := by
-        have : (s₁ : ℝ) ≤ (s₃ : ℝ) := Nat.cast_le.mpr (by omega); linarith
-      have hnz8 : (p₃ : ℝ) - (s₃ : ℝ) ≠ 0 := by
-        have : (s₃ : ℝ) < (p₃ : ℝ) := Nat.cast_lt.mpr (by omega); linarith
+      have hnz6 : ((p₃ + 1 - (s₃ + 1)).factorial : ℝ) ≠ 0 := by
+        exact_mod_cast (Nat.factorial_pos _).ne'
+      have hnz7 : (s₃ : ℝ) + 1 - (((s₁ + 1 : ℕ) : ℝ)) ≠ 0 := by
+        have : ((s₁ + 1 : ℕ) : ℝ) ≤ (s₃ : ℝ) := Nat.cast_le.mpr (by omega); linarith
+      have hnz8 : ((p₃ + 1 : ℕ) : ℝ) - (s₃ : ℝ) ≠ 0 := by
+        have : (s₃ : ℝ) < ((p₃ + 1 : ℕ) : ℝ) := Nat.cast_lt.mpr (by omega); linarith
+      push_cast at hnz7 hnz8 ⊢
       field_simp
       ring
-    · have hgt : min p₁ (min p₂ (p₃ - 1)) < max (max (s₁ - 1) s₂) (max s₃ s₄) := by
-        have h1 : min p₁ (min p₂ (p₃ - 1)) ≤ p₃ - 1 :=
+    · have hgt : min p₁ (min p₂ p₃) < max (max s₁ s₂) (max s₃ s₄) := by
+        have h1 : min p₁ (min p₂ p₃) ≤ p₃ :=
           le_trans (min_le_right _ _) (min_le_right _ _)
-        have h2 : s₃ ≤ max (max (s₁ - 1) s₂) (max s₃ s₄) :=
+        have h2 : s₃ ≤ max (max s₁ s₂) (max s₃ s₄) :=
           le_trans (le_max_left _ _) (le_max_right _ _)
         omega
       rw [racahSumParams_eq_zero_of_gt hgt]
-      have : (p₃ : ℝ) = (p₁ : ℝ) := by exact_mod_cast (by omega : p₃ = p₁)
+      have : ((p₃ + 1 : ℕ) : ℝ) = (p₁ : ℝ) := by exact_mod_cast (by omega : p₃ + 1 = p₁)
       rw [this]; ring
   have hSp : ((p₂ : ℝ) - (s₃ : ℝ) + 1) *
-      racahSumParams s₁ s₂ s₃ (s₄ + 1) p₁ (p₂ + 1) p₃ =
+      racahSumParams (s₁ + 1) s₂ s₃ (s₄ + 1) p₁ (p₂ + 1) (p₃ + 1) =
       ((p₁ : ℝ) - (s₄ : ℝ)) * T := by
     by_cases hlt : s₄ < p₁
     · rw [racahSumParams_singleton_of_bounds hs1 hs2 (by omega) (by omega) le_rfl (by omega) hp3
         (Or.inr (Or.inr (Or.inl hp1_eq.symm))) (Or.inl rfl)]
-      unfold racahDenom
+      unfold racahTermRaw racahDenom
       rw [show T = _ from hT_val]
       simp only [hp1_eq, Nat.sub_self, Nat.factorial_zero, mul_one]
-      have he4 : s₃ - (s₄ + 1) = s₃ - 1 - s₄ := by omega
-      rw [he4]
+      have he2 : p₂ + 1 - s₃ = (p₂ - s₃) + 1 := by omega
+      rw [he2]
       push_cast
-      rw [nat_factorial_sub_succ (by omega : s₄ < s₃),
+      rw [nat_factorial_sub_succ (by omega : s₄ ≤ s₃) (by omega : s₄ + 1 ≤ s₃),
           nat_factorial_sub_succ_left (by omega : s₃ ≤ p₂)]
-      have hnz1 : ((s₃ - s₁).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
+      have hnz1 : ((s₃ - (s₁ + 1)).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
       have hnz2 : ((s₃ - s₂).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
-      have hnz4 : ((s₃ - 1 - s₄).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
+      have hnz4 : ((s₃ - (s₄ + 1)).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
       have hnz5 : ((p₂ - s₃).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
-      have hnz6 : ((p₃ - s₃).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
+      have hnz6 : ((p₃ + 1 - s₃).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
       have hnz7 : (p₂ : ℝ) + 1 - (s₃ : ℝ) ≠ 0 := by
         have : (s₃ : ℝ) ≤ (p₂ : ℝ) := Nat.cast_le.mpr (by omega); linarith
       have hnz8 : (s₃ : ℝ) - (s₄ : ℝ) ≠ 0 := by
         have : (s₄ : ℝ) < (s₃ : ℝ) := Nat.cast_lt.mpr (by omega); linarith
       field_simp
       ring
-    · have hgt : min p₁ (min (p₂ + 1) p₃) < max (max s₁ s₂) (max s₃ (s₄ + 1)) := by
-        have h1 : min p₁ (min (p₂ + 1) p₃) ≤ p₁ := min_le_left _ _
-        have h2 : s₄ + 1 ≤ max (max s₁ s₂) (max s₃ (s₄ + 1)) :=
+    · have hgt : min p₁ (min (p₂ + 1) (p₃ + 1)) < max (max (s₁ + 1) s₂) (max s₃ (s₄ + 1)) := by
+        have h1 : min p₁ (min (p₂ + 1) (p₃ + 1)) ≤ p₁ := min_le_left _ _
+        have h2 : s₄ + 1 ≤ max (max (s₁ + 1) s₂) (max s₃ (s₄ + 1)) :=
           le_trans (le_max_right _ _) (le_max_right _ _)
         omega
       rw [racahSumParams_eq_zero_of_gt hgt]
       have : (s₄ : ℝ) = (p₁ : ℝ) := by exact_mod_cast (by omega : s₄ = p₁)
       rw [this]; ring
-  have h1 : ((s₁ : ℝ) + 1) * ((p₁ : ℝ) - (s₁ : ℝ) + 1) *
-      racahSumParams (s₁ - 1) s₂ s₃ s₄ p₁ p₂ (p₃ - 1) =
-      ((s₁ : ℝ) + 1) * ((p₃ : ℝ) - (p₁ : ℝ)) * T := by
-    calc _ = ((s₁ : ℝ) + 1) * (((p₁ : ℝ) - (s₁ : ℝ) + 1) *
-          racahSumParams (s₁ - 1) s₂ s₃ s₄ p₁ p₂ (p₃ - 1)) := by ring
-      _ = ((s₁ : ℝ) + 1) * (((p₃ : ℝ) - (p₁ : ℝ)) * T) := by rw [hSm]
+  have h1 : (((s₁ + 1 : ℕ) : ℝ) + 1) * ((p₁ : ℝ) - ((s₁ + 1 : ℕ) : ℝ) + 1) *
+      racahSumParams s₁ s₂ s₃ s₄ p₁ p₂ p₃ =
+      (((s₁ + 1 : ℕ) : ℝ) + 1) * (((p₃ + 1 : ℕ) : ℝ) - (p₁ : ℝ)) * T := by
+    calc _ = (((s₁ + 1 : ℕ) : ℝ) + 1) * (((p₁ : ℝ) - ((s₁ + 1 : ℕ) : ℝ) + 1) *
+          racahSumParams s₁ s₂ s₃ s₄ p₁ p₂ p₃) := by ring
+      _ = (((s₁ + 1 : ℕ) : ℝ) + 1) * ((((p₃ + 1 : ℕ) : ℝ) - (p₁ : ℝ)) * T) := by rw [hSm]
       _ = _ := by ring
   have h2 : ((p₂ : ℝ) - (s₂ : ℝ) + 1) * ((p₂ : ℝ) - (s₃ : ℝ) + 1) *
-      racahSumParams s₁ s₂ s₃ (s₄ + 1) p₁ (p₂ + 1) p₃ =
+      racahSumParams (s₁ + 1) s₂ s₃ (s₄ + 1) p₁ (p₂ + 1) (p₃ + 1) =
       ((p₂ : ℝ) - (s₂ : ℝ) + 1) * ((p₁ : ℝ) - (s₄ : ℝ)) * T := by
     calc _ = ((p₂ : ℝ) - (s₂ : ℝ) + 1) * (((p₂ : ℝ) - (s₃ : ℝ) + 1) *
-          racahSumParams s₁ s₂ s₃ (s₄ + 1) p₁ (p₂ + 1) p₃) := by ring
+          racahSumParams (s₁ + 1) s₂ s₃ (s₄ + 1) p₁ (p₂ + 1) (p₃ + 1)) := by ring
       _ = ((p₂ : ℝ) - (s₂ : ℝ) + 1) * (((p₁ : ℝ) - (s₄ : ℝ)) * T) := by rw [hSp]
       _ = _ := by ring
   rw [h1, h2]
-  have hbalR : (s₁ : ℝ) + (s₂ : ℝ) + (s₃ : ℝ) + (s₄ : ℝ) = (p₁ : ℝ) + (p₂ : ℝ) + (p₃ : ℝ) := by
-    exact_mod_cast hbal
+  have hbalR : (((s₁ + 1 : ℕ) : ℝ)) + (s₂ : ℝ) + (s₃ : ℝ) + (s₄ : ℝ) =
+      (p₁ : ℝ) + (p₂ : ℝ) + (((p₃ + 1 : ℕ) : ℝ)) := by exact_mod_cast hbal
   have hp1R : (p₁ : ℝ) = (s₃ : ℝ) := by exact_mod_cast hp1_eq
-  have hp2R : (p₂ : ℝ) = (s₁ : ℝ) + (s₂ : ℝ) + (s₃ : ℝ) + (s₄ : ℝ) - (p₁ : ℝ) - (p₃ : ℝ) := by
-    linarith
+  have hp2R : (p₂ : ℝ) = (((s₁ + 1 : ℕ) : ℝ)) + (s₂ : ℝ) + (s₃ : ℝ) + (s₄ : ℝ) -
+      (p₁ : ℝ) - (((p₃ + 1 : ℕ) : ℝ)) := by linarith
   rw [hp2R, hp1R]
   ring
 

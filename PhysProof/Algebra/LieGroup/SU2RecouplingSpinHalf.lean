@@ -11,21 +11,6 @@ open PhysProof.SU2PolynomialRepresentation PhysProof.SU2PolynomialUnitarity
 open PhysProof.SU2PolynomialTensorIntertwiners PhysProof.SU2PolynomialClebschGordan
 open PhysProof.SU2PolynomialUnitaryClebschGordan
 
-private theorem delta_pow_eq (r : ℕ) :
-    delta ^ r = ∑ s ∈ Finset.range (r + 1),
-      ((-1 : ℂ) ^ s * (r.choose s : ℂ)) •
-        pair (X 0 ^ (r - s) * X 1 ^ s) (X 0 ^ s * X 1 ^ (r - s)) := by
-  have hsub : delta = (-pair (X 1) (X 0)) + pair (X 0) (X 1) := by
-    unfold delta; ring
-  rw [hsub, add_pow]
-  refine Finset.sum_congr rfl fun s _ => ?_
-  rw [neg_pow (pair (X 1) (X 0)), ← pair_pow, ← pair_pow, mul_assoc ((-1 : BiPoly) ^ s),
-      ← pair_mul]
-  have h1 : (X 1 ^ s * X 0 ^ (r - s) : Poly) = X 0 ^ (r - s) * X 1 ^ s := mul_comm _ _
-  rw [h1, Algebra.smul_def, map_mul, map_pow]
-  simp only [map_neg, map_one, map_natCast]
-  ring
-
 private theorem coeff_pair_monomial (n m : ℕ) (i : Fin (n + 1)) (j : Fin (m + 1))
     (a b : ℕ) (ha : a ≤ n) (hb : b ≤ m) :
     ((pair (X 0 ^ (n - a) * X 1 ^ a) (X 0 ^ (m - b) * X 1 ^ b)).coeff
@@ -48,11 +33,24 @@ private theorem coeff_pair_monomial (n m : ℕ) (i : Fin (n + 1)) (j : Fin (m + 
 theorem entries_injection_highest (n m r : ℕ) (hn : r ≤ n) (hm : r ≤ m)
     (i : Fin (n + 1)) (j : Fin (m + 1)) :
     entries n m (injection n m r hn hm
-      (SU2PolynomialIrreducibility.basisVector (degree n m r) 0)) j i =
+      (SU2PolynomialIrreducibility.basisVector (degree n m r) 0)) j i *
+      (scale n i * scale m j) =
       if i.val + j.val = r then
-        (-1 : ℂ) ^ i.val * (r.choose i.val : ℂ) * ((degree n m r).choose (m - r) : ℂ) /
-          (scale n i * scale m j)
+        (-1 : ℂ) ^ i.val * (r.choose i.val : ℂ) * ((degree n m r).choose (m - r) : ℂ)
       else 0 := by
+  have delta_pow_eq : delta ^ r = ∑ s ∈ Finset.range (r + 1),
+      ((-1 : ℂ) ^ s * (r.choose s : ℂ)) •
+        pair (X 0 ^ (r - s) * X 1 ^ s) (X 0 ^ s * X 1 ^ (r - s)) := by
+    have hsub : delta = (-pair (X 1) (X 0)) + pair (X 0) (X 1) := by
+      unfold delta; ring
+    rw [hsub, add_pow]
+    refine Finset.sum_congr rfl fun s _ => ?_
+    rw [neg_pow (pair (X 1) (X 0)), ← pair_pow, ← pair_pow, mul_assoc ((-1 : BiPoly) ^ s),
+        ← pair_mul]
+    have h1 : (X 1 ^ s * X 0 ^ (r - s) : Poly) = X 0 ^ (r - s) * X 1 ^ s := mul_comm _ _
+    rw [h1, Algebra.smul_def, map_mul, map_pow]
+    simp only [map_neg, map_one, map_natCast]
+    ring
   rw [entries_injection, normalization_basisVector, map_smul]
   have hsc0 : scale (degree n m r) 0 = 1 := by
     unfold scale; simp
@@ -115,73 +113,82 @@ theorem entries_injection_highest (n m r : ℕ) (hn : r ≤ n) (hm : r ≤ m)
       have hc : ¬ (i.val = s ∧ j.val = r - s) := fun h => hij (by omega)
       simp [hc]
   rw [hsum]
-  split_ifs <;> simp
+  have hne : scale n i * scale m j ≠ 0 := mul_ne_zero (scale_ne_zero n i) (scale_ne_zero m j)
+  rw [div_mul_cancel₀ _ hne]
 
-private theorem sum_choose_hockey (b r : ℕ) :
-    (∑ i ∈ Finset.range (r + 1), (b + i).choose i) = (b + r + 1).choose r := by
-  induction r with
-  | zero => simp
-  | succ r ih =>
-    rw [Finset.sum_range_succ, ih]
-    have h1 : b + (r + 1) + 1 = (b + r + 1) + 1 := by omega
-    rw [h1, Nat.choose_succ_succ]
-    have h2 : b + (r + 1) = b + r + 1 := by omega
-    rw [h2, Nat.add_comm]
+def chooseSqSum (n m r : ℕ) : ℝ :=
+  ∑ i ∈ Finset.range (r + 1),
+    ((r.choose i : ℝ) ^ 2) / ((n.choose i : ℝ) * (m.choose (r - i) : ℝ))
 
-private theorem sum_choose_upper_vandermonde (a b r : ℕ) :
-    (∑ i ∈ Finset.range (r + 1), (a + i).choose i * (b + (r - i)).choose (r - i)) =
-      (a + b + r + 1).choose r := by
-  induction a generalizing r with
-  | zero =>
-    have h1 : (∑ i ∈ Finset.range (r + 1),
-        (0 + i).choose i * (b + (r - i)).choose (r - i)) =
-        ∑ k ∈ Finset.range (r + 1), (b + k).choose k := by
-      rw [← Finset.sum_range_reflect (fun k => (b + k).choose k) (r + 1)]
-      refine Finset.sum_congr rfl fun i hi => ?_
-      have hir : i ≤ r := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
-      have hsub : r + 1 - 1 - i = r - i := by omega
-      rw [hsub, zero_add, Nat.choose_self, one_mul]
-    rw [h1, sum_choose_hockey, zero_add]
-  | succ a iha =>
-    induction r with
-    | zero => simp
-    | succ r ihr =>
-      rw [Finset.sum_range_succ']
-      have hsplit : (∑ k ∈ Finset.range (r + 1),
-          (a + 1 + (k + 1)).choose (k + 1) * (b + (r + 1 - (k + 1))).choose (r + 1 - (k + 1))) =
-          (∑ k ∈ Finset.range (r + 1),
-            (a + (k + 1)).choose (k + 1) * (b + (r - k)).choose (r - k)) +
-          (∑ k ∈ Finset.range (r + 1),
-            ((a + 1) + k).choose k * (b + (r - k)).choose (r - k)) := by
-        rw [← Finset.sum_add_distrib]
-        refine Finset.sum_congr rfl fun k _ => ?_
-        have hs1 : a + 1 + (k + 1) = (a + (k + 1)) + 1 := by omega
-        have hs2 : r + 1 - (k + 1) = r - k := by omega
-        rw [hs1, hs2, Nat.choose_succ_succ]
-        have hs3 : a + (k + 1) = a + 1 + k := by omega
-        rw [hs3, add_mul, Nat.add_comm]
-      rw [hsplit]
-      have hfirst : (∑ k ∈ Finset.range (r + 1),
-          (a + (k + 1)).choose (k + 1) * (b + (r - k)).choose (r - k)) +
-          (a + 1 + 0).choose 0 * (b + (r + 1 - 0)).choose (r + 1 - 0) =
-          (a + b + (r + 1) + 1).choose (r + 1) := by
-        conv_rhs => rw [← iha (r + 1), Finset.sum_range_succ']
-        simp only [Nat.add_zero, Nat.sub_zero, Nat.choose_zero_right, one_mul]
-        apply congrArg (· + (b + (r + 1)).choose (r + 1))
-        refine Finset.sum_congr rfl fun k _ => ?_
-        have hs : r + 1 - (k + 1) = r - k := by omega
-        rw [hs]
-      rw [Nat.add_right_comm, hfirst, ihr]
-      have he1 : a + 1 + b + (r + 1) + 1 = (a + b + (r + 1) + 1) + 1 := by omega
-      have he2 : a + 1 + b + r + 1 = a + b + (r + 1) + 1 := by omega
-      rw [he1, he2, Nat.choose_succ_succ (a + b + (r + 1) + 1) r, Nat.add_comm]
+def chooseSqSumClosed (n m r : ℕ) : ℝ :=
+  (((r.factorial * (n - r).factorial * (m - r).factorial *
+    (n + m - r + 1).factorial : ℕ) : ℝ)) /
+  (((n.factorial * m.factorial * (n + m - 2 * r + 1).factorial : ℕ) : ℝ))
 
 theorem sum_choose_sq_div_choose (n m r : ℕ) (hn : r ≤ n) (hm : r ≤ m) :
-    (∑ i ∈ Finset.range (r + 1),
-      ((r.choose i : ℝ) ^ 2) / ((n.choose i : ℝ) * (m.choose (r - i) : ℝ))) =
-      (((r.factorial * (n - r).factorial * (m - r).factorial *
-        (n + m - r + 1).factorial : ℕ) : ℝ)) /
-      (((n.factorial * m.factorial * (n + m - 2 * r + 1).factorial : ℕ) : ℝ)) := by
+    chooseSqSum n m r = chooseSqSumClosed n m r := by
+  have sum_choose_hockey : ∀ b k : ℕ,
+      (∑ i ∈ Finset.range (k + 1), (b + i).choose i) = (b + k + 1).choose k := by
+    intro b k
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      rw [Finset.sum_range_succ, ih]
+      have h1 : b + (k + 1) + 1 = (b + k + 1) + 1 := by omega
+      rw [h1, Nat.choose_succ_succ]
+      have h2 : b + (k + 1) = b + k + 1 := by omega
+      rw [h2, Nat.add_comm]
+  have sum_choose_upper_vandermonde : ∀ a b k : ℕ,
+      (∑ i ∈ Finset.range (k + 1), (a + i).choose i * (b + (k - i)).choose (k - i)) =
+        (a + b + k + 1).choose k := by
+    intro a
+    induction a with
+    | zero =>
+      intro b k
+      have h1 : (∑ i ∈ Finset.range (k + 1),
+          (0 + i).choose i * (b + (k - i)).choose (k - i)) =
+          ∑ j ∈ Finset.range (k + 1), (b + j).choose j := by
+        rw [← Finset.sum_range_reflect (fun j => (b + j).choose j) (k + 1)]
+        refine Finset.sum_congr rfl fun i hi => ?_
+        have hik : i ≤ k := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
+        have hsub : k + 1 - 1 - i = k - i := by omega
+        rw [hsub, zero_add, Nat.choose_self, one_mul]
+      rw [h1, sum_choose_hockey, zero_add]
+    | succ a iha =>
+      intro b k
+      induction k with
+      | zero => simp
+      | succ k ihk =>
+        rw [Finset.sum_range_succ']
+        have hsplit : (∑ j ∈ Finset.range (k + 1),
+            (a + 1 + (j + 1)).choose (j + 1) * (b + (k + 1 - (j + 1))).choose (k + 1 - (j + 1))) =
+            (∑ j ∈ Finset.range (k + 1),
+              (a + (j + 1)).choose (j + 1) * (b + (k - j)).choose (k - j)) +
+            (∑ j ∈ Finset.range (k + 1),
+              ((a + 1) + j).choose j * (b + (k - j)).choose (k - j)) := by
+          rw [← Finset.sum_add_distrib]
+          refine Finset.sum_congr rfl fun j _ => ?_
+          have hs1 : a + 1 + (j + 1) = (a + (j + 1)) + 1 := by omega
+          have hs2 : k + 1 - (j + 1) = k - j := by omega
+          rw [hs1, hs2, Nat.choose_succ_succ]
+          have hs3 : a + (j + 1) = a + 1 + j := by omega
+          rw [hs3, add_mul, Nat.add_comm]
+        rw [hsplit]
+        have hfirst : (∑ j ∈ Finset.range (k + 1),
+            (a + (j + 1)).choose (j + 1) * (b + (k - j)).choose (k - j)) +
+            (a + 1 + 0).choose 0 * (b + (k + 1 - 0)).choose (k + 1 - 0) =
+            (a + b + (k + 1) + 1).choose (k + 1) := by
+          conv_rhs => rw [← iha b (k + 1), Finset.sum_range_succ']
+          simp only [Nat.add_zero, Nat.sub_zero, Nat.choose_zero_right, one_mul]
+          apply congrArg (· + (b + (k + 1)).choose (k + 1))
+          refine Finset.sum_congr rfl fun j _ => ?_
+          have hs : k + 1 - (j + 1) = k - j := by omega
+          rw [hs]
+        rw [Nat.add_right_comm, hfirst, ihk]
+        have he1 : a + 1 + b + (k + 1) + 1 = (a + b + (k + 1) + 1) + 1 := by omega
+        have he2 : a + 1 + b + k + 1 = a + b + (k + 1) + 1 := by omega
+        rw [he1, he2, Nat.choose_succ_succ (a + b + (k + 1) + 1) k, Nat.add_comm]
+  unfold chooseSqSum chooseSqSumClosed
   have hterm : ∀ i ∈ Finset.range (r + 1),
       ((r.choose i : ℝ) ^ 2) / ((n.choose i : ℝ) * (m.choose (r - i) : ℝ)) =
       (((r.factorial * r.factorial * (n - r).factorial * (m - r).factorial : ℕ) : ℝ) /
@@ -266,18 +273,31 @@ theorem sum_choose_sq_div_choose (n m r : ℕ) (hn : r ≤ n) (hm : r ≤ m) :
   rw [hcvc]
   field_simp
 
+def componentGramFormula (n m r : ℕ) : ℝ :=
+  (((degree n m r).factorial * r.factorial * (n + m - r + 1).factorial : ℕ) : ℝ) /
+    (((n - r).factorial * (m - r).factorial * n.factorial * m.factorial *
+      (degree n m r + 1) : ℕ) : ℝ)
+
 theorem componentGramScalar_eq (n m : ℕ) (r : Component n m) :
-    componentGramScalar n m r =
-      (((componentDegree n m r).factorial * r.val.factorial *
-        (n + m - r.val + 1).factorial : ℕ) : ℝ) /
-      (((n - r.val).factorial * (m - r.val).factorial *
-        n.factorial * m.factorial * (componentDegree n m r + 1) : ℕ) : ℝ) := by
+    componentGramScalar n m r = componentGramFormula n m r.val := by
+  unfold componentGramFormula
   have hn : r.val ≤ n := component_le_left n m r
   have hm : r.val ≤ m := component_le_right n m r
+  have hentry : ∀ (i : Fin (n + 1)) (j : Fin (m + 1)),
+      entries n m (injection n m r.val hn hm
+        (SU2PolynomialIrreducibility.basisVector (degree n m r.val) 0)) j i =
+        if i.val + j.val = r.val then
+          (-1 : ℂ) ^ i.val * (r.val.choose i.val : ℂ) * ((degree n m r.val).choose (m - r.val) : ℂ) /
+            (scale n i * scale m j)
+        else 0 := fun i j => by
+    have hmul := entries_injection_highest n m r.val hn hm i j
+    have hne : scale n i * scale m j ≠ 0 := mul_ne_zero (scale_ne_zero n i) (scale_ne_zero m j)
+    split_ifs at hmul ⊢
+    · exact (eq_div_iff hne).mpr hmul
+    · exact (mul_eq_zero.mp hmul).resolve_right hne
   have hsum : componentGramScalar n m r =
-      (((degree n m r.val).choose (m - r.val) : ℝ) ^ 2) *
-        ∑ i ∈ Finset.range (r.val + 1),
-          ((r.val.choose i : ℝ) ^ 2) / ((n.choose i : ℝ) * (m.choose (r.val - i) : ℝ)) := by
+      (((degree n m r.val).choose (m - r.val) : ℝ) ^ 2) * chooseSqSum n m r.val := by
+    unfold chooseSqSum
     change (∑ j : Fin (m + 1), ∑ i : Fin (n + 1),
       Complex.normSq (entries n m (injection n m r.val hn hm
         (SU2PolynomialIrreducibility.basisVector (degree n m r.val) 0)) j i)) = _
@@ -291,7 +311,7 @@ theorem componentGramScalar_eq (n m : ℕ) (r : Component n m) :
               ((n.choose i.val : ℝ) * (m.choose (r.val - i.val) : ℝ)))
         else 0 := by
       intro i
-      simp_rw [entries_injection_highest n m r.val hn hm i]
+      simp_rw [hentry i]
       by_cases hir : i.val ≤ r.val
       · simp only [hir, ite_true]
         let j0 : Fin (m + 1) := ⟨r.val - i.val, by omega⟩
@@ -347,25 +367,26 @@ theorem componentGramScalar_eq (n m : ℕ) (r : Component n m) :
     have hir : i ≤ r.val := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
     simp [hir]
   rw [hsum, sum_choose_sq_div_choose n m r.val hn hm]
-  have hd : componentDegree n m r = n + m - 2 * r.val := rfl
+  unfold chooseSqSumClosed
+  have hd : degree n m r.val = n + m - 2 * r.val := rfl
   have hch := Nat.choose_mul_factorial_mul_factorial (show m - r.val ≤ degree n m r.val by
     unfold degree; omega)
   have hsubd : degree n m r.val - (m - r.val) = n - r.val := by unfold degree; omega
   rw [hsubd] at hch
   have hchR : ((degree n m r.val).choose (m - r.val) : ℝ) * ((m - r.val).factorial : ℝ) *
-      ((n - r.val).factorial : ℝ) = ((componentDegree n m r).factorial : ℝ) := by
+      ((n - r.val).factorial : ℝ) = ((degree n m r.val).factorial : ℝ) := by
     exact_mod_cast hch
   have hfd1 : (((n + m - 2 * r.val + 1).factorial : ℕ) : ℝ) =
-      (((componentDegree n m r + 1 : ℕ) : ℝ)) * (((componentDegree n m r).factorial : ℕ) : ℝ) := by
+      (((degree n m r.val + 1 : ℕ) : ℝ)) * (((degree n m r.val).factorial : ℕ) : ℝ) := by
     rw [← hd, Nat.factorial_succ]; push_cast; ring
   have hfn : (n.factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
   have hfm : (m.factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
   have hfnr : ((n - r.val).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
   have hfmr : ((m - r.val).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
-  have hfd : ((componentDegree n m r).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
-  have hd1 : ((componentDegree n m r : ℝ) + 1) ≠ 0 := by positivity
+  have hfd : ((degree n m r.val).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
+  have hd1 : ((degree n m r.val : ℝ) + 1) ≠ 0 := by positivity
   have hchc : ((degree n m r.val).choose (m - r.val) : ℝ) =
-      ((componentDegree n m r).factorial : ℝ) /
+      ((degree n m r.val).factorial : ℝ) /
         (((m - r.val).factorial : ℝ) * ((n - r.val).factorial : ℝ)) := by
     field_simp; linarith
   push_cast
@@ -441,125 +462,25 @@ theorem recoupling6j_zero_eq_racah6j (n₂ n₁₂ n₃ n n₂₃ : SpinLabel) :
     rw [recouplingCoeff_zero_left n₂ n₃ n hadm23, mul_one]
     have hp : (0 + n₂ + n₃ + n) / 2 = triPeri n₂ n n₃ := by
       unfold triPeri SpinLabel; congr 1; ring
-    rw [hp]
+    rw [hp, Real.sqrt_div (by positivity), Real.sqrt_one, mul_one_div]
   · rw [recoupling6j_eq_zero_of_not_tetAdmissible h, racah6j_eq_zero_of_not_tetAdmissible h]
 
-private theorem polarization_monomial_top_sub_one (m : ℕ) (l : Fin (m + 2)) :
-    polarization m (monomialVector (m + 1) l).val =
-      (if l.val ≤ m then
-        ((m + 1 - l.val : ℕ) : ℂ) • pair (X 0) (X 0 ^ (m - l.val) * X 1 ^ l.val) else 0) +
-      (if 1 ≤ l.val then
-        (l.val : ℂ) • pair (X 1) (X 0 ^ (m + 1 - l.val) * X 1 ^ (l.val - 1)) else 0) := by
-  change (polarizationSubstitution (monomialVector (m + 1) l).val).coeff m = _
-  rw [monomialVector_coe, map_mul, map_pow, map_pow, Polynomial.coeff_mul]
-  set F : Polynomial BiPoly := polarizationSubstitution (X 0) ^ (m + 1 - l.val)
-  set G : Polynomial BiPoly := polarizationSubstitution (X 1) ^ l.val
-  have hF_zero : ∀ p, m + 1 - l.val < p → F.coeff p = 0 := fun p hp =>
-    (weightedSeries_pow (weightedSeries_variable 0) (m + 1 - l.val) p).2 (by simpa using hp)
-  have hG_zero : ∀ q, l.val < q → G.coeff q = 0 := fun q hq =>
-    (weightedSeries_pow (weightedSeries_variable 1) l.val q).2 (by simpa using hq)
-  have hF_coeff : ∀ d p, (polarizationSubstitution (X 0) ^ d).coeff p =
-      ((d.choose p : ℂ)) • pair (X 0 ^ (d - p)) (X 0 ^ p) := fun d p => by
-    have := polarization_variable_power d p 0
-    simpa [polarization, map_pow] using this
-  have hG_coeff : ∀ d q, (polarizationSubstitution (X 1) ^ d).coeff q =
-      ((d.choose q : ℂ)) • pair (X 1 ^ (d - q)) (X 1 ^ q) := fun d q => by
-    have := polarization_variable_power d q 1
-    simpa [polarization, map_pow] using this
-  have hanti : ∑ xy ∈ Finset.antidiagonal m, F.coeff xy.1 * G.coeff xy.2 =
-      (if l.val ≤ m then F.coeff (m - l.val) * G.coeff l.val else 0) +
-      (if 1 ≤ l.val then F.coeff (m + 1 - l.val) * G.coeff (l.val - 1) else 0) := by
-    by_cases h1 : l.val ≤ m
-    · by_cases h2 : 1 ≤ l.val
-      · simp only [h1, h2, ite_true]
-        let pA : ℕ × ℕ := (m - l.val, l.val)
-        let pB : ℕ × ℕ := (m + 1 - l.val, l.val - 1)
-        have hpAB : pA ≠ pB := by intro he; have := congrArg Prod.snd he; dsimp [pA, pB] at this; omega
-        have hmemA : pA ∈ Finset.antidiagonal m := Finset.mem_antidiagonal.mpr (by dsimp [pA]; omega)
-        have hmemB : pB ∈ Finset.antidiagonal m := Finset.mem_antidiagonal.mpr (by dsimp [pB]; omega)
-        have hsubAB : ({pA, pB} : Finset (ℕ × ℕ)) ⊆ Finset.antidiagonal m := by
-          intro x hx
-          simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-          rcases hx with rfl | rfl
-          · exact hmemA
-          · exact hmemB
-        rw [← Finset.sum_subset hsubAB]
-        · rw [Finset.sum_pair hpAB]
-        · intro xy hxy hnot
-          have hsum := Finset.mem_antidiagonal.mp hxy
-          simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hnot
-          by_cases hgt1 : m + 1 - l.val < xy.1
-          · rw [hF_zero xy.1 hgt1, zero_mul]
-          · have hgt2 : l.val < xy.2 := by
-              by_contra hle
-              have heq1 : xy.1 = m - l.val ∨ xy.1 = m + 1 - l.val := by omega
-              rcases heq1 with he1 | he1
-              · exact hnot.1 (Prod.ext he1 (by dsimp [pA]; omega))
-              · exact hnot.2 (Prod.ext he1 (by dsimp [pB]; omega))
-            rw [hG_zero xy.2 hgt2, mul_zero]
-      · simp only [h1, h2, ite_true, ite_false, add_zero]
-        have hl0 : l.val = 0 := by omega
-        rw [Finset.sum_eq_single (m - l.val, l.val)]
-        · intro xy hxy hne
-          have hsum := Finset.mem_antidiagonal.mp hxy
-          have hgt2 : l.val < xy.2 := by
-            by_contra hle
-            apply hne
-            exact Prod.ext (by omega) (by omega)
-          rw [hG_zero xy.2 hgt2, mul_zero]
-        · intro hc; exact (hc (Finset.mem_antidiagonal.mpr (by omega))).elim
-    · have hl_eq : l.val = m + 1 := by omega
-      have h2 : 1 ≤ l.val := by omega
-      simp only [h1, h2, ite_false, ite_true, zero_add]
-      rw [Finset.sum_eq_single (m + 1 - l.val, l.val - 1)]
-      · intro xy hxy hne
-        have hsum := Finset.mem_antidiagonal.mp hxy
-        have hgt1 : m + 1 - l.val < xy.1 := by
-          by_contra hle
-          apply hne
-          exact Prod.ext (by omega) (by omega)
-        rw [hF_zero xy.1 hgt1, zero_mul]
-      · intro hc; exact (hc (Finset.mem_antidiagonal.mpr (by omega))).elim
-  rw [hanti]
-  congr 1
-  · split_ifs with hl
-    · dsimp only [F, G]
-      rw [hF_coeff, hG_coeff, smul_mul_smul_comm, ← pair_mul]
-      have hs1 : m + 1 - l.val - (m - l.val) = 1 := by omega
-      have hch1 : (m + 1 - l.val).choose (m - l.val) = m + 1 - l.val := by
-        rw [show m + 1 - l.val = (m - l.val) + 1 by omega, Nat.choose_succ_self_right]
-      rw [hs1, hch1, Nat.sub_self, Nat.choose_self]
-      simp
-    · rfl
-  · split_ifs with hl
-    · dsimp only [F, G]
-      rw [hF_coeff, hG_coeff, smul_mul_smul_comm, ← pair_mul]
-      have hs2 : l.val - (l.val - 1) = 1 := by omega
-      have hch2 : l.val.choose (l.val - 1) = l.val := by
-        have hl' : l.val = (l.val - 1) + 1 := by omega
-        calc l.val.choose (l.val - 1)
-            = ((l.val - 1) + 1).choose (l.val - 1) := by rw [← hl']
-          _ = (l.val - 1) + 1 := Nat.choose_succ_self_right _
-          _ = l.val := hl'.symm
-      rw [hs2, hch2, Nat.sub_self, Nat.choose_self]
-      simp
-    · rfl
-
 private theorem choose_succ_left_real (n i : ℕ) (hi : i ≤ n) :
-    ((n + 1).choose i : ℝ) * ((n + 1 - i : ℕ) : ℝ) = ((n : ℝ) + 1) * (n.choose i : ℝ) := by
+    ((n + 1).choose i : ℝ) * (((n - i) + 1 : ℕ) : ℝ) = ((n : ℝ) + 1) * (n.choose i : ℝ) := by
   have ha := Nat.choose_mul_factorial_mul_factorial (show i ≤ n + 1 by omega)
   have hb := Nat.choose_mul_factorial_mul_factorial hi
   have hfac1 : (n + 1).factorial = (n + 1) * n.factorial := Nat.factorial_succ n
-  have hfac2 : (n + 1 - i).factorial = (n + 1 - i) * (n - i).factorial := by
-    have he : n + 1 - i = (n - i) + 1 := by omega
-    rw [he, Nat.factorial_succ]
+  have hsub : n + 1 - i = (n - i) + 1 := by omega
+  have hfac2 : ((n - i) + 1).factorial = ((n - i) + 1) * (n - i).factorial :=
+    Nat.factorial_succ (n - i)
   have hpos : 0 < i.factorial * (n - i).factorial :=
     Nat.mul_pos (Nat.factorial_pos _) (Nat.factorial_pos _)
-  have hnat : (n + 1).choose i * (n + 1 - i) = (n + 1) * n.choose i := by
+  have hnat : (n + 1).choose i * ((n - i) + 1) = (n + 1) * n.choose i := by
     apply Nat.eq_of_mul_eq_mul_right hpos
-    calc (n + 1).choose i * (n + 1 - i) * (i.factorial * (n - i).factorial)
-        = (n + 1).choose i * i.factorial * ((n + 1 - i) * (n - i).factorial) := by ring
-      _ = (n + 1).choose i * i.factorial * (n + 1 - i).factorial := by rw [← hfac2]
+    calc (n + 1).choose i * ((n - i) + 1) * (i.factorial * (n - i).factorial)
+        = (n + 1).choose i * i.factorial * (((n - i) + 1) * (n - i).factorial) := by ring
+      _ = (n + 1).choose i * i.factorial * ((n - i) + 1).factorial := by rw [← hfac2]
+      _ = (n + 1).choose i * i.factorial * (n + 1 - i).factorial := by rw [← hsub]
       _ = (n + 1).factorial := ha
       _ = (n + 1) * n.factorial := hfac1
       _ = (n + 1) * (n.choose i * i.factorial * (n - i).factorial) := by rw [hb]
@@ -594,8 +515,8 @@ private theorem choose_succ_both_real (n i : ℕ) :
 theorem componentGramScalar_one_zero (m : ℕ) :
     componentGramScalar 1 m ⟨0, Nat.succ_pos _⟩ = ((m : ℝ) + 1) ^ 2 := by
   rw [componentGramScalar_eq]
-  have hd : componentDegree 1 m ⟨0, Nat.succ_pos _⟩ = m + 1 := by
-    simp [componentDegree, degree]; omega
+  unfold componentGramFormula
+  have hd : degree 1 m 0 = m + 1 := by unfold degree; omega
   rw [hd]
   simp only [Nat.sub_zero, Nat.factorial_zero, Nat.factorial_one, mul_one, one_mul]
   rw [show 1 + m + 1 = (m + 1) + 1 by omega, Nat.factorial_succ (m + 1), Nat.factorial_succ m]
@@ -608,8 +529,8 @@ theorem componentGramScalar_one_zero (m : ℕ) :
 theorem componentGramScalar_one_one (m : ℕ) :
     componentGramScalar 1 (m + 1) ⟨1, by simp⟩ = ((m : ℝ) + 2) / ((m : ℝ) + 1) := by
   rw [componentGramScalar_eq]
-  have hd : componentDegree 1 (m + 1) ⟨1, by simp⟩ = m := by
-    simp [componentDegree, degree]; omega
+  unfold componentGramFormula
+  have hd : degree 1 (m + 1) 1 = m := by unfold degree; omega
   rw [hd]
   simp only [Nat.sub_self, Nat.add_sub_cancel, Nat.factorial_zero, Nat.factorial_one,
     mul_one, one_mul]
@@ -621,13 +542,116 @@ theorem componentGramScalar_one_one (m : ℕ) :
   field_simp
   ring
 
+def cgOneSuccFormula (m : ℕ) (i : Fin 2) (j : Fin (m + 1)) (l : Fin (m + 2)) : ℂ :=
+  if i = 0 ∧ j.val = l.val then
+    (Real.sqrt (((m + 1 - l.val : ℕ) : ℝ) / ((m : ℝ) + 1)) : ℂ)
+  else if i = 1 ∧ j.val + 1 = l.val then
+    (Real.sqrt ((l.val : ℝ) / ((m : ℝ) + 1)) : ℂ)
+  else 0
+
 theorem cgEntry_one_succ (m : ℕ) (i : Fin 2) (j : Fin (m + 1)) (l : Fin (m + 2)) :
-    cgEntry 1 m (m + 1) i j l =
-      if i = 0 ∧ j.val = l.val then
-        (Real.sqrt (((m + 1 - l.val : ℕ) : ℝ) / ((m : ℝ) + 1)) : ℂ)
-      else if i = 1 ∧ j.val + 1 = l.val then
-        (Real.sqrt ((l.val : ℝ) / ((m : ℝ) + 1)) : ℂ)
-      else 0 := by
+    cgEntry 1 m (m + 1) i j l = cgOneSuccFormula m i j l := by
+  unfold cgOneSuccFormula
+  have polarization_monomial_top_sub_one :
+      polarization m (monomialVector (m + 1) l).val =
+        (if l.val ≤ m then
+          ((m + 1 - l.val : ℕ) : ℂ) • pair (X 0) (X 0 ^ (m - l.val) * X 1 ^ l.val) else 0) +
+        (if 1 ≤ l.val then
+          (l.val : ℂ) • pair (X 1) (X 0 ^ (m + 1 - l.val) * X 1 ^ (l.val - 1)) else 0) := by
+    change (polarizationSubstitution (monomialVector (m + 1) l).val).coeff m = _
+    rw [monomialVector_coe, map_mul, map_pow, map_pow, Polynomial.coeff_mul]
+    set F : Polynomial BiPoly := polarizationSubstitution (X 0) ^ (m + 1 - l.val)
+    set G : Polynomial BiPoly := polarizationSubstitution (X 1) ^ l.val
+    have hF_zero : ∀ p, m + 1 - l.val < p → F.coeff p = 0 := fun p hp =>
+      (weightedSeries_pow (weightedSeries_variable 0) (m + 1 - l.val) p).2 (by simpa using hp)
+    have hG_zero : ∀ q, l.val < q → G.coeff q = 0 := fun q hq =>
+      (weightedSeries_pow (weightedSeries_variable 1) l.val q).2 (by simpa using hq)
+    have hF_coeff : ∀ d p, (polarizationSubstitution (X 0) ^ d).coeff p =
+        ((d.choose p : ℂ)) • pair (X 0 ^ (d - p)) (X 0 ^ p) := fun d p => by
+      have := polarization_variable_power d p 0
+      simpa [polarization, map_pow] using this
+    have hG_coeff : ∀ d q, (polarizationSubstitution (X 1) ^ d).coeff q =
+        ((d.choose q : ℂ)) • pair (X 1 ^ (d - q)) (X 1 ^ q) := fun d q => by
+      have := polarization_variable_power d q 1
+      simpa [polarization, map_pow] using this
+    have hanti : ∑ xy ∈ Finset.antidiagonal m, F.coeff xy.1 * G.coeff xy.2 =
+        (if l.val ≤ m then F.coeff (m - l.val) * G.coeff l.val else 0) +
+        (if 1 ≤ l.val then F.coeff (m + 1 - l.val) * G.coeff (l.val - 1) else 0) := by
+      by_cases h1 : l.val ≤ m
+      · by_cases h2 : 1 ≤ l.val
+        · simp only [h1, h2, ite_true]
+          let pA : ℕ × ℕ := (m - l.val, l.val)
+          let pB : ℕ × ℕ := (m + 1 - l.val, l.val - 1)
+          have hpAB : pA ≠ pB := by intro he; have := congrArg Prod.snd he; dsimp [pA, pB] at this; omega
+          have hmemA : pA ∈ Finset.antidiagonal m := Finset.mem_antidiagonal.mpr (by dsimp [pA]; omega)
+          have hmemB : pB ∈ Finset.antidiagonal m := Finset.mem_antidiagonal.mpr (by dsimp [pB]; omega)
+          have hsubAB : ({pA, pB} : Finset (ℕ × ℕ)) ⊆ Finset.antidiagonal m := by
+            intro x hx
+            simp only [Finset.mem_insert, Finset.mem_singleton] at hx
+            rcases hx with rfl | rfl
+            · exact hmemA
+            · exact hmemB
+          rw [← Finset.sum_subset hsubAB]
+          · rw [Finset.sum_pair hpAB]
+          · intro xy hxy hnot
+            have hsum := Finset.mem_antidiagonal.mp hxy
+            simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hnot
+            by_cases hgt1 : m + 1 - l.val < xy.1
+            · rw [hF_zero xy.1 hgt1, zero_mul]
+            · have hgt2 : l.val < xy.2 := by
+                by_contra hle
+                have heq1 : xy.1 = m - l.val ∨ xy.1 = m + 1 - l.val := by omega
+                rcases heq1 with he1 | he1
+                · exact hnot.1 (Prod.ext he1 (by dsimp [pA]; omega))
+                · exact hnot.2 (Prod.ext he1 (by dsimp [pB]; omega))
+              rw [hG_zero xy.2 hgt2, mul_zero]
+        · simp only [h1, h2, ite_true, ite_false, add_zero]
+          have hl0 : l.val = 0 := by omega
+          rw [Finset.sum_eq_single (m - l.val, l.val)]
+          · intro xy hxy hne
+            have hsum := Finset.mem_antidiagonal.mp hxy
+            have hgt2 : l.val < xy.2 := by
+              by_contra hle
+              apply hne
+              exact Prod.ext (by omega) (by omega)
+            rw [hG_zero xy.2 hgt2, mul_zero]
+          · intro hc; exact (hc (Finset.mem_antidiagonal.mpr (by omega))).elim
+      · have hl_eq : l.val = m + 1 := by omega
+        have h2 : 1 ≤ l.val := by omega
+        simp only [h1, h2, ite_false, ite_true, zero_add]
+        rw [Finset.sum_eq_single (m + 1 - l.val, l.val - 1)]
+        · intro xy hxy hne
+          have hsum := Finset.mem_antidiagonal.mp hxy
+          have hgt1 : m + 1 - l.val < xy.1 := by
+            by_contra hle
+            apply hne
+            exact Prod.ext (by omega) (by omega)
+          rw [hF_zero xy.1 hgt1, zero_mul]
+        · intro hc; exact (hc (Finset.mem_antidiagonal.mpr (by omega))).elim
+    rw [hanti]
+    congr 1
+    · split_ifs with hl
+      · dsimp only [F, G]
+        rw [hF_coeff, hG_coeff, smul_mul_smul_comm, ← pair_mul]
+        have hs1 : m + 1 - l.val - (m - l.val) = 1 := by omega
+        have hch1 : (m + 1 - l.val).choose (m - l.val) = m + 1 - l.val := by
+          rw [show m + 1 - l.val = (m - l.val) + 1 by omega, Nat.choose_succ_self_right]
+        rw [hs1, hch1, Nat.sub_self, Nat.choose_self]
+        simp
+      · rfl
+    · split_ifs with hl
+      · dsimp only [F, G]
+        rw [hF_coeff, hG_coeff, smul_mul_smul_comm, ← pair_mul]
+        have hs2 : l.val - (l.val - 1) = 1 := by omega
+        have hch2 : l.val.choose (l.val - 1) = l.val := by
+          have hl' : l.val = (l.val - 1) + 1 := by omega
+          calc l.val.choose (l.val - 1)
+              = ((l.val - 1) + 1).choose (l.val - 1) := by rw [← hl']
+            _ = (l.val - 1) + 1 := Nat.choose_succ_self_right _
+            _ = l.val := hl'.symm
+        rw [hs2, hch2, Nat.sub_self, Nat.choose_self]
+        simp
+      · rfl
   let r : Component 1 m := ⟨0, Nat.succ_pos _⟩
   have hr : componentDegree 1 m r = m + 1 := by simp [componentDegree, degree, r]; omega
   have hcast : ∀ (d : ℕ) (hd : d = m + 1), cgEntry 1 m (m + 1) i j l =
@@ -644,7 +668,7 @@ theorem cgEntry_one_succ (m : ℕ) (i : Fin 2) (j : Fin (m + 1)) (l : Fin (m + 2
   have hmon : (monomialVector (degree 1 m 0) (l.cast (congrArg Nat.succ hr.symm))).val =
       (monomialVector (m + 1) l).val := by
     simp only [monomialVector_coe, hdeg, Fin.val_cast]
-  rw [pow_zero, one_mul, Nat.sub_zero, hmon, polarization_monomial_top_sub_one m l]
+  rw [pow_zero, one_mul, Nat.sub_zero, hmon, polarization_monomial_top_sub_one]
   have hcoeff : (((((if l.val ≤ m then
         ((m + 1 - l.val : ℕ) : ℂ) • pair (X 0) (X 0 ^ (m - l.val) * X 1 ^ l.val) else 0) +
       (if 1 ≤ l.val then
@@ -713,8 +737,10 @@ theorem cgEntry_one_succ (m : ℕ) (i : Fin 2) (j : Fin (m + 1)) (l : Fin (m + 2
     congr 1
     have hle : l.val ≤ m := by omega
     have hchR := choose_succ_left_real m l.val hle
+    have hsub_eq : m + 1 - l.val = (m - l.val) + 1 := by omega
+    rw [hsub_eq]
     have hnonneg : (0 : ℝ) ≤ ((m : ℝ) + 1)⁻¹ *
-        (Real.sqrt ((m + 1).choose l.val : ℝ) * ((m + 1 - l.val : ℕ) : ℝ) /
+        (Real.sqrt ((m + 1).choose l.val : ℝ) * (((m - l.val) + 1 : ℕ) : ℝ) /
           Real.sqrt (m.choose l.val : ℝ)) := by positivity
     rw [← Real.sqrt_sq hnonneg]
     congr 1
@@ -723,10 +749,7 @@ theorem cgEntry_one_succ (m : ℕ) (i : Fin 2) (j : Fin (m + 1)) (l : Fin (m + 2
     have hcm : (m.choose l.val : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos hle).ne'
     have hm1 : (m : ℝ) + 1 ≠ 0 := by positivity
     field_simp
-    calc ((m + 1).choose l.val : ℝ) * ((m + 1 - l.val : ℕ) : ℝ) ^ 2
-        = (((m + 1).choose l.val : ℝ) * ((m + 1 - l.val : ℕ) : ℝ)) * ((m + 1 - l.val : ℕ) : ℝ) := by ring
-      _ = ((m : ℝ) + 1) * (m.choose l.val : ℝ) * ((m + 1 - l.val : ℕ) : ℝ) := by rw [hchR]
-      _ = _ := by ring
+    linarith [hchR]
   · rcases h1 with ⟨rfl, hj⟩
     unfold scale
     rw [← Complex.ofReal_natCast, ← Complex.ofReal_mul, ← Complex.ofReal_div,
@@ -753,13 +776,16 @@ theorem cgEntry_one_succ (m : ℕ) (i : Fin 2) (j : Fin (m + 1)) (l : Fin (m + 2
       _ = _ := by ring
   · simp
 
+def cgOnePredFormula (m : ℕ) (i : Fin 2) (j : Fin (m + 2)) (l : Fin (m + 1)) : ℂ :=
+  if i = 0 ∧ j.val = l.val + 1 then
+    (Real.sqrt (((l.val + 1 : ℕ) : ℝ) / ((m : ℝ) + 2)) : ℂ)
+  else if i = 1 ∧ j.val = l.val then
+    -(Real.sqrt (((m + 1 - l.val : ℕ) : ℝ) / ((m : ℝ) + 2)) : ℂ)
+  else 0
+
 theorem cgEntry_one_pred (m : ℕ) (i : Fin 2) (j : Fin (m + 2)) (l : Fin (m + 1)) :
-    cgEntry 1 (m + 1) m i j l =
-      if i = 0 ∧ j.val = l.val + 1 then
-        (Real.sqrt (((l.val + 1 : ℕ) : ℝ) / ((m : ℝ) + 2)) : ℂ)
-      else if i = 1 ∧ j.val = l.val then
-        -(Real.sqrt (((m + 1 - l.val : ℕ) : ℝ) / ((m : ℝ) + 2)) : ℂ)
-      else 0 := by
+    cgEntry 1 (m + 1) m i j l = cgOnePredFormula m i j l := by
+  unfold cgOnePredFormula
   let r : Component 1 (m + 1) := ⟨1, by simp⟩
   have hr : componentDegree 1 (m + 1) r = m := by simp [componentDegree, degree, r]; omega
   have hcast : ∀ (d : ℕ) (hd : d = m), cgEntry 1 (m + 1) m i j l =
@@ -847,6 +873,8 @@ theorem cgEntry_one_pred (m : ℕ) (i : Fin 2) (j : Fin (m + 2)) (l : Fin (m + 1
         inv_div]
     congr 1
     have hchR := choose_succ_left_real m l.val (by omega)
+    have hsub_eq : m + 1 - l.val = (m - l.val) + 1 := by omega
+    rw [hsub_eq]
     have hcm : ((m + 1).choose l.val : ℝ) ≠ 0 := by
       exact_mod_cast (Nat.choose_pos (by omega)).ne'
     have hm2 : (m : ℝ) + 2 ≠ 0 := by positivity
@@ -854,14 +882,18 @@ theorem cgEntry_one_pred (m : ℕ) (i : Fin 2) (j : Fin (m + 2)) (l : Fin (m + 1
     linarith
   · simp
 
+def cgHighestFormula {n m k : ℕ} (h : triangleAdmissible n m k)
+    (i : Fin (n + 1)) (j : Fin (m + 1)) : ℂ :=
+  if i.val + j.val = (n + m - k) / 2 then
+    normalizationFactor n m (componentOfAdmissible h) *
+      ((-1 : ℂ) ^ i.val * (((n + m - k) / 2).choose i.val : ℂ) *
+        (k.choose (m - (n + m - k) / 2) : ℂ) / (scale n i * scale m j))
+  else 0
+
 theorem cgEntry_highest {n m k : ℕ} (h : triangleAdmissible n m k)
     (i : Fin (n + 1)) (j : Fin (m + 1)) :
-    cgEntry n m k i j 0 =
-      if i.val + j.val = (n + m - k) / 2 then
-        normalizationFactor n m (componentOfAdmissible h) *
-          ((-1 : ℂ) ^ i.val * (((n + m - k) / 2).choose i.val : ℂ) *
-            (k.choose (m - (n + m - k) / 2) : ℂ) / (scale n i * scale m j))
-      else 0 := by
+    cgEntry n m k i j 0 = cgHighestFormula h i j := by
+  unfold cgHighestFormula
   let r := componentOfAdmissible h
   have hr : componentDegree n m r = k := componentDegree_componentOfAdmissible h
   have hcast : ∀ (d : ℕ) (hd : d = k), cgEntry n m k i j 0 =
@@ -871,7 +903,20 @@ theorem cgEntry_highest {n m k : ℕ} (h : triangleAdmissible n m k)
   have hcm : componentMatrix n m r (i, j) (Fin.cast (congrArg Nat.succ hr.symm) 0) =
       entries n m (injection n m r.val (component_le_left n m r) (component_le_right n m r)
         (SU2PolynomialIrreducibility.basisVector (degree n m r.val) 0)) j i := rfl
-  rw [hcm, entries_injection_highest]
+  rw [hcm]
+  have hentry : entries n m (injection n m r.val (component_le_left n m r) (component_le_right n m r)
+      (SU2PolynomialIrreducibility.basisVector (degree n m r.val) 0)) j i =
+      if i.val + j.val = r.val then
+        (-1 : ℂ) ^ i.val * (r.val.choose i.val : ℂ) * ((degree n m r.val).choose (m - r.val) : ℂ) /
+          (scale n i * scale m j)
+      else 0 := by
+    have hmul := entries_injection_highest n m r.val
+      (component_le_left n m r) (component_le_right n m r) i j
+    have hne : scale n i * scale m j ≠ 0 := mul_ne_zero (scale_ne_zero n i) (scale_ne_zero m j)
+    split_ifs at hmul ⊢
+    · exact (eq_div_iff hne).mpr hmul
+    · exact (mul_eq_zero.mp hmul).resolve_right hne
+  rw [hentry]
   have hrval : r.val = (n + m - k) / 2 := rfl
   have hdeg : degree n m r.val = k := hr
   rw [hdeg, hrval]
@@ -898,7 +943,7 @@ theorem recouplingCoeff_one_pred_right (n₂ n₃ n n₁₂ : SpinLabel) :
             cgEntry n₂ n₃ (n + 1) i₂ i₃ 0 := by
     intro i₁ i₂ i₃
     unfold rightTriple
-    simp_rw [cgEntry_one_pred n i₁ _ 0]
+    simp_rw [cgEntry_one_pred n i₁ _ 0, cgOnePredFormula]
     fin_cases i₁
     · simp only [Fin.isValue, Fin.mk_zero, true_and, zero_ne_one, false_and, ite_false,
         ite_true, Fin.val_zero, zero_add]
@@ -926,7 +971,7 @@ theorem recouplingCoeff_one_pred_right (n₂ n₃ n n₁₂ : SpinLabel) :
             cgEntry n₂ n₃ (n + 1) i₂ i₃ 0 := by
     intro i₁ i₂ i₃
     unfold rightTriple
-    simp_rw [cgEntry_one_succ (n + 1) i₁ _ ⟨1, by unfold SpinLabel; omega⟩]
+    simp_rw [cgEntry_one_succ (n + 1) i₁ _ ⟨1, by unfold SpinLabel; omega⟩, cgOneSuccFormula]
     fin_cases i₁
     · simp only [Fin.isValue, Fin.mk_zero, true_and, zero_ne_one, false_and, ite_false,
         ite_true]
@@ -1049,7 +1094,7 @@ theorem recoupling6j_one_plus_minus (n₂ n₃ n₂₃ : SpinLabel)
       rw [ofReal_recouplingCoeff]
       change recouplingBlock 1 n₂ n₃ (n₂ + 1) n₂₃ (n₂₃ + 1) (n₂₃ + 1) 0 0 = _
       unfold recouplingBlock leftTriple rightTriple
-      simp_rw [cgEntry_one_succ n₂₃ _ _ 0]
+      simp_rw [cgEntry_one_succ n₂₃ _ _ 0, cgOneSuccFormula]
       have hRsimp : ∀ (i₁ : Fin 2) (i₂ : Fin (n₂ + 1)) (i₃ : Fin (n₃ + 1)),
           (∑ l₂₃ : Fin (n₂₃ + 1), cgEntry n₂ n₃ n₂₃ i₂ i₃ l₂₃ *
             (if i₁ = 0 ∧ l₂₃.val = (0 : Fin (n₂₃ + 2)).val then
@@ -1078,7 +1123,7 @@ theorem recoupling6j_one_plus_minus (n₂ n₃ n₂₃ : SpinLabel)
           (Real.sqrt (((n₂ + 1 - i₂.val : ℕ) : ℝ) / ((n₂ : ℝ) + 1)) : ℂ) *
             cgEntry (n₂ + 1) n₃ (n₂₃ + 1) ⟨i₂.val, by omega⟩ i₃ 0 := by
         intro i₂ i₃
-        simp_rw [cgEntry_one_succ n₂ 0 i₂]
+        simp_rw [cgEntry_one_succ n₂ 0 i₂, cgOneSuccFormula]
         rw [Finset.sum_eq_single ⟨i₂.val, by omega⟩]
         · simp
         · intro l₁₂ _ hne
@@ -1086,7 +1131,7 @@ theorem recoupling6j_one_plus_minus (n₂ n₃ n₂₃ : SpinLabel)
           simp [hvn]
         · intro hc; exact (hc (Finset.mem_univ _)).elim
       have hr_def : (n₂ + n₃ - n₂₃) / 2 = r := rfl
-      simp_rw [hLsimp, cgEntry_highest hL, cgEntry_highest h23, hr_eq, hr_def]
+      simp_rw [hLsimp, cgEntry_highest hL, cgEntry_highest h23, cgHighestFormula, hr_eq, hr_def]
       rw [Complex.ofReal_sum, Finset.mul_sum]
       have hinner : ∀ i₂ : Fin (n₂ + 1),
           (∑ i₃ : Fin (n₃ + 1),
@@ -1126,12 +1171,15 @@ theorem recoupling6j_one_plus_minus (n₂ n₃ n₂₃ : SpinLabel)
               rw [← Complex.ofReal_mul, ← Complex.ofReal_div]
               congr 1
               have hch := choose_succ_left_real n₂ i₂.val (by omega)
+              have hsub_eq : n₂ + 1 - i₂.val = (n₂ - i₂.val) + 1 := by
+                unfold SpinLabel at *; omega
+              rw [hsub_eq]
               have hcn1 : ((n₂ + 1).choose i₂.val : ℝ) ≠ 0 := by
                 exact_mod_cast (Nat.choose_pos (by omega)).ne'
               have hcn2 : (n₂.choose i₂.val : ℝ) ≠ 0 := by
                 exact_mod_cast (Nat.choose_pos (by omega)).ne'
               have hm1 : (n₂ : ℝ) + 1 ≠ 0 := by positivity
-              have hnonneg : (0 : ℝ) ≤ Real.sqrt (((n₂ + 1 - i₂.val : ℕ) : ℝ) / ((n₂ : ℝ) + 1)) /
+              have hnonneg : (0 : ℝ) ≤ Real.sqrt ((((n₂ - i₂.val) + 1 : ℕ) : ℝ) / ((n₂ : ℝ) + 1)) /
                   (Real.sqrt ((n₂ + 1).choose i₂.val : ℝ) * Real.sqrt (n₂.choose i₂.val : ℝ)) := by
                 positivity
               have hinv_nn : (0 : ℝ) ≤ (((n₂ + 1).choose i₂.val : ℝ))⁻¹ := by positivity
@@ -1199,12 +1247,16 @@ theorem recoupling6j_one_plus_minus (n₂ n₃ n₂₃ : SpinLabel)
     have hre := congrArg Complex.re hre_eq
     simp only [Complex.ofReal_re, normalizationFactor, ← Complex.ofReal_natCast,
       ← Complex.ofReal_mul] at hre
-    rw [hre, sum_choose_sq_div_choose (n₂ + 1) n₃ r (by omega) hr_le3,
+    rw [hre, show (∑ i ∈ Finset.range (r + 1),
+          ((r.choose i : ℝ) ^ 2) / (((n₂ + 1).choose i : ℝ) * (n₃.choose (r - i) : ℝ))) =
+          chooseSqSum (n₂ + 1) n₃ r from rfl,
+        sum_choose_sq_div_choose (n₂ + 1) n₃ r (by omega) hr_le3,
         componentGramScalar_eq (n₂ + 1) n₃ (componentOfAdmissible hL),
         componentGramScalar_eq n₂ n₃ (componentOfAdmissible h23)]
-    have hdL : componentDegree (n₂ + 1) n₃ (componentOfAdmissible hL) = n₂₃ + 1 :=
+    unfold chooseSqSumClosed componentGramFormula
+    have hdL : degree (n₂ + 1) n₃ (componentOfAdmissible hL).val = n₂₃ + 1 :=
       componentDegree_componentOfAdmissible hL
-    have hd23 : componentDegree n₂ n₃ (componentOfAdmissible h23) = n₂₃ :=
+    have hd23 : degree n₂ n₃ (componentOfAdmissible h23).val = n₂₃ :=
       componentDegree_componentOfAdmissible h23
     have hrL : (componentOfAdmissible hL).val = r := hr_eq
     have hr23 : (componentOfAdmissible h23).val = r := rfl
@@ -1335,7 +1387,7 @@ theorem recoupling6j_one_minus_minus (m n₃ n₂₃ : SpinLabel)
       rw [ofReal_recouplingCoeff]
       change recouplingBlock 1 (m + 1) n₃ m n₂₃ (n₂₃ + 1) (n₂₃ + 1) 0 0 = _
       unfold recouplingBlock leftTriple rightTriple
-      simp_rw [cgEntry_one_succ n₂₃ _ _ 0]
+      simp_rw [cgEntry_one_succ n₂₃ _ _ 0, cgOneSuccFormula]
       have hRsimp : ∀ (i₁ : Fin 2) (i₂ : Fin (m + 2)) (i₃ : Fin (n₃ + 1)),
           (∑ l₂₃ : Fin (n₂₃ + 1), cgEntry (m + 1) n₃ n₂₃ i₂ i₃ l₂₃ *
             (if i₁ = 0 ∧ l₂₃.val = (0 : Fin (n₂₃ + 2)).val then
@@ -1366,7 +1418,7 @@ theorem recoupling6j_one_minus_minus (m n₃ n₂₃ : SpinLabel)
               cgEntry m n₃ (n₂₃ + 1) ⟨i₂.val - 1, by omega⟩ i₃ 0
           else 0 := by
         intro i₂ i₃
-        simp_rw [cgEntry_one_pred m 0 i₂]
+        simp_rw [cgEntry_one_pred m 0 i₂, cgOnePredFormula]
         by_cases hpos : 1 ≤ i₂.val
         · simp only [hpos, dite_true]
           let l0 : Fin (m + 1) := ⟨i₂.val - 1, by omega⟩
@@ -1383,7 +1435,7 @@ theorem recoupling6j_one_minus_minus (m n₃ n₂₃ : SpinLabel)
           have hvn : i₂.val ≠ l₁₂.val + 1 := by omega
           simp [hvn]
       have hrL_def : (m + n₃ - (n₂₃ + 1)) / 2 = rL := rfl
-      simp_rw [hLsimp, cgEntry_highest hL, cgEntry_highest h23, hr23_eq, hrL_def]
+      simp_rw [hLsimp, cgEntry_highest hL, cgEntry_highest h23, cgHighestFormula, hr23_eq, hrL_def]
       rw [Complex.ofReal_sum, Finset.mul_sum]
       have hinner : ∀ i₂ : Fin (m + 2),
           (∑ i₃ : Fin (n₃ + 1),
@@ -1547,12 +1599,16 @@ theorem recoupling6j_one_minus_minus (m n₃ n₂₃ : SpinLabel)
     have hre := congrArg Complex.re hre_eq
     simp only [Complex.ofReal_re, normalizationFactor, ← Complex.ofReal_natCast,
       ← Complex.ofReal_inv, ← Complex.ofReal_neg, ← Complex.ofReal_mul] at hre
-    rw [hre, sum_choose_sq_div_choose m n₃ rL hrL_lem (by omega),
+    rw [hre, show (∑ i ∈ Finset.range (rL + 1),
+          ((rL.choose i : ℝ) ^ 2) / ((m.choose i : ℝ) * (n₃.choose (rL - i) : ℝ))) =
+          chooseSqSum m n₃ rL from rfl,
+        sum_choose_sq_div_choose m n₃ rL hrL_lem (by omega),
         componentGramScalar_eq m n₃ (componentOfAdmissible hL),
         componentGramScalar_eq (m + 1) n₃ (componentOfAdmissible h23)]
-    have hdL : componentDegree m n₃ (componentOfAdmissible hL) = n₂₃ + 1 :=
+    unfold chooseSqSumClosed componentGramFormula
+    have hdL : degree m n₃ (componentOfAdmissible hL).val = n₂₃ + 1 :=
       componentDegree_componentOfAdmissible hL
-    have hd23 : componentDegree (m + 1) n₃ (componentOfAdmissible h23) = n₂₃ :=
+    have hd23 : degree (m + 1) n₃ (componentOfAdmissible h23).val = n₂₃ :=
       componentDegree_componentOfAdmissible h23
     have hrL_v : (componentOfAdmissible hL).val = rL := rfl
     have hr23_v : (componentOfAdmissible h23).val = rL + 1 := hr23_eq
@@ -1728,7 +1784,7 @@ theorem recoupling6j_one_plus_plus (n₂ n₃ n : SpinLabel)
           (Real.sqrt (((i₂.val + 1 : ℕ) : ℝ) / ((n₂ : ℝ) + 1)) : ℂ) *
             cgEntry (n₂ + 1) n₃ n ⟨i₂.val + 1, by omega⟩ i₃ 0 := by
         intro i₂ i₃
-        simp_rw [cgEntry_one_succ n₂ 1 i₂]
+        simp_rw [cgEntry_one_succ n₂ 1 i₂, cgOneSuccFormula]
         rw [Finset.sum_eq_single ⟨i₂.val + 1, by omega⟩]
         · simp
         · intro l₁₂ _ hne
@@ -1736,7 +1792,7 @@ theorem recoupling6j_one_plus_plus (n₂ n₃ n : SpinLabel)
           simp [hvn]
         · intro hc; exact (hc (Finset.mem_univ _)).elim
       have hr23_def : (n₂ + n₃ - (n + 1)) / 2 = r23 := rfl
-      simp_rw [hLsimp, cgEntry_highest hL, cgEntry_highest h23, hrL_eq, hr23_def]
+      simp_rw [hLsimp, cgEntry_highest hL, cgEntry_highest h23, cgHighestFormula, hrL_eq, hr23_def]
       rw [Complex.ofReal_sum, Finset.mul_sum]
       have hinner : ∀ i₂ : Fin (n₂ + 1),
           (∑ i₃ : Fin (n₃ + 1),
@@ -1899,12 +1955,16 @@ theorem recoupling6j_one_plus_plus (n₂ n₃ n : SpinLabel)
           ← Complex.ofReal_mul, Complex.ofReal_re]
       ring
     rw [hre_rhs, mul_neg, neg_mul, neg_neg,
+        show (∑ i ∈ Finset.range (r23 + 1),
+          ((r23.choose i : ℝ) ^ 2) / ((n₂.choose i : ℝ) * (n₃.choose (r23 - i) : ℝ))) =
+          chooseSqSum n₂ n₃ r23 from rfl,
         sum_choose_sq_div_choose n₂ n₃ r23 hr23_le2 (by omega),
         componentGramScalar_eq (n₂ + 1) n₃ (componentOfAdmissible hL),
         componentGramScalar_eq n₂ n₃ (componentOfAdmissible h23)]
-    have hdL : componentDegree (n₂ + 1) n₃ (componentOfAdmissible hL) = n :=
+    unfold chooseSqSumClosed componentGramFormula
+    have hdL : degree (n₂ + 1) n₃ (componentOfAdmissible hL).val = n :=
       componentDegree_componentOfAdmissible hL
-    have hd23 : componentDegree n₂ n₃ (componentOfAdmissible h23) = n + 1 :=
+    have hd23 : degree n₂ n₃ (componentOfAdmissible h23).val = n + 1 :=
       componentDegree_componentOfAdmissible h23
     have hrL_v : (componentOfAdmissible hL).val = r23 + 1 := hrL_eq
     have hr23_v : (componentOfAdmissible h23).val = r23 := rfl
@@ -2044,7 +2104,7 @@ theorem recoupling6j_one_minus_plus (m n₃ n : SpinLabel)
               cgEntry m n₃ n ⟨i₂.val, by omega⟩ i₃ 0
           else 0 := by
         intro i₂ i₃
-        simp_rw [cgEntry_one_pred m 1 i₂]
+        simp_rw [cgEntry_one_pred m 1 i₂, cgOnePredFormula]
         by_cases hle : i₂.val ≤ m
         · simp only [hle, dite_true]
           let l0 : Fin (m + 1) := ⟨i₂.val, by omega⟩
@@ -2059,7 +2119,7 @@ theorem recoupling6j_one_minus_plus (m n₃ n : SpinLabel)
           have hvn : i₂.val ≠ l₁₂.val := by omega
           simp [hvn]
       have hr_def : (m + n₃ - n) / 2 = r := rfl
-      simp_rw [hLsimp, cgEntry_highest hL, cgEntry_highest h23, hr23_eq, hr_def]
+      simp_rw [hLsimp, cgEntry_highest hL, cgEntry_highest h23, cgHighestFormula, hr23_eq, hr_def]
       rw [Complex.ofReal_sum, Finset.mul_sum]
       have hinner : ∀ i₂ : Fin (m + 2),
           (∑ i₃ : Fin (n₃ + 1),
@@ -2105,13 +2165,16 @@ theorem recoupling6j_one_minus_plus (m n₃ n : SpinLabel)
                   (Real.sqrt (m.choose i₂.val : ℝ) * Real.sqrt ((m + 1).choose i₂.val : ℝ)) =
                   Real.sqrt (((m : ℝ) + 1) / ((m : ℝ) + 2)) / ((m + 1).choose i₂.val : ℝ) := by
                 have hch := choose_succ_left_real m i₂.val hlem
+                have hsub_eq : m + 1 - i₂.val = (m - i₂.val) + 1 := by
+                  unfold SpinLabel at *; omega
+                rw [hsub_eq]
                 have hcm : (m.choose i₂.val : ℝ) ≠ 0 := by
                   exact_mod_cast (Nat.choose_pos hlem).ne'
                 have hcm1 : ((m + 1).choose i₂.val : ℝ) ≠ 0 := by
                   exact_mod_cast (Nat.choose_pos (by omega)).ne'
                 have hm1 : (m : ℝ) + 1 ≠ 0 := by positivity
                 have hm2 : (m : ℝ) + 2 ≠ 0 := by positivity
-                have hlhs_nn : (0 : ℝ) ≤ Real.sqrt (((m + 1 - i₂.val : ℕ) : ℝ) / ((m : ℝ) + 2)) /
+                have hlhs_nn : (0 : ℝ) ≤ Real.sqrt ((((m - i₂.val) + 1 : ℕ) : ℝ) / ((m : ℝ) + 2)) /
                     (Real.sqrt (m.choose i₂.val : ℝ) * Real.sqrt ((m + 1).choose i₂.val : ℝ)) := by
                   positivity
                 have hrhs_nn : (0 : ℝ) ≤ Real.sqrt (((m : ℝ) + 1) / ((m : ℝ) + 2)) /
@@ -2204,12 +2267,16 @@ theorem recoupling6j_one_minus_plus (m n₃ n : SpinLabel)
           ← Complex.ofReal_mul, ← Complex.ofReal_mul, Complex.ofReal_re]
       ring
     rw [hre_rhs, mul_neg, neg_mul, neg_neg,
+        show (∑ i ∈ Finset.range (r + 1),
+          ((r.choose i : ℝ) ^ 2) / (((m + 1).choose i : ℝ) * (n₃.choose (r - i) : ℝ))) =
+          chooseSqSum (m + 1) n₃ r from rfl,
         sum_choose_sq_div_choose (m + 1) n₃ r (by omega) hr_le3,
         componentGramScalar_eq m n₃ (componentOfAdmissible hL),
         componentGramScalar_eq (m + 1) n₃ (componentOfAdmissible h23)]
-    have hdL : componentDegree m n₃ (componentOfAdmissible hL) = n :=
+    unfold chooseSqSumClosed componentGramFormula
+    have hdL : degree m n₃ (componentOfAdmissible hL).val = n :=
       componentDegree_componentOfAdmissible hL
-    have hd23 : componentDegree (m + 1) n₃ (componentOfAdmissible h23) = n + 1 :=
+    have hd23 : degree (m + 1) n₃ (componentOfAdmissible h23).val = n + 1 :=
       componentDegree_componentOfAdmissible h23
     have hrL_v : (componentOfAdmissible hL).val = r := rfl
     have hr23_v : (componentOfAdmissible h23).val = r := hr23_eq
