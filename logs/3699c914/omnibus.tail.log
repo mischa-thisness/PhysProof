@@ -1,0 +1,150 @@
+
+Note: This linter can be disabled with `set_option linter.style.numericProjections false`
+warning: PhysProof/NumberTheory/Pi/SahaSinhaSeries.lean:959:42: Numeric projections are disallowed.
+
+  [apply] Instead, use `.val`.
+
+To allow numeric projections for all terms of type `Fin`, add `@[allow_numeric_proj]` at the declaration site of `Fin`.
+
+Note: This linter can be disabled with `set_option linter.style.numericProjections false`
+warning: PhysProof/NumberTheory/Pi/SahaSinhaSeries.lean:960:27: Numeric projections are disallowed.
+
+  [apply] Instead, use `.val`.
+
+To allow numeric projections for all terms of type `Fin`, add `@[allow_numeric_proj]` at the declaration site of `Fin`.
+
+Note: This linter can be disabled with `set_option linter.style.numericProjections false`
+warning: PhysProof/NumberTheory/Pi/SahaSinhaSeries.lean:960:39: Numeric projections are disallowed.
+
+  [apply] Instead, use `.val`.
+
+To allow numeric projections for all terms of type `Fin`, add `@[allow_numeric_proj]` at the declaration site of `Fin`.
+
+Note: This linter can be disabled with `set_option linter.style.numericProjections false`
+warning: PhysProof/NumberTheory/Pi/SahaSinhaSeries.lean:960:66: Numeric projections are disallowed.
+
+  [apply] Instead, use `.val`.
+
+To allow numeric projections for all terms of type `Fin`, add `@[allow_numeric_proj]` at the declaration site of `Fin`.
+
+Note: This linter can be disabled with `set_option linter.style.numericProjections false`
+warning: PhysProof/NumberTheory/Pi/SahaSinhaSeries.lean:962:42: Numeric projections are disallowed.
+
+  [apply] Instead, use `.val`.
+
+To allow numeric projections for all terms of type `Fin`, add `@[allow_numeric_proj]` at the declaration site of `Fin`.
+
+Note: This linter can be disabled with `set_option linter.style.numericProjections false`
+warning: PhysProof/NumberTheory/Pi/SahaSinhaSeries.lean:963:40: Numeric projections are disallowed.
+
+  [apply] Instead, use `.val`.
+
+To allow numeric projections for all terms of type `Fin`, add `@[allow_numeric_proj]` at the declaration site of `Fin`.
+
+Note: This linter can be disabled with `set_option linter.style.numericProjections false`
+warning: PhysProof/NumberTheory/Pi/SahaSinhaSeries.lean:964:49: Numeric projections are disallowed.
+
+  [apply] Instead, use `.val`.
+
+To allow numeric projections for all terms of type `Fin`, add `@[allow_numeric_proj]` at the declaration site of `Fin`.
+
+Note: This linter can be disabled with `set_option linter.style.numericProjections false`
+warning: PhysProof/NumberTheory/Pi/SahaSinhaSeries.lean:964:89: Numeric projections are disallowed.
+
+  [apply] Instead, use `.val`.
+
+To allow numeric projections for all terms of type `Fin`, add `@[allow_numeric_proj]` at the declaration site of `Fin`.
+
+Note: This linter can be disabled with `set_option linter.style.numericProjections false`
+warning: PhysProof/NumberTheory/Pi/SahaSinhaSeries.lean:965:38: Numeric projections are disallowed.
+
+  [apply] Instead, use `.val`.
+
+To allow numeric projections for all terms of type `Fin`, add `@[allow_numeric_proj]` at the declaration site of `Fin`.
+
+Note: This linter can be disabled with `set_option linter.style.numericProjections false`
+warning: PhysProof/NumberTheory/Pi/SahaSinhaSeries.lean:966:38: Numeric projections are disallowed.
+
+  [apply] Instead, use `.val`.
+
+To allow numeric projections for all terms of type `Fin`, add `@[allow_numeric_proj]` at the declaration site of `Fin`.
+
+Note: This linter can be disabled with `set_option linter.style.numericProjections false`
+warning: PhysProof/NumberTheory/Pi/SahaSinhaSeries.lean:975:14: Numeric projections are disallowed.
+
+  [apply] Instead, use `.val`.
+
+To allow numeric projections for all terms of type `Fin`, add `@[allow_numeric_proj]` at the declaration site of `Fin`.
+
+Note: This linter can be disabled with `set_option linter.style.numericProjections false`
+warning: PhysProof/NumberTheory/Pi/SahaSinhaSeries.lean:975:56: Numeric projections are disallowed.
+
+  [apply] Instead, use `.val`.
+
+To allow numeric projections for all terms of type `Fin`, add `@[allow_numeric_proj]` at the declaration site of `Fin`.
+
+Note: This linter can be disabled with `set_option linter.style.numericProjections false`
+warning: PhysProof/NumberTheory/Pi/SahaSinhaSeries.lean:975:81: Numeric projections are disallowed.
+
+  [apply] Instead, use `.val`.
+
+To allow numeric projections for all terms of type `Fin`, add `@[allow_numeric_proj]` at the declaration site of `Fin`.
+
+Note: This linter can be disabled with `set_option linter.style.numericProjections false`
+warning: PhysProof/NumberTheory/Pi/SahaSinhaSeries.lean:980:39: Numeric projections are disallowed.
+
+  [apply] Instead, use `.val`.
+
+To allow numeric projections for all terms of type `Fin`, add `@[allow_numeric_proj]` at the declaration site of `Fin`.
+
+Note: This linter can be disabled with `set_option linter.style.numericProjections false`
+warning: PhysProof/NumberTheory/Pi/SahaSinhaSeries.lean:980:70: Numeric projections are disallowed.
+
+  [apply] Instead, use `.val`.
+
+To allow numeric projections for all terms of type `Fin`, add `@[allow_numeric_proj]` at the declaration site of `Fin`.
+
+Note: This linter can be disabled with `set_option linter.style.numericProjections false`
+warning: PhysProof/NumberTheory/Pi/SahaSinhaSeries.lean:984:42: Numeric projections are disallowed.
+
+  [apply] Instead, use `.val`.
+
+To allow numeric projections for all terms of type `Fin`, add `@[allow_numeric_proj]` at the declaration site of `Fin`.
+
+Note: This linter can be disabled with `set_option linter.style.numericProjections false`
+⚠ [19549/19554] Replayed PhysProof.Foundations.InformationThermodynamics.LandauerSiliconBridge
+warning: PhysProof/Foundations/InformationThermodynamics/LandauerSiliconBridge.lean:199:17: Numeric projections are disallowed.
+
+  [apply] Instead, use `.val`.
+
+To allow numeric projections for all terms of type `Subtype`, add `@[allow_numeric_proj]` at the declaration site of `Subtype`.
+
+Note: This linter can be disabled with `set_option linter.style.numericProjections false`
+warning: PhysProof/Foundations/InformationThermodynamics/LandauerSiliconBridge.lean:199:21: Numeric projections are disallowed.
+
+  [apply] Instead, use `.val`.
+
+To allow numeric projections for all terms of type `Subtype`, add `@[allow_numeric_proj]` at the declaration site of `Subtype`.
+
+Note: This linter can be disabled with `set_option linter.style.numericProjections false`
+warning: PhysProof/Foundations/InformationThermodynamics/LandauerSiliconBridge.lean:211:37: Numeric projections are disallowed.
+
+  [apply] Instead, use `.property`.
+
+To allow numeric projections for all terms of type `Subtype`, add `@[allow_numeric_proj]` at the declaration site of `Subtype`.
+
+Note: This linter can be disabled with `set_option linter.style.numericProjections false`
+warning: PhysProof/Foundations/InformationThermodynamics/LandauerSiliconBridge.lean:214:12: Numeric projections are disallowed.
+
+  [apply] Instead, use `.property`.
+
+To allow numeric projections for all terms of type `Subtype`, add `@[allow_numeric_proj]` at the declaration site of `Subtype`.
+
+Note: This linter can be disabled with `set_option linter.style.numericProjections false`
+⚠ [19551/19554] Replayed PhysProof.Validation.SiliconThermoEmpiricalLadderTest
+warning: PhysProof/Validation/SiliconThermoEmpiricalLadderTest.lean:7:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+✔ [19553/19554] Built PhysProof.Validation.Omnibus (78s)
+Build completed successfully (19554 jobs).
+=== Colab lake build SUCCEEDED in 94s ===

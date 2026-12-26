@@ -1,0 +1,150 @@
+  [apply] Instead, use `.val`.
+
+To allow numeric projections for all terms of type `Subtype`, add `@[allow_numeric_proj]` at the declaration site of `Subtype`.
+
+Note: This linter can be disabled with `set_option linter.style.numericProjections false`
+warning: PhysProof/Analysis/Measure/RapidDecreaseNuclear.lean:70:81: Numeric projections are disallowed.
+
+  [apply] Instead, use `.property`.
+
+To allow numeric projections for all terms of type `Subtype`, add `@[allow_numeric_proj]` at the declaration site of `Subtype`.
+
+Note: This linter can be disabled with `set_option linter.style.numericProjections false`
+warning: PhysProof/Analysis/Measure/RapidDecreaseNuclear.lean:172:2: The `show` tactic should only be used to indicate intermediate goal states for readability.
+However, this tactic invocation changed the goal. Please use `change` instead for these purposes.
+
+Note: This linter can be disabled with `set_option linter.style.show false`
+warning: PhysProof/Analysis/Measure/RapidDecreaseNuclear.lean:354:6: `lp.coeFn_smul` has been deprecated: Use `FunLike.coe_smul` instead
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.coeFn_smul` to `FunLike.coe_smul x`).
+
+Hint: Replace the deprecated name:
+  l̵p̵.̵c̵o̵e̵F̵n̵_̵s̵m̵u̵l̵F̲u̲n̲L̲i̲k̲e̲.̲c̲o̲e̲_̲s̲m̲u̲l̲
+⚠ [23830/23863] Replayed PhysProof.Targets.GridIsoperimetry.SeparateBoxUnions
+warning: PhysProof/Targets/GridIsoperimetry/SeparateBoxUnions.lean:3:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+warning: PhysProof/Targets/GridIsoperimetry/SeparateBoxUnions.lean:102:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+warning: PhysProof/Targets/GridIsoperimetry/SeparateBoxUnions.lean:2441:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+warning: PhysProof/Targets/GridIsoperimetry/SeparateBoxUnions.lean:2481:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+warning: PhysProof/Targets/GridIsoperimetry/SeparateBoxUnions.lean:2510:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+warning: PhysProof/Targets/GridIsoperimetry/SeparateBoxUnions.lean:4136:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+warning: PhysProof/Targets/GridIsoperimetry/SeparateBoxUnions.lean:4137:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+warning: PhysProof/Targets/GridIsoperimetry/SeparateBoxUnions.lean:4138:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+warning: PhysProof/Targets/GridIsoperimetry/SeparateBoxUnions.lean:4139:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+warning: PhysProof/Targets/GridIsoperimetry/SeparateBoxUnions.lean:4152:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+warning: PhysProof/Targets/GridIsoperimetry/SeparateBoxUnions.lean:4153:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+warning: PhysProof/Targets/GridIsoperimetry/SeparateBoxUnions.lean:4154:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+warning: PhysProof/Targets/GridIsoperimetry/SeparateBoxUnions.lean:4155:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+warning: PhysProof/Targets/GridIsoperimetry/SeparateBoxUnions.lean:4164:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+warning: PhysProof/Targets/GridIsoperimetry/SeparateBoxUnions.lean:4165:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+warning: PhysProof/Targets/GridIsoperimetry/SeparateBoxUnions.lean:4166:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+warning: PhysProof/Targets/GridIsoperimetry/SeparateBoxUnions.lean:4167:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+⚠ [23832/23863] Replayed PhysProof.Targets.GridIsoperimetry.PerturbationStability
+warning: PhysProof/Targets/GridIsoperimetry/PerturbationStability.lean:3:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+warning: PhysProof/Targets/GridIsoperimetry/PerturbationStability.lean:1454:8: This simp argument is unused:
+  Finset.mem_inf
+
+Hint: Omit it from the simp argument list.
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [23834/23863] Replayed PhysProof.Targets.GridIsoperimetry.AbsorptionAndTests
+warning: PhysProof/Targets/GridIsoperimetry/AbsorptionAndTests.lean:3:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+⚠ [23836/23863] Replayed PhysProof.Targets.GridIsoperimetry
+warning: PhysProof/Targets/GridIsoperimetry.lean:7:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+⚠ [23838/23863] Replayed PhysProof.Physics.Quantum.GridEdgeBell
+warning: PhysProof/Physics/Quantum/GridEdgeBell.lean:3:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+⚠ [23840/23863] Replayed PhysProof.Targets.Grid.GridHalfCut
+warning: PhysProof/Targets/Grid/GridHalfCut.lean:3:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+⚠ [23842/23863] Replayed PhysProof.Physics.Quantum.GridMaximalCut
+warning: PhysProof/Physics/Quantum/GridMaximalCut.lean:4:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+⚠ [23844/23863] Replayed PhysProof.Targets.Grid.GridCircuitDepthLowerBound
+warning: PhysProof/Targets/Grid/GridCircuitDepthLowerBound.lean:4:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+⚠ [23846/23863] Replayed PhysProof.Targets.Grid.GridLayerOrder
+warning: PhysProof/Targets/Grid/GridLayerOrder.lean:4:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+⚠ [23848/23863] Replayed PhysProof.Targets.Grid.GridLayerGround
+warning: PhysProof/Targets/Grid/GridLayerGround.lean:5:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+⚠ [23850/23863] Replayed PhysProof.Targets.Grid.GridBellLayer
+warning: PhysProof/Targets/Grid/GridBellLayer.lean:4:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+⚠ [23852/23863] Replayed PhysProof.Targets.Grid.GridBellLayerEntropy
+warning: PhysProof/Targets/Grid/GridBellLayerEntropy.lean:4:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+⚠ [23854/23863] Replayed PhysProof.Targets.Grid.GridThreeBoxBellControls
+warning: PhysProof/Targets/Grid/GridThreeBoxBellControls.lean:4:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+⚠ [23856/23863] Replayed PhysProof.Targets.Grid.GridThreeBoxGHZControls
+warning: PhysProof/Targets/Grid/GridThreeBoxGHZControls.lean:4:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+⚠ [23858/23863] Replayed PhysProof.Targets.Grid.GridThreeBoxClusterControls
+warning: PhysProof/Targets/Grid/GridThreeBoxClusterControls.lean:3:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+warning: PhysProof/Targets/Grid/GridThreeBoxClusterControls.lean:54:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+⚠ [23860/23863] Built PhysProof.Validation.HeadlineScopeLedger (95s)
+warning: PhysProof/Validation/HeadlineScopeLedger.lean:169:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+⚠ [23862/23863] Built PhysProof.Validation.TagRegistry (1342s)
+warning: PhysProof/Validation/TagRegistry.lean:76:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+Build completed successfully (23863 jobs).
+=== Colab lake build SUCCEEDED in 1448s ===
