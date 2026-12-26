@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+- **Premise Checks Run Once (`PhysProof/Util/ProbePremises.lean`, `PhysProof/Util/FormalizationManifest.lean` — 2026-12-26):** `assert_headline_premises_witnessed` no longer runs the search for a contradiction, whose result it never used; `#probe_headline_premises` still runs it for the same headlines. The manifest export reuses the result of a headline for its tag.
+
 ### Fixed
 - **Evidence Grades That Claimed Too Much (`PhysProof/Validation/`, `formalization.yaml`, `docs/`, `AGENTS.md`, `llms.txt` — 2026-12-25):** `E4` now means that the kernel computes the result from published outcome counts. Of the 11 pure-`CIC_0` experiment certificates, only Hensen (2015) does.
   - `E4` to `E3.5`, because the counts were tallied or fitted outside the kernel: NIST Bell, CMS dimuon, LVK strain gate.
