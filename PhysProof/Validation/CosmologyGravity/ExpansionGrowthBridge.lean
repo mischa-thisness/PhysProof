@@ -18,7 +18,7 @@ def hubble_act_dr6_plb2 : Measurement where
   value := 6843 / 100
   uncertainty := 27 / 100
   uncertainty_nonneg := by norm_num
-  dimension := Dimension.dimensionless
+  dimension := Dimension.frequency
 
 def s8_act_dr6_plb2 : Measurement where
   experimentName := "Structure growth parameter S8 (ACT DR6 + Planck + DESI DR2 BAO, P-ACT-LB2)"
@@ -61,7 +61,7 @@ def hubble_cchp_2024 : Measurement where
   value := 7039 / 100
   uncertainty := 194 / 100
   uncertainty_nonneg := by norm_num
-  dimension := Dimension.dimensionless
+  dimension := Dimension.frequency
 
 def desi_dr2_lya_dm_over_rd : Measurement where
   experimentName := "DESI DR2 Lyman-alpha BAO transverse distance ratio D_M/r_d at z_eff = 2.330"

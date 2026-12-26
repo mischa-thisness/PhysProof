@@ -27,12 +27,12 @@ def entanglement_distance : Measurement where
   dimension := Dimension.length_
 
 def sycamore_xeb : Measurement where
-  experimentName := "Sycamore random circuit XEB fidelity (2019)"
+  experimentName := "Sycamore linear XEB fidelity, 53 qubits, 20 cycles, mean of 10 circuits"
   source := "Arute et al., Nature 574, 505-510 (2019)"
   doi := "10.1038/s41586-019-1666-5"
   year := 2019
-  value := 2 / 1000
-  uncertainty := 1 / 10000
+  value := 224 / 100000
+  uncertainty := 21 / 100000
   uncertainty_nonneg := by norm_num
   dimension := Dimension.dimensionless
 
@@ -265,8 +265,7 @@ theorem tele_val_pauli_second_moment_and_effect_resolution_matches_derived :
     (teleportation_fidelity.value : ℝ) - teleportation_fidelity.uncertainty -
       Quantum.ClassicalTeleportation.sixStateFidelity
         Quantum.ClassicalTeleportation.pauliChannel = 37 / 300 ∧
-    teleportation_fidelity.consistentWith (Set.Icc (79 / 100 : ℝ) (81 / 100)) ∧
-    sycamore_xeb.consistentWith (Set.Icc (19 / 10000 : ℝ) (21 / 10000)) := by
+    teleportation_fidelity.consistentWith (Set.Icc (79 / 100 : ℝ) (81 / 100)) := by
   have hpauli := Quantum.ClassicalTeleportation.pauliChannel_sixStateFidelity
   refine ⟨Quantum.ClassicalTeleportation.pauli_second_moment,
     Quantum.ClassicalTeleportation.pauli_effect_sum,
@@ -274,9 +273,7 @@ theorem tele_val_pauli_second_moment_and_effect_resolution_matches_derived :
     by rw [hpauli]; norm_num [teleportation_fidelity],
     by rw [hpauli]; norm_num [teleportation_fidelity],
     Measurement.consistentWith_Icc _ _ _
-      (by norm_num [teleportation_fidelity]) (by norm_num [teleportation_fidelity]),
-    Measurement.consistentWith_Icc _ _ _
-      (by norm_num [sycamore_xeb]) (by norm_num [sycamore_xeb])⟩
+      (by norm_num [teleportation_fidelity]) (by norm_num [teleportation_fidelity])⟩
 
 open scoped ComplexOrder in
 theorem tele_val_state_preservation_and_quantum_headroom_matches_derived
@@ -335,9 +332,7 @@ theorem tele_val_normalized_excess_fraction_and_sycamore_disjointness_matches_de
         Quantum.ClassicalTeleportation.sixStateFidelity
           Quantum.ClassicalTeleportation.pauliChannel) = 43 / 100 ∧
     sycamore_xeb.disjointFrom teleportation_fidelity ∧
-    (teleportation_fidelity.value : ℝ) / sycamore_xeb.value = 400 ∧
-    teleportation_fidelity.consistentWith (Set.Icc (79 / 100 : ℝ) (81 / 100)) ∧
-    sycamore_xeb.consistentWith (Set.Icc (19 / 10000 : ℝ) (21 / 10000)) := by
+    teleportation_fidelity.consistentWith (Set.Icc (79 / 100 : ℝ) (81 / 100)) := by
   have hfix := Quantum.ClassicalTeleportation.fixedOutputChannel_known_input
   have hpauli := Quantum.ClassicalTeleportation.pauliChannel_sixStateFidelity
   refine ⟨by rw [hfix, hpauli]; norm_num,
@@ -346,11 +341,8 @@ theorem tele_val_normalized_excess_fraction_and_sycamore_disjointness_matches_de
     by rw [hfix, hpauli]; norm_num [teleportation_fidelity],
     Measurement.disjointFrom_of_upper_lt_lower _ _
       (by norm_num [sycamore_xeb, teleportation_fidelity]),
-    by norm_num [teleportation_fidelity, sycamore_xeb],
     Measurement.consistentWith_Icc _ _ _
-      (by norm_num [teleportation_fidelity]) (by norm_num [teleportation_fidelity]),
-    Measurement.consistentWith_Icc _ _ _
-      (by norm_num [sycamore_xeb]) (by norm_num [sycamore_xeb])⟩
+      (by norm_num [teleportation_fidelity]) (by norm_num [teleportation_fidelity])⟩
 
 theorem tele_val_channel_infidelity_ratio_and_shifted_rejection_matches_derived
     {ι : Type*} [Fintype ι] (C : Quantum.ClassicalTeleportation.Channel ι) :
@@ -394,8 +386,7 @@ theorem tele_val_isotropic_visibility_conversion_and_sigma_bounds_matches_derive
       Quantum.ClassicalTeleportation.sixStateFidelity
         Quantum.ClassicalTeleportation.pauliChannel) /
       teleportation_fidelity.uncertainty = 37 / 3 ∧
-    teleportation_fidelity.consistentWith (Set.Icc (79 / 100 : ℝ) (81 / 100)) ∧
-    sycamore_xeb.consistentWith (Set.Icc (19 / 10000 : ℝ) (21 / 10000)) := by
+    teleportation_fidelity.consistentWith (Set.Icc (79 / 100 : ℝ) (81 / 100)) := by
   have hle := Quantum.ClassicalTeleportation.sixStateFidelity_le C
   have hpauli := Quantum.ClassicalTeleportation.pauliChannel_sixStateFidelity
   refine ⟨fun F => by ring,
@@ -406,9 +397,7 @@ theorem tele_val_isotropic_visibility_conversion_and_sigma_bounds_matches_derive
     by norm_num [teleportation_fidelity],
     by rw [hpauli]; norm_num [teleportation_fidelity],
     Measurement.consistentWith_Icc _ _ _
-      (by norm_num [teleportation_fidelity]) (by norm_num [teleportation_fidelity]),
-    Measurement.consistentWith_Icc _ _ _
-      (by norm_num [sycamore_xeb]) (by norm_num [sycamore_xeb])⟩
+      (by norm_num [teleportation_fidelity]) (by norm_num [teleportation_fidelity])⟩
 
 theorem tele_val_squared_fidelity_corridor_and_sycamore_snr_matches_derived :
     (Quantum.ClassicalTeleportation.fidelity
@@ -423,8 +412,7 @@ theorem tele_val_squared_fidelity_corridor_and_sycamore_snr_matches_derived :
       Quantum.ClassicalTeleportation.fixedOutputChannel
       (Quantum.UniversalCloning.pauliInput 0)) ^ 2 -
       ((teleportation_fidelity.value : ℝ) + teleportation_fidelity.uncertainty) ^ 2 = 3439 / 10000 ∧
-    (sycamore_xeb.value : ℝ) / sycamore_xeb.uncertainty = 20 ∧
-    ((sycamore_xeb.value : ℝ) - sycamore_xeb.uncertainty) / sycamore_xeb.uncertainty = 19 ∧
+    (sycamore_xeb.value : ℝ) / sycamore_xeb.uncertainty = 32 / 3 ∧
     TestablePrediction.isConsistent (alpha := TeleportationTest) ∧
     TestablePrediction.isConsistent (alpha := SycamoreXebTest) := by
   have hfix := Quantum.ClassicalTeleportation.fixedOutputChannel_known_input
@@ -432,7 +420,6 @@ theorem tele_val_squared_fidelity_corridor_and_sycamore_snr_matches_derived :
   refine ⟨by rw [hfix, hpauli]; norm_num,
     by rw [hpauli]; norm_num [teleportation_fidelity],
     by rw [hfix]; norm_num [teleportation_fidelity],
-    by norm_num [sycamore_xeb],
     by norm_num [sycamore_xeb],
     teleportationTest_consistent,
     sycamoreXebTest_consistent⟩
@@ -476,23 +463,15 @@ theorem tele_val_one_sigma_product_and_sycamore_corridor_headroom_matches_derive
       ((teleportation_fidelity.value : ℝ) + teleportation_fidelity.uncertainty) -
       (Quantum.ClassicalTeleportation.sixStateFidelity
         Quantum.ClassicalTeleportation.pauliChannel) ^ 2 = 17591 / 90000 ∧
-    ((sycamore_xeb.value : ℝ) - sycamore_xeb.uncertainty) *
-      ((sycamore_xeb.value : ℝ) + sycamore_xeb.uncertainty) = 399 / 100000000 ∧
-    1 - ((sycamore_xeb.value : ℝ) + sycamore_xeb.uncertainty) = 9979 / 10000 ∧
-    (teleportation_fidelity.value : ℝ) / sycamore_xeb.value = 400 ∧
+    1 - ((sycamore_xeb.value : ℝ) + sycamore_xeb.uncertainty) = 19951 / 20000 ∧
     sycamore_xeb.disjointFrom teleportation_fidelity ∧
-    sycamore_xeb.consistentWith (Set.Icc (19 / 10000 : ℝ) (21 / 10000)) ∧
     TestablePrediction.isConsistent (alpha := SycamoreXebTest) := by
   have hpauli := Quantum.ClassicalTeleportation.pauliChannel_sixStateFidelity
   refine ⟨by norm_num [teleportation_fidelity],
     by rw [hpauli]; norm_num [teleportation_fidelity],
     by norm_num [sycamore_xeb],
-    by norm_num [sycamore_xeb],
-    by norm_num [teleportation_fidelity, sycamore_xeb],
     Measurement.disjointFrom_of_upper_lt_lower _ _
       (by norm_num [sycamore_xeb, teleportation_fidelity]),
-    Measurement.consistentWith_Icc _ _ _
-      (by norm_num [sycamore_xeb]) (by norm_num [sycamore_xeb]),
     sycamoreXebTest_consistent⟩
 
 theorem tele_val_cubic_corridor_matches_derived :
@@ -519,8 +498,7 @@ theorem tele_val_cubic_corridor_matches_derived :
         ((Quantum.ClassicalTeleportation.fidelity
           Quantum.ClassicalTeleportation.fixedOutputChannel
           (Quantum.UniversalCloning.pauliInput 0)) ^ 3) ∧
-    teleportation_fidelity.consistentWith (Set.Icc (79 / 100 : ℝ) (81 / 100)) ∧
-    sycamore_xeb.consistentWith (Set.Icc (19 / 10000 : ℝ) (21 / 10000)) := by
+    teleportation_fidelity.consistentWith (Set.Icc (79 / 100 : ℝ) (81 / 100)) := by
   have hfix := Quantum.ClassicalTeleportation.fixedOutputChannel_known_input
   have hpauli := Quantum.ClassicalTeleportation.pauliChannel_sixStateFidelity
   refine ⟨by rw [hfix, hpauli]; norm_num,
@@ -528,9 +506,7 @@ theorem tele_val_cubic_corridor_matches_derived :
     by rw [hfix, hpauli]; norm_num [teleportation_fidelity],
     by rw [hfix, hpauli, Set.mem_Ioo]; constructor <;> norm_num [teleportation_fidelity],
     Measurement.consistentWith_Icc _ _ _
-      (by norm_num [teleportation_fidelity]) (by norm_num [teleportation_fidelity]),
-    Measurement.consistentWith_Icc _ _ _
-      (by norm_num [sycamore_xeb]) (by norm_num [sycamore_xeb])⟩
+      (by norm_num [teleportation_fidelity]) (by norm_num [teleportation_fidelity])⟩
 
 theorem tele_val_corner_sq_diff_matches_derived
     {ι : Type*} [Fintype ι] (C : Quantum.ClassicalTeleportation.Channel ι) :
@@ -540,8 +516,6 @@ theorem tele_val_corner_sq_diff_matches_derived
       (1 - Quantum.ClassicalTeleportation.sixStateFidelity C) ^ 2 ∧
     ((teleportation_fidelity.value : ℝ) + teleportation_fidelity.uncertainty) ^ 2 -
       ((teleportation_fidelity.value : ℝ) - teleportation_fidelity.uncertainty) ^ 2 = 4 / 125 ∧
-    ((sycamore_xeb.value : ℝ) + sycamore_xeb.uncertainty) ^ 2 -
-      ((sycamore_xeb.value : ℝ) - sycamore_xeb.uncertainty) ^ 2 = 1 / 1250000 ∧
     entanglement_distance.consistentWith (Set.Icc (1203 : ℝ) 1203) ∧
     TestablePrediction.isConsistent (alpha := TeleportationTest) ∧
     TestablePrediction.isConsistent (alpha := SycamoreXebTest) := by
@@ -551,7 +525,6 @@ theorem tele_val_corner_sq_diff_matches_derived
     norm_num [teleportation_fidelity]
   refine ⟨hsq, htele, by linarith,
     by norm_num [teleportation_fidelity],
-    by norm_num [sycamore_xeb],
     Measurement.consistentWith_Icc _ _ _
       (by norm_num [entanglement_distance]) (by norm_num [entanglement_distance]),
     teleportationTest_consistent,

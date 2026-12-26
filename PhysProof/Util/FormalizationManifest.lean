@@ -653,7 +653,7 @@ private partial def collectOmnibusValidations (env : Environment) (e : Expr)
     (visited : Std.HashSet Name) (acc : Array (Name × Name × Name)) :
     Std.HashSet Name × Array (Name × Name × Name) :=
   let e := e.consumeMData
-  if e.isAppOfArity `PhysProof.ValidatedPrediction.mk 5 then
+  if e.isAppOfArity `PhysProof.ValidatedPrediction.mk 6 then
     let args := e.getAppArgs
     let expN := match args[0]!.consumeMData with | .const c _ => c | _ => .anonymous
     let instN := match args[1]!.consumeMData.getAppFn with | .const c _ => c | _ => .anonymous
@@ -1090,10 +1090,16 @@ def buildEnvManifestJson : TermElabM Json := do
   let mut valPredsJson : Array Json := #[]
   if let some (.defnInfo regInfo) := env.find? `PhysProof.validationRegistry then
     let (_, valEntries) := collectOmnibusValidations env regInfo.value {} #[]
+    let expected := eqTheoremRhsNat env `PhysProof.validationRegistry_length
+    unless valEntries.size == expected do
+      throwError "manifest found {valEntries.size} entries in `validationRegistry`, expected {expected}"
     for (expN, instN, pfN) in valEntries do
       let mut measN : Name := .anonymous
       if let some (.defnInfo instD) := env.find? instN then
-        for c in instD.value.getUsedConstants do
+        let v := instD.value.consumeMData
+        let datum :=
+          if v.isAppOfArity `PhysProof.TestablePrediction.mk 3 then v.getAppArgs[2]! else v
+        for c in datum.getUsedConstants do
           if measMap.contains c then
             measN := c
             break
@@ -1113,6 +1119,9 @@ def buildEnvManifestJson : TermElabM Json := do
   let mut refutsJson : Array Json := #[]
   if let some (.defnInfo refInfo) := env.find? `PhysProof.refutationRegistry then
     let refEntries := collectOmnibusCtor `PhysProof.RefutedBound.mk 3 refInfo.value #[]
+    let expected := eqTheoremRhsNat env `PhysProof.refutationRegistry_length
+    unless refEntries.size == expected do
+      throwError "manifest found {refEntries.size} entries in `refutationRegistry`, expected {expected}"
     for (measN, pfN) in refEntries do
       if let some mi := measMap[measN]? then
         measMap := measMap.insert measN { mi with inRefReg := true }
@@ -1123,7 +1132,10 @@ def buildEnvManifestJson : TermElabM Json := do
       ]
 
   if let some (.defnInfo bandInfo) := env.find? `PhysProof.bandRegistry then
-    let bandEntries := collectOmnibusCtor `PhysProof.BandClaim.mk 5 bandInfo.value #[]
+    let bandEntries := collectOmnibusCtor `PhysProof.BandClaim.mk 6 bandInfo.value #[]
+    let expected := eqTheoremRhsNat env `PhysProof.bandRegistry_length
+    unless bandEntries.size == expected do
+      throwError "manifest found {bandEntries.size} entries in `bandRegistry`, expected {expected}"
     for (measN, _) in bandEntries do
       if let some mi := measMap[measN]? then
         measMap := measMap.insert measN { mi with inBandReg := true }

@@ -739,7 +739,7 @@ noncomputable def freeElectronCoherenceNm : ℝ :=
 
 theorem freeElectronCoherenceNm_mem_Icc :
     freeElectronCoherenceNm ∈ Set.Icc (2362 : ℝ) 2363 :=
-  cm_classics_s991_bcs_pippard_coherence_and_helium_ratio_matches_derived.2.1
+  cm_classics_s991_bcs_pippard_coherence_matches_derived.2.1
 
 theorem freeElectronCoherenceNm_bracket :
     (2362 : ℝ) < freeElectronCoherenceNm ∧ freeElectronCoherenceNm < 2364 ∧

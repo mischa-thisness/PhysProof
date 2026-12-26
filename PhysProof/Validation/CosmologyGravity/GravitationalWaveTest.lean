@@ -47,23 +47,23 @@ def gw150914_energy_radiated : Measurement where
   dimension := Dimension.energy
 
 def speed_of_gravity : Measurement where
-  experimentName := "Speed of gravity c_g/c (GW170817)"
+  experimentName := "Speed of gravity c_g/c (GW170817), allowed interval from -3e-15 to +7e-16, assuming at most 10 s emission delay"
   source := "Abbott et al., ApJL 848, L13 (2017)"
   doi := "10.3847/2041-8213/aa920c"
   year := 2017
-  value := 1
-  uncertainty := 3 / 10 ^ 15
+  value := 1 - 115 / 10 ^ 17
+  uncertainty := 185 / 10 ^ 17
   uncertainty_nonneg := by norm_num
   dimension := Dimension.dimensionless
 
-def ligo_bbh_count : Measurement where
-  experimentName := "LIGO/Virgo BBH merger count (O1-O3)"
+def gwtc3_candidate_count : Measurement where
+  experimentName := "GWTC-3 compact-binary candidates with p_astro > 0.5, O1-O3 (BBH, NSBH and BNS)"
   source := "GWTC-3, Abbott et al. (2023)"
   doi := "10.1103/PhysRevX.13.041039"
   year := 2023
   value := 90
-  uncertainty := 5
-  uncertainty_nonneg := by norm_num
+  uncertainty := 0
+  uncertainty_nonneg := le_refl 0
   dimension := Dimension.dimensionless
 
 def gw250114_initial_total_area : Measurement where
@@ -86,9 +86,11 @@ def gw250114_final_area : Measurement where
   uncertainty_nonneg := by norm_num
   dimension := Dimension.area
 
-theorem gravity_speed_equals_c :
-    (speed_of_gravity.value : ℝ) = 1 := by
-  simp [speed_of_gravity]
+theorem light_speed_mem_speed_of_gravity_interval :
+    (1 : ℝ) ∈ speed_of_gravity.interval := by
+  rw [Measurement.interval, Set.mem_Icc]
+  simp only [speed_of_gravity]
+  constructor <;> norm_num
 
 theorem energy_was_radiated :
     (0 : ℝ) < (gw150914_energy_radiated.value : ℝ) - gw150914_energy_radiated.uncertainty := by
@@ -114,14 +116,16 @@ theorem gravitySpeedTest_consistent :
   change speed_of_gravity.consistentWith
     (Set.Icc (99999999999999/100000000000000) (100000000000001/100000000000000))
   apply Measurement.consistentWith_Icc
-  · simp [speed_of_gravity]; norm_num
-  · simp [speed_of_gravity]; norm_num
+  · simp only [speed_of_gravity]
+    norm_num
+  · simp only [speed_of_gravity]
+    norm_num
 
 inductive GW150914FinalMassTest : Type
 inductive GW150914PrimaryMassTest : Type
 inductive GW150914SecondaryMassTest : Type
 inductive GW150914EnergyRadiatedTest : Type
-inductive LigoBBHCountTest : Type
+inductive GWTC3CandidateCountTest : Type
 inductive GW250114InitialAreaTest : Type
 inductive GW250114FinalAreaTest : Type
 
@@ -157,9 +161,9 @@ instance : PriorRegimeOf GW150914EnergyRadiatedTest where
   priorRegime := .ConditionalBranch
   priorNote := "Full-IMR GR waveform parameter estimate for GW150914 radiated energy (Abbott et al. 2016); conditional on GR binary black-hole waveform template."
 
-noncomputable instance : TestablePrediction LigoBBHCountTest where
+noncomputable instance : TestablePrediction GWTC3CandidateCountTest where
   theoreticalBound := Set.Icc 10 500
-  measurement := ligo_bbh_count
+  measurement := gwtc3_candidate_count
 
 noncomputable instance : TestablePrediction GW250114InitialAreaTest where
   theoreticalBound := Set.Icc 100000 500000
@@ -206,12 +210,12 @@ theorem gw150914EnergyRadiatedTest_consistent :
         Set.mem_Icc] at *
   exact ⟨by linarith [hx.1], by linarith [hx.2]⟩
 
-theorem ligoBBHCountTest_consistent :
-    TestablePrediction.isConsistent (alpha := LigoBBHCountTest) := by
-  change ligo_bbh_count.consistentWith (Set.Icc 10 500)
+theorem gwtc3CandidateCountTest_consistent :
+    TestablePrediction.isConsistent (alpha := GWTC3CandidateCountTest) := by
+  change gwtc3_candidate_count.consistentWith (Set.Icc 10 500)
   apply Measurement.consistentWith_Icc
-  · simp [ligo_bbh_count]; norm_num
-  · simp [ligo_bbh_count]; norm_num
+  · norm_num [gwtc3_candidate_count]
+  · norm_num [gwtc3_candidate_count]
 
 theorem gw250114InitialAreaTest_consistent :
     TestablePrediction.isConsistent (alpha := GW250114InitialAreaTest) := by
@@ -256,7 +260,7 @@ theorem gw150914_long_chain_mass_energy_conservation_1sigma :
       (gw150914_secondary_initial_mass.value : ℝ) ∧
     (gw150914_energy_radiated.value : ℝ) -
       (gw150914_energy_radiated.uncertainty : ℝ) > 0 ∧
-    (speed_of_gravity.value : ℝ) = 1 := by
+    (1 : ℝ) ∈ speed_of_gravity.interval := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   ·
     simp [gw150914_primary_initial_mass, gw150914_secondary_initial_mass,
@@ -273,7 +277,7 @@ theorem gw150914_long_chain_mass_energy_conservation_1sigma :
   ·
     simp [gw150914_energy_radiated]; norm_num
   ·
-    exact gravity_speed_equals_c
+    exact light_speed_mem_speed_of_gravity_interval
 
 theorem gw150914_mass_deficit_matches_radiated_energy_within_uncertainty :
     |((gw150914_primary_initial_mass.value : ℝ) +
@@ -302,10 +306,7 @@ theorem gw250114_area_growth_matches_derived :
 theorem gw170817_lightlike_speed_matches_derived :
     (1 : ℝ) ∈ speed_of_gravity.interval ∧
     TestablePrediction.isConsistent (alpha := GravitySpeedTest) := by
-  refine ⟨?_, gravitySpeedTest_consistent⟩
-  rw [Measurement.interval, Set.mem_Icc]
-  simp [speed_of_gravity]
-  norm_num
+  exact ⟨light_speed_mem_speed_of_gravity_interval, gravitySpeedTest_consistent⟩
 
 theorem gw150914_mass_conservation_matches_derived :
     (gw150914_primary_initial_mass.value : ℝ) ^ 2 +
@@ -400,9 +401,9 @@ theorem gw_w7_gw250114_entropy_growth_and_dispersion_matches_derived :
     TestablePrediction.isConsistent (alpha := GW250114InitialAreaTest) ∧
     TestablePrediction.isConsistent (alpha := GW250114FinalAreaTest) ∧
     TestablePrediction.isConsistent (alpha := GravitySpeedTest) ∧
-    TestablePrediction.isConsistent (alpha := LigoBBHCountTest) := by
+    TestablePrediction.isConsistent (alpha := GWTC3CandidateCountTest) := by
   refine ⟨?_, ?_, ?_, gw250114InitialAreaTest_consistent, gw250114FinalAreaTest_consistent,
-    gravitySpeedTest_consistent, ligoBBHCountTest_consistent⟩
+    gravitySpeedTest_consistent, gwtc3CandidateCountTest_consistent⟩
   · simp [gw_w7_relativeAreaGrowth, gw250114_initial_total_area, gw250114_final_area]
     norm_num
   · intro A_i hAi A_f hAf
@@ -506,15 +507,14 @@ theorem gw_w12_gw250114_area_ratio_and_catalog_propagation_matches_derived :
       (gw250114_initial_total_area.value : ℝ) (gw250114_final_area.value : ℝ) = 5 / 3 ∧
     (∀ Ai ∈ gw250114_initial_total_area.interval, ∀ Af ∈ gw250114_final_area.interval,
       gw_w12_gw250114AreaRatio Ai Af ∈ Set.Icc (15 / 11 : ℝ) (55 / 27)) ∧
-    gw_w7_fractionalSpeedDeviation (speed_of_gravity.value : ℝ) = 0 ∧
-    (ligo_bbh_count.value : ℝ) ∈ Set.Icc (50 : ℝ) 200 ∧
+    (gwtc3_candidate_count.value : ℝ) ∈ Set.Icc (50 : ℝ) 200 ∧
     TestablePrediction.isConsistent (alpha := GW250114InitialAreaTest) ∧
     TestablePrediction.isConsistent (alpha := GW250114FinalAreaTest) ∧
     TestablePrediction.isConsistent (alpha := GravitySpeedTest) ∧
-    TestablePrediction.isConsistent (alpha := LigoBBHCountTest) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_,
+    TestablePrediction.isConsistent (alpha := GWTC3CandidateCountTest) := by
+  refine ⟨?_, ?_, ?_, ?_,
     gw250114InitialAreaTest_consistent, gw250114FinalAreaTest_consistent,
-    gravitySpeedTest_consistent, ligoBBHCountTest_consistent⟩
+    gravitySpeedTest_consistent, gwtc3CandidateCountTest_consistent⟩
   · intro A_init A_final hne
     unfold gw_w12_gw250114AreaRatio gw_w7_relativeAreaGrowth
     field_simp [hne]
@@ -530,9 +530,7 @@ theorem gw_w12_gw250114_area_ratio_and_catalog_propagation_matches_derived :
     constructor
     · rw [le_div_iff₀ hAi_pos]; linarith [hAi.2, hAf.1]
     · rw [div_le_iff₀ hAi_pos]; linarith [hAi.1, hAf.2]
-  · unfold gw_w7_fractionalSpeedDeviation
-    simp [speed_of_gravity]
-  · simp only [ligo_bbh_count, Set.mem_Icc]
+  · simp only [gwtc3_candidate_count, Set.mem_Icc]
     push_cast
     constructor <;> norm_num
 
@@ -705,15 +703,16 @@ theorem gw_w20_gw250114_bekenstein_entropy_gain_and_luminal_margin_matches_deriv
       (gw250114_initial_total_area.value : ℝ) (gw250114_final_area.value : ℝ) = 2 / 5 ∧
     (∀ Ai ∈ gw250114_initial_total_area.interval, ∀ Af ∈ gw250114_final_area.interval,
       gw_w20_initialToFinalAreaFraction Ai Af ∈ Set.Icc (27 / 55 : ℝ) (11 / 15)) ∧
-    1 / 10 ^ 14 - (speed_of_gravity.uncertainty : ℝ) = 7 / 10 ^ 15 ∧
-    (∀ N ∈ ligo_bbh_count.interval, N ∈ Set.Icc (85 : ℝ) 95) ∧
+    ((speed_of_gravity.value : ℝ) - (speed_of_gravity.uncertainty : ℝ)) - (1 - 1 / 10 ^ 14) =
+      7 / 10 ^ 15 ∧
+    (∀ N ∈ gwtc3_candidate_count.interval, N = 90) ∧
     TestablePrediction.isConsistent (alpha := GW250114InitialAreaTest) ∧
     TestablePrediction.isConsistent (alpha := GW250114FinalAreaTest) ∧
     TestablePrediction.isConsistent (alpha := GravitySpeedTest) ∧
-    TestablePrediction.isConsistent (alpha := LigoBBHCountTest) := by
+    TestablePrediction.isConsistent (alpha := GWTC3CandidateCountTest) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_,
     gw250114InitialAreaTest_consistent, gw250114FinalAreaTest_consistent,
-    gravitySpeedTest_consistent, ligoBBHCountTest_consistent⟩
+    gravitySpeedTest_consistent, gwtc3CandidateCountTest_consistent⟩
   · intro A_init A_final hAi hAf
     unfold gw_w20_initialToFinalAreaFraction gw_w12_gw250114AreaRatio gw_w7_relativeAreaGrowth
     constructor <;> field_simp [hAi, hAf]
@@ -729,11 +728,13 @@ theorem gw_w20_gw250114_bekenstein_entropy_gain_and_luminal_margin_matches_deriv
     constructor
     · rw [le_div_iff₀ hAf_pos]; linarith [hAi.1, hAf.2]
     · rw [div_le_iff₀ hAf_pos]; linarith [hAi.2, hAf.1]
-  · simp [speed_of_gravity]; norm_num
+  · simp only [speed_of_gravity]
+    push_cast
+    norm_num
   · intro N hN
-    simp only [Measurement.interval, ligo_bbh_count, Set.mem_Icc] at hN ⊢
+    simp only [Measurement.interval, gwtc3_candidate_count, Set.mem_Icc] at hN
     push_cast at hN
-    exact ⟨by linarith [hN.1], by linarith [hN.2]⟩
+    linarith [hN.1, hN.2]
 
 noncomputable def gw_w24_dimensionlessMassDifference (m1 m2 : ℝ) : ℝ :=
   (m1 - m2) / (m1 + m2)
@@ -787,7 +788,7 @@ theorem gw_w24_gw150914_mass_asymmetry_and_remnant_retention_matches_derived :
     ring
   · rw [hret, Set.mem_Icc]; constructor <;> norm_num
 
-theorem gw_w24_gw250114_entropy_doubling_deficit_and_catalog_relative_span_matches_derived :
+theorem gw_w24_gw250114_entropy_doubling_deficit_matches_derived :
     (∀ A_init A_final : ℝ, A_init ≠ 0 →
       gw_w24_areaDoublingDeficit A_init A_final +
         gw_w7_relativeAreaGrowth A_init A_final = 1) ∧
@@ -795,14 +796,13 @@ theorem gw_w24_gw250114_entropy_doubling_deficit_and_catalog_relative_span_match
       (gw250114_initial_total_area.value : ℝ) (gw250114_final_area.value : ℝ) = 1 / 3 ∧
     (∀ Ai ∈ gw250114_initial_total_area.interval, ∀ Af ∈ gw250114_final_area.interval,
       gw_w24_areaDoublingDeficit Ai Af ∈ Set.Icc (-1 / 27 : ℝ) (7 / 11)) ∧
-    (ligo_bbh_count.uncertainty : ℝ) / (ligo_bbh_count.value : ℝ) = 1 / 18 ∧
     TestablePrediction.isConsistent (alpha := GW250114InitialAreaTest) ∧
     TestablePrediction.isConsistent (alpha := GW250114FinalAreaTest) ∧
     TestablePrediction.isConsistent (alpha := GravitySpeedTest) ∧
-    TestablePrediction.isConsistent (alpha := LigoBBHCountTest) := by
-  refine ⟨?_, ?_, ?_, ?_,
+    TestablePrediction.isConsistent (alpha := GWTC3CandidateCountTest) := by
+  refine ⟨?_, ?_, ?_,
     gw250114InitialAreaTest_consistent, gw250114FinalAreaTest_consistent,
-    gravitySpeedTest_consistent, ligoBBHCountTest_consistent⟩
+    gravitySpeedTest_consistent, gwtc3CandidateCountTest_consistent⟩
   · intro A_init A_final hne
     unfold gw_w24_areaDoublingDeficit gw_w12_gw250114AreaRatio gw_w7_relativeAreaGrowth
     field_simp [hne]
@@ -814,7 +814,6 @@ theorem gw_w24_gw250114_entropy_doubling_deficit_and_catalog_relative_span_match
     rw [Set.mem_Icc] at hrat ⊢
     unfold gw_w24_areaDoublingDeficit
     exact ⟨by linarith [hrat.2], by linarith [hrat.1]⟩
-  · simp [ligo_bbh_count]; norm_num
 
 example : gw_w16_symmetricMassRatio
     (gw150914_primary_initial_mass.value : ℝ)
@@ -887,10 +886,10 @@ theorem gw_w28_gw250114_ten_percent_uncertainty_symmetry_and_irreversible_entrop
     TestablePrediction.isConsistent (alpha := GW250114InitialAreaTest) ∧
     TestablePrediction.isConsistent (alpha := GW250114FinalAreaTest) ∧
     TestablePrediction.isConsistent (alpha := GravitySpeedTest) ∧
-    TestablePrediction.isConsistent (alpha := LigoBBHCountTest) := by
+    TestablePrediction.isConsistent (alpha := GWTC3CandidateCountTest) := by
   refine ⟨?_, ?_, ?_,
     gw250114InitialAreaTest_consistent, gw250114FinalAreaTest_consistent,
-    gravitySpeedTest_consistent, ligoBBHCountTest_consistent⟩
+    gravitySpeedTest_consistent, gwtc3CandidateCountTest_consistent⟩
   · unfold gw_w28_gw250114RelativeAreaUncertainty
     simp only [gw250114_initial_total_area]; norm_num
   · unfold gw_w28_gw250114RelativeAreaUncertainty
@@ -962,7 +961,7 @@ assert_pure_kernel gw_w16_gw250114_irreducible_mass_ratio_and_area_gain_matches_
 assert_pure_kernel gw_w20_gw150914_chirp_mass_cubed_and_reduced_mass_matches_derived
 assert_pure_kernel gw_w20_gw250114_bekenstein_entropy_gain_and_luminal_margin_matches_derived
 assert_pure_kernel gw_w24_gw150914_mass_asymmetry_and_remnant_retention_matches_derived
-assert_pure_kernel gw_w24_gw250114_entropy_doubling_deficit_and_catalog_relative_span_matches_derived
+assert_pure_kernel gw_w24_gw250114_entropy_doubling_deficit_matches_derived
 assert_pure_kernel gw_w28_gw150914_radiated_to_remnant_odds_and_mass_ratio_identities_matches_derived
 assert_pure_kernel gw_w28_gw250114_ten_percent_uncertainty_symmetry_and_irreversible_entropy_bounds_matches_derived
 assert_pure_kernel gw_w32_odds_inversion_matches_derived

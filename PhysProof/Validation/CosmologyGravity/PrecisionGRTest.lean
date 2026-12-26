@@ -1,4 +1,5 @@
 import PhysProof.Validation.TestablePrediction
+import PhysProof.Validation.CosmologyGravity.GravitationalWaveTest
 import PhysProof.Util.AssertPureKernel
 
 /-! Precision Tests of General Relativity — Solar-system PPN parameters, binary-pulsar orbital decay, and the speed of gravitational waves. -/
@@ -36,15 +37,7 @@ def hulse_taylor_ratio : Measurement where
   uncertainty_nonneg := by norm_num
   dimension := Dimension.dimensionless
 
-def gw_speed_ratio : Measurement where
-  experimentName := "Gravitational wave speed / c (GW170817)"
-  source := "Abbott et al., ApJ Lett. 848, L13 (2017)"
-  doi := "10.3847/2041-8213/aa920c"
-  year := 2017
-  value := 1
-  uncertainty := 3 / 1000000000000000
-  uncertainty_nonneg := by norm_num
-  dimension := Dimension.dimensionless
+def gw_speed_ratio : Measurement := speed_of_gravity
 
 theorem ppn_gamma_value : (ppn_gamma.value : ℝ) = 1000021 / 1000000 := by
   simp [ppn_gamma]
@@ -55,8 +48,8 @@ theorem ppn_beta_value : (ppn_beta.value : ℝ) = 999959 / 1000000 := by
 theorem hulse_taylor_ratio_value : (hulse_taylor_ratio.value : ℝ) = 9983 / 10000 := by
   simp [hulse_taylor_ratio]
 
-theorem gw_speed_ratio_value : (gw_speed_ratio.value : ℝ) = 1 := by
-  simp [gw_speed_ratio]
+theorem gw_speed_ratio_value : (gw_speed_ratio.value : ℝ) = 1 - 115 / 10 ^ 17 := by
+  norm_num [gw_speed_ratio, speed_of_gravity]
 
 inductive PPNGammaTest : Type
 inductive PPNBetaTest : Type
@@ -101,14 +94,15 @@ theorem gwSpeedTest_consistent :
     TestablePrediction.isConsistent (alpha := GWSpeedTest) := by
   change gw_speed_ratio.consistentWith (Set.Icc (999 / 1000) (1001 / 1000))
   rw [Measurement.consistentWith_Icc_iff]
-  refine ⟨?_, ?_⟩ <;> simp [gw_speed_ratio] <;> norm_num
+  simp only [gw_speed_ratio, speed_of_gravity]
+  constructor <;> norm_num
 
 theorem slow_gravity_falsified :
     ¬ (gw_speed_ratio.consistentWith (Set.Icc 0 (9 / 10))) := by
   intro hc
   have := (Measurement.consistentWith_Icc_iff _ _ _).mp hc
-  simp [gw_speed_ratio] at this
-  linarith
+  simp only [gw_speed_ratio, speed_of_gravity] at this
+  norm_num at this
 
 theorem precision_gr_long_chain_4_test_bundle :
     TestablePrediction.isConsistent (alpha := PPNGammaTest) ∧
@@ -134,8 +128,7 @@ theorem gr_prediction_mem_ppn_beta_interval :
 
 theorem gr_prediction_mem_gw_speed_interval :
     (1 : ℝ) ∈ gw_speed_ratio.interval := by
-  simp only [Measurement.interval, Set.mem_Icc, gw_speed_ratio]
-  constructor <;> norm_num
+  exact light_speed_mem_speed_of_gravity_interval
 
 theorem gr_prediction_not_mem_hulse_taylor_1sigma :
     (1 : ℝ) ∉ hulse_taylor_ratio.interval := by
@@ -159,10 +152,11 @@ theorem gr_prediction_eq_hulse_taylor_17_16_sigma_upper :
     (1 : ℝ) = (hulse_taylor_ratio.value : ℝ) + (17/16) * hulse_taylor_ratio.uncertainty := by
   norm_num [hulse_taylor_ratio]
 
-theorem gw_speed_uncertainty_within_lighttravel_bound :
-    gw_speed_ratio.uncertainty ≤ (10 - 174/100) * 299792458 / (26 * 30857 * 10^18)
+theorem gw_speed_lower_edge_within_lighttravel_bound :
+    1 - (gw_speed_ratio.value - gw_speed_ratio.uncertainty) ≤
+      (10 - 174/100) * 299792458 / (26 * 30857 * 10^18)
     ∧ ((10 : ℚ) - 174/100) * 299792458 / (26 * 30857 * 10^18) < 35 / 10^16 := by
-  constructor <;> norm_num [gw_speed_ratio]
+  constructor <;> norm_num [gw_speed_ratio, speed_of_gravity]
 
 noncomputable def ppnShapiroFactor (γ_dev : ℝ) : ℝ := 1 + γ_dev / 2
 
@@ -258,7 +252,7 @@ theorem pgr_s987_ppn_syzygy_and_sep_beta_matches_derived :
       constructor <;> linarith [hγ.1, hγ.2]
 
 theorem pgr_s987_hulse_taylor_and_gw_lighttravel_matches_derived :
-    gw_speed_ratio.uncertainty ≤
+    1 - (gw_speed_ratio.value - gw_speed_ratio.uncertainty) ≤
       pgr_s987_gwFractionalSpeedBound (10 - 174 / 100) (26 * 30857 * 10 ^ 18) ∧
     pgr_s987_gwFractionalSpeedBound (10 - 174 / 100) (26 * 30857 * 10 ^ 18) <
       35 / 10 ^ 16 ∧
@@ -268,15 +262,16 @@ theorem pgr_s987_hulse_taylor_and_gw_lighttravel_matches_derived :
     (1 : ℝ) ∈ Set.Icc
       ((hulse_taylor_ratio.value : ℝ) - 2 * hulse_taylor_ratio.uncertainty)
       ((hulse_taylor_ratio.value : ℝ) + 2 * hulse_taylor_ratio.uncertainty) := by
-  refine ⟨gw_speed_uncertainty_within_lighttravel_bound.1,
-          gw_speed_uncertainty_within_lighttravel_bound.2,
+  refine ⟨gw_speed_lower_edge_within_lighttravel_bound.1,
+          gw_speed_lower_edge_within_lighttravel_bound.2,
           ?_,
           hulse_taylor_gr_deviation_eq,
           gr_prediction_not_mem_hulse_taylor_1sigma,
           gr_prediction_mem_hulse_taylor_2sigma⟩
   intro v hv
   rw [Measurement.interval, Set.mem_Icc] at hv
-  simp only [gw_speed_ratio] at hv
+  simp only [gw_speed_ratio, speed_of_gravity] at hv
+  push_cast at hv
   rw [abs_le]
   constructor <;> linarith [hv.1, hv.2]
 

@@ -49,7 +49,7 @@ def delta_m21_squared : Measurement where
   value := 753 / 100
   uncertainty := 18 / 100
   uncertainty_nonneg := by norm_num
-  dimension := Dimension.dimensionless
+  dimension := ⟨4, 2, -4, 0, 0, 0, 0⟩
 
 def neutrino_generations_pdg2026 : Measurement where
   experimentName := "Number of light neutrino species N_ν (Janot-Jadach 2020 / PDG 2026 S007NE)"

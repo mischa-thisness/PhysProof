@@ -143,25 +143,16 @@ theorem ab_sequential_commutation_and_basis_erasure_matches_derived (ρ : MState
 theorem ab_loc_w6_five_copy_decision_bounds_matches_derived :
     (decisionLaw coherentControl (((0,0),(0,0)),0) : ℝ) = (49 / 50 : ℝ) ^ 5 ∧
     (decisionLaw classicalControl (((0,0),(0,0)),0) : ℝ) = 1 / 32 ∧
-    (decisionLaw coherentControl (((0,0),(0,0)),0) : ℝ) ∈
-      TestablePrediction.theoreticalBound (alpha := AharonovBohmTest) ∧
-    (decisionLaw classicalControl (((0,0),(0,0)),0) : ℝ) ∉
-      TestablePrediction.theoreticalBound (alpha := AharonovBohmTest) := by
-  refine ⟨coherent_power.1, classical_error.1, ?_, ?_⟩
-  · change (decisionLaw coherentControl (((0,0),(0,0)),0) : ℝ) ∈ Set.Icc (9 / 10) (11 / 10)
-    rw [coherent_power.1, Set.mem_Icc]
-    constructor <;> norm_num
-  · change (decisionLaw classicalControl (((0,0),(0,0)),0) : ℝ) ∉ Set.Icc (9 / 10) (11 / 10)
-    rw [classical_error.1, Set.mem_Icc]
-    norm_num
+    9 / 10 < (decisionLaw coherentControl (((0,0),(0,0)),0) : ℝ) ∧
+    (decisionLaw classicalControl (((0,0),(0,0)),0) : ℝ) < 1 / 20 :=
+  ⟨coherent_power.1, classical_error.1, coherent_power.2.1, classical_error.2.2⟩
 
 theorem ab_loc_w6_wrong_basis_diagonal_probabilities_matches_derived :
     (∀ o : Pair, (recordZReadout.measure coherentControl o : ℝ) =
       if o.2 = 0 then 8 / 25 else 9 / 50) ∧
     (∀ o : Pair, (recordZReadout.measure classicalControl o : ℝ) =
       if o.2 = 0 then 8 / 25 else 9 / 50) ∧
-    (pairedLaw coherentControl 0 : ℝ) + (pairedLaw coherentControl 1 : ℝ) =
-      (aharonov_bohm_phase_ratio.value : ℝ) := by
+    (pairedLaw coherentControl 0 : ℝ) + (pairedLaw coherentControl 1 : ℝ) = 1 := by
   refine ⟨?_, ?_, ?_⟩
   · intro ⟨a, b⟩
     rw [recordZ_probability, coherentControl_matrix]
@@ -171,16 +162,13 @@ theorem ab_loc_w6_wrong_basis_diagonal_probabilities_matches_derived :
     fin_cases a <;> fin_cases b <;> norm_num [controlAmplitude]
   · have hnorm := (pairedLaw coherentControl).normalized
     simp only [Fin.sum_univ_two] at hnorm
-    rw [aharonov_bohm_phase_ratio_value]
     exact hnorm
 
 theorem ab_loc_w3_paired_disagreement_and_parity_expectation_matches_derived :
     (pairedLaw coherentControl 1 : ℝ) = 1 / 50 ∧
     (pairedLaw classicalControl 1 : ℝ) = 1 / 2 ∧
     (pairedLaw coherentControl 0 : ℝ) - (pairedLaw coherentControl 1 : ℝ) = 24 / 25 ∧
-    (pairedLaw classicalControl 0 : ℝ) - (pairedLaw classicalControl 1 : ℝ) = 0 ∧
-    (pairedLaw coherentControl 0 : ℝ) - (pairedLaw coherentControl 1 : ℝ) ∈
-      TestablePrediction.theoreticalBound (alpha := AharonovBohmTest) := by
+    (pairedLaw classicalControl 0 : ℝ) - (pairedLaw classicalControl 1 : ℝ) = 0 := by
   have hnorm_coh := (pairedLaw coherentControl).normalized
   simp only [Fin.sum_univ_two] at hnorm_coh
   have hcoh1 : (pairedLaw coherentControl 1 : ℝ) = 1 / 50 := by
@@ -189,15 +177,11 @@ theorem ab_loc_w3_paired_disagreement_and_parity_expectation_matches_derived :
   simp only [Fin.sum_univ_two] at hnorm_cls
   have hcls1 : (pairedLaw classicalControl 1 : ℝ) = 1 / 2 := by
     linarith [hnorm_cls, classical_agreement]
-  refine ⟨hcoh1, hcls1, ?_, ?_, ?_⟩
+  refine ⟨hcoh1, hcls1, ?_, ?_⟩
   · rw [coherent_agreement, hcoh1]
     norm_num
   · rw [classical_agreement, hcls1]
     norm_num
-  · change (pairedLaw coherentControl 0 : ℝ) - (pairedLaw coherentControl 1 : ℝ) ∈
-      Set.Icc (9 / 10) (11 / 10)
-    rw [coherent_agreement, hcoh1, Set.mem_Icc]
-    constructor <;> norm_num
 
 theorem ab_loc_w3_five_copy_likelihood_ratio_and_error_sum_matches_derived :
     (decisionLaw coherentControl (((0,0),(0,0)),0) : ℝ) /
@@ -206,7 +190,7 @@ theorem ab_loc_w3_five_copy_likelihood_ratio_and_error_sum_matches_derived :
     17 / 20 < (decisionLaw coherentControl (((0,0),(0,0)),0) : ℝ) -
       (decisionLaw classicalControl (((0,0),(0,0)),0) : ℝ) ∧
     (decisionLaw classicalControl (((0,0),(0,0)),0) : ℝ) +
-      ((aharonov_bohm_phase_ratio.value : ℝ) -
+      (1 -
         (decisionLaw coherentControl (((0,0),(0,0)),0) : ℝ)) < 3 / 20 ∧
     portReadout.measure coherentControl.traceRight =
       portReadout.measure classicalControl.traceRight := by
@@ -214,28 +198,26 @@ theorem ab_loc_w3_five_copy_likelihood_ratio_and_error_sum_matches_derived :
   · rw [coherent_power.1, classical_error.1]
     ring
   · linarith [coherent_power.2.1, classical_error.2.2]
-  · rw [aharonov_bohm_phase_ratio_value]
-    linarith [coherent_power.2.1, classical_error.2.2]
+  · linarith [coherent_power.2.1, classical_error.2.2]
 
 theorem ab_loc_s992_local_outcome_distribution_and_false_negative_bounds_matches_derived :
     (localReadout.measure coherentControl (0, 0) : ℝ) = 49 / 100 ∧
     (localReadout.measure coherentControl (0, 1) : ℝ) = 1 / 100 ∧
     (localReadout.measure classicalControl (0, 0) : ℝ) = 1 / 4 ∧
-    (aharonov_bohm_phase_ratio.value : ℝ) -
+    1 -
       (decisionLaw coherentControl (((0,0),(0,0)),0) : ℝ) =
         1 - (49 / 50 : ℝ) ^ 5 ∧
-    (aharonov_bohm_phase_ratio.value : ℝ) -
+    1 -
       (decisionLaw coherentControl (((0,0),(0,0)),0) : ℝ) ∈
-        Set.Icc (9 / 100 : ℝ) (1 / 10) ∧
-    TestablePrediction.isConsistent (alpha := AharonovBohmTest) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, aharonovBohmTest_consistent⟩
+        Set.Icc (9 / 100 : ℝ) (1 / 10) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · rw [operational_readout, coherent_joint_probability (0, 0)]
     norm_num
   · rw [operational_readout, coherent_joint_probability (0, 1)]
     norm_num
   · rw [operational_readout, classical_joint_probability (0, 0)]
-  · rw [aharonov_bohm_phase_ratio_value, coherent_power.1]
-  · rw [aharonov_bohm_phase_ratio_value, coherent_power.1, Set.mem_Icc]
+  · rw [coherent_power.1]
+  · rw [coherent_power.1, Set.mem_Icc]
     constructor <;> norm_num
 
 theorem ab_loc_s992_recordZ_parity_erasure_and_marginal_conservation_matches_derived :
@@ -247,8 +229,7 @@ theorem ab_loc_s992_recordZ_parity_erasure_and_marginal_conservation_matches_der
       (recordZReadout.measure coherentControl (1, 1) : ℝ)) =
     ((recordZReadout.measure classicalControl (0, 0) : ℝ) +
       (recordZReadout.measure classicalControl (1, 1) : ℝ)) ∧
-    (pairedLaw classicalControl 0 : ℝ) + (pairedLaw classicalControl 1 : ℝ) =
-      (aharonov_bohm_phase_ratio.value : ℝ) := by
+    (pairedLaw classicalControl 0 : ℝ) + (pairedLaw classicalControl 1 : ℝ) = 1 := by
   have hz := ab_loc_w6_wrong_basis_diagonal_probabilities_matches_derived.1
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [hz (0, 0), hz (0, 1)]
@@ -258,7 +239,6 @@ theorem ab_loc_s992_recordZ_parity_erasure_and_marginal_conservation_matches_der
   · rw [wrong_basis_control]
   · have hnorm := (pairedLaw classicalControl).normalized
     simp only [Fin.sum_univ_two] at hnorm
-    rw [aharonov_bohm_phase_ratio_value]
     exact hnorm
 
 theorem ab_loc_s996_paired_collision_purity_and_single_copy_likelihood_matches_derived :
@@ -267,10 +247,9 @@ theorem ab_loc_s996_paired_collision_purity_and_single_copy_likelihood_matches_d
     ((pairedLaw coherentControl 0 : ℝ) ^ 2 + (pairedLaw coherentControl 1 : ℝ) ^ 2) -
       ((pairedLaw classicalControl 0 : ℝ) ^ 2 + (pairedLaw classicalControl 1 : ℝ) ^ 2) = 288 / 625 ∧
     (pairedLaw coherentControl 0 : ℝ) / (pairedLaw classicalControl 0 : ℝ) = 49 / 25 ∧
-    (pairedLaw classicalControl 1 : ℝ) / (pairedLaw coherentControl 1 : ℝ) = 25 ∧
-    TestablePrediction.isConsistent (alpha := AharonovBohmTest) := by
+    (pairedLaw classicalControl 1 : ℝ) / (pairedLaw coherentControl 1 : ℝ) = 25 := by
   have hw3 := ab_loc_w3_paired_disagreement_and_parity_expectation_matches_derived
-  refine ⟨?_, ?_, ?_, ?_, ?_, aharonovBohmTest_consistent⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · rw [coherent_agreement, hw3.1]
     norm_num
   · rw [classical_agreement, hw3.2.1]
@@ -292,12 +271,9 @@ theorem ab_loc_s996_five_copy_youden_index_enclosure_and_recordZ_collision_match
     (recordZReadout.measure coherentControl (0, 0) : ℝ) ^ 2 +
       (recordZReadout.measure coherentControl (0, 1) : ℝ) ^ 2 +
       (recordZReadout.measure coherentControl (1, 0) : ℝ) ^ 2 +
-      (recordZReadout.measure coherentControl (1, 1) : ℝ) ^ 2 = 337 / 1250 ∧
-    (aharonov_bohm_phase_ratio.value : ℝ) ∈ aharonov_bohm_phase_ratio.interval := by
+      (recordZReadout.measure coherentControl (1, 1) : ℝ) ^ 2 = 337 / 1250 := by
   have hz := ab_loc_w6_wrong_basis_diagonal_probabilities_matches_derived.1
-  refine ⟨?_, ?_, ?_,
-    (ab_one_fluxon_phase_ratio_matches_derived 1 1 one_ne_zero one_ne_zero).1 ▸
-      (ab_one_fluxon_phase_ratio_matches_derived 1 1 one_ne_zero one_ne_zero).2.1⟩
+  refine ⟨?_, ?_, ?_⟩
   · rw [coherent_power.1, classical_error.1]
   · rw [coherent_power.1, classical_error.1, Set.mem_Icc]
     constructor <;> norm_num
@@ -309,16 +285,14 @@ theorem ab_loc_s1000_paired_total_variation_and_single_copy_odds_ratio_matches_d
       (|(pairedLaw coherentControl 0 : ℝ) - (pairedLaw classicalControl 0 : ℝ)| +
         |(pairedLaw coherentControl 1 : ℝ) - (pairedLaw classicalControl 1 : ℝ)|) = 12 / 25 ∧
     (pairedLaw coherentControl 0 : ℝ) / (pairedLaw coherentControl 1 : ℝ) = 49 ∧
-    (pairedLaw classicalControl 0 : ℝ) / (pairedLaw classicalControl 1 : ℝ) =
-      (aharonov_bohm_phase_ratio.value : ℝ) ∧
-    TestablePrediction.isConsistent (alpha := AharonovBohmTest) := by
+    (pairedLaw classicalControl 0 : ℝ) / (pairedLaw classicalControl 1 : ℝ) = 1 := by
   have hw3 := ab_loc_w3_paired_disagreement_and_parity_expectation_matches_derived
-  refine ⟨?_, ?_, ?_, aharonovBohmTest_consistent⟩
+  refine ⟨?_, ?_, ?_⟩
   · rw [coherent_agreement, hw3.1, classical_agreement, hw3.2.1]
     norm_num
   · rw [coherent_agreement, hw3.1]
     norm_num
-  · rw [classical_agreement, hw3.2.1, aharonov_bohm_phase_ratio_value]
+  · rw [classical_agreement, hw3.2.1]
     norm_num
 
 theorem ab_loc_s1000_recordZ_asymmetry_and_five_copy_specificity_matches_derived :
@@ -326,24 +300,21 @@ theorem ab_loc_s1000_recordZ_asymmetry_and_five_copy_specificity_matches_derived
       (recordZReadout.measure coherentControl (0, 1) : ℝ) = 7 / 50 ∧
     (recordZReadout.measure coherentControl (1, 0) : ℝ) -
       (recordZReadout.measure coherentControl (1, 1) : ℝ) = 7 / 50 ∧
-    (aharonov_bohm_phase_ratio.value : ℝ) -
+    1 -
       (decisionLaw classicalControl (((0, 0), (0, 0)), 0) : ℝ) = 31 / 32 ∧
     ((decisionLaw coherentControl (((0, 0), (0, 0)), 0) : ℝ) +
-      ((aharonov_bohm_phase_ratio.value : ℝ) -
+      (1 -
         (decisionLaw classicalControl (((0, 0), (0, 0)), 0) : ℝ))) / 2 ∈
-      Set.Icc (936 / 1000 : ℝ) (937 / 1000) ∧
-    (aharonov_bohm_phase_ratio.value : ℝ) ∈ aharonov_bohm_phase_ratio.interval := by
+      Set.Icc (936 / 1000 : ℝ) (937 / 1000) := by
   have hz := ab_loc_w6_wrong_basis_diagonal_probabilities_matches_derived.1
-  refine ⟨?_, ?_, ?_, ?_,
-    (ab_one_fluxon_phase_ratio_matches_derived 1 1 one_ne_zero one_ne_zero).1 ▸
-      (ab_one_fluxon_phase_ratio_matches_derived 1 1 one_ne_zero one_ne_zero).2.1⟩
+  refine ⟨?_, ?_, ?_, ?_⟩
   · rw [hz (0, 0), hz (0, 1)]
     norm_num
   · rw [hz (1, 0), hz (1, 1)]
     norm_num
-  · rw [aharonov_bohm_phase_ratio_value, classical_error.1]
+  · rw [classical_error.1]
     norm_num
-  · rw [coherent_power.1, aharonov_bohm_phase_ratio_value, classical_error.1, Set.mem_Icc]
+  · rw [coherent_power.1, classical_error.1, Set.mem_Icc]
     constructor <;> norm_num
 
 theorem ab_loc_s1004_paired_bernoulli_variance_and_euclidean_distance_matches_derived :
@@ -351,10 +322,9 @@ theorem ab_loc_s1004_paired_bernoulli_variance_and_euclidean_distance_matches_de
     (pairedLaw classicalControl 0 : ℝ) * (pairedLaw classicalControl 1 : ℝ) = 1 / 4 ∧
     ((pairedLaw coherentControl 0 : ℝ) - (pairedLaw classicalControl 0 : ℝ)) ^ 2 +
       ((pairedLaw coherentControl 1 : ℝ) - (pairedLaw classicalControl 1 : ℝ)) ^ 2 =
-      2 * (12 / 25 : ℝ) ^ 2 ∧
-    TestablePrediction.isConsistent (alpha := AharonovBohmTest) := by
+      2 * (12 / 25 : ℝ) ^ 2 := by
   have hw3 := ab_loc_w3_paired_disagreement_and_parity_expectation_matches_derived
-  refine ⟨?_, ?_, ?_, aharonovBohmTest_consistent⟩
+  refine ⟨?_, ?_, ?_⟩
   · rw [coherent_agreement, hw3.1]
     norm_num
   · rw [classical_agreement, hw3.2.1]
@@ -367,21 +337,18 @@ theorem ab_loc_s1004_recordZ_branch_odds_ratio_and_linear_entropy_matches_derive
       (recordZReadout.measure coherentControl (0, 1) : ℝ) = 16 / 9 ∧
     (recordZReadout.measure coherentControl (1, 0) : ℝ) /
       (recordZReadout.measure coherentControl (1, 1) : ℝ) = 16 / 9 ∧
-    (aharonov_bohm_phase_ratio.value : ℝ) -
+    1 -
       ((recordZReadout.measure coherentControl (0, 0) : ℝ) ^ 2 +
         (recordZReadout.measure coherentControl (0, 1) : ℝ) ^ 2 +
         (recordZReadout.measure coherentControl (1, 0) : ℝ) ^ 2 +
-        (recordZReadout.measure coherentControl (1, 1) : ℝ) ^ 2) = 913 / 1250 ∧
-    (aharonov_bohm_phase_ratio.value : ℝ) ∈ aharonov_bohm_phase_ratio.interval := by
+        (recordZReadout.measure coherentControl (1, 1) : ℝ) ^ 2) = 913 / 1250 := by
   have hz := ab_loc_w6_wrong_basis_diagonal_probabilities_matches_derived.1
-  refine ⟨?_, ?_, ?_,
-    (ab_one_fluxon_phase_ratio_matches_derived 1 1 one_ne_zero one_ne_zero).1 ▸
-      (ab_one_fluxon_phase_ratio_matches_derived 1 1 one_ne_zero one_ne_zero).2.1⟩
+  refine ⟨?_, ?_, ?_⟩
   · rw [hz (0, 0), hz (0, 1)]
     norm_num
   · rw [hz (1, 0), hz (1, 1)]
     norm_num
-  · rw [hz (0, 0), hz (0, 1), hz (1, 0), hz (1, 1), aharonov_bohm_phase_ratio_value]
+  · rw [hz (0, 0), hz (0, 1), hz (1, 0), hz (1, 1)]
     norm_num
 
 theorem ab_loc_s1008_paired_cross_inner_product_and_harmonic_mean_matches_derived :
@@ -390,10 +357,9 @@ theorem ab_loc_s1008_paired_cross_inner_product_and_harmonic_mean_matches_derive
     2 / (1 / (pairedLaw coherentControl 0 : ℝ) + 1 / (pairedLaw coherentControl 1 : ℝ)) =
       49 / 1250 ∧
     (pairedLaw coherentControl 0 : ℝ) / (pairedLaw coherentControl 1 : ℝ) -
-      (pairedLaw coherentControl 1 : ℝ) / (pairedLaw coherentControl 0 : ℝ) = 2400 / 49 ∧
-    TestablePrediction.isConsistent (alpha := AharonovBohmTest) := by
+      (pairedLaw coherentControl 1 : ℝ) / (pairedLaw coherentControl 0 : ℝ) = 2400 / 49 := by
   have hw3 := ab_loc_w3_paired_disagreement_and_parity_expectation_matches_derived
-  refine ⟨?_, ?_, ?_, aharonovBohmTest_consistent⟩
+  refine ⟨?_, ?_, ?_⟩
   · rw [coherent_agreement, hw3.1, classical_agreement, hw3.2.1]
     norm_num
   · rw [coherent_agreement, hw3.1]
@@ -410,37 +376,32 @@ theorem ab_loc_s1008_recordZ_determinant_and_uniform_distance_matches_derived :
       ((recordZReadout.measure coherentControl (0, 1) : ℝ) - 1 / 4) ^ 2 +
       ((recordZReadout.measure coherentControl (1, 0) : ℝ) - 1 / 4) ^ 2 +
       ((recordZReadout.measure coherentControl (1, 1) : ℝ) - 1 / 4) ^ 2 = 49 / 2500 ∧
-    (((aharonov_bohm_phase_ratio.value : ℝ) -
+    ((1 -
       (decisionLaw coherentControl (((0, 0), 0, 0), 0) : ℝ)) +
       (decisionLaw classicalControl (((0, 0), 0, 0), 0) : ℝ)) ∈
-      Set.Icc (127 / 1000 : ℝ) (128 / 1000) ∧
-    TestablePrediction.isConsistent (alpha := AharonovBohmTest) := by
+      Set.Icc (127 / 1000 : ℝ) (128 / 1000) := by
   have hz := ab_loc_w6_wrong_basis_diagonal_probabilities_matches_derived.1
-  refine ⟨?_, ?_, ?_, aharonovBohmTest_consistent⟩
+  refine ⟨?_, ?_, ?_⟩
   · rw [hz (0, 0), hz (0, 1), hz (1, 0), hz (1, 1)]
     norm_num
   · rw [hz (0, 0), hz (0, 1), hz (1, 0), hz (1, 1)]
     norm_num
-  · rw [coherent_power.1, aharonov_bohm_phase_ratio_value, classical_error.1, Set.mem_Icc]
+  · rw [coherent_power.1, classical_error.1, Set.mem_Icc]
     constructor <;> norm_num
 
 theorem ab_loc_s1012_paired_matches_derived :
-    (pairedLaw coherentControl 0 : ℝ) ^ 3 + (pairedLaw coherentControl 1 : ℝ) ^ 3 =
-      2353 / 2500 ∧
-    (pairedLaw classicalControl 0 : ℝ) ^ 3 + (pairedLaw classicalControl 1 : ℝ) ^ 3 =
-      1 / 4 ∧
+    (pairedLaw coherentControl 0 : ℝ) ^ 3 + (pairedLaw coherentControl 1 : ℝ) ^ 3 = 2353 / 2500 ∧
+    (pairedLaw classicalControl 0 : ℝ) ^ 3 + (pairedLaw classicalControl 1 : ℝ) ^ 3 = 1 / 4 ∧
     ((pairedLaw coherentControl 0 : ℝ) ^ 3 + (pairedLaw coherentControl 1 : ℝ) ^ 3) -
       ((pairedLaw classicalControl 0 : ℝ) ^ 3 + (pairedLaw classicalControl 1 : ℝ) ^ 3) =
-      (432 / 625) * (aharonov_bohm_phase_ratio.value : ℝ) ∧
-    TestablePrediction.isConsistent (alpha := AharonovBohmTest) := by
+      432 / 625 := by
   have hw3 := ab_loc_w3_paired_disagreement_and_parity_expectation_matches_derived
-  refine ⟨?_, ?_, ?_, aharonovBohmTest_consistent⟩
+  refine ⟨?_, ?_, ?_⟩
   · rw [coherent_agreement, hw3.1]
     norm_num
   · rw [classical_agreement, hw3.2.1]
     norm_num
-  · rw [coherent_agreement, hw3.1, classical_agreement, hw3.2.1,
-        aharonov_bohm_phase_ratio_value]
+  · rw [coherent_agreement, hw3.1, classical_agreement, hw3.2.1]
     norm_num
 
 theorem ab_loc_s1012_recZ_cub_matches_derived :
@@ -451,16 +412,12 @@ theorem ab_loc_s1012_recZ_cub_matches_derived :
     4 / (1 / (recordZReadout.measure coherentControl (0, 0) : ℝ) +
       1 / (recordZReadout.measure coherentControl (0, 1) : ℝ) +
       1 / (recordZReadout.measure coherentControl (1, 0) : ℝ) +
-      1 / (recordZReadout.measure coherentControl (1, 1) : ℝ)) =
-      (144 / 625) * (aharonov_bohm_phase_ratio.value : ℝ) ∧
-    (aharonov_bohm_phase_ratio.value : ℝ) ∈ aharonov_bohm_phase_ratio.interval := by
+      1 / (recordZReadout.measure coherentControl (1, 1) : ℝ)) = 144 / 625 := by
   have hz := ab_loc_w6_wrong_basis_diagonal_probabilities_matches_derived.1
-  refine ⟨?_, ?_,
-    (ab_one_fluxon_phase_ratio_matches_derived 1 1 one_ne_zero one_ne_zero).1 ▸
-      (ab_one_fluxon_phase_ratio_matches_derived 1 1 one_ne_zero one_ne_zero).2.1⟩
+  refine ⟨?_, ?_⟩
   · rw [hz (0, 0), hz (0, 1), hz (1, 0), hz (1, 1)]
     norm_num
-  · rw [hz (0, 0), hz (0, 1), hz (1, 0), hz (1, 1), aharonov_bohm_phase_ratio_value]
+  · rw [hz (0, 0), hz (0, 1), hz (1, 0), hz (1, 1)]
     norm_num
 
 assert_pure_kernel effect_identification

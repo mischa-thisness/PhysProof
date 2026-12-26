@@ -313,11 +313,7 @@ theorem bkt_bishop_reppy_universal_jump_bridge :
     let mHe4 : ℝ := 66464791 / 10 ^ 34
     let kBSI : ℝ := 1380649 / 10 ^ 29
     nelsonKosterlitzJumpFromHbar hbarHe4 mHe4 kBSI ∈
-      Set.Icc (34912 / 10 ^ 12 : ℝ) (34914 / 10 ^ 12) ∧
-    (∀ T ∈ PhysProof.bkt_universal_jump_temperature.interval,
-      nelsonKosterlitzJumpFromHbar hbarHe4 mHe4 kBSI * T ∈
-        Set.Icc (3945056 / 10 ^ 14 : ℝ) (4294422 / 10 ^ 14)) ∧
-    PhysProof.TestablePrediction.isConsistent (alpha := PhysProof.BKTUniversalJumpTest) := by
+      Set.Icc (34912 / 10 ^ 12 : ℝ) (34914 / 10 ^ 12) := by
   dsimp only
   have h2pi_ne : (2 * Real.pi : ℝ) ≠ 0 := mul_ne_zero two_ne_zero Real.pi_ne_zero
   have hbar_ne : (662607015 / 10 ^ 42 : ℝ) / (2 * Real.pi) ≠ 0 :=
@@ -331,9 +327,7 @@ theorem bkt_bishop_reppy_universal_jump_bridge :
       mul_comm (2 * Real.pi), div_mul_cancel₀ _ h2pi_ne]
     rfl
   rw [heq]
-  exact ⟨PhysProof.nelson_kosterlitz_jump_constant_derived,
-    PhysProof.bkt_sigma_jump_prediction_corollary,
-    PhysProof.bkt_universal_jump_consistent⟩
+  exact PhysProof.nelson_kosterlitz_jump_constant_derived
 
 theorem bkt_essential_singularity_superalgebraic (b : ℝ) (hb : 0 < b) (k : ℕ) :
     Filter.Tendsto (fun t : ℝ => t ^ k * bktCorrelationLength b t)
@@ -424,7 +418,6 @@ theorem bkt_universal_jump_and_essential_singularity :
     (∀ hbar m kB : ℝ, hbar ≠ 0 →
       nelsonKosterlitzJumpFromHbar hbar m kB =
         nelsonKosterlitzJumpFromPlanck (2 * Real.pi * hbar) m kB) ∧
-    PhysProof.TestablePrediction.isConsistent (alpha := PhysProof.BKTUniversalJumpTest) ∧
     (∀ b : ℝ, 0 < b → ∀ k : ℕ,
       Filter.Tendsto (fun t : ℝ => t ^ k * bktCorrelationLength b t)
         (nhdsWithin 0 (Set.Ioi 0)) Filter.atTop) ∧
@@ -439,7 +432,6 @@ theorem bkt_universal_jump_and_essential_singularity :
       let h := ktSuperfluid_solves_rg_nontrivial hc hr0 hr1
       ⟨h.1, h.2.1, fun ℓ hℓ => ⟨(h.2.2.1 ℓ hℓ).1, (h.2.2.1 ℓ hℓ).2.1, (h.2.2.1 ℓ hℓ).2.2.2⟩⟩,
     nelsonKosterlitzJump_hbar_eq_planck,
-    bkt_bishop_reppy_universal_jump_bridge.2.2,
     bkt_essential_singularity_superalgebraic,
     powerLaw_correlation_subalgebraic_control⟩
 
