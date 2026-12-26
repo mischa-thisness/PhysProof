@@ -253,7 +253,6 @@ private theorem quadratic_of_shift_eigenvector (p : ℕ) [hp : Fact p.Prime] (hp
     ∃ α β : ZMod p, ∃ c : ℂ, ‖c‖ ^ 2 = (p : ℝ)⁻¹ ∧
       ∀ x : ZMod p, ψ x = c * chiP p (α * x ^ 2 + β * x) := by
   have h2 : (2 : ZMod p) * 2⁻¹ = 1 := mul_inv_cancel₀ (two_ne_zero_zmod p hp2)
-  -- Remove the quadratic phase: `φ` is an eigenvector of the plain shift.
   set φ : ZMod p → ℂ := fun x => chiP p (-(m * 2⁻¹ * x ^ 2)) * ψ x with hφ
   have hψ : ∀ x, ψ x = chiP p (m * 2⁻¹ * x ^ 2) * φ x := fun x => by
     simp only [hφ]
@@ -281,7 +280,6 @@ private theorem quadratic_of_shift_eigenvector (p : ℕ) [hp : Fact p.Prime] (hp
     have h := hiter x.val
     rw [hz, ZMod.natCast_zmod_val] at h
     rw [hψ x, (mul_eq_zero.mp h.symm).resolve_left (pow_ne_zero _ hc0)]; simp
-  -- Going round the cycle once returns `φ 0`, so the eigenvalue is a `p`-th root of unity.
   have hcp : c⁻¹ ^ p = 1 := by
     have h := hiter p
     rw [ZMod.natCast_self] at h

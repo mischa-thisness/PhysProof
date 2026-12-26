@@ -10,7 +10,7 @@ import PhysProof.Targets.HolographicEntropyCone
 import PhysProof.QuantumInfo.SSA
 import Mathlib.Data.Nat.Log
 
-/-! Tensor Networks — The entropy of a region of a finite tensor network is at most the log-dimension of any cut; for the binary MERA circuit the bound is logarithmic in the interval. Upper bounds only. -/
+/-! Tensor Networks — The entropy of a region of a finite network is at most the log-dimension of the least cut among sets that differ from it only at vertices without physical legs; log bound for binary MERA of enough depth. -/
 
 set_option linter.style.longLine false
 set_option linter.unusedDecidableInType false
@@ -742,6 +742,128 @@ theorem tensorNetwork_contraction_area_law {V : Type*} [Fintype V] [DecidableEq 
     simp only [Fintype.card_fin, Nat.cast_prod, Finset.prod_coe_sort, edgeBondDim]
   rw [hcard] at hle
   exact hle
+
+private def trivialLegEquiv {I : Type*} {d : I → Type*} [∀ i, Fintype (d i)]
+    (P Q : I → Prop) [DecidablePred P] [DecidablePred Q]
+    (h : ∀ i, (P i ↔ Q i) ∨ Fintype.card (d i) = 1) (g : ∀ i, d i) :
+    (∀ i : { i : I // P i }, d i.1) ≃ (∀ i : { i : I // Q i }, d i.1) where
+  toFun f i := if hP : P i.1 then f ⟨i.1, hP⟩ else g i.1
+  invFun f i := if hQ : Q i.1 then f ⟨i.1, hQ⟩ else g i.1
+  left_inv f := by
+    funext i
+    by_cases hQ : Q i.1
+    · simp [hQ, i.2]
+    · have hc := (h i.1).resolve_left fun hiff => hQ (hiff.mp i.2)
+      have := (Fintype.card_eq_one_iff_nonempty_unique.mp hc).some
+      exact Subsingleton.elim _ _
+  right_inv f := by
+    funext i
+    by_cases hP : P i.1
+    · simp [hP, i.2]
+    · have hc := (h i.1).resolve_left fun hiff => hP (hiff.mpr i.2)
+      have := (Fintype.card_eq_one_iff_nonempty_unique.mp hc).some
+      exact Subsingleton.elim _ _
+
+theorem subsystemEntropy_eq_of_trivial_legs {I : Type*} [Fintype I] [DecidableEq I]
+    {d : I → Type*} [∀ i, Fintype (d i)] [∀ i, DecidableEq (d i)]
+    (ψ : Ket (∀ i, d i)) (A S : Finset I)
+    (h : ∀ i, (i ∈ A ↔ i ∈ S) ∨ Fintype.card (d i) = 1) :
+    subsystemEntropy ψ A = subsystemEntropy ψ S := by
+  have hne : Nonempty (∀ i, d i) := by
+    by_contra h0
+    have := not_nonempty_iff.mp h0
+    have hnorm : ∑ x : (∀ i, d i), ‖ψ x‖ ^ 2 = 1 := ψ.normalized'
+    simp at hnorm
+  obtain ⟨g⟩ := hne
+  have h' : ∀ i, (i ∉ A ↔ i ∉ S) ∨ Fintype.card (d i) = 1 := fun i =>
+    (h i).imp not_congr id
+  let eIn : (∀ i : A, d i.1) ≃ (∀ i : S, d i.1) :=
+    trivialLegEquiv (· ∈ A) (· ∈ S) h g
+  let eOut : (∀ i : { i : I // i ∉ A }, d i.1) ≃ (∀ i : { i : I // i ∉ S }, d i.1) :=
+    trivialLegEquiv (· ∉ A) (· ∉ S) h' g
+  have hglue : ∀ (x : ∀ i : A, d i.1) (y : ∀ i : { i : I // i ∉ A }, d i.1),
+      siteSplitEquiv d S (eIn x, eOut y) = siteSplitEquiv d A (x, y) := by
+    intro x y
+    funext i
+    rcases h i with hi | hc
+    · by_cases hA : i ∈ A
+      · have hS : i ∈ S := hi.mp hA
+        simp [siteSplitEquiv, eIn, trivialLegEquiv, hA, hS]
+      · have hS : i ∉ S := fun hS => hA (hi.mpr hS)
+        simp [siteSplitEquiv, eOut, trivialLegEquiv, hA, hS]
+    · have := (Fintype.card_eq_one_iff_nonempty_unique.mp hc).some
+      exact Subsingleton.elim _ _
+  have hrel : (subsystemMState ψ S).relabel eIn = subsystemMState ψ A := by
+    apply MState.ext_m
+    ext x₁ x₂
+    change (∑ y : (∀ i : { i : I // i ∉ S }, d i.1),
+        ψ (siteSplitEquiv d S (eIn x₁, y)) * star (ψ (siteSplitEquiv d S (eIn x₂, y)))) =
+      ∑ y : (∀ i : { i : I // i ∉ A }, d i.1),
+        ψ (siteSplitEquiv d A (x₁, y)) * star (ψ (siteSplitEquiv d A (x₂, y)))
+    rw [← eOut.sum_comp]
+    simp only [hglue]
+  unfold subsystemEntropy
+  rw [← hrel, Sᵥₙ_relabel]
+
+theorem tensorNetwork_contraction_cut_bound {V : Type*} [Fintype V] [DecidableEq V]
+    (tn : TensorNetwork V) [DecidableRel tn.graph.Adj]
+    {phys : V → Type*} [∀ v, Fintype (phys v)] [∀ v, DecidableEq (phys v)]
+    (data : TensorNetworkData tn phys)
+    (hnorm : ∑ p : (∀ v : V, phys v), ‖contractAmplitude tn data p‖ ^ 2 = 1)
+    (A S : Finset V) (hS : ∀ v, (v ∈ A ↔ v ∈ S) ∨ Fintype.card (phys v) = 1) :
+    (0 : ℝ) < ∏ e ∈ graphEdgeCut tn S, (edgeBondDim tn e : ℝ) ∧
+      subsystemEntropy (contractKet tn data hnorm) A ≤
+        Real.log (∏ e ∈ graphEdgeCut tn S, (edgeBondDim tn e : ℝ)) := by
+  rw [subsystemEntropy_eq_of_trivial_legs (contractKet tn data hnorm) A S hS]
+  exact tensorNetwork_contraction_area_law tn data hnorm S
+
+def admissibleCutSets {V : Type*} [Fintype V] [DecidableEq V]
+    (phys : V → Type*) [∀ v, Fintype (phys v)] (A : Finset V) : Finset (Finset V) :=
+  Finset.univ.filter fun S => ∀ v, (v ∈ A ↔ v ∈ S) ∨ Fintype.card (phys v) = 1
+
+theorem mem_admissibleCutSets {V : Type*} [Fintype V] [DecidableEq V]
+    (phys : V → Type*) [∀ v, Fintype (phys v)] (A S : Finset V) :
+    S ∈ admissibleCutSets phys A ↔
+      ∀ v, (v ∈ A ↔ v ∈ S) ∨ Fintype.card (phys v) = 1 := by
+  simp [admissibleCutSets]
+
+theorem self_mem_admissibleCutSets {V : Type*} [Fintype V] [DecidableEq V]
+    (phys : V → Type*) [∀ v, Fintype (phys v)] (A : Finset V) :
+    A ∈ admissibleCutSets phys A :=
+  (mem_admissibleCutSets phys A A).mpr fun _ => Or.inl Iff.rfl
+
+noncomputable def minCutBondProduct {V : Type*} [Fintype V] [DecidableEq V]
+    (tn : TensorNetwork V) [DecidableRel tn.graph.Adj]
+    (phys : V → Type*) [∀ v, Fintype (phys v)] (A : Finset V) : ℝ :=
+  (admissibleCutSets phys A).inf' ⟨A, self_mem_admissibleCutSets phys A⟩
+    fun S => ∏ e ∈ graphEdgeCut tn S, (edgeBondDim tn e : ℝ)
+
+theorem minCutBondProduct_isLeast {V : Type*} [Fintype V] [DecidableEq V]
+    (tn : TensorNetwork V) [DecidableRel tn.graph.Adj]
+    (phys : V → Type*) [∀ v, Fintype (phys v)] (A : Finset V) :
+    IsLeast {x : ℝ | ∃ S : Finset V, (∀ v, (v ∈ A ↔ v ∈ S) ∨ Fintype.card (phys v) = 1) ∧
+        x = ∏ e ∈ graphEdgeCut tn S, (edgeBondDim tn e : ℝ)}
+      (minCutBondProduct tn phys A) := by
+  constructor
+  · obtain ⟨S, hS, hmin⟩ := Finset.exists_mem_eq_inf'
+      ⟨A, self_mem_admissibleCutSets phys A⟩
+      (fun S => ∏ e ∈ graphEdgeCut tn S, (edgeBondDim tn e : ℝ))
+    exact ⟨S, (mem_admissibleCutSets phys A S).mp hS, hmin⟩
+  · rintro x ⟨S, hS, rfl⟩
+    exact Finset.inf'_le _ ((mem_admissibleCutSets phys A S).mpr hS)
+
+theorem tensorNetwork_contraction_min_cut_bound.{u} {V : Type u} [Fintype V] [DecidableEq V]
+    (tn : TensorNetwork V) [DecidableRel tn.graph.Adj]
+    {phys : V → Type u} [∀ v, Fintype (phys v)] [∀ v, DecidableEq (phys v)]
+    (data : TensorNetworkData tn phys)
+    (hnorm : ∑ p : (∀ v : V, phys v), ‖contractAmplitude tn data p‖ ^ 2 = 1)
+    (A : Finset V) :
+    (0 : ℝ) < minCutBondProduct tn phys A ∧
+      subsystemEntropy (contractKet tn data hnorm) A ≤
+        Real.log (minCutBondProduct tn phys A) := by
+  obtain ⟨S, hS, hmin⟩ := (minCutBondProduct_isLeast tn phys A).1
+  rw [hmin]
+  exact tensorNetwork_contraction_cut_bound tn data hnorm A S hS
 
 noncomputable def piTensorMat {J : Type*} [Fintype J]
     {α β : J → Type*} (W : ∀ j : J, Matrix (α j) (β j) ℂ) :
@@ -2019,6 +2141,307 @@ theorem tensorNetwork_contraction_saturated_witness :
 
 end WitnessHelpers
 
+section MinCutWitness
+
+private def chainAdj (u v : Fin 3) : Prop :=
+  (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 0) ∨ (u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 1)
+
+private def chainGraph : SimpleGraph (Fin 3) where
+  Adj := chainAdj
+  symm := ⟨fun u v h => by
+    rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp [chainAdj]⟩
+  loopless := ⟨fun u h => by
+    rcases h with ⟨rfl, h⟩ | ⟨rfl, h⟩ | ⟨rfl, h⟩ | ⟨rfl, h⟩ <;> exact absurd h (by decide)⟩
+
+private def chainBondDim (u v : Fin 3) : ℕ :=
+  if (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 0) then 3
+  else if (u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 1) then 2
+  else 0
+
+private def chainTN : TensorNetwork (Fin 3) where
+  graph := chainGraph
+  bondDim := chainBondDim
+  bondDim_symm := fun u v => by fin_cases u <;> fin_cases v <;> decide
+  bondDim_zero := fun u v h => by
+    fin_cases u <;> fin_cases v <;> simp_all [chainGraph, chainAdj, chainBondDim]
+
+private local instance chainDecAdj : DecidableRel chainTN.graph.Adj := fun u v => by
+  change Decidable (chainAdj u v)
+  unfold chainAdj
+  infer_instance
+
+private abbrev chainPhys (v : Fin 3) : Type := Fin (if v = 1 then 1 else 3)
+
+private lemma chain_e01_mem : s((0 : Fin 3), 1) ∈ chainTN.graph.edgeFinset := by
+  rw [SimpleGraph.mem_edgeFinset]
+  change chainAdj 0 1
+  simp [chainAdj]
+
+private lemma chain_e12_mem : s((1 : Fin 3), 2) ∈ chainTN.graph.edgeFinset := by
+  rw [SimpleGraph.mem_edgeFinset]
+  change chainAdj 1 2
+  simp [chainAdj]
+
+private lemma chain_edge_cases (e : Sym2 (Fin 3)) (he : e ∈ chainTN.graph.edgeFinset) :
+    e = s((0 : Fin 3), 1) ∨ e = s((1 : Fin 3), 2) := by
+  revert he
+  refine Sym2.ind (fun u v h => ?_) e
+  rw [SimpleGraph.mem_edgeFinset] at h
+  have hadj : chainAdj u v := h
+  rcases hadj with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  · left; rfl
+  · left; exact Sym2.eq_swap
+  · right; rfl
+  · right; exact Sym2.eq_swap
+
+private lemma chain_cut_zero :
+    graphEdgeCut chainTN ({0} : Finset (Fin 3)) = {s((0 : Fin 3), 1)} := by
+  ext e
+  simp only [graphEdgeCut, Finset.mem_filter, Finset.mem_singleton]
+  constructor
+  · rintro ⟨he, ⟨u, rfl, hu⟩, _⟩
+    rcases chain_edge_cases e he with rfl | rfl
+    · rfl
+    · exact absurd hu (by decide)
+  · rintro rfl
+    exact ⟨chain_e01_mem, ⟨0, rfl, by decide⟩, ⟨1, by decide, by decide⟩⟩
+
+private lemma chain_cut_zero_one :
+    graphEdgeCut chainTN ({0, 1} : Finset (Fin 3)) = {s((1 : Fin 3), 2)} := by
+  ext e
+  simp only [graphEdgeCut, Finset.mem_filter, Finset.mem_singleton]
+  constructor
+  · rintro ⟨he, _, ⟨w, hw, hwe⟩⟩
+    rcases chain_edge_cases e he with rfl | rfl
+    · rcases Sym2.mem_iff.mp hwe with rfl | rfl <;> exact absurd hw (by decide)
+    · rfl
+  · rintro rfl
+    exact ⟨chain_e12_mem, ⟨1, by decide, by decide⟩, ⟨2, by decide, by decide⟩⟩
+
+private lemma chain_prod_zero :
+    ∏ e ∈ graphEdgeCut chainTN ({0} : Finset (Fin 3)), (edgeBondDim chainTN e : ℝ) = 3 := by
+  rw [chain_cut_zero, Finset.prod_singleton]
+  have h : edgeBondDim chainTN s((0 : Fin 3), 1) = 3 := by
+    change chainBondDim 0 1 = 3; decide
+  rw [h]; norm_num
+
+private lemma chain_prod_zero_one :
+    ∏ e ∈ graphEdgeCut chainTN ({0, 1} : Finset (Fin 3)), (edgeBondDim chainTN e : ℝ) = 2 := by
+  rw [chain_cut_zero_one, Finset.prod_singleton]
+  have h : edgeBondDim chainTN s((1 : Fin 3), 2) = 2 := by
+    change chainBondDim 1 2 = 2; decide
+  rw [h]; norm_num
+
+private lemma chain_admissible (S : Finset (Fin 3))
+    (hS : ∀ v, (v ∈ ({0} : Finset (Fin 3)) ↔ v ∈ S) ∨ Fintype.card (chainPhys v) = 1) :
+    S = {0} ∨ S = {0, 1} := by
+  have h0 : (0 : Fin 3) ∈ S := by
+    rcases hS 0 with h | h
+    · exact h.mp (by decide)
+    · simp [chainPhys] at h
+  have h2 : (2 : Fin 3) ∉ S := by
+    rcases hS 2 with h | h
+    · exact fun h2 => absurd (h.mpr h2) (by decide)
+    · simp [chainPhys] at h
+  revert h0 h2
+  clear hS
+  revert S
+  decide
+
+private lemma chain_minCut : minCutBondProduct chainTN chainPhys ({0} : Finset (Fin 3)) = 2 := by
+  have hl := minCutBondProduct_isLeast chainTN chainPhys ({0} : Finset (Fin 3))
+  apply le_antisymm
+  · refine hl.2 ⟨{0, 1}, fun v => ?_, chain_prod_zero_one.symm⟩
+    fin_cases v
+    · exact Or.inl (by decide)
+    · exact Or.inr (by simp [chainPhys])
+    · exact Or.inl (by decide)
+  · obtain ⟨S, hS, hmin⟩ := hl.1
+    rw [hmin]
+    rcases chain_admissible S hS with rfl | rfl
+    · rw [chain_prod_zero]; norm_num
+    · rw [chain_prod_zero_one]
+
+private noncomputable def chainAmp : ℂ := ((Real.sqrt 2 : ℝ) : ℂ)⁻¹
+
+private lemma chainAmp_mul_star : chainAmp * star chainAmp = (2 : ℂ)⁻¹ := by
+  have h2 : (0 : ℝ) ≤ 2 := by norm_num
+  simp only [chainAmp, star_inv₀, Complex.star_def, Complex.conj_ofReal]
+  rw [← mul_inv, ← Complex.ofReal_mul, Real.mul_self_sqrt h2]
+  norm_num
+
+private noncomputable def chainData : TensorNetworkData chainTN chainPhys :=
+  let inc0 : IncidentEdge chainTN (0 : Fin 3) :=
+    ⟨⟨s(0, 1), chain_e01_mem⟩, Sym2.mem_mk_left 0 1⟩
+  let inc1 : IncidentEdge chainTN (1 : Fin 3) :=
+    ⟨⟨s(0, 1), chain_e01_mem⟩, Sym2.mem_mk_right 0 1⟩
+  let inc1' : IncidentEdge chainTN (1 : Fin 3) :=
+    ⟨⟨s(1, 2), chain_e12_mem⟩, Sym2.mem_mk_left 1 2⟩
+  let inc2 : IncidentEdge chainTN (2 : Fin 3) :=
+    ⟨⟨s(1, 2), chain_e12_mem⟩, Sym2.mem_mk_right 1 2⟩
+  { tensor := fun v => match v with
+      | ⟨0, _⟩ => fun p b => if p.val = (b inc0).val then chainAmp else 0
+      | ⟨1, _⟩ => fun _ b => if (b inc1).val = (b inc1').val then 1 else 0
+      | ⟨2, _⟩ => fun p b => if p.val = (b inc2).val then 1 else 0 }
+
+private def chainBondEquiv : TNBondConfig chainTN ≃ (Fin 3 × Fin 2) where
+  toFun β := (β ⟨s(0, 1), chain_e01_mem⟩, β ⟨s(1, 2), chain_e12_mem⟩)
+  invFun q e :=
+    if h0 : e.1 = s((0 : Fin 3), 1) then
+      ⟨q.1.val, by rw [h0]; exact q.1.isLt⟩
+    else
+      ⟨q.2.val, by rw [(chain_edge_cases e.1 e.2).resolve_left h0]; exact q.2.isLt⟩
+  left_inv β := by
+    funext e
+    by_cases h0 : e.1 = s((0 : Fin 3), 1)
+    · have heq : e = ⟨s(0, 1), chain_e01_mem⟩ := Subtype.ext h0
+      subst heq
+      simp
+    · have heq : e = ⟨s(1, 2), chain_e12_mem⟩ :=
+        Subtype.ext ((chain_edge_cases e.1 e.2).resolve_left h0)
+      subst heq
+      apply Fin.ext
+      simp only [h0, ↓reduceDIte]
+  right_inv q := by
+    have hne : s((1 : Fin 3), 2) ≠ s((0 : Fin 3), 1) := by decide
+    refine Prod.ext ?_ ?_ <;> apply Fin.ext
+    · simp
+    · simp only [hne, ↓reduceDIte]
+
+private lemma chain_amplitude (p : ∀ v : Fin 3, chainPhys v) :
+    contractAmplitude chainTN chainData p =
+      ∑ k : Fin 2, (if (p 0).val = k.val then chainAmp else 0) *
+        (if (p 2).val = k.val then 1 else 0) := by
+  have hne : s((1 : Fin 3), 2) ≠ s((0 : Fin 3), 1) := by decide
+  unfold contractAmplitude
+  rw [← chainBondEquiv.symm.sum_comp, Fintype.sum_prod_type, Finset.sum_comm]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  have hterm : ∀ j : Fin 3,
+      (∏ v : Fin 3, chainData.tensor v (p v) (fun e => chainBondEquiv.symm (j, k) e.1)) =
+        (if (p 0).val = j.val then chainAmp else 0) * (if j.val = k.val then 1 else 0) *
+          (if (p 2).val = k.val then 1 else 0) := fun j => by
+    have h0 : (chainBondEquiv.symm (j, k) ⟨s(0, 1), chain_e01_mem⟩).val = j.val := by
+      simp [chainBondEquiv]
+    have h1 : (chainBondEquiv.symm (j, k) ⟨s(1, 2), chain_e12_mem⟩).val = k.val := by
+      simp only [chainBondEquiv, Equiv.coe_fn_symm_mk, hne, ↓reduceDIte]
+    rw [Fin.prod_univ_three]
+    change (if (p 0).val = (chainBondEquiv.symm (j, k) ⟨s(0, 1), chain_e01_mem⟩).val
+        then chainAmp else 0) *
+      (if (chainBondEquiv.symm (j, k) ⟨s(0, 1), chain_e01_mem⟩).val =
+        (chainBondEquiv.symm (j, k) ⟨s(1, 2), chain_e12_mem⟩).val then 1 else 0) *
+      (if (p 2).val = (chainBondEquiv.symm (j, k) ⟨s(1, 2), chain_e12_mem⟩).val
+        then 1 else 0) = _
+    rw [h0, h1]
+  simp_rw [hterm]
+  rw [← Finset.sum_mul]
+  congr 1
+  fin_cases k <;> simp [Fin.sum_univ_three]
+
+private def chainInEquiv : (∀ v : ({0} : Finset (Fin 3)), chainPhys v.1) ≃ Fin 3 where
+  toFun f := f ⟨0, by decide⟩
+  invFun a v := ⟨a.val, by
+    have h : v.1 = 0 := Finset.mem_singleton.mp v.2
+    rw [h]; exact a.isLt⟩
+  left_inv f := by
+    funext v
+    obtain ⟨v, hv⟩ := v
+    obtain rfl := Finset.mem_singleton.mp hv
+    rfl
+  right_inv _ := rfl
+
+private def chainOutEquiv :
+    (∀ v : { v : Fin 3 // v ∉ ({0} : Finset (Fin 3)) }, chainPhys v.1) ≃ Fin 3 where
+  toFun f := f ⟨2, by decide⟩
+  invFun a v := if h : v.1 = 2 then ⟨a.val, by rw [h]; exact a.isLt⟩
+    else ⟨0, by split <;> decide⟩
+  left_inv f := by
+    funext v
+    obtain ⟨v, hv⟩ := v
+    fin_cases v
+    · exact absurd (by decide) hv
+    · exact Subsingleton.elim (α := Fin 1) _ _
+    · rfl
+  right_inv _ := rfl
+
+private lemma chain_split_amplitude (a b : Fin 3) :
+    contractAmplitude chainTN chainData
+      (siteSplitEquiv chainPhys ({0} : Finset (Fin 3))
+        (chainInEquiv.symm a, chainOutEquiv.symm b)) =
+      ∑ k : Fin 2, (if a.val = k.val then chainAmp else 0) *
+        (if b.val = k.val then 1 else 0) :=
+  chain_amplitude _
+
+private lemma chain_norm :
+    ∑ p : (∀ v : Fin 3, chainPhys v), ‖contractAmplitude chainTN chainData p‖ ^ 2 = 1 := by
+  have hn : ‖chainAmp‖ ^ 2 = (2 : ℝ)⁻¹ := by
+    have h2 : (0 : ℝ) ≤ 2 := by norm_num
+    simp only [chainAmp, norm_inv, Complex.norm_real,
+      Real.norm_of_nonneg (Real.sqrt_nonneg _), inv_pow, Real.sq_sqrt h2]
+  rw [← (siteSplitEquiv chainPhys ({0} : Finset (Fin 3))).sum_comp, Fintype.sum_prod_type,
+    ← chainInEquiv.symm.sum_comp]
+  simp_rw [← chainOutEquiv.symm.sum_comp, chain_split_amplitude]
+  simp [Fin.sum_univ_three, Fin.sum_univ_two, hn]
+  norm_num
+
+private lemma chain_entropy :
+    subsystemEntropy (contractKet chainTN chainData chain_norm) ({0} : Finset (Fin 3)) =
+      Real.log 2 := by
+  let ρ : MState (Fin 3) :=
+    (subsystemMState (contractKet chainTN chainData chain_norm)
+      ({0} : Finset (Fin 3))).relabel chainInEquiv.symm
+  let T : Matrix (Fin 3) (Fin 2) ℂ := Matrix.of fun a k => if a.val = k.val then chainAmp else 0
+  have hρ : ρ.m = T * Tᴴ := by
+    ext a b
+    change (∑ y : (∀ v : { v : Fin 3 // v ∉ ({0} : Finset (Fin 3)) }, chainPhys v.1),
+      contractAmplitude chainTN chainData
+          (siteSplitEquiv chainPhys ({0} : Finset (Fin 3)) (chainInEquiv.symm a, y)) *
+        star (contractAmplitude chainTN chainData
+          (siteSplitEquiv chainPhys ({0} : Finset (Fin 3)) (chainInEquiv.symm b, y)))) = _
+    rw [← chainOutEquiv.symm.sum_comp]
+    simp_rw [chain_split_amplitude]
+    fin_cases a <;> fin_cases b <;>
+      simp [T, Matrix.mul_apply, Fin.sum_univ_three, Fin.sum_univ_two]
+  obtain ⟨σ, hσ, hS⟩ := Sᵥₙ_eq_of_factorization ρ T hρ
+  have hσu : σ = (MState.uniform : MState (Fin 2)) := by
+    apply MState.ext_m
+    rw [hσ]
+    have hc : star chainAmp * chainAmp = (2 : ℂ)⁻¹ := by
+      rw [mul_comm]; exact chainAmp_mul_star
+    rw [Complex.star_def] at hc
+    ext i j
+    simp only [MState.uniform, MState.coe_ofClassical, MState.m, HermitianMat.diagonal_mat,
+      Matrix.diagonal_apply, ProbDistribution.uniform, ProbDistribution.mk'_coe, one_div,
+      Finset.card_univ, Fintype.card_fin]
+    fin_cases i <;> fin_cases j <;>
+      simp [T, Matrix.mul_apply, Fin.sum_univ_three, hc]
+  have hrel : subsystemEntropy (contractKet chainTN chainData chain_norm)
+      ({0} : Finset (Fin 3)) = Sᵥₙ ρ := (Sᵥₙ_relabel _ chainInEquiv.symm).symm
+  rw [hrel, hS, hσu, (Sᵥₙ_uniform_eq_log_card _).2]
+  simp
+
+theorem tensorNetwork_min_cut_strict_witness :
+    ∃ (tn : TensorNetwork (Fin 3)) (_ : DecidableRel tn.graph.Adj)
+      (phys : Fin 3 → Type) (_ : ∀ v, Fintype (phys v)) (_ : ∀ v, DecidableEq (phys v))
+      (data : TensorNetworkData tn phys)
+      (hnorm : ∑ p : (∀ v : Fin 3, phys v), ‖contractAmplitude tn data p‖ ^ 2 = 1),
+      Fintype.card (phys 0) = 3 ∧ Fintype.card (phys 1) = 1 ∧ Fintype.card (phys 2) = 3 ∧
+      ∏ e ∈ graphEdgeCut tn ({0} : Finset (Fin 3)), (edgeBondDim tn e : ℝ) = 3 ∧
+      ∏ e ∈ graphEdgeCut tn ({0, 1} : Finset (Fin 3)), (edgeBondDim tn e : ℝ) = 2 ∧
+      minCutBondProduct tn phys ({0} : Finset (Fin 3)) = 2 ∧
+      subsystemEntropy (contractKet tn data hnorm) ({0} : Finset (Fin 3)) = Real.log 2 ∧
+      ∏ e ∈ graphEdgeCut tn (∅ : Finset (Fin 3)), (edgeBondDim tn e : ℝ) = 1 ∧
+      0 < subsystemEntropy (contractKet tn data hnorm) ({0} : Finset (Fin 3)) := by
+  refine ⟨chainTN, chainDecAdj, chainPhys, inferInstance, inferInstance, chainData, chain_norm,
+    by simp [chainPhys], by simp [chainPhys], by simp [chainPhys], chain_prod_zero,
+    chain_prod_zero_one, chain_minCut, chain_entropy, ?_, ?_⟩
+  · have hempty : graphEdgeCut chainTN (∅ : Finset (Fin 3)) = ∅ := by
+      simp [graphEdgeCut]
+    rw [hempty, Finset.prod_empty]
+  · rw [chain_entropy]
+    exact Real.log_pos (by norm_num)
+
+end MinCutWitness
+
 private abbrev meraWitnessM : MERA :=
   { numLayers := 2
     sitesPerLayer := fun k => match k.val with
@@ -2857,6 +3280,70 @@ theorem mera_area_law_negative_control :
     rw [hS]
     linarith [Real.log_pos (by norm_num : (1 : ℝ) < 2)]
 
+private lemma exists_ket_maximal_entropy {I : Type*} [Fintype I] [DecidableEq I]
+    (A : Finset I) (σ : { i : I // i ∉ A } ≃ A) :
+    ∃ ψ : Ket (I → Fin 2), subsystemEntropy ψ A = (A.card : ℝ) * Real.log 2 := by
+  let τ : ({ i : I // i ∉ A } → Fin 2) ≃ (A → Fin 2) := Equiv.arrowCongr σ (Equiv.refl _)
+  let e : (I → Fin 2) ≃ ((A → Fin 2) × (A → Fin 2)) :=
+    (siteSplitEquiv (fun _ => Fin 2) A).symm.trans (Equiv.prodCongr (Equiv.refl _) τ)
+  let ψ : Ket (I → Fin 2) := relabelKet e (Ket.MES (A → Fin 2))
+  have hval : ∀ (w : A → Fin 2) (z : { i : I // i ∉ A } → Fin 2),
+      ψ (siteSplitEquiv (fun _ => Fin 2) A (w, z)) = Ket.MES (A → Fin 2) (w, τ z) := by
+    intro w z
+    change Ket.MES (A → Fin 2) (e (siteSplitEquiv (fun _ => Fin 2) A (w, z))) = _
+    simp only [e, Equiv.trans_apply, Equiv.symm_apply_apply]
+    rfl
+  have hstate : subsystemMState ψ A = (MState.uniform : MState (A → Fin 2)) := by
+    rw [← traceRight_pure_MES]
+    apply MState.ext_m
+    ext x y
+    change (∑ z : ({ i : I // i ∉ A } → Fin 2),
+        ψ (siteSplitEquiv (fun _ => Fin 2) A (x, z)) *
+          star (ψ (siteSplitEquiv (fun _ => Fin 2) A (y, z)))) =
+      ∑ z : (A → Fin 2), Ket.MES (A → Fin 2) (x, z) * star (Ket.MES (A → Fin 2) (y, z))
+    rw [← τ.sum_comp]
+    simp only [hval]
+  refine ⟨ψ, ?_⟩
+  unfold subsystemEntropy
+  rw [hstate, (Sᵥₙ_uniform_eq_log_card _).2, Fintype.card_fun, Fintype.card_coe,
+    Fintype.card_fin, Nat.cast_pow, Real.log_pow]
+  norm_num
+
+theorem mera_circuit_log_area_law_depth_necessary :
+    ∃ (m : MERA) (c : MERACircuit m) (a b : ℕ),
+      m.numLayers = 0 ∧ m.bondDimension = 2 ∧
+      (∀ l : Fin m.numLayers, ∀ x, ((c.isoLayer l).parent x).val = x.val / 2) ∧
+      a ≤ b ∧ b < m.sitesPerLayer ⟨0, Nat.zero_lt_succ m.numLayers⟩ ∧
+      Nat.log 2 (b - a + 1) = 5 ∧ (0 : ℝ) < (m.bondDimension : ℝ) ∧
+      ((4 * Nat.log 2 (b - a + 1) + 5 : ℕ) : ℝ) * Real.log (m.bondDimension : ℝ) <
+        subsystemEntropy c.boundaryState (intervalFinset a b) := by
+  have hA : (intervalFinset (N := 64) 0 31).card = 32 := by decide
+  have hAc : Fintype.card { i : Fin 64 // i ∉ intervalFinset (N := 64) 0 31 } =
+      Fintype.card (intervalFinset (N := 64) 0 31) := by
+    rw [Fintype.card_subtype_compl, Fintype.card_coe, Fintype.card_fin, hA]
+  obtain ⟨top, htop⟩ := exists_ket_maximal_entropy (intervalFinset (N := 64) 0 31)
+    (Fintype.equivOfCardEq hAc)
+  rw [hA] at htop
+  let m : MERA :=
+    { numLayers := 0
+      sitesPerLayer := fun _ => 64
+      bondDimension := 2
+      sites_decreasing := fun k => k.elim0 }
+  let c : MERACircuit m :=
+    { topState := top
+      isoLayer := fun k => k.elim0
+      disentanglerLayer := fun k => k.elim0 }
+  have hlog : Nat.log 2 (31 - 0 + 1) = 5 := by decide
+  refine ⟨m, c, 0, 31, rfl, rfl, fun l => l.elim0, by norm_num, ?_, hlog, ?_, ?_⟩
+  · change 31 < 64; norm_num
+  · change (0 : ℝ) < ((2 : ℕ) : ℝ); norm_num
+  · change _ < subsystemEntropy top (intervalFinset (N := 64) 0 31)
+    rw [htop, hlog]
+    have h2 : (0 : ℝ) < Real.log 2 := Real.log_pos (by norm_num)
+    change ((4 * 5 + 5 : ℕ) : ℝ) * Real.log ((2 : ℕ) : ℝ) < _
+    push_cast
+    linarith
+
 theorem happy_ryu_takayanagi (code : HaPPYCode) (minCut : ℕ) :
     code.holographicEntropy minCut = minCut * Real.log code.bondDim := by
   unfold HaPPYCode.holographicEntropy
@@ -2918,6 +3405,10 @@ assert_pure_kernel Sᵥₙ_traceRight_local_isometry
 assert_pure_kernel subsystemEntropy_subset_add
 assert_pure_kernel contractKet_factors_across_graphEdgeCut
 assert_pure_kernel tensorNetwork_contraction_area_law
+assert_pure_kernel subsystemEntropy_eq_of_trivial_legs
+assert_pure_kernel tensorNetwork_contraction_cut_bound
+assert_pure_kernel minCutBondProduct_isLeast
+assert_pure_kernel tensorNetwork_contraction_min_cut_bound
 assert_pure_kernel piTensorMat_isometry
 assert_pure_kernel disentanglerMat_isometry
 assert_pure_kernel subsystemEntropy_applyDisentangler_of_closed
@@ -2933,7 +3424,9 @@ assert_pure_kernel mera_entanglement_area_law
 assert_pure_kernel traceRight_pure_MES
 assert_pure_kernel Sᵥₙ_uniform_eq_log_card
 assert_pure_kernel tensorNetwork_contraction_saturated_witness
+assert_pure_kernel tensorNetwork_min_cut_strict_witness
 assert_pure_kernel mera_circuit_entangled_witness
 assert_pure_kernel mera_parametric_area_beats_volume
 assert_pure_kernel mera_area_law_negative_control
+assert_pure_kernel mera_circuit_log_area_law_depth_necessary
 end PhysProof.Pregeometry

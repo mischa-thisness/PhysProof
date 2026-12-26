@@ -3900,6 +3900,40 @@ theorem wignerNegativity_depol_le (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
   · have h1 : -((1 - p) * w u + p / 9) ≤ (1 - p) * (-w u) := by linarith
     exact le_trans h1 (mul_le_mul_of_nonneg_left (le_max_right 0 (-w u)) (by linarith))
 
+noncomputable def qutritDepolarize (p : ℝ) (ρ : Mat3) : Mat3 :=
+  ((1 - p : ℝ) : ℂ) • ρ + ((p / 3 : ℝ) : ℂ) • (1 : Mat3)
+
+theorem qutritDepolarize_posSemidef_trace (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
+    (ρ : Mat3) (hρ : ρ.PosSemidef) (htr : Matrix.trace ρ = 1) :
+    (qutritDepolarize p ρ).PosSemidef ∧ Matrix.trace (qutritDepolarize p ρ) = 1 := by
+  constructor
+  · exact (hρ.smul (Complex.zero_le_real.mpr (sub_nonneg.mpr hp1))).add
+      (Matrix.PosSemidef.one.smul (Complex.zero_le_real.mpr (div_nonneg hp0 (by norm_num))))
+  · unfold qutritDepolarize
+    rw [Matrix.trace_add, Matrix.trace_smul, Matrix.trace_smul, htr, Matrix.trace_one]
+    simp only [Fintype.card_fin, smul_eq_mul]
+    push_cast
+    ring
+
+theorem grossWigner_qutritDepolarize (p : ℝ) (ρ : Mat3) :
+    grossWigner (qutritDepolarize p ρ) = depolWigner3 p (grossWigner ρ) := by
+  funext u
+  unfold grossWigner qutritDepolarize depolWigner3
+  rw [Matrix.add_mul, Matrix.smul_mul, Matrix.smul_mul, Matrix.one_mul, Matrix.trace_add,
+    Matrix.trace_smul, Matrix.trace_smul, grossPhasePoint_trace, smul_eq_mul, smul_eq_mul,
+    Complex.add_re, Complex.re_ofReal_mul, Complex.re_ofReal_mul, Complex.one_re]
+  ring
+
+theorem wignerNegativity_qutritDepolarize_le (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (ρ : Mat3) :
+    wignerNegativity (grossWigner (qutritDepolarize p ρ)) ≤
+        (1 - p) * wignerNegativity (grossWigner ρ) ∧
+      wignerNegativity (grossWigner (qutritDepolarize p ρ)) ≤
+        wignerNegativity (grossWigner ρ) := by
+  rw [grossWigner_qutritDepolarize]
+  have h := wignerNegativity_depol_le p hp0 hp1 (grossWigner ρ)
+  refine ⟨h, h.trans ?_⟩
+  nlinarith [mul_nonneg hp0 (wignerNegativity_nonneg (grossWigner ρ))]
+
 theorem signed_mixture_sample_complexity {m : ℕ} (c : Fin m → ℝ) (hsum : ∑ i, c i = 1)
     (f : Fin m → ℝ) (hf : ∀ i, |f i| ≤ 1)
     (ε δ : ℝ) (hε : 0 < ε) (hδ : 0 < δ)
@@ -4116,5 +4150,8 @@ assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.pwbEstimat
 assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.pwb_quasiprobability_sample_complexity
 assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.pwb_gross_wigner_sample_complexity
 assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.wignerNegativity_depol_le
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.qutritDepolarize_posSemidef_trace
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.grossWigner_qutritDepolarize
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.wignerNegativity_qutritDepolarize_le
 assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.signed_mixture_sample_complexity
 assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.pwb_overhead_exact_benchmarks

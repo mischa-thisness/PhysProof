@@ -57,16 +57,14 @@ headline_scope PhysProof.QuantumInfo.PetzRecovery.petz_exact_recovery_iff
 
 headline_scope PhysProof.QuantumInfo.UniversalPetzRecovery.jrsww_log_average_recovery_bound
   (pillar := "quantum-info")
-  (source := "Junge, Renner, Sutter, Wilde and Winter (2018), Theorem 2.1: the relative entropy that a channel \
-    loses bounds the average of -2 log F over the rotated Petz maps, with one fixed weight.")
+  (source := "Junge, Renner, Sutter, Wilde and Winter (2018), Theorem 2.1: the lost relative entropy is at least the average of -2 log F over the rotated Petz maps, F the root fidelity, with one fixed weight.")
   (grade := clauses "finite dimension, states and images of full rank")
   (axioms := [])
   (not_verified := "States without full rank, and infinite dimension.")
 
 headline_scope PhysProof.QuantumInfo.UniversalPetzRecovery.fawzi_renner_universal_local_recovery_bound
   (pillar := "quantum-info")
-  (source := "Fawzi and Renner (2015); Junge et al. (2018): a small conditional mutual information I(A:C|B) \
-    means that a channel on B alone can rebuild C.")
+  (source := "Fawzi and Renner (2015); Junge et al. (2018): a channel from B to BC, fixed by the BC marginal, rebuilds rho_ABC from rho_AB with -2 log F <= I(A:C|B), F the root fidelity.")
   (grade := clauses "finite dimension, three-part states of full rank")
   (axioms := [])
   (not_verified := "States without full rank, and infinite dimension.")

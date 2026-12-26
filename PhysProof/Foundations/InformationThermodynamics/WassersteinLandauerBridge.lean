@@ -504,6 +504,28 @@ theorem two_mul_wasserstein1_sq_div_activity_le_entropyProduction
   rw [wasserstein1_discrete_eq_tvDist, div_le_iff₀' hA]
   exact two_mul_tvDist_sq_le_activity_mul_entropyProduction p q w hw_nn hw_bidir hcont
 
+noncomputable def twoStateFlux : Fin 2 → Fin 2 → ℝ := ![![0, 1 / 2], ![1 / 4, 0]]
+
+theorem twoStateFlux_witness :
+    ∃ p q : FinDist (Fin 2), (∀ x y, 0 ≤ twoStateFlux x y) ∧
+      (∀ x y, twoStateFlux x y = 0 ↔ twoStateFlux y x = 0) ∧
+      (∀ x, q.prob x - p.prob x = ∑ y, (twoStateFlux y x - twoStateFlux x y)) ∧
+      0 < dynamicalActivity twoStateFlux ∧
+      0 < 2 * wasserstein1 discreteMetric p q ^ 2 / dynamicalActivity twoStateFlux := by
+  have hA : 0 < dynamicalActivity twoStateFlux := by
+    norm_num [dynamicalActivity, twoStateFlux, Fin.sum_univ_two]
+  refine ⟨⟨![1 / 2, 1 / 2], by intro i; fin_cases i <;> norm_num,
+      by rw [Fin.sum_univ_two]; norm_num⟩,
+    ⟨![1 / 4, 3 / 4], by intro i; fin_cases i <;> norm_num,
+      by rw [Fin.sum_univ_two]; norm_num⟩, ?_, ?_, ?_, hA, ?_⟩
+  · intro x y; fin_cases x <;> fin_cases y <;> norm_num [twoStateFlux]
+  · intro x y; fin_cases x <;> fin_cases y <;> norm_num [twoStateFlux]
+  · intro x; fin_cases x <;> simp [twoStateFlux, Fin.sum_univ_two] <;> norm_num
+  · rw [wasserstein1_discrete_eq_tvDist]
+    refine div_pos (mul_pos two_pos (pow_pos ?_ 2)) hA
+    simp [tvDist, Fin.sum_univ_two]; norm_num
+
+assert_pure_kernel twoStateFlux_witness
 assert_pure_kernel wasserstein1_nonneg
 assert_pure_kernel wasserstein1_self
 assert_pure_kernel abs_sum_mul_sub_le_wasserstein1

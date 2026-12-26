@@ -1851,7 +1851,7 @@ add_to_lit_ref BIB "Surya2019" "Sec. 3; 2D analogue" PhysProof.Pregeometry.order
 
 add_to_phys_tag "PP-0316" "Two-layer causet cap" PhysProof.Pregeometry.bekenstein_constrains_causet_size
 add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.bekenstein_constrains_causet_size
-add_to_lit_ref BIB "Bekenstein1981" "Bekenstein finiteness" PhysProof.Pregeometry.bekenstein_constrains_causet_size
+add_to_lit_ref BIB "Bekenstein1981" "inequality assumed" PhysProof.Pregeometry.bekenstein_constrains_causet_size
 
 add_to_phys_tag "PP-0317" "Myrheim-Meyer SLLN" PhysProof.MyrheimMeyerStrongLaw.ae_prefixFraction_tendsto
 add_to_phys_tier kernel_pure "gravity-holography" PhysProof.MyrheimMeyerStrongLaw.ae_prefixFraction_tendsto
@@ -1985,14 +1985,15 @@ add_to_phys_tag "PP-0272" "MERA entropy bound" PhysProof.Pregeometry.mera_circui
 add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.mera_circuit_log_area_law
 add_to_lit_ref ARXIV "cond-mat/0512165" "Vidal 2007 MERA" PhysProof.Pregeometry.mera_circuit_log_area_law
 add_to_lit_ref ARXIV "0905.1317" "Swingle 2012" PhysProof.Pregeometry.mera_circuit_log_area_law
+add_to_lit_ref ARXIV "quant-ph/0610099" "Vidal 2008, log bound" PhysProof.Pregeometry.mera_circuit_log_area_law
 
-add_to_phys_tag "PP-0276" "Min-cut entropy bound" PhysProof.Pregeometry.tensorNetwork_contraction_area_law
-add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.tensorNetwork_contraction_area_law
-add_to_lit_ref ARXIV "0905.1317" "Swingle 2012" PhysProof.Pregeometry.tensorNetwork_contraction_area_law
+add_to_phys_tag "PP-0276" "Min-cut entropy bound" PhysProof.Pregeometry.tensorNetwork_contraction_min_cut_bound
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.tensorNetwork_contraction_min_cut_bound
+add_to_lit_ref ARXIV "0905.1317" "Swingle 2012" PhysProof.Pregeometry.tensorNetwork_contraction_min_cut_bound
 
 add_to_phys_tag "PP-0266" "Flux dissipation bound" PhysProof.InformationThermodynamics.FiniteTransport.two_mul_wasserstein1_sq_div_activity_le_entropyProduction
 add_to_phys_tier kernel_pure "compute-info-silicon" PhysProof.InformationThermodynamics.FiniteTransport.two_mul_wasserstein1_sq_div_activity_le_entropyProduction
-add_to_lit_ref ARXIV "1802.06554" "speed limit, one step" PhysProof.InformationThermodynamics.FiniteTransport.two_mul_wasserstein1_sq_div_activity_le_entropyProduction
+add_to_lit_ref ARXIV "1802.06554" "eq. (19), rate form" PhysProof.InformationThermodynamics.FiniteTransport.two_mul_wasserstein1_sq_div_activity_le_entropyProduction
 add_to_lit_ref DOI "10.1103/PhysRevLett.121.070601" "PRL 121 070601" PhysProof.InformationThermodynamics.FiniteTransport.two_mul_wasserstein1_sq_div_activity_le_entropyProduction
 
 add_to_phys_tag "PP-0267" "Tomita J M J = M'" PhysProof.Analysis.ModularTheory.FiniteGNSBridge.jConjugate_image_eq_commutant
@@ -2003,11 +2004,11 @@ add_to_phys_tag "PP-0268" "Compute-copy-uncompute" PhysProof.Foundations.Bennett
 add_to_phys_tier kernel_pure "compute-info-silicon" PhysProof.Foundations.BennettReversibility.runPermList_bennettSchedule
 add_to_lit_ref BIB "Bennett1973" "three-stage schedule" PhysProof.Foundations.BennettReversibility.runPermList_bennettSchedule
 
-add_to_phys_tag "PP-0270" "Crossed product center" PhysProof.Analysis.ModularTheory.ModularCrossedProduct.not_isFactor_crossedProduct_of_fixed_implementer
+add_to_phys_tag "PP-0270" "Inner flow, no factor" PhysProof.Analysis.ModularTheory.ModularCrossedProduct.not_isFactor_crossedProduct_of_fixed_implementer
 add_to_phys_tier kernel_pure "operator-spectral" PhysProof.Analysis.ModularTheory.ModularCrossedProduct.not_isFactor_crossedProduct_of_fixed_implementer
 add_to_lit_ref BIB "Takesaki1973Duality" "crossed product" PhysProof.Analysis.ModularTheory.ModularCrossedProduct.not_isFactor_crossedProduct_of_fixed_implementer
 
-add_to_phys_tag "PP-0350" "Record removes coherence" PhysProof.QuantumDarwinism.EnvironmentRecordDecoherence.norm_reduced_le_of_record_error
+add_to_phys_tag "PP-0350" "Record bounds coherence" PhysProof.QuantumDarwinism.EnvironmentRecordDecoherence.norm_reduced_le_of_record_error
 add_to_phys_tier kernel_pure "quantum-info" PhysProof.QuantumDarwinism.EnvironmentRecordDecoherence.norm_reduced_le_of_record_error
 add_to_lit_ref DOI "10.1103/PhysRevLett.77.2154" "related to D^2+V^2<=1" PhysProof.QuantumDarwinism.EnvironmentRecordDecoherence.norm_reduced_le_of_record_error
 
@@ -2634,9 +2635,9 @@ assert_pure_kernel complexModularData_nontrivial
 
 register_nontrivial_witness
   PhysProof.ModularTheory.BoundedRecovery.StandardModularData
-  PhysProof.TagRegistry.complexModularData
-  PhysProof.TagRegistry.complexModularData_nontrivial
-  "standard modular data on C with cyclic unit vector xi=1 and nontrivial antiunitary J(i)=-i"
+  PhysProof.Analysis.ModularTheory.FiniteGNSBridge.twoLevelModularData
+  PhysProof.Analysis.ModularTheory.FiniteGNSBridge.twoLevelModularData_ne_commutant
+  "modular data of the state with weights 1/4 and 3/4 on 2 x 2 matrices, where M differs from its commutant"
 
 register_nontrivial_witness
   PhysProof.ModularTheory.BoundedRecovery.StandardModularData.ScalarCentralizer
@@ -3567,11 +3568,23 @@ register_nontrivial_witness
   PhysProof.TagRegistry.tensorNetworkWitness_cut
   "network of four tensors with two bonds across the cut"
 
+theorem tensorNetworkDataWitness_saturates :
+    ∃ (_ : ∀ v, Fintype (PhysProof.Pregeometry.tensorNetwork_contraction_saturated_witness.choose_spec.choose_spec.choose v))
+      (_ : ∀ v, DecidableEq (PhysProof.Pregeometry.tensorNetwork_contraction_saturated_witness.choose_spec.choose_spec.choose v))
+      (hnorm : ∑ p : (∀ v : Fin 4, PhysProof.Pregeometry.tensorNetwork_contraction_saturated_witness.choose_spec.choose_spec.choose v),
+        ‖PhysProof.Pregeometry.contractAmplitude tensorNetworkWitness tensorNetworkDataWitness p‖ ^ 2 = 1),
+      PhysProof.Pregeometry.subsystemEntropy
+        (PhysProof.Pregeometry.contractKet tensorNetworkWitness tensorNetworkDataWitness hnorm)
+        ({0, 1} : Finset (Fin 4)) = Real.log 2 + Real.log 3 := by
+  obtain ⟨hn, _, _, _, h, _⟩ :=
+    PhysProof.Pregeometry.tensorNetwork_contraction_saturated_witness.choose_spec.choose_spec.choose_spec.choose_spec.choose_spec.choose_spec
+  exact ⟨_, _, hn, h⟩
+
 register_nontrivial_witness
   PhysProof.Pregeometry.TensorNetworkData
   PhysProof.TagRegistry.tensorNetworkDataWitness
-  PhysProof.TagRegistry.tensorNetworkWitness_cut
-  "tensors on that network whose entropy reaches the bound"
+  PhysProof.TagRegistry.tensorNetworkDataWitness_saturates
+  "tensors on that network with entropy log 2 + log 3 across the cut, which is the bound"
 
 register_nontrivial_witness
   PhysProof.Foundations.BennettReversibility.StepMachine
@@ -3587,8 +3600,7 @@ theorem coordinatePOVMWitness_mats_ne :
   intro h
   have h1 := congrArg (fun A : HermitianMat (Fin 2) ℂ => A.mat 0 0) h
   simp [coordinatePOVMWitness, PhysProof.QuantumDarwinism.FiniteQuantumPOVMInformation.coordinatePOVM,
-    PhysProof.QuantumDarwinism.FiniteQuantumPOVMInformation.coordinateRecord, MState.ofClassical,
-    PhysProof.QuantumDarwinism.SpectrumBroadcastIndependenceBoundary.classical_apply] at h1
+    PhysProof.QuantumDarwinism.FiniteQuantumPOVMInformation.coordinateRecord, MState.ofClassical] at h1
 
 assert_pure_kernel coordinatePOVMWitness_mats_ne
 
@@ -3605,7 +3617,7 @@ register_nontrivial_witness
   "measurement of a qubit in its basis, with two different effects"
 
 assert_premises_not_refutable PhysProof.WheelerDeWitt.page_wootters_mechanism
-assert_premises_not_refutable PhysProof.Pregeometry.tensorNetwork_contraction_area_law
+assert_premises_not_refutable PhysProof.Pregeometry.tensorNetwork_contraction_min_cut_bound
 assert_premises_not_refutable PhysProof.Pregeometry.mera_circuit_log_area_law
 assert_premises_not_refutable PhysProof.InformationThermodynamics.FiniteTransport.two_mul_wasserstein1_sq_div_activity_le_entropyProduction
 assert_premises_not_refutable PhysProof.Analysis.ModularTheory.FiniteGNSBridge.jConjugate_image_eq_commutant

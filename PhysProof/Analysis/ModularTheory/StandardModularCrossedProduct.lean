@@ -3,7 +3,7 @@ import PhysProof.Analysis.ModularTheory.ModularCovariance
 import PhysProof.Analysis.ModularTheory.ModularCrossedProduct
 import PhysProof.Util.AssertPureKernel
 
-/-! Crossed Product by the Modular Flow — The crossed product of M by the modular flow of StandardModularData; it is no factor when that flow is inner in M or has a period. -/
+/-! Crossed Product by the Modular Flow — The crossed product of M by the modular flow of StandardModularData; it is no factor when a one-parameter unitary group of M gives that flow or it has a period. -/
 
 namespace PhysProof.ModularTheory.BoundedRecovery
 

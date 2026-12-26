@@ -1,7 +1,7 @@
 import PhysProof.Foundations.QuantumDarwinism.FiniteQuantumPOVMInformation
 import PhysProof.Foundations.QuantumDarwinism.SpectrumBroadcastInformationLoss
 
-/-! Decoherence from an Environment Record — A measurement on the environment that finds the pointer value with error ε bounds the off-diagonal entries of the system by √(p_i p_j) · 2√(ε(1-ε)); the bound is attained. -/
+/-! Decoherence from an Environment Record — In finite dimension, a measurement on the environment that finds the pointer value with error ε bounds the off-diagonal entries of the system by √(p_i p_j) · 2√(ε(1-ε)); the bound is attained. -/
 
 noncomputable section
 open scoped BigOperators RealInnerProductSpace Matrix ComplexOrder MatrixOrder Kronecker
@@ -11,7 +11,9 @@ namespace PhysProof.QuantumDarwinism.EnvironmentRecordDecoherence
 open SpectrumBroadcastPointerDephasing SpectrumBroadcastInformationLoss
 open FiniteQuantumPOVMInformation
 
-variable {ι κ d a b : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ]
+universe u
+
+variable {ι d a b : Type u} {κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ]
   [Fintype d] [DecidableEq d] [Fintype a] [DecidableEq a] [Fintype b] [DecidableEq b]
 
 def pointerBlock (ρ : MState (ι × d)) (i j : ι) : Matrix d d ℂ :=

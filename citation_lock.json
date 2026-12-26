@@ -1,13 +1,13 @@
 {
   "schema": "physproof-citation-lock-v1",
-  "generated_at_utc": "2026-12-26T04:24:23Z",
+  "generated_at_utc": "2026-12-26T05:21:47Z",
   "sources": {
-    "references_bib_sha256": "bdc8b6ccd6cfc94ac8bec4b3ed03cb3e09c2d9797a878346ff9b837f61fea681",
-    "tag_registry_sha256": "5e5076371c6f990d8c1d79a6afc01eebf6d869872cc983449bb11c73fb7298d3",
+    "references_bib_sha256": "e5ab3daa4b2d36c70a3f9cf425449263849b88cccb1311707472acbbb0f1b547",
+    "tag_registry_sha256": "3284c2fae44bf8a89c91df479f734d7134d8332f1aaaead9587438af2cefbe6a",
     "validation_dois_sha256": "64d06a88e184f4cc4ac8a76e60eefde72e2e562bc9f0b2770fa1d6af224c5e23",
     "validation_doi_count": 203,
-    "references_bib_count": 416,
-    "total_canonical_entries": 609
+    "references_bib_count": 417,
+    "total_canonical_entries": 611
   },
   "bib_to_canonical": {
     "Aaronson2020": "doi:10.1145/3427361.3427369",
@@ -390,6 +390,7 @@
     "Verlet1967": "doi:10.1103/physrev.159.98",
     "Viazovska2017": "doi:10.4007/annals.2017.185.3.7",
     "Vidal2007": "doi:10.1103/physrevlett.99.220405",
+    "Vidal2008MERA": "doi:10.1103/physrevlett.101.110501",
     "Ville1939": "manual:Ville1939",
     "Voiculescu1998": "doi:10.1007/s002220050222",
     "Wall1949": "manual:Wall1949",
@@ -2899,6 +2900,27 @@
       },
       "semantic_match": true,
       "notes": "validation_only_doi"
+    },
+    "arxiv:quant-ph/0610099": {
+      "canonical_key": "arxiv:quant-ph/0610099",
+      "kind": "arxiv",
+      "identifier": "quant-ph/0610099",
+      "stores": [
+        "TagRegistry.lean",
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Vidal2008MERA"
+      ],
+      "files": [],
+      "source_sha256": "523a29ea5e8652bc95c24f1155fd17e4f91d5eb52ad7abaa757aa280ada6fc48",
+      "status": "network_error",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-26T05:21:47Z",
+      "resolved": null,
+      "semantic_match": false,
+      "notes": "The read operation timed out"
     },
     "arxiv:quant-ph/9710043": {
       "canonical_key": "arxiv:quant-ph/9710043",
@@ -11007,6 +11029,33 @@
           "Ichimura, K.",
           "Ikeda, H.",
           "Inoue, K."
+        ],
+        "year": 2008,
+        "container": "Physical Review Letters"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1103/physrevlett.101.110501": {
+      "canonical_key": "doi:10.1103/physrevlett.101.110501",
+      "kind": "doi",
+      "identifier": "10.1103/physrevlett.101.110501",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Vidal2008MERA"
+      ],
+      "files": [],
+      "source_sha256": "2bc222fe1e252cbd3ccaa9ea566e03bd813e4bcd52189557ca1ad0a733d7ae96",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-26T05:21:47Z",
+      "resolved": {
+        "title": "Class of Quantum Many-Body States That Can Be Efficiently Simulated",
+        "authors": [
+          "Vidal, G."
         ],
         "year": 2008,
         "container": "Physical Review Letters"

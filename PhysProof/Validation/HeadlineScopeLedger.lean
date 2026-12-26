@@ -186,23 +186,19 @@ headline_scope PhysProof.WheelerDeWitt.page_wootters_mechanism
   (not_verified := "Clocks with infinitely many states, a clock that interacts with the system, and the \
     Wheeler-DeWitt equation of gravity.")
 
-headline_scope PhysProof.Pregeometry.tensorNetwork_contraction_area_law
+headline_scope PhysProof.Pregeometry.tensorNetwork_contraction_min_cut_bound
   (pillar := "gravity-holography")
-  (source := "The min-cut bound for tensor networks: the entropy of a region is at most the logarithm of \
-    the product of the bond dimensions on the cut.")
-  (grade := clauses "finite networks, the cut given by a vertex set")
+  (source := "The min-cut bound for tensor networks: the entropy of the physical legs on A is at most the log of the least bond product over all cuts that separate the legs on A from the other legs.")
+  (grade := clauses "finite networks, upper bound")
   (axioms := [])
-  (not_verified := "Equality (the Ryu-Takayanagi formula), networks with infinitely many tensors, and any \
-    link to a curved spacetime.")
+  (not_verified := "Equality (the Ryu-Takayanagi formula), infinite networks, and any link to a curved spacetime.")
 
 headline_scope PhysProof.Pregeometry.mera_circuit_log_area_law
   (pillar := "gravity-holography")
-  (source := "Vidal (2007); Swingle (2012): in a binary MERA the entropy of an interval grows at most with \
-    the logarithm of its length.")
-  (grade := clauses "finite binary MERA, upper bound (4 log2 l + 5) log chi")
+  (source := "Swingle (2012), Vidal (2008, quant-ph/0610099): in a binary MERA with at least log2 l layers, the entropy of an interval of l sites is at most (4 log2 l + 5) log chi.")
+  (grade := clauses "finite binary MERA with at least log2 l layers")
   (axioms := [])
-  (not_verified := "A matching lower bound, the constant c/3 of critical systems, the continuum limit, and \
-    any link to a curved spacetime.")
+  (not_verified := "Circuits with fewer layers, a matching lower bound, the constant c/3 of critical systems, the continuum limit, and any link to a curved spacetime.")
 
 headline_scope PhysProof.yang_mills_existence_and_mass_gap
   (pillar := "qft-gauge-geometry")
@@ -967,8 +963,7 @@ headline_scope PhysProof.Quantum.Contextuality.StabilizerPolytope.gross_discrete
 
 headline_scope PhysProof.Quantum.Contextuality.FarkasMagicCert.farkas_magic_cic0_certificate
   (pillar := "quantum-info")
-  (source := "Howard and Campbell (2017): robustness of magic, checked by the kernel alone with integers: \
-    sqrt(2) for |H>, sqrt(3) for |T>, 11/5 for |CS>, and the older rational separations.")
+  (source := "Howard and Campbell (2017): robustness of magic, checked by the kernel with integers: sqrt(2) for |H>, sqrt(3) for Bloch vector (1,1,1)/sqrt(3) (their |F>), 11/5 for |CS>; older rational cuts.")
   (grade := clauses "axiom-free, integer data, weights a + b sqrt(d)")
   (axioms := [])
   (not_verified := "Mixtures with arbitrary real weights, the tie to density matrices, |CCZ> and the \
@@ -984,8 +979,7 @@ headline_scope PhysProof.Quantum.Contextuality.GrossHudsonOddPrime.gross_discret
 
 headline_scope PhysProof.Quantum.Contextuality.StabilizerPolytope.pwb_quasiprobability_sample_complexity
   (pillar := "quantum-info")
-  (source := "Pashayan, Wallman and Bartlett (2015): how many samples estimate a sum weighted by a \
-    quasiprobability, (2/eps^2) M^2 log(2/delta) with M the sum of the absolute values.")
+  (source := "Pashayan, Wallman and Bartlett (2015): (2/eps^2) M^2 log(2/delta) samples estimate sum q f to error eps with probability 1 - delta, for |f| <= 1 and M the sum of |q|.")
   (grade := clauses "the sampling step, finite phase space")
   (axioms := [])
   (not_verified := "The simulation of a whole circuit with its gates and measurements, and any lower \
@@ -993,9 +987,8 @@ headline_scope PhysProof.Quantum.Contextuality.StabilizerPolytope.pwb_quasiproba
 
 headline_scope PhysProof.InformationThermodynamics.FiniteTransport.two_mul_wasserstein1_sq_div_activity_le_entropyProduction
   (pillar := "compute-info-silicon")
-  (source := "Shiraishi, Funo and Saito (2018), over one time step: 2 TV^2 / A is at most the entropy production, for \
-    fluxes that carry p to q with total activity A.")
-  (grade := clauses "one finite flux matrix, no time or dynamics")
+  (source := "From Shiraishi, Funo and Saito (2018), eq. (19): 2 TV^2 / A is at most the entropy production of a flux matrix w that carries p to q with total activity A.")
+  (grade := clauses "one finite flux matrix, w_xy = 0 iff w_yx = 0, no dynamics")
   (axioms := [])
   (not_verified := "The speed limit in time for a master equation, and any statement about heat or temperature.")
 
@@ -1024,10 +1017,10 @@ headline_scope PhysProof.Foundations.BennettReversibility.runPermList_bennettSch
 
 headline_scope PhysProof.QuantumDarwinism.EnvironmentRecordDecoherence.norm_reduced_le_of_record_error
   (pillar := "quantum-info")
-  (source := "If a measurement on the environment tells pointer values i, j apart with error at most eps <= 1/2, \
-    then |rho_ij| <= sqrt(p_i p_j) * 2 sqrt(eps (1 - eps)). Related: Englert (1996).")
-  (grade := whole)
+  (source := "In finite dimension: if a measurement on the environment finds pointer values i and j with error at most eps <= 1/2 each, then |rho_ij| <= sqrt(p_i p_j) * 2 sqrt(eps (1 - eps)). See Englert (1996).")
+  (grade := clauses "finite system and environment")
   (axioms := [])
+  (not_verified := "Infinite dimension, and any model of how the environment makes the record.")
 
 headline_scope PhysProof.Pregeometry.unlabeled_bipartite_causet_card_mul_factorials_ge
   (pillar := "gravity-holography")
@@ -1311,11 +1304,10 @@ headline_scope PhysProof.Pregeometry.order_plus_number_eq_geometry
 
 headline_scope PhysProof.Pregeometry.bekenstein_constrains_causet_size
   (pillar := "gravity-holography")
-  (source := "Bekenstein's inequality (1981) as a hypothesis, with entropy log 2^(a b) for labeled two-layer orders: \
-    for fixed R, E, hbar, c some Nmax bounds a + b when |a - b| <= 1.")
+  (source := "Bekenstein's inequality (1981) as a hypothesis on log 2^(a b), the log-number of labeled two-layer orders: for fixed R, E, hbar, c some Nmax bounds a + b when |a - b| <= 1.")
   (grade := special_case "labeled two-layer orders, nearly equal layers")
   (axioms := [])
-  (not_verified := "The Bekenstein bound itself, this choice of entropy, a value of Nmax, other causal sets, and a spacetime region of radius R.")
+  (not_verified := "The Bekenstein bound, this entropy, that the 2^(a b) orders in the statement are two-layer, a value of Nmax, other causal sets, a region of radius R.")
 
 headline_scope PhysProof.MyrheimMeyerStrongLaw.ae_prefixFraction_tendsto
   (pillar := "gravity-holography")

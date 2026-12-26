@@ -5,7 +5,7 @@ import PhysProof.Physics.Quantum.PageWoottersTwoTimeInstrument
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! The Wheeler-DeWitt Equation — Finite-dimensional Page-Wootters mechanism: a stationary state of a clock and a system without interaction gives Schrödinger evolution conditioned on the clock; other statements are placeholders. -/
+/-! The Wheeler-DeWitt Equation — Finite-dimensional Page-Wootters mechanism: a state of a non-interacting clock and system with total energy zero gives Schrödinger evolution conditioned on the clock; other statements are placeholders. -/
 
 namespace PhysProof.WheelerDeWitt
 

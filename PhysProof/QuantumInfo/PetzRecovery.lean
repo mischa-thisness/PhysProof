@@ -14,7 +14,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 import PhysProof.Util.AssertPureKernel
 
-/-! Petz Recovery — A channel loses no relative entropy between two states exactly when the Petz map recovers the first; the loss bounds the rotated Petz maps. Finite dimension; states and images of full rank. -/
+/-! Petz Recovery — A channel loses no relative entropy between two states exactly when the Petz map recovers the first; the loss is at least -2 log of the best root fidelity of the rotated Petz maps. Finite, full rank. -/
 
 set_option linter.style.longLine false
 set_option linter.unusedFintypeInType false

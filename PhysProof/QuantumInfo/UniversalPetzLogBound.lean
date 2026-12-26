@@ -1,7 +1,7 @@
 import PhysProof.QuantumInfo.UniversalPetzRecovery
 import Mathlib.Analysis.Fourier.AddCircle
 
-/-! Recovery Bound with the Averaged Logarithm — The lost relative entropy bounds the average of -2 log F over the rotated Petz maps (Junge et al. 2018, Theorem 2.1). Finite dimension, full rank. -/
+/-! Recovery Bound with the Averaged Logarithm — The lost relative entropy bounds the average of -2 log F, F the root fidelity, over the rotated Petz maps (Junge et al. 2018, Theorem 2.1). Finite dimension, full rank. -/
 
 set_option linter.style.longLine false
 set_option linter.unusedFintypeInType false
@@ -148,7 +148,6 @@ private lemma exists_isStripRealPart_approx {θ : ℝ} (h0 : 0 < θ) (h1 : θ < 
     (hu : Continuous u) {C : ℝ} (hC : ∀ y, |u y| ≤ C) :
     ∃ v : ℕ → ℝ → ℝ, (∀ N, IsStripRealPart θ (v N)) ∧ (∀ N y, |v N y| ≤ C + 1) ∧
       ∀ y, Tendsto (fun N => v N y) atTop (𝓝 (u y)) := by
-  -- the bounded function `u`, made periodic by the substitution `y ↦ R sin (y / R)`
   have key : ∀ N : ℕ, ∃ v : ℝ → ℝ, IsStripRealPart θ v ∧
       ∀ y, |v y - u ((N + 1 : ℝ) * Real.sin (y / (N + 1)))| ≤ 1 / ((N : ℝ) + 1) := by
     intro N
@@ -282,7 +281,6 @@ private lemma strip_log_bound {θ : ℝ} (h0 : 0 < θ) (h1 : θ < 1)
   have hlog_bdd : ∀ y, |Real.log (g y)| ≤ -Real.log c := fun y => by
     rw [abs_of_nonpos (Real.log_nonpos (hg_pos y).le (hg_le1 y))]
     exact neg_le_neg (Real.log_le_log hc (hcg y))
-  -- normalise the edge `Re z = 0` to the bound `1`
   let f : ℂ → ℂ := fun z => Complex.exp ((Real.log A : ℂ) * (z - 1)) * h z
   have hfn : ∀ z, ‖f z‖ = Real.exp (Real.log A * (z.re - 1)) * ‖h z‖ := fun z => by
     simp only [f]
@@ -365,12 +363,10 @@ private lemma exists_uhlmannRootFidelity_lower {d : Type*} [Fintype d] [Decidabl
     have hS : 0 ≤ S := HermitianMat.zero_le_iff.mpr hS_psd
     have hSS : S.mat * S.mat = M.mat := CFC.sqrt_mul_sqrt_self M.mat hM_psd.nonneg
     have hF : S.trace = uhlmannRootFidelity ρ σ := rfl
-    -- `tr M = tr S² ≤ (tr S)²`
     have h1 : M.trace ≤ S.trace ^ 2 := by
       have h := HermitianMat.inner_mono hS (HermitianMat.le_trace_smul_one hS)
       rw [HermitianMat.inner_smul_right, HermitianMat.inner_one, HermitianMat.inner_eq_re_trace, hSS] at h
       rw [sq]; exact h
-    -- `1 = tr σ = tr (M P) ≤ tr P · tr M`
     have h2 : 1 ≤ P.trace * M.trace := by
       have h := HermitianMat.inner_mono hM (HermitianMat.le_trace_smul_one hP)
       rw [HermitianMat.inner_smul_right, HermitianMat.inner_one] at h
@@ -527,7 +523,6 @@ theorem integral_beta0_log_fidelity_le_log_universal (T : CPTPMap m n) {ρ σ : 
     integrable_beta0_mul (continuous_uhlmannRootFidelity_rotatedPetz T hσ hTσ) (C := 1) fun t => by
       rw [abs_of_pos (hF_pos t)]; exact uhlmannRootFidelity_le_one _ _
   have havg : ∫ t : ℝ, beta0 t * F t ≤ a := integral_beta0_uhlmannRootFidelity_le_universal T hσ hTσ
-  -- tangent line of the logarithm at `a`
   have htan : ∀ t, beta0 t * Real.log (F t) ≤ beta0 t * (Real.log a - 1) + a⁻¹ * (beta0 t * F t) := fun t => by
     have h := Real.log_le_sub_one_of_pos (div_pos (hF_pos t) ha)
     rw [Real.log_div (hF_pos t).ne' ha.ne', div_eq_inv_mul] at h

@@ -472,7 +472,28 @@ theorem finiteModularData_jConjugate (A : Matrix n n ℂ) :
 
 end Data
 
+theorem leftMulVN_two_ne_commutant :
+    (leftMulVN (Fin 2) : Set (HS (Fin 2) →L[ℂ] HS (Fin 2))) ≠ (leftMulVN (Fin 2)).commutant := by
+  intro h
+  have hmem : leftMulOp (Matrix.single (0 : Fin 2) 1 (1 : ℂ)) ∈
+      (leftMulVN (Fin 2) : Set (HS (Fin 2) →L[ℂ] HS (Fin 2))) := (mem_leftMulVN_iff _).mpr ⟨_, rfl⟩
+  rw [h] at hmem
+  obtain ⟨B, hB⟩ := (mem_leftMulVN_commutant_iff _).mp hmem
+  have h1 := congrArg (fun T : HS (Fin 2) →L[ℂ] HS (Fin 2) => T (ofMat (Matrix.single 1 1 1)) (0, 1)) hB
+  change (Matrix.single (0 : Fin 2) (1 : Fin 2) (1 : ℂ) * Matrix.single (1 : Fin 2) (1 : Fin 2) (1 : ℂ) :
+      Matrix (Fin 2) (Fin 2) ℂ) 0 1 = (Matrix.single (1 : Fin 2) (1 : Fin 2) (1 : ℂ) * B) 0 1 at h1
+  simp [Matrix.mul_apply, Matrix.single_apply] at h1
+
+def twoLevelModularData : StandardModularData (HS (Fin 2)) :=
+  finiteModularData (n := Fin 2) ![1 / 4, 3 / 4] (by intro i; fin_cases i <;> norm_num)
+    (by rw [Fin.sum_univ_two]; norm_num)
+
+theorem twoLevelModularData_ne_commutant :
+    (twoLevelModularData.M : Set (HS (Fin 2) →L[ℂ] HS (Fin 2))) ≠ twoLevelModularData.M.commutant :=
+  leftMulVN_two_ne_commutant
+
 assert_pure_kernel jConjugate_image_eq_commutant
+assert_pure_kernel twoLevelModularData_ne_commutant
 assert_pure_kernel modularConj_involutive
 assert_pure_kernel tomita_polar_factorization
 assert_pure_kernel kms_trace_identity
