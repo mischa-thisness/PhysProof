@@ -60,8 +60,6 @@ private def isReportableDefOrOpaque (env : Environment) (n : Name) : Bool :=
   PhysProof.ProjectScope.isPhysProofModuleDecl env n
     && !PhysProof.ProjectScope.isCompilerInternalAux env n
 
--- Whether `n` reaches `sorry`. `clean` holds constants that don't, from earlier calls. After a hit, the constants that
--- this call has visited are taken out again, because one of them reaches the `sorry`.
 private def reachesSorry (env : Environment) (clean : Std.HashSet Name) (n : Name) :
     Bool × Std.HashSet Name := Id.run do
   let mut seen := clean

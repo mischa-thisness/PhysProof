@@ -1058,7 +1058,6 @@ private partial def hasCandidateUnderscoreOrAnon (e : Expr) : Bool :=
   | .letE _ _ _ body _ => hasCandidateUnderscoreOrAnon body
   | _ => false
 
--- The lists are in `Axioms/LiveAxiomInventory.lean`: an edit to this file rebuilds nearly 800 modules.
 public def checkNolintAndUnderscoreHypsConfined (pinnedNolintDecls : Array (String × Array String))
     (pinnedUnusedAnonPropHypDecls pinnedUnderscorePropHypDecls : Array String) : MetaM Unit := do
   let env ← getEnv

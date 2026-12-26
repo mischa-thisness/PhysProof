@@ -305,7 +305,6 @@ structure PremiseReport where
   zeroPinnedPolyConsts : Array Name := #[]
   deriving BEq, Inhabited, Repr
 
--- The project types and the bumped-universe binders among the premises of `decl`.
 def premiseHeadsAndBumped (decl : Name) : MetaM (Array Name × Array Name) := do
   let env ← getEnv
   let info ← getConstInfo decl
