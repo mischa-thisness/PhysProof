@@ -11,7 +11,7 @@ public meta import PhysProof.Util.AssertPureKernel
 public meta import PhysProof.Util.AssertNativeCount
 public meta import PhysProof.Util.ProjectScope
 
-/-! Live Axiom Inventory — Partition of 43 live project, 0 vendored, and 0 native axioms. -/
+/-! Live Axiom Inventory — Partition of 41 live project, 0 vendored, and 0 native axioms. -/
 
 public section
 
@@ -100,7 +100,7 @@ theorem disjoint_activeMathlibDebt_frontierResearch :
     List.Disjoint activeMathlibDebtItems frontierResearchAxiomNames := by
   rw [List.Disjoint]; decide
 
-theorem allLiveAxiomCount_eq : allLiveAxiomCount = 43 := by
+theorem allLiveAxiomCount_eq : allLiveAxiomCount = 41 := by
   decide
 
 theorem allLiveAxiomItems_nodup : allLiveAxiomItems.Nodup := by
@@ -111,8 +111,8 @@ theorem degenerateStatementItems_subset_allLive :
   decide
 
 theorem degenerateStatementItems_stratum_counts :
-    degenerateStatementItems.length = 6 ∧
-    (degenerateStatementItems.filter (· ∈ activeMathlibDebtItems)).length = 3 ∧
+    degenerateStatementItems.length = 5 ∧
+    (degenerateStatementItems.filter (· ∈ activeMathlibDebtItems)).length = 2 ∧
     (degenerateStatementItems.filter (· ∈ activeFrontierResearchItems)).length = 0 ∧
     (degenerateStatementItems.filter (· ∈ unlistedLiveAxiomItems)).length = 3 := by
   decide
@@ -262,7 +262,6 @@ public def pinnedUnderscorePropHypDecls : Array String := #[
   "PhysProof.WilsonStrongCouplingDecayGeneral.small_coupling_half_of_le_threshold",
   "PhysProof.WilsonStrongCouplingDecayGeneral.small_coupling_of_lt_threshold",
   "PhysProof.antiSelfDual_is_yangMills",
-  "PhysProof.bargmann_hall_wightman_extension_axiom",
   "PhysProof.bianchi_identity",
   "PhysProof.bisectNth_converges_to_ith_of_sturm_enum",
   "PhysProof.born_rule_preserved",
@@ -296,7 +295,6 @@ public def pinnedUnderscorePropHypDecls : Array String := #[
   "PhysProof.highest_weight_classification",
   "PhysProof.hille_yosida_reverse",
   "PhysProof.hydrogen_hamiltonian_selfadjoint_unconditional",
-  "PhysProof.jost_point_total_reflection_axiom",
   "PhysProof.kernel_eval_ae_zero",
   "PhysProof.lattice_massGap_pos",
   "PhysProof.logSobolev_implies_spectral_gap",

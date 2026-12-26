@@ -1087,6 +1087,12 @@ import PhysProof.Physics.QFT.HKClustering.WightmanRealization
 import PhysProof.Physics.QFT.HKClustering.ZeroMomentumGeometry
 import PhysProof.Physics.QFT.HKClustering.ZeroMomentumTheory
 import PhysProof.Physics.QFT.HKClustering.ZeroMomentumVacuum
+import PhysProof.Physics.QFT.PCT.ComplexBoost
+import PhysProof.Physics.QFT.PCT.Examples
+import PhysProof.Physics.QFT.PCT.FieldCorrelations
+import PhysProof.Physics.QFT.PCT.JostReflection
+import PhysProof.Physics.QFT.PCT.ReflectionOperator
+import PhysProof.Physics.QFT.PCT.Theorem
 import PhysProof.Physics.QFT.Reconstruction.BoostCovariance
 import PhysProof.Physics.QFT.Reconstruction.BorchersSpace
 import PhysProof.Physics.QFT.Reconstruction.ContinuationData
