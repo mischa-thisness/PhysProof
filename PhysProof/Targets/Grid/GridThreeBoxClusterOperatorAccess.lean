@@ -202,12 +202,8 @@ private abbrev b (i : Fin 4) := productGround (c i)
 private abbrev r : ℂ := (Real.sqrt (1 / 2 : ℝ) : ℂ)
 
 private theorem cluster_superposition :
-    threeBoxClusterState = (1 / 2 : ℂ) • (b 0 + b 1 + b 2 - b 3) := by
-  ext x
-  change (∑ i : Fin 4, (if x = c i then (1 : ℂ) else 0) *
-    (if i = 3 then -(1 / 2) else 1 / 2)) = _
-  simp [Fin.sum_univ_four, b, productGround, PiLp.single_apply]
-  split_ifs <;> ring
+    threeBoxClusterState = (1 / 2 : ℂ) • (b 0 + b 1 + b 2 - b 3) :=
+  threeBoxClusterState_eq_superposition
 
 private theorem plus_superposition : p = r • (b 0 + b 1) := by
   rw [p, threeBoxClusterCoherentPlus, cluster_superposition, threeBoxClusterPartner]

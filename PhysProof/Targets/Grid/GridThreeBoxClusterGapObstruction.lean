@@ -20,13 +20,21 @@ private theorem basis_inner (i j : Fin 4) :
     simp [b, productGround]
   · simp [b, productGround, EuclideanSpace.inner_single_left, configuration_injective.eq_iff, hij]
 
-private theorem cluster_superposition :
-    threeBoxClusterState = (1 / 2 : ℂ) • (b 0 + b 1 + b 2 - b 3) := by
+theorem threeBoxClusterState_eq_superposition :
+    threeBoxClusterState = (1 / 2 : ℂ) •
+      (productGround (threeBoxClusterConfiguration 0) +
+        productGround (threeBoxClusterConfiguration 1) +
+        productGround (threeBoxClusterConfiguration 2) -
+        productGround (threeBoxClusterConfiguration 3)) := by
   ext x
-  change (∑ i : Fin 4, (if x = c i then (1 : ℂ) else 0) *
+  change (∑ i : Fin 4, (if x = threeBoxClusterConfiguration i then (1 : ℂ) else 0) *
     (if i = 3 then -(1 / 2) else 1 / 2)) = _
-  simp [Fin.sum_univ_four, b, productGround, PiLp.single_apply]
+  simp [Fin.sum_univ_four, productGround, PiLp.single_apply]
   split_ifs <;> ring
+
+private theorem cluster_superposition :
+    threeBoxClusterState = (1 / 2 : ℂ) • (b 0 + b 1 + b 2 - b 3) :=
+  threeBoxClusterState_eq_superposition
 
 def threeBoxClusterPartner : State 3 2 :=
   (1 / 2 : ℂ) • (b 0 + b 1 - b 2 + b 3)

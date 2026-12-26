@@ -245,50 +245,55 @@ private theorem coveringFamily_partial_union (n : ℕ) :
       · have : t < (↑a : ℝ) + 1 := Int.lt_floor_add_one t
         linarith
 
-private theorem coveringFamily_partial_sum (E : BorelPVM H) (n : ℕ) (x : H) :
-    Finset.sum (Finset.range (2 * n))
-      (fun k => (E.proj (coveringFamily k)
-        (coveringFamily_measurable k)).toClm x) =
-    (E.proj (Ico (-(n : ℝ)) n) measurableSet_Ico).toClm x := by
+private theorem proj_eq_sum_range_of_biUnion (E : BorelPVM H) (N : ℕ) {f : ℕ → Set ℝ}
+    (hf : ∀ i, MeasurableSet (f i)) (hf_disj : Pairwise (Disjoint on f))
+    {W : Set ℝ} (hW : MeasurableSet W) (hU : ⋃ k ∈ Finset.range N, f k = W) (x : H) :
+    (E.proj W hW).toClm x =
+      Finset.sum (Finset.range N) (fun k => (E.proj (f k) (hf k)).toClm x) := by
   classical
-  set g : ℕ → Set ℝ := fun k => if k < 2 * n then coveringFamily k else ∅
-    with hg_def
+  set g : ℕ → Set ℝ := fun k => if k < N then f k else ∅ with hg_def
   have hgm : ∀ i, MeasurableSet (g i) := by
     intro i
     simp only [hg_def]
     split_ifs
-    · exact coveringFamily_measurable i
+    · exact hf i
     · exact MeasurableSet.empty
   have hg_disj : Pairwise (Disjoint on g) := by
     intro i j hij
     simp only [Function.onFun, hg_def]
     split_ifs with hi hj hj
-    · exact coveringFamily_disjoint hij
+    · exact hf_disj hij
     · exact disjoint_empty _
     · exact Set.empty_disjoint _
     · exact disjoint_empty _
-  have hg_tail : ∀ k, 2 * n ≤ k → g k = ∅ := by
+  have hg_tail : ∀ k, N ≤ k → g k = ∅ := by
     intro k hk; simp [hg_def, not_lt.mpr hk]
-  have hg_union : ⋃ k, g k = Ico (-(n : ℝ)) n := by
-    rw [show ⋃ k, g k = ⋃ k ∈ Finset.range (2 * n), coveringFamily k from by
-      ext t
-      simp only [Set.mem_iUnion, hg_def, Finset.mem_range]
-      constructor
-      · rintro ⟨k, hk_mem⟩
-        split_ifs at hk_mem with hk
-        · exact ⟨k, hk, hk_mem⟩
-        · simp at hk_mem
-      · rintro ⟨k, hk, hk_mem⟩; exact ⟨k, by simp [hk, hk_mem]⟩]
-    exact coveringFamily_partial_union n
-  have hfin := E.proj_finite_sum (2 * n) g hgm hg_disj hg_tail x
-  rw [E.proj_congr hg_union (MeasurableSet.iUnion hgm) measurableSet_Ico]
-    at hfin
+  have hg_union : ⋃ k, g k = W := by
+    rw [← hU]
+    ext t
+    simp only [Set.mem_iUnion, hg_def, Finset.mem_range]
+    constructor
+    · rintro ⟨k, hk_mem⟩
+      split_ifs at hk_mem with hk
+      · exact ⟨k, hk, hk_mem⟩
+      · simp at hk_mem
+    · rintro ⟨k, hk, hk_mem⟩; exact ⟨k, by rw [if_pos hk]; exact hk_mem⟩
+  have hfin := E.proj_finite_sum N g hgm hg_disj hg_tail x
+  rw [E.proj_congr hg_union (MeasurableSet.iUnion hgm) hW] at hfin
   rw [← hfin]
   apply Finset.sum_congr rfl
   intro k hk
   rw [Finset.mem_range] at hk
-  rw [E.proj_congr (show coveringFamily k = g k by simp [hg_def, hk])
-    (coveringFamily_measurable k) (hgm k)]
+  rw [E.proj_congr (show g k = f k by simp only [hg_def]; rw [if_pos hk]) (hgm k) (hf k)]
+
+private theorem coveringFamily_partial_sum (E : BorelPVM H) (n : ℕ) (x : H) :
+    Finset.sum (Finset.range (2 * n))
+      (fun k => (E.proj (coveringFamily k)
+        (coveringFamily_measurable k)).toClm x) =
+    (E.proj (Ico (-(n : ℝ)) n) measurableSet_Ico).toClm x :=
+  (proj_eq_sum_range_of_biUnion E (2 * n) coveringFamily_measurable
+    (fun _ _ hij => coveringFamily_disjoint hij) measurableSet_Ico
+    (coveringFamily_partial_union n) x).symm
 
 theorem sum_norm_sq_proj_le_of_disjoint (E : BorelPVM H) {ι : Type*}
     (S : Finset ι) (g : ι → Set ℝ) (hg : ∀ i, MeasurableSet (g i))
@@ -529,56 +534,15 @@ private theorem proj_dyadic_coarse_apply (E : BorelPVM H) {n m : ℕ}
       (E.proj (Ico (((a * (2 : ℤ)^(m-n) + (i : ℤ) : ℤ) : ℝ) / (2 : ℝ)^m)
           ((((a * (2 : ℤ)^(m-n) + (i : ℤ) : ℤ) : ℝ) + 1) / (2 : ℝ)^m))
         measurableSet_Ico).toClm z) := by
-  classical
-  set M := 2^(m-n) with hM_def
-  set g : ℕ → Set ℝ := fun i =>
-    if i < M
-    then Ico (((a * (2 : ℤ)^(m-n) + (i : ℤ) : ℤ) : ℝ) / (2 : ℝ)^m)
-      ((((a * (2 : ℤ)^(m-n) + (i : ℤ) : ℤ) : ℝ) + 1) / (2 : ℝ)^m)
-    else ∅ with hg_def
-  have hgm : ∀ i, MeasurableSet (g i) := by
-    intro i
-    simp only [hg_def]
-    split_ifs
-    · exact measurableSet_Ico
-    · exact MeasurableSet.empty
-  have hg_disj : Pairwise (Disjoint on g) := by
-    intro i j hij
-    simp only [Function.onFun, hg_def]
-    split_ifs with hi hj hj
-    · apply ProjectionValuedMeasure.ico_dyadic_disjoint m
-      intro hcon
-      exact hij (by exact_mod_cast add_left_cancel hcon)
-    · exact disjoint_empty _
-    · exact Set.empty_disjoint _
-    · exact disjoint_empty _
-  have hg_tail : ∀ k, M ≤ k → g k = ∅ := by
-    intro k hk; simp [hg_def, not_lt.mpr hk]
-  have hfin := E.proj_finite_sum M g hgm hg_disj hg_tail z
-  have hg_union : ⋃ k, g k =
-      Ico ((a : ℝ) / (2 : ℝ)^n) (((a : ℝ) + 1) / (2 : ℝ)^n) := by
-    rw [show ⋃ k, g k = ⋃ i ∈ Finset.range M,
-        Ico (((a * (2 : ℤ)^(m-n) + (i : ℤ) : ℤ) : ℝ) / (2 : ℝ)^m)
-          ((((a * (2 : ℤ)^(m-n) + (i : ℤ) : ℤ) : ℝ) + 1) / (2 : ℝ)^m) from by
-      ext t
-      simp only [Set.mem_iUnion, hg_def, Finset.mem_range]
-      constructor
-      · rintro ⟨k, hk_mem⟩
-        split_ifs at hk_mem with hk
-        · exact ⟨k, hk, hk_mem⟩
-        · simp at hk_mem
-      · rintro ⟨k, hk, hk_mem⟩; exact ⟨k, by rw [if_pos hk]; exact hk_mem⟩]
-    exact (dyadic_coarse_eq_biUnion_fine hnm a).symm
-  rw [E.proj_congr hg_union (MeasurableSet.iUnion hgm) measurableSet_Ico]
-    at hfin
-  rw [← hfin]
-  apply Finset.sum_congr rfl
-  intro i hi
-  rw [Finset.mem_range] at hi
-  rw [E.proj_congr (show g i =
-      Ico (((a * (2 : ℤ)^(m-n) + (i : ℤ) : ℤ) : ℝ) / (2 : ℝ)^m)
-        ((((a * (2 : ℤ)^(m-n) + (i : ℤ) : ℤ) : ℝ) + 1) / (2 : ℝ)^m) from by
-    simp only [hg_def]; rw [if_pos hi]) (hgm i) measurableSet_Ico]
+  refine proj_eq_sum_range_of_biUnion E (2^(m-n))
+    (f := fun i : ℕ => Ico (((a * (2 : ℤ)^(m-n) + (i : ℤ) : ℤ) : ℝ) / (2 : ℝ)^m)
+      ((((a * (2 : ℤ)^(m-n) + (i : ℤ) : ℤ) : ℝ) + 1) / (2 : ℝ)^m))
+    (fun _ => measurableSet_Ico) ?_ measurableSet_Ico (dyadic_coarse_eq_biUnion_fine hnm a).symm _
+  intro i j hij
+  simp only [Function.onFun]
+  apply ProjectionValuedMeasure.ico_dyadic_disjoint m
+  intro hcon
+  exact hij (by exact_mod_cast add_left_cancel hcon)
 
 theorem stepApprox_apply_dyadic (E : BorelPVM H) (f : ℝ → ℂ) (n : ℕ)
     (x : H) :
@@ -1120,55 +1084,15 @@ theorem proj_window_apply_eq_sum (E : BorelPVM H) (n : ℕ) (v : H) :
         (E.proj (Ico (((-(n : ℤ) * (2 : ℤ)^n + (k : ℤ) : ℤ) : ℝ) / (2 : ℝ)^n)
             ((((-(n : ℤ) * (2 : ℤ)^n + (k : ℤ) : ℤ) : ℝ) + 1) / (2 : ℝ)^n))
           measurableSet_Ico).toClm v) := by
-  classical
-  set K := 2 * n * 2^n with hK_def
-  set g : ℕ → Set ℝ := fun k =>
-    if k < K
-    then Ico (((-(n : ℤ) * (2 : ℤ)^n + (k : ℤ) : ℤ) : ℝ) / (2 : ℝ)^n)
-      ((((-(n : ℤ) * (2 : ℤ)^n + (k : ℤ) : ℤ) : ℝ) + 1) / (2 : ℝ)^n)
-    else ∅ with hg_def
-  have hgm : ∀ i, MeasurableSet (g i) := by
-    intro i
-    simp only [hg_def]
-    split_ifs
-    · exact measurableSet_Ico
-    · exact MeasurableSet.empty
-  have hg_disj : Pairwise (Disjoint on g) := by
-    intro i j hij
-    simp only [Function.onFun, hg_def]
-    split_ifs with hi hj hj
-    · apply ProjectionValuedMeasure.ico_dyadic_disjoint n
-      intro hcon
-      exact hij (by exact_mod_cast add_left_cancel hcon)
-    · exact disjoint_empty _
-    · exact Set.empty_disjoint _
-    · exact disjoint_empty _
-  have hg_tail : ∀ k, K ≤ k → g k = ∅ := by
-    intro k hk; simp [hg_def, not_lt.mpr hk]
-  have hfin := E.proj_finite_sum K g hgm hg_disj hg_tail v
-  have hg_union : ⋃ k, g k = Ico (-(n : ℝ)) n := by
-    rw [show ⋃ k, g k = ⋃ k ∈ Finset.range K,
-        Ico (((-(n : ℤ) * (2 : ℤ)^n + (k : ℤ) : ℤ) : ℝ) / (2 : ℝ)^n)
-          ((((-(n : ℤ) * (2 : ℤ)^n + (k : ℤ) : ℤ) : ℝ) + 1) / (2 : ℝ)^n) from by
-      ext t
-      simp only [Set.mem_iUnion, hg_def, Finset.mem_range]
-      constructor
-      · rintro ⟨k, hk_mem⟩
-        split_ifs at hk_mem with hk
-        · exact ⟨k, hk, hk_mem⟩
-        · simp at hk_mem
-      · rintro ⟨k, hk, hk_mem⟩; exact ⟨k, by rw [if_pos hk]; exact hk_mem⟩]
-    exact dyadic_biUnion_eq_Ico n
-  rw [E.proj_congr hg_union (MeasurableSet.iUnion hgm) measurableSet_Ico]
-    at hfin
-  rw [← hfin]
-  apply Finset.sum_congr rfl
-  intro k hk
-  rw [Finset.mem_range] at hk
-  rw [E.proj_congr (show g k =
-      Ico (((-(n : ℤ) * (2 : ℤ)^n + (k : ℤ) : ℤ) : ℝ) / (2 : ℝ)^n)
-        ((((-(n : ℤ) * (2 : ℤ)^n + (k : ℤ) : ℤ) : ℝ) + 1) / (2 : ℝ)^n) from by
-    simp only [hg_def]; rw [if_pos hk]) (hgm k) measurableSet_Ico]
+  refine proj_eq_sum_range_of_biUnion E (2 * n * 2^n)
+    (f := fun i : ℕ => Ico (((-(n : ℤ) * (2 : ℤ)^n + (i : ℤ) : ℤ) : ℝ) / (2 : ℝ)^n)
+      ((((-(n : ℤ) * (2 : ℤ)^n + (i : ℤ) : ℤ) : ℝ) + 1) / (2 : ℝ)^n))
+    (fun _ => measurableSet_Ico) ?_ measurableSet_Ico (dyadic_biUnion_eq_Ico n) _
+  intro i j hij
+  simp only [Function.onFun]
+  apply ProjectionValuedMeasure.ico_dyadic_disjoint n
+  intro hcon
+  exact hij (by exact_mod_cast add_left_cancel hcon)
 
 theorem stepApprox_one_apply (E : BorelPVM H) (n : ℕ) (v : H) :
     (stepApprox E (fun _ => (1 : ℂ)) n) v =

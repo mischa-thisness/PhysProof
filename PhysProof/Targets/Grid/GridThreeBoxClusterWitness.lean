@@ -28,12 +28,8 @@ private abbrev E := Matrix.single (r 2) (r 0) (1 : ℂ)
 private theorem restriction_injective : Function.Injective r := by decide
 
 private theorem cluster_superposition :
-    threeBoxClusterState = (1 / 2 : ℂ) • (b 0 + b 1 + b 2 - b 3) := by
-  ext x
-  change (∑ i : Fin 4, (if x = c i then (1 : ℂ) else 0) *
-    (if i = 3 then -(1 / 2) else 1 / 2)) = _
-  simp [Fin.sum_univ_four, b, productGround, PiLp.single_apply]
-  split_ifs <;> ring
+    threeBoxClusterState = (1 / 2 : ℂ) • (b 0 + b 1 + b 2 - b 3) :=
+  threeBoxClusterState_eq_superposition
 
 private theorem basis_energy (T : Operator 3 2) (i j : Fin 4) :
     inner ℂ (b i) (asMap T (b j)) = T (c i) (c j) := by

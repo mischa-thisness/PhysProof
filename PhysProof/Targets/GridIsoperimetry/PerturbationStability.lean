@@ -61,9 +61,7 @@ theorem abs_conditionalEntropy_region_sub_edge_circuit_le_boundary
       conditionalEntropy
         (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) A' B| ≤
       (2 * D * Real.log q) * boundary (symmDiff A A' \ B) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  exact (abs_conditionalEntropy_region_sub_le _ hΩ A A' B).trans
+  exact (abs_conditionalEntropy_region_sub_le _ (edgeCircuit_norm gs c) A A' B).trans
     (entropy_edge_circuit_le_boundary gs (symmDiff A A' \ B) c D hD)
 
 theorem abs_conditionalEntropy_region_sub_edge_circuit_le_min_depth_properBox
@@ -80,14 +78,10 @@ theorem abs_conditionalEntropy_region_sub_edge_circuit_le_min_depth_properBox
         (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) A' B| ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         boundary (symmDiff A A' \ B) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact abs_conditionalEntropy_region_sub_edge_circuit_le_boundary gs A A' B c D hD
-  · rw [min_eq_right hSR_le]
-    exact abs_conditionalEntropy_region_sub_le_min_colRow_log_bdry_of_properBox
-      _ hΩ A A' B S R hproperS hproperR hS hR
+  exact le_min_mul_mul
+    (abs_conditionalEntropy_region_sub_edge_circuit_le_boundary gs A A' B c D hD)
+    (abs_conditionalEntropy_region_sub_le_min_colRow_log_bdry_of_properBox
+      _ (edgeCircuit_norm gs c) A A' B S R hproperS hproperR hS hR)
 
 theorem abs_mutualInformation_region_sub_le
     {q : ℕ} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -155,11 +149,9 @@ theorem abs_mutualInformation_region_sub_edge_circuit_le_add_boundary
         (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) A' B| ≤
       (2 * D * Real.log q) *
         (boundary (symmDiff A A') + boundary (symmDiff A A' \ B)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
   have h1 := entropy_edge_circuit_le_boundary gs (symmDiff A A') c D hD
   have h2 := entropy_edge_circuit_le_boundary gs (symmDiff A A' \ B) c D hD
-  linarith [abs_mutualInformation_region_sub_le _ hΩ A A' B]
+  linarith [abs_mutualInformation_region_sub_le _ (edgeCircuit_norm gs c) A A' B]
 
 theorem abs_mutualInformation_region_sub_edge_circuit_le_add_min_depth_properBox
     {q : ℕ} (gs : List (EdgeGate L q))
@@ -175,14 +167,10 @@ theorem abs_mutualInformation_region_sub_edge_circuit_le_add_min_depth_properBox
         (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) A' B| ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (boundary (symmDiff A A') + boundary (symmDiff A A' \ B)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact abs_mutualInformation_region_sub_edge_circuit_le_add_boundary gs A A' B c D hD
-  · rw [min_eq_right hSR_le]
-    exact abs_mutualInformation_region_sub_le_add_min_colRow_log_bdry_of_properBox
-      _ hΩ A A' B S R hproperS hproperR hS hR
+  exact le_min_mul_mul
+    (abs_mutualInformation_region_sub_edge_circuit_le_add_boundary gs A A' B c D hD)
+    (abs_mutualInformation_region_sub_le_add_min_colRow_log_bdry_of_properBox
+      _ (edgeCircuit_norm gs c) A A' B S R hproperS hproperR hS hR)
 
 theorem abs_conditionalMutualInformation_region_sub_le
     {q : ℕ} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -266,11 +254,9 @@ theorem abs_conditionalMutualInformation_region_sub_edge_circuit_le_add_boundary
         (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) A' B C| ≤
       (2 * D * Real.log q) *
         (boundary (symmDiff A A' \ C) + boundary (symmDiff A A' \ (B ∪ C))) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
   have h1 := entropy_edge_circuit_le_boundary gs (symmDiff A A' \ C) c D hD
   have h2 := entropy_edge_circuit_le_boundary gs (symmDiff A A' \ (B ∪ C)) c D hD
-  linarith [abs_conditionalMutualInformation_region_sub_le _ hΩ A A' B C]
+  linarith [abs_conditionalMutualInformation_region_sub_le _ (edgeCircuit_norm gs c) A A' B C]
 
 theorem abs_conditionalMutualInformation_region_sub_edge_circuit_le_add_min_depth_properBox
     {q : ℕ} (gs : List (EdgeGate L q))
@@ -286,15 +272,11 @@ theorem abs_conditionalMutualInformation_region_sub_edge_circuit_le_add_min_dept
         (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) A' B C| ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (boundary (symmDiff A A' \ C) + boundary (symmDiff A A' \ (B ∪ C))) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact abs_conditionalMutualInformation_region_sub_edge_circuit_le_add_boundary
-      gs A A' B C c D hD
-  · rw [min_eq_right hSR_le]
-    exact abs_conditionalMutualInformation_region_sub_le_add_min_colRow_log_bdry_of_properBox
-      _ hΩ A A' B C S R hproperS hproperR hS hR
+  exact le_min_mul_mul
+    (abs_conditionalMutualInformation_region_sub_edge_circuit_le_add_boundary
+      gs A A' B C c D hD)
+    (abs_conditionalMutualInformation_region_sub_le_add_min_colRow_log_bdry_of_properBox
+      _ (edgeCircuit_norm gs c) A A' B C S R hproperS hproperR hS hR)
 
 theorem abs_tripartiteInformation_region_sub_le
     {q : ℕ} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -387,14 +369,10 @@ theorem abs_tripartiteInformation_region_sub_edge_circuit_le_add_min_depth_prope
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (boundary (symmDiff A A') + boundary (symmDiff A A' \ B) +
           boundary (symmDiff A A' \ C) + boundary (symmDiff A A' \ (B ∪ C))) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact abs_tripartiteInformation_region_sub_edge_circuit_le_add_boundary gs A A' B C c D hD
-  · rw [min_eq_right hSR_le]
-    exact abs_tripartiteInformation_region_sub_le_add_min_colRow_log_bdry_of_properBox
-      _ hΩ A A' B C S R hproperS hproperR hS hR
+  exact le_min_mul_mul
+    (abs_tripartiteInformation_region_sub_edge_circuit_le_add_boundary gs A A' B C c D hD)
+    (abs_tripartiteInformation_region_sub_le_add_min_colRow_log_bdry_of_properBox
+      _ (edgeCircuit_norm gs c) A A' B C S R hproperS hproperR hS hR)
 
 theorem abs_mutualInformation_region_sub_le_two_min_colRow_log_bdry_of_properBox
     {q : ℕ} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -502,11 +480,9 @@ theorem abs_conditionalEntropy_conditioner_sub_edge_circuit_le_add_boundary
         (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) A B'| ≤
       (2 * D * Real.log q) *
         (boundary (symmDiff B B' \ A) + boundary (symmDiff B B')) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
   have h1 := entropy_edge_circuit_le_boundary gs (symmDiff B B' \ A) c D hD
   have h2 := entropy_edge_circuit_le_boundary gs (symmDiff B B') c D hD
-  linarith [abs_conditionalEntropy_conditioner_sub_le _ hΩ A B B']
+  linarith [abs_conditionalEntropy_conditioner_sub_le _ (edgeCircuit_norm gs c) A B B']
 
 theorem abs_conditionalEntropy_conditioner_sub_edge_circuit_le_add_min_depth_properBox
     {q : ℕ} (gs : List (EdgeGate L q))
@@ -522,14 +498,10 @@ theorem abs_conditionalEntropy_conditioner_sub_edge_circuit_le_add_min_depth_pro
         (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) A B'| ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (boundary (symmDiff B B' \ A) + boundary (symmDiff B B')) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact abs_conditionalEntropy_conditioner_sub_edge_circuit_le_add_boundary gs A B B' c D hD
-  · rw [min_eq_right hSR_le]
-    exact abs_conditionalEntropy_conditioner_sub_le_add_min_colRow_log_bdry_of_properBox
-      _ hΩ A B B' S R hproperS hproperR hS hR
+  exact le_min_mul_mul
+    (abs_conditionalEntropy_conditioner_sub_edge_circuit_le_add_boundary gs A B B' c D hD)
+    (abs_conditionalEntropy_conditioner_sub_le_add_min_colRow_log_bdry_of_properBox
+      _ (edgeCircuit_norm gs c) A B B' S R hproperS hproperR hS hR)
 
 theorem abs_conditionalEntropy_conditioner_sub_le_two_min_colRow_log_bdry_of_properBox
     {q : ℕ} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -662,6 +634,16 @@ theorem abs_conditionalEntropy_both_sub_le_card
   have hB := abs_conditionalEntropy_conditioner_sub_le_card Ω hΩ A' B B'
   linarith
 
+theorem abs_conditionalEntropy_both_sub_le_of_card_le
+    {q : ℕ} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
+    (A A' B B' : Finset (Vertex L)) (CA CB : ℝ)
+    (hA : ((symmDiff A A').card : ℝ) ≤ CA)
+    (hB : ((symmDiff B B').card : ℝ) ≤ CB) :
+    |conditionalEntropy Ω A B - conditionalEntropy Ω A' B'| ≤
+      (CA + 2 * CB) * Real.log q := by
+  refine (abs_conditionalEntropy_both_sub_le_card Ω hΩ A A' B B').trans ?_
+  exact mul_le_mul_of_nonneg_right (by linarith) (Real.log_natCast_nonneg q)
+
 theorem abs_conditionalEntropy_both_sub_le_add_min_colRow_log_bdry_of_properBox₂
     {q : ℕ} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (A A' B B' : Finset (Vertex L))
@@ -712,6 +694,19 @@ theorem abs_mutualInformation_both_sub_le_card
     (mutualInformation Ω A' B) (mutualInformation Ω A' B')
   have hA := abs_mutualInformation_region_sub_le_card Ω hΩ A A' B
   have hB := abs_mutualInformation_region_sub_right_le_card Ω hΩ A' B B'
+  linarith
+
+theorem abs_mutualInformation_both_sub_le_of_card_le
+    {q : ℕ} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
+    (A A' B B' : Finset (Vertex L)) (CA CB : ℝ)
+    (hA : ((symmDiff A A').card : ℝ) ≤ CA)
+    (hB : ((symmDiff B B').card : ℝ) ≤ CB) :
+    |mutualInformation Ω A B - mutualInformation Ω A' B'| ≤
+      2 * (CA + CB) * Real.log q := by
+  refine (abs_mutualInformation_both_sub_le_card Ω hΩ A A' B B').trans ?_
+  have hm := mul_le_mul_of_nonneg_right (by linarith :
+    ((symmDiff A A').card : ℝ) + (symmDiff B B').card ≤ CA + CB)
+    (Real.log_natCast_nonneg q)
   linarith
 
 theorem abs_mutualInformation_both_sub_le_add_two_min_colRow_log_bdry_of_properBox₂
@@ -811,6 +806,20 @@ theorem abs_conditionalMutualInformation_three_sub_le_card
     mul_le_mul_of_nonneg_right (by linarith) hlog
   linarith
 
+theorem abs_conditionalMutualInformation_three_sub_le_of_card_le
+    {q : ℕ} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
+    (A A' B B' C C' : Finset (Vertex L)) (CA CB CC : ℝ)
+    (hA : ((symmDiff A A').card : ℝ) ≤ CA)
+    (hB : ((symmDiff B B').card : ℝ) ≤ CB)
+    (hC : ((symmDiff C C').card : ℝ) ≤ CC) :
+    |conditionalMutualInformation Ω A B C - conditionalMutualInformation Ω A' B' C'| ≤
+      2 * (CA + CB + CC) * Real.log q := by
+  refine (abs_conditionalMutualInformation_three_sub_le_card Ω hΩ A A' B B' C C').trans ?_
+  have hm := mul_le_mul_of_nonneg_right (by linarith :
+    ((symmDiff A A').card : ℝ) + (symmDiff B B').card + (symmDiff C C').card ≤ CA + CB + CC)
+    (Real.log_natCast_nonneg q)
+  linarith
+
 theorem abs_conditionalMutualInformation_three_sub_le_add_two_min_colRow_log_bdry_of_properBox₃
     {q : ℕ} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (A A' B B' C C' : Finset (Vertex L))
@@ -879,6 +888,20 @@ theorem abs_tripartiteInformation_three_sub_le_card
     rw [tripartiteInformation_comm_left Ω A' B C, tripartiteInformation_comm_left Ω A' B' C]
     exact abs_tripartiteInformation_region_sub_le_two_card Ω hΩ B B' A' C
   have hC := abs_tripartiteInformation_third_sub_le_card Ω hΩ A' B' C C'
+  linarith
+
+theorem abs_tripartiteInformation_three_sub_le_of_card_le
+    {q : ℕ} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
+    (A A' B B' C C' : Finset (Vertex L)) (CA CB CC : ℝ)
+    (hA : ((symmDiff A A').card : ℝ) ≤ CA)
+    (hB : ((symmDiff B B').card : ℝ) ≤ CB)
+    (hC : ((symmDiff C C').card : ℝ) ≤ CC) :
+    |tripartiteInformation Ω A B C - tripartiteInformation Ω A' B' C'| ≤
+      2 * (CA + CB + CC) * Real.log q := by
+  refine (abs_tripartiteInformation_three_sub_le_card Ω hΩ A A' B B' C C').trans ?_
+  have hm := mul_le_mul_of_nonneg_right (by linarith :
+    ((symmDiff A A').card : ℝ) + (symmDiff B B').card + (symmDiff C C').card ≤ CA + CB + CC)
+    (Real.log_natCast_nonneg q)
   linarith
 
 theorem abs_tripartiteInformation_three_sub_le_add_two_min_colRow_log_bdry_of_properBox₃
@@ -975,6 +998,12 @@ theorem card_symmDiff_biUnion_le
       ∑ k ∈ s, (symmDiff (f k) (f' k)).card :=
   (Finset.card_le_card (symmDiff_biUnion_subset s f f')).trans Finset.card_biUnion_le
 
+theorem card_symmDiff_biUnion_le_real
+    {ι : Type*} (s : Finset ι) (f f' : ι → Finset (Vertex L)) :
+    ((symmDiff (s.biUnion f) (s.biUnion f')).card : ℝ) ≤
+      ∑ k ∈ s, ((symmDiff (f k) (f' k)).card : ℝ) := by
+  exact_mod_cast card_symmDiff_biUnion_le s f f'
+
 theorem sum_singleton_symmDiff_biUnion_le
     {q : ℕ} {ι : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (s : Finset ι) (f f' : ι → Finset (Vertex L)) :
@@ -995,6 +1024,18 @@ theorem sum_card_symmDiff_le_min_colRow_mul_sum_bdry_of_properBox
   exact Finset.sum_le_sum (fun k hk =>
     card_le_min_colSupport_rowSupport_mul_boundary_of_properBox
       (symmDiff (f k) (f' k)) S R hproperS hproperR (hfS k hk) (hfR k hk))
+
+theorem card_symmDiff_biUnion_le_min_colRow_mul_sum_bdry_of_properBox
+    {ι : Type*} (s : Finset ι) (f f' : ι → Finset (Vertex L))
+    (S R : Finset (Fin L))
+    (hproperS : ∃ j₀ : Fin L, j₀ ∉ S) (hproperR : ∃ i₀ : Fin L, i₀ ∉ R)
+    (hfS : ∀ k ∈ s, ∀ i j : Fin L, (i, j) ∈ symmDiff (f k) (f' k) → j ∈ S)
+    (hfR : ∀ k ∈ s, ∀ i j : Fin L, (i, j) ∈ symmDiff (f k) (f' k) → i ∈ R) :
+    ((symmDiff (s.biUnion f) (s.biUnion f')).card : ℝ) ≤
+      min (S.card : ℝ) (R.card : ℝ) * ∑ k ∈ s, boundary (symmDiff (f k) (f' k)) :=
+  (card_symmDiff_biUnion_le_real s f f').trans
+    (sum_card_symmDiff_le_min_colRow_mul_sum_bdry_of_properBox s f f' S R
+      hproperS hproperR hfS hfR)
 
 theorem abs_vonNeumannEntropy_sub_le_sum_singleton
     {q : ℕ} (Ω : State L q) (hΩ : ‖Ω‖ = 1) (A B : Finset (Vertex L)) :
@@ -1078,16 +1119,11 @@ theorem abs_conditionalEntropy_biUnion_both_sub_le_card
     |conditionalEntropy Ω (s.biUnion f) (t.biUnion g) -
         conditionalEntropy Ω (s.biUnion f') (t.biUnion g')| ≤
       ((∑ k ∈ s, ((symmDiff (f k) (f' k)).card : ℝ)) +
-        2 * ∑ l ∈ t, ((symmDiff (g l) (g' l)).card : ℝ)) * Real.log q := by
-  refine (abs_conditionalEntropy_both_sub_le_card Ω hΩ
-    (s.biUnion f) (s.biUnion f') (t.biUnion g) (t.biUnion g')).trans ?_
-  have hs : ((symmDiff (s.biUnion f) (s.biUnion f')).card : ℝ) ≤
-      ∑ k ∈ s, ((symmDiff (f k) (f' k)).card : ℝ) := by
-    exact_mod_cast card_symmDiff_biUnion_le s f f'
-  have ht : ((symmDiff (t.biUnion g) (t.biUnion g')).card : ℝ) ≤
-      ∑ l ∈ t, ((symmDiff (g l) (g' l)).card : ℝ) := by
-    exact_mod_cast card_symmDiff_biUnion_le t g g'
-  exact mul_le_mul_of_nonneg_right (by linarith) (Real.log_natCast_nonneg q)
+        2 * ∑ l ∈ t, ((symmDiff (g l) (g' l)).card : ℝ)) * Real.log q :=
+  abs_conditionalEntropy_both_sub_le_of_card_le Ω hΩ
+    (s.biUnion f) (s.biUnion f') (t.biUnion g) (t.biUnion g') _ _
+    (card_symmDiff_biUnion_le_real s f f')
+    (card_symmDiff_biUnion_le_real t g g')
 
 theorem abs_conditionalEntropy_biUnion_both_sub_le_add_min_colRow_log_bdry_of_properBox₂
     {q : ℕ} {ι κ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -1106,18 +1142,13 @@ theorem abs_conditionalEntropy_biUnion_both_sub_le_add_min_colRow_log_bdry_of_pr
           ∑ k ∈ s, boundary (symmDiff (f k) (f' k)) +
         (2 * min (S₂.card : ℝ) (R₂.card : ℝ) * Real.log q) *
           ∑ l ∈ t, boundary (symmDiff (g l) (g' l)) := by
-  have hcard := abs_conditionalEntropy_biUnion_both_sub_le_card Ω hΩ s f f' t g g'
-  have hiso₁ := sum_card_symmDiff_le_min_colRow_mul_sum_bdry_of_properBox
-    s f f' S₁ R₁ hproperS₁ hproperR₁ hfS₁ hfR₁
-  have hiso₂ := sum_card_symmDiff_le_min_colRow_mul_sum_bdry_of_properBox
-    t g g' S₂ R₂ hproperS₂ hproperR₂ hgS₂ hgR₂
-  have hlog : 0 ≤ Real.log q := Real.log_natCast_nonneg q
-  have hm := mul_le_mul_of_nonneg_right (by linarith :
-    (∑ k ∈ s, ((symmDiff (f k) (f' k)).card : ℝ)) +
-      2 * ∑ l ∈ t, ((symmDiff (g l) (g' l)).card : ℝ) ≤
-    min (S₁.card : ℝ) (R₁.card : ℝ) * ∑ k ∈ s, boundary (symmDiff (f k) (f' k)) +
-      2 * (min (S₂.card : ℝ) (R₂.card : ℝ) * ∑ l ∈ t, boundary (symmDiff (g l) (g' l)))) hlog
-  nlinarith
+  have h0 := abs_conditionalEntropy_both_sub_le_of_card_le Ω hΩ
+    (s.biUnion f) (s.biUnion f') (t.biUnion g) (t.biUnion g') _ _
+    (card_symmDiff_biUnion_le_min_colRow_mul_sum_bdry_of_properBox s f f' S₁ R₁
+      hproperS₁ hproperR₁ hfS₁ hfR₁)
+    (card_symmDiff_biUnion_le_min_colRow_mul_sum_bdry_of_properBox t g g' S₂ R₂
+      hproperS₂ hproperR₂ hgS₂ hgR₂)
+  linarith
 
 theorem abs_mutualInformation_both_sub_le_sum_singleton
     {q : ℕ} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -1159,22 +1190,11 @@ theorem abs_mutualInformation_biUnion_both_sub_le_card
     |mutualInformation Ω (s.biUnion f) (t.biUnion g) -
         mutualInformation Ω (s.biUnion f') (t.biUnion g')| ≤
       2 * ((∑ k ∈ s, ((symmDiff (f k) (f' k)).card : ℝ)) +
-        ∑ l ∈ t, ((symmDiff (g l) (g' l)).card : ℝ)) * Real.log q := by
-  refine (abs_mutualInformation_both_sub_le_card Ω hΩ
-    (s.biUnion f) (s.biUnion f') (t.biUnion g) (t.biUnion g')).trans ?_
-  have hs : ((symmDiff (s.biUnion f) (s.biUnion f')).card : ℝ) ≤
-      ∑ k ∈ s, ((symmDiff (f k) (f' k)).card : ℝ) := by
-    exact_mod_cast card_symmDiff_biUnion_le s f f'
-  have ht : ((symmDiff (t.biUnion g) (t.biUnion g')).card : ℝ) ≤
-      ∑ l ∈ t, ((symmDiff (g l) (g' l)).card : ℝ) := by
-    exact_mod_cast card_symmDiff_biUnion_le t g g'
-  have hlog : 0 ≤ Real.log q := Real.log_natCast_nonneg q
-  have hm := mul_le_mul_of_nonneg_right (by linarith :
-    ((symmDiff (s.biUnion f) (s.biUnion f')).card : ℝ) +
-      (symmDiff (t.biUnion g) (t.biUnion g')).card ≤
-    (∑ k ∈ s, ((symmDiff (f k) (f' k)).card : ℝ)) +
-      ∑ l ∈ t, ((symmDiff (g l) (g' l)).card : ℝ)) hlog
-  linarith
+        ∑ l ∈ t, ((symmDiff (g l) (g' l)).card : ℝ)) * Real.log q :=
+  abs_mutualInformation_both_sub_le_of_card_le Ω hΩ
+    (s.biUnion f) (s.biUnion f') (t.biUnion g) (t.biUnion g') _ _
+    (card_symmDiff_biUnion_le_real s f f')
+    (card_symmDiff_biUnion_le_real t g g')
 
 theorem abs_mutualInformation_biUnion_both_sub_le_add_two_min_colRow_log_bdry_of_properBox₂
     {q : ℕ} {ι κ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -1193,18 +1213,13 @@ theorem abs_mutualInformation_biUnion_both_sub_le_add_two_min_colRow_log_bdry_of
           ∑ k ∈ s, boundary (symmDiff (f k) (f' k)) +
         (2 * min (S₂.card : ℝ) (R₂.card : ℝ) * Real.log q) *
           ∑ l ∈ t, boundary (symmDiff (g l) (g' l)) := by
-  have hcard := abs_mutualInformation_biUnion_both_sub_le_card Ω hΩ s f f' t g g'
-  have hiso₁ := sum_card_symmDiff_le_min_colRow_mul_sum_bdry_of_properBox
-    s f f' S₁ R₁ hproperS₁ hproperR₁ hfS₁ hfR₁
-  have hiso₂ := sum_card_symmDiff_le_min_colRow_mul_sum_bdry_of_properBox
-    t g g' S₂ R₂ hproperS₂ hproperR₂ hgS₂ hgR₂
-  have hlog : 0 ≤ Real.log q := Real.log_natCast_nonneg q
-  have hm := mul_le_mul_of_nonneg_right (by linarith :
-    (∑ k ∈ s, ((symmDiff (f k) (f' k)).card : ℝ)) +
-      ∑ l ∈ t, ((symmDiff (g l) (g' l)).card : ℝ) ≤
-    min (S₁.card : ℝ) (R₁.card : ℝ) * ∑ k ∈ s, boundary (symmDiff (f k) (f' k)) +
-      min (S₂.card : ℝ) (R₂.card : ℝ) * ∑ l ∈ t, boundary (symmDiff (g l) (g' l))) hlog
-  nlinarith
+  have h0 := abs_mutualInformation_both_sub_le_of_card_le Ω hΩ
+    (s.biUnion f) (s.biUnion f') (t.biUnion g) (t.biUnion g') _ _
+    (card_symmDiff_biUnion_le_min_colRow_mul_sum_bdry_of_properBox s f f' S₁ R₁
+      hproperS₁ hproperR₁ hfS₁ hfR₁)
+    (card_symmDiff_biUnion_le_min_colRow_mul_sum_bdry_of_properBox t g g' S₂ R₂
+      hproperS₂ hproperR₂ hgS₂ hgR₂)
+  linarith
 
 theorem abs_conditionalMutualInformation_three_sub_le_two_sum_singleton
     {q : ℕ} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -1258,27 +1273,12 @@ theorem abs_conditionalMutualInformation_biUnion₃_sub_le_card
         conditionalMutualInformation Ω (s.biUnion f') (t.biUnion g') (u.biUnion h')| ≤
       2 * ((∑ k ∈ s, ((symmDiff (f k) (f' k)).card : ℝ)) +
         (∑ l ∈ t, ((symmDiff (g l) (g' l)).card : ℝ)) +
-        (∑ m ∈ u, ((symmDiff (h m) (h' m)).card : ℝ))) * Real.log q := by
-  refine (abs_conditionalMutualInformation_three_sub_le_card Ω hΩ
-    (s.biUnion f) (s.biUnion f') (t.biUnion g) (t.biUnion g') (u.biUnion h) (u.biUnion h')).trans ?_
-  have hs : ((symmDiff (s.biUnion f) (s.biUnion f')).card : ℝ) ≤
-      ∑ k ∈ s, ((symmDiff (f k) (f' k)).card : ℝ) := by
-    exact_mod_cast card_symmDiff_biUnion_le s f f'
-  have ht : ((symmDiff (t.biUnion g) (t.biUnion g')).card : ℝ) ≤
-      ∑ l ∈ t, ((symmDiff (g l) (g' l)).card : ℝ) := by
-    exact_mod_cast card_symmDiff_biUnion_le t g g'
-  have hu : ((symmDiff (u.biUnion h) (u.biUnion h')).card : ℝ) ≤
-      ∑ m ∈ u, ((symmDiff (h m) (h' m)).card : ℝ) := by
-    exact_mod_cast card_symmDiff_biUnion_le u h h'
-  have hlog : 0 ≤ Real.log q := Real.log_natCast_nonneg q
-  have hm := mul_le_mul_of_nonneg_right (by linarith :
-    ((symmDiff (s.biUnion f) (s.biUnion f')).card : ℝ) +
-      (symmDiff (t.biUnion g) (t.biUnion g')).card +
-      (symmDiff (u.biUnion h) (u.biUnion h')).card ≤
-    (∑ k ∈ s, ((symmDiff (f k) (f' k)).card : ℝ)) +
-      (∑ l ∈ t, ((symmDiff (g l) (g' l)).card : ℝ)) +
-      ∑ m ∈ u, ((symmDiff (h m) (h' m)).card : ℝ)) hlog
-  linarith
+        (∑ m ∈ u, ((symmDiff (h m) (h' m)).card : ℝ))) * Real.log q :=
+  abs_conditionalMutualInformation_three_sub_le_of_card_le Ω hΩ
+    (s.biUnion f) (s.biUnion f') (t.biUnion g) (t.biUnion g') (u.biUnion h) (u.biUnion h') _ _ _
+    (card_symmDiff_biUnion_le_real s f f')
+    (card_symmDiff_biUnion_le_real t g g')
+    (card_symmDiff_biUnion_le_real u h h')
 
 theorem abs_conditionalMutualInformation_biUnion₃_sub_le_add_two_min_colRow_log_bdry_of_properBox₃
     {q : ℕ} {ι κ μ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -1303,22 +1303,15 @@ theorem abs_conditionalMutualInformation_biUnion₃_sub_le_add_two_min_colRow_lo
           ∑ l ∈ t, boundary (symmDiff (g l) (g' l)) +
         (2 * min (S₃.card : ℝ) (R₃.card : ℝ) * Real.log q) *
           ∑ m ∈ u, boundary (symmDiff (h m) (h' m)) := by
-  have hcard := abs_conditionalMutualInformation_biUnion₃_sub_le_card Ω hΩ s f f' t g g' u h h'
-  have hiso₁ := sum_card_symmDiff_le_min_colRow_mul_sum_bdry_of_properBox
-    s f f' S₁ R₁ hproperS₁ hproperR₁ hfS₁ hfR₁
-  have hiso₂ := sum_card_symmDiff_le_min_colRow_mul_sum_bdry_of_properBox
-    t g g' S₂ R₂ hproperS₂ hproperR₂ hgS₂ hgR₂
-  have hiso₃ := sum_card_symmDiff_le_min_colRow_mul_sum_bdry_of_properBox
-    u h h' S₃ R₃ hproperS₃ hproperR₃ hhS₃ hhR₃
-  have hlog : 0 ≤ Real.log q := Real.log_natCast_nonneg q
-  have hm := mul_le_mul_of_nonneg_right (by linarith :
-    (∑ k ∈ s, ((symmDiff (f k) (f' k)).card : ℝ)) +
-      (∑ l ∈ t, ((symmDiff (g l) (g' l)).card : ℝ)) +
-      ∑ m ∈ u, ((symmDiff (h m) (h' m)).card : ℝ) ≤
-    min (S₁.card : ℝ) (R₁.card : ℝ) * ∑ k ∈ s, boundary (symmDiff (f k) (f' k)) +
-      min (S₂.card : ℝ) (R₂.card : ℝ) * ∑ l ∈ t, boundary (symmDiff (g l) (g' l)) +
-      min (S₃.card : ℝ) (R₃.card : ℝ) * ∑ m ∈ u, boundary (symmDiff (h m) (h' m))) hlog
-  nlinarith
+  have h0 := abs_conditionalMutualInformation_three_sub_le_of_card_le Ω hΩ
+    (s.biUnion f) (s.biUnion f') (t.biUnion g) (t.biUnion g') (u.biUnion h) (u.biUnion h') _ _ _
+    (card_symmDiff_biUnion_le_min_colRow_mul_sum_bdry_of_properBox s f f' S₁ R₁
+      hproperS₁ hproperR₁ hfS₁ hfR₁)
+    (card_symmDiff_biUnion_le_min_colRow_mul_sum_bdry_of_properBox t g g' S₂ R₂
+      hproperS₂ hproperR₂ hgS₂ hgR₂)
+    (card_symmDiff_biUnion_le_min_colRow_mul_sum_bdry_of_properBox u h h' S₃ R₃
+      hproperS₃ hproperR₃ hhS₃ hhR₃)
+  linarith
 
 theorem abs_tripartiteInformation_biUnion₃_sub_le_sum_singleton
     {q : ℕ} {ι κ μ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -1346,27 +1339,12 @@ theorem abs_tripartiteInformation_biUnion₃_sub_le_card
         tripartiteInformation Ω (s.biUnion f') (t.biUnion g') (u.biUnion h')| ≤
       2 * ((∑ k ∈ s, ((symmDiff (f k) (f' k)).card : ℝ)) +
         (∑ l ∈ t, ((symmDiff (g l) (g' l)).card : ℝ)) +
-        (∑ m ∈ u, ((symmDiff (h m) (h' m)).card : ℝ))) * Real.log q := by
-  refine (abs_tripartiteInformation_three_sub_le_card Ω hΩ
-    (s.biUnion f) (s.biUnion f') (t.biUnion g) (t.biUnion g') (u.biUnion h) (u.biUnion h')).trans ?_
-  have hs : ((symmDiff (s.biUnion f) (s.biUnion f')).card : ℝ) ≤
-      ∑ k ∈ s, ((symmDiff (f k) (f' k)).card : ℝ) := by
-    exact_mod_cast card_symmDiff_biUnion_le s f f'
-  have ht : ((symmDiff (t.biUnion g) (t.biUnion g')).card : ℝ) ≤
-      ∑ l ∈ t, ((symmDiff (g l) (g' l)).card : ℝ) := by
-    exact_mod_cast card_symmDiff_biUnion_le t g g'
-  have hu : ((symmDiff (u.biUnion h) (u.biUnion h')).card : ℝ) ≤
-      ∑ m ∈ u, ((symmDiff (h m) (h' m)).card : ℝ) := by
-    exact_mod_cast card_symmDiff_biUnion_le u h h'
-  have hlog : 0 ≤ Real.log q := Real.log_natCast_nonneg q
-  have hm := mul_le_mul_of_nonneg_right (by linarith :
-    ((symmDiff (s.biUnion f) (s.biUnion f')).card : ℝ) +
-      (symmDiff (t.biUnion g) (t.biUnion g')).card +
-      (symmDiff (u.biUnion h) (u.biUnion h')).card ≤
-    (∑ k ∈ s, ((symmDiff (f k) (f' k)).card : ℝ)) +
-      (∑ l ∈ t, ((symmDiff (g l) (g' l)).card : ℝ)) +
-      ∑ m ∈ u, ((symmDiff (h m) (h' m)).card : ℝ)) hlog
-  linarith
+        (∑ m ∈ u, ((symmDiff (h m) (h' m)).card : ℝ))) * Real.log q :=
+  abs_tripartiteInformation_three_sub_le_of_card_le Ω hΩ
+    (s.biUnion f) (s.biUnion f') (t.biUnion g) (t.biUnion g') (u.biUnion h) (u.biUnion h') _ _ _
+    (card_symmDiff_biUnion_le_real s f f')
+    (card_symmDiff_biUnion_le_real t g g')
+    (card_symmDiff_biUnion_le_real u h h')
 
 theorem abs_tripartiteInformation_biUnion₃_sub_le_add_two_min_colRow_log_bdry_of_properBox₃
     {q : ℕ} {ι κ μ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -1391,22 +1369,15 @@ theorem abs_tripartiteInformation_biUnion₃_sub_le_add_two_min_colRow_log_bdry_
           ∑ l ∈ t, boundary (symmDiff (g l) (g' l)) +
         (2 * min (S₃.card : ℝ) (R₃.card : ℝ) * Real.log q) *
           ∑ m ∈ u, boundary (symmDiff (h m) (h' m)) := by
-  have hcard := abs_tripartiteInformation_biUnion₃_sub_le_card Ω hΩ s f f' t g g' u h h'
-  have hiso₁ := sum_card_symmDiff_le_min_colRow_mul_sum_bdry_of_properBox
-    s f f' S₁ R₁ hproperS₁ hproperR₁ hfS₁ hfR₁
-  have hiso₂ := sum_card_symmDiff_le_min_colRow_mul_sum_bdry_of_properBox
-    t g g' S₂ R₂ hproperS₂ hproperR₂ hgS₂ hgR₂
-  have hiso₃ := sum_card_symmDiff_le_min_colRow_mul_sum_bdry_of_properBox
-    u h h' S₃ R₃ hproperS₃ hproperR₃ hhS₃ hhR₃
-  have hlog : 0 ≤ Real.log q := Real.log_natCast_nonneg q
-  have hm := mul_le_mul_of_nonneg_right (by linarith :
-    (∑ k ∈ s, ((symmDiff (f k) (f' k)).card : ℝ)) +
-      (∑ l ∈ t, ((symmDiff (g l) (g' l)).card : ℝ)) +
-      ∑ m ∈ u, ((symmDiff (h m) (h' m)).card : ℝ) ≤
-    min (S₁.card : ℝ) (R₁.card : ℝ) * ∑ k ∈ s, boundary (symmDiff (f k) (f' k)) +
-      min (S₂.card : ℝ) (R₂.card : ℝ) * ∑ l ∈ t, boundary (symmDiff (g l) (g' l)) +
-      min (S₃.card : ℝ) (R₃.card : ℝ) * ∑ m ∈ u, boundary (symmDiff (h m) (h' m))) hlog
-  nlinarith
+  have h0 := abs_tripartiteInformation_three_sub_le_of_card_le Ω hΩ
+    (s.biUnion f) (s.biUnion f') (t.biUnion g) (t.biUnion g') (u.biUnion h) (u.biUnion h') _ _ _
+    (card_symmDiff_biUnion_le_min_colRow_mul_sum_bdry_of_properBox s f f' S₁ R₁
+      hproperS₁ hproperR₁ hfS₁ hfR₁)
+    (card_symmDiff_biUnion_le_min_colRow_mul_sum_bdry_of_properBox t g g' S₂ R₂
+      hproperS₂ hproperR₂ hgS₂ hgR₂)
+    (card_symmDiff_biUnion_le_min_colRow_mul_sum_bdry_of_properBox u h h' S₃ R₃
+      hproperS₃ hproperR₃ hhS₃ hhR₃)
+  linarith
 
 theorem exists_biUnion_vonNeumannEntropy_sub_gt_sum_vonNeumannEntropy_symmDiff :
     ∃ (f f' : Fin 2 → Finset (Vertex 2)),
@@ -1475,6 +1446,24 @@ theorem card_symmDiff_inf_le
   (Finset.card_le_card (symmDiff_inf_subset_biUnion_symmDiff s f f')).trans
     Finset.card_biUnion_le
 
+theorem card_symmDiff_inf_le_real
+    {ι : Type*} (s : Finset ι) (f f' : ι → Finset (Vertex L)) :
+    ((symmDiff (s.inf f) (s.inf f')).card : ℝ) ≤
+      ∑ k ∈ s, ((symmDiff (f k) (f' k)).card : ℝ) := by
+  exact_mod_cast card_symmDiff_inf_le s f f'
+
+theorem card_symmDiff_inf_le_min_colRow_mul_sum_bdry_of_properBox
+    {ι : Type*} (s : Finset ι) (f f' : ι → Finset (Vertex L))
+    (S R : Finset (Fin L))
+    (hproperS : ∃ j₀ : Fin L, j₀ ∉ S) (hproperR : ∃ i₀ : Fin L, i₀ ∉ R)
+    (hfS : ∀ k ∈ s, ∀ i j : Fin L, (i, j) ∈ symmDiff (f k) (f' k) → j ∈ S)
+    (hfR : ∀ k ∈ s, ∀ i j : Fin L, (i, j) ∈ symmDiff (f k) (f' k) → i ∈ R) :
+    ((symmDiff (s.inf f) (s.inf f')).card : ℝ) ≤
+      min (S.card : ℝ) (R.card : ℝ) * ∑ k ∈ s, boundary (symmDiff (f k) (f' k)) :=
+  (card_symmDiff_inf_le_real s f f').trans
+    (sum_card_symmDiff_le_min_colRow_mul_sum_bdry_of_properBox s f f' S R
+      hproperS hproperR hfS hfR)
+
 theorem sum_singleton_symmDiff_inf_le
     {q : ℕ} {ι : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (s : Finset ι) (f f' : ι → Finset (Vertex L)) :
@@ -1503,6 +1492,14 @@ theorem mem_of_mem_symmDiff_of_compl
   · exact hA x h
   · exact hA' x h
 
+private theorem forall_mem_symmDiff_of_compl {ι : Type*} {s : Finset ι}
+    {f f' : ι → Finset (Vertex L)} {P : Fin L → Fin L → Prop}
+    (h : ∀ k ∈ s, ∀ i j : Fin L, (i, j) ∈ (f k)ᶜ → P i j)
+    (h' : ∀ k ∈ s, ∀ i j : Fin L, (i, j) ∈ (f' k)ᶜ → P i j) :
+    ∀ k ∈ s, ∀ i j : Fin L, (i, j) ∈ symmDiff (f k) (f' k) → P i j :=
+  fun k hk _ _ hij => mem_of_mem_symmDiff_of_compl (P := fun x => P x.1 x.2)
+    (fun x hx => h k hk x.1 x.2 hx) (fun x hx => h' k hk x.1 x.2 hx) hij
+
 theorem sum_card_symmDiff_le_min_colRow_mul_sum_bdry_of_compl_properBox
     {ι : Type*} (s : Finset ι) (f f' : ι → Finset (Vertex L))
     (S R : Finset (Fin L))
@@ -1514,10 +1511,7 @@ theorem sum_card_symmDiff_le_min_colRow_mul_sum_bdry_of_compl_properBox
     (∑ k ∈ s, ((symmDiff (f k) (f' k)).card : ℝ)) ≤
       min (S.card : ℝ) (R.card : ℝ) * ∑ k ∈ s, boundary (symmDiff (f k) (f' k)) :=
   sum_card_symmDiff_le_min_colRow_mul_sum_bdry_of_properBox s f f' S R hproperS hproperR
-    (fun k hk _ _ hij => mem_of_mem_symmDiff_of_compl
-      (fun x hx => hfS k hk x.1 x.2 hx) (fun x hx => hf'S k hk x.1 x.2 hx) hij)
-    (fun k hk _ _ hij => mem_of_mem_symmDiff_of_compl
-      (fun x hx => hfR k hk x.1 x.2 hx) (fun x hx => hf'R k hk x.1 x.2 hx) hij)
+    (forall_mem_symmDiff_of_compl hfS hf'S) (forall_mem_symmDiff_of_compl hfR hf'R)
 
 theorem abs_vonNeumannEntropy_biUnion_sub_le_min_colRow_log_bdry_of_compl_properBox
     {q : ℕ} {ι : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -1533,10 +1527,7 @@ theorem abs_vonNeumannEntropy_biUnion_sub_le_min_colRow_log_bdry_of_compl_proper
         ∑ k ∈ s, boundary (symmDiff (f k) (f' k)) :=
   abs_vonNeumannEntropy_biUnion_sub_le_min_colRow_log_bdry_of_properBox Ω hΩ s f f' S R
     hproperS hproperR
-    (fun k hk _ _ hij => mem_of_mem_symmDiff_of_compl
-      (fun x hx => hfS k hk x.1 x.2 hx) (fun x hx => hf'S k hk x.1 x.2 hx) hij)
-    (fun k hk _ _ hij => mem_of_mem_symmDiff_of_compl
-      (fun x hx => hfR k hk x.1 x.2 hx) (fun x hx => hf'R k hk x.1 x.2 hx) hij)
+    (forall_mem_symmDiff_of_compl hfS hf'S) (forall_mem_symmDiff_of_compl hfR hf'R)
 
 theorem vonNeumannEntropy_inf_eq_biUnion_compl
     {q : ℕ} {ι : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -1604,10 +1595,7 @@ theorem abs_vonNeumannEntropy_inf_sub_le_min_colRow_log_bdry_of_compl_properBox
         ∑ k ∈ s, boundary (symmDiff (f k) (f' k)) :=
   abs_vonNeumannEntropy_inf_sub_le_min_colRow_log_bdry_of_properBox Ω hΩ s f f' S R
     hproperS hproperR
-    (fun k hk _ _ hij => mem_of_mem_symmDiff_of_compl
-      (fun x hx => hfS k hk x.1 x.2 hx) (fun x hx => hf'S k hk x.1 x.2 hx) hij)
-    (fun k hk _ _ hij => mem_of_mem_symmDiff_of_compl
-      (fun x hx => hfR k hk x.1 x.2 hx) (fun x hx => hf'R k hk x.1 x.2 hx) hij)
+    (forall_mem_symmDiff_of_compl hfS hf'S) (forall_mem_symmDiff_of_compl hfR hf'R)
 
 theorem abs_conditionalEntropy_inf_both_sub_le_sum_singleton
     {q : ℕ} {ι κ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -1630,16 +1618,11 @@ theorem abs_conditionalEntropy_inf_both_sub_le_card
     |conditionalEntropy Ω (s.inf f) (t.inf g) -
         conditionalEntropy Ω (s.inf f') (t.inf g')| ≤
       ((∑ k ∈ s, ((symmDiff (f k) (f' k)).card : ℝ)) +
-        2 * ∑ l ∈ t, ((symmDiff (g l) (g' l)).card : ℝ)) * Real.log q := by
-  refine (abs_conditionalEntropy_both_sub_le_card Ω hΩ
-    (s.inf f) (s.inf f') (t.inf g) (t.inf g')).trans ?_
-  have hs : ((symmDiff (s.inf f) (s.inf f')).card : ℝ) ≤
-      ∑ k ∈ s, ((symmDiff (f k) (f' k)).card : ℝ) := by
-    exact_mod_cast card_symmDiff_inf_le s f f'
-  have ht : ((symmDiff (t.inf g) (t.inf g')).card : ℝ) ≤
-      ∑ l ∈ t, ((symmDiff (g l) (g' l)).card : ℝ) := by
-    exact_mod_cast card_symmDiff_inf_le t g g'
-  exact mul_le_mul_of_nonneg_right (by linarith) (Real.log_natCast_nonneg q)
+        2 * ∑ l ∈ t, ((symmDiff (g l) (g' l)).card : ℝ)) * Real.log q :=
+  abs_conditionalEntropy_both_sub_le_of_card_le Ω hΩ
+    (s.inf f) (s.inf f') (t.inf g) (t.inf g') _ _
+    (card_symmDiff_inf_le_real s f f')
+    (card_symmDiff_inf_le_real t g g')
 
 theorem abs_conditionalEntropy_inf_both_sub_le_add_min_colRow_log_bdry_of_properBox₂
     {q : ℕ} {ι κ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -1658,18 +1641,13 @@ theorem abs_conditionalEntropy_inf_both_sub_le_add_min_colRow_log_bdry_of_proper
           ∑ k ∈ s, boundary (symmDiff (f k) (f' k)) +
         (2 * min (S₂.card : ℝ) (R₂.card : ℝ) * Real.log q) *
           ∑ l ∈ t, boundary (symmDiff (g l) (g' l)) := by
-  have hcard := abs_conditionalEntropy_inf_both_sub_le_card Ω hΩ s f f' t g g'
-  have hiso₁ := sum_card_symmDiff_le_min_colRow_mul_sum_bdry_of_properBox
-    s f f' S₁ R₁ hproperS₁ hproperR₁ hfS₁ hfR₁
-  have hiso₂ := sum_card_symmDiff_le_min_colRow_mul_sum_bdry_of_properBox
-    t g g' S₂ R₂ hproperS₂ hproperR₂ hgS₂ hgR₂
-  have hlog : 0 ≤ Real.log q := Real.log_natCast_nonneg q
-  have hm := mul_le_mul_of_nonneg_right (by linarith :
-    (∑ k ∈ s, ((symmDiff (f k) (f' k)).card : ℝ)) +
-      2 * ∑ l ∈ t, ((symmDiff (g l) (g' l)).card : ℝ) ≤
-    min (S₁.card : ℝ) (R₁.card : ℝ) * ∑ k ∈ s, boundary (symmDiff (f k) (f' k)) +
-      2 * (min (S₂.card : ℝ) (R₂.card : ℝ) * ∑ l ∈ t, boundary (symmDiff (g l) (g' l)))) hlog
-  nlinarith
+  have h0 := abs_conditionalEntropy_both_sub_le_of_card_le Ω hΩ
+    (s.inf f) (s.inf f') (t.inf g) (t.inf g') _ _
+    (card_symmDiff_inf_le_min_colRow_mul_sum_bdry_of_properBox s f f' S₁ R₁
+      hproperS₁ hproperR₁ hfS₁ hfR₁)
+    (card_symmDiff_inf_le_min_colRow_mul_sum_bdry_of_properBox t g g' S₂ R₂
+      hproperS₂ hproperR₂ hgS₂ hgR₂)
+  linarith
 
 theorem abs_conditionalEntropy_inf_both_sub_le_add_min_colRow_log_bdry_of_compl_properBox₂
     {q : ℕ} {ι κ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -1694,15 +1672,9 @@ theorem abs_conditionalEntropy_inf_both_sub_le_add_min_colRow_log_bdry_of_compl_
           ∑ l ∈ t, boundary (symmDiff (g l) (g' l)) :=
   abs_conditionalEntropy_inf_both_sub_le_add_min_colRow_log_bdry_of_properBox₂ Ω hΩ
     s f f' t g g' S₁ R₁ S₂ R₂ hproperS₁ hproperR₁
-    (fun k hk _ _ hij => mem_of_mem_symmDiff_of_compl
-      (fun x hx => hfS₁ k hk x.1 x.2 hx) (fun x hx => hf'S₁ k hk x.1 x.2 hx) hij)
-    (fun k hk _ _ hij => mem_of_mem_symmDiff_of_compl
-      (fun x hx => hfR₁ k hk x.1 x.2 hx) (fun x hx => hf'R₁ k hk x.1 x.2 hx) hij)
+    (forall_mem_symmDiff_of_compl hfS₁ hf'S₁) (forall_mem_symmDiff_of_compl hfR₁ hf'R₁)
     hproperS₂ hproperR₂
-    (fun l hl _ _ hij => mem_of_mem_symmDiff_of_compl
-      (fun x hx => hgS₂ l hl x.1 x.2 hx) (fun x hx => hg'S₂ l hl x.1 x.2 hx) hij)
-    (fun l hl _ _ hij => mem_of_mem_symmDiff_of_compl
-      (fun x hx => hgR₂ l hl x.1 x.2 hx) (fun x hx => hg'R₂ l hl x.1 x.2 hx) hij)
+    (forall_mem_symmDiff_of_compl hgS₂ hg'S₂) (forall_mem_symmDiff_of_compl hgR₂ hg'R₂)
 
 theorem abs_mutualInformation_inf_both_sub_le_sum_singleton
     {q : ℕ} {ι κ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -1725,22 +1697,11 @@ theorem abs_mutualInformation_inf_both_sub_le_card
     |mutualInformation Ω (s.inf f) (t.inf g) -
         mutualInformation Ω (s.inf f') (t.inf g')| ≤
       2 * ((∑ k ∈ s, ((symmDiff (f k) (f' k)).card : ℝ)) +
-        ∑ l ∈ t, ((symmDiff (g l) (g' l)).card : ℝ)) * Real.log q := by
-  refine (abs_mutualInformation_both_sub_le_card Ω hΩ
-    (s.inf f) (s.inf f') (t.inf g) (t.inf g')).trans ?_
-  have hs : ((symmDiff (s.inf f) (s.inf f')).card : ℝ) ≤
-      ∑ k ∈ s, ((symmDiff (f k) (f' k)).card : ℝ) := by
-    exact_mod_cast card_symmDiff_inf_le s f f'
-  have ht : ((symmDiff (t.inf g) (t.inf g')).card : ℝ) ≤
-      ∑ l ∈ t, ((symmDiff (g l) (g' l)).card : ℝ) := by
-    exact_mod_cast card_symmDiff_inf_le t g g'
-  have hlog : 0 ≤ Real.log q := Real.log_natCast_nonneg q
-  have hm := mul_le_mul_of_nonneg_right (by linarith :
-    ((symmDiff (s.inf f) (s.inf f')).card : ℝ) +
-      (symmDiff (t.inf g) (t.inf g')).card ≤
-    (∑ k ∈ s, ((symmDiff (f k) (f' k)).card : ℝ)) +
-      ∑ l ∈ t, ((symmDiff (g l) (g' l)).card : ℝ)) hlog
-  linarith
+        ∑ l ∈ t, ((symmDiff (g l) (g' l)).card : ℝ)) * Real.log q :=
+  abs_mutualInformation_both_sub_le_of_card_le Ω hΩ
+    (s.inf f) (s.inf f') (t.inf g) (t.inf g') _ _
+    (card_symmDiff_inf_le_real s f f')
+    (card_symmDiff_inf_le_real t g g')
 
 theorem abs_mutualInformation_inf_both_sub_le_add_two_min_colRow_log_bdry_of_properBox₂
     {q : ℕ} {ι κ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -1759,18 +1720,13 @@ theorem abs_mutualInformation_inf_both_sub_le_add_two_min_colRow_log_bdry_of_pro
           ∑ k ∈ s, boundary (symmDiff (f k) (f' k)) +
         (2 * min (S₂.card : ℝ) (R₂.card : ℝ) * Real.log q) *
           ∑ l ∈ t, boundary (symmDiff (g l) (g' l)) := by
-  have hcard := abs_mutualInformation_inf_both_sub_le_card Ω hΩ s f f' t g g'
-  have hiso₁ := sum_card_symmDiff_le_min_colRow_mul_sum_bdry_of_properBox
-    s f f' S₁ R₁ hproperS₁ hproperR₁ hfS₁ hfR₁
-  have hiso₂ := sum_card_symmDiff_le_min_colRow_mul_sum_bdry_of_properBox
-    t g g' S₂ R₂ hproperS₂ hproperR₂ hgS₂ hgR₂
-  have hlog : 0 ≤ Real.log q := Real.log_natCast_nonneg q
-  have hm := mul_le_mul_of_nonneg_right (by linarith :
-    (∑ k ∈ s, ((symmDiff (f k) (f' k)).card : ℝ)) +
-      ∑ l ∈ t, ((symmDiff (g l) (g' l)).card : ℝ) ≤
-    min (S₁.card : ℝ) (R₁.card : ℝ) * ∑ k ∈ s, boundary (symmDiff (f k) (f' k)) +
-      min (S₂.card : ℝ) (R₂.card : ℝ) * ∑ l ∈ t, boundary (symmDiff (g l) (g' l))) hlog
-  nlinarith
+  have h0 := abs_mutualInformation_both_sub_le_of_card_le Ω hΩ
+    (s.inf f) (s.inf f') (t.inf g) (t.inf g') _ _
+    (card_symmDiff_inf_le_min_colRow_mul_sum_bdry_of_properBox s f f' S₁ R₁
+      hproperS₁ hproperR₁ hfS₁ hfR₁)
+    (card_symmDiff_inf_le_min_colRow_mul_sum_bdry_of_properBox t g g' S₂ R₂
+      hproperS₂ hproperR₂ hgS₂ hgR₂)
+  linarith
 
 theorem abs_mutualInformation_inf_both_sub_le_add_two_min_colRow_log_bdry_of_compl_properBox₂
     {q : ℕ} {ι κ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -1795,15 +1751,9 @@ theorem abs_mutualInformation_inf_both_sub_le_add_two_min_colRow_log_bdry_of_com
           ∑ l ∈ t, boundary (symmDiff (g l) (g' l)) :=
   abs_mutualInformation_inf_both_sub_le_add_two_min_colRow_log_bdry_of_properBox₂ Ω hΩ
     s f f' t g g' S₁ R₁ S₂ R₂ hproperS₁ hproperR₁
-    (fun k hk _ _ hij => mem_of_mem_symmDiff_of_compl
-      (fun x hx => hfS₁ k hk x.1 x.2 hx) (fun x hx => hf'S₁ k hk x.1 x.2 hx) hij)
-    (fun k hk _ _ hij => mem_of_mem_symmDiff_of_compl
-      (fun x hx => hfR₁ k hk x.1 x.2 hx) (fun x hx => hf'R₁ k hk x.1 x.2 hx) hij)
+    (forall_mem_symmDiff_of_compl hfS₁ hf'S₁) (forall_mem_symmDiff_of_compl hfR₁ hf'R₁)
     hproperS₂ hproperR₂
-    (fun l hl _ _ hij => mem_of_mem_symmDiff_of_compl
-      (fun x hx => hgS₂ l hl x.1 x.2 hx) (fun x hx => hg'S₂ l hl x.1 x.2 hx) hij)
-    (fun l hl _ _ hij => mem_of_mem_symmDiff_of_compl
-      (fun x hx => hgR₂ l hl x.1 x.2 hx) (fun x hx => hg'R₂ l hl x.1 x.2 hx) hij)
+    (forall_mem_symmDiff_of_compl hgS₂ hg'S₂) (forall_mem_symmDiff_of_compl hgR₂ hg'R₂)
 
 theorem abs_conditionalMutualInformation_inf₃_sub_le_sum_singleton
     {q : ℕ} {ι κ μ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -1831,27 +1781,12 @@ theorem abs_conditionalMutualInformation_inf₃_sub_le_card
         conditionalMutualInformation Ω (s.inf f') (t.inf g') (u.inf h')| ≤
       2 * ((∑ k ∈ s, ((symmDiff (f k) (f' k)).card : ℝ)) +
         (∑ l ∈ t, ((symmDiff (g l) (g' l)).card : ℝ)) +
-        (∑ m ∈ u, ((symmDiff (h m) (h' m)).card : ℝ))) * Real.log q := by
-  refine (abs_conditionalMutualInformation_three_sub_le_card Ω hΩ
-    (s.inf f) (s.inf f') (t.inf g) (t.inf g') (u.inf h) (u.inf h')).trans ?_
-  have hs : ((symmDiff (s.inf f) (s.inf f')).card : ℝ) ≤
-      ∑ k ∈ s, ((symmDiff (f k) (f' k)).card : ℝ) := by
-    exact_mod_cast card_symmDiff_inf_le s f f'
-  have ht : ((symmDiff (t.inf g) (t.inf g')).card : ℝ) ≤
-      ∑ l ∈ t, ((symmDiff (g l) (g' l)).card : ℝ) := by
-    exact_mod_cast card_symmDiff_inf_le t g g'
-  have hu : ((symmDiff (u.inf h) (u.inf h')).card : ℝ) ≤
-      ∑ m ∈ u, ((symmDiff (h m) (h' m)).card : ℝ) := by
-    exact_mod_cast card_symmDiff_inf_le u h h'
-  have hlog : 0 ≤ Real.log q := Real.log_natCast_nonneg q
-  have hm := mul_le_mul_of_nonneg_right (by linarith :
-    ((symmDiff (s.inf f) (s.inf f')).card : ℝ) +
-      (symmDiff (t.inf g) (t.inf g')).card +
-      (symmDiff (u.inf h) (u.inf h')).card ≤
-    (∑ k ∈ s, ((symmDiff (f k) (f' k)).card : ℝ)) +
-      (∑ l ∈ t, ((symmDiff (g l) (g' l)).card : ℝ)) +
-      ∑ m ∈ u, ((symmDiff (h m) (h' m)).card : ℝ)) hlog
-  linarith
+        (∑ m ∈ u, ((symmDiff (h m) (h' m)).card : ℝ))) * Real.log q :=
+  abs_conditionalMutualInformation_three_sub_le_of_card_le Ω hΩ
+    (s.inf f) (s.inf f') (t.inf g) (t.inf g') (u.inf h) (u.inf h') _ _ _
+    (card_symmDiff_inf_le_real s f f')
+    (card_symmDiff_inf_le_real t g g')
+    (card_symmDiff_inf_le_real u h h')
 
 theorem abs_conditionalMutualInformation_inf₃_sub_le_add_two_min_colRow_log_bdry_of_properBox₃
     {q : ℕ} {ι κ μ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -1876,22 +1811,15 @@ theorem abs_conditionalMutualInformation_inf₃_sub_le_add_two_min_colRow_log_bd
           ∑ l ∈ t, boundary (symmDiff (g l) (g' l)) +
         (2 * min (S₃.card : ℝ) (R₃.card : ℝ) * Real.log q) *
           ∑ m ∈ u, boundary (symmDiff (h m) (h' m)) := by
-  have hcard := abs_conditionalMutualInformation_inf₃_sub_le_card Ω hΩ s f f' t g g' u h h'
-  have hiso₁ := sum_card_symmDiff_le_min_colRow_mul_sum_bdry_of_properBox
-    s f f' S₁ R₁ hproperS₁ hproperR₁ hfS₁ hfR₁
-  have hiso₂ := sum_card_symmDiff_le_min_colRow_mul_sum_bdry_of_properBox
-    t g g' S₂ R₂ hproperS₂ hproperR₂ hgS₂ hgR₂
-  have hiso₃ := sum_card_symmDiff_le_min_colRow_mul_sum_bdry_of_properBox
-    u h h' S₃ R₃ hproperS₃ hproperR₃ hhS₃ hhR₃
-  have hlog : 0 ≤ Real.log q := Real.log_natCast_nonneg q
-  have hm := mul_le_mul_of_nonneg_right (by linarith :
-    (∑ k ∈ s, ((symmDiff (f k) (f' k)).card : ℝ)) +
-      (∑ l ∈ t, ((symmDiff (g l) (g' l)).card : ℝ)) +
-      ∑ m ∈ u, ((symmDiff (h m) (h' m)).card : ℝ) ≤
-    min (S₁.card : ℝ) (R₁.card : ℝ) * ∑ k ∈ s, boundary (symmDiff (f k) (f' k)) +
-      min (S₂.card : ℝ) (R₂.card : ℝ) * ∑ l ∈ t, boundary (symmDiff (g l) (g' l)) +
-      min (S₃.card : ℝ) (R₃.card : ℝ) * ∑ m ∈ u, boundary (symmDiff (h m) (h' m))) hlog
-  nlinarith
+  have h0 := abs_conditionalMutualInformation_three_sub_le_of_card_le Ω hΩ
+    (s.inf f) (s.inf f') (t.inf g) (t.inf g') (u.inf h) (u.inf h') _ _ _
+    (card_symmDiff_inf_le_min_colRow_mul_sum_bdry_of_properBox s f f' S₁ R₁
+      hproperS₁ hproperR₁ hfS₁ hfR₁)
+    (card_symmDiff_inf_le_min_colRow_mul_sum_bdry_of_properBox t g g' S₂ R₂
+      hproperS₂ hproperR₂ hgS₂ hgR₂)
+    (card_symmDiff_inf_le_min_colRow_mul_sum_bdry_of_properBox u h h' S₃ R₃
+      hproperS₃ hproperR₃ hhS₃ hhR₃)
+  linarith
 
 theorem abs_conditionalMutualInformation_inf₃_sub_le_add_two_min_colRow_log_bdry_of_compl_properBox₃
     {q : ℕ} {ι κ μ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -1924,20 +1852,11 @@ theorem abs_conditionalMutualInformation_inf₃_sub_le_add_two_min_colRow_log_bd
           ∑ m ∈ u, boundary (symmDiff (h m) (h' m)) :=
   abs_conditionalMutualInformation_inf₃_sub_le_add_two_min_colRow_log_bdry_of_properBox₃ Ω hΩ
     s f f' t g g' u h h' S₁ R₁ S₂ R₂ S₃ R₃ hproperS₁ hproperR₁
-    (fun k hk _ _ hij => mem_of_mem_symmDiff_of_compl
-      (fun x hx => hfS₁ k hk x.1 x.2 hx) (fun x hx => hf'S₁ k hk x.1 x.2 hx) hij)
-    (fun k hk _ _ hij => mem_of_mem_symmDiff_of_compl
-      (fun x hx => hfR₁ k hk x.1 x.2 hx) (fun x hx => hf'R₁ k hk x.1 x.2 hx) hij)
+    (forall_mem_symmDiff_of_compl hfS₁ hf'S₁) (forall_mem_symmDiff_of_compl hfR₁ hf'R₁)
     hproperS₂ hproperR₂
-    (fun l hl _ _ hij => mem_of_mem_symmDiff_of_compl
-      (fun x hx => hgS₂ l hl x.1 x.2 hx) (fun x hx => hg'S₂ l hl x.1 x.2 hx) hij)
-    (fun l hl _ _ hij => mem_of_mem_symmDiff_of_compl
-      (fun x hx => hgR₂ l hl x.1 x.2 hx) (fun x hx => hg'R₂ l hl x.1 x.2 hx) hij)
+    (forall_mem_symmDiff_of_compl hgS₂ hg'S₂) (forall_mem_symmDiff_of_compl hgR₂ hg'R₂)
     hproperS₃ hproperR₃
-    (fun m hm _ _ hij => mem_of_mem_symmDiff_of_compl
-      (fun x hx => hhS₃ m hm x.1 x.2 hx) (fun x hx => hh'S₃ m hm x.1 x.2 hx) hij)
-    (fun m hm _ _ hij => mem_of_mem_symmDiff_of_compl
-      (fun x hx => hhR₃ m hm x.1 x.2 hx) (fun x hx => hh'R₃ m hm x.1 x.2 hx) hij)
+    (forall_mem_symmDiff_of_compl hhS₃ hh'S₃) (forall_mem_symmDiff_of_compl hhR₃ hh'R₃)
 
 theorem abs_tripartiteInformation_inf₃_sub_le_sum_singleton
     {q : ℕ} {ι κ μ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -1965,27 +1884,12 @@ theorem abs_tripartiteInformation_inf₃_sub_le_card
         tripartiteInformation Ω (s.inf f') (t.inf g') (u.inf h')| ≤
       2 * ((∑ k ∈ s, ((symmDiff (f k) (f' k)).card : ℝ)) +
         (∑ l ∈ t, ((symmDiff (g l) (g' l)).card : ℝ)) +
-        (∑ m ∈ u, ((symmDiff (h m) (h' m)).card : ℝ))) * Real.log q := by
-  refine (abs_tripartiteInformation_three_sub_le_card Ω hΩ
-    (s.inf f) (s.inf f') (t.inf g) (t.inf g') (u.inf h) (u.inf h')).trans ?_
-  have hs : ((symmDiff (s.inf f) (s.inf f')).card : ℝ) ≤
-      ∑ k ∈ s, ((symmDiff (f k) (f' k)).card : ℝ) := by
-    exact_mod_cast card_symmDiff_inf_le s f f'
-  have ht : ((symmDiff (t.inf g) (t.inf g')).card : ℝ) ≤
-      ∑ l ∈ t, ((symmDiff (g l) (g' l)).card : ℝ) := by
-    exact_mod_cast card_symmDiff_inf_le t g g'
-  have hu : ((symmDiff (u.inf h) (u.inf h')).card : ℝ) ≤
-      ∑ m ∈ u, ((symmDiff (h m) (h' m)).card : ℝ) := by
-    exact_mod_cast card_symmDiff_inf_le u h h'
-  have hlog : 0 ≤ Real.log q := Real.log_natCast_nonneg q
-  have hm := mul_le_mul_of_nonneg_right (by linarith :
-    ((symmDiff (s.inf f) (s.inf f')).card : ℝ) +
-      (symmDiff (t.inf g) (t.inf g')).card +
-      (symmDiff (u.inf h) (u.inf h')).card ≤
-    (∑ k ∈ s, ((symmDiff (f k) (f' k)).card : ℝ)) +
-      (∑ l ∈ t, ((symmDiff (g l) (g' l)).card : ℝ)) +
-      ∑ m ∈ u, ((symmDiff (h m) (h' m)).card : ℝ)) hlog
-  linarith
+        (∑ m ∈ u, ((symmDiff (h m) (h' m)).card : ℝ))) * Real.log q :=
+  abs_tripartiteInformation_three_sub_le_of_card_le Ω hΩ
+    (s.inf f) (s.inf f') (t.inf g) (t.inf g') (u.inf h) (u.inf h') _ _ _
+    (card_symmDiff_inf_le_real s f f')
+    (card_symmDiff_inf_le_real t g g')
+    (card_symmDiff_inf_le_real u h h')
 
 theorem abs_tripartiteInformation_inf₃_sub_le_add_two_min_colRow_log_bdry_of_properBox₃
     {q : ℕ} {ι κ μ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -2010,22 +1914,15 @@ theorem abs_tripartiteInformation_inf₃_sub_le_add_two_min_colRow_log_bdry_of_p
           ∑ l ∈ t, boundary (symmDiff (g l) (g' l)) +
         (2 * min (S₃.card : ℝ) (R₃.card : ℝ) * Real.log q) *
           ∑ m ∈ u, boundary (symmDiff (h m) (h' m)) := by
-  have hcard := abs_tripartiteInformation_inf₃_sub_le_card Ω hΩ s f f' t g g' u h h'
-  have hiso₁ := sum_card_symmDiff_le_min_colRow_mul_sum_bdry_of_properBox
-    s f f' S₁ R₁ hproperS₁ hproperR₁ hfS₁ hfR₁
-  have hiso₂ := sum_card_symmDiff_le_min_colRow_mul_sum_bdry_of_properBox
-    t g g' S₂ R₂ hproperS₂ hproperR₂ hgS₂ hgR₂
-  have hiso₃ := sum_card_symmDiff_le_min_colRow_mul_sum_bdry_of_properBox
-    u h h' S₃ R₃ hproperS₃ hproperR₃ hhS₃ hhR₃
-  have hlog : 0 ≤ Real.log q := Real.log_natCast_nonneg q
-  have hm := mul_le_mul_of_nonneg_right (by linarith :
-    (∑ k ∈ s, ((symmDiff (f k) (f' k)).card : ℝ)) +
-      (∑ l ∈ t, ((symmDiff (g l) (g' l)).card : ℝ)) +
-      ∑ m ∈ u, ((symmDiff (h m) (h' m)).card : ℝ) ≤
-    min (S₁.card : ℝ) (R₁.card : ℝ) * ∑ k ∈ s, boundary (symmDiff (f k) (f' k)) +
-      min (S₂.card : ℝ) (R₂.card : ℝ) * ∑ l ∈ t, boundary (symmDiff (g l) (g' l)) +
-      min (S₃.card : ℝ) (R₃.card : ℝ) * ∑ m ∈ u, boundary (symmDiff (h m) (h' m))) hlog
-  nlinarith
+  have h0 := abs_tripartiteInformation_three_sub_le_of_card_le Ω hΩ
+    (s.inf f) (s.inf f') (t.inf g) (t.inf g') (u.inf h) (u.inf h') _ _ _
+    (card_symmDiff_inf_le_min_colRow_mul_sum_bdry_of_properBox s f f' S₁ R₁
+      hproperS₁ hproperR₁ hfS₁ hfR₁)
+    (card_symmDiff_inf_le_min_colRow_mul_sum_bdry_of_properBox t g g' S₂ R₂
+      hproperS₂ hproperR₂ hgS₂ hgR₂)
+    (card_symmDiff_inf_le_min_colRow_mul_sum_bdry_of_properBox u h h' S₃ R₃
+      hproperS₃ hproperR₃ hhS₃ hhR₃)
+  linarith
 
 theorem abs_tripartiteInformation_inf₃_sub_le_add_two_min_colRow_log_bdry_of_compl_properBox₃
     {q : ℕ} {ι κ μ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -2058,20 +1955,11 @@ theorem abs_tripartiteInformation_inf₃_sub_le_add_two_min_colRow_log_bdry_of_c
           ∑ m ∈ u, boundary (symmDiff (h m) (h' m)) :=
   abs_tripartiteInformation_inf₃_sub_le_add_two_min_colRow_log_bdry_of_properBox₃ Ω hΩ
     s f f' t g g' u h h' S₁ R₁ S₂ R₂ S₃ R₃ hproperS₁ hproperR₁
-    (fun k hk _ _ hij => mem_of_mem_symmDiff_of_compl
-      (fun x hx => hfS₁ k hk x.1 x.2 hx) (fun x hx => hf'S₁ k hk x.1 x.2 hx) hij)
-    (fun k hk _ _ hij => mem_of_mem_symmDiff_of_compl
-      (fun x hx => hfR₁ k hk x.1 x.2 hx) (fun x hx => hf'R₁ k hk x.1 x.2 hx) hij)
+    (forall_mem_symmDiff_of_compl hfS₁ hf'S₁) (forall_mem_symmDiff_of_compl hfR₁ hf'R₁)
     hproperS₂ hproperR₂
-    (fun l hl _ _ hij => mem_of_mem_symmDiff_of_compl
-      (fun x hx => hgS₂ l hl x.1 x.2 hx) (fun x hx => hg'S₂ l hl x.1 x.2 hx) hij)
-    (fun l hl _ _ hij => mem_of_mem_symmDiff_of_compl
-      (fun x hx => hgR₂ l hl x.1 x.2 hx) (fun x hx => hg'R₂ l hl x.1 x.2 hx) hij)
+    (forall_mem_symmDiff_of_compl hgS₂ hg'S₂) (forall_mem_symmDiff_of_compl hgR₂ hg'R₂)
     hproperS₃ hproperR₃
-    (fun m hm _ _ hij => mem_of_mem_symmDiff_of_compl
-      (fun x hx => hhS₃ m hm x.1 x.2 hx) (fun x hx => hh'S₃ m hm x.1 x.2 hx) hij)
-    (fun m hm _ _ hij => mem_of_mem_symmDiff_of_compl
-      (fun x hx => hhR₃ m hm x.1 x.2 hx) (fun x hx => hh'R₃ m hm x.1 x.2 hx) hij)
+    (forall_mem_symmDiff_of_compl hhS₃ hh'S₃) (forall_mem_symmDiff_of_compl hhR₃ hh'R₃)
 
 theorem exists_biUnion_vonNeumannEntropy_sub_gt_sum_boundary_of_symmDiff_compl_properBox :
     ∃ (f f' : Fin 2 → Finset (Vertex 2)) (S R : Finset (Fin 2)),
@@ -2144,30 +2032,6 @@ theorem exists_inf_vonNeumannEntropy_sub_gt_sum_vonNeumannEntropy_symmDiff :
   rw [hsum, hent]
   exact Real.log_pos (by norm_num)
 
-theorem card_symmDiff_biUnion_le_real
-    {ι : Type*} (s : Finset ι) (f f' : ι → Finset (Vertex L)) :
-    ((symmDiff (s.biUnion f) (s.biUnion f')).card : ℝ) ≤
-      ∑ k ∈ s, ((symmDiff (f k) (f' k)).card : ℝ) := by
-  exact_mod_cast card_symmDiff_biUnion_le s f f'
-
-theorem card_symmDiff_inf_le_real
-    {ι : Type*} (s : Finset ι) (f f' : ι → Finset (Vertex L)) :
-    ((symmDiff (s.inf f) (s.inf f')).card : ℝ) ≤
-      ∑ k ∈ s, ((symmDiff (f k) (f' k)).card : ℝ) := by
-  exact_mod_cast card_symmDiff_inf_le s f f'
-
-theorem card_symmDiff_biUnion_le_min_colRow_mul_sum_bdry_of_properBox
-    {ι : Type*} (s : Finset ι) (f f' : ι → Finset (Vertex L))
-    (S R : Finset (Fin L))
-    (hproperS : ∃ j₀ : Fin L, j₀ ∉ S) (hproperR : ∃ i₀ : Fin L, i₀ ∉ R)
-    (hfS : ∀ k ∈ s, ∀ i j : Fin L, (i, j) ∈ symmDiff (f k) (f' k) → j ∈ S)
-    (hfR : ∀ k ∈ s, ∀ i j : Fin L, (i, j) ∈ symmDiff (f k) (f' k) → i ∈ R) :
-    ((symmDiff (s.biUnion f) (s.biUnion f')).card : ℝ) ≤
-      min (S.card : ℝ) (R.card : ℝ) * ∑ k ∈ s, boundary (symmDiff (f k) (f' k)) :=
-  (card_symmDiff_biUnion_le_real s f f').trans
-    (sum_card_symmDiff_le_min_colRow_mul_sum_bdry_of_properBox s f f' S R
-      hproperS hproperR hfS hfR)
-
 theorem card_symmDiff_biUnion_le_min_colRow_mul_sum_bdry_of_compl_properBox
     {ι : Type*} (s : Finset ι) (f f' : ι → Finset (Vertex L))
     (S R : Finset (Fin L))
@@ -2181,18 +2045,6 @@ theorem card_symmDiff_biUnion_le_min_colRow_mul_sum_bdry_of_compl_properBox
   (card_symmDiff_biUnion_le_real s f f').trans
     (sum_card_symmDiff_le_min_colRow_mul_sum_bdry_of_compl_properBox s f f' S R
       hproperS hproperR hfS hf'S hfR hf'R)
-
-theorem card_symmDiff_inf_le_min_colRow_mul_sum_bdry_of_properBox
-    {ι : Type*} (s : Finset ι) (f f' : ι → Finset (Vertex L))
-    (S R : Finset (Fin L))
-    (hproperS : ∃ j₀ : Fin L, j₀ ∉ S) (hproperR : ∃ i₀ : Fin L, i₀ ∉ R)
-    (hfS : ∀ k ∈ s, ∀ i j : Fin L, (i, j) ∈ symmDiff (f k) (f' k) → j ∈ S)
-    (hfR : ∀ k ∈ s, ∀ i j : Fin L, (i, j) ∈ symmDiff (f k) (f' k) → i ∈ R) :
-    ((symmDiff (s.inf f) (s.inf f')).card : ℝ) ≤
-      min (S.card : ℝ) (R.card : ℝ) * ∑ k ∈ s, boundary (symmDiff (f k) (f' k)) :=
-  (card_symmDiff_inf_le_real s f f').trans
-    (sum_card_symmDiff_le_min_colRow_mul_sum_bdry_of_properBox s f f' S R
-      hproperS hproperR hfS hfR)
 
 theorem card_symmDiff_inf_le_min_colRow_mul_sum_bdry_of_compl_properBox
     {ι : Type*} (s : Finset ι) (f f' : ι → Finset (Vertex L))
@@ -2217,16 +2069,6 @@ theorem abs_conditionalEntropy_both_sub_le_of_sum_singleton_le
   have h0 := abs_conditionalEntropy_both_sub_le_sum_singleton Ω hΩ A A' B B'
   linarith
 
-theorem abs_conditionalEntropy_both_sub_le_of_card_le
-    {q : ℕ} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
-    (A A' B B' : Finset (Vertex L)) (CA CB : ℝ)
-    (hA : ((symmDiff A A').card : ℝ) ≤ CA)
-    (hB : ((symmDiff B B').card : ℝ) ≤ CB) :
-    |conditionalEntropy Ω A B - conditionalEntropy Ω A' B'| ≤
-      (CA + 2 * CB) * Real.log q := by
-  refine (abs_conditionalEntropy_both_sub_le_card Ω hΩ A A' B B').trans ?_
-  exact mul_le_mul_of_nonneg_right (by linarith) (Real.log_natCast_nonneg q)
-
 theorem abs_mutualInformation_both_sub_le_of_sum_singleton_le
     {q : ℕ} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (A A' B B' : Finset (Vertex L)) (EA EB : ℝ)
@@ -2234,19 +2076,6 @@ theorem abs_mutualInformation_both_sub_le_of_sum_singleton_le
     (hB : ∑ x ∈ symmDiff B B', vonNeumannEntropy Ω {x} ≤ EB) :
     |mutualInformation Ω A B - mutualInformation Ω A' B'| ≤ 2 * (EA + EB) := by
   have h0 := abs_mutualInformation_both_sub_le_sum_singleton Ω hΩ A A' B B'
-  linarith
-
-theorem abs_mutualInformation_both_sub_le_of_card_le
-    {q : ℕ} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
-    (A A' B B' : Finset (Vertex L)) (CA CB : ℝ)
-    (hA : ((symmDiff A A').card : ℝ) ≤ CA)
-    (hB : ((symmDiff B B').card : ℝ) ≤ CB) :
-    |mutualInformation Ω A B - mutualInformation Ω A' B'| ≤
-      2 * (CA + CB) * Real.log q := by
-  refine (abs_mutualInformation_both_sub_le_card Ω hΩ A A' B B').trans ?_
-  have hm := mul_le_mul_of_nonneg_right (by linarith :
-    ((symmDiff A A').card : ℝ) + (symmDiff B B').card ≤ CA + CB)
-    (Real.log_natCast_nonneg q)
   linarith
 
 theorem abs_conditionalMutualInformation_three_sub_le_of_sum_singleton_le
@@ -2260,20 +2089,6 @@ theorem abs_conditionalMutualInformation_three_sub_le_of_sum_singleton_le
   have h0 := abs_conditionalMutualInformation_three_sub_le_two_sum_singleton Ω hΩ A A' B B' C C'
   linarith
 
-theorem abs_conditionalMutualInformation_three_sub_le_of_card_le
-    {q : ℕ} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
-    (A A' B B' C C' : Finset (Vertex L)) (CA CB CC : ℝ)
-    (hA : ((symmDiff A A').card : ℝ) ≤ CA)
-    (hB : ((symmDiff B B').card : ℝ) ≤ CB)
-    (hC : ((symmDiff C C').card : ℝ) ≤ CC) :
-    |conditionalMutualInformation Ω A B C - conditionalMutualInformation Ω A' B' C'| ≤
-      2 * (CA + CB + CC) * Real.log q := by
-  refine (abs_conditionalMutualInformation_three_sub_le_card Ω hΩ A A' B B' C C').trans ?_
-  have hm := mul_le_mul_of_nonneg_right (by linarith :
-    ((symmDiff A A').card : ℝ) + (symmDiff B B').card + (symmDiff C C').card ≤ CA + CB + CC)
-    (Real.log_natCast_nonneg q)
-  linarith
-
 theorem abs_tripartiteInformation_three_sub_le_of_sum_singleton_le
     {q : ℕ} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (A A' B B' C C' : Finset (Vertex L)) (EA EB EC : ℝ)
@@ -2283,20 +2098,6 @@ theorem abs_tripartiteInformation_three_sub_le_of_sum_singleton_le
     |tripartiteInformation Ω A B C - tripartiteInformation Ω A' B' C'| ≤
       2 * (EA + EB + EC) := by
   have h0 := abs_tripartiteInformation_three_sub_le_sum_singleton Ω hΩ A A' B B' C C'
-  linarith
-
-theorem abs_tripartiteInformation_three_sub_le_of_card_le
-    {q : ℕ} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
-    (A A' B B' C C' : Finset (Vertex L)) (CA CB CC : ℝ)
-    (hA : ((symmDiff A A').card : ℝ) ≤ CA)
-    (hB : ((symmDiff B B').card : ℝ) ≤ CB)
-    (hC : ((symmDiff C C').card : ℝ) ≤ CC) :
-    |tripartiteInformation Ω A B C - tripartiteInformation Ω A' B' C'| ≤
-      2 * (CA + CB + CC) * Real.log q := by
-  refine (abs_tripartiteInformation_three_sub_le_card Ω hΩ A A' B B' C C').trans ?_
-  have hm := mul_le_mul_of_nonneg_right (by linarith :
-    ((symmDiff A A').card : ℝ) + (symmDiff B B').card + (symmDiff C C').card ≤ CA + CB + CC)
-    (Real.log_natCast_nonneg q)
   linarith
 
 theorem abs_conditionalEntropy_biUnion_inf_sub_le_sum_singleton

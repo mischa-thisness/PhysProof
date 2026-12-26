@@ -427,13 +427,6 @@ private theorem stepApprox_refine_one_step (E : ProjectionValuedMeasure H)
   have h2k : (0 : ℝ) < (2 : ℝ)^k := pow_pos two_pos k
   have h2k1 : (0 : ℝ) < (2 : ℝ)^(k + 1) := pow_pos two_pos (k + 1)
   have h2k_eq : (2 : ℝ)^(k + 1) = 2 * (2 : ℝ)^k := by ring
-  have proj_vanish : ∀ (I : Set ℝ), Disjoint I (Ico (-(N : ℝ)) N) →
-      (E.proj I).toClm y = 0 := by
-    intro I hdisj
-    conv_lhs => rw [hy]
-    rw [← ContinuousLinearMap.comp_apply, ← E.proj_inter,
-        Set.disjoint_iff_inter_eq_empty.mp hdisj, E.proj_empty]
-    simp [OrthogonalProjection.zero]
   unfold stepApprox
   simp only [_root_.sum_apply, _root_.smul_apply]
   by_cases hk0 : k = 0
@@ -455,7 +448,7 @@ private theorem stepApprox_refine_one_step (E : ProjectionValuedMeasure H)
                1 / ↑(2 ^ (k + 1))))).toClm y) i = 0 := by
     intro i hi; rw [Finset.mem_range] at hi
     show g _ • (E.proj (Ico _ _)).toClm y = 0
-    apply smul_eq_zero_of_right; apply proj_vanish
+    apply smul_eq_zero_of_right; refine proj_apply_eq_zero_of_disjoint E ?_ hy
     rw [Set.disjoint_left]; intro t ht ht_N
     simp only [Set.mem_Ico] at ht ht_N
     push_cast at ht
@@ -479,7 +472,7 @@ private theorem stepApprox_refine_one_step (E : ProjectionValuedMeasure H)
                     ↑(2 ^ (k + 1)) + 1 / ↑(2 ^ (k + 1))))).toClm y) i = 0 := by
     intro i hi; rw [Finset.mem_range] at hi
     show g _ • (E.proj (Ico _ _)).toClm y = 0
-    apply smul_eq_zero_of_right; apply proj_vanish
+    apply smul_eq_zero_of_right; refine proj_apply_eq_zero_of_disjoint E ?_ hy
     rw [Set.disjoint_left]; intro t ht ht_N
     simp only [Set.mem_Ico] at ht ht_N
     push_cast at ht
@@ -661,6 +654,106 @@ private theorem stepApprox_stepFun_eq (E : ProjectionValuedMeasure H)
         stepFun_const_on_interval f n j_n _ hjk_in]
   exact stepApprox_refine_one_step E (stepFun f n) k N (le_trans hnN hkn) hg_const y hy
 
+theorem proj_apply_eq_zero_of_disjoint (E : ProjectionValuedMeasure H)
+    {S W : Set ℝ} (hSW : Disjoint S W) {y : H}
+    (hy : y = (E.proj W).toClm y) :
+    (E.proj S).toClm y = 0 := by
+  conv_lhs => rw [hy]
+  rw [← ContinuousLinearMap.comp_apply, ← E.proj_inter,
+      Set.disjoint_iff_inter_eq_empty.mp hSW, E.proj_empty]
+  simp [OrthogonalProjection.zero]
+
+theorem proj_dyadic_cell_window_eq_zero (E : ProjectionValuedMeasure H)
+    (N : ℕ) (m : ℕ) (ik : ℤ)
+    (hout : (ik : ℝ) / (2 : ℝ) ^ m ∉ Ico (-(N : ℝ)) (N : ℝ)) {y : H}
+    (hy : y = (E.proj (Ico (-(N : ℝ)) (N : ℝ))).toClm y) :
+    (E.proj (Ico ((ik : ℝ) / (2 : ℝ) ^ m)
+      ((ik : ℝ) / (2 : ℝ) ^ m + 1 / (2 : ℝ) ^ m))).toClm y = 0 := by
+  have h2m : (0 : ℝ) < (2 : ℝ)^m := pow_pos two_pos m
+  have hout' : (ik : ℝ) / (2 : ℝ)^m < -(N : ℝ) ∨ (N : ℝ) ≤ (ik : ℝ) / (2 : ℝ)^m := by
+    by_contra hcon
+    push_neg at hcon
+    exact hout (Set.mem_Ico.mpr ⟨hcon.1, hcon.2⟩)
+  refine proj_apply_eq_zero_of_disjoint E ?_ hy
+  rcases hout' with hlt | hge
+  ·
+    have hik : (ik : ℝ) < -(N : ℝ) * (2 : ℝ)^m := by
+      rwa [div_lt_iff₀ h2m] at hlt
+    have hikz : ik < -(N : ℤ) * (2 : ℤ)^m := by exact_mod_cast hik
+    have hik1 : (ik : ℝ) + 1 ≤ -(N : ℝ) * (2 : ℝ)^m := by exact_mod_cast hikz
+    have hup : (ik : ℝ) / (2 : ℝ)^m + 1 / (2 : ℝ)^m ≤ -(N : ℝ) := by
+      calc (ik : ℝ) / (2 : ℝ)^m + 1 / (2 : ℝ)^m
+          = ((ik : ℝ) + 1) / (2 : ℝ)^m := by ring
+        _ ≤ (-(N : ℝ) * (2 : ℝ)^m) / (2 : ℝ)^m := by
+            apply div_le_div_of_nonneg_right hik1 h2m.le
+        _ = -(N : ℝ) := by field_simp
+    rw [Set.Ico_disjoint_Ico]
+    calc min ((ik : ℝ) / (2 : ℝ)^m + 1 / (2 : ℝ)^m) (N : ℝ)
+        ≤ (ik : ℝ) / (2 : ℝ)^m + 1 / (2 : ℝ)^m := min_le_left _ _
+      _ ≤ -(N : ℝ) := hup
+      _ ≤ max ((ik : ℝ) / (2 : ℝ)^m) (-(N : ℝ)) := le_max_right _ _
+  ·
+    rw [Set.Ico_disjoint_Ico]
+    calc min ((ik : ℝ) / (2 : ℝ)^m + 1 / (2 : ℝ)^m) (N : ℝ)
+        ≤ (N : ℝ) := min_le_right _ _
+      _ ≤ (ik : ℝ) / (2 : ℝ)^m := hge
+      _ ≤ max ((ik : ℝ) / (2 : ℝ)^m) (-(N : ℝ)) := le_max_left _ _
+
+private lemma norm_sub_stepFun_lt_of_proj_ne_zero (E : ProjectionValuedMeasure H)
+    (f : ℝ → ℂ) {N n m : ℕ} {y : H} (hy : y = (E.proj (Ico (-(N : ℝ)) N)).toClm y)
+    {δ η : ℝ} (hnδ : 1 / (2 : ℝ)^n < δ)
+    (hδ : ∀ a ∈ Icc (-(N : ℝ)) N, ∀ b ∈ Icc (-(N : ℝ)) N,
+      dist a b < δ → dist (f a) (f b) < η)
+    (ik : ℤ) (hne : (E.proj (Ico ((ik : ℝ) / (2 : ℝ)^m)
+      ((ik : ℝ) / (2 : ℝ)^m + 1 / (2 : ℝ)^m))).toClm y ≠ 0) :
+    ‖f ((ik : ℝ) / (2 : ℝ)^m) - stepFun f n ((ik : ℝ) / (2 : ℝ)^m)‖ < η := by
+  have h2n : (0 : ℝ) < (2 : ℝ)^n := pow_pos two_pos n
+  have hmem : (ik : ℝ) / (2 : ℝ)^m ∈ Ico (-(N : ℝ)) (N : ℝ) := by
+    by_contra hout
+    exact hne (proj_dyadic_cell_window_eq_zero E N m ik hout hy)
+  simp only [stepFun]
+  set val := (ik : ℝ) / (2 : ℝ)^m
+  set val2 := ↑⌊val * (2 : ℝ)^n⌋ / (2 : ℝ)^n
+  have hval_lo : -(N : ℝ) ≤ val := hmem.1
+  have hval_hi : val < (N : ℝ) := hmem.2
+  have hclose : dist val val2 < 1 / (2 : ℝ)^n := by
+    rw [Real.dist_eq]
+    have hfl := Int.floor_le (val * (2 : ℝ)^n)
+    have hfl1 := Int.lt_floor_add_one (val * (2 : ℝ)^n)
+    rw [abs_lt]
+    constructor
+    ·
+      simp only [val2]
+      have : ↑⌊val * (2 : ℝ)^n⌋ / (2 : ℝ)^n ≤ val := by
+        rwa [div_le_iff₀ h2n]
+      linarith [div_pos one_pos h2n]
+    ·
+      simp only [val2]
+      have hlt : val * (2 : ℝ)^n < ↑⌊val * (2 : ℝ) ^ n⌋ + 1 := hfl1
+      have : val < (↑⌊val * (2 : ℝ) ^ n⌋ + 1) / (2 : ℝ)^n :=
+        (lt_div_iff₀ h2n).mpr hlt
+      have : (↑⌊val * (2 : ℝ) ^ n⌋ + 1) / (2 : ℝ)^n =
+        ↑⌊val * (2 : ℝ) ^ n⌋ / (2 : ℝ)^n + 1 / (2 : ℝ)^n := by ring
+      linarith
+  have hval2_lo : -(N : ℝ) ≤ val2 := by
+    simp only [val2]
+    rw [le_div_iff₀ h2n]
+    have : -(N : ℝ) * (2 : ℝ)^n ≤ val * (2 : ℝ)^n :=
+      mul_le_mul_of_nonneg_right hval_lo h2n.le
+    calc -(N : ℝ) * (2 : ℝ)^n
+        = ↑(-(N : ℤ) * (2 : ℤ)^n : ℤ) := by push_cast; ring
+      _ ≤ ↑⌊val * (2 : ℝ)^n⌋ := by
+          exact_mod_cast Int.le_floor.mpr (by push_cast; linarith)
+  have hval2_hi : val2 ≤ (N : ℝ) := by
+    simp only [val2]
+    have hfl : ↑⌊val * (2 : ℝ)^n⌋ / (2 : ℝ)^n ≤ val := by
+      rw [div_le_iff₀ h2n]; exact_mod_cast Int.floor_le (val * (2 : ℝ)^n)
+    linarith [le_of_lt hval_hi]
+  have hval2_icc : val2 ∈ Icc (-(N : ℝ)) N := ⟨hval2_lo, hval2_hi⟩
+  have hdist_small : dist val val2 < δ := lt_trans hclose hnδ
+  have hfclose := hδ val ⟨hval_lo, hval_hi.le⟩ val2 hval2_icc hdist_small
+  rwa [dist_eq_norm] at hfclose
+
 theorem cauchySeq_stepApprox_fixed (E : ProjectionValuedMeasure H)
     (f : ℝ → ℂ) (C : ℝ) (_hC : 0 ≤ C)
     (_hf : ∀ t, ‖f t‖ ≤ C) (hfc : Continuous f) (N : ℕ) (y : H)
@@ -743,99 +836,13 @@ theorem cauchySeq_stepApprox_fixed (E : ProjectionValuedMeasure H)
   have hcoeff_small : ∀ k ∈ S, pv k ≠ 0 →
       ‖coeff k‖ < ε / (‖y‖ + 1) := by
     intro k _ hpv_ne
-    simp only [coeff, g, Pi.sub_apply, stepFun]
-    set ik := (-(m : ℤ) * (2 : ℤ)^m + k : ℤ)
-    set val := (ik : ℝ) / (2 : ℝ)^m
-    set val2 := ↑⌊val * (2 : ℝ)^n⌋ / (2 : ℝ)^n
-    have h2n : (0 : ℝ) < (2 : ℝ)^n := pow_pos two_pos n
-    have h2m : (0 : ℝ) < (2 : ℝ)^m := pow_pos two_pos m
-    have hclose : dist val val2 < 1 / (2 : ℝ)^n := by
-      rw [Real.dist_eq]
-      have hfl := Int.floor_le (val * (2 : ℝ)^n)
-      have hfl1 := Int.lt_floor_add_one (val * (2 : ℝ)^n)
-      rw [abs_lt]
-      constructor
-      ·
-        simp only [val2]
-        have : ↑⌊val * (2 : ℝ)^n⌋ / (2 : ℝ)^n ≤ val := by
-          rwa [div_le_iff₀ h2n]
-        linarith [div_pos one_pos h2n]
-      ·
-        simp only [val2]
-        have hlt : val * (2 : ℝ)^n < ↑⌊val * (2 : ℝ) ^ n⌋ + 1 := hfl1
-        have : val < (↑⌊val * (2 : ℝ) ^ n⌋ + 1) / (2 : ℝ)^n :=
-          (lt_div_iff₀ h2n).mpr hlt
-        have : (↑⌊val * (2 : ℝ) ^ n⌋ + 1) / (2 : ℝ)^n =
-          ↑⌊val * (2 : ℝ) ^ n⌋ / (2 : ℝ)^n + 1 / (2 : ℝ)^n := by ring
-        linarith
     have h12n_lt_delta : 1 / (2 : ℝ)^n < δ :=
       calc 1 / (2 : ℝ)^n ≤ 1 / (2 : ℝ)^K₀ := by
             apply div_le_div_of_nonneg_left (by positivity) (pow_pos two_pos K₀)
             exact_mod_cast Nat.pow_le_pow_right (by norm_num : 1 ≤ 2) hnK₀
         _ < δ := hK₀
-    have hval_lo : -(N : ℝ) ≤ val := by
-      by_contra hlt
-      push_neg at hlt
-      have hval_up : val + 1 / (2 : ℝ)^m ≤ -(N : ℝ) := by
-        have : ik < -(N : ℤ) * (2 : ℤ)^m := by
-          have : (ik : ℝ) / (2 : ℝ)^m < -(N : ℝ) := hlt
-          have : (ik : ℝ) < -(N : ℝ) * (2 : ℝ)^m := by
-            rwa [div_lt_iff₀ h2m] at this
-          exact_mod_cast this
-        have : (ik : ℝ) + 1 ≤ -(N : ℝ) * (2 : ℝ)^m := by exact_mod_cast this
-        calc val + 1 / (2 : ℝ)^m = ((ik : ℝ) + 1) / (2 : ℝ)^m := by
-              simp only [val]; ring
-          _ ≤ (-(N : ℝ) * (2 : ℝ)^m) / (2 : ℝ)^m := by
-              apply div_le_div_of_nonneg_right this h2m.le
-          _ = -(N : ℝ) := by field_simp
-      have hdisj : Disjoint (Ico val (val + 1 / (2 : ℝ)^m))
-          (Ico (-(N : ℝ)) N) := by
-        rw [Set.Ico_disjoint_Ico]
-        calc min (val + 1 / (2 : ℝ)^m) (N : ℝ)
-            ≤ val + 1 / (2 : ℝ)^m := min_le_left _ _
-          _ ≤ -(N : ℝ) := hval_up
-          _ ≤ max val (-(N : ℝ)) := le_max_right _ _
-      have : (E.proj (Ico val (val + 1 / (2 : ℝ)^m))).toClm y = 0 := by
-        conv_lhs => rw [hy]
-        rw [← ContinuousLinearMap.comp_apply, ← E.proj_inter,
-            Set.disjoint_iff_inter_eq_empty.mp hdisj, E.proj_empty]
-        simp [OrthogonalProjection.zero]
-      exact hpv_ne (by convert this using 1 <;> push_cast <;> ring_nf)
-    have hval_hi : val < (N : ℝ) := by
-      by_contra hge
-      push_neg at hge
-      have hdisj : Disjoint (Ico val (val + 1 / (2 : ℝ)^m))
-          (Ico (-(N : ℝ)) N) := by
-        rw [Set.Ico_disjoint_Ico]
-        calc min (val + 1 / (2 : ℝ)^m) (N : ℝ)
-            ≤ (N : ℝ) := min_le_right _ _
-          _ ≤ val := hge
-          _ ≤ max val (-(N : ℝ)) := le_max_left _ _
-      have : (E.proj (Ico val (val + 1 / (2 : ℝ)^m))).toClm y = 0 := by
-        conv_lhs => rw [hy]
-        rw [← ContinuousLinearMap.comp_apply, ← E.proj_inter,
-            Set.disjoint_iff_inter_eq_empty.mp hdisj, E.proj_empty]
-        simp [OrthogonalProjection.zero]
-      exact hpv_ne (by convert this using 1 <;> push_cast <;> ring_nf)
-    have hval_icc : val ∈ Icc (-(N : ℝ)) N := ⟨hval_lo, le_of_lt hval_hi⟩
-    have hval2_lo : -(N : ℝ) ≤ val2 := by
-      simp only [val2]
-      rw [le_div_iff₀ h2n]
-      have : -(N : ℝ) * (2 : ℝ)^n ≤ val * (2 : ℝ)^n :=
-        mul_le_mul_of_nonneg_right hval_lo h2n.le
-      calc -(N : ℝ) * (2 : ℝ)^n
-          = ↑(-(N : ℤ) * (2 : ℤ)^n : ℤ) := by push_cast; ring
-        _ ≤ ↑⌊val * (2 : ℝ)^n⌋ := by
-            exact_mod_cast Int.le_floor.mpr (by push_cast; linarith)
-    have hval2_hi : val2 ≤ (N : ℝ) := by
-      simp only [val2]
-      have hfl : ↑⌊val * (2 : ℝ)^n⌋ / (2 : ℝ)^n ≤ val := by
-        rw [div_le_iff₀ h2n]; exact_mod_cast Int.floor_le (val * (2 : ℝ)^n)
-      linarith [le_of_lt hval_hi]
-    have hval2_icc : val2 ∈ Icc (-(N : ℝ)) N := ⟨hval2_lo, hval2_hi⟩
-    have hdist_small : dist val val2 < δ := lt_trans hclose h12n_lt_delta
-    have hfclose := hδ val hval_icc val2 hval2_icc hdist_small
-    rwa [dist_eq_norm] at hfclose
+    exact norm_sub_stepFun_lt_of_proj_ne_zero E f (m := m) hy h12n_lt_delta hδ
+      (-(m : ℤ) * (2 : ℤ)^m + (k : ℤ)) hpv_ne
   have hbound : Finset.sum S (fun k => ‖coeff k‖^2 * (‖pv k‖ * ‖pv k‖)) ≤
       (ε / (‖y‖ + 1))^2 * (‖y‖ * ‖y‖) := by
     calc Finset.sum S (fun k => ‖coeff k‖^2 * (‖pv k‖ * ‖pv k‖))
@@ -906,6 +913,33 @@ private lemma floor_two_pow_third (k : ℕ) : ⌊(2 : ℝ) ^ (2 * k) / 3⌋ = dS
   · rw [h4]
     rw [div_lt_iff₀ (by norm_num : (0 : ℝ) < 3)]
     linarith
+
+private lemma floor_eq_of_third_mem_cell {n : ℕ} {i : ℤ}
+    (h : (1 : ℝ) / 3 ∈ Ico ((i : ℝ) / (2 : ℝ) ^ n)
+      ((i : ℝ) / (2 : ℝ) ^ n + 1 / (2 : ℝ) ^ n)) :
+    ⌊(2 : ℝ) ^ n / 3⌋ = i := by
+  have h2 : (0 : ℝ) < (2 : ℝ) ^ n := pow_pos two_pos n
+  have hup : (i : ℝ) ≤ 1 / 3 * (2 : ℝ) ^ n := by
+    have h1 := h.1
+    rwa [div_le_iff₀ h2] at h1
+  have hdown : 1 / 3 * (2 : ℝ) ^ n < (i : ℝ) + 1 := by
+    have h1 := h.2
+    have hsum : (i : ℝ) / (2 : ℝ) ^ n + 1 / (2 : ℝ) ^ n
+        = ((i : ℝ) + 1) / (2 : ℝ) ^ n := by field_simp
+    rwa [hsum, lt_div_iff₀ h2] at h1
+  rw [Int.floor_eq_iff]
+  exact ⟨by linarith, by linarith⟩
+
+private lemma dSeq_toNat_lt (k : ℕ) : (dSeq k).toNat < 2 ^ (2 * k) := by
+  have hd_cast : ((dSeq k).toNat : ℤ) = dSeq k :=
+    Int.toNat_of_nonneg (dSeq_nonneg k)
+  have hd_lt : dSeq k < 2 ^ (2 * k) := by
+    have h3 := three_mul_dSeq k
+    have h4 : (4 : ℤ) ^ k = 2 ^ (2 * k) := by rw [pow_mul]; norm_num
+    nlinarith [pow_pos (by norm_num : (0 : ℤ) < 4) k]
+  have h1 : ((dSeq k).toNat : ℤ) < (2 : ℤ) ^ (2 * k) := by
+    rw [hd_cast]; exact_mod_cast hd_lt
+  exact_mod_cast h1
 
 private noncomputable def tv (k : ℕ) : ℝ := (dSeq k : ℝ) / (2 : ℝ) ^ (2 * k)
 
@@ -1103,15 +1137,9 @@ theorem weighted_stepFun_L2_convergence_refuted
   have hd_nonneg := dSeq_nonneg (2 * i + 1)
   have hd_cast : ((dSeq (2 * i + 1)).toNat : ℤ) = dSeq (2 * i + 1) :=
     Int.toNat_of_nonneg hd_nonneg
-  have hd_lt : dSeq (2 * i + 1) < 2 ^ m := by
-    have h3 := three_mul_dSeq (2 * i + 1)
-    have h4 : (4 : ℤ) ^ (2 * i + 1) = 2 ^ m := by
-      rw [hj, pow_mul]; norm_num
-    nlinarith [pow_pos (by norm_num : (0 : ℤ) < 4) (2 * i + 1)]
   have htn : (dSeq (2 * i + 1)).toNat < 2 ^ m := by
-    have h1 : ((dSeq (2 * i + 1)).toNat : ℤ) < (2 : ℤ) ^ m := by
-      rw [hd_cast]; exact hd_lt
-    exact_mod_cast h1
+    rw [hj]
+    exact dSeq_toNat_lt (2 * i + 1)
   have hk₀_range : k₀ ∈ Finset.range (2 * m * 2 ^ m) := by
     rw [Finset.mem_range, hk₀_def]
     have h2 : (2 : ℕ) ^ m ≤ m * 2 ^ m :=
@@ -1142,31 +1170,12 @@ theorem weighted_stepFun_L2_convergence_refuted
     intro k _ hkne
     rw [hterm_def]
     simp only
-    have h2m := two_pow_pos m
     have hnot : (1 : ℝ) / 3 ∉ Ico (gp k) (gp k + 1 / (2 : ℝ) ^ m) := by
       intro hmem
       rw [hgp_def] at hmem
       simp only at hmem
       set ik : ℤ := (-(m : ℤ) * (2 : ℤ) ^ m + k : ℤ) with hik_def
-      have hfloor : ⌊(2 : ℝ) ^ m / 3⌋ = ik := by
-        have hup : (ik : ℝ) ≤ 1 / 3 * (2 : ℝ) ^ m := by
-          have h1 := hmem.1
-          rw [div_le_iff₀ h2m] at h1
-          linarith
-        have hdown : 1 / 3 * (2 : ℝ) ^ m < (ik : ℝ) + 1 := by
-          have h2 := hmem.2
-          have hsum2 : (ik : ℝ) / (2 : ℝ) ^ m + 1 / (2 : ℝ) ^ m
-              = ((ik : ℝ) + 1) / (2 : ℝ) ^ m := by
-            field_simp
-          rw [hsum2, lt_div_iff₀ h2m] at h2
-          linarith
-        rw [Int.floor_eq_iff]
-        constructor
-        · calc (ik : ℝ) ≤ 1 / 3 * (2 : ℝ) ^ m := hup
-            _ = (2 : ℝ) ^ m / 3 := by ring
-        · push_cast
-          calc (2 : ℝ) ^ m / 3 = 1 / 3 * (2 : ℝ) ^ m := by ring
-            _ < (ik : ℝ) + 1 := hdown
+      have hfloor : ⌊(2 : ℝ) ^ m / 3⌋ = ik := floor_eq_of_third_mem_cell hmem
       have hfl2 : ⌊(2 : ℝ) ^ m / 3⌋ = dSeq (2 * i + 1) := by
         rw [hj]
         exact floor_two_pow_third (2 * i + 1)
@@ -1238,80 +1247,84 @@ theorem weighted_stepFun_L2_convergence_general_yields_false
 
 assert_pure_kernel weighted_stepFun_L2_convergence_general_yields_false
 
-private lemma dSeq_toNat_lt (k : ℕ) : (dSeq k).toNat < 2 ^ (2 * k) := by
-  have hd_cast : ((dSeq k).toNat : ℤ) = dSeq k :=
-    Int.toNat_of_nonneg (dSeq_nonneg k)
-  have hd_lt : dSeq k < 2 ^ (2 * k) := by
-    have h3 := three_mul_dSeq k
-    have h4 : (4 : ℤ) ^ k = 2 ^ (2 * k) := by rw [pow_mul]; norm_num
-    nlinarith [pow_pos (by norm_num : (0 : ℤ) < 4) k]
-  have h1 : ((dSeq k).toNat : ℤ) < (2 : ℤ) ^ (2 * k) := by
-    rw [hd_cast]; exact_mod_cast hd_lt
-  exact_mod_cast h1
+private noncomputable def thirdCell (n : ℕ) : ℤ := ⌊(2 : ℝ) ^ n / 3⌋
 
-private lemma stepApprox_diracPVM_third (f : ℝ → ℂ) (k : ℕ) (hk : 1 ≤ k) :
-    (stepApprox (diracPVM (1 / 3)) f (2 * k)) 1 = f (tv k) := by
-  have h2m : (0 : ℝ) < (2 : ℝ) ^ (2 * k) := two_pow_pos (2 * k)
-  have hd_cast : ((dSeq k).toNat : ℤ) = dSeq k :=
-    Int.toNat_of_nonneg (dSeq_nonneg k)
-  have htn := dSeq_toNat_lt k
-  set k₀ : ℕ := 2 * k * 2 ^ (2 * k) + (dSeq k).toNat with hk₀
-  have hk₀_range : k₀ ∈ Finset.range (2 * (2 * k) * 2 ^ (2 * k)) := by
+private lemma thirdCell_nonneg (n : ℕ) : 0 ≤ thirdCell n := by
+  rw [thirdCell]
+  exact Int.floor_nonneg.mpr (by positivity)
+
+private lemma thirdCell_lt (n : ℕ) : thirdCell n < 2 ^ n := by
+  rw [thirdCell]
+  have h2 : (0 : ℝ) < (2 : ℝ) ^ n := two_pow_pos n
+  refine Int.floor_lt.mpr ?_
+  push_cast
+  linarith
+
+private lemma third_mem_thirdCell (n : ℕ) :
+    (1 : ℝ) / 3 ∈ Ico ((thirdCell n : ℝ) / (2 : ℝ) ^ n)
+      ((thirdCell n : ℝ) / (2 : ℝ) ^ n + 1 / (2 : ℝ) ^ n) := by
+  have h2 : (0 : ℝ) < (2 : ℝ) ^ n := two_pow_pos n
+  rw [thirdCell]
+  constructor
+  · have h := Int.floor_le ((2 : ℝ) ^ n / 3)
+    rw [div_le_div_iff₀ h2 (by norm_num : (0:ℝ) < 3)]
+    linarith
+  · have h := Int.lt_floor_add_one ((2 : ℝ) ^ n / 3)
+    have hsum : (⌊(2:ℝ)^n/3⌋ : ℝ) / (2:ℝ)^n + 1 / (2:ℝ)^n
+        = ((⌊(2:ℝ)^n/3⌋ : ℝ) + 1) / (2:ℝ)^n := by field_simp
+    rw [hsum, lt_div_iff₀ h2]
+    linarith
+
+private lemma stepApprox_diracPVM_cell (f : ℝ → ℂ) (n : ℕ) (hn : 1 ≤ n) :
+    (stepApprox (diracPVM (1 / 3)) f n) 1 = f ((thirdCell n : ℝ) / (2 : ℝ) ^ n) := by
+  have hFnn := thirdCell_nonneg n
+  have hd_cast : (((thirdCell n).toNat : ℕ) : ℤ) = thirdCell n :=
+    Int.toNat_of_nonneg hFnn
+  have htn : (thirdCell n).toNat < 2 ^ n := by
+    have h1 : (((thirdCell n).toNat : ℕ) : ℤ) < (2 : ℤ) ^ n := by
+      rw [hd_cast]; exact_mod_cast thirdCell_lt n
+    exact_mod_cast h1
+  set k₀ : ℕ := n * 2 ^ n + (thirdCell n).toNat with hk₀
+  have hk₀_range : k₀ ∈ Finset.range (2 * n * 2 ^ n) := by
     rw [Finset.mem_range, hk₀]
-    have h2 : (2 : ℕ) ^ (2 * k) ≤ 2 * k * 2 ^ (2 * k) :=
-      Nat.le_mul_of_pos_left _ (by omega : 0 < 2 * k)
-    calc 2 * k * 2 ^ (2 * k) + (dSeq k).toNat
-        < 2 * k * 2 ^ (2 * k) + 2 ^ (2 * k) := Nat.add_lt_add_left htn _
-      _ ≤ 2 * k * 2 ^ (2 * k) + 2 * k * 2 ^ (2 * k) := Nat.add_le_add_left h2 _
-      _ = 2 * (2 * k) * 2 ^ (2 * k) := by ring
-  have hZ : (((2 : ℕ) ^ (2 * k) : ℕ) : ℤ) = (2 : ℤ) ^ (2 * k) := by push_cast; ring
-  have hgp_k₀ : ((-((2 * k : ℕ) : ℤ) * (2 : ℤ) ^ (2 * k) + (k₀ : ℤ) : ℤ) : ℝ)
-      / (2 : ℝ) ^ (2 * k) = tv k := by
-    have hik : (-((2 * k : ℕ) : ℤ) * (2 : ℤ) ^ (2 * k) + (k₀ : ℤ) : ℤ) = dSeq k := by
+    have h2 : (2 : ℕ) ^ n ≤ n * 2 ^ n := Nat.le_mul_of_pos_left _ (by omega : 0 < n)
+    calc n * 2 ^ n + (thirdCell n).toNat
+        < n * 2 ^ n + 2 ^ n := Nat.add_lt_add_left htn _
+      _ ≤ n * 2 ^ n + n * 2 ^ n := Nat.add_le_add_left h2 _
+      _ = 2 * n * 2 ^ n := by ring
+  have hZ : (((2 : ℕ) ^ n : ℕ) : ℤ) = (2 : ℤ) ^ n := by push_cast; ring
+  have hN : (((2 : ℕ) ^ n : ℕ) : ℝ) = (2 : ℝ) ^ n := by push_cast; ring
+  have hgp_k₀ : ((-((n : ℕ) : ℤ) * (2 : ℤ) ^ n + (k₀ : ℤ) : ℤ) : ℝ) / (2 : ℝ) ^ n
+      = (thirdCell n : ℝ) / (2 : ℝ) ^ n := by
+    have hik : (-((n : ℕ) : ℤ) * (2 : ℤ) ^ n + (k₀ : ℤ) : ℤ) = thirdCell n := by
       rw [hk₀]; push_cast [hd_cast]; ring
-    rw [hik, tv]
+    rw [hik]
   have hoff : ∀ j : ℕ, j ≠ k₀ →
       (1 : ℝ) / 3 ∉ Ico
-        (((-((2 * k : ℕ) : ℤ) * (2 : ℤ) ^ (2 * k) + (j : ℤ) : ℤ) : ℝ) / (2 : ℝ) ^ (2 * k))
-        (((-((2 * k : ℕ) : ℤ) * (2 : ℤ) ^ (2 * k) + (j : ℤ) : ℤ) : ℝ) / (2 : ℝ) ^ (2 * k)
-          + 1 / (2 : ℝ) ^ (2 * k)) := by
+        (((-((n : ℕ) : ℤ) * (2 : ℤ) ^ n + (j : ℤ) : ℤ) : ℝ) / (2 : ℝ) ^ n)
+        (((-((n : ℕ) : ℤ) * (2 : ℤ) ^ n + (j : ℤ) : ℤ) : ℝ) / (2 : ℝ) ^ n
+          + 1 / (2 : ℝ) ^ n) := by
     intro j hjne hmem
-    set ij : ℤ := (-((2 * k : ℕ) : ℤ) * (2 : ℤ) ^ (2 * k) + (j : ℤ) : ℤ) with hij
-    have hfloor : ⌊(2 : ℝ) ^ (2 * k) / 3⌋ = ij := by
-      have hup : (ij : ℝ) ≤ 1 / 3 * (2 : ℝ) ^ (2 * k) := by
-        have h1 := hmem.1
-        rw [div_le_iff₀ h2m] at h1
-        linarith
-      have hdown : 1 / 3 * (2 : ℝ) ^ (2 * k) < (ij : ℝ) + 1 := by
-        have h2 := hmem.2
-        have hsum2 : (ij : ℝ) / (2 : ℝ) ^ (2 * k) + 1 / (2 : ℝ) ^ (2 * k)
-            = ((ij : ℝ) + 1) / (2 : ℝ) ^ (2 * k) := by field_simp
-        rw [hsum2, lt_div_iff₀ h2m] at h2
-        linarith
-      rw [Int.floor_eq_iff]
-      refine ⟨?_, ?_⟩
-      · calc (ij : ℝ) ≤ 1 / 3 * (2 : ℝ) ^ (2 * k) := hup
-          _ = (2 : ℝ) ^ (2 * k) / 3 := by ring
-      · push_cast
-        calc (2 : ℝ) ^ (2 * k) / 3 = 1 / 3 * (2 : ℝ) ^ (2 * k) := by ring
-          _ < (ij : ℝ) + 1 := hdown
-    have hij_eq : ij = dSeq k := by
-      rw [← hfloor, floor_two_pow_third k]
+    set ij : ℤ := (-((n : ℕ) : ℤ) * (2 : ℤ) ^ n + (j : ℤ) : ℤ) with hij
+    have hfloor : ⌊(2 : ℝ) ^ n / 3⌋ = ij := floor_eq_of_third_mem_cell hmem
     apply hjne
     have hjz : (j : ℤ) = (k₀ : ℤ) := by
-      have hthis : (-((2 * k : ℕ) : ℤ) * (2 : ℤ) ^ (2 * k) + (j : ℤ)) = dSeq k := by
-        rw [← hij]; exact hij_eq
+      have hthis : ij = thirdCell n := by rw [thirdCell, hfloor]
+      rw [hij] at hthis
       rw [hk₀]
       push_cast [hd_cast] at hthis ⊢
       linarith
     exact_mod_cast hjz
-  have hN : (((2 : ℕ) ^ (2 * k) : ℕ) : ℝ) = (2 : ℝ) ^ (2 * k) := by push_cast; ring
   simp only [stepApprox, _root_.sum_apply, _root_.smul_apply, hZ, hN]
   rw [Finset.sum_eq_single k₀]
-  · rw [hgp_k₀, diracPVM_proj_mem (third_mem_cell k) 1, smul_eq_mul, mul_one]
+  · rw [hgp_k₀, diracPVM_proj_mem (third_mem_thirdCell n) 1, smul_eq_mul, mul_one]
   · intro j _ hjne
     rw [diracPVM_proj_not_mem (hoff j hjne) 1, smul_zero]
   · intro habs; exact absurd hk₀_range habs
+
+private lemma stepApprox_diracPVM_third (f : ℝ → ℂ) (k : ℕ) (hk : 1 ≤ k) :
+    (stepApprox (diracPVM (1 / 3)) f (2 * k)) 1 = f (tv k) := by
+  rw [stepApprox_diracPVM_cell f (2 * k) (by omega), thirdCell, floor_two_pow_third, tv]
 
 private lemma no_limit_at_refutationSymbol
     (h : ∃ l : ℂ, Filter.Tendsto
@@ -1400,34 +1413,6 @@ theorem stepApprox_convergence_at_truncations_refuted
 assert_pure_kernel stepApprox_convergence_refuted
 assert_pure_kernel stepApprox_convergence_at_truncations_refuted
 
-private noncomputable def thirdCell (n : ℕ) : ℤ := ⌊(2 : ℝ) ^ n / 3⌋
-
-private lemma thirdCell_nonneg (n : ℕ) : 0 ≤ thirdCell n := by
-  rw [thirdCell]
-  exact Int.floor_nonneg.mpr (by positivity)
-
-private lemma thirdCell_lt (n : ℕ) : thirdCell n < 2 ^ n := by
-  rw [thirdCell]
-  have h2 : (0 : ℝ) < (2 : ℝ) ^ n := two_pow_pos n
-  refine Int.floor_lt.mpr ?_
-  push_cast
-  linarith
-
-private lemma third_mem_thirdCell (n : ℕ) :
-    (1 : ℝ) / 3 ∈ Ico ((thirdCell n : ℝ) / (2 : ℝ) ^ n)
-      ((thirdCell n : ℝ) / (2 : ℝ) ^ n + 1 / (2 : ℝ) ^ n) := by
-  have h2 : (0 : ℝ) < (2 : ℝ) ^ n := two_pow_pos n
-  rw [thirdCell]
-  constructor
-  · have h := Int.floor_le ((2 : ℝ) ^ n / 3)
-    rw [div_le_div_iff₀ h2 (by norm_num : (0:ℝ) < 3)]
-    linarith
-  · have h := Int.lt_floor_add_one ((2 : ℝ) ^ n / 3)
-    have hsum : (⌊(2:ℝ)^n/3⌋ : ℝ) / (2:ℝ)^n + 1 / (2:ℝ)^n
-        = ((⌊(2:ℝ)^n/3⌋ : ℝ) + 1) / (2:ℝ)^n := by field_simp
-    rw [hsum, lt_div_iff₀ h2]
-    linarith
-
 private lemma thirdCell_ne_third (n : ℕ) :
     (thirdCell n : ℝ) / (2 : ℝ) ^ n ≠ 1 / 3 := by
   intro heq
@@ -1446,71 +1431,6 @@ private lemma thirdCell_ne_third (n : ℕ) :
   have hdvd : 3 ∣ 2 ^ n := ⟨m, hnat.symm⟩
   have h32 := (Nat.Prime.dvd_of_dvd_pow Nat.prime_three hdvd)
   exact absurd h32 (by decide)
-
-private lemma stepApprox_diracPVM_cell (f : ℝ → ℂ) (n : ℕ) (hn : 1 ≤ n) :
-    (stepApprox (diracPVM (1 / 3)) f n) 1 = f ((thirdCell n : ℝ) / (2 : ℝ) ^ n) := by
-  have h2m : (0 : ℝ) < (2 : ℝ) ^ n := two_pow_pos n
-  have hFnn := thirdCell_nonneg n
-  have hd_cast : (((thirdCell n).toNat : ℕ) : ℤ) = thirdCell n :=
-    Int.toNat_of_nonneg hFnn
-  have htn : (thirdCell n).toNat < 2 ^ n := by
-    have h1 : (((thirdCell n).toNat : ℕ) : ℤ) < (2 : ℤ) ^ n := by
-      rw [hd_cast]; exact_mod_cast thirdCell_lt n
-    exact_mod_cast h1
-  set k₀ : ℕ := n * 2 ^ n + (thirdCell n).toNat with hk₀
-  have hk₀_range : k₀ ∈ Finset.range (2 * n * 2 ^ n) := by
-    rw [Finset.mem_range, hk₀]
-    have h2 : (2 : ℕ) ^ n ≤ n * 2 ^ n := Nat.le_mul_of_pos_left _ (by omega : 0 < n)
-    calc n * 2 ^ n + (thirdCell n).toNat
-        < n * 2 ^ n + 2 ^ n := Nat.add_lt_add_left htn _
-      _ ≤ n * 2 ^ n + n * 2 ^ n := Nat.add_le_add_left h2 _
-      _ = 2 * n * 2 ^ n := by ring
-  have hZ : (((2 : ℕ) ^ n : ℕ) : ℤ) = (2 : ℤ) ^ n := by push_cast; ring
-  have hN : (((2 : ℕ) ^ n : ℕ) : ℝ) = (2 : ℝ) ^ n := by push_cast; ring
-  have hgp_k₀ : ((-((n : ℕ) : ℤ) * (2 : ℤ) ^ n + (k₀ : ℤ) : ℤ) : ℝ) / (2 : ℝ) ^ n
-      = (thirdCell n : ℝ) / (2 : ℝ) ^ n := by
-    have hik : (-((n : ℕ) : ℤ) * (2 : ℤ) ^ n + (k₀ : ℤ) : ℤ) = thirdCell n := by
-      rw [hk₀]; push_cast [hd_cast]; ring
-    rw [hik]
-  have hoff : ∀ j : ℕ, j ≠ k₀ →
-      (1 : ℝ) / 3 ∉ Ico
-        (((-((n : ℕ) : ℤ) * (2 : ℤ) ^ n + (j : ℤ) : ℤ) : ℝ) / (2 : ℝ) ^ n)
-        (((-((n : ℕ) : ℤ) * (2 : ℤ) ^ n + (j : ℤ) : ℤ) : ℝ) / (2 : ℝ) ^ n
-          + 1 / (2 : ℝ) ^ n) := by
-    intro j hjne hmem
-    set ij : ℤ := (-((n : ℕ) : ℤ) * (2 : ℤ) ^ n + (j : ℤ) : ℤ) with hij
-    have hfloor : ⌊(2 : ℝ) ^ n / 3⌋ = ij := by
-      have hup : (ij : ℝ) ≤ 1 / 3 * (2 : ℝ) ^ n := by
-        have h1 := hmem.1
-        rw [div_le_iff₀ h2m] at h1
-        linarith
-      have hdown : 1 / 3 * (2 : ℝ) ^ n < (ij : ℝ) + 1 := by
-        have h2 := hmem.2
-        have hsum2 : (ij : ℝ) / (2 : ℝ) ^ n + 1 / (2 : ℝ) ^ n
-            = ((ij : ℝ) + 1) / (2 : ℝ) ^ n := by field_simp
-        rw [hsum2, lt_div_iff₀ h2m] at h2
-        linarith
-      rw [Int.floor_eq_iff]
-      refine ⟨?_, ?_⟩
-      · calc (ij : ℝ) ≤ 1 / 3 * (2 : ℝ) ^ n := hup
-          _ = (2 : ℝ) ^ n / 3 := by ring
-      · push_cast
-        calc (2 : ℝ) ^ n / 3 = 1 / 3 * (2 : ℝ) ^ n := by ring
-          _ < (ij : ℝ) + 1 := hdown
-    apply hjne
-    have hjz : (j : ℤ) = (k₀ : ℤ) := by
-      have hthis : ij = thirdCell n := by rw [thirdCell, hfloor]
-      rw [hij] at hthis
-      rw [hk₀]
-      push_cast [hd_cast] at hthis ⊢
-      linarith
-    exact_mod_cast hjz
-  simp only [stepApprox, _root_.sum_apply, _root_.smul_apply, hZ, hN]
-  rw [Finset.sum_eq_single k₀]
-  · rw [hgp_k₀, diracPVM_proj_mem (third_mem_thirdCell n) 1, smul_eq_mul, mul_one]
-  · intro j _ hjne
-    rw [diracPVM_proj_not_mem (hoff j hjne) 1, smul_zero]
-  · intro habs; exact absurd hk₀_range habs
 
 private noncomputable def atomWitness : ℝ → ℂ :=
   ({(1 : ℝ) / 3} : Set ℝ).indicator (fun _ => (1 : ℂ))
@@ -1644,8 +1564,6 @@ theorem weighted_stepFun_L2_convergence_continuous
     convert h using 1
     apply Finset.sum_congr rfl; intro k _
     simp only [pv]; rw [ico_interval_eq]
-  have h2n : (0 : ℝ) < (2 : ℝ)^n := pow_pos two_pos n
-  have h2m : (0 : ℝ) < (2 : ℝ)^m := pow_pos two_pos m
   have h12n_lt_delta : 1 / (2 : ℝ)^n < δ :=
     calc 1 / (2 : ℝ)^n ≤ 1 / (2 : ℝ)^K₀ := by
           apply div_le_div_of_nonneg_left (by positivity) (pow_pos two_pos K₀)
@@ -1654,91 +1572,8 @@ theorem weighted_stepFun_L2_convergence_continuous
   have hcoeff_small : ∀ k ∈ S, pv k ≠ 0 →
       ‖coeff k‖ < Real.sqrt ε / (‖y‖ + 1) := by
     intro k _ hpv_ne
-    simp only [coeff, stepFun]
-    set ik := (-(m : ℤ) * (2 : ℤ)^m + k : ℤ)
-    set val := (ik : ℝ) / (2 : ℝ)^m
-    set val2 := ↑⌊val * (2 : ℝ)^n⌋ / (2 : ℝ)^n
-    have hclose : dist val val2 < 1 / (2 : ℝ)^n := by
-      rw [Real.dist_eq]
-      have hfl := Int.floor_le (val * (2 : ℝ)^n)
-      have hfl1 := Int.lt_floor_add_one (val * (2 : ℝ)^n)
-      rw [abs_lt]
-      refine ⟨?_, ?_⟩
-      · simp only [val2]
-        have : ↑⌊val * (2 : ℝ)^n⌋ / (2 : ℝ)^n ≤ val := by
-          rwa [div_le_iff₀ h2n]
-        linarith [div_pos one_pos h2n]
-      · simp only [val2]
-        have hlt : val * (2 : ℝ)^n < ↑⌊val * (2 : ℝ) ^ n⌋ + 1 := hfl1
-        have : val < (↑⌊val * (2 : ℝ) ^ n⌋ + 1) / (2 : ℝ)^n :=
-          (lt_div_iff₀ h2n).mpr hlt
-        have : (↑⌊val * (2 : ℝ) ^ n⌋ + 1) / (2 : ℝ)^n =
-          ↑⌊val * (2 : ℝ) ^ n⌋ / (2 : ℝ)^n + 1 / (2 : ℝ)^n := by ring
-        linarith
-    have hval_lo : -(N : ℝ) ≤ val := by
-      by_contra hlt
-      push_neg at hlt
-      have hval_up : val + 1 / (2 : ℝ)^m ≤ -(N : ℝ) := by
-        have hik_lt : ik < -(N : ℤ) * (2 : ℤ)^m := by
-          have : (ik : ℝ) / (2 : ℝ)^m < -(N : ℝ) := hlt
-          have : (ik : ℝ) < -(N : ℝ) * (2 : ℝ)^m := by
-            rwa [div_lt_iff₀ h2m] at this
-          exact_mod_cast this
-        have hik1_le : (ik : ℝ) + 1 ≤ -(N : ℝ) * (2 : ℝ)^m := by
-          exact_mod_cast hik_lt
-        calc val + 1 / (2 : ℝ)^m = ((ik : ℝ) + 1) / (2 : ℝ)^m := by
-              simp only [val]; ring
-          _ ≤ (-(N : ℝ) * (2 : ℝ)^m) / (2 : ℝ)^m := by
-              apply div_le_div_of_nonneg_right hik1_le h2m.le
-          _ = -(N : ℝ) := by field_simp
-      have hdisj : Disjoint (Ico val (val + 1 / (2 : ℝ)^m))
-          (Ico (-(N : ℝ)) N) := by
-        rw [Set.Ico_disjoint_Ico]
-        calc min (val + 1 / (2 : ℝ)^m) (N : ℝ)
-            ≤ val + 1 / (2 : ℝ)^m := min_le_left _ _
-          _ ≤ -(N : ℝ) := hval_up
-          _ ≤ max val (-(N : ℝ)) := le_max_right _ _
-      have hpvz : (E.proj (Ico val (val + 1 / (2 : ℝ)^m))).toClm y = 0 := by
-        conv_lhs => rw [hy]
-        rw [← ContinuousLinearMap.comp_apply, ← E.proj_inter,
-            Set.disjoint_iff_inter_eq_empty.mp hdisj, E.proj_empty]
-        simp [OrthogonalProjection.zero]
-      exact hpv_ne (by convert hpvz using 1 <;> push_cast <;> ring_nf)
-    have hval_hi : val < (N : ℝ) := by
-      by_contra hge
-      push_neg at hge
-      have hdisj : Disjoint (Ico val (val + 1 / (2 : ℝ)^m))
-          (Ico (-(N : ℝ)) N) := by
-        rw [Set.Ico_disjoint_Ico]
-        calc min (val + 1 / (2 : ℝ)^m) (N : ℝ)
-            ≤ (N : ℝ) := min_le_right _ _
-          _ ≤ val := hge
-          _ ≤ max val (-(N : ℝ)) := le_max_left _ _
-      have hpvz : (E.proj (Ico val (val + 1 / (2 : ℝ)^m))).toClm y = 0 := by
-        conv_lhs => rw [hy]
-        rw [← ContinuousLinearMap.comp_apply, ← E.proj_inter,
-            Set.disjoint_iff_inter_eq_empty.mp hdisj, E.proj_empty]
-        simp [OrthogonalProjection.zero]
-      exact hpv_ne (by convert hpvz using 1 <;> push_cast <;> ring_nf)
-    have hval_icc : val ∈ Icc (-(N : ℝ)) N := ⟨hval_lo, le_of_lt hval_hi⟩
-    have hval2_lo : -(N : ℝ) ≤ val2 := by
-      simp only [val2]
-      rw [le_div_iff₀ h2n]
-      have : -(N : ℝ) * (2 : ℝ)^n ≤ val * (2 : ℝ)^n :=
-        mul_le_mul_of_nonneg_right hval_lo h2n.le
-      calc -(N : ℝ) * (2 : ℝ)^n
-          = ↑(-(N : ℤ) * (2 : ℤ)^n : ℤ) := by push_cast; ring
-        _ ≤ ↑⌊val * (2 : ℝ)^n⌋ := by
-            exact_mod_cast Int.le_floor.mpr (by push_cast; linarith)
-    have hval2_hi : val2 ≤ (N : ℝ) := by
-      simp only [val2]
-      have hfl : ↑⌊val * (2 : ℝ)^n⌋ / (2 : ℝ)^n ≤ val := by
-        rw [div_le_iff₀ h2n]; exact_mod_cast Int.floor_le (val * (2 : ℝ)^n)
-      linarith [le_of_lt hval_hi]
-    have hval2_icc : val2 ∈ Icc (-(N : ℝ)) N := ⟨hval2_lo, hval2_hi⟩
-    have hdist_small : dist val val2 < δ := lt_trans hclose h12n_lt_delta
-    have hfclose := hδ val hval_icc val2 hval2_icc hdist_small
-    rwa [dist_eq_norm] at hfclose
+    exact norm_sub_stepFun_lt_of_proj_ne_zero E f (m := m) hy h12n_lt_delta hδ
+      (-(m : ℤ) * (2 : ℤ)^m + (k : ℤ)) hpv_ne
   have hbound : Finset.sum S (fun k => ‖coeff k‖^2 * (‖pv k‖ * ‖pv k‖)) ≤
       (Real.sqrt ε / (‖y‖ + 1))^2 * (‖y‖ * ‖y‖) := by
     calc Finset.sum S (fun k => ‖coeff k‖^2 * (‖pv k‖ * ‖pv k‖))
@@ -2118,51 +1953,6 @@ theorem norm_integralBoundedContinuous_apply_le (E : ProjectionValuedMeasure H)
   le_trans ((integralBoundedContinuous E f hf_bdd hfc).le_opNorm x)
     (mul_le_mul_of_nonneg_right
       (norm_integralBoundedContinuous_le E f C hC hf hf_bdd hfc) (norm_nonneg x))
-
-theorem proj_apply_eq_zero_of_disjoint (E : ProjectionValuedMeasure H)
-    {S W : Set ℝ} (hSW : Disjoint S W) {y : H}
-    (hy : y = (E.proj W).toClm y) :
-    (E.proj S).toClm y = 0 := by
-  conv_lhs => rw [hy]
-  rw [← ContinuousLinearMap.comp_apply, ← E.proj_inter,
-      Set.disjoint_iff_inter_eq_empty.mp hSW, E.proj_empty]
-  simp [OrthogonalProjection.zero]
-
-theorem proj_dyadic_cell_window_eq_zero (E : ProjectionValuedMeasure H)
-    (N : ℕ) (m : ℕ) (ik : ℤ)
-    (hout : (ik : ℝ) / (2 : ℝ) ^ m ∉ Ico (-(N : ℝ)) (N : ℝ)) {y : H}
-    (hy : y = (E.proj (Ico (-(N : ℝ)) (N : ℝ))).toClm y) :
-    (E.proj (Ico ((ik : ℝ) / (2 : ℝ) ^ m)
-      ((ik : ℝ) / (2 : ℝ) ^ m + 1 / (2 : ℝ) ^ m))).toClm y = 0 := by
-  have h2m : (0 : ℝ) < (2 : ℝ)^m := pow_pos two_pos m
-  have hout' : (ik : ℝ) / (2 : ℝ)^m < -(N : ℝ) ∨ (N : ℝ) ≤ (ik : ℝ) / (2 : ℝ)^m := by
-    by_contra hcon
-    push_neg at hcon
-    exact hout (Set.mem_Ico.mpr ⟨hcon.1, hcon.2⟩)
-  refine proj_apply_eq_zero_of_disjoint E ?_ hy
-  rcases hout' with hlt | hge
-  ·
-    have hik : (ik : ℝ) < -(N : ℝ) * (2 : ℝ)^m := by
-      rwa [div_lt_iff₀ h2m] at hlt
-    have hikz : ik < -(N : ℤ) * (2 : ℤ)^m := by exact_mod_cast hik
-    have hik1 : (ik : ℝ) + 1 ≤ -(N : ℝ) * (2 : ℝ)^m := by exact_mod_cast hikz
-    have hup : (ik : ℝ) / (2 : ℝ)^m + 1 / (2 : ℝ)^m ≤ -(N : ℝ) := by
-      calc (ik : ℝ) / (2 : ℝ)^m + 1 / (2 : ℝ)^m
-          = ((ik : ℝ) + 1) / (2 : ℝ)^m := by ring
-        _ ≤ (-(N : ℝ) * (2 : ℝ)^m) / (2 : ℝ)^m := by
-            apply div_le_div_of_nonneg_right hik1 h2m.le
-        _ = -(N : ℝ) := by field_simp
-    rw [Set.Ico_disjoint_Ico]
-    calc min ((ik : ℝ) / (2 : ℝ)^m + 1 / (2 : ℝ)^m) (N : ℝ)
-        ≤ (ik : ℝ) / (2 : ℝ)^m + 1 / (2 : ℝ)^m := min_le_left _ _
-      _ ≤ -(N : ℝ) := hup
-      _ ≤ max ((ik : ℝ) / (2 : ℝ)^m) (-(N : ℝ)) := le_max_right _ _
-  ·
-    rw [Set.Ico_disjoint_Ico]
-    calc min ((ik : ℝ) / (2 : ℝ)^m + 1 / (2 : ℝ)^m) (N : ℝ)
-        ≤ (N : ℝ) := min_le_right _ _
-      _ ≤ (ik : ℝ) / (2 : ℝ)^m := hge
-      _ ≤ max ((ik : ℝ) / (2 : ℝ)^m) (-(N : ℝ)) := le_max_left _ _
 
 theorem norm_stepApprox_proj_window_le (E : ProjectionValuedMeasure H)
     (g : ℝ → ℂ) (N : ℕ) (Cw : ℝ) (hCw : 0 ≤ Cw)
