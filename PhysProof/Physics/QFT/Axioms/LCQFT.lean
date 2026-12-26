@@ -116,6 +116,80 @@ noncomputable def timelikeLine : LorentzianGlobHypSpacetime where
   interval_symm := fun x y => by ring
   interval_self := fun x => by ring
 
+@[reducible] def integerCausalOrder : HasCausalOrder ℤ where
+  causallyPrecedes := fun x y => x ≤ y
+  refl := le_refl
+  trans := le_trans
+
+def integerLine : GlobHypSpacetime where
+  carrier := ℤ
+  dim := 1
+  order := integerCausalOrder
+  isGloballyHyperbolic :=
+    @IsGloballyHyperbolicOrder.mk ℤ inferInstance integerCausalOrder
+      (fun _ _ hxy hyx => le_antisymm hxy hyx) (fun x y => (Set.finite_Icc x y).isCompact)
+  hasCauchySurface := HasCauchySurfaceP.placeholder _ _
+
+def realLine : GlobHypSpacetime where
+  carrier := ℝ
+  dim := 1
+  order := realCausalOrder
+  isGloballyHyperbolic := isGloballyHyperbolicOrder_real
+  hasCauchySurface := HasCauchySurfaceP.placeholder _ _
+
+theorem integerLine_cast_not_causallyConvex :
+    PreservesCausalOrderM (M := integerLine) (N := realLine) (fun n : ℤ => (n : ℝ)) ∧
+      ¬ CausallyConvexM (M := integerLine) (N := realLine) (fun n : ℤ => (n : ℝ)) := by
+  refine ⟨fun (x y : ℤ) => (Int.cast_le : (x : ℝ) ≤ (y : ℝ) ↔ x ≤ y), fun h => ?_⟩
+  have hrange : ∃ n : ℤ, (n : ℝ) = 1 / 2 := h (0 : ℤ) (1 : ℤ) (1 / 2 : ℝ)
+    (show ((0 : ℤ) : ℝ) ≤ 1 / 2 by norm_num) (show (1 / 2 : ℝ) ≤ ((1 : ℤ) : ℝ) by norm_num)
+  obtain ⟨n, hn⟩ := hrange
+  have h2 : ((2 * n : ℤ) : ℝ) = ((1 : ℤ) : ℝ) := by
+    push_cast
+    linarith
+  have h3 : 2 * n = 1 := Int.cast_injective h2
+  omega
+
+theorem timeReversal_not_preservesCausalOrder :
+    ¬ PreservesCausalOrderM (M := realLine) (N := realLine) (fun t : ℝ => -t) := by
+  intro h
+  have h1 : (-1 : ℝ) ≤ -0 := by norm_num
+  have h2 : (1 : ℝ) ≤ 0 := (h (1 : ℝ) (0 : ℝ)).1 h1
+  norm_num at h2
+
+theorem puncturedLine_not_isGloballyHyperbolicOrder :
+    ¬ @IsGloballyHyperbolicOrder {t : ℝ // t ≠ 0} inferInstance
+      { causallyPrecedes := fun x y => x.val ≤ y.val
+        refl := fun x => le_refl x.val
+        trans := le_trans } := by
+  intro h
+  have hc := (@IsGloballyHyperbolicOrder.isCompact_diamond _ _ (_) h
+    ⟨-1, by norm_num⟩ ⟨1, by norm_num⟩).image continuous_subtypeVal
+  have himage : Subtype.val '' {z : {t : ℝ // t ≠ 0} | (-1 : ℝ) ≤ z.val ∧ z.val ≤ 1} =
+      Set.Icc (-1 : ℝ) 1 \ {0} := by
+    ext t
+    constructor
+    · rintro ⟨z, hz, rfl⟩
+      exact ⟨hz, z.2⟩
+    · rintro ⟨ht, h0⟩
+      exact ⟨⟨t, h0⟩, ht, rfl⟩
+  have hclosed : IsClosed (Set.Icc (-1 : ℝ) 1 \ {0}) := himage ▸ hc.isClosed
+  have hmem : (0 : ℝ) ∈ closure (Set.Icc (-1 : ℝ) 1 \ {0}) := by
+    rw [Metric.mem_closure_iff]
+    intro ε hε
+    refine ⟨min (ε / 2) 1, ⟨⟨by linarith [lt_min (half_pos hε) one_pos], min_le_right _ _⟩,
+      (lt_min (half_pos hε) one_pos).ne'⟩, ?_⟩
+    rw [Real.dist_eq, zero_sub, abs_neg, abs_of_pos (lt_min (half_pos hε) one_pos)]
+    exact (min_le_left _ _).trans_lt (half_lt_self hε)
+  exact (hclosed.closure_eq ▸ hmem).2 rfl
+
+theorem totalRelation_not_isGloballyHyperbolicOrder :
+    ¬ @IsGloballyHyperbolicOrder Bool inferInstance
+      { causallyPrecedes := fun _ _ => True
+        refl := fun _ => trivial
+        trans := fun _ _ => trivial } := fun h =>
+  Bool.false_ne_true (@IsGloballyHyperbolicOrder.antisymm _ _ (_) h false true trivial trivial)
+
 theorem locMorphism_need_not_be_isometric :
     ∃ f : LocMorphism timelikeLine.toGlobHypSpacetime timelikeLine.toGlobHypSpacetime,
       ∃ x y, timelikeLine.interval (f.map x) (f.map y) ≠ timelikeLine.interval x y := by
@@ -308,5 +382,9 @@ assert_pure_kernel SmoothGlobHypSpacetime.cauchy_surfaces_diffeomorphic
 assert_no_sorry SmoothGlobHypSpacetime.nonempty_minkowski
 assert_pure_kernel SmoothGlobHypSpacetime.nonempty_minkowski
 assert_no_sorry SmoothGlobHypSpacetime.exists_compact_lorentzian_no_splitting
+assert_pure_kernel PhysProof.LCQFT.integerLine_cast_not_causallyConvex
+assert_pure_kernel PhysProof.LCQFT.timeReversal_not_preservesCausalOrder
+assert_pure_kernel PhysProof.LCQFT.puncturedLine_not_isGloballyHyperbolicOrder
+assert_pure_kernel PhysProof.LCQFT.totalRelation_not_isGloballyHyperbolicOrder
 assert_pure_kernel SmoothGlobHypSpacetime.exists_compact_lorentzian_no_splitting
 end PhysProof.LCQFT
