@@ -1,0 +1,150 @@
+
+Note: This linter can be disabled with `set_option linter.style.numericProjections false`
+warning: PhysProof/Validation/Shards/Wave1Gates.lean:2851:34: Numeric projections are disallowed.
+
+  [apply] Instead, use `.val`.
+
+To allow numeric projections for all terms of type `Fin`, add `@[allow_numeric_proj]` at the declaration site of `Fin`.
+
+Note: This linter can be disabled with `set_option linter.style.numericProjections false`
+warning: PhysProof/Validation/Shards/Wave1Gates.lean:2851:53: Numeric projections are disallowed.
+
+  [apply] Instead, use `.val`.
+
+To allow numeric projections for all terms of type `Fin`, add `@[allow_numeric_proj]` at the declaration site of `Fin`.
+
+Note: This linter can be disabled with `set_option linter.style.numericProjections false`
+warning: PhysProof/Validation/Shards/Wave1Gates.lean:2867:4: `simp [a, b, leftOp, lp.single_apply]` is a flexible tactic modifying `⊢`. Try `simp?` and use the suggested `simp only [...]`. Alternatively, use `suffices` to explicitly state the simplified form.
+
+Note: This linter can be disabled with `set_option linter.flexible false`
+info: PhysProof/Validation/Shards/Wave1Gates.lean:2867:4: Try this:
+  [apply] simp only [mul_apply_eq_comp]
+info: PhysProof/Validation/Shards/Wave1Gates.lean:2868:4: `intro heq`
+modifies the current goal, which was modified by the flexible tactic `simp` on line 2867!
+warning: PhysProof/Validation/Shards/Wave1Gates.lean:2867:4: `simp [a, b, leftOp, lp.single_apply]` is a flexible tactic modifying `⊢`. Try `simp?` and use the suggested `simp only [...]`. Alternatively, use `suffices` to explicitly state the simplified form.
+
+Note: This linter can be disabled with `set_option linter.flexible false`
+info: PhysProof/Validation/Shards/Wave1Gates.lean:2867:4: Try this:
+  [apply] simp only [mul_apply_eq_comp]
+info: PhysProof/Validation/Shards/Wave1Gates.lean:2870:4: `have h1 :
+  ((FreeGroup.of (0 : ℕ))⁻¹ * ((FreeGroup.of (1 : ℕ))⁻¹ * (FreeGroup.of (0 : ℕ) * FreeGroup.of (1 : ℕ)))).toWord =
+    [(0, false), (1, false), (0, true), (1, true)] :=
+  by
+  have hmk :
+    (FreeGroup.of (0 : ℕ))⁻¹ * ((FreeGroup.of (1 : ℕ))⁻¹ * (FreeGroup.of (0 : ℕ) * FreeGroup.of (1 : ℕ))) =
+      FreeGroup.mk [(0, false), (1, false), (0, true), (1, true)] :=
+    by
+    change
+      FreeGroup.mk [(0, false)] * (FreeGroup.mk [(1, false)] * (FreeGroup.mk [(0, true)] * FreeGroup.mk [(1, true)])) =
+        _
+    rw [FreeGroup.mul_mk, FreeGroup.mul_mk, FreeGroup.mul_mk]
+    rfl
+  rw [hmk, FreeGroup.toWord_mk]
+  rfl`
+modifies the current goal, which was modified by the flexible tactic `simp` on line 2867!
+info: PhysProof/Validation/Shards/Wave1Gates.lean:2978:0: -- Found 0 errors in 1160 declarations (plus 1160 automatically generated ones) in PhysProof with 8 linters
+
+
+-- All linting checks passed!
+info: PhysProof/Validation/Shards/Wave1Gates.lean:2979:0: -- Found 0 errors in 1160 declarations (plus 1160 automatically generated ones) in PhysProof with 1 linters
+
+
+-- All linting checks passed!
+✔ [23332/23487] Built OAI.Probability.SATComputability.ActualFreeMoment (3.6s)
+✔ [23334/23487] Built OAI.Probability.DilutedSpin.TerminalMeanCavity (3.1s)
+⚠ [23336/23487] Built OAI.Probability.DilutedSpin.UpperTrial (2.9s)
+warning: vendor/openai-math/OAI/Probability/DilutedSpin/UpperTrial.lean:36:33: Unused tactic linter: `rfl` does not change the goal.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+✔ [23338/23487] Built OAI.Probability.SATComputability.UniformFreeMoment (2.9s)
+✔ [23340/23487] Built OAI.Probability.DilutedSpin.TerminalMeanField (2.9s)
+✔ [23342/23487] Built OAI.Probability.DilutedSpin.UpperCountState (3.1s)
+✔ [23344/23487] Built OAI.Probability.SATComputability.DeletionScaling (3.0s)
+✔ [23346/23487] Built OAI.Probability.DilutedSpin.PhysicalNewSpin (2.9s)
+✔ [23348/23487] Built OAI.Probability.DilutedSpin.CavityAllocation (2.7s)
+✔ [23350/23487] Built OAI.Probability.DilutedSpin.UpperDatum (2.8s)
+✔ [23352/23487] Built OAI.Probability.DilutedSpin.RootMapLaw (2.8s)
+✔ [23354/23487] Built OAI.Probability.DilutedSpin.AveragedRootBounds (3.2s)
+✔ [23356/23487] Built OAI.Probability.DilutedSpin.UpperCountMean (3.2s)
+✔ [23358/23487] Built OAI.Probability.DilutedSpin.EnergyInsertionMean (3.3s)
+✔ [23360/23487] Built OAI.Probability.DilutedSpin.CavitySeparable (3.5s)
+✔ [23362/23487] Built OAI.Probability.DilutedSpin.UpperDatumIntegral (3.3s)
+✔ [23364/23487] Built OAI.Probability.SATComputability.SupercriticalEnergy (9.3s)
+✔ [23366/23487] Built OAI.Probability.DilutedSpin.PoissonSiteThinning (3.2s)
+✔ [23368/23487] Built OAI.Probability.DilutedSpin.UpperFreshLocal (3.3s)
+✔ [23370/23487] Built OAI.Probability.DilutedSpin.FullRootIncrement (3.5s)
+✔ [23372/23487] Built OAI.Probability.DilutedSpin.UpperConditional (3.0s)
+✔ [23374/23487] Built OAI.Probability.DilutedSpin.CavityMaskEnergy (3.1s)
+✔ [23376/23487] Built OAI.Probability.DilutedSpin.PoissonRootSelection (3.6s)
+✔ [23378/23487] Built OAI.Probability.DilutedSpin.PhysicalCavityPoisson (3.1s)
+✔ [23380/23487] Built OAI.Probability.DilutedSpin.PhysicalInsertionEnergy (3.6s)
+✔ [23382/23487] Built OAI.Probability.DilutedSpin.CavityPack (2.7s)
+✔ [23384/23487] Built OAI.Probability.DilutedSpin.OldEnergyEmbedding (2.8s)
+✔ [23386/23487] Built OAI.Probability.DilutedSpin.ReservoirInsertionEnergy (2.6s)
+✔ [23388/23487] Built OAI.Probability.DilutedSpin.UpperCountLocal (3.8s)
+✔ [23390/23487] Built OAI.Probability.DilutedSpin.CavityOldNewMean (3.6s)
+✔ [23392/23487] Built OAI.Probability.DilutedSpin.UpperPoissonBound (3.3s)
+✔ [23394/23487] Built OAI.Probability.DilutedSpin.UpperRealEndpoint (3.9s)
+✔ [23396/23487] Built OAI.Probability.DilutedSpin.CavitySiteMean (2.8s)
+✔ [23398/23487] Built OAI.Probability.DilutedSpin.FirstMomentUpper (3.2s)
+✔ [23400/23487] Built OAI.Probability.DilutedSpin.ReservoirSiteTransport (2.7s)
+✔ [23402/23487] Built OAI.Probability.DilutedSpin.FirstMomentFresh (3.2s)
+✔ [23404/23487] Built OAI.Probability.DilutedSpin.PhysicalReservoirIncrement (3.4s)
+✔ [23406/23487] Built OAI.Probability.DilutedSpin.ReservoirInsertionOnEnergy (2.9s)
+✔ [23408/23487] Built OAI.Probability.DilutedSpin.RootSplit (2.7s)
+✔ [23410/23487] Built OAI.Probability.DilutedSpin.FirstMomentConditional (3.0s)
+✔ [23412/23487] Built OAI.Probability.DilutedSpin.CavityDatumProjection (3.2s)
+✔ [23414/23487] Built OAI.Probability.DilutedSpin.CavityAllocatedMean (2.8s)
+✔ [23416/23487] Built OAI.Probability.DilutedSpin.FirstMomentCount (3.4s)
+✔ [23418/23487] Built OAI.Probability.DilutedSpin.CompoundRateAverage (2.8s)
+✔ [23420/23487] Built OAI.Probability.DilutedSpin.ReservoirEnergyBounds (2.7s)
+✔ [23422/23487] Built OAI.Probability.DilutedSpin.CavityEndpointCount (3.2s)
+✔ [23424/23487] Built OAI.Probability.DilutedSpin.CavityInsertionFunctional (3.4s)
+✔ [23426/23487] Built OAI.Probability.DilutedSpin.ExtendedExponents (2.0s)
+✔ [23428/23487] Built OAI.Probability.DilutedSpin.TerminalPiRoot (3.5s)
+✔ [23430/23487] Built OAI.Probability.DilutedSpin.ReservoirBondEnergy (3.6s)
+✔ [23432/23487] Built OAI.Probability.DilutedSpin.CavityPoissonEndpoint (3.8s)
+✔ [23434/23487] Built OAI.Probability.DilutedSpin.PhysicalCavityRate (4.2s)
+✔ [23436/23487] Built OAI.Probability.DilutedSpin.CavityGapFubini (3.3s)
+✔ [23438/23487] Built OAI.Probability.DilutedSpin.IntegratedFiniteUpper (3.2s)
+✔ [23440/23487] Built OAI.Probability.DilutedSpin.ReservoirSitePoisson (3.3s)
+✔ [23442/23487] Built OAI.Probability.DilutedSpin.DenseUpper (2.6s)
+✔ [23444/23487] Built OAI.Probability.DilutedSpin.ClippedCavityProxy (2.8s)
+✔ [23446/23487] Built OAI.Probability.DilutedSpin.VariationalUpper (2.6s)
+✔ [23448/23487] Built OAI.Probability.DilutedSpin.ClippedProxyRate (2.9s)
+✔ [23450/23487] Built OAI.Probability.SATComputability.InterpolationUpper (5.2s)
+✔ [23452/23487] Built OAI.Probability.DilutedSpin.ProxyRateIncrement (3.1s)
+✔ [23454/23487] Built OAI.Probability.DilutedSpin.GridIncrementSupport (2.7s)
+✔ [23456/23487] Built OAI.Probability.DilutedSpin.IncrementCavityProxy (2.7s)
+✔ [23458/23487] Built OAI.Probability.DilutedSpin.IncrementErrorLimit (2.4s)
+✔ [23460/23487] Built OAI.Probability.DilutedSpin.BoundedCavityLower (2.8s)
+✔ [23462/23487] Built OAI.Probability.DilutedSpin.SymmetricTrialLower (2.9s)
+✔ [23464/23487] Built OAI.Probability.SATComputability.SATVariational (2.4s)
+✔ [23466/23487] Built OAI.Probability.SATComputability.TrialDisorder (2.8s)
+✔ [23468/23487] Built OAI.Probability.SATComputability.PressureSigns (2.9s)
+✔ [23470/23487] Built OAI.Probability.SATComputability.PressureUpper (2.6s)
+✔ [23472/23487] Built OAI.Probability.SATComputability.TrialDescriptions (2.8s)
+✔ [23474/23487] Built OAI.Probability.SATComputability.EffectiveTrialValues (4.2s)
+✔ [23476/23487] Built OAI.Probability.SATComputability.CompiledTrials (2.8s)
+✔ [23478/23487] Built OAI.Probability.SATComputability.TrialCompleteness (2.5s)
+✔ [23480/23487] Built OAI.Probability.SATComputability.Main (2.3s)
+⚠ [23482/23487] Built PhysProof.Foundations.Complexity.SATComputabilityBridge (5.7s)
+warning: PhysProof/Foundations/Complexity/SATComputabilityBridge.lean:9:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+info: PhysProof/Foundations/Complexity/SATComputabilityBridge.lean:25:0: -- Found 0 errors in 276 declarations (plus 140 automatically generated ones) in PhysProof with 2 linters
+
+
+-- All linting checks passed!
+✔ [23484/23487] Built PhysProof.Validation.SATComputabilityEmpiricalBridge (4.7s)
+ℹ [23486/23487] Built PhysProof.Validation.Shards.Wave2EmpiricalGates (60s)
+info: PhysProof/Validation/Shards/Wave2EmpiricalGates.lean:30:0: -- Found 0 errors in 1020 declarations (plus 979 automatically generated ones) in PhysProof with 8 linters
+
+
+-- All linting checks passed!
+info: PhysProof/Validation/Shards/Wave2EmpiricalGates.lean:31:0: -- Found 0 errors in 1020 declarations (plus 979 automatically generated ones) in PhysProof with 1 linters
+
+
+-- All linting checks passed!
+Build completed successfully (23487 jobs).
+=== Colab lake build SUCCEEDED in 871s ===

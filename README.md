@@ -9,6 +9,8 @@ Manifests come from `#formalization_env_v2_file` after `import PhysProof.All`.
 | PhysProof.Validation.Omnibus | 0 | 94 s |
 | PhysProof.Validation.TagRegistry | 0 | 1448 s |
 | PhysProof.All | 0 | 27 s |
+| PhysProof.Validation.RootGates | 0 | 1435 s |
+| PhysProof.Validation.Shards.Wave1Gates and Wave2EmpiricalGates | 0 | 871 s |
 
 `env_v2.3699c914.json.gz`
 sha256 b2245b797918ea31630cf9197b21201642fb5dcdab5a4f2ca2f36e469721ce4d (compressed)

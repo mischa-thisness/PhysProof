@@ -1,0 +1,150 @@
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: PhysProof/Validation/TheoPhysEvalClaude/SLLOD.lean:274:4: Unused tactic linter: `try` can be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+⚠ [25490/25503] Replayed PhysProof.Validation.TheoPhysEvalClaude.ThreeHole
+warning: PhysProof/Validation/TheoPhysEvalClaude/ThreeHole.lean:6:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+warning: PhysProof/Validation/TheoPhysEvalClaude/ThreeHole.lean:189:6: This central dot `·` is isolated; please merge it with the next line.
+
+Note: This linter can be disabled with `set_option linter.style.cdot false`
+⚠ [25492/25503] Replayed PhysProof.Validation.TheoPhysEvalClaudeTest
+warning: PhysProof/Validation/TheoPhysEvalClaudeTest.lean:7:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+warning: PhysProof/Validation/TheoPhysEvalClaudeTest.lean:278:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+⚠ [25494/25503] Replayed PhysProof.Validation.TheoPhysEvalGPT6Test
+warning: PhysProof/Validation/TheoPhysEvalGPT6Test.lean:10:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+⚠ [25496/25503] Replayed PhysProof.Validation.Unified
+warning: PhysProof/Validation/Unified.lean:22:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+⚠ [25498/25503] Replayed PhysProof.Validation.Wave1AMutantControls
+warning: PhysProof/Validation/Wave1AMutantControls.lean:6:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+info: PhysProof/Validation/Wave1AMutantControls.lean:34:15: failed to synthesize instance of type class
+  HAdd (Coord UnitChart.SI Dimension.length_) (Coord UnitChart.Planck Dimension.length_) ?m.5
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+info: PhysProof/Validation/Wave1AMutantControls.lean:36:15: failed to synthesize instance of type class
+  HAdd (Coord UnitChart.SI Dimension.action) (Coord UnitChart.Natural Dimension.action) ?m.3
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+info: PhysProof/Validation/Wave1AMutantControls.lean:38:15: failed to synthesize instance of type class
+  HAdd (Coord UnitChart.Natural Dimension.action) (Coord UnitChart.Natural Dimension.velocity) ?m.3
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+info: PhysProof/Validation/Wave1AMutantControls.lean:40:15: could not synthesize default value for parameter 'hdim' using tactics
+info: PhysProof/Validation/Wave1AMutantControls.lean:40:15: Tactic `rfl` failed: The left-hand side
+  meterMeasurement.dimension
+is not definitionally equal to the right-hand side
+  kgMeasurement.dimension
+
+⊢ meterMeasurement.dimension = kgMeasurement.dimension
+info: PhysProof/Validation/Wave1AMutantControls.lean:40:0: meterMeasurement.addValues kgMeasurement ⋯ : Measurement
+info: PhysProof/Validation/Wave1AMutantControls.lean:42:15: could not synthesize default value for parameter 'hdim' using tactics
+info: PhysProof/Validation/Wave1AMutantControls.lean:42:15: Tactic `rfl` failed: The left-hand side
+  meterMeasurement.dimension
+is not definitionally equal to the right-hand side
+  kgMeasurement.dimension
+
+⊢ meterMeasurement.dimension = kgMeasurement.dimension
+info: PhysProof/Validation/Wave1AMutantControls.lean:42:0: meterMeasurement.subValues kgMeasurement ⋯ : Measurement
+info: PhysProof/Validation/Wave1AMutantControls.lean:51:48: No goals to be solved
+info: PhysProof/Validation/Wave1AMutantControls.lean:50:14: Type mismatch
+  rfl
+has type
+  ?m.7 = ?m.7
+but is expected to have type
+  meterMeasurement.dimension = Dimension.mass_
+warning: PhysProof/Validation/Wave1AMutantControls.lean:51:48: Unused tactic linter: there are no goals left for `norm_num`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+info: PhysProof/Validation/Wave1AMutantControls.lean:57:23: Tactic `decide` proved that the proposition
+  0 < 0
+is false
+info: PhysProof/Validation/Wave1AMutantControls.lean:54:0: { instrumentId := "zero-sys-mutant", analogSystematicHalfWidth := 0, systematic_pos := ⋯, adcBitDepth := 16,
+  adcBitDepth_pos := ⋯, calAncestors := ["NIST-SI"], calAncestorsNonEmpty := ⋯ } : ApparatusModel
+warning: PhysProof/Validation/Wave1AMutantControls.lean:57:23: Unused tactic linter: `decide` does not change the goal.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+info: PhysProof/Validation/Wave1AMutantControls.lean:71:29: Tactic `decide` proved that the proposition
+  [] ≠ []
+is false
+info: PhysProof/Validation/Wave1AMutantControls.lean:64:0: { instrumentId := "empty-cal-ancestors-mutant", analogSystematicHalfWidth := 10, systematic_pos := ⋯, adcBitDepth := 16,
+  adcBitDepth_pos := ⋯, calAncestors := [], calAncestorsNonEmpty := ⋯ } : ApparatusModel
+warning: PhysProof/Validation/Wave1AMutantControls.lean:71:29: Unused tactic linter: `decide` does not change the goal.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+info: PhysProof/Validation/Wave1AMutantControls.lean:74:15: could not synthesize default value for parameter 'hexp' using tactics
+info: PhysProof/Validation/Wave1AMutantControls.lean:74:15: Tactic `rfl` failed: The left-hand side
+  { mid := 1, rad := 0, exp := 0 }.exp
+is not definitionally equal to the right-hand side
+  { mid := 1, rad := 0, exp := 10 }.exp
+
+⊢ { mid := 1, rad := 0, exp := 0 }.exp = { mid := 1, rad := 0, exp := 10 }.exp
+info: PhysProof/Validation/Wave1AMutantControls.lean:74:0: { mid := 1, rad := 0, exp := 0 }.addSameExp { mid := 1, rad := 0, exp := 10 } ⋯ : ArbBall
+info: PhysProof/Validation/Wave1AMutantControls.lean:104:74: Application type mismatch: The argument
+  rfl
+has type
+  ?m.2 = ?m.2
+but is expected to have type
+  listDisjoint sharedReceiptA.apparatus.calAncestors sharedReceiptB.apparatus.calAncestors = true
+in the application
+  combineIndependentEProcesses sharedReceiptA sharedReceiptB ⋯
+info: PhysProof/Validation/Wave1AMutantControls.lean:121:18: Type mismatch
+  rfl
+has type
+  ?m.2 = ?m.2
+but is expected to have type
+  CausalStatus.RetrospectiveCanonical = CausalStatus.ProspectivePreCommitted
+info: PhysProof/Validation/Wave1AMutantControls.lean:134:18: Type mismatch
+  rfl
+has type
+  ?m.2 = ?m.2
+but is expected to have type
+  CausalStatus.PostHocSandboxInvalid = CausalStatus.ProspectivePreCommitted
+info: PhysProof/Validation/Wave1AMutantControls.lean:152:25: Type mismatch
+  rfl
+has type
+  ?m.6 = ?m.6
+but is expected to have type
+  zeroCrossingBall.strictlyPositive = true
+info: PhysProof/Validation/Wave1AMutantControls.lean:167:29: Type mismatch
+  rfl
+has type
+  ?m.8 = ?m.8
+but is expected to have type
+  muonG2WP25ControlBranch.isQuarantined = true
+info: PhysProof/Validation/Wave1AMutantControls.lean:179:21: unsolved goals
+⊢ False
+info: PhysProof/Validation/Wave1AMutantControls.lean:180:19: unsolved goals
+⊢ False
+info: PhysProof/Validation/Wave1AMutantControls.lean:176:13: Type mismatch
+  rfl
+has type
+  ?m.6 = ?m.6
+but is expected to have type
+  Set.univ = Set.Icc ↑0 ↑1
+⚠ [25502/25503] Built PhysProof.Validation.RootGates (1427s)
+warning: PhysProof/Validation/RootGates.lean:3:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+warning: PhysProof/Validation/RootGates.lean:1:1: * `-/`:
+Copyright too short!
+
+
+Note: This linter can be disabled with `set_option linter.style.header false`
+info: PhysProof/Validation/RootGates.lean:269:0: -- Found 0 errors in 70820 declarations (plus 59439 automatically generated ones) in PhysProof with 8 linters
+
+
+-- All linting checks passed!
+Build completed successfully (25503 jobs).
+=== Colab lake build SUCCEEDED in 1435s ===
