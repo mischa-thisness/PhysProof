@@ -1,7 +1,7 @@
 import PhysProof.Geometry.FiberBundle.NormedAtlasHolonomy
 import PhysProof.Geometry.FiberBundle.MatrixHorizontalLift
 
-/-! Normed Atlas Legacy Shape — Existence and uniqueness of horizontal lifts for normed atlases. The two claims in `Connection.lean` contradict each other, because they allow discontinuous paths. -/
+/-! Normed Atlas Legacy Shape — Existence and uniqueness of horizontal lifts for normed atlases. The two claims in `Connection.lean` contradict each other: their velocity ignores the connection, so horizontal means zero velocity. -/
 
 noncomputable section
 open Set

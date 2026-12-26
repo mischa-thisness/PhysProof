@@ -113,8 +113,9 @@ def constructiveProofChain : List ProofStep := [
     status := .partiallyDone
     dependsOn := []
     keyResult := "exists_gapped_vector_schwingerTwoPointB_decay"
-    output := "t -> -i*tau, |S_2(tau)| <= " ++
-      "C*exp(-Delta*tau) above the gap"
+    output := "|<v, exp(-tau*H) v>| <= " ++
+      "exp(-Delta*tau)*|v|^2 for some v != 0 " ++
+      "with energy >= Delta"
     physicsContent := "exp(iS) -> exp(-S_E). " ++
       "Decay rate >= mass gap." },
   { name := "OS Reconstruction"

@@ -3,7 +3,7 @@ import Mathlib.Algebra.Order.Archimedean.Basic
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Renormalization Group Statement Audit — A decreasing sequence of couplings exists without any gauge theory, so its existence is not ultraviolet stability. `CouplingRecursion` excludes the simplest such sequence. -/
+/-! Renormalization Group Statement Audit — A decreasing sequence of couplings exists without any gauge theory, so it is not ultraviolet stability. `CouplingRecursion` excludes the halving sequence but admits the plain one-loop one. -/
 
 namespace PhysProof.Constructive
 
