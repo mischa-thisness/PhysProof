@@ -222,7 +222,7 @@ noncomputable def validationChunk2 : List ValidatedPrediction :=
     { Experiment := Alpha2InvMZTest, consistent := alpha2InvMZTest_consistent },
     { Experiment := Alpha3InvMZTest, consistent := alpha3InvMZTest_consistent },
     { Experiment := AspectBellTest, consistent := aspectBellTest_consistent },
-    { Experiment := HensenCHSHTest, consistent := hensenCHSHTest_consistent },
+    { Experiment := HensenBellTest, consistent := hensenBellTest_consistent },
     { Experiment := StorzCHSHTest, consistent := storzCHSHTest_consistent },
     { Experiment := CKMVudNeutron.CKMVudNeutronTest, consistent := CKMVudNeutron.ckmVudNeutronTest_consistent },
     { Experiment := BaseQMRatioTest, consistent := baseTest_consistent },
@@ -355,13 +355,13 @@ noncomputable def refutationRegistry : List RefutedBound :=
     { datum := mercury_perihelion_residual, rivalBand := (Set.Icc 0 (30 : ℚ)), refuted := newtonian_mercury_falsified },
     { datum := gw250114_primary_mass, rivalBand := (Set.Ici 52), refuted := gw250114_primary_mass_refutes_area_violating_band },
     { datum := cow_neutron_phase_ratio, rivalBand := (Set.Icc 0 (95 / 100)), refuted := cow_neutron_phase_ep_deficit_falsified },
-    { datum := gw_speed_ratio, rivalBand := (Set.Icc 0 (9 / 10)), refuted := slow_gravity_falsified },
+    { datum := speed_of_gravity, rivalBand := (Set.Icc 0 (9 / 10)), refuted := slow_gravity_falsified },
     { datum := holometer_null_result, rivalBand := (Set.Ici (23 / 5 : ℝ)), refuted := hogan_noise_level_falsified },
     { datum := nagata_phase_sensitivity_multiple, rivalBand := (Set.Ici (4 : ℝ)), refuted := supra_heisenberg_falsified },
     { datum := nagata_four_photon_visibility, rivalBand := (Set.Ici (99 / 100 : ℝ)), refuted := perfect_visibility_falsified },
     { datum := landauer_hong2016_nanomagnet, rivalBand := (Set.Iio (1 : ℝ)), refuted := landauer_hong2016_not_sub_landauer },
     { datum := aspect1982, rivalBand := (Set.Icc 0 2), refuted := aspect_violates_lhv },
-    { datum := hensen_chsh, rivalBand := (Set.Icc 0 2), refuted := hensen_falsifies_lhv },
+    { datum := hensen2015, rivalBand := (Set.Icc 0 2), refuted := hensen_violates_lhv },
     { datum := storz_chsh, rivalBand := (Set.Icc 0 2), refuted := storz_falsifies_lhv },
     { datum := jarlskog_invariant, rivalBand := (Set.Icc (0 : ℝ) (1 / 10000000)), refuted := cp_conserving_falsified },
     { datum := ckm_row1_direct_sum, rivalBand := (Set.Icc 1 1), refuted := ckm_direct_row1_not_consistent_with_unitarity },
@@ -575,13 +575,13 @@ private theorem validation_omnibus_step6 {R : Prop} (hR : R) :
     TestablePrediction.isConsistent (alpha := Alpha2InvMZTest) ∧
     TestablePrediction.isConsistent (alpha := Alpha3InvMZTest) ∧
     TestablePrediction.isConsistent (alpha := AspectBellTest) ∧
-    TestablePrediction.isConsistent (alpha := HensenCHSHTest) ∧
+    TestablePrediction.isConsistent (alpha := HensenBellTest) ∧
     TestablePrediction.isConsistent (alpha := StorzCHSHTest) ∧
     TestablePrediction.isConsistent (alpha := CKMVudNeutron.CKMVudNeutronTest) ∧
     TestablePrediction.isConsistent (alpha := BaseQMRatioTest) ∧
     TestablePrediction.isConsistent (alpha := AlphaAntihydrogenTest) ∧
     R :=
-  ⟨alphaSTauTest_consistent, alphaS1TeVTest_consistent, alpha1InvMZTest_consistent, alpha2InvMZTest_consistent, alpha3InvMZTest_consistent, aspectBellTest_consistent, hensenCHSHTest_consistent, storzCHSHTest_consistent, CKMVudNeutron.ckmVudNeutronTest_consistent, baseTest_consistent, alphaTest_consistent, hR⟩
+  ⟨alphaSTauTest_consistent, alphaS1TeVTest_consistent, alpha1InvMZTest_consistent, alpha2InvMZTest_consistent, alpha3InvMZTest_consistent, aspectBellTest_consistent, hensenBellTest_consistent, storzCHSHTest_consistent, CKMVudNeutron.ckmVudNeutronTest_consistent, baseTest_consistent, alphaTest_consistent, hR⟩
 
 private theorem validation_omnibus_step7 {R : Prop} (hR : R) :
     TestablePrediction.isConsistent (alpha := KaonCPTMassTest) ∧
@@ -782,7 +782,7 @@ theorem validation_omnibus_conj :
     TestablePrediction.isConsistent (alpha := Alpha2InvMZTest) ∧
     TestablePrediction.isConsistent (alpha := Alpha3InvMZTest) ∧
     TestablePrediction.isConsistent (alpha := AspectBellTest) ∧
-    TestablePrediction.isConsistent (alpha := HensenCHSHTest) ∧
+    TestablePrediction.isConsistent (alpha := HensenBellTest) ∧
     TestablePrediction.isConsistent (alpha := StorzCHSHTest) ∧
     TestablePrediction.isConsistent (alpha := CKMVudNeutron.CKMVudNeutronTest) ∧
     TestablePrediction.isConsistent (alpha := BaseQMRatioTest) ∧
@@ -1088,7 +1088,7 @@ private def nonMeasuredExperiments : List (Name × String) :=
     (``Biosphere_Below_Sun_Compute_Ceiling, "Rough estimate of neuron activity on Earth; no experiment.") ]
 
 private def repeatedExperiments : List (Name × Name) :=
-  [ (``HensenBellTest, ``HensenCHSHTest),
+  [ (``HensenCHSHTest, ``HensenBellTest),
     (``EHTM872019Test, ``M87ShadowTest),
     (``EHTSgrA2022Test, ``SgrAShadowTest),
     (``M87BekensteinTest, ``M87MassTest),
