@@ -7,7 +7,7 @@ import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Linter
 
-/-! Locally Covariant Quantum Field Theory — After Brunetti, Fredenhagen and Verch (2003). A spacetime is a topological space with an antisymmetric causal order and compact diamonds; morphisms are causally convex order embeddings. -/
+/-! Locally Covariant Quantum Field Theory — After Brunetti, Fredenhagen and Verch (2003), with an antisymmetric causal order and compact diamonds. Morphisms are causally convex order embeddings; they need not be continuous. -/
 
 open CategoryTheory
 
@@ -40,7 +40,6 @@ structure GlobHypSpacetime where
   [topology : TopologicalSpace carrier]
   [order : HasCausalOrder carrier]
   isGloballyHyperbolic : IsGloballyHyperbolicOrder carrier
-  hasCauchySurface : HasCauchySurfaceP carrier dim
 
 attribute [instance] GlobHypSpacetime.topology GlobHypSpacetime.order
 
@@ -111,7 +110,6 @@ noncomputable def timelikeLine : LorentzianGlobHypSpacetime where
   dim := 1
   order := realCausalOrder
   isGloballyHyperbolic := isGloballyHyperbolicOrder_real
-  hasCauchySurface := HasCauchySurfaceP.placeholder _ _
   interval := fun x y => -(x - y) ^ 2
   interval_symm := fun x y => by ring
   interval_self := fun x => by ring
@@ -128,14 +126,12 @@ def integerLine : GlobHypSpacetime where
   isGloballyHyperbolic :=
     @IsGloballyHyperbolicOrder.mk ℤ inferInstance integerCausalOrder
       (fun _ _ hxy hyx => le_antisymm hxy hyx) (fun x y => (Set.finite_Icc x y).isCompact)
-  hasCauchySurface := HasCauchySurfaceP.placeholder _ _
 
 def realLine : GlobHypSpacetime where
   carrier := ℝ
   dim := 1
   order := realCausalOrder
   isGloballyHyperbolic := isGloballyHyperbolicOrder_real
-  hasCauchySurface := HasCauchySurfaceP.placeholder _ _
 
 theorem integerLine_cast_not_causallyConvex :
     PreservesCausalOrderM (M := integerLine) (N := realLine) (fun n : ℤ => (n : ℝ)) ∧
@@ -212,13 +208,31 @@ structure LocCovQFT where
 
 def SpacelikeSeparated (_M₁ _M₂ _N : GlobHypSpacetime)
     (f₁ : LocMorphism _M₁ _N) (f₂ : LocMorphism _M₂ _N) : Prop :=
-  Disjoint (Set.range f₁.map) (Set.range f₂.map)
+  SpacelikeSeparatedRegions (Set.range f₁.map) (Set.range f₂.map)
 
-def IsCauchyMorphism (_M N : GlobHypSpacetime) (_f : LocMorphism _M N) : Prop :=
-  HasCauchySurfaceP N.carrier N.dim ∧
-  HasCauchySurfaceP _M.carrier _M.dim ∧
-  CausallyConvexM _f.map ∧
-  (Set.range _f.map).Nonempty
+def IsCauchySet {X : Type*} [HasCausalOrder X] (S : Set X) : Prop :=
+  ∀ C : Set X, IsMaxChain causallyPrecedes C → ∃! x, x ∈ C ∧ x ∈ S
+
+def IsCauchyMorphism (M N : GlobHypSpacetime) (f : LocMorphism M N) : Prop :=
+  ∃ S ⊆ Set.range f.map, IsCauchySet S
+
+theorem IsCauchySet.exists_comparable {X : Type*} [HasCausalOrder X] {S : Set X}
+    (hS : IsCauchySet S) (y : X) : ∃ x ∈ S, causallyPrecedes x y ∨ causallyPrecedes y x := by
+  obtain ⟨C, hC, hy⟩ :=
+    (Set.subsingleton_singleton (a := y)).isChain (r := causallyPrecedes) |>.exists_maxChain
+  obtain ⟨x, ⟨hxC, hxS⟩, -⟩ := hS C hC
+  refine ⟨x, hxS, ?_⟩
+  by_cases hxy : x = y
+  · exact Or.inl (hxy ▸ HasCausalOrder.refl x)
+  · exact hC.1 hxC (hy rfl) hxy
+
+theorem IsCauchyMorphism.exists_comparable {M N : GlobHypSpacetime} {f : LocMorphism M N}
+    (h : IsCauchyMorphism M N f) (y : N.carrier) :
+    ∃ x, causallyPrecedes (f.map x) y ∨ causallyPrecedes y (f.map x) := by
+  obtain ⟨S, hSf, hS⟩ := h
+  obtain ⟨_, hxS, hxy⟩ := hS.exists_comparable y
+  obtain ⟨x, rfl⟩ := hSf hxS
+  exact ⟨x, hxy⟩
 
 structure LocCovQFTTheory extends LocCovQFT where
   algMonoid : ∀ M, Monoid (algebra M)
@@ -385,6 +399,7 @@ assert_no_sorry SmoothGlobHypSpacetime.exists_compact_lorentzian_no_splitting
 assert_pure_kernel PhysProof.LCQFT.integerLine_cast_not_causallyConvex
 assert_pure_kernel PhysProof.LCQFT.timeReversal_not_preservesCausalOrder
 assert_pure_kernel PhysProof.LCQFT.puncturedLine_not_isGloballyHyperbolicOrder
+assert_pure_kernel PhysProof.LCQFT.IsCauchyMorphism.exists_comparable
 assert_pure_kernel PhysProof.LCQFT.totalRelation_not_isGloballyHyperbolicOrder
 assert_pure_kernel SmoothGlobHypSpacetime.exists_compact_lorentzian_no_splitting
 end PhysProof.LCQFT

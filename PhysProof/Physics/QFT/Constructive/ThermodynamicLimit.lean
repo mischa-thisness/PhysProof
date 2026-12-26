@@ -9,7 +9,7 @@ import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Linter
 
-/-! Thermodynamic Limit — Infinite volume limit — Schwinger functions converge as lattice volume V → ∞ and mass gap survives. -/
+/-! Thermodynamic Limit — Limits of Schwinger functions as the volume grows. All statements use the structure `OSTheory`, whose only member is the trivial theory (`OSTheory_eq_trivial`), so they concern that theory only. -/
 
 noncomputable section
 

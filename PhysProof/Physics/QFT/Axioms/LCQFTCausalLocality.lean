@@ -315,10 +315,17 @@ theorem traceCon_mink_le_ker : traceCon mink ≤ Con.ker detect := by
 noncomputable def detectQ : TraceAlg mink →* FreeMonoid Bool :=
   (traceCon mink).lift detect traceCon_mink_le_ker
 
-theorem old_cauchy_holds_for_point :
-    IsCauchyMorphism (minkowskiRegion (.point ptA)) minkowskiGlobHyp (minkowskiRegionEmbed (.point ptA)) :=
-  ⟨HasCauchySurfaceP.placeholder _ _, HasCauchySurfaceP.placeholder _ _,
-    (minkowskiRegionEmbed (.point ptA)).causallyConvex, ⟨ptA, ⟨ptA, Set.mem_singleton ptA⟩, rfl⟩⟩
+theorem point_not_isCauchyMorphism (p : MinkowskiSpace) :
+    ¬ IsCauchyMorphism (minkowskiRegion (.point p)) minkowskiGlobHyp
+      (minkowskiRegionEmbed (.point p)) := by
+  intro h
+  obtain ⟨⟨x, hx⟩, hxy⟩ := h.exists_comparable (fun i => p i + if i = 1 then 1 else 0)
+  obtain rfl : x = p := hx
+  have hsep : MinkowskiPrecedes x (fun i => x i + if i = 1 then 1 else 0) ∨
+      MinkowskiPrecedes (fun i => x i + if i = 1 then 1 else 0) x := hxy
+  rcases hsep with h | h <;>
+  · have h1 := abs_sub_le_of_minkowskiPrecedes h 1
+    norm_num at h1
 
 open Classical in
 noncomputable def pointGen (p z : MinkowskiSpace) : FreeMonoid Bool :=
@@ -385,6 +392,12 @@ theorem timeSlab_causallyConvex {x y z : MinkowskiSpace} (hx : x ∈ timeSlab)
 def timeSlabRegion : ConvexRegion where
   set := timeSlab
   convex := fun _ hx _ hy _ hxz hzy => timeSlab_causallyConvex hx hy hxz hzy
+
+theorem timeSlab_isCauchyMorphism :
+    IsCauchyMorphism (minkowskiRegion timeSlabRegion) minkowskiGlobHyp
+      (minkowskiRegionEmbed timeSlabRegion) :=
+  ⟨{x : MinkowskiSpace | x 0 = 0},
+    fun x hx => ⟨⟨x, timeZero_subset_timeSlab hx⟩, rfl⟩, isCauchySet_timeZero⟩
 
 theorem ptB_notMem_timeSlab : ptB ∉ timeSlab := by
   simp [timeSlab, ptB]
@@ -521,11 +534,11 @@ theorem trace_timeSlab_not_surjective :
    fun _ hx _ hy _ hxz hzy => TraceModel.timeSlab_causallyConvex hx hy hxz hzy,
    trace_push_not_surjective_of_notMem TraceModel.ptB_notMem_timeSlab⟩
 
-theorem trace_local_not_surjective :
-    IsCauchyMorphism (minkowskiRegion (.point ptA)) minkowskiGlobHyp (minkowskiRegionEmbed (.point ptA)) ∧
-    ¬ Function.Surjective (traceQFT.push (regionEmbed (.point ptA))) :=
-  ⟨TraceModel.old_cauchy_holds_for_point,
-   trace_push_not_surjective_of_notMem (p := ptB) (fun h => TraceModel.ptB_ne_ptA h)⟩
+theorem trace_fails_timeSlice :
+    ¬ ∀ (M N : CausalGlobHyp) (f : CausalEmbedding M N),
+      IsCauchyMorphism M N f → Function.Surjective (traceQFT.push f) := fun h =>
+  trace_push_not_surjective_of_notMem TraceModel.ptB_notMem_timeSlab
+    (h _ _ _ TraceModel.timeSlab_isCauchyMorphism)
 
 theorem isCausalSymmetry_dilation :
     IsCausalSymmetry (fun x : MinkowskiSpace => (2 : ℝ) • x) := by
@@ -623,7 +636,8 @@ assert_no_sorry PhysProof.LCQFT.traceQFT
 assert_no_sorry PhysProof.LCQFT.locCovMonoidQFT_nonempty
 assert_no_sorry PhysProof.LCQFT.TraceModel.detGen_commute
 assert_no_sorry PhysProof.LCQFT.TraceModel.traceCon_mink_le_ker
-assert_no_sorry PhysProof.LCQFT.TraceModel.old_cauchy_holds_for_point
+assert_no_sorry PhysProof.LCQFT.TraceModel.point_not_isCauchyMorphism
+assert_no_sorry PhysProof.LCQFT.TraceModel.timeSlab_isCauchyMorphism
 assert_no_sorry PhysProof.LCQFT.TraceModel.traceCon_mink_le_ker_pointCount
 assert_no_sorry PhysProof.LCQFT.TraceModel.pointCountQ_push_of_notMem
 assert_no_sorry PhysProof.LCQFT.TraceModel.pointCountQ_gen
@@ -637,7 +651,7 @@ assert_no_sorry PhysProof.LCQFT.trace_push_not_surjective_of_notMem
 assert_no_sorry PhysProof.LCQFT.trace_push_surjective_iff
 assert_no_sorry PhysProof.LCQFT.trace_violates_timeSlice
 assert_no_sorry PhysProof.LCQFT.trace_timeSlab_not_surjective
-assert_no_sorry PhysProof.LCQFT.trace_local_not_surjective
+assert_no_sorry PhysProof.LCQFT.trace_fails_timeSlice
 assert_no_sorry PhysProof.LCQFT.CausalEmbedding.id
 assert_no_sorry PhysProof.LCQFT.CausalEmbedding.comp
 assert_no_sorry PhysProof.LCQFT.CausalEmbedding.regionEmbed

@@ -3,7 +3,7 @@ import PhysProof.Physics.QFT.Axioms.MinkowskiCausal
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Causal order attached — the optional mixin — The attachment decision of prop-2026-08-05-005, executed in the optional-mixin shape. -/
+/-! Minkowski space as a locally covariant spacetime — Causally convex regions, isotony, commutation at spacelike separation, covariance, and the proof that time zero is a Cauchy set. -/
 
 namespace PhysProof
 
@@ -144,7 +144,183 @@ theorem isCompact_minkowskiDiamond (x y : MinkowskiSpace) :
   isGloballyHyperbolic :=
     { antisymm := fun _ _ => minkowskiPrecedes_antisymm
       isCompact_diamond := isCompact_minkowskiDiamond }
-  hasCauchySurface := HasCauchySurfaceP.placeholder _ _
+
+theorem exists_timeZero_between {x y : MinkowskiSpace} (hxy : MinkowskiPrecedes x y)
+    (hx : x 0 ≤ 0) (hy : 0 ≤ y 0) :
+    ∃ z : MinkowskiSpace, z 0 = 0 ∧ MinkowskiPrecedes x z ∧ MinkowskiPrecedes z y := by
+  rcases eq_or_lt_of_le hxy.1 with h | h
+  · exact ⟨x, by linarith, minkowskiPrecedes_refl x, hxy⟩
+  · have hd : 0 < y 0 - x 0 := by linarith
+    set s := -x 0 / (y 0 - x 0) with hs
+    have hsd : s * (y 0 - x 0) = -x 0 := div_mul_cancel₀ _ hd.ne'
+    have hI := hxy.2
+    rw [lorentzInner_apply] at hI
+    simp only [Pi.sub_apply] at hI
+    refine ⟨fun i => x i + s * (y i - x i), by linarith, ⟨by linarith, ?_⟩, ⟨by linarith, ?_⟩⟩
+    · rw [lorentzInner_apply]
+      simp only [Pi.sub_apply]
+      nlinarith [mul_nonneg (sq_nonneg s) (neg_nonneg.2 hI)]
+    · rw [lorentzInner_apply]
+      simp only [Pi.sub_apply]
+      nlinarith [mul_nonneg (sq_nonneg (1 - s)) (neg_nonneg.2 hI)]
+
+theorem precedes_vertical (x : MinkowskiSpace) (s : ℝ) (hs : x 0 ≤ s) :
+    MinkowskiPrecedes x (Function.update x 0 s) := by
+  refine ⟨by simpa using hs, ?_⟩
+  rw [lorentzInner_apply]
+  simp
+  nlinarith [mul_self_nonneg (s - x 0)]
+
+theorem vertical_precedes (x : MinkowskiSpace) (s : ℝ) (hs : s ≤ x 0) :
+    MinkowskiPrecedes (Function.update x 0 s) x := by
+  refine ⟨by simpa using hs, ?_⟩
+  rw [lorentzInner_apply]
+  simp
+  nlinarith [mul_self_nonneg (x 0 - s)]
+
+theorem isClosed_timeZero : IsClosed {z : MinkowskiSpace | z 0 = 0} :=
+  isClosed_eq (by fun_prop) (by fun_prop)
+
+theorem isCompact_future_timeZero (c : MinkowskiSpace) :
+    IsCompact {z : MinkowskiSpace | z 0 = 0 ∧ MinkowskiPrecedes c z} := by
+  refine IsCompact.of_isClosed_subset
+    (isCompact_Icc (a := fun i => c i - (0 - c 0)) (b := fun i => c i + (0 - c 0)))
+    (isClosed_timeZero.inter (isClosed_minkowskiFuture c)) ?_
+  rintro z ⟨h0, hz⟩
+  have hi := fun i => abs_le.1 (abs_sub_le_of_minkowskiPrecedes hz i)
+  rw [h0] at hi
+  exact ⟨fun i => by linarith [(hi i).1], fun i => by linarith [(hi i).2]⟩
+
+theorem isCompact_past_timeZero (d : MinkowskiSpace) :
+    IsCompact {z : MinkowskiSpace | z 0 = 0 ∧ MinkowskiPrecedes z d} := by
+  refine IsCompact.of_isClosed_subset
+    (isCompact_Icc (a := fun i => d i - (d 0 - 0)) (b := fun i => d i + (d 0 - 0)))
+    (isClosed_timeZero.inter (isClosed_minkowskiPast d)) ?_
+  rintro z ⟨h0, hz⟩
+  have hi := fun i => abs_le.1 (abs_sub_le_of_minkowskiPrecedes hz i)
+  rw [h0] at hi
+  exact ⟨fun i => by linarith [(hi i).2], fun i => by linarith [(hi i).1]⟩
+
+theorem exists_timeZero_comparable {C : Set MinkowskiSpace}
+    (hC : IsChain MinkowskiPrecedes C) (hne : C.Nonempty) :
+    ∃ z : MinkowskiSpace, z 0 = 0 ∧
+      ∀ c ∈ C, MinkowskiPrecedes c z ∨ MinkowskiPrecedes z c := by
+  have htot : ∀ a ∈ C, ∀ b ∈ C, MinkowskiPrecedes a b ∨ MinkowskiPrecedes b a := by
+    intro a ha b hb
+    by_cases hab : a = b
+    · exact Or.inl (hab ▸ minkowskiPrecedes_refl a)
+    · exact hC ha hb hab
+  have hmax : ∀ a ∈ C, ∀ b ∈ C, a 0 ≤ 0 → b 0 ≤ 0 → ∃ c ∈ C, c 0 ≤ 0 ∧
+      MinkowskiPrecedes a c ∧ MinkowskiPrecedes b c := by
+    intro a ha b hb ha0 hb0
+    rcases htot a ha b hb with h | h
+    · exact ⟨b, hb, hb0, h, minkowskiPrecedes_refl b⟩
+    · exact ⟨a, ha, ha0, minkowskiPrecedes_refl a, h⟩
+  have hmin : ∀ a ∈ C, ∀ b ∈ C, 0 ≤ a 0 → 0 ≤ b 0 → ∃ c ∈ C, 0 ≤ c 0 ∧
+      MinkowskiPrecedes c a ∧ MinkowskiPrecedes c b := by
+    intro a ha b hb ha0 hb0
+    rcases htot a ha b hb with h | h
+    · exact ⟨a, ha, ha0, minkowskiPrecedes_refl a, h⟩
+    · exact ⟨b, hb, hb0, h, minkowskiPrecedes_refl b⟩
+  let Neg := {c : MinkowskiSpace // c ∈ C ∧ c 0 ≤ 0}
+  let Pos := {d : MinkowskiSpace // d ∈ C ∧ 0 ≤ d 0}
+  by_cases hneg : Nonempty Neg <;> by_cases hpos : Nonempty Pos
+  · obtain ⟨z, hz⟩ := IsCompact.nonempty_iInter_of_directed_nonempty_isCompact_isClosed
+      (fun q : Neg × Pos => {z : MinkowskiSpace | (z 0 = 0 ∧ MinkowskiPrecedes q.1.1 z) ∧
+        MinkowskiPrecedes z q.2.1})
+      (by
+        rintro ⟨⟨a, ha, ha0⟩, ⟨b, hb, hb0⟩⟩ ⟨⟨a', ha', ha0'⟩, ⟨b', hb', hb0'⟩⟩
+        obtain ⟨c, hc, hc0, h1, h2⟩ := hmax a ha a' ha' ha0 ha0'
+        obtain ⟨d, hd, hd0, h3, h4⟩ := hmin b hb b' hb' hb0 hb0'
+        exact ⟨⟨⟨c, hc, hc0⟩, ⟨d, hd, hd0⟩⟩,
+          fun z hz => ⟨⟨hz.1.1, minkowskiPrecedes_trans h1 hz.1.2⟩,
+            minkowskiPrecedes_trans hz.2 h3⟩,
+          fun z hz => ⟨⟨hz.1.1, minkowskiPrecedes_trans h2 hz.1.2⟩,
+            minkowskiPrecedes_trans hz.2 h4⟩⟩)
+      (by
+        rintro ⟨⟨a, ha, ha0⟩, ⟨b, hb, hb0⟩⟩
+        have hab : MinkowskiPrecedes a b := by
+          rcases htot a ha b hb with h | h
+          · exact h
+          · have h0 : b 0 = a 0 := le_antisymm h.1 (ha0.trans hb0)
+            have hI := h.2
+            refine ⟨h0.ge, ?_⟩
+            rw [lorentzInner_apply] at hI ⊢
+            simp only [Pi.sub_apply] at hI ⊢
+            linarith
+        obtain ⟨z, h0, h1, h2⟩ := exists_timeZero_between hab ha0 hb0
+        exact ⟨z, ⟨h0, h1⟩, h2⟩)
+      (fun q => (isCompact_future_timeZero q.1.1).inter_right (isClosed_minkowskiPast q.2.1))
+      (fun q => (isClosed_timeZero.inter (isClosed_minkowskiFuture q.1.1)).inter
+        (isClosed_minkowskiPast q.2.1))
+    rw [Set.mem_iInter] at hz
+    refine ⟨z, (hz ⟨hneg.some, hpos.some⟩).1.1, fun c hc => ?_⟩
+    rcases le_total (c 0) 0 with h | h
+    · exact Or.inl (hz ⟨⟨c, hc, h⟩, hpos.some⟩).1.2
+    · exact Or.inr (hz ⟨hneg.some, ⟨c, hc, h⟩⟩).2
+  · obtain ⟨z, hz⟩ := IsCompact.nonempty_iInter_of_directed_nonempty_isCompact_isClosed
+      (fun q : Neg => {z : MinkowskiSpace | z 0 = 0 ∧ MinkowskiPrecedes q.1 z})
+      (by
+        rintro ⟨a, ha, ha0⟩ ⟨a', ha', ha0'⟩
+        obtain ⟨c, hc, hc0, h1, h2⟩ := hmax a ha a' ha' ha0 ha0'
+        exact ⟨⟨c, hc, hc0⟩, fun z hz => ⟨hz.1, minkowskiPrecedes_trans h1 hz.2⟩,
+          fun z hz => ⟨hz.1, minkowskiPrecedes_trans h2 hz.2⟩⟩)
+      (fun q => ⟨Function.update q.1 0 0, by simp, precedes_vertical q.1 0 q.2.2⟩)
+      (fun q => isCompact_future_timeZero q.1)
+      (fun q => isClosed_timeZero.inter (isClosed_minkowskiFuture q.1))
+    rw [Set.mem_iInter] at hz
+    refine ⟨z, (hz hneg.some).1, fun c hc => ?_⟩
+    rcases le_total (c 0) 0 with h | h
+    · exact Or.inl (hz ⟨c, hc, h⟩).2
+    · exact (hpos ⟨⟨c, hc, h⟩⟩).elim
+  · obtain ⟨z, hz⟩ := IsCompact.nonempty_iInter_of_directed_nonempty_isCompact_isClosed
+      (fun q : Pos => {z : MinkowskiSpace | z 0 = 0 ∧ MinkowskiPrecedes z q.1})
+      (by
+        rintro ⟨a, ha, ha0⟩ ⟨a', ha', ha0'⟩
+        obtain ⟨c, hc, hc0, h1, h2⟩ := hmin a ha a' ha' ha0 ha0'
+        exact ⟨⟨c, hc, hc0⟩, fun z hz => ⟨hz.1, minkowskiPrecedes_trans hz.2 h1⟩,
+          fun z hz => ⟨hz.1, minkowskiPrecedes_trans hz.2 h2⟩⟩)
+      (fun q => ⟨Function.update q.1 0 0, by simp, vertical_precedes q.1 0 q.2.2⟩)
+      (fun q => isCompact_past_timeZero q.1)
+      (fun q => isClosed_timeZero.inter (isClosed_minkowskiPast q.1))
+    rw [Set.mem_iInter] at hz
+    refine ⟨z, (hz hpos.some).1, fun c hc => ?_⟩
+    rcases le_total (c 0) 0 with h | h
+    · exact (hneg ⟨⟨c, hc, h⟩⟩).elim
+    · exact Or.inr (hz ⟨c, hc, h⟩).2
+  · obtain ⟨c, hc⟩ := hne
+    rcases le_total (c 0) 0 with h | h
+    · exact (hneg ⟨⟨c, hc, h⟩⟩).elim
+    · exact (hpos ⟨⟨c, hc, h⟩⟩).elim
+
+theorem isCauchySet_timeZero : IsCauchySet {x : MinkowskiSpace | x 0 = 0} := by
+  intro C hC
+  have hchain : IsChain MinkowskiPrecedes C := hC.1
+  have hne : C.Nonempty := by
+    by_contra h
+    rw [Set.not_nonempty_iff_eq_empty] at h
+    have h1 := hC.2 (Set.subsingleton_singleton (a := (0 : MinkowskiSpace))).isChain
+      (h ▸ Set.empty_subset _)
+    rw [h] at h1
+    exact (Set.singleton_nonempty (0 : MinkowskiSpace)).ne_empty h1.symm
+  obtain ⟨z, hz0, hz⟩ := exists_timeZero_comparable hchain hne
+  have hzC : z ∈ C := by
+    have h1 := hC.2 (hchain.insert fun c hc _ => (hz c hc).symm) (Set.subset_insert z C)
+    rw [h1]
+    exact Set.mem_insert z C
+  refine ⟨z, ⟨hzC, hz0⟩, ?_⟩
+  rintro w ⟨hwC, hw0⟩
+  have hw0' : w 0 = 0 := hw0
+  have key : ∀ {a b : MinkowskiSpace}, a 0 = 0 → b 0 = 0 → MinkowskiPrecedes a b → a = b := by
+    intro a b ha hb h
+    refine minkowskiPrecedes_antisymm h ⟨by linarith, ?_⟩
+    have hI := h.2
+    rw [lorentzInner_apply] at hI ⊢
+    simp only [Pi.sub_apply] at hI ⊢
+    linarith
+  rcases hz w hwC with h | h
+  · exact key hw0' hz0 h
+  · exact (key hz0 hw0' h).symm
 
 theorem minkowskiGlobHyp_causal_order_is_minkowskiPrecedes :
     (causallyPrecedes (α := minkowskiGlobHyp.carrier)) = MinkowskiPrecedes :=
@@ -194,7 +370,6 @@ theorem ConvexRegion.isGloballyHyperbolicOrder (O : ConvexRegion) :
   carrier := ↥O.set
   dim := 4
   isGloballyHyperbolic := O.isGloballyHyperbolicOrder
-  hasCauchySurface := HasCauchySurfaceP.placeholder _ _
 
 def minkowskiRegionEmbed (O : ConvexRegion) :
     LocMorphism (minkowskiRegion O) minkowskiGlobHyp where
@@ -263,13 +438,19 @@ theorem spacelikeSeparatedRegions_locMorphism_separated {O₁ O₂ : ConvexRegio
     (h : SpacelikeSeparatedRegions O₁.set O₂.set) :
     SpacelikeSeparated (minkowskiRegion O₁) (minkowskiRegion O₂) minkowskiGlobHyp
       (minkowskiRegionEmbed O₁) (minkowskiRegionEmbed O₂) := by
-  change Disjoint (Set.range (minkowskiRegionEmbed O₁).map)
+  change SpacelikeSeparatedRegions (Set.range (minkowskiRegionEmbed O₁).map)
       (Set.range (minkowskiRegionEmbed O₂).map)
   have h₁ : Set.range (minkowskiRegionEmbed O₁).map = O₁.set := Subtype.range_val
   have h₂ : Set.range (minkowskiRegionEmbed O₂).map = O₂.set := Subtype.range_val
-  rw [h₁, h₂, Set.disjoint_left]
-  intro x hx₁ hx₂
-  exact not_spacelikeSeparated_self x (h x hx₁ x hx₂)
+  rw [h₁, h₂]
+  exact h
+
+theorem canonical_locality (A : LocCovQFTTheory) {O₁ O₂ : ConvexRegion}
+    (h : SpacelikeSeparatedRegions O₁.set O₂.set) (x : canonicalNet A O₁)
+    (y : canonicalNet A O₂) :
+    (A.algMonoid minkowskiGlobHyp).mul (canonicalEmbed A O₁ x) (canonicalEmbed A O₂ y) =
+      (A.algMonoid minkowskiGlobHyp).mul (canonicalEmbed A O₂ y) (canonicalEmbed A O₁ x) :=
+  A.einsteinCausality _ _ _ _ _ (spacelikeSeparatedRegions_locMorphism_separated h) x y
 
 def causalSymmetryMorphism {g : MinkowskiSpace → MinkowskiSpace}
     (hg : IsCausalSymmetry g) : LocMorphism minkowskiGlobHyp minkowskiGlobHyp where
@@ -315,8 +496,9 @@ theorem haagKastler_is_lcqft_on_minkowski_causal (A : LocCovQFTTheory) :
     ∧ (∀ (O₁ O₂ : ConvexRegion) (h : O₁.set ⊆ O₂.set) (x : canonicalNet A O₁),
         canonicalEmbed A O₂ (canonicalIncl A h x) = canonicalEmbed A O₁ x)
     ∧ (∀ (O₁ O₂ : ConvexRegion), SpacelikeSeparatedRegions O₁.set O₂.set →
-        SpacelikeSeparated (minkowskiRegion O₁) (minkowskiRegion O₂) minkowskiGlobHyp
-          (minkowskiRegionEmbed O₁) (minkowskiRegionEmbed O₂))
+        ∀ (x : canonicalNet A O₁) (y : canonicalNet A O₂),
+          (A.algMonoid minkowskiGlobHyp).mul (canonicalEmbed A O₁ x) (canonicalEmbed A O₂ y) =
+            (A.algMonoid minkowskiGlobHyp).mul (canonicalEmbed A O₂ y) (canonicalEmbed A O₁ x))
     ∧ (∀ (g : MinkowskiSpace → MinkowskiSpace) (hg : IsCausalSymmetry g)
         (O : ConvexRegion) (x : canonicalNet A O),
         canonicalEmbed A (O.image hg) (A.push (causalSymmetryOnRegion hg O) x)
@@ -324,7 +506,7 @@ theorem haagKastler_is_lcqft_on_minkowski_causal (A : LocCovQFTTheory) :
   ⟨canonicalIncl_refl A,
    fun _ _ _ h₁ h₂ x => canonicalIncl_trans A h₁ h₂ x,
    fun _ _ h x => canonicalEmbed_incl A h x,
-   fun _ _ h => spacelikeSeparatedRegions_locMorphism_separated h,
+   fun _ _ h x y => canonical_locality A h x y,
    fun _ hg O x => canonical_covariance A hg O x⟩
 
 example (A : LocCovQFTTheory) (O : ConvexRegion) (x : canonicalNet A O) :
@@ -345,6 +527,8 @@ assert_pure_kernel spacelikeSeparatedRegions_nonvacuous
 assert_no_sorry PhysProof.LCQFT.isCompact_minkowskiDiamond
 assert_no_sorry PhysProof.LCQFT.ConvexRegion.isGloballyHyperbolicOrder
 assert_no_sorry PhysProof.LCQFT.einsteinCausalityOn
+assert_no_sorry PhysProof.LCQFT.canonical_locality
+assert_no_sorry PhysProof.LCQFT.isCauchySet_timeZero
 assert_no_sorry PhysProof.LCQFT.minkowskiGlobHyp_causal_order_is_minkowskiPrecedes
 assert_no_sorry PhysProof.LCQFT.canonicalIncl_refl
 assert_no_sorry PhysProof.LCQFT.canonicalIncl_trans
