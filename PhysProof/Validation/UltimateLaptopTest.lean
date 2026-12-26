@@ -19,12 +19,12 @@ def commodity_laptop_2003_ops_per_second : Measurement where
   dimension := Dimension.dimensionless
 
 def apple_m4_max_2025_ops_per_second : Measurement where
-  experimentName := "Apple M4 Max 2025 effective ops/sec — Moore's law anchor"
-  source := "Apple M4 Max ~16 P-cores × 4.5 GHz × ~2 ops/cycle (commodity benchmark 2024-2025)"
+  experimentName := "Apple M4 Max 2025 CPU ops/sec, estimate"
+  source := "Estimate, not a benchmark: 16 CPU cores × 4.5 GHz × 2 ops/cycle"
   doi := ""
   year := 2025
-  value := 15 * 10 ^ 12
-  uncertainty := 5 * 10 ^ 12
+  value := 144 * 10 ^ 9
+  uncertainty := 48 * 10 ^ 9
   uncertainty_nonneg := by norm_num
   dimension := Dimension.dimensionless
 
@@ -123,8 +123,8 @@ theorem lloyd_falsifier_outer_bounds_both :
   · simp only [lloyd_2000_ultimate_ceiling_ops_per_second]; norm_num
 
 theorem lloyd_headline_gap_derived :
-    10 ^ 37 * apple_m4_max_2025_ops_per_second.value < lloydCeilingDerived ∧
-    lloydCeilingDerived < 10 ^ 38 * apple_m4_max_2025_ops_per_second.value := by
+    10 ^ 39 * apple_m4_max_2025_ops_per_second.value < lloydCeilingDerived ∧
+    lloydCeilingDerived < 10 ^ 40 * apple_m4_max_2025_ops_per_second.value := by
   unfold lloydCeilingDerived
   simp only [apple_m4_max_2025_ops_per_second]
   constructor <;> norm_num
@@ -227,8 +227,8 @@ theorem ult_laptop_margolus_levitin_pi_cancellation_matches_derived :
 theorem ult_laptop_trajectory_headroom_matches_derived :
     (10 ^ 41 * commodity_laptop_2003_ops_per_second.value < lloydCeilingDerived ∧
       lloydCeilingDerived < 10 ^ 42 * commodity_laptop_2003_ops_per_second.value) ∧
-    (10 ^ 37 * apple_m4_max_2025_ops_per_second.value < lloydCeilingDerived ∧
-      lloydCeilingDerived < 10 ^ 38 * apple_m4_max_2025_ops_per_second.value) ∧
+    (10 ^ 39 * apple_m4_max_2025_ops_per_second.value < lloydCeilingDerived ∧
+      lloydCeilingDerived < 10 ^ 40 * apple_m4_max_2025_ops_per_second.value) ∧
     (commodity_laptop_2003_ops_per_second.value : ℝ) <
       (apple_m4_max_2025_ops_per_second.value : ℝ) ∧
     TestablePrediction.isConsistent (alpha := Commodity_2003_BelowLloydCeiling) ∧
@@ -241,18 +241,18 @@ theorem ult_laptop_trajectory_headroom_matches_derived :
 
 theorem ult_laptop_moores_law_22yr_speedup_ratio_matches_derived :
     apple_m4_max_2025_ops_per_second.value /
-      commodity_laptop_2003_ops_per_second.value = (5000 : ℚ) ∧
+      commodity_laptop_2003_ops_per_second.value = (48 : ℚ) ∧
     ((apple_m4_max_2025_ops_per_second.value -
         apple_m4_max_2025_ops_per_second.uncertainty : ℝ) /
       (commodity_laptop_2003_ops_per_second.value +
         commodity_laptop_2003_ops_per_second.uncertainty : ℝ)) ∈
-      Set.Icc (2500 : ℝ) 10000 ∧
+      Set.Icc (24 : ℝ) 96 ∧
     ((apple_m4_max_2025_ops_per_second.value +
         apple_m4_max_2025_ops_per_second.uncertainty : ℝ) /
       (commodity_laptop_2003_ops_per_second.value -
         commodity_laptop_2003_ops_per_second.uncertainty : ℝ)) ∈
-      Set.Icc (2500 : ℝ) 10000 ∧
-    (5000 : ℚ) ^ 10 * apple_m4_max_2025_ops_per_second.value < lloydCeilingDerived ∧
+      Set.Icc (24 : ℝ) 96 ∧
+    (48 : ℚ) ^ 23 * apple_m4_max_2025_ops_per_second.value < lloydCeilingDerived ∧
     TestablePrediction.isConsistent (alpha := Commodity_2003_BelowLloydCeiling) ∧
     TestablePrediction.isConsistent (alpha := Apple_M4_Max_BelowLloydCeiling) := by
   refine ⟨?_, ?_, ?_, ?_,
@@ -321,7 +321,7 @@ theorem ult_laptop_w16_m4_to_2003_margin_and_si_ceiling_ratio_matches_derived :
     (apple_m4_max_2025_ops_per_second.value -
       apple_m4_max_2025_ops_per_second.uncertainty) -
       (commodity_laptop_2003_ops_per_second.value +
-      commodity_laptop_2003_ops_per_second.uncertainty) = 9996 * 10 ^ 9 ∧
+      commodity_laptop_2003_ops_per_second.uncertainty) = 92 * 10 ^ 9 ∧
     commodity_laptop_2003_ops_per_second.disjointFrom apple_m4_max_2025_ops_per_second ∧
     TestablePrediction.isConsistent (alpha := Commodity_2003_BelowLloydCeiling) ∧
     TestablePrediction.isConsistent (alpha := Apple_M4_Max_BelowLloydCeiling) := by
@@ -357,12 +357,12 @@ theorem ult_laptop_w23_two_mass_additivity_and_gram_ceiling_matches_derived :
 
 theorem ult_laptop_w23_hardware_geometric_mean_and_midpoint_matches_derived :
     commodity_laptop_2003_ops_per_second.value *
-      apple_m4_max_2025_ops_per_second.value = 45 * 10 ^ 21 ∧
+      apple_m4_max_2025_ops_per_second.value = 432 * 10 ^ 18 ∧
     commodity_laptop_2003_ops_per_second.value *
       apple_m4_max_2025_ops_per_second.value ∈
-      Set.Icc ((2 * 10 ^ 11) ^ 2 : ℚ) ((3 * 10 ^ 11) ^ 2) ∧
+      Set.Icc ((2 * 10 ^ 10) ^ 2 : ℚ) ((3 * 10 ^ 10) ^ 2) ∧
     (commodity_laptop_2003_ops_per_second.value +
-      apple_m4_max_2025_ops_per_second.value) / 2 = 75015 * 10 ^ 8 ∧
+      apple_m4_max_2025_ops_per_second.value) / 2 = 735 * 10 ^ 8 ∧
     TestablePrediction.isConsistent (alpha := Commodity_2003_BelowLloydCeiling) ∧
     TestablePrediction.isConsistent (alpha := Apple_M4_Max_BelowLloydCeiling) := by
   refine ⟨?_, ?_, ?_,
@@ -455,8 +455,8 @@ theorem ult_laptop_s1005_hardware_interval_sum_and_lloyd_lower_edge_margin_match
       Set.Icc (3 * 10 ^ 46 : ℚ) (4 * 10 ^ 46) ∧
     (∀ r₂₀₀₃ ∈ commodity_laptop_2003_ops_per_second.interval,
       ∀ r₂₀₂₅ ∈ apple_m4_max_2025_ops_per_second.interval,
-        r₂₀₀₃ + r₂₀₂₅ ∈ Set.Icc (10002 * 10 ^ 9 : ℝ) (20004 * 10 ^ 9 : ℝ) ∧
-        r₂₀₂₅ - r₂₀₀₃ ∈ Set.Icc (9996 * 10 ^ 9 : ℝ) (19998 * 10 ^ 9 : ℝ)) ∧
+        r₂₀₀₃ + r₂₀₂₅ ∈ Set.Icc (98 * 10 ^ 9 : ℝ) (196 * 10 ^ 9 : ℝ) ∧
+        r₂₀₂₅ - r₂₀₀₃ ∈ Set.Icc (92 * 10 ^ 9 : ℝ) (190 * 10 ^ 9 : ℝ)) ∧
     TestablePrediction.isConsistent (alpha := Commodity_2003_BelowLloydCeiling) ∧
     TestablePrediction.isConsistent (alpha := Apple_M4_Max_BelowLloydCeiling) ∧
     TestablePrediction.isConsistent (alpha := Lloyd_Ceiling_PrintedBand) := by
@@ -492,7 +492,7 @@ theorem ult_laptop_s1009_ug_rate_matches_derived :
       Set.Icc (54255 * 10 ^ 37 : ℝ) (54256 * 10 ^ 37) ∧
     lloyd_2000_ultimate_ceiling_ops_per_second.value / 10 ^ 9 = 54258 * 10 ^ 37 ∧
     (lloyd_2000_ultimate_ceiling_ops_per_second.value / 10 ^ 9) /
-      apple_m4_max_2025_ops_per_second.value = (18086 / 5) * 10 ^ 25 ∧
+      apple_m4_max_2025_ops_per_second.value = (9043 / 24) * 10 ^ 28 ∧
     TestablePrediction.isConsistent (alpha := Lloyd_Ceiling_PrintedBand) ∧
     TestablePrediction.isConsistent (alpha := Apple_M4_Max_BelowLloydCeiling) := by
   refine ⟨?_, ?_, ?_, ?_,
@@ -514,18 +514,18 @@ theorem ult_laptop_s1009_corners_matches_derived :
     (apple_m4_max_2025_ops_per_second.value -
       apple_m4_max_2025_ops_per_second.uncertainty) /
       (commodity_laptop_2003_ops_per_second.value +
-        commodity_laptop_2003_ops_per_second.uncertainty) = 2500 ∧
+        commodity_laptop_2003_ops_per_second.uncertainty) = 24 ∧
     (apple_m4_max_2025_ops_per_second.value +
       apple_m4_max_2025_ops_per_second.uncertainty) /
       (commodity_laptop_2003_ops_per_second.value -
-        commodity_laptop_2003_ops_per_second.uncertainty) = 10000 ∧
+        commodity_laptop_2003_ops_per_second.uncertainty) = 96 ∧
     (apple_m4_max_2025_ops_per_second.value -
       apple_m4_max_2025_ops_per_second.uncertainty) /
       (commodity_laptop_2003_ops_per_second.value -
-        commodity_laptop_2003_ops_per_second.uncertainty) = 5000 ∧
+        commodity_laptop_2003_ops_per_second.uncertainty) = 48 ∧
     (∀ r₂₀₀₃ ∈ commodity_laptop_2003_ops_per_second.interval,
       ∀ r₂₀₂₅ ∈ apple_m4_max_2025_ops_per_second.interval,
-        2500 * r₂₀₀₃ ≤ r₂₀₂₅ ∧ r₂₀₂₅ ≤ 10000 * r₂₀₀₃) ∧
+        24 * r₂₀₀₃ ≤ r₂₀₂₅ ∧ r₂₀₂₅ ≤ 96 * r₂₀₀₃) ∧
     TestablePrediction.isConsistent (alpha := Commodity_2003_BelowLloydCeiling) ∧
     TestablePrediction.isConsistent (alpha := Apple_M4_Max_BelowLloydCeiling) ∧
     TestablePrediction.isConsistent (alpha := Lloyd_Ceiling_PrintedBand) := by
