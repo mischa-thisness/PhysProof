@@ -1025,6 +1025,7 @@ def buildEnvManifestJson : TermElabM Json := do
 
   let hsEntries := PhysProof.HeadlineScope.allEntries env
   let mut hsMap : Std.HashMap Name Json := {}
+  let mut premByDecl : Std.HashMap Name PhysProof.ProbePremises.PremiseReport := {}
   let mut hsJsonArr : Array Json := #[]
   let mut c4BlockedMods : Std.HashSet String := {}
   for m in PhysProof.Validation.permanentSorryModules do
@@ -1037,6 +1038,7 @@ def buildEnvManifestJson : TermElabM Json := do
     if e.grade == .toyModel || e.grade == .statementOnly then
       c4BlockedMods := c4BlockedMods.insert eMod
     let prem ← PhysProof.ProbePremises.probeDeclarationPremises e.declName
+    premByDecl := premByDecl.insert e.declName prem
     let sig ← ppDeclSignature e.declName
     let sigObj := Json.mkObj [
       ("unusedExplicitBinders", toJson (e.signals.unusedExplicitBinders.map toString)),
@@ -1344,7 +1346,9 @@ def buildEnvManifestJson : TermElabM Json := do
       | some ci => Meta.isProp ci.type
       | none => pure false
     let premJson ← if isPropDecl then
-        let rep ← PhysProof.ProbePremises.probeDeclarationPremises t.declName
+        let rep ← match premByDecl[t.declName]? with
+          | some rep => pure rep
+          | none => PhysProof.ProbePremises.probeDeclarationPremises t.declName
         pure rep.toJson
       else
         pure Json.null
