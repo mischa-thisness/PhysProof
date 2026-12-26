@@ -52,6 +52,14 @@ inductive VLocalDecl where
 
 abbrev VCtx := List VLocalDecl
 
+inductive Reduction where
+  | beta : Reduction
+  | delta : Reduction
+  | iota : Reduction
+  | zeta : Reduction
+  | eta : Reduction
+  deriving Repr, DecidableEq, Inhabited
+
 inductive TypeCheckResult where
   | accepted : TypeCheckResult
   | rejected (reason : String) : TypeCheckResult

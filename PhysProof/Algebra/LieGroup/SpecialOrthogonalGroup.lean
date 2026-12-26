@@ -897,12 +897,26 @@ lemma surj_of_trace_pos (R : SpecialOrthogonalGroup 3)
     linarith
   have ha_ne : a ≠ 0 := ne_of_gt ha_pos
   have h4a_ne : (4 * a) ≠ 0 := by positivity
+  have h4a_sq : (4 * a) ^ 2 = 4 * (1 + tr) := by
+    have := ha_sq; ring_nf; ring_nf at this; linarith
   have hab : a * b = (R.val 0 1 - R.val 1 0) / 4 := by
     rw [hb_def]; field_simp
   have hac : a * c = (R.val 0 2 - R.val 2 0) / 4 := by
     rw [hc_def]; field_simp
   have had' : a * d = (R.val 1 2 - R.val 2 1) / 4 := by
     rw [hd_def]; field_simp
+  have hb_sq : b ^ 2 = (R.val 0 1 - R.val 1 0) ^ 2 / (4 * a) ^ 2 := by
+    rw [hb_def]; ring
+  have hc_sq : c ^ 2 = (R.val 0 2 - R.val 2 0) ^ 2 / (4 * a) ^ 2 := by
+    rw [hc_def]; ring
+  have hd_sq : d ^ 2 = (R.val 1 2 - R.val 2 1) ^ 2 / (4 * a) ^ 2 := by
+    rw [hd_def]; ring
+  have hcd : c * d = (R.val 0 2 - R.val 2 0) * (R.val 1 2 - R.val 2 1) / (4 * a) ^ 2 := by
+    rw [hc_def, hd_def]; ring
+  have hbc : b * c = (R.val 0 1 - R.val 1 0) * (R.val 0 2 - R.val 2 0) / (4 * a) ^ 2 := by
+    rw [hb_def, hc_def]; ring
+  have hbd : b * d = (R.val 0 1 - R.val 1 0) * (R.val 1 2 - R.val 2 1) / (4 * a) ^ 2 := by
+    rw [hb_def, hd_def]; ring
   have hdet := R.prop.2
   rw [Matrix.det_fin_three] at hdet
   have htr_pos : 0 < 1 + tr := by linarith

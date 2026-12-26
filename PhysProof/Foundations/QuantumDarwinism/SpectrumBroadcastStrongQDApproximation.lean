@@ -377,6 +377,9 @@ theorem strongQD_zero_defects_iff (ρ : MState (ι × (a × b × c))) :
       linarith
     have hcorr0 : quantumConditionalCorrelation (pointerPrior (rotated ρ U))
         (pointerConditional (rotated ρ U)) = 0 := by
+      have hg := dephasingGap_nonneg (rotated ρ U)
+      have hc := quantumConditionalCorrelation_nonneg
+        (pointerPrior (rotated ρ U)) (pointerConditional (rotated ρ U))
       linarith
     have hsat : LocalInformationSaturation (pointerPrior (rotated ρ U))
         (pointerConditional (rotated ρ U)) := by
