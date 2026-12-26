@@ -4,18 +4,12 @@
   "decl": "PhysProof.muon_gminus2_wp25_zero_tension_bundle",
   "kind": "theorem",
   "statement_sha256": "b572526143df6db0cdf429ae179c48ddbdd484ca183d61a46a094399850024db",
-  "statement_and_defs_sha256": "ed9b963f6f5244bbaee7dd2ff02b44c7b86bb880533ae7a450653a4a369dbbe3",
-  "cone_size": 691,
+  "statement_and_defs_sha256": "296295cf57634317761cd5e3bfb64c347990101d20d38f95966a0ccf7d9c4a04",
+  "cone_size": 674,
   "anonymous_instances_hashed": 123,
-  "syntax_decls_hashed": 281,
+  "syntax_decls_hashed": 280,
   "modules_scanned": 112,
   "cone": [
-    {
-      "file": "PhysProof/Algebra/LieGroup/CompactSimple.lean",
-      "kind": "class",
-      "name": "PhysProof.CompactSimpleLieGroup",
-      "sha256": "cb87104b268d5c71a78779f03594a8bc90cef1e86eb19d1d6003a7a413e5deab"
-    },
     {
       "file": "PhysProof/Algebra/LieGroup/E8FiniteRoots.lean",
       "kind": "abbrev",
@@ -69,12 +63,6 @@
       "kind": "def",
       "name": "PhysProof.E8FiniteRoots.sign",
       "sha256": "c4d4c2da108a18d5044a14df619b9c7fca33cf025d4416eff0eb442624e2d698"
-    },
-    {
-      "file": "PhysProof/Algebra/LieGroup/E8FiniteRoots.lean",
-      "kind": "def",
-      "name": "PhysProof.E8FiniteRoots.simple",
-      "sha256": "adc4ce91a49f6a81864374df0d6c6919d973d910faa062c99fd154a27cdfca78"
     },
     {
       "file": "PhysProof/Algebra/LieGroup/E8GeckCompactAutomorphism.lean",
@@ -695,18 +683,6 @@
       "sha256": "4561f84ba261e3f013992d2f19d75e477cc63ce087ae58f9803d60d874720e30"
     },
     {
-      "file": "PhysProof/Algebra/LieGroup/Representations.lean",
-      "kind": "structure",
-      "name": "PhysProof.LieGroupRep",
-      "sha256": "d44463c4b15a9d51777853c7e57c8f902bde9bec44d0f4d7758182314292ce5d"
-    },
-    {
-      "file": "PhysProof/Algebra/LieGroup/Representations.lean",
-      "kind": "def",
-      "name": "PhysProof.LieGroupRepIsSmooth",
-      "sha256": "b719b42c31094b0de5eab44e45294d3c79dae8f7f230b98f152a34bd3e9aa019"
-    },
-    {
       "file": "PhysProof/Algebra/LieGroup/SOConnectivity.lean",
       "kind": "def",
       "name": "PhysProof.E\u2088",
@@ -1091,30 +1067,6 @@
       "sha256": "4093092c2cd1164ca106a64292b83b13e999f1fd415169bfd35f2f58f8380de8"
     },
     {
-      "file": "PhysProof/Geometry/FiberBundle/Connection.lean",
-      "kind": "structure",
-      "name": "PhysProof.LieAlgValued1Form",
-      "sha256": "c699e3c05ec2141aa7120a3b2f58410129dcad1745e7b167cd6bfc216d112a00"
-    },
-    {
-      "file": "PhysProof/Geometry/FiberBundle/Connection.lean",
-      "kind": "opaque",
-      "name": "PhysProof.LieAlgValued1FormIsSmooth",
-      "sha256": "97481ea8461bb1119dcacda3710d0ca31c67b69a661c1b83bc88c4d9ab261a35"
-    },
-    {
-      "file": "PhysProof/Geometry/FiberBundle/Connection.lean",
-      "kind": "structure",
-      "name": "PhysProof.LieAlgebraOf",
-      "sha256": "d22a682eba5bc4ffa2d2a8c5a3d6693baf5880f8573eba474d4e56687b47d578"
-    },
-    {
-      "file": "PhysProof/Geometry/FiberBundle/Connection.lean",
-      "kind": "structure",
-      "name": "PhysProof.TangentData",
-      "sha256": "b8fd7d2e583fdb20985a8f0fdfb92f3aa102b07152f8070b4f5c1f8a9573a9e6"
-    },
-    {
       "file": "PhysProof/Geometry/FiberBundle/PrincipalBundle.lean",
       "kind": "variable",
       "name": "PhysProof.GaugeTransformation.__syntax_variable#10",
@@ -1226,37 +1178,25 @@
       "file": "PhysProof/Linter.lean",
       "kind": "elab",
       "name": "PhysProof.Linter.__syntax_elab#1",
-      "sha256": "4fc3b987d3052bb53b4aa10fcd3e05fde8c8c6831d9536dd3492921107ff3d42"
-    },
-    {
-      "file": "PhysProof/Linter.lean",
-      "kind": "elab",
-      "name": "PhysProof.Linter.__syntax_elab#2",
       "sha256": "a3d13081bb66793ebe6892837667c0a3f844a731729c34514ed6a28a4b8bcbb3"
     },
     {
       "file": "PhysProof/Linter.lean",
       "kind": "elab",
-      "name": "PhysProof.Linter.__syntax_elab#3",
+      "name": "PhysProof.Linter.__syntax_elab#2",
       "sha256": "7f2f218157135dd2db91e51f5224d7dc7268a0c9dc326f256a44974000773678"
     },
     {
       "file": "PhysProof/Linter.lean",
       "kind": "elab",
-      "name": "PhysProof.Linter.__syntax_elab#4",
+      "name": "PhysProof.Linter.__syntax_elab#3",
       "sha256": "9baed72c0c597bdededf2549632cde0238419417ed77be1e808b87fd31253a75"
     },
     {
       "file": "PhysProof/Linter.lean",
       "kind": "elab",
-      "name": "PhysProof.Linter.__syntax_elab#5",
+      "name": "PhysProof.Linter.__syntax_elab#4",
       "sha256": "bf18bb47310b9e9c11b63003c3486b50f4c9c8e92374593b2a94e4bc1f10dad3"
-    },
-    {
-      "file": "PhysProof/Linter.lean",
-      "kind": "def",
-      "name": "PhysProof.Linter.checkNolintAndUnderscoreHypsConfined",
-      "sha256": "219d0b5bb704a40364736e6cbf95c339bc99f90e937b6c9616bba851b45e7ef7"
     },
     {
       "file": "PhysProof/Linter.lean",
@@ -1327,32 +1267,8 @@
     {
       "file": "PhysProof/Linter.lean",
       "kind": "def",
-      "name": "PhysProof.Linter.hasCandidateUnderscoreOrAnon",
-      "sha256": "81de01ceac388116a9e8f67f4c02bf1fb546e7331d1a2cb0a4e159316a7e2cf5"
-    },
-    {
-      "file": "PhysProof/Linter.lean",
-      "kind": "def",
-      "name": "PhysProof.Linter.hasDeadBinding",
-      "sha256": "64d2b46e7f2e4538dde75f64fdd6eafbbbd0afd77f246ec162c4eab01a9d1249"
-    },
-    {
-      "file": "PhysProof/Linter.lean",
-      "kind": "def",
-      "name": "PhysProof.Linter.hasDeadBindingAux",
-      "sha256": "54883bf8e8d039a4f67f38c63e73dade47be76d9f79bfd38f24e188db62ff00c"
-    },
-    {
-      "file": "PhysProof/Linter.lean",
-      "kind": "def",
       "name": "PhysProof.Linter.hasJunkDivision",
       "sha256": "0f65bdd5c1d0875b3a08a99fa78c0787cd79d3556f8127ef544480fe5d5edca8"
-    },
-    {
-      "file": "PhysProof/Linter.lean",
-      "kind": "def",
-      "name": "PhysProof.Linter.headForallBinders",
-      "sha256": "8f214af4ca2649d76c47db8842e9fb56819199a9dcb591ae9cd769dd7be515bf"
     },
     {
       "file": "PhysProof/Linter.lean",
@@ -1405,12 +1321,6 @@
     {
       "file": "PhysProof/Linter.lean",
       "kind": "def",
-      "name": "PhysProof.Linter.isStaticAnonBinder",
-      "sha256": "dc142ecde4d8493f8ddea530e0df62cd07efaf11c5d129b05e6aaacac0b41a4b"
-    },
-    {
-      "file": "PhysProof/Linter.lean",
-      "kind": "def",
       "name": "PhysProof.Linter.isTypeIn",
       "sha256": "a97a3da12f0e7cb15cfdff9e58f5a550baa21b3f18830192e8cc126c7bb11a2e"
     },
@@ -1419,12 +1329,6 @@
       "kind": "def",
       "name": "PhysProof.Linter.isZeroLit",
       "sha256": "51d2664886b0eac2a2c9532b132242cb03215fa6c8670c58d590301ec6b730c2"
-    },
-    {
-      "file": "PhysProof/Linter.lean",
-      "kind": "def",
-      "name": "PhysProof.Linter.lambdaBoundedTelescopePastLets",
-      "sha256": "bd373d607dfbd85ba59736b62ee4343dfc7cf08523f5f3e504cb28287b3208a6"
     },
     {
       "file": "PhysProof/Linter.lean",
@@ -1449,12 +1353,6 @@
       "kind": "def",
       "name": "PhysProof.Linter.partialDomainKinds",
       "sha256": "0a80e9ce6ffb5b4faa199aed8043004fa1035eed53980c7059c6b9a3974270ad"
-    },
-    {
-      "file": "PhysProof/Linter.lean",
-      "kind": "def",
-      "name": "PhysProof.Linter.peelLams",
-      "sha256": "7be1a78f2c848614a408f0748f2d7287a98ffe4d1158ec3cf4e094ccd6eb7c93"
     },
     {
       "file": "PhysProof/Linter.lean",
