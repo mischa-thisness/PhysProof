@@ -422,24 +422,28 @@ theorem h2026_s990_dirac_decomposition_and_band_gaps_matches_derived :
       ((CoulombDirac.transitionRatio x - 8 / 27) * nu12) +
         (nu26 - CoulombDirac.transitionRatio x * nu12) =
       nu26 - (8 / 27) * nu12) ∧
-    (19728491305496152 / 27 : ℝ) < 730690218636765 ∧
-    (730690218636790 : ℝ) <
+    hydrogenDiracBand ⊆ Set.Icc (730689186585671 : ℝ) 730689186587923 ∧
+    (8 / 27 : ℝ) * ((hydrogen_1s_2s.value : ℝ) + hydrogen_1s_2s.uncertainty) =
+      19728491305496232 / 27 ∧
+    (19728491305496232 / 27 : ℝ) < 730689186585671 ∧
+    (730689186587923 : ℝ) <
       (hydrogen_2s_6p_2026.value : ℝ) - hydrogen_2s_6p_2026.uncertainty ∧
     ¬ hydrogen_2s_6p_2026.consistentWith hydrogenFiniteMassBand ∧
     ¬ hydrogen_2s_6p_2026.consistentWith hydrogenDiracBand := by
-  refine ⟨fun _ _ _ => by ring, by norm_num, ?_,
+  refine ⟨fun _ _ _ => by ring, ?_, by norm_num [hydrogen_1s_2s], by norm_num,
+          by norm_num [hydrogen_2s_6p_2026],
           hydrogen_refutes_finite_mass_band, hydrogen2026_refutes_dirac_band⟩
-  simp only [hydrogen_2s_6p_2026]
-  norm_num
+  unfold hydrogenDiracBand
+  exact Set.Icc_subset_Icc (by norm_num [hydrogen_1s_2s]) (by norm_num [hydrogen_1s_2s])
 
 assert_pure_kernel h2026_s990_dirac_decomposition_and_band_gaps_matches_derived
 
 theorem h2026_s994_post_dirac_residual_and_dirac_shift_ratio_matches_derived :
-    (hydrogen_2s_6p_2026.value : ℝ) - 730690218636790 = 29974000 ∧
-    (730690218636765 : ℝ) - 19728491305496152 / 27 = 144597696503 / 27 ∧
-    (5355470240 : ℝ) < (730690218636765 : ℝ) - 19728491305496152 / 27 ∧
-    (730690218636765 : ℝ) - 19728491305496152 / 27 < 5355470241 ∧
-    (994 / 1000 : ℝ) < (144597696503 / 27 : ℝ) / (145406995186 / 27) ∧
+    (hydrogen_2s_6p_2026.value : ℝ) - 730689186587923 = 1062022867 ∧
+    (730689186585671 : ℝ) - 19728491305496232 / 27 = 116732316885 / 27 ∧
+    (4323419143 : ℝ) < (730689186585671 : ℝ) - 19728491305496232 / 27 ∧
+    (730689186585671 : ℝ) - 19728491305496232 / 27 < 4323419144 ∧
+    (802 / 1000 : ℝ) < (116732316885 / 27 : ℝ) / (145406995186 / 27) ∧
     ¬ hydrogen_2s_6p_2026.consistentWith hydrogenDiracBand ∧
     HydrogenCorrectionCertificate := by
   refine ⟨by norm_num [hydrogen_2s_6p_2026],
@@ -458,8 +462,8 @@ theorem h2026_s994_balmer_2s_6p_to_1s_2s_exact_deviation_and_width_ratio_matches
         (8 / 27 : ℚ) * rydbergTransition R 1 2 (by norm_num) (by norm_num) = 0) ∧
     (hydrogen_2s_6p_2026.value : ℝ) - (8 / 27) * (hydrogen_1s_2s.value : ℝ) =
       145406995186 / 27 ∧
-    ((730690218636790 : ℝ) - 730690218636765) /
-      ((19728491305496152 / 27 : ℝ) - 19728491305495992 / 27) = 135 / 32 ∧
+    ((730689186587923 : ℝ) - 730689186585671) /
+      ((19728491305496232 / 27 : ℝ) - 19728491305496056 / 27) = 15201 / 44 ∧
     147 * (hydrogen_1s_2s.uncertainty / hydrogen_1s_2s.value) <
       hydrogen_2s_6p_2026.uncertainty / hydrogen_2s_6p_2026.value ∧
     HydrogenCorrectionCertificate := by
@@ -503,9 +507,9 @@ theorem h2026_s998_finite_mass_to_dirac_recoil_shift_and_band_ordering_matches_d
 assert_pure_kernel h2026_s998_finite_mass_to_dirac_recoil_shift_and_band_ordering_matches_derived
 
 theorem h2026_s998_three_step_residual_partition_and_sigma_multiples_matches_derived :
-    (8 / 27 : ℝ) + 144597696503 / 27 + 25 + 29974000 = 145406995186 / 27 ∧
-    62445 * (hydrogen_2s_6p_2026.uncertainty : ℝ) < 29974000 ∧
-    (29974000 : ℝ) < 62446 * (hydrogen_2s_6p_2026.uncertainty : ℝ) ∧
+    (88 / 27 : ℝ) + 116732316885 / 27 + 2252 + 1062022867 = 145406995186 / 27 ∧
+    2212547 * (hydrogen_2s_6p_2026.uncertainty : ℝ) < 1062022867 ∧
+    (1062022867 : ℝ) < 2212548 * (hydrogen_2s_6p_2026.uncertainty : ℝ) ∧
     11219675 * (hydrogen_2s_6p_2026.uncertainty : ℝ) < 145406995186 / 27 ∧
     (145406995186 / 27 : ℝ) < 11219676 * (hydrogen_2s_6p_2026.uncertainty : ℝ) ∧
     ¬ hydrogen_2s_6p_2026.consistentWith hydrogenLeadingBand ∧
@@ -612,9 +616,9 @@ assert_pure_kernel h2026_s1006_paschen_gamma_cascade_and_2s6p_to_1s2s_frequency_
 theorem h2026_s1006_residual_band_span_ratio_and_dirac_share_complement_matches_derived :
     (hydrogen_2s_6p_2026.uncertainty : ℝ) /
       ((8 / 27 : ℝ) * (hydrogen_1s_2s.uncertainty : ℝ)) = 1620 / 11 ∧
-    (29974000 : ℝ) / (145406995186 / 27) < 6 / 1000 ∧
-    178 * (29974000 : ℝ) < 144597696503 / 27 ∧
-    (144597696503 / 27 : ℝ) < 179 * (29974000 : ℝ) ∧
+    (1062022867 : ℝ) / (145406995186 / 27) < 198 / 1000 ∧
+    4 * (1062022867 : ℝ) < 116732316885 / 27 ∧
+    (116732316885 / 27 : ℝ) < 5 * (1062022867 : ℝ) ∧
     ¬ hydrogen_2s_6p_2026.consistentWith hydrogenDiracBand ∧
     Hydrogen2026Certificate := by
   refine ⟨by norm_num [hydrogen_2s_6p_2026, hydrogen_1s_2s],
@@ -660,9 +664,9 @@ theorem h2026_s1010_2s5s6p_cascade_matches_derived :
 assert_pure_kernel h2026_s1010_2s5s6p_cascade_matches_derived
 
 theorem h2026_s1010_dirac_share_matches_derived :
-    (994 / 1000 : ℝ) < (144597696503 / 27 : ℝ) / (145406995186 / 27) ∧
-    (144597696503 / 27 : ℝ) / (145406995186 / 27) < 995 / 1000 ∧
-    (145406995186 / 27 : ℝ) - 144597696503 / 27 = 809298683 / 27 ∧
+    (802 / 1000 : ℝ) < (116732316885 / 27 : ℝ) / (145406995186 / 27) ∧
+    (116732316885 / 27 : ℝ) / (145406995186 / 27) < 803 / 1000 ∧
+    (145406995186 / 27 : ℝ) - 116732316885 / 27 = 28674678301 / 27 ∧
     hydrogen_2s_6p_2026.uncertainty + hydrogen_1s_2s.uncertainty = 491 ∧
     ¬ hydrogen_2s_6p_2026.consistentWith hydrogenDiracBand ∧
     Hydrogen2026Certificate := by
