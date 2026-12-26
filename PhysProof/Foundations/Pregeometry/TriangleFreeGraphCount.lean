@@ -624,54 +624,53 @@ theorem logb_triangleFreeCount_eventually_le (η : ℝ) (hη : 0 < η) :
 
 theorem erdos_kleitman_rothschild_leading_order :
     Filter.Tendsto
-      (fun n : ℕ => Real.logb 2 (triangleFreeCount n : ℝ) / (n : ℝ) ^ 2)
+      (fun n : ℕ => Real.logb 2 (triangleFreeCount (n + 1) : ℝ) / ((n + 1 : ℕ) : ℝ) ^ 2)
       Filter.atTop (nhds (1 / 4 : ℝ)) := by
   rw [Metric.tendsto_atTop]
   intro ε hε
   obtain ⟨N₁, hN₁⟩ := logb_triangleFreeCount_eventually_le (ε / 2) (by positivity)
   let N₂ : ℕ := ⌈1 / ε⌉₊ + 1
   refine ⟨max N₁ N₂, fun n hn => ?_⟩
-  have hn1 : N₁ ≤ n := le_trans (le_max_left _ _) hn
-  have hn2 : N₂ ≤ n := le_trans (le_max_right _ _) hn
-  have hnr_pos : (0 : ℝ) < (n : ℝ) := by
-    have : 0 < n := lt_of_lt_of_le (Nat.succ_pos _) hn2
-    exact Nat.cast_pos.mpr this
-  have hnsq_pos : (0 : ℝ) < (n : ℝ) ^ 2 := sq_pos_of_pos hnr_pos
-  have hup : Real.logb 2 (triangleFreeCount n : ℝ) / (n : ℝ) ^ 2 ≤ 1 / 4 + ε / 2 := by
-    rw [div_le_iff₀ hnsq_pos]
-    exact hN₁ n hn1
-  have hlow_log : ((n ^ 2 / 4 : ℕ) : ℝ) ≤ Real.logb 2 (triangleFreeCount n : ℝ) := by
-    have hpow : ((2 ^ (n ^ 2 / 4) : ℕ) : ℝ) ≤ (triangleFreeCount n : ℝ) :=
-      Nat.cast_le.mpr (triangleFreeCount_ge_pow_quarter n)
+  let m : ℕ := n + 1
+  have hm1 : N₁ ≤ m := le_trans (le_trans (le_max_left _ _) hn) (Nat.le_succ n)
+  have hm2 : N₂ ≤ m := le_trans (le_trans (le_max_right _ _) hn) (Nat.le_succ n)
+  have hmr_pos : (0 : ℝ) < (m : ℝ) := by positivity
+  have hmsq_pos : (0 : ℝ) < (m : ℝ) ^ 2 := sq_pos_of_pos hmr_pos
+  have hup : Real.logb 2 (triangleFreeCount m : ℝ) / (m : ℝ) ^ 2 ≤ 1 / 4 + ε / 2 := by
+    rw [div_le_iff₀ hmsq_pos]
+    exact hN₁ m hm1
+  have hlow_log : ((m ^ 2 / 4 : ℕ) : ℝ) ≤ Real.logb 2 (triangleFreeCount m : ℝ) := by
+    have hpow : ((2 ^ (m ^ 2 / 4) : ℕ) : ℝ) ≤ (triangleFreeCount m : ℝ) :=
+      Nat.cast_le.mpr (triangleFreeCount_ge_pow_quarter m)
     have h2 : (1 : ℝ) < 2 := by norm_num
-    have hpos : (0 : ℝ) < (2 : ℝ) ^ (n ^ 2 / 4) := by positivity
+    have hpos : (0 : ℝ) < (2 : ℝ) ^ (m ^ 2 / 4) := by positivity
     calc
-      ((n ^ 2 / 4 : ℕ) : ℝ) = Real.logb 2 ((2 : ℝ) ^ (n ^ 2 / 4)) := by
+      ((m ^ 2 / 4 : ℕ) : ℝ) = Real.logb 2 ((2 : ℝ) ^ (m ^ 2 / 4)) := by
         rw [Real.logb_pow, Real.logb_self_eq_one h2, mul_one]
-      _ ≤ Real.logb 2 (triangleFreeCount n : ℝ) := by
+      _ ≤ Real.logb 2 (triangleFreeCount m : ℝ) := by
         apply Real.logb_le_logb_of_le h2 hpos
         simpa [Nat.cast_pow] using hpow
-  have hdiv_ge : ((n : ℝ) ^ 2 - 4) / 4 ≤ ((n ^ 2 / 4 : ℕ) : ℝ) := by
-    have hnat : n ^ 2 ≤ 4 * (n ^ 2 / 4) + 3 := by omega
-    have hr : (n : ℝ) ^ 2 ≤ 4 * ((n ^ 2 / 4 : ℕ) : ℝ) + 3 := by exact_mod_cast hnat
+  have hdiv_ge : ((m : ℝ) ^ 2 - 4) / 4 ≤ ((m ^ 2 / 4 : ℕ) : ℝ) := by
+    have hnat : m ^ 2 ≤ 4 * (m ^ 2 / 4) + 3 := by omega
+    have hr : (m : ℝ) ^ 2 ≤ 4 * ((m ^ 2 / 4 : ℕ) : ℝ) + 3 := by exact_mod_cast hnat
     linarith
-  have h1_div_nsq : 1 / (n : ℝ) ^ 2 < ε := by
-    have hge : 1 / ε < (n : ℝ) := by
+  have h1_div_msq : 1 / (m : ℝ) ^ 2 < ε := by
+    have hge : 1 / ε < (m : ℝ) := by
       have hc : 1 / ε ≤ (⌈1 / ε⌉₊ : ℝ) := Nat.le_ceil _
-      have hlt : (⌈1 / ε⌉₊ : ℝ) < (n : ℝ) := by exact_mod_cast (by omega : ⌈1 / ε⌉₊ < n)
+      have hlt : (⌈1 / ε⌉₊ : ℝ) < (m : ℝ) := by exact_mod_cast (by omega : ⌈1 / ε⌉₊ < m)
       linarith
-    have hge1 : (1 : ℝ) ≤ (n : ℝ) := by
-      have : 1 ≤ n := le_trans (Nat.succ_le_succ (Nat.zero_le _)) hn2
+    have hge1 : (1 : ℝ) ≤ (m : ℝ) := by
+      have : 1 ≤ m := Nat.succ_le_succ (Nat.zero_le n)
       exact_mod_cast this
-    have hsq_ge : (n : ℝ) ≤ (n : ℝ) ^ 2 := by nlinarith
-    rw [div_lt_iff₀ hnsq_pos]
-    have hmul : 1 < ε * (n : ℝ) := by
+    have hsq_ge : (m : ℝ) ≤ (m : ℝ) ^ 2 := by nlinarith
+    rw [div_lt_iff₀ hmsq_pos]
+    have hmul : 1 < ε * (m : ℝ) := by
       rwa [div_lt_iff₀ hε, mul_comm] at hge
     nlinarith
-  have hlow : 1 / 4 - ε < Real.logb 2 (triangleFreeCount n : ℝ) / (n : ℝ) ^ 2 := by
-    have h1 : 1 / 4 - 1 / (n : ℝ) ^ 2 ≤ Real.logb 2 (triangleFreeCount n : ℝ) / (n : ℝ) ^ 2 := by
-      rw [le_div_iff₀ hnsq_pos]
-      have hcalc : (1 / 4 - 1 / (n : ℝ) ^ 2) * (n : ℝ) ^ 2 = ((n : ℝ) ^ 2 - 4) / 4 := by
+  have hlow : 1 / 4 - ε < Real.logb 2 (triangleFreeCount m : ℝ) / (m : ℝ) ^ 2 := by
+    have h1 : 1 / 4 - 1 / (m : ℝ) ^ 2 ≤ Real.logb 2 (triangleFreeCount m : ℝ) / (m : ℝ) ^ 2 := by
+      rw [le_div_iff₀ hmsq_pos]
+      have hcalc : (1 / 4 - 1 / (m : ℝ) ^ 2) * (m : ℝ) ^ 2 = ((m : ℝ) ^ 2 - 4) / 4 := by
         field_simp
       rw [hcalc]
       exact hdiv_ge.trans hlow_log

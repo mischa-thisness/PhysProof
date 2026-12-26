@@ -64,7 +64,7 @@ theorem logb_factorial_eventually_le (η : ℝ) (hη : 0 < η) :
     _ = η * (n : ℝ) ^ 2 := by ring
 
 theorem kleitman_rothschild_card_lower_bound (n : ℕ) :
-    2 ^ ((n / 2) * (n - n / 2)) ≤ partialOrderCount n :=
+    2 ^ ((n / 2) * ((n + 1) / 2)) ≤ partialOrderCount n :=
   partialOrderCount_ge_bipartite n
 
 theorem kleitman_rothschild_logb_lower_bound (n : ℕ) :
@@ -137,44 +137,44 @@ theorem kleitman_rothschild_eventually_sandwiched (ε : ℝ) (hε : 0 < ε) :
 
 theorem kleitman_rothschild_leading_order :
     Filter.Tendsto
-      (fun n : ℕ => Real.logb 2 (partialOrderCount n : ℝ) / (n : ℝ) ^ 2)
+      (fun n : ℕ => Real.logb 2 (partialOrderCount (n + 1) : ℝ) / ((n + 1 : ℕ) : ℝ) ^ 2)
       Filter.atTop (nhds (1 / 4 : ℝ)) := by
   rw [Metric.tendsto_atTop]
   intro ε hε
   obtain ⟨N₀, hN₀⟩ := kleitman_rothschild_eventually_sandwiched (ε / 2) (by positivity)
-  refine ⟨max N₀ 1, fun n hn => ?_⟩
-  have hn0 : N₀ ≤ n := le_trans (le_max_left _ _) hn
-  have hn1 : 1 ≤ n := le_trans (le_max_right _ _) hn
-  have hnsq_pos : (0 : ℝ) < (n : ℝ) ^ 2 := by
-    have : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr (lt_of_lt_of_le Nat.zero_lt_one hn1)
-    exact sq_pos_of_pos this
-  obtain ⟨hlow, hup⟩ := hN₀ n hn0
-  have hlow_div : 1 / 4 - ε / 2 ≤ Real.logb 2 (partialOrderCount n : ℝ) / (n : ℝ) ^ 2 := by
-    rwa [le_div_iff₀ hnsq_pos]
-  have hup_div : Real.logb 2 (partialOrderCount n : ℝ) / (n : ℝ) ^ 2 ≤ 1 / 4 + ε / 2 := by
-    rwa [div_le_iff₀ hnsq_pos]
+  refine ⟨N₀, fun n hn => ?_⟩
+  let m : ℕ := n + 1
+  have hm0 : N₀ ≤ m := le_trans hn (Nat.le_succ n)
+  have hmsq_pos : (0 : ℝ) < (m : ℝ) ^ 2 := by positivity
+  obtain ⟨hlow, hup⟩ := hN₀ m hm0
+  have hlow_div : 1 / 4 - ε / 2 ≤ Real.logb 2 (partialOrderCount m : ℝ) / (m : ℝ) ^ 2 := by
+    rwa [le_div_iff₀ hmsq_pos]
+  have hup_div : Real.logb 2 (partialOrderCount m : ℝ) / (m : ℝ) ^ 2 ≤ 1 / 4 + ε / 2 := by
+    rwa [div_le_iff₀ hmsq_pos]
   rw [Real.dist_eq, abs_lt]
   constructor <;> linarith
 
 theorem kleitman_rothschild_fintype_card (inst : ∀ n : ℕ, Fintype (PartialOrder (Fin n))) :
     Filter.Tendsto
       (fun n : ℕ =>
-        Real.logb 2 (@Fintype.card (PartialOrder (Fin n)) (inst n) : ℝ) / (n : ℝ) ^ 2)
+        Real.logb 2 (@Fintype.card (PartialOrder (Fin (n + 1))) (inst (n + 1)) : ℝ) /
+          ((n + 1 : ℕ) : ℝ) ^ 2)
       Filter.atTop (nhds (1 / 4 : ℝ)) := by
   have heq :
       (fun n : ℕ =>
-        Real.logb 2 (@Fintype.card (PartialOrder (Fin n)) (inst n) : ℝ) / (n : ℝ) ^ 2) =
-      (fun n : ℕ => Real.logb 2 (partialOrderCount n : ℝ) / (n : ℝ) ^ 2) := by
+        Real.logb 2 (@Fintype.card (PartialOrder (Fin (n + 1))) (inst (n + 1)) : ℝ) /
+          ((n + 1 : ℕ) : ℝ) ^ 2) =
+      (fun n : ℕ => Real.logb 2 (partialOrderCount (n + 1) : ℝ) / ((n + 1 : ℕ) : ℝ) ^ 2) := by
     funext n
-    rw [← partialOrderCount_eq_fintype_card n (inst n)]
+    rw [← partialOrderCount_eq_fintype_card (n + 1) (inst (n + 1))]
   rw [heq]
   exact kleitman_rothschild_leading_order
 
 theorem kleitman_rothschild_partialOrderFintype :
     Filter.Tendsto
       (fun n : ℕ =>
-        Real.logb 2 (@Fintype.card (PartialOrder (Fin n)) (partialOrderFintype n) : ℝ) /
-          (n : ℝ) ^ 2)
+        Real.logb 2 (@Fintype.card (PartialOrder (Fin (n + 1))) (partialOrderFintype (n + 1)) : ℝ) /
+          ((n + 1 : ℕ) : ℝ) ^ 2)
       Filter.atTop (nhds (1 / 4 : ℝ)) :=
   kleitman_rothschild_fintype_card partialOrderFintype
 

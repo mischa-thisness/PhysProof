@@ -233,24 +233,24 @@ theorem partialOrderCount_three : partialOrderCount 3 = 19 := by
   rw [Nat.card_congr e, Nat.card_eq_fintype_card]
   decide
 
-private theorem half_mul_sub_half_eq_sq_div_four (n : ℕ) :
-    (n / 2) * (n - n / 2) = n ^ 2 / 4 := by
+private theorem half_mul_ceil_half_eq_sq_div_four (n : ℕ) :
+    (n / 2) * ((n + 1) / 2) = n ^ 2 / 4 := by
   obtain ⟨k, rfl⟩ | ⟨k, rfl⟩ := Nat.even_or_odd n
   · have h1 : (k + k) / 2 = k := by omega
-    have hsub : k + k - k = k := by omega
-    have h2 : (k + k) ^ 2 = 4 * (k * k) := by ring
-    rw [h1, hsub, h2, Nat.mul_div_cancel_left (k * k) (by omega)]
+    have h2 : (k + k + 1) / 2 = k := by omega
+    have hsq : (k + k) ^ 2 = 4 * (k * k) := by ring
+    rw [h1, h2, hsq, Nat.mul_div_cancel_left (k * k) (by omega)]
   · have h1 : (2 * k + 1) / 2 = k := by omega
-    have hsub : 2 * k + 1 - k = k + 1 := by omega
-    have h2 : (2 * k + 1) ^ 2 = 1 + 4 * (k * (k + 1)) := by ring
-    rw [h1, hsub, h2, Nat.add_mul_div_left 1 (k * (k + 1)) (by omega)]
+    have h2 : (2 * k + 1 + 1) / 2 = k + 1 := by omega
+    have hsq : (2 * k + 1) ^ 2 = 1 + 4 * (k * (k + 1)) := by ring
+    rw [h1, h2, hsq, Nat.add_mul_div_left 1 (k * (k + 1)) (by omega)]
     simp
 
 theorem partialOrderCount_ge_bipartite (n : ℕ) :
-    2 ^ ((n / 2) * (n - n / 2)) ≤ partialOrderCount n := by
+    2 ^ ((n / 2) * ((n + 1) / 2)) ≤ partialOrderCount n := by
   let a := n / 2
-  let b := n - n / 2
-  have hab : a + b = n := Nat.add_sub_of_le (Nat.div_le_self n 2)
+  let b := (n + 1) / 2
+  have hab : a + b = n := by omega
   let eFin : Fin n ≃ Fin (a + b) := finCongr hab.symm
   let f : Fin (2 ^ (a * b)) → FinPoset n := fun idx =>
     ⟨fun i j => bipartiteRel a b (finToBipartiteMatrix a b idx) (eFin i) (eFin j),
@@ -274,7 +274,7 @@ theorem partialOrderCount_ge_bipartite (n : ℕ) :
 
 theorem partialOrderCount_ge_pow_quarter (n : ℕ) :
     2 ^ (n ^ 2 / 4) ≤ partialOrderCount n := by
-  rw [← half_mul_sub_half_eq_sq_div_four n]
+  rw [← half_mul_ceil_half_eq_sq_div_four n]
   exact partialOrderCount_ge_bipartite n
 
 theorem partialOrderCount_pos (n : ℕ) : 0 < partialOrderCount n :=
