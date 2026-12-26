@@ -60,7 +60,29 @@ private def isReportableDefOrOpaque (env : Environment) (n : Name) : Bool :=
   PhysProof.ProjectScope.isPhysProofModuleDecl env n
     && !PhysProof.ProjectScope.isCompilerInternalAux env n
 
+-- Whether `n` reaches `sorry`. `clean` holds constants that don't, from earlier calls. After a hit, the constants that
+-- this call has visited are taken out again, because one of them reaches the `sorry`.
+private def reachesSorry (env : Environment) (clean : Std.HashSet Name) (n : Name) :
+    Bool × Std.HashSet Name := Id.run do
+  let mut seen := clean
+  let mut fresh : Array Name := #[]
+  let mut stack : Array Name := #[n]
+  while !stack.isEmpty do
+    let c := stack.back!
+    stack := stack.pop
+    if seen.contains c then continue
+    seen := seen.insert c
+    fresh := fresh.push c
+    let some ci := env.find? c | continue
+    let v? := ci.value? (allowOpaque := true)
+    if ci.type.hasSorry || (v?.map (·.hasSorry)).getD false then
+      return (true, fresh.foldl (·.erase ·) seen)
+    for d in ci.type.getUsedConstants ++ ((v?.map (·.getUsedConstants)).getD #[]) do
+      if isSourceConst env d && !seen.contains d then stack := stack.push d
+  return (false, seen)
+
 def sorryDefCarriers (env : Environment) : Nat × Array Name := Id.run do
+  let mut clean : Std.HashSet Name := {}
   let mut scanned := 0
   let mut out : Array Name := #[]
   for (n, ci) in env.constants do
@@ -68,7 +90,9 @@ def sorryDefCarriers (env : Environment) : Nat × Array Name := Id.run do
     | .defnInfo _ | .opaqueInfo _ =>
       if isReportableDefOrOpaque env n then
         scanned := scanned + 1
-        if PhysProof.Linter.constReachesSorryAx env n then out := out.push n
+        let (hit, clean') := reachesSorry env clean n
+        clean := clean'
+        if hit then out := out.push n
     | _ => pure ()
   return (scanned, out.qsort Name.lt)
 
@@ -119,6 +143,7 @@ def sorryThmCarriers (env : Environment) : Nat × Array Name := Id.run do
 
 def sorryDefCarriersM : CoreM (Nat × Array Name) := do
   let env ← getEnv
+  let mut clean : Std.HashSet Name := {}
   let mut scanned := 0
   let mut out : Array Name := #[]
   for (n, ci) in env.constants do
@@ -129,8 +154,10 @@ def sorryDefCarriersM : CoreM (Nat × Array Name) := do
         if env.header.isModule then
           if ci.type.hasSorry || (← Lean.collectAxioms n).contains ``sorryAx then
             out := out.push n
-        else if PhysProof.Linter.constReachesSorryAx env n then
-          out := out.push n
+        else
+          let (hit, clean') := reachesSorry env clean n
+          clean := clean'
+          if hit then out := out.push n
     | _ => pure ()
   return (scanned, out.qsort Name.lt)
 

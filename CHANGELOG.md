@@ -34,6 +34,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **An Empty Theorem (`PhysProof/Foundations/ReversibleComputation.lean` — 2026-12-25):** `bennett_reversibility` was true for a trivial reason: its witness was the function itself. `BennettReversibility` has the compute-copy-uncompute schedule for a register model.
 ### Changed
 - **Faster `TagRegistry` Build (`PhysProof/Validation/TagRegistry.lean` — 2026-12-26):** `gribovAdmissibleTopology_c0_nontrivial` takes its witness with `Exists.imp` instead of a pattern. The pattern made a new constant whose axioms took about 7 minutes to collect, and that happened twice. Statement and axioms stay the same.
+### Changed
+- **Faster Scan for `sorry` in Definitions (`PhysProof/Util/SorryCarriers.lean` — 2026-12-26):** the scan keeps the constants that it has already found clean, instead of walking through their dependencies again for each definition. The answers stay the same.
 
 ### Fixed
 - **Counts in `AGENTS.md`:** the file still said 180 predictions and 52 bands. The new check found this and refreshes the numbers now.
