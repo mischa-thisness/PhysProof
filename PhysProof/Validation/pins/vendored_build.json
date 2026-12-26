@@ -1,12 +1,12 @@
 {
   "schema": "physproof-vendored-build/v1",
   "inputs": {
-    "vendor/elliptic-pde": "2e97eabe4a2ad91c03b355a2bd4d4a111d224c48",
-    "vendor/openai-pi-exponent": "43fa30c46f6829930414d31e2514a58229189440",
-    "vendor/openai-math": "4c883374a506bda7f8bcf9249af43690c4e5babc",
-    "lean-toolchain": "27eb7cb9b55fe3ff08f63f01d77c471703db8820",
-    "lake-manifest.json": "6e3e05abcb7fea76b8260cf517d968a81b01a808",
-    "settings of these libraries": "f9d772a4f77acb5e68935ec3f4a3e38a174836f810698af3746a54d8f26a60fb"
+    "vendor/elliptic-pde": "9214380fadf14fc44305d1d72500b886efb9045a8deacc6b502ac2bc013e664a",
+    "vendor/openai-pi-exponent": "ad1e517c730f909f9a4613bcbffc61496afb602336d28be2523bb6dba6cb0f05",
+    "vendor/openai-math": "2b14aa98bea52b0e98cbe899052c2d4eca92a0a6953187654bb3368f3fc0df03",
+    "lean-toolchain": "f2b74d3e388e7633fad30923317a1bdf64a75158c355e5fc8099c7a8acdc3519",
+    "lake-manifest.json": "72c9ad17bc467f09df737dad2d7e5fe8ff6d3c8cc88fedffb9fb7775b123c35a",
+    "lakefile.toml, as far as it concerns them": "8ab20a880450dc4039b9f4e24f6b7b09a4c145930a508a8c726ea1efa6606354"
   },
   "compiled": {
     "modules": 9095,
