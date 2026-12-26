@@ -308,8 +308,6 @@ theorem bellPair_objectivity_bound :
     refine ⟨{0}, ?_⟩
     rw [bellPair_mutualInfo]
     show (({0} : Finset (Fin 2)).card : ℝ) * vonNeumannEntropy mixedTwoQubit ≥
-      (1 - 0) * bellPairSetup.system_entropy
-    show (({0} : Finset (Fin 2)).card : ℝ) * vonNeumannEntropy mixedTwoQubit ≥
       (1 - 0) * vonNeumannEntropy mixedTwoQubit
     norm_num
 
@@ -344,11 +342,6 @@ theorem bellPair_not_classical :
   have hcard : ((({0} : Finset (Fin 2)).card : ℕ) : ℝ) = 1 := by norm_num
   rw [hcard] at h0
   nlinarith
-
-example : redundancy bellPairSetup 0 *
-    ((1 - 0) * bellPairSetup.system_entropy) ≤
-    2 * (2 : ℝ) * (vonNeumannEntropy mixedTwoQubit / 2) :=
-  le_of_eq bellPair_saturates_capacity
 
 end QuantumDarwinism
 

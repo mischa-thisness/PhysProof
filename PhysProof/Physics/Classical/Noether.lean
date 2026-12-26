@@ -91,7 +91,6 @@ theorem noether_conservation (L : AutonomousLagrangian ℝ)
       WithTop.top_ne_zero
   have hξq_diff : DifferentiableAt ℝ (fun s => ξ (q s)) t :=
     hξ_diff.differentiableAt.comp t (hq.differentiable (NeZero.ne 2)).differentiableAt
-  have hprod := hp_diff.hasDerivAt.mul hξq_diff.hasDerivAt
   have hchain_ξ : HasDerivAt (fun s => ξ (q s)) (deriv ξ (q t) * v t) t := by
     have := (hξ_diff.differentiableAt (x := q t)).hasDerivAt.comp t
       ((hq.differentiable (NeZero.ne 2)).differentiableAt (x := t)).hasDerivAt

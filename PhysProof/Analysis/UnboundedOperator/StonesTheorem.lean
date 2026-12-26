@@ -238,13 +238,10 @@ def generator : UnboundedOperator H where
           simp only [Set.mem_compl_iff, Set.mem_singleton_iff] at ht ⊢
           intro h; exact ht (by linarith)
       exact hslope_δ'.comp hmap
-    have hlim2 : Filter.Tendsto (fun t : ℝ => slope F 0 t)
-        (nhdsWithin 0 {(0 : ℝ)}ᶜ) (nhds x) :=
-      hslope0
     have hlim_real : Filter.Tendsto
         (fun t : ℝ => (δ'⁻¹ : ℝ) • ((slope F δ' (δ' + t)) - (slope F 0 t)))
         (nhdsWithin 0 {(0 : ℝ)}ᶜ) (nhds ((δ'⁻¹ : ℝ) • (f δ' - x))) :=
-      (hlim1.sub hlim2).const_smul (δ'⁻¹ : ℝ)
+      (hlim1.sub hslope0).const_smul (δ'⁻¹ : ℝ)
     have hlim_t_inv : Filter.Tendsto
         (fun t : ℝ => (t⁻¹ : ℝ) • ((G.U t).toClm x_a - x_a))
         (nhdsWithin 0 {(0 : ℝ)}ᶜ) (nhds ((δ'⁻¹ : ℝ) • (f δ' - x))) := by
@@ -1776,8 +1773,6 @@ theorem StronglyContUnitaryGroup.generator_shiftByScalarNegI_surjective
   refine ⟨⟨w, hw_G⟩, ?_⟩
   simp only [UnboundedOperator.shiftByScalar, LinearMap.coe_mk, AddHom.coe_mk] at hpre ⊢
   rw [hval_neg]
-  have h1 : -(G'.generator.toFun ⟨w, hw'⟩ - (-Complex.I) • w) = -(-z) := congr_arg Neg.neg hpre
-  simp only [neg_sub, neg_neg, neg_smul] at h1
   have h2 : G'.generator.toFun ⟨w, hw'⟩ = (-Complex.I) • w + (-z) := by
     have := sub_eq_iff_eq_add.mp hpre; rw [add_comm] at this; exact this
   rw [h2]

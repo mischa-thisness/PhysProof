@@ -848,10 +848,6 @@ theorem jostPath_metric_preserve (t : ℝ) :
     jostGenerator_eta_antisymm
   have hsq : A * A = (-1 : Matrix (Fin 4) (Fin 4) ℂ) := jostGenerator_sq
   have hAtηA : A.transpose * η * A = η := jost_aux_AtηA A η hanti hsq
-  have hAtη : A.transpose * η = -(η * A) := by
-    have := congrArg (· - η * A) hanti
-    simp at this
-    exact this
   have htrig : c * c + s * s = (1 : ℂ) := by
     have hreal : Real.cos (t * Real.pi) ^ 2 + Real.sin (t * Real.pi) ^ 2 = 1 :=
       Real.cos_sq_add_sin_sq _

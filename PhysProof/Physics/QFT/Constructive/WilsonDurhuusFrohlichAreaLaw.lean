@@ -1126,17 +1126,6 @@ theorem slab_disconnected_fiber_zero (hN : 2 ≤ N) (t : ZMod L)
   have hbK : b ∉ K := fun h => hdisc (Finset.mem_filter.mp h).2
   let gShift : ConfigSpace N (SlabSite L ν) := fun z =>
     if z ∈ K then centerSU N hN0 else 1
-  have hpi_inv : (configMeasure N (SlabSite L ν)).IsMulLeftInvariant := by
-    refine ⟨fun h => ?_⟩
-    have hmap : (fun U : ConfigSpace N (SlabSite L ν) => h * U) = fun U z => h z * U z := rfl
-    rw [hmap]
-    have hpi := Measure.pi_map_pi (μ := fun _ : SlabSite L ν => suHaar N)
-      (f := fun z (u : GaugeGroup N) => h z * u)
-      (fun z => (measurable_const_mul (h z)).aemeasurable)
-    rw [hpi]
-    congr 1
-    funext z
-    exact map_mul_left_eq_self (suHaar N) (h z)
   let F : ConfigSpace N (SlabSite L ν) → MatEuc N :=
     fun g => slabActWeight t Usp β C g • conjAct (g b) (g a)⁻¹ X
   have hshift_eq : ∀ g, F (gShift * g) = star (centerPhase N) • F g := by

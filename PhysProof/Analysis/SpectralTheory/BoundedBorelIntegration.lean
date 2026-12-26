@@ -572,7 +572,7 @@ private theorem proj_dyadic_coarse_apply (E : BorelPVM H) {n m : ℕ}
         ((((a * (2 : ℤ)^(m-n) + (i : ℤ) : ℤ) : ℝ) + 1) / (2 : ℝ)^m) from by
     simp only [hg_def]; rw [if_pos hi]) (hgm i) measurableSet_Ico]
 
-private theorem stepApprox_apply_eq (E : BorelPVM H) (f : ℝ → ℂ) (n : ℕ)
+theorem stepApprox_apply_dyadic (E : BorelPVM H) (f : ℝ → ℂ) (n : ℕ)
     (x : H) :
     (stepApprox E f n) x =
       Finset.sum (Finset.range (2 * n * 2^n)) (fun k =>
@@ -599,7 +599,7 @@ private theorem stepApprox_coarse_apply_eq (E : BorelPVM H) (f : ℝ → ℂ)
                 (((((-(n : ℤ) * (2 : ℤ)^n + (p.1 : ℤ)) * (2 : ℤ)^(m-n)
                     + (p.2 : ℤ) : ℤ) : ℝ) + 1) / (2 : ℝ)^m))
               measurableSet_Ico).toClm z) := by
-  rw [stepApprox_apply_eq E f n z, Finset.sum_product]
+  rw [stepApprox_apply_dyadic E f n z, Finset.sum_product]
   apply Finset.sum_congr rfl
   intro k hk
   rw [proj_dyadic_coarse_apply E hnm (-(n : ℤ) * (2 : ℤ)^n + (k : ℤ)) z,
@@ -725,7 +725,7 @@ private theorem stepApprox_window_apply_eq (E : BorelPVM H) (f : ℝ → ℂ)
   have hpowZ : (2 : ℤ)^n * (2 : ℤ)^(m-n) = (2 : ℤ)^m := by
     rw [← pow_add]; congr 1; omega
   have h2m : (0 : ℝ) < (2 : ℝ)^m := by positivity
-  rw [stepApprox_apply_eq E f m
+  rw [stepApprox_apply_dyadic E f m
     ((E.proj (Ico (-(n : ℝ)) n) measurableSet_Ico).toClm x)]
   calc Finset.sum (Finset.range (2 * m * 2^m)) (fun k =>
         f (((-(m : ℤ) * (2 : ℤ)^m + (k : ℤ) : ℤ) : ℝ) / (2 : ℝ)^m) •
@@ -1105,7 +1105,7 @@ noncomputable def pvmSumB (E : BorelPVM H) (f : ℝ → ℂ) (n : ℕ)
 theorem inner_stepApprox_eq_pvmSumB (E : BorelPVM H) (f : ℝ → ℂ) (n : ℕ)
     (x y : H) :
     @inner ℂ H _ x ((stepApprox E f n) y) = pvmSumB E f n x y := by
-  rw [stepApprox_apply_eq E f n y, inner_sum]
+  rw [stepApprox_apply_dyadic E f n y, inner_sum]
   simp only [pvmSumB]
   apply Finset.sum_congr rfl
   intro k _
@@ -1253,31 +1253,21 @@ theorem proj_window_apply_eq_sum (E : BorelPVM H) (n : ℕ) (v : H) :
         ((((-(n : ℤ) * (2 : ℤ)^n + (k : ℤ) : ℤ) : ℝ) + 1) / (2 : ℝ)^n) from by
     simp only [hg_def]; rw [if_pos hk]) (hgm k) measurableSet_Ico]
 
-theorem stepApprox_apply_dyadic (E : BorelPVM H) (f : ℝ → ℂ) (n : ℕ)
-    (x : H) :
-    (stepApprox E f n) x =
-      Finset.sum (Finset.range (2 * n * 2^n)) (fun k =>
-        f (((-(n : ℤ) * (2 : ℤ)^n + (k : ℤ) : ℤ) : ℝ) / (2 : ℝ)^n) •
-          (E.proj (Ico (((-(n : ℤ) * (2 : ℤ)^n + (k : ℤ) : ℤ) : ℝ) / (2 : ℝ)^n)
-              ((((-(n : ℤ) * (2 : ℤ)^n + (k : ℤ) : ℤ) : ℝ) + 1) / (2 : ℝ)^n))
-            measurableSet_Ico).toClm x) :=
-  stepApprox_apply_eq E f n x
-
 theorem stepApprox_one_apply (E : BorelPVM H) (n : ℕ) (v : H) :
     (stepApprox E (fun _ => (1 : ℂ)) n) v =
       (E.proj (Ico (-(n : ℝ)) n) measurableSet_Ico).toClm v := by
-  rw [stepApprox_apply_eq, proj_window_apply_eq_sum E n v]
+  rw [stepApprox_apply_dyadic, proj_window_apply_eq_sum E n v]
   simp only [one_smul]
 
 theorem stepApprox_mul_apply (E : BorelPVM H) (f g : ℝ → ℂ) (n : ℕ)
     (v : H) :
     (stepApprox E f n) ((stepApprox E g n) v) =
       (stepApprox E (fun t => f t * g t) n) v := by
-  rw [stepApprox_apply_eq E g n v, map_sum,
-    stepApprox_apply_eq E (fun t => f t * g t) n v]
+  rw [stepApprox_apply_dyadic E g n v, map_sum,
+    stepApprox_apply_dyadic E (fun t => f t * g t) n v]
   apply Finset.sum_congr rfl
   intro k hk
-  rw [map_smul, stepApprox_apply_eq E f n]
+  rw [map_smul, stepApprox_apply_dyadic E f n]
   rw [Finset.sum_eq_single k]
   · rw [(E.proj _ measurableSet_Ico).apply_apply, smul_smul, mul_comm]
   · intro j _ hjk

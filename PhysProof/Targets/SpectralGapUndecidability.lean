@@ -157,8 +157,6 @@ noncomputable def LatticeHamiltonianDesc.finiteVolumeGap
   else if hHerm : (desc.finiteVolumeHamiltonian L).IsHermitian then
     let evals := hHerm.eigenvalues₀
     have hN₂ : 2 ≤ N := Nat.not_lt.mp hN
-    have _hNpos : 0 < N := Nat.lt_of_lt_of_le (by norm_num : 0 < 2) hN₂
-    have _hcard : Fintype.card (Fin N) = N := Fintype.card_fin N
     let iE₀ : Fin (Fintype.card (Fin N)) := ⟨N - 1, by omega⟩
     let iE₁ : Fin (Fintype.card (Fin N)) := ⟨N - 2, by omega⟩
     evals iE₁ - evals iE₀

@@ -985,29 +985,6 @@ theorem hille_yosida_reverse (A : UnboundedOperator H)
   have hT_strong_cont : ∀ (x : H),
       Continuous (fun t : { r : ℝ // 0 ≤ r } => Tcl t.val t.property x) := by
     intro x
-    have hTcl_EN_bound : ∀ (y : A.domain) (N : ℕ) (t : ℝ) (ht : 0 ≤ t),
-        ‖Tcl t ht (↑y : H) - E N t (↑y : H)‖ ≤
-          t * ‖A.toFun y - YA N (↑y : H)‖ := by
-      intro y N t ht
-      have hbd : ∀ m : ℕ,
-          ‖E m t (↑y : H) - E N t (↑y : H)‖ ≤
-            t * ‖YA m (↑y : H) - YA N (↑y : H)‖ :=
-        fun m => yosida_exp_diff_bound_on_domain A hres hres_bound m N t ht (↑y : H)
-      have hlim_lhs : Tendsto (fun m => ‖E m t (↑y : H) - E N t (↑y : H)‖)
-          atTop (nhds ‖Tcl t ht (↑y : H) - E N t (↑y : H)‖) :=
-        (continuous_norm.tendsto _).comp
-          ((hTcl_tendsto t ht (↑y : H)).sub tendsto_const_nhds)
-      have hconv_y := yosida_approx_converges_on_domain A hres hres_bound y
-      have hYA_lim : Tendsto (fun m => YA m (↑y : H)) atTop (nhds (A.toFun y)) := by
-        have h1 : Tendsto (fun m => YA m (↑y : H) - A.toFun y + A.toFun y)
-            atTop (nhds (0 + A.toFun y)) := hconv_y.add tendsto_const_nhds
-        simp only [sub_add_cancel, zero_add] at h1
-        exact h1
-      have hlim_rhs : Tendsto (fun m => t * ‖YA m (↑y : H) - YA N (↑y : H)‖)
-          atTop (nhds (t * ‖A.toFun y - YA N (↑y : H)‖)) :=
-        tendsto_const_nhds.mul
-          ((continuous_norm.tendsto _).comp (hYA_lim.sub tendsto_const_nhds))
-      exact le_of_tendsto_of_tendsto' hlim_lhs hlim_rhs hbd
     have hE_cont : ∀ (n : ℕ),
         Continuous (fun t : { r : ℝ // 0 ≤ r } => E n t.val x) := by
       intro n

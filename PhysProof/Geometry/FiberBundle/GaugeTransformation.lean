@@ -1688,7 +1688,6 @@ private theorem quat_diff_le_gronwall
 
 private theorem exists_connForm_bound (A : SmoothSU2Connection3) :
     ∃ B : ℝ, 0 ≤ B ∧ ∀ i : Fin 3, ∀ z : CompactSpace3, ‖connToC0 A i z‖ ≤ B := by
-  have : CompactSpace CompactSpace3 := isCompact_iff_compactSpace.mp (isCompact_closedBall 0 1)
   have h_each : ∀ i : Fin 3, ∃ M : ℝ, 0 ≤ M ∧ ∀ z : CompactSpace3, ‖connToC0 A i z‖ ≤ M := fun i => by
     obtain ⟨M, hM⟩ := isCompact_univ.exists_bound_of_continuousOn
       (connToC0 A i).continuous.continuousOn

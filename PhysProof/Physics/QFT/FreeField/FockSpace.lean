@@ -5339,20 +5339,6 @@ theorem car (f g : h) (Ψ : FermiFockSpace h) :
     rw [hcre_valS (k + 1), hann_valS k]
     exact car_sectorH_succ h f g k (Ψ.1 (k + 1))
 
-open Classical in
-set_option backward.isDefEq.respectTransparency false in
-private lemma creation_component_eq (f : h) (Φ : FermiFockSpace h) (n : ℕ) :
-    (creation h f Φ).1 n =
-    if _h_mem : Memℓp (fun n => match n with
-      | 0 => (0 : FermionNParticleSpace h 0)
-      | n + 1 => fermionicCreationH h f n (Φ.1 n)) 2 then
-      (match n with
-      | 0 => (0 : FermionNParticleSpace h 0)
-      | n + 1 => fermionicCreationH h f n (Φ.1 n))
-    else (0 : (lp (fun n => FermionNParticleSpace h n) 2)).1 n := by
-  simp only [creation]
-  split <;> rfl
-
 set_option backward.isDefEq.respectTransparency false in
 theorem pauli_exclusion (f : h) (Ψ : FermiFockSpace h) :
     creation h f (creation h f Ψ) = 0 := by

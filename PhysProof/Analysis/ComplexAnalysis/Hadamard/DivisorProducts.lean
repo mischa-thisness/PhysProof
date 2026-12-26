@@ -847,7 +847,6 @@ theorem divisorComplementCanonicalProduct_ne_zero_at
   have hBound :
       ∀ᶠ p in Filter.cofinite, ‖a p‖ ≤ u p := by
     filter_upwards [h_big] with p hp
-    have ha_pos : 0 < ‖divisorZeroIndex₀Val p‖ := lt_trans (by nlinarith [hRpos]) hp
     have hz_div : ‖z₀ / divisorZeroIndex₀Val p‖ ≤ (1 / 2 : ℝ) := by
       have h2R_pos : 0 < (2 * R : ℝ) := by nlinarith [hRpos]
       have hinv : ‖divisorZeroIndex₀Val p‖⁻¹ < (2 * R)⁻¹ := by

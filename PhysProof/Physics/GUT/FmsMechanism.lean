@@ -463,13 +463,6 @@ theorem fms_elitzur_naive_vev_zero {V E : Type*} [Fintype V] [Fintype E] [Decida
     have hmat : ((negOneSU2 * p.2 x₀ : SU2) : Matrix (Fin 2) (Fin 2) ℂ) = -(p.2 x₀).1 := by
       simp [coe_negOneSU2]
     rw [hmat, Matrix.neg_apply, mul_neg]
-  have hwt : ∀ p, ((ENNReal.ofReal (partitionZ μ S β))⁻¹ *
-      ENNReal.ofReal (Real.exp (-β * S p))).toReal =
-      (partitionZ μ S β)⁻¹ * Real.exp (-β * S p) := by
-    intro p
-    rw [ENNReal.toReal_mul, ← ENNReal.ofReal_inv_of_pos (partitionZ_pos μ S hS β),
-      ENNReal.toReal_ofReal (inv_nonneg.mpr (partitionZ_pos μ S hS β).le),
-      ENNReal.toReal_ofReal (Real.exp_pos _).le]
   have hf_eq : (∫ p, fixedLengthHiggs v p.2 x₀ i ∂fmsGibbs S β) =
       ∫ p, ((partitionZ μ S β)⁻¹ * Real.exp (-β * S p)) • fixedLengthHiggs v p.2 x₀ i ∂μ := by
     unfold fmsGibbs gibbsMeasure

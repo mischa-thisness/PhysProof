@@ -822,7 +822,6 @@ private lemma h1s_energy : OAI.NeutralAtom.energy 1 hydrogen1s hydrogen1sGrad = 
       rw [← wave2b_integral_finset_sum _ _ hint]
       have hae : (fun x : Pos3 => ∑ a : Fin 3, (h1sRadGrad a x) ^ 2) =ᵐ[volume]
           (fun x => (h1sRad x) ^ 2) := by
-        have hzero : volume ({(0 : Pos3)} : Set Pos3) = 0 := measure_singleton 0
         have hne : ∀ᵐ x : Pos3 ∂volume, x ≠ 0 := by
           rw [ae_iff]; simp
         filter_upwards [hne] with x hx

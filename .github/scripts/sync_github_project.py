@@ -45,7 +45,6 @@ PILLAR_RULES: List[Tuple[str, re.Pattern[str]]] = [
     ("P9 · empirical-epistemic", re.compile(r"\b(empirical|omnibus|e4|raw.?data|codata|pdg|cms|leptoquark|c3b|council|revisit|anti-goodhart|pple|engine-attest|dossier|blind.?audit|debt.?burn|class|sbi|llm2cert|shinka)\b", re.I)),
 ]
 
-
 def infer_pillar(title: str, repo_name: str = "") -> str:
     hay = f"{title} {repo_name}"
     if re.search(r"\b(gut-pci|9-pillar|grand roadmap|cross-stack|full-stack|upstream tauceti)\b", hay, re.I):
@@ -54,7 +53,6 @@ def infer_pillar(title: str, repo_name: str = "") -> str:
         if pat.search(hay):
             return label
     return "Cross-Pillar"
-
 
 def infer_budget(title: str, item_type: str = "") -> Tuple[int, float]:
     t = title.lower()
@@ -68,11 +66,9 @@ def infer_budget(title: str, item_type: str = "") -> Tuple[int, float]:
         return 1, 3.0
     return 1, 2.0
 
-
 def _gh_json(args: List[str]) -> Dict[str, Any]:
     res = subprocess.run(["gh", *args], capture_output=True, text=True, check=True)
     return json.loads(res.stdout)
-
 
 def validate_project_fields(
     pillars: List[PillarMeta],
@@ -102,7 +98,6 @@ def validate_project_fields(
         "expected_pillar_options": expected_options,
     }
     return errors, meta
-
 
 def build_sync_plan(
     pillars: List[PillarMeta],
@@ -145,7 +140,6 @@ def build_sync_plan(
             )
     return plan
 
-
 def summarize_roadmap_budget(repo_root: Path) -> Dict[str, Any]:
     pillars, sections = load_all_sections(repo_root)
     sec_index = build_section_index(sections)
@@ -177,7 +171,6 @@ def summarize_roadmap_budget(repo_root: Path) -> Dict[str, Any]:
         "goals": goal_rollups,
     }
 
-
 def apply_sync_plan(
     project_id: str,
     plan: List[Dict[str, Any]],
@@ -192,13 +185,9 @@ def apply_sync_plan(
             continue
         for fname, val in entry["deltas"].items():
             finfo = fields.get(fname)
-            if not finfo:
-                continue
             fid = finfo["id"]
             if fname == "Pillar":
                 opt_id = pillar_opts.get(val)
-                if not opt_id:
-                    continue
                 cmd = [
                     "gh", "project", "item-edit",
                     "--id", item_id,
@@ -217,7 +206,6 @@ def apply_sync_plan(
             subprocess.run(cmd, check=True, capture_output=True, text=True)
             applied.append(f"{item_id}: {fname}={val}")
     return applied
-
 
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(
@@ -301,7 +289,6 @@ def main(argv: Optional[List[str]] = None) -> int:
             f"{budget['total_est_sessions']} sessions / {budget['total_est_cu']:g} Colab CU."
         )
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

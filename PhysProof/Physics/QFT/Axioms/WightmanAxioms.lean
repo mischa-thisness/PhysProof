@@ -361,8 +361,6 @@ private theorem smearedWightman_vanishes_of_fields_annihilate {FI : Type*}
     smearedWightmanFunction qft ops = 0 := by
   simp only [smearedWightmanFunction]
   have hzero := applyFieldOps_vacuum_zero qft htrivial ops h_ne
-  rw [show (qft.applyFieldOps ops ⟨qft.vacuum, qft.vacuum_in_domain⟩ : H) =
-    (↑(qft.applyFieldOps ops ⟨qft.vacuum, qft.vacuum_in_domain⟩) : H) from rfl]
   rw [hzero]
   exact inner_zero_right _
 

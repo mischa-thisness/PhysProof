@@ -426,8 +426,6 @@ theorem epstein_concavity {C B₁ B₂ : HermitianMat d ℂ}
     exact hy
   have hcomb : Y.trace ≤ (1 - p) * Y.trace + p * Z.trace := by
     have hlieb' : s * Y₁.trace + (1 - s) * Y₂.trace ≤ ((Y ^ (1 - p)).mat * (Z ^ p).mat).trace.re := by
-      have hYeq : s • Y₁ + (1 - s) • Y₂ = Y := rfl
-      have hBeq : s • B₁ + (1 - s) • B₂ = B := rfl
       rw [← hL1, ← hL2, ← hR]
       exact hlieb
     linarith

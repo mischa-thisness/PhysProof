@@ -246,13 +246,6 @@ theorem abs_axisTwoPoint_8_4_control (N : ℕ) (π : DirPair 4) :
       (12 / 5 : ℝ) * Real.exp (-Real.log 2 * ((0 : ℕ) : ℝ)) :=
   abs_axisTwoPoint_uniform _ _ _ (k := 0) (by norm_num) (by norm_num) (by norm_num) le_rfl
 
-theorem abs_axisTwoPoint_8_4_le_twelve_fifths (N : ℕ) (π : DirPair 4) :
-    |covariance (plaqObservable (N := N) (plaqTuple ((0 : Site 4 8), π)))
-      (plaqObservable (plaqTuple (axisPlaq 0 π 0 4)))
-      (wilsonGibbs (torusPlaquettes 4 8) (1 / 160))| ≤ 12 / 5 := by
-  have h := abs_axisTwoPoint_8_4_control N π
-  simpa using h
-
 theorem siteDistSup_wrap_8_5 : siteDistSup (0 : Site 4 8) (shiftBy 0 0 5) = 3 := by
   apply le_antisymm
   · apply siteDistSup_le
@@ -295,7 +288,6 @@ assert_pure_kernel siteDistSup_origin_four_8
 assert_pure_kernel disjoint_axisSupports_8_4
 assert_pure_kernel separatedAt_axisSupports_8_4_zero
 assert_pure_kernel abs_axisTwoPoint_8_4_control
-assert_pure_kernel abs_axisTwoPoint_8_4_le_twelve_fifths
 assert_pure_kernel siteDistSup_wrap_8_5
 assert_pure_kernel abs_axisTwoPoint_16_8_le_three_fifths
 

@@ -629,7 +629,6 @@ theorem approx_ident_in_generator_domain (x : H) (t : ℝ) (ht : 0 < t) :
     have hint1 := S.orbit_intervalIntegrable x h t
     have hint2 := S.orbit_intervalIntegrable x t (t + h)
     have hint3 := S.orbit_intervalIntegrable x 0 h
-    have hint5 := S.orbit_intervalIntegrable x 0 t
     have hsplit1 : (∫ u in h..h + t, f u) =
         (∫ u in h..t, f u) + (∫ u in t..t + h, f u) := by
       rw [show h + t = t + h from by ring]

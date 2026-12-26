@@ -125,7 +125,6 @@ theorem hingeArea_vertex {mesh : SimplicialMesh 2}
     (h : Hinge 2 mesh) :
     hingeArea h = 1 := by
   have hc : h.hingeVertices.card = 1 := h.card_eq
-  change hingeArea h = 1
   unfold hingeArea simplexVolume
   conv_lhs => rw [show h.hingeVertices.card = 1 from hc]
   rfl

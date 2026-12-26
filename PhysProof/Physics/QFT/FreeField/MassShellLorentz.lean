@@ -267,10 +267,6 @@ theorem shellMap_hasFDerivAt (m : ℝ) (hm : 0 < m) (Λ : RestrictedLorentzGroup
     change (∑ j : Fin 3, (Λ.val i.succ j.succ + Λ.val i.succ 0 *
         (p j / energy m p)) * x j) =
       (∑ j : Fin 3, Λ.val i.succ j.succ * x j) +
-        ((energy m p)⁻¹ * inner ℝ p x) * Λ.val i.succ 0
-    change (∑ j : Fin 3, (Λ.val i.succ j.succ + Λ.val i.succ 0 *
-        (p j / energy m p)) * x j) =
-      (∑ j : Fin 3, Λ.val i.succ j.succ * x j) +
         ((energy m p)⁻¹ * (∑ j : Fin 3, x j * p j)) * Λ.val i.succ 0
     simp only [Fin.sum_univ_three]
     ring

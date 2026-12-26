@@ -14,9 +14,6 @@ abbrev Site (d L : ℕ) : Type := Fin d → ZMod L
 
 abbrev Edge (d L : ℕ) : Type := Site d L × Fin d
 
-instance (d L : ℕ) [NeZero L] : Fintype (Site d L) := inferInstance
-instance (d L : ℕ) [NeZero L] : Fintype (Edge d L) := inferInstance
-
 def shiftBy {d L : ℕ} (x : Site d L) (μ : Fin d) (k : ℕ) : Site d L :=
   Function.update x μ (x μ + (k : ZMod L))
 
