@@ -573,6 +573,7 @@ import PhysProof.Foundations.Pregeometry.PoissonSpatialNoncollision
 import PhysProof.Foundations.Pregeometry.PoissonSpatialRestriction
 import PhysProof.Foundations.Pregeometry.ReggeCalculus
 import PhysProof.Foundations.Pregeometry.SpinNetwork
+import PhysProof.Foundations.Pregeometry.SpinNetworkFunction
 import PhysProof.Foundations.Pregeometry.SpinfoamModel
 import PhysProof.Foundations.Pregeometry.Sprinkling
 import PhysProof.Foundations.Pregeometry.SprinklingExpectedCountBoundary
