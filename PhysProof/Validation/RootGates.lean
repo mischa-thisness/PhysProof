@@ -269,7 +269,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene in PhysProof
 
 /--
-error: -- Found 4 errors in 70820 declarations (plus 59439 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 4 errors in 71782 declarations (plus 60355 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -290,7 +290,7 @@ This linter can be disabled with `@[nolint unusedPhysicsHyp]`. -/
 #lint only unusedPhysicsHyp in PhysProof
 
 /--
-error: -- Found 21 errors in 70820 declarations (plus 59439 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 21 errors in 71782 declarations (plus 60355 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsDataBinder` linter reports:
 UNUSED EXPLICIT DATA/TYPE BINDERS FOUND. Bind physical objects genuinely into the specification or remove the vacuous parameter.
@@ -1546,7 +1546,7 @@ assert_pure_kernel PhysProof.QuantumDarwinism.EnvironmentRecordDecoherence.norm_
 assert_pure_kernel PhysProof.Pregeometry.unlabeled_bipartite_causet_card_mul_factorials_ge
 
 /--
-info: 232 headlines probed: 0 refutable, 0 bumped-universe, 143/143 project premise heads witnessed
+info: 243 headlines probed: 0 refutable, 0 bumped-universe, 153/153 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises
