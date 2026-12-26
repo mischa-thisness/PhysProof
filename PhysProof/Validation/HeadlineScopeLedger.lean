@@ -181,11 +181,8 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_unconditional
   (pillar := "qft-gauge-geometry")
   (source := "Jaffe and Witten (2000), Quantum Yang-Mills Theory (Clay problem statement): a \
     nontrivial quantum Yang-Mills theory with a mass gap exists for every compact simple G. Open.")
-  (grade := toy_model "assumes the Yang-Mills fields axiom and the OS family axiom")
-  (axioms := [
-    "PhysProof.constructive_yang_mills_existence_axiom",
-    "PhysProof.os_reconstruction_family_axiom"
-  ])
+  (grade := toy_model "assumes the Yang-Mills fields axiom")
+  (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
   (not_verified := "Operator product expansion; perturbation theory beyond one two-point shape; \
     uniqueness of the limit; one theory for all orders; spins of dependent fields.")
 
@@ -203,19 +200,19 @@ headline_scope PhysProof.OS_massGap_implies_Wightman_massGap_unconditional
   (pillar := "qft-gauge-geometry")
   (source := "Osterwalder and Schrader (1975), Axioms for Euclidean Green's Functions II, \
     with the standard corollary that exponential clustering gives a mass gap.")
-  (grade := conditional_on "one-field case of the OS family axiom")
-  (axioms := ["PhysProof.os_reconstruction_family_axiom"])
-  (not_verified := "Fields that are not real, integer-spin, reflection-symmetric. The tensor \
-    extension of the 1975 theorem is unchecked. The only example: the free field (PP-0342).")
+  (grade := special_case "real scalar field with reflection symmetry; mass gap assumed")
+  (axioms := [])
+  (not_verified := "Fermions, massless fields, and fields without reflection symmetry. The mass gap \
+    enters as exponential clustering of the Euclidean functions; it is not derived.")
 
 headline_scope PhysProof.os_reconstruction_with_mass_gap_unconditional
   (pillar := "qft-gauge-geometry")
   (source := "Osterwalder and Schrader (1975), Axioms for Euclidean Green's Functions II, \
     with the standard corollary that exponential clustering gives a mass gap.")
-  (grade := conditional_on "one-field case of the OS family axiom")
-  (axioms := ["PhysProof.os_reconstruction_family_axiom"])
-  (not_verified := "Fields that are not real, integer-spin, reflection-symmetric. The tensor \
-    extension of the 1975 theorem is unchecked. The only example: the free field (PP-0342).")
+  (grade := special_case "real scalar field with reflection symmetry; mass gap assumed")
+  (axioms := [])
+  (not_verified := "Fermions, massless fields, and fields without reflection symmetry. The mass gap \
+    enters as exponential clustering of the Euclidean functions; it is not derived.")
 
 headline_scope PhysProof.FreeSchwinger.freeField_meets_reconstruction_hypotheses
   (pillar := "qft-gauge-geometry")
@@ -306,11 +303,8 @@ headline_scope PhysProof.grand_unified_proof_su5_unconditional
   (pillar := "qft-gauge-geometry")
   (source := "Georgi and Glashow (1974) SU(5) unification (SM/Z6 embedding, anomaly freedom, \
     adjoint-VEV stabilizer) together with the Jaffe-Witten mass gap at G = SU(5).")
-  (grade := toy_model "mass gap = YM and OS axioms; clause 4 = hypothesis f")
-  (axioms := [
-    "PhysProof.constructive_yang_mills_existence_axiom",
-    "PhysProof.os_reconstruction_family_axiom"
-  ])
+  (grade := toy_model "mass gap = YM axiom; clause 4 = hypothesis f")
+  (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
   (not_verified := "Operator product expansion; perturbation theory beyond one two-point shape; \
     uniqueness of the limit; one theory for all orders; spins of dependent fields.")
 
@@ -318,11 +312,8 @@ headline_scope PhysProof.grand_unified_proof_spin10_unconditional
   (pillar := "qft-gauge-geometry")
   (source := "Baez and Huerta (2010) Spin(10) unification square and one generation as the \
     anomaly-free 16, together with the Jaffe-Witten mass gap at G = Spin(10).")
-  (grade := toy_model "mass gap = YM and OS axioms; BH square concrete")
-  (axioms := [
-    "PhysProof.constructive_yang_mills_existence_axiom",
-    "PhysProof.os_reconstruction_family_axiom"
-  ])
+  (grade := toy_model "mass gap = YM axiom; BH square concrete")
+  (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
   (not_verified := "Operator product expansion; perturbation theory beyond one two-point shape; \
     uniqueness of the limit; one theory for all orders; spins of dependent fields.")
 
@@ -330,11 +321,8 @@ headline_scope PhysProof.mass_gap_universality_unconditional
   (pillar := "qft-gauge-geometry")
   (source := "Jaffe and Witten (2000) existence and mass gap, read as holding at once for SU(3), \
     SU(5) and Spin(10).")
-  (grade := toy_model "YM and OS axioms applied to three groups")
-  (axioms := [
-    "PhysProof.constructive_yang_mills_existence_axiom",
-    "PhysProof.os_reconstruction_family_axiom"
-  ])
+  (grade := toy_model "YM axiom applied to three groups")
+  (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
   (not_verified := "Operator product expansion; perturbation theory beyond one two-point shape; \
     uniqueness of the limit; one theory for all orders; spins of dependent fields.")
 
@@ -342,11 +330,8 @@ headline_scope PhysProof.grand_unified_bootstrap_unconditional
   (pillar := "qft-gauge-geometry")
   (source := "PhysProof's own Grand Unified Bootstrap synthesis, not a literature theorem: QCD \
     mass gap, GUT anomaly freedom, a gap-detecting program and a Bekenstein bound, closing a loop.")
-  (grade := toy_model "conj 4 floor witness; conj 1 = YM and OS axioms; toy gap")
-  (axioms := [
-    "PhysProof.constructive_yang_mills_existence_axiom",
-    "PhysProof.os_reconstruction_family_axiom"
-  ])
+  (grade := toy_model "conj 4 floor witness; conj 1 = YM axiom; toy gap")
+  (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
   (not_verified := "Operator product expansion; perturbation theory beyond one two-point shape; \
     uniqueness of the limit; one theory for all orders; spins of dependent fields.")
 
@@ -1904,8 +1889,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap
 /--
 error: headline_scope failed: 'PhysProof.yang_mills_existence_and_mass_gap_unconditional' is
 graded 'whole', which claims the full source result, but its proof rests on
-["PhysProof.constructive_yang_mills_existence_axiom",
-"PhysProof.os_reconstruction_family_axiom"]. Grade it 'conditional_on' and name what
+["PhysProof.constructive_yang_mills_existence_axiom"]. Grade it 'conditional_on' and name what
 it is conditional on.
 -/
 #guard_msgs (whitespace := lax) in
@@ -1913,10 +1897,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_unconditional
   (pillar := "qft-gauge-geometry")
   (source := "Control: the whole grade on a headline that rests on axioms.")
   (grade := whole)
-  (axioms := [
-    "PhysProof.constructive_yang_mills_existence_axiom",
-    "PhysProof.os_reconstruction_family_axiom"
-  ])
+  (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
 
 assert_headline_scope_count 232
 

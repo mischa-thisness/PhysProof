@@ -19,8 +19,8 @@ Automation (`--stamp-trust`) **never** edits or relaxes this block. Any breach f
 | `root_linters` | `>=` | `9` | `PhysProof/Validation/RootGates.lean` (`#lint only` + `unusedPhysicsHyp`) |
 | `unused_physics_hyp` | `<=` | `7` | `PhysProof/Validation/RootGates.lean` (`#guard_msgs` pinned baseline) |
 | `sorry_in_defs` | `==` | `0` | `sorryInDef` linter + `assert_sorry_def_carriers_confined` |
-| `vendored_axioms` | `==` | `0` | `assert_vendored_axiom_inventory_matches_env` (`vendor/elliptic-pde`, `vendor/openai-pi-exponent`, `vendor/openai-math`) |
-| `vendored_sorrys` | `==` | `0` | `assert_vendored_elliptic_pde_zero_sorry` + `assert_vendored_openai_pi_exponent_zero_sorry` |
+| `vendored_axioms` | `==` | `0` | `assert_vendored_axiom_inventory_matches_env` (`vendor/elliptic-pde`, `vendor/openai-pi-exponent`, `vendor/openai-math`, `vendor/os-reconstruction`, `vendor/gaussian-field`) |
+| `vendored_sorrys` | `==` | `0` | `assert_vendored_elliptic_pde_zero_sorry` + `assert_vendored_openai_pi_exponent_zero_sorry` + `assert_vendored_reconstruction_zero_sorry` |
 | `permanent_sorry_registry_valid` | `==` | `true` | `assert_permanent_sorry_registry_valid` (`PhysProof/Validation/PermanentSorryRegistry.lean`) |
 <!-- END TRUST-RATCHETS -->
 
@@ -42,14 +42,14 @@ Automation (`--stamp-trust`) **never** edits or relaxes this block. Any breach f
 | `native_decide_files` | `0` | `check_lean_hygiene.py` (`NATIVE_DECIDE_PINNED_COUNTS`) |
 | `bv_decide_hits` | `0` | `check_lean_hygiene.py` |
 | `root_linters` | `10` | `PhysProof/Validation/RootGates.lean` (`8` zero-error + `2` pinned baseline + `2` `#ratchet_*`) |
-| `live_project_axioms` | `61` | `PhysProof/Axioms/LiveAxiomInventory.lean` |
+| `live_project_axioms` | `60` | `PhysProof/Axioms/LiveAxiomInventory.lean` |
 | `retired_axioms` | `62` | `PhysProof/Validation/RootGates.lean` (`assert_axiom_retired`) |
 | `permanent_sorry_modules` | `12` | `PhysProof/Validation/PermanentSorryRegistry.lean` |
 | `quantum_info_cleanroom_files` | `15` | `PhysProof/QuantumInfo/**/*.lean` (`CC0-1.0`, zero `sorry`) |
 | `physproof_closures` | `97` | `physproof-live/public/data/proofs.json` |
 <!-- END TRUST-PINS -->
 
-- **Headline Scope Grades**: **268** pillar headlines (`whole=141`, `clauses=57`, `special_case=37`, `conditional_on=3`, `toy_model=20`, `refutes=10`) verified at compile time across `PhysProof/Validation/HeadlineScopeLedger.lean` (`232`) and the 10 Colab-safe sharded verification roots `PhysProof/Validation/Shards/Wave{1,2A,2A2,2B,2B2,2C,2Empirical,3}Gates.lean` (`23 + 4 + 3 + 2 + 1 + 2 + 0 + 1 = 36`) + `DeepMindGates.lean` (`0`) + `DeepMindCoreGates.lean` (`0`).
+- **Headline Scope Grades**: **268** pillar headlines (`whole=141`, `clauses=57`, `special_case=39`, `conditional_on=1`, `toy_model=20`, `refutes=10`) verified at compile time across `PhysProof/Validation/HeadlineScopeLedger.lean` (`232`) and the 10 Colab-safe sharded verification roots `PhysProof/Validation/Shards/Wave{1,2A,2A2,2B,2B2,2C,2Empirical,3}Gates.lean` (`23 + 4 + 3 + 2 + 1 + 2 + 0 + 1 = 36`) + `DeepMindGates.lean` (`0`) + `DeepMindCoreGates.lean` (`0`).
 
 ---
 
@@ -60,7 +60,7 @@ Automation (`--stamp-trust`) **never** edits or relaxes this block. Any breach f
 | **Stratum 0 — Pure `CIC_0` (`{}`)** | Strictly `0` axioms, `0` `Quot`, `0` `opaque`, `0` `sorry` (structural reduction only; ratified in `CNL-20261214-7FEF`) | Tier-0 purified physics & neural-control closures (`ZeroAxiomKit`, `verify_all_phys_tier_zero_axiom`) | `PhysProof/Validation/RootGates.lean` (`verify_all_phys_tier_zero_axiom`) + unsuppressable `@[env_linter] tierZeroHygiene` + `nanoda_lib 0.4.33` Wasm |
 | **Stratum 1 — Standard Lean CIC** | `{propext, Classical.choice, Quot.sound}` only (`0` custom axioms, `0` `sorryAx`, `0` `Lean.ofReduceBool`) | All `kernel_pure` theorems (`assert_pure_kernel`, `verify_all_phys_tier_kernel_pure`) and clean-room `PhysProof/QuantumInfo/` | `PhysProof/Validation/RootGates.lean` + `#print axioms` CI checks |
 | **Stratum 2 — Kernel-Checked Certificates & Dual Kernels** | Lean `v4.37.0` kernel + independent Rust `ammkrn/nanoda_lib 0.4.33` (pre-flight hardened) + Aeneas-verified `con-ron --verified` over `lean4export 3.1.0` NDJSON | Exported Layer-6 proof closures re-checked in native Rust, Lean Kernel Arena (`con-ron`/`con-leche`), and browser Wasm32 (`https://physproof.thisness.us/#verify`); pre-flight guards mitigate `leanprover/lean4#17202` plus `v4.37.0` fixes `#17054`/`#17051` and `nanoda_lib` `#94`–`#96`, `#100`–`#102` (fail-closed JSON without Wasm abort) | `physproof-live` `kernel.wasm` + `physproof-forge/guards/ndjson_pin.py` + `public/data/epistemic_manifest.json` (`in-toto v1.2` / `SLSA v1.2`) |
-| **Stratum 3 — Explicit Frontier Axioms & Out-of-Kernel Transport** | Explicit quarantined project axioms (`LiveAxiomInventory.lean`), protected frontier `sorry`s (`PermanentSorryRegistry.lean`), `0` `native_decide` across all `1,862` project + `9,095` vendored files (`10,957` total), and off-kernel Colab/CI/Cloudflare publication transport | Never silently conflated with Strata 0–2; every headline claim carries a compile-time `HeadlineScopeLedger` grade (`whole`, `clauses`, `special_case`, `conditional_on`, `toy_model`, `refutes`) | `assert_live_axiom_inventory_matches_env`, `assert_permanent_sorry_registry_valid`, `HeadlineScopeLedger.lean`, `check_lean_hygiene.py --vendor-audit` |
+| **Stratum 3 — Explicit Frontier Axioms & Out-of-Kernel Transport** | Explicit quarantined project axioms (`LiveAxiomInventory.lean`), protected frontier `sorry`s (`PermanentSorryRegistry.lean`), `0` `native_decide` across all `1,878` project + `9,812` vendored files (`11,690` total), and off-kernel Colab/CI/Cloudflare publication transport | Never silently conflated with Strata 0–2; every headline claim carries a compile-time `HeadlineScopeLedger` grade (`whole`, `clauses`, `special_case`, `conditional_on`, `toy_model`, `refutes`) | `assert_live_axiom_inventory_matches_env`, `assert_permanent_sorry_registry_valid`, `HeadlineScopeLedger.lean`, `check_lean_hygiene.py --vendor-audit` |
 
 ---
 

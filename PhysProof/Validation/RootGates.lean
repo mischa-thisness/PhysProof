@@ -32,17 +32,7 @@ assert_axiom_carriers_confined
   PhysProof.grand_unified_proof_spin10_unconditional
   PhysProof.grand_unified_proof_su5_unconditional
 
-assert_axiom_carriers_confined
-  PhysProof.os_reconstruction_family_axiom to
-  PhysProof.os_reconstruction_family_axiom
-  PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom
-  PhysProof.OS_massGap_implies_Wightman_massGap_unconditional
-  PhysProof.os_reconstruction_with_mass_gap_unconditional
-  PhysProof.yang_mills_existence_and_mass_gap_unconditional
-  PhysProof.mass_gap_universality_unconditional
-  PhysProof.grand_unified_bootstrap_unconditional
-  PhysProof.grand_unified_proof_spin10_unconditional
-  PhysProof.grand_unified_proof_su5_unconditional
+assert_axiom_retired "PhysProof.os_reconstruction_family_axiom"
 
 assert_axiom_carriers_confined
   PhysProof.RiemannHypothesis.riemann_hypothesis_axiom to
@@ -527,6 +517,7 @@ assert_live_axiom_inventory_matches_env
 assert_vendored_axiom_inventory_matches_env
 assert_vendored_elliptic_pde_zero_sorry
 assert_vendored_openai_pi_exponent_zero_sorry
+assert_vendored_reconstruction_zero_sorry
 assert_native_axioms_confined
 assert_nolint_and_underscore_hyps_confined
 
