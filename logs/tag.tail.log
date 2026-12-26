@@ -1,0 +1,150 @@
+
+  [apply] Instead, use `.property`.
+
+To allow numeric projections for all terms of type `Subtype`, add `@[allow_numeric_proj]` at the declaration site of `Subtype`.
+
+Note: This linter can be disabled with `set_option linter.style.numericProjections false`
+warning: PhysProof/Physics/QFT/FreeField/FreeScalarCPTWightman.lean:54:42: Numeric projections are disallowed.
+
+  [apply] Instead, use `.property`.
+
+To allow numeric projections for all terms of type `Subtype`, add `@[allow_numeric_proj]` at the declaration site of `Subtype`.
+
+Note: This linter can be disabled with `set_option linter.style.numericProjections false`
+warning: PhysProof/Physics/QFT/FreeField/FreeScalarCPTWightman.lean:192:7: Numeric projections are disallowed.
+
+  [apply] Instead, use `.toFun`.
+
+To allow numeric projections for all terms of type `lp`, add `@[allow_numeric_proj]` at the declaration site of `lp`.
+
+Note: This linter can be disabled with `set_option linter.style.numericProjections false`
+⚠ [23857/23864] Built PhysProof.Physics.QFT.FreeField.FreeScalarCPTDomainRefuted (8.5s)
+warning: PhysProof/Physics/QFT/FreeField/FreeScalarCPTDomainRefuted.lean:6:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+warning: PhysProof/Physics/QFT/FreeField/FreeScalarCPTDomainRefuted.lean:408:6: The `show` tactic should only be used to indicate intermediate goal states for readability.
+However, this tactic invocation changed the goal. Please use `change` instead for these purposes.
+
+Note: This linter can be disabled with `set_option linter.style.show false`
+warning: PhysProof/Physics/QFT/FreeField/FreeScalarCPTDomainRefuted.lean:412:6: The `show` tactic should only be used to indicate intermediate goal states for readability.
+However, this tactic invocation changed the goal. Please use `change` instead for these purposes.
+
+Note: This linter can be disabled with `set_option linter.style.show false`
+warning: PhysProof/Physics/QFT/FreeField/FreeScalarCPTDomainRefuted.lean:414:44: Numeric projections are disallowed.
+
+  [apply] Instead, use `.property`.
+
+To allow numeric projections for all terms of type `Subtype`, add `@[allow_numeric_proj]` at the declaration site of `Subtype`.
+
+Note: This linter can be disabled with `set_option linter.style.numericProjections false`
+warning: PhysProof/Physics/QFT/FreeField/FreeScalarCPTDomainRefuted.lean:473:4: The `show` tactic should only be used to indicate intermediate goal states for readability.
+However, this tactic invocation changed the goal. Please use `change` instead for these purposes.
+
+Note: This linter can be disabled with `set_option linter.style.show false`
+warning: PhysProof/Physics/QFT/FreeField/FreeScalarCPTDomainRefuted.lean:487:8: The `show` tactic should only be used to indicate intermediate goal states for readability.
+However, this tactic invocation changed the goal. Please use `change` instead for these purposes.
+
+Note: This linter can be disabled with `set_option linter.style.show false`
+warning: PhysProof/Physics/QFT/FreeField/FreeScalarCPTDomainRefuted.lean:493:6: The `show` tactic should only be used to indicate intermediate goal states for readability.
+However, this tactic invocation changed the goal. Please use `change` instead for these purposes.
+
+Note: This linter can be disabled with `set_option linter.style.show false`
+warning: PhysProof/Physics/QFT/FreeField/FreeScalarCPTDomainRefuted.lean:548:4: The `show` tactic should only be used to indicate intermediate goal states for readability.
+However, this tactic invocation changed the goal. Please use `change` instead for these purposes.
+
+Note: This linter can be disabled with `set_option linter.style.show false`
+warning: PhysProof/Physics/QFT/FreeField/FreeScalarCPTDomainRefuted.lean:791:6: The `show` tactic should only be used to indicate intermediate goal states for readability.
+However, this tactic invocation changed the goal. Please use `change` instead for these purposes.
+
+Note: This linter can be disabled with `set_option linter.style.show false`
+warning: PhysProof/Physics/QFT/FreeField/FreeScalarCPTDomainRefuted.lean:823:6: The `show` tactic should only be used to indicate intermediate goal states for readability.
+However, this tactic invocation changed the goal. Please use `change` instead for these purposes.
+
+Note: This linter can be disabled with `set_option linter.style.show false`
+warning: PhysProof/Physics/QFT/FreeField/FreeScalarCPTDomainRefuted.lean:907:6: The `show` tactic should only be used to indicate intermediate goal states for readability.
+However, this tactic invocation changed the goal. Please use `change` instead for these purposes.
+
+Note: This linter can be disabled with `set_option linter.style.show false`
+⚠ [23859/23864] Built PhysProof.Physics.QFT.FreeField.PCTStatementControls (3.0s)
+warning: PhysProof/Physics/QFT/FreeField/PCTStatementControls.lean:6:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+warning: PhysProof/Physics/QFT/FreeField/PCTStatementControls.lean:89:62: Numeric projections are disallowed.
+
+  [apply] Instead, use `.property`.
+
+To allow numeric projections for all terms of type `Subtype`, add `@[allow_numeric_proj]` at the declaration site of `Subtype`.
+
+Note: This linter can be disabled with `set_option linter.style.numericProjections false`
+warning: PhysProof/Physics/QFT/FreeField/PCTStatementControls.lean:89:66: Numeric projections are disallowed.
+
+  [apply] Instead, use `.property`.
+
+To allow numeric projections for all terms of type `Subtype`, add `@[allow_numeric_proj]` at the declaration site of `Subtype`.
+
+Note: This linter can be disabled with `set_option linter.style.numericProjections false`
+warning: PhysProof/Physics/QFT/FreeField/PCTStatementControls.lean:90:76: Numeric projections are disallowed.
+
+  [apply] Instead, use `.property`.
+
+To allow numeric projections for all terms of type `Subtype`, add `@[allow_numeric_proj]` at the declaration site of `Subtype`.
+
+Note: This linter can be disabled with `set_option linter.style.numericProjections false`
+warning: PhysProof/Physics/QFT/FreeField/PCTStatementControls.lean:97:2: The `show` tactic should only be used to indicate intermediate goal states for readability.
+However, this tactic invocation changed the goal. Please use `change` instead for these purposes.
+
+Note: This linter can be disabled with `set_option linter.style.show false`
+warning: PhysProof/Physics/QFT/FreeField/PCTStatementControls.lean:153:6: The `show` tactic should only be used to indicate intermediate goal states for readability.
+However, this tactic invocation changed the goal. Please use `change` instead for these purposes.
+
+Note: This linter can be disabled with `set_option linter.style.show false`
+warning: PhysProof/Physics/QFT/FreeField/PCTStatementControls.lean:160:6: The `show` tactic should only be used to indicate intermediate goal states for readability.
+However, this tactic invocation changed the goal. Please use `change` instead for these purposes.
+
+Note: This linter can be disabled with `set_option linter.style.show false`
+warning: PhysProof/Physics/QFT/FreeField/PCTStatementControls.lean:186:4: The `show` tactic should only be used to indicate intermediate goal states for readability.
+However, this tactic invocation changed the goal. Please use `change` instead for these purposes.
+
+Note: This linter can be disabled with `set_option linter.style.show false`
+warning: PhysProof/Physics/QFT/FreeField/PCTStatementControls.lean:190:82: Numeric projections are disallowed.
+
+  [apply] Instead, use `.property`.
+
+To allow numeric projections for all terms of type `Subtype`, add `@[allow_numeric_proj]` at the declaration site of `Subtype`.
+
+Note: This linter can be disabled with `set_option linter.style.numericProjections false`
+warning: PhysProof/Physics/QFT/FreeField/PCTStatementControls.lean:190:86: Numeric projections are disallowed.
+
+  [apply] Instead, use `.property`.
+
+To allow numeric projections for all terms of type `Subtype`, add `@[allow_numeric_proj]` at the declaration site of `Subtype`.
+
+Note: This linter can be disabled with `set_option linter.style.numericProjections false`
+warning: PhysProof/Physics/QFT/FreeField/PCTStatementControls.lean:192:68: Numeric projections are disallowed.
+
+  [apply] Instead, use `.property`.
+
+To allow numeric projections for all terms of type `Subtype`, add `@[allow_numeric_proj]` at the declaration site of `Subtype`.
+
+Note: This linter can be disabled with `set_option linter.style.numericProjections false`
+warning: PhysProof/Physics/QFT/FreeField/PCTStatementControls.lean:217:6: The `show` tactic should only be used to indicate intermediate goal states for readability.
+However, this tactic invocation changed the goal. Please use `change` instead for these purposes.
+
+Note: This linter can be disabled with `set_option linter.style.show false`
+warning: PhysProof/Physics/QFT/FreeField/PCTStatementControls.lean:221:54: Numeric projections are disallowed.
+
+  [apply] Instead, use `.property`.
+
+To allow numeric projections for all terms of type `Subtype`, add `@[allow_numeric_proj]` at the declaration site of `Subtype`.
+
+Note: This linter can be disabled with `set_option linter.style.numericProjections false`
+⚠ [23861/23864] Built PhysProof.Validation.HeadlineScopeLedger (84s)
+warning: PhysProof/Validation/HeadlineScopeLedger.lean:169:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+⚠ [23863/23864] Built PhysProof.Validation.TagRegistry (1133s)
+warning: PhysProof/Validation/TagRegistry.lean:76:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+Build completed successfully (23864 jobs).
+=== Colab lake build SUCCEEDED in 4973s ===
