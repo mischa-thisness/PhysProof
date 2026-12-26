@@ -7,6 +7,8 @@ namespace PhysProof.Pregeometry
 
 open PhysProof.SU2Irreps
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure ClosedTriangulation (P : Type*) [DecidableEq P] where
   tetrahedra : Finset (Finset P)
   card_eq_four : ∀ t ∈ tetrahedra, t.card = 4

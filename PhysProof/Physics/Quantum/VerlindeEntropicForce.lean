@@ -6,6 +6,8 @@ import PhysProof.Util.AssertPureKernel
 
 namespace PhysProof.EntropicGravity
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure Constants where
   G : ℝ
   hbar : ℝ
@@ -16,6 +18,8 @@ structure Constants where
   c_pos : 0 < c
   kB_pos : 0 < kB
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure Screen (k : Constants) (M m R : ℝ) where
   bits : ℝ
   temperature : ℝ

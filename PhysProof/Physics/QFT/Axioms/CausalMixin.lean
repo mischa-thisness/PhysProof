@@ -307,6 +307,8 @@ theorem _root_.PhysProof.IsCausalSymmetry.isHomeomorph {g : MinkowskiSpace → M
   exact (Homeomorph.mk ⟨g, g', hli, hri⟩ (continuous_of_order_iso hg.map_precedes hg' hli hri)
     (continuous_of_order_iso hg' hg.map_precedes hri hli)).isHomeomorph
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure ConvexRegion where
   set : Set MinkowskiSpace
   isOpen : IsOpen set

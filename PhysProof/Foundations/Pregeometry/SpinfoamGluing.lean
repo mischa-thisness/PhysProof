@@ -9,6 +9,8 @@ open scoped BigOperators Classical
 
 namespace PhysProof.Pregeometry
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure Foam (L Γ Δ : Type) where
   Face : Type
   Vertex : Type

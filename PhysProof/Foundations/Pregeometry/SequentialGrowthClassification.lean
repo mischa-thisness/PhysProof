@@ -17,7 +17,7 @@ variable {P : Type} [PartialOrder P]
 
 def Extend (_ : LowerSet P) : Type := Option P
 
-instance (S : LowerSet P) : PartialOrder (Extend S) where
+scoped instance (S : LowerSet P) : PartialOrder (Extend S) where
   le x y := match x, y with
     | some a, some b => a ≤ b
     | some a, none => a ∈ S
@@ -35,7 +35,7 @@ instance (S : LowerSet P) : PartialOrder (Extend S) where
     · exact hyx.elim
     · exact congrArg some (le_antisymm (show a ≤ b from hxy) (show b ≤ a from hyx))
 
-instance [Finite P] (S : LowerSet P) : Finite (Extend S) := inferInstanceAs (Finite (Option P))
+scoped instance [Finite P] (S : LowerSet P) : Finite (Extend S) := inferInstanceAs (Finite (Option P))
 
 def liftOld (S T : LowerSet P) : LowerSet (Extend S) where
   carrier := {x | ∃ a ∈ T, x = some a}
@@ -49,6 +49,8 @@ def restrict (U S : LowerSet P) : LowerSet U where
   carrier := {x | (x : P) ∈ S}
   lower' := fun _ _ h hx => S.lower h hx
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure GrowthLaw where
   prob : ∀ (P : Type) [PartialOrder P] [Finite P], LowerSet P → ℝ
   prob_nonneg : ∀ (P : Type) [PartialOrder P] [Finite P] (S : LowerSet P), 0 ≤ prob P S
@@ -431,6 +433,8 @@ theorem exists_growthLaw (t : ℕ → ℝ) (h0 : 0 < t 0) (ht : ∀ n, 0 ≤ t n
       ring
   }, fun _ _ _ _ => rfl⟩
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure Discrete (n : ℕ) : Type where
   val : Fin n
 
@@ -440,13 +444,13 @@ private def Discrete.equivFin (n : ℕ) : Discrete n ≃ Fin n where
   left_inv _ := rfl
   right_inv _ := rfl
 
-instance (n : ℕ) : PartialOrder (Discrete n) where
+scoped instance (n : ℕ) : PartialOrder (Discrete n) where
   le a b := a = b
   le_refl _ := rfl
   le_trans _ _ _ := Eq.trans
   le_antisymm _ _ h _ := h
 
-instance (n : ℕ) : Finite (Discrete n) :=
+scoped instance (n : ℕ) : Finite (Discrete n) :=
   Finite.of_equiv (Fin n) (Discrete.equivFin n).symm
 
 private lemma card_discrete (n : ℕ) : Nat.card (Discrete n) = n := by
@@ -950,7 +954,7 @@ private lemma pairWeight_extend [Finite P] {S : LowerSet P} (hS : pairWeight ↥
 private noncomputable def pairTotal (P : Type) [PartialOrder P] : ℝ :=
   ∑ᶠ S : LowerSet P, pairWeight ↥S
 
-private instance [Finite P] : Finite (LowerSet P) :=
+local instance [Finite P] : Finite (LowerSet P) :=
   Finite.of_injective ((↑) : LowerSet P → Set P) SetLike.coe_injective
 
 private lemma pairTotal_pos [Finite P] : 0 < pairTotal P :=
