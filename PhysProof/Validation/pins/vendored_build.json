@@ -1,18 +1,18 @@
 {
   "schema": "physproof-vendored-build/v1",
   "inputs": {
-    "vendor/elliptic-pde": "9214380fadf14fc44305d1d72500b886efb9045a8deacc6b502ac2bc013e664a",
-    "vendor/openai-pi-exponent": "ad1e517c730f909f9a4613bcbffc61496afb602336d28be2523bb6dba6cb0f05",
-    "vendor/openai-math": "2b14aa98bea52b0e98cbe899052c2d4eca92a0a6953187654bb3368f3fc0df03",
-    "lean-toolchain": "f2b74d3e388e7633fad30923317a1bdf64a75158c355e5fc8099c7a8acdc3519",
-    "lake-manifest.json": "72c9ad17bc467f09df737dad2d7e5fe8ff6d3c8cc88fedffb9fb7775b123c35a",
-    "lakefile.toml, as far as it concerns them": "8ab20a880450dc4039b9f4e24f6b7b09a4c145930a508a8c726ea1efa6606354"
+    "vendor/elliptic-pde": "91781cc2a01ca097fe586bc2b547c21284ac1a1c39dbf4f42653cd7739b41cb0",
+    "vendor/openai-pi-exponent": "2f43e95ffac09ddbbc94c4452ada653bf9186239fc9410bb8e8bdee3c4476a27",
+    "vendor/openai-math": "e1051da73e773b8cf178748e8b85e57fe55318993b4b14966f01f5e7bc19f7af",
+    "lean-toolchain": "e4d3a86c1a7b489f617f8afb5bd98dca2d76dc551f41acde5cfaeff691a822a5",
+    "lake-manifest.json": "2c5d57f8510f676734094e761faf9d15c6035785e6b5ff07f88219270521d2ed",
+    "lakefile.toml, as far as it concerns them": "2f48900e07f3a2f0a3d9a2b7c921e1a02cee7882a59c15ad096429d7fa9ee799"
   },
   "compiled": {
     "modules": 9095,
-    "files": 41999,
-    "bytes": 6804201600,
-    "sha256": "25e14c6908531e944fa68771972e391932d6b61d2210f3c98e263dd9d37a0681"
+    "files": 60189,
+    "bytes": 7863088040,
+    "sha256": "f8a85a951aa492f44a9907fbd7972ddeaaf0fe53d950007f8401972103b8fe86"
   },
-  "commit": "4e596d228a838ae0931d9c9f49d7c9d48340f311"
+  "commit": "1f24a3f447b638f8cca0aa5b815c01a08cddbb64"
 }
