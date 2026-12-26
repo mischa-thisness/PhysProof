@@ -802,6 +802,7 @@ import PhysProof.Physics.QFT.Axioms.LCQFT
 import PhysProof.Physics.QFT.Axioms.LCQFTCausalLocality
 import PhysProof.Physics.QFT.Axioms.LCQFTLightRay
 import PhysProof.Physics.QFT.Axioms.MinkowskiCausal
+import PhysProof.Physics.QFT.Axioms.MinkowskiCausalRigidity
 import PhysProof.Physics.QFT.Axioms.MinkowskiLightRay
 import PhysProof.Physics.QFT.Axioms.OSHalfSpaceBridge
 import PhysProof.Physics.QFT.Axioms.OSTheoryCollapse
