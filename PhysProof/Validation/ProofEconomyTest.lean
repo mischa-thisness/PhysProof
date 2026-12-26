@@ -146,6 +146,41 @@ noncomputable def proof_econ_w5_measured_taoNet (dig : ℝ) : ProofEconomy.Net :
     (physproof_canonicalized_results.value : ℝ)
     dig
 
+private theorem physproof_external_referee_reports_consistent :
+    physproof_external_referee_reports.consistentWith (Set.Icc (0 : ℝ) 0) :=
+  Measurement.consistentWith_Icc _ _ _ (by norm_num [physproof_external_referee_reports])
+    (by norm_num [physproof_external_referee_reports])
+
+private theorem physproof_canonicalized_results_consistent :
+    physproof_canonicalized_results.consistentWith (Set.Icc (0 : ℝ) 0) :=
+  Measurement.consistentWith_Icc _ _ _ (by norm_num [physproof_canonicalized_results])
+    (by norm_num [physproof_canonicalized_results])
+
+private theorem physproof_verified_declarations_consistent :
+    physproof_verified_declarations.consistentWith (Set.Icc (682 : ℝ) 682) :=
+  Measurement.consistentWith_Icc _ _ _ (by norm_num [physproof_verified_declarations])
+    (by norm_num [physproof_verified_declarations])
+
+private theorem physproof_published_papers_consistent :
+    physproof_published_papers.consistentWith (Set.Icc (13 : ℝ) 13) :=
+  Measurement.consistentWith_Icc _ _ _ (by norm_num [physproof_published_papers])
+    (by norm_num [physproof_published_papers])
+
+private theorem firstProof_passing_problems_consistent :
+    firstProof_passing_problems.consistentWith (Set.Icc (7 : ℝ) 7) :=
+  Measurement.consistentWith_Icc _ _ _ (by norm_num [firstProof_passing_problems])
+    (by norm_num [firstProof_passing_problems])
+
+private theorem firstProof_min_cost_usd_consistent :
+    firstProof_min_cost_usd.consistentWith (Set.Icc (8 : ℝ) 8) :=
+  Measurement.consistentWith_Icc _ _ _ (by norm_num [firstProof_min_cost_usd])
+    (by norm_num [firstProof_min_cost_usd])
+
+private theorem firstProof_max_cost_usd_consistent :
+    firstProof_max_cost_usd.consistentWith (Set.Icc (951 : ℝ) 951) :=
+  Measurement.consistentWith_Icc _ _ _ (by norm_num [firstProof_max_cost_usd])
+    (by norm_num [firstProof_max_cost_usd])
+
 theorem proof_econ_w5_digestion_bypass_and_min_cut_matches_derived :
     IsLeast
       {c : ℝ | c ∈ (ProofEconomy.taoChain 682 682 682 13 0).stageCaps}
@@ -163,12 +198,8 @@ theorem proof_econ_w5_digestion_bypass_and_min_cut_matches_derived :
       physproof_canonicalized_results]
     norm_num
     exact hle
-  · exact Measurement.consistentWith_Icc _ _ _
-      (by norm_num [physproof_external_referee_reports])
-      (by norm_num [physproof_external_referee_reports])
-  · exact Measurement.consistentWith_Icc _ _ _
-      (by norm_num [physproof_canonicalized_results])
-      (by norm_num [physproof_canonicalized_results])
+  · exact physproof_external_referee_reports_consistent
+  · exact physproof_canonicalized_results_consistent
   · exact Measurement.consistentWith_Icc _ _ _
       (by norm_num [physproof_published_papers])
       (by norm_num [physproof_published_papers])
@@ -285,15 +316,9 @@ theorem proof_econ_w4_unbounded_indigestion_and_stage_ratios_matches_derived :
       (by norm_num [physproof_verified_declarations, physproof_published_papers])
   · exact ProofEconomy.backlog_unbounded
       (by norm_num [physproof_published_papers, physproof_external_referee_reports])
-  · exact Measurement.consistentWith_Icc _ _ _
-      (by norm_num [physproof_verified_declarations])
-      (by norm_num [physproof_verified_declarations])
-  · exact Measurement.consistentWith_Icc _ _ _
-      (by norm_num [physproof_published_papers])
-      (by norm_num [physproof_published_papers])
-  · exact Measurement.consistentWith_Icc _ _ _
-      (by norm_num [physproof_external_referee_reports])
-      (by norm_num [physproof_external_referee_reports])
+  · exact physproof_verified_declarations_consistent
+  · exact physproof_published_papers_consistent
+  · exact physproof_external_referee_reports_consistent
 
 def proof_econ_w12_cost_spread_usd (min_usd max_usd : ℚ) : ℚ :=
   max_usd - min_usd
@@ -325,15 +350,9 @@ theorem proof_econ_w12_bypass_saturation_above_verification_and_firstproof_rates
       physproof_canonicalized_results]
     norm_num
     linarith
-  · exact Measurement.consistentWith_Icc _ _ _
-      (by norm_num [firstProof_passing_problems])
-      (by norm_num [firstProof_passing_problems])
-  · exact Measurement.consistentWith_Icc _ _ _
-      (by norm_num [firstProof_min_cost_usd])
-      (by norm_num [firstProof_min_cost_usd])
-  · exact Measurement.consistentWith_Icc _ _ _
-      (by norm_num [firstProof_max_cost_usd])
-      (by norm_num [firstProof_max_cost_usd])
+  · exact firstProof_passing_problems_consistent
+  · exact firstProof_min_cost_usd_consistent
+  · exact firstProof_max_cost_usd_consistent
 
 theorem proof_econ_w12_stage_attrition_and_declarations_per_paper_matches_derived :
     (proof_econ_w12_unpublished_declarations = 669 ∧
@@ -361,18 +380,10 @@ theorem proof_econ_w12_stage_attrition_and_declarations_per_paper_matches_derive
     have h1 : min (13 : ℝ) canon = canon := min_eq_right hle
     have h2 : min (682 : ℝ) canon = canon := min_eq_right (by linarith)
     rw [h1, h2, h2, h2]
-  · exact Measurement.consistentWith_Icc _ _ _
-      (by norm_num [physproof_verified_declarations])
-      (by norm_num [physproof_verified_declarations])
-  · exact Measurement.consistentWith_Icc _ _ _
-      (by norm_num [physproof_published_papers])
-      (by norm_num [physproof_published_papers])
-  · exact Measurement.consistentWith_Icc _ _ _
-      (by norm_num [physproof_external_referee_reports])
-      (by norm_num [physproof_external_referee_reports])
-  · exact Measurement.consistentWith_Icc _ _ _
-      (by norm_num [physproof_canonicalized_results])
-      (by norm_num [physproof_canonicalized_results])
+  · exact physproof_verified_declarations_consistent
+  · exact physproof_published_papers_consistent
+  · exact physproof_external_referee_reports_consistent
+  · exact physproof_canonicalized_results_consistent
 
 def proof_econ_w19_batchMidpointCost (min_c max_c : ℚ) : ℚ :=
   (min_c + max_c) / 2
@@ -415,18 +426,10 @@ theorem proof_econ_w19_amdahl_speedup_ceiling_and_canonicalization_cap_matches_d
     have h2 : min (682 : ℝ) canon = canon := min_eq_right (by linarith)
     have h3 : min (682 : ℝ) (canon + dig) = canon + dig := min_eq_right hsum
     rw [hmin682, h1, h2, h3]
-  · exact Measurement.consistentWith_Icc _ _ _
-      (by norm_num [physproof_verified_declarations])
-      (by norm_num [physproof_verified_declarations])
-  · exact Measurement.consistentWith_Icc _ _ _
-      (by norm_num [physproof_published_papers])
-      (by norm_num [physproof_published_papers])
-  · exact Measurement.consistentWith_Icc _ _ _
-      (by norm_num [physproof_external_referee_reports])
-      (by norm_num [physproof_external_referee_reports])
-  · exact Measurement.consistentWith_Icc _ _ _
-      (by norm_num [physproof_canonicalized_results])
-      (by norm_num [physproof_canonicalized_results])
+  · exact physproof_verified_declarations_consistent
+  · exact physproof_published_papers_consistent
+  · exact physproof_external_referee_reports_consistent
+  · exact physproof_canonicalized_results_consistent
 
 theorem proof_econ_w19_exact_one_step_backlog_and_firstproof_cost_per_pass_matches_derived :
     (ProofEconomy.backlog
@@ -470,15 +473,9 @@ theorem proof_econ_w19_exact_one_step_backlog_and_firstproof_cost_per_pass_match
            by simp only [firstProof_passing_problems, Set.mem_Icc]
               constructor <;> norm_num⟩,
           ?_, ?_, ?_, proof_econ_first_proof_batch_matches_derived.2.2⟩
-  · exact Measurement.consistentWith_Icc _ _ _
-      (by norm_num [firstProof_passing_problems])
-      (by norm_num [firstProof_passing_problems])
-  · exact Measurement.consistentWith_Icc _ _ _
-      (by norm_num [firstProof_min_cost_usd])
-      (by norm_num [firstProof_min_cost_usd])
-  · exact Measurement.consistentWith_Icc _ _ _
-      (by norm_num [firstProof_max_cost_usd])
-      (by norm_num [firstProof_max_cost_usd])
+  · exact firstProof_passing_problems_consistent
+  · exact firstProof_min_cost_usd_consistent
+  · exact firstProof_max_cost_usd_consistent
 
 def proof_econ_w23_tenProblemBatchCostPerPass (cost_per_problem passing : ℚ) : ℚ :=
   (10 * cost_per_problem) / passing
@@ -524,15 +521,9 @@ theorem proof_econ_w23_ten_problem_amortized_cost_per_pass_matches_derived :
                proof_econ_w19_batchMidpointCost, firstProof_min_cost_usd,
                firstProof_max_cost_usd, firstProof_passing_problems],
           ?_, ?_, ?_, proof_econ_first_proof_batch_matches_derived.2.2⟩
-  · exact Measurement.consistentWith_Icc _ _ _
-      (by norm_num [firstProof_passing_problems])
-      (by norm_num [firstProof_passing_problems])
-  · exact Measurement.consistentWith_Icc _ _ _
-      (by norm_num [firstProof_min_cost_usd])
-      (by norm_num [firstProof_min_cost_usd])
-  · exact Measurement.consistentWith_Icc _ _ _
-      (by norm_num [firstProof_max_cost_usd])
-      (by norm_num [firstProof_max_cost_usd])
+  · exact firstProof_passing_problems_consistent
+  · exact firstProof_min_cost_usd_consistent
+  · exact firstProof_max_cost_usd_consistent
 
 theorem proof_econ_w23_saturated_publication_plus_digestion_and_backlog_ratio_matches_derived :
     (∀ canon dig : ℝ, 13 ≤ canon → 13 + dig ≤ 682 →
@@ -574,18 +565,10 @@ theorem proof_econ_w23_saturated_publication_plus_digestion_and_backlog_ratio_ma
   · simp only [ProofEconomy.backlog, physproof_verified_declarations,
       physproof_published_papers, physproof_external_referee_reports, Set.mem_Icc]
     constructor <;> norm_num
-  · exact Measurement.consistentWith_Icc _ _ _
-      (by norm_num [physproof_verified_declarations])
-      (by norm_num [physproof_verified_declarations])
-  · exact Measurement.consistentWith_Icc _ _ _
-      (by norm_num [physproof_published_papers])
-      (by norm_num [physproof_published_papers])
-  · exact Measurement.consistentWith_Icc _ _ _
-      (by norm_num [physproof_external_referee_reports])
-      (by norm_num [physproof_external_referee_reports])
-  · exact Measurement.consistentWith_Icc _ _ _
-      (by norm_num [physproof_canonicalized_results])
-      (by norm_num [physproof_canonicalized_results])
+  · exact physproof_verified_declarations_consistent
+  · exact physproof_published_papers_consistent
+  · exact physproof_external_referee_reports_consistent
+  · exact physproof_canonicalized_results_consistent
 
 def proof_econ_w27_costRangeHalfWidth (c_min c_max : ℚ) : ℚ :=
   (c_max - c_min) / 2
@@ -637,15 +620,9 @@ theorem proof_econ_w27_firstproof_cost_dispersion_and_log_spread_matches_derived
           by simp only [firstProof_max_cost_usd, firstProof_min_cost_usd, Set.mem_Icc]
              constructor <;> norm_num,
           ?_, ?_, ?_, proof_econ_first_proof_batch_matches_derived.2.2⟩
-  · exact Measurement.consistentWith_Icc _ _ _
-      (by norm_num [firstProof_passing_problems])
-      (by norm_num [firstProof_passing_problems])
-  · exact Measurement.consistentWith_Icc _ _ _
-      (by norm_num [firstProof_min_cost_usd])
-      (by norm_num [firstProof_min_cost_usd])
-  · exact Measurement.consistentWith_Icc _ _ _
-      (by norm_num [firstProof_max_cost_usd])
-      (by norm_num [firstProof_max_cost_usd])
+  · exact firstProof_passing_problems_consistent
+  · exact firstProof_min_cost_usd_consistent
+  · exact firstProof_max_cost_usd_consistent
 
 theorem proof_econ_w27_queue_drain_horizon_and_two_stage_backlog_sum_matches_derived :
     (∀ B u d : ℝ, d - u ≠ 0 →
@@ -696,18 +673,10 @@ theorem proof_econ_w27_queue_drain_horizon_and_two_stage_backlog_sum_matches_der
     unfold proof_econ_w27_drainHorizon
     field_simp
     ring
-  · exact Measurement.consistentWith_Icc _ _ _
-      (by norm_num [physproof_verified_declarations])
-      (by norm_num [physproof_verified_declarations])
-  · exact Measurement.consistentWith_Icc _ _ _
-      (by norm_num [physproof_published_papers])
-      (by norm_num [physproof_published_papers])
-  · exact Measurement.consistentWith_Icc _ _ _
-      (by norm_num [physproof_external_referee_reports])
-      (by norm_num [physproof_external_referee_reports])
-  · exact Measurement.consistentWith_Icc _ _ _
-      (by norm_num [physproof_canonicalized_results])
-      (by norm_num [physproof_canonicalized_results])
+  · exact physproof_verified_declarations_consistent
+  · exact physproof_published_papers_consistent
+  · exact physproof_external_referee_reports_consistent
+  · exact physproof_canonicalized_results_consistent
 
 theorem proof_econ_w31_drain_horizon_matches_derived :
     (∀ B1 B2 u d : ℝ,
@@ -754,18 +723,10 @@ theorem proof_econ_w31_drain_horizon_matches_derived :
                physproof_published_papers, Set.mem_Icc]
              constructor <;> norm_num,
           ?_, ?_, ?_, ?_⟩
-  · exact Measurement.consistentWith_Icc _ _ _
-      (by norm_num [physproof_verified_declarations])
-      (by norm_num [physproof_verified_declarations])
-  · exact Measurement.consistentWith_Icc _ _ _
-      (by norm_num [physproof_published_papers])
-      (by norm_num [physproof_published_papers])
-  · exact Measurement.consistentWith_Icc _ _ _
-      (by norm_num [physproof_external_referee_reports])
-      (by norm_num [physproof_external_referee_reports])
-  · exact Measurement.consistentWith_Icc _ _ _
-      (by norm_num [physproof_canonicalized_results])
-      (by norm_num [physproof_canonicalized_results])
+  · exact physproof_verified_declarations_consistent
+  · exact physproof_published_papers_consistent
+  · exact physproof_external_referee_reports_consistent
+  · exact physproof_canonicalized_results_consistent
 
 theorem proof_econ_w31_cost_drop_matches_derived :
     (∀ c p : ℚ, p ≠ 0 →
@@ -818,15 +779,9 @@ theorem proof_econ_w31_cost_drop_matches_derived :
     unfold proof_econ_w23_tenProblemBatchCostPerPass
     field_simp
     ring
-  · exact Measurement.consistentWith_Icc _ _ _
-      (by norm_num [firstProof_passing_problems])
-      (by norm_num [firstProof_passing_problems])
-  · exact Measurement.consistentWith_Icc _ _ _
-      (by norm_num [firstProof_min_cost_usd])
-      (by norm_num [firstProof_min_cost_usd])
-  · exact Measurement.consistentWith_Icc _ _ _
-      (by norm_num [firstProof_max_cost_usd])
-      (by norm_num [firstProof_max_cost_usd])
+  · exact firstProof_passing_problems_consistent
+  · exact firstProof_min_cost_usd_consistent
+  · exact firstProof_max_cost_usd_consistent
 
 example :
     (firstProof_min_cost_usd.value : ℝ) < 10 ∧ (firstProof_max_cost_usd.value : ℝ) < 1000 := by
@@ -855,46 +810,10 @@ assert_pure_kernel proof_econ_w31_cost_drop_matches_derived
 end PhysProof
 
 namespace PhysProof
-assert_no_sorry firstProof_majority_solved
 assert_no_sorry firstProof_cost_spread_two_orders
-assert_no_sorry physproof_stage_profile_monotone
-assert_no_sorry physproof_definitive_rate_eq_zero
 assert_no_sorry physproof_generation_gains_absorbed
-assert_no_sorry physproof_indigestion_falsifier
-assert_no_sorry proof_econ_pipeline_saturation_matches_derived
-assert_no_sorry proof_econ_first_proof_batch_matches_derived
-assert_no_sorry proof_econ_w5_digestion_bypass_and_min_cut_matches_derived
-assert_no_sorry proof_econ_w5_backlog_indigestion_and_cost_matches_derived
-assert_no_sorry proof_econ_w4_bottleneck_migration_and_amdahl_matches_derived
-assert_no_sorry proof_econ_w4_unbounded_indigestion_and_stage_ratios_matches_derived
-assert_no_sorry proof_econ_w12_bypass_saturation_above_verification_and_firstproof_rates_matches_derived
-assert_no_sorry proof_econ_w12_stage_attrition_and_declarations_per_paper_matches_derived
-assert_no_sorry proof_econ_w19_amdahl_speedup_ceiling_and_canonicalization_cap_matches_derived
-assert_no_sorry proof_econ_w19_exact_one_step_backlog_and_firstproof_cost_per_pass_matches_derived
-assert_no_sorry proof_econ_w23_ten_problem_amortized_cost_per_pass_matches_derived
-assert_no_sorry proof_econ_w23_saturated_publication_plus_digestion_and_backlog_ratio_matches_derived
-assert_no_sorry proof_econ_w27_firstproof_cost_dispersion_and_log_spread_matches_derived
-assert_no_sorry proof_econ_w27_queue_drain_horizon_and_two_stage_backlog_sum_matches_derived
-assert_no_sorry proof_econ_w31_drain_horizon_matches_derived
-assert_no_sorry proof_econ_w31_cost_drop_matches_derived
 assert_pure_kernel firstProof_majority_solved
 assert_pure_kernel physproof_stage_profile_monotone
 assert_pure_kernel physproof_definitive_rate_eq_zero
 assert_pure_kernel physproof_indigestion_falsifier
-assert_pure_kernel proof_econ_pipeline_saturation_matches_derived
-assert_pure_kernel proof_econ_first_proof_batch_matches_derived
-assert_pure_kernel proof_econ_w5_digestion_bypass_and_min_cut_matches_derived
-assert_pure_kernel proof_econ_w5_backlog_indigestion_and_cost_matches_derived
-assert_pure_kernel proof_econ_w4_bottleneck_migration_and_amdahl_matches_derived
-assert_pure_kernel proof_econ_w4_unbounded_indigestion_and_stage_ratios_matches_derived
-assert_pure_kernel proof_econ_w12_bypass_saturation_above_verification_and_firstproof_rates_matches_derived
-assert_pure_kernel proof_econ_w12_stage_attrition_and_declarations_per_paper_matches_derived
-assert_pure_kernel proof_econ_w19_amdahl_speedup_ceiling_and_canonicalization_cap_matches_derived
-assert_pure_kernel proof_econ_w19_exact_one_step_backlog_and_firstproof_cost_per_pass_matches_derived
-assert_pure_kernel proof_econ_w23_ten_problem_amortized_cost_per_pass_matches_derived
-assert_pure_kernel proof_econ_w23_saturated_publication_plus_digestion_and_backlog_ratio_matches_derived
-assert_pure_kernel proof_econ_w27_firstproof_cost_dispersion_and_log_spread_matches_derived
-assert_pure_kernel proof_econ_w27_queue_drain_horizon_and_two_stage_backlog_sum_matches_derived
-assert_pure_kernel proof_econ_w31_drain_horizon_matches_derived
-assert_pure_kernel proof_econ_w31_cost_drop_matches_derived
 end PhysProof

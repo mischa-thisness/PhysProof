@@ -7,7 +7,6 @@ import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Physics.Quantum.BellTheorem
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Validation.RawData.MicroKernel
@@ -432,16 +431,6 @@ theorem hensen2015E4Core_locked_and_e4 :
     isNonEmptyScope hensen2015E4Core.externalIngestionScope = true ∧
     hensen2015E4Core.provenance.zeroBundledRawData = true :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
-
-assert_no_sorry lhvVertex_chsh_bound_via_bellTheorem
-assert_no_sorry lhvVertex_winCount_le_three_via_chsh_pointwise
-assert_no_sorry dyadicLBInt_le_iff_toRat
-assert_no_sorry dyadicLBInt_mulLB_toRat_le
-assert_no_sorry dyadicLBInt_powLB_toRat_le
-assert_no_sorry binomTailNum_eq_finset_sum
-assert_no_sorry hensen2015_elkouss_wehner_real_p_le
-assert_no_sorry hensen2015_ville_wealth_real_bounds
-assert_no_sorry hensen2015_e4_bell_violation_bridge
 
 assert_pure_kernel lhvVertex_chsh_bound_via_bellTheorem
 assert_pure_kernel lhvVertex_chsh_eq_winCount

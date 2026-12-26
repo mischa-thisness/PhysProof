@@ -27,7 +27,6 @@ def trivialPhysicalPrediction : PhysicalPrediction where
 theorem physicalPrediction_nonempty : Nonempty PhysicalPrediction :=
   ⟨trivialPhysicalPrediction⟩
 
-assert_no_sorry physicalPrediction_nonempty
 assert_pure_kernel physicalPrediction_nonempty
 
 theorem physical_predictions_are_computable

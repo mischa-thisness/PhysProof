@@ -169,9 +169,6 @@ theorem finitePropagation_compact_control (m : ℝ) (hm : 0 < m) :
     simpa only [abs_one] using hz
   · rw [(hasDerivAt_classicalSolution_zero m hm h 0).deriv, h0, mul_one]
 
-example (h : SpatialSchwartz) (x : Momentum) : classicalSolution 1 one_pos h 0 x = 0 :=
-  classicalSolution_zero 1 one_pos h x
-
 assert_pure_kernel fieldJet_spatial_zero
 assert_pure_kernel fieldJet_time_zero
 assert_pure_kernel localEnergy_initial

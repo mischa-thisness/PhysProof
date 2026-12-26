@@ -1,5 +1,4 @@
 import Mathlib.Computability.TuringMachine.Computable
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! P and NP over Mathlib's TM2 (P ⊆ NP) — `P` and `NP` over Mathlib's multi-stack Turing-machine model, the inclusion `P ⊆ NP`, the equivalence `NP ⊆ P ↔ P = NP`. -/
@@ -145,60 +144,9 @@ theorem inP_const_true : InP (fun _ : List Bool => true) := ⟨constTrueComputab
 
 theorem inNP_const_true : InNP (fun _ : List Bool => true) := inP_const_true.toInNP
 
-example : InP (fun _ => true) := inP_const_true
-
-example : InNP (fun _ => true) := inNP_const_true
-
-example : PNeNP ↔ ¬ (∀ L : DecisionProblem, InNP L → InP L) := pNeNP_iff
-
-example : (Polynomial.X + 1 : Polynomial ℕ).eval 5 = 6 := by simp
-
-example : (0 : Polynomial ℕ).eval 7 = 0 := by simp
-
-example : constTrueMachine.step ⟨some (), false, inStacks [true, false]⟩ =
-    some ⟨some (), false, inStacks [false]⟩ := constTrue_step_cons true [false]
-
-example : constTrueMachine.step ⟨some (), false, inStacks []⟩ =
-    some ⟨none, false, outStacks⟩ := constTrue_step_nil
-
-example : (flip bind constTrueMachine.step)^[3]
-    (some ⟨some (), false, inStacks [true, false]⟩) = some ⟨none, false, outStacks⟩ :=
-  constTrue_iter [true, false]
-
-example (p : Polynomial ℕ) (x u : List Bool) (hu : u.length = p.eval x.length) :
-    (x ++ u).length = x.length + p.eval x.length := by
-  simp [hu]
-
-example (p : Polynomial ℕ) (x : List Bool) :
-    ¬ ∃ u : List Bool, u.length = p.eval x.length ∧ (fun _ : List Bool => false) (x ++ u) = true := by
-  rintro ⟨u, _, hV⟩
-  simp at hV
-
 end PhysProof.Complexity
 
 namespace PhysProof.Complexity
-assert_no_sorry DecisionProblem
-assert_no_sorry InP
-assert_no_sorry InNP
-assert_no_sorry InP.toInNP
-assert_no_sorry p_subset_np
-assert_no_sorry p_eq_np_iff
-assert_no_sorry PNeNP
-assert_no_sorry pNeNP_iff
-assert_no_sorry constTrueMachine
-assert_no_sorry inStacks
-assert_no_sorry outStacks
-assert_no_sorry flip_bind_some
-assert_no_sorry constTrue_step_cons
-assert_no_sorry constTrue_step_nil
-assert_no_sorry constTrue_iter
-assert_no_sorry initList_constTrue
-assert_no_sorry haltList_constTrue
-assert_no_sorry map_refl_invFun_in
-assert_no_sorry map_refl_invFun_out
-assert_no_sorry constTrueComputable
-assert_no_sorry inP_const_true
-assert_no_sorry inNP_const_true
 assert_pure_kernel DecisionProblem
 assert_pure_kernel InP
 assert_pure_kernel InNP

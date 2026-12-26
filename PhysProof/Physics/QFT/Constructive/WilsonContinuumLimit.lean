@@ -86,11 +86,6 @@ def wilsonExpectation [NeZero L] (ρ : UnitaryEmbedding G) (β : ℝ)
   (∫ U, A U * Real.exp (-β * wilsonAction ρ U) ∂haarLinks G L) /
     ∫ U, Real.exp (-β * wilsonAction ρ U) ∂haarLinks G L
 
-theorem wilsonExpectation_zero [NeZero L] (ρ : UnitaryEmbedding G) (β : ℝ) :
-    wilsonExpectation (L := L) ρ β (fun _ => 0) = 0 := by
-  unfold wilsonExpectation
-  simp only [zero_mul, integral_zero, zero_div]
-
 theorem wilsonExpectation_one [NeZero L] [SecondCountableTopology G] (ρ : UnitaryEmbedding G)
     (β : ℝ) : wilsonExpectation (L := L) ρ β (fun _ => 1) = 1 := by
   have h : 0 < ∫ U, Real.exp (-β * wilsonAction ρ U) ∂haarLinks G L :=

@@ -1,6 +1,5 @@
 import PhysProof.Physics.QFT.FreeField.ScalarField
 import PhysProof.Util.AssertPureKernel
-import Mathlib.Util.AssertNoSorry
 
 /-! Free Scalar Sign Defect — Kernel record: the pre- free-scalar axioms were jointly inconsistent; a Fourier sign. -/
 
@@ -770,12 +769,6 @@ assert_pure_kernel fwdShellFn_timeShift
 assert_pure_kernel fwdShellL2_nonzero
 assert_pure_kernel massShellRestrictionFn_not_forwardPhase
 assert_pure_kernel fwdShellFn_eq_conj
-assert_no_sorry inner_oneP
-assert_no_sorry norm_oneP_quot
-assert_no_sorry stone_oneParticle
-assert_no_sorry pre_s919_free_scalar_axioms_inconsistent
-assert_no_sorry repaired_oneParticle_energy_ge
-assert_no_sorry repaired_oneParticle_energy_pos
 assert_pure_kernel inner_oneP
 assert_pure_kernel norm_oneP_quot
 assert_pure_kernel stone_oneParticle

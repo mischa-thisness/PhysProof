@@ -49,6 +49,5 @@ end PhysProof
 namespace PhysProof
 assert_no_sorry CyclicUniverse.bb_window_nonempty
 assert_no_sorry CyclicUniverse.quantum_cyclic_universe_periodic_and_BB_safe
-assert_no_sorry CyclicUniverse.quantum_cyclic_universe_periodic_in_bb_window
 assert_pure_kernel CyclicUniverse.quantum_cyclic_universe_periodic_in_bb_window
 end PhysProof

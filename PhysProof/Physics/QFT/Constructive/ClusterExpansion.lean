@@ -28,7 +28,6 @@ instance trivialPolymerType : PolymerType (Fin 2) where
 theorem polymerType_nonempty : Nonempty (PolymerType (Fin 2)) :=
   ⟨trivialPolymerType⟩
 
-assert_no_sorry polymerType_nonempty
 assert_pure_kernel polymerType_nonempty
 
 structure PolymerModel (γ : Type*) [PolymerType γ] where
@@ -46,7 +45,6 @@ noncomputable def trivialPolymerModel : PolymerModel (Fin 2) where
 theorem polymerModel_nonempty : Nonempty (PolymerModel (Fin 2)) :=
   ⟨trivialPolymerModel⟩
 
-assert_no_sorry polymerModel_nonempty
 assert_pure_kernel polymerModel_nonempty
 
 structure KoteckyPreissCondition {γ : Type*} [PolymerType γ] (model : PolymerModel γ) where
@@ -85,7 +83,6 @@ theorem koteckyPreissCondition_nonempty :
     Nonempty (KoteckyPreissCondition trivialPolymerModel) :=
   ⟨trivialKoteckyPreissCondition⟩
 
-assert_no_sorry koteckyPreissCondition_nonempty
 assert_pure_kernel koteckyPreissCondition_nonempty
 
 noncomputable def pressure {γ : Type*} [PolymerType γ]
@@ -368,10 +365,7 @@ assert_no_sorry kpGeometricParameter_lt_one
 assert_no_sorry kpMargin_pos
 assert_no_sorry kpMargin_resilient
 assert_no_sorry kpMargin_sub
-assert_no_sorry dobrushin_sokal_convergence
 assert_pure_kernel dobrushin_sokal_convergence
-assert_no_sorry partition_eq_exp_mayer_series
 assert_pure_kernel partition_eq_exp_mayer_series
-assert_no_sorry gruber_kunz_polymer_convergence
 assert_pure_kernel gruber_kunz_polymer_convergence
 end PhysProof.ClusterExpansion

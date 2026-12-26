@@ -2,7 +2,6 @@ import Mathlib.Order.Minimal
 import Mathlib.Order.Preorder.Finite
 import Mathlib.Data.Real.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Base
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Pareto MDL (simplicity is a scalarization) — Pareto-optimal symbolic regression as order theory: minimum description length is a monotone scalarization. -/
@@ -186,24 +185,6 @@ example : dlNat 2 = 1 ∧ logPlus 1 = 1 / 2 ∧ dlReal 1 (-3) = dlReal 1 3 :=
 end PhysProof.Interpretability
 
 namespace PhysProof.Interpretability
-assert_no_sorry mdl_strictMono
-assert_no_sorry minimalFor_mdl_minimal
-assert_no_sorry mdl_minimizer_pareto
-assert_no_sorry mdl_minimizer_exists
-assert_no_sorry pareto_point_exists
-assert_no_sorry weighted_mdl_minimizer_pareto
-assert_no_sorry scalarization_minimizer_pareto
-assert_no_sorry mdl_minimizer_isScalarizationMinimizer
-assert_no_sorry pareto_of_minimal
-assert_no_sorry no_strict_dominator
-assert_no_sorry fitDescriptionLength_eq_mdl
-assert_no_sorry logPlus_nonneg
-assert_no_sorry logPlus_neg
-assert_no_sorry logPlus_monotoneOn
-assert_no_sorry inaccuracy_nonneg
-assert_no_sorry dlInt_nonneg
-assert_no_sorry kineticEnergyFrontier_mdl_minimizer
-assert_no_sorry kineticEnergyFrontier_classical_pareto
 assert_pure_kernel mdl_strictMono
 assert_pure_kernel minimalFor_mdl_minimal
 assert_pure_kernel mdl_minimizer_pareto

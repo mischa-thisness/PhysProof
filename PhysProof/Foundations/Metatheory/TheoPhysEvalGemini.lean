@@ -2,7 +2,6 @@ import PhysProof.Validation.TheoPhysEvalGeminiTest
 import PhysProof.Foundations.ProofEconomy.FilterPrecision
 import PhysProof.Foundations.ProofEconomy.Renewal
 import PhysProof.Foundations.Interpretability.VerificationAsymmetry
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! TheoPhysEval (arXiv:2610.16733, Gemini 4 Argon compiled) — Complete source audit, benchmark matrix verification, mathematical physics formalization. -/
@@ -384,22 +383,6 @@ example : ∀ c : TheoPhysEvalClaim, c ∈ allTheoPhysEvalClaims := by
 end PhysProof.Metatheory.TheoPhysEvalGemini
 
 namespace PhysProof.Metatheory.TheoPhysEvalGemini
-assert_no_sorry classifyTheoPhysEvalClaim
-assert_no_sorry theophyseval_gemini_claims_audit
-assert_no_sorry theophyseval_column_totals_exact
-assert_no_sorry theophyseval_union_and_intersection_exact
-assert_no_sorry theophyseval_astra_r_dominates_all
-assert_no_sorry theophyseval_astra_opus_isolated_complementarity
-assert_no_sorry theophyseval_glm_electronic_structure_flip
-assert_no_sorry autonomous_ode_no_opposite_sign_deriv_at_equal_values
-assert_no_sorry autonomous_de_appendix_b_delay_cancellation
-assert_no_sorry seibergDualRank_properties
-assert_no_sorry seiberg_duality_certificate_lengths
-assert_no_sorry dispersion_pi_higher_subtraction_rearrangement
-assert_no_sorry hidden_zero_all_benchmark_relations
-assert_no_sorry dimensional_reduction_scaling_identities
-assert_no_sorry harbor_numeric_grader_vs_lean_kernel
-assert_no_sorry benchmark_variation_renewal_yield
 assert_pure_kernel classifyTheoPhysEvalClaim
 assert_pure_kernel theophyseval_gemini_claims_audit
 assert_pure_kernel theophyseval_column_totals_exact

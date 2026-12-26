@@ -1,6 +1,5 @@
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Topology.Algebra.Order.Field
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Filter Precision (verification, reporting, curation) — One identity, three readings, from Terence Tao's Math 2.0 lecture (Caltech, 2026-10-09), his AI-views summary page. -/
@@ -302,34 +301,6 @@ example : searchSuccess ((1 / 2) * (9 / 10)) 2 = 279 / 400 ∧
 end PhysProof.ProofEconomy
 
 namespace PhysProof.ProofEconomy
-assert_no_sorry precision_eq_div_acceptRate
-assert_no_sorry precision_sound
-assert_no_sorry sound_filter_erases_base_rate
-assert_no_sorry acceptRate_injective_iff
-assert_no_sorry sound_acceptRate_injective
-assert_no_sorry precision_uninformative
-assert_no_sorry base_lt_precision_iff
-assert_no_sorry precision_lt_base_iff
-assert_no_sorry precision_tendsto_zero_of_rare
-assert_no_sorry precision_ge_iff
-assert_no_sorry searchSuccess_tendsto_one
-assert_no_sorry searchSuccess_incomplete_tendsto_one
-assert_no_sorry base_lt_searchSuccess
-assert_no_sorry jagged_capability
-assert_no_sorry success_only_reporting
-assert_no_sorry success_only_reporting_uninformative
-assert_no_sorry le_reportedRate
-assert_no_sorry reportedRate_eq_iff_full
-assert_no_sorry reportedRate_injOn
-assert_no_sorry more_compute_beats_better
-assert_no_sorry searchSuccess_injOn
-assert_no_sorry share_lt_iff
-assert_no_sorry tao_toy_counts_rise_share_falls
-assert_no_sorry tao_toy_snr_inverts
-assert_no_sorry curation_precision_eq
-assert_no_sorry curation_requirement
-assert_no_sorry tao_toy_curation_81
-assert_no_sorry tao_toy_light_curation
 assert_pure_kernel precision_eq_div_acceptRate
 assert_pure_kernel precision_sound
 assert_pure_kernel sound_filter_erases_base_rate

@@ -1,5 +1,4 @@
 import Mathlib.Probability.Distributions.Gaussian.Multivariate
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Analysis.Measure.Minlos
 import PhysProof.Util.AssertPureKernel
 
@@ -487,10 +486,6 @@ example : ¬ (GaussianCylindrical.bilinGram (CylindricalMeasure.scaledMul (-1))
   have := h.diag_nonneg (i := 0)
   simp [GaussianCylindrical.bilinGram, CylindricalMeasure.scaledMul_apply] at this
   linarith
-
-assert_no_sorry CylindricalMeasure.gaussian
-assert_no_sorry CylindricalMeasure.gaussian_charFn
-assert_no_sorry CylindricalMeasure.minlos_gaussian
 
 assert_pure_kernel GaussianCylindrical.measure_ext_of_dotProduct
 assert_pure_kernel GaussianCylindrical.integral_map_mulVec

@@ -6,7 +6,6 @@ import PhysProof.Foundations.InformationTheory.PrequentialProgress
 import PhysProof.Foundations.InformationTheory.BayesLearnerProgress
 import PhysProof.Foundations.InformationTheory.SourceCoding
 import PhysProof.Foundations.ItFromBit.ShortGapDetector
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Schmidhuber Compiled — J. Schmidhuber, "Simple Algorithmic Theory of Subjective Beauty, Novelty, Surprise, Interestingness, Attention, Curiosity, Creativity, Art, Science, Music, Jokes", J. -/
@@ -623,12 +622,7 @@ def bridgedClaims : List SchmidhuberClaim :=
 def schmidhuberPermanentGapPointers : List String :=
   [ "PhysProof.Metatheory.HonestGaps.is_implies_ought_gap" ]
 
-example : ∀ c : SchmidhuberClaim, ∃ v : SchmidhuberVerdict, classifySchmidhuberClaim c = v :=
-  fun c => ⟨classifySchmidhuberClaim c, rfl⟩
-
 example : allSchmidhuberClaims.length = 50 := rfl
-
-example : 4 + 1 + 6 + 16 + 1 + 0 + 0 + 1 + 4 + 17 = 50 := by decide
 
 example :
     allSchmidhuberClaims.filter (fun c =>
@@ -646,46 +640,11 @@ example :
       (classifySchmidhuberClaim c == .provenInHouse) ||
       (classifySchmidhuberClaim c == .correctedInHouse))).length = 5 := by decide
 
-example : 10 ^ 10 * 10 ^ 4 * 6 / 2 = 3 * 10 ^ 9 * 10 ^ 5 := by norm_num
-
 example (C : ℕ → ℕ → ℝ) (t : ℕ) : stepReward C t = C t (t + 1) - C (t + 1) (t + 1) := rfl
 
 end PhysProof.Metatheory.SchmidhuberCompiled
 
 namespace PhysProof.Metatheory.SchmidhuberCompiled
-assert_no_sorry classifySchmidhuberClaim
-assert_no_sorry allSchmidhuberClaims
-assert_no_sorry bridgedClaims
-assert_no_sorry schmidhuberPermanentGapPointers
-assert_no_sorry shortest_program_unfindable
-assert_no_sorry in_tree_K_not_computable_of_simulates
-assert_no_sorry predictors_are_codes
-assert_no_sorry reward_ledger
-assert_no_sorry per_symbol_reward_total
-assert_no_sorry steepness_boundary
-assert_no_sorry resource_charged_cost_computable
-assert_no_sorry past_helps_future_boundary
-assert_no_sorry sign_of_beauty
-assert_no_sorry integer_bit_count_derivative_vanishes
-assert_no_sorry no_update_no_reward
-assert_no_sorry process_over_boundary
-assert_no_sorry dark_room_three_conventions
-assert_no_sorry white_noise_boundary
-assert_no_sorry surprise_vs_information
-assert_no_sorry apparent_boredom_boundary
-assert_no_sorry observer_dependence
-assert_no_sorry whole_vs_parts
-assert_no_sorry known_joke_boundary
-assert_no_sorry cluster_code_chain_rule
-assert_no_sorry error_vs_improvement
-assert_no_sorry kl_reward_expectation
-assert_no_sorry ml_kl_boundary
-assert_no_sorry progress_measure_boundary
-assert_no_sorry reward_is_the_improvement
-assert_no_sorry reward_vanishing_boundary
-assert_no_sorry in_class_budget_at_matching_type
-assert_no_sorry noise_budget_boundary
-assert_no_sorry universeHistoryComputable_verdict
 assert_pure_kernel classifySchmidhuberClaim
 assert_pure_kernel allSchmidhuberClaims
 assert_pure_kernel bridgedClaims

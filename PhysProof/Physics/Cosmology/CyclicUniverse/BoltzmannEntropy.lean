@@ -36,7 +36,6 @@ noncomputable def trivialCoarsegraining (D : ℕ) : Coarsegraining D 1 where
 theorem coarsegraining_nonempty (D : ℕ) : Nonempty (Coarsegraining D 1) :=
   ⟨trivialCoarsegraining D⟩
 
-assert_no_sorry coarsegraining_nonempty
 assert_pure_kernel coarsegraining_nonempty
 
 noncomputable def fineCoarsegraining (D : ℕ) : Coarsegraining D D where
@@ -50,7 +49,6 @@ noncomputable def fineCoarsegraining (D : ℕ) : Coarsegraining D D where
 theorem fineCoarsegraining_nonempty (D : ℕ) : Nonempty (Coarsegraining D D) :=
   ⟨fineCoarsegraining D⟩
 
-assert_no_sorry fineCoarsegraining_nonempty
 assert_pure_kernel fineCoarsegraining_nonempty
 
 theorem coarsegraining_zero_isEmpty (D : ℕ) (hD : 0 < D) : IsEmpty (Coarsegraining D 0) :=
@@ -60,7 +58,6 @@ theorem coarsegraining_zero_isEmpty (D : ℕ) (hD : 0 < D) : IsEmpty (Coarsegrai
     have h' := congrFun (congrFun h ⟨0, hD⟩) ⟨0, hD⟩
     simp at h'⟩
 
-assert_no_sorry coarsegraining_zero_isEmpty
 assert_pure_kernel coarsegraining_zero_isEmpty
 
 noncomputable def qform (M : Matrix (Fin D) (Fin D) ℂ) (v : Fin D → ℂ) : ℂ :=
@@ -252,8 +249,6 @@ assert_no_sorry CyclicUniverse.SQB_periodic
 assert_no_sorry CyclicUniverse.SQB_nonneg
 assert_no_sorry CyclicUniverse.SQB_zero_of_minimal
 assert_no_sorry CyclicUniverse.SQB_zero_of_concentrated
-assert_no_sorry CyclicUniverse.qform_idem_nonneg
-assert_no_sorry CyclicUniverse.ProjectiveCoarsegraining.SQB_nonneg_unconditional
 assert_pure_kernel CyclicUniverse.qform_idem_nonneg
 assert_pure_kernel CyclicUniverse.ProjectiveCoarsegraining.SQB_nonneg_unconditional
 end PhysProof

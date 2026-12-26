@@ -10,7 +10,6 @@ meta import PhysProof.Axioms.LiveAxiomInventory
 
 public section
 
-
 namespace PhysProof.Quantum.DimensionTenChannel
 
 noncomputable section
@@ -22,7 +21,6 @@ theorem exists_ppt_channel_non_eb_square :
       ¬ OAI.ChannelCompletion.EntanglementBreaking (Θ.comp Θ) :=
   OAI.DimensionTen.exists_channel_fin21
 
-assert_no_sorry exists_ppt_channel_non_eb_square
 assert_pure_kernel exists_ppt_channel_non_eb_square
 assert_shard_nolint_and_underscore_hyps_confined
 #lint only unusedPhysicsHyp sorryInDef in PhysProof

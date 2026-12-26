@@ -31,7 +31,6 @@ def chainLabeledCauset (n : ℕ) : LabeledCauset where
 theorem labeledCauset_nonempty : Nonempty LabeledCauset :=
   ⟨chainLabeledCauset 2⟩
 
-assert_no_sorry labeledCauset_nonempty
 assert_pure_kernel labeledCauset_nonempty
 
 instance (n : ℕ) : DecidableRel (chainLabeledCauset n).order :=

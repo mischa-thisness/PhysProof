@@ -30,7 +30,6 @@ theorem physproof_alphabetizer_has_kleene_fixed_point :
 end PhysProof.Awareness
 
 namespace PhysProof.Awareness
-assert_no_sorry physproof_alphabetizer_has_kleene_fixed_point_unconditional
 assert_no_sorry physproof_alphabetizer_has_kleene_fixed_point
 assert_pure_kernel physproof_alphabetizer_has_kleene_fixed_point_unconditional
 end PhysProof.Awareness

@@ -4,7 +4,6 @@ import PhysProof.Physics.QFT.Constructive.WilsonGibbsMeasure
 import Mathlib.MeasureTheory.Group.Integral
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Probability.Moments.Covariance
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Fröhlich-Morchio-Strocchi Mechanism — Finite-lattice SU(2) gauge-Higgs composite Higgs and vector triplet observables with simultaneous Elitzur VEV vanishing. -/
@@ -464,13 +463,6 @@ theorem fms_elitzur_naive_vev_zero {V E : Type*} [Fintype V] [Fintype E] [Decida
     have hmat : ((negOneSU2 * p.2 x₀ : SU2) : Matrix (Fin 2) (Fin 2) ℂ) = -(p.2 x₀).1 := by
       simp [coe_negOneSU2]
     rw [hmat, Matrix.neg_apply, mul_neg]
-  have hwt : ∀ p, ((ENNReal.ofReal (partitionZ μ S β))⁻¹ *
-      ENNReal.ofReal (Real.exp (-β * S p))).toReal =
-      (partitionZ μ S β)⁻¹ * Real.exp (-β * S p) := by
-    intro p
-    rw [ENNReal.toReal_mul, ← ENNReal.ofReal_inv_of_pos (partitionZ_pos μ S hS β),
-      ENNReal.toReal_ofReal (inv_nonneg.mpr (partitionZ_pos μ S hS β).le),
-      ENNReal.toReal_ofReal (Real.exp_pos _).le]
   have hf_eq : (∫ p, fixedLengthHiggs v p.2 x₀ i ∂fmsGibbs S β) =
       ∫ p, ((partitionZ μ S β)⁻¹ * Real.exp (-β * S p)) • fixedLengthHiggs v p.2 x₀ i ∂μ := by
     unfold fmsGibbs gibbsMeasure
@@ -817,30 +809,6 @@ theorem twoLinkHoppingAction_nonconst :
     simp [Fin.sum_univ_two, dotProduct, Matrix.mulVec]
   rw [h1, h2]
   norm_num
-
-assert_no_sorry radialHiggs_normSq
-assert_no_sorry higgsMatrix_left_covariant
-assert_no_sorry higgsMatrix_conjTranspose_mul
-assert_no_sorry higgsMatrix_det
-assert_no_sorry higgsNormSq_gauge_inv
-assert_no_sorry higgsHopping_gauge_inv
-assert_no_sorry fmsHiggsComposite_gauge_inv
-assert_no_sorry fmsVectorComposite_gauge_inv
-assert_no_sorry dressedLink_gauge_inv
-assert_no_sorry fmsHiggsComposite_radial_expansion
-assert_no_sorry fmsHiggsComposite_covariance_expansion
-assert_no_sorry fmsVectorComposite_dressed_eq
-assert_no_sorry su2_quaternion_norm_eq_one
-assert_no_sorry su2_proca_mass_lower_bound
-assert_no_sorry fms_elitzur_naive_vev_zero
-assert_no_sorry fms_composite_higgs_expect_eq_v_sq
-assert_no_sorry fms_composite_vector_sq_pos
-assert_no_sorry brokenVectorComposite_not_gauge_inv
-assert_no_sorry tiltedHiggsAction_not_gauge_inv
-assert_no_sorry fms_tilted_naive_vev_re_pos
-assert_no_sorry fms_composite_vector_sq_zero_at_v_zero
-assert_no_sorry twoLinkHoppingAction_gauge_inv
-assert_no_sorry twoLinkHoppingAction_nonconst
 
 assert_pure_kernel radialHiggs_normSq
 assert_pure_kernel higgsMatrix_left_covariant

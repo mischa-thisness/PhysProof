@@ -5,7 +5,6 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Positivity
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Dirac Coulomb polynomial quantization — Derives the relativistic energy condition from the two polynomial radial Dirac equations and a nonzero leading coefficient. -/
@@ -155,7 +154,6 @@ example : RadialPolynomialSystem (3 / 5) (4 / 5) (4 / 5) (-1) (3 / 5)
   rw [hr] at h
   convert h using 1 <;> norm_num
 
-assert_no_sorry polynomial_quantization
 assert_pure_kernel polynomial_quantization
 assert_pure_kernel polynomial_origin_condition
 assert_pure_kernel energy_from_quantization

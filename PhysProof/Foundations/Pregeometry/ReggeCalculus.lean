@@ -37,7 +37,6 @@ noncomputable def trivialSimplicialMesh (d : ℕ) : SimplicialMesh d where
 theorem simplicialMesh_nonempty (d : ℕ) : Nonempty (SimplicialMesh d) :=
   ⟨trivialSimplicialMesh d⟩
 
-assert_no_sorry simplicialMesh_nonempty
 assert_pure_kernel simplicialMesh_nonempty
 
 structure Hinge (d : ℕ) (mesh : SimplicialMesh d) where
@@ -56,7 +55,6 @@ noncomputable def trivialHinge (d : ℕ) : Hinge d (trivialSimplicialMesh d) whe
 theorem hinge_nonempty (d : ℕ) : Nonempty (Hinge d (trivialSimplicialMesh d)) :=
   ⟨trivialHinge d⟩
 
-assert_no_sorry hinge_nonempty
 assert_pure_kernel hinge_nonempty
 
 noncomputable def deficitAngle {d : ℕ} {mesh : SimplicialMesh d}
@@ -127,7 +125,6 @@ theorem hingeArea_vertex {mesh : SimplicialMesh 2}
     (h : Hinge 2 mesh) :
     hingeArea h = 1 := by
   have hc : h.hingeVertices.card = 1 := h.card_eq
-  change hingeArea h = 1
   unfold hingeArea simplexVolume
   conv_lhs => rw [show h.hingeVertices.card = 1 from hc]
   rfl

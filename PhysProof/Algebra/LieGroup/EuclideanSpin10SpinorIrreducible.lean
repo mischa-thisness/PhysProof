@@ -158,9 +158,6 @@ theorem chiralRep_isIrreducible (b : Bool) :
   have e : u = w := Subtype.ext he
   exact e ▸ hu
 
-example : Representation.IsIrreducible (chiralRep false) := chiralRep_isIrreducible false
-example : Representation.IsIrreducible (chiralRep true) := chiralRep_isIrreducible true
-
 assert_pure_kernel pairPhase_value
 assert_pure_kernel Invariant
 assert_pure_kernel bitFilter

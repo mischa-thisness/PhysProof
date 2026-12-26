@@ -1,7 +1,6 @@
 import PhysProof.Physics.QFT.Constructive.PlaquetteExpectation
 import PhysProof.Physics.QFT.Constructive.HaarPointExpectation
 import PhysProof.Physics.QFT.Constructive.ActivatedPlaquette
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Wilson Plaquette Bounds — road-2026-10-07-001 U2, the trace half only. The per-plaquette Wilson action contribution plaqAction p U = 1 - (1/N) Re tr U_p of the constructed Wilson-Gibbs action is to lie. -/
@@ -262,17 +261,6 @@ example :
   rw [su2_anchor_plaqAction_one, su2_anchor_plaqAction_centerFlip]
   norm_num
 
-end PhysProof.WilsonGibbs
-
-namespace PhysProof.WilsonGibbs
-assert_no_sorry plaqAction_nonneg
-assert_no_sorry plaqAction_le_two
-assert_no_sorry wilsonGibbsAction_eq_sum_plaqAction
-assert_no_sorry exp_neg_wilsonGibbsAction_eq_prod
-assert_no_sorry wilsonGibbs_eq_activatedDensity
-assert_no_sorry plaqAction_activation_bounds
-assert_no_sorry su2_anchor_activation_bounds
-assert_no_sorry su2_anchor_activation_extremes
 end PhysProof.WilsonGibbs
 
 namespace PhysProof.WilsonGibbs

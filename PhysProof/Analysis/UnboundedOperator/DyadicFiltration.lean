@@ -2,7 +2,6 @@ import Mathlib.Probability.Martingale.Convergence
 import Mathlib.MeasureTheory.Function.Floor
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import PhysProof.Util.AssertPureKernel
-import Mathlib.Util.AssertNoSorry
 
 /-! Dyadic filtration and the cell-averaged rule (DyadicFiltration) — The scalar half of road-001 U3a. Builds the dyadic filtration on the real line. -/
 
@@ -423,17 +422,3 @@ assert_pure_kernel PhysProof.Dyadic.cellAvgC
 assert_pure_kernel PhysProof.Dyadic.norm_sq_re_add_I_im_sub
 assert_pure_kernel PhysProof.Dyadic.dyadicCondExpC_tendsto_sq
 assert_pure_kernel PhysProof.Dyadic.cellAvgC_tendsto_sq
-
-assert_no_sorry PhysProof.Dyadic.iSup_dyadicSigma
-assert_no_sorry PhysProof.Dyadic.condExp_dyadic_tendsto_ae
-assert_no_sorry PhysProof.Dyadic.condExp_dyadic_tendsto_sq
-assert_no_sorry PhysProof.Dyadic.offsetSample_dirac_zero_not_tendsto_sq
-assert_no_sorry PhysProof.Dyadic.midpointSample_dirac_zero_not_tendsto_sq
-assert_no_sorry PhysProof.Dyadic.cellAvg_ae_eq_condExp
-assert_no_sorry PhysProof.Dyadic.dyadicCondExpC_tendsto_sq
-assert_no_sorry PhysProof.Dyadic.cellAvgC_tendsto_sq
-assert_no_sorry PhysProof.Dyadic.Iio_eq_iUnion_dyadicLevel_lt
-assert_no_sorry PhysProof.Dyadic.setIntegral_cellAvg_eq
-assert_no_sorry PhysProof.Dyadic.setIntegral_cellAvg_dyadicCellOf
-assert_no_sorry PhysProof.Dyadic.dyadicSigma_mono
-assert_no_sorry PhysProof.Dyadic.dyadicSigma_le

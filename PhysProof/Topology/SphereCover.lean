@@ -82,10 +82,6 @@ def puncturedEquiv (V : Type) [NormedAddCommGroup V] [NormedSpace ℝ V] :
     (((ContinuousMap.HomotopyEquiv.refl (Sphere V)).prodCongr e).trans
       (Homeomorph.prodUnique (Sphere V) Unit).toHomotopyEquiv)
 
-def overlapHomotopyEquiv (v : Sphere E) :
-    ContinuousMap.HomotopyEquiv (Overlap v) (Sphere (Orth (-v))) :=
-  (overlapEquiv v).toHomotopyEquiv.trans (puncturedEquiv _)
-
 def overlapInterEquiv (v : Sphere E) : Overlap v ≃ₜ (Cap v ∩ Cap (-v) : Set (Sphere E)) where
   toEquiv :=
     { toFun := fun z => ⟨z.1.1,z.2,z.1.2⟩

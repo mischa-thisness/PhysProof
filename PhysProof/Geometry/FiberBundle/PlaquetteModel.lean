@@ -1,7 +1,6 @@
 import PhysProof.Geometry.FiberBundle.BracketExtraction
 import PhysProof.Geometry.FiberBundle.SecondOrderProduct
 import PhysProof.Geometry.FiberBundle.HolonomyIdentification
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! The four-edge second-order model, assembled — road-002 U6b-vii — the first half of the general-C1 assembly. -/
@@ -174,13 +173,6 @@ theorem sq_firstOrder_sum (ε : ℝ) :
 end PlanarConnection
 end UnitaryBundleLift
 end PhysProof
-
-namespace PhysProof.UnitaryBundleLift.PlanarConnection
-assert_no_sorry norm_plaquette_sub_model_le
-assert_no_sorry sqLR_small
-assert_no_sorry sqUB_small
-assert_no_sorry sq_firstOrder_sum
-end PhysProof.UnitaryBundleLift.PlanarConnection
 
 namespace PhysProof.UnitaryBundleLift.PlanarConnection
 assert_pure_kernel norm_plaquette_sub_model_le

@@ -94,24 +94,6 @@ theorem maxwellBianchi (A : ElectromagneticPotential)
   have hcomp_diffAt : ∀ (α : Fin 4) (v : Fin 4 → ℝ),
       DifferentiableAt ℝ (fun y => fderiv ℝ (fun z => A.toFun z α) y v) x :=
     fun α v => ((hfderiv_diff α).clm_apply (differentiable_const v)).differentiableAt
-  have clm_key : ∀ (α : Fin 4) (v w : Fin 4 → ℝ),
-      fderiv ℝ (fun z => fderiv ℝ (fun u => A.toFun u α) z v) x w =
-      fderiv ℝ (fderiv ℝ (fun u => A.toFun u α)) x w v := by
-    intro α v w
-    have hc := (hfderiv_diff α).differentiableAt (x := x)
-    have hu := differentiableAt_const v (x := x) (𝕜 := ℝ)
-    have h := congrFun (congrArg DFunLike.coe (fderiv_clm_apply hc hu)) w
-    rw [h]
-    have hconst : HasFDerivAt (fun _ : Fin 4 → ℝ => v)
-        (0 : (Fin 4 → ℝ) →L[ℝ] (Fin 4 → ℝ)) x := hasFDerivAt_const v x
-    rw [hconst.fderiv]
-    simp [ContinuousLinearMap.flip_apply]
-  have schwarz : ∀ (α : Fin 4) (v w : Fin 4 → ℝ),
-      fderiv ℝ (fun z => fderiv ℝ (fun u => A.toFun u α) z v) x w =
-      fderiv ℝ (fun z => fderiv ℝ (fun u => A.toFun u α) z w) x v := by
-    intro α v w
-    rw [clm_key, clm_key]
-    exact ((hAcomp α).contDiffAt.isSymmSndFDerivAt (by decide)).eq w v
   have expand : ∀ (a b : Fin 4) (dir : Fin 4 → ℝ),
       fderiv ℝ (fun y => electromagneticTensor A y a b) x dir =
       fderiv ℝ (fun z => fderiv ℝ (fun u => A.toFun u b) z (Pi.single a 1)) x dir -
@@ -122,9 +104,9 @@ theorem maxwellBianchi (A : ElectromagneticPotential)
     rw [fderiv_fun_sub (hcomp_diffAt b _) (hcomp_diffAt a _)]
     rfl
   rw [expand ν ρ, expand ρ μ, expand μ ν]
-  linarith [schwarz ρ (Pi.single ν 1) (Pi.single μ 1),
-            schwarz ν (Pi.single ρ 1) (Pi.single μ 1),
-            schwarz μ (Pi.single ν 1) (Pi.single ρ 1)]
+  linarith [schwarz_fderiv_apply (hAcomp ρ) x (Pi.single ν 1) (Pi.single μ 1),
+            schwarz_fderiv_apply (hAcomp ν) x (Pi.single ρ 1) (Pi.single μ 1),
+            schwarz_fderiv_apply (hAcomp μ) x (Pi.single ν 1) (Pi.single ρ 1)]
 
 noncomputable def electricField (A : ElectromagneticPotential)
     (x : Fin 4 → ℝ) : Fin 3 → ℝ :=
@@ -250,22 +232,7 @@ theorem maxwell_gauge_invariance (A : ElectromagneticPotential)
       (hg_diff μ).differentiableAt
   rw [key_ν, key_μ]
   simp only [_root_.add_apply]
-  have clm_key : ∀ (v w : Fin 4 → ℝ),
-      fderiv ℝ (fun z => fderiv ℝ χ z v) x w =
-      fderiv ℝ (fderiv ℝ χ) x w v := by
-    intro v w
-    have hc := (hχ_fderiv.differentiable (by decide)).differentiableAt (x := x)
-    have hu := differentiableAt_const v (x := x) (𝕜 := ℝ)
-    have h := congrFun (congrArg DFunLike.coe (fderiv_clm_apply hc hu)) w
-    rw [h, (hasFDerivAt_const v x).fderiv]
-    simp [ContinuousLinearMap.flip_apply]
-  have schwarz : ∀ (v w : Fin 4 → ℝ),
-      fderiv ℝ (fun z => fderiv ℝ χ z v) x w =
-      fderiv ℝ (fun z => fderiv ℝ χ z w) x v := by
-    intro v w
-    rw [clm_key, clm_key]
-    exact (hχ.contDiffAt.isSymmSndFDerivAt (by decide)).eq w v
-  linarith [schwarz (Pi.single ν 1) (Pi.single μ 1)]
+  linarith [schwarz_fderiv_apply hχ x (Pi.single ν 1) (Pi.single μ 1)]
 
 end PhysProof
 

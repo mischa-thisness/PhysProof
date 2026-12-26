@@ -139,13 +139,6 @@ example : PhysicalAwareSystem.HonestlyClassifies physproofRichBase :=
 end PhysProof.Awareness
 
 namespace PhysProof.Awareness
-assert_no_sorry IsAwareRich.to_declared
-assert_no_sorry isAwareAt_rich_to_declared
-assert_no_sorry physproof_isAwareRich
-assert_no_sorry physproof_isAwareRich_to_declared
-assert_no_sorry thermostat_isAware
-assert_no_sorry thermostat_not_isAwareRich
-assert_no_sorry declared_strictly_below_rich
 assert_no_sorry isAwareRich_underdetermines
 assert_no_sorry isAwareRich_any_marking_profile
 assert_pure_kernel IsAwareRich.to_declared

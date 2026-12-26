@@ -5,7 +5,6 @@ import PhysProof.Foundations.ProofEconomy.Frontier
 import PhysProof.Foundations.ProofEconomy.LivingNetwork
 import PhysProof.Foundations.Metatheory.TaoICM
 import PhysProof.Foundations.Interpretability.VerificationAsymmetry
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Tao Math 2.0 (Caltech 2026, compiled) — Terence Tao's Math 2.0 lecture (Caltech, 2026-10-09) and his AI-views summary page compiled into a register of twenty-eight claims. -/
@@ -424,18 +423,9 @@ example : allMath2Claims.Nodup := by decide
 example : ∀ c : Math2Claim, c ∈ allMath2Claims := by
   intro c; cases c <;> simp [allMath2Claims]
 
-example : classifyMath2Claim .scarcityToAbundance = .modelledInHouse ∧
-    classifyMath2Claim .problemSolvingIsAMisalignedProxy = .modelledInHouse ∧
-    classifyMath2Claim .livingNetwork = .modelledInHouse ∧
-    classifyMath2Claim .specCertifiedNotIntent = .empiricallyAnchored :=
-  ⟨rfl, rfl, rfl, rfl⟩
-
 end PhysProof.Metatheory.TaoMath2
 
 namespace PhysProof.Metatheory.TaoMath2
-assert_no_sorry classifyMath2Claim
-assert_no_sorry capability_drops_out
-assert_no_sorry one_filter_two_questions
 assert_pure_kernel classifyMath2Claim
 assert_pure_kernel capability_drops_out
 assert_pure_kernel one_filter_two_questions

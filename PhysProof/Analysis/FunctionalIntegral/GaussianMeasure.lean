@@ -266,7 +266,6 @@ theorem gaussianMeasure_nonempty {H : Type*} [NormedAddCommGroup H]
     [OpensMeasurableSpace H] (m : H) : Nonempty (GaussianMeasure H) :=
   ⟨trivialGaussianMeasure m⟩
 
-assert_no_sorry gaussianMeasure_nonempty
 assert_pure_kernel gaussianMeasure_nonempty
 
 def CameronMartinSpace {H : Type*} [NormedAddCommGroup H]
@@ -483,7 +482,6 @@ theorem cameron_martin {H : Type*} [NormedAddCommGroup H]
   rw [cameron_martin_withDensity μ k]
   exact withDensity_absolutelyContinuous μ.measure (cameronMartinDensity μ k)
 
-assert_no_sorry cameron_martin_withDensity_axiom
 assert_pure_kernel cameron_martin_withDensity_axiom
 assert_pure_kernel cameronMartinDensity_toReal
 assert_pure_kernel cameronMartinDensity_lt_top
@@ -516,10 +514,8 @@ end PhysProof
 
 namespace PhysProof
 assert_no_sorry GaussianMeasure
-assert_no_sorry cameron_martin
 assert_no_sorry cameronMartinDensity_measurable
 assert_no_sorry cameronMartinDensity_integral_one
-assert_no_sorry cameron_martin_withDensity
 assert_no_sorry GaussianCharFunctionHolds
 assert_no_sorry GaussianCharFunctionHolds.dirac_zero_covariance
 assert_no_sorry GaussianCharFunctionHolds.of_charFun_eq

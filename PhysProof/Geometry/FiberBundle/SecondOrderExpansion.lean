@@ -1,6 +1,5 @@
 import PhysProof.Geometry.FiberBundle.UnitaryBundleLiftStatementAudit
 import Mathlib.Algebra.Lie.OfAssociative
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! The exact non-commutative second-order product expansion — road-002 U3 — the exact algebraic expansion of (1+X₀)(1+X₁)(1+X₂)(1+X₃) with the commutator sum EXPLICIT. -/
@@ -113,14 +112,6 @@ theorem expansion_bracket_witness :
 end SecondOrder
 end UnitaryBundleLift
 end PhysProof
-
-namespace PhysProof.UnitaryBundleLift.SecondOrder
-assert_no_sorry mul4_one_add_expand
-assert_no_sorry two_nsmul_orderedPairs_eq
-assert_no_sorry mul4_second_order_exact
-assert_no_sorry norm_secondOrderRemainder_le
-assert_no_sorry bracket_quatI_quatJ_ne_zero
-end PhysProof.UnitaryBundleLift.SecondOrder
 
 namespace PhysProof.UnitaryBundleLift.SecondOrder
 assert_pure_kernel mul4_one_add_expand

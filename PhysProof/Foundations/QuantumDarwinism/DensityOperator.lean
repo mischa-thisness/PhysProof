@@ -250,43 +250,6 @@ noncomputable def partialTraceRight
       simp_rw [hrew, ← Finset.smul_sum]
   }
 
-theorem inner_partialTraceRight
-    (T : (H_A ⊗[ℂ] H_B) →ₗ[ℂ] (H_A ⊗[ℂ] H_B)) (ψ : H_A) :
-    @inner ℂ H_A _ ψ (partialTraceRight T ψ) =
-    ∑ j : Fin (Module.finrank ℂ H_B),
-      @inner ℂ (H_A ⊗[ℂ] H_B) _ (ψ ⊗ₜ[ℂ] stdOrthonormalBasis ℂ H_B j)
-        (T (ψ ⊗ₜ[ℂ] stdOrthonormalBasis ℂ H_B j)) := by
-  set bA := stdOrthonormalBasis ℂ H_A
-  set bB := stdOrthonormalBasis ℂ H_B
-  unfold partialTraceRight
-  simp only [LinearMap.sum_apply, LinearMap.coe_mk, AddHom.coe_mk, inner_sum, inner_smul_right]
-  congr 1
-  ext j
-  have key : ∀ (a : Fin (Module.finrank ℂ H_A)),
-      @inner ℂ (H_A ⊗[ℂ] H_B) _ (bA a ⊗ₜ[ℂ] bB j)
-        (T (ψ ⊗ₜ[ℂ] bB j)) * @inner ℂ H_A _ ψ (bA a) =
-      @inner ℂ (H_A ⊗[ℂ] H_B) _
-        (@inner ℂ H_A _ (bA a) ψ • (bA a ⊗ₜ[ℂ] bB j))
-        (T (ψ ⊗ₜ[ℂ] bB j)) := by
-    intro a
-    have h := inner_smul_left (𝕜 := ℂ) (bA a ⊗ₜ[ℂ] bB j) (T (ψ ⊗ₜ[ℂ] bB j))
-        (@inner ℂ H_A _ (bA a) ψ)
-    rw [h, mul_comm]
-    congr 1
-    exact (inner_conj_symm (𝕜 := ℂ) ψ (bA a)).symm
-  rw [show (∑ a : Fin (Module.finrank ℂ H_A),
-      @inner ℂ (H_A ⊗[ℂ] H_B) _ (bA a ⊗ₜ[ℂ] bB j)
-        (T (ψ ⊗ₜ[ℂ] bB j)) * @inner ℂ H_A _ ψ (bA a)) =
-    ∑ a : Fin (Module.finrank ℂ H_A),
-      @inner ℂ (H_A ⊗[ℂ] H_B) _
-        (@inner ℂ H_A _ (bA a) ψ • (bA a ⊗ₜ[ℂ] bB j))
-        (T (ψ ⊗ₜ[ℂ] bB j)) from Finset.sum_congr rfl (fun a _ => key a)]
-  have hsi := sum_inner (𝕜 := ℂ) (E := H_A ⊗[ℂ] H_B) Finset.univ
-      (fun a => @inner ℂ H_A _ (bA a) ψ • (bA a ⊗ₜ[ℂ] bB j)) (T (ψ ⊗ₜ[ℂ] bB j))
-  rw [← hsi]
-  simp_rw [TensorProduct.smul_tmul']
-  rw [← TensorProduct.sum_tmul, bA.sum_repr']
-
 theorem inner_partialTraceRight_general
     (T : (H_A ⊗[ℂ] H_B) →ₗ[ℂ] (H_A ⊗[ℂ] H_B)) (φ ψ : H_A) :
     @inner ℂ H_A _ φ (partialTraceRight T ψ) =
@@ -323,6 +286,14 @@ theorem inner_partialTraceRight_general
   rw [← hsi]
   simp_rw [TensorProduct.smul_tmul']
   rw [← TensorProduct.sum_tmul, bA.sum_repr']
+
+theorem inner_partialTraceRight
+    (T : (H_A ⊗[ℂ] H_B) →ₗ[ℂ] (H_A ⊗[ℂ] H_B)) (ψ : H_A) :
+    @inner ℂ H_A _ ψ (partialTraceRight T ψ) =
+    ∑ j : Fin (Module.finrank ℂ H_B),
+      @inner ℂ (H_A ⊗[ℂ] H_B) _ (ψ ⊗ₜ[ℂ] stdOrthonormalBasis ℂ H_B j)
+        (T (ψ ⊗ₜ[ℂ] stdOrthonormalBasis ℂ H_B j)) :=
+  inner_partialTraceRight_general T ψ ψ
 
 noncomputable def DensityOperator.traceRight
     (ρ : DensityOperator (H_A ⊗[ℂ] H_B)) : DensityOperator H_A where
@@ -406,43 +377,6 @@ noncomputable def partialTraceLeft
       simp_rw [hrew, ← Finset.smul_sum]
   }
 
-theorem inner_partialTraceLeft
-    (T : (H_A ⊗[ℂ] H_B) →ₗ[ℂ] (H_A ⊗[ℂ] H_B)) (χ : H_B) :
-    @inner ℂ H_B _ χ (partialTraceLeft T χ) =
-    ∑ a : Fin (Module.finrank ℂ H_A),
-      @inner ℂ (H_A ⊗[ℂ] H_B) _ (stdOrthonormalBasis ℂ H_A a ⊗ₜ[ℂ] χ)
-        (T (stdOrthonormalBasis ℂ H_A a ⊗ₜ[ℂ] χ)) := by
-  set bA := stdOrthonormalBasis ℂ H_A
-  set bB := stdOrthonormalBasis ℂ H_B
-  unfold partialTraceLeft
-  simp only [LinearMap.sum_apply, LinearMap.coe_mk, AddHom.coe_mk,
-    inner_sum, inner_smul_right]
-  congr 1; ext a
-  have key : ∀ (j : Fin (Module.finrank ℂ H_B)),
-      @inner ℂ (H_A ⊗[ℂ] H_B) _ (bA a ⊗ₜ[ℂ] bB j)
-        (T (bA a ⊗ₜ[ℂ] χ)) * @inner ℂ H_B _ χ (bB j) =
-      @inner ℂ (H_A ⊗[ℂ] H_B) _
-        (@inner ℂ H_B _ (bB j) χ • (bA a ⊗ₜ[ℂ] bB j))
-        (T (bA a ⊗ₜ[ℂ] χ)) := by
-    intro j
-    have h := inner_smul_left (𝕜 := ℂ) (bA a ⊗ₜ[ℂ] bB j) (T (bA a ⊗ₜ[ℂ] χ))
-        (@inner ℂ H_B _ (bB j) χ)
-    rw [h, mul_comm]
-    congr 1
-    exact (inner_conj_symm (𝕜 := ℂ) χ (bB j)).symm
-  rw [show (∑ j : Fin (Module.finrank ℂ H_B),
-      @inner ℂ (H_A ⊗[ℂ] H_B) _ (bA a ⊗ₜ[ℂ] bB j)
-        (T (bA a ⊗ₜ[ℂ] χ)) * @inner ℂ H_B _ χ (bB j)) =
-    ∑ j : Fin (Module.finrank ℂ H_B),
-      @inner ℂ (H_A ⊗[ℂ] H_B) _
-        (@inner ℂ H_B _ (bB j) χ • (bA a ⊗ₜ[ℂ] bB j))
-        (T (bA a ⊗ₜ[ℂ] χ)) from Finset.sum_congr rfl (fun j _ => key j)]
-  have hsi := sum_inner (𝕜 := ℂ) (E := H_A ⊗[ℂ] H_B) Finset.univ
-      (fun j => @inner ℂ H_B _ (bB j) χ • (bA a ⊗ₜ[ℂ] bB j)) (T (bA a ⊗ₜ[ℂ] χ))
-  rw [← hsi]
-  simp_rw [← TensorProduct.tmul_smul]
-  rw [← TensorProduct.tmul_sum, bB.sum_repr']
-
 theorem inner_partialTraceLeft_general
     (T : (H_A ⊗[ℂ] H_B) →ₗ[ℂ] (H_A ⊗[ℂ] H_B)) (χ ψ : H_B) :
     @inner ℂ H_B _ χ (partialTraceLeft T ψ) =
@@ -479,6 +413,14 @@ theorem inner_partialTraceLeft_general
   rw [← hsi]
   simp_rw [← TensorProduct.tmul_smul]
   rw [← TensorProduct.tmul_sum, bB.sum_repr']
+
+theorem inner_partialTraceLeft
+    (T : (H_A ⊗[ℂ] H_B) →ₗ[ℂ] (H_A ⊗[ℂ] H_B)) (χ : H_B) :
+    @inner ℂ H_B _ χ (partialTraceLeft T χ) =
+    ∑ a : Fin (Module.finrank ℂ H_A),
+      @inner ℂ (H_A ⊗[ℂ] H_B) _ (stdOrthonormalBasis ℂ H_A a ⊗ₜ[ℂ] χ)
+        (T (stdOrthonormalBasis ℂ H_A a ⊗ₜ[ℂ] χ)) :=
+  inner_partialTraceLeft_general T χ χ
 
 noncomputable def DensityOperator.traceLeft
     (ρ : DensityOperator (H_A ⊗[ℂ] H_B)) : DensityOperator H_B where
@@ -637,7 +579,6 @@ theorem tripartiteEntropy_nonempty
     ((stdOrthonormalBasis ℂ H_B).orthonormal.1 _)
     ((stdOrthonormalBasis ℂ H_C).orthonormal.1 _)⟩
 
-assert_no_sorry tripartiteEntropy_nonempty
 assert_pure_kernel tripartiteEntropy_nonempty
 assert_pure_kernel trivialTripartiteEntropy
 
@@ -829,16 +770,12 @@ assert_no_sorry QuantumDarwinism.vonNeumannEntropy_zero_iff_pure
 assert_no_sorry QuantumDarwinism.vonNeumannEntropy_le_log_finrank
 assert_no_sorry QuantumDarwinism.strongSubadditivity_iff_conditionalEntropy_mono
 assert_no_sorry QuantumDarwinism.subadditivity_from_strongSubadditivity
-assert_no_sorry QuantumDarwinism.strongSubadditivity
-assert_no_sorry QuantumDarwinism.strongSubadditivity_axiom
 assert_pure_kernel QuantumDarwinism.strongSubadditivity_axiom
 assert_pure_kernel QuantumDarwinism.strongSubadditivity
 assert_pure_kernel QuantumDarwinism.vonNeumannEntropy_eq_Sᵥₙ
 assert_pure_kernel QuantumDarwinism.toMState_traceRight
 assert_pure_kernel QuantumDarwinism.toMState_traceLeft
 assert_pure_kernel QuantumDarwinism.toMState_BC
-assert_no_sorry QuantumDarwinism.vonNeumannEntropy_subadditivity
 assert_pure_kernel QuantumDarwinism.vonNeumannEntropy_subadditivity
-assert_no_sorry QuantumDarwinism.vonNeumannEntropy_triangle_ineq_one_way
 assert_pure_kernel QuantumDarwinism.vonNeumannEntropy_triangle_ineq_one_way
 end PhysProof

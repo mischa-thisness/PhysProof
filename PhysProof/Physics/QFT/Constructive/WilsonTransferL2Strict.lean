@@ -1,6 +1,5 @@
 import PhysProof.Physics.QFT.Constructive.WilsonTransferL2SquareRoot
 import PhysProof.Physics.QFT.Constructive.LoopObservableNondegenerate
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Wilson Transfer L2 Strict — `WilsonTransferL2` builds the bounded integral operator `transfer ν hβ` on complex L² of the half-link configurations of the four-dimensional side-four torus. -/
@@ -597,16 +596,6 @@ example : ¬ (⟪unitState (N := 2) (0 : Fin 4),
     meanNormalized (0 : Fin 4) (show (0 : ℝ) ≤ 1 by norm_num) (unitState _)⟫_ℂ).re < 1 := by
   rw [inner_unitState_meanNormalized]
   simp
-
-assert_no_sorry exists_glue_action_pos
-assert_no_sorry re_inner_unitState_transfer_lt_one
-assert_no_sorry transfer_ne_vacuumProj
-assert_no_sorry norm_transfer_lt_one
-assert_no_sorry fluctuationTransfer_ne_zero
-assert_no_sorry transfer_ne_smul_vacuumProj
-assert_no_sorry smul_transfer_ne_vacuumProj
-assert_no_sorry inner_unitState_meanNormalized
-assert_no_sorry one_le_norm_meanNormalized
 
 assert_pure_kernel flipTwo
 assert_pure_kernel re_trace_flipTwo_lt

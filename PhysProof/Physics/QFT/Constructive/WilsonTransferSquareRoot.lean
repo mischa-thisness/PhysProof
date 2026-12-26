@@ -3,7 +3,6 @@ import PhysProof.Physics.QFT.Constructive.WilsonEvenTorusReflection
 import PhysProof.Physics.QFT.Constructive.WilsonEvenTorusLinkReflection
 import PhysProof.Physics.QFT.Constructive.WilsonBlockTower
 import PhysProof.Physics.QFT.Constructive.TransferMatrix
-import PhysProof.Util.AssertNotAxiom
 
 /-! Wilson Transfer Square Root — Despite the module name, no theorem here is stated for `WilsonTransferL2.transfer` or for the `transferMatrix` of an action that couples adjacent slices. -/
 
@@ -614,46 +613,6 @@ example (ν : Fin 4) {β : ℝ} (hβ : 0 ≤ β) :
     ⟨(continuous_halfLinkTraceEven ν).measurable, ⟨M, hM⟩⟩
 
 end EvenTorusTransferFeatureExpansion
-
-assert_no_sorry expFeature
-assert_no_sorry expFeatureCoeff
-assert_no_sorry expFeatureCoeff_eq_sqrt_mul_integral
-assert_no_sorry expFeatureCoeff_smul
-assert_no_sorry expFeatureCoeff_add
-assert_no_sorry integral_dotKernel_pow_bilinear
-assert_no_sorry integral_exp_term_eq_sum_mul_expFeatureCoeff
-assert_no_sorry integral_exp_term_eq_sum_sq_expFeatureCoeff
-assert_no_sorry hasSum_expFeatureCoeff_sq
-assert_no_sorry integral_exp_dotKernel_eq_tsum_sq
-assert_no_sorry realEntryFamily
-assert_no_sorry hasSum_exp_sum_normalizedTrace_eq_sq
-assert_no_sorry integral_exp_sum_normalizedTrace_eq_tsum_sq
-assert_no_sorry heatBath_smul
-assert_no_sorry heatBath_add
-assert_no_sorry integral_mul_heatBath_eq_inner_heatBath
-assert_no_sorry integral_mul_heatBath_nonneg
-assert_no_sorry openHalvesBlock
-assert_no_sorry mem_openHalvesBlock_iff
-assert_no_sorry coe_openHalvesBlock_compl
-assert_no_sorry heatBath_openHalvesBlock_fixes_boundary
-assert_no_sorry openHalvesBlock_heatBath_projection
-assert_no_sorry separatedTemporalAction
-assert_no_sorry separatedTemporalAction_kernel_factor
-assert_no_sorry transferMatrix_separated_apply
-assert_no_sorry separatedSliceNorm_nonneg
-assert_no_sorry transferMatrix_separated_comp_self
-assert_no_sorry separatedTransferSqrt
-assert_no_sorry separatedTransferSqrt_smul
-assert_no_sorry separatedTransferSqrt_comp_self
-assert_no_sorry separatedTransferMatrix_squareRootProperty
-assert_no_sorry evenTorusRealFeature
-assert_no_sorry evenTorusDampedObservable
-assert_no_sorry evenTorusScale
-assert_no_sorry evenTorusScale_nonneg
-assert_no_sorry evenTorusReflectionFeatureCoeff
-assert_no_sorry evenTorusReflectionFeatureCoeff_smul
-assert_no_sorry hasSum_evenTorusReflectionFeatureCoeff_sq
-assert_no_sorry doubledWeightEven_scalarPairing_eq_tsum_sq
 
 assert_pure_kernel expFeature
 assert_pure_kernel expFeatureCoeff

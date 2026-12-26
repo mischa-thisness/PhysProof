@@ -258,8 +258,7 @@ theorem tsum_trace_kernelOperator_comp_eq (K L : C(X × X, 𝕜)) {κ : Type*}
   rw [(hasSum_trace_kernelOperator_comp μ b K L).tsum_eq,
     (hasSum_trace_kernelOperator_comp μ b' K L).tsum_eq]
 
-omit [SecondCountableTopology X] in
-theorem integral_convKernel_diag_comm [SecondCountableTopology X] (K L : C(X × X, 𝕜)) :
+theorem integral_convKernel_diag_comm (K L : C(X × X, 𝕜)) :
     ∫ x, convKernel μ K L (x, x) ∂μ = ∫ x, convKernel μ L K (x, x) ∂μ := by
   simp_rw [convKernel_apply]
   have hs := integral_integral_swap_kernel μ (K * L.comp ContinuousMap.prodSwap)

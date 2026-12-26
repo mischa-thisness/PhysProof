@@ -6,7 +6,6 @@ import Mathlib.MeasureTheory.Constructions.BorelSpace.Metrizable
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import PhysProof.Analysis.FunctionalIntegral.GaussianMeasure
 import PhysProof.Mathlib.LpSeparable
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Gaussian measure on ℓ² (EllTwoGaussian) — Constructs the centred Gaussian measure on ℓ²(ℕ, ℝ) with diagonal trace-class covariance C eₙ = vₙ eₙ (∑ vₙ < ∞) as the image. -/
@@ -714,33 +713,6 @@ example : ell2Gaussian geomVariance ≠ Measure.dirac 0 := fun h =>
 end EllTwoGaussian
 
 end PhysProof
-
-assert_no_sorry PhysProof.EllTwoGaussian.instSeparableSpaceEll2
-assert_no_sorry PhysProof.EllTwoGaussian.ae_memℓp_productGaussian
-assert_no_sorry PhysProof.EllTwoGaussian.aemeasurable_toEll2
-assert_no_sorry PhysProof.EllTwoGaussian.diagCovariance
-assert_no_sorry PhysProof.EllTwoGaussian.charFun_ell2Gaussian
-assert_no_sorry PhysProof.EllTwoGaussian.gaussianCharFunctionHolds_ell2
-assert_no_sorry PhysProof.EllTwoGaussian.gaussianCharFunctionHolds_ell2_shift
-assert_no_sorry PhysProof.EllTwoGaussian.eq_ell2Gaussian_of_gaussianCharFunctionHolds
-assert_no_sorry PhysProof.EllTwoGaussian.lintegral_nnnorm_sq_ell2Gaussian
-assert_no_sorry PhysProof.EllTwoGaussian.hasSum_trace_diagCovariance
-assert_no_sorry PhysProof.GaussianCharFunctionHolds.map_inner_eq_gaussianReal
-assert_no_sorry PhysProof.GaussianCharFunctionHolds.mgf_identity
-assert_no_sorry PhysProof.GaussianMeasure.ofCharFun
-assert_no_sorry PhysProof.EllTwoGaussian.ell2GaussianMeasure
-assert_no_sorry PhysProof.EllTwoGaussian.ell2GaussianMeasureShift
-assert_no_sorry PhysProof.EllTwoGaussian.ell2Gaussian_map_add_covariance
-assert_no_sorry PhysProof.EllTwoGaussian.ell2Gaussian_map_add_covariance_absolutelyContinuous
-assert_no_sorry PhysProof.EllTwoGaussian.tendsto_charFun_basisVec
-assert_no_sorry PhysProof.GaussianCharFunctionHolds.tendsto_inner_basisVec_covariance_ell2
-assert_no_sorry PhysProof.EllTwoGaussian.not_gaussianCharFunctionHolds_id
-assert_no_sorry PhysProof.EllTwoGaussian.not_gaussianCharFunctionHolds_dirac
-assert_no_sorry PhysProof.EllTwoGaussian.charFun_ell2Gaussian_ne_flipped
-assert_no_sorry PhysProof.EllTwoGaussian.ae_not_memℓp_productGaussian
-assert_no_sorry PhysProof.EllTwoGaussian.ae_memℓp_productGaussian_iff
-assert_no_sorry PhysProof.EllTwoGaussian.ell2Gaussian_eq_dirac_of_not_summable
-assert_no_sorry PhysProof.EllTwoGaussian.charFun_ell2Gaussian_basisVec_ne_of_not_summable
 
 assert_pure_kernel PhysProof.EllTwoGaussian.instSeparableSpaceEll2
 assert_pure_kernel PhysProof.EllTwoGaussian.ae_memℓp_productGaussian

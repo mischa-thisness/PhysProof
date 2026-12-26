@@ -351,10 +351,6 @@ theorem exists_entire_nonzero_hadamardQuotient
       (MeromorphicOn.divisor_of_toMeromorphicNFOn
         (f := q) (U := (Set.univ : Set ℂ)) hq_mero)
   have hA : AnalyticOnNhd ℂ H (Set.univ : Set ℂ) := by
-    have :
-        (0 : Function.locallyFinsuppWithin (Set.univ : Set ℂ) ℤ) ≤
-          MeromorphicOn.divisor H (Set.univ : Set ℂ) := by
-      simp [hdivH]
     exact (MeromorphicNFOn.divisor_nonneg_iff_analyticOnNhd (h₁f := hNF)).1 (by simp [hdivH])
   have hH_entire : Differentiable ℂ H := by
     intro z

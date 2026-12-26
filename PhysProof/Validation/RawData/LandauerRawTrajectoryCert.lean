@@ -79,9 +79,6 @@ def ln2SeriesNum : Nat → Nat
 
 def ln2SeriesNum8 : Nat := ln2SeriesNum 8
 
-def ln2TailUpperNum : Nat := 1
-def ln2TailUpperDen : Nat := 68 * natPow3 15
-
 def ln2UpperNum8 : Nat := ln2SeriesNum8 * 68 + 45045
 def ln2UpperDen8 : Nat := ln2CommonDen * 68
 

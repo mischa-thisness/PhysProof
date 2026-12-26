@@ -1,6 +1,5 @@
 import Mathlib.Probability.Distributions.Gaussian.Real
 import Mathlib.Probability.Moments.MGFAnalytic
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Analysis.Measure.GaussianCylindricalMoments
 import PhysProof.Analysis.Measure.RapidDecreaseDiagonalGaussian
 import PhysProof.Util.AssertPureKernel
@@ -450,9 +449,6 @@ example {ν : Measure (WeakDual ℝ RapidDecrease)}
     ∫ ω, (ω (RapidDecrease.unitSeq 1)) ^ 4 ∂ν = 48 := by
   rw [GaussianCylindricalIsserlis.integral_eval_unitSeq_pow_four_diagGaussian _ _ hν]
   norm_num [rapidWeight]
-
-assert_no_sorry GaussianCylindricalIsserlis.integral_id_pow_four_gaussianReal
-assert_no_sorry GaussianCylindricalIsserlis.integral_eval_mul_four_of_extends_gaussian
 
 assert_pure_kernel GaussianCylindricalIsserlis.hasDerivAt_exp_mul_sq
 assert_pure_kernel GaussianCylindricalIsserlis.deriv_exp_mul_sq

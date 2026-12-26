@@ -4,7 +4,6 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Random 3-SAT, First Moment (the 7/8 clause and its threshold) — Random 3-SAT with replacement, and the Franco–Paull (1983) first-moment bound on its satisfiable fraction. -/
@@ -255,34 +254,6 @@ example : Tendsto (fun n : ℕ => (2 : ℝ) ^ n * (7 / 8 : ℝ) ^ ((52 / 10 : �
 end PhysProof.RandomSAT
 
 namespace PhysProof.RandomSAT
-assert_no_sorry Literal
-assert_no_sorry Clause3
-assert_no_sorry Formula
-assert_no_sorry litTrue
-assert_no_sorry satisfies
-assert_no_sorry Formula.Sat
-assert_no_sorry instDecidableFormulaSat
-assert_no_sorry satisfiable
-assert_no_sorry satProb
-assert_no_sorry card_Clause3
-assert_no_sorry litFalse_card
-assert_no_sorry card_filter_and3
-assert_no_sorry falsified_card
-assert_no_sorry satisfied_card
-assert_no_sorry card_formula
-assert_no_sorry sat_by_card
-assert_no_sorry satisfiable_card_le
-assert_no_sorry satProb_le
-assert_no_sorry first_moment_n60_alpha55
-assert_no_sorry first_moment_n60_alpha6
-assert_no_sorry first_moment_n60_alpha7
-assert_no_sorry kkl_lower
-assert_no_sorry dkmp_upper
-assert_no_sorry mmz_cavity
-assert_no_sorry first_moment_alpha
-assert_no_sorry bracket_consistent
-assert_no_sorry first_moment_tendsto_zero
-assert_no_sorry first_moment_constant_bracket
 assert_pure_kernel Literal
 assert_pure_kernel Clause3
 assert_pure_kernel Formula

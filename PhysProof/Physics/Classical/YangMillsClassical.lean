@@ -75,7 +75,6 @@ theorem adjointRep_nonempty (G : Type*) [Group G] (gAlg : Type*)
     Nonempty (AdjointRep G gAlg) :=
   ⟨trivialAdjointRep G gAlg⟩
 
-assert_no_sorry adjointRep_nonempty
 assert_pure_kernel adjointRep_nonempty
 
 theorem AdjointRep.toFun_eq_id {G : Type*} [Group G] {gAlg : Type*}
@@ -95,7 +94,6 @@ theorem AdjointRep.eq_trivial {G : Type*} [Group G] {gAlg : Type*}
   subst h
   rfl
 
-assert_no_sorry AdjointRep.eq_trivial
 assert_pure_kernel AdjointRep.eq_trivial
 
 noncomputable def gaugeTransform {G : Type*} [TopologicalSpace G] [Group G]

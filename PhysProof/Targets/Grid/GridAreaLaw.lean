@@ -42,6 +42,5 @@ def UniformAreaLaw : Prop :=
 theorem uniform_area_law_unconditional : UniformAreaLaw := by
   sorry
 
-example : boundary ({(0, 0)} : Finset (Vertex 2)) = 2 := corner_boundary
 assert_pure_kernel corner_boundary
 end PhysProof.GridAreaLaw

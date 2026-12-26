@@ -39,12 +39,8 @@ private abbrev c := threeBoxClusterConfiguration
 private abbrev b (i : Fin 4) := productGround (c i)
 
 private theorem cluster_superposition :
-    threeBoxClusterState = (1 / 2 : ℂ) • (b 0 + b 1 + b 2 - b 3) := by
-  ext x
-  change (∑ i : Fin 4, (if x = c i then (1 : ℂ) else 0) *
-    (if i = 3 then -(1 / 2) else 1 / 2)) = _
-  simp [Fin.sum_univ_four, b, productGround, PiLp.single_apply]
-  split_ifs <;> ring
+    threeBoxClusterState = (1 / 2 : ℂ) • (b 0 + b 1 + b 2 - b 3) :=
+  threeBoxClusterState_eq_superposition
 
 private theorem phase_basis (i : Fin 4) :
     threeBoxClusterPhaseGate.apply (b i) =
@@ -104,6 +100,17 @@ def threeBoxClusterCoherentPlus : State 3 2 :=
 
 def threeBoxClusterCoherentMinus : State 3 2 :=
   (Real.sqrt (1 / 2 : ℝ) : ℂ) • (threeBoxClusterState - threeBoxClusterPartner)
+
+theorem threeBoxClusterCoherent_eq_superposition :
+    threeBoxClusterCoherentPlus = (Real.sqrt (1 / 2 : ℝ) : ℂ) •
+        (productGround (threeBoxClusterConfiguration 0) +
+          productGround (threeBoxClusterConfiguration 1)) ∧
+      threeBoxClusterCoherentMinus = (Real.sqrt (1 / 2 : ℝ) : ℂ) •
+        (productGround (threeBoxClusterConfiguration 2) -
+          productGround (threeBoxClusterConfiguration 3)) := by
+  rw [threeBoxClusterCoherentPlus, threeBoxClusterCoherentMinus,
+    cluster_superposition, threeBoxClusterPartner]
+  constructor <;> module
 
 theorem threeBoxClusterCoherent_norm_orthogonal :
     ‖threeBoxClusterCoherentPlus‖ = 1 ∧

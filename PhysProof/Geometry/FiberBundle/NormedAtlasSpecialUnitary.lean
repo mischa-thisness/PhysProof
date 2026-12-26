@@ -243,18 +243,6 @@ theorem ofFrames_detOneChanges (P : OpenBaseConnection E (Matrix n n ℂ))
 
 end Frames
 
-example {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {F : E → Type*} {ι : Type*}
-    (B : NormedTransportAtlas E (Matrix (Fin 3) (Fin 3) ℂ) F ι) (htr : TracelessForms B)
-    (hB : DetOneChanges B) (γ : BaseIntervalPath E 0 1) (hcover : B.Covers γ)
-    (z : F (γ.pos 0)) (hz : ∃ i, γ.pos 0 ∈ (B.connection i).domain ∧
-      ((B.coord i (γ.pos 0) z : Matrix (Fin 3) (Fin 3) ℂ)).det = 1) :
-    ∃! f : (t : Icc (0 : ℝ) 1) → F (γ.pos t),
-      (B.IsHorizontal γ f ∧ f ⟨0, le_rfl, zero_le_one⟩ = z) ∧
-      ∀ (t : Icc (0 : ℝ) 1) (j : ι), γ.pos t ∈ (B.connection j).domain →
-        ((B.coord j (γ.pos t) (f t) : Matrix (Fin 3) (Fin 3) ℂ)) ∈
-          Matrix.specialUnitaryGroup (Fin 3) ℂ :=
-  su_existsUnique B htr hB zero_le_one γ hcover z hz
-
 namespace SU2SeamExample
 open UnitaryMatrixAtlas
 
@@ -379,17 +367,6 @@ theorem det_across_seam (q : atlas.Itinerary NormedBaseExample.path 0 1) (z : un
     change (1 / 4 : ℝ) < 1 ^ 1; norm_num
   exact gluedLift_det_eq atlas tracelessForms detOneChanges NormedBaseExample.path q z
     ⟨1, zero_le_one, le_rfl⟩ false true h0 h1
-
-example : Nonempty (atlas.Itinerary NormedBaseExample.path 0 1) :=
-  atlas.exists_itinerary NormedBaseExample.path zero_le_one covers
-
-example : ∃! f : (t : Icc (0 : ℝ) 1) → unitary M2,
-    (atlas.IsHorizontal NormedBaseExample.path f ∧ f ⟨0, le_rfl, zero_le_one⟩ = 1) ∧
-    ∀ (t : Icc (0 : ℝ) 1) (j : Bool),
-      NormedBaseExample.path.pos t ∈ (atlas.connection j).domain →
-      ((atlas.coord j (NormedBaseExample.path.pos t) (f t) : M2)) ∈
-        Matrix.specialUnitaryGroup (Fin 2) ℂ :=
-  su2_seam_existsUnique 1 Matrix.det_one
 
 example (z : unitary M2) (hz : (z : M2).det = 1) :
     (∃! f : (t : Icc (0 : ℝ) 1) → unitary M2,

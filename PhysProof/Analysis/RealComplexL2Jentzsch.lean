@@ -4,7 +4,6 @@ import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.MeasureTheory.Function.LpSpace.Basic
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 import Mathlib.Analysis.Normed.Operator.Compact.Basic
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Complexifying Jentzsch: from real `L²` to complex `L²` — `PhysProof.Analysis.jentzsch_uniformGap_of_positivityImproving` (`JentzschSimplicity.lean`) is stated on REAL `L²(X, μ)`. -/
@@ -596,7 +595,6 @@ end PhysProof.Analysis.RealComplexL2.Controls
 
 namespace PhysProof.Analysis.RealComplexL2
 
-assert_no_sorry complexified_jentzsch_uniformGap
 assert_pure_kernel reL2
 assert_pure_kernel imL2
 assert_pure_kernel ofRealL2

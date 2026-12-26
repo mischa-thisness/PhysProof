@@ -69,9 +69,7 @@ end PhysProof
 
 namespace PhysProof.LatticeRectangle
 assert_no_sorry loopHolonomy_one
-assert_no_sorry loopObservable_one
 assert_no_sorry integral_pos_of_continuous_nonneg
-assert_no_sorry integral_sq_exp_loopObservable_pos
 end PhysProof.LatticeRectangle
 
 namespace PhysProof.LatticeRectangle

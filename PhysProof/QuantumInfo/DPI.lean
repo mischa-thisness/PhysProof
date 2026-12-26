@@ -426,8 +426,6 @@ theorem epstein_concavity {C B₁ B₂ : HermitianMat d ℂ}
     exact hy
   have hcomb : Y.trace ≤ (1 - p) * Y.trace + p * Z.trace := by
     have hlieb' : s * Y₁.trace + (1 - s) * Y₂.trace ≤ ((Y ^ (1 - p)).mat * (Z ^ p).mat).trace.re := by
-      have hYeq : s • Y₁ + (1 - s) • Y₂ = Y := rfl
-      have hBeq : s • B₁ + (1 - s) • B₂ = B := rfl
       rw [← hL1, ← hL2, ← hR]
       exact hlieb
     linarith
@@ -1242,47 +1240,6 @@ theorem sandwichedRenyiQ_traceRight_posDef [Nonempty e]
   let n := Fintype.card e
   have hn : 0 < n := Fintype.card_pos
   have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr hn
-  have htrPos : ∀ {M : HermitianMat (d × e) ℂ}, M.mat.PosDef → M.traceRight.mat.PosDef := by
-    intro M hM
-    rw [Matrix.posDef_iff_dotProduct_mulVec]
-    refine ⟨M.traceRight.H, fun x hx => ?_⟩
-    obtain ⟨e₀⟩ := ‹Nonempty e›
-    have hsum : star x ⬝ᵥ M.traceRight.mat.mulVec x =
-        ∑ k : e, star (fun p : d × e => if p.2 = k then x p.1 else 0) ⬝ᵥ
-          M.mat.mulVec (fun p : d × e => if p.2 = k then x p.1 else 0) := by
-      have hL : star x ⬝ᵥ M.traceRight.mat.mulVec x =
-          ∑ k : e, ∑ i : d, ∑ j : d, star (x i) * M.mat (i, k) (j, k) * x j := by
-        simp only [dotProduct, Matrix.mulVec, HermitianMat.traceRight_mat, Matrix.traceRight_apply,
-          Pi.star_apply, Finset.mul_sum, Finset.sum_mul]
-        calc (∑ i : d, ∑ j : d, ∑ k : e, star (x i) * (M.mat (i, k) (j, k) * x j))
-          _ = ∑ i : d, ∑ k : e, ∑ j : d, star (x i) * M.mat (i, k) (j, k) * x j := by
-              refine Finset.sum_congr rfl fun i _ => Finset.sum_comm.trans ?_
-              refine Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun j _ => by ring
-          _ = ∑ k : e, ∑ i : d, ∑ j : d, star (x i) * M.mat (i, k) (j, k) * x j := Finset.sum_comm
-      rw [hL]
-      refine Finset.sum_congr rfl fun k _ => ?_
-      simp only [dotProduct, Matrix.mulVec, Pi.star_apply, Fintype.sum_prod_type]
-      refine Finset.sum_congr rfl fun i _ => ?_
-      rw [Finset.sum_eq_single k (fun a _ hak => by simp [hak]) (fun h => absurd (Finset.mem_univ k) h)]
-      simp only [ite_true, Finset.mul_sum]
-      refine Finset.sum_congr rfl fun j _ => ?_
-      rw [Finset.sum_eq_single k (fun b _ hbk => by simp [hbk]) (fun h => absurd (Finset.mem_univ k) h)]
-      simp only [ite_true]; ring
-    rw [hsum]
-    have hne : (fun p : d × e => if p.2 = e₀ then x p.1 else 0) ≠ 0 := by
-      intro hz
-      apply hx
-      funext i
-      have hi := congrFun hz (i, e₀)
-      simpa using hi
-    have hpos_e0 : 0 < star (fun p : d × e => if p.2 = e₀ then x p.1 else 0) ⬝ᵥ
-        M.mat.mulVec (fun p : d × e => if p.2 = e₀ then x p.1 else 0) := posDef_dot_pos hM hne
-    have hnn : 0 ≤ ∑ k ∈ Finset.univ.erase e₀,
-        star (fun p : d × e => if p.2 = k then x p.1 else 0) ⬝ᵥ
-          M.mat.mulVec (fun p : d × e => if p.2 = k then x p.1 else 0) :=
-      Finset.sum_nonneg fun k _ => posSemidef_dot_nonneg hM.posSemidef _
-    rw [← Finset.add_sum_erase _ _ (Finset.mem_univ e₀)]
-    exact add_pos_of_pos_of_nonneg hpos_e0 hnn
   let V : Fin n × Fin n → 𝐔[d × e] := fun p =>
     ⟨(1 : Matrix d d ℂ) ⊗ₖ (weylUnitary (e := e) p.1 p.2).val,
       Matrix.kronecker_mem_unitary (one_mem _) (weylUnitary (e := e) p.1 p.2).2⟩
@@ -1315,7 +1272,7 @@ theorem sandwichedRenyiQ_traceRight_posDef [Nonempty e]
       (fun p _ => posDef_conj_unitary hA (V p)) (fun p _ => posDef_conj_unitary hB (V p))
       hα_lo hα_hi
     rw [htwirl A, htwirl B, sandwichedRenyiQ_kron_uniform (by linarith) A.traceRight B.traceRight
-      (htrPos hA) (htrPos hB)] at hfl
+      (PosDef_traceRight A hA) (PosDef_traceRight B hB)] at hfl
     have hconst : ∑ p : Fin n × Fin n, w p * sandwichedRenyiQ α (A.conj (V p).val) (B.conj (V p).val) =
         sandwichedRenyiQ α A B := by
       simp_rw [sandwichedRenyiQ_conj_unitary, ← Finset.sum_mul, hw1, one_mul]
@@ -1326,7 +1283,7 @@ theorem sandwichedRenyiQ_traceRight_posDef [Nonempty e]
       (fun p _ => posDef_conj_unitary hA (V p)) (fun p _ => posDef_conj_unitary hB (V p))
       hα1
     rw [htwirl A, htwirl B, sandwichedRenyiQ_kron_uniform (by linarith) A.traceRight B.traceRight
-      (htrPos hA) (htrPos hB)] at hfl
+      (PosDef_traceRight A hA) (PosDef_traceRight B hB)] at hfl
     have hconst : ∑ p : Fin n × Fin n, w p * sandwichedRenyiQ α (A.conj (V p).val) (B.conj (V p).val) =
         sandwichedRenyiQ α A B := by
       simp_rw [sandwichedRenyiQ_conj_unitary, ← Finset.sum_mul, hw1, one_mul]

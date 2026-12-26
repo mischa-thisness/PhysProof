@@ -38,64 +38,36 @@ def threeBoxClusterFGHErasure :
       (RegionConfiguration 2 ({(1, 2), (1, 1), (0, 1)} : Finset (Vertex 3))) :=
   CPTPMap.traceRight ∘ₘ CPTPMap.ofEquiv (configurationEquiv S).symm
 
-private def logicalKet (ψ : Ket (Fin 2)) : Ket (Configuration 3 2) where
+def threeBoxClusterLogicalKet (ψ : Ket (Fin 2)) : Ket (Configuration 3 2) where
   vec := fun x => threeBoxClusterLogicalState ψ x
   normalized' := by
     rw [← EuclideanSpace.norm_sq_eq, threeBoxClusterLogicalState_norm]
     norm_num
 
 private theorem encoding_mulVec (ψ : Ket (Fin 2)) :
-    encodingMatrix *ᵥ ψ.vec = (logicalKet ψ).vec := by
+    encodingMatrix *ᵥ ψ.vec = (threeBoxClusterLogicalKet ψ).vec := by
   ext x
   simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, encodingMatrix, column,
-    logicalKet, threeBoxClusterLogicalState, mul_comm]
+    threeBoxClusterLogicalKet, threeBoxClusterLogicalState, mul_comm]
 
-private theorem encoding_pure (ψ : Ket (Fin 2)) :
-    threeBoxClusterEncodingChannel (MState.pure ψ) = MState.pure (logicalKet ψ) := by
+theorem threeBoxClusterEncodingChannel_pure (ψ : Ket (Fin 2)) :
+    threeBoxClusterEncodingChannel (MState.pure ψ) = MState.pure (threeBoxClusterLogicalKet ψ) := by
   apply MState.ext_m
   change (MatrixMap.of_kraus (fun _ : Unit => encodingMatrix)
     (fun _ : Unit => encodingMatrix)) (MState.pure ψ).m = _
   simp only [MatrixMap.of_kraus, Fintype.sum_unique, LinearMap.coe_mk, AddHom.coe_mk]
   change encodingMatrix * Matrix.vecMulVec ψ.vec (star ψ.vec) * encodingMatrix.conjTranspose =
-    Matrix.vecMulVec (logicalKet ψ).vec (star (logicalKet ψ).vec)
+    Matrix.vecMulVec (threeBoxClusterLogicalKet ψ).vec (star (threeBoxClusterLogicalKet ψ).vec)
   rw [Matrix.mul_vecMulVec, Matrix.vecMulVec_mul, ← Matrix.star_mulVec, encoding_mulVec]
 
-private theorem ofEquiv_apply_relabel {a b : Type*} [Fintype a] [DecidableEq a]
-    [Fintype b] [DecidableEq b] (e : a ≃ b) (ρ : MState a) :
-    CPTPMap.ofEquiv e ρ = ρ.relabel e.symm := by
-  apply MState.ext_m
-  ext i j
-  change (Matrix.of (fun r s => if e s = r then (1 : ℂ) else 0) * ρ.m *
-    (Matrix.of (fun r s => if e s = r then (1 : ℂ) else 0))ᴴ) i j =
-    ρ.m (e.symm i) (e.symm j)
-  have h1 : ∀ (x : a) (k : b), e x = k ↔ x = e.symm k := fun x k => (e.eq_symm_apply).symm
-  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.of_apply, h1]
-  simp
-
-private theorem cptp_traceRight_apply {d₁ d₂ : Type*} [Fintype d₁] [DecidableEq d₁]
-    [Fintype d₂] [DecidableEq d₂] (ρ : MState (d₁ × d₂)) :
-    (CPTPMap.traceRight (d₁ := d₁) (d₂ := d₂)) ρ = ρ.traceRight := by
-  apply MState.ext_m
-  ext i j
-  change (∑ k : d₂,
-    Matrix.of (fun (r : d₁) (p : d₁ × d₂) => if p.1 = r ∧ p.2 = k then (1 : ℂ) else 0) * ρ.m *
-      (Matrix.of (fun (r : d₁) (p : d₁ × d₂) => if p.1 = r ∧ p.2 = k then (1 : ℂ) else 0))ᴴ) i j =
-    ∑ k : d₂, ρ.m (i, k) (j, k)
-  rw [Matrix.sum_apply]
-  apply Finset.sum_congr rfl
-  intro k _
-  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.of_apply,
-    Fintype.sum_prod_type]
-  simp [ite_and, apply_ite]
-
 private theorem erasure_pure (ψ : Ket (Fin 2)) :
-    threeBoxClusterFGHErasure (MState.pure (logicalKet ψ)) =
+    threeBoxClusterFGHErasure (MState.pure (threeBoxClusterLogicalKet ψ)) =
       reducedMState (threeBoxClusterLogicalState ψ) (threeBoxClusterLogicalState_norm ψ) S := by
   rw [reducedMState_eq_traceRight, threeBoxClusterFGHErasure, CPTPMap.compose_eq,
-    cptp_traceRight_apply, ofEquiv_apply_relabel]
+    cptpMap_traceRight_apply, cptpMap_ofEquiv_apply_relabel]
   congr 1
 
-private theorem channel_eq_id_of_pure (T : CPTPMap (Fin 2) (Fin 2))
+theorem cptpMap_eq_id_of_pure (T : CPTPMap (Fin 2) (Fin 2))
     (hT : ∀ ψ : Ket (Fin 2), T (MState.pure ψ) = MState.pure ψ) : T = CPTPMap.id := by
   apply CPTPMap.funext
   intro ρ
@@ -118,12 +90,12 @@ private theorem channel_eq_id_of_pure (T : CPTPMap (Fin 2) (Fin 2))
 theorem threeBoxClusterDecoder_channel_identity :
     threeBoxClusterDecoder ∘ₘ threeBoxClusterFGHErasure ∘ₘ threeBoxClusterEncodingChannel =
       CPTPMap.id := by
-  apply channel_eq_id_of_pure
+  apply cptpMap_eq_id_of_pure
   intro ψ
-  simp only [CPTPMap.compose_eq, encoding_pure, erasure_pure]
+  simp only [CPTPMap.compose_eq, threeBoxClusterEncodingChannel_pure, erasure_pure]
   exact threeBoxClusterDecoder_recovers ψ
 
-private theorem product_compose {a b c R : Type*}
+theorem cptpMap_prod_id_compose {a b c R : Type*}
     [Fintype a] [Fintype b] [Fintype c] [Fintype R]
     [DecidableEq a] [DecidableEq b] [DecidableEq c] [DecidableEq R]
     (T : CPTPMap b c) (U : CPTPMap a b) :
@@ -142,7 +114,7 @@ theorem threeBoxClusterDecoder_reference_recovery {R : Type*} [Fintype R] [Decid
   change ((threeBoxClusterDecoder.prod (CPTPMap.id (dIn := R))) ∘ₘ
     (threeBoxClusterFGHErasure.prod (CPTPMap.id (dIn := R))) ∘ₘ
     (threeBoxClusterEncodingChannel.prod (CPTPMap.id (dIn := R)))) ω = ω
-  rw [product_compose, product_compose, threeBoxClusterDecoder_channel_identity]
+  rw [cptpMap_prod_id_compose, cptpMap_prod_id_compose, threeBoxClusterDecoder_channel_identity]
   have hid : (CPTPMap.id (dIn := Fin 2)).prod (CPTPMap.id (dIn := R)) = CPTPMap.id := by
     apply CPTPMap.ext
     exact MatrixMap.kron_id_id

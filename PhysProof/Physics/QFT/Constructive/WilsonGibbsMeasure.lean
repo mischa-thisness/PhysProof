@@ -2,7 +2,6 @@ import PhysProof.Physics.QFT.Constructive.WilsonConfiguration
 import Mathlib.MeasureTheory.Function.L1Space.Integrable
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! The Wilson-Gibbs measure, constructed — road-003 U3 — the Wilson-Gibbs measure dμ_β = Z⁻¹·exp(−β·S)·d(product Haar) as a CONSTRUCTED probability measure. -/
@@ -146,15 +145,6 @@ end Wilson
 
 end WilsonGibbs
 end PhysProof
-
-namespace PhysProof.WilsonGibbs
-assert_no_sorry gibbsDensity_integrable
-assert_no_sorry partitionZ_pos
-assert_no_sorry gibbsMeasure_isProbability
-assert_no_sorry continuous_wilsonGibbsAction
-assert_no_sorry wilsonGibbs_isProbability
-assert_no_sorry su2_wilsonGibbs_anchor
-end PhysProof.WilsonGibbs
 
 namespace PhysProof.WilsonGibbs
 assert_pure_kernel gibbsDensity_integrable

@@ -1,5 +1,4 @@
 import PhysProof.Foundations.InformationThermodynamics.UltimateLaptop
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Physical Search Budget (2^n against the universe) — Brute force against the universe: a haystack of `n` bits has `2^n` straws. -/
@@ -47,8 +46,6 @@ theorem sqrt_search_exceeds_universe (n : ℕ) (hn : 798 ≤ n) :
     universeOps_lloyd2002 < 2 ^ (n / 2) :=
   brute_force_exceeds_universe (n / 2) (by omega)
 
-example : (2 : ℚ) ^ 10 = 1024 := by norm_num
-
 example : universeOps_lloyd2002 = 10 ^ 120 := rfl
 
 example : universeAge_s = 4351 * 10 ^ 14 := rfl
@@ -76,15 +73,6 @@ example : laptopLifetimeOps < universeOps_lloyd2002 := by
 end PhysProof.Complexity
 
 namespace PhysProof.Complexity
-assert_no_sorry universeOps_lloyd2002
-assert_no_sorry universeAge_s
-assert_no_sorry laptopLifetimeOps
-assert_no_sorry two_pow_crossover_universe
-assert_no_sorry brute_force_exceeds_universe
-assert_no_sorry laptopLifetimeOps_eq
-assert_no_sorry two_pow_crossover_laptop
-assert_no_sorry brute_force_exceeds_laptop_lifetime
-assert_no_sorry sqrt_search_exceeds_universe
 assert_pure_kernel universeOps_lloyd2002
 assert_pure_kernel universeAge_s
 assert_pure_kernel laptopLifetimeOps

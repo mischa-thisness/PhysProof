@@ -1,6 +1,5 @@
 import PhysProof.Foundations.Awareness.Core
 import PhysProof.Foundations.Awareness.PhysProof
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Markers — Upgrades the Separation module's single free Bool to an indexed family. -/
@@ -88,14 +87,6 @@ example : ∃ D : MarkedSystem, D.IsAware 0.03 ∧
 end PhysProof.Awareness
 
 namespace PhysProof.Awareness
-assert_no_sorry isAware_underdetermines
-assert_no_sorry isAware_does_not_imply
-assert_no_sorry isAware_does_not_imply_not
-assert_no_sorry consciousness_underdetermined
-assert_no_sorry sentience_underdetermined
-assert_no_sorry moralPatienthood_underdetermined
-assert_no_sorry intentionalAgency_underdetermined
-assert_no_sorry any_marking_profile_realizable
 assert_pure_kernel isAware_underdetermines
 assert_pure_kernel isAware_does_not_imply
 assert_pure_kernel isAware_does_not_imply_not

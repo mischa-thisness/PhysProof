@@ -348,7 +348,6 @@ assert_no_sorry LocallyTrivialPrincipalBundle.coord_eq_coord_mul_transition
 assert_no_sorry LocallyTrivialPrincipalBundle.continuousOn_transition
 assert_no_sorry LocallyTrivialPrincipalBundle.exists_subdivision_along_path
 assert_no_sorry LocallyTrivialPrincipalBundle.seam_mem_overlap
-assert_no_sorry LocallyTrivialPrincipalBundle.exists_relatively_compact_refinement
 assert_pure_kernel LocallyTrivialPrincipalBundle.exists_relatively_compact_refinement
 assert_no_sorry PrincipalBundle.Trivialization.toLocallyTrivial
 assert_no_sorry PrincipalBundle.IsTrivializable.locallyTrivial
@@ -398,11 +397,6 @@ example (γ : ℝ → Unit) (hγ : Continuous γ) :
       (∀ n, ∀ s ∈ Set.Icc (t n) (t (n + 1)),
         γ s ∈ (probeUnitTrivialization (G := G)).toLocallyTrivial.baseSet (idx n)) :=
   (probeUnitTrivialization (G := G)).toLocallyTrivial.exists_subdivision_along_path γ hγ
-
-example {P : Type*} [TopologicalSpace P] [MulAction G P] {M : Type*} [TopologicalSpace M]
-    {PB : PrincipalBundle G P M} {U V : Set M} (e : PB.LocalTrivialization U)
-    (hV : IsOpen V) (hVU : V ⊆ U) (p : P) :
-    (e.restrict V hV hVU).coord p = e.coord p := rfl
 
 example {P : Type*} [TopologicalSpace P] [MulAction G P] {M : Type*} [TopologicalSpace M]
     {ι : Type*} (LTB : LocallyTrivialPrincipalBundle G P M ι) :

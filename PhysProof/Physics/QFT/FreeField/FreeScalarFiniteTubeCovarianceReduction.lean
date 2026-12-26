@@ -323,17 +323,6 @@ theorem eventually_exp_norm_lower_bound_of_bounded_estimate
   exact half_covariance_exp_norm_lower_bound_of_bounded_estimate
     m hm A D Dn Δ C hbounded n (le_of_lt hn)
 
-example : separatedCenter ∈ causalCompletion (tubeSequence 0) :=
-  (causalCompletion_tubeSequence_fixed_pair_576 0).2.1
-example : ¬ (∀ x ∈ causalCompletion box, ∀ y ∈ causalCompletion (tubeSequence 569),
-    separation 569 ^ 2 ≤ lorentzInner (x - y) (x - y)) :=
-  not_causalCompletion_sequence_separation (le_refl 569)
-example : causalCompletion separatedBox ⊆ causalCompletion (tubeSequence 0) :=
-  causalCompletion_separatedBox_subset_causalCompletion_tubeSequence 0
-example : Tendsto (fun n => (3 * Real.exp ((1 : ℝ) * separation n)) *
-    Real.exp (-(2 : ℝ) * separation n)) atTop (𝓝 0) :=
-  subrate_budget_tendsto_zero 3 1 2 (by norm_num)
-
 assert_pure_kernel covariance_error_le
 assert_pure_kernel TubeVacuumApproximation
 assert_pure_kernel no_bounded_estimate_of_tube_approximation

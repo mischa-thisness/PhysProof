@@ -302,6 +302,57 @@ theorem first_variation_formula
   rw [hF0] at result
   exact result.2
 
+private lemma contDiff_momentum (L : AutonomousLagrangian ℝ) (q : ℝ → ℝ)
+    (hq : ContDiff ℝ 2 q) (hL : ContDiff ℝ 2 (fun p : ℝ × ℝ => L.toFun p.1 p.2)) :
+    ContDiff ℝ 1 (fun s => deriv (L.toFun (q s)) (deriv q s)) := by
+  set Φ := Function.uncurry L.toFun with hΦ_def
+  have hΦ_diff : Differentiable ℝ Φ := hL.differentiable (NeZero.ne 2)
+  set v : ℝ → ℝ := deriv q
+  have hv_c1 : ContDiff ℝ 1 v :=
+    ((contDiff_succ_iff_deriv (𝕜 := ℝ) (n := 1)).mp hq).2.2
+  have hq_c1 : ContDiff ℝ 1 q :=
+    (contDiff_one_iff_deriv (𝕜 := ℝ)).mpr ⟨hq.differentiable (NeZero.ne 2), hv_c1.continuous⟩
+  have hp_eq : ∀ s, deriv (L.toFun (q s)) (v s) =
+      fderiv ℝ Φ (q s, v s) ((0 : ℝ), (1 : ℝ)) := by
+    intro s
+    rw [← fderiv_apply_one_eq_deriv (𝕜 := ℝ)]
+    have hright : HasFDerivAt (fun y' => Φ (q s, y'))
+        ((fderiv ℝ Φ (q s, v s)).comp (ContinuousLinearMap.inr ℝ ℝ ℝ)) (v s) :=
+      HasFDerivAt.comp (v s) hΦ_diff.differentiableAt.hasFDerivAt
+        (hasFDerivAt_prodMk_right (𝕜 := ℝ) (q s) (v s))
+    rw [show (fun y' => Φ (q s, y')) = L.toFun (q s) from rfl] at hright
+    rw [hright.fderiv]
+    simp [ContinuousLinearMap.comp_apply, ContinuousLinearMap.inr_apply]
+  have hp_c1_comp : ContDiff ℝ 1 (fun s => fderiv ℝ Φ (q s, v s) ((0 : ℝ), (1 : ℝ))) :=
+    (((contDiff_succ_iff_fderiv_apply (n := 1)).mp hL).2.2 ((0 : ℝ), (1 : ℝ))).comp
+      (hq_c1.prodMk hv_c1)
+  rwa [show (fun s => fderiv ℝ Φ (q s, v s) ((0 : ℝ), (1 : ℝ))) =
+    (fun s => deriv (L.toFun (q s)) (v s)) from
+    funext (fun s => (hp_eq s).symm)] at hp_c1_comp
+
+private lemma continuous_generalizedForce (L : AutonomousLagrangian ℝ) (q : ℝ → ℝ)
+    (hq : ContDiff ℝ 2 q) (hL : ContDiff ℝ 2 (fun p : ℝ × ℝ => L.toFun p.1 p.2)) :
+    Continuous (fun s => deriv (fun x => L.toFun x (deriv q s)) (q s)) := by
+  set Φ := Function.uncurry L.toFun with hΦ_def
+  have hΦ_diff : Differentiable ℝ Φ := hL.differentiable (NeZero.ne 2)
+  set v : ℝ → ℝ := deriv q
+  have hv_cont : Continuous v :=
+    ((contDiff_succ_iff_deriv (𝕜 := ℝ) (n := 1)).mp hq).2.2.continuous
+  have hterm_eq : ∀ s, deriv (fun x => L.toFun x (v s)) (q s) =
+      fderiv ℝ Φ (q s, v s) ((1 : ℝ), (0 : ℝ)) := by
+    intro s
+    rw [← fderiv_apply_one_eq_deriv (𝕜 := ℝ)]
+    have hleft : HasFDerivAt (fun x' => Φ (x', v s))
+        ((fderiv ℝ Φ (q s, v s)).comp (ContinuousLinearMap.inl ℝ ℝ ℝ)) (q s) :=
+      HasFDerivAt.comp (q s) hΦ_diff.differentiableAt.hasFDerivAt
+        (hasFDerivAt_prodMk_left (𝕜 := ℝ) (q s) (v s))
+    rw [show (fun x' => Φ (x', v s)) = (fun x => L.toFun x (v s)) from rfl] at hleft
+    rw [hleft.fderiv]
+    simp [ContinuousLinearMap.comp_apply, ContinuousLinearMap.inl_apply]
+  exact ((((contDiff_succ_iff_fderiv_apply (n := 1)).mp hL).2.2 ((1 : ℝ), (0 : ℝ))).continuous.comp
+    ((hq.differentiable (NeZero.ne 2)).continuous.prodMk hv_cont)).congr
+      (fun s => (hterm_eq s).symm)
+
 theorem first_variation_by_parts
     (L : AutonomousLagrangian ℝ) (a b : ℝ) (_hab : a < b) (q η : ℝ → ℝ)
     (_hq : ContDiff ℝ 2 q) (_hη : ContDiff ℝ 2 η) (hηa : η a = 0) (hηb : η b = 0)
@@ -319,51 +370,11 @@ theorem first_variation_by_parts
   have hη_cont : Continuous η := hη_diff.continuous
   have hη'_cont : Continuous (deriv η) :=
     ((contDiff_succ_iff_deriv (𝕜 := ℝ) (n := 1)).mp _hη).2.2.continuous
-  set Φ := Function.uncurry L.toFun with hΦ_def
-  have hΦ_diff : Differentiable ℝ Φ :=
-    _hL.differentiable (NeZero.ne 2)
   set v : ℝ → ℝ := deriv q
-  have hq_diff : Differentiable ℝ q :=
-    _hq.differentiable (NeZero.ne 2)
-  have hv_diff : Differentiable ℝ v :=
-    ((contDiff_succ_iff_deriv (𝕜 := ℝ) (n := 1)).mp _hq).2.2.differentiable
-      one_ne_zero
-  have hp_eq : ∀ s, p s = fderiv ℝ Φ (q s, v s) (0, 1) := by
-    intro s; show deriv (L.toFun (q s)) (v s) = fderiv ℝ Φ (q s, v s) ((0 : ℝ), (1 : ℝ))
-    rw [← fderiv_apply_one_eq_deriv (𝕜 := ℝ)]
-    have hright : HasFDerivAt (fun y' => Φ (q s, y'))
-        ((fderiv ℝ Φ (q s, v s)).comp (ContinuousLinearMap.inr ℝ ℝ ℝ)) (v s) :=
-      HasFDerivAt.comp (v s) hΦ_diff.differentiableAt.hasFDerivAt
-        (hasFDerivAt_prodMk_right (𝕜 := ℝ) (q s) (v s))
-    rw [show (fun y' => Φ (q s, y')) = L.toFun (q s) from rfl] at hright
-    rw [hright.fderiv]; simp [ContinuousLinearMap.comp_apply, ContinuousLinearMap.inr_apply]
-  have hfderiv_diff : Differentiable ℝ (fun p => fderiv ℝ Φ p ((0 : ℝ), (1 : ℝ))) :=
-    ((contDiff_succ_iff_fderiv_apply.mp _hL).2.2 ((0 : ℝ), (1 : ℝ))).differentiable one_ne_zero
-  have hqv_diff : Differentiable ℝ (fun s => ((q s, v s) : ℝ × ℝ)) :=
-    Differentiable.prodMk hq_diff hv_diff
-  have hp_diff : Differentiable ℝ p := by
-    have h_comp : Differentiable ℝ (fun s => fderiv ℝ Φ (q s, v s) ((0 : ℝ), (1 : ℝ))) :=
-      hfderiv_diff.comp hqv_diff
-    rwa [show (fun s => fderiv ℝ Φ (q s, v s) ((0 : ℝ), (1 : ℝ))) = p from
-      funext (fun s => (hp_eq s).symm)] at h_comp
+  have hp_c1 : ContDiff ℝ 1 p := contDiff_momentum L q _hq _hL
+  have hp_diff : Differentiable ℝ p := hp_c1.differentiable one_ne_zero
   have hp_cont : Continuous p := hp_diff.continuous
-  have hp'_cont : Continuous p' := by
-    have hg_c1 : ContDiff ℝ 1 (fun x : ℝ × ℝ => fderiv ℝ Φ x ((0 : ℝ), (1 : ℝ))) :=
-      (contDiff_succ_iff_fderiv_apply.mp _hL).2.2 ((0 : ℝ), (1 : ℝ))
-    have hv_cont : Continuous v :=
-      ((contDiff_succ_iff_deriv (𝕜 := ℝ) (n := 1)).mp _hq).2.2.continuous
-    have hq_c1 : ContDiff ℝ 1 q :=
-      (contDiff_one_iff_deriv (𝕜 := ℝ)).mpr ⟨hq_diff, hv_cont⟩
-    have hv_c1 : ContDiff ℝ 1 v :=
-      ((contDiff_succ_iff_deriv (𝕜 := ℝ) (n := 1)).mp _hq).2.2
-    have hh_c1 : ContDiff ℝ 1 (fun s => ((q s, v s) : ℝ × ℝ)) :=
-      hq_c1.prodMk hv_c1
-    have hp_c1_comp : ContDiff ℝ 1 (fun s => fderiv ℝ Φ (q s, v s) ((0 : ℝ), (1 : ℝ))) :=
-      hg_c1.comp hh_c1
-    have hp_c1 : ContDiff ℝ 1 p := by
-      rwa [show (fun s => fderiv ℝ Φ (q s, v s) ((0 : ℝ), (1 : ℝ))) = p from
-        funext (fun s => (hp_eq s).symm)] at hp_c1_comp
-    exact hp_c1.continuous_deriv le_rfl
+  have hp'_cont : Continuous p' := hp_c1.continuous_deriv le_rfl
   have hibp : ∫ t in a..b, (p' t * η t + p t * deriv η t) =
       p b * η b - p a * η a := by
     exact intervalIntegral.integral_deriv_mul_eq_sub_of_hasDerivAt
@@ -374,32 +385,8 @@ theorem first_variation_by_parts
   have hibp_zero : ∫ t in a..b, (p' t * η t + p t * deriv η t) = 0 := by
     rw [hibp, hηa, hηb, mul_zero, mul_zero, sub_self]
   have hf_int : IntervalIntegrable (fun t => deriv (fun x => L.toFun x (v t)) (q t) * η t)
-      MeasureTheory.volume a b := by
-    have hg1_c1 : ContDiff ℝ 1 (fun x : ℝ × ℝ => fderiv ℝ Φ x ((1 : ℝ), (0 : ℝ))) :=
-      (contDiff_succ_iff_fderiv_apply.mp _hL).2.2 ((1 : ℝ), (0 : ℝ))
-    have hv_cont : Continuous v :=
-      ((contDiff_succ_iff_deriv (𝕜 := ℝ) (n := 1)).mp _hq).2.2.continuous
-    have hq_c1 : ContDiff ℝ 1 q :=
-      (contDiff_one_iff_deriv (𝕜 := ℝ)).mpr ⟨hq_diff, hv_cont⟩
-    have hv_c1 : ContDiff ℝ 1 v :=
-      ((contDiff_succ_iff_deriv (𝕜 := ℝ) (n := 1)).mp _hq).2.2
-    have hh_c1 : ContDiff ℝ 1 (fun s => ((q s, v s) : ℝ × ℝ)) :=
-      hq_c1.prodMk hv_c1
-    have hfderiv_cont : Continuous (fun t => fderiv ℝ Φ (q t, v t) ((1 : ℝ), (0 : ℝ))) :=
-      (hg1_c1.comp hh_c1).continuous
-    have hf_eq : ∀ t, deriv (fun x => L.toFun x (v t)) (q t) =
-        fderiv ℝ Φ (q t, v t) ((1 : ℝ), (0 : ℝ)) := by
-      intro t
-      rw [← fderiv_apply_one_eq_deriv (𝕜 := ℝ)]
-      have hleft : HasFDerivAt (fun x' => Φ (x', v t))
-          ((fderiv ℝ Φ (q t, v t)).comp (ContinuousLinearMap.inl ℝ ℝ ℝ)) (q t) :=
-        HasFDerivAt.comp (q t) hΦ_diff.differentiableAt.hasFDerivAt
-          (hasFDerivAt_prodMk_left (𝕜 := ℝ) (q t) (v t))
-      rw [show (fun x' => Φ (x', v t)) = (fun x => L.toFun x (v t)) from rfl] at hleft
-      rw [hleft.fderiv]; simp [ContinuousLinearMap.comp_apply, ContinuousLinearMap.inl_apply]
-    have hf_cont : Continuous (fun t => deriv (fun x => L.toFun x (v t)) (q t)) :=
-      hfderiv_cont.congr (fun t => (hf_eq t).symm)
-    exact (hf_cont.mul hη_cont).intervalIntegrable a b
+      MeasureTheory.volume a b :=
+    ((continuous_generalizedForce L q _hq _hL).mul hη_cont).intervalIntegrable a b
   have hp_η'_int : IntervalIntegrable (fun t => p t * deriv η t)
       MeasureTheory.volume a b :=
     (hp_cont.mul hη'_cont).intervalIntegrable a b
@@ -454,80 +441,9 @@ theorem action_stationary_iff_eulerLagrange
         rw [← hfv.deriv]; exact hstat_η
       rw [← first_variation_by_parts L a b hab q η hq hη2 hηa hηb hL]
       exact hfv_zero
-    have hf_cont : ContinuousOn f (Set.Icc a b) := by
-      set Φ := Function.uncurry L.toFun
-      have hΦ_diff : Differentiable ℝ Φ :=
-        hL.differentiable (NeZero.ne 2)
-      set v : ℝ → ℝ := deriv q
-      have hq_diff : Differentiable ℝ q :=
-        hq.differentiable (NeZero.ne 2)
-      have hv_diff : Differentiable ℝ v :=
-        ((contDiff_succ_iff_deriv (𝕜 := ℝ) (n := 1)).mp hq).2.2.differentiable
-          one_ne_zero
-      have hv_cont : Continuous v :=
-        ((contDiff_succ_iff_deriv (𝕜 := ℝ) (n := 1)).mp hq).2.2.continuous
-      have hg1_c1 :
-          ContDiff ℝ 1
-            (fun x : ℝ × ℝ => fderiv ℝ Φ x ((1 : ℝ), (0 : ℝ))) :=
-        (contDiff_succ_iff_fderiv_apply.mp hL).2.2 ((1 : ℝ), (0 : ℝ))
-      have hq_c1 : ContDiff ℝ 1 q :=
-        (contDiff_one_iff_deriv (𝕜 := ℝ)).mpr ⟨hq_diff, hv_cont⟩
-      have hv_c1 : ContDiff ℝ 1 v :=
-        ((contDiff_succ_iff_deriv (𝕜 := ℝ) (n := 1)).mp hq).2.2
-      have hh_c1 : ContDiff ℝ 1 (fun s => ((q s, v s) : ℝ × ℝ)) :=
-        hq_c1.prodMk hv_c1
-      have hterm1_eq : ∀ s, deriv (fun x => L.toFun x (v s)) (q s) =
-          fderiv ℝ Φ (q s, v s) ((1 : ℝ), (0 : ℝ)) := by
-        intro s
-        rw [← fderiv_apply_one_eq_deriv (𝕜 := ℝ)]
-        have hleft : HasFDerivAt (fun x' => Φ (x', v s))
-            ((fderiv ℝ Φ (q s, v s)).comp
-              (ContinuousLinearMap.inl ℝ ℝ ℝ)) (q s) :=
-          HasFDerivAt.comp (q s) hΦ_diff.differentiableAt.hasFDerivAt
-            (hasFDerivAt_prodMk_left (𝕜 := ℝ) (q s) (v s))
-        rw [show (fun x' => Φ (x', v s)) =
-          (fun x => L.toFun x (v s)) from rfl] at hleft
-        rw [hleft.fderiv]
-        simp [ContinuousLinearMap.comp_apply,
-          ContinuousLinearMap.inl_apply]
-      have hterm1_cont :
-          Continuous (fun s =>
-            deriv (fun x => L.toFun x (v s)) (q s)) :=
-        ((hg1_c1.comp hh_c1).continuous).congr
-          (fun s => (hterm1_eq s).symm)
-      have hg2_c1 :
-          ContDiff ℝ 1
-            (fun x : ℝ × ℝ => fderiv ℝ Φ x ((0 : ℝ), (1 : ℝ))) :=
-        (contDiff_succ_iff_fderiv_apply.mp hL).2.2 ((0 : ℝ), (1 : ℝ))
-      have hp_eq : ∀ u,
-          deriv (L.toFun (q u)) (v u) =
-          fderiv ℝ Φ (q u, v u) ((0 : ℝ), (1 : ℝ)) := by
-        intro u
-        rw [← fderiv_apply_one_eq_deriv (𝕜 := ℝ)]
-        have hright : HasFDerivAt (fun y' => Φ (q u, y'))
-            ((fderiv ℝ Φ (q u, v u)).comp
-              (ContinuousLinearMap.inr ℝ ℝ ℝ)) (v u) :=
-          HasFDerivAt.comp (v u) hΦ_diff.differentiableAt.hasFDerivAt
-            (hasFDerivAt_prodMk_right (𝕜 := ℝ) (q u) (v u))
-        rw [show (fun y' => Φ (q u, y')) = L.toFun (q u) from rfl]
-          at hright
-        rw [hright.fderiv]
-        simp [ContinuousLinearMap.comp_apply,
-          ContinuousLinearMap.inr_apply]
-      have hp_c1_comp : ContDiff ℝ 1
-          (fun u => fderiv ℝ Φ (q u, v u) ((0 : ℝ), (1 : ℝ))) :=
-        hg2_c1.comp hh_c1
-      have hp_c1 : ContDiff ℝ 1
-          (fun u => deriv (L.toFun (q u)) (v u)) := by
-        rwa [show (fun u =>
-          fderiv ℝ Φ (q u, v u) ((0 : ℝ), (1 : ℝ))) =
-          (fun u => deriv (L.toFun (q u)) (v u)) from
-          funext (fun u => (hp_eq u).symm)] at hp_c1_comp
-      have hterm2_cont : Continuous
-          (fun s => deriv
-            (fun u => deriv (L.toFun (q u)) (v u)) s) :=
-        hp_c1.continuous_deriv le_rfl
-      exact (hterm1_cont.sub hterm2_cont).continuousOn
+    have hf_cont : ContinuousOn f (Set.Icc a b) :=
+      ((continuous_generalizedForce L q hq hL).sub
+        ((contDiff_momentum L q hq hL).continuous_deriv le_rfl)).continuousOn
     have hf_zero := fundamental_lemma_calculus_of_variations hab hf_cont hint
     have := hf_zero t ht_mem
     linarith

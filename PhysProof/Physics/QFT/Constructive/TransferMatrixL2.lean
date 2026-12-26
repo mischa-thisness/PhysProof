@@ -10,7 +10,6 @@ import Mathlib.Topology.ContinuousMap.Compact
 import Mathlib.Analysis.InnerProductSpace.StarOrder
 import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Isometric
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Transfer Matrix L2 — `Constructive.transferMatrix` (`TransferMatrix.lean`) acts on the raw function type `SpatialLatticeHilbert d L G =`. -/
@@ -1069,12 +1068,5 @@ assert_pure_kernel not_forall_symmetric_kernelOp_isPositive
 assert_pure_kernel not_forall_kernelOp_isPositive_of_sandwich_without_h₀
 assert_pure_kernel singleLinkPotential
 assert_pure_kernel continuous_singleLinkPotential
-
-assert_no_sorry transferL2
-assert_no_sorry transferL2_coeFn_ae_eq_transferMatrix
-assert_no_sorry transferL2_isPositive_of_osKernelDecomposition
-assert_no_sorry sqrtTransferL2_mul_self
-assert_no_sorry wilsonTemporalGauge_transferL2_isPositive
-assert_no_sorry kernelOp_boolAntiKernel_not_isPositive
 
 end PhysProof.Constructive.TransferMatrixL2

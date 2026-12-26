@@ -3,11 +3,9 @@ import Mathlib.LinearAlgebra.TensorPower.Symmetric
 import Mathlib.LinearAlgebra.ExteriorPower.Basic
 import Mathlib.MeasureTheory.Measure.MeasureSpace
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Axioms.AxiomLists
 import PhysProof.Mathlib.IteratedTensor
 import PhysProof.Mathlib.SymMapDescent
-import PhysProof.Util.AssertNotAxiom
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Util.ProjectScope
 
@@ -149,7 +147,6 @@ theorem margolus_levitin_bare_positivity_yields_false
   rw [piHbarHalfJouleSeconds] at hb
   norm_num at hb
 
-assert_no_sorry margolus_levitin_bare_positivity_yields_false
 assert_pure_kernel margolus_levitin_bare_positivity_yields_false
 
 theorem activeMathlibDebtCount_eq : activeMathlibDebtCount = 8 := rfl

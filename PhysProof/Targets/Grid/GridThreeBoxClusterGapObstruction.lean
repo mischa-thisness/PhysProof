@@ -1,3 +1,4 @@
+import PhysProof.Physics.Quantum.GridVariational
 import PhysProof.Targets.Grid.GridThreeBoxClusterGround
 
 /-! Grid Three Box Cluster Gap Obstruction — Proves the three-box cluster state has an orthogonal equal-energy partner for all 2-local Hamiltonians. -/
@@ -19,13 +20,21 @@ private theorem basis_inner (i j : Fin 4) :
     simp [b, productGround]
   · simp [b, productGround, EuclideanSpace.inner_single_left, configuration_injective.eq_iff, hij]
 
-private theorem cluster_superposition :
-    threeBoxClusterState = (1 / 2 : ℂ) • (b 0 + b 1 + b 2 - b 3) := by
+theorem threeBoxClusterState_eq_superposition :
+    threeBoxClusterState = (1 / 2 : ℂ) •
+      (productGround (threeBoxClusterConfiguration 0) +
+        productGround (threeBoxClusterConfiguration 1) +
+        productGround (threeBoxClusterConfiguration 2) -
+        productGround (threeBoxClusterConfiguration 3)) := by
   ext x
-  change (∑ i : Fin 4, (if x = c i then (1 : ℂ) else 0) *
+  change (∑ i : Fin 4, (if x = threeBoxClusterConfiguration i then (1 : ℂ) else 0) *
     (if i = 3 then -(1 / 2) else 1 / 2)) = _
-  simp [Fin.sum_univ_four, b, productGround, PiLp.single_apply]
+  simp [Fin.sum_univ_four, productGround, PiLp.single_apply]
   split_ifs <;> ring
+
+private theorem cluster_superposition :
+    threeBoxClusterState = (1 / 2 : ℂ) • (b 0 + b 1 + b 2 - b 3) :=
+  threeBoxClusterState_eq_superposition
 
 def threeBoxClusterPartner : State 3 2 :=
   (1 / 2 : ℂ) • (b 0 + b 1 - b 2 + b 3)
@@ -144,49 +153,6 @@ theorem threeBoxCluster_local_gap_nonpos {J E₀ Δ : ℝ}
   rw [threeBoxClusterPartner_norm_orthogonal.1, threeBoxClusterPartner_norm_orthogonal.2,
     ← threeBoxCluster_local_energy_eq hlocal, henergy] at h
   simpa using h
-
-private theorem minimizing_vector_eigen {L q : ℕ} (H : Operator L q) (E : ℝ)
-    (hH : H.IsHermitian)
-    (hlower : ∀ ψ : State L q, E * ‖ψ‖ ^ 2 ≤ (inner ℂ ψ (asMap H ψ)).re)
-    (ψ : State L q) (heq : (inner ℂ ψ (asMap H ψ)).re = E * ‖ψ‖ ^ 2) :
-    asMap H ψ = (E : ℂ) • ψ := by
-  classical
-  let K : Operator L q := H - (E : ℂ) • 1
-  have hk : K.IsHermitian := hH.sub (Matrix.isHermitian_one.smul (by simp [IsSelfAdjoint]))
-  have hsym : (asMap K).toLinearMap.IsSymmetric := by
-    simpa only [asMap, Matrix.coe_toEuclideanCLM_eq_toEuclideanLin] using
-      (Matrix.isSymmetric_toEuclideanLin_iff.mpr hk)
-  have happ (v : State L q) : asMap K v = asMap H v - (E : ℂ) • v := by
-    apply WithLp.ofLp_injective
-    change K *ᵥ v.ofLp = H *ᵥ v.ofLp - (E : ℂ) • v.ofLp
-    simp [K, Matrix.sub_mulVec, Matrix.smul_mulVec]
-  have henergy (v : State L q) :
-      (inner ℂ v (asMap K v)).re = (inner ℂ v (asMap H v)).re - E * ‖v‖ ^ 2 := by
-    rw [happ, inner_sub_right, inner_smul_right, inner_self_eq_norm_sq_to_K]
-    change (inner ℂ v (asMap H v)).re - ((E : ℂ) * (‖v‖ : ℂ) ^ 2).re = _
-    norm_cast
-  have hmatrix (x : Configuration L q → ℂ) :
-      star x ⬝ᵥ (K *ᵥ x) = inner ℂ (WithLp.toLp 2 x) (asMap K (WithLp.toLp 2 x)) := by
-    rw [EuclideanSpace.inner_eq_star_dotProduct, asMap, Matrix.ofLp_toEuclideanCLM]
-    exact dotProduct_comm _ _
-  have hpos : K.PosSemidef := by
-    apply Matrix.PosSemidef.of_dotProduct_mulVec_nonneg hk
-    intro x
-    rw [hmatrix, Complex.nonneg_iff]
-    refine ⟨?_, (hsym.im_inner_self_apply _).symm⟩
-    rw [henergy]
-    exact sub_nonneg.mpr (hlower _)
-  have hz : inner ℂ ψ (asMap K ψ) = 0 := by
-    apply Complex.ext
-    · simp [henergy, heq]
-    · exact hsym.im_inner_self_apply ψ
-  have hz' : K *ᵥ ψ.ofLp = 0 := hpos.dotProduct_mulVec_zero_iff.mp (by
-    rw [hmatrix]
-    simpa using hz)
-  have hzmap : asMap K ψ = 0 := by
-    apply WithLp.ofLp_injective
-    simpa only [asMap, Matrix.ofLp_toEuclideanCLM, WithLp.ofLp_zero] using hz'
-  exact sub_eq_zero.mp ((happ ψ).symm.trans hzmap)
 
 theorem threeBoxCluster_not_uniqueGround {J E₀ : ℝ}
     {hv : Vertex 3 → Operator 3 2} {he : Edge 3 → Operator 3 2}

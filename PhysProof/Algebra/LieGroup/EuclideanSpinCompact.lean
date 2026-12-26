@@ -192,10 +192,6 @@ theorem odd_axis_not_boundedWordRanges :
     (by decide)
   simpa only [SetLike.mem_coe, vectorWord_cons, vectorWord_nil, mul_one] using h
 
-example : CompactSpace (Spin 0) := inferInstance
-example : CompactSpace (Spin 1) := inferInstance
-example : CompactSpace (Spin 10) := inferInstance
-
 assert_pure_kernel exists_normalized_reflection_word
 assert_pure_kernel vectorWord_axis_opposite
 assert_pure_kernel spin_bounded_even_unit_word

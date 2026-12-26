@@ -478,10 +478,6 @@ example (z : unitary (Quaternion ℝ)) :
       zero_le_one (fun _ _ => ⟨false, by change (0 : ℝ) ^ 1 < 3 / 4; norm_num⟩) z = z :=
   FourDimAtlasExample.atlas.transport_const _ zero_le_one _ z
 
-example : (1 : unitary (Quaternion ℝ)) ∈
-    QuaternionRectangleAtlas.atlas.holonomySubgroup () ((0 : ℝ), (0 : ℝ)) (mem_univ _) :=
-  Subgroup.one_mem _
-
 assert_pure_kernel BaseIntervalPath.const
 assert_pure_kernel OpenBaseConnection.horizontal_const
 assert_pure_kernel OpenBaseConnection.Horizontal.mul_const

@@ -5,7 +5,6 @@ import Mathlib.Analysis.Calculus.FDeriv.Prod
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Modularity Signature (the smoking gun is a chain rule) — The gradient signatures of graph modularity — AI Feynman 2.0, Table 1 — as theorems of real calculus. -/
@@ -164,16 +163,6 @@ example (p v : ℝ × ℝ) :
 end PhysProof.Interpretability
 
 namespace PhysProof.Interpretability
-assert_no_sorry separable_necessary
-assert_no_sorry separable_slice
-assert_no_sorry separable_sufficient
-assert_no_sorry separable_iff
-assert_no_sorry difference_symmetry_necessary
-assert_no_sorry compositional_gradient_parallel
-assert_no_sorry compositional_fderiv_eq_smul
-assert_no_sorry generalized_symmetry_gradient_parallel
-assert_no_sorry multiplicative_separable_necessary
-assert_no_sorry multiplicative_separable_sufficient
 assert_pure_kernel separable_necessary
 assert_pure_kernel separable_slice
 assert_pure_kernel separable_sufficient

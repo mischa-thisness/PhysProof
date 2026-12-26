@@ -163,9 +163,6 @@ example : cmiExpr bellGridState Finset.univ Finset.univ {(0, 1)} = -Real.log 2 :
   simp [cmiExpr, Finset.union_eq_left.mpr (Finset.subset_univ _),
     vonNeumannEntropy_univ _ bellGridState_norm, bellGridState_entropy]
 
-example (Ω : State L q) (A B C : Finset (Vertex L)) :
-    |cmiExpr Ω A B C - cmiExpr Ω A B C| = 0 := by simp
-
 example (c : Configuration L q) (A B C C' : Finset (Vertex L)) :
     |cmiExpr (productGround c) A B C - cmiExpr (productGround c) A B C'| = 0 := by
   simp [cmiExpr]

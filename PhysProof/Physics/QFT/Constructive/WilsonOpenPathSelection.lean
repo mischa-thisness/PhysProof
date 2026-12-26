@@ -157,11 +157,6 @@ example : loopExpectation (N := 2) (torusPlaquettes 4 4) (1 / 320)
 example : loopExpectation (N := 2) (torusPlaquettes 4 4) (-1) controlPath = 0 :=
   loopExpectation_openPath_eq_zero _ _ controlPath_isWalk control_endpoints_ne
 
-assert_no_sorry loopHolonomy_siteGauge
-assert_no_sorry loopExpectation_openPath_eq_zero
-assert_no_sorry openPath_variance_pos
-assert_no_sorry affine_openPath_mean_one
-assert_no_sorry control_openPath
 assert_pure_kernel edgeFactor_siteGauge
 assert_pure_kernel loopHolonomy_siteGauge
 assert_pure_kernel loopObservable_siteCenterGauge

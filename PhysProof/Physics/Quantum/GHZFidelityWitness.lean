@@ -208,8 +208,6 @@ example :
   funext i
   fin_cases i <;> norm_num
 
-example : (∑ _i : Fin 2, (1 : ℝ) / 2) = 1 ∧ (0 : ℝ) ≤ 1 / 2 := by norm_num
-
 example :
     let a := EuclideanSpace.basisFun (Fin 2) ℂ
     pureFidelity (balancedTarget a a) (balancedTarget a a) = 1 ∧

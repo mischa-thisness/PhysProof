@@ -692,15 +692,6 @@ example : 0 ≤ ∫ U, linkTraceEven (d := 4) (m := 3) 0 U *
     ∂wilsonGibbs (torusPlaquettes 4 6) 2 :=
   linkTraceEven_reflected_nonneg (d := 4) (m := 3) 0 2
 
-assert_no_sorry reflectSite_fixed_even_iff
-assert_no_sorry splitEdgeEquiv_even
-assert_no_sorry wilsonAction_split_even
-assert_no_sorry measurePreserving_splitConfig_even
-assert_no_sorry scalar_reflection_positive_even
-assert_no_sorry linkTraceEven_reflected_nonneg
-assert_no_sorry reflectEdge_antipodalNormalEdgeOdd
-assert_no_sorry no_disjoint_normal_link_partition_odd
-
 assert_pure_kernel val_neg_even
 assert_pure_kernel val_neg_sub_one_even
 assert_pure_kernel val_add_one_of_lt_half

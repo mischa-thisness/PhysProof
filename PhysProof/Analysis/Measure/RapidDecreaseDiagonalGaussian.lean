@@ -1,5 +1,4 @@
 import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Analysis.Measure.Cylindrical
 import PhysProof.Analysis.Measure.GaussianCylindrical
 import PhysProof.Analysis.Measure.RapidDecreaseNuclear
@@ -407,9 +406,6 @@ example : ¬ ∃ μ : CylindricalMeasure RapidDecrease,
   intro h
   have := h 0
   norm_num at this
-
-assert_no_sorry diagonalGaussian_exists
-assert_no_sorry diagonalGaussian_unique
 
 assert_pure_kernel nonneg_of_bound
 assert_pure_kernel Tempered.exists_nonneg

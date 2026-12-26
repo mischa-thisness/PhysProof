@@ -4,7 +4,6 @@ import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Positivity
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Regional Poisson count law — For nonnegative density and finite nonnegative region volume, construct the probability law on natural-number counts with intensity `density * volume`. -/
@@ -169,7 +168,6 @@ example : (∫ n : ℕ, (n : ℝ) ∂regionCountLaw 1 2) = 2 := by
 example : 0 < (regionCountLaw 1 1).real {2} :=
   probability_count_pos (by positivity) (by positivity) 2
 
-assert_no_sorry expected_count
 assert_pure_kernel hasSum_firstMoment
 assert_pure_kernel integrable_count
 assert_pure_kernel integral_count

@@ -1393,11 +1393,6 @@ example (T : UnboundedOperator H) (hsa : T.IsSelfAdjoint) (x : T.domain) :
     |Complex.I.im| * ‖(↑x : H)‖ ≤ ‖T.toFun x - Complex.I • (↑x : H)‖ :=
   BoundedTransformLift.abs_im_mul_norm_le_norm_sub_smul T hsa Complex.I x
 
-example (μ : MeasureTheory.Measure ℝ) [MeasureTheory.IsFiniteMeasure μ] :
-    μ = μ :=
-  BoundedTransformLift.measure_ext_of_integral_resolvent_eq μ μ
-    (fun _ _ => rfl)
-
 example [Nontrivial H] :
     BorelPVM.dirac (H := H) 1
       = BoundedTransformLift.spectralBorelPVMUnbounded
@@ -1426,8 +1421,6 @@ namespace PhysProof
 assert_no_sorry BoundedTransformLift.spectral_existsBW
 assert_no_sorry BoundedTransformLift.spectral_uniqueBW
 
-assert_no_sorry BoundedTransformLift.scalarPVMMeasureB_agree_of_representsBW
-assert_no_sorry BoundedTransformLift.scalarPVMMeasureB_Ico_agree_of_representsBW
 assert_pure_kernel BoundedTransformLift.scalarPVMMeasureB_agree_of_representsBW
 assert_pure_kernel BoundedTransformLift.scalarPVMMeasureB_Ico_agree_of_representsBW
 end PhysProof

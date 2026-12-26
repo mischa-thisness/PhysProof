@@ -128,10 +128,6 @@ example : ¬ 0 < wilsonW (N := 2) (torusPlaquettes 4 4) 0 0 0 1 1 1 := by
   rw [unit_square_haar_control]
   exact lt_irrefl _
 
-assert_no_sorry wilsonW_self
-assert_no_sorry wilsonW_I_zero
-assert_no_sorry wilsonW_zero_J
-assert_no_sorry wilsonW_one_one_pos
 assert_pure_kernel loopHolonomy_reverseWalk
 assert_pure_kernel forwardLeg_zero
 assert_pure_kernel forwardLeg_add

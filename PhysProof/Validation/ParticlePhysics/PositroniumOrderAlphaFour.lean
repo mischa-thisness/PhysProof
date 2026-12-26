@@ -3,7 +3,6 @@ import PhysProof.Validation.FundamentalConstantsTest
 import PhysProof.Validation.EmpiricalDischarge
 import PhysProof.Validation.Falsifiability
 import PhysProof.Validation.TestablePrediction
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Positronium Order Alpha Four — HydrogenLikeLadderTest meets the Fee 1993 positronium 1³S₁–2³S₁ interval with the naive Bohr value (3/8)R∞c and finds it 83.5 GHz (−6.77×10⁻⁵) too high. -/
@@ -297,25 +296,6 @@ example : positroniumBreitKinetic 2 = -13 / 1024 ∧ positroniumBreitDarwin 2 = 
   simp only [positroniumBreitKinetic, positroniumBreitDarwin, positroniumBreitOrbitOrbit,
     positroniumAnnihilationAver, positroniumSAlpha4Aver]
   refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> norm_num
-
-assert_no_sorry positroniumSAlpha4_closed_form
-assert_no_sorry positroniumSAlpha4_breit_decomposition
-assert_no_sorry positronium_annihilation_triplet_only
-assert_no_sorry positroniumAlpha4_coefficient_1s_2s
-assert_no_sorry positroniumMAlpha_scales
-assert_no_sorry positroniumPrediction_1s_2s_alpha4_matches_derived
-assert_no_sorry positroniumPrediction_1s_2s_alpha4_eq
-assert_no_sorry positronium_alpha4_residual_bracket
-assert_no_sorry positronium_alpha4_tolerance_below_next_order
-assert_no_sorry positronium_alpha4_band_lock
-assert_no_sorry positroniumOrderAlpha4Test_consistent
-assert_no_sorry positronium_alpha4_consistent_at_hydrogen_tolerance
-assert_no_sorry positronium_alpha4_rescues_hydrogen_tolerance
-assert_no_sorry positronium_alpha4_not_consistent_at_1e6
-assert_no_sorry positronium_alpha4_at_1e6_refuted
-assert_no_sorry positronium_alpha4_without_annihilation_refuted
-assert_no_sorry positronium_alpha4_gap_vs_cited_higher_orders
-assert_no_sorry positronium_ground_hfs_alpha4_matches_derived
 
 assert_pure_kernel positroniumSAlpha4_closed_form
 assert_pure_kernel positroniumSAlpha4_breit_decomposition

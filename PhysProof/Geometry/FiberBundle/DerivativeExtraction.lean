@@ -1,6 +1,5 @@
 import PhysProof.Geometry.FiberBundle.PlanarConnectionC1
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! The derivative extraction from the first-order term — road-002 U4 — firstOrderTerm(S,T) = S·T·(∂₂A₁ − ∂₁A₂)(0,0) + o(S·T), in the honest ε-δ box form. -/
@@ -193,14 +192,6 @@ theorem sinShear_quat_extraction_ne_zero :
 
 end UnitaryBundleLift
 end PhysProof
-
-namespace PhysProof.UnitaryBundleLift
-assert_no_sorry PlanarConnectionC1.slice_A₁
-assert_no_sorry PlanarConnectionC1.slice_A₂
-assert_no_sorry PlanarConnectionC1.firstOrderTerm_extraction
-assert_no_sorry constPlanarC1_extraction_exact
-assert_no_sorry sinShear_quat_extraction_ne_zero
-end PhysProof.UnitaryBundleLift
 
 namespace PhysProof.UnitaryBundleLift
 assert_pure_kernel PlanarConnectionC1.slice_A₁

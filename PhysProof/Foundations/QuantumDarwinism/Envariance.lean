@@ -49,7 +49,6 @@ theorem schmidtDecomposition_nonempty (s : H_S) (e : H_E)
     (hs : ‖s‖ = 1) (he : ‖e‖ = 1) : Nonempty (SchmidtDecomposition 1 H_S H_E) :=
   ⟨trivialSchmidtDecomposition s e hs he⟩
 
-assert_no_sorry schmidtDecomposition_nonempty
 assert_pure_kernel schmidtDecomposition_nonempty
 
 noncomputable def uniformSchmidtDecomposition {d : ℕ} (hd : 0 < d)
@@ -67,7 +66,6 @@ noncomputable def uniformSchmidtDecomposition {d : ℕ} (hd : 0 < d)
       div_pow, one_pow, Real.sq_sqrt (Nat.cast_nonneg d)]
     exact mul_one_div_cancel hd'
 
-assert_no_sorry uniformSchmidtDecomposition
 assert_pure_kernel uniformSchmidtDecomposition
 
 noncomputable def tensorToLinearMap

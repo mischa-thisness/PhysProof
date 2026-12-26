@@ -365,11 +365,6 @@ example (β : ℝ) :
       wilsonW (N := 2) (torusPlaquettes 4 4) β 0 1 0 5 2 :=
   integral_staple_pair_torus β _ _ _ (by decide) rfl 5 1 1
 
-assert_no_sorry staple_pair_holonomy
-assert_no_sorry integral_staple_pair_torus
-assert_no_sorry stapleHolonomy_eq_of_eqOn
-assert_no_sorry height_three_not_local
-
 assert_pure_kernel backBy
 assert_pure_kernel backBy_zero
 assert_pure_kernel shiftBy_backBy

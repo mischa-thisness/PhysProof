@@ -4,7 +4,6 @@ import PhysProof.Foundations.InformationTheory.SourceCoding
 import PhysProof.Foundations.InformationTheory.LossUniqueness
 import PhysProof.Foundations.AlgorithmicInfo.KolmogorovComplexity
 import PhysProof.Foundations.AlgorithmicInfo.AlgorithmicProbability
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Compression Is Intelligence (series thesis audit) — 3Blue1Brown's Compression is Intelligence series compiled into a machine-checkable register-sort: Part 1, Reinventing Entropy. -/
@@ -279,9 +278,6 @@ theorem series_claims_audit :
       (fun c => classifyCrossEntropyClaim c == .permanentGap)).length = 1 := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> decide
 
-example : ∀ c : EntropyClaim, ∃ v : ClaimDisposition, classifyEntropyClaim c = v :=
-  fun c => ⟨classifyEntropyClaim c, rfl⟩
-
 example :
     (allEntropyClaims.filter (fun c => classifyEntropyClaim c != .provenInHouse)).length = 4 := by
   decide
@@ -291,20 +287,11 @@ example : allEntropyClaims.length = 8 := rfl
 example : allCrossEntropyClaims.length = 9 := rfl
 example : allEntropyClaims.length + allCrossEntropyClaims.length = 17 := rfl
 
-example : ∀ c : CrossEntropyClaim,
-    ∃ v : ClaimDisposition, classifyCrossEntropyClaim c = v :=
-  fun c => ⟨classifyCrossEntropyClaim c, rfl⟩
-
 example : compressionPermanentGaps.length = 3 := rfl
 
 end PhysProof.Metatheory.Compression
 
 namespace PhysProof.Metatheory.Compression
-assert_no_sorry classifyEntropyClaim
-assert_no_sorry compression_claims_audit
-assert_no_sorry classifyCrossEntropyClaim
-assert_no_sorry part2_claims_audit
-assert_no_sorry series_claims_audit
 assert_pure_kernel classifyEntropyClaim
 assert_pure_kernel compression_claims_audit
 assert_pure_kernel classifyCrossEntropyClaim

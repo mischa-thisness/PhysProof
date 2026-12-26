@@ -132,17 +132,11 @@ example : bfInterp gapCode (encodeUnary [0, 5, 7]) = [1] := by
 end PhysProof.Awareness
 
 namespace PhysProof.Awareness
-assert_no_sorry decodeProgram_gapCode
 assert_no_sorry bfInterp_gapCode_closure
-assert_no_sorry stub_not_nonDegenerate
-assert_no_sorry stub_fails_A1Rich
-assert_no_sorry gapOutput_nonconstant
-assert_no_sorry bfInterp_empty_probe
 assert_no_sorry bfInterp_gapCode_probe
 assert_no_sorry bfInterp_two_distinct_codes
 assert_no_sorry bfAlphabetizer_closure
 assert_no_sorry bf_unrestrictedSRT_false
-assert_no_sorry not_nonDegenerate_of_constant_f
 assert_pure_kernel stub_not_nonDegenerate
 assert_pure_kernel stub_fails_A1Rich
 assert_pure_kernel not_nonDegenerate_of_constant_f

@@ -195,11 +195,6 @@ example : ∀ᵐ U ∂wilsonGibbs properAction (1 / 320),
     0 < (wilsonGibbs properAction (1 / 320))[originObservable | outsideSigma properBlock] U :=
   proper_condExp_pos (by norm_num)
 
-assert_no_sorry measurable_heatBath_outside
-assert_no_sorry setIntegral_heatBath_outside
-assert_no_sorry heatBath_ae_eq_condExp
-assert_no_sorry retained_origin_condExp
-assert_no_sorry weighted_not_plainHaar
 assert_pure_kernel outsideSigma_le
 assert_pure_kernel outsideSigma_empty
 assert_pure_kernel outsideSigma_univ

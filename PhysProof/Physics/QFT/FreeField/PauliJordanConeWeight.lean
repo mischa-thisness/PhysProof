@@ -265,9 +265,6 @@ theorem coneLocalizedEnergy_compact_positive (m : ℝ) (hm : 0 < m)
   change coneWeight T ε 0 (0, 0) * localEnergy m hm h (0, 0) ≠ 0
   exact ne_of_gt (mul_pos (coneWeight_initial_center_pos T ε hT hε 0) he)
 
-example : 0 < coneWeight 1 1 (0 : Momentum) (1, 0) :=
-  coneWeight_tip_pos 1 1 (by norm_num) (by norm_num) 0
-
 assert_pure_kernel coneTimeCutoff_eventually_one
 assert_pure_kernel contDiff_coneWeight
 assert_pure_kernel coneWeight_hasCompactSupport

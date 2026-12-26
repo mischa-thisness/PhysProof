@@ -227,11 +227,6 @@ theorem segalUnitaryGroup_commute (f g : h) (hfg : (@inner ℂ h _ f g).im = 0)
         rw [hfg, neg_zero]
     _ = @inner ℂ h _ g f := inner_conj_symm g f
 
-theorem segalUnitaryGroup_zero_commute (g : h) (s t : ℝ) (Ψ : BoseFockSpace h) :
-    ((segalUnitaryGroup (0 : h)).U s).toClm (((segalUnitaryGroup g).U t).toClm Ψ) =
-      ((segalUnitaryGroup g).U t).toClm (((segalUnitaryGroup (0 : h)).U s).toClm Ψ) := by
-  simp only [segalUnitaryGroup_zero_smearing]
-
 theorem segalUnitaryGroup_orthogonal_control :
     ∃ f g : EuclideanSpace ℂ (Fin 2), ‖f‖ = 1 ∧ ‖g‖ = 1 ∧ f ≠ g ∧
       @inner ℂ (EuclideanSpace ℂ (Fin 2)) _ f g = 0 ∧
@@ -274,7 +269,6 @@ assert_pure_kernel segalUnitaryGroup_commute_local
 assert_pure_kernel segalUnitaryGroup_iterate
 assert_pure_kernel segalUnitaryGroup_commute_of_inner_eq
 assert_pure_kernel segalUnitaryGroup_commute
-assert_pure_kernel segalUnitaryGroup_zero_commute
 assert_pure_kernel segalUnitaryGroup_orthogonal_control
 
 end PhysProof.BoseFockSpace

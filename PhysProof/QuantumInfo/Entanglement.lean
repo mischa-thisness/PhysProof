@@ -37,38 +37,6 @@ theorem IsSeparable_prod (ρ : MState a) (σ : MState b) : (ρ.prod σ).IsSepara
     simp only [Finset.mem_univ, ↓reduceIte]
   rw [hsum]
 
-private theorem inner_pure_le_one {d : Type*} [Fintype d] [DecidableEq d]
-    (ψ : Ket d) (τ : MState d) :
-    ⟪(pure ψ).M, τ.M⟫ ≤ 1 := by
-  have hcs : ⟪(pure ψ).M, τ.M⟫ ≤ ‖(pure ψ).M‖ * ‖τ.M‖ := real_inner_le_norm _ _
-  have h1 : ‖(pure ψ).M‖ = 1 := by
-    have hsq : ‖(pure ψ).M‖ ^ 2 = 1 := by
-      rw [← real_inner_self_eq_norm_sq]
-      exact (pure_iff_purity_one (pure ψ)).mp ⟨ψ, rfl⟩
-    nlinarith [norm_nonneg (pure ψ).M]
-  have h2 : ‖τ.M‖ ≤ 1 := by
-    have hsq : ‖τ.M‖ ^ 2 ≤ 1 := by
-      rw [← real_inner_self_eq_norm_sq]
-      exact τ.purity_le_one
-    nlinarith [norm_nonneg τ.M]
-  nlinarith
-
-private theorem eq_pure_of_inner_eq_one {d : Type*} [Fintype d] [DecidableEq d]
-    (ψ : Ket d) (τ : MState d) (h : ⟪(pure ψ).M, τ.M⟫ = 1) :
-    τ = pure ψ := by
-  have h1 : ‖(pure ψ).M‖ ^ 2 = 1 := by
-    rw [← real_inner_self_eq_norm_sq]
-    exact (pure_iff_purity_one (pure ψ)).mp ⟨ψ, rfl⟩
-  have h2 : ‖τ.M‖ ^ 2 ≤ 1 := by
-    rw [← real_inner_self_eq_norm_sq]
-    exact τ.purity_le_one
-  have hdiff : ‖(pure ψ).M - τ.M‖ ^ 2 ≤ 0 := by
-    rw [norm_sub_sq_real, h]
-    linarith
-  have hnorm0 : ‖(pure ψ).M - τ.M‖ = 0 := by nlinarith [norm_nonneg ((pure ψ).M - τ.M)]
-  have heq : (pure ψ).M = τ.M := sub_eq_zero.mp (norm_eq_zero.mp hnorm0)
-  exact MState.ext heq.symm
-
 private theorem purity_prod (ρ : MState a) (σ : MState b) :
     (ρ.prod σ).purity = ρ.purity * σ.purity := by
   change (ρ.m ⊗ₖ σ.m * (ρ.m ⊗ₖ σ.m)).trace.re = (ρ.m * ρ.m).trace.re * (σ.m * σ.m).trace.re
@@ -127,21 +95,6 @@ theorem pure_separable_iff_IsProd (ψ : Ket (a × b)) :
   constructor
   · rintro ⟨S, w, hsep⟩
     have hw1 : ∑ s : S, (w s : ℝ) = 1 := w.normalized
-    have h1 : 1 = ∑ s : S, (w s : ℝ) * ⟪(pure ψ).M, (s.val.1.prod s.val.2).M⟫ := by
-      have hp : ⟪(pure ψ).M, (pure ψ).M⟫ = 1 := (pure_iff_purity_one (pure ψ)).mp ⟨ψ, rfl⟩
-      have hlin : ∀ (t : Finset S) (f : S → HermitianMat (a × b) ℂ),
-          ⟪(pure ψ).M, ∑ s ∈ t, f s⟫ = ∑ s ∈ t, ⟪(pure ψ).M, f s⟫ := by
-        intro t f
-        classical
-        induction t using Finset.induction_on with
-        | empty => simp
-        | insert x s' hx ih =>
-          rw [Finset.sum_insert hx, Finset.sum_insert hx, HermitianMat.inner_add_right, ih]
-      rw [← hp]
-      nth_rw 2 [hsep]
-      rw [hlin]
-      refine Finset.sum_congr rfl fun s _ => ?_
-      rw [HermitianMat.inner_smul_right]
     have hex : ∃ s₀ : S, 0 < (w s₀ : ℝ) := by
       by_contra hall
       push Not at hall
@@ -150,18 +103,11 @@ theorem pure_separable_iff_IsProd (ψ : Ket (a × b)) :
       rw [hw1] at h0
       norm_num at h0
     obtain ⟨s₀, hs₀⟩ := hex
-    have hdiff0 : ∑ s : S, (w s : ℝ) * (1 - ⟪(pure ψ).M, (s.val.1.prod s.val.2).M⟫) = 0 := by
-      have hsplit : ∑ s : S, (w s : ℝ) * (1 - ⟪(pure ψ).M, (s.val.1.prod s.val.2).M⟫) =
-          (∑ s : S, (w s : ℝ)) - ∑ s : S, (w s : ℝ) * ⟪(pure ψ).M, (s.val.1.prod s.val.2).M⟫ := by
-        simp only [mul_sub, mul_one, Finset.sum_sub_distrib]
-      rw [hsplit, hw1, ← h1, sub_self]
-    have hterm_nn : ∀ s : S, 0 ≤ (w s : ℝ) * (1 - ⟪(pure ψ).M, (s.val.1.prod s.val.2).M⟫) := fun s =>
-      mul_nonneg (w s).2.1 (sub_nonneg.mpr (inner_pure_le_one ψ _))
-    have hs0_zero := (Finset.sum_eq_zero_iff_of_nonneg fun s _ => hterm_nn s).mp hdiff0 s₀ (Finset.mem_univ s₀)
-    have hinner1 : ⟪(pure ψ).M, (s₀.val.1.prod s₀.val.2).M⟫ = 1 := by
-      have h0 := (mul_eq_zero.mp hs0_zero).resolve_left hs₀.ne'
-      linarith
-    have hprod_eq : s₀.val.1.prod s₀.val.2 = pure ψ := eq_pure_of_inner_eq_one ψ _ hinner1
+    have hprod_eq : s₀.val.1.prod s₀.val.2 = pure ψ :=
+      eq_of_sum_eq_pure (s := Finset.univ) (p := fun s : S => (w s : ℝ))
+        (ρs := fun s : S => s.val.1.prod s.val.2)
+        ((pure_iff_purity_one (pure ψ)).mp ⟨ψ, rfl⟩) hsep (fun s _ => (w s).2.1) hw1
+        s₀ (Finset.mem_univ s₀) hs₀
     have hpur1 : s₀.val.1.purity * s₀.val.2.purity = 1 := by
       rw [← purity_prod, hprod_eq]
       exact (pure_iff_purity_one (pure ψ)).mp ⟨ψ, rfl⟩

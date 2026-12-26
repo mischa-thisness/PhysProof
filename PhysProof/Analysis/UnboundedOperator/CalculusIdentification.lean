@@ -1,7 +1,6 @@
 import PhysProof.Analysis.UnboundedOperator.PVMIntegration
 import PhysProof.Analysis.UnboundedOperator.OffDiagOperator
 import PhysProof.Util.AssertPureKernel
-import Mathlib.Util.AssertNoSorry
 
 /-! Identification of two spectral calculi — Two bounded measurable operator constructions for the same all-sets PVM agree through their common inner-product characterisation. -/
 
@@ -48,11 +47,6 @@ theorem pvmBorelOp_adjoint (E : ProjectionValuedMeasure H) (f : ℝ → ℂ)
 end ProjectionValuedMeasure
 
 end PhysProof
-
-assert_no_sorry PhysProof.ProjectionValuedMeasure.pvmBorelOp_eq_offDiagOp
-assert_no_sorry PhysProof.ProjectionValuedMeasure.offDiagOp_mul
-assert_no_sorry PhysProof.ProjectionValuedMeasure.offDiagOp_eq_integralBoundedContinuous
-assert_no_sorry PhysProof.ProjectionValuedMeasure.pvmBorelOp_adjoint
 
 assert_pure_kernel PhysProof.ProjectionValuedMeasure.pvmBorelOp_eq_offDiagOp
 assert_pure_kernel PhysProof.ProjectionValuedMeasure.offDiagOp_mul

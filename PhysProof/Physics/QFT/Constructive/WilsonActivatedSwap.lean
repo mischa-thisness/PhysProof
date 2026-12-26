@@ -359,13 +359,6 @@ example : unionWeight {anchorPlaquette} (1 / 32) anchorActive
   rw [h.1]
   exact ne_of_gt h.2
 
-assert_no_sorry measurePreserving_swapBlock
-assert_no_sorry unionWeight_swapBlock
-assert_no_sorry unionJoint_swapBlock_restrict
-assert_no_sorry measurePreserving_swapUnionBlock_closed
-assert_no_sorry unionJoint_swapBlock_zero
-assert_no_sorry unionJoint_swapBlock_empty
-assert_no_sorry anchor_cut_changes_density
 assert_pure_kernel swapBlock_involutive
 assert_pure_kernel measurable_swapBlock
 assert_pure_kernel swapBlock_empty

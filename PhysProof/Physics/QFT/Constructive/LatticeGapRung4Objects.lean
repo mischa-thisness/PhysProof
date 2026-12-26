@@ -1,7 +1,6 @@
 import PhysProof.Physics.QFT.Constructive.RenormalizationGroup
 import PhysProof.Physics.QFT.Constructive.WilsonStrongCouplingDecayRate
 import PhysProof.Util.AssertPureKernel
-import Mathlib.Util.AssertNoSorry
 
 /-! Lattice Gap Rung4 Objects — `latticeGapSurvivesContinuumLimit_unconditional` (`LatticeLimit.lean`) is, as typed, equivalent to `∃ x: ℝ, 0 < x` (`LatticeLimitStatementAudit.targetConclusion_iff_exists_pos`). -/
 
@@ -383,42 +382,6 @@ example : ValidClusterRateAt 0 100 1000 := validClusterRateAt_of_le_one (by norm
 end PhysProof.LatticeGapRung4Objects
 
 namespace PhysProof.LatticeGapRung4Objects
-assert_no_sorry wilsonBetaOneLoop_eq_two_N_div_sq
-assert_no_sorry tendsto_wilsonBetaOneLoop
-assert_no_sorry wilsonBetaOneLoop_exp_neg
-assert_no_sorry wilsonBetaOneLoop_pos
-assert_no_sorry validClusterRateAt_antitone
-assert_no_sorry validClusterRateAt_of_valid
-assert_no_sorry ofReal_le_clusterRateAt
-assert_no_sorry strongCouplingDecayRate_le_clusterRateAt
-assert_no_sorry log_two_le_clusterRateAt
-assert_no_sorry validClusterRateAt_zero_coupling
-assert_no_sorry clusterRateAt_zero
-assert_no_sorry strongWindowSpacing_lt_one
-assert_no_sorry wilsonBetaOneLoop_mem_window
-assert_no_sorry rung4_inequality_on_strong_window
-assert_no_sorry strongWindowSpacing_two_gt
-assert_no_sorry rung4Shape_exp_neg_log
-assert_no_sorry not_rung4Shape_exp_neg_two_log
-assert_no_sorry not_rung4Shape_zero
-assert_no_sorry rung4Shape_constant_strong_coupling
-assert_no_sorry rung4_of_eventually_top
-assert_no_sorry gaugeGroup_subsingleton_of_le_one
-assert_no_sorry not_subsingleton_gaugeGroup_two
-assert_no_sorry validClusterRateAt_of_le_one
-assert_no_sorry clusterRateAt_of_le_one
-assert_no_sorry validClusterRateAt_one
-assert_no_sorry clusterRateAt_one
-assert_no_sorry latticeGapRung4_zero
-assert_no_sorry latticeGapRung4_one
-assert_no_sorry rung4Shape_wilsonBetaOneLoop_eventually_pos
-assert_no_sorry latticeGapRung4_eventually_pos
-assert_no_sorry separatedAt_zero
-assert_no_sorry pinnedPrefactorBound_of_validDecayRate
-assert_no_sorry pinnedPrefactorBound_strong
-assert_no_sorry pinnedPrefactorBound_of_strongCouplingDecayRate_pos
-assert_no_sorry strongCouplingDecayRate_eq_zero_of_not_pinned
-assert_no_sorry rung4Shape_pinned_forces_prefactor_bound
 
 assert_pure_kernel wilsonBetaOneLoop
 assert_pure_kernel wilsonBetaOneLoop_eq_two_N_div_sq

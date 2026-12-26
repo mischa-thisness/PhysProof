@@ -13,15 +13,6 @@ abbrev SchwartzSpace (n : ℕ) : Type :=
 abbrev SchwartzSpaceC (n : ℕ) : Type :=
   SchwartzMap (EuclideanSpace ℝ (Fin n)) ℂ
 
-noncomputable instance (n : ℕ) : TopologicalSpace (SchwartzSpace n) :=
-  inferInstance
-
-noncomputable instance (n : ℕ) : AddCommGroup (SchwartzSpace n) :=
-  inferInstance
-
-noncomputable instance (n : ℕ) : Module ℝ (SchwartzSpace n) :=
-  inferInstance
-
 theorem schwartzSpace_denseRange_toLp (n : ℕ)
     {p : ENNReal} (hp : p ≠ ⊤) [Fact (1 ≤ p)] :
     DenseRange (SchwartzMap.toLpCLM ℝ ℝ p

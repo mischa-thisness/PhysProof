@@ -10,7 +10,6 @@ meta import PhysProof.Axioms.LiveAxiomInventory
 
 public section
 
-
 namespace PhysProof.Physics.CondensedMatter.CoulombIonization
 
 noncomputable section
@@ -19,7 +18,6 @@ theorem neutral_atom_ionization_deficit_limit :
     OAI.CoulombAtom.MainStatement :=
   OAI.CoulombAtom.generalized_ionization
 
-assert_no_sorry neutral_atom_ionization_deficit_limit
 assert_pure_kernel neutral_atom_ionization_deficit_limit
 assert_shard_nolint_and_underscore_hyps_confined
 #lint only unusedPhysicsHyp sorryInDef in PhysProof

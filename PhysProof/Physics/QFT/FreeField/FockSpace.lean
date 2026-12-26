@@ -280,59 +280,6 @@ private lemma bosonGramPerm_conj (h : Type u) [NormedAddCommGroup h]
     (fun j => @inner ℂ h _ (g j) (f (σ⁻¹ j))) (fun i => by simp)]
   exact Fintype.sum_bijective Inv.inv inv_bijective _ _ (fun σ => by simp)
 
-private lemma gramPerm_first_arg_factor (h : Type u) [NormedAddCommGroup h]
-    [InnerProductSpace ℂ h] {n : ℕ} (f : Fin n → h) (g : Fin n → h) (i : Fin n) (v : h)
-    (σ : Equiv.Perm (Fin n)) :
-    (∏ j, @inner ℂ h _ (Function.update f i v j) (g (σ j))) =
-    @inner ℂ h _ v (g (σ i)) *
-    ∏ j ∈ Finset.univ.erase i, @inner ℂ h _ (f j) (g (σ j)) := by
-  rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ i)]
-  congr 1
-  · simp [Function.update_apply]
-  · apply Finset.prod_congr rfl; intro j hj
-    have hji : j ≠ i := (Finset.mem_erase.mp hj).1
-    simp [Function.update_apply, hji]
-
-private lemma bosonGramPerm_first_arg_add (h : Type u) [NormedAddCommGroup h]
-    [InnerProductSpace ℂ h] {n : ℕ} (f g : Fin n → h) (i : Fin n) (m₁ m₂ : h) :
-    bosonGramPerm h (Function.update f i (m₁ + m₂)) g =
-    bosonGramPerm h (Function.update f i m₁) g +
-    bosonGramPerm h (Function.update f i m₂) g := by
-  simp only [bosonGramPerm, ← Finset.sum_add_distrib]
-  congr 1; ext σ
-  rw [gramPerm_first_arg_factor h f g i (m₁ + m₂) σ,
-      gramPerm_first_arg_factor h f g i m₁ σ,
-      gramPerm_first_arg_factor h f g i m₂ σ,
-      inner_add_left, add_mul]
-
-private lemma bosonGramPerm_first_arg_smul (h : Type u) [NormedAddCommGroup h]
-    [InnerProductSpace ℂ h] {n : ℕ} (f g : Fin n → h) (i : Fin n) (r : ℂ) (v : h) :
-    bosonGramPerm h (Function.update f i (r • v)) g =
-    starRingEnd ℂ r * bosonGramPerm h (Function.update f i v) g := by
-  simp only [bosonGramPerm, Finset.mul_sum]
-  congr 1; ext σ
-  rw [gramPerm_first_arg_factor h f g i (r • v) σ,
-      gramPerm_first_arg_factor h f g i v σ,
-      inner_smul_left, mul_assoc]
-
-private lemma bosonGramMultilinear_right_first_arg_add (h : Type u) [NormedAddCommGroup h]
-    [InnerProductSpace ℂ h] {n : ℕ} (f : Fin n → h) (i : Fin n) (m₁ m₂ : h) :
-    bosonGramMultilinear_right h (Function.update f i (m₁ + m₂)) =
-    bosonGramMultilinear_right h (Function.update f i m₁) +
-    bosonGramMultilinear_right h (Function.update f i m₂) := by
-  ext g
-  simp only [bosonGramMultilinear_right, MultilinearMap.coe_mk, MultilinearMap.add_apply]
-  exact bosonGramPerm_first_arg_add h f g i m₁ m₂
-
-private lemma bosonGramMultilinear_right_first_arg_smul (h : Type u) [NormedAddCommGroup h]
-    [InnerProductSpace ℂ h] {n : ℕ} (f : Fin n → h) (i : Fin n) (r : ℂ) (v : h) :
-    bosonGramMultilinear_right h (Function.update f i (r • v)) =
-    starRingEnd ℂ r • bosonGramMultilinear_right h (Function.update f i v) := by
-  ext g
-  simp only [bosonGramMultilinear_right, MultilinearMap.coe_mk, MultilinearMap.smul_apply,
-             smul_eq_mul]
-  exact bosonGramPerm_first_arg_smul h f g i r v
-
 private lemma bosonGramMultilinear_right_first_arg_zero (h : Type u) [NormedAddCommGroup h]
     [InnerProductSpace ℂ h] {n : ℕ} (f : Fin n → h) (i : Fin n) :
     bosonGramMultilinear_right h (Function.update f i 0) = 0 := by
@@ -630,25 +577,6 @@ private noncomputable def bosonZeroCore (h : Type u) [NormedAddCommGroup h]
       rw [map_mul, mul_assoc]
   }
 
-open scoped ComplexOrder in
-private lemma bosonGramPerm_self_re_nonneg (h : Type u) [NormedAddCommGroup h]
-    [InnerProductSpace ℂ h] {n : ℕ} (f : Fin n → h) :
-    0 ≤ Complex.re (bosonGramPerm h f f) := by
-  have hgram : bosonGramPerm h f f = Matrix.permanent (Matrix.gram ℂ f) := by
-    rw [← Matrix.permanent_transpose]
-    simp only [bosonGramPerm, Matrix.permanent, Matrix.transpose_apply,
-      Matrix.gram_apply]
-  rw [hgram]
-  have hPSD : (Matrix.gram ℂ f).PosSemidef := Matrix.posSemidef_gram ℂ f
-  have hperm : 0 ≤ Matrix.permanent (Matrix.gram ℂ f) :=
-    Matrix.permanent_nonneg_of_posSemidef hPSD
-  exact (Complex.le_def.mp hperm).1
-
-private example (h : Type u) [NormedAddCommGroup h] [InnerProductSpace ℂ h]
-    (n : ℕ) (a : ⨂[ℂ] (_ : Fin n), h) :
-    0 ≤ RCLike.re (inner ℂ (PhysProof.symMap ℂ h n a) (PhysProof.symMap ℂ h n a)) :=
-  inner_self_nonneg
-
 set_option backward.isDefEq.respectTransparency false in
 private theorem conjGramOnPiTensor_left_eq_inv_card_inner_symMap
     (h : Type u) [NormedAddCommGroup h] [InnerProductSpace ℂ h] {n : ℕ}
@@ -858,31 +786,6 @@ private noncomputable def fermionGramDet (h : Type u) [NormedAddCommGroup h]
     [InnerProductSpace ℂ h] {n : ℕ} (f g : Fin n → h) : ℂ :=
   Matrix.det (Matrix.of (fun i j => @inner ℂ h _ (f i) (g j)))
 
-private noncomputable def fermionGramAlt (h : Type u) [NormedAddCommGroup h]
-    [InnerProductSpace ℂ h] {n : ℕ} (f : Fin n → h) :
-    h [⋀^Fin n]→ₗ[ℂ] ℂ :=
-  (Matrix.detRowAlternating).compLinearMap
-    (LinearMap.pi (fun i => innerₛₗ ℂ (f i)))
-
-private lemma fermionGramAlt_apply (h : Type u) [NormedAddCommGroup h]
-    [InnerProductSpace ℂ h] {n : ℕ} (f g : Fin n → h) :
-    fermionGramAlt h f g = fermionGramDet h f g := by
-  simp only [fermionGramAlt, fermionGramDet, AlternatingMap.compLinearMap_apply,
-             innerₛₗ_apply_apply]
-  rw [← Matrix.det_transpose]
-  rfl
-
-private noncomputable def fermionGramLin (h : Type u) [NormedAddCommGroup h]
-    [InnerProductSpace ℂ h] {n : ℕ} (f : Fin n → h) :
-    ⋀[ℂ]^n h →ₗ[ℂ] ℂ :=
-  exteriorPower.alternatingMapLinearEquiv (fermionGramAlt h f)
-
-private lemma fermionGramLin_ιMulti (h : Type u) [NormedAddCommGroup h]
-    [InnerProductSpace ℂ h] {n : ℕ} (f g : Fin n → h) :
-    fermionGramLin h f (exteriorPower.ιMulti ℂ n g) = fermionGramDet h f g := by
-  simp only [fermionGramLin, exteriorPower.alternatingMapLinearEquiv_apply_ιMulti]
-  exact fermionGramAlt_apply h f g
-
 private lemma fermionGramDet_conj (h : Type u) [NormedAddCommGroup h]
     [InnerProductSpace ℂ h] {n : ℕ} (f g : Fin n → h) :
     starRingEnd ℂ (fermionGramDet h f g) = fermionGramDet h g f := by
@@ -966,19 +869,6 @@ private lemma fermionExteriorInner_ιMulti (h : Type u) [NormedAddCommGroup h]
   simp only [fermionExteriorInner, fermionDualMapExt_ιMulti,
              exteriorPower.pairingDual_ιMulti_ιMulti, innerₛₗ_apply_apply]
   rw [fermionGramDet_transpose_eq, fermionGramDet_conj]
-
-open scoped ComplexOrder in
-private lemma fermion_re_inner_nonneg_ιMulti (h : Type u) [NormedAddCommGroup h]
-    [InnerProductSpace ℂ h] {n : ℕ} (f : Fin n → h) :
-    0 ≤ Complex.re (fermionExteriorInner h (exteriorPower.ιMulti ℂ n f)
-        (exteriorPower.ιMulti ℂ n f)) := by
-  rw [fermionExteriorInner_ιMulti]
-  have hgram : fermionGramDet h f f = Matrix.det (Matrix.gram ℂ f) := by
-    simp only [fermionGramDet, Matrix.gram]
-  rw [hgram]
-  have hPSD : (Matrix.gram ℂ f).PosSemidef := Matrix.posSemidef_gram ℂ f
-  have hdet : 0 ≤ (Matrix.gram ℂ f).det := hPSD.det_nonneg
-  exact (Complex.le_def.mp hdet).1
 
 private lemma fermionDualMapExt_zero (h : Type u) [NormedAddCommGroup h]
     [InnerProductSpace ℂ h] {n : ℕ} :
@@ -1145,43 +1035,6 @@ private lemma fermionGramDet_eq_sum_sign_prod
   refine Finset.prod_congr rfl fun k _ => ?_
   congr 1
   exact congr_arg f (Equiv.symm_apply_apply σ k)
-
-private lemma fermionGramDet_abs_le (h : Type u) [NormedAddCommGroup h]
-    [InnerProductSpace ℂ h] {n : ℕ} (f g : Fin n → h) :
-    ‖fermionGramDet h f g‖ ≤ (n.factorial : ℝ) * (∏ i, ‖f i‖) * (∏ i, ‖g i‖) := by
-  have hSummand : ∀ ρ : Equiv.Perm (Fin n),
-      ‖((Equiv.Perm.sign ρ : ℤ) : ℂ) * ∏ i, @inner ℂ h _ (f i) (g (ρ i))‖ ≤
-        (∏ i, ‖f i‖) * (∏ i, ‖g i‖) := by
-    intro ρ
-    rw [norm_mul]
-    have hsign : ‖((Equiv.Perm.sign ρ : ℤ) : ℂ)‖ = 1 := by
-      rcases Int.units_eq_one_or (Equiv.Perm.sign ρ) with hs | hs
-      · simp [hs]
-      · simp [hs]
-    rw [hsign, one_mul]
-    calc ‖∏ i, @inner ℂ h _ (f i) (g (ρ i))‖
-        = ∏ i, ‖@inner ℂ h _ (f i) (g (ρ i))‖ := norm_prod _ _
-      _ ≤ ∏ i, ‖f i‖ * ‖g (ρ i)‖ :=
-          Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _)
-            (fun _ _ => norm_inner_le_norm _ _)
-      _ = (∏ i, ‖f i‖) * (∏ i, ‖g (ρ i)‖) := Finset.prod_mul_distrib
-      _ = (∏ i, ‖f i‖) * (∏ i, ‖g i‖) := by
-          congr 1
-          exact Fintype.prod_equiv ρ (fun i => ‖g (ρ i)‖) (fun i => ‖g i‖)
-            (fun _ => rfl)
-  calc ‖fermionGramDet h f g‖
-      = ‖∑ ρ : Equiv.Perm (Fin n),
-          ((Equiv.Perm.sign ρ : ℤ) : ℂ) * ∏ i, @inner ℂ h _ (f i) (g (ρ i))‖ := by
-            rw [fermionGramDet_eq_sum_sign_prod]
-    _ ≤ ∑ ρ : Equiv.Perm (Fin n),
-          ‖((Equiv.Perm.sign ρ : ℤ) : ℂ) * ∏ i, @inner ℂ h _ (f i) (g (ρ i))‖ :=
-          norm_sum_le _ _
-    _ ≤ ∑ _ρ : Equiv.Perm (Fin n), (∏ i, ‖f i‖) * (∏ i, ‖g i‖) :=
-          Finset.sum_le_sum (fun ρ _ => hSummand ρ)
-    _ = (n.factorial : ℝ) * (∏ i, ‖f i‖) * (∏ i, ‖g i‖) := by
-          rw [Finset.sum_const, Finset.card_univ, Fintype.card_perm, Fintype.card_fin,
-              nsmul_eq_mul]
-          ring
 
 private lemma fermionExteriorInner_self_expand
     (h : Type u) [NormedAddCommGroup h] [InnerProductSpace ℂ h] {n : ℕ}
@@ -1741,9 +1594,6 @@ theorem separableSpace [TopologicalSpace.SeparableSpace h] :
   instSeparableSpace h
 
 example [TopologicalSpace.SeparableSpace h] (n : ℕ) :
-    TopologicalSpace.SeparableSpace (BosonNParticleSpaceAlg h n) :=
-  BosonNParticleSpaceAlg.separableSpace h n
-example [TopologicalSpace.SeparableSpace h] (n : ℕ) :
     TopologicalSpace.SeparableSpace (BosonNParticleSpace h n) := inferInstance
 example [TopologicalSpace.SeparableSpace h] (n : ℕ) :
     @TopologicalSpace.SeparableSpace (BosonNParticleSpace h n)
@@ -1761,9 +1611,6 @@ example [TopologicalSpace.SeparableSpace h] :
 example [TopologicalSpace.SeparableSpace h] :
     SecondCountableTopology (BoseFockSpace h) := inferInstance
 
-assert_no_sorry PhysProof.BosonNParticleSpaceAlg.separableSpace
-assert_no_sorry PhysProof.BosonNParticleSpace.separableSpace
-assert_no_sorry PhysProof.BoseFockSpace.separableSpace
 assert_pure_kernel PhysProof.BosonNParticleSpaceAlg.separableSpace
 assert_pure_kernel PhysProof.BosonNParticleSpace.separableSpace
 assert_pure_kernel PhysProof.BoseFockSpace.separableSpace
@@ -2034,25 +1881,6 @@ private lemma cons_comp_succAbove_succ {α : Type*} (f : α) {n : ℕ}
   ·
     simp [Fin.succ_succAbove_succ]
 
-private def prependCons {α : Type*} {n : ℕ} (f : α) (g : Fin n → α) :
-    Fin (n + 1) → α :=
-  Fin.cons f g
-
-private lemma prependCons_eq_cons {α : Type*} {n : ℕ} (f : α) (g : Fin n → α) :
-    prependCons f g = Fin.cons f g := rfl
-
-@[simp] private lemma prependCons_zero {α : Type*} {n : ℕ} (f : α) (g : Fin n → α) :
-    prependCons f g 0 = f := rfl
-
-@[simp] private lemma prependCons_succ {α : Type*} {n : ℕ} (f : α) (g : Fin n → α)
-    (i : Fin n) : prependCons f g i.succ = g i := rfl
-
-private lemma prependCons_comp_succAbove_succ {α : Type*} (f : α) {n : ℕ}
-    (g : Fin (n + 1) → α) (j : Fin (n + 1)) :
-    prependCons f g ∘ Fin.succAbove (Fin.succ j) =
-      prependCons f (g ∘ Fin.succAbove j) :=
-  cons_comp_succAbove_succ f g j
-
 private lemma bosonGramPerm_g_cons {n : ℕ}
     (g : Fin (n + 1) → h) (f : h) (h' : Fin n → h) :
     bosonGramPerm h g (Fin.cons f h')
@@ -2081,115 +1909,6 @@ private lemma bosonSectorInner_zero_right (n : ℕ) (x : BosonNParticleSpaceAlg 
   have hcs := bosonSectorInner_conj_symm h n x 0
   rw [bosonSectorInner_zero_left h n x, map_zero] at hcs
   exact hcs.symm
-
-private lemma bosonSectorInner_sum_left {ι : Type*} (n : ℕ) (s : Finset ι)
-    (φ : ι → BosonNParticleSpaceAlg h n) (ψ : BosonNParticleSpaceAlg h n) :
-    bosonSectorInner h n (∑ i ∈ s, φ i) ψ =
-      ∑ i ∈ s, bosonSectorInner h n (φ i) ψ := by
-  classical
-  induction s using Finset.induction with
-  | empty => simp [bosonSectorInner_zero_left h n ψ]
-  | insert a t ha ih =>
-    rw [Finset.sum_insert ha, Finset.sum_insert ha,
-        bosonSectorInner_add_left, ih]
-
-private lemma bosonSectorInner_sum_right {ι : Type*} (n : ℕ) (s : Finset ι)
-    (ψ : BosonNParticleSpaceAlg h n) (φ : ι → BosonNParticleSpaceAlg h n) :
-    bosonSectorInner h n ψ (∑ i ∈ s, φ i) =
-      ∑ i ∈ s, bosonSectorInner h n ψ (φ i) := by
-  classical
-  induction s using Finset.induction with
-  | empty => simp [bosonSectorInner_zero_right h n ψ]
-  | insert a t ha ih =>
-    rw [Finset.sum_insert ha, Finset.sum_insert ha,
-        bosonSectorInner_add_right, ih]
-
-set_option backward.isDefEq.respectTransparency false in
-private lemma bosonSectorInner_annihilation_self_pure_tensor
-    {n : ℕ} (f : h) (g : Fin (n + 1) → h) :
-    bosonSectorInner h n
-        (annihilationComponent h f n (SymmetricPower.tprod ℂ g))
-        (annihilationComponent h f n (SymmetricPower.tprod ℂ g))
-      = ∑ k1 : Fin (n + 1), ∑ k2 : Fin (n + 1),
-          starRingEnd ℂ (@inner ℂ h _ f (g k1)) * @inner ℂ h _ f (g k2)
-            * bosonGramPerm h (g ∘ Fin.succAbove k1) (g ∘ Fin.succAbove k2) := by
-  have ha : annihilationComponent h f n (SymmetricPower.tprod ℂ g)
-      = ∑ j : Fin (n + 1),
-          @inner ℂ h _ f (g j) • SymmetricPower.tprod ℂ (fun i => g (j.succAbove i)) := by
-    change annihilationFun h f n (SymmetricPower.tprod ℂ g) = _
-    exact annihilationFun_tprod h f n g
-  rw [ha]
-  have hexpand_right : ∀ k1 : Fin (n + 1),
-      bosonSectorInner h n
-          (@inner ℂ h _ f (g k1) •
-            SymmetricPower.tprod ℂ (fun i => g (k1.succAbove i)))
-          (∑ k2 : Fin (n + 1), @inner ℂ h _ f (g k2) •
-            SymmetricPower.tprod ℂ (fun i => g (k2.succAbove i)))
-        = ∑ k2 : Fin (n + 1),
-            starRingEnd ℂ (@inner ℂ h _ f (g k1)) * @inner ℂ h _ f (g k2)
-              * bosonGramPerm h (g ∘ Fin.succAbove k1) (g ∘ Fin.succAbove k2) := by
-    intro k1
-    induction (Finset.univ : Finset (Fin (n + 1))) using Finset.induction with
-    | empty =>
-      simp only [Finset.sum_empty]
-      rw [bosonSectorInner_zero_right]
-    | @insert kk s hks ih =>
-      rw [Finset.sum_insert hks, bosonSectorInner_add_right, ih,
-          Finset.sum_insert hks]
-      have hsingle : bosonSectorInner h n
-            (@inner ℂ h _ f (g k1) •
-              SymmetricPower.tprod ℂ (fun i => g (k1.succAbove i)))
-            (@inner ℂ h _ f (g kk) •
-              SymmetricPower.tprod ℂ (fun i => g (kk.succAbove i)))
-          = starRingEnd ℂ (@inner ℂ h _ f (g k1)) * @inner ℂ h _ f (g kk)
-              * bosonGramPerm h (g ∘ Fin.succAbove k1) (g ∘ Fin.succAbove kk) := by
-        calc bosonSectorInner h n
-              (@inner ℂ h _ f (g k1) •
-                SymmetricPower.tprod ℂ (fun i => g (k1.succAbove i)))
-              (@inner ℂ h _ f (g kk) •
-                SymmetricPower.tprod ℂ (fun i => g (kk.succAbove i)))
-            = starRingEnd ℂ (@inner ℂ h _ f (g k1)) *
-                bosonSectorInner h n
-                  (SymmetricPower.tprod ℂ (fun i => g (k1.succAbove i)))
-                  (@inner ℂ h _ f (g kk) •
-                    SymmetricPower.tprod ℂ (fun i => g (kk.succAbove i))) :=
-              bosonSectorInner_smul_left h n _ _ _
-          _ = starRingEnd ℂ (@inner ℂ h _ f (g k1)) *
-              (@inner ℂ h _ f (g kk) *
-                bosonSectorInner h n
-                  (SymmetricPower.tprod ℂ (fun i => g (k1.succAbove i)))
-                  (SymmetricPower.tprod ℂ (fun i => g (kk.succAbove i)))) := by
-              congr 1
-              exact bosonSectorInner_smul_right h n _ _ _
-          _ = starRingEnd ℂ (@inner ℂ h _ f (g k1)) *
-              (@inner ℂ h _ f (g kk) *
-                bosonGramPerm h (g ∘ Fin.succAbove k1) (g ∘ Fin.succAbove kk)) := by
-              congr 2
-              exact bosonSectorInner_tprod_tprod h n _ _
-          _ = starRingEnd ℂ (@inner ℂ h _ f (g k1)) * @inner ℂ h _ f (g kk)
-                * bosonGramPerm h (g ∘ Fin.succAbove k1) (g ∘ Fin.succAbove kk) := by
-              ring
-      rw [hsingle]
-  suffices H : ∀ t : Finset (Fin (n + 1)),
-      bosonSectorInner h n
-          (∑ k1 ∈ t, @inner ℂ h _ f (g k1) •
-            SymmetricPower.tprod ℂ (fun i => g (k1.succAbove i)))
-          (∑ k2 : Fin (n + 1), @inner ℂ h _ f (g k2) •
-            SymmetricPower.tprod ℂ (fun i => g (k2.succAbove i)))
-        = ∑ k1 ∈ t, ∑ k2 : Fin (n + 1),
-            starRingEnd ℂ (@inner ℂ h _ f (g k1)) * @inner ℂ h _ f (g k2)
-              * bosonGramPerm h (g ∘ Fin.succAbove k1) (g ∘ Fin.succAbove k2) from
-    H Finset.univ
-  intro t
-  induction t using Finset.induction with
-  | empty =>
-    simp only [Finset.sum_empty]
-    rw [bosonSectorInner_zero_left]
-  | @insert kk s hks ih =>
-    rw [Finset.sum_insert hks, bosonSectorInner_add_left, ih,
-        Finset.sum_insert hks]
-    congr 1
-    exact hexpand_right kk
 
 set_option backward.isDefEq.respectTransparency false in
 private lemma bosonSectorInner_annihilation_pure_tensor_off_diag
@@ -2283,50 +2002,6 @@ private lemma bosonSectorInner_annihilation_pure_tensor_off_diag
     congr 1
     exact hexpand_right kk
 
-private lemma bosonGramPerm_cons_self_decomp {n : ℕ}
-    (f : h) (g : Fin (n + 1) → h) :
-    bosonGramPerm h (Fin.cons f g) (Fin.cons f g)
-      = @inner ℂ h _ f f * bosonGramPerm h g g
-        + bosonSectorInner h n
-            (annihilationComponent h f n (SymmetricPower.tprod ℂ g))
-            (annihilationComponent h f n (SymmetricPower.tprod ℂ g)) := by
-  rw [bosonGramPerm_cons_laplace h f g (Fin.cons f g)]
-  rw [Fin.sum_univ_succ]
-  rw [bosonSectorInner_annihilation_self_pure_tensor h f g]
-  have h_j0 :
-      @inner ℂ h _ f ((Fin.cons f g : Fin (n + 2) → h) 0) *
-        bosonGramPerm h g (fun i =>
-          (Fin.cons f g : Fin (n + 2) → h) ((0 : Fin (n + 2)).succAbove i))
-      = @inner ℂ h _ f f * bosonGramPerm h g g := by
-    have hg : (fun i : Fin (n + 1) =>
-          (Fin.cons f g : Fin (n + 2) → h) ((0 : Fin (n + 2)).succAbove i)) = g := by
-      funext i
-      rw [Fin.zero_succAbove, Fin.cons_succ]
-    rw [hg, Fin.cons_zero]
-  rw [h_j0]
-  rw [add_right_inj]
-  have hsimp : ∀ j' : Fin (n + 1),
-      @inner ℂ h _ f ((Fin.cons f g : Fin (n + 2) → h) j'.succ) *
-        bosonGramPerm h g
-          (fun i => (Fin.cons f g : Fin (n + 2) → h) (j'.succ.succAbove i))
-      = ∑ k : Fin (n + 1),
-          @inner ℂ h _ f (g j') *
-            (starRingEnd ℂ (@inner ℂ h _ f (g k))
-              * bosonGramPerm h (g ∘ Fin.succAbove k) (g ∘ Fin.succAbove j')) := by
-    intro j'
-    rw [Fin.cons_succ]
-    have h_eta : (fun i : Fin (n + 1) =>
-          (Fin.cons f g : Fin (n + 2) → h) (j'.succ.succAbove i))
-        = Fin.cons f (g ∘ Fin.succAbove j') := cons_comp_succAbove_succ f g j'
-    rw [h_eta, bosonGramPerm_g_cons h g f (g ∘ Fin.succAbove j'), Finset.mul_sum]
-  rw [Finset.sum_congr rfl (fun j' _ => hsimp j')]
-  rw [Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro k1 _
-  apply Finset.sum_congr rfl
-  intro k2 _
-  ring
-
 private lemma bosonGramPerm_cons_decomp_off_diag {n : ℕ}
     (f : h) (g k : Fin (n + 1) → h) :
     bosonGramPerm h (Fin.cons f g) (Fin.cons f k)
@@ -2371,19 +2046,6 @@ private lemma bosonGramPerm_cons_decomp_off_diag {n : ℕ}
   intro k2 _
   ring
 
-private lemma creationComponent_tprod_sq_eq_gramPerm
-    {n : ℕ} (f : h) (g : Fin n → h) :
-    bosonSectorInner h (n + 1)
-        (creationComponent h f n (SymmetricPower.tprod ℂ g))
-        (creationComponent h f n (SymmetricPower.tprod ℂ g))
-      = bosonGramPerm h (Fin.cons f g) (Fin.cons f g) := by
-  show bosonSectorInner h (n + 1)
-      (creationFun h f n (SymmetricPower.tprod ℂ g))
-      (creationFun h f n (SymmetricPower.tprod ℂ g))
-    = bosonGramPerm h (Fin.cons f g) (Fin.cons f g)
-  rw [creationFun_tprod h f n g]
-  exact bosonSectorInner_tprod_tprod h (n + 1) (Fin.cons f g) (Fin.cons f g)
-
 private lemma creationComponent_tprod_inner_eq_gramPerm
     {n : ℕ} (f : h) (g k : Fin n → h) :
     bosonSectorInner h (n + 1)
@@ -2396,21 +2058,6 @@ private lemma creationComponent_tprod_inner_eq_gramPerm
     = bosonGramPerm h (Fin.cons f g) (Fin.cons f k)
   rw [creationFun_tprod h f n g, creationFun_tprod h f n k]
   exact bosonSectorInner_tprod_tprod h (n + 1) (Fin.cons f g) (Fin.cons f k)
-
-private lemma creationComponent_tprod_sq_decomp
-    {n : ℕ} (f : h) (g : Fin (n + 1) → h) :
-    bosonSectorInner h (n + 2)
-        (creationComponent h f (n + 1) (SymmetricPower.tprod ℂ g))
-        (creationComponent h f (n + 1) (SymmetricPower.tprod ℂ g))
-      = @inner ℂ h _ f f
-          * bosonSectorInner h (n + 1)
-              (SymmetricPower.tprod ℂ g) (SymmetricPower.tprod ℂ g)
-        + bosonSectorInner h n
-            (annihilationComponent h f n (SymmetricPower.tprod ℂ g))
-            (annihilationComponent h f n (SymmetricPower.tprod ℂ g)) := by
-  rw [creationComponent_tprod_sq_eq_gramPerm h f g,
-      bosonGramPerm_cons_self_decomp h f g,
-      ← bosonSectorInner_tprod_tprod h (n + 1) g g]
 
 private lemma creationComponent_tprod_inner_decomp_off_diag
     {n : ℕ} (f : h) (g k : Fin (n + 1) → h) :
@@ -2426,34 +2073,6 @@ private lemma creationComponent_tprod_inner_decomp_off_diag
   rw [creationComponent_tprod_inner_eq_gramPerm h f g k,
       bosonGramPerm_cons_decomp_off_diag h f g k,
       ← bosonSectorInner_tprod_tprod h (n + 1) g k]
-
-private lemma creationComponent_tprod_norm_sq_le
-    {n : ℕ} (f : h) (g : Fin n → h) :
-    ‖creationComponent h f n (SymmetricPower.tprod ℂ g)‖ ^ 2
-      ≤ ((n + 1).factorial : ℝ) * ‖f‖ ^ 2 * (∏ i, ‖g i‖ ^ 2) := by
-  rw [@norm_sq_eq_re_inner ℂ _ _ _
-      (BosonNParticleSpaceAlg.instInnerProductSpace h (n + 1))
-      (creationComponent h f n (SymmetricPower.tprod ℂ g))]
-  have hsq : @inner ℂ _ (BosonNParticleSpaceAlg.instInnerProductSpace h (n + 1)).toInner
-      (creationComponent h f n (SymmetricPower.tprod ℂ g))
-      (creationComponent h f n (SymmetricPower.tprod ℂ g))
-      = bosonGramPerm h (Fin.cons f g) (Fin.cons f g) :=
-    creationComponent_tprod_sq_eq_gramPerm h f g
-  rw [hsq]
-  refine le_trans (RCLike.re_le_norm _) ?_
-  refine le_trans (bosonGramPerm_abs_le h (Fin.cons f g) (Fin.cons f g)) ?_
-  have hprod : (∏ i, ‖(Fin.cons f g : Fin (n + 1) → h) i‖) = ‖f‖ * ∏ i, ‖g i‖ := by
-    rw [show (fun i : Fin (n + 1) => ‖(Fin.cons f g : Fin (n + 1) → h) i‖)
-        = Fin.cons (‖f‖) (fun i => ‖g i‖) by
-          funext i; refine Fin.cases ?_ ?_ i <;> simp]
-    exact Fin.prod_cons ‖f‖ _
-  rw [hprod]
-  have hsq_g : (∏ i, ‖g i‖) ^ 2 = ∏ i, ‖g i‖ ^ 2 := by
-    rw [← Finset.prod_pow]
-  have heq : ((n + 1).factorial : ℝ) * (‖f‖ * ∏ i, ‖g i‖) * (‖f‖ * ∏ i, ‖g i‖)
-      = ((n + 1).factorial : ℝ) * ‖f‖ ^ 2 * ∏ i, ‖g i‖ ^ 2 := by
-    rw [← hsq_g]; ring
-  exact heq.le
 
 private lemma creationComponent_inner_decomp_general {n : ℕ}
     (f : h) (ψ η : BosonNParticleSpaceAlg h (n + 1)) :
@@ -3102,138 +2721,6 @@ theorem creation_adjoint (f : h) (Φ Ψ : BoseFockSpace h)
   refine tsum_congr (fun n => ?_)
   exact creationH_adjoint h f n (Φ.1 n) (Ψ.1 (n + 1))
 
-set_option backward.isDefEq.respectTransparency false in
-theorem ccr_vacuum (f g : h) :
-    annihilation h f (creation h g (vacuum h)) -
-    creation h g (annihilation h f (vacuum h)) =
-    (inner (𝕜 := ℂ) f g : ℂ) • (vacuum h) := by
-  rw [vacuum_annihilation, creation_zero]
-  simp only [sub_zero]
-  apply lp.ext; funext n
-  have hcv := creation_vacuum_component h g
-  set Ψ := creation h g (vacuum h) with hΨ_def
-  set ann_comp : (k : ℕ) → BosonNParticleSpace h k := fun k =>
-    annihilationH h f k (Ψ.1 (k + 1)) with hann_def
-  have hann_zero : ∀ k, k ≥ 1 → ann_comp k = 0 := by
-    intro k hk
-    change annihilationH h f k (Ψ.1 (k + 1)) = 0
-    have : Ψ.1 (k + 1) = 0 := by
-      have h2 : k + 1 ≥ 2 := by omega
-      obtain ⟨m, hm⟩ : ∃ m, k + 1 = m + 2 := ⟨k - 1, by omega⟩
-      rw [hm]; exact hcv (m + 2) ▸ rfl
-    rw [this, map_zero]
-  have hmem : Memℓp ann_comp 2 := by
-    apply (memℓp_zero ?_).of_exponent_ge zero_le
-    apply (Set.finite_singleton 0).subset
-    intro k hk
-    simp only [Set.mem_setOf_eq, Ne] at hk
-    exact Set.mem_singleton_iff.mpr (by
-      by_contra h_ne
-      have : k ≥ 1 := Nat.one_le_iff_ne_zero.mpr h_ne
-      exact hk (hann_zero k this))
-  match n with
-  | 0 =>
-    change (annihilation h f Ψ).1 0 = _
-    simp only [annihilation]
-    rw [dif_pos hmem]
-    show annihilationH h f 0 (Ψ.1 1) = _
-    rw [show Ψ.1 1 = creationH h g 0 ((vacuum h).1 0) from hcv 1]
-    have hvac0 : (vacuum h).1 0 =
-        ((vacuumAlg h : BosonNParticleSpaceAlg h 0) :
-          UniformSpace.Completion (BosonNParticleSpaceAlg h 0)) := by
-      simp only [vacuum, lp.single_apply_self]
-      rfl
-    rw [hvac0]
-    rw [show creationH h g 0
-          ((vacuumAlg h : BosonNParticleSpaceAlg h 0) :
-            UniformSpace.Completion (BosonNParticleSpaceAlg h 0))
-        = ((creationComponentL h g 0 (vacuumAlg h) : BosonNParticleSpaceAlg h 1) :
-            UniformSpace.Completion (BosonNParticleSpaceAlg h 1)) from
-      (creationComponentL h g 0).completion_apply_coe (vacuumAlg h)]
-    rw [show annihilationH h f 0
-          ((creationComponentL h g 0 (vacuumAlg h) : BosonNParticleSpaceAlg h 1) :
-            UniformSpace.Completion (BosonNParticleSpaceAlg h 1))
-        = ((annihilationComponentL h f 0
-            (creationComponentL h g 0 (vacuumAlg h)) : BosonNParticleSpaceAlg h 0) :
-            UniformSpace.Completion (BosonNParticleSpaceAlg h 0)) from
-      (annihilationComponentL h f 0).completion_apply_coe
-        (creationComponentL h g 0 (vacuumAlg h))]
-    have h_alg : annihilationComponentL h f 0
-          (creationComponentL h g 0 (vacuumAlg h)) =
-        (inner (𝕜 := ℂ) f g) • vacuumAlg h := by
-      change annihilationComponent h f 0
-          (creationComponent h g 0 (vacuumAlg h)) =
-        (inner (𝕜 := ℂ) f g) • vacuumAlg h
-      simp only [vacuumAlg]
-      have h_create :
-          creationComponent h g 0
-            (SymmetricPower.tprod ℂ (ι := Fin 0) (M := h) Fin.elim0) =
-          SymmetricPower.tprod ℂ (ι := Fin 1) (M := h) (Fin.cons g Fin.elim0) := by
-        change creationFun h g 0 (SymmetricPower.tprod ℂ Fin.elim0) =
-               SymmetricPower.tprod ℂ (Fin.cons g Fin.elim0)
-        change AddCon.lift _
-          (creationOnPiTensor h g 0).toAddMonoidHom
-          (creationOnPiTensor_respects h g 0)
-          ((addConGen (SymmetricPower.Rel ℂ (Fin 0) h)).mk'
-            (PiTensorProduct.tprod ℂ Fin.elim0)) =
-          (addConGen (SymmetricPower.Rel ℂ (Fin 1) h)).mk'
-            (PiTensorProduct.tprod ℂ (Fin.cons g Fin.elim0))
-        rw [AddCon.lift_mk']
-        change (creationOnPiTensor h g 0)
-          (PiTensorProduct.tprod ℂ Fin.elim0) =
-          (addConGen (SymmetricPower.Rel ℂ (Fin 1) h)).mk'
-            (PiTensorProduct.tprod ℂ (Fin.cons g Fin.elim0))
-        simp only [creationOnPiTensor, PiTensorProduct.lift.tprod,
-          creationMultilinear, MultilinearMap.curryLeft_apply]
-        rfl
-      rw [h_create]
-      have h_annihilate : annihilationComponent h f 0
-          (SymmetricPower.tprod ℂ (ι := Fin 1) (M := h) (Fin.cons g Fin.elim0)) =
-          (inner (𝕜 := ℂ) f g) • SymmetricPower.tprod ℂ (ι := Fin 0) (M := h) Fin.elim0 := by
-        change annihilationFun h f 0
-          (SymmetricPower.tprod ℂ (Fin.cons g Fin.elim0)) =
-          (inner (𝕜 := ℂ) f g) • SymmetricPower.tprod ℂ Fin.elim0
-        change AddCon.lift _
-          (annihilationOnPiTensor h f 0).toAddMonoidHom
-          (annihilationOnPiTensor_respects h f 0)
-          ((addConGen (SymmetricPower.Rel ℂ (Fin 1) h)).mk'
-            (PiTensorProduct.tprod ℂ
-              (Fin.cons g Fin.elim0))) =
-          (inner (𝕜 := ℂ) f g) •
-            SymmetricPower.tprod ℂ Fin.elim0
-        rw [AddCon.lift_mk']
-        change (annihilationOnPiTensor h f 0)
-          (PiTensorProduct.tprod ℂ (Fin.cons g Fin.elim0)) =
-          (inner (𝕜 := ℂ) f g) •
-            SymmetricPower.tprod ℂ Fin.elim0
-        simp only [annihilationOnPiTensor, PiTensorProduct.lift.tprod,
-                    annihilationMultilinear, MultilinearMap.sum_apply]
-        rw [Fin.sum_univ_one]
-        simp only [contractionAtJ, MultilinearMap.coe_mk, Fin.cons_zero]
-        rfl
-      exact h_annihilate
-    rw [h_alg]
-    rw [show ((((inner (𝕜 := ℂ) f g) • vacuumAlg h : BosonNParticleSpaceAlg h 0) :
-              UniformSpace.Completion (BosonNParticleSpaceAlg h 0)))
-        = (inner (𝕜 := ℂ) f g) •
-              ((vacuumAlg h : BosonNParticleSpaceAlg h 0) :
-                UniformSpace.Completion (BosonNParticleSpaceAlg h 0)) from
-      UniformSpace.Completion.coe_smul (inner (𝕜 := ℂ) f g) (vacuumAlg h)]
-    rw [← hvac0]
-    rfl
-  | n + 1 =>
-    change (annihilation h f Ψ).1 (n + 1) = _
-    simp only [annihilation]
-    rw [dif_pos hmem]
-    show annihilationH h f (n + 1) (Ψ.1 (n + 2)) = _
-    have : Ψ.1 (n + 2) = 0 := by
-      rw [show n + 2 = (n) + 2 from rfl]; exact hcv (n + 2) ▸ rfl
-    rw [this, map_zero]
-    symm; change (inner (𝕜 := ℂ) f g) • (vacuum h).1 (n + 1) = 0
-    rw [show (vacuum h).1 (n + 1) = (0 : BosonNParticleSpace h (n + 1)) from by
-      simp [vacuum]]
-    exact smul_zero _
-
 private lemma creationComponent_tprod (f : h) (n : ℕ) (v : Fin n → h) :
     creationComponent h f n (SymmetricPower.tprod ℂ v) =
     SymmetricPower.tprod ℂ (Fin.cons f v) :=
@@ -3458,6 +2945,15 @@ theorem ccr (f g : h) (Ψ : BoseFockSpace h)
         = (inner (𝕜 := ℂ) f g : ℂ) • Ψ.1 (k + 1)
     rw [hcre_valS (k + 1), hann_valS k]
     exact ccr_sectorH_succ h f g k (Ψ.1 (k + 1))
+
+set_option backward.isDefEq.respectTransparency false in
+theorem ccr_vacuum (f g : h) :
+    annihilation h f (creation h g (vacuum h)) -
+    creation h g (annihilation h f (vacuum h)) =
+    (inner (𝕜 := ℂ) f g : ℂ) • (vacuum h) :=
+  ccr h f g (vacuum h) ⟨1, fun n hn => by
+    simp only [vacuum]
+    exact lp.single_apply_ne 2 0 _ (by omega)⟩
 
 def finiteParticle : Submodule ℂ (BoseFockSpace h) where
   carrier := { Ψ | ∃ N, ∀ n, N ≤ n → Ψ.1 n = 0 }
@@ -3684,44 +3180,13 @@ theorem segalFn_not_additive
 
 def FP (Ψ : BoseFockSpace h) : Prop := ∃ N, ∀ n, N ≤ n → Ψ.1 n = 0
 
-lemma creMem (f : h) (Ψ : BoseFockSpace h) (hΨ : FP Ψ) :
-    Memℓp (fun n => match n with
-      | 0 => (0 : BosonNParticleSpace h 0)
-      | k + 1 => creationH h f k (Ψ.1 k)) 2 := by
-  obtain ⟨N, hN⟩ := hΨ
-  apply (memℓp_zero ?_).of_exponent_ge zero_le
-  apply Set.Finite.subset (Set.finite_Iic N)
-  intro n hn
-  simp only [Set.mem_setOf_eq, ne_eq] at hn
-  rw [Set.mem_Iic]
-  match n with
-  | 0 => exact Nat.zero_le N
-  | k + 1 =>
-    by_contra hgt
-    rw [not_le] at hgt
-    apply hn
-    show creationH h f k (Ψ.1 k) = 0
-    rw [hN k (by omega), map_zero]
-
-lemma annMem (f : h) (Ψ : BoseFockSpace h) (hΨ : FP Ψ) :
-    Memℓp (fun n => annihilationH h f n (Ψ.1 (n + 1))) 2 := by
-  obtain ⟨N, hN⟩ := hΨ
-  apply (memℓp_zero ?_).of_exponent_ge zero_le
-  apply Set.Finite.subset (Set.finite_Iic N)
-  intro n hn
-  simp only [Set.mem_setOf_eq, ne_eq] at hn
-  rw [Set.mem_Iic]
-  by_contra hgt
-  rw [not_le] at hgt
-  exact hn (by rw [hN (n + 1) (by omega), map_zero])
-
 set_option backward.isDefEq.respectTransparency false in
 lemma creation_coe_succ (f : h) (Ψ : BoseFockSpace h) (hΨ : FP Ψ) (n : ℕ) :
     (creation h f Ψ).1 (n + 1) = creationH h f n (Ψ.1 n) := by
   simp only [creation]
   split
   · rfl
-  · rename_i hmem; exact absurd (creMem f Ψ hΨ) hmem
+  · rename_i hmem; exact absurd (creation_memℓp_of_finite h f Ψ _ hΨ.choose_spec) hmem
 
 set_option backward.isDefEq.respectTransparency false in
 lemma annihilation_coe (f : h) (Ψ : BoseFockSpace h) (hΨ : FP Ψ) (n : ℕ) :
@@ -3729,7 +3194,7 @@ lemma annihilation_coe (f : h) (Ψ : BoseFockSpace h) (hΨ : FP Ψ) (n : ℕ) :
   simp only [annihilation]
   split
   · rfl
-  · rename_i hmem; exact absurd (annMem f Ψ hΨ) hmem
+  · rename_i hmem; exact absurd (annihilation_memℓp_of_finite h f Ψ _ hΨ.choose_spec) hmem
 
 lemma FP_creation (f : h) (Ψ : BoseFockSpace h) (hΨ : FP Ψ) : FP (creation h f Ψ) := by
   obtain ⟨N, hN⟩ := hΨ
@@ -3826,7 +3291,8 @@ lemma norm_y_eq (f : h) (n : ℕ) : ‖y f n‖ = ‖(y f n).1 n‖ := by
 lemma norm_y_rec (f : h) (n : ℕ) :
     ‖y f (n + 1)‖ ^ 2 = ((n : ℝ) + 1) * ‖f‖ ^ 2 * ‖y f n‖ ^ 2 := by
   have hadj := creation_adjoint h f (y f n) (y f (n + 1))
-      (creMem f (y f n) (FP_y f n)) (annMem f (y f (n + 1)) (FP_y f (n + 1)))
+      (creation_memℓp_of_finite h f (y f n) _ (FP_y f n).choose_spec)
+      (annihilation_memℓp_of_finite h f (y f (n + 1)) _ (FP_y f (n + 1)).choose_spec)
   rw [show creation h f (y f n) = y f (n + 1) from rfl, ann_y f n,
       inner_smul_right] at hadj
   simp only [inner_self_eq_norm_sq_to_K] at hadj
@@ -4109,10 +3575,6 @@ private lemma creationH_zero_left (n : ℕ) (y : BosonNParticleSpace h n) :
     creationH h (0 : h) n y = 0 := by
   rw [← zero_smul ℂ (0 : h), creationH_smul_left, zero_smul]
 
-private lemma creationH_neg_left (f : h) (n : ℕ) (y : BosonNParticleSpace h n) :
-    creationH h (-f) n y = - creationH h f n y := by
-  rw [← neg_one_smul ℂ f, creationH_smul_left, neg_one_smul]
-
 private lemma creationH_comm (f g : h) (n : ℕ) (y : BosonNParticleSpace h n) :
     creationH h f (n + 1) (creationH h g n y) =
     creationH h g (n + 1) (creationH h f n y) := by
@@ -4163,10 +3625,6 @@ private lemma annihilationH_smul_left (c : ℂ) (f : h) (n : ℕ)
 private lemma annihilationH_zero_left (n : ℕ) (y : BosonNParticleSpace h (n + 1)) :
     annihilationH h (0 : h) n y = 0 := by
   rw [← zero_smul ℂ (0 : h), annihilationH_smul_left, map_zero, zero_smul]
-
-private lemma annihilationH_neg_left (f : h) (n : ℕ) (y : BosonNParticleSpace h (n + 1)) :
-    annihilationH h (-f) n y = - annihilationH h f n y := by
-  rw [← neg_one_smul ℂ f, annihilationH_smul_left, map_neg, map_one, neg_one_smul]
 
 private lemma annihilationH_comm (f g : h) (n : ℕ) (y : BosonNParticleSpace h (n + 2)) :
     annihilationH h f n (annihilationH h g (n + 1) y) =
@@ -4747,43 +4205,6 @@ private lemma fermionicCreationComponent_ιMulti
   rw [ExteriorAlgebra.ιMulti_succ_apply]
   simp only [Fin.cons_zero, show Matrix.vecTail (Fin.cons f g) = g from by
     funext i; simp [Matrix.vecTail, Fin.cons_succ]]
-
-private lemma fermionicCreationComponent_ιMulti_norm_sq_le
-    {n : ℕ} (f : h) (g : Fin n → h) :
-    ‖fermionicCreationComponent h f n (exteriorPower.ιMulti ℂ n g)‖ ^ 2
-      ≤ ((n + 1).factorial : ℝ) * ‖f‖ ^ 2 * (∏ i, ‖g i‖ ^ 2) := by
-  rw [@norm_sq_eq_re_inner ℂ _ _ _
-      (FermionNParticleSpaceAlg.instInnerProductSpace h (n + 1))
-      (fermionicCreationComponent h f n (exteriorPower.ιMulti ℂ n g))]
-  rw [fermionicCreationComponent_ιMulti h f g]
-  have hbridge : @inner ℂ _
-        (FermionNParticleSpaceAlg.instInnerProductSpace h (n + 1)).toInner
-        (exteriorPower.ιMulti ℂ (n + 1) (Fin.cons f g))
-        (exteriorPower.ιMulti ℂ (n + 1) (Fin.cons f g))
-      = fermionGramDet h (Fin.cons f g) (Fin.cons f g) := by
-    change fermionExteriorInner h _ _ = _
-    exact fermionExteriorInner_ιMulti h (Fin.cons f g) (Fin.cons f g)
-  rw [hbridge]
-  refine le_trans (RCLike.re_le_norm _) ?_
-  refine le_trans (fermionGramDet_abs_le h (Fin.cons f g) (Fin.cons f g)) ?_
-  have hprod : (∏ i, ‖(Fin.cons f g : Fin (n + 1) → h) i‖) = ‖f‖ * ∏ i, ‖g i‖ := by
-    rw [show (fun i : Fin (n + 1) => ‖(Fin.cons f g : Fin (n + 1) → h) i‖)
-        = Fin.cons (‖f‖) (fun i => ‖g i‖) by
-          funext i; refine Fin.cases ?_ ?_ i <;> simp]
-    exact Fin.prod_cons ‖f‖ _
-  rw [hprod]
-  have hsq_g : (∏ i, ‖g i‖) ^ 2 = ∏ i, ‖g i‖ ^ 2 := by
-    rw [← Finset.prod_pow]
-  have heq : ((n + 1).factorial : ℝ) * (‖f‖ * ∏ i, ‖g i‖) * (‖f‖ * ∏ i, ‖g i‖)
-      = ((n + 1).factorial : ℝ) * ‖f‖ ^ 2 * ∏ i, ‖g i‖ ^ 2 := by
-    rw [← hsq_g]; ring
-  exact heq.le
-
-private lemma fermionicCreationComponent_ιMulti_elim0_norm_sq_le (f : h) :
-    ‖fermionicCreationComponent h f 0 (exteriorPower.ιMulti ℂ 0 (Fin.elim0))‖ ^ 2
-      ≤ ‖f‖ ^ 2 := by
-  have h_le := fermionicCreationComponent_ιMulti_norm_sq_le h (n := 0) f Fin.elim0
-  simpa using h_le
 
 private lemma contractLeft_ιMulti_eq_alt_sum
     (d : Module.Dual ℂ h) :
@@ -5432,104 +4853,6 @@ theorem creation_vacuum_component (g : h) (n : ℕ) :
     change fermionicCreationH h g (n + 1) ((vacuum h).1 (n + 1)) = 0
     rw [hvac_succ]; exact map_zero _
 
-set_option backward.isDefEq.respectTransparency false in
-theorem car_vacuum (f g : h) :
-    annihilation h f (creation h g (vacuum h)) +
-    creation h g (annihilation h f (vacuum h)) =
-    (inner (𝕜 := ℂ) f g : ℂ) • (vacuum h) := by
-  rw [vacuum_annihilation, creation_zero]
-  simp only [add_zero]
-  apply lp.ext; funext n
-  have hcv := creation_vacuum_component h g
-  set Ψ := creation h g (vacuum h) with hΨ_def
-  set ann_comp : (k : ℕ) → FermionNParticleSpace h k := fun k =>
-    fermionicAnnihilationH h f k (Ψ.1 (k + 1)) with hann_def
-  have hann_zero : ∀ k, k ≥ 1 → ann_comp k = 0 := by
-    intro k hk
-    change fermionicAnnihilationH h f k (Ψ.1 (k + 1)) = 0
-    have : Ψ.1 (k + 1) = 0 := by
-      have h2 : k + 1 ≥ 2 := by omega
-      obtain ⟨m, hm⟩ : ∃ m, k + 1 = m + 2 := ⟨k - 1, by omega⟩
-      rw [hm]; exact hcv (m + 2) ▸ rfl
-    rw [this, map_zero]
-  have hmem : Memℓp ann_comp 2 := by
-    apply (memℓp_zero ?_).of_exponent_ge zero_le
-    apply (Set.finite_singleton 0).subset
-    intro k hk
-    simp only [Set.mem_setOf_eq, Ne] at hk
-    exact Set.mem_singleton_iff.mpr (by
-      by_contra h_ne
-      have : k ≥ 1 := Nat.one_le_iff_ne_zero.mpr h_ne
-      exact hk (hann_zero k this))
-  match n with
-  | 0 =>
-    change (annihilation h f Ψ).1 0 = _
-    simp only [annihilation]
-    rw [dif_pos hmem]
-    show fermionicAnnihilationH h f 0 (Ψ.1 1) = _
-    rw [show Ψ.1 1 = fermionicCreationH h g 0 ((vacuum h).1 0) from hcv 1]
-    have hvac0 : (vacuum h).1 0 =
-        ((vacuumAlg h : FermionNParticleSpaceAlg h 0) :
-          UniformSpace.Completion (FermionNParticleSpaceAlg h 0)) := by
-      simp only [vacuum, lp.single_apply_self]
-      rfl
-    rw [hvac0]
-    rw [show fermionicCreationH h g 0
-          ((vacuumAlg h : FermionNParticleSpaceAlg h 0) :
-            UniformSpace.Completion (FermionNParticleSpaceAlg h 0))
-        = ((fermionicCreationComponentL h g 0 (vacuumAlg h) : FermionNParticleSpaceAlg h 1) :
-            UniformSpace.Completion (FermionNParticleSpaceAlg h 1)) from
-      (fermionicCreationComponentL h g 0).completion_apply_coe (vacuumAlg h)]
-    rw [show fermionicAnnihilationH h f 0
-          ((fermionicCreationComponentL h g 0 (vacuumAlg h) : FermionNParticleSpaceAlg h 1) :
-            UniformSpace.Completion (FermionNParticleSpaceAlg h 1))
-        = ((fermionicAnnihilationComponentL h f 0
-            (fermionicCreationComponentL h g 0 (vacuumAlg h)) : FermionNParticleSpaceAlg h 0) :
-            UniformSpace.Completion (FermionNParticleSpaceAlg h 0)) from
-      (fermionicAnnihilationComponentL h f 0).completion_apply_coe
-        (fermionicCreationComponentL h g 0 (vacuumAlg h))]
-    have h_alg : fermionicAnnihilationComponentL h f 0
-          (fermionicCreationComponentL h g 0 (vacuumAlg h)) =
-        (inner (𝕜 := ℂ) f g) • vacuumAlg h := by
-      change fermionicAnnihilationComponent h f 0
-          (fermionicCreationComponent h g 0 (vacuumAlg h)) =
-        (inner (𝕜 := ℂ) f g) • vacuumAlg h
-      have hvac₀_val : (vacuumAlg h : ↥(⋀[ℂ]^0 h)).val = (1 : ExteriorAlgebra ℂ h) := rfl
-      have h_create_val :
-          (fermionicCreationComponent h g 0 (vacuumAlg h) : ↥(⋀[ℂ]^1 h)).val =
-          (ExteriorAlgebra.ι ℂ (M := h)) g * (1 : ExteriorAlgebra ℂ h) := by
-        change (ExteriorAlgebra.ι ℂ (M := h)) g * (vacuumAlg h : ↥(⋀[ℂ]^0 h)).val = _
-        rw [hvac₀_val]
-      apply Subtype.ext
-      change CliffordAlgebra.contractLeft ((innerSL ℂ f).toLinearMap)
-          ((fermionicCreationComponent h g 0 (vacuumAlg h) : ↥(⋀[ℂ]^1 h)).val) = _
-      rw [h_create_val]
-      have h_car := car_sector_level h f g (1 : ExteriorAlgebra ℂ h)
-      rw [CliffordAlgebra.contractLeft_one, mul_zero, add_zero] at h_car
-      rw [h_car]
-      rfl
-    rw [h_alg]
-    rw [show ((((inner (𝕜 := ℂ) f g) • vacuumAlg h : FermionNParticleSpaceAlg h 0) :
-              UniformSpace.Completion (FermionNParticleSpaceAlg h 0)))
-        = (inner (𝕜 := ℂ) f g) •
-              ((vacuumAlg h : FermionNParticleSpaceAlg h 0) :
-                UniformSpace.Completion (FermionNParticleSpaceAlg h 0)) from
-      UniformSpace.Completion.coe_smul (inner (𝕜 := ℂ) f g) (vacuumAlg h)]
-    rw [← hvac0]
-    rfl
-  | n + 1 =>
-    change (annihilation h f Ψ).1 (n + 1) = _
-    simp only [annihilation]
-    rw [dif_pos hmem]
-    show fermionicAnnihilationH h f (n + 1) (Ψ.1 (n + 2)) = _
-    have : Ψ.1 (n + 2) = 0 := by
-      rw [show n + 2 = (n) + 2 from rfl]; exact hcv (n + 2) ▸ rfl
-    rw [this, map_zero]
-    symm; change (inner (𝕜 := ℂ) f g) • (vacuum h).1 (n + 1) = 0
-    rw [show (vacuum h).1 (n + 1) = (0 : FermionNParticleSpace h (n + 1)) from by
-      simp [vacuum]]
-    exact smul_zero _
-
 private lemma fermionicCreationH_norm_le (f : h) (n : ℕ) (y : FermionNParticleSpace h n) :
     ‖fermionicCreationH h f n y‖ ≤ ‖f‖ * ‖y‖ := by
   refine UniformSpace.Completion.induction_on y
@@ -5765,19 +5088,12 @@ theorem car (f g : h) (Ψ : FermiFockSpace h) :
     rw [hcre_valS (k + 1), hann_valS k]
     exact car_sectorH_succ h f g k (Ψ.1 (k + 1))
 
-open Classical in
 set_option backward.isDefEq.respectTransparency false in
-private lemma creation_component_eq (f : h) (Φ : FermiFockSpace h) (n : ℕ) :
-    (creation h f Φ).1 n =
-    if _h_mem : Memℓp (fun n => match n with
-      | 0 => (0 : FermionNParticleSpace h 0)
-      | n + 1 => fermionicCreationH h f n (Φ.1 n)) 2 then
-      (match n with
-      | 0 => (0 : FermionNParticleSpace h 0)
-      | n + 1 => fermionicCreationH h f n (Φ.1 n))
-    else (0 : (lp (fun n => FermionNParticleSpace h n) 2)).1 n := by
-  simp only [creation]
-  split <;> rfl
+theorem car_vacuum (f g : h) :
+    annihilation h f (creation h g (vacuum h)) +
+    creation h g (annihilation h f (vacuum h)) =
+    (inner (𝕜 := ℂ) f g : ℂ) • (vacuum h) :=
+  car h f g (vacuum h)
 
 set_option backward.isDefEq.respectTransparency false in
 theorem pauli_exclusion (f : h) (Ψ : FermiFockSpace h) :
@@ -5930,7 +5246,6 @@ end PhysProof
 
 namespace PhysProof
 assert_no_sorry FermiFockSpace.ι_mul_mem_exteriorPower
-assert_no_sorry FermiFockSpace.pauli_exclusion
 assert_no_sorry FermiFockSpace.contractLeft_mem_exteriorPower
 assert_no_sorry BoseFockSpace.annihilationOnPiTensor_respects
 assert_no_sorry FermiFockSpace.car_sector_level
@@ -5938,100 +5253,53 @@ assert_no_sorry FermiFockSpace.car_sector_graded
 assert_no_sorry BoseFockSpace.vacuum_norm
 assert_no_sorry bosonSym_re_inner_nonneg
 assert_no_sorry BoseFockSpace.annihilationComponent_adjoint
-assert_no_sorry BoseFockSpace.creation_adjoint
-assert_no_sorry FermiFockSpace.car
-assert_no_sorry BoseFockSpace.ccr
-assert_no_sorry permSum_cons_laplace
 assert_pure_kernel permSum_cons_laplace
-assert_no_sorry bosonGramPerm_cons_laplace
 assert_pure_kernel bosonGramPerm_cons_laplace
-assert_no_sorry fermionDualMapExt
 assert_pure_kernel fermionDualMapExt
-assert_no_sorry fermionDualMapExt_ιMulti
 assert_pure_kernel fermionDualMapExt_ιMulti
-assert_no_sorry fermionDualMapExt_add
 assert_pure_kernel fermionDualMapExt_add
-assert_no_sorry fermionDualMapExt_smul
 assert_pure_kernel fermionDualMapExt_smul
 assert_pure_kernel BoseFockSpace.creation_adjoint
 assert_pure_kernel BoseFockSpace.ccr
 assert_pure_kernel FermiFockSpace.car
 assert_pure_kernel FermiFockSpace.pauli_exclusion
-assert_no_sorry BoseFockSpace.vacuum_hasFiniteParticles
 assert_pure_kernel BoseFockSpace.vacuum_hasFiniteParticles
-assert_no_sorry BoseFockSpace.creation_preserve_finiteParticles
 assert_pure_kernel BoseFockSpace.creation_preserve_finiteParticles
-assert_no_sorry BoseFockSpace.annihilation_preserve_finiteParticles
 assert_pure_kernel BoseFockSpace.annihilation_preserve_finiteParticles
-assert_no_sorry BoseFockSpace.segalField_preserve_finiteParticles
 assert_pure_kernel BoseFockSpace.segalField_preserve_finiteParticles
-assert_no_sorry BoseFockSpace.creation_zero_left
 assert_pure_kernel BoseFockSpace.creation_zero_left
-assert_no_sorry BoseFockSpace.creation_add_left
 assert_pure_kernel BoseFockSpace.creation_add_left
-assert_no_sorry BoseFockSpace.creation_smul_left
 assert_pure_kernel BoseFockSpace.creation_smul_left
-assert_no_sorry BoseFockSpace.creation_neg_left
 assert_pure_kernel BoseFockSpace.creation_neg_left
-assert_no_sorry BoseFockSpace.annihilation_zero_left
 assert_pure_kernel BoseFockSpace.annihilation_zero_left
-assert_no_sorry BoseFockSpace.annihilation_add_left
 assert_pure_kernel BoseFockSpace.annihilation_add_left
-assert_no_sorry BoseFockSpace.annihilation_smul_left
 assert_pure_kernel BoseFockSpace.annihilation_smul_left
-assert_no_sorry BoseFockSpace.annihilation_neg_left
 assert_pure_kernel BoseFockSpace.annihilation_neg_left
-assert_no_sorry BoseFockSpace.segalField_zero
 assert_pure_kernel BoseFockSpace.segalField_zero
-assert_no_sorry BoseFockSpace.segalField_neg
 assert_pure_kernel BoseFockSpace.segalField_neg
-assert_no_sorry BoseFockSpace.segalField_add_left
 assert_pure_kernel BoseFockSpace.segalField_add_left
-assert_no_sorry BoseFockSpace.segalField_smul_real
 assert_pure_kernel BoseFockSpace.segalField_smul_real
-assert_no_sorry BoseFockSpace.segalField_map_zero
 assert_pure_kernel BoseFockSpace.segalField_map_zero
-assert_no_sorry BoseFockSpace.segalField_map_add
 assert_pure_kernel BoseFockSpace.segalField_map_add
-assert_no_sorry BoseFockSpace.segalField_map_smul
 assert_pure_kernel BoseFockSpace.segalField_map_smul
-assert_no_sorry BoseFockSpace.segalField_map_neg
 assert_pure_kernel BoseFockSpace.segalField_map_neg
-assert_no_sorry BoseFockSpace.segalField_map_sub
 assert_pure_kernel BoseFockSpace.segalField_map_sub
-assert_no_sorry BoseFockSpace.segalField_symmetric
 assert_pure_kernel BoseFockSpace.segalField_symmetric
-assert_no_sorry BoseFockSpace.annihilation_vacuum
 assert_pure_kernel BoseFockSpace.annihilation_vacuum
-assert_no_sorry BoseFockSpace.segalField_vacuum_vev_zero
 assert_pure_kernel BoseFockSpace.segalField_vacuum_vev_zero
-assert_no_sorry BoseFockSpace.segalField_twoPoint_vacuum
 assert_pure_kernel BoseFockSpace.segalField_twoPoint_vacuum
-assert_no_sorry BoseFockSpace.segalField_vacuum_inner_eq
 assert_pure_kernel BoseFockSpace.segalField_vacuum_inner_eq
-assert_no_sorry BoseFockSpace.segalField_vacuum_norm_sq
 assert_pure_kernel BoseFockSpace.segalField_vacuum_norm_sq
-assert_no_sorry BoseFockSpace.segalField_vacuum_norm
 assert_pure_kernel BoseFockSpace.segalField_vacuum_norm
-assert_no_sorry BoseFockSpace.creation_comm
 assert_pure_kernel BoseFockSpace.creation_comm
-assert_no_sorry BoseFockSpace.annihilation_comm
 assert_pure_kernel BoseFockSpace.annihilation_comm
-assert_no_sorry BoseFockSpace.segalField_commutator
 assert_pure_kernel BoseFockSpace.segalField_commutator
-assert_no_sorry BoseFockSpace.segalField_comm_of_inner_eq
 assert_pure_kernel BoseFockSpace.segalField_comm_of_inner_eq
-assert_no_sorry BoseFockSpace.segalField_noncomm_of_inner_ne
 assert_pure_kernel BoseFockSpace.segalField_noncomm_of_inner_ne
-assert_no_sorry BoseFockSpace.segalField_noncomm_I_smul
 assert_pure_kernel BoseFockSpace.segalField_noncomm_I_smul
-assert_no_sorry BoseFockSpace.conjugateMomentum_eq_segalField_I_smul
 assert_pure_kernel BoseFockSpace.conjugateMomentum_eq_segalField_I_smul
-assert_no_sorry BoseFockSpace.conjugateMomentum_preserve_finiteParticles
 assert_pure_kernel BoseFockSpace.conjugateMomentum_preserve_finiteParticles
-assert_no_sorry BoseFockSpace.conjugateMomentum_symmetric
 assert_pure_kernel BoseFockSpace.conjugateMomentum_symmetric
-assert_no_sorry BoseFockSpace.segalField_conjugateMomentum_commutator
 assert_pure_kernel BoseFockSpace.segalField_conjugateMomentum_commutator
 end PhysProof
 

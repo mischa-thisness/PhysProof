@@ -1655,47 +1655,12 @@ theorem isPermuteInvariant_reflectedProductForm {n : ℕ} {L : Functional n}
   intro σ f g
   simp [reflectedProductForm_apply, timeReflect_permute, hL]
 
-example : integral 1 (unitBump 1) = 1 := integral_unitBump 1
 example : integral 2 ≠ 0 := integral_ne_zero 2
-example (f : Test 2) : timeReflect (timeReflect f) = f := timeReflect_involutive f
-example (f : Test 2) : spaceReflect (spaceReflect f) = f := spaceReflect_involutive f
-example (f : Test 2) : timeReflect (spaceReflect f) = spaceReflect (timeReflect f) :=
-  timeReflect_spaceReflect f
-example (f : Test 2) : permute (Equiv.swap (0 : Fin 2) 1) (permute (Equiv.swap 0 1) f) = f := by
-  simpa using permute_symm_apply (Equiv.swap (0 : Fin 2) 1) f
-example : (0 : Test 2) ∈ positiveTimeSubmodule 2 := (positiveTimeSubmodule 2).zero_mem
-example : (0 : Test 2) ∈ negativeTimeSubmodule 2 := (negativeTimeSubmodule 2).zero_mem
-example (a : Spacetime) (f : Test 2) :
-    timeReflect (blockTranslate a f) = blockTranslate (timeReflectSpacetime a) (timeReflect f) :=
-  timeReflect_blockTranslate a f
-example (a : Spacetime) (f : Test 2) :
-    spaceReflect (blockTranslate a f) =
-      blockTranslate (spaceReflectSpacetime a) (spaceReflect f) :=
-  spaceReflect_blockTranslate a f
-example : IsOSReflectionPositive (reflectedProductForm (integral 2)) :=
-  isOSReflectionPositive_reflectedProductForm (integral 2)
 example : reflectedProductForm (integral 2) ≠ 0 :=
   reflectedProductForm_integral_ne_zero 2
 example : Nontrivial (OSPreHilbert (reflectedProductForm (integral 0))
     (isOSReflectionPositive_reflectedProductForm (integral 0))) :=
   osPreHilbert_reflectedProductForm_integral_zero_nontrivial
-example (f : positiveTimeSubmodule 2) :
-    positiveTimeSpaceReflect (positiveTimeSpaceReflect f) = f :=
-  positiveTimeSpaceReflect_involutive f
-example (f : positiveTimeSubmodule 2) :
-    positiveTimePermute (1 : Equiv.Perm (Fin 2)) f = f :=
-  positiveTimePermute_one f
-example : IsBlockTranslateInvariant (reflectedProductForm (integral 2)) :=
-  isBlockTranslateInvariant_reflectedProductForm_integral 2
-example (t : ℝ) (ht : 0 ≤ t)
-    (x : OSPreHilbert (reflectedProductForm (integral 2))
-      (isOSReflectionPositive_reflectedProductForm (integral 2))) :
-    0 ≤ osInnerProduct (reflectedProductForm (integral 2))
-      (isOSReflectionPositive_reflectedProductForm (integral 2)) x
-      (osTimeTranslate (reflectedProductForm (integral 2))
-        (isOSReflectionPositive_reflectedProductForm (integral 2))
-        (isBlockTranslateInvariant_reflectedProductForm_integral 2) t ht x) :=
-  osInnerProduct_osTimeTranslate_self_nonneg _ _ _ t ht x
 
 assert_pure_kernel translate_continuous
 assert_pure_kernel translate_inverse

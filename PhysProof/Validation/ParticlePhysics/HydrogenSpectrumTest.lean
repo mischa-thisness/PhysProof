@@ -2,7 +2,6 @@ import PhysProof.Validation.TestablePrediction
 import PhysProof.Validation.ParticlePhysics.SpectralTest
 import PhysProof.Validation.ParticleZooTest
 import PhysProof.Computable.HydrogenSpectrum
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Hydrogen Spectrum — Computable Bohr Ladder vs NIST Lines — The computable Bohr ladder of PhysProof/Computable/HydrogenSpectrum.lean meets three real NIST data. -/
@@ -631,13 +630,6 @@ theorem hspec_w34_pfund_alpha_matches_derived :
   · norm_num [hydrogenTransition, hydrogenEnergy, rydbergEnergy_eV]
   · norm_num [hydrogenTransition, hydrogenEnergy, rydbergEnergy_eV]
 
-assert_no_sorry rydbergEnergy_eV_matches_derived
-assert_no_sorry hydrogen_lyman_alpha_matches_derived
-assert_no_sorry lymanAlphaReducedMassTest_consistent
-assert_no_sorry balmerAlphaReducedMassTest_consistent
-assert_no_sorry hydrogenIonizationReducedMassTest_consistent
-assert_no_sorry lymanAlpha_infiniteMass_bohr_falsified
-assert_no_sorry hydrogen_ionization_dirac_sandwich
 assert_pure_kernel rydbergEnergy_eV_matches_derived
 assert_pure_kernel hydrogen_ground_state_matches_derived
 assert_pure_kernel hydrogen_lyman_alpha_matches_derived

@@ -107,9 +107,6 @@ theorem finiteVolume_count_family_law (ρ : ℝ≥0) (A : ι → Set Spacetime)
       Measure.pi (fun i => (poissonMeasure (ρ * (volume (A i)).toNNReal)).map
         (fun n : ℕ => (n : ℝ))) := by
   classical
-  haveI : IsProbabilityMeasure ((samplingLaw ρ).map
-      (fun ω i => (sampleMeasure ω).real (A i))) :=
-    inferInstance
   apply Measure.ext_of_charFunDual
   funext L
   rw [finiteVolume_family_charFun ρ A hA hv hd L, Complex.exp_sum, charFunDual_pi]
@@ -128,9 +125,6 @@ theorem finiteVolume_count_marginal [Finite ι] (ρ : ℝ≥0) (A : ι → Set S
       (poissonMeasure (ρ * (volume (A i)).toNNReal)).map (fun n : ℕ => (n : ℝ)) := by
   classical
   letI := Fintype.ofFinite ι
-  haveI : ∀ i : ι, IsProbabilityMeasure ((poissonMeasure
-      (ρ * (volume (A i)).toNNReal)).map (fun n : ℕ => (n : ℝ))) :=
-    fun _ => inferInstance
   have h := congrArg (Measure.map (Function.eval i)) (finiteVolume_count_family_law ρ A hA hv hd)
   rw [Measure.map_map (measurable_pi_apply i)
     (Measurable.of_eval (fun i => bounded_count_measurable _ (hA i))),

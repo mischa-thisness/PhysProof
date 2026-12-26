@@ -162,11 +162,6 @@ theorem oneParticle_control :
     exact hb.trans_lt (by simpa only [one_mul] using
       mul_lt_mul_of_pos_right he (norm_pos_iff.mpr hΨ))
 
-example (τ : ℝ) (hτ : 0 ≤ τ) :
-    ‖evolution 1 one_pos τ hτ - vacuumProjection 1 one_pos‖ ≤
-      Real.exp (-(2 * Real.pi * 1) * τ) :=
-  norm_evolution_sub_vacuumProjection_le 1 one_pos τ hτ
-
 assert_pure_kernel evolution
 assert_pure_kernel vacuumProjection
 assert_pure_kernel centered

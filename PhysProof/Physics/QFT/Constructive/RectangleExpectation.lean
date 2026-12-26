@@ -127,22 +127,14 @@ theorem anchorW_zero_zero (β : ℝ) : anchorW β 0 0 = 1 :=
 theorem abs_anchorW_le_one (β : ℝ) (I J : ℕ) : |anchorW β I J| ≤ 1 :=
   abs_wilsonW_le_one _ _ _ _ _ _ _
 
-noncomputable def anchorCreutzRatio (β : ℝ) (I J : ℕ) : ℝ :=
-  Constructive.creutzRatio (anchorW β) I J
-
 example (β : ℝ) : |anchorW β 3 2| ≤ 1 := abs_anchorW_le_one β 3 2
 
 end LatticeRectangle
 end PhysProof
 
 namespace PhysProof.LatticeRectangle
-assert_no_sorry abs_loopObservable_le_one
-assert_no_sorry loopObservable_nil
 assert_no_sorry integrable_loopObservable
 assert_no_sorry abs_loopExpectation_le_one
-assert_no_sorry wilsonW_one_one
-assert_no_sorry wilsonW_zero_zero
-assert_no_sorry anchorW_zero_zero
 end PhysProof.LatticeRectangle
 
 namespace PhysProof.LatticeRectangle

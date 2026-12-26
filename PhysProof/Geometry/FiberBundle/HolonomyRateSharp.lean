@@ -1,6 +1,5 @@
 import PhysProof.Geometry.FiberBundle.HolonomyIdentification
 import Mathlib.Analysis.Normed.Algebra.QuaternionExponential
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! The quaternion plaquette, exactly — road-002 U6c — the exact norm of the quaternion group commutator. -/
@@ -150,18 +149,6 @@ theorem rectHolonomy_quat_eq_one_iff (S T : ℝ) :
 end Identification
 end UnitaryBundleLift
 end PhysProof
-
-namespace PhysProof.UnitaryBundleLift.Identification
-assert_no_sorry exp_smul_quatI
-assert_no_sorry exp_smul_quatJ
-assert_no_sorry rectHolonomy_quat_eq
-assert_no_sorry rectHolonomy_quat_sub_one_eq
-assert_no_sorry norm_rectHolonomy_quat_sub_one
-assert_no_sorry rectHolonomy_quat_eq_one_iff
-assert_no_sorry plaquette_quat_lower_bound
-assert_no_sorry norm_constF_quat
-assert_no_sorry constF_quat_eq
-end PhysProof.UnitaryBundleLift.Identification
 
 namespace PhysProof.UnitaryBundleLift.Identification
 assert_pure_kernel exp_smul_quatI

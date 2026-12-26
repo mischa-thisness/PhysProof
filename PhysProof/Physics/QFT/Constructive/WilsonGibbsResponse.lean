@@ -2,7 +2,6 @@ import PhysProof.Physics.QFT.Constructive.WilsonTorusNondegenerate
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Response of the actual finite Wilson probability law — Establishes that for a fixed bounded measurable real observable, differentiating its expectation with respect to the coupling gives minus. -/
@@ -224,11 +223,6 @@ example : HasDerivAt (fun b => ∫ _U : ConfigSpace 2 (Edge 4 4), (1 : ℝ)
     ∂wilsonGibbs (torusPlaquettes 4 4) b) 0 (1 / 320) :=
   hasDerivAt_constant _ 1 (1 / 320)
 
-assert_no_sorry hasDerivAt_weightedIntegral
-assert_no_sorry hasDerivAt_gibbsExpectation
-assert_no_sorry hasDerivAt_wilsonGibbs
-assert_no_sorry hasDerivAt_meanAction
-assert_no_sorry fourAction_response_neg
 assert_pure_kernel hasDerivAt_weighted_pointwise
 assert_pure_kernel hasDerivAt_weightedIntegral
 assert_pure_kernel hasDerivAt_partitionZ

@@ -1,7 +1,6 @@
 import Mathlib.Algebra.Star.Subalgebra
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Analysis.SpectralTheory.BorelPVM4FunctionalCalculus
 import PhysProof.Physics.QFT.Axioms.HaagKastler
 import PhysProof.Util.AssertPureKernel
@@ -218,10 +217,6 @@ structure BoundedHKNet (H : Type*) [NormedAddCommGroup H]
 section Consequences
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-
-theorem star_eq_adjoint_on_clm (A : H →L[ℂ] H) :
-    star A = ContinuousLinearMap.adjoint A :=
-  ContinuousLinearMap.star_eq_adjoint A
 
 theorem BoundedHKNet.localAlg_one_mem (net : BoundedHKNet H) (O : CausalDiamond) :
     (1 : H →L[ℂ] H) ∈ net.localAlg O :=
@@ -813,24 +808,6 @@ example {A B : QubitHilbert →L[ℂ] QubitHilbert}
     A * B - B * A = 0 :=
   (gappedQubitBoundedHKNet 1 one_pos).commutator_eq_zero_of_spacelike
     (spacelikeSeparated_right_left one_pos) hA hB
-
-assert_no_sorry CausalDiamond
-assert_no_sorry SpacelikeSeparated
-assert_no_sorry spacelikeSeparated_right_left
-assert_no_sorry BoundedHKNet
-assert_no_sorry BoundedHKNet.localAlg_mul_mem
-assert_no_sorry BoundedHKNet.localAlg_star_mem
-assert_no_sorry BoundedHKNet.commutator_eq_zero_of_spacelike
-assert_no_sorry BoundedHKNet.isotony_commute_mono
-assert_no_sorry BoundedHKNet.translationRep_zero
-assert_no_sorry BoundedHKNet.translationRep_add
-assert_no_sorry BoundedHKNet.translationRep_stronglyContinuous
-assert_no_sorry BoundedHKNet.hasJointMassGap
-assert_no_sorry vacuumBoundedHKNet
-assert_no_sorry not_hasJointMassGap_vacuumBoundedHKNet
-assert_no_sorry gappedQubitBoundedHKNet
-assert_no_sorry gappedQubitBoundedHKNet_hasJointMassGap
-assert_no_sorry boundedHKNet_jointMassGap_satisfiable
 
 assert_pure_kernel CausalDiamond
 assert_pure_kernel SpacelikeSeparated

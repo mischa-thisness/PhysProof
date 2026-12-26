@@ -967,6 +967,15 @@ theorem mutualInformation_inter_union_eq_vonNeumannEntropy_inter
     Finset.union_eq_right.mpr (Finset.inter_subset_left.trans Finset.subset_union_left)
   rw [habs, add_sub_cancel_right]
 
+private theorem conditionalEntropy_sub_of_subset
+    {q : ℕ} (Ω : State L q) {X Y X' Y' : Finset (Vertex L)} (h : Y ⊆ X) (h' : Y' ⊆ X') :
+    conditionalEntropy Ω X Y - conditionalEntropy Ω X' Y' =
+      (vonNeumannEntropy Ω X - vonNeumannEntropy Ω X') -
+        (vonNeumannEntropy Ω Y - vonNeumannEntropy Ω Y') := by
+  unfold conditionalEntropy
+  rw [Finset.union_eq_left.mpr h, Finset.union_eq_left.mpr h']
+  ring
+
 theorem abs_conditionalEntropy_union_inter_sub_le_two_sum_singleton
     {q : ℕ} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (A A' B B' : Finset (Vertex L)) :
@@ -974,18 +983,9 @@ theorem abs_conditionalEntropy_union_inter_sub_le_two_sum_singleton
         conditionalEntropy Ω (A' ∪ B') (A' ∩ B')| ≤
       2 * ((∑ x ∈ symmDiff A A', vonNeumannEntropy Ω {x}) +
         ∑ x ∈ symmDiff B B', vonNeumannEntropy Ω {x}) := by
-  have habs : (A ∪ B) ∪ (A ∩ B) = A ∪ B :=
-    Finset.union_eq_left.mpr (Finset.inter_subset_left.trans Finset.subset_union_left)
-  have habs' : (A' ∪ B') ∪ (A' ∩ B') = A' ∪ B' :=
-    Finset.union_eq_left.mpr (Finset.inter_subset_left.trans Finset.subset_union_left)
-  have hrew : conditionalEntropy Ω (A ∪ B) (A ∩ B) -
-      conditionalEntropy Ω (A' ∪ B') (A' ∩ B') =
-      (vonNeumannEntropy Ω (A ∪ B) - vonNeumannEntropy Ω (A' ∪ B')) -
-        (vonNeumannEntropy Ω (A ∩ B) - vonNeumannEntropy Ω (A' ∩ B')) := by
-    unfold conditionalEntropy
-    rw [habs, habs']
-    ring
-  rw [hrew]
+  rw [conditionalEntropy_sub_of_subset Ω (X := A ∪ B) (Y := A ∩ B) (X' := A' ∪ B') (Y' := A' ∩ B')
+    (Finset.inter_subset_left.trans Finset.subset_union_left)
+    (Finset.inter_subset_left.trans Finset.subset_union_left)]
   have htri := abs_sub (vonNeumannEntropy Ω (A ∪ B) - vonNeumannEntropy Ω (A' ∪ B'))
     (vonNeumannEntropy Ω (A ∩ B) - vonNeumannEntropy Ω (A' ∩ B'))
   have hu := abs_vonNeumannEntropy_union_sub_le_sum_singleton Ω hΩ A A' B B'
@@ -1009,18 +1009,9 @@ theorem abs_conditionalEntropy_union_inter_sub_le_two_card
     |conditionalEntropy Ω (A ∪ B) (A ∩ B) -
         conditionalEntropy Ω (A' ∪ B') (A' ∩ B')| ≤
       2 * (((symmDiff A A').card : ℝ) + (symmDiff B B').card) * Real.log q := by
-  have habs : (A ∪ B) ∪ (A ∩ B) = A ∪ B :=
-    Finset.union_eq_left.mpr (Finset.inter_subset_left.trans Finset.subset_union_left)
-  have habs' : (A' ∪ B') ∪ (A' ∩ B') = A' ∪ B' :=
-    Finset.union_eq_left.mpr (Finset.inter_subset_left.trans Finset.subset_union_left)
-  have hrew : conditionalEntropy Ω (A ∪ B) (A ∩ B) -
-      conditionalEntropy Ω (A' ∪ B') (A' ∩ B') =
-      (vonNeumannEntropy Ω (A ∪ B) - vonNeumannEntropy Ω (A' ∪ B')) -
-        (vonNeumannEntropy Ω (A ∩ B) - vonNeumannEntropy Ω (A' ∩ B')) := by
-    unfold conditionalEntropy
-    rw [habs, habs']
-    ring
-  rw [hrew]
+  rw [conditionalEntropy_sub_of_subset Ω (X := A ∪ B) (Y := A ∩ B) (X' := A' ∪ B') (Y' := A' ∩ B')
+    (Finset.inter_subset_left.trans Finset.subset_union_left)
+    (Finset.inter_subset_left.trans Finset.subset_union_left)]
   have htri := abs_sub (vonNeumannEntropy Ω (A ∪ B) - vonNeumannEntropy Ω (A' ∪ B'))
     (vonNeumannEntropy Ω (A ∩ B) - vonNeumannEntropy Ω (A' ∩ B'))
   have hu := abs_vonNeumannEntropy_union_sub_le_card Ω hΩ A A' B B'
@@ -1042,18 +1033,9 @@ theorem abs_conditionalEntropy_union_inter_sub_le_add_two_min_colRow_log_bdry_of
         conditionalEntropy Ω (A' ∪ B') (A' ∩ B')| ≤
       (2 * min (S₁.card : ℝ) (R₁.card : ℝ) * Real.log q) * boundary (symmDiff A A') +
         (2 * min (S₂.card : ℝ) (R₂.card : ℝ) * Real.log q) * boundary (symmDiff B B') := by
-  have habs : (A ∪ B) ∪ (A ∩ B) = A ∪ B :=
-    Finset.union_eq_left.mpr (Finset.inter_subset_left.trans Finset.subset_union_left)
-  have habs' : (A' ∪ B') ∪ (A' ∩ B') = A' ∪ B' :=
-    Finset.union_eq_left.mpr (Finset.inter_subset_left.trans Finset.subset_union_left)
-  have hrew : conditionalEntropy Ω (A ∪ B) (A ∩ B) -
-      conditionalEntropy Ω (A' ∪ B') (A' ∩ B') =
-      (vonNeumannEntropy Ω (A ∪ B) - vonNeumannEntropy Ω (A' ∪ B')) -
-        (vonNeumannEntropy Ω (A ∩ B) - vonNeumannEntropy Ω (A' ∩ B')) := by
-    unfold conditionalEntropy
-    rw [habs, habs']
-    ring
-  rw [hrew]
+  rw [conditionalEntropy_sub_of_subset Ω (X := A ∪ B) (Y := A ∩ B) (X' := A' ∪ B') (Y' := A' ∩ B')
+    (Finset.inter_subset_left.trans Finset.subset_union_left)
+    (Finset.inter_subset_left.trans Finset.subset_union_left)]
   have htri := abs_sub (vonNeumannEntropy Ω (A ∪ B) - vonNeumannEntropy Ω (A' ∪ B'))
     (vonNeumannEntropy Ω (A ∩ B) - vonNeumannEntropy Ω (A' ∩ B'))
   have hu := abs_vonNeumannEntropy_union_sub_le_add_min_colRow_log_bdry_of_properBox₂ Ω hΩ
@@ -1671,20 +1653,9 @@ theorem abs_conditionalEntropy_symmDiff_sdiff_sub_le_two_sum_singleton
         conditionalEntropy Ω (symmDiff A' B') (A' \ B')| ≤
       2 * ((∑ x ∈ symmDiff A A', vonNeumannEntropy Ω {x}) +
         ∑ x ∈ symmDiff B B', vonNeumannEntropy Ω {x}) := by
-  have habs : symmDiff A B ∪ (A \ B) = symmDiff A B :=
-    Finset.union_eq_left.mpr
-      (fun _ hx => Finset.mem_symmDiff.mpr (Or.inl (Finset.mem_sdiff.mp hx)))
-  have habs' : symmDiff A' B' ∪ (A' \ B') = symmDiff A' B' :=
-    Finset.union_eq_left.mpr
-      (fun _ hx => Finset.mem_symmDiff.mpr (Or.inl (Finset.mem_sdiff.mp hx)))
-  have hrew : conditionalEntropy Ω (symmDiff A B) (A \ B) -
-      conditionalEntropy Ω (symmDiff A' B') (A' \ B') =
-      (vonNeumannEntropy Ω (symmDiff A B) - vonNeumannEntropy Ω (symmDiff A' B')) -
-        (vonNeumannEntropy Ω (A \ B) - vonNeumannEntropy Ω (A' \ B')) := by
-    unfold conditionalEntropy
-    rw [habs, habs']
-    ring
-  rw [hrew]
+  rw [conditionalEntropy_sub_of_subset Ω (X := symmDiff A B) (Y := A \ B) (X' := symmDiff A' B') (Y' := A' \ B')
+    (fun _ hx => Finset.mem_symmDiff.mpr (Or.inl (Finset.mem_sdiff.mp hx)))
+    (fun _ hx => Finset.mem_symmDiff.mpr (Or.inl (Finset.mem_sdiff.mp hx)))]
   have htri := abs_sub
     (vonNeumannEntropy Ω (symmDiff A B) - vonNeumannEntropy Ω (symmDiff A' B'))
     (vonNeumannEntropy Ω (A \ B) - vonNeumannEntropy Ω (A' \ B'))
@@ -1698,20 +1669,9 @@ theorem abs_conditionalEntropy_symmDiff_sdiff_sub_le_two_card
     |conditionalEntropy Ω (symmDiff A B) (A \ B) -
         conditionalEntropy Ω (symmDiff A' B') (A' \ B')| ≤
       2 * (((symmDiff A A').card : ℝ) + (symmDiff B B').card) * Real.log q := by
-  have habs : symmDiff A B ∪ (A \ B) = symmDiff A B :=
-    Finset.union_eq_left.mpr
-      (fun _ hx => Finset.mem_symmDiff.mpr (Or.inl (Finset.mem_sdiff.mp hx)))
-  have habs' : symmDiff A' B' ∪ (A' \ B') = symmDiff A' B' :=
-    Finset.union_eq_left.mpr
-      (fun _ hx => Finset.mem_symmDiff.mpr (Or.inl (Finset.mem_sdiff.mp hx)))
-  have hrew : conditionalEntropy Ω (symmDiff A B) (A \ B) -
-      conditionalEntropy Ω (symmDiff A' B') (A' \ B') =
-      (vonNeumannEntropy Ω (symmDiff A B) - vonNeumannEntropy Ω (symmDiff A' B')) -
-        (vonNeumannEntropy Ω (A \ B) - vonNeumannEntropy Ω (A' \ B')) := by
-    unfold conditionalEntropy
-    rw [habs, habs']
-    ring
-  rw [hrew]
+  rw [conditionalEntropy_sub_of_subset Ω (X := symmDiff A B) (Y := A \ B) (X' := symmDiff A' B') (Y' := A' \ B')
+    (fun _ hx => Finset.mem_symmDiff.mpr (Or.inl (Finset.mem_sdiff.mp hx)))
+    (fun _ hx => Finset.mem_symmDiff.mpr (Or.inl (Finset.mem_sdiff.mp hx)))]
   have htri := abs_sub
     (vonNeumannEntropy Ω (symmDiff A B) - vonNeumannEntropy Ω (symmDiff A' B'))
     (vonNeumannEntropy Ω (A \ B) - vonNeumannEntropy Ω (A' \ B'))
@@ -1734,20 +1694,9 @@ theorem abs_conditionalEntropy_symmDiff_sdiff_sub_le_add_two_min_colRow_log_bdry
         conditionalEntropy Ω (symmDiff A' B') (A' \ B')| ≤
       (2 * min (S₁.card : ℝ) (R₁.card : ℝ) * Real.log q) * boundary (symmDiff A A') +
         (2 * min (S₂.card : ℝ) (R₂.card : ℝ) * Real.log q) * boundary (symmDiff B B') := by
-  have habs : symmDiff A B ∪ (A \ B) = symmDiff A B :=
-    Finset.union_eq_left.mpr
-      (fun _ hx => Finset.mem_symmDiff.mpr (Or.inl (Finset.mem_sdiff.mp hx)))
-  have habs' : symmDiff A' B' ∪ (A' \ B') = symmDiff A' B' :=
-    Finset.union_eq_left.mpr
-      (fun _ hx => Finset.mem_symmDiff.mpr (Or.inl (Finset.mem_sdiff.mp hx)))
-  have hrew : conditionalEntropy Ω (symmDiff A B) (A \ B) -
-      conditionalEntropy Ω (symmDiff A' B') (A' \ B') =
-      (vonNeumannEntropy Ω (symmDiff A B) - vonNeumannEntropy Ω (symmDiff A' B')) -
-        (vonNeumannEntropy Ω (A \ B) - vonNeumannEntropy Ω (A' \ B')) := by
-    unfold conditionalEntropy
-    rw [habs, habs']
-    ring
-  rw [hrew]
+  rw [conditionalEntropy_sub_of_subset Ω (X := symmDiff A B) (Y := A \ B) (X' := symmDiff A' B') (Y' := A' \ B')
+    (fun _ hx => Finset.mem_symmDiff.mpr (Or.inl (Finset.mem_sdiff.mp hx)))
+    (fun _ hx => Finset.mem_symmDiff.mpr (Or.inl (Finset.mem_sdiff.mp hx)))]
   have htri := abs_sub
     (vonNeumannEntropy Ω (symmDiff A B) - vonNeumannEntropy Ω (symmDiff A' B'))
     (vonNeumannEntropy Ω (A \ B) - vonNeumannEntropy Ω (A' \ B'))

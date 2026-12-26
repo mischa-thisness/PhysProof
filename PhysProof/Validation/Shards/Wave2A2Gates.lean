@@ -142,25 +142,9 @@ def rvmShellDatum : OAI.RVM.Datum where
   E₀ := rvmShellE0
   B₀ := fun _ => 0
 
-private lemma rvm_norm_sq_eq_sum (x : OAI.RVM.Vec) :
-    ‖x‖ ^ 2 = ∑ i : Fin 3, (x i) ^ 2 := by
-  rw [EuclideanSpace.norm_sq_eq]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Real.norm_eq_abs, sq_abs]
-
 private lemma rvm_contDiff_norm_of_ne_zero {x : OAI.RVM.Vec} (hx : x ≠ 0) :
-    ContDiffAt ℝ ∞ (fun y : OAI.RVM.Vec => ‖y‖) x := by
-  have hsq : ContDiffAt ℝ ∞ (fun y : OAI.RVM.Vec => ‖y‖ ^ 2) x := by
-    have heq : (fun y : OAI.RVM.Vec => ‖y‖ ^ 2) = fun y => ∑ i : Fin 3, (y i) ^ 2 :=
-      funext rvm_norm_sq_eq_sum
-    rw [heq]
-    exact ContDiffAt.sum fun i _ =>
-      ((EuclideanSpace.proj i : OAI.RVM.Vec →L[ℝ] ℝ).contDiff.contDiffAt).pow 2
-  have hpos : ‖x‖ ^ 2 ≠ 0 := by positivity
-  have hsqrt := (Real.contDiffAt_sqrt hpos).comp x hsq
-  have heq : (Real.sqrt ∘ fun y : OAI.RVM.Vec => ‖y‖ ^ 2) = fun y => ‖y‖ :=
-    funext fun y => Real.sqrt_sq (norm_nonneg y)
-  rwa [heq] at hsqrt
+    ContDiffAt ℝ ∞ (fun y : OAI.RVM.Vec => ‖y‖) x :=
+  contDiffAt_norm ℝ hx
 
 private lemma rvm_contDiff_invCube_of_ne_zero {x : OAI.RVM.Vec} (hx : x ≠ 0) :
     ContDiffAt ℝ ∞ rvmInvCube x := by
@@ -193,7 +177,7 @@ private lemma rvm_contDiff_shellE0 : ContDiff ℝ ∞ rvmShellE0 := by
   · have hx : x ≠ 0 := fun h0 => h (by simp [h0])
     have hsq : ContDiffAt ℝ ∞ (fun y : OAI.RVM.Vec => ‖y‖ ^ 2 - 1) x := by
       have heq : (fun y : OAI.RVM.Vec => ‖y‖ ^ 2 - 1) =
-          fun y => (∑ i : Fin 3, (y i) ^ 2) - 1 := funext fun y => by rw [rvm_norm_sq_eq_sum]
+          fun y => (∑ i : Fin 3, (y i) ^ 2) - 1 := funext fun y => by rw [EuclideanSpace.real_norm_sq_eq]
       rw [heq]
       exact (ContDiffAt.sum fun i _ =>
         ((EuclideanSpace.proj i : OAI.RVM.Vec →L[ℝ] ℝ).contDiff.contDiffAt).pow 2).sub
@@ -207,7 +191,7 @@ private lemma rvm_hasFDerivAt_norm_sq (x : OAI.RVM.Vec) (i : Fin 3) :
   have heq : (fun t : ℝ => ‖x + t • OAI.RVM.basis i‖ ^ 2) =
       fun t => ∑ j : Fin 3, (x j + t * (OAI.RVM.basis i j)) ^ 2 := by
     ext t
-    rw [rvm_norm_sq_eq_sum]
+    rw [EuclideanSpace.real_norm_sq_eq]
     refine Finset.sum_congr rfl fun j _ => by simp
   rw [heq]
   have hd : HasDerivAt (fun t : ℝ => ∑ j : Fin 3, (x j + t * OAI.RVM.basis i j) ^ 2)
@@ -304,7 +288,7 @@ private lemma rvm_rho0_eq (x : OAI.RVM.Vec) :
       simp only [Pi.mul_apply, zero_smul, add_zero]
       ring
     rw [Finset.sum_congr rfl fun i _ => hpart i, Finset.sum_add_distrib]
-    have hsum_sq : (∑ i : Fin 3, (x i) ^ 2) = ‖x‖ ^ 2 := (rvm_norm_sq_eq_sum x).symm
+    have hsum_sq : (∑ i : Fin 3, (x i) ^ 2) = ‖x‖ ^ 2 := (EuclideanSpace.real_norm_sq_eq x).symm
     have h1 : (∑ i : Fin 3, (2 * deriv Real.smoothTransition (‖x‖ ^ 2 - 1) * (x i) ^ 2) *
         (‖x‖ ^ 3)⁻¹) = 2 * deriv Real.smoothTransition (‖x‖ ^ 2 - 1) / ‖x‖ := by
       have : ∀ i : Fin 3, (2 * deriv Real.smoothTransition (‖x‖ ^ 2 - 1) * (x i) ^ 2) *
@@ -364,22 +348,6 @@ private lemma rvm_invCube_scale {t : ℝ} (ht : 0 < t) (x : OAI.RVM.Vec) :
   congr 1
   rw [zpow_neg, zpow_ofNat]
   field_simp [ht.ne']
-
-private lemma rvm_iteratedFDeriv_congr {f g : OAI.RVM.Vec → OAI.RVM.Vec} (n : ℕ) :
-    ∀ {x : OAI.RVM.Vec}, f =ᶠ[𝓝 x] g →
-      iteratedFDeriv ℝ n f x = iteratedFDeriv ℝ n g x := by
-  induction n with
-  | zero =>
-    intro x h
-    ext m
-    simp [iteratedFDeriv_zero_apply, h.eq_of_nhds]
-  | succ n ih =>
-    intro x h
-    have h_ev : iteratedFDeriv ℝ n f =ᶠ[𝓝 x] iteratedFDeriv ℝ n g := by
-      filter_upwards [h.eventually_nhds] with y hy
-      exact ih hy
-    rw [iteratedFDeriv_succ_eq_comp_left, iteratedFDeriv_succ_eq_comp_left]
-    simp only [Function.comp_apply, h_ev.fderiv_eq]
 
 private lemma rvm_iteratedFDeriv_invCube_eq (n : ℕ) {t : ℝ} (ht : 0 < t) :
     ∀ {x : OAI.RVM.Vec}, x ≠ 0 →
@@ -465,7 +433,7 @@ private lemma rvm_shellE0_boundedSmooth : OAI.RVM.BoundedSmooth rvmShellE0 := by
       filter_upwards [hopen.mem_nhds hgt] with y hy
       exact rvm_shellE0_eq_invCube_of_norm_ge_sqrt2 (le_of_lt hy)
     have hiter_eq : iteratedFDeriv ℝ n rvmShellE0 x = iteratedFDeriv ℝ n rvmInvCube x :=
-      rvm_iteratedFDeriv_congr n heq_loc
+      (Filter.EventuallyEq.iteratedFDeriv (𝕜 := ℝ) heq_loc n).eq_of_nhds
     rw [hiter_eq]
     have ht : 0 < ‖x‖ := by linarith
     let u : OAI.RVM.Vec := (‖x‖⁻¹) • x

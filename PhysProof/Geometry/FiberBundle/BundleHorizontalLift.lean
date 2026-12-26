@@ -2,7 +2,6 @@ import PhysProof.Geometry.FiberBundle.CrossChartLift
 import PhysProof.Geometry.FiberBundle.Connection
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Util.AssertNotAxiom
-import Mathlib.Util.AssertNoSorry
 
 /-! Bundle-Level Horizontal Lift — Stage 5 — the first statement in the repository that is genuinely a horizontal lift over a bundle. -/
 
@@ -229,21 +228,6 @@ theorem ode_axiom_pair_unsatisfiable {P : Type} [TopologicalSpace P]
   exact hs (existence_property_forces_zero hproj ω s t (hex s))
 
 end Boundary
-
-assert_no_sorry exists_solOde
-assert_no_sorry exists_bundle_horizontalLift
-assert_no_sorry exists_bundle_horizontalLift_from
-assert_no_sorry CrossChartWitness.exists_bundle_horizontalLift_twoPatch
-assert_no_sorry connectionForm_apply_coords
-assert_no_sorry horizontality_iff_velocity_zero
-assert_no_sorry horizontal_of_const_path
-assert_no_sorry uniqueness_property_refutes_zero_witness
-assert_no_sorry existence_property_forces_zero
-assert_no_sorry ode_axiom_pair_unsatisfiable
-assert_no_sorry horizontality_bundle_independent
-assert_no_sorry horizontal_collapses_to_const_of_subsingleton_base
-assert_no_sorry subsingleton_group_of_proj_injective
-assert_no_sorry proj_not_injective_of_nontrivial
 
 assert_pure_kernel exists_solOde
 assert_pure_kernel exists_bundle_horizontalLift

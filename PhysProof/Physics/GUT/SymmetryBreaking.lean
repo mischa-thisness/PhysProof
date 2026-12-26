@@ -396,8 +396,6 @@ noncomputable def stabilizer_is_standard_model
 
 theorem massive_boson_count : (5 ^ 2 - 1) - (3 ^ 2 - 1 + (2 ^ 2 - 1) + 1) = 12 := by norm_num
 
-example : (5 ^ 2 - 1) - (3 ^ 2 - 1 + (2 ^ 2 - 1) + 1) = 12 := by norm_num
-
 def ElitzurTheoremHolds : Prop :=
   (∀ {Ω K : Type} [Fintype Ω] [Nonempty Ω] [Group K] [Fintype K] [MulAction K Ω]
       (Sinv Ssrc O : Ω → ℝ) (J B M : ℝ),
@@ -537,8 +535,6 @@ theorem fms_countercontrols_nonvacuous :
     FmsMechanism.twoLinkHoppingAction_gauge_inv 1,
     FmsMechanism.twoLinkHoppingAction_nonconst⟩⟩
 
-example : (16 : ℕ) - 2 = 14 := by norm_num
-
 end PhysProof
 
 namespace PhysProof
@@ -547,8 +543,6 @@ assert_no_sorry gutBreakingVEV_traceless
 assert_no_sorry stabilizer_is_standard_model
 assert_no_sorry inclSM_mem_stabilizer
 assert_no_sorry stabilizer_le_inclSM_range
-assert_no_sorry elitzur_theorem_statement
-assert_no_sorry fms_mechanism_statement
 assert_pure_kernel ElitzurTheoremHolds
 assert_pure_kernel ElitzurTheoremHolds.placeholder
 assert_pure_kernel elitzur_theorem_statement

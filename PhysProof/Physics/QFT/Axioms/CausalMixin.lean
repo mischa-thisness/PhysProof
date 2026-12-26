@@ -88,10 +88,6 @@ instance CausalOrderOn.toHasCausalOrder (M : GlobHypSpacetime) [c : CausalOrderO
     HasCausalOrder M.carrier :=
   c.order
 
-def einsteinCausalityOn (M : GlobHypSpacetime) [CausalOrderOn M]
-    {A : Type*} (alg : Set M.carrier → A) (commutes : A → A → Prop) : Prop :=
-  localityIsTypeable alg commutes
-
 @[reducible] def minkowskiGlobHyp : GlobHypSpacetime where
   carrier := MinkowskiSpace
   dim := 4
@@ -104,10 +100,6 @@ instance : CausalOrderOn minkowskiGlobHyp :=
 theorem minkowskiGlobHyp_causal_order_is_minkowskiPrecedes :
     (causallyPrecedes (α := minkowskiGlobHyp.carrier)) = MinkowskiPrecedes :=
   rfl
-
-theorem minkowskiGlobHyp_causallyPrecedes_iff (x y : minkowskiGlobHyp.carrier) :
-    causallyPrecedes x y ↔ MinkowskiPrecedes x y :=
-  Iff.rfl
 
 @[reducible] def minkowskiRegion (O : Set MinkowskiSpace) : GlobHypSpacetime where
   carrier := ↥O
@@ -244,11 +236,6 @@ theorem haagKastler_is_lcqft_on_minkowski_causal (A : LocCovQFTTheory) :
    fun _ _ h => spacelikeSeparatedRegions_locMorphism_separated h,
    fun _ hg O x => canonical_covariance A hg O x⟩
 
-example (carrier : Type) : GlobHypSpacetime :=
-  { carrier := carrier, dim := 4,
-    isGloballyHyperbolic := IsGloballyHyperbolicP.placeholder _ _,
-    hasCauchySurface := HasCauchySurfaceP.placeholder _ _ }
-
 example (A : LocCovQFTTheory) (O : Set MinkowskiSpace) (x : canonicalNet A O) :
     canonicalEmbed A (id '' O) (A.push (causalSymmetryOnRegion isCausalSymmetry_id O) x)
       = A.push (causalSymmetryMorphism isCausalSymmetry_id) (canonicalEmbed A O x) :=
@@ -265,7 +252,6 @@ assert_pure_kernel SpacelikeSeparated.image
 assert_pure_kernel SpacelikeSeparatedRegions.image
 assert_pure_kernel spacelikeSeparatedRegions_nonvacuous
 assert_no_sorry PhysProof.LCQFT.CausalOrderOn
-assert_no_sorry PhysProof.LCQFT.einsteinCausalityOn
 assert_no_sorry PhysProof.LCQFT.minkowskiGlobHyp_causal_order_is_minkowskiPrecedes
 assert_no_sorry PhysProof.LCQFT.canonicalIncl_refl
 assert_no_sorry PhysProof.LCQFT.canonicalIncl_trans

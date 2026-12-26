@@ -80,7 +80,6 @@ noncomputable def pointReflectionPositive : ReflectionPositive where
 theorem reflectionPositive_nonempty : Nonempty ReflectionPositive :=
   ⟨pointReflectionPositive⟩
 
-assert_no_sorry reflectionPositive_nonempty
 assert_pure_kernel reflectionPositive_nonempty
 
 def positiveTimeTestFunctions : Submodule ℝ (EuclideanSpace ℝ (Fin 4) → ℝ) where
@@ -126,7 +125,6 @@ theorem pointReflectionPositive_osForm_indicator :
   simp [osForm, pointReflectionPositive, unitTimeIndicator, Function.comp,
     euclideanTimeReflection_involutive unitTimePoint, reflect_unitTimePoint_ne]
 
-assert_no_sorry pointReflectionPositive_osForm_indicator
 assert_pure_kernel pointReflectionPositive_osForm_indicator
 
 theorem comp_theta_add (f g : positiveTimeTestFunctions) :

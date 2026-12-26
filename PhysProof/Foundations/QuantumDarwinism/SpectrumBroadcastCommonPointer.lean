@@ -42,45 +42,9 @@ theorem admissible_nonempty (ρ : MState (ι × a)) :
 
 theorem admissible_closed (ρ : MState (ι × a)) :
     IsClosed {U : Matrix.unitaryGroup ι ℂ | AdmissiblePointer ρ U} := by
-  have hR : Continuous (MState.traceRight : MState (ι × a) → MState ι) := by
-    have hfun : (MState.traceRight : MState (ι × a) → MState ι) =
-        fun σ => (CPTPMap.traceRight (d₁ := ι) (d₂ := a)).toPTPMap σ := by
-      funext σ
-      apply MState.ext_m
-      ext i j
-      change (∑ k : a, σ.m (i, k) (j, k)) = (CPTPMap.traceRight (d₁ := ι) (d₂ := a)).map σ.m i j
-      simp only [CPTPMap.traceRight, CPTPMap.of_kraus_CPTPMap, MatrixMap.of_kraus_apply,
-        Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.of_apply,
-        Fintype.sum_prod_type]
-      refine Finset.sum_congr rfl fun k _ => ?_
-      have h1 : ∀ q₁ : ι, ∀ q₂ : a,
-          (∑ p₁ : ι, ∑ p₂ : a, (if p₁ = i ∧ p₂ = k then (1 : ℂ) else 0) * σ.m (p₁, p₂) (q₁, q₂)) *
-            star (if q₁ = j ∧ q₂ = k then (1 : ℂ) else 0) =
-          if q₁ = j ∧ q₂ = k then σ.m (i, k) (j, k) else 0 := fun q₁ q₂ => by
-        by_cases hq : q₁ = j ∧ q₂ = k
-        · rcases hq with ⟨rfl, rfl⟩
-          simp only [and_self, ite_true, star_one, mul_one]
-          have hp : ∀ p₁ : ι,
-              (∑ p₂ : a, (if p₁ = i ∧ p₂ = q₂ then (1 : ℂ) else 0) * σ.m (p₁, p₂) (q₁, q₂)) =
-              if p₁ = i then σ.m (i, q₂) (q₁, q₂) else 0 := fun p₁ => by
-            by_cases hp1 : p₁ = i
-            · subst hp1; simp [ite_mul]
-            · simp [hp1]
-          simp_rw [hp]; simp
-        · simp [hq]
-      simp_rw [h1]
-      have h2 : ∀ q₁ : ι, (∑ q₂ : a, if q₁ = j ∧ q₂ = k then σ.m (i, k) (j, k) else 0) =
-          if q₁ = j then σ.m (i, k) (j, k) else 0 := fun q₁ => by
-        by_cases hq1 : q₁ = j
-        · subst hq1; simp
-        · simp [hq1]
-      simp_rw [h2]; simp
-    rw [hfun]
-    exact map_continuous _
-  have hD : Continuous (pointerDephase : MState (ι × a) → MState (ι × a)) := by
-    change Continuous (fun σ : MState (ι × a) =>
-      (pointerDephasingChannel (ι := ι) (d := a)).toPTPMap σ)
-    exact map_continuous _
+  have hR : Continuous (MState.traceRight : MState (ι × a) → MState ι) := continuous_traceRight
+  have hD : Continuous (pointerDephase : MState (ι × a) → MState (ι × a)) :=
+    continuous_pointerDephase
   have hset : {U : Matrix.unitaryGroup ι ℂ | AdmissiblePointer ρ U} =
       {U : Matrix.unitaryGroup ι ℂ |
         ((pointerDephase (rotated ρ U)).traceRight).M = ((rotated ρ U).traceRight).M} :=

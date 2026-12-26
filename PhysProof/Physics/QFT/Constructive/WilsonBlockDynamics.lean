@@ -270,9 +270,6 @@ example : ‖mixture (N := 2) (∅ : Finset (Fin 4 → Unit × Bool))
 example : IsSelfAdjoint (mixture (N := 2) (∅ : Finset (Fin 4 → Unit × Bool))
     (fun _ : Unit => Finset.univ) (-1) (fun _ => 1)) := mixture_selfAdjoint _ _ _ _
 
-assert_no_sorry energy_eq_sum_residual
-assert_no_sorry energy_eq_zero_iff
-assert_no_sorry mixture_eq_self_iff
 assert_pure_kernel mixture_apply
 assert_pure_kernel mixture_selfAdjoint
 assert_pure_kernel mixture_positive

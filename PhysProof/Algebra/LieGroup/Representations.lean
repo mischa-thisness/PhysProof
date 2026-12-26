@@ -836,10 +836,6 @@ theorem character_orthogonality
   haveI htg : IsTopologicalGroup G := CompactSimpleLieGroup.topGroup
   haveI : T2Space G := CompactSimpleLieGroup.t2
   haveI : MeasureTheory.IsProbabilityMeasure μ := ⟨hμ⟩
-  by_cases hint : MeasureTheory.Integrable
-      (fun g => (character G V ρ g) * starRingEnd ℂ (character G W σ g)) μ
-  swap
-  · exact MeasureTheory.integral_undef hint
   haveI : MeasureTheory.IsFiniteMeasureOnCompacts μ :=
     (isFiniteMeasure_iff_isFiniteMeasureOnCompacts_of_compactSpace).mp inferInstance
   set bV := stdOrthonormalBasis ℂ V

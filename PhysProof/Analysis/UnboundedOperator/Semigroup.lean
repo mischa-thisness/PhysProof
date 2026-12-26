@@ -53,7 +53,6 @@ theorem c0Semigroup_nonempty (H : Type*) [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] [CompleteSpace H] : Nonempty (C0Semigroup H) :=
   ⟨trivialC0Semigroup H⟩
 
-assert_no_sorry c0Semigroup_nonempty
 assert_pure_kernel c0Semigroup_nonempty
 
 namespace C0Semigroup
@@ -97,6 +96,147 @@ theorem T_comp_TExtend (h : ℝ) (hh : 0 ≤ h) (s : ℝ) (hs : 0 ≤ s) (x : H)
 theorem orbit_intervalIntegrable (y : H) (a b : ℝ) :
     IntervalIntegrable (fun s => S.TExtend s y) volume a b :=
   (S.TExtend_continuous_apply y).intervalIntegrable a b
+
+private theorem tendsto_generator_timeAverage (x : H) (t : ℝ) (ht : 0 < t) :
+    Filter.Tendsto
+      (fun h : ℝ => if hh : 0 ≤ h then (h⁻¹ : ℝ) •
+        (S.T ⟨h, hh⟩ ((t⁻¹ : ℝ) • ∫ s in (0 : ℝ)..t, S.TExtend s x) -
+          (t⁻¹ : ℝ) • ∫ s in (0 : ℝ)..t, S.TExtend s x) else 0)
+      (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+      (nhds ((t⁻¹ : ℝ) • (S.T ⟨t, le_of_lt ht⟩ x - x))) := by
+  set f : ℝ → H := fun s => S.TExtend s x with hf_def
+  set F : ℝ → H := fun u => ∫ s in (0 : ℝ)..u, f s with hF_def
+  set x_t := (t⁻¹ : ℝ) • F t with hx_t_def
+  have hf_cont : Continuous f := S.TExtend_continuous_apply x
+  have hF0 : F 0 = 0 := by simp [hF_def, intervalIntegral.integral_same]
+  have hF_deriv_t : HasDerivWithinAt F (f t) (Set.Ici t) t :=
+    intervalIntegral.integral_hasDerivWithinAt_right
+      (hf_cont.intervalIntegrable 0 t)
+      hf_cont.aestronglyMeasurable.stronglyMeasurableAtFilter
+      hf_cont.continuousWithinAt
+  rw [hasDerivWithinAt_iff_tendsto_slope] at hF_deriv_t
+  rw [show (Set.Ici t) \ {t} = Set.Ioi t from by
+    ext u; simp only [Set.mem_diff, Set.mem_Ici, Set.mem_singleton_iff, Set.mem_Ioi]
+    exact ⟨fun ⟨h, hne⟩ => lt_of_le_of_ne h (Ne.symm hne),
+           fun h => ⟨le_of_lt h, ne_of_gt h⟩⟩] at hF_deriv_t
+  have hF_deriv_0 : HasDerivWithinAt F (f 0) (Set.Ici 0) 0 :=
+    intervalIntegral.integral_hasDerivWithinAt_right
+      (hf_cont.intervalIntegrable 0 0)
+      hf_cont.aestronglyMeasurable.stronglyMeasurableAtFilter
+      hf_cont.continuousWithinAt
+  rw [hasDerivWithinAt_iff_tendsto_slope] at hF_deriv_0
+  rw [show (Set.Ici (0 : ℝ)) \ {0} = Set.Ioi 0 from by
+    ext u; simp only [Set.mem_diff, Set.mem_Ici, Set.mem_singleton_iff, Set.mem_Ioi]
+    exact ⟨fun ⟨h, hne⟩ => lt_of_le_of_ne h (Ne.symm hne),
+           fun h => ⟨le_of_lt h, ne_of_gt h⟩⟩] at hF_deriv_0
+  have hT_smul_real : ∀ (h : ℝ) (hh : 0 ≤ h) (r : ℝ) (v : H),
+      S.T ⟨h, hh⟩ (r • v) = r • S.T ⟨h, hh⟩ v := by
+    intro h hh r v
+    rw [← Complex.coe_smul r v, (S.T ⟨h, hh⟩).map_smul, Complex.coe_smul]
+  have hTF : ∀ (h : ℝ) (hh : 0 < h),
+      S.T ⟨h, le_of_lt hh⟩ (F t) = ∫ u in h..h + t, f u := by
+    intro h hh
+    have step1 : S.T ⟨h, le_of_lt hh⟩ (F t) =
+        ∫ s in (0 : ℝ)..t, S.T ⟨h, le_of_lt hh⟩ (f s) := by
+      rw [hF_def]
+      exact (ContinuousLinearMap.intervalIntegral_comp_comm
+        (S.T ⟨h, le_of_lt hh⟩) (S.orbit_intervalIntegrable x 0 t)).symm
+    have step2 : ∫ s in (0 : ℝ)..t, S.T ⟨h, le_of_lt hh⟩ (f s) =
+        ∫ s in (0 : ℝ)..t, f (h + s) := by
+      apply intervalIntegral.integral_congr
+      intro s hs
+      simp only [Set.uIcc_of_le (le_of_lt ht)] at hs
+      simp only [hf_def]
+      exact S.T_comp_TExtend h (le_of_lt hh) s hs.1 x
+    have step3 : ∫ s in (0 : ℝ)..t, f (h + s) =
+        ∫ u in h..h + t, f u := by
+      rw [intervalIntegral.integral_comp_add_left f h]
+      simp [add_zero]
+    rw [step1, step2, step3]
+  have hTF_diff : ∀ (h : ℝ) (hh : 0 < h),
+      S.T ⟨h, le_of_lt hh⟩ (F t) - F t =
+      (∫ u in t..t + h, f u) - (∫ u in (0 : ℝ)..h, f u) := by
+    intro h hh
+    rw [hTF h hh]
+    have hint1 := S.orbit_intervalIntegrable x h t
+    have hint2 := S.orbit_intervalIntegrable x t (t + h)
+    have hint3 := S.orbit_intervalIntegrable x 0 h
+    have hsplit1 : (∫ u in h..h + t, f u) =
+        (∫ u in h..t, f u) + (∫ u in t..t + h, f u) := by
+      rw [show h + t = t + h from by ring]
+      exact (intervalIntegral.integral_add_adjacent_intervals hint1 hint2).symm
+    have hsplit2 : F t = (∫ u in (0 : ℝ)..h, f u) + (∫ u in h..t, f u) := by
+      rw [hF_def]
+      exact (intervalIntegral.integral_add_adjacent_intervals hint3 hint1).symm
+    rw [hsplit1, hsplit2]; abel
+  have heq_evt : ∀ (h : ℝ) (hh : 0 < h),
+      (h⁻¹ : ℝ) • (S.T ⟨h, le_of_lt hh⟩ x_t - x_t) =
+      (t⁻¹ : ℝ) •
+        ((h⁻¹ : ℝ) • (∫ u in t..t + h, f u) -
+         (h⁻¹ : ℝ) • (∫ u in (0 : ℝ)..h, f u)) := by
+    intro h hh
+    show (h⁻¹ : ℝ) • (S.T ⟨h, le_of_lt hh⟩ ((t⁻¹ : ℝ) • F t) - (t⁻¹ : ℝ) • F t) = _
+    rw [hT_smul_real h (le_of_lt hh) (t⁻¹ : ℝ) (F t)]
+    rw [← smul_sub, smul_comm (h⁻¹ : ℝ) (t⁻¹ : ℝ)]
+    rw [hTF_diff h hh]
+    rw [smul_sub]
+  have hlim1 : Filter.Tendsto (fun h : ℝ => (h⁻¹ : ℝ) • (∫ u in t..t + h, f u))
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds (f t)) := by
+    have hmapped : Filter.Tendsto (fun h : ℝ => slope F t (t + h))
+        (nhdsWithin 0 (Set.Ioi 0)) (nhds (f t)) := by
+      have hmap : Filter.Tendsto (fun h : ℝ => t + h) (nhdsWithin 0 (Set.Ioi 0))
+          (nhdsWithin t (Set.Ioi t)) := by
+        rw [Metric.tendsto_nhdsWithin_nhdsWithin]
+        intro ε hε
+        exact ⟨ε, hε, fun h hh hdist => by
+          refine ⟨Set.mem_Ioi.mpr (by linarith [Set.mem_Ioi.mp hh]), ?_⟩
+          rw [Real.dist_eq, show t + h - t = h from add_sub_cancel_left t h]
+          rwa [Real.dist_eq, sub_zero] at hdist⟩
+      exact hF_deriv_t.comp hmap
+    apply hmapped.congr'
+    apply eventually_nhdsWithin_of_forall
+    intro h hh
+    have hh' : 0 < h := Set.mem_Ioi.mp hh
+    show slope F t (t + h) = h⁻¹ • (∫ u in t..t + h, f u)
+    simp only [slope, vsub_eq_sub]
+    rw [show t + h - t = h from by ring]
+    congr 1
+    show F (t + h) - F t = ∫ u in t..t + h, f u
+    have hsplit := intervalIntegral.integral_add_adjacent_intervals
+        (S.orbit_intervalIntegrable x 0 t) (S.orbit_intervalIntegrable x t (t + h))
+    have : F (t + h) = F t + ∫ u in t..t + h, f u := by
+      simp only [hF_def]; exact hsplit.symm
+    rw [this, add_sub_cancel_left]
+  have hlim2 : Filter.Tendsto (fun h : ℝ => (h⁻¹ : ℝ) • (∫ u in (0 : ℝ)..h, f u))
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds x) := by
+    have hf0 : f 0 = x := by
+      simp only [hf_def, S.TExtend_zero, ContinuousLinearMap.id_apply]
+    rw [← hf0]
+    have : (fun h : ℝ => (h⁻¹ : ℝ) • (∫ u in (0 : ℝ)..h, f u)) =ᶠ[nhdsWithin 0 (Set.Ioi 0)]
+        slope F 0 := by
+      apply eventually_nhdsWithin_of_forall
+      intro h hh
+      have hh' : 0 < h := Set.mem_Ioi.mp hh
+      show h⁻¹ • F h = slope F 0 h
+      simp only [slope, vsub_eq_sub, hF0, sub_zero]
+    exact hF_deriv_0.congr' this.symm
+  have hft : f t = S.T ⟨t, le_of_lt ht⟩ x := by
+    simp only [hf_def, S.TExtend_eq_T (le_of_lt ht)]
+  have hlim_rhs : Filter.Tendsto
+      (fun h : ℝ => (t⁻¹ : ℝ) •
+        ((h⁻¹ : ℝ) • (∫ u in t..t + h, f u) -
+         (h⁻¹ : ℝ) • (∫ u in (0 : ℝ)..h, f u)))
+      (nhdsWithin 0 (Set.Ioi 0))
+      (nhds ((t⁻¹ : ℝ) • (S.T ⟨t, le_of_lt ht⟩ x - x))) := by
+    rw [← hft]
+    exact (hlim1.sub hlim2).const_smul _
+  apply hlim_rhs.congr'
+  apply EventuallyEq.symm
+  apply eventually_nhdsWithin_of_forall
+  intro h hh
+  have hh' : 0 < h := Set.mem_Ioi.mp hh
+  simp only [dif_pos (le_of_lt hh')]
+  exact heq_evt h hh'
 
 def generator : UnboundedOperator H where
   domain := {
@@ -182,127 +322,11 @@ def generator : UnboundedOperator H where
     have hclose : dist x_a x < ε :=
       hδ (Set.mem_Ioi.mpr hδ'_pos)
         (by rw [Real.dist_eq, sub_zero, abs_of_pos hδ'_pos]; exact half_lt_self hδ_pos)
-    have hF_deriv_δ' : HasDerivWithinAt F (f δ') (Set.Ici δ') δ' :=
-      intervalIntegral.integral_hasDerivWithinAt_right
-        (hf_cont.intervalIntegrable 0 δ')
-        hf_cont.aestronglyMeasurable.stronglyMeasurableAtFilter
-        hf_cont.continuousWithinAt
-    rw [hasDerivWithinAt_iff_tendsto_slope] at hF_deriv_δ'
-    rw [show (Set.Ici δ') \ {δ'} = Set.Ioi δ' from by
-      ext t; simp only [Set.mem_diff, Set.mem_Ici, Set.mem_singleton_iff, Set.mem_Ioi]
-      exact ⟨fun ⟨h, hne⟩ => lt_of_le_of_ne h (Ne.symm hne),
-             fun h => ⟨le_of_lt h, ne_of_gt h⟩⟩] at hF_deriv_δ'
     refine ⟨x_a, ?_, by rwa [dist_comm]⟩
     show ∃ (y : H), Filter.Tendsto
         (fun t : ℝ => if ht : 0 ≤ t then (t⁻¹ : ℝ) • (S.T ⟨t, ht⟩ x_a - x_a) else 0)
         (nhdsWithin (0 : ℝ) (Set.Ioi 0)) (nhds y)
-    refine ⟨(δ'⁻¹ : ℝ) • (S.T ⟨δ', le_of_lt hδ'_pos⟩ x - x), ?_⟩
-    have hTF : ∀ (h : ℝ) (hh : 0 < h),
-        S.T ⟨h, le_of_lt hh⟩ (F δ') = ∫ u in h..h + δ', f u := by
-      intro h hh
-      have step1 : S.T ⟨h, le_of_lt hh⟩ (F δ') =
-          ∫ s in (0 : ℝ)..δ', S.T ⟨h, le_of_lt hh⟩ (f s) := by
-        rw [hF_def]
-        exact (ContinuousLinearMap.intervalIntegral_comp_comm
-          (S.T ⟨h, le_of_lt hh⟩) (S.orbit_intervalIntegrable x 0 δ')).symm
-      have step2 : ∫ s in (0 : ℝ)..δ', S.T ⟨h, le_of_lt hh⟩ (f s) =
-          ∫ s in (0 : ℝ)..δ', f (h + s) := by
-        apply intervalIntegral.integral_congr
-        intro s hs
-        simp only [Set.uIcc_of_le (le_of_lt hδ'_pos)] at hs
-        simp only [hf_def]
-        exact S.T_comp_TExtend h (le_of_lt hh) s hs.1 x
-      have step3 : ∫ s in (0 : ℝ)..δ', f (h + s) =
-          ∫ u in h..h + δ', f u := by
-        rw [intervalIntegral.integral_comp_add_left f h]
-        simp [add_zero]
-      rw [step1, step2, step3]
-    have hTF_diff : ∀ (h : ℝ) (hh : 0 < h),
-        S.T ⟨h, le_of_lt hh⟩ (F δ') - F δ' =
-        (∫ u in δ'..δ' + h, f u) - (∫ u in (0 : ℝ)..h, f u) := by
-      intro h hh
-      rw [hTF h hh]
-      have hint1 := S.orbit_intervalIntegrable x h δ'
-      have hint2 := S.orbit_intervalIntegrable x δ' (δ' + h)
-      have hint3 := S.orbit_intervalIntegrable x 0 h
-      have hint5 := S.orbit_intervalIntegrable x 0 δ'
-      have hsplit1 : (∫ u in h..h + δ', f u) =
-          (∫ u in h..δ', f u) + (∫ u in δ'..δ' + h, f u) := by
-        rw [show h + δ' = δ' + h from by ring]
-        exact (intervalIntegral.integral_add_adjacent_intervals hint1 hint2).symm
-      have hsplit2 : F δ' = (∫ u in (0 : ℝ)..h, f u) + (∫ u in h..δ', f u) := by
-        rw [hF_def]
-        exact (intervalIntegral.integral_add_adjacent_intervals hint3 hint1).symm
-      rw [hsplit1, hsplit2]; abel
-    have hT_smul_real : ∀ (h : ℝ) (hh : 0 ≤ h) (r : ℝ) (v : H),
-        S.T ⟨h, hh⟩ (r • v) = r • S.T ⟨h, hh⟩ v := by
-      intro h hh r v
-      rw [← Complex.coe_smul r v, (S.T ⟨h, hh⟩).map_smul, Complex.coe_smul]
-    have heq_evt : ∀ (h : ℝ) (hh : 0 < h),
-        (h⁻¹ : ℝ) • (S.T ⟨h, le_of_lt hh⟩ x_a - x_a) =
-        (δ'⁻¹ : ℝ) •
-          ((h⁻¹ : ℝ) • (∫ u in δ'..δ' + h, f u) -
-           (h⁻¹ : ℝ) • (∫ u in (0 : ℝ)..h, f u)) := by
-      intro h hh
-      show (h⁻¹ : ℝ) • (S.T ⟨h, le_of_lt hh⟩ ((δ'⁻¹ : ℝ) • F δ') - (δ'⁻¹ : ℝ) • F δ') = _
-      rw [hT_smul_real h (le_of_lt hh) (δ'⁻¹ : ℝ) (F δ')]
-      rw [← smul_sub, smul_comm (h⁻¹ : ℝ) (δ'⁻¹ : ℝ)]
-      rw [hTF_diff h hh]
-      rw [smul_sub]
-    have hlim1 : Filter.Tendsto (fun h : ℝ => (h⁻¹ : ℝ) • (∫ u in δ'..δ' + h, f u))
-        (nhdsWithin 0 (Set.Ioi 0)) (nhds (f δ')) := by
-      have hmapped : Filter.Tendsto (fun h : ℝ => slope F δ' (δ' + h))
-          (nhdsWithin 0 (Set.Ioi 0)) (nhds (f δ')) := by
-        have hmap : Filter.Tendsto (fun h : ℝ => δ' + h) (nhdsWithin 0 (Set.Ioi 0))
-            (nhdsWithin δ' (Set.Ioi δ')) := by
-          rw [Metric.tendsto_nhdsWithin_nhdsWithin]
-          intro ε hε
-          exact ⟨ε, hε, fun h hh hdist => by
-            refine ⟨Set.mem_Ioi.mpr (by linarith [Set.mem_Ioi.mp hh]), ?_⟩
-            rw [Real.dist_eq, show δ' + h - δ' = h from add_sub_cancel_left δ' h]
-            rwa [Real.dist_eq, sub_zero] at hdist⟩
-        exact hF_deriv_δ'.comp hmap
-      apply hmapped.congr'
-      apply eventually_nhdsWithin_of_forall
-      intro h hh
-      have hh' : 0 < h := Set.mem_Ioi.mp hh
-      show slope F δ' (δ' + h) = h⁻¹ • (∫ u in δ'..δ' + h, f u)
-      simp only [slope, vsub_eq_sub]
-      rw [show δ' + h - δ' = h from by ring]
-      congr 1
-      show F (δ' + h) - F δ' = ∫ u in δ'..δ' + h, f u
-      have hsplit := intervalIntegral.integral_add_adjacent_intervals
-          (S.orbit_intervalIntegrable x 0 δ') (S.orbit_intervalIntegrable x δ' (δ' + h))
-      have : F (δ' + h) = F δ' + ∫ u in δ'..δ' + h, f u := by
-        simp only [hF_def]; exact hsplit.symm
-      rw [this, add_sub_cancel_left]
-    have hlim2 : Filter.Tendsto (fun h : ℝ => (h⁻¹ : ℝ) • (∫ u in (0 : ℝ)..h, f u))
-        (nhdsWithin 0 (Set.Ioi 0)) (nhds x) := by
-      have : (fun h : ℝ => (h⁻¹ : ℝ) • (∫ u in (0 : ℝ)..h, f u)) =ᶠ[nhdsWithin 0 (Set.Ioi 0)]
-          slope F 0 := by
-        apply eventually_nhdsWithin_of_forall
-        intro h hh
-        have hh' : 0 < h := Set.mem_Ioi.mp hh
-        show h⁻¹ • F h = slope F 0 h
-        simp only [slope, vsub_eq_sub, hF0, sub_zero]
-      exact hF_deriv.congr' this.symm
-    have hfδ' : f δ' = S.T ⟨δ', le_of_lt hδ'_pos⟩ x := by
-      simp only [hf_def, S.TExtend_eq_T (le_of_lt hδ'_pos)]
-    have hlim_rhs : Filter.Tendsto
-        (fun h : ℝ => (δ'⁻¹ : ℝ) •
-          ((h⁻¹ : ℝ) • (∫ u in δ'..δ' + h, f u) -
-           (h⁻¹ : ℝ) • (∫ u in (0 : ℝ)..h, f u)))
-        (nhdsWithin 0 (Set.Ioi 0))
-        (nhds ((δ'⁻¹ : ℝ) • (S.T ⟨δ', le_of_lt hδ'_pos⟩ x - x))) := by
-      rw [← hfδ']
-      exact (hlim1.sub hlim2).const_smul _
-    apply hlim_rhs.congr'
-    apply EventuallyEq.symm
-    apply eventually_nhdsWithin_of_forall
-    intro h hh
-    have hh' : 0 < h := Set.mem_Ioi.mp hh
-    simp only [dif_pos (le_of_lt hh')]
-    exact heq_evt h hh'
+    exact ⟨_, S.tendsto_generator_timeAverage x δ' hδ'_pos⟩
   toFun := {
     toFun := fun x => x.property.choose
     map_add' := fun x₁ x₂ => by
@@ -573,144 +597,8 @@ theorem approx_ident_in_generator_domain (x : H) (t : ℝ) (ht : 0 < t) :
     let x_t := (t⁻¹ : ℝ) • F t
     ∃ (hmem : x_t ∈ (S.generator.domain : Set H)),
     S.generator.toFun ⟨x_t, hmem⟩ = (t⁻¹ : ℝ) • (S.T ⟨t, le_of_lt ht⟩ x - x) := by
-  set f : ℝ → H := fun s => S.TExtend s x with hf_def
-  set F : ℝ → H := fun u => ∫ s in (0 : ℝ)..u, f s with hF_def
-  set x_t := (t⁻¹ : ℝ) • F t with hx_t_def
-  have hf_cont : Continuous f := S.TExtend_continuous_apply x
-  have hF0 : F 0 = 0 := by simp [hF_def, intervalIntegral.integral_same]
-  have hF_deriv_t : HasDerivWithinAt F (f t) (Set.Ici t) t :=
-    intervalIntegral.integral_hasDerivWithinAt_right
-      (hf_cont.intervalIntegrable 0 t)
-      hf_cont.aestronglyMeasurable.stronglyMeasurableAtFilter
-      hf_cont.continuousWithinAt
-  rw [hasDerivWithinAt_iff_tendsto_slope] at hF_deriv_t
-  rw [show (Set.Ici t) \ {t} = Set.Ioi t from by
-    ext u; simp only [Set.mem_diff, Set.mem_Ici, Set.mem_singleton_iff, Set.mem_Ioi]
-    exact ⟨fun ⟨h, hne⟩ => lt_of_le_of_ne h (Ne.symm hne),
-           fun h => ⟨le_of_lt h, ne_of_gt h⟩⟩] at hF_deriv_t
-  have hF_deriv_0 : HasDerivWithinAt F (f 0) (Set.Ici 0) 0 :=
-    intervalIntegral.integral_hasDerivWithinAt_right
-      (hf_cont.intervalIntegrable 0 0)
-      hf_cont.aestronglyMeasurable.stronglyMeasurableAtFilter
-      hf_cont.continuousWithinAt
-  rw [hasDerivWithinAt_iff_tendsto_slope] at hF_deriv_0
-  rw [show (Set.Ici (0 : ℝ)) \ {0} = Set.Ioi 0 from by
-    ext u; simp only [Set.mem_diff, Set.mem_Ici, Set.mem_singleton_iff, Set.mem_Ioi]
-    exact ⟨fun ⟨h, hne⟩ => lt_of_le_of_ne h (Ne.symm hne),
-           fun h => ⟨le_of_lt h, ne_of_gt h⟩⟩] at hF_deriv_0
-  have hT_smul_real : ∀ (h : ℝ) (hh : 0 ≤ h) (r : ℝ) (v : H),
-      S.T ⟨h, hh⟩ (r • v) = r • S.T ⟨h, hh⟩ v := by
-    intro h hh r v
-    rw [← Complex.coe_smul r v, (S.T ⟨h, hh⟩).map_smul, Complex.coe_smul]
-  have hTF : ∀ (h : ℝ) (hh : 0 < h),
-      S.T ⟨h, le_of_lt hh⟩ (F t) = ∫ u in h..h + t, f u := by
-    intro h hh
-    have step1 : S.T ⟨h, le_of_lt hh⟩ (F t) =
-        ∫ s in (0 : ℝ)..t, S.T ⟨h, le_of_lt hh⟩ (f s) := by
-      rw [hF_def]
-      exact (ContinuousLinearMap.intervalIntegral_comp_comm
-        (S.T ⟨h, le_of_lt hh⟩) (S.orbit_intervalIntegrable x 0 t)).symm
-    have step2 : ∫ s in (0 : ℝ)..t, S.T ⟨h, le_of_lt hh⟩ (f s) =
-        ∫ s in (0 : ℝ)..t, f (h + s) := by
-      apply intervalIntegral.integral_congr
-      intro s hs
-      simp only [Set.uIcc_of_le (le_of_lt ht)] at hs
-      simp only [hf_def]
-      exact S.T_comp_TExtend h (le_of_lt hh) s hs.1 x
-    have step3 : ∫ s in (0 : ℝ)..t, f (h + s) =
-        ∫ u in h..h + t, f u := by
-      rw [intervalIntegral.integral_comp_add_left f h]
-      simp [add_zero]
-    rw [step1, step2, step3]
-  have hTF_diff : ∀ (h : ℝ) (hh : 0 < h),
-      S.T ⟨h, le_of_lt hh⟩ (F t) - F t =
-      (∫ u in t..t + h, f u) - (∫ u in (0 : ℝ)..h, f u) := by
-    intro h hh
-    rw [hTF h hh]
-    have hint1 := S.orbit_intervalIntegrable x h t
-    have hint2 := S.orbit_intervalIntegrable x t (t + h)
-    have hint3 := S.orbit_intervalIntegrable x 0 h
-    have hint5 := S.orbit_intervalIntegrable x 0 t
-    have hsplit1 : (∫ u in h..h + t, f u) =
-        (∫ u in h..t, f u) + (∫ u in t..t + h, f u) := by
-      rw [show h + t = t + h from by ring]
-      exact (intervalIntegral.integral_add_adjacent_intervals hint1 hint2).symm
-    have hsplit2 : F t = (∫ u in (0 : ℝ)..h, f u) + (∫ u in h..t, f u) := by
-      rw [hF_def]
-      exact (intervalIntegral.integral_add_adjacent_intervals hint3 hint1).symm
-    rw [hsplit1, hsplit2]; abel
-  have heq_evt : ∀ (h : ℝ) (hh : 0 < h),
-      (h⁻¹ : ℝ) • (S.T ⟨h, le_of_lt hh⟩ x_t - x_t) =
-      (t⁻¹ : ℝ) •
-        ((h⁻¹ : ℝ) • (∫ u in t..t + h, f u) -
-         (h⁻¹ : ℝ) • (∫ u in (0 : ℝ)..h, f u)) := by
-    intro h hh
-    show (h⁻¹ : ℝ) • (S.T ⟨h, le_of_lt hh⟩ ((t⁻¹ : ℝ) • F t) - (t⁻¹ : ℝ) • F t) = _
-    rw [hT_smul_real h (le_of_lt hh) (t⁻¹ : ℝ) (F t)]
-    rw [← smul_sub, smul_comm (h⁻¹ : ℝ) (t⁻¹ : ℝ)]
-    rw [hTF_diff h hh]
-    rw [smul_sub]
-  have hlim1 : Filter.Tendsto (fun h : ℝ => (h⁻¹ : ℝ) • (∫ u in t..t + h, f u))
-      (nhdsWithin 0 (Set.Ioi 0)) (nhds (f t)) := by
-    have hmapped : Filter.Tendsto (fun h : ℝ => slope F t (t + h))
-        (nhdsWithin 0 (Set.Ioi 0)) (nhds (f t)) := by
-      have hmap : Filter.Tendsto (fun h : ℝ => t + h) (nhdsWithin 0 (Set.Ioi 0))
-          (nhdsWithin t (Set.Ioi t)) := by
-        rw [Metric.tendsto_nhdsWithin_nhdsWithin]
-        intro ε hε
-        exact ⟨ε, hε, fun h hh hdist => by
-          refine ⟨Set.mem_Ioi.mpr (by linarith [Set.mem_Ioi.mp hh]), ?_⟩
-          rw [Real.dist_eq, show t + h - t = h from add_sub_cancel_left t h]
-          rwa [Real.dist_eq, sub_zero] at hdist⟩
-      exact hF_deriv_t.comp hmap
-    apply hmapped.congr'
-    apply eventually_nhdsWithin_of_forall
-    intro h hh
-    have hh' : 0 < h := Set.mem_Ioi.mp hh
-    show slope F t (t + h) = h⁻¹ • (∫ u in t..t + h, f u)
-    simp only [slope, vsub_eq_sub]
-    rw [show t + h - t = h from by ring]
-    congr 1
-    show F (t + h) - F t = ∫ u in t..t + h, f u
-    have hsplit := intervalIntegral.integral_add_adjacent_intervals
-        (S.orbit_intervalIntegrable x 0 t) (S.orbit_intervalIntegrable x t (t + h))
-    have : F (t + h) = F t + ∫ u in t..t + h, f u := by
-      simp only [hF_def]; exact hsplit.symm
-    rw [this, add_sub_cancel_left]
-  have hlim2 : Filter.Tendsto (fun h : ℝ => (h⁻¹ : ℝ) • (∫ u in (0 : ℝ)..h, f u))
-      (nhdsWithin 0 (Set.Ioi 0)) (nhds x) := by
-    have hf0 : f 0 = x := by
-      simp only [hf_def, S.TExtend_zero, ContinuousLinearMap.id_apply]
-    rw [← hf0]
-    have : (fun h : ℝ => (h⁻¹ : ℝ) • (∫ u in (0 : ℝ)..h, f u)) =ᶠ[nhdsWithin 0 (Set.Ioi 0)]
-        slope F 0 := by
-      apply eventually_nhdsWithin_of_forall
-      intro h hh
-      have hh' : 0 < h := Set.mem_Ioi.mp hh
-      show h⁻¹ • F h = slope F 0 h
-      simp only [slope, vsub_eq_sub, hF0, sub_zero]
-    exact hF_deriv_0.congr' this.symm
-  have hft : f t = S.T ⟨t, le_of_lt ht⟩ x := by
-    simp only [hf_def, S.TExtend_eq_T (le_of_lt ht)]
-  have hlim_rhs : Filter.Tendsto
-      (fun h : ℝ => (t⁻¹ : ℝ) •
-        ((h⁻¹ : ℝ) • (∫ u in t..t + h, f u) -
-         (h⁻¹ : ℝ) • (∫ u in (0 : ℝ)..h, f u)))
-      (nhdsWithin 0 (Set.Ioi 0))
-      (nhds ((t⁻¹ : ℝ) • (S.T ⟨t, le_of_lt ht⟩ x - x))) := by
-    rw [← hft]
-    exact (hlim1.sub hlim2).const_smul _
-  have hlim_dq : Filter.Tendsto
-      (fun h : ℝ => if hh : 0 ≤ h then (h⁻¹ : ℝ) • (S.T ⟨h, hh⟩ x_t - x_t) else 0)
-      (nhdsWithin (0 : ℝ) (Set.Ioi 0))
-      (nhds ((t⁻¹ : ℝ) • (S.T ⟨t, le_of_lt ht⟩ x - x))) := by
-    apply hlim_rhs.congr'
-    apply EventuallyEq.symm
-    apply eventually_nhdsWithin_of_forall
-    intro h hh
-    have hh' : 0 < h := Set.mem_Ioi.mp hh
-    simp only [dif_pos (le_of_lt hh')]
-    exact heq_evt h hh'
+  intro f F x_t
+  have hlim_dq := S.tendsto_generator_timeAverage x t ht
   have hmem : x_t ∈ (S.generator.domain : Set H) :=
     ⟨(t⁻¹ : ℝ) • (S.T ⟨t, le_of_lt ht⟩ x - x), hlim_dq⟩
   exact ⟨hmem, tendsto_nhds_unique hmem.choose_spec hlim_dq⟩

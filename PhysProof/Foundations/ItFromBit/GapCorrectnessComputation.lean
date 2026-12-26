@@ -1095,20 +1095,22 @@ private theorem bfRun_clear_loop (s : BFState) :
       some { s with tape := (fun i => if i == s.pointer then 0 else s.tape i) } :=
   bfRun_clear_loop_aux (s.tape s.pointer).toNat s rfl
 
-private theorem bfRun_transfer_right_aux (d : Nat) (hd : 0 < d) :
+private theorem bfRun_transfer_aux (d : Nat) (e : Int) (he : e ≠ 0)
+    (out back : List BFInstruction)
+    (hout : ∀ s : BFState, bfRun out s d = some { s with pointer := s.pointer + e })
+    (hback : ∀ s : BFState, bfRun back s d = some { s with pointer := s.pointer - e }) :
     ∀ (n : Nat) (s : BFState),
     (s.tape s.pointer).toNat = n →
-    bfRun [.loop ([.decrement] ++ List.replicate d .moveRight ++ [.increment] ++
-        List.replicate d .moveLeft)] s ((2 * d + 3) * n + 1) =
+    bfRun [.loop ([.decrement] ++ out ++ [.increment] ++ back)] s ((2 * d + 3) * n + 1) =
       some { s with tape := (fun i =>
         if i == s.pointer then 0
-        else if i == s.pointer + (d : Int) then
-          s.tape (s.pointer + (d : Int)) + s.tape s.pointer
+        else if i == s.pointer + e then
+          s.tape (s.pointer + e) + s.tape s.pointer
         else s.tape i) }
   | 0, s, hn => by
     have hzero : s.tape s.pointer = 0 := UInt8.toNat_inj.mp hn
-    have hexec : bfExecOne [.loop ([.decrement] ++ List.replicate d .moveRight ++ [.increment] ++
-        List.replicate d .moveLeft)] s = some ([], s) := by
+    have hexec : bfExecOne [.loop ([.decrement] ++ out ++ [.increment] ++ back)] s =
+        some ([], s) := by
       simp [bfExecOne, BFState.current, hzero]
     rw [show (2 * d + 3) * 0 + 1 = 0 + 1 from by omega,
       bfRun_step _ _ 0 _ _ hexec, bfRun_nil_all]
@@ -1123,8 +1125,7 @@ private theorem bfRun_transfer_right_aux (d : Nat) (hd : 0 < d) :
     · rfl
     · rfl
   | k + 1, s, hn => by
-    set body : List BFInstruction := [.decrement] ++ List.replicate d .moveRight ++ [.increment] ++
-      List.replicate d .moveLeft
+    set body : List BFInstruction := [.decrement] ++ out ++ [.increment] ++ back
     have hne : s.tape s.pointer ≠ 0 := by
       intro h; rw [h] at hn; simp at hn
     have hbeq : (s.tape s.pointer == 0) = false := by simp [hne]
@@ -1135,24 +1136,24 @@ private theorem bfRun_transfer_right_aux (d : Nat) (hd : 0 < d) :
     rw [hfuel_eq, bfRun_step _ _ _ _ _ hexec]
     have hstep1 := bfRun_one_decrement s
     let t1 := s.write (s.current - 1)
-    have hstep2 := bfRun_moveRight_rep d t1
-    let t2 := { t1 with pointer := t1.pointer + (d : Int) }
+    have hstep2 := hout t1
+    let t2 := { t1 with pointer := t1.pointer + e }
     have hstep3 := bfRun_one_increment t2
     let t3 := t2.write (t2.current + 1)
-    have hstep4 := bfRun_moveLeft_rep d t3
+    have hstep4 := hback t3
     have hbody := bfRun_append_exact
       (bfRun_append_exact (bfRun_append_exact hstep1 hstep2) hstep3) hstep4
     rw [show 1 + d + 1 + d = 2 * d + 2 from by omega] at hbody
     let s1 : BFState := { s with tape := (fun i =>
       if i == s.pointer then s.tape s.pointer - 1
-      else if i == s.pointer + (d : Int) then s.tape (s.pointer + (d : Int)) + 1
+      else if i == s.pointer + e then s.tape (s.pointer + e) + 1
       else s.tape i) }
     have hbody_eq : bfRun body s (2 * d + 2) = some s1 := by
       rw [hbody]; congr 1
       apply bfState_ext
       · intro i
         simp only [s1, t3, t2, t1, BFState.write, BFState.current, beq_iff_eq]
-        have hpd_ne : s.pointer + (d : Int) ≠ s.pointer := by omega
+        have hpd_ne : s.pointer + e ≠ s.pointer := by omega
         split_ifs <;> first | rfl | omega
       · simp [s1, t3, t2, t1, BFState.write]
       · simp [s1, t3, t2, t1, BFState.write]
@@ -1163,16 +1164,16 @@ private theorem bfRun_transfer_right_aux (d : Nat) (hd : 0 < d) :
       have hlt := (s.tape s.pointer).toNat_lt
       rw [h1, hn]
       omega
-    have hih := bfRun_transfer_right_aux d hd k s1 hs1_val
+    have hih := bfRun_transfer_aux d e he out back hout hback k s1 hs1_val
     rw [bfRun_append_exact hbody_eq hih]
     congr 1
     apply bfState_ext
     · intro i
-      have hpd_ne : s.pointer + (d : Int) ≠ s.pointer := by omega
+      have hpd_ne : s.pointer + e ≠ s.pointer := by omega
       simp only [s1, beq_iff_eq]
       by_cases h1 : i = s.pointer
       · simp [h1]
-      · by_cases h2 : i = s.pointer + (d : Int)
+      · by_cases h2 : i = s.pointer + e
         · simp only [h1, h2, hpd_ne, ite_false, ite_true]
           apply UInt8.toNat_inj.mp
           simp only [UInt8.toNat_add, UInt8.toNat_sub]
@@ -1193,97 +1194,8 @@ private theorem bfRun_transfer_right (d : Nat) (hd : 0 < d) (s : BFState) :
         else if i == s.pointer + (d : Int) then
           s.tape (s.pointer + (d : Int)) + s.tape s.pointer
         else s.tape i) } :=
-  bfRun_transfer_right_aux d hd (s.tape s.pointer).toNat s rfl
-
-private theorem bfRun_transfer_left_aux (d : Nat) (hd : 0 < d) :
-    ∀ (n : Nat) (s : BFState),
-    (s.tape s.pointer).toNat = n →
-    bfRun [.loop ([.decrement] ++ List.replicate d .moveLeft ++ [.increment] ++
-        List.replicate d .moveRight)] s ((2 * d + 3) * n + 1) =
-      some { s with tape := (fun i =>
-        if i == s.pointer then 0
-        else if i == s.pointer - (d : Int) then
-          s.tape (s.pointer - (d : Int)) + s.tape s.pointer
-        else s.tape i) }
-  | 0, s, hn => by
-    have hzero : s.tape s.pointer = 0 := UInt8.toNat_inj.mp hn
-    have hexec : bfExecOne [.loop ([.decrement] ++ List.replicate d .moveLeft ++ [.increment] ++
-        List.replicate d .moveRight)] s = some ([], s) := by
-      simp [bfExecOne, BFState.current, hzero]
-    rw [show (2 * d + 3) * 0 + 1 = 0 + 1 from by omega,
-      bfRun_step _ _ 0 _ _ hexec, bfRun_nil_all]
-    congr 1
-    apply bfState_ext
-    · intro i
-      simp only [beq_iff_eq]; split_ifs with h1 h2
-      · rw [h1, hzero]
-      · rw [h2, hzero]; simp
-      · rfl
-    · rfl
-    · rfl
-    · rfl
-  | k + 1, s, hn => by
-    set body : List BFInstruction := [.decrement] ++ List.replicate d .moveLeft ++ [.increment] ++
-      List.replicate d .moveRight
-    have hne : s.tape s.pointer ≠ 0 := by
-      intro h; rw [h] at hn; simp at hn
-    have hbeq : (s.tape s.pointer == 0) = false := by simp [hne]
-    have hexec : bfExecOne [.loop body] s = some (body ++ [.loop body], s) := by
-      simp [bfExecOne, BFState.current, hbeq]
-    have hfuel_eq : (2 * d + 3) * (k + 1) + 1 = ((2 * d + 2) + ((2 * d + 3) * k + 1)) + 1 := by
-      rw [Nat.mul_succ]; omega
-    rw [hfuel_eq, bfRun_step _ _ _ _ _ hexec]
-    have hstep1 := bfRun_one_decrement s
-    let t1 := s.write (s.current - 1)
-    have hstep2 := bfRun_moveLeft_rep d t1
-    let t2 := { t1 with pointer := t1.pointer - (d : Int) }
-    have hstep3 := bfRun_one_increment t2
-    let t3 := t2.write (t2.current + 1)
-    have hstep4 := bfRun_moveRight_rep d t3
-    have hbody := bfRun_append_exact
-      (bfRun_append_exact (bfRun_append_exact hstep1 hstep2) hstep3) hstep4
-    rw [show 1 + d + 1 + d = 2 * d + 2 from by omega] at hbody
-    let s1 : BFState := { s with tape := (fun i =>
-      if i == s.pointer then s.tape s.pointer - 1
-      else if i == s.pointer - (d : Int) then s.tape (s.pointer - (d : Int)) + 1
-      else s.tape i) }
-    have hbody_eq : bfRun body s (2 * d + 2) = some s1 := by
-      rw [hbody]; congr 1
-      apply bfState_ext
-      · intro i
-        simp only [s1, t3, t2, t1, BFState.write, BFState.current, beq_iff_eq]
-        have hpd_ne : s.pointer - (d : Int) ≠ s.pointer := by omega
-        split_ifs <;> first | rfl | omega
-      · simp [s1, t3, t2, t1, BFState.write]
-      · simp [s1, t3, t2, t1, BFState.write]
-      · simp [s1, t3, t2, t1, BFState.write]
-    have hs1_val : (s1.tape s1.pointer).toNat = k := by
-      simp only [s1, beq_self_eq_true, ite_true, UInt8.toNat_sub]
-      have h1 : (1 : UInt8).toNat = 1 := rfl
-      have hlt := (s.tape s.pointer).toNat_lt
-      rw [h1, hn]
-      omega
-    have hih := bfRun_transfer_left_aux d hd k s1 hs1_val
-    rw [bfRun_append_exact hbody_eq hih]
-    congr 1
-    apply bfState_ext
-    · intro i
-      have hpd_ne : s.pointer - (d : Int) ≠ s.pointer := by omega
-      simp only [s1, beq_iff_eq]
-      by_cases h1 : i = s.pointer
-      · simp [h1]
-      · by_cases h2 : i = s.pointer - (d : Int)
-        · simp only [h1, h2, hpd_ne, ite_false, ite_true]
-          apply UInt8.toNat_inj.mp
-          simp only [UInt8.toNat_add, UInt8.toNat_sub]
-          have h1' : (1 : UInt8).toNat = 1 := rfl
-          have hlt := (s.tape s.pointer).toNat_lt
-          rw [h1', hn]
-          omega
-        · simp [h1, h2]
-    · rfl
-    · rfl
-    · rfl
+  bfRun_transfer_aux d d (by omega) _ _ (bfRun_moveRight_rep d) (bfRun_moveLeft_rep d)
+    (s.tape s.pointer).toNat s rfl
 
 private theorem bfRun_transfer_left (d : Nat) (hd : 0 < d) (s : BFState) :
     bfRun [.loop ([.decrement] ++ List.replicate d .moveLeft ++ [.increment] ++
@@ -1292,8 +1204,13 @@ private theorem bfRun_transfer_left (d : Nat) (hd : 0 < d) (s : BFState) :
         if i == s.pointer then 0
         else if i == s.pointer - (d : Int) then
           s.tape (s.pointer - (d : Int)) + s.tape s.pointer
-        else s.tape i) } :=
-  bfRun_transfer_left_aux d hd (s.tape s.pointer).toNat s rfl
+        else s.tape i) } := by
+  have h := bfRun_transfer_aux d (-(d : Int)) (by omega)
+    (List.replicate d .moveLeft) (List.replicate d .moveRight)
+    (fun s => by rw [← Int.sub_eq_add_neg]; exact bfRun_moveLeft_rep d s)
+    (fun s => by rw [Int.sub_neg]; exact bfRun_moveRight_rep d s)
+    (s.tape s.pointer).toNat s rfl
+  simpa only [← Int.sub_eq_add_neg] using h
 
 private theorem uint8_and1_eq_mod2 (b : UInt8) :
     (b.toNat % 2).toUInt8 = b &&& 1 := by

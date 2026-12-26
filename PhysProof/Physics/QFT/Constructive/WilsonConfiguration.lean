@@ -2,7 +2,6 @@ import PhysProof.Analysis.Matrix.UnitaryGroupCompact
 import PhysProof.Mathlib.MatrixMeasurableSpace
 import Mathlib.MeasureTheory.Measure.Haar.Basic
 import Mathlib.MeasureTheory.Constructions.Pi
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! The Wilson configuration space with product Haar — road-003 U2 — the finite-lattice gauge configuration space as the finite product ∏_{e ∈ E} SU(N). -/
@@ -56,13 +55,6 @@ example (N : ℕ) (E : Type*) : IsTopologicalGroup (ConfigSpace N E) :=
 
 end WilsonConfiguration
 end PhysProof
-
-namespace PhysProof.WilsonConfiguration
-assert_no_sorry suHaar_univ
-assert_no_sorry configMeasure_univ
-assert_no_sorry su2_lattice_anchor
-end PhysProof.WilsonConfiguration
-
 namespace PhysProof.WilsonConfiguration
 assert_pure_kernel suHaar_univ
 assert_pure_kernel configMeasure_univ

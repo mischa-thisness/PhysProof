@@ -45,7 +45,6 @@ theorem certifiedNeuralApprox_nonempty (n k : ℕ) (c : Fin k → ℝ)
     Nonempty (CertifiedNeuralApprox n k (fun _ => c) domain) :=
   ⟨trivialCertifiedNeuralApprox n k c domain 1 one_pos⟩
 
-assert_no_sorry certifiedNeuralApprox_nonempty
 assert_pure_kernel certifiedNeuralApprox_nonempty
 
 noncomputable def mlpConcatW₁ {n m_prev m_new : ℕ}
@@ -3270,7 +3269,6 @@ end PhysProof
 namespace PhysProof
 assert_no_sorry neural_certified_gap_detection
 assert_no_sorry neural_extends_bf_gap_detector
-assert_no_sorry universal_approximation_certified_unconditional
 assert_no_sorry Yarotsky.tooth_mul_two_sub_tooth
 assert_no_sorry Yarotsky.tooth_quadratic_identity
 assert_no_sorry Yarotsky.toothIter_succ_eq
@@ -3307,8 +3305,6 @@ assert_no_sorry polyEvalBound_pointwise
 assert_no_sorry polynomial_uniform_relu_approximable_via_yarotsky
 assert_no_sorry coordPolynomialFunction_value_level_approximable
 assert_no_sorry coordPolynomialFunction_uniform_relu_approximable_n1
-assert_no_sorry coordPolynomialFunction_uniform_relu_approximable
-assert_no_sorry multivariate_continuous_to_shallow_relu_uat_axiom
 assert_pure_kernel multivariate_continuous_to_shallow_relu_uat_axiom
 assert_pure_kernel ShallowRelu.approx_of_continuous
 assert_pure_kernel coordPolynomialFunction_uniform_relu_approximable

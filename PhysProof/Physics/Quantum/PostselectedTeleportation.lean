@@ -1,5 +1,4 @@
 import PhysProof.Physics.Quantum.ClassicalTeleportationBound
-import Mathlib.Util.AssertNoSorry
 
 /-! Postselected classical teleportation — Successful effects are positive, their sum is bounded above by the identity. -/
 
@@ -274,10 +273,6 @@ example : pooledScore halfPauli ≤ 2/3 := pooledScore_le halfPauli (by rw [half
 example : meanConditionalScore halfPauli ≤ 2/3 :=
   meanConditionalScore_le_of_uniform halfPauli (1/2) (by norm_num) halfPauli_success
 
-assert_no_sorry pooledScore_le
-assert_no_sorry meanConditionalScore_le_of_uniform
-assert_no_sorry halfPauli_sharp
-assert_no_sorry scores_can_differ
 assert_pure_kernel Instrument.map_pos
 assert_pure_kernel Instrument.map_trace_le
 assert_pure_kernel success_nonneg

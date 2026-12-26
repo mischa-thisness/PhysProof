@@ -42,11 +42,6 @@ theorem vonNeumannEntropy_compl (Ω : State L q) (hΩ : ‖Ω‖ = 1)
   rw [vonNeumannEntropy_eq_library Ω hΩ Aᶜ, vonNeumannEntropy_eq_library Ω hΩ A,
     reducedMState_compl_eq_traceLeft, reducedMState_eq_traceRight, Sᵥₙ_of_partial_eq]
 
-example (Ω : State 2 2) (hΩ : ‖Ω‖ = 1) :
-    vonNeumannEntropy Ω ({(0, 0)} : Finset (Vertex 2))ᶜ =
-      vonNeumannEntropy Ω ({(0, 0)} : Finset (Vertex 2)) :=
-  vonNeumannEntropy_compl Ω hΩ _
-
 assert_pure_kernel joinConfigurations_compl
 assert_pure_kernel reducedMState_compl_eq_traceLeft
 assert_pure_kernel vonNeumannEntropy_compl

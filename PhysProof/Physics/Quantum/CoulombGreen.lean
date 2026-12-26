@@ -41,12 +41,6 @@ theorem schwartz_gradient_energy (f : SchwartzMap Space ℂ) (v : Space) :
     intro a b hab; rw [hab, neg_neg]
   exact key _ _ h
 
-example (f : SchwartzMap Space ℂ) :
-    ((∫ x, ‖(∂_{EuclideanSpace.single (0 : Fin 3) (1 : ℝ)} f) x‖ ^ 2 : ℝ) : ℂ) =
-      -(∫ x, star (f x) *
-        (∂_{EuclideanSpace.single (0 : Fin 3) (1 : ℝ)}
-          (∂_{EuclideanSpace.single (0 : Fin 3) (1 : ℝ)} f)) x) :=
-  schwartz_gradient_energy f _
 assert_pure_kernel conjugatePairing
 assert_pure_kernel schwartz_partial_integration
 assert_pure_kernel schwartz_second_green

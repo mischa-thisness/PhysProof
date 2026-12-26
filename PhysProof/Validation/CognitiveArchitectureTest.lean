@@ -229,10 +229,6 @@ theorem cmc_preference_consistent :
   rw [Measurement.consistentWith_Icc_iff]
   refine ⟨?_, ?_⟩ <;> simp [mixedCMC_exceedance_family] <;> norm_num
 
-theorem cmc_preference_falsifier :
-    (1 : ℚ) / 2 < mixedCMC_exceedance_family.value := by
-  norm_num [mixedCMC_exceedance_family]
-
 theorem cog_arch_landauer_ceiling_matches_derived :
     (brain_power_W.value : ℝ) = 20 ∧
     (brain_neuron_count.value : ℝ) * 10 * 10 ^ 9 < (67 : ℝ) / 10 * 10 ^ 21 ∧
@@ -748,68 +744,18 @@ theorem cog_arch_s1011_hdm_fan6_matches_derived :
       (by simp [fanCosine_at_3]; norm_num)
       (by simp [fanCosine_at_3]; norm_num)
 
-example : cognitive_cycle_s.value = cognitiveCyclePeriod := by
-  norm_num [cognitive_cycle_s, cognitiveCyclePeriod]
-
 example : hcp_participants.dimension = Dimension.dimensionless ∧
     hcp_repetitionTime_s.dimension = Dimension.time_ ∧
     brain_power_W.dimension = Dimension.power ∧
     landauer_energy_310K_J.dimension = Dimension.energy := by
   refine ⟨rfl, rfl, rfl, rfl⟩
 
-example : (1 : ℚ) / 2 < mixedCMC_exceedance_family.value ∧
-    mixedCMC_exceedance_family.value ≤ mixedCMC_exceedance_vs_alternatives.value := by
-  refine ⟨by norm_num [mixedCMC_exceedance_family],
-          by norm_num [mixedCMC_exceedance_family, mixedCMC_exceedance_vs_alternatives]⟩
-
-assert_pure_kernel cog_arch_landauer_ceiling_matches_derived
-assert_pure_kernel cog_arch_fan_cosine_matches_derived
-assert_pure_kernel cog_arch_w5_bms_simplex_and_hcp_matches_derived
-assert_pure_kernel cog_arch_w5_cycle_latency_and_thermal_matches_derived
-assert_pure_kernel cog_arch_w4_newell_rungs_and_fmri_sampling_matches_derived
-assert_pure_kernel cog_arch_w4_fan_antitonicity_and_thermal_shift_matches_derived
-assert_pure_kernel cog_arch_w12_power_per_neuron_and_energy_per_cycle_matches_derived
-assert_pure_kernel cog_arch_w12_bms_posterior_gaps_and_fan_squared_reciprocals_matches_derived
-assert_pure_kernel cog_arch_s995_thermal_voltage_linearity_and_spike_energy_matches_derived
-assert_pure_kernel cog_arch_s995_hcp_session_task_trials_and_hdm_latency_difference_matches_derived
-assert_pure_kernel cog_arch_s999_neuron_cycle_energy_and_thermal_voltage_scale_matches_derived
-assert_pure_kernel cog_arch_s999_bms_posterior_odds_and_hcp_tr_cycles_matches_derived
-assert_pure_kernel cog_arch_s1003_energy_per_cycle_bilinearity_and_tr_power_matches_derived
-assert_pure_kernel cog_arch_s1003_hdm_fan_four_latency_and_bms_exceedance_ratio_matches_derived
-assert_pure_kernel cog_arch_s1007_power_per_neuron_superposition_and_cohort_ratio_matches_derived
-assert_pure_kernel cog_arch_s1007_hdm_fan_five_latency_and_bms_expected_ratio_matches_derived
-assert_pure_kernel cog_arch_s1011_thermal_mid_matches_derived
-assert_pure_kernel cog_arch_s1011_hdm_fan6_matches_derived
-
 end PhysProof
 
 namespace PhysProof
-assert_no_sorry bms_posteriors_normalize
-assert_no_sorry bms_normalization_refutes_text_value
 assert_no_sorry landauer_brain_ceiling_bracket
-assert_no_sorry brain_far_below_landauer_ceiling
-assert_no_sorry thermal_voltage_is_290K_not_310K
 assert_no_sorry fan_cosine_measurements_match_theory
 assert_no_sorry cmc_preference_consistent
-assert_no_sorry cmc_preference_falsifier
-assert_no_sorry cog_arch_landauer_ceiling_matches_derived
-assert_no_sorry cog_arch_fan_cosine_matches_derived
-assert_no_sorry cog_arch_w5_bms_simplex_and_hcp_matches_derived
-assert_no_sorry cog_arch_w5_cycle_latency_and_thermal_matches_derived
-assert_no_sorry cog_arch_w4_newell_rungs_and_fmri_sampling_matches_derived
-assert_no_sorry cog_arch_w4_fan_antitonicity_and_thermal_shift_matches_derived
-assert_no_sorry cog_arch_w12_power_per_neuron_and_energy_per_cycle_matches_derived
-assert_no_sorry cog_arch_w12_bms_posterior_gaps_and_fan_squared_reciprocals_matches_derived
-assert_no_sorry cog_arch_s995_thermal_voltage_linearity_and_spike_energy_matches_derived
-assert_no_sorry cog_arch_s995_hcp_session_task_trials_and_hdm_latency_difference_matches_derived
-assert_no_sorry cog_arch_s999_neuron_cycle_energy_and_thermal_voltage_scale_matches_derived
-assert_no_sorry cog_arch_s999_bms_posterior_odds_and_hcp_tr_cycles_matches_derived
-assert_no_sorry cog_arch_s1003_energy_per_cycle_bilinearity_and_tr_power_matches_derived
-assert_no_sorry cog_arch_s1003_hdm_fan_four_latency_and_bms_exceedance_ratio_matches_derived
-assert_no_sorry cog_arch_s1007_power_per_neuron_superposition_and_cohort_ratio_matches_derived
-assert_no_sorry cog_arch_s1007_hdm_fan_five_latency_and_bms_expected_ratio_matches_derived
-assert_no_sorry cog_arch_s1011_thermal_mid_matches_derived
-assert_no_sorry cog_arch_s1011_hdm_fan6_matches_derived
 assert_pure_kernel bms_posteriors_normalize
 assert_pure_kernel bms_normalization_refutes_text_value
 assert_pure_kernel brain_far_below_landauer_ceiling

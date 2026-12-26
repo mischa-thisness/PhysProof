@@ -1,4 +1,3 @@
-import Mathlib.Util.AssertNoSorry
 import OAI.MathematicalPhysics.PEPSSubvolume.Subvolume
 import PhysProof.Physics.Quantum.GridState
 import PhysProof.Util.AssertPureKernel
@@ -81,7 +80,6 @@ theorem uniform_subvolume_square (q : ℕ) (hq : 2 ≤ q) (J Δ : ℝ)
     exact hgap
   exact hsub L hv (fun e => he ((edgeEquiv L).symm e)) Ω E₀ hΩ hH' hground' hgap' lo₁ lo₂ n hn
 
-assert_no_sorry uniform_subvolume_square
 assert_pure_kernel uniform_subvolume_square
 
 end

@@ -10,7 +10,6 @@ meta import PhysProof.Axioms.LiveAxiomInventory
 
 public section
 
-
 namespace PhysProof.Physics.Classical.BoltzmannNonuniqueness
 
 open MeasureTheory
@@ -28,7 +27,6 @@ theorem periodic_hard_sphere_boltzmann_nonuniqueness :
         ∃ t ∈ Set.Icc 0 T, ¬ (F t =ᵐ[volume] G t) :=
   OAI.BoltzmannNonuniqueness.nonuniqueness
 
-assert_no_sorry periodic_hard_sphere_boltzmann_nonuniqueness
 assert_pure_kernel periodic_hard_sphere_boltzmann_nonuniqueness
 assert_shard_nolint_and_underscore_hyps_confined
 #lint only unusedPhysicsHyp sorryInDef in PhysProof

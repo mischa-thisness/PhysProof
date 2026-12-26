@@ -110,7 +110,6 @@ theorem coulombOperator_isSelfAdjoint (Z : ℝ) : (coulombOperator Z).IsSelfAdjo
     (coulombOperator_isSymmetric Z) (-coulombShift Z)
   simpa only [Complex.ofReal_neg] using coulombOperator_shift_surjective Z
 
-example : (coulombOperator 1).IsSelfAdjoint := coulombOperator_isSelfAdjoint 1
 assert_pure_kernel freeGraphResolvent_fst_bound
 assert_pure_kernel freeGraphResolvent_snd_bound
 assert_pure_kernel coulombShift_pos

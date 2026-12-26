@@ -116,7 +116,6 @@ theorem gaussianInt_nonzero_root_lower_bound {p : Polynomial GaussianInt} {z : �
     (one_le_norm_trailingCoeff_map hp)
 
 example (m : ℕ) : ((X : ℂ[X]) ^ m * (X - C 2)).IsRoot 2 := by simp
-example : ¬ (1 : ℂ) = 0 := by norm_num
 example : ‖((⟨3, 4⟩ : GaussianInt) : ℂ)‖ ≤ 7 := by
   exact (Complex.norm_le_abs_re_add_abs_im _).trans (by norm_num)
 

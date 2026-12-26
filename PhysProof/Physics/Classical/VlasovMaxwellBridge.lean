@@ -10,7 +10,6 @@ meta import PhysProof.Axioms.LiveAxiomInventory
 
 public section
 
-
 namespace PhysProof.Physics.Classical.VlasovMaxwell
 
 noncomputable section
@@ -24,7 +23,6 @@ theorem global_classical_relativistic_vlasov_maxwell
         OAI.RVM.SameNonnegativeTime s s' :=
   OAI.RVM.global_classical_solution d hd
 
-assert_no_sorry global_classical_relativistic_vlasov_maxwell
 assert_pure_kernel global_classical_relativistic_vlasov_maxwell
 assert_shard_nolint_and_underscore_hyps_confined
 #lint only unusedPhysicsHyp sorryInDef in PhysProof

@@ -34,7 +34,4 @@ noncomputable def densityOperator_equiv_MState
         rw [h, ρ.trace_one]
         simp }
 
-noncomputable example : CPTPMap (Fin 2) (Fin 2) := CPTPMap.id
-noncomputable example : CPTPMap (Fin 2 × Fin 2) (Fin 2) := CPTPMap.traceRight
-
 end PhysProof.QuantumInfoBridge

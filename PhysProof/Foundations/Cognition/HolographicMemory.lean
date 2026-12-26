@@ -162,13 +162,6 @@ theorem hdm_retrievalTime_linear_in_fan (F : ℝ) {f : ℕ} (hf : 1 < f) :
   rw [retrievalTime, activationOfCosine, hodds, Real.log_inv, neg_neg,
     Real.exp_log hsub]
 
-example (f g h : ZMod 256 → ℝ) :
-    f ⊛ g = g ⊛ f ∧ (f ⊛ g) ⊛ h = f ⊛ (g ⊛ h) ∧ (kdelta 0) ⊛ f = f :=
-  ⟨circConv_comm f g, circConv_assoc f g h, circConv_delta_left f⟩
-
-example : 1 / Real.sqrt (3 : ℝ) < 1 / Real.sqrt (2 : ℝ) :=
-  fan_cosine_strictAnti (by norm_num) (by norm_num)
-
 example (F : ℝ) :
     retrievalTime F (activationOfCosine (1 / Real.sqrt ((2 : ℕ) : ℝ))) = F * 1 ∧
     retrievalTime F (activationOfCosine (1 / Real.sqrt ((3 : ℕ) : ℝ))) = F * 2 := by
@@ -179,17 +172,10 @@ example (F : ℝ) :
 end PhysProof.Cognition
 
 namespace PhysProof.Cognition
-assert_no_sorry circConv_comm
-assert_no_sorry circConv_assoc
 assert_no_sorry circConv_delta_left
-assert_no_sorry circConv_conflates_roles
-assert_no_sorry circConv_no_roleSensitive_pair
 assert_pure_kernel circConv_conflates_roles
 assert_pure_kernel circConv_no_roleSensitive_pair
-assert_no_sorry fan_cosine_law
 assert_no_sorry fan_cosine_uniform
-assert_no_sorry fan_cosine_strictAnti
-assert_no_sorry hdm_retrievalTime_linear_in_fan
 assert_pure_kernel circConv_comm
 assert_pure_kernel circConv_assoc
 assert_pure_kernel fan_cosine_law

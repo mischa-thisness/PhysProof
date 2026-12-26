@@ -224,9 +224,6 @@ theorem countMass_normalized (D : ProbDistribution (Option Bool)) (n : ℕ) :
 
 variable {d : Type*} [Fintype d] [DecidableEq d]
 
-def measuredAttempts (Λ : POVM Bool d) (ρ : MState d) (r : Retention) (n : ℕ) :=
-  attempts ((lossy Λ r).measure ρ) n
-
 theorem lossy_count (Λ : POVM Bool d) (ρ : MState d) (r : Retention) (n k : ℕ) :
     countMass ((lossy Λ r).measure ρ) n k =
       (n.choose k : ℝ) * (retention Λ ρ r)^k * (1-retention Λ ρ r)^(n-k) := by

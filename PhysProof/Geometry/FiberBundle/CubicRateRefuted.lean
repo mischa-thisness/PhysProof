@@ -1,6 +1,5 @@
 import PhysProof.Geometry.FiberBundle.HolonomyRateSharp
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! The cubic rate is refuted, not merely doubted — road-002 U6d — corrected the general-C1 identification from a K*eps^3 rate to o(eps^2). -/
@@ -330,16 +329,6 @@ theorem sqrtShear_generalC1Identification :
 end Identification
 end UnitaryBundleLift
 end PhysProof
-
-namespace PhysProof.UnitaryBundleLift.Identification
-assert_no_sorry sqrtPrim_ge
-assert_no_sorry sqrtShear_F_zero
-assert_no_sorry gJ_hasDerivAt
-assert_no_sorry sqrtShear_plaquette
-assert_no_sorry sqrtShear_deviation_lower
-assert_no_sorry cubic_rate_refuted
-assert_no_sorry sqrtShear_generalC1Identification
-end PhysProof.UnitaryBundleLift.Identification
 
 namespace PhysProof.UnitaryBundleLift.Identification
 assert_pure_kernel sqrtPrim_ge

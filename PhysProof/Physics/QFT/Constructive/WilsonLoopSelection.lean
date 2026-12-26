@@ -151,11 +151,6 @@ example : Integrable (loopObservable (N := 2) selectionRectangle)
     (wilsonGibbs {plaqTuple selectionSquare} (1 : ℝ)) :=
   integrable_loopObservable _ _ _
 
-assert_no_sorry loopExpectation_eq_zero_of_unused_edge
-assert_no_sorry selection_rectangle_eq_zero
-assert_no_sorry selection_plaquette_pos
-assert_no_sorry selection_positive_beta_contrast
-assert_no_sorry selection_not_all_rectangle_pos
 assert_pure_kernel plaqHolonomy_centerFlip_of_unused
 assert_pure_kernel wilsonGibbsAction_centerFlip_of_unused
 assert_pure_kernel loopExpectation_eq_zero_of_unused_edge

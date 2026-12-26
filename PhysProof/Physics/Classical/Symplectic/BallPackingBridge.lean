@@ -10,7 +10,6 @@ meta import PhysProof.Axioms.LiveAxiomInventory
 
 public section
 
-
 namespace PhysProof.Symplectic.BallPacking
 
 noncomputable section
@@ -21,7 +20,6 @@ theorem higher_dim_symplectic_ball_packing (n k : ℕ) (hn : 3 ≤ n) (hk : 1 �
       OAI.HigherDimensionalBallPacking.PackingInequalities n k R r :=
   OAI.HigherDimensionalBallPacking.main_theorem n k hn hk R r hR hr
 
-assert_no_sorry higher_dim_symplectic_ball_packing
 assert_pure_kernel higher_dim_symplectic_ball_packing
 assert_shard_nolint_and_underscore_hyps_confined
 #lint only unusedPhysicsHyp sorryInDef in PhysProof

@@ -8,6 +8,92 @@ open GridQuantumState
 
 variable {L : ℕ}
 
+private theorem biUnion_col_mem {ι : Type*} {s : Finset ι}
+    (f : ι → Finset (Vertex L)) {S : Finset (Fin L)}
+    (h : ∀ k ∈ s, ∀ i j : Fin L, (i, j) ∈ f k → j ∈ S) :
+    ∀ i j : Fin L, (i, j) ∈ s.biUnion f → j ∈ S := by
+  intro i j hij
+  obtain ⟨k, hk, hijk⟩ := Finset.mem_biUnion.mp hij
+  exact h k hk i j hijk
+
+private theorem biUnion_row_mem {ι : Type*} {s : Finset ι}
+    (f : ι → Finset (Vertex L)) {S : Finset (Fin L)}
+    (h : ∀ k ∈ s, ∀ i j : Fin L, (i, j) ∈ f k → i ∈ S) :
+    ∀ i j : Fin L, (i, j) ∈ s.biUnion f → i ∈ S := by
+  intro i j hij
+  obtain ⟨k, hk, hijk⟩ := Finset.mem_biUnion.mp hij
+  exact h k hk i j hijk
+
+private theorem biUnion_every_row {ι : Type*} {s : Finset ι}
+    (f : ι → Finset (Vertex L)) {k₀ : ι} (hk₀ : k₀ ∈ s)
+    (h : ∀ i : Fin L, ∃ j, (i, j) ∈ f k₀) : ∀ i : Fin L, ∃ j, (i, j) ∈ s.biUnion f := by
+  intro i
+  obtain ⟨j, hij⟩ := h i
+  exact ⟨j, Finset.mem_biUnion.mpr ⟨k₀, hk₀, hij⟩⟩
+
+private theorem biUnion_every_col {ι : Type*} {s : Finset ι}
+    (f : ι → Finset (Vertex L)) {k₀ : ι} (hk₀ : k₀ ∈ s)
+    (h : ∀ j : Fin L, ∃ i, (i, j) ∈ f k₀) : ∀ j : Fin L, ∃ i, (i, j) ∈ s.biUnion f := by
+  intro j
+  obtain ⟨i, hij⟩ := h j
+  exact ⟨i, Finset.mem_biUnion.mpr ⟨k₀, hk₀, hij⟩⟩
+
+private theorem biUnion_col_compl {ι : Type*} {s : Finset ι}
+    (f : ι → Finset (Vertex L)) {S : Finset (Fin L)}
+    {k₀ : ι} (hk₀ : k₀ ∈ s) (h : ∀ i j : Fin L, (i, j) ∉ f k₀ → j ∈ S) :
+    ∀ i j : Fin L, (i, j) ∉ s.biUnion f → j ∈ S := fun i j hij =>
+  h i j fun hmem => hij (Finset.mem_biUnion.mpr ⟨k₀, hk₀, hmem⟩)
+
+private theorem biUnion_row_compl {ι : Type*} {s : Finset ι}
+    (f : ι → Finset (Vertex L)) {S : Finset (Fin L)}
+    {k₀ : ι} (hk₀ : k₀ ∈ s) (h : ∀ i j : Fin L, (i, j) ∉ f k₀ → i ∈ S) :
+    ∀ i j : Fin L, (i, j) ∉ s.biUnion f → i ∈ S := fun i j hij =>
+  h i j fun hmem => hij (Finset.mem_biUnion.mpr ⟨k₀, hk₀, hmem⟩)
+
+private theorem biUnion_col_dichotomy_of_everyLine {ι : Type*} {s : Finset ι}
+    (f : ι → Finset (Vertex L))
+    {S : Finset (Fin L)} {k₀ : ι} (hk₀ : k₀ ∈ s) (h : ∀ i : Fin L, ∃ j, (i, j) ∈ f k₀)
+    (hS : ∀ i j : Fin L, (i, j) ∉ f k₀ → j ∈ S) :
+    ((∀ i : Fin L, ∃ j, (i, j) ∉ s.biUnion f) ∧
+        (∀ i j : Fin L, (i, j) ∈ s.biUnion f → j ∈ S)) ∨
+      ((∀ i : Fin L, ∃ j, (i, j) ∈ s.biUnion f) ∧
+        (∀ i j : Fin L, (i, j) ∉ s.biUnion f → j ∈ S)) :=
+  Or.inr ⟨biUnion_every_row f hk₀ h, biUnion_col_compl f hk₀ hS⟩
+
+private theorem biUnion_col_dichotomy_of_properBox {ι : Type*} {s : Finset ι}
+    (f : ι → Finset (Vertex L))
+    {S : Finset (Fin L)} (hproper : ∃ x₀ : Fin L, x₀ ∉ S)
+    (h : ∀ k ∈ s, ∀ i j : Fin L, (i, j) ∈ f k → j ∈ S) :
+    ((∀ i : Fin L, ∃ j, (i, j) ∉ s.biUnion f) ∧
+        (∀ i j : Fin L, (i, j) ∈ s.biUnion f → j ∈ S)) ∨
+      ((∀ i : Fin L, ∃ j, (i, j) ∈ s.biUnion f) ∧
+        (∀ i j : Fin L, (i, j) ∉ s.biUnion f → j ∈ S)) :=
+  hproper.elim fun x₀ hx₀ => Or.inl
+    ⟨fun i => ⟨x₀, fun hmem => hx₀ (biUnion_col_mem f h i x₀ hmem)⟩,
+    biUnion_col_mem f h⟩
+
+private theorem biUnion_row_dichotomy_of_everyLine {ι : Type*} {s : Finset ι}
+    (f : ι → Finset (Vertex L))
+    {S : Finset (Fin L)} {k₀ : ι} (hk₀ : k₀ ∈ s) (h : ∀ j : Fin L, ∃ i, (i, j) ∈ f k₀)
+    (hS : ∀ i j : Fin L, (i, j) ∉ f k₀ → i ∈ S) :
+    ((∀ j : Fin L, ∃ i, (i, j) ∉ s.biUnion f) ∧
+        (∀ i j : Fin L, (i, j) ∈ s.biUnion f → i ∈ S)) ∨
+      ((∀ j : Fin L, ∃ i, (i, j) ∈ s.biUnion f) ∧
+        (∀ i j : Fin L, (i, j) ∉ s.biUnion f → i ∈ S)) :=
+  Or.inr ⟨biUnion_every_col f hk₀ h, biUnion_row_compl f hk₀ hS⟩
+
+private theorem biUnion_row_dichotomy_of_properBox {ι : Type*} {s : Finset ι}
+    (f : ι → Finset (Vertex L))
+    {S : Finset (Fin L)} (hproper : ∃ x₀ : Fin L, x₀ ∉ S)
+    (h : ∀ k ∈ s, ∀ i j : Fin L, (i, j) ∈ f k → i ∈ S) :
+    ((∀ j : Fin L, ∃ i, (i, j) ∉ s.biUnion f) ∧
+        (∀ i j : Fin L, (i, j) ∈ s.biUnion f → i ∈ S)) ∨
+      ((∀ j : Fin L, ∃ i, (i, j) ∈ s.biUnion f) ∧
+        (∀ i j : Fin L, (i, j) ∉ s.biUnion f → i ∈ S)) :=
+  hproper.elim fun x₀ hx₀ => Or.inl
+    ⟨fun j => ⟨x₀, fun hmem => hx₀ (biUnion_row_mem f h x₀ j hmem)⟩,
+    biUnion_row_mem f h⟩
+
 theorem vonNeumannEntropy_union_edge_circuit_le_add_boundary {q : ℕ}
     (gs : List (EdgeGate L q)) (A B : Finset (Vertex L)) (c : Configuration L q) (D : ℕ)
     (hD : ∀ e : Edge L, (gs.map EdgeGate.edge).count e ≤ D) :
@@ -50,9 +136,7 @@ theorem mutualInfo_compl_right_edge_circuit_le_boundary {q : ℕ}
     (hD : ∀ e : Edge L, (gs.map EdgeGate.edge).count e ≤ D) :
     mutualInformation (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) A Aᶜ ≤
       (4 * D * Real.log q) * boundary A := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rw [mutualInformation_compl_right _ hΩ A]
+  rw [mutualInformation_compl_right _ (edgeCircuit_norm gs c) A]
   linarith [entropy_edge_circuit_le_boundary gs A c D hD]
 
 theorem abs_condEntropy_compl_right_edge_circuit_le_boundary {q : ℕ}
@@ -71,9 +155,7 @@ theorem neg_conditionalEntropy_edge_circuit_le_boundary {q : ℕ}
     (hD : ∀ e : Edge L, (gs.map EdgeGate.edge).count e ≤ D) :
     -conditionalEntropy (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) A B ≤
       (2 * D * Real.log q) * boundary B := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  exact (neg_conditionalEntropy_le_vonNeumannEntropy _ hΩ A B).trans
+  exact (neg_conditionalEntropy_le_vonNeumannEntropy _ (edgeCircuit_norm gs c) A B).trans
     (entropy_edge_circuit_le_boundary gs B c D hD)
 
 theorem abs_conditionalEntropy_edge_circuit_le_add_boundary {q : ℕ}
@@ -81,9 +163,8 @@ theorem abs_conditionalEntropy_edge_circuit_le_add_boundary {q : ℕ}
     (hD : ∀ e : Edge L, (gs.map EdgeGate.edge).count e ≤ D) :
     |conditionalEntropy (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) A B| ≤
       (2 * D * Real.log q) * (boundary A + boundary B) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  refine abs_le.mpr ⟨?_, (conditionalEntropy_le_vonNeumannEntropy_union _ hΩ A B).trans
+  refine abs_le.mpr ⟨?_, (conditionalEntropy_le_vonNeumannEntropy_union _ (edgeCircuit_norm gs c) A
+    B).trans
     (vonNeumannEntropy_union_edge_circuit_le_add_boundary gs A B c D hD)⟩
   have h1 := neg_conditionalEntropy_edge_circuit_le_boundary gs A B c D hD
   have hbA : 0 ≤ boundary A := boundary_nonneg A
@@ -95,21 +176,17 @@ theorem mutualInformation_edge_circuit_le_add_boundary {q : ℕ}
     (hD : ∀ e : Edge L, (gs.map EdgeGate.edge).count e ≤ D) :
     mutualInformation (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) A B ≤
       (2 * D * Real.log q) * (boundary A + boundary B) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
   have hA := entropy_edge_circuit_le_boundary gs A c D hD
   have hB := entropy_edge_circuit_le_boundary gs B c D hD
-  linarith [mutualInformation_le_add_vonNeumannEntropy _ hΩ A B]
+  linarith [mutualInformation_le_add_vonNeumannEntropy _ (edgeCircuit_norm gs c) A B]
 
 theorem abs_mutualInformation_edge_circuit_le_add_boundary {q : ℕ}
     (gs : List (EdgeGate L q)) (A B : Finset (Vertex L)) (c : Configuration L q) (D : ℕ)
     (hD : ∀ e : Edge L, (gs.map EdgeGate.edge).count e ≤ D) :
     |mutualInformation (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) A B| ≤
       (2 * D * Real.log q) * (boundary A + boundary B) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
   refine abs_le.mpr ⟨?_, mutualInformation_edge_circuit_le_add_boundary gs A B c D hD⟩
-  have h1 := (neg_mutualInformation_le_vonNeumannEntropy_union _ hΩ A B).trans
+  have h1 := (neg_mutualInformation_le_vonNeumannEntropy_union _ (edgeCircuit_norm gs c) A B).trans
     (vonNeumannEntropy_union_edge_circuit_le_add_boundary gs A B c D hD)
   linarith
 
@@ -120,9 +197,7 @@ theorem abs_condMutualInfo_compl_union_edge_circuit_le_add_boundary {q : ℕ}
     |conditionalMutualInformation
         (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) A B (A ∪ B)ᶜ| ≤
       (2 * D * Real.log q) * (boundary A + boundary B) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rw [conditionalMutualInformation_compl_union_eq_mutualInformation _ hΩ hAB]
+  rw [conditionalMutualInformation_compl_union_eq_mutualInformation _ (edgeCircuit_norm gs c) hAB]
   exact abs_mutualInformation_edge_circuit_le_add_boundary gs A B c D hD
 
 theorem abs_condMutualInfo_edge_circuit_le_boundary {q : ℕ}
@@ -172,14 +247,10 @@ theorem vonNeumannEntropy_edge_circuit_le_min_depth_dichotomy {q : ℕ}
       ((∀ j : Fin L, ∃ i, (i, j) ∈ A) ∧ (∀ i j : Fin L, (i, j) ∉ A → i ∈ R))) :
     vonNeumannEntropy (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) A ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) * boundary A := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact entropy_edge_circuit_le_boundary gs A c D hD
-  · rw [min_eq_right hSR_le]
-    exact vonNeumannEntropy_le_min_colSupport_rowSupport_mul_log_bdry_of_dichotomy
-      _ hΩ A S R hAS hAR
+  exact le_min_mul_mul
+    (entropy_edge_circuit_le_boundary gs A c D hD)
+    (vonNeumannEntropy_le_min_colSupport_rowSupport_mul_log_bdry_of_dichotomy
+      _ (edgeCircuit_norm gs c) A S R hAS hAR)
 
 theorem abs_mutualInfo_union_right_le_min_colRow_compl_log_bdry_of_everyLine
     {q : ℕ} (Ω : State L q) (hΩ : ‖Ω‖ = 1) (A B C : Finset (Vertex L)) (S R : Finset (Fin L))
@@ -233,14 +304,12 @@ theorem mutualInfo_compl_right_edge_circuit_le_two_min_depth_dichotomy {q : ℕ}
       ((∀ j : Fin L, ∃ i, (i, j) ∈ A) ∧ (∀ i j : Fin L, (i, j) ∉ A → i ∈ R))) :
     mutualInformation (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) A Aᶜ ≤
       (2 * min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) * boundary A := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
   rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
   · rw [min_eq_left hD_le]
     linarith [mutualInfo_compl_right_edge_circuit_le_boundary gs A c D hD]
   · rw [min_eq_right hSR_le]
     exact mutualInfo_compl_right_le_two_min_colSupport_rowSupport_log_bdry_of_dichotomy
-      _ hΩ A S R hAS hAR
+      _ (edgeCircuit_norm gs c) A S R hAS hAR
 
 theorem abs_condEntropy_compl_right_edge_circuit_le_min_depth_dichotomy {q : ℕ}
     (gs : List (EdgeGate L q)) (A : Finset (Vertex L)) (S R : Finset (Fin L))
@@ -252,14 +321,10 @@ theorem abs_condEntropy_compl_right_edge_circuit_le_min_depth_dichotomy {q : ℕ
       ((∀ j : Fin L, ∃ i, (i, j) ∈ A) ∧ (∀ i j : Fin L, (i, j) ∉ A → i ∈ R))) :
     |conditionalEntropy (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) A Aᶜ| ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) * boundary A := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact abs_condEntropy_compl_right_edge_circuit_le_boundary gs A c D hD
-  · rw [min_eq_right hSR_le]
-    exact abs_condEntropy_compl_right_le_min_colSupport_rowSupport_log_bdry_of_dichotomy
-      _ hΩ A S R hAS hAR
+  exact le_min_mul_mul
+    (abs_condEntropy_compl_right_edge_circuit_le_boundary gs A c D hD)
+    (abs_condEntropy_compl_right_le_min_colSupport_rowSupport_log_bdry_of_dichotomy
+      _ (edgeCircuit_norm gs c) A S R hAS hAR)
 
 theorem neg_conditionalEntropy_edge_circuit_le_min_depth_dichotomy {q : ℕ}
     (gs : List (EdgeGate L q)) (A B : Finset (Vertex L)) (S R : Finset (Fin L))
@@ -271,14 +336,10 @@ theorem neg_conditionalEntropy_edge_circuit_le_min_depth_dichotomy {q : ℕ}
       ((∀ j : Fin L, ∃ i, (i, j) ∈ B) ∧ (∀ i j : Fin L, (i, j) ∉ B → i ∈ R))) :
     -conditionalEntropy (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) A B ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) * boundary B := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact neg_conditionalEntropy_edge_circuit_le_boundary gs A B c D hD
-  · rw [min_eq_right hSR_le]
-    exact neg_conditionalEntropy_le_min_colSupport_rowSupport_mul_log_bdry_of_dichotomy
-      _ hΩ A B S R hBS hBR
+  exact le_min_mul_mul
+    (neg_conditionalEntropy_edge_circuit_le_boundary gs A B c D hD)
+    (neg_conditionalEntropy_le_min_colSupport_rowSupport_mul_log_bdry_of_dichotomy
+      _ (edgeCircuit_norm gs c) A B S R hBS hBR)
 
 theorem mutualInformation_edge_circuit_le_min_depth_dichotomy {q : ℕ}
     (gs : List (EdgeGate L q)) (A B : Finset (Vertex L)) (S R : Finset (Fin L))
@@ -295,14 +356,10 @@ theorem mutualInformation_edge_circuit_le_min_depth_dichotomy {q : ℕ}
     mutualInformation (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) A B ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (boundary A + boundary B) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact mutualInformation_edge_circuit_le_add_boundary gs A B c D hD
-  · rw [min_eq_right hSR_le]
-    exact mutualInformation_le_min_colSupport_rowSupport_log_add_bdry_of_dichotomy
-      _ hΩ A B S R hAS hAR hBS hBR
+  exact le_min_mul_mul
+    (mutualInformation_edge_circuit_le_add_boundary gs A B c D hD)
+    (mutualInformation_le_min_colSupport_rowSupport_log_add_bdry_of_dichotomy
+      _ (edgeCircuit_norm gs c) A B S R hAS hAR hBS hBR)
 
 theorem mutualInformation_edge_circuit_le_add_min_depth_dichotomy {q : ℕ}
     (gs : List (EdgeGate L q)) (A B : Finset (Vertex L)) (SA RA SB RB : Finset (Fin L))
@@ -319,9 +376,7 @@ theorem mutualInformation_edge_circuit_le_add_min_depth_dichotomy {q : ℕ}
     mutualInformation (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) A B ≤
       (min (2 * (D : ℝ)) (min (SA.card : ℝ) (RA.card : ℝ)) * Real.log q) * boundary A +
         (min (2 * (D : ℝ)) (min (SB.card : ℝ) (RB.card : ℝ)) * Real.log q) * boundary B := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  linarith [mutualInformation_le_add_vonNeumannEntropy _ hΩ A B,
+  linarith [mutualInformation_le_add_vonNeumannEntropy _ (edgeCircuit_norm gs c) A B,
     vonNeumannEntropy_edge_circuit_le_min_depth_dichotomy gs A SA RA c D hD hAS hAR,
     vonNeumannEntropy_edge_circuit_le_min_depth_dichotomy gs B SB RB c D hD hBS hBR]
 
@@ -341,9 +396,7 @@ theorem condMutualInfo_compl_union_edge_circuit_le_add_min_depth_dichotomy {q : 
         (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) A B (A ∪ B)ᶜ ≤
       (min (2 * (D : ℝ)) (min (SA.card : ℝ) (RA.card : ℝ)) * Real.log q) * boundary A +
         (min (2 * (D : ℝ)) (min (SB.card : ℝ) (RB.card : ℝ)) * Real.log q) * boundary B := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rw [conditionalMutualInformation_compl_union_eq_mutualInformation _ hΩ hAB]
+  rw [conditionalMutualInformation_compl_union_eq_mutualInformation _ (edgeCircuit_norm gs c) hAB]
   exact mutualInformation_edge_circuit_le_add_min_depth_dichotomy
     gs A B SA RA SB RB c D hD hAS hAR hBS hBR
 
@@ -359,14 +412,10 @@ theorem vonNeumannEntropy_union_edge_circuit_le_min_depth_properBox {q : ℕ}
     vonNeumannEntropy (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) (A ∪ B) ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (boundary A + boundary B) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact vonNeumannEntropy_union_edge_circuit_le_add_boundary gs A B c D hD
-  · rw [min_eq_right hSR_le]
-    exact vonNeumannEntropy_union_le_min_colSupport_rowSupport_log_add_bdry_of_properBox
-      _ hΩ A B S R hproperS hproperR hSA hSB hRA hRB
+  exact le_min_mul_mul
+    (vonNeumannEntropy_union_edge_circuit_le_add_boundary gs A B c D hD)
+    (vonNeumannEntropy_union_le_min_colSupport_rowSupport_log_add_bdry_of_properBox
+      _ (edgeCircuit_norm gs c) A B S R hproperS hproperR hSA hSB hRA hRB)
 
 theorem abs_conditionalEntropy_edge_circuit_le_min_depth_properBox {q : ℕ}
     (gs : List (EdgeGate L q)) (A B : Finset (Vertex L)) (S R : Finset (Fin L))
@@ -380,14 +429,10 @@ theorem abs_conditionalEntropy_edge_circuit_le_min_depth_properBox {q : ℕ}
     |conditionalEntropy (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) A B| ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (boundary A + boundary B) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact abs_conditionalEntropy_edge_circuit_le_add_boundary gs A B c D hD
-  · rw [min_eq_right hSR_le]
-    exact abs_conditionalEntropy_le_min_colSupport_rowSupport_log_add_bdry_of_properBox
-      _ hΩ A B S R hproperS hproperR hSA hSB hRA hRB
+  exact le_min_mul_mul
+    (abs_conditionalEntropy_edge_circuit_le_add_boundary gs A B c D hD)
+    (abs_conditionalEntropy_le_min_colSupport_rowSupport_log_add_bdry_of_properBox
+      _ (edgeCircuit_norm gs c) A B S R hproperS hproperR hSA hSB hRA hRB)
 
 theorem abs_mutualInformation_edge_circuit_le_min_depth_properBox {q : ℕ}
     (gs : List (EdgeGate L q)) (A B : Finset (Vertex L)) (S R : Finset (Fin L))
@@ -401,14 +446,10 @@ theorem abs_mutualInformation_edge_circuit_le_min_depth_properBox {q : ℕ}
     |mutualInformation (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) A B| ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (boundary A + boundary B) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact abs_mutualInformation_edge_circuit_le_add_boundary gs A B c D hD
-  · rw [min_eq_right hSR_le]
-    exact abs_mutualInformation_le_min_colSupport_rowSupport_log_add_bdry_of_properBox
-      _ hΩ A B S R hproperS hproperR hSA hSB hRA hRB
+  exact le_min_mul_mul
+    (abs_mutualInformation_edge_circuit_le_add_boundary gs A B c D hD)
+    (abs_mutualInformation_le_min_colSupport_rowSupport_log_add_bdry_of_properBox
+      _ (edgeCircuit_norm gs c) A B S R hproperS hproperR hSA hSB hRA hRB)
 
 theorem vonNeumannEntropy_union₃_edge_circuit_le_min_depth_properBox {q : ℕ}
     (gs : List (EdgeGate L q)) (A B C : Finset (Vertex L)) (S R : Finset (Fin L))
@@ -425,14 +466,10 @@ theorem vonNeumannEntropy_union₃_edge_circuit_le_min_depth_properBox {q : ℕ}
         (A ∪ B ∪ C) ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (boundary A + boundary B + boundary C) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact vonNeumannEntropy_union₃_edge_circuit_le_add_boundary gs A B C c D hD
-  · rw [min_eq_right hSR_le]
-    exact vonNeumannEntropy_union₃_le_min_colSupport_rowSupport_log_add_bdry_of_properBox
-      _ hΩ A B C S R hproperS hproperR hSA hSB hSC hRA hRB hRC
+  exact le_min_mul_mul
+    (vonNeumannEntropy_union₃_edge_circuit_le_add_boundary gs A B C c D hD)
+    (vonNeumannEntropy_union₃_le_min_colSupport_rowSupport_log_add_bdry_of_properBox
+      _ (edgeCircuit_norm gs c) A B C S R hproperS hproperR hSA hSB hSC hRA hRB hRC)
 
 theorem abs_mutualInfo_union_right_edge_circuit_le_min_depth_properBox {q : ℕ}
     (gs : List (EdgeGate L q)) (A B C : Finset (Vertex L)) (S R : Finset (Fin L))
@@ -449,14 +486,10 @@ theorem abs_mutualInfo_union_right_edge_circuit_le_min_depth_properBox {q : ℕ}
         (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) A (B ∪ C)| ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (boundary A + boundary B + boundary C) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact abs_mutualInfo_union_right_edge_circuit_le_add_boundary gs A B C c D hD
-  · rw [min_eq_right hSR_le]
-    exact abs_mutualInfo_union_right_le_min_colSupport_rowSupport_log_bdry_of_properBox
-      _ hΩ A B C S R hproperS hproperR hSA hRA hSB hRB hSC hRC
+  exact le_min_mul_mul
+    (abs_mutualInfo_union_right_edge_circuit_le_add_boundary gs A B C c D hD)
+    (abs_mutualInfo_union_right_le_min_colSupport_rowSupport_log_bdry_of_properBox
+      _ (edgeCircuit_norm gs c) A B C S R hproperS hproperR hSA hRA hSB hRB hSC hRC)
 
 theorem abs_condMutualInfo_edge_circuit_le_symm_min_depth_properBox {q : ℕ}
     (gs : List (EdgeGate L q)) (A B C : Finset (Vertex L)) (S R : Finset (Fin L))
@@ -473,14 +506,10 @@ theorem abs_condMutualInfo_edge_circuit_le_symm_min_depth_properBox {q : ℕ}
         (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) A B C| ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (boundary A + boundary B + 2 * boundary C) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact abs_condMutualInfo_edge_circuit_le_boundary gs A B C c D hD
-  · rw [min_eq_right hSR_le]
-    exact abs_condMutualInfo_le_symm_min_colSupport_rowSupport_log_bdry_of_properBox
-      _ hΩ A B C S R hproperS hproperR hSA hRA hSB hRB hSC hRC
+  exact le_min_mul_mul
+    (abs_condMutualInfo_edge_circuit_le_boundary gs A B C c D hD)
+    (abs_condMutualInfo_le_symm_min_colSupport_rowSupport_log_bdry_of_properBox
+      _ (edgeCircuit_norm gs c) A B C S R hproperS hproperR hSA hRA hSB hRB hSC hRC)
 
 theorem abs_tripartiteInfo_edge_circuit_le_two_min_depth_properBox {q : ℕ}
     (gs : List (EdgeGate L q)) (A B C : Finset (Vertex L)) (S R : Finset (Fin L))
@@ -497,14 +526,10 @@ theorem abs_tripartiteInfo_edge_circuit_le_two_min_depth_properBox {q : ℕ}
         (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) A B C| ≤
       2 * (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (boundary A + boundary B + boundary C) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    linarith [abs_tripartiteInfo_edge_circuit_le_add_boundary gs A B C c D hD]
-  · rw [min_eq_right hSR_le]
-    exact abs_tripartiteInfo_le_two_min_colSupport_rowSupport_log_bdry_of_properBox
-      _ hΩ A B C S R hproperS hproperR hSA hSB hSC hRA hRB hRC
+  exact le_two_mul_min_mul_mul
+    (by linarith [abs_tripartiteInfo_edge_circuit_le_add_boundary gs A B C c D hD])
+    (abs_tripartiteInfo_le_two_min_colSupport_rowSupport_log_bdry_of_properBox
+      _ (edgeCircuit_norm gs c) A B C S R hproperS hproperR hSA hSB hSC hRA hRB hRC)
 
 theorem vonNeumannEntropy_union_edge_circuit_le_min_depth_everyLine {q : ℕ}
     (gs : List (EdgeGate L q)) (A B : Finset (Vertex L)) (S R : Finset (Fin L))
@@ -517,14 +542,10 @@ theorem vonNeumannEntropy_union_edge_circuit_le_min_depth_everyLine {q : ℕ}
     vonNeumannEntropy (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) (A ∪ B) ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (boundary A + boundary B) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact vonNeumannEntropy_union_edge_circuit_le_add_boundary gs A B c D hD
-  · rw [min_eq_right hSR_le]
-    exact vonNeumannEntropy_union_le_min_colSupport_rowSupport_compl_log_bdry_of_everyLine
-      _ hΩ A B S R hrowB hcolB hSB hRB
+  exact le_min_mul_mul
+    (vonNeumannEntropy_union_edge_circuit_le_add_boundary gs A B c D hD)
+    (vonNeumannEntropy_union_le_min_colSupport_rowSupport_compl_log_bdry_of_everyLine
+      _ (edgeCircuit_norm gs c) A B S R hrowB hcolB hSB hRB)
 
 theorem abs_conditionalEntropy_edge_circuit_le_min_depth_everyLine {q : ℕ}
     (gs : List (EdgeGate L q)) (A B : Finset (Vertex L)) (S R : Finset (Fin L))
@@ -537,14 +558,10 @@ theorem abs_conditionalEntropy_edge_circuit_le_min_depth_everyLine {q : ℕ}
     |conditionalEntropy (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) A B| ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (boundary A + boundary B) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact abs_conditionalEntropy_edge_circuit_le_add_boundary gs A B c D hD
-  · rw [min_eq_right hSR_le]
-    exact abs_conditionalEntropy_le_min_colSupport_rowSupport_compl_log_bdry_of_everyLine
-      _ hΩ A B S R hrowB hcolB hSB hRB
+  exact le_min_mul_mul
+    (abs_conditionalEntropy_edge_circuit_le_add_boundary gs A B c D hD)
+    (abs_conditionalEntropy_le_min_colSupport_rowSupport_compl_log_bdry_of_everyLine
+      _ (edgeCircuit_norm gs c) A B S R hrowB hcolB hSB hRB)
 
 theorem abs_mutualInformation_edge_circuit_le_min_depth_everyLine {q : ℕ}
     (gs : List (EdgeGate L q)) (A B : Finset (Vertex L)) (S R : Finset (Fin L))
@@ -561,14 +578,10 @@ theorem abs_mutualInformation_edge_circuit_le_min_depth_everyLine {q : ℕ}
     |mutualInformation (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) A B| ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (boundary A + boundary B) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact abs_mutualInformation_edge_circuit_le_add_boundary gs A B c D hD
-  · rw [min_eq_right hSR_le]
-    exact abs_mutualInformation_le_min_colSupport_rowSupport_compl_log_bdry_of_everyLine
-      _ hΩ A B S R hAS hAR hrowB hcolB hSB hRB
+  exact le_min_mul_mul
+    (abs_mutualInformation_edge_circuit_le_add_boundary gs A B c D hD)
+    (abs_mutualInformation_le_min_colSupport_rowSupport_compl_log_bdry_of_everyLine
+      _ (edgeCircuit_norm gs c) A B S R hAS hAR hrowB hcolB hSB hRB)
 
 theorem vonNeumannEntropy_union₃_edge_circuit_le_min_depth_everyLine {q : ℕ}
     (gs : List (EdgeGate L q)) (A B C : Finset (Vertex L)) (S R : Finset (Fin L))
@@ -582,14 +595,10 @@ theorem vonNeumannEntropy_union₃_edge_circuit_le_min_depth_everyLine {q : ℕ}
         (A ∪ B ∪ C) ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (boundary A + boundary B + boundary C) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact vonNeumannEntropy_union₃_edge_circuit_le_add_boundary gs A B C c D hD
-  · rw [min_eq_right hSR_le]
-    exact vonNeumannEntropy_union₃_le_min_colSupport_rowSupport_compl_log_bdry_of_everyLine
-      _ hΩ A B C S R hrowC hcolC hSC hRC
+  exact le_min_mul_mul
+    (vonNeumannEntropy_union₃_edge_circuit_le_add_boundary gs A B C c D hD)
+    (vonNeumannEntropy_union₃_le_min_colSupport_rowSupport_compl_log_bdry_of_everyLine
+      _ (edgeCircuit_norm gs c) A B C S R hrowC hcolC hSC hRC)
 
 theorem abs_mutualInfo_union_right_edge_circuit_le_min_depth_everyLine {q : ℕ}
     (gs : List (EdgeGate L q)) (A B C : Finset (Vertex L)) (S R : Finset (Fin L))
@@ -607,14 +616,10 @@ theorem abs_mutualInfo_union_right_edge_circuit_le_min_depth_everyLine {q : ℕ}
         (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) A (B ∪ C)| ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (boundary A + boundary B + boundary C) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact abs_mutualInfo_union_right_edge_circuit_le_add_boundary gs A B C c D hD
-  · rw [min_eq_right hSR_le]
-    exact abs_mutualInfo_union_right_le_min_colRow_compl_log_bdry_of_everyLine
-      _ hΩ A B C S R hAS hAR hrowC hcolC hSC hRC
+  exact le_min_mul_mul
+    (abs_mutualInfo_union_right_edge_circuit_le_add_boundary gs A B C c D hD)
+    (abs_mutualInfo_union_right_le_min_colRow_compl_log_bdry_of_everyLine
+      _ (edgeCircuit_norm gs c) A B C S R hAS hAR hrowC hcolC hSC hRC)
 
 theorem abs_condMutualInfo_edge_circuit_le_symm_min_depth_everyLine {q : ℕ}
     (gs : List (EdgeGate L q)) (A B C : Finset (Vertex L)) (S R : Finset (Fin L))
@@ -628,14 +633,10 @@ theorem abs_condMutualInfo_edge_circuit_le_symm_min_depth_everyLine {q : ℕ}
         (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) A B C| ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (boundary A + boundary B + 2 * boundary C) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact abs_condMutualInfo_edge_circuit_le_boundary gs A B C c D hD
-  · rw [min_eq_right hSR_le]
-    exact abs_condMutualInfo_le_symm_min_colSupport_rowSupport_compl_log_bdry_of_everyLine
-      _ hΩ A B C S R hrowC hcolC hSC hRC
+  exact le_min_mul_mul
+    (abs_condMutualInfo_edge_circuit_le_boundary gs A B C c D hD)
+    (abs_condMutualInfo_le_symm_min_colSupport_rowSupport_compl_log_bdry_of_everyLine
+      _ (edgeCircuit_norm gs c) A B C S R hrowC hcolC hSC hRC)
 
 theorem abs_tripartiteInfo_edge_circuit_le_two_min_depth_everyLine {q : ℕ}
     (gs : List (EdgeGate L q)) (A B C : Finset (Vertex L)) (S R : Finset (Fin L))
@@ -657,14 +658,10 @@ theorem abs_tripartiteInfo_edge_circuit_le_two_min_depth_everyLine {q : ℕ}
         (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) A B C| ≤
       2 * (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (boundary A + boundary B + boundary C) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    linarith [abs_tripartiteInfo_edge_circuit_le_add_boundary gs A B C c D hD]
-  · rw [min_eq_right hSR_le]
-    exact abs_tripartiteInfo_le_two_min_colSupport_rowSupport_compl_log_bdry_of_everyLine
-      _ hΩ A B C S R hAS hAR hrowB hcolB hSB hRB hrowC hcolC hSC hRC
+  exact le_two_mul_min_mul_mul
+    (by linarith [abs_tripartiteInfo_edge_circuit_le_add_boundary gs A B C c D hD])
+    (abs_tripartiteInfo_le_two_min_colSupport_rowSupport_compl_log_bdry_of_everyLine
+      _ (edgeCircuit_norm gs c) A B C S R hAS hAR hrowB hcolB hSB hRB hrowC hcolC hSC hRC)
 
 theorem vonNeumannEntropy_biUnion_le_colSupport_mul_log_sum_bdry_of_properColStrip
     {q : ℕ} {ι : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -674,10 +671,7 @@ theorem vonNeumannEntropy_biUnion_le_colSupport_mul_log_sum_bdry_of_properColStr
     vonNeumannEntropy Ω (s.biUnion f) ≤
       ((S.card : ℝ) * Real.log q) * ∑ k ∈ s, boundary (f k) := by
   classical
-  have hS : ∀ i j : Fin L, (i, j) ∈ s.biUnion f → j ∈ S := by
-    intro i j hij
-    rcases Finset.mem_biUnion.mp hij with ⟨k, hk, hijk⟩
-    exact hfS k hk i j hijk
+  have hS := biUnion_col_mem f hfS
   have h1 := vonNeumannEntropy_le_colSupport_mul_log_boundary_of_properColStrip
     Ω hΩ (s.biUnion f) S hproper hS
   have hbu : boundary (s.biUnion f) ≤ ∑ k ∈ s, boundary (f k) := boundary_biUnion_le s f
@@ -693,10 +687,7 @@ theorem vonNeumannEntropy_biUnion_le_rowSupport_mul_log_sum_bdry_of_properRowStr
     vonNeumannEntropy Ω (s.biUnion f) ≤
       ((R.card : ℝ) * Real.log q) * ∑ k ∈ s, boundary (f k) := by
   classical
-  have hR : ∀ i j : Fin L, (i, j) ∈ s.biUnion f → i ∈ R := by
-    intro i j hij
-    rcases Finset.mem_biUnion.mp hij with ⟨k, hk, hijk⟩
-    exact hfR k hk i j hijk
+  have hR := biUnion_row_mem f hfR
   have h1 := vonNeumannEntropy_le_rowSupport_mul_log_boundary_of_properRowStrip
     Ω hΩ (s.biUnion f) R hproper hR
   have hbu : boundary (s.biUnion f) ≤ ∑ k ∈ s, boundary (f k) := boundary_biUnion_le s f
@@ -712,13 +703,11 @@ theorem vonNeumannEntropy_biUnion_le_min_colSupport_rowSupport_log_sum_bdry_of_p
     (hfR : ∀ k ∈ s, ∀ i j : Fin L, (i, j) ∈ f k → i ∈ R) :
     vonNeumannEntropy Ω (s.biUnion f) ≤
       (min (S.card : ℝ) (R.card : ℝ) * Real.log q) * ∑ k ∈ s, boundary (f k) := by
-  rcases le_total (S.card : ℝ) (R.card : ℝ) with hSR | hRS
-  · rw [min_eq_left hSR]
-    exact vonNeumannEntropy_biUnion_le_colSupport_mul_log_sum_bdry_of_properColStrip
-      Ω hΩ s f S hproperS hfS
-  · rw [min_eq_right hRS]
-    exact vonNeumannEntropy_biUnion_le_rowSupport_mul_log_sum_bdry_of_properRowStrip
-      Ω hΩ s f R hproperR hfR
+  exact le_min_mul_mul
+    (vonNeumannEntropy_biUnion_le_colSupport_mul_log_sum_bdry_of_properColStrip
+      Ω hΩ s f S hproperS hfS)
+    (vonNeumannEntropy_biUnion_le_rowSupport_mul_log_sum_bdry_of_properRowStrip
+      Ω hΩ s f R hproperR hfR)
 
 theorem vonNeumannEntropy_biUnion_le_colSupport_compl_log_sum_bdry_of_everyRow
     {q : ℕ} {ι : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -729,13 +718,8 @@ theorem vonNeumannEntropy_biUnion_le_colSupport_compl_log_sum_bdry_of_everyRow
     vonNeumannEntropy Ω (s.biUnion f) ≤
       ((S.card : ℝ) * Real.log q) * ∑ k ∈ s, boundary (f k) := by
   classical
-  have hrow : ∀ i : Fin L, ∃ j, (i, j) ∈ s.biUnion f := by
-    intro i
-    rcases hrow₀ i with ⟨j, hj⟩
-    exact ⟨j, Finset.mem_biUnion.mpr ⟨k₀, hk₀, hj⟩⟩
-  have hS : ∀ i j : Fin L, (i, j) ∉ s.biUnion f → j ∈ S := by
-    intro i j hij
-    exact hS₀ i j (fun hmem => hij (Finset.mem_biUnion.mpr ⟨k₀, hk₀, hmem⟩))
+  have hrow := biUnion_every_row f hk₀ hrow₀
+  have hS := biUnion_col_compl f hk₀ hS₀
   have h1 := vonNeumannEntropy_le_colSupport_compl_mul_log_boundary_of_everyRow
     Ω hΩ (s.biUnion f) S hrow hS
   have hbu : boundary (s.biUnion f) ≤ ∑ k ∈ s, boundary (f k) := boundary_biUnion_le s f
@@ -752,13 +736,8 @@ theorem vonNeumannEntropy_biUnion_le_rowSupport_compl_log_sum_bdry_of_everyCol
     vonNeumannEntropy Ω (s.biUnion f) ≤
       ((R.card : ℝ) * Real.log q) * ∑ k ∈ s, boundary (f k) := by
   classical
-  have hcol : ∀ j : Fin L, ∃ i, (i, j) ∈ s.biUnion f := by
-    intro j
-    rcases hcol₀ j with ⟨i, hi⟩
-    exact ⟨i, Finset.mem_biUnion.mpr ⟨k₀, hk₀, hi⟩⟩
-  have hR : ∀ i j : Fin L, (i, j) ∉ s.biUnion f → i ∈ R := by
-    intro i j hij
-    exact hR₀ i j (fun hmem => hij (Finset.mem_biUnion.mpr ⟨k₀, hk₀, hmem⟩))
+  have hcol := biUnion_every_col f hk₀ hcol₀
+  have hR := biUnion_row_compl f hk₀ hR₀
   have h1 := vonNeumannEntropy_le_rowSupport_compl_mul_log_boundary_of_everyCol
     Ω hΩ (s.biUnion f) R hcol hR
   have hbu : boundary (s.biUnion f) ≤ ∑ k ∈ s, boundary (f k) := boundary_biUnion_le s f
@@ -776,13 +755,11 @@ theorem vonNeumannEntropy_biUnion_le_min_colRow_compl_log_sum_bdry_of_everyLine
     (hR₀ : ∀ i j : Fin L, (i, j) ∉ f k₀ → i ∈ R) :
     vonNeumannEntropy Ω (s.biUnion f) ≤
       (min (S.card : ℝ) (R.card : ℝ) * Real.log q) * ∑ k ∈ s, boundary (f k) := by
-  rcases le_total (S.card : ℝ) (R.card : ℝ) with hSR | hRS
-  · rw [min_eq_left hSR]
-    exact vonNeumannEntropy_biUnion_le_colSupport_compl_log_sum_bdry_of_everyRow
-      Ω hΩ s f S hk₀ hrow₀ hS₀
-  · rw [min_eq_right hRS]
-    exact vonNeumannEntropy_biUnion_le_rowSupport_compl_log_sum_bdry_of_everyCol
-      Ω hΩ s f R hk₀ hcol₀ hR₀
+  exact le_min_mul_mul
+    (vonNeumannEntropy_biUnion_le_colSupport_compl_log_sum_bdry_of_everyRow
+      Ω hΩ s f S hk₀ hrow₀ hS₀)
+    (vonNeumannEntropy_biUnion_le_rowSupport_compl_log_sum_bdry_of_everyCol
+      Ω hΩ s f R hk₀ hcol₀ hR₀)
 
 theorem vonNeumannEntropy_union_biUnion_le_min_colRow_log_bdry_of_properBox
     {q : ℕ} {ι : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -797,14 +774,8 @@ theorem vonNeumannEntropy_union_biUnion_le_min_colRow_log_bdry_of_properBox
       (min (S.card : ℝ) (R.card : ℝ) * Real.log q) *
         (boundary A + ∑ k ∈ s, boundary (f k)) := by
   classical
-  have hS : ∀ i j : Fin L, (i, j) ∈ s.biUnion f → j ∈ S := by
-    intro i j hij
-    rcases Finset.mem_biUnion.mp hij with ⟨k, hk, hijk⟩
-    exact hfS k hk i j hijk
-  have hR : ∀ i j : Fin L, (i, j) ∈ s.biUnion f → i ∈ R := by
-    intro i j hij
-    rcases Finset.mem_biUnion.mp hij with ⟨k, hk, hijk⟩
-    exact hfR k hk i j hijk
+  have hS := biUnion_col_mem f hfS
+  have hR := biUnion_row_mem f hfR
   have h1 := vonNeumannEntropy_union_le_min_colSupport_rowSupport_log_add_bdry_of_properBox
     Ω hΩ A (s.biUnion f) S R hproperS hproperR hSA hS hRA hR
   have hbu : boundary (s.biUnion f) ≤ ∑ k ∈ s, boundary (f k) := boundary_biUnion_le s f
@@ -824,20 +795,10 @@ theorem vonNeumannEntropy_union_biUnion_le_min_colRow_compl_log_bdry_of_everyLin
       (min (S.card : ℝ) (R.card : ℝ) * Real.log q) *
         (boundary A + ∑ k ∈ s, boundary (f k)) := by
   classical
-  have hrow : ∀ i : Fin L, ∃ j, (i, j) ∈ s.biUnion f := by
-    intro i
-    rcases hrow₀ i with ⟨j, hj⟩
-    exact ⟨j, Finset.mem_biUnion.mpr ⟨k₀, hk₀, hj⟩⟩
-  have hcol : ∀ j : Fin L, ∃ i, (i, j) ∈ s.biUnion f := by
-    intro j
-    rcases hcol₀ j with ⟨i, hi⟩
-    exact ⟨i, Finset.mem_biUnion.mpr ⟨k₀, hk₀, hi⟩⟩
-  have hS : ∀ i j : Fin L, (i, j) ∉ s.biUnion f → j ∈ S := by
-    intro i j hij
-    exact hS₀ i j (fun hmem => hij (Finset.mem_biUnion.mpr ⟨k₀, hk₀, hmem⟩))
-  have hR : ∀ i j : Fin L, (i, j) ∉ s.biUnion f → i ∈ R := by
-    intro i j hij
-    exact hR₀ i j (fun hmem => hij (Finset.mem_biUnion.mpr ⟨k₀, hk₀, hmem⟩))
+  have hrow := biUnion_every_row f hk₀ hrow₀
+  have hcol := biUnion_every_col f hk₀ hcol₀
+  have hS := biUnion_col_compl f hk₀ hS₀
+  have hR := biUnion_row_compl f hk₀ hR₀
   have h1 := vonNeumannEntropy_union_le_min_colSupport_rowSupport_compl_log_bdry_of_everyLine
     Ω hΩ A (s.biUnion f) S R hrow hcol hS hR
   have hbu : boundary (s.biUnion f) ≤ ∑ k ∈ s, boundary (f k) := boundary_biUnion_le s f
@@ -872,14 +833,8 @@ theorem abs_condEntropy_biUnion_right_le_min_colRow_log_bdry_of_properBox
       (min (S.card : ℝ) (R.card : ℝ) * Real.log q) *
         (boundary A + ∑ k ∈ s, boundary (f k)) := by
   classical
-  have hS : ∀ i j : Fin L, (i, j) ∈ s.biUnion f → j ∈ S := by
-    intro i j hij
-    rcases Finset.mem_biUnion.mp hij with ⟨k, hk, hijk⟩
-    exact hfS k hk i j hijk
-  have hR : ∀ i j : Fin L, (i, j) ∈ s.biUnion f → i ∈ R := by
-    intro i j hij
-    rcases Finset.mem_biUnion.mp hij with ⟨k, hk, hijk⟩
-    exact hfR k hk i j hijk
+  have hS := biUnion_col_mem f hfS
+  have hR := biUnion_row_mem f hfR
   have h1 := abs_conditionalEntropy_le_min_colSupport_rowSupport_log_add_bdry_of_properBox
     Ω hΩ A (s.biUnion f) S R hproperS hproperR hSA hS hRA hR
   have hbu : boundary (s.biUnion f) ≤ ∑ k ∈ s, boundary (f k) := boundary_biUnion_le s f
@@ -899,20 +854,10 @@ theorem abs_condEntropy_biUnion_right_le_min_colRow_compl_log_bdry_of_everyLine
       (min (S.card : ℝ) (R.card : ℝ) * Real.log q) *
         (boundary A + ∑ k ∈ s, boundary (f k)) := by
   classical
-  have hrow : ∀ i : Fin L, ∃ j, (i, j) ∈ s.biUnion f := by
-    intro i
-    rcases hrow₀ i with ⟨j, hj⟩
-    exact ⟨j, Finset.mem_biUnion.mpr ⟨k₀, hk₀, hj⟩⟩
-  have hcol : ∀ j : Fin L, ∃ i, (i, j) ∈ s.biUnion f := by
-    intro j
-    rcases hcol₀ j with ⟨i, hi⟩
-    exact ⟨i, Finset.mem_biUnion.mpr ⟨k₀, hk₀, hi⟩⟩
-  have hS : ∀ i j : Fin L, (i, j) ∉ s.biUnion f → j ∈ S := by
-    intro i j hij
-    exact hS₀ i j (fun hmem => hij (Finset.mem_biUnion.mpr ⟨k₀, hk₀, hmem⟩))
-  have hR : ∀ i j : Fin L, (i, j) ∉ s.biUnion f → i ∈ R := by
-    intro i j hij
-    exact hR₀ i j (fun hmem => hij (Finset.mem_biUnion.mpr ⟨k₀, hk₀, hmem⟩))
+  have hrow := biUnion_every_row f hk₀ hrow₀
+  have hcol := biUnion_every_col f hk₀ hcol₀
+  have hS := biUnion_col_compl f hk₀ hS₀
+  have hR := biUnion_row_compl f hk₀ hR₀
   have h1 := abs_conditionalEntropy_le_min_colSupport_rowSupport_compl_log_bdry_of_everyLine
     Ω hΩ A (s.biUnion f) S R hrow hcol hS hR
   have hbu : boundary (s.biUnion f) ≤ ∑ k ∈ s, boundary (f k) := boundary_biUnion_le s f
@@ -947,14 +892,8 @@ theorem abs_mutualInfo_biUnion_right_le_min_colRow_log_bdry_of_properBox
       (min (S.card : ℝ) (R.card : ℝ) * Real.log q) *
         (boundary A + ∑ k ∈ s, boundary (f k)) := by
   classical
-  have hS : ∀ i j : Fin L, (i, j) ∈ s.biUnion f → j ∈ S := by
-    intro i j hij
-    rcases Finset.mem_biUnion.mp hij with ⟨k, hk, hijk⟩
-    exact hfS k hk i j hijk
-  have hR : ∀ i j : Fin L, (i, j) ∈ s.biUnion f → i ∈ R := by
-    intro i j hij
-    rcases Finset.mem_biUnion.mp hij with ⟨k, hk, hijk⟩
-    exact hfR k hk i j hijk
+  have hS := biUnion_col_mem f hfS
+  have hR := biUnion_row_mem f hfR
   have h1 := abs_mutualInformation_le_min_colSupport_rowSupport_log_add_bdry_of_properBox
     Ω hΩ A (s.biUnion f) S R hproperS hproperR hSA hS hRA hR
   have hbu : boundary (s.biUnion f) ≤ ∑ k ∈ s, boundary (f k) := boundary_biUnion_le s f
@@ -979,20 +918,10 @@ theorem abs_mutualInfo_biUnion_right_le_min_colRow_compl_log_bdry_of_everyLine
       (min (S.card : ℝ) (R.card : ℝ) * Real.log q) *
         (boundary A + ∑ k ∈ s, boundary (f k)) := by
   classical
-  have hrow : ∀ i : Fin L, ∃ j, (i, j) ∈ s.biUnion f := by
-    intro i
-    rcases hrow₀ i with ⟨j, hj⟩
-    exact ⟨j, Finset.mem_biUnion.mpr ⟨k₀, hk₀, hj⟩⟩
-  have hcol : ∀ j : Fin L, ∃ i, (i, j) ∈ s.biUnion f := by
-    intro j
-    rcases hcol₀ j with ⟨i, hi⟩
-    exact ⟨i, Finset.mem_biUnion.mpr ⟨k₀, hk₀, hi⟩⟩
-  have hS : ∀ i j : Fin L, (i, j) ∉ s.biUnion f → j ∈ S := by
-    intro i j hij
-    exact hS₀ i j (fun hmem => hij (Finset.mem_biUnion.mpr ⟨k₀, hk₀, hmem⟩))
-  have hR : ∀ i j : Fin L, (i, j) ∉ s.biUnion f → i ∈ R := by
-    intro i j hij
-    exact hR₀ i j (fun hmem => hij (Finset.mem_biUnion.mpr ⟨k₀, hk₀, hmem⟩))
+  have hrow := biUnion_every_row f hk₀ hrow₀
+  have hcol := biUnion_every_col f hk₀ hcol₀
+  have hS := biUnion_col_compl f hk₀ hS₀
+  have hR := biUnion_row_compl f hk₀ hR₀
   have h1 := abs_mutualInformation_le_min_colSupport_rowSupport_compl_log_bdry_of_everyLine
     Ω hΩ A (s.biUnion f) S R hAS hAR hrow hcol hS hR
   have hbu : boundary (s.biUnion f) ≤ ∑ k ∈ s, boundary (f k) := boundary_biUnion_le s f
@@ -1029,14 +958,8 @@ theorem abs_condMutualInfo_biUnion_cond_le_symm_min_colRow_log_bdry_of_properBox
       (min (S.card : ℝ) (R.card : ℝ) * Real.log q) *
         (boundary A + boundary B + 2 * ∑ k ∈ s, boundary (f k)) := by
   classical
-  have hS : ∀ i j : Fin L, (i, j) ∈ s.biUnion f → j ∈ S := by
-    intro i j hij
-    rcases Finset.mem_biUnion.mp hij with ⟨k, hk, hijk⟩
-    exact hfS k hk i j hijk
-  have hR : ∀ i j : Fin L, (i, j) ∈ s.biUnion f → i ∈ R := by
-    intro i j hij
-    rcases Finset.mem_biUnion.mp hij with ⟨k, hk, hijk⟩
-    exact hfR k hk i j hijk
+  have hS := biUnion_col_mem f hfS
+  have hR := biUnion_row_mem f hfR
   have h1 := abs_condMutualInfo_le_symm_min_colSupport_rowSupport_log_bdry_of_properBox
     Ω hΩ A B (s.biUnion f) S R hproperS hproperR hSA hRA hSB hRB hS hR
   have hbu : boundary (s.biUnion f) ≤ ∑ k ∈ s, boundary (f k) := boundary_biUnion_le s f
@@ -1057,20 +980,10 @@ theorem abs_condMutualInfo_biUnion_cond_le_symm_min_colRow_compl_log_bdry_of_eve
       (min (S.card : ℝ) (R.card : ℝ) * Real.log q) *
         (boundary A + boundary B + 2 * ∑ k ∈ s, boundary (f k)) := by
   classical
-  have hrow : ∀ i : Fin L, ∃ j, (i, j) ∈ s.biUnion f := by
-    intro i
-    rcases hrow₀ i with ⟨j, hj⟩
-    exact ⟨j, Finset.mem_biUnion.mpr ⟨k₀, hk₀, hj⟩⟩
-  have hcol : ∀ j : Fin L, ∃ i, (i, j) ∈ s.biUnion f := by
-    intro j
-    rcases hcol₀ j with ⟨i, hi⟩
-    exact ⟨i, Finset.mem_biUnion.mpr ⟨k₀, hk₀, hi⟩⟩
-  have hS : ∀ i j : Fin L, (i, j) ∉ s.biUnion f → j ∈ S := by
-    intro i j hij
-    exact hS₀ i j (fun hmem => hij (Finset.mem_biUnion.mpr ⟨k₀, hk₀, hmem⟩))
-  have hR : ∀ i j : Fin L, (i, j) ∉ s.biUnion f → i ∈ R := by
-    intro i j hij
-    exact hR₀ i j (fun hmem => hij (Finset.mem_biUnion.mpr ⟨k₀, hk₀, hmem⟩))
+  have hrow := biUnion_every_row f hk₀ hrow₀
+  have hcol := biUnion_every_col f hk₀ hcol₀
+  have hS := biUnion_col_compl f hk₀ hS₀
+  have hR := biUnion_row_compl f hk₀ hR₀
   have h1 := abs_condMutualInfo_le_symm_min_colSupport_rowSupport_compl_log_bdry_of_everyLine
     Ω hΩ A B (s.biUnion f) S R hrow hcol hS hR
   have hbu : boundary (s.biUnion f) ≤ ∑ k ∈ s, boundary (f k) := boundary_biUnion_le s f
@@ -1107,14 +1020,10 @@ theorem vonNeumannEntropy_biUnion_edge_circuit_le_min_depth_properBox
         (s.biUnion f) ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         ∑ k ∈ s, boundary (f k) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact vonNeumannEntropy_biUnion_edge_circuit_le_sum_boundary gs s f c D hD
-  · rw [min_eq_right hSR_le]
-    exact vonNeumannEntropy_biUnion_le_min_colSupport_rowSupport_log_sum_bdry_of_properBox
-      _ hΩ s f S R hproperS hproperR hfS hfR
+  exact le_min_mul_mul
+    (vonNeumannEntropy_biUnion_edge_circuit_le_sum_boundary gs s f c D hD)
+    (vonNeumannEntropy_biUnion_le_min_colSupport_rowSupport_log_sum_bdry_of_properBox
+      _ (edgeCircuit_norm gs c) s f S R hproperS hproperR hfS hfR)
 
 theorem vonNeumannEntropy_biUnion_edge_circuit_le_min_depth_everyLine
     {q : ℕ} {ι : Type*} (gs : List (EdgeGate L q))
@@ -1130,14 +1039,10 @@ theorem vonNeumannEntropy_biUnion_edge_circuit_le_min_depth_everyLine
         (s.biUnion f) ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         ∑ k ∈ s, boundary (f k) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact vonNeumannEntropy_biUnion_edge_circuit_le_sum_boundary gs s f c D hD
-  · rw [min_eq_right hSR_le]
-    exact vonNeumannEntropy_biUnion_le_min_colRow_compl_log_sum_bdry_of_everyLine
-      _ hΩ s f S R hk₀ hrow₀ hcol₀ hS₀ hR₀
+  exact le_min_mul_mul
+    (vonNeumannEntropy_biUnion_edge_circuit_le_sum_boundary gs s f c D hD)
+    (vonNeumannEntropy_biUnion_le_min_colRow_compl_log_sum_bdry_of_everyLine
+      _ (edgeCircuit_norm gs c) s f S R hk₀ hrow₀ hcol₀ hS₀ hR₀)
 
 theorem vonNeumannEntropy_union_biUnion_edge_circuit_le_min_depth_properBox
     {q : ℕ} {ι : Type*} (gs : List (EdgeGate L q))
@@ -1153,14 +1058,10 @@ theorem vonNeumannEntropy_union_biUnion_edge_circuit_le_min_depth_properBox
         (A ∪ s.biUnion f) ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (boundary A + ∑ k ∈ s, boundary (f k)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact vonNeumannEntropy_union_biUnion_edge_circuit_le_add_sum_boundary gs A s f c D hD
-  · rw [min_eq_right hSR_le]
-    exact vonNeumannEntropy_union_biUnion_le_min_colRow_log_bdry_of_properBox
-      _ hΩ A s f S R hproperS hproperR hSA hRA hfS hfR
+  exact le_min_mul_mul
+    (vonNeumannEntropy_union_biUnion_edge_circuit_le_add_sum_boundary gs A s f c D hD)
+    (vonNeumannEntropy_union_biUnion_le_min_colRow_log_bdry_of_properBox
+      _ (edgeCircuit_norm gs c) A s f S R hproperS hproperR hSA hRA hfS hfR)
 
 theorem vonNeumannEntropy_union_biUnion_edge_circuit_le_min_depth_everyLine
     {q : ℕ} {ι : Type*} (gs : List (EdgeGate L q))
@@ -1176,14 +1077,10 @@ theorem vonNeumannEntropy_union_biUnion_edge_circuit_le_min_depth_everyLine
         (A ∪ s.biUnion f) ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (boundary A + ∑ k ∈ s, boundary (f k)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact vonNeumannEntropy_union_biUnion_edge_circuit_le_add_sum_boundary gs A s f c D hD
-  · rw [min_eq_right hSR_le]
-    exact vonNeumannEntropy_union_biUnion_le_min_colRow_compl_log_bdry_of_everyLine
-      _ hΩ A s f S R hk₀ hrow₀ hcol₀ hS₀ hR₀
+  exact le_min_mul_mul
+    (vonNeumannEntropy_union_biUnion_edge_circuit_le_add_sum_boundary gs A s f c D hD)
+    (vonNeumannEntropy_union_biUnion_le_min_colRow_compl_log_bdry_of_everyLine
+      _ (edgeCircuit_norm gs c) A s f S R hk₀ hrow₀ hcol₀ hS₀ hR₀)
 
 theorem abs_condEntropy_biUnion_right_edge_circuit_le_min_depth_properBox
     {q : ℕ} {ι : Type*} (gs : List (EdgeGate L q))
@@ -1199,14 +1096,10 @@ theorem abs_condEntropy_biUnion_right_edge_circuit_le_min_depth_properBox
         (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) A (s.biUnion f)| ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (boundary A + ∑ k ∈ s, boundary (f k)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact abs_condEntropy_biUnion_right_edge_circuit_le_add_sum_boundary gs A s f c D hD
-  · rw [min_eq_right hSR_le]
-    exact abs_condEntropy_biUnion_right_le_min_colRow_log_bdry_of_properBox
-      _ hΩ A s f S R hproperS hproperR hSA hRA hfS hfR
+  exact le_min_mul_mul
+    (abs_condEntropy_biUnion_right_edge_circuit_le_add_sum_boundary gs A s f c D hD)
+    (abs_condEntropy_biUnion_right_le_min_colRow_log_bdry_of_properBox
+      _ (edgeCircuit_norm gs c) A s f S R hproperS hproperR hSA hRA hfS hfR)
 
 theorem abs_condEntropy_biUnion_right_edge_circuit_le_min_depth_everyLine
     {q : ℕ} {ι : Type*} (gs : List (EdgeGate L q))
@@ -1222,14 +1115,10 @@ theorem abs_condEntropy_biUnion_right_edge_circuit_le_min_depth_everyLine
         (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) A (s.biUnion f)| ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (boundary A + ∑ k ∈ s, boundary (f k)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact abs_condEntropy_biUnion_right_edge_circuit_le_add_sum_boundary gs A s f c D hD
-  · rw [min_eq_right hSR_le]
-    exact abs_condEntropy_biUnion_right_le_min_colRow_compl_log_bdry_of_everyLine
-      _ hΩ A s f S R hk₀ hrow₀ hcol₀ hS₀ hR₀
+  exact le_min_mul_mul
+    (abs_condEntropy_biUnion_right_edge_circuit_le_add_sum_boundary gs A s f c D hD)
+    (abs_condEntropy_biUnion_right_le_min_colRow_compl_log_bdry_of_everyLine
+      _ (edgeCircuit_norm gs c) A s f S R hk₀ hrow₀ hcol₀ hS₀ hR₀)
 
 theorem abs_mutualInfo_biUnion_right_edge_circuit_le_min_depth_properBox
     {q : ℕ} {ι : Type*} (gs : List (EdgeGate L q))
@@ -1245,14 +1134,10 @@ theorem abs_mutualInfo_biUnion_right_edge_circuit_le_min_depth_properBox
         (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) A (s.biUnion f)| ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (boundary A + ∑ k ∈ s, boundary (f k)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact abs_mutualInfo_biUnion_right_edge_circuit_le_add_sum_boundary gs A s f c D hD
-  · rw [min_eq_right hSR_le]
-    exact abs_mutualInfo_biUnion_right_le_min_colRow_log_bdry_of_properBox
-      _ hΩ A s f S R hproperS hproperR hSA hRA hfS hfR
+  exact le_min_mul_mul
+    (abs_mutualInfo_biUnion_right_edge_circuit_le_add_sum_boundary gs A s f c D hD)
+    (abs_mutualInfo_biUnion_right_le_min_colRow_log_bdry_of_properBox
+      _ (edgeCircuit_norm gs c) A s f S R hproperS hproperR hSA hRA hfS hfR)
 
 theorem abs_mutualInfo_biUnion_right_edge_circuit_le_min_depth_everyLine
     {q : ℕ} {ι : Type*} (gs : List (EdgeGate L q))
@@ -1272,14 +1157,10 @@ theorem abs_mutualInfo_biUnion_right_edge_circuit_le_min_depth_everyLine
         (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) A (s.biUnion f)| ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (boundary A + ∑ k ∈ s, boundary (f k)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact abs_mutualInfo_biUnion_right_edge_circuit_le_add_sum_boundary gs A s f c D hD
-  · rw [min_eq_right hSR_le]
-    exact abs_mutualInfo_biUnion_right_le_min_colRow_compl_log_bdry_of_everyLine
-      _ hΩ A s f S R hAS hAR hk₀ hrow₀ hcol₀ hS₀ hR₀
+  exact le_min_mul_mul
+    (abs_mutualInfo_biUnion_right_edge_circuit_le_add_sum_boundary gs A s f c D hD)
+    (abs_mutualInfo_biUnion_right_le_min_colRow_compl_log_bdry_of_everyLine
+      _ (edgeCircuit_norm gs c) A s f S R hAS hAR hk₀ hrow₀ hcol₀ hS₀ hR₀)
 
 theorem abs_condMutualInfo_biUnion_cond_edge_circuit_le_symm_min_depth_properBox
     {q : ℕ} {ι : Type*} (gs : List (EdgeGate L q))
@@ -1297,14 +1178,10 @@ theorem abs_condMutualInfo_biUnion_cond_edge_circuit_le_symm_min_depth_properBox
         (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) A B (s.biUnion f)| ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (boundary A + boundary B + 2 * ∑ k ∈ s, boundary (f k)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact abs_condMutualInfo_biUnion_cond_edge_circuit_le_add_sum_boundary gs A B s f c D hD
-  · rw [min_eq_right hSR_le]
-    exact abs_condMutualInfo_biUnion_cond_le_symm_min_colRow_log_bdry_of_properBox
-      _ hΩ A B s f S R hproperS hproperR hSA hRA hSB hRB hfS hfR
+  exact le_min_mul_mul
+    (abs_condMutualInfo_biUnion_cond_edge_circuit_le_add_sum_boundary gs A B s f c D hD)
+    (abs_condMutualInfo_biUnion_cond_le_symm_min_colRow_log_bdry_of_properBox
+      _ (edgeCircuit_norm gs c) A B s f S R hproperS hproperR hSA hRA hSB hRB hfS hfR)
 
 theorem abs_condMutualInfo_biUnion_cond_edge_circuit_le_symm_min_depth_everyLine
     {q : ℕ} {ι : Type*} (gs : List (EdgeGate L q))
@@ -1320,14 +1197,10 @@ theorem abs_condMutualInfo_biUnion_cond_edge_circuit_le_symm_min_depth_everyLine
         (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) A B (s.biUnion f)| ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (boundary A + boundary B + 2 * ∑ k ∈ s, boundary (f k)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact abs_condMutualInfo_biUnion_cond_edge_circuit_le_add_sum_boundary gs A B s f c D hD
-  · rw [min_eq_right hSR_le]
-    exact abs_condMutualInfo_biUnion_cond_le_symm_min_colRow_compl_log_bdry_of_everyLine
-      _ hΩ A B s f S R hk₀ hrow₀ hcol₀ hS₀ hR₀
+  exact le_min_mul_mul
+    (abs_condMutualInfo_biUnion_cond_edge_circuit_le_add_sum_boundary gs A B s f c D hD)
+    (abs_condMutualInfo_biUnion_cond_le_symm_min_colRow_compl_log_bdry_of_everyLine
+      _ (edgeCircuit_norm gs c) A B s f S R hk₀ hrow₀ hcol₀ hS₀ hR₀)
 
 theorem abs_tripartiteInfo_biUnion_right_le_two_min_colRow_log_bdry_of_properBox
     {q : ℕ} {ι : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -1343,18 +1216,11 @@ theorem abs_tripartiteInfo_biUnion_right_le_two_min_colRow_log_bdry_of_properBox
     |tripartiteInformation Ω A B (s.biUnion f)| ≤
       2 * (min (S.card : ℝ) (R.card : ℝ) * Real.log q) *
         (boundary A + boundary B + ∑ k ∈ s, boundary (f k)) := by
-  have hCS : ∀ i j : Fin L, (i, j) ∈ s.biUnion f → j ∈ S := by
-    intro i j hij
-    rcases Finset.mem_biUnion.mp hij with ⟨k, hk, hijk⟩
-    exact hfS k hk i j hijk
-  have hCR : ∀ i j : Fin L, (i, j) ∈ s.biUnion f → i ∈ R := by
-    intro i j hij
-    rcases Finset.mem_biUnion.mp hij with ⟨k, hk, hijk⟩
-    exact hfR k hk i j hijk
+  have hCS := biUnion_col_mem f hfS
+  have hCR := biUnion_row_mem f hfR
   have h1 := abs_tripartiteInfo_le_two_min_colSupport_rowSupport_log_bdry_of_properBox
     Ω hΩ A B (s.biUnion f) S R hproperS hproperR hSA hSB hCS hRA hRB hCR
-  have hbdry : (boundary (s.biUnion f) : ℝ) ≤ ∑ k ∈ s, (boundary (f k) : ℝ) := by
-    exact_mod_cast boundary_biUnion_le s f
+  have hbdry := boundary_biUnion_le s f
   have hcoef : 0 ≤ 2 * (min (S.card : ℝ) (R.card : ℝ) * Real.log q) :=
     mul_nonneg (by norm_num)
       (mul_nonneg (le_min (Nat.cast_nonneg _) (Nat.cast_nonneg _))
@@ -1381,24 +1247,13 @@ theorem abs_tripartiteInfo_biUnion_right_le_two_min_colRow_compl_log_bdry_of_eve
     |tripartiteInformation Ω A B (s.biUnion f)| ≤
       2 * (min (S.card : ℝ) (R.card : ℝ) * Real.log q) *
         (boundary A + boundary B + ∑ k ∈ s, boundary (f k)) := by
-  have hrowC : ∀ i : Fin L, ∃ j, (i, j) ∈ s.biUnion f := by
-    intro i
-    rcases hrow₀ i with ⟨j, hj⟩
-    exact ⟨j, Finset.mem_biUnion.mpr ⟨k₀, hk₀, hj⟩⟩
-  have hcolC : ∀ j : Fin L, ∃ i, (i, j) ∈ s.biUnion f := by
-    intro j
-    rcases hcol₀ j with ⟨i, hi⟩
-    exact ⟨i, Finset.mem_biUnion.mpr ⟨k₀, hk₀, hi⟩⟩
-  have hSC : ∀ i j : Fin L, (i, j) ∉ s.biUnion f → j ∈ S := by
-    intro i j hij
-    exact hS₀ i j (fun h0 => hij (Finset.mem_biUnion.mpr ⟨k₀, hk₀, h0⟩))
-  have hRC : ∀ i j : Fin L, (i, j) ∉ s.biUnion f → i ∈ R := by
-    intro i j hij
-    exact hR₀ i j (fun h0 => hij (Finset.mem_biUnion.mpr ⟨k₀, hk₀, h0⟩))
+  have hrowC := biUnion_every_row f hk₀ hrow₀
+  have hcolC := biUnion_every_col f hk₀ hcol₀
+  have hSC := biUnion_col_compl f hk₀ hS₀
+  have hRC := biUnion_row_compl f hk₀ hR₀
   have h1 := abs_tripartiteInfo_le_two_min_colSupport_rowSupport_compl_log_bdry_of_everyLine
     Ω hΩ A B (s.biUnion f) S R hAS hAR hrowB hcolB hSB hRB hrowC hcolC hSC hRC
-  have hbdry : (boundary (s.biUnion f) : ℝ) ≤ ∑ k ∈ s, (boundary (f k) : ℝ) := by
-    exact_mod_cast boundary_biUnion_le s f
+  have hbdry := boundary_biUnion_le s f
   have hcoef : 0 ≤ 2 * (min (S.card : ℝ) (R.card : ℝ) * Real.log q) :=
     mul_nonneg (by norm_num)
       (mul_nonneg (le_min (Nat.cast_nonneg _) (Nat.cast_nonneg _))
@@ -1414,8 +1269,7 @@ theorem abs_tripartiteInfo_biUnion_right_edge_circuit_le_add_sum_boundary
         (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) A B (s.biUnion f)| ≤
       (4 * D * Real.log q) * (boundary A + boundary B + ∑ k ∈ s, boundary (f k)) := by
   have h1 := abs_tripartiteInfo_edge_circuit_le_add_boundary gs A B (s.biUnion f) c D hD
-  have hbdry : (boundary (s.biUnion f) : ℝ) ≤ ∑ k ∈ s, (boundary (f k) : ℝ) := by
-    exact_mod_cast boundary_biUnion_le s f
+  have hbdry := boundary_biUnion_le s f
   have hcoef : 0 ≤ 4 * (D : ℝ) * Real.log q :=
     mul_nonneg (mul_nonneg (by norm_num) (Nat.cast_nonneg D))
       (Real.log_natCast_nonneg q)
@@ -1437,15 +1291,11 @@ theorem abs_tripartiteInfo_biUnion_right_edge_circuit_le_two_min_depth_properBox
         (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) A B (s.biUnion f)| ≤
       2 * (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (boundary A + boundary B + ∑ k ∈ s, boundary (f k)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    linarith [abs_tripartiteInfo_biUnion_right_edge_circuit_le_add_sum_boundary
-      gs A B s f c D hD]
-  · rw [min_eq_right hSR_le]
-    exact abs_tripartiteInfo_biUnion_right_le_two_min_colRow_log_bdry_of_properBox
-      _ hΩ A B s f S R hproperS hproperR hSA hRA hSB hRB hfS hfR
+  exact le_two_mul_min_mul_mul
+    (by linarith [abs_tripartiteInfo_biUnion_right_edge_circuit_le_add_sum_boundary
+          gs A B s f c D hD])
+    (abs_tripartiteInfo_biUnion_right_le_two_min_colRow_log_bdry_of_properBox
+      _ (edgeCircuit_norm gs c) A B s f S R hproperS hproperR hSA hRA hSB hRB hfS hfR)
 
 theorem abs_tripartiteInfo_biUnion_right_edge_circuit_le_two_min_depth_everyLine
     {q : ℕ} {ι : Type*} (gs : List (EdgeGate L q))
@@ -1469,15 +1319,11 @@ theorem abs_tripartiteInfo_biUnion_right_edge_circuit_le_two_min_depth_everyLine
         (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) A B (s.biUnion f)| ≤
       2 * (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (boundary A + boundary B + ∑ k ∈ s, boundary (f k)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    linarith [abs_tripartiteInfo_biUnion_right_edge_circuit_le_add_sum_boundary
-      gs A B s f c D hD]
-  · rw [min_eq_right hSR_le]
-    exact abs_tripartiteInfo_biUnion_right_le_two_min_colRow_compl_log_bdry_of_everyLine
-      _ hΩ A B s f S R hAS hAR hrowB hcolB hSB hRB hk₀ hrow₀ hcol₀ hS₀ hR₀
+  exact le_two_mul_min_mul_mul
+    (by linarith [abs_tripartiteInfo_biUnion_right_edge_circuit_le_add_sum_boundary
+          gs A B s f c D hD])
+    (abs_tripartiteInfo_biUnion_right_le_two_min_colRow_compl_log_bdry_of_everyLine
+      _ (edgeCircuit_norm gs c) A B s f S R hAS hAR hrowB hcolB hSB hRB hk₀ hrow₀ hcol₀ hS₀ hR₀)
 
 theorem vonNeumannEntropy_biUnion_union_biUnion_le_min_colRow_log_bdry_of_properBox
     {q : ℕ} {ι κ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -1492,18 +1338,11 @@ theorem vonNeumannEntropy_biUnion_union_biUnion_le_min_colRow_log_bdry_of_proper
     vonNeumannEntropy Ω (s.biUnion f ∪ t.biUnion g) ≤
       (min (S.card : ℝ) (R.card : ℝ) * Real.log q) *
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l)) := by
-  have hAS : ∀ i j : Fin L, (i, j) ∈ s.biUnion f → j ∈ S := by
-    intro i j hij
-    rcases Finset.mem_biUnion.mp hij with ⟨k, hk, hijk⟩
-    exact hfS k hk i j hijk
-  have hAR : ∀ i j : Fin L, (i, j) ∈ s.biUnion f → i ∈ R := by
-    intro i j hij
-    rcases Finset.mem_biUnion.mp hij with ⟨k, hk, hijk⟩
-    exact hfR k hk i j hijk
+  have hAS := biUnion_col_mem f hfS
+  have hAR := biUnion_row_mem f hfR
   have h1 := vonNeumannEntropy_union_biUnion_le_min_colRow_log_bdry_of_properBox
     Ω hΩ (s.biUnion f) t g S R hproperS hproperR hAS hAR hgS hgR
-  have hbdry : (boundary (s.biUnion f) : ℝ) ≤ ∑ k ∈ s, (boundary (f k) : ℝ) := by
-    exact_mod_cast boundary_biUnion_le s f
+  have hbdry := boundary_biUnion_le s f
   have hcoef : 0 ≤ min (S.card : ℝ) (R.card : ℝ) * Real.log q :=
     mul_nonneg (le_min (Nat.cast_nonneg _) (Nat.cast_nonneg _))
       (Real.log_natCast_nonneg q)
@@ -1524,8 +1363,7 @@ theorem vonNeumannEntropy_biUnion_union_biUnion_le_min_colRow_compl_log_bdry_of_
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l)) := by
   have h1 := vonNeumannEntropy_union_biUnion_le_min_colRow_compl_log_bdry_of_everyLine
     Ω hΩ (s.biUnion f) t g S R hl₀ hrow₀ hcol₀ hS₀ hR₀
-  have hbdry : (boundary (s.biUnion f) : ℝ) ≤ ∑ k ∈ s, (boundary (f k) : ℝ) := by
-    exact_mod_cast boundary_biUnion_le s f
+  have hbdry := boundary_biUnion_le s f
   have hcoef : 0 ≤ min (S.card : ℝ) (R.card : ℝ) * Real.log q :=
     mul_nonneg (le_min (Nat.cast_nonneg _) (Nat.cast_nonneg _))
       (Real.log_natCast_nonneg q)
@@ -1542,8 +1380,7 @@ theorem vonNeumannEntropy_biUnion_union_biUnion_edge_circuit_le_add_sum_boundary
       (2 * D * Real.log q) * (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l)) := by
   have h1 := vonNeumannEntropy_union_biUnion_edge_circuit_le_add_sum_boundary
     gs (s.biUnion f) t g c D hD
-  have hbdry : (boundary (s.biUnion f) : ℝ) ≤ ∑ k ∈ s, (boundary (f k) : ℝ) := by
-    exact_mod_cast boundary_biUnion_le s f
+  have hbdry := boundary_biUnion_le s f
   have hcoef : 0 ≤ 2 * (D : ℝ) * Real.log q :=
     mul_nonneg (mul_nonneg (by norm_num) (Nat.cast_nonneg D))
       (Real.log_natCast_nonneg q)
@@ -1564,15 +1401,11 @@ theorem vonNeumannEntropy_biUnion_union_biUnion_edge_circuit_le_min_depth_proper
         (s.biUnion f ∪ t.biUnion g) ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact vonNeumannEntropy_biUnion_union_biUnion_edge_circuit_le_add_sum_boundary
-      gs s f t g c D hD
-  · rw [min_eq_right hSR_le]
-    exact vonNeumannEntropy_biUnion_union_biUnion_le_min_colRow_log_bdry_of_properBox
-      _ hΩ s f t g S R hproperS hproperR hfS hfR hgS hgR
+  exact le_min_mul_mul
+    (vonNeumannEntropy_biUnion_union_biUnion_edge_circuit_le_add_sum_boundary
+      gs s f t g c D hD)
+    (vonNeumannEntropy_biUnion_union_biUnion_le_min_colRow_log_bdry_of_properBox
+      _ (edgeCircuit_norm gs c) s f t g S R hproperS hproperR hfS hfR hgS hgR)
 
 theorem vonNeumannEntropy_biUnion_union_biUnion_edge_circuit_le_min_depth_everyLine
     {q : ℕ} {ι κ : Type*} (gs : List (EdgeGate L q))
@@ -1589,15 +1422,11 @@ theorem vonNeumannEntropy_biUnion_union_biUnion_edge_circuit_le_min_depth_everyL
         (s.biUnion f ∪ t.biUnion g) ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact vonNeumannEntropy_biUnion_union_biUnion_edge_circuit_le_add_sum_boundary
-      gs s f t g c D hD
-  · rw [min_eq_right hSR_le]
-    exact vonNeumannEntropy_biUnion_union_biUnion_le_min_colRow_compl_log_bdry_of_everyLine
-      _ hΩ s f t g S R hl₀ hrow₀ hcol₀ hS₀ hR₀
+  exact le_min_mul_mul
+    (vonNeumannEntropy_biUnion_union_biUnion_edge_circuit_le_add_sum_boundary
+      gs s f t g c D hD)
+    (vonNeumannEntropy_biUnion_union_biUnion_le_min_colRow_compl_log_bdry_of_everyLine
+      _ (edgeCircuit_norm gs c) s f t g S R hl₀ hrow₀ hcol₀ hS₀ hR₀)
 
 theorem abs_condEntropy_biUnion_biUnion_le_min_colRow_log_bdry_of_properBox
     {q : ℕ} {ι κ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -1612,18 +1441,11 @@ theorem abs_condEntropy_biUnion_biUnion_le_min_colRow_log_bdry_of_properBox
     |conditionalEntropy Ω (s.biUnion f) (t.biUnion g)| ≤
       (min (S.card : ℝ) (R.card : ℝ) * Real.log q) *
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l)) := by
-  have hAS : ∀ i j : Fin L, (i, j) ∈ s.biUnion f → j ∈ S := by
-    intro i j hij
-    rcases Finset.mem_biUnion.mp hij with ⟨k, hk, hijk⟩
-    exact hfS k hk i j hijk
-  have hAR : ∀ i j : Fin L, (i, j) ∈ s.biUnion f → i ∈ R := by
-    intro i j hij
-    rcases Finset.mem_biUnion.mp hij with ⟨k, hk, hijk⟩
-    exact hfR k hk i j hijk
+  have hAS := biUnion_col_mem f hfS
+  have hAR := biUnion_row_mem f hfR
   have h1 := abs_condEntropy_biUnion_right_le_min_colRow_log_bdry_of_properBox
     Ω hΩ (s.biUnion f) t g S R hproperS hproperR hAS hAR hgS hgR
-  have hbdry : (boundary (s.biUnion f) : ℝ) ≤ ∑ k ∈ s, (boundary (f k) : ℝ) := by
-    exact_mod_cast boundary_biUnion_le s f
+  have hbdry := boundary_biUnion_le s f
   have hcoef : 0 ≤ min (S.card : ℝ) (R.card : ℝ) * Real.log q :=
     mul_nonneg (le_min (Nat.cast_nonneg _) (Nat.cast_nonneg _))
       (Real.log_natCast_nonneg q)
@@ -1644,8 +1466,7 @@ theorem abs_condEntropy_biUnion_biUnion_le_min_colRow_compl_log_bdry_of_everyLin
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l)) := by
   have h1 := abs_condEntropy_biUnion_right_le_min_colRow_compl_log_bdry_of_everyLine
     Ω hΩ (s.biUnion f) t g S R hl₀ hrow₀ hcol₀ hS₀ hR₀
-  have hbdry : (boundary (s.biUnion f) : ℝ) ≤ ∑ k ∈ s, (boundary (f k) : ℝ) := by
-    exact_mod_cast boundary_biUnion_le s f
+  have hbdry := boundary_biUnion_le s f
   have hcoef : 0 ≤ min (S.card : ℝ) (R.card : ℝ) * Real.log q :=
     mul_nonneg (le_min (Nat.cast_nonneg _) (Nat.cast_nonneg _))
       (Real.log_natCast_nonneg q)
@@ -1663,8 +1484,7 @@ theorem abs_condEntropy_biUnion_biUnion_edge_circuit_le_add_sum_boundary
       (2 * D * Real.log q) * (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l)) := by
   have h1 := abs_condEntropy_biUnion_right_edge_circuit_le_add_sum_boundary
     gs (s.biUnion f) t g c D hD
-  have hbdry : (boundary (s.biUnion f) : ℝ) ≤ ∑ k ∈ s, (boundary (f k) : ℝ) := by
-    exact_mod_cast boundary_biUnion_le s f
+  have hbdry := boundary_biUnion_le s f
   have hcoef : 0 ≤ 2 * (D : ℝ) * Real.log q :=
     mul_nonneg (mul_nonneg (by norm_num) (Nat.cast_nonneg D))
       (Real.log_natCast_nonneg q)
@@ -1686,14 +1506,10 @@ theorem abs_condEntropy_biUnion_biUnion_edge_circuit_le_min_depth_properBox
         (s.biUnion f) (t.biUnion g)| ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact abs_condEntropy_biUnion_biUnion_edge_circuit_le_add_sum_boundary gs s f t g c D hD
-  · rw [min_eq_right hSR_le]
-    exact abs_condEntropy_biUnion_biUnion_le_min_colRow_log_bdry_of_properBox
-      _ hΩ s f t g S R hproperS hproperR hfS hfR hgS hgR
+  exact le_min_mul_mul
+    (abs_condEntropy_biUnion_biUnion_edge_circuit_le_add_sum_boundary gs s f t g c D hD)
+    (abs_condEntropy_biUnion_biUnion_le_min_colRow_log_bdry_of_properBox
+      _ (edgeCircuit_norm gs c) s f t g S R hproperS hproperR hfS hfR hgS hgR)
 
 theorem abs_condEntropy_biUnion_biUnion_edge_circuit_le_min_depth_everyLine
     {q : ℕ} {ι κ : Type*} (gs : List (EdgeGate L q))
@@ -1711,14 +1527,10 @@ theorem abs_condEntropy_biUnion_biUnion_edge_circuit_le_min_depth_everyLine
         (s.biUnion f) (t.biUnion g)| ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact abs_condEntropy_biUnion_biUnion_edge_circuit_le_add_sum_boundary gs s f t g c D hD
-  · rw [min_eq_right hSR_le]
-    exact abs_condEntropy_biUnion_biUnion_le_min_colRow_compl_log_bdry_of_everyLine
-      _ hΩ s f t g S R hl₀ hrow₀ hcol₀ hS₀ hR₀
+  exact le_min_mul_mul
+    (abs_condEntropy_biUnion_biUnion_edge_circuit_le_add_sum_boundary gs s f t g c D hD)
+    (abs_condEntropy_biUnion_biUnion_le_min_colRow_compl_log_bdry_of_everyLine
+      _ (edgeCircuit_norm gs c) s f t g S R hl₀ hrow₀ hcol₀ hS₀ hR₀)
 
 theorem abs_mutualInfo_biUnion_biUnion_le_min_colRow_log_bdry_of_properBox
     {q : ℕ} {ι κ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -1733,18 +1545,11 @@ theorem abs_mutualInfo_biUnion_biUnion_le_min_colRow_log_bdry_of_properBox
     |mutualInformation Ω (s.biUnion f) (t.biUnion g)| ≤
       (min (S.card : ℝ) (R.card : ℝ) * Real.log q) *
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l)) := by
-  have hAS : ∀ i j : Fin L, (i, j) ∈ s.biUnion f → j ∈ S := by
-    intro i j hij
-    rcases Finset.mem_biUnion.mp hij with ⟨k, hk, hijk⟩
-    exact hfS k hk i j hijk
-  have hAR : ∀ i j : Fin L, (i, j) ∈ s.biUnion f → i ∈ R := by
-    intro i j hij
-    rcases Finset.mem_biUnion.mp hij with ⟨k, hk, hijk⟩
-    exact hfR k hk i j hijk
+  have hAS := biUnion_col_mem f hfS
+  have hAR := biUnion_row_mem f hfR
   have h1 := abs_mutualInfo_biUnion_right_le_min_colRow_log_bdry_of_properBox
     Ω hΩ (s.biUnion f) t g S R hproperS hproperR hAS hAR hgS hgR
-  have hbdry : (boundary (s.biUnion f) : ℝ) ≤ ∑ k ∈ s, (boundary (f k) : ℝ) := by
-    exact_mod_cast boundary_biUnion_le s f
+  have hbdry := boundary_biUnion_le s f
   have hcoef : 0 ≤ min (S.card : ℝ) (R.card : ℝ) * Real.log q :=
     mul_nonneg (le_min (Nat.cast_nonneg _) (Nat.cast_nonneg _))
       (Real.log_natCast_nonneg q)
@@ -1768,22 +1573,11 @@ theorem abs_mutualInfo_biUnion_biUnion_le_min_colRow_compl_log_bdry_of_everyLine
     |mutualInformation Ω (s.biUnion f) (t.biUnion g)| ≤
       (min (S.card : ℝ) (R.card : ℝ) * Real.log q) *
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l)) := by
-  have hAS : ((∀ i : Fin L, ∃ j, (i, j) ∉ s.biUnion f) ∧
-        (∀ i j : Fin L, (i, j) ∈ s.biUnion f → j ∈ S)) ∨
-      ((∀ i : Fin L, ∃ j, (i, j) ∈ s.biUnion f) ∧
-        (∀ i j : Fin L, (i, j) ∉ s.biUnion f → j ∈ S)) :=
-    Or.inr ⟨fun i => let ⟨j, hj⟩ := hrowf₀ i; ⟨j, Finset.mem_biUnion.mpr ⟨k₀, hk₀, hj⟩⟩,
-      fun i j hij => hSf₀ i j (fun h0 => hij (Finset.mem_biUnion.mpr ⟨k₀, hk₀, h0⟩))⟩
-  have hAR : ((∀ j : Fin L, ∃ i, (i, j) ∉ s.biUnion f) ∧
-        (∀ i j : Fin L, (i, j) ∈ s.biUnion f → i ∈ R)) ∨
-      ((∀ j : Fin L, ∃ i, (i, j) ∈ s.biUnion f) ∧
-        (∀ i j : Fin L, (i, j) ∉ s.biUnion f → i ∈ R)) :=
-    Or.inr ⟨fun j => let ⟨i, hi⟩ := hcolf₀ j; ⟨i, Finset.mem_biUnion.mpr ⟨k₀, hk₀, hi⟩⟩,
-      fun i j hij => hRf₀ i j (fun h0 => hij (Finset.mem_biUnion.mpr ⟨k₀, hk₀, h0⟩))⟩
+  have hAS := biUnion_col_dichotomy_of_everyLine f hk₀ hrowf₀ hSf₀
+  have hAR := biUnion_row_dichotomy_of_everyLine f hk₀ hcolf₀ hRf₀
   have h1 := abs_mutualInfo_biUnion_right_le_min_colRow_compl_log_bdry_of_everyLine
     Ω hΩ (s.biUnion f) t g S R hAS hAR hl₀ hrowg₀ hcolg₀ hSg₀ hRg₀
-  have hbdry : (boundary (s.biUnion f) : ℝ) ≤ ∑ k ∈ s, (boundary (f k) : ℝ) := by
-    exact_mod_cast boundary_biUnion_le s f
+  have hbdry := boundary_biUnion_le s f
   have hcoef : 0 ≤ min (S.card : ℝ) (R.card : ℝ) * Real.log q :=
     mul_nonneg (le_min (Nat.cast_nonneg _) (Nat.cast_nonneg _))
       (Real.log_natCast_nonneg q)
@@ -1805,30 +1599,11 @@ theorem abs_mutualInfo_biUnion_biUnion_le_min_colRow_log_bdry_of_properBox_every
     |mutualInformation Ω (s.biUnion f) (t.biUnion g)| ≤
       (min (S.card : ℝ) (R.card : ℝ) * Real.log q) *
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l)) := by
-  rcases hproperS with ⟨j₀, hj₀⟩
-  rcases hproperR with ⟨i₀, hi₀⟩
-  have hAS₀ : ∀ i j : Fin L, (i, j) ∈ s.biUnion f → j ∈ S := by
-    intro i j hij
-    rcases Finset.mem_biUnion.mp hij with ⟨k, hk, hijk⟩
-    exact hfS k hk i j hijk
-  have hAR₀ : ∀ i j : Fin L, (i, j) ∈ s.biUnion f → i ∈ R := by
-    intro i j hij
-    rcases Finset.mem_biUnion.mp hij with ⟨k, hk, hijk⟩
-    exact hfR k hk i j hijk
-  have hAS : ((∀ i : Fin L, ∃ j, (i, j) ∉ s.biUnion f) ∧
-        (∀ i j : Fin L, (i, j) ∈ s.biUnion f → j ∈ S)) ∨
-      ((∀ i : Fin L, ∃ j, (i, j) ∈ s.biUnion f) ∧
-        (∀ i j : Fin L, (i, j) ∉ s.biUnion f → j ∈ S)) :=
-    Or.inl ⟨fun i => ⟨j₀, fun h => hj₀ (hAS₀ i j₀ h)⟩, hAS₀⟩
-  have hAR : ((∀ j : Fin L, ∃ i, (i, j) ∉ s.biUnion f) ∧
-        (∀ i j : Fin L, (i, j) ∈ s.biUnion f → i ∈ R)) ∨
-      ((∀ j : Fin L, ∃ i, (i, j) ∈ s.biUnion f) ∧
-        (∀ i j : Fin L, (i, j) ∉ s.biUnion f → i ∈ R)) :=
-    Or.inl ⟨fun j => ⟨i₀, fun h => hi₀ (hAR₀ i₀ j h)⟩, hAR₀⟩
+  have hAS := biUnion_col_dichotomy_of_properBox f hproperS hfS
+  have hAR := biUnion_row_dichotomy_of_properBox f hproperR hfR
   have h1 := abs_mutualInfo_biUnion_right_le_min_colRow_compl_log_bdry_of_everyLine
     Ω hΩ (s.biUnion f) t g S R hAS hAR hl₀ hrowg₀ hcolg₀ hSg₀ hRg₀
-  have hbdry : (boundary (s.biUnion f) : ℝ) ≤ ∑ k ∈ s, (boundary (f k) : ℝ) := by
-    exact_mod_cast boundary_biUnion_le s f
+  have hbdry := boundary_biUnion_le s f
   have hcoef : 0 ≤ min (S.card : ℝ) (R.card : ℝ) * Real.log q :=
     mul_nonneg (le_min (Nat.cast_nonneg _) (Nat.cast_nonneg _))
       (Real.log_natCast_nonneg q)
@@ -1846,8 +1621,7 @@ theorem abs_mutualInfo_biUnion_biUnion_edge_circuit_le_add_sum_boundary
       (2 * D * Real.log q) * (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l)) := by
   have h1 := abs_mutualInfo_biUnion_right_edge_circuit_le_add_sum_boundary
     gs (s.biUnion f) t g c D hD
-  have hbdry : (boundary (s.biUnion f) : ℝ) ≤ ∑ k ∈ s, (boundary (f k) : ℝ) := by
-    exact_mod_cast boundary_biUnion_le s f
+  have hbdry := boundary_biUnion_le s f
   have hcoef : 0 ≤ 2 * (D : ℝ) * Real.log q :=
     mul_nonneg (mul_nonneg (by norm_num) (Nat.cast_nonneg D))
       (Real.log_natCast_nonneg q)
@@ -1869,14 +1643,10 @@ theorem abs_mutualInfo_biUnion_biUnion_edge_circuit_le_min_depth_properBox
         (s.biUnion f) (t.biUnion g)| ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact abs_mutualInfo_biUnion_biUnion_edge_circuit_le_add_sum_boundary gs s f t g c D hD
-  · rw [min_eq_right hSR_le]
-    exact abs_mutualInfo_biUnion_biUnion_le_min_colRow_log_bdry_of_properBox
-      _ hΩ s f t g S R hproperS hproperR hfS hfR hgS hgR
+  exact le_min_mul_mul
+    (abs_mutualInfo_biUnion_biUnion_edge_circuit_le_add_sum_boundary gs s f t g c D hD)
+    (abs_mutualInfo_biUnion_biUnion_le_min_colRow_log_bdry_of_properBox
+      _ (edgeCircuit_norm gs c) s f t g S R hproperS hproperR hfS hfR hgS hgR)
 
 theorem abs_mutualInfo_biUnion_biUnion_edge_circuit_le_min_depth_everyLine
     {q : ℕ} {ι κ : Type*} (gs : List (EdgeGate L q))
@@ -1899,14 +1669,10 @@ theorem abs_mutualInfo_biUnion_biUnion_edge_circuit_le_min_depth_everyLine
         (s.biUnion f) (t.biUnion g)| ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact abs_mutualInfo_biUnion_biUnion_edge_circuit_le_add_sum_boundary gs s f t g c D hD
-  · rw [min_eq_right hSR_le]
-    exact abs_mutualInfo_biUnion_biUnion_le_min_colRow_compl_log_bdry_of_everyLine
-      _ hΩ s f t g S R hk₀ hrowf₀ hcolf₀ hSf₀ hRf₀ hl₀ hrowg₀ hcolg₀ hSg₀ hRg₀
+  exact le_min_mul_mul
+    (abs_mutualInfo_biUnion_biUnion_edge_circuit_le_add_sum_boundary gs s f t g c D hD)
+    (abs_mutualInfo_biUnion_biUnion_le_min_colRow_compl_log_bdry_of_everyLine
+      _ (edgeCircuit_norm gs c) s f t g S R hk₀ hrowf₀ hcolf₀ hSf₀ hRf₀ hl₀ hrowg₀ hcolg₀ hSg₀ hRg₀)
 
 theorem abs_condMutualInfo_biUnion₃_le_symm_min_colRow_log_bdry_of_properBox
     {q : ℕ} {ι κ μ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -1924,28 +1690,14 @@ theorem abs_condMutualInfo_biUnion₃_le_symm_min_colRow_log_bdry_of_properBox
     |conditionalMutualInformation Ω (s.biUnion f) (t.biUnion g) (u.biUnion h)| ≤
       (min (S.card : ℝ) (R.card : ℝ) * Real.log q) *
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + 2 * ∑ m ∈ u, boundary (h m)) := by
-  have hAS : ∀ i j : Fin L, (i, j) ∈ s.biUnion f → j ∈ S := by
-    intro i j hij
-    rcases Finset.mem_biUnion.mp hij with ⟨k, hk, hijk⟩
-    exact hfS k hk i j hijk
-  have hAR : ∀ i j : Fin L, (i, j) ∈ s.biUnion f → i ∈ R := by
-    intro i j hij
-    rcases Finset.mem_biUnion.mp hij with ⟨k, hk, hijk⟩
-    exact hfR k hk i j hijk
-  have hBS : ∀ i j : Fin L, (i, j) ∈ t.biUnion g → j ∈ S := by
-    intro i j hij
-    rcases Finset.mem_biUnion.mp hij with ⟨l, hl, hijl⟩
-    exact hgS l hl i j hijl
-  have hBR : ∀ i j : Fin L, (i, j) ∈ t.biUnion g → i ∈ R := by
-    intro i j hij
-    rcases Finset.mem_biUnion.mp hij with ⟨l, hl, hijl⟩
-    exact hgR l hl i j hijl
+  have hAS := biUnion_col_mem f hfS
+  have hAR := biUnion_row_mem f hfR
+  have hBS := biUnion_col_mem g hgS
+  have hBR := biUnion_row_mem g hgR
   have h1 := abs_condMutualInfo_biUnion_cond_le_symm_min_colRow_log_bdry_of_properBox
     Ω hΩ (s.biUnion f) (t.biUnion g) u h S R hproperS hproperR hAS hAR hBS hBR hhS hhR
-  have hbdryf : (boundary (s.biUnion f) : ℝ) ≤ ∑ k ∈ s, (boundary (f k) : ℝ) := by
-    exact_mod_cast boundary_biUnion_le s f
-  have hbdryg : (boundary (t.biUnion g) : ℝ) ≤ ∑ l ∈ t, (boundary (g l) : ℝ) := by
-    exact_mod_cast boundary_biUnion_le t g
+  have hbdryf := boundary_biUnion_le s f
+  have hbdryg := boundary_biUnion_le t g
   have hcoef : 0 ≤ min (S.card : ℝ) (R.card : ℝ) * Real.log q :=
     mul_nonneg (le_min (Nat.cast_nonneg _) (Nat.cast_nonneg _))
       (Real.log_natCast_nonneg q)
@@ -1967,10 +1719,8 @@ theorem abs_condMutualInfo_biUnion₃_le_symm_min_colRow_compl_log_bdry_of_every
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + 2 * ∑ m ∈ u, boundary (h m)) := by
   have h1 := abs_condMutualInfo_biUnion_cond_le_symm_min_colRow_compl_log_bdry_of_everyLine
     Ω hΩ (s.biUnion f) (t.biUnion g) u h S R hm₀ hrow₀ hcol₀ hS₀ hR₀
-  have hbdryf : (boundary (s.biUnion f) : ℝ) ≤ ∑ k ∈ s, (boundary (f k) : ℝ) := by
-    exact_mod_cast boundary_biUnion_le s f
-  have hbdryg : (boundary (t.biUnion g) : ℝ) ≤ ∑ l ∈ t, (boundary (g l) : ℝ) := by
-    exact_mod_cast boundary_biUnion_le t g
+  have hbdryf := boundary_biUnion_le s f
+  have hbdryg := boundary_biUnion_le t g
   have hcoef : 0 ≤ min (S.card : ℝ) (R.card : ℝ) * Real.log q :=
     mul_nonneg (le_min (Nat.cast_nonneg _) (Nat.cast_nonneg _))
       (Real.log_natCast_nonneg q)
@@ -1990,10 +1740,8 @@ theorem abs_condMutualInfo_biUnion₃_edge_circuit_le_add_sum_boundary
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + 2 * ∑ m ∈ u, boundary (h m)) := by
   have h1 := abs_condMutualInfo_biUnion_cond_edge_circuit_le_add_sum_boundary
     gs (s.biUnion f) (t.biUnion g) u h c D hD
-  have hbdryf : (boundary (s.biUnion f) : ℝ) ≤ ∑ k ∈ s, (boundary (f k) : ℝ) := by
-    exact_mod_cast boundary_biUnion_le s f
-  have hbdryg : (boundary (t.biUnion g) : ℝ) ≤ ∑ l ∈ t, (boundary (g l) : ℝ) := by
-    exact_mod_cast boundary_biUnion_le t g
+  have hbdryf := boundary_biUnion_le s f
+  have hbdryg := boundary_biUnion_le t g
   have hcoef : 0 ≤ 2 * (D : ℝ) * Real.log q :=
     mul_nonneg (mul_nonneg (by norm_num) (Nat.cast_nonneg D))
       (Real.log_natCast_nonneg q)
@@ -2018,14 +1766,10 @@ theorem abs_condMutualInfo_biUnion₃_edge_circuit_le_symm_min_depth_properBox
         (s.biUnion f) (t.biUnion g) (u.biUnion h)| ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + 2 * ∑ m ∈ u, boundary (h m)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact abs_condMutualInfo_biUnion₃_edge_circuit_le_add_sum_boundary gs s f t g u h c D hD
-  · rw [min_eq_right hSR_le]
-    exact abs_condMutualInfo_biUnion₃_le_symm_min_colRow_log_bdry_of_properBox
-      _ hΩ s f t g u h S R hproperS hproperR hfS hfR hgS hgR hhS hhR
+  exact le_min_mul_mul
+    (abs_condMutualInfo_biUnion₃_edge_circuit_le_add_sum_boundary gs s f t g u h c D hD)
+    (abs_condMutualInfo_biUnion₃_le_symm_min_colRow_log_bdry_of_properBox
+      _ (edgeCircuit_norm gs c) s f t g u h S R hproperS hproperR hfS hfR hgS hgR hhS hhR)
 
 theorem abs_condMutualInfo_biUnion₃_edge_circuit_le_symm_min_depth_everyLine
     {q : ℕ} {ι κ μ : Type*} (gs : List (EdgeGate L q))
@@ -2044,14 +1788,10 @@ theorem abs_condMutualInfo_biUnion₃_edge_circuit_le_symm_min_depth_everyLine
         (s.biUnion f) (t.biUnion g) (u.biUnion h)| ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + 2 * ∑ m ∈ u, boundary (h m)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact abs_condMutualInfo_biUnion₃_edge_circuit_le_add_sum_boundary gs s f t g u h c D hD
-  · rw [min_eq_right hSR_le]
-    exact abs_condMutualInfo_biUnion₃_le_symm_min_colRow_compl_log_bdry_of_everyLine
-      _ hΩ s f t g u h S R hm₀ hrow₀ hcol₀ hS₀ hR₀
+  exact le_min_mul_mul
+    (abs_condMutualInfo_biUnion₃_edge_circuit_le_add_sum_boundary gs s f t g u h c D hD)
+    (abs_condMutualInfo_biUnion₃_le_symm_min_colRow_compl_log_bdry_of_everyLine
+      _ (edgeCircuit_norm gs c) s f t g u h S R hm₀ hrow₀ hcol₀ hS₀ hR₀)
 
 theorem abs_tripartiteInfo_biUnion₃_le_two_min_colRow_log_bdry_of_properBox
     {q : ℕ} {ι κ μ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -2069,28 +1809,14 @@ theorem abs_tripartiteInfo_biUnion₃_le_two_min_colRow_log_bdry_of_properBox
     |tripartiteInformation Ω (s.biUnion f) (t.biUnion g) (u.biUnion h)| ≤
       2 * (min (S.card : ℝ) (R.card : ℝ) * Real.log q) *
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
-  have hAS : ∀ i j : Fin L, (i, j) ∈ s.biUnion f → j ∈ S := by
-    intro i j hij
-    rcases Finset.mem_biUnion.mp hij with ⟨k, hk, hijk⟩
-    exact hfS k hk i j hijk
-  have hAR : ∀ i j : Fin L, (i, j) ∈ s.biUnion f → i ∈ R := by
-    intro i j hij
-    rcases Finset.mem_biUnion.mp hij with ⟨k, hk, hijk⟩
-    exact hfR k hk i j hijk
-  have hBS : ∀ i j : Fin L, (i, j) ∈ t.biUnion g → j ∈ S := by
-    intro i j hij
-    rcases Finset.mem_biUnion.mp hij with ⟨l, hl, hijl⟩
-    exact hgS l hl i j hijl
-  have hBR : ∀ i j : Fin L, (i, j) ∈ t.biUnion g → i ∈ R := by
-    intro i j hij
-    rcases Finset.mem_biUnion.mp hij with ⟨l, hl, hijl⟩
-    exact hgR l hl i j hijl
+  have hAS := biUnion_col_mem f hfS
+  have hAR := biUnion_row_mem f hfR
+  have hBS := biUnion_col_mem g hgS
+  have hBR := biUnion_row_mem g hgR
   have h1 := abs_tripartiteInfo_biUnion_right_le_two_min_colRow_log_bdry_of_properBox
     Ω hΩ (s.biUnion f) (t.biUnion g) u h S R hproperS hproperR hAS hAR hBS hBR hhS hhR
-  have hbdryf : (boundary (s.biUnion f) : ℝ) ≤ ∑ k ∈ s, (boundary (f k) : ℝ) := by
-    exact_mod_cast boundary_biUnion_le s f
-  have hbdryg : (boundary (t.biUnion g) : ℝ) ≤ ∑ l ∈ t, (boundary (g l) : ℝ) := by
-    exact_mod_cast boundary_biUnion_le t g
+  have hbdryf := boundary_biUnion_le s f
+  have hbdryg := boundary_biUnion_le t g
   have hcoef : 0 ≤ 2 * (min (S.card : ℝ) (R.card : ℝ) * Real.log q) :=
     mul_nonneg (by norm_num)
       (mul_nonneg (le_min (Nat.cast_nonneg _) (Nat.cast_nonneg _))
@@ -2121,39 +1847,17 @@ theorem abs_tripartiteInfo_biUnion₃_le_two_min_colRow_compl_log_bdry_of_everyL
     |tripartiteInformation Ω (s.biUnion f) (t.biUnion g) (u.biUnion h)| ≤
       2 * (min (S.card : ℝ) (R.card : ℝ) * Real.log q) *
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
-  have hAS : ((∀ i : Fin L, ∃ j, (i, j) ∉ s.biUnion f) ∧
-        (∀ i j : Fin L, (i, j) ∈ s.biUnion f → j ∈ S)) ∨
-      ((∀ i : Fin L, ∃ j, (i, j) ∈ s.biUnion f) ∧
-        (∀ i j : Fin L, (i, j) ∉ s.biUnion f → j ∈ S)) :=
-    Or.inr ⟨fun i => let ⟨j, hj⟩ := hrowf₀ i; ⟨j, Finset.mem_biUnion.mpr ⟨k₀, hk₀, hj⟩⟩,
-      fun i j hij => hSf₀ i j (fun h0 => hij (Finset.mem_biUnion.mpr ⟨k₀, hk₀, h0⟩))⟩
-  have hAR : ((∀ j : Fin L, ∃ i, (i, j) ∉ s.biUnion f) ∧
-        (∀ i j : Fin L, (i, j) ∈ s.biUnion f → i ∈ R)) ∨
-      ((∀ j : Fin L, ∃ i, (i, j) ∈ s.biUnion f) ∧
-        (∀ i j : Fin L, (i, j) ∉ s.biUnion f → i ∈ R)) :=
-    Or.inr ⟨fun j => let ⟨i, hi⟩ := hcolf₀ j; ⟨i, Finset.mem_biUnion.mpr ⟨k₀, hk₀, hi⟩⟩,
-      fun i j hij => hRf₀ i j (fun h0 => hij (Finset.mem_biUnion.mpr ⟨k₀, hk₀, h0⟩))⟩
-  have hrowB : ∀ i : Fin L, ∃ j, (i, j) ∈ t.biUnion g := by
-    intro i
-    rcases hrowg₀ i with ⟨j, hj⟩
-    exact ⟨j, Finset.mem_biUnion.mpr ⟨l₀, hl₀, hj⟩⟩
-  have hcolB : ∀ j : Fin L, ∃ i, (i, j) ∈ t.biUnion g := by
-    intro j
-    rcases hcolg₀ j with ⟨i, hi⟩
-    exact ⟨i, Finset.mem_biUnion.mpr ⟨l₀, hl₀, hi⟩⟩
-  have hSB : ∀ i j : Fin L, (i, j) ∉ t.biUnion g → j ∈ S := by
-    intro i j hij
-    exact hSg₀ i j (fun h0 => hij (Finset.mem_biUnion.mpr ⟨l₀, hl₀, h0⟩))
-  have hRB : ∀ i j : Fin L, (i, j) ∉ t.biUnion g → i ∈ R := by
-    intro i j hij
-    exact hRg₀ i j (fun h0 => hij (Finset.mem_biUnion.mpr ⟨l₀, hl₀, h0⟩))
+  have hAS := biUnion_col_dichotomy_of_everyLine f hk₀ hrowf₀ hSf₀
+  have hAR := biUnion_row_dichotomy_of_everyLine f hk₀ hcolf₀ hRf₀
+  have hrowB := biUnion_every_row g hl₀ hrowg₀
+  have hcolB := biUnion_every_col g hl₀ hcolg₀
+  have hSB := biUnion_col_compl g hl₀ hSg₀
+  have hRB := biUnion_row_compl g hl₀ hRg₀
   have h1 := abs_tripartiteInfo_biUnion_right_le_two_min_colRow_compl_log_bdry_of_everyLine
     Ω hΩ (s.biUnion f) (t.biUnion g) u h S R hAS hAR hrowB hcolB hSB hRB
     hm₀ hrowh₀ hcolh₀ hSh₀ hRh₀
-  have hbdryf : (boundary (s.biUnion f) : ℝ) ≤ ∑ k ∈ s, (boundary (f k) : ℝ) := by
-    exact_mod_cast boundary_biUnion_le s f
-  have hbdryg : (boundary (t.biUnion g) : ℝ) ≤ ∑ l ∈ t, (boundary (g l) : ℝ) := by
-    exact_mod_cast boundary_biUnion_le t g
+  have hbdryf := boundary_biUnion_le s f
+  have hbdryg := boundary_biUnion_le t g
   have hcoef : 0 ≤ 2 * (min (S.card : ℝ) (R.card : ℝ) * Real.log q) :=
     mul_nonneg (by norm_num)
       (mul_nonneg (le_min (Nat.cast_nonneg _) (Nat.cast_nonneg _))
@@ -2174,10 +1878,8 @@ theorem abs_tripartiteInfo_biUnion₃_edge_circuit_le_add_sum_boundary
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
   have h1 := abs_tripartiteInfo_biUnion_right_edge_circuit_le_add_sum_boundary
     gs (s.biUnion f) (t.biUnion g) u h c D hD
-  have hbdryf : (boundary (s.biUnion f) : ℝ) ≤ ∑ k ∈ s, (boundary (f k) : ℝ) := by
-    exact_mod_cast boundary_biUnion_le s f
-  have hbdryg : (boundary (t.biUnion g) : ℝ) ≤ ∑ l ∈ t, (boundary (g l) : ℝ) := by
-    exact_mod_cast boundary_biUnion_le t g
+  have hbdryf := boundary_biUnion_le s f
+  have hbdryg := boundary_biUnion_le t g
   have hcoef : 0 ≤ 4 * (D : ℝ) * Real.log q :=
     mul_nonneg (mul_nonneg (by norm_num) (Nat.cast_nonneg D))
       (Real.log_natCast_nonneg q)
@@ -2202,14 +1904,11 @@ theorem abs_tripartiteInfo_biUnion₃_edge_circuit_le_two_min_depth_properBox
         (s.biUnion f) (t.biUnion g) (u.biUnion h)| ≤
       2 * (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    linarith [abs_tripartiteInfo_biUnion₃_edge_circuit_le_add_sum_boundary gs s f t g u h c D hD]
-  · rw [min_eq_right hSR_le]
-    exact abs_tripartiteInfo_biUnion₃_le_two_min_colRow_log_bdry_of_properBox
-      _ hΩ s f t g u h S R hproperS hproperR hfS hfR hgS hgR hhS hhR
+  exact le_two_mul_min_mul_mul
+    (by linarith [abs_tripartiteInfo_biUnion₃_edge_circuit_le_add_sum_boundary gs s f t g u h c D
+          hD])
+    (abs_tripartiteInfo_biUnion₃_le_two_min_colRow_log_bdry_of_properBox
+      _ (edgeCircuit_norm gs c) s f t g u h S R hproperS hproperR hfS hfR hgS hgR hhS hhR)
 
 theorem abs_tripartiteInfo_biUnion₃_edge_circuit_le_two_min_depth_everyLine
     {q : ℕ} {ι κ μ : Type*} (gs : List (EdgeGate L q))
@@ -2238,15 +1937,13 @@ theorem abs_tripartiteInfo_biUnion₃_edge_circuit_le_two_min_depth_everyLine
         (s.biUnion f) (t.biUnion g) (u.biUnion h)| ≤
       2 * (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    linarith [abs_tripartiteInfo_biUnion₃_edge_circuit_le_add_sum_boundary gs s f t g u h c D hD]
-  · rw [min_eq_right hSR_le]
-    exact abs_tripartiteInfo_biUnion₃_le_two_min_colRow_compl_log_bdry_of_everyLine
-      _ hΩ s f t g u h S R hk₀ hrowf₀ hcolf₀ hSf₀ hRf₀ hl₀ hrowg₀ hcolg₀ hSg₀ hRg₀
-      hm₀ hrowh₀ hcolh₀ hSh₀ hRh₀
+  exact le_two_mul_min_mul_mul
+    (by linarith [abs_tripartiteInfo_biUnion₃_edge_circuit_le_add_sum_boundary gs s f t g u h c D
+          hD])
+    (abs_tripartiteInfo_biUnion₃_le_two_min_colRow_compl_log_bdry_of_everyLine
+      _ (edgeCircuit_norm gs c) s f t g u h S R hk₀ hrowf₀ hcolf₀ hSf₀ hRf₀ hl₀ hrowg₀ hcolg₀ hSg₀
+        hRg₀
+      hm₀ hrowh₀ hcolh₀ hSh₀ hRh₀)
 
 theorem vonNeumannEntropy_biUnion₃_union_le_min_colRow_log_bdry_of_properBox
     {q : ℕ} {ι κ μ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -2280,13 +1977,9 @@ theorem vonNeumannEntropy_biUnion₃_union_le_min_colRow_log_bdry_of_properBox
       exact hgR l hl i j hijl
   have h1 := vonNeumannEntropy_union_biUnion_le_min_colRow_log_bdry_of_properBox
     Ω hΩ (s.biUnion f ∪ t.biUnion g) u h S R hproperS hproperR hABS hABR hhS hhR
-  have hbu : (boundary (s.biUnion f ∪ t.biUnion g) : ℝ) ≤
-      boundary (s.biUnion f) + boundary (t.biUnion g) := by
-    exact_mod_cast boundary_union_le (s.biUnion f) (t.biUnion g)
-  have hbdryf : (boundary (s.biUnion f) : ℝ) ≤ ∑ k ∈ s, (boundary (f k) : ℝ) := by
-    exact_mod_cast boundary_biUnion_le s f
-  have hbdryg : (boundary (t.biUnion g) : ℝ) ≤ ∑ l ∈ t, (boundary (g l) : ℝ) := by
-    exact_mod_cast boundary_biUnion_le t g
+  have hbu := boundary_union_le (s.biUnion f) (t.biUnion g)
+  have hbdryf := boundary_biUnion_le s f
+  have hbdryg := boundary_biUnion_le t g
   have hcoef : 0 ≤ min (S.card : ℝ) (R.card : ℝ) * Real.log q :=
     mul_nonneg (le_min (Nat.cast_nonneg _) (Nat.cast_nonneg _))
       (Real.log_natCast_nonneg q)
@@ -2308,13 +2001,9 @@ theorem vonNeumannEntropy_biUnion₃_union_le_min_colRow_compl_log_bdry_of_every
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
   have h1 := vonNeumannEntropy_union_biUnion_le_min_colRow_compl_log_bdry_of_everyLine
     Ω hΩ (s.biUnion f ∪ t.biUnion g) u h S R hm₀ hrow₀ hcol₀ hS₀ hR₀
-  have hbu : (boundary (s.biUnion f ∪ t.biUnion g) : ℝ) ≤
-      boundary (s.biUnion f) + boundary (t.biUnion g) := by
-    exact_mod_cast boundary_union_le (s.biUnion f) (t.biUnion g)
-  have hbdryf : (boundary (s.biUnion f) : ℝ) ≤ ∑ k ∈ s, (boundary (f k) : ℝ) := by
-    exact_mod_cast boundary_biUnion_le s f
-  have hbdryg : (boundary (t.biUnion g) : ℝ) ≤ ∑ l ∈ t, (boundary (g l) : ℝ) := by
-    exact_mod_cast boundary_biUnion_le t g
+  have hbu := boundary_union_le (s.biUnion f) (t.biUnion g)
+  have hbdryf := boundary_biUnion_le s f
+  have hbdryg := boundary_biUnion_le t g
   have hcoef : 0 ≤ min (S.card : ℝ) (R.card : ℝ) * Real.log q :=
     mul_nonneg (le_min (Nat.cast_nonneg _) (Nat.cast_nonneg _))
       (Real.log_natCast_nonneg q)
@@ -2333,13 +2022,9 @@ theorem vonNeumannEntropy_biUnion₃_union_edge_circuit_le_add_sum_boundary
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
   have h1 := vonNeumannEntropy_union_biUnion_edge_circuit_le_add_sum_boundary
     gs (s.biUnion f ∪ t.biUnion g) u h c D hD
-  have hbu : (boundary (s.biUnion f ∪ t.biUnion g) : ℝ) ≤
-      boundary (s.biUnion f) + boundary (t.biUnion g) := by
-    exact_mod_cast boundary_union_le (s.biUnion f) (t.biUnion g)
-  have hbdryf : (boundary (s.biUnion f) : ℝ) ≤ ∑ k ∈ s, (boundary (f k) : ℝ) := by
-    exact_mod_cast boundary_biUnion_le s f
-  have hbdryg : (boundary (t.biUnion g) : ℝ) ≤ ∑ l ∈ t, (boundary (g l) : ℝ) := by
-    exact_mod_cast boundary_biUnion_le t g
+  have hbu := boundary_union_le (s.biUnion f) (t.biUnion g)
+  have hbdryf := boundary_biUnion_le s f
+  have hbdryg := boundary_biUnion_le t g
   have hcoef : 0 ≤ 2 * (D : ℝ) * Real.log q :=
     mul_nonneg (mul_nonneg (by norm_num) (Nat.cast_nonneg D))
       (Real.log_natCast_nonneg q)
@@ -2363,14 +2048,10 @@ theorem vonNeumannEntropy_biUnion₃_union_edge_circuit_le_min_depth_properBox
         (s.biUnion f ∪ t.biUnion g ∪ u.biUnion h) ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact vonNeumannEntropy_biUnion₃_union_edge_circuit_le_add_sum_boundary gs s f t g u h c D hD
-  · rw [min_eq_right hSR_le]
-    exact vonNeumannEntropy_biUnion₃_union_le_min_colRow_log_bdry_of_properBox
-      _ hΩ s f t g u h S R hproperS hproperR hfS hfR hgS hgR hhS hhR
+  exact le_min_mul_mul
+    (vonNeumannEntropy_biUnion₃_union_edge_circuit_le_add_sum_boundary gs s f t g u h c D hD)
+    (vonNeumannEntropy_biUnion₃_union_le_min_colRow_log_bdry_of_properBox
+      _ (edgeCircuit_norm gs c) s f t g u h S R hproperS hproperR hfS hfR hgS hgR hhS hhR)
 
 theorem vonNeumannEntropy_biUnion₃_union_edge_circuit_le_min_depth_everyLine
     {q : ℕ} {ι κ μ : Type*} (gs : List (EdgeGate L q))
@@ -2388,14 +2069,10 @@ theorem vonNeumannEntropy_biUnion₃_union_edge_circuit_le_min_depth_everyLine
         (s.biUnion f ∪ t.biUnion g ∪ u.biUnion h) ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact vonNeumannEntropy_biUnion₃_union_edge_circuit_le_add_sum_boundary gs s f t g u h c D hD
-  · rw [min_eq_right hSR_le]
-    exact vonNeumannEntropy_biUnion₃_union_le_min_colRow_compl_log_bdry_of_everyLine
-      _ hΩ s f t g u h S R hm₀ hrow₀ hcol₀ hS₀ hR₀
+  exact le_min_mul_mul
+    (vonNeumannEntropy_biUnion₃_union_edge_circuit_le_add_sum_boundary gs s f t g u h c D hD)
+    (vonNeumannEntropy_biUnion₃_union_le_min_colRow_compl_log_bdry_of_everyLine
+      _ (edgeCircuit_norm gs c) s f t g u h S R hm₀ hrow₀ hcol₀ hS₀ hR₀)
 
 theorem abs_mutualInfo_biUnion_union_right_le_min_colRow_log_bdry_of_properBox
     {q : ℕ} {ι κ μ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -2413,38 +2090,17 @@ theorem abs_mutualInfo_biUnion_union_right_le_min_colRow_log_bdry_of_properBox
     |mutualInformation Ω (s.biUnion f) (t.biUnion g ∪ u.biUnion h)| ≤
       (min (S.card : ℝ) (R.card : ℝ) * Real.log q) *
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
-  have hAS : ∀ i j : Fin L, (i, j) ∈ s.biUnion f → j ∈ S := by
-    intro i j hij
-    rcases Finset.mem_biUnion.mp hij with ⟨k, hk, hijk⟩
-    exact hfS k hk i j hijk
-  have hAR : ∀ i j : Fin L, (i, j) ∈ s.biUnion f → i ∈ R := by
-    intro i j hij
-    rcases Finset.mem_biUnion.mp hij with ⟨k, hk, hijk⟩
-    exact hfR k hk i j hijk
-  have hBS : ∀ i j : Fin L, (i, j) ∈ t.biUnion g → j ∈ S := by
-    intro i j hij
-    rcases Finset.mem_biUnion.mp hij with ⟨l, hl, hijl⟩
-    exact hgS l hl i j hijl
-  have hBR : ∀ i j : Fin L, (i, j) ∈ t.biUnion g → i ∈ R := by
-    intro i j hij
-    rcases Finset.mem_biUnion.mp hij with ⟨l, hl, hijl⟩
-    exact hgR l hl i j hijl
-  have hCS : ∀ i j : Fin L, (i, j) ∈ u.biUnion h → j ∈ S := by
-    intro i j hij
-    rcases Finset.mem_biUnion.mp hij with ⟨m, hm, hijm⟩
-    exact hhS m hm i j hijm
-  have hCR : ∀ i j : Fin L, (i, j) ∈ u.biUnion h → i ∈ R := by
-    intro i j hij
-    rcases Finset.mem_biUnion.mp hij with ⟨m, hm, hijm⟩
-    exact hhR m hm i j hijm
+  have hAS := biUnion_col_mem f hfS
+  have hAR := biUnion_row_mem f hfR
+  have hBS := biUnion_col_mem g hgS
+  have hBR := biUnion_row_mem g hgR
+  have hCS := biUnion_col_mem h hhS
+  have hCR := biUnion_row_mem h hhR
   have h1 := abs_mutualInfo_union_right_le_min_colSupport_rowSupport_log_bdry_of_properBox
     Ω hΩ (s.biUnion f) (t.biUnion g) (u.biUnion h) S R hproperS hproperR hAS hAR hBS hBR hCS hCR
-  have hbdryf : (boundary (s.biUnion f) : ℝ) ≤ ∑ k ∈ s, (boundary (f k) : ℝ) := by
-    exact_mod_cast boundary_biUnion_le s f
-  have hbdryg : (boundary (t.biUnion g) : ℝ) ≤ ∑ l ∈ t, (boundary (g l) : ℝ) := by
-    exact_mod_cast boundary_biUnion_le t g
-  have hbdryh : (boundary (u.biUnion h) : ℝ) ≤ ∑ m ∈ u, (boundary (h m) : ℝ) := by
-    exact_mod_cast boundary_biUnion_le u h
+  have hbdryf := boundary_biUnion_le s f
+  have hbdryg := boundary_biUnion_le t g
+  have hbdryh := boundary_biUnion_le u h
   have hcoef : 0 ≤ min (S.card : ℝ) (R.card : ℝ) * Real.log q :=
     mul_nonneg (le_min (Nat.cast_nonneg _) (Nat.cast_nonneg _))
       (Real.log_natCast_nonneg q)
@@ -2469,40 +2125,17 @@ theorem abs_mutualInfo_biUnion_union_right_le_min_colRow_compl_log_bdry_of_every
     |mutualInformation Ω (s.biUnion f) (t.biUnion g ∪ u.biUnion h)| ≤
       (min (S.card : ℝ) (R.card : ℝ) * Real.log q) *
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
-  have hAS : ((∀ i : Fin L, ∃ j, (i, j) ∉ s.biUnion f) ∧
-        (∀ i j : Fin L, (i, j) ∈ s.biUnion f → j ∈ S)) ∨
-      ((∀ i : Fin L, ∃ j, (i, j) ∈ s.biUnion f) ∧
-        (∀ i j : Fin L, (i, j) ∉ s.biUnion f → j ∈ S)) :=
-    Or.inr ⟨fun i => let ⟨j, hj⟩ := hrowf₀ i; ⟨j, Finset.mem_biUnion.mpr ⟨k₀, hk₀, hj⟩⟩,
-      fun i j hij => hSf₀ i j (fun h0 => hij (Finset.mem_biUnion.mpr ⟨k₀, hk₀, h0⟩))⟩
-  have hAR : ((∀ j : Fin L, ∃ i, (i, j) ∉ s.biUnion f) ∧
-        (∀ i j : Fin L, (i, j) ∈ s.biUnion f → i ∈ R)) ∨
-      ((∀ j : Fin L, ∃ i, (i, j) ∈ s.biUnion f) ∧
-        (∀ i j : Fin L, (i, j) ∉ s.biUnion f → i ∈ R)) :=
-    Or.inr ⟨fun j => let ⟨i, hi⟩ := hcolf₀ j; ⟨i, Finset.mem_biUnion.mpr ⟨k₀, hk₀, hi⟩⟩,
-      fun i j hij => hRf₀ i j (fun h0 => hij (Finset.mem_biUnion.mpr ⟨k₀, hk₀, h0⟩))⟩
-  have hrowC : ∀ i : Fin L, ∃ j, (i, j) ∈ u.biUnion h := by
-    intro i
-    rcases hrowh₀ i with ⟨j, hj⟩
-    exact ⟨j, Finset.mem_biUnion.mpr ⟨m₀, hm₀, hj⟩⟩
-  have hcolC : ∀ j : Fin L, ∃ i, (i, j) ∈ u.biUnion h := by
-    intro j
-    rcases hcolh₀ j with ⟨i, hi⟩
-    exact ⟨i, Finset.mem_biUnion.mpr ⟨m₀, hm₀, hi⟩⟩
-  have hSC : ∀ i j : Fin L, (i, j) ∉ u.biUnion h → j ∈ S := by
-    intro i j hij
-    exact hSh₀ i j (fun h0 => hij (Finset.mem_biUnion.mpr ⟨m₀, hm₀, h0⟩))
-  have hRC : ∀ i j : Fin L, (i, j) ∉ u.biUnion h → i ∈ R := by
-    intro i j hij
-    exact hRh₀ i j (fun h0 => hij (Finset.mem_biUnion.mpr ⟨m₀, hm₀, h0⟩))
+  have hAS := biUnion_col_dichotomy_of_everyLine f hk₀ hrowf₀ hSf₀
+  have hAR := biUnion_row_dichotomy_of_everyLine f hk₀ hcolf₀ hRf₀
+  have hrowC := biUnion_every_row h hm₀ hrowh₀
+  have hcolC := biUnion_every_col h hm₀ hcolh₀
+  have hSC := biUnion_col_compl h hm₀ hSh₀
+  have hRC := biUnion_row_compl h hm₀ hRh₀
   have h1 := abs_mutualInfo_union_right_le_min_colRow_compl_log_bdry_of_everyLine
     Ω hΩ (s.biUnion f) (t.biUnion g) (u.biUnion h) S R hAS hAR hrowC hcolC hSC hRC
-  have hbdryf : (boundary (s.biUnion f) : ℝ) ≤ ∑ k ∈ s, (boundary (f k) : ℝ) := by
-    exact_mod_cast boundary_biUnion_le s f
-  have hbdryg : (boundary (t.biUnion g) : ℝ) ≤ ∑ l ∈ t, (boundary (g l) : ℝ) := by
-    exact_mod_cast boundary_biUnion_le t g
-  have hbdryh : (boundary (u.biUnion h) : ℝ) ≤ ∑ m ∈ u, (boundary (h m) : ℝ) := by
-    exact_mod_cast boundary_biUnion_le u h
+  have hbdryf := boundary_biUnion_le s f
+  have hbdryg := boundary_biUnion_le t g
+  have hbdryh := boundary_biUnion_le u h
   have hcoef : 0 ≤ min (S.card : ℝ) (R.card : ℝ) * Real.log q :=
     mul_nonneg (le_min (Nat.cast_nonneg _) (Nat.cast_nonneg _))
       (Real.log_natCast_nonneg q)
@@ -2525,48 +2158,17 @@ theorem abs_mutualInfo_biUnion_union_right_le_min_colRow_log_bdry_of_properBox_e
     |mutualInformation Ω (s.biUnion f) (t.biUnion g ∪ u.biUnion h)| ≤
       (min (S.card : ℝ) (R.card : ℝ) * Real.log q) *
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
-  rcases hproperS with ⟨j₀, hj₀⟩
-  rcases hproperR with ⟨i₀, hi₀⟩
-  have hAS₀ : ∀ i j : Fin L, (i, j) ∈ s.biUnion f → j ∈ S := by
-    intro i j hij
-    rcases Finset.mem_biUnion.mp hij with ⟨k, hk, hijk⟩
-    exact hfS k hk i j hijk
-  have hAR₀ : ∀ i j : Fin L, (i, j) ∈ s.biUnion f → i ∈ R := by
-    intro i j hij
-    rcases Finset.mem_biUnion.mp hij with ⟨k, hk, hijk⟩
-    exact hfR k hk i j hijk
-  have hAS : ((∀ i : Fin L, ∃ j, (i, j) ∉ s.biUnion f) ∧
-        (∀ i j : Fin L, (i, j) ∈ s.biUnion f → j ∈ S)) ∨
-      ((∀ i : Fin L, ∃ j, (i, j) ∈ s.biUnion f) ∧
-        (∀ i j : Fin L, (i, j) ∉ s.biUnion f → j ∈ S)) :=
-    Or.inl ⟨fun i => ⟨j₀, fun h => hj₀ (hAS₀ i j₀ h)⟩, hAS₀⟩
-  have hAR : ((∀ j : Fin L, ∃ i, (i, j) ∉ s.biUnion f) ∧
-        (∀ i j : Fin L, (i, j) ∈ s.biUnion f → i ∈ R)) ∨
-      ((∀ j : Fin L, ∃ i, (i, j) ∈ s.biUnion f) ∧
-        (∀ i j : Fin L, (i, j) ∉ s.biUnion f → i ∈ R)) :=
-    Or.inl ⟨fun j => ⟨i₀, fun h => hi₀ (hAR₀ i₀ j h)⟩, hAR₀⟩
-  have hrowC : ∀ i : Fin L, ∃ j, (i, j) ∈ u.biUnion h := by
-    intro i
-    rcases hrowh₀ i with ⟨j, hj⟩
-    exact ⟨j, Finset.mem_biUnion.mpr ⟨m₀, hm₀, hj⟩⟩
-  have hcolC : ∀ j : Fin L, ∃ i, (i, j) ∈ u.biUnion h := by
-    intro j
-    rcases hcolh₀ j with ⟨i, hi⟩
-    exact ⟨i, Finset.mem_biUnion.mpr ⟨m₀, hm₀, hi⟩⟩
-  have hSC : ∀ i j : Fin L, (i, j) ∉ u.biUnion h → j ∈ S := by
-    intro i j hij
-    exact hSh₀ i j (fun h0 => hij (Finset.mem_biUnion.mpr ⟨m₀, hm₀, h0⟩))
-  have hRC : ∀ i j : Fin L, (i, j) ∉ u.biUnion h → i ∈ R := by
-    intro i j hij
-    exact hRh₀ i j (fun h0 => hij (Finset.mem_biUnion.mpr ⟨m₀, hm₀, h0⟩))
+  have hAS := biUnion_col_dichotomy_of_properBox f hproperS hfS
+  have hAR := biUnion_row_dichotomy_of_properBox f hproperR hfR
+  have hrowC := biUnion_every_row h hm₀ hrowh₀
+  have hcolC := biUnion_every_col h hm₀ hcolh₀
+  have hSC := biUnion_col_compl h hm₀ hSh₀
+  have hRC := biUnion_row_compl h hm₀ hRh₀
   have h1 := abs_mutualInfo_union_right_le_min_colRow_compl_log_bdry_of_everyLine
     Ω hΩ (s.biUnion f) (t.biUnion g) (u.biUnion h) S R hAS hAR hrowC hcolC hSC hRC
-  have hbdryf : (boundary (s.biUnion f) : ℝ) ≤ ∑ k ∈ s, (boundary (f k) : ℝ) := by
-    exact_mod_cast boundary_biUnion_le s f
-  have hbdryg : (boundary (t.biUnion g) : ℝ) ≤ ∑ l ∈ t, (boundary (g l) : ℝ) := by
-    exact_mod_cast boundary_biUnion_le t g
-  have hbdryh : (boundary (u.biUnion h) : ℝ) ≤ ∑ m ∈ u, (boundary (h m) : ℝ) := by
-    exact_mod_cast boundary_biUnion_le u h
+  have hbdryf := boundary_biUnion_le s f
+  have hbdryg := boundary_biUnion_le t g
+  have hbdryh := boundary_biUnion_le u h
   have hcoef : 0 ≤ min (S.card : ℝ) (R.card : ℝ) * Real.log q :=
     mul_nonneg (le_min (Nat.cast_nonneg _) (Nat.cast_nonneg _))
       (Real.log_natCast_nonneg q)
@@ -2586,12 +2188,9 @@ theorem abs_mutualInfo_biUnion_union_right_edge_circuit_le_add_sum_boundary
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
   have h1 := abs_mutualInfo_union_right_edge_circuit_le_add_boundary
     gs (s.biUnion f) (t.biUnion g) (u.biUnion h) c D hD
-  have hbdryf : (boundary (s.biUnion f) : ℝ) ≤ ∑ k ∈ s, (boundary (f k) : ℝ) := by
-    exact_mod_cast boundary_biUnion_le s f
-  have hbdryg : (boundary (t.biUnion g) : ℝ) ≤ ∑ l ∈ t, (boundary (g l) : ℝ) := by
-    exact_mod_cast boundary_biUnion_le t g
-  have hbdryh : (boundary (u.biUnion h) : ℝ) ≤ ∑ m ∈ u, (boundary (h m) : ℝ) := by
-    exact_mod_cast boundary_biUnion_le u h
+  have hbdryf := boundary_biUnion_le s f
+  have hbdryg := boundary_biUnion_le t g
+  have hbdryh := boundary_biUnion_le u h
   have hcoef : 0 ≤ 2 * (D : ℝ) * Real.log q :=
     mul_nonneg (mul_nonneg (by norm_num) (Nat.cast_nonneg D))
       (Real.log_natCast_nonneg q)
@@ -2616,14 +2215,10 @@ theorem abs_mutualInfo_biUnion_union_right_edge_circuit_le_min_depth_properBox
         (s.biUnion f) (t.biUnion g ∪ u.biUnion h)| ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact abs_mutualInfo_biUnion_union_right_edge_circuit_le_add_sum_boundary gs s f t g u h c D hD
-  · rw [min_eq_right hSR_le]
-    exact abs_mutualInfo_biUnion_union_right_le_min_colRow_log_bdry_of_properBox
-      _ hΩ s f t g u h S R hproperS hproperR hfS hfR hgS hgR hhS hhR
+  exact le_min_mul_mul
+    (abs_mutualInfo_biUnion_union_right_edge_circuit_le_add_sum_boundary gs s f t g u h c D hD)
+    (abs_mutualInfo_biUnion_union_right_le_min_colRow_log_bdry_of_properBox
+      _ (edgeCircuit_norm gs c) s f t g u h S R hproperS hproperR hfS hfR hgS hgR hhS hhR)
 
 theorem abs_mutualInfo_biUnion_union_right_edge_circuit_le_min_depth_everyLine
     {q : ℕ} {ι κ μ : Type*} (gs : List (EdgeGate L q))
@@ -2647,14 +2242,11 @@ theorem abs_mutualInfo_biUnion_union_right_edge_circuit_le_min_depth_everyLine
         (s.biUnion f) (t.biUnion g ∪ u.biUnion h)| ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact abs_mutualInfo_biUnion_union_right_edge_circuit_le_add_sum_boundary gs s f t g u h c D hD
-  · rw [min_eq_right hSR_le]
-    exact abs_mutualInfo_biUnion_union_right_le_min_colRow_compl_log_bdry_of_everyLine
-      _ hΩ s f t g u h S R hk₀ hrowf₀ hcolf₀ hSf₀ hRf₀ hm₀ hrowh₀ hcolh₀ hSh₀ hRh₀
+  exact le_min_mul_mul
+    (abs_mutualInfo_biUnion_union_right_edge_circuit_le_add_sum_boundary gs s f t g u h c D hD)
+    (abs_mutualInfo_biUnion_union_right_le_min_colRow_compl_log_bdry_of_everyLine
+      _ (edgeCircuit_norm gs c) s f t g u h S R hk₀ hrowf₀ hcolf₀ hSf₀ hRf₀ hm₀ hrowh₀ hcolh₀ hSh₀
+        hRh₀)
 
 theorem abs_tripartiteInfo_biUnion₃_le_two_min_colRow_log_bdry_of_properBox_everyLine
     {q : ℕ} {ι κ μ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -2678,47 +2270,17 @@ theorem abs_tripartiteInfo_biUnion₃_le_two_min_colRow_log_bdry_of_properBox_ev
     |tripartiteInformation Ω (s.biUnion f) (t.biUnion g) (u.biUnion h)| ≤
       2 * (min (S.card : ℝ) (R.card : ℝ) * Real.log q) *
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
-  rcases hproperS with ⟨j₀, hj₀⟩
-  rcases hproperR with ⟨i₀, hi₀⟩
-  have hAS₀ : ∀ i j : Fin L, (i, j) ∈ s.biUnion f → j ∈ S := by
-    intro i j hij
-    rcases Finset.mem_biUnion.mp hij with ⟨k, hk, hijk⟩
-    exact hfS k hk i j hijk
-  have hAR₀ : ∀ i j : Fin L, (i, j) ∈ s.biUnion f → i ∈ R := by
-    intro i j hij
-    rcases Finset.mem_biUnion.mp hij with ⟨k, hk, hijk⟩
-    exact hfR k hk i j hijk
-  have hAS : ((∀ i : Fin L, ∃ j, (i, j) ∉ s.biUnion f) ∧
-        (∀ i j : Fin L, (i, j) ∈ s.biUnion f → j ∈ S)) ∨
-      ((∀ i : Fin L, ∃ j, (i, j) ∈ s.biUnion f) ∧
-        (∀ i j : Fin L, (i, j) ∉ s.biUnion f → j ∈ S)) :=
-    Or.inl ⟨fun i => ⟨j₀, fun h => hj₀ (hAS₀ i j₀ h)⟩, hAS₀⟩
-  have hAR : ((∀ j : Fin L, ∃ i, (i, j) ∉ s.biUnion f) ∧
-        (∀ i j : Fin L, (i, j) ∈ s.biUnion f → i ∈ R)) ∨
-      ((∀ j : Fin L, ∃ i, (i, j) ∈ s.biUnion f) ∧
-        (∀ i j : Fin L, (i, j) ∉ s.biUnion f → i ∈ R)) :=
-    Or.inl ⟨fun j => ⟨i₀, fun h => hi₀ (hAR₀ i₀ j h)⟩, hAR₀⟩
-  have hrowB : ∀ i : Fin L, ∃ j, (i, j) ∈ t.biUnion g := by
-    intro i
-    rcases hrowg₀ i with ⟨j, hj⟩
-    exact ⟨j, Finset.mem_biUnion.mpr ⟨l₀, hl₀, hj⟩⟩
-  have hcolB : ∀ j : Fin L, ∃ i, (i, j) ∈ t.biUnion g := by
-    intro j
-    rcases hcolg₀ j with ⟨i, hi⟩
-    exact ⟨i, Finset.mem_biUnion.mpr ⟨l₀, hl₀, hi⟩⟩
-  have hSB : ∀ i j : Fin L, (i, j) ∉ t.biUnion g → j ∈ S := by
-    intro i j hij
-    exact hSg₀ i j (fun h0 => hij (Finset.mem_biUnion.mpr ⟨l₀, hl₀, h0⟩))
-  have hRB : ∀ i j : Fin L, (i, j) ∉ t.biUnion g → i ∈ R := by
-    intro i j hij
-    exact hRg₀ i j (fun h0 => hij (Finset.mem_biUnion.mpr ⟨l₀, hl₀, h0⟩))
+  have hAS := biUnion_col_dichotomy_of_properBox f hproperS hfS
+  have hAR := biUnion_row_dichotomy_of_properBox f hproperR hfR
+  have hrowB := biUnion_every_row g hl₀ hrowg₀
+  have hcolB := biUnion_every_col g hl₀ hcolg₀
+  have hSB := biUnion_col_compl g hl₀ hSg₀
+  have hRB := biUnion_row_compl g hl₀ hRg₀
   have h1 := abs_tripartiteInfo_biUnion_right_le_two_min_colRow_compl_log_bdry_of_everyLine
     Ω hΩ (s.biUnion f) (t.biUnion g) u h S R hAS hAR hrowB hcolB hSB hRB
     hm₀ hrowh₀ hcolh₀ hSh₀ hRh₀
-  have hbdryf : (boundary (s.biUnion f) : ℝ) ≤ ∑ k ∈ s, (boundary (f k) : ℝ) := by
-    exact_mod_cast boundary_biUnion_le s f
-  have hbdryg : (boundary (t.biUnion g) : ℝ) ≤ ∑ l ∈ t, (boundary (g l) : ℝ) := by
-    exact_mod_cast boundary_biUnion_le t g
+  have hbdryf := boundary_biUnion_le s f
+  have hbdryg := boundary_biUnion_le t g
   have hcoef : 0 ≤ 2 * (min (S.card : ℝ) (R.card : ℝ) * Real.log q) :=
     mul_nonneg (by norm_num)
       (mul_nonneg (le_min (Nat.cast_nonneg _) (Nat.cast_nonneg _))
@@ -2750,15 +2312,13 @@ theorem abs_tripartiteInfo_biUnion₃_edge_circuit_le_two_min_depth_properBox_ev
         (s.biUnion f) (t.biUnion g) (u.biUnion h)| ≤
       2 * (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    linarith [abs_tripartiteInfo_biUnion₃_edge_circuit_le_add_sum_boundary gs s f t g u h c D hD]
-  · rw [min_eq_right hSR_le]
-    exact abs_tripartiteInfo_biUnion₃_le_two_min_colRow_log_bdry_of_properBox_everyLine
-      _ hΩ s f t g u h S R hproperS hproperR hfS hfR hl₀ hrowg₀ hcolg₀ hSg₀ hRg₀
-      hm₀ hrowh₀ hcolh₀ hSh₀ hRh₀
+  exact le_two_mul_min_mul_mul
+    (by linarith [abs_tripartiteInfo_biUnion₃_edge_circuit_le_add_sum_boundary gs s f t g u h c D
+          hD])
+    (abs_tripartiteInfo_biUnion₃_le_two_min_colRow_log_bdry_of_properBox_everyLine
+      _ (edgeCircuit_norm gs c) s f t g u h S R hproperS hproperR hfS hfR hl₀ hrowg₀ hcolg₀ hSg₀
+        hRg₀
+      hm₀ hrowh₀ hcolh₀ hSh₀ hRh₀)
 
 theorem mutualInfo_biUnion_compl_right_le_two_min_colRow_log_sum_bdry_of_properBox
     {q : ℕ} {ι : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -2795,9 +2355,7 @@ theorem mutualInfo_biUnion_compl_right_edge_circuit_le_sum_boundary
         (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c))
         (s.biUnion f) (s.biUnion f)ᶜ ≤
       (4 * D * Real.log q) * ∑ k ∈ s, boundary (f k) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rw [mutualInformation_compl_right _ hΩ (s.biUnion f)]
+  rw [mutualInformation_compl_right _ (edgeCircuit_norm gs c) (s.biUnion f)]
   linarith [vonNeumannEntropy_biUnion_edge_circuit_le_sum_boundary gs s f c D hD]
 
 theorem mutualInfo_biUnion_compl_right_edge_circuit_le_two_min_depth_properBox
@@ -2813,14 +2371,10 @@ theorem mutualInfo_biUnion_compl_right_edge_circuit_le_two_min_depth_properBox
         (s.biUnion f) (s.biUnion f)ᶜ ≤
       2 * (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         ∑ k ∈ s, boundary (f k) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    linarith [mutualInfo_biUnion_compl_right_edge_circuit_le_sum_boundary gs s f c D hD]
-  · rw [min_eq_right hSR_le]
-    exact mutualInfo_biUnion_compl_right_le_two_min_colRow_log_sum_bdry_of_properBox
-      _ hΩ s f S R hproperS hproperR hfS hfR
+  exact le_two_mul_min_mul_mul
+    (by linarith [mutualInfo_biUnion_compl_right_edge_circuit_le_sum_boundary gs s f c D hD])
+    (mutualInfo_biUnion_compl_right_le_two_min_colRow_log_sum_bdry_of_properBox
+      _ (edgeCircuit_norm gs c) s f S R hproperS hproperR hfS hfR)
 
 theorem mutualInfo_biUnion_compl_right_edge_circuit_le_two_min_depth_everyLine
     {q : ℕ} {ι : Type*} (gs : List (EdgeGate L q))
@@ -2837,14 +2391,10 @@ theorem mutualInfo_biUnion_compl_right_edge_circuit_le_two_min_depth_everyLine
         (s.biUnion f) (s.biUnion f)ᶜ ≤
       2 * (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         ∑ k ∈ s, boundary (f k) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    linarith [mutualInfo_biUnion_compl_right_edge_circuit_le_sum_boundary gs s f c D hD]
-  · rw [min_eq_right hSR_le]
-    exact mutualInfo_biUnion_compl_right_le_two_min_colRow_compl_log_sum_bdry_of_everyLine
-      _ hΩ s f S R hk₀ hrow₀ hcol₀ hS₀ hR₀
+  exact le_two_mul_min_mul_mul
+    (by linarith [mutualInfo_biUnion_compl_right_edge_circuit_le_sum_boundary gs s f c D hD])
+    (mutualInfo_biUnion_compl_right_le_two_min_colRow_compl_log_sum_bdry_of_everyLine
+      _ (edgeCircuit_norm gs c) s f S R hk₀ hrow₀ hcol₀ hS₀ hR₀)
 
 theorem abs_condEntropy_biUnion_compl_right_le_min_colRow_log_sum_bdry_of_properBox
     {q : ℕ} {ι : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -2902,14 +2452,10 @@ theorem abs_condEntropy_biUnion_compl_right_edge_circuit_le_min_depth_properBox
         (s.biUnion f) (s.biUnion f)ᶜ| ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         ∑ k ∈ s, boundary (f k) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact abs_condEntropy_biUnion_compl_right_edge_circuit_le_sum_boundary gs s f c D hD
-  · rw [min_eq_right hSR_le]
-    exact abs_condEntropy_biUnion_compl_right_le_min_colRow_log_sum_bdry_of_properBox
-      _ hΩ s f S R hproperS hproperR hfS hfR
+  exact le_min_mul_mul
+    (abs_condEntropy_biUnion_compl_right_edge_circuit_le_sum_boundary gs s f c D hD)
+    (abs_condEntropy_biUnion_compl_right_le_min_colRow_log_sum_bdry_of_properBox
+      _ (edgeCircuit_norm gs c) s f S R hproperS hproperR hfS hfR)
 
 theorem abs_condEntropy_biUnion_compl_right_edge_circuit_le_min_depth_everyLine
     {q : ℕ} {ι : Type*} (gs : List (EdgeGate L q))
@@ -2926,14 +2472,10 @@ theorem abs_condEntropy_biUnion_compl_right_edge_circuit_le_min_depth_everyLine
         (s.biUnion f) (s.biUnion f)ᶜ| ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         ∑ k ∈ s, boundary (f k) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact abs_condEntropy_biUnion_compl_right_edge_circuit_le_sum_boundary gs s f c D hD
-  · rw [min_eq_right hSR_le]
-    exact abs_condEntropy_biUnion_compl_right_le_min_colRow_compl_log_sum_bdry_of_everyLine
-      _ hΩ s f S R hk₀ hrow₀ hcol₀ hS₀ hR₀
+  exact le_min_mul_mul
+    (abs_condEntropy_biUnion_compl_right_edge_circuit_le_sum_boundary gs s f c D hD)
+    (abs_condEntropy_biUnion_compl_right_le_min_colRow_compl_log_sum_bdry_of_everyLine
+      _ (edgeCircuit_norm gs c) s f S R hk₀ hrow₀ hcol₀ hS₀ hR₀)
 
 theorem abs_condMutualInfo_biUnion_compl_union_le_min_colRow_log_bdry_of_properBox
     {q : ℕ} {ι κ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -2989,9 +2531,7 @@ theorem abs_condMutualInfo_biUnion_compl_union_edge_circuit_le_add_sum_boundary
         (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c))
         (s.biUnion f) (t.biUnion g) (s.biUnion f ∪ t.biUnion g)ᶜ| ≤
       (2 * D * Real.log q) * (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rw [conditionalMutualInformation_compl_union_eq_mutualInformation _ hΩ hdisj]
+  rw [conditionalMutualInformation_compl_union_eq_mutualInformation _ (edgeCircuit_norm gs c) hdisj]
   exact abs_mutualInfo_biUnion_biUnion_edge_circuit_le_add_sum_boundary gs s f t g c D hD
 
 theorem abs_condMutualInfo_biUnion_compl_union_edge_circuit_le_min_depth_properBox
@@ -3011,14 +2551,10 @@ theorem abs_condMutualInfo_biUnion_compl_union_edge_circuit_le_min_depth_properB
         (s.biUnion f) (t.biUnion g) (s.biUnion f ∪ t.biUnion g)ᶜ| ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact abs_condMutualInfo_biUnion_compl_union_edge_circuit_le_add_sum_boundary gs hdisj c D hD
-  · rw [min_eq_right hSR_le]
-    exact abs_condMutualInfo_biUnion_compl_union_le_min_colRow_log_bdry_of_properBox
-      _ hΩ hdisj S R hproperS hproperR hfS hfR hgS hgR
+  exact le_min_mul_mul
+    (abs_condMutualInfo_biUnion_compl_union_edge_circuit_le_add_sum_boundary gs hdisj c D hD)
+    (abs_condMutualInfo_biUnion_compl_union_le_min_colRow_log_bdry_of_properBox
+      _ (edgeCircuit_norm gs c) hdisj S R hproperS hproperR hfS hfR hgS hgR)
 
 theorem abs_condMutualInfo_biUnion_compl_union_edge_circuit_le_min_depth_everyLine
     {q : ℕ} {ι κ : Type*} (gs : List (EdgeGate L q))
@@ -3042,14 +2578,10 @@ theorem abs_condMutualInfo_biUnion_compl_union_edge_circuit_le_min_depth_everyLi
         (s.biUnion f) (t.biUnion g) (s.biUnion f ∪ t.biUnion g)ᶜ| ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact abs_condMutualInfo_biUnion_compl_union_edge_circuit_le_add_sum_boundary gs hdisj c D hD
-  · rw [min_eq_right hSR_le]
-    exact abs_condMutualInfo_biUnion_compl_union_le_min_colRow_compl_log_bdry_of_everyLine
-      _ hΩ hdisj S R hk₀ hrowf₀ hcolf₀ hSf₀ hRf₀ hl₀ hrowg₀ hcolg₀ hSg₀ hRg₀
+  exact le_min_mul_mul
+    (abs_condMutualInfo_biUnion_compl_union_edge_circuit_le_add_sum_boundary gs hdisj c D hD)
+    (abs_condMutualInfo_biUnion_compl_union_le_min_colRow_compl_log_bdry_of_everyLine
+      _ (edgeCircuit_norm gs c) hdisj S R hk₀ hrowf₀ hcolf₀ hSf₀ hRf₀ hl₀ hrowg₀ hcolg₀ hSg₀ hRg₀)
 
 theorem abs_mutualInfo_biUnion_biUnion_edge_circuit_le_min_depth_properBox_everyLine
     {q : ℕ} {ι κ : Type*} (gs : List (EdgeGate L q))
@@ -3070,14 +2602,10 @@ theorem abs_mutualInfo_biUnion_biUnion_edge_circuit_le_min_depth_properBox_every
         (s.biUnion f) (t.biUnion g)| ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact abs_mutualInfo_biUnion_biUnion_edge_circuit_le_add_sum_boundary gs s f t g c D hD
-  · rw [min_eq_right hSR_le]
-    exact abs_mutualInfo_biUnion_biUnion_le_min_colRow_log_bdry_of_properBox_everyLine
-      _ hΩ s f t g S R hproperS hproperR hfS hfR hl₀ hrowg₀ hcolg₀ hSg₀ hRg₀
+  exact le_min_mul_mul
+    (abs_mutualInfo_biUnion_biUnion_edge_circuit_le_add_sum_boundary gs s f t g c D hD)
+    (abs_mutualInfo_biUnion_biUnion_le_min_colRow_log_bdry_of_properBox_everyLine
+      _ (edgeCircuit_norm gs c) s f t g S R hproperS hproperR hfS hfR hl₀ hrowg₀ hcolg₀ hSg₀ hRg₀)
 
 theorem abs_mutualInfo_biUnion_union_right_edge_circuit_le_min_depth_properBox_everyLine
     {q : ℕ} {ι κ μ : Type*} (gs : List (EdgeGate L q))
@@ -3099,15 +2627,12 @@ theorem abs_mutualInfo_biUnion_union_right_edge_circuit_le_min_depth_properBox_e
         (s.biUnion f) (t.biUnion g ∪ u.biUnion h)| ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact abs_mutualInfo_biUnion_union_right_edge_circuit_le_add_sum_boundary
-      gs s f t g u h c D hD
-  · rw [min_eq_right hSR_le]
-    exact abs_mutualInfo_biUnion_union_right_le_min_colRow_log_bdry_of_properBox_everyLine
-      _ hΩ s f t g u h S R hproperS hproperR hfS hfR hm₀ hrowh₀ hcolh₀ hSh₀ hRh₀
+  exact le_min_mul_mul
+    (abs_mutualInfo_biUnion_union_right_edge_circuit_le_add_sum_boundary
+      gs s f t g u h c D hD)
+    (abs_mutualInfo_biUnion_union_right_le_min_colRow_log_bdry_of_properBox_everyLine
+      _ (edgeCircuit_norm gs c) s f t g u h S R hproperS hproperR hfS hfR hm₀ hrowh₀ hcolh₀ hSh₀
+        hRh₀)
 
 theorem abs_condMutualInfo_biUnion_compl_union_le_min_colRow_log_bdry_of_properBox_everyLine
     {q : ℕ} {ι κ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -3151,14 +2676,10 @@ theorem abs_condMutualInfo_biUnion_compl_union_edge_circuit_le_min_depth_properB
         (s.biUnion f) (t.biUnion g) (s.biUnion f ∪ t.biUnion g)ᶜ| ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact abs_condMutualInfo_biUnion_compl_union_edge_circuit_le_add_sum_boundary gs hdisj c D hD
-  · rw [min_eq_right hSR_le]
-    exact abs_condMutualInfo_biUnion_compl_union_le_min_colRow_log_bdry_of_properBox_everyLine
-      _ hΩ hdisj S R hproperS hproperR hfS hfR hl₀ hrowg₀ hcolg₀ hSg₀ hRg₀
+  exact le_min_mul_mul
+    (abs_condMutualInfo_biUnion_compl_union_edge_circuit_le_add_sum_boundary gs hdisj c D hD)
+    (abs_condMutualInfo_biUnion_compl_union_le_min_colRow_log_bdry_of_properBox_everyLine
+      _ (edgeCircuit_norm gs c) hdisj S R hproperS hproperR hfS hfR hl₀ hrowg₀ hcolg₀ hSg₀ hRg₀)
 
 theorem mutualInfo_biUnion_union_biUnion_compl_right_le_two_min_colRow_log_bdry_of_properBox
     {q : ℕ} {ι κ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -3204,9 +2725,7 @@ theorem mutualInfo_biUnion_union_biUnion_compl_right_edge_circuit_le_add_sum_bou
         (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c))
         (s.biUnion f ∪ t.biUnion g) (s.biUnion f ∪ t.biUnion g)ᶜ ≤
       (4 * D * Real.log q) * (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rw [mutualInformation_compl_right _ hΩ (s.biUnion f ∪ t.biUnion g)]
+  rw [mutualInformation_compl_right _ (edgeCircuit_norm gs c) (s.biUnion f ∪ t.biUnion g)]
   linarith [vonNeumannEntropy_biUnion_union_biUnion_edge_circuit_le_add_sum_boundary
     gs s f t g c D hD]
 
@@ -3226,15 +2745,11 @@ theorem mutualInfo_biUnion_union_biUnion_compl_right_edge_circuit_le_two_min_dep
         (s.biUnion f ∪ t.biUnion g) (s.biUnion f ∪ t.biUnion g)ᶜ ≤
       2 * (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    linarith [mutualInfo_biUnion_union_biUnion_compl_right_edge_circuit_le_add_sum_boundary
-      gs s f t g c D hD]
-  · rw [min_eq_right hSR_le]
-    exact mutualInfo_biUnion_union_biUnion_compl_right_le_two_min_colRow_log_bdry_of_properBox
-      _ hΩ s f t g S R hproperS hproperR hfS hfR hgS hgR
+  exact le_two_mul_min_mul_mul
+    (by linarith [mutualInfo_biUnion_union_biUnion_compl_right_edge_circuit_le_add_sum_boundary
+          gs s f t g c D hD])
+    (mutualInfo_biUnion_union_biUnion_compl_right_le_two_min_colRow_log_bdry_of_properBox
+      _ (edgeCircuit_norm gs c) s f t g S R hproperS hproperR hfS hfR hgS hgR)
 
 theorem mutualInfo_biUnion_union_biUnion_compl_right_edge_circuit_le_two_min_depth_everyLine
     {q : ℕ} {ι κ : Type*} (gs : List (EdgeGate L q))
@@ -3252,15 +2767,11 @@ theorem mutualInfo_biUnion_union_biUnion_compl_right_edge_circuit_le_two_min_dep
         (s.biUnion f ∪ t.biUnion g) (s.biUnion f ∪ t.biUnion g)ᶜ ≤
       2 * (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    linarith [mutualInfo_biUnion_union_biUnion_compl_right_edge_circuit_le_add_sum_boundary
-      gs s f t g c D hD]
-  · rw [min_eq_right hSR_le]
-    exact mutualInfo_biUnion_union_biUnion_compl_right_le_two_min_colRow_compl_log_bdry_of_everyLine
-      _ hΩ s f t g S R hl₀ hrow₀ hcol₀ hS₀ hR₀
+  exact le_two_mul_min_mul_mul
+    (by linarith [mutualInfo_biUnion_union_biUnion_compl_right_edge_circuit_le_add_sum_boundary
+          gs s f t g c D hD])
+    (mutualInfo_biUnion_union_biUnion_compl_right_le_two_min_colRow_compl_log_bdry_of_everyLine
+      _ (edgeCircuit_norm gs c) s f t g S R hl₀ hrow₀ hcol₀ hS₀ hR₀)
 
 theorem abs_condEntropy_biUnion_union_biUnion_compl_right_le_min_colRow_log_bdry_of_properBox
     {q : ℕ} {ι κ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -3331,15 +2842,11 @@ theorem abs_condEntropy_biUnion_union_biUnion_compl_right_edge_circuit_le_min_de
         (s.biUnion f ∪ t.biUnion g) (s.biUnion f ∪ t.biUnion g)ᶜ| ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact abs_condEntropy_biUnion_union_biUnion_compl_right_edge_circuit_le_add_sum_boundary
-      gs s f t g c D hD
-  · rw [min_eq_right hSR_le]
-    exact abs_condEntropy_biUnion_union_biUnion_compl_right_le_min_colRow_log_bdry_of_properBox
-      _ hΩ s f t g S R hproperS hproperR hfS hfR hgS hgR
+  exact le_min_mul_mul
+    (abs_condEntropy_biUnion_union_biUnion_compl_right_edge_circuit_le_add_sum_boundary
+      gs s f t g c D hD)
+    (abs_condEntropy_biUnion_union_biUnion_compl_right_le_min_colRow_log_bdry_of_properBox
+      _ (edgeCircuit_norm gs c) s f t g S R hproperS hproperR hfS hfR hgS hgR)
 
 theorem abs_condEntropy_biUnion_union_biUnion_compl_right_edge_circuit_le_min_depth_everyLine
     {q : ℕ} {ι κ : Type*} (gs : List (EdgeGate L q))
@@ -3357,15 +2864,11 @@ theorem abs_condEntropy_biUnion_union_biUnion_compl_right_edge_circuit_le_min_de
         (s.biUnion f ∪ t.biUnion g) (s.biUnion f ∪ t.biUnion g)ᶜ| ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact abs_condEntropy_biUnion_union_biUnion_compl_right_edge_circuit_le_add_sum_boundary
-      gs s f t g c D hD
-  · rw [min_eq_right hSR_le]
-    exact abs_condEntropy_biUnion_union_biUnion_compl_right_le_min_colRow_compl_log_bdry_of_everyLine
-      _ hΩ s f t g S R hl₀ hrow₀ hcol₀ hS₀ hR₀
+  exact le_min_mul_mul
+    (abs_condEntropy_biUnion_union_biUnion_compl_right_edge_circuit_le_add_sum_boundary
+      gs s f t g c D hD)
+    (abs_condEntropy_biUnion_union_biUnion_compl_right_le_min_colRow_compl_log_bdry_of_everyLine
+      _ (edgeCircuit_norm gs c) s f t g S R hl₀ hrow₀ hcol₀ hS₀ hR₀)
 
 theorem mutualInfo_biUnion₃_union_compl_right_le_two_min_colRow_log_bdry_of_properBox
     {q : ℕ} {ι κ μ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -3420,9 +2923,8 @@ theorem mutualInfo_biUnion₃_union_compl_right_edge_circuit_le_add_sum_boundary
         (s.biUnion f ∪ t.biUnion g ∪ u.biUnion h)ᶜ ≤
       (4 * D * Real.log q) *
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rw [mutualInformation_compl_right _ hΩ (s.biUnion f ∪ t.biUnion g ∪ u.biUnion h)]
+  rw [mutualInformation_compl_right _ (edgeCircuit_norm gs c) (s.biUnion f ∪ t.biUnion g ∪
+    u.biUnion h)]
   linarith [vonNeumannEntropy_biUnion₃_union_edge_circuit_le_add_sum_boundary
     gs s f t g u h c D hD]
 
@@ -3446,15 +2948,11 @@ theorem mutualInfo_biUnion₃_union_compl_right_edge_circuit_le_two_min_depth_pr
         (s.biUnion f ∪ t.biUnion g ∪ u.biUnion h)ᶜ ≤
       2 * (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    linarith [mutualInfo_biUnion₃_union_compl_right_edge_circuit_le_add_sum_boundary
-      gs s f t g u h c D hD]
-  · rw [min_eq_right hSR_le]
-    exact mutualInfo_biUnion₃_union_compl_right_le_two_min_colRow_log_bdry_of_properBox
-      _ hΩ s f t g u h S R hproperS hproperR hfS hfR hgS hgR hhS hhR
+  exact le_two_mul_min_mul_mul
+    (by linarith [mutualInfo_biUnion₃_union_compl_right_edge_circuit_le_add_sum_boundary
+          gs s f t g u h c D hD])
+    (mutualInfo_biUnion₃_union_compl_right_le_two_min_colRow_log_bdry_of_properBox
+      _ (edgeCircuit_norm gs c) s f t g u h S R hproperS hproperR hfS hfR hgS hgR hhS hhR)
 
 theorem mutualInfo_biUnion₃_union_compl_right_edge_circuit_le_two_min_depth_everyLine
     {q : ℕ} {ι κ μ : Type*} (gs : List (EdgeGate L q))
@@ -3474,15 +2972,11 @@ theorem mutualInfo_biUnion₃_union_compl_right_edge_circuit_le_two_min_depth_ev
         (s.biUnion f ∪ t.biUnion g ∪ u.biUnion h)ᶜ ≤
       2 * (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    linarith [mutualInfo_biUnion₃_union_compl_right_edge_circuit_le_add_sum_boundary
-      gs s f t g u h c D hD]
-  · rw [min_eq_right hSR_le]
-    exact mutualInfo_biUnion₃_union_compl_right_le_two_min_colRow_compl_log_bdry_of_everyLine
-      _ hΩ s f t g u h S R hm₀ hrow₀ hcol₀ hS₀ hR₀
+  exact le_two_mul_min_mul_mul
+    (by linarith [mutualInfo_biUnion₃_union_compl_right_edge_circuit_le_add_sum_boundary
+          gs s f t g u h c D hD])
+    (mutualInfo_biUnion₃_union_compl_right_le_two_min_colRow_compl_log_bdry_of_everyLine
+      _ (edgeCircuit_norm gs c) s f t g u h S R hm₀ hrow₀ hcol₀ hS₀ hR₀)
 
 theorem abs_condEntropy_biUnion₃_union_compl_right_le_min_colRow_log_bdry_of_properBox
     {q : ℕ} {ι κ μ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -3566,15 +3060,11 @@ theorem abs_condEntropy_biUnion₃_union_compl_right_edge_circuit_le_min_depth_p
         (s.biUnion f ∪ t.biUnion g ∪ u.biUnion h)ᶜ| ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact abs_condEntropy_biUnion₃_union_compl_right_edge_circuit_le_add_sum_boundary
-      gs s f t g u h c D hD
-  · rw [min_eq_right hSR_le]
-    exact abs_condEntropy_biUnion₃_union_compl_right_le_min_colRow_log_bdry_of_properBox
-      _ hΩ s f t g u h S R hproperS hproperR hfS hfR hgS hgR hhS hhR
+  exact le_min_mul_mul
+    (abs_condEntropy_biUnion₃_union_compl_right_edge_circuit_le_add_sum_boundary
+      gs s f t g u h c D hD)
+    (abs_condEntropy_biUnion₃_union_compl_right_le_min_colRow_log_bdry_of_properBox
+      _ (edgeCircuit_norm gs c) s f t g u h S R hproperS hproperR hfS hfR hgS hgR hhS hhR)
 
 theorem abs_condEntropy_biUnion₃_union_compl_right_edge_circuit_le_min_depth_everyLine
     {q : ℕ} {ι κ μ : Type*} (gs : List (EdgeGate L q))
@@ -3594,15 +3084,11 @@ theorem abs_condEntropy_biUnion₃_union_compl_right_edge_circuit_le_min_depth_e
         (s.biUnion f ∪ t.biUnion g ∪ u.biUnion h)ᶜ| ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact abs_condEntropy_biUnion₃_union_compl_right_edge_circuit_le_add_sum_boundary
-      gs s f t g u h c D hD
-  · rw [min_eq_right hSR_le]
-    exact abs_condEntropy_biUnion₃_union_compl_right_le_min_colRow_compl_log_bdry_of_everyLine
-      _ hΩ s f t g u h S R hm₀ hrow₀ hcol₀ hS₀ hR₀
+  exact le_min_mul_mul
+    (abs_condEntropy_biUnion₃_union_compl_right_edge_circuit_le_add_sum_boundary
+      gs s f t g u h c D hD)
+    (abs_condEntropy_biUnion₃_union_compl_right_le_min_colRow_compl_log_bdry_of_everyLine
+      _ (edgeCircuit_norm gs c) s f t g u h S R hm₀ hrow₀ hcol₀ hS₀ hR₀)
 
 theorem abs_condMutualInfo_biUnion_union_right_compl_union_le_min_colRow_log_bdry_of_properBox
     {q : ℕ} {ι κ μ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -3688,9 +3174,7 @@ theorem abs_condMutualInfo_biUnion_union_right_compl_union_edge_circuit_le_add_s
         (s.biUnion f ∪ (t.biUnion g ∪ u.biUnion h))ᶜ| ≤
       (2 * D * Real.log q) *
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rw [conditionalMutualInformation_compl_union_eq_mutualInformation _ hΩ hdisj]
+  rw [conditionalMutualInformation_compl_union_eq_mutualInformation _ (edgeCircuit_norm gs c) hdisj]
   exact abs_mutualInfo_biUnion_union_right_edge_circuit_le_add_sum_boundary gs s f t g u h c D hD
 
 theorem abs_condMutualInfo_biUnion_union_right_compl_union_edge_circuit_le_min_depth_properBox
@@ -3714,15 +3198,11 @@ theorem abs_condMutualInfo_biUnion_union_right_compl_union_edge_circuit_le_min_d
         (s.biUnion f ∪ (t.biUnion g ∪ u.biUnion h))ᶜ| ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact abs_condMutualInfo_biUnion_union_right_compl_union_edge_circuit_le_add_sum_boundary
-      gs hdisj c D hD
-  · rw [min_eq_right hSR_le]
-    exact abs_condMutualInfo_biUnion_union_right_compl_union_le_min_colRow_log_bdry_of_properBox
-      _ hΩ hdisj S R hproperS hproperR hfS hfR hgS hgR hhS hhR
+  exact le_min_mul_mul
+    (abs_condMutualInfo_biUnion_union_right_compl_union_edge_circuit_le_add_sum_boundary
+      gs hdisj c D hD)
+    (abs_condMutualInfo_biUnion_union_right_compl_union_le_min_colRow_log_bdry_of_properBox
+      _ (edgeCircuit_norm gs c) hdisj S R hproperS hproperR hfS hfR hgS hgR hhS hhR)
 
 theorem abs_condMutualInfo_biUnion_union_right_compl_union_edge_circuit_le_min_depth_everyLine
     {q : ℕ} {ι κ μ : Type*} (gs : List (EdgeGate L q))
@@ -3748,15 +3228,11 @@ theorem abs_condMutualInfo_biUnion_union_right_compl_union_edge_circuit_le_min_d
         (s.biUnion f ∪ (t.biUnion g ∪ u.biUnion h))ᶜ| ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact abs_condMutualInfo_biUnion_union_right_compl_union_edge_circuit_le_add_sum_boundary
-      gs hdisj c D hD
-  · rw [min_eq_right hSR_le]
-    exact abs_condMutualInfo_biUnion_union_right_compl_union_le_min_colRow_compl_log_bdry_of_everyLine
-      _ hΩ hdisj S R hk₀ hrowf₀ hcolf₀ hSf₀ hRf₀ hm₀ hrowh₀ hcolh₀ hSh₀ hRh₀
+  exact le_min_mul_mul
+    (abs_condMutualInfo_biUnion_union_right_compl_union_edge_circuit_le_add_sum_boundary
+      gs hdisj c D hD)
+    (abs_condMutualInfo_biUnion_union_right_compl_union_le_min_colRow_compl_log_bdry_of_everyLine
+      _ (edgeCircuit_norm gs c) hdisj S R hk₀ hrowf₀ hcolf₀ hSf₀ hRf₀ hm₀ hrowh₀ hcolh₀ hSh₀ hRh₀)
 
 theorem abs_condMutualInfo_biUnion_union_right_compl_union_edge_circuit_le_min_depth_properBox_everyLine
     {q : ℕ} {ι κ μ : Type*} (gs : List (EdgeGate L q))
@@ -3780,15 +3256,11 @@ theorem abs_condMutualInfo_biUnion_union_right_compl_union_edge_circuit_le_min_d
         (s.biUnion f ∪ (t.biUnion g ∪ u.biUnion h))ᶜ| ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact abs_condMutualInfo_biUnion_union_right_compl_union_edge_circuit_le_add_sum_boundary
-      gs hdisj c D hD
-  · rw [min_eq_right hSR_le]
-    exact abs_condMutualInfo_biUnion_union_right_compl_union_le_min_colRow_log_bdry_of_properBox_everyLine
-      _ hΩ hdisj S R hproperS hproperR hfS hfR hm₀ hrowh₀ hcolh₀ hSh₀ hRh₀
+  exact le_min_mul_mul
+    (abs_condMutualInfo_biUnion_union_right_compl_union_edge_circuit_le_add_sum_boundary
+      gs hdisj c D hD)
+    (abs_condMutualInfo_biUnion_union_right_compl_union_le_min_colRow_log_bdry_of_properBox_everyLine
+      _ (edgeCircuit_norm gs c) hdisj S R hproperS hproperR hfS hfR hm₀ hrowh₀ hcolh₀ hSh₀ hRh₀)
 
 example :
     |conditionalMutualInformation bellGridState

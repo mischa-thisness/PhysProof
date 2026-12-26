@@ -236,9 +236,6 @@ theorem hadamardQuotient_norm_le_exp_on_cartan_circle
     hsmallSet hr_not_bad hr_phi u hur
   let small : Finset (divisorZeroIndex₀ f (Set.univ : Set ℂ)) := hsmall_fin.toFinset
   let a : divisorZeroIndex₀ f (Set.univ : Set ℂ) → ℝ := fun p => ‖divisorZeroIndex₀Val p‖
-  let bad : Finset ℝ := small.image a
-  have hr_not_bad' : r ∉ bad := by
-    simpa [bad, small, a] using hr_not_bad
   have hden_eq :
       f u =
         H u * (u ^ analyticOrderNatAt f 0 *

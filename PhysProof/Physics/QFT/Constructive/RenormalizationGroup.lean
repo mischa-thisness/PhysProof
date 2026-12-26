@@ -161,7 +161,6 @@ noncomputable def oneLoopCouplingRecursion (N : ℕ) (hN : 2 ≤ N) (g : ℝ) (h
 theorem couplingRecursion_nonempty : Nonempty CouplingRecursion :=
   ⟨oneLoopCouplingRecursion 2 le_rfl 1 one_pos⟩
 
-assert_no_sorry couplingRecursion_nonempty
 assert_pure_kernel couplingRecursion_nonempty
 
 example : (oneLoopCouplingRecursion 2 le_rfl 1 one_pos).g 0 = 1 := by

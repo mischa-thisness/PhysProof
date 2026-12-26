@@ -1,6 +1,5 @@
 import Mathlib.Data.Set.Finite.List
 import Mathlib.Order.Interval.Set.Infinite
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Problem Frontier (difficulty is unbounded) — Slide 8 of Tao's Math 2.0 lecture as a pigeonhole theorem, with its converse and with what the pigeonhole does not say. -/
@@ -269,10 +268,6 @@ example : ProvableWithin unaryConcl 5 3 := (unary_provableWithin_iff 5 3).2 (by 
 example : ¬ ProvableWithin unaryConcl 5 6 := fun h => by
   have := (unary_provableWithin_iff 5 6).1 h; omega
 
-example {concl : List α → Option S} (hinf : {s | Provable concl s}.Infinite)
-    (budget : ℕ → ℕ) (t : ℕ) :
-    budget_never_exhausts hinf budget t = frontier_infinite hinf (budget t) := rfl
-
 example (k : ℕ) : ∃ s, Provable echoConcl s ∧ ¬ ProvableWithin echoConcl k s :=
   difficulty_unbounded echo_provable_infinite k
 
@@ -286,34 +281,6 @@ example : ∃ t, ProvableWithin unaryConcl (id t) 7 :=
 end PhysProof.ProofEconomy
 
 namespace PhysProof.ProofEconomy
-assert_no_sorry ProvableWithin.provable
-assert_no_sorry ProvableWithin.mono
-assert_no_sorry reach_mono
-assert_no_sorry frontier_antitone
-assert_no_sorry unbounded_imp_infinite
-assert_no_sorry provable_infinite_iff_range_infinite
-assert_no_sorry schedule_eventually_reaches
-assert_no_sorry schedule_reach_iUnion
-assert_no_sorry provableWithin_finite
-assert_no_sorry frontier_infinite
-assert_no_sorry difficulty_unbounded
-assert_no_sorry difficulty_unbounded_iff_infinite
-assert_no_sorry reach_extends_without_end
-assert_no_sorry reach_extends_iff_infinite
-assert_no_sorry budget_never_exhausts
-assert_no_sorry bounded_schedule_misses_infinitely_many
-assert_no_sorry schedule_reaches_all_iff_unbounded
-assert_no_sorry unary_provableWithin_iff
-assert_no_sorry unary_provable_infinite
-assert_no_sorry natConcl_provableWithin_one
-assert_no_sorry natConcl_provable_infinite
-assert_no_sorry natConcl_infinite_not_unbounded
-assert_no_sorry evenConcl_no_new_at_odd
-assert_no_sorry evenConcl_provable_iff
-assert_no_sorry evenConcl_provable_infinite
-assert_no_sorry evenConcl_in_scope_but_stalls
-assert_no_sorry echo_provableWithin_iff
-assert_no_sorry echo_provable_infinite
 assert_pure_kernel ProvableWithin.provable
 assert_pure_kernel ProvableWithin.mono
 assert_pure_kernel reach_mono

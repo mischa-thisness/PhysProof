@@ -319,139 +319,6 @@ theorem dynamicDissipationFloor_diverges_in_Rs (P : PhysicalEncoderThermoSpec)
   have hB : B ≤ max 0 B := le_max_right 0 B
   linarith
 
-theorem finite_thermo_mdl_pareto_optimum (P : PhysicalEncoderThermoSpec)
-    (hw : 0 < P.wMin)
-    (mdlBits : ℕ → ℕ → ℝ) (hmdl_nn : ∀ R_t R_s, 0 ≤ mdlBits R_t R_s)
-    (lam : ℝ) (hlam : 0 < lam) :
-    let obj : ℕ → ℕ → ℝ → ℝ := fun R_t R_s τ => mdlBits R_t R_s + lam * dynamicDissipation P R_t R_s τ
-    ∃ (R_t_opt R_s_opt : ℕ) (τ_opt : ℝ),
-      0 < τ_opt ∧
-      (∀ (R_t R_s : ℕ) (τ : ℝ), 0 < τ → obj R_t_opt R_s_opt τ_opt ≤ obj R_t R_s τ) ∧
-      let S_front : Set (ℝ × ℝ) :=
-        {q | ∃ (R_t R_s : ℕ) (τ : ℝ), 0 < τ ∧ q = (dynamicDissipation P R_t R_s τ, mdlBits R_t R_s)}
-      Minimal (· ∈ S_front) (dynamicDissipation P R_t_opt R_s_opt τ_opt, mdlBits R_t_opt R_s_opt) := by
-  intro obj
-  set M0 : ℝ := mdlBits 0 0 + lam * dynamicDissipationFloor P 0 0
-  have hM0_nn : 0 ≤ M0 := by
-    have h0 := hmdl_nn 0 0
-    have hd : 0 ≤ dynamicDissipationFloor P 0 0 := by
-      unfold dynamicDissipationFloor
-      have hw0 := hw.le
-      positivity
-    nlinarith
-  have hbase_rate : 0 < 2 * P.wMin * Real.sqrt (P.holdPower / P.mobility) :=
-    mul_pos (mul_pos two_pos hw)
-      (Real.sqrt_pos.mpr (div_pos P.hholdPower P.hmobility))
-  set B_t : ℕ := ⌈M0 / (lam * (2 * P.wMin * Real.sqrt (P.holdPower / P.mobility)))⌉₊ + 1
-  have hRt_bound : ∀ R_t R_s, B_t ≤ R_t → M0 < lam * dynamicDissipationFloor P R_t R_s := by
-    intro R_t R_s hRt
-    have hreg1 : (1 : ℝ) ≤ ((P.vocabSize + R_s + 3 : ℕ) : ℝ) := by
-      exact_mod_cast (by omega : 1 ≤ P.vocabSize + R_s + 3)
-    have hsqrt_ge : Real.sqrt (P.holdPower / P.mobility) ≤
-        Real.sqrt (((P.vocabSize + R_s + 3 : ℕ) : ℝ) * P.holdPower / P.mobility) := by
-      refine Real.sqrt_le_sqrt ?_
-      have hdiv_nn : 0 ≤ P.holdPower / P.mobility := div_nonneg P.hholdPower.le P.hmobility.le
-      calc P.holdPower / P.mobility
-          = 1 * (P.holdPower / P.mobility) := (one_mul _).symm
-        _ ≤ ((P.vocabSize + R_s + 3 : ℕ) : ℝ) * (P.holdPower / P.mobility) :=
-            mul_le_mul_of_nonneg_right hreg1 hdiv_nn
-        _ = ((P.vocabSize + R_s + 3 : ℕ) : ℝ) * P.holdPower / P.mobility := by ring
-    have hfloor_ge : ((R_t + 2 : ℕ) : ℝ) * (2 * P.wMin * Real.sqrt (P.holdPower / P.mobility)) ≤
-        dynamicDissipationFloor P R_t R_s := by
-      unfold dynamicDissipationFloor
-      have hfac_nn : 0 ≤ 2 * ((R_t + 2 : ℕ) : ℝ) * P.wMin := by
-        have hw0 := hw.le
-        positivity
-      have hmul := mul_le_mul_of_nonneg_left hsqrt_ge hfac_nn
-      linarith
-    have hceil : M0 / (lam * (2 * P.wMin * Real.sqrt (P.holdPower / P.mobility))) < (B_t : ℝ) := by
-      have h1 := Nat.le_ceil (M0 / (lam * (2 * P.wMin * Real.sqrt (P.holdPower / P.mobility))))
-      push_cast [B_t]
-      linarith
-    have hRt_gt : M0 / (lam * (2 * P.wMin * Real.sqrt (P.holdPower / P.mobility))) <
-        ((R_t + 2 : ℕ) : ℝ) := by
-      have hle : (B_t : ℝ) ≤ ((R_t + 2 : ℕ) : ℝ) := by exact_mod_cast (by omega : B_t ≤ R_t + 2)
-      linarith
-    have hden_pos : 0 < lam * (2 * P.wMin * Real.sqrt (P.holdPower / P.mobility)) :=
-      mul_pos hlam hbase_rate
-    have hstrict := (div_lt_iff₀ hden_pos).mp hRt_gt
-    nlinarith [mul_le_mul_of_nonneg_left hfloor_ge hlam.le]
-  have hL0_pos : 0 < lam * (4 * P.wMin) := mul_pos hlam (mul_pos (by norm_num) hw)
-  have hrate_pos : 0 < P.holdPower / P.mobility := div_pos P.hholdPower P.hmobility
-  set B_s : ℕ := ⌈(M0 / (lam * (4 * P.wMin))) ^ 2 / (P.holdPower / P.mobility)⌉₊ + 1
-  have hRs_bound : ∀ R_t R_s, B_s ≤ R_s → M0 < lam * dynamicDissipationFloor P R_t R_s := by
-    intro R_t R_s hRs
-    have hceil : (M0 / (lam * (4 * P.wMin))) ^ 2 / (P.holdPower / P.mobility) < (B_s : ℝ) := by
-      have h1 := Nat.le_ceil ((M0 / (lam * (4 * P.wMin))) ^ 2 / (P.holdPower / P.mobility))
-      push_cast [B_s]
-      linarith
-    have hreg_gt : (M0 / (lam * (4 * P.wMin))) ^ 2 / (P.holdPower / P.mobility) <
-        ((P.vocabSize + R_s + 3 : ℕ) : ℝ) := by
-      have hle : (B_s : ℝ) ≤ ((P.vocabSize + R_s + 3 : ℕ) : ℝ) := by
-        exact_mod_cast (by omega : B_s ≤ P.vocabSize + R_s + 3)
-      linarith
-    have hrad_gt : (M0 / (lam * (4 * P.wMin))) ^ 2 <
-        ((P.vocabSize + R_s + 3 : ℕ) : ℝ) * P.holdPower / P.mobility := by
-      have h1 := (div_lt_iff₀ hrate_pos).mp hreg_gt
-      have heq : ((P.vocabSize + R_s + 3 : ℕ) : ℝ) * (P.holdPower / P.mobility) =
-          ((P.vocabSize + R_s + 3 : ℕ) : ℝ) * P.holdPower / P.mobility := by ring
-      linarith
-    have hsqrt_gt : M0 / (lam * (4 * P.wMin)) <
-        Real.sqrt (((P.vocabSize + R_s + 3 : ℕ) : ℝ) * P.holdPower / P.mobility) := by
-      have hnn : 0 ≤ M0 / (lam * (4 * P.wMin)) := div_nonneg hM0_nn hL0_pos.le
-      rw [← Real.sqrt_sq hnn]
-      exact Real.sqrt_lt_sqrt (sq_nonneg _) hrad_gt
-    have hstrict := (div_lt_iff₀ hL0_pos).mp hsqrt_gt
-    have hRt2 : (2 : ℝ) ≤ ((R_t + 2 : ℕ) : ℝ) := by exact_mod_cast (by omega : 2 ≤ R_t + 2)
-    have hsqrt_nn : 0 ≤ Real.sqrt (((P.vocabSize + R_s + 3 : ℕ) : ℝ) * P.holdPower / P.mobility) :=
-      Real.sqrt_nonneg _
-    have h2 : 4 * P.wMin ≤ 2 * ((R_t + 2 : ℕ) : ℝ) * P.wMin := by nlinarith [hw]
-    unfold dynamicDissipationFloor
-    nlinarith [mul_le_mul_of_nonneg_right h2 hsqrt_nn,
-      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right h2 hsqrt_nn) hlam.le]
-  let box : Finset (ℕ × ℕ) := (Finset.range B_t) ×ˢ (Finset.range B_s)
-  have hbox_ne : box.Nonempty := ⟨(0, 0), Finset.mem_product.mpr
-    ⟨Finset.mem_range.mpr (by omega), Finset.mem_range.mpr (by omega)⟩⟩
-  let g : ℕ × ℕ → ℝ := fun p => mdlBits p.1 p.2 + lam * dynamicDissipationFloor P p.1 p.2
-  obtain ⟨⟨R_t_opt, R_s_opt⟩, hmem_opt, hmin_box⟩ := Finset.exists_min_image box g hbox_ne
-  set τ_opt : ℝ := optimalLayerDuration P R_s_opt
-  have hτ_pos : 0 < τ_opt := optimalLayerDuration_pos P hw R_s_opt
-  have hobj_opt : obj R_t_opt R_s_opt τ_opt = g (R_t_opt, R_s_opt) := by
-    simp only [obj, g, τ_opt, dynamicDissipation_attained_at_optimal_duration P hw]
-  have h00_mem : (0, 0) ∈ box := Finset.mem_product.mpr
-    ⟨Finset.mem_range.mpr (by omega), Finset.mem_range.mpr (by omega)⟩
-  have hopt_le_M0 : g (R_t_opt, R_s_opt) ≤ M0 := hmin_box (0, 0) h00_mem
-  have hglobal : ∀ (R_t R_s : ℕ) (τ : ℝ), 0 < τ → obj R_t_opt R_s_opt τ_opt ≤ obj R_t R_s τ := by
-    intro R_t R_s τ hτ
-    have hfloor_le : g (R_t, R_s) ≤ obj R_t R_s τ := by
-      dsimp only [g, obj]
-      have ham := three_channel_amgm_lower_bound P R_t R_s τ hτ
-      nlinarith
-    rw [hobj_opt]
-    by_cases ht : R_t < B_t
-    · by_cases hs : R_s < B_s
-      · have hmem : (R_t, R_s) ∈ box :=
-          Finset.mem_product.mpr ⟨Finset.mem_range.mpr ht, Finset.mem_range.mpr hs⟩
-        exact le_trans (hmin_box (R_t, R_s) hmem) hfloor_le
-      · have hgt := hRs_bound R_t R_s (not_lt.mp hs)
-        have hnn := hmdl_nn R_t R_s
-        dsimp only [g] at hfloor_le
-        linarith
-    · have hgt := hRt_bound R_t R_s (not_lt.mp ht)
-      have hnn := hmdl_nn R_t R_s
-      dsimp only [g] at hfloor_le
-      linarith
-  refine ⟨R_t_opt, R_s_opt, τ_opt, hτ_pos, hglobal, ?_⟩
-  intro S_front
-  refine weighted_mdl_minimizer_pareto lam hlam S_front
-    (dynamicDissipation P R_t_opt R_s_opt τ_opt, mdlBits R_t_opt R_s_opt) ?_
-  refine ⟨⟨R_t_opt, R_s_opt, τ_opt, hτ_pos, rfl⟩, ?_⟩
-  rintro ⟨e_val, m_val⟩ ⟨R_t, R_s, τ, hτ, heq⟩ _
-  cases heq
-  have hcmp := hglobal R_t R_s τ hτ
-  dsimp only [obj] at hcmp
-  linarith
-
 theorem finite_thermo_ereal_pareto_optimum (P : PhysicalEncoderThermoSpec)
     (hw : 0 < P.wMin)
     (mdlBits : ℕ → ℕ → EReal) (hmdl_nn : ∀ R_t R_s, (0 : EReal) ≤ mdlBits R_t R_s)
@@ -624,6 +491,36 @@ theorem finite_thermo_ereal_pareto_optimum (P : PhysicalEncoderThermoSpec)
   have hcmp := hglobal R_t R_s τ hτ
   dsimp only [obj] at hcmp
   rw [hm_opt_eq, hm_eq, ← EReal.coe_add, ← EReal.coe_add, EReal.coe_le_coe_iff] at hcmp
+  linarith
+
+theorem finite_thermo_mdl_pareto_optimum (P : PhysicalEncoderThermoSpec)
+    (hw : 0 < P.wMin)
+    (mdlBits : ℕ → ℕ → ℝ) (hmdl_nn : ∀ R_t R_s, 0 ≤ mdlBits R_t R_s)
+    (lam : ℝ) (hlam : 0 < lam) :
+    let obj : ℕ → ℕ → ℝ → ℝ := fun R_t R_s τ => mdlBits R_t R_s + lam * dynamicDissipation P R_t R_s τ
+    ∃ (R_t_opt R_s_opt : ℕ) (τ_opt : ℝ),
+      0 < τ_opt ∧
+      (∀ (R_t R_s : ℕ) (τ : ℝ), 0 < τ → obj R_t_opt R_s_opt τ_opt ≤ obj R_t R_s τ) ∧
+      let S_front : Set (ℝ × ℝ) :=
+        {q | ∃ (R_t R_s : ℕ) (τ : ℝ), 0 < τ ∧ q = (dynamicDissipation P R_t R_s τ, mdlBits R_t R_s)}
+      Minimal (· ∈ S_front) (dynamicDissipation P R_t_opt R_s_opt τ_opt, mdlBits R_t_opt R_s_opt) := by
+  intro obj
+  obtain ⟨R_t_opt, R_s_opt, τ_opt, -, hτ_pos, -, hmin, -⟩ :=
+    finite_thermo_ereal_pareto_optimum P hw (fun R_t R_s => (mdlBits R_t R_s : EReal))
+      (fun R_t R_s => EReal.coe_nonneg.mpr (hmdl_nn R_t R_s)) 0 0 (mdlBits 0 0) rfl lam hlam
+  have hglobal : ∀ (R_t R_s : ℕ) (τ : ℝ), 0 < τ → obj R_t_opt R_s_opt τ_opt ≤ obj R_t R_s τ := by
+    intro R_t R_s τ hτ
+    refine EReal.coe_le_coe_iff.mp ?_
+    simpa only [obj, EReal.coe_add] using hmin R_t R_s τ hτ
+  refine ⟨R_t_opt, R_s_opt, τ_opt, hτ_pos, hglobal, ?_⟩
+  intro S_front
+  refine weighted_mdl_minimizer_pareto lam hlam S_front
+    (dynamicDissipation P R_t_opt R_s_opt τ_opt, mdlBits R_t_opt R_s_opt) ?_
+  refine ⟨⟨R_t_opt, R_s_opt, τ_opt, hτ_pos, rfl⟩, ?_⟩
+  rintro ⟨e_val, m_val⟩ ⟨R_t, R_s, τ, hτ, heq⟩ _
+  cases heq
+  have hcmp := hglobal R_t R_s τ hτ
+  dsimp only [obj] at hcmp
   linarith
 
 theorem finite_thermo_twoPart_pareto_optimum {X Y : Type*}

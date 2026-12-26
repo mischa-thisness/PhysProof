@@ -2,7 +2,6 @@ import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 import PhysProof.Util.AssertPureKernel
-import Mathlib.Util.AssertNoSorry
 
 /-! Cauchy interlacing by eigenvalue counts — Establishes that for a Hermitian matrix, deleting its last row and column changes the number of eigenvalues below any real threshold by at most one. -/
 
@@ -562,22 +561,11 @@ example :
     fin_cases i
     norm_num
 
-example := @exists_gap
-example := @exists_gap₂
-example := @card_filter_lt_add_one_le_of_mem
-example := @countLt_eq_of_interlace_of_mem
-
 end Checks
 
 end Hermitian
 
 end PhysProof
-
-assert_no_sorry PhysProof.Hermitian.countLt_interlace
-assert_no_sorry PhysProof.Hermitian.countLt_interlace_le
-assert_no_sorry PhysProof.Hermitian.countLt_interlace_le_succ
-assert_no_sorry PhysProof.Hermitian.finrank_le_countLt_of_isNegSubspace
-assert_no_sorry PhysProof.Hermitian.exists_isNegSubspace_finrank_eq_countLt
 
 assert_pure_kernel PhysProof.Hermitian.countLt_interlace
 assert_pure_kernel PhysProof.Hermitian.countLt_interlace_le
@@ -585,17 +573,11 @@ assert_pure_kernel PhysProof.Hermitian.countLt_interlace_le_succ
 assert_pure_kernel PhysProof.Hermitian.finrank_le_countLt_of_isNegSubspace
 assert_pure_kernel PhysProof.Hermitian.exists_isNegSubspace_finrank_eq_countLt
 
-assert_no_sorry PhysProof.Hermitian.exists_gap
-assert_no_sorry PhysProof.Hermitian.countLt_eq_of_interlace_of_mem
 assert_pure_kernel PhysProof.Hermitian.exists_gap
 assert_pure_kernel PhysProof.Hermitian.countLt_eq_of_interlace_of_mem
 
-assert_no_sorry PhysProof.Hermitian.countLt_interlace_gap_one_attained
-assert_no_sorry PhysProof.Hermitian.countLt_interlace_gap_zero_attained
 assert_pure_kernel PhysProof.Hermitian.countLt_interlace_gap_one_attained
 assert_pure_kernel PhysProof.Hermitian.countLt_interlace_gap_zero_attained
 
-assert_no_sorry PhysProof.Hermitian.decisive_instantiation
-assert_no_sorry PhysProof.Hermitian.decisive_instantiation_gap_zero
 assert_pure_kernel PhysProof.Hermitian.decisive_instantiation
 assert_pure_kernel PhysProof.Hermitian.decisive_instantiation_gap_zero

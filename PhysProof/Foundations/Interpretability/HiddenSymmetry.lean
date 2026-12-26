@@ -2,7 +2,6 @@ import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Hidden Symmetry (Gullstrand–Painlevé pullback) — The Gullstrand–Painlevé pullback of the Schwarzschild `(t, r)` block, as an exact matrix identity. -/
@@ -101,13 +100,6 @@ example : (gpTR 1 2).det = -1 := gpTR_det 1 2 (by norm_num)
 end PhysProof.Interpretability
 
 namespace PhysProof.Interpretability
-assert_no_sorry gp_pullback
-assert_no_sorry gp_slice_flat
-assert_no_sorry gp_regular_at_horizon
-assert_no_sorry schwarzschild_rr_unbounded_near_horizon
-assert_no_sorry gpJacobian_det
-assert_no_sorry gpTR_det
-assert_no_sorry schwarzschildTR_det
 assert_pure_kernel gp_pullback
 assert_pure_kernel gp_slice_flat
 assert_pure_kernel gp_regular_at_horizon

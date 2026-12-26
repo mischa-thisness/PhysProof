@@ -1,6 +1,5 @@
 import PhysProof.Physics.QFT.Constructive.WilsonStrongCouplingDecay
 import PhysProof.Util.AssertPureKernel
-import Mathlib.Util.AssertNoSorry
 
 /-! Intrinsic strong-coupling correlation-decay rate (M3 brick) — `strongCouplingDecayRate β: ℝ≥0∞` is the supremum, in the extended nonnegative reals. -/
 
@@ -91,17 +90,6 @@ example : ValidDecayRate (1 / 160) 0 :=
     log_two_pos.le
 example : ENNReal.ofReal (decayRate (1 / 160)) ≤ strongCouplingDecayRate (1 / 160) :=
   decayRate_le_strongCouplingDecayRate (by norm_num) (by norm_num)
-
-assert_no_sorry validDecayRate_antitone
-assert_no_sorry validDecayRate_four_log_two
-assert_no_sorry validDecayRate_zero
-assert_no_sorry ofReal_le_strongCouplingDecayRate
-assert_no_sorry log_two_le_strongCouplingDecayRate
-assert_no_sorry strongCouplingDecayRate_pos
-assert_no_sorry strongCouplingDecayRate_le_iff
-assert_no_sorry strongCouplingDecayRate_zero
-assert_no_sorry validDecayRate_decayRate
-assert_no_sorry decayRate_le_strongCouplingDecayRate
 
 assert_pure_kernel validDecayRate_antitone
 assert_pure_kernel validDecayRate_four_log_two

@@ -144,46 +144,6 @@ theorem trace_of_choi_kron_id (Z : Matrix (dOut × dIn) (dOut × dIn) ℂ)
           Finset.sum_congr rfl fun _ _ => Finset.sum_comm
   exact hrhs.symm
 
-theorem trDistance_eq_posPart_trace {d : Type*} [Fintype d] [DecidableEq d]
-    (ρ σ : MState d) :
-    TrDistance ρ σ = (ρ.M - σ.M)⁺.trace := by
-  let A : HermitianMat d ℂ := ρ.M - σ.M
-  have h2 : 2 * A⁺.trace = A.trace + A.mat.traceNorm := by
-    rw [HermitianMat.posPart_eq_cfc_max, HermitianMat.trace_cfc_eq,
-      ← HermitianMat.sum_eigenvalues_eq_trace A,
-      Matrix.traceNorm_Hermitian_eq_sum_abs_eigenvalues A.H, Finset.mul_sum,
-      ← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    by_cases h : 0 ≤ A.H.eigenvalues i
-    · rw [max_eq_left h, abs_of_nonneg h]; ring
-    · rw [max_eq_right (le_of_not_ge h), abs_of_neg (lt_of_not_ge h)]; ring
-  have htr : A.trace = 0 := by simp [A, ρ.tr, σ.tr]
-  rw [htr, zero_add] at h2
-  unfold TrDistance
-  change (1 / 2 : ℝ) * A.mat.traceNorm = A⁺.trace
-  linarith
-
-theorem inner_projLE_eq_trDistance {d : Type*} [Fintype d] [DecidableEq d]
-    (ρ σ : MState d) :
-    ⟪HermitianMat.projLE 0 (ρ.M - σ.M), ρ.M - σ.M⟫ = TrDistance ρ σ := by
-  let A : HermitianMat d ℂ := ρ.M - σ.M
-  have hm : (HermitianMat.projLE 0 A).mat * A.mat = A⁺.mat := by
-    rw [HermitianMat.projLE_zero_cfc]
-    calc (A.cfc (fun x => if 0 ≤ x then 1 else 0)).mat * A.mat
-      _ = (A.cfc (fun x => if 0 ≤ x then 1 else 0)).mat * (A.cfc id).mat := by
-          rw [HermitianMat.cfc_id]
-      _ = (A.cfc (fun x => (if 0 ≤ x then 1 else 0) * x)).mat :=
-          (HermitianMat.mat_cfc_mul_apply A _ _).symm
-      _ = A⁺.mat := by
-          rw [HermitianMat.posPart_eq_cfc_max]
-          congr 2
-          funext x
-          by_cases h : 0 ≤ x
-          · simp [h]
-          · simp [h, max_eq_right (le_of_not_ge h)]
-  rw [HermitianMat.inner_eq_re_trace, hm, ← HermitianMat.trace_eq_re_trace,
-    ← trDistance_eq_posPart_trace]
-
 theorem effect_inner_le_trDistance {d : Type*} [Fintype d] [DecidableEq d]
     (ρ σ : MState d) {P : HermitianMat d ℂ} (hP0 : 0 ≤ P) (hP1 : P ≤ 1) :
     ⟪P, ρ.M - σ.M⟫ ≤ TrDistance ρ σ := by
@@ -496,61 +456,58 @@ def bellPhiMinusVec : (Fin 2 × Fin 2) → ℂ :=
 def dephasingDualZ (p : ℝ) : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ :=
   (p : ℂ) • Matrix.vecMulVec bellPhiPlusVec (star bellPhiPlusVec)
 
-theorem dephasingDualZ_feasible (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
+theorem dephasingDualZ_feasible_of_le (p z : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (hpz : p ≤ z) :
     IsWatrousDualFeasible (CPTPMap.id (dIn := Fin 2)) (qubitDephasing p hp0 hp1)
-      (dephasingDualZ p) p := by
+      (dephasingDualZ z) z := by
+  have hz0 : 0 ≤ z := le_trans hp0 hpz
+  have hzp : 0 ≤ z - p := sub_nonneg.mpr hpz
   refine ⟨?_, ?_, ?_⟩
-  · unfold dephasingDualZ
-    have hvec : (Matrix.vecMulVec bellPhiPlusVec (star bellPhiPlusVec)).PosSemidef := by
-      rw [Matrix.posSemidef_iff_dotProduct_mulVec]
-      refine ⟨?_, ?_⟩
-      · ext r c
-        simp [Matrix.conjTranspose_apply, Matrix.vecMulVec_apply, bellPhiPlusVec]
-        split_ifs <;> simp
-      · intro x
-        have heq : star x ⬝ᵥ (Matrix.vecMulVec bellPhiPlusVec (star bellPhiPlusVec)).mulVec x =
-            star (∑ r, star (bellPhiPlusVec r) * x r) * (∑ c, star (bellPhiPlusVec c) * x c) := by
-          simp only [dotProduct, Matrix.mulVec, Matrix.vecMulVec_apply, Pi.star_apply,
-            star_sum, star_mul', star_star]
-          rw [Finset.sum_mul]
-          refine Finset.sum_congr rfl fun r _ => ?_
-          rw [Finset.mul_sum, Finset.mul_sum]
-          refine Finset.sum_congr rfl fun c _ => by ring
-        rw [heq]
-        exact star_mul_self_nonneg _
-    simpa [Complex.real_smul] using hvec.smul hp0
-  · have hdiff : dephasingDualZ p - ((CPTPMap.id (dIn := Fin 2)).choi - (qubitDephasing p hp0 hp1).choi) =
-        (p : ℂ) • Matrix.vecMulVec bellPhiMinusVec (star bellPhiMinusVec) := by
+  · simpa [dephasingDualZ, Complex.real_smul] using
+      (Matrix.posSemidef_vecMulVec_self_star bellPhiPlusVec).smul hz0
+  · have hsplit :
+        dephasingDualZ z -
+          ((CPTPMap.id (dIn := Fin 2)).choi - (qubitDephasing p hp0 hp1).choi) =
+        ((z - p : ℝ) : ℂ) •
+          Matrix.vecMulVec bellPhiPlusVec (star bellPhiPlusVec) +
+        ((p : ℝ) : ℂ) •
+          Matrix.vecMulVec
+            (fun r : Fin 2 × Fin 2 =>
+              if r = (0, 0) then (1 : ℂ) else if r = (1, 1) then (-1 : ℂ) else 0)
+            (star (fun r : Fin 2 × Fin 2 =>
+              if r = (0, 0) then (1 : ℂ) else if r = (1, 1) then (-1 : ℂ) else 0)) := by
       rw [choi_sub_qubitDephasing]
       ext ⟨i, x⟩ ⟨j, y⟩
       fin_cases i <;> fin_cases x <;> fin_cases j <;> fin_cases y <;>
-        simp [dephasingDualZ, bellPhiPlusVec, bellPhiMinusVec, Matrix.vecMulVec_apply,
-          Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, Matrix.of_apply] <;> ring
-    rw [hdiff]
-    have hvec : (Matrix.vecMulVec bellPhiMinusVec (star bellPhiMinusVec)).PosSemidef := by
-      rw [Matrix.posSemidef_iff_dotProduct_mulVec]
-      refine ⟨?_, ?_⟩
-      · ext ⟨i, x⟩ ⟨j, y⟩
-        fin_cases i <;> fin_cases x <;> fin_cases j <;> fin_cases y <;>
-          simp [Matrix.conjTranspose_apply, Matrix.vecMulVec_apply, bellPhiMinusVec]
-      · intro x
-        have heq : star x ⬝ᵥ (Matrix.vecMulVec bellPhiMinusVec (star bellPhiMinusVec)).mulVec x =
-            star (∑ r, star (bellPhiMinusVec r) * x r) * (∑ c, star (bellPhiMinusVec c) * x c) := by
-          simp only [dotProduct, Matrix.mulVec, Matrix.vecMulVec_apply, Pi.star_apply,
-            star_sum, star_mul', star_star]
-          rw [Finset.sum_mul]
-          refine Finset.sum_congr rfl fun r _ => ?_
-          rw [Finset.mul_sum, Finset.mul_sum]
-          refine Finset.sum_congr rfl fun c _ => by ring
-        rw [heq]
-        exact star_mul_self_nonneg _
-    simpa [Complex.real_smul] using hvec.smul hp0
-  · have htr : (p : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ) - (dephasingDualZ p).traceLeft = 0 := by
+        simp [dephasingDualZ, bellPhiPlusVec, Matrix.vecMulVec_apply] <;> ring
+    rw [hsplit]
+    have h1 : (((z - p : ℝ) : ℂ) •
+        Matrix.vecMulVec bellPhiPlusVec (star bellPhiPlusVec)).PosSemidef := by
+      change (z - p : ℝ) • Matrix.vecMulVec bellPhiPlusVec (star bellPhiPlusVec) |>.PosSemidef
+      exact (Matrix.posSemidef_vecMulVec_self_star bellPhiPlusVec).smul hzp
+    have h2 : (((p : ℝ) : ℂ) •
+        Matrix.vecMulVec
+          (fun r : Fin 2 × Fin 2 =>
+            if r = (0, 0) then (1 : ℂ) else if r = (1, 1) then (-1 : ℂ) else 0)
+          (star (fun r : Fin 2 × Fin 2 =>
+            if r = (0, 0) then (1 : ℂ) else if r = (1, 1) then (-1 : ℂ) else 0))).PosSemidef := by
+      change (p : ℝ) • Matrix.vecMulVec
+          (fun r : Fin 2 × Fin 2 =>
+            if r = (0, 0) then (1 : ℂ) else if r = (1, 1) then (-1 : ℂ) else 0)
+          (star (fun r : Fin 2 × Fin 2 =>
+            if r = (0, 0) then (1 : ℂ) else if r = (1, 1) then (-1 : ℂ) else 0)) |>.PosSemidef
+      exact (Matrix.posSemidef_vecMulVec_self_star _).smul hp0
+    exact h1.add h2
+  · have htr : (z : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ) - (dephasingDualZ z).traceLeft = 0 := by
       ext i j
       fin_cases i <;> fin_cases j <;>
         simp [dephasingDualZ, bellPhiPlusVec, Matrix.traceLeft_apply, Matrix.vecMulVec_apply]
     rw [htr]
     exact Matrix.PosSemidef.zero
+
+theorem dephasingDualZ_feasible (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
+    IsWatrousDualFeasible (CPTPMap.id (dIn := Fin 2)) (qubitDephasing p hp0 hp1)
+      (dephasingDualZ p) p :=
+  dephasingDualZ_feasible_of_le p p hp0 hp1 le_rfl
 
 def plusStateMat : Matrix (Fin 2 × Fin 1) (Fin 2 × Fin 1) ℂ :=
   Matrix.of fun _ _ => (1 / 2 : ℂ)
@@ -723,54 +680,6 @@ theorem negControl_infeasible_dual_sdp_rejected
   have hle := diamondDistance_le_of_watrous_dual _ _ Z lam hDual
   rw [diamondDistance_id_qubitDephasing] at hle
   linarith
-
-theorem dephasingDualZ_feasible_of_le (p z : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (hpz : p ≤ z) :
-    IsWatrousDualFeasible (CPTPMap.id (dIn := Fin 2)) (qubitDephasing p hp0 hp1)
-      (dephasingDualZ z) z := by
-  have hz0 : 0 ≤ z := le_trans hp0 hpz
-  have hzp : 0 ≤ z - p := sub_nonneg.mpr hpz
-  refine ⟨?_, ?_, ?_⟩
-  · simpa [dephasingDualZ, Complex.real_smul] using
-      (Matrix.posSemidef_vecMulVec_self_star bellPhiPlusVec).smul hz0
-  · have hsplit :
-        dephasingDualZ z -
-          ((CPTPMap.id (dIn := Fin 2)).choi - (qubitDephasing p hp0 hp1).choi) =
-        ((z - p : ℝ) : ℂ) •
-          Matrix.vecMulVec bellPhiPlusVec (star bellPhiPlusVec) +
-        ((p : ℝ) : ℂ) •
-          Matrix.vecMulVec
-            (fun r : Fin 2 × Fin 2 =>
-              if r = (0, 0) then (1 : ℂ) else if r = (1, 1) then (-1 : ℂ) else 0)
-            (star (fun r : Fin 2 × Fin 2 =>
-              if r = (0, 0) then (1 : ℂ) else if r = (1, 1) then (-1 : ℂ) else 0)) := by
-      rw [choi_sub_qubitDephasing]
-      ext ⟨i, x⟩ ⟨j, y⟩
-      fin_cases i <;> fin_cases x <;> fin_cases j <;> fin_cases y <;>
-        simp [dephasingDualZ, bellPhiPlusVec, Matrix.vecMulVec_apply] <;> ring
-    rw [hsplit]
-    have h1 : (((z - p : ℝ) : ℂ) •
-        Matrix.vecMulVec bellPhiPlusVec (star bellPhiPlusVec)).PosSemidef := by
-      change (z - p : ℝ) • Matrix.vecMulVec bellPhiPlusVec (star bellPhiPlusVec) |>.PosSemidef
-      exact (Matrix.posSemidef_vecMulVec_self_star bellPhiPlusVec).smul hzp
-    have h2 : (((p : ℝ) : ℂ) •
-        Matrix.vecMulVec
-          (fun r : Fin 2 × Fin 2 =>
-            if r = (0, 0) then (1 : ℂ) else if r = (1, 1) then (-1 : ℂ) else 0)
-          (star (fun r : Fin 2 × Fin 2 =>
-            if r = (0, 0) then (1 : ℂ) else if r = (1, 1) then (-1 : ℂ) else 0))).PosSemidef := by
-      change (p : ℝ) • Matrix.vecMulVec
-          (fun r : Fin 2 × Fin 2 =>
-            if r = (0, 0) then (1 : ℂ) else if r = (1, 1) then (-1 : ℂ) else 0)
-          (star (fun r : Fin 2 × Fin 2 =>
-            if r = (0, 0) then (1 : ℂ) else if r = (1, 1) then (-1 : ℂ) else 0)) |>.PosSemidef
-      exact (Matrix.posSemidef_vecMulVec_self_star _).smul hp0
-    exact h1.add h2
-  · have htr : (z : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ) - (dephasingDualZ z).traceLeft = 0 := by
-      ext i j
-      fin_cases i <;> fin_cases j <;>
-        simp [dephasingDualZ, bellPhiPlusVec, Matrix.traceLeft_apply, Matrix.vecMulVec_apply]
-    rw [htr]
-    exact Matrix.PosSemidef.zero
 
 def c5OsirisDeltaJ : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℚ :=
   Matrix.of fun r c =>

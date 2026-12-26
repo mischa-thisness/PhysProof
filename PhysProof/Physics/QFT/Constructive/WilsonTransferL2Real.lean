@@ -1,7 +1,6 @@
 import PhysProof.Physics.QFT.Constructive.WilsonTransferL2
 import PhysProof.Analysis.PerronFrobenius
 import Mathlib.Topology.Order.Compact
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Wilson Transfer L2 Real — This module rebuilds the integral operator of the raw glued Wilson weight. -/
@@ -444,11 +443,5 @@ assert_pure_kernel realApply_zero
 assert_pure_kernel gaugeGroup_zero_subsingleton
 assert_pure_kernel gaugeGroup_one_subsingleton
 assert_pure_kernel halfConfig_subsingleton_of_le_one
-assert_no_sorry realTransfer
-assert_no_sorry realTransfer_isPositive
-assert_no_sorry kernel_ge_of_compact
-assert_no_sorry realTransfer_isPositivityImproving
-assert_no_sorry eq_realTransfer_of_coeFn
-assert_no_sorry isPositivityImproving_of_coeFn
 
 end PhysProof.WilsonTransferL2Real

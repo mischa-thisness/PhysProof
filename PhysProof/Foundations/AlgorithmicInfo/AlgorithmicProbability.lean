@@ -92,7 +92,6 @@ noncomputable def unaryPrefixFreeInterpreter : PrefixFreeInterpreter where
 theorem prefixFreeInterpreter_nonempty : Nonempty PrefixFreeInterpreter :=
   ⟨unaryPrefixFreeInterpreter⟩
 
-assert_no_sorry prefixFreeInterpreter_nonempty
 assert_pure_kernel prefixFreeInterpreter_nonempty
 
 noncomputable def solomonoffPrior (U : PrefixFreeInterpreter) (x : List UInt8) : ℝ :=
@@ -125,7 +124,6 @@ theorem computableMeasure_nonempty (U : PrefixFreeInterpreter) :
     Nonempty (ComputableMeasure U) :=
   ⟨priorComputableMeasure U⟩
 
-assert_no_sorry computableMeasure_nonempty
 assert_pure_kernel computableMeasure_nonempty
 
 theorem solomonoff_dominance :

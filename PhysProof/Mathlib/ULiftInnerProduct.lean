@@ -28,16 +28,4 @@ noncomputable instance ULift.instInnerProductSpace [RCLike 𝕜]
   add_left x y z := InnerProductSpace.add_left x.down y.down z.down
   smul_left x y r := InnerProductSpace.smul_left x.down y.down r
 
-section SanityCheck
-universe u_E u_𝕜
-
-noncomputable example (𝕜 : Type u_𝕜) [RCLike 𝕜] :
-    InnerProductSpace 𝕜 (ULift.{u_E} 𝕜) := inferInstance
-
-noncomputable example (𝕜 : Type u_𝕜) [RCLike 𝕜] (E : Type u_E)
-    [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] :
-    InnerProductSpace 𝕜 (ULift.{u_E} 𝕜) := inferInstance
-
-end SanityCheck
-
 end PhysProof

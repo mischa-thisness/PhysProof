@@ -146,11 +146,6 @@ theorem constIdentification_flat {a b : 𝔸} (h : Commute a b) :
 def ThirdOrderDemand : Prop :=
   ∃ K : ℝ, ConstIdentification quatI quatJ (constF quatI quatJ) K
 
-theorem regime_excludes_exact_instance :
-    rectHolonomy quatI quatJ (Real.pi / 2) (Real.pi / 2) = -1
-      ∧ (1 : ℝ) < Real.pi / 2 :=
-  quatSquare_exact_but_out_of_range
-
 theorem statement_audit_summary :
     (∃ F : Quaternion ℝ, ‖(1 : Quaternion ℝ) - (1 - (((1:ℝ)/2) ^ 2) • F)‖
         ≤ 1 * ((1:ℝ)/2) ^ 3)

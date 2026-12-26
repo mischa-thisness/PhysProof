@@ -41,7 +41,6 @@ def trivialTwoComplex : TwoComplex where
 
 theorem twoComplex_nonempty : Nonempty TwoComplex := ⟨trivialTwoComplex⟩
 
-assert_no_sorry twoComplex_nonempty
 assert_pure_kernel twoComplex_nonempty
 
 theorem trivialTwoComplex_card :

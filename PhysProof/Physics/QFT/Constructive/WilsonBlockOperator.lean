@@ -265,10 +265,6 @@ example : ‖blockOperator (N := 2) (∅ : Finset (Fin 4 → Unit × Bool)) ∅ 
 example : blockOperator (N := 2) (∅ : Finset (Fin 4 → Unit × Bool)) Finset.univ (-1)
     (constant ∅ (-1) 1) = constant ∅ (-1) 1 := blockOperator_constant _ _ _ _
 
-assert_no_sorry blockOperator_ae_eq_heatBath
-assert_no_sorry blockOperator_isStarProjection
-assert_no_sorry norm_sq_decomposition
-assert_no_sorry norm_blockOperator
 assert_pure_kernel blockOperator_ae_eq_heatBath
 assert_pure_kernel blockOperator_toLp
 assert_pure_kernel blockOperator_isStarProjection

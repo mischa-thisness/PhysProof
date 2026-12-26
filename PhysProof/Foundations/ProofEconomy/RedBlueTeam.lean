@@ -4,7 +4,6 @@ import Mathlib.Data.Real.Basic
 import Mathlib.Order.MinMax
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FieldSimp
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Red Team / Blue Team (weakest link and additive review) — Tao's red-team/blue-team asymmetry (Mastodon, 2025-07-25) as set algebra. Companion paper: Math 2.0, Compiled. -/
@@ -260,30 +259,6 @@ example : triageYield 10 5 (2 + 3) = triageYield 10 5 2 := by
 end PhysProof.ProofEconomy
 
 namespace PhysProof.ProofEconomy
-assert_no_sorry mem_blueVuln_iff
-assert_no_sorry blue_secure_iff
-assert_no_sorry redFound_union
-assert_no_sorry blueVuln_mono
-assert_no_sorry redFound_mono
-assert_no_sorry blueVuln_insert
-assert_no_sorry dual_of_monotone
-assert_no_sorry red_blue_dual
-assert_no_sorry blue_strength_eq_biInter
-assert_no_sorry residual_antitone_red
-assert_no_sorry false_findings_absorbed
-assert_no_sorry blue_insert_residual_eq_iff
-assert_no_sorry blue_insert_residual_eq_iff'
-assert_no_sorry blue_insert_safe_of_covered
-assert_no_sorry blue_insert_residual_eq_iff_of_fresh
-assert_no_sorry coverage_not_necessary
-assert_no_sorry residual_insert
-assert_no_sorry replace_can_hurt
-assert_no_sorry triageYield_ample
-assert_no_sorry dilution_iff_triage_binding
-assert_no_sorry filteredYield_no_dilution
-assert_no_sorry triageYield_le_filteredYield
-assert_no_sorry triageYield_mono_true
-assert_no_sorry trivial_reports_two_readings
 assert_pure_kernel mem_blueVuln_iff
 assert_pure_kernel blue_secure_iff
 assert_pure_kernel redFound_union

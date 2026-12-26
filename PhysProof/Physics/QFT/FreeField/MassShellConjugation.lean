@@ -177,11 +177,6 @@ theorem compact_imaginary_control (m : ℝ) (hm : 0 < m) :
     simpa [two_smul] using hs.symm
   exact hI ((smul_eq_zero.mp hz).resolve_left (by norm_num))
 
-example (f : SchwartzSpace4) :
-    conjugate 1 one_pos (massShellRestriction 1 one_pos f) =
-      massShellRestriction 1 one_pos (PauliJordan.reflect f) :=
-  conjugate_restriction 1 one_pos f
-
 assert_pure_kernel conjugate
 assert_pure_kernel conjugate_coeFn
 assert_pure_kernel conjugate_inner

@@ -1,6 +1,7 @@
 import PhysProof.Physics.CondensedMatter.CrystalLattice
 import PhysProof.Analysis.UnboundedOperator.Spectrum
 import PhysProof.Analysis.UnboundedOperator.AnalyticVector
+import PhysProof.Analysis.UnboundedOperator.DiagonalMassGap
 import Mathlib.Analysis.InnerProductSpace.Basic
 import Mathlib.LinearAlgebra.Matrix.Hermitian
 import Mathlib.Analysis.CStarAlgebra.Matrix
@@ -56,43 +57,6 @@ noncomputable def TightBindingHamiltonian.toUnboundedOperator {N : ℕ}
     UnboundedOperator (EuclideanSpace ℂ (Fin N)) :=
   UnboundedOperator.ofContinuousLinearMap H.toCLM
 
-theorem TightBindingHamiltonian.isSelfAdjoint {N : ℕ}
-    (H : TightBindingHamiltonian N)
-    [Fact (0 < N)] :
-    H.toUnboundedOperator.IsSelfAdjoint := by
-  set T := H.toUnboundedOperator with hT_def
-  have hclm_eq : H.toCLM = Matrix.toEuclideanCLM (𝕜 := ℂ) H.toMatrix :=
-    ContinuousLinearMap.ext (fun _ => rfl)
-  have hclm_sa : IsSelfAdjoint H.toCLM := by
-    rw [hclm_eq, IsSelfAdjoint, ← map_star]
-    congr 1
-    exact H.matrix_isHermitian
-  have hsym : ∀ (x y : EuclideanSpace ℂ (Fin N)),
-      @inner ℂ _ _ (H.toCLM x) y = @inner ℂ _ _ x (H.toCLM y) := by
-    intro x y
-    rw [← ContinuousLinearMap.adjoint_inner_right]
-    congr 1
-    exact congr_fun (congr_arg _ hclm_sa) y
-  refine ⟨?_, ?_⟩
-  ·
-    ext h
-    constructor
-    ·
-      intro _
-      exact ⟨H.toCLM h, fun x => (hsym h (↑x)).symm⟩
-    ·
-      intro _
-      exact Submodule.mem_top
-  ·
-    intro x hmem
-    apply T.domain_dense.eq_of_inner_left ℂ
-    intro v hv
-    have spec := hmem.choose_spec ⟨v, hv⟩
-    rw [← spec]
-    show @inner ℂ _ _ (↑x) (T.toFun ⟨v, hv⟩) = @inner ℂ _ _ (T.toFun x) v
-    change @inner ℂ _ _ (↑x) (H.toCLM v) = @inner ℂ _ _ (H.toCLM ↑x) v
-    exact (hsym ↑x v).symm
-
 theorem TightBindingHamiltonian.toCLM_isSelfAdjoint {N : ℕ}
     (H : TightBindingHamiltonian N) :
     IsSelfAdjoint H.toCLM := by
@@ -101,6 +65,12 @@ theorem TightBindingHamiltonian.toCLM_isSelfAdjoint {N : ℕ}
   rw [hclm_eq, IsSelfAdjoint, ← map_star]
   congr 1
   exact H.matrix_isHermitian
+
+theorem TightBindingHamiltonian.isSelfAdjoint {N : ℕ}
+    (H : TightBindingHamiltonian N)
+    [Fact (0 < N)] :
+    H.toUnboundedOperator.IsSelfAdjoint :=
+  UnboundedOperator.ofContinuousLinearMap_isSelfAdjoint H.toCLM_isSelfAdjoint
 
 theorem TightBindingHamiltonian.exists_global_isometry {N : ℕ}
     (H : TightBindingHamiltonian N) [Fact (0 < N)] (s : ℝ) :
@@ -111,11 +81,6 @@ theorem TightBindingHamiltonian.exists_global_isometry {N : ℕ}
           = UnboundedOperator.candidateU_global H.toUnboundedOperator
               (Complex.I * (s : ℂ)) v :=
   UnboundedOperator.boundedSelfAdjoint_exists_global_isometry H.toCLM_isSelfAdjoint s
-
-private lemma ofCLM_shift_apply {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
-    [CompleteSpace E] (f : E →L[ℂ] E) (z : ℂ) (v : E) :
-    (UnboundedOperator.ofContinuousLinearMap f).shiftByScalar z
-      ⟨v, Submodule.mem_top⟩ = f v - z • v := rfl
 
 theorem TightBindingHamiltonian.spectrum_eq_eigenvalues {N : ℕ}
     (H : TightBindingHamiltonian N) [Fact (0 < N)] :

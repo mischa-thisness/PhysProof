@@ -1,7 +1,6 @@
 import PhysProof.Physics.QFT.Constructive.KernelTransferJentzsch
 import PhysProof.Physics.QFT.Constructive.WilsonPlaquetteGraph
 import Mathlib.Topology.Metrizable.Uniformity
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Wilson Transfer Gap for a Compact Gauge Group — Proves a unique positive ground state and a gap above it for the Wilson transfer operator of a compact second-countable group on a finite periodic spatial lattice. -/
@@ -217,9 +216,6 @@ theorem transferOperator_groundState_gap [T2Space G]
 
 end Operator
 
-assert_no_sorry secondCountableTopology_of_noSmallSubgroups
-assert_no_sorry transferOperator_ne_zero
-assert_no_sorry transferOperator_groundState_gap
 assert_pure_kernel secondCountableTopology_of_noSmallSubgroups
 assert_pure_kernel transferOperator_ne_zero
 assert_pure_kernel transferOperator_groundState_gap
