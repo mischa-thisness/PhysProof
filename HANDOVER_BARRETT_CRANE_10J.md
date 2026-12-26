@@ -10,7 +10,7 @@
   1. `PhysProof/Foundations/Pregeometry/BarrettCraneRecoupling.lean`
   2. `PhysProof/Foundations/Pregeometry/BarrettCrane10j.lean`
 - **Placeholder axiom to retire at merge**:
-  - `PhysProof.Pregeometry.BarrettCraneAmplitudeHolds` / `PhysProof.Pregeometry.BarrettCraneAmplitudeHolds.placeholder` / `PhysProof.Pregeometry.barrettCraneAmplitude` in `PhysProof/Foundations/Pregeometry/SpinfoamModel.lean` (lines 67–71), `PhysProof/Axioms/AxiomLists.lean` (line 60), and `formalization.yaml` (line 157).
+  - `PhysProof.Pregeometry.BarrettCraneAmplitudeHolds` / `PhysProof.Pregeometry.BarrettCraneAmplitudeHolds.placeholder` / `PhysProof.Pregeometry.barrettCraneAmplitude` in `PhysProof/Foundations/Pregeometry/SpinfoamModel.lean` (lines 67–71 and line 101 `assert_no_sorry barrettCraneAmplitude`), `PhysProof/Axioms/AxiomLists.lean` (line 60), and `formalization.yaml` (line 157).
 
 ## 2. Exact Public Lean Statements (`PhysProof.Pregeometry`)
 
@@ -23,27 +23,27 @@ theorem cgEntry_swap (n m k : SpinLabel) (i : Fin (n + 1)) (j : Fin (m + 1)) (l 
     cgEntry n m k i j l = (-1 : ℂ) ^ (triHalf n m k) * cgEntry m n k j i l
 
 theorem wigner6j_racah_backcoupling (a b c d p q : SpinLabel) :
-    (∑ x ∈ clebschGordanRange a c,
+    (∑ x ∈ clebschGordanRange a b,
       (-1 : ℝ) ^ ((p + q + x) / 2) * ((x : ℝ) + 1) *
-        wigner6j a b p c d x * wigner6j a c x d b q) =
-      (-1 : ℝ) ^ ((a + b + c + d) / 2) * wigner6j a b p d c q
+        wigner6j a b x c d p * wigner6j a b x d c q) =
+      wigner6j a d p b c q
 
 def wigner9j (a b c d e f g h i : SpinLabel) : ℝ :=
-  ∑ x ∈ clebschGordanRange a i,
-    (-1 : ℝ) ^ x * ((x : ℝ) + 1) *
-      wigner6j a d g h i x * wigner6j b e h d x f * wigner6j c f i x a b
+  ∑ m ∈ clebschGordanRange a i,
+    (-1 : ℝ) ^ m * ((m : ℝ) + 1) *
+      wigner6j a d g h i m * wigner6j b e h d m f * wigner6j c f i m a b
 
 theorem wigner9j_eq_sum_range_bf (a b c d e f g h i : SpinLabel) :
     wigner9j a b c d e f g h i =
-      ∑ x ∈ clebschGordanRange b f,
-        (-1 : ℝ) ^ x * ((x : ℝ) + 1) *
-          wigner6j a d g h i x * wigner6j b e h d x f * wigner6j c f i x a b
+      ∑ m ∈ clebschGordanRange b f,
+        (-1 : ℝ) ^ m * ((m : ℝ) + 1) *
+          wigner6j a d g h i m * wigner6j b e h d m f * wigner6j c f i m a b
 
 theorem wigner9j_eq_sum_range_dh (a b c d e f g h i : SpinLabel) :
     wigner9j a b c d e f g h i =
-      ∑ x ∈ clebschGordanRange d h,
-        (-1 : ℝ) ^ x * ((x : ℝ) + 1) *
-          wigner6j a d g h i x * wigner6j b e h d x f * wigner6j c f i x a b
+      ∑ m ∈ clebschGordanRange d h,
+        (-1 : ℝ) ^ m * ((m : ℝ) + 1) *
+          wigner6j a d g h i m * wigner6j b e h d m f * wigner6j c f i m a b
 
 theorem wigner9j_transpose (a b c d e f g h i : SpinLabel) :
     wigner9j a d g b e h c f i = wigner9j a b c d e f g h i
@@ -71,8 +71,8 @@ theorem wigner9j_sq_zero_top_left (b d e f h i : SpinLabel) :
 ```lean
 structure Simplex4Spins where
   spin : Fin 5 → Fin 5 → SpinLabel
-  symm : ∀ u v, spin u v = spin v u
-  diag : ∀ u, spin u u = 0
+  symm : ∀ a b, spin a b = spin b a
+  diag : ∀ a, spin a a = 0
 
 def Simplex4Spins.permute (J : Simplex4Spins) (σ : Equiv.Perm (Fin 5)) : Simplex4Spins
 theorem Simplex4Spins.permute_one (J : Simplex4Spins) : J.permute 1 = J
@@ -102,7 +102,7 @@ theorem su2_15j_eq_zero_of_not_tri_fwd (J : Simplex4Spins) (l : Fin 5 → SpinLa
     su2_15j J l = 0
 
 theorem su2_15j_eq_zero_of_not_tri_bwd (J : Simplex4Spins) (l : Fin 5 → SpinLabel) (k₀ : Fin 5)
-    (h : ¬ triangleAdmissible (J.spin (k₀ - 2) k₀) (J.spin (k₀ - 1) k₀) (l k₀)) :
+    (h : ¬ triangleAdmissible (J.spin k₀ (k₀ + 3)) (J.spin k₀ (k₀ + 4)) (l k₀)) :
     su2_15j J l = 0
 
 def cycle5 : Equiv.Perm (Fin 5) := Equiv.addRight (1 : Fin 5)
@@ -164,7 +164,7 @@ theorem barrettCrane10j_eq_6j6j9j (J : Simplex4Spins) :
 theorem barrettCrane10jUnsigned_cycle5 (J : Simplex4Spins) :
     barrettCrane10jUnsigned (J.permute cycle5) = barrettCrane10jUnsigned J
 theorem barrettCrane10jUnsigned_swap01 (J : Simplex4Spins) :
-    barrettCrane10jUnsigned (J.permute (Equiv.swap 0 1)) = barrettCrane10jUnsigned J
+    barrettCrane10jUnsigned (J.permute (Equiv.swap (0 : Fin 5) 1)) = barrettCrane10jUnsigned J
 theorem barrettCrane10jUnsigned_perm (J : Simplex4Spins) (σ : Equiv.Perm (Fin 5)) :
     barrettCrane10jUnsigned (J.permute σ) = barrettCrane10jUnsigned J
 theorem barrettCrane10j_perm (J : Simplex4Spins) (σ : Equiv.Perm (Fin 5)) :
@@ -179,7 +179,7 @@ theorem barrettCrane10j_eq_zero_of_not_tetrahedronAdmissible (J : Simplex4Spins)
     (h : ¬ tetrahedronAdmissible J v) : barrettCrane10j J = 0
 
 theorem barrettCrane10j_eq_zero_of_odd_tetrahedron_sum (J : Simplex4Spins) (v : Fin 5)
-    (h : (J.spin v (v + 1) + J.spin v (v + 2) + J.spin v (v + 3) + J.spin v (v + 4)) % 2 = 1) :
+    (hodd : (J.spin v (v + 1) + J.spin v (v + 2) + J.spin v (v + 3) + J.spin v (v + 4)) % 2 = 1) :
     barrettCrane10j J = 0
 
 def degenerateSimplex (a b c d e f : SpinLabel) : Simplex4Spins
@@ -289,19 +289,21 @@ theorem abs_barrettCrane10j_le (J : Simplex4Spins) :
 'PhysProof.Pregeometry.abs_barrettCrane10j_le' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
-### All 11 Root Linters, Ratchet Delta, & Headline Premise Probe
+### All 11 Root Linters, Ratchet Delta, Exhaustive Axiom/Nolint Audit, & Headline Premise Probe
 ```text
 -- Found 0 errors in 27 declarations (plus 27 automatically generated ones) in PhysProof.Foundations.Pregeometry.BarrettCraneRecoupling with 11 linters
 -- All linting checks passed!
 -- Found 0 errors in 76 declarations (plus 47 automatically generated ones) in PhysProof.Foundations.Pregeometry.BarrettCrane10j with 11 linters
 -- All linting checks passed!
 ratchet_delta: gSimp=0 sSimp=0 gInst=0 sInst=0
-1 headlines probed: 0 refutable, 0 bumped-universe, 1/1 project premise heads witnessed
+exhaustive_collectAxioms: 177 constants across both modules, 0 non-standard axioms
+assert_shard_nolint_and_underscore_hyps_confined: 0 errors (0 nolints, 0 underscore/anon Prop hyps)
+full TagRegistry + handover snippets: 244 headlines probed: 0 refutable, 0 bumped-universe, 154/154 project premise heads witnessed
 ```
 
 - **Zero impact on `pins/partial_domain_junk.txt`** (0 new `partialDomainJunk` findings; `wigner9j_zero_top_left` uses `Real.sqrt (1 / (((b : ℝ) + 1) * ((d : ℝ) + 1)))` and `injection_swap` uses `degree_comm`).
 - **Zero impact on `#ratchet_simp_and_mathlib_instances`** (`gSimp=0`, `sSimp=0`, `gInst=0`, `sInst=0`; `Simplex4Spins` carries `set_option genSizeOfSpec false in` and `set_option genInjectivity false in`).
-- **Single-universe headline check**: `barrettCrane10j_perm` passes `#probe_headline_premises` with `0 refutable, 0 bumped-universe, 1/1 project premise heads witnessed` when paired with `register_nontrivial_witness` for `PhysProof.Pregeometry.Simplex4Spins`.
+- **Full `TagRegistry` headline check**: `barrettCrane10j_perm` passes `assert_premises_not_refutable`, `assert_headline_premises_witnessed`, and `#probe_headline_premises` against full `PhysProof.Validation.TagRegistry` (`244 headlines probed: 0 refutable, 0 bumped-universe, 154/154 project premise heads witnessed`) when paired with `register_nontrivial_witness` for `PhysProof.Pregeometry.Simplex4Spins`.
 
 ### Hygiene Gate (`check_lean_hygiene.py`)
 0 per-file violations across `BarrettCraneRecoupling.lean` and `BarrettCrane10j.lean` (only the expected `[barrel_completeness]` notices because `PhysProof/All.lean` is untouched on this branch).
@@ -314,7 +316,7 @@ An independent fresh blind reviewer (`Gemini Neon (XHigh)`) audited both Lean fi
 - **Independent exact-arithmetic cross-checks performed by reviewer**:
   - Three independent exact-arithmetic oracles (Barrett 1998 $(S^3)^4$ Haar polynomial moment integration, Christensen–Egan 2002 eqs. (7)–(9) Kauffman–Lins `Tet`/`theta`/`Delta`, and direct bipartite 10-Wigner-3j $M_{10}$ contraction) matched `barrettCrane10j` and `barrettCrane10j_eq_6j6j9j` identically across all 14 structured configurations (including `allZeroSimplex = 1`, `fiveCycleSimplex n = (-1)^n / (n+1)^3`, `degenerateSimplex 1 1 2 1 1 2 = 1/36`, `degenerateSimplex 2 2 2 2 2 2 = 1/36`, `allHalfSimplex = 7/18`, and 6 asymmetric even- and odd-total-spin 4-simplices) plus 14 additional random admissible 4-simplices.
   - Confirmed full 120-element $S_5$ invariance on both asymmetric odd-sum (`-5/72`) and even-sum (`7/144`) 4-simplices, and confirmed that inserting a spurious `(-1)^(m/2)` factor breaks $S_5$ invariance.
-  - Verified `wigner6j_racah_backcoupling` against DLMF 34.5.15 (984/984 exact passes) and `wigner9j` plus all 9j symmetries/zero-top-left against DLMF 34.6.1 / 34.7.1 (207/207 exact passes).
+  - Verified `wigner6j_racah_backcoupling` against DLMF 34.5.15 (984/984 exact passes) and `wigner9j` plus all 9j symmetries/zero-top-left against DLMF 34.6.2 / 34.7(ii) / 34.7.1 (207/207 exact passes).
   - Independently confirmed `#print axioms` on all 55 public declarations and 0 errors across all 11 root linters.
 - **Resolution of all 3 `MINOR` findings before handover**:
   1. `MINOR-1` (`su2_15j` overall sign convention): Documented explicitly in Section 2 above that `su2_15j` uses the unsigned $m$-sum convention (differing from a bipartite 10-Wigner-3j contraction by at most the overall $m$-independent parity factor `(-1)^m`, with zero effect on `barrettCrane10j` or $D_5$ symmetries).
@@ -343,7 +345,7 @@ import PhysProof.Foundations.Pregeometry.BarrettCraneRecoupling
 ```
 
 ### 6.2 Placeholder Retirement (`SpinfoamModel.lean`, `AxiomLists.lean`, `formalization.yaml`, `RootGates.lean`)
-1. **`PhysProof/Foundations/Pregeometry/SpinfoamModel.lean` (lines 67–71)**: Remove `opaque BarrettCraneAmplitudeHolds : Prop`, `axiom BarrettCraneAmplitudeHolds.placeholder : BarrettCraneAmplitudeHolds`, and `theorem barrettCraneAmplitude : BarrettCraneAmplitudeHolds := BarrettCraneAmplitudeHolds.placeholder` (or replace with a thin import/re-export pointing to `PhysProof.Pregeometry.barrettCrane10j` and `PhysProof.Pregeometry.barrettCrane10j_perm`).
+1. **`PhysProof/Foundations/Pregeometry/SpinfoamModel.lean` (lines 67–71 and line 101)**: Remove `opaque BarrettCraneAmplitudeHolds : Prop`, `axiom BarrettCraneAmplitudeHolds.placeholder : BarrettCraneAmplitudeHolds`, `theorem barrettCraneAmplitude : BarrettCraneAmplitudeHolds := BarrettCraneAmplitudeHolds.placeholder`, and `assert_no_sorry barrettCraneAmplitude` at line 101 (or replace with a thin import/re-export pointing to `PhysProof.Pregeometry.barrettCrane10j` and `PhysProof.Pregeometry.barrettCrane10j_perm`).
 2. **`PhysProof/Axioms/AxiomLists.lean` (line 60)**: Remove `"BarrettCraneAmplitudeHolds.placeholder",` from `frontierResearchItems`.
 3. **`formalization.yaml` (line 157)**: Remove `- PhysProof.Pregeometry.BarrettCraneAmplitudeHolds.placeholder` from the allowed-axioms list.
 4. **`PhysProof/Validation/RootGates.lean`**: Add:
@@ -352,13 +354,14 @@ assert_axiom_retired "PhysProof.Pregeometry.BarrettCraneAmplitudeHolds.placehold
 ```
 
 ### 6.3 `PhysProof/Validation/HeadlineScopeLedger.lean`
-*(Import `PhysProof.Foundations.Pregeometry.BarrettCrane10j` and append; `source` is 181 chars ≤ 200.)*
+*(Import `PhysProof.Foundations.Pregeometry.BarrettCrane10j` and append; `source` is 175 chars ≤ 200 and matches the exact Lean type of `barrettCrane10j_perm`, `not_verified` is 156 chars ≤ 160.)*
 ```lean
 headline_scope PhysProof.Pregeometry.barrettCrane10j_perm
   (pillar := "gravity-holography")
-  (source := "Barrett & Crane (1998), Christensen & Egan (2002), Baez & Christensen (2002): concrete 10j amplitude obeys full S5 invariance, 6j-6j-9j reduction, sign law, and exact evaluations.")
+  (source := "Barrett & Crane (1998), Christensen & Egan (2002): the concrete Riemannian Barrett-Crane 10j vertex amplitude on a 4-simplex is invariant under all 120 S5 vertex permutations.")
   (grade := whole)
   (axioms := [])
+  (not_verified := "Lorentzian SL(2,C) amplitudes, Barrett's (1998) SU(2)^5 Haar integral identity in Lean, multi-simplex partition functions, and large-spin Regge asymptotics.")
 ```
 
 ### 6.4 `PhysProof/Validation/TagRegistry.lean`
@@ -376,11 +379,12 @@ add_to_lit_ref BIB "BarrettCrane1998" "10j vertex amplitude" PhysProof.Pregeomet
 add_to_lit_ref BIB "Barrett1998" "Classical 10j integral" PhysProof.Pregeometry.barrettCrane10j_perm
 add_to_lit_ref BIB "ChristensenEgan2002" "15j and 10j formula" PhysProof.Pregeometry.barrettCrane10j_perm
 add_to_lit_ref BIB "BaezChristensen2002" "10j sign and positivity" PhysProof.Pregeometry.barrettCrane10j_perm
+assert_premises_not_refutable PhysProof.Pregeometry.barrettCrane10j_perm
 ```
 
 ### 6.5 `docs/ATLAS.md`
 ```markdown
-| `PP-XXXX` | `gravity-holography` | `PhysProof.Pregeometry.barrettCrane10j_perm` | **`whole`** | **`0`** | **Barrett & Crane (1998), Christensen & Egan (2002), Baez & Christensen (2002): concrete 10j amplitude obeys full S5 invariance, 6j-6j-9j reduction, sign law, and exact evaluations.** |
+| `PP-XXXX` | `gravity-holography` | `PhysProof.Pregeometry.barrettCrane10j_perm` | **`whole`** | **`0`** | **Barrett & Crane (1998), Christensen & Egan (2002): the concrete Riemannian Barrett-Crane 10j vertex amplitude on a 4-simplex is invariant under all 120 S5 vertex permutations.** |
 ```
 
 ### 6.6 `references.bib`
@@ -447,15 +451,15 @@ add_to_lit_ref BIB "BaezChristensen2002" "10j sign and positivity" PhysProof.Pre
 - **`proof_engine`**: Schur's lemma on irreducible `SU(2)` tensor blocks, finite recoupling reindexing, and `wigner6j_biedenharn_elliott_dlmf`.
 - **`limits`**: Purely algebraic `SU(2)` recoupling layer; covers transpose and column-2/3 swap symmetries of `wigner9j` rather than all 72 symmetries or orthogonality of Wigner 9j symbols.
 
-### 7.2 `PhysProof.Foundations.Pregeometry.BarrettCrane10j` (66 words)
-- **`plain_thesis`**: Defines the SU(2) 15j symbol and Riemannian Barrett-Crane 10j amplitude on a 4-simplex, and proves 6j-6j-9j reduction, full `S_5` invariance, the Baez-Christensen sign law, admissibility vanishing, spin-0 collapse, bounds, and exact spin-1/2 and spin-1 values.
+### 7.2 `PhysProof.Foundations.Pregeometry.BarrettCrane10j` (70 words)
+- **`plain_thesis`**: Defines the SU(2) 15j symbol and Riemannian Barrett-Crane 10j amplitude on a 4-simplex, and proves 6j-6j-9j reduction, full S5 invariance, the Baez-Christensen sign law, admissibility vanishing, spin-0 collapse, bounds, and exact spin-1/2 and spin-1 values.
 - **`formal_envelope`**: Unconditional on `Simplex4Spins` for `barrettCrane10j_perm`, `barrettCrane10j_eq_6j6j9j`, `barrettCrane10j_eq_sign_mul_unsigned`, `barrettCrane10j_zero_vertex4`, and `abs_barrettCrane10j_le`; sign and vanishing theorems apply if their parity or admissibility hypotheses hold.
-- **`proof_engine`**: Pentagon-orthogonality reduction via `wigner6j_biedenharn_elliott_dlmf`, `wigner6j_orthogonality_right`, and `wigner9j_sq_swap_col23`, plus `Equiv.Perm.swap_induction_on`.
+- **`proof_engine`**: Pentagon-orthogonality reduction via `wigner6j_biedenharn_elliott_dlmf`, `wigner6j_orthogonality_right`, and `wigner9j_sq_swap_col23`, plus transposition induction on finite permutations.
 - **`limits`**: Covers single-simplex Riemannian `Spin(4)` amplitudes only; omits Lorentzian `SL(2,C)` amplitudes, Barrett's Haar integral identity in Lean, multi-simplex partition functions, large-spin Regge asymptotics, and quantum-deformed groups.
 
 ## 8. Chronicle Milestone Draft (`chronicle/milestones.json`)
 
-Validated against `chronicle_build.validate_chronicle_source` (`OK`). At merge time, update `date_utc`, `commits.physproof`, `commits.physproof_live`, `worker_rev`, `metrics`, `deltas`, and replace placeholder `"PP-0000"` in `pp_tags` with the `PP-XXXX` tag claimed via `physproof-coord claim-pp`.
+Validated against `chronicle_build.validate_chronicle_source` (`OK`). Draft `metrics` below assume `gemini/su2-6j-symbols` (`+1` whole headline, `+4` dossiers) lands immediately prior; at merge time, update `date_utc`, `commits.physproof`, `commits.physproof_live`, `worker_rev`, `metrics`, `deltas`, and replace placeholder `"PP-0000"` in `pp_tags` with the `PP-XXXX` tag claimed via `physproof-coord claim-pp`.
 
 ```json
 {
