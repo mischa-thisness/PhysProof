@@ -65,7 +65,7 @@ Every row below is mechanically enforced at compile time across [`PhysProof/Vali
 | `PP-0005` | `yang-mills` | `PhysProof.OS_reconstruction_unconditional` | `toy_model` | `0` | Free scalar witness (`_os` unused, no Schwinger link) |
 | `PP-0006` | `yang-mills` | `PhysProof.stones_theorem_unconditional` | **`whole`** | **`0`** | **Full Stone (1932) unitary-group $U(t) = e^{itA}$ bijection** |
 | `PP-0007` | `yang-mills` | `PhysProof.Constructive.temporalTransferMatrix_positive_unconditional` | `clauses` | **`0`** | Unique positive-semidefinite self-adjoint bounded $L^2$ square root $A^* A = T$ for arbitrary finite-lattice $SU(N)$ temporal transfer matrices (retires `transferMatrix_spectral_square_root_exists`) |
-| `PP-0008` | `yang-mills` | `PhysProof.cpt_theorem_unconditional` | `special_case` | `0` | PCT theorem for Hermitian Bose fields with a cyclic vacuum, proved; the boost matrices are assumed to extend to entire functions, which continuity gives; no Fermi fields |
+| `PP-0008` | `yang-mills` | `PhysProof.cpt_theorem_unconditional` | `special_case` | `0` | PCT theorem for finitely many Bose fields, closed under adjoints, with a cyclic vacuum, proved from full locality; the boost matrices are assumed to extend to entire functions, which holds for a continuous representation; no Fermi fields |
 | `PP-0009` | `gup` | `PhysProof.anomaly_cancels_su5` | **`whole`** | **`0`** | **Georgi–Glashow $SU(5)$ cubic anomaly $A(\bar{5})+A(10)=0$** |
 | `PP-0010` | `gup` | `PhysProof.gravitational_anomaly_cancels` | **`whole`** | **`0`** | **SM chiral mixed gauge-gravitational $\mathrm{Tr}(Y)=0$** |
 | `PP-0011` | `gup` | `PhysProof.grand_unified_proof_su5_unconditional` | `toy_model` | `2` | $SU(5)$ algebra; mass gap assumed by the YM and OS axioms |

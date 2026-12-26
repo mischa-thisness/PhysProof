@@ -4,7 +4,7 @@ import Mathlib.Analysis.Normed.Algebra.Exponential
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
-/-! Complex Boosts of a Spin Representation — Continuous boost matrices extend to entire functions, which give a full turn at 2πi and a half-turn product that commutes with every spin matrix. -/
+/-! Complex Boosts of a Spin Representation — Boost matrices that form a continuous one-parameter group extend to entire functions, which give a full turn at 2πi and a half-turn product that commutes with every spin matrix. -/
 
 noncomputable section
 open Filter

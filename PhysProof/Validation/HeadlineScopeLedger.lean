@@ -279,8 +279,8 @@ headline_scope PhysProof.cpt_theorem_unconditional
     4-3: the CPT theorem for Wightman fields.")
   (grade := special_case "Bose fields only; boost matrices assumed entire")
   (axioms := [])
-  (not_verified := "Fermi fields, so no half-integer spin. The converse, that a PCT operator \
-    implies weak local commutativity. Dimensions other than four.")
+  (not_verified := "Fermi fields, so no half-integer spin. PCT from weak local commutativity alone, and the \
+    converse. The field law beyond states made by finitely many fields.")
 
 headline_scope PhysProof.anomaly_cancels_su5
   (pillar := "qft-gauge-geometry")

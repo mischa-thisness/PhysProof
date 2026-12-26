@@ -2,7 +2,7 @@ import PhysProof.Physics.QFT.Axioms.HermitianCyclicFields
 import PhysProof.Physics.QFT.Axioms.SchwingerHierarchy
 import PhysProof.Physics.QFT.PCT.ReflectionOperator
 
-/-! PCT Theorem for Wightman Fields — Hermitian Bose fields with a cyclic vacuum and entire boost matrices have integer spin, correlations holomorphic in the forward tube, and an antiunitary operator that reflects every field. -/
+/-! PCT Theorem for Wightman Fields — Finitely many Bose fields, closed under adjoints, with a cyclic vacuum and entire boost matrices, have integer spin, correlations holomorphic in the forward tube, and an antiunitary reflection. -/
 
 noncomputable section
 open scoped SchwartzMap ComplexConjugate InnerProductSpace ContDiff
@@ -684,13 +684,14 @@ theorem approach_eq {k : ℕ} (ε : ℝ) (x : Fin (k + 1) → EuclideanSpace ℝ
 
 theorem exists_continuation (hF : HermitianCyclicFields qft) (n : ℕ) (α : Fin n → FI) :
     ∃ F : (Fin n → Fin 4 → ℂ) → ℂ, DifferentiableOn ℂ F (orderedTube n) ∧
+      (∀ (z : Fin n → Fin 4 → ℂ) (c : Fin 4 → ℂ), F (fun i μ => z i μ + c μ) = F z) ∧
       ∀ f : Fin n → SchwartzSpace4,
         Tendsto (fun ε : ℝ => ∫ x : Fin n → EuclideanSpace ℝ (Fin 4),
           F (tubeApproach ε x) * ∏ i, ((f i (x i) : ℝ) : ℂ)) (𝓝[>] 0)
             (𝓝 (smearedWightmanFunction qft (List.ofFn fun i => (α i, f i)))) := by
   cases n with
   | zero =>
-    refine ⟨fun _ => 1, differentiableOn_const _, fun f => ?_⟩
+    refine ⟨fun _ => 1, differentiableOn_const _, fun _ _ => rfl, fun f => ?_⟩
     have h : (fun ε : ℝ => ∫ x : Fin 0 → EuclideanSpace ℝ (Fin 4),
         (1 : ℂ) * ∏ i, ((f i (x i) : ℝ) : ℂ)) = fun _ => 1 := funext fun ε => by
       simp only [Finset.univ_eq_empty, Finset.prod_empty, mul_one]
@@ -702,7 +703,7 @@ theorem exists_continuation (hF : HermitianCyclicFields qft) (n : ℕ) (α : Fin
     obtain ⟨n, π, σ, h1, h2⟩ := exists_split (fieldV hF)
     let P : Split hF n := ⟨π, σ, h1, h2⟩
     let v : Fin (k + 1) → Vec (Fin n) := fun i => P.π (Pi.single (α i) 1)
-    refine ⟨P.sys.G k v, P.sys.G_holo v, fun f => ?_⟩
+    refine ⟨P.sys.G k v, P.sys.G_holo v, P.sys.G_add v, fun f => ?_⟩
     have h := P.sys.G_boundary v (SchwartzMap.productTensor fun i => toPt (f i))
     rw [inner_word P α f] at h
     refine h.congr fun ε => ?_

@@ -6,7 +6,7 @@ import PhysProof.Analysis.UnboundedOperator.AntiunitaryBorelConjugation
 import PhysProof.Analysis.UnboundedOperator.TranslationReversingConjugation
 import Mathlib.Util.AssertNoSorry
 
-/-! PCT Theorem — Hermitian Bose fields with a cyclic vacuum have an antiunitary reflection. Beyond Streater and Wightman, entire boost matrices are assumed; Fermi fields and the converse are not covered. -/
+/-! PCT Theorem — Finitely many Bose fields, closed under adjoints and with a cyclic vacuum, have an antiunitary reflection. Assumed beyond the textbook: full locality and entire boost matrices. Not covered: Fermi fields. -/
 
 namespace PhysProof
 
@@ -52,6 +52,7 @@ def WightmanForwardTubeProperty
     (qft : WightmanTheory FieldIndex H) : Prop :=
   ∀ (n : ℕ) (α : Fin n → FieldIndex), ∃ F : (Fin n → Fin 4 → ℂ) → ℂ,
     DifferentiableOn ℂ F (OSSchwartz.orderedTube n) ∧
+      (∀ (z : Fin n → Fin 4 → ℂ) (c : Fin 4 → ℂ), F (fun i μ => z i μ + c μ) = F z) ∧
       ∀ f : Fin n → SchwartzSpace4,
         Filter.Tendsto (fun ε : ℝ => ∫ x : Fin n → EuclideanSpace ℝ (Fin 4),
           F (OSSchwartz.tubeApproach ε x) * ∏ i, ((f i (x i) : ℝ) : ℂ)) (nhdsWithin 0 (Set.Ioi 0))
