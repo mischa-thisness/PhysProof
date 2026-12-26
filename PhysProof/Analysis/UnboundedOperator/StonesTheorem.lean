@@ -739,11 +739,6 @@ theorem spectralUnitaryGroup_strong_continuity
   apply hδ
   rwa [dist_zero_right, Real.norm_eq_abs]
 
-private theorem spectralUnitaryGroup_inner_continuous
-    (E : SpectralMeasure A hsa) (x y : H) :
-    Continuous (fun t => @inner ℂ H _ y ((spectralUnitaryGroup E t).toClm x)) := by
-  exact continuous_const.inner (spectralUnitaryGroup_strong_continuity E x)
-
 theorem StronglyContUnitaryGroup.generator_isSymmetric
     (G : StronglyContUnitaryGroup H) :
     (StronglyContUnitaryGroup.generator G).IsSymmetric := by
@@ -2052,16 +2047,6 @@ theorem norm_stoneGroupB_apply_sub_unbOpB_sq (E : BorelPVM H) (f : ℝ → ℂ)
       = ∫ u, ‖expFun t u - f u‖ ^ 2 ∂(scalarPVMMeasureB E x) :=
   norm_offDiagOpB_sub_unbOpB_sq E f (expFun t) hf (expFun_measurable t) (expFun_bdd_one t) hx
 
-example (E : BorelPVM H) : (stoneGroupB E).U 0 = UnitaryOp.one := (stoneGroupB E).map_zero
-
-example (E : BorelPVM H) (s t : ℝ) :
-    ((stoneGroupB E).U (s + t)).toClm
-      = ((stoneGroupB E).U s).toClm.comp ((stoneGroupB E).U t).toClm :=
-  (stoneGroupB E).map_add s t
-
-example (E : BorelPVM H) (t : ℝ) (x : H) : ‖((stoneGroupB E).U t).toClm x‖ = ‖x‖ :=
-  ((stoneGroupB E).U t).norm_apply x
-
 example (E : BorelPVM H) (s t : ℝ) (x : H) :
     ‖((stoneGroupB E).U t).toClm x - ((stoneGroupB E).U s).toClm x‖ ^ 2
       = ∫ u, ‖expFun t u - expFun s u‖ ^ 2 ∂(scalarPVMMeasureB E x) := by
@@ -2259,15 +2244,6 @@ theorem generator_stoneGroupB_isSelfAdjoint (E : BorelPVM H) :
     (stoneGroupB E).generator.IsSelfAdjoint := by
   rw [generator_stoneGroupB]
   exact unbOperatorB_isSelfAdjoint E idℂ idℂ_measurable idℂ_real
-
-example (E : BorelPVM H) : (stoneGroupB E).generator.domain = unbDomainB E idℂ := by
-  rw [generator_stoneGroupB]; rfl
-
-example (E : BorelPVM H) (s : ℝ) (x : (stoneGroupB E).generator.domain) :
-    (stoneGroupB E).generator.toFun
-        ⟨((stoneGroupB E).U s).toClm ↑x, (stoneGroupB E).generator_domain_invariant s ↑x x.property⟩
-      = ((stoneGroupB E).U s).toClm ((stoneGroupB E).generator.toFun x) :=
-  (stoneGroupB E).generator_commutes_value s x
 
 end BorelPVM
 
@@ -2472,15 +2448,6 @@ theorem stones_theorem_bijection_nontrivial_axiom
 
 section StoneChecksB
 
-example (hH : ¬ Subsingleton H) : StonesBijectionNontrivialProperty H hH :=
-  stones_theorem_bijection_nontrivial_axiom hH
-
-example [Nontrivial H] (G : StronglyContUnitaryGroup H) :
-    stonesEquivB (stonesEquivB.symm G) = G := stonesEquivB.apply_symm_apply G
-
-example [Nontrivial H] (A : { A : UnboundedOperator H // A.IsSelfAdjoint }) :
-    stonesEquivB.symm (stonesEquivB A) = A := stonesEquivB.symm_apply_apply A
-
 example : StronglyContUnitaryGroup.phaseGroup.generator ≠
     StronglyContUnitaryGroup.trivialGroup.generator := fun h =>
   StronglyContUnitaryGroup.phaseGroup_ne_trivialGroup
@@ -2610,9 +2577,6 @@ theorem StronglyContUnitaryGroup.exists_full_domain_nonzero_generator :
     ∃ (G : StronglyContUnitaryGroup ℂ) (hx : (1 : ℂ) ∈ G.generator.domain),
       G.generator.domain = ⊤ ∧ G.generator.toFun ⟨1, hx⟩ = 1 := by
   refine ⟨scalarPhaseGroup 1, scalarPhaseGroup_mem_domain 1 1, scalarPhaseGroup_domain 1, ?_⟩
-  simpa using scalarPhaseGroup_generator_apply 1 1
-
-example : (scalarPhaseGroup 1).generator.toFun ⟨(1 : ℂ), scalarPhaseGroup_mem_domain 1 1⟩ = 1 := by
   simpa using scalarPhaseGroup_generator_apply 1 1
 
 example (G : StronglyContUnitaryGroup ℂ) (a : ℝ)
@@ -2908,10 +2872,6 @@ example (E : BorelPVM H) (t : ℝ) (x : H) :
 
 end BorelPVM
 
-example (G : StronglyContUnitaryGroup H) (x : G.generator.domain) (t : ℝ) :
-    HasDerivAt (fun s : ℝ => (G.U s).toClm (x : H))
-      (Complex.I • (G.U t).toClm (G.generator.toFun x)) t := G.hasDerivAt_orbit x t
-
 example : scalarPhaseGroup 0 = StronglyContUnitaryGroup.trivialGroup := by
   apply StronglyContUnitaryGroup.ext_of_U
   funext t
@@ -2935,77 +2895,6 @@ example [Nontrivial H]
     (hΦ : ∀ A, (Φ A).generator = A.val) : Φ = stonesEquivB :=
   Equiv.ext fun A => StronglyContUnitaryGroup.eq_of_generator_eq _ _
     ((hΦ A).trans (stonesEquivB_generator A).symm)
-
-namespace StronglyContUnitaryGroup
-
-example (G K : StronglyContUnitaryGroup H)
-    (hgen : G.generator = K.generator) : G = K := by
-  have hvalue {A B : UnboundedOperator H} (h : A = B) (z : H)
-      (hzA : z ∈ A.domain) (hzB : z ∈ B.domain) :
-      A.toFun ⟨z, hzA⟩ = B.toFun ⟨z, hzB⟩ := by
-    subst B
-    rfl
-  have hdom : G.generator.domain = K.generator.domain := congrArg UnboundedOperator.domain hgen
-  have hOnDomain (x : G.generator.domain) (t : ℝ) :
-      (G.U t).toClm (x : H) = (K.U t).toClm (x : H) := by
-    have hxK : (x : H) ∈ K.generator.domain := hdom ▸ x.property
-    have hderiv : ∀ s : ℝ, HasDerivAt
-        (fun r : ℝ => @inner ℂ H _ ((G.U r).toClm (x : H)) ((K.U r).toClm (x : H)))
-        0 s := by
-      intro s
-      have hKmem := K.generator_domain_invariant s x hxK
-      have hGmem : (K.U s).toClm (x : H) ∈ G.generator.domain :=
-        le_of_eq hdom.symm hKmem
-      have hsym := G.generator_isSymmetric
-        ⟨(G.U s).toClm (x : H), G.generator_domain_invariant s x x.property⟩
-        ⟨(K.U s).toClm (x : H), hGmem⟩
-      have hU := G.hasDerivAt_apply_generator x s
-      have hV := K.hasDerivAt_apply_generator ⟨(x : H), hxK⟩ s
-      convert hU.inner ℂ hV using 1
-      rw [inner_smul_right, inner_smul_left, Complex.conj_I, ← hvalue hgen _ hGmem hKmem,
-        hsym]
-      ring
-    have hinner := is_const_of_deriv_eq_zero (fun s => (hderiv s).differentiableAt)
-      (fun s => (hderiv s).deriv) t 0
-    simp only [G.map_zero, K.map_zero, UnitaryOp.one, ContinuousLinearMap.id_apply] at hinner
-    have hnorm : ‖(G.U t).toClm (x : H) - (K.U t).toClm (x : H)‖ ^ 2 = 0 := by
-      rw [norm_sub_sq (𝕜 := ℂ), hinner, (G.U t).norm_apply, (K.U t).norm_apply,
-        inner_self_eq_norm_sq]
-      ring
-    exact sub_eq_zero.mp (norm_eq_zero.mp (sq_eq_zero_iff.mp hnorm))
-  have hU : G.U = K.U := by
-    funext t
-    apply UnitaryOp.ext'
-    ext x
-    exact G.generator.domain_dense.induction
-      (fun z hz => hOnDomain ⟨z, hz⟩ t)
-      (isClosed_eq (G.U t).toClm.continuous (K.U t).toClm.continuous) x
-  cases G
-  cases K
-  cases hU
-  rfl
-
-end StronglyContUnitaryGroup
-
-example
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
-    [CompleteSpace H] (_hH : ¬ Subsingleton H) :
-    StonesBijectionNontrivialProperty H _hH := by
-  classical
-  letI : Nontrivial H := not_subsingleton_iff_nontrivial.mp _hH
-  let F : StronglyContUnitaryGroup H → {A : UnboundedOperator H // A.IsSelfAdjoint} :=
-    fun G => ⟨G.generator, stones_theorem_reverse G⟩
-  have hF : Function.Bijective F := by
-    constructor
-    · intro G K h
-      exact StronglyContUnitaryGroup.generator_injective (congrArg Subtype.val h)
-    · intro A
-      obtain ⟨G, hG⟩ := stones_theorem_forward_nativeBorel A.val A.property
-      exact ⟨G, Subtype.ext hG⟩
-  let Ψ := Equiv.ofBijective F hF
-  refine ⟨Ψ.symm, fun G => (Ψ G).property, ?_⟩
-  intro A
-  exact congrArg Subtype.val (Ψ.apply_symm_apply A)
 
 assert_pure_kernel PhysProof.StronglyContUnitaryGroup.hasDerivAt_apply
 assert_pure_kernel PhysProof.StronglyContUnitaryGroup.hasDerivAt_apply_generator
@@ -3297,7 +3186,6 @@ end PhysProof
 namespace PhysProof
 assert_no_sorry StronglyContUnitaryGroup.generator
 assert_no_sorry StronglyContUnitaryGroup.generator_isSymmetric
-assert_no_sorry spectralUnitaryGroup_inner_continuous
 assert_no_sorry spectralUnitaryGroup_map_add
 assert_no_sorry spectralUnitaryGroup_map_zero
 assert_no_sorry spectralUnitaryGroup_strong_continuity

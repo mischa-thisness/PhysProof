@@ -1,6 +1,5 @@
 import Mathlib.NumberTheory.ZetaValues
 import Mathlib.Probability.Independence.InfinitePi
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Analysis.FunctionalIntegral.EllTwoGaussian
 import PhysProof.Analysis.Measure.RapidDecreaseWhiteNoise
 import PhysProof.Util.AssertPureKernel

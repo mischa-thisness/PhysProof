@@ -1,6 +1,5 @@
 import Mathlib.Computability.Halting
 import Mathlib.Tactic
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Foundations.AlgorithmicInfo.KolmogorovUncomputable
 import PhysProof.Foundations.Complexity.PhysicalSearchBudget

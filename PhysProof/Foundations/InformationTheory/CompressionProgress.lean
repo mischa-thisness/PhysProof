@@ -2,7 +2,6 @@ import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Tactic
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Compression Progress (accounting lemmas) — BOOKKEEPING. Summed over a life, compression-progress reward (same history, old compressor minus new compressor) equals the online. -/

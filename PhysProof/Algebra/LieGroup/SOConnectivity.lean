@@ -14,43 +14,6 @@ namespace PhysProof
 
 section SOConnected
 
-open Matrix in
-private lemma skew_dotProduct_self_zero {m : ℕ} (X : Matrix (Fin m) (Fin m) ℝ)
-    (hX : X.transpose = -X) (v : Fin m → ℝ) :
-    v ⬝ᵥ (X *ᵥ v) = 0 := by
-  have h1 : v ⬝ᵥ (X *ᵥ v) = (v ᵥ* X) ⬝ᵥ v :=
-    dotProduct_mulVec v X v
-  have h2 : v ᵥ* X = X.transpose *ᵥ v := by
-    rw [← vecMul_transpose]; simp [Matrix.transpose_transpose]
-  rw [h2, hX, neg_mulVec] at h1
-  simp only [neg_dotProduct, dotProduct_comm (X *ᵥ v) v] at h1
-  linarith
-
-open Matrix in
-private lemma skew_add_smul_injective {m : ℕ} (X : Matrix (Fin m) (Fin m) ℝ)
-    (hX : X.transpose = -X) (t : ℝ)
-    (v : Fin m → ℝ) (hv : (1 + t • X).mulVec v = 0) : v = 0 := by
-  have h1 : v ⬝ᵥ ((1 + t • X).mulVec v) = 0 := by
-    rw [hv]; exact dotProduct_zero v
-  rw [add_mulVec, one_mulVec, dotProduct_add] at h1
-  have hsm : (t • X).mulVec v = t • (X.mulVec v) := by
-    ext i; simp only [mulVec, dotProduct, Pi.smul_apply, smul_eq_mul, Matrix.smul_apply,
-      Finset.mul_sum, mul_assoc]
-  rw [hsm, dotProduct_smul, skew_dotProduct_self_zero X hX v, smul_zero, add_zero] at h1
-  funext i
-  have h4 : v i * v i ≤ v ⬝ᵥ v :=
-    Finset.single_le_sum (fun j _ => mul_self_nonneg (v j)) (Finset.mem_univ i)
-  exact mul_self_eq_zero.mp (by linarith [mul_self_nonneg (v i)])
-
-open Matrix in
-private lemma isUnit_one_add_smul_skew {m : ℕ} (X : Matrix (Fin m) (Fin m) ℝ)
-    (hX : X.transpose = -X) (t : ℝ) :
-    IsUnit (1 + t • X : Matrix (Fin m) (Fin m) ℝ) := by
-  rw [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero]
-  intro hdet
-  have ⟨v, hv0, hvk⟩ := exists_mulVec_eq_zero_iff.mpr hdet
-  exact hv0 (skew_add_smul_injective X hX t v hvk)
-
 private lemma exists_angle_of_unit_circle (c s : ℝ) (h : c ^ 2 + s ^ 2 = 1) :
     ∃ θ : ℝ, Real.cos θ = c ∧ Real.sin θ = s := by
   have hc : c ∈ Set.Icc (-1 : ℝ) 1 :=
@@ -513,9 +476,6 @@ private lemma so3_trace_givens12 (θ : ℝ) :
 private def piRotX : SpecialOrthogonalGroup 3 :=
   givensRotationSO (1 : Fin 3) (2 : Fin 3) (by decide) Real.pi
 
-private def piRotZ : SpecialOrthogonalGroup 3 :=
-  givensRotation12 Real.pi
-
 private lemma adjugate_eq_transpose_of_so' {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ)
     (hort : M * M.transpose = 1) (hdet : M.det = 1) :
     M.adjugate = M.transpose := by
@@ -963,33 +923,6 @@ private lemma givensRotation12_pow (θ : ℝ) (n : ℕ) :
   | succ k ih =>
     have : (↑(k + 1) : ℝ) * θ = ↑k * θ + θ := by push_cast; ring
     rw [this, ← givensRotation12_mul, ih, pow_succ]
-
-private lemma givensRotation_entry {n : ℕ} (p q : Fin n) (θ : ℝ) (i j : Fin n) :
-    givensRotation p q θ i j =
-      if i = p ∧ j = p then Real.cos θ
-      else if i = p ∧ j = q then -(Real.sin θ)
-      else if i = q ∧ j = p then Real.sin θ
-      else if i = q ∧ j = q then Real.cos θ
-      else if i = j then 1
-      else 0 := rfl
-
-set_option maxHeartbeats 1600000 in
-private lemma so3_pi_product_trace (alpha : ℝ) :
-    Matrix.trace (piRotX * (givensRotation12 alpha * piRotX *
-      (givensRotation12 alpha)⁻¹)).val =
-    1 + 2 * Real.cos (2 * alpha) := by
-  rw [givensRotation12_inv]
-  show Matrix.trace
-    (givensRotation (1 : Fin 3) (2 : Fin 3) Real.pi *
-     (givensRotation (0 : Fin 3) (1 : Fin 3) alpha *
-      givensRotation (1 : Fin 3) (2 : Fin 3) Real.pi *
-      givensRotation (0 : Fin 3) (1 : Fin 3) (-alpha))) =
-    1 + 2 * Real.cos (2 * alpha)
-  simp only [Matrix.trace, Matrix.diag_apply, Fin.sum_univ_three,
-    Matrix.mul_apply, Fin.sum_univ_three, givensRotation,
-    Real.cos_pi, Real.sin_pi, Real.cos_neg, Real.sin_neg]
-  simp (config := { decide := true })
-  nlinarith [Real.sin_sq_add_cos_sq alpha, Real.cos_two_mul alpha]
 
 set_option maxHeartbeats 6400000 in
 private lemma so3_pi_product_is_rotation (alpha : ℝ) :

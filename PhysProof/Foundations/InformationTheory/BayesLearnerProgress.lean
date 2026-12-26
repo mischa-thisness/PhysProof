@@ -1,5 +1,4 @@
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Foundations.InformationTheory.BayesMixture
 import PhysProof.Foundations.InformationTheory.PrequentialProgress

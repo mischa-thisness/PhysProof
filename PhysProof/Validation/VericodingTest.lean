@@ -1,5 +1,4 @@
 import PhysProof.Validation.TestablePrediction
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Vericoding Validation (Tegmark IPAM 2026) — Empirical anchor for The Extractable Fraction, Compiled, the paper compiled from Max Tegmark's IPAM lecture "Neural network. -/

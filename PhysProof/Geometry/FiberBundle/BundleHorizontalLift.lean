@@ -2,7 +2,6 @@ import PhysProof.Geometry.FiberBundle.CrossChartLift
 import PhysProof.Geometry.FiberBundle.Connection
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Util.AssertNotAxiom
-import Mathlib.Util.AssertNoSorry
 
 /-! Bundle-Level Horizontal Lift — Stage 5 — the first statement in the repository that is genuinely a horizontal lift over a bundle. -/
 

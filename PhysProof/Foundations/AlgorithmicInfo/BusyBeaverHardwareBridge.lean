@@ -7,7 +7,6 @@ import PhysProofSoC.SocCore
 import PhysProofSoC.RefinementProof
 import Mathlib.Data.Fintype.Card
 import Mathlib.Data.Fintype.Pi
-import Mathlib.Util.AssertNoSorry
 
 /-! Busy Beaver Hardware Bridge — Couples BusyBeaver finite-state horizons and BBFuelSize dominance to Stage3Isa and SocCore RTL. -/
 

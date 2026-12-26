@@ -3,7 +3,6 @@ import PhysProof.Validation.Falsifiability
 import PhysProof.Validation.ParticlePhysics.SpectralTest
 import PhysProof.Validation.ParticlePhysics.HydrogenSpectrumTest
 import PhysProof.Validation.ParticleZooTest
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Hydrogen Like Ladder Test — Four hydrogen-like data meet the repo's own Rydberg ladder. -/

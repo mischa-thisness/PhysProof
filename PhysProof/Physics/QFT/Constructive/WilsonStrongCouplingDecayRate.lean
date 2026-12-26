@@ -1,6 +1,5 @@
 import PhysProof.Physics.QFT.Constructive.WilsonStrongCouplingDecay
 import PhysProof.Util.AssertPureKernel
-import Mathlib.Util.AssertNoSorry
 
 /-! Intrinsic strong-coupling correlation-decay rate (M3 brick) — `strongCouplingDecayRate β: ℝ≥0∞` is the supremum, in the extended nonnegative reals. -/
 

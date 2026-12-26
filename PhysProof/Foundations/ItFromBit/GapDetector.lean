@@ -303,39 +303,6 @@ theorem parse_unary : bfParse gapDetectorUnaryStr = some gapDetectorUnaryAST := 
 theorem parse_bitmap : bfParse gapDetectorBitmapStr = some gapDetectorBitmapAST := by
   decide +kernel
 
-#eval hasGap [0, 5, 6]
-#eval hasGap [0, 1, 2]
-#eval hasGap [0]
-#eval hasGap [0, 100]
-
-#eval encodeUnary [0, 5, 6]
-#eval encodeUnary [0, 1, 2]
-#eval encodeUnary [0]
-
-#eval gapDetectorUnaryStr
-
-#eval bfRunOnInput gapDetectorUnaryAST (encodeUnary [0, 5, 6]) 50000
-
-#eval bfRunOnInput gapDetectorUnaryAST (encodeUnary [0, 1, 2]) 50000
-
-#eval bfRunOnInput gapDetectorUnaryAST (encodeUnary [0]) 50000
-
-#eval bfRunOnInput gapDetectorUnaryAST (encodeUnary [0, 100]) 100000
-
-#eval do
-  let specs : List (List Nat) := [[0, 5, 6], [0, 1, 2], [0], [0, 100]]
-  let fuel := 100000
-  let results ← specs.mapM fun spec => do
-    let encoding := encodeUnary spec
-    match bfRunOnInput gapDetectorUnaryAST encoding fuel with
-    | some output =>
-      let bfResult := decodeUnary output
-      let directResult := hasGap spec
-      return s!"spec={spec}: hasGap={directResult}, BF={bfResult}, match={bfResult == directResult}"
-    | none =>
-      return s!"spec={spec}: BF program did not halt within fuel={fuel}"
-  return results
-
 end PhysProof
 
 namespace PhysProof

@@ -112,11 +112,6 @@ theorem TightBindingHamiltonian.exists_global_isometry {N : ℕ}
               (Complex.I * (s : ℂ)) v :=
   UnboundedOperator.boundedSelfAdjoint_exists_global_isometry H.toCLM_isSelfAdjoint s
 
-private lemma ofCLM_shift_apply {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
-    [CompleteSpace E] (f : E →L[ℂ] E) (z : ℂ) (v : E) :
-    (UnboundedOperator.ofContinuousLinearMap f).shiftByScalar z
-      ⟨v, Submodule.mem_top⟩ = f v - z • v := rfl
-
 theorem TightBindingHamiltonian.spectrum_eq_eigenvalues {N : ℕ}
     (H : TightBindingHamiltonian N) [Fact (0 < N)] :
     H.toUnboundedOperator.spectrum =

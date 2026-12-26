@@ -1,6 +1,5 @@
 import Mathlib.Probability.Distributions.Gaussian.Real
 import Mathlib.Probability.Moments.MGFAnalytic
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Analysis.Measure.GaussianCylindricalMoments
 import PhysProof.Analysis.Measure.RapidDecreaseDiagonalGaussian
 import PhysProof.Util.AssertPureKernel

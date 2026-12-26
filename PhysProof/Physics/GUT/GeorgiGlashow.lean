@@ -10,7 +10,6 @@ import PhysProof.Physics.GUT.StandardModelGroup
 import PhysProof.Algebra.LieGroup.CompactSimple
 import PhysProof.Algebra.LieGroup.Representations
 import PhysProof.Linter
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Georgi-Glashow SU(5) — The SU(5) Georgi-Glashow model — the simplest Grand Unified Theory embedding SM/Z₆ ↪ SU(5). -/

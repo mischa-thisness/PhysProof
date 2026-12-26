@@ -218,8 +218,6 @@ theorem timeKernel_nonzero (m : ℝ) (hm : 0 < m) :
   have : Real.pi = 0 := by linarith
   exact Real.pi_ne_zero this
 
-example (m : ℝ) (hm : 0 < m) : timeKernel m hm 0 (0 : SpatialSchwartz) = 0 := by simp
-
 assert_pure_kernel timePhaseIntegral
 assert_pure_kernel timePhase_mul_integrable
 assert_pure_kernel integral_massShell_eq_density

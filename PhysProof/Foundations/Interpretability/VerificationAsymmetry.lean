@@ -1,5 +1,4 @@
 import Mathlib.Computability.Halting
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Verification Asymmetry (the needle and the haystack) — The needle and the haystack: checking a certificate is computable, searching for one is not. -/

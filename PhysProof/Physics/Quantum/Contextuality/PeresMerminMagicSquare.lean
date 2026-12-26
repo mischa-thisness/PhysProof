@@ -2,7 +2,6 @@ import PhysProof.Physics.Quantum.Pauli
 import PhysProof.Util.AssertPureKernel
 import Mathlib.LinearAlgebra.Matrix.Kronecker
 import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.Util.AssertNoSorry
 
 /-! Peres-Mermin Magic Square — State-independent 2-qubit contextuality vs NCHV impossibility. -/
 

@@ -1,6 +1,5 @@
 import PhysProof.Physics.QFT.Constructive.WilsonFullPlaquetteSign
 import Mathlib.MeasureTheory.Constructions.Pi
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Spatial symmetry of the actual periodic Wilson law — Translations and coordinate permutations relabel the finite links and preserve product Haar. -/

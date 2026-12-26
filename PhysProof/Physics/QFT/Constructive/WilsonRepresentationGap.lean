@@ -1,7 +1,6 @@
 import PhysProof.Physics.QFT.Constructive.KernelTransferJentzsch
 import PhysProof.Physics.QFT.Constructive.WilsonPlaquetteGraph
 import Mathlib.Topology.Metrizable.Uniformity
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Wilson Transfer Gap for a Compact Gauge Group — Proves a unique positive ground state and a gap above it for the Wilson transfer operator of a compact second-countable group on a finite periodic spatial lattice. -/

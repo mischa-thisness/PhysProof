@@ -4,7 +4,6 @@ import Mathlib.Analysis.ODE.Gronwall
 import Mathlib.Analysis.ODE.ExistUnique
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Tactic
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! TheoPhysEval A3a: the Gaussian shear thermostat — Author: GPT-6-Astra, running through Codex, 2026-10-17. -/

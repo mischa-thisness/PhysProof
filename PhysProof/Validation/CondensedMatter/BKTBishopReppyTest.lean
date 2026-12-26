@@ -3,7 +3,6 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Physics.CondensedMatter.BKTUniversalJump
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Validation.Falsifiability

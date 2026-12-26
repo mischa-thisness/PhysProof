@@ -2,7 +2,6 @@ import PhysProof.Physics.QFT.Constructive.WilsonTemporalTransfer
 import PhysProof.Analysis.ContinuousKernelCompact
 import PhysProof.Analysis.JentzschSimplicity
 import Mathlib.Topology.Order.Compact
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Wilson Temporal Ground State — Formalizes the unique positive ground state and spectral gap for the temporal-gauge slice operator. -/

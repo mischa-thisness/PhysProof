@@ -6,7 +6,6 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Constructions.Pi
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Durhuus-Fröhlich Rectangular Wilson Loop Area Law — Finite-box-uniform area law for 4D SU(N) Wilson loops and unconditional transfer-matrix square roots. -/

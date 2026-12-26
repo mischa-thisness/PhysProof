@@ -701,8 +701,6 @@ theorem expo_s1011_odds_diff_matches_derived :
     expo_s1003_signalToMisallocationRatio
   constructor <;> (field_simp [hof, hso, hsf]; try ring)
 
-example : (161 : ℝ) * 40 < 7338 := by norm_num
-
 example :
     (0 : ℝ) < (expo_attempts_observed.value : ℝ) ∧
     (0 : ℝ) < (expo_attempts_shuffled.value : ℝ) ∧

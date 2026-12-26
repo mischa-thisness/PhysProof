@@ -127,9 +127,6 @@ theorem it_from_bit (spec : FiniteSpectrum) (fuel : Nat)
 end PhysProof
 
 namespace PhysProof
-end PhysProof
-
-namespace PhysProof
 assert_pure_kernel it_from_bit
 assert_pure_kernel hasGap_iff_finiteSpectrumHasGap
 end PhysProof

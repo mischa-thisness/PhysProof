@@ -1,6 +1,5 @@
 import PhysProof.Physics.QFT.Constructive.WilsonGibbsMeasure
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! road-003 U4b sub-unit (ii), the reduction step — the missing brick that turns an expectation against the CONSTRUCTED Gibbs measure back into an integral against its base measure. -/
@@ -65,9 +64,6 @@ end Wilson
 
 end WilsonGibbs
 end PhysProof
-
-namespace PhysProof.WilsonGibbs
-end PhysProof.WilsonGibbs
 
 namespace PhysProof.WilsonGibbs
 assert_pure_kernel integral_gibbsMeasure

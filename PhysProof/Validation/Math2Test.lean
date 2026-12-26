@@ -1,7 +1,6 @@
 import PhysProof.Validation.Measurement
 import Mathlib.Combinatorics.Enumerative.Catalan.Tree
 import Mathlib.Combinatorics.Enumerative.Bell
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Math 2.0 Validation (ETP and IGP24 population counts) — The two population counts behind slides 13–15 of Tao's Math 2.0 lecture. -/

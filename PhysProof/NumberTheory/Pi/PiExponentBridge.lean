@@ -1,5 +1,4 @@
 import Mathlib.Data.Nat.Log
-import Mathlib.Util.AssertNoSorry
 import OAI.NumberTheory.PiExponent.Main
 import PhysProof.NumberTheory.Pi.BorelNormality
 import PhysProof.NumberTheory.Pi.DigitDecidability

@@ -1,7 +1,6 @@
 import PhysProof.Physics.QFT.Constructive.WilsonTransferL2
 import PhysProof.Analysis.PerronFrobenius
 import Mathlib.Topology.Order.Compact
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Wilson Transfer L2 Real — This module rebuilds the integral operator of the raw glued Wilson weight. -/

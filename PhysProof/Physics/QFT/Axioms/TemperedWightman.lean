@@ -1,6 +1,5 @@
 import Mathlib.Analysis.LocallyConvex.WithSeminorms
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Analysis.SpectralTheory.SpectralUniqueness
 import PhysProof.Analysis.UnboundedOperator.BorelGradeUnbounded
 import PhysProof.Physics.QFT.Axioms.SchwartzOSTheory

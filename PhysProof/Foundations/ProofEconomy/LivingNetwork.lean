@@ -1,6 +1,5 @@
 import Mathlib.Data.Set.Insert
 import Mathlib.Logic.Relation
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Living Network (add, retract, no circular support) — Slide 24 of Tao's Math 2.0 lecture: a network of results that can be updated by adding or removing results. -/

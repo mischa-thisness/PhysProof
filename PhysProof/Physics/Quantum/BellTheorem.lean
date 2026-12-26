@@ -2,7 +2,6 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Measure.MeasureSpace
 import Mathlib.MeasureTheory.Measure.Dirac
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Bell's Theorem — Bell's inequality, CHSH, the arithmetic 2√2 = √8 — no local hidden variable model reproduces QM. -/

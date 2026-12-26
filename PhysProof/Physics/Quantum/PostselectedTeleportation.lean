@@ -1,5 +1,4 @@
 import PhysProof.Physics.Quantum.ClassicalTeleportationBound
-import Mathlib.Util.AssertNoSorry
 
 /-! Postselected classical teleportation — Successful effects are positive, their sum is bounded above by the identity. -/
 

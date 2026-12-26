@@ -2,7 +2,6 @@ import PhysProof.Geometry.FiberBundle.BundleHorizontalLift
 import Mathlib.Analysis.ODE.Gronwall
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Util.AssertNotAxiom
-import Mathlib.Util.AssertNoSorry
 
 /-! Horizontal velocity (derivative interface) — The derivative-based horizontality interface for the option-(2) restatement of the two inconsistent ODE axioms. -/
 

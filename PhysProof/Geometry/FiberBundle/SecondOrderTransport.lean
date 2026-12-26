@@ -1,6 +1,5 @@
 import PhysProof.Geometry.FiberBundle.UnitaryBundleLift
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! The transport expanded to second order — the Dyson term — road-002 U6b-i — the transport's SECOND-order expansion, the brick the road names as "the prodErr tower one order deeper". -/
@@ -407,9 +406,6 @@ example (A : ℝ → 𝔸) : dysonSecond A 0 = 0 := by
 
 end UnitaryBundleLift
 end PhysProof
-
-namespace PhysProof.UnitaryBundleLift
-end PhysProof.UnitaryBundleLift
 
 namespace PhysProof.UnitaryBundleLift
 assert_pure_kernel dysonSecond_const

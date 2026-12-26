@@ -100,9 +100,6 @@ example : closedGaps.length + admittedGaps.length = 7 := rfl
 end PhysProof.Metatheory.RevElephant
 
 namespace PhysProof.Metatheory.RevElephant
-end PhysProof.Metatheory.RevElephant
-
-namespace PhysProof.Metatheory.RevElephant
 assert_pure_kernel formula_to_is_closure_via_A4
 assert_pure_kernel syntax_to_semantics_closure_via_A1
 assert_pure_kernel P_to_Q_partial_closure_via_awareness

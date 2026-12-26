@@ -11,7 +11,6 @@ import PhysProof.Algebra.LieGroup.EuclideanSpin
 import PhysProof.Algebra.LieGroup.EuclideanSpinSimple
 import PhysProof.Targets.YangMillsMassGap
 import PhysProof.Linter
-import Mathlib.Util.AssertNoSorry
 
 /-! Spin(10) Model — The Spin(10) (SO(10)) GUT — one spinor = one generation, the Baez-Huerta commutative diagram. -/
 
@@ -113,7 +112,4 @@ assert_pure_kernel baez_huerta_commutative_axiom
 assert_pure_kernel baez_huerta_commutative
 assert_pure_kernel baez_huerta_legacy_inclSM_PS_ne
 
-end PhysProof
-
-namespace PhysProof
 end PhysProof

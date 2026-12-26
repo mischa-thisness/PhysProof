@@ -1,7 +1,6 @@
 import Mathlib.Computability.TuringMachine.Computable
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Foundations.Interpretability.VerificationAsymmetry
 
@@ -103,17 +102,11 @@ theorem unbounded_verification_asymmetry :
 
 example : Fintype.card (List.Vector Bool 3) = 8 := certificate_space_card 3
 
-example : (2 : ℕ) ^ 10 = 1024 := by norm_num
-
 example : ∃ u : List.Vector Bool 2,
     (fun l : List Bool => l == [true, false, true]) ([true] ++ u.1) = true :=
   @of_decide_eq_true _
     (decidableBoundedWitness (fun l : List Bool => l == [true, false, true]) 2 [true])
     (by decide)
-
-example : ∃ u : List.Vector Bool 2,
-    (fun l : List Bool => l == [true, false, true]) ([true] ++ u.1) = true :=
-  ⟨⟨[false, true], rfl⟩, rfl⟩
 
 example : ¬ ∃ u : List.Vector Bool 2,
     (fun l : List Bool => l == [true, false, true]) ([false] ++ u.1) = true :=
@@ -121,18 +114,10 @@ example : ¬ ∃ u : List.Vector Bool 2,
     (decidableBoundedWitness (fun l : List Bool => l == [true, false, true]) 2 [false])
     (by decide)
 
-example : ¬ ((3 : ℕ) ^ 2 < 2 ^ 3) := by decide
-
-example : (5 : ℕ) ^ 2 < 2 ^ 5 := by norm_num
-
 example : (Polynomial.X ^ 2 : Polynomial ℕ).eval 5 < 2 ^ 5 := by simp
 
 example : ∃ n, 10 < n ∧ (Polynomial.X ^ 2 : Polynomial ℕ).eval n < 2 ^ n :=
   Polynomial.exists_lt_two_pow _ 10
-
-example : (fun n : ℕ => if n ≤ 3 then n ^ 2 else 2 ^ n) 3 = 9 := by decide
-
-example : (fun n : ℕ => if n ≤ 3 then n ^ 2 else 2 ^ n) 5 = 32 := by decide
 
 example : (Nat.Partrec.Code.eval Nat.Partrec.Code.zero 0).Dom :=
   (PhysProof.Interpretability.certificate_iff_halts _ _).mpr

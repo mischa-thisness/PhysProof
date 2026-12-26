@@ -1,6 +1,5 @@
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Topology.MetricSpace.HausdorffDistance
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Sparse Subframe (J-space geometry) — In-house formalization of the J-space geometry from Verbalizable Representations Form a Global Workspace in Language Models. -/

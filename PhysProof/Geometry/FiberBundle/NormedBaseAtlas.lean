@@ -634,10 +634,6 @@ theorem conjugation_alone_wrong_4d :
 example : Nonempty (atlas.Itinerary NormedBaseExample.path 0 1) :=
   atlas.exists_itinerary NormedBaseExample.path (by norm_num) covers
 
-example : ∃ r : atlas.Itinerary NormedBaseExample.path.reverse 0 1,
-    r.eval ((itinerary (1 / 2) (by norm_num) (by norm_num)).eval 1) = 1 :=
-  return_journey 1
-
 end FourDimAtlasExample
 
 assert_no_sorry NormedTransportAtlas.Piece.map_split

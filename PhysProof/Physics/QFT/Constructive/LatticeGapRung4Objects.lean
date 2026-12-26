@@ -1,7 +1,6 @@
 import PhysProof.Physics.QFT.Constructive.RenormalizationGroup
 import PhysProof.Physics.QFT.Constructive.WilsonStrongCouplingDecayRate
 import PhysProof.Util.AssertPureKernel
-import Mathlib.Util.AssertNoSorry
 
 /-! Lattice Gap Rung4 Objects — `latticeGapSurvivesContinuumLimit_unconditional` (`LatticeLimit.lean`) is, as typed, equivalent to `∃ x: ℝ, 0 < x` (`LatticeLimitStatementAudit.targetConclusion_iff_exists_pos`). -/
 

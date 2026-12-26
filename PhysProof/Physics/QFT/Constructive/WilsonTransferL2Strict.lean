@@ -1,6 +1,5 @@
 import PhysProof.Physics.QFT.Constructive.WilsonTransferL2SquareRoot
 import PhysProof.Physics.QFT.Constructive.LoopObservableNondegenerate
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Wilson Transfer L2 Strict — `WilsonTransferL2` builds the bounded integral operator `transfer ν hβ` on complex L² of the half-link configurations of the four-dimensional side-four torus. -/

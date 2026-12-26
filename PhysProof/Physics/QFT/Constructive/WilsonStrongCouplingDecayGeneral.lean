@@ -1,6 +1,5 @@
 import PhysProof.Physics.QFT.Constructive.WilsonStrongCouplingDecay
 import PhysProof.Util.AssertPureKernel
-import Mathlib.Util.AssertNoSorry
 
 /-! General-dimension strong-coupling covariance decay — `WilsonStrongCouplingDecay` specialises the geometric covariance bound `abs_covariance_geometric` to four dimensions. -/
 

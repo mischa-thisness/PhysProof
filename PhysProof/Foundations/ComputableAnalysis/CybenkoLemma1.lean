@@ -4,7 +4,6 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
 import Mathlib.Topology.ContinuousMap.Compact
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Targets.NeuralVerification
 import PhysProof.Util.AssertPureKernel
 

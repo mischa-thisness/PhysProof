@@ -2,7 +2,6 @@ import PhysProof.Validation.TheoPhysEvalGeminiTest
 import PhysProof.Foundations.ProofEconomy.FilterPrecision
 import PhysProof.Foundations.ProofEconomy.Renewal
 import PhysProof.Foundations.Interpretability.VerificationAsymmetry
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! TheoPhysEval (arXiv:2610.16733, Gemini 4 Argon compiled) — Complete source audit, benchmark matrix verification, mathematical physics formalization. -/

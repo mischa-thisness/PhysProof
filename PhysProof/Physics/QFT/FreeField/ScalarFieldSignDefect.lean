@@ -1,6 +1,5 @@
 import PhysProof.Physics.QFT.FreeField.ScalarField
 import PhysProof.Util.AssertPureKernel
-import Mathlib.Util.AssertNoSorry
 
 /-! Free Scalar Sign Defect — Kernel record: the pre- free-scalar axioms were jointly inconsistent; a Fourier sign. -/
 

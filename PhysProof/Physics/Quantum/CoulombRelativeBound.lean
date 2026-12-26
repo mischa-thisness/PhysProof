@@ -77,10 +77,6 @@ theorem potentialTest_relative_bound (Z : ℝ) (f : SchwartzMap Space ℂ)
   nlinarith [sq_nonneg (ε * ‖schwartzEmbedding (kineticTest f)‖ -
     (2 * Z ^ 2 / ε) * ‖schwartzEmbedding f‖)]
 
-example (f : SchwartzMap Space ℂ) :
-    ‖potentialTest 1 f‖ ≤ ‖schwartzEmbedding (kineticTest f)‖ +
-      2 * ‖schwartzEmbedding f‖ := by
-  simpa using potentialTest_relative_bound 1 f 1 (by norm_num)
 assert_pure_kernel potentialTest_norm_sq
 assert_pure_kernel schwartz_kinetic_energy
 assert_pure_kernel potentialTest_norm_sq_le

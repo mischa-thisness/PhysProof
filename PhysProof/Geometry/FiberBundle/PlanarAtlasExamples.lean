@@ -131,10 +131,6 @@ theorem return_journey (z : unitary (Quaternion ℝ)) :
   rw [hstart, atlas.gluedLift_final] at h
   exact h
 
-example : ∃ r : atlas.Itinerary path.reverse 0 1,
-    r.eval ((itinerary (1 / 2) (by norm_num) (by norm_num)).eval 1) = 1 :=
-  return_journey 1
-
 def cubicClock : IntervalClock (-1) 1 0 1 where
   time := fun t => (t ^ 3 + 1) / 2
   speed := fun t => 3 * t ^ 2 / 2
@@ -172,10 +168,6 @@ theorem nonlinear_clock_journey (z : unitary (Quaternion ℝ)) :
     (by norm_num [cubicClock]) (by norm_num [cubicClock])
     (itinerary (1 / 2) (by norm_num) (by norm_num)) r z z (HEq.rfl))⟩
 
-example : ∃ r : atlas.Itinerary (path.reparam cubicClock) (-1) 1,
-    r.eval 1 = (itinerary (1 / 2) (by norm_num) (by norm_num)).eval 1 :=
-  nonlinear_clock_journey 1
-
 def backtrackingClock : IntervalClock 0 1 0 1 where
   time := fun t => t * (4 * t - 3) ^ 2
   speed := fun t => 48 * t ^ 2 - 48 * t + 9
@@ -210,10 +202,6 @@ theorem backtracking_journey (z : unitary (Quaternion ℝ)) :
   exact ⟨r, eq_of_heq (atlas.itinerary_clock path backtrackingClock
     (by norm_num [backtrackingClock]) (by norm_num [backtrackingClock])
     (itinerary (1 / 2) (by norm_num) (by norm_num)) r z z (HEq.rfl))⟩
-
-example : ∃ r : atlas.Itinerary (path.reparam backtrackingClock) 0 1,
-    r.eval 1 = (itinerary (1 / 2) (by norm_num) (by norm_num)).eval 1 :=
-  backtracking_journey 1
 
 theorem overlap_derivative :
     fderiv ℝ SmoothUnitaryFrame.rotating.val (0, 1 / 2) (1, 0) = quatI := by

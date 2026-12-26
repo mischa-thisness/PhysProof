@@ -1,6 +1,5 @@
 import PhysProof.Validation.TestablePrediction
 import PhysProof.Physics.QFT.FreeField.FockSpace
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Pauli Exclusion Principle Test — VIP-2 LNGS open-system X-ray bound coupled to FermiFockSpace.pauli_exclusion. -/

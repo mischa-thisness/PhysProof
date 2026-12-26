@@ -2,7 +2,6 @@ import PhysProof.Algebra.LieGroup.MatrixLieGroup
 import PhysProof.Topology.SphereCover
 import PhysProof.Util.AssertPureKernel
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
-import Mathlib.Util.AssertNoSorry
 
 /-! SU(2) is homeomorphic to the three-sphere, hence simply connected — Formalizes `S3`, `entries_of_mem`, `toSO3`, `toSO3_pureUnitQuat_sq`. -/
 

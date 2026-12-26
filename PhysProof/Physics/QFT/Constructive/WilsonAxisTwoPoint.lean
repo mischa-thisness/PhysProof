@@ -2,7 +2,6 @@ import PhysProof.Physics.QFT.Constructive.WilsonLatticeSeparation
 import PhysProof.Physics.QFT.Constructive.WilsonTorusSymmetry
 import Mathlib.Probability.Moments.Covariance
 import Mathlib.Probability.Moments.Variance
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Wilson Axis Two Point — claude-wilson-axis-two-point-2026-10-16. The covariance of two plaquette observables W_(x,π) and W_(x+n·μ̂,π) on the periodic lattice. -/
@@ -55,10 +54,6 @@ theorem siteDistSup_le_half {d L : ℕ} [NeZero L] (x y : Site d L) :
   have h : siteDistSup x y ≤ L / 2 := siteDistSup_le fun i => by
     have := cyclicDist_le_half (x i) (y i)
     omega
-  omega
-
-theorem axis_exponent_cap {n k L : ℕ} (hk : 2 * k + 4 ≤ n) (hL : 2 * n ≤ L) :
-    4 * k + 8 ≤ L := by
   omega
 
 theorem siteDistSup_axisSupports_ge {d L : ℕ} [NeZero L] (x : Site d L) (π : DirPair d)
@@ -231,8 +226,6 @@ example : ¬ ∃ k : ℕ, 2 * k + 4 ≤ 0 := fun ⟨_, hk⟩ => by omega
 
 example : ¬ ∃ k : ℕ, 2 * k + 4 ≤ 3 := fun ⟨_, hk⟩ => by omega
 
-example : (2 * 0 + 4 ≤ 4 ∧ 2 * 4 ≤ 8) ∧ (2 * 2 + 4 ≤ 8 ∧ 2 * 8 ≤ 16) := by norm_num
-
 theorem siteDistSup_origin_four_8 : siteDistSup (0 : Site 4 8) (shiftBy 0 0 4) = 4 :=
   siteDistSup_shiftBy_eq _ _ _ (by norm_num)
 
@@ -245,10 +238,6 @@ theorem disjoint_axisSupports_8_4 (π : DirPair 4) :
 theorem separatedAt_axisSupports_8_4_zero (π : DirPair 4) :
     SeparatedAt (plaqEdges ((0 : Site 4 8), π)) (plaqEdges (axisPlaq 0 π 0 4)) 0 :=
   separatedAt_axisSupports _ _ _ (by norm_num) (by norm_num)
-
-theorem axis_cap_8 : ∀ k : ℕ, 2 * k + 4 ≤ 4 → k = 0 := by
-  intro k hk
-  omega
 
 theorem abs_axisTwoPoint_8_4_control (N : ℕ) (π : DirPair 4) :
     |covariance (plaqObservable (N := N) (plaqTuple ((0 : Site 4 8), π)))
@@ -263,8 +252,6 @@ theorem abs_axisTwoPoint_8_4_le_twelve_fifths (N : ℕ) (π : DirPair 4) :
       (wilsonGibbs (torusPlaquettes 4 8) (1 / 160))| ≤ 12 / 5 := by
   have h := abs_axisTwoPoint_8_4_control N π
   simpa using h
-
-example : (1 : ℝ) < 12 / 5 := by norm_num
 
 theorem siteDistSup_wrap_8_5 : siteDistSup (0 : Site 4 8) (shiftBy 0 0 5) = 3 := by
   apply le_antisymm
@@ -286,13 +273,10 @@ theorem abs_axisTwoPoint_16_8_le_three_fifths (N : ℕ) (π : DirPair 4) :
   rw [← half_pow_eq_exp]
   norm_num
 
-example : (3 / 5 : ℝ) < 1 := by norm_num
-
 assert_pure_kernel axisPlaq_zero
 assert_pure_kernel cyclicDist_add_natCast
 assert_pure_kernel siteDistSup_shiftBy_eq
 assert_pure_kernel siteDistSup_le_half
-assert_pure_kernel axis_exponent_cap
 assert_pure_kernel siteDistSup_axisSupports_ge
 assert_pure_kernel disjoint_axisSupports
 assert_pure_kernel separatedAt_axisSupports
@@ -310,7 +294,6 @@ assert_pure_kernel axisTwoPoint_zero_eq_variance
 assert_pure_kernel siteDistSup_origin_four_8
 assert_pure_kernel disjoint_axisSupports_8_4
 assert_pure_kernel separatedAt_axisSupports_8_4_zero
-assert_pure_kernel axis_cap_8
 assert_pure_kernel abs_axisTwoPoint_8_4_control
 assert_pure_kernel abs_axisTwoPoint_8_4_le_twelve_fifths
 assert_pure_kernel siteDistSup_wrap_8_5

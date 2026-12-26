@@ -1,6 +1,5 @@
 import PhysProof.Physics.QFT.Constructive.WilsonGibbsResponse
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! The aggregate plaquette sign for the full Wilson action — On the actual SU(2) torus of dimension four and side four, the sum of all plaquette expectations is strictly increasing. -/

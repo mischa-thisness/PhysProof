@@ -366,12 +366,6 @@ theorem cocycle_nonconstant_on_overlap :
         (by norm_num)
     linarith
 
-example (z : unitary (Quaternion ℝ)) :
-    QuaternionBase.IsHorizontal NormedBaseExample.connection NormedBaseExample.path
-      (QuaternionBase.atlasCurve NormedBaseExample.connection rfl frames domain domain_open
-        NormedBaseExample.path (itinerary (1 / 2) (by norm_num) (by norm_num)) z) :=
-  atlasCurve_horizontal z
-
 end FourDimAtlasExample
 
 assert_pure_kernel QuaternionBase.IsHorizontal.congr

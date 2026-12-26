@@ -278,10 +278,6 @@ theorem localEnergy_compact_positive (m : ℝ) (hm : 0 < m) :
   rw [localEnergy_eq_norm, hj]
   positivity
 
-example (h : SpatialSchwartz) (z : ClassicalParameter) :
-    ‖localFlux 1 one_pos h z‖ ≤ localEnergy 1 one_pos h z :=
-  norm_localFlux_le_energy 1 one_pos h z
-
 assert_pure_kernel fieldHessian_kleinGordon
 assert_pure_kernel localEnergy_nonneg
 assert_pure_kernel norm_localFlux_le_energy

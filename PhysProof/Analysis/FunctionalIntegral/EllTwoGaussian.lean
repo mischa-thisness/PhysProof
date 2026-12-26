@@ -6,7 +6,6 @@ import Mathlib.MeasureTheory.Constructions.BorelSpace.Metrizable
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import PhysProof.Analysis.FunctionalIntegral.GaussianMeasure
 import PhysProof.Mathlib.LpSeparable
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Gaussian measure on ℓ² (EllTwoGaussian) — Constructs the centred Gaussian measure on ℓ²(ℕ, ℝ) with diagonal trace-class covariance C eₙ = vₙ eₙ (∑ vₙ < ∞) as the image. -/

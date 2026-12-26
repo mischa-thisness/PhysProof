@@ -4,7 +4,6 @@ import PhysProof.Validation.EmpiricalDischarge
 import PhysProof.Validation.ParticlePhysics.CPViolationTest
 import PhysProof.Validation.ParticlePhysics.NeutrinoTest
 import PhysProof.Physics.GUT.StandardModelGroup
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Charge And Unitarity Test — Four Standard-Model predictions whose theory side is an exact derived point, tested against the sharpest data. -/
@@ -604,8 +603,6 @@ theorem charge_w34_lep_5sig_matches_derived :
 
 example : ((neutronChargeSM : ℚ) : ℝ) ∈ neutron_charge.interval :=
   neutron_charge_matches_derived.2.2
-
-example : (9991 / 10000 : ℚ) < 1 := by norm_num
 
 end PhysProof
 

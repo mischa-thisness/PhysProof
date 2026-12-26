@@ -2,7 +2,6 @@ import PhysProof.Physics.Quantum.BellTheorem
 import PhysProof.Physics.Quantum.PauliCHSH
 import PhysProof.Physics.Quantum.SingletBorn
 import Mathlib.Algebra.Star.CHSH
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! The CHSH local-realist ceiling 2 is attained — `chsh_inequality` (`BellTheorem.lean`) proves that every `LocalHiddenVariableModel` satisfies. -/
@@ -244,15 +243,11 @@ example : (1 : ℝ) * 1 + 1 * (-1) + (-1) * 1 - (-1) * (-1) ∈ ({-2, 2} : Set �
 example : (1 : ℝ) * 1 + 1 * (-1) + (-1) * 1 - (-1) * (-1) ∈ ({-2, 2} : Set ℝ) :=
   chsh_mem_of_sq_eq_one 1 (-1) 1 (-1) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
 
-example : (2 : ℝ) ∈ Set.range chshValue := chsh_lhv_isGreatest.1
-example : (-2 : ℝ) ∈ Set.range chshValue := chsh_lhv_isLeast.1
 example : (5 / 2 : ℝ) ∉ Set.range chshValue := by
   rw [chsh_lhv_range]; norm_num
 
 example : ¬ ∀ model : LocalHiddenVariableModel, |chshValue model| ≤ 3 / 2 := by
   rw [chsh_lhv_sharp]; norm_num
-example : ∀ model : LocalHiddenVariableModel, |chshValue model| ≤ 2 :=
-  (chsh_lhv_sharp 2).2 le_rfl
 
 assert_pure_kernel abs_chshValue_le_two
 assert_pure_kernel chshValue_mem_Icc

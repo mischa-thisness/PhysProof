@@ -2,7 +2,6 @@ import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Hidden Symmetry (Gullstrand–Painlevé pullback) — The Gullstrand–Painlevé pullback of the Schwarzschild `(t, r)` block, as an exact matrix identity. -/

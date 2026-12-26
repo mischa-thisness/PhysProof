@@ -2,7 +2,6 @@ import PhysProof.Validation.TestablePrediction
 import PhysProof.Validation.ParticlePhysics.SpectralTest
 import PhysProof.Validation.ParticleZooTest
 import PhysProof.Computable.HydrogenSpectrum
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Hydrogen Spectrum — Computable Bohr Ladder vs NIST Lines — The computable Bohr ladder of PhysProof/Computable/HydrogenSpectrum.lean meets three real NIST data. -/

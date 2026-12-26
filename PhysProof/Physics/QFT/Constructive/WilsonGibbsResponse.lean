@@ -2,7 +2,6 @@ import PhysProof.Physics.QFT.Constructive.WilsonTorusNondegenerate
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Response of the actual finite Wilson probability law — Establishes that for a fixed bounded measurable real observable, differentiating its expectation with respect to the coupling gives minus. -/

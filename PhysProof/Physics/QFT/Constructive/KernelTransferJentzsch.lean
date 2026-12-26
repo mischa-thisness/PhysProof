@@ -3,7 +3,6 @@ import PhysProof.Physics.QFT.Constructive.WilsonGramPerronFrobenius
 import PhysProof.Physics.QFT.Constructive.WilsonTransferL2Compact
 import PhysProof.Analysis.ContinuousKernelCompact
 import PhysProof.Analysis.JentzschSimplicity
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Kernel Transfer Jentzsch — `JentzschSimplicity.jentzsch_uniformGap_of_positivityImproving` proves, for a compact, self-adjoint, nonzero, positivity-improving operator `T` on real `L²(X, μ)`. -/

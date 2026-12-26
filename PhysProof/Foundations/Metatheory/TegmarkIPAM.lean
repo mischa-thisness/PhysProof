@@ -6,7 +6,6 @@ import PhysProof.Foundations.Interpretability.HiddenSymmetry
 import PhysProof.Foundations.Interpretability.VerificationAsymmetry
 import PhysProof.Foundations.Awareness.AlphabetRelativity
 import PhysProof.Foundations.ItFromBit.ItFromBit
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Tegmark IPAM 2026 (The Extractable Fraction, compiled) — Max Tegmark's IPAM lecture Neural network interpretability: symmetry. -/

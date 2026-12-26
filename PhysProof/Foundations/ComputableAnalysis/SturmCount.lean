@@ -1,7 +1,6 @@
 import PhysProof.Foundations.ComputableAnalysis.FiniteDimSpectral
 import PhysProof.Analysis.Hermitian.CauchyInterlacing
 import PhysProof.Util.AssertPureKernel
-import Mathlib.Util.AssertNoSorry
 
 /-! Jacobi eigenvalue count with a minor guard — Sign changes in leading principal minors count eigenvalues for a rational Hermitian matrix when the shifted leading minors are nonzero. -/
 

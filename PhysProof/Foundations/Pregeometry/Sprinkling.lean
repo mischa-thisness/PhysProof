@@ -6,7 +6,6 @@ import PhysProof.Foundations.Pregeometry.MyrheimMeyerDimensionConsistency
 import PhysProof.Foundations.Pregeometry.MyrheimMeyerPoissonConsistency
 import PhysProof.Foundations.Pregeometry.SprinklingExpectedCountBoundary
 import Mathlib.Data.Finset.Basic
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Sprinkling: Poisson Process on Lorentzian Manifolds — A sprinkling is a Poisson point process on a Lorentzian manifold (M, g) at density rho. -/
@@ -226,7 +225,4 @@ assert_pure_kernel myrheimMeyer_2d
 assert_pure_kernel myrheimMeyer_2d_finite_poisson_bias
 assert_pure_kernel myrheimMeyer_2d_realized_controls
 
-end PhysProof.Pregeometry
-
-namespace PhysProof.Pregeometry
 end PhysProof.Pregeometry

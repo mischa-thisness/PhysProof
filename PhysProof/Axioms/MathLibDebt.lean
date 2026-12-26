@@ -3,11 +3,9 @@ import Mathlib.LinearAlgebra.TensorPower.Symmetric
 import Mathlib.LinearAlgebra.ExteriorPower.Basic
 import Mathlib.MeasureTheory.Measure.MeasureSpace
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Axioms.AxiomLists
 import PhysProof.Mathlib.IteratedTensor
 import PhysProof.Mathlib.SymMapDescent
-import PhysProof.Util.AssertNotAxiom
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Util.ProjectScope
 

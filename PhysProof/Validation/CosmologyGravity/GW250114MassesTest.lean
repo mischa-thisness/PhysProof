@@ -3,7 +3,6 @@ import PhysProof.Validation.Falsifiability
 import PhysProof.Validation.CosmologyGravity.GravitationalWaveTest
 import PhysProof.Validation.QuantumGravity.BekensteinTest
 import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! GW250114 Masses Test — The two GW250114 component masses from the LVK abstract (m₁ = 33.6 M☉, m₂ = 32.2 M☉; PRL 135, 2025, DOI 10.1103/kw5g-d732) recorded as Measurements. -/

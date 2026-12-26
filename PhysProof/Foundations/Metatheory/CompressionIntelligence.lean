@@ -4,7 +4,6 @@ import PhysProof.Foundations.InformationTheory.SourceCoding
 import PhysProof.Foundations.InformationTheory.LossUniqueness
 import PhysProof.Foundations.AlgorithmicInfo.KolmogorovComplexity
 import PhysProof.Foundations.AlgorithmicInfo.AlgorithmicProbability
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Compression Is Intelligence (series thesis audit) — 3Blue1Brown's Compression is Intelligence series compiled into a machine-checkable register-sort: Part 1, Reinventing Entropy. -/

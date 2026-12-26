@@ -15,7 +15,6 @@ import PhysProof.Analysis.UnboundedOperator.CyclicCovariance
 import PhysProof.Physics.QFT.Axioms.WightmanAxioms
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
-import PhysProof.Util.AssertNotAxiom
 import PhysProof.Linter
 import PhysProof.Analysis.UnboundedOperator.ClampedIntegral
 import PhysProof.Analysis.SpectralTheory.BorelSpectralMeasure
@@ -25,9 +24,6 @@ import Mathlib.MeasureTheory.Measure.SeparableMeasure
 /-! Scalar Mass Shell — This module provides the acyclic pure-kernel foundation for the free massive scalar field of mass `m > 0` in `(3+1)` dimensions. -/
 
 namespace PhysProof
-
-noncomputable def massShell (_m : ℝ) (_hm : 0 < _m) : Set (EuclideanSpace ℝ (Fin 3)) :=
-  Set.univ
 
 noncomputable def onShellEnergy (m : ℝ) (_hm : 0 < m)
     (p : EuclideanSpace ℝ (Fin 3)) : ℝ :=

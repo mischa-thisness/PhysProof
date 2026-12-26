@@ -364,11 +364,6 @@ example : shellMap 3 rationalBoost 0 ≠ 0 := by
   have := congrArg (fun p : Momentum => p 0) h
   norm_num at this
 
-example : MeasurePreserving (shellMap 3 rationalBoost) (measure 3) (measure 3) :=
-  measurePreserving_shellMap 3 (by norm_num) rationalBoost
-
-example (m : ℝ) (p : Momentum) : shellMap m 1 p = p := shellMap_one m p
-
 assert_pure_kernel transposeLorentz
 assert_pure_kernel lorentz_transpose_metric
 assert_pure_kernel preserves_metric_pair

@@ -389,9 +389,6 @@ example : hits (rectangleLoop ((fun _ => 0) : Site 2 3) 0 1 2 1)
   hits_rectangleLoop_base _ 0 1 (by decide) 2 1 (by norm_num) (by norm_num)
     (by decide)
 
-example : hits (rectangleLoop ((fun _ => 0) : Site 2 3) 0 1 2 1)
-    (((fun _ => 0) : Site 2 3), 0) = 1 := by decide
-
 example : hits (rectangleLoop ((fun _ => 0) : Site 2 3) 0 1 2 3)
     (((fun _ => 0) : Site 2 3), 0) = 2 :=
   hits_rectangleLoop_base_wrapped _ 0 1 (by decide) 2 (by norm_num) (by norm_num)

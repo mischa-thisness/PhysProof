@@ -5,7 +5,6 @@ import Mathlib.Analysis.Real.Pi.Wallis
 import Mathlib.LinearAlgebra.Lagrange
 import Mathlib.RingTheory.Polynomial.Pochhammer
 import Mathlib.Tactic
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Validation.TheoPhysEvalClaude.PiSeries
 

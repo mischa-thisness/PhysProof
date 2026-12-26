@@ -1,7 +1,6 @@
 import Mathlib.Computability.Halting
 import Mathlib.Data.Nat.Log
 import Mathlib.Tactic
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Foundations.AlgorithmicInfo.KolmogorovComplexity
 

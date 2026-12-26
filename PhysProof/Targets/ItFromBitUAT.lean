@@ -1,6 +1,5 @@
 import PhysProof.Targets.NeuralVerification
 import Mathlib.Topology.ContinuousOn
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! UAT It-from-Bit Kernel — Wheeler's "It from Bit" made rigorous for continuous physics. -/

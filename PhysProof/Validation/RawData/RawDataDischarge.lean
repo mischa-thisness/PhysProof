@@ -1,5 +1,4 @@
 import Mathlib.Data.Rat.Defs
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Validation.RawData.MicroKernel
 import PhysProof.Validation.RawData.E4DischargeCore

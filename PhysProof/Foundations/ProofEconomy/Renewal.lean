@@ -2,7 +2,6 @@ import Mathlib.Analysis.PSeries
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Topology.Algebra.InfiniteSum.Real
 import Mathlib.Topology.Order.OrderClosed
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Problem Renewal (the renewable cycle as a geometric series) — A two-parameter model of Tao's renewable cycle (Math 2.0, slides 16–19). Companion paper: Math 2.0, Compiled. -/

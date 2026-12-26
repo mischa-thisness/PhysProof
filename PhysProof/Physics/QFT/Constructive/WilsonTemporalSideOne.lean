@@ -1,6 +1,5 @@
 import PhysProof.Physics.QFT.Constructive.WilsonTemporalVacuum
 import PhysProof.Algebra.LieGroup.SpecialUnitaryBlock
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Wilson Temporal Side One — Formalizes the temporal slice for side `L ≠ 0` and `SU(N)` (`N ≥ 2`), including `embedTwo` and `trace_embedTwo`. -/

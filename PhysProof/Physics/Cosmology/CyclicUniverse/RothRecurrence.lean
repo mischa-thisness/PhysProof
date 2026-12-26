@@ -1,6 +1,5 @@
 import PhysProof.Physics.Cosmology.CyclicUniverse.AlgebraicRecurrence
 import PhysProof.Util.AssertPureKernel
-import Mathlib.Util.AssertNoSorry
 import TauCeti.NumberTheory.DiophantineApproximation.Roth.Theorem
 import TauCeti.NumberTheory.Height.Rat
 

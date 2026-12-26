@@ -203,19 +203,6 @@ theorem massGap_2D_SUN_scale_invariance (g : ℝ) (N : ℕ) (a : ℝ) (ha : 0 < 
   rw [div_pow, Real.sq_sqrt ha.le]
   field_simp
 
-example : quadraticCasimir_SU2 0 = 0 := by simp
-example : quadraticCasimir_SU2 1 = 2 := by simp
-example : quadraticCasimir_SU2 2 = 6 := by simp [quadraticCasimir_SU2]; ring
-example : repDim_SU2 0 = 1 := by simp
-example : repDim_SU2 1 = 3 := by simp
-example : repDim_SU2 2 = 5 := by simp [repDim_SU2]
-
-example (g : ℝ) : massGap_2D_SU2 g = g ^ 2 := rfl
-
-example (g : ℝ) : massGap_2D_SUN g 3 = 3 * g ^ 2 / 2 := massGap_2D_SU3 g
-
-example (g : ℝ) : transferMatrixEigenvalue_SU2 g 0 = 1 := by simp
-
 end PhysProof.TwoDimensional
 
 namespace PhysProof.TwoDimensional

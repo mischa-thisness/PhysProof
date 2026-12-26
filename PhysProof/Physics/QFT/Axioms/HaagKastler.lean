@@ -348,11 +348,6 @@ structure HKTheory.{w, x} where
     ∀ (t : ℝ) (a : net.globalAlgebra),
       vacuum (poincareAction (⟨Pi.single 0 t, 1⟩ : PoincareCover) a) = vacuum a
 
-noncomputable def GNS_Hilbert (𝒜 : Type*) [NonUnitalCStarAlgebra 𝒜]
-    [PartialOrder 𝒜] [StarOrderedRing 𝒜]
-    (ω : 𝒜 →ₚ[ℂ] ℂ) :=
-  ω.GNS
-
 def HKTheory.hasMassGap (hk : HKTheory) (Δ : ℝ) : Prop :=
   0 < Δ ∧
   ∃ (C : ℝ), 0 < C ∧
@@ -435,17 +430,6 @@ noncomputable def poincareRepUnitary (g : PoincareCover) :
   ⟨qft.poincareRep g, poincareRep_mem_unitary qft g⟩
 
 end PoincareHelpers
-
-noncomputable def wightmanLocalAlgebraNet
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] :
-    LocalAlgebraNet where
-  algebra := fun _ => H →L[ℂ] H
-  algebraInst := fun _ => inferInstance
-  inclusion := fun _ _ _ => StarAlgHom.id ℂ _
-  globalAlgebra := H →L[ℂ] H
-  globalInst := inferInstance
-  embed := fun _ => StarAlgHom.id ℂ _
-  embed_compatible := fun _ _ _ _ => rfl
 
 noncomputable def vacuumFunctional
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
@@ -613,9 +597,6 @@ structure SplitProperty (hk : HKTheory) where
 noncomputable def petzRecoveryBound (m C : ℝ) (r : ℝ) : ℝ :=
   C * Real.exp (-2 * m * r)
 
-noncomputable def validityThreshold (m ε δ : ℝ) : ℝ :=
-  -(1 / m) * Real.log (Real.sqrt ε - δ)
-
 theorem petzRecoveryBound_pos {m C r : ℝ} (hC : 0 < C) :
     0 < petzRecoveryBound m C r := by
   unfold petzRecoveryBound
@@ -668,7 +649,6 @@ end PhysProof
 
 namespace PhysProof
 assert_no_sorry DoubleCone
-assert_no_sorry GNS_Hilbert
 assert_no_sorry causalComplement
 assert_no_sorry lorentzInner_self_eq
 assert_no_sorry lorentzInner_sub_self_comm
@@ -703,7 +683,6 @@ assert_no_sorry HKTheory.hasMassGap
 assert_no_sorry HKTheory.hasCausallyCompleteMassGap
 assert_no_sorry HKTheory.hasCausallyCompleteMassGap_of_hasMassGap
 assert_no_sorry HKTheory.hasCausallyCompleteMassGap_apply_of_causallyComplete
-assert_no_sorry wightmanLocalAlgebraNet
 assert_no_sorry vacuumFunctional
 assert_no_sorry poincareRep_adjoint_eq_inv
 assert_no_sorry poincareRep_mem_unitary
@@ -711,7 +690,6 @@ assert_no_sorry poincareRepUnitary
 assert_no_sorry vacuumFunctional_conj_invariant
 assert_no_sorry ExponentialClustering
 assert_no_sorry petzRecoveryBound
-assert_no_sorry validityThreshold
 assert_no_sorry petzRecoveryBound_pos
 assert_no_sorry petzRecoveryBound_antitone
 assert_no_sorry massGap_implies_clustering_implies_recovery

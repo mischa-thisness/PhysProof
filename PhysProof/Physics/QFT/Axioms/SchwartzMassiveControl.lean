@@ -2,7 +2,6 @@ import Mathlib.Analysis.LocallyConvex.WithSeminorms
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.Prod
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Physics.QFT.Axioms.SchwartzOSTheory
 import PhysProof.Physics.QFT.Axioms.SchwartzPositiveControls
 import PhysProof.Physics.QFT.Axioms.WightmanAxioms
@@ -1302,40 +1301,6 @@ theorem not_schwartzTwoPointTie_integralProduct
   have hsq := vacuum_perp_norm_sq_eq_connected_variance qft.vacuum_norm (h1 f hf) (h2 f f hf hf)
   rw [← integralProductSchwartzTwoPoint_connected_variance_eq f, sub_self] at hsq
   exact hne (norm_eq_zero.mp (sq_eq_zero_iff.mp hsq))
-
-example : SchwartzOSMassGapHypotheses (massiveGaussianSchwartzTwoPoint 1 one_pos) 1 :=
-  massiveGaussian_satisfies_massGapHypotheses one_pos
-
-example : ∃ T : SchwartzEuclideanTwoPoint, SchwartzOSMassGapHypotheses T 1 :=
-  schwartzOSMassGapHypotheses_satisfiable one_pos
-
-example : ¬ SchwartzOSMassGapHypotheses zeroSchwartzTwoPoint 1 :=
-  not_schwartzOSMassGapHypotheses_zero 1
-
-example : ¬ SchwartzOSMassGapHypotheses integralProductSchwartzTwoPoint 1 :=
-  not_schwartzOSMassGapHypotheses_integralProduct 1
-
-example :
-    massiveGaussianKernel 1 (swapTimeSpace01 (timeDisp 4), swapTimeSpace01 0) ≠
-      massiveGaussianKernel 1 (timeDisp 4, 0) := by
-  have h := massiveGaussianKernel_not_O4_invariant one_pos
-  norm_num at h
-  exact h
-
-example :
-    ∃ f g : SchwartzSpace4,
-      (massiveGaussianSchwartzTwoPoint 1 one_pos).S₂ (pullbackSwap01 f) (pullbackSwap01 g) ≠
-        (massiveGaussianSchwartzTwoPoint 1 one_pos).S₂ f g :=
-  massiveGaussianSchwartzTwoPoint_not_O4_invariant one_pos
-
-example :
-    (massiveGaussianSchwartzTwoPoint 1 one_pos).S₂
-      (timeReflect positiveTimeWitness) (timeShift 2 positiveTimeWitness) =
-    Real.exp (-1 * 2) *
-      (massiveGaussianSchwartzTwoPoint 1 one_pos).S₂
-        (timeReflect positiveTimeWitness) positiveTimeWitness :=
-  massiveGaussian_semigroup_law one_pos positiveTimeWitness_supported
-    positiveTimeWitness_supported (by norm_num)
 
 assert_pure_kernel coord0
 assert_pure_kernel coord1

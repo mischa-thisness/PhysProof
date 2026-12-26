@@ -4,7 +4,6 @@ import Mathlib.Analysis.Complex.Basic
 import Mathlib.Analysis.Complex.Norm
 import Mathlib.Analysis.RCLike.Basic
 import Mathlib.Data.Complex.BigOperators
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Compactness of U(n) and SU(n) — road-003 U2's first brick, priced by the audit — Mathlib at our pin has NO compactness statement for Matrix.unitaryGroup or specialUnitaryGroup. -/
@@ -100,9 +99,6 @@ example : CompactSpace (Matrix.specialUnitaryGroup (Fin 2) ℂ) := inferInstance
 
 end UnitaryGroupCompact
 end PhysProof
-
-namespace PhysProof.UnitaryGroupCompact
-end PhysProof.UnitaryGroupCompact
 
 namespace PhysProof.UnitaryGroupCompact
 assert_pure_kernel norm_entry_le_one

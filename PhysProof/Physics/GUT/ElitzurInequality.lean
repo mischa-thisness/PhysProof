@@ -3,7 +3,6 @@ import Mathlib.Analysis.Complex.Exponential
 import Mathlib.Algebra.Group.Action.Basic
 import Mathlib.Algebra.GroupWithZero.Units.Fintype
 import Mathlib.Logic.Equiv.Fin.Basic
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Short version — In a finite Gibbs system whose action is invariant under a finite family of bijections, add a symmetry-breaking source `J · S_src`. -/

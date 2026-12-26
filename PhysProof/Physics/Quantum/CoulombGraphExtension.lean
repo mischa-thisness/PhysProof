@@ -132,7 +132,6 @@ theorem coulombOperator_isSymmetric (Z : ℝ) : (coulombOperator Z).IsSymmetric 
   simpa only [inner_sub_left, inner_sub_right] using
     congrArg₂ (fun a b : ℂ => a - b) hfree hpot
 
-example : (coulombOperator 1).IsSymmetric := coulombOperator_isSymmetric 1
 assert_pure_kernel freeTestGraphMap_dense
 assert_pure_kernel potentialTestLinear_apply
 assert_pure_kernel potentialTest_graph_bound

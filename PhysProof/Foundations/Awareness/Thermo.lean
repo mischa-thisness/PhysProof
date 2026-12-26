@@ -1,7 +1,6 @@
 import PhysProof.Foundations.Awareness.Core
 import PhysProof.Foundations.Awareness.RichWitness
 import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! AWARENESS · rich A2 — real Landauer accounting (CODATA k_B) — A2 at the rich witness grade — not `0 < T` but a genuine Landauer inequality over real constants: declared. -/

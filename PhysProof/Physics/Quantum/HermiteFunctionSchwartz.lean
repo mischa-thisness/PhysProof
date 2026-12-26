@@ -3,7 +3,6 @@ import Mathlib.Analysis.Polynomial.Basic
 import Mathlib.Analysis.SpecialFunctions.Gaussian.PoissonSummation
 import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.RingTheory.Polynomial.Hermite.Gaussian
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Physics.Quantum.HarmonicOscillator
 import PhysProof.Util.AssertPureKernel
 

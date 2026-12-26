@@ -1,5 +1,4 @@
 import PhysProof.ThirdParty.DeepMind.ConstructorTheory.Examples
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Linter
 

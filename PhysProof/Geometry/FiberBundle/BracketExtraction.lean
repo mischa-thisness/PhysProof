@@ -1,6 +1,5 @@
 import PhysProof.Geometry.FiberBundle.SecondOrderTransport
 import Mathlib.Algebra.Lie.OfAssociative
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! The commutator half, extracted at the corner — road-002 U6b-vi — the mirror of U4. U4 the tower's firstOrderTerm has leading coefficient (d2A1 - d1A2)(0,0) in the area. -/
@@ -133,9 +132,6 @@ example (a c : 𝔸) (ha : star a = -a) (hc : star c = -c) (S T : ℝ) :
 end PlanarConnection
 end UnitaryBundleLift
 end PhysProof
-
-namespace PhysProof.UnitaryBundleLift.PlanarConnection
-end PhysProof.UnitaryBundleLift.PlanarConnection
 
 namespace PhysProof.UnitaryBundleLift.PlanarConnection
 assert_pure_kernel norm_edge_le_bd

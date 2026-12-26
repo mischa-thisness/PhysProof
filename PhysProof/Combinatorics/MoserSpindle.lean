@@ -1,7 +1,6 @@
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Linarith
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Moser Spindle (chromatic number of the plane, lower bound) — A machine-checked entry for constant C27a (chromatic number of the plane) of the optimization-constants database Tao. -/

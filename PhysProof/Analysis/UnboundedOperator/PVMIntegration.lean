@@ -3,7 +3,6 @@ import Mathlib.MeasureTheory.Constructions.BorelSpace.Complex
 import Mathlib.MeasureTheory.Constructions.BorelSpace.Metric
 import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
 import Mathlib.Util.AssertNoSorry
-import PhysProof.Util.AssertNotAxiom
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Linter
 
@@ -94,57 +93,6 @@ noncomputable def sesquilinearFormOfBounded (E : ProjectionValuedMeasure H)
         (fun n => (stepApprox E f n) x) Filter.atTop (nhds l)) :
     H →L⋆[ℂ] H →L[ℂ] ℂ :=
   (innerSL ℂ).comp ((pvmIntegralOp E f hf_bdd hconv).restrictScalars ℂ)
-
-private theorem cauchySeq_of_bounded_dense
-    (T : ℕ → H →L[ℂ] H) (C : ℝ) (hC : 0 ≤ C)
-    (hbdd : ∀ n, ‖T n‖ ≤ C)
-    (D : Set H) (hD : Dense D)
-    (hcauchy_D : ∀ d ∈ D, CauchySeq (fun n => T n d))
-    (x : H) : CauchySeq (fun n => T n x) := by
-  rw [Metric.cauchySeq_iff]; intro ε hε
-  have hC1 : (0 : ℝ) < C + 1 := by linarith
-  obtain ⟨d, hd_mem, hd_close⟩ : ∃ d ∈ D, ‖x - d‖ < ε / (4 * (C + 1)) := by
-    rw [dense_iff_closure_eq] at hD
-    have hx_closure : x ∈ closure D := by rw [hD]; trivial
-    rw [Metric.mem_closure_iff] at hx_closure
-    obtain ⟨d, hd_mem, hd_dist⟩ :=
-      hx_closure (ε / (4 * (C + 1))) (div_pos hε (by positivity))
-    exact ⟨d, hd_mem, by rwa [dist_eq_norm] at hd_dist⟩
-  obtain ⟨K, hK⟩ := (Metric.cauchySeq_iff.mp
-    (hcauchy_D d hd_mem)) (ε / 2) (half_pos hε)
-  refine ⟨K, fun m hm n hn => ?_⟩
-  rw [dist_eq_norm]
-  have hTm_bdd : ‖T m (x - d)‖ ≤ C * ‖x - d‖ :=
-    ((T m).le_opNorm _).trans (by gcongr; exact hbdd m)
-  have hTn_bdd : ‖T n (x - d)‖ ≤ C * ‖x - d‖ :=
-    ((T n).le_opNorm _).trans (by gcongr; exact hbdd n)
-  have hmn_bdd : ‖T m d - T n d‖ < ε / 2 := by
-    rw [← dist_eq_norm]; exact hK m hm n hn
-  calc ‖T m x - T n x‖
-      = ‖(T m x - T m d) + (T m d - T n d) + (T n d - T n x)‖ := by
-        congr 1; abel
-    _ ≤ ‖T m x - T m d‖ + ‖T m d - T n d‖ + ‖T n d - T n x‖ := by
-        have h1 := norm_add_le (T m x - T m d + (T m d - T n d))
-          (T n d - T n x)
-        have h2 := norm_add_le (T m x - T m d) (T m d - T n d)
-        linarith
-    _ ≤ C * ‖x - d‖ + ‖T m d - T n d‖ + C * ‖x - d‖ := by
-        gcongr
-        · rw [← map_sub]; exact hTm_bdd
-        · rw [← map_sub, show d - x = -(x - d) from by abel,
-              map_neg, norm_neg]; exact hTn_bdd
-    _ = 2 * C * ‖x - d‖ + ‖T m d - T n d‖ := by ring
-    _ < 2 * C * (ε / (4 * (C + 1))) + ε / 2 := by nlinarith
-    _ ≤ ε := by
-        have h4C1 : (0:ℝ) < 4 * (C + 1) := by positivity
-        have key : 2 * C * (ε / (4 * (C + 1))) ≤ ε / 2 := by
-          rw [show 2 * C * (ε / (4 * (C + 1))) =
-              ε * C / (2 * (C + 1)) from by
-                field_simp; ring]
-          rw [div_le_div_iff₀
-            (show (0:ℝ) < 2 * (C + 1) from by positivity) two_pos]
-          nlinarith
-        linarith
 
 private def coveringFamily : ℕ → Set ℝ :=
   fun k =>
@@ -437,74 +385,6 @@ private theorem stepFun_const_on_interval (f : ℝ → ℂ) (n : ℕ) (j : ℤ) 
             mul_lt_mul_of_pos_right ht_hi h2n
         _ = (j : ℝ) + 1 := by field_simp
   rw [this]
-
-private theorem dist_stepFun (f : ℝ → ℂ) (n : ℕ) (t : ℝ) :
-    dist (f t) (stepFun f n t) ≤ dist (f t) (f (↑⌊t * (2 : ℝ)^n⌋ / (2 : ℝ)^n)) := by
-  simp [stepFun]
-
-private theorem norm_stepFun_le {f : ℝ → ℂ} {C : ℝ} (hf : ∀ t, ‖f t‖ ≤ C) (n : ℕ) (t : ℝ) :
-    ‖stepFun f n t‖ ≤ C := by
-  simp only [stepFun]; exact hf _
-
-private theorem stepFun_stable (f : ℝ → ℂ) (n m : ℕ) (hnm : n ≤ m) (t : ℝ) :
-    stepFun (stepFun f n) m t = stepFun f n t := by
-  unfold stepFun
-  set t' := (↑⌊t * (2 : ℝ)^m⌋ : ℝ) / (2 : ℝ)^m with ht'_def
-  have h2n : (0 : ℝ) < (2 : ℝ)^n := pow_pos two_pos n
-  have h2m : (0 : ℝ) < (2 : ℝ)^m := pow_pos two_pos m
-  set j := ⌊t * (2 : ℝ)^n⌋ with hj_def
-  have hj_le : (j : ℝ) ≤ t * (2 : ℝ)^n := Int.floor_le _
-  have hj_lt : t * (2 : ℝ)^n < (j : ℝ) + 1 := Int.lt_floor_add_one _
-  have hd : n + (m - n) = m := Nat.add_sub_cancel' hnm
-  have hpow_eq : (2 : ℝ)^m = (2 : ℝ)^n * (2 : ℝ)^(m-n) := by rw [← pow_add, hd]
-  have hj_le_fl : j * (2 : ℤ)^(m-n) ≤ ⌊t * (2 : ℝ)^m⌋ := by
-    rw [Int.le_floor]
-    calc ((j * (2 : ℤ)^(m-n) : ℤ) : ℝ)
-        = (j : ℝ) * (2 : ℝ)^(m-n) := by push_cast; ring
-      _ ≤ t * (2 : ℝ)^n * (2 : ℝ)^(m-n) := by
-          nlinarith [pow_pos (show (0:ℝ) < 2 by norm_num) (m-n)]
-      _ = t * (2 : ℝ)^m := by rw [mul_assoc, ← pow_add, hd]
-  have hfl_lt_j1 : ⌊t * (2 : ℝ)^m⌋ < (j + 1) * (2 : ℤ)^(m-n) := by
-    rw [Int.floor_lt]
-    calc t * (2 : ℝ)^m
-        = t * (2 : ℝ)^n * (2 : ℝ)^(m-n) := by rw [mul_assoc, ← pow_add, hd]
-      _ < ((j : ℝ) + 1) * (2 : ℝ)^(m-n) := by
-          nlinarith [pow_pos (show (0:ℝ) < 2 by norm_num) (m-n)]
-      _ = (((j + 1) * (2 : ℤ)^(m-n) : ℤ) : ℝ) := by push_cast; ring
-  have ht_in : t ∈ Ico ((j : ℝ) / (2 : ℝ)^n) (((j : ℤ) + 1 : ℝ) / (2 : ℝ)^n) := by
-    refine ⟨(div_le_iff₀ h2n).mpr hj_le, (lt_div_iff₀ h2n).mpr ?_⟩
-    push_cast; linarith
-  have ht'_in : t' ∈ Ico ((j : ℝ) / (2 : ℝ)^n) (((j : ℤ) + 1 : ℝ) / (2 : ℝ)^n) := by
-    refine ⟨?_, ?_⟩
-    ·
-      rw [div_le_div_iff₀ h2n h2m]
-      have hle : (j : ℝ) * (2 : ℝ)^(m-n) ≤ (↑⌊t * (2 : ℝ)^m⌋ : ℝ) := by exact_mod_cast hj_le_fl
-      calc (j : ℝ) * (2 : ℝ)^m
-          = (j : ℝ) * ((2 : ℝ)^n * (2 : ℝ)^(m-n)) := by rw [← hpow_eq]
-        _ = (j : ℝ) * (2 : ℝ)^(m-n) * (2 : ℝ)^n := by ring
-        _ ≤ (↑⌊t * (2 : ℝ)^m⌋ : ℝ) * (2 : ℝ)^n :=
-            mul_le_mul_of_nonneg_right hle h2n.le
-    ·
-      rw [div_lt_div_iff₀ h2m h2n]
-      have hlt : (↑⌊t * (2 : ℝ)^m⌋ : ℝ) < ((j : ℝ) + 1) * (2 : ℝ)^(m-n) := by
-        exact_mod_cast hfl_lt_j1
-      calc (↑⌊t * (2 : ℝ)^m⌋ : ℝ) * (2 : ℝ)^n
-          < ((j : ℝ) + 1) * (2 : ℝ)^(m-n) * (2 : ℝ)^n :=
-            mul_lt_mul_of_pos_right hlt h2n
-        _ = ((j : ℝ) + 1) * ((2 : ℝ)^n * (2 : ℝ)^(m-n)) := by ring
-        _ = ((j : ℝ) + 1) * (2 : ℝ)^m := by rw [← hpow_eq]
-  have hfloor_t' : ⌊t' * (2 : ℝ)^n⌋ = j := by
-    apply Int.floor_eq_iff.mpr
-    constructor
-    ·
-      have : (j : ℝ) / (2 : ℝ)^n ≤ t' := ht'_in.1
-      linarith [mul_le_mul_of_nonneg_right this h2n.le, div_mul_cancel₀ (j : ℝ) h2n.ne']
-    ·
-      have : t' < ((j : ℤ) + 1 : ℝ) / (2 : ℝ)^n := ht'_in.2
-      calc t' * (2 : ℝ)^n < (((j : ℤ) + 1 : ℝ) / (2 : ℝ)^n) * (2 : ℝ)^n :=
-            mul_lt_mul_of_pos_right this h2n
-        _ = (j : ℝ) + 1 := by field_simp
-  simp only [hfloor_t']
 
 private theorem stepApprox_sub (E : ProjectionValuedMeasure H)
     (f g : ℝ → ℂ) (k : ℕ) :
@@ -1167,91 +1047,6 @@ theorem cauchySeq_stepApprox_fixed (E : ProjectionValuedMeasure H)
       _ = ε * ε := sq ε
   by_contra h; push_neg at h
   nlinarith [norm_nonneg (Finset.sum S (fun k => coeff k • pv k))]
-
-private theorem stepFun_sub (f g : ℝ → ℂ) (n : ℕ) (t : ℝ) :
-    stepFun (f - g) n t = stepFun f n t - stepFun g n t := by
-  simp [stepFun, Pi.sub_apply]
-
-private theorem weighted_sum_eq_norm_sq
-    (E : ProjectionValuedMeasure H)
-    (g : ℝ → ℂ) (m : ℕ) (y : H) :
-    ‖(stepApprox E g m) y‖ * ‖(stepApprox E g m) y‖ =
-    Finset.sum (Finset.range (2 * m * 2^m)) (fun k =>
-      let ik := (-(m : ℤ) * (2 : ℤ)^m + k : ℤ)
-      let val := (ik : ℝ) / (2 : ℝ)^m
-      ‖g val‖^2 *
-       (‖(E.proj (Ico val (val + 1/(2 : ℝ)^m))).toClm y‖ *
-        ‖(E.proj (Ico val (val + 1/(2 : ℝ)^m))).toClm y‖)) := by
-  have happly : (stepApprox E g m) y =
-      Finset.sum (Finset.range (2 * m * 2^m)) (fun k =>
-        let ik := (-(m : ℤ) * (2 : ℤ)^m + k : ℤ)
-        let val := (ik : ℝ) / (2 : ℝ)^m
-        g val • (E.proj (Ico val (val + 1/(2 : ℝ)^m))).toClm y) := by
-    simp only [stepApprox, _root_.sum_apply,
-      _root_.smul_apply]
-    congr 1; ext k; push_cast; ring_nf
-  rw [happly]
-  set S := Finset.range (2 * m * 2^m)
-  set pv : ℕ → H := fun k =>
-    let ik := (-(m : ℤ) * (2 : ℤ)^m + k : ℤ)
-    let val := (ik : ℝ) / (2 : ℝ)^m
-    (E.proj (Ico val (val + 1/(2 : ℝ)^m))).toClm y
-  set coeff : ℕ → ℂ := fun k =>
-    let ik := (-(m : ℤ) * (2 : ℤ)^m + k : ℤ)
-    let val := (ik : ℝ) / (2 : ℝ)^m
-    g val
-  have hortho : ∀ i ∈ S, ∀ j ∈ S, i ≠ j →
-      @inner ℂ H _ (coeff i • pv i) (coeff j • pv j) = 0 := by
-    intro i _ j _ hij
-    simp only [inner_smul_left, inner_smul_right, pv]
-    rw [ico_interval_eq, ico_interval_eq]
-    rw [E.inner_proj_disjoint _ _ (ico_dyadic_disjoint m _ _ (by omega)) y y]
-    simp
-  have hpyth := norm_sq_sum_orthogonal S (fun k => coeff k • pv k) hortho
-  rw [hpyth]
-  apply Finset.sum_congr rfl; intro k _
-  simp only [norm_smul, coeff, pv]
-  ring
-
-private theorem coeff_eq_diff_at_val (f : ℝ → ℂ) (n m : ℕ) (k : ℕ) :
-    let ik := (-(m : ℤ) * (2 : ℤ)^m + k : ℤ)
-    let val := (ik : ℝ) / (2 : ℝ)^m
-    f val - stepFun f n val = (f - stepFun f n) val := by
-  simp [Pi.sub_apply]
-
-private theorem weighted_stepFun_sum_eq_norm_sq_diff
-    (E : ProjectionValuedMeasure H)
-    (f : ℝ → ℂ) (n m N : ℕ)
-    (hnN : N ≤ n) (hnm : n ≤ m) (y : H)
-    (hy : y = (E.proj (Ico (-(N : ℝ)) N)).toClm y) :
-    Finset.sum (Finset.range (2 * m * 2^m)) (fun k =>
-      let ik := (-(m : ℤ) * (2 : ℤ)^m + k : ℤ)
-      let val := (ik : ℝ) / (2 : ℝ)^m
-      ‖f val - stepFun f n val‖^2 *
-       (‖(E.proj (Ico val (val + 1/(2 : ℝ)^m))).toClm y‖ *
-        ‖(E.proj (Ico val (val + 1/(2 : ℝ)^m))).toClm y‖))
-    = ‖(stepApprox E f m) y - (stepApprox E f n) y‖ *
-      ‖(stepApprox E f m) y - (stepApprox E f n) y‖ := by
-  have hrefine := stepApprox_stepFun_eq E f n m N hnN hnm y hy
-  have hdiff : (stepApprox E f m) y - (stepApprox E f n) y =
-      (stepApprox E (f - stepFun f n) m) y := by
-    rw [← hrefine, ← _root_.sub_apply, stepApprox_sub]
-  rw [hdiff]
-  have hbridge : ∀ (k : ℕ),
-      (let ik := (-(m : ℤ) * (2 : ℤ)^m + k : ℤ)
-       let val := (ik : ℝ) / (2 : ℝ)^m
-       ‖f val - stepFun f n val‖^2 *
-        (‖(E.proj (Ico val (val + 1/(2 : ℝ)^m))).toClm y‖ *
-         ‖(E.proj (Ico val (val + 1/(2 : ℝ)^m))).toClm y‖))
-      =
-      (let ik := (-(m : ℤ) * (2 : ℤ)^m + k : ℤ)
-       let val := (ik : ℝ) / (2 : ℝ)^m
-       ‖(f - stepFun f n) val‖^2 *
-        (‖(E.proj (Ico val (val + 1/(2 : ℝ)^m))).toClm y‖ *
-         ‖(E.proj (Ico val (val + 1/(2 : ℝ)^m))).toClm y‖)) := by
-    intro k; simp [Pi.sub_apply]
-  simp_rw [hbridge]
-  exact (weighted_sum_eq_norm_sq E (f - stepFun f n) m y).symm
 
 section WeightedStepFunRefutation
 
@@ -2254,11 +2049,6 @@ def IndicatorCalculusProperty (E : ProjectionValuedMeasure H)
     (hm : Measurable (S.indicator (fun _ => (1 : ℂ)))),
     I (S.indicator (fun _ => (1 : ℂ))) hb hm = (E.proj S).toClm
 
-private lemma stepApprox_atomWitness_apply (x : ℂ) (n : ℕ) :
-    (stepApprox (diracPVM (1 / 3)) atomWitness n) x = 0 := by
-  have hx : x = x • (1 : ℂ) := by rw [smul_eq_mul, mul_one]
-  rw [hx, map_smul, stepApprox_atomWitness_eq_zero n, smul_zero]
-
 theorem stepApproxLimit_not_indicatorCalculus
     (I : ∀ f : ℝ → ℂ, (∃ C : ℝ, ∀ t : ℝ, ‖f t‖ ≤ C) → Measurable f → (ℂ →L[ℂ] ℂ))
     (hI : ∀ (f : ℝ → ℂ) (hb : ∃ C : ℝ, ∀ t : ℝ, ‖f t‖ ≤ C) (hm : Measurable f)
@@ -2781,12 +2571,6 @@ private theorem stepApprox_comp (E : ProjectionValuedMeasure H)
   rw [← ContinuousLinearMap.comp_apply, ← hcomp]
   simp [OrthogonalProjection.zero]
 
-private theorem inner_stepApprox_comp_eq (E : ProjectionValuedMeasure H)
-    (f g : ℝ → ℂ) (n : ℕ) (x y : H) :
-    @inner ℂ H _ ((stepApprox E f n) ((stepApprox E g n) x)) y =
-    @inner ℂ H _ ((stepApprox E (f * g) n) x) y := by
-  rw [← ContinuousLinearMap.comp_apply, stepApprox_comp]
-
 theorem integralBoundedContinuous_comp (E : ProjectionValuedMeasure H)
     (f g : ℝ → ℂ) (hf : ∃ (C : ℝ), ∀ (t : ℝ), ‖f t‖ ≤ C)
     (hg : ∃ (C : ℝ), ∀ (t : ℝ), ‖g t‖ ≤ C)
@@ -3070,76 +2854,6 @@ theorem indicatorBdd_measurable (f : ℝ → ℂ) (n : ℕ) (hf : Measurable f) 
   show Measurable (fun t => if ‖f t‖ ≤ (n : ℝ) then (1 : ℂ) else 0)
   exact Measurable.ite (measurableSet_preimage (Measurable.norm hf) measurableSet_Iic) measurable_const measurable_const
 
-private theorem truncFun_mul_indicatorBdd_bdd (f : ℝ → ℂ) (N : ℕ) (n : ℕ) (t : ℝ) :
-    ‖(truncFun f n * indicatorBdd f N) t‖ ≤ (N : ℝ) := by
-  simp only [Pi.mul_apply, truncFun, indicatorBdd]
-  split_ifs with h1 h2
-  ·
-    simp only [mul_one]; exact h2
-  ·
-    simp
-  ·
-    simp
-  ·
-    simp
-
-private theorem truncFun_mul_indicatorBdd_bdd' (f : ℝ → ℂ) (N : ℕ) (n : ℕ) :
-    ∃ (C : ℝ), ∀ (t : ℝ), ‖(truncFun f n * indicatorBdd f N) t‖ ≤ C :=
-  ⟨N, fun t => truncFun_mul_indicatorBdd_bdd f N n t⟩
-
-private theorem stepApprox_indicatorBdd_eq_one (E : ProjectionValuedMeasure H)
-    (f : ℝ → ℂ) (m : ℕ) (N : ℕ)
-    (hN : ∀ k ∈ Finset.range (2 * m * 2 ^ m),
-      let ik := (-(m : ℤ) * (2 : ℤ) ^ m + k : ℤ)
-      let val := (ik : ℝ) / (2 : ℝ) ^ m
-      ‖f val‖ ≤ (N : ℝ)) :
-    stepApprox E (indicatorBdd f N) m = stepApprox E (fun _ => (1 : ℂ)) m := by
-  ext x
-  simp only [stepApprox, _root_.sum_apply, _root_.smul_apply]
-  apply Finset.sum_congr rfl
-  intro k hk
-  have hval : ‖f ((↑(-(↑m : ℤ) * (2 : ℤ) ^ m + ↑k) : ℝ) / (2 : ℝ) ^ m)‖ ≤ (N : ℝ) := by
-    have := hN k hk; exact this
-  show indicatorBdd f N _ • _ = 1 • _
-  congr 1
-  simp only [indicatorBdd]
-  rw [if_pos]
-  convert hval using 2
-  push_cast
-  ring
-
-private theorem exists_stepApprox_indicatorBdd_eq_one (E : ProjectionValuedMeasure H)
-    (f : ℝ → ℂ) (m : ℕ) :
-    ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →
-    stepApprox E (indicatorBdd f N) m = stepApprox E (fun _ => (1 : ℂ)) m := by
-  by_cases hS : (Finset.range (2 * m * 2^m)).Nonempty
-  ·
-    set g : ℕ → ℕ := fun k =>
-      let ik := (-(m : ℤ) * (2 : ℤ)^m + (k : ℤ))
-      let val := (ik : ℝ) / (2 : ℝ)^m
-      ⌈‖f val‖⌉₊
-    set vals := (Finset.range (2 * m * 2^m)).image g
-    have hvals_ne : vals.Nonempty := Finset.Nonempty.image hS g
-    refine ⟨vals.sup' hvals_ne id, fun N hN => ?_⟩
-    apply stepApprox_indicatorBdd_eq_one
-    intro k hk
-    simp only
-    have hk_mem : g k ∈ vals := Finset.mem_image_of_mem g hk
-    show ‖f _‖ ≤ (N : ℝ)
-    have h1 : ‖f _‖ ≤ ↑(g k) := Nat.le_ceil _
-    have h2 : g k ≤ vals.sup' hvals_ne id := Finset.le_sup' id hk_mem
-    have h3 : vals.sup' hvals_ne id ≤ N := hN
-    calc ‖f _‖ ≤ ↑(g k) := h1
-      _ ≤ ↑(vals.sup' hvals_ne id) := Nat.cast_le.mpr h2
-      _ ≤ ↑N := Nat.cast_le.mpr h3
-  ·
-    have hzero : 2 * m * 2 ^ m = 0 := by
-      by_contra h
-      exact hS (Finset.nonempty_range_iff.mpr h)
-    refine ⟨0, fun N _ => ?_⟩
-    ext x
-    simp only [stepApprox, hzero, Finset.range_zero, Finset.sum_empty]
-
 namespace IndicatorBddRefutation
 
 open Filter Set
@@ -3388,21 +3102,6 @@ theorem pvmBorelOp_indicatorBdd_tendsto_axiom_form (E : ProjectionValuedMeasure 
 
 assert_no_sorry pvmBorelOp_indicatorBdd_tendsto_axiom_form
 assert_pure_kernel ProjectionValuedMeasure.pvmBorelOp_indicatorBdd_tendsto_axiom_form
-
-private theorem conj_truncFun_mul_eq (f : ℝ → ℂ) (n m : ℕ) (hnm : n ≤ m)
-    (t : ℝ) :
-    starRingEnd ℂ (truncFun f n t) * truncFun f m t =
-    starRingEnd ℂ (truncFun f n t) * truncFun f n t := by
-  simp only [truncFun]
-  split_ifs with h1 h2
-  ·
-    rfl
-  ·
-    exact absurd (h1.trans (Nat.cast_le.mpr hnm)) h2
-  ·
-    simp [map_zero]
-  ·
-    simp [map_zero]
 
 end ProjectionValuedMeasure
 

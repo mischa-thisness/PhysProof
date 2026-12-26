@@ -2,7 +2,6 @@ import PhysProof.Physics.QFT.Constructive.WilsonTemporalGroundState
 import PhysProof.Physics.QFT.Constructive.WilsonTemporalGaugeCovariance
 import PhysProof.Physics.QFT.Constructive.WilsonTemporalConstantState
 import PhysProof.Analysis.RealComplexL2Jentzsch
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Wilson Temporal Vacuum — Formalizes gauge invariance of the temporal-gauge slice ground state and `ne_zero_of_ae_pos`. -/

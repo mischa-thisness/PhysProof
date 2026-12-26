@@ -1,4 +1,3 @@
-import Mathlib.Util.AssertNoSorry
 import OAI.MathematicalPhysics.PEPSSubvolume.Subvolume
 import PhysProof.Physics.Quantum.GridState
 import PhysProof.Util.AssertPureKernel

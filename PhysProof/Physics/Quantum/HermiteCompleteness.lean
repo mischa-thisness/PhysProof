@@ -6,7 +6,6 @@ import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.Analysis.SpecialFunctions.Exponential
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Hermite completeness — The Hermite functions phi_n of HarmonicOscillator.lean (the ladder-built oscillator eigenfunctions) form a Hilbert basis of L2(R, C) for Lebesgue measure. -/

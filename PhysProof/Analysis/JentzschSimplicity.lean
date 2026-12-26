@@ -4,7 +4,6 @@ import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.MeasureTheory.Measure.Count
 import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Jentzsch simplicity — Jentzsch's theorem on L2(X, mu), real scalars. A positivity-improving bounded operator T has |Tf| <= T|f| a.e.. -/

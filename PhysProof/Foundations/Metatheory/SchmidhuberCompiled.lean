@@ -6,7 +6,6 @@ import PhysProof.Foundations.InformationTheory.PrequentialProgress
 import PhysProof.Foundations.InformationTheory.BayesLearnerProgress
 import PhysProof.Foundations.InformationTheory.SourceCoding
 import PhysProof.Foundations.ItFromBit.ShortGapDetector
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Schmidhuber Compiled — J. Schmidhuber, "Simple Algorithmic Theory of Subjective Beauty, Novelty, Surprise, Interestingness, Attention, Curiosity, Creativity, Art, Science, Music, Jokes", J. -/

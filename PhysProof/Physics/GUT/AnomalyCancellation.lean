@@ -12,7 +12,6 @@ import PhysProof.Algebra.LieGroup.Representations
 import PhysProof.Algebra.LieGroup.EuclideanSpin10LieAction
 import PhysProof.ThirdParty.DeepMind.GUTAnomaly.ConcreteReps
 import PhysProof.Linter
-import Mathlib.Util.AssertNoSorry
 
 /-! Gauge anomaly cancellation for GUT representations — the group-theoretic miracle that makes SU(5) consistent. -/
 
@@ -574,7 +573,4 @@ assert_pure_kernel spin10_anomaly_coordinate_derivative
 
 theorem three_gen_fermion_count : 3 * 16 = 48 := by norm_num
 
-end PhysProof
-
-namespace PhysProof
 end PhysProof

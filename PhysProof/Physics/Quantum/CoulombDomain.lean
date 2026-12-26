@@ -74,8 +74,6 @@ theorem coulombAction_memLp (Z : ℝ) (f : SchwartzMap Space ℂ) :
   · exact (memLp_finsetSum _ (fun a _ => coulomb_second_derivative_memLp f _)).const_mul _
   · exact coulombPotential_memLp Z f
 
-example (f : SchwartzMap Space ℂ) : MemLp (coulombAction 1 f) 2 :=
-  coulombAction_memLp 1 f
 assert_pure_kernel schwartz_weak_gradient
 assert_pure_kernel schwartz_hardy
 assert_pure_kernel coulombPotential_memLp

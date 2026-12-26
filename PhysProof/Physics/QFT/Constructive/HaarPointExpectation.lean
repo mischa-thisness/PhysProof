@@ -106,9 +106,6 @@ end WilsonGibbs
 end PhysProof
 
 namespace PhysProof.WilsonGibbs
-end PhysProof.WilsonGibbs
-
-namespace PhysProof.WilsonGibbs
 assert_pure_kernel gibbsMeasure_zero
 assert_pure_kernel plaqObservable_centerFlip_mul
 assert_pure_kernel plaqExpectation_haar_zero

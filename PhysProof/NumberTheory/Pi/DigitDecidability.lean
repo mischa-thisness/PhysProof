@@ -4,7 +4,6 @@ import Mathlib.Computability.PartrecCode
 import Mathlib.Computability.Primrec.List
 import Mathlib.Data.Nat.Log
 import Mathlib.Tactic
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Foundations.ComputableAnalysis.ComputableReal
 import PhysProof.Foundations.Probability.MartinLofRandomness
 import PhysProof.NumberTheory.Pi.BorelNormality

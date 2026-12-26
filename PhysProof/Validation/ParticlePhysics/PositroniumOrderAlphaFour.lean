@@ -3,7 +3,6 @@ import PhysProof.Validation.FundamentalConstantsTest
 import PhysProof.Validation.EmpiricalDischarge
 import PhysProof.Validation.Falsifiability
 import PhysProof.Validation.TestablePrediction
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Positronium Order Alpha Four — HydrogenLikeLadderTest meets the Fee 1993 positronium 1³S₁–2³S₁ interval with the naive Bohr value (3/8)R∞c and finds it 83.5 GHz (−6.77×10⁻⁵) too high. -/

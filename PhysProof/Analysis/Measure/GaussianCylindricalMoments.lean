@@ -2,7 +2,6 @@ import Mathlib.Analysis.LocallyConvex.WeakDual
 import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.Probability.Distributions.Gaussian.Basic
 import Mathlib.Probability.Distributions.Gaussian.Real
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Analysis.Measure.GaussianCylindrical
 import PhysProof.Analysis.Measure.RapidDecreaseWhiteNoise
 import PhysProof.Util.AssertPureKernel

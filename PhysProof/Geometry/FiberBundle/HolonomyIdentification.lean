@@ -1,6 +1,5 @@
 import PhysProof.Geometry.FiberBundle.UnitaryBundleLiftStatementAudit
 import PhysProof.Geometry.FiberBundle.PlanarConnectionC1
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! The −ε²·F identification for the constant connection — road-002 U6a — the identification theorem, For a constant planar connection the rectangle holonomy satisfies ‖rectHolonomy. -/
@@ -545,9 +544,6 @@ example : StatementAudit.ConstIdentification (1 : Quaternion ℝ) 1 0 0 :=
 end Identification
 end UnitaryBundleLift
 end PhysProof
-
-namespace PhysProof.UnitaryBundleLift.Identification
-end PhysProof.UnitaryBundleLift.Identification
 
 namespace PhysProof.UnitaryBundleLift.Identification
 assert_pure_kernel norm_exp_le

@@ -1,5 +1,4 @@
 import Mathlib.MeasureTheory.Constructions.BorelSpace.Metrizable
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Analysis.Measure.RapidDecreaseDiagonalGaussian
 import PhysProof.Analysis.Measure.RapidDecreaseWhiteNoiseCoordinates
 import PhysProof.Util.AssertPureKernel

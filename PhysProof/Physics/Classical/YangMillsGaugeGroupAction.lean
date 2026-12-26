@@ -4,7 +4,6 @@ import Mathlib.Analysis.Calculus.FDeriv.Bilinear
 import Mathlib.Analysis.Calculus.FDeriv.Star
 import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.Topology.Algebra.Module.FiniteDimension
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Yang Mills Gauge Group Action — For the unitary gauge transformation A' = g A g^dagger - (dg) g^dagger of a flat-space GaugeField with analytic g. -/

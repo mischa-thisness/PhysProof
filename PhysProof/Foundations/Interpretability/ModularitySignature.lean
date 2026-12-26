@@ -5,7 +5,6 @@ import Mathlib.Analysis.Calculus.FDeriv.Prod
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Modularity Signature (the smoking gun is a chain rule) — The gradient signatures of graph modularity — AI Feynman 2.0, Table 1 — as theorems of real calculus. -/

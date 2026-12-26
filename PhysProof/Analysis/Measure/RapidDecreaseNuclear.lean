@@ -2,7 +2,6 @@ import Mathlib.Analysis.InnerProductSpace.l2Space
 import Mathlib.Analysis.LocallyConvex.WithSeminorms
 import Mathlib.Analysis.PSeries
 import Mathlib.Data.Rat.Cast.Order
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Analysis.Measure.Minlos
 import PhysProof.Util.AssertPureKernel
 

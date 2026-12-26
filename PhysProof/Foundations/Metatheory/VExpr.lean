@@ -1,5 +1,4 @@
 import PhysProof.Linter
-import Mathlib.Data.Set.Card
 
 /-! Lean4Lean VExpr — Verified expression types from Lean4Lean — the actual mathematical objects the Lean kernel operates on, ported for use in the Digital Physics Bootstrap. -/
 
@@ -53,14 +52,6 @@ inductive VLocalDecl where
 
 abbrev VCtx := List VLocalDecl
 
-inductive Reduction where
-  | beta : Reduction
-  | delta : Reduction
-  | iota : Reduction
-  | zeta : Reduction
-  | eta : Reduction
-  deriving Repr, DecidableEq, Inhabited
-
 inductive TypeCheckResult where
   | accepted : TypeCheckResult
   | rejected (reason : String) : TypeCheckResult
@@ -70,8 +61,5 @@ inductive TypeCheckResult where
 def typeCheck (_env : VEnv) (_decl : VConstant) (_fuel : Nat) :
     TypeCheckResult :=
   .outOfFuel
-
-noncomputable def VEnv.size (env : VEnv) : Nat :=
-  Set.ncard {n : Lean.Name | (env.constants n).isSome}
 
 end PhysProof.Metatheory

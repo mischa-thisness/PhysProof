@@ -1,5 +1,4 @@
 import PhysProof.Analysis.Distribution.OperatorValuedDistribution
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Adjoint existence is a field, not a theorem — The pre-2026-09-17 field set of OperatorValuedDistribution, frozen verbatim as OVDWithoutAdjointExistence. -/

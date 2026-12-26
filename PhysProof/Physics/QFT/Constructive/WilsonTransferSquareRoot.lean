@@ -3,7 +3,6 @@ import PhysProof.Physics.QFT.Constructive.WilsonEvenTorusReflection
 import PhysProof.Physics.QFT.Constructive.WilsonEvenTorusLinkReflection
 import PhysProof.Physics.QFT.Constructive.WilsonBlockTower
 import PhysProof.Physics.QFT.Constructive.TransferMatrix
-import PhysProof.Util.AssertNotAxiom
 
 /-! Wilson Transfer Square Root — Despite the module name, no theorem here is stated for `WilsonTransferL2.transfer` or for the `transferMatrix` of an action that couples adjacent slices. -/
 

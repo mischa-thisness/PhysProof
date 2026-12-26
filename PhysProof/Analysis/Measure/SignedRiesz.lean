@@ -537,11 +537,6 @@ lemma bddNegPartExtCLM_nonneg (φ : C(K, ℝ) →L[ℝ] ℝ) {f : C(K, ℝ)}
   rw [posPart_of_nonneg hf, negPart_of_nonneg hf, bddPosPart_zero, sub_zero]
   linarith [phi_le_bddPosPart φ hf]
 
-private lemma zero_le_iff_pointwise (f : C(K, ℝ)) :
-    0 ≤ f ↔ ∀ x, 0 ≤ f x := by
-  rw [ContinuousMap.le_def]
-  simp
-
 noncomputable def bddPosPartExtPLM (φ : C(K, ℝ) →L[ℝ] ℝ) :
     C(K, ℝ) →ₚ[ℝ] ℝ :=
   PositiveLinearMap.mk (bddPosPartExtL φ) (by

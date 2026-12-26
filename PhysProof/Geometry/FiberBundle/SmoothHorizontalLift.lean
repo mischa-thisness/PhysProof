@@ -11,7 +11,6 @@ import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 import Mathlib.Topology.Algebra.Star
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Geometry.FiberBundle.MatrixHorizontalLift
 import PhysProof.Util.AssertPureKernel
 

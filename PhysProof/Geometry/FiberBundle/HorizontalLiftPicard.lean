@@ -378,13 +378,6 @@ example : ¬ ∃ v : ℝ, HasDerivWithinAt
     (hasDerivWithinAt_const _ _ _) ?_ (by norm_num) (by norm_num)
   simpa using (hasDerivWithinAt_id ((1 : ℝ)/2) (Set.Icc ((1:ℝ)/2) 1)).sub_const (1/2 : ℝ)
 
-example : HasDerivWithinAt
-    (fun u : ℝ => if u ≤ (1/2 : ℝ) then u else u) (1 : ℝ)
-    (Set.Icc (0 : ℝ) 1) (1/2 : ℝ) := by
-  convert hasDerivWithinAt_id ((1 : ℝ)/2) (Set.Icc (0:ℝ) 1) using 1
-  funext u
-  simp
-
 theorem abelianLift_shiftedFTC_hasDerivWithinAt [CompleteSpace E]
     (D : AbelianTrivConnectionData B E) (hcont : Continuous D.drift)
     (c : E) (s t : ℝ) (S : Set ℝ) :

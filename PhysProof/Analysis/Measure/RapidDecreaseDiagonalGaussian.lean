@@ -1,5 +1,4 @@
 import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Analysis.Measure.Cylindrical
 import PhysProof.Analysis.Measure.GaussianCylindrical
 import PhysProof.Analysis.Measure.RapidDecreaseNuclear

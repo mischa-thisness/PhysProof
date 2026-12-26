@@ -2,7 +2,6 @@ import PhysProof.Util.HeadlineScope
 import PhysProof.Util.AssertPureKernel
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Tactic.Linarith
-import Mathlib.Util.AssertNoSorry
 
 /-! Statement Fidelity — Tao SAIR claim tags, 0F5X premise vacuity, and bound collapse. -/
 

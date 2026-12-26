@@ -2678,65 +2678,6 @@ theorem specProj_singleton_eq_zero_of_no_eigenvector (lam : ℝ)
 
 end SpectrumSupport
 
-section Probes
-
-variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-
-example (T : BoundedSelfAdjoint H) (v : H) (f : C_c(ℝ, ℝ)) :
-    ∫ t, f t ∂(RMKSpectral.diagMeasure T v) =
-      Complex.re (@inner ℂ H _ v ((T.cfcApply ⇑f).toClm v)) :=
-  RMKSpectral.diagMeasure_integral T v f
-
-example (T : BoundedSelfAdjoint H) [Nontrivial H] (v : H) :
-    RMKSpectral.diagMeasure T v Set.univ = ENNReal.ofReal (‖v‖ * ‖v‖) :=
-  RMKSpectral.diagMeasure_univ T v
-
-example {μ ρ : MeasureTheory.Measure ℝ} [MeasureTheory.IsFiniteMeasure μ]
-    [MeasureTheory.IsFiniteMeasure ρ]
-    (h : ∀ f : C_c(ℝ, ℝ), ∫ t, f t ∂μ = ∫ t, f t ∂ρ) : μ = ρ :=
-  RMKSpectral.engine_eq h
-
-example (T : BoundedSelfAdjoint H) (f : ℝ → ℝ) (x y : H) :
-    Complex.re (@inner ℂ H _ (x + y) ((T.cfcApply f).toClm (x + y))) -
-      Complex.re (@inner ℂ H _ (x - y) ((T.cfcApply f).toClm (x - y))) =
-    4 * Complex.re (@inner ℂ H _ x ((T.cfcApply f).toClm y)) :=
-  RMKSpectral.re_inner_cfc_pair T f x y
-
-example (T : BoundedSelfAdjoint H) [Nontrivial H] (S : Set ℝ) (x y z : H) :
-    RMKSpectral.polarRe T S x (y + z) =
-      RMKSpectral.polarRe T S x y + RMKSpectral.polarRe T S x z :=
-  RMKSpectral.polarRe_add_right T S x y z
-
-example (T : BoundedSelfAdjoint H) [Nontrivial H] (S : Set ℝ) (x : H) :
-    @inner ℂ H _ x ((RMKSpectral.specProj T S) x) =
-      ((RMKSpectral.diagMass T x S : ℝ) : ℂ) :=
-  RMKSpectral.inner_specProj_diag T S x
-
-example (T : BoundedSelfAdjoint H) [Nontrivial H] :
-    RMKSpectral.specProj T (∅ : Set ℝ) = 0 :=
-  RMKSpectral.specProj_empty T
-
-example (T : BoundedSelfAdjoint H) [Nontrivial H] :
-    RMKSpectral.specProj T (Set.univ : Set ℝ) = 1 :=
-  RMKSpectral.specProj_univ T
-
-example (T : BoundedSelfAdjoint H) [Nontrivial H] (x : H) :
-    Filter.Tendsto (fun n : ℕ =>
-      (BorelPVM.stepApprox (RMKSpectral.spectralBorelPVM T)
-        (fun t : ℝ => (t : ℂ)) n) x)
-      Filter.atTop (nhds (T.toClm x)) :=
-  RMKSpectral.stepApprox_tendsto T x
-
-example (T : BoundedSelfAdjoint H) [Nontrivial H] (n : ℕ) (x : H) :
-    ‖(BorelPVM.stepApprox (RMKSpectral.spectralBorelPVM T)
-        (fun t : ℝ => (t : ℂ)) n) x - T.toClm x‖ ^ 2
-      = ∫ t, (RMKSpectral.gridSymbol n t - RMKSpectral.idCut T t) *
-          (RMKSpectral.gridSymbol n t - RMKSpectral.idCut T t)
-          ∂(RMKSpectral.diagMeasure T x) :=
-  RMKSpectral.norm_stepApprox_sub_sq T n x
-
-end Probes
-
 end RMKSpectral
 
 end PhysProof

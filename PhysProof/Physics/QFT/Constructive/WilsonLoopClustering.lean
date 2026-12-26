@@ -2,7 +2,6 @@ import PhysProof.Physics.QFT.Constructive.WilsonStrongCouplingDecay
 import PhysProof.Physics.QFT.Constructive.WilsonOpenPathSelection
 import PhysProof.Physics.QFT.Constructive.WilsonReflectedRectangle
 import PhysProof.Physics.QFT.Constructive.RectangleHaarPoint
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Rectangular Wilson loops as a certified M2 observable class — The rectangular Wilson loop observable of any extent `I × J` is a bounded, Borel-measurable. -/

@@ -94,9 +94,6 @@ end WilsonGibbs
 end PhysProof
 
 namespace PhysProof.WilsonGibbs
-end PhysProof.WilsonGibbs
-
-namespace PhysProof.WilsonGibbs
 assert_pure_kernel abs_re_trace_le
 assert_pure_kernel abs_plaqObservable_le_one
 assert_pure_kernel integrable_plaqObservable

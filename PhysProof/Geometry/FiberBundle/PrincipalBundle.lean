@@ -339,14 +339,6 @@ assert_no_sorry global_section_iff_trivial
 assert_no_sorry PrincipalBundle.discrete_base_of_isOpenMap_orbit
 assert_no_sorry PrincipalBundle.product_real_section_and_orbit_not_isOpenMap
 
-section SmokeTests
-variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
-variable {P : Type*} [TopologicalSpace P] [MulAction G P]
-variable {M : Type*} [TopologicalSpace M]
-variable (PB : PrincipalBundle G P M)
-
-end SmokeTests
-
 example {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] :
     HasContinuousDivision G (fun _ : G => ()) :=
   ⟨fun pq => pq.2 * pq.1⁻¹, (continuous_snd.mul continuous_fst.inv).continuousOn,

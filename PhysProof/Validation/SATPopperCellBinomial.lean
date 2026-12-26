@@ -1,7 +1,6 @@
 import PhysProof.Validation.SATHardnessTest
 import Mathlib.Data.Nat.Choose.Bounds
 import Mathlib.Tactic.NormNum.NatFactorial
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! SAT Popper Cell Binomial — The sampling step of the random-3-SAT Popper cell, in the kernel. -/

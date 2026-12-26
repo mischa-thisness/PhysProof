@@ -14,7 +14,6 @@ import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Logic.Function.Basic
 import Mathlib.Logic.Function.Iterate
 import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Wheeler Universe-as-Computer Catalogue — Consolidated 48-metaphor formalization across architecture, information reduction, discreteness, reversibility, simulation, and thermodynamics. -/

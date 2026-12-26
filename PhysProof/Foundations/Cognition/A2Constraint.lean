@@ -87,13 +87,6 @@ example :
     a2LandauerConstraint.guard ⟨20, 310, 10 ^ 15⟩ := by
   constructor <;> rfl
 
-example (l : ℝ) (hlo : (6931 : ℝ) / 10000 < l) (hhi : l < 6932 / 10000)
-    (s : MeteredAgentState) (hg : a2LandauerConstraint.guard s)
-    (hr : 0 ≤ s.eraseRate)
-    (hl : s.eraseRate * ((1380649 : ℝ) / 10 ^ 29 * s.temp_K * l) ≤ s.power_W) :
-    s.eraseRate < 68 / 10 * 10 ^ 21 :=
-  a2Landauer_entailed_by_physics l hlo hhi s hg hr hl
-
 example : ((a2FinitudeConstraint ℝ (Set.Icc 0 1) isCompact_Icc).Holds) :=
   a2Finitude_holds ℝ (Set.Icc 0 1) isCompact_Icc
 

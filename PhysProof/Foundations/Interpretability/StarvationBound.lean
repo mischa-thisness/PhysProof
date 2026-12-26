@@ -2,7 +2,6 @@ import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.Nat.Log
 import Mathlib.Data.Nat.Factorial.Basic
 import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Starvation Bound (identification is counting) — The counting content of Tegmark's "intelligence through starvation". -/

@@ -1,5 +1,4 @@
 import PhysProof.Foundations.QuantumDarwinism.ClassicalBroadcast
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Synergy Broadcast (CAS Counterexample) — The synergy counterexample — the dual of casBroadcastSetup. -/
@@ -198,17 +197,6 @@ example : fragmentMutualInfo (synergyBroadcastSetup 3) {0, 1} = 0 :=
 
 end QuantumDarwinism
 
-end PhysProof
-
-namespace PhysProof
-assert_no_sorry QuantumDarwinism.synergy_I_proper
-assert_no_sorry QuantumDarwinism.synergy_I_univ
-assert_no_sorry QuantumDarwinism.synergy_no_plateau
-assert_no_sorry QuantumDarwinism.synergy_minSufficientFraction
-assert_no_sorry QuantumDarwinism.synergy_redundancy
-assert_no_sorry QuantumDarwinism.synergy_not_pure
-assert_no_sorry QuantumDarwinism.synergy_zero_violates_arakiLieb
-assert_no_sorry QuantumDarwinism.synergy_arakiLieb
 end PhysProof
 
 namespace PhysProof.QuantumDarwinism

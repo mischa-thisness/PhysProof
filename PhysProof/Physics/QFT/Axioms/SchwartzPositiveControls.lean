@@ -652,20 +652,6 @@ theorem permute_mul {n : ℕ} (σ τ : Equiv.Perm (Fin n)) (f : Test n) :
   ext x
   simp only [permute_apply, blockPermConfig_mul]
 
-example : SupportedInPositiveTime (shiftedBump 1) := shiftedBump_supportedInPositiveTime 1
-example : ¬ SupportedInPositiveTime (unitBump 1) := unitBump_not_supportedInPositiveTime one_pos
-example : Nontrivial (OSPreHilbert (reflectedProductForm (integral 2))
-    (isOSReflectionPositive_reflectedProductForm (integral 2))) :=
-  osPreHilbert_reflectedProductForm_integral_nontrivial 2
-example : Module.rank ℝ (OSPreHilbert (reflectedProductForm (integral 3))
-    (isOSReflectionPositive_reflectedProductForm (integral 3))) = 1 :=
-  rank_osPreHilbert_reflectedProductForm_integral 3
-example : Nontrivial (OSPreHilbert timeKernelForm isOSReflectionPositive_timeKernelForm) :=
-  osPreHilbert_timeKernelForm_nontrivial
-example : osTimeTranslate timeKernelForm isOSReflectionPositive_timeKernelForm
-    isBlockTranslateInvariant_timeKernelForm 2 (by norm_num) ≠ LinearMap.id :=
-  osTimeTranslate_timeKernelForm_ne_id 2 (by norm_num)
-
 assert_pure_kernel unitBump_eq_zero_of_two_le_norm
 assert_pure_kernel unitBump_pos_at_zero
 assert_pure_kernel unitBump_not_supportedInPositiveTime

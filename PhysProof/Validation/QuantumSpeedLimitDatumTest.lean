@@ -1,9 +1,7 @@
 import PhysProof.Validation.TestablePrediction
 import PhysProof.Validation.Falsifiability
 import PhysProof.Foundations.InformationThermodynamics.MargolusLevitin
-import PhysProof.Util.AssertNotAxiom
 import PhysProof.Util.AssertPureKernel
-import Mathlib.Util.AssertNoSorry
 
 /-! Margolus-Levitin Falsifier Chain — spectral realization test — The empirical implication for the Margolus-Levitin action bound. -/
 

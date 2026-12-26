@@ -161,10 +161,6 @@ theorem cmc_capacity_eq_cycleRate {moduleCap : ℝ}
   simp only [cmcNet, Net.capacity]
   exact min_eq_right hfed
 
-example : NewellLevel.all.length = 12 ∧
-    NewellLevel.months.exponent - NewellLevel.organelle.exponent = 11 := by
-  exact ⟨rfl, newellLadder_spans_eleven_decades⟩
-
 example : (cmcNet 100).capacity = 20 := by
   have h : ((cognitiveCycleRate : ℚ) : ℝ) ≤ (100 : ℝ) := by
     norm_num [cognitiveCycleRate]
@@ -174,10 +170,6 @@ example : (cmcNet 100).capacity = 20 := by
 example : (cmcParallelNet 1000 1000 1000 1000).capacity ≤ 20 := by
   have h := cmcParallel_throughput_le_cycleRate 1000 1000 1000 1000
   simpa [cognitiveCycleRate] using h
-
-example : (10 : ℚ) / 1000 < cognitiveCyclePeriod ∧
-    cognitiveCyclePeriod < (100 : ℚ) / 1000 :=
-  cognitiveCycle_between_circuit_and_act
 
 end PhysProof.Cognition
 

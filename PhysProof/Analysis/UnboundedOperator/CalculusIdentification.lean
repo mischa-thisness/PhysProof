@@ -1,7 +1,6 @@
 import PhysProof.Analysis.UnboundedOperator.PVMIntegration
 import PhysProof.Analysis.UnboundedOperator.OffDiagOperator
 import PhysProof.Util.AssertPureKernel
-import Mathlib.Util.AssertNoSorry
 
 /-! Identification of two spectral calculi — Two bounded measurable operator constructions for the same all-sets PVM agree through their common inner-product characterisation. -/
 

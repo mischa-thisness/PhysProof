@@ -29,11 +29,6 @@ theorem schwarzschildLapse_at_horizon (M : ℝ) (hM : M ≠ 0) :
 def schwarzschildNullPotential (M r : ℝ) : ℝ :=
   (1 - 2 * M / r) / r ^ 2
 
-theorem schwarzschildNullPotential_eq_inv_sub (M r : ℝ) (hr : r ≠ 0) :
-    schwarzschildNullPotential M r = (r ^ 2)⁻¹ - 2 * M * (r ^ 3)⁻¹ := by
-  unfold schwarzschildNullPotential
-  field_simp [hr]
-
 def schwarzschildNullPotentialDeriv (M r : ℝ) : ℝ :=
   2 * (3 * M - r) / r ^ 4
 
@@ -164,9 +159,6 @@ theorem shadowAngularDiameter_universal_scaling (M D α β : ℝ) (hβ : β ≠ 
   refine ⟨?_, ?_⟩
   · field_simp [hβ]
   · field_simp [hβ]
-
-example : criticalImpactParameter 1 = 3 * Real.sqrt 3 * 1 :=
-  criticalImpactParameter_eq_three_sqrt_three 1
 
 assert_pure_kernel hasDerivAt_schwarzschildNullPotential
 assert_pure_kernel schwarzschildNullPotentialDeriv_eq_zero_iff

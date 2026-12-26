@@ -1,6 +1,5 @@
 import PhysProof.Validation.Measurement
 import PhysProof.Validation.TestablePrediction
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! TheoPhysEval Validation (arXiv:2610.16733, Gemini 4 Argon) — Empirical benchmark measurements, API tariff verification, bibliographic audit counts. -/

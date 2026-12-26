@@ -1,6 +1,5 @@
 import PhysProof.Validation.SATHardnessTest
 import PhysProof.Foundations.Complexity.SATComputabilityBridge
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! 3-SAT Computability Empirical Bridge — Computable threshold coupled with n=60 benchmarks. -/

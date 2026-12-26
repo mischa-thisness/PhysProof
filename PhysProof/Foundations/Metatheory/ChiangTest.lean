@@ -1,6 +1,5 @@
 import PhysProof.Foundations.Awareness.Core
 import PhysProof.Foundations.Awareness.Separation
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Chiang Test (AWARENESS adversarial audit) — Ted Chiang's Atlantic essay No, Artificial Intelligence Is Not Conscious (2026-06-03) compiled into a machine-checkable adversarial. -/

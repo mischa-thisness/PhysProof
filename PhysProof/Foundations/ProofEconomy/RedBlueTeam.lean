@@ -4,7 +4,6 @@ import Mathlib.Data.Real.Basic
 import Mathlib.Order.MinMax
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FieldSimp
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Red Team / Blue Team (weakest link and additive review) — Tao's red-team/blue-team asymmetry (Mastodon, 2025-07-25) as set algebra. Companion paper: Math 2.0, Compiled. -/

@@ -7,7 +7,6 @@ import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Physics.Quantum.BellTheorem
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Validation.RawData.MicroKernel

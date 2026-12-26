@@ -3,7 +3,6 @@ import PhysProof.Validation.Falsifiability
 import PhysProof.Physics.Quantum.BellTheorem
 import PhysProof.Physics.Quantum.PauliCHSH
 import PhysProof.Validation.ParticlePhysics.BellTest
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Eight published CHSH S-values (1998–2022) on six physical platforms — photons, NV spins, trapped ions, neutral atoms, superconducting qubits, Josephson phase qubits. -/

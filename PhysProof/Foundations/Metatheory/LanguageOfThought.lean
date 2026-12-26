@@ -1,7 +1,6 @@
 import PhysProof.Foundations.Awareness.Core
 import PhysProof.Foundations.Awareness.AlphabetRelativity
 import PhysProof.Foundations.InformationTheory.CrossEntropyKL
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Language of Thought (Kean et al. 2026, compiled) — Kean et al., Evidence from formal logical reasoning reveals that the language of thought is not natural language. -/

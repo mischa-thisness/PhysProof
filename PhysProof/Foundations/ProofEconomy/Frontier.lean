@@ -1,6 +1,5 @@
 import Mathlib.Data.Set.Finite.List
 import Mathlib.Order.Interval.Set.Infinite
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Problem Frontier (difficulty is unbounded) — Slide 8 of Tao's Math 2.0 lecture as a pigeonhole theorem, with its converse and with what the pigeonhole does not say. -/

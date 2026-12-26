@@ -1,5 +1,4 @@
 import PhysProof.Physics.QFT.Constructive.WilsonTorusSymmetry
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Individual SU(2) plaquette signs on finite tori — Establishes that for every dimension at least two and side length at least two. -/

@@ -1,6 +1,5 @@
 import Mathlib.Analysis.Normed.Lp.lpSpace
 import Mathlib.Topology.Algebra.Module.Basic
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Separability of `lp E p` over a countable index — `lp E p` is a separable (hence second-countable) space whenever the index type is countable. -/

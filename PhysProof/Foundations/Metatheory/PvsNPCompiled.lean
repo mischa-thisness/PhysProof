@@ -4,7 +4,6 @@ import PhysProof.Foundations.Complexity.BoundedVerificationAsymmetry
 import PhysProof.Foundations.Complexity.RandomSAT
 import PhysProof.Foundations.Complexity.PhysicalSearchBudget
 import PhysProof.Foundations.Interpretability.VerificationAsymmetry
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! P versus NP, Compiled (the polynomial haystack) — P versus NP compiled into a machine-checkable register-sort. Companion paper: The Polynomial Haystack, Compiled. -/

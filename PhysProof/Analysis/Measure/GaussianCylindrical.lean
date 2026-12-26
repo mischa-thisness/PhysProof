@@ -1,5 +1,4 @@
 import Mathlib.Probability.Distributions.Gaussian.Multivariate
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Analysis.Measure.Minlos
 import PhysProof.Util.AssertPureKernel
 

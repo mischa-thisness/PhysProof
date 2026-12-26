@@ -4,7 +4,6 @@ import Mathlib.Combinatorics.SimpleGraph.Finite
 import Mathlib.Order.Interval.Finset.Fin
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Data.ZMod.Basic
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! The plaquette graph of the periodic lattice, with a degree bound — road-2026-10-07-001 U2. The genuine plaquettes of the d-dimensional periodic lattice of side L, as (site, μ<ν). -/
@@ -312,9 +311,6 @@ example (L : ℕ) [NeZero L] (p : TorusPlaq 4 L) :
 
 end WilsonPlaquetteGraph
 end PhysProof
-
-namespace PhysProof.WilsonPlaquetteGraph
-end PhysProof.WilsonPlaquetteGraph
 
 namespace PhysProof.WilsonPlaquetteGraph
 assert_pure_kernel plaqTuple_mk

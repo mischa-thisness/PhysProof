@@ -1,6 +1,5 @@
 import PhysProof.Foundations.QuantumDarwinism.DensityOperator
 import PhysProof.Physics.Quantum.GridBellControl
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Density Operator Bridge — Bidirectional `DensityOperator H ≃ MState ι` isomorphism and reduced lattice-state entropy bridge. -/

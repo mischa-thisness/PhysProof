@@ -3,7 +3,6 @@ import PhysProof.Algebra.LieGroup.Representations
 import PhysProof.Algebra.LieGroup.SU2PolynomialUnitaryClebschGordan
 import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! SU(2) Spin-j Irreducible Representations — The irreducible representations of SU(2) are labeled by a half-integer spin j = 0, 1/2, 1, 3/2. -/
@@ -1055,7 +1054,4 @@ assert_pure_kernel uncoupledTwiceMagWeight_highest
 assert_pure_kernel sum_uncoupledTwiceMagWeight_eq_zero
 assert_pure_kernel sum_coupledTwiceMagWeight_eq_zero
 
-end PhysProof.SU2Irreps
-
-namespace PhysProof.SU2Irreps
 end PhysProof.SU2Irreps

@@ -1,7 +1,6 @@
 import Mathlib.Algebra.Star.Subalgebra
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Analysis.SpectralTheory.BorelPVM4FunctionalCalculus
 import PhysProof.Physics.QFT.Axioms.HaagKastler
 import PhysProof.Util.AssertPureKernel

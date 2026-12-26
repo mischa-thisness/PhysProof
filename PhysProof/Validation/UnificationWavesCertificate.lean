@@ -1,4 +1,3 @@
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Analysis.Measure.BrenierStabilityBridge
 import PhysProof.Analysis.Measure.FKCRTBridge
 import PhysProof.Analysis.Measure.RokhlinMixingBridge

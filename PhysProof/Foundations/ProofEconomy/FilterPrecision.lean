@@ -1,6 +1,5 @@
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Topology.Algebra.Order.Field
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Filter Precision (verification, reporting, curation) — One identity, three readings, from Terence Tao's Math 2.0 lecture (Caltech, 2026-10-09), his AI-views summary page. -/

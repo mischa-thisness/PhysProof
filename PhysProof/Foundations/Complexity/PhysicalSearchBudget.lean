@@ -1,5 +1,4 @@
 import PhysProof.Foundations.InformationThermodynamics.UltimateLaptop
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Physical Search Budget (2^n against the universe) — Brute force against the universe: a haystack of `n` bits has `2^n` straws. -/

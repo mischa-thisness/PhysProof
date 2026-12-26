@@ -5,7 +5,6 @@ import PhysProof.Physics.GUT.SymmetryBreaking
 import PhysProof.Validation.ParticlePhysics.WBosonTest
 import PhysProof.Validation.ParticlePhysics.HiggsTest
 import PhysProof.Linter
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Electroweak Doublet Higgs Mechanism — First-principles SU(2)_L × U(1)_Y → U(1)_EM complex doublet Higgs mechanism, 4×4 gauge-boson mass-squared matrix. -/

@@ -4,7 +4,6 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Random 3-SAT, First Moment (the 7/8 clause and its threshold) — Random 3-SAT with replacement, and the Franco–Paull (1983) first-moment bound on its satisfiable fraction. -/

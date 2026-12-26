@@ -3,7 +3,6 @@ import PhysProof.Analysis.UnboundedOperator.BorelGradeCalculus
 import PhysProof.Analysis.SpectralTheory.SpectralUniqueness
 import PhysProof.Util.AssertPureKernel
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Util.AssertNoSorry
 
 /-! Borel PVM Bridge — This module provides pure-kernel consolidation lemmas bridging the legacy all-sets `ProjectionValuedMeasure` interface to `BorelPVM` and establishing the core diagonal spectral. -/
 

@@ -1,7 +1,6 @@
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.Data.Nat.Log
-import Mathlib.Util.AssertNoSorry
 import PhysProof.NumberTheory.Pi.BorelNormality
 import PhysProof.NumberTheory.Pi.DigitDecidability
 import PhysProof.Util.AssertPureKernel

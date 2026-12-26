@@ -1,7 +1,6 @@
 import PhysProof.Foundations.Awareness.Core
 import PhysProof.Foundations.Awareness.Separation
 import PhysProof.Foundations.InformationThermodynamics.SolarComputeSubstrate
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! AWARENESS audit of the Sun — capacity yes, organization open — The four-condition AWARENESS predicate, applied to the Sun — the Lean anchor for the paper The Aware Sun, Compiled. -/

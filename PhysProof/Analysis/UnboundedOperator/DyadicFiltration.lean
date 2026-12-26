@@ -2,7 +2,6 @@ import Mathlib.Probability.Martingale.Convergence
 import Mathlib.MeasureTheory.Function.Floor
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import PhysProof.Util.AssertPureKernel
-import Mathlib.Util.AssertNoSorry
 
 /-! Dyadic filtration and the cell-averaged rule (DyadicFiltration) — The scalar half of road-001 U3a. Builds the dyadic filtration on the real line. -/
 
@@ -423,4 +422,3 @@ assert_pure_kernel PhysProof.Dyadic.cellAvgC
 assert_pure_kernel PhysProof.Dyadic.norm_sq_re_add_I_im_sub
 assert_pure_kernel PhysProof.Dyadic.dyadicCondExpC_tendsto_sq
 assert_pure_kernel PhysProof.Dyadic.cellAvgC_tendsto_sq
-

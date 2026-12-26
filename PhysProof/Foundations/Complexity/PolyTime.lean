@@ -1,5 +1,4 @@
 import Mathlib.Computability.TuringMachine.Computable
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! P and NP over Mathlib's TM2 (P ⊆ NP) — `P` and `NP` over Mathlib's multi-stack Turing-machine model, the inclusion `P ⊆ NP`, the equivalence `NP ⊆ P ↔ P = NP`. -/
@@ -144,35 +143,6 @@ noncomputable def constTrueComputable :
 theorem inP_const_true : InP (fun _ : List Bool => true) := ⟨constTrueComputable⟩
 
 theorem inNP_const_true : InNP (fun _ : List Bool => true) := inP_const_true.toInNP
-
-example : InP (fun _ => true) := inP_const_true
-
-example : InNP (fun _ => true) := inNP_const_true
-
-example : PNeNP ↔ ¬ (∀ L : DecisionProblem, InNP L → InP L) := pNeNP_iff
-
-example : (Polynomial.X + 1 : Polynomial ℕ).eval 5 = 6 := by simp
-
-example : (0 : Polynomial ℕ).eval 7 = 0 := by simp
-
-example : constTrueMachine.step ⟨some (), false, inStacks [true, false]⟩ =
-    some ⟨some (), false, inStacks [false]⟩ := constTrue_step_cons true [false]
-
-example : constTrueMachine.step ⟨some (), false, inStacks []⟩ =
-    some ⟨none, false, outStacks⟩ := constTrue_step_nil
-
-example : (flip bind constTrueMachine.step)^[3]
-    (some ⟨some (), false, inStacks [true, false]⟩) = some ⟨none, false, outStacks⟩ :=
-  constTrue_iter [true, false]
-
-example (p : Polynomial ℕ) (x u : List Bool) (hu : u.length = p.eval x.length) :
-    (x ++ u).length = x.length + p.eval x.length := by
-  simp [hu]
-
-example (p : Polynomial ℕ) (x : List Bool) :
-    ¬ ∃ u : List Bool, u.length = p.eval x.length ∧ (fun _ : List Bool => false) (x ++ u) = true := by
-  rintro ⟨u, _, hV⟩
-  simp at hV
 
 end PhysProof.Complexity
 

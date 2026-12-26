@@ -91,16 +91,6 @@ noncomputable def hermiteFunction : ℕ → (ℝ → ℂ)
   | 0 => fun x => (↑(Real.pi ^ (-(1 : ℝ)/4)) : ℂ) * Complex.exp (-(↑x ^ 2 / 2))
   | n + 1 => fun x => (↑(1 / Real.sqrt (↑(n + 1) : ℝ)) : ℂ) * creationOp (hermiteFunction n) x
 
-private theorem hermiteFunction_zero_differentiableAt (x : ℝ) :
-    DifferentiableAt ℝ (hermiteFunction 0) x := by
-  simp only [hermiteFunction]
-  apply DifferentiableAt.const_mul
-  apply DifferentiableAt.cexp
-  apply DifferentiableAt.neg
-  apply DifferentiableAt.div_const
-  apply DifferentiableAt.pow
-  exact Complex.ofRealCLM.differentiableAt
-
 private theorem hermiteFunction_zero_hasDerivAt (x : ℝ) :
     HasDerivAt (hermiteFunction 0) (-(↑x : ℂ) * hermiteFunction 0 x) x := by
   simp only [hermiteFunction]
@@ -866,14 +856,6 @@ theorem HO_energy_eigenstate (ω : ℝ) (hω : 0 < ω) (n : ℕ) (x : ℝ) :
   rw [hermiteFunction_eigenstate]
   ring
 
-private theorem annihilationOp_add (f g : ℝ → ℂ) (x : ℝ)
-    (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
-    annihilationOp (fun y => f y + g y) x = annihilationOp f x + annihilationOp g x := by
-  unfold annihilationOp positionOp momentumOp
-  have hd : deriv (fun y => f y + g y) x = deriv f x + deriv g x :=
-    (hf.hasDerivAt.add hg.hasDerivAt).deriv
-  rw [hd]; simp only [Complex.real_smul]; ring
-
 private theorem annihilationOp_hermiteFunction_succ (n : ℕ) (x : ℝ) :
     annihilationOp (hermiteFunction (n + 1)) x =
     ↑(Real.sqrt (↑(n + 1) : ℝ)) * hermiteFunction n x := by
@@ -897,11 +879,6 @@ private theorem annihilationOp_hermiteFunction_succ (n : ℕ) (x : ℝ) :
   have : c * (↑n * hermiteFunction n x + hermiteFunction n x) =
       c * (↑n + 1) * hermiteFunction n x := by ring
   rw [this, h_key_C]
-
-private theorem annihilationOp_hermiteFunction_succ_fun (n : ℕ) :
-    annihilationOp (hermiteFunction (n + 1)) =
-    fun x => ↑(Real.sqrt (↑(n + 1) : ℝ)) * hermiteFunction n x :=
-  funext fun x => annihilationOp_hermiteFunction_succ n x
 
 theorem hermiteFunction_three_term_succ (n : ℕ) (x : ℝ) :
     ↑(Real.sqrt (↑(n + 1) : ℝ)) * hermiteFunction n x +
@@ -1939,28 +1916,6 @@ private theorem deriv_csInnerSeries (α : ℂ) (x : ℝ) :
   obtain ⟨u, hu, hbound⟩ := csInnerSeries_deriv_summable_bound α
   exact deriv_tsum_apply hu (fun n => csCoeff_hermiteFunction_differentiable α n) hbound
     (csInnerSeries_summable α 0) x
-
-private theorem csInnerSeries_differentiable (α : ℂ) :
-    Differentiable ℝ (csInnerSeries α) := by
-  obtain ⟨u, hu, hbound⟩ := csInnerSeries_deriv_summable_bound α
-  unfold csInnerSeries
-  exact differentiable_tsum' hu
-    (fun n y => (csCoeff_hermiteFunction_differentiable α n y).hasDerivAt) hbound
-
-private theorem coherentState_differentiable (α : ℂ) :
-    Differentiable ℝ (coherentState α) := by
-  intro x
-  rw [show coherentState α = fun x => Complex.exp (-(Complex.normSq α / 2 : ℂ)) *
-    csInnerSeries α x from rfl]
-  exact DifferentiableAt.const_mul (csInnerSeries_differentiable α x) _
-
-private theorem deriv_coherentState (α : ℂ) (x : ℝ) :
-    deriv (coherentState α) x =
-    Complex.exp (-(Complex.normSq α / 2 : ℂ)) *
-    deriv (csInnerSeries α) x := by
-  rw [show coherentState α = fun x => Complex.exp (-(Complex.normSq α / 2 : ℂ)) *
-    csInnerSeries α x from rfl]
-  exact deriv_const_mul_field _
 
 private theorem csCoeff_shift (α : ℂ) (n : ℕ) :
     csCoeff α (n + 1) * ↑(Real.sqrt (↑(n + 1) : ℝ)) = α * csCoeff α n := by

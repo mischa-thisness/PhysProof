@@ -6,7 +6,6 @@ import PhysProof.Physics.QFT.Constructive.WilsonTransferL2Real
 import Mathlib.MeasureTheory.Group.Integral
 import Mathlib.MeasureTheory.Integral.Pi
 import Mathlib.LinearAlgebra.Eigenspace.Basic
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Wilson Temporal Constant State — `WilsonTemporalTransfer` builds the temporal-gauge one-step slice operator `T_β = temporalTransfer N ds L hβ` on complex `L²` of the spatial slices `U: Edge ds L → SU(N)`. -/

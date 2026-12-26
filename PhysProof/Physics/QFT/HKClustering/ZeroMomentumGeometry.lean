@@ -9,7 +9,6 @@ open MeasureTheory Set Filter Matrix
 open scoped ENNReal Topology
 
 namespace PhysProof
-open private sl2cToLorentzMatrix_mulVec from PhysProof.Physics.QFT.Axioms.PoincareGroup
 
 namespace WightmanTie.ZeroMomentumModel
 open MeasurableMapPVMOnL2 UnboundedOperator MassShellLorentz

@@ -18,12 +18,6 @@ open Matrix Circle Complex
 
 namespace PhysProof
 
-abbrev SMNaiveGroup : Type :=
-  Matrix.specialUnitaryGroup (Fin 3) ℂ ×
-  Matrix.specialUnitaryGroup (Fin 2) ℂ ×
-  ↥(Subgroup.zpowers (Units.mk0 (Complex.exp (2 * Real.pi * Complex.I / 6))
-    (Complex.exp_ne_zero _)))
-
 def StandardModelGroup : Type :=
   Matrix.specialUnitaryGroup (Fin 3) ℂ ×
   Matrix.specialUnitaryGroup (Fin 2) ℂ ×

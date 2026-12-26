@@ -4,7 +4,6 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 import Mathlib.Analysis.InnerProductSpace.Dual
 import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mathlib.Util.AssertNoSorry
 
 /-! Spectral integral operator off the diagonal (OffDiagOperator) — The Reed-Simon construction of the bounded spectral integral operator from the polarised off-diagonal spectral. -/
 
@@ -418,29 +417,6 @@ theorem offDiagOp_isSelfAdjoint (E : ProjectionValuedMeasure H) (f : ℝ → ℂ
   refine ext_inner_left ℂ fun x => ?_
   rw [offDiagOp_inner, offDiagOp_inner]
   simp only [hf_real]
-
-example (E : ProjectionValuedMeasure H) {S : Set ℝ} (hS : MeasurableSet S) (x y : H) :
-    offDiagForm E (S.indicator fun _ => (1 : ℂ)) (indicator_one_bdd S)
-      (indicator_one_measurable hS) x y = @inner ℂ H _ x ((E.proj S).toClm y) := by
-  rw [offDiagForm_apply]
-  exact offDiagIntegral_indicator E x y hS
-
-example (E : ProjectionValuedMeasure H) {S : Set ℝ} (hS : MeasurableSet S) :
-    offDiagOp E (S.indicator fun _ => (1 : ℂ)) (indicator_one_bdd S)
-      (indicator_one_measurable hS) = (E.proj S).toClm :=
-  offDiagOp_indicator E hS _ _
-
-example (E : ProjectionValuedMeasure H) {S : Set ℝ} (hS : MeasurableSet S) :
-    ‖offDiagOp E (S.indicator fun _ => (1 : ℂ)) (indicator_one_bdd S)
-      (indicator_one_measurable hS)‖ ≤ 1 :=
-  norm_offDiagOp_le E _ _ _ fun t => by
-    calc ‖S.indicator (fun _ => (1 : ℂ)) t‖ ≤ ‖(1 : ℂ)‖ :=
-          norm_indicator_le_norm_self (fun _ => (1 : ℂ)) t
-      _ = 1 := norm_one
-
-example (E : ProjectionValuedMeasure H) :
-    offDiagOp E (fun _ => (1 : ℂ)) bdd_const_one measurable_const = 1 :=
-  offDiagOp_one E _ _
 
 end ProjectionValuedMeasure
 

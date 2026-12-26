@@ -3,7 +3,6 @@ import Mathlib.Analysis.Fourier.RiemannLebesgueLemma
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.MeasureTheory.Constructions.Pi
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Physics.QFT.Axioms.SchwartzMassiveControl
 import PhysProof.Util.AssertPureKernel
 

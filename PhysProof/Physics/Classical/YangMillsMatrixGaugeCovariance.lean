@@ -10,7 +10,6 @@ import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.LinearAlgebra.UnitaryGroup
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Topology.Algebra.Module.Star
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Yang Mills Matrix Gauge Covariance — Establishes that for an analytic gauge function g with values in the unitary group of a normed star-algebra (in particular U(n) matrices). -/

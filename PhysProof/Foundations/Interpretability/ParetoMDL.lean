@@ -2,7 +2,6 @@ import Mathlib.Order.Minimal
 import Mathlib.Order.Preorder.Finite
 import Mathlib.Data.Real.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Base
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Pareto MDL (simplicity is a scalarization) — Pareto-optimal symbolic regression as order theory: minimum description length is a monotone scalarization. -/

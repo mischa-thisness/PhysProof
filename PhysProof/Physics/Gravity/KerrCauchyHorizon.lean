@@ -4,7 +4,6 @@ import Mathlib.Order.Filter.AtTopBot.Field
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Foundations.Holography.KerrAreaSpinBridge
 import PhysProof.Util.AssertPureKernel
 

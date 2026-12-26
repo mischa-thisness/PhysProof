@@ -10,7 +10,6 @@ import Mathlib.Topology.ContinuousMap.Compact
 import Mathlib.Analysis.InnerProductSpace.StarOrder
 import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Isometric
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Transfer Matrix L2 — `Constructive.transferMatrix` (`TransferMatrix.lean`) acts on the raw function type `SpatialLatticeHilbert d L G =`. -/

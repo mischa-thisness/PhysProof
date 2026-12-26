@@ -5,7 +5,6 @@ import PhysProof.Foundations.ProofEconomy.Frontier
 import PhysProof.Foundations.ProofEconomy.LivingNetwork
 import PhysProof.Foundations.Metatheory.TaoICM
 import PhysProof.Foundations.Interpretability.VerificationAsymmetry
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Tao Math 2.0 (Caltech 2026, compiled) — Terence Tao's Math 2.0 lecture (Caltech, 2026-10-09) and his AI-views summary page compiled into a register of twenty-eight claims. -/

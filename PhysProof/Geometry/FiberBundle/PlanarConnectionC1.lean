@@ -1,5 +1,4 @@
 import PhysProof.Geometry.FiberBundle.UnitaryBundleLift
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! The C1 planar connection and the field strength F — road-002 U2 — PlanarConnectionC1, the differentiability-carrying extension of PlanarConnection. -/
@@ -109,9 +108,6 @@ example (a b : 𝔸) (ha : star a = -a) (hb : star b = -b) :
 
 end UnitaryBundleLift
 end PhysProof
-
-namespace PhysProof.UnitaryBundleLift
-end PhysProof.UnitaryBundleLift
 
 namespace PhysProof.UnitaryBundleLift
 assert_pure_kernel constPlanarC1_F

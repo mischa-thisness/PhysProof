@@ -4,7 +4,6 @@ import PhysProof.Physics.QFT.Constructive.WilsonGibbsMeasure
 import Mathlib.MeasureTheory.Group.Integral
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Probability.Moments.Covariance
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Fröhlich-Morchio-Strocchi Mechanism — Finite-lattice SU(2) gauge-Higgs composite Higgs and vector triplet observables with simultaneous Elitzur VEV vanishing. -/

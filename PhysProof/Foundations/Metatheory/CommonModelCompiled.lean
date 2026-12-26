@@ -4,7 +4,6 @@ import PhysProof.Foundations.Cognition.HolographicMemory
 import PhysProof.Foundations.Cognition.SuperTuring
 import PhysProof.Foundations.Cognition.AwarenessBridge
 import PhysProof.Validation.CognitiveArchitectureTest
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! The Common Model, Compiled (register sort) — The Common Model of Cognition Bulletin corpus as a register-sort. -/

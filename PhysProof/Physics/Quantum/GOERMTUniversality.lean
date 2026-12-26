@@ -20,7 +20,6 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! GOE RMT Universality — 2x2 Gaussian measure pushforward, level repulsion, and Wigner surmise. -/

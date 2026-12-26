@@ -130,6 +130,5 @@ assert_pure_kernel norm_embed
 assert_pure_kernel vacuum_covariance_le_norms
 assert_pure_kernel boxes_covariance_le
 assert_pure_kernel local_pair_decay_control
-assert_pure_kernel lorentz_distance_does_not_supply_time_collar
 
 end PhysProof.FreeScalarLocalityDecay

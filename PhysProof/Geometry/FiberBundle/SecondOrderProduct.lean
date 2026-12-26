@@ -1,5 +1,4 @@
 import PhysProof.Geometry.FiberBundle.SecondOrderExpansion
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! The prodErr tower, one order deeper — road-002 U6b-ii — the product-step error budget carried one order deeper. -/
@@ -141,9 +140,6 @@ example (X Y : 𝔸) :
 end SecondOrder
 end UnitaryBundleLift
 end PhysProof
-
-namespace PhysProof.UnitaryBundleLift.SecondOrder
-end PhysProof.UnitaryBundleLift.SecondOrder
 
 namespace PhysProof.UnitaryBundleLift.SecondOrder
 assert_pure_kernel norm_mul_sub_second_order_le

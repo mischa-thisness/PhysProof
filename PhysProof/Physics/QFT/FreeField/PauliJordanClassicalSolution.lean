@@ -307,10 +307,6 @@ theorem classicalSolution_compact_nonzero (m : ℝ) (hm : 0 < m) :
   refine ⟨h, b.hasCompactSupport, ?_⟩
   rw [(hasDerivAt_classicalSolution_zero m hm h 0).deriv, h0, mul_one]
 
-example (h : SpatialSchwartz) (x : Momentum) :
-    HasDerivAt (fun t => classicalSolution 1 one_pos h t x) (2 * Real.pi * h x) 0 :=
-  hasDerivAt_classicalSolution_zero 1 one_pos h x
-
 assert_pure_kernel classicalAmplitude_moment_integrable
 assert_pure_kernel classicalAmplitude_integrable
 assert_pure_kernel contDiff_classicalFourier

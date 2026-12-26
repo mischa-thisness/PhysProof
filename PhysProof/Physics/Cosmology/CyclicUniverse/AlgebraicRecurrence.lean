@@ -4,7 +4,6 @@ import Mathlib.Algebra.Order.Round
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.NumberTheory.Transcendental.Liouville.Basic
 import Mathlib.NumberTheory.Transcendental.Liouville.LiouvilleNumber
-import Mathlib.Util.AssertNoSorry
 
 /-! Cyclic Universe — Effective Liouville recurrence lower bounds and negative control. -/
 

@@ -2,7 +2,6 @@ import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 import PhysProof.Util.AssertPureKernel
-import Mathlib.Util.AssertNoSorry
 
 /-! Cauchy interlacing by eigenvalue counts — Establishes that for a Hermitian matrix, deleting its last row and column changes the number of eigenvalues below any real threshold by at most one. -/
 
@@ -561,11 +560,6 @@ example :
   · intro i
     fin_cases i
     norm_num
-
-example := @exists_gap
-example := @exists_gap₂
-example := @card_filter_lt_add_one_le_of_mem
-example := @countLt_eq_of_interlace_of_mem
 
 end Checks
 

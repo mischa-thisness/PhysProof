@@ -9,7 +9,6 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! 4D Scale to Conformal — Polchinski virial improvement and full 15D so(4,2) Lie algebra. -/

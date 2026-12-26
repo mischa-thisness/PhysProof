@@ -127,9 +127,6 @@ theorem anchorW_zero_zero (β : ℝ) : anchorW β 0 0 = 1 :=
 theorem abs_anchorW_le_one (β : ℝ) (I J : ℕ) : |anchorW β I J| ≤ 1 :=
   abs_wilsonW_le_one _ _ _ _ _ _ _
 
-noncomputable def anchorCreutzRatio (β : ℝ) (I J : ℕ) : ℝ :=
-  Constructive.creutzRatio (anchorW β) I J
-
 example (β : ℝ) : |anchorW β 3 2| ≤ 1 := abs_anchorW_le_one β 3 2
 
 end LatticeRectangle
