@@ -53,25 +53,22 @@ theorem IsFutureNull.smul {n : MinkowskiSpace} (hn : IsFutureNull n) {t : ℝ} (
   ⟨mul_pos ht hn.1, by rw [lorentzInner_smul_left, lorentzInner_smul_right, hn.2]; simp⟩
 
 theorem sum_sq_of_orthogonal {n w : MinkowskiSpace} (hn : IsFutureNull n)
-    (h : lorentzInner w n = 0) :
-    lorentzInner w w = (w 1 - w 0 / n 0 * n 1) ^ 2 + (w 2 - w 0 / n 0 * n 2) ^ 2 +
-      (w 3 - w 0 / n 0 * n 3) ^ 2 := by
-  obtain ⟨t, ht⟩ : ∃ t, t = w 0 / n 0 := ⟨_, rfl⟩
-  have hw : w 0 = t * n 0 := by rw [ht, div_mul_cancel₀ _ hn.1.ne']
+    (h : lorentzInner w n = 0) {t : ℝ} (hw : w 0 = t * n 0) :
+    lorentzInner w w = (w 1 - t * n 1) ^ 2 + (w 2 - t * n 2) ^ 2 + (w 3 - t * n 3) ^ 2 := by
   have h2 := hn.2
   rw [lorentzInner_apply] at h h2
-  rw [lorentzInner_apply, ← ht]
+  rw [lorentzInner_apply]
   rw [hw] at h ⊢
   linear_combination (2 * t) * h - t ^ 2 * h2
 
 theorem lorentzInner_self_nonneg_of_orthogonal {n w : MinkowskiSpace} (hn : IsFutureNull n)
     (h : lorentzInner w n = 0) : 0 ≤ lorentzInner w w := by
-  rw [sum_sq_of_orthogonal hn h]
+  rw [sum_sq_of_orthogonal hn h (div_mul_cancel₀ _ hn.1.ne').symm]
   positivity
 
 theorem eq_smul_of_orthogonal {n w : MinkowskiSpace} (hn : IsFutureNull n)
     (h : lorentzInner w n = 0) (hw : lorentzInner w w = 0) : w = (w 0 / n 0) • n := by
-  rw [sum_sq_of_orthogonal hn h] at hw
+  rw [sum_sq_of_orthogonal hn h (div_mul_cancel₀ _ hn.1.ne').symm] at hw
   have a1 := sq_nonneg (w 1 - w 0 / n 0 * n 1)
   have a2 := sq_nonneg (w 2 - w 0 / n 0 * n 2)
   have a3 := sq_nonneg (w 3 - w 0 / n 0 * n 3)

@@ -135,20 +135,17 @@ private lemma lowerClosure_eq_iff [Finite P] (S : LowerSet P) (A : Set P) :
       obtain ⟨m, hm, hxm⟩ := exists_maximal_ge_of_mem S hxS
       exact ⟨m, hM hm, hxm⟩
 
-theorem pastWeight_eq_sum_choose [Finite P] (t : ℕ → ℝ) (S : LowerSet P) :
-    pastWeight t P S =
-      ∑ k ∈ Finset.Icc {x | Maximal (· ∈ S) x}.ncard (S : Set P).ncard,
-        ((S : Set P).ncard - {x | Maximal (· ∈ S) x}.ncard).choose
-          (k - {x | Maximal (· ∈ S) x}.ncard) * t k := by
+theorem pastWeight_eq_sum_choose [Finite P] (t : ℕ → ℝ) (S : LowerSet P) {m d : ℕ}
+    (hm : {x | Maximal (· ∈ S) x}.ncard = m) (hd : (S : Set P).ncard = m + d) :
+    pastWeight t P S = ∑ j ∈ Finset.range (d + 1), d.choose j * t (m + j) := by
   have : Fintype P := Fintype.ofFinite P
   set M : Set P := {x | Maximal (· ∈ S) x}
   have hMS : M ⊆ (S : Set P) := fun x hx => (maximal_iff.mp hx).1
   let mFin : Finset P := M.toFinset
   let rFin : Finset P := ((S : Set P) \ M).toFinset
   have hmCard : mFin.card = M.ncard := (Set.ncard_eq_toFinset_card' M).symm
-  have hrCard : rFin.card = (S : Set P).ncard - M.ncard := by
-    rw [← Set.ncard_eq_toFinset_card', Set.ncard_sdiff' hMS]
-  have hMleS : M.ncard ≤ (S : Set P).ncard := Set.ncard_le_ncard hMS
+  have hrCard : rFin.card = d := by
+    rw [← Set.ncard_eq_toFinset_card', Set.ncard_sdiff' hMS, hd, hm, Nat.add_sub_cancel_left]
   have hdisj : ∀ B ∈ rFin.powerset, Disjoint mFin B := by
     intro B hB
     rw [Finset.disjoint_left]
@@ -206,23 +203,7 @@ theorem pastWeight_eq_sum_choose [Finite P] (t : ℕ → ℝ) (S : LowerSet P) :
   rw [Finset.sum_coe_sort_eq_attach,
     Finset.sum_attach rFin.powerset (fun B => t (M.ncard + B.card)),
     Finset.sum_powerset_apply_card (fun j => t (M.ncard + j))]
-  simp_rw [nsmul_eq_mul, hrCard]
-  refine Finset.sum_nbij' (fun j => M.ncard + j) (fun k => k - M.ncard) ?_ ?_ ?_ ?_ ?_
-  · intro j hj
-    rw [Finset.mem_range] at hj
-    rw [Finset.mem_Icc]
-    omega
-  · intro k hk
-    rw [Finset.mem_Icc] at hk
-    rw [Finset.mem_range]
-    omega
-  · intro j _
-    omega
-  · intro k hk
-    rw [Finset.mem_Icc] at hk
-    omega
-  · intro j _
-    rw [Nat.add_sub_cancel_left]
+  simp_rw [nsmul_eq_mul, hrCard, hm]
 
 private lemma totalWeight_eq_of_card_eq {P Q : Type} [Finite P] [Finite Q] (t : ℕ → ℝ)
     (h : Nat.card P = Nat.card Q) :
@@ -520,9 +501,9 @@ private lemma coupling_zero (law : GrowthLaw) : coupling law 0 = 1 := by
 private lemma coupling_nonneg (law : GrowthLaw) (n : ℕ) : 0 ≤ coupling law n :=
   div_nonneg (law.prob_nonneg _ _) (law.prob_bot_pos _).le
 
-private lemma GrowthLaw.prob_div_bot_eq (law : GrowthLaw) {P : Type} [PartialOrder P] [Finite P]
+private lemma GrowthLaw.prob_mul_bot_eq (law : GrowthLaw) {P : Type} [PartialOrder P] [Finite P]
     (S : LowerSet P) :
-    law.prob P S / law.prob P ⊥ = law.prob ↥S ⊤ / law.prob ↥S ⊥ := by
+    law.prob P S * law.prob ↥S ⊥ = law.prob ↥S ⊤ * law.prob P ⊥ := by
   have hbell := law.bell_causality P S ⊥
   let e : ↥(S ⊔ ⊥) ≃o ↥S :=
     { toFun := fun x => ⟨x.1, by simpa using x.2⟩
@@ -541,9 +522,7 @@ private lemma GrowthLaw.prob_div_bot_eq (law : GrowthLaw) {P : Type} [PartialOrd
   have h2 : law.prob ↥(S ⊔ ⊥) (restrict (S ⊔ ⊥) S) = law.prob ↥S ⊤ := by
     rw [← htop, law.prob_map]
   rw [h1, h2] at hbell
-  have hp1 : law.prob P ⊥ ≠ 0 := (law.prob_bot_pos P).ne'
-  have hp2 : law.prob ↥S ⊥ ≠ 0 := (law.prob_bot_pos ↥S).ne'
-  rw [div_eq_div_iff hp1 hp2, hbell, mul_comm]
+  rw [hbell, mul_comm]
 
 private lemma GrowthLaw.prob_extend_bot (law : GrowthLaw) {P : Type} [PartialOrder P] [Finite P]
     (S : LowerSet P) (hS : 0 < law.prob P S) :
@@ -565,8 +544,10 @@ private lemma GrowthLaw.prob_extend_bot (law : GrowthLaw) {P : Type} [PartialOrd
         | none => exact absurd hy (by rintro ⟨a, _, h⟩; cases h)
         | some a => rfl
       map_rel_iff' := Iff.rfl }
-  have h1 := law.prob_div_bot_eq (P := Extend (⊥ : LowerSet P)) (liftOld (⊥ : LowerSet P) S)
-  rw [law.prob_top_congr e, law.prob_bot_congr e, ← law.prob_div_bot_eq S] at h1
+  have h1 := (div_eq_div_iff (law.prob_bot_pos _).ne' (law.prob_bot_pos _).ne').2
+      (law.prob_mul_bot_eq (P := Extend (⊥ : LowerSet P)) (liftOld (⊥ : LowerSet P) S))
+  rw [law.prob_top_congr e, law.prob_bot_congr e,
+    ← (div_eq_div_iff (law.prob_bot_pos _).ne' (law.prob_bot_pos _).ne').2 (law.prob_mul_bot_eq S)] at h1
   have hp1 : law.prob (Extend (⊥ : LowerSet P)) ⊥ ≠ 0 := (law.prob_bot_pos _).ne'
   have hp2 : law.prob P ⊥ ≠ 0 := (law.prob_bot_pos _).ne'
   have hp3 : law.prob P S ≠ 0 := hS.ne'
@@ -588,7 +569,7 @@ private noncomputable def isoOfImage {P Q : Type} [PartialOrder P] [PartialOrder
 
 private lemma GrowthLaw.prob_pos_iff (law : GrowthLaw) {P : Type} [PartialOrder P] [Finite P]
     (S : LowerSet P) : 0 < law.prob P S ↔ 0 < law.prob ↥S ⊤ := by
-  have h := law.prob_div_bot_eq S
+  have h := (div_eq_div_iff (law.prob_bot_pos _).ne' (law.prob_bot_pos _).ne').2 (law.prob_mul_bot_eq S)
   rw [← div_pos_iff_of_pos_right (law.prob_bot_pos P), h,
     div_pos_iff_of_pos_right (law.prob_bot_pos ↥S)]
 
@@ -763,7 +744,8 @@ private lemma GrowthLaw.totalWeight_mul_prob_bot_discrete (law : GrowthLaw) (n :
       law.prob (Discrete n) S =
         pastWeight (coupling law) (Discrete n) S * law.prob (Discrete n) ⊥ := by
     intro S
-    have h1 := law.prob_div_bot_eq (P := Discrete n) S
+    have h1 := (div_eq_div_iff (law.prob_bot_pos _).ne' (law.prob_bot_pos _).ne').2
+      (law.prob_mul_bot_eq (P := Discrete n) S)
     have hdisc : ∀ x y : ↥S, x ≤ y → x = y := fun x y hxy => Subtype.ext hxy
     let e : ↥S ≃o Discrete (Nat.card ↥S) := orderIsoDiscrete hdisc
     rw [← law.prob_top_congr e, ← law.prob_bot_congr e] at h1
@@ -814,7 +796,8 @@ private lemma GrowthLaw.prob_eq_pastWeight_mul_prob_bot (law : GrowthLaw) :
         exact ⟨fun _ => x.2, fun _ => trivial⟩
       have hw : pastWeight (coupling law) ↥S ⊤ = pastWeight (coupling law) P S := by
         rw [htop_restrict, pastWeight_restrict _ le_rfl]
-      have hbell := law.prob_div_bot_eq S
+      have hbell := (div_eq_div_iff (law.prob_bot_pos _).ne' (law.prob_bot_pos _).ne').2
+        (law.prob_mul_bot_eq S)
       have hpS : law.prob ↥S ⊥ ≠ 0 := (law.prob_bot_pos _).ne'
       have hpP : law.prob P ⊥ ≠ 0 := (law.prob_bot_pos _).ne'
       rw [hih, hw, mul_div_cancel_right₀ _ hpS] at hbell
@@ -836,12 +819,11 @@ private lemma GrowthLaw.prob_eq_pastWeight_mul_prob_bot (law : GrowthLaw) :
       linarith
     · exact hne_top S hS
 
-private lemma GrowthLaw.prob_eq_div (law : GrowthLaw) {P : Type} [PartialOrder P] [Finite P]
+private lemma GrowthLaw.prob_mul_totalWeight (law : GrowthLaw) {P : Type} [PartialOrder P] [Finite P]
     (hP : law.PastsPossible P) (S : LowerSet P) :
-    law.prob P S = pastWeight (coupling law) P S / totalWeight (coupling law) P := by
+    law.prob P S * totalWeight (coupling law) P = pastWeight (coupling law) P S := by
   have hZ := law.totalWeight_mul_prob_bot hP
-  rw [eq_div_iff (left_ne_zero_of_mul_eq_one hZ),
-    law.prob_eq_pastWeight_mul_prob_bot (Nat.card P) P rfl hP S, mul_assoc,
+  rw [law.prob_eq_pastWeight_mul_prob_bot (Nat.card P) P rfl hP S, mul_assoc,
     mul_comm (law.prob P ⊥), hZ, mul_one]
 
 theorem GrowthLaw.reachable_discrete (law : GrowthLaw) (n : ℕ) : law.Reachable (Discrete n) := by
@@ -865,7 +847,8 @@ theorem GrowthLaw.existsUnique_couplings (law : GrowthLaw) :
       ∀ (P : Type) [PartialOrder P] [Finite P], law.Reachable P → ∀ S : LowerSet P,
         law.prob P S = pastWeight t P S / totalWeight t P := by
   refine ⟨coupling law, ⟨coupling_zero law, coupling_nonneg law,
-    fun P _ _ hP S => law.prob_eq_div hP.pastsPossible S⟩, ?_⟩
+    fun P _ _ hP S => (eq_div_iff (totalWeight_pos _ (coupling_zero law ▸ one_pos)
+      (coupling_nonneg law)).ne').2 (law.prob_mul_totalWeight hP.pastsPossible S)⟩, ?_⟩
   rintro t ⟨ht0, htpos, hteq⟩
   funext n
   unfold coupling
@@ -881,10 +864,12 @@ theorem GrowthLaw.existsUnique_couplings_of_pos (law : GrowthLaw)
       ∀ (P : Type) [PartialOrder P] [Finite P] (S : LowerSet P),
         law.prob P S = pastWeight t P S / totalWeight t P := by
   refine ⟨coupling law, ⟨coupling_zero law, fun n => div_pos (hpos _ _) (hpos _ _),
-    fun P _ _ S => law.prob_eq_div (fun _ => hpos _ _) S⟩, ?_⟩
+    fun P _ _ S => (eq_div_iff (totalWeight_pos _ (coupling_zero law ▸ one_pos)
+      (coupling_nonneg law)).ne').2 (law.prob_mul_totalWeight (fun _ => hpos _ _) S)⟩, ?_⟩
   rintro t ⟨ht0, htpos, hteq⟩
   exact law.existsUnique_couplings.unique ⟨ht0, fun n => (htpos n).le, fun P _ _ _ S => hteq P S⟩
-    ⟨coupling_zero law, coupling_nonneg law, fun P _ _ hP S => law.prob_eq_div hP.pastsPossible S⟩
+    ⟨coupling_zero law, coupling_nonneg law, fun P _ _ hP S => (eq_div_iff (totalWeight_pos _ (coupling_zero law ▸ one_pos)
+      (coupling_nonneg law)).ne').2 (law.prob_mul_totalWeight hP.pastsPossible S)⟩
 
 private noncomputable def pairWeight (P : Type) [PartialOrder P] : ℝ :=
   if IsEmpty P ∨ Nat.card P = 2 ∧ ∃ a b : P, a < b then 1 else 0

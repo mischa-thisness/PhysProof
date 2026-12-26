@@ -1422,7 +1422,6 @@ PhysProof.KerrRingdownShadowBridge.schwarzschild_damping_time_band: div
 PhysProof.KerrRingdownShadowBridge.schwarzschild_quality_factor_le: div
 PhysProof.KerrRingdownShadowBridge.sgra_calibrated_shadow_spread_exceeds_ten_percent: div
 PhysProof.KerrRingdownShadowBridge.sgra_shadow_window_under_assumed_alpha1_calibration: div
-PhysProof.LCQFT.sum_sq_of_orthogonal: div
 PhysProof.LambShiftRecoilTwoLoop.control_log_argument_piece: Real.log, inv
 PhysProof.LambShiftRecoilTwoLoop.log_invReducedMass_bracket: Real.log, inv
 PhysProof.LandauerErasure.H_gibbs: Real.log
@@ -1676,7 +1675,6 @@ PhysProof.Pregeometry.SequentialGrowth.GrowthLaw.existsUnique_couplings: div
 PhysProof.Pregeometry.SequentialGrowth.GrowthLaw.existsUnique_couplings_of_pos: div
 PhysProof.Pregeometry.SequentialGrowth.exists_growthLaw: div
 PhysProof.Pregeometry.SequentialGrowth.exists_growthLaw_without_couplings: div
-PhysProof.Pregeometry.SequentialGrowth.pastWeight_eq_sum_choose: Nat.sub
 PhysProof.Pregeometry.bekenstein_constrains_unlabeled_causet_size: Real.log
 PhysProof.Pregeometry.happy_ryu_takayanagi: Real.log
 PhysProof.ProjectionValuedMeasure.IndicatorBddRefutation.norm_bad: inv
@@ -2863,8 +2861,6 @@ _private.PhysProof.Analysis.UnboundedOperator.StonesTheorem.0.PhysProof.exp_diff
 _private.PhysProof.Analysis.UnboundedOperator.StonesTheorem.0.PhysProof.scalarPhaseGroup_quotient: inv
 _private.PhysProof.Analysis.UnboundedOperator.StonesTheorem.0.PhysProof.stoneQuotFun_eq_div: div
 _private.PhysProof.Foundations.Complexity.CellProbeCleanRoom0.0.PhysProof.Complexity.CellProbeCleanRoom0.punchOutAux0_val_false: Nat.sub
-_private.PhysProof.Foundations.Pregeometry.SequentialGrowthClassification.0.PhysProof.Pregeometry.SequentialGrowth.GrowthLaw.prob_div_bot_eq: div
-_private.PhysProof.Foundations.Pregeometry.SequentialGrowthClassification.0.PhysProof.Pregeometry.SequentialGrowth.GrowthLaw.prob_eq_div: div
 _private.PhysProof.Foundations.QuantumCrypto.RenyiPrivacyAmplification.0.PhysProof.Foundations.QuantumCrypto.schattenNorm_unitary_diag_unitary: div
 _private.PhysProof.Foundations.QuantumDarwinism.FiniteQuantumHolevoSaturation.0.PhysProof.QuantumDarwinism.FiniteQuantumHolevoSaturation.ensemblePurification_apply: Real.sqrt
 _private.PhysProof.Foundations.QuantumDarwinism.FiniteQuantumHolevoSaturation.0.PhysProof.QuantumDarwinism.FiniteQuantumHolevoSaturation.flaggedPurification_apply: Real.sqrt
