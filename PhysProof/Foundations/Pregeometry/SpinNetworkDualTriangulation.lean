@@ -1,7 +1,7 @@
 import PhysProof.Foundations.Pregeometry.SpinNetwork
 import PhysProof.Util.AssertPureKernel
 
-/-! Spin Network Dual to a Triangulation — A closed triangulation is a set of tetrahedra in which every triangle lies in exactly two. Spins on its triangles make the dual graph a 4-valent spin network. Vertex links are not constrained. -/
+/-! Spin Network Dual to a Triangulation — A closed triangulation is a set of tetrahedra, with every triangle in exactly two. Spins on its triangles make the dual graph a 4-valent spin network. It may be empty, disconnected, or singular. -/
 
 namespace PhysProof.Pregeometry
 

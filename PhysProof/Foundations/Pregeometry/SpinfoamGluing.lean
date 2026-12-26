@@ -3,7 +3,7 @@ import Mathlib.Algebra.BigOperators.Pi
 import Mathlib.Data.Fintype.Quotient
 import PhysProof.Util.AssertPureKernel
 
-/-! Gluing Law for State Sums — A labelled 2-complex has an amplitude for each boundary labelling. Gluing along a shared boundary multiplies the amplitudes like matrices, and the cylinder gives the identity. The label set is finite. -/
+/-! Gluing Law for State Sums — A 2-complex with labels on its faces has an amplitude per boundary labelling. Gluing multiplies amplitudes like matrices. The cylinder with face amplitude 1 gives the identity. Finite labels, no intertwiners. -/
 
 open scoped BigOperators Classical
 

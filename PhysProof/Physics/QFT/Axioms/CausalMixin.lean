@@ -1,9 +1,9 @@
 import PhysProof.Physics.QFT.Axioms.LCQFT
-import PhysProof.Physics.QFT.Axioms.MinkowskiCausal
+import PhysProof.Physics.QFT.Axioms.MinkowskiLightRay
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Minkowski space as a locally covariant spacetime — Causally convex regions, isotony, commutation at spacelike separation, covariance, and the proof that time zero is a Cauchy set. -/
+/-! Minkowski space as a locally covariant spacetime — Open causally convex regions, isotony, commutation at spacelike separation, covariance, and the proof that time zero is a Cauchy set. -/
 
 namespace PhysProof
 
@@ -85,25 +85,6 @@ def einsteinCausalityOn (M : GlobHypSpacetime)
     {A : Type*} (alg : Set M.carrier → A) (commutes : A → A → Prop) : Prop :=
   localityIsTypeable alg commutes
 
-theorem minkowskiPrecedes_antisymm {x y : MinkowskiSpace} (hxy : MinkowskiPrecedes x y)
-    (hyx : MinkowskiPrecedes y x) : x = y := by
-  have h0 : x 0 = y 0 := le_antisymm hxy.1 hyx.1
-  have h := hxy.2
-  rw [lorentzInner_apply] at h
-  simp only [Pi.sub_apply, h0, sub_self, mul_zero, neg_zero, zero_add] at h
-  have h1 : y 1 - x 1 = 0 := by
-    nlinarith [sq_nonneg (y 1 - x 1), sq_nonneg (y 2 - x 2), sq_nonneg (y 3 - x 3)]
-  have h2 : y 2 - x 2 = 0 := by
-    nlinarith [sq_nonneg (y 1 - x 1), sq_nonneg (y 2 - x 2), sq_nonneg (y 3 - x 3)]
-  have h3 : y 3 - x 3 = 0 := by
-    nlinarith [sq_nonneg (y 1 - x 1), sq_nonneg (y 2 - x 2), sq_nonneg (y 3 - x 3)]
-  funext i
-  fin_cases i
-  · exact h0
-  · exact (sub_eq_zero.1 h1).symm
-  · exact (sub_eq_zero.1 h2).symm
-  · exact (sub_eq_zero.1 h3).symm
-
 theorem isClosed_minkowskiFuture (x : MinkowskiSpace) : IsClosed {z | MinkowskiPrecedes x z} := by
   have h1 : IsClosed {z : MinkowskiSpace | x 0 ≤ z 0} := isClosed_le (by fun_prop) (by fun_prop)
   have h2 : IsClosed {z : MinkowskiSpace | lorentzInner (z - x) (z - x) ≤ 0} := by
@@ -117,16 +98,6 @@ theorem isClosed_minkowskiPast (y : MinkowskiSpace) : IsClosed {z | MinkowskiPre
     simp only [lorentzInner_apply, Pi.sub_apply]
     exact isClosed_le (by fun_prop) (by fun_prop)
   exact h1.inter h2
-
-theorem abs_sub_le_of_minkowskiPrecedes {x z : MinkowskiSpace} (h : MinkowskiPrecedes x z)
-    (i : Fin 4) : |z i - x i| ≤ z 0 - x 0 := by
-  obtain ⟨h0, h1⟩ := h
-  rw [lorentzInner_apply] at h1
-  simp only [Pi.sub_apply] at h1
-  refine abs_le_of_sq_le_sq ?_ (by linarith)
-  fin_cases i <;>
-    simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk] <;>
-    nlinarith [sq_nonneg (z 1 - x 1), sq_nonneg (z 2 - x 2), sq_nonneg (z 3 - x 3)]
 
 theorem isCompact_minkowskiDiamond (x y : MinkowskiSpace) :
     IsCompact {z | MinkowskiPrecedes x z ∧ MinkowskiPrecedes z y} := by
@@ -330,23 +301,74 @@ theorem minkowskiGlobHyp_causallyPrecedes_iff (x y : minkowskiGlobHyp.carrier) :
     causallyPrecedes x y ↔ MinkowskiPrecedes x y :=
   Iff.rfl
 
+theorem _root_.PhysProof.IsCausalSymmetry.isHomeomorph {g : MinkowskiSpace → MinkowskiSpace}
+    (hg : IsCausalSymmetry g) : IsHomeomorph g := by
+  obtain ⟨g', hg', hli, hri⟩ := id hg.exists_inverse
+  exact (Homeomorph.mk ⟨g, g', hli, hri⟩ (continuous_of_order_iso hg.map_precedes hg' hli hri)
+    (continuous_of_order_iso hg' hg.map_precedes hri hli)).isHomeomorph
+
 structure ConvexRegion where
   set : Set MinkowskiSpace
+  isOpen : IsOpen set
   convex : ∀ x ∈ set, ∀ y ∈ set, ∀ z, MinkowskiPrecedes x z → MinkowskiPrecedes z y → z ∈ set
 
 def ConvexRegion.univ : ConvexRegion where
   set := Set.univ
+  isOpen := isOpen_univ
   convex := fun _ _ _ _ _ _ _ => Set.mem_univ _
 
-def ConvexRegion.point (p : MinkowskiSpace) : ConvexRegion where
-  set := {p}
+theorem isOpen_causalFuture {U : Set MinkowskiSpace} (hU : IsOpen U) :
+    IsOpen {z | ∃ p ∈ U, MinkowskiPrecedes p z} := by
+  have h : {z | ∃ p ∈ U, MinkowskiPrecedes p z} =
+      ⋃ v ∈ {v | MinkowskiPrecedes 0 v}, (fun z : MinkowskiSpace => z - v) ⁻¹' U := by
+    ext z
+    simp only [Set.mem_iUnion, Set.mem_preimage, exists_prop]
+    constructor
+    · rintro ⟨p, hp, hpz⟩
+      refine ⟨z - p, ?_, by rwa [sub_sub_cancel]⟩
+      simpa [sub_eq_add_neg] using minkowskiPrecedes_translation_invariant (-p) hpz
+    · rintro ⟨v, hv, hz⟩
+      exact ⟨z - v, hz, by simpa using minkowskiPrecedes_translation_invariant (z - v) hv⟩
+  rw [h]
+  exact isOpen_biUnion fun v _ => hU.preimage (by fun_prop)
+
+theorem isOpen_causalPast {U : Set MinkowskiSpace} (hU : IsOpen U) :
+    IsOpen {z | ∃ q ∈ U, MinkowskiPrecedes z q} := by
+  have h : {z | ∃ q ∈ U, MinkowskiPrecedes z q} =
+      ⋃ v ∈ {v | MinkowskiPrecedes 0 v}, (fun z : MinkowskiSpace => z + v) ⁻¹' U := by
+    ext z
+    simp only [Set.mem_iUnion, Set.mem_preimage, exists_prop]
+    constructor
+    · rintro ⟨q, hq, hzq⟩
+      refine ⟨q - z, ?_, by rwa [add_sub_cancel]⟩
+      simpa [sub_eq_add_neg] using minkowskiPrecedes_translation_invariant (-z) hzq
+    · rintro ⟨v, hv, hz⟩
+      refine ⟨z + v, hz, ?_⟩
+      simpa [add_comm] using minkowskiPrecedes_translation_invariant z hv
+  rw [h]
+  exact isOpen_biUnion fun v _ => hU.preimage (by fun_prop)
+
+def ConvexRegion.hull (U : Set MinkowskiSpace) (hU : IsOpen U) : ConvexRegion where
+  set := {z | ∃ p ∈ U, MinkowskiPrecedes p z} ∩ {z | ∃ q ∈ U, MinkowskiPrecedes z q}
+  isOpen := (isOpen_causalFuture hU).inter (isOpen_causalPast hU)
   convex := by
-    rintro x rfl y rfl z hxz hzy
-    exact (minkowskiPrecedes_antisymm hxz hzy).symm
+    rintro x ⟨⟨p, hp, hpx⟩, -⟩ y ⟨-, q, hq, hyq⟩ z hxz hzy
+    exact ⟨⟨p, hp, minkowskiPrecedes_trans hpx hxz⟩, ⟨q, hq, minkowskiPrecedes_trans hzy hyq⟩⟩
+
+theorem ConvexRegion.subset_hull (U : Set MinkowskiSpace) (hU : IsOpen U) :
+    U ⊆ (ConvexRegion.hull U hU).set :=
+  fun p hp => ⟨⟨p, hp, minkowskiPrecedes_refl p⟩, ⟨p, hp, minkowskiPrecedes_refl p⟩⟩
+
+theorem ConvexRegion.hull_subset {U V : Set MinkowskiSpace} (hU : IsOpen U) (hUV : U ⊆ V)
+    (hV : ∀ x ∈ V, ∀ y ∈ V, ∀ z, MinkowskiPrecedes x z → MinkowskiPrecedes z y → z ∈ V) :
+    (ConvexRegion.hull U hU).set ⊆ V := by
+  rintro z ⟨⟨p, hp, hpz⟩, q, hq, hzq⟩
+  exact hV p (hUV hp) q (hUV hq) z hpz hzq
 
 def ConvexRegion.image {g : MinkowskiSpace → MinkowskiSpace} (hg : IsCausalSymmetry g)
     (O : ConvexRegion) : ConvexRegion where
   set := g '' O.set
+  isOpen := hg.isHomeomorph.isOpenMap _ O.isOpen
   convex := by
     rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩ z hxz hzy
     obtain ⟨g', -, -, hri⟩ := id hg.exists_inverse
@@ -374,14 +396,15 @@ theorem ConvexRegion.isGloballyHyperbolicOrder (O : ConvexRegion) :
 def minkowskiRegionEmbed (O : ConvexRegion) :
     LocMorphism (minkowskiRegion O) minkowskiGlobHyp where
   map := Subtype.val
-  injective := Subtype.val_injective
+  isOpenEmbedding := O.isOpen.isOpenEmbedding_subtypeVal
   causallyConvex := fun x y z hxz hzy => ⟨⟨z, O.convex _ x.2 _ y.2 z hxz hzy⟩, rfl⟩
   preservesCausalOrder := fun _ _ => Iff.rfl
 
 def minkowskiRegionIncl {O₁ O₂ : ConvexRegion} (h : O₁.set ⊆ O₂.set) :
     LocMorphism (minkowskiRegion O₁) (minkowskiRegion O₂) where
   map := Set.inclusion h
-  injective := Set.inclusion_injective h
+  isOpenEmbedding := .of_comp _ O₂.isOpen.isOpenEmbedding_subtypeVal
+    O₁.isOpen.isOpenEmbedding_subtypeVal
   causallyConvex := fun x y z hxz hzy =>
     ⟨⟨z.val, O₁.convex _ x.2 _ y.2 z.val hxz hzy⟩, rfl⟩
   preservesCausalOrder := fun _ _ => Iff.rfl
@@ -455,7 +478,7 @@ theorem canonical_locality (A : LocCovQFTTheory) {O₁ O₂ : ConvexRegion}
 def causalSymmetryMorphism {g : MinkowskiSpace → MinkowskiSpace}
     (hg : IsCausalSymmetry g) : LocMorphism minkowskiGlobHyp minkowskiGlobHyp where
   map := g
-  injective := hg.injective
+  isOpenEmbedding := hg.isHomeomorph.isOpenEmbedding
   causallyConvex := fun _ _ z _ _ => by
     obtain ⟨g', -, -, hri⟩ := id hg.exists_inverse
     exact ⟨g' z, hri z⟩
@@ -465,7 +488,8 @@ def causalSymmetryOnRegion {g : MinkowskiSpace → MinkowskiSpace}
     (hg : IsCausalSymmetry g) (O : ConvexRegion) :
     LocMorphism (minkowskiRegion O) (minkowskiRegion (O.image hg)) where
   map := fun x => ⟨g x.val, ⟨x.val, x.property, rfl⟩⟩
-  injective := fun _ _ hxy => Subtype.ext (hg.injective (congrArg Subtype.val hxy))
+  isOpenEmbedding := .of_comp _ (O.image hg).isOpen.isOpenEmbedding_subtypeVal
+    (hg.isHomeomorph.isOpenEmbedding.comp O.isOpen.isOpenEmbedding_subtypeVal)
   causallyConvex := fun _ _ z _ _ => by
     obtain ⟨_, x, hx, rfl⟩ := z
     exact ⟨⟨x, hx⟩, rfl⟩

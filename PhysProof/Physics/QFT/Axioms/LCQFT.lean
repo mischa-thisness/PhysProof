@@ -7,7 +7,7 @@ import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Linter
 
-/-! Locally Covariant Quantum Field Theory — After Brunetti, Fredenhagen and Verch (2003), with an antisymmetric causal order and compact diamonds. Morphisms are causally convex order embeddings; they need not be continuous. -/
+/-! Locally Covariant Quantum Field Theory — After Brunetti, Fredenhagen and Verch (2003), with an antisymmetric causal order and compact diamonds. Morphisms are open, causally convex order embeddings; they need not be isometric. -/
 
 open CategoryTheory
 
@@ -52,20 +52,24 @@ def PreservesCausalOrderM {M N : GlobHypSpacetime} (map : M.carrier → N.carrie
 
 structure LocMorphism (M N : GlobHypSpacetime) where
   map : M.carrier → N.carrier
-  injective : Function.Injective map
+  isOpenEmbedding : Topology.IsOpenEmbedding map
   causallyConvex : CausallyConvexM map
   preservesCausalOrder : PreservesCausalOrderM map
 
+theorem LocMorphism.injective {M N : GlobHypSpacetime} (f : LocMorphism M N) :
+    Function.Injective f.map :=
+  f.isOpenEmbedding.injective
+
 def LocMorphism.id (M : GlobHypSpacetime) : LocMorphism M M where
   map := _root_.id
-  injective := Function.injective_id
+  isOpenEmbedding := Topology.IsOpenEmbedding.id
   causallyConvex := fun _ _ z _ _ => ⟨z, rfl⟩
   preservesCausalOrder := fun _ _ => Iff.rfl
 
 def LocMorphism.comp {M N P : GlobHypSpacetime}
     (f : LocMorphism N P) (g : LocMorphism M N) : LocMorphism M P where
   map := f.map ∘ g.map
-  injective := Function.Injective.comp f.injective g.injective
+  isOpenEmbedding := f.isOpenEmbedding.comp g.isOpenEmbedding
   causallyConvex := fun x y z hxz hzy => by
     obtain ⟨w, rfl⟩ := f.causallyConvex (g.map x) (g.map y) z hxz hzy
     obtain ⟨v, rfl⟩ := g.causallyConvex x y w ((f.preservesCausalOrder _ _).1 hxz)
@@ -190,8 +194,7 @@ theorem locMorphism_need_not_be_isometric :
     ∃ f : LocMorphism timelikeLine.toGlobHypSpacetime timelikeLine.toGlobHypSpacetime,
       ∃ x y, timelikeLine.interval (f.map x) (f.map y) ≠ timelikeLine.interval x y := by
   refine ⟨{ map := fun t : ℝ => 2 * t
-            injective := fun (a b : ℝ) (h : (2 : ℝ) * a = 2 * b) =>
-              (mul_left_cancel₀ two_ne_zero h : a = b)
+            isOpenEmbedding := (Homeomorph.mulLeft₀ (2 : ℝ) two_ne_zero).isOpenEmbedding
             causallyConvex := fun _ _ (z : ℝ) _ _ => ⟨z / 2, mul_div_cancel₀ z two_ne_zero⟩
             preservesCausalOrder := fun (x y : ℝ) =>
               (mul_le_mul_iff_of_pos_left two_pos : (2 : ℝ) * x ≤ 2 * y ↔ x ≤ y) },

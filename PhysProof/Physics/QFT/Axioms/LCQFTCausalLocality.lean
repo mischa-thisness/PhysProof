@@ -83,9 +83,51 @@ theorem doubleCone_convex (p q : MinkowskiSpace) :
   have h6 := minkowskiPrecedes_trans (z := q) hzy ⟨h3, h4⟩
   exact ⟨h5.1, h5.2, h6.1, h6.2⟩
 
-def ConvexRegion.doubleCone (p q : MinkowskiSpace) : ConvexRegion where
-  set := DoubleCone p q
-  convex := doubleCone_convex p q
+def ConvexRegion.doubleCone (p q : MinkowskiSpace) : ConvexRegion :=
+  .hull ({z | MinkowskiChronological p z} ∩ {z | MinkowskiChronological z q})
+    ((isOpen_chronological_future p).inter (isOpen_chronological_past q))
+
+theorem ConvexRegion.doubleCone_subset (p q : MinkowskiSpace) :
+    (ConvexRegion.doubleCone p q).set ⊆ DoubleCone p q :=
+  ConvexRegion.hull_subset _ (fun _ hz => ⟨hz.1.1.le, hz.1.2.le, hz.2.1.le, hz.2.2.le⟩)
+    (doubleCone_convex p q)
+
+def ConvexRegion.near (p : MinkowskiSpace) : ConvexRegion :=
+  .hull {z | ∀ i, |z i - p i| < 1 / 20}
+    (by
+      simp only [Set.ofPred_forall]
+      exact isOpen_iInter_of_finite fun i => isOpen_lt (by fun_prop) (by fun_prop))
+
+theorem ConvexRegion.mem_near (p : MinkowskiSpace) : p ∈ (ConvexRegion.near p).set :=
+  ConvexRegion.subset_hull _ _ fun i => by simp
+
+theorem ConvexRegion.abs_sub_lt_of_mem_near {p z : MinkowskiSpace}
+    (hz : z ∈ (ConvexRegion.near p).set) (i : Fin 4) : |z i - p i| < 1 / 5 := by
+  obtain ⟨⟨a, ha, haz⟩, b, hb, hzb⟩ := hz
+  have h1 := abs_lt.1 (ha i)
+  have h2 := abs_lt.1 (ha 0)
+  have h3 := abs_lt.1 (hb 0)
+  have h4 := abs_le.1 (abs_sub_le_of_minkowskiPrecedes haz i)
+  have h5 := hzb.1
+  rw [abs_lt]
+  constructor <;> linarith [h1.1, h1.2, h2.1, h2.2, h3.1, h3.2, h4.1, h4.2]
+
+theorem ConvexRegion.near_separated :
+    PhysProof.SpacelikeSeparatedRegions (ConvexRegion.near 0).set
+      (ConvexRegion.near ![0, 1, 0, 0]).set := by
+  intro x hx y hy
+  have h1 := abs_lt.1 (abs_sub_lt_of_mem_near hx 0)
+  have h2 := abs_lt.1 (abs_sub_lt_of_mem_near hx 1)
+  have h3 := abs_lt.1 (abs_sub_lt_of_mem_near hy 0)
+  have h4 := abs_lt.1 (abs_sub_lt_of_mem_near hy 1)
+  simp only [Pi.zero_apply, Matrix.cons_val_zero, Matrix.cons_val_one] at h1 h2 h3 h4
+  constructor
+  · intro h
+    have h5 := abs_le.1 (abs_sub_le_of_minkowskiPrecedes h 1)
+    linarith [h1.1, h2.2, h3.2, h4.1, h5.2]
+  · intro h
+    have h5 := abs_le.1 (abs_sub_le_of_minkowskiPrecedes h 1)
+    linarith [h1.2, h2.2, h3.1, h4.1, h5.1]
 
 def rightConeRegion (a : ℝ) : ConvexRegion := .doubleCone ![-1, a + 4, 0, 0] ![1, a + 4, 0, 0]
 
@@ -315,17 +357,27 @@ theorem traceCon_mink_le_ker : traceCon mink ≤ Con.ker detect := by
 noncomputable def detectQ : TraceAlg mink →* FreeMonoid Bool :=
   (traceCon mink).lift detect traceCon_mink_le_ker
 
-theorem point_not_isCauchyMorphism (p : MinkowskiSpace) :
-    ¬ IsCauchyMorphism (minkowskiRegion (.point p)) minkowskiGlobHyp
-      (minkowskiRegionEmbed (.point p)) := by
+theorem not_isCauchyMorphism_of_bounded (O : ConvexRegion) (r : ℝ)
+    (hO : ∀ x ∈ O.set, |x 0| ≤ r ∧ |x 1| ≤ r) :
+    ¬ IsCauchyMorphism (minkowskiRegion O) minkowskiGlobHyp (minkowskiRegionEmbed O) := by
   intro h
-  obtain ⟨⟨x, hx⟩, hxy⟩ := h.exists_comparable (fun i => p i + if i = 1 then 1 else 0)
-  obtain rfl : x = p := hx
-  have hsep : MinkowskiPrecedes x (fun i => x i + if i = 1 then 1 else 0) ∨
-      MinkowskiPrecedes (fun i => x i + if i = 1 then 1 else 0) x := hxy
+  obtain ⟨⟨x, hx⟩, hxy⟩ := h.exists_comparable (fun i => if i = 1 then 2 * r + 1 else 0)
+  have h0 := abs_le.1 (hO x hx).1
+  have h1 := abs_le.1 (hO x hx).2
+  have hsep : MinkowskiPrecedes x (fun i => if i = 1 then 2 * r + 1 else 0) ∨
+      MinkowskiPrecedes (fun i => if i = 1 then 2 * r + 1 else 0) x := hxy
   rcases hsep with h | h <;>
-  · have h1 := abs_sub_le_of_minkowskiPrecedes h 1
-    norm_num at h1
+  · have h2 := abs_le.1 (abs_sub_le_of_minkowskiPrecedes h 1)
+    norm_num at h2
+    linarith [h0.1, h0.2, h1.1, h1.2, h2.1, h2.2]
+
+theorem near_not_isCauchyMorphism :
+    ¬ IsCauchyMorphism (minkowskiRegion (.near 0)) minkowskiGlobHyp
+      (minkowskiRegionEmbed (.near 0)) := by
+  refine not_isCauchyMorphism_of_bounded _ 1 fun x hx => ?_
+  have h := fun i => ConvexRegion.abs_sub_lt_of_mem_near hx i
+  simp only [Pi.zero_apply, sub_zero] at h
+  exact ⟨by linarith [h 0], by linarith [h 1]⟩
 
 open Classical in
 noncomputable def pointGen (p z : MinkowskiSpace) : FreeMonoid Bool :=
@@ -391,6 +443,7 @@ theorem timeSlab_causallyConvex {x y z : MinkowskiSpace} (hx : x ∈ timeSlab)
 
 def timeSlabRegion : ConvexRegion where
   set := timeSlab
+  isOpen := isOpen_lt (by fun_prop) (by fun_prop)
   convex := fun _ hx _ hy _ hxz hzy => timeSlab_causallyConvex hx hy hxz hzy
 
 theorem timeSlab_isCauchyMorphism :
@@ -430,18 +483,20 @@ theorem trace_mink_timelike_noncomm :
   exact absurd (congrArg FreeMonoid.toList h) (by decide)
 
 theorem trace_refutes_range_keyed :
-    Disjoint (Set.range (regionEmbed (.point ptA)).map) (Set.range (regionEmbed (.point ptB)).map) ∧
-    ¬ Commute (traceQFT.push (regionEmbed (.point ptA))
-                ((traceCon (region (.point ptA))).mk' (FreeMonoid.of ⟨ptA, Set.mem_singleton ptA⟩)))
-              (traceQFT.push (regionEmbed (.point ptB))
-                ((traceCon (region (.point ptB))).mk' (FreeMonoid.of ⟨ptB, Set.mem_singleton ptB⟩))) := by
+    Disjoint (Set.range (regionEmbed (.near ptA)).map) (Set.range (regionEmbed (.near ptB)).map) ∧
+    ¬ Commute (traceQFT.push (regionEmbed (.near ptA))
+                ((traceCon (region (.near ptA))).mk' (FreeMonoid.of ⟨ptA, ConvexRegion.mem_near ptA⟩)))
+              (traceQFT.push (regionEmbed (.near ptB))
+                ((traceCon (region (.near ptB))).mk' (FreeMonoid.of ⟨ptB, ConvexRegion.mem_near ptB⟩))) := by
   refine ⟨?_, ?_⟩
   · rw [Set.disjoint_left]
     rintro _ ⟨⟨a, ha⟩, rfl⟩ ⟨⟨b, hb⟩, hab⟩
-    have hba : b = a := hab
-    exact TraceModel.ptB_ne_ptA ((Set.mem_singleton_iff.1 hb).symm.trans
-      (hba.trans (Set.mem_singleton_iff.1 ha)))
-  · change ¬ Commute (tracePush (regionEmbed (.point ptA)) _) (tracePush (regionEmbed (.point ptB)) _)
+    obtain rfl : b = a := hab
+    have h1 := abs_lt.1 (ConvexRegion.abs_sub_lt_of_mem_near ha 0)
+    have h2 := abs_lt.1 (ConvexRegion.abs_sub_lt_of_mem_near hb 0)
+    simp only [ptA, ptB, Pi.zero_apply, Matrix.cons_val_zero] at h1 h2
+    linarith [h1.2, h2.1]
+  · change ¬ Commute (tracePush (regionEmbed (.near ptA)) _) (tracePush (regionEmbed (.near ptB)) _)
     rw [tracePush_mk', tracePush_mk']
     exact trace_mink_timelike_noncomm
 
@@ -475,12 +530,8 @@ theorem freeFunctor_fails_locality :
           Commute (freeFunctor.push (regionEmbed O₁) x₁)
             (freeFunctor.push (regionEmbed O₂) x₂)) := by
   intro hall
-  have hsep : PhysProof.SpacelikeSeparatedRegions ({0} : Set MinkowskiSpace) {![0, 1, 0, 0]} := by
-    intro x hx y hy
-    rw [Set.mem_singleton_iff] at hx hy
-    subst hx; subst hy
-    exact spacelikeSeparated_spatial_displacement
-  have := (hall (.point 0) (.point ![0, 1, 0, 0]) hsep (FreeMonoid.of ⟨0, rfl⟩) (FreeMonoid.of ⟨![0, 1, 0, 0], rfl⟩)).eq
+  have := (hall (.near 0) (.near ![0, 1, 0, 0]) ConvexRegion.near_separated
+    (FreeMonoid.of ⟨0, ConvexRegion.mem_near _⟩) (FreeMonoid.of ⟨![0, 1, 0, 0], ConvexRegion.mem_near _⟩)).eq
   change FreeMonoid.of (0 : MinkowskiSpace) * FreeMonoid.of (![0, 1, 0, 0] : MinkowskiSpace)
     = FreeMonoid.of (![0, 1, 0, 0] : MinkowskiSpace) * FreeMonoid.of (0 : MinkowskiSpace) at this
   have h2 := congrArg FreeMonoid.toList this
@@ -565,22 +616,20 @@ theorem dilation_not_isometric :
   norm_num [ptA, ptB]
 
 example : Commute
-    (traceQFT.push (regionEmbed (.point 0))
-      ((traceCon (region (.point 0))).mk' (FreeMonoid.of ⟨0, rfl⟩)))
-    (traceQFT.push (regionEmbed (.point ![0, 1, 0, 0]))
-      ((traceCon (region (.point ![0, 1, 0, 0]))).mk' (FreeMonoid.of ⟨![0, 1, 0, 0], rfl⟩))) := by
-  refine (haagKastler_is_lcqft_on_minkowski_local traceQFT).2.2.2.1 _ _ ?_ _ _
-  intro x hx y hy
-  obtain rfl := Set.mem_singleton_iff.1 hx
-  obtain rfl := Set.mem_singleton_iff.1 hy
-  exact spacelikeSeparated_spatial_displacement
+    (traceQFT.push (regionEmbed (.near 0))
+      ((traceCon (region (.near 0))).mk' (FreeMonoid.of ⟨0, ConvexRegion.mem_near _⟩)))
+    (traceQFT.push (regionEmbed (.near ![0, 1, 0, 0]))
+      ((traceCon (region (.near ![0, 1, 0, 0]))).mk'
+        (FreeMonoid.of ⟨![0, 1, 0, 0], ConvexRegion.mem_near _⟩))) :=
+  (haagKastler_is_lcqft_on_minkowski_local traceQFT).2.2.2.1 _ _ ConvexRegion.near_separated _ _
 
 example (x₁ : traceQFT.algebra (region (rightConeRegion 1)))
     (x₂ : traceQFT.algebra (region (leftConeRegion 1))) :
     Commute (traceQFT.push (regionEmbed (rightConeRegion 1)) x₁)
       (traceQFT.push (regionEmbed (leftConeRegion 1)) x₂) :=
   (haagKastler_is_lcqft_on_minkowski_local traceQFT).2.2.2.1 _ _
-    (rightDoubleCone_leftDoubleCone_spacelikeSeparatedRegions one_pos).2.2 x₁ x₂
+    (fun x hx y hy => (rightDoubleCone_leftDoubleCone_spacelikeSeparatedRegions one_pos).2.2 x
+      (ConvexRegion.doubleCone_subset _ _ hx) y (ConvexRegion.doubleCone_subset _ _ hy)) x₁ x₂
 
 example (A : LocCovMonoidQFT) (O : ConvexRegion) (x : A.algebra (region O)) :
     A.push (regionEmbed (O.image isCausalSymmetry_dilation))
@@ -636,7 +685,7 @@ assert_no_sorry PhysProof.LCQFT.traceQFT
 assert_no_sorry PhysProof.LCQFT.locCovMonoidQFT_nonempty
 assert_no_sorry PhysProof.LCQFT.TraceModel.detGen_commute
 assert_no_sorry PhysProof.LCQFT.TraceModel.traceCon_mink_le_ker
-assert_no_sorry PhysProof.LCQFT.TraceModel.point_not_isCauchyMorphism
+assert_no_sorry PhysProof.LCQFT.TraceModel.near_not_isCauchyMorphism
 assert_no_sorry PhysProof.LCQFT.TraceModel.timeSlab_isCauchyMorphism
 assert_no_sorry PhysProof.LCQFT.TraceModel.traceCon_mink_le_ker_pointCount
 assert_no_sorry PhysProof.LCQFT.TraceModel.pointCountQ_push_of_notMem

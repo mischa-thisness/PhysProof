@@ -4,7 +4,7 @@ import Mathlib.LinearAlgebra.Matrix.Kronecker
 import Mathlib.Topology.ContinuousMap.ContinuousSqrt
 import PhysProof.Util.AssertPureKernel
 
-/-! Vertex Volume Operator — The operator c·√|q| for the triple product q of three commuting triples of Hermitian matrices. It is Hermitian and, for c ≥ 0, positive. A three-qubit example has q ≠ 0. -/
+/-! Vertex Volume Operator — The operator c·√|q| for the triple product q of three commuting triples of Hermitian matrices. It is Hermitian and, for c ≥ 0, positive. One triple of edges, with no gauge invariance required. -/
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 
