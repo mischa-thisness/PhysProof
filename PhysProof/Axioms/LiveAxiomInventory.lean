@@ -11,7 +11,7 @@ public meta import PhysProof.Util.AssertPureKernel
 public meta import PhysProof.Util.AssertNativeCount
 public meta import PhysProof.Util.ProjectScope
 
-/-! Live Axiom Inventory — Partition of 44 live project, 0 vendored, and 0 native axioms. -/
+/-! Live Axiom Inventory — Partition of 43 live project, 0 vendored, and 0 native axioms. -/
 
 public section
 
@@ -49,10 +49,10 @@ theorem frontierResearchAxiomNames_nodup : frontierResearchAxiomNames.Nodup := b
 theorem retiredFrontierResearchItems_nodup : retiredFrontierResearchItems.Nodup := by
   decide
 
-theorem activeFrontierResearchItems_length : activeFrontierResearchItems.length = 33 := by
+theorem activeFrontierResearchItems_length : activeFrontierResearchItems.length = 32 := by
   decide
 
-theorem retiredFrontierResearchItems_length : retiredFrontierResearchItems.length = 26 := by
+theorem retiredFrontierResearchItems_length : retiredFrontierResearchItems.length = 27 := by
   decide
 
 theorem retiredFrontierResearchItems_sub_frontier :
@@ -100,7 +100,7 @@ theorem disjoint_activeMathlibDebt_frontierResearch :
     List.Disjoint activeMathlibDebtItems frontierResearchAxiomNames := by
   rw [List.Disjoint]; decide
 
-theorem allLiveAxiomCount_eq : allLiveAxiomCount = 44 := by
+theorem allLiveAxiomCount_eq : allLiveAxiomCount = 43 := by
   decide
 
 theorem allLiveAxiomItems_nodup : allLiveAxiomItems.Nodup := by

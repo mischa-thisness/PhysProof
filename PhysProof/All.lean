@@ -562,6 +562,7 @@ import PhysProof.Foundations.Pregeometry.MyrheimMeyerPoisson
 import PhysProof.Foundations.Pregeometry.MyrheimMeyerPoissonConsistency
 import PhysProof.Foundations.Pregeometry.MyrheimMeyerStrongLaw
 import PhysProof.Foundations.Pregeometry.MyrheimMeyerTwoDimensional
+import PhysProof.Foundations.Pregeometry.PerfectTensorEntropy
 import PhysProof.Foundations.Pregeometry.PoissonCount
 import PhysProof.Foundations.Pregeometry.PoissonSpatial
 import PhysProof.Foundations.Pregeometry.PoissonSpatialCountingMeasure

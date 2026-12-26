@@ -234,7 +234,8 @@ def retiredFrontierResearchItems : List String :=
     "VerlindeEntropicGravityHolds.placeholder",
     "VolumeOperatorSelfAdjointHolds.placeholder",
     "SpinfoamCompositionHolds.placeholder",
-    "RideoutSorkinClassificationHolds.placeholder" ]
+    "RideoutSorkinClassificationHolds.placeholder",
+    "BondIsBekenstein.placeholder" ]
 
 def activeFrontierResearchItems : List String :=
   frontierResearchItems.filter (fun name => !retiredFrontierResearchItems.contains name)

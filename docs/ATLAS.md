@@ -25,9 +25,9 @@ A major validation for formalizing physics is **what breaks when you force every
 
 ## Corpus Atlas & Flagship Landmarks
 
-At current `HEAD`, PhysProof spans **1,885 project `.lean` modules** (`900,001` project LOC, `72,091` audited root declarations + `60,603` auto-generated, `49,157` theorems & lemmas, `257` `module`-mode files) plus **9,095 vendored pure Apache-2.0 modules** (`41` in `vendor/elliptic-pde/` + `869` in `vendor/openai-pi-exponent/` + `8,185` in `vendor/openai-math/` covering all `41/41` `openai/math` unification cones, `0` vendored axioms, `0` vendored `sorry`s) = **10,980 Lean 4 modules** (`2.76M+` total LOC):
+At current `HEAD`, PhysProof spans **1,886 project `.lean` modules** (`900,001` project LOC, `72,091` audited root declarations + `60,603` auto-generated, `49,157` theorems & lemmas, `257` `module`-mode files) plus **9,095 vendored pure Apache-2.0 modules** (`41` in `vendor/elliptic-pde/` + `869` in `vendor/openai-pi-exponent/` + `8,185` in `vendor/openai-math/` covering all `41/41` `openai/math` unification cones, `0` vendored axioms, `0` vendored `sorry`s) = **10,980 Lean 4 modules** (`2.76M+` total LOC):
 
-*The full library spans over 2.76 million lines of machine-checked code across 10,980 files—including 9,095 bundled Apache-2.0 PDE, Diophantine-geometry, and mathematical-physics files ("vendored modules") pinned directly in the repo with zero `sorry`s and zero custom axioms so nothing breaks upstream. Below are the flagship results proved strictly from Lean's three standard textbook axioms of logic, with zero custom assumptions and zero unproved placeholders.*
+*The full library spans over 2.76 million lines of machine-checked code across 10,981 files—including 9,095 bundled Apache-2.0 PDE, Diophantine-geometry, and mathematical-physics files ("vendored modules") pinned directly in the repo with zero `sorry`s and zero custom axioms so nothing breaks upstream. Below are the flagship results proved strictly from Lean's three standard textbook axioms of logic, with zero custom assumptions and zero unproved placeholders.*
 
 <p align="center">
   <img src="assets/corpus-atlas.png" alt="PhysProof Corpus Domain Atlas — Exact Module & Theorem Distribution across Domains, 102 Graded Pillar Headlines, Live Axiom Partition, and Empirical Omnibus Telemetry" width="100%" />
@@ -344,24 +344,24 @@ Every row below is mechanically enforced at compile time across [`PhysProof/Vali
 </details>
 
 <details>
-<summary><strong>Live Axiom &amp; Frontier Quarantine Inventory (<code>44</code> Live Project · <code>0</code> Vendored · <code>79</code> Retired · <code>12</code> Protected Permanent-<code>sorry</code> Modules)</strong></summary>
+<summary><strong>Live Axiom &amp; Frontier Quarantine Inventory (<code>43</code> Live Project · <code>0</code> Vendored · <code>80</code> Retired · <code>12</code> Protected Permanent-<code>sorry</code> Modules)</strong></summary>
 
 Enforced by exact two-sided environment equality in [`LiveAxiomInventory.lean`](../PhysProof/Axioms/LiveAxiomInventory.lean) and [`PermanentSorryRegistry.lean`](../PhysProof/Validation/PermanentSorryRegistry.lean):
 
 *Think of this as an audited accounting sheet of every unproved assumption still left in the library: the build breaks if even one unlisted assumption sneaks in, and retired assumptions are permanently locked so they can never be re-introduced.*
 
-- **44 Live Project Axioms (`assert_live_axiom_inventory_matches_env`):**
+- **43 Live Project Axioms (`assert_live_axiom_inventory_matches_env`):**
   - **6 Mathlib / In-House Build-Queue Debt:** Wightman analyticity/reconstruction (`2`), Borchers–Haag–Kastler net & gap transfer (`2`), OS reconstruction with mass gap (`1`), and constructive Yang–Mills existence (`1`).
-  - **33 Frontier Research Placeholders:** Explicitly quarantined quantum-gravity / spinfoam / CDT / causal-set / holographic / Wheeler–DeWitt / Connes–Montgomery / Riemann Hypothesis placeholders (`activeFrontierResearchItems`, with `26` already retired).
+  - **32 Frontier Research Placeholders:** Explicitly quarantined quantum-gravity / spinfoam / CDT / causal-set / holographic / Wheeler–DeWitt / Connes–Montgomery / Riemann Hypothesis placeholders (`activeFrontierResearchItems`, with `27` already retired).
   - **5 Unlisted Live Axioms:** Constructive QFT (`1`), `compact_simple_classification` (`1`), metatheory (`3`).
 - **0 Vendored Axioms (`assert_vendored_axiom_inventory_matches_env` + `assert_vendored_elliptic_pde_zero_sorry` + `assert_vendored_openai_pi_exponent_zero_sorry`):** Sole legacy vendored axiom `sandwichedRenyiEntropy_DPI_ax` was formally discharged to pure kernel; all three vendored trees (`vendor/elliptic-pde/` `41` files, `vendor/openai-pi-exponent/` `869` files, and `vendor/openai-math/` `8,185` files across all 41 cones) are compile-time locked at `0` axioms and `0` `sorry`s across `RootGates.lean` and `PhysProof/Validation/Shards/{Wave1,Wave2A,Wave2B,Wave2C,Wave3,DeepMind}Gates.lean`.
-- **79 Permanently Locked Retired Axioms (`assert_axiom_retired` in [`RootGates.lean`](../PhysProof/Validation/RootGates.lean)):** Including Stone's theorem, Nelson analytic vectors, spectral-measure off-spectrum vanishing, gauge-inverse continuity, Cameron–Martin, Bose/Fermi Fock algebra, strong subadditivity, Weyl perturbation, Cybenko/ReLU UAT, Killing form negative definiteness, `Spin(10)` spinor anomaly freedom, 2D Myrheim–Meyer, HaPPY AME(6,2), smooth Cauchy splitting, `IsDefEq` metatheory axioms (two of them false as stated), Elitzur's theorem, Pati–Salam `Spin(6)`/`Spin(4)`/`Spin(10)` isomorphism, Poisson sprinkling expected count, Myrheim–Meyer dimension estimator, Casini relative-entropy Bekenstein bound, the Cubitt–Perez-Garcia–Wolf spectral-gap encoding (`3`), `QuantumDarwinism.strong_qd_implies_approx_sbs`, `ConstructorTheory.ConstructorRetainsAbility.placeholder`, `transferMatrix_spectral_square_root_exists`, `FmsMechanismHolds.placeholder`, `gribov_no_global_gauge_axiom`, `BekensteinVerificationBoundHolds.placeholder`, `MeraEntanglementAreaLawHolds.placeholder`, and `PageWoottersMechanismHolds.placeholder`.
+- **80 Permanently Locked Retired Axioms (`assert_axiom_retired` in [`RootGates.lean`](../PhysProof/Validation/RootGates.lean)):** Including Stone's theorem, Nelson analytic vectors, spectral-measure off-spectrum vanishing, gauge-inverse continuity, Cameron–Martin, Bose/Fermi Fock algebra, strong subadditivity, Weyl perturbation, Cybenko/ReLU UAT, Killing form negative definiteness, `Spin(10)` spinor anomaly freedom, 2D Myrheim–Meyer, HaPPY AME(6,2), smooth Cauchy splitting, `IsDefEq` metatheory axioms (two of them false as stated), Elitzur's theorem, Pati–Salam `Spin(6)`/`Spin(4)`/`Spin(10)` isomorphism, Poisson sprinkling expected count, Myrheim–Meyer dimension estimator, Casini relative-entropy Bekenstein bound, the Cubitt–Perez-Garcia–Wolf spectral-gap encoding (`3`), `QuantumDarwinism.strong_qd_implies_approx_sbs`, `ConstructorTheory.ConstructorRetainsAbility.placeholder`, `transferMatrix_spectral_square_root_exists`, `FmsMechanismHolds.placeholder`, `gribov_no_global_gauge_axiom`, `BekensteinVerificationBoundHolds.placeholder`, `MeraEntanglementAreaLawHolds.placeholder`, and `PageWoottersMechanismHolds.placeholder`.
 - **12 Protected Permanent-`sorry` Frontier Modules (`assert_permanent_sorry_registry_valid`):** Explicitly guarded open research frontiers (`Sun`, `AwarenessBridge`, `GaiaSimulation`, `ChiangTest`, `CompressionIntelligence`, `GlobalWorkspace`, `HonestGaps`, `LanguageOfThought`, `PvsNPCompiled`, `SheafOfSorries`, `TaoICM`, `TegmarkIPAM`) — `0` sorry-carrying definitions or opaques anywhere in the repository.
 
 </details>
 
 <details>
-<summary><strong>Repository Directory Map (<code>1,885</code> Project + <code>9,095</code> Vendored Lean Modules)</strong></summary>
+<summary><strong>Repository Directory Map (<code>1,886</code> Project + <code>9,095</code> Vendored Lean Modules)</strong></summary>
 
 ```text
 PhysProof/

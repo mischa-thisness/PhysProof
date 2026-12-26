@@ -156,7 +156,6 @@ status:
     - PhysProof.Pregeometry.BDActionContinuumLimitHolds.placeholder
     - PhysProof.Pregeometry.BarrettCraneAmplitudeHolds.placeholder
     - PhysProof.Pregeometry.BitCountDeterminesDimensionHolds.placeholder
-    - PhysProof.Pregeometry.BondIsBekenstein.placeholder
     - PhysProof.Pregeometry.CdtPhaseStructureHolds.placeholder
     - PhysProof.Pregeometry.CdtSpectralDimensionReductionHolds.placeholder
     - PhysProof.Pregeometry.CheegerMullerSchraderHolds.placeholder
