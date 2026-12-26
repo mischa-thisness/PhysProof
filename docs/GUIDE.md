@@ -253,7 +253,7 @@ Visit [**`https://physproof.thisness.us/#verify`**](https://physproof.thisness.u
 
 ### 2. Local / Cloud Lean 4 Build & Targeted Verification Gates
 
-> **Resource note:** Building the full `10,957`-module corpus (`1,885` project + `41` elliptic modules plus `9,095` vendored `OAI` modules across `RootGates` and all `10` sharded `Wave{1,2A,2A2,2B,2B2,2C,2Empirical,3}Gates` + `DeepMind{,Core}Gates`) from scratch requires Mathlib precompiled `.olean` caches (`lake exe cache get`) and high RAM (`32 GB+` recommended for full `RootGates` linting across `71,790` audited + `60,357` auto-generated declarations; targeted modules build rapidly once Mathlib cache is fetched).
+> **Resource note:** Building the full `10,980`-module corpus (`1,885` project + `9,095` vendored modules, `41` of them `EllipticPdes` and the rest `OAI`, across `RootGates` and all `10` sharded `Wave{1,2A,2A2,2B,2B2,2C,2Empirical,3}Gates` + `DeepMind{,Core}Gates`) from scratch requires Mathlib precompiled `.olean` caches (`lake exe cache get`) and high RAM (`32 GB+` recommended for full `RootGates` linting across `71,790` audited + `60,357` auto-generated declarations; targeted modules build rapidly once Mathlib cache is fetched).
 
 *`lake` is Lean's build tool, and `.olean` files are pre-checked math libraries so your machine does not have to re-verify all of undergraduate mathematics from scratch. Checking the entire 10,980-file corpus at once takes a high-memory machine, while individual topic files compile in seconds.*
 
