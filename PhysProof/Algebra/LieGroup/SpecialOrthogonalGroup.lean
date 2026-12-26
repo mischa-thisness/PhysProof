@@ -59,6 +59,9 @@ instance (n : ℕ) : CompactSpace (SpecialOrthogonalGroup n) := by
     {A | A * Matrix.transpose A = 1 ∧ A.det = 1}
   have hS_closed : IsClosed S := by
     have h1 : IsClosed {A : Matrix (Fin n) (Fin n) ℝ | A * Matrix.transpose A = 1} := by
+      have : (fun A : Matrix (Fin n) (Fin n) ℝ => A * A.transpose) =
+             (fun A => A * Matrix.conjTranspose A) := by
+        ext A; rw [Matrix.conjTranspose_eq_transpose_of_trivial]
       rw [show {A : Matrix (Fin n) (Fin n) ℝ | A * Matrix.transpose A = 1} =
               {A : Matrix (Fin n) (Fin n) ℝ | A * Matrix.conjTranspose A = 1} from by
         ext A; simp [Matrix.conjTranspose_eq_transpose_of_trivial]]
