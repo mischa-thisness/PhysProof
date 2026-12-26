@@ -1703,6 +1703,235 @@ theorem fixedSizeAction_spacelikeSample_eq_two (D : Diamond) :
   rw [hcnt 0, hcnt 1, hcnt 2]
   norm_num
 
+theorem sprinkledFinset_subset_region_ae (D : Diamond) (r : ℝ≥0) :
+    ∀ᵐ ω ∂poissonLaw D r, ∀ p : SprinkledPoint (sprinkledFinset ω), p.val ∈ D.region := by
+  filter_upwards [retained_mem_region_ae D r] with ω hω p
+  rcases Finset.mem_image.mp p.mem with ⟨i, _, hi⟩
+  rw [← hi]
+  exact hω i
+
+theorem sprinkledPoint_card_eq_count_ae (D : Diamond) (r : ℝ≥0) :
+    ∀ᵐ ω ∂poissonLaw D r,
+      @Fintype.card (SprinkledPoint (sprinkledFinset ω)) (sprinkledPointFintype _) = ω.1 := by
+  filter_upwards [retained_injective_ae D r] with ω hω
+  rw [sprinkledPoint_card, sprinkledFinset, Finset.card_image_of_injective _ hω,
+    Finset.card_univ, Fintype.card_fin]
+
+theorem integrable_sprinkledElementCount (D : Diamond) (r : ℝ≥0) :
+    Integrable (fun ω : ℕ × (ℕ → Event) => ((sprinkledFinset ω).card : ℝ)) (poissonLaw D r) := by
+  have hae : (fun ω : ℕ × (ℕ → Event) => ((sprinkledFinset ω).card : ℝ)) =ᵐ[poissonLaw D r]
+      fun ω => (ω.1 : ℝ) := by
+    filter_upwards [sprinkledPoint_card_eq_count_ae D r] with ω hω
+    rw [← sprinkledPoint_card, hω]
+  exact ((PoissonCount.integrable_count r).comp_fst (PoissonSpatial.placementLaw D.law)).congr
+    hae.symm
+
+theorem expected_sprinkledElementCount (D : Diamond) (r : ℝ≥0) :
+    (∫ ω, ((sprinkledFinset ω).card : ℝ) ∂poissonLaw D r) = (r : ℝ) := by
+  have hae : (fun ω : ℕ × (ℕ → Event) => ((sprinkledFinset ω).card : ℝ)) =ᵐ[poissonLaw D r]
+      fun ω => (ω.1 : ℝ) := by
+    filter_upwards [sprinkledPoint_card_eq_count_ae D r] with ω hω
+    rw [← sprinkledPoint_card, hω]
+  rw [integral_congr_ae hae, poissonLaw, PoissonSpatial.spatialLaw,
+    integral_prod _ ((PoissonCount.integrable_count r).comp_fst _)]
+  simp [PoissonCount.integral_count]
+
+theorem expected_sprinkledAction_eq_alternating_sum (D : Diamond) (r : ℝ≥0) :
+    (∫ ω, sprinkledAction ω ∂poissonLaw D r) =
+      (∫ ω, ((sprinkledFinset ω).card : ℝ) ∂poissonLaw D r) -
+      2 * (∫ ω, sprinkledIntervalCount 0 ω ∂poissonLaw D r) +
+      4 * (∫ ω, sprinkledIntervalCount 1 ω ∂poissonLaw D r) -
+      2 * (∫ ω, sprinkledIntervalCount 2 ω ∂poissonLaw D r) := by
+  have hcard := integrable_sprinkledElementCount D r
+  have h0 : Integrable (fun ω => 2 * sprinkledIntervalCount 0 ω) (poissonLaw D r) :=
+    (integrable_sprinkledIntervalCount D r 0).const_mul 2
+  have h1 : Integrable (fun ω => 4 * sprinkledIntervalCount 1 ω) (poissonLaw D r) :=
+    (integrable_sprinkledIntervalCount D r 1).const_mul 4
+  have h2 : Integrable (fun ω => 2 * sprinkledIntervalCount 2 ω) (poissonLaw D r) :=
+    (integrable_sprinkledIntervalCount D r 2).const_mul 2
+  have h01 : Integrable (fun ω =>
+      ((sprinkledFinset ω).card : ℝ) - 2 * sprinkledIntervalCount 0 ω) (poissonLaw D r) :=
+    hcard.sub h0
+  have h012 : Integrable (fun ω =>
+      ((sprinkledFinset ω).card : ℝ) - 2 * sprinkledIntervalCount 0 ω +
+        4 * sprinkledIntervalCount 1 ω) (poissonLaw D r) :=
+    h01.add h1
+  simp_rw [sprinkledAction_eq]
+  rw [integral_sub h012 h2, integral_add h01 h1, integral_sub hcard h0,
+    integral_const_mul, integral_const_mul, integral_const_mul]
+
+private theorem twoPoint_fixedSizeAction_cases (x : Fin 2 → Event) (hne : x 0 ≠ x 1) :
+    ((Precedes (x 0) (x 1) ∨ Precedes (x 1) (x 0)) → fixedSizeAction 2 x = 0) ∧
+    (¬ (Precedes (x 0) (x 1) ∨ Precedes (x 1) (x 0)) → fixedSizeAction 2 x = 2) := by
+  classical
+  unfold fixedSizeAction
+  rw [causalSetAction2d_eq]
+  have him : (Finset.univ : Finset (Fin 2)).image x = {x 0, x 1} := by
+    ext e
+    simp only [Finset.mem_image, Finset.mem_univ, true_and, Finset.mem_insert,
+      Finset.mem_singleton]
+    constructor
+    · rintro ⟨i, rfl⟩
+      fin_cases i
+      · exact Or.inl rfl
+      · exact Or.inr rfl
+    · rintro (rfl | rfl)
+      · exact ⟨0, rfl⟩
+      · exact ⟨1, rfl⟩
+  rw [him, Finset.card_pair hne]
+  have hf01 : ({x 0, x 1} : Finset Event).filter
+      (fun z => z ≠ x 0 ∧ z ≠ x 1 ∧ Precedes (x 0) z ∧ Precedes z (x 1)) = ∅ := by
+    ext z
+    simp only [Finset.mem_filter, Finset.mem_insert, Finset.mem_singleton,
+      Finset.notMem_empty, iff_false]
+    rintro ⟨rfl | rfl, h1, h2, _, _⟩
+    · exact h1 rfl
+    · exact h2 rfl
+  have hf10 : ({x 0, x 1} : Finset Event).filter
+      (fun z => z ≠ x 1 ∧ z ≠ x 0 ∧ Precedes (x 1) z ∧ Precedes z (x 0)) = ∅ := by
+    ext z
+    simp only [Finset.mem_filter, Finset.mem_insert, Finset.mem_singleton,
+      Finset.notMem_empty, iff_false]
+    rintro ⟨rfl | rfl, h1, h2, _, _⟩
+    · exact h2 rfl
+    · exact h1 rfl
+  have h00 : ¬ (Precedes (x 0) (x 0) ∧ x 0 ≠ x 0) := by simp
+  have h11 : ¬ (Precedes (x 1) (x 1) ∧ x 1 ≠ x 1) := by simp
+  have hcnt : ∀ k : ℕ, causalSetIntervalCount k {x 0, x 1} =
+      if k = 0 ∧ (Precedes (x 0) (x 1) ∨ Precedes (x 1) (x 0)) then 1 else 0 := by
+    intro k
+    rw [causalSetIntervalCount_eq_finset_sum]
+    rw [Finset.sum_pair hne, Finset.sum_pair hne, Finset.sum_pair hne]
+    rw [ite_eq_right h00, ite_eq_right h11]
+    have hanti : ¬ (Precedes (x 0) (x 1) ∧ Precedes (x 1) (x 0)) := by
+      rintro ⟨h1, h2⟩
+      rcases (precedes_iff_null (x 0) (x 1)).mp h1 with ⟨a1, a2⟩
+      rcases (precedes_iff_null (x 1) (x 0)).mp h2 with ⟨b1, b2⟩
+      exact hne (Prod.ext (by linarith) (by linarith))
+    by_cases h01 : Precedes (x 0) (x 1)
+    · have h10 : ¬ (Precedes (x 1) (x 0) ∧ x 1 ≠ x 0) := fun h => hanti ⟨h01, h.1⟩
+      rw [ite_eq_left ⟨h01, hne⟩, ite_eq_right h10, hf01, Finset.card_empty]
+      by_cases hk : k = 0 <;> simp [hk, h01, Ne.symm]
+    · by_cases h10 : Precedes (x 1) (x 0)
+      · have h01' : ¬ (Precedes (x 0) (x 1) ∧ x 0 ≠ x 1) := fun h => h01 h.1
+        rw [ite_eq_right h01', ite_eq_left ⟨h10, hne.symm⟩, hf10, Finset.card_empty]
+        by_cases hk : k = 0 <;> simp [hk, h10, Ne.symm]
+      · have h01' : ¬ (Precedes (x 0) (x 1) ∧ x 0 ≠ x 1) := fun h => h01 h.1
+        have h10' : ¬ (Precedes (x 1) (x 0) ∧ x 1 ≠ x 0) := fun h => h10 h.1
+        rw [ite_eq_right h01', ite_eq_right h10']
+        simp [h01, h10]
+  rw [hcnt 0, hcnt 1, hcnt 2]
+  constructor
+  · intro hc; simp [hc]
+  · intro hc; simp [hc]
+
+private theorem iidLaw_two_comparable_real (D : Diamond) :
+    (D.iidLaw 2).real
+      {x : Fin 2 → Event | Precedes (x 0) (x 1) ∨ Precedes (x 1) (x 0)} = 1 / 2 := by
+  have hmp : MeasurePreserving (MeasurableEquiv.piFinTwo (fun _ : Fin 2 => Event))
+      (D.iidLaw 2) (D.law.prod D.law) :=
+    measurePreserving_piFinTwo (fun _ : Fin 2 => D.law)
+  have hpre : (MeasurableEquiv.piFinTwo (fun _ : Fin 2 => Event)) ⁻¹'
+      {p : Event × Event | Precedes p.1 p.2 ∨ Precedes p.2 p.1} =
+      {x : Fin 2 → Event | Precedes (x 0) (x 1) ∨ Precedes (x 1) (x 0)} := by
+    ext x; rfl
+  have hm2 : MeasurableSet {p : Event × Event | Precedes p.1 p.2 ∨ Precedes p.2 p.1} := by
+    change MeasurableSet ({p : Event × Event | |p.2.2 - p.1.2| ≤ p.2.1 - p.1.1} ∪
+      {p : Event × Event | |p.1.2 - p.2.2| ≤ p.1.1 - p.2.1})
+    exact (measurableSet_le (by fun_prop) (by fun_prop)).union
+      (measurableSet_le (by fun_prop) (by fun_prop))
+  rw [measureReal_def, ← hpre, hmp.measure_preimage hm2.nullMeasurableSet, D.law_comparable]
+  norm_num
+
+private theorem twoPoint_placement_action_probs (D : Diamond) :
+    (PoissonSpatial.placementLaw D.law).real
+        {x : ℕ → Event | sprinkledAction (2, x) = 0} = 1 / 2 ∧
+    (PoissonSpatial.placementLaw D.law).real
+        {x : ℕ → Event | sprinkledAction (2, x) = 2} = 1 / 2 := by
+  have hne : ∀ᵐ x ∂PoissonSpatial.placementLaw D.law, x 0 ≠ x 1 :=
+    PoissonSpatial.positions_ae_ne D.law (by decide : (0 : ℕ) ≠ 1)
+  have hcomp_meas : MeasurableSet
+      {x : Fin 2 → Event | Precedes (x 0) (x 1) ∨ Precedes (x 1) (x 0)} :=
+    (measurableSet_precedes_pair 0 1).union (measurableSet_precedes_pair 1 0)
+  have h0ae : {x : ℕ → Event | sprinkledAction (2, x) = 0} =ᵐ[PoissonSpatial.placementLaw D.law]
+      (samplePrefix 2) ⁻¹' {x : Fin 2 → Event | Precedes (x 0) (x 1) ∨ Precedes (x 1) (x 0)} := by
+    filter_upwards [hne] with x hx
+    change sprinkledAction (2, x) = 0 ↔
+      Precedes (samplePrefix 2 x 0) (samplePrefix 2 x 1) ∨
+        Precedes (samplePrefix 2 x 1) (samplePrefix 2 x 0)
+    rw [sprinkledAction_eq_fixedSize]
+    have hcases := twoPoint_fixedSizeAction_cases (samplePrefix 2 x) hx
+    by_cases hc : Precedes (samplePrefix 2 x 0) (samplePrefix 2 x 1) ∨
+        Precedes (samplePrefix 2 x 1) (samplePrefix 2 x 0)
+    · rw [hcases.1 hc]; simp [hc]
+    · rw [hcases.2 hc]; simp [hc]
+  have h2ae : {x : ℕ → Event | sprinkledAction (2, x) = 2} =ᵐ[PoissonSpatial.placementLaw D.law]
+      (samplePrefix 2) ⁻¹' {x : Fin 2 → Event | Precedes (x 0) (x 1) ∨ Precedes (x 1) (x 0)}ᶜ := by
+    filter_upwards [hne] with x hx
+    change sprinkledAction (2, x) = 2 ↔
+      ¬ (Precedes (samplePrefix 2 x 0) (samplePrefix 2 x 1) ∨
+        Precedes (samplePrefix 2 x 1) (samplePrefix 2 x 0))
+    rw [sprinkledAction_eq_fixedSize]
+    have hcases := twoPoint_fixedSizeAction_cases (samplePrefix 2 x) hx
+    by_cases hc : Precedes (samplePrefix 2 x 0) (samplePrefix 2 x 1) ∨
+        Precedes (samplePrefix 2 x 1) (samplePrefix 2 x 0)
+    · rw [hcases.1 hc]; simp [hc]
+    · rw [hcases.2 hc]; simp [hc]
+  constructor
+  · rw [measureReal_congr h0ae, measureReal_def,
+      (samplePrefix_preserving D 2).measure_preimage hcomp_meas.nullMeasurableSet,
+      ← measureReal_def, iidLaw_two_comparable_real D]
+  · rw [measureReal_congr h2ae, measureReal_def,
+      (samplePrefix_preserving D 2).measure_preimage hcomp_meas.compl.nullMeasurableSet,
+      ← measureReal_def, measureReal_compl hcomp_meas, probReal_univ,
+      iidLaw_two_comparable_real D]
+    norm_num
+
+theorem sprinkledAction_twoPoint_zero_prob (D : Diamond) (r : ℝ≥0) :
+    (poissonLaw D r).real {ω | ω.1 = 2 ∧ sprinkledAction ω = 0} =
+      (poissonMeasure r).real {2} / 2 := by
+  have heq : {ω : ℕ × (ℕ → Event) | ω.1 = 2 ∧ sprinkledAction ω = 0} =
+      ({2} : Set ℕ) ×ˢ {x : ℕ → Event | sprinkledAction (2, x) = 0} := by
+    ext ⟨n, x⟩
+    simp only [Set.mem_ofPred_eq, Set.mem_prod, Set.mem_singleton_iff]
+    constructor
+    · rintro ⟨rfl, h⟩; exact ⟨rfl, h⟩
+    · rintro ⟨rfl, h⟩; exact ⟨rfl, h⟩
+  rw [heq, poissonLaw, PoissonSpatial.spatialLaw, measureReal_prod_prod,
+    (twoPoint_placement_action_probs D).1]
+  ring
+
+theorem sprinkledAction_twoPoint_two_prob (D : Diamond) (r : ℝ≥0) :
+    (poissonLaw D r).real {ω | ω.1 = 2 ∧ sprinkledAction ω = 2} =
+      (poissonMeasure r).real {2} / 2 := by
+  have heq : {ω : ℕ × (ℕ → Event) | ω.1 = 2 ∧ sprinkledAction ω = 2} =
+      ({2} : Set ℕ) ×ˢ {x : ℕ → Event | sprinkledAction (2, x) = 2} := by
+    ext ⟨n, x⟩
+    simp only [Set.mem_ofPred_eq, Set.mem_prod, Set.mem_singleton_iff]
+    constructor
+    · rintro ⟨rfl, h⟩; exact ⟨rfl, h⟩
+    · rintro ⟨rfl, h⟩; exact ⟨rfl, h⟩
+  rw [heq, poissonLaw, PoissonSpatial.spatialLaw, measureReal_prod_prod,
+    (twoPoint_placement_action_probs D).2]
+  ring
+
+theorem sprinkledAction_twoPoint_fluctuates {D : Diamond} {r : ℝ≥0} (hr : 0 < r) :
+    0 < (poissonLaw D r).real {ω | ω.1 = 2 ∧ sprinkledAction ω = 0} ∧
+    0 < (poissonLaw D r).real {ω | ω.1 = 2 ∧ sprinkledAction ω = 2} := by
+  rw [sprinkledAction_twoPoint_zero_prob D r, sprinkledAction_twoPoint_two_prob D r]
+  have hp := poissonMeasure_real_singleton_pos 2 hr
+  constructor <;> linarith
+
+theorem expected_sprinkledAction_tilted_control (density : ℝ≥0) :
+    (volume : Measure Event).real tiltedDiamond.region = 12 ∧
+    (∫ ω, sprinkledAction ω ∂poissonLaw tiltedDiamond (intensity tiltedDiamond density)) =
+      1 - Real.exp (-((density : ℝ) * 12)) := by
+  have hvol : (volume : Measure Event).real tiltedDiamond.region = 12 := by
+    rw [diamond_region_volume_real, tilted_control.1, tilted_control.2.1]
+    norm_num
+  refine ⟨hvol, ?_⟩
+  rw [expected_sprinkledAction_density tiltedDiamond density, hvol]
+
 theorem sprinkledAction_ne_one_prob_pos (D : Diamond) (r : ℝ≥0) :
     0 < (poissonLaw D r).real {ω | sprinkledAction ω ≠ 1} := by
   have hsub : ({0} ×ˢ (Set.univ : Set (ℕ → Event))) ⊆ {ω | sprinkledAction ω ≠ 1} := by
@@ -1789,6 +2018,14 @@ assert_no_sorry symmetricDiamond_volume_real
 assert_no_sorry expected_sprinkledAction_per_volume_vanishes_large_diamond
 assert_no_sorry expected_sprinkledAction_zero_density
 assert_no_sorry expected_sprinkledAction_bounds
+assert_no_sorry sprinkledFinset_subset_region_ae
+assert_no_sorry sprinkledPoint_card_eq_count_ae
+assert_no_sorry expected_sprinkledElementCount
+assert_no_sorry expected_sprinkledAction_eq_alternating_sum
+assert_no_sorry sprinkledAction_twoPoint_zero_prob
+assert_no_sorry sprinkledAction_twoPoint_two_prob
+assert_no_sorry sprinkledAction_twoPoint_fluctuates
+assert_no_sorry expected_sprinkledAction_tilted_control
 assert_no_sorry single_realization_controls
 assert_no_sorry bdAction2d_flat_diamond_continuum_limit
 
@@ -1835,6 +2072,15 @@ assert_pure_kernel symmetricDiamond_volume_real
 assert_pure_kernel expected_sprinkledAction_per_volume_vanishes_large_diamond
 assert_pure_kernel expected_sprinkledAction_zero_density
 assert_pure_kernel expected_sprinkledAction_bounds
+assert_pure_kernel sprinkledFinset_subset_region_ae
+assert_pure_kernel sprinkledPoint_card_eq_count_ae
+assert_pure_kernel integrable_sprinkledElementCount
+assert_pure_kernel expected_sprinkledElementCount
+assert_pure_kernel expected_sprinkledAction_eq_alternating_sum
+assert_pure_kernel sprinkledAction_twoPoint_zero_prob
+assert_pure_kernel sprinkledAction_twoPoint_two_prob
+assert_pure_kernel sprinkledAction_twoPoint_fluctuates
+assert_pure_kernel expected_sprinkledAction_tilted_control
 assert_pure_kernel fixedSizeAction_timelikeSample_eq_zero
 assert_pure_kernel fixedSizeAction_spacelikeSample_eq_two
 assert_pure_kernel sprinkledAction_ne_one_prob_pos
