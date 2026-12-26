@@ -1794,8 +1794,20 @@ private lemma le_one_of_sq_le_one {x : ℝ} (hsq : x ^ 2 ≤ 1) : x ≤ 1 := by
 
 theorem abs_su2_15j_le (J : Simplex4Spins) (l : Fin 5 → SpinLabel) :
     |su2_15j J l| *
-      (((l 0 : ℝ) + 1) * ((l 1 : ℝ) + 1) * ((l 2 : ℝ) + 1) * ((l 3 : ℝ) + 1) * ((l 4 : ℝ) + 1)) ≤
-      ((l 0 : ℝ) + 1) * ((J.spin 4 1 : ℝ) + 1) := by
+      (((l 1 : ℝ) + 1) * ((l 2 : ℝ) + 1) * ((l 3 : ℝ) + 1) * ((l 4 : ℝ) + 1)) ≤
+      (J.spin 4 1 : ℝ) + 1 := by
+  have h0pos : (0 : ℝ) < (l 0 : ℝ) + 1 := by positivity
+  suffices h :
+      |su2_15j J l| *
+        (((l 0 : ℝ) + 1) * ((l 1 : ℝ) + 1) * ((l 2 : ℝ) + 1) *
+          ((l 3 : ℝ) + 1) * ((l 4 : ℝ) + 1)) ≤
+        ((l 0 : ℝ) + 1) * ((J.spin 4 1 : ℝ) + 1) by
+    have h' :
+        (|su2_15j J l| *
+          (((l 1 : ℝ) + 1) * ((l 2 : ℝ) + 1) * ((l 3 : ℝ) + 1) * ((l 4 : ℝ) + 1))) *
+          ((l 0 : ℝ) + 1) ≤
+        ((J.spin 4 1 : ℝ) + 1) * ((l 0 : ℝ) + 1) := by linarith
+    exact le_of_mul_le_mul_right h' h0pos
   unfold su2_15j
   have hprod_le : ∀ m : SpinLabel,
       |∏ k : Fin 5,
@@ -1900,25 +1912,25 @@ theorem abs_su2_15j_le (J : Simplex4Spins) (l : Fin 5 → SpinLabel) :
 
 theorem abs_barrettCrane10j_le (J : Simplex4Spins) :
     |barrettCrane10j J| ≤
-      (((J.spin 0 1 : ℝ) + 1) * ((J.spin 0 2 : ℝ) + 1)) *
-      (((J.spin 1 2 : ℝ) + 1) * ((J.spin 1 3 : ℝ) + 1)) *
-      (((J.spin 2 3 : ℝ) + 1) * ((J.spin 2 4 : ℝ) + 1)) *
-      (((J.spin 3 4 : ℝ) + 1) * ((J.spin 3 0 : ℝ) + 1)) *
-      (((J.spin 4 0 : ℝ) + 1) * ((J.spin 4 1 : ℝ) + 1)) *
+      ((J.spin 0 1 : ℝ) + 1) * ((J.spin 0 2 : ℝ) + 1) *
+      (((min (J.spin 1 2) (J.spin 1 3) : ℕ) : ℝ) + 1) *
+      (((min (J.spin 2 3) (J.spin 2 4) : ℕ) : ℝ) + 1) *
+      (((min (J.spin 3 4) (J.spin 3 0) : ℕ) : ℝ) + 1) *
+      (((min (J.spin 4 0) (J.spin 4 1) : ℕ) : ℝ) + 1) *
       ((J.spin 4 1 : ℝ) + 1) ^ 2 := by
   rw [abs_barrettCrane10j_eq_unsigned]
   unfold barrettCrane10jUnsigned
   have hterm : ∀ (l0 l1 l2 l3 l4 : SpinLabel),
       (((l0 : ℝ) + 1) * ((l1 : ℝ) + 1) * ((l2 : ℝ) + 1) * ((l3 : ℝ) + 1) * ((l4 : ℝ) + 1)) *
         (su2_15j J ![l0, l1, l2, l3, l4]) ^ 2 ≤
-      (((l0 : ℝ) + 1) * ((l1 : ℝ) + 1) * ((l2 : ℝ) + 1) * ((l3 : ℝ) + 1) * ((l4 : ℝ) + 1)) *
-        ((J.spin 4 1 : ℝ) + 1) ^ 2 := by
+      ((l0 : ℝ) + 1) * ((J.spin 4 1 : ℝ) + 1) ^ 2 := by
     intro l0 l1 l2 l3 l4
     have hb := abs_su2_15j_le J ![l0, l1, l2, l3, l4]
     change |su2_15j J ![l0, l1, l2, l3, l4]| *
-      (((l0 : ℝ) + 1) * ((l1 : ℝ) + 1) * ((l2 : ℝ) + 1) * ((l3 : ℝ) + 1) * ((l4 : ℝ) + 1)) ≤
-      ((l0 : ℝ) + 1) * ((J.spin 4 1 : ℝ) + 1) at hb
-    have hge1 : (1 : ℝ) ≤ ((l1 : ℝ) + 1) * ((l2 : ℝ) + 1) * ((l3 : ℝ) + 1) * ((l4 : ℝ) + 1) := by
+      (((l1 : ℝ) + 1) * ((l2 : ℝ) + 1) * ((l3 : ℝ) + 1) * ((l4 : ℝ) + 1)) ≤
+      (J.spin 4 1 : ℝ) + 1 at hb
+    set P : ℝ := ((l1 : ℝ) + 1) * ((l2 : ℝ) + 1) * ((l3 : ℝ) + 1) * ((l4 : ℝ) + 1)
+    have hP1 : (1 : ℝ) ≤ P := by
       have p1 : (1 : ℝ) ≤ (l1 : ℝ) + 1 := by linarith [Nat.cast_nonneg (α := ℝ) l1]
       have p2 : (1 : ℝ) ≤ (l2 : ℝ) + 1 := by linarith [Nat.cast_nonneg (α := ℝ) l2]
       have p3 : (1 : ℝ) ≤ (l3 : ℝ) + 1 := by linarith [Nat.cast_nonneg (α := ℝ) l3]
@@ -1927,97 +1939,85 @@ theorem abs_barrettCrane10j_le (J : Simplex4Spins) :
         simpa using mul_le_mul p1 p2 (by norm_num) (by linarith)
       have p34 : (1 : ℝ) ≤ ((l3 : ℝ) + 1) * ((l4 : ℝ) + 1) := by
         simpa using mul_le_mul p3 p4 (by norm_num) (by linarith)
-      have p1234 : (1 : ℝ) ≤ (((l1 : ℝ) + 1) * ((l2 : ℝ) + 1)) * (((l3 : ℝ) + 1) * ((l4 : ℝ) + 1)) := by
+      have p1234 : (1 : ℝ) ≤
+          (((l1 : ℝ) + 1) * ((l2 : ℝ) + 1)) * (((l3 : ℝ) + 1) * ((l4 : ℝ) + 1)) := by
         simpa using mul_le_mul p12 p34 (by norm_num) (by linarith)
+      change (1 : ℝ) ≤ ((l1 : ℝ) + 1) * ((l2 : ℝ) + 1) * ((l3 : ℝ) + 1) * ((l4 : ℝ) + 1)
       linarith
-    have h0pos : (0 : ℝ) < (l0 : ℝ) + 1 := by positivity
-    have habs : |su2_15j J ![l0, l1, l2, l3, l4]| ≤ (J.spin 4 1 : ℝ) + 1 := by
-      have h1 : |su2_15j J ![l0, l1, l2, l3, l4]| * ((l0 : ℝ) + 1) ≤
-          ((l0 : ℝ) + 1) * ((J.spin 4 1 : ℝ) + 1) := by
-        have hm : |su2_15j J ![l0, l1, l2, l3, l4]| * ((l0 : ℝ) + 1) * 1 ≤
-            |su2_15j J ![l0, l1, l2, l3, l4]| * ((l0 : ℝ) + 1) *
-              (((l1 : ℝ) + 1) * ((l2 : ℝ) + 1) * ((l3 : ℝ) + 1) * ((l4 : ℝ) + 1)) :=
-          mul_le_mul_of_nonneg_left hge1 (by positivity)
-        have hrew : |su2_15j J ![l0, l1, l2, l3, l4]| * ((l0 : ℝ) + 1) *
-              (((l1 : ℝ) + 1) * ((l2 : ℝ) + 1) * ((l3 : ℝ) + 1) * ((l4 : ℝ) + 1)) =
-            |su2_15j J ![l0, l1, l2, l3, l4]| *
-              (((l0 : ℝ) + 1) * ((l1 : ℝ) + 1) * ((l2 : ℝ) + 1) * ((l3 : ℝ) + 1) * ((l4 : ℝ) + 1)) := by
-          ring
-        linarith
-      have h2 : |su2_15j J ![l0, l1, l2, l3, l4]| * ((l0 : ℝ) + 1) ≤
-          ((J.spin 4 1 : ℝ) + 1) * ((l0 : ℝ) + 1) := by linarith
-      exact le_of_mul_le_mul_right h2 h0pos
-    have hsq : (su2_15j J ![l0, l1, l2, l3, l4]) ^ 2 ≤ ((J.spin 4 1 : ℝ) + 1) ^ 2 := by
-      rw [← sq_abs]
-      exact pow_le_pow_left₀ (abs_nonneg _) habs 2
-    exact mul_le_mul_of_nonneg_left hsq (by positivity)
-  have hdim : ∀ k : Fin 5,
-      (∑ l ∈ bcVertexRange J k, ((l : ℝ) + 1)) =
-        ((J.spin k (k + 1) : ℝ) + 1) * ((J.spin k (k + 2) : ℝ) + 1) := by
-    intro k
-    have hnat := clebschGordan_dim_check (J.spin k (k + 1)) (J.spin k (k + 2))
+    have hsq1 : (su2_15j J ![l0, l1, l2, l3, l4]) ^ 2 * P ^ 2 ≤ ((J.spin 4 1 : ℝ) + 1) ^ 2 := by
+      have hs := pow_le_pow_left₀ (by positivity) hb 2
+      rw [mul_pow, sq_abs] at hs
+      exact hs
+    have hsq2 : P * (su2_15j J ![l0, l1, l2, l3, l4]) ^ 2 ≤ ((J.spin 4 1 : ℝ) + 1) ^ 2 := by
+      have hm : (su2_15j J ![l0, l1, l2, l3, l4]) ^ 2 * P * 1 ≤
+          (su2_15j J ![l0, l1, l2, l3, l4]) ^ 2 * P * P :=
+        mul_le_mul_of_nonneg_left hP1 (by positivity)
+      linarith [show (su2_15j J ![l0, l1, l2, l3, l4]) ^ 2 * P * P =
+        (su2_15j J ![l0, l1, l2, l3, l4]) ^ 2 * P ^ 2 by ring]
+    have hmul := mul_le_mul_of_nonneg_left hsq2 (by positivity : (0 : ℝ) ≤ (l0 : ℝ) + 1)
+    have hlhs :
+        (((l0 : ℝ) + 1) * ((l1 : ℝ) + 1) * ((l2 : ℝ) + 1) * ((l3 : ℝ) + 1) * ((l4 : ℝ) + 1)) *
+          (su2_15j J ![l0, l1, l2, l3, l4]) ^ 2 =
+        ((l0 : ℝ) + 1) * (P * (su2_15j J ![l0, l1, l2, l3, l4]) ^ 2) := by
+      dsimp only [P]
+      ring
+    linarith
+  have hdim0 :
+      (∑ l0 ∈ bcVertexRange J 0, ((l0 : ℝ) + 1)) =
+        ((J.spin 0 1 : ℝ) + 1) * ((J.spin 0 2 : ℝ) + 1) := by
+    have hnat := clebschGordan_dim_check (J.spin 0 1) (J.spin 0 2)
     unfold spinDim at hnat
-    have hR : ((∑ l ∈ bcVertexRange J k, (l + 1) : ℕ) : ℝ) =
-        (((J.spin k (k + 1) + 1) * (J.spin k (k + 2) + 1) : ℕ) : ℝ) := by exact_mod_cast hnat
+    have hR : ((∑ l0 ∈ bcVertexRange J 0, (l0 + 1) : ℕ) : ℝ) =
+        (((J.spin 0 1 + 1) * (J.spin 0 2 + 1) : ℕ) : ℝ) := by exact_mod_cast hnat
     push_cast at hR
     exact hR
+  have hcard : ∀ k : Fin 5,
+      ((bcVertexRange J k).card : ℝ) =
+        ((min (J.spin k (k + 1)) (J.spin k (k + 2)) : ℕ) : ℝ) + 1 := by
+    intro k
+    unfold bcVertexRange
+    rw [clebschGordanRange_card]
+    push_cast
+    rfl
   calc (∑ l0 ∈ bcVertexRange J 0, ∑ l1 ∈ bcVertexRange J 1,
         ∑ l2 ∈ bcVertexRange J 2, ∑ l3 ∈ bcVertexRange J 3, ∑ l4 ∈ bcVertexRange J 4,
           (((l0 : ℝ) + 1) * ((l1 : ℝ) + 1) * ((l2 : ℝ) + 1) * ((l3 : ℝ) + 1) * ((l4 : ℝ) + 1)) *
             (su2_15j J ![l0, l1, l2, l3, l4]) ^ 2)
       ≤ ∑ l0 ∈ bcVertexRange J 0, ∑ l1 ∈ bcVertexRange J 1,
           ∑ l2 ∈ bcVertexRange J 2, ∑ l3 ∈ bcVertexRange J 3, ∑ l4 ∈ bcVertexRange J 4,
-            (((l0 : ℝ) + 1) * ((l1 : ℝ) + 1) * ((l2 : ℝ) + 1) * ((l3 : ℝ) + 1) * ((l4 : ℝ) + 1)) *
-              ((J.spin 4 1 : ℝ) + 1) ^ 2 :=
+            ((l0 : ℝ) + 1) * ((J.spin 4 1 : ℝ) + 1) ^ 2 :=
         Finset.sum_le_sum fun l0 _ => Finset.sum_le_sum fun l1 _ =>
           Finset.sum_le_sum fun l2 _ => Finset.sum_le_sum fun l3 _ =>
           Finset.sum_le_sum fun l4 _ => hterm l0 l1 l2 l3 l4
     _ = (∑ l0 ∈ bcVertexRange J 0, ((l0 : ℝ) + 1)) *
-        (∑ l1 ∈ bcVertexRange J 1, ((l1 : ℝ) + 1)) *
-        (∑ l2 ∈ bcVertexRange J 2, ((l2 : ℝ) + 1)) *
-        (∑ l3 ∈ bcVertexRange J 3, ((l3 : ℝ) + 1)) *
-        (∑ l4 ∈ bcVertexRange J 4, ((l4 : ℝ) + 1)) *
+        ((bcVertexRange J 1).card : ℝ) *
+        ((bcVertexRange J 2).card : ℝ) *
+        ((bcVertexRange J 3).card : ℝ) *
+        ((bcVertexRange J 4).card : ℝ) *
         ((J.spin 4 1 : ℝ) + 1) ^ 2 := by
-        simp_rw [← Finset.sum_mul]
-        congr 1
-        have h4 : ∀ (l0 l1 l2 l3 : SpinLabel),
-            (∑ l4 ∈ bcVertexRange J 4,
-              ((l0 : ℝ) + 1) * ((l1 : ℝ) + 1) * ((l2 : ℝ) + 1) * ((l3 : ℝ) + 1) * ((l4 : ℝ) + 1)) =
-            (((l0 : ℝ) + 1) * ((l1 : ℝ) + 1) * ((l2 : ℝ) + 1) * ((l3 : ℝ) + 1)) *
-              (∑ l4 ∈ bcVertexRange J 4, ((l4 : ℝ) + 1)) := fun _ _ _ _ =>
-          (Finset.mul_sum _ _ _).symm
-        simp_rw [h4, ← Finset.sum_mul]
-        congr 1
-        have h3 : ∀ (l0 l1 l2 : SpinLabel),
-            (∑ l3 ∈ bcVertexRange J 3,
-              ((l0 : ℝ) + 1) * ((l1 : ℝ) + 1) * ((l2 : ℝ) + 1) * ((l3 : ℝ) + 1)) =
-            (((l0 : ℝ) + 1) * ((l1 : ℝ) + 1) * ((l2 : ℝ) + 1)) *
-              (∑ l3 ∈ bcVertexRange J 3, ((l3 : ℝ) + 1)) := fun _ _ _ => (Finset.mul_sum _ _ _).symm
-        simp_rw [h3, ← Finset.sum_mul]
-        congr 1
-        have h2 : ∀ (l0 l1 : SpinLabel),
-            (∑ l2 ∈ bcVertexRange J 2,
-              ((l0 : ℝ) + 1) * ((l1 : ℝ) + 1) * ((l2 : ℝ) + 1)) =
-            (((l0 : ℝ) + 1) * ((l1 : ℝ) + 1)) *
-              (∑ l2 ∈ bcVertexRange J 2, ((l2 : ℝ) + 1)) := fun _ _ => (Finset.mul_sum _ _ _).symm
-        simp_rw [h2, ← Finset.sum_mul]
-        congr 1
-        have h1 : ∀ (l0 : SpinLabel),
-            (∑ l1 ∈ bcVertexRange J 1, ((l0 : ℝ) + 1) * ((l1 : ℝ) + 1)) =
-            ((l0 : ℝ) + 1) * (∑ l1 ∈ bcVertexRange J 1, ((l1 : ℝ) + 1)) := fun _ =>
-          (Finset.mul_sum _ _ _).symm
-        simp_rw [h1, ← Finset.sum_mul]
+        simp only [Finset.sum_const, nsmul_eq_mul]
+        simp_rw [← Finset.mul_sum]
+        rw [← Finset.sum_mul]
+        ring
     _ = _ := by
-        rw [hdim 0, hdim 1, hdim 2, hdim 3, hdim 4]
+        rw [hdim0, hcard 1, hcard 2, hcard 3, hcard 4]
         rfl
 
+assert_pure_kernel Simplex4Spins
+assert_pure_kernel Simplex4Spins.permute
+assert_pure_kernel Simplex4Spins.permute_one
+assert_pure_kernel Simplex4Spins.permute_mul
+assert_pure_kernel Simplex4Spins.totalSpin
 assert_pure_kernel Simplex4Spins.totalSpin_permute
 assert_pure_kernel su2_15j
 assert_pure_kernel su2_15j_eq_sum_range
 assert_pure_kernel su2_15j_eq_zero_of_not_tri_fwd
 assert_pure_kernel su2_15j_eq_zero_of_not_tri_bwd
+assert_pure_kernel cycle5
+assert_pure_kernel refl5
 assert_pure_kernel su2_15j_cycle5
 assert_pure_kernel su2_15j_refl5
+assert_pure_kernel bcVertexRange
 assert_pure_kernel barrettCrane10j
 assert_pure_kernel barrettCrane10jUnsigned
 assert_pure_kernel barrettCrane10jUnsigned_nonneg
@@ -2031,10 +2031,15 @@ assert_pure_kernel barrettCrane10jUnsigned_cycle5
 assert_pure_kernel barrettCrane10jUnsigned_swap01
 assert_pure_kernel barrettCrane10jUnsigned_perm
 assert_pure_kernel barrettCrane10j_perm
+assert_pure_kernel tetrahedronAdmissible
 assert_pure_kernel barrettCrane10j_eq_zero_of_not_tetrahedronAdmissible
 assert_pure_kernel barrettCrane10j_eq_zero_of_odd_tetrahedron_sum
+assert_pure_kernel degenerateSimplex
 assert_pure_kernel barrettCrane10j_zero_vertex4
+assert_pure_kernel fiveCycleSimplex
 assert_pure_kernel barrettCrane10j_fiveCycle
+assert_pure_kernel allZeroSimplex
+assert_pure_kernel allHalfSimplex
 assert_pure_kernel barrettCrane10j_allZero
 assert_pure_kernel barrettCrane10j_fiveCycle_half
 assert_pure_kernel barrettCrane10j_fiveCycle_one
@@ -2044,7 +2049,12 @@ assert_pure_kernel barrettCrane10j_allHalf
 assert_pure_kernel abs_su2_15j_le
 assert_pure_kernel abs_barrettCrane10j_le
 
+assert_no_sorry Simplex4Spins.permute_one
+assert_no_sorry Simplex4Spins.permute_mul
 assert_no_sorry Simplex4Spins.totalSpin_permute
+assert_no_sorry su2_15j_eq_sum_range
+assert_no_sorry su2_15j_eq_zero_of_not_tri_fwd
+assert_no_sorry su2_15j_eq_zero_of_not_tri_bwd
 assert_no_sorry su2_15j_cycle5
 assert_no_sorry su2_15j_refl5
 assert_no_sorry barrettCrane10jUnsigned_nonneg
@@ -2054,6 +2064,8 @@ assert_no_sorry barrettCrane10j_nonpos_of_odd
 assert_no_sorry abs_barrettCrane10j_eq_unsigned
 assert_no_sorry barrettCrane10jUnsigned_eq_6j6j9j
 assert_no_sorry barrettCrane10j_eq_6j6j9j
+assert_no_sorry barrettCrane10jUnsigned_cycle5
+assert_no_sorry barrettCrane10jUnsigned_swap01
 assert_no_sorry barrettCrane10jUnsigned_perm
 assert_no_sorry barrettCrane10j_perm
 assert_no_sorry barrettCrane10j_eq_zero_of_not_tetrahedronAdmissible

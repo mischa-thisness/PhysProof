@@ -891,6 +891,8 @@ assert_pure_kernel wigner9j_sq_zero_top_left
 
 assert_no_sorry cgEntry_swap
 assert_no_sorry wigner6j_racah_backcoupling
+assert_no_sorry wigner9j_eq_sum_range_bf
+assert_no_sorry wigner9j_eq_sum_range_dh
 assert_no_sorry wigner9j_transpose
 assert_no_sorry wigner9j_swap_col23
 assert_no_sorry wigner9j_sq_swap_col23
