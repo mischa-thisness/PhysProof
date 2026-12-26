@@ -16,7 +16,7 @@ namespace PhysProof.QuantumInfo.UniversalPetzRecovery
 
 universe u
 
-open PhysProof.QuantumInfo.PetzRecovery
+open PhysProof.QuantumInfo.PetzRecovery PhysProof.QuantumInfo.ChannelAdjoint
 
 section StripLogBound
 
@@ -344,8 +344,8 @@ private lemma exists_uhlmannRootFidelity_lower {d : Type*} [Fintype d] [Decidabl
     ∃ c : ℝ, 0 < c ∧ ∀ σ : MState d, c ≤ uhlmannRootFidelity ρ σ := by
   have hcast : ((2⁻¹ : ℝ) : ℂ) + ((-2⁻¹ : ℝ) : ℂ) = 0 := by push_cast; ring
   have hcast' : ((-2⁻¹ : ℝ) : ℂ) + ((2⁻¹ : ℝ) : ℂ) = 0 := by push_cast; ring
-  let R : Matrix d d ℂ := hρ.cpow ((-2⁻¹ : ℝ) : ℂ)
-  have hR_H : Rᴴ = R := (hρ.posDef_cpow_ofReal (-2⁻¹)).isHermitian.eq
+  let R : Matrix d d ℂ := posDefCpow hρ ((-2⁻¹ : ℝ) : ℂ)
+  have hR_H : Rᴴ = R := (posDef_posDefCpow_ofReal hρ (-2⁻¹)).isHermitian.eq
   have hP_psd : (R * R).PosSemidef := by
     have h := Matrix.posSemidef_conjTranspose_mul_self R
     rwa [hR_H] at h
@@ -371,16 +371,16 @@ private lemma exists_uhlmannRootFidelity_lower {d : Type*} [Fintype d] [Decidabl
       have h := HermitianMat.inner_mono hM (HermitianMat.le_trace_smul_one hP)
       rw [HermitianMat.inner_smul_right, HermitianMat.inner_one] at h
       refine le_trans (le_of_eq ?_) h
-      have hMval : M.mat = hρ.cpow ((2⁻¹ : ℝ) : ℂ) * σ.m * hρ.cpow ((2⁻¹ : ℝ) : ℂ) := by
+      have hMval : M.mat = posDefCpow hρ ((2⁻¹ : ℝ) : ℂ) * σ.m * posDefCpow hρ ((2⁻¹ : ℝ) : ℂ) := by
         rw [← mstate_sqrt_eq_cpow_half hρ]
         rfl
       have h3 : (M.mat * P.mat).trace = σ.m.trace := by
         change (M.mat * (R * R)).trace = _
         rw [← Matrix.mul_assoc, Matrix.trace_mul_comm, hMval]
-        have h4 : R * (hρ.cpow ((2⁻¹ : ℝ) : ℂ) * σ.m * hρ.cpow ((2⁻¹ : ℝ) : ℂ) * R) =
-            (R * hρ.cpow ((2⁻¹ : ℝ) : ℂ)) * σ.m * (hρ.cpow ((2⁻¹ : ℝ) : ℂ) * R) := by
+        have h4 : R * (posDefCpow hρ ((2⁻¹ : ℝ) : ℂ) * σ.m * posDefCpow hρ ((2⁻¹ : ℝ) : ℂ) * R) =
+            (R * posDefCpow hρ ((2⁻¹ : ℝ) : ℂ)) * σ.m * (posDefCpow hρ ((2⁻¹ : ℝ) : ℂ) * R) := by
           simp only [Matrix.mul_assoc]
-        rw [h4, ← hρ.cpow_add, ← hρ.cpow_add, hcast, hcast', hρ.cpow_zero, Matrix.one_mul, Matrix.mul_one]
+        rw [h4, ← posDefCpow_add hρ, ← posDefCpow_add hρ, hcast, hcast', posDefCpow_zero hρ, Matrix.one_mul, Matrix.mul_one]
       rw [HermitianMat.inner_eq_re_trace, h3]
       exact σ.tr.symm
     rw [← hF]

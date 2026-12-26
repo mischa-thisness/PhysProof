@@ -1218,6 +1218,7 @@ import PhysProof.Physics.Quantum.TsirelsonBound
 import PhysProof.Physics.Quantum.UniversalCloningBound
 import PhysProof.Physics.Quantum.WheelerDeWitt
 import PhysProof.QuantumInfo.Channel
+import PhysProof.QuantumInfo.ChannelAdjoint
 import PhysProof.QuantumInfo.DPI
 import PhysProof.QuantumInfo.DiamondSDP
 import PhysProof.QuantumInfo.Entanglement
