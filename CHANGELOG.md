@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 - **Totals That No Check Compared (`docs/docs-gate.json`, `docs/facts.json`, 2026-12-25):** the audited and generated declarations, `simpAll`, the headlines of the root and of all files, predictions, refutations and certified bands are measured now, and `docs_gate.py write` refreshes them in every document.
-- **Rules for Agents (`AGENTS.md`):** an ordered test for the evidence grades, the text limits of the registries, how to take `PP` numbers, how to refresh totals, and to leave out references that can't be looked up.
+- **Rules for Agents (`AGENTS.md`):** an ordered test for the evidence grades, the text limits of the registries, how to take `PP` numbers, how to refresh totals, to leave out references that can't be looked up, and to check the edited file before a large build.
 
 ### Fixed
 - **Counts in `AGENTS.md`:** 178 predictions and 45 certified bands, not 180 and 52.

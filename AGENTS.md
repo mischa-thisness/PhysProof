@@ -30,6 +30,7 @@ Standalone Lean 4 (`leanprover/lean4:v4.37.0`) + Mathlib + TauCeti formalization
 ## 2. Cloud-Only Builds & Live Streaming (`https://physproof.thisness.us/`)
 - **Always Offload Lean Builds to Google Colab High-RAM CPU:** Never run heavy `lake exe cache get` or `lake build` locally. Invoke `physproof-colab` (`build`, `check`, `sync`, `start`) — streams scrubbed compiler output, `#graph` module highlights, hardware sparklines, and CU burn automatically (`--no-stream` / `PHYSPROOF_NO_STREAM=1` only if asked to silence).
 - **Thought Trace & Profiling:** `physproof-auto-stream` auto-attaches `PLANNER_RESPONSE`-only scrubbed thought traces on session start (manual attach: `physproof-colab stream-trace`; never read credential files in shell). For per-module `-Dprofiler=true` hotspots, run `<physproof-live>/scripts/colab_profiled_build.py --targets <Module...>`.
+- **Edited File First:** after an edit, run `physproof-colab ... check <file>` on that file alone. Build the modules that import it, and `RootGates`, only when it passes. Most failed builds were large ones with an error in a file that a one-minute check would have found.
 - **Shared Colab VM Safety:** `physproof-colab` isolates runs under `/tmp/physproof-<run_id>.*`; never run `physproof-colab stop` without verifying no sibling build or export job is active on that VM.
 
 ## 3. Live-Site Sync & Repository Hygiene
