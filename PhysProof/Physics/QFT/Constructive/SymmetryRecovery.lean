@@ -9,7 +9,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Topology.Algebra.Module.FiniteDimension
 import Mathlib.Util.AssertNoSorry
 
-/-! Symmetry Recovery — Lattice breaks rotation/translation but preserves gauge invariance exactly; that the continuum limit recovers Poincaré covariance is a placeholder axiom. -/
+/-! Symmetry Recovery — The Wilson action is exactly gauge invariant and has the classical limit on one plaquette with constant fields; that the continuum limit recovers Poincaré covariance is a placeholder axiom. -/
 
 namespace PhysProof.Constructive
 

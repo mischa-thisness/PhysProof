@@ -4,7 +4,7 @@ import Mathlib.Combinatorics.SimpleGraph.Metric
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Util.AssertNoSorry
 
-/-! Dimensional Emergence — Volume-scaling and spectral dimension of finite causal sets and return probabilities, with their simplest properties. That dimension emerges from information is not claimed. -/
+/-! Dimensional Emergence — Definitions of volume-scaling dimension for finite causal sets and of spectral dimension for return probabilities, with simple facts on the latter. That dimension emerges from information is not claimed. -/
 
 namespace PhysProof.Pregeometry
 

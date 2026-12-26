@@ -352,7 +352,7 @@ Enforced by exact two-sided environment equality in [`LiveAxiomInventory.lean`](
 
 - **27 Live Project Axioms (`assert_live_axiom_inventory_matches_env`):**
   - **6 Mathlib / In-House Build-Queue Debt:** Wightman analyticity/reconstruction (`2`), Borchers–Haag–Kastler net & gap transfer (`2`), OS reconstruction with mass gap (`1`), and constructive Yang–Mills existence (`1`).
-  - **16 Frontier Research Placeholders:** Explicitly quarantined quantum-gravity / spinfoam / CDT / causal-set / holographic / Wheeler–DeWitt / Connes–Montgomery / Riemann Hypothesis placeholders (`activeFrontierResearchItems`, with `43` already retired, `16` of them because they were ideas without a statement).
+  - **16 Frontier Research Placeholders:** Explicitly quarantined quantum-gravity / spinfoam / causal-set / holographic / Connes–Montgomery / Riemann Hypothesis placeholders (`activeFrontierResearchItems`, with `43` already retired, `16` of them because they were names without a statement). All but the Riemann hypothesis are still names without a formal statement; each stands for a specific theorem, model or conjecture.
   - **5 Unlisted Live Axioms:** Constructive QFT (`1`), `compact_simple_classification` (`1`), metatheory (`3`).
 - **0 Vendored Axioms (`assert_vendored_axiom_inventory_matches_env` + `assert_vendored_elliptic_pde_zero_sorry` + `assert_vendored_openai_pi_exponent_zero_sorry`):** Sole legacy vendored axiom `sandwichedRenyiEntropy_DPI_ax` was formally discharged to pure kernel; all three vendored trees (`vendor/elliptic-pde/` `41` files, `vendor/openai-pi-exponent/` `869` files, and `vendor/openai-math/` `8,185` files across all 41 cones) are compile-time locked at `0` axioms and `0` `sorry`s across `RootGates.lean` and `PhysProof/Validation/Shards/{Wave1,Wave2A,Wave2B,Wave2C,Wave3,DeepMind}Gates.lean`.
 - **96 Permanently Locked Retired Axioms (`assert_axiom_retired` in [`RootGates.lean`](../PhysProof/Validation/RootGates.lean)):** Including Stone's theorem, Nelson analytic vectors, spectral-measure off-spectrum vanishing, gauge-inverse continuity, Cameron–Martin, Bose/Fermi Fock algebra, strong subadditivity, Weyl perturbation, Cybenko/ReLU UAT, Killing form negative definiteness, `Spin(10)` spinor anomaly freedom, 2D Myrheim–Meyer, HaPPY AME(6,2), smooth Cauchy splitting, `IsDefEq` metatheory axioms (two of them false as stated), Elitzur's theorem, Pati–Salam `Spin(6)`/`Spin(4)`/`Spin(10)` isomorphism, Poisson sprinkling expected count, Myrheim–Meyer dimension estimator, Casini relative-entropy Bekenstein bound, the Cubitt–Perez-Garcia–Wolf spectral-gap encoding (`3`), `QuantumDarwinism.strong_qd_implies_approx_sbs`, `ConstructorTheory.ConstructorRetainsAbility.placeholder`, `transferMatrix_spectral_square_root_exists`, `FmsMechanismHolds.placeholder`, `gribov_no_global_gauge_axiom`, `BekensteinVerificationBoundHolds.placeholder`, `MeraEntanglementAreaLawHolds.placeholder`, and `PageWoottersMechanismHolds.placeholder`.
@@ -363,25 +363,25 @@ Enforced by exact two-sided environment equality in [`LiveAxiomInventory.lean`](
 <details>
 <summary><strong>Ideas and Conjectures Without a Formal Statement (<code>16</code>)</strong></summary>
 
-These were once stored as axioms with a name and no content. They are listed here instead, because a name that Lean accepts without a statement says nothing. Removing them proves nothing about them. Theorems named `…_unconditional` in the same files show only that simple examples exist, not that an idea holds.
+These were once stored as axioms with a name and no content. They are listed here instead, because a name that Lean accepts without a statement says nothing. Removing them proves nothing about them. Theorems named `…_unconditional` in the same files are trivial: they give a simple example, or they hold by construction. None shows that an idea holds.
 
 | Idea | What the name refers to | Status | File |
 |---|---|---|---|
 | Pregeometry thesis | Spacetime and matter come from information (Wheeler, "it from bit") | Programme, no precise claim | `PregeometryTarget` |
 | Bits to geometry | A discrete order of events gives a spacetime | Programme heading | `PregeometryTarget` |
-| Geometry to gravity | Einstein's equation follows from the geometry of information | Programme heading | `PregeometryTarget` |
-| Gravity to matter | Matter follows from quantum gravity | Programme heading | `PregeometryTarget` |
+| Geometry to gravity | Einstein's equation follows from the entropy of horizons (Jacobson 1995) | Physical derivation; only its algebraic step is proved here (`jacobson_einstein_from_thermodynamics`) | `PregeometryTarget` |
+| Gravity to matter | Quantum field theory lives on the spacetime that emerges from information | Programme heading | `PregeometryTarget` |
 | Bootstrap | The laws produce the observers who find them | Programme heading | `PregeometryTarget` |
-| Bit count of the universe | The universe holds a bounded number of bits | No precise claim | `PregeometryTarget` |
+| Bit count of the universe | The entropy of the universe is at most a quarter of its horizon area in Planck units, about 10^122 bits | Conjectured bound; a related one, Bousso's N-bound, has counterexamples above four dimensions | `PregeometryTarget` |
 | Law without law | Physical laws arise from chance events | Idea, no precise claim | `DimensionalEmergence` |
-| Bit count fixes dimension | The number of bits determines the dimension of space | Idea, no precise claim | `DimensionalEmergence` |
+| Bit count fixes dimension | A causal set of `n` elements in dimension `d` has about `n^(1+1/d)` relations | False in this form for `d ≥ 2`, where the number grows like `n^2`. The correct relation is the Myrheim–Meyer estimator, see `Sprinkling` | `DimensionalEmergence` |
 | Regge calculus parallels Wilson's lattice theory | Both put a field theory on a lattice in a similar way | Analogy, no precise claim | `ReggeCalculus` |
-| Bits and continuous symmetries | A theory of bits can have continuous symmetries | Idea, no precise claim | `SymmetryRecovery` |
+| Bits and continuous symmetries | The lattice is only a tool, and the continuum limit has the full symmetry of spacetime | Still assumed separately, as `ContinuumLimitImpliesPoincareHolds.placeholder` | `SymmetryRecovery` |
 | Holographic principle | The physics of a region is described on its boundary | Conjecture | `HolographicEntropy` |
 | Entanglement is geometry | Entanglement holds spacetime together | Conjecture | `HolographicEntropy` |
 | Spontaneous dimensional reduction | Spacetime looks two-dimensional at the smallest scales | Seen in several models, no general theorem | `DimensionalEmergence` |
 | Phases of causal dynamical triangulations | The model has several phases, one of them like a smooth universe | Known from simulations | `CausalDynamicalTriangulations` |
-| Spectral dimension of causal dynamical triangulations | The dimension falls from about four to about two at short distances | Known from simulations | `CausalDynamicalTriangulations` |
+| Spectral dimension of causal dynamical triangulations | The dimension falls from about four to two or less at short distances | Known from simulations | `CausalDynamicalTriangulations` |
 | No-boundary proposal | The universe has no initial boundary (Hartle and Hawking) | Proposal, no agreed rigorous path integral | `WheelerDeWitt` |
 
 </details>
