@@ -105,7 +105,7 @@ All new files live under `PhysProof/Physics/QFT/LCQFTFreeScalar/` (zero edits to
 ---
 
 ## 3. Verification & Audit Protocol
-- Compile every module individually via `lean-slot.sh <worktree> lean <file>` and `build <module>` (max 2 Lean processes globally, 6 GB scope).
+- Compile every module individually (`lake env lean <file>` and `lake build <module>`) and verify zero warnings and zero errors.
 - Verify `assert_pure_kernel` / `assert_no_sorry` and check verbatim `#print axioms` (standard axioms only: `propext`, `Classical.choice`, `Quot.sound`).
 - Run `check_lean_hygiene.py` on every new file (0 violations: 1-line `/-! ... -/` <= 240 chars, zero `--` comments, zero `/--` docstrings, zero stray `#check`/`#print`).
 - Commit and push to the feature branch `gemini/lcqft-free-scalar` after each proved module.

@@ -3,11 +3,11 @@
 ## 1. Branch, Commit, and Build Summary
 
 - **Branch:** `gemini/lcqft-free-scalar` (branched from `ebddd998`)
-- **Verified Lean Commit SHA:** `84641490f6e5723dd0140764b98ab99be427c9de`
+- **Verified Lean Commit SHA:** `f0063387ac3abb270b5e23323ff16878bd1456aa`
 - **Toolchain:** `leanprover/lean4:v4.37.0`
 - **Touched Existing Files:** `0` (strictly new files only: 4 Lean modules + `PLAN_LCQFT_FREE_SCALAR.md` + `HANDOVER_LCQFT_FREE_SCALAR.md`)
-- **Modules Added (7,898 total lines, 0 `sorry`, 0 extra axioms, 0 warnings under `lake build` with `-Dweak.linter.mathlibStandardSet=true`):**
-  1. `PhysProof/Physics/QFT/LCQFTFreeScalar/WeylAlgebra.lean` (`1,555` lines)
+- **Modules Added (7,905 total lines, 0 `sorry`, 0 extra axioms, 0 warnings under `lake build` with `-Dweak.linter.mathlibStandardSet=true`):**
+  1. `PhysProof/Physics/QFT/LCQFTFreeScalar/WeylAlgebra.lean` (`1,562` lines)
   2. `PhysProof/Physics/QFT/LCQFTFreeScalar/GreenHyperbolicFunctor.lean` (`1,028` lines)
   3. `PhysProof/Physics/QFT/LCQFTFreeScalar/Minkowski2Wave.lean` (`1,511` lines)
   4. `PhysProof/Physics/QFT/LCQFTFreeScalar/Minkowski2LCQFT.lean` (`3,804` lines)
@@ -18,14 +18,14 @@
 ## 2. Architecture & Sign Conventions
 
 - **Lorentzian metric signature:** `(-, +)` via `mink2Inner u v = -u.1 * v.1 + u.2 * v.2` on `(t, x) : ℝ × ℝ`, matching `TauCeti.Manifold.LorentzianMetric` and `BernalSanchezSplitting.lean`.
-- **Wave operator convention:** `box2 φ (t, x) = ∂_t² φ - ∂_x² φ = 4 ∂_v ∂_u (φ ∘ fromNull)` in null coordinates `(u, v) = (t - x, t + x)`, which equals `-□_g` in signature `(-, +)` (Bär–Ginoux–Pfäffle 2007, Def. 1.5.2, normally hyperbolic operator with principal symbol `-g^{μν} ξ_μ ξ_ν`).
+- **Wave operator convention:** `box2 φ (t, x) = ∂_t² φ - ∂_x² φ = 4 ∂_v ∂_u (φ ∘ fromNull)` in null coordinates `(u, v) = (t + x, t - x)` (`Minkowski2Wave.lean:22-25`), which equals `-□_g` in signature `(-, +)` (Bär–Ginoux–Pfäffle 2007, Def. 1.5.2, normally hyperbolic operator with principal symbol `-g^{μν} ξ_μ ξ_ν`).
 - **Green's operators & causal propagator:**
   - `E_ret f` satisfies `box2 (E_ret f) = f` with `tsupport (E_ret f) ⊆ J⁺(tsupport f)`.
   - `E_adv f` satisfies `box2 (E_adv f) = f` with `tsupport (E_adv f) ⊆ J⁻(tsupport f)`.
   - `E_causal f = E_ret f - E_adv f` (opposite overall sign to `E⁻ - E⁺`; skew-symmetry, exactness `ker E = range PTest`, and nondegeneracy are invariant under sign reversal).
-- **Weyl phase convention:** `weylPhase V x y = Complex.exp (-(Complex.I / 2) * (V.form x y : ℂ))`, giving `W(x) * W(y) = exp(-i/2 · σ(x, y)) • W(x + y)` and `W(x) * W(y) = exp(-i · σ(x, y)) • (W(y) * W(x))`.
+- **Weyl phase convention:** `weylPhase V x y = Complex.exp (-Complex.I * ((V.form x y / 2 : ℝ) : ℂ))`, giving `W(x) * W(y) = exp(-i/2 · σ(x, y)) • W(x + y)` and `W(x) * W(y) = exp(-i · σ(x, y)) • (W(y) * W(x))`.
 - **Category relation to `PhysProof.Physics.QFT.Axioms.LCQFT`:**
-  - `LCQFT.GlobHypSpacetime` carries only a topological space and causal preorder (no Lorentzian metric); `LCQFT.LocMorphism` need not preserve any metric (`exists_nonisometric_plane_locMorphism` gives an explicit time-stretching self-`LocMorphism` of `ℝ^{1,1}` that fails to preserve `mink2Inner`).
+  - `LCQFT.GlobHypSpacetime` carries only a topological space and causal preorder (no Lorentzian metric); `LCQFT.LocMorphism` need not preserve any metric (`exists_nonisometric_plane_locMorphism` gives an explicit nonlinear light-cone conformal diffeomorphism `sinhConformalEquiv` (`(u, v) ↦ (sinh u, v)`) as a self-`LocMorphism` of `ℝ^{1,1}` that fails to preserve `mink2Inner`).
   - Accordingly, `Minkowski2LCQFT.lean` builds the concrete locally covariant `C*`-QFT functor on the metric category `(Minkowski2Region, Minkowski2IsoMorphism)` of all open causally convex subsets of `ℝ^{1,1}` and orientation-, time-orientation-, and causal-order-preserving smooth isometric causally convex embeddings, while bridging its causal notions (`SpacelikeSeparated`, `IsCauchyMorphism`) directly into `LCQFT.GlobHypSpacetime` / `LCQFT.LocMorphism` and exhibiting `minkowski2SmoothSpacetime : SmoothGlobHypSpacetime.{0} 1` matching `mink2Inner` and `PlanePrecedes`.
 
 ---
@@ -71,6 +71,10 @@ theorem WeylCStar.norm_regRep_map_eq {V : PresymplecticSpace.{u}} {W_sp : Presym
     ‖regRep W_sp (WeylAlg.map T a)‖ = ‖regRep V a‖
 
 theorem WeylCStar.map_isometry {V : PresymplecticSpace.{u}} {W_sp : PresymplecticSpace.{v}}
+    (T : SympHom V W_sp) (hT : Function.Injective T.toLinearMap) :
+    Isometry (map T hT)
+
+theorem WeylCStar.map_isometry_same_univ {V W_sp : PresymplecticSpace.{u}}
     (T : SympHom V W_sp) (hT : Function.Injective T.toLinearMap) :
     Isometry (map T hT)
 
@@ -319,25 +323,25 @@ theorem exists_nonisometric_plane_locMorphism :
 Ran `#lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene unusedPhysicsHyp unusedPhysicsDataBinder partialDomainJunk in PhysProof.Physics.QFT.LCQFTFreeScalar` together with exact module-entry inspection of `Lean.Meta.simpExtension` and `Lean.Meta.instanceExtension`:
 
 ```text
--- Found 0 errors in 571 declarations (plus 593 automatically generated ones) in PhysProof.Physics.QFT.LCQFTFreeScalar with 11 linters
+-- Found 0 errors in 572 declarations (plus 593 automatically generated ones) in PhysProof.Physics.QFT.LCQFTFreeScalar with 11 linters
 
 
 -- All linting checks passed!
-PhysProof.Physics.QFT.LCQFTFreeScalar.WeylAlgebra: globalSimp=0 #[] | scopedSimp=10 | globalMathlibInst=0 #[] | scopedInst=15
-PhysProof.Physics.QFT.LCQFTFreeScalar.GreenHyperbolicFunctor: globalSimp=0 #[] | scopedSimp=5 | globalMathlibInst=0 #[] | scopedInst=1
-PhysProof.Physics.QFT.LCQFTFreeScalar.Minkowski2Wave: globalSimp=0 #[] | scopedSimp=4 | globalMathlibInst=0 #[] | scopedInst=0
-PhysProof.Physics.QFT.LCQFTFreeScalar.Minkowski2LCQFT: globalSimp=0 #[] | scopedSimp=1 | globalMathlibInst=0 #[] | scopedInst=0
+PhysProof.Physics.QFT.LCQFTFreeScalar.WeylAlgebra: globalSimp=0 [] | scopedSimp=10 | globalMathlibInst=0 [] | scopedInst=15
+PhysProof.Physics.QFT.LCQFTFreeScalar.GreenHyperbolicFunctor: globalSimp=0 [] | scopedSimp=5 | globalMathlibInst=0 [] | scopedInst=1
+PhysProof.Physics.QFT.LCQFTFreeScalar.Minkowski2Wave: globalSimp=0 [] | scopedSimp=4 | globalMathlibInst=0 [] | scopedInst=0
+PhysProof.Physics.QFT.LCQFTFreeScalar.Minkowski2LCQFT: globalSimp=0 [] | scopedSimp=1 | globalMathlibInst=0 [] | scopedInst=0
 ```
 
 - **Global `simp` additions:** `0` (`globalSimp = 0` on all 4 modules; all 13 `structure`s carry `set_option genSizeOfSpec false in` and `set_option genInjectivity false in`, and all 20 user simp lemmas are `@[scoped simp]`).
 - **Global Mathlib instances added:** `0` (`globalMathlibInst = 0` on all 4 modules; all 16 Mathlib class instances on `WeylAlg` / `WeylCStar.alg` / `weylCStar` are `scoped instance`).
 - **`partialDomainJunk` findings:** `0`.
-- **RootGates 10 `#lint only` linters:** `0` errors across `571` declarations + `593` auto-generated declarations.
+- **RootGates 10 `#lint only` linters:** `0` errors across `572` declarations + `593` auto-generated declarations.
 
 ### 4.2 Verbatim `check_lean_hygiene.py` Output
 
 ```text
-Lean hygiene gate FAILED: 4 violation(s) across 4 project .lean files (337 protected Apache files) in 0.25s:
+Lean hygiene gate FAILED: 4 violation(s) across 4 project .lean files (337 protected Apache files) in 0.23s:
   [barrel_completeness] 4 finding(s):
     - PhysProof/All.lean: orphaned module on disk missing from All.lean or Validation/Shards/*Gates.lean (`PhysProof.Physics.QFT.LCQFTFreeScalar.GreenHyperbolicFunctor` — would bypass root gates!)
     - PhysProof/All.lean: orphaned module on disk missing from All.lean or Validation/Shards/*Gates.lean (`PhysProof.Physics.QFT.LCQFTFreeScalar.Minkowski2LCQFT` — would bypass root gates!)
@@ -347,9 +351,9 @@ Lean hygiene gate FAILED: 4 violation(s) across 4 project .lean files (337 prote
 
 - **0 per-file hygiene violations** (headers, line/length discipline, zero `--` narration comments, zero stray docstrings, zero escape hatches, zero `native_decide`). The 4 `[barrel_completeness]` lines clear automatically once the 4 `import` lines in Section 8.1 are added to `PhysProof/All.lean` at integration time.
 
-### 4.3 Verbatim `#print axioms` Output (All 70 `assert_pure_kernel` Declarations)
+### 4.3 Verbatim `#print axioms` Output (All 71 `assert_pure_kernel` Declarations)
 
-Every one of the 70 `assert_pure_kernel` declarations depends strictly on `[propext, Classical.choice, Quot.sound]` (`0` project axioms, `0` `sorryAx`, `0` `Lean.ofReduceBool`):
+Every one of the 71 `assert_pure_kernel` declarations depends strictly on `[propext, Classical.choice, Quot.sound]` (`0` project axioms, `0` `sorryAx`, `0` `Lean.ofReduceBool`):
 
 ```text
 'PhysProof.LCQFT.FreeScalar.SympHom.injective_of_nondegenerate' depends on axioms: [propext,
@@ -373,6 +377,7 @@ Every one of the 70 `assert_pure_kernel` declarations depends strictly on `[prop
  Quot.sound]
 'PhysProof.LCQFT.FreeScalar.WeylCStar.norm_regRep_map_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PhysProof.LCQFT.FreeScalar.WeylCStar.map_isometry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PhysProof.LCQFT.FreeScalar.WeylCStar.map_isometry_same_univ' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PhysProof.LCQFT.FreeScalar.WeylCStar.map_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PhysProof.LCQFT.FreeScalar.WeylCStar.map_id' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PhysProof.LCQFT.FreeScalar.WeylCStar.map_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -502,6 +507,16 @@ Every one of the 70 `assert_pure_kernel` declarations depends strictly on `[prop
  Quot.sound]
 ```
 
+### 4.4 Verbatim `#probe_headline_premises` & `TagRegistry` Witness Verification (Exit 0)
+
+Ran a read-only `lake env lean --stdin` integration probe importing `PhysProof.Validation.TagRegistry` plus the 3 headline modules with the exact Section 8.2/8.3 `headline_scope`, `add_to_phys_tag`, 10 `register_nontrivial_witness`, and `assert_premises_not_refutable` entries, followed by `#probe_headline_premises`, `assert_headline_premises_witnessed`, and all 11 RootGates linters on the 9 witness helper declarations:
+
+```text
+246 headlines probed: 0 refutable, 0 bumped-universe, 163/163 project premise heads witnessed
+-- Found 0 errors in 9 declarations (plus 3 automatically generated ones) in the current file with 11 linters
+-- All linting checks passed!
+```
+
 ---
 
 ## 5. Blind Adversarial Review Summary & Resolutions
@@ -523,6 +538,13 @@ A fresh independent reviewer (`Gemini Neon (XHigh)`) inspected all 4 modules, `L
 | 42 `mathlibStandardSet` warnings in `Minkowski2LCQFT.lean` (37 `longLine`, 4 `longDeclaration`, 1 `openClassical`) | Minor | **Fixed:** Removed `Classical` from `open scoped`, refactored all 4 long declarations into private helpers, wrapped all lines ≤ 100 chars. `lake build` now emits `0` warnings across all 4 files. |
 | Uniqueness of `E_ret` / `E_adv` implicit inside `eq_zero_of_P_eq_zero_of_future` | Minor | **Fixed:** Added explicit `GreenHyperbolicSystem.E_ret_unique`, `GreenHyperbolicSystem.E_adv_unique`, and `assert_pure_kernel` checks. |
 
+A **Second Adversarial Audit** then checked integration readiness against `RootGates.lean`, `#probe_headline_premises`, `verify_dossiers.py` (Gates 5, 18b, 22, 24), `chronicle_build.py`, and factual parity with the Lean source. All 9 findings were resolved in commit `f0063387` and this handover:
+1. Added single-universe corollary `WeylCStar.map_isometry_same_univ` (`assert_pure_kernel` + `assert_no_sorry`) and re-targeted §§8.2–8.4 so `#probe_headline_premises` reports `0 bumped-universe`.
+2. Added all 10 `register_nontrivial_witness` entries and `assert_premises_not_refutable` checks in §8.2; verified via read-only `lean --stdin` against `TagRegistry.lean` (`246 headlines probed: 0 refutable, 0 bumped-universe, 163/163 project premise heads witnessed`).
+3. Added explicit `RootGates.lean` `#guard_msgs` delta notes in §8.6 (`globalSimp = +0`, `globalMathlibInst = +0`, `scopedSimp: 14 → 34`, `scopedInst: 69 → 85`, declaration counts, and `#probe_headline_premises`).
+4. Rewrote all 4 §7.2 module dossier summaries with exact `plain_thesis`, `formal_envelope`, and `proof_engine` keys (`67–76` words, all `<= 82`), explicit `"if"`/`"assuming"` hypotheses, zero Gate-24 dangling words, and full declaration names (zero Gate-18b slash-abbreviated suffixes).
+5. Corrected null coordinates to `(u, v) = (t + x, t - x)`, corrected `exists_nonisometric_plane_locMorphism` to `sinhConformalEquiv` (`(u, v) ↦ (sinh u, v)`), simplified §7.1 `feed.title`/`feed.text` to non-specialist prose, and scrubbed local harness references from `PLAN_LCQFT_FREE_SCALAR.md`.
+
 ---
 
 ## 6. Honest Accounting: What IS Proved vs. What Is NOT Covered / Still Missing
@@ -530,7 +552,7 @@ A fresh independent reviewer (`Gemini Neon (XHigh)`) inspected all 4 modules, `L
 ### What IS Proved (Zero `sorry`, Zero Extra Axioms)
 1. **General CCR / Weyl `C*`-algebra functor (`WeylAlgebra.lean`):**
    - Exact algebraic Weyl `*-algebra` `WeylAlg V` over any presymplectic real vector space `(V, σ)` with `W(x) * W(y) = exp(-i/2 · σ(x, y)) • W(x + y)`, `W(x)* = W(-x)`, exact commutation characterization `Commute (W x) (W y) ↔ ∃ k : ℤ, σ(x, y) = 2πk`, and non-commutativity whenever `σ ≠ 0`.
-   - Faithful regular `*-representation` on `ℓ²(V)` (`regRep_injective`), `C*`-algebra closure `WeylCStar.alg V`, isometric functoriality `WeylCStar.map` for injective symplectic maps (`norm_regRep_map_eq`, `map_isometry`, `map_id`, `map_comp`), `C*`-isomorphisms `WeylCStar.equiv` for symplectic equivalences, and Einstein-locality commutation `commute_of_sympOrthogonal` for `σ`-orthogonal subalgebras.
+   - Faithful regular `*-representation` on `ℓ²(V)` (`regRep_injective`), `C*`-algebra closure `WeylCStar.alg V`, isometric functoriality `WeylCStar.map` for injective symplectic maps (`norm_regRep_map_eq`, `map_isometry`, `map_isometry_same_univ`, `map_id`, `map_comp`), `C*`-isomorphisms `WeylCStar.equiv` for symplectic equivalences, and Einstein-locality commutation `commute_of_sympOrthogonal` for `σ`-orthogonal subalgebras.
 2. **Abstract BFV Green-hyperbolic quantization functor (`GreenHyperbolicFunctor.lean`):**
    - Given a `GreenHyperbolicSystem M` on any `GlobHypSpacetime M`, proves uniqueness of `E_ret` and `E_adv` (`E_ret_unique`, `E_adv_unique`), `E_ret (PTest f) = toSmooth f`, formal adjoint duality `pair f (E_ret h) = pair h (E_adv f)`, skew-symmetry of `E = E_ret - E_adv`, exactness `ker E = range PTest`, and nondegeneracy of the quotient symplectic space `TestFn / range PTest`.
    - For any `GreenHyperbolicMorphism`, proves naturality `pull_E_ret`, injectivity of the induced symplectic map, isometric `C*`-functoriality (`pushWeylCStar_id`, `pushWeylCStar_comp`, `pushWeylCStar_isometry`), Einstein causality (`einsteinCausality`) from `SpacelikeSeparated`, and the BFV time-slice surjectivity criterion (`TemporalCutoffWitness.ofSmoothCutoff`, `timeSlice_of_cutoffs`).
@@ -547,7 +569,7 @@ A fresh independent reviewer (`Gemini Neon (XHigh)`) inspected all 4 modules, `L
 2. **Higher dimensions (`(3+1)D` and general `(n+1)D`):** Higher-dimensional retarded/advanced Green's operators are distributions supported on lightcones (not locally integrable pointwise kernels in `3+1D`) and are not constructed here.
 3. **Instantiation of `SmoothLocCovCStarQFT 1` and spacetime orientation:** `SmoothLocCovCStarQFT` in `GreenHyperbolicFunctor.lean` is defined as an interface for general curved smooth globally hyperbolic spacetimes and is **not** instantiated (instantiating it requires curved-spacetime Green's operator existence on all objects of `SmoothGlobHypSpacetime n`). In addition, `SmoothGlobHypSpacetime` / `SmoothLocMorphism` do not yet carry a spacetime orientation bundle (unlike BFV 2003 §2.1 and unlike `Minkowski2IsoMorphism.orientPreserving`).
 4. **Full manifold wiring of `minkowski2SmoothSpacetime`:** `minkowski2SmoothSpacetime` proves agreement of its metric with `mink2Inner` and of `TauCeti.Manifold.CausalLe` with `PlanePrecedes`, but is not wired directly into `freeScalarWeylCStar` or `IsSmoothCauchyMorphism`, and `TauCeti.Manifold.IsCauchySurface` is not yet formally equated with `LCQFT.IsCauchySet`.
-5. **No instantiation of `LCQFT.LocCovQFTTheory`:** Because `LCQFT.GlobHypSpacetime` carries no Lorentzian metric (including discrete spaces such as `integerLine`) and `LCQFT.LocMorphism` allows non-isometric time stretches (`exists_nonisometric_plane_locMorphism`), the wave-equation scalar field cannot faithfully live on metricless `LCQFT.LocCovQFTTheory`.
+5. **No instantiation of `LCQFT.LocCovQFTTheory`:** Because `LCQFT.GlobHypSpacetime` carries no Lorentzian metric (including discrete spaces such as `integerLine`) and `LCQFT.LocMorphism` allows non-isometric light-cone conformal diffeomorphisms (`exists_nonisometric_plane_locMorphism`), the wave-equation scalar field cannot faithfully live on metricless `LCQFT.LocCovQFTTheory`.
 6. **Slawny universality / simplicity of the Weyl `C*`-algebra:** `WeylCStar.alg V` is constructed concretely as the `C*`-closure of the regular representation on `ℓ²(V)` (which yields faithful isometric functoriality directly), without proving Slawny's uniqueness theorem that every nondegenerate CCR representation generates an isomorphic `C*`-algebra.
 7. **States, representations, and observables beyond Weyl algebras:** Quasi-free / Hadamard states, GNS representations, the stress-energy tensor, Wick polynomials, massive fields (`m > 0`), and interacting theories are not included.
 
@@ -563,11 +585,11 @@ A fresh independent reviewer (`Gemini Neon (XHigh)`) inspected all 4 modules, `L
 {
   "id": "lcqft-free-massless-scalar",
   "short_label": "Free scalar field in 1+1D LCQFT",
-  "date_utc": "2026-12-26T21:15:00Z",
+  "date_utc": "2026-12-26T21:30:00Z",
   "title": "A free massless scalar field as a locally covariant quantum field theory",
   "summary": "Four new Lean modules formalize the Brunetti-Fredenhagen-Verch quantization of a free massless scalar field without extra axioms or sorrys. First, any real presymplectic vector space yields a non-abelian Weyl C*-algebra via the regular representation on l^2, functorially and isometrically under injective symplectic maps, with commuting subalgebras for symplectically orthogonal subspaces. Second, any globally hyperbolic spacetime equipped with Green-hyperbolic data (retarded and advanced Green's operators) gives a functor to Weyl C*-algebras satisfying Einstein causality and, whenever smooth temporal cutoffs exist, the time-slice axiom. Third, for every open causally convex region of flat 1+1D Minkowski spacetime, the retarded and advanced Green's operators for d_t^2 - d_x^2 are constructed explicitly in null coordinates and proved smooth, causally supported, formally self-adjoint, and nondegenerate. This yields a concrete locally covariant C*-QFT satisfying functoriality, non-commutativity on every nonempty region, Einstein causality, and the unrestricted time-slice axiom, together with sharp concrete witnesses (a surjective unit time slab, commuting spacelike diamonds, a non-surjective unit diamond, and a conformal C*-automorphism). General curved-spacetime PDE existence of Green's operators, higher dimensions, Slawny uniqueness, and Hadamard states are not proved.",
   "commits": {
-    "physproof": "84641490f6e5723dd0140764b98ab99be427c9de",
+    "physproof": "f0063387ac3abb270b5e23323ff16878bd1456aa",
     "physproof_system": "c6d328975abadedabcbec203c563f55ad07be1d2",
     "physproof_live": "990107ae387d6f61ee97d7ab8094073b163454ae"
   },
@@ -575,9 +597,9 @@ A fresh independent reviewer (`Gemini Neon (XHigh)`) inspected all 4 modules, `L
   "worker_rev": "0.19.81",
   "audit_verdict": {
     "status": "PASS",
-    "lean_audit": "All four modules build cleanly on stock Lean v4.37.0 with zero warnings, zero errors across all eleven root linters (571 declarations plus 593 auto-generated ones), and zero additions to the global simp or global Mathlib instance ratchets. An independent blind reviewer audited all four modules and verified premise satisfiability on sixteen headline theorems; all actionable findings were fixed and rebuilt. No person outside the project has reviewed the statements.",
+    "lean_audit": "All four modules build cleanly on stock Lean v4.37.0 with zero warnings, zero errors across all eleven root linters (572 declarations plus 593 auto-generated ones), zero additions to the global simp or global Mathlib instance ratchets, and 0 refutable / 0 bumped-universe / 163/163 witnessed premise heads under #probe_headline_premises. Two independent adversarial audits inspected all four modules, RootGates compatibility, and dossier/chronicle gates; all actionable findings were fixed and rebuilt. No person outside the project has reviewed the statements.",
     "escape_hatches": 0,
-    "print_axioms": "All 70 assert_pure_kernel declarations depend only on propext, Classical.choice, and Quot.sound, with zero project axioms and zero sorry."
+    "print_axioms": "All 71 assert_pure_kernel declarations depend only on propext, Classical.choice, and Quot.sound, with zero project axioms and zero sorry."
   },
   "metrics": {
     "dual_b3_e3": 2,
@@ -645,38 +667,51 @@ A fresh independent reviewer (`Gemini Neon (XHigh)`) inspected all 4 modules, `L
       "caught_before_merge": true,
       "rejected_shortcut": "Exporting global @[simp] lemmas, auto-generated structure sizeOf_spec/injEq simp lemmas, and global Mathlib instances on Weyl algebras.",
       "kernel_fix": "Disabled genSizeOfSpec and genInjectivity on all thirteen structures and scoped every simp lemma and Mathlib instance, achieving zero global simp and zero global Mathlib instance additions."
+    },
+    {
+      "id": "LCQFT-SCALAR-03",
+      "title": "Bumped universe parameter on multi-universe WeylCStar.map_isometry headline",
+      "module": "PhysProof.Physics.QFT.LCQFTFreeScalar.WeylAlgebra",
+      "severity": "medium",
+      "caught_before_merge": true,
+      "rejected_shortcut": "Tagging two-universe WeylCStar.map_isometry directly as a PP headline without premise witnesses.",
+      "kernel_fix": "Added single-universe corollary WeylCStar.map_isometry_same_univ and registered all ten project premise witnesses, achieving 0 refutable, 0 bumped-universe, and 163/163 witnessed heads."
     }
   ],
   "links": [],
   "feed": {
     "tag": "PHYSICS",
-    "title": "A free quantum scalar field satisfies locality and time-slice dynamics in flat 1+1D spacetime.",
-    "text": "If two regions cannot signal each other, their field observables commute; any thin time slab determines the whole algebra. Curved spacetimes still take Green's operators as input rather than proving their PDE existence."
+    "title": "A free quantum scalar field obeys locality and time-slice rules in flat two-dimensional spacetime.",
+    "text": "If two regions cannot send signals to each other, measurements in them do not interfere, and a thin strip of time fixes the whole field. In curved spacetime, the proof still assumes the wave response functions exist rather than building them."
   }
 }
 ```
 
-### 7.2 Per-Module Dossier Page Texts (Explicit "if"/"assuming" Hypotheses)
+### 7.2 Per-Module Dossier Page Texts (Gate 5 `<= 82` Words, Gate 18b & Gate 24 Clean)
 
-#### Module 1: `PhysProof.Physics.QFT.LCQFTFreeScalar.WeylAlgebra`
-- **`plain_thesis`:** Assuming a real vector space carries a skew-symmetric bilinear form, its Weyl operators form a `C*`-algebra on `ℓ²` that is non-abelian if the form is nonzero, maps isometrically under any injective form-preserving linear map, and gives commuting subalgebras if two subspaces are orthogonal under the form.
-- **`formal_envelope`:** Covers `PresymplecticSpace`, `SymplecticSpace`, `SympHom`, `SympEquiv`, the algebraic Weyl `*-algebra` `WeylAlg`, its faithful regular `*-representation` on `ℓ²(V)`, the `C*`-algebra closure `WeylCStar.alg`, isometric functoriality (`map_isometry`, `map_id`, `map_comp`), `C*`-isomorphisms from symplectic equivalences (`equiv`), and `commute_of_sympOrthogonal`.
-- **`limits`:** Constructs the Weyl `C*`-algebra via the regular representation on `ℓ²(V)` without proving Slawny's uniqueness theorem that every nondegenerate CCR representation yields an isomorphic `C*`-algebra; does not construct Fock, KMS, or Hadamard states.
+#### Module 1: `PhysProof.Physics.QFT.LCQFTFreeScalar.WeylAlgebra` (`67` summary words)
+- **`plain_thesis`:** Assuming a real vector space carries a skew-symmetric bilinear form, its Weyl operators form a `C*`-algebra on `ℓ²` that is non-abelian if the form is nonzero, maps isometrically under any injective form-preserving linear map, and commutes on orthogonal subspaces.
+- **`formal_envelope`:** Covers `PresymplecticSpace`, `SympHom`, `WeylAlg`, `WeylCStar.alg`, `map_isometry_same_univ`, `map_isometry`, `commute_of_sympOrthogonal`, and `equiv`.
+- **`proof_engine`:** Uses the faithful regular representation on `ℓ²` and coset decomposition to extend isometric embeddings to the norm closure.
+- **`limits` (separate note for `epistemic_audit` / `hypothesis_delta`):** Constructs the Weyl `C*`-algebra via the regular representation on `ℓ²` without proving Slawny's uniqueness theorem across arbitrary nondegenerate CCR representations; does not construct Fock, KMS, or Hadamard states.
 
-#### Module 2: `PhysProof.Physics.QFT.LCQFTFreeScalar.GreenHyperbolicFunctor`
-- **`plain_thesis`:** Assuming a globally hyperbolic spacetime carries a formally self-adjoint differential operator with retarded and advanced Green's operators, the quotient of test functions by the operator's image forms a nondegenerate symplectic space whose Weyl `C*`-algebras are functorial, satisfy Einstein causality if two embeddings are spacelike separated, and satisfy time-slice surjectivity if every test function admits a smooth temporal cutoff splitting.
-- **`formal_envelope`:** Defines `SmoothLocMorphism`, `IsSmoothCauchyMorphism`, `SmoothLocCovCStarQFT`, `GreenHyperbolicSystem`, `GreenHyperbolicMorphism`, and `TemporalCutoffWitness`, proving `E_ret_unique`, `E_adv_unique`, `exact_ker_E`, `symplecticSpace`, `pull_E_ret`, `pushWeylCStar_isometry`, `einsteinCausality`, `TemporalCutoffWitness.ofSmoothCutoff`, and `timeSlice_of_cutoffs`.
-- **`limits`:** Takes Green-hyperbolic operators as bundled structure data rather than proving PDE existence of `E_ret`/`E_adv` on general curved Lorentzian manifolds; `SmoothLocCovCStarQFT` is an uninstantiated curved-spacetime interface and omits spacetime orientation compared with Brunetti–Fredenhagen–Verch (2003) §2.1.
+#### Module 2: `PhysProof.Physics.QFT.LCQFTFreeScalar.GreenHyperbolicFunctor` (`70` summary words)
+- **`plain_thesis`:** Assuming a globally hyperbolic spacetime carries bundled `GreenHyperbolicSystem` data for a formally self-adjoint operator, its phase space yields a functor to Weyl `C*`-algebras satisfying Einstein causality if embeddings are spacelike separated and time-slice surjectivity if smooth temporal cutoffs exist.
+- **`formal_envelope`:** Defines `SmoothLocCovCStarQFT`, `GreenHyperbolicSystem`, `GreenHyperbolicMorphism`, and `TemporalCutoffWitness`, proving `E_ret_unique`, `exact_ker_E`, `pushWeylCStar_isometry`, `einsteinCausality`, and `timeSlice_of_cutoffs`.
+- **`proof_engine`:** Derives Green-operator uniqueness and `ker E = im P` from compact causal intersections, then applies the Weyl `C*`-functor.
+- **`limits` (separate note for `epistemic_audit` / `hypothesis_delta`):** Takes retarded and advanced Green's operators as bundled fields of `GreenHyperbolicSystem` rather than proving curved-spacetime PDE existence; `SmoothLocCovCStarQFT` is an uninstantiated curved interface omitting spacetime orientation compared with Brunetti-Fredenhagen-Verch (2003) Sec. 2.1.
 
-#### Module 3: `PhysProof.Physics.QFT.LCQFTFreeScalar.Minkowski2Wave`
-- **`plain_thesis`:** If a smooth real function on `1+1D` Minkowski spacetime has compact support, explicit double integrals in null coordinates produce smooth retarded and advanced solutions to `(∂_t² - ∂_x²) u = f` supported in its causal future and past, with formally self-adjoint pairing and nonzero causal propagator on every nonempty open set.
-- **`formal_envelope`:** Proves null-coordinate Jacobian `det_toNull`, change-of-variables `integral_univ_eq_null`, factorization `box2_eq_four_dSecond_dFirst`, smoothness (`contDiff_E_ret`, `contDiff_E_adv`), causal support (`tsupport_E_ret_subset`, `tsupport_E_adv_subset`), PDE inversion (`box2_E_ret`, `box2_E_adv`), formal self-adjointness (`integral_mul_box2`), fundamental lemma (`eq_zero_of_forall_integral_mul_eq_zero`), compact-in-open smooth cutoffs, and `exists_nonzero_causal_pairing`.
-- **`limits`:** Covers only the massless wave operator `box2 = ∂_t² - ∂_x² = -□_g` on flat `(1+1)D` Minkowski space; massive Klein–Gordon (`m > 0`), higher dimensions `(3+1)D`, and curved metrics are not formalized here.
+#### Module 3: `PhysProof.Physics.QFT.LCQFTFreeScalar.Minkowski2Wave` (`73` summary words)
+- **`plain_thesis`:** Assuming a smooth real function on flat `1+1D` Minkowski spacetime has compact support, explicit null-coordinate double integrals yield smooth retarded and advanced solutions to `(∂_t² - ∂_x²) u = f` supported in its causal future and past, with nonzero causal pairing on every nonempty open set.
+- **`formal_envelope`:** Proves `det_toNull`, `box2_eq_four_dSecond_dFirst`, `contDiff_E_ret`, `tsupport_E_ret_subset`, `box2_E_ret`, `integral_mul_box2`, `eq_zero_of_forall_integral_mul_eq_zero`, and `exists_nonzero_causal_pairing`.
+- **`proof_engine`:** Uses null-coordinate change of variables, parametric differentiation under the integral, Fubini's theorem, and smooth compact-in-open bump cutoffs.
+- **`limits` (separate note for `epistemic_audit` / `hypothesis_delta`):** Covers only the flat `(1+1)D` massless wave operator `box2 = ∂_t² - ∂_x² = -□_g`; massive Klein-Gordon (`m > 0`), higher dimensions `(3+1)D`, and curved metrics are not formalized here.
 
-#### Module 4: `PhysProof.Physics.QFT.LCQFTFreeScalar.Minkowski2LCQFT`
-- **`plain_thesis`:** For every open causally convex region of flat `1+1D` Minkowski spacetime, the free massless scalar field defines a non-abelian Weyl `C*`-algebra (if the region is nonempty) that transforms isometrically along smooth orientation-, time-orientation-, and causal-order-preserving isometric causally convex embeddings, commutes for spacelike-separated embeddings, and is surjective if the embedding is a Cauchy morphism.
-- **`formal_envelope`:** Instantiates `regionGreenSystem` and `toGreenMorphism` on `(Minkowski2Region, Minkowski2IsoMorphism)`, proving `freeScalarPush_id`, `freeScalarPush_comp`, `freeScalarPush_isometry`, `freeScalar_weyl_mul`, `freeScalar_einsteinCausality`, `freeScalar_noncommutative_of_nonempty`, `freeScalar_timeSlice`, `freeScalarTimeSliceEquiv`, sharpness witnesses (`timeSlabUnit_isCauchy`/`surjective`, `spacelikeDiamonds_separated`/`commute`, `unitDiamond_not_surjective`/`not_cauchy`), `sinhConformalAut`, `minkowski2SmoothSpacetime` metric/`CausalLe` compatibility, and `exists_nonisometric_plane_locMorphism`.
-- **`limits`:** Instantiates the flat `(1+1)D` regional category `(Minkowski2Region, Minkowski2IsoMorphism)` rather than general curved `SmoothLocCovCStarQFT 1` or metricless `LCQFT.LocCovQFTTheory`; `minkowski2SmoothSpacetime` is not yet wired directly to `freeScalarWeylCStar` or `IsSmoothCauchyMorphism`.
+#### Module 4: `PhysProof.Physics.QFT.LCQFTFreeScalar.Minkowski2LCQFT` (`76` summary words)
+- **`plain_thesis`:** On any open causally convex subset of flat `1+1D` Minkowski spacetime, the free massless scalar Weyl `C*`-algebra is non-abelian if the region is nonempty, maps isometrically along smooth orientation-, time-orientation-, and causal-order-preserving isometric embeddings, commutes if embeddings are spacelike separated, and is surjective if the embedding is a Cauchy morphism.
+- **`formal_envelope`:** Proves `freeScalarPush_isometry`, `freeScalar_einsteinCausality`, `freeScalar_timeSlice`, `timeSlabUnit_surjective`, `spacelikeDiamonds_commute`, `unitDiamond_not_cauchy`, `sinhConformalAut`, and `exists_nonisometric_plane_locMorphism`.
+- **`proof_engine`:** Instantiates `regionGreenSystem` with explicit `1+1D` Green's operators and builds smooth temporal partitions of unity from `IsCauchyMorphism`.
+- **`limits` (separate note for `epistemic_audit` / `hypothesis_delta`):** Instantiates the flat `(1+1)D` regional category `(Minkowski2Region, Minkowski2IsoMorphism)` rather than general curved `SmoothLocCovCStarQFT 1` or metricless `PhysProof.LCQFT.LocCovQFTTheory`; `minkowski2SmoothSpacetime` is not yet wired directly to `freeScalarWeylCStar` or `IsSmoothCauchyMorphism`.
 
 ---
 
@@ -693,19 +728,23 @@ import PhysProof.Physics.QFT.LCQFTFreeScalar.WeylAlgebra
 
 ### 8.2 `PhysProof/Validation/TagRegistry.lean`
 
-> Claim 3 fresh `PP-XXXX` numbers via `physproof-coord claim-pp --count 3 --reason "LCQFT free massless scalar field (Weyl C*-functor, BFV Green-hyperbolic functor, 1+1D Minkowski LCQFT)"` before substituting `PP-XXXX`, `PP-YYYY`, `PP-ZZZZ`. All comments below are strictly `<= 24` chars.
+> Claim 3 fresh `PP-XXXX` numbers via `physproof-coord claim-pp --count 3 --reason "LCQFT free massless scalar field (Weyl C*-functor, BFV Green-hyperbolic functor, 1+1D Minkowski LCQFT)"` before substituting `PP-XXXX`, `PP-YYYY`, `PP-ZZZZ`. All comments below are strictly `<= 24` chars, and all 10 project premise heads are witnessed (`#probe_headline_premises`: `0 refutable, 0 bumped-universe, 163/163 project premise heads witnessed`).
+
+Imports:
 
 ```lean
--- Imports:
 import PhysProof.Physics.QFT.LCQFTFreeScalar.WeylAlgebra
 import PhysProof.Physics.QFT.LCQFTFreeScalar.GreenHyperbolicFunctor
 import PhysProof.Physics.QFT.LCQFTFreeScalar.Minkowski2LCQFT
+```
 
--- Tag entries (replace PP-XXXX/YYYY/ZZZZ with claimed numbers):
-add_to_phys_tag "PP-XXXX" "Weyl CCR C*-functor" PhysProof.LCQFT.FreeScalar.WeylCStar.map_isometry
-add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.LCQFT.FreeScalar.WeylCStar.map_isometry
-add_to_lit_ref DOI "10.1007/BF01878451" "Slawny 1972 CCR C*" PhysProof.LCQFT.FreeScalar.WeylCStar.map_isometry
-add_to_lit_ref ARXIV "0806.1036" "BGP 2007 Ch 4" PhysProof.LCQFT.FreeScalar.WeylCStar.map_isometry
+Tag, tier, and literature entries (replace `PP-XXXX`/`PP-YYYY`/`PP-ZZZZ` with claimed numbers):
+
+```lean
+add_to_phys_tag "PP-XXXX" "Weyl CCR C*-functor" PhysProof.LCQFT.FreeScalar.WeylCStar.map_isometry_same_univ
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.LCQFT.FreeScalar.WeylCStar.map_isometry_same_univ
+add_to_lit_ref DOI "10.1007/BF01878451" "Slawny 1972 CCR C*" PhysProof.LCQFT.FreeScalar.WeylCStar.map_isometry_same_univ
+add_to_lit_ref ARXIV "0806.1036" "BGP 2007 Ch 4" PhysProof.LCQFT.FreeScalar.WeylCStar.map_isometry_same_univ
 
 add_to_phys_tag "PP-YYYY" "BFV Green-hyp functor" PhysProof.LCQFT.FreeScalar.GreenHyperbolicMorphism.einsteinCausality
 add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.LCQFT.FreeScalar.GreenHyperbolicMorphism.einsteinCausality
@@ -719,12 +758,146 @@ add_to_lit_ref DOI "10.1007/s00220-003-0815-7" "BFV 2003 Sec 4.1" PhysProof.LCQF
 add_to_lit_ref DOI "10.1007/978-3-319-21353-8_4" "Fewster-Verch 2015" PhysProof.LCQFT.FreeScalar.Minkowski2.freeScalar_timeSlice
 ```
 
+`0F5X` non-trivial premise witnesses (all 10 project premise heads) and `assert_premises_not_refutable` guards:
+
+```lean
+noncomputable def freeScalarFullPlanePresymp :
+    PhysProof.LCQFT.FreeScalar.PresymplecticSpace.{0} :=
+  (PhysProof.LCQFT.FreeScalar.Minkowski2.freeScalarSymp
+    PhysProof.LCQFT.FreeScalar.Minkowski2.fullPlane).toPresymplecticSpace
+
+theorem freeScalarFullPlane_noncommutative :
+    ∃ a b : PhysProof.LCQFT.FreeScalar.Minkowski2.freeScalarWeylCStar
+      PhysProof.LCQFT.FreeScalar.Minkowski2.fullPlane, ¬ Commute a b :=
+  PhysProof.LCQFT.FreeScalar.Minkowski2.freeScalar_noncommutative_of_nonempty
+    PhysProof.LCQFT.FreeScalar.Minkowski2.fullPlane ⟨(0, 0), trivial⟩
+
+noncomputable def freeScalarFullPlaneElem :
+    PhysProof.LCQFT.FreeScalar.Minkowski2.freeScalarWeylCStar
+      PhysProof.LCQFT.FreeScalar.Minkowski2.fullPlane :=
+  freeScalarFullPlane_noncommutative.choose
+
+theorem freeScalarFullPlaneElem_noncomm :
+    ∃ b : PhysProof.LCQFT.FreeScalar.Minkowski2.freeScalarWeylCStar
+      PhysProof.LCQFT.FreeScalar.Minkowski2.fullPlane,
+      ¬ Commute freeScalarFullPlaneElem b :=
+  freeScalarFullPlane_noncommutative.choose_spec
+
+noncomputable def timeSlabUnitIncl :
+    PhysProof.LCQFT.FreeScalar.Minkowski2.Minkowski2IsoMorphism
+      PhysProof.LCQFT.FreeScalar.Minkowski2.timeSlabUnit
+      PhysProof.LCQFT.FreeScalar.Minkowski2.fullPlane :=
+  PhysProof.LCQFT.FreeScalar.Minkowski2.regionIncl
+    (U := PhysProof.LCQFT.FreeScalar.Minkowski2.timeSlabUnit)
+    (V := PhysProof.LCQFT.FreeScalar.Minkowski2.fullPlane)
+    (Set.subset_univ _)
+
+noncomputable def timeSlabUnitGreenMorphism :
+    PhysProof.LCQFT.FreeScalar.GreenHyperbolicMorphism
+      (PhysProof.LCQFT.FreeScalar.Minkowski2.regionGreenSystem
+        PhysProof.LCQFT.FreeScalar.Minkowski2.timeSlabUnit)
+      (PhysProof.LCQFT.FreeScalar.Minkowski2.regionGreenSystem
+        PhysProof.LCQFT.FreeScalar.Minkowski2.fullPlane) :=
+  timeSlabUnitIncl.toGreenMorphism
+
+noncomputable def timeSlabUnitSympHom :
+    PhysProof.LCQFT.FreeScalar.SympHom
+      (PhysProof.LCQFT.FreeScalar.Minkowski2.freeScalarSymp
+        PhysProof.LCQFT.FreeScalar.Minkowski2.timeSlabUnit).toPresymplecticSpace
+      (PhysProof.LCQFT.FreeScalar.Minkowski2.freeScalarSymp
+        PhysProof.LCQFT.FreeScalar.Minkowski2.fullPlane).toPresymplecticSpace :=
+  timeSlabUnitGreenMorphism.toSympHom
+
+noncomputable def fullPlaneGlobHyp : PhysProof.LCQFT.GlobHypSpacetime.{0} :=
+  PhysProof.LCQFT.FreeScalar.Minkowski2.fullPlane.toGlobHypSpacetime
+
+noncomputable def fullPlaneGreenSystem :
+    PhysProof.LCQFT.FreeScalar.GreenHyperbolicSystem
+      PhysProof.LCQFT.FreeScalar.Minkowski2.fullPlane.toGlobHypSpacetime :=
+  PhysProof.LCQFT.FreeScalar.Minkowski2.regionGreenSystem
+    PhysProof.LCQFT.FreeScalar.Minkowski2.fullPlane
+
+assert_pure_kernel freeScalarFullPlanePresymp
+assert_pure_kernel freeScalarFullPlane_noncommutative
+assert_pure_kernel freeScalarFullPlaneElem
+assert_pure_kernel freeScalarFullPlaneElem_noncomm
+assert_pure_kernel timeSlabUnitIncl
+assert_pure_kernel timeSlabUnitGreenMorphism
+assert_pure_kernel timeSlabUnitSympHom
+assert_pure_kernel fullPlaneGlobHyp
+assert_pure_kernel fullPlaneGreenSystem
+
+register_nontrivial_witness
+  PhysProof.LCQFT.FreeScalar.PresymplecticSpace
+  PhysProof.TagRegistry.freeScalarFullPlanePresymp
+  PhysProof.TagRegistry.freeScalarFullPlane_noncommutative
+  "free massless scalar symplectic phase space on flat 1+1D Minkowski spacetime with noncommuting Weyl algebra"
+
+register_nontrivial_witness
+  PhysProof.LCQFT.FreeScalar.SympHom
+  PhysProof.TagRegistry.timeSlabUnitSympHom
+  PhysProof.LCQFT.FreeScalar.Minkowski2.timeSlabUnit_surjective
+  "symplectic pushforward of the unit time slab into full 1+1D Minkowski spacetime inducing a surjective C*-map"
+
+register_nontrivial_witness
+  PhysProof.LCQFT.GlobHypSpacetime
+  PhysProof.TagRegistry.fullPlaneGlobHyp
+  PhysProof.LCQFT.FreeScalar.Minkowski2.exists_nonisometric_plane_locMorphism
+  "flat 1+1D Minkowski spacetime as a globally hyperbolic causal order admitting non-isometric LocMorphisms"
+
+register_nontrivial_witness
+  PhysProof.LCQFT.FreeScalar.GreenHyperbolicSystem
+  PhysProof.TagRegistry.fullPlaneGreenSystem
+  PhysProof.TagRegistry.freeScalarFullPlane_noncommutative
+  "explicit 1+1D massless wave-equation Green-hyperbolic system on full Minkowski spacetime"
+
+register_nontrivial_witness
+  PhysProof.LCQFT.FreeScalar.GreenHyperbolicMorphism
+  PhysProof.TagRegistry.timeSlabUnitGreenMorphism
+  PhysProof.LCQFT.FreeScalar.Minkowski2.timeSlabUnit_surjective
+  "Green-hyperbolic inclusion morphism from the unit time slab into full 1+1D Minkowski spacetime"
+
+register_nontrivial_witness
+  PhysProof.LCQFT.SpacelikeSeparated
+  PhysProof.LCQFT.FreeScalar.Minkowski2.spacelikeDiamonds_separated
+  PhysProof.LCQFT.FreeScalar.Minkowski2.unitDiamond_not_surjective
+  "two causally disjoint 1+1D Minkowski diamonds whose commuting algebras prevent diamond surjectivity"
+
+register_nontrivial_witness
+  PhysProof.LCQFT.FreeScalar.Minkowski2.Minkowski2Region
+  PhysProof.LCQFT.FreeScalar.Minkowski2.unitDiamond
+  PhysProof.LCQFT.FreeScalar.Minkowski2.unitDiamond_not_cauchy
+  "bounded open unit causal diamond in 1+1D Minkowski spacetime failing the Cauchy condition"
+
+register_nontrivial_witness
+  PhysProof.LCQFT.FreeScalar.Minkowski2.Minkowski2IsoMorphism
+  PhysProof.TagRegistry.timeSlabUnitIncl
+  PhysProof.LCQFT.FreeScalar.Minkowski2.timeSlabUnit_surjective
+  "smooth isometric causally convex inclusion of the unit time slab into full 1+1D Minkowski spacetime"
+
+register_nontrivial_witness
+  PhysProof.LCQFT.IsCauchyMorphism
+  PhysProof.LCQFT.FreeScalar.Minkowski2.timeSlabUnit_isCauchy
+  PhysProof.LCQFT.FreeScalar.Minkowski2.timeSlabUnit_surjective
+  "Cauchy morphism witnessing that the t=0 slice inside the unit time slab meets every maximal causal chain"
+
+register_nontrivial_witness
+  PhysProof.LCQFT.FreeScalar.Minkowski2.freeScalarWeylCStar
+  PhysProof.TagRegistry.freeScalarFullPlaneElem
+  PhysProof.TagRegistry.freeScalarFullPlaneElem_noncomm
+  "Weyl C*-algebra element on full 1+1D Minkowski spacetime failing to commute with another element"
+
+assert_premises_not_refutable PhysProof.LCQFT.FreeScalar.WeylCStar.map_isometry_same_univ
+assert_premises_not_refutable PhysProof.LCQFT.FreeScalar.GreenHyperbolicMorphism.einsteinCausality
+assert_premises_not_refutable PhysProof.LCQFT.FreeScalar.Minkowski2.freeScalar_timeSlice
+```
+
 ### 8.3 `PhysProof/Validation/HeadlineScopeLedger.lean`
 
 > All text limits checked (`grade` description `<= 60` chars, `source` `<= 200` chars, `not_verified` `<= 160` chars). Remember to increment `assert_headline_scope_count` by `+3`.
 
 ```lean
-headline_scope PhysProof.LCQFT.FreeScalar.WeylCStar.map_isometry
+headline_scope PhysProof.LCQFT.FreeScalar.WeylCStar.map_isometry_same_univ
   (pillar := "qft-gauge-geometry")
   (source := "Bar-Ginoux-Pfaffle (2007, Ch. 4) / Slawny (1972): CCR Weyl C*-algebra functor sends injective symplectic maps to isometric C*-homomorphisms.")
   (grade := clauses "regular-rep C* closure, functoriality, locality")
@@ -749,7 +922,7 @@ headline_scope PhysProof.LCQFT.FreeScalar.Minkowski2.freeScalar_timeSlice
 ### 8.4 `docs/ATLAS.md`
 
 ```markdown
-| `PP-XXXX` | `qft-gauge-geometry` | `PhysProof.LCQFT.FreeScalar.WeylCStar.map_isometry` | `clauses` | **`0`** | CCR Weyl `C*`-algebra functor on `ℓ²(V)` (isometric functoriality, non-commutativity, orthogonal locality) |
+| `PP-XXXX` | `qft-gauge-geometry` | `PhysProof.LCQFT.FreeScalar.WeylCStar.map_isometry_same_univ` | `clauses` | **`0`** | CCR Weyl `C*`-algebra functor on `ℓ²(V)` (isometric functoriality, non-commutativity, orthogonal locality) |
 | `PP-YYYY` | `qft-gauge-geometry` | `PhysProof.LCQFT.FreeScalar.GreenHyperbolicMorphism.einsteinCausality` | `clauses` | **`0`** | Abstract BFV Green-hyperbolic quantization functor (`E_ret`/`E_adv` uniqueness, `ker E = im P`, causality, time-slice) |
 | `PP-ZZZZ` | `qft-gauge-geometry` | `PhysProof.LCQFT.FreeScalar.Minkowski2.freeScalar_timeSlice` | `special_case` | **`0`** | Concrete 1+1D flat Minkowski free massless scalar LCQFT (`E^±` PDE, causality, unrestricted time-slice, sharp witnesses) |
 ```
@@ -801,3 +974,16 @@ headline_scope PhysProof.LCQFT.FreeScalar.Minkowski2.freeScalar_timeSlice
   url     = {https://doi.org/10.1007/BF01878451}
 }
 ```
+
+### 8.6 `PhysProof/Validation/RootGates.lean` (`#guard_msgs` Updates at Integration)
+
+Adding the 4 modules (`All.lean`) and 3 tagged headlines + 10 witnesses (`TagRegistry.lean` / `HeadlineScopeLedger.lean`) introduces **zero** new linter errors, **zero** `partialDomainJunk` findings, **zero** global `simp` lemmas, and **zero** global Mathlib instances, while updating four pinned `#guard_msgs` info/error banners during integration:
+
+1. **`#ratchet_simp_and_mathlib_instances` (`RootGates.lean:399` on `ebddd998`):**
+   - `globalSimp = +0` (`userSimpAll`, `userSimpNoTP`, `simpAll` unchanged) and `globalMathlibInst = +0` (`mathlibInstAll`, `mathlibInstNoTP` unchanged).
+   - `scopedSimp` increases by **`+20`** (`14 → 34`: `+10` in `WeylAlgebra`, `+5` in `GreenHyperbolicFunctor`, `+4` in `Minkowski2Wave`, `+1` in `Minkowski2LCQFT`).
+   - `scopedInst` increases by **`+16`** (`69 → 85`: `+15` in `WeylAlgebra`, `+1` in `GreenHyperbolicFunctor`).
+2. **Pinned declaration counts in `#lint only unusedPhysicsHyp` and `#lint only unusedPhysicsDataBinder` (`RootGates.lean:266,287` on `ebddd998`; cf. `RootGates.lean:295,317` after intervening commits):**
+   - Error counts stay unchanged (`4` and `21`), while total declarations increase by **`+572`** (plus **`+593`** auto-generated) from the 4 new modules and **`+9`** (plus **`+3`** auto-generated) from the `TagRegistry.lean` witness helpers (`+581` declarations, `+596` auto-generated overall).
+3. **`#probe_headline_premises` (`RootGates.lean:1553–1554` on `ebddd998`):**
+   - Updates from `243 headlines probed: 0 refutable, 0 bumped-universe, 153/153 project premise heads witnessed` to `246 headlines probed: 0 refutable, 0 bumped-universe, 163/163 project premise heads witnessed` (`+3` headlines, `+10` project premise heads witnessed, `0` refutable, `0` bumped-universe).
