@@ -25,7 +25,7 @@ def m87_bh_mass : Measurement where
   value := 65 / 10
   uncertainty := 7 / 10
   uncertainty_nonneg := by norm_num
-  dimension := Dimension.energy
+  dimension := Dimension.mass_
 
 def sgra_shadow_diameter : Measurement where
   experimentName := "Sgr A* shadow diameter (EHT 2022)"

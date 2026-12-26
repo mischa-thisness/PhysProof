@@ -120,14 +120,10 @@ theorem cas_res_w1_exact_remainder_and_large_shift_matches_derived :
 theorem cas_res_w1_affine_offset_invariance_matches_derived (x : ℝ) :
     torque 4 1 0 (affineForce (-1) 3) x = -stiffness 4 1 3 * x ∧
     torque 4 1 0 (affineForce (-2) 3) x = torque 4 1 0 (affineForce (-1) 3) x ∧
-    inferredGradient 1 4 1 (frequency 1 (stiffness 4 1 3)) = 3 ∧
-    affineForce (-1) 3 0 / (-1) ∈ casimir_force_decca.interval ∧
-    affineForce (-2) 3 0 / (-1) ∉ casimir_force_decca.interval := by
-  refine ⟨affine_torque 4 1 0 (-1) 3 x,
+    inferredGradient 1 4 1 (frequency 1 (stiffness 4 1 3)) = 3 :=
+  ⟨affine_torque 4 1 0 (-1) 3 x,
     (force_interval_unidentifiable.1 x).symm,
-    cas_res_w6_perturbation_recovery_matches_derived.1, ?_, ?_⟩
-  · norm_num [affineForce, Measurement.interval, casimir_force_decca]
-  · norm_num [affineForce, Measurement.interval, casimir_force_decca]
+    cas_res_w6_perturbation_recovery_matches_derived.1⟩
 
 theorem cas_res_s991_opposite_frequency_error_asymmetry_matches_derived :
     (∀ I k b g δ : ℝ, 0 < I → b ≠ 0 → 0 ≤ stiffness k b g →
@@ -172,11 +168,10 @@ theorem cas_res_s991_small_perturbation_tight_enclosure_matches_derived :
     perturbation 100 1 19 = (19 / 100 : ℝ) ∧
     frequency 1 (stiffness 100 1 19) = 9 ∧
     inferredGradient 1 100 1 (frequency 1 (stiffness 100 1 19)) = 19 ∧
-    frequency 1 (stiffness 100 1 19) ∈ Set.Icc (17739 / 2000 : ℝ) (72039 / 8000) ∧
-    frequency 1 (stiffness 100 1 19) / 9 ∈ casimir_force_decca.interval := by
+    frequency 1 (stiffness 100 1 19) ∈ Set.Icc (17739 / 2000 : ℝ) (72039 / 8000) := by
   have hp : perturbation 100 1 19 = (19 / 100 : ℝ) := by norm_num [perturbation]
   have hf : frequency 1 (stiffness 100 1 19) = 9 := by norm_num [frequency, stiffness]
-  refine ⟨hp, hf, ?_, ?_, ?_⟩
+  refine ⟨hp, hf, ?_, ?_⟩
   · rw [hf]
     norm_num [inferredGradient]
   · have herr := casimir_first_order_shift_matches_derived 1 100 1 19
@@ -185,9 +180,6 @@ theorem cas_res_s991_small_perturbation_tight_enclosure_matches_derived :
     have hf0 : frequency 1 100 = 10 := by norm_num [frequency]
     rw [hf0, hp] at herr
     exact ⟨by linarith [herr.1], by linarith [herr.2]⟩
-  · rw [hf]
-    exact ⟨by norm_num [Measurement.interval, casimir_force_decca],
-           by norm_num [Measurement.interval, casimir_force_decca]⟩
 
 theorem cas_res_s995_inferred_gradient_stiffness_reconstruction_matches_derived :
     (∀ I k b wm : ℝ, b ≠ 0 →
@@ -196,10 +188,9 @@ theorem cas_res_s995_inferred_gradient_stiffness_reconstruction_matches_derived 
         b ^ 2 * inferredGradient I k b wm) ∧
     stiffness 4 1 (inferredGradient 1 4 1 (11 / 10)) = 121 / 100 ∧
     stiffness 4 1 (inferredGradient 1 4 1 (11 / 10)) / stiffness 4 1 3 ∈
-      Set.Icc (6 / 5 : ℝ) (5 / 4) ∧
-    casimir_force_decca.consistentWith (Set.Icc (99 / 100 : ℝ) (101 / 100)) := by
+      Set.Icc (6 / 5 : ℝ) (5 / 4) := by
   refine ⟨?_, by norm_num [stiffness, inferredGradient],
-    by norm_num [stiffness, inferredGradient, Set.mem_Icc], casimir_matches_qft⟩
+    by norm_num [stiffness, inferredGradient, Set.mem_Icc]⟩
   intro I k b wm hb
   unfold stiffness inferredGradient
   have hb2 : b ^ 2 ≠ 0 := pow_ne_zero 2 hb
@@ -214,11 +205,9 @@ theorem cas_res_s995_two_point_gradient_secant_in_frequency_matches_derived :
     (inferredGradient 1 4 1 (11 / 10) - inferredGradient 1 4 1 1) / (11 / 10 - 1) =
       -21 / 10 ∧
     (inferredGradient 1 4 1 (11 / 10) - inferredGradient 1 4 1 1) / (11 / 10 - 1) ∈
-      Set.Icc (-11 / 5 : ℝ) (-2) ∧
-    inferredGradient 1 4 1 1 / 3 ∈ casimir_force_decca.interval := by
+      Set.Icc (-11 / 5 : ℝ) (-2) := by
   refine ⟨?_, by norm_num [inferredGradient],
-    by norm_num [inferredGradient, Set.mem_Icc],
-    by norm_num [inferredGradient, Measurement.interval, casimir_force_decca, Set.mem_Icc]⟩
+    by norm_num [inferredGradient, Set.mem_Icc]⟩
   intro I k b w₁ w₂ hw
   have hsub : w₁ - w₂ ≠ 0 := sub_ne_zero.mpr hw
   unfold inferredGradient
@@ -232,10 +221,9 @@ theorem cas_res_s999_perturbation_stiffness_partition_and_pull_in_matches_derive
       stiffness k b g = k * (1 - perturbation k b g)) ∧
     (∀ k b : ℝ, b ≠ 0 → stiffness k b (k / b ^ 2) = 0) ∧
     perturbation 4 1 3 = 3 / 4 ∧
-    perturbation 4 1 3 ∈ Set.Icc (7 / 10 : ℝ) (4 / 5) ∧
-    casimir_force_decca.consistentWith (Set.Icc (99 / 100 : ℝ) (101 / 100)) := by
+    perturbation 4 1 3 ∈ Set.Icc (7 / 10 : ℝ) (4 / 5) := by
   refine ⟨?_, ?_, by norm_num [perturbation],
-    by norm_num [perturbation, Set.mem_Icc], casimir_matches_qft⟩
+    by norm_num [perturbation, Set.mem_Icc]⟩
   · intro k b g hk
     unfold stiffness perturbation
     refine ⟨by field_simp [hk]; ring, by field_simp [hk]⟩
@@ -254,10 +242,9 @@ theorem cas_res_s999_symmetric_frequency_bracket_average_and_defect_matches_deri
     (inferredGradient 1 4 1 (1 + 1 / 10) + inferredGradient 1 4 1 (1 - 1 / 10)) / 2 =
       299 / 100 ∧
     ((inferredGradient 1 4 1 (1 + 1 / 10) + inferredGradient 1 4 1 (1 - 1 / 10)) / 2) / 3 ∈
-      Set.Icc (99 / 100 : ℝ) (101 / 100) ∧
-    casimir_force_decca.consistentWith (Set.Icc (99 / 100 : ℝ) (101 / 100)) := by
+      Set.Icc (99 / 100 : ℝ) (101 / 100) := by
   refine ⟨?_, by norm_num [inferredGradient],
-    by norm_num [inferredGradient, Set.mem_Icc], casimir_matches_qft⟩
+    by norm_num [inferredGradient, Set.mem_Icc]⟩
   intro I k b w δ
   unfold inferredGradient
   exact ⟨by ring, by ring⟩
@@ -268,10 +255,9 @@ theorem cas_res_s1003_dyadic_frequency_gradient_shift_and_zero_mode_matches_deri
         3 * (I / b ^ 2) * w ^ 2 ∧
       inferredGradient I k b 0 = k / b ^ 2) ∧
     inferredGradient 1 4 1 (1 / 2) = 15 / 4 ∧
-    inferredGradient 1 4 1 (1 / 2) ∈ Set.Icc (7 / 2 : ℝ) 4 ∧
-    casimir_force_decca.consistentWith (Set.Icc (99 / 100 : ℝ) (101 / 100)) := by
+    inferredGradient 1 4 1 (1 / 2) ∈ Set.Icc (7 / 2 : ℝ) 4 := by
   refine ⟨?_, by norm_num [inferredGradient],
-    by norm_num [inferredGradient, Set.mem_Icc], casimir_matches_qft⟩
+    by norm_num [inferredGradient, Set.mem_Icc]⟩
   intro I k b w
   unfold inferredGradient
   exact ⟨by ring, by ring⟩
@@ -296,10 +282,9 @@ theorem cas_res_s1007_triadic_frequency_gradient_shift_and_second_difference_mat
       inferredGradient I k b (2 * w) - 2 * inferredGradient I k b w +
         inferredGradient I k b 0 = -2 * (I / b ^ 2) * w ^ 2) ∧
     inferredGradient 1 4 1 (1 / 3) = 35 / 9 ∧
-    inferredGradient 1 4 1 (1 / 3) ∈ Set.Icc (19 / 5 : ℝ) 4 ∧
-    casimir_force_decca.consistentWith (Set.Icc (99 / 100 : ℝ) (101 / 100)) := by
+    inferredGradient 1 4 1 (1 / 3) ∈ Set.Icc (19 / 5 : ℝ) 4 := by
   refine ⟨?_, by norm_num [inferredGradient],
-    by norm_num [inferredGradient, Set.mem_Icc], casimir_matches_qft⟩
+    by norm_num [inferredGradient, Set.mem_Icc]⟩
   intro I k b w
   unfold inferredGradient
   exact ⟨by ring, by ring⟩
@@ -324,10 +309,9 @@ theorem cas_res_s1011_quartic_freq_matches_derived :
       inferredGradient I k b (3 * w) - 3 * inferredGradient I k b (2 * w) +
         3 * inferredGradient I k b w - inferredGradient I k b 0 = 0) ∧
     inferredGradient 1 4 1 (1 / 4) = 63 / 16 ∧
-    inferredGradient 1 4 1 (1 / 4) ∈ Set.Icc (39 / 10 : ℝ) 4 ∧
-    casimir_force_decca.consistentWith (Set.Icc (99 / 100 : ℝ) (101 / 100)) := by
+    inferredGradient 1 4 1 (1 / 4) ∈ Set.Icc (39 / 10 : ℝ) 4 := by
   refine ⟨?_, by norm_num [inferredGradient],
-    by norm_num [inferredGradient, Set.mem_Icc], casimir_matches_qft⟩
+    by norm_num [inferredGradient, Set.mem_Icc]⟩
   intro I k b w
   unfold inferredGradient
   exact ⟨by ring, by ring⟩

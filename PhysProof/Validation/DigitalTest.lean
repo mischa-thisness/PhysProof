@@ -14,7 +14,7 @@ def planck_length_codata : Measurement where
   value := 1616255
   uncertainty := 18
   uncertainty_nonneg := by norm_num
-  dimension := Dimension.dimensionless
+  dimension := Dimension.length_
 
 def holometer_null_result : Measurement where
   experimentName := "Fermilab Holometer Null Result"
@@ -75,8 +75,8 @@ theorem planck_length_1sigma_matches_derived :
   · rw [div_le_iff₀ (by positivity)]
     nlinarith [Real.pi_gt_d6]
 
-def hogan_holographic_noise_prediction : Measurement where
-  experimentName := "Hogan holographic shear-noise prediction (normalized)"
+def hogan_holographic_noise_prediction : TheoryValue where
+  quantityName := "Hogan holographic shear-noise prediction (normalized)"
   source := "Chou et al., Phys. Rev. Lett. 117, 111102 (2016); model: Hogan, arXiv:0905.4803"
   doi := "10.1103/PhysRevLett.117.111102"
   year := 2016
@@ -86,20 +86,22 @@ def hogan_holographic_noise_prediction : Measurement where
   dimension := Dimension.dimensionless
 
 theorem hogan_holographic_noise_model_excluded :
-    holometer_null_result.disjointFrom hogan_holographic_noise_prediction := by
-  apply Measurement.disjointFrom_of_upper_lt_lower
-  norm_num [holometer_null_result, hogan_holographic_noise_prediction]
+    (hogan_holographic_noise_prediction.value : ℝ) ∉ holometer_null_result.interval := by
+  intro h
+  have h1 := h.2
+  norm_num [holometer_null_result, hogan_holographic_noise_prediction] at h1
 
 theorem hogan_exclusion_exceeds_3sigma :
     (holometer_null_result.value : ℝ) + 3 * holometer_null_result.uncertainty <
       (hogan_holographic_noise_prediction.value : ℝ) := by
   norm_num [holometer_null_result, hogan_holographic_noise_prediction]
 
-theorem hogan_prediction_not_consistent_with_null_band :
-    ¬ hogan_holographic_noise_prediction.consistentWith (Set.Icc (-1 : ℝ) 1) := by
+theorem hogan_noise_level_falsified :
+    ¬ holometer_null_result.consistentWith (Set.Ici (23 / 5 : ℝ)) := by
   intro h
-  have h1 := ((Measurement.consistentWith_Icc_iff _ _ _).mp h).2
-  norm_num [hogan_holographic_noise_prediction] at h1
+  have h1 : (23 / 5 : ℝ) ≤ (holometer_null_result.value : ℝ) :=
+    h (Measurement.value_mem_interval holometer_null_result)
+  norm_num [holometer_null_result] at h1
 
 noncomputable def digital_val_planckLengthSqSI : ℝ :=
   ((662607015 / 10 ^ 42 : ℝ) * (66743 / 10 ^ 15)) /
@@ -134,14 +136,13 @@ theorem digital_val_holometer_hogan_exclusion_matches_derived :
       holometer_null_result.uncertainty = 23 / 5 ∧
     (holometer_null_result.value : ℝ) + 3 * holometer_null_result.uncertainty <
       (hogan_holographic_noise_prediction.value : ℝ) ∧
-    holometer_null_result.disjointFrom hogan_holographic_noise_prediction ∧
-    ¬ hogan_holographic_noise_prediction.consistentWith
-      (TestablePrediction.theoreticalBound (alpha := HolographicNoiseTest)) ∧
+    (hogan_holographic_noise_prediction.value : ℝ) ∉ holometer_null_result.interval ∧
+    ¬ holometer_null_result.consistentWith (Set.Ici (23 / 5 : ℝ)) ∧
     TestablePrediction.isConsistent (alpha := HolographicNoiseTest) := by
   refine ⟨by norm_num [hogan_holographic_noise_prediction, holometer_null_result],
     hogan_exclusion_exceeds_3sigma,
     hogan_holographic_noise_model_excluded,
-    hogan_prediction_not_consistent_with_null_band,
+    hogan_noise_level_falsified,
     holometer_consistency⟩
 
 noncomputable def digital_s987_planckTimeSqSI : ℝ :=

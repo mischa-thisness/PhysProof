@@ -16,7 +16,7 @@ def josephson_cgpm_1988 : Measurement where
   value := 4835979 / 10
   uncertainty := 2 / 10
   uncertainty_nonneg := by norm_num
-  dimension := Dimension.dimensionless
+  dimension := ⟨-2, -1, 2, 1, 0, 0, 0⟩
 
 def josephson_si_2019 : Measurement where
   experimentName := "Josephson constant K_J (SI 2019 exact)"
@@ -26,7 +26,7 @@ def josephson_si_2019 : Measurement where
   value := 483597848 / 1000
   uncertainty := 1 / 1000
   uncertainty_nonneg := by norm_num
-  dimension := Dimension.dimensionless
+  dimension := ⟨-2, -1, 2, 1, 0, 0, 0⟩
 
 def flux_quantum_deaver_fairbank : Measurement where
   experimentName := "Flux quantum Phi_0 (Deaver-Fairbank 1961)"
@@ -36,7 +36,7 @@ def flux_quantum_deaver_fairbank : Measurement where
   value := 207 / 100
   uncertainty := 3 / 100
   uncertainty_nonneg := by norm_num
-  dimension := Dimension.dimensionless
+  dimension := ⟨2, 1, -2, -1, 0, 0, 0⟩
 
 def shapiro_step_10ghz : Measurement where
   experimentName := "Shapiro step voltage at idealized 10 GHz drive"
@@ -46,7 +46,7 @@ def shapiro_step_10ghz : Measurement where
   value := 207 / 10
   uncertainty := 5 / 10
   uncertainty_nonneg := by norm_num
-  dimension := Dimension.dimensionless
+  dimension := ⟨2, 1, -3, -1, 0, 0, 0⟩
 
 theorem josephson_cgpm_consistent_with_exact :
     josephson_cgpm_1988.consistentWith (Set.Icc (4835977 / 10 : ℝ) (4835981 / 10)) := by

@@ -35,7 +35,7 @@ def nb_critical_temp : Measurement where
   value := 925 / 100
   uncertainty := 2 / 100
   uncertainty_nonneg := by norm_num
-  dimension := Dimension.dimensionless
+  dimension := Dimension.temperature_
 
 def ybco_critical_temp : Measurement where
   experimentName := "YBCO critical temperature T_c"
@@ -45,7 +45,7 @@ def ybco_critical_temp : Measurement where
   value := 92
   uncertainty := 1
   uncertainty_nonneg := by norm_num
-  dimension := Dimension.dimensionless
+  dimension := Dimension.temperature_
 
 theorem bcs_gap_ratio_consistent :
     bcs_gap_ratio.interval ⊆ Set.Icc (350/100 : ℝ) (356/100) := by

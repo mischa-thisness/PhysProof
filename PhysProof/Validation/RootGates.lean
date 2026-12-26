@@ -585,9 +585,15 @@ private def evalPriorRegimeAuditExpr (e : Expr) : MetaM (Option Name) := do
       return none
   | _ => return none
 
-private def validationUnauditedPriorCeiling : Nat := 158
+private def validationUnauditedPriorCeiling : Nat := 137
 
-private def bandUnauditedPriorCeiling : Nat := 39
+private def bandUnauditedPriorCeiling : Nat := 37
+
+private def madeUpMeasurements : List Name :=
+  [ ``PhysProof.holevo_superluminal_claim, ``PhysProof.sub_landauer_mutant,
+    ``PhysProof.z_mass_mutant, ``PhysProof.alpha_inverse_mutant,
+    ``PhysProof.proton_mass_gev_mutant, ``PhysProof.electron_mass_negative,
+    ``PhysProof.alpha_s_5sigma_high ]
 
 private partial def collectValidatedPredictionEntries (env : Environment) (e : Expr)
     (visited : Std.HashSet Name) (acc : Array (Expr × Expr × Expr)) :
@@ -816,13 +822,17 @@ private def checkValidationPriorRegimesClean : MetaM Unit := do
                     instReg == ``PhysProof.PriorRegime.ConditionalBranch then
               errors := errors.push s!"bandRegistry entry `{datumName}` declares `DirectPriorFree` but transitively uses `ConditionalBranch` target `{c}` (`{instName}`)"
           | none => pure ()
-        if datumName == ``PhysProof.alpha_inverse_mutant ||
-           datumName == ``PhysProof.alpha_s_5sigma_high then
+        if madeUpMeasurements.contains datumName then
           errors := errors.push s!"bandRegistry entry `{datumName}` is a value made up for a mutation test, not a measurement"
     | _ =>
       errors := errors.push s!"bandRegistry entry has non-constant datum `{datumCanon}`"
   if bandUnauditedCount > bandUnauditedPriorCeiling then
     errors := errors.push s!"bandRegistry unaudited legacy priorRegime count ({bandUnauditedCount}) exceeds downward-ratcheted ceiling ({bandUnauditedPriorCeiling})"
+  let some (.defnInfo refInfo) := env.find? ``PhysProof.refutationRegistry
+    | throwError "assert_validation_prior_regimes_clean failed: `PhysProof.refutationRegistry` not found"
+  for c in refInfo.value.getUsedConstants do
+    if madeUpMeasurements.contains c then
+      errors := errors.push s!"refutationRegistry uses `{c}`, a value made up for a mutation test, not a measurement"
   unless errors.isEmpty do
     let sorted := errors.qsort (· < ·)
     throwError "assert_validation_prior_regimes_clean failed ({sorted.size} error(s)):\n  \

@@ -42,7 +42,7 @@ theorem szilard_ceiling_in_kt_ln2_units :
   simp only [szilard_theoretical_ceiling]; norm_num
 
 theorem triangle_sides_dimensional_types :
-    canonicalTriangle.landauer_side.dimension = Dimension.energy ∧
+    canonicalTriangle.landauer_side.dimension = Dimension.dimensionless ∧
     canonicalTriangle.szilard_side.dimension = Dimension.dimensionless ∧
     canonicalTriangle.speed_limit_side.dimension = Dimension.dimensionless := by
   refine ⟨?_, ?_, ?_⟩

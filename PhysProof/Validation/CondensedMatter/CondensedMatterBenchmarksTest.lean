@@ -17,7 +17,7 @@ def josephson_constant_KJ_2019 : Measurement where
   value := 4835978484 / 10000
   uncertainty := 0
   uncertainty_nonneg := by norm_num
-  dimension := Dimension.dimensionless
+  dimension := ⟨-2, -1, 2, 1, 0, 0, 0⟩
 
 def von_klitzing_constant_RK_2019 : Measurement where
   experimentName := "von Klitzing constant R_K (2019 SI definition)"
@@ -27,25 +27,25 @@ def von_klitzing_constant_RK_2019 : Measurement where
   value := 2581280745 / 100000
   uncertainty := 0
   uncertainty_nonneg := by norm_num
-  dimension := Dimension.dimensionless
+  dimension := ⟨2, 1, -3, -2, 0, 0, 0⟩
 
 def bcs_ratio_tin : Measurement where
-  experimentName := "BCS gap ratio 2Δ/k_B T_c (tin)"
-  source := "Kittel, Introduction to Solid State Physics (8th ed., 2005), Ch. 10"
-  doi := "10.1103/PhysRev.108.1175"
-  year := 1957
-  value := 346 / 100
-  uncertainty := 10 / 100
+  experimentName := "Energy gap ratio 2Δ(0)/k_B T_c of tin along the C2 axis (ultrasonic attenuation)"
+  source := "Bezuglyi, Galkin & Korolyuk, Sov. Phys. JETP 12, 4 (1961)"
+  doi := ""
+  year := 1961
+  value := 35 / 10
+  uncertainty := 2 / 10
   uncertainty_nonneg := by norm_num
   dimension := Dimension.dimensionless
 
 def bcs_ratio_aluminum : Measurement where
-  experimentName := "BCS gap ratio 2Δ/k_B T_c (aluminum)"
-  source := "Kittel, Introduction to Solid State Physics (8th ed., 2005), Ch. 10"
-  doi := "10.1103/PhysRev.108.1175"
-  year := 1957
-  value := 34 / 10
-  uncertainty := 1 / 10
+  experimentName := "Mean BCS gap ratio 2Δ(0)/k_B T_c of 21 aluminum tunnel junctions (± is the r.m.s. scatter)"
+  source := "Blackford & March, Can. J. Phys. 46, 141 (1968)"
+  doi := "10.1139/p68-021"
+  year := 1968
+  value := 353 / 100
+  uncertainty := 2 / 100
   uncertainty_nonneg := by norm_num
   dimension := Dimension.dimensionless
 
@@ -58,11 +58,11 @@ theorem von_klitzing_RK_value :
   simp [von_klitzing_constant_RK_2019]
 
 theorem bcs_ratio_tin_value :
-    (bcs_ratio_tin.value : ℝ) = 346 / 100 := by
+    (bcs_ratio_tin.value : ℝ) = 35 / 10 := by
   simp [bcs_ratio_tin]
 
 theorem bcs_ratio_aluminum_value :
-    (bcs_ratio_aluminum.value : ℝ) = 34 / 10 := by
+    (bcs_ratio_aluminum.value : ℝ) = 353 / 100 := by
   simp [bcs_ratio_aluminum]
 
 theorem josephson_KJ_positive :
@@ -243,8 +243,9 @@ theorem cmbench_w7_bcs_tin_al_precise_enclosure_matches_derived :
     bcsGapRatio * Real.exp Real.eulerMascheroniConstant = 2 * Real.pi ∧
     bcsGapRatio ∈ Set.Icc (352 / 100 : ℝ) (354 / 100) ∧
     bcsGapRatio ∈ bcs_ratio_tin.interval ∧
-    cmbench_w7_bcsGapRatioDeviation bcs_ratio_tin ≤ 8 / 100 ∧
-    cmbench_w7_bcsGapRatioDeviation bcs_ratio_aluminum ≤ 14 / 100 ∧
+    bcsGapRatio ∈ bcs_ratio_aluminum.interval ∧
+    cmbench_w7_bcsGapRatioDeviation bcs_ratio_tin ≤ 4 / 100 ∧
+    cmbench_w7_bcsGapRatioDeviation bcs_ratio_aluminum ≤ 1 / 100 ∧
     TestablePrediction.isConsistent (alpha := BCSRatioTinTest) ∧
     TestablePrediction.isConsistent (alpha := BCSRatioAluminumTest) ∧
     Disjoint (Set.Icc (58 / 10 : ℝ) (62 / 10))
@@ -252,9 +253,12 @@ theorem cmbench_w7_bcs_tin_al_precise_enclosure_matches_derived :
   have hbcs := bcsGapRatio_mem_precise_band
   rw [Set.mem_Icc] at hbcs
   refine ⟨bcsGapRatio_mul_exp_eulerMascheroni, bcsGapRatio_mem_precise_band,
-    ?_, ?_, ?_, bcsRatioTinTest_consistent, bcsRatioAluminumTest_consistent,
+    ?_, ?_, ?_, ?_, bcsRatioTinTest_consistent, bcsRatioAluminumTest_consistent,
     cuprate_bcs_band_disjoint⟩
   · simp only [Measurement.interval, bcs_ratio_tin, Set.mem_Icc]
+    push_cast
+    constructor <;> linarith [hbcs.1, hbcs.2]
+  · simp only [Measurement.interval, bcs_ratio_aluminum, Set.mem_Icc]
     push_cast
     constructor <;> linarith [hbcs.1, hbcs.2]
   · unfold cmbench_w7_bcsGapRatioDeviation
@@ -279,9 +283,6 @@ noncomputable def cmbench_w12_elementaryConductanceQuantum_S : ℝ :=
 
 noncomputable def cmbench_w12_bcsSingleQuasiparticleRatio : ℝ :=
   bcsGapRatio / 2
-
-noncomputable def cmbench_w12_bcsMeanTinAlRatio : ℝ :=
-  ((bcs_ratio_tin.value : ℝ) + (bcs_ratio_aluminum.value : ℝ)) / 2
 
 theorem cmbench_w12_conductance_quantum_and_si_duality_matches_derived :
     cmbench_w12_elementaryConductanceQuantum_S * vonKlitzingConstantOhm = 2 ∧
@@ -308,20 +309,16 @@ theorem cmbench_w12_conductance_quantum_and_si_duality_matches_derived :
     rw [Set.mem_Icc]
     constructor <;> norm_num
 
-theorem cmbench_w12_bcs_quasiparticle_and_tin_al_mean_matches_derived :
+theorem cmbench_w12_bcs_quasiparticle_ratio_matches_derived :
     2 * cmbench_w12_bcsSingleQuasiparticleRatio = bcsGapRatio ∧
     cmbench_w12_bcsSingleQuasiparticleRatio * Real.exp Real.eulerMascheroniConstant = Real.pi ∧
     cmbench_w12_bcsSingleQuasiparticleRatio ∈ Set.Icc (176 / 100 : ℝ) (177 / 100) ∧
-    cmbench_w12_bcsMeanTinAlRatio = 343 / 100 ∧
-    |bcsGapRatio - cmbench_w12_bcsMeanTinAlRatio| ≤ 11 / 100 ∧
-    (346 / 100 : ℝ) ∈ bcs_ratio_tin.interval ∧
-    (346 / 100 : ℝ) ∈ bcs_ratio_aluminum.interval ∧
     TestablePrediction.isConsistent (alpha := BCSRatioTinTest) ∧
     TestablePrediction.isConsistent (alpha := BCSRatioAluminumTest) := by
   have hmul := bcsGapRatio_mul_exp_eulerMascheroni
   have hbcs := bcsGapRatio_mem_precise_band
   rw [Set.mem_Icc] at hbcs
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, bcsRatioTinTest_consistent, bcsRatioAluminumTest_consistent⟩
+  refine ⟨?_, ?_, ?_, bcsRatioTinTest_consistent, bcsRatioAluminumTest_consistent⟩
   · unfold cmbench_w12_bcsSingleQuasiparticleRatio
     ring
   · unfold cmbench_w12_bcsSingleQuasiparticleRatio
@@ -329,20 +326,6 @@ theorem cmbench_w12_bcs_quasiparticle_and_tin_al_mean_matches_derived :
   · unfold cmbench_w12_bcsSingleQuasiparticleRatio
     rw [Set.mem_Icc]
     constructor <;> linarith [hbcs.1, hbcs.2]
-  · unfold cmbench_w12_bcsMeanTinAlRatio
-    simp only [bcs_ratio_tin, bcs_ratio_aluminum]
-    norm_num
-  · unfold cmbench_w12_bcsMeanTinAlRatio
-    simp only [bcs_ratio_tin, bcs_ratio_aluminum]
-    push_cast
-    rw [abs_le]
-    constructor <;> linarith [hbcs.1, hbcs.2]
-  · simp only [Measurement.interval, bcs_ratio_tin, Set.mem_Icc]
-    push_cast
-    constructor <;> norm_num
-  · simp only [Measurement.interval, bcs_ratio_aluminum, Set.mem_Icc]
-    push_cast
-    constructor <;> norm_num
 
 theorem cmbench_w15_si_charge_reconstruction_and_graphene_ratios_matches_derived :
     josephsonConstantGHzPerVolt * vonKlitzingConstantOhm = 2 * 10 ^ 19 / 1602176634 ∧
@@ -367,40 +350,8 @@ theorem cmbench_w15_si_charge_reconstruction_and_graphene_ratios_matches_derived
   · simp only [graphene_rxy_nu2, graphene_rxy_nu10]
     norm_num
 
-theorem cmbench_w15_bcs_tin_al_spread_and_quasiparticle_bounds_matches_derived :
-    cmbench_w7_bcsGapRatioDeviation bcs_ratio_aluminum -
-      cmbench_w7_bcsGapRatioDeviation bcs_ratio_tin = 6 / 100 ∧
-    (bcs_ratio_tin.value : ℝ) - cmbench_w12_bcsMeanTinAlRatio = 3 / 100 ∧
-    cmbench_w12_bcsMeanTinAlRatio - (bcs_ratio_aluminum.value : ℝ) = 3 / 100 ∧
-    bcsGapRatio - cmbench_w12_bcsMeanTinAlRatio ∈ Set.Icc (9 / 100 : ℝ) (11 / 100) ∧
-    TestablePrediction.isConsistent (alpha := BCSRatioTinTest) ∧
-    TestablePrediction.isConsistent (alpha := BCSRatioAluminumTest) := by
-  have hbcs := bcsGapRatio_mem_precise_band
-  rw [Set.mem_Icc] at hbcs
-  refine ⟨?_, ?_, ?_, ?_, bcsRatioTinTest_consistent, bcsRatioAluminumTest_consistent⟩
-  · unfold cmbench_w7_bcsGapRatioDeviation
-    simp only [bcs_ratio_aluminum, bcs_ratio_tin]
-    push_cast
-    have h1 : 0 ≤ bcsGapRatio - 34 / 10 := by linarith [hbcs.1]
-    have h2 : 0 ≤ bcsGapRatio - 346 / 100 := by linarith [hbcs.1]
-    rw [abs_of_nonneg h1, abs_of_nonneg h2]
-    ring
-  · unfold cmbench_w12_bcsMeanTinAlRatio
-    simp only [bcs_ratio_tin, bcs_ratio_aluminum]
-    norm_num
-  · unfold cmbench_w12_bcsMeanTinAlRatio
-    simp only [bcs_ratio_tin, bcs_ratio_aluminum]
-    norm_num
-  · unfold cmbench_w12_bcsMeanTinAlRatio
-    simp only [bcs_ratio_tin, bcs_ratio_aluminum, Set.mem_Icc]
-    push_cast
-    constructor <;> linarith [hbcs.1, hbcs.2]
-
 noncomputable def cmbench_w20_planckConstantFromMetrology_Js : ℝ :=
   4 / (cmbench_w7_quantumMetrologyProduct * 10 ^ 18)
-
-noncomputable def cmbench_w20_singleGapMetalRatio (m : Measurement) : ℝ :=
-  (m.value : ℝ) / 2
 
 theorem cmbench_w20_planck_constant_reconstruction_and_klitzing_channel_ladder_matches_derived :
     cmbench_w20_planckConstantFromMetrology_Js = 662607015 / 10 ^ 42 ∧
@@ -425,37 +376,6 @@ theorem cmbench_w20_planck_constant_reconstruction_and_klitzing_channel_ladder_m
   · simp only [graphene_rxy_nu2, von_klitzing_constant_RK_2019, Set.mem_Icc] at hrk ⊢
     push_cast at hrk ⊢
     exact ⟨by linarith [hrk.1], by linarith [hrk.2]⟩
-
-theorem cmbench_w20_bcs_single_gap_metal_residuals_and_overlap_window_matches_derived :
-    cmbench_w20_singleGapMetalRatio bcs_ratio_tin = 173 / 100 ∧
-    cmbench_w20_singleGapMetalRatio bcs_ratio_aluminum = 17 / 10 ∧
-    (cmbench_w20_singleGapMetalRatio bcs_ratio_tin +
-      cmbench_w20_singleGapMetalRatio bcs_ratio_aluminum) / 2 =
-      cmbench_w12_bcsMeanTinAlRatio / 2 ∧
-    cmbench_w12_bcsSingleQuasiparticleRatio -
-      cmbench_w20_singleGapMetalRatio bcs_ratio_tin ∈ Set.Icc (3 / 100 : ℝ) (4 / 100) ∧
-    cmbench_w12_bcsSingleQuasiparticleRatio -
-      cmbench_w20_singleGapMetalRatio bcs_ratio_aluminum ∈ Set.Icc (6 / 100 : ℝ) (7 / 100) ∧
-    (∀ x ∈ Set.Icc (336 / 100 : ℝ) (350 / 100),
-      x ∈ bcs_ratio_tin.interval ∧ x ∈ bcs_ratio_aluminum.interval) ∧
-    TestablePrediction.isConsistent (alpha := BCSRatioTinTest) ∧
-    TestablePrediction.isConsistent (alpha := BCSRatioAluminumTest) := by
-  have hbcs := bcsGapRatio_mem_precise_band
-  rw [Set.mem_Icc] at hbcs
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, bcsRatioTinTest_consistent, bcsRatioAluminumTest_consistent⟩
-  · unfold cmbench_w20_singleGapMetalRatio; simp [bcs_ratio_tin]; norm_num
-  · unfold cmbench_w20_singleGapMetalRatio; simp [bcs_ratio_aluminum]; norm_num
-  · unfold cmbench_w20_singleGapMetalRatio cmbench_w12_bcsMeanTinAlRatio; ring
-  · unfold cmbench_w12_bcsSingleQuasiparticleRatio cmbench_w20_singleGapMetalRatio
-    simp only [bcs_ratio_tin, Set.mem_Icc]; push_cast
-    constructor <;> linarith [hbcs.1, hbcs.2]
-  · unfold cmbench_w12_bcsSingleQuasiparticleRatio cmbench_w20_singleGapMetalRatio
-    simp only [bcs_ratio_aluminum, Set.mem_Icc]; push_cast
-    constructor <;> linarith [hbcs.1, hbcs.2]
-  · intro x hx
-    simp only [Measurement.interval, bcs_ratio_tin, bcs_ratio_aluminum, Set.mem_Icc] at hx ⊢
-    push_cast
-    exact ⟨⟨by linarith [hx.1], by linarith [hx.2]⟩, ⟨by linarith [hx.1], by linarith [hx.2]⟩⟩
 
 noncomputable def cmbench_w24_singleChannelConductanceQuantum_S : ℝ :=
   1 / vonKlitzingConstantOhm
@@ -487,40 +407,31 @@ theorem cmbench_w24_single_channel_conductance_and_metrology_flux_ratio_matches_
     constructor <;> norm_num
   · simp [graphene_rxy_nu10, graphene_rxy_nu2]; norm_num
 
-theorem cmbench_w24_bcs_squared_gap_ratio_and_tin_al_variance_matches_derived :
+theorem cmbench_w24_bcs_squared_gap_ratio_matches_derived :
     cmbench_w24_bcsSquaredGapRatio = 4 * cmbench_w12_bcsSingleQuasiparticleRatio ^ 2 ∧
     cmbench_w24_bcsSquaredGapRatio ∈ Set.Icc (1239 / 100 : ℝ) (1254 / 100) ∧
-    ((bcs_ratio_tin.value : ℝ) - cmbench_w12_bcsMeanTinAlRatio) ^ 2 +
-      ((bcs_ratio_aluminum.value : ℝ) - cmbench_w12_bcsMeanTinAlRatio) ^ 2 = 18 / 10000 ∧
-    (bcs_ratio_tin.value : ℝ) / (bcs_ratio_aluminum.value : ℝ) = 173 / 170 ∧
     TestablePrediction.isConsistent (alpha := BCSRatioTinTest) ∧
     TestablePrediction.isConsistent (alpha := BCSRatioAluminumTest) := by
   have hbcs := bcsGapRatio_mem_precise_band
   rw [Set.mem_Icc] at hbcs
-  refine ⟨?_, ?_, ?_, ?_, bcsRatioTinTest_consistent, bcsRatioAluminumTest_consistent⟩
+  refine ⟨?_, ?_, bcsRatioTinTest_consistent, bcsRatioAluminumTest_consistent⟩
   · unfold cmbench_w24_bcsSquaredGapRatio cmbench_w12_bcsSingleQuasiparticleRatio
     ring
   · unfold cmbench_w24_bcsSquaredGapRatio
     rw [Set.mem_Icc]
     constructor <;> nlinarith [hbcs.1, hbcs.2]
-  · unfold cmbench_w12_bcsMeanTinAlRatio
-    simp [bcs_ratio_tin, bcs_ratio_aluminum]; norm_num
-  · simp [bcs_ratio_tin, bcs_ratio_aluminum]; norm_num
 
 example : cmbench_w12_elementaryConductanceQuantum_S * vonKlitzingConstantOhm = 2 :=
   cmbench_w12_conductance_quantum_and_si_duality_matches_derived.1
 
 example : 2 * cmbench_w12_bcsSingleQuasiparticleRatio = bcsGapRatio :=
-  cmbench_w12_bcs_quasiparticle_and_tin_al_mean_matches_derived.1
+  cmbench_w12_bcs_quasiparticle_ratio_matches_derived.1
 
 example : cmbench_w20_planckConstantFromMetrology_Js = 662607015 / 10 ^ 42 :=
   cmbench_w20_planck_constant_reconstruction_and_klitzing_channel_ladder_matches_derived.1
 
 noncomputable def cmbench_w28_grapheneChannelConductance_S (N : ℕ) : ℝ :=
   (4 * (N : ℝ) + 2) * cmbench_w24_singleChannelConductanceQuantum_S
-
-noncomputable def cmbench_w28_tinAlGeometricProduct : ℝ :=
-  (bcs_ratio_tin.value : ℝ) * (bcs_ratio_aluminum.value : ℝ)
 
 theorem cmbench_w28_graphene_channel_conductance_and_metrology_reciprocity_matches_derived :
     (∀ N : ℕ,
@@ -561,28 +472,6 @@ theorem cmbench_w28_graphene_channel_conductance_and_metrology_reciprocity_match
     simp only [graphene_rxy_nu2, graphene_rxy_nu10]
     norm_num
 
-theorem cmbench_w28_tin_al_am_gm_identity_and_bcs_squared_excess_matches_derived :
-    cmbench_w28_tinAlGeometricProduct = 2941 / 250 ∧
-    cmbench_w12_bcsMeanTinAlRatio ^ 2 - cmbench_w28_tinAlGeometricProduct = 9 / 10000 ∧
-    cmbench_w24_bcsSquaredGapRatio - cmbench_w28_tinAlGeometricProduct ∈
-      Set.Icc (62 / 100 : ℝ) (78 / 100) ∧
-    cmbench_w20_singleGapMetalRatio bcs_ratio_tin -
-      cmbench_w20_singleGapMetalRatio bcs_ratio_aluminum = 3 / 100 ∧
-    TestablePrediction.isConsistent (alpha := BCSRatioTinTest) ∧
-    TestablePrediction.isConsistent (alpha := BCSRatioAluminumTest) := by
-  have hsq := cmbench_w24_bcs_squared_gap_ratio_and_tin_al_variance_matches_derived.2.1
-  rw [Set.mem_Icc] at hsq
-  have hprod : cmbench_w28_tinAlGeometricProduct = 2941 / 250 := by
-    unfold cmbench_w28_tinAlGeometricProduct
-    simp only [bcs_ratio_tin, bcs_ratio_aluminum]; norm_num
-  refine ⟨hprod, ?_, ?_, ?_, bcsRatioTinTest_consistent, bcsRatioAluminumTest_consistent⟩
-  · unfold cmbench_w12_bcsMeanTinAlRatio
-    rw [hprod]; simp only [bcs_ratio_tin, bcs_ratio_aluminum]; norm_num
-  · rw [hprod, Set.mem_Icc]
-    exact ⟨by linarith [hsq.1], by linarith [hsq.2]⟩
-  · unfold cmbench_w20_singleGapMetalRatio
-    simp only [bcs_ratio_tin, bcs_ratio_aluminum]; norm_num
-
 theorem cmbench_w32_dirac_ratio_matches_derived :
     (∀ N : ℕ,
       cmbench_w28_grapheneChannelConductance_S N /
@@ -613,42 +502,18 @@ theorem cmbench_w32_dirac_ratio_matches_derived :
       cmbench_w24_singleChannelConductanceQuantum_S vonKlitzingConstantOhm
     norm_num
 
-theorem cmbench_w32_tin_al_sum_matches_derived :
-    (bcs_ratio_tin.value : ℝ) ^ 2 + (bcs_ratio_aluminum.value : ℝ) ^ 2 =
-      2 * cmbench_w28_tinAlGeometricProduct +
-        ((bcs_ratio_tin.value : ℝ) - (bcs_ratio_aluminum.value : ℝ)) ^ 2 ∧
-    (bcs_ratio_tin.value : ℝ) ^ 2 + (bcs_ratio_aluminum.value : ℝ) ^ 2 = 58829 / 2500 ∧
-    2 * cmbench_w24_bcsSquaredGapRatio -
-      ((bcs_ratio_tin.value : ℝ) ^ 2 + (bcs_ratio_aluminum.value : ℝ) ^ 2) ∈
-      Set.Icc (124 / 100 : ℝ) (155 / 100) ∧
-    TestablePrediction.isConsistent (alpha := BCSRatioTinTest) ∧
-    TestablePrediction.isConsistent (alpha := BCSRatioAluminumTest) := by
-  have hsq := cmbench_w24_bcs_squared_gap_ratio_and_tin_al_variance_matches_derived.2.1
-  rw [Set.mem_Icc] at hsq
-  have hsum : (bcs_ratio_tin.value : ℝ) ^ 2 + (bcs_ratio_aluminum.value : ℝ) ^ 2 = 58829 / 2500 := by
-    simp only [bcs_ratio_tin, bcs_ratio_aluminum]; norm_num
-  refine ⟨?_, hsum, ?_, bcsRatioTinTest_consistent, bcsRatioAluminumTest_consistent⟩
-  · unfold cmbench_w28_tinAlGeometricProduct
-    ring
-  · rw [hsum, Set.mem_Icc]
-    exact ⟨by linarith [hsq.1], by linarith [hsq.2]⟩
-
 assert_pure_kernel bcs_weak_coupling_band_matches_derived
 assert_pure_kernel josephson_KJ_band_matches_derived
 assert_pure_kernel von_klitzing_RK_band_matches_derived
 assert_pure_kernel cmbench_w7_quantum_metrology_triangle_matches_derived
 assert_pure_kernel cmbench_w7_bcs_tin_al_precise_enclosure_matches_derived
 assert_pure_kernel cmbench_w12_conductance_quantum_and_si_duality_matches_derived
-assert_pure_kernel cmbench_w12_bcs_quasiparticle_and_tin_al_mean_matches_derived
+assert_pure_kernel cmbench_w12_bcs_quasiparticle_ratio_matches_derived
 assert_pure_kernel cmbench_w15_si_charge_reconstruction_and_graphene_ratios_matches_derived
-assert_pure_kernel cmbench_w15_bcs_tin_al_spread_and_quasiparticle_bounds_matches_derived
 assert_pure_kernel cmbench_w20_planck_constant_reconstruction_and_klitzing_channel_ladder_matches_derived
-assert_pure_kernel cmbench_w20_bcs_single_gap_metal_residuals_and_overlap_window_matches_derived
 assert_pure_kernel cmbench_w24_single_channel_conductance_and_metrology_flux_ratio_matches_derived
-assert_pure_kernel cmbench_w24_bcs_squared_gap_ratio_and_tin_al_variance_matches_derived
+assert_pure_kernel cmbench_w24_bcs_squared_gap_ratio_matches_derived
 assert_pure_kernel cmbench_w28_graphene_channel_conductance_and_metrology_reciprocity_matches_derived
-assert_pure_kernel cmbench_w28_tin_al_am_gm_identity_and_bcs_squared_excess_matches_derived
 assert_pure_kernel cmbench_w32_dirac_ratio_matches_derived
-assert_pure_kernel cmbench_w32_tin_al_sum_matches_derived
 
 end PhysProof

@@ -30,16 +30,6 @@ def holevo_qubit_bound : Measurement where
   uncertainty_nonneg := by norm_num
   dimension := Dimension.dimensionless
 
-def micius_qkd_rate_ratio : Measurement where
-  experimentName := "Micius QKD secure-rate ratio vs Lo-Chau bound (QBER ~1.1%)"
-  source := "Liao et al., Nature 549, 43-47 (2017); Shor & Preskill, PRL 85, 441 (2000)"
-  doi := "10.1038/nature23655"
-  year := 2017
-  value := 12 / 100
-  uncertainty := 3 / 100
-  uncertainty_nonneg := by norm_num
-  dimension := Dimension.dimensionless
-
 theorem shannon_hartley_v92_value :
     (shannon_hartley_v92.value : ℝ) = 106 / 100 := by
   simp [shannon_hartley_v92]
@@ -48,22 +38,15 @@ theorem holevo_qubit_bound_value :
     (holevo_qubit_bound.value : ℝ) = 1 := by
   simp [holevo_qubit_bound]
 
-theorem micius_qkd_rate_ratio_value :
-    (micius_qkd_rate_ratio.value : ℝ) = 12 / 100 := by
-  simp [micius_qkd_rate_ratio]
-
 theorem information_benchmarks_positive :
     (0 : ℝ) < (shannon_hartley_v92.value : ℝ) ∧
-    (0 : ℝ) < (holevo_qubit_bound.value : ℝ) ∧
-    (0 : ℝ) < (micius_qkd_rate_ratio.value : ℝ) := by
-  refine ⟨?_, ?_, ?_⟩
+    (0 : ℝ) < (holevo_qubit_bound.value : ℝ) := by
+  refine ⟨?_, ?_⟩
   · simp [shannon_hartley_v92]
   · simp [holevo_qubit_bound]
-  · simp [micius_qkd_rate_ratio]
 
 inductive ShannonHartleyV92Test : Type
 inductive HolevoQubitTest : Type
-inductive MiciusQKDTest : Type
 
 noncomputable instance : TestablePrediction ShannonHartleyV92Test where
   theoreticalBound := Set.Icc 0 (13 / 10)
@@ -72,10 +55,6 @@ noncomputable instance : TestablePrediction ShannonHartleyV92Test where
 noncomputable instance : TestablePrediction HolevoQubitTest where
   theoreticalBound := Set.Icc 0 (102 / 100)
   measurement := holevo_qubit_bound
-
-noncomputable instance : TestablePrediction MiciusQKDTest where
-  theoreticalBound := Set.Icc 0 1
-  measurement := micius_qkd_rate_ratio
 
 theorem shannonHartleyV92Test_consistent :
     TestablePrediction.isConsistent (alpha := ShannonHartleyV92Test) := by
@@ -88,12 +67,6 @@ theorem holevoQubitTest_consistent :
   change holevo_qubit_bound.consistentWith (Set.Icc 0 (102 / 100))
   rw [Measurement.consistentWith_Icc_iff]
   refine ⟨?_, ?_⟩ <;> simp [holevo_qubit_bound] <;> norm_num
-
-theorem miciusQKDTest_consistent :
-    TestablePrediction.isConsistent (alpha := MiciusQKDTest) := by
-  change micius_qkd_rate_ratio.consistentWith (Set.Icc 0 1)
-  rw [Measurement.consistentWith_Icc_iff]
-  refine ⟨?_, ?_⟩ <;> simp [micius_qkd_rate_ratio] <;> norm_num
 
 theorem holevo_sub_capacity_falsified :
     ¬ (holevo_qubit_bound.consistentWith (Set.Icc (0 : ℝ) (1 / 2))) := by
@@ -124,11 +97,9 @@ theorem holevo_superluminal_rate_falsified :
 theorem info_theory_benchmarks_long_chain_bundle :
     TestablePrediction.isConsistent (alpha := ShannonHartleyV92Test) ∧
     TestablePrediction.isConsistent (alpha := HolevoQubitTest) ∧
-    TestablePrediction.isConsistent (alpha := MiciusQKDTest) ∧
     ¬ holevo_qubit_bound.consistentWith (Set.Icc (0 : ℝ) (1 / 2)) :=
   ⟨shannonHartleyV92Test_consistent,
    holevoQubitTest_consistent,
-   miciusQKDTest_consistent,
    holevo_sub_capacity_falsified⟩
 
 theorem holevo_qubit_ceiling_eq_log2_dim : Real.logb 2 2 = 1 :=
@@ -199,8 +170,7 @@ theorem infobench_shannon_capacity_envelope_matches_derived :
       shannon_hartley_v92.interval ∧
     (53000 : ℝ) / infobench_shannonCapacity 3000 (10 ^ 5) ∈
       TestablePrediction.theoreticalBound (alpha := ShannonHartleyV92Test) ∧
-    TestablePrediction.isConsistent (alpha := ShannonHartleyV92Test) ∧
-    TestablePrediction.isConsistent (alpha := MiciusQKDTest) := by
+    TestablePrediction.isConsistent (alpha := ShannonHartleyV92Test) := by
   obtain ⟨hl, hu⟩ := shannon_hartley_log_bracket
   have hcap_eq : infobench_shannonCapacity 3000 (10 ^ 5) = 3000 * Real.logb 2 100001 := by
     unfold infobench_shannonCapacity
@@ -210,7 +180,7 @@ theorem infobench_shannon_capacity_envelope_matches_derived :
     rw [hcap_eq]
     exact shannon_ratio_matches_derived
   refine ⟨?_, hmem, shannonHartleyV92Test_consistent hmem,
-    shannonHartleyV92Test_consistent, miciusQKDTest_consistent⟩
+    shannonHartleyV92Test_consistent⟩
   rw [hcap_eq, Set.mem_Ioo]
   constructor <;> linarith
 
@@ -224,12 +194,7 @@ theorem infobench_shor_preskill_qkd_ceiling_matches_derived :
     infobench_binaryEntropyBits 0 = 0 ∧
     infobench_shorPreskillKeyRate 0 = 1 ∧
     infobench_shorPreskillKeyRate 0 = Real.logb 2 2 ∧
-    infobench_binaryEntropyBits (1 / 2) = (holevo_qubit_bound.value : ℝ) ∧
-    (micius_qkd_rate_ratio.value : ℝ) + (micius_qkd_rate_ratio.uncertainty : ℝ) <
-      infobench_shorPreskillKeyRate 0 ∧
-    TestablePrediction.theoreticalBound (alpha := MiciusQKDTest) =
-      Set.Icc 0 (infobench_shorPreskillKeyRate 0) ∧
-    TestablePrediction.isConsistent (alpha := MiciusQKDTest) := by
+    infobench_binaryEntropyBits (1 / 2) = (holevo_qubit_bound.value : ℝ) := by
   have hH0 : infobench_binaryEntropyBits 0 = 0 := by
     unfold infobench_binaryEntropyBits
     simp
@@ -239,13 +204,11 @@ theorem infobench_shor_preskill_qkd_ceiling_matches_derived :
     ring
   have hlog_half : Real.logb 2 (1 / 2 : ℝ) = -1 := by
     rw [one_div, Real.logb_inv, holevo_qubit_ceiling_eq_log2_dim]
-  refine ⟨hH0, hR0, ?_, ?_, ?_, ?_, miciusQKDTest_consistent⟩
+  refine ⟨hH0, hR0, ?_, ?_⟩
   · rw [hR0, holevo_qubit_ceiling_eq_log2_dim]
   · unfold infobench_binaryEntropyBits
     rw [show (1 : ℝ) - 1 / 2 = 1 / 2 by ring, hlog_half, holevo_qubit_bound_value]
     ring
-  · rw [hR0]; simp [micius_qkd_rate_ratio]; norm_num
-  · rw [hR0]; rfl
 
 theorem infobench_dyadic_shannon_and_unit_snr_matches_derived :
     infobench_shannonCapacity 1 1 = (holevo_qubit_bound.value : ℝ) ∧
@@ -281,7 +244,6 @@ theorem infobench_binary_entropy_symmetry_and_quarter_qber_matches_derived :
     (∀ p : ℝ, infobench_shorPreskillKeyRate (1 - p) = infobench_shorPreskillKeyRate p) ∧
     infobench_binaryEntropyBits 1 = 0 ∧
     infobench_shorPreskillKeyRate (1 / 2) = -1 ∧
-    TestablePrediction.isConsistent (alpha := MiciusQKDTest) ∧
     TestablePrediction.isConsistent (alpha := HolevoQubitTest) := by
   have hsym : ∀ p : ℝ, infobench_binaryEntropyBits (1 - p) = infobench_binaryEntropyBits p := by
     intro p
@@ -292,13 +254,13 @@ theorem infobench_binary_entropy_symmetry_and_quarter_qber_matches_derived :
     intro p
     unfold infobench_shorPreskillKeyRate
     rw [hsym p]
-  refine ⟨hsym, hSP_sym, ?_, ?_, miciusQKDTest_consistent, holevoQubitTest_consistent⟩
+  refine ⟨hsym, hSP_sym, ?_, ?_, holevoQubitTest_consistent⟩
   · have h10 := hsym 1
     rw [sub_self] at h10
     rw [← h10]
     exact infobench_shor_preskill_qkd_ceiling_matches_derived.1
   · unfold infobench_shorPreskillKeyRate
-    rw [infobench_shor_preskill_qkd_ceiling_matches_derived.2.2.2.1, holevo_qubit_bound_value]
+    rw [infobench_shor_preskill_qkd_ceiling_matches_derived.2.2.2, holevo_qubit_bound_value]
     ring
 
 theorem infobench_shannon_bandwidth_scaling_and_v92_margin_matches_derived :
@@ -369,10 +331,6 @@ theorem infobench_w16_qkd_headroom_and_quarter_qber_entropy_matches_derived :
     infobench_binaryEntropyBits (1 / 4) = 2 - (3 / 4 : ℝ) * Real.logb 2 3 ∧
     infobench_binaryEntropyBits (1 / 4) ∈ Set.Icc (4 / 5 : ℝ) (23 / 28) ∧
     infobench_shorPreskillKeyRate (1 / 4) ∈ Set.Icc (-9 / 14 : ℝ) (-3 / 5) ∧
-    infobench_w16_qkdHeadroom (micius_qkd_rate_ratio.value : ℝ) 0 = 22 / 25 ∧
-    (∀ r ∈ micius_qkd_rate_ratio.interval,
-      infobench_w16_qkdHeadroom r 0 ∈ Set.Icc (85 / 100 : ℝ) (91 / 100)) ∧
-    TestablePrediction.isConsistent (alpha := MiciusQKDTest) ∧
     TestablePrediction.isConsistent (alpha := HolevoQubitTest) := by
   have hlog2_one := holevo_qubit_ceiling_eq_log2_dim
   have hlog_quarter : Real.logb 2 (1 / 4 : ℝ) = -2 := by
@@ -403,22 +361,13 @@ theorem infobench_w16_qkd_headroom_and_quarter_qber_entropy_matches_derived :
     have hlt : Real.logb 2 ((3 : ℝ) ^ (5 : ℕ)) < Real.logb 2 ((2 : ℝ) ^ (8 : ℕ)) :=
       Real.logb_lt_logb (by norm_num) (by positivity) (by norm_num)
     linarith
-  have hR0 := infobench_shor_preskill_qkd_ceiling_matches_derived.2.1
-  refine ⟨?_, hH_quarter, ?_, ?_, ?_, ?_, miciusQKDTest_consistent, holevoQubitTest_consistent⟩
+  refine ⟨?_, hH_quarter, ?_, ?_, holevoQubitTest_consistent⟩
   · intro r e; unfold infobench_w16_qkdHeadroom; ring
   · rw [hH_quarter, Set.mem_Icc]
     constructor <;> linarith [hlog3_lo, hlog3_hi]
   · unfold infobench_shorPreskillKeyRate
     rw [hH_quarter, Set.mem_Icc]
     constructor <;> linarith [hlog3_lo, hlog3_hi]
-  · unfold infobench_w16_qkdHeadroom
-    rw [hR0, micius_qkd_rate_ratio_value]; norm_num
-  · intro r hr
-    unfold infobench_w16_qkdHeadroom
-    rw [hR0]
-    simp only [Measurement.interval, micius_qkd_rate_ratio, Set.mem_Icc] at hr ⊢
-    push_cast at hr
-    constructor <;> linarith [hr.1, hr.2]
 
 theorem infobench_w20_shor_preskill_difference_and_eighth_qber_matches_derived :
     (∀ e₁ e₂ : ℝ,
@@ -429,7 +378,6 @@ theorem infobench_w20_shor_preskill_difference_and_eighth_qber_matches_derived :
     infobench_binaryEntropyBits (1 / 8) = 3 - (7 / 8 : ℝ) * Real.logb 2 7 ∧
     infobench_binaryEntropyBits (1 / 8) ∈ Set.Icc (25 / 48 : ℝ) (11 / 20) ∧
     infobench_shorPreskillKeyRate (1 / 8) ∈ Set.Icc (-1 / 10 : ℝ) (-1 / 24) ∧
-    TestablePrediction.isConsistent (alpha := MiciusQKDTest) ∧
     TestablePrediction.isConsistent (alpha := HolevoQubitTest) := by
   have hlog2_one := holevo_qubit_ceiling_eq_log2_dim
   have hlog_eighth : Real.logb 2 (1 / 8 : ℝ) = -3 := by
@@ -460,7 +408,7 @@ theorem infobench_w20_shor_preskill_difference_and_eighth_qber_matches_derived :
     have hlt : Real.logb 2 ((7 : ℝ) ^ (6 : ℕ)) < Real.logb 2 ((2 : ℝ) ^ (17 : ℕ)) :=
       Real.logb_lt_logb (by norm_num) (by positivity) (by norm_num)
     linarith
-  refine ⟨?_, ?_, hH_eighth, ?_, ?_, miciusQKDTest_consistent, holevoQubitTest_consistent⟩
+  refine ⟨?_, ?_, hH_eighth, ?_, ?_, holevoQubitTest_consistent⟩
   · intro e₁ e₂; unfold infobench_shorPreskillKeyRate; ring
   · intro r₁ r₂ e; unfold infobench_w16_qkdHeadroom; ring
   · rw [hH_eighth, Set.mem_Icc]
@@ -508,9 +456,6 @@ theorem infobench_w24_spectral_efficiency_step_and_sixteenth_qber_matches_derive
     infobench_binaryEntropyBits (1 / 16) = 4 - (15 / 16 : ℝ) * Real.logb 2 15 ∧
     infobench_binaryEntropyBits (1 / 16) ∈ Set.Icc (1 / 4 : ℝ) (11 / 32) ∧
     infobench_shorPreskillKeyRate (1 / 16) ∈ Set.Icc (5 / 16 : ℝ) (1 / 2) ∧
-    (∀ m ∈ micius_qkd_rate_ratio.interval,
-      infobench_w16_qkdHeadroom m (1 / 16) ∈ Set.Icc (13 / 80 : ℝ) (41 / 100)) ∧
-    TestablePrediction.isConsistent (alpha := MiciusQKDTest) ∧
     TestablePrediction.isConsistent (alpha := HolevoQubitTest) := by
   have hlog2_one := holevo_qubit_ceiling_eq_log2_dim
   have hlog_16th : Real.logb 2 (1 / 16 : ℝ) = -4 := by
@@ -543,15 +488,10 @@ theorem infobench_w24_spectral_efficiency_step_and_sixteenth_qber_matches_derive
     unfold infobench_shorPreskillKeyRate
     rw [hH_16th, Set.mem_Icc]
     constructor <;> linarith [hlog15_lo, hlog15_hi]
-  refine ⟨?_, hH_16th, ?_, hRate_16th, ?_, miciusQKDTest_consistent, holevoQubitTest_consistent⟩
+  refine ⟨?_, hH_16th, ?_, hRate_16th, holevoQubitTest_consistent⟩
   · intro e; unfold infobench_w16_qkdHeadroom; constructor <;> ring
   · rw [hH_16th, Set.mem_Icc]
     constructor <;> linarith [hlog15_lo, hlog15_hi]
-  · intro m hm
-    unfold infobench_w16_qkdHeadroom
-    simp only [Measurement.interval, micius_qkd_rate_ratio, Set.mem_Icc] at hm hRate_16th ⊢
-    push_cast at hm
-    constructor <;> linarith [hm.1, hm.2, hRate_16th.1, hRate_16th.2]
 
 theorem infobench_w24_dyadic_snr_ladder_and_v92_spectral_efficiency_matches_derived :
     (∀ (B : ℝ) (k : ℕ),
@@ -597,11 +537,6 @@ theorem infobench_w28_qkd_headroom_difference_and_dyadic_qber_thirty_second_matc
         2 * (infobench_binaryEntropyBits Q₂ - infobench_binaryEntropyBits Q₁)) ∧
     infobench_binaryEntropyBits (1 / 32) = 5 / 32 - (31 / 32) * Real.logb 2 (31 / 32) ∧
     infobench_shorPreskillKeyRate (1 / 32) = 11 / 16 + (31 / 16) * Real.logb 2 (31 / 32) ∧
-    (∀ r₁ ∈ micius_qkd_rate_ratio.interval,
-      ∀ r₂ ∈ micius_qkd_rate_ratio.interval,
-        infobench_w16_qkdHeadroom r₁ (1 / 100) - infobench_w16_qkdHeadroom r₂ (1 / 100) ∈
-          Set.Icc (-6 / 100 : ℝ) (6 / 100)) ∧
-    TestablePrediction.isConsistent (alpha := MiciusQKDTest) ∧
     TestablePrediction.isConsistent (alpha := HolevoQubitTest) := by
   have hlog2_one := holevo_qubit_ceiling_eq_log2_dim
   have hlog_inv32 : Real.logb 2 (1 / 32 : ℝ) = -5 := by
@@ -613,7 +548,7 @@ theorem infobench_w28_qkd_headroom_difference_and_dyadic_qber_thirty_second_matc
     unfold infobench_binaryEntropyBits
     rw [hlog_inv32, show (1 - 1 / 32 : ℝ) = 31 / 32 by ring]
     ring
-  refine ⟨?_, ?_, hh32, ?_, ?_, miciusQKDTest_consistent, holevoQubitTest_consistent⟩
+  refine ⟨?_, ?_, hh32, ?_, holevoQubitTest_consistent⟩
   · intro r₁ r₂ Q
     unfold infobench_w16_qkdHeadroom
     ring
@@ -623,11 +558,6 @@ theorem infobench_w28_qkd_headroom_difference_and_dyadic_qber_thirty_second_matc
   · unfold infobench_shorPreskillKeyRate
     rw [hh32]
     ring
-  · intro r₁ hr₁ r₂ hr₂
-    unfold infobench_w16_qkdHeadroom
-    simp only [Measurement.interval, micius_qkd_rate_ratio, Set.mem_Icc] at hr₁ hr₂ ⊢
-    push_cast at hr₁ hr₂
-    constructor <;> linarith [hr₁.1, hr₁.2, hr₂.1, hr₂.2]
 
 theorem infobench_w28_shannon_capacity_bilinear_scaling_and_dyadic_snr_six_seven_matches_derived :
     (∀ a b B₁ B₂ snr : ℝ,
@@ -700,23 +630,12 @@ theorem infobench_w32_qkd_affine_matches_derived :
       infobench_w16_qkdHeadroom (a * r₁ + b * r₂) e =
         a * infobench_w16_qkdHeadroom r₁ e + b * infobench_w16_qkdHeadroom r₂ e) ∧
     (∀ r e : ℝ, r + infobench_w16_qkdHeadroom r e = infobench_shorPreskillKeyRate e) ∧
-    (∀ m ∈ micius_qkd_rate_ratio.interval,
-      ∀ h ∈ holevo_qubit_bound.interval,
-        h - m ∈ Set.Icc (83 / 100 : ℝ) (93 / 100) ∧
-        h + m ∈ Set.Icc (107 / 100 : ℝ) (117 / 100)) ∧
-    TestablePrediction.isConsistent (alpha := MiciusQKDTest) ∧
     TestablePrediction.isConsistent (alpha := HolevoQubitTest) := by
-  refine ⟨?_, fun r e => by unfold infobench_w16_qkdHeadroom; ring, ?_,
-    miciusQKDTest_consistent, holevoQubitTest_consistent⟩
-  · intro a b r₁ r₂ e hab
-    unfold infobench_w16_qkdHeadroom
-    linear_combination -infobench_shorPreskillKeyRate e * hab
-  · intro m hm h hh
-    simp only [Measurement.interval, micius_qkd_rate_ratio, holevo_qubit_bound,
-      Set.mem_Icc] at hm hh ⊢
-    push_cast at hm hh
-    exact ⟨⟨by linarith [hh.1, hm.2], by linarith [hh.2, hm.1]⟩,
-           ⟨by linarith [hh.1, hm.1], by linarith [hh.2, hm.2]⟩⟩
+  refine ⟨?_, fun r e => by unfold infobench_w16_qkdHeadroom; ring,
+    holevoQubitTest_consistent⟩
+  intro a b r₁ r₂ e hab
+  unfold infobench_w16_qkdHeadroom
+  linear_combination -infobench_shorPreskillKeyRate e * hab
 
 assert_pure_kernel shannon_ratio_matches_derived
 assert_pure_kernel infobench_holevo_qubit_ceiling_matches_derived

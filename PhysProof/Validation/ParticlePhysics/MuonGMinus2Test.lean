@@ -135,8 +135,8 @@ def muon_amu_fnal : Measurement where
   uncertainty_nonneg := by norm_num
   dimension := Dimension.dimensionless
 
-def muon_amu_sm : Measurement where
-  experimentName := "Muon a_mu SM prediction (HISTORICAL 2020 WP20 dispersive baseline, superseded by 2025 WP25)"
+def muon_amu_sm : TheoryValue where
+  quantityName := "Muon a_mu SM prediction (HISTORICAL 2020 WP20 dispersive baseline, superseded by 2025 WP25)"
   source := "Aoyama et al., Phys. Rep. 887, 1 (2020)"
   doi := "10.1016/j.physrep.2020.07.006"
   year := 2020
@@ -149,9 +149,13 @@ theorem muon_amu_positive :
     (0 : ℝ) < (muon_amu_fnal.value : ℝ) - muon_amu_fnal.uncertainty := by
   simp [muon_amu_fnal]; norm_num
 
-theorem muon_gminus2_tension : muon_amu_sm.disjointFrom muon_amu_fnal :=
-  Measurement.disjointFrom_of_upper_lt_lower muon_amu_sm muon_amu_fnal
-    (by simp [muon_amu_sm, muon_amu_fnal]; norm_num)
+theorem muon_gminus2_tension : Disjoint muon_amu_sm.interval muon_amu_fnal.interval := by
+  rw [Set.disjoint_left]
+  intro x hsm hexp
+  have h1 := hsm.2
+  have h2 := hexp.1
+  norm_num [muon_amu_sm, muon_amu_fnal] at h1 h2
+  linarith
 
 theorem muon_gminus2_five_sigma_derived :
     ((51 : ℝ)/10)^2 * ((muon_amu_fnal.uncertainty : ℝ)^2 +
@@ -172,14 +176,13 @@ theorem muon_amu_consistent_with_qed_scale :
   · simp [muon_amu_fnal]; norm_num
 
 theorem muon_amu_sm_consistent_with_qed_band :
-    muon_amu_sm.consistentWith historicalQedScaleBand := by
-  change muon_amu_sm.consistentWith (Set.Icc (116/100000 : ℝ) (117/100000))
-  apply Measurement.consistentWith_Icc
-  · simp [muon_amu_sm]; norm_num
-  · simp [muon_amu_sm]; norm_num
+    muon_amu_sm.interval ⊆ historicalQedScaleBand := by
+  change muon_amu_sm.interval ⊆ Set.Icc (116/100000 : ℝ) (117/100000)
+  rw [TheoryValue.interval_subset_Icc_iff]
+  constructor <;> norm_num [muon_amu_sm]
 
 theorem muon_gminus2_long_chain_anomaly_with_qed_anchor :
-    muon_amu_sm.disjointFrom muon_amu_fnal ∧
+    Disjoint muon_amu_sm.interval muon_amu_fnal.interval ∧
     muon_amu_fnal.consistentWith (Set.Icc (1/1000 : ℝ) (2/1000)) ∧
     (0 : ℝ) < (muon_amu_fnal.value : ℝ) - (muon_amu_fnal.uncertainty : ℝ) :=
   ⟨muon_gminus2_tension,
@@ -385,8 +388,8 @@ theorem mg2_w9_sm_discrepancy_and_schwinger_gap_matches_derived :
       (muon_amu_sm.value : ℝ) - alphaCODATA2022 / (2 * Real.pi) ∧
     (muon_amu_sm.value : ℝ) - alphaCODATA2022 / (2 * Real.pi) <
       45181 / 10 ^ 10 ∧
-    muon_amu_sm.consistentWith historicalQedScaleBand ∧
-    muon_amu_sm.disjointFrom muon_amu_fnal := by
+    muon_amu_sm.interval ⊆ historicalQedScaleBand ∧
+    Disjoint muon_amu_sm.interval muon_amu_fnal.interval := by
   have h1 := schwinger_term_in_band
   have hsm : (muon_amu_sm.value : ℝ) = 116591810 / 100000000000 := by
     simp [muon_amu_sm]
@@ -467,7 +470,7 @@ theorem mg2_w14_fnal_sm_relative_precision_and_five_sigma_matches_derived :
     ((51 : ℝ) / 10) ^ 2 *
         ((muon_amu_fnal.uncertainty : ℝ) ^ 2 + (muon_amu_sm.uncertainty : ℝ) ^ 2) ≤
       ((muon_amu_fnal.value : ℝ) - (muon_amu_sm.value : ℝ)) ^ 2 ∧
-    muon_amu_sm.consistentWith historicalQedScaleBand := by
+    muon_amu_sm.interval ⊆ historicalQedScaleBand := by
   refine ⟨?_, ?_, ?_, ?_, ?_,
     muon_gminus2_five_sigma_derived.1, muon_amu_sm_consistent_with_qed_band⟩
   · simp only [muon_amu_fnal]; norm_num
@@ -509,8 +512,8 @@ theorem mg2_w18_fnal_sm_discrepancy_identity_and_post_schwinger_fnal_matches_der
       Set.Icc (442059 / 10 ^ 11 : ℝ) (452059 / 10 ^ 11) ∧
     ((muon_amu_fnal.value : ℝ) - 3 * muon_amu_fnal.uncertainty) -
       ((muon_amu_sm.value : ℝ) + 3 * muon_amu_sm.uncertainty) = 54 / 10 ^ 11 ∧
-    muon_amu_sm.consistentWith historicalQedScaleBand ∧
-    muon_amu_sm.disjointFrom muon_amu_fnal := by
+    muon_amu_sm.interval ⊆ historicalQedScaleBand ∧
+    Disjoint muon_amu_sm.interval muon_amu_fnal.interval := by
   have h1 := schwinger_term_in_band
   have hfnal : (muon_amu_fnal.value : ℝ) = 116592059 / 100000000000 := by
     simp [muon_amu_fnal]
@@ -555,7 +558,7 @@ theorem mg2_w22_muon_electron_two_loop_splitting_and_multi_sigma_margins_matches
       ((muon_amu_sm.value : ℝ) + 2 * muon_amu_sm.uncertainty) = 119 / 10 ^ 11 ∧
     ((muon_amu_sm.value : ℝ) + 4 * muon_amu_sm.uncertainty) -
       ((muon_amu_fnal.value : ℝ) - 4 * muon_amu_fnal.uncertainty) = 11 / 10 ^ 11 ∧
-    muon_amu_sm.disjointFrom muon_amu_fnal := by
+    Disjoint muon_amu_sm.interval muon_amu_fnal.interval := by
   have hmu := Set.mem_Icc.mp
     mg2_w18_two_loop_sum_window_and_muon_gyromagnetic_shift_matches_derived.2.2.1
   have he := two_loop_sum_in_band
@@ -578,7 +581,7 @@ theorem mg2_w26_sm_post_two_loop_residual_and_gyromagnetic_gap_matches_derived :
     eg2_electronGFactor muon_amu_sm.value -
       eg2_electronGFactor mg2_w6_muonTwoLoopSum ∈
       Set.Icc (74 / 10 ^ 8 : ℝ) (78 / 10 ^ 8) ∧
-    muon_amu_sm.consistentWith historicalQedScaleBand := by
+    muon_amu_sm.interval ⊆ historicalQedScaleBand := by
   have h18 := Set.mem_Icc.mp
     mg2_w18_two_loop_sum_window_and_muon_gyromagnetic_shift_matches_derived.2.2.1
   have hsm : (muon_amu_sm.value : ℝ) = 116591810 / 10 ^ 11 := by
@@ -656,7 +659,7 @@ theorem mg2_w30_muon_electron_gyromagnetic_two_loop_gap_and_three_sigma_separati
       ((muon_amu_sm.value : ℝ) + muon_amu_sm.uncertainty) = 184 / 10 ^ 11 ∧
     ((muon_amu_fnal.value : ℝ) - 3 * muon_amu_fnal.uncertainty) -
       ((muon_amu_sm.value : ℝ) + 3 * muon_amu_sm.uncertainty) = 54 / 10 ^ 11 ∧
-    muon_amu_sm.disjointFrom muon_amu_fnal := by
+    Disjoint muon_amu_sm.interval muon_amu_fnal.interval := by
   have hmu := Set.mem_Icc.mp
     mg2_w18_two_loop_sum_window_and_muon_gyromagnetic_shift_matches_derived.2.2.1
   have he := two_loop_sum_in_band
@@ -708,7 +711,7 @@ theorem mg2_w34_mid_2loop_gap_matches_derived :
     eg2_electronGFactor (((muon_amu_fnal.value : ℝ) + muon_amu_sm.value) / 2) -
       eg2_electronGFactor mg2_w6_muonTwoLoopSum ∈
       Set.Icc (74249 / 10 ^ 11 : ℝ) (78249 / 10 ^ 11) ∧
-    muon_amu_sm.consistentWith historicalQedScaleBand := by
+    muon_amu_sm.interval ⊆ historicalQedScaleBand := by
   have h18 := Set.mem_Icc.mp
     mg2_w18_two_loop_sum_window_and_muon_gyromagnetic_shift_matches_derived.2.2.1
   have hfnal : (muon_amu_fnal.value : ℝ) = 116592059 / 10 ^ 11 := by

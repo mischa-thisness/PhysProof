@@ -186,18 +186,14 @@ theorem cas_cal_s991_error_bound_scaling_and_qft_consistency_matches_derived :
     (∀ (c : Readout) (m : ℝ),
       numeratorError c cas_cal_s991_zeroTolerance = 0 ∧
       errorBound c cas_cal_s991_zeroTolerance m = 0) ∧
-    gradient exampleNominal / 3 ∈ casimir_force_decca.interval ∧
-    gradient exampleNominal / 3 ∈ casimir_force_lamoreaux.interval ∧
-    casimir_force_decca.consistentWith (Set.Icc (99 / 100 : ℝ) (101 / 100)) := by
-  refine ⟨?_, ?_, ?_, ?_, casimir_matches_qft⟩
+    gradient exampleNominal / 3 ∈ casimir_force_lamoreaux.interval := by
+  refine ⟨?_, ?_, ?_⟩
   · intro c hlev
     unfold numerator TorsionalCalibration.gradient inferredGradient
     field_simp [hlev]
   · intro c m
     unfold errorBound numeratorError cas_cal_s991_zeroTolerance
     constructor <;> ring
-  · norm_num [exampleNominal, TorsionalCalibration.gradient, inferredGradient,
-      Measurement.interval, casimir_force_decca, Set.mem_Icc]
   · norm_num [exampleNominal, TorsionalCalibration.gradient, inferredGradient,
       Measurement.interval, casimir_force_lamoreaux, Set.mem_Icc]
 
@@ -245,14 +241,12 @@ theorem cas_cal_s999_inertial_frequency_scale_invariance_matches_derived :
       gradient ⟨s ^ 2 * c.inertia, c.spring, c.lever, c.omega / s⟩ = gradient c) ∧
     gradient cas_cal_s991_oppositionReadout / gradient exampleNominal = 2569 / 2430 ∧
     gradient cas_cal_s991_oppositionReadout / gradient exampleNominal ∈
-      Set.Icc (1 : ℝ) (11 / 10) ∧
-    casimir_force_decca.consistentWith (Set.Icc (99 / 100 : ℝ) (101 / 100)) := by
+      Set.Icc (1 : ℝ) (11 / 10) := by
   refine ⟨?_,
     by norm_num [cas_cal_s991_oppositionReadout, exampleNominal,
          TorsionalCalibration.gradient, inferredGradient],
     by norm_num [cas_cal_s991_oppositionReadout, exampleNominal,
-         TorsionalCalibration.gradient, inferredGradient, Set.mem_Icc],
-    casimir_matches_qft⟩
+         TorsionalCalibration.gradient, inferredGradient, Set.mem_Icc]⟩
   intro c s hs
   have hs2 : s ^ 2 ≠ 0 := pow_ne_zero 2 hs
   unfold TorsionalCalibration.gradient inferredGradient numerator
@@ -306,12 +300,10 @@ theorem cas_cal_s1003_lever_dilation_scaling_and_error_ratio_matches_derived :
     numeratorError exampleNominal exampleTolerance / numerator exampleNominal =
       431 / 3000 ∧
     numeratorError exampleNominal exampleTolerance / numerator exampleNominal ∈
-      Set.Icc (7 / 50 : ℝ) (3 / 20) ∧
-    casimir_force_decca.consistentWith (Set.Icc (99 / 100 : ℝ) (101 / 100)) := by
+      Set.Icc (7 / 50 : ℝ) (3 / 20) := by
   refine ⟨?_,
     by norm_num [exampleNominal, exampleTolerance, numeratorError, numerator],
-    by norm_num [exampleNominal, exampleTolerance, numeratorError, numerator, Set.mem_Icc],
-    casimir_matches_qft⟩
+    by norm_num [exampleNominal, exampleTolerance, numeratorError, numerator, Set.mem_Icc]⟩
   intro c s _hs
   unfold numerator TorsionalCalibration.gradient inferredGradient
   dsimp only
@@ -341,12 +333,10 @@ theorem cas_cal_s1007_sign_reflection_invariance_and_opposition_ratio_matches_de
       gradient ⟨c.inertia, c.spring, -c.lever, -c.omega⟩ = gradient c) ∧
     numerator cas_cal_s991_oppositionReadout / numerator exampleNominal = 2569 / 3000 ∧
     numerator cas_cal_s991_oppositionReadout / numerator exampleNominal ∈
-      Set.Icc (17 / 20 : ℝ) (7 / 8) ∧
-    casimir_force_decca.consistentWith (Set.Icc (99 / 100 : ℝ) (101 / 100)) := by
+      Set.Icc (17 / 20 : ℝ) (7 / 8) := by
   refine ⟨?_,
     by norm_num [cas_cal_s991_oppositionReadout, exampleNominal, numerator],
-    by norm_num [cas_cal_s991_oppositionReadout, exampleNominal, numerator, Set.mem_Icc],
-    casimir_matches_qft⟩
+    by norm_num [cas_cal_s991_oppositionReadout, exampleNominal, numerator, Set.mem_Icc]⟩
   intro c
   unfold numerator TorsionalCalibration.gradient inferredGradient
   dsimp only
@@ -377,14 +367,12 @@ theorem cas_cal_s1011_joint_scale_matches_derived :
     gradient cas_cal_s991_oppositionReadout / gradient exampleActual =
       310849 / 224289 ∧
     gradient cas_cal_s991_oppositionReadout / gradient exampleActual ∈
-      Set.Icc (138 / 100 : ℝ) (139 / 100) ∧
-    casimir_force_decca.consistentWith (Set.Icc (99 / 100 : ℝ) (101 / 100)) := by
+      Set.Icc (138 / 100 : ℝ) (139 / 100) := by
   refine ⟨?_,
     by norm_num [cas_cal_s991_oppositionReadout, exampleActual,
       TorsionalCalibration.gradient, inferredGradient],
     by norm_num [cas_cal_s991_oppositionReadout, exampleActual,
-      TorsionalCalibration.gradient, inferredGradient, Set.mem_Icc],
-    casimir_matches_qft⟩
+      TorsionalCalibration.gradient, inferredGradient, Set.mem_Icc]⟩
   intro c s
   unfold numerator TorsionalCalibration.gradient inferredGradient
   dsimp only

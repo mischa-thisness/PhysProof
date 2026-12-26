@@ -1,7 +1,7 @@
 import PhysProof.Validation.TestablePrediction
 import PhysProof.Util.AssertPureKernel
 
-/-! Quantum-Algorithm Benchmarks — Grover, Heisenberg, Magic-State — Theory of three quantum-algorithm bounds; only the Heisenberg phase scaling is compared with experimental data. -/
+/-! Quantum-Algorithm Benchmarks — Grover, Heisenberg, Magic-State — Theory of three quantum-algorithm bounds; no measured phase-estimation scaling exponent is recorded. -/
 
 set_option linter.style.longLine false
 
@@ -17,59 +17,25 @@ def grover_3qubit_iterations : Measurement where
   uncertainty_nonneg := le_refl 0
   dimension := Dimension.dimensionless
 
-def heisenberg_phase_scaling : Measurement where
-  experimentName := "Heisenberg-limited phase-estimation scaling exponent (Higgins 2007)"
-  source := "Higgins et al., Nature 450, 393-396 (2007); Giovannetti-Lloyd-Maccone PRL 96 (2006)"
-  doi := "10.1038/nature06257"
-  year := 2007
-  value := 85 / 100
-  uncertainty := 4 / 100
-  uncertainty_nonneg := by norm_num
-  dimension := Dimension.dimensionless
-
 theorem grover_3qubit_iterations_value :
     (grover_3qubit_iterations.value : ℝ) = 2 := by
   simp [grover_3qubit_iterations]
 
-theorem heisenberg_phase_scaling_value :
-    (heisenberg_phase_scaling.value : ℝ) = 85 / 100 := by
-  simp [heisenberg_phase_scaling]
-
 theorem quantum_algorithm_benchmarks_positive :
-    (0 : ℝ) < (grover_3qubit_iterations.value : ℝ) ∧
-    (0 : ℝ) < (heisenberg_phase_scaling.value : ℝ) := by
-  refine ⟨?_, ?_⟩
-  · simp [grover_3qubit_iterations]
-  · simp [heisenberg_phase_scaling]
+    (0 : ℝ) < (grover_3qubit_iterations.value : ℝ) := by
+  simp [grover_3qubit_iterations]
 
 inductive GroverThreeQubitTest : Type
-inductive HeisenbergScalingTest : Type
 
 noncomputable instance : TestablePrediction GroverThreeQubitTest where
   theoreticalBound := Set.Icc 2 2
   measurement := grover_3qubit_iterations
-
-noncomputable instance : TestablePrediction HeisenbergScalingTest where
-  theoreticalBound := Set.Icc (1 / 2) 1
-  measurement := heisenberg_phase_scaling
 
 theorem groverThreeQubitTest_consistent :
     TestablePrediction.isConsistent (alpha := GroverThreeQubitTest) := by
   change grover_3qubit_iterations.consistentWith (Set.Icc 2 2)
   rw [Measurement.consistentWith_Icc_iff]
   refine ⟨?_, ?_⟩ <;> simp [grover_3qubit_iterations] <;> norm_num
-
-theorem heisenbergScalingTest_consistent :
-    TestablePrediction.isConsistent (alpha := HeisenbergScalingTest) := by
-  change heisenberg_phase_scaling.consistentWith (Set.Icc (1 / 2) 1)
-  rw [Measurement.consistentWith_Icc_iff]
-  refine ⟨?_, ?_⟩ <;> simp [heisenberg_phase_scaling] <;> norm_num
-
-theorem heisenberg_classical_scaling_excluded :
-    (1 / 2 : ℝ) < (heisenberg_phase_scaling.value : ℝ) -
-                  heisenberg_phase_scaling.uncertainty := by
-  simp [heisenberg_phase_scaling]
-  norm_num
 
 def magicStateErrorRateThreshold : ℚ := 1415 / 10000
 
@@ -108,21 +74,10 @@ noncomputable def qalgo_fisherScalingExponent (p : ℝ) : ℝ := p / 2
 
 theorem qalgo_heisenberg_scaling_matches_derived :
     qalgo_fisherScalingExponent 1 = 1 / 2 ∧
-    qalgo_fisherScalingExponent 2 = 1 ∧
-    TestablePrediction.theoreticalBound (alpha := HeisenbergScalingTest) =
-      Set.Icc (qalgo_fisherScalingExponent 1) (qalgo_fisherScalingExponent 2) ∧
-    heisenberg_phase_scaling.consistentWith
-      (Set.Icc (qalgo_fisherScalingExponent 1) (qalgo_fisherScalingExponent 2)) ∧
-    qalgo_fisherScalingExponent 1 <
-      (heisenberg_phase_scaling.value : ℝ) - heisenberg_phase_scaling.uncertainty := by
-  have h1 : qalgo_fisherScalingExponent 1 = 1 / 2 := by
-    norm_num [qalgo_fisherScalingExponent]
-  have h2 : qalgo_fisherScalingExponent 2 = 1 := by
-    norm_num [qalgo_fisherScalingExponent]
-  refine ⟨h1, h2, ?_, ?_, ?_⟩
-  · rw [h1, h2]; rfl
-  · rw [h1, h2]; exact heisenbergScalingTest_consistent
-  · rw [h1]; exact heisenberg_classical_scaling_excluded
+    qalgo_fisherScalingExponent 2 = 1 := by
+  refine ⟨?_, ?_⟩
+  · norm_num [qalgo_fisherScalingExponent]
+  · norm_num [qalgo_fisherScalingExponent]
 
 noncomputable def qalgo_bk15to1OutputError (ε : ℝ) : ℝ := 35 * ε ^ 3
 
@@ -144,18 +99,6 @@ theorem qalgo_w4_grover_chebyshev_success_probabilities_matches_derived :
     by norm_num [qalgo_groverSuccessProb1, qalgo_groverSuccessProb2],
     grover_3qubit_iterations_matches_derived.symm, grover_sub_optimal_iterations_falsified⟩
 
-theorem qalgo_w4_fisher_exponent_band_matches_derived :
-    qalgo_fisherScalingExponent (17 / 10) = (heisenberg_phase_scaling.value : ℝ) ∧
-    (∀ p ∈ Set.Icc (81 / 50 : ℝ) (89 / 50),
-      qalgo_fisherScalingExponent p ∈ heisenberg_phase_scaling.interval) := by
-  refine ⟨by norm_num [qalgo_fisherScalingExponent, heisenberg_phase_scaling], ?_⟩
-  · intro p hp
-    rcases hp with ⟨hlo, hhi⟩
-    simp only [Measurement.interval, Set.mem_Icc, heisenberg_phase_scaling,
-      qalgo_fisherScalingExponent]
-    push_cast
-    constructor <;> linarith
-
 theorem qalgo_w15_grover_quarter_exact_and_three_qubit_gain_matches_derived :
     qalgo_groverSuccessProb1 (1 / 4) = 1 ∧
     qalgo_groverSuccessProb2 (1 / 8) - qalgo_groverSuccessProb1 (1 / 8) = 21 / 128 ∧
@@ -165,18 +108,6 @@ theorem qalgo_w15_grover_quarter_exact_and_three_qubit_gain_matches_derived :
     by norm_num [qalgo_groverSuccessProb1, qalgo_groverSuccessProb2],
     by norm_num [qalgo_groverSuccessProb1, qalgo_groverSuccessProb2],
     groverThreeQubitTest_consistent⟩
-
-theorem qalgo_w15_heisenberg_margin_matches_derived :
-    (∀ η ∈ heisenberg_phase_scaling.interval,
-      31 / 100 ≤ η - qalgo_fisherScalingExponent 1 ∧
-      qalgo_fisherScalingExponent 2 - η ≤ 19 / 100) ∧
-    TestablePrediction.isConsistent (alpha := HeisenbergScalingTest) := by
-  refine ⟨?_, heisenbergScalingTest_consistent⟩
-  · intro η hη
-    rw [Measurement.interval, Set.mem_Icc] at hη
-    simp only [heisenberg_phase_scaling, qalgo_fisherScalingExponent] at hη ⊢
-    push_cast at hη ⊢
-    constructor <;> linarith [hη.1, hη.2]
 
 theorem qalgo_w19_grover_four_qubit_and_half_marked_refl_matches_derived :
     qalgo_groverSuccessProb1 (1 / 16) = 121 / 256 ∧
@@ -199,21 +130,10 @@ theorem qalgo_w19_grover_four_qubit_and_half_marked_refl_matches_derived :
 theorem qalgo_w19_fisher_midpoint_matches_derived :
     qalgo_fisherScalingExponent (3 / 2) = 3 / 4 ∧
     (qalgo_fisherScalingExponent 1 + qalgo_fisherScalingExponent 2) / 2 =
-      qalgo_fisherScalingExponent (3 / 2) ∧
-    (∀ η ∈ heisenberg_phase_scaling.interval,
-      3 / 50 ≤ η - qalgo_fisherScalingExponent (3 / 2)) ∧
-    heisenberg_phase_scaling.consistentWith (Set.Icc (81 / 100 : ℝ) (89 / 100)) := by
-  refine ⟨?_, ?_, ?_, ?_⟩
+      qalgo_fisherScalingExponent (3 / 2) := by
+  refine ⟨?_, ?_⟩
   · unfold qalgo_fisherScalingExponent; norm_num
   · unfold qalgo_fisherScalingExponent; norm_num
-  · intro η hη
-    rw [Measurement.interval, Set.mem_Icc] at hη
-    simp only [heisenberg_phase_scaling, qalgo_fisherScalingExponent] at hη ⊢
-    push_cast at hη ⊢
-    linarith [hη.1]
-  · rw [Measurement.consistentWith_Icc_iff]
-    simp [heisenberg_phase_scaling]
-    norm_num
 
 theorem qalgo_w23_grover_chebyshev_difference_factorization_and_three_quarter_matches_derived :
     (∀ s : ℝ,
@@ -234,17 +154,13 @@ theorem qalgo_w23_bk_cubic_scaling_matches_derived :
     (∀ c ε : ℝ,
       qalgo_bk15to1OutputError (c * ε) = c ^ 3 * qalgo_bk15to1OutputError ε) ∧
     qalgo_bk15to1OutputError (1 / 40) = 7 / 12800 ∧
-    qalgo_bk15to1OutputError (1 / 40) = (1 / 8) * qalgo_bk15to1OutputError (1 / 20) ∧
-    heisenberg_phase_scaling.consistentWith (Set.Icc (81 / 100 : ℝ) (89 / 100)) := by
-  refine ⟨?_, ?_, ?_, ?_⟩
+    qalgo_bk15to1OutputError (1 / 40) = (1 / 8) * qalgo_bk15to1OutputError (1 / 20) := by
+  refine ⟨?_, ?_, ?_⟩
   · intro c ε
     unfold qalgo_bk15to1OutputError
     ring
   · unfold qalgo_bk15to1OutputError; norm_num
   · unfold qalgo_bk15to1OutputError; norm_num
-  · rw [Measurement.consistentWith_Icc_iff]
-    simp [heisenberg_phase_scaling]
-    norm_num
 
 theorem qalgo_w27_grover_complement_factorization_and_five_qubit_matches_derived :
     (∀ s : ℝ,
@@ -267,18 +183,14 @@ theorem qalgo_w27_fisher_linear_additivity_and_bk_ratio_matches_derived :
     (∀ a b p q : ℝ,
       qalgo_fisherScalingExponent (a * p + b * q) =
         a * qalgo_fisherScalingExponent p + b * qalgo_fisherScalingExponent q) ∧
-    (∀ ε : ℝ, ε ≠ 0 → qalgo_bk15to1OutputError ε / ε = 35 * ε ^ 2) ∧
-    heisenberg_phase_scaling.consistentWith (Set.Icc (81 / 100 : ℝ) (89 / 100)) := by
-  refine ⟨?_, ?_, ?_⟩
+    (∀ ε : ℝ, ε ≠ 0 → qalgo_bk15to1OutputError ε / ε = 35 * ε ^ 2) := by
+  refine ⟨?_, ?_⟩
   · intro a b p q
     unfold qalgo_fisherScalingExponent
     ring
   · intro ε hε
     unfold qalgo_bk15to1OutputError
     field_simp [hε]
-  · rw [Measurement.consistentWith_Icc_iff]
-    simp [heisenberg_phase_scaling]
-    norm_num
 
 theorem qalgo_w31_grover_six_qubit_matches_derived :
     (∀ s : ℝ, s ≠ 0 → qalgo_groverSuccessProb2 s / s = (5 - 20 * s + 16 * s ^ 2) ^ 2) ∧
@@ -295,35 +207,19 @@ theorem qalgo_w31_grover_six_qubit_matches_derived :
   · rw [Measurement.consistentWith_Icc_iff]
     simp [grover_3qubit_iterations]
 
-theorem qalgo_w31_bk_diff_heisenberg_matches_derived :
-    (∀ a b : ℝ,
+theorem qalgo_w31_bk_diff_matches_derived :
+    ∀ a b : ℝ,
       qalgo_bk15to1OutputError a - qalgo_bk15to1OutputError b =
-        35 * (a - b) * (a ^ 2 + a * b + b ^ 2)) ∧
-    (∀ η ∈ heisenberg_phase_scaling.interval,
-      qalgo_fisherScalingExponent η ∈ Set.Icc (81 / 200 : ℝ) (89 / 200)) ∧
-    heisenberg_phase_scaling.consistentWith (Set.Icc (81 / 100 : ℝ) (89 / 100)) := by
-  refine ⟨?_, ?_, ?_⟩
-  · intro a b
-    unfold qalgo_bk15to1OutputError
-    ring
-  · intro η hη
-    rw [Measurement.interval, Set.mem_Icc] at hη
-    simp only [heisenberg_phase_scaling] at hη
-    push_cast at hη
-    unfold qalgo_fisherScalingExponent
-    rw [Set.mem_Icc]
-    exact ⟨by linarith [hη.1], by linarith [hη.2]⟩
-  · rw [Measurement.consistentWith_Icc_iff]
-    simp [heisenberg_phase_scaling]
-    norm_num
+        35 * (a - b) * (a ^ 2 + a * b + b ^ 2) := by
+  intro a b
+  unfold qalgo_bk15to1OutputError
+  ring
 
 assert_pure_kernel grover_3qubit_iterations_matches_derived
 assert_pure_kernel qalgo_grover_bound_matches_derived
 assert_pure_kernel qalgo_heisenberg_scaling_matches_derived
 assert_pure_kernel qalgo_w4_grover_chebyshev_success_probabilities_matches_derived
-assert_pure_kernel qalgo_w4_fisher_exponent_band_matches_derived
 assert_pure_kernel qalgo_w15_grover_quarter_exact_and_three_qubit_gain_matches_derived
-assert_pure_kernel qalgo_w15_heisenberg_margin_matches_derived
 assert_pure_kernel qalgo_w19_grover_four_qubit_and_half_marked_refl_matches_derived
 assert_pure_kernel qalgo_w19_fisher_midpoint_matches_derived
 assert_pure_kernel qalgo_w23_grover_chebyshev_difference_factorization_and_three_quarter_matches_derived
@@ -331,6 +227,6 @@ assert_pure_kernel qalgo_w23_bk_cubic_scaling_matches_derived
 assert_pure_kernel qalgo_w27_grover_complement_factorization_and_five_qubit_matches_derived
 assert_pure_kernel qalgo_w27_fisher_linear_additivity_and_bk_ratio_matches_derived
 assert_pure_kernel qalgo_w31_grover_six_qubit_matches_derived
-assert_pure_kernel qalgo_w31_bk_diff_heisenberg_matches_derived
+assert_pure_kernel qalgo_w31_bk_diff_matches_derived
 
 end PhysProof

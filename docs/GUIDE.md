@@ -269,7 +269,7 @@ To verify individual epistemic ledgers and gates directly:
 lake build PhysProof.Validation.HeadlineScopeLedger     # 232 root graded headlines (268 total with shards) + 4 negative #guard_msgs controls
 lake build PhysProof.Validation.TagRegistry             # 232 root PP-XXXX tags (268 total with shards), lit_refs, 0F5X witnesses
 lake build PhysProof.Validation.PermanentSorryRegistry  # 12 protected permanent-sorry frontier modules
-lake build PhysProof.Validation.Omnibus                 # 178 predictions, 83 refutations, 45 bands, pi_lab_pillar_omnibus
+lake build PhysProof.Validation.Omnibus                 # 156 predictions, 72 refutations, 43 bands, pi_lab_pillar_omnibus
 lake build PhysProof.Validation.RootGates               # 10 #lint root linters (8 zero-error + 2 pinned baselines: unusedPhysicsHyp=4, unusedPhysicsDataBinder=21) + 2 #ratchet_* gates, 0 native_decide, pure-kernel & 62 retired-axiom gates
 lake build PhysProof.Validation.Shards.Wave1Gates PhysProof.Validation.Shards.Wave2AGates PhysProof.Validation.Shards.Wave2A2Gates PhysProof.Validation.Shards.Wave2BGates PhysProof.Validation.Shards.Wave2B2Gates PhysProof.Validation.Shards.Wave2CGates PhysProof.Validation.Shards.Wave2EmpiricalGates PhysProof.Validation.Shards.Wave3Gates PhysProof.Validation.Shards.DeepMindGates PhysProof.Validation.Shards.DeepMindCoreGates
 lake build PhysProof.NumberTheory.Pi.PiExponentBridge   # The π Lab μ(π)=2, Flint Hills & discrepancy bridge
