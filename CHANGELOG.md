@@ -32,6 +32,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **An Empty Theorem (`PhysProof/Foundations/ReversibleComputation.lean` — 2026-12-25):** `bennett_reversibility` was true for a trivial reason: its witness was the function itself. `BennettReversibility` has the compute-copy-uncompute schedule for a register model.
 ### Changed
 - **Faster `TagRegistry` Build (`PhysProof/Validation/TagRegistry.lean` — 2026-12-26):** `gribovAdmissibleTopology_c0_nontrivial` takes its witness with `Exists.imp` instead of a pattern. The pattern made a new constant whose axioms took about 7 minutes to collect, and that happened twice. Statement and axioms stay the same.
+### Changed
+- **Faster Scan for `sorry` in Definitions (`PhysProof/Util/SorryCarriers.lean` — 2026-12-26):** the scan keeps the constants that it has already found clean, instead of walking through their dependencies again for each definition. The answers stay the same.
 
 ### Fixed
 - **Evidence Grades That Claimed Too Much (`PhysProof/Validation/`, `formalization.yaml`, `docs/`, `AGENTS.md`, `llms.txt` — 2026-12-25):** `E4` now means that the kernel computes the result from published outcome counts. Of the 11 pure-`CIC_0` experiment certificates, only Hensen (2015) does.
