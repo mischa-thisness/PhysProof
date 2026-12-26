@@ -140,7 +140,11 @@
       "command": "sed -nE 's/.*refutationRegistry\\.length = ([0-9]+).*/\\1/p' PhysProof/Validation/Omnibus.lean",
       "patterns": [
         "\\b(\\d+) formal refutations",
-        "`(\\d+)` formally refuted"
+        "`(\\d+)` formally refuted",
+        "`(\\d+)` refutations",
+        "\\b(\\d+) refutations,",
+        "\\b(\\d+) refut /",
+        "\\*\\*(\\d+) formally refuted"
       ]
     },
     {
@@ -162,6 +166,72 @@
       "command": "git ls-files 'docs/blueprints/*.md' | wc -l",
       "patterns": [
         "\\b(\\d+) blueprints"
+      ]
+    },
+    {
+      "name": "audited_decls",
+      "command": "sed -nE 's/^error: -- Found [0-9]+ errors in ([0-9]+) declarations \\(plus.* in PhysProof with .*/\\1/p' PhysProof/Validation/RootGates.lean | sort -u",
+      "patterns": [
+        "`(\\d\\d,\\d{3})` audited",
+        "\\ball (\\d\\d,\\d{3}) audited",
+        "`audited_decls` \\| `(\\d+)`"
+      ]
+    },
+    {
+      "name": "generated_decls",
+      "command": "sed -nE 's/^error: -- Found .*\\(plus ([0-9]+) automatically generated ones\\) in PhysProof with .*/\\1/p' PhysProof/Validation/RootGates.lean | sort -u",
+      "patterns": [
+        "`(\\d\\d,\\d{3})` auto-gen",
+        "\\+ (\\d\\d,\\d{3})` auto-generated"
+      ]
+    },
+    {
+      "name": "simp_all",
+      "command": "sed -nE 's/^info: simp_and_instances:.* simpAll=([0-9]+) .*/\\1/p' PhysProof/Validation/RootGates.lean",
+      "patterns": [
+        "`simpAll = ([\\d,]+)`"
+      ]
+    },
+    {
+      "name": "root_headlines",
+      "command": "sed -nE 's/^assert_headline_scope_count ([0-9]+)$/\\1/p' PhysProof/Validation/HeadlineScopeLedger.lean",
+      "patterns": [
+        "(?:HeadlineScopeLedger\\.lean`|TagRegistry\\.lean`|headlines|citations) \\(`(\\d{3})` root ",
+        "all `(\\d{3})` root headlines",
+        "HeadlineScopeLedger\\.lean`?\\)? ?\\(`(\\d{3})`",
+        "# (\\d{3}) root "
+      ]
+    },
+    {
+      "name": "all_headlines",
+      "command": "cat PhysProof/Validation/HeadlineScopeLedger.lean PhysProof/Validation/Shards/*.lean | sed -nE 's/^assert_headline_scope_count ([0-9]+)$/\\1/p' | awk '{n+=$1} END {print n}'",
+      "patterns": [
+        "/ `(\\d{3})` total",
+        "= `(\\d{3})` total\\)",
+        "\\*\\*(\\d{3})(?:\\*\\*)? pillar headline",
+        "Complete (\\d{3})-Headline",
+        "\\((\\d{3}) total with",
+        "`\\d{3}/(\\d{3})` graded headlines"
+      ]
+    },
+    {
+      "name": "predictions",
+      "command": "sed -nE 's/.*validationRegistry_length : validationRegistry\\.length = ([0-9]+).*/\\1/p' PhysProof/Validation/Omnibus.lean",
+      "patterns": [
+        "`(\\d+)` predictions",
+        "\\b(\\d+) (?:empirical )?predictions,",
+        "\\b(\\d+) pred /",
+        "`(\\d+)` `TestablePrediction`",
+        "\\*\\*(\\d+) recorded reference values",
+        "checking (\\d+) equations"
+      ]
+    },
+    {
+      "name": "bands",
+      "command": "sed -nE 's/.*bandRegistry_length : bandRegistry\\.length = ([0-9]+).*/\\1/p' PhysProof/Validation/Omnibus.lean",
+      "patterns": [
+        "`(\\d+)` (?:certified )?bands",
+        "\\b(\\d+) (?:certified )?bands\\b"
       ]
     }
   ],

@@ -6,7 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+- **Totals That No Check Compared (`docs/docs-gate.json`, `docs/facts.json`, 2026-12-25):** the audited and generated declarations, `simpAll`, the headlines of the root and of all files, predictions, refutations and certified bands are measured now, and `docs_gate.py write` refreshes them in every document.
+- **Rules for Agents (`AGENTS.md`):** an ordered test for the evidence grades, the text limits of the registries, how to take `PP` numbers, how to refresh totals, to leave out references that can't be looked up, and to check the edited file before a large build.
+
 ### Fixed
+- **Counts in `AGENTS.md`:** the file still said 180 predictions and 52 bands. The new check found this and refreshes the numbers now.
 - **Evidence Grades That Claimed Too Much (`PhysProof/Validation/`, `formalization.yaml`, `docs/`, `AGENTS.md`, `llms.txt` — 2026-12-25):** `E4` now means that the kernel computes the result from published outcome counts. Of the 11 pure-`CIC_0` experiment certificates, only Hensen (2015) does.
   - `E4` to `E3.5`, because the counts were tallied or fitted outside the kernel: NIST Bell, CMS dimuon, LVK strain gate.
   - `E4` to `E3`, because the inputs are published averages, totals, or values: Storz Bell, Landauer erasure, neutrino oscillation, alpha recoil. `EmpiricalTier` gains the case `E3PublishedValue`. The Storz win table is worked back from the published S, and its new name `storz2023TableFromPublishedS` says so. The Landauer entry no longer names Hong (2016) and Dago (2021), whose data the file never held.
