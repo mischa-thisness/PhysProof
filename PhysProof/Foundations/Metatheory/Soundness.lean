@@ -7,7 +7,7 @@ import PhysProof.Util.AssertPureKernel
 import Batteries.Tactic.OpenPrivate
 import Mathlib.Util.AssertNoSorry
 
-/-! Lean4Lean Soundness — Weakening, closedness, and type uniqueness in well-formed contexts (`OnCtx`) assuming `UniqueTypingConjecture`. -/
+/-! Lean4Lean Soundness — Closedness and weakening in closed contexts; type uniqueness in well-formed contexts, assuming `UniqueTypingConjecture`. Soundness of `typeCheck` is an axiom. -/
 
 namespace PhysProof.Metatheory
 

@@ -5,7 +5,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Lattice Gap Statement Audit — Which formulations of a uniform lattice gap have content. `TargetConclusion`, once stated here as an open theorem, says only that a positive number exists. -/
+/-! Lattice Gap Statement Audit — Which formulations of a uniform lattice gap have content. `TargetConclusion`, once an open theorem in `LatticeLimit.lean`, says only that a positive number exists. -/
 
 namespace PhysProof.Constructive
 

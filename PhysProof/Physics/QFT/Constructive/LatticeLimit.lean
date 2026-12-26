@@ -4,7 +4,7 @@ import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Topology.Algebra.Order.Floor
 import PhysProof.Util.AssertPureKernel
 
-/-! Lattice Mass Gap Limit — If transfer matrices with a uniform gap have convergent norms, vacuum vectors and correlation functions, the limit has the same decay bound. No semigroup law or Hamiltonian is claimed. -/
+/-! Lattice Mass Gap Limit — If symmetric transfer matrices share a gap, and norms of embedded vectors, vacua and correlation functions converge, the limit keeps the decay bound. No semigroup law or Hamiltonian is claimed. -/
 
 open Filter Topology
 open scoped InnerProductSpace
