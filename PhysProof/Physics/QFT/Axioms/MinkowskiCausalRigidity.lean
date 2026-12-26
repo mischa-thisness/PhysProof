@@ -532,6 +532,53 @@ theorem isCausalIso_iff (f : MinkowskiSpace ≃ MinkowskiSpace) :
     exact mul_pos (inv_pos.2 hs) (sub_pos.2 h0)
   · rw [LinearMap.smul_apply, smul_inv_smul₀ hs.ne', hF]
 
+theorem chronological_of_precedes_of_chronological {x y z : MinkowskiSpace}
+    (hxy : MinkowskiPrecedes x y) (hyz : MinkowskiChronological y z) :
+    MinkowskiChronological x z := by
+  have hyz' := (minkowskiChronological_iff.1 hyz).1
+  have h0 : x 0 < z 0 := hxy.1.trans_lt hyz.1
+  have hne : x ≠ z := fun h => h0.ne (congrFun h 0)
+  refine minkowskiChronological_iff.2 ⟨minkowskiPrecedes_trans hxy hyz', hne, fun hnull => ?_⟩
+  have hn := (isNullPair_iff.1 hnull).2.2
+  obtain ⟨t, rfl⟩ := exists_rayPoint_of_between hxy hyz' hne hn
+  have h1 := hyz.2
+  nth_rewrite 1 3 [← rayPoint_one x z] at h1
+  rw [lorentzInner_rayPoint, hn, mul_zero] at h1
+  exact lt_irrefl _ h1
+
+theorem precedes_iff_chronological {x y : MinkowskiSpace} : MinkowskiPrecedes x y ↔
+    ∀ z, MinkowskiChronological y z → MinkowskiChronological x z := by
+  refine ⟨fun h z => chronological_of_precedes_of_chronological h, fun h => ?_⟩
+  have key : ∀ s : ℝ, 0 < s → 0 < y 0 - x 0 + s ∧
+      lorentzInner (y - x) (y - x) < s * (2 * (y 0 - x 0) + s) := by
+    intro s hs
+    have h1 := h (y + s • Pi.single 0 1)
+      ⟨by simpa using hs, by simp [lorentzInner_apply]; positivity⟩
+    refine ⟨by have := h1.1; simp at this; linarith, ?_⟩
+    have h2 := h1.2
+    rw [lorentzInner_apply] at h2 ⊢
+    simp at h2 ⊢
+    linarith
+  have h0 : x 0 ≤ y 0 := le_of_forall_pos_le_add fun s hs => by linarith [(key s hs).1]
+  refine ⟨h0, le_of_not_gt fun hQ => ?_⟩
+  have hd : 0 < 2 * (y 0 - x 0) + 1 := by linarith
+  obtain ⟨s, hs, hs1, hs2⟩ : ∃ s : ℝ, 0 < s ∧ s ≤ 1 ∧
+      s * (2 * (y 0 - x 0) + 1) ≤ lorentzInner (y - x) (y - x) :=
+    ⟨min 1 (lorentzInner (y - x) (y - x) / (2 * (y 0 - x 0) + 1)),
+      lt_min one_pos (div_pos hQ hd), min_le_left _ _,
+      (le_div_iff₀ hd).1 (min_le_right _ _)⟩
+  have := (key s hs).2
+  nlinarith
+
+theorem isCausalIso_iff_chronological (f : MinkowskiSpace ≃ MinkowskiSpace) :
+    IsCausalIso f ↔
+      ∀ x y, MinkowskiChronological (f x) (f y) ↔ MinkowskiChronological x y := by
+  refine ⟨fun hf x y => hf.chronological_iff, fun h x y => ?_⟩
+  rw [precedes_iff_chronological, precedes_iff_chronological]
+  refine ⟨fun h1 z hz => (h x z).1 (h1 _ ((h y z).2 hz)), fun h1 z hz => ?_⟩
+  obtain ⟨z, rfl⟩ := f.surjective z
+  exact (h x z).2 (h1 _ ((h y z).1 hz))
+
 def PlanePrecedes (x y : ℝ × ℝ) : Prop := x.1 ≤ y.1 ∧ (y.2 - x.2) ^ 2 ≤ (y.1 - x.1) ^ 2
 
 theorem planePrecedes_iff (x y : ℝ × ℝ) :
@@ -583,3 +630,4 @@ end PhysProof
 
 assert_pure_kernel PhysProof.LCQFT.isCausalIso_iff
 assert_pure_kernel PhysProof.LCQFT.exists_plane_causalIso_not_affine
+assert_pure_kernel PhysProof.LCQFT.isCausalIso_iff_chronological
