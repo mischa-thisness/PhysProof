@@ -1,21 +1,22 @@
 import Mathlib.CategoryTheory.Functor.Basic
 import Mathlib.CategoryTheory.NatTrans
 import PhysProof.Physics.QFT.Axioms.HaagKastler
+import PhysProof.Physics.QFT.Axioms.CausalStructure
 import PhysProof.ThirdParty.DeepMind.PaperLib.Geometry.Lorentzian.BernalSanchezSplitting
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Linter
 
-/-! Locally Covariant Quantum Field Theory — The LCQFT framework (Brunetti-Fredenhagen-Verch 2003) formulates QFT as a functor from the category Loc of globally hyperbolic spacetimes. -/
+/-! Locally Covariant Quantum Field Theory — After Brunetti, Fredenhagen and Verch (2003). A spacetime is a topological space with an antisymmetric causal order and compact diamonds; morphisms are causally convex order embeddings. -/
 
 open CategoryTheory
 
 namespace PhysProof.LCQFT
 
-opaque IsGloballyHyperbolicP (carrier : Type*) (dim : ℕ) : Prop
-
-axiom IsGloballyHyperbolicP.placeholder (carrier : Type*) (dim : ℕ) :
-    IsGloballyHyperbolicP carrier dim
+structure IsGloballyHyperbolicOrder (X : Type*) [TopologicalSpace X] [HasCausalOrder X] :
+    Prop where
+  antisymm : ∀ x y : X, causallyPrecedes x y → causallyPrecedes y x → x = y
+  isCompact_diamond : ∀ x y : X, IsCompact {z : X | causallyPrecedes x z ∧ causallyPrecedes z y}
 
 open scoped ContDiff Manifold in
 def HasCauchySurfaceP.{u} (carrier : Type u) (dim : ℕ) : Prop :=
@@ -36,41 +37,43 @@ theorem HasCauchySurfaceP.placeholder.{u} (carrier : Type u) (dim : ℕ) :
 structure GlobHypSpacetime where
   carrier : Type*
   dim : ℕ
-  isGloballyHyperbolic : IsGloballyHyperbolicP carrier dim
+  [topology : TopologicalSpace carrier]
+  [order : HasCausalOrder carrier]
+  isGloballyHyperbolic : IsGloballyHyperbolicOrder carrier
   hasCauchySurface : HasCauchySurfaceP carrier dim
 
-opaque CausallyConvexM
-    {M N : GlobHypSpacetime} (map : M.carrier → N.carrier) : Prop
+attribute [instance] GlobHypSpacetime.topology GlobHypSpacetime.order
 
-axiom CausallyConvexM.placeholder
-    {M N : GlobHypSpacetime} (map : M.carrier → N.carrier) :
-    CausallyConvexM map
+def CausallyConvexM {M N : GlobHypSpacetime} (map : M.carrier → N.carrier) : Prop :=
+  ∀ (x y : M.carrier) (z : N.carrier),
+    causallyPrecedes (map x) z → causallyPrecedes z (map y) → z ∈ Set.range map
 
-opaque PreservesOrientationM
-    {M N : GlobHypSpacetime} (map : M.carrier → N.carrier) : Prop
-
-axiom PreservesOrientationM.placeholder
-    {M N : GlobHypSpacetime} (map : M.carrier → N.carrier) :
-    PreservesOrientationM map
+def PreservesCausalOrderM {M N : GlobHypSpacetime} (map : M.carrier → N.carrier) : Prop :=
+  ∀ x y : M.carrier, causallyPrecedes (map x) (map y) ↔ causallyPrecedes x y
 
 structure LocMorphism (M N : GlobHypSpacetime) where
   map : M.carrier → N.carrier
   injective : Function.Injective map
   causallyConvex : CausallyConvexM map
-  preservesOrientation : PreservesOrientationM map
+  preservesCausalOrder : PreservesCausalOrderM map
 
 def LocMorphism.id (M : GlobHypSpacetime) : LocMorphism M M where
   map := _root_.id
   injective := Function.injective_id
-  causallyConvex := CausallyConvexM.placeholder _
-  preservesOrientation := PreservesOrientationM.placeholder _
+  causallyConvex := fun _ _ z _ _ => ⟨z, rfl⟩
+  preservesCausalOrder := fun _ _ => Iff.rfl
 
 def LocMorphism.comp {M N P : GlobHypSpacetime}
     (f : LocMorphism N P) (g : LocMorphism M N) : LocMorphism M P where
   map := f.map ∘ g.map
   injective := Function.Injective.comp f.injective g.injective
-  causallyConvex := CausallyConvexM.placeholder _
-  preservesOrientation := PreservesOrientationM.placeholder _
+  causallyConvex := fun x y z hxz hzy => by
+    obtain ⟨w, rfl⟩ := f.causallyConvex (g.map x) (g.map y) z hxz hzy
+    obtain ⟨v, rfl⟩ := g.causallyConvex x y w ((f.preservesCausalOrder _ _).1 hxz)
+      ((f.preservesCausalOrder _ _).1 hzy)
+    exact ⟨v, rfl⟩
+  preservesCausalOrder := fun x y =>
+    (f.preservesCausalOrder _ _).trans (g.preservesCausalOrder x y)
 
 structure LorentzianGlobHypSpacetime extends GlobHypSpacetime where
   interval : carrier → carrier → ℝ
@@ -93,10 +96,21 @@ def IsometricLocMorphism.comp {M N P : LorentzianGlobHypSpacetime}
     change P.interval (f.map (g.map x)) (f.map (g.map y)) = M.interval x y
     rw [f.isometric, g.isometric]
 
+@[reducible] def realCausalOrder : HasCausalOrder ℝ where
+  causallyPrecedes := fun x y => x ≤ y
+  refl := le_refl
+  trans := le_trans
+
+theorem isGloballyHyperbolicOrder_real :
+    @IsGloballyHyperbolicOrder ℝ inferInstance realCausalOrder :=
+  @IsGloballyHyperbolicOrder.mk ℝ inferInstance realCausalOrder
+    (fun _ _ hxy hyx => le_antisymm hxy hyx) (fun _ _ => isCompact_Icc)
+
 noncomputable def timelikeLine : LorentzianGlobHypSpacetime where
   carrier := ℝ
   dim := 1
-  isGloballyHyperbolic := IsGloballyHyperbolicP.placeholder _ _
+  order := realCausalOrder
+  isGloballyHyperbolic := isGloballyHyperbolicOrder_real
   hasCauchySurface := HasCauchySurfaceP.placeholder _ _
   interval := fun x y => -(x - y) ^ 2
   interval_symm := fun x y => by ring
@@ -108,8 +122,10 @@ theorem locMorphism_need_not_be_isometric :
   refine ⟨{ map := fun t : ℝ => 2 * t
             injective := fun (a b : ℝ) (h : (2 : ℝ) * a = 2 * b) =>
               (mul_left_cancel₀ two_ne_zero h : a = b)
-            causallyConvex := CausallyConvexM.placeholder _
-            preservesOrientation := PreservesOrientationM.placeholder _ }, (0 : ℝ), (1 : ℝ), ?_⟩
+            causallyConvex := fun _ _ (z : ℝ) _ _ => ⟨z / 2, mul_div_cancel₀ z two_ne_zero⟩
+            preservesCausalOrder := fun (x y : ℝ) =>
+              (mul_le_mul_iff_of_pos_left two_pos : (2 : ℝ) * x ≤ 2 * y ↔ x ≤ y) },
+          (0 : ℝ), (1 : ℝ), ?_⟩
   show -((2 : ℝ) * 0 - 2 * 1) ^ 2 ≠ -((0 : ℝ) - 1) ^ 2
   norm_num
 
