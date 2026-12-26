@@ -32,15 +32,15 @@ def toNull : (ℝ × ℝ) ≃L[ℝ] (ℝ × ℝ) :=
 
 def fromNull : (ℝ × ℝ) ≃L[ℝ] (ℝ × ℝ) := toNull.symm
 
-@[simp] theorem toNull_apply (p : ℝ × ℝ) : toNull p = (p.1 + p.2, p.1 - p.2) := rfl
+@[scoped simp] theorem toNull_apply (p : ℝ × ℝ) : toNull p = (p.1 + p.2, p.1 - p.2) := rfl
 
-@[simp] theorem fromNull_apply (q : ℝ × ℝ) :
+@[scoped simp] theorem fromNull_apply (q : ℝ × ℝ) :
     fromNull q = ((q.1 + q.2) / 2, (q.1 - q.2) / 2) := rfl
 
-@[simp] theorem fromNull_toNull (p : ℝ × ℝ) : fromNull (toNull p) = p :=
+@[scoped simp] theorem fromNull_toNull (p : ℝ × ℝ) : fromNull (toNull p) = p :=
   toNull.symm_apply_apply p
 
-@[simp] theorem toNull_fromNull (q : ℝ × ℝ) : toNull (fromNull q) = q :=
+@[scoped simp] theorem toNull_fromNull (q : ℝ × ℝ) : toNull (fromNull q) = q :=
   toNull.apply_symm_apply q
 
 theorem planePrecedes_iff_null (x y : ℝ × ℝ) :

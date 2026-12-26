@@ -11,12 +11,17 @@ import PhysProof.Util.AssertPureKernel
 noncomputable section
 
 open MeasureTheory Set Filter Topology
-open scoped ContDiff Manifold Classical
+open scoped ContDiff Manifold PhysProof.LCQFT.FreeScalar.WeylAlg
+open scoped PhysProof.LCQFT.FreeScalar.WeylCStar
+open scoped PhysProof.LCQFT.FreeScalar.GreenHyperbolicSystem
+open scoped PhysProof.LCQFT.FreeScalar.GreenHyperbolicMorphism
 
 namespace PhysProof.LCQFT.FreeScalar.Minkowski2
 
 section Regions
 
+set_option genSizeOfSpec false in
+set_option genInjectivity false in
 structure Minkowski2Region where
   carrier : Set (ℝ × ℝ)
   isOpen : IsOpen carrier
@@ -100,38 +105,52 @@ def diamond (p q : ℝ × ℝ) : Minkowski2Region where
     have hy' := (planeChronological_iff y q).1 hy.2
     have hxz' := (planePrecedes_iff x z).1 hxz
     have hzy' := (planePrecedes_iff z y).1 hzy
-    exact ⟨(planeChronological_iff p z).2 ⟨lt_of_lt_of_le hx'.1 hxz'.1, lt_of_lt_of_le hx'.2 hxz'.2⟩,
-      (planeChronological_iff z q).2 ⟨lt_of_le_of_lt hzy'.1 hy'.1, lt_of_le_of_lt hzy'.2 hy'.2⟩⟩
+    exact ⟨(planeChronological_iff p z).2
+        ⟨lt_of_lt_of_le hx'.1 hxz'.1, lt_of_lt_of_le hx'.2 hxz'.2⟩,
+      (planeChronological_iff z q).2
+        ⟨lt_of_le_of_lt hzy'.1 hy'.1, lt_of_le_of_lt hzy'.2 hy'.2⟩⟩
 
 def unitDiamond : Minkowski2Region := diamond (-1, 0) (1, 0)
 
 def rightDiamond : Minkowski2Region := diamond (-1, 3) (1, 3)
 
 def extendZero (U : Minkowski2Region) (φ : U.carrier → ℝ) (p : ℝ × ℝ) : ℝ :=
-  if h : p ∈ U.carrier then φ ⟨p, h⟩ else 0
+  @dite _ (p ∈ U.carrier) (Classical.propDecidable _) (fun h => φ ⟨p, h⟩) (fun _ => 0)
 
-@[simp] theorem extendZero_val (U : Minkowski2Region) (φ : U.carrier → ℝ) (x : U.carrier) :
+@[scoped simp] theorem extendZero_val (U : Minkowski2Region) (φ : U.carrier → ℝ) (x : U.carrier) :
     extendZero U φ x.val = φ x := by
-  simp [extendZero, x.property]
+  simp only [extendZero, x.property, ↓reduceDIte]
 
 theorem extendZero_notMem (U : Minkowski2Region) (φ : U.carrier → ℝ) {p : ℝ × ℝ}
     (hp : p ∉ U.carrier) : extendZero U φ p = 0 := by
-  simp [extendZero, hp]
+  simp only [extendZero, hp, ↓reduceDIte]
 
 theorem extendZero_zero (U : Minkowski2Region) : extendZero U 0 = 0 := by
-  ext p; by_cases h : p ∈ U.carrier <;> simp [extendZero, h]
+  ext p
+  by_cases h : p ∈ U.carrier
+  · simp only [extendZero, h, ↓reduceDIte, Pi.zero_apply]
+  · simp only [extendZero, h, ↓reduceDIte, Pi.zero_apply]
 
 theorem extendZero_add (U : Minkowski2Region) (φ ψ : U.carrier → ℝ) :
     extendZero U (φ + ψ) = extendZero U φ + extendZero U ψ := by
-  ext p; by_cases h : p ∈ U.carrier <;> simp [extendZero, h]
+  ext p
+  by_cases h : p ∈ U.carrier
+  · simp only [extendZero, h, ↓reduceDIte, Pi.add_apply]
+  · simp only [extendZero, h, ↓reduceDIte, Pi.add_apply, add_zero]
 
 theorem extendZero_smul (U : Minkowski2Region) (c : ℝ) (φ : U.carrier → ℝ) :
     extendZero U (c • φ) = c • extendZero U φ := by
-  ext p; by_cases h : p ∈ U.carrier <;> simp [extendZero, h]
+  ext p
+  by_cases h : p ∈ U.carrier
+  · simp only [extendZero, h, ↓reduceDIte, Pi.smul_apply]
+  · simp only [extendZero, h, ↓reduceDIte, Pi.smul_apply, smul_zero]
 
 theorem extendZero_mul (U : Minkowski2Region) (φ ψ : U.carrier → ℝ) :
     extendZero U (φ * ψ) = extendZero U φ * extendZero U ψ := by
-  ext p; by_cases h : p ∈ U.carrier <;> simp [extendZero, h]
+  ext p
+  by_cases h : p ∈ U.carrier
+  · simp only [extendZero, h, ↓reduceDIte, Pi.mul_apply]
+  · simp only [extendZero, h, ↓reduceDIte, Pi.mul_apply, mul_zero]
 
 theorem exists_global_smooth_eq_on_nhds {U : Set (ℝ × ℝ)} (hU : IsOpen U) {φ : ℝ × ℝ → ℝ}
     (hφ : ContDiffOn ℝ ∞ φ U) {x : ℝ × ℝ} (hx : x ∈ U) :
@@ -249,11 +268,13 @@ theorem test_contDiff {U : Minkowski2Region} (f : regionTestSubmodule U) :
 
 theorem test_hasCompactSupport {U : Minkowski2Region} (f : regionTestSubmodule U) :
     HasCompactSupport f.val :=
-  (show ContDiff ℝ ∞ f.val ∧ HasCompactSupport f.val ∧ tsupport f.val ⊆ U.carrier from f.property).2.1
+  (show ContDiff ℝ ∞ f.val ∧ HasCompactSupport f.val ∧ tsupport f.val ⊆ U.carrier from
+    f.property).2.1
 
 theorem test_tsupport {U : Minkowski2Region} (f : regionTestSubmodule U) :
     tsupport f.val ⊆ U.carrier :=
-  (show ContDiff ℝ ∞ f.val ∧ HasCompactSupport f.val ∧ tsupport f.val ⊆ U.carrier from f.property).2.2
+  (show ContDiff ℝ ∞ f.val ∧ HasCompactSupport f.val ∧ tsupport f.val ⊆ U.carrier from
+    f.property).2.2
 
 def mkTest (U : Minkowski2Region) (f : ℝ × ℝ → ℝ) (h1 : ContDiff ℝ ∞ f)
     (h2 : HasCompactSupport f) (h3 : tsupport f ⊆ U.carrier) : regionTestSubmodule U :=
@@ -286,7 +307,8 @@ private theorem regionGreen_pair_P_symm (U : Minkowski2Region)
     ∫ p : ℝ × ℝ, f.val p * extendZero U (fun x => box2 (extendZero U u.val) x.val) p =
       ∫ p : ℝ × ℝ, g.val p * extendZero U u.val p := by
   obtain ⟨ρ, W, hρ_sm, -, hρ_ts, hW_open, hfW, hρW⟩ :=
-    exists_smooth_cutoff_on_compact_subset_open (test_hasCompactSupport f) U.isOpen (test_tsupport f)
+    exists_smooth_cutoff_on_compact_subset_open (test_hasCompactSupport f) U.isOpen
+      (test_tsupport f)
   let u' : ℝ × ℝ → ℝ := fun p => ρ p * extendZero U u.val p
   have hu'_sm : ContDiff ℝ ∞ u' := by
     rw [contDiff_iff_contDiffAt]
@@ -353,6 +375,128 @@ private theorem regionToSmooth_choose_eq {U : Minkowski2Region}
     h.choose.val x.val = v.val x :=
   congrFun (congrArg Subtype.val h.choose_spec) x
 
+private def regionP (U : Minkowski2Region) :
+    regionSmoothSubmodule U →ₗ[ℝ] regionSmoothSubmodule U where
+  toFun u :=
+    ⟨fun x => box2 (extendZero U u.val) x.val, by
+      change ContDiffOn ℝ ∞ (extendZero U (fun x => box2 (extendZero U u.val) x.val)) U.carrier
+      refine (contDiffOn_box2 U.isOpen (smooth_contDiffOn u)).congr fun p hp => ?_
+      exact extendZero_val U (fun x => box2 (extendZero U u.val) x.val) ⟨p, hp⟩⟩
+  map_add' u v := by
+    ext x
+    change box2 (extendZero U (u.val + v.val)) x.val =
+      box2 (extendZero U u.val) x.val + box2 (extendZero U v.val) x.val
+    rw [extendZero_add]
+    exact box2_add_on U.isOpen (smooth_contDiffOn u) (smooth_contDiffOn v) x.property
+  map_smul' c u := by
+    ext x
+    change box2 (extendZero U (c • u.val)) x.val = c * box2 (extendZero U u.val) x.val
+    rw [extendZero_smul]
+    exact box2_smul_on U.isOpen c (smooth_contDiffOn u) x.property
+
+private def regionE_ret (U : Minkowski2Region) :
+    regionTestSubmodule U →ₗ[ℝ] regionSmoothSubmodule U where
+  toFun f :=
+    ⟨fun x => E_ret f.val x.val, by
+      change ContDiffOn ℝ ∞ (extendZero U (fun x => E_ret f.val x.val)) U.carrier
+      refine (contDiff_E_ret (test_contDiff f) (test_hasCompactSupport f)).contDiffOn.congr
+        fun p hp => extendZero_val U (fun x => E_ret f.val x.val) ⟨p, hp⟩⟩
+  map_add' f g := by
+    ext x
+    change E_ret (f.val + g.val) x.val = E_ret f.val x.val + E_ret g.val x.val
+    rw [E_ret_add ((test_contDiff f).continuous.integrable_of_hasCompactSupport
+        (test_hasCompactSupport f))
+      ((test_contDiff g).continuous.integrable_of_hasCompactSupport (test_hasCompactSupport g))]
+    rfl
+  map_smul' c f := by
+    ext x
+    change E_ret (c • f.val) x.val = c * E_ret f.val x.val
+    rw [E_ret_smul]
+    rfl
+
+private def regionE_adv (U : Minkowski2Region) :
+    regionTestSubmodule U →ₗ[ℝ] regionSmoothSubmodule U where
+  toFun f :=
+    ⟨fun x => E_adv f.val x.val, by
+      change ContDiffOn ℝ ∞ (extendZero U (fun x => E_adv f.val x.val)) U.carrier
+      refine (contDiff_E_adv (test_contDiff f) (test_hasCompactSupport f)).contDiffOn.congr
+        fun p hp => extendZero_val U (fun x => E_adv f.val x.val) ⟨p, hp⟩⟩
+  map_add' f g := by
+    ext x
+    change E_adv (f.val + g.val) x.val = E_adv f.val x.val + E_adv g.val x.val
+    rw [E_adv_add ((test_contDiff f).continuous.integrable_of_hasCompactSupport
+        (test_hasCompactSupport f))
+      ((test_contDiff g).continuous.integrable_of_hasCompactSupport (test_hasCompactSupport g))]
+    rfl
+  map_smul' c f := by
+    ext x
+    change E_adv (c • f.val) x.val = c * E_adv f.val x.val
+    rw [E_adv_smul]
+    rfl
+
+private theorem regionPair_integrable (U : Minkowski2Region)
+    (f : regionTestSubmodule U) (u : regionSmoothSubmodule U) :
+    Integrable (fun p : ℝ × ℝ => f.val p * extendZero U u.val p) volume := by
+  have hcont : Continuous (fun p => f.val p * extendZero U u.val p) := by
+    rw [continuous_iff_continuousAt]
+    intro p
+    by_cases hp : p ∈ U.carrier
+    · exact (test_contDiff f).continuous.continuousAt.mul
+        (((smooth_contDiffOn u).continuousOn p hp).continuousAt (U.isOpen.mem_nhds hp))
+    · have hnot : p ∉ tsupport f.val := fun h => hp (test_tsupport f h)
+      refine (continuousAt_const (y := (0 : ℝ))).congr ?_
+      filter_upwards [isClosed_closure.isOpen_compl.mem_nhds hnot] with q hq
+      rw [image_eq_zero_of_notMem_tsupport hq, zero_mul]
+  exact hcont.integrable_of_hasCompactSupport (test_hasCompactSupport f).mul_right
+
+private def regionPair (U : Minkowski2Region) :
+    regionTestSubmodule U →ₗ[ℝ] regionSmoothSubmodule U →ₗ[ℝ] ℝ where
+  toFun f :=
+    { toFun := fun u => ∫ p : ℝ × ℝ, f.val p * extendZero U u.val p
+      map_add' := fun u v => by
+        have hrew : ∀ p : ℝ × ℝ, f.val p * extendZero U (u.val + v.val) p =
+            f.val p * extendZero U u.val p + f.val p * extendZero U v.val p := fun p => by
+          rw [extendZero_add, Pi.add_apply, mul_add]
+        change ∫ p, f.val p * extendZero U (u.val + v.val) p = _
+        simp_rw [hrew]
+        exact integral_add (regionPair_integrable U f u) (regionPair_integrable U f v)
+      map_smul' := fun c u => by
+        change ∫ p, f.val p * extendZero U (c • u.val) p =
+          c * ∫ p, f.val p * extendZero U u.val p
+        have hrew : (fun p : ℝ × ℝ => f.val p * extendZero U (c • u.val) p) =
+            fun p => c * (f.val p * extendZero U u.val p) := by
+          ext p; rw [extendZero_smul, Pi.smul_apply, smul_eq_mul]; ring
+        rw [hrew, integral_const_mul] }
+  map_add' f g := by
+    ext u
+    change ∫ p, (f.val p + g.val p) * extendZero U u.val p =
+      (∫ p, f.val p * extendZero U u.val p) + ∫ p, g.val p * extendZero U u.val p
+    have hrew : ∀ p : ℝ × ℝ, (f.val p + g.val p) * extendZero U u.val p =
+        f.val p * extendZero U u.val p + g.val p * extendZero U u.val p := fun p => by ring
+    simp_rw [hrew]
+    exact integral_add (regionPair_integrable U f u) (regionPair_integrable U g u)
+  map_smul' c f := by
+    ext u
+    change ∫ p, (c * f.val p) * extendZero U u.val p =
+      c * ∫ p, f.val p * extendZero U u.val p
+    have hrew : (fun p : ℝ × ℝ => (c * f.val p) * extendZero U u.val p) =
+        fun p => c * (f.val p * extendZero U u.val p) := by
+      ext p; ring
+    rw [hrew, integral_const_mul]
+
+private def regionMulSmooth (U : Minkowski2Region) :
+    regionSmoothSubmodule U →ₗ[ℝ] regionSmoothSubmodule U →ₗ[ℝ] regionSmoothSubmodule U where
+  toFun u :=
+    { toFun := fun v =>
+        ⟨u.val * v.val, by
+          change ContDiffOn ℝ ∞ (extendZero U (u.val * v.val)) U.carrier
+          rw [extendZero_mul]
+          exact (smooth_contDiffOn u).mul (smooth_contDiffOn v)⟩
+      map_add' := fun _ _ => by ext x; dsimp; ring
+      map_smul' := fun _ _ => by ext x; dsimp; ring }
+  map_add' := fun _ _ => by ext v x; dsimp; ring
+  map_smul' := fun _ _ => by ext v x; dsimp; ring
+
 def regionGreenSystem (U : Minkowski2Region) :
     GreenHyperbolicSystem U.toGlobHypSpacetime where
   isClosed_causalFuture {K} hK := by
@@ -410,17 +554,7 @@ def regionGreenSystem (U : Minkowski2Region) :
   SmoothFn := regionSmoothSubmodule U
   eval := (regionSmoothSubmodule U).subtype
   eval_injective := Subtype.val_injective
-  mulSmooth :=
-    { toFun := fun u =>
-        { toFun := fun v =>
-            ⟨u.val * v.val, by
-              change ContDiffOn ℝ ∞ (extendZero U (u.val * v.val)) U.carrier
-              rw [extendZero_mul]
-              exact (smooth_contDiffOn u).mul (smooth_contDiffOn v)⟩
-          map_add' := fun v₁ v₂ => by ext x; dsimp; ring
-          map_smul' := fun c v => by ext x; dsimp; ring }
-      map_add' := fun u₁ u₂ => by ext v x; dsimp; ring
-      map_smul' := fun c u => by ext v x; dsimp; ring }
+  mulSmooth := regionMulSmooth U
   eval_mulSmooth u v x := rfl
   TestFn := regionTestSubmodule U
   toSmooth := regionToSmooth U
@@ -471,23 +605,7 @@ def regionGreenSystem (U : Minkowski2Region) :
     refine ⟨mkTest U ρ hρ_sm hρ_comp hρ_ts, Subtype.val ⁻¹' W,
       hW_open.preimage continuous_subtypeVal,
       fun x hx => hKW ⟨x, hx, rfl⟩, fun x hx => hρW x.val hx⟩
-  P :=
-    { toFun := fun u =>
-        ⟨fun x => box2 (extendZero U u.val) x.val, by
-          change ContDiffOn ℝ ∞ (extendZero U (fun x => box2 (extendZero U u.val) x.val)) U.carrier
-          refine (contDiffOn_box2 U.isOpen (smooth_contDiffOn u)).congr fun p hp => ?_
-          exact extendZero_val U (fun x => box2 (extendZero U u.val) x.val) ⟨p, hp⟩⟩
-      map_add' := fun u v => by
-        ext x
-        change box2 (extendZero U (u.val + v.val)) x.val =
-          box2 (extendZero U u.val) x.val + box2 (extendZero U v.val) x.val
-        rw [extendZero_add]
-        exact box2_add_on U.isOpen (smooth_contDiffOn u) (smooth_contDiffOn v) x.property
-      map_smul' := fun c u => by
-        ext x
-        change box2 (extendZero U (c • u.val)) x.val = c * box2 (extendZero U u.val) x.val
-        rw [extendZero_smul]
-        exact box2_smul_on U.isOpen c (smooth_contDiffOn u) x.property }
+  P := regionP U
   P_local {u v W} hW heq x hx := by
     have hW' : IsOpen (Subtype.val '' W) :=
       U.isOpen.isOpenMap_subtypeVal W hW
@@ -495,42 +613,8 @@ def regionGreenSystem (U : Minkowski2Region) :
     obtain ⟨y, hy, rfl⟩ := hp
     rw [extendZero_val, extendZero_val]
     exact heq y hy
-  E_ret :=
-    { toFun := fun f =>
-        ⟨fun x => E_ret f.val x.val, by
-          change ContDiffOn ℝ ∞ (extendZero U (fun x => E_ret f.val x.val)) U.carrier
-          refine (contDiff_E_ret (test_contDiff f) (test_hasCompactSupport f)).contDiffOn.congr
-            fun p hp => extendZero_val U (fun x => E_ret f.val x.val) ⟨p, hp⟩⟩
-      map_add' := fun f g => by
-        ext x
-        change E_ret (f.val + g.val) x.val = E_ret f.val x.val + E_ret g.val x.val
-        rw [E_ret_add ((test_contDiff f).continuous.integrable_of_hasCompactSupport
-            (test_hasCompactSupport f))
-          ((test_contDiff g).continuous.integrable_of_hasCompactSupport (test_hasCompactSupport g))]
-        rfl
-      map_smul' := fun c f => by
-        ext x
-        change E_ret (c • f.val) x.val = c * E_ret f.val x.val
-        rw [E_ret_smul]
-        rfl }
-  E_adv :=
-    { toFun := fun f =>
-        ⟨fun x => E_adv f.val x.val, by
-          change ContDiffOn ℝ ∞ (extendZero U (fun x => E_adv f.val x.val)) U.carrier
-          refine (contDiff_E_adv (test_contDiff f) (test_hasCompactSupport f)).contDiffOn.congr
-            fun p hp => extendZero_val U (fun x => E_adv f.val x.val) ⟨p, hp⟩⟩
-      map_add' := fun f g => by
-        ext x
-        change E_adv (f.val + g.val) x.val = E_adv f.val x.val + E_adv g.val x.val
-        rw [E_adv_add ((test_contDiff f).continuous.integrable_of_hasCompactSupport
-            (test_hasCompactSupport f))
-          ((test_contDiff g).continuous.integrable_of_hasCompactSupport (test_hasCompactSupport g))]
-        rfl
-      map_smul' := fun c f => by
-        ext x
-        change E_adv (c • f.val) x.val = c * E_adv f.val x.val
-        rw [E_adv_smul]
-        rfl }
+  E_ret := regionE_ret U
+  E_adv := regionE_adv U
   P_E_ret f := by
     ext x
     change box2 (extendZero U (fun y => E_ret f.val y.val)) x.val = f.val x.val
@@ -573,67 +657,7 @@ def regionGreenSystem (U : Minkowski2Region) :
       have : y = ⟨q, hqU⟩ := Subtype.ext hyq
       rwa [← this]
     exact ⟨⟨q, hqU⟩, hq_mem, hxq⟩
-  pair :=
-    { toFun := fun f =>
-        { toFun := fun u => ∫ p : ℝ × ℝ, f.val p * extendZero U u.val p
-          map_add' := fun u v => by
-            have hint : ∀ w : regionSmoothSubmodule U,
-                Integrable (fun p : ℝ × ℝ => f.val p * extendZero U w.val p) volume := by
-              intro w
-              have hcont : Continuous (fun p => f.val p * extendZero U w.val p) := by
-                rw [continuous_iff_continuousAt]
-                intro p
-                by_cases hp : p ∈ U.carrier
-                · exact (test_contDiff f).continuous.continuousAt.mul
-                    (((smooth_contDiffOn w).continuousOn p hp).continuousAt (U.isOpen.mem_nhds hp))
-                · have hnot : p ∉ tsupport f.val := fun h => hp (test_tsupport f h)
-                  refine (continuousAt_const (y := (0 : ℝ))).congr ?_
-                  filter_upwards [isClosed_closure.isOpen_compl.mem_nhds hnot] with q hq
-                  rw [image_eq_zero_of_notMem_tsupport hq, zero_mul]
-              exact hcont.integrable_of_hasCompactSupport (test_hasCompactSupport f).mul_right
-            have hrew : ∀ p : ℝ × ℝ, f.val p * extendZero U (u.val + v.val) p =
-                f.val p * extendZero U u.val p + f.val p * extendZero U v.val p := fun p => by
-              rw [extendZero_add, Pi.add_apply, mul_add]
-            change ∫ p, f.val p * extendZero U (u.val + v.val) p = _
-            simp_rw [hrew]
-            exact integral_add (hint u) (hint v)
-          map_smul' := fun c u => by
-            change ∫ p, f.val p * extendZero U (c • u.val) p =
-              c * ∫ p, f.val p * extendZero U u.val p
-            have hrew : (fun p : ℝ × ℝ => f.val p * extendZero U (c • u.val) p) =
-                fun p => c * (f.val p * extendZero U u.val p) := by
-              ext p; rw [extendZero_smul, Pi.smul_apply, smul_eq_mul]; ring
-            rw [hrew, integral_const_mul] }
-      map_add' := fun f g => by
-        ext u
-        have hint : ∀ h : regionTestSubmodule U,
-            Integrable (fun p : ℝ × ℝ => h.val p * extendZero U u.val p) volume := by
-          intro h
-          have hcont : Continuous (fun p => h.val p * extendZero U u.val p) := by
-            rw [continuous_iff_continuousAt]
-            intro p
-            by_cases hp : p ∈ U.carrier
-            · exact (test_contDiff h).continuous.continuousAt.mul
-                (((smooth_contDiffOn u).continuousOn p hp).continuousAt (U.isOpen.mem_nhds hp))
-            · have hnot : p ∉ tsupport h.val := fun hm => hp (test_tsupport h hm)
-              refine (continuousAt_const (y := (0 : ℝ))).congr ?_
-              filter_upwards [isClosed_closure.isOpen_compl.mem_nhds hnot] with q hq
-              rw [image_eq_zero_of_notMem_tsupport hq, zero_mul]
-          exact hcont.integrable_of_hasCompactSupport (test_hasCompactSupport h).mul_right
-        change ∫ p, (f.val p + g.val p) * extendZero U u.val p =
-          (∫ p, f.val p * extendZero U u.val p) + ∫ p, g.val p * extendZero U u.val p
-        have hrew : ∀ p : ℝ × ℝ, (f.val p + g.val p) * extendZero U u.val p =
-            f.val p * extendZero U u.val p + g.val p * extendZero U u.val p := fun p => by ring
-        simp_rw [hrew]
-        exact integral_add (hint f) (hint g)
-      map_smul' := fun c f => by
-        ext u
-        change ∫ p, (c * f.val p) * extendZero U u.val p =
-          c * ∫ p, f.val p * extendZero U u.val p
-        have hrew : (fun p : ℝ × ℝ => (c * f.val p) * extendZero U u.val p) =
-            fun p => c * (f.val p * extendZero U u.val p) := by
-          ext p; ring
-        rw [hrew, integral_const_mul] }
+  pair := regionPair U
   pair_local f u hzero := by
     change ∫ p : ℝ × ℝ, f.val p * extendZero U u.val p = 0
     have h0 : ∀ p : ℝ × ℝ, f.val p * extendZero U u.val p = 0 := by
@@ -670,6 +694,8 @@ end Regions
 
 section IsometricMorphisms
 
+set_option genSizeOfSpec false in
+set_option genInjectivity false in
 structure Minkowski2IsoMorphism (U V : Minkowski2Region) where
   map : ℝ × ℝ → ℝ × ℝ
   mapsTo : MapsTo map U.carrier V.carrier
@@ -870,8 +896,10 @@ def Minkowski2IsoMorphism.toLocMorphism {U V : Minkowski2Region}
     LocMorphism U.toGlobHypSpacetime V.toGlobHypSpacetime where
   map x := ⟨ψ.map x.val, ψ.mapsTo x.property⟩
   isOpenEmbedding := by
-    have hcont : Continuous (fun x : U.carrier => (⟨ψ.map x.val, ψ.mapsTo x.property⟩ : V.carrier)) :=
-      (ψ.contDiffOn.continuousOn.comp_continuous continuous_subtypeVal fun x => x.property).subtype_mk _
+    have hcont : Continuous
+        (fun x : U.carrier => (⟨ψ.map x.val, ψ.mapsTo x.property⟩ : V.carrier)) :=
+      (ψ.contDiffOn.continuousOn.comp_continuous continuous_subtypeVal
+        fun x => x.property).subtype_mk _
     have hinj : Function.Injective
         (fun x : U.carrier => (⟨ψ.map x.val, ψ.mapsTo x.property⟩ : V.carrier)) :=
       fun x y h => Subtype.ext (ψ.injOn x.property y.property (congrArg Subtype.val h))
@@ -901,7 +929,8 @@ def Minkowski2IsoMorphism.toLocMorphism {U V : Minkowski2Region}
       exact him_open.preimage continuous_subtypeVal
     exact Topology.IsOpenEmbedding.of_continuous_injective_isOpenMap hcont hinj hopen
   causallyConvex x y z hxz hzy := by
-    obtain ⟨w, hwU, hwz⟩ := ψ.causallyConvex x.val x.property y.val y.property z.val z.property hxz hzy
+    obtain ⟨w, hwU, hwz⟩ :=
+      ψ.causallyConvex x.val x.property y.val y.property z.val z.property hxz hzy
     exact ⟨⟨w, hwU⟩, Subtype.ext hwz⟩
   preservesCausalOrder x y := ψ.preservesCausalOrder x.val x.property y.val y.property
 
@@ -1090,10 +1119,12 @@ def lorentzBoostIso (η : ℝ) : Minkowski2IsoMorphism fullPlane fullPlane where
       rw [Real.cosh_eq, Real.sinh_eq]; ring
     have hexp_sub : Real.cosh η - Real.sinh η = Real.exp (-η) := by
       rw [Real.cosh_eq, Real.sinh_eq]; ring
-    have h1 : ∀ p : ℝ × ℝ, (toNull (lorentzBoostCLM η p)).1 = Real.exp η * (toNull p).1 := fun p => by
+    have h1 : ∀ p : ℝ × ℝ, (toNull (lorentzBoostCLM η p)).1 =
+        Real.exp η * (toNull p).1 := fun p => by
       rw [lorentzBoostCLM_apply, toNull_apply, toNull_apply, ← hexp_add]
       dsimp only; ring
-    have h2 : ∀ p : ℝ × ℝ, (toNull (lorentzBoostCLM η p)).2 = Real.exp (-η) * (toNull p).2 := fun p => by
+    have h2 : ∀ p : ℝ × ℝ, (toNull (lorentzBoostCLM η p)).2 =
+        Real.exp (-η) * (toNull p).2 := fun p => by
       rw [lorentzBoostCLM_apply, toNull_apply, toNull_apply, ← hexp_sub]
       dsimp only; ring
     rw [h1 x, h1 y, h2 x, h2 y, mul_le_mul_iff_right₀ (Real.exp_pos η),
@@ -1160,7 +1191,8 @@ theorem box2_comp_of_nullDiag {U V : Set (ℝ × ℝ)} (hU : IsOpen U) (hV : IsO
     rw [hψ_eq _ hrU, toNull_fromNull, hV₀_eq _ hrV₀]
   have hΨ_fderiv_1 : ∀ r ∈ Ω, fderiv ℝ Ψ r (1, 0) = (dFirst A r, 0) := by
     intro r hr
-    have hd : DifferentiableAt ℝ Ψ r := (hΨ_sm.contDiffAt (hΩ.mem_nhds hr)).differentiableAt (by simp)
+    have hd : DifferentiableAt ℝ Ψ r :=
+      (hΨ_sm.contDiffAt (hΩ.mem_nhds hr)).differentiableAt (by simp)
     have h1 : fderiv ℝ A r (1, 0) = (fderiv ℝ Ψ r (1, 0)).1 := by
       have hc := ((ContinuousLinearMap.fst ℝ ℝ ℝ).hasFDerivAt.comp r hd.hasFDerivAt).fderiv
       change fderiv ℝ ((ContinuousLinearMap.fst ℝ ℝ ℝ) ∘ Ψ) r (1, 0) = _
@@ -1174,7 +1206,8 @@ theorem box2_comp_of_nullDiag {U V : Set (ℝ × ℝ)} (hU : IsOpen U) (hV : IsO
     · rw [← h2]; exact (hdiag r hr).2
   have hΨ_fderiv_2 : ∀ r ∈ Ω, fderiv ℝ Ψ r (0, 1) = (0, dSecond B r) := by
     intro r hr
-    have hd : DifferentiableAt ℝ Ψ r := (hΨ_sm.contDiffAt (hΩ.mem_nhds hr)).differentiableAt (by simp)
+    have hd : DifferentiableAt ℝ Ψ r :=
+      (hΨ_sm.contDiffAt (hΩ.mem_nhds hr)).differentiableAt (by simp)
     have h1 : fderiv ℝ A r (0, 1) = (fderiv ℝ Ψ r (0, 1)).1 := by
       have hc := ((ContinuousLinearMap.fst ℝ ℝ ℝ).hasFDerivAt.comp r hd.hasFDerivAt).fderiv
       change fderiv ℝ ((ContinuousLinearMap.fst ℝ ℝ ℝ) ∘ Ψ) r (0, 1) = _
@@ -1304,6 +1337,7 @@ theorem Minkowski2IsoMorphism.box2_comp {U V : Minkowski2Region}
 
 def Minkowski2IsoMorphism.pushTestFn {U V : Minkowski2Region}
     (ψ : Minkowski2IsoMorphism U V) (f : regionTestSubmodule U) : regionTestSubmodule V := by
+  classical
   let g : ℝ × ℝ → ℝ := fun y =>
     if y ∈ ψ.map '' U.carrier then f.val (Function.invFunOn ψ.map U.carrier y) else 0
   have hK : IsCompact (ψ.map '' tsupport f.val) :=
@@ -1345,12 +1379,14 @@ def Minkowski2IsoMorphism.toGreenMorphism {U V : Minkowski2Region}
   pushTest :=
     { toFun := ψ.pushTestFn
       map_add' := fun f₁ f₂ => by
+        classical
         apply Subtype.ext; ext y
         change (if y ∈ ψ.map '' U.carrier then (f₁.val + f₂.val) _ else 0) =
           (if y ∈ ψ.map '' U.carrier then f₁.val _ else 0) +
           (if y ∈ ψ.map '' U.carrier then f₂.val _ else 0)
         split_ifs <;> simp
       map_smul' := fun c f => by
+        classical
         apply Subtype.ext; ext y
         change (if y ∈ ψ.map '' U.carrier then (c • f.val) _ else 0) =
           c * (if y ∈ ψ.map '' U.carrier then f.val _ else 0)
@@ -1367,6 +1403,7 @@ def Minkowski2IsoMorphism.toGreenMorphism {U V : Minkowski2Region}
       map_smul' := fun c u => Subtype.ext (funext fun _ => rfl) }
   eval_pullSmooth _ _ := rfl
   eval_pushTest_map f x := by
+    classical
     change (if ψ.map x.val ∈ ψ.map '' U.carrier
       then f.val (Function.invFunOn ψ.map U.carrier (ψ.map x.val)) else 0) = f.val x.val
     have hmem : ψ.map x.val ∈ ψ.map '' U.carrier := ⟨x.val, x.property, rfl⟩
@@ -1374,11 +1411,13 @@ def Minkowski2IsoMorphism.toGreenMorphism {U V : Minkowski2Region}
       ψ.injOn (Function.invFunOn_mem hmem) x.property (Function.invFunOn_eq hmem)
     simp only [hmem, ↓reduceIte, hinv]
   eval_pushTest_notMem f {y} hy := by
+    classical
     change (if y.val ∈ ψ.map '' U.carrier
       then f.val (Function.invFunOn ψ.map U.carrier y.val) else 0) = 0
     have hnot : y.val ∉ ψ.map '' U.carrier := fun ⟨x, hxU, hxy⟩ => hy ⟨⟨x, hxU⟩, Subtype.ext hxy⟩
     simp only [hnot, ↓reduceIte]
   tsupport_pushTest f := by
+    classical
     intro y hy
     have hsup : Subtype.val '' Function.support (fun z : V.carrier => (ψ.pushTestFn f).val z.val) ⊆
         Function.support (ψ.pushTestFn f).val := by
@@ -1424,6 +1463,7 @@ def Minkowski2IsoMorphism.toGreenMorphism {U V : Minkowski2Region}
     rw [hloc]
     exact ψ.box2_comp (smooth_contDiffOn uR) x.property
   pair_push f u := by
+    classical
     let fR : regionTestSubmodule U := f
     let uR : regionSmoothSubmodule V := u
     have : (volume : Measure (ℝ × ℝ)).IsAddHaarMeasure := volume_prod_real_isAddHaarMeasure
@@ -1478,6 +1518,7 @@ theorem freeScalarPush_injective {U V : Minkowski2Region} (ψ : Minkowski2IsoMor
 
 theorem freeScalarPush_id (U : Minkowski2Region) (a : freeScalarWeylCStar U) :
     freeScalarPush (Minkowski2IsoMorphism.id U) a = a := by
+  classical
   have heq : (Minkowski2IsoMorphism.id U).toGreenMorphism.toSympHom =
       SympHom.id (regionGreenSystem U).symplecticSpace.toPresymplecticSpace := by
     ext x
@@ -1510,6 +1551,7 @@ theorem freeScalarPush_comp {U V W : Minkowski2Region}
     (ψ₂ : Minkowski2IsoMorphism V W) (ψ₁ : Minkowski2IsoMorphism U V)
     (a : freeScalarWeylCStar U) :
     freeScalarPush (ψ₂.comp ψ₁) a = freeScalarPush ψ₂ (freeScalarPush ψ₁ a) := by
+  classical
   have heq : (ψ₂.comp ψ₁).toGreenMorphism.toSympHom =
       ψ₂.toGreenMorphism.toSympHom.comp ψ₁.toGreenMorphism.toSympHom := by
     ext x
@@ -1606,7 +1648,8 @@ private theorem null_le_of_precedes {x y : ℝ × ℝ} (h : PlanePrecedes x y) :
 private theorem cauchySet_antichain {V : Minkowski2Region} {S : Set V.carrier}
     (hS : @IsCauchySet V.carrier V.causalOrder S) {s₁ s₂ : V.carrier} (hs₁ : s₁ ∈ S) (hs₂ : s₂ ∈ S)
     (hle : PlanePrecedes s₁.val s₂.val) : s₁ = s₂ := by
-  have hchain : IsChain (fun a b : V.carrier => PlanePrecedes a.val b.val) ({s₁, s₂} : Set V.carrier) := by
+  have hchain : IsChain (fun a b : V.carrier => PlanePrecedes a.val b.val)
+      ({s₁, s₂} : Set V.carrier) := by
     intro a ha b hb _
     rcases ha with rfl | rfl <;> rcases hb with rfl | rfl
     · exact Or.inl (planePrecedes_refl _)
@@ -1619,213 +1662,439 @@ private theorem cauchySet_antichain {V : Minkowski2Region} {S : Set V.carrier}
   have h2 : s₂ = s := huniq s₂ ⟨hsub (mem_insert_of_mem _ (mem_singleton _)), hs₂⟩
   exact h1.trans h2.symm
 
+private theorem region_null_convex (V : Minkowski2Region) :
+    ∀ a ∈ toNull '' V.carrier, ∀ b ∈ toNull '' V.carrier, ∀ r : ℝ × ℝ,
+      a.1 ≤ r.1 → a.2 ≤ r.2 → r.1 ≤ b.1 → r.2 ≤ b.2 → r ∈ toNull '' V.carrier := by
+  rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩ r h1 h2 h3 h4
+  refine ⟨fromNull r, V.causallyConvex x hx y hy (fromNull r) ?_ ?_, toNull_fromNull r⟩
+  · rw [planePrecedes_iff_null, toNull_fromNull]; exact ⟨h1, h2⟩
+  · rw [planePrecedes_iff_null, toNull_fromNull]; exact ⟨h3, h4⟩
+
+private theorem past_inter_cauchyFuture_bdd_u {V : Minkowski2Region} {S : Set V.carrier}
+    (hS : @IsCauchySet V.carrier V.causalOrder S) (z₀ : V.carrier) :
+    ∃ L : ℝ, ∀ q ∈ {q : ℝ × ℝ | q ∈ toNull '' V.carrier ∧
+      q.1 ≤ (toNull z₀.val).1 ∧ q.2 ≤ (toNull z₀.val).2 ∧
+      ∃ s ∈ S, (toNull s.val).1 ≤ q.1 ∧ (toNull s.val).2 ≤ q.2}, L ≤ q.1 := by
+  let Ω := toNull '' V.carrier
+  let u₀ := (toNull z₀.val).1
+  let v₀ := (toNull z₀.val).2
+  have hΩ_conv := region_null_convex V
+  have hS'_anti : ∀ s₁ ∈ S, ∀ s₂ ∈ S,
+      (toNull s₁.val).1 ≤ (toNull s₂.val).1 → (toNull s₁.val).2 ≤ (toNull s₂.val).2 → s₁ = s₂ :=
+    fun s₁ hs₁ s₂ hs₂ h1 h2 =>
+      cauchySet_antichain hS hs₁ hs₂ ((planePrecedes_iff_null _ _).2 ⟨h1, h2⟩)
+  by_contra hnot
+  push Not at hnot
+  have hex : ∀ m : ℝ, ∃ s ∈ S, (toNull s.val).1 < m ∧ (toNull s.val).2 ≤ v₀ := by
+    intro m
+    obtain ⟨q, hqA, hqm⟩ := hnot m
+    obtain ⟨s, hs, hsq1, hsq2⟩ := hqA.2.2.2
+    exact ⟨s, hs, lt_of_le_of_lt hsq1 hqm, hsq2.trans hqA.2.2.1⟩
+  obtain ⟨s₀, hs₀, -, hs₀v⟩ := hex 0
+  have hseq : ∃ t : ℕ → V.carrier,
+      (∀ n, t n ∈ S) ∧ (∀ n, (toNull (t n).val).2 ≤ v₀) ∧
+      (∀ n, (toNull (t (n + 1)).val).1 < (toNull (t n).val).1 - 1) := by
+    choose next hnextS hnext1 hnext2 using
+      fun (p : {s : V.carrier // s ∈ S ∧ (toNull s.val).2 ≤ v₀}) =>
+        hex ((toNull p.val.val).1 - 1)
+    let f : ℕ → {s : V.carrier // s ∈ S ∧ (toNull s.val).2 ≤ v₀} :=
+      Nat.rec ⟨s₀, hs₀, hs₀v⟩ fun _ cur => ⟨next cur, hnextS cur, hnext2 cur⟩
+    exact ⟨fun n => (f n).val, fun n => (f n).property.1, fun n => (f n).property.2,
+      fun n => hnext1 (f n)⟩
+  obtain ⟨t, htS, htv, htu⟩ := hseq
+  have htu_bound : ∀ n : ℕ, (toNull (t n).val).1 ≤ (toNull (t 0).val).1 - n := by
+    intro n
+    induction n with
+    | zero => simp
+    | succ k ih =>
+      have hk := htu k
+      push_cast
+      linarith
+  have htv_inc : StrictMono (fun n => (toNull (t n).val).2) := by
+    refine strictMono_nat_of_lt_succ fun n => ?_
+    by_contra hle
+    push Not at hle
+    have hlt : (toNull (t (n + 1)).val).1 < (toNull (t n).val).1 := by linarith [htu n]
+    have heq := hS'_anti (t (n + 1)) (htS (n + 1)) (t n) (htS n) hlt.le hle
+    rw [heq] at hlt
+    exact lt_irrefl _ hlt
+  let bstar : ℝ := ⨆ n : ℕ, (toNull (t n).val).2
+  have hbdd_b : BddAbove (range (fun n : ℕ => (toNull (t n).val).2)) :=
+    ⟨v₀, by rintro _ ⟨n, rfl⟩; exact htv n⟩
+  have hb_le_v₀ : bstar ≤ v₀ := ciSup_le htv
+  have hb_gt : ∀ n : ℕ, (toNull (t n).val).2 < bstar := fun n =>
+    lt_of_lt_of_le (htv_inc (Nat.lt_succ_self n)) (le_ciSup hbdd_b (n + 1))
+  have hray_in : ∀ u : ℝ, u ≤ u₀ → (u, bstar) ∈ Ω := by
+    intro u hu
+    obtain ⟨n, hn⟩ := exists_nat_gt ((toNull (t 0).val).1 - u)
+    have htn_u : (toNull (t n).val).1 ≤ u := by linarith [htu_bound n]
+    exact hΩ_conv (toNull (t n).val) ⟨(t n).val, (t n).property, rfl⟩
+      (toNull z₀.val) ⟨z₀.val, z₀.property, rfl⟩ (u, bstar) htn_u (hb_gt n).le hu hb_le_v₀
+  let C₀ : Set V.carrier := {x : V.carrier | (toNull x.val).1 ≤ u₀ ∧ (toNull x.val).2 = bstar}
+  have hC₀_chain : IsChain (fun a b : V.carrier => PlanePrecedes a.val b.val) C₀ := by
+    intro x hx y hy _
+    rcases le_total (toNull x.val).1 (toNull y.val).1 with h1 | h1
+    · exact Or.inl ((planePrecedes_iff_null _ _).2 ⟨h1, by rw [hx.2, hy.2]⟩)
+    · exact Or.inr ((planePrecedes_iff_null _ _).2 ⟨h1, by rw [hx.2, hy.2]⟩)
+  obtain ⟨C, hC, hC₀sub⟩ := hC₀_chain.exists_maxChain
+  obtain ⟨s, ⟨hsC, hsS⟩, -⟩ := hS C hC
+  have hs_comp : ∀ u : ℝ, u ≤ u₀ →
+      ((toNull s.val).1 ≤ u ∧ (toNull s.val).2 ≤ bstar) ∨
+      (u ≤ (toNull s.val).1 ∧ bstar ≤ (toNull s.val).2) := by
+    intro u hu
+    obtain ⟨p, hpV, hpnull⟩ := hray_in u hu
+    have hpC : (⟨p, hpV⟩ : V.carrier) ∈ C :=
+      hC₀sub ⟨by rw [hpnull]; exact hu, by rw [hpnull]⟩
+    by_cases hEq : s = ⟨p, hpV⟩
+    · left; rw [hEq, hpnull]; exact ⟨le_rfl, le_rfl⟩
+    · rcases hC.1 hsC hpC hEq with h1 | h1
+      · left; have h' := null_le_of_precedes h1; rwa [hpnull] at h'
+      · right; have h' := null_le_of_precedes h1; rwa [hpnull] at h'
+  rcases hs_comp (min ((toNull s.val).1 - 1) u₀) (min_le_right _ _) with ⟨hbad, _⟩ | ⟨_, hge⟩
+  · have : (toNull s.val).1 ≤ (toNull s.val).1 - 1 := hbad.trans (min_le_left _ _)
+    linarith
+  · rcases hs_comp u₀ le_rfl with ⟨hle_u, hle_b⟩ | ⟨hge_u, _⟩
+    · have hb_eq : (toNull s.val).2 = bstar := le_antisymm hle_b hge
+      obtain ⟨n, hn⟩ := exists_nat_gt ((toNull (t 0).val).1 - (toNull s.val).1)
+      have h1 : (toNull (t n).val).1 ≤ (toNull s.val).1 := by linarith [htu_bound n]
+      have h2 : (toNull (t n).val).2 < (toNull s.val).2 := by rw [hb_eq]; exact hb_gt n
+      have heq := hS'_anti (t n) (htS n) s hsS h1 h2.le
+      rw [heq] at h2
+      exact lt_irrefl _ h2
+    · obtain ⟨n, hn⟩ := exists_nat_gt ((toNull (t 0).val).1 - u₀)
+      have h1 : (toNull (t n).val).1 ≤ (toNull s.val).1 := by linarith [htu_bound n]
+      have h2 : (toNull (t n).val).2 < (toNull s.val).2 := lt_of_lt_of_le (hb_gt n) hge
+      have heq := hS'_anti (t n) (htS n) s hsS h1 h2.le
+      rw [heq] at h2
+      exact lt_irrefl _ h2
+
+private theorem past_inter_cauchyFuture_bdd_v {V : Minkowski2Region} {S : Set V.carrier}
+    (hS : @IsCauchySet V.carrier V.causalOrder S) (z₀ : V.carrier) :
+    ∃ L : ℝ, ∀ q ∈ {q : ℝ × ℝ | q ∈ toNull '' V.carrier ∧
+      q.1 ≤ (toNull z₀.val).1 ∧ q.2 ≤ (toNull z₀.val).2 ∧
+      ∃ s ∈ S, (toNull s.val).1 ≤ q.1 ∧ (toNull s.val).2 ≤ q.2}, L ≤ q.2 := by
+  let Ω := toNull '' V.carrier
+  let u₀ := (toNull z₀.val).1
+  let v₀ := (toNull z₀.val).2
+  have hΩ_conv := region_null_convex V
+  have hS'_anti : ∀ s₁ ∈ S, ∀ s₂ ∈ S,
+      (toNull s₁.val).1 ≤ (toNull s₂.val).1 → (toNull s₁.val).2 ≤ (toNull s₂.val).2 → s₁ = s₂ :=
+    fun s₁ hs₁ s₂ hs₂ h1 h2 =>
+      cauchySet_antichain hS hs₁ hs₂ ((planePrecedes_iff_null _ _).2 ⟨h1, h2⟩)
+  by_contra hnot
+  push Not at hnot
+  have hex : ∀ m : ℝ, ∃ s ∈ S, (toNull s.val).2 < m ∧ (toNull s.val).1 ≤ u₀ := by
+    intro m
+    obtain ⟨q, hqA, hqm⟩ := hnot m
+    obtain ⟨s, hs, hsq1, hsq2⟩ := hqA.2.2.2
+    exact ⟨s, hs, lt_of_le_of_lt hsq2 hqm, hsq1.trans hqA.2.1⟩
+  obtain ⟨s₀, hs₀, -, hs₀u⟩ := hex 0
+  have hseq : ∃ t : ℕ → V.carrier,
+      (∀ n, t n ∈ S) ∧ (∀ n, (toNull (t n).val).1 ≤ u₀) ∧
+      (∀ n, (toNull (t (n + 1)).val).2 < (toNull (t n).val).2 - 1) := by
+    choose next hnextS hnext2 hnext1 using
+      fun (p : {s : V.carrier // s ∈ S ∧ (toNull s.val).1 ≤ u₀}) =>
+        hex ((toNull p.val.val).2 - 1)
+    let f2 : ℕ → {s : V.carrier // s ∈ S ∧ (toNull s.val).1 ≤ u₀} :=
+      Nat.rec ⟨s₀, hs₀, hs₀u⟩ fun _ cur => ⟨next cur, hnextS cur, hnext1 cur⟩
+    exact ⟨fun n => (f2 n).val, fun n => (f2 n).property.1, fun n => (f2 n).property.2,
+      fun n => hnext2 (f2 n)⟩
+  obtain ⟨t, htS, htu, htv⟩ := hseq
+  have htv_bound : ∀ n : ℕ, (toNull (t n).val).2 ≤ (toNull (t 0).val).2 - n := by
+    intro n
+    induction n with
+    | zero => simp
+    | succ k ih =>
+      have hk := htv k
+      push_cast
+      linarith
+  have htu_inc : StrictMono (fun n => (toNull (t n).val).1) := by
+    refine strictMono_nat_of_lt_succ fun n => ?_
+    by_contra hle
+    push Not at hle
+    have hlt : (toNull (t (n + 1)).val).2 < (toNull (t n).val).2 := by linarith [htv n]
+    have heq := hS'_anti (t (n + 1)) (htS (n + 1)) (t n) (htS n) hle hlt.le
+    rw [heq] at hlt
+    exact lt_irrefl _ hlt
+  let astar : ℝ := ⨆ n : ℕ, (toNull (t n).val).1
+  have hbdd_a : BddAbove (range (fun n : ℕ => (toNull (t n).val).1)) :=
+    ⟨u₀, by rintro _ ⟨n, rfl⟩; exact htu n⟩
+  have ha_le_u₀ : astar ≤ u₀ := ciSup_le htu
+  have ha_gt : ∀ n : ℕ, (toNull (t n).val).1 < astar := fun n =>
+    lt_of_lt_of_le (htu_inc (Nat.lt_succ_self n)) (le_ciSup hbdd_a (n + 1))
+  have hray_in : ∀ v : ℝ, v ≤ v₀ → (astar, v) ∈ Ω := by
+    intro v hv
+    obtain ⟨n, hn⟩ := exists_nat_gt ((toNull (t 0).val).2 - v)
+    have htn_v : (toNull (t n).val).2 ≤ v := by linarith [htv_bound n]
+    exact hΩ_conv (toNull (t n).val) ⟨(t n).val, (t n).property, rfl⟩
+      (toNull z₀.val) ⟨z₀.val, z₀.property, rfl⟩ (astar, v) (ha_gt n).le htn_v ha_le_u₀ hv
+  let C₀ : Set V.carrier := {x : V.carrier | (toNull x.val).1 = astar ∧ (toNull x.val).2 ≤ v₀}
+  have hC₀_chain : IsChain (fun a b : V.carrier => PlanePrecedes a.val b.val) C₀ := by
+    intro x hx y hy _
+    rcases le_total (toNull x.val).2 (toNull y.val).2 with h2 | h2
+    · exact Or.inl ((planePrecedes_iff_null _ _).2 ⟨by rw [hx.1, hy.1], h2⟩)
+    · exact Or.inr ((planePrecedes_iff_null _ _).2 ⟨by rw [hx.1, hy.1], h2⟩)
+  obtain ⟨C, hC, hC₀sub⟩ := hC₀_chain.exists_maxChain
+  obtain ⟨s, ⟨hsC, hsS⟩, -⟩ := hS C hC
+  have hs_comp : ∀ v : ℝ, v ≤ v₀ →
+      ((toNull s.val).1 ≤ astar ∧ (toNull s.val).2 ≤ v) ∨
+      (astar ≤ (toNull s.val).1 ∧ v ≤ (toNull s.val).2) := by
+    intro v hv
+    obtain ⟨p, hpV, hpnull⟩ := hray_in v hv
+    have hpC : (⟨p, hpV⟩ : V.carrier) ∈ C :=
+      hC₀sub ⟨by rw [hpnull], by rw [hpnull]; exact hv⟩
+    by_cases hEq : s = ⟨p, hpV⟩
+    · left; rw [hEq, hpnull]; exact ⟨le_rfl, le_rfl⟩
+    · rcases hC.1 hsC hpC hEq with h1 | h1
+      · left; have h' := null_le_of_precedes h1; rwa [hpnull] at h'
+      · right; have h' := null_le_of_precedes h1; rwa [hpnull] at h'
+  rcases hs_comp (min ((toNull s.val).2 - 1) v₀) (min_le_right _ _) with ⟨_, hbad⟩ | ⟨hge, _⟩
+  · have : (toNull s.val).2 ≤ (toNull s.val).2 - 1 := hbad.trans (min_le_left _ _)
+    linarith
+  · rcases hs_comp v₀ le_rfl with ⟨hle_a, hle_v⟩ | ⟨_, hge_v⟩
+    · have ha_eq : (toNull s.val).1 = astar := le_antisymm hle_a hge
+      obtain ⟨n, hn⟩ := exists_nat_gt ((toNull (t 0).val).2 - (toNull s.val).2)
+      have h1 : (toNull (t n).val).1 < (toNull s.val).1 := by rw [ha_eq]; exact ha_gt n
+      have h2 : (toNull (t n).val).2 ≤ (toNull s.val).2 := by linarith [htv_bound n]
+      have heq := hS'_anti (t n) (htS n) s hsS h1.le h2
+      rw [heq] at h1
+      exact lt_irrefl _ h1
+    · obtain ⟨n, hn⟩ := exists_nat_gt ((toNull (t 0).val).2 - v₀)
+      have h2 : (toNull (t n).val).2 ≤ (toNull s.val).2 := by linarith [htv_bound n]
+      have h1 : (toNull (t n).val).1 < (toNull s.val).1 := lt_of_lt_of_le (ha_gt n) hge
+      have heq := hS'_anti (t n) (htS n) s hsS h1.le h2
+      rw [heq] at h1
+      exact lt_irrefl _ h1
+
+private theorem past_inter_cauchyFuture_exists_s_of_lt {V : Minkowski2Region} {S : Set V.carrier}
+    (hS : @IsCauchySet V.carrier V.causalOrder S) (z₀ : V.carrier) {sstar : ℝ × ℝ}
+    {sn : ℕ → V.carrier} {φ : ℕ → ℕ}
+    (hsnS : ∀ n, sn n ∈ S)
+    (hsn_le : ∀ n, (toNull (sn n).val).1 ≤ (toNull z₀.val).1 ∧
+      (toNull (sn n).val).2 ≤ (toNull z₀.val).2)
+    (hφlim : Tendsto ((fun n => toNull (sn n).val) ∘ φ) atTop (𝓝 sstar))
+    (hs1 : sstar.1 ≤ (toNull z₀.val).1)
+    (hinf_lt : ∀ N, ∃ k ≥ N, (toNull (sn (φ k)).val).1 < sstar.1) :
+    ∃ s ∈ S, (toNull s.val).1 ≤ sstar.1 ∧ (toNull s.val).2 ≤ sstar.2 := by
+  let Ω := toNull '' V.carrier
+  let v₀ := (toNull z₀.val).2
+  have hΩ_conv := region_null_convex V
+  have hS'_anti : ∀ s₁ ∈ S, ∀ s₂ ∈ S,
+      (toNull s₁.val).1 ≤ (toNull s₂.val).1 → (toNull s₁.val).2 ≤ (toNull s₂.val).2 → s₁ = s₂ :=
+    fun s₁ hs₁ s₂ hs₂ h1 h2 =>
+      cauchySet_antichain hS hs₁ hs₂ ((planePrecedes_iff_null _ _).2 ⟨h1, h2⟩)
+  have hseg_in : ∀ v, sstar.2 < v → v ≤ v₀ → (sstar.1, v) ∈ Ω := by
+    intro v hv1 hv2
+    have hv_ev : ∀ᶠ k in atTop, (toNull (sn (φ k)).val).2 < v :=
+      (continuous_snd.continuousAt.tendsto.comp hφlim).eventually (isOpen_Iio.mem_nhds hv1)
+    rw [eventually_atTop] at hv_ev
+    obtain ⟨N, hN⟩ := hv_ev
+    obtain ⟨k, hkN, hk1⟩ := hinf_lt N
+    exact hΩ_conv (toNull (sn (φ k)).val) ⟨(sn (φ k)).val, (sn (φ k)).property, rfl⟩
+      (toNull z₀.val) ⟨z₀.val, z₀.property, rfl⟩ (sstar.1, v)
+      hk1.le (hN k hkN).le hs1 hv2
+  have hsub_ne : sstar.2 < v₀ := by
+    obtain ⟨k₁, -, hk₁⟩ := hinf_lt 0
+    have hk₂_ex : ∃ k₂, (toNull (sn (φ k₁)).val).1 < (toNull (sn (φ k₂)).val).1 ∧
+        (toNull (sn (φ k₂)).val).1 < sstar.1 := by
+      have hev := (continuous_fst.continuousAt.tendsto.comp hφlim).eventually
+        (isOpen_Ioi.mem_nhds hk₁)
+      rw [eventually_atTop] at hev
+      obtain ⟨N, hN⟩ := hev
+      obtain ⟨k, hkN, hklt⟩ := hinf_lt N
+      exact ⟨k, hN k hkN, hklt⟩
+    obtain ⟨k₂, hk₂⟩ := hk₂_ex
+    have hv_gt : (toNull (sn (φ k₂)).val).2 < (toNull (sn (φ k₁)).val).2 := by
+      by_contra hle
+      push Not at hle
+      have heq' := hS'_anti (sn (φ k₁)) (hsnS (φ k₁)) (sn (φ k₂)) (hsnS (φ k₂))
+        hk₂.1.le hle
+      rw [heq'] at hk₂
+      exact lt_irrefl _ hk₂.1
+    have hle2 : sstar.2 ≤ (toNull (sn (φ k₂)).val).2 := by
+      by_contra hgt2
+      push Not at hgt2
+      have hev := (continuous_snd.continuousAt.tendsto.comp hφlim).eventually
+        (isOpen_Ioi.mem_nhds hgt2)
+      rw [eventually_atTop] at hev
+      obtain ⟨N, hN⟩ := hev
+      have hev1 := (continuous_fst.continuousAt.tendsto.comp hφlim).eventually
+        (isOpen_Ioi.mem_nhds hk₂.2)
+      rw [eventually_atTop] at hev1
+      obtain ⟨N', hN'⟩ := hev1
+      obtain ⟨k, hkN, -⟩ := hinf_lt (max N N')
+      have heq' := hS'_anti (sn (φ k₂)) (hsnS (φ k₂)) (sn (φ k)) (hsnS (φ k))
+        (hN' k (le_trans (le_max_right _ _) hkN)).le
+        (hN k (le_trans (le_max_left _ _) hkN)).le
+      have hlt := hN' k (le_trans (le_max_right _ _) hkN)
+      rw [heq'] at hlt
+      exact lt_irrefl _ hlt
+    exact lt_of_lt_of_le (lt_of_le_of_lt hle2 hv_gt) (hsn_le (φ k₁)).2
+  let C₀ : Set V.carrier := {x | (toNull x.val).1 = sstar.1 ∧
+    sstar.2 < (toNull x.val).2 ∧ (toNull x.val).2 ≤ v₀}
+  have hC₀_chain : IsChain (fun a b : V.carrier => PlanePrecedes a.val b.val) C₀ := by
+    intro x hx y hy _
+    rcases le_total (toNull x.val).2 (toNull y.val).2 with h2 | h2
+    · exact Or.inl ((planePrecedes_iff_null _ _).2 ⟨by rw [hx.1, hy.1], h2⟩)
+    · exact Or.inr ((planePrecedes_iff_null _ _).2 ⟨by rw [hx.1, hy.1], h2⟩)
+  obtain ⟨C, hC, hC₀sub⟩ := hC₀_chain.exists_maxChain
+  obtain ⟨s, ⟨hsC, hsS⟩, -⟩ := hS C hC
+  have hs_comp : ∀ v, sstar.2 < v → v ≤ v₀ →
+      ((toNull s.val).1 ≤ sstar.1 ∧ (toNull s.val).2 ≤ v) ∨
+      (sstar.1 ≤ (toNull s.val).1 ∧ v ≤ (toNull s.val).2) := by
+    intro v hv1 hv2
+    obtain ⟨p, hpV, hpnull⟩ := hseg_in v hv1 hv2
+    have hpC : (⟨p, hpV⟩ : V.carrier) ∈ C :=
+      hC₀sub ⟨by rw [hpnull], by rw [hpnull]; exact hv1, by rw [hpnull]; exact hv2⟩
+    by_cases hEq : s = ⟨p, hpV⟩
+    · left; rw [hEq, hpnull]; exact ⟨le_rfl, le_rfl⟩
+    · rcases hC.1 hsC hpC hEq with h1 | h1
+      · left; have h' := null_le_of_precedes h1; rwa [hpnull] at h'
+      · right; have h' := null_le_of_precedes h1; rwa [hpnull] at h'
+  refine ⟨s, hsS, ?_, ?_⟩
+  · by_contra hgt
+    push Not at hgt
+    rcases hs_comp v₀ hsub_ne le_rfl with ⟨hle, _⟩ | ⟨_, hvge⟩
+    · linarith
+    · obtain ⟨k, -, hk1⟩ := hinf_lt 0
+      have heq' := hS'_anti (sn (φ k)) (hsnS (φ k)) s hsS
+        (hk1.le.trans hgt.le) ((hsn_le (φ k)).2.trans hvge)
+      rw [heq'] at hk1
+      linarith
+  · refine le_of_forall_pos_le_add fun ε hε => ?_
+    set v := min (sstar.2 + ε) v₀
+    have hv1 : sstar.2 < v := lt_min (by linarith) hsub_ne
+    rcases hs_comp v hv1 (min_le_right _ _) with ⟨_, hle⟩ | ⟨hge_u, hge_v⟩
+    · exact hle.trans (min_le_left _ _)
+    · exfalso
+      have hv_ev : ∀ᶠ k in atTop, (toNull (sn (φ k)).val).2 < v :=
+        (continuous_snd.continuousAt.tendsto.comp hφlim).eventually
+          (isOpen_Iio.mem_nhds hv1)
+      rw [eventually_atTop] at hv_ev
+      obtain ⟨N, hN⟩ := hv_ev
+      obtain ⟨k, hkN, hk1⟩ := hinf_lt N
+      have heq' := hS'_anti (sn (φ k)) (hsnS (φ k)) s hsS
+        (hk1.le.trans hge_u) ((hN k hkN).le.trans hge_v)
+      rw [heq'] at hk1
+      linarith
+
+private theorem past_inter_cauchyFuture_exists_s_of_gt {V : Minkowski2Region} {S : Set V.carrier}
+    (hS : @IsCauchySet V.carrier V.causalOrder S) (z₀ : V.carrier) {sstar : ℝ × ℝ}
+    {sn : ℕ → V.carrier} {φ : ℕ → ℕ}
+    (hsnS : ∀ n, sn n ∈ S)
+    (hsn_le : ∀ n, (toNull (sn n).val).1 ≤ (toNull z₀.val).1 ∧
+      (toNull (sn n).val).2 ≤ (toNull z₀.val).2)
+    (hφlim : Tendsto ((fun n => toNull (sn n).val) ∘ φ) atTop (𝓝 sstar))
+    (hs2 : sstar.2 ≤ (toNull z₀.val).2)
+    (hinf_gt : ∀ N, ∃ k ≥ N, sstar.1 < (toNull (sn (φ k)).val).1) :
+    ∃ s ∈ S, (toNull s.val).1 ≤ sstar.1 ∧ (toNull s.val).2 ≤ sstar.2 := by
+  let Ω := toNull '' V.carrier
+  let u₀ := (toNull z₀.val).1
+  have hΩ_conv := region_null_convex V
+  have hS'_anti : ∀ s₁ ∈ S, ∀ s₂ ∈ S,
+      (toNull s₁.val).1 ≤ (toNull s₂.val).1 → (toNull s₁.val).2 ≤ (toNull s₂.val).2 → s₁ = s₂ :=
+    fun s₁ hs₁ s₂ hs₂ h1 h2 =>
+      cauchySet_antichain hS hs₁ hs₂ ((planePrecedes_iff_null _ _).2 ⟨h1, h2⟩)
+  have hle_sstar2 : ∀ k, sstar.1 < (toNull (sn (φ k)).val).1 →
+      (toNull (sn (φ k)).val).2 ≤ sstar.2 := by
+    intro k hk1
+    by_contra hgt2
+    push Not at hgt2
+    have hev1 := (continuous_fst.continuousAt.tendsto.comp hφlim).eventually
+      (isOpen_Iio.mem_nhds hk1)
+    have hev2 := (continuous_snd.continuousAt.tendsto.comp hφlim).eventually
+      (isOpen_Iio.mem_nhds hgt2)
+    rw [eventually_atTop] at hev1 hev2
+    obtain ⟨N₁, hN₁⟩ := hev1
+    obtain ⟨N₂, hN₂⟩ := hev2
+    obtain ⟨k', hk'N, -⟩ := hinf_gt (max N₁ N₂)
+    have heq' := hS'_anti (sn (φ k')) (hsnS (φ k')) (sn (φ k)) (hsnS (φ k))
+      (hN₁ k' (le_trans (le_max_left _ _) hk'N)).le
+      (hN₂ k' (le_trans (le_max_right _ _) hk'N)).le
+    have hlt : (toNull (sn (φ k')).val).1 < (toNull (sn (φ k)).val).1 :=
+      hN₁ k' (le_trans (le_max_left _ _) hk'N)
+    rw [heq'] at hlt
+    exact lt_irrefl _ hlt
+  have hseg_in : ∀ u, sstar.1 < u → u ≤ u₀ → (u, sstar.2) ∈ Ω := by
+    intro u hu1 hu2
+    have hu_ev : ∀ᶠ k in atTop, (toNull (sn (φ k)).val).1 < u :=
+      (continuous_fst.continuousAt.tendsto.comp hφlim).eventually (isOpen_Iio.mem_nhds hu1)
+    rw [eventually_atTop] at hu_ev
+    obtain ⟨N, hN⟩ := hu_ev
+    obtain ⟨k, hkN, hk1⟩ := hinf_gt N
+    exact hΩ_conv (toNull (sn (φ k)).val) ⟨(sn (φ k)).val, (sn (φ k)).property, rfl⟩
+      (toNull z₀.val) ⟨z₀.val, z₀.property, rfl⟩ (u, sstar.2)
+      (hN k hkN).le (hle_sstar2 k hk1) hu2 hs2
+  have hsub_ne : sstar.1 < u₀ := by
+    obtain ⟨k, -, hk1⟩ := hinf_gt 0
+    exact lt_of_lt_of_le hk1 (hsn_le (φ k)).1
+  let C₀ : Set V.carrier := {x | sstar.1 < (toNull x.val).1 ∧
+    (toNull x.val).1 ≤ u₀ ∧ (toNull x.val).2 = sstar.2}
+  have hC₀_chain : IsChain (fun a b : V.carrier => PlanePrecedes a.val b.val) C₀ := by
+    intro x hx y hy _
+    rcases le_total (toNull x.val).1 (toNull y.val).1 with h1 | h1
+    · exact Or.inl ((planePrecedes_iff_null _ _).2 ⟨h1, by rw [hx.2.2, hy.2.2]⟩)
+    · exact Or.inr ((planePrecedes_iff_null _ _).2 ⟨h1, by rw [hx.2.2, hy.2.2]⟩)
+  obtain ⟨C, hC, hC₀sub⟩ := hC₀_chain.exists_maxChain
+  obtain ⟨s, ⟨hsC, hsS⟩, -⟩ := hS C hC
+  have hs_comp : ∀ u, sstar.1 < u → u ≤ u₀ →
+      ((toNull s.val).1 ≤ u ∧ (toNull s.val).2 ≤ sstar.2) ∨
+      (u ≤ (toNull s.val).1 ∧ sstar.2 ≤ (toNull s.val).2) := by
+    intro u hu1 hu2
+    obtain ⟨p, hpV, hpnull⟩ := hseg_in u hu1 hu2
+    have hpC : (⟨p, hpV⟩ : V.carrier) ∈ C :=
+      hC₀sub ⟨by rw [hpnull]; exact hu1, by rw [hpnull]; exact hu2, by rw [hpnull]⟩
+    by_cases hEq : s = ⟨p, hpV⟩
+    · left; rw [hEq, hpnull]; exact ⟨le_rfl, le_rfl⟩
+    · rcases hC.1 hsC hpC hEq with h1 | h1
+      · left; have h' := null_le_of_precedes h1; rwa [hpnull] at h'
+      · right; have h' := null_le_of_precedes h1; rwa [hpnull] at h'
+  refine ⟨s, hsS, ?_, ?_⟩
+  · refine le_of_forall_pos_le_add fun ε hε => ?_
+    set u := min (sstar.1 + ε) u₀
+    have hu1 : sstar.1 < u := lt_min (by linarith) hsub_ne
+    rcases hs_comp u hu1 (min_le_right _ _) with ⟨hle, _⟩ | ⟨hge_u, hge_v⟩
+    · exact hle.trans (min_le_left _ _)
+    · exfalso
+      have hu_ev : ∀ᶠ k in atTop, (toNull (sn (φ k)).val).1 < u :=
+        (continuous_fst.continuousAt.tendsto.comp hφlim).eventually
+          (isOpen_Iio.mem_nhds hu1)
+      rw [eventually_atTop] at hu_ev
+      obtain ⟨N, hN⟩ := hu_ev
+      obtain ⟨k, hkN, hk1⟩ := hinf_gt N
+      have heq' := hS'_anti (sn (φ k)) (hsnS (φ k)) s hsS
+        ((hN k hkN).le.trans hge_u) ((hle_sstar2 k hk1).trans hge_v)
+      have hlt : (toNull (sn (φ k)).val).1 < u := hN k hkN
+      rw [heq'] at hlt
+      linarith
+  · by_contra hgt
+    push Not at hgt
+    rcases hs_comp u₀ hsub_ne le_rfl with ⟨_, hle⟩ | ⟨huge, _⟩
+    · linarith
+    · obtain ⟨k, -, hk1⟩ := hinf_gt 0
+      have hk2 := hle_sstar2 k hk1
+      have heq' := hS'_anti (sn (φ k)) (hsnS (φ k)) s hsS
+        ((hsn_le (φ k)).1.trans huge) (hk2.trans hgt.le)
+      rw [heq'] at hk2
+      linarith
+
 private theorem isCompact_past_inter_cauchyFuture {V : Minkowski2Region} {S : Set V.carrier}
     (hS : @IsCauchySet V.carrier V.causalOrder S) (z₀ : V.carrier) :
     IsCompact {q : ℝ × ℝ | q ∈ toNull '' V.carrier ∧
       q.1 ≤ (toNull z₀.val).1 ∧ q.2 ≤ (toNull z₀.val).2 ∧
       ∃ s ∈ S, (toNull s.val).1 ≤ q.1 ∧ (toNull s.val).2 ≤ q.2} := by
   let Ω := toNull '' V.carrier
-  let S' := toNull '' (Subtype.val '' S)
   let u₀ := (toNull z₀.val).1
   let v₀ := (toNull z₀.val).2
   let A : Set (ℝ × ℝ) := {q | q ∈ Ω ∧ q.1 ≤ u₀ ∧ q.2 ≤ v₀ ∧
     ∃ s ∈ S, (toNull s.val).1 ≤ q.1 ∧ (toNull s.val).2 ≤ q.2}
-  have hΩ_conv : ∀ a ∈ Ω, ∀ b ∈ Ω, ∀ r : ℝ × ℝ,
-      a.1 ≤ r.1 → a.2 ≤ r.2 → r.1 ≤ b.1 → r.2 ≤ b.2 → r ∈ Ω := by
-    rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩ r h1 h2 h3 h4
-    refine ⟨fromNull r, V.causallyConvex x hx y hy (fromNull r) ?_ ?_, toNull_fromNull r⟩
-    · rw [planePrecedes_iff_null, toNull_fromNull]; exact ⟨h1, h2⟩
-    · rw [planePrecedes_iff_null, toNull_fromNull]; exact ⟨h3, h4⟩
+  have hΩ_conv := region_null_convex V
   have hS'_anti : ∀ s₁ ∈ S, ∀ s₂ ∈ S,
-      (toNull s₁.val).1 ≤ (toNull s₂.val).1 → (toNull s₁.val).2 ≤ (toNull s₂.val).2 → s₁ = s₂ := by
-    intro s₁ hs₁ s₂ hs₂ h1 h2
-    exact cauchySet_antichain hS hs₁ hs₂ ((planePrecedes_iff_null _ _).2 ⟨h1, h2⟩)
-  have hbdd_u : ∃ L : ℝ, ∀ q ∈ A, L ≤ q.1 := by
-    by_contra hnot
-    push Not at hnot
-    have hex : ∀ m : ℝ, ∃ s ∈ S, (toNull s.val).1 < m ∧ (toNull s.val).2 ≤ v₀ := by
-      intro m
-      obtain ⟨q, hqA, hqm⟩ := hnot m
-      obtain ⟨s, hs, hsq1, hsq2⟩ := hqA.2.2.2
-      exact ⟨s, hs, lt_of_le_of_lt hsq1 hqm, hsq2.trans hqA.2.2.1⟩
-    have hstep : ∀ s : V.carrier, s ∈ S → (toNull s.val).2 ≤ v₀ →
-        ∃ s' ∈ S, (toNull s'.val).1 < min ((toNull s.val).1 - 1) ((toNull s.val).1) ∧
-          (toNull s'.val).2 ≤ v₀ := fun s _ _ => hex _
-    obtain ⟨s₀, hs₀, -, hs₀v⟩ := hex 0
-    have hseq : ∃ t : ℕ → V.carrier,
-        (∀ n, t n ∈ S) ∧ (∀ n, (toNull (t n).val).2 ≤ v₀) ∧
-        (∀ n, (toNull (t (n + 1)).val).1 < (toNull (t n).val).1 - 1) := by
-      choose next hnextS hnext1 hnext2 using fun (p : {s : V.carrier // s ∈ S ∧ (toNull s.val).2 ≤ v₀}) =>
-        hex ((toNull p.val.val).1 - 1)
-      let f : ℕ → {s : V.carrier // s ∈ S ∧ (toNull s.val).2 ≤ v₀} :=
-        Nat.rec ⟨s₀, hs₀, hs₀v⟩ fun _ cur => ⟨next cur, hnextS cur, hnext2 cur⟩
-      exact ⟨fun n => (f n).val, fun n => (f n).property.1, fun n => (f n).property.2,
-        fun n => hnext1 (f n)⟩
-    obtain ⟨t, htS, htv, htu⟩ := hseq
-    have htu_bound : ∀ n : ℕ, (toNull (t n).val).1 ≤ (toNull (t 0).val).1 - n := by
-      intro n
-      induction n with
-      | zero => simp
-      | succ k ih =>
-        have hk := htu k
-        push_cast
-        linarith
-    have htv_inc : StrictMono (fun n => (toNull (t n).val).2) := by
-      refine strictMono_nat_of_lt_succ fun n => ?_
-      by_contra hle
-      push Not at hle
-      have hlt : (toNull (t (n + 1)).val).1 < (toNull (t n).val).1 := by linarith [htu n]
-      have heq := hS'_anti (t (n + 1)) (htS (n + 1)) (t n) (htS n) hlt.le hle
-      rw [heq] at hlt
-      exact lt_irrefl _ hlt
-    let bstar : ℝ := ⨆ n : ℕ, (toNull (t n).val).2
-    have hbdd_b : BddAbove (range (fun n : ℕ => (toNull (t n).val).2)) :=
-      ⟨v₀, by rintro _ ⟨n, rfl⟩; exact htv n⟩
-    have hb_le_v₀ : bstar ≤ v₀ := ciSup_le htv
-    have hb_gt : ∀ n : ℕ, (toNull (t n).val).2 < bstar := fun n =>
-      lt_of_lt_of_le (htv_inc (Nat.lt_succ_self n)) (le_ciSup hbdd_b (n + 1))
-    have hray_in : ∀ u : ℝ, u ≤ u₀ → (u, bstar) ∈ Ω := by
-      intro u hu
-      obtain ⟨n, hn⟩ := exists_nat_gt ((toNull (t 0).val).1 - u)
-      have htn_u : (toNull (t n).val).1 ≤ u := by linarith [htu_bound n]
-      exact hΩ_conv (toNull (t n).val) ⟨(t n).val, (t n).property, rfl⟩
-        (toNull z₀.val) ⟨z₀.val, z₀.property, rfl⟩ (u, bstar) htn_u (hb_gt n).le hu hb_le_v₀
-    let C₀ : Set V.carrier := {x : V.carrier | (toNull x.val).1 ≤ u₀ ∧ (toNull x.val).2 = bstar}
-    have hC₀_chain : IsChain (fun a b : V.carrier => PlanePrecedes a.val b.val) C₀ := by
-      intro x hx y hy _
-      rcases le_total (toNull x.val).1 (toNull y.val).1 with h1 | h1
-      · exact Or.inl ((planePrecedes_iff_null _ _).2 ⟨h1, by rw [hx.2, hy.2]⟩)
-      · exact Or.inr ((planePrecedes_iff_null _ _).2 ⟨h1, by rw [hx.2, hy.2]⟩)
-    obtain ⟨C, hC, hC₀sub⟩ := hC₀_chain.exists_maxChain
-    obtain ⟨s, ⟨hsC, hsS⟩, -⟩ := hS C hC
-    have hs_comp : ∀ u : ℝ, u ≤ u₀ →
-        ((toNull s.val).1 ≤ u ∧ (toNull s.val).2 ≤ bstar) ∨
-        (u ≤ (toNull s.val).1 ∧ bstar ≤ (toNull s.val).2) := by
-      intro u hu
-      obtain ⟨p, hpV, hpnull⟩ := hray_in u hu
-      have hpC : (⟨p, hpV⟩ : V.carrier) ∈ C :=
-        hC₀sub ⟨by rw [hpnull]; exact hu, by rw [hpnull]⟩
-      by_cases hEq : s = ⟨p, hpV⟩
-      · left; rw [hEq, hpnull]; exact ⟨le_rfl, le_rfl⟩
-      · rcases hC.1 hsC hpC hEq with h1 | h1
-        · left; have h' := null_le_of_precedes h1; rwa [hpnull] at h'
-        · right; have h' := null_le_of_precedes h1; rwa [hpnull] at h'
-    rcases hs_comp (min ((toNull s.val).1 - 1) u₀) (min_le_right _ _) with ⟨hbad, _⟩ | ⟨_, hge⟩
-    · have : (toNull s.val).1 ≤ (toNull s.val).1 - 1 := hbad.trans (min_le_left _ _)
-      linarith
-    · rcases hs_comp u₀ le_rfl with ⟨hle_u, hle_b⟩ | ⟨hge_u, _⟩
-      · have hb_eq : (toNull s.val).2 = bstar := le_antisymm hle_b hge
-        obtain ⟨n, hn⟩ := exists_nat_gt ((toNull (t 0).val).1 - (toNull s.val).1)
-        have h1 : (toNull (t n).val).1 ≤ (toNull s.val).1 := by linarith [htu_bound n]
-        have h2 : (toNull (t n).val).2 < (toNull s.val).2 := by rw [hb_eq]; exact hb_gt n
-        have heq := hS'_anti (t n) (htS n) s hsS h1 h2.le
-        rw [heq] at h2
-        exact lt_irrefl _ h2
-      · have h1 : (toNull (t 0).val).1 ≤ (toNull s.val).1 := by
-          have : (toNull (t 0).val).1 ≤ u₀ := by
-            obtain ⟨q, hqA, -⟩ := hnot 0
-            obtain ⟨s', hs', hsq1, -⟩ := hqA.2.2.2
-            by_cases h : (toNull (t 0).val).1 ≤ u₀
-            · exact h
-            · push Not at h
-              exfalso
-              obtain ⟨n, hn⟩ := exists_nat_gt ((toNull (t 0).val).1 - u₀)
-              have : (toNull (t n).val).1 ≤ u₀ := by linarith [htu_bound n]
-              have hle := hS'_anti (t n) (htS n) s hsS (this.trans hge_u) ((hb_gt n).le.trans hge)
-              have hlt := hb_gt n
-              rw [hle] at hlt
-              linarith
-          exact this.trans hge_u
-        have h2 : (toNull (t 0).val).2 < (toNull s.val).2 := lt_of_lt_of_le (hb_gt 0) hge
-        have heq := hS'_anti (t 0) (htS 0) s hsS h1 h2.le
-        rw [heq] at h2
-        exact lt_irrefl _ h2
-  have hbdd_v : ∃ L : ℝ, ∀ q ∈ A, L ≤ q.2 := by
-    by_contra hnot
-    push Not at hnot
-    have hex : ∀ m : ℝ, ∃ s ∈ S, (toNull s.val).2 < m ∧ (toNull s.val).1 ≤ u₀ := by
-      intro m
-      obtain ⟨q, hqA, hqm⟩ := hnot m
-      obtain ⟨s, hs, hsq1, hsq2⟩ := hqA.2.2.2
-      exact ⟨s, hs, lt_of_le_of_lt hsq2 hqm, hsq1.trans hqA.2.1⟩
-    obtain ⟨s₀, hs₀, -, hs₀u⟩ := hex 0
-    have hseq : ∃ t : ℕ → V.carrier,
-        (∀ n, t n ∈ S) ∧ (∀ n, (toNull (t n).val).1 ≤ u₀) ∧
-        (∀ n, (toNull (t (n + 1)).val).2 < (toNull (t n).val).2 - 1) := by
-      choose next hnextS hnext2 hnext1 using fun (p : {s : V.carrier // s ∈ S ∧ (toNull s.val).1 ≤ u₀}) =>
-        hex ((toNull p.val.val).2 - 1)
-      let f2 : ℕ → {s : V.carrier // s ∈ S ∧ (toNull s.val).1 ≤ u₀} :=
-        Nat.rec ⟨s₀, hs₀, hs₀u⟩ fun _ cur => ⟨next cur, hnextS cur, hnext1 cur⟩
-      exact ⟨fun n => (f2 n).val, fun n => (f2 n).property.1, fun n => (f2 n).property.2,
-        fun n => hnext2 (f2 n)⟩
-    obtain ⟨t, htS, htu, htv⟩ := hseq
-    have htv_bound : ∀ n : ℕ, (toNull (t n).val).2 ≤ (toNull (t 0).val).2 - n := by
-      intro n
-      induction n with
-      | zero => simp
-      | succ k ih =>
-        have hk := htv k
-        push_cast
-        linarith
-    have htu_inc : StrictMono (fun n => (toNull (t n).val).1) := by
-      refine strictMono_nat_of_lt_succ fun n => ?_
-      by_contra hle
-      push Not at hle
-      have hlt : (toNull (t (n + 1)).val).2 < (toNull (t n).val).2 := by linarith [htv n]
-      have heq := hS'_anti (t (n + 1)) (htS (n + 1)) (t n) (htS n) hle hlt.le
-      rw [heq] at hlt
-      exact lt_irrefl _ hlt
-    let astar : ℝ := ⨆ n : ℕ, (toNull (t n).val).1
-    have hbdd_a : BddAbove (range (fun n : ℕ => (toNull (t n).val).1)) :=
-      ⟨u₀, by rintro _ ⟨n, rfl⟩; exact htu n⟩
-    have ha_le_u₀ : astar ≤ u₀ := ciSup_le htu
-    have ha_gt : ∀ n : ℕ, (toNull (t n).val).1 < astar := fun n =>
-      lt_of_lt_of_le (htu_inc (Nat.lt_succ_self n)) (le_ciSup hbdd_a (n + 1))
-    have hray_in : ∀ v : ℝ, v ≤ v₀ → (astar, v) ∈ Ω := by
-      intro v hv
-      obtain ⟨n, hn⟩ := exists_nat_gt ((toNull (t 0).val).2 - v)
-      have htn_v : (toNull (t n).val).2 ≤ v := by linarith [htv_bound n]
-      exact hΩ_conv (toNull (t n).val) ⟨(t n).val, (t n).property, rfl⟩
-        (toNull z₀.val) ⟨z₀.val, z₀.property, rfl⟩ (astar, v) (ha_gt n).le htn_v ha_le_u₀ hv
-    let C₀ : Set V.carrier := {x : V.carrier | (toNull x.val).1 = astar ∧ (toNull x.val).2 ≤ v₀}
-    have hC₀_chain : IsChain (fun a b : V.carrier => PlanePrecedes a.val b.val) C₀ := by
-      intro x hx y hy _
-      rcases le_total (toNull x.val).2 (toNull y.val).2 with h2 | h2
-      · exact Or.inl ((planePrecedes_iff_null _ _).2 ⟨by rw [hx.1, hy.1], h2⟩)
-      · exact Or.inr ((planePrecedes_iff_null _ _).2 ⟨by rw [hx.1, hy.1], h2⟩)
-    obtain ⟨C, hC, hC₀sub⟩ := hC₀_chain.exists_maxChain
-    obtain ⟨s, ⟨hsC, hsS⟩, -⟩ := hS C hC
-    have hs_comp : ∀ v : ℝ, v ≤ v₀ →
-        ((toNull s.val).1 ≤ astar ∧ (toNull s.val).2 ≤ v) ∨
-        (astar ≤ (toNull s.val).1 ∧ v ≤ (toNull s.val).2) := by
-      intro v hv
-      obtain ⟨p, hpV, hpnull⟩ := hray_in v hv
-      have hpC : (⟨p, hpV⟩ : V.carrier) ∈ C :=
-        hC₀sub ⟨by rw [hpnull], by rw [hpnull]; exact hv⟩
-      by_cases hEq : s = ⟨p, hpV⟩
-      · left; rw [hEq, hpnull]; exact ⟨le_rfl, le_rfl⟩
-      · rcases hC.1 hsC hpC hEq with h1 | h1
-        · left; have h' := null_le_of_precedes h1; rwa [hpnull] at h'
-        · right; have h' := null_le_of_precedes h1; rwa [hpnull] at h'
-    rcases hs_comp (min ((toNull s.val).2 - 1) v₀) (min_le_right _ _) with ⟨_, hbad⟩ | ⟨hge, _⟩
-    · have : (toNull s.val).2 ≤ (toNull s.val).2 - 1 := hbad.trans (min_le_left _ _)
-      linarith
-    · rcases hs_comp v₀ le_rfl with ⟨hle_a, hle_v⟩ | ⟨_, hge_v⟩
-      · have ha_eq : (toNull s.val).1 = astar := le_antisymm hle_a hge
-        obtain ⟨n, hn⟩ := exists_nat_gt ((toNull (t 0).val).2 - (toNull s.val).2)
-        have h1 : (toNull (t n).val).1 < (toNull s.val).1 := by rw [ha_eq]; exact ha_gt n
-        have h2 : (toNull (t n).val).2 ≤ (toNull s.val).2 := by linarith [htv_bound n]
-        have heq := hS'_anti (t n) (htS n) s hsS h1.le h2
-        rw [heq] at h1
-        exact lt_irrefl _ h1
-      · obtain ⟨n, hn⟩ := exists_nat_gt ((toNull (t 0).val).2 - v₀)
-        have h2 : (toNull (t n).val).2 ≤ (toNull s.val).2 := by linarith [htv_bound n]
-        have h1 : (toNull (t n).val).1 < (toNull s.val).1 := lt_of_lt_of_le (ha_gt n) hge
-        have heq := hS'_anti (t n) (htS n) s hsS h1.le h2
-        rw [heq] at h1
-        exact lt_irrefl _ h1
-  obtain ⟨Lu, hLu⟩ := hbdd_u
-  obtain ⟨Lv, hLv⟩ := hbdd_v
+      (toNull s₁.val).1 ≤ (toNull s₂.val).1 → (toNull s₁.val).2 ≤ (toNull s₂.val).2 → s₁ = s₂ :=
+    fun s₁ hs₁ s₂ hs₂ h1 h2 =>
+      cauchySet_antichain hS hs₁ hs₂ ((planePrecedes_iff_null _ _).2 ⟨h1, h2⟩)
+  obtain ⟨Lu, hLu⟩ := past_inter_cauchyFuture_bdd_u hS z₀
+  obtain ⟨Lv, hLv⟩ := past_inter_cauchyFuture_bdd_v hS z₀
   have hA_sub : A ⊆ Icc Lu u₀ ×ˢ Icc Lv v₀ := fun q hq =>
     ⟨⟨hLu q hq, hq.2.1⟩, ⟨hLv q hq, hq.2.2.1⟩⟩
   have hA_closed : IsClosed A := by
@@ -1836,9 +2105,11 @@ private theorem isCompact_past_inter_cauchyFuture {V : Minkowski2Region} {S : Se
     have hp2 : p.2 ≤ v₀ := le_of_tendsto (continuous_snd.continuousAt.tendsto.comp hlim)
       (Eventually.of_forall fun n => (hqn n).2.2.1)
     choose sn hsnS hsn1 hsn2 using fun n => (hqn n).2.2.2
+    have hsn_le : ∀ n, (toNull (sn n).val).1 ≤ u₀ ∧ (toNull (sn n).val).2 ≤ v₀ := fun n =>
+      ⟨(hsn1 n).trans (hqn n).2.1, (hsn2 n).trans (hqn n).2.2.1⟩
     have hsnA : ∀ n, toNull (sn n).val ∈ A := fun n =>
-      ⟨⟨(sn n).val, (sn n).property, rfl⟩, (hsn1 n).trans (hqn n).2.1,
-        (hsn2 n).trans (hqn n).2.2.1, sn n, hsnS n, le_rfl, le_rfl⟩
+      ⟨⟨(sn n).val, (sn n).property, rfl⟩, (hsn_le n).1, (hsn_le n).2,
+        sn n, hsnS n, le_rfl, le_rfl⟩
     have hbox_comp : IsCompact (Icc Lu u₀ ×ˢ Icc Lv v₀) := isCompact_Icc.prod isCompact_Icc
     obtain ⟨sstar, -, φ, hφmono, hφlim⟩ := hbox_comp.isSeqCompact fun n => hA_sub (hsnA n)
     have hs1 : sstar.1 ≤ p.1 :=
@@ -1850,272 +2121,24 @@ private theorem isCompact_past_inter_cauchyFuture {V : Minkowski2Region} {S : Se
         ((continuous_snd.continuousAt.tendsto.comp hlim).comp hφmono.tendsto_atTop)
         (Eventually.of_forall fun k => hsn2 (φ k))
     have hex_s : ∃ s ∈ S, (toNull s.val).1 ≤ sstar.1 ∧ (toNull s.val).2 ≤ sstar.2 := by
-      by_cases heq : ∃ k, (toNull (sn (φ k)).val).1 = sstar.1 ∧ (toNull (sn (φ k)).val).2 = sstar.2
-      · obtain ⟨k, h1, h2⟩ := heq
-        exact ⟨sn (φ k), hsnS (φ k), h1.le, h2.le⟩
-      · push Not at heq
-        have hlt_or_gt : (∀ N, ∃ k ≥ N, (toNull (sn (φ k)).val).1 < sstar.1) ∨
-            (∀ N, ∃ k ≥ N, sstar.1 < (toNull (sn (φ k)).val).1) ∨
-            (∃ N, ∀ k ≥ N, (toNull (sn (φ k)).val).1 = sstar.1) := by
-          by_cases h1 : ∀ N, ∃ k ≥ N, (toNull (sn (φ k)).val).1 < sstar.1
-          · exact Or.inl h1
-          · by_cases h2 : ∀ N, ∃ k ≥ N, sstar.1 < (toNull (sn (φ k)).val).1
-            · exact Or.inr (Or.inl h2)
-            · push Not at h1 h2
-              obtain ⟨N₁, hN₁⟩ := h1
-              obtain ⟨N₂, hN₂⟩ := h2
-              exact Or.inr (Or.inr ⟨max N₁ N₂, fun k hk =>
-                le_antisymm (hN₂ k (le_trans (le_max_right _ _) hk))
-                  (hN₁ k (le_trans (le_max_left _ _) hk))⟩)
-        rcases hlt_or_gt with hinf_lt | hinf_gt | ⟨N₀, hN₀⟩
-        · have hseg_in : ∀ v, sstar.2 < v → v ≤ v₀ → (sstar.1, v) ∈ Ω := by
-            intro v hv1 hv2
-            have hv_ev : ∀ᶠ k in atTop, (toNull (sn (φ k)).val).2 < v :=
-              (continuous_snd.continuousAt.tendsto.comp hφlim).eventually (isOpen_Iio.mem_nhds hv1)
-            rw [eventually_atTop] at hv_ev
-            obtain ⟨N, hN⟩ := hv_ev
-            obtain ⟨k, hkN, hk1⟩ := hinf_lt N
-            exact hΩ_conv (toNull (sn (φ k)).val) ⟨(sn (φ k)).val, (sn (φ k)).property, rfl⟩
-              (toNull z₀.val) ⟨z₀.val, z₀.property, rfl⟩ (sstar.1, v)
-              hk1.le (hN k hkN).le (hs1.trans hp1) hv2
-          have hsub_ne : sstar.2 < v₀ := by
-            obtain ⟨k₁, -, hk₁⟩ := hinf_lt 0
-            have hk₂_ex : ∃ k₂, (toNull (sn (φ k₁)).val).1 < (toNull (sn (φ k₂)).val).1 ∧
-                (toNull (sn (φ k₂)).val).1 < sstar.1 := by
-              have hev := (continuous_fst.continuousAt.tendsto.comp hφlim).eventually
-                (isOpen_Ioi.mem_nhds hk₁)
-              rw [eventually_atTop] at hev
-              obtain ⟨N, hN⟩ := hev
-              obtain ⟨k, hkN, hklt⟩ := hinf_lt N
-              exact ⟨k, hN k hkN, hklt⟩
-            obtain ⟨k₂, hk₂⟩ := hk₂_ex
-            have hv_gt : (toNull (sn (φ k₂)).val).2 < (toNull (sn (φ k₁)).val).2 := by
-              by_contra hle
-              push Not at hle
-              have heq' := hS'_anti (sn (φ k₁)) (hsnS (φ k₁)) (sn (φ k₂)) (hsnS (φ k₂))
-                hk₂.1.le hle
-              rw [heq'] at hk₂
-              exact lt_irrefl _ hk₂.1
-            have : sstar.2 ≤ (toNull (sn (φ k₁)).val).2 := by
-              by_contra hgt
-              push Not at hgt
-              have hev := (continuous_snd.continuousAt.tendsto.comp hφlim).eventually
-                (isOpen_Ioi.mem_nhds hgt)
-              rw [eventually_atTop] at hev
-              obtain ⟨N, hN⟩ := hev
-              have hev1 := (continuous_fst.continuousAt.tendsto.comp hφlim).eventually
-                (isOpen_Ioi.mem_nhds hk₁)
-              rw [eventually_atTop] at hev1
-              obtain ⟨N', hN'⟩ := hev1
-              obtain ⟨k, hkN, -⟩ := hinf_lt (max N N')
-              have heq' := hS'_anti (sn (φ k₁)) (hsnS (φ k₁)) (sn (φ k)) (hsnS (φ k))
-                (hN' k (le_trans (le_max_right _ _) hkN)).le
-                (hN k (le_trans (le_max_left _ _) hkN)).le
-              have := hN' k (le_trans (le_max_right _ _) hkN)
-              rw [heq'] at this
-              exact lt_irrefl _ this
-            have hv_strict : sstar.2 < (toNull (sn (φ k₁)).val).2 := by
-              have hle2 : sstar.2 ≤ (toNull (sn (φ k₂)).val).2 := by
-                by_contra hgt2
-                push Not at hgt2
-                have hev := (continuous_snd.continuousAt.tendsto.comp hφlim).eventually
-                  (isOpen_Ioi.mem_nhds hgt2)
-                rw [eventually_atTop] at hev
-                obtain ⟨N, hN⟩ := hev
-                have hev1 := (continuous_fst.continuousAt.tendsto.comp hφlim).eventually
-                  (isOpen_Ioi.mem_nhds hk₂.2)
-                rw [eventually_atTop] at hev1
-                obtain ⟨N', hN'⟩ := hev1
-                obtain ⟨k, hkN, -⟩ := hinf_lt (max N N')
-                have heq' := hS'_anti (sn (φ k₂)) (hsnS (φ k₂)) (sn (φ k)) (hsnS (φ k))
-                  (hN' k (le_trans (le_max_right _ _) hkN)).le
-                  (hN k (le_trans (le_max_left _ _) hkN)).le
-                have := hN' k (le_trans (le_max_right _ _) hkN)
-                rw [heq'] at this
-                exact lt_irrefl _ this
-              exact lt_of_le_of_lt hle2 hv_gt
-            exact lt_of_lt_of_le hv_strict ((hsn2 (φ k₁)).trans (hqn (φ k₁)).2.2.1)
-          let C₀ : Set V.carrier := {x | (toNull x.val).1 = sstar.1 ∧
-            sstar.2 < (toNull x.val).2 ∧ (toNull x.val).2 ≤ v₀}
-          have hC₀_chain : IsChain (fun a b : V.carrier => PlanePrecedes a.val b.val) C₀ := by
-            intro x hx y hy _
-            rcases le_total (toNull x.val).2 (toNull y.val).2 with h2 | h2
-            · exact Or.inl ((planePrecedes_iff_null _ _).2 ⟨by rw [hx.1, hy.1], h2⟩)
-            · exact Or.inr ((planePrecedes_iff_null _ _).2 ⟨by rw [hx.1, hy.1], h2⟩)
-          obtain ⟨C, hC, hC₀sub⟩ := hC₀_chain.exists_maxChain
-          obtain ⟨s, ⟨hsC, hsS⟩, -⟩ := hS C hC
-          have hs_comp : ∀ v, sstar.2 < v → v ≤ v₀ →
-              ((toNull s.val).1 ≤ sstar.1 ∧ (toNull s.val).2 ≤ v) ∨
-              (sstar.1 ≤ (toNull s.val).1 ∧ v ≤ (toNull s.val).2) := by
-            intro v hv1 hv2
-            obtain ⟨p, hpV, hpnull⟩ := hseg_in v hv1 hv2
-            have hpC : (⟨p, hpV⟩ : V.carrier) ∈ C :=
-              hC₀sub ⟨by rw [hpnull], by rw [hpnull]; exact hv1, by rw [hpnull]; exact hv2⟩
-            by_cases hEq : s = ⟨p, hpV⟩
-            · left; rw [hEq, hpnull]; exact ⟨le_rfl, le_rfl⟩
-            · rcases hC.1 hsC hpC hEq with h1 | h1
-              · left; have h' := null_le_of_precedes h1; rwa [hpnull] at h'
-              · right; have h' := null_le_of_precedes h1; rwa [hpnull] at h'
-          refine ⟨s, hsS, ?_, ?_⟩
-          · by_contra hgt
-            push Not at hgt
-            rcases hs_comp v₀ hsub_ne le_rfl with ⟨hle, _⟩ | ⟨_, hvge⟩
-            · linarith
-            · obtain ⟨k, -, hk1⟩ := hinf_lt 0
-              have heq' := hS'_anti (sn (φ k)) (hsnS (φ k)) s hsS
-                (hk1.le.trans hgt.le) (((hsn2 (φ k)).trans (hqn (φ k)).2.2.1).trans hvge)
-              rw [heq'] at hk1
-              linarith
-          · refine le_of_forall_pos_le_add fun ε hε => ?_
-            set v := min (sstar.2 + ε) v₀
-            have hv1 : sstar.2 < v := lt_min (by linarith) hsub_ne
-            rcases hs_comp v hv1 (min_le_right _ _) with ⟨_, hle⟩ | ⟨hge_u, hge_v⟩
-            · exact hle.trans (min_le_left _ _)
-            · exfalso
-              have hv_ev : ∀ᶠ k in atTop, (toNull (sn (φ k)).val).2 < v :=
-                (continuous_snd.continuousAt.tendsto.comp hφlim).eventually (isOpen_Iio.mem_nhds hv1)
-              rw [eventually_atTop] at hv_ev
-              obtain ⟨N, hN⟩ := hv_ev
-              obtain ⟨k, hkN, hk1⟩ := hinf_lt N
-              have heq' := hS'_anti (sn (φ k)) (hsnS (φ k)) s hsS
-                (hk1.le.trans hge_u) ((hN k hkN).le.trans hge_v)
-              rw [heq'] at hk1
-              linarith
-        · have hseg_in : ∀ u, sstar.1 < u → u ≤ u₀ → (u, sstar.2) ∈ Ω := by
-            intro u hu1 hu2
-            have hu_ev : ∀ᶠ k in atTop, (toNull (sn (φ k)).val).1 < u :=
-              (continuous_fst.continuousAt.tendsto.comp hφlim).eventually (isOpen_Iio.mem_nhds hu1)
-            rw [eventually_atTop] at hu_ev
-            obtain ⟨N, hN⟩ := hu_ev
-            obtain ⟨k, hkN, hk1⟩ := hinf_gt N
-            have hk2 : (toNull (sn (φ k)).val).2 < sstar.2 := by
-              by_contra hge
-              push Not at hge
-              have hev1 := (continuous_fst.continuousAt.tendsto.comp hφlim).eventually
-                (isOpen_Iio.mem_nhds hk1)
-              rw [eventually_atTop] at hev1
-              obtain ⟨N₁, hN₁⟩ := hev1
-              obtain ⟨k', hk'N, hk'1⟩ := hinf_gt N₁
-              have hk'2 : (toNull (sn (φ k')).val).2 > (toNull (sn (φ k)).val).2 := by
-                by_contra hle
-                push Not at hle
-                have heq' := hS'_anti (sn (φ k')) (hsnS (φ k')) (sn (φ k)) (hsnS (φ k))
-                  (hN₁ k' hk'N).le hle
-                have hlt1 : (toNull (sn (φ k')).val).1 < (toNull (sn (φ k)).val).1 := hN₁ k' hk'N
-                rw [heq'] at hlt1
-                exact lt_irrefl _ hlt1
-              have hlt_s : sstar.2 < (toNull (sn (φ k')).val).2 := lt_of_le_of_lt hge hk'2
-              have hev3 := (continuous_snd.continuousAt.tendsto.comp hφlim).eventually
-                (isOpen_Iio.mem_nhds hlt_s)
-              have hev4 := (continuous_fst.continuousAt.tendsto.comp hφlim).eventually
-                (isOpen_Iio.mem_nhds hk'1)
-              rw [eventually_atTop] at hev3 hev4
-              obtain ⟨N₃, hN₃⟩ := hev3
-              obtain ⟨N₄, hN₄⟩ := hev4
-              obtain ⟨k'', hk''N, -⟩ := hinf_gt (max N₃ N₄)
-              have heq' := hS'_anti (sn (φ k'')) (hsnS (φ k'')) (sn (φ k')) (hsnS (φ k'))
-                (hN₄ k'' (le_trans (le_max_right _ _) hk''N)).le
-                (hN₃ k'' (le_trans (le_max_left _ _) hk''N)).le
-              have hlt2 : (toNull (sn (φ k'')).val).1 < (toNull (sn (φ k')).val).1 :=
-                hN₄ k'' (le_trans (le_max_right _ _) hk''N)
-              rw [heq'] at hlt2
-              exact lt_irrefl _ hlt2
-            exact hΩ_conv (toNull (sn (φ k)).val) ⟨(sn (φ k)).val, (sn (φ k)).property, rfl⟩
-              (toNull z₀.val) ⟨z₀.val, z₀.property, rfl⟩ (u, sstar.2)
-              (hN k hkN).le hk2.le hu2 (hs2.trans hp2)
-          have hsub_ne : sstar.1 < u₀ := by
-            obtain ⟨k, -, hk1⟩ := hinf_gt 0
-            exact lt_of_lt_of_le hk1 ((hsn1 (φ k)).trans (hqn (φ k)).2.1)
-          let C₀ : Set V.carrier := {x | sstar.1 < (toNull x.val).1 ∧
-            (toNull x.val).1 ≤ u₀ ∧ (toNull x.val).2 = sstar.2}
-          have hC₀_chain : IsChain (fun a b : V.carrier => PlanePrecedes a.val b.val) C₀ := by
-            intro x hx y hy _
-            rcases le_total (toNull x.val).1 (toNull y.val).1 with h1 | h1
-            · exact Or.inl ((planePrecedes_iff_null _ _).2 ⟨h1, by rw [hx.2.2, hy.2.2]⟩)
-            · exact Or.inr ((planePrecedes_iff_null _ _).2 ⟨h1, by rw [hx.2.2, hy.2.2]⟩)
-          obtain ⟨C, hC, hC₀sub⟩ := hC₀_chain.exists_maxChain
-          obtain ⟨s, ⟨hsC, hsS⟩, -⟩ := hS C hC
-          have hs_comp : ∀ u, sstar.1 < u → u ≤ u₀ →
-              ((toNull s.val).1 ≤ u ∧ (toNull s.val).2 ≤ sstar.2) ∨
-              (u ≤ (toNull s.val).1 ∧ sstar.2 ≤ (toNull s.val).2) := by
-            intro u hu1 hu2
-            obtain ⟨p, hpV, hpnull⟩ := hseg_in u hu1 hu2
-            have hpC : (⟨p, hpV⟩ : V.carrier) ∈ C :=
-              hC₀sub ⟨by rw [hpnull]; exact hu1, by rw [hpnull]; exact hu2, by rw [hpnull]⟩
-            by_cases hEq : s = ⟨p, hpV⟩
-            · left; rw [hEq, hpnull]; exact ⟨le_rfl, le_rfl⟩
-            · rcases hC.1 hsC hpC hEq with h1 | h1
-              · left; have h' := null_le_of_precedes h1; rwa [hpnull] at h'
-              · right; have h' := null_le_of_precedes h1; rwa [hpnull] at h'
-          refine ⟨s, hsS, ?_, ?_⟩
-          · refine le_of_forall_pos_le_add fun ε hε => ?_
-            set u := min (sstar.1 + ε) u₀
-            have hu1 : sstar.1 < u := lt_min (by linarith) hsub_ne
-            rcases hs_comp u hu1 (min_le_right _ _) with ⟨hle, _⟩ | ⟨hge_u, hge_v⟩
-            · exact hle.trans (min_le_left _ _)
-            · exfalso
-              have hu_ev : ∀ᶠ k in atTop, (toNull (sn (φ k)).val).1 < u :=
-                (continuous_fst.continuousAt.tendsto.comp hφlim).eventually (isOpen_Iio.mem_nhds hu1)
-              rw [eventually_atTop] at hu_ev
-              obtain ⟨N, hN⟩ := hu_ev
-              obtain ⟨k, hkN, hk1⟩ := hinf_gt N
-              have hk2 : (toNull (sn (φ k)).val).2 ≤ sstar.2 := by
-                by_contra hgt2
-                push Not at hgt2
-                have hev1 := (continuous_fst.continuousAt.tendsto.comp hφlim).eventually
-                  (isOpen_Iio.mem_nhds hk1)
-                have hev2 := (continuous_snd.continuousAt.tendsto.comp hφlim).eventually
-                  (isOpen_Iio.mem_nhds hgt2)
-                rw [eventually_atTop] at hev1 hev2
-                obtain ⟨N₁, hN₁⟩ := hev1
-                obtain ⟨N₂, hN₂⟩ := hev2
-                obtain ⟨k', hk'N, -⟩ := hinf_gt (max N₁ N₂)
-                have heq' := hS'_anti (sn (φ k')) (hsnS (φ k')) (sn (φ k)) (hsnS (φ k))
-                  (hN₁ k' (le_trans (le_max_left _ _) hk'N)).le
-                  (hN₂ k' (le_trans (le_max_right _ _) hk'N)).le
-                have hlt : (toNull (sn (φ k')).val).1 < (toNull (sn (φ k)).val).1 :=
-                  hN₁ k' (le_trans (le_max_left _ _) hk'N)
-                rw [heq'] at hlt
-                exact lt_irrefl _ hlt
-              have heq' := hS'_anti (sn (φ k)) (hsnS (φ k)) s hsS
-                ((hN k hkN).le.trans hge_u) (hk2.trans hge_v)
-              have hlt : (toNull (sn (φ k)).val).1 < u := hN k hkN
-              rw [heq'] at hlt
-              linarith
-          · by_contra hgt
-            push Not at hgt
-            rcases hs_comp u₀ hsub_ne le_rfl with ⟨_, hle⟩ | ⟨huge, _⟩
-            · linarith
-            · obtain ⟨k, -, hk1⟩ := hinf_gt 0
-              have hk2 : (toNull (sn (φ k)).val).2 ≤ sstar.2 := by
-                by_contra hgt2
-                push Not at hgt2
-                have hev1 := (continuous_fst.continuousAt.tendsto.comp hφlim).eventually
-                  (isOpen_Iio.mem_nhds hk1)
-                have hev2 := (continuous_snd.continuousAt.tendsto.comp hφlim).eventually
-                  (isOpen_Iio.mem_nhds hgt2)
-                rw [eventually_atTop] at hev1 hev2
-                obtain ⟨N₁, hN₁⟩ := hev1
-                obtain ⟨N₂, hN₂⟩ := hev2
-                obtain ⟨k', hk'N, -⟩ := hinf_gt (max N₁ N₂)
-                have heq' := hS'_anti (sn (φ k')) (hsnS (φ k')) (sn (φ k)) (hsnS (φ k))
-                  (hN₁ k' (le_trans (le_max_left _ _) hk'N)).le
-                  (hN₂ k' (le_trans (le_max_right _ _) hk'N)).le
-                have hlt : (toNull (sn (φ k')).val).1 < (toNull (sn (φ k)).val).1 :=
-                  hN₁ k' (le_trans (le_max_left _ _) hk'N)
-                rw [heq'] at hlt
-                exact lt_irrefl _ hlt
-              have heq' := hS'_anti (sn (φ k)) (hsnS (φ k)) s hsS
-                (((hsn1 (φ k)).trans (hqn (φ k)).2.1).trans huge) (hk2.trans hgt.le)
-              rw [heq'] at hk2
-              linarith
-        · have hconst : ∀ k ≥ N₀, sn (φ k) = sn (φ N₀) := by
+      by_cases h1 : ∀ N, ∃ k ≥ N, (toNull (sn (φ k)).val).1 < sstar.1
+      · exact past_inter_cauchyFuture_exists_s_of_lt hS z₀ hsnS hsn_le hφlim (hs1.trans hp1) h1
+      · by_cases h2 : ∀ N, ∃ k ≥ N, sstar.1 < (toNull (sn (φ k)).val).1
+        · exact past_inter_cauchyFuture_exists_s_of_gt hS z₀ hsnS hsn_le hφlim (hs2.trans hp2) h2
+        · push Not at h1 h2
+          obtain ⟨N₁, hN₁⟩ := h1
+          obtain ⟨N₂, hN₂⟩ := h2
+          let N₀ := max N₁ N₂
+          have hN₀ : ∀ k ≥ N₀, (toNull (sn (φ k)).val).1 = sstar.1 := fun k hk =>
+            le_antisymm (hN₂ k (le_trans (le_max_right _ _) hk))
+              (hN₁ k (le_trans (le_max_left _ _) hk))
+          have hconst : ∀ k ≥ N₀, sn (φ k) = sn (φ N₀) := by
             intro k hk
             have hu_eq : (toNull (sn (φ k)).val).1 = (toNull (sn (φ N₀)).val).1 :=
               (hN₀ k hk).trans (hN₀ N₀ le_rfl).symm
-            rcases le_total (toNull (sn (φ k)).val).2 (toNull (sn (φ N₀)).val).2 with h2 | h2
-            · exact hS'_anti _ (hsnS (φ k)) _ (hsnS (φ N₀)) hu_eq.le h2
-            · exact (hS'_anti _ (hsnS (φ N₀)) _ (hsnS (φ k)) hu_eq.ge h2).symm
+            rcases le_total (toNull (sn (φ k)).val).2 (toNull (sn (φ N₀)).val).2 with hle | hle
+            · exact hS'_anti _ (hsnS (φ k)) _ (hsnS (φ N₀)) hu_eq.le hle
+            · exact (hS'_anti _ (hsnS (φ N₀)) _ (hsnS (φ k)) hu_eq.ge hle).symm
           have hlim_eq : toNull (sn (φ N₀)).val = sstar := by
             have hev : (fun k => toNull (sn (φ k)).val) =ᶠ[atTop]
                 fun _ => toNull (sn (φ N₀)).val := by
@@ -2247,6 +2270,300 @@ private theorem isCompact_future_inter_cauchyPast {V : Minkowski2Region} {S : Se
   rw [← him]
   exact hcomp.image continuous_neg
 
+private theorem isClosed_cauchyFuture_set {V : Minkowski2Region} {S : Set V.carrier}
+    (hS : @IsCauchySet V.carrier V.causalOrder S) :
+    IsClosed ({x : V.carrier | ∃ s ∈ S, PlanePrecedes s.val x.val}) := by
+  rw [← isSeqClosed_iff_isClosed]
+  intro xn x hxn hlim
+  have hΩ : IsOpen (toNull '' V.carrier) := toNull.toHomeomorph.isOpenMap V.carrier V.isOpen
+  rw [Metric.isOpen_iff] at hΩ
+  obtain ⟨ε, hε, hball⟩ := hΩ (toNull x.val) ⟨x.val, x.property, rfl⟩
+  let q₀ : ℝ × ℝ := ((toNull x.val).1 + ε / 2, (toNull x.val).2 + ε / 2)
+  have hq₀ : q₀ ∈ toNull '' V.carrier := by
+    refine hball ?_
+    rw [Metric.mem_ball, Prod.dist_eq, max_lt_iff, Real.dist_eq, Real.dist_eq]
+    dsimp only [q₀]
+    constructor <;> rw [add_sub_cancel_left, abs_of_pos (half_pos hε)] <;> linarith
+  obtain ⟨p₀, hp₀V, hp₀eq⟩ := hq₀
+  let z₀ : V.carrier := ⟨p₀, hp₀V⟩
+  have hcomp := isCompact_past_inter_cauchyFuture hS z₀
+  have hev : ∀ᶠ n in atTop, (toNull (xn n).val).1 ≤ (toNull z₀.val).1 ∧
+      (toNull (xn n).val).2 ≤ (toNull z₀.val).2 := by
+    have hcontN : Continuous (fun y : V.carrier => toNull y.val) :=
+      toNull.continuous.comp continuous_subtypeVal
+    have ht1 : Tendsto (fun n => (toNull (xn n).val).1) atTop (𝓝 (toNull x.val).1) :=
+      (continuous_fst.comp hcontN).continuousAt.tendsto.comp hlim
+    have ht2 : Tendsto (fun n => (toNull (xn n).val).2) atTop (𝓝 (toNull x.val).2) :=
+      (continuous_snd.comp hcontN).continuousAt.tendsto.comp hlim
+    have hlt1 : (toNull x.val).1 < (toNull z₀.val).1 := by
+      change (toNull x.val).1 < (toNull p₀).1; rw [hp₀eq]; dsimp [q₀]; linarith
+    have hlt2 : (toNull x.val).2 < (toNull z₀.val).2 := by
+      change (toNull x.val).2 < (toNull p₀).2; rw [hp₀eq]; dsimp [q₀]; linarith
+    filter_upwards [ht1.eventually (isOpen_Iio.mem_nhds hlt1),
+      ht2.eventually (isOpen_Iio.mem_nhds hlt2)] with n h1 h2
+    exact ⟨h1.le, h2.le⟩
+  rw [eventually_atTop] at hev
+  obtain ⟨N, hN⟩ := hev
+  have hmem : ∀ n, toNull (xn (n + N)).val ∈
+      {q : ℝ × ℝ | q ∈ toNull '' V.carrier ∧
+        q.1 ≤ (toNull z₀.val).1 ∧ q.2 ≤ (toNull z₀.val).2 ∧
+        ∃ s ∈ S, (toNull s.val).1 ≤ q.1 ∧ (toNull s.val).2 ≤ q.2} := by
+    intro n
+    obtain ⟨s, hs, hsx⟩ := hxn (n + N)
+    have hle := hN (n + N) (Nat.le_add_left N n)
+    exact ⟨⟨(xn (n + N)).val, (xn (n + N)).property, rfl⟩, hle.1, hle.2,
+      s, hs, (null_le_of_precedes hsx).1, (null_le_of_precedes hsx).2⟩
+  have hlim' : Tendsto (fun n => toNull (xn (n + N)).val) atTop (𝓝 (toNull x.val)) :=
+    ((toNull.continuous.comp continuous_subtypeVal).continuousAt.tendsto.comp hlim).comp
+      (tendsto_add_atTop_nat N)
+  have hxmem := hcomp.isClosed.mem_of_tendsto hlim' (Eventually.of_forall hmem)
+  obtain ⟨s, hs, h1, h2⟩ := hxmem.2.2.2
+  exact ⟨s, hs, (planePrecedes_iff_null _ _).2 ⟨h1, h2⟩⟩
+
+private theorem isClosed_cauchyPast_set {V : Minkowski2Region} {S : Set V.carrier}
+    (hS : @IsCauchySet V.carrier V.causalOrder S) :
+    IsClosed ({x : V.carrier | ∃ s ∈ S, PlanePrecedes x.val s.val}) := by
+  rw [← isSeqClosed_iff_isClosed]
+  intro xn x hxn hlim
+  have hΩ : IsOpen (toNull '' V.carrier) := toNull.toHomeomorph.isOpenMap V.carrier V.isOpen
+  rw [Metric.isOpen_iff] at hΩ
+  obtain ⟨ε, hε, hball⟩ := hΩ (toNull x.val) ⟨x.val, x.property, rfl⟩
+  let q₀ : ℝ × ℝ := ((toNull x.val).1 - ε / 2, (toNull x.val).2 - ε / 2)
+  have hq₀ : q₀ ∈ toNull '' V.carrier := by
+    refine hball ?_
+    rw [Metric.mem_ball, Prod.dist_eq, max_lt_iff, Real.dist_eq, Real.dist_eq]
+    dsimp only [q₀]
+    constructor <;> rw [sub_sub_cancel_left, abs_neg, abs_of_pos (half_pos hε)] <;> linarith
+  obtain ⟨p₀, hp₀V, hp₀eq⟩ := hq₀
+  let z₀ : V.carrier := ⟨p₀, hp₀V⟩
+  have hcomp := isCompact_future_inter_cauchyPast hS z₀
+  have hev : ∀ᶠ n in atTop, (toNull z₀.val).1 ≤ (toNull (xn n).val).1 ∧
+      (toNull z₀.val).2 ≤ (toNull (xn n).val).2 := by
+    have hcontN : Continuous (fun y : V.carrier => toNull y.val) :=
+      toNull.continuous.comp continuous_subtypeVal
+    have ht1 : Tendsto (fun n => (toNull (xn n).val).1) atTop (𝓝 (toNull x.val).1) :=
+      (continuous_fst.comp hcontN).continuousAt.tendsto.comp hlim
+    have ht2 : Tendsto (fun n => (toNull (xn n).val).2) atTop (𝓝 (toNull x.val).2) :=
+      (continuous_snd.comp hcontN).continuousAt.tendsto.comp hlim
+    have hlt1 : (toNull z₀.val).1 < (toNull x.val).1 := by
+      change (toNull p₀).1 < (toNull x.val).1; rw [hp₀eq]; dsimp [q₀]; linarith
+    have hlt2 : (toNull z₀.val).2 < (toNull x.val).2 := by
+      change (toNull p₀).2 < (toNull x.val).2; rw [hp₀eq]; dsimp [q₀]; linarith
+    filter_upwards [ht1.eventually (isOpen_Ioi.mem_nhds hlt1),
+      ht2.eventually (isOpen_Ioi.mem_nhds hlt2)] with n h1 h2
+    exact ⟨h1.le, h2.le⟩
+  rw [eventually_atTop] at hev
+  obtain ⟨N, hN⟩ := hev
+  have hmem : ∀ n, toNull (xn (n + N)).val ∈
+      {q : ℝ × ℝ | q ∈ toNull '' V.carrier ∧
+        (toNull z₀.val).1 ≤ q.1 ∧ (toNull z₀.val).2 ≤ q.2 ∧
+        ∃ s ∈ S, q.1 ≤ (toNull s.val).1 ∧ q.2 ≤ (toNull s.val).2} := by
+    intro n
+    obtain ⟨s, hs, hxs⟩ := hxn (n + N)
+    have hle := hN (n + N) (Nat.le_add_left N n)
+    exact ⟨⟨(xn (n + N)).val, (xn (n + N)).property, rfl⟩, hle.1, hle.2,
+      s, hs, (null_le_of_precedes hxs).1, (null_le_of_precedes hxs).2⟩
+  have hlim' : Tendsto (fun n => toNull (xn (n + N)).val) atTop (𝓝 (toNull x.val)) :=
+    ((toNull.continuous.comp continuous_subtypeVal).continuousAt.tendsto.comp hlim).comp
+      (tendsto_add_atTop_nat N)
+  have hxmem := hcomp.isClosed.mem_of_tendsto hlim' (Eventually.of_forall hmem)
+  obtain ⟨s, hs, h1, h2⟩ := hxmem.2.2.2
+  exact ⟨s, hs, (planePrecedes_iff_null _ _).2 ⟨h1, h2⟩⟩
+
+private theorem isCompact_causalPast_inter_cauchyFuture {V : Minkowski2Region}
+    {S : Set V.carrier} (hS : @IsCauchySet V.carrier V.causalOrder S)
+    {K : Set V.toGlobHypSpacetime.carrier} (hK : IsCompact K) :
+    IsCompact ((causalPast V.toGlobHypSpacetime K : Set V.carrier) ∩
+      {x : V.carrier | ∃ s ∈ S, PlanePrecedes s.val x.val}) := by
+  let Vplus : Set V.carrier := {x | ∃ s ∈ S, PlanePrecedes s.val x.val}
+  have hVplus_closed : IsClosed Vplus := isClosed_cauchyFuture_set hS
+  have hcov : ∀ x ∈ K, ∃ (z : V.carrier) (O : Set V.carrier),
+      IsOpen O ∧ x ∈ O ∧ ∀ y ∈ O, PlanePrecedes y.val z.val := by
+    intro x _
+    have hΩ : IsOpen (toNull '' V.carrier) := toNull.toHomeomorph.isOpenMap V.carrier V.isOpen
+    rw [Metric.isOpen_iff] at hΩ
+    obtain ⟨ε, hε, hball⟩ := hΩ (toNull x.val) ⟨x.val, x.property, rfl⟩
+    let q₀ : ℝ × ℝ := ((toNull x.val).1 + ε / 2, (toNull x.val).2 + ε / 2)
+    have hq₀ : q₀ ∈ toNull '' V.carrier := by
+      refine hball ?_
+      rw [Metric.mem_ball, Prod.dist_eq, max_lt_iff, Real.dist_eq, Real.dist_eq]
+      dsimp only [q₀]
+      constructor <;> rw [add_sub_cancel_left, abs_of_pos (half_pos hε)] <;> linarith
+    obtain ⟨p₀, hp₀V, hp₀eq⟩ := hq₀
+    let O : Set V.carrier := {y | (toNull y.val).1 < q₀.1 ∧ (toNull y.val).2 < q₀.2}
+    refine ⟨⟨p₀, hp₀V⟩, O,
+      (isOpen_lt (continuous_fst.comp (toNull.continuous.comp continuous_subtypeVal))
+        continuous_const).inter
+      (isOpen_lt (continuous_snd.comp (toNull.continuous.comp continuous_subtypeVal))
+        continuous_const),
+      ⟨by dsimp [q₀]; linarith, by dsimp [q₀]; linarith⟩,
+      fun y hy => (planePrecedes_iff_null _ _).2 ⟨by rw [hp₀eq]; exact hy.1.le,
+        by rw [hp₀eq]; exact hy.2.le⟩⟩
+  choose z O hO_open hxO hO_le using hcov
+  obtain ⟨t, ht⟩ := hK.elim_finite_subcover (fun x : K => O x.val x.property)
+    (fun x => hO_open x.val x.property) fun x hx => mem_iUnion.2 ⟨⟨x, hx⟩, hxO x hx⟩
+  have hfin_comp : IsCompact (⋃ x ∈ t, (fun p => fromNull p) ''
+      {q : ℝ × ℝ | q ∈ toNull '' V.carrier ∧
+        q.1 ≤ (toNull (z x.val x.property).val).1 ∧ q.2 ≤ (toNull (z x.val x.property).val).2 ∧
+        ∃ s ∈ S, (toNull s.val).1 ≤ q.1 ∧ (toNull s.val).2 ≤ q.2}) :=
+    t.isCompact_biUnion fun x _ =>
+      (isCompact_past_inter_cauchyFuture hS (z x.val x.property)).image fromNull.continuous
+  let pastK : Set V.carrier := causalPast V.toGlobHypSpacetime K
+  have hcl : IsClosed (pastK ∩ Vplus) :=
+    ((regionGreenSystem V).isClosed_causalPast hK).inter hVplus_closed
+  have hind : Topology.IsInducing (Subtype.val : V.carrier → ℝ × ℝ) :=
+    Topology.IsInducing.subtypeVal
+  change IsCompact (pastK ∩ Vplus)
+  rw [hind.isCompact_iff]
+  have hsub : Subtype.val '' (pastK ∩ Vplus) ⊆
+      ⋃ x ∈ t, (fun p => fromNull p) ''
+        {q : ℝ × ℝ | q ∈ toNull '' V.carrier ∧
+          q.1 ≤ (toNull (z x.val x.property).val).1 ∧
+          q.2 ≤ (toNull (z x.val x.property).val).2 ∧
+          ∃ s ∈ S, (toNull s.val).1 ≤ q.1 ∧ (toNull s.val).2 ≤ q.2} := by
+    rintro _ ⟨w, ⟨⟨y, hyK, hwy⟩, ⟨s, hsS, hsw⟩⟩, rfl⟩
+    obtain ⟨x, hxt, hyO⟩ := mem_iUnion₂.1 (ht hyK)
+    have hwz := planePrecedes_trans hwy (hO_le x.val x.property y hyO)
+    exact mem_iUnion₂.2 ⟨x, hxt, toNull w.val, ⟨⟨w.val, w.property, rfl⟩,
+      (null_le_of_precedes hwz).1, (null_le_of_precedes hwz).2,
+      s, hsS, (null_le_of_precedes hsw).1, (null_le_of_precedes hsw).2⟩,
+      fromNull_toNull w.val⟩
+  refine hfin_comp.of_isClosed_subset ?_ hsub
+  rw [← isSeqClosed_iff_isClosed]
+  intro pn p hpn hlim
+  have hp_in := hfin_comp.isClosed.mem_of_tendsto hlim
+    (Eventually.of_forall fun n => hsub (hpn n))
+  obtain ⟨x, -, q, ⟨⟨p', hp'V, hqp'⟩, -⟩, rfl⟩ := mem_iUnion₂.1 hp_in
+  have hpV : fromNull q ∈ V.carrier := by rw [← hqp', fromNull_toNull]; exact hp'V
+  choose wn hwn hwn_val using hpn
+  have hlim_sub : Tendsto wn atTop (𝓝 (⟨fromNull q, hpV⟩ : V.carrier)) := by
+    rw [Topology.IsInducing.subtypeVal.tendsto_nhds_iff]
+    have hwn_eq : Subtype.val ∘ wn = pn := funext hwn_val
+    rwa [hwn_eq]
+  exact ⟨⟨fromNull q, hpV⟩, hcl.mem_of_tendsto hlim_sub (Eventually.of_forall hwn), rfl⟩
+
+private theorem isCompact_causalFuture_inter_cauchyPast {V : Minkowski2Region}
+    {S : Set V.carrier} (hS : @IsCauchySet V.carrier V.causalOrder S)
+    {K : Set V.toGlobHypSpacetime.carrier} (hK : IsCompact K) :
+    IsCompact ((causalFuture V.toGlobHypSpacetime K : Set V.carrier) ∩
+      {x : V.carrier | ∃ s ∈ S, PlanePrecedes x.val s.val}) := by
+  let Vminus : Set V.carrier := {x | ∃ s ∈ S, PlanePrecedes x.val s.val}
+  have hVminus_closed : IsClosed Vminus := isClosed_cauchyPast_set hS
+  have hcov : ∀ x ∈ K, ∃ (z : V.carrier) (O : Set V.carrier),
+      IsOpen O ∧ x ∈ O ∧ ∀ y ∈ O, PlanePrecedes z.val y.val := by
+    intro x _
+    have hΩ : IsOpen (toNull '' V.carrier) := toNull.toHomeomorph.isOpenMap V.carrier V.isOpen
+    rw [Metric.isOpen_iff] at hΩ
+    obtain ⟨ε, hε, hball⟩ := hΩ (toNull x.val) ⟨x.val, x.property, rfl⟩
+    let q₀ : ℝ × ℝ := ((toNull x.val).1 - ε / 2, (toNull x.val).2 - ε / 2)
+    have hq₀ : q₀ ∈ toNull '' V.carrier := by
+      refine hball ?_
+      rw [Metric.mem_ball, Prod.dist_eq, max_lt_iff, Real.dist_eq, Real.dist_eq]
+      dsimp only [q₀]
+      constructor <;> rw [sub_sub_cancel_left, abs_neg, abs_of_pos (half_pos hε)] <;> linarith
+    obtain ⟨p₀, hp₀V, hp₀eq⟩ := hq₀
+    let O : Set V.carrier := {y | q₀.1 < (toNull y.val).1 ∧ q₀.2 < (toNull y.val).2}
+    refine ⟨⟨p₀, hp₀V⟩, O,
+      (isOpen_lt continuous_const
+        (continuous_fst.comp (toNull.continuous.comp continuous_subtypeVal))).inter
+      (isOpen_lt continuous_const
+        (continuous_snd.comp (toNull.continuous.comp continuous_subtypeVal))),
+      ⟨by dsimp [q₀]; linarith, by dsimp [q₀]; linarith⟩,
+      fun y hy => (planePrecedes_iff_null _ _).2 ⟨by rw [hp₀eq]; exact hy.1.le,
+        by rw [hp₀eq]; exact hy.2.le⟩⟩
+  choose z O hO_open hxO hO_le using hcov
+  obtain ⟨t, ht⟩ := hK.elim_finite_subcover (fun x : K => O x.val x.property)
+    (fun x => hO_open x.val x.property) fun x hx => mem_iUnion.2 ⟨⟨x, hx⟩, hxO x hx⟩
+  have hfin_comp : IsCompact (⋃ x ∈ t, (fun p => fromNull p) ''
+      {q : ℝ × ℝ | q ∈ toNull '' V.carrier ∧
+        (toNull (z x.val x.property).val).1 ≤ q.1 ∧ (toNull (z x.val x.property).val).2 ≤ q.2 ∧
+        ∃ s ∈ S, q.1 ≤ (toNull s.val).1 ∧ q.2 ≤ (toNull s.val).2}) :=
+    t.isCompact_biUnion fun x _ =>
+      (isCompact_future_inter_cauchyPast hS (z x.val x.property)).image fromNull.continuous
+  let futK : Set V.carrier := causalFuture V.toGlobHypSpacetime K
+  have hcl : IsClosed (futK ∩ Vminus) :=
+    ((regionGreenSystem V).isClosed_causalFuture hK).inter hVminus_closed
+  have hind : Topology.IsInducing (Subtype.val : V.carrier → ℝ × ℝ) :=
+    Topology.IsInducing.subtypeVal
+  change IsCompact (futK ∩ Vminus)
+  rw [hind.isCompact_iff]
+  have hsub : Subtype.val '' (futK ∩ Vminus) ⊆
+      ⋃ x ∈ t, (fun p => fromNull p) ''
+        {q : ℝ × ℝ | q ∈ toNull '' V.carrier ∧
+          (toNull (z x.val x.property).val).1 ≤ q.1 ∧
+          (toNull (z x.val x.property).val).2 ≤ q.2 ∧
+          ∃ s ∈ S, q.1 ≤ (toNull s.val).1 ∧ q.2 ≤ (toNull s.val).2} := by
+    rintro _ ⟨w, ⟨⟨y, hyK, hyw⟩, ⟨s, hsS, hws⟩⟩, rfl⟩
+    obtain ⟨x, hxt, hyO⟩ := mem_iUnion₂.1 (ht hyK)
+    have hzw := planePrecedes_trans (hO_le x.val x.property y hyO) hyw
+    exact mem_iUnion₂.2 ⟨x, hxt, toNull w.val, ⟨⟨w.val, w.property, rfl⟩,
+      (null_le_of_precedes hzw).1, (null_le_of_precedes hzw).2,
+      s, hsS, (null_le_of_precedes hws).1, (null_le_of_precedes hws).2⟩,
+      fromNull_toNull w.val⟩
+  refine hfin_comp.of_isClosed_subset ?_ hsub
+  rw [← isSeqClosed_iff_isClosed]
+  intro pn p hpn hlim
+  have hp_in := hfin_comp.isClosed.mem_of_tendsto hlim
+    (Eventually.of_forall fun n => hsub (hpn n))
+  obtain ⟨x, -, q, ⟨⟨p', hp'V, hqp'⟩, -⟩, rfl⟩ := mem_iUnion₂.1 hp_in
+  have hpV : fromNull q ∈ V.carrier := by rw [← hqp', fromNull_toNull]; exact hp'V
+  choose wn hwn hwn_val using hpn
+  have hlim_sub : Tendsto wn atTop (𝓝 (⟨fromNull q, hpV⟩ : V.carrier)) := by
+    rw [Topology.IsInducing.subtypeVal.tendsto_nhds_iff]
+    have hwn_eq : Subtype.val ∘ wn = pn := funext hwn_val
+    rwa [hwn_eq]
+  exact ⟨⟨fromNull q, hpV⟩, hcl.mem_of_tendsto hlim_sub (Eventually.of_forall hwn), rfl⟩
+
+private theorem pullbackTest_of_tsupport_subset_image {U V : Minkowski2Region}
+    (ψ : Minkowski2IsoMorphism U V) (h : (regionGreenSystem V).TestFn)
+    (hts_im : tsupport (h : regionTestSubmodule V).val ⊆ ψ.map '' U.carrier) :
+    ∃ g : (regionGreenSystem U).TestFn, ψ.toGreenMorphism.pushTest g = h := by
+  classical
+  let hR : regionTestSubmodule V := h
+  let gfun : ℝ × ℝ → ℝ := fun u => if u ∈ U.carrier then hR.val (ψ.map u) else 0
+  have hK_g : IsCompact (Function.invFunOn ψ.map U.carrier '' tsupport hR.val) :=
+    (test_hasCompactSupport hR).image_of_continuousOn
+      (ψ.contDiffOn_invFun.continuousOn.mono hts_im)
+  have hK_gU : Function.invFunOn ψ.map U.carrier '' tsupport hR.val ⊆ U.carrier := by
+    rintro _ ⟨y, hy, rfl⟩
+    exact Function.invFunOn_mem (hts_im hy)
+  have hts_g : tsupport gfun ⊆ Function.invFunOn ψ.map U.carrier '' tsupport hR.val := by
+    refine closure_minimal (fun u hu => ?_) hK_g.isClosed
+    by_cases huU : u ∈ U.carrier
+    · have hne : hR.val (ψ.map u) ≠ 0 := by simpa [gfun, huU] using hu
+      have hmem : ψ.map u ∈ ψ.map '' U.carrier := ⟨u, huU, rfl⟩
+      have hinv : Function.invFunOn ψ.map U.carrier (ψ.map u) = u :=
+        ψ.injOn (Function.invFunOn_mem hmem) huU (Function.invFunOn_eq hmem)
+      exact ⟨ψ.map u, subset_tsupport _ hne, hinv⟩
+    · exact (hu (by simp [gfun, huU])).elim
+  have hg_sm : ContDiff ℝ ∞ gfun := by
+    rw [contDiff_iff_contDiffAt]
+    intro u
+    by_cases huU : u ∈ U.carrier
+    · have hev : gfun =ᶠ[𝓝 u] fun z => hR.val (ψ.map z) := by
+        filter_upwards [U.isOpen.mem_nhds huU] with z hz
+        simp [gfun, hz]
+      exact ((test_contDiff hR).contDiffAt.comp u
+        (ψ.contDiffOn.contDiffAt (U.isOpen.mem_nhds huU))).congr_of_eventuallyEq hev
+    · have huK : u ∉ Function.invFunOn ψ.map U.carrier '' tsupport hR.val :=
+        fun hm => huU (hK_gU hm)
+      refine contDiffAt_const (c := (0 : ℝ)).congr_of_eventuallyEq ?_
+      filter_upwards [hK_g.isClosed.isOpen_compl.mem_nhds huK] with z hz
+      exact image_eq_zero_of_notMem_tsupport fun hm => hz (hts_g hm)
+  refine ⟨mkTest U gfun hg_sm (hK_g.of_isClosed_subset isClosed_closure hts_g)
+    (hts_g.trans hK_gU), ?_⟩
+  apply Subtype.ext; ext y
+  by_cases hy : y ∈ ψ.map '' U.carrier
+  · obtain ⟨u, huU, rfl⟩ := hy
+    have hmem : ψ.map u ∈ ψ.map '' U.carrier := ⟨u, huU, rfl⟩
+    have hinv : Function.invFunOn ψ.map U.carrier (ψ.map u) = u :=
+      ψ.injOn (Function.invFunOn_mem hmem) huU (Function.invFunOn_eq hmem)
+    change (if ψ.map u ∈ ψ.map '' U.carrier then gfun _ else 0) = hR.val (ψ.map u)
+    simp only [hmem, ↓reduceIte, hinv, gfun, huU]
+  · change (if y ∈ ψ.map '' U.carrier then _ else 0) = hR.val y
+    simp only [hy, ↓reduceIte]
+    exact (image_eq_zero_of_notMem_tsupport fun hm => hy (hts_im hm)).symm
+
 theorem freeScalar_timeSlice {U V : Minkowski2Region}
     (ψ : Minkowski2IsoMorphism U V)
     (hCauchy : IsCauchyMorphism U.toGlobHypSpacetime V.toGlobHypSpacetime ψ.toLocMorphism) :
@@ -2274,242 +2591,14 @@ theorem freeScalar_timeSlice {U V : Minkowski2Region}
       rwa [hxEq]
     · intro hx
       exact ⟨⟨x, hx, planePrecedes_refl _⟩, ⟨x, hx, planePrecedes_refl _⟩⟩
-  have hVplus_closed : IsClosed Vplus := by
-    rw [← isSeqClosed_iff_isClosed]
-    intro xn x hxn hlim
-    have hΩ : IsOpen (toNull '' V.carrier) := toNull.toHomeomorph.isOpenMap V.carrier V.isOpen
-    rw [Metric.isOpen_iff] at hΩ
-    obtain ⟨ε, hε, hball⟩ := hΩ (toNull x.val) ⟨x.val, x.property, rfl⟩
-    let q₀ : ℝ × ℝ := ((toNull x.val).1 + ε / 2, (toNull x.val).2 + ε / 2)
-    have hq₀ : q₀ ∈ toNull '' V.carrier := by
-      refine hball ?_
-      rw [Metric.mem_ball, Prod.dist_eq, max_lt_iff, Real.dist_eq, Real.dist_eq]
-      dsimp only [q₀]
-      constructor <;> rw [add_sub_cancel_left, abs_of_pos (half_pos hε)] <;> linarith
-    obtain ⟨p₀, hp₀V, hp₀eq⟩ := hq₀
-    let z₀ : V.carrier := ⟨p₀, hp₀V⟩
-    have hcomp := isCompact_past_inter_cauchyFuture hS z₀
-    have hev : ∀ᶠ n in atTop, (toNull (xn n).val).1 ≤ (toNull z₀.val).1 ∧
-        (toNull (xn n).val).2 ≤ (toNull z₀.val).2 := by
-      have ht1 : Tendsto (fun n => (toNull (xn n).val).1) atTop (𝓝 (toNull x.val).1) :=
-        (continuous_fst.comp (toNull.continuous.comp continuous_subtypeVal)).continuousAt.tendsto.comp hlim
-      have ht2 : Tendsto (fun n => (toNull (xn n).val).2) atTop (𝓝 (toNull x.val).2) :=
-        (continuous_snd.comp (toNull.continuous.comp continuous_subtypeVal)).continuousAt.tendsto.comp hlim
-      have hlt1 : (toNull x.val).1 < (toNull z₀.val).1 := by
-        change (toNull x.val).1 < (toNull p₀).1; rw [hp₀eq]; dsimp [q₀]; linarith
-      have hlt2 : (toNull x.val).2 < (toNull z₀.val).2 := by
-        change (toNull x.val).2 < (toNull p₀).2; rw [hp₀eq]; dsimp [q₀]; linarith
-      filter_upwards [ht1.eventually (isOpen_Iio.mem_nhds hlt1),
-        ht2.eventually (isOpen_Iio.mem_nhds hlt2)] with n h1 h2
-      exact ⟨h1.le, h2.le⟩
-    rw [eventually_atTop] at hev
-    obtain ⟨N, hN⟩ := hev
-    have hmem : ∀ n, toNull (xn (n + N)).val ∈
-        {q : ℝ × ℝ | q ∈ toNull '' V.carrier ∧
-          q.1 ≤ (toNull z₀.val).1 ∧ q.2 ≤ (toNull z₀.val).2 ∧
-          ∃ s ∈ S, (toNull s.val).1 ≤ q.1 ∧ (toNull s.val).2 ≤ q.2} := by
-      intro n
-      obtain ⟨s, hs, hsx⟩ := hxn (n + N)
-      have hle := hN (n + N) (Nat.le_add_left N n)
-      exact ⟨⟨(xn (n + N)).val, (xn (n + N)).property, rfl⟩, hle.1, hle.2,
-        s, hs, (null_le_of_precedes hsx).1, (null_le_of_precedes hsx).2⟩
-    have hlim' : Tendsto (fun n => toNull (xn (n + N)).val) atTop (𝓝 (toNull x.val)) :=
-      ((toNull.continuous.comp continuous_subtypeVal).continuousAt.tendsto.comp hlim).comp
-        (tendsto_add_atTop_nat N)
-    have hxmem := hcomp.isClosed.mem_of_tendsto hlim' (Eventually.of_forall hmem)
-    obtain ⟨s, hs, h1, h2⟩ := hxmem.2.2.2
-    exact ⟨s, hs, (planePrecedes_iff_null _ _).2 ⟨h1, h2⟩⟩
-  have hVminus_closed : IsClosed Vminus := by
-    rw [← isSeqClosed_iff_isClosed]
-    intro xn x hxn hlim
-    have hΩ : IsOpen (toNull '' V.carrier) := toNull.toHomeomorph.isOpenMap V.carrier V.isOpen
-    rw [Metric.isOpen_iff] at hΩ
-    obtain ⟨ε, hε, hball⟩ := hΩ (toNull x.val) ⟨x.val, x.property, rfl⟩
-    let q₀ : ℝ × ℝ := ((toNull x.val).1 - ε / 2, (toNull x.val).2 - ε / 2)
-    have hq₀ : q₀ ∈ toNull '' V.carrier := by
-      refine hball ?_
-      rw [Metric.mem_ball, Prod.dist_eq, max_lt_iff, Real.dist_eq, Real.dist_eq]
-      dsimp only [q₀]
-      constructor <;> rw [sub_sub_cancel_left, abs_neg, abs_of_pos (half_pos hε)] <;> linarith
-    obtain ⟨p₀, hp₀V, hp₀eq⟩ := hq₀
-    let z₀ : V.carrier := ⟨p₀, hp₀V⟩
-    have hcomp := isCompact_future_inter_cauchyPast hS z₀
-    have hev : ∀ᶠ n in atTop, (toNull z₀.val).1 ≤ (toNull (xn n).val).1 ∧
-        (toNull z₀.val).2 ≤ (toNull (xn n).val).2 := by
-      have ht1 : Tendsto (fun n => (toNull (xn n).val).1) atTop (𝓝 (toNull x.val).1) :=
-        (continuous_fst.comp (toNull.continuous.comp continuous_subtypeVal)).continuousAt.tendsto.comp hlim
-      have ht2 : Tendsto (fun n => (toNull (xn n).val).2) atTop (𝓝 (toNull x.val).2) :=
-        (continuous_snd.comp (toNull.continuous.comp continuous_subtypeVal)).continuousAt.tendsto.comp hlim
-      have hlt1 : (toNull z₀.val).1 < (toNull x.val).1 := by
-        change (toNull p₀).1 < (toNull x.val).1; rw [hp₀eq]; dsimp [q₀]; linarith
-      have hlt2 : (toNull z₀.val).2 < (toNull x.val).2 := by
-        change (toNull p₀).2 < (toNull x.val).2; rw [hp₀eq]; dsimp [q₀]; linarith
-      filter_upwards [ht1.eventually (isOpen_Ioi.mem_nhds hlt1),
-        ht2.eventually (isOpen_Ioi.mem_nhds hlt2)] with n h1 h2
-      exact ⟨h1.le, h2.le⟩
-    rw [eventually_atTop] at hev
-    obtain ⟨N, hN⟩ := hev
-    have hmem : ∀ n, toNull (xn (n + N)).val ∈
-        {q : ℝ × ℝ | q ∈ toNull '' V.carrier ∧
-          (toNull z₀.val).1 ≤ q.1 ∧ (toNull z₀.val).2 ≤ q.2 ∧
-          ∃ s ∈ S, q.1 ≤ (toNull s.val).1 ∧ q.2 ≤ (toNull s.val).2} := by
-      intro n
-      obtain ⟨s, hs, hxs⟩ := hxn (n + N)
-      have hle := hN (n + N) (Nat.le_add_left N n)
-      exact ⟨⟨(xn (n + N)).val, (xn (n + N)).property, rfl⟩, hle.1, hle.2,
-        s, hs, (null_le_of_precedes hxs).1, (null_le_of_precedes hxs).2⟩
-    have hlim' : Tendsto (fun n => toNull (xn (n + N)).val) atTop (𝓝 (toNull x.val)) :=
-      ((toNull.continuous.comp continuous_subtypeVal).continuousAt.tendsto.comp hlim).comp
-        (tendsto_add_atTop_nat N)
-    have hxmem := hcomp.isClosed.mem_of_tendsto hlim' (Eventually.of_forall hmem)
-    obtain ⟨s, hs, h1, h2⟩ := hxmem.2.2.2
-    exact ⟨s, hs, (planePrecedes_iff_null _ _).2 ⟨h1, h2⟩⟩
-  have hK_past_plus : IsCompact (causalPast V.toGlobHypSpacetime K ∩ Vplus) := by
-    have hcov : ∀ x ∈ K, ∃ (z : V.carrier) (O : Set V.carrier),
-        IsOpen O ∧ x ∈ O ∧ ∀ y ∈ O, PlanePrecedes y.val z.val := by
-      intro x _
-      have hΩ : IsOpen (toNull '' V.carrier) := toNull.toHomeomorph.isOpenMap V.carrier V.isOpen
-      rw [Metric.isOpen_iff] at hΩ
-      obtain ⟨ε, hε, hball⟩ := hΩ (toNull x.val) ⟨x.val, x.property, rfl⟩
-      let q₀ : ℝ × ℝ := ((toNull x.val).1 + ε / 2, (toNull x.val).2 + ε / 2)
-      have hq₀ : q₀ ∈ toNull '' V.carrier := by
-        refine hball ?_
-        rw [Metric.mem_ball, Prod.dist_eq, max_lt_iff, Real.dist_eq, Real.dist_eq]
-        dsimp only [q₀]
-        constructor <;> rw [add_sub_cancel_left, abs_of_pos (half_pos hε)] <;> linarith
-      obtain ⟨p₀, hp₀V, hp₀eq⟩ := hq₀
-      let O : Set V.carrier := {y | (toNull y.val).1 < q₀.1 ∧ (toNull y.val).2 < q₀.2}
-      refine ⟨⟨p₀, hp₀V⟩, O,
-        (isOpen_lt (continuous_fst.comp (toNull.continuous.comp continuous_subtypeVal))
-          continuous_const).inter
-        (isOpen_lt (continuous_snd.comp (toNull.continuous.comp continuous_subtypeVal))
-          continuous_const),
-        ⟨by dsimp [q₀]; linarith, by dsimp [q₀]; linarith⟩,
-        fun y hy => (planePrecedes_iff_null _ _).2 ⟨by rw [hp₀eq]; exact hy.1.le,
-          by rw [hp₀eq]; exact hy.2.le⟩⟩
-    choose z O hO_open hxO hO_le using hcov
-    obtain ⟨t, ht⟩ := hK.elim_finite_subcover (fun x : K => O x.val x.property)
-      (fun x => hO_open x.val x.property) fun x hx => mem_iUnion.2 ⟨⟨x, hx⟩, hxO x hx⟩
-    have hfin_comp : IsCompact (⋃ x ∈ t, (fun p => fromNull p) ''
-        {q : ℝ × ℝ | q ∈ toNull '' V.carrier ∧
-          q.1 ≤ (toNull (z x.val x.property).val).1 ∧ q.2 ≤ (toNull (z x.val x.property).val).2 ∧
-          ∃ s ∈ S, (toNull s.val).1 ≤ q.1 ∧ (toNull s.val).2 ≤ q.2}) :=
-      t.isCompact_biUnion fun x _ =>
-        (isCompact_past_inter_cauchyFuture hS (z x.val x.property)).image fromNull.continuous
-    let pastK : Set V.carrier := causalPast V.toGlobHypSpacetime K
-    have hcl : IsClosed (pastK ∩ Vplus) :=
-      ((regionGreenSystem V).isClosed_causalPast hK).inter hVplus_closed
-    have hind : Topology.IsInducing (Subtype.val : V.carrier → ℝ × ℝ) :=
-      Topology.IsInducing.subtypeVal
-    change IsCompact (pastK ∩ Vplus)
-    rw [hind.isCompact_iff]
-    refine hfin_comp.of_isClosed_subset ?_ ?_
-    · have hsub_cl : IsClosed (Subtype.val '' (causalPast V.toGlobHypSpacetime K ∩ Vplus)) := by
-        have hsub : Subtype.val '' (causalPast V.toGlobHypSpacetime K ∩ Vplus) ⊆
-            ⋃ x ∈ t, (fun p => fromNull p) ''
-              {q : ℝ × ℝ | q ∈ toNull '' V.carrier ∧
-                q.1 ≤ (toNull (z x.val x.property).val).1 ∧
-                q.2 ≤ (toNull (z x.val x.property).val).2 ∧
-                ∃ s ∈ S, (toNull s.val).1 ≤ q.1 ∧ (toNull s.val).2 ≤ q.2} := by
-          rintro _ ⟨w, ⟨⟨y, hyK, hwy⟩, ⟨s, hsS, hsw⟩⟩, rfl⟩
-          obtain ⟨x, hxt, hyO⟩ := mem_iUnion₂.1 (ht hyK)
-          have hwz := planePrecedes_trans hwy (hO_le x.val x.property y hyO)
-          refine mem_iUnion₂.2 ⟨x, hxt, toNull w.val, ⟨⟨w.val, w.property, rfl⟩,
-            (null_le_of_precedes hwz).1, (null_le_of_precedes hwz).2,
-            s, hsS, (null_le_of_precedes hsw).1, (null_le_of_precedes hsw).2⟩, fromNull_toNull w.val⟩
-        rw [← isSeqClosed_iff_isClosed]
-        intro pn p hpn hlim
-        have hp_in : p ∈ ⋃ x ∈ t, (fun q => fromNull q) ''
-            {q : ℝ × ℝ | q ∈ toNull '' V.carrier ∧
-              q.1 ≤ (toNull (z x.val x.property).val).1 ∧
-              q.2 ≤ (toNull (z x.val x.property).val).2 ∧
-              ∃ s ∈ S, (toNull s.val).1 ≤ q.1 ∧ (toNull s.val).2 ≤ q.2} :=
-          hfin_comp.isClosed.mem_of_tendsto hlim (Eventually.of_forall fun n => hsub (hpn n))
-        obtain ⟨x, -, q, ⟨⟨p', hp'V, hqp'⟩, -⟩, rfl⟩ := mem_iUnion₂.1 hp_in
-        have hpV : fromNull q ∈ V.carrier := by rw [← hqp', fromNull_toNull]; exact hp'V
-        choose wn hwn hwn_val using hpn
-        have hlim_sub : Tendsto wn atTop (𝓝 (⟨fromNull q, hpV⟩ : V.carrier)) := by
-          rw [Topology.IsInducing.subtypeVal.tendsto_nhds_iff]
-          have hwn_eq : Subtype.val ∘ wn = pn := funext hwn_val
-          rwa [hwn_eq]
-        exact ⟨⟨fromNull q, hpV⟩, hcl.mem_of_tendsto hlim_sub (Eventually.of_forall hwn), rfl⟩
-      exact hsub_cl
-    · rintro _ ⟨w, ⟨⟨y, hyK, hwy⟩, ⟨s, hsS, hsw⟩⟩, rfl⟩
-      obtain ⟨x, hxt, hyO⟩ := mem_iUnion₂.1 (ht hyK)
-      have hwz := planePrecedes_trans hwy (hO_le x.val x.property y hyO)
-      exact mem_iUnion₂.2 ⟨x, hxt, toNull w.val, ⟨⟨w.val, w.property, rfl⟩,
-        (null_le_of_precedes hwz).1, (null_le_of_precedes hwz).2,
-        s, hsS, (null_le_of_precedes hsw).1, (null_le_of_precedes hsw).2⟩, fromNull_toNull w.val⟩
-  have hK_fut_minus : IsCompact (causalFuture V.toGlobHypSpacetime K ∩ Vminus) := by
-    have hcov : ∀ x ∈ K, ∃ (z : V.carrier) (O : Set V.carrier),
-        IsOpen O ∧ x ∈ O ∧ ∀ y ∈ O, PlanePrecedes z.val y.val := by
-      intro x _
-      have hΩ : IsOpen (toNull '' V.carrier) := toNull.toHomeomorph.isOpenMap V.carrier V.isOpen
-      rw [Metric.isOpen_iff] at hΩ
-      obtain ⟨ε, hε, hball⟩ := hΩ (toNull x.val) ⟨x.val, x.property, rfl⟩
-      let q₀ : ℝ × ℝ := ((toNull x.val).1 - ε / 2, (toNull x.val).2 - ε / 2)
-      have hq₀ : q₀ ∈ toNull '' V.carrier := by
-        refine hball ?_
-        rw [Metric.mem_ball, Prod.dist_eq, max_lt_iff, Real.dist_eq, Real.dist_eq]
-        dsimp only [q₀]
-        constructor <;> rw [sub_sub_cancel_left, abs_neg, abs_of_pos (half_pos hε)] <;> linarith
-      obtain ⟨p₀, hp₀V, hp₀eq⟩ := hq₀
-      let O : Set V.carrier := {y | q₀.1 < (toNull y.val).1 ∧ q₀.2 < (toNull y.val).2}
-      refine ⟨⟨p₀, hp₀V⟩, O,
-        (isOpen_lt continuous_const
-          (continuous_fst.comp (toNull.continuous.comp continuous_subtypeVal))).inter
-        (isOpen_lt continuous_const
-          (continuous_snd.comp (toNull.continuous.comp continuous_subtypeVal))),
-        ⟨by dsimp [q₀]; linarith, by dsimp [q₀]; linarith⟩,
-        fun y hy => (planePrecedes_iff_null _ _).2 ⟨by rw [hp₀eq]; exact hy.1.le,
-          by rw [hp₀eq]; exact hy.2.le⟩⟩
-    choose z O hO_open hxO hO_le using hcov
-    obtain ⟨t, ht⟩ := hK.elim_finite_subcover (fun x : K => O x.val x.property)
-      (fun x => hO_open x.val x.property) fun x hx => mem_iUnion.2 ⟨⟨x, hx⟩, hxO x hx⟩
-    have hfin_comp : IsCompact (⋃ x ∈ t, (fun p => fromNull p) ''
-        {q : ℝ × ℝ | q ∈ toNull '' V.carrier ∧
-          (toNull (z x.val x.property).val).1 ≤ q.1 ∧ (toNull (z x.val x.property).val).2 ≤ q.2 ∧
-          ∃ s ∈ S, q.1 ≤ (toNull s.val).1 ∧ q.2 ≤ (toNull s.val).2}) :=
-      t.isCompact_biUnion fun x _ =>
-        (isCompact_future_inter_cauchyPast hS (z x.val x.property)).image fromNull.continuous
-    let futK : Set V.carrier := causalFuture V.toGlobHypSpacetime K
-    have hcl : IsClosed (futK ∩ Vminus) :=
-      ((regionGreenSystem V).isClosed_causalFuture hK).inter hVminus_closed
-    have hind : Topology.IsInducing (Subtype.val : V.carrier → ℝ × ℝ) :=
-      Topology.IsInducing.subtypeVal
-    change IsCompact (futK ∩ Vminus)
-    rw [hind.isCompact_iff]
-    refine hfin_comp.of_isClosed_subset ?_ ?_
-    · have hsub : Subtype.val '' (causalFuture V.toGlobHypSpacetime K ∩ Vminus) ⊆
-          ⋃ x ∈ t, (fun p => fromNull p) ''
-            {q : ℝ × ℝ | q ∈ toNull '' V.carrier ∧
-              (toNull (z x.val x.property).val).1 ≤ q.1 ∧
-              (toNull (z x.val x.property).val).2 ≤ q.2 ∧
-              ∃ s ∈ S, q.1 ≤ (toNull s.val).1 ∧ q.2 ≤ (toNull s.val).2} := by
-        rintro _ ⟨w, ⟨⟨y, hyK, hyw⟩, ⟨s, hsS, hws⟩⟩, rfl⟩
-        obtain ⟨x, hxt, hyO⟩ := mem_iUnion₂.1 (ht hyK)
-        have hzw := planePrecedes_trans (hO_le x.val x.property y hyO) hyw
-        exact mem_iUnion₂.2 ⟨x, hxt, toNull w.val, ⟨⟨w.val, w.property, rfl⟩,
-          (null_le_of_precedes hzw).1, (null_le_of_precedes hzw).2,
-          s, hsS, (null_le_of_precedes hws).1, (null_le_of_precedes hws).2⟩, fromNull_toNull w.val⟩
-      rw [← isSeqClosed_iff_isClosed]
-      intro pn p hpn hlim
-      have hp_in := hfin_comp.isClosed.mem_of_tendsto hlim (Eventually.of_forall fun n => hsub (hpn n))
-      obtain ⟨x, -, q, ⟨⟨p', hp'V, hqp'⟩, -⟩, rfl⟩ := mem_iUnion₂.1 hp_in
-      have hpV : fromNull q ∈ V.carrier := by rw [← hqp', fromNull_toNull]; exact hp'V
-      choose wn hwn hwn_val using hpn
-      have hlim_sub : Tendsto wn atTop (𝓝 (⟨fromNull q, hpV⟩ : V.carrier)) := by
-        rw [Topology.IsInducing.subtypeVal.tendsto_nhds_iff]
-        have hwn_eq : Subtype.val ∘ wn = pn := funext hwn_val
-        rwa [hwn_eq]
-      exact ⟨⟨fromNull q, hpV⟩, hcl.mem_of_tendsto hlim_sub (Eventually.of_forall hwn), rfl⟩
-    · rintro _ ⟨w, ⟨⟨y, hyK, hyw⟩, ⟨s, hsS, hws⟩⟩, rfl⟩
-      obtain ⟨x, hxt, hyO⟩ := mem_iUnion₂.1 (ht hyK)
-      have hzw := planePrecedes_trans (hO_le x.val x.property y hyO) hyw
-      exact mem_iUnion₂.2 ⟨x, hxt, toNull w.val, ⟨⟨w.val, w.property, rfl⟩,
-        (null_le_of_precedes hzw).1, (null_le_of_precedes hzw).2,
-        s, hsS, (null_le_of_precedes hws).1, (null_le_of_precedes hws).2⟩, fromNull_toNull w.val⟩
-  let J_K : Set V.carrier := causalFuture V.toGlobHypSpacetime K ∪ causalPast V.toGlobHypSpacetime K
+  have hVplus_closed : IsClosed Vplus := isClosed_cauchyFuture_set hS
+  have hVminus_closed : IsClosed Vminus := isClosed_cauchyPast_set hS
+  have hK_past_plus : IsCompact ((causalPast V.toGlobHypSpacetime K : Set V.carrier) ∩ Vplus) :=
+    isCompact_causalPast_inter_cauchyFuture hS hK
+  have hK_fut_minus : IsCompact ((causalFuture V.toGlobHypSpacetime K : Set V.carrier) ∩ Vminus) :=
+    isCompact_causalFuture_inter_cauchyPast hS hK
+  let J_K : Set V.carrier :=
+    causalFuture V.toGlobHypSpacetime K ∪ causalPast V.toGlobHypSpacetime K
   have hJK_closed : IsClosed J_K :=
     ((regionGreenSystem V).isClosed_causalFuture hK).union
       ((regionGreenSystem V).isClosed_causalPast hK)
@@ -2522,9 +2611,8 @@ theorem freeScalar_timeSlice {U V : Minkowski2Region}
       rcases hxJ with hxF | hxP
       · exact Or.inl ⟨hxF, hxpm.2⟩
       · exact Or.inr ⟨hxP, hxpm.1⟩
-    have hSK_cl : IsClosed SK := by
-      have hScl : IsClosed S := hV_inter ▸ hVplus_closed.inter hVminus_closed
-      exact hJK_closed.inter hScl
+    have hSK_cl : IsClosed SK :=
+      hJK_closed.inter (hV_inter ▸ hVplus_closed.inter hVminus_closed)
     exact (hK_fut_minus.union hK_past_plus).of_isClosed_subset hSK_cl hsub
   have hSK_sub_im : Subtype.val '' SK ⊆ ψ.map '' U.carrier := by
     rintro _ ⟨x, hxSK, rfl⟩
@@ -2558,16 +2646,12 @@ theorem freeScalar_timeSlice {U V : Minkowski2Region}
   obtain ⟨U₀, H₀, hU₀_open, hH₀_open, hCm_U₀, hGmc_H₀, hU₀H₀_disj⟩ :=
     normal_separation hCm_cl hGm_open.isClosed_compl
       (Set.disjoint_compl_right_iff_subset.2 hCm_Gm)
-  have hclU₁_Gp : closure U₁ ⊆ Gp := by
-    have hsub : U₁ ⊆ H₁ᶜ := Set.disjoint_left.1 hU₁H₁_disj
-    have hcl : closure U₁ ⊆ H₁ᶜ := closure_minimal hsub hH₁_open.isClosed_compl
-    exact hcl.trans fun x hx => by
-      by_contra hnot; exact hx (hGpc_H₁ hnot)
-  have hclU₀_Gm : closure U₀ ⊆ Gm := by
-    have hsub : U₀ ⊆ H₀ᶜ := Set.disjoint_left.1 hU₀H₀_disj
-    have hcl : closure U₀ ⊆ H₀ᶜ := closure_minimal hsub hH₀_open.isClosed_compl
-    exact hcl.trans fun x hx => by
-      by_contra hnot; exact hx (hGmc_H₀ hnot)
+  have hclU₁_Gp : closure U₁ ⊆ Gp :=
+    (closure_minimal (show U₁ ⊆ H₁ᶜ from Set.disjoint_left.1 hU₁H₁_disj)
+      hH₁_open.isClosed_compl).trans fun _ hx => by by_contra hnot; exact hx (hGpc_H₁ hnot)
+  have hclU₀_Gm : closure U₀ ⊆ Gm :=
+    (closure_minimal (show U₀ ⊆ H₀ᶜ from Set.disjoint_left.1 hU₀H₀_disj)
+      hH₀_open.isClosed_compl).trans fun _ hx => by by_contra hnot; exact hx (hGmc_H₀ hnot)
   let O₁ : Set (ℝ × ℝ) := Subtype.val '' (closure U₀)ᶜ
   let O₀ : Set (ℝ × ℝ) := Subtype.val '' (closure U₁)ᶜ
   have hO₁_open : IsOpen O₁ := V.isOpen.isOpenMap_subtypeVal _ isClosed_closure.isOpen_compl
@@ -2581,63 +2665,46 @@ theorem freeScalar_timeSlice {U V : Minkowski2Region}
     by_cases hx : x ∈ closure U₀
     · have hxNot : x ∉ closure U₁ := fun h1 =>
         Set.disjoint_left.1 hG_disj (hclU₁_Gp h1) (hclU₀_Gm hx)
-      have h0ne : h₀ x.val ≠ 0 := by
-        rw [← Function.mem_support, hh₀_supp]
-        exact ⟨x, hxNot, rfl⟩
+      have h0ne : h₀ x.val ≠ 0 := by rw [← Function.mem_support, hh₀_supp]; exact ⟨x, hxNot, rfl⟩
       linarith [lt_of_le_of_ne h0nn h0ne.symm]
-    · have h1ne : h₁ x.val ≠ 0 := by
-        rw [← Function.mem_support, hh₁_supp]
-        exact ⟨x, hx, rfl⟩
+    · have h1ne : h₁ x.val ≠ 0 := by rw [← Function.mem_support, hh₁_supp]; exact ⟨x, hx, rfl⟩
       linarith [lt_of_le_of_ne h1nn h1ne.symm]
   let χfn : V.carrier → ℝ := fun x => h₁ x.val / (h₁ x.val + h₀ x.val)
   let oneMinusχfn : V.carrier → ℝ := fun x => h₀ x.val / (h₁ x.val + h₀ x.val)
-  have hχ_sm : ContDiffOn ℝ ∞ (extendZero V χfn) V.carrier := by
-    have hdiv : ContDiffOn ℝ ∞ (fun p => h₁ p / (h₁ p + h₀ p)) V.carrier :=
-      (hh₁_sm.contDiffOn).div (hh₁_sm.contDiffOn.add hh₀_sm.contDiffOn) fun p hp =>
-        (hsum_pos ⟨p, hp⟩).ne'
-    exact hdiv.congr fun p hp => extendZero_val V χfn ⟨p, hp⟩
-  have hone_sm : ContDiffOn ℝ ∞ (extendZero V oneMinusχfn) V.carrier := by
-    have hdiv : ContDiffOn ℝ ∞ (fun p => h₀ p / (h₁ p + h₀ p)) V.carrier :=
-      (hh₀_sm.contDiffOn).div (hh₁_sm.contDiffOn.add hh₀_sm.contDiffOn) fun p hp =>
-        (hsum_pos ⟨p, hp⟩).ne'
-    exact hdiv.congr fun p hp => extendZero_val V oneMinusχfn ⟨p, hp⟩
-  let χ : (regionGreenSystem V).SmoothFn := ⟨χfn, hχ_sm⟩
-  let oneMinusχ : (regionGreenSystem V).SmoothFn := ⟨oneMinusχfn, hone_sm⟩
+  let χ : (regionGreenSystem V).SmoothFn :=
+    ⟨χfn, ((hh₁_sm.contDiffOn).div (hh₁_sm.contDiffOn.add hh₀_sm.contDiffOn)
+      fun p hp => (hsum_pos ⟨p, hp⟩).ne').congr fun p hp => extendZero_val V χfn ⟨p, hp⟩⟩
+  let oneMinusχ : (regionGreenSystem V).SmoothFn :=
+    ⟨oneMinusχfn, ((hh₀_sm.contDiffOn).div (hh₁_sm.contDiffOn.add hh₀_sm.contDiffOn)
+      fun p hp => (hsum_pos ⟨p, hp⟩).ne').congr fun p hp => extendZero_val V oneMinusχfn ⟨p, hp⟩⟩
   have hsum1 : ∀ x : V.carrier, χ.val x + oneMinusχ.val x = 1 := fun x => by
     change h₁ x.val / (h₁ x.val + h₀ x.val) + h₀ x.val / (h₁ x.val + h₀ x.val) = 1
     rw [← add_div, div_self (hsum_pos x).ne']
-  have hχ₁ : ∀ x ∈ U₁, χ.val x = 1 := by
-    intro x hx
+  have hχ₁ : ∀ x ∈ U₁, χ.val x = 1 := fun x hx => by
     change h₁ x.val / (h₁ x.val + h₀ x.val) = 1
     have h0 : h₀ x.val = 0 := by
       by_contra hne
-      have hmem : x.val ∈ O₀ := hh₀_supp ▸ hne
-      obtain ⟨y, hy, hyx⟩ := hmem
-      have : y = x := Subtype.ext hyx
-      exact hy (this ▸ subset_closure hx)
+      obtain ⟨y, hy, hyx⟩ : x.val ∈ O₀ := hh₀_supp ▸ hne
+      exact hy ((Subtype.ext hyx : y = x) ▸ subset_closure hx)
     have h1pos : 0 < h₁ x.val := by linarith [hsum_pos x]
     rw [h0, add_zero, div_self h1pos.ne']
-  have hχ₀ : ∀ x ∈ U₀, χ.val x = 0 := by
-    intro x hx
+  have hχ₀ : ∀ x ∈ U₀, χ.val x = 0 := fun x hx => by
     change h₁ x.val / (h₁ x.val + h₀ x.val) = 0
     have h1 : h₁ x.val = 0 := by
       by_contra hne
-      have hmem : x.val ∈ O₁ := hh₁_supp ▸ hne
-      obtain ⟨y, hy, hyx⟩ := hmem
-      have : y = x := Subtype.ext hyx
-      exact hy (this ▸ subset_closure hx)
+      obtain ⟨y, hy, hyx⟩ : x.val ∈ O₁ := hh₁_supp ▸ hne
+      exact hy ((Subtype.ext hyx : y = x) ▸ subset_closure hx)
     rw [h1, zero_div]
   have hW₁_cl_sub : IsCompact (Subtype.val ⁻¹' closure W₁_amb : Set V.carrier) := by
     rw [Topology.IsInducing.subtypeVal.isCompact_iff]
-    have him : Subtype.val '' (Subtype.val ⁻¹' closure W₁_amb : Set V.carrier) = closure W₁_amb := by
+    have him : Subtype.val '' (Subtype.val ⁻¹' closure W₁_amb : Set V.carrier) =
+        closure W₁_amb := by
       ext p
       constructor
       · rintro ⟨x, hx, rfl⟩; exact hx
       · intro hp
-        have hpV : p ∈ V.carrier := by
-          obtain ⟨u, hu, rfl⟩ := hclW₁_im hp
-          exact ψ.mapsTo hu
-        exact ⟨⟨p, hpV⟩, hp, rfl⟩
+        obtain ⟨u, hu, rfl⟩ := hclW₁_im hp
+        exact ⟨⟨ψ.map u, ψ.mapsTo hu⟩, hp, rfl⟩
     rw [him]
     exact hclW₁_comp
   have hcomp_φ : HasCompactSupport ((regionGreenSystem V).eval
@@ -2648,94 +2715,39 @@ theorem freeScalar_timeSlice {U V : Minkowski2Region}
       (causalFuture V.toGlobHypSpacetime K ∩ Vminus) ∪
       (Subtype.val ⁻¹' closure W₁_amb)
     have hBigK : IsCompact BigK := (hK_past_plus.union hK_fut_minus).union hW₁_cl_sub
-    refine hBigK.of_isClosed_subset isClosed_closure ?_
-    refine closure_minimal (fun x hx => ?_) hBigK.isClosed
+    refine hBigK.of_isClosed_subset isClosed_closure
+      (closure_minimal (fun x hx => ?_) hBigK.isClosed)
     change χ.val x * E_adv f.val x.val + oneMinusχ.val x * E_ret f.val x.val ≠ 0 at hx
     by_cases h1 : χ.val x * E_adv f.val x.val ≠ 0
-    · have hχne : χ.val x ≠ 0 := left_ne_zero_of_mul h1
-      have hEne : E_adv f.val x.val ≠ 0 := right_ne_zero_of_mul h1
-      have hxP : x ∈ causalPast V.toGlobHypSpacetime K :=
-        (regionGreenSystem V).tsupport_E_adv f (subset_tsupport _ hEne)
-      have hxnotU₀ : x ∉ U₀ := fun hx₀ => hχne (hχ₀ x hx₀)
-      have hxpm : x ∈ Vplus ∪ Vminus := hV_union ▸ mem_univ x
-      rcases hxpm with hxp | hxm
+    · have hxP : x ∈ causalPast V.toGlobHypSpacetime K :=
+        (regionGreenSystem V).tsupport_E_adv f (subset_tsupport _ (right_ne_zero_of_mul h1))
+      rcases (hV_union ▸ mem_univ x : x ∈ Vplus ∪ Vminus) with hxp | hxm
       · exact Or.inl (Or.inl ⟨hxP, hxp⟩)
       · by_cases hxW₁ : x ∈ W₁
         · exact Or.inr (subset_closure hxW₁)
-        · exact (hxnotU₀ (hCm_U₀ ⟨⟨Or.inr hxP, hxm⟩, hxW₁⟩)).elim
+        · exact (left_ne_zero_of_mul h1 (hχ₀ x (hCm_U₀ ⟨⟨Or.inr hxP, hxm⟩, hxW₁⟩))).elim
     · push Not at h1
       have h2 : oneMinusχ.val x * E_ret f.val x.val ≠ 0 := fun h => hx (by rw [h1, h, add_zero])
-      have hone_ne : oneMinusχ.val x ≠ 0 := left_ne_zero_of_mul h2
-      have hEne : E_ret f.val x.val ≠ 0 := right_ne_zero_of_mul h2
       have hxF : x ∈ causalFuture V.toGlobHypSpacetime K :=
-        (regionGreenSystem V).tsupport_E_ret f (subset_tsupport _ hEne)
-      have hxnotU₁ : x ∉ U₁ := fun hx₁ => hone_ne (by linarith [hsum1 x, hχ₁ x hx₁])
-      have hxpm : x ∈ Vplus ∪ Vminus := hV_union ▸ mem_univ x
-      rcases hxpm with hxp | hxm
+        (regionGreenSystem V).tsupport_E_ret f (subset_tsupport _ (right_ne_zero_of_mul h2))
+      rcases (hV_union ▸ mem_univ x : x ∈ Vplus ∪ Vminus) with hxp | hxm
       · by_cases hxW₁ : x ∈ W₁
         · exact Or.inr (subset_closure hxW₁)
-        · exact (hxnotU₁ (hCp_U₁ ⟨⟨Or.inl hxF, hxp⟩, hxW₁⟩)).elim
+        · exact (left_ne_zero_of_mul h2 (by
+            linarith [hsum1 x, hχ₁ x (hCp_U₁ ⟨⟨Or.inl hxF, hxp⟩, hxW₁⟩)])).elim
       · exact Or.inl (Or.inr ⟨hxF, hxm⟩)
   refine GreenHyperbolicMorphism.TemporalCutoffWitness.ofSmoothCutoff ψ.toGreenMorphism f
-    χ oneMinusχ hsum1 hcomp_φ U₁ U₀ hU₁_open hU₀_open hχ₁ hχ₀ ?_
-  intro h hzero
-  have hts_h : tsupport h.val ⊆ closure W₁_amb := by
-    refine closure_minimal (fun p hp => ?_) isClosed_closure
-    have hpV : p ∈ V.carrier := test_tsupport h (subset_tsupport _ hp)
-    let x : V.carrier := ⟨p, hpV⟩
-    have hxnot1 : x ∉ U₁ := fun hx1 => hp (hzero x (Or.inl hx1))
-    have hxnot0 : x ∉ U₀ := fun hx0 => hp (hzero x (Or.inr (Or.inl hx0)))
-    have hxJ : x ∈ J_K := by
-      by_contra hnotJ
-      exact hp (hzero x (Or.inr (Or.inr hnotJ)))
-    have hxW₁ : x ∈ W₁ := by
-      rcases (hV_union ▸ mem_univ x : x ∈ Vplus ∪ Vminus) with hxp | hxm
-      · by_contra hnot; exact hxnot1 (hCp_U₁ ⟨⟨hxJ, hxp⟩, hnot⟩)
-      · by_contra hnot; exact hxnot0 (hCm_U₀ ⟨⟨hxJ, hxm⟩, hnot⟩)
-    exact subset_closure hxW₁
-  let gfun : ℝ × ℝ → ℝ := fun u => if u ∈ U.carrier then h.val (ψ.map u) else 0
-  have hK_g : IsCompact (Function.invFunOn ψ.map U.carrier '' tsupport h.val) :=
-    (test_hasCompactSupport h).image_of_continuousOn
-      (ψ.contDiffOn_invFun.continuousOn.mono (hts_h.trans hclW₁_im))
-  have hK_gU : Function.invFunOn ψ.map U.carrier '' tsupport h.val ⊆ U.carrier := by
-    rintro _ ⟨y, hy, rfl⟩
-    exact Function.invFunOn_mem (hclW₁_im (hts_h hy))
-  have hts_g : tsupport gfun ⊆ Function.invFunOn ψ.map U.carrier '' tsupport h.val := by
-    refine closure_minimal (fun u hu => ?_) hK_g.isClosed
-    by_cases huU : u ∈ U.carrier
-    · have hne : h.val (ψ.map u) ≠ 0 := by simpa [gfun, huU] using hu
-      have hmem : ψ.map u ∈ ψ.map '' U.carrier := ⟨u, huU, rfl⟩
-      have hinv : Function.invFunOn ψ.map U.carrier (ψ.map u) = u :=
-        ψ.injOn (Function.invFunOn_mem hmem) huU (Function.invFunOn_eq hmem)
-      exact ⟨ψ.map u, subset_tsupport _ hne, hinv⟩
-    · exact (hu (by simp [gfun, huU])).elim
-  have hg_sm : ContDiff ℝ ∞ gfun := by
-    rw [contDiff_iff_contDiffAt]
-    intro u
-    by_cases huU : u ∈ U.carrier
-    · have hev : gfun =ᶠ[𝓝 u] fun z => h.val (ψ.map z) := by
-        filter_upwards [U.isOpen.mem_nhds huU] with z hz
-        simp [gfun, hz]
-      exact ((test_contDiff h).contDiffAt.comp u
-        (ψ.contDiffOn.contDiffAt (U.isOpen.mem_nhds huU))).congr_of_eventuallyEq hev
-    · have huK : u ∉ Function.invFunOn ψ.map U.carrier '' tsupport h.val :=
-        fun hm => huU (hK_gU hm)
-      refine contDiffAt_const (c := (0 : ℝ)).congr_of_eventuallyEq ?_
-      filter_upwards [hK_g.isClosed.isOpen_compl.mem_nhds huK] with z hz
-      exact image_eq_zero_of_notMem_tsupport fun hm => hz (hts_g hm)
-  refine ⟨mkTest U gfun hg_sm (hK_g.of_isClosed_subset isClosed_closure hts_g)
-    (hts_g.trans hK_gU), ?_⟩
-  apply Subtype.ext; ext y
-  by_cases hy : y ∈ ψ.map '' U.carrier
-  · obtain ⟨u, huU, rfl⟩ := hy
-    have hmem : ψ.map u ∈ ψ.map '' U.carrier := ⟨u, huU, rfl⟩
-    have hinv : Function.invFunOn ψ.map U.carrier (ψ.map u) = u :=
-      ψ.injOn (Function.invFunOn_mem hmem) huU (Function.invFunOn_eq hmem)
-    change (if ψ.map u ∈ ψ.map '' U.carrier then gfun _ else 0) = h.val (ψ.map u)
-    simp only [hmem, ↓reduceIte, hinv, gfun, huU]
-  · change (if y ∈ ψ.map '' U.carrier then _ else 0) = h.val y
-    simp only [hy, ↓reduceIte]
-    exact (image_eq_zero_of_notMem_tsupport fun hm => hy (hclW₁_im (hts_h hm))).symm
+    χ oneMinusχ hsum1 hcomp_φ U₁ U₀ hU₁_open hU₀_open hχ₁ hχ₀ fun h hzero => ?_
+  refine pullbackTest_of_tsupport_subset_image ψ h (Subset.trans ?_ hclW₁_im)
+  refine closure_minimal (fun p hp => ?_) isClosed_closure
+  have hpV : p ∈ V.carrier := test_tsupport h (subset_tsupport _ hp)
+  let x : V.carrier := ⟨p, hpV⟩
+  have hxnot1 : x ∉ U₁ := fun hx1 => hp (hzero x (Or.inl hx1))
+  have hxnot0 : x ∉ U₀ := fun hx0 => hp (hzero x (Or.inr (Or.inl hx0)))
+  have hxJ : x ∈ J_K := by by_contra hnotJ; exact hp (hzero x (Or.inr (Or.inr hnotJ)))
+  rcases (hV_union ▸ mem_univ x : x ∈ Vplus ∪ Vminus) with hxp | hxm
+  · exact subset_closure (by by_contra hnot; exact hxnot1 (hCp_U₁ ⟨⟨hxJ, hxp⟩, hnot⟩))
+  · exact subset_closure (by by_contra hnot; exact hxnot0 (hCm_U₀ ⟨⟨hxJ, hxm⟩, hnot⟩))
 
 def freeScalarTimeSliceEquiv {U V : Minkowski2Region}
     (ψ : Minkowski2IsoMorphism U V)
@@ -2748,70 +2760,33 @@ end TimeSlice
 
 section SharpnessAndSymmetries
 
-theorem timeSlice_zero_isCauchySet :
-    @IsCauchySet fullPlane.carrier fullPlane.causalOrder {p | p.val.1 = 0} := by
-  intro C hC
-  have hne_le : ∃ p ∈ C, p.val.1 ≤ 0 := by
-    by_contra hnot
-    push Not at hnot
-    have hpos : ∀ p ∈ C, 0 < p.val.1 := hnot
-    rcases C.eq_empty_or_nonempty with rfl | ⟨p₀, hp₀⟩
-    · have hchain : IsChain (fun a b : fullPlane.carrier => PlanePrecedes a.val b.val)
-          ({⟨(0, 0), trivial⟩} : Set fullPlane.carrier) :=
-        Set.subsingleton_singleton.isChain
-      have hEq : (∅ : Set fullPlane.carrier) = {⟨(0, 0), trivial⟩} :=
-        hC.2 hchain (empty_subset _)
-      have : (⟨(0, 0), trivial⟩ : fullPlane.carrier) ∈ (∅ : Set fullPlane.carrier) :=
-        hEq ▸ mem_singleton _
-      exact this
-    · let q : fullPlane.carrier := ⟨(-p₀.val.1 - 1, p₀.val.2), trivial⟩
-      have hq_prec : ∀ p ∈ C, PlanePrecedes q.val p.val := by
-        intro p hp
-        rcases eq_or_ne p p₀ with rfl | hne
-        · rw [planePrecedes_iff]
-          constructor <;> dsimp [q] <;> linarith [hpos p hp]
-        · rcases hC.1 hp₀ hp hne.symm with h0p | hp0
-          · refine planePrecedes_trans ?_ h0p
-            rw [planePrecedes_iff]
-            constructor <;> dsimp [q] <;> linarith [hpos p₀ hp₀]
-          · have hdiff := (planePrecedes_iff p.val p₀.val).1 hp0
-            rw [planePrecedes_iff]
-            dsimp [q]
-            have h1 := hpos p hp
-            constructor <;> linarith [hdiff.1, hdiff.2]
-      have hqC : q ∈ C := by
-        have hchain : IsChain (fun a b : fullPlane.carrier => PlanePrecedes a.val b.val)
-            (insert q C) := by
-          intro a ha b hb hab
-          rcases ha with rfl | ha <;> rcases hb with rfl | hb
-          · exact (hab rfl).elim
-          · exact Or.inl (hq_prec b hb)
-          · exact Or.inr (hq_prec a ha)
-          · exact hC.1 ha hb hab
-        rw [hC.2 hchain (subset_insert q C)]
-        exact mem_insert q C
-      have := hpos q hqC
-      dsimp [q] at this
-      linarith [hpos p₀ hp₀]
-  have hne_ge : ∃ p ∈ C, 0 ≤ p.val.1 := by
-    by_contra hnot
-    push Not at hnot
-    have hneg : ∀ p ∈ C, p.val.1 < 0 := hnot
-    obtain ⟨p₀, hp₀, -⟩ := hne_le
-    let q : fullPlane.carrier := ⟨(-p₀.val.1 + 1, p₀.val.2), trivial⟩
-    have hq_prec : ∀ p ∈ C, PlanePrecedes p.val q.val := by
+private theorem timeSlice_zero_chain_meets_nonpos {C : Set fullPlane.carrier}
+    (hC : IsMaxChain (fun a b : fullPlane.carrier => PlanePrecedes a.val b.val) C) :
+    ∃ p ∈ C, p.val.1 ≤ 0 := by
+  by_contra hnot
+  push Not at hnot
+  have hpos : ∀ p ∈ C, 0 < p.val.1 := hnot
+  rcases C.eq_empty_or_nonempty with rfl | ⟨p₀, hp₀⟩
+  · have hchain : IsChain (fun a b : fullPlane.carrier => PlanePrecedes a.val b.val)
+        ({⟨(0, 0), trivial⟩} : Set fullPlane.carrier) :=
+      Set.subsingleton_singleton.isChain
+    have hEq : (∅ : Set fullPlane.carrier) = {⟨(0, 0), trivial⟩} :=
+      hC.2 hchain (empty_subset _)
+    exact (hEq ▸ mem_singleton _ : (⟨(0, 0), trivial⟩ : fullPlane.carrier) ∈ (∅ : Set _))
+  · let q : fullPlane.carrier := ⟨(-p₀.val.1 - 1, p₀.val.2), trivial⟩
+    have hq_prec : ∀ p ∈ C, PlanePrecedes q.val p.val := by
       intro p hp
       rcases eq_or_ne p p₀ with rfl | hne
       · rw [planePrecedes_iff]
-        constructor <;> dsimp [q] <;> linarith [hneg p hp]
-      · rcases hC.1 hp hp₀ hne with hp0 | h0p
-        · refine planePrecedes_trans hp0 ?_
+        constructor <;> dsimp [q] <;> linarith [hpos p hp]
+      · rcases hC.1 hp₀ hp hne.symm with h0p | hp0
+        · refine planePrecedes_trans ?_ h0p
           rw [planePrecedes_iff]
-          constructor <;> dsimp [q] <;> linarith [hneg p₀ hp₀]
-        · have hdiff := (planePrecedes_iff p₀.val p.val).1 h0p
+          constructor <;> dsimp [q] <;> linarith [hpos p₀ hp₀]
+        · have hdiff := (planePrecedes_iff p.val p₀.val).1 hp0
           rw [planePrecedes_iff]
           dsimp [q]
-          have h1 := hneg p hp
+          have h1 := hpos p hp
           constructor <;> linarith [hdiff.1, hdiff.2]
     have hqC : q ∈ C := by
       have hchain : IsChain (fun a b : fullPlane.carrier => PlanePrecedes a.val b.val)
@@ -2819,14 +2794,58 @@ theorem timeSlice_zero_isCauchySet :
         intro a ha b hb hab
         rcases ha with rfl | ha <;> rcases hb with rfl | hb
         · exact (hab rfl).elim
-        · exact Or.inr (hq_prec b hb)
-        · exact Or.inl (hq_prec a ha)
+        · exact Or.inl (hq_prec b hb)
+        · exact Or.inr (hq_prec a ha)
         · exact hC.1 ha hb hab
       rw [hC.2 hchain (subset_insert q C)]
       exact mem_insert q C
-    have := hneg q hqC
+    have := hpos q hqC
     dsimp [q] at this
-    linarith [hneg p₀ hp₀]
+    linarith [hpos p₀ hp₀]
+
+private theorem timeSlice_zero_chain_meets_nonneg {C : Set fullPlane.carrier}
+    (hC : IsMaxChain (fun a b : fullPlane.carrier => PlanePrecedes a.val b.val) C)
+    (hne_le : ∃ p ∈ C, p.val.1 ≤ 0) :
+    ∃ p ∈ C, 0 ≤ p.val.1 := by
+  by_contra hnot
+  push Not at hnot
+  have hneg : ∀ p ∈ C, p.val.1 < 0 := hnot
+  obtain ⟨p₀, hp₀, -⟩ := hne_le
+  let q : fullPlane.carrier := ⟨(-p₀.val.1 + 1, p₀.val.2), trivial⟩
+  have hq_prec : ∀ p ∈ C, PlanePrecedes p.val q.val := by
+    intro p hp
+    rcases eq_or_ne p p₀ with rfl | hne
+    · rw [planePrecedes_iff]
+      constructor <;> dsimp [q] <;> linarith [hneg p hp]
+    · rcases hC.1 hp hp₀ hne with hp0 | h0p
+      · refine planePrecedes_trans hp0 ?_
+        rw [planePrecedes_iff]
+        constructor <;> dsimp [q] <;> linarith [hneg p₀ hp₀]
+      · have hdiff := (planePrecedes_iff p₀.val p.val).1 h0p
+        rw [planePrecedes_iff]
+        dsimp [q]
+        have h1 := hneg p hp
+        constructor <;> linarith [hdiff.1, hdiff.2]
+  have hqC : q ∈ C := by
+    have hchain : IsChain (fun a b : fullPlane.carrier => PlanePrecedes a.val b.val)
+        (insert q C) := by
+      intro a ha b hb hab
+      rcases ha with rfl | ha <;> rcases hb with rfl | hb
+      · exact (hab rfl).elim
+      · exact Or.inr (hq_prec b hb)
+      · exact Or.inl (hq_prec a ha)
+      · exact hC.1 ha hb hab
+    rw [hC.2 hchain (subset_insert q C)]
+    exact mem_insert q C
+  have := hneg q hqC
+  dsimp [q] at this
+  linarith [hneg p₀ hp₀]
+
+theorem timeSlice_zero_isCauchySet :
+    @IsCauchySet fullPlane.carrier fullPlane.causalOrder {p | p.val.1 = 0} := by
+  intro C hC
+  have hne_le : ∃ p ∈ C, p.val.1 ≤ 0 := timeSlice_zero_chain_meets_nonpos hC
+  have hne_ge : ∃ p ∈ C, 0 ≤ p.val.1 := timeSlice_zero_chain_meets_nonneg hC hne_le
   by_cases hex0 : ∃ p ∈ C, p.val.1 = 0
   · obtain ⟨qstar, hqC, hqt0⟩ := hex0
     refine ⟨qstar, ⟨hqC, hqt0⟩, ?_⟩
@@ -3021,6 +3040,8 @@ theorem unitDiamond_not_cauchy :
       (regionIncl (U := unitDiamond) (V := fullPlane) (subset_univ _)).toLocMorphism :=
   fun h => unitDiamond_not_surjective (freeScalar_timeSlice _ h)
 
+set_option genSizeOfSpec false in
+set_option genInjectivity false in
 structure Minkowski2ConformalEquiv where
   α : ℝ → ℝ
   β : ℝ → ℝ
@@ -3071,39 +3092,29 @@ theorem preservesCausalOrder (C : Minkowski2ConformalEquiv) (x y : ℝ × ℝ) :
 
 theorem det_fderiv_map (C : Minkowski2ConformalEquiv) (p : ℝ × ℝ) :
     (fderiv ℝ C.map p).det = C.jac p := by
-  have h1 : HasFDerivAt C.mapNull
-      ((ContinuousLinearMap.smulRight (ContinuousLinearMap.fst ℝ ℝ ℝ) (deriv C.α (toNull p).1)).prod
-        (ContinuousLinearMap.smulRight (ContinuousLinearMap.snd ℝ ℝ ℝ) (deriv C.β (toNull p).2)))
-      (toNull p) := by
-    have hα : HasFDerivAt (fun q : ℝ × ℝ => C.α q.1)
-        (ContinuousLinearMap.smulRight (ContinuousLinearMap.fst ℝ ℝ ℝ) (deriv C.α (toNull p).1))
-        (toNull p) := by
+  let Lα := ContinuousLinearMap.smulRight (ContinuousLinearMap.fst ℝ ℝ ℝ) (deriv C.α (toNull p).1)
+  let Lβ := ContinuousLinearMap.smulRight (ContinuousLinearMap.snd ℝ ℝ ℝ) (deriv C.β (toNull p).2)
+  have h1 : HasFDerivAt C.mapNull (Lα.prod Lβ) (toNull p) := by
+    have hα : HasFDerivAt (fun q : ℝ × ℝ => C.α q.1) Lα (toNull p) := by
       have hd := (C.α_smooth.differentiable (by simp) (toNull p).1).hasDerivAt.hasFDerivAt
       have heq : (ContinuousLinearMap.toSpanSingleton ℝ (deriv C.α (toNull p).1)).comp
-          (ContinuousLinearMap.fst ℝ ℝ ℝ) =
-          ContinuousLinearMap.smulRight (ContinuousLinearMap.fst ℝ ℝ ℝ) (deriv C.α (toNull p).1) := by
-        ext <;> simp
+          (ContinuousLinearMap.fst ℝ ℝ ℝ) = Lα := by
+        ext <;> simp [Lα]
       rw [← heq]
       exact hd.comp (toNull p) (ContinuousLinearMap.fst ℝ ℝ ℝ).hasFDerivAt
-    have hβ : HasFDerivAt (fun q : ℝ × ℝ => C.β q.2)
-        (ContinuousLinearMap.smulRight (ContinuousLinearMap.snd ℝ ℝ ℝ) (deriv C.β (toNull p).2))
-        (toNull p) := by
+    have hβ : HasFDerivAt (fun q : ℝ × ℝ => C.β q.2) Lβ (toNull p) := by
       have hd := (C.β_smooth.differentiable (by simp) (toNull p).2).hasDerivAt.hasFDerivAt
       have heq : (ContinuousLinearMap.toSpanSingleton ℝ (deriv C.β (toNull p).2)).comp
-          (ContinuousLinearMap.snd ℝ ℝ ℝ) =
-          ContinuousLinearMap.smulRight (ContinuousLinearMap.snd ℝ ℝ ℝ) (deriv C.β (toNull p).2) := by
-        ext <;> simp
+          (ContinuousLinearMap.snd ℝ ℝ ℝ) = Lβ := by
+        ext <;> simp [Lβ]
       rw [← heq]
       exact hd.comp (toNull p) (ContinuousLinearMap.snd ℝ ℝ ℝ).hasFDerivAt
     exact hα.prodMk hβ
   have hcomp : HasFDerivAt C.map
-      (fromNull.toContinuousLinearMap.comp
-        (((ContinuousLinearMap.smulRight (ContinuousLinearMap.fst ℝ ℝ ℝ) (deriv C.α (toNull p).1)).prod
-          (ContinuousLinearMap.smulRight (ContinuousLinearMap.snd ℝ ℝ ℝ) (deriv C.β (toNull p).2))).comp
-          toNull.toContinuousLinearMap)) p :=
+      (fromNull.toContinuousLinearMap.comp ((Lα.prod Lβ).comp toNull.toContinuousLinearMap)) p :=
     fromNull.hasFDerivAt.comp p (h1.comp p toNull.hasFDerivAt)
   rw [hcomp.fderiv, det_comp_prod_real, det_comp_prod_real, det_fromNull, det_toNull, det_prod_real]
-  simp [jac]
+  simp [Lα, Lβ, jac]
   ring
 
 theorem box2_comp (C : Minkowski2ConformalEquiv) {u : ℝ × ℝ → ℝ} (hu : ContDiff ℝ ∞ u)
@@ -3124,33 +3135,28 @@ theorem box2_comp (C : Minkowski2ConformalEquiv) {u : ℝ × ℝ → ℝ} (hu : 
     (fun _ _ => ⟨fromNull _, trivial, toNull_fromNull _⟩)
     hΨ_sm.contDiffOn hdiag hu.contDiffOn (fun _ _ => rfl) (mem_univ p)
   have hdetN : (fderiv ℝ C.mapNull (toNull p)).det = C.jac p := by
-    have h1 : HasFDerivAt C.mapNull
-        ((ContinuousLinearMap.smulRight (ContinuousLinearMap.fst ℝ ℝ ℝ) (deriv C.α (toNull p).1)).prod
-          (ContinuousLinearMap.smulRight (ContinuousLinearMap.snd ℝ ℝ ℝ) (deriv C.β (toNull p).2)))
-        (toNull p) := by
-      have hα : HasFDerivAt (fun q : ℝ × ℝ => C.α q.1)
-          (ContinuousLinearMap.smulRight (ContinuousLinearMap.fst ℝ ℝ ℝ) (deriv C.α (toNull p).1))
-          (toNull p) := by
+    let Lα := ContinuousLinearMap.smulRight (ContinuousLinearMap.fst ℝ ℝ ℝ)
+      (deriv C.α (toNull p).1)
+    let Lβ := ContinuousLinearMap.smulRight (ContinuousLinearMap.snd ℝ ℝ ℝ)
+      (deriv C.β (toNull p).2)
+    have h1 : HasFDerivAt C.mapNull (Lα.prod Lβ) (toNull p) := by
+      have hα : HasFDerivAt (fun q : ℝ × ℝ => C.α q.1) Lα (toNull p) := by
         have hd := (C.α_smooth.differentiable (by simp) (toNull p).1).hasDerivAt.hasFDerivAt
         have heq : (ContinuousLinearMap.toSpanSingleton ℝ (deriv C.α (toNull p).1)).comp
-            (ContinuousLinearMap.fst ℝ ℝ ℝ) =
-            ContinuousLinearMap.smulRight (ContinuousLinearMap.fst ℝ ℝ ℝ) (deriv C.α (toNull p).1) := by
-          ext <;> simp
+            (ContinuousLinearMap.fst ℝ ℝ ℝ) = Lα := by
+          ext <;> simp [Lα]
         rw [← heq]
         exact hd.comp (toNull p) (ContinuousLinearMap.fst ℝ ℝ ℝ).hasFDerivAt
-      have hβ : HasFDerivAt (fun q : ℝ × ℝ => C.β q.2)
-          (ContinuousLinearMap.smulRight (ContinuousLinearMap.snd ℝ ℝ ℝ) (deriv C.β (toNull p).2))
-          (toNull p) := by
+      have hβ : HasFDerivAt (fun q : ℝ × ℝ => C.β q.2) Lβ (toNull p) := by
         have hd := (C.β_smooth.differentiable (by simp) (toNull p).2).hasDerivAt.hasFDerivAt
         have heq : (ContinuousLinearMap.toSpanSingleton ℝ (deriv C.β (toNull p).2)).comp
-            (ContinuousLinearMap.snd ℝ ℝ ℝ) =
-            ContinuousLinearMap.smulRight (ContinuousLinearMap.snd ℝ ℝ ℝ) (deriv C.β (toNull p).2) := by
-          ext <;> simp
+            (ContinuousLinearMap.snd ℝ ℝ ℝ) = Lβ := by
+          ext <;> simp [Lβ]
         rw [← heq]
         exact hd.comp (toNull p) (ContinuousLinearMap.snd ℝ ℝ ℝ).hasFDerivAt
       exact hα.prodMk hβ
     rw [h1.fderiv, det_prod_real]
-    simp [jac]
+    simp [Lα, Lβ, jac]
   rw [hdetN] at h
   exact h
 
@@ -3288,7 +3294,8 @@ theorem pushTest_E_ret (C : Minkowski2ConformalEquiv) (f : regionTestSubmodule f
   have : (volume : Measure (ℝ × ℝ)).IsAddHaarMeasure := volume_prod_real_isAddHaarMeasure
   rw [E_ret, E_ret]
   congr 1
-  have him : C.map '' {q : ℝ × ℝ | PlanePrecedes q x} = {r : ℝ × ℝ | PlanePrecedes r (C.map x)} := by
+  have him : C.map '' {q : ℝ × ℝ | PlanePrecedes q x} =
+      {r : ℝ × ℝ | PlanePrecedes r (C.map x)} := by
     ext r
     constructor
     · rintro ⟨q, hqx, rfl⟩; exact (C.preservesCausalOrder q x).2 hqx
@@ -3325,7 +3332,8 @@ theorem pushTest_E_adv (C : Minkowski2ConformalEquiv) (f : regionTestSubmodule f
   have : (volume : Measure (ℝ × ℝ)).IsAddHaarMeasure := volume_prod_real_isAddHaarMeasure
   rw [E_adv, E_adv]
   congr 1
-  have him : C.map '' {q : ℝ × ℝ | PlanePrecedes x q} = {r : ℝ × ℝ | PlanePrecedes (C.map x) r} := by
+  have him : C.map '' {q : ℝ × ℝ | PlanePrecedes x q} =
+      {r : ℝ × ℝ | PlanePrecedes (C.map x) r} := by
     ext r
     constructor
     · rintro ⟨q, hxq, rfl⟩; exact (C.preservesCausalOrder x q).2 hxq
@@ -3407,7 +3415,8 @@ def toSympHom (C : Minkowski2ConformalEquiv) :
               (mkTest fullPlane ((φ : regionTestSubmodule fullPlane).val ∘ C.symm.map)
                 ((test_contDiff (φ : regionTestSubmodule fullPlane)).comp C.symm.map_smooth)
                 (by
-                  have hcomp : IsCompact (C.map '' tsupport (φ : regionTestSubmodule fullPlane).val) :=
+                  have hcomp : IsCompact
+                      (C.map '' tsupport (φ : regionTestSubmodule fullPlane).val) :=
                     (test_hasCompactSupport (φ : regionTestSubmodule fullPlane)).image
                       C.map_smooth.continuous
                   refine hcomp.of_isClosed_subset isClosed_closure ?_
@@ -3474,7 +3483,8 @@ def toSympHom (C : Minkowski2ConformalEquiv) :
         rw [C.symm_map_map x]
         calc
           C.jac x * (fR.val x * C.symm.jac (C.map x) * (E_ret gR.val x - E_adv gR.val x))
-              = (C.jac x * C.symm.jac (C.map x)) * (fR.val x * (E_ret gR.val x - E_adv gR.val x)) := by
+              = (C.jac x * C.symm.jac (C.map x)) *
+                  (fR.val x * (E_ret gR.val x - E_adv gR.val x)) := by
                 ring
           _ = fR.val x * (E_ret gR.val x - E_adv gR.val x) := by rw [hjac_inv, one_mul]
 
@@ -3588,7 +3598,8 @@ private theorem minkowskiMetric2_causalLe_iff (x y : ℝ × ℝ) :
           dsimp only at h2
           exact (abs_le_of_sq_le_sq' (by rw [sq_abs]; nlinarith) (by linarith)).2
         have hmono_plus : MonotoneOn (fun r => (γ r).2 - (γ r).1) (Icc u v) := by
-          refine monotoneOn_of_deriv_nonneg (convex_Icc u v) (hcd.snd.sub hcd.fst).continuousOn ?_ ?_
+          refine monotoneOn_of_deriv_nonneg (convex_Icc u v)
+            (hcd.snd.sub hcd.fst).continuousOn ?_ ?_
           · intro s hs; rw [interior_Icc] at hs
             exact ((hd2 s hs).sub (hd1 s hs)).differentiableAt.differentiableWithinAt
           · intro s hs; rw [interior_Icc] at hs
@@ -3598,7 +3609,8 @@ private theorem minkowskiMetric2_causalLe_iff (x y : ℝ × ℝ) :
             rw [hdsub.deriv]
             linarith [(abs_le.1 (hvel_cone s hs)).2]
         have hmono_minus : MonotoneOn (fun r => (γ r).2 + (γ r).1) (Icc u v) := by
-          refine monotoneOn_of_deriv_nonneg (convex_Icc u v) (hcd.snd.add hcd.fst).continuousOn ?_ ?_
+          refine monotoneOn_of_deriv_nonneg (convex_Icc u v)
+            (hcd.snd.add hcd.fst).continuousOn ?_ ?_
           · intro s hs; rw [interior_Icc] at hs
             exact ((hd2 s hs).add (hd1 s hs)).differentiableAt.differentiableWithinAt
           · intro s hs; rw [interior_Icc] at hs
@@ -3738,7 +3750,8 @@ theorem exists_nonisometric_plane_locMorphism :
   simp only [Prod.mk_sub_mk, sub_zero, mink2Inner]
   have hgt : (1 : ℝ) < Real.sinh 1 := by
     have h1 := Real.add_one_lt_exp (show (1 : ℝ) ≠ 0 by norm_num)
-    have h2 : Real.exp 1 * Real.exp (-1) = 1 := by rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
+    have h2 : Real.exp 1 * Real.exp (-1) = 1 := by
+      rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
     have hexp_gt : (2.5 : ℝ) < Real.exp 1 := by
       have ht := Real.sum_le_exp_of_nonneg (show (0 : ℝ) ≤ 1 by norm_num) 4
       simp [Finset.sum_range_succ, Nat.factorial] at ht

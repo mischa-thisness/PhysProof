@@ -108,5 +108,5 @@ All new files live under `PhysProof/Physics/QFT/LCQFTFreeScalar/` (zero edits to
 - Compile every module individually via `lean-slot.sh <worktree> lean <file>` and `build <module>` (max 2 Lean processes globally, 6 GB scope).
 - Verify `assert_pure_kernel` / `assert_no_sorry` and check verbatim `#print axioms` (standard axioms only: `propext`, `Classical.choice`, `Quot.sound`).
 - Run `check_lean_hygiene.py` on every new file (0 violations: 1-line `/-! ... -/` <= 240 chars, zero `--` comments, zero `/--` docstrings, zero stray `#check`/`#print`).
-- Commit and push to `zima gemini/lcqft-free-scalar` after each proved module.
+- Commit and push to the feature branch `gemini/lcqft-free-scalar` after each proved module.
 - Launch a fresh blind reviewer (`Gemini Neon (XHigh)`) to audit all Lean files, `#print axioms`, `LCQFT.lean`, and BFV (2003) claims, fix any genuine findings, and produce `HANDOVER_LCQFT_FREE_SCALAR.md`.

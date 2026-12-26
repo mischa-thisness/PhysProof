@@ -18,6 +18,8 @@ namespace PhysProof.LCQFT.FreeScalar
 
 universe u v w
 
+set_option genSizeOfSpec false in
+set_option genInjectivity false in
 structure PresymplecticSpace where
   carrier : Type u
   [addCommGroup : AddCommGroup carrier]
@@ -33,9 +35,13 @@ theorem PresymplecticSpace.skew (V : PresymplecticSpace.{u}) (x y : V.carrier) :
   simp only [map_add, LinearMap.add_apply, V.self_zero, zero_add, add_zero] at h
   linarith
 
+set_option genSizeOfSpec false in
+set_option genInjectivity false in
 structure SymplecticSpace extends PresymplecticSpace.{u} where
   nondegenerate : ∀ x, (∀ y, form x y = 0) → x = 0
 
+set_option genSizeOfSpec false in
+set_option genInjectivity false in
 @[ext]
 structure SympHom (V : PresymplecticSpace.{u}) (W : PresymplecticSpace.{v}) where
   toLinearMap : V.carrier →ₗ[ℝ] W.carrier
@@ -59,6 +65,8 @@ theorem SympHom.injective_of_nondegenerate {V : SymplecticSpace.{u}} {W : Presym
   intro y
   rw [← T.map_form x y, LinearMap.mem_ker.mp hx, map_zero, LinearMap.zero_apply]
 
+set_option genSizeOfSpec false in
+set_option genInjectivity false in
 structure SympEquiv (V : PresymplecticSpace.{u}) (W : PresymplecticSpace.{v}) extends
     SympHom V W where
   invFun : W.carrier → V.carrier
@@ -173,6 +181,8 @@ theorem weylPhase_map {V : PresymplecticSpace.{u}} {W : PresymplecticSpace.{v}}
   unfold weylPhase
   rw [T.map_form]
 
+set_option genSizeOfSpec false in
+set_option genInjectivity false in
 @[ext]
 structure WeylAlg (V : PresymplecticSpace.{u}) where
   toFinsupp : V.carrier →₀ ℂ
@@ -181,22 +191,22 @@ namespace WeylAlg
 
 variable {V : PresymplecticSpace.{u}}
 
-instance : Zero (WeylAlg V) := ⟨⟨0⟩⟩
-instance : Add (WeylAlg V) := ⟨fun a b => ⟨a.toFinsupp + b.toFinsupp⟩⟩
-instance : Neg (WeylAlg V) := ⟨fun a => ⟨-a.toFinsupp⟩⟩
-instance : Sub (WeylAlg V) := ⟨fun a b => ⟨a.toFinsupp - b.toFinsupp⟩⟩
-instance : SMul ℂ (WeylAlg V) := ⟨fun c a => ⟨c • a.toFinsupp⟩⟩
+scoped instance : Zero (WeylAlg V) := ⟨⟨0⟩⟩
+scoped instance : Add (WeylAlg V) := ⟨fun a b => ⟨a.toFinsupp + b.toFinsupp⟩⟩
+scoped instance : Neg (WeylAlg V) := ⟨fun a => ⟨-a.toFinsupp⟩⟩
+scoped instance : Sub (WeylAlg V) := ⟨fun a b => ⟨a.toFinsupp - b.toFinsupp⟩⟩
+scoped instance : SMul ℂ (WeylAlg V) := ⟨fun c a => ⟨c • a.toFinsupp⟩⟩
 
-@[simp] theorem zero_toFinsupp : (0 : WeylAlg V).toFinsupp = 0 := rfl
-@[simp] theorem add_toFinsupp (a b : WeylAlg V) :
+@[scoped simp] theorem zero_toFinsupp : (0 : WeylAlg V).toFinsupp = 0 := rfl
+@[scoped simp] theorem add_toFinsupp (a b : WeylAlg V) :
     (a + b).toFinsupp = a.toFinsupp + b.toFinsupp := rfl
-@[simp] theorem neg_toFinsupp (a : WeylAlg V) : (-a).toFinsupp = -a.toFinsupp := rfl
-@[simp] theorem sub_toFinsupp (a b : WeylAlg V) :
+@[scoped simp] theorem neg_toFinsupp (a : WeylAlg V) : (-a).toFinsupp = -a.toFinsupp := rfl
+@[scoped simp] theorem sub_toFinsupp (a b : WeylAlg V) :
     (a - b).toFinsupp = a.toFinsupp - b.toFinsupp := rfl
-@[simp] theorem smul_toFinsupp (c : ℂ) (a : WeylAlg V) :
+@[scoped simp] theorem smul_toFinsupp (c : ℂ) (a : WeylAlg V) :
     (c • a).toFinsupp = c • a.toFinsupp := rfl
 
-instance : AddCommGroup (WeylAlg V) where
+scoped instance : AddCommGroup (WeylAlg V) where
   add_assoc a b c := by ext; exact add_assoc _ _ _
   zero_add a := by ext; exact zero_add _
   add_zero a := by ext; exact add_zero _
@@ -206,7 +216,7 @@ instance : AddCommGroup (WeylAlg V) where
   nsmul := nsmulRec
   zsmul := zsmulRec
 
-instance : Module ℂ (WeylAlg V) where
+scoped instance : Module ℂ (WeylAlg V) where
   one_smul a := by ext; exact one_smul _ _
   mul_smul c d a := by ext; exact mul_smul _ _ _
   smul_zero c := by ext; exact smul_zero _
@@ -245,11 +255,11 @@ theorem induction_linear {P : WeylAlg V → Prop}
     rw [hsm]
     exact hW x c
 
-instance : One (WeylAlg V) := ⟨W V 0⟩
+scoped instance : One (WeylAlg V) := ⟨W V 0⟩
 
 theorem one_def : (1 : WeylAlg V) = W V 0 := rfl
 
-instance : Mul (WeylAlg V) :=
+scoped instance : Mul (WeylAlg V) :=
   ⟨fun a b =>
     ⟨a.toFinsupp.sum fun x cx =>
       b.toFinsupp.sum fun y cy =>
@@ -376,7 +386,7 @@ theorem mul_assoc' (a b c : WeylAlg V) : a * b * c = a * (b * c) := by
           _ = cx * cy * cz * (weylPhase V x (y + z) * weylPhase V y z) := by rw [hcoc]
           _ = cz * (cy * weylPhase V y z) * (cx * weylPhase V x (y + z)) := by ring
 
-instance : Ring (WeylAlg V) where
+scoped instance : Ring (WeylAlg V) where
   mul_assoc := mul_assoc'
   one_mul := one_mul'
   mul_one := mul_one'
@@ -392,7 +402,7 @@ private def algebraMapHom (V : PresymplecticSpace.{u}) : ℂ →+* WeylAlg V whe
   map_zero' := zero_smul ℂ (1 : WeylAlg V)
   map_add' c d := add_smul c d (1 : WeylAlg V)
 
-instance : Algebra ℂ (WeylAlg V) where
+scoped instance : Algebra ℂ (WeylAlg V) where
   algebraMap := algebraMapHom V
   commutes' c a := by
     change (c • (1 : WeylAlg V)) * a = a * (c • (1 : WeylAlg V))
@@ -404,7 +414,7 @@ instance : Algebra ℂ (WeylAlg V) where
 theorem algebraMap_eq (c : ℂ) : algebraMap ℂ (WeylAlg V) c = c • (1 : WeylAlg V) :=
   Algebra.algebraMap_eq_smul_one c
 
-instance : Star (WeylAlg V) :=
+scoped instance : Star (WeylAlg V) :=
   ⟨fun a => ⟨a.toFinsupp.sum fun x c => Finsupp.single (-x) (starRingEnd ℂ c)⟩⟩
 
 theorem star_toFinsupp (a : WeylAlg V) :
@@ -463,12 +473,12 @@ theorem star_mul' (a b : WeylAlg V) : star (a * b) = star b * star a := by
       congr 1
       ring
 
-instance : StarRing (WeylAlg V) where
+scoped instance : StarRing (WeylAlg V) where
   star_involutive := star_involutive'
   star_mul := star_mul'
   star_add := star_add'
 
-instance : StarModule ℂ (WeylAlg V) where
+scoped instance : StarModule ℂ (WeylAlg V) where
   star_smul := star_smul'
 
 theorem W_zero : W V 0 = 1 := rfl
@@ -625,7 +635,7 @@ def map {V : PresymplecticSpace.{u}} {W_sp : PresymplecticSpace.{v}}
       rw [h]
       simp [W]
 
-@[simp] theorem map_W {V : PresymplecticSpace.{u}} {W_sp : PresymplecticSpace.{v}}
+@[scoped simp] theorem map_W {V : PresymplecticSpace.{u}} {W_sp : PresymplecticSpace.{v}}
     (T : SympHom V W_sp) (x : V.carrier) :
     map T (W V x) = W W_sp (T.toLinearMap x) := by
   ext z
@@ -709,6 +719,8 @@ abbrev WeylHilbert (V : PresymplecticSpace.{u}) : Type u :=
 
 namespace WeylCStar
 
+open scoped WeylAlg
+
 open WeylAlg
 
 private theorem norm_mul_weylPhase (V : PresymplecticSpace.{u}) (s y : V.carrier) (z : ℂ) :
@@ -758,7 +770,7 @@ def weylUnitary (V : PresymplecticSpace.{u}) (s : V.carrier) :
     WeylHilbert V →L[ℂ] WeylHilbert V :=
   (weylUnitaryLinIso V s).toContinuousLinearMap
 
-@[simp] theorem weylUnitary_apply (V : PresymplecticSpace.{u}) (s : V.carrier)
+@[scoped simp] theorem weylUnitary_apply (V : PresymplecticSpace.{u}) (s : V.carrier)
     (ψ : WeylHilbert V) (y : V.carrier) :
     weylUnitary V s ψ y = weylPhase V s y * ψ (y - s) := rfl
 
@@ -897,7 +909,7 @@ def regRep (V : PresymplecticSpace.{u}) :
     | hW x c =>
       rw [star_smul_W, hsmul, hsmul, star_smul, weylUnitary_star]
 
-@[simp] theorem regRep_W (V : PresymplecticSpace.{u}) (s : V.carrier) :
+@[scoped simp] theorem regRep_W (V : PresymplecticSpace.{u}) (s : V.carrier) :
     regRep V (W V s) = weylUnitary V s := by
   change (Finsupp.single s (1 : ℂ)).sum (fun x c => c • weylUnitary V x) = weylUnitary V s
   rw [Finsupp.sum_single_index (by simp), one_smul]
@@ -935,17 +947,18 @@ def alg (V : PresymplecticSpace.{u}) :
     StarSubalgebra ℂ (WeylHilbert V →L[ℂ] WeylHilbert V) :=
   (preCStar V).topologicalClosure
 
-instance alg_isClosed (V : PresymplecticSpace.{u}) :
+theorem alg_isClosed (V : PresymplecticSpace.{u}) :
     IsClosed (alg V : Set (WeylHilbert V →L[ℂ] WeylHilbert V)) :=
   StarSubalgebra.isClosed_topologicalClosure _
 
-instance alg_cstarAlgebra (V : PresymplecticSpace.{u}) : CStarAlgebra (alg V) :=
+scoped instance alg_cstarAlgebra (V : PresymplecticSpace.{u}) : CStarAlgebra (alg V) :=
+  letI : IsClosed (alg V : Set (WeylHilbert V →L[ℂ] WeylHilbert V)) := alg_isClosed V
   inferInstance
 
 def weylOp (V : PresymplecticSpace.{u}) (s : V.carrier) : alg V :=
   ⟨weylUnitary V s, StarSubalgebra.le_topologicalClosure _ ⟨W V s, regRep_W V s⟩⟩
 
-@[simp] theorem weylOp_coe (V : PresymplecticSpace.{u}) (s : V.carrier) :
+@[scoped simp] theorem weylOp_coe (V : PresymplecticSpace.{u}) (s : V.carrier) :
     (weylOp V s : WeylHilbert V →L[ℂ] WeylHilbert V) = weylUnitary V s := rfl
 
 theorem weylOp_zero (V : PresymplecticSpace.{u}) : weylOp V 0 = 1 :=
@@ -1393,7 +1406,7 @@ theorem map_regRep {V : PresymplecticSpace.{u}} {W_sp : PresymplecticSpace.{v}}
       regRep W_sp (WeylAlg.map T a) := by
   rw [map_incl, mapPreHom_regRep]
 
-@[simp] theorem map_weylOp {V : PresymplecticSpace.{u}} {W_sp : PresymplecticSpace.{v}}
+@[scoped simp] theorem map_weylOp {V : PresymplecticSpace.{u}} {W_sp : PresymplecticSpace.{v}}
     (T : SympHom V W_sp) (hT : Function.Injective T.toLinearMap) (s : V.carrier) :
     map T hT (weylOp V s) = weylOp W_sp (T.toLinearMap s) := by
   apply Subtype.ext

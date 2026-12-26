@@ -32,6 +32,8 @@ def SmoothGlobHypSpacetime.toGlobHypSpacetime {n : ℕ}
     @IsGloballyHyperbolicOrder.mk S.carrier S.instTopologicalSpace S.causalOrder
       S.isGloballyHyperbolic.2.1 S.isGloballyHyperbolic.2.2
 
+set_option genSizeOfSpec false in
+set_option genInjectivity false in
 structure SmoothLocMorphism {n : ℕ} (M N : SmoothGlobHypSpacetime.{u} n) where
   map : M.carrier → N.carrier
   contMDiff : ContMDiff (𝓡 (n + 1)) (𝓡 (n + 1)) ∞ map
@@ -138,8 +140,10 @@ def IsSmoothCauchyMorphism {n : ℕ} {M N : SmoothGlobHypSpacetime.{u} n}
     (f : SmoothLocMorphism M N) : Prop :=
   ∃ S ⊆ Set.range f.map, TauCeti.Manifold.IsCauchySurface N.timeOrientation S
 
+set_option genSizeOfSpec false in
+set_option genInjectivity false in
 structure SmoothLocCovCStarQFT (n : ℕ) where
-  algebra : SmoothGlobHypSpacetime.{u} n → Type v
+  algebra : SmoothGlobHypSpacetime.{u} n → Type u
   [cstarInst : ∀ M, CStarAlgebra (algebra M)]
   push : ∀ {M N : SmoothGlobHypSpacetime.{u} n},
     SmoothLocMorphism M N → (algebra M →⋆ₐ[ℂ] algebra N)
@@ -162,6 +166,8 @@ attribute [instance] SmoothLocCovCStarQFT.cstarInst
 end SmoothBridge
 
 namespace FreeScalar
+
+open scoped WeylAlg WeylCStar
 
 def causalFuture (M : GlobHypSpacetime.{u}) (K : Set M.carrier) : Set M.carrier :=
   {z | ∃ x ∈ K, causallyPrecedes x z}
@@ -199,6 +205,8 @@ theorem disjoint_causalPast_of_spacelike {M : GlobHypSpacetime.{u}}
   rintro x hx ⟨y, hy, hxy⟩
   exact (hsep x hx y hy).1 hxy
 
+set_option genSizeOfSpec false in
+set_option genInjectivity false in
 structure GreenHyperbolicSystem (M : GlobHypSpacetime.{u}) where
   isClosed_causalFuture : ∀ {K : Set M.carrier}, IsCompact K → IsClosed (causalFuture M K)
   isClosed_causalPast : ∀ {K : Set M.carrier}, IsCompact K → IsClosed (causalPast M K)
@@ -279,7 +287,7 @@ theorem hasCompactSupport_P (f : G.TestFn) :
 def ofCompact (u : G.SmoothFn) (hu : HasCompactSupport (G.eval u)) : G.TestFn :=
   (G.ofCompactSupport u hu).choose
 
-@[simp] theorem toSmooth_ofCompact (u : G.SmoothFn) (hu : HasCompactSupport (G.eval u)) :
+@[scoped simp] theorem toSmooth_ofCompact (u : G.SmoothFn) (hu : HasCompactSupport (G.eval u)) :
     G.toSmooth (G.ofCompact u hu) = u :=
   (G.ofCompactSupport u hu).choose_spec
 
@@ -294,7 +302,7 @@ theorem hasCompactSupport_mulSmooth_left (f : G.TestFn) (u : G.SmoothFn) :
 def mulTestSmooth (f : G.TestFn) (u : G.SmoothFn) : G.TestFn :=
   G.ofCompact (G.mulSmooth (G.toSmooth f) u) (G.hasCompactSupport_mulSmooth_left f u)
 
-@[simp] theorem toSmooth_mulTestSmooth (f : G.TestFn) (u : G.SmoothFn) :
+@[scoped simp] theorem toSmooth_mulTestSmooth (f : G.TestFn) (u : G.SmoothFn) :
     G.toSmooth (G.mulTestSmooth f u) = G.mulSmooth (G.toSmooth f) u :=
   G.toSmooth_ofCompact _ _
 
@@ -307,7 +315,7 @@ def PTest : G.TestFn →ₗ[ℝ] G.TestFn where
     apply G.toSmooth_injective
     simp only [toSmooth_ofCompact, map_smul, RingHom.id_apply]
 
-@[simp] theorem toSmooth_PTest (f : G.TestFn) :
+@[scoped simp] theorem toSmooth_PTest (f : G.TestFn) :
     G.toSmooth (G.PTest f) = G.P (G.toSmooth f) :=
   G.toSmooth_ofCompact _ (G.hasCompactSupport_P f)
 
@@ -585,8 +593,30 @@ def phaseForm : G.PhaseCarrier →ₗ[ℝ] G.PhaseCarrier →ₗ[ℝ] ℝ :=
       induction q using Submodule.Quotient.induction_on with
       | _ h => exact G.rawForm_left_range f hf h)
 
-@[simp] theorem phaseForm_mk (f h : G.TestFn) :
+@[scoped simp] theorem phaseForm_mk (f h : G.TestFn) :
     G.phaseForm (G.phaseMk f) (G.phaseMk h) = G.pair f (G.E h) := rfl
+
+theorem E_ret_unique (f : G.TestFn) {u : G.SmoothFn} (hPu : G.P u = G.toSmooth f)
+    (hsupp : tsupport (G.eval u) ⊆ causalFuture M (tsupport (G.eval (G.toSmooth f)))) :
+    u = G.E_ret f := by
+  have hsub : u - G.E_ret f = 0 := by
+    refine G.eq_zero_of_P_eq_zero_of_future (G.hasCompactSupport f) ?_ ?_
+    · rw [map_sub, hPu, G.P_E_ret, sub_self]
+    · rw [map_sub]
+      exact (tsupport_sub (G.eval u) (G.eval (G.E_ret f))).trans
+        (Set.union_subset hsupp (G.tsupport_E_ret f))
+  exact sub_eq_zero.1 hsub
+
+theorem E_adv_unique (f : G.TestFn) {u : G.SmoothFn} (hPu : G.P u = G.toSmooth f)
+    (hsupp : tsupport (G.eval u) ⊆ causalPast M (tsupport (G.eval (G.toSmooth f)))) :
+    u = G.E_adv f := by
+  have hsub : u - G.E_adv f = 0 := by
+    refine G.eq_zero_of_P_eq_zero_of_past (G.hasCompactSupport f) ?_ ?_
+    · rw [map_sub, hPu, G.P_E_adv, sub_self]
+    · rw [map_sub]
+      exact (tsupport_sub (G.eval u) (G.eval (G.E_adv f))).trans
+        (Set.union_subset hsupp (G.tsupport_E_adv f))
+  exact sub_eq_zero.1 hsub
 
 def symplecticSpace : SymplecticSpace.{u} where
   carrier := G.PhaseCarrier
@@ -607,11 +637,13 @@ def symplecticSpace : SymplecticSpace.{u} where
 
 def weylCStar := WeylCStar.alg G.symplecticSpace.toPresymplecticSpace
 
-instance : CStarAlgebra G.weylCStar :=
+scoped instance : CStarAlgebra G.weylCStar :=
   WeylCStar.alg_cstarAlgebra G.symplecticSpace.toPresymplecticSpace
 
 end GreenHyperbolicSystem
 
+set_option genSizeOfSpec false in
+set_option genInjectivity false in
 structure GreenHyperbolicMorphism {M N : GlobHypSpacetime.{u}}
     (GM : GreenHyperbolicSystem M) (GN : GreenHyperbolicSystem N) where
   loc : LocMorphism M N
@@ -629,6 +661,8 @@ structure GreenHyperbolicMorphism {M N : GlobHypSpacetime.{u}}
   pair_push : ∀ f u, GN.pair (pushTest f) u = GM.pair f (pullSmooth u)
 
 namespace GreenHyperbolicMorphism
+
+open scoped GreenHyperbolicSystem
 
 variable {M N P : GlobHypSpacetime.{u}}
   {GM : GreenHyperbolicSystem M} {GN : GreenHyperbolicSystem N} {GP : GreenHyperbolicSystem P}
@@ -732,7 +766,7 @@ def toSympHom (ψ : GreenHyperbolicMorphism GM GN) :
           GM.phaseForm (GM.phaseMk f) (GM.phaseMk h)
         rw [GN.phaseForm_mk, GM.phaseForm_mk, ψ.pair_push, ψ.pull_E]
 
-@[simp] theorem toSympHom_mk (ψ : GreenHyperbolicMorphism GM GN) (f : GM.TestFn) :
+@[scoped simp] theorem toSympHom_mk (ψ : GreenHyperbolicMorphism GM GN) (f : GM.TestFn) :
     ψ.toSympHom.toLinearMap (GM.phaseMk f) = GN.phaseMk (ψ.pushTest f) := rfl
 
 theorem toSympHom_injective (ψ : GreenHyperbolicMorphism GM GN) :
@@ -864,6 +898,8 @@ theorem einsteinCausality {M₁ M₂ N : GlobHypSpacetime.{u}}
         · exact Set.disjoint_left.1 (disjoint_causalPast_of_spacelike hsep) hz1
             (causalPast_mono N hsub2 hzP)
 
+set_option genSizeOfSpec false in
+set_option genInjectivity false in
 structure TemporalCutoffWitness (ψ : GreenHyperbolicMorphism GM GN) (f : GN.TestFn) where
   φ : GN.TestFn
   g : GM.TestFn
@@ -984,6 +1020,8 @@ assert_pure_kernel PhysProof.LCQFT.FreeScalar.GreenHyperbolicMorphism.pushWeylCS
 assert_pure_kernel PhysProof.LCQFT.FreeScalar.GreenHyperbolicMorphism.pushWeylCStar_comp
 assert_pure_kernel PhysProof.LCQFT.FreeScalar.GreenHyperbolicMorphism.pushWeylCStar_isometry
 assert_pure_kernel PhysProof.LCQFT.FreeScalar.GreenHyperbolicMorphism.einsteinCausality
+assert_pure_kernel PhysProof.LCQFT.FreeScalar.GreenHyperbolicSystem.E_ret_unique
+assert_pure_kernel PhysProof.LCQFT.FreeScalar.GreenHyperbolicSystem.E_adv_unique
 namespace PhysProof.LCQFT.FreeScalar
 assert_pure_kernel GreenHyperbolicMorphism.TemporalCutoffWitness.ofSmoothCutoff
 end PhysProof.LCQFT.FreeScalar
