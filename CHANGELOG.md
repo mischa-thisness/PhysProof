@@ -36,6 +36,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Faster `TagRegistry` Build (`PhysProof/Validation/TagRegistry.lean` — 2026-12-26):** `gribovAdmissibleTopology_c0_nontrivial` takes its witness with `Exists.imp` instead of a pattern. The pattern made a new constant whose axioms took about 7 minutes to collect, and that happened twice. Statement and axioms stay the same.
 ### Changed
 - **Faster Scan for `sorry` in Definitions (`PhysProof/Util/SorryCarriers.lean` — 2026-12-26):** the scan keeps the constants that it has already found clean, instead of walking through their dependencies again for each definition. The answers stay the same.
+### Changed
+- **Premise Checks Run Once (`PhysProof/Util/ProbePremises.lean`, `PhysProof/Util/FormalizationManifest.lean` — 2026-12-26):** `assert_headline_premises_witnessed` no longer runs the search for a contradiction, whose result it never used; `#probe_headline_premises` still runs it for the same headlines. The manifest export reuses the result of a headline for its tag.
 
 ### Fixed
 - **Counts in `AGENTS.md`:** the file still said 180 predictions and 52 bands. The new check found this and refreshes the numbers now.
