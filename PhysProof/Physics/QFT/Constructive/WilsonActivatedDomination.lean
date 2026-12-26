@@ -444,13 +444,6 @@ example {β : ℝ} (hβ : 0 ≤ β) :
 example : activationBound (1 / 32) ≤ 1 / 16 :=
   (activationBound_le_two_mul _).trans (by norm_num)
 
-assert_no_sorry activatedJoint_single_plaquette
-assert_no_sorry activatedJoint_prescribed_cylinder
-assert_no_sorry activatedJoint_prescribed_links
-assert_no_sorry activatedJoint_prescribed
-assert_no_sorry activatedJoint_prescribed_cylinder_of_zero
-assert_no_sorry activatedJoint_prescribed_zero
-assert_no_sorry activatedJoint_prescribed_empty
 assert_pure_kernel activationBound_nonneg
 assert_pure_kernel activationBound_lt_one
 assert_pure_kernel activationBound_le_two_mul

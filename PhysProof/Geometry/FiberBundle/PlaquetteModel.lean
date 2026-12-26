@@ -176,10 +176,6 @@ end UnitaryBundleLift
 end PhysProof
 
 namespace PhysProof.UnitaryBundleLift.PlanarConnection
-assert_no_sorry norm_plaquette_sub_model_le
-assert_no_sorry sqLR_small
-assert_no_sorry sqUB_small
-assert_no_sorry sq_firstOrder_sum
 end PhysProof.UnitaryBundleLift.PlanarConnection
 
 namespace PhysProof.UnitaryBundleLift.PlanarConnection

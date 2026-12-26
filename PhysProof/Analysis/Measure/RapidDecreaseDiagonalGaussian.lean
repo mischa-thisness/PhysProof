@@ -408,9 +408,6 @@ example : ¬ ∃ μ : CylindricalMeasure RapidDecrease,
   have := h 0
   norm_num at this
 
-assert_no_sorry diagonalGaussian_exists
-assert_no_sorry diagonalGaussian_unique
-
 assert_pure_kernel nonneg_of_bound
 assert_pure_kernel Tempered.exists_nonneg
 assert_pure_kernel summable_mul_mul

@@ -83,15 +83,7 @@ example : bfClassifier.classify ([44, 46] : List UInt8) = ProofKind.genuine :=
 end PhysProof.Awareness
 
 namespace PhysProof.Awareness
-assert_no_sorry bfClassify_vacuous
-assert_no_sorry bfClassify_genuine
-assert_no_sorry bfClassify_specified
-assert_no_sorry bfClassify_axiomDischarged
-assert_no_sorry bfClassify_unclassified
 assert_no_sorry bfClassify_surjective
-assert_no_sorry A3Rich.toHonestlyClassifies
-assert_no_sorry stub_classifier_not_surjective
-assert_no_sorry stub_fails_A3Rich
 assert_pure_kernel A3Rich.toHonestlyClassifies
 assert_pure_kernel stub_classifier_not_surjective
 assert_pure_kernel stub_fails_A3Rich

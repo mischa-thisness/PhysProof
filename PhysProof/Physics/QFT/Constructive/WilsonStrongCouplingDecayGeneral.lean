@@ -192,18 +192,6 @@ example : ((degreeBound 3 : ℝ) * activationBound (2 * (1 / 100 : ℝ))) ^ 2 =
   rw [Nat.cast_ofNat] at h
   exact h
 
-assert_no_sorry degreeBound_pos_of_two_le
-assert_no_sorry degreeBound_real_pos_of_two_le
-assert_no_sorry decayRateGen_four_eq_decayRate
-assert_no_sorry small_coupling_of_lt_threshold
-assert_no_sorry small_coupling_half_of_le_threshold
-assert_no_sorry geometric_eq_exp_rateGen
-assert_no_sorry ratio_pos
-assert_no_sorry decayRateGen_pos
-assert_no_sorry abs_covariance_general_exponential
-assert_no_sorry general_prefactor_le
-assert_no_sorry abs_covariance_general_uniform
-
 assert_pure_kernel degreeBound_pos_of_two_le
 assert_pure_kernel degreeBound_real_pos_of_two_le
 assert_pure_kernel degreeBound_two

@@ -539,15 +539,6 @@ example : (neutralMassSqMatrix (65 / 100) (35 / 100) 246).det = 0 :=
 example : rhoParameter (65 / 100) (35 / 100) 246 = 1 :=
   rhoParameter_eq_one (by norm_num) (by norm_num)
 
-assert_no_sorry electroweakPotential_min_at_unitaryGaugeVEV
-assert_no_sorry electroweakPotential_radial_expansion
-assert_no_sorry annihilates_unitaryGaugeVEV_iff
-assert_no_sorry covariantAction_normSq_eq_quadraticForm
-assert_no_sorry weinbergRotation_diagonalizes_gaugeMassSqMatrix
-assert_no_sorry rhoParameter_eq_one
-assert_no_sorry sinWeinberg_sq_eq_one_sub_mass_ratio_sq
-assert_no_sorry electroweak_keystone_master_bridge
-
 assert_pure_kernel electroweakPotential_min_at_unitaryGaugeVEV
 assert_pure_kernel electroweakPotential_radial_expansion
 assert_pure_kernel annihilates_unitaryGaugeVEV_iff

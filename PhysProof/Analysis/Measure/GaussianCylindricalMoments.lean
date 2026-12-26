@@ -484,11 +484,6 @@ example {ν : MeasureTheory.Measure (WeakDual ℝ RapidDecrease)}
   CylindricalMeasure.not_memLp_eval_top_of_extends_gaussian _ _ _ hν
     (by rw [CylindricalMeasure.ell2Cov_unitSeq]; norm_num)
 
-assert_no_sorry CylindricalMeasure.Extends.integral_eval_mul_eval
-assert_no_sorry CylindricalMeasure.wienerMap
-assert_no_sorry CylindricalMeasure.whiteNoise_wienerIsometry
-assert_no_sorry CylindricalMeasure.isGaussian_of_extends_gaussian
-
 assert_pure_kernel GaussianCylindricalMoments.not_memLp_id_top_gaussianReal
 assert_pure_kernel CylindricalMeasure.Extends.isProbabilityMeasure
 assert_pure_kernel CylindricalMeasure.Extends.map_eval

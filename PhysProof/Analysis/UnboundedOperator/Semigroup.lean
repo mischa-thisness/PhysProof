@@ -53,7 +53,6 @@ theorem c0Semigroup_nonempty (H : Type*) [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] [CompleteSpace H] : Nonempty (C0Semigroup H) :=
   ⟨trivialC0Semigroup H⟩
 
-assert_no_sorry c0Semigroup_nonempty
 assert_pure_kernel c0Semigroup_nonempty
 
 namespace C0Semigroup

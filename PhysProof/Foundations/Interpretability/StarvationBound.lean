@@ -169,23 +169,6 @@ example : revealedFraction 2 3 < 1 := revealedFraction_lt_one 2 (by norm_num) 3
 end PhysProof.Interpretability
 
 namespace PhysProof.Interpretability
-assert_no_sorry identification_lower_bound
-assert_no_sorry identification_bits
-assert_no_sorry function_identification_bits
-assert_no_sorry table_identification_bits
-assert_no_sorry goldilocks_window
-assert_no_sorry goldilocks_width
-assert_no_sorry goldilocks_width_sub
-assert_no_sorry circleBits_le_tableBits
-assert_no_sorry symmetricRelationBits_le
-assert_no_sorry reflexiveRelationBits_le
-assert_no_sorry totalOrderBits_le_circleBits
-assert_no_sorry revealedFraction_zero
-assert_no_sorry revealedFraction_one
-assert_no_sorry revealedFraction_lt_one
-assert_no_sorry revealedFraction_mono
-assert_no_sorry revealedFraction_tendsto_one
-assert_no_sorry eureka_exists
 assert_pure_kernel identification_lower_bound
 assert_pure_kernel identification_bits
 assert_pure_kernel function_identification_bits

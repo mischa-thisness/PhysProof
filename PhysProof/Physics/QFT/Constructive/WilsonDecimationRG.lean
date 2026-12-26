@@ -209,21 +209,6 @@ example : DependsOn fourOriginObservable (retainedBlock : Set (Edge 4 4))ᶜ ∧
         Real.exp (-1 * wilsonGibbsAction (torusPlaquettes 4 4) U) ∂configMeasure 2 (Edge 4 4) :=
   const_mutant_fails_exactness one_pos
 
-assert_no_sorry blockEffAction
-assert_no_sorry integral_mul_fiberZ
-assert_no_sorry integral_fiberZ
-assert_no_sorry integral_wilsonGibbs_eq_effective
-assert_no_sorry const_mutant_normalizes
-assert_no_sorry const_mutant_fails_exactness
-assert_no_sorry retained_blockEffAction_nonconstant
-assert_no_sorry measurable_blockEffAction
-assert_no_sorry blockEffAction_replace
-assert_no_sorry exp_neg_blockEffAction
-assert_no_sorry blockEffAction_empty
-assert_no_sorry blockEffAction_univ
-assert_no_sorry blockEffAction_zero_coupling
-assert_no_sorry integrable_of_abs_le
-assert_no_sorry origin_haar_zero_wilson_pos
 assert_pure_kernel blockEffAction
 assert_pure_kernel integrable_of_abs_le
 assert_pure_kernel origin_haar_zero_wilson_pos

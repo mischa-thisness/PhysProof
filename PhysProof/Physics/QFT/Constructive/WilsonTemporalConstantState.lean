@@ -495,22 +495,6 @@ example : ¬ ∃ c : ℂ, temporalTransfer 3 3 4 (show (0 : ℝ) ≤ 1 / 2 by no
     (0 : ℝ) < 1 / 2)]
   omega
 
-assert_no_sorry integral_kineticWeight
-assert_no_sorry kineticMass_eq_pow
-assert_no_sorry kineticMass_pos
-assert_no_sorry kineticMass_le_one
-assert_no_sorry temporalTransfer_unitState_eq_smul_of_spatialAction_eq
-assert_no_sorry temporalTransfer_unitState_eq_smul_of_lt_two
-assert_no_sorry exists_spatialAction_pos
-assert_no_sorry temporalTransfer_unitState_ne_smul
-assert_no_sorry temporalTransfer_unitState_not_mem_span
-assert_no_sorry temporalTransfer_unitState_eigen_iff
-assert_no_sorry temporalTransfer_hasEigenvector_unitState_iff
-assert_no_sorry eigen_iff_fails_at_zero_coupling
-assert_no_sorry eigen_iff_fails_at_N_one
-assert_no_sorry not_mem_span_fails_at_N_zero
-assert_no_sorry kineticMass_two_one_ne_one
-
 assert_pure_kernel kineticWeight
 assert_pure_kernel halfWeight
 assert_pure_kernel kineticMass

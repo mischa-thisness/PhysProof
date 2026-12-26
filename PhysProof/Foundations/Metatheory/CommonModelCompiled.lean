@@ -188,10 +188,6 @@ example : cmcPermanentGapPointers.length = 3 ∧ cmcOpenElsewherePointer ≠ "" 
 end PhysProof.Metatheory.CommonModel
 
 namespace PhysProof.Metatheory.CommonModel
-assert_no_sorry classifyCMCClaim
-assert_no_sorry cmc_claims_audit
-assert_no_sorry architecture_survives_arithmetic_does_not
-assert_no_sorry architectural_and_quantitative_are_disjoint
 assert_pure_kernel classifyCMCClaim
 assert_pure_kernel cmc_claims_audit
 assert_pure_kernel architecture_survives_arithmetic_does_not

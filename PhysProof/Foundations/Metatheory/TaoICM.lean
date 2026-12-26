@@ -283,11 +283,6 @@ example (s : CapabilitySpec) : s.atLeastAsStrong s := CapabilitySpec.atLeastAsSt
 end PhysProof.Metatheory.TaoICM
 
 namespace PhysProof.Metatheory.TaoICM
-assert_no_sorry classifyTaoClaim
-assert_no_sorry tao_claims_audit
-assert_no_sorry capability_order_not_total
-assert_no_sorry indigestion_under_WH
-assert_no_sorry indigestion_unconditional
 assert_no_sorry analysis_orthogonal_to_capability
 assert_pure_kernel classifyTaoClaim
 assert_pure_kernel tao_claims_audit

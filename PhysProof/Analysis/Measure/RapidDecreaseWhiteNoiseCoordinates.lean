@@ -381,9 +381,6 @@ end PhysProof.RapidDecreaseWhiteNoise
 
 namespace PhysProof.RapidDecreaseWhiteNoise
 
-assert_no_sorry whiteNoise_coords_map_eq_infinitePi
-assert_no_sorry whiteNoise_weighted_law
-
 assert_pure_kernel ell2Cov_unitSeq
 assert_pure_kernel bilinGram_unitSeq
 assert_pure_kernel bilinGram_unitSeq_const_ne_one

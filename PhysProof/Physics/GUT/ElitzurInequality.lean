@@ -504,11 +504,6 @@ example : gibbsExpect (fun σ => -wilsonLoop σ) linkSource 0 (linkSpin 0) = 0 :
 
 end Controls
 
-assert_no_sorry elitzur_bound
-assert_no_sorry z2_link_expectation_bound
-assert_no_sorry z2_no_local_gauge_breaking
-assert_no_sorry z2_torus_no_local_gauge_breaking
-
 assert_pure_kernel gibbsWeight
 assert_pure_kernel partitionFunction
 assert_pure_kernel gibbsExpect

@@ -21,7 +21,6 @@ noncomputable def trivialRTSetup : RTSetup where
 
 theorem rtSetup_nonempty : Nonempty RTSetup := ⟨trivialRTSetup⟩
 
-assert_no_sorry rtSetup_nonempty
 assert_pure_kernel rtSetup_nonempty
 
 noncomputable def ryuTakayanagiEntropy (setup : RTSetup)
@@ -191,7 +190,6 @@ end PhysProof.HolographicEntropy
 
 namespace PhysProof.HolographicEntropy
 assert_no_sorry bousso_covariant_entropy_bound
-assert_no_sorry casini_bekenstein_from_relative_entropy
 assert_pure_kernel CasiniBoundHolds
 assert_pure_kernel CasiniBoundHolds.placeholder
 assert_pure_kernel casini_bekenstein_from_relative_entropy

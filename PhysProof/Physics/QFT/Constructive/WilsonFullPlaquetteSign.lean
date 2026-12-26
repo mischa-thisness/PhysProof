@@ -172,11 +172,6 @@ theorem empty_aggregate_not_strictMono :
   have h01 := h (show (0 : ℝ) < 1 by norm_num)
   simp at h01
 
-assert_no_sorry meanAction_eq_card_sub_aggregate
-assert_no_sorry hasDerivAt_aggregate
-assert_no_sorry fullPlaquetteReading_zero
-assert_no_sorry fullPlaquetteReading_strictMono
-assert_no_sorry exists_positive_full_plaquette
 assert_pure_kernel meanAction_eq_card_sub_aggregate
 assert_pure_kernel hasDerivAt_aggregate
 assert_pure_kernel aggregate_empty

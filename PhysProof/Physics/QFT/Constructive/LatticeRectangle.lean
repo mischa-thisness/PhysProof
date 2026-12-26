@@ -214,12 +214,8 @@ end LatticeRectangle
 end PhysProof
 
 namespace PhysProof.LatticeRectangle
-assert_no_sorry rectangleLoop_length
-assert_no_sorry rectangleLoop_isClosed
-assert_no_sorry not_isWalk_unreversedRectangle
 assert_no_sorry continuous_loopHolonomy
 assert_no_sorry loopHolonomy_rectangle_one_one
-assert_no_sorry loopHolonomy_eq_plaqHolonomy
 assert_no_sorry rectangle_two_one_length
 end PhysProof.LatticeRectangle
 

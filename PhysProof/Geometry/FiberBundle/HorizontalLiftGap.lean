@@ -86,10 +86,8 @@ end PhysProof
 namespace PhysProof.HorizontalLiftGap
 assert_no_sorry canonicalForm
 assert_no_sorry canonicalConnection
-assert_no_sorry zeroAssignment_isWitness
 assert_no_sorry horizontal_of_zeroAssignment
 assert_no_sorry lift_uniqueness_underdetermined
-assert_no_sorry gap_hypothesis_inhabited
 end PhysProof.HorizontalLiftGap
 
 namespace PhysProof.HorizontalLiftGap

@@ -309,19 +309,6 @@ example : PhysicalModel := ⟨InP, fun _ h => h⟩
 end PhysProof.Metatheory.PvsNPCompiled
 
 namespace PhysProof.Metatheory.PvsNPCompiled
-assert_no_sorry classifyPvsNPClaim
-assert_no_sorry pvsnp_claims_audit
-assert_no_sorry p_within_np
-assert_no_sorry p_eq_np_iff_np_within_p
-assert_no_sorry unbounded_needle_and_haystack
-assert_no_sorry polynomial_haystack_is_finite
-assert_no_sorry finite_table_does_not_fix_growth
-assert_no_sorry every_polynomial_falls_below_two_pow
-assert_no_sorry one_clause_in_eight_is_falsified
-assert_no_sorry first_moment_bound_holds
-assert_no_sorry first_moment_threshold_bracketed
-assert_no_sorry brute_force_leaves_the_universe
-assert_no_sorry brute_force_leaves_the_laptop
 assert_pure_kernel classifyPvsNPClaim
 assert_pure_kernel pvsnp_claims_audit
 assert_pure_kernel p_within_np

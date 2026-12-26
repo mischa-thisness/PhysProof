@@ -664,20 +664,6 @@ example {β : ℝ} (hβ : 0 ≤ β) :
 example : activationBound (2 * (1 / 32)) ≤ 1 / 8 :=
   (activationBound_le_two_mul _).trans (by norm_num)
 
-assert_no_sorry twoCopyJoint_isProbability
-assert_no_sorry unionJoint_isProbability
-assert_no_sorry unionJoint_fst
-assert_no_sorry unionJoint_pair_expansion
-assert_no_sorry unionJoint_rectangle_integral
-assert_no_sorry unionJoint_fiber
-assert_no_sorry unionJoint_prescribed_cylinder
-assert_no_sorry unionJoint_prescribed_links
-assert_no_sorry unionJoint_prescribed
-assert_no_sorry unionJoint_zero
-assert_no_sorry unionJoint_empty
-assert_no_sorry unionJoint_prescribed_cylinder_of_zero
-assert_no_sorry unionJoint_prescribed_zero
-assert_no_sorry unionJoint_prescribed_empty
 assert_pure_kernel measurable_unionProjection
 assert_pure_kernel unionActivity_eq_average
 assert_pure_kernel average_plaqAction_bounds

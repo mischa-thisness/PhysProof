@@ -1644,21 +1644,6 @@ theorem sahaSinha_madhavaLeibniz_limit_bridge :
   have hpi : (4 : ℝ) * (Real.pi / 4) = Real.pi := by ring
   rwa [hpi] at hmul
 
-assert_no_sorry risingR_eq_ascPochhammer
-assert_no_sorry origTerm_eq_ascPochhammer
-assert_no_sorry origTerm_of_rat
-assert_no_sorry sahaSinha_summable_abs
-assert_no_sorry sahaSinha_summable
-assert_no_sorry sahaSinha_hasSum
-assert_no_sorry sahaSinha_tsum_eq_pi
-assert_no_sorry sahaSinha_partial_tendsto_pi
-assert_no_sorry sahaSinha_rat_origTerm_tsum_eq_pi
-assert_no_sorry origTerm_tendsto_madhavaLeibniz
-assert_no_sorry sahaSinhaPartial_tendsto_madhavaLeibniz
-assert_no_sorry madhavaLeibniz_partial_tendsto_pi_div_four
-assert_no_sorry madhavaLeibniz_paired_tsum_eq_pi_div_four
-assert_no_sorry sahaSinha_madhavaLeibniz_limit_bridge
-
 assert_pure_kernel risingR_eq_ascPochhammer
 assert_pure_kernel origTerm_eq_ascPochhammer
 assert_pure_kernel origTerm_of_rat

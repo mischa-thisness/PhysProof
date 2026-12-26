@@ -95,7 +95,6 @@ theorem physproof_isAware_unconditional :
 end PhysProof.Awareness
 
 namespace PhysProof.Awareness
-assert_no_sorry physproof_isAware_unconditional
 end PhysProof.Awareness
 
 namespace PhysProof.Awareness

@@ -181,10 +181,6 @@ example :
 end PhysProof.Metatheory.LanguageOfThought
 
 namespace PhysProof.Metatheory.LanguageOfThought
-assert_no_sorry classifyLotClaim
-assert_no_sorry lot_claims_audit
-assert_no_sorry report_medium_need_not_be_thought_medium
-assert_no_sorry closure_is_execution_not_expression
 assert_pure_kernel classifyLotClaim
 assert_pure_kernel lot_claims_audit
 assert_pure_kernel report_medium_need_not_be_thought_medium

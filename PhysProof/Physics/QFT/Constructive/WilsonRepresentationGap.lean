@@ -217,9 +217,6 @@ theorem transferOperator_groundState_gap [T2Space G]
 
 end Operator
 
-assert_no_sorry secondCountableTopology_of_noSmallSubgroups
-assert_no_sorry transferOperator_ne_zero
-assert_no_sorry transferOperator_groundState_gap
 assert_pure_kernel secondCountableTopology_of_noSmallSubgroups
 assert_pure_kernel transferOperator_ne_zero
 assert_pure_kernel transferOperator_groundState_gap

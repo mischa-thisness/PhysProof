@@ -193,8 +193,5 @@ theorem relu_discriminatory_axiom
 
 end PhysProof.CybenkoLemma1
 
-assert_no_sorry PhysProof.CybenkoLemma1.relu_discriminatory_axiom
-assert_no_sorry PhysProof.CybenkoLemma1.jordan_parts_eq_on_halfspace
-
 assert_pure_kernel PhysProof.CybenkoLemma1.relu_discriminatory_axiom
 assert_pure_kernel PhysProof.CybenkoLemma1.jordan_parts_eq_on_halfspace

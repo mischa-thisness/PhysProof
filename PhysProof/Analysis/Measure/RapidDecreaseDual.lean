@@ -459,11 +459,6 @@ end PhysProof.RapidDecreaseDual
 
 namespace PhysProof.RapidDecreaseDual
 
-assert_no_sorry hasSum_unitSeq_expansion
-assert_no_sorry slowlyIncreasingEquiv
-assert_no_sorry hasSum_smul_unitSeq_iff
-assert_no_sorry extends_whiteNoise_iff_coords
-
 assert_pure_kernel seq_finset_sum_smul_unitSeq
 assert_pure_kernel rapidSeminorm_sq_sub_finset_sum
 assert_pure_kernel hasSum_unitSeq_expansion

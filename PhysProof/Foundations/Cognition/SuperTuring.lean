@@ -126,10 +126,6 @@ example : (22 : ℕ) < 109 ∧ (109 : ℕ) < 10000 := by decide
 end PhysProof.Cognition
 
 namespace PhysProof.Cognition
-assert_no_sorry computingPower
-assert_no_sorry superTuringRealizable_unique
-assert_no_sorry no_finite_observation_separates
-assert_no_sorry no_finite_test_certifies_aperiodicity
 assert_no_sorry consistent_with_is_the_strongest_finite_verdict
 assert_pure_kernel computingPower
 assert_pure_kernel superTuringRealizable_unique

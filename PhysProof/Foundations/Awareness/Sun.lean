@@ -104,11 +104,6 @@ example : ThermodynamicGrounding sunAwareSystem ∧ ¬ PhysicalAwareSystem.IsAwa
 end PhysProof.Awareness
 
 namespace PhysProof.Awareness
-assert_no_sorry sun_thermodynamic_grounding
-assert_no_sorry sun_fails_core_A3
-assert_no_sorry sun_not_isAware
-assert_no_sorry sun_satisfies_capacity_not_organization
-assert_no_sorry sun_isAware_iff_organized
 assert_pure_kernel sun_thermodynamic_grounding
 assert_pure_kernel sun_fails_core_A3
 assert_pure_kernel sun_not_isAware

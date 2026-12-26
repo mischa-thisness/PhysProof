@@ -472,7 +472,6 @@ theorem limit_kernel_weak_star
   rw [schwinger_limit_eq_volume_one d family m C hm hC Δ₀ Cinf hdec hgap_uniform 2 f,
       ← heq1, hrep]
 
-assert_no_sorry limit_kernel_weak_star
 assert_pure_kernel limit_kernel_weak_star
 assert_pure_kernel schwingerAtVolume_const_of_uniform_bound
 
@@ -1154,9 +1153,7 @@ theorem quantum_spin_thermodynamicLimit_kms
       hCint hnorm_h hnorm_v).IsKMSState β (thermodynamicLimitState R h v hh hfb β hβ) :=
   isKMSState_thermodynamicLimitState R h v hh hfb hCint hnorm_h hnorm_v β hβ
 
-assert_no_sorry quantum_spin_thermodynamicLimit_exponential_clustering
 assert_pure_kernel quantum_spin_thermodynamicLimit_exponential_clustering
-assert_no_sorry quantum_spin_thermodynamicLimit_kms
 assert_pure_kernel quantum_spin_thermodynamicLimit_kms
 
 end QuantumSpinInfiniteVolumeClustering

@@ -433,9 +433,6 @@ example : classifyMath2Claim .scarcityToAbundance = .modelledInHouse ∧
 end PhysProof.Metatheory.TaoMath2
 
 namespace PhysProof.Metatheory.TaoMath2
-assert_no_sorry classifyMath2Claim
-assert_no_sorry capability_drops_out
-assert_no_sorry one_filter_two_questions
 assert_pure_kernel classifyMath2Claim
 assert_pure_kernel capability_drops_out
 assert_pure_kernel one_filter_two_questions

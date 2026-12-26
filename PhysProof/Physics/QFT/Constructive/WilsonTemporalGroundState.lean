@@ -481,26 +481,6 @@ example : (¬ ∃ v₀ : RealSliceState 2 3 4, ∃ δ : ℝ, δ < 0 ∧
   obtain ⟨v₀, -, h⟩ := negative_gapBound_of_ds_zero 2 4 1
   exact ⟨v₀, h⟩
 
-assert_no_sorry temporalTransfer_eq_kernelOperator
-assert_no_sorry temporalTransfer_isCompactOperator
-assert_no_sorry realTemporalTransfer_isCompactOperator
-assert_no_sorry realTemporalTransfer_isSymmetric
-assert_no_sorry realTemporalTransfer_isPositivityImproving
-assert_no_sorry realTemporalTransfer_ne_zero
-assert_no_sorry temporalSlice_groundState
-assert_no_sorry temporalSlice_eigenvalue_le
-assert_no_sorry not_uniformBound_without_orthogonality
-assert_no_sorry no_second_groundState
-assert_no_sorry avgOp_eq_realTemporalTransfer_zero
-assert_no_sorry realTemporalTransfer_zero_groundState
-assert_no_sorry realTemporalTransfer_ne_zeroCoupling
-assert_no_sorry no_orthogonal_topEigenvectors
-assert_no_sorry realSliceState_not_line
-assert_no_sorry exists_ne_zero_inner_eq_zero
-assert_no_sorry temporalSlice_groundState_gap_nonvacuous
-assert_no_sorry not_negative_gapBound
-assert_no_sorry negative_gapBound_of_ds_zero
-
 assert_pure_kernel temporalKernelCM
 assert_pure_kernel temporalKernelCM_apply
 assert_pure_kernel temporalKernelCMComplex

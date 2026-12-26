@@ -149,7 +149,6 @@ theorem margolus_levitin_bare_positivity_yields_false
   rw [piHbarHalfJouleSeconds] at hb
   norm_num at hb
 
-assert_no_sorry margolus_levitin_bare_positivity_yields_false
 assert_pure_kernel margolus_levitin_bare_positivity_yields_false
 
 theorem activeMathlibDebtCount_eq : activeMathlibDebtCount = 8 := rfl

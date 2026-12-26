@@ -350,11 +350,6 @@ example (β : ℝ) (p q : TorusPlaq 2 1) :
       plaqExpectation (N := 2) (torusPlaquettes 2 1) β (plaqTuple q) :=
   plaqExpectation_torus_eq β p q
 
-assert_no_sorry wilsonGibbsAction_spatialConfig
-assert_no_sorry measurePreserving_spatialConfig_wilsonGibbs
-assert_no_sorry plaqExpectation_torus_eq
-assert_no_sorry fullPlaquetteReading_eq
-assert_no_sorry four_plaqExpectation_pos
 assert_pure_kernel affineSite_shift
 assert_pure_kernel mapDirPair_symm
 assert_pure_kernel measurePreserving_spatialConfig_haar

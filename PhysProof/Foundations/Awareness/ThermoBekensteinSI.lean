@@ -260,22 +260,6 @@ example : (bfThermo.storedBits : ℝ) ≤ 2 * Real.pi * (bfThermo.radius_m : ℝ
 end PhysProof.Awareness
 
 namespace PhysProof.Awareness
-assert_no_sorry reducedPlanckJouleSeconds_eq_h_SI
-assert_no_sorry bekensteinCoefReal_eq
-assert_no_sorry bekenstein_bits_eq_coef
-assert_no_sorry bekensteinCoefReal_gt
-assert_no_sorry bekensteinCoefReal_lt
-assert_no_sorry bekensteinCoef_lb_le_real
-assert_no_sorry bekensteinCoefReal_lt_lb_mul
-assert_no_sorry WithinBekenstein.real_bound
-assert_no_sorry bfThermo_bekenstein_real
-assert_no_sorry real_lift_iff
-assert_no_sorry real_bound_of_nonneg_bits
-assert_no_sorry ThermoAccounting.real_bound_of_nonneg_storedBits
-assert_no_sorry bekensteinCoef_roundedUp_not_lb
-assert_no_sorry real_bound_false_without_sign_hypotheses
-assert_no_sorry superBekenstein_fails_real
-assert_no_sorry slackBand_real_not_bracket
 assert_pure_kernel reducedPlanckJouleSeconds_eq_h_SI
 assert_pure_kernel bekensteinCoefReal_eq
 assert_pure_kernel bekenstein_bits_eq_coef

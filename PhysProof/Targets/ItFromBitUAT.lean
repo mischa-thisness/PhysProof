@@ -72,13 +72,6 @@ theorem every_continuous_observable_is_digital {a b : ℝ} (hab : a < b)
 end PhysProof
 
 namespace PhysProof
-assert_no_sorry DigitalEncoding.decode_continuous
-assert_no_sorry it_from_bit_uat
-assert_no_sorry it_from_bit_uat_continuous
-assert_no_sorry digitalApproximants_dense
-assert_no_sorry every_continuous_observable_is_digital
-assert_no_sorry digitalEncoding_nonempty
-assert_no_sorry reluDigitalEncoding_decode
 
 assert_pure_kernel DigitalEncoding.decode_continuous
 assert_pure_kernel reluDigitalEncoding_decode

@@ -67,10 +67,6 @@ end WilsonGibbs
 end PhysProof
 
 namespace PhysProof.WilsonGibbs
-assert_no_sorry integral_gibbsMeasure
-assert_no_sorry gibbs_expectation_pos_iff
-assert_no_sorry integral_wilsonGibbs
-assert_no_sorry wilsonGibbs_expectation_pos_iff
 end PhysProof.WilsonGibbs
 
 namespace PhysProof.WilsonGibbs

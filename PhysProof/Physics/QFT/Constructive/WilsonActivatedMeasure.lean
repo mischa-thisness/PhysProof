@@ -246,12 +246,6 @@ example : (activatedJoint (N := 2) (E := Fin 8) {anchorPlaquette} (1 / 32)).map 
 example : 0 < activationWeight {anchorPlaquette} (1 / 32) anchorActive
     (1 : ConfigSpace 2 (Fin 8)) := anchor_activationWeight_pos (by norm_num)
 
-assert_no_sorry activatedJoint_fst
-assert_no_sorry activatedJoint_isProbability
-assert_no_sorry activatedJoint_rectangle
-assert_no_sorry activatedJoint_fiber
-assert_no_sorry activatedJoint_zero
-assert_no_sorry activatedJoint_empty
 assert_pure_kernel activationWeight_nonneg
 assert_pure_kernel continuous_activationWeight
 assert_pure_kernel sum_activationWeight

@@ -1591,7 +1591,6 @@ theorem weighted_stepFun_L2_convergence_refuted
   rw [hone] at hsum'
   norm_num at hsum'
 
-assert_no_sorry weighted_stepFun_L2_convergence_refuted
 assert_pure_kernel weighted_stepFun_L2_convergence_refuted
 
 assert_pure_kernel offDiagIntegral_add_right_of_bounded
@@ -1620,7 +1619,6 @@ theorem weighted_stepFun_L2_convergence_general_yields_false
   weighted_stepFun_L2_convergence_refuted
     (fun E f C hC hf hf_meas N y hy => h ℂ E f C hC hf hf_meas N y hy)
 
-assert_no_sorry weighted_stepFun_L2_convergence_general_yields_false
 assert_pure_kernel weighted_stepFun_L2_convergence_general_yields_false
 
 private lemma dSeq_toNat_lt (k : ℕ) : (dSeq k).toNat < 2 ^ (2 * k) := by
@@ -1782,9 +1780,7 @@ theorem stepApprox_convergence_at_truncations_refuted
   simp only [Nat.cast_one] at hx
   rwa [tfc_truncationWitness] at hx
 
-assert_no_sorry stepApprox_convergence_refuted
 assert_pure_kernel stepApprox_convergence_refuted
-assert_no_sorry stepApprox_convergence_at_truncations_refuted
 assert_pure_kernel stepApprox_convergence_at_truncations_refuted
 
 private noncomputable def thirdCell (n : ℕ) : ℤ := ⌊(2 : ℝ) ^ n / 3⌋
@@ -1961,10 +1957,8 @@ theorem stepApprox_tendsto_atom_of_continuous {f : ℝ → ℂ} (hf : Continuous
   filter_upwards [Filter.eventually_ge_atTop 1] with n hn
   exact (stepApprox_diracPVM_cell f n hn).symm
 
-assert_no_sorry stepApprox_tendsto_atom_of_continuous
 assert_pure_kernel stepApprox_tendsto_atom_of_continuous
 
-assert_no_sorry stepApprox_limit_ne_pvm_on_atom
 assert_pure_kernel stepApprox_limit_ne_pvm_on_atom
 
 end WeightedStepFunRefutation
@@ -3318,8 +3312,6 @@ lemma IbW_spec (E : ProjectionValuedMeasure ℂ) (f : ℝ → ℂ) (l : ℂ)
 
 end IndicatorBddRefutation
 
-assert_no_sorry IndicatorBddRefutation.dyadic_reading_refuted
-assert_no_sorry IndicatorBddRefutation.IbW_spec
 assert_no_sorry IndicatorBddRefutation.control_const_one
 assert_no_sorry IndicatorBddRefutation.control_bad_nonzero
 assert_no_sorry IndicatorBddRefutation.borel_reading_gives_id
@@ -3476,7 +3468,6 @@ noncomputable def diracPVM4 (p₀ : Fin 4 → ℝ) : ProjectionValuedMeasure4 H 
 theorem projectionValuedMeasure4_nonempty : Nonempty (ProjectionValuedMeasure4 H) :=
   ⟨diracPVM4 (fun _ => 0)⟩
 
-assert_no_sorry projectionValuedMeasure4_nonempty
 assert_pure_kernel projectionValuedMeasure4_nonempty
 
 end PhysProof
@@ -3491,7 +3482,6 @@ assert_no_sorry ProjectionValuedMeasure.coveringFamily_partial_sum
 assert_no_sorry ProjectionValuedMeasure.cauchySeq_stepApprox
 assert_no_sorry ProjectionValuedMeasure.stepApprox_stepFun_same_level
 assert_no_sorry ProjectionValuedMeasure.stepApprox_refine_one_step
-assert_no_sorry ProjectionValuedMeasure.norm_pvmIntegralMap_le
 assert_no_sorry ProjectionValuedMeasure.cauchySeq_stepApprox_fixed
 assert_no_sorry ProjectionValuedMeasure.stepApprox_stepFun_eq
 assert_no_sorry ProjectionValuedMeasure.smul_bdd
@@ -3500,7 +3490,6 @@ assert_no_sorry ProjectionValuedMeasure.sub_bdd
 assert_no_sorry ProjectionValuedMeasure.integralBoundedContinuous_smul
 assert_no_sorry ProjectionValuedMeasure.integralBoundedContinuous_neg
 assert_no_sorry ProjectionValuedMeasure.integralBoundedContinuous_sub
-assert_no_sorry ProjectionValuedMeasure.norm_pvmIntegralOp_le
 assert_pure_kernel ProjectionValuedMeasure.norm_pvmIntegralOp_le
 assert_pure_kernel ProjectionValuedMeasure.pvmIntegralOp
 assert_pure_kernel ProjectionValuedMeasure.norm_pvmIntegralMap_le

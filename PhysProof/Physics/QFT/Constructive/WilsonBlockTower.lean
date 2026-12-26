@@ -188,12 +188,6 @@ example : variance (heatBath (torusPlaquettes 4 4) Finset.univ (-1) fourOriginOb
     variance (heatBath (torusPlaquettes 4 4) retainedBlock (-1) fourOriginObservable)
       (wilsonGibbs (torusPlaquettes 4 4) (-1)) := proper_to_full_strict_loss (-1)
 
-assert_no_sorry heatBath_small_large
-assert_no_sorry heatBath_large_small_ae
-assert_no_sorry variance_nested_decomposition
-assert_no_sorry variance_nested_eq_iff
-assert_no_sorry proper_to_full_strict_loss
-assert_no_sorry univ_empty_tower_fails
 assert_pure_kernel outsideProjection_replace_of_subset
 assert_pure_kernel outsideProjection_nested
 assert_pure_kernel outsideSigma_antitone

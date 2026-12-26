@@ -278,15 +278,6 @@ example : ¬ ∀ (F : Slice 2 3 4 → ℂ) (hF : Continuous F),
     gaugeProjection 2 3 4 ((memLp_of_continuous hF).toLp F) = (memLp_of_continuous hF).toLp F :=
   not_forall_gaugeProjection_toLp_eq_self (by norm_num)
 
-assert_no_sorry gaugeProjection_toLp_complex
-assert_no_sorry gaugeProjection_toLp_eq_gaugeAverage
-assert_no_sorry gaugeProjection_eq_integral
-assert_no_sorry toLp_orbitAverage_eq_integral
-assert_no_sorry inner_fluctuation_eq_zero
-assert_no_sorry gaugeProjection_linkEntryState
-assert_no_sorry not_forall_gaugeProjection_toLp_eq_self
-assert_no_sorry inner_linkEntry_fluctuation_ne_zero
-
 assert_pure_kernel continuous_gaugeOp_apply
 assert_pure_kernel integrable_gaugeOp_apply
 assert_pure_kernel gaugeProjection_eq_integral

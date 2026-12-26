@@ -231,16 +231,6 @@ example : (fairCoin.prod fairCoin).prob (true, false) = 1 / 4 := by
 example (d : FinDist (Fin 2 × Fin 3)) : mutualInfo d ≤ H d.fst :=
   mutualInfo_le_H_left d
 
-assert_no_sorry klDivD_nonneg_of_absolutelyContinuous
-assert_no_sorry mutualInfo_eq_klDivD_prod
-assert_no_sorry mutualInfo_nonneg
-assert_no_sorry H_fst_le_H
-assert_no_sorry H_snd_le_H
-assert_no_sorry mutualInfo_le_H_left
-assert_no_sorry mutualInfo_le_H_right
-assert_no_sorry crossEntropy_prod_marginals
-assert_no_sorry H_prod
-assert_no_sorry mutualInfo_prod
 assert_no_sorry FinDist.fst_prod
 assert_no_sorry FinDist.snd_prod
 

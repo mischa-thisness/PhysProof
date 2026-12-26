@@ -54,8 +54,6 @@ example : SecondCountableTopology (lp (fun _ : ℕ => ℂ) 2) :=
 example : SeparableSpace (lp (fun n : ℕ => Fin n → ℂ) 2) :=
   lp.separableSpace_of_countable (by norm_num)
 
-assert_no_sorry lp.separableSpace_of_countable
-assert_no_sorry lp.secondCountableTopology_of_countable
 assert_pure_kernel lp.separableSpace_of_countable
 assert_pure_kernel lp.secondCountableTopology_of_countable
 

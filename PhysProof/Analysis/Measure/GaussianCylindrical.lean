@@ -488,10 +488,6 @@ example : ¬ (GaussianCylindrical.bilinGram (CylindricalMeasure.scaledMul (-1))
   simp [GaussianCylindrical.bilinGram, CylindricalMeasure.scaledMul_apply] at this
   linarith
 
-assert_no_sorry CylindricalMeasure.gaussian
-assert_no_sorry CylindricalMeasure.gaussian_charFn
-assert_no_sorry CylindricalMeasure.minlos_gaussian
-
 assert_pure_kernel GaussianCylindrical.measure_ext_of_dotProduct
 assert_pure_kernel GaussianCylindrical.integral_map_mulVec
 assert_pure_kernel GaussianCylindrical.isProbabilityMeasure_gaussianVec

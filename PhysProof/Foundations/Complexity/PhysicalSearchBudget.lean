@@ -76,15 +76,6 @@ example : laptopLifetimeOps < universeOps_lloyd2002 := by
 end PhysProof.Complexity
 
 namespace PhysProof.Complexity
-assert_no_sorry universeOps_lloyd2002
-assert_no_sorry universeAge_s
-assert_no_sorry laptopLifetimeOps
-assert_no_sorry two_pow_crossover_universe
-assert_no_sorry brute_force_exceeds_universe
-assert_no_sorry laptopLifetimeOps_eq
-assert_no_sorry two_pow_crossover_laptop
-assert_no_sorry brute_force_exceeds_laptop_lifetime
-assert_no_sorry sqrt_search_exceeds_universe
 assert_pure_kernel universeOps_lloyd2002
 assert_pure_kernel universeAge_s
 assert_pure_kernel laptopLifetimeOps

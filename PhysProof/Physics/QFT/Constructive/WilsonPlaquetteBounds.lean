@@ -265,14 +265,6 @@ example :
 end PhysProof.WilsonGibbs
 
 namespace PhysProof.WilsonGibbs
-assert_no_sorry plaqAction_nonneg
-assert_no_sorry plaqAction_le_two
-assert_no_sorry wilsonGibbsAction_eq_sum_plaqAction
-assert_no_sorry exp_neg_wilsonGibbsAction_eq_prod
-assert_no_sorry wilsonGibbs_eq_activatedDensity
-assert_no_sorry plaqAction_activation_bounds
-assert_no_sorry su2_anchor_activation_bounds
-assert_no_sorry su2_anchor_activation_extremes
 end PhysProof.WilsonGibbs
 
 namespace PhysProof.WilsonGibbs

@@ -459,23 +459,6 @@ theorem SU5_killingForm_negative_definite :
 end PhysProof
 
 namespace PhysProof
-assert_no_sorry inclSM
-assert_no_sorry inclSM_SU5_mem
-assert_no_sorry inclSM_quotient_injective
-assert_no_sorry inclSM_kernel_isZ6
-assert_no_sorry suNativeMulEquiv
-assert_no_sorry instIsTopologicalGroupSU5
-assert_no_sorry instCompactSpaceSU5
-assert_no_sorry SU5_connected
-assert_no_sorry SU5_simplyConnected
-assert_no_sorry SU5_is_compact_simple
-assert_no_sorry SU5_non_abelian
-assert_no_sorry SU5_simple
-assert_no_sorry SU5_noSmallSubgroups
-assert_no_sorry SU5_center_isClosed
-assert_no_sorry SU5_center_totallyDisconnected
-assert_no_sorry SU5_center_finite
-assert_no_sorry SU5_killingForm_negative_definite
 
 assert_pure_kernel inclSM
 assert_pure_kernel inclSM_SU5_mem

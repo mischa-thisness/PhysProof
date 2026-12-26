@@ -497,11 +497,6 @@ end UnitaryBundleLift
 end PhysProof
 
 namespace PhysProof.UnitaryBundleLift
-assert_no_sorry SecondOrder.prodErr2_le_cubic
-assert_no_sorry PlanarConnection.exists_plaquetteErr_bound
-assert_no_sorry PlanarConnectionC1.generalC1_identification
-assert_no_sorry constPlanarC1_identification_via_general
-assert_no_sorry sqrtShear_identification_via_general
 end PhysProof.UnitaryBundleLift
 
 namespace PhysProof.UnitaryBundleLift

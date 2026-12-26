@@ -123,13 +123,9 @@ example : ∀ x ∈ naturalRegime, ∀ y ∈ naturalRegime,
 end PhysProof.ProofEconomy
 
 namespace PhysProof.ProofEconomy
-assert_no_sorry isMaxOn_iff_of_alignedOn
-assert_no_sorry no_faithful_proxy_of_no_common_optimum
 assert_no_sorry alignedOn_naturalRegime
-assert_no_sorry goodhart_decoupling
 assert_no_sorry goals_share_max_on_regime
 assert_no_sorry goals_have_no_common_max_on_extended
-assert_no_sorry tao_divergence
 assert_pure_kernel isMaxOn_iff_of_alignedOn
 assert_pure_kernel no_faithful_proxy_of_no_common_optimum
 assert_pure_kernel goodhart_decoupling

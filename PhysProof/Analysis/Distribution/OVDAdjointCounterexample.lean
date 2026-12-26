@@ -166,8 +166,6 @@ end PhysProof
 end
 
 namespace PhysProof.OVDAdjointCounterexample
-assert_no_sorry adjoint_vector_exists_not_derivable
-assert_no_sorry adjointFieldMap_exists_hypothesis_yields_false
 assert_pure_kernel adjoint_vector_exists_not_derivable
 assert_pure_kernel adjointFieldMap_exists_hypothesis_yields_false
 end PhysProof.OVDAdjointCounterexample

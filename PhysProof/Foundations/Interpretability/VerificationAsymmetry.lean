@@ -109,14 +109,6 @@ example : ¬ ComputablePred (fun c : Nat.Partrec.Code =>
 end PhysProof.Interpretability
 
 namespace PhysProof.Interpretability
-assert_no_sorry certificate_check_computable
-assert_no_sorry certificate_search_uncomputable
-assert_no_sorry certificate_iff_halts
-assert_no_sorry export_equivalence_undecidable
-assert_no_sorry fuelBoundedAgree_refl
-assert_no_sorry fuelBoundedAgree_of_fuel_zero
-assert_no_sorry eval_eq_of_forall_fuelBoundedAgree
-assert_no_sorry verification_asymmetry
 assert_pure_kernel certificate_check_computable
 assert_pure_kernel certificate_search_uncomputable
 assert_pure_kernel certificate_iff_halts

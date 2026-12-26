@@ -224,11 +224,6 @@ example : HasDerivAt (fun b => ∫ _U : ConfigSpace 2 (Edge 4 4), (1 : ℝ)
     ∂wilsonGibbs (torusPlaquettes 4 4) b) 0 (1 / 320) :=
   hasDerivAt_constant _ 1 (1 / 320)
 
-assert_no_sorry hasDerivAt_weightedIntegral
-assert_no_sorry hasDerivAt_gibbsExpectation
-assert_no_sorry hasDerivAt_wilsonGibbs
-assert_no_sorry hasDerivAt_meanAction
-assert_no_sorry fourAction_response_neg
 assert_pure_kernel hasDerivAt_weighted_pointwise
 assert_pure_kernel hasDerivAt_weightedIntegral
 assert_pure_kernel hasDerivAt_partitionZ

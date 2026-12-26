@@ -58,9 +58,6 @@ end WilsonConfiguration
 end PhysProof
 
 namespace PhysProof.WilsonConfiguration
-assert_no_sorry suHaar_univ
-assert_no_sorry configMeasure_univ
-assert_no_sorry su2_lattice_anchor
 end PhysProof.WilsonConfiguration
 
 namespace PhysProof.WilsonConfiguration

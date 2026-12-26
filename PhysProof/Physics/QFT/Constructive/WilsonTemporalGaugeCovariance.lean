@@ -679,25 +679,6 @@ example : plaquetteState (N := 2) originSquare ∈ gaugeInvariantSubspace 2 2 4 
     ∀ c : ℂ, plaquetteState (N := 2) originSquare ≠ c • unitState 2 2 4 :=
   ⟨plaquetteState_mem_gaugeInvariantSubspace _, plaquetteState_originSquare_ne_smul_unitState⟩
 
-assert_no_sorry temporalKernel_siteGauge
-assert_no_sorry gaugeOp
-assert_no_sorry adjoint_gaugeOp
-assert_no_sorry temporalTransfer_gaugeOp
-assert_no_sorry temporalTransfer_comp_gaugeOp
-assert_no_sorry isClosed_gaugeInvariantSubspace
-assert_no_sorry temporalTransfer_mapsTo_gaugeInvariantSubspace
-assert_no_sorry unitState_mem_gaugeInvariantSubspace
-assert_no_sorry commute_gaugeProjection_temporalTransfer
-assert_no_sorry gaugeInvariantTransfer_isPositive
-assert_no_sorry sqrtTemporalTransfer_gaugeOp
-assert_no_sorry toLp_mem_gaugeInvariantSubspace_iff
-assert_no_sorry gaugeOp_originFlipGauge_ne_id
-assert_no_sorry gaugeInvariantSubspace_ne_top
-assert_no_sorry gaugeOp_originFlipGauge_eq_id_of_L_one
-assert_no_sorry gaugeInvariantSubspace_two_ne_top
-assert_no_sorry not_forall_temporalKernel_twoGauges
-assert_no_sorry plaquetteState_originSquare_ne_smul_unitState
-
 assert_pure_kernel siteGauge_mul_inv_siteGauge
 assert_pure_kernel kineticAction_siteGauge
 assert_pure_kernel spatialAction_siteGauge

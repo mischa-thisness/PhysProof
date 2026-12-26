@@ -141,14 +141,6 @@ example : (Nat.Partrec.Code.eval Nat.Partrec.Code.zero 0).Dom :=
 end PhysProof.Complexity
 
 namespace PhysProof.Complexity
-assert_no_sorry certificate_space_card
-assert_no_sorry np_witness_iff_vector
-assert_no_sorry decidableBoundedWitness
-assert_no_sorry bounded_search_is_finite
-assert_no_sorry Polynomial.eval_le_mul_pow
-assert_no_sorry Polynomial.exists_lt_two_pow
-assert_no_sorry agree_below_not_determine_growth
-assert_no_sorry unbounded_verification_asymmetry
 assert_pure_kernel certificate_space_card
 assert_pure_kernel np_witness_iff_vector
 assert_pure_kernel decidableBoundedWitness

@@ -113,14 +113,6 @@ example : kB_J_per_K * 295 * ln2_lb ≤ kB_J_per_K * 295 * ln2_ub := by
 end PhysProof.Awareness
 
 namespace PhysProof.Awareness
-assert_no_sorry ln2_lb_lt_log_two
-assert_no_sorry log_two_lt_ln2_ub
-assert_no_sorry LandauerAccounted.toGrounding
-assert_no_sorry LandauerAccounted.real_bound
-assert_no_sorry bfThermo_landauer
-assert_no_sorry bfThermo_bekenstein
-assert_no_sorry bfThermo_A2Rich
-assert_no_sorry subLandauer_fails
 assert_pure_kernel ln2_lb_lt_log_two
 assert_pure_kernel log_two_lt_ln2_ub
 assert_pure_kernel LandauerAccounted.toGrounding

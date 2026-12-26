@@ -2530,21 +2530,6 @@ theorem wilsonW_area_law_nonvacuous_witness :
 
 end AreaLawMain
 
-assert_no_sorry centerPhase_ne_one
-assert_no_sorry matToEuc_norm_mul_left
-assert_no_sorry matToEuc_norm_mul_right
-assert_no_sorry abs_re_trace_mul_le
-assert_no_sorry slab_disconnected_fiber_zero
-assert_no_sorry norm_slabOp_le
-assert_no_sorry abs_wilsonW_durhuusFrohlich_geometric
-assert_no_sorry strongCouplingStringTension_pos
-assert_no_sorry wilsonW_durhuusFrohlich_area_law_beta
-assert_no_sorry wilsonW_durhuusFrohlich_area_law_uniform
-assert_no_sorry wilsonW_even_torus_two_sided_area_law
-assert_no_sorry durhuusFrohlich_and_decayRate_four_log_two
-assert_no_sorry wilsonW_N_one_violates_area_law
-assert_no_sorry wilsonW_area_law_nonvacuous_witness
-
 assert_pure_kernel centerPhase_ne_one
 assert_pure_kernel matToEuc_norm_mul_left
 assert_pure_kernel matToEuc_norm_mul_right
@@ -2588,8 +2573,6 @@ theorem temporalTransferMatrix_positive_unconditional (N ds L : ℕ) [NeZero L]
   rintro A ⟨hpos, _, hsq⟩
   exact (WilsonTemporalTransfer.sqrtTemporalTransfer_unique N ds L hβ A hpos hsq).symm
 
-assert_no_sorry transferMatrix_positive_unconditional
-assert_no_sorry temporalTransferMatrix_positive_unconditional
 assert_pure_kernel transferMatrix_positive_unconditional
 assert_pure_kernel temporalTransferMatrix_positive_unconditional
 

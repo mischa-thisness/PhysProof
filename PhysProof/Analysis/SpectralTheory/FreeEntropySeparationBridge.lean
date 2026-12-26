@@ -10,7 +10,6 @@ meta import PhysProof.Axioms.LiveAxiomInventory
 
 public section
 
-
 namespace PhysProof.Analysis.SpectralTheory.FreeEntropySeparation
 
 noncomputable section
@@ -30,7 +29,6 @@ theorem voiculescu_free_entropy_separation :
       OAI.FiniteEntropySeparation.chiStar τ X S - (1 / 2 : EReal) < (⊤ : EReal) :=
   OAI.FiniteEntropySeparation.main
 
-assert_no_sorry voiculescu_free_entropy_separation
 assert_pure_kernel voiculescu_free_entropy_separation
 assert_shard_nolint_and_underscore_hyps_confined
 #lint only unusedPhysicsHyp sorryInDef in PhysProof

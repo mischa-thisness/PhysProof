@@ -288,34 +288,6 @@ theorem abs_axisTwoPoint_16_8_le_three_fifths (N : ℕ) (π : DirPair 4) :
 
 example : (3 / 5 : ℝ) < 1 := by norm_num
 
-assert_no_sorry axisPlaq_zero
-assert_no_sorry cyclicDist_add_natCast
-assert_no_sorry siteDistSup_shiftBy_eq
-assert_no_sorry siteDistSup_le_half
-assert_no_sorry axis_exponent_cap
-assert_no_sorry siteDistSup_axisSupports_ge
-assert_no_sorry disjoint_axisSupports
-assert_no_sorry separatedAt_axisSupports
-assert_no_sorry abs_axisTwoPoint_uniform
-assert_no_sorry abs_axisTwoPoint_exponential
-assert_no_sorry abs_axisTwoPoint_uniform_floor
-assert_no_sorry abs_axisTwoPoint_uniform_real
-assert_no_sorry mapDirPair_refl
-assert_no_sorry affinePlaquette_refl
-assert_no_sorry affineSite_refl_zero
-assert_no_sorry affineSite_refl_shiftBy_zero
-assert_no_sorry covariance_spatialConfig
-assert_no_sorry axisTwoPoint_translate
-assert_no_sorry axisTwoPoint_zero_eq_variance
-assert_no_sorry siteDistSup_origin_four_8
-assert_no_sorry disjoint_axisSupports_8_4
-assert_no_sorry separatedAt_axisSupports_8_4_zero
-assert_no_sorry axis_cap_8
-assert_no_sorry abs_axisTwoPoint_8_4_control
-assert_no_sorry abs_axisTwoPoint_8_4_le_twelve_fifths
-assert_no_sorry siteDistSup_wrap_8_5
-assert_no_sorry abs_axisTwoPoint_16_8_le_three_fifths
-
 assert_pure_kernel axisPlaq_zero
 assert_pure_kernel cyclicDist_add_natCast
 assert_pure_kernel siteDistSup_shiftBy_eq

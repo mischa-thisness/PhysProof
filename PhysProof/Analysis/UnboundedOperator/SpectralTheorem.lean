@@ -354,7 +354,6 @@ theorem domain_secondMoment_characterisation_yields_false
   rw [h T₀ hsa₀]
   exact pushforward_secondMoment_set_eq_univ (E T₀ hsa₀)
 
-assert_no_sorry domain_secondMoment_characterisation_yields_false
 assert_pure_kernel domain_secondMoment_characterisation_yields_false
 
 end SecondMomentCollapse
@@ -1022,6 +1021,5 @@ namespace PhysProof
 assert_no_sorry stepApprox_product_eq_h
 assert_no_sorry stepApprox_prodInd_eventually_eq
 assert_no_sorry stepApprox_eq_of_proj_Ico_eq
-assert_no_sorry domain_secondMoment_characterisation_yields_false
 assert_pure_kernel domain_secondMoment_characterisation_yields_false
 end PhysProof

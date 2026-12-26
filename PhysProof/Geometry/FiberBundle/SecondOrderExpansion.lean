@@ -115,11 +115,6 @@ end UnitaryBundleLift
 end PhysProof
 
 namespace PhysProof.UnitaryBundleLift.SecondOrder
-assert_no_sorry mul4_one_add_expand
-assert_no_sorry two_nsmul_orderedPairs_eq
-assert_no_sorry mul4_second_order_exact
-assert_no_sorry norm_secondOrderRemainder_le
-assert_no_sorry bracket_quatI_quatJ_ne_zero
 end PhysProof.UnitaryBundleLift.SecondOrder
 
 namespace PhysProof.UnitaryBundleLift.SecondOrder

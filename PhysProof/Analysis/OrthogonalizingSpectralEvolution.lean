@@ -285,11 +285,6 @@ example : (OrthogonalizingEvolution.twoLevel 1 (by norm_num)).meanEnergyJoules =
 example : ¬ ArisesFromOrthogonalizingEvolution 1 0 :=
   OrthogonalizingSpectralEvolution.not_witness_zero_time _ _
 
-assert_no_sorry ArisesFromOrthogonalizingEvolution
-assert_no_sorry margolus_levitin_action_lower_bound_axiom
-assert_no_sorry OrthogonalizingEvolution.twoLevel
-assert_no_sorry OrthogonalizingEvolution.twoLevel_action
-assert_no_sorry orthogonalizingEvolution_nonempty
 assert_pure_kernel ArisesFromOrthogonalizingEvolution
 assert_pure_kernel margolus_levitin_action_lower_bound_axiom
 assert_pure_kernel OrthogonalizingEvolution.twoLevel

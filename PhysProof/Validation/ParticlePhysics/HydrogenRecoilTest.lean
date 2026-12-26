@@ -602,7 +602,6 @@ theorem hrecoil_w34_bohr_casc_matches_derived
 
 example : CoulombFiniteMass.massRatioBox (proton_electron_mass_ratio.value : ℝ) :=
   hydrogen_mass_input proton_electron_mass_ratio.value_mem_interval
-assert_no_sorry hydrogen_finite_mass_certificate
 assert_pure_kernel hydrogen_finite_mass_certificate
 assert_pure_kernel hydrogen_codata_finite_mass_band_matches_derived
 assert_pure_kernel hydrogen_codata_recoil_shift_matches_derived

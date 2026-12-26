@@ -111,10 +111,6 @@ end UnitaryBundleLift
 end PhysProof
 
 namespace PhysProof.UnitaryBundleLift
-assert_no_sorry constPlanarC1_F
-assert_no_sorry constPlanarC1_quat_F_ne_zero
-assert_no_sorry sinShear_F_zero
-assert_no_sorry sinShear_quat_F_ne_zero
 end PhysProof.UnitaryBundleLift
 
 namespace PhysProof.UnitaryBundleLift

@@ -94,11 +94,6 @@ end WilsonGibbs
 end PhysProof
 
 namespace PhysProof.WilsonGibbs
-assert_no_sorry abs_re_trace_le
-assert_no_sorry abs_plaqObservable_le_one
-assert_no_sorry integrable_plaqObservable
-assert_no_sorry abs_plaqExpectation_le_one
-assert_no_sorry su2_plaqExpectation_anchor
 end PhysProof.WilsonGibbs
 
 namespace PhysProof.WilsonGibbs

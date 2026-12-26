@@ -135,10 +135,6 @@ end UnitaryBundleLift
 end PhysProof
 
 namespace PhysProof.UnitaryBundleLift.PlanarConnection
-assert_no_sorry norm_edge_le_bd
-assert_no_sorry corner_modulus
-assert_no_sorry edge_concentrates
-assert_no_sorry bracket_extraction
 end PhysProof.UnitaryBundleLift.PlanarConnection
 
 namespace PhysProof.UnitaryBundleLift.PlanarConnection

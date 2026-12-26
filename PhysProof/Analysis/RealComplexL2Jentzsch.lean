@@ -596,7 +596,6 @@ end PhysProof.Analysis.RealComplexL2.Controls
 
 namespace PhysProof.Analysis.RealComplexL2
 
-assert_no_sorry complexified_jentzsch_uniformGap
 assert_pure_kernel reL2
 assert_pure_kernel imL2
 assert_pure_kernel ofRealL2

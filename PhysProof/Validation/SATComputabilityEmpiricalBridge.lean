@@ -42,7 +42,6 @@ theorem sat3_computable_threshold_empirical_bridge :
   have hcenter := sat3_first_moment_limitingCenter_le
   exact ⟨by linarith, by linarith⟩
 
-assert_no_sorry sat3_computable_threshold_empirical_bridge
 assert_pure_kernel sat3_computable_threshold_empirical_bridge
 
 end PhysProof

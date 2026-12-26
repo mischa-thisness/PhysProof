@@ -289,12 +289,6 @@ example : Filter.Tendsto (fun τ : ℝ => (2 : ℝ) * Real.exp (-τ * 3))
     (nhdsWithin (0 : ℝ) (Set.Ioi (0 : ℝ))) (nhds (2 : ℝ)) :=
   exp_neg_mul_energy_tendsto_nhdsWithin_zero 2 3
 
-assert_no_sorry zero_on_Ioi_tendsto_nhdsWithin_zero
-assert_no_sorry zeroSchwartzTwoPoint_blocks_positive_wightman_limit
-assert_no_sorry zeroSchwartzTwoPoint_semigroup_tendsto_zero
-assert_no_sorry exp_neg_mul_energy_tendsto_nhdsWithin_zero
-assert_no_sorry exp_neg_mul_energy_pos_limit_iff
-
 assert_pure_kernel translate
 assert_pure_kernel translate_apply
 assert_pure_kernel translate_zero

@@ -244,7 +244,6 @@ theorem osKernelDecomposition_nonempty (N : ℕ) :
     Nonempty (OSKernelDecomposition G N) :=
   ⟨trivialOSKernelDecomposition G N⟩
 
-assert_no_sorry osKernelDecomposition_nonempty
 assert_pure_kernel osKernelDecomposition_nonempty
 
 theorem transferMatrix_kernel_os_factorization {N : ℕ}

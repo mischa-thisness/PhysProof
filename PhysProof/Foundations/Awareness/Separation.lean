@@ -65,10 +65,6 @@ noncomputable def decidableEmpiricallyAnchored (S : PhysicalAwareSystem) (Îµ : â
 end PhysProof.Awareness
 
 namespace PhysProof.Awareness
-assert_no_sorry isAware_underdetermines_valence
-assert_no_sorry isAware_does_not_imply_valence
-assert_no_sorry isAware_does_not_imply_not_valence
-assert_no_sorry isAware_iff_core_and_witnessed
 assert_pure_kernel isAware_underdetermines_valence
 assert_pure_kernel isAware_does_not_imply_valence
 assert_pure_kernel isAware_does_not_imply_not_valence

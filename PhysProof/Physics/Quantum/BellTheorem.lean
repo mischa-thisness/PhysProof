@@ -39,7 +39,6 @@ noncomputable def trivialLocalHiddenVariableModel : LocalHiddenVariableModel whe
 theorem localHiddenVariableModel_nonempty : Nonempty LocalHiddenVariableModel :=
   ⟨trivialLocalHiddenVariableModel⟩
 
-assert_no_sorry localHiddenVariableModel_nonempty
 assert_pure_kernel localHiddenVariableModel_nonempty
 
 noncomputable def LocalHiddenVariableModel.correlation

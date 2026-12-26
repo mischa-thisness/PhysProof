@@ -244,14 +244,6 @@ example (U : ConfigSpace 2 (Edge 2 4)) :
 example : Kernel.Invariant (blockKernel (N := 2) (torusPlaquettes 4 4) retainedBlock (-1))
     (wilsonGibbs (torusPlaquettes 4 4) (-1)) := blockKernel_invariant _ _ _
 
-assert_no_sorry fiberKernel_apply
-assert_no_sorry blockKernel_apply
-assert_no_sorry bounded_integral_blockKernel
-assert_no_sorry blockKernel_reversible
-assert_no_sorry blockKernel_invariant
-assert_no_sorry blockKernel_pair_swap
-assert_no_sorry proper_fullAction_retains
-assert_no_sorry sparse_weighted_not_Haar
 assert_pure_kernel measurable_normalizedDensity
 assert_pure_kernel fiberKernel_apply
 assert_pure_kernel fiberKernel_isMarkov

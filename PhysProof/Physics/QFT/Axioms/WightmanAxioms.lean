@@ -418,8 +418,6 @@ theorem WightmanTheory.spectralMeasureH_vanishes_below_zero
   exact qft.spectralCondition _ _ (fun p hp hcone => absurd hcone.1 (not_le.mpr hp))
 
 assert_no_sorry WightmanTheory.applyFieldOps_cons
-assert_no_sorry WightmanTheory.spectralMeasureH_vanishes_below_zero
-assert_no_sorry isEulerLagrangeOpOf_const
 assert_pure_kernel isEulerLagrangeOpOf_const
 assert_no_sorry not_isEulerLagrangeOpOf_zero_of_hasDerivAt_ne
 assert_no_sorry schwingerDyson_inhomogeneous_vacuum_annihilating_yields_false

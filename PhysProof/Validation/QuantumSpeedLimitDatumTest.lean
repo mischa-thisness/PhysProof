@@ -599,8 +599,6 @@ assert_pure_kernel qsl_dat_s1009_eighth_witness_matches_derived
 end PhysProof
 
 namespace PhysProof
-assert_no_sorry ml_axiom_predicts_action_datum_in_Ici
-assert_no_sorry ml_falsified_by_sub_threshold_datum
 assert_pure_kernel ml_axiom_predicts_action_datum_in_Ici
 assert_pure_kernel ml_falsified_by_sub_threshold_datum
 end PhysProof

@@ -332,13 +332,6 @@ end UnitaryBundleLift
 end PhysProof
 
 namespace PhysProof.UnitaryBundleLift.Identification
-assert_no_sorry sqrtPrim_ge
-assert_no_sorry sqrtShear_F_zero
-assert_no_sorry gJ_hasDerivAt
-assert_no_sorry sqrtShear_plaquette
-assert_no_sorry sqrtShear_deviation_lower
-assert_no_sorry cubic_rate_refuted
-assert_no_sorry sqrtShear_generalC1Identification
 end PhysProof.UnitaryBundleLift.Identification
 
 namespace PhysProof.UnitaryBundleLift.Identification

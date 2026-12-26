@@ -169,7 +169,6 @@ example : (∫ n : ℕ, (n : ℝ) ∂regionCountLaw 1 2) = 2 := by
 example : 0 < (regionCountLaw 1 1).real {2} :=
   probability_count_pos (by positivity) (by positivity) 2
 
-assert_no_sorry expected_count
 assert_pure_kernel hasSum_firstMoment
 assert_pure_kernel integrable_count
 assert_pure_kernel integral_count

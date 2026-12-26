@@ -195,11 +195,6 @@ end UnitaryBundleLift
 end PhysProof
 
 namespace PhysProof.UnitaryBundleLift
-assert_no_sorry PlanarConnectionC1.slice_A₁
-assert_no_sorry PlanarConnectionC1.slice_A₂
-assert_no_sorry PlanarConnectionC1.firstOrderTerm_extraction
-assert_no_sorry constPlanarC1_extraction_exact
-assert_no_sorry sinShear_quat_extraction_ne_zero
 end PhysProof.UnitaryBundleLift
 
 namespace PhysProof.UnitaryBundleLift

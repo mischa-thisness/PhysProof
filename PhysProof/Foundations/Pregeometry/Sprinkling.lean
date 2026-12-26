@@ -36,7 +36,6 @@ theorem sprinkling_nonempty (M : LorentzianManifold) (x : M.carrier)
     {density : ℝ} (hρ : 0 < density) : Nonempty (Sprinkling.{u} M density) :=
   ⟨trivialSprinkling M x hρ⟩
 
-assert_no_sorry sprinkling_nonempty
 assert_pure_kernel sprinkling_nonempty
 
 def sprinklingCausalOrder {M : LorentzianManifold} {density : ℝ}
@@ -230,7 +229,4 @@ assert_pure_kernel myrheimMeyer_2d_realized_controls
 end PhysProof.Pregeometry
 
 namespace PhysProof.Pregeometry
-assert_no_sorry myrheimMeyerDimension
-assert_no_sorry myrheimMeyer_2d
-assert_no_sorry sprinklingExpectedCount
 end PhysProof.Pregeometry

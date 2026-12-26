@@ -526,11 +526,6 @@ example (n : ℕ) : hermiteBasis n = hermiteL2 n := by rw [hermiteBasis_apply]
 end PhysProof.HermiteControls
 
 namespace PhysProof
-assert_no_sorry hermiteFunction_memLp_two
-assert_no_sorry orthonormal_hermiteL2
-assert_no_sorry pow_mul_gaussian_mem_span
-assert_no_sorry eq_zero_of_forall_inner_hermite_eq_zero
-assert_no_sorry hermiteBasis
 assert_pure_kernel hermiteFunction_integrable_normSq
 assert_pure_kernel hermiteFunction_memLp_two
 assert_pure_kernel hermiteL2

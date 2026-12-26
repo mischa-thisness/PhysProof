@@ -102,10 +102,6 @@ end UnitaryGroupCompact
 end PhysProof
 
 namespace PhysProof.UnitaryGroupCompact
-assert_no_sorry norm_entry_le_one
-assert_no_sorry isClosed_unitaryGroup
-assert_no_sorry isCompact_unitaryGroup
-assert_no_sorry isCompact_specialUnitaryGroup
 end PhysProof.UnitaryGroupCompact
 
 namespace PhysProof.UnitaryGroupCompact

@@ -30,7 +30,6 @@ noncomputable def oneLoopRGFlow (β₀ : ℝ) (hβ₀ : 0 < β₀) : RGFlow wher
 theorem rgFlow_nonempty : Nonempty RGFlow :=
   ⟨oneLoopRGFlow 1 one_pos⟩
 
-assert_no_sorry rgFlow_nonempty
 assert_pure_kernel rgFlow_nonempty
 
 def AsymptoticFreedom (rg : RGFlow) : Prop :=
@@ -72,7 +71,6 @@ end PhysProof.Constructive
 namespace PhysProof.Constructive
 assert_no_sorry ContinuumLimitExists
 assert_no_sorry ContinuumMassGap
-assert_no_sorry yang_mills_continuum_limit_unconditional
 assert_no_sorry continuumMassGap_iff_pos
 assert_no_sorry continuumMassGap_of_pos
 end PhysProof.Constructive

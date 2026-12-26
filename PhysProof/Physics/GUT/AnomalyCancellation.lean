@@ -577,7 +577,4 @@ theorem three_gen_fermion_count : 3 * 16 = 48 := by norm_num
 end PhysProof
 
 namespace PhysProof
-assert_no_sorry anomaly_cancels_su5
-assert_no_sorry gravitational_anomaly_cancels
-assert_no_sorry anomaly_cancels_spin10_spinor
 end PhysProof

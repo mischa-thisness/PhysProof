@@ -155,7 +155,6 @@ example : RadialPolynomialSystem (3 / 5) (4 / 5) (4 / 5) (-1) (3 / 5)
   rw [hr] at h
   convert h using 1 <;> norm_num
 
-assert_no_sorry polynomial_quantization
 assert_pure_kernel polynomial_quantization
 assert_pure_kernel polynomial_origin_condition
 assert_pure_kernel energy_from_quantization

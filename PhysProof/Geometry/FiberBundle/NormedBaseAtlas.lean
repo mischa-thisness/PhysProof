@@ -640,23 +640,7 @@ example : ∃ r : atlas.Itinerary NormedBaseExample.path.reverse 0 1,
 
 end FourDimAtlasExample
 
-assert_no_sorry OpenBaseConnection.transport_split
-assert_no_sorry OpenBaseConnection.transportEquiv
-assert_no_sorry OpenBaseFrameChange.horizontal
-assert_no_sorry OpenBaseFrameChange.transport
-assert_no_sorry NormedTransportAtlas.Piece.map_unique
 assert_no_sorry NormedTransportAtlas.Piece.map_split
-assert_no_sorry NormedTransportAtlas.exists_itinerary
-assert_no_sorry NormedTransportAtlas.gluedLift_horizontal
-assert_no_sorry NormedTransportAtlas.existsUnique_horizontal
-assert_no_sorry NormedTransportAtlas.IsHorizontal.reverse
-assert_no_sorry NormedTransportAtlas.gluedLift_reverse_final
-assert_no_sorry FourDimAtlasExample.covers
-assert_no_sorry FourDimAtlasExample.no_single_chart
-assert_no_sorry FourDimAtlasExample.unique_lift
-assert_no_sorry FourDimAtlasExample.seam_switch_independent
-assert_no_sorry FourDimAtlasExample.return_journey
-assert_no_sorry FourDimAtlasExample.conjugation_alone_wrong_4d
 
 assert_pure_kernel BaseIntervalPath.reverse
 assert_pure_kernel BaseIntervalPath.reverse_reverse

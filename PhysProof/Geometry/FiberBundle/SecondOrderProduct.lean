@@ -143,11 +143,6 @@ end UnitaryBundleLift
 end PhysProof
 
 namespace PhysProof.UnitaryBundleLift.SecondOrder
-assert_no_sorry norm_mul_sub_second_order_le
-assert_no_sorry norm_mul4_sub_second_order_le
-assert_no_sorry model_agrees_with_expansion
-assert_no_sorry prodErr2_cubic_floor
-assert_no_sorry prodErr_quadratic_floor
 end PhysProof.UnitaryBundleLift.SecondOrder
 
 namespace PhysProof.UnitaryBundleLift.SecondOrder

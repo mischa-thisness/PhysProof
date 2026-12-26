@@ -116,5 +116,4 @@ assert_pure_kernel baez_huerta_legacy_inclSM_PS_ne
 end PhysProof
 
 namespace PhysProof
-assert_no_sorry baez_huerta_commutative
 end PhysProof

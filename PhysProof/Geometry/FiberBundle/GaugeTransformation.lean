@@ -620,7 +620,6 @@ namespace PhysProof
 assert_no_sorry gaugeActionOnConnection
 assert_no_sorry gaugeEquivalent_equiv
 assert_no_sorry yangMills_gauge_invariant_bundle
-assert_no_sorry legacy_connectionForm_subsingleton
 assert_pure_kernel legacy_connectionForm_subsingleton
 assert_no_sorry legacy_connectionForm_always_has_continuous_slice
 
@@ -661,13 +660,9 @@ theorem smooth_su2_nonFlat_curvature_ne_zero :
     Papers.arxiv_2502_16151.curvatureForm Papers.arxiv_2502_16151.su2NonFlatConnection ≠ 0 :=
   Papers.arxiv_2502_16151.curvatureForm_su2NonFlatConnection_ne_zero
 
-assert_no_sorry su2_pi_three_iso_int
 assert_pure_kernel su2_pi_three_iso_int
-assert_no_sorry su2_physical_gauge_quotient
 assert_pure_kernel su2_physical_gauge_quotient
-assert_no_sorry smooth_principalConnection_affine_space
 assert_pure_kernel smooth_principalConnection_affine_space
-assert_no_sorry smooth_su2_nonFlat_curvature_ne_zero
 assert_pure_kernel smooth_su2_nonFlat_curvature_ne_zero
 
 end SmoothGaugeTopologyObstruction
@@ -2006,23 +2001,14 @@ theorem gribov_c0_upper_bound_is_necessary :
     · let _ : TopologicalSpace SmoothSU2Connection3 := ⊤
       exact continuous_top
 
-assert_no_sorry gribovAdmissibleTopology_c0
 assert_pure_kernel gribovAdmissibleTopology_c0
-assert_no_sorry gribovAdmissibleTopology_inhabited
 assert_pure_kernel gribovAdmissibleTopology_inhabited
-assert_no_sorry pointedGaugeAct_free
 assert_pure_kernel pointedGaugeAct_free
-assert_no_sorry gribov_no_global_gauge
 assert_pure_kernel gribov_no_global_gauge
-assert_no_sorry gribov_affine_interpolation_witness
 assert_pure_kernel gribov_affine_interpolation_witness
-assert_no_sorry abelian_circle_pi_three_trivial
 assert_pure_kernel abelian_circle_pi_three_trivial
-assert_no_sorry smoothSU2Connection3_nontrivial
 assert_pure_kernel smoothSU2Connection3_nontrivial
-assert_no_sorry gribov_connectedness_is_necessary
 assert_pure_kernel gribov_connectedness_is_necessary
-assert_no_sorry gribov_c0_upper_bound_is_necessary
 assert_pure_kernel gribov_c0_upper_bound_is_necessary
 
 end

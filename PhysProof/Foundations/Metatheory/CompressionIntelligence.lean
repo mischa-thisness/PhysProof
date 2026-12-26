@@ -300,11 +300,6 @@ example : compressionPermanentGaps.length = 3 := rfl
 end PhysProof.Metatheory.Compression
 
 namespace PhysProof.Metatheory.Compression
-assert_no_sorry classifyEntropyClaim
-assert_no_sorry compression_claims_audit
-assert_no_sorry classifyCrossEntropyClaim
-assert_no_sorry part2_claims_audit
-assert_no_sorry series_claims_audit
 assert_pure_kernel classifyEntropyClaim
 assert_pure_kernel compression_claims_audit
 assert_pure_kernel classifyCrossEntropyClaim

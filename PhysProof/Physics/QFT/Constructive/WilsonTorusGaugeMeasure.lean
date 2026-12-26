@@ -142,10 +142,6 @@ example (g : Site 2 4 → GaugeGroup 2) :
       ∫ U, originObservable U ∂wilsonGibbs (torusPlaquettes 2 4) 0 :=
   integral_siteGauge _ _ _
 
-assert_no_sorry measurePreserving_siteGauge_haar
-assert_no_sorry measurePreserving_siteGauge_wilsonGibbs
-assert_no_sorry integral_siteGauge
-assert_no_sorry bounded_integral_siteGauge
 assert_pure_kernel suHaar_right_invariant
 assert_pure_kernel siteGaugeEquiv
 assert_pure_kernel measurePreserving_siteGauge_haar

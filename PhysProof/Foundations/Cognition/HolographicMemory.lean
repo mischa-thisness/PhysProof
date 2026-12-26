@@ -179,17 +179,10 @@ example (F : ℝ) :
 end PhysProof.Cognition
 
 namespace PhysProof.Cognition
-assert_no_sorry circConv_comm
-assert_no_sorry circConv_assoc
 assert_no_sorry circConv_delta_left
-assert_no_sorry circConv_conflates_roles
-assert_no_sorry circConv_no_roleSensitive_pair
 assert_pure_kernel circConv_conflates_roles
 assert_pure_kernel circConv_no_roleSensitive_pair
-assert_no_sorry fan_cosine_law
 assert_no_sorry fan_cosine_uniform
-assert_no_sorry fan_cosine_strictAnti
-assert_no_sorry hdm_retrievalTime_linear_in_fan
 assert_pure_kernel circConv_comm
 assert_pure_kernel circConv_assoc
 assert_pure_kernel fan_cosine_law

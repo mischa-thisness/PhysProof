@@ -230,13 +230,6 @@ example : (1 / 2 : ℝ) ^ 0 = Real.exp (-Real.log 2 * (0 : ℝ)) := by
   norm_num
 example : (touching (plaqEdges originSquare)).card = 5 := square_touching_card.1
 
-assert_no_sorry abs_covariance_geometric
-assert_no_sorry abs_covariance_four_geometric
-assert_no_sorry abs_covariance_four_exponential
-assert_no_sorry abs_covariance_four_uniform
-assert_no_sorry square_connection_le_one_over_72
-assert_no_sorry square_covariance_le_one_over_36
-
 assert_pure_kernel connection_probability_real_le
 assert_pure_kernel abs_covariance_geometric
 assert_pure_kernel abs_covariance_four_geometric

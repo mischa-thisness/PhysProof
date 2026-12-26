@@ -314,11 +314,6 @@ end WilsonPlaquetteGraph
 end PhysProof
 
 namespace PhysProof.WilsonPlaquetteGraph
-assert_no_sorry plaqTuple_injective
-assert_no_sorry degree_le
-assert_no_sorry degree_weight_lt_one_of_lt
-assert_no_sorry degree_originPlaq
-assert_no_sorry degree_four_three
 end PhysProof.WilsonPlaquetteGraph
 
 namespace PhysProof.WilsonPlaquetteGraph

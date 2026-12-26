@@ -131,9 +131,6 @@ example : chiangPermanentGaps.length = 2 := rfl
 end PhysProof.Metatheory.Chiang
 
 namespace PhysProof.Metatheory.Chiang
-assert_no_sorry classifyChiangCharge
-assert_no_sorry chiang_charges_audit
-assert_no_sorry awareness_off_embodiment_ladder
 assert_pure_kernel classifyChiangCharge
 assert_pure_kernel chiang_charges_audit
 assert_pure_kernel awareness_off_embodiment_ladder

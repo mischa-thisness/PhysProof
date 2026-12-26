@@ -261,12 +261,6 @@ theorem cbrt_two_recurrence_roth_lower_bound (α : Fin 2 → ℂ)
   refine ⟨C, hC, fun t ht => hb t ?_⟩
   simpa using ht
 
-assert_no_sorry roth_int_linear_form_lower_bound
-assert_no_sorry roth_recurrence_norm_lower_bound
-assert_no_sorry roth_recurrence_time_lower_bound
-assert_no_sorry algebraic_energy_ratio_irrationalityExponent_eq_two
-assert_no_sorry cbrt_two_recurrence_roth_lower_bound
-
 assert_pure_kernel roth_int_linear_form_lower_bound
 assert_pure_kernel roth_recurrence_norm_lower_bound
 assert_pure_kernel roth_recurrence_time_lower_bound

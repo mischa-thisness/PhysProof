@@ -166,15 +166,10 @@ example : commonModelPermanentGaps.length = 3 := rfl
 end PhysProof.Cognition
 
 namespace PhysProof.Cognition
-assert_no_sorry a2_has_no_arrivals
 assert_no_sorry corpus_prices_no_energy
-assert_no_sorry a2_is_the_novel_condition
 assert_no_sorry finitePrecision_finite_net
 assert_no_sorry coarser_precision_reuses_net
 assert_no_sorry precisionBits_mono
-assert_no_sorry selfRelated_not_selfRepresenting
-assert_no_sorry selfRepresenting_not_selfRelated
-assert_no_sorry arithmetic_datum_is_free
 assert_pure_kernel a2_has_no_arrivals
 assert_pure_kernel a2_is_the_novel_condition
 assert_pure_kernel selfRelated_not_selfRepresenting

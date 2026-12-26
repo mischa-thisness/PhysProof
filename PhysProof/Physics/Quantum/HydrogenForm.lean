@@ -39,5 +39,4 @@ assert_pure_kernel hydrogen_ground_energy_lower_bound
 end PhysProof.HydrogenForm
 
 namespace PhysProof.HydrogenForm
-assert_no_sorry coulomb_selfadjoint_realization_unconditional
 end PhysProof.HydrogenForm

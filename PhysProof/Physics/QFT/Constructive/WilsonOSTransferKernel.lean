@@ -653,19 +653,6 @@ example {β : ℝ} (hβ : 0 ≤ β) :
             (wilsonEvenOSKernelDecomposition 2 4 3 0).temporalAction U V) * (1 : ℂ)).re :=
   wilsonEvenOSKernel_quadratic_nonneg (N := 2) (d := 4) (m := 3) 0 hβ _ (fun _ => 1)
 
-assert_no_sorry sum_exp_dotKernel_nonneg
-assert_no_sorry complex_sum_exp_sum_normalizedTrace_nonneg
-assert_no_sorry wilsonOSKernelDecomposition
-assert_no_sorry wilsonOSKernelDecomposition_ne_trivial
-assert_no_sorry wilsonOSKernel_kinetic_psd
-assert_no_sorry wilsonOSKernel_quadratic_nonneg
-assert_no_sorry wilsonLinkReflectionGram_haar_complex_nonneg
-assert_no_sorry wilsonEvenOSKernelDecomposition
-assert_no_sorry wilsonEvenOSKernel_kinetic_psd
-assert_no_sorry wilsonEvenOSKernel_quadratic_nonneg
-assert_no_sorry wilsonEvenLinkReflectionGram_haar_real_nonneg
-assert_no_sorry wilsonEvenLinkReflectionGram_haar_complex_nonneg
-
 assert_pure_kernel sum_dotKernel_pow
 assert_pure_kernel sum_exp_coefficient_nonneg
 assert_pure_kernel sum_exp_dotKernel_nonneg

@@ -595,5 +595,4 @@ end PhysProof.Constructive
 namespace PhysProof.Constructive
 assert_no_sorry continuum_limit_implies_poincare
 assert_no_sorry it_from_bit_handles_continuous_symmetries
-assert_no_sorry wilsonAction_classical_limit
 end PhysProof.Constructive

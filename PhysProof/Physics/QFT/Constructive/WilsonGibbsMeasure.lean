@@ -148,12 +148,6 @@ end WilsonGibbs
 end PhysProof
 
 namespace PhysProof.WilsonGibbs
-assert_no_sorry gibbsDensity_integrable
-assert_no_sorry partitionZ_pos
-assert_no_sorry gibbsMeasure_isProbability
-assert_no_sorry continuous_wilsonGibbsAction
-assert_no_sorry wilsonGibbs_isProbability
-assert_no_sorry su2_wilsonGibbs_anchor
 end PhysProof.WilsonGibbs
 
 namespace PhysProof.WilsonGibbs

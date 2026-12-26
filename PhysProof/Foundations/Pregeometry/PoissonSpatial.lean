@@ -147,7 +147,6 @@ example (μ : Measure X) [IsProbabilityMeasure μ] :
     (∫ ω, countIn Set.univ ω ∂spatialLaw 2 μ) = 2 := by
   simpa using expected_count 2 μ Set.univ MeasurableSet.univ
 
-assert_no_sorry expected_count
 assert_pure_kernel positions_independent
 assert_pure_kernel count_independent_positions
 assert_pure_kernel sample_size_law
