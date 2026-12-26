@@ -499,9 +499,8 @@ assert_pure_kernel
   PhysProof.ConstructorTheory.ProcessTheory.isPossibleTask_unboundedReversible_bitReset
 
 /--
-info: PhysProof.Constructive.yang_mills_continuum_limit_unconditional: unused _G
-PhysProof.neural_extends_bf_gap_detection_unconditional: unused _hn, _hR
-2 of 52 _unconditional theorems flagged
+info: PhysProof.neural_extends_bf_gap_detection_unconditional: unused _hn, _hR
+1 of 50 _unconditional theorems flagged
 -/
 #guard_msgs (whitespace := lax) in
 #probe_unconditional
@@ -1561,7 +1560,7 @@ assert_pure_kernel PhysProof.QuantumDarwinism.EnvironmentRecordDecoherence.norm_
 assert_pure_kernel PhysProof.Pregeometry.unlabeled_bipartite_causet_card_mul_factorials_ge
 
 /--
-info: 243 headlines probed: 0 refutable, 0 bumped-universe, 153/153 project premise heads witnessed
+info: 241 headlines probed: 0 refutable, 0 bumped-universe, 153/153 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises

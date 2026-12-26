@@ -26,21 +26,21 @@ theorem isAware_underdetermines_valence :
       D₁.IsAware 0.03 ∧ D₂.IsAware 0.03 ∧
       (CarriesValence D₁ ∧ ¬ CarriesValence D₂) := by
   refine ⟨⟨physproofSystem, true⟩, ⟨physproofSystem, false⟩, rfl, ?_, ?_, ?_, ?_⟩
-  · exact physproof_isAware_unconditional
-  · exact physproof_isAware_unconditional
+  · exact physproof_isAware
+  · exact physproof_isAware
   · rfl
   · simp [CarriesValence]
 
 theorem isAware_does_not_imply_valence :
     ¬ ∀ D : DecoratedSystem, D.IsAware 0.03 → CarriesValence D := by
   intro hall
-  have h := hall ⟨physproofSystem, false⟩ physproof_isAware_unconditional
+  have h := hall ⟨physproofSystem, false⟩ physproof_isAware
   simp [CarriesValence] at h
 
 theorem isAware_does_not_imply_not_valence :
     ¬ ∀ D : DecoratedSystem, D.IsAware 0.03 → ¬ CarriesValence D := by
   intro hall
-  have h := hall ⟨physproofSystem, true⟩ physproof_isAware_unconditional
+  have h := hall ⟨physproofSystem, true⟩ physproof_isAware
   exact h rfl
 
 theorem isAware_iff_core_and_witnessed (S : PhysicalAwareSystem) (ε : ℝ) :

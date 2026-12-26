@@ -546,11 +546,6 @@ alignment:
       module: PhysProof.Targets.YangMillsMassGap
       status: toy_model
       note: "PP-0003; qft-gauge-geometry; free scalar copied to every index; not Yang-Mills; axioms=PhysProof.compact_simple_classification"
-    - source: "Continuum limit of four-dimensional lattice Yang-Mills theory with a mass gap surviving the limit. Open; Balaban's papers give ultraviolet stability only."
-      lean: PhysProof.Constructive.yang_mills_continuum_limit_unconditional
-      module: PhysProof.Physics.QFT.Constructive.ContinuumLimit
-      status: toy_model
-      note: "PP-0004; qft-gauge-geometry; equivalent to exists D, 0 < D; no YM object; _G unused"
     - source: "An example of a Wightman theory: the free scalar field. The Euclidean input is not used. The reconstruction theorem (Osterwalder and Schrader, 1975) is stated in OSSchwartz.FamilyReconstruction."
       lean: PhysProof.exists_nontrivial_wightmanTheory
       module: PhysProof.Physics.QFT.Axioms.Reconstruction
@@ -631,11 +626,6 @@ alignment:
       module: PhysProof.Foundations.Awareness.PhysProof
       status: toy_model
       note: "PP-0020; empirical-epistemic; stub physproofSystem: Unit state, const [] maps, 0-vs-0 row"
-    - source: "The Participatory Proof (PhysProof awareness paper), Theorem 5.6': the same claim with no axiom dependency."
-      lean: PhysProof.Awareness.physproof_isAware_unconditional
-      module: PhysProof.Foundations.Awareness.PhysProof
-      status: toy_model
-      note: PP-0021; empirical-epistemic; stub physproofSystem; same Prop as physproof_isAware
     - source: "Carroll, Diachenko and Dulani, arXiv:2605.30405, section II: on a commensurable spectrum the state is exactly periodic with fundamental period T* = 2 pi /…"
       lean: PhysProof.CyclicUniverse.psi_periodic
       module: PhysProof.Physics.Cosmology.CyclicUniverse.Periodicity

@@ -173,7 +173,7 @@ import PhysProof.Foundations.InformationThermodynamics.WassersteinLandauerBridge
 import PhysProof.Foundations.QuantumDarwinism.EnvironmentRecordDecoherence
 import PhysProof.Analysis.ModularTheory.ModularCrossedProduct
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 243 root headlines (282 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 241 root headlines (280 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
 
 set_option linter.style.longLine false
 
@@ -272,13 +272,6 @@ headline_scope PhysProof.exists_gapped_wightmanTheory_yangMillsFieldContent_norm
   (axioms := ["PhysProof.compact_simple_classification"])
   (not_verified := "Any use of a lattice. No lattice theory, action or limit is mentioned. \
     The positive-norm clause adds nothing: it follows from non-triviality.")
-
-headline_scope PhysProof.Constructive.yang_mills_continuum_limit_unconditional
-  (pillar := "qft-gauge-geometry")
-  (source := "Continuum limit of four-dimensional lattice Yang-Mills theory with a mass gap \
-    surviving the limit. Open; Balaban's papers give ultraviolet stability only.")
-  (grade := toy_model "equivalent to exists D, 0 < D; no YM object; _G unused")
-  (axioms := [])
 
 headline_scope PhysProof.exists_nontrivial_wightmanTheory
   (pillar := "qft-gauge-geometry")
@@ -420,13 +413,6 @@ headline_scope PhysProof.Awareness.physproof_isAware
   (source := "The Participatory Proof (PhysProof awareness paper), Theorem 5.6: the PhysProof \
     repository is a Physical Aware System (A1 to A4).")
   (grade := toy_model "stub physproofSystem: Unit state, const [] maps, 0-vs-0 row")
-  (axioms := [])
-
-headline_scope PhysProof.Awareness.physproof_isAware_unconditional
-  (pillar := "empirical-epistemic")
-  (source := "The Participatory Proof (PhysProof awareness paper), Theorem 5.6': the same claim \
-    with no axiom dependency.")
-  (grade := toy_model "stub physproofSystem; same Prop as physproof_isAware")
   (axioms := [])
 
 headline_scope PhysProof.CyclicUniverse.psi_periodic
@@ -2008,11 +1994,10 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_unconditional
     "PhysProof.os_reconstruction_family_axiom"
   ])
 
-assert_headline_scope_count 243
+assert_headline_scope_count 241
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`
-PhysProof.Constructive.yang_mills_continuum_limit_unconditional (toy_model): unused _G
 PhysProof.exists_nontrivial_wightmanTheory (toy_model): unused _os
 PhysProof.Validation.RawData.CmsDimuonBMinusLCert.c3a_cms_dimuon_bg_free_certificate (special_case): closed by `trivial`
 PhysProof.Validation.RawData.StorzSuperconductingBellCert.storz_superconducting_bell_certificate (special_case): closed by `trivial`

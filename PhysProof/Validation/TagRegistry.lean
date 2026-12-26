@@ -101,10 +101,6 @@ add_to_phys_tag "PP-0003" "gapped theory example" PhysProof.exists_gapped_wightm
 add_to_phys_tier frontier "qft-gauge-geometry" PhysProof.exists_gapped_wightmanTheory_yangMillsFieldContent
 add_to_lit_ref DOI "10.1007/BF01229380" "3D lattice YM, no gap" PhysProof.exists_gapped_wightmanTheory_yangMillsFieldContent
 
-add_to_phys_tag "PP-0004" "continuum stand-in" PhysProof.Constructive.yang_mills_continuum_limit_unconditional
-add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.Constructive.yang_mills_continuum_limit_unconditional
-add_to_lit_ref YM "continuum limit" "stand-in witness" PhysProof.Constructive.yang_mills_continuum_limit_unconditional
-
 add_to_phys_tag "PP-0005" "Wightman example" PhysProof.exists_nontrivial_wightmanTheory
 add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.exists_nontrivial_wightmanTheory
 add_to_lit_ref OS "CMP 42 (1975)" "free-field witness" PhysProof.exists_nontrivial_wightmanTheory
@@ -175,10 +171,6 @@ add_to_lit_ref DOI "10.1137/S0036144598347497" "forward model" PhysProof.Riemann
 add_to_phys_tag "PP-0020" "AWARENESS A1-A4" PhysProof.Awareness.physproof_isAware
 add_to_phys_tier kernel_pure "empirical-epistemic" PhysProof.Awareness.physproof_isAware
 add_to_lit_ref AWARENESS "Thm 5.6" "stub witness" PhysProof.Awareness.physproof_isAware
-
-add_to_phys_tag "PP-0021" "AWARENESS uncond" PhysProof.Awareness.physproof_isAware_unconditional
-add_to_phys_tier kernel_pure "empirical-epistemic" PhysProof.Awareness.physproof_isAware_unconditional
-add_to_lit_ref AWARENESS "Thm 5.6'" "axiom-free stub" PhysProof.Awareness.physproof_isAware_unconditional
 
 add_to_phys_tag "PP-0022" "QCU state period" PhysProof.CyclicUniverse.psi_periodic
 add_to_phys_tier kernel_pure "gravity-holography" PhysProof.CyclicUniverse.psi_periodic
@@ -2021,7 +2013,6 @@ verify_phys_tier_kernel_pure
 assert_premises_not_refutable PhysProof.yang_mills_existence_and_mass_gap
 assert_premises_not_refutable PhysProof.yang_mills_existence_and_mass_gap_unconditional
 assert_premises_not_refutable PhysProof.exists_gapped_wightmanTheory_yangMillsFieldContent
-assert_premises_not_refutable PhysProof.Constructive.yang_mills_continuum_limit_unconditional
 assert_premises_not_refutable PhysProof.exists_nontrivial_wightmanTheory
 assert_premises_not_refutable PhysProof.stones_theorem_unconditional
 assert_premises_not_refutable PhysProof.Constructive.temporalTransferMatrix_positive_unconditional
@@ -2038,7 +2029,6 @@ assert_premises_not_refutable PhysProof.gapDetectorUnary_correct
 assert_premises_not_refutable PhysProof.RiemannHypothesis.berryKeatingConjecture
 assert_premises_not_refutable PhysProof.RiemannHypothesis.exists_operator_with_zetaZero_eigenvalues
 assert_premises_not_refutable PhysProof.Awareness.physproof_isAware
-assert_premises_not_refutable PhysProof.Awareness.physproof_isAware_unconditional
 assert_premises_not_refutable PhysProof.CyclicUniverse.psi_periodic
 assert_premises_not_refutable PhysProof.CyclicUniverse.no_period_of_irrational
 assert_premises_not_refutable PhysProof.CyclicUniverse.SQB_periodic

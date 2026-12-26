@@ -109,7 +109,7 @@ theorem awareness_isAware_at_measured_budget :
     Awareness.PhysicalAwareSystem.IsAware Awareness.physproofSystem
       (((awareness_A4_error_budget.value : ℚ) : ℝ) / 100) := by
   rw [awareness_A4_matches_capstone]
-  exact Awareness.physproof_isAware_unconditional
+  exact Awareness.physproof_isAware
 
 inductive AwarenessA1Test : Type
 inductive AwarenessA2Test : Type
@@ -181,7 +181,7 @@ theorem awareness_A3_band_matches_taxonomy :
 
 theorem awareness_witness_remains_isAware :
     Awareness.PhysicalAwareSystem.IsAware Awareness.physproofSystem 0.03 :=
-  Awareness.physproof_isAware_unconditional
+  Awareness.physproof_isAware
 
 theorem awareness_long_chain_all_conditions_at_1sigma :
     (0 : ℝ) ≤ (awareness_A1_witness_length.value : ℝ) +

@@ -8,8 +8,8 @@ import PhysProof.Targets.NeuralVerification
 
 /-! Capstone vacuity certificate — A build-gated certificate that five headline capstones have conclusions that are not vacuous in shape (assert_not_vacuous) and that no cheap tactic. -/
 
-assert_not_vacuous PhysProof.Awareness.physproof_isAware_unconditional
-assert_not_degenerate PhysProof.Awareness.physproof_isAware_unconditional
+assert_not_vacuous PhysProof.Awareness.physproof_isAware
+assert_not_degenerate PhysProof.Awareness.physproof_isAware
 
 assert_not_vacuous PhysProof.Awareness.physproof_isAwareRich
 assert_not_degenerate PhysProof.Awareness.physproof_isAwareRich
