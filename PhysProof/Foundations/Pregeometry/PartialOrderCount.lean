@@ -517,12 +517,14 @@ theorem partialOrderCount_le_factorial_mul_triangleFreeCount (n : ℕ) :
       rw [Nat.card_eq_fintype_card (α := Equiv.Perm (Fin n)), Fintype.card_perm, Fintype.card_fin]
 
 assert_pure_kernel partialOrderCount_eq_fintype_card
+assert_pure_kernel partialOrderCount_eq_finPoset_card
 assert_pure_kernel partialOrderCount_zero
 assert_pure_kernel partialOrderCount_one
 assert_pure_kernel partialOrderCount_two
 assert_pure_kernel partialOrderCount_three
 assert_pure_kernel partialOrderCount_ge_bipartite
 assert_pure_kernel partialOrderCount_ge_pow_quarter
+assert_pure_kernel partialOrderCount_pos
 assert_pure_kernel logb_partialOrderCount_ge
 assert_pure_kernel exists_linear_extension
 assert_pure_kernel hasseGraph_cliqueFree_three
@@ -530,12 +532,14 @@ assert_pure_kernel le_iff_reflTransGen_isCover
 assert_pure_kernel partialOrderCount_le_factorial_mul_triangleFreeCount
 
 assert_no_sorry partialOrderCount_eq_fintype_card
+assert_no_sorry partialOrderCount_eq_finPoset_card
 assert_no_sorry partialOrderCount_zero
 assert_no_sorry partialOrderCount_one
 assert_no_sorry partialOrderCount_two
 assert_no_sorry partialOrderCount_three
 assert_no_sorry partialOrderCount_ge_bipartite
 assert_no_sorry partialOrderCount_ge_pow_quarter
+assert_no_sorry partialOrderCount_pos
 assert_no_sorry logb_partialOrderCount_ge
 assert_no_sorry exists_linear_extension
 assert_no_sorry hasseGraph_cliqueFree_three
