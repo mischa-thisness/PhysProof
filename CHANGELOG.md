@@ -87,6 +87,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - Updated `.github/scripts/update_status.py` identifier regexes to handle Unicode Lean declaration names (`PhysProof.G₂_compactSimple_constructed`).
   - **Verification:** Colab stock Lean `v4.37.0` `PhysProof.Validation.RootGates` built green (`25,467/25,467` jobs, `0` errors across all `8` strict root linters over `70,413` audited + `59,403` auto-generated declarations, `unusedPhysicsHyp = 4`, `unusedPhysicsDataBinder = 21`, `#ratchet_partial_domain_junk = 3,069`, `simpAll = 6,012`, `#probe_headline_premises`: `145 headlines probed: 0 refutable, 0 bumped-universe, 59/86 project premise heads witnessed`), `check_lean_hygiene.py --vendor-audit` `0` violations, `docs_gate.py check` & `mutants` PASS, `test_roadmap_tooling.py` PASS, and `rsi_guard.py verify-pin` PASS.
 
+### Added
+- **A checksum for the compiled vendored files, not in force yet (`.github/scripts/vendored_build.py`, `TRUST.md`):** compiling the vendored libraries is most of the time of a full build. The script compares downloaded compiled files with the checksum of one clean build, kept under `PhysProof/Validation/pins/`. No checksum is recorded yet, so the final check still compiles everything.
+
 ### Changed
 - **One-Page README (`README.md`, `docs/GUIDE.md`, `docs/ATLAS.md` — 2026-12-24):** the README now says what is proved, what is not, and how to check it. Its long sections moved to a guide and an atlas, with their links adjusted. Wording that promised more than proofs about models can give was corrected on the way.
 - **Authorship (`README.md`, `AGENTS.md`, `llms.txt`, `CITATION.cff` — 2026-12-24):** the documents now name Claude next to Gemini, as the commit history does. One shared statement serves all repositories.
