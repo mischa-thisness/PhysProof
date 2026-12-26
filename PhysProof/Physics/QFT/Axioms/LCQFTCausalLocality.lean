@@ -134,6 +134,18 @@ def rightConeRegion (a : ℝ) : ConvexRegion := .doubleCone ![-1, a + 4, 0, 0] !
 def leftConeRegion (a : ℝ) : ConvexRegion :=
   .doubleCone ![-1, -(a + 4), 0, 0] ![1, -(a + 4), 0, 0]
 
+theorem doubleCone_nonempty (s : ℝ) :
+    (ConvexRegion.doubleCone ![-1, s, 0, 0] ![1, s, 0, 0]).set.Nonempty := by
+  refine ⟨![0, s, 0, 0], ConvexRegion.subset_hull _ _ ⟨⟨by simp, ?_⟩, ⟨by simp, ?_⟩⟩⟩ <;>
+  · rw [lorentzInner_apply]
+    simp
+
+theorem rightConeRegion_nonempty (a : ℝ) : (rightConeRegion a).set.Nonempty :=
+  doubleCone_nonempty _
+
+theorem leftConeRegion_nonempty (a : ℝ) : (leftConeRegion a).set.Nonempty :=
+  doubleCone_nonempty _
+
 open CausalGlobHyp (mink region)
 open CausalEmbedding (regionEmbed regionIncl symMorph symOnRegion)
 

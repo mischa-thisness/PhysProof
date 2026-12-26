@@ -1,7 +1,7 @@
 import PhysProof.Physics.QFT.Axioms.CausalMixin
 import Mathlib.Algebra.FreeMonoid.Basic
 
-/-! A Locally Covariant Theory on Light Rays — Gives each light ray in an open Minkowski region a free monoid. Einstein causality and the time-slice axiom hold; each nonempty region has a non-commutative algebra. -/
+/-! A Locally Covariant Theory on Light Rays — Each light ray in an open Minkowski region gets a free monoid. Causality and the time-slice axiom hold; nonempty open convex regions have non-commutative algebras. Trivial elsewhere. -/
 
 namespace PhysProof
 
@@ -374,6 +374,23 @@ theorem lightRayTheory_noncommutative {M : GlobHypSpacetime.{0}} (hM : IsMinkows
       FreeMonoid.of false * FreeMonoid.of true := congrFun h L
   exact absurd (congrArg FreeMonoid.toList h1) (by decide)
 
+theorem lightRayTheory_push_injective {M N : GlobHypSpacetime.{0}} (f : LocMorphism M N)
+    (hN : IsMinkowskiRegion N) : Function.Injective (lightRayTheory.push f) := by
+  intro a b h
+  funext L
+  obtain ⟨L, hM, u, v, huv, rfl⟩ := L
+  have h1 := congrFun h ⟨lightRay (f.map u) (f.map v), hN, _, _, (f.isNullPair_iff _ _).2 huv, rfl⟩
+  have hp : f.map ⁻¹' lightRay (f.map u) (f.map v) = lightRay u v := f.preimage_lightRay u v
+  have hr : IsLightRay (f.map ⁻¹' lightRay (f.map u) (f.map v)) := hp ▸ ⟨u, v, huv, rfl⟩
+  have h2 : a ⟨f.map ⁻¹' lightRay (f.map u) (f.map v), hN.of_morphism f, hr⟩ =
+      b ⟨f.map ⁻¹' lightRay (f.map u) (f.map v), hN.of_morphism f, hr⟩ :=
+    (dite_eq_left hr).symm.trans (h1.trans (dite_eq_left hr))
+  simpa only [hp] using h2
+
+theorem lightRayTheory_trivial_of_not_isMinkowskiRegion {M : GlobHypSpacetime.{0}}
+    (h : ¬ IsMinkowskiRegion M) : Subsingleton (lightRayTheory.algebra M) :=
+  ⟨fun _ _ => funext fun L => (h L.2.1).elim⟩
+
 theorem exists_locCovQFTTheory_noncommutative_on_minkowski :
     ∃ A : LocCovQFTTheory.{0}, ∃ a b : A.algebra minkowskiGlobHyp,
       (A.algMonoid minkowskiGlobHyp).mul a b ≠ (A.algMonoid minkowskiGlobHyp).mul b a :=
@@ -392,3 +409,4 @@ end PhysProof
 assert_pure_kernel PhysProof.LCQFT.lightRayTheory
 assert_pure_kernel PhysProof.LCQFT.exists_locCovQFTTheory_noncommutative_on_minkowski
 assert_pure_kernel PhysProof.LCQFT.lightRayTheory_noncommutative_on_region
+assert_pure_kernel PhysProof.LCQFT.lightRayTheory_push_injective

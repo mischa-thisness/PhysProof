@@ -870,7 +870,7 @@ register_nontrivial_witness
   PhysProof.OSTheory
   PhysProof.trivialOSTheory
   PhysProof.OS_reconstruction_unconditional
-  "trivialOSTheory inhabits OSTheory (non-trivial interacting OS witness remains open)"
+  "trivialOSTheory is the only OSTheory (OSTheory_eq_trivial); theories with correlations use OSSchwartz.OSAxioms"
 
 register_nontrivial_witness
   PhysProof.OSSchwartz.Hierarchy

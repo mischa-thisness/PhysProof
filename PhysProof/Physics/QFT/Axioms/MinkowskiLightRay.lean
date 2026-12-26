@@ -2,7 +2,7 @@ import PhysProof.Physics.QFT.Axioms.PoincareGroup
 import PhysProof.Physics.QFT.Axioms.MinkowskiCausal
 import PhysProof.Util.AssertPureKernel
 
-/-! Light Rays of Minkowski Space from the Causal Order — Two points are lightlike related exactly when the points between them form a chain. So the causal order alone fixes the light rays, and each order isomorphism is a homeomorphism. -/
+/-! Light Rays of Minkowski Space from the Causal Order — Two distinct, causally related points are lightlike related exactly when the points between them form a chain. Each order isomorphism is a homeomorphism. -/
 
 namespace PhysProof
 
