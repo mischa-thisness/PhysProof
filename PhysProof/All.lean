@@ -1217,6 +1217,7 @@ import PhysProof.Physics.Quantum.SuperdenseCoding
 import PhysProof.Physics.Quantum.TsirelsonBound
 import PhysProof.Physics.Quantum.UniversalCloningBound
 import PhysProof.Physics.Quantum.WheelerDeWitt
+import PhysProof.Physics.Quantum.WheelerDeWittEvolution
 import PhysProof.QuantumInfo.Channel
 import PhysProof.QuantumInfo.ChannelAdjoint
 import PhysProof.QuantumInfo.DPI
