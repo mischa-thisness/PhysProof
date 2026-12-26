@@ -15,7 +15,7 @@ def sub_landauer_mutant : Measurement where
   value := 1/2
   uncertainty := 5/100
   uncertainty_nonneg := by norm_num
-  dimension := Dimension.energy
+  dimension := Dimension.dimensionless
 
 theorem sub_landauer_claim_falsified :
     ¬ sub_landauer_mutant.consistentWith

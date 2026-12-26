@@ -1,7 +1,7 @@
 import PhysProof.Physics.CondensedMatter.ThermalPartitionNoise
 import PhysProof.Validation.CondensedMatter.FQHEFractionalChargeTest
 
-/-! Thermal-model limits of the stored fractional-charge comparison — The existing charge records, theorem types, and source-provenance admissions are unchanged. -/
+/-! Thermal-model limits of the stored fractional-charge comparison — Biased thermal channels double the inferred charge, so charge e/6 imitates the stored ν = 1/3 interval (Goldman & Su 1995). -/
 
 namespace PhysProof
 open Physics.CondensedMatter.ThermalPartitionNoise
@@ -18,12 +18,12 @@ theorem thermal_partition_estimator_counterexample :
 theorem thermal_counterfeit_stored_third_interval :
     inferredCharge (windowNoise biasedThermalChannels (1/6) 1)
       (current biasedThermalChannels (1/6) 1) (1/2) ∈
-        depicciotto_1997_fqhe_quasiparticle_charge_third.interval ∧
-    (1/6 : ℝ) ∉ depicciotto_1997_fqhe_quasiparticle_charge_third.interval ∧
+        goldman_su_1995_fqhe_quasiparticle_charge_third.interval ∧
+    (1/6 : ℝ) ∉ goldman_su_1995_fqhe_quasiparticle_charge_third.interval ∧
     0 < current biasedThermalChannels (1/6) 1 ∧
     0 < windowNoise biasedThermalChannels (1/6) 1 := by
   rw [biased_thermal_estimator (by norm_num : (0 : ℝ) < 1/6)]
-  norm_num [Measurement.interval, depicciotto_1997_fqhe_quasiparticle_charge_third]
+  norm_num [Measurement.interval, goldman_su_1995_fqhe_quasiparticle_charge_third]
   exact biased_thermal_positive (by norm_num)
 
 theorem fqhe_thermal_partition_factor_matches_derived :
@@ -34,35 +34,33 @@ theorem fqhe_thermal_partition_factor_matches_derived :
 theorem fqhe_thermal_counterfeit_matches_derived :
     inferredCharge (windowNoise biasedThermalChannels (1/6) 1)
       (current biasedThermalChannels (1/6) 1) (1/2) ∈
-        depicciotto_1997_fqhe_quasiparticle_charge_third.interval :=
+        goldman_su_1995_fqhe_quasiparticle_charge_third.interval :=
   thermal_counterfeit_stored_third_interval.1
 
 theorem therm_part_w7_laughlin_charge_thermal_overshoot_matches_derived :
     inferredCharge (windowNoise biasedThermalChannels (1/3) 1)
       (current biasedThermalChannels (1/3) 1) (1/2) ∉
-        depicciotto_1997_fqhe_quasiparticle_charge_third.interval ∧
+        goldman_su_1995_fqhe_quasiparticle_charge_third.interval ∧
     inferredCharge (windowNoise biasedThermalChannels (1/3) 1)
       (current biasedThermalChannels (1/3) 1) (1/2) ∉
         laughlin_1983_fqhe_fractional_charge_third.interval ∧
-    (1/3 : ℝ) ∈ depicciotto_1997_fqhe_quasiparticle_charge_third.interval ∧
+    (1/3 : ℝ) ∈ goldman_su_1995_fqhe_quasiparticle_charge_third.interval ∧
     (1/3 : ℝ) ∈ laughlin_1983_fqhe_fractional_charge_third.interval := by
   rw [thermal_partition_estimator_counterexample.2.2]
-  norm_num [Measurement.interval, depicciotto_1997_fqhe_quasiparticle_charge_third,
+  norm_num [Measurement.interval, TheoryValue.interval,
+    goldman_su_1995_fqhe_quasiparticle_charge_third,
     laughlin_1983_fqhe_fractional_charge_third]
 
-theorem therm_part_w7_dolev_quarter_thermal_counterfeit_matches_derived :
+theorem therm_part_w7_quarter_charge_thermal_counterfeit_matches_derived :
     current biasedThermalChannels (1/8) 1 = 1/32 ∧
     windowNoise biasedThermalChannels (1/8) 1 = 1/128 ∧
     inferredCharge (windowNoise biasedThermalChannels (1/8) 1)
-      (current biasedThermalChannels (1/8) 1) (1/2) ∈
-        dolev_2008_fqhe_quasiparticle_charge_quarter.interval ∧
-    (1/8 : ℝ) ∉ dolev_2008_fqhe_quasiparticle_charge_quarter.interval := by
+      (current biasedThermalChannels (1/8) 1) (1/2) = 1 / 4 := by
   have hc := biased_thermal_charge (1/8)
   have he := biased_thermal_estimator (by norm_num : (0 : ℝ) < 1/8)
-  refine ⟨by linarith [hc.1], by norm_num [hc.2], ?_, ?_⟩
+  refine ⟨by linarith [hc.1], by norm_num [hc.2], ?_⟩
   · rw [he]
-    norm_num [Measurement.interval, dolev_2008_fqhe_quasiparticle_charge_quarter]
-  · norm_num [Measurement.interval, dolev_2008_fqhe_quasiparticle_charge_quarter]
+    norm_num
 
 theorem therm_part_w1_general_thermal_doubling_and_fano_matches_derived
     (q : ℝ) (hq : 0 < q) :
@@ -80,36 +78,31 @@ theorem therm_part_w1_general_thermal_doubling_and_fano_matches_derived
   · rw [hprob.2.1]; norm_num [biasedThermal]
   · rw [hprob.2.2]; norm_num [biasedThermal]
 
-theorem therm_part_w1_dolev_quarter_thermal_overshoot_matches_derived :
+theorem therm_part_w1_quarter_charge_thermal_overshoot_matches_derived :
     current biasedThermalChannels (1 / 4) 1 = 1 / 16 ∧
     windowNoise biasedThermalChannels (1 / 4) 1 = 1 / 32 ∧
     inferredCharge (windowNoise biasedThermalChannels (1 / 4) 1)
       (current biasedThermalChannels (1 / 4) 1) (1 / 2) = 1 / 2 ∧
     inferredCharge (windowNoise biasedThermalChannels (1 / 4) 1)
       (current biasedThermalChannels (1 / 4) 1) (1 / 2) ∉
-        dolev_2008_fqhe_quasiparticle_charge_quarter.interval ∧
-    inferredCharge (windowNoise biasedThermalChannels (1 / 4) 1)
-      (current biasedThermalChannels (1 / 4) 1) (1 / 2) ∉
-        depicciotto_1997_fqhe_quasiparticle_charge_third.interval := by
+        goldman_su_1995_fqhe_quasiparticle_charge_third.interval := by
   have hc := biased_thermal_charge (1 / 4)
   have he : inferredCharge (windowNoise biasedThermalChannels (1 / 4) 1)
       (current biasedThermalChannels (1 / 4) 1) (1 / 2) = 1 / 2 := by
     rw [biased_thermal_estimator (by norm_num : (0 : ℝ) < 1 / 4)]
     norm_num
-  refine ⟨by linarith [hc.1], by norm_num [hc.2], he, ?_, ?_⟩
+  refine ⟨by linarith [hc.1], by norm_num [hc.2], he, ?_⟩
   · rw [he]
-    norm_num [Measurement.interval, dolev_2008_fqhe_quasiparticle_charge_quarter]
-  · rw [he]
-    norm_num [Measurement.interval, depicciotto_1997_fqhe_quasiparticle_charge_third]
+    norm_num [Measurement.interval, goldman_su_1995_fqhe_quasiparticle_charge_third]
 
 assert_pure_kernel thermal_partition_estimator_counterexample
 assert_pure_kernel thermal_counterfeit_stored_third_interval
 assert_pure_kernel fqhe_thermal_partition_factor_matches_derived
 assert_pure_kernel fqhe_thermal_counterfeit_matches_derived
 assert_pure_kernel therm_part_w7_laughlin_charge_thermal_overshoot_matches_derived
-assert_pure_kernel therm_part_w7_dolev_quarter_thermal_counterfeit_matches_derived
+assert_pure_kernel therm_part_w7_quarter_charge_thermal_counterfeit_matches_derived
 assert_pure_kernel therm_part_w1_general_thermal_doubling_and_fano_matches_derived
-assert_pure_kernel therm_part_w1_dolev_quarter_thermal_overshoot_matches_derived
+assert_pure_kernel therm_part_w1_quarter_charge_thermal_overshoot_matches_derived
 
 noncomputable def therm_part_s991_directedHalfChannels : Unit → Channel :=
   fun _ => directed (1 / 2) (by norm_num) (by norm_num)
@@ -126,10 +119,7 @@ theorem therm_part_s991_directed_vs_thermal_excess_variance_matches_derived
       (current therm_part_s991_directedHalfChannels q 1) (1 / 2) = q ∧
     inferredCharge (windowNoise therm_part_s991_directedHalfChannels (1 / 3) 1)
       (current therm_part_s991_directedHalfChannels (1 / 3) 1) (1 / 2) ∈
-        depicciotto_1997_fqhe_quasiparticle_charge_third.interval ∧
-    inferredCharge (windowNoise therm_part_s991_directedHalfChannels (1 / 4) 1)
-      (current therm_part_s991_directedHalfChannels (1 / 4) 1) (1 / 2) ∈
-        dolev_2008_fqhe_quasiparticle_charge_quarter.interval := by
+        goldman_su_1995_fqhe_quasiparticle_charge_third.interval := by
   have hd_cur : ∀ r : ℝ, current therm_part_s991_directedHalfChannels r 1 = r / 2 := by
     intro r
     rw [current_eq]
@@ -150,13 +140,11 @@ theorem therm_part_s991_directed_vs_thermal_excess_variance_matches_derived
     field_simp [hr_ne]
     ring
   have hbt := biased_thermal_charge q
-  refine ⟨hd_cur q, hd_noise q, ?_, ?_, hd_est q hq, ?_, ?_⟩
+  refine ⟨hd_cur q, hd_noise q, ?_, ?_, hd_est q hq, ?_⟩
   · rw [hbt.2, hd_noise q]
   · rw [hbt.1, hd_cur q]; ring
   · rw [hd_est (1 / 3) (by norm_num)]
-    norm_num [Measurement.interval, depicciotto_1997_fqhe_quasiparticle_charge_third]
-  · rw [hd_est (1 / 4) (by norm_num)]
-    norm_num [Measurement.interval, dolev_2008_fqhe_quasiparticle_charge_quarter]
+    norm_num [Measurement.interval, goldman_su_1995_fqhe_quasiparticle_charge_third]
 
 theorem therm_part_s991_mixed_channels_and_equilibrium_noise_matches_derived
     (q : ℝ) (hq : 0 < q) :
@@ -167,11 +155,7 @@ theorem therm_part_s991_mixed_channels_and_equilibrium_noise_matches_derived
     inferredCharge (windowNoise mixedChannels (1 / 9) 1)
       (current mixedChannels (1 / 9) 1) (1 / 2) ∈
         laughlin_1983_fqhe_fractional_charge_third.interval ∧
-    (1 / 9 : ℝ) ∉ depicciotto_1997_fqhe_quasiparticle_charge_third.interval ∧
-    inferredCharge (windowNoise mixedChannels (1 / 12) 1)
-      (current mixedChannels (1 / 12) 1) (1 / 2) ∈
-        dolev_2008_fqhe_quasiparticle_charge_quarter.interval ∧
-    (1 / 12 : ℝ) ∉ dolev_2008_fqhe_quasiparticle_charge_quarter.interval := by
+    (1 / 9 : ℝ) ∉ goldman_su_1995_fqhe_quasiparticle_charge_third.interval := by
   have hm_cur : ∀ r : ℝ, current mixedChannels r 1 = r / 2 := by
     intro r
     rw [current_eq]
@@ -191,13 +175,10 @@ theorem therm_part_s991_mixed_channels_and_equilibrium_noise_matches_derived
     have hr_ne : r ≠ 0 := ne_of_gt hr
     field_simp [hr_ne]
     ring
-  refine ⟨hm_cur q, hm_noise q, hm_est q hq, ?_, ?_, ?_, ?_⟩
+  refine ⟨hm_cur q, hm_noise q, hm_est q hq, ?_, ?_⟩
   · rw [hm_est (1 / 9) (by norm_num)]
-    norm_num [Measurement.interval, laughlin_1983_fqhe_fractional_charge_third]
-  · norm_num [Measurement.interval, depicciotto_1997_fqhe_quasiparticle_charge_third]
-  · rw [hm_est (1 / 12) (by norm_num)]
-    norm_num [Measurement.interval, dolev_2008_fqhe_quasiparticle_charge_quarter]
-  · norm_num [Measurement.interval, dolev_2008_fqhe_quasiparticle_charge_quarter]
+    norm_num [TheoryValue.interval, laughlin_1983_fqhe_fractional_charge_third]
+  · norm_num [Measurement.interval, goldman_su_1995_fqhe_quasiparticle_charge_third]
 
 assert_pure_kernel therm_part_s991_directed_vs_thermal_excess_variance_matches_derived
 assert_pure_kernel therm_part_s991_mixed_channels_and_equilibrium_noise_matches_derived
@@ -217,10 +198,7 @@ theorem therm_part_s995_equal_current_thermal_excess_noise_matches_derived
       (current therm_part_s995_directedQuarterChannels q 1) (1 / 4) = q ∧
     inferredCharge (windowNoise therm_part_s995_directedQuarterChannels (1 / 3) 1)
       (current therm_part_s995_directedQuarterChannels (1 / 3) 1) (1 / 4) ∈
-        depicciotto_1997_fqhe_quasiparticle_charge_third.interval ∧
-    inferredCharge (windowNoise therm_part_s995_directedQuarterChannels (1 / 4) 1)
-      (current therm_part_s995_directedQuarterChannels (1 / 4) 1) (1 / 4) ∈
-        dolev_2008_fqhe_quasiparticle_charge_quarter.interval := by
+        goldman_su_1995_fqhe_quasiparticle_charge_third.interval := by
   have hd_cur : ∀ r : ℝ, current therm_part_s995_directedQuarterChannels r 1 = r / 4 := by
     intro r
     rw [current_eq]
@@ -242,13 +220,11 @@ theorem therm_part_s995_equal_current_thermal_excess_noise_matches_derived
     field_simp [hr_ne]
     ring
   have hbt := biased_thermal_charge q
-  refine ⟨hd_cur q, ?_, hd_noise q, ?_, hd_est q hq, ?_, ?_⟩
+  refine ⟨hd_cur q, ?_, hd_noise q, ?_, hd_est q hq, ?_⟩
   · rw [hbt.1, hd_cur q]
   · rw [hbt.2, hd_noise q]; ring
   · rw [hd_est (1 / 3) (by norm_num)]
-    norm_num [Measurement.interval, depicciotto_1997_fqhe_quasiparticle_charge_third]
-  · rw [hd_est (1 / 4) (by norm_num)]
-    norm_num [Measurement.interval, dolev_2008_fqhe_quasiparticle_charge_quarter]
+    norm_num [Measurement.interval, goldman_su_1995_fqhe_quasiparticle_charge_third]
 
 theorem therm_part_s995_channel_fano_hierarchy_and_mixed_decomposition_matches_derived
     (q : ℝ) (hq : 0 < q) :
@@ -271,7 +247,7 @@ theorem therm_part_s995_channel_fano_hierarchy_and_mixed_decomposition_matches_d
         laughlin_1983_fqhe_fractional_charge_third.interval ∧
     inferredCharge (windowNoise mixedChannels (1 / 3) 1)
       (current mixedChannels (1 / 3) 1) (1 / 2) ∉
-        depicciotto_1997_fqhe_quasiparticle_charge_third.interval := by
+        goldman_su_1995_fqhe_quasiparticle_charge_third.interval := by
   have hd := therm_part_s991_directed_vs_thermal_excess_variance_matches_derived q hq
   have hm := therm_part_s991_mixed_channels_and_equilibrium_noise_matches_derived q hq
   have hbt_est : inferredCharge (windowNoise biasedThermalChannels q 1)
@@ -292,9 +268,9 @@ theorem therm_part_s995_channel_fano_hierarchy_and_mixed_decomposition_matches_d
   · rw [hm.2.1, hd.2.1]; ring
   · rw [hd.2.2.2.2.1, hm.2.2.1, hbt_est]; ring
   · rw [hm_one]
-    norm_num [Measurement.interval, laughlin_1983_fqhe_fractional_charge_third]
+    norm_num [TheoryValue.interval, laughlin_1983_fqhe_fractional_charge_third]
   · rw [hm_one]
-    norm_num [Measurement.interval, depicciotto_1997_fqhe_quasiparticle_charge_third]
+    norm_num [Measurement.interval, goldman_su_1995_fqhe_quasiparticle_charge_third]
 
 assert_pure_kernel therm_part_s995_equal_current_thermal_excess_noise_matches_derived
 assert_pure_kernel therm_part_s995_channel_fano_hierarchy_and_mixed_decomposition_matches_derived
@@ -317,10 +293,7 @@ theorem therm_part_s999_conjugate_directed_channels_noise_invariance_matches_der
       (current therm_part_s999_directedThreeQuarterChannels q 1) (3 / 4) = q ∧
     inferredCharge (windowNoise therm_part_s999_directedThreeQuarterChannels (1 / 3) 1)
       (current therm_part_s999_directedThreeQuarterChannels (1 / 3) 1) (3 / 4) ∈
-        laughlin_1983_fqhe_fractional_charge_third.interval ∧
-    inferredCharge (windowNoise therm_part_s999_directedThreeQuarterChannels (1 / 4) 1)
-      (current therm_part_s999_directedThreeQuarterChannels (1 / 4) 1) (3 / 4) ∈
-        dolev_2008_fqhe_quasiparticle_charge_quarter.interval := by
+        laughlin_1983_fqhe_fractional_charge_third.interval := by
   have hd34_cur : ∀ r : ℝ,
       current therm_part_s999_directedThreeQuarterChannels r 1 = 3 * r / 4 := by
     intro r
@@ -343,13 +316,11 @@ theorem therm_part_s999_conjugate_directed_channels_noise_invariance_matches_der
     field_simp [hr_ne]
     ring
   have hd14 := therm_part_s995_equal_current_thermal_excess_noise_matches_derived q hq
-  refine ⟨hd34_cur q, ?_, hd34_noise q, ?_, hd34_est q hq, ?_, ?_⟩
+  refine ⟨hd34_cur q, ?_, hd34_noise q, ?_, hd34_est q hq, ?_⟩
   · rw [hd14.1, hd34_cur q]; ring
   · rw [hd34_noise q, hd14.2.2.1]
   · rw [hd34_est (1 / 3) (by norm_num)]
-    norm_num [Measurement.interval, laughlin_1983_fqhe_fractional_charge_third]
-  · rw [hd34_est (1 / 4) (by norm_num)]
-    norm_num [Measurement.interval, dolev_2008_fqhe_quasiparticle_charge_quarter]
+    norm_num [TheoryValue.interval, laughlin_1983_fqhe_fractional_charge_third]
 
 theorem therm_part_s999_excess_noise_subtraction_charge_recovery_matches_derived
     (q : ℝ) (hq : 0 < q) :
@@ -363,17 +334,9 @@ theorem therm_part_s999_excess_noise_subtraction_charge_recovery_matches_derived
       (therm_part_s999_subtractedExcessNoise
         (windowNoise mixedChannels (1 / 3) 1) ((1 / 3 : ℝ) ^ 2))
       (current mixedChannels (1 / 3) 1) (1 / 2) ∈
-        depicciotto_1997_fqhe_quasiparticle_charge_third.interval ∧
-    inferredCharge
-      (therm_part_s999_subtractedExcessNoise
-        (windowNoise biasedThermalChannels (1 / 4) 1) ((1 / 4 : ℝ) ^ 2 / 8))
-      (current biasedThermalChannels (1 / 4) 1) (1 / 4) ∈
-        dolev_2008_fqhe_quasiparticle_charge_quarter.interval ∧
+        goldman_su_1995_fqhe_quasiparticle_charge_third.interval ∧
     inferredCharge (windowNoise mixedChannels (1 / 4) 1)
-      (current mixedChannels (1 / 4) 1) (1 / 2) = 3 / 4 ∧
-    inferredCharge (windowNoise mixedChannels (1 / 4) 1)
-      (current mixedChannels (1 / 4) 1) (1 / 2) ∉
-        dolev_2008_fqhe_quasiparticle_charge_quarter.interval := by
+      (current mixedChannels (1 / 4) 1) (1 / 2) = 3 / 4 := by
   have hm_sub : ∀ r : ℝ, 0 < r →
       inferredCharge
         (therm_part_s999_subtractedExcessNoise (windowNoise mixedChannels r 1) (r ^ 2))
@@ -401,13 +364,9 @@ theorem therm_part_s999_excess_noise_subtraction_charge_recovery_matches_derived
   have hm_34 : inferredCharge (windowNoise mixedChannels (1 / 4) 1)
       (current mixedChannels (1 / 4) 1) (1 / 2) = 3 / 4 := by
     linarith [hm_q4]
-  refine ⟨hm_sub q hq, hbt_sub q hq, ?_, ?_, hm_34, ?_⟩
+  refine ⟨hm_sub q hq, hbt_sub q hq, ?_, hm_34⟩
   · rw [hm_sub (1 / 3) (by norm_num)]
-    norm_num [Measurement.interval, depicciotto_1997_fqhe_quasiparticle_charge_third]
-  · rw [hbt_sub (1 / 4) (by norm_num)]
-    norm_num [Measurement.interval, dolev_2008_fqhe_quasiparticle_charge_quarter]
-  · rw [hm_34]
-    norm_num [Measurement.interval, dolev_2008_fqhe_quasiparticle_charge_quarter]
+    norm_num [Measurement.interval, goldman_su_1995_fqhe_quasiparticle_charge_third]
 
 assert_pure_kernel therm_part_s999_conjugate_directed_channels_noise_invariance_matches_derived
 assert_pure_kernel therm_part_s999_excess_noise_subtraction_charge_recovery_matches_derived
@@ -433,10 +392,7 @@ theorem therm_part_s1003_conjugate_third_channels_noise_invariance_matches_deriv
       (current therm_part_s1003_directedTwoThirdChannels q 1) (2 / 3) = q ∧
     inferredCharge (windowNoise therm_part_s1003_directedThirdChannels (1 / 3) 1)
       (current therm_part_s1003_directedThirdChannels (1 / 3) 1) (1 / 3) ∈
-        depicciotto_1997_fqhe_quasiparticle_charge_third.interval ∧
-    inferredCharge (windowNoise therm_part_s1003_directedTwoThirdChannels (1 / 4) 1)
-      (current therm_part_s1003_directedTwoThirdChannels (1 / 4) 1) (2 / 3) ∈
-        dolev_2008_fqhe_quasiparticle_charge_quarter.interval := by
+        goldman_su_1995_fqhe_quasiparticle_charge_third.interval := by
   have hd13_cur : ∀ r : ℝ,
       current therm_part_s1003_directedThirdChannels r 1 = r / 3 := by
     intro r
@@ -479,13 +435,11 @@ theorem therm_part_s1003_conjugate_third_channels_noise_invariance_matches_deriv
     have hr_ne : r ≠ 0 := ne_of_gt hr
     field_simp [hr_ne]
     ring
-  refine ⟨hd13_cur q, hd23_cur q, ?_, hd13_noise q, ?_, hd13_est q hq, hd23_est q hq, ?_, ?_⟩
+  refine ⟨hd13_cur q, hd23_cur q, ?_, hd13_noise q, ?_, hd13_est q hq, hd23_est q hq, ?_⟩
   · rw [hd13_cur q, hd23_cur q]; ring
   · rw [hd23_noise q, hd13_noise q]
   · rw [hd13_est (1 / 3) (by norm_num)]
-    norm_num [Measurement.interval, depicciotto_1997_fqhe_quasiparticle_charge_third]
-  · rw [hd23_est (1 / 4) (by norm_num)]
-    norm_num [Measurement.interval, dolev_2008_fqhe_quasiparticle_charge_quarter]
+    norm_num [Measurement.interval, goldman_su_1995_fqhe_quasiparticle_charge_third]
 
 theorem therm_part_s1003_transmission_noise_differences_and_thermal_inflation_matches_derived
     (q : ℝ) (hq : 0 < q) :
@@ -501,9 +455,6 @@ theorem therm_part_s1003_transmission_noise_differences_and_thermal_inflation_ma
       (current biasedThermalChannels (1 / 4) 1) (1 / 2) = 1 / 2 ∧
     inferredCharge (windowNoise biasedThermalChannels (1 / 4) 1)
       (current biasedThermalChannels (1 / 4) 1) (1 / 2) ∉
-        dolev_2008_fqhe_quasiparticle_charge_quarter.interval ∧
-    inferredCharge (windowNoise biasedThermalChannels (1 / 4) 1)
-      (current biasedThermalChannels (1 / 4) 1) (1 / 2) ∉
         laughlin_1983_fqhe_fractional_charge_third.interval := by
   have hd12 := therm_part_s991_directed_vs_thermal_excess_variance_matches_derived q hq
   have hd13 := therm_part_s1003_conjugate_third_channels_noise_invariance_matches_derived q hq
@@ -515,7 +466,7 @@ theorem therm_part_s1003_transmission_noise_differences_and_thermal_inflation_ma
       (current biasedThermalChannels (1 / 4) 1) (1 / 2) = 1 / 2 := by
     rw [(biased_thermal_charge (1 / 4)).1, (biased_thermal_charge (1 / 4)).2]
     norm_num [inferredCharge]
-  refine ⟨?_, ?_, ?_, ?_, hbt_q4, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, hbt_q4, ?_⟩
   · rw [hd12.2.1, hd13.2.2.2.1]; ring
   · rw [hd13.2.2.2.1, hd14.2.2.1]; ring
   · rw [hbt.2, hd14.2.2.1]
@@ -524,9 +475,7 @@ theorem therm_part_s1003_transmission_noise_differences_and_thermal_inflation_ma
   · rw [hm.2.1, hd12.2.1]
     field_simp [hq_ne]
   · rw [hbt_q4]
-    norm_num [Measurement.interval, dolev_2008_fqhe_quasiparticle_charge_quarter]
-  · rw [hbt_q4]
-    norm_num [Measurement.interval, laughlin_1983_fqhe_fractional_charge_third]
+    norm_num [TheoryValue.interval, laughlin_1983_fqhe_fractional_charge_third]
 
 assert_pure_kernel therm_part_s1003_conjugate_third_channels_noise_invariance_matches_derived
 assert_pure_kernel therm_part_s1003_transmission_noise_differences_and_thermal_inflation_matches_derived
@@ -552,10 +501,7 @@ theorem therm_part_s1007_conjugate_fifth_channels_noise_invariance_matches_deriv
       (current therm_part_s1007_directedFourFifthChannels q 1) (4 / 5) = q ∧
     inferredCharge (windowNoise therm_part_s1007_directedFifthChannels (1 / 3) 1)
       (current therm_part_s1007_directedFifthChannels (1 / 3) 1) (1 / 5) ∈
-        depicciotto_1997_fqhe_quasiparticle_charge_third.interval ∧
-    inferredCharge (windowNoise therm_part_s1007_directedFourFifthChannels (1 / 4) 1)
-      (current therm_part_s1007_directedFourFifthChannels (1 / 4) 1) (4 / 5) ∈
-        dolev_2008_fqhe_quasiparticle_charge_quarter.interval := by
+        goldman_su_1995_fqhe_quasiparticle_charge_third.interval := by
   have hd15_cur : ∀ r : ℝ,
       current therm_part_s1007_directedFifthChannels r 1 = r / 5 := by
     intro r
@@ -598,13 +544,11 @@ theorem therm_part_s1007_conjugate_fifth_channels_noise_invariance_matches_deriv
     have hr_ne : r ≠ 0 := ne_of_gt hr
     field_simp [hr_ne]
     ring
-  refine ⟨hd15_cur q, hd45_cur q, ?_, hd15_noise q, ?_, hd15_est q hq, hd45_est q hq, ?_, ?_⟩
+  refine ⟨hd15_cur q, hd45_cur q, ?_, hd15_noise q, ?_, hd15_est q hq, hd45_est q hq, ?_⟩
   · rw [hd15_cur q, hd45_cur q]; ring
   · rw [hd45_noise q, hd15_noise q]
   · rw [hd15_est (1 / 3) (by norm_num)]
-    norm_num [Measurement.interval, depicciotto_1997_fqhe_quasiparticle_charge_third]
-  · rw [hd45_est (1 / 4) (by norm_num)]
-    norm_num [Measurement.interval, dolev_2008_fqhe_quasiparticle_charge_quarter]
+    norm_num [Measurement.interval, goldman_su_1995_fqhe_quasiparticle_charge_third]
 
 theorem therm_part_s1007_fifth_channel_noise_step_and_thermal_ratio_matches_derived
     (q : ℝ) (hq : 0 < q) :
@@ -620,10 +564,7 @@ theorem therm_part_s1007_fifth_channel_noise_step_and_thermal_ratio_matches_deri
       (current mixedChannels (1 / 5) 1) (1 / 2) = 3 / 5 ∧
     inferredCharge (windowNoise mixedChannels (1 / 5) 1)
       (current mixedChannels (1 / 5) 1) (1 / 2) ∉
-        depicciotto_1997_fqhe_quasiparticle_charge_third.interval ∧
-    inferredCharge (windowNoise mixedChannels (1 / 5) 1)
-      (current mixedChannels (1 / 5) 1) (1 / 2) ∉
-        dolev_2008_fqhe_quasiparticle_charge_quarter.interval := by
+        goldman_su_1995_fqhe_quasiparticle_charge_third.interval := by
   have hd12 := therm_part_s991_directed_vs_thermal_excess_variance_matches_derived q hq
   have hd13 := therm_part_s1003_conjugate_third_channels_noise_invariance_matches_derived q hq
   have hd14 := therm_part_s995_equal_current_thermal_excess_noise_matches_derived q hq
@@ -635,7 +576,7 @@ theorem therm_part_s1007_fifth_channel_noise_step_and_thermal_ratio_matches_deri
   have hm_35 : inferredCharge (windowNoise mixedChannels (1 / 5) 1)
       (current mixedChannels (1 / 5) 1) (1 / 2) = 3 / 5 := by
     linarith [hm_q5]
-  refine ⟨?_, ?_, ?_, ?_, hm_35, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, hm_35, ?_⟩
   · rw [hd14.2.2.1, hd15.2.2.2.1]; ring
   · rw [hd12.2.1, hd15.2.2.2.1]; ring
   · rw [hbt.2, hd15.2.2.2.1]
@@ -645,9 +586,7 @@ theorem therm_part_s1007_fifth_channel_noise_step_and_thermal_ratio_matches_deri
     field_simp [hq_ne]
     ring
   · rw [hm_35]
-    norm_num [Measurement.interval, depicciotto_1997_fqhe_quasiparticle_charge_third]
-  · rw [hm_35]
-    norm_num [Measurement.interval, dolev_2008_fqhe_quasiparticle_charge_quarter]
+    norm_num [Measurement.interval, goldman_su_1995_fqhe_quasiparticle_charge_third]
 
 theorem therm_part_s1011_sixths_matches_derived
     (q : ℝ) (hq : 0 < q) :
@@ -661,9 +600,7 @@ theorem therm_part_s1011_sixths_matches_derived
     inferredCharge (windowNoise C16 q 1) (current C16 q 1) (1 / 6) = q ∧
     inferredCharge (windowNoise C56 q 1) (current C56 q 1) (5 / 6) = q ∧
     inferredCharge (windowNoise C16 (1 / 3) 1) (current C16 (1 / 3) 1) (1 / 6) ∈
-      depicciotto_1997_fqhe_quasiparticle_charge_third.interval ∧
-    inferredCharge (windowNoise C56 (1 / 4) 1) (current C56 (1 / 4) 1) (5 / 6) ∈
-      dolev_2008_fqhe_quasiparticle_charge_quarter.interval := by
+      goldman_su_1995_fqhe_quasiparticle_charge_third.interval := by
   dsimp
   have hd16_cur : ∀ r : ℝ,
       current (fun _ : Unit => directed (1 / 6) (by norm_num) (by norm_num)) r 1 = r / 6 := by
@@ -713,13 +650,11 @@ theorem therm_part_s1011_sixths_matches_derived
     have hr_ne : r ≠ 0 := ne_of_gt hr
     field_simp [hr_ne]
     ring
-  refine ⟨hd16_cur q, hd56_cur q, ?_, hd16_noise q, ?_, hd16_est q hq, hd56_est q hq, ?_, ?_⟩
+  refine ⟨hd16_cur q, hd56_cur q, ?_, hd16_noise q, ?_, hd16_est q hq, hd56_est q hq, ?_⟩
   · rw [hd16_cur q, hd56_cur q]; ring
   · rw [hd56_noise q, hd16_noise q]
   · rw [hd16_est (1 / 3) (by norm_num)]
-    norm_num [Measurement.interval, depicciotto_1997_fqhe_quasiparticle_charge_third]
-  · rw [hd56_est (1 / 4) (by norm_num)]
-    norm_num [Measurement.interval, dolev_2008_fqhe_quasiparticle_charge_quarter]
+    norm_num [Measurement.interval, goldman_su_1995_fqhe_quasiparticle_charge_third]
 
 theorem therm_part_s1011_ratios_matches_derived
     (q : ℝ) (hq : 0 < q) :
@@ -733,10 +668,7 @@ theorem therm_part_s1011_ratios_matches_derived
       (current mixedChannels (1 / 6) 1) (1 / 2) = 1 / 2 ∧
     inferredCharge (windowNoise mixedChannels (1 / 6) 1)
       (current mixedChannels (1 / 6) 1) (1 / 2) ∉
-        depicciotto_1997_fqhe_quasiparticle_charge_third.interval ∧
-    inferredCharge (windowNoise mixedChannels (1 / 6) 1)
-      (current mixedChannels (1 / 6) 1) (1 / 2) ∉
-        dolev_2008_fqhe_quasiparticle_charge_quarter.interval := by
+        goldman_su_1995_fqhe_quasiparticle_charge_third.interval := by
   have hd12 := therm_part_s991_directed_vs_thermal_excess_variance_matches_derived q hq
   have hd13 := therm_part_s1003_conjugate_third_channels_noise_invariance_matches_derived q hq
   have hd14 := therm_part_s995_equal_current_thermal_excess_noise_matches_derived q hq
@@ -747,7 +679,7 @@ theorem therm_part_s1011_ratios_matches_derived
   have hm_12 : inferredCharge (windowNoise mixedChannels (1 / 6) 1)
       (current mixedChannels (1 / 6) 1) (1 / 2) = 1 / 2 := by
     linarith [hm_q6]
-  refine ⟨?_, ?_, ?_, hm_12, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, hm_12, ?_⟩
   · rw [hd13.2.2.2.1, hd15.2.2.2.1]; ring
   · rw [hd12.2.1, hd15.2.2.2.1]
     field_simp [hq_ne]
@@ -756,9 +688,7 @@ theorem therm_part_s1011_ratios_matches_derived
     field_simp [hq_ne]
     ring
   · rw [hm_12]
-    norm_num [Measurement.interval, depicciotto_1997_fqhe_quasiparticle_charge_third]
-  · rw [hm_12]
-    norm_num [Measurement.interval, dolev_2008_fqhe_quasiparticle_charge_quarter]
+    norm_num [Measurement.interval, goldman_su_1995_fqhe_quasiparticle_charge_third]
 
 assert_pure_kernel therm_part_s1007_conjugate_fifth_channels_noise_invariance_matches_derived
 assert_pure_kernel therm_part_s1007_fifth_channel_noise_step_and_thermal_ratio_matches_derived

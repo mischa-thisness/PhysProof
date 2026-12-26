@@ -383,7 +383,6 @@ theorem casimir_zeta_mode_sum_and_universal_dilation_matches_derived :
       cas_qhe_w5_casimirEnergyPerAreaQFT ℏ c (k * d) -
         cas_qhe_w5_casimirEnergyPerAreaQFT ℏ c d =
         ((k ^ 3 - 1) / (3 * k ^ 3)) * d * casimirPressureQFT ℏ c d) ∧
-    TestablePrediction.isConsistent (alpha := CasimirEffectTest) ∧
     TestablePrediction.isConsistent (alpha := CasimirLamoreauxTest) := by
   refine ⟨Physics.Quantum.CasimirModeSum.riemannZeta_neg_three_re,
     Physics.Quantum.CasimirModeSum.riemannZeta_neg_one_re,
@@ -393,7 +392,6 @@ theorem casimir_zeta_mode_sum_and_universal_dilation_matches_derived :
     fun ℏ c d => ?_,
     fun ℏ c d hd => ?_,
     casimir_qft_universal_dilation_and_areal_work,
-    casimirEffectTest_consistent,
     casimirLamoreauxTest_consistent⟩
   · constructor
     · rw [Physics.Quantum.CasimirModeSum.casimirEnergyPerAreaFromZeta_eq]
@@ -435,7 +433,6 @@ def CasimirModeSumCertificate : Prop :=
     cas_qhe_w5_casimirEnergyPerAreaQFT ℏ c (k * d) -
       cas_qhe_w5_casimirEnergyPerAreaQFT ℏ c d =
       ((k ^ 3 - 1) / (3 * k ^ 3)) * d * casimirPressureQFT ℏ c d) ∧
-  TestablePrediction.isConsistent (alpha := CasimirEffectTest) ∧
   TestablePrediction.isConsistent (alpha := CasimirLamoreauxTest)
 
 theorem casimir_mode_sum_certificate : CasimirModeSumCertificate :=
@@ -909,8 +906,8 @@ theorem aharonov_bohm_gauge_holonomy_and_fluxon_parity_matches_derived :
         abInterferenceCosine e ℏ ((n : ℝ) * fluxQuantumNatural (2 * e) ℏ) = -1)) ∧
     (∀ e ℏ : ℝ, e ≠ 0 → ℏ ≠ 0 →
       ((e / ℏ) * fluxQuantumNatural (2 * e) ℏ) / Real.pi =
-        (aharonov_bohm_phase_ratio.value : ℝ)) ∧
-    ¬ aharonov_bohm_phase_ratio.consistentWith (Set.Icc (0 : ℝ) (1 / 2)) ∧
+        1) ∧
+    ¬ aharonov_bohm_flux_period_ratio.consistentWith (Set.Icc (0 : ℝ) (1 / 2)) ∧
     TestablePrediction.isConsistent (alpha := AharonovBohmTest) := by
   have hderiv : ∀ e ℏ Φ : ℝ,
       HasDerivAt (abInterferenceCosine e ℏ)
@@ -923,7 +920,7 @@ theorem aharonov_bohm_gauge_holonomy_and_fluxon_parity_matches_derived :
       (Real.hasDerivAt_cos ((e / ℏ) * Φ)).comp Φ hmul
   refine ⟨hderiv, ?_,
     fun e ℏ he hℏ => (ab_one_fluxon_phase_ratio_matches_derived e ℏ he hℏ).1,
-    aharonov_bohm_no_effect_falsified,
+    aharonov_bohm_half_period_falsified,
     aharonovBohmTest_consistent⟩
   intro n e ℏ he hℏ
   have hnflux := ab_phase_n_fluxons n e ℏ he hℏ
@@ -956,8 +953,8 @@ def AharonovBohmGaugeHolonomyCertificate : Prop :=
       abInterferenceCosine e ℏ ((n : ℝ) * fluxQuantumNatural (2 * e) ℏ) = -1)) ∧
   (∀ e ℏ : ℝ, e ≠ 0 → ℏ ≠ 0 →
     ((e / ℏ) * fluxQuantumNatural (2 * e) ℏ) / Real.pi =
-      (aharonov_bohm_phase_ratio.value : ℝ)) ∧
-  ¬ aharonov_bohm_phase_ratio.consistentWith (Set.Icc (0 : ℝ) (1 / 2)) ∧
+      1) ∧
+  ¬ aharonov_bohm_flux_period_ratio.consistentWith (Set.Icc (0 : ℝ) (1 / 2)) ∧
   TestablePrediction.isConsistent (alpha := AharonovBohmTest)
 
 theorem aharonov_bohm_gauge_holonomy_certificate : AharonovBohmGaugeHolonomyCertificate :=

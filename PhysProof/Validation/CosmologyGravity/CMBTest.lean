@@ -15,7 +15,7 @@ def cmb_temperature : Measurement where
   value := 27255 / 10000
   uncertainty := 6 / 10000
   uncertainty_nonneg := by norm_num
-  dimension := Dimension.dimensionless
+  dimension := Dimension.temperature_
 
 def hubble_planck : Measurement where
   experimentName := "Hubble constant H₀ (Planck 2018)"
@@ -25,7 +25,7 @@ def hubble_planck : Measurement where
   value := 6736 / 100
   uncertainty := 54 / 100
   uncertainty_nonneg := by norm_num
-  dimension := Dimension.dimensionless
+  dimension := Dimension.frequency
 
 def hubble_shoes : Measurement where
   experimentName := "Hubble constant H₀ (SH0ES 2022)"
@@ -35,7 +35,7 @@ def hubble_shoes : Measurement where
   value := 7304 / 100
   uncertainty := 104 / 100
   uncertainty_nonneg := by norm_num
-  dimension := Dimension.dimensionless
+  dimension := Dimension.frequency
 
 def dark_energy_density : Measurement where
   experimentName := "Dark energy density Ω_Λ (Planck 2018)"

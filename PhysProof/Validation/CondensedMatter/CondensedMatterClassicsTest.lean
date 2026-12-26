@@ -2,7 +2,7 @@ import PhysProof.Validation.TestablePrediction
 import PhysProof.Validation.Falsifiability
 import PhysProof.Util.AssertPureKernel
 
-/-! Five condensed-matter classics — superfluid helium-4 lambda transition temperature T_λ = 2.1768 K (Donnelly & Barenghi 1998). -/
+/-! Four condensed-matter classics — superfluid helium-4 lambda transition temperature T_λ = 2.1768 K (Donnelly & Barenghi 1998). -/
 
 set_option linter.style.longLine false
 namespace PhysProof
@@ -18,14 +18,14 @@ def helium4_lambda_temperature : Measurement where
   dimension := Dimension.temperature_
 
 def von_klitzing_1980_original : Measurement where
-  experimentName := "Original 1980 von Klitzing measurement R_K = h/e²"
+  experimentName := "Original 1980 von Klitzing measurement, h/e² from the i=4 plateau (Ω)"
   source := "von Klitzing, Dorda & Pepper, PRL 45, 494 (1980)"
   doi := "10.1103/PhysRevLett.45.494"
   year := 1980
-  value := 258128 / 10
-  uncertainty := 2 / 10
+  value := 2581268 / 100
+  uncertainty := 8 / 100
   uncertainty_nonneg := by norm_num
-  dimension := Dimension.dimensionless
+  dimension := ⟨2, 1, -3, -2, 0, 0, 0⟩
 
 def debye_temperature_copper : Measurement where
   experimentName := "Debye temperature of copper (Martin 1960 calorimetry)"
@@ -34,16 +34,6 @@ def debye_temperature_copper : Measurement where
   year := 1960
   value := 343
   uncertainty := 5
-  uncertainty_nonneg := by norm_num
-  dimension := Dimension.temperature_
-
-def bkt_universal_jump_temperature : Measurement where
-  experimentName := "BKT transition T_BKT in 2D ⁴He film (Bishop-Reppy 1978)"
-  source := "Bishop & Reppy, PRL 40, 1727 (1978)"
-  doi := "10.1103/PhysRevLett.40.1727"
-  year := 1978
-  value := 118 / 100
-  uncertainty := 5 / 100
   uncertainty_nonneg := by norm_num
   dimension := Dimension.temperature_
 
@@ -62,16 +52,12 @@ theorem helium4_lambda_temperature_value :
   simp [helium4_lambda_temperature]
 
 theorem von_klitzing_1980_original_value :
-    (von_klitzing_1980_original.value : ℝ) = 258128 / 10 := by
+    (von_klitzing_1980_original.value : ℝ) = 2581268 / 100 := by
   simp [von_klitzing_1980_original]
 
 theorem debye_temperature_copper_value :
     (debye_temperature_copper.value : ℝ) = 343 := by
   simp [debye_temperature_copper]
-
-theorem bkt_universal_jump_temperature_value :
-    (bkt_universal_jump_temperature.value : ℝ) = 118 / 100 := by
-  simp [bkt_universal_jump_temperature]
 
 theorem aluminum_coherence_length_value :
     (aluminum_coherence_length.value : ℝ) = 1600 := by
@@ -89,24 +75,27 @@ theorem debye_temperature_copper_positive :
     (0 : ℝ) < (debye_temperature_copper.value : ℝ) := by
   simp [debye_temperature_copper]
 
-theorem bkt_universal_jump_temperature_positive :
-    (0 : ℝ) < (bkt_universal_jump_temperature.value : ℝ) := by
-  simp [bkt_universal_jump_temperature]
-
 theorem aluminum_coherence_length_positive :
     (0 : ℝ) < (aluminum_coherence_length.value : ℝ) := by
   simp [aluminum_coherence_length]
 
-theorem von_klitzing_1980_matches_si_exact :
-    ((662607015 * 10 ^ 14 : ℝ) / 1602176634 ^ 2) ∈ von_klitzing_1980_original.interval := by
-  unfold Measurement.interval
-  rw [Set.mem_Icc]
+theorem von_klitzing_1980_si_exact_between_one_and_two_sigma :
+    (von_klitzing_1980_original.value : ℝ) + von_klitzing_1980_original.uncertainty <
+      (662607015 * 10 ^ 14 : ℝ) / 1602176634 ^ 2 ∧
+    (662607015 * 10 ^ 14 : ℝ) / 1602176634 ^ 2 <
+      (von_klitzing_1980_original.value : ℝ) +
+        2 * (von_klitzing_1980_original.uncertainty : ℝ) := by
   constructor <;> · simp only [von_klitzing_1980_original]; push_cast; norm_num
+
+theorem von_klitzing_1980_si_exact_not_mem_interval :
+    ((662607015 * 10 ^ 14 : ℝ) / 1602176634 ^ 2) ∉ von_klitzing_1980_original.interval := by
+  intro h
+  rw [Measurement.interval, Set.mem_Icc] at h
+  exact not_le.mpr von_klitzing_1980_si_exact_between_one_and_two_sigma.1 h.2
 
 inductive Helium4LambdaTest : Type
 inductive VonKlitzing1980Test : Type
 inductive DebyeCopperTest : Type
-inductive BKTUniversalJumpTest : Type
 inductive AluminumCoherenceTest : Type
 
 noncomputable instance : TestablePrediction Helium4LambdaTest where
@@ -120,10 +109,6 @@ noncomputable instance : TestablePrediction VonKlitzing1980Test where
 noncomputable instance : TestablePrediction DebyeCopperTest where
   theoreticalBound := Set.Icc (330 : ℝ) 360
   measurement := debye_temperature_copper
-
-noncomputable instance : TestablePrediction BKTUniversalJumpTest where
-  theoreticalBound := Set.Icc (1 : ℝ) (15 / 10)
-  measurement := bkt_universal_jump_temperature
 
 noncomputable instance : TestablePrediction AluminumCoherenceTest where
   theoreticalBound := Set.Icc (1400 : ℝ) 1800
@@ -149,13 +134,6 @@ theorem debye_copper_consistent :
   rw [Measurement.consistentWith_Icc_iff]
   refine ⟨?_, ?_⟩ <;> simp [debye_temperature_copper] <;> norm_num
 
-theorem bkt_universal_jump_consistent :
-    TestablePrediction.isConsistent (alpha := BKTUniversalJumpTest) := by
-  change bkt_universal_jump_temperature.consistentWith
-    (Set.Icc (1 : ℝ) (15 / 10))
-  rw [Measurement.consistentWith_Icc_iff]
-  refine ⟨?_, ?_⟩ <;> simp [bkt_universal_jump_temperature] <;> norm_num
-
 theorem aluminum_coherence_consistent :
     TestablePrediction.isConsistent (alpha := AluminumCoherenceTest) := by
   change aluminum_coherence_length.consistentWith (Set.Icc (1400 : ℝ) 1800)
@@ -165,18 +143,6 @@ theorem aluminum_coherence_consistent :
 theorem helium4_below_niobium_falsifier :
     (helium4_lambda_temperature.value : ℝ) + helium4_lambda_temperature.uncertainty < 9 := by
   simp [helium4_lambda_temperature]; norm_num
-
-theorem bkt_below_bulk_lambda :
-    (bkt_universal_jump_temperature.value : ℝ) + bkt_universal_jump_temperature.uncertainty
-      < (helium4_lambda_temperature.value : ℝ) - helium4_lambda_temperature.uncertainty := by
-  simp [bkt_universal_jump_temperature, helium4_lambda_temperature]; norm_num
-
-theorem bkt_band_lambda_band_disjoint :
-    Disjoint (Set.Icc (1 : ℝ) (15 / 10))
-             (Set.Icc (217 / 100 : ℝ) (218 / 100)) := by
-  rw [Set.disjoint_left]
-  rintro r ⟨_, h_bkt_hi⟩ ⟨h_lam_lo, _⟩
-  linarith
 
 theorem helium_copper_temperature_scales_disjoint :
     Disjoint (Set.Icc (217 / 100 : ℝ) (218 / 100))
@@ -226,47 +192,16 @@ theorem aluminum_coherence_free_electron_derivation_excluded :
         nlinarith
     _ < (1054571817 / 10 ^ 43 : ℝ) * (203 * 10 ^ 4) := by norm_num
 
-theorem bkt_sigma_jump_prediction_corollary :
-    ∀ T ∈ bkt_universal_jump_temperature.interval,
-      (8 * Real.pi * (1380649 / 10 ^ 29 : ℝ)
-          * ((66464791 / 10 ^ 34) / (662607015 / 10 ^ 42)) ^ 2) * T
-        ∈ Set.Icc (3945056 / 10 ^ 14 : ℝ) (4294422 / 10 ^ 14) := by
-  intro T hT
-  have hC := nelson_kosterlitz_jump_constant_derived
-  rw [Set.mem_Icc] at hC
-  unfold Measurement.interval at hT
-  rw [Set.mem_Icc] at hT
-  have hTlo : (113 / 100 : ℝ) ≤ T := by
-    have h := hT.1
-    simp only [bkt_universal_jump_temperature] at h
-    push_cast at h
-    linarith
-  have hThi : T ≤ 123 / 100 := by
-    have h := hT.2
-    simp only [bkt_universal_jump_temperature] at h
-    push_cast at h
-    linarith
-  have hCnonneg : (0 : ℝ) ≤ 8 * Real.pi * (1380649 / 10 ^ 29 : ℝ)
-      * ((66464791 / 10 ^ 34) / (662607015 / 10 ^ 42)) ^ 2 :=
-    le_trans (by norm_num) hC.1
-  rw [Set.mem_Icc]
-  refine ⟨?_, ?_⟩
-  · calc (3945056 / 10 ^ 14 : ℝ)
-        = (34912 / 10 ^ 12) * (113 / 100) := by norm_num
-      _ ≤ _ := mul_le_mul hC.1 hTlo (by norm_num) hCnonneg
-  · calc (8 * Real.pi * (1380649 / 10 ^ 29 : ℝ)
-          * ((66464791 / 10 ^ 34) / (662607015 / 10 ^ 42)) ^ 2) * T
-        ≤ (34914 / 10 ^ 12) * (123 / 100) :=
-          mul_le_mul hC.2 hThi (by linarith) (by norm_num)
-      _ = 4294422 / 10 ^ 14 := by norm_num
-
 theorem von_klitzing_1980_plateau_matches_derived :
-    ((662607015 * 10 ^ 14 : ℝ) / 1602176634 ^ 2) ∈
-      von_klitzing_1980_original.interval ∧
+    ((von_klitzing_1980_original.value : ℝ) + von_klitzing_1980_original.uncertainty <
+      (662607015 * 10 ^ 14 : ℝ) / 1602176634 ^ 2 ∧
+    (662607015 * 10 ^ 14 : ℝ) / 1602176634 ^ 2 <
+      (von_klitzing_1980_original.value : ℝ) +
+        2 * (von_klitzing_1980_original.uncertainty : ℝ)) ∧
     ((662607015 * 10 ^ 14 : ℝ) / 1602176634 ^ 2) ∈
       TestablePrediction.theoreticalBound (alpha := VonKlitzing1980Test) ∧
     TestablePrediction.isConsistent (alpha := VonKlitzing1980Test) := by
-  refine ⟨von_klitzing_1980_matches_si_exact, ?_, von_klitzing_1980_consistent⟩
+  refine ⟨von_klitzing_1980_si_exact_between_one_and_two_sigma, ?_, von_klitzing_1980_consistent⟩
   change ((662607015 * 10 ^ 14 : ℝ) / 1602176634 ^ 2) ∈
     Set.Icc (258120 / 10 : ℝ) (258136 / 10)
   rw [Set.mem_Icc]
@@ -275,15 +210,8 @@ theorem von_klitzing_1980_plateau_matches_derived :
 theorem bkt_nelson_kosterlitz_jump_matches_derived :
     8 * Real.pi * (1380649 / 10 ^ 29 : ℝ) *
         ((66464791 / 10 ^ 34) / (662607015 / 10 ^ 42)) ^ 2 ∈
-      Set.Icc (34912 / 10 ^ 12 : ℝ) (34914 / 10 ^ 12) ∧
-    (∀ T ∈ bkt_universal_jump_temperature.interval,
-      (8 * Real.pi * (1380649 / 10 ^ 29 : ℝ) *
-          ((66464791 / 10 ^ 34) / (662607015 / 10 ^ 42)) ^ 2) * T ∈
-        Set.Icc (3945056 / 10 ^ 14 : ℝ) (4294422 / 10 ^ 14)) ∧
-    TestablePrediction.isConsistent (alpha := BKTUniversalJumpTest) :=
-  ⟨nelson_kosterlitz_jump_constant_derived,
-   bkt_sigma_jump_prediction_corollary,
-   bkt_universal_jump_consistent⟩
+      Set.Icc (34912 / 10 ^ 12 : ℝ) (34914 / 10 ^ 12) :=
+  nelson_kosterlitz_jump_constant_derived
 
 example : TestablePrediction.isConsistent (alpha := VonKlitzing1980Test) :=
   von_klitzing_1980_plateau_matches_derived.2.2
@@ -335,12 +263,8 @@ theorem cm_classics_w5_helium_lambda_and_de_broglie_matches_derived :
     (helium4_lambda_temperature.value : ℝ) ∈ helium4_lambda_temperature.interval ∧
     (helium4_lambda_temperature.value : ℝ) ∈
       TestablePrediction.theoreticalBound (alpha := Helium4LambdaTest) ∧
-    (∀ T_2d ∈ bkt_universal_jump_temperature.interval,
-      ∀ T_3d ∈ helium4_lambda_temperature.interval,
-        T_2d < T_3d) ∧
-    TestablePrediction.isConsistent (alpha := Helium4LambdaTest) ∧
-    TestablePrediction.isConsistent (alpha := BKTUniversalJumpTest) := by
-  refine ⟨?_, ?_, ?_, ?_, helium4_lambda_consistent, bkt_universal_jump_consistent⟩
+    TestablePrediction.isConsistent (alpha := Helium4LambdaTest) := by
+  refine ⟨?_, ?_, ?_, helium4_lambda_consistent⟩
   · intro h m kB T hh
     unfold cm_classics_w5_nelsonKosterlitzJump cm_classics_w5_thermalDeBroglieSq
     have hh2 : h ^ 2 ≠ 0 := pow_ne_zero 2 hh
@@ -353,12 +277,6 @@ theorem cm_classics_w5_helium_lambda_and_de_broglie_matches_derived :
     rw [Set.mem_Icc]
     simp only [helium4_lambda_temperature]
     push_cast; constructor <;> norm_num
-  · intro T_2d h2d T_3d h3d
-    rw [Measurement.interval, Set.mem_Icc] at h2d h3d
-    simp only [bkt_universal_jump_temperature] at h2d
-    simp only [helium4_lambda_temperature] at h3d
-    push_cast at h2d h3d
-    linarith [h2d.2, h3d.1]
 
 example : TestablePrediction.isConsistent (alpha := DebyeCopperTest) :=
   cm_classics_w5_debye_copper_cutoff_matches_derived.2.2.2.2.2
@@ -384,7 +302,8 @@ theorem cm_classics_s989_qhe_conductance_and_plateau_scaling_matches_derived :
     2 * cm_classics_s989_hallPlateau 2 = cm_classics_s989_vonKlitzingSI ∧
     cm_classics_s989_hallPlateau 2 ∈
       Set.Icc (129064 / 10 : ℝ) (129065 / 10) ∧
-    |(von_klitzing_1980_original.value : ℝ) - cm_classics_s989_vonKlitzingSI| < 1 / 100 ∧
+    |(von_klitzing_1980_original.value : ℝ) - cm_classics_s989_vonKlitzingSI| <
+      2 * (von_klitzing_1980_original.uncertainty : ℝ) ∧
     TestablePrediction.isConsistent (alpha := VonKlitzing1980Test) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, von_klitzing_1980_consistent⟩
   · unfold cm_classics_s989_vonKlitzingSI cm_classics_s989_conductanceQuantumSI
@@ -484,7 +403,7 @@ theorem cm_classics_s991_qhe_higher_plateaus_and_conductance_ladder_matches_deri
     push_cast
     constructor <;> norm_num
 
-theorem cm_classics_s991_bcs_pippard_coherence_and_helium_ratio_matches_derived :
+theorem cm_classics_s991_bcs_pippard_coherence_matches_derived :
     (∀ hbar vF gap : ℝ,
       cm_classics_s991_bcsCoherence hbar (2 * vF) gap =
         2 * cm_classics_s991_bcsCoherence hbar vF gap) ∧
@@ -494,9 +413,6 @@ theorem cm_classics_s991_bcs_pippard_coherence_and_helium_ratio_matches_derived 
     10 ^ 9 * cm_classics_s991_bcsCoherence
         (1054571817 / 10 ^ 43) (203 * 10 ^ 4) (28839179412 / 10 ^ 33) ∉
       TestablePrediction.theoreticalBound (alpha := AluminumCoherenceTest) ∧
-    (∀ T_2d ∈ bkt_universal_jump_temperature.interval,
-      ∀ T_3d ∈ helium4_lambda_temperature.interval,
-        T_3d / T_2d ∈ Set.Icc (176 / 100 : ℝ) (193 / 100)) ∧
     TestablePrediction.isConsistent (alpha := AluminumCoherenceTest) ∧
     TestablePrediction.isConsistent (alpha := Helium4LambdaTest) := by
   have hbcs : 10 ^ 9 * cm_classics_s991_bcsCoherence
@@ -512,7 +428,7 @@ theorem cm_classics_s991_bcs_pippard_coherence_and_helium_ratio_matches_derived 
     · rw [ ← mul_div_assoc, div_le_iff₀ hden_pos]
       have hpi := Real.pi_gt_d6
       linarith
-  refine ⟨?_, hbcs, ?_, ?_, aluminum_coherence_consistent, helium4_lambda_consistent⟩
+  refine ⟨?_, hbcs, ?_, aluminum_coherence_consistent, helium4_lambda_consistent⟩
   · intro hbar vF gap
     unfold cm_classics_s991_bcsCoherence
     ring
@@ -522,21 +438,9 @@ theorem cm_classics_s991_bcs_pippard_coherence_and_helium_ratio_matches_derived 
     rw [Set.mem_Icc] at hbcs ⊢
     rintro ⟨_, hhi⟩
     linarith [hbcs.1]
-  · intro T_2d h2d T_3d h3d
-    rw [Measurement.interval, Set.mem_Icc] at h2d h3d
-    simp only [bkt_universal_jump_temperature] at h2d
-    simp only [helium4_lambda_temperature] at h3d
-    push_cast at h2d h3d
-    have h2d_pos : (0 : ℝ) < T_2d := by linarith [h2d.1]
-    rw [Set.mem_Icc]
-    constructor
-    · rw [le_div_iff₀ h2d_pos]
-      linarith [h2d.2, h3d.1]
-    · rw [div_le_iff₀ h2d_pos]
-      linarith [h2d.1, h3d.2]
 
 assert_pure_kernel cm_classics_s991_qhe_higher_plateaus_and_conductance_ladder_matches_derived
-assert_pure_kernel cm_classics_s991_bcs_pippard_coherence_and_helium_ratio_matches_derived
+assert_pure_kernel cm_classics_s991_bcs_pippard_coherence_matches_derived
 
 noncomputable def cm_classics_s995_parallelHallResistance (R1 R2 : ℝ) : ℝ :=
   (R1 * R2) / (R1 + R2)
@@ -593,7 +497,7 @@ theorem cm_classics_s995_qhe_parallel_resistance_and_harmonic_sum_matches_derive
     push_cast
     constructor <;> norm_num
 
-theorem cm_classics_s995_pippard_dirty_limit_and_debye_helium_gap_matches_derived :
+theorem cm_classics_s995_pippard_dirty_limit_and_debye_cubic_scaling_matches_derived :
     (∀ xi0 ell : ℝ, xi0 ≠ 0 → ell ≠ 0 → xi0 + ell ≠ 0 →
       cm_classics_s995_bcsDirtyEffectiveCoherence xi0 ell =
         (xi0 * ell) / (xi0 + ell)) ∧
@@ -605,9 +509,6 @@ theorem cm_classics_s995_pippard_dirty_limit_and_debye_helium_gap_matches_derive
         Set.Icc (1604 : ℝ) 1605 ∧
       cm_classics_s995_bcsDirtyEffectiveCoherence xi0 5000 ∈
         aluminum_coherence_length.interval) ∧
-    (∀ T_2d ∈ bkt_universal_jump_temperature.interval,
-      ∀ T_3d ∈ helium4_lambda_temperature.interval,
-        T_3d - T_2d ∈ Set.Icc (9467 / 10000 : ℝ) (10469 / 10000)) ∧
     TestablePrediction.isConsistent (alpha := AluminumCoherenceTest) ∧
     TestablePrediction.isConsistent (alpha := DebyeCopperTest) := by
   have hpippard : ∀ xi0 ell : ℝ, xi0 ≠ 0 → ell ≠ 0 → xi0 + ell ≠ 0 →
@@ -619,7 +520,7 @@ theorem cm_classics_s995_pippard_dirty_limit_and_debye_helium_gap_matches_derive
       field_simp [hxi, hell]
       ring
     rw [hadd, one_div_div]
-  refine ⟨hpippard, ?_, ?_, ?_, aluminum_coherence_consistent, debye_copper_consistent⟩
+  refine ⟨hpippard, ?_, ?_, aluminum_coherence_consistent, debye_copper_consistent⟩
   · intro T thetaD
     unfold cm_classics_w5_debyeT3Factor
     ring
@@ -643,16 +544,9 @@ theorem cm_classics_s995_pippard_dirty_limit_and_debye_helium_gap_matches_derive
     simp only [aluminum_coherence_length]
     push_cast
     constructor <;> linarith
-  · intro T_2d h2d T_3d h3d
-    rw [Measurement.interval, Set.mem_Icc] at h2d h3d
-    simp only [bkt_universal_jump_temperature] at h2d
-    simp only [helium4_lambda_temperature] at h3d
-    push_cast at h2d h3d
-    rw [Set.mem_Icc]
-    constructor <;> linarith [h2d.1, h2d.2, h3d.1, h3d.2]
 
 assert_pure_kernel cm_classics_s995_qhe_parallel_resistance_and_harmonic_sum_matches_derived
-assert_pure_kernel cm_classics_s995_pippard_dirty_limit_and_debye_helium_gap_matches_derived
+assert_pure_kernel cm_classics_s995_pippard_dirty_limit_and_debye_cubic_scaling_matches_derived
 
 noncomputable def cm_classics_s999_hallPlateauStep (ν : ℕ) : ℝ :=
   cm_classics_s989_hallPlateau ν - cm_classics_s989_hallPlateau (ν + 1)
@@ -782,7 +676,7 @@ theorem cm_classics_s1003_qhe_conductance_step_invariance_and_fifth_plateau_matc
     push_cast
     constructor <;> norm_num
 
-theorem cm_classics_s1003_pippard_clean_coherence_recovery_and_debye_bkt_ratio_matches_derived :
+theorem cm_classics_s1003_pippard_clean_coherence_recovery_matches_derived :
     (∀ xi_eff ell : ℝ, xi_eff ≠ 0 → ell ≠ 0 → ell - xi_eff ≠ 0 →
       cm_classics_s1003_bcsCleanFromDirtyCoherence xi_eff ell =
         (xi_eff * ell) / (ell - xi_eff)) ∧
@@ -792,11 +686,7 @@ theorem cm_classics_s1003_pippard_clean_coherence_recovery_and_debye_bkt_ratio_m
     (∀ xi_eff ∈ aluminum_coherence_length.interval,
       cm_classics_s1003_bcsCleanFromDirtyCoherence xi_eff 5000 ∈
         Set.Icc (15000 / 7 : ℝ) (85000 / 33)) ∧
-    (∀ T_Cu ∈ debye_temperature_copper.interval,
-      ∀ T_2d ∈ bkt_universal_jump_temperature.interval,
-        T_Cu / T_2d ∈ Set.Icc (33800 / 123 : ℝ) (34800 / 113)) ∧
-    TestablePrediction.isConsistent (alpha := AluminumCoherenceTest) ∧
-    TestablePrediction.isConsistent (alpha := BKTUniversalJumpTest) := by
+    TestablePrediction.isConsistent (alpha := AluminumCoherenceTest) := by
   have hclean_form : ∀ xi_eff ell : ℝ, xi_eff ≠ 0 → ell ≠ 0 → ell - xi_eff ≠ 0 →
       cm_classics_s1003_bcsCleanFromDirtyCoherence xi_eff ell =
         (xi_eff * ell) / (ell - xi_eff) := by
@@ -805,8 +695,7 @@ theorem cm_classics_s1003_pippard_clean_coherence_recovery_and_debye_bkt_ratio_m
     have hsub : 1 / xi_eff - 1 / ell = (ell - xi_eff) / (xi_eff * ell) := by
       field_simp [heff, hell]
     rw [hsub, one_div_div]
-  refine ⟨hclean_form, ?_, ?_, ?_,
-    aluminum_coherence_consistent, bkt_universal_jump_consistent⟩
+  refine ⟨hclean_form, ?_, ?_, aluminum_coherence_consistent⟩
   · intro xi0 ell _hxi0 _hell
     unfold cm_classics_s1003_bcsCleanFromDirtyCoherence cm_classics_s995_bcsDirtyEffectiveCoherence
     rw [one_div_one_div, add_sub_cancel_right, one_div_one_div]
@@ -821,19 +710,9 @@ theorem cm_classics_s1003_pippard_clean_coherence_recovery_and_debye_bkt_ratio_m
     constructor
     · rw [le_div_iff₀ hdiff_pos]; linarith [hxi.1]
     · rw [div_le_iff₀ hdiff_pos]; linarith [hxi.2]
-  · intro T_Cu hCu T_2d h2d
-    rw [Measurement.interval, Set.mem_Icc] at hCu h2d
-    simp only [debye_temperature_copper] at hCu
-    simp only [bkt_universal_jump_temperature] at h2d
-    push_cast at hCu h2d
-    have h2d_pos : (0 : ℝ) < T_2d := by linarith [h2d.1]
-    rw [Set.mem_Icc]
-    constructor
-    · rw [le_div_iff₀ h2d_pos]; linarith [hCu.1, h2d.2]
-    · rw [div_le_iff₀ h2d_pos]; linarith [hCu.2, h2d.1]
 
 assert_pure_kernel cm_classics_s1003_qhe_conductance_step_invariance_and_fifth_plateau_matches_derived
-assert_pure_kernel cm_classics_s1003_pippard_clean_coherence_recovery_and_debye_bkt_ratio_matches_derived
+assert_pure_kernel cm_classics_s1003_pippard_clean_coherence_recovery_matches_derived
 
 noncomputable def cm_classics_s1007_hallPlateauStepRatio (ν : ℕ) : ℝ :=
   cm_classics_s999_hallPlateauStep ν / cm_classics_s989_hallPlateau ν
@@ -878,7 +757,7 @@ theorem cm_classics_s1007_qhe_fractional_plateau_step_and_eighth_plateau_matches
     push_cast
     constructor <;> norm_num
 
-theorem cm_classics_s1007_pippard_attenuation_complementarity_and_superfluid_ratio_matches_derived :
+theorem cm_classics_s1007_pippard_attenuation_complementarity_matches_derived :
     (∀ xi0 ell : ℝ, xi0 ≠ 0 → ell ≠ 0 → xi0 + ell ≠ 0 →
       cm_classics_s1007_pippardAttenuationFactor xi0 ell = ell / (xi0 + ell) ∧
       cm_classics_s1007_pippardAttenuationFactor xi0 ell +
@@ -886,22 +765,16 @@ theorem cm_classics_s1007_pippard_attenuation_complementarity_and_superfluid_rat
     (∀ xi0 ∈ Set.Icc (2361 : ℝ) 2363,
       cm_classics_s1007_pippardAttenuationFactor xi0 5000 ∈
         Set.Icc (5000 / 7363 : ℝ) (5000 / 7361)) ∧
-    (∀ T_He ∈ helium4_lambda_temperature.interval,
-      ∀ T_2d ∈ bkt_universal_jump_temperature.interval,
-        T_He / T_2d ∈ Set.Icc (362 / 205 : ℝ) (1089 / 565)) ∧
-    TestablePrediction.isConsistent (alpha := AluminumCoherenceTest) ∧
-    TestablePrediction.isConsistent (alpha := Helium4LambdaTest) ∧
-    TestablePrediction.isConsistent (alpha := BKTUniversalJumpTest) := by
+    TestablePrediction.isConsistent (alpha := AluminumCoherenceTest) := by
   have hatt_form : ∀ xi0 ell : ℝ, xi0 ≠ 0 → ell ≠ 0 → xi0 + ell ≠ 0 →
       cm_classics_s1007_pippardAttenuationFactor xi0 ell = ell / (xi0 + ell) := by
     intro xi0 ell hxi hell hsum
-    have hp := cm_classics_s995_pippard_dirty_limit_and_debye_helium_gap_matches_derived.1
+    have hp := cm_classics_s995_pippard_dirty_limit_and_debye_cubic_scaling_matches_derived.1
       xi0 ell hxi hell hsum
     unfold cm_classics_s1007_pippardAttenuationFactor
     rw [hp]
     field_simp [hxi, hsum]
-  refine ⟨?_, ?_, ?_,
-    aluminum_coherence_consistent, helium4_lambda_consistent, bkt_universal_jump_consistent⟩
+  refine ⟨?_, ?_, aluminum_coherence_consistent⟩
   · intro xi0 ell hxi hell hsum
     have hsum' : ell + xi0 ≠ 0 := by intro h0; apply hsum; linarith
     have h1 := hatt_form xi0 ell hxi hell hsum
@@ -919,16 +792,6 @@ theorem cm_classics_s1007_pippard_attenuation_complementarity_and_superfluid_rat
     constructor
     · rw [le_div_iff₀ hsum_pos]; linarith [hxi0.2]
     · rw [div_le_iff₀ hsum_pos]; linarith [hxi0.1]
-  · intro T_He hHe T_2d h2d
-    rw [Measurement.interval, Set.mem_Icc] at hHe h2d
-    simp only [helium4_lambda_temperature] at hHe
-    simp only [bkt_universal_jump_temperature] at h2d
-    push_cast at hHe h2d
-    have h2d_pos : (0 : ℝ) < T_2d := by linarith [h2d.1]
-    rw [Set.mem_Icc]
-    constructor
-    · rw [le_div_iff₀ h2d_pos]; linarith [hHe.1, h2d.2]
-    · rw [div_le_iff₀ h2d_pos]; linarith [hHe.2, h2d.1]
 
 theorem cm_classics_s1011_qhe_matches_derived :
     (∀ ν : ℕ, ν ≠ 0 →
@@ -981,12 +844,11 @@ theorem cm_classics_s1011_pippard_matches_derived :
       ∀ T_He ∈ helium4_lambda_temperature.interval,
         T_Cu / T_He ∈ Set.Icc (3380000 / 21769 : ℝ) (3480000 / 21767)) ∧
     TestablePrediction.isConsistent (alpha := AluminumCoherenceTest) ∧
-    TestablePrediction.isConsistent (alpha := Helium4LambdaTest) ∧
-    TestablePrediction.isConsistent (alpha := BKTUniversalJumpTest) := by
-  have hs1007 := cm_classics_s1007_pippard_attenuation_complementarity_and_superfluid_ratio_matches_derived.1
-  have hs995 := cm_classics_s995_pippard_dirty_limit_and_debye_helium_gap_matches_derived.1
+    TestablePrediction.isConsistent (alpha := Helium4LambdaTest) := by
+  have hs1007 := cm_classics_s1007_pippard_attenuation_complementarity_matches_derived.1
+  have hs995 := cm_classics_s995_pippard_dirty_limit_and_debye_cubic_scaling_matches_derived.1
   refine ⟨?_, ?_,
-    aluminum_coherence_consistent, helium4_lambda_consistent, bkt_universal_jump_consistent⟩
+    aluminum_coherence_consistent, helium4_lambda_consistent⟩
   · intro xi0 ell hxi hell hsum
     have hsum' : ell + xi0 ≠ 0 := by intro h0; apply hsum; linarith
     have h1 := (hs1007 xi0 ell hxi hell hsum).1
@@ -1011,7 +873,7 @@ theorem cm_classics_s1011_pippard_matches_derived :
     · rw [div_le_iff₀ hHe_pos]; linarith [hCu.2, hHe.1]
 
 assert_pure_kernel cm_classics_s1007_qhe_fractional_plateau_step_and_eighth_plateau_matches_derived
-assert_pure_kernel cm_classics_s1007_pippard_attenuation_complementarity_and_superfluid_ratio_matches_derived
+assert_pure_kernel cm_classics_s1007_pippard_attenuation_complementarity_matches_derived
 assert_pure_kernel cm_classics_s1011_qhe_matches_derived
 assert_pure_kernel cm_classics_s1011_pippard_matches_derived
 

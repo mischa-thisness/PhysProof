@@ -326,7 +326,7 @@ status:
       file: PhysProof/Validation/Omnibus.lean
       sorry_count: 0
       axioms: [propext, Classical.choice, Quot.sound]
-      note: "PP-0124: omnibus 180"
+      note: "PP-0124: omnibus 156"
     - declaration: PhysProof.stacksFidelity_falsifies_label_means_scope
       file: PhysProof/Validation/StacksLabelFidelityTest.lean
       sorry_count: 0

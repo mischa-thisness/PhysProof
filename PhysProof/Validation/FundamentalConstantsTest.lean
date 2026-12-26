@@ -57,7 +57,7 @@ def rydberg_constant : Measurement where
   value := 10973731568157 / 1000000
   uncertainty := 12 / 1000000
   uncertainty_nonneg := by norm_num
-  dimension := Dimension.dimensionless
+  dimension := ⟨-1, 0, 0, 0, 0, 0, 0⟩
 
 def gravitational_constant_scaled : Measurement where
   experimentName := "Gravitational constant G (CODATA 2022)"
@@ -67,7 +67,7 @@ def gravitational_constant_scaled : Measurement where
   value := 667430 / 100000
   uncertainty := 15 / 100000
   uncertainty_nonneg := by norm_num
-  dimension := Dimension.dimensionless
+  dimension := ⟨3, -1, -2, 0, 0, 0, 0⟩
 
 def proton_charge_radius : Measurement where
   experimentName := "Proton charge radius (CODATA 2022)"

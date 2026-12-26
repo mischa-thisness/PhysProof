@@ -20,7 +20,7 @@ def landauer_hong2016_nanomagnet : Measurement where
   value := 209 / 100
   uncertainty := 50 / 100
   uncertainty_nonneg := by norm_num
-  dimension := Dimension.energy
+  dimension := Dimension.dimensionless
 
 def landauer_jun2014_asymptotic : Measurement where
   experimentName := "Landauer erasure, asymptotic full-erasure work, feedback trap (Jun 2014, corrected value)"
@@ -30,7 +30,7 @@ def landauer_jun2014_asymptotic : Measurement where
   value := 1024 / 1000
   uncertainty := 43 / 1000
   uncertainty_nonneg := by norm_num
-  dimension := Dimension.energy
+  dimension := Dimension.dimensionless
 
 def landauer_gaudenzi2018_fe8 : Measurement where
   experimentName := "Quantum Landauer erasure, Fe8 molecular nanomagnets at 1 K (Gaudenzi 2018)"
@@ -40,7 +40,7 @@ def landauer_gaudenzi2018_fe8 : Measurement where
   value := 124 / 100
   uncertainty := 35 / 100
   uncertainty_nonneg := by norm_num
-  dimension := Dimension.energy
+  dimension := Dimension.dimensionless
 
 theorem landauer_ladder_floor_matches_derived (T Q : ℝ) (hT : 0 < T) :
     (Awareness.kB_J_per_K : ℝ) * T * Real.log 2 ≤ Q ↔
@@ -248,7 +248,7 @@ example :
          value := 8 / 10
          uncertainty := 1 / 10
          uncertainty_nonneg := by norm_num
-         dimension := Dimension.energy : Measurement }).consistentWith (Set.Icc (1 : ℝ) 3) := by
+         dimension := Dimension.dimensionless : Measurement }).consistentWith (Set.Icc (1 : ℝ) 3) := by
   intro h
   have hin := h (Measurement.value_mem_interval _)
   rw [Set.mem_Icc] at hin
@@ -261,9 +261,9 @@ theorem gaudenzi2018_action_product_clears_ml_floor :
   constructor <;> norm_num
 
 theorem landauer_ladder_dimensions :
-    landauer_hong2016_nanomagnet.dimension = Dimension.energy ∧
-    landauer_jun2014_asymptotic.dimension = Dimension.energy ∧
-    landauer_gaudenzi2018_fe8.dimension = Dimension.energy := ⟨rfl, rfl, rfl⟩
+    landauer_hong2016_nanomagnet.dimension = Dimension.dimensionless ∧
+    landauer_jun2014_asymptotic.dimension = Dimension.dimensionless ∧
+    landauer_gaudenzi2018_fe8.dimension = Dimension.dimensionless := ⟨rfl, rfl, rfl⟩
 
 example : (1 : ℚ) ≤ landauer_jun2014_asymptotic.value := by
   norm_num [landauer_jun2014_asymptotic]

@@ -14,7 +14,7 @@ def graphene_rxy_nu2 : TheoryValue where
   value := 12906403725 / 1000000
   uncertainty := 1 / 1000
   uncertainty_nonneg := by norm_num
-  dimension := Dimension.dimensionless
+  dimension := ⟨2, 1, -3, -2, 0, 0, 0⟩
 
 def graphene_rxy_nu6 : TheoryValue where
   quantityName := "Ideal graphene Hall resistance h/(6 e^2), in ohm"
@@ -24,7 +24,7 @@ def graphene_rxy_nu6 : TheoryValue where
   value := 430213 / 100
   uncertainty := 1 / 100
   uncertainty_nonneg := by norm_num
-  dimension := Dimension.dimensionless
+  dimension := ⟨2, 1, -3, -2, 0, 0, 0⟩
 
 def graphene_rxy_nu10 : TheoryValue where
   quantityName := "Ideal graphene Hall resistance h/(10 e^2), in ohm"
@@ -34,7 +34,7 @@ def graphene_rxy_nu10 : TheoryValue where
   value := 2581280745 / 1000000
   uncertainty := 1 / 1000
   uncertainty_nonneg := by norm_num
-  dimension := Dimension.dimensionless
+  dimension := ⟨2, 1, -3, -2, 0, 0, 0⟩
 
 def graphene_berry_phase : TheoryValue where
   quantityName := "Berry phase of a Dirac cone, the number pi"

@@ -16,7 +16,7 @@ def commodity_laptop_2003_ops_per_second : Measurement where
   value := 3 * 10 ^ 9
   uncertainty := 1 * 10 ^ 9
   uncertainty_nonneg := by norm_num
-  dimension := Dimension.dimensionless
+  dimension := Dimension.frequency
 
 def apple_m4_max_2025_ops_per_second : Measurement where
   experimentName := "Apple M4 Max 2025 effective ops/sec — Moore's law anchor"
@@ -26,7 +26,7 @@ def apple_m4_max_2025_ops_per_second : Measurement where
   value := 15 * 10 ^ 12
   uncertainty := 5 * 10 ^ 12
   uncertainty_nonneg := by norm_num
-  dimension := Dimension.dimensionless
+  dimension := Dimension.frequency
 
 def lloyd_2000_ultimate_ceiling_ops_per_second : Measurement where
   experimentName := "Lloyd 2000 ultimate-laptop ceiling (1 kg / 1 L)"
@@ -36,7 +36,7 @@ def lloyd_2000_ultimate_ceiling_ops_per_second : Measurement where
   value := 54258 * 10 ^ 46
   uncertainty := 1 * 10 ^ 46
   uncertainty_nonneg := by norm_num
-  dimension := Dimension.dimensionless
+  dimension := Dimension.frequency
 
 theorem commodity_2003_below_apple_2025 :
     (commodity_laptop_2003_ops_per_second.value : ℝ) <

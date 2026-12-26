@@ -39,12 +39,11 @@ theorem laughlin_fqhe_microscopic_empirical_bridge :
       laughlinSphereFilling N = 1 / 3 ∧
       (∀ e h : ℝ, e ≠ 0 → h ≠ 0 →
         pumpedCharge (laughlinSphereFilling N) e h / e ∈
-          depicciotto_1997_fqhe_quasiparticle_charge_third.interval ∧
+          goldman_su_1995_fqhe_quasiparticle_charge_third.interval ∧
         pumpedCharge (laughlinSphereFilling N) e h / e ∈
           laughlin_1983_fqhe_fractional_charge_third.interval) ∧
-      TestablePrediction.isConsistent (alpha := DePicciotto1997FQHETest) ∧
-      TestablePrediction.isConsistent (alpha := Laughlin1983FQHETest) ∧
-      ¬ (depicciotto_1997_fqhe_quasiparticle_charge_third.consistentWith
+      TestablePrediction.isConsistent (alpha := GoldmanSu1995FQHETest) ∧
+      ¬ (goldman_su_1995_fqhe_quasiparticle_charge_third.consistentWith
           (Set.Ici (1 / 2 : ℝ))) := by
   obtain ⟨Q₀, hQ₀, hFock⟩ := laughlin_fock_concrete_gap_witness.2
   refine ⟨Q₀.toNat + 2, by omega, fun N hN => ?_⟩
@@ -56,8 +55,8 @@ theorem laughlin_fqhe_microscopic_empirical_bridge :
     simpa only [Int.toNat_natCast] using hFock (laughlinSphereFlux N : ℤ) hQ_ge
   have hsec := OAI.LaughlinFock.sector_inequality_of_fock hfi N
   have hfill := laughlinSphereFilling_eq_third hN2
-  refine ⟨hsec, hfill, fun e h he hh => ?_, dePicciotto1997FQHETest_consistent,
-    laughlin1983FQHETest_consistent, fqhe_half_charge_falsified⟩
+  refine ⟨hsec, hfill, fun e h he hh => ?_, goldmanSu1995FQHETest_consistent,
+    fqhe_half_charge_falsified⟩
   rw [hfill]
   exact ⟨(fqhe_val_flux_pumping_bands_matches_derived e h he hh).2.1,
     (fqhe_val_flux_pumping_bands_matches_derived e h he hh).1⟩

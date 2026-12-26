@@ -112,7 +112,7 @@ add_to_lit_ref WIKIDATA "Q7433295" "OS axioms" PhysProof.OS_reconstruction_uncon
 
 add_to_phys_tag "PP-0006" "Stone bijection" PhysProof.stones_theorem_unconditional
 add_to_phys_tier kernel_pure "operator-spectral" PhysProof.stones_theorem_unconditional
-add_to_lit_ref WIKIDATA "Q7618991" "Stone's theorem" PhysProof.stones_theorem_unconditional
+add_to_lit_ref WIKIDATA "Q4455030" "Stone's theorem" PhysProof.stones_theorem_unconditional
 add_to_lit_ref RS "I, Thm VIII.7-8" "generator bijection" PhysProof.stones_theorem_unconditional
 
 add_to_phys_tag "PP-0007" "transfer matrix" PhysProof.Constructive.temporalTransferMatrix_positive_unconditional
@@ -282,11 +282,11 @@ add_to_lit_ref WIKIDATA "Q7894110" "Cybenko Lemma 1" PhysProof.CybenkoLemma1.jor
 
 add_to_phys_tag "PP-0107" "Bose Fock CCR" PhysProof.BoseFockSpace.ccr
 add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.BoseFockSpace.ccr
-add_to_lit_ref SW "Fock CCR" "[a,a*]=<f,g>" PhysProof.BoseFockSpace.ccr
+add_to_lit_ref BIB "BratteliRobinson1997" "Sec. 5.2 [a,a*]=<f,g>" PhysProof.BoseFockSpace.ccr
 
 add_to_phys_tag "PP-0108" "Fermi Fock CAR" PhysProof.FermiFockSpace.car
 add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.FermiFockSpace.car
-add_to_lit_ref SW "Fock CAR" "{c,c*}=<f,g>" PhysProof.FermiFockSpace.car
+add_to_lit_ref BIB "BratteliRobinson1997" "Sec. 5.2 {c,c*}=<f,g>" PhysProof.FermiFockSpace.car
 
 add_to_phys_tag "PP-0109" "Pauli exclusion" PhysProof.FermiFockSpace.pauli_exclusion
 add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.FermiFockSpace.pauli_exclusion
@@ -294,7 +294,7 @@ add_to_lit_ref WIKIDATA "Q131594" "Pauli exclusion" PhysProof.FermiFockSpace.pau
 
 add_to_phys_tag "PP-0110" "1-particle sep" PhysProof.OneParticleSpace.separableSpace
 add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.OneParticleSpace.separableSpace
-add_to_lit_ref GJ "free scalar" "separable H1" PhysProof.OneParticleSpace.separableSpace
+add_to_lit_ref GJ "6.2" "The Free Field" PhysProof.OneParticleSpace.separableSpace
 
 add_to_phys_tag "PP-0111" "free locality" PhysProof.freeScalarField_locality_iff_im_massShell_inner_eq_zero
 add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.freeScalarField_locality_iff_im_massShell_inner_eq_zero
@@ -302,12 +302,12 @@ add_to_lit_ref SW "Wightman W3" "spacelike comm" PhysProof.freeScalarField_local
 
 add_to_phys_tag "PP-0112" "bundle path sub" PhysProof.LocallyTrivialPrincipalBundle.exists_subdivision_along_path
 add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.LocallyTrivialPrincipalBundle.exists_subdivision_along_path
-add_to_lit_ref WIKIDATA "Q1425129" "principal bundle" PhysProof.LocallyTrivialPrincipalBundle.exists_subdivision_along_path
+add_to_lit_ref WIKIDATA "Q1365548" "principal bundle" PhysProof.LocallyTrivialPrincipalBundle.exists_subdivision_along_path
 
 add_to_phys_tag "PP-0113" "bundle 09UV shrk" PhysProof.LocallyTrivialPrincipalBundle.exists_relatively_compact_refinement
 add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.LocallyTrivialPrincipalBundle.exists_relatively_compact_refinement
 add_to_lit_ref STACKS "09UV" "bundle shrinking" PhysProof.LocallyTrivialPrincipalBundle.exists_relatively_compact_refinement
-add_to_lit_ref WIKIDATA "Q1425129" "principal bundle" PhysProof.LocallyTrivialPrincipalBundle.exists_relatively_compact_refinement
+add_to_lit_ref WIKIDATA "Q1365548" "principal bundle" PhysProof.LocallyTrivialPrincipalBundle.exists_relatively_compact_refinement
 
 add_to_phys_tag "PP-0114" "Cech H0 gluing" PhysProof.CategoryTheory.CechSet.gluingProperty_holds
 add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.CategoryTheory.CechSet.gluingProperty_holds
@@ -347,7 +347,7 @@ add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.WilsonGibbs.haar_poi
 add_to_phys_tag "PP-0123" "refute unres SRT" PhysProof.Awareness.bf_unrestrictedSRT_false
 add_to_phys_tier kernel_pure "empirical-epistemic" PhysProof.Awareness.bf_unrestrictedSRT_false
 
-add_to_phys_tag "PP-0124" "omnibus 180" PhysProof.validation_omnibus_conj
+add_to_phys_tag "PP-0124" "omnibus 156" PhysProof.validation_omnibus_conj
 add_to_phys_tier kernel_pure "empirical-epistemic" PhysProof.validation_omnibus_conj
 
 add_to_phys_tag "PP-0125" "Stacks fidelity" PhysProof.stacksFidelity_falsifies_label_means_scope
@@ -419,11 +419,11 @@ add_to_lit_ref DOI "10.1017/S096249290100006X" "Marsden-West 2001" PhysProof.Dis
 
 add_to_phys_tag "PP-0142" "Euler blowup ctrl" PhysProof.Symplectic.explicitEulerHO_energy_unbounded
 add_to_phys_tier kernel_pure "classical-pde" PhysProof.Symplectic.explicitEulerHO_energy_unbounded
-add_to_lit_ref DOI "10.1007/3-540-30666-8" "HLW 2006 I.2" PhysProof.Symplectic.explicitEulerHO_energy_unbounded
+add_to_lit_ref DOI "10.1007/3-540-30666-8" "HLW 2006 I.5.2" PhysProof.Symplectic.explicitEulerHO_energy_unbounded
 
 add_to_phys_tag "PP-0143" "RK4 non-symp ctrl" PhysProof.Symplectic.rk4HO_not_symplectic
 add_to_phys_tier kernel_pure "classical-pde" PhysProof.Symplectic.rk4HO_not_symplectic
-add_to_lit_ref DOI "10.1007/3-540-30666-8" "HLW 2006 VI.4" PhysProof.Symplectic.rk4HO_not_symplectic
+add_to_lit_ref DOI "10.1007/3-540-30666-8" "HLW 2006 VI.7.4" PhysProof.Symplectic.rk4HO_not_symplectic
 
 add_to_phys_tag "PP-0144" "Adaptive-h break" PhysProof.Symplectic.adaptiveStormerVerletHO_not_symplectic
 add_to_phys_tier kernel_pure "classical-pde" PhysProof.Symplectic.adaptiveStormerVerletHO_not_symplectic
@@ -1907,7 +1907,7 @@ add_to_lit_ref BIB "Nelson1959AnalyticVectors" "Nelson 1959 Thm" PhysProof.Unbou
 
 add_to_phys_tag "PP-0330" "Bochner-Minlos ext" PhysProof.minlos_extension
 add_to_phys_tier kernel_pure "operator-spectral" PhysProof.minlos_extension
-add_to_lit_ref BIB "DouglasBochner2026" "Minlos Radon measure" PhysProof.minlos_extension
+add_to_lit_ref BIB "DouglasBochner2026" "Minlos prob. measure" PhysProof.minlos_extension
 
 add_to_phys_tag "PP-0331" "Plaquette holonomy F" PhysProof.UnitaryBundleLift.Identification.norm_rectHolonomy_sub_area_le
 add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.UnitaryBundleLift.Identification.norm_rectHolonomy_sub_area_le

@@ -14,7 +14,7 @@ def mercury_perihelion_residual : Measurement where
   value := 429799 / 10000
   uncertainty := 9 / 10000
   uncertainty_nonneg := by norm_num
-  dimension := Dimension.dimensionless
+  dimension := Dimension.frequency
 
 def nanograv_15yr_amplitude : Measurement where
   experimentName := "NANOGrav 15-yr stochastic GWB amplitude"
@@ -34,7 +34,7 @@ def gw170817_chirp_mass : Measurement where
   value := 1188 / 1000
   uncertainty := 4 / 1000
   uncertainty_nonneg := by norm_num
-  dimension := Dimension.dimensionless
+  dimension := Dimension.mass_
 
 theorem mercury_perihelion_residual_value :
     (mercury_perihelion_residual.value : ℝ) = 429799 / 10000 := by
