@@ -3,7 +3,7 @@ import Mathlib.Analysis.SpecialFunctions.Arsinh
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import PhysProof.Util.AssertPureKernel
 
-/-! Causal Order Fixes Minkowski Space — The order isomorphisms of Minkowski space, with three space dimensions, are exactly the orthochronous Lorentz maps with a dilation and a translation. With one space dimension there are others. -/
+/-! Causal Order Fixes Minkowski Space — With three space dimensions, its order isomorphisms are exactly the orthochronous Lorentz maps with a positive dilation and a translation. With one space dimension there are others. -/
 
 namespace PhysProof
 
@@ -590,6 +590,25 @@ theorem planePrecedes_iff (x y : ℝ × ℝ) :
   · rintro ⟨h0, h1⟩
     exact ⟨by linarith, by nlinarith⟩
 
+theorem planePrecedes_iff_minkowski (x y : ℝ × ℝ) :
+    PlanePrecedes x y ↔ MinkowskiPrecedes ![x.1, x.2, 0, 0] ![y.1, y.2, 0, 0] := by
+  unfold PlanePrecedes MinkowskiPrecedes
+  rw [lorentzInner_apply]
+  simp
+  intro _
+  constructor <;> intro h <;> nlinarith
+
+def PlaneChronological (x y : ℝ × ℝ) : Prop := x.1 < y.1 ∧ (y.2 - x.2) ^ 2 < (y.1 - x.1) ^ 2
+
+theorem planeChronological_iff (x y : ℝ × ℝ) :
+    PlaneChronological x y ↔ x.1 + x.2 < y.1 + y.2 ∧ x.1 - x.2 < y.1 - y.2 := by
+  constructor
+  · rintro ⟨h0, h1⟩
+    have := abs_lt.1 (abs_lt_of_sq_lt_sq h1 (sub_nonneg.2 h0.le))
+    constructor <;> linarith
+  · rintro ⟨h0, h1⟩
+    exact ⟨by linarith, by nlinarith⟩
+
 noncomputable def lightConeEquiv (e : ℝ ≃o ℝ) : ℝ × ℝ ≃ ℝ × ℝ where
   toFun x := ((e (x.1 + x.2) + (x.1 - x.2)) / 2, (e (x.1 + x.2) - (x.1 - x.2)) / 2)
   invFun x := ((e.symm (x.1 + x.2) + (x.1 - x.2)) / 2, (e.symm (x.1 + x.2) - (x.1 - x.2)) / 2)
@@ -608,10 +627,18 @@ theorem lightConeEquiv_precedes (e : ℝ ≃o ℝ) (x y : ℝ × ℝ) :
   simp only [lightConeEquiv, Equiv.coe_fn_mk]
   constructor <;> rintro ⟨h1, h2⟩ <;> constructor <;> linarith
 
+theorem lightConeEquiv_chronological (e : ℝ ≃o ℝ) (x y : ℝ × ℝ) :
+    PlaneChronological (lightConeEquiv e x) (lightConeEquiv e y) ↔ PlaneChronological x y := by
+  rw [planeChronological_iff, planeChronological_iff, ← e.lt_iff_lt (x := x.1 + x.2)]
+  simp only [lightConeEquiv, Equiv.coe_fn_mk]
+  constructor <;> rintro ⟨h1, h2⟩ <;> constructor <;> linarith
+
 theorem exists_plane_causalIso_not_affine : ∃ f : ℝ × ℝ ≃ ℝ × ℝ,
     (∀ x y, PlanePrecedes (f x) (f y) ↔ PlanePrecedes x y) ∧
+      (∀ x y, PlaneChronological (f x) (f y) ↔ PlaneChronological x y) ∧
       ¬ ∃ (F : ℝ × ℝ →ₗ[ℝ] ℝ × ℝ) (a : ℝ × ℝ), ∀ x, f x = F x + a := by
-  refine ⟨lightConeEquiv Real.sinhOrderIso, lightConeEquiv_precedes _, ?_⟩
+  refine ⟨lightConeEquiv Real.sinhOrderIso, lightConeEquiv_precedes _,
+    lightConeEquiv_chronological _, ?_⟩
   rintro ⟨F, a, h⟩
   have h0 := congrArg Prod.fst (h 0)
   have h1 := congrArg Prod.fst (h (1, 0))
