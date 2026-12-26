@@ -210,13 +210,13 @@ theorem chain_has_ten_steps :
     constructiveProofChain.length = 10 := by
   rfl
 
-theorem three_steps_proved : provedStepCount = 2 := by
+theorem three_steps_proved : provedStepCount = 3 := by
   rfl
 
 theorem three_steps_sorry : sorryStepCount = 3 := by
   rfl
 
-theorem four_steps_partial : partialStepCount = 5 := by
+theorem four_steps_partial : partialStepCount = 4 := by
   rfl
 
 theorem deps_in_range :
@@ -286,7 +286,7 @@ def fullChain : List ProofStep :=
 def totalProved : ℕ :=
   (fullChain.filter (·.status == .proved)).length
 
-theorem total_proved_count : totalProved = 5 := by
+theorem total_proved_count : totalProved = 6 := by
   rfl
 
 end PhysProof.Constructive
