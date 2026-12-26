@@ -278,7 +278,7 @@ headline_scope PhysProof.SU2Wigner6j.wigner6j_biedenharn_elliott
 ```
 
 ### 7.3 `PhysProof/Validation/TagRegistry.lean`
-*(Claim fresh `PP-XXXX`..`PP-ZZZZ` via `physproof-coord claim-pp --count 3` at merge time; all tag/citation comments are ≤ 24 chars.)*
+*(Import `PhysProof.Algebra.LieGroup.SU2Wigner6j` and claim fresh `PP-XXXX`..`PP-ZZZZ` via `physproof-coord claim-pp --count 3` at merge time; all tag/citation comments are ≤ 24 chars, and all project premise heads are witnessed: `#probe_headline_premises` reports `246 headlines probed: 0 refutable, 0 bumped-universe, 157/157 project premise heads witnessed` and `assert_headline_premises_witnessed` passes.)*
 ```lean
 add_to_phys_tag "PP-XXXX" "SU(2) 6j = Racah" PhysProof.SU2Wigner6j.recoupling6j_eq_racah6j
 add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.SU2Wigner6j.recoupling6j_eq_racah6j
@@ -297,6 +297,28 @@ add_to_lit_ref BIB "Biedenharn1953" "Pentagon identity" PhysProof.SU2Wigner6j.wi
 add_to_lit_ref BIB "Elliott1953" "Pentagon identity" PhysProof.SU2Wigner6j.wigner6j_biedenharn_elliott
 add_to_lit_ref BIB "Edmonds1957" "Eq. 6.2.12 pentagon" PhysProof.SU2Wigner6j.wigner6j_biedenharn_elliott
 add_to_lit_ref BIB "DLMF" "Ch. 34 Eq. 34.5.16" PhysProof.SU2Wigner6j.wigner6j_biedenharn_elliott
+
+def su2SpinHalfLabel : PhysProof.SU2Irreps.SpinLabel := 1
+
+theorem su2SpinHalfLabel_ne_zero : su2SpinHalfLabel ≠ 0 := by decide
+
+assert_pure_kernel su2SpinHalfLabel_ne_zero
+
+register_nontrivial_witness
+  PhysProof.SU2Irreps.SpinLabel
+  PhysProof.TagRegistry.su2SpinHalfLabel
+  PhysProof.TagRegistry.su2SpinHalfLabel_ne_zero
+  "doubled spin-1/2 label (2j = 1, nonzero)"
+
+register_nontrivial_witness
+  PhysProof.SU2Irreps.triangleAdmissible
+  PhysProof.SU2Irreps.triangleAdmissible_singlet
+  PhysProof.SU2Wigner6j.wigner6j_half_all_singlet
+  "spin-(1/2, 1/2, 0) singlet coupling triangle with nonzero Wigner 6j = -1/2"
+
+assert_premises_not_refutable PhysProof.SU2Wigner6j.recoupling6j_eq_racah6j
+assert_premises_not_refutable PhysProof.SU2Wigner6j.wigner6j_orthogonality_left
+assert_premises_not_refutable PhysProof.SU2Wigner6j.wigner6j_biedenharn_elliott
 ```
 
 ### 7.4 `docs/ATLAS.md`
@@ -376,9 +398,9 @@ add_to_lit_ref BIB "DLMF" "Ch. 34 Eq. 34.5.16" PhysProof.SU2Wigner6j.wigner6j_bi
 
 ### 8.2 `PhysProof.Algebra.LieGroup.SU2Recoupling`
 - **`plain_thesis`**: Constructs real unitary recoupling matrices for triples of irreducible `SU(2)` polynomial representations, proves via Schur's lemma that each intertwiner block is a real scalar, and proves orthogonality and the Biedenharn–Elliott pentagon assuming the required triangle conditions hold.
-- **`formal_envelope`**: Uses concrete coordinate matrices (`leftTriple`, `rightTriple`, `recouplingBlock`, `recouplingCoeff`) and `SU(2)`-equivariant `Representation.IntertwiningMap` blocks from `SU2PolynomialUnitaryClebschGordan`. Orthogonality assumes two fixed-channel `triangleAdmissible` hypotheses; `recoupling6j_biedenharn_elliott` assumes three right-channel `triangleAdmissible` hypotheses.
+- **`formal_envelope`**: Uses concrete coordinate matrices (`leftTriple`, `rightTriple`, `recouplingBlock`, `recouplingCoeff`) and `SU(2)`-equivariant representation intertwining blocks from `SU2PolynomialUnitaryClebschGordan`. Orthogonality assumes two fixed-channel `triangleAdmissible` hypotheses; `recoupling6j_biedenharn_elliott` assumes three right-channel `triangleAdmissible` hypotheses.
 - **`proof_engine`**: Real Condon–Shortley unitary CG matrices, Schur's lemma, and 3-fold/4-fold matrix reassociation.
-- **`limits`**: Formulated in concrete unitary matrix-block and `Representation.IntertwiningMap` form rather than a bundled abstract `LinearIsometryEquiv` on `(V₁ ⊗ V₂) ⊗ V₃ ≃ V₁ ⊗ (V₂ ⊗ V₃)`. Does not evaluate the recoupling scalar in closed factorial form on its own.
+- **`limits`**: Formulated via concrete unitary matrix blocks and representation intertwining maps rather than a bundled abstract `LinearIsometryEquiv` on `(V₁ ⊗ V₂) ⊗ V₃ ≃ V₁ ⊗ (V₂ ⊗ V₃)`. Does not evaluate the recoupling scalar in closed factorial form on its own.
 
 ### 8.3 `PhysProof.Algebra.LieGroup.SU2RecouplingSpinHalf`
 - **`plain_thesis`**: Computes the exact binomial Gram norm of every highest-weight polynomial Clebsch–Gordan component and closed-form spin-1/2 Clebsch–Gordan entries, then proves unconditionally that the native `SU(2)` recoupling 6j symbol equals Racah's formula whenever the first spin is 0 or 1/2.
@@ -387,9 +409,9 @@ add_to_lit_ref BIB "DLMF" "Ch. 34 Eq. 34.5.16" PhysProof.SU2Wigner6j.wigner6j_bi
 - **`limits`**: Proves the recoupling-to-Racah equivalence only at first spin `0` and `1` ($j_1 \in \{0, 1/2\}$), serving as the induction base for arbitrary spins in `SU2Wigner6j`.
 
 ### 8.4 `PhysProof.Algebra.LieGroup.SU2Wigner6j`
-- **`plain_thesis`**: Proves unconditionally that native `SU(2)` unitary recoupling equals Racah's 6j formula for all half-integer spins, with all 24 tetrahedral symmetries, the unconditional Biedenharn–Elliott pentagon, a uniform square bound, and — assuming triangle admissibility — row/column orthogonality and parametric spin-0/spin-1/2 formulas.
-- **`formal_envelope`**: Covers all 6-tuples of `SpinLabel` (`2j : ℕ`) unconditionally for `recoupling6j_eq_racah6j`, symmetries, `wigner6j_sq_le_inv_dim`, and both pentagon forms (`wigner6j_biedenharn_elliott`, `wigner6j_biedenharn_elliott_dlmf`, Edmonds 6.2.12 / DLMF 34.5.16); `wigner6j_orthogonality_left/right` and parametric spin-0/spin-1/2 formulas assume `triangleAdmissible`.
-- **`proof_engine`**: Induction over spins combining the spin-0/spin-1/2 base cases with Racah's contiguous recurrences and recoupling pentagon.
+- **`plain_thesis`**: Proves unconditionally that native `SU(2)` unitary recoupling equals Racah's 6j formula for all spins, with all 24 tetrahedral symmetries, both unconditional Biedenharn–Elliott pentagon forms, a uniform square bound, and — assuming triangle admissibility — row/column orthogonality and spin-0/spin-1/2 formulas.
+- **`formal_envelope`**: Unconditional on all `SpinLabel` tuples for `recoupling6j_eq_racah6j`, symmetries, `wigner6j_sq_le_inv_dim`, `wigner6j_biedenharn_elliott`, and `wigner6j_biedenharn_elliott_dlmf`; `wigner6j_orthogonality_left`, `wigner6j_orthogonality_right`, and parametric spin-0/spin-1/2 formulas assume `triangleAdmissible`.
+- **`proof_engine`**: Spin induction combining spin-0/spin-1/2 base cases with Racah recurrences and the recoupling pentagon.
 - **`limits`**: Covers finite-dimensional representations of compact `SU(2)` only (not $q$-deformed quantum groups, Regge symmetries beyond the 24 tetrahedral ones, Racah's back-coupling sum rule, or Ponzano–Regge semiclassical asymptotics).
 
 ## 9. Chronicle Milestone Draft (`chronicle/milestones.json`)
@@ -412,7 +434,7 @@ Validated against `chronicle_build.validate_chronicle_source`. At merge time, up
   "worker_rev": "0.19.81",
   "audit_verdict": {
     "status": "PASS",
-    "lean_audit": "All four modules build on stock Lean v4.37.0 with 0 errors across all 11 root linters (including partialDomainJunk) and 0 global or scoped simp/instance additions. An independent blind reviewer audited all four modules against Racah (1942), Biedenharn (1953), Elliott (1953), Edmonds (1957), Varshalovich et al. (1988), and DLMF Ch. 34, returning 0 critical and 0 major findings; all 4 minor findings were resolved before handover. No person outside the project has reviewed the statements.",
+    "lean_audit": "All four modules build on stock Lean v4.37.0 with 0 errors across all 11 root linters (including partialDomainJunk), 0 global or scoped simp/instance additions, and 0 refutable / 0 bumped-universe / 157/157 witnessed project premise heads under #probe_headline_premises and assert_headline_premises_witnessed. An independent blind reviewer audited all four modules against Racah (1942), Biedenharn (1953), Elliott (1953), Edmonds (1957), Varshalovich et al. (1988), and DLMF Ch. 34, returning 0 critical and 0 major findings; all 4 minor findings were resolved before handover. No person outside the project has reviewed the statements.",
     "escape_hatches": 0,
     "print_axioms": "All 28 public declarations in PhysProof.SU2Wigner6j (and all 1,010 constants across the four modules) depend only on propext, Classical.choice, and Quot.sound, with zero project axioms."
   },
