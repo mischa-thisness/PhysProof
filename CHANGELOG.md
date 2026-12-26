@@ -45,7 +45,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - Thirteen predictions repeated a measurement that is registered under another name. `repeatedExperiments` names each with its partner, and `assert_omnibus_complete` fails if one returns, if a partner leaves, or if the list grows. Four refutations that another one already implied, or that repeated a measurement, are gone too.
   - `HistoricalWP20.muon_amu_sm` and `hogan_holographic_noise_prediction` are predictions and now have the type `TheoryValue`. The Holometer result refutes the predicted noise level.
   - About 30 records had the wrong unit, for example temperatures and resistances marked as pure numbers.
-  - The manifest export stops if it finds fewer registry entries than the length theorems state.
+  - The manifest export stops if it finds fewer registry entries than the length theorems state. It also takes the datum of a prediction from its `measurement` field; for two predictions it had named a value from the theory side.
   - Not settled: the universal jump of helium films in `BKTBishopReppyTest`. The paper could not be opened, and the entry is unchanged.
 - **Nine More References (`TagRegistry.lean` — 2026-12-26):** two Wikidata items were wrong (one is a person), and seven notes now name the right section or statement.
 - **Verification (`RootGates.lean`, `pins/partial_domain_junk.txt`):** Measured on stock Lean `v4.37.0`: `70,242` audited and `59,155` generated declarations, `0` errors from the 8 strict linters, `3,044` named pins (three fewer) and `simpAll=6013`. The eight changed browser proofs are accepted by `nanoda_lib`, `con-ron` and `con-leche`, with no axioms.

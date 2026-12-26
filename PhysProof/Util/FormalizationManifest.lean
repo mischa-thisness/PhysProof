@@ -1096,7 +1096,10 @@ def buildEnvManifestJson : TermElabM Json := do
     for (expN, instN, pfN) in valEntries do
       let mut measN : Name := .anonymous
       if let some (.defnInfo instD) := env.find? instN then
-        for c in instD.value.getUsedConstants do
+        let v := instD.value.consumeMData
+        let datum :=
+          if v.isAppOfArity `PhysProof.TestablePrediction.mk 3 then v.getAppArgs[2]! else v
+        for c in datum.getUsedConstants do
           if measMap.contains c then
             measN := c
             break
