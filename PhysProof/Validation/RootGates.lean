@@ -6,7 +6,6 @@ set_option linter.style.longLine false
 
 assert_const_cooccurrence_confined PhysProof.horizontalLift_exists_unconditional
   PhysProof.horizontalLift_unique to
-  PhysProof.parallelTransport_const_loop PhysProof.holonomyGroup_one_mem
 assert_sorry_def_carriers_confined to
 assert_sorry_thm_carriers_confined to
   PhysProof.Constructive.uv_stability
@@ -1498,6 +1497,21 @@ assert_axiom_retired "PhysProof.WheelerDeWitt.PageWoottersMechanismHolds.placeho
 assert_axiom_retired "PhysProof.Pregeometry.MeraEntanglementAreaLawHolds.placeholder"
 assert_axiom_retired "PhysProof.BekensteinVerificationBoundHolds.placeholder"
 assert_axiom_retired "PhysProof.gribov_no_global_gauge_axiom"
+assert_axiom_retired "PhysProof.Pregeometry.RideoutSorkinClassificationHolds.placeholder"
+assert_axiom_retired "PhysProof.Pregeometry.SpinfoamCompositionHolds.placeholder"
+assert_axiom_retired "PhysProof.Pregeometry.VolumeOperatorSelfAdjointHolds.placeholder"
+assert_axiom_retired "PhysProof.Jacobson.VerlindeEntropicGravityHolds.placeholder"
+assert_axiom_retired "PhysProof.Pregeometry.SpinNetworkFromTriangulationHolds.placeholder"
+assert_axiom_retired "PhysProof.Pregeometry.SpinNetworkHolonomyHolds.placeholder"
+assert_axiom_retired "PhysProof.WheelerDeWitt.WdwVsStoneHolds.placeholder"
+assert_axiom_retired "PhysProof.Constructive.mathlib_debt_limit_cluster_decomposition"
+assert_axiom_retired "PhysProof.Constructive.mathlib_debt_limit_temperedness"
+assert_axiom_retired "PhysProof.LCQFT.IsGloballyHyperbolicP.placeholder"
+assert_axiom_retired "PhysProof.LCQFT.CausallyConvexM.placeholder"
+assert_axiom_retired "PhysProof.LCQFT.PreservesOrientationM.placeholder"
+assert_axiom_retired "PhysProof.LieAlgValued1FormIsSmooth.placeholder"
+assert_axiom_retired "PhysProof.LieAlgValued2FormIsSmooth.placeholder"
+assert_axiom_retired "PhysProof.WickTwoPointCompatible.placeholder"
 assert_pure_kernel PhysProof.Constructive.transferMatrix_positive_unconditional
 assert_pure_kernel PhysProof.Constructive.temporalTransferMatrix_positive_unconditional
 assert_pure_kernel PhysProof.WilsonDurhuusFrohlichAreaLaw.abs_wilsonW_durhuusFrohlich_geometric

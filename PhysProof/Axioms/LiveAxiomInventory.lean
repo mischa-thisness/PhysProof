@@ -11,7 +11,7 @@ public meta import PhysProof.Util.AssertPureKernel
 public meta import PhysProof.Util.AssertNativeCount
 public meta import PhysProof.Util.ProjectScope
 
-/-! Live Axiom Inventory — Partition of 59 live project, 0 vendored, and 0 native axioms. -/
+/-! Live Axiom Inventory — Partition of 44 live project, 0 vendored, and 0 native axioms. -/
 
 public section
 
@@ -26,11 +26,11 @@ theorem unlistedLiveAxiomItems_eq_categories :
       foundationsUnlistedAxioms := by
   decide
 
-theorem unlistedLiveAxiomCount_eq : unlistedLiveAxiomCount = 7 := by
+theorem unlistedLiveAxiomCount_eq : unlistedLiveAxiomCount = 5 := by
   decide
 
 theorem unlistedLiveAxiomItems_category_lengths :
-    constructiveQftUnlistedAxioms.length = 3 ∧
+    constructiveQftUnlistedAxioms.length = 1 ∧
     lieGutUnlistedAxioms.length = 1 ∧
     gaugePrivateUnlistedAxioms.length = 0 ∧
     metatheoryUnlistedAxioms.length = 3 ∧
@@ -49,10 +49,10 @@ theorem frontierResearchAxiomNames_nodup : frontierResearchAxiomNames.Nodup := b
 theorem retiredFrontierResearchItems_nodup : retiredFrontierResearchItems.Nodup := by
   decide
 
-theorem activeFrontierResearchItems_length : activeFrontierResearchItems.length = 44 := by
+theorem activeFrontierResearchItems_length : activeFrontierResearchItems.length = 33 := by
   decide
 
-theorem retiredFrontierResearchItems_length : retiredFrontierResearchItems.length = 15 := by
+theorem retiredFrontierResearchItems_length : retiredFrontierResearchItems.length = 26 := by
   decide
 
 theorem retiredFrontierResearchItems_sub_frontier :
@@ -100,7 +100,7 @@ theorem disjoint_activeMathlibDebt_frontierResearch :
     List.Disjoint activeMathlibDebtItems frontierResearchAxiomNames := by
   rw [List.Disjoint]; decide
 
-theorem allLiveAxiomCount_eq : allLiveAxiomCount = 59 := by
+theorem allLiveAxiomCount_eq : allLiveAxiomCount = 44 := by
   decide
 
 theorem allLiveAxiomItems_nodup : allLiveAxiomItems.Nodup := by
@@ -111,10 +111,10 @@ theorem degenerateStatementItems_subset_allLive :
   decide
 
 theorem degenerateStatementItems_stratum_counts :
-    degenerateStatementItems.length = 8 ∧
+    degenerateStatementItems.length = 6 ∧
     (degenerateStatementItems.filter (· ∈ activeMathlibDebtItems)).length = 3 ∧
     (degenerateStatementItems.filter (· ∈ activeFrontierResearchItems)).length = 0 ∧
-    (degenerateStatementItems.filter (· ∈ unlistedLiveAxiomItems)).length = 5 := by
+    (degenerateStatementItems.filter (· ∈ unlistedLiveAxiomItems)).length = 3 := by
   decide
 
 example : "gribov_no_global_gauge_axiom" ∉ unlistedLiveAxiomItems := by decide
