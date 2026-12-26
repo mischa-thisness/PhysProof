@@ -67,6 +67,7 @@ import PhysProof.Analysis.Matrix.CompanionExponentialGauge
 import PhysProof.Analysis.Matrix.CompanionExponentialGaugeCert
 import PhysProof.Physics.Quantum.PBRTheorem
 import PhysProof.Physics.Quantum.Contextuality.FarkasMagicCert
+import PhysProof.Physics.Quantum.Contextuality.OddPrimeStabilizerWeyl
 import PhysProof.Physics.Quantum.Contextuality.PeresMerminMagicSquare
 import PhysProof.Physics.Quantum.Contextuality.StabilizerPolytopeFarkas
 import PhysProof.Targets.SpectralGapUndecidability
@@ -162,13 +163,41 @@ import PhysProof.ThirdParty.DeepMind.QuantumSpinKMS.ThermodynamicLimit
 import PhysProof.ThirdParty.DeepMind.AQFTDHR.Parastatistics
 import PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.NoQubitCodes
 import PhysProof.Foundations.Pregeometry.TensorNetwork
+import PhysProof.Physics.Quantum.WheelerDeWitt
 import PhysProof.Physics.QFT.Constructive.ClusterExpansion
 import PhysProof.ThirdParty.DeepMind.Chaitin.Chaitin
 import PhysProof.ThirdParty.DeepMind.Chaitin.Sorites
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 232 root headlines (268 total with Wave1/2A/2A2/2B/2B2/2C/3). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 237 root headlines (276 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
 
 set_option linter.style.longLine false
+
+headline_scope PhysProof.WheelerDeWitt.page_wootters_mechanism
+  (pillar := "gravity-holography")
+  (source := "Page and Wootters (1983); Moreva et al. (2014): a clock and a system in a joint state \
+    that the total Hamiltonian annihilates; seen from the clock, the system follows Schrodinger's equation.")
+  (grade := clauses "finite-dimensional clock and system, no interaction")
+  (axioms := [])
+  (not_verified := "Clocks with infinitely many states, a clock that interacts with the system, and the \
+    Wheeler-DeWitt equation of gravity.")
+
+headline_scope PhysProof.Pregeometry.tensorNetwork_contraction_area_law
+  (pillar := "gravity-holography")
+  (source := "The min-cut bound for tensor networks: the entropy of a region is at most the logarithm of \
+    the product of the bond dimensions on the cut.")
+  (grade := clauses "finite networks, the cut given by a vertex set")
+  (axioms := [])
+  (not_verified := "Equality (the Ryu-Takayanagi formula), networks with infinitely many tensors, and any \
+    link to a curved spacetime.")
+
+headline_scope PhysProof.Pregeometry.mera_circuit_log_area_law
+  (pillar := "gravity-holography")
+  (source := "Vidal (2007); Swingle (2012): in a binary MERA the entropy of an interval grows at most with \
+    the logarithm of its length.")
+  (grade := clauses "finite binary MERA, upper bound (4 log2 l + 5) log chi")
+  (axioms := [])
+  (not_verified := "A matching lower bound, the constant c/3 of critical systems, the continuum limit, and \
+    any link to a curved spacetime.")
 
 headline_scope PhysProof.yang_mills_existence_and_mass_gap
   (pillar := "qft-gauge-geometry")
@@ -928,17 +957,34 @@ headline_scope PhysProof.Quantum.Contextuality.StabilizerPolytope.gross_discrete
     Hudson theorem — W(|psi><psi|) >= 0 on (Z/3Z)^2 iff stabilizer.")
   (grade := clauses "single-qutrit (d=3) pure-state iff discrete Hudson")
   (axioms := [])
-  (not_verified := "Odd prime/composite dimensions d > 3, multi-qutrit n >= 2 tensor-product \
-    stabilizer states, and mixed-state Wigner-positive polytope boundaries.")
+  (not_verified := "Composite dimensions (other odd primes: gross_discrete_hudson_odd_prime_weyl_iff), \
+    several qutrits, and mixed states.")
 
 headline_scope PhysProof.Quantum.Contextuality.FarkasMagicCert.farkas_magic_cic0_certificate
   (pillar := "quantum-info")
-  (source := "Tier-0 pure CIC_0 (0 axioms, 0 quots, 0 opaques) 1-qubit integer-scaled Farkas \
-    separation for truncated |T> (577/1000), |H> (707/1000), and |0> control.")
-  (grade := clauses "pure CIC_0 1q rational Farkas on truncated |T>,|H> & |0>")
+  (source := "Howard and Campbell (2017): robustness of magic, checked by the kernel alone with integers: \
+    sqrt(2) for |H>, sqrt(3) for |T>, 11/5 for |CS>, and the older rational separations.")
+  (grade := clauses "axiom-free, integer data, weights a + b sqrt(d)")
   (axioms := [])
-  (not_verified := "Exact irrational |T>/|H> (interior norms), real hull, complex matrix tie, \
-    concrete 60v 2q |CS> (only abstract-hV sibling in CIC_0) & PM parity.")
+  (not_verified := "Mixtures with arbitrary real weights, the tie to density matrices, |CCZ> and the \
+    qutrit Strange state.")
+
+headline_scope PhysProof.Quantum.Contextuality.GrossHudsonOddPrime.gross_discrete_hudson_odd_prime_weyl_iff
+  (pillar := "quantum-info")
+  (source := "Gross (2006): the discrete Hudson theorem. A pure state has a nonnegative Wigner function \
+    exactly when it is a stabilizer state, a common eigenvector of a line of Weyl operators.")
+  (grade := clauses "one qudit, every odd prime dimension, pure states")
+  (axioms := [])
+  (not_verified := "Several qudits, composite odd dimensions, and mixed states.")
+
+headline_scope PhysProof.Quantum.Contextuality.StabilizerPolytope.pwb_quasiprobability_sample_complexity
+  (pillar := "quantum-info")
+  (source := "Pashayan, Wallman and Bartlett (2015): how many samples estimate a sum weighted by a \
+    quasiprobability, (2/eps^2) M^2 log(2/delta) with M the sum of the absolute values.")
+  (grade := clauses "the sampling step, finite phase space")
+  (axioms := [])
+  (not_verified := "The simulation of a whole circuit with its gates and measurements, and any lower \
+    bound on other methods.")
 
 headline_scope PhysProof.WilsonDurhuusFrohlichAreaLaw.wilsonW_durhuusFrohlich_area_law_beta
   (pillar := "qft-gauge-geometry")
@@ -1918,7 +1964,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_unconditional
     "PhysProof.os_reconstruction_family_axiom"
   ])
 
-assert_headline_scope_count 232
+assert_headline_scope_count 237
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

@@ -61,6 +61,8 @@ import PhysProof.NumberTheory.Pi.PiExponentBridge
 import PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge
 import PhysProof.Analysis.Measure.RapidDecreaseNuclear
 import PhysProof.Foundations.Pregeometry.TensorNetwork
+import PhysProof.Physics.Quantum.WheelerDeWitt
+import PhysProof.Physics.Quantum.Contextuality.OddPrimeStabilizerWeyl
 import PhysProof.Physics.QFT.Constructive.ClusterExpansion
 import PhysProof.Physics.QFT.FreeField.FreeSchwingerOSAxioms
 import PhysProof.Physics.QFT.FreeField.SegalFieldSelfAdjoint
@@ -756,6 +758,20 @@ add_to_phys_tier zero_axiom "quantum-info" PhysProof.Quantum.Contextuality.Farka
 add_to_phys_tier zero_axiom "quantum-info" PhysProof.Quantum.Contextuality.FarkasMagicCert.farkas_convex_hull_impossibility_cic0
 add_to_phys_tier zero_axiom "quantum-info" PhysProof.Quantum.Contextuality.FarkasMagicCert.twoQubit_cs_outside_any_bound3_polytope_cic0
 add_to_phys_tier zero_axiom "quantum-info" PhysProof.Quantum.Contextuality.FarkasMagicCert.peres_mermin_no_nchv_cic0
+add_to_phys_tier zero_axiom "quantum-info" PhysProof.Quantum.Contextuality.FarkasMagicCert.signed_affine_dual_rom_cic0
+add_to_phys_tier zero_axiom "quantum-info" PhysProof.Quantum.Contextuality.FarkasMagicCert.twoQubit_cs_exact_rom_11_5_cic0
+add_to_phys_tier zero_axiom "quantum-info" PhysProof.Quantum.Contextuality.FarkasMagicCert.quad_dual_rom_cic0
+add_to_phys_tier zero_axiom "quantum-info" PhysProof.Quantum.Contextuality.FarkasMagicCert.ketHExact_rom_exact_sqrt2_cic0
+add_to_phys_tier zero_axiom "quantum-info" PhysProof.Quantum.Contextuality.FarkasMagicCert.ketTExact_rom_exact_sqrt3_cic0
+
+add_to_phys_tag "PP-0277" "Hudson, odd primes" PhysProof.Quantum.Contextuality.GrossHudsonOddPrime.gross_discrete_hudson_odd_prime_weyl_iff
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.Quantum.Contextuality.GrossHudsonOddPrime.gross_discrete_hudson_odd_prime_weyl_iff
+add_to_lit_ref ARXIV "quant-ph/0602001" "Gross 2006, one qudit" PhysProof.Quantum.Contextuality.GrossHudsonOddPrime.gross_discrete_hudson_odd_prime_weyl_iff
+
+add_to_phys_tag "PP-0278" "Signed sampling cost" PhysProof.Quantum.Contextuality.StabilizerPolytope.pwb_quasiprobability_sample_complexity
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.Quantum.Contextuality.StabilizerPolytope.pwb_quasiprobability_sample_complexity
+add_to_lit_ref ARXIV "1503.07525" "sampling step" PhysProof.Quantum.Contextuality.StabilizerPolytope.pwb_quasiprobability_sample_complexity
+add_to_lit_ref DOI "10.1103/PhysRevLett.115.070501" "PRL 115 070501" PhysProof.Quantum.Contextuality.StabilizerPolytope.pwb_quasiprobability_sample_complexity
 
 def zUnitsBundle : PhysProof.LocallyTrivialPrincipalBundle ℤˣ ℤˣ Unit Unit :=
   (PhysProof.probeUnitTrivialization (G := ℤˣ)).toLocallyTrivial
@@ -1954,6 +1970,20 @@ add_to_phys_tag "PP-0349" "lattice stand-in +" PhysProof.lattice_to_wightman_unc
 add_to_phys_tier frontier "qft-gauge-geometry" PhysProof.lattice_to_wightman_unconditional_strong
 add_to_lit_ref YM "Clay §1" "named target only" PhysProof.lattice_to_wightman_unconditional_strong
 
+add_to_phys_tag "PP-0271" "Time from a clock" PhysProof.WheelerDeWitt.page_wootters_mechanism
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.WheelerDeWitt.page_wootters_mechanism
+add_to_lit_ref DOI "10.1103/PhysRevD.27.2885" "Page-Wootters 1983" PhysProof.WheelerDeWitt.page_wootters_mechanism
+add_to_lit_ref ARXIV "1310.4691" "Moreva et al. 2014" PhysProof.WheelerDeWitt.page_wootters_mechanism
+
+add_to_phys_tag "PP-0272" "MERA entropy bound" PhysProof.Pregeometry.mera_circuit_log_area_law
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.mera_circuit_log_area_law
+add_to_lit_ref ARXIV "cond-mat/0512165" "Vidal 2007 MERA" PhysProof.Pregeometry.mera_circuit_log_area_law
+add_to_lit_ref ARXIV "0905.1317" "Swingle 2012" PhysProof.Pregeometry.mera_circuit_log_area_law
+
+add_to_phys_tag "PP-0276" "Min-cut entropy bound" PhysProof.Pregeometry.tensorNetwork_contraction_area_law
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.tensorNetwork_contraction_area_law
+add_to_lit_ref ARXIV "0905.1317" "Swingle 2012" PhysProof.Pregeometry.tensorNetwork_contraction_area_law
+
 assert_phys_tags_unique
 verify_phys_tier_kernel_pure
 
@@ -2285,6 +2315,8 @@ assert_premises_not_refutable PhysProof.Quantum.Contextuality.PeresMermin.quantu
 assert_premises_not_refutable PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoCS_rom_exact_eleven_fifths
 assert_premises_not_refutable PhysProof.Quantum.Contextuality.StabilizerPolytope.gross_discrete_hudson_qutrit_iff
 assert_premises_not_refutable PhysProof.Quantum.Contextuality.FarkasMagicCert.farkas_magic_cic0_certificate
+assert_premises_not_refutable PhysProof.Quantum.Contextuality.GrossHudsonOddPrime.gross_discrete_hudson_odd_prime_weyl_iff
+assert_premises_not_refutable PhysProof.Quantum.Contextuality.StabilizerPolytope.pwb_quasiprobability_sample_complexity
 assert_premises_not_refutable PhysProof.WilsonDurhuusFrohlichAreaLaw.wilsonW_durhuusFrohlich_area_law_beta
 assert_premises_not_refutable PhysProof.fms_mechanism_statement
 assert_premises_not_refutable PhysProof.gribov_no_global_gauge
@@ -3455,5 +3487,64 @@ assert_premises_not_refutable PhysProof.OS_massGap_implies_Wightman_massGap_unco
 assert_premises_not_refutable PhysProof.os_reconstruction_with_mass_gap_unconditional
 assert_premises_not_refutable PhysProof.lattice_to_wightman_unconditional
 assert_premises_not_refutable PhysProof.lattice_to_wightman_unconditional_strong
+
+noncomputable def meraWitness : PhysProof.Pregeometry.MERA :=
+  PhysProof.Pregeometry.mera_circuit_entangled_witness.choose
+
+theorem meraWitness_bondDimension : meraWitness.bondDimension = 2 :=
+  PhysProof.Pregeometry.mera_circuit_entangled_witness.choose_spec.choose_spec.2.1
+
+noncomputable def meraCircuitWitness : PhysProof.Pregeometry.MERACircuit meraWitness :=
+  PhysProof.Pregeometry.mera_circuit_entangled_witness.choose_spec.choose
+
+theorem meraCircuitWitness_entangled :
+    0 < PhysProof.Pregeometry.subsystemEntropy meraCircuitWitness.boundaryState
+      (PhysProof.Pregeometry.intervalFinset 0 1) :=
+  PhysProof.Pregeometry.mera_circuit_entangled_witness.choose_spec.choose_spec.2.2.2.2.2.2.1
+
+noncomputable def tensorNetworkWitness : PhysProof.Pregeometry.TensorNetwork (Fin 4) :=
+  PhysProof.Pregeometry.tensorNetwork_contraction_saturated_witness.choose
+
+noncomputable instance tensorNetworkWitness_decAdj : DecidableRel tensorNetworkWitness.graph.Adj :=
+  PhysProof.Pregeometry.tensorNetwork_contraction_saturated_witness.choose_spec.choose
+
+theorem tensorNetworkWitness_cut :
+    (PhysProof.Pregeometry.graphEdgeCut tensorNetworkWitness ({0, 1} : Finset (Fin 4))).card = 2 := by
+  obtain ⟨_, _, _, _, _, h, _⟩ :=
+    PhysProof.Pregeometry.tensorNetwork_contraction_saturated_witness.choose_spec.choose_spec
+  exact h
+
+noncomputable def tensorNetworkDataWitness :
+    PhysProof.Pregeometry.TensorNetworkData tensorNetworkWitness
+      PhysProof.Pregeometry.tensorNetwork_contraction_saturated_witness.choose_spec.choose_spec.choose :=
+  PhysProof.Pregeometry.tensorNetwork_contraction_saturated_witness.choose_spec.choose_spec.choose_spec.choose_spec.choose_spec.choose
+
+register_nontrivial_witness
+  PhysProof.Pregeometry.MERA
+  PhysProof.TagRegistry.meraWitness
+  PhysProof.TagRegistry.meraWitness_bondDimension
+  "binary MERA with two layers, four sites and bond dimension 2"
+
+register_nontrivial_witness
+  PhysProof.Pregeometry.MERACircuit
+  PhysProof.TagRegistry.meraCircuitWitness
+  PhysProof.TagRegistry.meraCircuitWitness_entangled
+  "entangled circuit on four sites: the first two sites have positive entropy"
+
+register_nontrivial_witness
+  PhysProof.Pregeometry.TensorNetwork
+  PhysProof.TagRegistry.tensorNetworkWitness
+  PhysProof.TagRegistry.tensorNetworkWitness_cut
+  "network of four tensors with two bonds across the cut"
+
+register_nontrivial_witness
+  PhysProof.Pregeometry.TensorNetworkData
+  PhysProof.TagRegistry.tensorNetworkDataWitness
+  PhysProof.TagRegistry.tensorNetworkWitness_cut
+  "tensors on that network whose entropy reaches the bound"
+
+assert_premises_not_refutable PhysProof.WheelerDeWitt.page_wootters_mechanism
+assert_premises_not_refutable PhysProof.Pregeometry.tensorNetwork_contraction_area_law
+assert_premises_not_refutable PhysProof.Pregeometry.mera_circuit_log_area_law
 
 end PhysProof.TagRegistry

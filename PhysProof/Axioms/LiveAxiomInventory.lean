@@ -11,7 +11,7 @@ public meta import PhysProof.Util.AssertPureKernel
 public meta import PhysProof.Util.AssertNativeCount
 public meta import PhysProof.Util.ProjectScope
 
-/-! Live Axiom Inventory — Partition of 61 live project, 0 vendored, and 0 native axioms. -/
+/-! Live Axiom Inventory — Partition of 59 live project, 0 vendored, and 0 native axioms. -/
 
 public section
 
@@ -49,10 +49,10 @@ theorem frontierResearchAxiomNames_nodup : frontierResearchAxiomNames.Nodup := b
 theorem retiredFrontierResearchItems_nodup : retiredFrontierResearchItems.Nodup := by
   decide
 
-theorem activeFrontierResearchItems_length : activeFrontierResearchItems.length = 46 := by
+theorem activeFrontierResearchItems_length : activeFrontierResearchItems.length = 44 := by
   decide
 
-theorem retiredFrontierResearchItems_length : retiredFrontierResearchItems.length = 13 := by
+theorem retiredFrontierResearchItems_length : retiredFrontierResearchItems.length = 15 := by
   decide
 
 theorem retiredFrontierResearchItems_sub_frontier :
@@ -100,7 +100,7 @@ theorem disjoint_activeMathlibDebt_frontierResearch :
     List.Disjoint activeMathlibDebtItems frontierResearchAxiomNames := by
   rw [List.Disjoint]; decide
 
-theorem allLiveAxiomCount_eq : allLiveAxiomCount = 61 := by
+theorem allLiveAxiomCount_eq : allLiveAxiomCount = 59 := by
   decide
 
 theorem allLiveAxiomItems_nodup : allLiveAxiomItems.Nodup := by
@@ -124,6 +124,8 @@ example : "BekensteinVerificationBoundHolds.placeholder" ∉ activeFrontierResea
 example : "OSHamiltonian_axiom" ∈ unlistedLiveAxiomItems := by decide
 example : "riemann_hypothesis_axiom" ∈ activeFrontierResearchItems := by decide
 example : "MyrheimMeyer2dHolds.placeholder" ∉ activeFrontierResearchItems := by decide
+example : "PageWoottersMechanismHolds.placeholder" ∉ activeFrontierResearchItems := by decide
+example : "MeraEntanglementAreaLawHolds.placeholder" ∉ activeFrontierResearchItems := by decide
 example :
     activeMathlibDebtItems.length +
       activeFrontierResearchItems.length +

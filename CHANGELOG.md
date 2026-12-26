@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+- **Quantum Recovery, Tensor Network Bounds, and the Discrete Hudson Theorem for Odd Primes (`PhysProof/QuantumInfo/`, `PhysProof/Foundations/Pregeometry/`, `PhysProof/Physics/Quantum/`, `PhysProof/Validation/`, `references.bib` — 2026-12-25):** all of it rests on `propext`, `Classical.choice` and `Quot.sound` only.
+  - `PetzRecovery`: a channel loses no relative entropy between two states exactly when the Petz map recovers both (`PP-0273`). Finite dimension; the states and their images have full rank.
+  - `UniversalPetzLogBound` (`PP-0274`): the relative entropy that a channel loses bounds the average of `-2 log F` over the rotated Petz maps, with one fixed weight (Junge, Renner, Sutter, Wilde and Winter 2018, Theorem 2.1). Same scope. `UniversalPetzRecovery` has the bound for the averaged channel, for a reference system, and for three systems (`PP-0275`, after Fawzi and Renner 2015).
+  - `TensorNetwork`: the entropy of a region of a finite tensor network is at most the log-dimension of any cut (`PP-0276`). For the binary MERA circuit this gives an upper bound that grows with the logarithm of the interval (`PP-0272`). There is no lower bound.
+  - `WheelerDeWitt.page_wootters_mechanism` (`PP-0271`): in finite dimension and without interaction between clock and system, a stationary total state gives the Schrödinger evolution of the system conditioned on the clock.
+  - `OddPrimeStabilizerWeyl` (`PP-0277`): for one qudit of any odd prime dimension, a pure state has a nonnegative discrete Wigner function exactly when it is a stabilizer state (Gross 2006). Stabilizer state has the standard definition, a joint eigenvector of a maximal commuting set of Weyl operators.
+  - `StabilizerPolytopeFarkas` (`PP-0278`): the sampling step of Pashayan, Wallman and Bartlett (2015), with the number of samples that Hoeffding's inequality gives.
+
+### Changed
+- **Two Empty Axioms Retired (`PhysProof/Axioms/` — 2026-12-25):** `MeraEntanglementAreaLawHolds.placeholder` and `PageWoottersMechanismHolds.placeholder` stood for statements without content. Both names are now theorems with the statements above. Live project axioms go from 61 to 59.
+
 ### Fixed
 - **Evidence Grades That Claimed Too Much (`PhysProof/Validation/`, `formalization.yaml`, `docs/`, `AGENTS.md`, `llms.txt` — 2026-12-25):** `E4` now means that the kernel computes the result from published outcome counts. Of the 11 pure-`CIC_0` experiment certificates, only Hensen (2015) does.
   - `E4` to `E3.5`, because the counts were tallied or fitted outside the kernel: NIST Bell, CMS dimuon, LVK strain gate.

@@ -1095,6 +1095,8 @@ import PhysProof.Physics.Quantum.ClassicalHOM
 import PhysProof.Physics.Quantum.ClassicalTeleportationBound
 import PhysProof.Physics.Quantum.CloningOptimality
 import PhysProof.Physics.Quantum.Contextuality.FarkasMagicCert
+import PhysProof.Physics.Quantum.Contextuality.GrossHudsonOddPrime
+import PhysProof.Physics.Quantum.Contextuality.OddPrimeStabilizerWeyl
 import PhysProof.Physics.Quantum.Contextuality.PeresMerminCert
 import PhysProof.Physics.Quantum.Contextuality.PeresMerminMagicSquare
 import PhysProof.Physics.Quantum.Contextuality.StabilizerPolytopeFarkas
@@ -1217,11 +1219,14 @@ import PhysProof.QuantumInfo.Ket
 import PhysProof.QuantumInfo.LiebRobinson
 import PhysProof.QuantumInfo.MState
 import PhysProof.QuantumInfo.POVM
+import PhysProof.QuantumInfo.PetzRecovery
 import PhysProof.QuantumInfo.Prob
 import PhysProof.QuantumInfo.Qubit
 import PhysProof.QuantumInfo.Relative
 import PhysProof.QuantumInfo.SSA
 import PhysProof.QuantumInfo.TraceDistance
+import PhysProof.QuantumInfo.UniversalPetzLogBound
+import PhysProof.QuantumInfo.UniversalPetzRecovery
 import PhysProof.QuantumInfo.VonNeumann
 import PhysProof.Targets.CapstoneVacuityAudit
 import PhysProof.Targets.ConstructiveProofChain

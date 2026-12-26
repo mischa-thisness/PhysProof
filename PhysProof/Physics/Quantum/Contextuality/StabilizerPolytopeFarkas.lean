@@ -1,6 +1,9 @@
 import PhysProof.Physics.Quantum.Pauli
+import PhysProof.Physics.Quantum.Contextuality.FarkasMagicCert
 import PhysProof.Util.AssertPureKernel
+import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Matrix.PosDef
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Data.ZMod.Basic
@@ -8,7 +11,7 @@ import Mathlib.LinearAlgebra.Matrix.Kronecker
 import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Util.AssertNoSorry
 
-/-! Stabilizer Polytopes — Farkas magic witnesses, robustness of magic, and Wigner monotonicity. -/
+/-! Stabilizer Polytopes — Farkas magic witnesses, robustness of magic, Wigner monotonicity, exact CIC_0 bridge, and Pashayan-Wallman-Bartlett sample overhead. -/
 
 set_option linter.style.longLine false
 
@@ -3394,6 +3397,547 @@ theorem rhoStrange3_not_qutritStab : ¬ ∃ i : Fin 12, rhoStrange3 = rhoQutritS
   rintro ⟨i, hi⟩
   exact rhoStrange3_not_in_qutritStabPolytope (hi ▸ rhoQutritStab_mem_polytope i)
 
+private def cic0ToStab2Arr (i : Fin 60) : Fin 60 :=
+  match i.val with
+  | 0 => 3 | 1 => 7 | 2 => 11 | 3 => 10 | 4 => 6 | 5 => 2 | 6 => 15 | 7 => 19 | 8 => 23 | 9 => 22
+  | 10 => 18 | 11 => 14 | 12 => 27 | 13 => 31 | 14 => 35 | 15 => 34 | 16 => 30 | 17 => 26 | 18 => 39 | 19 => 43
+  | 20 => 42 | 21 => 38 | 22 => 47 | 23 => 51 | 24 => 50 | 25 => 46 | 26 => 55 | 27 => 59 | 28 => 58 | 29 => 54
+  | 30 => 53 | 31 => 57 | 32 => 56 | 33 => 52 | 34 => 45 | 35 => 49 | 36 => 48 | 37 => 44 | 38 => 37 | 39 => 41
+  | 40 => 40 | 41 => 36 | 42 => 25 | 43 => 29 | 44 => 33 | 45 => 32 | 46 => 28 | 47 => 24 | 48 => 13 | 49 => 17
+  | 50 => 21 | 51 => 20 | 52 => 16 | 53 => 12 | 54 => 1 | 55 => 5 | 56 => 9 | 57 => 8 | 58 => 4 | _ => 0
+
+private def stab2ToCic0Arr (i : Fin 60) : Fin 60 :=
+  match i.val with
+  | 0 => 59 | 1 => 54 | 2 => 5 | 3 => 0 | 4 => 58 | 5 => 55 | 6 => 4 | 7 => 1 | 8 => 57 | 9 => 56
+  | 10 => 3 | 11 => 2 | 12 => 53 | 13 => 48 | 14 => 11 | 15 => 6 | 16 => 52 | 17 => 49 | 18 => 10 | 19 => 7
+  | 20 => 51 | 21 => 50 | 22 => 9 | 23 => 8 | 24 => 47 | 25 => 42 | 26 => 17 | 27 => 12 | 28 => 46 | 29 => 43
+  | 30 => 16 | 31 => 13 | 32 => 45 | 33 => 44 | 34 => 15 | 35 => 14 | 36 => 41 | 37 => 38 | 38 => 21 | 39 => 18
+  | 40 => 40 | 41 => 39 | 42 => 20 | 43 => 19 | 44 => 37 | 45 => 34 | 46 => 25 | 47 => 22 | 48 => 36 | 49 => 35
+  | 50 => 24 | 51 => 23 | 52 => 33 | 53 => 30 | 54 => 29 | 55 => 26 | 56 => 32 | 57 => 31 | 58 => 28 | _ => 27
+
+def cic0ToStab2Equiv : Fin 60 ≃ Fin 60 where
+  toFun := cic0ToStab2Arr
+  invFun := stab2ToCic0Arr
+  left_inv := fun i => by fin_cases i <;> rfl
+  right_inv := fun i => by fin_cases i <;> rfl
+
+theorem cic0_stab2_vertices_exact_bridge (i : Fin 60) (k : Fin 15) :
+    pauli2Expectation (rhoStab2 (cic0ToStab2Equiv i)) k =
+      (FarkasMagicCert.stab2VertexCIC0 i k : ℝ) := by
+  rw [rhoStab2_pauli2Expectation]
+  have h : ∀ a : Fin 60, ∀ b : Fin 15,
+      stab2Vertex (cic0ToStab2Equiv a) b = FarkasMagicCert.stab2VertexCIC0 a b := by
+    decide
+  exact_mod_cast h i k
+
+theorem cic0_cs_target_exact_bridge (k : Fin 15) :
+    pauli2Expectation rhoCS k = (FarkasMagicCert.csPauliScaled k : ℝ) / 2 := by
+  rw [rhoCS_pauli2Expectation]
+  have h : ∀ b : Fin 15, csDualInt b = FarkasMagicCert.csPauliScaled b := by decide
+  rw [h k]
+
+theorem cic0_exact_quad_bloch_bridge :
+    (∀ k : Fin 3,
+      blochH k =
+        ((FarkasMagicCert.ketHExact k).a + (FarkasMagicCert.ketHExact k).b * Real.sqrt 2) / 2) ∧
+    (∀ k : Fin 3,
+      blochT k =
+        ((FarkasMagicCert.ketTExact k).a + (FarkasMagicCert.ketTExact k).b * Real.sqrt 3) / 3) ∧
+    (∀ i : Fin 6, ∀ k : Fin 3,
+      stabVertex1 i k = (FarkasMagicCert.stab1Vertices i k : ℝ)) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro k
+    have hinv2 : 1 / Real.sqrt 2 = Real.sqrt 2 / 2 := by
+      have hpos : (0 : ℝ) < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
+      field_simp
+      linarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
+    have h0 : FarkasMagicCert.ketHExact 0 = ⟨0, 1⟩ := rfl
+    have h1 : FarkasMagicCert.ketHExact 1 = ⟨0, 0⟩ := rfl
+    have h2 : FarkasMagicCert.ketHExact 2 = ⟨0, 1⟩ := rfl
+    fin_cases k
+    · change blochH 0 = ((FarkasMagicCert.ketHExact 0).a + (FarkasMagicCert.ketHExact 0).b * Real.sqrt 2) / 2
+      rw [h0]; simp [blochH, hinv2]
+    · change blochH 1 = ((FarkasMagicCert.ketHExact 1).a + (FarkasMagicCert.ketHExact 1).b * Real.sqrt 2) / 2
+      rw [h1]; simp [blochH]
+    · change blochH 2 = ((FarkasMagicCert.ketHExact 2).a + (FarkasMagicCert.ketHExact 2).b * Real.sqrt 2) / 2
+      rw [h2]; simp [blochH, hinv2]
+  · intro k
+    have hinv3 : 1 / Real.sqrt 3 = Real.sqrt 3 / 3 := by
+      have hpos : (0 : ℝ) < Real.sqrt 3 := Real.sqrt_pos.mpr (by norm_num)
+      field_simp
+      linarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)]
+    have h0 : FarkasMagicCert.ketTExact 0 = ⟨0, 1⟩ := rfl
+    have h1 : FarkasMagicCert.ketTExact 1 = ⟨0, 1⟩ := rfl
+    have h2 : FarkasMagicCert.ketTExact 2 = ⟨0, 1⟩ := rfl
+    fin_cases k
+    · change blochT 0 = ((FarkasMagicCert.ketTExact 0).a + (FarkasMagicCert.ketTExact 0).b * Real.sqrt 3) / 3
+      rw [h0]; simp [blochT, hinv3]
+    · change blochT 1 = ((FarkasMagicCert.ketTExact 1).a + (FarkasMagicCert.ketTExact 1).b * Real.sqrt 3) / 3
+      rw [h1]; simp [blochT, hinv3]
+    · change blochT 2 = ((FarkasMagicCert.ketTExact 2).a + (FarkasMagicCert.ketTExact 2).b * Real.sqrt 3) / 3
+      rw [h2]; simp [blochT, hinv3]
+  · intro i k
+    fin_cases i <;> fin_cases k <;>
+      first
+      | (change (1 : ℝ) = ((1 : Int) : ℝ); norm_num)
+      | (change (-1 : ℝ) = ((-1 : Int) : ℝ); norm_num)
+      | (change (0 : ℝ) = ((0 : Int) : ℝ); norm_num)
+
+private theorem real_exp_convex_two {u v t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
+    Real.exp (t * u + (1 - t) * v) ≤ t * Real.exp u + (1 - t) * Real.exp v := by
+  set m : ℝ := t * u + (1 - t) * v
+  have h1 : 1 + (u - m) ≤ Real.exp (u - m) := by linarith [Real.add_one_le_exp (u - m)]
+  have h2 : 1 + (v - m) ≤ Real.exp (v - m) := by linarith [Real.add_one_le_exp (v - m)]
+  have hcomb : 1 ≤ t * Real.exp (u - m) + (1 - t) * Real.exp (v - m) := by
+    have ha := mul_le_mul_of_nonneg_left h1 ht0
+    have hb := mul_le_mul_of_nonneg_left h2 (by linarith : 0 ≤ 1 - t)
+    have hlin : t * (1 + (u - m)) + (1 - t) * (1 + (v - m)) = 1 := by
+      simp only [m]; ring
+    linarith
+  have hm_pos : 0 < Real.exp m := Real.exp_pos m
+  have hmul := mul_le_mul_of_nonneg_right hcomb (le_of_lt hm_pos)
+  rw [one_mul, add_mul, mul_assoc, mul_assoc, ← Real.exp_add, ← Real.exp_add,
+      sub_add_cancel, sub_add_cancel] at hmul
+  exact hmul
+
+private theorem hoeffding_cgf_bernoulli {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (h : ℝ) :
+    p * Real.exp ((1 - p) * h) + (1 - p) * Real.exp (-p * h) ≤ Real.exp (h ^ 2 / 8) := by
+  rcases eq_or_lt_of_le hp0 with rfl | hp_pos
+  · simp [Real.one_le_exp (by positivity : (0 : ℝ) ≤ h ^ 2 / 8)]
+  rcases eq_or_lt_of_le hp1 with rfl | hp_lt1
+  · simp [Real.one_le_exp (by positivity : (0 : ℝ) ≤ h ^ 2 / 8)]
+  have hden_pos : ∀ x : ℝ, 0 < 1 - p + p * Real.exp x := fun x => by
+    have h1 : 0 < 1 - p := by linarith
+    have h2 : 0 < p * Real.exp x := mul_pos hp_pos (Real.exp_pos x)
+    linarith
+  let g : ℝ → ℝ := fun x => x ^ 2 / 8 - Real.log (1 - p + p * Real.exp x) + p * x
+  let g' : ℝ → ℝ := fun x => x / 4 - (p * Real.exp x) / (1 - p + p * Real.exp x) + p
+  let g'' : ℝ → ℝ := fun x =>
+    1 / 4 - (1 - p) * (p * Real.exp x) / (1 - p + p * Real.exp x) ^ 2
+  have hg_deriv : ∀ x : ℝ, HasDerivAt g (g' x) x := fun x => by
+    have h1 : HasDerivAt (fun t : ℝ => t ^ 2 / 8) (x / 4) x := by
+      have := (hasDerivAt_pow 2 x).div_const 8
+      convert this using 1
+      ring
+    have h2 : HasDerivAt (fun t : ℝ => 1 - p + p * Real.exp t) (p * Real.exp x) x := by
+      have := (hasDerivAt_const x (1 - p)).add ((Real.hasDerivAt_exp x).const_mul p)
+      convert this using 1
+      ring
+    have h3 : HasDerivAt (fun t : ℝ => Real.log (1 - p + p * Real.exp t))
+        ((p * Real.exp x) / (1 - p + p * Real.exp x)) x :=
+      h2.log (ne_of_gt (hden_pos x))
+    have h4 : HasDerivAt (fun t : ℝ => p * t) p x := by
+      simpa using (hasDerivAt_id' x).const_mul p
+    exact (h1.sub h3).add h4
+  have hg'_deriv : ∀ x : ℝ, HasDerivAt g' (g'' x) x := fun x => by
+    have h1 : HasDerivAt (fun t : ℝ => t / 4) (1 / 4) x := by
+      simpa using (hasDerivAt_id' x).div_const 4
+    have hnum : HasDerivAt (fun t : ℝ => p * Real.exp t) (p * Real.exp x) x :=
+      (Real.hasDerivAt_exp x).const_mul p
+    have hden : HasDerivAt (fun t : ℝ => 1 - p + p * Real.exp t) (p * Real.exp x) x := by
+      have := (hasDerivAt_const x (1 - p)).add ((Real.hasDerivAt_exp x).const_mul p)
+      convert this using 1
+      ring
+    have hq : HasDerivAt (fun t : ℝ => (p * Real.exp t) / (1 - p + p * Real.exp t))
+        ((1 - p) * (p * Real.exp x) / (1 - p + p * Real.exp x) ^ 2) x := by
+      have hdiv := hnum.div hden (ne_of_gt (hden_pos x))
+      convert hdiv using 1
+      ring
+    have htot := (h1.sub hq).add (hasDerivAt_const x p)
+    convert htot using 1
+    ring
+  have hg''_nn : ∀ x : ℝ, 0 ≤ g'' x := fun x => by
+    dsimp only [g'']
+    set q : ℝ := (p * Real.exp x) / (1 - p + p * Real.exp x)
+    have hd_ne : 1 - p + p * Real.exp x ≠ 0 := ne_of_gt (hden_pos x)
+    have hsq : 1 / 4 - (1 - p) * (p * Real.exp x) / (1 - p + p * Real.exp x) ^ 2 =
+        (q - 1 / 2) ^ 2 := by
+      dsimp only [q]
+      field_simp [hd_ne]
+      ring
+    rw [hsq]
+    exact sq_nonneg _
+  have hg'_mono : Monotone g' :=
+    monotone_of_deriv_nonneg (fun x => (hg'_deriv x).differentiableAt)
+      (fun x => by rw [(hg'_deriv x).deriv]; exact hg''_nn x)
+  have hg'_zero : g' 0 = 0 := by
+    dsimp only [g']
+    simp
+  have hg_zero : g 0 = 0 := by
+    dsimp only [g]
+    simp
+  have hg_diff : Differentiable ℝ g := fun x => (hg_deriv x).differentiableAt
+  have hg_nn : 0 ≤ g h := by
+    rcases le_total 0 h with h0 | h0
+    · have hmono : MonotoneOn g (Set.Ici 0) :=
+        monotoneOn_of_deriv_nonneg (convex_Ici 0) hg_diff.continuous.continuousOn
+          hg_diff.differentiableOn fun x hx => by
+            rw [(hg_deriv x).deriv]
+            have hx0 : 0 ≤ x := le_of_lt (by simpa [interior_Ici] using hx)
+            rw [← hg'_zero]
+            exact hg'_mono hx0
+      rw [← hg_zero]
+      exact hmono (Set.mem_Ici.mpr le_rfl) h0 h0
+    · have hanti : AntitoneOn g (Set.Iic 0) :=
+        antitoneOn_of_deriv_nonpos (convex_Iic 0) hg_diff.continuous.continuousOn
+          hg_diff.differentiableOn fun x hx => by
+            rw [(hg_deriv x).deriv]
+            have hx0 : x ≤ 0 := le_of_lt (by simpa [interior_Iic] using hx)
+            rw [← hg'_zero]
+            exact hg'_mono hx0
+      rw [← hg_zero]
+      exact hanti h0 (Set.mem_Iic.mpr le_rfl) h0
+  have hlog_le : Real.log (1 - p + p * Real.exp h) ≤ p * h + h ^ 2 / 8 := by
+    dsimp only [g] at hg_nn; linarith
+  have hexp_le := Real.exp_le_exp.mpr hlog_le
+  rw [Real.exp_log (hden_pos h)] at hexp_le
+  have hmul := mul_le_mul_of_nonneg_right hexp_le (le_of_lt (Real.exp_pos (-p * h)))
+  rw [add_mul, mul_assoc p, ← Real.exp_add, ← Real.exp_add] at hmul
+  have he1 : h + -p * h = (1 - p) * h := by ring
+  have he2 : p * h + h ^ 2 / 8 + -p * h = h ^ 2 / 8 := by ring
+  rw [he1, he2, add_comm] at hmul
+  exact hmul
+
+theorem finite_hoeffding_mgf {Ω : Type*} [Fintype Ω]
+    (prob : Ω → ℝ) (hprob_nn : ∀ ω, 0 ≤ prob ω) (hprob_sum : ∑ ω, prob ω = 1)
+    (Y : Ω → ℝ) (M : ℝ) (hM : 0 < M) (hY : ∀ ω, |Y ω| ≤ M) (s : ℝ) :
+    ∑ ω, prob ω * Real.exp (s * (Y ω - ∑ x, prob x * Y x)) ≤ Real.exp (s ^ 2 * M ^ 2 / 2) := by
+  set μ : ℝ := ∑ x, prob x * Y x
+  have h2M_pos : 0 < 2 * M := by linarith
+  have hpt : ∀ ω : Ω, Real.exp (s * Y ω) ≤
+      ((M + Y ω) / (2 * M)) * Real.exp (s * M) + ((M - Y ω) / (2 * M)) * Real.exp (-s * M) := fun ω => by
+    have ⟨hlo, hhi⟩ := abs_le.mp (hY ω)
+    set t : ℝ := (M + Y ω) / (2 * M)
+    have ht0 : 0 ≤ t := div_nonneg (by linarith) (le_of_lt h2M_pos)
+    have ht1 : t ≤ 1 := (div_le_one h2M_pos).mpr (by linarith)
+    have h1mt : 1 - t = (M - Y ω) / (2 * M) := by
+      dsimp only [t]; field_simp [ne_of_gt h2M_pos]; ring
+    have hlin : t * (s * M) + (1 - t) * (-s * M) = s * Y ω := by
+      rw [h1mt]; dsimp only [t]; field_simp [ne_of_gt h2M_pos]; ring
+    have hconv := real_exp_convex_two (u := s * M) (v := -s * M) ht0 ht1
+    rw [hlin, h1mt] at hconv
+    exact hconv
+  have hsum_le : ∑ ω, prob ω * Real.exp (s * Y ω) ≤
+      ((M + μ) / (2 * M)) * Real.exp (s * M) + ((M - μ) / (2 * M)) * Real.exp (-s * M) := by
+    calc ∑ ω, prob ω * Real.exp (s * Y ω)
+        ≤ ∑ ω, prob ω * (((M + Y ω) / (2 * M)) * Real.exp (s * M) +
+            ((M - Y ω) / (2 * M)) * Real.exp (-s * M)) :=
+          Finset.sum_le_sum fun ω _ => mul_le_mul_of_nonneg_left (hpt ω) (hprob_nn ω)
+      _ = (∑ ω, prob ω * ((M + Y ω) / (2 * M))) * Real.exp (s * M) +
+          (∑ ω, prob ω * ((M - Y ω) / (2 * M))) * Real.exp (-s * M) := by
+          simp_rw [mul_add, ← mul_assoc]
+          rw [Finset.sum_add_distrib, ← Finset.sum_mul, ← Finset.sum_mul]
+      _ = ((M + μ) / (2 * M)) * Real.exp (s * M) + ((M - μ) / (2 * M)) * Real.exp (-s * M) := by
+          have ha : ∑ ω, prob ω * ((M + Y ω) / (2 * M)) = (M + μ) / (2 * M) := by
+            have : ∀ ω, prob ω * ((M + Y ω) / (2 * M)) = (prob ω * M + prob ω * Y ω) / (2 * M) :=
+              fun ω => by ring
+            simp_rw [this, ← Finset.sum_div, Finset.sum_add_distrib, ← Finset.sum_mul, hprob_sum, one_mul]
+            rfl
+          have hb : ∑ ω, prob ω * ((M - Y ω) / (2 * M)) = (M - μ) / (2 * M) := by
+            have : ∀ ω, prob ω * ((M - Y ω) / (2 * M)) = (prob ω * M - prob ω * Y ω) / (2 * M) :=
+              fun ω => by ring
+            simp_rw [this, ← Finset.sum_div, Finset.sum_sub_distrib, ← Finset.sum_mul, hprob_sum, one_mul]
+            rfl
+          rw [ha, hb]
+  have hμ_abs : |μ| ≤ M := by
+    calc |∑ x, prob x * Y x|
+        ≤ ∑ x, |prob x * Y x| := Finset.abs_sum_le_sum_abs _ _
+      _ = ∑ x, prob x * |Y x| := Finset.sum_congr rfl fun x _ => by
+            rw [abs_mul, abs_of_nonneg (hprob_nn x)]
+      _ ≤ ∑ x, prob x * M := Finset.sum_le_sum fun x _ =>
+            mul_le_mul_of_nonneg_left (hY x) (hprob_nn x)
+      _ = M := by rw [← Finset.sum_mul, hprob_sum, one_mul]
+  have ⟨hμ_lo, hμ_hi⟩ := abs_le.mp hμ_abs
+  set p : ℝ := (M + μ) / (2 * M)
+  have hp0 : 0 ≤ p := div_nonneg (by linarith) (le_of_lt h2M_pos)
+  have hp1 : p ≤ 1 := (div_le_one h2M_pos).mpr (by linarith)
+  have h1mp : 1 - p = (M - μ) / (2 * M) := by
+    dsimp only [p]; field_simp [ne_of_gt h2M_pos]; ring
+  have hber := hoeffding_cgf_bernoulli hp0 hp1 (2 * s * M)
+  have hshift : ∑ ω, prob ω * Real.exp (s * (Y ω - μ)) =
+      (∑ ω, prob ω * Real.exp (s * Y ω)) * Real.exp (-s * μ) := by
+    rw [Finset.sum_mul]
+    refine Finset.sum_congr rfl fun ω _ => ?_
+    rw [mul_assoc, ← Real.exp_add]
+    congr 2; ring
+  rw [hshift]
+  calc (∑ ω, prob ω * Real.exp (s * Y ω)) * Real.exp (-s * μ)
+      ≤ (((M + μ) / (2 * M)) * Real.exp (s * M) +
+          ((M - μ) / (2 * M)) * Real.exp (-s * M)) * Real.exp (-s * μ) :=
+        mul_le_mul_of_nonneg_right hsum_le (le_of_lt (Real.exp_pos _))
+    _ = p * Real.exp ((1 - p) * (2 * s * M)) + (1 - p) * Real.exp (-p * (2 * s * M)) := by
+        rw [add_mul, mul_assoc, mul_assoc, ← Real.exp_add, ← Real.exp_add, ← h1mp]
+        have he1 : s * M + -s * μ = (1 - p) * (2 * s * M) := by
+          rw [h1mp]; field_simp [ne_of_gt h2M_pos]; ring
+        have he2 : -s * M + -s * μ = -p * (2 * s * M) := by
+          dsimp only [p]; field_simp [ne_of_gt h2M_pos]; ring
+        rw [he1, he2]
+    _ ≤ Real.exp ((2 * s * M) ^ 2 / 8) := hber
+    _ = Real.exp (s ^ 2 * M ^ 2 / 2) := by congr 1; ring
+
+def prodProb {Ω : Type*} {N : ℕ} (prob : Ω → ℝ) (ωs : Fin N → Ω) : ℝ :=
+  ∏ k : Fin N, prob (ωs k)
+
+private theorem prodProb_nonneg {Ω : Type*} {N : ℕ} (prob : Ω → ℝ)
+    (hnn : ∀ x, 0 ≤ prob x) (ωs : Fin N → Ω) : 0 ≤ prodProb prob ωs :=
+  Finset.prod_nonneg fun k _ => hnn (ωs k)
+
+private theorem sum_prod_pi {Ω : Type*} [Fintype Ω] (N : ℕ) (f : Ω → ℝ) :
+    (∑ ωs : Fin N → Ω, ∏ k : Fin N, f (ωs k)) = (∑ x : Ω, f x) ^ N := by
+  have h := (Fintype.prod_sum (fun (_ : Fin N) (x : Ω) => f x)).symm
+  simpa [Finset.prod_const, Finset.card_univ, Fintype.card_fin] using h
+
+theorem finite_hoeffding_upper_tail {Ω : Type*} [Fintype Ω]
+    (prob : Ω → ℝ) (hprob_nn : ∀ ω, 0 ≤ prob ω) (hprob_sum : ∑ ω, prob ω = 1)
+    (Y : Ω → ℝ) (M ε : ℝ) (hM : 0 < M) (hε : 0 < ε) (hY : ∀ ω, |Y ω| ≤ M)
+    (N : ℕ) (hN : 0 < N) :
+    (∑ ωs : Fin N → Ω,
+      if (∑ k : Fin N, Y (ωs k)) / (N : ℝ) - (∑ x, prob x * Y x) ≥ ε then prodProb prob ωs else 0) ≤
+    Real.exp (-(N : ℝ) * ε ^ 2 / (2 * M ^ 2)) := by
+  set μ : ℝ := ∑ x, prob x * Y x
+  set s : ℝ := ε / M ^ 2
+  have hs_pos : 0 < s := div_pos hε (sq_pos_of_pos hM)
+  have hN_pos : (0 : ℝ) < N := Nat.cast_pos.mpr hN
+  have hmarkov :
+      (∑ ωs : Fin N → Ω, if (∑ k : Fin N, Y (ωs k)) / (N : ℝ) - μ ≥ ε then prodProb prob ωs else 0) ≤
+      Real.exp (-s * (N : ℝ) * ε) *
+        ∑ ωs : Fin N → Ω, prodProb prob ωs * Real.exp (s * ∑ k : Fin N, (Y (ωs k) - μ)) := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_le_sum fun ωs _ => ?_
+    have hp_nn : 0 ≤ prodProb prob ωs := prodProb_nonneg prob hprob_nn ωs
+    split_ifs with hge
+    · have hsum_ge : (N : ℝ) * ε ≤ ∑ k : Fin N, (Y (ωs k) - μ) := by
+        have h1 : ε + μ ≤ (∑ k : Fin N, Y (ωs k)) / (N : ℝ) := by linarith
+        have h2 := (le_div_iff₀ hN_pos).mp h1
+        rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+        linarith
+      have hexp_ge : 1 ≤ Real.exp (-s * (N : ℝ) * ε) * Real.exp (s * ∑ k : Fin N, (Y (ωs k) - μ)) := by
+        rw [← Real.exp_add]
+        apply Real.one_le_exp
+        have := mul_le_mul_of_nonneg_left hsum_ge (le_of_lt hs_pos)
+        linarith
+      have hmul := mul_le_mul_of_nonneg_left hexp_ge hp_nn
+      linarith
+    · positivity
+  have hmgf_prod :
+      (∑ ωs : Fin N → Ω, prodProb prob ωs * Real.exp (s * ∑ k : Fin N, (Y (ωs k) - μ))) =
+      (∑ x : Ω, prob x * Real.exp (s * (Y x - μ))) ^ N := by
+    rw [← sum_prod_pi N]
+    refine Finset.sum_congr rfl fun ωs _ => ?_
+    unfold prodProb
+    rw [Finset.mul_sum, Real.exp_sum, ← Finset.prod_mul_distrib]
+  have hmgf1 : ∑ x : Ω, prob x * Real.exp (s * (Y x - μ)) ≤ Real.exp (s ^ 2 * M ^ 2 / 2) :=
+    finite_hoeffding_mgf prob hprob_nn hprob_sum Y M hM hY s
+  have hmgf1_nn : 0 ≤ ∑ x : Ω, prob x * Real.exp (s * (Y x - μ)) :=
+    Finset.sum_nonneg fun x _ => mul_nonneg (hprob_nn x) (le_of_lt (Real.exp_pos _))
+  have hpow_le : (∑ x : Ω, prob x * Real.exp (s * (Y x - μ))) ^ N ≤
+      Real.exp ((N : ℝ) * (s ^ 2 * M ^ 2 / 2)) := by
+    have hexp_pow : ∀ n : ℕ, (Real.exp (s ^ 2 * M ^ 2 / 2)) ^ n =
+        Real.exp ((n : ℝ) * (s ^ 2 * M ^ 2 / 2)) := fun n => by
+      induction n with
+      | zero => simp
+      | succ k ih =>
+          rw [pow_succ, ih, ← Real.exp_add]
+          congr 1; push_cast; ring
+    rw [← hexp_pow N]
+    exact pow_le_pow_left₀ hmgf1_nn hmgf1 N
+  calc (∑ ωs : Fin N → Ω, if (∑ k : Fin N, Y (ωs k)) / (N : ℝ) - μ ≥ ε then prodProb prob ωs else 0)
+      ≤ Real.exp (-s * (N : ℝ) * ε) * Real.exp ((N : ℝ) * (s ^ 2 * M ^ 2 / 2)) :=
+        le_trans hmarkov (by
+          rw [hmgf_prod]
+          exact mul_le_mul_of_nonneg_left hpow_le (le_of_lt (Real.exp_pos _)))
+    _ = Real.exp (-s * (N : ℝ) * ε + (N : ℝ) * (s ^ 2 * M ^ 2 / 2)) := (Real.exp_add _ _).symm
+    _ = Real.exp (-(N : ℝ) * ε ^ 2 / (2 * M ^ 2)) := by
+        congr 1
+        dsimp only [s]
+        field_simp [ne_of_gt hM]
+        ring
+
+/-- Hoeffding's inequality for `N` independent draws from a finite distribution. -/
+theorem finite_hoeffding_two_sided {Ω : Type*} [Fintype Ω]
+    (prob : Ω → ℝ) (hprob_nn : ∀ ω, 0 ≤ prob ω) (hprob_sum : ∑ ω, prob ω = 1)
+    (Y : Ω → ℝ) (M ε : ℝ) (hM : 0 < M) (hε : 0 < ε) (hY : ∀ ω, |Y ω| ≤ M)
+    (N : ℕ) (hN : 0 < N) :
+    (∑ ωs : Fin N → Ω,
+      if |(∑ k : Fin N, Y (ωs k)) / (N : ℝ) - (∑ x, prob x * Y x)| ≥ ε then prodProb prob ωs else 0) ≤
+    2 * Real.exp (-(N : ℝ) * ε ^ 2 / (2 * M ^ 2)) := by
+  set μ : ℝ := ∑ x, prob x * Y x
+  have hup := finite_hoeffding_upper_tail prob hprob_nn hprob_sum Y M ε hM hε hY N hN
+  have hlo := finite_hoeffding_upper_tail prob hprob_nn hprob_sum (fun x => -Y x) M ε hM hε
+    (fun x => by rw [abs_neg]; exact hY x) N hN
+  have hneg_mean : (∑ x, prob x * (-Y x)) = -μ := by
+    simp_rw [mul_neg, Finset.sum_neg_distrib]
+    rfl
+  have hsplit : ∀ ωs : Fin N → Ω,
+      (if |(∑ k : Fin N, Y (ωs k)) / (N : ℝ) - μ| ≥ ε then prodProb prob ωs else 0) ≤
+      (if (∑ k : Fin N, Y (ωs k)) / (N : ℝ) - μ ≥ ε then prodProb prob ωs else 0) +
+      (if (∑ k : Fin N, -Y (ωs k)) / (N : ℝ) - (-μ) ≥ ε then prodProb prob ωs else 0) := fun ωs => by
+    have hp_nn : 0 ≤ prodProb prob ωs := prodProb_nonneg prob hprob_nn ωs
+    have hneg_avg : (∑ k : Fin N, -Y (ωs k)) / (N : ℝ) - (-μ) = -((∑ k : Fin N, Y (ωs k)) / (N : ℝ) - μ) := by
+      rw [Finset.sum_neg_distrib]; ring
+    rw [hneg_avg]
+    by_cases h1 : (∑ k : Fin N, Y (ωs k)) / (N : ℝ) - μ ≥ ε
+    · have habs : |(∑ k : Fin N, Y (ωs k)) / (N : ℝ) - μ| ≥ ε := le_trans h1 (le_abs_self _)
+      simp only [habs, h1, ↓reduceIte]
+      split_ifs <;> linarith
+    · by_cases h2 : -((∑ k : Fin N, Y (ωs k)) / (N : ℝ) - μ) ≥ ε
+      · have habs : |(∑ k : Fin N, Y (ωs k)) / (N : ℝ) - μ| ≥ ε := le_trans h2 (neg_le_abs _)
+        simp only [habs, h1, h2, ↓reduceIte, zero_add, le_refl]
+      · have hnot : ¬ |(∑ k : Fin N, Y (ωs k)) / (N : ℝ) - μ| ≥ ε := by
+          intro habs
+          rcases le_or_gt 0 ((∑ k : Fin N, Y (ωs k)) / (N : ℝ) - μ) with hpos | hneg
+          · rw [abs_of_nonneg hpos] at habs; exact h1 habs
+          · rw [abs_of_neg hneg] at habs; exact h2 habs
+        simp only [hnot, h1, h2, ↓reduceIte, add_zero, le_refl]
+  calc (∑ ωs : Fin N → Ω, if |(∑ k : Fin N, Y (ωs k)) / (N : ℝ) - μ| ≥ ε then prodProb prob ωs else 0)
+      ≤ ∑ ωs : Fin N → Ω,
+          ((if (∑ k : Fin N, Y (ωs k)) / (N : ℝ) - μ ≥ ε then prodProb prob ωs else 0) +
+           (if (∑ k : Fin N, -Y (ωs k)) / (N : ℝ) - (-μ) ≥ ε then prodProb prob ωs else 0)) :=
+        Finset.sum_le_sum fun ωs _ => hsplit ωs
+    _ = (∑ ωs : Fin N → Ω, if (∑ k : Fin N, Y (ωs k)) / (N : ℝ) - μ ≥ ε then prodProb prob ωs else 0) +
+        (∑ ωs : Fin N → Ω, if (∑ k : Fin N, -Y (ωs k)) / (N : ℝ) - (-μ) ≥ ε then prodProb prob ωs else 0) :=
+        Finset.sum_add_distrib
+    _ ≤ Real.exp (-(N : ℝ) * ε ^ 2 / (2 * M ^ 2)) + Real.exp (-(N : ℝ) * ε ^ 2 / (2 * M ^ 2)) := by
+        rw [← hneg_mean]
+        exact add_le_add hup hlo
+    _ = 2 * Real.exp (-(N : ℝ) * ε ^ 2 / (2 * M ^ 2)) := by ring
+
+noncomputable def pwbSamplingProb {Ω : Type*} [Fintype Ω] (q : Ω → ℝ) (ω : Ω) : ℝ :=
+  |q ω| / ∑ x, |q x|
+
+noncomputable def pwbEstimator {Ω : Type*} [Fintype Ω] (q f : Ω → ℝ) (ω : Ω) : ℝ :=
+  (if 0 ≤ q ω then (∑ x, |q x|) else -(∑ x, |q x|)) * f ω
+
+theorem pwbSamplingProb_nonneg {Ω : Type*} [Fintype Ω] (q : Ω → ℝ) (ω : Ω) :
+    0 ≤ pwbSamplingProb q ω :=
+  div_nonneg (abs_nonneg _) (Finset.sum_nonneg fun _ _ => abs_nonneg _)
+
+theorem pwbSamplingProb_sum {Ω : Type*} [Fintype Ω] (q : Ω → ℝ) (hM : 0 < ∑ x, |q x|) :
+    ∑ ω, pwbSamplingProb q ω = 1 := by
+  unfold pwbSamplingProb
+  rw [← Finset.sum_div, div_self (ne_of_gt hM)]
+
+theorem pwbEstimator_unbiased {Ω : Type*} [Fintype Ω] (q f : Ω → ℝ) (hM : 0 < ∑ x, |q x|) :
+    ∑ ω, pwbSamplingProb q ω * pwbEstimator q f ω = ∑ ω, q ω * f ω := by
+  refine Finset.sum_congr rfl fun ω _ => ?_
+  unfold pwbSamplingProb pwbEstimator
+  have hM_ne : ∑ x, |q x| ≠ 0 := ne_of_gt hM
+  split_ifs with hq
+  · rw [abs_of_nonneg hq]; field_simp [hM_ne]
+  · rw [abs_of_neg (lt_of_not_ge hq)]; field_simp [hM_ne]
+
+theorem pwbEstimator_bound {Ω : Type*} [Fintype Ω] (q f : Ω → ℝ)
+    (hf : ∀ ω, |f ω| ≤ 1) (ω : Ω) :
+    |pwbEstimator q f ω| ≤ ∑ x, |q x| := by
+  unfold pwbEstimator
+  have hM_nn : 0 ≤ ∑ x, |q x| := Finset.sum_nonneg fun _ _ => abs_nonneg _
+  rw [abs_mul]
+  have hsgn : |if 0 ≤ q ω then ∑ x, |q x| else -(∑ x, |q x|)| = ∑ x, |q x| := by
+    split_ifs <;> simp [abs_of_nonneg hM_nn]
+  rw [hsgn]
+  calc (∑ x, |q x|) * |f ω| ≤ (∑ x, |q x|) * 1 := mul_le_mul_of_nonneg_left (hf ω) hM_nn
+    _ = ∑ x, |q x| := mul_one _
+
+/-- Pashayan, Wallman and Bartlett (2015), the sampling step: to estimate `∑ q f` for a signed distribution `q` and
+`|f| ≤ 1` to within `ε`, except with probability `δ`, `(2 / ε²) (∑ |q|)² log (2 / δ)` samples are enough. -/
+theorem pwb_quasiprobability_sample_complexity {Ω : Type*} [Fintype Ω]
+    (q f : Ω → ℝ) (hM : 0 < ∑ x, |q x|) (hf : ∀ ω, |f ω| ≤ 1)
+    (ε δ : ℝ) (hε : 0 < ε) (hδ : 0 < δ)
+    (N : ℕ) (hN_pos : 0 < N)
+    (hN_bound : (2 / ε ^ 2) * (∑ x, |q x|) ^ 2 * Real.log (2 / δ) ≤ (N : ℝ)) :
+    (∑ ωs : Fin N → Ω,
+      if |(∑ k : Fin N, pwbEstimator q f (ωs k)) / (N : ℝ) - (∑ x, q x * f x)| ≥ ε
+      then prodProb (pwbSamplingProb q) ωs else 0) ≤ δ := by
+  set M : ℝ := ∑ x, |q x|
+  have htail := finite_hoeffding_two_sided (pwbSamplingProb q)
+    (pwbSamplingProb_nonneg q) (pwbSamplingProb_sum q hM)
+    (pwbEstimator q f) M ε hM hε (pwbEstimator_bound q f hf) N hN_pos
+  rw [pwbEstimator_unbiased q f hM] at htail
+  have hden_pos : 0 < 2 * M ^ 2 := by positivity
+  have hexp_arg : -(N : ℝ) * ε ^ 2 / (2 * M ^ 2) ≤ Real.log (δ / 2) := by
+    have hmul := mul_le_mul_of_nonneg_right hN_bound (le_of_lt (div_pos (sq_pos_of_pos hε) hden_pos))
+    have hlhs : (2 / ε ^ 2) * M ^ 2 * Real.log (2 / δ) * (ε ^ 2 / (2 * M ^ 2)) = Real.log (2 / δ) := by
+      field_simp [ne_of_gt hε, ne_of_gt hM]
+    have hrhs : (N : ℝ) * (ε ^ 2 / (2 * M ^ 2)) = (N : ℝ) * ε ^ 2 / (2 * M ^ 2) := by ring
+    rw [hlhs, hrhs] at hmul
+    have hlog_inv : Real.log (δ / 2) = -Real.log (2 / δ) := by
+      rw [Real.log_div (ne_of_gt hδ) (by norm_num), Real.log_div (by norm_num) (ne_of_gt hδ)]
+      ring
+    have hneg_eq : -(N : ℝ) * ε ^ 2 / (2 * M ^ 2) = -((N : ℝ) * ε ^ 2 / (2 * M ^ 2)) := by ring
+    rw [hneg_eq, hlog_inv]
+    linarith
+  have hexp_le : 2 * Real.exp (-(N : ℝ) * ε ^ 2 / (2 * M ^ 2)) ≤ δ := by
+    have h1 := Real.exp_le_exp.mpr hexp_arg
+    rw [Real.exp_log (div_pos hδ (by norm_num))] at h1
+    linarith
+  exact le_trans htail hexp_le
+
+/-- The sampling bound for the Wigner function of a qutrit, written with its negativity. -/
+theorem pwb_gross_wigner_sample_complexity (ρ : Mat3) (htr : Matrix.trace ρ = 1)
+    (f : Phase3 → ℝ) (hf : ∀ u, |f u| ≤ 1)
+    (ε δ : ℝ) (hε : 0 < ε) (hδ : 0 < δ)
+    (N : ℕ) (hN_pos : 0 < N)
+    (hN_bound : (2 / ε ^ 2) * (1 + 2 * wignerNegativity (grossWigner ρ)) ^ 2 * Real.log (2 / δ) ≤ (N : ℝ)) :
+    (∑ ωs : Fin N → Phase3,
+      if |(∑ k : Fin N, pwbEstimator (grossWigner ρ) f (ωs k)) / (N : ℝ) -
+          (∑ u : Phase3, grossWigner ρ u * f u)| ≥ ε
+      then prodProb (pwbSamplingProb (grossWigner ρ)) ωs else 0) ≤ δ := by
+  have hqp : IsQuasiprob3 (grossWigner ρ) := grossWigner_isQuasiprob ρ htr
+  have hL1 : ∑ u : Phase3, |grossWigner ρ u| = 1 + 2 * wignerNegativity (grossWigner ρ) :=
+    wignerL1_eq_one_add_two_neg (grossWigner ρ) hqp
+  have hM_pos : 0 < ∑ u : Phase3, |grossWigner ρ u| := by
+    rw [hL1]; linarith [wignerNegativity_nonneg (grossWigner ρ)]
+  rw [← hL1] at hN_bound
+  exact pwb_quasiprobability_sample_complexity (grossWigner ρ) f hM_pos hf ε δ hε hδ N hN_pos hN_bound
+
+noncomputable def depolWigner3 (p : ℝ) (w : Phase3 → ℝ) (u : Phase3) : ℝ :=
+  (1 - p) * w u + p / 9
+
+/-- Depolarizing noise of strength `p` lowers the negativity at least by the factor `1 - p`. -/
+theorem wignerNegativity_depol_le (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
+    (w : Phase3 → ℝ) :
+    wignerNegativity (depolWigner3 p w) ≤ (1 - p) * wignerNegativity w := by
+  unfold wignerNegativity depolWigner3
+  rw [Finset.mul_sum]
+  refine Finset.sum_le_sum fun u _ => ?_
+  apply max_le
+  · exact mul_nonneg (by linarith) (le_max_left 0 _)
+  · have h1 : -((1 - p) * w u + p / 9) ≤ (1 - p) * (-w u) := by linarith
+    exact le_trans h1 (mul_le_mul_of_nonneg_left (le_max_right 0 (-w u)) (by linarith))
+
+/-- The sampling bound for a state written as a signed mixture with coefficients `c`. It does not optimize over `c`. -/
+theorem signed_mixture_sample_complexity {m : ℕ} (c : Fin m → ℝ) (hsum : ∑ i, c i = 1)
+    (f : Fin m → ℝ) (hf : ∀ i, |f i| ≤ 1)
+    (ε δ : ℝ) (hε : 0 < ε) (hδ : 0 < δ)
+    (N : ℕ) (hN_pos : 0 < N)
+    (hN_bound : (2 / ε ^ 2) * (∑ i, |c i|) ^ 2 * Real.log (2 / δ) ≤ (N : ℝ)) :
+    (∑ ωs : Fin N → Fin m,
+      if |(∑ k : Fin N, pwbEstimator c f (ωs k)) / (N : ℝ) - (∑ i, c i * f i)| ≥ ε
+      then prodProb (pwbSamplingProb c) ωs else 0) ≤ δ := by
+  have hM_ge : (1 : ℝ) ≤ ∑ i, |c i| := by
+    calc (1 : ℝ) = |∑ i, c i| := by rw [hsum, abs_one]
+      _ ≤ ∑ i, |c i| := Finset.abs_sum_le_sum_abs _ _
+  exact pwb_quasiprobability_sample_complexity c f (by linarith) hf ε δ hε hδ N hN_pos hN_bound
+
+/-- The factor `(∑ |q|)²` for examples: `25 / 9` for the Wigner function of the qutrit Strange state, `1` for the
+stabilizer states, and lower bounds `121 / 25` and `9` for signed mixtures of the CS and the Strange state. -/
+theorem pwb_overhead_exact_benchmarks :
+    (1 + 2 * wignerNegativity (grossWigner rhoStrange3)) ^ 2 = (25 / 9 : ℝ) ∧
+    (∀ i : Fin 12, (1 + 2 * wignerNegativity (grossWigner (rhoQutritStab i))) ^ 2 = 1) ∧
+    (∀ c : Fin 60 → ℝ, rhoCS = ∑ i : Fin 60, (c i : ℂ) • rhoStab2 i →
+      (121 / 25 : ℝ) ≤ (∑ i : Fin 60, |c i|) ^ 2) ∧
+    (∀ c : Fin 12 → ℝ, rhoStrange3 = ∑ i : Fin 12, (c i : ℂ) • rhoQutritStab i →
+      (9 : ℝ) ≤ (∑ i : Fin 12, |c i|) ^ 2) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [grossWigner_strange_negativity]; norm_num
+  · intro i; rw [wignerNegativity_qutritStab_eq_zero i]; norm_num
+  · intro c hc
+    have h := rhoCS_rom_ge_eleven_fifths c hc
+    nlinarith
+  · intro c hc
+    have h := rhoStrange3_rom_ge_three c hc
+    nlinarith
+
 end PhysProof.Quantum.Contextuality.StabilizerPolytope
 
 assert_no_sorry PhysProof.Quantum.Contextuality.StabilizerPolytope.blochDensity_posSemidef
@@ -3561,3 +4105,24 @@ assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.gross_disc
 assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.ketZero3_norm
 assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.ketStrange3_norm
 assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.rhoStrange3_not_qutritStab
+assert_no_sorry PhysProof.Quantum.Contextuality.StabilizerPolytope.cic0_stab2_vertices_exact_bridge
+assert_no_sorry PhysProof.Quantum.Contextuality.StabilizerPolytope.cic0_cs_target_exact_bridge
+assert_no_sorry PhysProof.Quantum.Contextuality.StabilizerPolytope.cic0_exact_quad_bloch_bridge
+assert_no_sorry PhysProof.Quantum.Contextuality.StabilizerPolytope.finite_hoeffding_two_sided
+assert_no_sorry PhysProof.Quantum.Contextuality.StabilizerPolytope.pwb_quasiprobability_sample_complexity
+assert_no_sorry PhysProof.Quantum.Contextuality.StabilizerPolytope.pwb_gross_wigner_sample_complexity
+assert_no_sorry PhysProof.Quantum.Contextuality.StabilizerPolytope.signed_mixture_sample_complexity
+assert_no_sorry PhysProof.Quantum.Contextuality.StabilizerPolytope.pwb_overhead_exact_benchmarks
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.cic0_stab2_vertices_exact_bridge
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.cic0_cs_target_exact_bridge
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.cic0_exact_quad_bloch_bridge
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.finite_hoeffding_mgf
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.finite_hoeffding_upper_tail
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.finite_hoeffding_two_sided
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.pwbEstimator_unbiased
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.pwbEstimator_bound
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.pwb_quasiprobability_sample_complexity
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.pwb_gross_wigner_sample_complexity
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.wignerNegativity_depol_le
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.signed_mixture_sample_complexity
+assert_pure_kernel PhysProof.Quantum.Contextuality.StabilizerPolytope.pwb_overhead_exact_benchmarks
