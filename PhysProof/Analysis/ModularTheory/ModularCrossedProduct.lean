@@ -19,6 +19,8 @@ open scoped ENNReal Topology ComplexConjugate InnerProductSpace Pointwise
 noncomputable section
 abbrev L2R (H : Type u) [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] :
     Type u := Lp H 2 (volume : Measure ℝ)
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure ImplementedFlow (H : Type u) [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] [CompleteSpace H] where
   M : VonNeumannAlgebra H

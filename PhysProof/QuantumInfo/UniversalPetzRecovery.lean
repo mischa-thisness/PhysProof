@@ -18,7 +18,7 @@ namespace PhysProof.QuantumInfo.UniversalPetzRecovery
 
 universe u
 
-open PhysProof.QuantumInfo.PetzRecovery
+open PhysProof.QuantumInfo.PetzRecovery PhysProof.QuantumInfo.ChannelAdjoint
 
 section UniversalJRSWWRecovery
 
@@ -173,14 +173,14 @@ theorem integral_beta0 : ∫ t : ℝ, beta0 t = 1 := by
 
 private lemma continuous_cpow_imag_entry {d : Type*} [Fintype d] [DecidableEq d]
     {A : Matrix d d ℂ} (hA : A.PosDef) (a b : ℝ) (i j : d) :
-    Continuous (fun t : ℝ => hA.cpow ((a : ℂ) + Complex.I * ((b * t : ℝ) : ℂ)) i j) := by
-  have hfun : (fun t : ℝ => hA.cpow ((a : ℂ) + Complex.I * ((b * t : ℝ) : ℂ)) i j) =
+    Continuous (fun t : ℝ => posDefCpow hA ((a : ℂ) + Complex.I * ((b * t : ℝ) : ℂ)) i j) := by
+  have hfun : (fun t : ℝ => posDefCpow hA ((a : ℂ) + Complex.I * ((b * t : ℝ) : ℂ)) i j) =
       fun t : ℝ => ∑ k : d,
         (hA.isHermitian.eigenvectorUnitary : Matrix d d ℂ) i k *
           ((hA.isHermitian.eigenvalues k : ℂ) ^ ((a : ℂ) + Complex.I * ((b * t : ℝ) : ℂ))) *
           star ((hA.isHermitian.eigenvectorUnitary : Matrix d d ℂ) j k) := by
     funext t
-    simp only [Matrix.PosDef.cpow, Matrix.mul_apply, Matrix.diagonal_apply,
+    simp only [posDefCpow, Matrix.mul_apply, Matrix.diagonal_apply,
       Matrix.star_eq_conjTranspose, Matrix.conjTranspose_apply,
       mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
   rw [hfun]
@@ -200,41 +200,41 @@ private lemma continuous_cpow_imag_entry {d : Type*} [Fintype d] [DecidableEq d]
 private lemma continuous_rotatedPetzMap (T : CPTPMap m n) {σ : MState m}
     (hσ : σ.m.PosDef) (hTσ : (T σ).m.PosDef) (Y : Matrix n n ℂ) :
     Continuous (fun t : ℝ => rotatedPetzMap T hσ hTσ t Y) := by
-  have h1 : Continuous (fun t : ℝ => hσ.cpow (((1 : ℂ) + Complex.I * (t : ℂ)) / 2)) := by
+  have h1 : Continuous (fun t : ℝ => posDefCpow hσ (((1 : ℂ) + Complex.I * (t : ℂ)) / 2)) := by
     refine continuous_pi fun i => continuous_pi fun j => ?_
-    have heq : (fun t : ℝ => hσ.cpow (((1 : ℂ) + Complex.I * (t : ℂ)) / 2) i j) =
-        fun t : ℝ => hσ.cpow (((1 / 2 : ℝ) : ℂ) + Complex.I * (((1 / 2 * t : ℝ)) : ℂ)) i j := by
+    have heq : (fun t : ℝ => posDefCpow hσ (((1 : ℂ) + Complex.I * (t : ℂ)) / 2) i j) =
+        fun t : ℝ => posDefCpow hσ (((1 / 2 : ℝ) : ℂ) + Complex.I * (((1 / 2 * t : ℝ)) : ℂ)) i j := by
       funext t; congr 2; push_cast; ring
     rw [heq]; exact continuous_cpow_imag_entry hσ (1 / 2) (1 / 2) i j
-  have h2 : Continuous (fun t : ℝ => hσ.cpow (((1 : ℂ) - Complex.I * (t : ℂ)) / 2)) := by
+  have h2 : Continuous (fun t : ℝ => posDefCpow hσ (((1 : ℂ) - Complex.I * (t : ℂ)) / 2)) := by
     refine continuous_pi fun i => continuous_pi fun j => ?_
-    have heq : (fun t : ℝ => hσ.cpow (((1 : ℂ) - Complex.I * (t : ℂ)) / 2) i j) =
-        fun t : ℝ => hσ.cpow (((1 / 2 : ℝ) : ℂ) + Complex.I * (((-(1 / 2) * t : ℝ)) : ℂ)) i j := by
+    have heq : (fun t : ℝ => posDefCpow hσ (((1 : ℂ) - Complex.I * (t : ℂ)) / 2) i j) =
+        fun t : ℝ => posDefCpow hσ (((1 / 2 : ℝ) : ℂ) + Complex.I * (((-(1 / 2) * t : ℝ)) : ℂ)) i j := by
       funext t; congr 2; push_cast; ring
     rw [heq]; exact continuous_cpow_imag_entry hσ (1 / 2) (-(1 / 2)) i j
-  have h3 : Continuous (fun t : ℝ => hTσ.cpow (-((1 : ℂ) + Complex.I * (t : ℂ)) / 2)) := by
+  have h3 : Continuous (fun t : ℝ => posDefCpow hTσ (-((1 : ℂ) + Complex.I * (t : ℂ)) / 2)) := by
     refine continuous_pi fun i => continuous_pi fun j => ?_
-    have heq : (fun t : ℝ => hTσ.cpow (-((1 : ℂ) + Complex.I * (t : ℂ)) / 2) i j) =
-        fun t : ℝ => hTσ.cpow (((-(1 / 2) : ℝ) : ℂ) + Complex.I * (((-(1 / 2) * t : ℝ)) : ℂ)) i j := by
+    have heq : (fun t : ℝ => posDefCpow hTσ (-((1 : ℂ) + Complex.I * (t : ℂ)) / 2) i j) =
+        fun t : ℝ => posDefCpow hTσ (((-(1 / 2) : ℝ) : ℂ) + Complex.I * (((-(1 / 2) * t : ℝ)) : ℂ)) i j := by
       funext t; congr 2; push_cast; ring
     rw [heq]; exact continuous_cpow_imag_entry hTσ (-(1 / 2)) (-(1 / 2)) i j
-  have h4 : Continuous (fun t : ℝ => hTσ.cpow (-((1 : ℂ) - Complex.I * (t : ℂ)) / 2)) := by
+  have h4 : Continuous (fun t : ℝ => posDefCpow hTσ (-((1 : ℂ) - Complex.I * (t : ℂ)) / 2)) := by
     refine continuous_pi fun i => continuous_pi fun j => ?_
-    have heq : (fun t : ℝ => hTσ.cpow (-((1 : ℂ) - Complex.I * (t : ℂ)) / 2) i j) =
-        fun t : ℝ => hTσ.cpow (((-(1 / 2) : ℝ) : ℂ) + Complex.I * (((1 / 2 * t : ℝ)) : ℂ)) i j := by
+    have heq : (fun t : ℝ => posDefCpow hTσ (-((1 : ℂ) - Complex.I * (t : ℂ)) / 2) i j) =
+        fun t : ℝ => posDefCpow hTσ (((-(1 / 2) : ℝ) : ℂ) + Complex.I * (((1 / 2 * t : ℝ)) : ℂ)) i j := by
       funext t; congr 2; push_cast; ring
     rw [heq]; exact continuous_cpow_imag_entry hTσ (-(1 / 2)) (1 / 2) i j
-  have hadj : Continuous (Matrix.adjointMap T.map) :=
-    ((Matrix.adjointMap T.map).restrictScalars ℝ).continuous_of_finiteDimensional
-  have hmid : Continuous (fun t : ℝ => Matrix.adjointMap T.map
-      (hTσ.cpow (-((1 : ℂ) + Complex.I * (t : ℂ)) / 2) * Y *
-        hTσ.cpow (-((1 : ℂ) - Complex.I * (t : ℂ)) / 2))) :=
+  have hadj : Continuous (adjointMap T.map) :=
+    ((adjointMap T.map).restrictScalars ℝ).continuous_of_finiteDimensional
+  have hmid : Continuous (fun t : ℝ => adjointMap T.map
+      (posDefCpow hTσ (-((1 : ℂ) + Complex.I * (t : ℂ)) / 2) * Y *
+        posDefCpow hTσ (-((1 : ℂ) - Complex.I * (t : ℂ)) / 2))) :=
     hadj.comp ((h3.mul continuous_const).mul h4)
   exact (h1.mul hmid).mul h2
 
 private lemma entry_norm_cpow_imag_le {d : Type*} [Fintype d] [DecidableEq d]
     {A : Matrix d d ℂ} (hA : A.PosDef) (a : ℝ) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ (t : ℝ) (i j : d), ‖hA.cpow ((a : ℂ) + Complex.I * (t : ℂ)) i j‖ ≤ C := by
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (t : ℝ) (i j : d), ‖posDefCpow hA ((a : ℂ) + Complex.I * (t : ℂ)) i j‖ ≤ C := by
   let U : Matrix d d ℂ := hA.isHermitian.eigenvectorUnitary
   let lam : d → ℝ := hA.isHermitian.eigenvalues
   let term : d → d → ℝ := fun i j => ∑ k : d, ‖U i k‖ * (lam k) ^ a * ‖star (U j k)‖
@@ -243,12 +243,12 @@ private lemma entry_norm_cpow_imag_le {d : Type*} [Fintype d] [DecidableEq d]
   let C : ℝ := ∑ i : d, ∑ j : d, term i j
   have hC : 0 ≤ C := Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun j _ => hterm_nn i j
   refine ⟨C, hC, fun t i j => ?_⟩
-  have hentry : hA.cpow ((a : ℂ) + Complex.I * (t : ℂ)) i j =
+  have hentry : posDefCpow hA ((a : ℂ) + Complex.I * (t : ℂ)) i j =
       ∑ k : d, U i k * ((lam k : ℂ) ^ ((a : ℂ) + Complex.I * (t : ℂ))) * star (U j k) := by
-    simp only [Matrix.PosDef.cpow, Matrix.mul_apply, Matrix.diagonal_apply,
+    simp only [posDefCpow, Matrix.mul_apply, Matrix.diagonal_apply,
       Matrix.star_eq_conjTranspose, Matrix.conjTranspose_apply,
       mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, U, lam]
-  have hbound : ‖hA.cpow ((a : ℂ) + Complex.I * (t : ℂ)) i j‖ ≤ term i j := by
+  have hbound : ‖posDefCpow hA ((a : ℂ) + Complex.I * (t : ℂ)) i j‖ ≤ term i j := by
     rw [hentry]
     refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun k _ => ?_)
     rw [norm_mul, norm_mul, Complex.norm_cpow_eq_rpow_re_of_pos (hA.eigenvalues_pos k)]
@@ -295,31 +295,31 @@ private lemma entry_norm_rotatedPetzMap_le (T : CPTPMap m n) {σ : MState m}
   let CAdj : ℝ := (Fintype.card (n × m) : ℝ) * ((Fintype.card n : ℝ) * ((Fintype.card n : ℝ) * CK * CM) * CK)
   let C : ℝ := (Fintype.card m : ℝ) * ((Fintype.card m : ℝ) * Cσ * CAdj) * Cσ
   refine ⟨C, by positivity, fun t i j => ?_⟩
-  have h1 : ∀ x y, ‖hσ.cpow (((1 : ℂ) + Complex.I * (t : ℂ)) / 2) x y‖ ≤ Cσ := fun x y => by
+  have h1 : ∀ x y, ‖posDefCpow hσ (((1 : ℂ) + Complex.I * (t : ℂ)) / 2) x y‖ ≤ Cσ := fun x y => by
     have heq : ((1 : ℂ) + Complex.I * (t : ℂ)) / 2 = ((1 / 2 : ℝ) : ℂ) + Complex.I * (((t / 2 : ℝ)) : ℂ) := by
       push_cast; ring
     rw [heq]; exact hσ_le (t / 2) x y
-  have h2 : ∀ x y, ‖hσ.cpow (((1 : ℂ) - Complex.I * (t : ℂ)) / 2) x y‖ ≤ Cσ := fun x y => by
+  have h2 : ∀ x y, ‖posDefCpow hσ (((1 : ℂ) - Complex.I * (t : ℂ)) / 2) x y‖ ≤ Cσ := fun x y => by
     have heq : ((1 : ℂ) - Complex.I * (t : ℂ)) / 2 = ((1 / 2 : ℝ) : ℂ) + Complex.I * (((-t / 2 : ℝ)) : ℂ) := by
       push_cast; ring
     rw [heq]; exact hσ_le (-t / 2) x y
-  have h3 : ∀ x y, ‖hTσ.cpow (-((1 : ℂ) + Complex.I * (t : ℂ)) / 2) x y‖ ≤ CTσ := fun x y => by
+  have h3 : ∀ x y, ‖posDefCpow hTσ (-((1 : ℂ) + Complex.I * (t : ℂ)) / 2) x y‖ ≤ CTσ := fun x y => by
     have heq : -((1 : ℂ) + Complex.I * (t : ℂ)) / 2 = ((-(1 / 2) : ℝ) : ℂ) + Complex.I * (((-t / 2 : ℝ)) : ℂ) := by
       push_cast; ring
     rw [heq]; exact hTσ_le (-t / 2) x y
-  have h4 : ∀ x y, ‖hTσ.cpow (-((1 : ℂ) - Complex.I * (t : ℂ)) / 2) x y‖ ≤ CTσ := fun x y => by
+  have h4 : ∀ x y, ‖posDefCpow hTσ (-((1 : ℂ) - Complex.I * (t : ℂ)) / 2) x y‖ ≤ CTσ := fun x y => by
     have heq : -((1 : ℂ) - Complex.I * (t : ℂ)) / 2 = ((-(1 / 2) : ℝ) : ℂ) + Complex.I * (((t / 2 : ℝ)) : ℂ) := by
       push_cast; ring
     rw [heq]; exact hTσ_le (t / 2) x y
-  have hmid : ∀ x y, ‖(hTσ.cpow (-((1 : ℂ) + Complex.I * (t : ℂ)) / 2) * Y *
-      hTσ.cpow (-((1 : ℂ) - Complex.I * (t : ℂ)) / 2)) x y‖ ≤ CM :=
+  have hmid : ∀ x y, ‖(posDefCpow hTσ (-((1 : ℂ) + Complex.I * (t : ℂ)) / 2) * Y *
+      posDefCpow hTσ (-((1 : ℂ) - Complex.I * (t : ℂ)) / 2)) x y‖ ≤ CM :=
     entry_norm_mul_le _ _ ((Fintype.card n : ℝ) * CTσ * CY) CTσ (by positivity)
       (entry_norm_mul_le _ _ CTσ CY hCTσ h3 hY_le) h4
-  have hadj : ∀ x y, ‖Matrix.adjointMap T.map (hTσ.cpow (-((1 : ℂ) + Complex.I * (t : ℂ)) / 2) * Y *
-      hTσ.cpow (-((1 : ℂ) - Complex.I * (t : ℂ)) / 2)) x y‖ ≤ CAdj := fun x y => by
+  have hadj : ∀ x y, ‖adjointMap T.map (posDefCpow hTσ (-((1 : ℂ) + Complex.I * (t : ℂ)) / 2) * Y *
+      posDefCpow hTσ (-((1 : ℂ) - Complex.I * (t : ℂ)) / 2)) x y‖ ≤ CAdj := fun x y => by
     rw [adjointMap_eq_of_kraus T K hK, Matrix.sum_apply]
-    let midM := hTσ.cpow (-((1 : ℂ) + Complex.I * (t : ℂ)) / 2) * Y *
-      hTσ.cpow (-((1 : ℂ) - Complex.I * (t : ℂ)) / 2)
+    let midM := posDefCpow hTσ (-((1 : ℂ) + Complex.I * (t : ℂ)) / 2) * Y *
+      posDefCpow hTσ (-((1 : ℂ) - Complex.I * (t : ℂ)) / 2)
     calc ‖∑ r : n × m, ((K r)ᴴ * midM * K r) x y‖
         ≤ ∑ r : n × m, ‖((K r)ᴴ * midM * K r) x y‖ := norm_sum_le _ _
       _ ≤ ∑ _r : n × m, (Fintype.card n : ℝ) * ((Fintype.card n : ℝ) * CK * CM) * CK :=
@@ -329,14 +329,14 @@ private lemma entry_norm_rotatedPetzMap_le (T : CPTPMap m n) {σ : MState m}
                 rw [Matrix.conjTranspose_apply, norm_star]; exact hK_le r b a) hmid) (hK_le r) x y
       _ = CAdj := by simp [CAdj, Finset.sum_const, nsmul_eq_mul]
   exact entry_norm_mul_le
-    (hσ.cpow (((1 : ℂ) + Complex.I * (t : ℂ)) / 2) *
-      Matrix.adjointMap T.map (hTσ.cpow (-((1 : ℂ) + Complex.I * (t : ℂ)) / 2) * Y *
-        hTσ.cpow (-((1 : ℂ) - Complex.I * (t : ℂ)) / 2)))
-    (hσ.cpow (((1 : ℂ) - Complex.I * (t : ℂ)) / 2))
+    (posDefCpow hσ (((1 : ℂ) + Complex.I * (t : ℂ)) / 2) *
+      adjointMap T.map (posDefCpow hTσ (-((1 : ℂ) + Complex.I * (t : ℂ)) / 2) * Y *
+        posDefCpow hTσ (-((1 : ℂ) - Complex.I * (t : ℂ)) / 2)))
+    (posDefCpow hσ (((1 : ℂ) - Complex.I * (t : ℂ)) / 2))
     ((Fintype.card m : ℝ) * Cσ * CAdj) Cσ (by positivity)
-    (entry_norm_mul_le (hσ.cpow (((1 : ℂ) + Complex.I * (t : ℂ)) / 2))
-      (Matrix.adjointMap T.map (hTσ.cpow (-((1 : ℂ) + Complex.I * (t : ℂ)) / 2) * Y *
-        hTσ.cpow (-((1 : ℂ) - Complex.I * (t : ℂ)) / 2)))
+    (entry_norm_mul_le (posDefCpow hσ (((1 : ℂ) + Complex.I * (t : ℂ)) / 2))
+      (adjointMap T.map (posDefCpow hTσ (-((1 : ℂ) + Complex.I * (t : ℂ)) / 2) * Y *
+        posDefCpow hTσ (-((1 : ℂ) - Complex.I * (t : ℂ)) / 2)))
       Cσ CAdj hCσ h1 hadj) h2 i j
 
 private lemma integrable_beta0_mul_rotatedPetzMap_entry (T : CPTPMap m n) {σ : MState m}
@@ -1672,7 +1672,7 @@ private lemma cptpMap_traceRight_apply_ewr {a b : Type*} [Fintype a] [DecidableE
 
 private lemma adjointMap_traceRight_apply {a b : Type u} [Fintype a] [DecidableEq a]
     [Fintype b] [DecidableEq b] (Y : Matrix a a ℂ) :
-    Matrix.adjointMap (CPTPMap.traceRight : CPTPMap (a × b) a).map Y =
+    adjointMap (CPTPMap.traceRight : CPTPMap (a × b) a).map Y =
       Y ⊗ₖ (1 : Matrix b b ℂ) := by
   let K : b → Matrix a (a × b) ℂ := fun k =>
     Matrix.of fun (i : a) (p : a × b) => if p.1 = i ∧ p.2 = k then (1 : ℂ) else 0
@@ -1719,7 +1719,7 @@ private lemma adjointMap_traceRight_apply {a b : Type u} [Fintype a] [DecidableE
 private lemma posDef_cpow_eq_of_unitary_diag {k : Type*} [Fintype k] [DecidableEq k]
     {B : Matrix k k ℂ} (hB : B.PosDef) (Q : Matrix k k ℂ) (hQ1 : Qᴴ * Q = 1) (hQ2 : Q * Qᴴ = 1)
     (ev : k → ℝ) (heq : B = Q * Matrix.diagonal (fun i => (ev i : ℂ)) * Qᴴ) (z : ℂ) :
-    hB.cpow z = Q * Matrix.diagonal (fun i => (ev i : ℂ) ^ z) * Qᴴ := by
+    posDefCpow hB z = Q * Matrix.diagonal (fun i => (ev i : ℂ) ^ z) * Qᴴ := by
   let U : Matrix k k ℂ := hB.isHermitian.eigenvectorUnitary.val
   let lam : k → ℝ := hB.isHermitian.eigenvalues
   have hUU : Uᴴ * U = 1 := Unitary.coe_star_mul_self hB.isHermitian.eigenvectorUnitary
@@ -1749,8 +1749,8 @@ private lemma posDef_cpow_eq_of_unitary_diag {k : Type*} [Fintype k] [DecidableE
     · have hev : (lam j : ℂ) = (ev i : ℂ) := mul_left_cancel₀ hw (by linear_combination hij)
       rw [hev]
       ring
-  have hcpow : hB.cpow z = U * Matrix.diagonal (fun j => (lam j : ℂ) ^ z) * Uᴴ := by
-    simp [Matrix.PosDef.cpow, U, lam, Unitary.conjStarAlgAut_apply, Matrix.star_eq_conjTranspose,
+  have hcpow : posDefCpow hB z = U * Matrix.diagonal (fun j => (lam j : ℂ) ^ z) * Uᴴ := by
+    simp [posDefCpow, U, lam, Unitary.conjStarAlgAut_apply, Matrix.star_eq_conjTranspose,
       Function.comp_def]
   rw [hcpow]
   calc U * Matrix.diagonal (fun j => (lam j : ℂ) ^ z) * Uᴴ
@@ -1766,7 +1766,7 @@ private lemma posDef_cpow_eq_of_unitary_diag {k : Type*} [Fintype k] [DecidableE
 private lemma cpow_smul_one_kronecker [Nonempty d₁] {A : Matrix d₂ d₂ ℂ}
     {c : ℝ} (hc : 0 < c) (hA : A.PosDef)
     (hCA : ((((c : ℝ) : ℂ) • (1 : Matrix d₁ d₁ ℂ)) ⊗ₖ A).PosDef) (z : ℂ) :
-    hCA.cpow z = ((c : ℂ) ^ z • (1 : Matrix d₁ d₁ ℂ)) ⊗ₖ hA.cpow z := by
+    posDefCpow hCA z = ((c : ℂ) ^ z • (1 : Matrix d₁ d₁ ℂ)) ⊗ₖ posDefCpow hA z := by
   let U := hA.isHermitian.eigenvectorUnitary.val
   let lam := hA.isHermitian.eigenvalues
   have hUU : Uᴴ * U = 1 := Unitary.coe_star_mul_self hA.isHermitian.eigenvectorUnitary
@@ -1813,7 +1813,7 @@ private lemma cpow_smul_one_kronecker [Nonempty d₁] {A : Matrix d₂ d₂ ℂ}
 private lemma cpow_relabel_equiv {a b : Type*} [Fintype a] [DecidableEq a]
     [Fintype b] [DecidableEq b] {A : Matrix a a ℂ} (hA : A.PosDef) (e : b ≃ a)
     (hAe : (A.submatrix e e).PosDef) (z : ℂ) :
-    hAe.cpow z = (hA.cpow z).submatrix e e := by
+    posDefCpow hAe z = (posDefCpow hA z).submatrix e e := by
   let P : Matrix b a ℂ := Matrix.of fun i j => if e i = j then 1 else 0
   have hPP' : P * Pᴴ = 1 := by
     ext i j
@@ -1895,9 +1895,9 @@ private lemma cpow_relabel_equiv {a b : Type*} [Fintype a] [DecidableEq a]
   have hdiag_sub2 : (Matrix.diagonal (fun k => (lam k : ℂ) ^ z)).submatrix e e =
       Matrix.diagonal (fun i : b => (lam (e i) : ℂ) ^ z) := by
     ext i j; simp [Matrix.submatrix_apply, Matrix.diagonal_apply, e.injective.eq_iff]
-  rw [← hdiag_sub2, hQe_mul, ← hconj (hA.cpow z)]
-  have hA_cpow : hA.cpow z = U * Matrix.diagonal (fun k => (lam k : ℂ) ^ z) * Uᴴ := by
-    simp [Matrix.PosDef.cpow, U, lam, Unitary.conjStarAlgAut_apply, Matrix.star_eq_conjTranspose,
+  rw [← hdiag_sub2, hQe_mul, ← hconj (posDefCpow hA z)]
+  have hA_cpow : posDefCpow hA z = U * Matrix.diagonal (fun k => (lam k : ℂ) ^ z) * Uᴴ := by
+    simp [posDefCpow, U, lam, Unitary.conjStarAlgAut_apply, Matrix.star_eq_conjTranspose,
       Function.comp_def]
   rw [hA_cpow]
   simp only [Q, Matrix.conjTranspose_mul, Matrix.mul_assoc]
@@ -2015,8 +2015,8 @@ theorem rotatedPetzCPTP_ssa_eq_liftLocal [Nonempty d₁] {ρ : MState (d₁ × d
     have : (MState.uniform : MState d₁).M.mat i₁ i₂ = (((c : ℝ) : ℂ) • (1 : Matrix d₁ d₁ ℂ)) i₁ i₂ :=
       congrFun₂ hu_mat i₁ i₂
     rw [this]
-  have hcpow_B : ∀ z : ℂ, hB.cpow z =
-      (((c : ℂ) ^ z • (1 : Matrix d₁ d₁ ℂ)) ⊗ₖ hBC.cpow z).submatrix
+  have hcpow_B : ∀ z : ℂ, posDefCpow hB z =
+      (((c : ℂ) ^ z • (1 : Matrix d₁ d₁ ℂ)) ⊗ₖ posDefCpow hBC z).submatrix
         (Equiv.prodAssoc d₁ d₂ d₃) (Equiv.prodAssoc d₁ d₂ d₃) := fun z => by
     have hB' : (((((c : ℝ) : ℂ) • (1 : Matrix d₁ d₁ ℂ)) ⊗ₖ ρBC.m).submatrix
         (Equiv.prodAssoc d₁ d₂ d₃) (Equiv.prodAssoc d₁ d₂ d₃)).PosDef := by
@@ -2024,13 +2024,13 @@ theorem rotatedPetzCPTP_ssa_eq_liftLocal [Nonempty d₁] {ρ : MState (d₁ × d
     have h1 := cpow_relabel_equiv hprod_pd (Equiv.prodAssoc d₁ d₂ d₃) hB' z
     rw [cpow_smul_one_kronecker hc hBC hprod_pd z] at h1
     have hcongr : ∀ {M₁ M₂ : Matrix ((d₁ × d₂) × d₃) ((d₁ × d₂) × d₃) ℂ}
-        (h₁ : M₁.PosDef) (h₂ : M₂.PosDef), M₁ = M₂ → h₁.cpow z = h₂.cpow z := by
+        (h₁ : M₁.PosDef) (h₂ : M₂.PosDef), M₁ = M₂ → posDefCpow h₁ z = posDefCpow h₂ z := by
       rintro _ _ _ _ rfl; rfl
     exact (hcongr hB hB' hB_eq).trans h1
-  have hcpow_TB : ∀ z : ℂ, hTB.cpow z =
-      ((c : ℂ) ^ z • (1 : Matrix d₁ d₁ ℂ)) ⊗ₖ hBred.cpow z := fun z => by
+  have hcpow_TB : ∀ z : ℂ, posDefCpow hTB z =
+      ((c : ℂ) ^ z • (1 : Matrix d₁ d₁ ℂ)) ⊗ₖ posDefCpow hBred z := fun z => by
     have hcongr : ∀ {M₁ M₂ : Matrix (d₁ × d₂) (d₁ × d₂) ℂ}
-        (h₁ : M₁.PosDef) (h₂ : M₂.PosDef), M₁ = M₂ → h₁.cpow z = h₂.cpow z := by
+        (h₁ : M₁.PosDef) (h₂ : M₂.PosDef), M₁ = M₂ → posDefCpow h₁ z = posDefCpow h₂ z := by
       rintro _ _ _ _ rfl; rfl
     exact (hcongr hTB hprod_red_pd hTB_eq).trans (cpow_smul_one_kronecker hc hBred hprod_red_pd z)
   have hbasis : ∀ (X₁ : Matrix d₁ d₁ ℂ) (X₂ : Matrix d₂ d₂ ℂ),
@@ -2046,11 +2046,11 @@ theorem rotatedPetzCPTP_ssa_eq_liftLocal [Nonempty d₁] {ρ : MState (d₁ × d
       ext i j
       simp only [Matrix.mul_apply, Matrix.submatrix_apply]
       exact (Equiv.prodAssoc d₁ d₂ d₃).sum_comp (fun p => M (Equiv.prodAssoc d₁ d₂ d₃ i) p * N p (Equiv.prodAssoc d₁ d₂ d₃ j))
-    have hadj_kron : Matrix.adjointMap trC.map
-        ((((c : ℂ) ^ (-z₁) • (1 : Matrix d₁ d₁ ℂ)) ⊗ₖ hBred.cpow (-z₁)) * (X₁ ⊗ₖ X₂) *
-          (((c : ℂ) ^ (-z₂) • (1 : Matrix d₁ d₁ ℂ)) ⊗ₖ hBred.cpow (-z₂))) =
+    have hadj_kron : adjointMap trC.map
+        ((((c : ℂ) ^ (-z₁) • (1 : Matrix d₁ d₁ ℂ)) ⊗ₖ posDefCpow hBred (-z₁)) * (X₁ ⊗ₖ X₂) *
+          (((c : ℂ) ^ (-z₂) • (1 : Matrix d₁ d₁ ℂ)) ⊗ₖ posDefCpow hBred (-z₂))) =
         ((((c : ℂ) ^ (-z₁) * (c : ℂ) ^ (-z₂)) • X₁) ⊗ₖ
-          (Matrix.adjointMap trCloc.map (hBred.cpow (-z₁) * X₂ * hBred.cpow (-z₂)))).submatrix
+          (adjointMap trCloc.map (posDefCpow hBred (-z₁) * X₂ * posDefCpow hBred (-z₂)))).submatrix
           (Equiv.prodAssoc d₁ d₂ d₃) (Equiv.prodAssoc d₁ d₂ d₃) := by
       rw [adjointMap_traceRight_apply, adjointMap_traceRight_apply,
         ← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul]
@@ -2072,10 +2072,10 @@ theorem rotatedPetzCPTP_ssa_eq_liftLocal [Nonempty d₁] {ρ : MState (d₁ × d
       have hnz1 : -((1 : ℂ) + Complex.I * (t : ℂ)) / 2 = -z₁ := by simp only [z₁]; ring
       have hnz2 : -((1 : ℂ) - Complex.I * (t : ℂ)) / 2 = -z₂ := by simp only [z₂]; ring
       simp only [rotatedPetzMap, LinearMap.coe_mk, AddHom.coe_mk, hnz1, hnz2]
-      change hB.cpow z₁ * Matrix.adjointMap trC.map (hTB.cpow (-z₁) * (X₁ ⊗ₖ X₂) * hTB.cpow (-z₂)) *
-          hB.cpow z₂ =
-        (X₁ ⊗ₖ (hBC.cpow z₁ * Matrix.adjointMap trCloc.map (hBred.cpow (-z₁) * X₂ * hBred.cpow (-z₂)) *
-          hBC.cpow z₂)).submatrix (Equiv.prodAssoc d₁ d₂ d₃) (Equiv.prodAssoc d₁ d₂ d₃)
+      change posDefCpow hB z₁ * adjointMap trC.map (posDefCpow hTB (-z₁) * (X₁ ⊗ₖ X₂) * posDefCpow hTB (-z₂)) *
+          posDefCpow hB z₂ =
+        (X₁ ⊗ₖ (posDefCpow hBC z₁ * adjointMap trCloc.map (posDefCpow hBred (-z₁) * X₂ * posDefCpow hBred (-z₂)) *
+          posDefCpow hBC z₂)).submatrix (Equiv.prodAssoc d₁ d₂ d₃) (Equiv.prodAssoc d₁ d₂ d₃)
       rw [hcpow_B z₁, hcpow_B z₂, hcpow_TB (-z₁), hcpow_TB (-z₂), hadj_kron,
         hmul_sub, hmul_sub, ← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul]
       congr 1
@@ -2358,8 +2358,8 @@ private lemma id_prod_apply_prod [Nonempty dR] (N : CPTPMap dIn dOut) (σ : MSta
 
 private lemma adjointMap_id_prod_kron (N : CPTPMap dIn dOut)
     (X₁ : Matrix dR dR ℂ) (X₂ : Matrix dOut dOut ℂ) :
-    Matrix.adjointMap ((CPTPMap.id (dIn := dR)).prod N).map (X₁ ⊗ₖ X₂) =
-      X₁ ⊗ₖ Matrix.adjointMap N.map X₂ := by
+    adjointMap ((CPTPMap.id (dIn := dR)).prod N).map (X₁ ⊗ₖ X₂) =
+      X₁ ⊗ₖ adjointMap N.map X₂ := by
   obtain ⟨K, hK, _⟩ := exists_kraus_cptp N
   let K' : dOut × dIn → Matrix (dR × dOut) (dR × dIn) ℂ := fun r => (1 : Matrix dR dR ℂ) ⊗ₖ K r
   have hK' : ((CPTPMap.id (dIn := dR)).prod N).map = MatrixMap.of_kraus K' K' := by
@@ -2413,14 +2413,14 @@ theorem rotatedPetzCPTP_id_prod_eq_id_prod [Nonempty dR] (N : CPTPMap dIn dOut)
     rwa [← hσR_eq]
   have hNprod_pd : ((((c : ℝ) : ℂ) • (1 : Matrix dR dR ℂ)) ⊗ₖ (N σ).m).PosDef := by
     rwa [← hNσR_eq]
-  have hcpow_σR : ∀ z : ℂ, hσ_R.cpow z = ((c : ℂ) ^ z • (1 : Matrix dR dR ℂ)) ⊗ₖ hσ.cpow z := fun z => by
+  have hcpow_σR : ∀ z : ℂ, posDefCpow hσ_R z = ((c : ℂ) ^ z • (1 : Matrix dR dR ℂ)) ⊗ₖ posDefCpow hσ z := fun z => by
     have hcongr : ∀ {M₁ M₂ : Matrix (dR × dIn) (dR × dIn) ℂ}
-        (h₁ : M₁.PosDef) (h₂ : M₂.PosDef), M₁ = M₂ → h₁.cpow z = h₂.cpow z := by
+        (h₁ : M₁.PosDef) (h₂ : M₂.PosDef), M₁ = M₂ → posDefCpow h₁ z = posDefCpow h₂ z := by
       rintro _ _ _ _ rfl; rfl
     exact (hcongr hσ_R hprod_pd hσR_eq).trans (cpow_smul_one_kronecker hc hσ hprod_pd z)
-  have hcpow_NσR : ∀ z : ℂ, hNσ_R.cpow z = ((c : ℂ) ^ z • (1 : Matrix dR dR ℂ)) ⊗ₖ hNσ.cpow z := fun z => by
+  have hcpow_NσR : ∀ z : ℂ, posDefCpow hNσ_R z = ((c : ℂ) ^ z • (1 : Matrix dR dR ℂ)) ⊗ₖ posDefCpow hNσ z := fun z => by
     have hcongr : ∀ {M₁ M₂ : Matrix (dR × dOut) (dR × dOut) ℂ}
-        (h₁ : M₁.PosDef) (h₂ : M₂.PosDef), M₁ = M₂ → h₁.cpow z = h₂.cpow z := by
+        (h₁ : M₁.PosDef) (h₂ : M₂.PosDef), M₁ = M₂ → posDefCpow h₁ z = posDefCpow h₂ z := by
       rintro _ _ _ _ rfl; rfl
     exact (hcongr hNσ_R hNprod_pd hNσR_eq).trans (cpow_smul_one_kronecker hc hNσ hNprod_pd z)
   have hbasis : ∀ (X₁ : Matrix dR dR ℂ) (X₂ : Matrix dOut dOut ℂ),
@@ -2441,9 +2441,9 @@ theorem rotatedPetzCPTP_id_prod_eq_id_prod [Nonempty dR] (N : CPTPMap dIn dOut)
     simp only [CPTPMap.prod, CPTPMap.id]
     rw [MatrixMap.kron_map_of_kron_state, MatrixMap.id_apply]
     simp only [rotatedPetzCPTP, rotatedPetzMap, LinearMap.coe_mk, AddHom.coe_mk, hnz1, hnz2]
-    change hσ_R.cpow z₁ * Matrix.adjointMap N_R.map (hNσ_R.cpow (-z₁) * (X₁ ⊗ₖ X₂) * hNσ_R.cpow (-z₂)) *
-        hσ_R.cpow z₂ =
-      X₁ ⊗ₖ (hσ.cpow z₁ * Matrix.adjointMap N.map (hNσ.cpow (-z₁) * X₂ * hNσ.cpow (-z₂)) * hσ.cpow z₂)
+    change posDefCpow hσ_R z₁ * adjointMap N_R.map (posDefCpow hNσ_R (-z₁) * (X₁ ⊗ₖ X₂) * posDefCpow hNσ_R (-z₂)) *
+        posDefCpow hσ_R z₂ =
+      X₁ ⊗ₖ (posDefCpow hσ z₁ * adjointMap N.map (posDefCpow hNσ (-z₁) * X₂ * posDefCpow hNσ (-z₂)) * posDefCpow hσ z₂)
     rw [hcpow_σR z₁, hcpow_σR z₂, hcpow_NσR (-z₁), hcpow_NσR (-z₂),
       ← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul]
     have hmid_smul : ((c : ℂ) ^ (-z₁) • (1 : Matrix dR dR ℂ)) * X₁ * ((c : ℂ) ^ (-z₂) • (1 : Matrix dR dR ℂ)) =
