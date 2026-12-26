@@ -1,6 +1,6 @@
 {
   "note": "Written by physproof-live/scripts/docs_gate.py. Do not edit.",
-  "measured_on_top_of": "dfcbc16dc26ba405285c3848b9351da687e574a4",
+  "measured_on_top_of": "b43c2eda61d1cb86f8babe58eac1f841d87804c5",
   "facts": {
     "project_lean_files": {
       "value": "1862",
@@ -73,6 +73,34 @@
     "blueprints": {
       "value": "17",
       "command": "git ls-files 'docs/blueprints/*.md' | wc -l"
+    },
+    "audited_decls": {
+      "value": "70918",
+      "command": "sed -nE 's/^error: -- Found [0-9]+ errors in ([0-9]+) declarations \\(plus.* in PhysProof with .*/\\1/p' PhysProof/Validation/RootGates.lean | sort -u"
+    },
+    "generated_decls": {
+      "value": "59595",
+      "command": "sed -nE 's/^error: -- Found .*\\(plus ([0-9]+) automatically generated ones\\) in PhysProof with .*/\\1/p' PhysProof/Validation/RootGates.lean | sort -u"
+    },
+    "simp_all": {
+      "value": "6013",
+      "command": "sed -nE 's/^info: simp_and_instances:.* simpAll=([0-9]+) .*/\\1/p' PhysProof/Validation/RootGates.lean"
+    },
+    "root_headlines": {
+      "value": "232",
+      "command": "sed -nE 's/^assert_headline_scope_count ([0-9]+)$/\\1/p' PhysProof/Validation/HeadlineScopeLedger.lean"
+    },
+    "all_headlines": {
+      "value": "268",
+      "command": "cat PhysProof/Validation/HeadlineScopeLedger.lean PhysProof/Validation/Shards/*.lean | sed -nE 's/^assert_headline_scope_count ([0-9]+)$/\\1/p' | awk '{n+=$1} END {print n}'"
+    },
+    "predictions": {
+      "value": "178",
+      "command": "sed -nE 's/.*validationRegistry_length : validationRegistry\\.length = ([0-9]+).*/\\1/p' PhysProof/Validation/Omnibus.lean"
+    },
+    "bands": {
+      "value": "45",
+      "command": "sed -nE 's/.*bandRegistry_length : bandRegistry\\.length = ([0-9]+).*/\\1/p' PhysProof/Validation/Omnibus.lean"
     }
   }
 }
