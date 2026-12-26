@@ -863,12 +863,6 @@ theorem OSReconstructionWithMassGapProperty.qft_isNontrivial_and_exists_pos_gap
     h.qft.isNontrivial ∧ ∃ Δ' : ℝ, 0 < Δ' ∧ h.qft.hasMassGap Δ' :=
   ⟨h.qft_isNontrivial, h.exists_pos_gap⟩
 
-theorem Wightman_massGap_implies_OS_massGap {FI : Type*} [Fintype FI] [DecidableEq FI]
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    (_qft : WightmanTheory FI H)
-    (Δ : ℝ) (_hΔ : 0 < Δ) (_hqft : _qft.hasMassGap Δ) :
-    ∃ os : OSTheory, os.hasMassGap Δ := by
-  sorry
 
 theorem OS_massGap_existential_is_hypothesis_free {Δ : ℝ} (hΔ : 0 < Δ) :
     ∃ os : OSTheory, os.hasMassGap Δ :=

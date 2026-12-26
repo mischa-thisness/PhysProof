@@ -12,6 +12,8 @@ open scoped InnerProductSpace
 
 namespace PhysProof.Bridge
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure WordMatrices (ι : Type) where
   N : ℕ
   A : ι → EuclideanSpace ℂ (Fin N) →L[ℂ] EuclideanSpace ℂ (Fin N)
@@ -204,6 +206,8 @@ theorem sector_taylor (hc : ∀ x ∉ Z, ∀ᶠ y in 𝓝 x, c y = c x) (hB : �
 
 end general
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure SectorFunction (d n : ℕ) [NeZero d] where
   toFun : NPointDomain d n → ℂ
   bound : ℝ

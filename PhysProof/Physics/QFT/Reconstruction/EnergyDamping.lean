@@ -146,6 +146,8 @@ theorem timeVec_mem : timeVec ∈ openCone := by
   rw [h]
   simp [timeVec]
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure Gaps (N : ℕ) (G : Type) [Fintype G] where
   L : G → (Fin N → ℝ) →L[ℝ] Pt
   Q : G → (Fin N → ℝ) →L[ℝ] Pt
@@ -944,6 +946,8 @@ end
 
 noncomputable section
 
+open scoped PhysProof.GNS.PosForm
+
 open scoped SchwartzMap ComplexConjugate InnerProductSpace
 open Set Filter Topology MeasureTheory
 
@@ -1246,6 +1250,8 @@ end
 
 noncomputable section
 
+open scoped PhysProof.GNS.PosForm
+
 open scoped SchwartzMap ComplexConjugate InnerProductSpace
 open Set Filter Topology MeasureTheory
 
@@ -1464,6 +1470,8 @@ end PhysProof.Gap
 end
 
 noncomputable section
+
+open scoped PhysProof.GNS.PosForm
 
 open scoped ComplexConjugate InnerProductSpace
 open Set Filter Topology MeasureTheory

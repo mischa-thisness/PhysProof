@@ -3,7 +3,7 @@ import PhysProof.Physics.QFT.Constructive.WilsonStrongCouplingDecayRate
 import PhysProof.Util.AssertPureKernel
 import Mathlib.Util.AssertNoSorry
 
-/-! Lattice Gap Rung4 Objects — `latticeGapSurvivesContinuumLimit_unconditional` (`LatticeLimit.lean`) is, as typed, equivalent to `∃ x: ℝ, 0 < x` (`LatticeLimitStatementAudit.targetConclusion_iff_exists_pos`). -/
+/-! Lattice Gap Rung4 Objects — Objects for a lattice gap statement about the Wilson action. A bare claim that some gap function has a positive bound says only `∃ x : ℝ, 0 < x` (`LatticeLimitStatementAudit`). -/
 
 noncomputable section
 

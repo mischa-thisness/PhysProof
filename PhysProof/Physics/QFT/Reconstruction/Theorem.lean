@@ -229,6 +229,8 @@ end
 
 noncomputable section
 
+open scoped PhysProof.GNS.PosForm
+
 open MeasureTheory OSReconstruction PhysProof.OSSchwartz Set Filter
 open scoped SchwartzMap ComplexConjugate InnerProductSpace
 
@@ -400,6 +402,8 @@ end PhysProof.Bridge
 end
 
 noncomputable section
+
+open scoped PhysProof.GNS.PosForm
 
 open MeasureTheory OSReconstruction PhysProof.OSSchwartz Set Filter
 open scoped SchwartzMap Topology
@@ -585,6 +589,8 @@ end
 
 noncomputable section
 
+open scoped PhysProof.GNS.PosForm
+
 open MeasureTheory PhysProof.OSSchwartz Set Filter
 open scoped Topology
 
@@ -603,7 +609,7 @@ structure IsLorentzForm (T : TensorType ι) (ρ : Matrix (Fin 4) (Fin 4) ℂ →
   map_mul : ∀ Λ Λ', IsLorentz Λ → IsLorentz Λ' → ρ (Λ * Λ') = ρ Λ * ρ Λ'
   euclidean : ∀ (R : Rotation) i j,
     ρ (wickMatrix * complexify (R : Matrix (Fin 4) (Fin 4) ℝ) * wickMatrix⁻¹) i j =
-      (T.wick i)⁻¹ * (T.rep R i j : ℂ) * T.wick j
+      starRingEnd ℂ (T.wick i) * (T.rep R i j : ℂ) * T.wick j
 
 theorem IsLorentzForm.unique {T : TensorType ι} {ρ ρ' : Matrix (Fin 4) (Fin 4) ℂ → Matrix ι ι ℂ}
     (h : IsLorentzForm T ρ) (h' : IsLorentzForm T ρ') {Λ : Matrix (Fin 4) (Fin 4) ℂ}

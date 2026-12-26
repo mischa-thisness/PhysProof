@@ -4,18 +4,13 @@ import PhysProof.All
 
 set_option linter.style.longLine false
 
-assert_const_cooccurrence_confined PhysProof.horizontalLift_exists_unconditional
-  PhysProof.horizontalLift_unique to
+assert_const_cooccurrence_confined PhysProof.HorizontalLiftExistsClaim
+  PhysProof.HorizontalLiftUniqueClaim to
+  PhysProof.HorizontalLiftChoice.live_pair_unsat
+  PhysProof.HorizontalLiftChoice.live_unique_refutes_exists
 assert_sorry_def_carriers_confined to
 assert_sorry_thm_carriers_confined to
-  PhysProof.Constructive.uv_stability
   PhysProof.GridAreaLaw.uniform_area_law_unconditional
-  PhysProof.LCQFT.haagKastler_is_lcqft_on_minkowski_unconditional
-  PhysProof.Metatheory.self_verification_chain
-  PhysProof.Wightman_massGap_implies_OS_massGap
-  PhysProof.horizontalLift_exists_unconditional
-  PhysProof.horizontalLift_unique
-  PhysProof.latticeGapSurvivesContinuumLimit_unconditional
 
 assert_axiom_retired
   "PhysProof.ProjectionValuedMeasure.weighted_stepFun_L2_convergence"
@@ -502,11 +497,9 @@ PhysProof.HolographicEntropy.entanglement_is_geometry_unconditional: closed by `
 PhysProof.OS_reconstruction_unconditional: unused _os
 PhysProof.PregeometryTarget.the_bootstrap_unconditional: closed by `exact ⟨1, by norm_num⟩`
 PhysProof.atoms_form_crystals_unconditional: closed by `aesop`
-PhysProof.horizontalLift_exists_unconditional: unused hp₀
 PhysProof.hydrogen_hamiltonian_selfadjoint_unconditional: unused _e_sq, _he
-PhysProof.latticeGapSurvivesContinuumLimit_unconditional: unused _G
 PhysProof.neural_extends_bf_gap_detection_unconditional: unused _hn, _hR
-10 of 77 _unconditional theorems flagged
+8 of 74 _unconditional theorems flagged
 -/
 #guard_msgs (whitespace := lax) in
 #probe_unconditional
