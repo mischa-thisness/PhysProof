@@ -1432,6 +1432,11 @@ theorem map_isometry {V : PresymplecticSpace.{u}} {W_sp : PresymplecticSpace.{v}
     Isometry (map T hT) :=
   AddMonoidHomClass.isometry_of_norm (mapCLM T hT) (map_norm T hT)
 
+theorem map_isometry_same_univ {V W_sp : PresymplecticSpace.{u}}
+    (T : SympHom V W_sp) (hT : Function.Injective T.toLinearMap) :
+    Isometry (map T hT) :=
+  map_isometry T hT
+
 theorem map_injective {V : PresymplecticSpace.{u}} {W_sp : PresymplecticSpace.{v}}
     (T : SympHom V W_sp) (hT : Function.Injective T.toLinearMap) :
     Function.Injective (map T hT) :=
@@ -1533,6 +1538,7 @@ assert_no_sorry PhysProof.LCQFT.FreeScalar.WeylAlg.noncommutative_of_form_ne_zer
 assert_no_sorry PhysProof.LCQFT.FreeScalar.WeylAlg.commute_of_sympOrthogonal
 assert_no_sorry PhysProof.LCQFT.FreeScalar.WeylCStar.norm_regRep_map_eq
 assert_no_sorry PhysProof.LCQFT.FreeScalar.WeylCStar.map_isometry
+assert_no_sorry PhysProof.LCQFT.FreeScalar.WeylCStar.map_isometry_same_univ
 assert_no_sorry PhysProof.LCQFT.FreeScalar.WeylCStar.commute_of_sympOrthogonal
 assert_no_sorry PhysProof.LCQFT.FreeScalar.WeylCStar.equiv
 assert_pure_kernel PhysProof.LCQFT.FreeScalar.SympHom.injective_of_nondegenerate
@@ -1548,6 +1554,7 @@ assert_pure_kernel PhysProof.LCQFT.FreeScalar.WeylCStar.weylOp_commute_iff
 assert_pure_kernel PhysProof.LCQFT.FreeScalar.WeylCStar.noncommutative_of_form_ne_zero
 assert_pure_kernel PhysProof.LCQFT.FreeScalar.WeylCStar.norm_regRep_map_eq
 assert_pure_kernel PhysProof.LCQFT.FreeScalar.WeylCStar.map_isometry
+assert_pure_kernel PhysProof.LCQFT.FreeScalar.WeylCStar.map_isometry_same_univ
 assert_pure_kernel PhysProof.LCQFT.FreeScalar.WeylCStar.map_injective
 assert_pure_kernel PhysProof.LCQFT.FreeScalar.WeylCStar.map_id
 assert_pure_kernel PhysProof.LCQFT.FreeScalar.WeylCStar.map_comp
