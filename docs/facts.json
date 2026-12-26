@@ -1,6 +1,6 @@
 {
   "note": "Written by physproof-live/scripts/docs_gate.py. Do not edit.",
-  "measured_on_top_of": "d95b25e6ac447e9b9d49367c0c2b4a7165960463",
+  "measured_on_top_of": "387a8543e6f88376881d5909789644948c3a3259",
   "facts": {
     "project_lean_files": {
       "value": "1885",
@@ -75,16 +75,20 @@
       "command": "git ls-files 'docs/blueprints/*.md' | wc -l"
     },
     "audited_decls": {
-      "value": "71790",
+      "value": "72091",
       "command": "sed -nE 's/^error: -- Found [0-9]+ errors in ([0-9]+) declarations \\(plus.* in PhysProof with .*/\\1/p' PhysProof/Validation/RootGates.lean | sort -u"
     },
     "generated_decls": {
-      "value": "60357",
+      "value": "60603",
       "command": "sed -nE 's/^error: -- Found .*\\(plus ([0-9]+) automatically generated ones\\) in PhysProof with .*/\\1/p' PhysProof/Validation/RootGates.lean | sort -u"
     },
     "simp_all": {
-      "value": "6013",
+      "value": "6009",
       "command": "sed -nE 's/^info: simp_and_instances:.* simpAll=([0-9]+) .*/\\1/p' PhysProof/Validation/RootGates.lean"
+    },
+    "partial_domain_pins": {
+      "value": "3089",
+      "command": "grep -vcE '^(#|$)' PhysProof/Validation/pins/partial_domain_junk.txt"
     },
     "root_headlines": {
       "value": "243",

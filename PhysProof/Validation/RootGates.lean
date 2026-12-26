@@ -263,7 +263,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene in PhysProof
 
 /--
-error: -- Found 4 errors in 71790 declarations (plus 60357 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 4 errors in 72091 declarations (plus 60603 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -284,7 +284,7 @@ This linter can be disabled with `@[nolint unusedPhysicsHyp]`. -/
 #lint only unusedPhysicsHyp in PhysProof
 
 /--
-error: -- Found 21 errors in 71790 declarations (plus 60357 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 21 errors in 72091 declarations (plus 60603 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsDataBinder` linter reports:
 UNUSED EXPLICIT DATA/TYPE BINDERS FOUND. Bind physical objects genuinely into the specification or remove the vacuous parameter.
@@ -390,13 +390,13 @@ assert_partial_domain_junk : ∀ (K : Type) [Field K] (u v : K), v ≠ 0 → u /
 assert_partial_domain_junk : ∀ (G : Type) [Group G] (u v : G), u / v = u * v⁻¹
 
 /--
-info: partialDomainJunk: total=3080 noTP=2593 Nat.sub=233 div=1682 inv=372 Real.sqrt=187 Real.log=768
+info: partialDomainJunk: total=3089 noTP=2602 Nat.sub=233 div=1690 inv=372 Real.sqrt=188 Real.log=768
 -/
 #guard_msgs (whitespace := lax) in
 #ratchet_partial_domain_junk "pins/partial_domain_junk.txt"
 
 /--
-info: simp_and_instances: userSimpAll=3912 userSimpNoTP=1380 simpAll=6013 scopedSimp=14 mathlibInstAll=602 mathlibInstNoTP=368 scopedInst=65
+info: simp_and_instances: userSimpAll=3912 userSimpNoTP=1380 simpAll=6009 scopedSimp=14 mathlibInstAll=602 mathlibInstNoTP=368 scopedInst=69
 -/
 #guard_msgs (whitespace := lax) in
 #ratchet_simp_and_mathlib_instances
