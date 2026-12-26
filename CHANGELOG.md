@@ -302,6 +302,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - The two proofs in `FreeScalarCPTWightman.lean` that went through `cpt_theorem` and `cpt_implies_equal_masses` now name the operator directly, with unchanged statements. Seven names leave the list of pinned `_` hypotheses in `Linter.lean`, so the pin of the muon g-2 proof is refreshed (`PhysProof/Validation/pins/muon_gminus2_wp25.pin.json`): its statement is unchanged, and only the entry that contains that list differs.
 
 ### Fixed
+- **Blanket Wick-Rotation Claim Removed (`WickRotation.lean`):** `WickTwoPointCompatible` had no definition, and its axiom granted it for any Wightman theory and any Euclidean theory. The structure `WickRotation` that held it had no user. All three are gone. The link between Euclidean and Minkowski functions is `SchwingerTie` and `FamilySchwingerTie`, which state the analytic continuation. No theorem changes.
 - **Counts in `AGENTS.md`:** the file still said 180 predictions and 52 bands. The new check found this and refreshes the numbers now.
 - **Evidence Grades That Claimed Too Much (`PhysProof/Validation/`, `formalization.yaml`, `docs/`, `AGENTS.md`, `llms.txt` — 2026-12-25):** `E4` now means that the kernel computes the result from published outcome counts. Of the 11 pure-`CIC_0` experiment certificates, only Hensen (2015) does.
   - `E4` to `E3.5`, because the counts were tallied or fitted outside the kernel: NIST Bell, CMS dimuon, LVK strain gate.
