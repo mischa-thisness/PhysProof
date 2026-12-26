@@ -305,12 +305,11 @@ structure PremiseReport where
   zeroPinnedPolyConsts : Array Name := #[]
   deriving BEq, Inhabited, Repr
 
-def probeDeclarationPremises (decl : Name) : TermElabM PremiseReport := do
+-- The project types and the bumped-universe binders among the premises of `decl`.
+def premiseHeadsAndBumped (decl : Name) : MetaM (Array Name × Array Name) := do
   let env ← getEnv
   let info ← getConstInfo decl
-  let refutable ← premisesRefutable? decl
-  let zeroPinned := collectZeroPinnedPolyConsts env info.type
-  let (projHeads, bumped) ← forallPremiseTelescope info.type fun xs _ => do
+  forallPremiseTelescope info.type fun xs _ => do
     let mut projHeads : Array Name := #[]
     let mut bumped : Array Name := #[]
     for x in xs do
@@ -323,6 +322,13 @@ def probeDeclarationPremises (decl : Name) : TermElabM PremiseReport := do
         if !projHeads.contains h then
           projHeads := projHeads.push h
     return (projHeads, bumped)
+
+def probeDeclarationPremises (decl : Name) : TermElabM PremiseReport := do
+  let env ← getEnv
+  let info ← getConstInfo decl
+  let refutable ← premisesRefutable? decl
+  let zeroPinned := collectZeroPinnedPolyConsts env info.type
+  let (projHeads, bumped) ← premiseHeadsAndBumped decl
   let witnessed := projHeads.filter (fun h => !(findWitnessesFor env h).isEmpty)
   let unwitnessed := projHeads.filter (fun h => (findWitnessesFor env h).isEmpty)
   return {
@@ -416,12 +422,14 @@ elab "#probe_headline_premises" : command => do
 
 open PhysProof.ProbePremises in
 elab "assert_headline_premises_witnessed" : command => do
-  let entries := PhysProof.HeadlineScope.allEntries (← getEnv)
+  let env ← getEnv
   let mut failures : Array MessageData := #[]
-  for e in entries do
-    let rep ← liftTermElabM <| probeDeclarationPremises e.declName
-    if !rep.unwitnessedTypes.isEmpty then
-      failures := failures.push m!"{rep.declName}: unwitnessed {rep.unwitnessedTypes.toList}"
+  for e in PhysProof.HeadlineScope.allEntries env do
+    let (heads, _) ← liftTermElabM <| premiseHeadsAndBumped e.declName
+    let unwitnessed := heads.filter fun h => (findWitnessesFor env h).isEmpty
+    if !unwitnessed.isEmpty then
+      let shown := (privateToUserName? e.declName).getD e.declName
+      failures := failures.push m!"{shown}: unwitnessed {unwitnessed.toList}"
   unless failures.isEmpty do
     throwError "assert_headline_premises_witnessed failed:\n  \
       {MessageData.joinSep failures.toList "\n  "}"
