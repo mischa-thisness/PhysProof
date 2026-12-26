@@ -2,7 +2,7 @@ import PhysProof.Physics.QFT.Axioms.CausalComplementBridge
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Haag-Kastler locality at full grade, over a monoid-valued LCQFT — A new locally covariant structure, LocCovMonoidQFT, whose spacetimes carry their causal order as data. -/
+/-! Locality for Monoid-Valued Functors on Spacetimes — The structure LocCovMonoidQFT asks that algebras of causally unrelated regions commute. It has no time-slice axiom, and its trace model violates that axiom. -/
 
 namespace PhysProof.LCQFT
 

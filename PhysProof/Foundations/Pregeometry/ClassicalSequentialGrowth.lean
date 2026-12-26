@@ -4,7 +4,7 @@ import Mathlib.Data.Finset.Basic
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Classical Sequential Growth Dynamics for Causal Sets — Classical sequential growth (CSG) is the stochastic dynamics for causal sets proposed by Rideout and Sorkin (2000). -/
+/-! Growth Rules for Causal Sets — Weights with label invariance and a condition on the past alone. No sum rule and no path independence, unlike Rideout and Sorkin (2000); their conditions are in SequentialGrowthClassification. -/
 
 namespace PhysProof.Pregeometry
 

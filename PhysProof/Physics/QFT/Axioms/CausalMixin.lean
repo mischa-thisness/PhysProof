@@ -3,7 +3,7 @@ import PhysProof.Physics.QFT.Axioms.MinkowskiLightRay
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Minkowski space as a locally covariant spacetime — Open causally convex regions, isotony, commutation at spacelike separation, covariance, and the proof that time zero is a Cauchy set. -/
+/-! Minkowski space as a locally covariant spacetime — Open causally convex regions, functorial (not always injective) maps of algebras, commutation at spacelike separation, covariance, and the proof that time zero is a Cauchy set. -/
 
 namespace PhysProof
 
