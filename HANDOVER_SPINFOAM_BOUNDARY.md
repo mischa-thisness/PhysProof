@@ -2,18 +2,18 @@
 
 ## 1. Branch, Commits & Scope Status
 
-- **Branch:** `gemini/spinfoam-boundary` (pushed to `zima`; branched from `ebddd998` = `zima/claude/defective-proofs`)
-- **Lean-verified code commit SHA:** `a5d7d9de271e6aec61f5060892a032df0cd2adbf`
+- **Branch:** `gemini/spinfoam-boundary` (branched from `ebddd998`)
+- **Lean-verified code commit SHA:** `10d6960357e98d1a2a8ee56b8d7e2d1e83d80f65`
 - **New Lean 4 files added (zero upstream files modified):**
-  1. `PhysProof/Foundations/Pregeometry/SpinfoamBoundary.lean` (1,832 lines)
-  2. `PhysProof/Foundations/Pregeometry/SpinfoamBoundaryGluing.lean` (2,815 lines)
+  1. `PhysProof/Foundations/Pregeometry/SpinfoamBoundary.lean` (1,829 lines)
+  2. `PhysProof/Foundations/Pregeometry/SpinfoamBoundaryGluing.lean` (2,816 lines)
   3. `PhysProof/Foundations/Pregeometry/SpinfoamBoundaryExamples.lean` (2,110 lines)
 - **Upstream files verified untouched:** `SpinfoamGluing.lean`, `SpinNetworkFunction.lean`, `SpinNetwork.lean`, `SpinfoamModel.lean`, `PhysProof/All.lean`, `PhysProof/Validation/*`, `PhysProof/Axioms/*`, `README.md`, `TRUST.md`, `docs/ATLAS.md`, `references.bib`.
-- **Placeholder to drop on integration:** In `PhysProof/Foundations/Pregeometry/SpinfoamModel.lean` (lines 61–65):
-  - `opaque SpinfoamBoundaryHolds : Prop`
-  - `axiom SpinfoamBoundaryHolds.placeholder : SpinfoamBoundaryHolds`
-  - `theorem spinfoamBoundary : SpinfoamBoundaryHolds`
-  (Retire `PhysProof.Pregeometry.SpinfoamBoundaryHolds.placeholder` in `PhysProof/Validation/RootGates.lean` via `assert_axiom_retired` once replaced.)
+- **Placeholder retirement checklist on integration (`SpinfoamBoundaryHolds.placeholder`):**
+  1. `PhysProof/Foundations/Pregeometry/SpinfoamModel.lean:61-65` — remove `opaque SpinfoamBoundaryHolds : Prop`, `axiom SpinfoamBoundaryHolds.placeholder : SpinfoamBoundaryHolds`, and `theorem spinfoamBoundary : SpinfoamBoundaryHolds` (or replace with a theorem referencing `LabelledSpinFoam.boundarySpinNetwork_gaugeTransform`).
+  2. `PhysProof/Axioms/AxiomLists.lean:89` — remove `"SpinfoamBoundaryHolds.placeholder"` from the tracked placeholder list.
+  3. `formalization.yaml:180` — remove `PhysProof.Pregeometry.SpinfoamBoundaryHolds.placeholder` from the live axiom list.
+  4. `PhysProof/Validation/RootGates.lean` — add `assert_axiom_retired "PhysProof.Pregeometry.SpinfoamBoundaryHolds.placeholder"` once replaced.
 - **Primary literature source verified directly from `arXiv:gr-qc/9709052` (`foam.tex`):**
   John C. Baez, *"Spin Foam Models"*, *Classical and Quantum Gravity* 15 (1998), 1827–1858, DOI `10.1088/0264-9381/15/7/004`, `arXiv:gr-qc/9709052` (Section 1 Definitions 1–4, Remark 3 Equations (1)–(2), and Appendix B).
 
@@ -195,7 +195,7 @@ Concrete non-trivial witnesses and negative controls (namespace `PhysProof.Prege
 
 ---
 
-## 3. Verbatim Machine Checks (`#print axioms`, 10 Root Linters, Hygiene)
+## 3. Verbatim Machine Checks (`#print axioms`, 11 Root Linters, Simp/Instance Ratchet, Hygiene)
 
 ### 3.1 Verbatim `#print axioms` (52/52 Headline Theorems)
 
@@ -254,14 +254,20 @@ Concrete non-trivial witnesses and negative controls (namespace `PhysProof.Prege
 'PhysProof.Pregeometry.SpinfoamBoundary.Examples.badTheta_breaks_gaugeInvariance' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
-### 3.2 Verbatim 10-Root-Linter Output (`PhysProof.Foundations.Pregeometry`)
+### 3.2 Verbatim 11-Root-Linter & Simp/Instance Ratchet Output (3 New Modules)
 
 ```text
--- Found 0 errors in 508 declarations (plus 921 automatically generated ones) in PhysProof.Foundations.Pregeometry with 10 linters
-
+PhysProof.Foundations.Pregeometry.SpinfoamBoundary: gSimpAll=0 gUserSimp=0 sSimp=0 mInst=0 sInst=0 gSimpNames=[] mInstNames=[]
+PhysProof.Foundations.Pregeometry.SpinfoamBoundaryGluing: gSimpAll=0 gUserSimp=0 sSimp=0 mInst=0 sInst=0 gSimpNames=[] mInstNames=[]
+PhysProof.Foundations.Pregeometry.SpinfoamBoundaryExamples: gSimpAll=0 gUserSimp=0 sSimp=0 mInst=0 sInst=0 gSimpNames=[] mInstNames=[]
+-- Found 0 errors in 213 declarations (plus 292 automatically generated ones) in PhysProof.Foundations.Pregeometry.SpinfoamBoundary with 11 linters
+-- All linting checks passed!
+-- Found 0 errors in 126 declarations (plus 379 automatically generated ones) in PhysProof.Foundations.Pregeometry.SpinfoamBoundaryGluing with 11 linters
+-- All linting checks passed!
+-- Found 0 errors in 126 declarations (plus 217 automatically generated ones) in PhysProof.Foundations.Pregeometry.SpinfoamBoundaryExamples with 11 linters
 -- All linting checks passed!
 ```
-Linters checked: `vacuousDecl`, `sorryInDef`, `barePropField`, `impossibleInstance`, `synTaut`, `checkUnivs`, `universeBumpWitness`, `tierZeroHygiene`, `unusedPhysicsHyp`, `unusedPhysicsDataBinder`.
+Combined across the 3 new modules: **`465` declarations (`+ 888` auto-generated)**, `0` errors across all **11** root linters (`vacuousDecl`, `sorryInDef`, `barePropField`, `impossibleInstance`, `synTaut`, `checkUnivs`, `universeBumpWitness`, `tierZeroHygiene`, `unusedPhysicsHyp`, `unusedPhysicsDataBinder`, `partialDomainJunk`), and **`0` global simp / `0` scoped simp / `0` global Mathlib instance / `0` scoped instance** additions to `#ratchet_simp_and_mathlib_instances`.
 
 ### 3.3 Verbatim `check_lean_hygiene.py` Output (3 New Files)
 
@@ -272,19 +278,22 @@ Lean hygiene gate FAILED: 3 violation(s) across 3 project .lean files (337 prote
     - PhysProof/All.lean: orphaned module on disk missing from All.lean or Validation/Shards/*Gates.lean (`PhysProof.Foundations.Pregeometry.SpinfoamBoundaryExamples` — would bypass root gates!)
     - PhysProof/All.lean: orphaned module on disk missing from All.lean or Validation/Shards/*Gates.lean (`PhysProof.Foundations.Pregeometry.SpinfoamBoundaryGluing` — would bypass root gates!)
 ```
-Zero file-level hygiene violations; the 3 `[barrel_completeness]` notices reflect only that `PhysProof/All.lean` is intentionally untouched on this branch. All 3 modules built cleanly via `lake build` (`Build completed successfully (3716 jobs).`).
+Zero file-level hygiene violations; the 3 `[barrel_completeness]` notices reflect only that `PhysProof/All.lean` is intentionally untouched on this branch. All 3 modules built cleanly via `lake build PhysProof.Foundations.Pregeometry.SpinfoamBoundaryExamples` (`Build completed successfully (3716 jobs).`, `0` errors, `0` semantic warnings; Mathlib style hints from `weak.linter.mathlibStandardSet` only).
 
 ---
 
 ## 4. Independent Adversarial Blind Review Summary & Resolutions
 
-An independent fresh blind reviewer (`Gemini Neon (XHigh)`) audited all 3 new files against Baez (1998) `gr-qc/9709052` (`foam.tex`), `SpinfoamGluing.lean`, `SpinNetworkFunction.lean`, and `SpinfoamModel.lean` at commit `093a48bd`.
+Two independent fresh adversarial audits (`Gemini Neon (XHigh)`) audited all 3 new files against Baez (1998) `gr-qc/9709052` (`foam.tex`), `SpinfoamGluing.lean`, `SpinNetworkFunction.lean`, `SpinfoamModel.lean`, and PhysProof root gates:
 
-- **Verdict at `093a48bd`:** `CONDITIONAL PASS` — **0 CRITICAL soundness bugs**; core boundary extraction verified genuinely non-tautological (`outSideEquiv`, `inSideEquiv`, `boundaryIndexEquiv`, `boundary_factor_eq`, `inducedBdryTensor_isIntertwiner_iff`), and all orientation/dualization signs verified algebraically sound.
-- **Actionable findings resolved in commit `a5d7d9de`:**
+- **First Blind Review (`093a48bd`, verdict `CONDITIONAL PASS` — `0` CRITICAL soundness bugs):** Verified core boundary extraction genuinely non-tautological (`outSideEquiv`, `inSideEquiv`, `boundaryIndexEquiv`, `boundary_factor_eq`, `inducedBdryTensor_isIntertwiner_iff`) and all orientation/dualization signs algebraically sound. Actionable findings resolved in commit `a5d7d9de`:
   1. **MAJOR-1 (FIXED):** `BoundaryMatch` previously matched only boundary graph + edge representations and omitted `map_intertwiner`, allowing gluing across mismatched intermediate spin-network intertwiners. **Fix:** Added `SpinNetworkIso.symm` and `SpinNetworkIso.trans` in `SpinfoamBoundary.lean`; added `map_intertwiner`, `BoundaryMatch.toIso`, and `BoundaryMatch.eval_eq` in `SpinfoamBoundaryGluing.lean` so `BoundaryMatch F₁ F₂` is equivalent to `SpinNetworkIso F₁.targetBoundary F₂.sourceBoundary`; updated all example gluings (`loopGluedFoam`, `thetaGluedFoam`, `thetaMixedGluedFoam`) to carry full intertwiner-preserving isomorphisms.
   2. **MINOR-4 (FIXED):** Added explicit nontrivial non-abelian $\mathrm{SU}(2)$ holonomy witness (`thetaSpinNetwork_eval_diag = 1 ≠ 3`, `thetaCylinderFoam_source_eval_diag_gaugeTransform = 1`) and explicit seam-orientation witnesses (`thetaMixedGluedFoam_seam0_same_orient` proving `(incoming, incoming)` and `thetaMixedGluedFoam_seam1_opp_orient` proving `(outgoing, incoming)`).
-  3. **MINOR-5 (FIXED):** Added in-file `assert_pure_kernel` and `assert_no_sorry` directives across all headline theorems in all 3 files.
+  3. **MINOR-5 (FIXED):** Added in-file `assert_pure_kernel` and `assert_no_sorry` directives across headline theorems in all 3 files.
+- **Second Adversarial Audit (`062b63a4`, resolved in commit `10d69603`):**
+  1. **BLOCKING `#ratchet_simp_and_mathlib_instances` (FIXED):** Removed global `@[simp]` from `dualRep_apply`, `dualRep_inv_apply`, `dualRep_dualRep`, and `Orient.flip_flip` (passing `dualRep_apply`/`dualRep_inv_apply` explicitly at the two local `simp` call sites in `boundary_factor_eq`), and added `set_option genSizeOfSpec false in` before `inductive Orient` and `inductive BdrySide`, reducing global simp additions from `8` (`4` user + `4` `sizeOf_spec`) to `0` (`gSimpAll=0, gUserSimp=0, sSimp=0, mInst=0, sInst=0`).
+  2. **Module `/-!` headers & `assert_no_sorry` completeness (FIXED):** Scoped `SpinfoamBoundary.lean` and `SpinfoamBoundaryGluing.lean` `/-!` headers strictly to what each file proves, and added missing `assert_no_sorry` checks for `CollaredBoundary.freeEdge_faceIncidenceCount_eq_one` and `StateSumBridge.seamContinuousAmplitude_eq_foam_glue`.
+  3. **Handover copy, ledger scope, and chronicle schema (FIXED):** Tightened `HeadlineScopeLedger.lean` / `docs/ATLAS.md` claims, added per-module dossier page copy for all 3 modules, converted `adversarial_audit_catches` to schema-valid objects verified by `chronicle_build.validate_chronicle_source`, updated placeholder retirement references, and scrubbed all private remote/hostname strings.
 - **Design/scope boundaries preserved verbatim (MAJOR-2, MAJOR-3, MAJOR-4, MINOR-1–3):** Documented explicitly in Section 5 below and in the page/journal copy.
 
 ---
@@ -337,59 +346,100 @@ import PhysProof.Foundations.Pregeometry.SpinfoamBoundaryGluing
 
 ### 6.3 `PhysProof/Validation/TagRegistry.lean`
 
-> Claim fresh `PP-XXXX` numbers via `physproof-coord claim-pp --count 2 --reason "Baez 1998 spinfoam boundary and gluing"` before committing. Every tag/ref comment below is verified $\le 24$ characters.
+> Claim fresh `PP-XXXX` numbers via `physproof-coord claim-pp --count 2 --reason "Baez 1998 spinfoam boundary and gluing"` (or `--count 4` if also tagging cylinder lifts and seam-continuous state-sum composition separately) before committing. Every tag/ref comment below is verified $\le 24$ characters.
 
 ```lean
 add_to_phys_tag "PP-XXXX" "Baez spinfoam boundary" PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.boundarySpinNetwork_gaugeTransform
 add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.boundarySpinNetwork_gaugeTransform
 add_to_lit_ref DOI "10.1088/0264-9381/15/7/004" "Baez 1998 Defs 1-4" PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.boundarySpinNetwork_gaugeTransform
 
-add_to_phys_tag "PP-YYYY" "Spinfoam cylinder glue" PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.glue_source_eval
+add_to_phys_tag "PP-YYYY" "Spinfoam glue source" PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.glue_source_eval
 add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.glue_source_eval
 add_to_lit_ref DOI "10.1088/0264-9381/15/7/004" "Baez 1998 App B gluing" PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.glue_source_eval
+
+-- Optional separate tags for cylinder lifts and the unlabelled state-sum bridge:
+add_to_phys_tag "PP-ZZZZ" "Spinfoam cylinder lift" PhysProof.Pregeometry.SpinfoamBoundary.cylinderSpinFoam_source_eval
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.SpinfoamBoundary.cylinderSpinFoam_source_eval
+add_to_lit_ref DOI "10.1088/0264-9381/15/7/004" "Baez 1998 App B cylinder" PhysProof.Pregeometry.SpinfoamBoundary.cylinderSpinFoam_source_eval
+
+add_to_phys_tag "PP-WWWW" "Spinfoam state-sum comp" PhysProof.Pregeometry.SpinfoamBoundary.StateSumBridge.seamContinuousAmplitude_comp
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.SpinfoamBoundary.StateSumBridge.seamContinuousAmplitude_comp
+add_to_lit_ref DOI "10.1088/0264-9381/15/7/004" "Baez 1998 state-sum glue" PhysProof.Pregeometry.SpinfoamBoundary.StateSumBridge.seamContinuousAmplitude_comp
 ```
 
 ### 6.4 `PhysProof/Validation/HeadlineScopeLedger.lean`
 
-> Grade texts verified $\le 60$ chars, `source` verified $\le 200$ chars, `not_verified` verified $\le 160$ chars.
+> Grade texts verified $\le 60$ chars, `source` verified $\le 200$ chars, `not_verified` verified $\le 160$ chars. Each entry is strictly scoped to what its named Lean theorem proves.
 
 ```lean
 headline_scope PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.boundarySpinNetwork_gaugeTransform
   (pillar := "gravity-holography")
-  (source := "Baez (1998), Spin Foam Models, Class. Quantum Grav. 15:1827-1858, Defs. 1-4 and Remark 3: the collared boundary of a labelled 2-complex is a spin network with edges and intertwiners.")
+  (source := "Baez (1998), Spin Foam Models, Class. Quantum Grav. 15:1827-1858, Defs. 1-4 and Remark 3: the collared boundary of a labelled 2-complex is a spin network with a gauge-invariant evaluation.")
   (grade := clauses "finite collared 2-graphs, matrix reps, Stokes collar")
   (axioms := [])
   (not_verified := "PL embeddings in R^n; compact Lie irreps; non-unitary full dual boundary; Baez Appendix B equivalence moves, associativity, and unit laws.")
 
 headline_scope PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.glue_source_eval
   (pillar := "gravity-holography")
-  (source := "Baez (1998), Spin Foam Models, Class. Quantum Grav. 15:1827-1858, Appendix B: cylinder spin foams and gluing along a matching boundary spin network, bridged to state-sum composition.")
-  (grade := clauses "cylinder & glued 2-graphs; external state-sum bridge")
+  (source := "Baez (1998), Spin Foam Models, Class. Quantum Grav. 15:1827-1858, Appendix B: gluing two labelled spin foams along a matching boundary spin network preserves the outer source-boundary evaluation.")
+  (grade := clauses "source eval invariance under BoundaryMatch gluing")
   (axioms := [])
-  (not_verified := "Spin-foam equivalence moves (subdivision/orientation reversal), gluing associativity, cylinder unit laws on 2-complexes, and rep-coupled vertex weights.")
+  (not_verified := "Target eval (separate glue_target_eval), cylinder lifts, state-sum composition, Baez equivalence moves, gluing associativity, and unit laws.")
+
+-- Optional separate entries if tagging cylinder lifts and state-sum composition individually:
+headline_scope PhysProof.Pregeometry.SpinfoamBoundary.cylinderSpinFoam_source_eval
+  (pillar := "gravity-holography")
+  (source := "Baez (1998), Spin Foam Models, Class. Quantum Grav. 15:1827-1858, Appendix B: lifting a finite spin network to a cylinder spin foam reproduces its evaluation on the source boundary.")
+  (grade := clauses "source eval of cylinder lift on finite spin networks")
+  (axioms := [])
+  (not_verified := "Target eval (separate cylinderSpinFoam_target_eval), PL embeddings, Baez equivalence moves, and left/right cylinder identity laws under gluing.")
+
+headline_scope PhysProof.Pregeometry.SpinfoamBoundary.StateSumBridge.seamContinuousAmplitude_comp
+  (pillar := "gravity-holography")
+  (source := "Baez (1998), Spin Foam Models, Class. Quantum Grav. 15:1827-1858, Sec. 2 & App. B: seam-continuous unlabelled state-sum amplitudes across a matched boundary factor as a sum over seam labellings.")
+  (grade := clauses "external unlabelled weights, seam-continuous gluing")
+  (axioms := [])
+  (not_verified := "Rep-coupled face/vertex amplitudes from faceRep/edgeTensor, canonical corner ordering without Classical.choice, and direct toFoam on glued complexes.")
 ```
 
 ### 6.5 `docs/ATLAS.md` Rows
 
 ```markdown
-| `PP-XXXX` | `gravity-holography` | `PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.boundarySpinNetwork_gaugeTransform` | `clauses` | **`0`** | Baez (1998, Defs. 1-4, Remark 3): if a finite oriented 2-complex has a collared boundary, face representations, and edge intertwiners, then its source and target boundaries are spin networks whose vertex tensors satisfy `IsIntertwiner` and yield gauge-invariant functions. Proved for: finite collared combinatorial 2-graphs with matrix representations and Stokes collar orientation. |
-| `PP-YYYY` | `gravity-holography` | `PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.glue_source_eval` | `clauses` | **`0`** | Baez (1998, Appendix B): every spin network lifts to a cylinder spin foam with matching boundaries, and gluing two labelled spin foams along an isomorphic boundary spin network preserves outer boundaries and bridges to state-sum composition. Proved for: finite collared 2-graphs without equivalence moves and external state-sum weights. |
+| `PP-XXXX` | `gravity-holography` | `PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.boundarySpinNetwork_gaugeTransform` | `clauses` | **`0`** | Baez (1998, Defs. 1-4, Remark 3): if a finite oriented 2-complex has disjoint collared source and target boundaries, finite-dimensional complex matrix face representations, and non-free edge intertwiners, then each boundary spin network yields a gauge-invariant evaluation. Proved for: finite collared combinatorial 2-graphs with matrix representations and Stokes collar orientation. |
+| `PP-YYYY` | `gravity-holography` | `PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.glue_source_eval` | `clauses` | **`0`** | Baez (1998, Appendix B): if two labelled spin foams over finite collared 2-complexes carry a full `BoundaryMatch` (spin-network isomorphism matching graph, representations, and intertwiners), then gluing them preserves the outer source-boundary evaluation (target invariance is proved separately in `glue_target_eval`). Proved for: source eval invariance under `BoundaryMatch` gluing. |
+| `PP-ZZZZ` | `gravity-holography` | `PhysProof.Pregeometry.SpinfoamBoundary.cylinderSpinFoam_source_eval` | `clauses` | **`0`** | Baez (1998, Appendix B): if a finite spin network carries complex matrix representations and vertex intertwiners, its cylinder spin foam reproduces its evaluation on the source boundary (target boundary proved in `cylinderSpinFoam_target_eval`). Proved for: source eval of cylinder lift on finite spin networks. |
+| `PP-WWWW` | `gravity-holography` | `PhysProof.Pregeometry.SpinfoamBoundary.StateSumBridge.seamContinuousAmplitude_comp` | `clauses` | **`0`** | Baez (1998, Sec. 2 & App. B): assuming finite label set `L` and externally supplied face and interior-vertex amplitudes, the seam-continuous state-sum amplitude across a `BoundaryMatch` factors as a sum over seam labellings matching `Foam.amplitude_glue`. Proved for: external unlabelled weights and seam-continuous gluing. |
 ```
 
-### 6.6 Page Texts (`plain_thesis`, `formal_envelope`, `limits`)
+### 6.6 Page Texts (`plain_thesis`, `formal_envelope`, `limits` — 1:1 per Module)
 
-- **`plain_thesis`:**
-  > If a finite oriented two-dimensional complex has collared source and target boundaries, carries finite-dimensional group representations on its faces, and carries intertwiner tensors on its non-free edges, then each boundary is a spin network graph whose edge representations and vertex intertwiners are derived from the two-complex and define a gauge-invariant spin network function. Every spin network lifts to a cylinder spin foam with matching ends, and gluing two labelled spin foams along an isomorphic boundary spin network preserves the outer boundaries.
+- **`SpinfoamBoundary` (`LabelledSpinFoam.boundarySpinNetwork_gaugeTransform` / `CollaredBoundary.inducedBdryTensor_isIntertwiner_iff`):**
+  - **`plain_thesis`:**
+    > If a finite combinatorial oriented 2-complex has disjoint collared source and target boundaries (each free edge belonging to a unique face side, each boundary vertex carrying a unique directed collar edge exiting source vertices and entering target vertices, and free and collar sides alternating around boundary vertices), carries finite-dimensional complex matrix representations of a group $G$ on its faces, and carries edge tensors on its non-free edges, then each boundary vertex's induced tensor satisfies the spin-network intertwiner law if and only if its collar edge tensor satisfies the two-complex edge intertwiner law. Assuming every non-free edge tensor is an edge intertwiner, both boundaries are spin networks whose spin-network functions are invariant under arbitrary vertex gauge transformations. Assuming additionally that every face representation is unitary, the full oriented boundary (the dual of the source tensored with the target) is a valid spin network whose evaluation equals the complex conjugate of the source evaluation times the target evaluation.
+  - **`formal_envelope`:**
+    > Assuming a finite combinatorial `OrientedTwoComplex` satisfying `face_boundary_consistent`, a `CollaredBoundary` (disjoint source and target vertices/edges, unique face-side per free edge, unique directed collar edge exiting each source vertex and entering each target vertex, and alternating free/collar sides around boundary vertices), a group `[Group G]`, finite-dimensional complex matrix representations `faceRep` on faces, and non-free edge tensors satisfying `IsEdgeIntertwiner`: `freeEdge_faceIncidenceCount_eq_one` proves every free edge has face incidence count `1`, `boundary_factor_eq` matches boundary and collar representation products (using `faceRep` when face orientation matches the side convention `source` = `.incoming` / `target` = `.outgoing` and `dualRep` when opposed), and `inducedBdryTensor_isIntertwiner_iff` proves the exact biconditional `IsIntertwiner ↔ IsEdgeIntertwiner`. Hence `LabelledSpinFoam.bdryTensor_isIntertwiner` and `LabelledSpinFoam.boundarySpinNetwork_gaugeTransform` hold for arbitrary groups and complex matrix representations; assuming `∀ f g, F.faceRep f g ∈ Matrix.unitaryGroup (Fin (F.faceDim f)) ℂ`, `bdryRep_unitary` and `fullOrientedBoundary_eval` prove `(F.fullOrientedBoundary hU).eval (Sum.elim h₁ h₂) = star (F.sourceBoundary.eval h₁) * F.targetBoundary.eval h₂`, using only `[propext, Classical.choice, Quot.sound]`.
+  - **`limits`:**
+    > Finite combinatorial 2-graphs only (no piecewise-linear cell embeddings in $\mathbb{R}^n$, no compact Lie topology or irreducibility classification, and no pinched cobordisms where source and target boundaries share a vertex or edge). Target boundary matching uses the Stokes cylinder convention (`target` = `.outgoing`, opposite in sign to Baez Def. 3's $\emptyset \to \Psi$ `incoming` rule). `SpinNetworkData.dual` and `fullOrientedBoundary` require unitary face representations, and `fullOrientedBoundary` is defined as `sourceBoundary.dual.tensor targetBoundary` rather than extracted from a single-sided one-boundary collar. Cylinder lifts and gluing are formalized separately in `SpinfoamBoundaryGluing`.
 
-- **`formal_envelope`:**
-  > Assuming a finite combinatorial `OrientedTwoComplex` equipped with a `CollaredBoundary` (disjoint source and target boundaries, unique face-side per free edge, unique directed collar edge exiting each source vertex and entering each target vertex, and alternating free/collar sides around boundary vertices), a group `[Group G]`, finite-dimensional complex matrix representations `faceRep` on faces, and non-free edge tensors satisfying `IsEdgeIntertwiner`: `inducedBdryTensor_isIntertwiner_iff` proves that each boundary vertex's induced tensor satisfies `SpinNetworkFunction.IsIntertwiner` if and only if its collar edge tensor satisfies `IsEdgeIntertwiner`, where boundary edge representations use `faceRep` when face orientation matches the side convention (`source` = `.incoming`, `target` = `.outgoing`) and `dualRep` when opposed. Hence `bdryTensor_isIntertwiner` and `boundarySpinNetwork_gaugeTransform` hold for arbitrary groups and matrix representations; assuming every `faceRep` is unitary (`Matrix.unitaryGroup`), `fullOrientedBoundary_eval` gives `star (sourceBoundary.eval h₁) * targetBoundary.eval h₂`. For any `SpinNetworkData G`, `cylinderSpinFoam` has source and target boundaries isomorphic to it and unit `StateSumBridge.toUnitFoam` amplitude matching `Foam.amplitude_cylinder`; gluing two `LabelledSpinFoam G`s along a `BoundaryMatch` (equivalent to `SpinNetworkIso F₁.targetBoundary F₂.sourceBoundary`) produces a valid `LabelledSpinFoam G` with dualized Kronecker identity intertwiners on seam edges, preserves outer source and target evaluations, and matches `Foam.amplitude_glue` via `StateSumBridge.seamContinuousAmplitude`. Non-vacuity and necessity are witnessed by loop and non-abelian $\mathrm{SU}(2)$ trivalent theta foams (including an orientation-flipped face foam and mixed-orientation gluing) and a non-intertwiner collar tensor that breaks `IsEdgeIntertwiner`, induced boundary `IsIntertwiner`, and gauge invariance.
+- **`SpinfoamBoundaryGluing` (`LabelledSpinFoam.glue_source_eval` / `cylinderSpinFoam_source_eval` / `StateSumBridge.seamContinuousAmplitude_comp`):**
+  - **`plain_thesis`:**
+    > If $\Psi$ is a finite spin network carrying finite-dimensional complex matrix representations of a group $G$ and vertex intertwiners, then its cylinder lift `cylinderSpinFoam Ψ` is a labelled spin foam whose source and target boundaries are isomorphic to $\Psi$ and have the same spin-network evaluations, and (assuming a finite label type $L$) whose unit-weight unlabelled state-sum amplitude agrees with `Foam.amplitude_cylinder` (and equals $1$ on equal boundary labellings and $0$ otherwise when $L$ has decidable equality). If two labelled spin foams $F_1$ and $F_2$ over finite collared 2-complexes with disjoint source and target boundaries carry a full boundary match (matching vertices, edges, incidences, dimensions, complex matrix representations, and boundary vertex intertwiners between the target of $F_1$ and the source of $F_2$), then gluing $F_1$ and $F_2$ yields a labelled spin foam with dualized Kronecker identity intertwiners on all seam edges (without requiring unitarity) whose outer source and target evaluations agree with $F_1$'s source and $F_2$'s target. Assuming a finite label type $L$ and externally supplied face and interior-vertex amplitudes, the seam-continuous state-sum amplitude equals `Foam.amplitude_glue` and factors as a sum over intermediate seam labellings.
+  - **`formal_envelope`:**
+    > Assuming `[Group G]` and a finite `SpinNetworkData G`, `cylinderSpinFoam_source_iso` and `cylinderSpinFoam_target_iso` construct `SpinNetworkIso`s to the source and target boundaries, yielding `cylinderSpinFoam_source_eval`, `cylinderSpinFoam_target_eval`, and (assuming `[Fintype L]`, plus `[DecidableEq L]` for `cylinder_toUnitFoam_amplitude_eq_ite`) `StateSumBridge.cylinder_toUnitFoam_amplitude` matching `Foam.amplitude_cylinder`. Assuming two `LabelledSpinFoam G`s and a `BoundaryMatch F₁ F₂` (equivalent to `SpinNetworkIso F₁.targetBoundary F₂.sourceBoundary` via `ofIso`/`toIso`, with `BoundaryMatch.eval_eq`), `LabelledSpinFoam.glue` builds a `LabelledSpinFoam G` proving `IsEdgeIntertwiner` on all four seam-orientation combinations without unitarity, proves `LabelledSpinFoam.glue_source_eval` and `LabelledSpinFoam.glue_target_eval`, and (assuming `[Fintype L]` and externally supplied `faceAmp₁`/`vertexAmp₁`/`faceAmp₂`/`vertexAmp₂`) proves `StateSumBridge.seamContinuousAmplitude_eq_foam_glue` and `StateSumBridge.seamContinuousAmplitude_comp`, using only `[propext, Classical.choice, Quot.sound]`.
+  - **`limits`:**
+    > Does not formalize Baez Appendix B's spin-foam equivalence relation (affine, subdivision, or orientation-reversal moves), gluing associativity, or left/right cylinder unit laws on `LabelledSpinFoam` (gluing retains disjoint face sums `F₁.Face ⊕ F₂.Face` and separate seam collar edges meeting at interior seam vertices). `StateSumBridge.toFoam` uses externally supplied unlabelled face and vertex weights uncoupled from `faceRep`/`edgeTensor`, relies on `Classical.choice` (`Fintype.equivFin`) for corner ordering, and `seamContinuousAmplitude` imposes seam face-label equality with trivial seam-vertex weights (`1`) rather than evaluating `toFoam` directly on `F₁.glue φ`.
 
-- **`limits`:**
-  > Combinatorial finite 2-graphs only (no piecewise-linear cell embeddings in $\mathbb{R}^n$, no compact Lie topology, no irreducibility proof for $\mathrm{SU}(2)$ representations, and no pinched cobordisms where source and target share a vertex). Target boundary matching uses the Stokes cylinder convention (`target` = `.outgoing`, opposite in sign to Baez Def. 3's $\emptyset \to \Psi$ `incoming` rule). `SpinNetworkData.dual` and `fullOrientedBoundary` assume unitary face representations, and `fullOrientedBoundary` is defined directly as `sourceBoundary.dual.tensor targetBoundary`. Baez Appendix B's spin-foam equivalence relation (affine, subdivision, and orientation-reversal moves), gluing associativity, and cylinder unit laws on `LabelledSpinFoam` are not formalized. `StateSumBridge.toFoam` uses externally supplied unlabelled face/vertex amplitudes (uncoupled from `faceRep`/`edgeTensor`) with `Classical.choice` corner ordering, and `seamContinuousAmplitude` enforces seam face-label continuity and trivial seam-vertex weights (`1`) rather than evaluating `toFoam` directly on `F₁.glue φ`.
+- **`SpinfoamBoundaryExamples` (`Examples.thetaMixedGluedFoam_source_eval_one` / `Examples.badTheta_breaks_gaugeInvariance`):**
+  - **`plain_thesis`:**
+    > Provides concrete finite spin-network and spin-foam witnesses showing non-vacuity of boundary extraction, dualization, cylinder lifts, and gluing, together with a negative control showing necessity of the intertwiner condition. If $G$ is any group and $\sigma$ is an $n$-dimensional complex matrix representation of $G$, the single-loop spin network evaluates to the trace of $\sigma$, lifts to a cylinder foam whose unit state-sum amplitude (assuming finite label set $L$ with decidable equality) is $1$ on equal boundary labels and $0$ otherwise, and glues to itself preserving both outer trace evaluations. Over the non-abelian group $\mathrm{SU}(2)$ with unitary spin-$\frac{1}{2}$ and Pauli spin-$1$ complex matrix representations, the trivalent theta spin network evaluates to $3$ at identity holonomy and $1$ on a nontrivial diagonal holonomy, lifts to a cylinder foam with full oriented boundary evaluation $9$ and gauge-invariant nontrivial evaluation $1$, glues to a $6$-face foam preserving boundary evaluations, admits an orientation-flipped face foam and mixed-orientation gluing exercising both `(incoming, incoming)` and `(outgoing, incoming)` seam branches, and admits a non-intertwiner collar tensor that violates both the edge and induced-boundary intertwiner conditions and breaks gauge invariance ($-i/2 \neq i/2$).
+  - **`formal_envelope`:**
+    > Assuming `[Group G]` and `σ : G →* Matrix (Fin n) (Fin n) ℂ`, proves `loopSpinNetwork_eval`, `loopCylinderFoam_source_eval`, `loopCylinderFoam_target_eval`, `loopGluedFoam_source_eval`, `loopGluedFoam_target_eval`, and (assuming `[Fintype L] [DecidableEq L]`) `loopCylinderFoam_unit_amplitude`. Over `SU2 := Matrix.specialUnitaryGroup (Fin 2) ℂ`, proves `su2_nonabelian`, `su2FundRep_unitary`, `su2AdjRep_unitary`, `thetaSpinNetwork_eval_one = 3`, `thetaSpinNetwork_eval_diag = 1`, `thetaCylinderFoam_source_eval_one`, `thetaCylinderFoam_source_eval_diag_gaugeTransform` (assuming `∀ e : Fin 3, h ⟨Sum.inl (Sum.inl e), trivial⟩ = thetaDiagHolonomy e`), `thetaCylinderFoam_target_eval_one`, `thetaCylinderFoam_full_eval_one = 9`, `thetaGluedFoam_face_count = 6`, `thetaGluedFoam_source_eval_one`/`target_eval_one`, `thetaFlippedFaceFoam_source_flipped`/`target_flipped`/`source_eval_one`/`target_eval_one`, `thetaMixedGluedFoam_source_eval_one`/`target_eval_one`/`seam0_same_orient`/`seam1_opp_orient`, and negative controls `badThetaBdryTensor_not_isIntertwiner`, `badThetaEdgeTensor_not_isEdgeIntertwiner`, `badThetaEdgeTensor_inducedBdry_not_isIntertwiner`, `badTheta_eval_holonomy`, `badTheta_eval_gaugeTransform`, and `badTheta_breaks_gaugeInvariance`, using only `[propext, Classical.choice, Quot.sound]`.
+  - **`limits`:**
+    > Concrete finite witnesses only (single-loop and two-vertex trivalent $\mathrm{SU}(2)$ theta graphs). `su2FundRep` and `su2AdjRep` are proved unitary in `Matrix.unitaryGroup`, not formally proved irreducible. Does not establish general compact-Lie representation classification (Peter–Weyl or Clebsch–Gordan completeness) or $4$-valent / EPRL spin-foam vertex amplitudes.
 
 ### 6.7 Journal Entry JSON Template (`physproof-live/chronicle/milestones.json`)
 
-> Integrator: replace `commits`, `metrics`, `deltas`, and `pp_tags` with the actual landing-slot values before committing in `physproof-live`.
+> Integrator: replace `commits`, `worker_rev`, `metrics`, `deltas`, and populate `pp_tags` with the claimed `PP-XXXX` numbers on landing. This draft passes `chronicle_build.validate_chronicle_source` verbatim when prepended to `milestones.json`.
 
 ```json
 {
@@ -397,17 +447,17 @@ headline_scope PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.glue_sour
   "short_label": "Boundary of a spin foam",
   "date_utc": "2026-12-26T20:45:00Z",
   "title": "The collared boundary of a labelled spin foam is a gauge-invariant spin network",
-  "summary": "If a finite oriented two-dimensional complex has disjoint collared source and target ends, finite-dimensional group representations on its faces, and intertwiner tensors on its non-free edges, then both ends are spin networks whose edge representations and vertex intertwiners are derived from the two-complex rather than stored on the side. Each boundary vertex tensor satisfies the spin-network intertwiner law if and only if its collar edge tensor satisfies the two-complex edge intertwiner law, so every boundary defines a gauge-invariant spin network function; if all face representations are unitary, the combined boundary evaluates to the conjugate of the source times the target. Every spin network also lifts to a cylinder spin foam with isomorphic ends, and gluing two labelled spin foams along an isomorphic boundary spin network yields a labelled spin foam with dualized identity intertwiners on the seam that preserves the outer ends and bridges to state-sum composition under externally supplied amplitudes. Concrete witnesses include loop cylinders and non-abelian SU(2) trivalent theta foams (including an orientation-flipped face and mixed-orientation gluing), plus a non-intertwiner collar tensor that breaks gauge invariance. This formalization covers finite combinatorial two-complexes with Stokes collar orientations; it does not include piecewise-linear embeddings in Euclidean space, compact Lie irreducibility, representation-coupled state-sum vertex weights, or Baez's spin-foam equivalence moves, associativity, and cylinder unit laws. An independent adversarial review caught missing intertwiner matching in the first gluing interface, which was strengthened to full spin-network isomorphism before landing.",
+  "summary": "If a finite oriented two-dimensional complex has disjoint collared source and target ends, finite-dimensional complex matrix representations on its faces, and intertwiner tensors on its non-free edges, then both ends are spin networks whose edge representations and vertex intertwiners are derived from the two-complex rather than stored on the side. Each boundary vertex tensor satisfies the spin-network intertwiner law if and only if its collar edge tensor satisfies the two-complex edge intertwiner law, so every boundary defines a gauge-invariant spin network function; if all face representations are unitary, the combined boundary evaluates to the conjugate of the source times the target. Every spin network also lifts to a cylinder spin foam with isomorphic ends, and gluing two labelled spin foams along an isomorphic boundary spin network yields a labelled spin foam with dualized identity intertwiners on the seam that preserves the outer ends and bridges to state-sum composition under externally supplied amplitudes. Concrete witnesses include loop cylinders and non-abelian SU(2) trivalent theta foams (including an orientation-flipped face and mixed-orientation gluing), plus a non-intertwiner collar tensor that breaks gauge invariance. This formalization covers finite combinatorial two-complexes with Stokes collar orientations; it does not include piecewise-linear embeddings in Euclidean space, compact Lie irreducibility, representation-coupled state-sum vertex weights, or Baez's spin-foam equivalence moves, associativity, and cylinder unit laws. Two independent adversarial reviews caught missing intertwiner matching in the first gluing interface and global simp/sizeOf_spec ratchet impact, both fixed and re-verified before landing.",
   "commits": {
-    "physproof": "<LANDING_PHYSPROOF_SHA>",
-    "physproof_system": "<CURRENT_SYSTEM_SHA>",
-    "physproof_live": "<LANDING_LIVE_SHA>"
+    "physproof": "10d6960357e98d1a2a8ee56b8d7e2d1e83d80f65",
+    "physproof_system": "c6d328975abadedabcbec203c563f55ad07be1d2",
+    "physproof_live": "990107ae387d6f61ee97d7ab8094073b163454ae"
   },
   "toolchain": "leanprover/lean4:v4.37.0",
   "worker_rev": "0.19.81",
   "audit_verdict": {
     "status": "PASS",
-    "lean_audit": "All three new modules build cleanly on stock Lean v4.37.0 with 0 errors across 508 declarations (+ 921 auto-generated) under all 10 root linters and 0 file-level hygiene violations. An independent fresh Gemini Neon (XHigh) blind reviewer audited all definitions and proofs against Baez (1998) gr-qc/9709052; its MAJOR-1 finding (adding intertwiner matching to BoundaryMatch) and witness suggestions were fixed and re-verified before handover.",
+    "lean_audit": "All three new modules build cleanly on stock Lean v4.37.0 with 0 errors across 465 declarations (+ 888 auto-generated) under all 11 root linters (including partialDomainJunk), 0 global simp or Mathlib instance ratchet additions, and 0 file-level hygiene violations. Two independent Gemini Neon (XHigh) adversarial audits checked all definitions and proofs against Baez (1998) gr-qc/9709052 and root gates; all actionable findings (BoundaryMatch intertwiner matching, global simp/sizeOf_spec removal, nontrivial SU(2) and seam-orientation witnesses, header scoping, and assert_no_sorry completeness) were fixed and re-verified before handover.",
     "escape_hatches": 0,
     "print_axioms": "All 52 checked headline theorems depend strictly on [propext, Classical.choice, Quot.sound] with 0 sorryAx, 0 Lean.ofReduceBool, and 0 project axioms."
   },
@@ -455,22 +505,43 @@ headline_scope PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.glue_sour
       "PhysProof.Validation.RootGates"
     ]
   },
-  "pp_tags": [
-    "PP-XXXX",
-    "PP-YYYY"
-  ],
+  "pp_tags": [],
   "rtl_blocks": [],
   "eb_migrations": [],
   "adversarial_audit_catches": [
-    "Blind reviewer caught that BoundaryMatch initially omitted map_intertwiner (allowing gluing across mismatched intermediate vertex intertwiners); fixed by adding SpinNetworkIso.symm/trans and enforcing map_intertwiner in BoundaryMatch with BoundaryMatch.toIso/eval_eq.",
-    "Blind reviewer caught that SU(2) theta positive witnesses only evaluated at trivial holonomy 1 and mixed-orientation seam cases were not explicitly asserted; added nontrivial diagonal holonomy evaluation (= 1 != 3) with gauge-invariance proof and explicit (incoming, incoming) and (outgoing, incoming) seam-orientation theorems.",
-    "Blind reviewer documented explicit scope boundaries for Stokes target-collar orientation vs Baez Def. 3, unlabelled external StateSumBridge weights, and absence of Baez Appendix B equivalence moves."
+    {
+      "id": "SFB-AUDIT-01",
+      "title": "BoundaryMatch initially omitted vertex intertwiner matching",
+      "module": "PhysProof.Foundations.Pregeometry.SpinfoamBoundaryGluing",
+      "severity": "high",
+      "caught_before_merge": true,
+      "rejected_shortcut": "Matching only the boundary graph and edge representations between glued spin foams, which allowed gluing across incompatible intermediate vertex intertwiners.",
+      "kernel_fix": "Added SpinNetworkIso.symm and SpinNetworkIso.trans in SpinfoamBoundary.lean and required map_intertwiner in BoundaryMatch (with BoundaryMatch.toIso and BoundaryMatch.eval_eq), updating all example gluings."
+    },
+    {
+      "id": "SFB-AUDIT-02",
+      "title": "Global simp attributes and sizeOf_spec lemmas exceeded root simp ratchet",
+      "module": "PhysProof.Foundations.Pregeometry.SpinfoamBoundary",
+      "severity": "high",
+      "caught_before_merge": true,
+      "rejected_shortcut": "Marking dualRep and Orient.flip_flip lemmas with global @[simp] and leaving auto-generated sizeOf_spec simp lemmas on Orient and BdrySide.",
+      "kernel_fix": "Removed @[simp] from all 4 lemmas (passing dualRep_apply and dualRep_inv_apply explicitly in boundary_factor_eq) and added set_option genSizeOfSpec false before Orient and BdrySide, giving 0 global simp and 0 Mathlib instance additions."
+    },
+    {
+      "id": "SFB-AUDIT-03",
+      "title": "SU(2) theta positive witnesses only tested trivial holonomy and omitted explicit seam-orientation theorems",
+      "module": "PhysProof.Foundations.Pregeometry.SpinfoamBoundaryExamples",
+      "severity": "medium",
+      "caught_before_merge": true,
+      "rejected_shortcut": "Checking the SU(2) theta spin network only at identity holonomy without witnessing nontrivial holonomy evaluation or mixed-orientation seam branches explicitly.",
+      "kernel_fix": "Added thetaSpinNetwork_eval_diag (= 1 != 3) with arbitrary gauge-transform invariance and explicit theorems witnessing (incoming, incoming) and (outgoing, incoming) seam orientations."
+    }
   ],
   "links": [],
   "feed": {
     "tag": "PHYSICS",
-    "title": "The edge of a labelled spacetime foam is a spin network.",
-    "text": "If a finite oriented 2-complex has collared ends with face representations and edge intertwiners, its boundary is a gauge-invariant spin network. Proved for finite combinatorial complexes, not embedded triangulations or category equivalence moves."
+    "title": "The boundary of a labelled spin foam is a spin network.",
+    "text": "If a finite two-dimensional foam has collared ends, symmetry labels on faces, and matching rules on edges, its ends form gauge-invariant spin networks that glue cleanly. This covers finite combinatorial foams, not space embeddings or equivalence moves."
   }
 }
 ```
