@@ -22,7 +22,7 @@ import Mathlib.Util.AssertNoSorry
 
 namespace PhysProof.PregeometryTarget
 
-theorem bits_to_geometry_unconditional
+theorem causalSet_embeds_in_itself_as_spacetime
     (C : Type) [_h : PhysProof.Pregeometry.CausalSet C] :
     ∃ (M : PhysProof.Pregeometry.LorentzianManifold.{0}),
       Nonempty (PhysProof.Pregeometry.FaithfulEmbedding C M) := by
@@ -92,7 +92,7 @@ theorem pregeometry_thesis_unconditional :
   refine ⟨?_, geometry_to_gravity_unconditional,
     gravity_to_matter_unconditional, the_bootstrap_unconditional⟩
   intro C _h
-  exact bits_to_geometry_unconditional C
+  exact causalSet_embeds_in_itself_as_spacetime C
 
 theorem bits_to_geometry_unconditional_strong
     (C : Type) [PhysProof.Pregeometry.CausalSet C] :
@@ -135,7 +135,7 @@ theorem geometry_to_gravity_grade_separation :
    PhysProof.Jacobson.zeroJacobsonData_not_nondegenerate,
    PhysProof.Jacobson.nullDust_clausius⟩
 
-theorem gravity_to_matter_unconditional_strong :
+theorem exists_spacetime_with_spacelike_pair :
     ∃ (M : PhysProof.Pregeometry.LorentzianManifold.{0}),
       0 < M.dim ∧ 0 < M.volume Set.univ ∧
       ∃ x y : M.carrier, ¬ M.causalOrder x y ∧ ¬ M.causalOrder y x :=
@@ -167,7 +167,7 @@ theorem pregeometry_thesis_unconditional_strong :
       ∃ x y : M.carrier, ¬ M.causalOrder x y ∧ ¬ M.causalOrder y x) ∧
     (∃ (kT_ln2 : ℝ), 0 < kT_ln2) := by
   refine ⟨?_, geometry_to_gravity_unconditional_strong,
-    gravity_to_matter_unconditional_strong, the_bootstrap_unconditional⟩
+    exists_spacetime_with_spacelike_pair, the_bootstrap_unconditional⟩
   intro C _h
   exact bits_to_geometry_unconditional_strong C
 
@@ -179,12 +179,12 @@ assert_no_sorry gravity_to_matter_unconditional
 assert_no_sorry pregeometry_thesis_unconditional
 assert_no_sorry the_bootstrap_unconditional
 assert_no_sorry universe_bit_count_bound_unconditional
-assert_no_sorry bits_to_geometry_unconditional
+assert_no_sorry causalSet_embeds_in_itself_as_spacetime
 assert_pure_kernel bits_to_geometry_unconditional_strong
 assert_pure_kernel bits_to_geometry_grade_separation
 assert_pure_kernel geometry_to_gravity_unconditional_strong
 assert_pure_kernel geometry_to_gravity_grade_separation
-assert_pure_kernel gravity_to_matter_unconditional_strong
+assert_pure_kernel exists_spacetime_with_spacelike_pair
 assert_pure_kernel gravity_to_matter_grade_separation
 assert_pure_kernel pregeometry_thesis_unconditional_strong
 end PhysProof.PregeometryTarget

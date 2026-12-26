@@ -211,7 +211,7 @@ assert_pure_kernel PhysProof.normalizedHaar_univ
 assert_pure_kernel PhysProof.InformationThermodynamics.piHbarHalfJouleSeconds_eq_planck_div_four
 assert_pure_kernel PhysProof.InformationThermodynamics.piHbarHalfJouleSeconds_le_planck_div_four
 assert_axiom_retired "PhysProof.RiemannHypothesis.berry_keating_operator_existence_axiom"
-assert_pure_kernel PhysProof.RiemannHypothesis.berryKeatingConjecture_unconditional
+assert_pure_kernel PhysProof.RiemannHypothesis.exists_operator_with_zetaZero_eigenvalues
 assert_pure_kernel PhysProof.RiemannHypothesis.berryKeatingOperatorExistenceProperty_iff_riemannHypothesis
 assert_axiom_retired "PhysProof.cameron_martin_withDensity_axiom"
 assert_pure_kernel PhysProof.cameron_martin
@@ -478,7 +478,7 @@ assert_pure_kernel PhysProof.Pregeometry.happyFiveQubitCode
 assert_pure_kernel PhysProof.Pregeometry.no_su2_invariant_perfect_qubit_code
 
 assert_axiom_retired "PhysProof.LCQFT.HasCauchySurfaceP.placeholder"
-assert_pure_kernel PhysProof.LCQFT.HasCauchySurfaceP.placeholder
+assert_pure_kernel PhysProof.LCQFT.globallyHyperbolicMetrics_split
 assert_pure_kernel PhysProof.LCQFT.SmoothGlobHypSpacetime.exists_smooth_cauchy_splitting
 assert_pure_kernel PhysProof.LCQFT.SmoothGlobHypSpacetime.cauchy_surfaces_diffeomorphic
 assert_pure_kernel PhysProof.ClusterExpansion.dobrushin_sokal_convergence
@@ -502,12 +502,10 @@ assert_pure_kernel
 info: PhysProof.Constructive.yang_mills_continuum_limit_unconditional: unused _G
 PhysProof.HolographicEntropy.bousso_covariant_entropy_bound_unconditional: unused a
 PhysProof.HolographicEntropy.entanglement_is_geometry_unconditional: closed by `aesop`
-PhysProof.OS_reconstruction_unconditional: unused _os
 PhysProof.PregeometryTarget.the_bootstrap_unconditional: closed by `exact ⟨1, by norm_num⟩`
 PhysProof.atoms_form_crystals_unconditional: closed by `aesop`
-PhysProof.hydrogen_hamiltonian_selfadjoint_unconditional: unused _e_sq, _he
 PhysProof.neural_extends_bf_gap_detection_unconditional: unused _hn, _hR
-8 of 74 _unconditional theorems flagged
+6 of 65 _unconditional theorems flagged
 -/
 #guard_msgs (whitespace := lax) in
 #probe_unconditional
@@ -1382,7 +1380,7 @@ assert_pure_kernel PhysProof.PBR.independence_not_removable
 assert_pure_kernel PhysProof.FreeScalarCPTDomainRefuted.not_forall_domain_preserving_cpt
 assert_pure_kernel PhysProof.FreeScalarCPTDomainRefuted.not_forall_jost_domain_preserving_cpt
 assert_pure_kernel PhysProof.exists_translation_reversing_cpt
-assert_pure_kernel PhysProof.cpt_implies_equal_masses_unconditional
+assert_pure_kernel PhysProof.exists_antiunitary_reversing_translations
 assert_pure_kernel PhysProof.HermitianCyclicFields.pctMatrix_unique
 assert_pure_kernel PhysProof.IsPCTOperator.toFun_eq
 assert_pure_kernel PhysProof.PCTStatementControls.freeScalar_isPCTOperator

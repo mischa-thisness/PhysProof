@@ -780,7 +780,7 @@ noncomputable def OS_Hamiltonian (os : OSTheory) :
     OS_HilbertSpace os → OS_HilbertSpace os := by
   exact ReflPos.OSHamiltonian os.toReflectionPositive
 
-theorem OS_reconstruction_unconditional (_os : OSTheory) :
+theorem exists_nontrivial_wightmanTheory (_os : OSTheory) :
     ∃ (H_space : Type) (_ : NormedAddCommGroup H_space) (_ : InnerProductSpace ℂ H_space)
       (_ : CompleteSpace H_space) (qft : WightmanTheory Unit H_space),
       qft.isNontrivial := by
@@ -921,7 +921,7 @@ assert_no_sorry osForm_smul_right
 assert_no_sorry OS_timeSemigroup_c0
 assert_no_sorry Wightman_to_OS
 assert_no_sorry OS_massGap_implies_Wightman_massGap_unconditional
-assert_no_sorry OS_reconstruction_unconditional
+assert_no_sorry exists_nontrivial_wightmanTheory
 assert_no_sorry OSReconstructionWithMassGapProperty.qft_hermitianCyclicFields
 assert_no_sorry OSReconstructionWithMassGapProperty.qft_schwingerTie
 assert_no_sorry OSReconstructionWithMassGapProperty.qft_isNontrivial

@@ -541,18 +541,18 @@ alignment:
       module: PhysProof.Targets.YangMillsMassGap
       status: toy_model
       note: "PP-0002; qft-gauge-geometry; assumes the Yang-Mills fields axiom and the OS family axiom; axioms=PhysProof.constructive_yang_mills_existence_axiom,PhysProof.os_reconstruction_family_axiom"
-    - source: "Mass gap of three-dimensional Yang-Mills theory, as named. No established theorem identified: the cited Magnen, Rivasseau and Seneor (1993) paper constructs…"
-      lean: PhysProof.yang_mills_3d_mass_gap_unconditional
+    - source: "Example: the free scalar field in four dimensions, used for each of the four directions times dim G indices. Yang-Mills with a mass gap is an open problem."
+      lean: PhysProof.exists_gapped_wightmanTheory_yangMillsFieldContent
       module: PhysProof.Targets.YangMillsMassGap
       status: toy_model
-      note: "PP-0003; qft-gauge-geometry; free scalar copied to every index; 4D, not 3D Yang-Mills; axioms=PhysProof.compact_simple_classification"
+      note: "PP-0003; qft-gauge-geometry; free scalar copied to every index; not Yang-Mills; axioms=PhysProof.compact_simple_classification"
     - source: "Continuum limit of four-dimensional lattice Yang-Mills theory with a mass gap surviving the limit. Open; Balaban's papers give ultraviolet stability only."
       lean: PhysProof.Constructive.yang_mills_continuum_limit_unconditional
       module: PhysProof.Physics.QFT.Constructive.ContinuumLimit
       status: toy_model
       note: "PP-0004; qft-gauge-geometry; equivalent to exists D, 0 < D; no YM object; _G unused"
     - source: "An example of a Wightman theory: the free scalar field. The Euclidean input is not used. The reconstruction theorem (Osterwalder and Schrader, 1975) is stated in OSSchwartz.FamilyReconstruction."
-      lean: PhysProof.OS_reconstruction_unconditional
+      lean: PhysProof.exists_nontrivial_wightmanTheory
       module: PhysProof.Physics.QFT.Axioms.Reconstruction
       status: toy_model
       note: "PP-0005; qft-gauge-geometry; free scalar field witness; _os unused, no Schwinger link"
@@ -621,8 +621,8 @@ alignment:
       module: PhysProof.Targets.RiemannHypothesis
       status: toy_model
       note: PP-0018; number-theory-zeta; restates hypothesis bk; forward-inclusion-only structure
-    - source: "Berry and Keating (1999), H = xp and the Riemann zeros: a self-adjoint quantization of xp whose eigenvalues are exactly the ordinates of the zeta zeros. Open…"
-      lean: PhysProof.RiemannHypothesis.berryKeatingConjecture_unconditional
+    - source: "Example: a diagonal self-adjoint operator with the zeta zeros' ordinates among its eigenvalues. Berry and Keating (1999) ask for a quantization of xp with…"
+      lean: PhysProof.RiemannHypothesis.exists_operator_with_zetaZero_eigenvalues
       module: PhysProof.Targets.RiemannHypothesis
       status: toy_model
       note: "PP-0019; number-theory-zeta; diagonal model; zeros in eigenvalues, no converse, no H=xp"
@@ -1921,13 +1921,13 @@ alignment:
       module: PhysProof.Targets.MassGapFromOS
       status: conditional_on
       note: "PP-0347; qft-gauge-geometry; one-field case of the OS family axiom; axioms=PhysProof.os_reconstruction_family_axiom"
-    - source: "Continuum limit of lattice Yang-Mills theory as a Wightman theory with a mass gap, as the name suggests. Open; no established theorem identified."
-      lean: PhysProof.lattice_to_wightman_unconditional
+    - source: "Example: the free scalar field in four dimensions, used for each of the four directions times dim G indices. Yang-Mills with a mass gap is an open problem."
+      lean: PhysProof.exists_gapped_wightmanTheory_yangMillsFieldContent'
       module: PhysProof.Targets.MassGapFromLattice
       status: toy_model
       note: "PP-0348; qft-gauge-geometry; free scalar copied to every index; uses no lattice; axioms=PhysProof.compact_simple_classification"
-    - source: "Continuum limit of lattice Yang-Mills theory as a Wightman theory with a mass gap, as the name suggests. Open; no established theorem identified."
-      lean: PhysProof.lattice_to_wightman_unconditional_strong
+    - source: "Example: the free scalar field in four dimensions, used for each of the four directions times dim G indices. Yang-Mills with a mass gap is an open problem."
+      lean: PhysProof.exists_gapped_wightmanTheory_yangMillsFieldContent_norm_pos
       module: PhysProof.Targets.MassGapFromLattice
       status: toy_model
       note: "PP-0349; qft-gauge-geometry; free scalar copied to every index; uses no lattice; axioms=PhysProof.compact_simple_classification"

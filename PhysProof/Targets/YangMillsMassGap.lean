@@ -230,7 +230,7 @@ theorem WightmanTheory.constantMultiplet_isNontrivial (FI : Type*) [Fintype FI]
   obtain ⟨_, f, hf⟩ := h
   exact ⟨hFI.some, f, hf⟩
 
-theorem yang_mills_3d_mass_gap_unconditional
+theorem exists_gapped_wightmanTheory_yangMillsFieldContent
     (G : Type*) [TopologicalSpace G] [Group G]
     [CompactSimpleLieGroup G] :
     ∃ (H_space : Type)
@@ -297,8 +297,8 @@ assert_no_sorry yang_mills_it_from_bit
 assert_no_sorry yang_mills_it_from_bit_of_hasMassGap
 assert_no_sorry CompactSimpleLieGroup.secondCountableTopology
 assert_no_sorry yang_mills_lattice_mass_gap
-assert_no_sorry yang_mills_3d_mass_gap_unconditional
-assert_not_axiom yang_mills_3d_mass_gap_unconditional uses
+assert_no_sorry exists_gapped_wightmanTheory_yangMillsFieldContent
+assert_not_axiom exists_gapped_wightmanTheory_yangMillsFieldContent uses
   os_reconstruction_family_axiom
 assert_no_sorry yang_mills_existence_and_mass_gap
 assert_no_sorry yang_mills_existence_and_mass_gap_unconditional

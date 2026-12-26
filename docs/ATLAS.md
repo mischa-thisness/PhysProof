@@ -60,9 +60,9 @@ Every row below is mechanically enforced at compile time across [`PhysProof/Vali
 | :---: | :--- | :--- | :---: | :---: | :--- |
 | `PP-0001` | `yang-mills` | `PhysProof.yang_mills_existence_and_mass_gap` | `toy_model` | `1` | Open Clay problem; restates hyps, arbitrary action |
 | `PP-0002` | `yang-mills` | `PhysProof.yang_mills_existence_and_mass_gap_unconditional` | `toy_model` | `2` | Assumes the open problem as an axiom on Wilson-limit fields, plus the OS family axiom |
-| `PP-0003` | `yang-mills` | `PhysProof.yang_mills_3d_mass_gap_unconditional` | `toy_model` | `1` | Free scalar copied to every index; 4D, not 3D Yang–Mills |
+| `PP-0003` | `yang-mills` | `PhysProof.exists_gapped_wightmanTheory_yangMillsFieldContent` | `toy_model` | `1` | Free scalar copied to every index; not Yang–Mills |
 | `PP-0004` | `yang-mills` | `PhysProof.Constructive.yang_mills_continuum_limit_unconditional` | `toy_model` | `0` | Open problem; stand-in `∃ D, 0 < D` witness (`_G` unused) |
-| `PP-0005` | `yang-mills` | `PhysProof.OS_reconstruction_unconditional` | `toy_model` | `0` | Free scalar witness (`_os` unused, no Schwinger link) |
+| `PP-0005` | `yang-mills` | `PhysProof.exists_nontrivial_wightmanTheory` | `toy_model` | `0` | Free scalar witness (`_os` unused, no Schwinger link) |
 | `PP-0006` | `yang-mills` | `PhysProof.stones_theorem_unconditional` | **`whole`** | **`0`** | **Full Stone (1932) unitary-group $U(t) = e^{itA}$ bijection** |
 | `PP-0007` | `yang-mills` | `PhysProof.Constructive.temporalTransferMatrix_positive_unconditional` | `clauses` | **`0`** | Unique positive-semidefinite self-adjoint bounded $L^2$ square root $A^* A = T$ for arbitrary finite-lattice $SU(N)$ temporal transfer matrices (retires `transferMatrix_spectral_square_root_exists`) |
 | `PP-0008` | `yang-mills` | `PhysProof.cpt_theorem_unconditional` | `conditional_on` | `2` | PCT field law for commuting Hermitian fields with cyclic vacuum, asserted by the antiunitary axiom; no Fermi fields |
@@ -76,7 +76,7 @@ Every row below is mechanically enforced at compile time across [`PhysProof/Vali
 | `PP-0016` | `bootstrap` | `PhysProof.kernel_simulable_by_bf` | `toy_model` | `0` | List-of-tags kernel simulated by minimal Brainfuck model |
 | `PP-0017` | `bootstrap` | `PhysProof.gapDetectorUnary_correct` | `toy_model` | `0` | Unary BF program meets `Bool` `hasGap` spec on `List Nat` |
 | `PP-0018` | `riemann` | `PhysProof.RiemannHypothesis.berryKeatingConjecture` | `toy_model` | `0` | Open conjecture; forward-inclusion hypothesis wrapper |
-| `PP-0019` | `riemann` | `PhysProof.RiemannHypothesis.berryKeatingConjecture_unconditional` | `toy_model` | `0` | Diagonal forward model; no converse, no $H = xp$ |
+| `PP-0019` | `riemann` | `PhysProof.RiemannHypothesis.exists_operator_with_zetaZero_eigenvalues` | `toy_model` | `0` | Diagonal forward model; no converse, no $H = xp$ |
 | `PP-0020` | `awareness` | `PhysProof.Awareness.physproof_isAware` | `toy_model` | `0` | Legacy stub (`Unit` state); see concrete `PP-0117`–`PP-0118` |
 | `PP-0021` | `awareness` | `PhysProof.Awareness.physproof_isAware_unconditional` | `toy_model` | `0` | Axiom-free legacy stub; superseded by `Rich.lean` |
 | `PP-0022` | `qcu` | `PhysProof.CyclicUniverse.psi_periodic` | **`whole`** | **`0`** | **Exact state periodicity $T^* = 2\pi/\omega^*$ on commensurable spectra** |
@@ -336,8 +336,8 @@ Every row below is mechanically enforced at compile time across [`PhysProof/Vali
 | `PP-0342` | `qft-gauge-geometry` | `PhysProof.FreeSchwinger.freeField_meets_reconstruction_hypotheses` | **`whole`** | **`0`** | **The free Euclidean scalar field of mass m > 0 in four dimensions, given by its Gaussian Schwinger functions, satisfies the Osterwalder-Schrader axioms with linear growth (1975 form). It clusters exponentially in Euclidean time with error at most C exp(-mt), and its connected two-point function is not zero. With m > 0 these are all the hypotheses of the one-field case of the OS reconstruction axiom.** |
 | `PP-0346` | `yang-mills` | `PhysProof.OS_massGap_implies_Wightman_massGap_unconditional` | `conditional_on` | `1` | One-field case of part of the OS family axiom; the free scalar field (`PP-0342`) meets every hypothesis |
 | `PP-0347` | `yang-mills` | `PhysProof.os_reconstruction_with_mass_gap_unconditional` | `conditional_on` | `1` | One-field case of the OS family axiom; the free scalar field (`PP-0342`) meets every hypothesis |
-| `PP-0348` | `yang-mills` | `PhysProof.lattice_to_wightman_unconditional` | `toy_model` | `1` | Free scalar copied to every index; nothing from the lattice is used |
-| `PP-0349` | `yang-mills` | `PhysProof.lattice_to_wightman_unconditional_strong` | `toy_model` | `1` | As `PP-0348`; the extra positive-norm clause follows from non-triviality |
+| `PP-0348` | `yang-mills` | `PhysProof.exists_gapped_wightmanTheory_yangMillsFieldContent'` | `toy_model` | `1` | Free scalar copied to every index; nothing from the lattice is used |
+| `PP-0349` | `yang-mills` | `PhysProof.exists_gapped_wightmanTheory_yangMillsFieldContent_norm_pos` | `toy_model` | `1` | As `PP-0348`; the extra positive-norm clause follows from non-triviality |
 | `PP-0350` | `quantum-info` | `PhysProof.QuantumDarwinism.EnvironmentRecordDecoherence.norm_reduced_le_of_record_error` | `clauses` | **`0`** | In finite dimension: if a measurement on the environment finds pointer values i and j with error at most eps <= 1/2 each, then \|rho_ij\| <= sqrt(p_i p_j) * 2 sqrt(eps (1 - eps)). See Englert (1996). Proved for: finite system and environment. |
 | `PP-0351` | `gravity-holography` | `PhysProof.Pregeometry.unlabeled_bipartite_causet_card_mul_factorials_ge` | **`whole`** | **`0`** | At least 2^(a b) / (a! b!) causal sets have a two-layer order on a + b elements, counted up to order isomorphism; unrelated elements are allowed. |
 

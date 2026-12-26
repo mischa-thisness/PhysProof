@@ -42,7 +42,7 @@ theorem spectral_gap_hierarchy
     HasMassGap Ham_crystal hsa_crystal E_crystal Δ_band :=
   ⟨hgap_qcd, hgap_band⟩
 
-theorem spectral_gap_hierarchy_unconditional
+theorem exists_bandGap_model_of_massGap
     {H_qcd : Type*}
     [NormedAddCommGroup H_qcd] [InnerProductSpace ℂ H_qcd] [CompleteSpace H_qcd]
     (Ham_qcd : UnboundedOperator H_qcd)
@@ -94,5 +94,5 @@ end PhysProof
 namespace PhysProof
 assert_no_sorry spectral_gap_hierarchy
 assert_no_sorry atoms_form_crystals_unconditional
-assert_no_sorry spectral_gap_hierarchy_unconditional
+assert_no_sorry exists_bandGap_model_of_massGap
 end PhysProof
