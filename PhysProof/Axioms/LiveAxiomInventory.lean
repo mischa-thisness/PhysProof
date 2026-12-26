@@ -11,7 +11,7 @@ public meta import PhysProof.Util.AssertPureKernel
 public meta import PhysProof.Util.AssertNativeCount
 public meta import PhysProof.Util.ProjectScope
 
-/-! Live Axiom Inventory — Partition of 61 live project, 0 vendored, and 0 native axioms. -/
+/-! Live Axiom Inventory — Partition of 60 live project, 0 vendored, and 0 native axioms. -/
 
 public section
 
@@ -100,7 +100,7 @@ theorem disjoint_activeMathlibDebt_frontierResearch :
     List.Disjoint activeMathlibDebtItems frontierResearchAxiomNames := by
   rw [List.Disjoint]; decide
 
-theorem allLiveAxiomCount_eq : allLiveAxiomCount = 61 := by
+theorem allLiveAxiomCount_eq : allLiveAxiomCount = 60 := by
   decide
 
 theorem allLiveAxiomItems_nodup : allLiveAxiomItems.Nodup := by
@@ -414,6 +414,14 @@ elab "assert_vendored_elliptic_pde_zero_sorry" : command =>
 elab "assert_vendored_openai_pi_exponent_zero_sorry" : command =>
   checkVendoredRootZeroSorry `OAI "assert_vendored_openai_pi_exponent_zero_sorry"
     "`vendor/openai-pi-exponent/`, `vendor/openai-math/`"
+
+elab "assert_vendored_reconstruction_zero_sorry" : command => do
+  checkVendoredRootZeroSorry `OSReconstruction "assert_vendored_reconstruction_zero_sorry"
+    "`vendor/os-reconstruction/`"
+  for root in [`GaussianField, `GeneralResults, `HeatKernel, `Lattice, `Nuclear, `SchwartzNuclear,
+      `SmoothCircle] do
+    checkVendoredRootZeroSorry root "assert_vendored_reconstruction_zero_sorry"
+      "`vendor/gaussian-field/`"
 
 def pinnedNativeAxiomCounts : Array (Lean.Name × Nat) := #[]
 

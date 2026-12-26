@@ -126,7 +126,6 @@ def activeMathlibDebtItems : List String :=
     "wightman_reconstruction_antiunitary_axiom",
     "borchers_wightman_hk_net",
     "borchers_wightman_hk_gap_transfer",
-    "os_reconstruction_family_axiom",
     "constructive_yang_mills_existence_axiom",
     "LieAlgValued1FormIsSmooth.placeholder",
     "LieAlgValued2FormIsSmooth.placeholder"
@@ -168,7 +167,8 @@ def retiredMathlibDebtItems : List String :=
     "cubitt_perez_wolf_encoding_computable",
     "cubitt_perez_wolf_encoding_halting",
     "uniq_through_adapter",
-    "transferMatrix_spectral_square_root_exists"
+    "transferMatrix_spectral_square_root_exists",
+    "os_reconstruction_family_axiom"
   ]
 
 def activeMathlibDebtCount : Nat := activeMathlibDebtItems.length

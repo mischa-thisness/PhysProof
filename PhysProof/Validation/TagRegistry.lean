@@ -875,7 +875,7 @@ register_nontrivial_witness
   "free massive scalar field at a bump function around time one"
 
 example (m : ℝ) (hm : 0 < m) :=
-  PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom
+  PhysProof.os_reconstruction_with_mass_gap_and_nontriviality
     (PhysProof.FreeSchwinger.hierarchy m hm) m hm
     (PhysProof.FreeSchwinger.hierarchy_osAxioms hm)
     (PhysProof.FreeSchwinger.hierarchy_hasExponentialClustering hm)
@@ -883,7 +883,7 @@ example (m : ℝ) (hm : 0 < m) :=
 
 example (m : ℝ) (hm : 0 < m) :=
   have h := PhysProof.FreeSchwinger.freeField_family_meets_reconstruction_hypotheses m hm
-  PhysProof.os_reconstruction_family_axiom Unit PhysProof.OSSchwartz.scalarType
+  PhysProof.os_reconstruction_family Unit PhysProof.OSSchwartz.scalarType
     (PhysProof.FreeSchwinger.hierarchy m hm).toFamily m hm h.1 h.2.1 h.2.2
 
 def gappedTwoLevelFiniteSpectrum : PhysProof.FiniteSpectrum := [0, 3]
@@ -1940,11 +1940,11 @@ add_to_lit_ref BIB "GlimmJaffe1987" "free field OS axioms" PhysProof.FreeSchwing
 
 add_to_phys_tag "PP-0346" "OS gap to Wightman" PhysProof.OS_massGap_implies_Wightman_massGap_unconditional
 add_to_phys_tier frontier "qft-gauge-geometry" PhysProof.OS_massGap_implies_Wightman_massGap_unconditional
-add_to_lit_ref OS "CMP 42 (1975)" "axiom-based form" PhysProof.OS_massGap_implies_Wightman_massGap_unconditional
+add_to_lit_ref OS "CMP 42 (1975)" "real fields, gap assumed" PhysProof.OS_massGap_implies_Wightman_massGap_unconditional
 
 add_to_phys_tag "PP-0347" "OS recon with gap" PhysProof.os_reconstruction_with_mass_gap_unconditional
 add_to_phys_tier frontier "qft-gauge-geometry" PhysProof.os_reconstruction_with_mass_gap_unconditional
-add_to_lit_ref OS "CMP 42 (1975)" "axiom-based form" PhysProof.os_reconstruction_with_mass_gap_unconditional
+add_to_lit_ref OS "CMP 42 (1975)" "real fields, gap assumed" PhysProof.os_reconstruction_with_mass_gap_unconditional
 
 add_to_phys_tag "PP-0348" "lattice stand-in" PhysProof.lattice_to_wightman_unconditional
 add_to_phys_tier frontier "qft-gauge-geometry" PhysProof.lattice_to_wightman_unconditional
