@@ -3,7 +3,7 @@ import PhysProof.Foundations.Pregeometry.FourDimensionalNullLimit
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Util.AssertNoSorry
 
-/-! Flat 3+1D only: the mean-field expression of the Benincasa–Dowker operator (layer integrals with coefficients 1, -9, 16, -8 over the full past cone) tends to `-∂t² + Δ` at the origin for every smooth compactly supported field. The link from Poisson sprinkling to this expression is not proved here. -/
+/-! Flat 3+1D: the mean-field Benincasa–Dowker expression (layers 1, -9, 16, -8 over the past cone) tends to `-∂t² + Δ` at the origin for smooth compactly supported fields. The Poisson link is in FourDimensionalPoissonMean. -/
 
 noncomputable section
 

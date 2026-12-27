@@ -85,8 +85,8 @@ theorem volume_betweenTip {T : ℝ} {y : Mink4} (hT : -T ≤ y.1) (hy : y ∈ pa
     measure_union_null (volume_point4 y) (volume_point4 0)
   have hsub : betweenTip (d := 3) 0 y ⊆ box4 T := by
     rw [betweenTip_eq]
-    exact diff_subset.trans (pastInterval_subset_box4 hT)
-  rw [measureReal_def, Measure.restrict_eq_self _ hsub, betweenTip_eq, measure_diff_null hnull,
+    exact sdiff_subset.trans (pastInterval_subset_box4 hT)
+  rw [measureReal_def, Measure.restrict_eq_self _ hsub, betweenTip_eq, measure_sdiff_null hnull,
     volume_pastInterval hy, ENNReal.toReal_ofReal (by have := Real.pi_pos; positivity), neg_sq,
     intervalVol4]
 
@@ -97,7 +97,7 @@ theorem layerK4_eq_range (ξ : ℝ) :
       layerK4 ξ := by
   rw [layerK4_eq_layers, Finset.sum_range, Finset.sum_mul]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [bdWeight4, dif_pos i.isLt]
+  rw [bdWeight4, dite_eq_left i.isLt]
   ring
 
 def bdSample4 (f : Mink4 → ℝ) (ρ : ℝ) (θ : ℕ × (ℕ → Mink4)) : ℝ :=
@@ -134,7 +134,7 @@ theorem layer_integral_eq {f : Mink4 → ℝ} {T : ℝ} (hs : tsupport f ⊆ clo
     by_cases hb : y ∈ box4 T
     · rw [indicator_of_mem (show y ∈ causalPast (d := 3) 0 ∩ box4 T from
         ⟨(mem_causalPast_zero hy).2 hc, hb⟩), volume_betweenTip hb.1.1 hc]
-    · rw [indicator_of_notMem (fun h => hb h.2)]
+    · rw [indicator_of_notMem (fun h : y ∈ causalPast (d := 3) 0 ∩ box4 T => hb h.2)]
       have h0 : f y = 0 := by
         refine image_eq_zero_of_notMem_tsupport fun hmem => hb ?_
         have h1 := hs hmem
@@ -146,7 +146,8 @@ theorem layer_integral_eq {f : Mink4 → ℝ} {T : ℝ} (hs : tsupport f ⊆ clo
         exact ⟨⟨(abs_le.1 h2).1, by linarith [norm_nonneg y.2]⟩, mem_closedBall_zero_iff.2 h3⟩
       rw [h0, zero_mul]
   · rw [indicator_of_notMem hc,
-      indicator_of_notMem (fun h => hc ((mem_causalPast_zero hy).1 h.1))]
+      indicator_of_notMem (fun h : y ∈ causalPast (d := 3) 0 ∩ box4 T =>
+        hc ((mem_causalPast_zero hy).1 h.1))]
 
 theorem expected_bdSample4 {f : Mink4 → ℝ} (hf : Continuous f) {T : ℝ} [Fact (0 < T)]
     (hs : tsupport f ⊆ closedBall 0 T) (ρ : ℝ≥0) :
