@@ -115,7 +115,8 @@ theorem closedGraph_of_generator (v : h) (T : finiteParticle h →ₗ[ℂ] BoseF
     rintro _ ⟨y, rfl⟩
     exact ⟨⟨(y : BoseFockSpace h), y.property⟩, WithLp.ofLp_injective 2
       (Prod.ext rfl (hT ⟨(y : BoseFockSpace h), y.property⟩).symm)⟩
-  exact map_mem_closure hφ hab hmaps
+  have hres := map_mem_closure hφ hab hmaps
+  exact hres
 
 theorem generator_of_closedGraph (v : h) (T : finiteParticle h →ₗ[ℂ] BoseFockSpace h)
     (hT : ∀ x : finiteParticle h, T x = segalField v (x : BoseFockSpace h))
@@ -129,7 +130,10 @@ theorem generator_of_closedGraph (v : h) (T : finiteParticle h →ₗ[ℂ] BoseF
       ((segalOperator v).graph : Set (BoseFockSpace h × BoseFockSpace h)) := by
     rintro _ ⟨y, rfl⟩
     exact ⟨⟨(y : BoseFockSpace h), y.property⟩, Prod.ext rfl (hT y).symm⟩
-  exact map_mem_closure (WithLp.prod_continuous_ofLp 2 _ _) hab hmaps
+  have hcont : Continuous (fun p : Pairs (BoseFockSpace h) => WithLp.ofLp p) :=
+    WithLp.prod_continuous_ofLp 2 _ _
+  have hres := map_mem_closure hcont hab hmaps
+  exact hres
 
 theorem preserves_of_commute (v : h) (T : finiteParticle h →ₗ[ℂ] BoseFockSpace h) (c : ℂ)
     (hT : ∀ x : finiteParticle h, T x = c • segalField v (x : BoseFockSpace h))
@@ -222,14 +226,16 @@ theorem free_stronglyLocal : StronglyLocal (freeWightman m hm) := by
     (fieldSum (freeWightman m hm) c f) (fieldSum (freeWightman m hm) d g) (c ()) (d ())
     (fieldSum_free m hm c f) (fieldSum_free m hm d g) A hA B hB
 
+def freeUnitary (f : SchwartzSpace4) (t : ℝ) :
+    ScalarFockSpace m hm →L[ℂ] ScalarFockSpace m hm :=
+  ((segalUnitaryGroup (massShellRestriction m hm f)).U t).toClm
+
 theorem segalUnitary_mem_localAlgebra (O : Set MinkowskiSpace) (f : SchwartzSpace4)
     (hf : Function.support f ⊆ WithLp.ofLp ⁻¹' O) (t : ℝ) :
-    ((segalUnitaryGroup (massShellRestriction m hm f)).U t).toClm ∈
-      localAlgebra (freeWightman m hm) O := by
+    freeUnitary m hm f t ∈ localAlgebra (freeWightman m hm) O := by
   have key : ∀ z ∈ StarSubalgebra.centralizer ℂ (regionGenerators (freeWightman m hm) O),
       ∀ x : ScalarFockSpace m hm,
-        z (((segalUnitaryGroup (massShellRestriction m hm f)).U t).toClm x) =
-          ((segalUnitaryGroup (massShellRestriction m hm f)).U t).toClm (z x) := by
+        z (freeUnitary m hm f t x) = freeUnitary m hm f t (z x) := by
     intro z hz
     have hp := ((mem_commutant_iff (freeWightman m hm) O z).mp hz (fun _ => 1) f hf).1
     exact commute_of_preserves (massShellRestriction m hm f)
