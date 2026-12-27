@@ -63,15 +63,15 @@
       "command": "sed -nE 's/.*refutationRegistry\\.length = ([0-9]+).*/\\1/p' PhysProof/Validation/Omnibus.lean"
     },
     "council_records": {
-      "value": "16",
+      "value": "17",
       "command": "git ls-files 'docs/council/*.md' | wc -l"
     },
     "research_dossiers": {
-      "value": "32",
+      "value": "33",
       "command": "git ls-files 'docs/research/*.md' | wc -l"
     },
     "blueprints": {
-      "value": "18",
+      "value": "19",
       "command": "git ls-files 'docs/blueprints/*.md' | wc -l"
     },
     "audited_decls": {
