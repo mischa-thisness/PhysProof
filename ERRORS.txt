@@ -1,5 +1,5 @@
 branch claude/burst-axioms-a
-commit 377c6d560145af7504daf3eff13f625de6109465
+commit 15b4a82dc108640f2e6ebe62d6c6099bf5f4fc14
 base   87dc11c5903f862425c62882127b18f743f641ce
 
 PASS    PhysProof/CategoryTheory/CechSetCohomologyTriviality.lean
@@ -11,9 +11,9 @@ PASS    PhysProof/Foundations/Metatheory/VerifiedTypeInferenceLevels.lean
 PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalCoefficients.lean
 PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalConcentration.lean
 PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalCone.lean
-BLOCKED PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalExample.lean  by PhysProof.Foundations.Pregeometry.BenincasaDowkerFourDimensionalLimit
-BLOCKED PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalExpectation.lean  by PhysProof.Foundations.Pregeometry.BenincasaDowkerFourDimensionalLimit
-FAIL    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean
+PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalExample.lean
+FAIL    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalExpectation.lean
+PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean
 PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalParts.lean
 PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalPolar.lean
 PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalQuadrant.lean
@@ -80,7 +80,7 @@ PASS    PhysProof/Physics/QFT/Constructive/PythagoreanRotationSymmetry.lean
 PASS    PhysProof/Physics/QFT/Constructive/SchwartzEuclideanOrbit.lean
 FAIL    PhysProof/Physics/QFT/Constructive/SchwartzLatticeRiemannSum.lean
 
-passed 73, failed 2, blocked 2 (a file is blocked if a file it imports failed)  17s
+passed 75, failed 2, blocked 0 (a file is blocked if a file it imports failed)  24s
 
 
 info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiCounterexample.lean:41:2: Try this:
@@ -128,80 +128,14 @@ error: PhysProof/Physics/QFT/Constructive/SchwartzLatticeRiemannSum.lean:163:0: 
 error: PhysProof/Physics/QFT/Constructive/SchwartzLatticeRiemannSum.lean:164:0: schwartz_lattice_sum_uniform_bound contains sorry
 error: PhysProof/Physics/QFT/Constructive/SchwartzLatticeRiemannSum.lean:165:0: assert_pure_kernel failed: 'PhysProof.Constructive.LatticeContinuum.schwartz_lattice_sum_tendsto_integral' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
 error: PhysProof/Physics/QFT/Constructive/SchwartzLatticeRiemannSum.lean:166:0: assert_pure_kernel failed: 'PhysProof.Constructive.LatticeContinuum.schwartz_lattice_sum_uniform_bound' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:219:36: Tactic `rewrite` failed: Did not find an occurrence of the pattern
-  |invSqrtTwo|
-in the target expression
-  |invSqrtTwo * p.1| ≤ R
-
-φ : Event4 → ℝ
-x : Event4
-R : ℝ
-hR : ∀ (z : Event4), R < |z.1| ∨ R < ‖z.2‖ → φ (x + z) = 0
-ν : Sphere2
-p : ℝ × ℝ
-hp : 2 * R < |p.1| ∨ 2 * R < |p.2|
-h1 : -R ≤ -(invSqrtTwo * (p.1 + p.2)) ∧ -(invSqrtTwo * (p.1 + p.2)) ≤ R
-h2 : -R ≤ invSqrtTwo * (p.2 - p.1) ∧ invSqrtTwo * (p.2 - p.1) ≤ R
-hc : 0 < invSqrtTwo
-hc2 : invSqrtTwo ^ 2 = 1 / 2
-hhalf : 1 / 2 ≤ invSqrtTwo
-⊢ |invSqrtTwo * p.1| ≤ R
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:222:36: Tactic `rewrite` failed: Did not find an occurrence of the pattern
-  |invSqrtTwo|
-in the target expression
-  |invSqrtTwo * p.2| ≤ R
-
-φ : Event4 → ℝ
-x : Event4
-R : ℝ
-hR : ∀ (z : Event4), R < |z.1| ∨ R < ‖z.2‖ → φ (x + z) = 0
-ν : Sphere2
-p : ℝ × ℝ
-hp : 2 * R < |p.1| ∨ 2 * R < |p.2|
-h1 : -R ≤ -(invSqrtTwo * (p.1 + p.2)) ∧ -(invSqrtTwo * (p.1 + p.2)) ≤ R
-h2 : -R ≤ invSqrtTwo * (p.2 - p.1) ∧ invSqrtTwo * (p.2 - p.1) ≤ R
-hc : 0 < invSqrtTwo
-hc2 : invSqrtTwo ^ 2 = 1 / 2
-hhalf : 1 / 2 ≤ invSqrtTwo
-hu : invSqrtTwo * |p.1| ≤ R
-⊢ |invSqrtTwo * p.2| ≤ R
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:266:30: Tactic `rewrite` failed: Did not find an occurrence of the pattern
-  b ^ 2
-in the target expression
-  ρ * (Real.pi / 6 * ((u, v).1 ^ 2 * (u, v).2 ^ 2)) = (b * u) ^ 2 * v ^ 2
-
-φ : Event4 → ℝ
-hφ : ContDiff ℝ ∞ φ
-hs : HasCompactSupport φ
-x : Event4
-ρ b : ℝ
-hb : b ^ 2 = ρ * Real.pi / 6
-R : ℝ
-hR : ∀ (z : Event4), R < |z.1| ∨ R < ‖z.2‖ → φ (x + z) = 0
-hv : Continuous relativeVolume
-hk : Continuous cubicKernel
-hc : Continuous φ
-h :
-  2 * ∫ (z : Event4) in pastCone, cubicKernel (ρ * relativeVolume z) * φ (x + z) =
-    ∫ («ω» : Sphere2),
-      ∫ (u : ℝ) (v : ℝ) in Ioi 0,
-        (v - u) ^ 2 / 2 *
-          (cubicKernel (ρ * relativeVolume ((nullMap (u, v)).1, (nullMap (u, v)).2 • ↑«ω»)) *
-            φ (x + ((nullMap (u, v)).1, (nullMap (u, v)).2 • ↑«ω»))) ∂sphereMeasure
-h2 :
-  4 * Real.pi * (ρ * ∫ (z : Event4) in pastCone, cubicKernel (ρ * relativeVolume z) * φ (x + z)) =
-    2 * Real.pi * ρ * (2 * ∫ (z : Event4) in pastCone, cubicKernel (ρ * relativeVolume z) * φ (x + z))
-ν : Sphere2
-u v : ℝ
-hV : relativeVolume (nullPoint ↑ν (u, v)) = Real.pi / 6 * ((u, v).1 * (u, v).2) ^ 2
-⊢ ρ * (Real.pi / 6 * ((u, v).1 ^ 2 * (u, v).2 ^ 2)) = (b * u) ^ 2 * v ^ 2
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:502:0: cone_integral_eq_sphere contains sorry
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:503:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.BenincasaDowkerFourDimensional.cone_integral_eq_sphere' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:504:0: meanLayeredOperator_eq_sphere contains sorry
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:505:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.BenincasaDowkerFourDimensional.meanLayeredOperator_eq_sphere' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:506:0: meanLayeredOperator_tendsto_waveOperator_minkowski contains sorry
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:507:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.BenincasaDowkerFourDimensional.meanLayeredOperator_tendsto_waveOperator_minkowski' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-Some required targets logged failures:
-- PhysProof.Physics.QFT.Constructive.SchwartzLatticeRiemannSum
-- PhysProof.Foundations.Pregeometry.BenincasaDowkerFourDimensionalLimit
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalExpectation.lean:54:17: Ambiguous term
+  ∞
+Possible interpretations:
+  ∞ : ℝ≥0∞
+  
+  ∞ : ℕ∞ω
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalExpectation.lean:159:0: expected_sprinkledOperator contains sorry
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalExpectation.lean:160:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.BenincasaDowkerFourDimensional.expected_sprinkledOperator' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalExpectation.lean:163:0: expected_sprinkledOperator_tendsto_waveOperator_minkowski contains sorry
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalExpectation.lean:164:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.BenincasaDowkerFourDimensional.expected_sprinkledOperator_tendsto_waveOperator_minkowski' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
 error: build failed
