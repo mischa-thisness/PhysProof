@@ -530,8 +530,7 @@ theorem expected_layerCombination {I : X → Set X}
     have h0 : 0 ≤ ((density : ℝ) * μ.real (I y)) ^ k / (k.factorial : ℝ) *
         Real.exp (-((density : ℝ) * μ.real (I y))) :=
       mul_nonneg (div_nonneg (pow_nonneg hx k) (Nat.cast_nonneg _)) (Real.exp_pos _).le
-    refine (norm_mul_le _ _).trans ?_
-    rw [Real.norm_of_nonneg h0]
+    rw [norm_mul, Real.norm_of_nonneg h0]
     exact mul_le_of_le_one_right (norm_nonneg _) hle
   rw [integral_finsetSum _ fun k _ =>
     (integrable_layerSum_finiteVolume hI hφ density μ hint k).const_mul (coeff k)]
