@@ -120,11 +120,20 @@ theorem layerMoment_combination (D : Diamond) {w φ : Event → ℝ} (hw : Conti
         layerWeight ρ k (boxVol (tipDensity D w) s t) := fun k =>
     integral_comp_tipVolume D hw hpos hφ (continuous_layerWeight ρ k)
   rw [hm 0, hm 1, hm 2]
-  refine Eq.trans ?_ (doubleIntegral_combination (hA 0) (hA 1) (hA 2))
-  refine intervalIntegral.integral_congr fun s _ => ?_
-  refine intervalIntegral.integral_congr fun t _ => ?_
-  simp only [← layerWeight_combination]
-  ring
+  have h := doubleIntegral_combination (hA 0) (hA 1) (hA 2)
+  dsimp only at h
+  rw [← h]
+  have hpt : ∀ s t : ℝ, φ (tipChart D (s, t)) * tipDensity D w (s, t) *
+      layerK (ρ * boxVol (tipDensity D w) s t) =
+      φ (tipChart D (s, t)) * tipDensity D w (s, t) *
+        layerWeight ρ 0 (boxVol (tipDensity D w) s t) -
+      2 * (φ (tipChart D (s, t)) * tipDensity D w (s, t) *
+        layerWeight ρ 1 (boxVol (tipDensity D w) s t)) +
+      φ (tipChart D (s, t)) * tipDensity D w (s, t) *
+        layerWeight ρ 2 (boxVol (tipDensity D w) s t) := fun s t => by
+    rw [← layerWeight_combination]
+    ring
+  simp only [hpt]
 
 theorem expected_combination_eq_layerMean (D : Diamond) {w φ : Event → ℝ} (hw : Continuous w)
     (hpos : ∀ p, 0 < w p) (hφ : Continuous φ) (ρ : ℝ) {Ω : Type*} [MeasurableSpace Ω]
