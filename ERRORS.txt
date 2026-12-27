@@ -1,7 +1,9 @@
 branch claude/burst-barrett-crane
-commit 7a3a4d9e25431ad0f5699078c29461c6d382f137
+commit 4838bf31fcea70609ffbbf4aaeee5433a54c5732
 base   ebddd9989b53157e9e1cf3fe6e5105c85e26eff4
 
+FAIL    PhysProof/Algebra/LieGroup/SU2CharacterOrthogonality.lean
+PASS    PhysProof/Algebra/LieGroup/SU2CharacterSphere.lean
 PASS    PhysProof/Algebra/LieGroup/SU2Haar.lean
 PASS    PhysProof/Algebra/LieGroup/SU2HaarOrthogonality.lean
 PASS    PhysProof/Algebra/LieGroup/SU2Racah6j.lean
@@ -11,13 +13,20 @@ PASS    PhysProof/Algebra/LieGroup/SU2Wigner6j.lean
 PASS    PhysProof/Foundations/Pregeometry/BarrettCrane10j.lean
 FAIL    PhysProof/Foundations/Pregeometry/BarrettCraneExpansion.lean
 PASS    PhysProof/Foundations/Pregeometry/BarrettCraneRecoupling.lean
+FAIL    PhysProof/Foundations/Pregeometry/BarrettCraneRing.lean
 PASS    PhysProof/Foundations/Pregeometry/BarrettCraneTransfer.lean
 PASS    PhysProof/Foundations/Pregeometry/BarrettCraneVertex.lean
 PASS    PhysProof/Foundations/Pregeometry/BarrettCraneVertexIntegral.lean
 
-passed 11, failed 1, blocked 0 (a file is blocked if a file it imports failed)  227s
+passed 12, failed 3, blocked 0 (a file is blocked if a file it imports failed)  264s
 
 
+error: PhysProof/Algebra/LieGroup/SU2CharacterOrthogonality.lean:40:4: Type mismatch
+  mul_inv_cancel₀ hn
+has type
+  (↑n + 1) * (↑n + 1)⁻¹ = 1
+but is expected to have type
+  (∑ x, ∑ x_1, if True ∧ ↑x = ↑x_1 ∧ ↑x = ↑x_1 then (↑n + 1)⁻¹ else 0) = 1
 info: PhysProof/Algebra/LieGroup/SU2RecouplingSpinHalf.lean:697:8: Try this:
   [apply] simp only [Nat.reduceAdd, Fin.val_eq_zero_iff, Fin.isValue, mul_ite, mul_one, mul_zero, ite_eq_right_iff,
     Nat.cast_eq_zero, and_imp]
@@ -41,6 +50,75 @@ Note: Use `set_option maxHeartbeats <num>` to set the limit.
 
 Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
 error: PhysProof/Foundations/Pregeometry/BarrettCraneExpansion.lean:57:8: (kernel) unknown constant '_private.PhysProof.Foundations.Pregeometry.BarrettCraneExpansion.0.PhysProof.Pregeometry.prod_character'
+error: PhysProof/Foundations/Pregeometry/BarrettCraneRing.lean:78:2: `simp` made no progress
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  Application type mismatch: The argument
+    fun p q ↦ ∑ m ∈ Finset.range N, f m * ∑ s, cgEntry a l m p.1 p.2 s * cgEntry a l m q.1 q.2 s
+  has type
+    RingIndex a l → RingIndex a l → ℂ
+  but is expected to have type
+    Matrix (RingIndex a l) (RingIndex a l) ℂ
+  in the application
+    Matrix.diag fun p q ↦ ∑ m ∈ Finset.range N, f m * ∑ s, cgEntry a l m p.1 p.2 s * cgEntry a l m q.1 q.2 s
+error: PhysProof/Foundations/Pregeometry/BarrettCraneRing.lean:270:6: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  transferEntry ?m.713 ?m.714 (a (0 + 4)) (l 0) ?m.717 ?v ?M' ?M ?w
+in the target expression
+  transferEntry (a 0) (b 0) (a 4) (l 0) (l 1) (x.1 0) (x.2 1) (x.2 0) (x.1 4) *
+            transferEntry (a 1) (b 1) (a 0) (l 1) (l 2) (x.1 1) (x.2 2) (x.2 1) (x.1 0) *
+          transferEntry (a 2) (b 2) (a 1) (l 2) (l 3) (x.1 2) (x.2 3) (x.2 2) (x.1 1) *
+        transferEntry (a 3) (b 3) (a 2) (l 3) (l 4) (x.1 3) (x.2 4) (x.2 3) (x.1 2) *
+      transferEntry (a 4) (b 4) (a 3) (l 4) (l 0) (x.1 4) (x.2 0) (x.2 4) (x.1 3) =
+    coupledKernel N (a 4) (l 0) (a 3) (l 4) (transferWeight (a 4) (b 4) (a 3) (l 4) (l 0)) (x.1 4, x.2 0)
+        (x.1 3, x.2 4) *
+      (coupledKernel N (a 3) (l 4) (a 2) (l 3) (transferWeight (a 3) (b 3) (a 2) (l 3) (l 4)) (x.1 3, x.2 4)
+          (x.1 2, x.2 3) *
+        (coupledKernel N (a 2) (l 3) (a 1) (l 2) (transferWeight (a 2) (b 2) (a 1) (l 2) (l 3)) (x.1 2, x.2 3)
+            (x.1 1, x.2 2) *
+          (coupledKernel N (a 1) (l 2) (a 0) (l 1) (transferWeight (a 1) (b 1) (a 0) (l 1) (l 2)) (x.1 1, x.2 2)
+              (x.1 0, x.2 1) *
+            coupledKernel N (a 0) (l 1) (a 4) (l 0) (transferWeight (a 0) (b 0) (a 4) (l 0) (l 1)) (x.1 0, x.2 1)
+              (x.1 4, x.2 0))))
+
+a b l : Fin 5 → ℕ
+N : ℕ
+hN : ∀ (k : Fin 5), l k + a (k + 4) < N
+w4 : ∀ (m : SpinLabel), ¬triangleAdmissible (a 3) (l 4) m → transferWeight (a 4) (b 4) (a 3) (l 4) (l 0) m = 0
+w4' : ∀ (m : SpinLabel), ¬triangleAdmissible (a 4) (l 0) m → transferWeight (a 4) (b 4) (a 3) (l 4) (l 0) m = 0
+w3 : ∀ (m : SpinLabel), ¬triangleAdmissible (a 2) (l 3) m → transferWeight (a 3) (b 3) (a 2) (l 3) (l 4) m = 0
+w2 : ∀ (m : SpinLabel), ¬triangleAdmissible (a 1) (l 2) m → transferWeight (a 2) (b 2) (a 1) (l 2) (l 3) m = 0
+w1 : ∀ (m : SpinLabel), ¬triangleAdmissible (a 0) (l 1) m → transferWeight (a 1) (b 1) (a 0) (l 1) (l 2) m = 0
+hprod :
+  (coupledKernel N (a 4) (l 0) (a 3) (l 4) (transferWeight (a 4) (b 4) (a 3) (l 4) (l 0)) *
+        (coupledKernel N (a 3) (l 4) (a 2) (l 3) (transferWeight (a 3) (b 3) (a 2) (l 3) (l 4)) *
+          (coupledKernel N (a 2) (l 3) (a 1) (l 2) (transferWeight (a 2) (b 2) (a 1) (l 2) (l 3)) *
+            (coupledKernel N (a 1) (l 2) (a 0) (l 1) (transferWeight (a 1) (b 1) (a 0) (l 1) (l 2)) *
+              coupledKernel N (a 0) (l 1) (a 4) (l 0) (transferWeight (a 0) (b 0) (a 4) (l 0) (l 1)))))).trace =
+    ∑ m ∈ Finset.range N, (∏ k, transferWeight (a k) (b k) (a (k + 4)) (l k) (l (k + 1)) m) * (↑m + 1)
+x : ((k : Fin 5) → Fin (a k + 1)) × ((k : Fin 5) → Fin (l k + 1))
+⊢ transferEntry (a 0) (b 0) (a 4) (l 0) (l 1) (x.1 0) (x.2 1) (x.2 0) (x.1 4) *
+            transferEntry (a 1) (b 1) (a 0) (l 1) (l 2) (x.1 1) (x.2 2) (x.2 1) (x.1 0) *
+          transferEntry (a 2) (b 2) (a 1) (l 2) (l 3) (x.1 2) (x.2 3) (x.2 2) (x.1 1) *
+        transferEntry (a 3) (b 3) (a 2) (l 3) (l 4) (x.1 3) (x.2 4) (x.2 3) (x.1 2) *
+      transferEntry (a 4) (b 4) (a 3) (l 4) (l 0) (x.1 4) (x.2 0) (x.2 4) (x.1 3) =
+    coupledKernel N (a 4) (l 0) (a 3) (l 4) (transferWeight (a 4) (b 4) (a 3) (l 4) (l 0)) (x.1 4, x.2 0)
+        (x.1 3, x.2 4) *
+      (coupledKernel N (a 3) (l 4) (a 2) (l 3) (transferWeight (a 3) (b 3) (a 2) (l 3) (l 4)) (x.1 3, x.2 4)
+          (x.1 2, x.2 3) *
+        (coupledKernel N (a 2) (l 3) (a 1) (l 2) (transferWeight (a 2) (b 2) (a 1) (l 2) (l 3)) (x.1 2, x.2 3)
+            (x.1 1, x.2 2) *
+          (coupledKernel N (a 1) (l 2) (a 0) (l 1) (transferWeight (a 1) (b 1) (a 0) (l 1) (l 2)) (x.1 1, x.2 2)
+              (x.1 0, x.2 1) *
+            coupledKernel N (a 0) (l 1) (a 4) (l 0) (transferWeight (a 0) (b 0) (a 4) (l 0) (l 1)) (x.1 0, x.2 1)
+              (x.1 4, x.2 0))))
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  function expected
+    coupledKernel N (a 4) (l 0) (a 3) (l 4) (transferWeight (a 4) (b 4) (a 3) (l 4) (l 0)) (x.1 4, x.2 0)
 Some required targets logged failures:
+- PhysProof.Algebra.LieGroup.SU2CharacterOrthogonality
 - PhysProof.Foundations.Pregeometry.BarrettCraneExpansion
+- PhysProof.Foundations.Pregeometry.BarrettCraneRing
 error: build failed
