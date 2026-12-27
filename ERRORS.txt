@@ -1,17 +1,21 @@
 branch claude/burst-barrett-crane
-commit bb0ddbbf73657a9d4f7f56eba11fcae9db07b31e
+commit 7a3a4d9e25431ad0f5699078c29461c6d382f137
 base   ebddd9989b53157e9e1cf3fe6e5105c85e26eff4
 
 PASS    PhysProof/Algebra/LieGroup/SU2Haar.lean
+PASS    PhysProof/Algebra/LieGroup/SU2HaarOrthogonality.lean
 PASS    PhysProof/Algebra/LieGroup/SU2Racah6j.lean
 PASS    PhysProof/Algebra/LieGroup/SU2Recoupling.lean
 PASS    PhysProof/Algebra/LieGroup/SU2RecouplingSpinHalf.lean
 PASS    PhysProof/Algebra/LieGroup/SU2Wigner6j.lean
 PASS    PhysProof/Foundations/Pregeometry/BarrettCrane10j.lean
+FAIL    PhysProof/Foundations/Pregeometry/BarrettCraneExpansion.lean
 PASS    PhysProof/Foundations/Pregeometry/BarrettCraneRecoupling.lean
+PASS    PhysProof/Foundations/Pregeometry/BarrettCraneTransfer.lean
 PASS    PhysProof/Foundations/Pregeometry/BarrettCraneVertex.lean
+PASS    PhysProof/Foundations/Pregeometry/BarrettCraneVertexIntegral.lean
 
-passed 8, failed 0, blocked 0 (a file is blocked if a file it imports failed)  6s
+passed 11, failed 1, blocked 0 (a file is blocked if a file it imports failed)  227s
 
 
 info: PhysProof/Algebra/LieGroup/SU2RecouplingSpinHalf.lean:697:8: Try this:
@@ -31,3 +35,12 @@ info: PhysProof/Algebra/LieGroup/SU2RecouplingSpinHalf.lean:987:14: Try this:
   The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
     
   Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+error: PhysProof/Foundations/Pregeometry/BarrettCraneExpansion.lean:27:0: (deterministic) timeout at `whnf`, maximum number of heartbeats (500000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+error: PhysProof/Foundations/Pregeometry/BarrettCraneExpansion.lean:57:8: (kernel) unknown constant '_private.PhysProof.Foundations.Pregeometry.BarrettCraneExpansion.0.PhysProof.Pregeometry.prod_character'
+Some required targets logged failures:
+- PhysProof.Foundations.Pregeometry.BarrettCraneExpansion
+error: build failed
