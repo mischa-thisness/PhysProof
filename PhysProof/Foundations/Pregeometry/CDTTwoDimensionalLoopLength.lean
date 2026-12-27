@@ -94,7 +94,8 @@ theorem iterate_stepMap_one_closed_form {g : ℝ} (hg : 0 < g) (hg' : g < 1 / 2)
   have hF1 := fixedFugacity_lt_one hg hg'
   have h1 : 1 - fixedFugacity g ≠ 0 := by linarith
   have h := iterate_stepMap_closed_form_two_dimensional hg hg' (x := 1) ⟨zero_le_one, le_rfl⟩ t
-  rw [h, pow_mul, ← mul_div_mul_left _ _ h1]
+  rw [h, pow_mul,
+    ← mul_div_mul_left (fixedFugacity g + (fixedFugacity g ^ 2) ^ t) _ h1]
   congr 1 <;> ring
 
 theorem flowDerivative_closed_form {g : ℝ} (hg : 0 < g) (hg' : g < 1 / 2) (t : ℕ) :
@@ -157,7 +158,7 @@ theorem tendsto_meanExitLength_subcritical_two_dimensional {g : ℝ} (hg : 0 < g
     fixedFugacity_pow_eq_exp_two_dimensional hg hg' t, Real.exp_neg]
   have h4 := Real.exp_ne_zero ((t : ℝ) / correlationLength g)
   generalize Real.exp ((t : ℝ) / correlationLength g) = E at h4
-  rw [mul_left_comm _ E⁻¹, ← div_eq_inv_mul, div_div]
+  rw [mul_left_comm _ E⁻¹, inv_mul_eq_div, div_div]
 
 theorem meanExitLength_critical_two_dimensional (t l : ℕ) :
     meanExitLength (1 / 2) t l = (l + 1) / (1 - ((t : ℝ) / (t + 1)) ^ (l + 1)) := by
@@ -174,9 +175,11 @@ theorem meanExitLength_critical_two_dimensional (t l : ℕ) :
       rw [eq_sub_iff_add_eq, ← add_div, div_self hD]
     rw [h2, ← h]
     ring
+  have hf : flowDerivative (1 / 2) t = 1 :=
+    Finset.prod_eq_one fun s _ => by rw [h1, one_pow]
   rw [meanExitLength_eq_two_dimensional (by norm_num) le_rfl,
-    loopAmplitude_eq_two_dimensional (by norm_num) le_rfl one_pos le_rfl, h1, h0]
-  simp [flowDerivative, h1]
+    loopAmplitude_eq_two_dimensional (by norm_num) le_rfl one_pos le_rfl, h1, h0, hf,
+    one_pow, one_pow, mul_one, mul_one]
 
 theorem tendsto_meanExitLength_critical_two_dimensional (l : ℕ) :
     Tendsto (fun t : ℕ => meanExitLength (1 / 2) t l / t) atTop (𝓝 1) := by
@@ -191,7 +194,7 @@ theorem tendsto_meanExitLength_critical_two_dimensional (l : ℕ) :
     ring
   have h := tendsto_pow_sub_pow (tendsto_const_nhds (x := (1 : ℝ))) hb hc l
   have hl : ((l : ℝ) + 1) ≠ 0 := by positivity
-  rw [one_pow, mul_one, mul_one] at h
+  simp only [one_pow, mul_one] at h
   have h' := (tendsto_const_nhds (x := (l : ℝ) + 1)).div h hl
   rw [div_self hl] at h'
   refine h'.congr fun t => ?_
