@@ -66,6 +66,19 @@ theorem mulSmooth_mulTest_cancel {w winv : G.SmoothFn}
   ext x
   rw [G.eval_mulSmooth, G.eval_mulTestSmooth, mul_comm, mul_assoc, hinv, mul_one]
 
+theorem mulTest_eq_PTest {w winv : G.SmoothFn}
+    (hinv : ∀ x, G.eval w x * G.eval winv x = 1) (f h : G.TestFn)
+    (hh : G.toSmooth h = G.mulSmooth winv (G.P (G.toSmooth f))) :
+    G.mulTestSmooth h w = G.PTest f := by
+  apply G.test_ext
+  intro x
+  rw [G.eval_mulTestSmooth, hh, G.eval_mulSmooth, G.toSmooth_PTest, mul_comm, ← mul_assoc,
+    hinv, one_mul]
+
+theorem phaseMk_PTest (f : G.TestFn) : G.phaseMk (G.PTest f) = 0 := by
+  rw [GreenHyperbolicSystem.phaseMk, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
+  exact ⟨f, rfl⟩
+
 theorem conformalRescale_pair_aux {w winv : G.SmoothFn}
     (hinv : ∀ x, G.eval w x * G.eval winv x = 1)
     (hpair : ∀ (f : G.TestFn) (u : G.SmoothFn),
@@ -74,12 +87,7 @@ theorem conformalRescale_pair_aux {w winv : G.SmoothFn}
     (hh : G.toSmooth h = G.mulSmooth winv (G.P (G.toSmooth f))) :
     G.pair (G.mulTestSmooth f w) (G.mulSmooth winv (G.P u)) =
       G.pair (G.mulTestSmooth h w) u := by
-  have hP : G.mulTestSmooth h w = G.PTest f := by
-    apply G.test_ext
-    intro x
-    rw [G.eval_mulTestSmooth, hh, G.eval_mulSmooth, G.toSmooth_PTest, mul_comm, ← mul_assoc,
-      hinv, one_mul]
-  rw [hpair, G.mulSmooth_cancel hinv, hP, G.pair_PTest]
+  rw [hpair, G.mulSmooth_cancel hinv, G.mulTest_eq_PTest hinv f h hh, G.pair_PTest]
 
 theorem conformalRescale_hasCompactSupport (winv : G.SmoothFn) (f : G.TestFn) :
     HasCompactSupport
@@ -161,14 +169,8 @@ variable (w winv : G.SmoothFn) (hinv : ∀ x, G.eval w x * G.eval winv x = 1)
     G.pair (G.mulTestSmooth f w) u = G.pair f (G.mulSmooth w u))
 
 theorem conformalRescale_mulTest_PTest (f : G.TestFn) :
-    G.mulTestSmooth ((G.conformalRescale w winv hinv hpair).PTest f) w = G.PTest f := by
-  apply G.test_ext
-  intro x
-  have h : G.toSmooth ((G.conformalRescale w winv hinv hpair).PTest f) =
-      G.mulSmooth winv (G.P (G.toSmooth f)) :=
-    (G.conformalRescale w winv hinv hpair).toSmooth_PTest f
-  rw [G.eval_mulTestSmooth, h, G.eval_mulSmooth, G.toSmooth_PTest, mul_comm, ← mul_assoc, hinv,
-    one_mul]
+    G.mulTestSmooth ((G.conformalRescale w winv hinv hpair).PTest f) w = G.PTest f :=
+  G.mulTest_eq_PTest hinv f _ ((G.conformalRescale w winv hinv hpair).toSmooth_PTest f)
 
 def conformalRescaleSympHom :
     SympHom (G.conformalRescale w winv hinv hpair).symplecticSpace.toPresymplecticSpace
@@ -178,11 +180,8 @@ def conformalRescaleSympHom :
       (G.phaseMk.comp (G.mulTestLinear w)) (by
         rintro _ ⟨φ, rfl⟩
         refine LinearMap.mem_ker.2 ?_
-        change G.phaseMk
-          (G.mulTestSmooth ((G.conformalRescale w winv hinv hpair).PTest φ) w) = 0
-        rw [G.conformalRescale_mulTest_PTest, GreenHyperbolicSystem.phaseMk,
-          Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
-        exact ⟨φ, rfl⟩)
+        exact (congrArg G.phaseMk (G.conformalRescale_mulTest_PTest w winv hinv hpair φ)).trans
+          (G.phaseMk_PTest φ))
   map_form x y := by
     induction x using Submodule.Quotient.induction_on with
     | _ f =>
