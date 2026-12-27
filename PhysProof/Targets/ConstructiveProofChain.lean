@@ -92,7 +92,7 @@ def constructiveProofChain : List ProofStep := [
       "Physics.QFT.Constructive.RenormalizationGroup"
     status := .partiallyDone
     dependsOn := [2, 3]
-    keyResult := "asymptotic_freedom"
+    keyResult := "asymptotic_freedom_SUN"
     output := "RG flow, beta = -b0 g^3, " ++
       "coupling control across scales"
     physicsContent := "Block-spin RG. b0 = " ++
@@ -102,7 +102,7 @@ def constructiveProofChain : List ProofStep := [
       "Physics.QFT.Constructive.ContinuumLimit"
     status := .millennium
     dependsOn := [3, 4]
-    keyResult := "continuum_mass_gap"
+    keyResult := "none: open problem"
     output := "Continuum Schwinger functions " ++
       "with Delta > 0 as a -> 0"
     physicsContent := "THE core challenge. " ++
@@ -162,7 +162,7 @@ def toyModelValidation : ProofStep :=
 def bakryEmeryStep : ProofStep :=
   { name := "Bakry-Emery Curvature"
     modulePath :=
-      "Algebra.LieGroup.MatrixLieGroup"
+      "Algebra.LieGroup.SpecialOrthogonalGroup"
     status := .proved
     dependsOn := []
     keyResult := "bakryEmeryCurvature_SUN"
