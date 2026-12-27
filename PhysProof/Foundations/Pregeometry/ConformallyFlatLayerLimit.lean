@@ -2,7 +2,7 @@ import PhysProof.Foundations.Pregeometry.ConformallyFlatLayerIBP
 import PhysProof.Foundations.Pregeometry.ConformallyFlatLayerConcentration
 import Mathlib.Util.AssertNoSorry
 
-/-! High-density limit of `layerMean` in 2D: wave operator minus half the curvature. -/
+/-! High-density limit of the 2D layer mean — The wave operator minus half the curvature, for a smooth positive volume density on the plane. -/
 
 noncomputable section
 

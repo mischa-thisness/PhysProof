@@ -2,7 +2,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.MeasureTheory.Integral.Gamma
 
-/-! Layer kernel of the flat 3+1D Benincasa–Dowker operator (coefficients 1, -9, 16, -8), its explicit primitives in null coordinates, and the two Gaussian moments that fix the limit. -/
+/-! Layer kernel of the flat 3+1D Benincasa–Dowker operator — Coefficients 1, -9, 16, -8, explicit primitives, and the two Gaussian moments that fix the limit. -/
 
 noncomputable section
 

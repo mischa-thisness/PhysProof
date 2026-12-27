@@ -7,7 +7,7 @@ import Mathlib.MeasureTheory.Function.LocallyIntegrable
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Geometry of the conformally flat 1+1D metric `w · (-dt² + dx²)` on a causal diamond: wave operator, scalar curvature, volume measure and past volumes in the null chart at the future tip. Conformally flat 1+1D metrics only. -/
+/-! Geometry of conformally flat 1+1D diamonds — Wave operator, scalar curvature, volume measure and past volumes of `w · (-dt² + dx²)` in null coordinates. -/
 
 noncomputable section
 

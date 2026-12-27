@@ -4,7 +4,7 @@ import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Limit of the mean 2D Benincasa–Dowker operator for a factor `w` that is smooth and positive only near the diamond, with the de Sitter case `w = t⁻²`, `t < 0`, `R = 2`. Means on conformally flat 1+1D diamonds only, not single sprinklings. -/
+/-! Curved limit of the mean 2D Benincasa–Dowker operator — `□_g φ - R φ / 2` for conformally flat 1+1D diamonds, with the de Sitter case `R = 2`; means only. -/
 
 noncomputable section
 

@@ -7,7 +7,7 @@ import Mathlib.MeasureTheory.Integral.ExpDecay
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Util.AssertNoSorry
 
-/-! Concentration of the 2D layer kernel at the light cone for a positive `C¹` density. -/
+/-! Light-cone concentration of the 2D layer kernel — High-density limits of its integrals for a positive `C¹` volume density. -/
 
 noncomputable section
 

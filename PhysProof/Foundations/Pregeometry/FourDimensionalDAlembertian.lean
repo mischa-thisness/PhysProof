@@ -3,7 +3,7 @@ import PhysProof.Foundations.Pregeometry.FourDimensionalNullLimit
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Util.AssertNoSorry
 
-/-! Flat 3+1D: the mean-field Benincasa–Dowker expression (layers 1, -9, 16, -8 over the past cone) tends to `-∂t² + Δ` at the origin for smooth compactly supported fields. The Poisson link is in FourDimensionalPoissonMean. -/
+/-! Flat 3+1D limit of the Benincasa–Dowker integral — Tends to `-∂t² + Δ` at the origin for smooth compactly supported fields. -/
 
 noncomputable section
 

@@ -3,7 +3,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
-/-! Polar coordinates in Euclidean three-space with radii on the whole line, and the second moments `4π/3 · δᵢⱼ` of the unit sphere. -/
+/-! Polar coordinates in Euclidean three-space — Radii on the whole line, and the second moments `4π/3 · δᵢⱼ` of the unit sphere. -/
 
 noncomputable section
 

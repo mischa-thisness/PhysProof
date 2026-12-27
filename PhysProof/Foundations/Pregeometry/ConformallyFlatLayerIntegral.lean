@@ -1,6 +1,6 @@
 import PhysProof.Foundations.Pregeometry.ConformallyFlatGeometry
 
-/-! From layer means to one integral: if three random layer sums have the Poisson layer means for the volume `w · (-dt² + dx²)` of a 1+1D diamond, the mean of the 2D Benincasa–Dowker combination at the tip is `layerMean`. -/
+/-! From 2D layer means to one integral — The mean Benincasa–Dowker combination on a conformally flat 1+1D diamond equals `layerMean`. -/
 
 noncomputable section
 

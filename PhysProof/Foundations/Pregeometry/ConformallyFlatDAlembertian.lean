@@ -1,7 +1,7 @@
 import PhysProof.Foundations.Pregeometry.ConformallyFlatLayerIntegral
 import PhysProof.Foundations.Pregeometry.PoissonLayerMean
 
-/-! Mean of the 2D Benincasa–Dowker operator at the tip of a 1+1D diamond with metric `w · (-dt² + dx²)`, sprinkled with density `ρ` in the curved volume. Means only, not single sprinklings; no other curved spacetimes. -/
+/-! Mean 2D Benincasa–Dowker operator on a conformally flat diamond — Sprinkled in the curved volume of `w · (-dt² + dx²)`; means only, not single sprinklings. -/
 
 noncomputable section
 

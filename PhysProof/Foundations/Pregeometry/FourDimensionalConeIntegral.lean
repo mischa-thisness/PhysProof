@@ -4,7 +4,7 @@ import Mathlib.MeasureTheory.Function.Jacobian
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
-/-! The integral over the past cone in flat 3+1D written as an average over directions of integrals in the two null coordinates `p = r - t`, `q = -r - t`. -/
+/-! Integral over the flat 3+1D past cone — Written as an average over directions of integrals in the null coordinates `p = r - t`, `q = -r - t`. -/
 
 noncomputable section
 

@@ -3,7 +3,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.Gamma
 
-/-! Layer kernel of the 2D Benincasa–Dowker operator, its primitives, and past volumes `boxVol a s t = ∫₀ˢ∫₀ᵗ a` for a volume density `a` in null coordinates measured backwards from the tip. -/
+/-! Layer kernel of the 2D Benincasa–Dowker operator — Its primitives, and past volumes `boxVol a s t = ∫₀ˢ∫₀ᵗ a` in null coordinates measured back from the tip. -/
 
 noncomputable section
 

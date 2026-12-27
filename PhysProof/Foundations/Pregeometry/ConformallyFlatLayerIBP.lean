@@ -6,7 +6,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Util.AssertNoSorry
 
-/-! Exact finite-density identity for `layerMean` with a smooth positive density on the plane. -/
+/-! Finite-density identity for the 2D layer mean — Exact integration by parts for a smooth positive volume density on the plane. -/
 
 noncomputable section
 

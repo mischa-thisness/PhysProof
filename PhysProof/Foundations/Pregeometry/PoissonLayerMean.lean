@@ -6,7 +6,7 @@ import Mathlib.MeasureTheory.Measure.WithDensity
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Exact mean of layer sums over a Poisson sample of any finite measure: `E Σ φ(y)·1{k points in I(y)} = ∫ φ (μI)ᵏ/k! e^{-μI} dμ`, used in Minkowski space of any dimension with any density. A finite-density mean formula, no continuum limit. -/
+/-! Exact mean of Poisson layer sums — `E Σ φ(y)·1{k points in I(y)} = ∫ φ (μI)ᵏ/k! e^{-μI} dμ` for any finite measure; no continuum limit. -/
 
 noncomputable section
 

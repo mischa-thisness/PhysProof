@@ -4,7 +4,7 @@ import Mathlib.MeasureTheory.Group.Measure
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
-/-! The volume of a causal interval in flat 3+1D is `π/24 · (t² - |x|²)²`: a Lorentz boost, written as three shears, moves the interval to rest, where it is a double cone. -/
+/-! Volume of a causal interval in flat 3+1D — Equals `π/24 · (t² - |x|²)²`, by moving the interval to rest with a Lorentz boost. -/
 
 noncomputable section
 

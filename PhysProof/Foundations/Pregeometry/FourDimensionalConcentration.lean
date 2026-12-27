@@ -3,7 +3,7 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
-/-! Concentration on the light cone: double integrals of a continuous function against `N q w(N p q)` over a square tend to the total mass of `w` times the integral over the edge `p = 0`. -/
+/-! Light-cone concentration of double integrals — Kernels `N q w(N p q)` on a square tend to the mass of `w` times the integral over the edge `p = 0`. -/
 
 noncomputable section
 

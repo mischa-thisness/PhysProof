@@ -3,7 +3,7 @@ import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.FDeriv.Prod
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 
-/-! Limit of the flat 3+1D layer mean in one spatial direction: for a smooth field in null coordinates that vanishes beyond a square, the mean with weight `(p - q)²` tends to `2 ∂q² + 2 ∂p² - 8 ∂p∂q` at the tip. -/
+/-! Flat 3+1D layer mean along one spatial direction — The weight `(p - q)²` gives `2 ∂q² + 2 ∂p² - 8 ∂p∂q` at the tip in the high-density limit. -/
 
 noncomputable section
 

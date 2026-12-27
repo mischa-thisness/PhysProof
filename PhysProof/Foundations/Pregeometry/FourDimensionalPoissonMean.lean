@@ -2,7 +2,7 @@ import PhysProof.Foundations.Pregeometry.FourDimensionalDAlembertian
 import PhysProof.Foundations.Pregeometry.FourDimensionalIntervalVolume
 import PhysProof.Foundations.Pregeometry.PoissonLayerMean
 
-/-! Flat 3+1D: the mean of the Benincasa–Dowker operator over Poisson sprinklings of a finite region containing the support tends to `-∂t² + Δ` at the origin as the density grows. Means only; fluctuations are not treated. -/
+/-! Mean flat 3+1D Benincasa–Dowker operator — Over Poisson sprinklings it tends to `-∂t² + Δ` at the origin; means only, fluctuations are not treated. -/
 
 noncomputable section
 
