@@ -22,6 +22,7 @@ def quad (B : Matrix (Fin 4) (Fin 4) ℝ) (u v : Coordinates) : ℝ := u ⬝ᵥ 
 def IsLorentzianAt (g : Coordinates → Matrix (Fin 4) (Fin 4) ℝ) (x : Coordinates) : Prop :=
   ∃ P : Matrix (Fin 4) (Fin 4) ℝ, P.det ≠ 0 ∧ Pᵀ * g x * P = eta
 
+seal ricciMatrix in
 structure LocalHorizon (g T : Coordinates → Matrix (Fin 4) (Fin 4) ℝ) (x k : Coordinates) where
   δ : ℝ
   path : ℝ → Coordinates
@@ -51,7 +52,6 @@ def bilinForm (B : Matrix (Fin 4) (Fin 4) ℝ) (hB : Bᵀ = B) : SymBilinForm wh
 theorem quad_eta (u v : Coordinates) : quad eta u v = minkowskiMetric.toFun u v := by
   simp only [quad, eta, minkowskiMetric, Matrix.mulVec_diagonal, dotProduct, Fin.sum_univ_four]
   simp
-  ring
 
 theorem quad_congr (P B : Matrix (Fin 4) (Fin 4) ℝ) (u v : Coordinates) :
     quad (Pᵀ * B * P) u v = quad B (P *ᵥ u) (P *ᵥ v) := by
@@ -120,7 +120,8 @@ theorem divergence_smul_add (hg : IsMetricOn g U) {A B : Coordinates → Matrix 
     rw [← pd_const_mul c hdA, ← pd_add (hdA.const_mul c) hdB]
     exact pd_congr hg.isOpen (fun y _ => by rw [raise_add_smul]; rfl) hx d
   unfold divergence
-  simp only [hd, raise_add_smul, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, mul_add,
+  simp only [hd]
+  simp only [raise_add_smul, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, mul_add,
     Finset.sum_add_distrib, Finset.mul_sum, mul_sub]
   simp only [mul_left_comm c]
   ring
@@ -186,15 +187,15 @@ theorem einstein_equation_of_clausius (hg : IsMetricOn g U) (hconn : IsPreconnec
       have hv : v = ∑ e, v e • (Pi.single e 1 : Coordinates) := by
         ext i
         simp [Finset.sum_apply, Pi.single_apply]
-      rw [hv, map_sum]
-      simp only [map_smul]
-      have := hgrad x hx
-      unfold pd at this
-      simp [this])
+      have hz : fderiv ℝ (fun y => f y - 1 / 2 * scalarCurvature g y) x v = 0 := by
+        conv_lhs => rw [hv, map_sum]
+        exact Finset.sum_eq_zero fun e _ => by
+          rw [map_smul]
+          exact (congrArg (v e • ·) (hgrad x hx e)).trans (smul_zero _)
+      exact hz)
   refine ⟨-a, fun x hx => ?_⟩
   have hfa : f x = a + scalarCurvature g x / 2 := by
     have := ha x hx
-    simp only at this
     linarith
   rw [hric x hx, hfa, add_smul, neg_smul]
   abel
