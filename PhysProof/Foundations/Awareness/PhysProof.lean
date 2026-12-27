@@ -72,30 +72,6 @@ theorem physproof_isAware :
    honest_count_pipeline_live,
    pdg_codata_benchmark⟩
 
-theorem physproof_isAware_unconditional :
-    PhysicalAwareSystem.IsAware physproofSystem 0.03 := by
-  refine ⟨?_, ?_, ?_, ?_⟩
-  ·
-    refine ⟨[], ?_⟩
-    intro p
-    rfl
-  ·
-    show (0 : ℝ) < (295 : ℝ)
-    norm_num
-  ·
-    exact ⟨[], rfl⟩
-  ·
-    intro e he
-    have heq : e = ({ predicted := 0, measured := 0, errorBound := 1 } :
-        BenchmarkExperiment) := List.mem_singleton.mp he
-    subst heq
-    simp only [abs_zero, sub_zero, mul_one]
-    norm_num
-
-end PhysProof.Awareness
-
-namespace PhysProof.Awareness
-assert_no_sorry physproof_isAware_unconditional
 end PhysProof.Awareness
 
 namespace PhysProof.Awareness
@@ -104,5 +80,4 @@ assert_pure_kernel landauer_bekenstein_grounding
 assert_pure_kernel honest_count_pipeline_live
 assert_pure_kernel pdg_codata_benchmark
 assert_pure_kernel physproof_isAware
-assert_pure_kernel physproof_isAware_unconditional
 end PhysProof.Awareness

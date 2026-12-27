@@ -201,7 +201,7 @@ assert_pure_kernel PhysProof.normalizedHaar_univ
 assert_pure_kernel PhysProof.InformationThermodynamics.piHbarHalfJouleSeconds_eq_planck_div_four
 assert_pure_kernel PhysProof.InformationThermodynamics.piHbarHalfJouleSeconds_le_planck_div_four
 assert_axiom_retired "PhysProof.RiemannHypothesis.berry_keating_operator_existence_axiom"
-assert_pure_kernel PhysProof.RiemannHypothesis.berryKeatingConjecture_unconditional
+assert_pure_kernel PhysProof.RiemannHypothesis.exists_operator_with_zetaZero_eigenvalues
 assert_pure_kernel PhysProof.RiemannHypothesis.berryKeatingOperatorExistenceProperty_iff_riemannHypothesis
 assert_axiom_retired "PhysProof.cameron_martin_withDensity_axiom"
 assert_pure_kernel PhysProof.cameron_martin
@@ -380,7 +380,7 @@ assert_partial_domain_junk : ∀ (K : Type) [Field K] (u v : K), v ≠ 0 → u /
 assert_partial_domain_junk : ∀ (G : Type) [Group G] (u v : G), u / v = u * v⁻¹
 
 /--
-info: partialDomainJunk: total=3089 noTP=2602 Nat.sub=233 div=1690 inv=372 Real.sqrt=188 Real.log=768
+info: partialDomainJunk: total=3088 noTP=2601 Nat.sub=233 div=1689 inv=372 Real.sqrt=188 Real.log=768
 -/
 #guard_msgs (whitespace := lax) in
 #ratchet_partial_domain_junk "pins/partial_domain_junk.txt"
@@ -468,7 +468,7 @@ assert_pure_kernel PhysProof.Pregeometry.happyFiveQubitCode
 assert_pure_kernel PhysProof.Pregeometry.no_su2_invariant_perfect_qubit_code
 
 assert_axiom_retired "PhysProof.LCQFT.HasCauchySurfaceP.placeholder"
-assert_pure_kernel PhysProof.LCQFT.HasCauchySurfaceP.placeholder
+assert_pure_kernel PhysProof.LCQFT.globallyHyperbolicMetrics_split
 assert_pure_kernel PhysProof.LCQFT.SmoothGlobHypSpacetime.exists_smooth_cauchy_splitting
 assert_pure_kernel PhysProof.LCQFT.SmoothGlobHypSpacetime.cauchy_surfaces_diffeomorphic
 assert_pure_kernel PhysProof.ClusterExpansion.dobrushin_sokal_convergence
@@ -489,15 +489,8 @@ assert_pure_kernel
   PhysProof.ConstructorTheory.ProcessTheory.isPossibleTask_unboundedReversible_bitReset
 
 /--
-info: PhysProof.Constructive.yang_mills_continuum_limit_unconditional: unused _G
-PhysProof.HolographicEntropy.bousso_covariant_entropy_bound_unconditional: unused a
-PhysProof.HolographicEntropy.entanglement_is_geometry_unconditional: closed by `aesop`
-PhysProof.OS_reconstruction_unconditional: unused _os
-PhysProof.PregeometryTarget.the_bootstrap_unconditional: closed by `exact ⟨1, by norm_num⟩`
-PhysProof.atoms_form_crystals_unconditional: closed by `aesop`
-PhysProof.hydrogen_hamiltonian_selfadjoint_unconditional: unused _e_sq, _he
-PhysProof.neural_extends_bf_gap_detection_unconditional: unused _hn, _hR
-8 of 74 _unconditional theorems flagged
+info: PhysProof.neural_extends_bf_gap_detection_unconditional: unused _hn, _hR
+1 of 50 _unconditional theorems flagged
 -/
 #guard_msgs (whitespace := lax) in
 #probe_unconditional
@@ -1373,7 +1366,7 @@ assert_pure_kernel PhysProof.PBR.independence_not_removable
 assert_pure_kernel PhysProof.FreeScalarCPTDomainRefuted.not_forall_domain_preserving_cpt
 assert_pure_kernel PhysProof.FreeScalarCPTDomainRefuted.not_forall_jost_domain_preserving_cpt
 assert_pure_kernel PhysProof.exists_translation_reversing_cpt
-assert_pure_kernel PhysProof.cpt_implies_equal_masses_unconditional
+assert_pure_kernel PhysProof.exists_antiunitary_reversing_translations
 assert_pure_kernel PhysProof.HermitianCyclicFields.pctMatrix_unique
 assert_pure_kernel PhysProof.IsPCTOperator.toFun_eq
 assert_pure_kernel PhysProof.PCTStatementControls.freeScalar_isPCTOperator
@@ -1493,6 +1486,23 @@ assert_axiom_retired "PhysProof.LCQFT.PreservesOrientationM.placeholder"
 assert_axiom_retired "PhysProof.LieAlgValued1FormIsSmooth.placeholder"
 assert_axiom_retired "PhysProof.LieAlgValued2FormIsSmooth.placeholder"
 assert_axiom_retired "PhysProof.WickTwoPointCompatible.placeholder"
+assert_axiom_retired "PhysProof.Pregeometry.BondIsBekenstein.placeholder"
+assert_axiom_retired "PhysProof.HolographicEntropy.HolographicPrincipleHolds.placeholder"
+assert_axiom_retired "PhysProof.HolographicEntropy.EntanglementIsGeometryHolds.placeholder"
+assert_axiom_retired "PhysProof.PregeometryTarget.PregeometryThesisHolds.placeholder"
+assert_axiom_retired "PhysProof.PregeometryTarget.BitsToGeometryHolds.placeholder"
+assert_axiom_retired "PhysProof.PregeometryTarget.GeometryToGravityHolds.placeholder"
+assert_axiom_retired "PhysProof.PregeometryTarget.GravityToMatterHolds.placeholder"
+assert_axiom_retired "PhysProof.PregeometryTarget.BootstrapHolds.placeholder"
+assert_axiom_retired "PhysProof.PregeometryTarget.UniverseBitCountBoundHolds.placeholder"
+assert_axiom_retired "PhysProof.Pregeometry.SpontaneousDimensionalReductionHolds.placeholder"
+assert_axiom_retired "PhysProof.Pregeometry.LawWithoutLawHolds.placeholder"
+assert_axiom_retired "PhysProof.Pregeometry.BitCountDeterminesDimensionHolds.placeholder"
+assert_axiom_retired "PhysProof.Pregeometry.ReggeParallelsWilsonHolds.placeholder"
+assert_axiom_retired "PhysProof.Pregeometry.CdtPhaseStructureHolds.placeholder"
+assert_axiom_retired "PhysProof.Pregeometry.CdtSpectralDimensionReductionHolds.placeholder"
+assert_axiom_retired "PhysProof.WheelerDeWitt.HartleHawkingNoBoundaryHolds.placeholder"
+assert_axiom_retired "PhysProof.Constructive.ItFromBitHandlesContinuousSymmetriesHolds.placeholder"
 assert_pure_kernel PhysProof.Constructive.transferMatrix_positive_unconditional
 assert_pure_kernel PhysProof.Constructive.temporalTransferMatrix_positive_unconditional
 assert_pure_kernel PhysProof.WilsonDurhuusFrohlichAreaLaw.abs_wilsonW_durhuusFrohlich_geometric
@@ -1541,7 +1551,7 @@ assert_pure_kernel PhysProof.QuantumDarwinism.EnvironmentRecordDecoherence.norm_
 assert_pure_kernel PhysProof.Pregeometry.unlabeled_bipartite_causet_card_mul_factorials_ge
 
 /--
-info: 243 headlines probed: 0 refutable, 0 bumped-universe, 153/153 project premise heads witnessed
+info: 241 headlines probed: 0 refutable, 0 bumped-universe, 153/153 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises

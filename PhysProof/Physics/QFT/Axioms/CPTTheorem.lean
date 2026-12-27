@@ -368,7 +368,7 @@ theorem exists_translation_reversing_cpt
     qft.vacuum (fun a => qft.vacuum_invariant _)
   exact ⟨⟨Θ.toFun, Θ.antilinear, Θ.antiunitary, Θ.involution⟩, hΩ, hrev⟩
 
-theorem cpt_implies_equal_masses_unconditional {FieldIndex : Type*} [Fintype FieldIndex]
+theorem exists_antiunitary_reversing_translations {FieldIndex : Type*} [Fintype FieldIndex]
     [DecidableEq FieldIndex]
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     (qft : WightmanTheory FieldIndex H) :
@@ -558,7 +558,7 @@ assert_no_sorry cpt_mass_expectation_invariant
 assert_no_sorry cplear_mass_test_bound_pos
 assert_no_sorry cpt_theorem_unconditional
 assert_no_sorry exists_translation_reversing_cpt
-assert_no_sorry cpt_implies_equal_masses_unconditional
+assert_no_sorry exists_antiunitary_reversing_translations
 assert_no_sorry WightmanReconstructionAntiunitaryProperty.cptOperator_isPCTOperator
 assert_no_sorry WightmanReconstructionAntiunitaryProperty.cptOperator_vacuum
 assert_no_sorry WightmanReconstructionAntiunitaryProperty.cptOperator_domain

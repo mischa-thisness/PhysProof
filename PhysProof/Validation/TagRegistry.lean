@@ -97,18 +97,14 @@ add_to_phys_tier frontier "qft-gauge-geometry" PhysProof.yang_mills_existence_an
 add_to_lit_ref YM "Clay §4" "unconditional form" PhysProof.yang_mills_existence_and_mass_gap_unconditional
 add_to_lit_ref WIKIDATA "Q1078496" "Yang-Mills mass gap" PhysProof.yang_mills_existence_and_mass_gap_unconditional
 
-add_to_phys_tag "PP-0003" "YM 3D stand-in" PhysProof.yang_mills_3d_mass_gap_unconditional
-add_to_phys_tier frontier "qft-gauge-geometry" PhysProof.yang_mills_3d_mass_gap_unconditional
-add_to_lit_ref DOI "10.1007/BF01229380" "3D lattice YM, no gap" PhysProof.yang_mills_3d_mass_gap_unconditional
+add_to_phys_tag "PP-0003" "gapped theory example" PhysProof.exists_gapped_wightmanTheory_yangMillsFieldContent
+add_to_phys_tier frontier "qft-gauge-geometry" PhysProof.exists_gapped_wightmanTheory_yangMillsFieldContent
+add_to_lit_ref DOI "10.1007/BF01229380" "3D lattice YM, no gap" PhysProof.exists_gapped_wightmanTheory_yangMillsFieldContent
 
-add_to_phys_tag "PP-0004" "continuum stand-in" PhysProof.Constructive.yang_mills_continuum_limit_unconditional
-add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.Constructive.yang_mills_continuum_limit_unconditional
-add_to_lit_ref YM "continuum limit" "stand-in witness" PhysProof.Constructive.yang_mills_continuum_limit_unconditional
-
-add_to_phys_tag "PP-0005" "OS recon witness" PhysProof.OS_reconstruction_unconditional
-add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.OS_reconstruction_unconditional
-add_to_lit_ref OS "CMP 42 (1975)" "free-field witness" PhysProof.OS_reconstruction_unconditional
-add_to_lit_ref WIKIDATA "Q7433295" "OS axioms" PhysProof.OS_reconstruction_unconditional
+add_to_phys_tag "PP-0005" "Wightman example" PhysProof.exists_nontrivial_wightmanTheory
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.exists_nontrivial_wightmanTheory
+add_to_lit_ref OS "CMP 42 (1975)" "free-field witness" PhysProof.exists_nontrivial_wightmanTheory
+add_to_lit_ref WIKIDATA "Q7433295" "OS axioms" PhysProof.exists_nontrivial_wightmanTheory
 
 add_to_phys_tag "PP-0006" "Stone bijection" PhysProof.stones_theorem_unconditional
 add_to_phys_tier kernel_pure "operator-spectral" PhysProof.stones_theorem_unconditional
@@ -167,18 +163,14 @@ add_to_lit_ref WIKIDATA "Q205966" "Riemann hypothesis" PhysProof.RiemannHypothes
 add_to_lit_ref DLMF "25.10" "zeta zeros" PhysProof.RiemannHypothesis.berryKeatingConjecture
 add_to_lit_ref DOI "10.1137/S0036144598347497" "H=xp conjecture" PhysProof.RiemannHypothesis.berryKeatingConjecture
 
-add_to_phys_tag "PP-0019" "BK diagonal" PhysProof.RiemannHypothesis.berryKeatingConjecture_unconditional
-add_to_phys_tier kernel_pure "number-theory-zeta" PhysProof.RiemannHypothesis.berryKeatingConjecture_unconditional
-add_to_lit_ref DLMF "25.10" "zeta zeros" PhysProof.RiemannHypothesis.berryKeatingConjecture_unconditional
-add_to_lit_ref DOI "10.1137/S0036144598347497" "forward model" PhysProof.RiemannHypothesis.berryKeatingConjecture_unconditional
+add_to_phys_tag "PP-0019" "BK diagonal" PhysProof.RiemannHypothesis.exists_operator_with_zetaZero_eigenvalues
+add_to_phys_tier kernel_pure "number-theory-zeta" PhysProof.RiemannHypothesis.exists_operator_with_zetaZero_eigenvalues
+add_to_lit_ref DLMF "25.10" "zeta zeros" PhysProof.RiemannHypothesis.exists_operator_with_zetaZero_eigenvalues
+add_to_lit_ref DOI "10.1137/S0036144598347497" "forward model" PhysProof.RiemannHypothesis.exists_operator_with_zetaZero_eigenvalues
 
 add_to_phys_tag "PP-0020" "AWARENESS A1-A4" PhysProof.Awareness.physproof_isAware
 add_to_phys_tier kernel_pure "empirical-epistemic" PhysProof.Awareness.physproof_isAware
 add_to_lit_ref AWARENESS "Thm 5.6" "stub witness" PhysProof.Awareness.physproof_isAware
-
-add_to_phys_tag "PP-0021" "AWARENESS uncond" PhysProof.Awareness.physproof_isAware_unconditional
-add_to_phys_tier kernel_pure "empirical-epistemic" PhysProof.Awareness.physproof_isAware_unconditional
-add_to_lit_ref AWARENESS "Thm 5.6'" "axiom-free stub" PhysProof.Awareness.physproof_isAware_unconditional
 
 add_to_phys_tag "PP-0022" "QCU state period" PhysProof.CyclicUniverse.psi_periodic
 add_to_phys_tier kernel_pure "gravity-holography" PhysProof.CyclicUniverse.psi_periodic
@@ -869,7 +861,7 @@ register_nontrivial_witness
 register_nontrivial_witness
   PhysProof.OSTheory
   PhysProof.trivialOSTheory
-  PhysProof.OS_reconstruction_unconditional
+  PhysProof.exists_nontrivial_wightmanTheory
   "trivialOSTheory is the only OSTheory (OSTheory_eq_trivial); theories with correlations use OSSchwartz.OSAxioms"
 
 register_nontrivial_witness
@@ -1968,13 +1960,13 @@ add_to_phys_tag "PP-0347" "OS recon with gap" PhysProof.os_reconstruction_with_m
 add_to_phys_tier frontier "qft-gauge-geometry" PhysProof.os_reconstruction_with_mass_gap_unconditional
 add_to_lit_ref OS "CMP 42 (1975)" "real fields, gap assumed" PhysProof.os_reconstruction_with_mass_gap_unconditional
 
-add_to_phys_tag "PP-0348" "lattice stand-in" PhysProof.lattice_to_wightman_unconditional
-add_to_phys_tier frontier "qft-gauge-geometry" PhysProof.lattice_to_wightman_unconditional
-add_to_lit_ref YM "Clay §1" "named target only" PhysProof.lattice_to_wightman_unconditional
+add_to_phys_tag "PP-0348" "gapped example, impl. G" PhysProof.exists_gapped_wightmanTheory_yangMillsFieldContent'
+add_to_phys_tier frontier "qft-gauge-geometry" PhysProof.exists_gapped_wightmanTheory_yangMillsFieldContent'
+add_to_lit_ref YM "Clay §1" "named target only" PhysProof.exists_gapped_wightmanTheory_yangMillsFieldContent'
 
-add_to_phys_tag "PP-0349" "lattice stand-in +" PhysProof.lattice_to_wightman_unconditional_strong
-add_to_phys_tier frontier "qft-gauge-geometry" PhysProof.lattice_to_wightman_unconditional_strong
-add_to_lit_ref YM "Clay §1" "named target only" PhysProof.lattice_to_wightman_unconditional_strong
+add_to_phys_tag "PP-0349" "gapped example, norm" PhysProof.exists_gapped_wightmanTheory_yangMillsFieldContent_norm_pos
+add_to_phys_tier frontier "qft-gauge-geometry" PhysProof.exists_gapped_wightmanTheory_yangMillsFieldContent_norm_pos
+add_to_lit_ref YM "Clay §1" "named target only" PhysProof.exists_gapped_wightmanTheory_yangMillsFieldContent_norm_pos
 
 add_to_phys_tag "PP-0271" "Time from a clock" PhysProof.WheelerDeWitt.page_wootters_mechanism
 add_to_phys_tier kernel_pure "gravity-holography" PhysProof.WheelerDeWitt.page_wootters_mechanism
@@ -2020,9 +2012,8 @@ verify_phys_tier_kernel_pure
 
 assert_premises_not_refutable PhysProof.yang_mills_existence_and_mass_gap
 assert_premises_not_refutable PhysProof.yang_mills_existence_and_mass_gap_unconditional
-assert_premises_not_refutable PhysProof.yang_mills_3d_mass_gap_unconditional
-assert_premises_not_refutable PhysProof.Constructive.yang_mills_continuum_limit_unconditional
-assert_premises_not_refutable PhysProof.OS_reconstruction_unconditional
+assert_premises_not_refutable PhysProof.exists_gapped_wightmanTheory_yangMillsFieldContent
+assert_premises_not_refutable PhysProof.exists_nontrivial_wightmanTheory
 assert_premises_not_refutable PhysProof.stones_theorem_unconditional
 assert_premises_not_refutable PhysProof.Constructive.temporalTransferMatrix_positive_unconditional
 assert_premises_not_refutable PhysProof.cpt_theorem_unconditional
@@ -2036,9 +2027,8 @@ assert_premises_not_refutable PhysProof.it_from_bit
 assert_premises_not_refutable PhysProof.kernel_simulable_by_bf
 assert_premises_not_refutable PhysProof.gapDetectorUnary_correct
 assert_premises_not_refutable PhysProof.RiemannHypothesis.berryKeatingConjecture
-assert_premises_not_refutable PhysProof.RiemannHypothesis.berryKeatingConjecture_unconditional
+assert_premises_not_refutable PhysProof.RiemannHypothesis.exists_operator_with_zetaZero_eigenvalues
 assert_premises_not_refutable PhysProof.Awareness.physproof_isAware
-assert_premises_not_refutable PhysProof.Awareness.physproof_isAware_unconditional
 assert_premises_not_refutable PhysProof.CyclicUniverse.psi_periodic
 assert_premises_not_refutable PhysProof.CyclicUniverse.no_period_of_irrational
 assert_premises_not_refutable PhysProof.CyclicUniverse.SQB_periodic
@@ -3515,8 +3505,8 @@ register_nontrivial_witness
   "unit-norm vacuum state in the massive (m=1) free scalar Fock space"
 assert_premises_not_refutable PhysProof.OS_massGap_implies_Wightman_massGap_unconditional
 assert_premises_not_refutable PhysProof.os_reconstruction_with_mass_gap_unconditional
-assert_premises_not_refutable PhysProof.lattice_to_wightman_unconditional
-assert_premises_not_refutable PhysProof.lattice_to_wightman_unconditional_strong
+assert_premises_not_refutable PhysProof.exists_gapped_wightmanTheory_yangMillsFieldContent'
+assert_premises_not_refutable PhysProof.exists_gapped_wightmanTheory_yangMillsFieldContent_norm_pos
 
 noncomputable def meraWitness : PhysProof.Pregeometry.MERA :=
   PhysProof.Pregeometry.mera_circuit_entangled_witness.choose

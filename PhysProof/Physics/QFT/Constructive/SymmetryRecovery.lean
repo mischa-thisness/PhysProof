@@ -9,7 +9,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Topology.Algebra.Module.FiniteDimension
 import Mathlib.Util.AssertNoSorry
 
-/-! Symmetry Recovery — Lattice breaks rotation/translation but preserves gauge invariance exactly; continuum limit a→0 recovers full Poincaré covariance. -/
+/-! Symmetry Recovery — The Wilson action is exactly gauge invariant and has the classical limit on one plaquette with constant fields; that the continuum limit recovers Poincaré covariance is a placeholder axiom. -/
 
 namespace PhysProof.Constructive
 
@@ -577,14 +577,6 @@ theorem os1VanishingRate_tendsto_zero :
       Real.rpow_natCast, abs_mul, abs_of_nonneg (sq_nonneg x),
       mul_comm, Real.log_inv, abs_neg]
 
-opaque ItFromBitHandlesContinuousSymmetriesHolds : Prop
-axiom ItFromBitHandlesContinuousSymmetriesHolds.placeholder :
-    ItFromBitHandlesContinuousSymmetriesHolds
-
-theorem it_from_bit_handles_continuous_symmetries :
-    ItFromBitHandlesContinuousSymmetriesHolds :=
-  ItFromBitHandlesContinuousSymmetriesHolds.placeholder
-
 example : hypercubicGroupOrder = 2 ^ 4 * Nat.factorial 4 := by decide
 
 example : os1VanishingRate (1 / 2) ≤ 2 * (1 / 2 : ℝ) ^ ((3 : ℝ) / 2) :=
@@ -594,6 +586,5 @@ end PhysProof.Constructive
 
 namespace PhysProof.Constructive
 assert_no_sorry continuum_limit_implies_poincare
-assert_no_sorry it_from_bit_handles_continuous_symmetries
 assert_no_sorry wilsonAction_classical_limit
 end PhysProof.Constructive

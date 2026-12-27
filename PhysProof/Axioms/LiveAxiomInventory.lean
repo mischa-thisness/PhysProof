@@ -11,7 +11,7 @@ public meta import PhysProof.Util.AssertPureKernel
 public meta import PhysProof.Util.AssertNativeCount
 public meta import PhysProof.Util.ProjectScope
 
-/-! Live Axiom Inventory — Partition of 43 live project, 0 vendored, and 0 native axioms. -/
+/-! Live Axiom Inventory — Partition of 26 live project, 0 vendored, and 0 native axioms. -/
 
 public section
 
@@ -49,10 +49,10 @@ theorem frontierResearchAxiomNames_nodup : frontierResearchAxiomNames.Nodup := b
 theorem retiredFrontierResearchItems_nodup : retiredFrontierResearchItems.Nodup := by
   decide
 
-theorem activeFrontierResearchItems_length : activeFrontierResearchItems.length = 33 := by
+theorem activeFrontierResearchItems_length : activeFrontierResearchItems.length = 16 := by
   decide
 
-theorem retiredFrontierResearchItems_length : retiredFrontierResearchItems.length = 26 := by
+theorem retiredFrontierResearchItems_length : retiredFrontierResearchItems.length = 43 := by
   decide
 
 theorem retiredFrontierResearchItems_sub_frontier :
@@ -100,7 +100,7 @@ theorem disjoint_activeMathlibDebt_frontierResearch :
     List.Disjoint activeMathlibDebtItems frontierResearchAxiomNames := by
   rw [List.Disjoint]; decide
 
-theorem allLiveAxiomCount_eq : allLiveAxiomCount = 43 := by
+theorem allLiveAxiomCount_eq : allLiveAxiomCount = 26 := by
   decide
 
 theorem allLiveAxiomItems_nodup : allLiveAxiomItems.Nodup := by
@@ -183,7 +183,6 @@ public def pinnedNolintDecls : Array (String × Array String) := #[
 public def pinnedUnusedAnonPropHypDecls : Array String := #[
   "PhysProof.FredenhagenNet.collar_empty",
   "PhysProof.FreeScalarCPTWightman.cpt_intertwine",
-  "PhysProof.HolographicEntropy.bousso_covariant_entropy_bound_unconditional",
   "PhysProof.UnitaryBundleLift.hasDerivWithinAt_exp_neg_smul",
   "PhysProof.band_omnibus",
   "PhysProof.raw_validation_omnibus",
@@ -295,7 +294,7 @@ public def pinnedUnderscorePropHypDecls : Array String := #[
   "PhysProof.hermitian_middle_eigenvalues_sum_continuous",
   "PhysProof.highest_weight_classification",
   "PhysProof.hille_yosida_reverse",
-  "PhysProof.hydrogen_hamiltonian_selfadjoint_unconditional",
+  "PhysProof.exists_selfAdjoint_unboundedOperator",
   "PhysProof.jost_point_total_reflection_axiom",
   "PhysProof.kernel_eval_ae_zero",
   "PhysProof.lattice_massGap_pos",
@@ -312,7 +311,7 @@ public def pinnedUnderscorePropHypDecls : Array String := #[
   "PhysProof.rotation_symmetry_implies_angular_momentum_conservation",
   "PhysProof.scanBody_wideTape_extract",
   "PhysProof.selfDual_is_yangMills",
-  "PhysProof.spectral_gap_hierarchy_unconditional",
+  "PhysProof.exists_bandGap_model_of_massGap",
   "PhysProof.spectral_gap_implies_exponential_decay",
   "PhysProof.ssh_has_band_gap",
   "PhysProof.stones_theorem_bijection_nontrivial_axiom",

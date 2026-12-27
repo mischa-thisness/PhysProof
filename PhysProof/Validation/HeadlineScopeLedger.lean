@@ -173,7 +173,7 @@ import PhysProof.Foundations.InformationThermodynamics.WassersteinLandauerBridge
 import PhysProof.Foundations.QuantumDarwinism.EnvironmentRecordDecoherence
 import PhysProof.Analysis.ModularTheory.ModularCrossedProduct
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 243 root headlines (282 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 241 root headlines (280 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
 
 set_option linter.style.longLine false
 
@@ -216,12 +216,11 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_unconditional
   (not_verified := "Operator product expansion; perturbation theory beyond one two-point shape; \
     uniqueness of the limit; one theory for all orders; spins of dependent fields.")
 
-headline_scope PhysProof.yang_mills_3d_mass_gap_unconditional
+headline_scope PhysProof.exists_gapped_wightmanTheory_yangMillsFieldContent
   (pillar := "qft-gauge-geometry")
-  (source := "Mass gap of three-dimensional Yang-Mills theory, as named. No established theorem \
-    identified: the cited Magnen, Rivasseau and Seneor (1993) paper constructs YM_4 with an \
-    infrared cutoff.")
-  (grade := toy_model "free scalar copied to every index; 4D, not 3D Yang-Mills")
+  (source := "Example: the free scalar field in four dimensions, used for each of the four \
+    directions times dim G indices. Yang-Mills with a mass gap is an open problem.")
+  (grade := toy_model "free scalar copied to every index; not Yang-Mills")
   (axioms := ["PhysProof.compact_simple_classification"])
   (not_verified := "Any gauge theory, and any theory in three dimensions. The witness is a free \
     scalar field in four dimensions, copied to every index.")
@@ -253,32 +252,25 @@ headline_scope PhysProof.FreeSchwinger.freeField_meets_reconstruction_hypotheses
   (not_verified := "Real test functions. That no rate above m works is not proved. The \
     measure form of Glimm and Jaffe (OS0-OS4) is not stated.")
 
-headline_scope PhysProof.lattice_to_wightman_unconditional
+headline_scope PhysProof.exists_gapped_wightmanTheory_yangMillsFieldContent'
   (pillar := "qft-gauge-geometry")
-  (source := "Continuum limit of lattice Yang-Mills theory as a Wightman theory with a mass \
-    gap, as the name suggests. Open; no established theorem identified.")
+  (source := "Example: the free scalar field in four dimensions, used for each of the four \
+    directions times dim G indices. Yang-Mills with a mass gap is an open problem.")
   (grade := toy_model "free scalar copied to every index; uses no lattice")
   (axioms := ["PhysProof.compact_simple_classification"])
   (not_verified := "Any use of a lattice. The statement mentions no lattice theory, action or \
     limit, only that some gapped 4D theory with these indices exists.")
 
-headline_scope PhysProof.lattice_to_wightman_unconditional_strong
+headline_scope PhysProof.exists_gapped_wightmanTheory_yangMillsFieldContent_norm_pos
   (pillar := "qft-gauge-geometry")
-  (source := "Continuum limit of lattice Yang-Mills theory as a Wightman theory with a mass \
-    gap, as the name suggests. Open; no established theorem identified.")
+  (source := "Example: the free scalar field in four dimensions, used for each of the four \
+    directions times dim G indices. Yang-Mills with a mass gap is an open problem.")
   (grade := toy_model "free scalar copied to every index; uses no lattice")
   (axioms := ["PhysProof.compact_simple_classification"])
   (not_verified := "Any use of a lattice. No lattice theory, action or limit is mentioned. \
     The positive-norm clause adds nothing: it follows from non-triviality.")
 
-headline_scope PhysProof.Constructive.yang_mills_continuum_limit_unconditional
-  (pillar := "qft-gauge-geometry")
-  (source := "Continuum limit of four-dimensional lattice Yang-Mills theory with a mass gap \
-    surviving the limit. Open; Balaban's papers give ultraviolet stability only.")
-  (grade := toy_model "equivalent to exists D, 0 < D; no YM object; _G unused")
-  (axioms := [])
-
-headline_scope PhysProof.OS_reconstruction_unconditional
+headline_scope PhysProof.exists_nontrivial_wightmanTheory
   (pillar := "qft-gauge-geometry")
   (source := "An example of a Wightman theory: the free scalar field. The Euclidean input is not \
     used. The reconstruction theorem (Osterwalder and Schrader, 1975) is stated in \
@@ -394,10 +386,10 @@ headline_scope PhysProof.RiemannHypothesis.berryKeatingConjecture
   (grade := toy_model "restates hypothesis bk; forward-inclusion-only structure")
   (axioms := [])
 
-headline_scope PhysProof.RiemannHypothesis.berryKeatingConjecture_unconditional
+headline_scope PhysProof.RiemannHypothesis.exists_operator_with_zetaZero_eigenvalues
   (pillar := "number-theory-zeta")
-  (source := "Berry and Keating (1999), H = xp and the Riemann zeros: a self-adjoint quantization \
-    of xp whose eigenvalues are exactly the ordinates of the zeta zeros. Open conjecture.")
+  (source := "Example: a diagonal self-adjoint operator with the zeta zeros' ordinates among its \
+    eigenvalues. Berry and Keating (1999) ask for a quantization of xp with exactly these. Open.")
   (grade := toy_model "diagonal model; zeros in eigenvalues, no converse, no H=xp")
   (axioms := [])
 
@@ -406,13 +398,6 @@ headline_scope PhysProof.Awareness.physproof_isAware
   (source := "The Participatory Proof (PhysProof awareness paper), Theorem 5.6: the PhysProof \
     repository is a Physical Aware System (A1 to A4).")
   (grade := toy_model "stub physproofSystem: Unit state, const [] maps, 0-vs-0 row")
-  (axioms := [])
-
-headline_scope PhysProof.Awareness.physproof_isAware_unconditional
-  (pillar := "empirical-epistemic")
-  (source := "The Participatory Proof (PhysProof awareness paper), Theorem 5.6': the same claim \
-    with no axiom dependency.")
-  (grade := toy_model "stub physproofSystem; same Prop as physproof_isAware")
   (axioms := [])
 
 headline_scope PhysProof.CyclicUniverse.psi_periodic
@@ -1990,12 +1975,11 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_unconditional
   (grade := whole)
   (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
 
-assert_headline_scope_count 243
+assert_headline_scope_count 241
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`
-PhysProof.Constructive.yang_mills_continuum_limit_unconditional (toy_model): unused _G
-PhysProof.OS_reconstruction_unconditional (toy_model): unused _os
+PhysProof.exists_nontrivial_wightmanTheory (toy_model): unused _os
 PhysProof.Validation.RawData.CmsDimuonBMinusLCert.c3a_cms_dimuon_bg_free_certificate (special_case): closed by `trivial`
 PhysProof.Validation.RawData.StorzSuperconductingBellCert.storz_superconducting_bell_certificate (special_case): closed by `trivial`
 PhysProof.Validation.RawData.LandauerRawTrajectoryCert.landauer_raw_trajectory_certificate (special_case): closed by `trivial`

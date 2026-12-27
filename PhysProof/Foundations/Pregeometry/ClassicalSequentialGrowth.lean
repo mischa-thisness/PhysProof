@@ -54,7 +54,7 @@ structure BellCausality (rule : TransitionRule) : Prop where
     (∀ i j, i ∈ S → j ∈ S → (order1 i j ↔ order2 i j)) →
     rule.prob n order1 S = rule.prob n order2 S
 
-structure GeneralCovariance (rule : TransitionRule) : Prop where
+structure TransitionLabelInvariance (rule : TransitionRule) : Prop where
   label_invariance :
     ∀ (n : ℕ) (order1 order2 : Fin n → Fin n → Prop)
       (sigma : Fin n → Fin n) (S : Finset (Fin n)),
@@ -66,9 +66,9 @@ structure GeneralCovariance (rule : TransitionRule) : Prop where
 structure ClassicalSequentialGrowth where
   rule : TransitionRule
   bell : BellCausality rule
-  covariance : GeneralCovariance rule
+  covariance : TransitionLabelInvariance rule
 
-theorem csg_originary (csg : ClassicalSequentialGrowth)
+theorem csg_prob_congr_on_past (csg : ClassicalSequentialGrowth)
     (n : ℕ) (order1 order2 : Fin n → Fin n → Prop) (S : Finset (Fin n))
     (hagree : ∀ i j, i ∈ S → j ∈ S → (order1 i j ↔ order2 i j)) :
     csg.rule.prob n order1 S = csg.rule.prob n order2 S :=
@@ -138,6 +138,6 @@ example (csg : ClassicalSequentialGrowth) (n : ℕ)
     (o1 o2 : Fin n → Fin n → Prop)
     (hagree : ∀ i j, i ∈ (∅ : Finset (Fin n)) → j ∈ (∅ : Finset (Fin n)) → (o1 i j ↔ o2 i j)) :
     csg.rule.prob n o1 ∅ = csg.rule.prob n o2 ∅ :=
-  csg_originary csg n o1 o2 ∅ hagree
+  csg_prob_congr_on_past csg n o1 o2 ∅ hagree
 
 end PhysProof.Pregeometry
