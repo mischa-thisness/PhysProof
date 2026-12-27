@@ -337,9 +337,9 @@ theorem latticeMassGap_transferEv_eq (g : ℝ) (N : ℕ) (a : ℝ) (ha : 0 < a) 
   rw [div_eq_iff ha']
   ring
 
-theorem latticeMassGap_transferEv_eq_massGap_2D_SUN (g : ℝ) (N : ℕ) (a : ℝ) (ha : 0 < a) :
+theorem latticeMassGap_transferEv_eq_adjointEnergy_2D_SUN (g : ℝ) (N : ℕ) (a : ℝ) (ha : 0 < a) :
     LatticeMassGap (transferEv0 g a) (transferEv1 g N a) a
-      = PhysProof.TwoDimensional.massGap_2D_SUN g N := by
+      = PhysProof.TwoDimensional.adjointEnergy_2D_SUN g N := by
   rw [latticeMassGap_transferEv_eq g N a ha]
   rfl
 
@@ -389,6 +389,6 @@ assert_no_sorry transferEv0_pos
 assert_no_sorry transferEv1_pos
 assert_no_sorry transferEv_ordered
 assert_no_sorry latticeMassGap_transferEv_eq
-assert_no_sorry latticeMassGap_transferEv_eq_massGap_2D_SUN
+assert_no_sorry latticeMassGap_transferEv_eq_adjointEnergy_2D_SUN
 assert_no_sorry latticeGapSurvives_2D_SUN_export
 end PhysProof.Constructive

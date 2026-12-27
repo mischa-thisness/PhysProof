@@ -55,31 +55,31 @@ theorem beta_su2_matches_derived :
       0 < betaCoefficient_SUN 2 :=
   ⟨betaCoefficient_SU2_in_band, betaCoefficient_SUN_pos 2 (by norm_num)⟩
 
-example (g : ℝ) : massGap_2D_SU2 g = g ^ 2 := rfl
+example (g : ℝ) : adjointEnergy_2D_SU2 g = g ^ 2 := rfl
 
-example (g : ℝ) : massGap_2D_SUN g 2 = massGap_2D_SU2 g :=
-  massGap_2D_SU2_eq g
+example (g : ℝ) : adjointEnergy_2D_SUN g 2 = adjointEnergy_2D_SU2 g :=
+  adjointEnergy_2D_SU2_eq g
 
-example (g : ℝ) : massGap_2D_SUN g 3 = 3 * g ^ 2 / 2 :=
-  massGap_2D_SU3 g
+example (g : ℝ) : adjointEnergy_2D_SUN g 3 = 3 * g ^ 2 / 2 :=
+  adjointEnergy_2D_SU3 g
 
-example : massGap_2D_SUN 2 2 = 4 := by unfold massGap_2D_SUN; norm_num
+example : adjointEnergy_2D_SUN 2 2 = 4 := by unfold adjointEnergy_2D_SUN; norm_num
 
-example : massGap_2D_SUN 2 3 = 6 := by unfold massGap_2D_SUN; norm_num
+example : adjointEnergy_2D_SUN 2 3 = 6 := by unfold adjointEnergy_2D_SUN; norm_num
 
-theorem massGap_2D_SU2_g1_exact : massGap_2D_SUN 1 2 = 1 := by
-  unfold massGap_2D_SUN; norm_num
+theorem adjointEnergy_2D_SU2_g1_exact : adjointEnergy_2D_SUN 1 2 = 1 := by
+  unfold adjointEnergy_2D_SUN; norm_num
 
-theorem massGap_2D_SU3_g1_exact : massGap_2D_SUN 1 3 = 3 / 2 := by
-  unfold massGap_2D_SUN; norm_num
+theorem adjointEnergy_2D_SU3_g1_exact : adjointEnergy_2D_SUN 1 3 = 3 / 2 := by
+  unfold adjointEnergy_2D_SUN; norm_num
 
 theorem mass_gap_2d_su2_g1_lock :
-    massGap_2D_SUN 1 2 = 1 ∧ 0 < massGap_2D_SUN 1 2 :=
-  ⟨massGap_2D_SU2_g1_exact, massGap_2D_SUN_pos (by norm_num) (by norm_num)⟩
+    adjointEnergy_2D_SUN 1 2 = 1 ∧ 0 < adjointEnergy_2D_SUN 1 2 :=
+  ⟨adjointEnergy_2D_SU2_g1_exact, adjointEnergy_2D_SUN_pos (by norm_num) (by norm_num)⟩
 
 theorem mass_gap_2d_su3_g1_lock :
-    massGap_2D_SUN 1 3 = 3 / 2 ∧ 0 < massGap_2D_SUN 1 3 :=
-  ⟨massGap_2D_SU3_g1_exact, massGap_2D_SUN_pos (by norm_num) (by norm_num)⟩
+    adjointEnergy_2D_SUN 1 3 = 3 / 2 ∧ 0 < adjointEnergy_2D_SUN 1 3 :=
+  ⟨adjointEnergy_2D_SU3_g1_exact, adjointEnergy_2D_SUN_pos (by norm_num) (by norm_num)⟩
 
 example : quadraticCasimir_SU2 0 = 0 := by simp [quadraticCasimir_SU2]
 example : quadraticCasimir_SU2 1 = 2 := by simp [quadraticCasimir_SU2]; ring
@@ -96,13 +96,13 @@ example (g : ℝ) : transferMatrixEigenvalue_SU2 g 1 = Real.exp (-(g ^ 2)) :=
 
 example (g : ℝ) :
     -Real.log (transferMatrixEigenvalue_SU2 g 1 / transferMatrixEigenvalue_SU2 g 0)
-    = massGap_2D_SU2 g :=
-  transferMatrix_gap_eq_massGap g
+    = adjointEnergy_2D_SU2 g :=
+  transferMatrix_ratio_eq_adjointEnergy g
 
-example : massGap_2D_SUN 1 2 < massGap_2D_SUN 1 3 :=
-  massGap_2D_SUN_linear_in_N 1 2 3 (by norm_num) (by norm_num)
+example : adjointEnergy_2D_SUN 1 2 < adjointEnergy_2D_SUN 1 3 :=
+  adjointEnergy_2D_SUN_linear_in_N 1 2 3 (by norm_num) (by norm_num)
 
-example (g : ℝ) (N : ℕ) : massGap_2D_SUN g N = g ^ 2 * N / 2 := rfl
+example (g : ℝ) (N : ℕ) : adjointEnergy_2D_SUN g N = g ^ 2 * N / 2 := rfl
 
 def bakryEmeryCurvature_SUN (N : ℕ) : ℝ := (N : ℝ) / 4
 
@@ -170,33 +170,33 @@ example (vol : ℝ) (k : ℕ) :
   rw [linkDecayProduct_independent_of_k, linkDecayProduct_independent_of_k]
 
 example (N : ℕ) (hN : 2 ≤ N) (g : ℝ) (hg : 0 < g) :
-    0 < betaCoefficient_SUN N ∧ 0 < massGap_2D_SUN g N :=
+    0 < betaCoefficient_SUN N ∧ 0 < adjointEnergy_2D_SUN g N :=
   ⟨betaCoefficient_SUN_pos N (by omega),
-   massGap_2D_SUN_pos hg (by omega)⟩
+   adjointEnergy_2D_SUN_pos hg (by omega)⟩
 
 example (N : ℕ) :
     bakryEmeryCurvature_SUN N = killingFormCoefficient_SUN N / 8 := by
   unfold bakryEmeryCurvature_SUN killingFormCoefficient_SUN; ring
 
 example (g : ℝ) (N : ℕ) :
-    massGap_2D_SUN g N = g ^ 2 * killingFormCoefficient_SUN N / 4 := by
-  unfold massGap_2D_SUN killingFormCoefficient_SUN; ring
+    adjointEnergy_2D_SUN g N = g ^ 2 * killingFormCoefficient_SUN N / 4 := by
+  unfold adjointEnergy_2D_SUN killingFormCoefficient_SUN; ring
 
 theorem cqft_val_mass_gap_2d_matches_derived :
-    (massGap_2D_SUN 1 2 = 1 ∧ 0 < massGap_2D_SUN 1 2) ∧
-    (massGap_2D_SUN 1 3 = 3 / 2 ∧ 0 < massGap_2D_SUN 1 3) ∧
+    (adjointEnergy_2D_SUN 1 2 = 1 ∧ 0 < adjointEnergy_2D_SUN 1 2) ∧
+    (adjointEnergy_2D_SUN 1 3 = 3 / 2 ∧ 0 < adjointEnergy_2D_SUN 1 3) ∧
     (∀ g : ℝ,
       -Real.log (transferMatrixEigenvalue_SU2 g 1 / transferMatrixEigenvalue_SU2 g 0) =
-        massGap_2D_SU2 g) :=
+        adjointEnergy_2D_SU2 g) :=
   ⟨mass_gap_2d_su2_g1_lock,
    mass_gap_2d_su3_g1_lock,
-   transferMatrix_gap_eq_massGap⟩
+   transferMatrix_ratio_eq_adjointEnergy⟩
 
 assert_pure_kernel cqft_val_mass_gap_2d_matches_derived
 
 theorem cqft_val_curvature_and_rg_scaling_matches_derived :
     (∀ N : ℕ, bakryEmeryCurvature_SUN N = killingFormCoefficient_SUN N / 8) ∧
-    (∀ (g : ℝ) (N : ℕ), massGap_2D_SUN g N = g ^ 2 * killingFormCoefficient_SUN N / 4) ∧
+    (∀ (g : ℝ) (N : ℕ), adjointEnergy_2D_SUN g N = g ^ 2 * killingFormCoefficient_SUN N / 4) ∧
     (∀ (vol : ℝ) (k : ℕ), linkDecayProduct 4 vol k = 4 * vol ^ (4 : ℝ)) ∧
     0 < kpMargin 2 4 := by
   refine ⟨?_, ?_, linkDecayProduct_independent_of_k 4, ?_⟩
@@ -204,7 +204,7 @@ theorem cqft_val_curvature_and_rg_scaling_matches_derived :
     unfold bakryEmeryCurvature_SUN killingFormCoefficient_SUN
     ring
   · intro g N
-    unfold massGap_2D_SUN killingFormCoefficient_SUN
+    unfold adjointEnergy_2D_SUN killingFormCoefficient_SUN
     ring
   · apply kpMargin_pos (by norm_num : (0 : ℝ) < 4)
     rw [show (4 : ℝ) = 2 ^ (2 : ℕ) by norm_num, Real.log_pow]
@@ -250,20 +250,20 @@ theorem cqft_val_casimir_haar_and_kp_matches_derived :
    fun _ _ _ => kpMargin_sub⟩
 
 theorem cqft_val_mass_gap_coupling_scaling_matches_derived :
-    (∀ (g : ℝ) (N : ℕ), massGap_2D_SUN g N = g ^ 2 * massGap_2D_SUN 1 N) ∧
-    (∀ g : ℝ, massGap_2D_SUN g 3 = (3 / 2 : ℝ) * massGap_2D_SUN g 2) ∧
-    massGap_2D_SUN 2 2 = 4 ∧
-    massGap_2D_SUN 2 3 = 6 ∧
+    (∀ (g : ℝ) (N : ℕ), adjointEnergy_2D_SUN g N = g ^ 2 * adjointEnergy_2D_SUN 1 N) ∧
+    (∀ g : ℝ, adjointEnergy_2D_SUN g 3 = (3 / 2 : ℝ) * adjointEnergy_2D_SUN g 2) ∧
+    adjointEnergy_2D_SUN 2 2 = 4 ∧
+    adjointEnergy_2D_SUN 2 3 = 6 ∧
     transferMatrixEigenvalue_SU2 1 0 = 1 ∧
-    transferMatrixEigenvalue_SU2 1 1 = Real.exp (-massGap_2D_SUN 1 2) := by
+    transferMatrixEigenvalue_SU2 1 1 = Real.exp (-adjointEnergy_2D_SUN 1 2) := by
   refine ⟨?_, ?_,
-          by unfold massGap_2D_SUN; norm_num,
-          by unfold massGap_2D_SUN; norm_num,
+          by unfold adjointEnergy_2D_SUN; norm_num,
+          by unfold adjointEnergy_2D_SUN; norm_num,
           by simp,
           ?_⟩
-  · intro g N; unfold massGap_2D_SUN; ring
-  · intro g; unfold massGap_2D_SUN; push_cast; ring
-  · rw [transferMatrixEigenvalue_SU2_adjoint, massGap_2D_SU2_g1_exact]
+  · intro g N; unfold adjointEnergy_2D_SUN; ring
+  · intro g; unfold adjointEnergy_2D_SUN; push_cast; ring
+  · rw [transferMatrixEigenvalue_SU2_adjoint, adjointEnergy_2D_SU2_g1_exact]
     norm_num
 
 theorem cqft_val_gut_su5_and_balaban_3d_4d_matches_derived :
@@ -292,7 +292,7 @@ theorem cqft_val_su4_beta_curvature_and_casimir_spectrum_matches_derived :
     betaCoefficient_SUN 4 = 2 * betaCoefficient_SUN 2 ∧
     (9286 / 100000 : ℝ) < betaCoefficient_SUN 4 ∧
     betaCoefficient_SUN 4 < 9290 / 100000 ∧
-    massGap_2D_SUN 1 4 = 2 ∧
+    adjointEnergy_2D_SUN 1 4 = 2 ∧
     killingFormCoefficient_SUN 4 = 8 ∧
     bakryEmeryCurvature_SUN 4 = 1 ∧
     (∀ j : ℕ, quadraticCasimir_SU2 (j + 1) - quadraticCasimir_SU2 j = 2 * ((j : ℝ) + 1)) ∧
@@ -305,7 +305,7 @@ theorem cqft_val_su4_beta_curvature_and_casimir_spectrum_matches_derived :
   refine ⟨h42,
           by linarith [betaCoefficient_SU2_in_band.1, h42],
           by linarith [betaCoefficient_SU2_in_band.2, h42],
-          by unfold massGap_2D_SUN; norm_num,
+          by unfold adjointEnergy_2D_SUN; norm_num,
           by unfold killingFormCoefficient_SUN; norm_num,
           by unfold bakryEmeryCurvature_SUN; norm_num,
           ?_,
@@ -317,7 +317,7 @@ theorem cqft_val_su4_beta_curvature_and_casimir_spectrum_matches_derived :
   ring
 
 theorem cqft_val_bakry_emery_difference_and_kp_scale_margin_matches_derived :
-    (∀ N : ℕ, killingFormCoefficient_SUN N = 4 * massGap_2D_SUN 1 N) ∧
+    (∀ N : ℕ, killingFormCoefficient_SUN N = 4 * adjointEnergy_2D_SUN 1 N) ∧
     (∀ N : ℕ, 4 * bakryEmeryCurvature_SUN N = (N : ℝ)) ∧
     (∀ N : ℕ, bakryEmeryCurvature_SUN (N + 1) - bakryEmeryCurvature_SUN N = 1 / 4) ∧
     kpMargin 2 4 ∈ Set.Icc (613 / 1000 : ℝ) (614 / 1000) ∧
@@ -332,7 +332,7 @@ theorem cqft_val_bakry_emery_difference_and_kp_scale_margin_matches_derived :
     push_cast; ring
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro N
-    unfold killingFormCoefficient_SUN massGap_2D_SUN
+    unfold killingFormCoefficient_SUN adjointEnergy_2D_SUN
     ring
   · intro N
     unfold bakryEmeryCurvature_SUN
@@ -350,10 +350,10 @@ theorem cqft_val_bakry_emery_difference_and_kp_scale_margin_matches_derived :
 
 theorem cqft_val_w20_haar_fourth_moment_step_and_kp_scale_additivity_matches_derived :
     (∀ (g : ℝ) (N : ℕ),
-      massGap_2D_SUN g (N + 1) - massGap_2D_SUN g N = g ^ 2 / 2 ∧
+      adjointEnergy_2D_SUN g (N + 1) - adjointEnergy_2D_SUN g N = g ^ 2 / 2 ∧
       killingFormCoefficient_SUN (N + 1) - killingFormCoefficient_SUN N = 2) ∧
-    massGap_2D_SUN 1 5 = 5 / 2 ∧
-    massGap_2D_SUN 1 6 = 3 ∧
+    adjointEnergy_2D_SUN 1 5 = 5 / 2 ∧
+    adjointEnergy_2D_SUN 1 6 = 3 ∧
     (∀ α₁ α₂ C₁ C₂ : ℝ, 0 < C₁ → 0 < C₂ →
       kpMargin (α₁ + α₂) (C₁ * C₂) = kpMargin α₁ C₁ + kpMargin α₂ C₂) ∧
     kpMargin 4 16 ∈ Set.Icc (1227 / 1000 : ℝ) (1228 / 1000) := by
@@ -363,11 +363,11 @@ theorem cqft_val_w20_haar_fourth_moment_step_and_kp_scale_additivity_matches_der
     rw [show (16 : ℝ) = (2 : ℝ) ^ (4 : ℕ) by norm_num, Real.log_pow]
     push_cast; ring
   refine ⟨?_,
-    by unfold massGap_2D_SUN; norm_num,
-    by unfold massGap_2D_SUN; norm_num,
+    by unfold adjointEnergy_2D_SUN; norm_num,
+    by unfold adjointEnergy_2D_SUN; norm_num,
     ?_, ?_⟩
   · intro g N
-    unfold massGap_2D_SUN killingFormCoefficient_SUN
+    unfold adjointEnergy_2D_SUN killingFormCoefficient_SUN
     push_cast
     constructor <;> ring
   · intro α₁ α₂ C₁ C₂ hC₁ hC₂
@@ -416,14 +416,14 @@ theorem cqft_val_w20_casimir_second_difference_and_sun_invariant_ratios_matches_
 theorem cqft_val_w24_beta_sun_additivity_and_su7_su8_invariants_matches_derived :
     (∀ M N : ℕ,
       betaCoefficient_SUN (M + N) = betaCoefficient_SUN M + betaCoefficient_SUN N ∧
-      massGap_2D_SUN 1 (M + N) = massGap_2D_SUN 1 M + massGap_2D_SUN 1 N ∧
+      adjointEnergy_2D_SUN 1 (M + N) = adjointEnergy_2D_SUN 1 M + adjointEnergy_2D_SUN 1 N ∧
       bakryEmeryCurvature_SUN (M + N) = bakryEmeryCurvature_SUN M + bakryEmeryCurvature_SUN N) ∧
     betaCoefficient_SUN 7 = (7 / 2 : ℝ) * betaCoefficient_SUN 2 ∧
     betaCoefficient_SUN 7 ∈ Set.Icc (32501 / 200000 : ℝ) (32515 / 200000) ∧
     betaCoefficient_SUN 8 = 4 * betaCoefficient_SUN 2 ∧
     betaCoefficient_SUN 8 ∈ Set.Icc (18572 / 100000 : ℝ) (18580 / 100000) ∧
-    massGap_2D_SUN 1 7 = 7 / 2 ∧
-    massGap_2D_SUN 1 8 = 4 ∧
+    adjointEnergy_2D_SUN 1 7 = 7 / 2 ∧
+    adjointEnergy_2D_SUN 1 8 = 4 ∧
     killingFormCoefficient_SUN 7 = 14 ∧
     killingFormCoefficient_SUN 8 = 16 ∧
     bakryEmeryCurvature_SUN 7 = 7 / 4 ∧
@@ -433,14 +433,14 @@ theorem cqft_val_w24_beta_sun_additivity_and_su7_su8_invariants_matches_derived 
   have h82 : betaCoefficient_SUN 8 = 4 * betaCoefficient_SUN 2 := by
     unfold betaCoefficient_SUN; push_cast; ring
   refine ⟨?_, h72, ?_, h82, ?_,
-    by unfold massGap_2D_SUN; norm_num,
-    by unfold massGap_2D_SUN; norm_num,
+    by unfold adjointEnergy_2D_SUN; norm_num,
+    by unfold adjointEnergy_2D_SUN; norm_num,
     by unfold killingFormCoefficient_SUN; norm_num,
     by unfold killingFormCoefficient_SUN; norm_num,
     by unfold bakryEmeryCurvature_SUN; norm_num,
     by unfold bakryEmeryCurvature_SUN; norm_num⟩
   · intro M N
-    unfold betaCoefficient_SUN massGap_2D_SUN bakryEmeryCurvature_SUN
+    unfold betaCoefficient_SUN adjointEnergy_2D_SUN bakryEmeryCurvature_SUN
     push_cast
     exact ⟨by ring, by ring, by ring⟩
   · rw [Set.mem_Icc]
@@ -492,8 +492,8 @@ theorem cqft_val_w28_su9_su10_beta_hierarchy_and_killing_curvature_ratio_matches
     betaCoefficient_SUN 9 ∈ Set.Icc (41787 / 200000 : ℝ) (41805 / 200000) ∧
     betaCoefficient_SUN 10 = 5 * betaCoefficient_SUN 2 ∧
     betaCoefficient_SUN 10 ∈ Set.Icc (23215 / 100000 : ℝ) (23225 / 100000) ∧
-    massGap_2D_SUN 1 9 = 9 / 2 ∧
-    massGap_2D_SUN 1 10 = 5 ∧
+    adjointEnergy_2D_SUN 1 9 = 9 / 2 ∧
+    adjointEnergy_2D_SUN 1 10 = 5 ∧
     killingFormCoefficient_SUN 9 = 18 ∧
     killingFormCoefficient_SUN 10 = 20 ∧
     bakryEmeryCurvature_SUN 9 = 9 / 4 ∧
@@ -503,8 +503,8 @@ theorem cqft_val_w28_su9_su10_beta_hierarchy_and_killing_curvature_ratio_matches
   have h102 : betaCoefficient_SUN 10 = 5 * betaCoefficient_SUN 2 := by
     unfold betaCoefficient_SUN; push_cast; ring
   refine ⟨?_, h92, ?_, h102, ?_,
-    by unfold massGap_2D_SUN; norm_num,
-    by unfold massGap_2D_SUN; norm_num,
+    by unfold adjointEnergy_2D_SUN; norm_num,
+    by unfold adjointEnergy_2D_SUN; norm_num,
     by unfold killingFormCoefficient_SUN; norm_num,
     by unfold killingFormCoefficient_SUN; norm_num,
     by unfold bakryEmeryCurvature_SUN; norm_num,
@@ -564,7 +564,7 @@ theorem cqft_w32_su11_su12_beta_matches_derived :
     bakryEmeryCurvature_SUN 12 = 3 ∧
     killingFormCoefficient_SUN 11 = 22 ∧
     killingFormCoefficient_SUN 12 = 24 ∧
-    (∀ g : ℝ, massGap_2D_SUN g 12 - massGap_2D_SUN g 11 = g ^ 2 / 2) := by
+    (∀ g : ℝ, adjointEnergy_2D_SUN g 12 - adjointEnergy_2D_SUN g 11 = g ^ 2 / 2) := by
   have hb2 := betaCoefficient_SU2_in_band
   have h11 : betaCoefficient_SUN 11 = (11 / 2 : ℝ) * betaCoefficient_SUN 2 := by
     unfold betaCoefficient_SUN; push_cast; ring
@@ -575,7 +575,7 @@ theorem cqft_w32_su11_su12_beta_matches_derived :
     by unfold bakryEmeryCurvature_SUN; norm_num,
     by unfold killingFormCoefficient_SUN; norm_num,
     by unfold killingFormCoefficient_SUN; norm_num,
-    fun g => by unfold massGap_2D_SUN; push_cast; ring⟩
+    fun g => by unfold adjointEnergy_2D_SUN; push_cast; ring⟩
   · rw [h11, Set.mem_Icc]
     constructor <;> linarith [hb2.1, hb2.2]
   · rw [h12, Set.mem_Icc]

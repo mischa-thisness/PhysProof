@@ -154,10 +154,10 @@ def toyModelValidation : ProofStep :=
     status := .proved
     dependsOn := [0, 1]
     keyResult := "massGap_2D_SUN_pos"
-    output := "Exact Delta = g^2 N/2 " ++
+    output := "Exact Delta = g^2 (N^2-1)/(4N) " ++
       "via transfer matrix"
     physicsContent := "2D YM exactly solvable. " ++
-      "Migdal formula. Gap = g^2 N/2." }
+      "Migdal formula. Gap = g^2 (N^2-1)/(4N)." }
 
 def bakryEmeryStep : ProofStep :=
   { name := "Bakry-Emery Curvature"

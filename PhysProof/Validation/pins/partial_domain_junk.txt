@@ -2119,8 +2119,8 @@ PhysProof.TorsionalResonance.OscillatorAt: div
 PhysProof.TorsionalResonance.frequency_ratio: Real.sqrt, div
 PhysProof.TorsionalResonance.harmonic_frequency_forced: div
 PhysProof.TorsionalResonance.large_perturbation_control: Real.sqrt
-PhysProof.TwoDimensional.massGap_2D_SUN_scale_invariance: div
-PhysProof.TwoDimensional.transferMatrix_gap_eq_massGap: Real.log, div
+PhysProof.TwoDimensional.adjointEnergy_2D_SUN_scale_invariance: div
+PhysProof.TwoDimensional.transferMatrix_ratio_eq_adjointEnergy: Real.log, div
 PhysProof.TwoDimensionalLatticeGauge.horizontal_integral: Nat.sub
 PhysProof.TwoDimensionalLatticeGauge.link_integral: Nat.sub
 PhysProof.TwoDimensionalLatticeGauge.norm_wilsonLoop_eq_exp: Nat.sub
