@@ -104,7 +104,7 @@ theorem expected_combination_eq_layerMean (D : Diamond) {w φ : Event → ℝ} (
     ((hA k).comp (by fun_prop : Continuous fun t : ℝ => (s, t))).intervalIntegrable 0 1
   have hAout : ∀ k, IntervalIntegrable (fun s => ∫ t in (0 : ℝ)..1, A k (s, t)) volume 0 1 :=
     fun k => (intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
-      (hA k) 0 1).intervalIntegrable 0 1
+      (f := fun s t : ℝ => A k (s, t)) (hA k) 0 1).intervalIntegrable 0 1
   have hcomb : (∫ s in (0 : ℝ)..1, ∫ t in (0 : ℝ)..1,
       φ (tipChart D (s, t)) * tipDensity D w (s, t) *
         layerK (ρ * boxVol (tipDensity D w) s t)) =
@@ -123,7 +123,8 @@ theorem expected_combination_eq_layerMean (D : Diamond) {w φ : Event → ℝ} (
     simp only [A, layerK, pow_zero, pow_one, Nat.factorial_zero, Nat.factorial_one,
       Nat.factorial_two, Nat.cast_one, Nat.cast_ofNat, div_one, one_mul]
     ring
-  rw [layerMean, hcomb, tipChart_zero]
+  dsimp only [layerMean]
+  rw [hcomb, tipChart_zero]
   simp only [A]
   ring
 
