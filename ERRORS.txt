@@ -1,121 +1,26 @@
 branch claude/burst-curved-field
-commit e32b9ae7ce4d8c94111c192b9a17570d1503c796
+commit 87dc0adf7e41c169d77e8b11db5fbac2e98717c0
 base   ebddd9989b53157e9e1cf3fe6e5105c85e26eff4
 
-FAIL  PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalCurvature.lean  136s rc=1
-PASS  PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRegion.lean  4s
-FAIL  PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean  7s rc=1
-FAIL  PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalSmoothSpacetime.lean  7s rc=1
-PASS  PhysProof/Physics/QFT/LCQFTFreeScalar/GreenHyperbolicFunctor.lean  4s
-PASS  PhysProof/Physics/QFT/LCQFTFreeScalar/Minkowski2LCQFT.lean  4s
-PASS  PhysProof/Physics/QFT/LCQFTFreeScalar/Minkowski2Wave.lean  3s
-PASS  PhysProof/Physics/QFT/LCQFTFreeScalar/RegionTimeSlice.lean  8s
-PASS  PhysProof/Physics/QFT/LCQFTFreeScalar/WeylAlgebra.lean  2s
+PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalCurvature.lean
+FAIL    PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalCurvatureNaturality.lean
+BLOCKED PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalFunctor.lean  by PhysProof.Physics.QFT.LCQFTFreeScalar.ConformalMorphism, PhysProof.Physics.QFT.LCQFTFreeScalar.ConformalRescaling
+FAIL    PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalMorphism.lean
+PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRegion.lean
+FAIL    PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean
+FAIL    PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalSmoothSpacetime.lean
+PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/GreenHyperbolicFunctor.lean
+PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/Minkowski2LCQFT.lean
+PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/Minkowski2Wave.lean
+FAIL    PhysProof/Physics/QFT/LCQFTFreeScalar/PotentialVolterra.lean
+BLOCKED PhysProof/Physics/QFT/LCQFTFreeScalar/PotentialWave.lean  by PhysProof.Physics.QFT.LCQFTFreeScalar.PotentialVolterra
+FAIL    PhysProof/Physics/QFT/LCQFTFreeScalar/RegionPotentialGreen.lean
+PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/RegionTimeSlice.lean
+PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/WeylAlgebra.lean
 
-passed 6, failed 3
-
-
-######## PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalCurvature.lean
-error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalCurvature.lean:82:18: mod_cast has type
-  ?m.76 ≤ ⊤
-but is expected to have type
-  2 ≤ ∞
-error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalCurvature.lean:212:18: mod_cast has type
-  ?m.235 ≤ ⊤
-but is expected to have type
-  2 ≤ ∞
-error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalCurvature.lean:217:76: unsolved goals
-a : ℝ → ℝ
-t₀ t₁ : ℝ
-ha : ContDiffOn ℝ ∞ a (Ioo t₀ t₁)
-hpos : ∀ t ∈ Ioo t₀ t₁, 0 < a t
-p : ℝ × ℝ
-hp : p.1 ∈ Ioo t₀ t₁
-hd1 : ∀ t ∈ Ioo t₀ t₁, HasDerivAt a (deriv a t) t
-hda : ContDiffOn ℝ 1 (deriv a) (Ioo t₀ t₁)
-hd2 : ∀ t ∈ Ioo t₀ t₁, HasDerivAt (deriv a) (deriv (deriv a) t) t
-t : ℝ
-ht : t ∈ Ioo t₀ t₁
-hne : a t ≠ 0
-⊢ ↑2 * a t ^ (2 - 1) * deriv a t = deriv a t * a t * 2
-Some required targets logged failures:
-- PhysProof.Physics.QFT.LCQFTFreeScalar.ConformalCurvature
-error: build failed
+passed 7, failed 6, blocked 2 (a file is blocked if a file it imports failed)  31s
 
 
-######## PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean
-error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean:146:71: don't know how to synthesize placeholder
-context:
-M : GlobHypSpacetime
-G : GreenHyperbolicSystem M
-w winv : G.SmoothFn
-hinv : ∀ (x : M.carrier), G.eval w x * G.eval winv x = 1
-hpair : ∀ (f : G.TestFn) (u : G.SmoothFn), (G.pair (G.mulTestSmooth f w)) u = (G.pair f) ((G.mulSmooth w) u)
-f : G.TestFn
-u : G.SmoothFn
-⊢ HasCompactSupport (G.eval ((G.mulSmooth winv ∘ₗ G.P) (G.toSmooth f)))
-error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean:155:66: Application type mismatch: The argument
-  f
-has type
-  G.TestFn
-but is expected to have type
-  (G.conformalRescale w winv hinv hpair).TestFn
-in the application
-  (G.conformalRescale w winv hinv hpair).PTest f
-error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean:158:45: Unknown identifier `winv`
-error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean:158:50: Unknown identifier `hinv`
-error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean:158:55: Unknown identifier `hpair`
-error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean:159:18: Unknown identifier `winv`
-error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean:160:26: Unknown identifier `winv`
-error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean:160:31: Unknown identifier `hinv`
-error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean:160:36: Unknown identifier `hpair`
-error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean:161:90: Unknown identifier `hinv`
-error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean:155:86: unsolved goals
-M : GlobHypSpacetime
-G : GreenHyperbolicSystem M
-w : G.SmoothFn
-f : G.TestFn
-x : M.carrier
-h : G.toSmooth sorry = (G.mulSmooth sorry) (G.P (G.toSmooth f))
-⊢ G.eval w x * G.eval sorry x * G.eval (G.P (G.toSmooth f)) x = G.eval (G.P (G.toSmooth f)) x
-error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean:173:27: Application type mismatch: The argument
-  (G.conformalRescale w winv hinv hpair).PTest φ
-has type
-  (G.conformalRescale w winv hinv hpair).TestFn
-but is expected to have type
-  G.TestFn
-in the application
-  G.mulTestSmooth ((G.conformalRescale w winv hinv hpair).PTest φ)
-error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean:188:59: Application type mismatch: The argument
-  G.mulTestSmooth f winv
-has type
-  G.TestFn
-but is expected to have type
-  (G.conformalRescale w winv hinv hpair).TestFn
-in the application
-  (G.conformalRescale w winv hinv hpair).phaseMk (G.mulTestSmooth f winv)
-error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean:263:44: Application type mismatch: The argument
-  u
-has type
-  ↥(regionSmoothSubmodule A.region)
-but is expected to have type
-  A.toGreenSystem.SmoothFn
-in the application
-  A.toGreenSystem.P u
-error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean:268:25: Application type mismatch: The argument
-  f
-has type
-  ↥(regionTestSubmodule A.region)
-but is expected to have type
-  A.toGreenSystem.TestFn
-in the application
-  A.toGreenSystem.pair f
-Some required targets logged failures:
-- PhysProof.Physics.QFT.LCQFTFreeScalar.ConformalRescaling
-error: build failed
-
-
-######## PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalSmoothSpacetime.lean
 error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalSmoothSpacetime.lean:26:40: Invalid field `rescale`: The environment does not contain `TauCeti.Manifold.ContMDiffNondegenerateMetric.rescale`, so it is not possible to project the field `rescale` from an expression
   g
 of type
@@ -186,7 +91,356 @@ error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalSmoothSpacetime.lean:183:0
 error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalSmoothSpacetime.lean:184:0: assert_pure_kernel failed: 'PhysProof.LCQFT.FreeScalar.Minkowski2.conformalPlaneSpacetime_metric_apply' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
 error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalSmoothSpacetime.lean:185:0: assert_pure_kernel failed: 'PhysProof.LCQFT.FreeScalar.Minkowski2.conformalPlaneSpacetime_causalLe_iff' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
 error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalSmoothSpacetime.lean:186:0: assert_pure_kernel failed: 'PhysProof.LCQFT.FreeScalar.Minkowski2.expSqSpacetime' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/RegionPotentialGreen.lean:245:10: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  box2 (φ₁ + fun y ↦ -1 • φ₂ y)
+in the target expression
+  box2 (φ₁ + -1 • φ₂) y + V y * (φ₁ + -1 • φ₂) y = 0
+
+S : SolveSide
+U : Minkowski2Region
+V f : ℝ × ℝ → ℝ
+hV : ContDiffOn ℝ ∞ V U.carrier
+K₁ K₂ : Set (ℝ × ℝ)
+hK₁ : IsCompact K₁
+hK₂ : IsCompact K₂
+hU₁ : K₁ ⊆ U.carrier
+hU₂ : K₂ ⊆ U.carrier
+q₁ q₂ : ℝ × ℝ
+φ₁ φ₂ : ℝ × ℝ → ℝ
+h₁ : S.IsLocalSol V f K₁ q₁ φ₁
+h₂ : S.IsLocalSol V f K₂ q₂ φ₂
+x : ℝ × ℝ
+hxU : x ∈ U.carrier
+hx₁ : x ∈ S.D q₁
+hx₂ : x ∈ S.D q₂
+q : ℝ × ℝ
+hxq : x ∈ S.D q
+hq₂ : q ∈ S.D q₂
+hqU : q ∈ U.carrier
+hq₁ : q ∈ S.D q₁
+y : ℝ × ℝ
+hy : y ∈ S.D q
+e₁ : box2 φ₁ y + V y * φ₁ y = f y
+e₂ : box2 φ₂ y + V y * φ₂ y = f y
+⊢ box2 (φ₁ + -1 • φ₂) y + V y * (φ₁ + -1 • φ₂) y = 0
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/RegionPotentialGreen.lean:374:17: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  G.toSmooth (G.PTest ?f)
+in the target expression
+  G.toSmooth g = G.toSmooth (G.PTest f) + G.toSmooth m
+
+U : Minkowski2Region
+V : ℝ × ℝ → ℝ
+hV : ContDiffOn ℝ ∞ V U.carrier
+f g : ↥(regionTestSubmodule U)
+u : ↥(regionSmoothSubmodule U)
+hg : (regionGreenSystem U).toSmooth g = (regionPotentialP U V hV) ((regionGreenSystem U).toSmooth f)
+G : GreenHyperbolicSystem U.toGlobHypSpacetime := regionGreenSystem U
+q : ↥(regionSmoothSubmodule U) := potentialFn U V hV
+m : G.TestFn := G.mulTestSmooth f q
+⊢ G.toSmooth g = G.toSmooth (G.PTest f) + G.toSmooth m
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  Application type mismatch: The argument
+    g
+  has type
+    ↥(regionTestSubmodule U)
+  but is expected to have type
+    G.TestFn
+  in the application
+    G.toSmooth g
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/RegionPotentialGreen.lean:394:29: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (?f + ?g) ?x
+in the target expression
+  (G.pair f) (G.P u) + (G.pair f) ((G.mulSmooth q) u) = (G.pair (G.PTest f) + G.pair m) u
+
+U : Minkowski2Region
+V : ℝ × ℝ → ℝ
+hV : ContDiffOn ℝ ∞ V U.carrier
+f g : ↥(regionTestSubmodule U)
+u : ↥(regionSmoothSubmodule U)
+hg : (regionGreenSystem U).toSmooth g = (regionPotentialP U V hV) ((regionGreenSystem U).toSmooth f)
+G : GreenHyperbolicSystem U.toGlobHypSpacetime := regionGreenSystem U
+q : ↥(regionSmoothSubmodule U) := potentialFn U V hV
+m : G.TestFn := G.mulTestSmooth f q
+hgm : g = G.PTest f + m
+hm : (G.pair m) u = (G.pair f) ((G.mulSmooth q) u)
+⊢ (G.pair f) (G.P u) + (G.pair f) ((G.mulSmooth q) u) = (G.pair (G.PTest f) + G.pair m) u
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  Application type mismatch: The argument
+    f
+  has type
+    ↥(regionTestSubmodule U)
+  but is expected to have type
+    G.TestFn
+  in the application
+    G.pair f
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/RegionPotentialGreen.lean:438:51: Application type mismatch: The argument
+  Exists.choose_spec ?m.271
+has type
+  ?m.270 (Exists.choose ?m.271)
+but is expected to have type
+  (regionGreenSystem U).toSmooth ⋯.choose = (regionPotentialP U V hV) ((regionGreenSystem U).toSmooth f)
+in the application
+  regionPotential_pair_symm U V hV f
+    ((regionGreenSystem U).ofCompactSupport ((regionPotentialP U V hV) ((regionGreenSystem U).toSmooth f))
+        (IsCompact.of_isClosed_subset ((regionGreenSystem U).hasCompactSupport f) isClosed_closure
+          (closure_minimal
+            (fun x hx ↦
+              Classical.byContradiction fun hnot ↦
+                have h0 :=
+                  have h1 :=
+                    (regionGreenSystem U).P_local IsClosed.isOpen_compl
+                      (fun y hy ↦
+                        Eq.mpr
+                          (id
+                            (congrArg (fun _a ↦ (regionGreenSystem U).eval ((regionGreenSystem U).toSmooth f) y = _a y)
+                              (map_zero (regionGreenSystem U).eval)))
+                          (Eq.mpr
+                            (id
+                              (congrArg (fun _a ↦ (regionGreenSystem U).eval ((regionGreenSystem U).toSmooth f) y = _a)
+                                (Pi.zero_apply y)))
+                            (image_eq_zero_of_notMem_tsupport hy)))
+                      x hnot;
+                  have h2 :=
+                    (fun y hy ↦
+                        Eq.mpr
+                          (id
+                            (congrArg (fun _a ↦ (regionGreenSystem U).eval ((regionGreenSystem U).toSmooth f) y = _a y)
+                              (map_zero (regionGreenSystem U).eval)))
+                          (Eq.mpr
+                            (id
+                              (congrArg (fun _a ↦ (regionGreenSystem U).eval ((regionGreenSystem U).toSmooth f) y = _a)
+                                (Pi.zero_apply y)))
+                            (image_eq_zero_of_notMem_tsupport hy)))
+                      x hnot;
+                  id (congrArg₂ (fun x1 x2 ↦ x1 + x2) h1 (congrArg (fun x_1 ↦ V ↑x * x_1) h2));
+                hx
+                  (Eq.mp
+                    (congrArg
+                      (fun _a ↦
+                        (regionGreenSystem U).eval ((regionPotentialP U V hV) ((regionGreenSystem U).toSmooth f)) x =
+                          _a)
+                      (Pi.zero_apply x))
+                    (Eq.mp
+                      (congrArg
+                        (fun _a ↦
+                          (regionGreenSystem U).eval ((regionPotentialP U V hV) ((regionGreenSystem U).toSmooth f)) x =
+                            _a x)
+                        (map_zero (regionGreenSystem U).eval))
+                      (Eq.mp
+                        (congrArg
+                          (fun _a ↦
+                            (regionGreenSystem U).eval ((regionPotentialP U V hV) ((regionGreenSystem U).toSmooth f))
+                                x =
+                              (regionGreenSystem U).eval _a x)
+                          (map_zero (regionPotentialP U V hV)))
+                        h0))))
+            isClosed_closure))).choose
+    u (Exists.choose_spec ?m.271)
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/RegionPotentialGreen.lean:461:0: PhysProof.LCQFT.FreeScalar.Minkowski2.regionPotentialGreenSystem contains sorry
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/RegionPotentialGreen.lean:462:0: assert_pure_kernel failed: 'PhysProof.LCQFT.FreeScalar.Minkowski2.regionPotentialGreenSystem' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/RegionPotentialGreen.lean:463:0: assert_pure_kernel failed: 'PhysProof.LCQFT.FreeScalar.Minkowski2.kleinGordonFlatSystem' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalMorphism.lean:497:2: `dsimp` made no progress
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalMorphism.lean:579:0: PhysProof.LCQFT.FreeScalar.Minkowski2.ConformalIsoMorphism.integral_pushTest contains sorry
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalMorphism.lean:581:0: assert_pure_kernel failed: 'PhysProof.LCQFT.FreeScalar.Minkowski2.ConformalIsoMorphism.integral_pushTest' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean:146:71: don't know how to synthesize placeholder
+context:
+M : GlobHypSpacetime
+G : GreenHyperbolicSystem M
+w winv : G.SmoothFn
+hinv : ∀ (x : M.carrier), G.eval w x * G.eval winv x = 1
+hpair : ∀ (f : G.TestFn) (u : G.SmoothFn), (G.pair (G.mulTestSmooth f w)) u = (G.pair f) ((G.mulSmooth w) u)
+f : G.TestFn
+u : G.SmoothFn
+⊢ HasCompactSupport (G.eval ((G.mulSmooth winv ∘ₗ G.P) (G.toSmooth f)))
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean:155:66: Application type mismatch: The argument
+  f
+has type
+  G.TestFn
+but is expected to have type
+  (G.conformalRescale w winv hinv hpair).TestFn
+in the application
+  (G.conformalRescale w winv hinv hpair).PTest f
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean:158:45: Unknown identifier `winv`
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean:158:50: Unknown identifier `hinv`
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean:158:55: Unknown identifier `hpair`
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean:159:18: Unknown identifier `winv`
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean:160:26: Unknown identifier `winv`
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean:160:31: Unknown identifier `hinv`
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean:160:36: Unknown identifier `hpair`
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean:161:90: Unknown identifier `hinv`
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean:155:86: unsolved goals
+M : GlobHypSpacetime
+G : GreenHyperbolicSystem M
+w : G.SmoothFn
+f : G.TestFn
+x : M.carrier
+h : G.toSmooth sorry = (G.mulSmooth sorry) (G.P (G.toSmooth f))
+⊢ G.eval w x * G.eval sorry x * G.eval (G.P (G.toSmooth f)) x = G.eval (G.P (G.toSmooth f)) x
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean:173:27: Application type mismatch: The argument
+  (G.conformalRescale w winv hinv hpair).PTest φ
+has type
+  (G.conformalRescale w winv hinv hpair).TestFn
+but is expected to have type
+  G.TestFn
+in the application
+  G.mulTestSmooth ((G.conformalRescale w winv hinv hpair).PTest φ)
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean:188:59: Application type mismatch: The argument
+  G.mulTestSmooth f winv
+has type
+  G.TestFn
+but is expected to have type
+  (G.conformalRescale w winv hinv hpair).TestFn
+in the application
+  (G.conformalRescale w winv hinv hpair).phaseMk (G.mulTestSmooth f winv)
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean:263:44: Application type mismatch: The argument
+  u
+has type
+  ↥(regionSmoothSubmodule A.region)
+but is expected to have type
+  A.toGreenSystem.SmoothFn
+in the application
+  A.toGreenSystem.P u
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean:268:25: Application type mismatch: The argument
+  f
+has type
+  ↥(regionTestSubmodule A.region)
+but is expected to have type
+  A.toGreenSystem.TestFn
+in the application
+  A.toGreenSystem.pair f
+info: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalCurvatureNaturality.lean:65:2: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalCurvatureNaturality.lean:25:81: unsolved goals
+L : ℝ × ℝ →L[ℝ] ℝ × ℝ
+c : ℝ
+hc : 0 < c
+hiso : ∀ (v w : ℝ × ℝ), mink2Inner (L v) (L w) = c * mink2Inner v w
+hdet : 0 < L.det
+htime : 0 < (L (1, 0)).1
+e : ℝ := (√c)⁻¹
+he : e = (√c)⁻¹
+hsq : 0 < √c
+he0 : 0 < e
+hee : e * e * c = 1
+hiso' : ∀ (v w : ℝ × ℝ), mink2Inner ((e • L) v) ((e • L) w) = mink2Inner v w
+hdet' : 0 < (e • L).det
+htime' : 0 < ((e • L) (1, 0)).1
+h1 : e * (toNull (L (fromNull (1, 0)))).2 = 0
+h2 : e * (toNull (L (fromNull (0, 1)))).1 = 0
+h3 : 0 < e * (toNull (L (fromNull (1, 0)))).1
+h4 : 0 < e * (toNull (L (fromNull (0, 1)))).2
+h5 : e * (toNull (L (fromNull (1, 0)))).1 * (e * (toNull (L (fromNull (0, 1)))).2) = 1
+⊢ e ^ 2 * (toNull (L (fromNull (e ^ 2 * (toNull (L (fromNull (1, 0)))).1 * (toNull (L (fromNull (0, 1)))).2, 0)))).1 *
+      (toNull (L (fromNull (0, e ^ 2 * (toNull (L (fromNull (1, 0)))).1 * (toNull (L (fromNull (0, 1)))).2)))).2 =
+    e ^ 2 * (toNull (L (fromNull (1, 0)))).1 * (toNull (L (fromNull (0, 1)))).2
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalCurvatureNaturality.lean:226:33: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  box2 (f₁ + fun x ↦ f₂ x + f₃ x) x
+in the target expression
+  box2 (f₁ + (f₂ + f₃)) x = box2 f₁ x
+
+A B : ConformalRegion
+ψ : ConformalIsoMorphism A B
+x : ℝ × ℝ
+U : Set (ℝ × ℝ) := A.region.carrier
+hx : x ∈ U
+hUdef : U = A.region.carrier
+hU : IsOpen U
+Ω : Set (ℝ × ℝ) := ⇑toNull '' U
+hΩ : IsOpen Ω
+Ψ : ℝ × ℝ → ℝ × ℝ := fun q ↦ toNull (ψ.map (fromNull q))
+hback : MapsTo (⇑fromNull) Ω U
+hΨ_sm : ContDiffOn ℝ ∞ Ψ Ω
+hmaps : MapsTo Ψ Ω (⇑toNull '' B.region.carrier)
+hdψ : ∀ y ∈ U, DifferentiableAt ℝ ψ.map y
+hΨ_fd : ∀ y ∈ U, HasFDerivAt Ψ (↑toNull ∘SL fderiv ℝ ψ.map y ∘SL ↑fromNull) (toNull y)
+F : ℝ × ℝ → ℝ := fun r ↦ (Ψ r).1
+G : ℝ × ℝ → ℝ := fun r ↦ (Ψ r).2
+hF_sm : ContDiffOn ℝ ∞ F Ω
+hG_sm : ContDiffOn ℝ ∞ G Ω
+hFv : ∀ y ∈ U, ∀ (v : ℝ × ℝ), (fderiv ℝ F (toNull y)) v = (toNull ((fderiv ℝ ψ.map y) (fromNull v))).1
+hGv : ∀ y ∈ U, ∀ (v : ℝ × ℝ), (fderiv ℝ G (toNull y)) v = (toNull ((fderiv ℝ ψ.map y) (fromNull v))).2
+hfacB : ∀ y ∈ U, 0 < B.factor (ψ.map y)
+hdiag :
+  ∀ y ∈ U,
+    dFirst G (toNull y) = 0 ∧
+      dSecond F (toNull y) = 0 ∧
+        0 < dFirst F (toNull y) ∧
+          0 < dSecond G (toNull y) ∧ dFirst F (toNull y) * dSecond G (toNull y) = A.factor y / B.factor (ψ.map y)
+hF1_sm : ContDiffOn ℝ ∞ (dFirst F) Ω
+hG2_sm : ContDiffOn ℝ ∞ (dSecond G) Ω
+hF1_ne : ∀ q ∈ Ω, dFirst F q ≠ 0
+hG2_ne : ∀ q ∈ Ω, dSecond G q ≠ 0
+hF12 : ∀ q ∈ Ω, dSecond (dFirst F) q = 0
+hG21 : ∀ q ∈ Ω, dFirst (dSecond G) q = 0
+ℓB : ℝ × ℝ → ℝ := fun y ↦ Real.log (B.factor y)
+hℓB : ContDiffOn ℝ ∞ ℓB B.region.carrier
+f₁ : ℝ × ℝ → ℝ := fun y ↦ ℓB (ψ.map y)
+f₂ : ℝ × ℝ → ℝ := fun y ↦ Real.log (dFirst F (toNull y))
+f₃ : ℝ × ℝ → ℝ := fun y ↦ Real.log (dSecond G (toNull y))
+hto : MapsTo (⇑toNull) U Ω
+hf₁ : ContDiffOn ℝ ∞ f₁ U
+hf₂ : ContDiffOn ℝ ∞ f₂ U
+hf₃ : ContDiffOn ℝ ∞ f₃ U
+hsum : ∀ y ∈ U, Real.log (A.factor y) = (f₁ + (f₂ + f₃)) y
+⊢ box2 (f₁ + (f₂ + f₃)) x = box2 f₁ x
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalCurvatureNaturality.lean:260:66: Type mismatch
+  neg_one_lt_zero
+has type
+  -1 < 0
+but is expected to have type
+  (-1, 0) ∈ deSitterPatch.region.carrier
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/PotentialVolterra.lean:54:0: (deterministic) timeout at `whnf`, maximum number of heartbeats (500000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/PotentialVolterra.lean:64:4: (deterministic) timeout at `isDefEq`, maximum number of heartbeats (500000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/PotentialVolterra.lean:89:4: (deterministic) timeout at `isDefEq`, maximum number of heartbeats (500000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/PotentialVolterra.lean:106:8: (kernel) unknown constant 'PhysProof.LCQFT.FreeScalar.Minkowski2.contDiff_volterra_inner_fst'
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/PotentialVolterra.lean:219:14: unsolved goals
+case succ
+g W : ℝ × ℝ → ℝ
+hg : Continuous g
+hW : Continuous W
+a B G M : ℝ
+hB : 0 ≤ B
+hG0 : 0 ≤ G
+hM0 : 0 ≤ M
+hG : ∀ (x y : ℝ), |x - a| ≤ B → |y - a| ≤ B → |g (x, y)| ≤ G
+hM : ∀ (x y : ℝ), |x - a| ≤ B → |y - a| ≤ B → |W (x, y)| ≤ M
+n : ℕ
+ih :
+  ∀ (x y : ℝ), |x - a| ≤ B → |y - a| ≤ B → |picardSource a g W n (x, y)| ≤ G * (M * B) ^ n / ↑n.factorial * |x - a| ^ n
+x y : ℝ
+hx : |x - a| ≤ B
+hy : |y - a| ≤ B
+hv :
+  |volterra a (picardSource a g W n) (x, y)| ≤ G * (M * B) ^ n / ↑n.factorial * B * |(x, y).1 - a| ^ (n + 1) / (↑n + 1)
+hW4 : |(-(W (x, y) / 4))| ≤ M
+h1 : ↑n.factorial ≠ 0
+h2 : ↑n + 1 ≠ 0
+⊢ M * G * B * (M * B) ^ n * |x - a| ^ (n + 1) = G * |x - a| ^ (n + 1) * (M * B) ^ (n + 1)
 Some required targets logged failures:
 - PhysProof.Physics.QFT.LCQFTFreeScalar.ConformalSmoothSpacetime
+- PhysProof.Physics.QFT.LCQFTFreeScalar.RegionPotentialGreen
+- PhysProof.Physics.QFT.LCQFTFreeScalar.ConformalMorphism
+- PhysProof.Physics.QFT.LCQFTFreeScalar.ConformalRescaling
+- PhysProof.Physics.QFT.LCQFTFreeScalar.ConformalCurvatureNaturality
+- PhysProof.Physics.QFT.LCQFTFreeScalar.PotentialVolterra
 error: build failed
-
