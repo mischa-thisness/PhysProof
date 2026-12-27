@@ -1,3 +1,4 @@
+import PhysProof.Foundations.Metatheory.GapAudit.AwarenessGaps
 import PhysProof.Foundations.Awareness.Sun
 import PhysProof.Foundations.Cognition.AwarenessBridge
 import PhysProof.Foundations.Metatheory.HonestGaps
