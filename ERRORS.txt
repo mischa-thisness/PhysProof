@@ -1,5 +1,5 @@
 branch claude/burst-axioms-a
-commit 240ba54e633b78e3ca26f4724cb7ad07e7ab34b2
+commit 3a32e7bb8d880a20bf43ef8eede08cc0204709cf
 base   87dc11c5903f862425c62882127b18f743f641ce
 
 PASS    PhysProof/CategoryTheory/CechSetCohomologyTriviality.lean
@@ -10,8 +10,8 @@ PASS    PhysProof/Foundations/Metatheory/VerifiedTypeInferenceExamples.lean
 PASS    PhysProof/Foundations/Metatheory/VerifiedTypeInferenceLevels.lean
 PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalCoefficients.lean
 PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalConcentration.lean
-FAIL    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalCone.lean
-BLOCKED PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean  by PhysProof.Foundations.Pregeometry.BenincasaDowkerFourDimensionalCone
+PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalCone.lean
+FAIL    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean
 PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalParts.lean
 PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalPolar.lean
 PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalQuadrant.lean
@@ -54,9 +54,9 @@ PASS    PhysProof/Physics/Gravity/CovariantEntropyBoundJacobi.lean
 PASS    PhysProof/Physics/Gravity/CovariantEntropyBoundSurface.lean
 PASS    PhysProof/Physics/Gravity/NullConeConformal.lean
 PASS    PhysProof/Physics/Gravity/NullConeConformalCausal.lean
-FAIL    PhysProof/Physics/Gravity/NullConeConformalDeSitter.lean
+PASS    PhysProof/Physics/Gravity/NullConeConformalDeSitter.lean
 PASS    PhysProof/Physics/Gravity/NullConeConformalField.lean
-FAIL    PhysProof/Physics/Gravity/NullConeConformalIff.lean
+PASS    PhysProof/Physics/Gravity/NullConeConformalIff.lean
 PASS    PhysProof/Physics/Gravity/NullConeConformalSignature.lean
 PASS    PhysProof/Physics/QFT/Constructive/HypercubicLimitCounterexample.lean
 PASS    PhysProof/Physics/QFT/Constructive/HypercubicRotationDensity.lean
@@ -74,13 +74,9 @@ FAIL    PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitSymmetr
 PASS    PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitWick.lean
 PASS    PhysProof/Physics/QFT/Constructive/SchwartzEuclideanOrbit.lean
 
-passed 61, failed 8, blocked 2 (a file is blocked if a file it imports failed)  15s
+passed 64, failed 6, blocked 1 (a file is blocked if a file it imports failed)  122s
 
 
-info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiCounterexample.lean:41:2: Try this:
-  [apply] simp only [Fin.isValue, Pi.sub_apply]
-info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiCounterexample.lean:42:2: `exact mul_self_nonneg _`
-modifies the current goal, which was modified by the flexible tactic `simp` on line 41!
 info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:36:25: Try this:
   [apply] simp only [Fin.isValue, add_sub_cancel_left]
 info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:36:52: `positivity`
@@ -93,16 +89,10 @@ info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:1
 uses `this`, which was modified by the flexible tactic `simp` on line 111!
 info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:115:6: `exact hs.ne' this`
 uses `this`, which was modified by the flexible tactic `simp` on line 114!
-error: PhysProof/Foundations/Pregeometry/ThreeLayerOrdersDimension.lean:47:6: Type mismatch
-  card_lt_card (Finset.ssubset_iff_subset_ne.mpr ⟨fun z hz ↦ ?m.50, fun he ↦ ?m.53⟩)
-has type
-  #?m.42 < #?m.43
-but is expected to have type
-  ↑⟨#{y_1 | g y_1 < g y}, ⋯⟩ < ↑⟨#{y | g y < g x}, ⋯⟩
-error: PhysProof/Foundations/Pregeometry/ThreeLayerOrdersDimension.lean:136:0: PhysProof.Pregeometry.ThreeLayer.productOrder_fraction_tendsto_zero contains sorry
-error: PhysProof/Foundations/Pregeometry/ThreeLayerOrdersDimension.lean:137:0: PhysProof.Pregeometry.ThreeLayer.minkowskiTwoOrder_fraction_tendsto_zero contains sorry
-error: PhysProof/Foundations/Pregeometry/ThreeLayerOrdersDimension.lean:138:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.ThreeLayer.productOrder_fraction_tendsto_zero' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/ThreeLayerOrdersDimension.lean:139:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.ThreeLayer.minkowskiTwoOrder_fraction_tendsto_zero' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiCounterexample.lean:41:2: Try this:
+  [apply] simp only [Fin.isValue, Pi.sub_apply]
+info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiCounterexample.lean:42:2: `exact mul_self_nonneg _`
+modifies the current goal, which was modified by the flexible tactic `simp` on line 41!
 error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalLoopLength.lean:161:43: Tactic `rewrite` failed: Did not find an occurrence of the pattern
   ?a / ?b / ?c
 in the target expression
@@ -168,35 +158,105 @@ error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalLoopLength.lean:223:0:
 error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalLoopLength.lean:224:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.CDTTwoDimensional.tendsto_meanExitLength_subcritical_two_dimensional' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
 error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalLoopLength.lean:227:0: tendsto_meanExitLength_critical_two_dimensional contains sorry
 error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalLoopLength.lean:228:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.CDTTwoDimensional.tendsto_meanExitLength_critical_two_dimensional' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Physics/Gravity/NullConeConformalIff.lean:37:37: Application type mismatch: The argument
-  h
-has type
-  Chronological g₁ T₁ U p q
-of sort `Prop` but is expected to have type
-  V
-of sort `Type u_1` in the application
-  Relation.TransGen.lift f ?m.93 h
-error: PhysProof/Physics/Gravity/NullConeConformalIff.lean:147:0: PhysProof.NullCone.chronology_iff_conformal contains sorry
-error: PhysProof/Physics/Gravity/NullConeConformalIff.lean:148:0: assert_pure_kernel failed: 'PhysProof.NullCone.chronology_iff_conformal' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalCone.lean:76:2: `simp` made no progress
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalCone.lean:227:0: cone_integral contains sorry
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalCone.lean:228:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.BenincasaDowkerFourDimensional.cone_integral' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Physics/Gravity/NullConeConformalDeSitter.lean:79:40: Invalid `⟨...⟩` notation: The expected type of this term could not be determined
-error: PhysProof/Physics/Gravity/NullConeConformalDeSitter.lean:80:68: Application type mismatch: The argument
-  h
-has type
-  Chronological (fun x ↦ ω x • minkowskiForm E) (fun x ↦ (1, 0)) (Metric.ball x r) p q
-of sort `Prop` but is expected to have type
-  ?m.124
-of sort `Type ?u.63` in the application
-  Relation.TransGen.mono (fun a b x ↦ ?m.130) h
-error: PhysProof/Physics/Gravity/NullConeConformalDeSitter.lean:95:45: `fun_prop` was unable to prove `ContDiffOn ?m.47 ?m.55 ?m.41 ?m.57`
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:44:6: failed to synthesize instance of type class
+  volume.IsAddLeftInvariant
 
-Issues:
-error: PhysProof/Physics/Gravity/NullConeConformalDeSitter.lean:163:0: PhysProof.NullCone.deSitter_chronology_automorphism_conformal contains sorry
-error: PhysProof/Physics/Gravity/NullConeConformalDeSitter.lean:164:0: PhysProof.NullCone.minkowski_deSitter_hypotheses contains sorry
-error: PhysProof/Physics/Gravity/NullConeConformalDeSitter.lean:165:0: assert_pure_kernel failed: 'PhysProof.NullCone.deSitter_chronology_automorphism_conformal' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Physics/Gravity/NullConeConformalDeSitter.lean:166:0: assert_pure_kernel failed: 'PhysProof.NullCone.minkowski_deSitter_hypotheses' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:40:68: unsolved goals
+x : Event4
+g : Event4 → ℝ
+hm : MeasurableSet (chronologicalPast x)
+⊢ volume.IsAddLeftInvariant
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:129:4: ring failed, ring expressions not equal
+ρ : ℝ
+φ : Event4 → ℝ
+hφ : Continuous φ
+hs : HasCompactSupport φ
+x : Event4
+R : ℝ
+hR : ∀ (z : Event4), R < |z.1| ∨ R < ‖z.2‖ → φ (x + z) = 0
+hv : Continuous relativeVolume
+hlayer :
+  ∀ (k : ℕ),
+    meanLayerSum ρ k φ x =
+      ρ *
+        ∫ (z : Event4) in pastCone,
+          (ρ * relativeVolume z) ^ k / ↑k.factorial * Real.exp (-(ρ * relativeVolume z)) * φ (x + z)
+hint :
+  ∀ (k : ℕ),
+    IntegrableOn (fun z ↦ (ρ * relativeVolume z) ^ k / ↑k.factorial * Real.exp (-(ρ * relativeVolume z)) * φ (x + z))
+      pastCone volume
+h1 :
+  ∀ k ∈ Finset.range 4,
+    bdCoefficient 4 k *
+        (ρ *
+          ∫ (z : Event4) in pastCone,
+            (ρ * relativeVolume z) ^ k / ↑k.factorial * Real.exp (-(ρ * relativeVolume z)) * φ (x + z)) =
+      ∫ (z : Event4) in pastCone,
+        ρ *
+          (bdCoefficient 4 k *
+            ((ρ * relativeVolume z) ^ k / ↑k.factorial * Real.exp (-(ρ * relativeVolume z)) * φ (x + z)))
+z : Event4
+h2 :
+  4 / √6 * layerKernel (ρ * relativeVolume z) =
+    -∑ k ∈ Finset.range 4,
+        bdCoefficient 4 k * ((ρ * relativeVolume z) ^ k / ↑k.factorial * Real.exp (-(ρ * relativeVolume z)))
+h3 : cubicKernel (ρ * relativeVolume z) = layerKernel (ρ * relativeVolume z)
+h4 :
+  ∑ k ∈ Finset.range 4,
+      bdCoefficient 4 k * ((ρ * relativeVolume z) ^ k / ↑k.factorial * Real.exp (-(ρ * relativeVolume z)) * φ (x + z)) =
+    (∑ k ∈ Finset.range 4,
+        bdCoefficient 4 k * ((ρ * relativeVolume z) ^ k / ↑k.factorial * Real.exp (-(ρ * relativeVolume z)))) *
+      φ (x + z)
+⊢ (ρ *
+            ∑ x ∈ Finset.range 4,
+              bdCoefficient 4 x * ((ρ * relativeVolume z) ^ x / ↑x.factorial) * Real.exp (-(ρ * relativeVolume z))) *
+          φ (x + z) *
+        2 +
+      ρ * φ (x + z) * (√6)⁻¹ * layerKernel (ρ * relativeVolume z) * 8 =
+    0
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:191:11: unexpected token 'ω'; expected '(', '[', '_', '{', '⦃' or identifier
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:205:66: unexpected token 'ω'; expected '_' or identifier
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:233:34: unexpected token 'ω'; expected '_' or identifier
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:245:7: unexpected token 'ω'; expected ',' or 'in'
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:271:31: unexpected type ascription
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:291:4: Type mismatch: After simplification, term
+  h
+ has type
+  @HasDerivAt ℝ DenselyNormedField.toNontriviallyNormedField ℝ Real.normedAddCommGroup.toAddCommGroup
+    RCLike.toInnerProductSpaceReal.toModule PseudoMetricSpace.toUniformSpace.toTopologicalSpace ⋯
+    (-fun y ↦ invSqrtTwo * (y + v)) (-invSqrtTwo) u
+but is expected to have type
+  @HasDerivAt ℝ DenselyNormedField.toNontriviallyNormedField ℝ Real.instAddCommGroup Semiring.toModule
+    PseudoMetricSpace.toUniformSpace.toTopologicalSpace ⋯ (fun u ↦ -(invSqrtTwo * (u + v))) (-invSqrtTwo) u
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:301:4: Type mismatch: After simplification, term
+  h
+ has type
+  @HasDerivAt ℝ DenselyNormedField.toNontriviallyNormedField ℝ Real.normedAddCommGroup.toAddCommGroup
+    RCLike.toInnerProductSpaceReal.toModule PseudoMetricSpace.toUniformSpace.toTopologicalSpace ⋯
+    (-fun y ↦ invSqrtTwo * (u + y)) (-invSqrtTwo) v
+but is expected to have type
+  @HasDerivAt ℝ DenselyNormedField.toNontriviallyNormedField ℝ Real.instAddCommGroup Semiring.toModule
+    PseudoMetricSpace.toUniformSpace.toTopologicalSpace ⋯ (fun v ↦ -(invSqrtTwo * (u + v))) (-invSqrtTwo) v
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:346:5: unexpected token 'ω'; expected ',' or 'in'
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:361:12: unexpected token 'ω'; expected '_' or identifier
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:420:27: unexpected token 'ω'; expected ',' or 'in'
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:443:67: unexpected token 'ω'; expected ',' or 'in'
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:483:15: Unknown identifier `sphere_remainder_tendsto`
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:475:85: unsolved goals
+φ : Event4 → ℝ
+hφ : ContDiff ℝ ∞ φ
+hs : HasCompactSupport φ
+x : Event4
+hpi : 0 < Real.pi
+h1 : Tendsto (fun ρ ↦ √(ρ * Real.pi / 6)) atTop atTop
+⊢ Tendsto (fun ρ ↦ meanLayeredOperator ρ φ x) atTop (𝓝 (waveOperator φ x))
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:499:0: cone_integral_eq_sphere contains sorry
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:500:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.BenincasaDowkerFourDimensional.cone_integral_eq_sphere' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:501:0: meanLayeredOperator_eq_sphere contains sorry
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:502:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.BenincasaDowkerFourDimensional.meanLayeredOperator_eq_sphere' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:503:0: meanLayeredOperator_tendsto_waveOperator_minkowski contains sorry
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:504:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.BenincasaDowkerFourDimensional.meanLayeredOperator_tendsto_waveOperator_minkowski' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
 error: PhysProof/Foundations/Pregeometry/ChronologyDeterminesTopologyFlatLocal.lean:84:53: Application type mismatch: The argument
   self_mem_nhdsWithin
 has type
@@ -214,6 +274,16 @@ but is expected to have type
 error: PhysProof/Foundations/Pregeometry/ChronologyDeterminesTopologyFlatLocal.lean:148:0: flatChron_spacetimeChronology contains sorry
 error: PhysProof/Foundations/Pregeometry/ChronologyDeterminesTopologyFlatLocal.lean:150:0: assert_pure_kernel failed: 'PhysProof.Chronology.local_isChronology' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
 error: PhysProof/Foundations/Pregeometry/ChronologyDeterminesTopologyFlatLocal.lean:151:0: assert_pure_kernel failed: 'PhysProof.Chronology.flatChron_spacetimeChronology' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/ThreeLayerOrdersDimension.lean:47:6: Type mismatch
+  card_lt_card (Finset.ssubset_iff_subset_ne.mpr ⟨fun z hz ↦ ?m.50, fun he ↦ ?m.53⟩)
+has type
+  #?m.42 < #?m.43
+but is expected to have type
+  ↑⟨#{y_1 | g y_1 < g y}, ⋯⟩ < ↑⟨#{y | g y < g x}, ⋯⟩
+error: PhysProof/Foundations/Pregeometry/ThreeLayerOrdersDimension.lean:136:0: PhysProof.Pregeometry.ThreeLayer.productOrder_fraction_tendsto_zero contains sorry
+error: PhysProof/Foundations/Pregeometry/ThreeLayerOrdersDimension.lean:137:0: PhysProof.Pregeometry.ThreeLayer.minkowskiTwoOrder_fraction_tendsto_zero contains sorry
+error: PhysProof/Foundations/Pregeometry/ThreeLayerOrdersDimension.lean:138:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.ThreeLayer.productOrder_fraction_tendsto_zero' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/ThreeLayerOrdersDimension.lean:139:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.ThreeLayer.minkowskiTwoOrder_fraction_tendsto_zero' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
 error: PhysProof/Physics/QFT/Constructive/LatticeContinuumSymmetryRestored.lean:43:2: failed to synthesize instance of type class
   volume.HasTemperateGrowth
 
@@ -355,13 +425,4 @@ error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitSymmetry
 error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitSymmetry.lean:300:0: assert_pure_kernel failed: 'PhysProof.LatticeFreeField.siteTwoPoint_tendsto_free_field' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
 error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitSymmetry.lean:301:0: assert_pure_kernel failed: 'PhysProof.LatticeFreeField.siteCorrelation_tendsto_free_field' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
 error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitSymmetry.lean:302:0: assert_pure_kernel failed: 'PhysProof.LatticeFreeField.siteCorrelation_symmetry_recovery_free_field' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-Some required targets logged failures:
-- PhysProof.Foundations.Pregeometry.ThreeLayerOrdersDimension
-- PhysProof.Foundations.Pregeometry.CDTTwoDimensionalLoopLength
-- PhysProof.Physics.Gravity.NullConeConformalIff
-- PhysProof.Foundations.Pregeometry.BenincasaDowkerFourDimensionalCone
-- PhysProof.Physics.Gravity.NullConeConformalDeSitter
-- PhysProof.Foundations.Pregeometry.ChronologyDeterminesTopologyFlatLocal
-- PhysProof.Physics.QFT.Constructive.LatticeContinuumSymmetryRestored
-- PhysProof.Physics.QFT.Constructive.LatticeFreeFieldEuclideanLimitSymmetry
 error: build failed
