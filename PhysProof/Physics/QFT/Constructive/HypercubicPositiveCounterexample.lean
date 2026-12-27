@@ -3,7 +3,7 @@ import PhysProof.Util.AssertPureKernel
 import PhysProof.Physics.QFT.Constructive.HypercubicLatticeCounterexample
 import Mathlib.Util.AssertNoSorry
 
-/-! Positive hypercubic counterexample — Symmetric positive semidefinite lattice covariances, invariant and uniformly bounded, whose continuum limit breaks rotations. Reflection positivity and a local action are not claimed. -/
+/-! Positive hypercubic counterexample — Symmetric positive semidefinite lattice covariances, invariant and uniformly bounded, whose continuum limit breaks rotations. They are not reflection positive (checked by hand, not proved here). -/
 
 open Filter Topology SchwartzMap MeasureTheory
 
