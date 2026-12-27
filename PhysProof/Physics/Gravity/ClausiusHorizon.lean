@@ -174,7 +174,7 @@ theorem not_isLittleO_sq {c : ℝ} (h : (fun ε : ℝ => c * ε ^ 2) =o[𝓝[>] 
   have h2 : Tendsto (fun ε : ℝ => c * ε ^ 2 / ε ^ 2) (𝓝[>] 0) (𝓝 c) := by
     refine tendsto_const_nhds.congr' ?_
     filter_upwards [hne] with ε hε
-    field_simp
+    exact (mul_div_cancel_right₀ c hε).symm
   exact tendsto_nhds_unique h2 h1
 
 theorem Generator.clausius_iff (H : Generator r t δ) {ħ κ η : ℝ} (hħ : 0 < ħ) (hκ : 0 < κ)
@@ -194,7 +194,8 @@ theorem Generator.clausius_iff (H : Generator r t δ) {ħ κ η : ℝ} (hħ : 0 
     constructor
     · intro h
       field_simp at h ⊢
-      linarith
+      rw [mul_zero] at h
+      linarith [(mul_eq_zero.mp h).resolve_left hκ.ne']
     · intro h
       rw [h]
       field_simp
