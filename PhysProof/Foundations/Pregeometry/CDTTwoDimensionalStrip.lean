@@ -5,7 +5,6 @@ import Mathlib.Data.Finset.Powerset
 import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.Algebra.Group.Fin.Basic
 import Mathlib.SetTheory.Cardinal.Finite
-import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Ring
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
@@ -99,7 +98,8 @@ def rootedStripEquivOpenStrip (m l₂ : ℕ) : RootedStrip m l₂ ≃ OpenStrip 
     rwa [w.2.2] at h
   right_inv w := by
     apply Subtype.ext
-    exact Fin.tail_cons _ _
+    change Fin.tail (Fin.cons up w.1 : Fin (m + l₂ + 1) → StripTriangle) = w.1
+    exact Fin.tail_cons (α := fun _ => StripTriangle) up w.1
 
 theorem triangleCount_rotate {n : ℕ} [NeZero n] (w : Fin n → StripTriangle) (s : Fin n)
     (c : StripTriangle) : triangleCount (fun i => w (i + s)) c = triangleCount w c := by
@@ -118,14 +118,15 @@ def rotationSetoid (m l₂ : ℕ) : Setoid (MarkedWord m l₂) where
     · rintro p q ⟨s, h, hs⟩
       refine ⟨-s, fun i => ?_, ?_⟩
       · rw [h]
-        congr 1
-        abel
+        exact congrArg p.1.1 (neg_add_cancel_right i s).symm
       · rw [← hs]
-        abel
+        exact add_neg_cancel_right q.1.2 s
     · rintro p q r ⟨s, h, hs⟩ ⟨t, k, ht⟩
       refine ⟨t + s, fun i => ?_, ?_⟩
-      · rw [k, h, add_assoc]
-      · rw [← hs, ← ht, add_assoc]
+      · rw [k, h]
+        exact congrArg p.1.1 (add_assoc i t s)
+      · rw [← hs, ← ht]
+        exact (add_assoc r.1.2 t s).symm
 
 def MarkedCircularStrip (m l₂ : ℕ) : Type :=
   Quotient (rotationSetoid m l₂)
@@ -138,12 +139,13 @@ def markedCircularStripEquivRootedStrip (m l₂ : ℕ) :
       · rw [triangleCount_rotate, p.2.1.1]
       · rw [triangleCount_rotate, p.2.1.2]
       · change p.1.1 (0 + p.1.2) = up
-        rw [zero_add, p.2.2]⟩ : RootedStrip m l₂)) (by
+        exact (congrArg p.1.1 (zero_add p.1.2)).trans p.2.2⟩ : RootedStrip m l₂)) (by
       rintro p q ⟨s, h, hs⟩
       apply Subtype.ext
       funext i
       change p.1.1 (i + p.1.2) = q.1.1 (i + q.1.2)
-      rw [h, ← hs, add_assoc])
+      rw [h, ← hs]
+      exact congrArg p.1.1 (add_assoc i q.1.2 s).symm)
   invFun w := Quotient.mk (rotationSetoid m l₂) ⟨(w.1, 0), w.2⟩
   left_inv := by
     refine Quotient.ind fun p => ?_
@@ -151,14 +153,14 @@ def markedCircularStripEquivRootedStrip (m l₂ : ℕ) :
     change ∃ s, _
     refine ⟨-p.1.2, fun i => ?_, ?_⟩
     · change p.1.1 i = p.1.1 (i + -p.1.2 + p.1.2)
-      rw [neg_add_cancel_right]
+      exact congrArg p.1.1 (neg_add_cancel_right i p.1.2).symm
     · change p.1.2 + -p.1.2 = 0
-      rw [add_neg_cancel]
+      exact add_neg_cancel p.1.2
   right_inv w := by
     apply Subtype.ext
     funext i
     change w.1 (i + 0) = w.1 i
-    rw [add_zero]
+    exact congrArg w.1 (add_zero i)
 
 theorem card_markedCircularStrip_two_dimensional (m l₂ : ℕ) :
     Nat.card (MarkedCircularStrip m l₂) = (m + l₂).choose m := by

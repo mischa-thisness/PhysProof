@@ -30,8 +30,9 @@ theorem fixedFugacity_pow_eq_exp_two_dimensional {g : ℝ} (hg : 0 < g) (hg' : g
 theorem tendsto_fixedFugacity_critical :
     Tendsto fixedFugacity (𝓝[<] (1 / 2)) (𝓝 1) := by
   have hc : ContinuousAt fixedFugacity (1 / 2) := by
-    unfold fixedFugacity
-    refine ContinuousAt.div (by fun_prop) (by fun_prop) (by norm_num)
+    have h1 : ContinuousAt (fun g : ℝ => 1 - √(1 - 4 * g ^ 2)) (1 / 2) := by fun_prop
+    have h2 : ContinuousAt (fun g : ℝ => 2 * g) (1 / 2) := by fun_prop
+    exact h1.div h2 (by norm_num)
   have h := hc.tendsto
   rw [fixedFugacity_half] at h
   exact h.mono_left nhdsWithin_le_nhds
