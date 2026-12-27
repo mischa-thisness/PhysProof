@@ -227,8 +227,10 @@ import PhysProof.Physics.Gravity.PlaneWaveExample
 import PhysProof.Physics.Gravity.RaychaudhuriEquation
 import PhysProof.Physics.Quantum.ClassicalMediator
 import PhysProof.Physics.Quantum.SpeedLimits
+import PhysProof.Foundations.ItFromBit.PairMotions
+import PhysProof.Foundations.ItFromBit.SeparablePairs
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 304 root headlines (343 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 305 root headlines (344 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
 
 set_option linter.style.longLine false
 
@@ -2447,6 +2449,13 @@ headline_scope PhysProof.Pregeometry.adj_iff_isCorrelationNeighbour
   (axioms := [])
   (not_verified := "That a physical state meets the three conditions, and the dimension of the network.")
 
+headline_scope PhysProof.ItFromBit.LevelTheory.three_questions
+  (pillar := "quantum-info")
+  (source := "Masanes et al. (2014): if smallest systems are k-balls, pairs are read by their parts, local reversible motions join all pure states, and one motion correlates a pair, then k = 3.")
+  (grade := clauses "balls, local reading, free turning and interaction assumed")
+  (axioms := [])
+  (not_verified := "That nature meets the conditions; that smallest systems are balls; that the pair is then quantum theory. Not new: Masanes et al. 2014.")
+
 /--
 error: headline_scope failed: the axiom footprint of 'PhysProof.mass_gap_universality_unconditional' is
 not the one written.
@@ -2502,7 +2511,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_unconditional
   (grade := whole)
   (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
 
-assert_headline_scope_count 304
+assert_headline_scope_count 305
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

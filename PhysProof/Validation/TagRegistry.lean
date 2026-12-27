@@ -139,6 +139,8 @@ import PhysProof.Physics.Gravity.PlaneWaveExample
 import PhysProof.Physics.Gravity.RaychaudhuriEquation
 import PhysProof.Physics.Quantum.ClassicalMediator
 import PhysProof.Physics.Quantum.SpeedLimits
+import PhysProof.Foundations.ItFromBit.PairMotions
+import PhysProof.Foundations.ItFromBit.SeparablePairs
 
 /-! Permanent `PP-XXXX` Tag Registry — Assigns unique `PP-XXXX` tags, `@[phys_tier]` purity pins, `@[lit_ref]` citations, and `0F5X` premise witnesses. -/
 
@@ -4742,5 +4744,41 @@ register_nontrivial_witness
   PhysProof.Pregeometry.diagonalDirection
   PhysProof.Pregeometry.gridPattern_diagonalDirection
   "the diagonal of a cubic grid, where the pattern is not zero"
+
+add_to_phys_tag "PP-0415" "Why three questions" PhysProof.ItFromBit.LevelTheory.three_questions
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.ItFromBit.LevelTheory.three_questions
+add_to_lit_ref BIB "Masanes2014BlochBall" "original proof" PhysProof.ItFromBit.LevelTheory.three_questions
+add_to_lit_ref BIB "Hardy2001FiveAxioms" "earlier axioms" PhysProof.ItFromBit.LevelTheory.three_questions
+assert_premises_not_refutable PhysProof.ItFromBit.LevelTheory.three_questions
+
+register_nontrivial_witness
+  PhysProof.ItFromBit.LevelTheory
+  PhysProof.ItFromBit.quantumTheory
+  PhysProof.ItFromBit.quantumTheory_moves
+  "quantum theory with N levels for every N; its qubit pairs turn and interact"
+
+register_nontrivial_witness
+  PhysProof.ItFromBit.SameStates
+  PhysProof.ItFromBit.ballIsQubit
+  PhysProof.ItFromBit.qubit_reaches_iff
+  "a qubit has the states of the 3-ball; it reaches the best score for up to 3 bits"
+
+register_nontrivial_witness
+  PhysProof.ItFromBit.ReadByParts.TurnsFirst
+  PhysProof.ItFromBit.qubits_turnsFirst
+  PhysProof.ItFromBit.quantumTheory_moves
+  "two qubits, the first turned alone"
+
+register_nontrivial_witness
+  PhysProof.ItFromBit.ReadByParts.TurnsSecond
+  PhysProof.ItFromBit.qubits_turnsSecond
+  PhysProof.ItFromBit.quantumTheory_moves
+  "two qubits, the second turned alone"
+
+register_nontrivial_witness
+  PhysProof.ItFromBit.ReadByParts.Interacts
+  PhysProof.ItFromBit.qubits_interact
+  PhysProof.ItFromBit.seven_without_interaction
+  "two qubits under a controlled phase; a pair of 7-balls that never interacts"
 
 end PhysProof.TagRegistry

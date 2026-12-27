@@ -1,13 +1,13 @@
 {
   "schema": "physproof-citation-lock-v1",
-  "generated_at_utc": "2026-12-27T12:04:11Z",
+  "generated_at_utc": "2026-12-27T12:04:47Z",
   "sources": {
-    "references_bib_sha256": "c0545cf51f33e38d8ebdcde5716b61eb8b90e7d142d52de277ca8aa354c5fd65",
-    "tag_registry_sha256": "9e1867faf4d64ca2658cfb8e7ede3196bcb4d707d5e0e716d58be604e6da4868",
+    "references_bib_sha256": "0b0119592eb716e264701f77a516918e3de10630c81b79c20f6e22b15d151803",
+    "tag_registry_sha256": "83188f26d667711e1a260877cda748bf79e8ada1e4879c2f6be4d9d34d96769f",
     "validation_dois_sha256": "b29f1a991e39b71746e99c46ad05d7a8a93ea2df61fd314ab649a98de720fb51",
     "validation_doi_count": 196,
-    "references_bib_count": 469,
-    "total_canonical_entries": 673
+    "references_bib_count": 470,
+    "total_canonical_entries": 674
   },
   "bib_to_canonical": {
     "Aaronson2020": "doi:10.1145/3427361.3427369",
@@ -303,6 +303,7 @@
     "MarsdenWest2001DiscreteMechanics": "doi:10.1017/s096249290100006x",
     "MartinLof1966": "doi:10.1016/s0019-9958(66)80018-9",
     "Masanes2011DerivationQM": "doi:10.1088/1367-2630/13/6/063001",
+    "Masanes2014BlochBall": "doi:10.1063/1.4903510",
     "Mathlib4": "manual:Mathlib4",
     "Matiyasevich1974": "doi:10.1007/bf01091549",
     "Matveev2013": "doi:10.1103/physrevlett.110.230801",
@@ -3458,6 +3459,7 @@
       "kind": "arxiv",
       "identifier": "quant-ph/0101012",
       "stores": [
+        "TagRegistry.lean",
         "references.bib"
       ],
       "bib_keys": [
@@ -9000,6 +9002,37 @@
           "Lieb, Elliott H."
         ],
         "year": 2013,
+        "container": "Journal of Mathematical Physics"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1063/1.4903510": {
+      "canonical_key": "doi:10.1063/1.4903510",
+      "kind": "doi",
+      "identifier": "10.1063/1.4903510",
+      "stores": [
+        "TagRegistry.lean",
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Masanes2014BlochBall"
+      ],
+      "files": [],
+      "source_sha256": "c9570f290d72493185eb01fed8994c1dca268e4932fd956179eebb17c03a6cc2",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-27T12:04:47Z",
+      "resolved": {
+        "title": "Entanglement and the three-dimensionality of the Bloch ball",
+        "authors": [
+          "Masanes, Ll.",
+          "Müller, M. P.",
+          "Pérez-García, D.",
+          "Augusiak, R."
+        ],
+        "year": 2014,
         "container": "Journal of Mathematical Physics"
       },
       "semantic_match": true,

@@ -1430,6 +1430,7 @@ PhysProof.ItFromBit.qubit_reaches_iff: div
 PhysProof.ItFromBit.qubit_success_le: div
 PhysProof.ItFromBit.sq_le_answerInfo: div
 PhysProof.ItFromBit.sum_norm_signed_le: div
+PhysProof.ItFromBit.tendsto_trotter: inv
 PhysProof.JosephsonMetrologyCertificate: div
 PhysProof.KerrRingdownShadowBridge.gw250114_ringdown_refutes_nonspinning_remnant: div
 PhysProof.KerrRingdownShadowBridge.kerr_ringdown_shadow_bridge_verdict: div

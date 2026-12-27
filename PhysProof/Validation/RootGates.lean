@@ -392,7 +392,7 @@ assert_partial_domain_junk : ∀ (K : Type) [Field K] (u v : K), v ≠ 0 → u /
 assert_partial_domain_junk : ∀ (G : Type) [Group G] (u v : G), u / v = u * v⁻¹
 
 /--
-info: partialDomainJunk: total=3287 noTP=2800 Nat.sub=249 div=1815 inv=401 Real.sqrt=211 Real.log=801
+info: partialDomainJunk: total=3288 noTP=2801 Nat.sub=249 div=1815 inv=402 Real.sqrt=211 Real.log=801
 -/
 #guard_msgs (whitespace := lax) in
 #ratchet_partial_domain_junk "pins/partial_domain_junk.txt"
@@ -1636,9 +1636,10 @@ assert_pure_kernel PhysProof.Pregeometry.CountingNoisePersistence.noise_persiste
 assert_pure_kernel PhysProof.Pregeometry.exists_pos_le_abs_gridPattern_of_seven
 assert_pure_kernel PhysProof.Pregeometry.collinearDecayOpen_of_threshold
 assert_pure_kernel PhysProof.Pregeometry.adj_iff_isCorrelationNeighbour
+assert_pure_kernel PhysProof.ItFromBit.LevelTheory.three_questions
 
 /--
-info: 304 headlines probed: 0 refutable, 0 bumped-universe, 229/229 project premise heads witnessed
+info: 305 headlines probed: 0 refutable, 0 bumped-universe, 234/234 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises
