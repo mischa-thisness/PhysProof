@@ -67,7 +67,7 @@ theorem conformal_linear_null_diag (L : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ)) {J 
   have hp2 : p.2 = 0 := (mul_eq_zero.1 k1).resolve_left hc.ne'
   have hq1 : q.1 = 0 := (mul_eq_zero.1 k2).resolve_left hc.ne'
   have hcc : c * c ≠ 0 := (mul_pos hc hc).ne'
-  refine ⟨p.1, q.2, pos_of_mul_pos_of_pos_left k3 hc.le, pos_of_mul_pos_of_pos_left k4 hc.le,
+  refine ⟨p.1, q.2, (mul_pos_iff_of_pos_left hc).1 k3, (mul_pos_iff_of_pos_left hc).1 k4,
     ?_, ?_, ?_⟩
   · refine mul_left_cancel₀ hcc ?_
     rw [hcJ, ← k5]
@@ -153,7 +153,7 @@ theorem hasFDerivAt_fderivEquiv (ψ : ConformalIsoMorphism A B) {x : ℝ × ℝ}
 theorem hasStrictFDerivAt_fderivEquiv (ψ : ConformalIsoMorphism A B) {x : ℝ × ℝ}
     (hx : x ∈ A.region.carrier) :
     HasStrictFDerivAt ψ.map (ψ.fderivEquiv hx : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ)) x :=
-  (ψ.contDiffAt_map hx).hasStrictFDerivAt' (ψ.hasFDerivAt_fderivEquiv hx) (by simp)
+  (ψ.contDiffAt_map hx).hasStrictFDerivAt (ψ.hasFDerivAt_fderivEquiv hx) (by simp)
 
 theorem image_mem_nhds (ψ : ConformalIsoMorphism A B) {x : ℝ × ℝ}
     (hx : x ∈ A.region.carrier) {s : Set (ℝ × ℝ)} (hs : s ∈ 𝓝 x) :
@@ -179,7 +179,7 @@ theorem contDiffOn_invFun (ψ : ConformalIsoMorphism A B) :
   rintro _ ⟨x, hx, rfl⟩
   have hcd := ψ.contDiffAt_map hx
   have hf' := ψ.hasFDerivAt_fderivEquiv hx
-  have hstr := hcd.hasStrictFDerivAt' hf' (by simp)
+  have hstr := hcd.hasStrictFDerivAt hf' (by simp)
   have hloc_cd : ContDiffAt ℝ ∞ (hcd.localInverse hf' (by simp)) (ψ.map x) :=
     hcd.to_localInverse hf' (by simp)
   have hev : Function.invFunOn ψ.map A.region.carrier =ᶠ[𝓝 (ψ.map x)]
