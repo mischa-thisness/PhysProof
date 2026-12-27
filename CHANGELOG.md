@@ -17,6 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **A Check of the Permanent Gaps (`PhysProof/Foundations/Metatheory/GapAudit/`, 2026-12-26):** 28 of the statements that the library keeps as deliberate `sorry`s can be proved, 27 of them with trivial witnesses. As written they don't capture the open questions they are named after. The files prove copies of the statements. The `sorry`s themselves stay, and no open question is settled.
 - **Totals and Pins of the Combined Build (`RootGates.lean`, `pins/partial_domain_junk.txt`, 2026-12-27):** for the three entries around this one and the withdrawal of the two correspondence axioms.
   - Totals: `73,779 → 78,407` audited and `61,465 → 66,279` generated declarations.
+  - Axioms: `41 → 17` live, `82 → 106` retired. Of these 24, 23 are withdrawn, one (`BondIsBekenstein`) is replaced by theorems about something narrower, and none is proved as it stood.
   - Unused hypotheses stay at 4: seven lemmas lost hypotheses that their proofs never used, so they became stronger.
   - No ceiling for global `simp` lemmas or instances moved. Twelve new instances are scoped, and eleven new types switch off the lemmas that Lean would generate for them. `scopedInst` goes from `78` to `109`.
   - Unused data binders go from `18` to `28`, and ten names join the list of unnamed hypotheses that are never used. All of these are theorems of `GapAudit`: they repeat the statement of a gap word for word, and that a gap mentions something it never uses is part of what the check found.
