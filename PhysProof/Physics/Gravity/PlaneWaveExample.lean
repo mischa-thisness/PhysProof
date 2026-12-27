@@ -1,6 +1,6 @@
 import PhysProof.Physics.Gravity.ClausiusEinsteinEquivalence
 
-/-! Plane Wave as an Example for the Clausius Relation — A curved exact solution: light of constant density ρ in one null direction and its plane wave meet every hypothesis of the derivation, with Ricci tensor 8πGρ k⊗k. -/
+/-! Plane Wave as an Example for the Clausius Relation — Null dust of constant density ρ filling all space, with the curved metric it drives, meets every hypothesis of the derivation; its Ricci tensor is 8πGρ k⊗k. -/
 
 noncomputable section
 

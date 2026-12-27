@@ -2,7 +2,7 @@ import PhysProof.Physics.Gravity.EinsteinFromClausius
 import PhysProof.Physics.Gravity.RaychaudhuriEquation
 import Mathlib.Analysis.ODE.ExistUnique
 
-/-! Einstein's Equation from Light Beams — The Clausius relation on beams of null geodesics gives the field equation in 4D; focusing follows from the metric, while vanishing twist of the beams is neither assumed nor proved. -/
+/-! Einstein's Equation from Light Beams — The Clausius relation on beams of null geodesics gives the field equation in 4D; focusing follows from the metric. That such beams exist is assumed except in flat space; twist is left open. -/
 
 noncomputable section
 
@@ -183,9 +183,67 @@ theorem einstein_equation_of_clausius_on_light_beams (hg : IsMetricOn g U)
   einstein_equation_newton_constant hg hconn hsig hT hTsymm hcons hħ hG
     (clausius_on_local_horizons_of_light_beams hg hT hC)
 
+seal ricciMatrix in
+theorem clausius_on_light_beam_of_einstein_equation {ħ G κ Λ : ℝ} (hg : IsMetricOn g U)
+    (hT : Smooth U T) (hħ : 0 < ħ) (hG : 0 < G) (hκ : 0 < κ)
+    (hE : ricciMatrix g x - (scalarCurvature g x / 2) • g x + Λ • g x =
+      (8 * Real.pi * G) • T x) (b : LightBeam g U x k) (h : b.Horizon) :
+    (fun ε => heatFlux κ (fun l =>
+        quad (T (h.path l)) (b.field (h.path l)) (b.field (h.path l))) ε -
+      unruhTemperature ħ κ * (1 / (4 * G * ħ) * (h.area 0 - h.area (-ε))))
+        =o[𝓝[>] 0] fun ε => ε ^ 2 := by
+  have hk : quad (g x) k k = 0 := by
+    have hn := b.null x b.mem
+    rwa [b.direction] at hn
+  exact clausius_of_einstein_equation hħ hG hκ hk hE (b.toLocalHorizon hg hT h)
+
+theorem eta_isMetricOn : IsMetricOn (fun _ : Coordinates => eta) univ where
+  isOpen := isOpen_univ
+  smooth _ _ := contDiffOn_const
+  symm _ _ := by simp [eta]
+  det_ne_zero _ _ := by simp [eta, Matrix.det_diagonal, Fin.prod_univ_four]
+
+theorem covDeriv_eta_const (k : Coordinates) (a b : Fin 4) (y : Coordinates) :
+    covDeriv (fun _ => eta) (fun _ => k) a b y = 0 := by
+  simp [covDeriv, christoffel, pd_const]
+
+def flatBeam (x k : Coordinates) (hk : quad eta k k = 0) :
+    LightBeam (fun _ => eta) univ x k where
+  domain := univ
+  field _ := k
+  isOpen := isOpen_univ
+  subset := subset_rfl
+  mem := mem_univ x
+  smooth _ := contDiffOn_const
+  null _ _ := hk
+  geodesic y _ a := by simp [covDeriv_eta_const]
+  direction := rfl
+  expansion_zero := by simp [fieldExpansion, covDeriv_eta_const]
+  gradient_zero := by simp [gradientTraceSq, covDeriv_eta_const]
+
+seal ricciMatrix in
+theorem flat_vacuum_satisfies_clausius_on_light_beams :
+    ClausiusOnLightBeams (fun _ => eta) (fun _ => 0) univ 1 1 := by
+  intro x _ k hk
+  have hT : Smooth univ (fun _ : Coordinates => (0 : Matrix (Fin 4) (Fin 4) ℝ)) :=
+    fun _ _ => contDiffOn_const
+  obtain ⟨h⟩ := (flatBeam x k hk).exists_horizon eta_isMetricOn
+  have hr : ricciMatrix (fun _ => eta) (h.path 0) = 0 := by
+    ext b d
+    exact ricci_eta b d _
+  refine ⟨1, one_pos, flatBeam x k hk, h,
+    (((flatBeam x k hk).toLocalHorizon eta_isMetricOn hT h).generator.clausius_iff
+      one_pos one_pos one_pos).mpr ?_⟩
+  simp only [hr]
+  simp [quad]
+
 end PhysProof.EinsteinFromClausius
 
 assert_no_sorry PhysProof.EinsteinFromClausius.LightBeam.exists_horizon
 assert_pure_kernel PhysProof.EinsteinFromClausius.LightBeam.exists_horizon
 assert_no_sorry PhysProof.EinsteinFromClausius.einstein_equation_of_clausius_on_light_beams
 assert_pure_kernel PhysProof.EinsteinFromClausius.einstein_equation_of_clausius_on_light_beams
+assert_no_sorry PhysProof.EinsteinFromClausius.clausius_on_light_beam_of_einstein_equation
+assert_pure_kernel PhysProof.EinsteinFromClausius.clausius_on_light_beam_of_einstein_equation
+assert_no_sorry PhysProof.EinsteinFromClausius.flat_vacuum_satisfies_clausius_on_light_beams
+assert_pure_kernel PhysProof.EinsteinFromClausius.flat_vacuum_satisfies_clausius_on_light_beams
