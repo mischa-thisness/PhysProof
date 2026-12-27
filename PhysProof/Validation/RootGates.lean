@@ -338,7 +338,7 @@ This linter can be disabled with `@[nolint unusedPhysicsDataBinder]`. -/
 #check PhysProof.FredenhagenNet.collar_empty /- explicit non-Prop data/type binder(s) never used in body or conclusion: `r` -/
 
 -- PhysProof.Physics.Quantum.SchrodingerEquation
-#check PhysProof.born_rule_preserved /- explicit non-Prop data/type binder(s) never used in body or conclusion: `m`, `V` -/
+#check PhysProof.integral_norm_sq_eq_one_of_hasDerivAt_zero /- explicit non-Prop data/type binder(s) never used in body or conclusion: `m`, `V` -/
 
 -- PhysProof.QuantumInfo.HermitianMat
 #check @HermitianMat.conjLinear /- explicit non-Prop data/type binder(s) never used in body or conclusion: `𝕜` -/

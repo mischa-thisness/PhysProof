@@ -56,7 +56,7 @@ def EnvariancePrinciple (n : ℕ) (amplitudes : Fin n → ℂ) : Prop :=
       (∀ i, prob i = prob (σ i))) →
     ∀ i, prob i = Complex.normSq (amplitudes i) / ∑ j, Complex.normSq (amplitudes j)
 
-theorem born_rule_from_algorithmic_probability
+theorem exists_normSq_le_mul_solomonoffPrior_of_born_rule
     (U : PrefixFreeInterpreter) (n : ℕ) (amplitudes : Fin n → ℂ)
     (encode : Fin n → List UInt8) (μ : ComputableMeasure U)
     (h_born : ∀ i, μ.prob (encode i) = Complex.normSq (amplitudes i)) :
@@ -99,7 +99,7 @@ theorem solomonoff_bounds_born_probability
       0 < solomonoffPrior U (encode i) := by
   intro i hpos
   obtain ⟨C, hC, hbound⟩ :=
-    born_rule_from_algorithmic_probability U n amplitudes encode μ h_born
+    exists_normSq_le_mul_solomonoffPrior_of_born_rule U n amplitudes encode μ h_born
   by_contra hM
   push_neg at hM
   have hCM : C * solomonoffPrior U (encode i) ≤ 0 :=
@@ -109,7 +109,7 @@ theorem solomonoff_bounds_born_probability
 end PhysProof
 
 namespace PhysProof
-assert_no_sorry born_rule_from_algorithmic_probability
+assert_no_sorry exists_normSq_le_mul_solomonoffPrior_of_born_rule
 assert_no_sorry bornProbability_nonneg
 assert_no_sorry bornProbability_self
 assert_no_sorry bornProbability_orthogonal
