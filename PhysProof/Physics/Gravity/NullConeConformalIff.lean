@@ -1,7 +1,7 @@
 import PhysProof.Linter
 import PhysProof.Physics.Gravity.NullConeConformalCausal
 
-/-! Chronology Is Kept Exactly by Conformal Maps — For a C¹ diffeomorphism between strongly causal Lorentzian metric fields, preserving the chronological order means being conformal and respecting time orientation. -/
+/-! Chronology Is Kept Exactly by Conformal Maps — Preserving the chronological order means being conformal and respecting time orientation, for a C¹ diffeomorphism between strongly causal Lorentzian metric fields. -/
 
 namespace PhysProof
 

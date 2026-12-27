@@ -4,7 +4,7 @@ import Mathlib.Tactic
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Sprinkling in a Ball — For every smooth compactly supported field some ball is large enough that the expected layered operator of the sprinkled points tends to the wave operator, with the layers written as counts. -/
+/-! Sprinkling in a Ball — Some ball is large enough, for each smooth compactly supported field, that the expected layered operator of the sprinkled points tends to the wave operator, with the layers written as counts. -/
 
 namespace PhysProof.Pregeometry.BenincasaDowkerFourDimensional
 

@@ -6,7 +6,7 @@ import Mathlib.Util.AssertNoSorry
 import PhysProof.Physics.Gravity.CovariantEntropyBoundExamples
 import PhysProof.Util.AssertPureKernel
 
-/-! Covariant Entropy Bound from the Null Jacobi Equation — For a surface-orthogonal null generator in four dimensions, D'' = -R D and Einstein's equation imply Raychaudhuri's equation and so the classical bound. -/
+/-! Covariant Entropy Bound from the Null Jacobi Equation — D'' = -R D and Einstein's equation imply Raychaudhuri's equation, and so the classical bound, for a surface-orthogonal null generator in four dimensions. -/
 
 open MeasureTheory Set Filter Topology Matrix
 
