@@ -8,7 +8,7 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.Algebra.Star.Subalgebra
 import PhysProof.Util.AssertPureKernel
 
-/-! Purification Uniqueness and Haag Duality — Matrix-algebra Uhlmann-Haag equivalence. -/
+/-! Purification Uniqueness and Haag Duality — For commuting *-algebras of finite matrices, purifications are unique up to Bob's unitaries exactly when Bob has every operator that commutes with Alice's. Not in infinite dimensions. -/
 
 set_option linter.style.longLine false
 set_option linter.unusedFintypeInType false
