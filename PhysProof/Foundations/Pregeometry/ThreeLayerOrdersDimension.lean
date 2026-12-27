@@ -35,6 +35,11 @@ noncomputable def valueRank {n : ℕ} (g : Fin n → ℝ) (x : Fin n) : Fin n :=
     have h2 := Finset.card_lt_univ_of_notMem h
     rwa [Fintype.card_fin] at h2⟩
 
+open Classical in
+theorem valueRank_val {n : ℕ} (g : Fin n → ℝ) (x : Fin n) :
+    (valueRank g x).val = (Finset.univ.filter fun y => g y < g x).card :=
+  rfl
+
 theorem valueRank_le_iff {n : ℕ} (g : Fin n → ℝ) (x y : Fin n) :
     valueRank g x ≤ valueRank g y ↔ g x ≤ g y := by
   classical
@@ -43,7 +48,7 @@ theorem valueRank_le_iff {n : ℕ} (g : Fin n → ℝ) (x y : Fin n) :
     by_contra hlt
     rw [not_le] at hlt
     have hl : (valueRank g y).val < (valueRank g x).val := by
-      unfold valueRank
+      rw [valueRank_val, valueRank_val]
       refine Finset.card_lt_card (Finset.ssubset_iff_subset_ne.mpr ⟨fun z hz => ?_, fun he => ?_⟩)
       · exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp hz).2.trans hlt⟩
       · have hx := (Finset.ext_iff.mp he y).mpr
@@ -125,7 +130,7 @@ theorem minkowskiTwoOrder_fraction_tendsto_zero :
   refine squeeze_zero (fun n => by positivity) (fun n => ?_) (productOrder_fraction_tendsto_zero 2)
   exact div_le_div_of_nonneg_right (by exact_mod_cast minkowskiTwoOrderCount_le n) (by positivity)
 
-theorem totalOrder_embedsInMinkowskiTwo (n : ℕ) :
+theorem finOrder_embedsInMinkowskiTwo (n : ℕ) :
     EmbedsInMinkowskiTwo (inferInstance : PartialOrder (Fin n)) := by
   refine ⟨fun x => (x : ℝ), fun _ => 0, fun x y => ?_⟩
   rw [sub_self, abs_zero, sub_nonneg, Nat.cast_le]
