@@ -231,8 +231,9 @@ import PhysProof.Foundations.ItFromBit.PairMotions
 import PhysProof.Foundations.ItFromBit.SeparablePairs
 import PhysProof.QuantumInfo.PurificationHaagDuality
 import PhysProof.Physics.Quantum.OppenheimDecoherenceTradeoff
+import PhysProof.Physics.QuantumGravity.QuadraticQCALIV
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 307 root headlines (346 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 308 root headlines (347 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
 
 set_option linter.style.longLine false
 
@@ -2500,6 +2501,13 @@ headline_scope PhysProof.Physics.Quantum.OppenheimDecoherenceTradeoff.oppenheim_
   (axioms := [])
   (not_verified := "The time evolution; singular D0 with generalized inverse; the zero-jump part (Hamiltonian, normalization); continuous jumps; fields, gravity, experiments")
 
+headline_scope PhysProof.Physics.QuantumGravity.QuadraticQCALIV.bcc_weyl_cos_odd_and_product_cos_even
+  (pillar := "qft-gauge-geometry")
+  (source := "D'Ariano and Perinotti, Phys. Rev. A 90, 062106 (2014), Eq. 29, for the first formula; the second is our own comparison formula")
+  (grade := toy_model "two cosine formulas put in as definitions")
+  (axioms := [])
+  (not_verified := "That either formula belongs to light, that the grid's scale is the Planck energy, any delay of light, or any comparison with telescope data.")
+
 /--
 error: headline_scope failed: the axiom footprint of 'PhysProof.mass_gap_universality_unconditional' is
 not the one written.
@@ -2555,7 +2563,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_of_axiom
   (grade := whole)
   (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
 
-assert_headline_scope_count 307
+assert_headline_scope_count 308
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

@@ -1447,6 +1447,7 @@ import PhysProof.Physics.Quantum.UniversalCloningBound
 import PhysProof.Physics.Quantum.VerlindeEntropicForce
 import PhysProof.Physics.Quantum.WheelerDeWitt
 import PhysProof.Physics.Quantum.WheelerDeWittEvolution
+import PhysProof.Physics.QuantumGravity.QuadraticQCALIV
 import PhysProof.QuantumInfo.Channel
 import PhysProof.QuantumInfo.ChannelAdjoint
 import PhysProof.QuantumInfo.DPI

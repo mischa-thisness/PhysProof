@@ -144,6 +144,7 @@ import PhysProof.Foundations.ItFromBit.SeparablePairs
 import PhysProof.QuantumInfo.PurificationHaagDuality
 import PhysProof.Physics.Quantum.OppenheimDecoherenceTradeoff
 import PhysProof.Validation.QuantumGravity.GeontropicInterferometry
+import PhysProof.Physics.QuantumGravity.QuadraticQCALIV
 
 /-! Permanent `PP-XXXX` Tag Registry — Assigns unique `PP-XXXX` tags, `@[phys_tier]` purity pins, `@[lit_ref]` citations, and `0F5X` premise witnesses. -/
 
@@ -4817,5 +4818,14 @@ register_nontrivial_witness
 
 add_to_lit_ref BIB "Vermeulen2025GQuEST" "Eq. (3)" PhysProof.Validation.QuantumGravity.GeontropicInterferometry.gquest_eq3_5m_displacement_psd_in_published_interval
 add_to_lit_ref BIB "Patra2025QUEST" "displacement limit" PhysProof.Validation.QuantumGravity.GeontropicInterferometry.quest_2025_nominal_peak_ratio_band
+
+add_to_phys_tag "PP-0420" "Two grid formulas" PhysProof.Physics.QuantumGravity.QuadraticQCALIV.bcc_weyl_cos_odd_and_product_cos_even
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.Physics.QuantumGravity.QuadraticQCALIV.bcc_weyl_cos_odd_and_product_cos_even
+add_to_lit_ref BIB "DArianoPerinotti2014" "Eq. 29" PhysProof.Physics.QuantumGravity.QuadraticQCALIV.bcc_weyl_cos_odd_and_product_cos_even
+assert_premises_not_refutable PhysProof.Physics.QuantumGravity.QuadraticQCALIV.bcc_weyl_cos_odd_and_product_cos_even
+
+add_to_lit_ref BIB "BisioDArianoPerinotti2016" "Eq. 43" PhysProof.Physics.QuantumGravity.QuadraticQCALIV.bccPhotonPairDiagonalSubOmegaAtK_hasDerivAt
+add_to_lit_ref BIB "LHAASO2024" "95 % limits" PhysProof.Physics.QuantumGravity.QuadraticQCALIV.linear_lag_photon_pair_diagonal_gt_lhaaso_limit
+add_to_lit_ref BIB "Vasileiou2013" "quadratic limit" PhysProof.Physics.QuantumGravity.QuadraticQCALIV.quadratic_lag_lt_lhaaso_limit_of_planck_le_scale
 
 end PhysProof.TagRegistry

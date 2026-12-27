@@ -2251,4 +2251,9 @@ alignment:
       module: PhysProof.Physics.Quantum.OppenheimDecoherenceTradeoff
       status: special_case
       note: "PP-0417; quantum-info; finitely many jumps, invertible D0, D2 = half 2nd moment"
+    - source: "D'Ariano and Perinotti, Phys. Rev. A 90, 062106 (2014), Eq. 29, for the first formula; the second is our own comparison formula"
+      lean: PhysProof.Physics.QuantumGravity.QuadraticQCALIV.bcc_weyl_cos_odd_and_product_cos_even
+      module: PhysProof.Physics.QuantumGravity.QuadraticQCALIV
+      status: toy_model
+      note: "PP-0420; qft-gauge-geometry; two cosine formulas put in as definitions"
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), and vendored openai/math OAIMath unification cones (8,185 files across 41 cones, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."
