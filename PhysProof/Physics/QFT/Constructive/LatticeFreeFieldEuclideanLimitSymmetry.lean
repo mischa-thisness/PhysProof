@@ -38,10 +38,9 @@ theorem tendsto_integral_abs_sub {G : ι → α → ℝ} {g : α → ℝ} (hG0 :
   refine h3.congr' ?_
   filter_upwards [hGi] with i hi
   have hp : Integrable (fun x => max (g x - G i x) 0) μ := (hg.sub hi).pos_part
-  rw [← integral_const_mul, ← integral_sub hi hg,
-    ← integral_add (hp.const_mul 2) (hi.sub hg)]
+  have hq : Integrable (fun x => G i x - g x) μ := hi.sub hg
+  rw [← integral_const_mul, ← integral_sub hi hg, ← integral_add (hp.const_mul 2) hq]
   refine integral_congr_ae (Eventually.of_forall fun x => ?_)
-  simp only [Pi.sub_apply]
   rcases le_total (g x) (G i x) with h | h
   · rw [max_eq_right (by linarith), abs_of_nonneg (by linarith)]
     ring
@@ -84,7 +83,6 @@ theorem tendsto_integral_of_moving_bound {F : ι → α → ℂ} {f : α → ℂ
   have i2 : Integrable (fun x => |G i x - g x|) μ := (hG.sub hg).abs
   rw [← integral_sub hi hf, ← integral_add i1 i2]
   refine norm_integral_le_of_norm_le (i1.add i2) (Eventually.of_forall fun x => ?_)
-  simp only [Pi.add_apply]
   have h3 : ‖F i x - f x‖ ≤ G i x + g x :=
     (norm_sub_le _ _).trans (add_le_add (hb x) (hfg x))
   rcases le_total ‖F i x - f x‖ (2 * g x) with h | h
@@ -166,71 +164,119 @@ theorem integrable_fourier_sq (f : 𝓢(Space d, ℂ)) :
   simp only [SchwartzMap.fourier_coe]
   ring
 
+def siteBound (a m : ℝ) (f g : Space d → ℂ) (ξ : Space d) : ℝ :=
+  (m ^ 2)⁻¹ * (zoneSquare a f (-ξ) + zoneSquare a g ξ)
+
+def limitBound (m : ℝ) (f g : Space d → ℂ) (ξ : Space d) : ℝ :=
+  (m ^ 2)⁻¹ * (‖𝓕 f (-ξ)‖ ^ 2 + ‖𝓕 g ξ‖ ^ 2)
+
+theorem siteBound_nonneg (a m : ℝ) (f g : Space d → ℂ) (ξ : Space d) : 0 ≤ siteBound a m f g ξ :=
+  mul_nonneg (inv_nonneg.mpr (sq_nonneg m))
+    (add_nonneg (zoneSquare_nonneg a f _) (zoneSquare_nonneg a g _))
+
+theorem integrable_siteBound (ha : 0 < a) (m : ℝ) (f g : 𝓢(Space d, ℂ)) :
+    Integrable (siteBound a m (f : Space d → ℂ) g) :=
+  ((integrable_zoneSquare ha f).comp_neg.add (integrable_zoneSquare ha g)).const_mul _
+
+theorem integrable_limitBound (m : ℝ) (f g : 𝓢(Space d, ℂ)) :
+    Integrable (limitBound m (f : Space d → ℂ) g) :=
+  ((integrable_fourier_sq f).comp_neg.add (integrable_fourier_sq g)).const_mul _
+
+theorem siteBound_tendsto (m : ℝ) (f g : 𝓢(Space d, ℂ)) (ξ : Space d) :
+    Tendsto (fun a : ℝ => siteBound a m (f : Space d → ℂ) g ξ) (𝓝[>] 0)
+      (𝓝 (limitBound m (f : Space d → ℂ) g ξ)) :=
+  ((zoneSquare_tendsto f (-ξ)).add (zoneSquare_tendsto g ξ)).const_mul _
+
+theorem integral_siteBound (ha : 0 < a) (m : ℝ) (f g : 𝓢(Space d, ℂ)) :
+    ∫ ξ, siteBound a m (f : Space d → ℂ) g ξ = (m ^ 2)⁻¹ *
+      ((∫ ξ, zoneSquare a (f : Space d → ℂ) ξ) + ∫ ξ, zoneSquare a (g : Space d → ℂ) ξ) := by
+  unfold siteBound
+  rw [integral_const_mul, integral_add (integrable_zoneSquare ha f).comp_neg
+    (integrable_zoneSquare ha g),
+    integral_neg_eq_self (zoneSquare a (f : Space d → ℂ)) volume]
+
+theorem integral_limitBound (m : ℝ) (f g : 𝓢(Space d, ℂ)) :
+    ∫ ξ, limitBound m (f : Space d → ℂ) g ξ = (m ^ 2)⁻¹ *
+      ((∫ ξ, ‖𝓕 (f : Space d → ℂ) ξ‖ ^ 2) + ∫ ξ, ‖𝓕 (g : Space d → ℂ) ξ‖ ^ 2) := by
+  unfold limitBound
+  rw [integral_const_mul, integral_add (integrable_fourier_sq f).comp_neg
+    (integrable_fourier_sq g),
+    integral_neg_eq_self (fun ξ : Space d => ‖𝓕 (f : Space d → ℂ) ξ‖ ^ 2) volume]
+
+theorem integral_siteBound_tendsto (m : ℝ) (f g : 𝓢(Space d, ℂ)) :
+    Tendsto (fun a : ℝ => ∫ ξ, siteBound a m (f : Space d → ℂ) g ξ) (𝓝[>] 0)
+      (𝓝 (∫ ξ, limitBound m (f : Space d → ℂ) g ξ)) := by
+  rw [integral_limitBound]
+  refine (((integral_zoneSquare_tendsto f).add
+    (integral_zoneSquare_tendsto g)).const_mul (m ^ 2)⁻¹).congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with a ha
+  exact (integral_siteBound ha m f g).symm
+
+theorem integrable_site_integrand (ha : 0 < a) (hm : 0 < m) (f g : 𝓢(Space d, ℂ)) :
+    Integrable fun ξ : Space d => (latticeWeight a m ((2 * π) • ξ) : ℂ) *
+      (siteFourier a (f : Space d → ℂ) (-ξ) * siteFourier a (g : Space d → ℂ) ξ) := by
+  have h1 : Measurable fun ξ : Space d => (latticeWeight a m ((2 * π) • ξ) : ℂ) :=
+    Complex.measurable_ofReal.comp
+      ((measurable_latticeWeight a m).comp (measurable_const_smul (2 * π)))
+  have h2 : Continuous fun ξ : Space d =>
+      siteFourier a (f : Space d → ℂ) (-ξ) * siteFourier a (g : Space d → ℂ) ξ :=
+    ((continuous_siteFourier ha f).comp continuous_neg).mul (continuous_siteFourier ha g)
+  exact (integrable_siteBound ha m f g).mono'
+    (h1.aestronglyMeasurable.mul h2.aestronglyMeasurable)
+    (Eventually.of_forall fun ξ => norm_site_integrand_le ha hm f g ξ)
+
+theorem norm_limit_integrand_le (hm : 0 < m) (f g : Space d → ℂ) (ξ : Space d) :
+    ‖(continuumWeight m ((2 * π) • ξ) : ℂ) * (𝓕 f (-ξ) * 𝓕 g ξ)‖ ≤ limitBound m f g ξ := by
+  have h0 : 0 ≤ continuumWeight m ((2 * π) • ξ) := by
+    unfold continuumWeight
+    positivity
+  have h1 : continuumWeight m ((2 * π) • ξ) ≤ (m ^ 2)⁻¹ :=
+    inv_anti₀ (by positivity) (le_add_of_nonneg_left (sq_nonneg _))
+  rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg h0, norm_mul, limitBound]
+  generalize ‖𝓕 f (-ξ)‖ = x at *
+  generalize ‖𝓕 g ξ‖ = y at *
+  have h2 : x * y ≤ x ^ 2 + y ^ 2 := by
+    nlinarith [sq_nonneg (x - y), sq_nonneg x, sq_nonneg y, sq_nonneg (x + y)]
+  have h3 : 0 ≤ x ^ 2 + y ^ 2 := by positivity
+  calc continuumWeight m ((2 * π) • ξ) * (x * y)
+      ≤ continuumWeight m ((2 * π) • ξ) * (x ^ 2 + y ^ 2) := mul_le_mul_of_nonneg_left h2 h0
+    _ ≤ _ := mul_le_mul_of_nonneg_right h1 h3
+
+theorem integrable_limit_integrand (hm : 0 < m) (f g : 𝓢(Space d, ℂ)) :
+    Integrable fun ξ : Space d => (continuumWeight m ((2 * π) • ξ) : ℂ) *
+      (𝓕 (f : Space d → ℂ) (-ξ) * 𝓕 (g : Space d → ℂ) ξ) := by
+  have h0 : Measurable (continuumWeight (d := d) m) :=
+    ((by fun_prop : Continuous fun p : Space d => ‖p‖ ^ 2 + m ^ 2).measurable).inv
+  have h1 : Measurable fun ξ : Space d => (continuumWeight m ((2 * π) • ξ) : ℂ) :=
+    Complex.measurable_ofReal.comp (h0.comp (measurable_const_smul (2 * π)))
+  exact (integrable_limitBound m f g).mono'
+    (h1.aestronglyMeasurable.mul (integrable_fourier_pair f g).aestronglyMeasurable)
+    (Eventually.of_forall fun ξ => norm_limit_integrand_le hm f g ξ)
+
+theorem site_integrand_tendsto (hm : 0 < m) (f g : 𝓢(Space d, ℂ)) (ξ : Space d) :
+    Tendsto (fun a : ℝ => (latticeWeight a m ((2 * π) • ξ) : ℂ) *
+      (siteFourier a (f : Space d → ℂ) (-ξ) * siteFourier a (g : Space d → ℂ) ξ)) (𝓝[>] 0)
+      (𝓝 ((continuumWeight m ((2 * π) • ξ) : ℂ) *
+        (𝓕 (f : Space d → ℂ) (-ξ) * 𝓕 (g : Space d → ℂ) ξ))) :=
+  ((Complex.continuous_ofReal.tendsto _).comp (latticeWeight_tendsto hm ((2 * π) • ξ))).mul
+    ((siteFourier_tendsto f (-ξ)).mul (siteFourier_tendsto g ξ))
+
 theorem siteTwoPoint_tendsto_free_field (hm : 0 < m) (f g : 𝓢(Space d, ℂ)) :
     Tendsto (fun a : ℝ => siteTwoPoint a m (f : Space d → ℂ) g) (𝓝[>] 0)
       (𝓝 (continuumTwoPoint m f g)) := by
-  have key : Tendsto (fun a : ℝ => ∫ ξ : Space d, (latticeWeight a m ((2 * π) • ξ) : ℂ) *
-      (siteFourier a f (-ξ) * siteFourier a g ξ)) (𝓝[>] 0) (𝓝 (continuumTwoPoint m f g)) := by
-    have hfi := (integrable_fourier_sq f).comp_neg
-    have hgi := integrable_fourier_sq g
-    refine tendsto_integral_of_moving_bound
-      (G := fun a ξ => (m ^ 2)⁻¹ * (zoneSquare a (f : Space d → ℂ) (-ξ) +
-        zoneSquare a (g : Space d → ℂ) ξ))
-      (g := fun ξ => (m ^ 2)⁻¹ * (‖𝓕 (f : Space d → ℂ) (-ξ)‖ ^ 2 + ‖𝓕 (g : Space d → ℂ) ξ‖ ^ 2))
-      ?_ ?_ ?_ ?_ ?_ ?_ ?_ ((hfi.add hgi).const_mul _) ?_ ?_
-    · filter_upwards [self_mem_nhdsWithin] with a ha
-      have hb : ∀ ξ : Space d, ‖siteFourier a f (-ξ) * siteFourier a g ξ‖ ≤
-          (a ^ d * ∑' n : Fin d → ℤ, ‖f (latticePoint a n)‖) *
-            (a ^ d * ∑' n : Fin d → ℤ, ‖g (latticePoint a n)‖) := fun ξ => by
-        rw [norm_mul]
-        exact mul_le_mul (norm_siteFourier_le ha f _) (norm_siteFourier_le ha g _)
-          (norm_nonneg _) ((norm_nonneg _).trans (norm_siteFourier_le ha f 0))
-      exact (integrable_weight ha hm).mul_bdd (((continuous_siteFourier ha f).comp
-        continuous_neg).mul (continuous_siteFourier ha g)).aestronglyMeasurable
-          (Eventually.of_forall hb)
-    · have h1 : Measurable fun ξ : Space d => (continuumWeight m ((2 * π) • ξ) : ℂ) := by
-        refine Complex.measurable_ofReal.comp (Measurable.comp ?_ (measurable_const_smul (2 * π)))
-        exact ((by fun_prop : Continuous fun p : Space d => ‖p‖ ^ 2 + m ^ 2).measurable).inv
-      refine (integrable_fourier_pair f g).bdd_mul (c := (m ^ 2)⁻¹) h1.aestronglyMeasurable
-        (Eventually.of_forall fun ξ => ?_)
-      rw [Complex.norm_real, continuumWeight, Real.norm_of_nonneg (by positivity)]
-      exact inv_anti₀ (by positivity) (le_add_of_nonneg_left (sq_nonneg _))
-    · filter_upwards [self_mem_nhdsWithin] with a ha ξ
-      exact norm_site_integrand_le ha hm f g ξ
-    · intro ξ
-      rw [norm_mul, Complex.norm_real, continuumWeight, Real.norm_of_nonneg (by positivity),
-        norm_mul]
-      refine mul_le_mul (inv_anti₀ (by positivity) (le_add_of_nonneg_left (sq_nonneg _))) ?_
-        (by positivity) (by positivity)
-      nlinarith [sq_nonneg (‖𝓕 (f : Space d → ℂ) (-ξ)‖ - ‖𝓕 (g : Space d → ℂ) ξ‖),
-        sq_nonneg ‖𝓕 (f : Space d → ℂ) (-ξ)‖, sq_nonneg ‖𝓕 (g : Space d → ℂ) ξ‖]
-    · intro ξ
-      exact ((Complex.continuous_ofReal.tendsto _).comp
-        (latticeWeight_tendsto hm ((2 * π) • ξ))).mul
-          ((siteFourier_tendsto f (-ξ)).mul (siteFourier_tendsto g ξ))
-    · intro a ξ
-      exact mul_nonneg (by positivity)
-        (add_nonneg (zoneSquare_nonneg a _ _) (zoneSquare_nonneg a _ _))
-    · filter_upwards [self_mem_nhdsWithin] with a ha
-      exact ((integrable_zoneSquare ha f).comp_neg.add (integrable_zoneSquare ha g)).const_mul _
-    · intro ξ
-      exact ((zoneSquare_tendsto f (-ξ)).add (zoneSquare_tendsto g ξ)).const_mul _
-    · have h1 := ((integral_zoneSquare_tendsto f).add
-        (integral_zoneSquare_tendsto g)).const_mul (m ^ 2)⁻¹
-      have e1 : ∫ ξ : Space d, (m ^ 2)⁻¹ *
-          (‖𝓕 (f : Space d → ℂ) (-ξ)‖ ^ 2 + ‖𝓕 (g : Space d → ℂ) ξ‖ ^ 2) =
-          (m ^ 2)⁻¹ * ((∫ ξ, ‖𝓕 (f : Space d → ℂ) ξ‖ ^ 2) + ∫ ξ, ‖𝓕 (g : Space d → ℂ) ξ‖ ^ 2) := by
-        rw [integral_const_mul, integral_add hfi hgi,
-          integral_neg_eq_self (fun ξ : Space d => ‖𝓕 (f : Space d → ℂ) ξ‖ ^ 2) volume]
-      rw [e1]
-      refine h1.congr' ?_
-      filter_upwards [self_mem_nhdsWithin] with a ha
-      rw [integral_const_mul, integral_add (integrable_zoneSquare ha f).comp_neg
-        (integrable_zoneSquare ha g),
-        integral_neg_eq_self (zoneSquare a (f : Space d → ℂ)) volume]
-  refine key.congr' ?_
-  filter_upwards [self_mem_nhdsWithin] with a ha
-  exact (siteTwoPoint_eq ha hm f g).symm
+  have hev : ∀ᶠ a : ℝ in 𝓝[>] 0, 0 < a := self_mem_nhdsWithin
+  have key := tendsto_integral_of_moving_bound (μ := (volume : Measure (Space d)))
+    (hev.mono fun a ha => integrable_site_integrand ha hm f g)
+    (integrable_limit_integrand hm f g)
+    (hev.mono fun a ha ξ => norm_site_integrand_le ha hm f g ξ)
+    (norm_limit_integrand_le hm (f : Space d → ℂ) g)
+    (site_integrand_tendsto hm f g)
+    (fun a ξ => siteBound_nonneg a m f g ξ)
+    (hev.mono fun a ha => integrable_siteBound ha m f g)
+    (integrable_limitBound m f g)
+    (siteBound_tendsto m f g)
+    (integral_siteBound_tendsto m f g)
+  exact key.congr' (hev.mono fun a ha => (siteTwoPoint_eq ha hm f g).symm)
 
 theorem siteCorrelation_tendsto_free_field (hm : 0 < m) (f : Fin n → 𝓢(Space d, ℂ)) :
     Tendsto (fun a : ℝ => siteCorrelation a m fun i => (f i : Space d → ℂ)) (𝓝[>] 0)
