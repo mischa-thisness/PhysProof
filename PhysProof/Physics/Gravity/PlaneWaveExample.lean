@@ -45,7 +45,7 @@ theorem planeWave_inv (a : ℝ) (x : Coordinates) : (planeWave a x)⁻¹ = plane
   Matrix.inv_eq_right_inv (planeWave_mul_inverse a x)
 
 theorem contDiff_coordinate (c : Fin 4) : ContDiff ℝ ∞ (fun x : Coordinates => x c) :=
-  contDiff_apply ℝ ℝ c
+  (ContinuousLinearMap.proj c : Coordinates →L[ℝ] ℝ).contDiff
 
 theorem contDiff_waveProfile (a : ℝ) : ContDiff ℝ ∞ (waveProfile a) :=
   contDiff_const.mul (((contDiff_coordinate 2).pow 2).add ((contDiff_coordinate 3).pow 2))
@@ -77,8 +77,9 @@ theorem planeWave_isLorentzianAt (a : ℝ) (x : Coordinates) :
     rw [Matrix.det_mul, Matrix.det_one] at h'
     exact left_ne_zero_of_mul_eq_one h'
   · ext b c
+    simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.of_apply, Fin.sum_univ_four]
     fin_cases b <;> fin_cases c <;>
-      simp [Matrix.mul_apply, Fin.sum_univ_four, planeWave, eta, waveCovector, waveVector,
+      simp [planeWave, eta, waveCovector, waveVector,
         Matrix.one_apply, Matrix.diagonal] <;> ring
 
 theorem pd_coordinate (e c : Fin 4) (x : Coordinates) :
@@ -114,8 +115,11 @@ theorem pd_waveProfile (a : ℝ) (e : Fin 4) (x : Coordinates) :
   have h : waveProfile a = fun y : Coordinates => a * (y 2 * y 2 + y 3 * y 3) := by
     ext y
     simp [waveProfile, pow_two]
-  rw [h, pd_const_mul a ((h2.mul h2).add (h3.mul h3)), pd_add (h2.mul h2) (h3.mul h3),
-    pd_mul h2 h2, pd_mul h3 h3, pd_coordinate, pd_coordinate]
+  have h22 : DifferentiableAt ℝ (fun y : Coordinates => y 2 * y 2) x := h2.mul h2
+  have h33 : DifferentiableAt ℝ (fun y : Coordinates => y 3 * y 3) x := h3.mul h3
+  have hs : DifferentiableAt ℝ (fun y : Coordinates => y 2 * y 2 + y 3 * y 3) x := h22.add h33
+  rw [h, pd_const_mul a hs, pd_add h22 h33, pd_mul h2 h2, pd_mul h3 h3,
+    pd_coordinate, pd_coordinate]
   fin_cases e <;> simp [transverse] <;> ring
 
 theorem pd_planeWave (a : ℝ) (e b c : Fin 4) (x : Coordinates) :
@@ -124,8 +128,11 @@ theorem pd_planeWave (a : ℝ) (e b c : Fin 4) (x : Coordinates) :
   have hp : DifferentiableAt ℝ (waveProfile a) x :=
     (contDiff_waveProfile a).differentiable (by simp) x
   change pd e (fun y => eta b c + waveProfile a y * (waveCovector b * waveCovector c)) x = _
-  rw [pd_add (differentiableAt_const _) (hp.mul (differentiableAt_const _)), pd_const,
-    pd_mul hp (differentiableAt_const _), pd_const, pd_waveProfile]
+  have hq : DifferentiableAt ℝ
+      (fun y => waveProfile a y * (waveCovector b * waveCovector c)) x :=
+    hp.mul (differentiableAt_const _)
+  rw [pd_add (differentiableAt_const _) hq, pd_const, pd_mul hp (differentiableAt_const _),
+    pd_const, pd_waveProfile]
   ring
 
 theorem christoffel_planeWave (a : ℝ) (i b c : Fin 4) :
@@ -150,8 +157,15 @@ theorem pd_planeWaveChristoffel (a : ℝ) (e i b c : Fin 4) (x : Coordinates) :
     ext y
     simp only [planeWaveChristoffel]
     ring
-  rw [h, pd_sub ((hb.const_mul _).add (hc.const_mul _)) (hi.const_mul _),
-    pd_add (hb.const_mul _) (hc.const_mul _), pd_const_mul _ hb, pd_const_mul _ hc,
+  have h1 : DifferentiableAt ℝ (fun y => a * waveCovector c * waveVector i * transverse b y) x :=
+    hb.const_mul _
+  have h2 : DifferentiableAt ℝ (fun y => a * waveCovector b * waveVector i * transverse c y) x :=
+    hc.const_mul _
+  have h3 : DifferentiableAt ℝ
+      (fun y => a * waveCovector b * waveCovector c * transverse i y) x := hi.const_mul _
+  have h12 : DifferentiableAt ℝ (fun y => a * waveCovector c * waveVector i * transverse b y +
+      a * waveCovector b * waveVector i * transverse c y) x := h1.add h2
+  rw [h, pd_sub h12 h3, pd_add h1 h2, pd_const_mul _ hb, pd_const_mul _ hc,
     pd_const_mul _ hi, pd_transverse, pd_transverse, pd_transverse]
   ring
 
@@ -171,6 +185,7 @@ theorem scalarCurvature_planeWave (a : ℝ) (x : Coordinates) :
   simp only [scalarCurvature, planeWave_inv, h]
   simp [Fin.sum_univ_four, planeWaveInverse, nullDust, eta, waveCovector, waveVector,
     Matrix.diagonal]
+  ring
 
 theorem divergence_nullDust (a ρ : ℝ) (e : Fin 4) (x : Coordinates) :
     divergence (planeWave a) (fun _ => nullDust ρ) e x = 0 := by
@@ -183,7 +198,7 @@ theorem divergence_nullDust (a ρ : ℝ) (e : Fin 4) (x : Coordinates) :
         waveVector, Matrix.diagonal] <;> ring
   simp only [divergence, h, pd_const, christoffel_planeWave]
   fin_cases e <;>
-    simp [Fin.sum_univ_four, planeWaveChristoffel, transverse, waveCovector, waveVector] <;> ring
+    simp [Fin.sum_univ_four, planeWaveChristoffel, transverse, waveCovector, waveVector]
 
 theorem planeWave_einstein_equation {G : ℝ} (ρ : ℝ) (x : Coordinates) :
     ricciMatrix (planeWave (-4 * Real.pi * G * ρ)) x -
@@ -196,17 +211,20 @@ theorem planeWave_einstein_equation {G : ℝ} (ρ : ℝ) (x : Coordinates) :
     Matrix.smul_apply, smul_eq_mul]
   ring
 
+seal ricciMatrix scalarCurvature in
 theorem planeWave_satisfies_clausius {ħ G : ℝ} (hħ : 0 < ħ) (hG : 0 < G) (ρ : ℝ) :
     ClausiusOnLocalHorizons (planeWave (-4 * Real.pi * G * ρ)) (fun _ => nullDust ρ) univ ħ
-      (1 / (4 * G * ħ)) :=
-  (einstein_equation_iff_clausius (planeWave_isMetricOn _) isPreconnected_univ
-    (fun x _ => planeWave_isLorentzianAt _ x) (fun _ _ => contDiffOn_const)
-    (fun _ _ => by
-      ext b c
-      simp only [Matrix.transpose_apply, nullDust, Matrix.of_apply]
-      ring)
-    (fun x _ e => divergence_nullDust _ ρ e x) hħ hG).mp
-      ⟨0, fun x _ => planeWave_einstein_equation ρ x⟩
+      (1 / (4 * G * ħ)) := by
+  have hT : Smooth univ (fun _ : Coordinates => nullDust ρ) := fun _ _ => contDiffOn_const
+  have hsymm : (nullDust ρ)ᵀ = nullDust ρ := by
+    ext b c
+    simp only [Matrix.transpose_apply, nullDust, Matrix.of_apply]
+    ring
+  have h := einstein_equation_iff_clausius (g := planeWave (-4 * Real.pi * G * ρ))
+    (T := fun _ => nullDust ρ) (planeWave_isMetricOn _) isPreconnected_univ
+    (fun x _ => planeWave_isLorentzianAt _ x) hT (fun _ _ => hsymm)
+    (fun x _ e => divergence_nullDust _ ρ e x) hħ hG
+  exact h.mp ⟨0, fun x _ => planeWave_einstein_equation ρ x⟩
 
 theorem planeWave_curved {G ρ : ℝ} (hG : 0 < G) (hρ : ρ ≠ 0) (x : Coordinates) :
     ricciMatrix (planeWave (-4 * Real.pi * G * ρ)) x ≠ 0 := by
