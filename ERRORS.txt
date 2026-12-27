@@ -1,5 +1,5 @@
 branch claude/burst-axioms-a
-commit 5ad80f3f90bfc74012637be2b3d27959757b0b65
+commit 8f11e356e945f32ad43fa0879095974d9055fb63
 base   87dc11c5903f862425c62882127b18f743f641ce
 
 PASS    PhysProof/CategoryTheory/CechSetCohomologyTriviality.lean
@@ -12,7 +12,7 @@ PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalCoeffici
 PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalConcentration.lean
 PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalCone.lean
 PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalExample.lean
-FAIL    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalExpectation.lean
+PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalExpectation.lean
 PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean
 PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalParts.lean
 PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalPolar.lean
@@ -81,7 +81,7 @@ PASS    PhysProof/Physics/QFT/Constructive/PythagoreanRotationSymmetry.lean
 PASS    PhysProof/Physics/QFT/Constructive/SchwartzEuclideanOrbit.lean
 FAIL    PhysProof/Physics/QFT/Constructive/SchwartzLatticeRiemannSum.lean
 
-passed 75, failed 2, blocked 1 (a file is blocked if a file it imports failed)  20s
+passed 76, failed 1, blocked 1 (a file is blocked if a file it imports failed)  6s
 
 
 info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiCounterexample.lean:41:2: Try this:
@@ -116,14 +116,6 @@ error: PhysProof/Physics/QFT/Constructive/SchwartzLatticeRiemannSum.lean:166:0: 
 error: PhysProof/Physics/QFT/Constructive/SchwartzLatticeRiemannSum.lean:167:0: schwartz_lattice_sum_uniform_bound contains sorry
 error: PhysProof/Physics/QFT/Constructive/SchwartzLatticeRiemannSum.lean:168:0: assert_pure_kernel failed: 'PhysProof.Constructive.LatticeContinuum.schwartz_lattice_sum_tendsto_integral' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
 error: PhysProof/Physics/QFT/Constructive/SchwartzLatticeRiemannSum.lean:169:0: assert_pure_kernel failed: 'PhysProof.Constructive.LatticeContinuum.schwartz_lattice_sum_uniform_bound' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalExpectation.lean:54:17: Ambiguous term
-  ∞
-Possible interpretations:
-  ∞ : ℝ≥0∞
-  
-  ∞ : ℕ∞ω
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalExpectation.lean:159:0: expected_sprinkledOperator contains sorry
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalExpectation.lean:160:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.BenincasaDowkerFourDimensional.expected_sprinkledOperator' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalExpectation.lean:163:0: expected_sprinkledOperator_tendsto_waveOperator_minkowski contains sorry
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalExpectation.lean:164:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.BenincasaDowkerFourDimensional.expected_sprinkledOperator_tendsto_waveOperator_minkowski' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+Some required targets logged failures:
+- PhysProof.Physics.QFT.Constructive.SchwartzLatticeRiemannSum
 error: build failed
