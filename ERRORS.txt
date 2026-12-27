@@ -1,10 +1,11 @@
 branch claude/project-thread-i0niol
-commit a12b4bf7cc582006514726d1376c301639d70edb
+commit 7560c6c7ccd96b1d99fa2c56878128d7271bf734
 base   87dc11c5903f862425c62882127b18f743f641ce
 
 PASS    PhysProof/Analysis/ModularTheory/CrossedProductEntropyBridge.lean
 PASS    PhysProof/Analysis/UnboundedOperator/StonesTheorem.lean
 PASS    PhysProof/Foundations/Awareness/PhysProof.lean
+PASS    PhysProof/Foundations/Complexity/LogspaceBridge.lean
 PASS    PhysProof/Foundations/Complexity/MemoryPrecisionBridge.lean
 PASS    PhysProof/Foundations/ComputableAnalysis/CybenkoLemma1.lean
 PASS    PhysProof/Foundations/ComputableAnalysis/FiniteDimSpectral.lean
@@ -14,29 +15,82 @@ PASS    PhysProof/Foundations/InformationTheory/PrequentialProgress.lean
 PASS    PhysProof/Foundations/InformationTheory/ShannonEntropy.lean
 PASS    PhysProof/Foundations/InformationTheory/SourceCoding.lean
 PASS    PhysProof/Foundations/InformationTheory/VariationalGibbsMDL.lean
+PASS    PhysProof/Foundations/InformationThermodynamics/PhysicalDescriptionLength.lean
+PASS    PhysProof/Foundations/Metatheory/GlobalWorkspace.lean
+PASS    PhysProof/Foundations/Pregeometry/SpinfoamModel.lean
+PASS    PhysProof/Foundations/Probability/BornRuleFromBits.lean
 PASS    PhysProof/Foundations/ProofEconomy/ExpositionChannel.lean
+PASS    PhysProof/Foundations/QuantumDarwinism/SpectrumBroadcast.lean
+PASS    PhysProof/Foundations/QuantumDarwinism/SpectrumBroadcastStrongQDApproximation.lean
+PASS    PhysProof/Geometry/FiberBundle/AssociatedBundle.lean
 PASS    PhysProof/Physics/Classical/CoulombTransportBridge.lean
 PASS    PhysProof/Physics/CondensedMatter/CriticalSKBridge.lean
 PASS    PhysProof/Physics/Gravity/PhotonSphere.lean
+PASS    PhysProof/Physics/QFT/Axioms/Reconstruction.lean
 PASS    PhysProof/Physics/QFT/Constructive/ClusterExpansion.lean
+PASS    PhysProof/Physics/QFT/Constructive/ThermodynamicLimit.lean
+PASS    PhysProof/Physics/QFT/Constructive/WilsonGibbsResponse.lean
+PASS    PhysProof/Physics/QFT/Constructive/WilsonTorusNondegenerate.lean
+PASS    PhysProof/Physics/Quantum/GHZBipartitionMap.lean
+PASS    PhysProof/Physics/Quantum/GOERMTUniversality.lean
 PASS    PhysProof/Physics/Quantum/GridSubvolumeBridge.lean
+PASS    PhysProof/Physics/Quantum/SchrodingerEquation.lean
 PASS    PhysProof/Physics/Quantum/WheelerDeWitt.lean
+PASS    PhysProof/Targets/ConstructiveProofChain.lean
 PASS    PhysProof/Targets/GrandUnification.lean
+PASS    PhysProof/Targets/Grid/GridTwoLayerGapFidelity.lean
+PASS    PhysProof/Targets/MassGapFromOS.lean
 PASS    PhysProof/Targets/NeuralControl/KernelReplay/AcrobotHybrid4DCert.lean
 PASS    PhysProof/Targets/NeuralControl/KernelReplay/CartPole4DCert.lean
+PASS    PhysProof/Targets/NeuralControl/KernelReplay/Lindblad2QCert.lean
+PASS    PhysProof/Targets/NeuralControl/KernelReplay/Quadrotor6DCert.lean
+PASS    PhysProof/Targets/NeuralControl/KernelReplay/Symplectic4DCert.lean
+PASS    PhysProof/Targets/NeuralControl/KernelReplay/Toffoli3Q6DCert.lean
+PASS    PhysProof/Targets/NeuralControl/KernelReplay/Wave3UnstableCtrlCert.lean
 PASS    PhysProof/Targets/YangMillsMassGap.lean
+PASS    PhysProof/ThirdParty/DeepMind/ConstructorTheory/CoarseGraining.lean
+PASS    PhysProof/ThirdParty/DeepMind/ConstructorTheory/PossibleTaskCategories.lean
+PASS    PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean
+PASS    PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/ComplexProduct.lean
+PASS    PhysProof/ThirdParty/DeepMind/QuantumSpinKMS/WlogShift.lean
+SKIP    PhysProof/Validation/CosmologyGravity/NeutronInterferometryTest.lean (whole-library file, not compiled here)
 SKIP    PhysProof/Validation/HeadlineScopeLedger.lean (whole-library file, not compiled here)
+SKIP    PhysProof/Validation/HeisenbergMetrologyTest.lean (whole-library file, not compiled here)
 SKIP    PhysProof/Validation/RawData/CmsDimuonBMinusLCert.lean (whole-library file, not compiled here)
 SKIP    PhysProof/Validation/RawData/LvkKerrAreaCert.lean (whole-library file, not compiled here)
+SKIP    PhysProof/Validation/RootGates.lean (whole-library file, not compiled here)
 SKIP    PhysProof/Validation/Shards/Wave1Gates.lean (whole-library file, not compiled here)
 SKIP    PhysProof/Validation/TagRegistry.lean (whole-library file, not compiled here)
 
-passed 23, failed 0, blocked 0 (a file is blocked if a file it imports failed)  461s
+passed 51, failed 0, blocked 0 (a file is blocked if a file it imports failed)  591s
 
+NOTE  PhysProof/Foundations/Metatheory/GlobalWorkspace.lean:181:  sorry
+NOTE  PhysProof/Foundations/Metatheory/GlobalWorkspace.lean:187:  sorry
+NOTE  PhysProof/Foundations/Pregeometry/SpinfoamModel.lean:61:opaque SpinfoamBoundaryHolds : Prop
+NOTE  PhysProof/Foundations/Pregeometry/SpinfoamModel.lean:62:axiom SpinfoamBoundaryHolds.placeholder : SpinfoamBoundaryHolds
+NOTE  PhysProof/Foundations/Pregeometry/SpinfoamModel.lean:67:opaque BarrettCraneAmplitudeHolds : Prop
+NOTE  PhysProof/Foundations/Pregeometry/SpinfoamModel.lean:68:axiom BarrettCraneAmplitudeHolds.placeholder : BarrettCraneAmplitudeHolds
+NOTE  PhysProof/Foundations/Pregeometry/SpinfoamModel.lean:73:opaque EPRLAmplitudeHolds : Prop
+NOTE  PhysProof/Foundations/Pregeometry/SpinfoamModel.lean:74:axiom EPRLAmplitudeHolds.placeholder : EPRLAmplitudeHolds
+NOTE  PhysProof/Foundations/Pregeometry/SpinfoamModel.lean:79:opaque SpinfoamReggeLimitHolds : Prop
+NOTE  PhysProof/Foundations/Pregeometry/SpinfoamModel.lean:80:axiom SpinfoamReggeLimitHolds.placeholder : SpinfoamReggeLimitHolds
+NOTE  PhysProof/Foundations/Pregeometry/SpinfoamModel.lean:85:opaque SpinfoamPartitionFunctionHolds : Prop
+NOTE  PhysProof/Foundations/Pregeometry/SpinfoamModel.lean:86:axiom SpinfoamPartitionFunctionHolds.placeholder : SpinfoamPartitionFunctionHolds
+NOTE  PhysProof/Foundations/Pregeometry/SpinfoamModel.lean:91:opaque SpinfoamCosmologicalConstantHolds : Prop
+NOTE  PhysProof/Foundations/Pregeometry/SpinfoamModel.lean:92:axiom SpinfoamCosmologicalConstantHolds.placeholder : SpinfoamCosmologicalConstantHolds
+NOTE  PhysProof/Physics/QFT/Axioms/Reconstruction.lean:795:axiom os_reconstruction_family_axiom : OSSchwartz.FamilyReconstruction
 NOTE  PhysProof/Physics/Quantum/WheelerDeWitt.lean:449:opaque HartleHawkingNoBoundaryHolds : Prop
 NOTE  PhysProof/Physics/Quantum/WheelerDeWitt.lean:450:axiom HartleHawkingNoBoundaryHolds.placeholder : HartleHawkingNoBoundaryHolds
+NOTE  PhysProof/Targets/ConstructiveProofChain.lean:12:/-! Constructive Proof Chain — Formal DAG encoding the 10-step constructive QFT proof chain from lattice to mass gap. Each step tracks/sorry'd status and dependencies. -/
+NOTE  PhysProof/Targets/ConstructiveProofChain.lean:30:    | .sorryD => "sorry'd"
 NOTE  PhysProof/Targets/YangMillsMassGap.lean:116:axiom constructive_yang_mills_existence_axiom
 
+info: PhysProof/Analysis/UnboundedOperator/StonesTheorem.lean:1612:69: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
 info: PhysProof/Foundations/ComputableAnalysis/FiniteDimSpectral.lean:125:4: Try this:
   [apply] simp only [zero_add]
 info: PhysProof/Foundations/ComputableAnalysis/FiniteDimSpectral.lean:126:4: `exact bisectInterval_sub_interval A i lo hi hle k`
@@ -140,9 +194,17 @@ info: PhysProof/Foundations/ComputableAnalysis/NeuralApproximation.lean:1760:8: 
 uses `hp`, which was modified by the flexible tactic `simp` on line 1757!
 info: PhysProof/Foundations/ComputableAnalysis/NeuralApproximation.lean:1761:8: `rw [hp3]`
 uses `hp`, which was modified by the flexible tactic `simp` on line 1757!
-info: PhysProof/Analysis/UnboundedOperator/StonesTheorem.lean:1612:69: Try this:
-  [apply] ring_nf
-  
-  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
-    
-  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+warning: PhysProof/Foundations/Metatheory/GlobalWorkspace.lean:177:8: declaration uses `sorry`
+warning: PhysProof/Foundations/Metatheory/GlobalWorkspace.lean:183:8: declaration uses `sorry`
+info: PhysProof/Physics/QFT/Constructive/ThermodynamicLimit.lean:47:15: Try this:
+  [apply] simp only [sub_self, abs_zero, neg_mul]
+info: PhysProof/Physics/QFT/Constructive/ThermodynamicLimit.lean:48:4: `apply mul_nonneg`
+modifies the current goal, which was modified by the flexible tactic `simp` on line 47!
+info: PhysProof/Physics/QFT/Constructive/ThermodynamicLimit.lean:47:15: Try this:
+  [apply] simp only [sub_self, abs_zero, neg_mul]
+info: PhysProof/Physics/QFT/Constructive/ThermodynamicLimit.lean:49:6: `apply div_nonneg hC.le`
+modifies the current goal, which was modified by the flexible tactic `simp` on line 47!
+info: PhysProof/Physics/QFT/Constructive/ThermodynamicLimit.lean:47:15: Try this:
+  [apply] simp only [sub_self, abs_zero, neg_mul]
+info: PhysProof/Physics/QFT/Constructive/ThermodynamicLimit.lean:51:6: `exact (Real.exp_pos _).le`
+modifies the current goal, which was modified by the flexible tactic `simp` on line 47!
