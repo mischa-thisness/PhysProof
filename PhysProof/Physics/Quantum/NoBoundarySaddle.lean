@@ -277,8 +277,10 @@ theorem roundCap_capTime {H b : ℝ} (hH : 0 < H) (hb0 : 0 ≤ b) (hb1 : b ≤ 1
   · rw [← div_div]
     exact div_le_div_of_nonneg_right (Real.arcsin_le_pi_div_two _) hH.le
 
-theorem capAction_eq_sqrt (G : ℝ) {H : ℝ} (hH : 0 < H) (b : ℝ) :
-    capAction G H b = -(π / (2 * G * H ^ 2)) * (1 - √(1 - (H * b) ^ 2) ^ 3) := by
+theorem capAction_eq_sqrt (G : ℝ) {H b : ℝ} (hH : 0 < H) (hb0 : 0 ≤ b) (hb1 : b ≤ 1 / H) :
+    roundCap H (capTime H b) = b ∧
+      capAction G H b = -(π / (2 * G * H ^ 2)) * (1 - √(1 - (H * b) ^ 2) ^ 3) := by
+  refine ⟨(roundCap_capTime hH hb0 hb1).1, ?_⟩
   rw [capAction, action_roundCap G hH, capTime, mul_div_cancel₀ _ hH.ne', Real.cos_arcsin]
 
 theorem sqrt_cube {y : ℝ} (hy : 0 ≤ y) : √y ^ 3 = y ^ (3 / 2 : ℝ) := by
@@ -293,10 +295,14 @@ theorem capAction_eq (G : ℝ) {H b : ℝ} (hH : 0 < H) (hb0 : 0 ≤ b) (hb1 : b
     have h2 := pow_le_one₀ (n := 2) h0 h1
     rw [mul_pow] at h2
     linarith
-  rw [capAction_eq_sqrt G hH b, mul_pow, sqrt_cube hy]
+  rw [(capAction_eq_sqrt G hH hb0 hb1).2, mul_pow, sqrt_cube hy]
 
 theorem capAction_hasDerivAt (G : ℝ) {H b : ℝ} (hH : 0 < H) (hb0 : 0 < b) (hb1 : b < 1 / H) :
     HasDerivAt (capAction G H) (-(3 * π / (2 * G)) * b * √(1 - H ^ 2 * b ^ 2)) b := by
+  have hfun : capAction G H =ᶠ[nhds b]
+      fun x => -(π / (2 * G * H ^ 2)) * (1 - √(1 - (H * x) ^ 2) ^ 3) := by
+    filter_upwards [Ioo_mem_nhds hb0 hb1] with x hx
+    exact (capAction_eq_sqrt G hH hx.1.le hx.2.le).2
   rw [lt_div_iff₀ hH] at hb1
   have hHb : 0 < H * b := mul_pos hH hb0
   have hy : 0 < 1 - (H * b) ^ 2 := by
@@ -308,11 +314,7 @@ theorem capAction_hasDerivAt (G : ℝ) {H b : ℝ} (hH : 0 < H) (hb0 : 0 < b) (h
     ring
   have hs := hu.sqrt hy.ne'
   have hc := (((hs.pow 3).const_sub 1).const_mul (-(π / (2 * G * H ^ 2))))
-  have hfun : capAction G H =
-      fun x => -(π / (2 * G * H ^ 2)) * (1 - √(1 - (H * x) ^ 2) ^ 3) :=
-    funext fun x => capAction_eq_sqrt G hH x
-  rw [hfun]
-  refine hc.congr_deriv ?_
+  refine (hc.congr_of_eventuallyEq hfun).congr_deriv ?_
   have hsp : √(1 - (H * b) ^ 2) ≠ 0 := (Real.sqrt_pos.mpr hy).ne'
   rw [← mul_pow H b 2]
   simp only [Nat.cast_ofNat, Nat.add_one_sub_one]

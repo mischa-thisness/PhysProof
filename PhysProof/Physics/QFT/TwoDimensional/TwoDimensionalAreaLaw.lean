@@ -887,12 +887,19 @@ theorem wilsonLoop_eq (μ : Measure G) [μ.IsHaarMeasure] [IsProbabilityMeasure 
   ring
 
 theorem plaquette_product_expectation (μ : Measure G) [μ.IsHaarMeasure] [IsProbabilityMeasure μ]
-    {w : G → ℝ} (hw : Continuous w) (hcl : IsClassFunction w)
+    {w : G → ℝ} (hw : Continuous w) (hcl : IsClassFunction w) (hZ : plaquetteZ μ w ≠ 0)
     {ρ : G →* Matrix.unitaryGroup (Fin d) ℂ} (hρ : Continuous ρ) (hirr : IsIrreducible ρ)
     (A : ℕ) :
+    ∫ g : Fin A → G, ∏ i, (w (g i) / plaquetteZ μ w) ∂(Measure.pi fun _ => μ) = 1 ∧
     ∫ g : Fin A → G, (∏ i, (w (g i) / plaquetteZ μ w : ℂ)) *
         ((d : ℂ)⁻¹ * character ρ (List.ofFn g).prod) ∂(Measure.pi fun _ => μ) =
       (coefficient μ w ρ / plaquetteZ μ w) ^ A := by
+  refine ⟨?_, ?_⟩
+  · rw [integral_fintype_prod_eq_prod (fun _ : Fin A => fun g : G => w g / plaquetteZ μ w)]
+    have h1 : ∫ g, w g / plaquetteZ μ w ∂μ = 1 := by
+      rw [integral_div]
+      exact div_self hZ
+    simp only [h1, Finset.prod_const_one]
   have hd : (d : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hirr.1.ne'
   have h := row_integral μ hw hcl hρ hirr (fun _ : Fin A => True) (fun _ => 1) 1
   simp only [mul_one, Matrix.mul_one, if_true, inv_one, List.ofFn_const, List.prod_replicate,
