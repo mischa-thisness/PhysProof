@@ -79,8 +79,9 @@ theorem exists_rootSystem_of_finset {E : Type*} [NormedAddCommGroup E] [InnerPro
           rw [Submodule.span_le]
           rintro _ ⟨i, rfl⟩
           obtain ⟨y, hy⟩ := hL _ (hbT i)
-          exact ⟨y, Submodule.subset_span ((hR y).2 (by rw [hy]; exact hbT i)), hy⟩
-        obtain ⟨z, hz, hzx⟩ := h1 (hLW x)
+          exact Submodule.mem_map.2
+            ⟨y, Submodule.subset_span ((hR y).2 (by rw [hy]; exact hbT i)), hy⟩
+        obtain ⟨z, hz, hzx⟩ := Submodule.mem_map.1 (h1 (hLW x))
         have : z = x := L.injective hzx
         rw [← this]
         exact hz
@@ -170,10 +171,12 @@ theorem exists_rootSystem_of_finset {E : Type*} [NormedAddCommGroup E] [InnerPro
       | add x z _ _ hx hz => rw [inner_add_left, hx, hz, add_zero]
       | smul c x _ hx => rw [real_inner_smul_left, hx, mul_zero]
     exact hq _ ((hR q).1 ((hPQ q).2 (Or.inr hqQ))) (h3 _ (hLW q))
+  unfold RootSystem.IsIrreducible
   rintro ⟨P, Q, hP, hQ, hU, -, ho⟩
+  have hU2 : P ∪ Q = R := hU
   have hU' : ∀ x, x ∈ R ↔ x ∈ P ∨ x ∈ Q := by
     intro x
-    rw [← Finset.mem_union, hU]
+    rw [← Finset.mem_union, hU2]
   rcases (hU' y0).1 ((hR _).2 (by rw [hy0]; exact hhT)) with h | h
   · exact key P Q hU' ho h hQ
   · exact key Q P (fun x => (hU' x).trans or_comm)
@@ -286,23 +289,38 @@ theorem exists_rootSystem_of_int {κ : Type*} {r : ℕ} (S : Finset (ι → ℤ)
     intro p hp x hx
     obtain ⟨v, hv, rfl⟩ := Finset.mem_map.1 hx
     exact hp v hv
+  have a1 : ∀ i, inner ℝ (toE (b i)) (toE h) ≠ (0 : ℝ) := by
+    intro i
+    rw [inner_toE]
+    exact_mod_cast hbh i
+  have a2 : ∀ x ∈ S.map ⟨toE, toE_injective⟩, x ≠ 0 := by
+    refine hall (fun x => x ≠ 0) fun v hv hz => h0 v hv ?_
+    have h4 : (ip v v : ℝ) = 0 := by rw [← inner_toE, hz, inner_zero_left]
+    exact_mod_cast h4
+  have a3 : ∀ x ∈ S.map ⟨toE, toE_injective⟩, (2 : ℝ) • x ∉ S.map ⟨toE, toE_injective⟩ := by
+    refine hall (fun x => (2 : ℝ) • x ∉ S.map ⟨toE, toE_injective⟩) fun v hv hz => h2 v hv ?_
+    have h4 : toE ((2 : ℤ) • v) = (2 : ℝ) • toE v := by
+      rw [toE_smul]
+      norm_num
+    rw [← hmem, h4]
+    exact hz
+  have a4 : ∀ x ∈ S.map ⟨toE, toE_injective⟩, ∀ y ∈ S.map ⟨toE, toE_injective⟩, ∃ n : ℤ,
+      2 * inner ℝ y x = (n : ℝ) * inner ℝ x x ∧
+        y - (n : ℝ) • x ∈ S.map ⟨toE, toE_injective⟩ := by
+    intro x hx y hy
+    obtain ⟨a, ha, rfl⟩ := Finset.mem_map.1 hx
+    obtain ⟨v, hv, rfl⟩ := Finset.mem_map.1 hy
+    obtain ⟨n, hn1, hn2⟩ := hrefl a ha v hv
+    refine ⟨n, ?_, ?_⟩
+    · change 2 * inner ℝ (toE v) (toE a) = (n : ℝ) * inner ℝ (toE a) (toE a)
+      rw [inner_toE, inner_toE]
+      exact_mod_cast hn1
+    · change toE v - (n : ℝ) • toE a ∈ S.map ⟨toE, toE_injective⟩
+      rw [← toE_smul, ← toE_sub, hmem]
+      exact hn2
   obtain ⟨Φ, h1, h3⟩ := exists_rootSystem_of_finset (S.map ⟨toE, toE_injective⟩) (toE h)
-    (fun i => toE (b i)) ((hmem h).2 hh) (fun i => (hmem _).2 (hb i))
-    (fun i => by rw [inner_toE]; exact_mod_cast hbh i)
-    (hall _ hspan) hr
-    (hall _ fun v hv hz => h0 v hv (by
-      have h4 : (ip v v : ℝ) = 0 := by rw [← inner_toE, hz, inner_zero_left]
-      exact_mod_cast h4))
-    (hall _ fun v hv hz => h2 v hv (by
-      rw [← hmem, toE_smul]
-      exact_mod_cast hz))
-    (hall _ fun a ha => hall _ fun v hv => by
-      obtain ⟨n, hn1, hn2⟩ := hrefl a ha v hv
-      refine ⟨n, ?_, ?_⟩
-      · rw [inner_toE, inner_toE]
-        exact_mod_cast hn1
-      · rw [← toE_smul, ← toE_sub, hmem]
-        exact hn2)
+    (fun i => toE (b i)) ((hmem h).2 hh) (fun i => (hmem _).2 (hb i)) a1
+    (hall (fun x => x ∈ Submodule.span ℝ (Set.range fun i => toE (b i))) hspan) hr a2 a3 a4
   exact ⟨Φ, h1, by rw [h3, Finset.card_map]⟩
 
 theorem span_eq_top_of_single [DecidableEq ι] {κ : Type*} (b : κ → ι → ℤ)
@@ -312,7 +330,7 @@ theorem span_eq_top_of_single [DecidableEq ι] {κ : Type*} (b : κ → ι → �
   intro x _
   have hx : x = ∑ i, x i • toE (Pi.single i 1) := by
     ext j
-    simp [toE_apply, Pi.single_apply]
+    simp [toE_apply, Pi.single_apply, WithLp.ofLp_sum]
   rw [hx]
   exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (h i)
 
@@ -611,6 +629,15 @@ end Counting
 
 section Classical
 
+theorem card_arith (n : ℕ) : n * n - n = n * (n - 1) := by
+  rw [Nat.mul_sub, Nat.mul_one]
+
+theorem card_arith_BC (n : ℕ) (hn : 1 ≤ n) :
+    2 * n + n * (n - 1) * 2 + n = n * (2 * n + 1) := by
+  obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
+  rw [Nat.add_sub_cancel]
+  ring
+
 def hubFamily {n : ℕ} (z : Fin n) (u : Fin n → ℤ) (i : Fin n) : Fin n → ℤ :=
   if i = z then u else Pi.single z 1 + Pi.single i 1
 
@@ -631,7 +658,7 @@ theorem span_hubFamily {n : ℕ} (z : Fin n) (u : Fin n → ℤ)
 theorem span_hubB {n : ℕ} (z : Fin n) :
     Submodule.span ℝ (Set.range fun i => toE (hubFamily z (Pi.single z 1) i)) = ⊤ := by
   apply span_hubFamily
-  exact Submodule.subset_span ⟨z, by simp only [hubFamily, ite_true]⟩
+  exact Submodule.subset_span ⟨z, by simp [hubFamily]⟩
 
 theorem span_hubC {n : ℕ} (z : Fin n) :
     Submodule.span ℝ (Set.range fun i => toE (hubFamily z ((2 : ℤ) • Pi.single z 1) i)) = ⊤ := by
@@ -726,13 +753,7 @@ theorem exists_rootSystem_of_type_B (n : ℕ) (hn : 1 ≤ n) :
       · have h1 : 2 * ip v a = ip v a * ip a a := by rw [ha, mul_comm]
         exact ⟨ip v a, h1, by rw [mem_rootsB, ip_reflect a v _ h1]; exact hv⟩)
   refine ⟨Φ, h1, ?_⟩
-  rw [h2, card_rootsB]
-  obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
-  have h3 : (k + 1) * (k + 1) - (k + 1) = k * (k + 1) := by
-    rw [Nat.sub_eq_iff_eq_add (Nat.le_mul_of_pos_left _ (Nat.succ_pos k))]
-    ring
-  rw [h3]
-  ring
+  rw [h2, card_rootsB, card_arith n, card_arith_BC n hn]
 
 def rootsC (n : ℕ) : Finset (Fin n → ℤ) :=
   (unitVecs n).image (fun v => (2 : ℤ) • v) ∪ pairVecs n
@@ -823,13 +844,7 @@ theorem exists_rootSystem_of_type_C (n : ℕ) (hn : 1 ≤ n) :
         refine hv.imp_left fun hv' => ⟨hv'.1, ip_sub_smul_even v a _ hv'.2 ?_⟩
         exact Finset.dvd_sum fun i _ => Dvd.dvd.mul_right (hv'.2 i) _)
   refine ⟨Φ, h1, ?_⟩
-  rw [h2, card_rootsC]
-  obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
-  have h3 : (k + 1) * (k + 1) - (k + 1) = k * (k + 1) := by
-    rw [Nat.sub_eq_iff_eq_add (Nat.le_mul_of_pos_left _ (Nat.succ_pos k))]
-    ring
-  rw [h3]
-  ring
+  rw [h2, card_rootsC, card_arith n, card_arith_BC n hn]
 
 theorem ip_hubD_ne_zero {n : ℕ} (z w x i : Fin n) (hwz : w ≠ z) (hxz : x ≠ z) (hwx : w ≠ x) :
     ip (hubFamily z (Pi.single z 1 - Pi.single w 1) i) (Pi.single z 1 + Pi.single x 1) ≠ 0 := by
@@ -883,13 +898,10 @@ theorem exists_rootSystem_of_type_D (n : ℕ) (hn : 3 ≤ n) :
       have h1 : 2 * ip v a = ip v a * ip a a := by rw [ha, mul_comm]
       exact ⟨ip v a, h1, by rw [mem_pairVecs, ip_reflect a v _ h1]; exact hv⟩)
   refine ⟨Φ, h1, ?_⟩
-  rw [h2, card_pairVecs]
+  rw [h2, card_pairVecs, card_arith n]
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
-  have h3 : (k + 1) * (k + 1) - (k + 1) = k * (k + 1) := by
-    rw [Nat.sub_eq_iff_eq_add (Nat.le_mul_of_pos_left _ (Nat.succ_pos k))]
-    ring
   have h4 : 2 * (k + 1) - 1 = 2 * k + 1 := by omega
-  rw [h3, h4]
+  rw [h4, Nat.add_sub_cancel]
   ring
 
 def diffFamily (n : ℕ) (i : Fin n) : Fin (n + 1) → ℤ :=
@@ -909,17 +921,19 @@ theorem mem_span_diffFamily {n : ℕ} (v : Fin (n + 1) → ℤ) (hv : ∑ i, v i
     toE v ∈ Submodule.span ℝ (Set.range fun i => toE (diffFamily n i)) := by
   have h1 : toE v = ∑ i, (v i.castSucc : ℝ) • toE (diffFamily n i) := by
     ext j
-    simp only [PiLp.sum_apply, WithLp.ofLp_sum, WithLp.ofLp_smul, Finset.sum_apply, Pi.smul_apply,
+    simp only [WithLp.ofLp_sum, WithLp.ofLp_smul, Finset.sum_apply, Pi.smul_apply,
       PiLp.smul_apply, toE_apply, smul_eq_mul]
-    refine Fin.lastCases ?_ (fun j => ?_) j
-    · simp only [diffFamily_last]
+    induction j using Fin.lastCases with
+    | last =>
+      simp only [diffFamily_last]
       rw [Fin.sum_univ_castSucc] at hv
       have h2 : (∑ i : Fin n, (v i.castSucc : ℝ)) + (v (Fin.last n) : ℝ) = 0 := by
         exact_mod_cast hv
       push_cast
       rw [← Finset.sum_mul]
       linarith
-    · simp only [diffFamily_castSucc]
+    | cast j =>
+      simp only [diffFamily_castSucc]
       simp
   rw [h1]
   exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
@@ -931,7 +945,7 @@ theorem finrank_span_diffFamily (n : ℕ) :
     intro g hg j
     have h2 : (∑ i, g i • toE (diffFamily n i)) j.castSucc =
         (0 : EuclideanSpace ℝ (Fin (n + 1))) j.castSucc := by rw [hg]
-    simp only [PiLp.sum_apply, WithLp.ofLp_sum, WithLp.ofLp_smul, Finset.sum_apply, Pi.smul_apply,
+    simp only [WithLp.ofLp_sum, WithLp.ofLp_smul, Finset.sum_apply, Pi.smul_apply,
       PiLp.smul_apply, toE_apply, smul_eq_mul, diffFamily_castSucc] at h2
     simpa using h2
   rw [finrank_span_eq_card h1, Fintype.card_fin]
@@ -982,10 +996,7 @@ theorem exists_rootSystem_of_type_A (n : ℕ) (hn : 1 ≤ n) :
         rw [mem_diffVecs, ip_reflect a v _ h1]
         exact ⟨hv.1, sum_sub_smul_eq_zero v a _ hv.2 ha.2⟩⟩)
   refine ⟨Φ, h1, ?_⟩
-  have h3 : (n + 1) * (n + 1) - (n + 1) = n * (n + 1) := by
-    rw [Nat.sub_eq_iff_eq_add (Nat.le_mul_of_pos_left _ (Nat.succ_pos n))]
-    ring
-  rw [h2, card_diffVecs, h3]
+  rw [h2, card_diffVecs, card_arith (n + 1), Nat.add_sub_cancel]
   ring
 
 end Classical
@@ -1519,7 +1530,10 @@ theorem exists_rootSystem_of_dynkinType (τ : DynkinType) :
   | C n hn => exact exists_rootSystem_of_type_C n (by omega)
   | D n hn =>
     obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
-    exact exists_rootSystem_of_type_D (k + 1) (by omega)
+    obtain ⟨Φ, h1, h2⟩ := exists_rootSystem_of_type_D (k + 1) (by omega)
+    have h3 : 2 * (k + 1) - 1 = 2 * k + 1 := by omega
+    rw [h3] at h2
+    exact ⟨Φ, h1, h2⟩
   | E₆ =>
     obtain ⟨Φ, h1, h2⟩ := exists_rootSystem_of_type_E6
     exact ⟨Φ, h1, congrArg (· + 6) h2⟩

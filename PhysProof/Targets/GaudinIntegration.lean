@@ -126,8 +126,11 @@ theorem detK_snoc (K : X → X → ℂ) {n : ℕ} (x : Fin n → X) (y : X) :
 
 theorem measurable_detK {K : X → X → ℂ} (hK : Measurable fun p : X × X => K p.1 p.2) (n : ℕ) :
     Measurable fun x : Fin n → X => detK K x := by
-  have he : ∀ i j : Fin n, Measurable fun x : Fin n → X => K (x i) (x j) := fun i j =>
-    hK.comp ((measurable_pi_apply i).prodMk (measurable_pi_apply j))
+  have he : ∀ i j : Fin n, Measurable fun x : Fin n → X => K (x i) (x j) := by
+    intro i j
+    have hp : Measurable fun x : Fin n → X => (x i, x j) :=
+      (measurable_pi_apply i).prodMk (measurable_pi_apply j)
+    exact hK.comp hp
   simp only [detK, Matrix.det_apply', Matrix.of_apply]
   exact Finset.measurable_fun_sum _ fun σ _ =>
     (Finset.measurable_fun_prod _ fun i _ => he (σ i) i).const_mul _
@@ -145,7 +148,7 @@ theorem norm_detK_le {K : X → X → ℂ} {M : ℝ} (hM : ∀ x y, ‖K x y‖ 
     rw [norm_mul, hs, one_mul, norm_prod]
     calc ∏ i, ‖(Matrix.of fun i j => K (x i) (x j)) (σ i) i‖
         ≤ ∏ _i : Fin n, M :=
-          Finset.prod_le_prod (fun _ _ => norm_nonneg _) fun i _ => hM (x (σ i)) (x i)
+          Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) fun i _ => hM (x (σ i)) (x i)
       _ = M ^ n := by rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
   refine (Finset.sum_le_sum hterm).trans (le_of_eq ?_)
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_perm, Fintype.card_fin, nsmul_eq_mul]

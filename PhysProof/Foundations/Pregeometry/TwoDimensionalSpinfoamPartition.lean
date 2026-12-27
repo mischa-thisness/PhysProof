@@ -116,7 +116,6 @@ noncomputable def edgeAmplitude (label : M.Face → ℕ+) : M.Edge → ℝ :=
         then ((label (M.faceOf d) : ℕ) : ℝ)⁻¹ else 0)
       (by
         intro d
-        dsimp only
         rw [M.flip_flip]
         by_cases hd : label (M.faceOf d) = label (M.faceOf (M.flip d))
         · rw [if_pos hd, if_pos hd.symm, hd]
@@ -146,7 +145,6 @@ theorem vertexAmplitude_vertexOf {label : M.Face → ℕ+} (h : M.EdgeCompatible
   have h1 : M.rotation.SameCycle (M.corner (M.vertexOf d)) d :=
     M.vertexOf_eq_iff.mp (M.vertexOf_corner _)
   have h2 := invariant_of_sameCycle (h := fun d => label (M.faceOf d)) h.rotation h1
-  dsimp only at h2
   rw [vertexAmplitude, h2]
 
 theorem edgeCompatible_iff_constant [Nonempty D] (label : M.Face → ℕ+) :
@@ -297,9 +295,8 @@ theorem edgeOf_eq_iff_or {a d : D} : M.edgeOf a = M.edgeOf d ↔ a = d ∨ a = M
   constructor
   · intro h
     have h1 := invariant_of_sameCycle (h := fun x => ({x, M.flip x} : Set D))
-      (by intro x; dsimp only; rw [M.flip_flip, Set.pair_comm]) h
+      (by intro x; rw [M.flip_flip, Set.pair_comm]) h
     have h2 : a ∈ ({d, M.flip d} : Set D) := by
-      dsimp only at h1
       rw [← h1]
       exact Set.mem_insert _ _
     simpa using h2
@@ -310,7 +307,8 @@ theorem edgeOf_eq_iff_or {a d : D} : M.edgeOf a = M.edgeOf d ↔ a = d ∨ a = M
 theorem two_mul_card_edge [Fintype D] : 2 * Fintype.card M.Edge = Fintype.card D := by
   classical
   have h := Finset.card_eq_sum_card_fiberwise (s := (Finset.univ : Finset D))
-    (t := (Finset.univ : Finset M.Edge)) (f := M.edgeOf) (fun _ _ => Finset.mem_coe.mpr (Finset.mem_univ _))
+    (t := (Finset.univ : Finset M.Edge)) (f := M.edgeOf)
+    (fun _ _ => Finset.mem_coe.mpr (Finset.mem_univ _))
   have h2 : ∀ e : M.Edge, (Finset.univ.filter fun a => M.edgeOf a = e).card = 2 := by
     intro e
     obtain ⟨d, rfl⟩ := M.edgeOf_surjective e
@@ -344,8 +342,8 @@ variable (n : ℕ) [NeZero n]
 
 theorem half_add_half : (n : ZMod (2 * n)) + n = 0 := by
   have h := ZMod.natCast_self (2 * n)
-  rw [Nat.cast_mul, Nat.cast_ofNat, two_mul] at h
-  exact h
+  rw [Nat.cast_mul, Nat.cast_ofNat] at h
+  exact (two_mul (n : ZMod (2 * n))).symm.trans h
 
 def oppositeSidesPolygon : CellularSurface (ZMod (2 * n)) where
   rotation := Equiv.addRight 1
@@ -395,7 +393,7 @@ theorem card_face_polygon_of_even (hn : Even n) :
     exact ⟨m, by
       calc n * n = n * (m + m) := congrArg (n * ·) hm
         _ = 2 * n * m := by ring⟩
-  refine addRight_sameCycle _ (-d * (n + 1)) d 0 ?_
+  refine addRight_sameCycle _ (-d * ((n : ZMod (2 * n)) + 1)) d 0 ?_
   linear_combination (-d) * h1 + (-d) * half_add_half n
 
 theorem card_face_polygon_of_odd (hn : Odd n) :
@@ -462,8 +460,10 @@ theorem torus_not_summable : ¬ Summable (oppositeSidesPolygon 2).weight := by
 theorem octagon_and_decagon_genus_two :
     (oppositeSidesPolygon 4).partitionFunction = Real.pi ^ 2 / 6 ∧
       (oppositeSidesPolygon 5).partitionFunction = Real.pi ^ 2 / 6 :=
-  ⟨(oppositeSidesPolygon 4).partitionFunction_genus_two ((eulerChar_even_polygon 2).trans (by norm_num)),
-    (oppositeSidesPolygon 5).partitionFunction_genus_two ((eulerChar_odd_polygon 2).trans (by norm_num))⟩
+  ⟨(oppositeSidesPolygon 4).partitionFunction_genus_two
+      ((eulerChar_even_polygon 2).trans (by norm_num)),
+    (oppositeSidesPolygon 5).partitionFunction_genus_two
+      ((eulerChar_odd_polygon 2).trans (by norm_num))⟩
 
 theorem exists_surface_of_genus (g : ℕ) :
     ∃ M : CellularSurface (ZMod (2 * (2 * g + 1))), M.eulerChar = 2 - 2 * g :=
