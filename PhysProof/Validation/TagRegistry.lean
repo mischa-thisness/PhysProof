@@ -1916,9 +1916,9 @@ add_to_phys_tag "PP-0331" "Plaquette holonomy F" PhysProof.UnitaryBundleLift.Ide
 add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.UnitaryBundleLift.Identification.norm_rectHolonomy_sub_area_le
 add_to_lit_ref ARXIV "1307.3376" "Eq. (12) small loops" PhysProof.UnitaryBundleLift.Identification.norm_rectHolonomy_sub_area_le
 
-add_to_phys_tag "PP-0332" "Even-torus Wilson RP" PhysProof.WilsonEvenTorusLinkReflection.internalTangentLinkTraceEven_pair_nonneg
-add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.WilsonEvenTorusLinkReflection.internalTangentLinkTraceEven_pair_nonneg
-add_to_lit_ref BIB "OsterwalderSeiler1978" "Even-torus link RP" PhysProof.WilsonEvenTorusLinkReflection.internalTangentLinkTraceEven_pair_nonneg
+add_to_phys_tag "PP-0332" "Even-torus Wilson RP" PhysProof.WilsonEvenTorusLinkReflection.scalar_link_reflection_positive_even
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.WilsonEvenTorusLinkReflection.scalar_link_reflection_positive_even
+add_to_lit_ref BIB "OsterwalderSeiler1978" "Even-torus link RP" PhysProof.WilsonEvenTorusLinkReflection.scalar_link_reflection_positive_even
 
 add_to_phys_tag "PP-0333" "Quantum spin KMS limit" Papers.arxiv_2508_15907.cor_thermodynamic_limit
 add_to_phys_tier kernel_pure "many-body-condensed" Papers.arxiv_2508_15907.cor_thermodynamic_limit
@@ -2407,7 +2407,7 @@ assert_premises_not_refutable PhysProof.UniformStripFourierExtension.differentia
 assert_premises_not_refutable PhysProof.UnboundedOperator.nelson_analytic_vector_ess_self_adjoint_axiom
 assert_premises_not_refutable PhysProof.minlos_extension
 assert_premises_not_refutable PhysProof.UnitaryBundleLift.Identification.norm_rectHolonomy_sub_area_le
-assert_premises_not_refutable PhysProof.WilsonEvenTorusLinkReflection.internalTangentLinkTraceEven_pair_nonneg
+assert_premises_not_refutable PhysProof.WilsonEvenTorusLinkReflection.scalar_link_reflection_positive_even
 assert_premises_not_refutable Papers.arxiv_2508_15907.cor_thermodynamic_limit
 assert_premises_not_refutable Papers.arxiv_2306_08449.exists_simple_det_subobject
 assert_premises_not_refutable PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.isPerfectTensor_wheelFiveQubitState

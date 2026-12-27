@@ -1418,11 +1418,12 @@ headline_scope PhysProof.UnitaryBundleLift.Identification.norm_rectHolonomy_sub_
   (axioms := [])
   (not_verified := "Non-constant general curved principal-bundle Ambrose-Singer Lie-algebra generation.")
 
-headline_scope PhysProof.WilsonEvenTorusLinkReflection.internalTangentLinkTraceEven_pair_nonneg
+headline_scope PhysProof.WilsonEvenTorusLinkReflection.scalar_link_reflection_positive_even
   (pillar := "qft-gauge-geometry")
-  (source := "Osterwalder-Seiler (1978): link reflection positivity of the Wilson lattice gauge Gibbs measure on general even periodic tori (Z/2mZ)^d for all d >= 1 and beta >= 0.")
-  (grade := whole)
+  (source := "Osterwalder-Seiler (1978): link reflection positivity of the SU(N) Wilson lattice gauge Gibbs measure on even periodic tori (Z/2mZ)^d for beta >= 0.")
+  (grade := clauses "bounded measurable real observables of links in one half")
   (axioms := [])
+  (not_verified := "Complex-valued observables, and observables that use links crossing the two cuts.")
 
 
 headline_scope PhysProof.BorelPVM.spectral_theoremB_operator
