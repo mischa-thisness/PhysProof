@@ -126,18 +126,18 @@ theorem contDiff_fieldStrength (A : GaugeField 𝔸) (μ ν : Fin 4) :
 theorem yangMillsCurrent_unitaryGaugeTransform {g : (Fin 4 → ℝ) → 𝔸}
     (hg : ContDiff ℝ ⊤ g) (hu : ∀ x, g x ∈ unitary 𝔸) (A : GaugeField 𝔸)
     (x : Fin 4 → ℝ) (ν : Fin 4) :
-    (∑ μ : Fin 4, covariantDerivative ringBracket (unitaryGaugeTransform g hg A)
+    (∑ μ : Fin 4, minkowskiMetric μ μ •
+        covariantDerivative ringBracket (unitaryGaugeTransform g hg A)
         (fun y => fieldStrength ringBracket (unitaryGaugeTransform g hg A) y μ ν) x μ) =
-      g x * (∑ μ : Fin 4, covariantDerivative ringBracket A
+      g x * (∑ μ : Fin 4, minkowskiMetric μ μ • covariantDerivative ringBracket A
         (fun y => fieldStrength ringBracket A y μ ν) x μ) * star (g x) := by
   rw [Finset.mul_sum, Finset.sum_mul]
   refine Finset.sum_congr rfl fun μ _ => ?_
   have hF : (fun y => fieldStrength ringBracket (unitaryGaugeTransform g hg A) y μ ν) =
       fun y => g y * fieldStrength ringBracket A y μ ν * star (g y) :=
     funext fun y => fieldStrength_unitaryGaugeTransform hg hu A y μ ν
-  rw [hF]
-  exact covariantDerivative_unitaryGauge hg hu A
-    ((contDiff_fieldStrength A μ ν).differentiable (by simp) x) μ
+  rw [hF, covariantDerivative_unitaryGauge hg hu A
+    ((contDiff_fieldStrength A μ ν).differentiable (by simp) x) μ, mul_smul_comm, smul_mul_assoc]
 
 theorem isYangMillsSolution_unitaryGaugeTransform_iff {g : (Fin 4 → ℝ) → 𝔸}
     (hg : ContDiff ℝ ⊤ g) (hu : ∀ x, g x ∈ unitary 𝔸) (A : GaugeField 𝔸) :
@@ -483,11 +483,11 @@ theorem skewAdjoint_fails_without_unitarity :
   norm_num at h00
 
 theorem su2Field_yangMillsCurrent (x : Fin 4 → ℝ) :
-    (∑ μ : Fin 4, covariantDerivative ringBracket su2Field
+    (∑ μ : Fin 4, minkowskiMetric μ μ • covariantDerivative ringBracket su2Field
         (fun y => fieldStrength ringBracket su2Field y μ 1) x μ) =
-      !![0, -4 * Complex.I; -4 * Complex.I, 0] := by
+      !![0, 4 * Complex.I; 4 * Complex.I, 0] := by
   simp only [su2Field, fieldStrength_const, covariantDerivative]
-  simp [Fin.sum_univ_four, constGaugeField, ringBracket]
+  simp [Fin.sum_univ_four, constGaugeField, ringBracket, minkowskiMetric]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [isx, isz] <;> ring_nf
 

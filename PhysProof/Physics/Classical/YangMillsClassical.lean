@@ -240,7 +240,7 @@ def isYangMillsSolution {gAlg : Type*} [NormedAddCommGroup gAlg]
     (bracket : gAlg → gAlg → gAlg)
     (A : GaugeField gAlg) : Prop :=
   ∀ x : Fin 4 → ℝ, ∀ nu : Fin 4,
-    (∑ mu : Fin 4,
+    (∑ mu : Fin 4, minkowskiMetric mu mu •
       covariantDerivative bracket A
         (fun y => fieldStrength bracket A y mu nu) x mu) = 0
 
