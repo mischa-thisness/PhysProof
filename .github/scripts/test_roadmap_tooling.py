@@ -308,21 +308,6 @@ class IsolatedFixtureAndNegativeTests(unittest.TestCase):
             self.assertEqual(st2["sorrys"], 1)
             self.assertEqual(st2["theorems"], 1)
 
-    def test_update_status_counts_open_proofs_but_not_the_option_name(self) -> None:
-        for line, expected in (
-            ("theorem a : True := by sorry", 1),
-            ("set_option warn.sorry false", 0),
-            ("  withOptions (·.setBool `warn.sorry false) do", 0),
-            ("set_option warn.sorry false in theorem a : True := by sorry", 1),
-            ("theorem a : True := by sorry -- hidden by warn.sorry", 1),
-            ("example : True := by exact my_warn.sorry", 1),
-            ("theorem a : True := h.sorry", 1),
-        ):
-            with self.subTest(line=line), tempfile.TemporaryDirectory() as td:
-                lean = Path(td) / "A.lean"
-                lean.write_text(line + "\n", encoding="utf-8")
-                self.assertEqual(update_status.scan_lean_files([lean]).sorrys, expected)
-
     def test_update_status_writes_nothing_when_tags_have_no_module(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             repo = _make_mini_repo(Path(td))

@@ -37,8 +37,7 @@ DECL_AXIOM_RE = re.compile(
     r"^\s*(?:@\[[^\]]*\]\s*)*(?:(?:public|private|protected|noncomputable|unsafe)\s+)*axiom\s+(?:[^\W\d]|«)",
     re.MULTILINE,
 )
-# `warn.sorry` is the name of a Lean option, not an open proof.
-SORRY_TOKEN_RE = re.compile(r"(?<!\bwarn\.)\bsorry\b")
+SORRY_TOKEN_RE = re.compile(r"\bsorry\b")
 
 GRADE_ORDER = (
     "whole",
