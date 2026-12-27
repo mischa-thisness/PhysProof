@@ -177,7 +177,7 @@ theorem threeLayer_div_twoLayer_tendsto_atTop :
         exact absurd h (Nat.not_le.mpr (by positivity))
       · exact h0
     have h1 := twoLayerCount_pos n
-    exact div_pos (by exact_mod_cast h1) (by exact_mod_cast h2)
+    exact Set.mem_Ioi.mpr (div_pos (Nat.cast_pos.mpr h1) (Nat.cast_pos.mpr h2))
   refine h.inv_tendsto_nhdsGT_zero.congr fun n => ?_
   rw [Pi.inv_apply, inv_div]
 
