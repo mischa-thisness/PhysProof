@@ -23,8 +23,8 @@ theorem layerMean_tendsto {a φ : ℝ × ℝ → ℝ} (ha : ContDiff ℝ ∞ a) 
     ((contDiff_dS heS).continuous.comp (Continuous.prodMk continuous_id continuous_const))
   have h3 := tendsto_boundary_layerG_swap ha.continuous hpos (m := fun t => edgeT a φ (1, t))
     (heT.continuous.comp (Continuous.prodMk continuous_const continuous_id))
-  have h4 := tendsto_layerG_double (ha.of_le (by simp)) hpos
-    ((contDiff_dS heT).of_le (by simp))
+  have h4 := tendsto_layerG_double (ha.of_le (mod_cast le_top)) hpos
+    ((contDiff_dS heT).of_le (mod_cast le_top))
   have h := (((h1.sub h2).sub h3).add h4).const_mul 4
   have hfun : layerMean a φ = fun ρ => 4 * (edgeS a φ (1, 1) *
       (ρ * layerG (ρ * boxVol a 1 1)) -

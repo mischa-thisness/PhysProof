@@ -64,30 +64,37 @@ theorem hasDerivAt_avgS_line {f : ℝ × ℝ → ℝ} (hf : ContDiff ℝ ∞ f) 
   have hd := hasFDerivAt_integral_of_contDiffOn (𝕜 := ℝ) (μ := (volume : Measure ℝ))
     (x₀ := (s, t)) (u := univ) univ_mem (isCompact_Icc (a := (0 : ℝ)) (b := 1))
     (measure_Ioc_lt_top (a := (0 : ℝ)) (b := 1)).ne Ioc_subset_Icc_self
-    (hg.of_le (by simp)).contDiffOn
+    (hg.of_le (mod_cast le_top)).contDiffOn
   have hfun : avgS f = fun p => ∫ σ in Ioc (0 : ℝ) 1, f (σ * p.1, p.2) := by
     funext p
     exact intervalIntegral.integral_of_le zero_le_one
   have hin : ∀ σ : ℝ, HasFDerivAt (fun p : ℝ × ℝ => f (σ * p.1, p.2))
-      ((fderiv ℝ f (σ * s, t)).comp ((σ • ContinuousLinearMap.fst ℝ ℝ ℝ).prod
-        (ContinuousLinearMap.snd ℝ ℝ ℝ))) (s, t) := fun σ =>
-    HasFDerivAt.comp (s, t) (f := fun p : ℝ × ℝ => (σ * p.1, p.2))
-      ((hf.differentiable (by simp)) (σ * s, t)).hasFDerivAt
-      ((hasFDerivAt_fst.const_mul σ).prodMk hasFDerivAt_snd)
+      ((fderiv ℝ f (σ * s, t)).comp
+        (σ • (ContinuousLinearMap.fst ℝ ℝ ℝ).prod (0 : (ℝ × ℝ) →L[ℝ] ℝ) +
+          (0 : (ℝ × ℝ) →L[ℝ] ℝ).prod (ContinuousLinearMap.snd ℝ ℝ ℝ))) (s, t) := by
+    intro σ
+    have hlin : HasFDerivAt (fun p : ℝ × ℝ => (σ * p.1, p.2))
+        (σ • (ContinuousLinearMap.fst ℝ ℝ ℝ).prod (0 : (ℝ × ℝ) →L[ℝ] ℝ) +
+          (0 : (ℝ × ℝ) →L[ℝ] ℝ).prod (ContinuousLinearMap.snd ℝ ℝ ℝ)) (s, t) :=
+      ((hasFDerivAt_fst.const_mul σ).prodMk hasFDerivAt_snd).congr_fderiv (by ext <;> simp)
+    exact HasFDerivAt.comp (s, t) (f := fun p : ℝ × ℝ => (σ * p.1, p.2))
+      ((hf.differentiable (by simp)) (σ * s, t)).hasFDerivAt hlin
   have hcont : Continuous fun σ : ℝ => fderiv ℝ (fun p : ℝ × ℝ => f (σ * p.1, p.2)) (s, t) := by
     have he : (fun σ : ℝ => fderiv ℝ (fun p : ℝ × ℝ => f (σ * p.1, p.2)) (s, t)) =
-        fun σ => (fderiv ℝ f (σ * s, t)).comp ((σ • ContinuousLinearMap.fst ℝ ℝ ℝ).prod
-        (ContinuousLinearMap.snd ℝ ℝ ℝ)) := by
+        fun σ => (fderiv ℝ f (σ * s, t)).comp
+          (σ • (ContinuousLinearMap.fst ℝ ℝ ℝ).prod (0 : (ℝ × ℝ) →L[ℝ] ℝ) +
+            (0 : (ℝ × ℝ) →L[ℝ] ℝ).prod (ContinuousLinearMap.snd ℝ ℝ ℝ)) := by
       funext σ
       exact (hin σ).fderiv
     rw [he]
     have hc1 : Continuous fun σ : ℝ => fderiv ℝ f (σ * s, t) :=
       (hf.continuous_fderiv (by simp)).comp (by fun_prop)
-    have hc2 : Continuous fun σ : ℝ => (σ • ContinuousLinearMap.fst ℝ ℝ ℝ).prod
-        (ContinuousLinearMap.snd ℝ ℝ ℝ) := by
-      fun_prop
-    exact hc1.clm_comp hc2
-  rw [hfun, hd.fderiv, ContinuousLinearMap.integral_apply
+    exact hc1.clm_comp ((continuous_id.smul continuous_const).add continuous_const)
+  have hd' : HasFDerivAt (avgS f)
+      (∫ σ in Ioc (0 : ℝ) 1, fderiv ℝ (fun p : ℝ × ℝ => f (σ * p.1, p.2)) (s, t)) (s, t) := by
+    rw [hfun]
+    exact hd
+  rw [hd'.fderiv, ContinuousLinearMap.integral_apply
     ((hcont.integrableOn_Icc (a := 0) (b := 1)).mono_set Ioc_subset_Icc_self),
     intervalIntegral.integral_of_le zero_le_one]
   refine integral_congr_ae (Eventually.of_forall fun σ => ?_)
@@ -109,7 +116,8 @@ theorem dS_avgS_zero {f : ℝ × ℝ → ℝ} (hf : ContDiff ℝ ∞ f) (t : ℝ
       ext <;> simp
     rw [hv, map_smul, mul_zero, smul_eq_mul]
     rfl
-  simp only [h]
+  refine (intervalIntegral.integral_congr (g := fun σ => σ * dS f (0, t))
+    fun σ _ => h σ).trans ?_
   rw [intervalIntegral.integral_mul_const, integral_id]
   ring
 
@@ -327,8 +335,11 @@ theorem firstPrimitive_eq (ha : ContDiff ℝ ∞ a) (hpos : ∀ p, 0 < a p) (ρ 
     firstPrimitive a ρ s t =
       ratioT a (s, t) * (ρ * (t * avgT a (s, t)) * layerG1 (ρ * boxVol a s t)) := by
   have h := (avgT_pos ha.continuous hpos (s, t)).ne'
+  have h' : volAvg a (s, t) = volAvg a (s, t) / avgT a (s, t) * avgT a (s, t) :=
+    (div_mul_cancel₀ _ h).symm
   rw [firstPrimitive, ratioT]
-  field_simp
+  conv_lhs => rw [h']
+  ring
 
 theorem dT_ratioS_zero (ha : ContDiff ℝ ∞ a) (hpos : ∀ p, 0 < a p) (hφ : ContDiff ℝ ∞ φ)
     (t : ℝ) : dT (ratioS a φ) (0, t) = dT φ (0, t) := by
@@ -373,9 +384,11 @@ theorem layerMean_identity (ha : ContDiff ℝ ∞ a) (hpos : ∀ p, 0 < a p) (h�
     intro s
     rw [← ibp_t ha hrS ρ s, ← intervalIntegral.integral_const_mul]
     refine intervalIntegral.integral_congr fun t _ => ?_
-    have h := (avgS_pos ha.continuous hpos (s, t)).ne'
-    simp only [ratioS]
-    field_simp
+    have h : ratioS a φ (s, t) * avgS a (s, t) = φ (s, t) * a (s, t) :=
+      div_mul_cancel₀ _ (avgS_pos ha.continuous hpos (s, t)).ne'
+    change ρ * (φ (s, t) * a (s, t) * layerK (ρ * boxVol a s t)) =
+      ratioS a φ (s, t) * (ρ * avgS a (s, t) * layerK (ρ * boxVol a s t))
+    linear_combination (-(ρ * layerK (ρ * boxVol a s t))) * h
   have hsum : ρ * (∫ s in (0 : ℝ)..1, ∫ t in (0 : ℝ)..1, φ (s, t) * a (s, t) *
       layerK (ρ * boxVol a s t)) =
       (∫ s in (0 : ℝ)..1, ratioS a φ (s, 1) * firstPrimitive a ρ s 1) -
@@ -437,11 +450,19 @@ theorem layerMean_identity (ha : ContDiff ℝ ∞ a) (hpos : ∀ p, 0 < a p) (h�
       refine Continuous.intervalIntegrable ?_ 0 1
       refine intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' ?_ 0 1
       exact hG.comp continuous_swap
-    rw [interval_swap (F := fun p => dT (ratioS a φ) p * firstPrimitive a ρ p.1 p.2) hF,
-      interval_swap (F := fun p => dS (edgeT a φ) p * layerG (ρ * boxVol a p.1 p.2)) hG]
+    have hsw1 : (∫ s in (0 : ℝ)..1, ∫ t in (0 : ℝ)..1,
+        dT (ratioS a φ) (s, t) * firstPrimitive a ρ s t) =
+        ∫ t in (0 : ℝ)..1, ∫ s in (0 : ℝ)..1,
+          dT (ratioS a φ) (s, t) * firstPrimitive a ρ s t := interval_swap hF 0 1 0 1
+    have hsw2 : (∫ s in (0 : ℝ)..1, ∫ t in (0 : ℝ)..1,
+        dS (edgeT a φ) (s, t) * layerG (ρ * boxVol a s t)) =
+        ∫ t in (0 : ℝ)..1, ∫ s in (0 : ℝ)..1,
+          dS (edgeT a φ) (s, t) * layerG (ρ * boxVol a s t) := interval_swap hG 0 1 0 1
+    rw [hsw1, hsw2]
     simp only [hsecond]
-    rw [intervalIntegral.integral_sub (hi1.add hi2) hi3, intervalIntegral.integral_add hi1 hi2,
-      intervalIntegral.integral_div, integral_dT hφ]
+    refine (intervalIntegral.integral_sub (hi1.add hi2) hi3).trans ?_
+    refine congrArg₂ (· - ·) ((intervalIntegral.integral_add hi1 hi2).trans ?_) rfl
+    rw [intervalIntegral.integral_div, integral_dT hφ]
   have hmean : layerMean a φ ρ = -2 * ρ * φ (0, 0) + 4 * ρ *
       (ρ * (∫ s in (0 : ℝ)..1, ∫ t in (0 : ℝ)..1, φ (s, t) * a (s, t) *
         layerK (ρ * boxVol a s t))) := by
@@ -485,7 +506,13 @@ theorem dS_edgeT_origin (ha : ContDiff ℝ ∞ a) (hpos : ∀ p, 0 < a p) (hφ :
       (hasDerivAt_dS ha 0 0) hne)).sub
     (((hasDerivAt_dS hφ 0 0).mul (hasDerivAt_dS hav' 0 0)).div
       (hasDerivAt_dS hav 0 0) (by rw [e0]; exact hne))
-  have h3 := h1.unique h2
+  have h3 : dS (edgeT a φ) (0, 0) = dS (dT φ) (0, 0) +
+      ((dS φ (0, 0) * dT a (0, 0) + φ (0, 0) * dS (dT a) (0, 0)) * a (0, 0) -
+        φ (0, 0) * dT a (0, 0) * dS a (0, 0)) / a (0, 0) ^ 2 -
+      ((dS φ (0, 0) * avgS (dT a) (0, 0) + φ (0, 0) * dS (avgS (dT a)) (0, 0)) *
+          avgS a (0, 0) -
+        φ (0, 0) * avgS (dT a) (0, 0) * dS (avgS a) (0, 0)) / avgS a (0, 0) ^ 2 :=
+    h1.unique h2
   have hlogT : (fun q => fderiv ℝ (fun p => Real.log (a p)) q (0, 1)) =
       fun q => dT a q / a q := by
     funext q
@@ -493,8 +520,9 @@ theorem dS_edgeT_origin (ha : ContDiff ℝ ∞ a) (hpos : ∀ p, 0 < a p) (hφ :
     rw [h.fderiv]
     simp [dT, div_eq_inv_mul]
   have hlogsm : ContDiff ℝ ∞ (fun q => dT a q / a q) := hda.div ha fun p => (hpos p).ne'
-  have h4 := (hasDerivAt_dS hlogsm 0 0).unique
-    ((hasDerivAt_dS hda 0 0).div (hasDerivAt_dS ha 0 0) hne)
+  have h4 : dS (fun q => dT a q / a q) (0, 0) =
+      (dS (dT a) (0, 0) * a (0, 0) - dT a (0, 0) * dS a (0, 0)) / a (0, 0) ^ 2 :=
+    (hasDerivAt_dS hlogsm 0 0).unique ((hasDerivAt_dS hda 0 0).div (hasDerivAt_dS ha 0 0) hne)
   have hmix : mixedST (fun p => Real.log (a p)) (0, 0) = dS (fun q => dT a q / a q) (0, 0) := by
     rw [mixedST, hlogT]
     rfl
