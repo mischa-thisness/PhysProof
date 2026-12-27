@@ -84,9 +84,12 @@ theorem conformal_factor_pos_of_finrank [FiniteDimensional ℝ V] (hd : 3 ≤ Mo
   scale_pos_of_finrank hd hg (hh.pullback A)
     (LinearMap.ext fun v => LinearMap.ext fun w => hc v w)
 
+noncomputable def euclideanForm (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E] :
+    E →L[ℝ] E →L[ℝ] ℝ := innerSL ℝ
+
 noncomputable def minkowskiForm (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E] :
     (ℝ × E) →L[ℝ] (ℝ × E) →L[ℝ] ℝ :=
-  (innerSL ℝ : E →L[ℝ] E →L[ℝ] ℝ).bilinearComp (ContinuousLinearMap.snd ℝ ℝ E)
+  (euclideanForm E).bilinearComp (ContinuousLinearMap.snd ℝ ℝ E)
     (ContinuousLinearMap.snd ℝ ℝ E) -
     (ContinuousLinearMap.mul ℝ ℝ).bilinearComp (ContinuousLinearMap.fst ℝ ℝ E)
       (ContinuousLinearMap.fst ℝ ℝ E)
