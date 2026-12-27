@@ -3,6 +3,7 @@ import PhysProof.Foundations.Pregeometry.ThreeLayerOrders
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.Fintype.CardEmbedding
 import Mathlib.Data.Fintype.Pi
+import Mathlib.Algebra.Group.Action.Defs
 import Mathlib.Data.Finset.Sigma
 import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
@@ -136,7 +137,7 @@ theorem heightRank_lt_iff {n : ℕ} {P : PartialOrder (Fin n)} (hP : IsTotalOrde
   rcases totalOrder_trichotomy hP x y with h1 | h1 | h1
   · exact h1
   · exact absurd h (by rw [h1]; exact lt_irrefl _)
-  · exact absurd (heightRank_lt P h1) (lt_asymm h)
+  · exact absurd h (lt_asymm (heightRank_lt P h1))
 
 theorem totalOrder_ncard_le (n : ℕ) :
     {P : PartialOrder (Fin n) | IsTotalOrder P}.ncard ≤ n.factorial := by

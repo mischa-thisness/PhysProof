@@ -2,6 +2,7 @@ import PhysProof.Linter
 import PhysProof.Foundations.Pregeometry.ThreeLayerOrders
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.Fintype.Pi
+import Mathlib.Algebra.Group.Action.Defs
 import Mathlib.Data.Finset.Sigma
 import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
@@ -64,6 +65,7 @@ theorem mem_top_iff (h : IsFullLayering A B C R S) (x : α) :
       exact absurd ⟨c, (layeredOrder_lt_middle_top hAB hAC hBC R S h hc).mpr hs⟩ hx
     · exact h
 
+include hAB hBC in
 theorem mem_middle_iff (h : IsFullLayering A B C R S) (x : α) :
     x ∈ B ↔ x ∉ A ∧ x ∉ C := by
   constructor
