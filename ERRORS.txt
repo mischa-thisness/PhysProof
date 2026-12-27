@@ -1,5 +1,5 @@
 branch claude/burst-curved-field
-commit 086c065af047e1a1031a60360c3b31177aaa16ec
+commit fce7796e065425c2d809409158ff9a668f10ab11
 base   ebddd9989b53157e9e1cf3fe6e5105c85e26eff4
 
 PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalCurvature.lean
@@ -13,16 +13,32 @@ PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/GreenHyperbolicFunctor.lean
 FAIL    PhysProof/Physics/QFT/LCQFTFreeScalar/KleinGordonFunctor.lean
 PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/Minkowski2LCQFT.lean
 PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/Minkowski2Wave.lean
+BLOCKED PhysProof/Physics/QFT/LCQFTFreeScalar/PotentialNoncommutative.lean  by PhysProof.Physics.QFT.LCQFTFreeScalar.KleinGordonFunctor
 PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/PotentialVolterra.lean
 PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/PotentialWave.lean
 PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/RegionPotentialGreen.lean
 PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/RegionTimeSlice.lean
 PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/WeylAlgebra.lean
 
-passed 15, failed 1, blocked 0 (a file is blocked if a file it imports failed)  13s
+passed 15, failed 1, blocked 1 (a file is blocked if a file it imports failed)  24s
 
 
-error: PhysProof/Physics/QFT/LCQFTFreeScalar/KleinGordonFunctor.lean:1:0: import PhysProof.Physics.QFT.LCQFTFreeScalar.ConformalMorphism failed, environment already contains 'PhysProof.LCQFT.FreeScalar.Minkowski2.conformal_linear_null_diag' from PhysProof.Physics.QFT.LCQFTFreeScalar.ConformalCurvatureNaturality
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/KleinGordonFunctor.lean:36:31: Invalid field `scalarCurvature_map`: The environment does not contain `PhysProof.LCQFT.FreeScalar.Minkowski2.ConformalRegion.scalarCurvature_map`, so it is not possible to project the field `scalarCurvature_map` from an expression
+  ψ
+of type `ConformalRegion`
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/KleinGordonFunctor.lean:36:22: unsolved goals
+m ξ : ℝ
+ψ x : ConformalRegion
+hx : ConformalIsoMorphism ψ x
+⊢ ∀ {x_1 : ℝ × ℝ},
+    x_1 ∈ ψ.region.carrier → m ^ 2 + ξ * x.scalarCurvature (hx.map x_1) = m ^ 2 + ξ * ψ.scalarCurvature x_1
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/KleinGordonFunctor.lean:200:8: typeclass instance problem is stuck
+  InvolutiveInv ?m.92
+
+Note: Lean will not try to resolve this typeclass instance problem because the type argument to `InvolutiveInv` is a metavariable. This argument must be fully determined before Lean will try to resolve the typeclass.
+
+Hint: Adding type annotations and supplying implicit arguments to functions can give Lean more information for typeclass resolution. For example, if you have a variable `x` that you intend to be a `Nat`, but Lean reports it as having an unresolved type like `?m`, replacing `x` with `(x : Nat)` can get typeclass resolution un-stuck.
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/KleinGordonFunctor.lean:212:0: assert_pure_kernel failed: 'PhysProof.LCQFT.FreeScalar.Minkowski2.kleinGordon_deSitterPatch_P_apply' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
 Some required targets logged failures:
 - PhysProof.Physics.QFT.LCQFTFreeScalar.KleinGordonFunctor
 error: build failed
