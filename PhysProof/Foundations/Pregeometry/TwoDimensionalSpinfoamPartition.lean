@@ -121,10 +121,16 @@ noncomputable def edgeAmplitude (label : M.Face → ℕ+) : M.Edge → ℝ :=
         · rw [if_pos hd, if_pos hd.symm, hd]
         · rw [if_neg hd, if_neg (Ne.symm hd)]) hab)
 
-theorem edgeAmplitude_edgeOf (label : M.Face → ℕ+) (d : D) :
-    M.edgeAmplitude label (M.edgeOf d) =
-      if label (M.faceOf d) = label (M.faceOf (M.flip d))
-        then ((label (M.faceOf d) : ℕ) : ℝ)⁻¹ else 0 := rfl
+theorem edgeAmplitude_of_ne {label : M.Face → ℕ+} {d : D}
+    (h : label (M.faceOf d) ≠ label (M.faceOf (M.flip d))) :
+    M.edgeAmplitude label (M.edgeOf d) = 0 :=
+  if_neg h
+
+theorem edgeAmplitude_mul_label {label : M.Face → ℕ+} {d : D}
+    (h : label (M.faceOf d) = label (M.faceOf (M.flip d))) :
+    M.edgeAmplitude label (M.edgeOf d) * ((label (M.faceOf d) : ℕ) : ℝ) = 1 := by
+  have h1 : M.edgeAmplitude label (M.edgeOf d) = ((label (M.faceOf d) : ℕ) : ℝ)⁻¹ := if_pos h
+  rw [h1, inv_mul_cancel₀ (Nat.cast_ne_zero.mpr (label (M.faceOf d)).ne_zero)]
 
 noncomputable def vertexAmplitude (label : M.Face → ℕ+) (v : M.Vertex) : ℝ :=
   ((label (M.faceOf (M.corner v)) : ℕ) : ℝ)
@@ -188,7 +194,7 @@ theorem weight_eq_zero {label : M.Face → ℕ+} (h : ¬ M.EdgeCompatible label)
   obtain ⟨d, hd⟩ := not_forall.mp h
   have h0 : ∏ e, M.edgeAmplitude label e = 0 :=
     Finset.prod_eq_zero (Finset.mem_univ (M.edgeOf d))
-      (by rw [M.edgeAmplitude_edgeOf, if_neg hd])
+      (M.edgeAmplitude_of_ne hd)
   rw [weight, h0, mul_zero, zero_mul]
 
 theorem weight_constant (n : ℕ+) :
@@ -197,7 +203,7 @@ theorem weight_constant (n : ℕ+) :
   have he : ∀ e, M.edgeAmplitude (fun _ => n) e = ((n : ℕ) : ℝ)⁻¹ := by
     intro e
     obtain ⟨d, rfl⟩ := M.edgeOf_surjective e
-    rw [M.edgeAmplitude_edgeOf, if_pos rfl]
+    exact if_pos rfl
   have hv : ∀ v, M.vertexAmplitude (fun _ => n) v = ((n : ℕ) : ℝ) := fun _ => rfl
   simp only [weight, he, hv, Finset.prod_const, Finset.card_univ]
   rw [eulerChar, zpow_add₀ hn, zpow_sub₀ hn, zpow_natCast, zpow_natCast, zpow_natCast, inv_pow]

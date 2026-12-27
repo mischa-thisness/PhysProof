@@ -244,7 +244,7 @@ theorem tendsto_determinantalTwoPoint_sinc (x u : ℝ) :
     hsinc.eventually_ne one_ne_zero
   filter_upwards [hne, eventually_ne_atTop 0] with N hs hN
   have hN' : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hN
-  rw [determinantalTwoPoint_eq, sub_div, div_self (pow_ne_zero 2 hN'), 
+  rw [determinantalTwoPoint_eq, sub_div, div_self (pow_ne_zero 2 hN'),
     ← div_pow ‖dysonKernel N (x + 2 * Real.pi * u / N) x‖,
     ← scaled_norm_mul_sinc N hN x u, mul_div_cancel_right₀ _ hs]
 

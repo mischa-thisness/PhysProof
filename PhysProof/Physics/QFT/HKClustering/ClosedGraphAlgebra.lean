@@ -23,8 +23,9 @@ theorem subset_bicommutant (S : Set A) : S ⊆ (bicommutant S : Set A) := by
   intro a ha
   apply (StarSubalgebra.mem_centralizer_iff ℂ).mpr
   intro z hz
-  have hz' := (StarSubalgebra.mem_centralizer_iff ℂ).mp hz a ha
-  have hs := (StarSubalgebra.mem_centralizer_iff ℂ).mp (star_mem hz) a ha
+  have hzc : z ∈ StarSubalgebra.centralizer ℂ S := hz
+  have hz' := (StarSubalgebra.mem_centralizer_iff ℂ).mp hzc a ha
+  have hs := (StarSubalgebra.mem_centralizer_iff ℂ).mp (star_mem hzc) a ha
   exact ⟨hz'.1.symm, hs.1.symm⟩
 
 theorem bicommutant_mono {S T : Set A} (h : S ⊆ T) : bicommutant S ≤ bicommutant T :=
@@ -40,8 +41,9 @@ theorem bicommutant_le_of_subset {S T : Set A} (h : S ⊆ (bicommutant T : Set A
   intro z hz
   apply (StarSubalgebra.mem_centralizer_iff ℂ).mpr
   intro a ha
-  have h1 := commute_of_mem_bicommutant (h ha) hz
-  have h2 := commute_of_mem_bicommutant (star_mem (h ha)) hz
+  have hac : a ∈ bicommutant T := h ha
+  have h1 := commute_of_mem_bicommutant hac hz
+  have h2 := commute_of_mem_bicommutant (star_mem hac) hz
   exact ⟨h1.eq, h2.eq⟩
 
 theorem bicommutant_commute {S T : Set A} (hS : ∀ a ∈ S, star a ∈ S)
@@ -82,7 +84,8 @@ theorem bicommutant_map (φ : A ≃⋆ₐ[ℂ] A) {S T : Set A} (h : ∀ a ∈ S
     exact he
   apply (StarSubalgebra.mem_centralizer_iff ℂ).mpr
   intro z hz
-  exact ⟨(key z hz).eq.symm, (key (star z) (star_mem hz)).eq.symm⟩
+  have hzc : z ∈ StarSubalgebra.centralizer ℂ T := hz
+  exact ⟨(key z hzc).eq.symm, (key (star z) (star_mem hzc)).eq.symm⟩
 
 theorem bicommutant_isClosed [TopologicalSpace A] [IsTopologicalRing A] [T2Space A] (S : Set A) :
     IsClosed (bicommutant S : Set A) := by
@@ -102,15 +105,11 @@ def rawGraph (D : Submodule ℂ H) (T : D →ₗ[ℂ] H) : Submodule ℂ (Pairs 
   carrier := {p | ∃ x : D, p = WithLp.toLp 2 ((x : H), T x)}
   add_mem' := by
     rintro _ _ ⟨x, rfl⟩ ⟨y, rfl⟩
-    refine ⟨x + y, ?_⟩
-    rw [map_add, Submodule.coe_add]
-    rfl
-  zero_mem' := ⟨0, by rw [map_zero, Submodule.coe_zero]; rfl⟩
+    exact ⟨x + y, WithLp.ofLp_injective 2 (Prod.ext rfl (map_add T x y).symm)⟩
+  zero_mem' := ⟨0, WithLp.ofLp_injective 2 (Prod.ext rfl (map_zero T).symm)⟩
   smul_mem' := by
     rintro c _ ⟨x, rfl⟩
-    refine ⟨c • x, ?_⟩
-    rw [map_smul, Submodule.coe_smul]
-    rfl
+    exact ⟨c • x, WithLp.ofLp_injective 2 (Prod.ext rfl (map_smul T c x).symm)⟩
 
 def closedGraph (D : Submodule ℂ H) (T : D →ₗ[ℂ] H) : Submodule ℂ (Pairs H) :=
   (rawGraph D T).topologicalClosure
@@ -253,7 +252,7 @@ theorem commute_entries_iff (G : Submodule ℂ (Pairs H)) [G.HasOrthogonalProjec
     apply ContinuousLinearMap.ext
     intro x
     change prj i (G.starProjection (inj j (B x))) = B (prj i (G.starProjection (inj j x)))
-    rw [← double_inj, h, prj_double]
+    rw [← double_inj B j x, h, prj_double]
 
 omit [CompleteSpace H] in
 theorem projection_intertwines {G K : Submodule ℂ (Pairs H)} [G.HasOrthogonalProjection]
@@ -310,7 +309,9 @@ theorem double_mem_closure {G K : Submodule ℂ (Pairs H)} {U : H →L[ℂ] H}
     (h : ∀ p ∈ G, double U p ∈ K) :
     ∀ p ∈ G.topologicalClosure, double U p ∈ K.topologicalClosure := by
   intro p hp
-  exact map_mem_closure (double U).continuous hp h
+  have hp' : p ∈ closure (G : Set (Pairs H)) := hp
+  change double U p ∈ closure (K : Set (Pairs H))
+  exact map_mem_closure (double U).continuous hp' (fun q hq => h q hq)
 
 theorem mem_centralizer_entries_iff (G : Submodule ℂ (Pairs H)) [G.HasOrthogonalProjection]
     (B : H →L[ℂ] H) :
