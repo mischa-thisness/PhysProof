@@ -233,7 +233,8 @@ theorem action_roundCap (G : ℝ) {H : ℝ} (hH : 0 < H) (T : ℝ) :
   rw [euclideanAction, hint, mul_zero, Real.cos_zero]
   rcases eq_or_ne G 0 with hG | hG
   · simp [hG]
-  · field_simp <;> ring
+  · field_simp
+    ring
 
 theorem action_fourSphere (G : ℝ) {Λ : ℝ} (hΛ : 0 < Λ) :
     euclideanAction G (hubbleRate Λ) (roundCap (hubbleRate Λ)) (π / hubbleRate Λ) =
@@ -243,7 +244,8 @@ theorem action_fourSphere (G : ℝ) {Λ : ℝ} (hΛ : 0 < Λ) :
   rw [action_roundCap G hH, h, Real.cos_pi, hubbleRate_sq hΛ]
   rcases eq_or_ne G 0 with hG | hG
   · simp [hG]
-  · field_simp <;> ring
+  · field_simp
+    ring
 
 theorem action_hemisphere (G : ℝ) {Λ : ℝ} (hΛ : 0 < Λ) :
     euclideanAction G (hubbleRate Λ) (roundCap (hubbleRate Λ)) (π / (2 * hubbleRate Λ)) =
@@ -253,7 +255,8 @@ theorem action_hemisphere (G : ℝ) {Λ : ℝ} (hΛ : 0 < Λ) :
   rw [action_roundCap G hH, h, Real.cos_pi_div_two, hubbleRate_sq hΛ]
   rcases eq_or_ne G 0 with hG | hG
   · simp [hG]
-  · field_simp <;> ring
+  · field_simp
+    ring
 
 noncomputable def capTime (H b : ℝ) : ℝ := Real.arcsin (H * b) / H
 
@@ -346,20 +349,22 @@ noncomputable def deSitterEntropy (G Λ : ℝ) : ℝ := horizonArea Λ / (4 * G)
 
 theorem horizonArea_eq {Λ : ℝ} (hΛ : 0 < Λ) : horizonArea Λ = 12 * π / Λ := by
   rw [horizonArea, div_pow, one_pow, hubbleRate_sq hΛ]
-  field_simp <;> norm_num
+  field_simp
+  norm_num
 
 theorem deSitterEntropy_eq (G : ℝ) {Λ : ℝ} (hΛ : 0 < Λ) :
     deSitterEntropy G Λ = 3 * π / (G * Λ) := by
   rw [deSitterEntropy, horizonArea_eq hΛ]
   rcases eq_or_ne G 0 with hG | hG
   · simp [hG]
-  · field_simp <;> norm_num
+  · field_simp
+    norm_num
 
 theorem hemisphereAmplitude_sq (G : ℝ) {Λ : ℝ} (hΛ : 0 < Λ) :
     hemisphereAmplitude G Λ ^ 2 = Real.exp (3 * π / (G * Λ)) ∧
       hemisphereAmplitude G Λ ^ 2 = Real.exp (horizonArea Λ / (4 * G)) := by
   have h : hemisphereAmplitude G Λ ^ 2 = Real.exp (3 * π / (G * Λ)) := by
-    rw [hemisphereAmplitude, action_hemisphere G hΛ, ← Real.exp_nat_mul]
+    rw [hemisphereAmplitude, action_hemisphere G hΛ, ← Real.exp_natCast_mul]
     congr 1
     rcases eq_or_ne G 0 with hG | hG
     · simp [hG]
@@ -395,7 +400,8 @@ theorem complexCap_lorentzian {H : ℝ} (hH : 0 < H) (t : ℝ) :
   have harg : (H : ℂ) * ((π / (2 * H) : ℝ) + t * Complex.I) =
       ((H * t : ℝ) : ℂ) * Complex.I + (π : ℂ) / 2 := by
     push_cast
-    field_simp <;> ring
+    field_simp
+    ring
   rw [complexCap, harg, Complex.sin_add_pi_div_two, Complex.cos_mul_I, lorentzianBranch,
     Complex.ofReal_div, Complex.ofReal_cosh]
 

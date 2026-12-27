@@ -132,7 +132,45 @@ theorem schur {ρ : G →* Matrix.unitaryGroup (Fin d) ℂ} (hρ : IsIrreducible
     rw [ht, mul_comm z, inv_mul_cancel_left₀ hd]
     exact hMz
 
+def IsClassFunction (w : G → ℝ) : Prop :=
+  ∀ g h : G, w (h * g * h⁻¹) = w g
+
+noncomputable def wilsonWeight (β : ℝ) (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (g : G) : ℝ :=
+  Real.exp (β * (character ρ g).re)
+
+theorem wilsonWeight_pos (β : ℝ) (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (g : G) :
+    0 < wilsonWeight β ρ g :=
+  Real.exp_pos _
+
+theorem wilsonWeight_classFunction (β : ℝ) (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) :
+    IsClassFunction (wilsonWeight β ρ) := by
+  intro g h
+  rw [wilsonWeight, wilsonWeight, character_conj]
+
+theorem wilsonWeight_inv (β : ℝ) (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (g : G) :
+    wilsonWeight β ρ g⁻¹ = wilsonWeight β ρ g := by
+  rw [wilsonWeight, wilsonWeight, character_inv, Complex.conj_re]
+
 end Representation
+
+section Continuity
+
+variable {G : Type*} [Group G] [TopologicalSpace G] {d : ℕ}
+
+theorem continuous_mat {ρ : G →* Matrix.unitaryGroup (Fin d) ℂ} (hρ : Continuous ρ) :
+    Continuous (mat ρ) :=
+  continuous_subtype_val.comp hρ
+
+theorem continuous_character {ρ : G →* Matrix.unitaryGroup (Fin d) ℂ} (hρ : Continuous ρ) :
+    Continuous (character ρ) :=
+  (continuous_mat hρ).matrix_trace
+
+theorem continuous_wilsonWeight (β : ℝ) {ρ : G →* Matrix.unitaryGroup (Fin d) ℂ}
+    (hρ : Continuous ρ) : Continuous (wilsonWeight β ρ) :=
+  Real.continuous_exp.comp (continuous_const.mul
+    (Complex.continuous_re.comp (continuous_character hρ)))
+
+end Continuity
 
 section Haar
 
@@ -338,17 +376,6 @@ section OneLink
 variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]
   [MeasurableSpace G] [BorelSpace G] {d : ℕ}
 
-theorem continuous_mat {ρ : G →* Matrix.unitaryGroup (Fin d) ℂ} (hρ : Continuous ρ) :
-    Continuous (mat ρ) :=
-  continuous_subtype_val.comp hρ
-
-theorem continuous_character {ρ : G →* Matrix.unitaryGroup (Fin d) ℂ} (hρ : Continuous ρ) :
-    Continuous (character ρ) :=
-  (continuous_mat hρ).matrix_trace
-
-def IsClassFunction (w : G → ℝ) : Prop :=
-  ∀ g h : G, w (h * g * h⁻¹) = w g
-
 noncomputable def plaquetteZ (μ : Measure G) (w : G → ℝ) : ℝ :=
   ∫ g, w g ∂μ
 
@@ -360,12 +387,14 @@ noncomputable def meanMatrix (μ : Measure G) (w : G → ℝ)
     (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) : Matrix (Fin d) (Fin d) ℂ :=
   Matrix.of fun i j => ∫ g, (w g : ℂ) * mat ρ g i j ∂μ
 
+omit [IsTopologicalGroup G] in
 theorem integrable_entry (μ : Measure G) [IsProbabilityMeasure μ] {w : G → ℝ}
     (hw : Continuous w) {ρ : G →* Matrix.unitaryGroup (Fin d) ℂ} (hρ : Continuous ρ)
     (i j : Fin d) : Integrable (fun g => (w g : ℂ) * mat ρ g i j) μ :=
   integrable_of_continuous μ
     ((Complex.continuous_ofReal.comp hw).mul ((continuous_mat hρ).matrix_elem i j))
 
+omit [IsTopologicalGroup G] in
 theorem trace_meanMatrix_mul (μ : Measure G) [IsProbabilityMeasure μ] {w : G → ℝ}
     (hw : Continuous w) {ρ : G →* Matrix.unitaryGroup (Fin d) ℂ} (hρ : Continuous ρ)
     (X : Matrix (Fin d) (Fin d) ℂ) :
@@ -465,6 +494,7 @@ section Rows
 variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]
   [SecondCountableTopology G] [MeasurableSpace G] [BorelSpace G] {d : ℕ}
 
+omit [SecondCountableTopology G] in
 theorem row_partition (μ : Measure G) [μ.IsHaarMeasure] [IsProbabilityMeasure μ]
     (w : G → ℝ) {m : ℕ} (b : Fin m → G) :
     ∫ h : Fin m → G, ∏ i, (w (h i * b i) : ℂ) ∂(Measure.pi fun _ => μ) =
@@ -561,10 +591,9 @@ theorem row_factor {m : ℕ} (a b : Fin (m + 1)) (hab : a ≤ b) (c z : ℂ) :
 
 end Rows
 
-section AreaLaw
+section LatticeContinuity
 
-variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]
-  [SecondCountableTopology G] [MeasurableSpace G] [BorelSpace G] {d : ℕ}
+variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] {d : ℕ}
 
 theorem continuous_plaquette {m n : ℕ} (j : Fin n) (i : Fin m) :
     Continuous fun U : HorizontalLinks G m n × VerticalLinks G m n =>
@@ -594,6 +623,13 @@ theorem continuous_integrand {m n : ℕ} {w : G → ℝ} (hw : Continuous w)
   refine Continuous.mul (continuous_finsetProd _ fun j _ => continuous_finsetProd _ fun i _ => ?_)
     ((continuous_character hρ).comp (continuous_rectLoop a b s t))
   exact Complex.continuous_ofReal.comp (hw.comp (continuous_plaquette j i))
+
+end LatticeContinuity
+
+section AreaLaw
+
+variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]
+  [SecondCountableTopology G] [MeasurableSpace G] [BorelSpace G] {d : ℕ}
 
 theorem horizontal_integral (μ : Measure G) [μ.IsHaarMeasure] [IsProbabilityMeasure μ]
     {w : G → ℝ} (hw : Continuous w) (hcl : IsClassFunction w)
@@ -872,6 +908,7 @@ section StringTension
 variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]
   [MeasurableSpace G] [BorelSpace G] {d : ℕ}
 
+omit [IsTopologicalGroup G] in
 theorem norm_coefficient_le (μ : Measure G) [IsProbabilityMeasure μ]
     {w : G → ℝ} (hw : Continuous w) (hw0 : ∀ g, 0 ≤ w g)
     {ρ : G →* Matrix.unitaryGroup (Fin d) ℂ} (hd : 0 < d) :
@@ -995,27 +1032,6 @@ theorem coefficient_real (μ : Measure G) [μ.IsHaarMeasure] [IsProbabilityMeasu
   refine integral_congr_ae (Filter.Eventually.of_forall fun g => ?_)
   change conj ((w g : ℂ) * character ρ g) = (w g⁻¹ : ℂ) * character ρ g⁻¹
   rw [map_mul, Complex.conj_ofReal, hinv, character_inv]
-
-noncomputable def wilsonWeight (β : ℝ) (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (g : G) : ℝ :=
-  Real.exp (β * (character ρ g).re)
-
-theorem continuous_wilsonWeight (β : ℝ) {ρ : G →* Matrix.unitaryGroup (Fin d) ℂ}
-    (hρ : Continuous ρ) : Continuous (wilsonWeight β ρ) :=
-  Real.continuous_exp.comp (continuous_const.mul
-    (Complex.continuous_re.comp (continuous_character hρ)))
-
-theorem wilsonWeight_pos (β : ℝ) (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (g : G) :
-    0 < wilsonWeight β ρ g :=
-  Real.exp_pos _
-
-theorem wilsonWeight_classFunction (β : ℝ) (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) :
-    IsClassFunction (wilsonWeight β ρ) := by
-  intro g h
-  rw [wilsonWeight, wilsonWeight, character_conj]
-
-theorem wilsonWeight_inv (β : ℝ) (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (g : G) :
-    wilsonWeight β ρ g⁻¹ = wilsonWeight β ρ g := by
-  rw [wilsonWeight, wilsonWeight, character_inv, Complex.conj_re]
 
 theorem wilson_coefficient_re_pos (μ : Measure G) [μ.IsHaarMeasure] [IsProbabilityMeasure μ]
     {β : ℝ} (hβ : 0 < β) {ρ : G →* Matrix.unitaryGroup (Fin d) ℂ} (hρ : Continuous ρ)

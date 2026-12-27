@@ -3,7 +3,7 @@ import PhysProof.Util.AssertPureKernel
 import Mathlib.Util.AssertNoSorry
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Geometry.Euclidean.Triangle
+import Mathlib.Geometry.Euclidean.Angle.Unoriented.Affine
 
 /-! Edmonds Spin-1/2 Limit of the 6j Symbol — Racah-sum 6j with one spin 1/2: closed forms and large-spin limit cos(θ/2), sin(θ/2). One small spin only; not the Ponzano–Regge or four-dimensional Regge asymptotics. -/
 
@@ -63,7 +63,7 @@ theorem factorial_ratio (n : ℕ) :
   have h1 : (n : ℝ) + 1 ≠ 0 := by positivity
   have h2 : (n : ℝ) + 2 ≠ 0 := by positivity
   rw [h]
-  field_simp <;> ring
+  field_simp
 
 theorem triangleCoeff_half_up (n : ℕ) :
     triangleCoeff 1 n (n + 1) = √(1 / (((n : ℝ) + 1) * ((n : ℝ) + 2))) := by
@@ -180,7 +180,7 @@ theorem sixJ_lower_param (x y z : ℕ) :
       √(1 / ((((y + z : ℕ) : ℝ) + 1) * (((y + z : ℕ) : ℝ) + 2))) :=
     triangleCoeff_half_up (y + z)
   unfold sixJ
-  rw [if_pos hadm, triangleCoeff_param x y (z + 1), t2, t3, t4, racahSum_lower]
+  rw [ite_eq_left hadm, triangleCoeff_param x y (z + 1), t2, t3, t4, racahSum_lower]
   apply sqrt_four_mul
   · positivity
   · positivity
@@ -202,7 +202,8 @@ theorem sixJ_lower_param (x y z : ℕ) :
     have h3 : (x : ℝ) + z + 2 ≠ 0 := by positivity
     have h4 : (y : ℝ) + z + 1 ≠ 0 := by positivity
     have h5 : (y : ℝ) + z + 2 ≠ 0 := by positivity
-    field_simp <;> ring
+    field_simp
+    ring
 
 theorem sixJ_upper_param (x y z : ℕ) :
     sixJ (x + (y + 1)) (x + z) (y + 1 + z) 1 (y + z) (x + z + 1) =
@@ -227,7 +228,7 @@ theorem sixJ_upper_param (x y z : ℕ) :
     rw [e1]
     exact triangleCoeff_half_up (y + z)
   unfold sixJ
-  rw [if_pos hadm, triangleCoeff_param x (y + 1) z, t2, triangleCoeff_half_up (x + z), t4,
+  rw [ite_eq_left hadm, triangleCoeff_param x (y + 1) z, t2, triangleCoeff_half_up (x + z), t4,
     racahSum_upper]
   apply sqrt_four_mul
   · positivity
@@ -248,7 +249,7 @@ theorem sixJ_upper_param (x y z : ℕ) :
     have h3 : (x : ℝ) + z + 2 ≠ 0 := by positivity
     have h4 : (y : ℝ) + z + 1 ≠ 0 := by positivity
     have h5 : (y : ℝ) + z + 2 ≠ 0 := by positivity
-    field_simp <;> ring
+    field_simp
 
 theorem triad_param {a b c : ℕ} (h : Triad a b c) :
     ∃ x y z : ℕ, a = x + y ∧ b = x + z ∧ c = y + z := by
@@ -269,7 +270,7 @@ theorem sixJ_half_lower {a b c : ℕ} (h : Triad a b c) (hb : 0 < b) (hc : 0 < c
       push_cast
       ring
     unfold sixJ
-    rw [if_neg (fun hh => hn hh.2.1), hz]
+    rw [ite_eq_right (fun hh => hn hh.2.1), hz]
     simp
   · have e1 : y + (z + 1) - 1 = y + z := by omega
     have e2 : x + (z + 1) - 1 = x + z := by omega
@@ -293,7 +294,7 @@ theorem sixJ_half_upper {a b c : ℕ} (h : Triad a b c) (hc : 0 < c) :
       push_cast
       ring
     unfold sixJ
-    rw [if_neg (fun hh => hn hh.2.1), hz]
+    rw [ite_eq_right (fun hh => hn hh.2.1), hz]
     simp
   · have e1 : y + 1 + z - 1 = y + z := by omega
     have e3 : (x + (y + 1) + (x + z) + (y + 1 + z)) / 2 = x + y + z + 1 := by omega
@@ -324,7 +325,8 @@ theorem cos_half_edgeAngle {a b c : ℝ} (hb : 0 < b) (hc : 0 < c)
   have hpi : edgeAngle a b c ≤ Real.pi := Real.arccos_le_pi _
   rw [Real.cos_half (by linarith [Real.pi_pos]) hpi, cos_edgeAngle hb hc h1 h2 h3]
   congr 1
-  field_simp <;> ring
+  field_simp
+  ring
 
 theorem sin_half_edgeAngle {a b c : ℝ} (hb : 0 < b) (hc : 0 < c)
     (h1 : a ≤ b + c) (h2 : b ≤ a + c) (h3 : c ≤ a + b) :
@@ -334,14 +336,21 @@ theorem sin_half_edgeAngle {a b c : ℝ} (hb : 0 < b) (hc : 0 < c)
   have hpi : edgeAngle a b c ≤ Real.pi := Real.arccos_le_pi _
   rw [Real.sin_half_eq_sqrt h0 (by linarith [Real.pi_pos]), cos_edgeAngle hb hc h1 h2 h3]
   congr 1
-  field_simp <;> ring
+  field_simp
+  ring
 
 theorem edgeAngle_eq_angle {V P : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
     [MetricSpace P] [NormedAddTorsor V P] (p q r : P) (hp : p ≠ q) (hr : r ≠ q) :
     edgeAngle (dist p r) (dist p q) (dist r q) = EuclideanGeometry.angle p q r := by
   have h1 : dist p q ≠ 0 := dist_ne_zero.mpr hp
   have h2 : dist r q ≠ 0 := dist_ne_zero.mpr hr
-  have hl := EuclideanGeometry.law_cos p q r
+  have hl : dist p r ^ 2 = dist p q ^ 2 + dist r q ^ 2 -
+      2 * (Real.cos (EuclideanGeometry.angle p q r) * (dist p q * dist r q)) := by
+    unfold EuclideanGeometry.angle
+    rw [dist_eq_norm_vsub V p r, dist_eq_norm_vsub V p q, dist_eq_norm_vsub V r q,
+      InnerProductGeometry.cos_angle_mul_norm_mul_norm, ← vsub_sub_vsub_cancel_right p r q,
+      norm_sub_sq_real]
+    ring
   have hv : (dist p q ^ 2 + dist r q ^ 2 - dist p r ^ 2) / (2 * dist p q * dist r q) =
       Real.cos (EuclideanGeometry.angle p q r) := by
     rw [div_eq_iff (mul_ne_zero (mul_ne_zero two_ne_zero h1) h2)]
@@ -389,7 +398,7 @@ theorem rescaledLower_eq {a b c n : ℕ} (h : Triad a b c) (hb : 0 < b) (hc : 0 
   have h1 : (n : ℝ) * b + 1 ≠ 0 := by positivity
   have h2 : (n : ℝ) * c + 1 ≠ 0 := by positivity
   push_cast
-  field_simp <;> ring
+  field_simp
 
 theorem rescaledUpper_eq {a b c n : ℕ} (h : Triad a b c) (hb : 0 < b) (hc : 0 < c)
     (hn : 0 < n) :
@@ -408,7 +417,7 @@ theorem rescaledUpper_eq {a b c n : ℕ} (h : Triad a b c) (hb : 0 < b) (hc : 0 
   have h2 : (n : ℝ) * c + 1 ≠ 0 := by positivity
   have h3 : (n : ℝ) * b + 2 ≠ 0 := by positivity
   push_cast
-  field_simp <;> ring
+  field_simp
 
 theorem triad_real {a b c : ℕ} (h : Triad a b c) :
     (a : ℝ) ≤ b + c ∧ (b : ℝ) ≤ a + c ∧ (c : ℝ) ≤ a + b :=
@@ -441,14 +450,15 @@ theorem sixJ_half_upper_limit {a b c : ℕ} (h : Triad a b c) (hb : 0 < b) (hc :
   have ht : Tendsto (fun n : ℕ => 1 / (n : ℝ)) atTop (𝓝 0) := tendsto_one_div_atTop_nhds_zero_nat
   have hg : ContinuousAt (fun u : ℝ =>
       √((((a : ℝ) + c - b) / 2) * (((a : ℝ) + b - c) / 2 + u) / (((b : ℝ) + 2 * u) * c))) 0 := by
-    apply ContinuousAt.sqrt
-    apply ContinuousAt.div
-    · fun_prop
-    · fun_prop
-    · have : 0 < ((b : ℝ) + 2 * 0) * c := by
-        rw [mul_zero, add_zero]
-        exact mul_pos hb' hc'
-      exact this.ne'
+    have hnum : Continuous (fun u : ℝ =>
+        ((a : ℝ) + c - b) / 2 * (((a : ℝ) + b - c) / 2 + u)) := by
+      fun_prop
+    have hden : Continuous (fun u : ℝ => ((b : ℝ) + 2 * u) * c) := by
+      fun_prop
+    have h0 : ((b : ℝ) + 2 * 0) * c ≠ 0 := by
+      rw [mul_zero, add_zero]
+      exact (mul_pos hb' hc').ne'
+    exact (hnum.continuousAt.div hden.continuousAt h0).sqrt
   have hlim := hg.tendsto.comp ht
   simp only [mul_zero, add_zero] at hlim
   refine hlim.congr' ?_
