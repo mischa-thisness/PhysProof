@@ -91,7 +91,7 @@ theorem latticeSymbol_tendsto (p : Space d) :
   · filter_upwards [self_mem_nhdsWithin] with a ha using latticeSymbol_le ha p
 
 theorem abs_coord_le_norm (p : Space d) (i : Fin d) : |p i| ≤ ‖p‖ := by
-  simpa [Real.norm_eq_abs] using EuclideanSpace.norm_coord_le p i
+  simpa [Real.norm_eq_abs] using PiLp.norm_apply_le p i
 
 theorem mem_brillouinZone_of_norm_le {p : Space d} (h : ‖p‖ ≤ π / a) : p ∈ brillouinZone d a :=
   fun i => (abs_coord_le_norm p i).trans h
@@ -127,9 +127,11 @@ theorem latticeWeight_nonneg (a m : ℝ) (p : Space d) : 0 ≤ latticeWeight a m
 
 theorem latticeWeight_le (a : ℝ) (hm : 0 < m) (p : Space d) :
     latticeWeight a m p ≤ (m ^ 2)⁻¹ := by
-  refine Set.indicator_le' (g := fun _ => (m ^ 2)⁻¹) (fun q _ => ?_) (fun q _ => ?_) p
-  · exact inv_anti₀ (by positivity) (le_add_of_nonneg_left (latticeSymbol_nonneg a q))
-  · positivity
+  by_cases hp : p ∈ brillouinZone d a
+  · rw [latticeWeight, Set.indicator_of_mem hp]
+    exact inv_anti₀ (by positivity) (le_add_of_nonneg_left (latticeSymbol_nonneg a p))
+  · rw [latticeWeight, Set.indicator_of_notMem hp]
+    positivity
 
 theorem latticeWeight_tendsto (hm : 0 < m) (p : Space d) :
     Tendsto (fun a : ℝ => latticeWeight a m p) (𝓝[>] 0) (𝓝 (continuumWeight m p)) := by
@@ -164,15 +166,17 @@ theorem tendsto_brillouinZone_integral_free_field (hm : 0 < m) {F : Space d → 
     Tendsto (fun a : ℝ => ∫ p in brillouinZone d a, F p / ((latticeSymbol a p + m ^ 2 : ℝ) : ℂ))
       (𝓝[>] 0) (𝓝 (∫ p, F p / ((‖p‖ ^ 2 + m ^ 2 : ℝ) : ℂ))) := by
   have h := tendsto_integral_latticeWeight hm 1 hF
-  refine (h.congr fun a => ?_).trans_eq ?_
+  have e : ∫ p, F p / ((‖p‖ ^ 2 + m ^ 2 : ℝ) : ℂ) =
+      ∫ ξ : Space d, (continuumWeight m ((1 : ℝ) • ξ) : ℂ) * F ξ := by
+    refine integral_congr_ae (Eventually.of_forall fun p => ?_)
+    simp [continuumWeight, div_eq_mul_inv, mul_comm]
+  rw [e]
+  refine h.congr fun a => ?_
   · rw [← integral_indicator (measurableSet_brillouinZone d a)]
     refine integral_congr_ae (Eventually.of_forall fun p => ?_)
     by_cases hp : p ∈ brillouinZone d a
     · simp [latticeWeight, hp, div_eq_mul_inv, mul_comm]
     · simp [latticeWeight, hp]
-  · congr 1
-    refine integral_congr_ae (Eventually.of_forall fun p => ?_)
-    simp [continuumWeight, div_eq_mul_inv, mul_comm]
 
 theorem integrable_fourier_pair (f g : 𝓢(Space d, ℂ)) :
     Integrable fun ξ : Space d => 𝓕 (f : Space d → ℂ) (-ξ) * 𝓕 (g : Space d → ℂ) ξ := by
@@ -240,14 +244,28 @@ theorem latticeTwoPoint_translation_invariant (a m : ℝ) (c : Space d) (f g : S
   unfold latticeTwoPoint
   simp_rw [fourier_pair_comp_add_const]
 
-theorem latticeTwoPoint_tendsto_euclidean_free_field (hm : 0 < m)
-    (E : Space d ≃ᵃⁱ[ℝ] Space d) (f g f' g' : 𝓢(Space d, ℂ))
-    (hf : (f' : Space d → ℂ) = f ∘ E) (hg : (g' : Space d → ℂ) = g ∘ E) :
-    Tendsto (fun a : ℝ => latticeTwoPoint a m f' g' - latticeTwoPoint a m f g) (𝓝[>] 0)
-      (𝓝 0) := by
-  have h := (latticeTwoPoint_tendsto_free_field hm f' g').sub
+theorem euclidean_hasTemperateGrowth (E : Space d ≃ᵃⁱ[ℝ] Space d) :
+    Function.HasTemperateGrowth E := by
+  have h : (E : Space d → Space d) =
+      fun x => (E.linearIsometryEquiv.toContinuousLinearEquiv : Space d →L[ℝ] Space d) x + E 0 := by
+    ext1 x
+    exact affineIsometry_eq E x
+  rw [h]
+  exact (ContinuousLinearMap.hasTemperateGrowth _).add (Function.HasTemperateGrowth.const _)
+
+def moveTest (E : Space d ≃ᵃⁱ[ℝ] Space d) (f : 𝓢(Space d, ℂ)) : 𝓢(Space d, ℂ) :=
+  SchwartzMap.compCLMOfAntilipschitz ℝ (euclidean_hasTemperateGrowth E) E.antilipschitzWith f
+
+theorem coe_moveTest (E : Space d ≃ᵃⁱ[ℝ] Space d) (f : 𝓢(Space d, ℂ)) :
+    (moveTest E f : Space d → ℂ) = f ∘ E := rfl
+
+theorem latticeTwoPoint_symmetry_recovery_free_field (hm : 0 < m)
+    (E : Space d ≃ᵃⁱ[ℝ] Space d) (f g : 𝓢(Space d, ℂ)) :
+    Tendsto (fun a : ℝ => latticeTwoPoint a m (moveTest E f) (moveTest E g) -
+      latticeTwoPoint a m f g) (𝓝[>] 0) (𝓝 0) := by
+  have h := (latticeTwoPoint_tendsto_free_field hm (moveTest E f) (moveTest E g)).sub
     (latticeTwoPoint_tendsto_free_field hm f g)
-  rwa [hf, hg, continuumTwoPoint_euclidean_invariant, sub_self, ← hf, ← hg] at h
+  rwa [coe_moveTest, coe_moveTest, continuumTwoPoint_euclidean_invariant, sub_self] at h
 
 theorem latticeSymbol_not_rotation_invariant (ha : 0 < a) :
     ∃ (R : Space 2 ≃ₗᵢ[ℝ] Space 2) (p : Space 2), p ∈ brillouinZone 2 a ∧
@@ -308,12 +326,12 @@ assert_no_sorry PhysProof.LatticeFreeField.latticeSymbol_le
 assert_no_sorry PhysProof.LatticeFreeField.tendsto_brillouinZone_integral_free_field
 assert_no_sorry PhysProof.LatticeFreeField.latticeTwoPoint_tendsto_free_field
 assert_no_sorry PhysProof.LatticeFreeField.continuumTwoPoint_euclidean_invariant
-assert_no_sorry PhysProof.LatticeFreeField.latticeTwoPoint_tendsto_euclidean_free_field
+assert_no_sorry PhysProof.LatticeFreeField.latticeTwoPoint_symmetry_recovery_free_field
 assert_no_sorry PhysProof.LatticeFreeField.latticeSymbol_not_rotation_invariant
 assert_pure_kernel PhysProof.LatticeFreeField.latticeSymbol_ge_zone
 assert_pure_kernel PhysProof.LatticeFreeField.latticeSymbol_le
 assert_pure_kernel PhysProof.LatticeFreeField.tendsto_brillouinZone_integral_free_field
 assert_pure_kernel PhysProof.LatticeFreeField.latticeTwoPoint_tendsto_free_field
 assert_pure_kernel PhysProof.LatticeFreeField.continuumTwoPoint_euclidean_invariant
-assert_pure_kernel PhysProof.LatticeFreeField.latticeTwoPoint_tendsto_euclidean_free_field
+assert_pure_kernel PhysProof.LatticeFreeField.latticeTwoPoint_symmetry_recovery_free_field
 assert_pure_kernel PhysProof.LatticeFreeField.latticeSymbol_not_rotation_invariant
