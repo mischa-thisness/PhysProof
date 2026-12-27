@@ -615,6 +615,12 @@ PhysProof.CylindricalMeasure.one_sub_sin_div_zero_eq_one: div
 PhysProof.CylindricalMeasure.one_sub_sin_div_zero_ne_levyKernel_zero: div
 PhysProof.CylindricalMeasure.sin_div_le_inv_abs: div, inv
 PhysProof.CylindricalMeasure.sin_div_le_one: div
+PhysProof.DynkinRootSystems.card_arith: Nat.sub
+PhysProof.DynkinRootSystems.card_diffVecs: Nat.sub
+PhysProof.DynkinRootSystems.card_pairVecs: Nat.sub
+PhysProof.DynkinRootSystems.card_rootsB: Nat.sub
+PhysProof.DynkinRootSystems.card_rootsC: Nat.sub
+PhysProof.DynkinRootSystems.reflect_rootsG2: div
 PhysProof.ElectroweakHiggs.inv_emCoupling_sq_eq_inv_g_sq_add_inv_g'_sq: div
 PhysProof.ElectroweakHiggs.sinWeinberg_sq_eq_one_sub_mass_ratio_sq: div
 PhysProof.EllTwoGaussian.integral_exp_neg_partialSumSq: inv
@@ -1226,6 +1232,7 @@ PhysProof.GridAreaLaw.vonNeumannEntropy_le_log_matrixRank: Real.log
 PhysProof.GridAreaLaw.vonNeumannEntropy_le_min_colSupport_rowSupport_compl_log_bdry_of_everyLine: Real.log
 PhysProof.GridAreaLaw.vonNeumannEntropy_le_min_colSupport_rowSupport_mul_log_bdry_of_dichotomy: Real.log
 PhysProof.GridAreaLaw.vonNeumannEntropy_le_min_colSupport_rowSupport_mul_log_bdry_of_properBox: Real.log
+PhysProof.GridAreaLaw.vonNeumannEntropy_le_mul_boundary_of_min_card_le: Real.log
 PhysProof.GridAreaLaw.vonNeumannEntropy_le_of_approximate_cutAGSP: Real.log, div
 PhysProof.GridAreaLaw.vonNeumannEntropy_le_of_approximate_cutAGSP_autoSeed: Real.log
 PhysProof.GridAreaLaw.vonNeumannEntropy_le_quarter_log_boundary_sq_of_everyLine: Real.log
@@ -1421,11 +1428,24 @@ PhysProof.KerrRingdownShadowBridge.schwarzschild_damping_time_band: div
 PhysProof.KerrRingdownShadowBridge.schwarzschild_quality_factor_le: div
 PhysProof.KerrRingdownShadowBridge.sgra_calibrated_shadow_spread_exceeds_ten_percent: div
 PhysProof.KerrRingdownShadowBridge.sgra_shadow_window_under_assumed_alpha1_calibration: div
+PhysProof.LCQFT.FreeScalar.Minkowski2.ConformalRegion.scalarCurvature_eq_box: Real.log
+PhysProof.LCQFT.FreeScalar.Minkowski2.box2_log_of_dFirst_eq_zero: Real.log
+PhysProof.LCQFT.FreeScalar.Minkowski2.box2_log_of_dSecond_eq_zero: Real.log
+PhysProof.LCQFT.FreeScalar.Minkowski2.christoffel2_conformal: Real.log
+PhysProof.LCQFT.FreeScalar.Minkowski2.coordDeriv_christoffel2_conformal: Real.log
+PhysProof.LCQFT.FreeScalar.Minkowski2.coordDeriv_log: Real.log
+PhysProof.LCQFT.FreeScalar.Minkowski2.expandingUniverse_scalarCurvature: div
+PhysProof.LCQFT.FreeScalar.Minkowski2.scalarCurvature2_conformal: Real.log, inv
+PhysProof.LCQFT.HasDensityInDiamond: div
 PhysProof.LambShiftRecoilTwoLoop.control_log_argument_piece: Real.log, inv
 PhysProof.LambShiftRecoilTwoLoop.log_invReducedMass_bracket: Real.log, inv
 PhysProof.LandauerErasure.H_gibbs: Real.log
 PhysProof.LandauerErasure.klDivD_gibbs: Real.log
 PhysProof.LandauerThermodynamicsCertificate: Real.log
+PhysProof.LatticeFreeField.dualZone_eq_preimage: inv
+PhysProof.LatticeFreeField.integral_limitBound: inv
+PhysProof.LatticeFreeField.integral_siteBound: inv
+PhysProof.LatticeFreeField.tendsto_brillouinZone_integral_free_field: div
 PhysProof.LatticeGapRung4Objects.not_rung4Shape_exp_neg_two_log: Real.log, inv
 PhysProof.LatticeGapRung4Objects.rung4Shape_exp_neg_log: Real.log, inv
 PhysProof.LatticeGapRung4Objects.wilsonBetaOneLoop_eq_two_N_div_sq: div
@@ -1549,6 +1569,8 @@ PhysProof.NeuralControl.abs_div_qScale_sub_edivFloor: div
 PhysProof.NeuralControl.affDotRaw_sound: div
 PhysProof.NeuralControl.div_qScale_sq_le_toReal_edivCeil: div
 PhysProof.NeutronGravityPhase.rectangularPhase_eq: div
+PhysProof.NullCone.deSitter_factor_pos: inv
+PhysProof.NullCone.minkowski_deSitter_hypotheses: inv
 PhysProof.NumberTheory.Pi.HasBoundedCylinderDensity: div
 PhysProof.NumberTheory.Pi.HasBoundedIntervalDensity: div
 PhysProof.NumberTheory.Pi.HypothesisABarrier.IsBorelNormal: div
@@ -1621,6 +1643,28 @@ PhysProof.PhysConstSI.josephson_von_klitzing_exact_quantum_triangle: div
 PhysProof.Physics.CondensedMatter.BKTUniversalJump.bkt_beats_every_powerLaw: div
 PhysProof.Physics.CondensedMatter.ThermalPartitionNoise.current_eq: div
 PhysProof.Physics.CondensedMatter.ThermalPartitionNoise.windowNoise_eq: div
+PhysProof.Physics.Gravity.CovariantEntropyBound.FMWLightSheet.entropy_le_area_difference: div
+PhysProof.Physics.Gravity.CovariantEntropyBound.IsFMWGenerator.abs_entropy_mul_area_le: Real.sqrt, div
+PhysProof.Physics.Gravity.CovariantEntropyBound.IsFMWGenerator.area_le_sqrt_area: Real.sqrt
+PhysProof.Physics.Gravity.CovariantEntropyBound.IsFMWGenerator.continuousOn_deriv_sqrt_area: Real.sqrt
+PhysProof.Physics.Gravity.CovariantEntropyBound.IsFMWGenerator.continuousOn_potential: Real.sqrt, div
+PhysProof.Physics.Gravity.CovariantEntropyBound.IsFMWGenerator.continuousOn_sqrt_area: Real.sqrt
+PhysProof.Physics.Gravity.CovariantEntropyBound.IsFMWGenerator.focusing_nonneg: Real.sqrt
+PhysProof.Physics.Gravity.CovariantEntropyBound.IsFMWGenerator.generator_entropy_le_area_difference: div
+PhysProof.Physics.Gravity.CovariantEntropyBound.IsFMWGenerator.generator_entropy_le_quarter: div
+PhysProof.Physics.Gravity.CovariantEntropyBound.IsFMWGenerator.hasDerivAt_deriv_sqrt_area: Real.sqrt
+PhysProof.Physics.Gravity.CovariantEntropyBound.IsFMWGenerator.hasDerivAt_potential: Real.sqrt, div
+PhysProof.Physics.Gravity.CovariantEntropyBound.IsFMWGenerator.hasDerivAt_sqrt_area: Real.sqrt
+PhysProof.Physics.Gravity.CovariantEntropyBound.IsFMWGenerator.integral_abs_entropy_le: div
+PhysProof.Physics.Gravity.CovariantEntropyBound.IsFMWGenerator.integral_abs_entropy_le_sharp: Real.sqrt, div
+PhysProof.Physics.Gravity.CovariantEntropyBound.IsFMWGenerator.partial_abs_entropy_le: Real.sqrt, div
+PhysProof.Physics.Gravity.CovariantEntropyBound.IsFMWGenerator.sqrt_area_antitoneOn: Real.sqrt
+PhysProof.Physics.Gravity.CovariantEntropyBound.IsFMWGenerator.sqrt_area_end_le_tangent: Real.sqrt
+PhysProof.Physics.Gravity.CovariantEntropyBound.IsFMWGenerator.sqrt_area_le_one: Real.sqrt
+PhysProof.Physics.Gravity.CovariantEntropyBound.classical_covariant_entropy_bound_per_generator_of_FMW_flux_condition: div
+PhysProof.Physics.Gravity.CovariantEntropyBound.classical_covariant_entropy_bound_per_generator_of_null_jacobi_equation_and_FMW_flux_condition: div
+PhysProof.Physics.Gravity.CovariantEntropyBound.concentrated_generator: div
+PhysProof.Physics.Gravity.CovariantEntropyBound.concentrated_generator_entropy: div
 PhysProof.Physics.Gravity.KerrCauchyHorizon.cauchy_blueshift_beats_price_tail: div
 PhysProof.Physics.Gravity.KerrCauchyHorizon.kappaMinus_div_kappaPlus: div
 PhysProof.Physics.Gravity.KerrCauchyHorizon.kerr_cauchy_horizon_scc_blueshift_instability: div
@@ -1668,12 +1712,104 @@ PhysProof.PoissonMinkowskiDensityStrongLaw.samplingLaw_ae_cube_density_limit: di
 PhysProof.PoissonMinkowskiDensityStrongLaw.samplingLaw_ae_cube_relative_error_limit: div
 PhysProof.PoissonMinkowskiDensityStrongLaw.samplingLaw_ae_cube_relative_limit: div
 PhysProof.PoissonMinkowskiDensityStrongLaw.zero_density_control: div
+PhysProof.Pregeometry.BenincasaDowkerFourDimensional.bdAlpha_four: div
+PhysProof.Pregeometry.BenincasaDowkerFourDimensional.bdBeta_four: div
+PhysProof.Pregeometry.BenincasaDowkerFourDimensional.bdCoefficient_four_values: div
+PhysProof.Pregeometry.BenincasaDowkerFourDimensional.bdElementCoefficient_four: div
+PhysProof.Pregeometry.BenincasaDowkerFourDimensional.boost_apply: div
+PhysProof.Pregeometry.BenincasaDowkerFourDimensional.gamma_ratio_four: div
+PhysProof.Pregeometry.BenincasaDowkerFourDimensional.hasDerivAt_mono: Nat.sub
+PhysProof.Pregeometry.BenincasaDowkerFourDimensional.layerKernel_eq_sum_bdCoefficient: div
+PhysProof.Pregeometry.BenincasaDowkerFourDimensional.meanLayeredOperator_eq: Real.sqrt, div
+PhysProof.Pregeometry.BenincasaDowkerFourDimensional.meanLayeredOperator_eq_sphere: inv
+PhysProof.Pregeometry.BenincasaDowkerFourDimensional.sqrt_coeff_four: div
+PhysProof.Pregeometry.CDTTwoDimensional.fixedFugacity_pow_eq_exp_two_dimensional: div
+PhysProof.Pregeometry.CDTTwoDimensional.flowDerivative_closed_form: div
+PhysProof.Pregeometry.CDTTwoDimensional.hasSum_choose_double: div
+PhysProof.Pregeometry.CDTTwoDimensional.hasSum_choose_row: div
+PhysProof.Pregeometry.CDTTwoDimensional.hasSum_markedCircularStrip_two_dimensional: div
+PhysProof.Pregeometry.CDTTwoDimensional.hasSum_openStrip_two_dimensional: div
+PhysProof.Pregeometry.CDTTwoDimensional.hasSum_open_col: div
+PhysProof.Pregeometry.CDTTwoDimensional.hasSum_open_row: div
+PhysProof.Pregeometry.CDTTwoDimensional.iterate_stepMap_closed_form_two_dimensional: div
+PhysProof.Pregeometry.CDTTwoDimensional.iterate_stepMap_one_closed_form: div
+PhysProof.Pregeometry.CDTTwoDimensional.iterate_stepMap_sub_fixed_two_dimensional: div
+PhysProof.Pregeometry.CDTTwoDimensional.meanExitLength_critical_two_dimensional: div
+PhysProof.Pregeometry.CDTTwoDimensional.meanExitLength_eq_two_dimensional: div
+PhysProof.Pregeometry.CDTTwoDimensional.one_sub_iterate_stepMap: div
+PhysProof.Pregeometry.CDTTwoDimensional.tendsto_continuum_boundary_flow_two_dimensional: div
+PhysProof.Pregeometry.CDTTwoDimensional.tendsto_fixedFugacity_pow_floor: div
+PhysProof.Pregeometry.CDTTwoDimensional.tendsto_loopAmplitude_subcritical_two_dimensional: div
+PhysProof.Pregeometry.CDTTwoDimensional.tendsto_meanExitLength_critical_two_dimensional: div
+PhysProof.Pregeometry.CDTTwoDimensional.tendsto_meanExitLength_subcritical_two_dimensional: div
+PhysProof.Pregeometry.CDTTwoDimensional.tendsto_neg_log_fixedFugacity_div: Real.log, div
+PhysProof.Pregeometry.CDTTwoDimensional.tendsto_one_sub_exp_div_sq: div
+PhysProof.Pregeometry.CDTTwoDimensional.tendsto_one_sub_fixedFugacity_div: div
+PhysProof.Pregeometry.CDTTwoDimensional.tendsto_rescaled_deviation_two_dimensional: div
+PhysProof.Pregeometry.CDTTwoDimensional.tendsto_spacing_mul_correlationLength_two_dimensional: div
+PhysProof.Pregeometry.CDTTwoDimensional.tendsto_spacing_mul_floor: div
+PhysProof.Pregeometry.CDTTwoDimensional.tendsto_spacing_mul_limitLength_two_dimensional: div
+PhysProof.Pregeometry.ConformallyFlatDiamond.LayerLimit: Real.log, div
+PhysProof.Pregeometry.ConformallyFlatDiamond.curvedTipValue_eq: Real.log, div
+PhysProof.Pregeometry.ConformallyFlatLayer.dS_edgeT_origin: Real.log
+PhysProof.Pregeometry.ConformallyFlatLayer.layerMean_const_field_tendsto: Real.log, div
+PhysProof.Pregeometry.ConformallyFlatLayer.layerMean_tendsto: Real.log, div
+PhysProof.Pregeometry.ConformallyFlatLayer.tendsto_concentration: div
+PhysProof.Pregeometry.ConformallyFlatLayer.tendsto_layerG_double: div
+PhysProof.Pregeometry.EdmondsLimit.rescaledLower_eq: Real.sqrt
+PhysProof.Pregeometry.EdmondsLimit.rescaledUpper_eq: Real.sqrt
+PhysProof.Pregeometry.EdmondsLimit.signed_sqrt_mul: Real.sqrt
+PhysProof.Pregeometry.EdmondsLimit.sixJ_half_lower: Real.sqrt
+PhysProof.Pregeometry.EdmondsLimit.sixJ_half_upper: Real.sqrt
 PhysProof.Pregeometry.Hinge: Nat.sub
+PhysProof.Pregeometry.LatticeVolume.tendsto_bits_ballCount_div_bits: div
+PhysProof.Pregeometry.LatticeVolume.tendsto_log_affine_div_log: Real.log, div
+PhysProof.Pregeometry.LatticeVolume.tendsto_log_ballCount_div_log: Real.log, div
+PhysProof.Pregeometry.LatticeWalk.tendsto_logRatio: Real.log, div
+PhysProof.Pregeometry.LogRatio.tendsto_log_div_log: Real.log, div
+PhysProof.Pregeometry.LogRatio.tendsto_neg_two_mul_log_div_log: Real.log, div
+PhysProof.Pregeometry.ModifiedDispersion.heatSpectralDimension_spatial: div
+PhysProof.Pregeometry.ModifiedDispersion.spatial_logRatio_infrared: Real.log, div
+PhysProof.Pregeometry.ModifiedDispersion.spatial_logRatio_ultraviolet: Real.log, div
+PhysProof.Pregeometry.ModifiedDispersion.tendsto_profile_infrared: inv
 PhysProof.Pregeometry.MyrheimMeyerDimensionHolds: div
+PhysProof.Pregeometry.QuantumDimension.inv_qdim_pow_le: inv
+PhysProof.Pregeometry.QuantumDimension.qdim_eq_sinc: div
+PhysProof.Pregeometry.QuantumDimension.root_of_unity_regularization_special_case: div
+PhysProof.Pregeometry.QuantumDimension.sum_split_reflect: inv
+PhysProof.Pregeometry.QuantumDimension.tendsto_angle: div
+PhysProof.Pregeometry.QuantumDimension.tendsto_cubic_angle: div
+PhysProof.Pregeometry.QuantumDimension.tendsto_cubic_remainder: div
+PhysProof.Pregeometry.QuantumDimension.tendsto_genus_two_sum: inv
+PhysProof.Pregeometry.QuantumDimension.tendsto_half_sum: inv
+PhysProof.Pregeometry.QuantumDimension.tendsto_inverse_power_sum: inv
+PhysProof.Pregeometry.QuantumDimension.tendsto_qdim_second_order: div
+PhysProof.Pregeometry.QuantumDimension.tendsto_sinc_mul_angle: div
+PhysProof.Pregeometry.QuantumDimension.tendsto_total_div_cube: div
+PhysProof.Pregeometry.QuantumDimension.total_qdim_sq: div
+PhysProof.Pregeometry.QuantumDimension.tsum_shift: inv
+PhysProof.Pregeometry.QuantumDimension.zpow_genus: Nat.sub, inv
+PhysProof.Pregeometry.ReggeHolonomy.tendsto_bivectorAction_div: div
+PhysProof.Pregeometry.ReggeHolonomy.tendsto_one_sub_cos_div: div
+PhysProof.Pregeometry.ReggeHolonomy.tendsto_one_sub_cos_div_sq: div
+PhysProof.Pregeometry.ReggeHolonomy.tendsto_traceAction_div: div
+PhysProof.Pregeometry.ReggeHolonomy.tendsto_traceAction_div_sq: div
+PhysProof.Pregeometry.ReggeHolonomy.traceAction_not_regge_limit: div
 PhysProof.Pregeometry.SequentialGrowth.GrowthLaw.existsUnique_couplings: div
 PhysProof.Pregeometry.SequentialGrowth.GrowthLaw.existsUnique_couplings_of_pos: div
 PhysProof.Pregeometry.SequentialGrowth.exists_growthLaw: div
 PhysProof.Pregeometry.SequentialGrowth.exists_growthLaw_without_couplings: div
+PhysProof.Pregeometry.ThreeLayer.card_layerCodes: Nat.sub
+PhysProof.Pregeometry.ThreeLayer.choose_mul_choose_mul_pow_le_ncard: Nat.sub
+PhysProof.Pregeometry.ThreeLayer.minkowskiTwoOrder_fraction_tendsto_zero: div
+PhysProof.Pregeometry.ThreeLayer.productOrder_fraction_tendsto_zero: div
+PhysProof.Pregeometry.ThreeLayer.tendsto_logb_div_nat: div
+PhysProof.Pregeometry.ThreeLayer.threeChain_fraction_tendsto_one: div
+PhysProof.Pregeometry.ThreeLayer.threeLayer_div_twoLayer_tendsto_atTop: div
+PhysProof.Pregeometry.ThreeLayer.threeLayer_entropy_linear_term: div
+PhysProof.Pregeometry.ThreeLayer.totalOrder_fraction_tendsto_zero: div
+PhysProof.Pregeometry.ThreeLayer.twoLayer_div_threeLayer_tendsto_zero: div
+PhysProof.Pregeometry.ThreeLayer.twoLayer_fraction_tendsto_zero: div
 PhysProof.Pregeometry.bekenstein_constrains_unlabeled_causet_size: Real.log
 PhysProof.Pregeometry.happy_ryu_takayanagi: Real.log
 PhysProof.ProjectionValuedMeasure.IndicatorBddRefutation.norm_bad: inv
@@ -1825,6 +1961,30 @@ PhysProof.RapidDecreaseDiagonalGaussian.sqrt_le_sqrt_mul: Real.sqrt
 PhysProof.RapidDecreaseDiagonalGaussian.sqrt_sq_sub_sqrt_neg_sq: Real.sqrt
 PhysProof.RapidDecreaseDiagonalGaussian.summable_sqrtWeight_sq: Real.sqrt
 PhysProof.RapidDecreaseDual.memℓp_div_rapidWeight: div
+PhysProof.ReflPos.SymmetricContractionSemigroup.IsEnergy: inv
+PhysProof.ReflPos.SymmetricContractionSemigroup.tendsto_damped_integral: inv
+PhysProof.RiemannHypothesis.CircularEnsemble.circularEnsemble_coincident_limit: div
+PhysProof.RiemannHypothesis.CircularEnsemble.circularEnsemble_pairCorrelation_limit: div
+PhysProof.RiemannHypothesis.CircularEnsemble.pairCorrelationLimit_levelRepulsion: div
+PhysProof.RiemannHypothesis.CircularEnsemble.tendsto_determinantalTwoPoint_sinc: div
+PhysProof.RiemannHypothesis.PrimeSideTrace.connesHaar_normShell_inv_pow: Real.log, inv
+PhysProof.RiemannHypothesis.PrimeSideTrace.connesHaar_normShell_pow: Real.log
+PhysProof.RiemannHypothesis.PrimeSideTrace.connesHaar_normShell_zpow: Real.log
+PhysProof.RiemannHypothesis.PrimeSideTrace.connesHaar_unitShell: Real.log
+PhysProof.RiemannHypothesis.PrimeSideTrace.exists_bound_of_hasCompactSupport: inv
+PhysProof.RiemannHypothesis.PrimeSideTrace.hasSum_primeTerm_eq_vonMangoldt: inv
+PhysProof.RiemannHypothesis.PrimeSideTrace.hasSum_primeTerm_of_hasCompactSupport: inv
+PhysProof.RiemannHypothesis.PrimeSideTrace.hasSum_primeTerm_truncatedPower: div
+PhysProof.RiemannHypothesis.PrimeSideTrace.hasSum_primes_neg_logDeriv_zeta: Real.log, div
+PhysProof.RiemannHypothesis.PrimeSideTrace.hasSum_primes_vonMangoldt: Real.log
+PhysProof.RiemannHypothesis.PrimeSideTrace.localIntegrand_of_mem_shell: inv
+PhysProof.RiemannHypothesis.PrimeSideTrace.log_pos: Real.log
+PhysProof.RiemannHypothesis.PrimeSideTrace.nonUnitLocalTerm_eq: Real.log, inv
+PhysProof.RiemannHypothesis.PrimeSideTrace.nonUnitLocalTerm_indicator: Real.log
+PhysProof.RiemannHypothesis.PrimeSideTrace.nonUnits_eq_union: inv
+PhysProof.RiemannHypothesis.PrimeSideTrace.primeTerm_eq: Real.log, inv
+PhysProof.RiemannHypothesis.PrimeSideTrace.vonMangoldt_mul_truncatedPower_inv: inv
+PhysProof.RiemannHypothesis.PrimeSideTrace.vonMangoldt_primePow_mul: Real.log
 PhysProof.RootSystem: div
 PhysProof.SU2PolynomialClebschGordan.componentDegree_label: Nat.sub
 PhysProof.SU2PolynomialClebschGordan.left_scalar_control: Nat.sub
@@ -1945,6 +2105,15 @@ PhysProof.TorsionalResonance.harmonic_frequency_forced: div
 PhysProof.TorsionalResonance.large_perturbation_control: Real.sqrt
 PhysProof.TwoDimensional.massGap_2D_SUN_scale_invariance: div
 PhysProof.TwoDimensional.transferMatrix_gap_eq_massGap: Real.log, div
+PhysProof.TwoDimensionalLatticeGauge.horizontal_integral: Nat.sub
+PhysProof.TwoDimensionalLatticeGauge.link_integral: Nat.sub
+PhysProof.TwoDimensionalLatticeGauge.norm_wilsonLoop_eq_exp: Nat.sub
+PhysProof.TwoDimensionalLatticeGauge.plaquette_product_expectation: div, inv
+PhysProof.TwoDimensionalLatticeGauge.row_factor: Nat.sub
+PhysProof.TwoDimensionalLatticeGauge.schur: inv
+PhysProof.TwoDimensionalLatticeGauge.su2_wilson_action_area_law: Nat.sub
+PhysProof.TwoDimensionalLatticeGauge.wilsonLoop_eq: Nat.sub
+PhysProof.TwoDimensionalLatticeGauge.wilson_action_area_law: Nat.sub
 PhysProof.TwoPerfectTensorContraction.localAncilla_apply: inv
 PhysProof.UnboundedOperator.AnalyticOrbit.alternating_inv_factorial_sum_eq_zero: Nat.sub
 PhysProof.UnboundedOperator.AnalyticOrbit.expCoeff_antidiagonal_sum: Nat.sub
@@ -2003,6 +2172,17 @@ PhysProof.WMassRadiativeWindow.one_sub_ratio_pos: div
 PhysProof.WeylPerturbation.antitone_lt_iff: Nat.sub
 PhysProof.Wheeler.wheeler_finite_energy_bounds_orthogonalization_time: div
 PhysProof.Wheeler.wheeler_orthogonalization_time_pos: div
+PhysProof.WheelerDeWitt.NoBoundary.action_fourSphere: div
+PhysProof.WheelerDeWitt.NoBoundary.action_hemisphere: div
+PhysProof.WheelerDeWitt.NoBoundary.action_roundCap: div
+PhysProof.WheelerDeWitt.NoBoundary.capAction_eq: div
+PhysProof.WheelerDeWitt.NoBoundary.capAction_eq_sqrt: Real.sqrt, div
+PhysProof.WheelerDeWitt.NoBoundary.capAction_hasDerivAt: Real.sqrt, div
+PhysProof.WheelerDeWitt.NoBoundary.deSitterEntropy_eq: div
+PhysProof.WheelerDeWitt.NoBoundary.euclidean_hamiltonJacobi: div
+PhysProof.WheelerDeWitt.NoBoundary.hamiltonJacobi_deSitterPotential: div
+PhysProof.WheelerDeWitt.NoBoundary.hemisphereAmplitude_sq: div
+PhysProof.WheelerDeWitt.NoBoundary.noBoundary_saddle_treeLevel: div
 PhysProof.WickPairing.cross_eq_sum: Nat.sub
 PhysProof.WilsonActivatedConnectionBound.unionJoint_connected_le_support_card: Nat.sub
 PhysProof.WilsonActivatedConnectionBound.unionJoint_four_connected_le: div
@@ -2859,10 +3039,12 @@ _private.PhysProof.Analysis.SpectralTheory.SpectralUniqueness.0.PhysProof.Bounde
 _private.PhysProof.Analysis.UnboundedOperator.AnalyticVector.0.PhysProof.UnboundedOperator.AnalyticOrbit.shifted_first_deriv_summable: Nat.sub
 _private.PhysProof.Analysis.UnboundedOperator.AnalyticVector.0.PhysProof.UnboundedOperator.AnalyticOrbit.taylor_remainder_coeff_summable: Nat.sub
 _private.PhysProof.Analysis.UnboundedOperator.AnalyticVector.0.PhysProof.UnboundedOperator.cpow_taylor_remainder_pointwise: Nat.sub
+_private.PhysProof.Analysis.UnboundedOperator.Semigroup.0.PhysProof.C0Semigroup.tendsto_generator_timeAverage: inv
 _private.PhysProof.Analysis.UnboundedOperator.StonesTheorem.0.PhysProof.exp_diff_quot_tendsto: div
 _private.PhysProof.Analysis.UnboundedOperator.StonesTheorem.0.PhysProof.scalarPhaseGroup_quotient: inv
 _private.PhysProof.Analysis.UnboundedOperator.StonesTheorem.0.PhysProof.stoneQuotFun_eq_div: div
 _private.PhysProof.Foundations.Complexity.CellProbeCleanRoom0.0.PhysProof.Complexity.CellProbeCleanRoom0.punchOutAux0_val_false: Nat.sub
+_private.PhysProof.Foundations.Pregeometry.ConformallyFlatLayerConcentration.0.PhysProof.Pregeometry.ConformallyFlatLayer.layer_ibp_inner: div
 _private.PhysProof.Foundations.QuantumCrypto.RenyiPrivacyAmplification.0.PhysProof.Foundations.QuantumCrypto.schattenNorm_unitary_diag_unitary: div
 _private.PhysProof.Foundations.QuantumDarwinism.FiniteQuantumHolevoSaturation.0.PhysProof.QuantumDarwinism.FiniteQuantumHolevoSaturation.ensemblePurification_apply: Real.sqrt
 _private.PhysProof.Foundations.QuantumDarwinism.FiniteQuantumHolevoSaturation.0.PhysProof.QuantumDarwinism.FiniteQuantumHolevoSaturation.flaggedPurification_apply: Real.sqrt
@@ -3070,6 +3252,8 @@ _private.PhysProof.ThirdParty.DeepMind.QuantumSpinKMS.ThermodynamicLimit.0.Paper
 _private.PhysProof.ThirdParty.DeepMind.QuantumSpinKMS.WlogShift.0.Papers.arxiv_2508_15907.H0_shiftedH_eq: div
 _private.PhysProof.ThirdParty.DeepMind.QuantumSpinKMS.WlogShift.0.Papers.arxiv_2508_15907.onSiteTerm_shiftedH_eq: div
 _private.PhysProof.Util.ZeroAxiomKit.0.PhysProof.ZeroAxiomKit.nat_sub_eq_zero: Nat.sub
+_private.PhysProof.Validation.QuantumGravity.ImmirziBarberoTest.0.PhysProof.abck_gamma_tight: div
+_private.PhysProof.Validation.QuantumGravity.ImmirziBarberoTest.0.PhysProof.dreyer_gamma_tight: div
 _private.PhysProof.Validation.QuantumInfo.QuantumDarwinismTest.0.PhysProof.coherent_binEntropy_bits_ge: div
 _private.PhysProof.Validation.RawData.BellBridge.0.PhysProof.Validation.RawData.BellBridge.binom_tail_real_le_of_nat: Nat.sub
 cqft_val_mass_gap_2d_matches_derived: Real.log, div

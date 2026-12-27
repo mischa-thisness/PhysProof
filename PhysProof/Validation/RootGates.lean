@@ -258,7 +258,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene in PhysProof
 
 /--
-error: -- Found 4 errors in 73779 declarations (plus 61465 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 4 errors in 78407 declarations (plus 66279 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -279,7 +279,7 @@ This linter can be disabled with `@[nolint unusedPhysicsHyp]`. -/
 #lint only unusedPhysicsHyp in PhysProof
 
 /--
-error: -- Found 18 errors in 73779 declarations (plus 61465 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 28 errors in 78407 declarations (plus 66279 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsDataBinder` linter reports:
 UNUSED EXPLICIT DATA/TYPE BINDERS FOUND. Bind physical objects genuinely into the specification or remove the vacuous parameter.
@@ -296,6 +296,20 @@ This linter can be disabled with `@[nolint unusedPhysicsDataBinder]`. -/
 -- PhysProof.Analysis.UnboundedOperator.PVMIntegration
 #check @PhysProof.ProjectionValuedMeasure.pvmIntegralMap /- explicit non-Prop data/type binder(s) never used in body or conclusion: `C` -/
 #check @PhysProof.ProjectionValuedMeasure.cauchySeq_stepApprox_fixed /- explicit non-Prop data/type binder(s) never used in body or conclusion: `C` -/
+
+-- PhysProof.Foundations.Metatheory.GapAudit.AwarenessGaps
+#check PhysProof.GapAudit.boxological_alignment_not_verification_holds /- explicit non-Prop data/type binder(s) never used in body or conclusion: `P` -/
+#check PhysProof.GapAudit.is_implies_ought_gap_holds /- explicit non-Prop data/type binder(s) never used in body or conclusion: `ε` -/
+#check PhysProof.GapAudit.vagueness_ontological_gap_holds /- explicit non-Prop data/type binder(s) never used in body or conclusion: `bench` -/
+#check PhysProof.GapAudit.single_channel_report_independence_gap_holds /- explicit non-Prop data/type binder(s) never used in body or conclusion: `ε` -/
+#check PhysProof.GapAudit.first_person_voice_tension_holds /- explicit non-Prop data/type binder(s) never used in body or conclusion: `ε` -/
+
+-- PhysProof.Foundations.Metatheory.GapAudit.MetatheoryGaps
+#check PhysProof.GapAudit.expert_talk_gate_has_no_verifier_holds /- explicit non-Prop data/type binder(s) never used in body or conclusion: `verified` -/
+#check PhysProof.GapAudit.values_codification_meets_is_ought_holds /- explicit non-Prop data/type binder(s) never used in body or conclusion: `describes` -/
+#check PhysProof.GapAudit.deploy_tools_not_minds_is_ought_holds /- explicit non-Prop data/type binder(s) never used in body or conclusion: `verified` -/
+#check @PhysProof.GapAudit.compression_is_not_understanding_holds /- explicit non-Prop data/type binder(s) never used in body or conclusion: `q` -/
+#check @PhysProof.GapAudit.workspace_monitoring_sufficiency_gap_holds /- explicit non-Prop data/type binder(s) never used in body or conclusion: `u` -/
 
 -- PhysProof.Geometry.FiberBundle.AssociatedBundle
 #check @PhysProof.CovariantDerivativeAssoc /- explicit non-Prop data/type binder(s) never used in body or conclusion: `PB` -/
@@ -378,13 +392,13 @@ assert_partial_domain_junk : ∀ (K : Type) [Field K] (u v : K), v ≠ 0 → u /
 assert_partial_domain_junk : ∀ (G : Type) [Group G] (u v : G), u / v = u * v⁻¹
 
 /--
-info: partialDomainJunk: total=3088 noTP=2601 Nat.sub=233 div=1689 inv=372 Real.sqrt=188 Real.log=768
+info: partialDomainJunk: total=3272 noTP=2785 Nat.sub=249 div=1801 inv=401 Real.sqrt=210 Real.log=800
 -/
 #guard_msgs (whitespace := lax) in
 #ratchet_partial_domain_junk "pins/partial_domain_junk.txt"
 
 /--
-info: simp_and_instances: userSimpAll=3912 userSimpNoTP=1380 simpAll=6009 scopedSimp=14 mathlibInstAll=602 mathlibInstNoTP=368 scopedInst=78
+info: simp_and_instances: userSimpAll=3910 userSimpNoTP=1378 simpAll=6007 scopedSimp=34 mathlibInstAll=602 mathlibInstNoTP=368 scopedInst=109
 -/
 #guard_msgs (whitespace := lax) in
 #ratchet_simp_and_mathlib_instances
@@ -488,7 +502,7 @@ assert_pure_kernel
 
 /--
 info: PhysProof.neural_extends_bf_gap_detection_unconditional: unused _hn, _hR
-1 of 50 _unconditional theorems flagged
+1 of 48 _unconditional theorems flagged
 -/
 #guard_msgs (whitespace := lax) in
 #probe_unconditional
