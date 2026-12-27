@@ -10,7 +10,6 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Positivity
 import PhysProof.Algebra.LieGroup.CompactSimple
 
 /-! Dynkin Root Systems — For every Dynkin type an irreducible root system in Euclidean space of that rank with dim − rank roots. Existence of the root systems only: no Lie groups, no uniqueness, no classification. -/
@@ -206,9 +205,6 @@ theorem ip_smul_right (n : ℤ) (v x : ι → ℤ) : ip v (n • x) = n * ip v x
 theorem ip_sub_right (v w x : ι → ℤ) : ip x (v - w) = ip x v - ip x w := by
   rw [ip_comm, ip_sub_left, ip_comm v, ip_comm w]
 
-theorem ip_add_right (v w x : ι → ℤ) : ip x (v + w) = ip x v + ip x w := by
-  rw [ip_comm, ip_add_left, ip_comm v, ip_comm w]
-
 theorem ip_single_left [DecidableEq ι] (i : ι) (s : ℤ) (x : ι → ℤ) :
     ip (Pi.single i s) x = s * x i := by
   unfold ip
@@ -239,8 +235,10 @@ theorem ip_two_smul (v : ι → ℤ) : ip ((2 : ℤ) • v) ((2 : ℤ) • v) = 
 
 def toE (v : ι → ℤ) : EuclideanSpace ℝ ι := WithLp.toLp 2 fun i => (v i : ℝ)
 
+omit [Fintype ι] in
 theorem toE_apply (v : ι → ℤ) (i : ι) : toE v i = (v i : ℝ) := rfl
 
+omit [Fintype ι] in
 theorem toE_injective : Function.Injective (toE : (ι → ℤ) → EuclideanSpace ℝ ι) := by
   intro v w h
   funext i
@@ -256,14 +254,17 @@ theorem inner_toE (v w : ι → ℤ) : inner ℝ (toE v) (toE w) = (ip v w : ℝ
   rw [toE_apply, toE_apply]
   simp [mul_comm]
 
+omit [Fintype ι] in
 theorem toE_smul (n : ℤ) (v : ι → ℤ) : toE (n • v) = (n : ℝ) • toE v := by
   ext i
   simp [toE_apply]
 
+omit [Fintype ι] in
 theorem toE_sub (v w : ι → ℤ) : toE (v - w) = toE v - toE w := by
   ext i
   simp [toE_apply]
 
+omit [Fintype ι] in
 theorem toE_add (v w : ι → ℤ) : toE (v + w) = toE v + toE w := by
   ext i
   simp [toE_apply]
@@ -334,6 +335,7 @@ theorem span_eq_top_of_single [DecidableEq ι] {κ : Type*} (b : κ → ι → �
   rw [hx]
   exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (h i)
 
+omit [Fintype ι] in
 theorem span_two_smul {κ : Type*} (b : κ → ι → ℤ) :
     Submodule.span ℝ (Set.range fun j => toE ((2 : ℤ) • b j)) =
       Submodule.span ℝ (Set.range fun j => toE (b j)) := by
@@ -494,7 +496,8 @@ theorem card_pairVecs (n : ℕ) : (pairVecs n).card = (n * n - n) * 2 := by
   obtain ⟨hkl, ht'⟩ := ht'
   have hi := congrFun h i
   have hj := congrFun h j
-  simp only [pairVec, Pi.add_apply, Pi.single_apply, ite_eq_right hij, ite_eq_right hij.symm, ite_true] at hi hj
+  simp only [pairVec, Pi.add_apply, Pi.single_apply, ite_eq_right hij, ite_eq_right hij.symm,
+    ite_true] at hi hj
   have hik : i = k ∨ i = l := by
     by_contra hc
     push Not at hc
@@ -560,7 +563,8 @@ theorem diffVecs_injOn (n : ℕ) :
   have hij : i ≠ j := by simpa using hs
   have hi := congrFun h i
   have hj := congrFun h j
-  simp only [Pi.sub_apply, Pi.single_apply, ite_eq_right hij, ite_eq_right hij.symm, ite_true] at hi hj
+  simp only [Pi.sub_apply, Pi.single_apply, ite_eq_right hij, ite_eq_right hij.symm,
+    ite_true] at hi hj
   have hik : i = k := by
     by_contra hc
     rw [ite_eq_right hc] at hi
@@ -679,7 +683,8 @@ theorem span_hubD {n : ℕ} (z w : Fin n) (hwz : w ≠ z) :
       (1 / 2 : ℝ) • (toE (hubFamily z (Pi.single z 1 - Pi.single w 1) z) +
         toE (hubFamily z (Pi.single z 1 - Pi.single w 1) w)) := by
     unfold hubFamily
-    rw [ite_eq_left rfl, ite_eq_right hwz, toE_sub, toE_add, sub_add_add_cancel, ← two_smul ℝ, smul_smul]
+    rw [ite_eq_left rfl, ite_eq_right hwz, toE_sub, toE_add, sub_add_add_cancel, ← two_smul ℝ,
+      smul_smul]
     norm_num
   rw [h1]
   exact Submodule.smul_mem _ _ (Submodule.add_mem _ (Submodule.subset_span ⟨z, rfl⟩)
@@ -922,7 +927,7 @@ theorem mem_span_diffFamily {n : ℕ} (v : Fin (n + 1) → ℤ) (hv : ∑ i, v i
   have h1 : toE v = ∑ i, (v i.castSucc : ℝ) • toE (diffFamily n i) := by
     ext j
     simp only [WithLp.ofLp_sum, WithLp.ofLp_smul, Finset.sum_apply, Pi.smul_apply,
-      PiLp.smul_apply, toE_apply, smul_eq_mul]
+      toE_apply, smul_eq_mul]
     induction j using Fin.lastCases with
     | last =>
       simp only [diffFamily_last]
@@ -946,7 +951,7 @@ theorem finrank_span_diffFamily (n : ℕ) :
     have h2 : (∑ i, g i • toE (diffFamily n i)) j.castSucc =
         (0 : EuclideanSpace ℝ (Fin (n + 1))) j.castSucc := by rw [hg]
     simp only [WithLp.ofLp_sum, WithLp.ofLp_smul, Finset.sum_apply, Pi.smul_apply,
-      PiLp.smul_apply, toE_apply, smul_eq_mul, diffFamily_castSucc] at h2
+      toE_apply, smul_eq_mul, diffFamily_castSucc] at h2
     simpa using h2
   rw [finrank_span_eq_card h1, Fintype.card_fin]
 
@@ -1390,13 +1395,15 @@ theorem mem_rootsE6 (v : Fin 8 → ℤ) :
 theorem card_diff_pairs :
     ((Finset.univ : Finset (Fin 8)).offDiag.filter fun p =>
       (2 : ℤ) * ((if (6 : Fin 8) = p.1 then 1 else 0) - (if (6 : Fin 8) = p.2 then 1 else 0)) +
-        2 * ((if (7 : Fin 8) = p.1 then 1 else 0) - (if (7 : Fin 8) = p.2 then 1 else 0)) = 0).card =
+        2 * ((if (7 : Fin 8) = p.1 then 1 else 0) - (if (7 : Fin 8) = p.2 then 1 else 0)) =
+          0).card =
       32 := by
   decide +kernel
 
 theorem card_fourSubsets_split :
     (fourSubsets.filter fun s =>
-      (if (6 : Fin 8) ∈ s then (1 : ℤ) else -1) + (if (7 : Fin 8) ∈ s then 1 else -1) = 0).card =
+      (if (6 : Fin 8) ∈ s then (1 : ℤ) else -1) + (if (7 : Fin 8) ∈ s then 1 else -1) =
+          0).card =
       40 := by
   decide +kernel
 

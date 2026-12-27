@@ -77,6 +77,7 @@ theorem norm_character_le (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (g : G) 
   refine (Finset.sum_le_sum h).trans ?_
   simp
 
+open scoped ComplexOrder in
 theorem mat_eq_one_of_character (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (g : G)
     (h : (character ρ g).re = d) : mat ρ g = 1 := by
   have h0 : ((mat ρ g - 1)ᴴ * (mat ρ g - 1)).trace = 0 := by
@@ -107,7 +108,7 @@ def IsIrreducible (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) : Prop :=
 theorem schur {ρ : G →* Matrix.unitaryGroup (Fin d) ℂ} (hρ : IsIrreducible ρ)
     (M : Matrix (Fin d) (Fin d) ℂ) (hM : ∀ g : G, mat ρ g * M = M * mat ρ g) :
     M = ((d : ℂ)⁻¹ * M.trace) • (1 : Matrix (Fin d) (Fin d) ℂ) := by
-  haveI : Nonempty (Fin d) := ⟨⟨0, hρ.1⟩⟩
+  have : Nonempty (Fin d) := ⟨⟨0, hρ.1⟩⟩
   have hd : (d : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hρ.1.ne'
   obtain ⟨z, hz⟩ := Module.End.exists_eigenvalue (Matrix.toLin' M)
   have hinv : ∀ g : G, ∀ v ∈ Module.End.eigenspace (Matrix.toLin' M) z,
@@ -159,7 +160,7 @@ variable {G : Type*} [Group G] [TopologicalSpace G] {d : ℕ}
 
 theorem continuous_mat {ρ : G →* Matrix.unitaryGroup (Fin d) ℂ} (hρ : Continuous ρ) :
     Continuous (mat ρ) :=
-  continuous_subtype_val.comp hρ
+  continuous_subtypeVal.comp hρ
 
 theorem continuous_character {ρ : G →* Matrix.unitaryGroup (Fin d) ℂ} (hρ : Continuous ρ) :
     Continuous (character ρ) :=
@@ -195,8 +196,8 @@ theorem haar_right_invariant (μ : Measure G) [μ.IsHaarMeasure] [IsProbabilityM
 
 theorem haar_inv_invariant (μ : Measure G) [μ.IsHaarMeasure] [IsProbabilityMeasure μ] :
     μ.IsInvInvariant := by
-  haveI := haar_right_invariant μ
-  haveI : IsProbabilityMeasure μ.inv :=
+  have := haar_right_invariant μ
+  have : IsProbabilityMeasure μ.inv :=
     inferInstanceAs (IsProbabilityMeasure (μ.map Inv.inv))
   exact ⟨eq_haar_of_leftInvariant μ μ.inv⟩
 
@@ -417,7 +418,7 @@ theorem meanMatrix_commute (μ : Measure G) [μ.IsHaarMeasure] [IsProbabilityMea
     (hw : Continuous w) (hcl : IsClassFunction w)
     {ρ : G →* Matrix.unitaryGroup (Fin d) ℂ} (hρ : Continuous ρ) (h : G) :
     mat ρ h * meanMatrix μ w ρ = meanMatrix μ w ρ * mat ρ h := by
-  haveI := haar_right_invariant μ
+  have := haar_right_invariant μ
   ext i j
   have hl : (mat ρ h * meanMatrix μ w ρ) i j = ∫ g, (w g : ℂ) * mat ρ (h * g) i j ∂μ := by
     have h1 : ∀ g, (w g : ℂ) * mat ρ (h * g) i j =
@@ -470,7 +471,7 @@ theorem one_link_integral (μ : Measure G) [μ.IsHaarMeasure] [IsProbabilityMeas
     (b : G) (X : Matrix (Fin d) (Fin d) ℂ) :
     ∫ g, (w (g * b) : ℂ) * (mat ρ g * X).trace ∂μ =
       coefficient μ w ρ * (mat ρ b⁻¹ * X).trace := by
-  haveI := haar_right_invariant μ
+  have := haar_right_invariant μ
   have h1 : ∀ g, (w (g * b) : ℂ) * (mat ρ g * X).trace =
       (fun x => (w x : ℂ) * (mat ρ x * (mat ρ b⁻¹ * X)).trace) (g * b) := by
     intro g
@@ -483,7 +484,7 @@ theorem one_link_integral (μ : Measure G) [μ.IsHaarMeasure] [IsProbabilityMeas
 
 theorem one_link_partition (μ : Measure G) [μ.IsHaarMeasure] [IsProbabilityMeasure μ]
     (w : G → ℝ) (b : G) : ∫ g, (w (g * b) : ℂ) ∂μ = plaquetteZ μ w := by
-  haveI := haar_right_invariant μ
+  have := haar_right_invariant μ
   rw [integral_mul_right_eq_self (fun x => (w x : ℂ)) b, integral_complex_ofReal]
   rfl
 
@@ -1024,7 +1025,7 @@ theorem integral_character_eq_zero (μ : Measure G) [μ.IsHaarMeasure] [IsProbab
 theorem coefficient_real (μ : Measure G) [μ.IsHaarMeasure] [IsProbabilityMeasure μ]
     {w : G → ℝ} (hinv : ∀ g, w g⁻¹ = w g) (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) :
     conj (coefficient μ w ρ) = coefficient μ w ρ := by
-  haveI := haar_inv_invariant μ
+  have := haar_inv_invariant μ
   unfold coefficient
   rw [map_mul, map_inv₀, Complex.conj_natCast, ← integral_conj,
     ← integral_inv_eq_self (fun g => (w g : ℂ) * character ρ g) μ]
@@ -1146,7 +1147,7 @@ def su2Fundamental : Matrix.specialUnitaryGroup (Fin 2) ℂ →* Matrix.unitaryG
   Submonoid.inclusion Matrix.specialUnitaryGroup_le_unitaryGroup
 
 theorem continuous_su2Fundamental : Continuous su2Fundamental :=
-  continuous_induced_rng.mpr continuous_subtype_val
+  continuous_induced_rng.mpr continuous_subtypeVal
 
 noncomputable def su2Diagonal : Matrix.specialUnitaryGroup (Fin 2) ℂ :=
   ⟨!![Complex.I, 0; 0, -Complex.I], by
@@ -1230,7 +1231,7 @@ theorem su2_nontrivial : ∃ g, su2Fundamental g ≠ 1 := by
 theorem su2_isTopologicalGroup :
     IsTopologicalGroup (Matrix.specialUnitaryGroup (Fin 2) ℂ) where
   continuous_inv :=
-    continuous_induced_rng.mpr (continuous_star.comp continuous_subtype_val)
+    continuous_induced_rng.mpr (continuous_star.comp continuous_subtypeVal)
 
 theorem su2_wilson_action_area_law [MeasurableSpace (Matrix.specialUnitaryGroup (Fin 2) ℂ)]
     [BorelSpace (Matrix.specialUnitaryGroup (Fin 2) ℂ)]
@@ -1241,8 +1242,8 @@ theorem su2_wilson_action_area_law [MeasurableSpace (Matrix.specialUnitaryGroup 
         wilsonLoop μ (wilsonWeight β su2Fundamental) su2Fundamental m n a b s t =
           (Real.exp (-stringTension μ (wilsonWeight β su2Fundamental) su2Fundamental *
             ((((b : ℕ) - a) * ((t : ℕ) - s) : ℕ) : ℝ)) : ℂ) := by
-  haveI := su2_isTopologicalGroup
-  haveI : SecondCountableTopology (Matrix.specialUnitaryGroup (Fin 2) ℂ) :=
+  have := su2_isTopologicalGroup
+  have : SecondCountableTopology (Matrix.specialUnitaryGroup (Fin 2) ℂ) :=
     Topology.IsEmbedding.subtypeVal.secondCountableTopology
   exact wilson_action_area_law μ hβ continuous_su2Fundamental su2_irreducible su2_nontrivial
 
