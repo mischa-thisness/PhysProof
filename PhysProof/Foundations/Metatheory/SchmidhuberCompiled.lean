@@ -166,6 +166,7 @@ theorem reward_ledger {R : Type*} [AddCommGroup R] (C : ℕ → ℕ → R) (n : 
     totalProgress C n = ∑ t ∈ Finset.range n, marginalCost C t + C 0 0 - C n n :=
   totalProgress_eq_marginalCost_add_endpoints C n
 
+/-- An identity without a positivity hypothesis: symbols that the model gives probability 0 count as length 0. -/
 theorem per_symbol_reward_total {α : Type*} [Fintype α] (q : ℕ → FinDist α) (x : ℕ → α)
     (n : ℕ) :
     totalProgress (codeLen q x) n

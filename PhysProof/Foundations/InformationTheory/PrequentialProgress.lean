@@ -57,6 +57,7 @@ section Code
 
 variable {α : Type*} [Fintype α]
 
+/-- A code length only if each `q s` gives positive probability to the symbols seen; a symbol of probability 0 costs 0 here. -/
 noncomputable def codeLen (q : ℕ → FinDist α) (x : ℕ → α) (s t : ℕ) : ℝ :=
   ∑ i ∈ range t, infoContent (q s) (x i)
 
@@ -102,6 +103,7 @@ theorem codeLen_eq_mul_crossEntropy (q : ℕ → FinDist α) (x : ℕ → α) (s
   have hn' : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
   field_simp
 
+/-- An identity without a positivity hypothesis: a new model that gives probability 0 to every symbol seen has code length 0, so it can get a large reward. -/
 theorem stepReward_eq_crossEntropy_drop (q : ℕ → FinDist α) (x : ℕ → α) (t : ℕ) :
     stepReward (codeLen q x) t
       = ((t : ℝ) + 1) * (crossEntropy (empirical x (t + 1) t.succ_pos) (q t)

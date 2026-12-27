@@ -15,6 +15,7 @@ open Real Finset
 
 variable {α : Type*} [Fintype α]
 
+/-- Can fall below `H d` if `a` gives probability 0 to something `d` can produce (see `crossEntropy`). -/
 noncomputable def readingCost (d a : FinDist α) : ℝ := crossEntropy d a
 
 theorem readingCost_faithful (d : FinDist α) : readingCost d d = H d :=

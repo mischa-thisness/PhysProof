@@ -136,6 +136,7 @@ theorem crossEntropyB_eq_sum (p q : FinDist α) :
   rw [Real.logb]
   ring
 
+/-- Holds for every `q`, but if `q` has zeros then `shannonCode q` gives those symbols length 0 and belongs to no prefix code. `crossEntropy_coding_theorem` assumes `q > 0`. -/
 theorem mismatched_length_ge (p q : FinDist α) :
     crossEntropyB p q ≤ L p (shannonCode q) := by
   rw [crossEntropyB_eq_sum]

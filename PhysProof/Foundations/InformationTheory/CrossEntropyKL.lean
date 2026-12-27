@@ -17,9 +17,11 @@ open scoped BigOperators
 
 variable {α : Type*} [Fintype α]
 
+/-- Uses `Real.log 0 = 0`: where `q` is 0 but `p` is not, the term is 0, not infinite, and the value can fall below `H p`. -/
 noncomputable def crossEntropy (p q : FinDist α) : ℝ :=
   - ∑ i, p.prob i * Real.log (q.prob i)
 
+/-- The Kullback-Leibler divergence only if `q > 0` wherever `p > 0`. Otherwise the value is finite and can be negative, e.g. `-(log 2)/2` for `p = (1/2, 1/2)`, `q = (1, 0)`. -/
 noncomputable def klDivD (p q : FinDist α) : ℝ :=
   ∑ i, p.prob i * Real.log (p.prob i / q.prob i)
 

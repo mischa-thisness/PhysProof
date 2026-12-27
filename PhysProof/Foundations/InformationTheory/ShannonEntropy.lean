@@ -49,6 +49,7 @@ lemma exists_pos (d : FinDist α) : ∃ i, 0 < d.prob i := by
 
 end FinDist
 
+/-- `Real.log 0 = 0`, so an outcome of probability 0 gets content 0, not infinity. Read it as a surprise only where `d.prob i > 0`. -/
 noncomputable def infoContent (d : FinDist α) (i : α) : ℝ := - Real.log (d.prob i)
 
 noncomputable def H (d : FinDist α) : ℝ := ∑ i, Real.negMulLog (d.prob i)
