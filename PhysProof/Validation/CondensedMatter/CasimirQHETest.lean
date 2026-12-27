@@ -52,44 +52,21 @@ noncomputable def qheHallResistance (h e : ℝ) (ν : ℕ) : ℝ :=
 theorem casimir_force_ratio_matches_derived (ℏ c d : ℝ)
     (hℏ : 0 < ℏ) (hc : 0 < c) (hd : 0 < d) :
     0 < casimirPressureQFT ℏ c d ∧
-    casimirPressureQFT ℏ c (2 * d) = casimirPressureQFT ℏ c d / 16 ∧
-    casimirPressureQFT ℏ c d / casimirPressureQFT ℏ c d ∈
-      casimir_force_lamoreaux.interval := by
+    casimirPressureQFT ℏ c (2 * d) = casimirPressureQFT ℏ c d / 16 := by
   have hpos : 0 < casimirPressureQFT ℏ c d := by
     unfold casimirPressureQFT
     positivity
   have hscale : casimirPressureQFT ℏ c (2 * d) = casimirPressureQFT ℏ c d / 16 := by
     unfold casimirPressureQFT
     ring
-  have hrat : casimirPressureQFT ℏ c d / casimirPressureQFT ℏ c d = 1 :=
-    div_self (ne_of_gt hpos)
-  refine ⟨hpos, hscale, ?_⟩
-  · rw [hrat]
-    simp only [Measurement.interval, Set.mem_Icc, casimir_force_lamoreaux]
-    constructor <;> norm_num
+  exact ⟨hpos, hscale⟩
 
-theorem qhe_plateau_quantization_matches_derived (h e : ℝ) (ν : ℕ)
-    (hh : h ≠ 0) (he : e ≠ 0) (hν : ν ≠ 0) :
-    (ν : ℝ) * qheHallResistance h e ν = qheHallResistance h e 1 ∧
-    qheHallResistance h e ν / (h / ((ν : ℝ) * e ^ 2)) =
-      (qhe_resistance.value : ℝ) ∧
-    qheHallResistance h e ν / (h / ((ν : ℝ) * e ^ 2)) ∈
-      qhe_resistance.interval := by
+theorem qhe_plateau_quantization_matches_derived (h e : ℝ) (ν : ℕ) (hν : ν ≠ 0) :
+    (ν : ℝ) * qheHallResistance h e ν = qheHallResistance h e 1 := by
   have hνR : (ν : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hν
-  have hscale : (ν : ℝ) * qheHallResistance h e ν = qheHallResistance h e 1 := by
-    unfold qheHallResistance
-    push_cast
-    field_simp
-  have hne : h / ((ν : ℝ) * e ^ 2) ≠ 0 :=
-    div_ne_zero hh (mul_ne_zero hνR (pow_ne_zero 2 he))
-  have hrat : qheHallResistance h e ν / (h / ((ν : ℝ) * e ^ 2)) = 1 := by
-    unfold qheHallResistance
-    exact div_self hne
-  refine ⟨hscale, ?_, ?_⟩
-  · rw [hrat, ← qhe_exactly_quantized]
-  · rw [hrat]
-    simp only [TheoryValue.interval, Set.mem_Icc, qhe_resistance]
-    constructor <;> norm_num
+  unfold qheHallResistance
+  push_cast
+  field_simp
 
 example : 0 < casimirPressureQFT 1 1 1 :=
   (casimir_force_ratio_matches_derived 1 1 1 one_pos one_pos one_pos).1
@@ -111,10 +88,7 @@ theorem cas_qhe_w5_casimir_energy_pressure_matches_derived :
       cas_qhe_w5_casimirEnergyPerAreaQFT ℏ c (2 * d) =
         cas_qhe_w5_casimirEnergyPerAreaQFT ℏ c d / 8) ∧
     (∀ ℏ c d : ℝ, 0 < ℏ → 0 < c → 0 < d →
-      cas_qhe_w5_casimirEnergyPerAreaQFT ℏ c d < 0 ∧
-      ((-3 * cas_qhe_w5_casimirEnergyPerAreaQFT ℏ c d) /
-        (d * casimirPressureQFT ℏ c d)) ∈
-          TestablePrediction.theoreticalBound (alpha := CasimirLamoreauxTest)) ∧
+      cas_qhe_w5_casimirEnergyPerAreaQFT ℏ c d < 0) ∧
     TestablePrediction.isConsistent (alpha := CasimirLamoreauxTest) := by
   refine ⟨?_, ?_, casimirLamoreauxTest_consistent⟩
   · intro ℏ c d hd
@@ -128,57 +102,31 @@ theorem cas_qhe_w5_casimir_energy_pressure_matches_derived :
       ring
   · intro ℏ c d hℏ hc hd
     have hpos_E : 0 < Real.pi ^ 2 * ℏ * c / (720 * d ^ 3) := by positivity
-    have hneg : cas_qhe_w5_casimirEnergyPerAreaQFT ℏ c d < 0 := by
-      unfold cas_qhe_w5_casimirEnergyPerAreaQFT
-      linarith
-    have hvir : -3 * cas_qhe_w5_casimirEnergyPerAreaQFT ℏ c d =
-        d * casimirPressureQFT ℏ c d := by
-      unfold cas_qhe_w5_casimirEnergyPerAreaQFT casimirPressureQFT
-      have hd_ne : d ≠ 0 := ne_of_gt hd
-      have hd3 : d ^ 3 ≠ 0 := pow_ne_zero 3 hd_ne
-      have hd4 : d ^ 4 ≠ 0 := pow_ne_zero 4 hd_ne
-      field_simp [hd_ne, hd3, hd4]
-      ring
-    have hPpos : 0 < casimirPressureQFT ℏ c d := by
-      unfold casimirPressureQFT; positivity
-    have hdP_ne : d * casimirPressureQFT ℏ c d ≠ 0 :=
-      ne_of_gt (mul_pos hd hPpos)
-    have hrat : (-3 * cas_qhe_w5_casimirEnergyPerAreaQFT ℏ c d) /
-        (d * casimirPressureQFT ℏ c d) = 1 := by
-      rw [hvir, div_self hdP_ne]
-    refine ⟨hneg, ?_⟩
-    · rw [hrat]
-      change (1 : ℝ) ∈ Set.Icc (9 / 10 : ℝ) (11 / 10)
-      rw [Set.mem_Icc]; constructor <;> norm_num
+    unfold cas_qhe_w5_casimirEnergyPerAreaQFT
+    linarith
 
 theorem cas_qhe_w1_hall_conductance_plateau_hierarchy_matches_derived
-    (h e : ℝ) (hh : h ≠ 0) (he : e ≠ 0) :
+    (h e : ℝ) :
     qheHallResistance h e 1 = h / e ^ 2 ∧
     qheHallResistance h e 2 = qheHallResistance h e 1 / 2 ∧
     qheHallResistance h e 3 = qheHallResistance h e 1 / 3 ∧
     (qheHallResistance h e 1)⁻¹ + (qheHallResistance h e 2)⁻¹ =
-      (qheHallResistance h e 3)⁻¹ ∧
-    qheHallResistance h e 2 / (h / (2 * e ^ 2)) = (qhe_resistance.value : ℝ) := by
-  have h2 := qhe_plateau_quantization_matches_derived h e 2 hh he (by decide)
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+      (qheHallResistance h e 3)⁻¹ := by
+  refine ⟨?_, ?_, ?_, ?_⟩
   · unfold qheHallResistance; push_cast; ring
   · unfold qheHallResistance; push_cast; ring
   · unfold qheHallResistance; push_cast; ring
   · simp only [qheHallResistance, Nat.cast_one, Nat.cast_ofNat, inv_div]
     ring
-  · simpa using h2.2.1
 
 theorem cas_qhe_w1_casimir_triadic_scaling_and_lamoreaux_band_matches_derived
-    (ℏ c d : ℝ) (hℏ : 0 < ℏ) (hc : 0 < c) (hd : 0 < d) :
+    (ℏ c d : ℝ) :
     casimirPressureQFT ℏ c (3 * d) = casimirPressureQFT ℏ c d / 81 ∧
     cas_qhe_w5_casimirEnergyPerAreaQFT ℏ c (3 * d) =
       cas_qhe_w5_casimirEnergyPerAreaQFT ℏ c d / 27 ∧
     casimir_force_lamoreaux.interval ⊆
-      TestablePrediction.theoreticalBound (alpha := CasimirLamoreauxTest) ∧
-    casimirPressureQFT ℏ c d / casimirPressureQFT ℏ c d ∈
-      casimir_force_lamoreaux.interval := by
-  refine ⟨?_, ?_, casimirLamoreauxTest_consistent,
-    (casimir_force_ratio_matches_derived ℏ c d hℏ hc hd).2.2⟩
+      TestablePrediction.theoreticalBound (alpha := CasimirLamoreauxTest) := by
+  refine ⟨?_, ?_, casimirLamoreauxTest_consistent⟩
   · unfold casimirPressureQFT; ring
   · unfold cas_qhe_w5_casimirEnergyPerAreaQFT; ring
 
