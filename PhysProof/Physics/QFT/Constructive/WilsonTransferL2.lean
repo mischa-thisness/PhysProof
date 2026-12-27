@@ -304,8 +304,5 @@ assert_pure_kernel transfer_isPositive
 assert_pure_kernel transfer_zero_eq_rankOne
 assert_pure_kernel norm_transfer_zero
 assert_pure_kernel transfer_zero_idempotent
-assert_no_sorry transfer
-assert_no_sorry transfer_isPositive
-assert_no_sorry inner_transfer_eq_integral
 
 end PhysProof.WilsonTransferL2

@@ -1,6 +1,5 @@
 import PhysProof.Geometry.FiberBundle.UnitaryBundleLift
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! The transport expanded to second order — the Dyson term — road-002 U6b-i — the transport's SECOND-order expansion, the brick the road names as "the prodErr tower one order deeper". -/
@@ -407,27 +406,6 @@ example (A : ℝ → 𝔸) : dysonSecond A 0 = 0 := by
 
 end UnitaryBundleLift
 end PhysProof
-
-namespace PhysProof.UnitaryBundleLift
-assert_no_sorry dysonSecond_const
-assert_no_sorry const_second_order_model
-assert_no_sorry norm_transport_sub_second_order_le
-assert_no_sorry star_dysonSecond
-assert_no_sorry norm_star_transport_sub_second_order_le
-assert_no_sorry dysonSecond_sub_rev
-assert_no_sorry dysonSecond_eq_rev_const
-assert_no_sorry dysonSecond_add_rev
-assert_no_sorry crossSum_decomp
-assert_no_sorry secondOrder_model_collapses
-assert_no_sorry norm_primitive_sub_le
-assert_no_sorry norm_dysonSecond_sub_le
-assert_no_sorry norm_dysonPair_sub_sq_le
-assert_no_sorry sinShift_no_global_modulus
-assert_no_sorry sinShift_window_modulus
-assert_no_sorry norm_dysonSecond_le
-assert_no_sorry norm_dysonSecondRev_le
-assert_no_sorry secondOrder_model_collapses_star
-end PhysProof.UnitaryBundleLift
 
 namespace PhysProof.UnitaryBundleLift
 assert_pure_kernel dysonSecond_const

@@ -30,7 +30,6 @@ noncomputable def oneLoopRGFlow (β₀ : ℝ) (hβ₀ : 0 < β₀) : RGFlow wher
 theorem rgFlow_nonempty : Nonempty RGFlow :=
   ⟨oneLoopRGFlow 1 one_pos⟩
 
-assert_no_sorry rgFlow_nonempty
 assert_pure_kernel rgFlow_nonempty
 
 def AsymptoticFreedom (rg : RGFlow) : Prop :=
@@ -50,12 +49,6 @@ def ContinuumMassGap (Delta : ℝ) : Prop :=
     (∀ a, 0 < a → 0 < gapAtSpacing a) ∧
     Filter.Tendsto gapAtSpacing (nhdsWithin 0 (Set.Ioi 0)) (nhds Delta)
 
-theorem yang_mills_continuum_limit_unconditional
-    (_G : Type*) [Group _G] [TopologicalSpace _G] [CompactSpace _G] :
-    ∃ (Δ' : ℝ), ContinuumMassGap Δ' := by
-  refine ⟨1, one_pos, fun _ => 1, fun _ _ => one_pos, ?_⟩
-  exact tendsto_const_nhds
-
 theorem continuumMassGap_iff_pos (Delta : ℝ) :
     ContinuumMassGap Delta ↔ 0 < Delta := by
   constructor
@@ -72,11 +65,6 @@ end PhysProof.Constructive
 namespace PhysProof.Constructive
 assert_no_sorry ContinuumLimitExists
 assert_no_sorry ContinuumMassGap
-assert_no_sorry yang_mills_continuum_limit_unconditional
 assert_no_sorry continuumMassGap_iff_pos
 assert_no_sorry continuumMassGap_of_pos
-end PhysProof.Constructive
-
-namespace PhysProof.Constructive
-assert_pure_kernel yang_mills_continuum_limit_unconditional
 end PhysProof.Constructive

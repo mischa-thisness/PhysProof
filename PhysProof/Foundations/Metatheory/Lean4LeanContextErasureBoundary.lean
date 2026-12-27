@@ -1,3 +1,4 @@
+import Mathlib.Logic.Equiv.Defs
 import PhysProof.Foundations.Metatheory.Lean4LeanAdapter
 import PhysProof.Util.AssertPureKernel
 

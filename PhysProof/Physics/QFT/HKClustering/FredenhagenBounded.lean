@@ -83,10 +83,9 @@ theorem differentiable_integral_band (m M : ℝ) (μ : Measure ℝ) [IsFiniteMea
     apply mul_le_mul_of_nonneg_left _ (radius_nonneg m M)
     apply Real.exp_le_exp.mpr
     apply mul_le_mul_of_nonneg_right _ (radius_nonneg m M)
-    have : ‖w - z‖ < 1 := by simpa [dist_eq_norm] using hw
+    have h3 : ‖w - z‖ < 1 := by simpa [dist_eq_norm] using hw
     have := norm_le_norm_add_norm_sub z w
     have h2 := norm_sub_rev z w
-    have h3 : ‖w - z‖ < 1 := by simpa [dist_eq_norm] using hw
     linarith
   exact (hasDerivAt_integral_of_dominated_loc_of_deriv_le hs
     (Eventually.of_forall (fun w => (bandSymbol_measurable m M w).aestronglyMeasurable)) hi

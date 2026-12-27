@@ -1,7 +1,6 @@
 import PhysProof.Foundations.Awareness.Core
 import PhysProof.Foundations.Awareness.Separation
 import PhysProof.Foundations.InformationThermodynamics.SolarComputeSubstrate
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! AWARENESS audit of the Sun — capacity yes, organization open — The four-condition AWARENESS predicate, applied to the Sun — the Lean anchor for the paper The Aware Sun, Compiled. -/
@@ -104,11 +103,6 @@ example : ThermodynamicGrounding sunAwareSystem ∧ ¬ PhysicalAwareSystem.IsAwa
 end PhysProof.Awareness
 
 namespace PhysProof.Awareness
-assert_no_sorry sun_thermodynamic_grounding
-assert_no_sorry sun_fails_core_A3
-assert_no_sorry sun_not_isAware
-assert_no_sorry sun_satisfies_capacity_not_organization
-assert_no_sorry sun_isAware_iff_organized
 assert_pure_kernel sun_thermodynamic_grounding
 assert_pure_kernel sun_fails_core_A3
 assert_pure_kernel sun_not_isAware

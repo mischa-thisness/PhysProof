@@ -91,16 +91,6 @@ noncomputable def hermiteFunction : ℕ → (ℝ → ℂ)
   | 0 => fun x => (↑(Real.pi ^ (-(1 : ℝ)/4)) : ℂ) * Complex.exp (-(↑x ^ 2 / 2))
   | n + 1 => fun x => (↑(1 / Real.sqrt (↑(n + 1) : ℝ)) : ℂ) * creationOp (hermiteFunction n) x
 
-private theorem hermiteFunction_zero_differentiableAt (x : ℝ) :
-    DifferentiableAt ℝ (hermiteFunction 0) x := by
-  simp only [hermiteFunction]
-  apply DifferentiableAt.const_mul
-  apply DifferentiableAt.cexp
-  apply DifferentiableAt.neg
-  apply DifferentiableAt.div_const
-  apply DifferentiableAt.pow
-  exact Complex.ofRealCLM.differentiableAt
-
 private theorem hermiteFunction_zero_hasDerivAt (x : ℝ) :
     HasDerivAt (hermiteFunction 0) (-(↑x : ℂ) * hermiteFunction 0 x) x := by
   simp only [hermiteFunction]
@@ -866,14 +856,6 @@ theorem HO_energy_eigenstate (ω : ℝ) (hω : 0 < ω) (n : ℕ) (x : ℝ) :
   rw [hermiteFunction_eigenstate]
   ring
 
-private theorem annihilationOp_add (f g : ℝ → ℂ) (x : ℝ)
-    (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
-    annihilationOp (fun y => f y + g y) x = annihilationOp f x + annihilationOp g x := by
-  unfold annihilationOp positionOp momentumOp
-  have hd : deriv (fun y => f y + g y) x = deriv f x + deriv g x :=
-    (hf.hasDerivAt.add hg.hasDerivAt).deriv
-  rw [hd]; simp only [Complex.real_smul]; ring
-
 private theorem annihilationOp_hermiteFunction_succ (n : ℕ) (x : ℝ) :
     annihilationOp (hermiteFunction (n + 1)) x =
     ↑(Real.sqrt (↑(n + 1) : ℝ)) * hermiteFunction n x := by
@@ -897,11 +879,6 @@ private theorem annihilationOp_hermiteFunction_succ (n : ℕ) (x : ℝ) :
   have : c * (↑n * hermiteFunction n x + hermiteFunction n x) =
       c * (↑n + 1) * hermiteFunction n x := by ring
   rw [this, h_key_C]
-
-private theorem annihilationOp_hermiteFunction_succ_fun (n : ℕ) :
-    annihilationOp (hermiteFunction (n + 1)) =
-    fun x => ↑(Real.sqrt (↑(n + 1) : ℝ)) * hermiteFunction n x :=
-  funext fun x => annihilationOp_hermiteFunction_succ n x
 
 theorem hermiteFunction_three_term_succ (n : ℕ) (x : ℝ) :
     ↑(Real.sqrt (↑(n + 1) : ℝ)) * hermiteFunction n x +
@@ -1374,27 +1351,6 @@ theorem hermiteFunction_integral_g'_lower_bound_axiom (n : ℕ) (x : ℝ) :
             _ = C ^ 2 * (1 + |t|) ^ (2 * n + 1) *
                 Real.exp (-(1/2) * t ^ 2) := by
                 rw [h_pow_combine, h_exp_combine]; ring
-  have h_f_sq_bound : ∀ t : ℝ, ‖φ t‖ ^ 2 ≤
-      C ^ 2 * (1 + |t|) ^ (2 * n) * Real.exp (-(1/2) * t ^ 2) := by
-    intro t
-    have hfb := hbf t
-    have h_f_upper_nn : (0 : ℝ) ≤ C * (1 + |t|) ^ n * Real.exp (-(1/4) * t ^ 2) := by
-      positivity
-    have h_sq : ‖φ t‖ ^ 2 ≤
-        (C * (1 + |t|) ^ n * Real.exp (-(1/4) * t ^ 2)) ^ 2 := by
-      have : ‖φ t‖ * ‖φ t‖ ≤
-          (C * (1 + |t|) ^ n * Real.exp (-(1/4) * t ^ 2)) *
-          (C * (1 + |t|) ^ n * Real.exp (-(1/4) * t ^ 2)) :=
-        mul_le_mul hfb hfb (norm_nonneg _) h_f_upper_nn
-      simpa [sq] using this
-    have h_exp_sq :
-        (Real.exp (-(1/4) * t ^ 2)) ^ 2 =
-        Real.exp (-(1/2) * t ^ 2) := by
-      rw [sq, ← Real.exp_add]; ring_nf
-    calc ‖φ t‖ ^ 2
-        ≤ (C * (1 + |t|) ^ n * Real.exp (-(1/4) * t ^ 2)) ^ 2 := h_sq
-      _ = C ^ 2 * (1 + |t|) ^ (2 * n) * Real.exp (-(1/2) * t ^ 2) := by
-          rw [mul_pow, mul_pow, ← pow_mul, h_exp_sq]; ring
   have h_df_sq_bound : ∀ t : ℝ, ‖φ' t‖ ^ 2 ≤
       C ^ 2 * (1 + |t|) ^ (2 * (n + 1)) * Real.exp (-(1/2) * t ^ 2) := by
     intro t
@@ -1419,18 +1375,12 @@ theorem hermiteFunction_integral_g'_lower_bound_axiom (n : ℕ) (x : ℝ) :
   have hDom_prod : MeasureTheory.Integrable
       (fun t : ℝ => C ^ 2 * ((1 + |t|) ^ (2 * n + 1) * Real.exp (-(1/2) * t ^ 2))) :=
     (integrable_poly_gaussian (2 * n + 1) (by norm_num : (0:ℝ) < 1/2)).const_mul _
-  have hDom_f_sq : MeasureTheory.Integrable
-      (fun t : ℝ => C ^ 2 * ((1 + |t|) ^ (2 * n) * Real.exp (-(1/2) * t ^ 2))) :=
-    (integrable_poly_gaussian (2 * n) (by norm_num : (0:ℝ) < 1/2)).const_mul _
   have hDom_df_sq : MeasureTheory.Integrable
       (fun t : ℝ => C ^ 2 * ((1 + |t|) ^ (2 * (n + 1)) * Real.exp (-(1/2) * t ^ 2))) :=
     (integrable_poly_gaussian (2 * (n + 1)) (by norm_num : (0:ℝ) < 1/2)).const_mul _
   have h_prod_meas : MeasureTheory.AEStronglyMeasurable
       (fun t => ‖φ t‖ * ‖φ' t‖) MeasureTheory.MeasureSpace.volume :=
     (hφ_cont.norm.mul hφ'_cont.norm).aestronglyMeasurable
-  have h_f_sq_meas : MeasureTheory.AEStronglyMeasurable
-      (fun t : ℝ => ‖φ t‖ ^ 2) MeasureTheory.MeasureSpace.volume :=
-    (hφ_cont.norm.pow 2).aestronglyMeasurable
   have h_df_sq_meas : MeasureTheory.AEStronglyMeasurable
       (fun t : ℝ => ‖φ' t‖ ^ 2) MeasureTheory.MeasureSpace.volume :=
     (hφ'_cont.norm.pow 2).aestronglyMeasurable
@@ -1443,11 +1393,10 @@ theorem hermiteFunction_integral_g'_lower_bound_axiom (n : ℕ) (x : ℝ) :
     linarith
   have h_f_sq_integrable : MeasureTheory.Integrable
       (fun t : ℝ => ‖φ t‖ ^ 2) := by
-    refine hDom_f_sq.mono' h_f_sq_meas (Filter.Eventually.of_forall (fun t => ?_))
-    have h_nn : 0 ≤ ‖φ t‖ ^ 2 := sq_nonneg _
-    rw [Real.norm_of_nonneg h_nn]
-    have := h_f_sq_bound t
-    linarith
+    refine (hermiteFunction_product_integrable n n).norm.congr
+      (Filter.Eventually.of_forall fun t => ?_)
+    show ‖φ t * φ t‖ = ‖φ t‖ ^ 2
+    rw [norm_mul, sq]
   have h_df_sq_integrable : MeasureTheory.Integrable
       (fun t : ℝ => ‖φ' t‖ ^ 2) := by
     refine hDom_df_sq.mono' h_df_sq_meas (Filter.Eventually.of_forall (fun t => ?_))
@@ -1462,60 +1411,11 @@ theorem hermiteFunction_integral_g'_lower_bound_axiom (n : ℕ) (x : ℝ) :
     (MeasureTheory.memLp_two_iff_integrable_sq_norm
       hφ'_cont.aestronglyMeasurable).mpr h_df_sq_integrable
   have h_sq_bridge_f : ∀ t : ℝ,
-      (↑(‖φ t‖ ^ 2) : ℂ) = starRingEnd ℂ (φ t) * φ t := by
-    intro t
-    have hconj := hermiteFunction_conj n t
-    have him : (φ t).im = 0 := by
-      have h1 : (starRingEnd ℂ (φ t)).im = -((φ t).im) := by
-        simp
-      have h2 : (starRingEnd ℂ (φ t)).im = (φ t).im := by rw [hconj]
-      linarith
-    have hre : φ t = ((φ t).re : ℂ) := by
-      apply Complex.ext <;> simp [him]
-    have h_norm_re : ‖φ t‖ = |(φ t).re| := by
-      rw [Complex.norm_def, Complex.normSq_apply, him, mul_zero, add_zero,
-          ← sq, Real.sqrt_sq_eq_abs]
-    calc (↑(‖φ t‖ ^ 2) : ℂ)
-        = (↑(|(φ t).re| ^ 2) : ℂ) := by rw [h_norm_re]
-      _ = (↑((φ t).re ^ 2) : ℂ) := by rw [sq_abs]
-      _ = ((φ t).re : ℂ) * ((φ t).re : ℂ) := by push_cast; ring
-      _ = starRingEnd ℂ (φ t) * φ t := by rw [hconj, ← hre]
-  have h_φ'_conj : ∀ t : ℝ, starRingEnd ℂ (φ' t) = φ' t := by
-    intro t
-    have hφ_diff : DifferentiableAt ℝ φ t :=
-      (hφ_contDiff.differentiable (by norm_num)).differentiableAt
-    set L := (Complex.conjCLE : ℂ →L[ℝ] ℂ) with hL_def
-    have h_eq : L ∘ φ = φ := by
-      funext z
-      simp [hL_def, Complex.conjCLE_apply, hφ_def, hermiteFunction_conj n z]
-    have h_base : HasDerivAt φ (deriv φ t) t := hφ_diff.hasDerivAt
-    have h_chain : HasDerivAt (L ∘ φ) (L (deriv φ t)) t :=
-      L.hasFDerivAt.comp_hasDerivAt t h_base
-    rw [h_eq] at h_chain
-    have huniq : L (deriv φ t) = deriv φ t := h_base.unique h_chain |>.symm
-    have hL_conj : L (deriv φ t) = starRingEnd ℂ (deriv φ t) := by
-      simp [hL_def, Complex.conjCLE_apply]
-    rw [hL_conj] at huniq
-    exact huniq
+      (↑(‖φ t‖ ^ 2) : ℂ) = starRingEnd ℂ (φ t) * φ t := fun t => by
+    rw [Complex.conj_mul', Complex.ofReal_pow]
   have h_sq_bridge_df : ∀ t : ℝ,
-      (↑(‖φ' t‖ ^ 2) : ℂ) = starRingEnd ℂ (φ' t) * φ' t := by
-    intro t
-    have hconj := h_φ'_conj t
-    have him : (φ' t).im = 0 := by
-      have h1 : (starRingEnd ℂ (φ' t)).im = -((φ' t).im) := by
-        simp
-      have h2 : (starRingEnd ℂ (φ' t)).im = (φ' t).im := by rw [hconj]
-      linarith
-    have hre : φ' t = ((φ' t).re : ℂ) := by
-      apply Complex.ext <;> simp [him]
-    have h_norm_re : ‖φ' t‖ = |(φ' t).re| := by
-      rw [Complex.norm_def, Complex.normSq_apply, him, mul_zero, add_zero,
-          ← sq, Real.sqrt_sq_eq_abs]
-    calc (↑(‖φ' t‖ ^ 2) : ℂ)
-        = (↑(|(φ' t).re| ^ 2) : ℂ) := by rw [h_norm_re]
-      _ = (↑((φ' t).re ^ 2) : ℂ) := by rw [sq_abs]
-      _ = ((φ' t).re : ℂ) * ((φ' t).re : ℂ) := by push_cast; ring
-      _ = starRingEnd ℂ (φ' t) * φ' t := by rw [hconj, ← hre]
+      (↑(‖φ' t‖ ^ 2) : ℂ) = starRingEnd ℂ (φ' t) * φ' t := fun t => by
+    rw [Complex.conj_mul', Complex.ofReal_pow]
   have h_orth : ∫ t : ℝ, starRingEnd ℂ (φ t) * φ t = 1 := by
     have := hermiteFunction_orthonormal n n
     simpa using this
@@ -1650,38 +1550,6 @@ private theorem hermiteFunction_agmon_squared (n : ℕ) (x : ℝ) :
     hermiteFunction_integral_g'_lower_bound_axiom n x
   linarith [h_ftc, h_cs]
 
-private theorem hermiteFunction_pointwise_bound (x : ℝ) :
-    ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, ‖hermiteFunction n x‖ ≤ C * Real.sqrt (↑(n + 1) : ℝ) := by
-  refine ⟨Real.sqrt 2, Real.sqrt_pos.mpr (by norm_num), fun n => ?_⟩
-  have h_nonneg_lhs : (0 : ℝ) ≤ ‖hermiteFunction n x‖ := norm_nonneg _
-  have h_nonneg_rhs : (0 : ℝ) ≤ Real.sqrt 2 * Real.sqrt (↑(n + 1) : ℝ) :=
-    mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
-  have h_sq_rhs : (Real.sqrt 2 * Real.sqrt (↑(n + 1) : ℝ)) ^ 2 = 2 * ↑(n + 1) := by
-    rw [mul_pow, Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2),
-        Real.sq_sqrt (by exact_mod_cast Nat.zero_le (n + 1) : (0:ℝ) ≤ ↑(n + 1))]
-  have h_agmon : ‖hermiteFunction n x‖ ^ 2 ≤ 2 * Real.sqrt ((2 * ↑n + 1) / 2) :=
-    hermiteFunction_agmon_squared n x
-  have h_coarsen : 2 * Real.sqrt ((2 * ↑n + 1) / 2) ≤ 2 * ↑(n + 1) := by
-    have h_n1_nonneg : (0 : ℝ) ≤ ↑(n + 1) := by exact_mod_cast Nat.zero_le (n + 1)
-    have h_inner_nonneg : (0 : ℝ) ≤ (2 * ↑n + 1) / 2 := by
-      have : (0 : ℝ) ≤ 2 * ↑n + 1 := by positivity
-      linarith
-    have h_sqrt_le : Real.sqrt ((2 * ↑n + 1) / 2) ≤ ↑(n + 1) := by
-      rw [show (↑(n + 1) : ℝ) = Real.sqrt ((↑(n + 1) : ℝ) ^ 2) from
-            (Real.sqrt_sq h_n1_nonneg).symm]
-      apply Real.sqrt_le_sqrt
-      have : (2 * ↑n + 1 : ℝ) ≤ 2 * (↑(n + 1)) ^ 2 := by
-        push_cast; nlinarith [sq_nonneg ((↑n : ℝ) + 1)]
-      linarith
-    linarith
-  have h_sq_le : ‖hermiteFunction n x‖ ^ 2 ≤
-      (Real.sqrt 2 * Real.sqrt (↑(n + 1) : ℝ)) ^ 2 := by
-    rw [h_sq_rhs]
-    calc ‖hermiteFunction n x‖ ^ 2
-        ≤ 2 * Real.sqrt ((2 * ↑n + 1) / 2) := h_agmon
-      _ ≤ 2 * ↑(n + 1) := h_coarsen
-  exact le_of_sq_le_sq h_sq_le h_nonneg_rhs
-
 private theorem hermiteFunction_pointwise_bound_sqrt2 (n : ℕ) (x : ℝ) :
     ‖hermiteFunction n x‖ ≤ Real.sqrt 2 * Real.sqrt (↑(n + 1) : ℝ) := by
   have h_nonneg_rhs : (0 : ℝ) ≤ Real.sqrt 2 * Real.sqrt (↑(n + 1) : ℝ) :=
@@ -1761,7 +1629,8 @@ private theorem summable_sqrt_rpow_div_sqrt_factorial (r : ℝ) (hr : 0 ≤ r) :
 
 private theorem csInnerSeries_summable (α : ℂ) (x : ℝ) :
     Summable (fun n => csCoeff α n * hermiteFunction n x) := by
-  obtain ⟨C, hC_pos, hC_bound⟩ := hermiteFunction_pointwise_bound x
+  obtain ⟨C, hC_bound⟩ : ∃ C : ℝ, ∀ n : ℕ, ‖hermiteFunction n x‖ ≤ C * Real.sqrt (↑(n + 1) : ℝ) :=
+    ⟨Real.sqrt 2, fun n => hermiteFunction_pointwise_bound_sqrt2 n x⟩
   apply Summable.of_norm_bounded
     (g := fun (n : ℕ) => C * (Real.sqrt (↑(n + 1) : ℝ) *
       (‖α‖ ^ n / Real.sqrt (↑(Nat.factorial n) : ℝ))))
@@ -1940,28 +1809,6 @@ private theorem deriv_csInnerSeries (α : ℂ) (x : ℝ) :
   exact deriv_tsum_apply hu (fun n => csCoeff_hermiteFunction_differentiable α n) hbound
     (csInnerSeries_summable α 0) x
 
-private theorem csInnerSeries_differentiable (α : ℂ) :
-    Differentiable ℝ (csInnerSeries α) := by
-  obtain ⟨u, hu, hbound⟩ := csInnerSeries_deriv_summable_bound α
-  unfold csInnerSeries
-  exact differentiable_tsum' hu
-    (fun n y => (csCoeff_hermiteFunction_differentiable α n y).hasDerivAt) hbound
-
-private theorem coherentState_differentiable (α : ℂ) :
-    Differentiable ℝ (coherentState α) := by
-  intro x
-  rw [show coherentState α = fun x => Complex.exp (-(Complex.normSq α / 2 : ℂ)) *
-    csInnerSeries α x from rfl]
-  exact DifferentiableAt.const_mul (csInnerSeries_differentiable α x) _
-
-private theorem deriv_coherentState (α : ℂ) (x : ℝ) :
-    deriv (coherentState α) x =
-    Complex.exp (-(Complex.normSq α / 2 : ℂ)) *
-    deriv (csInnerSeries α) x := by
-  rw [show coherentState α = fun x => Complex.exp (-(Complex.normSq α / 2 : ℂ)) *
-    csInnerSeries α x from rfl]
-  exact deriv_const_mul_field _
-
 private theorem csCoeff_shift (α : ℂ) (n : ℕ) :
     csCoeff α (n + 1) * ↑(Real.sqrt (↑(n + 1) : ℝ)) = α * csCoeff α n := by
   unfold csCoeff
@@ -2066,7 +1913,7 @@ assert_no_sorry summable_sqrt_rpow_div_sqrt_factorial
 assert_no_sorry integral_sq_exp_neg_sq
 assert_no_sorry hermiteFunction_deriv_L2_sq
 assert_no_sorry csInnerSeries_deriv_summable_bound
-assert_no_sorry hermiteFunction_pointwise_bound
+assert_no_sorry hermiteFunction_pointwise_bound_sqrt2
 assert_no_sorry hermiteFunction_deriv_pointwise_bound
 assert_no_sorry hermiteFunction_agmon_squared
 end PhysProof

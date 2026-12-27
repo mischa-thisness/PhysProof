@@ -3349,14 +3349,6 @@ theorem happy_ryu_takayanagi (code : HaPPYCode) (minCut : ℕ) :
   unfold HaPPYCode.holographicEntropy
   ring
 
-opaque BondIsBekenstein (bondDim : ℕ) : Prop
-
-axiom BondIsBekenstein.placeholder (bondDim : ℕ) : BondIsBekenstein bondDim
-
-theorem bond_dimension_is_bekenstein (code : HaPPYCode) :
-    BondIsBekenstein code.bondDim :=
-  BondIsBekenstein.placeholder _
-
 theorem bondDim_symm_apply {V : Type*} [Fintype V] [DecidableEq V]
     (tn : TensorNetwork V) (v w : V) :
     tn.bondDim v w = tn.bondDim w v :=
@@ -3396,7 +3388,6 @@ end PhysProof.Targets.HolographicEntropyCone
 namespace PhysProof.Pregeometry
 
 open scoped ComplexOrder MatrixOrder Matrix
-assert_no_sorry bond_dimension_is_bekenstein
 assert_no_sorry mera_entanglement_area_law
 assert_pure_kernel Sᵥₙ_eq_of_factorization
 assert_pure_kernel Sᵥₙ_traceRight_le_log_cut_card

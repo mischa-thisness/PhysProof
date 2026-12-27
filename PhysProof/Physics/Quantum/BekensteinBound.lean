@@ -62,10 +62,6 @@ theorem bekenstein_constrains_spectrum (R E : ℝ) (hR : 0 < R) (hE : 0 < E)
       _ < Real.log (n : ℝ) := Real.log_lt_log (Real.exp_pos _) hgt
   exact ⟨hgt, hlog, hn_ge_two⟩
 
-def landauerBekensteinConsistent (n : ℕ) (R E T : ℝ) : Prop :=
-  (n : ℝ) * T * Real.log 2 ≤ E ∧
-  (n : ℝ) ≤ 2 * Real.pi * R * E
-
 theorem bekenstein_bounds_finiteSpectrum (R E : ℝ) (hR : 0 < R) (hE : 0 < E)
     (spec : FiniteSpectrum) :
     (spec.length : ℝ) ≤ bekensteinMaxStates R E →

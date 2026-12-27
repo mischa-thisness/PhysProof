@@ -367,10 +367,6 @@ example (ν : Fin 4) (x : Site 4 4) (μ κ : Fin 4) (I J : ℕ) :
     IsWalk (reflectWalk ν (rectangleLoop x μ κ I J)) (reflectSite ν x) (reflectSite ν x) :=
   isWalk_reflectWalk ν (rectangleLoop_isClosed x μ κ I J)
 
-assert_no_sorry measurePreserving_reflectConfig_haar
-assert_no_sorry measurePreserving_reflectConfig_wilsonGibbs
-assert_no_sorry loopHolonomy_reflectWalk
-assert_no_sorry reflection_moves_centerFlip
 assert_pure_kernel reflectSite
 assert_pure_kernel reflectEdge
 assert_pure_kernel reflectConfig

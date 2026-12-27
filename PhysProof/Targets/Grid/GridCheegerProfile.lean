@@ -36,12 +36,6 @@ private theorem multiple_square_cap (L k : ℕ) (hk : k ≤ L) :
     rw [heq]
     exact (min_le_right _ _).trans (Nat.mul_le_mul_right L h')
 
-private theorem profile_sum_le (L : ℕ) (a : Fin L → ℕ) (ha : ∀ i, a i ≤ L) :
-    (∑ i, a i) ≤ L ^ 2 := by
-  calc
-    (∑ i, a i) ≤ ∑ _i : Fin L, L := sum_le_sum (fun i _ => ha i)
-    _ = L ^ 2 := by simp [pow_two]
-
 private theorem profile_complement_sum (L : ℕ) (a : Fin L → ℕ)
     (ha : ∀ i, a i ≤ L) : (∑ i, (L - a i)) = L ^ 2 - ∑ i, a i := by
   rw [sum_tsub_distrib univ (fun i _ => ha i)]

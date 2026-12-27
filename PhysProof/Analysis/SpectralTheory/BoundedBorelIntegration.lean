@@ -245,79 +245,73 @@ private theorem coveringFamily_partial_union (n : ℕ) :
       · have : t < (↑a : ℝ) + 1 := Int.lt_floor_add_one t
         linarith
 
-private theorem coveringFamily_partial_sum (E : BorelPVM H) (n : ℕ) (x : H) :
-    Finset.sum (Finset.range (2 * n))
-      (fun k => (E.proj (coveringFamily k)
-        (coveringFamily_measurable k)).toClm x) =
-    (E.proj (Ico (-(n : ℝ)) n) measurableSet_Ico).toClm x := by
+private theorem proj_eq_sum_range_of_biUnion (E : BorelPVM H) (N : ℕ) {f : ℕ → Set ℝ}
+    (hf : ∀ i, MeasurableSet (f i)) (hf_disj : Pairwise (Disjoint on f))
+    {W : Set ℝ} (hW : MeasurableSet W) (hU : ⋃ k ∈ Finset.range N, f k = W) (x : H) :
+    (E.proj W hW).toClm x =
+      Finset.sum (Finset.range N) (fun k => (E.proj (f k) (hf k)).toClm x) := by
   classical
-  set g : ℕ → Set ℝ := fun k => if k < 2 * n then coveringFamily k else ∅
-    with hg_def
+  set g : ℕ → Set ℝ := fun k => if k < N then f k else ∅ with hg_def
   have hgm : ∀ i, MeasurableSet (g i) := by
     intro i
     simp only [hg_def]
     split_ifs
-    · exact coveringFamily_measurable i
+    · exact hf i
     · exact MeasurableSet.empty
   have hg_disj : Pairwise (Disjoint on g) := by
     intro i j hij
     simp only [Function.onFun, hg_def]
     split_ifs with hi hj hj
-    · exact coveringFamily_disjoint hij
+    · exact hf_disj hij
     · exact disjoint_empty _
     · exact Set.empty_disjoint _
     · exact disjoint_empty _
-  have hg_tail : ∀ k, 2 * n ≤ k → g k = ∅ := by
+  have hg_tail : ∀ k, N ≤ k → g k = ∅ := by
     intro k hk; simp [hg_def, not_lt.mpr hk]
-  have hg_union : ⋃ k, g k = Ico (-(n : ℝ)) n := by
-    rw [show ⋃ k, g k = ⋃ k ∈ Finset.range (2 * n), coveringFamily k from by
-      ext t
-      simp only [Set.mem_iUnion, hg_def, Finset.mem_range]
-      constructor
-      · rintro ⟨k, hk_mem⟩
-        split_ifs at hk_mem with hk
-        · exact ⟨k, hk, hk_mem⟩
-        · simp at hk_mem
-      · rintro ⟨k, hk, hk_mem⟩; exact ⟨k, by simp [hk, hk_mem]⟩]
-    exact coveringFamily_partial_union n
-  have hfin := E.proj_finite_sum (2 * n) g hgm hg_disj hg_tail x
-  rw [E.proj_congr hg_union (MeasurableSet.iUnion hgm) measurableSet_Ico]
-    at hfin
+  have hg_union : ⋃ k, g k = W := by
+    rw [← hU]
+    ext t
+    simp only [Set.mem_iUnion, hg_def, Finset.mem_range]
+    constructor
+    · rintro ⟨k, hk_mem⟩
+      split_ifs at hk_mem with hk
+      · exact ⟨k, hk, hk_mem⟩
+      · simp at hk_mem
+    · rintro ⟨k, hk, hk_mem⟩; exact ⟨k, by rw [if_pos hk]; exact hk_mem⟩
+  have hfin := E.proj_finite_sum N g hgm hg_disj hg_tail x
+  rw [E.proj_congr hg_union (MeasurableSet.iUnion hgm) hW] at hfin
   rw [← hfin]
   apply Finset.sum_congr rfl
   intro k hk
   rw [Finset.mem_range] at hk
-  rw [E.proj_congr (show coveringFamily k = g k by simp [hg_def, hk])
-    (coveringFamily_measurable k) (hgm k)]
+  rw [E.proj_congr (show g k = f k by simp only [hg_def]; rw [if_pos hk]) (hgm k) (hf k)]
 
-theorem sum_norm_sq_proj_le (E : BorelPVM H) (n : ℕ) (x : H) :
-    Finset.sum (Finset.range (2 * n * 2^n))
-      (fun k => let ik := (-(n : ℤ) * 2^n + k : ℤ)
-        ‖(E.proj (Ico ((ik : ℝ) / 2^n) ((ik + 1 : ℝ) / 2^n))
-            measurableSet_Ico).toClm x‖ *
-        ‖(E.proj (Ico ((ik : ℝ) / 2^n) ((ik + 1 : ℝ) / 2^n))
-            measurableSet_Ico).toClm x‖)
-      ≤ ‖x‖ * ‖x‖ := by
-  set S := Finset.range (2 * n * 2^n) with hS_def
-  set v : ℕ → H := fun k =>
-    let ik := (-(n : ℤ) * 2^n + k : ℤ)
-    (E.proj (Ico ((ik : ℝ) / 2^n) ((ik + 1 : ℝ) / 2^n))
-      measurableSet_Ico).toClm x with hv_def
+private theorem coveringFamily_partial_sum (E : BorelPVM H) (n : ℕ) (x : H) :
+    Finset.sum (Finset.range (2 * n))
+      (fun k => (E.proj (coveringFamily k)
+        (coveringFamily_measurable k)).toClm x) =
+    (E.proj (Ico (-(n : ℝ)) n) measurableSet_Ico).toClm x :=
+  (proj_eq_sum_range_of_biUnion E (2 * n) coveringFamily_measurable
+    (fun _ _ hij => coveringFamily_disjoint hij) measurableSet_Ico
+    (coveringFamily_partial_union n) x).symm
+
+theorem sum_norm_sq_proj_le_of_disjoint (E : BorelPVM H) {ι : Type*}
+    (S : Finset ι) (g : ι → Set ℝ) (hg : ∀ i, MeasurableSet (g i))
+    (hdisj : ∀ i ∈ S, ∀ j ∈ S, i ≠ j → Disjoint (g i) (g j)) (x : H) :
+    Finset.sum S (fun i => ‖(E.proj (g i) (hg i)).toClm x‖ *
+      ‖(E.proj (g i) (hg i)).toClm x‖) ≤ ‖x‖ * ‖x‖ := by
+  set v : ι → H := fun i => (E.proj (g i) (hg i)).toClm x with hv_def
   have hortho : ∀ i ∈ S, ∀ j ∈ S, i ≠ j →
       @inner ℂ H _ (v i) (v j) = 0 := by
-    intro i _ j _ hij
+    intro i hi j hj hij
     simp only [v]
-    apply E.inner_proj_disjoint
-    apply ProjectionValuedMeasure.ico_dyadic_disjoint n
-    omega
+    exact E.inner_proj_disjoint (hg i) (hg j) (hdisj i hi j hj hij) x x
   have hpyth := ProjectionValuedMeasure.norm_sq_sum_orthogonal S v hortho
   set w := Finset.sum S v with hw_def
   have hinner_eq : ∀ k, @inner ℂ H _ (v k) (v k) = @inner ℂ H _ x (v k) := by
     intro k
     simp only [v]
-    set ik := (-(n : ℤ) * 2^n + k : ℤ)
-    set P := E.proj (Ico ((ik : ℝ) / 2^n) ((ik + 1 : ℝ) / 2^n))
-      measurableSet_Ico
+    set P := E.proj (g k) (hg k)
     calc @inner ℂ H _ (P.toClm x) (P.toClm x)
         = @inner ℂ H _ x (P.toClm (P.toClm x)) := by rw [P.self_adjoint]
       _ = @inner ℂ H _ x (P.toClm x) := by rw [P.apply_apply]
@@ -336,9 +330,75 @@ theorem sum_norm_sq_proj_le (E : BorelPVM H) (n : ℕ) (x : H) :
     · rw [hw]; exact norm_nonneg x
     · have hwpos : 0 < ‖w‖ := lt_of_le_of_ne (norm_nonneg w) (Ne.symm hw)
       nlinarith
-  calc Finset.sum S (fun k => ‖v k‖ * ‖v k‖)
+  calc Finset.sum S (fun i => ‖v i‖ * ‖v i‖)
       = ‖w‖ * ‖w‖ := hpyth.symm
     _ ≤ ‖x‖ * ‖x‖ := mul_le_mul hw_le hw_le (norm_nonneg w) (norm_nonneg x)
+
+theorem sum_norm_sq_proj_le (E : BorelPVM H) (n : ℕ) (x : H) :
+    Finset.sum (Finset.range (2 * n * 2^n))
+      (fun k => let ik := (-(n : ℤ) * 2^n + k : ℤ)
+        ‖(E.proj (Ico ((ik : ℝ) / 2^n) ((ik + 1 : ℝ) / 2^n))
+            measurableSet_Ico).toClm x‖ *
+        ‖(E.proj (Ico ((ik : ℝ) / 2^n) ((ik + 1 : ℝ) / 2^n))
+            measurableSet_Ico).toClm x‖)
+      ≤ ‖x‖ * ‖x‖ :=
+  E.sum_norm_sq_proj_le_of_disjoint (Finset.range (2 * n * 2^n))
+    (fun k => Ico (((-(n : ℤ) * 2^n + k : ℤ) : ℝ) / 2^n)
+      ((((-(n : ℤ) * 2^n + k : ℤ) : ℝ) + 1) / 2^n))
+    (fun _ => measurableSet_Ico)
+    (fun i _ j _ hij => ProjectionValuedMeasure.ico_dyadic_disjoint n _ _ (by omega)) x
+
+private theorem norm_sum_smul_proj_le (E : BorelPVM H) {ι : Type*}
+    (S : Finset ι) (c : ι → ℂ) (g : ι → Set ℝ) (hg : ∀ i, MeasurableSet (g i))
+    (hdisj : ∀ i ∈ S, ∀ j ∈ S, i ≠ j → Disjoint (g i) (g j))
+    {B : ℝ} (hB : 0 ≤ B) (hc : ∀ i ∈ S, ‖c i‖ ≤ B) (x : H) :
+    ‖Finset.sum S (fun i => c i • (E.proj (g i) (hg i)).toClm x)‖ ≤
+      B * ‖x‖ := by
+  set pv : ι → H := fun i => (E.proj (g i) (hg i)).toClm x with hpv_def
+  set w : ι → H := fun i => c i • pv i with hw_def
+  have hortho_pv : ∀ i ∈ S, ∀ j ∈ S, i ≠ j →
+      @inner ℂ H _ (pv i) (pv j) = 0 := by
+    intro i hi j hj hij
+    simp only [pv]
+    exact E.inner_proj_disjoint (hg i) (hg j) (hdisj i hi j hj hij) x x
+  have hortho : ∀ i ∈ S, ∀ j ∈ S, i ≠ j →
+      @inner ℂ H _ (w i) (w j) = 0 := by
+    intro i hi j hj hij
+    simp only [w, inner_smul_left, inner_smul_right]
+    rw [hortho_pv i hi j hj hij]
+    ring
+  have hpyth := ProjectionValuedMeasure.norm_sq_sum_orthogonal S w hortho
+  suffices hsq : ‖Finset.sum S w‖ * ‖Finset.sum S w‖ ≤
+      B * B * (‖x‖ * ‖x‖) by
+    have h1 := norm_nonneg (Finset.sum S w)
+    have h2 := mul_nonneg hB (norm_nonneg x)
+    by_contra hcon
+    have hlt : B * ‖x‖ < ‖Finset.sum S w‖ := not_le.mp hcon
+    have hsq_lt : B * B * (‖x‖ * ‖x‖) <
+        ‖Finset.sum S w‖ * ‖Finset.sum S w‖ := by nlinarith
+    linarith
+  rw [hpyth]
+  have key : ∀ a b : ℝ, 0 ≤ a → a ≤ B → 0 ≤ b →
+      a * b * (a * b) ≤ B * B * (b * b) := by
+    intro a b ha0 haB hb0
+    have hab : a * b * (a * b) = a * a * (b * b) := by ring
+    rw [hab]
+    exact mul_le_mul (mul_le_mul haB haB ha0 hB) le_rfl (mul_self_nonneg _)
+      (mul_self_nonneg _)
+  have hbound : ∀ i ∈ S, ‖w i‖ * ‖w i‖ ≤ B * B * (‖pv i‖ * ‖pv i‖) := by
+    intro i hi
+    simp only [w, norm_smul]
+    exact key _ _ (norm_nonneg _) (hc i hi) (norm_nonneg _)
+  have hsum : Finset.sum S (fun i => ‖w i‖ * ‖w i‖) ≤
+      B * B * Finset.sum S (fun i => ‖pv i‖ * ‖pv i‖) := by
+    calc Finset.sum S (fun i => ‖w i‖ * ‖w i‖)
+        ≤ Finset.sum S (fun i => B * B * (‖pv i‖ * ‖pv i‖)) :=
+          Finset.sum_le_sum hbound
+      _ = B * B * Finset.sum S (fun i => ‖pv i‖ * ‖pv i‖) := by
+          rw [← Finset.mul_sum]
+  have hbessel : Finset.sum S (fun i => ‖pv i‖ * ‖pv i‖) ≤ ‖x‖ * ‖x‖ :=
+    sum_norm_sq_proj_le_of_disjoint E S g hg hdisj x
+  linarith [mul_le_mul_of_nonneg_left hbessel (mul_self_nonneg (a := B))]
 
 theorem norm_stepApprox_le (E : BorelPVM H)
     (f : ℝ → ℂ) (C : ℝ) (hC : 0 ≤ C)
@@ -354,60 +414,13 @@ theorem norm_stepApprox_le (E : BorelPVM H)
       _root_.smul_apply]
     congr 1; ext k; push_cast; ring_nf
   rw [happly]
-  set S := Finset.range (2 * n * 2^n) with hS_def
-  set pv : ℕ → H := fun k =>
-    let ik := (-(n : ℤ) * (2 : ℤ)^n + k : ℤ)
-    (E.proj (Ico ((ik : ℝ) / 2^n) ((ik + 1 : ℝ) / 2^n))
-      measurableSet_Ico).toClm x with hpv_def
-  set w : ℕ → H := fun k =>
-    let ik := (-(n : ℤ) * (2 : ℤ)^n + k : ℤ)
-    f ((ik : ℝ) / (2 : ℝ)^n) • pv k with hw_def
-  have hortho_pv : ∀ i ∈ S, ∀ j ∈ S, i ≠ j →
-      @inner ℂ H _ (pv i) (pv j) = 0 := by
-    intro i _ j _ hij
-    simp only [pv]
-    apply E.inner_proj_disjoint
-    apply ProjectionValuedMeasure.ico_dyadic_disjoint n
-    omega
-  have hortho : ∀ i ∈ S, ∀ j ∈ S, i ≠ j →
-      @inner ℂ H _ (w i) (w j) = 0 := by
-    intro i hi j hj hij
-    simp only [w, inner_smul_left, inner_smul_right]
-    rw [hortho_pv i hi j hj hij]
-    ring
-  have hpyth := ProjectionValuedMeasure.norm_sq_sum_orthogonal S w hortho
-  suffices hsq : ‖Finset.sum S w‖ * ‖Finset.sum S w‖ ≤
-      C * C * (‖x‖ * ‖x‖) by
-    have h1 := norm_nonneg (Finset.sum S w)
-    have h2 := mul_nonneg hC (norm_nonneg x)
-    by_contra hcon
-    push_neg at hcon
-    have hlt : C * ‖x‖ < ‖Finset.sum S w‖ := hcon
-    have hsq_lt : C * C * (‖x‖ * ‖x‖) <
-        ‖Finset.sum S w‖ * ‖Finset.sum S w‖ := by nlinarith
-    linarith
-  rw [hpyth]
-  have key : ∀ a b : ℝ, 0 ≤ a → a ≤ C → 0 ≤ b →
-      a * b * (a * b) ≤ C * C * (b * b) := by
-    intro a b ha0 haC hb0
-    have hab : a * b * (a * b) = a * a * (b * b) := by ring
-    rw [hab]
-    exact mul_le_mul (mul_le_mul haC haC ha0 hC) le_rfl (mul_self_nonneg _)
-      (mul_self_nonneg _)
-  have hbound : ∀ k, ‖w k‖ * ‖w k‖ ≤ C * C * (‖pv k‖ * ‖pv k‖) := by
-    intro k
-    simp only [w, norm_smul]
-    exact key _ _ (norm_nonneg _) (hf _) (norm_nonneg _)
-  have hsum : Finset.sum S (fun i => ‖w i‖ * ‖w i‖) ≤
-      C * C * Finset.sum S (fun i => ‖pv i‖ * ‖pv i‖) := by
-    calc Finset.sum S (fun i => ‖w i‖ * ‖w i‖)
-        ≤ Finset.sum S (fun i => C * C * (‖pv i‖ * ‖pv i‖)) :=
-          Finset.sum_le_sum (fun k _ => hbound k)
-      _ = C * C * Finset.sum S (fun i => ‖pv i‖ * ‖pv i‖) := by
-          rw [← Finset.mul_sum]
-  have hbessel : Finset.sum S (fun i => ‖pv i‖ * ‖pv i‖) ≤ ‖x‖ * ‖x‖ :=
-    E.sum_norm_sq_proj_le n x
-  linarith [mul_le_mul_of_nonneg_left hbessel (mul_self_nonneg (a := C))]
+  exact E.norm_sum_smul_proj_le (Finset.range (2 * n * 2^n))
+    (fun k => f (((-(n : ℤ) * (2 : ℤ)^n + k : ℤ) : ℝ) / (2 : ℝ)^n))
+    (fun k => Ico (((-(n : ℤ) * (2 : ℤ)^n + k : ℤ) : ℝ) / 2^n)
+      ((((-(n : ℤ) * (2 : ℤ)^n + k : ℤ) : ℝ) + 1) / 2^n))
+    (fun _ => measurableSet_Ico)
+    (fun i _ j _ hij => ProjectionValuedMeasure.ico_dyadic_disjoint n _ _ (by omega))
+    hC (fun _ _ => hf _) x
 
 theorem norm_stepApprox_outer_le (E : BorelPVM H)
     (f : ℝ → ℂ) (C : ℝ) (hC : 0 ≤ C) (hf : ∀ t, ‖f t‖ ≤ C)
@@ -521,58 +534,17 @@ private theorem proj_dyadic_coarse_apply (E : BorelPVM H) {n m : ℕ}
       (E.proj (Ico (((a * (2 : ℤ)^(m-n) + (i : ℤ) : ℤ) : ℝ) / (2 : ℝ)^m)
           ((((a * (2 : ℤ)^(m-n) + (i : ℤ) : ℤ) : ℝ) + 1) / (2 : ℝ)^m))
         measurableSet_Ico).toClm z) := by
-  classical
-  set M := 2^(m-n) with hM_def
-  set g : ℕ → Set ℝ := fun i =>
-    if i < M
-    then Ico (((a * (2 : ℤ)^(m-n) + (i : ℤ) : ℤ) : ℝ) / (2 : ℝ)^m)
-      ((((a * (2 : ℤ)^(m-n) + (i : ℤ) : ℤ) : ℝ) + 1) / (2 : ℝ)^m)
-    else ∅ with hg_def
-  have hgm : ∀ i, MeasurableSet (g i) := by
-    intro i
-    simp only [hg_def]
-    split_ifs
-    · exact measurableSet_Ico
-    · exact MeasurableSet.empty
-  have hg_disj : Pairwise (Disjoint on g) := by
-    intro i j hij
-    simp only [Function.onFun, hg_def]
-    split_ifs with hi hj hj
-    · apply ProjectionValuedMeasure.ico_dyadic_disjoint m
-      intro hcon
-      exact hij (by exact_mod_cast add_left_cancel hcon)
-    · exact disjoint_empty _
-    · exact Set.empty_disjoint _
-    · exact disjoint_empty _
-  have hg_tail : ∀ k, M ≤ k → g k = ∅ := by
-    intro k hk; simp [hg_def, not_lt.mpr hk]
-  have hfin := E.proj_finite_sum M g hgm hg_disj hg_tail z
-  have hg_union : ⋃ k, g k =
-      Ico ((a : ℝ) / (2 : ℝ)^n) (((a : ℝ) + 1) / (2 : ℝ)^n) := by
-    rw [show ⋃ k, g k = ⋃ i ∈ Finset.range M,
-        Ico (((a * (2 : ℤ)^(m-n) + (i : ℤ) : ℤ) : ℝ) / (2 : ℝ)^m)
-          ((((a * (2 : ℤ)^(m-n) + (i : ℤ) : ℤ) : ℝ) + 1) / (2 : ℝ)^m) from by
-      ext t
-      simp only [Set.mem_iUnion, hg_def, Finset.mem_range]
-      constructor
-      · rintro ⟨k, hk_mem⟩
-        split_ifs at hk_mem with hk
-        · exact ⟨k, hk, hk_mem⟩
-        · simp at hk_mem
-      · rintro ⟨k, hk, hk_mem⟩; exact ⟨k, by rw [if_pos hk]; exact hk_mem⟩]
-    exact (dyadic_coarse_eq_biUnion_fine hnm a).symm
-  rw [E.proj_congr hg_union (MeasurableSet.iUnion hgm) measurableSet_Ico]
-    at hfin
-  rw [← hfin]
-  apply Finset.sum_congr rfl
-  intro i hi
-  rw [Finset.mem_range] at hi
-  rw [E.proj_congr (show g i =
-      Ico (((a * (2 : ℤ)^(m-n) + (i : ℤ) : ℤ) : ℝ) / (2 : ℝ)^m)
-        ((((a * (2 : ℤ)^(m-n) + (i : ℤ) : ℤ) : ℝ) + 1) / (2 : ℝ)^m) from by
-    simp only [hg_def]; rw [if_pos hi]) (hgm i) measurableSet_Ico]
+  refine proj_eq_sum_range_of_biUnion E (2^(m-n))
+    (f := fun i : ℕ => Ico (((a * (2 : ℤ)^(m-n) + (i : ℤ) : ℤ) : ℝ) / (2 : ℝ)^m)
+      ((((a * (2 : ℤ)^(m-n) + (i : ℤ) : ℤ) : ℝ) + 1) / (2 : ℝ)^m))
+    (fun _ => measurableSet_Ico) ?_ measurableSet_Ico (dyadic_coarse_eq_biUnion_fine hnm a).symm _
+  intro i j hij
+  simp only [Function.onFun]
+  apply ProjectionValuedMeasure.ico_dyadic_disjoint m
+  intro hcon
+  exact hij (by exact_mod_cast add_left_cancel hcon)
 
-private theorem stepApprox_apply_eq (E : BorelPVM H) (f : ℝ → ℂ) (n : ℕ)
+theorem stepApprox_apply_dyadic (E : BorelPVM H) (f : ℝ → ℂ) (n : ℕ)
     (x : H) :
     (stepApprox E f n) x =
       Finset.sum (Finset.range (2 * n * 2^n)) (fun k =>
@@ -599,102 +571,11 @@ private theorem stepApprox_coarse_apply_eq (E : BorelPVM H) (f : ℝ → ℂ)
                 (((((-(n : ℤ) * (2 : ℤ)^n + (p.1 : ℤ)) * (2 : ℤ)^(m-n)
                     + (p.2 : ℤ) : ℤ) : ℝ) + 1) / (2 : ℝ)^m))
               measurableSet_Ico).toClm z) := by
-  rw [stepApprox_apply_eq E f n z, Finset.sum_product]
+  rw [stepApprox_apply_dyadic E f n z, Finset.sum_product]
   apply Finset.sum_congr rfl
   intro k hk
   rw [proj_dyadic_coarse_apply E hnm (-(n : ℤ) * (2 : ℤ)^n + (k : ℤ)) z,
     Finset.smul_sum]
-
-theorem sum_norm_sq_proj_le_of_disjoint (E : BorelPVM H) {ι : Type*}
-    (S : Finset ι) (g : ι → Set ℝ) (hg : ∀ i, MeasurableSet (g i))
-    (hdisj : ∀ i ∈ S, ∀ j ∈ S, i ≠ j → Disjoint (g i) (g j)) (x : H) :
-    Finset.sum S (fun i => ‖(E.proj (g i) (hg i)).toClm x‖ *
-      ‖(E.proj (g i) (hg i)).toClm x‖) ≤ ‖x‖ * ‖x‖ := by
-  set v : ι → H := fun i => (E.proj (g i) (hg i)).toClm x with hv_def
-  have hortho : ∀ i ∈ S, ∀ j ∈ S, i ≠ j →
-      @inner ℂ H _ (v i) (v j) = 0 := by
-    intro i hi j hj hij
-    simp only [v]
-    exact E.inner_proj_disjoint (hg i) (hg j) (hdisj i hi j hj hij) x x
-  have hpyth := ProjectionValuedMeasure.norm_sq_sum_orthogonal S v hortho
-  set w := Finset.sum S v with hw_def
-  have hinner_eq : ∀ k, @inner ℂ H _ (v k) (v k) = @inner ℂ H _ x (v k) := by
-    intro k
-    simp only [v]
-    set P := E.proj (g k) (hg k)
-    calc @inner ℂ H _ (P.toClm x) (P.toClm x)
-        = @inner ℂ H _ x (P.toClm (P.toClm x)) := by rw [P.self_adjoint]
-      _ = @inner ℂ H _ x (P.toClm x) := by rw [P.apply_apply]
-  have hwnorm_eq : ‖w‖ * ‖w‖ = RCLike.re (@inner ℂ H _ x w) := by
-    rw [hpyth]
-    have hre : Finset.sum S (fun k => ‖v k‖ * ‖v k‖) =
-        Finset.sum S (fun k => RCLike.re (@inner ℂ H _ x (v k))) := by
-      congr 1; ext k
-      rw [show ‖v k‖ * ‖v k‖ = RCLike.re (@inner ℂ H _ (v k) (v k)) from
-        (inner_self_eq_norm_mul_norm (𝕜 := ℂ) (v k)).symm, hinner_eq]
-    rw [hre, ← map_sum, inner_sum]
-  have hCS : RCLike.re (@inner ℂ H _ x w) ≤ ‖x‖ * ‖w‖ :=
-    le_trans (RCLike.re_le_norm _) (norm_inner_le_norm x w)
-  have hw_le : ‖w‖ ≤ ‖x‖ := by
-    by_cases hw : ‖w‖ = 0
-    · rw [hw]; exact norm_nonneg x
-    · have hwpos : 0 < ‖w‖ := lt_of_le_of_ne (norm_nonneg w) (Ne.symm hw)
-      nlinarith
-  calc Finset.sum S (fun i => ‖v i‖ * ‖v i‖)
-      = ‖w‖ * ‖w‖ := hpyth.symm
-    _ ≤ ‖x‖ * ‖x‖ := mul_le_mul hw_le hw_le (norm_nonneg w) (norm_nonneg x)
-
-private theorem norm_sum_smul_proj_le (E : BorelPVM H) {ι : Type*}
-    (S : Finset ι) (c : ι → ℂ) (g : ι → Set ℝ) (hg : ∀ i, MeasurableSet (g i))
-    (hdisj : ∀ i ∈ S, ∀ j ∈ S, i ≠ j → Disjoint (g i) (g j))
-    {B : ℝ} (hB : 0 ≤ B) (hc : ∀ i ∈ S, ‖c i‖ ≤ B) (x : H) :
-    ‖Finset.sum S (fun i => c i • (E.proj (g i) (hg i)).toClm x)‖ ≤
-      B * ‖x‖ := by
-  set pv : ι → H := fun i => (E.proj (g i) (hg i)).toClm x with hpv_def
-  set w : ι → H := fun i => c i • pv i with hw_def
-  have hortho_pv : ∀ i ∈ S, ∀ j ∈ S, i ≠ j →
-      @inner ℂ H _ (pv i) (pv j) = 0 := by
-    intro i hi j hj hij
-    simp only [pv]
-    exact E.inner_proj_disjoint (hg i) (hg j) (hdisj i hi j hj hij) x x
-  have hortho : ∀ i ∈ S, ∀ j ∈ S, i ≠ j →
-      @inner ℂ H _ (w i) (w j) = 0 := by
-    intro i hi j hj hij
-    simp only [w, inner_smul_left, inner_smul_right]
-    rw [hortho_pv i hi j hj hij]
-    ring
-  have hpyth := ProjectionValuedMeasure.norm_sq_sum_orthogonal S w hortho
-  suffices hsq : ‖Finset.sum S w‖ * ‖Finset.sum S w‖ ≤
-      B * B * (‖x‖ * ‖x‖) by
-    have h1 := norm_nonneg (Finset.sum S w)
-    have h2 := mul_nonneg hB (norm_nonneg x)
-    by_contra hcon
-    have hlt : B * ‖x‖ < ‖Finset.sum S w‖ := not_le.mp hcon
-    have hsq_lt : B * B * (‖x‖ * ‖x‖) <
-        ‖Finset.sum S w‖ * ‖Finset.sum S w‖ := by nlinarith
-    linarith
-  rw [hpyth]
-  have key : ∀ a b : ℝ, 0 ≤ a → a ≤ B → 0 ≤ b →
-      a * b * (a * b) ≤ B * B * (b * b) := by
-    intro a b ha0 haB hb0
-    have hab : a * b * (a * b) = a * a * (b * b) := by ring
-    rw [hab]
-    exact mul_le_mul (mul_le_mul haB haB ha0 hB) le_rfl (mul_self_nonneg _)
-      (mul_self_nonneg _)
-  have hbound : ∀ i ∈ S, ‖w i‖ * ‖w i‖ ≤ B * B * (‖pv i‖ * ‖pv i‖) := by
-    intro i hi
-    simp only [w, norm_smul]
-    exact key _ _ (norm_nonneg _) (hc i hi) (norm_nonneg _)
-  have hsum : Finset.sum S (fun i => ‖w i‖ * ‖w i‖) ≤
-      B * B * Finset.sum S (fun i => ‖pv i‖ * ‖pv i‖) := by
-    calc Finset.sum S (fun i => ‖w i‖ * ‖w i‖)
-        ≤ Finset.sum S (fun i => B * B * (‖pv i‖ * ‖pv i‖)) :=
-          Finset.sum_le_sum hbound
-      _ = B * B * Finset.sum S (fun i => ‖pv i‖ * ‖pv i‖) := by
-          rw [← Finset.mul_sum]
-  have hbessel : Finset.sum S (fun i => ‖pv i‖ * ‖pv i‖) ≤ ‖x‖ * ‖x‖ :=
-    sum_norm_sq_proj_le_of_disjoint E S g hg hdisj x
-  linarith [mul_le_mul_of_nonneg_left hbessel (mul_self_nonneg (a := B))]
 
 private theorem proj_apply_proj_eq_zero_of_inter_empty (E : BorelPVM H)
     {S T : Set ℝ} (hS : MeasurableSet S) (hT : MeasurableSet T)
@@ -725,7 +606,7 @@ private theorem stepApprox_window_apply_eq (E : BorelPVM H) (f : ℝ → ℂ)
   have hpowZ : (2 : ℤ)^n * (2 : ℤ)^(m-n) = (2 : ℤ)^m := by
     rw [← pow_add]; congr 1; omega
   have h2m : (0 : ℝ) < (2 : ℝ)^m := by positivity
-  rw [stepApprox_apply_eq E f m
+  rw [stepApprox_apply_dyadic E f m
     ((E.proj (Ico (-(n : ℝ)) n) measurableSet_Ico).toClm x)]
   calc Finset.sum (Finset.range (2 * m * 2^m)) (fun k =>
         f (((-(m : ℤ) * (2 : ℤ)^m + (k : ℤ) : ℤ) : ℝ) / (2 : ℝ)^m) •
@@ -1105,7 +986,7 @@ noncomputable def pvmSumB (E : BorelPVM H) (f : ℝ → ℂ) (n : ℕ)
 theorem inner_stepApprox_eq_pvmSumB (E : BorelPVM H) (f : ℝ → ℂ) (n : ℕ)
     (x y : H) :
     @inner ℂ H _ x ((stepApprox E f n) y) = pvmSumB E f n x y := by
-  rw [stepApprox_apply_eq E f n y, inner_sum]
+  rw [stepApprox_apply_dyadic E f n y, inner_sum]
   simp only [pvmSumB]
   apply Finset.sum_congr rfl
   intro k _
@@ -1203,81 +1084,31 @@ theorem proj_window_apply_eq_sum (E : BorelPVM H) (n : ℕ) (v : H) :
         (E.proj (Ico (((-(n : ℤ) * (2 : ℤ)^n + (k : ℤ) : ℤ) : ℝ) / (2 : ℝ)^n)
             ((((-(n : ℤ) * (2 : ℤ)^n + (k : ℤ) : ℤ) : ℝ) + 1) / (2 : ℝ)^n))
           measurableSet_Ico).toClm v) := by
-  classical
-  set K := 2 * n * 2^n with hK_def
-  set g : ℕ → Set ℝ := fun k =>
-    if k < K
-    then Ico (((-(n : ℤ) * (2 : ℤ)^n + (k : ℤ) : ℤ) : ℝ) / (2 : ℝ)^n)
-      ((((-(n : ℤ) * (2 : ℤ)^n + (k : ℤ) : ℤ) : ℝ) + 1) / (2 : ℝ)^n)
-    else ∅ with hg_def
-  have hgm : ∀ i, MeasurableSet (g i) := by
-    intro i
-    simp only [hg_def]
-    split_ifs
-    · exact measurableSet_Ico
-    · exact MeasurableSet.empty
-  have hg_disj : Pairwise (Disjoint on g) := by
-    intro i j hij
-    simp only [Function.onFun, hg_def]
-    split_ifs with hi hj hj
-    · apply ProjectionValuedMeasure.ico_dyadic_disjoint n
-      intro hcon
-      exact hij (by exact_mod_cast add_left_cancel hcon)
-    · exact disjoint_empty _
-    · exact Set.empty_disjoint _
-    · exact disjoint_empty _
-  have hg_tail : ∀ k, K ≤ k → g k = ∅ := by
-    intro k hk; simp [hg_def, not_lt.mpr hk]
-  have hfin := E.proj_finite_sum K g hgm hg_disj hg_tail v
-  have hg_union : ⋃ k, g k = Ico (-(n : ℝ)) n := by
-    rw [show ⋃ k, g k = ⋃ k ∈ Finset.range K,
-        Ico (((-(n : ℤ) * (2 : ℤ)^n + (k : ℤ) : ℤ) : ℝ) / (2 : ℝ)^n)
-          ((((-(n : ℤ) * (2 : ℤ)^n + (k : ℤ) : ℤ) : ℝ) + 1) / (2 : ℝ)^n) from by
-      ext t
-      simp only [Set.mem_iUnion, hg_def, Finset.mem_range]
-      constructor
-      · rintro ⟨k, hk_mem⟩
-        split_ifs at hk_mem with hk
-        · exact ⟨k, hk, hk_mem⟩
-        · simp at hk_mem
-      · rintro ⟨k, hk, hk_mem⟩; exact ⟨k, by rw [if_pos hk]; exact hk_mem⟩]
-    exact dyadic_biUnion_eq_Ico n
-  rw [E.proj_congr hg_union (MeasurableSet.iUnion hgm) measurableSet_Ico]
-    at hfin
-  rw [← hfin]
-  apply Finset.sum_congr rfl
-  intro k hk
-  rw [Finset.mem_range] at hk
-  rw [E.proj_congr (show g k =
-      Ico (((-(n : ℤ) * (2 : ℤ)^n + (k : ℤ) : ℤ) : ℝ) / (2 : ℝ)^n)
-        ((((-(n : ℤ) * (2 : ℤ)^n + (k : ℤ) : ℤ) : ℝ) + 1) / (2 : ℝ)^n) from by
-    simp only [hg_def]; rw [if_pos hk]) (hgm k) measurableSet_Ico]
-
-theorem stepApprox_apply_dyadic (E : BorelPVM H) (f : ℝ → ℂ) (n : ℕ)
-    (x : H) :
-    (stepApprox E f n) x =
-      Finset.sum (Finset.range (2 * n * 2^n)) (fun k =>
-        f (((-(n : ℤ) * (2 : ℤ)^n + (k : ℤ) : ℤ) : ℝ) / (2 : ℝ)^n) •
-          (E.proj (Ico (((-(n : ℤ) * (2 : ℤ)^n + (k : ℤ) : ℤ) : ℝ) / (2 : ℝ)^n)
-              ((((-(n : ℤ) * (2 : ℤ)^n + (k : ℤ) : ℤ) : ℝ) + 1) / (2 : ℝ)^n))
-            measurableSet_Ico).toClm x) :=
-  stepApprox_apply_eq E f n x
+  refine proj_eq_sum_range_of_biUnion E (2 * n * 2^n)
+    (f := fun i : ℕ => Ico (((-(n : ℤ) * (2 : ℤ)^n + (i : ℤ) : ℤ) : ℝ) / (2 : ℝ)^n)
+      ((((-(n : ℤ) * (2 : ℤ)^n + (i : ℤ) : ℤ) : ℝ) + 1) / (2 : ℝ)^n))
+    (fun _ => measurableSet_Ico) ?_ measurableSet_Ico (dyadic_biUnion_eq_Ico n) _
+  intro i j hij
+  simp only [Function.onFun]
+  apply ProjectionValuedMeasure.ico_dyadic_disjoint n
+  intro hcon
+  exact hij (by exact_mod_cast add_left_cancel hcon)
 
 theorem stepApprox_one_apply (E : BorelPVM H) (n : ℕ) (v : H) :
     (stepApprox E (fun _ => (1 : ℂ)) n) v =
       (E.proj (Ico (-(n : ℝ)) n) measurableSet_Ico).toClm v := by
-  rw [stepApprox_apply_eq, proj_window_apply_eq_sum E n v]
+  rw [stepApprox_apply_dyadic, proj_window_apply_eq_sum E n v]
   simp only [one_smul]
 
 theorem stepApprox_mul_apply (E : BorelPVM H) (f g : ℝ → ℂ) (n : ℕ)
     (v : H) :
     (stepApprox E f n) ((stepApprox E g n) v) =
       (stepApprox E (fun t => f t * g t) n) v := by
-  rw [stepApprox_apply_eq E g n v, map_sum,
-    stepApprox_apply_eq E (fun t => f t * g t) n v]
+  rw [stepApprox_apply_dyadic E g n v, map_sum,
+    stepApprox_apply_dyadic E (fun t => f t * g t) n v]
   apply Finset.sum_congr rfl
   intro k hk
-  rw [map_smul, stepApprox_apply_eq E f n]
+  rw [map_smul, stepApprox_apply_dyadic E f n]
   rw [Finset.sum_eq_single k]
   · rw [(E.proj _ measurableSet_Ico).apply_apply, smul_smul, mul_comm]
   · intro j _ hjk
@@ -1556,107 +1387,5 @@ theorem tendsto_pvmSumB_self_integral (E : BorelPVM H) (f : ℝ → ℂ) (C : �
   tendsto_pvmSumB_self_integral_of_continuous E f C hC hf huc.continuous x
 
 end BorelPVM
-
-section Probes
-
-variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
-  [CompleteSpace H]
-
-example (E : BorelPVM H) :
-    (E.proj (Ico (0:ℝ) 1) measurableSet_Ico).toClm.comp
-      (E.proj (Ico (-1:ℝ) 2) measurableSet_Ico).toClm
-    = (E.proj (Ico (0:ℝ) 1) measurableSet_Ico).toClm :=
-  E.proj_subset _ _ (fun t ht => ⟨by linarith [ht.1], by linarith [ht.2]⟩)
-
-example (E : BorelPVM H) (S T : Set ℝ) (hS : MeasurableSet S)
-    (hT : MeasurableSet T) :
-    (E.proj S hS).toClm.comp (E.proj T hT).toClm =
-      (E.proj T hT).toClm.comp (E.proj S hS).toClm :=
-  E.proj_commute hS hT
-
-example (E : BorelPVM H) (n : ℕ) (x : H) :
-    ‖(BorelPVM.stepApprox E (fun _ => (1 : ℂ)) n) x‖ ≤ 1 * ‖x‖ :=
-  E.norm_stepApprox_le _ 1 zero_le_one (fun _ => by norm_num) n x
-
-example (E : BorelPVM H) (x : H) :
-    Finset.sum (Finset.range (2 * 2 * 2^2))
-      (fun k => let ik := (-(2 : ℤ) * 2^2 + k : ℤ)
-        ‖(E.proj (Ico ((ik : ℝ) / 2^2) ((ik + 1 : ℝ) / 2^2))
-            measurableSet_Ico).toClm x‖ *
-        ‖(E.proj (Ico ((ik : ℝ) / 2^2) ((ik + 1 : ℝ) / 2^2))
-            measurableSet_Ico).toClm x‖)
-      ≤ ‖x‖ * ‖x‖ :=
-  E.sum_norm_sq_proj_le 2 x
-
-example (E : BorelPVM H) (x : H) :
-    Filter.Tendsto
-      (fun (n : ℕ) => (E.proj (Ico (-(n : ℝ)) n) measurableSet_Ico).toClm x)
-      Filter.atTop (nhds x) :=
-  E.tendsto_proj_Ico_to_id x
-
-example (E : BorelPVM H) (x : H) :
-    CauchySeq (fun n => (BorelPVM.stepApprox E (fun _ => (1 : ℂ)) n) x) :=
-  E.cauchySeq_stepApprox _ 1 zero_le_one (fun _ => norm_one.le)
-    uniformContinuous_const x
-
-example (E : BorelPVM H) (x : H) :
-    ‖BorelPVM.integralBoundedB E (fun _ => (1 : ℂ)) 1 zero_le_one
-        (fun _ => norm_one.le) uniformContinuous_const x‖ ≤ 1 * ‖x‖ :=
-  BorelPVM.norm_integralBoundedB_le E _ 1 zero_le_one (fun _ => norm_one.le)
-    uniformContinuous_const x
-
-example (E : BorelPVM H) (x : H) :
-    Filter.Tendsto
-      (fun n => (BorelPVM.stepApprox E (fun _ => (1 : ℂ)) n) x)
-      Filter.atTop
-      (nhds (BorelPVM.integralBoundedB E (fun _ => (1 : ℂ)) 1 zero_le_one
-        (fun _ => norm_one.le) uniformContinuous_const x)) :=
-  BorelPVM.integralBoundedB_tendsto E _ 1 zero_le_one (fun _ => norm_one.le)
-    uniformContinuous_const x
-
-example (E : BorelPVM H) (x y : H) (n : ℕ) :
-    @inner ℂ H _ x ((BorelPVM.stepApprox E (fun _ => (1 : ℂ)) n) y)
-      = BorelPVM.pvmSumB E (fun _ => (1 : ℂ)) n x y :=
-  BorelPVM.inner_stepApprox_eq_pvmSumB E _ n x y
-
-example (E : BorelPVM H) (x y : H) :
-    Filter.Tendsto (fun n => BorelPVM.pvmSumB E (fun _ => (1 : ℂ)) n x y)
-      Filter.atTop
-      (nhds (@inner ℂ H _ x (BorelPVM.integralBoundedB E (fun _ => (1 : ℂ))
-        1 zero_le_one (fun _ => norm_one.le) uniformContinuous_const y))) :=
-  BorelPVM.inner_integralBoundedB_eq_lim E _ 1 zero_le_one
-    (fun _ => norm_one.le) uniformContinuous_const x y
-
-example (E : BorelPVM H) (v : H) :
-    (BorelPVM.stepApprox E (fun _ => (1 : ℂ)) 3) v
-      = (E.proj (Ico (-(3 : ℝ)) 3) measurableSet_Ico).toClm v := by
-  have h := BorelPVM.stepApprox_one_apply E 3 v
-  norm_num at h ⊢
-  exact h
-
-example (E : BorelPVM H) (v : H) (n : ℕ) :
-    (BorelPVM.stepApprox E (fun t => (t : ℂ)) n)
-        ((BorelPVM.stepApprox E (fun t => (t : ℂ)) n) v)
-      = (BorelPVM.stepApprox E (fun t => (t : ℂ) * (t : ℂ)) n) v :=
-  BorelPVM.stepApprox_mul_apply E _ _ n v
-
-example (E₁ E₂ : BorelPVM H)
-    (h : ∀ (S : Set ℝ) (hS : MeasurableSet S), E₁.proj S hS = E₂.proj S hS) :
-    E₁ = E₂ :=
-  BorelPVM.ext h
-
-example (E : BorelPVM H) (x : H) :
-    BorelPVM.offDiagComplexMeasureB E x x univ
-      = ((BorelPVM.scalarPVMMeasureB E x univ).toReal : ℂ) :=
-  BorelPVM.offDiagComplexMeasureB_self E x MeasurableSet.univ
-
-example (E : BorelPVM H) (x : H) :
-    Filter.Tendsto (fun n => BorelPVM.pvmSumB E (fun _ => (1 : ℂ)) n x x)
-      Filter.atTop
-      (nhds (∫ _, (1 : ℂ) ∂(BorelPVM.scalarPVMMeasureB E x))) :=
-  BorelPVM.tendsto_pvmSumB_self_integral E _ 1 zero_le_one
-    (fun _ => norm_one.le) uniformContinuous_const x
-
-end Probes
 
 end PhysProof

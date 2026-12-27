@@ -302,20 +302,6 @@ theorem antisymmetric_inner_eq_integral (m : ℝ) (hm : 0 < m) (f g : SchwartzSp
     integral_sub (restriction_product_integrable m hm f g)
       (restriction_product_integrable m hm g f)]
 
-example (f : SchwartzSpace4) : distribution 1 one_pos (reflect f) =
-    -distribution 1 one_pos f := distribution_reflect 1 one_pos f
-
-example (f g : SchwartzSpace4) :
-    Integrable (fun p => starRingEnd ℂ (massShellRestrictionFn 1 one_pos f p) *
-      massShellRestrictionFn 1 one_pos g p) (massShellMeasure 1 one_pos) :=
-  restriction_product_integrable 1 one_pos f g
-
-example (f g : SchwartzSpace4) :
-    distribution 1 one_pos (correlation f g) =
-      2 * (@inner ℂ (OneParticleSpace 1 one_pos) _
-        (massShellRestriction 1 one_pos f) (massShellRestriction 1 one_pos g)).im :=
-  distribution_correlation 1 one_pos f g
-
 assert_pure_kernel restrictionCLM
 assert_pure_kernel positiveFrequency
 assert_pure_kernel distribution

@@ -1,7 +1,6 @@
 import PhysProof.Geometry.FiberBundle.PlaquetteModel
 import PhysProof.Geometry.FiberBundle.DerivativeExtraction
 import PhysProof.Geometry.FiberBundle.CubicRateRefuted
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! The general C1 identification, — road-002 U6b-general-c1 — the road's target claim, closed. -/
@@ -495,14 +494,6 @@ example (a c : Quaternion ℝ) (ha : star a = -a) (hc : star c = -c) :
 
 end UnitaryBundleLift
 end PhysProof
-
-namespace PhysProof.UnitaryBundleLift
-assert_no_sorry SecondOrder.prodErr2_le_cubic
-assert_no_sorry PlanarConnection.exists_plaquetteErr_bound
-assert_no_sorry PlanarConnectionC1.generalC1_identification
-assert_no_sorry constPlanarC1_identification_via_general
-assert_no_sorry sqrtShear_identification_via_general
-end PhysProof.UnitaryBundleLift
 
 namespace PhysProof.UnitaryBundleLift
 assert_pure_kernel SecondOrder.prodErr2_le_cubic

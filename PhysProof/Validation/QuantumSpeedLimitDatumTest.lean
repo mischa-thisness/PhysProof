@@ -1,9 +1,7 @@
 import PhysProof.Validation.TestablePrediction
 import PhysProof.Validation.Falsifiability
 import PhysProof.Foundations.InformationThermodynamics.MargolusLevitin
-import PhysProof.Util.AssertNotAxiom
 import PhysProof.Util.AssertPureKernel
-import Mathlib.Util.AssertNoSorry
 
 /-! Margolus-Levitin Falsifier Chain — spectral realization test — The empirical implication for the Margolus-Levitin action bound. -/
 
@@ -410,24 +408,11 @@ theorem qsl_dat_s1001_quarter_and_three_quarter_gap_witnesses_matches_derived :
     unfold qsl_dat_w7_planckConstantJouleSeconds qsl_dat_s989_legacyRoundedFloorJouleSeconds
     constructor <;> norm_num
   · intro m hval hunc
-    refine ⟨?_, ?_⟩
-    · intro x hx
-      rw [Measurement.interval, Set.mem_Icc] at hx
-      rw [hunc] at hx
-      push_cast at hx
-      have hx_eq : x = (m.value : ℝ) := by linarith [hx.1, hx.2]
-      rw [Set.mem_Ici, hx_eq, hval, heq]
-      unfold qsl_dat_w7_planckConstantJouleSeconds qsl_dat_s989_legacyRoundedFloorJouleSeconds
-      norm_num
-    · intro hcons
-      have hmem : (m.value : ℝ) ∈ m.interval := by
-        rw [Measurement.interval, Set.mem_Icc, hunc]
-        push_cast
-        exact ⟨ by linarith, by linarith ⟩
-      have hge := hcons hmem
-      rw [Set.mem_Ici, hval, heq] at hge
-      unfold qsl_dat_w7_planckConstantJouleSeconds qsl_dat_s989_legacyRoundedFloorJouleSeconds at hge
-      norm_num at hge
+    refine (qsl_dat_s993_relative_rounding_excess_and_half_gap_datum_matches_derived m).2.2 ?_
+    rw [hunc, hval, heq, Set.mem_Ico]
+    push_cast
+    unfold qsl_dat_w7_planckConstantJouleSeconds qsl_dat_s989_legacyRoundedFloorJouleSeconds
+    constructor <;> norm_num
 
 assert_pure_kernel qsl_dat_s1001_min_duration_difference_and_octave_energy_drop_matches_derived
 assert_pure_kernel qsl_dat_s1001_quarter_and_three_quarter_gap_witnesses_matches_derived
@@ -495,24 +480,11 @@ theorem qsl_dat_s1005_legacy_deficit_complement_and_three_quarter_witness_matche
     unfold qsl_dat_w7_planckConstantJouleSeconds qsl_dat_s989_legacyRoundedFloorJouleSeconds
     constructor <;> norm_num
   · intro m hval hunc
-    refine ⟨?_, ?_⟩
-    · intro x hx
-      rw [Measurement.interval, Set.mem_Icc] at hx
-      rw [hunc] at hx
-      push_cast at hx
-      have hx_eq : x = (m.value : ℝ) := by linarith [hx.1, hx.2]
-      rw [Set.mem_Ici, hx_eq, hval, heq]
-      unfold qsl_dat_w7_planckConstantJouleSeconds qsl_dat_s989_legacyRoundedFloorJouleSeconds
-      norm_num
-    · intro hcons
-      have hmem : (m.value : ℝ) ∈ m.interval := by
-        rw [Measurement.interval, Set.mem_Icc, hunc]
-        push_cast
-        exact ⟨by linarith, by linarith⟩
-      have hge := hcons hmem
-      rw [Set.mem_Ici, hval, heq] at hge
-      unfold qsl_dat_w7_planckConstantJouleSeconds qsl_dat_s989_legacyRoundedFloorJouleSeconds at hge
-      norm_num at hge
+    refine (qsl_dat_s993_relative_rounding_excess_and_half_gap_datum_matches_derived m).2.2 ?_
+    rw [hunc, hval, heq, Set.mem_Ico]
+    push_cast
+    unfold qsl_dat_w7_planckConstantJouleSeconds qsl_dat_s989_legacyRoundedFloorJouleSeconds
+    constructor <;> norm_num
 
 assert_pure_kernel qsl_dat_s1005_decade_energy_duration_drop_and_ops_convexity_matches_derived
 assert_pure_kernel qsl_dat_s1005_legacy_deficit_complement_and_three_quarter_witness_matches_derived
@@ -574,24 +546,11 @@ theorem qsl_dat_s1009_eighth_witness_matches_derived :
     unfold qsl_dat_w7_planckConstantJouleSeconds qsl_dat_s989_legacyRoundedFloorJouleSeconds
     constructor <;> norm_num
   · intro m hval hunc
-    refine ⟨?_, ?_⟩
-    · intro x hx
-      rw [Measurement.interval, Set.mem_Icc] at hx
-      rw [hunc] at hx
-      push_cast at hx
-      have hx_eq : x = (m.value : ℝ) := by linarith [hx.1, hx.2]
-      rw [Set.mem_Ici, hx_eq, hval, heq]
-      unfold qsl_dat_w7_planckConstantJouleSeconds qsl_dat_s989_legacyRoundedFloorJouleSeconds
-      norm_num
-    · intro hcons
-      have hmem : (m.value : ℝ) ∈ m.interval := by
-        rw [Measurement.interval, Set.mem_Icc, hunc]
-        push_cast
-        exact ⟨by linarith, by linarith⟩
-      have hge := hcons hmem
-      rw [Set.mem_Ici, hval, heq] at hge
-      unfold qsl_dat_w7_planckConstantJouleSeconds qsl_dat_s989_legacyRoundedFloorJouleSeconds at hge
-      norm_num at hge
+    refine (qsl_dat_s993_relative_rounding_excess_and_half_gap_datum_matches_derived m).2.2 ?_
+    rw [hunc, hval, heq, Set.mem_Ico]
+    push_cast
+    unfold qsl_dat_w7_planckConstantJouleSeconds qsl_dat_s989_legacyRoundedFloorJouleSeconds
+    constructor <;> norm_num
 
 assert_pure_kernel qsl_dat_s1009_fivefold_drop_matches_derived
 assert_pure_kernel qsl_dat_s1009_eighth_witness_matches_derived
@@ -599,8 +558,6 @@ assert_pure_kernel qsl_dat_s1009_eighth_witness_matches_derived
 end PhysProof
 
 namespace PhysProof
-assert_no_sorry ml_axiom_predicts_action_datum_in_Ici
-assert_no_sorry ml_falsified_by_sub_threshold_datum
 assert_pure_kernel ml_axiom_predicts_action_datum_in_Ici
 assert_pure_kernel ml_falsified_by_sub_threshold_datum
 end PhysProof

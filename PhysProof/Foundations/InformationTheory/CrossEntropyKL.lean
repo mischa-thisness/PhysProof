@@ -307,21 +307,12 @@ example (q : FinDist Bool) (hq : ∀ i, 0 < q.prob i)
 
 example : klDivD fairCoin fairCoin = 0 := klDivD_self fairCoin
 
-assert_no_sorry klDivD_nonneg
-assert_no_sorry crossEntropy_eq_H_add_kl
-assert_no_sorry gibbs_inequality
 assert_no_sorry crossEntropy_self
 
-assert_no_sorry klDivD_eq_zero_iff
 assert_no_sorry klDivD_pos
-assert_no_sorry gibbs_strict
 assert_no_sorry crossEntropy_eq_H_iff
-assert_no_sorry crossEntropy_isLeast
-assert_no_sorry crossEntropy_dirac
 assert_no_sorry klDivD_dirac
 assert_no_sorry crossEntropy_isMinOn_iff_klDivD
-assert_no_sorry crossEntropy_asymm_witness
-assert_no_sorry klDivD_asymm_witness
 
 assert_pure_kernel klDivD_nonneg
 assert_pure_kernel crossEntropy_eq_H_add_kl

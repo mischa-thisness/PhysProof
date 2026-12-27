@@ -18,12 +18,6 @@ open Matrix Circle Complex
 
 namespace PhysProof
 
-abbrev SMNaiveGroup : Type :=
-  Matrix.specialUnitaryGroup (Fin 3) ℂ ×
-  Matrix.specialUnitaryGroup (Fin 2) ℂ ×
-  ↥(Subgroup.zpowers (Units.mk0 (Complex.exp (2 * Real.pi * Complex.I / 6))
-    (Complex.exp_ne_zero _)))
-
 def StandardModelGroup : Type :=
   Matrix.specialUnitaryGroup (Fin 3) ℂ ×
   Matrix.specialUnitaryGroup (Fin 2) ℂ ×
@@ -242,8 +236,6 @@ example : electricCharge .electronR 0 = -1 := by norm_num [electricCharge, hyper
 example : electricCharge .leptonDoubletL (1/2) = 0 := by norm_num [electricCharge, hypercharge]
 
 def weinbergAngle_GUT : ℚ := 3 / 8
-
-theorem weinbergAngle_GUT_value : weinbergAngle_GUT = 3 / 8 := rfl
 
 end PhysProof
 

@@ -4,7 +4,6 @@ import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.MeasureTheory.Measure.Count
 import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Jentzsch simplicity — Jentzsch's theorem on L2(X, mu), real scalars. A positivity-improving bounded operator T has |Tf| <= T|f| a.e.. -/
@@ -1052,14 +1051,6 @@ end PhysProof.Analysis.JentzschControls
 end
 
 namespace PhysProof.Analysis
-assert_no_sorry IsPositivityImproving.apply_nonneg
-assert_no_sorry IsPositivityPreserving.abs_apply_le_apply_abs
-assert_no_sorry IsPositivityPreserving.inner_apply_le_inner_apply_abs
-assert_no_sorry Jentzsch.apply_eq_norm_smul_of_rayleigh_eq
-assert_no_sorry IsPositivityPreserving.topEigenvector_abs
-assert_no_sorry IsPositivityImproving.topEigenvector_ae_pos_or_neg
-assert_no_sorry IsPositivityImproving.topEigenspace_simple
-assert_no_sorry perronFrobenius_gap_of_positivityImproving
 assert_pure_kernel IsPositivityImproving.apply_nonneg
 assert_pure_kernel IsPositivityPreserving.abs_apply_le_apply_abs
 assert_pure_kernel IsPositivityPreserving.inner_apply_le_inner_apply_abs
@@ -1073,7 +1064,6 @@ assert_pure_kernel IsPositivityImproving.topEigenvector_ae_pos_of_nonneg
 assert_pure_kernel IsPositivityImproving.topEigenvector_ae_pos_or_neg
 assert_pure_kernel IsPositivityImproving.topEigenspace_simple
 assert_pure_kernel perronFrobenius_gap_of_positivityImproving
-assert_no_sorry jentzsch_of_positivityImproving
 assert_pure_kernel IsPositivityPreserving.abs_inner_apply_le_inner_apply_abs
 assert_pure_kernel IsPositivityImproving.eq_zero_of_apply_eq_neg_norm_smul
 assert_pure_kernel Jentzsch.abs_eigenvalue_le_norm
@@ -1084,7 +1074,6 @@ assert_pure_kernel jentzsch_of_positivityImproving
 assert_pure_kernel Jentzsch.exists_eigenvector_abs_eq_norm
 assert_pure_kernel Jentzsch.exists_norm_apply_le_of_orthogonal
 assert_pure_kernel IsPositivityImproving.exists_norm_apply_le_of_orthogonal
-assert_no_sorry jentzsch_uniformGap_of_positivityImproving
 assert_pure_kernel jentzsch_uniformGap_of_positivityImproving
 end PhysProof.Analysis
 

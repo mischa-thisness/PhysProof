@@ -161,10 +161,6 @@ theorem cmc_capacity_eq_cycleRate {moduleCap : ℝ}
   simp only [cmcNet, Net.capacity]
   exact min_eq_right hfed
 
-example : NewellLevel.all.length = 12 ∧
-    NewellLevel.months.exponent - NewellLevel.organelle.exponent = 11 := by
-  exact ⟨rfl, newellLadder_spans_eleven_decades⟩
-
 example : (cmcNet 100).capacity = 20 := by
   have h : ((cognitiveCycleRate : ℚ) : ℝ) ≤ (100 : ℝ) := by
     norm_num [cognitiveCycleRate]
@@ -175,27 +171,15 @@ example : (cmcParallelNet 1000 1000 1000 1000).capacity ≤ 20 := by
   have h := cmcParallel_throughput_le_cycleRate 1000 1000 1000 1000
   simpa [cognitiveCycleRate] using h
 
-example : (10 : ℚ) / 1000 < cognitiveCyclePeriod ∧
-    cognitiveCyclePeriod < (100 : ℚ) / 1000 :=
-  cognitiveCycle_between_circuit_and_act
-
 end PhysProof.Cognition
 
 namespace PhysProof.Cognition
-assert_no_sorry newellLadder_strictMono
-assert_no_sorry cognitiveCycle_between_circuit_and_act
-assert_no_sorry cognitiveCycle_in_biological_decade
-assert_no_sorry newell_verbalBands_not_contiguous
-assert_no_sorry newell_bins_not_disjoint
 assert_no_sorry jackson_social_floor_overlaps_cognitive
 assert_no_sorry jackson_lifespan_bound_violated
 assert_pure_kernel cognitiveCycle_in_biological_decade
 assert_pure_kernel newell_verbalBands_not_contiguous
 assert_pure_kernel newell_bins_not_disjoint
-assert_no_sorry cmc_throughput_le_cycleRate
 assert_no_sorry cmc_module_speedup_useless
-assert_no_sorry cmc_amdahl_ceiling
-assert_no_sorry cmcParallel_throughput_le_cycleRate
 assert_pure_kernel newellLadder_strictMono
 assert_pure_kernel cognitiveCycle_between_circuit_and_act
 assert_pure_kernel cmc_throughput_le_cycleRate

@@ -15,7 +15,6 @@ import PhysProof.Analysis.UnboundedOperator.CyclicCovariance
 import PhysProof.Physics.QFT.Axioms.WightmanAxioms
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
-import PhysProof.Util.AssertNotAxiom
 import PhysProof.Linter
 import PhysProof.Analysis.UnboundedOperator.ClampedIntegral
 import PhysProof.Analysis.SpectralTheory.BorelSpectralMeasure
@@ -25,9 +24,6 @@ import Mathlib.MeasureTheory.Measure.SeparableMeasure
 /-! Scalar Mass Shell — This module provides the acyclic pure-kernel foundation for the free massive scalar field of mass `m > 0` in `(3+1)` dimensions. -/
 
 namespace PhysProof
-
-noncomputable def massShell (_m : ℝ) (_hm : 0 < _m) : Set (EuclideanSpace ℝ (Fin 3)) :=
-  Set.univ
 
 noncomputable def onShellEnergy (m : ℝ) (_hm : 0 < m)
     (p : EuclideanSpace ℝ (Fin 3)) : ℝ :=
@@ -455,8 +451,6 @@ example (m : ℝ) (hm : 0 < m) :
           (@NormedAddCommGroup.toSeminormedAddCommGroup _ inferInstance)))) :=
   inferInstance
 
-assert_no_sorry OneParticleSpace.secondCountableTopology
-assert_no_sorry OneParticleSpace.separableSpace
 assert_pure_kernel OneParticleSpace.secondCountableTopology
 assert_pure_kernel OneParticleSpace.separableSpace
 
@@ -916,26 +910,9 @@ assert_no_sorry multiParticle_energy_bound
 assert_no_sorry massShellDensity_pos
 assert_no_sorry massShellMeasure_sigmaFinite
 assert_no_sorry massShellMeasure_isOpenPosMeasure
-assert_no_sorry massShellRestriction_nonzero
-assert_no_sorry segalFieldFn_mem_fp
 assert_pure_kernel segalFieldFn_mem_fp
 assert_pure_kernel segalFieldFn_vacuum
 assert_pure_kernel massShellRestriction_nonzero
-assert_no_sorry toComplexSchwartz_zero
-assert_no_sorry toComplexSchwartz_add
-assert_no_sorry toComplexSchwartz_neg
-assert_no_sorry toComplexSchwartz_sub
-assert_no_sorry toComplexSchwartz_smul
-assert_no_sorry massShellRestrictionFn_zero
-assert_no_sorry massShellRestrictionFn_add
-assert_no_sorry massShellRestrictionFn_neg
-assert_no_sorry massShellRestrictionFn_sub
-assert_no_sorry massShellRestrictionFn_smul
-assert_no_sorry massShellRestriction_zero
-assert_no_sorry massShellRestriction_add
-assert_no_sorry massShellRestriction_neg
-assert_no_sorry massShellRestriction_sub
-assert_no_sorry massShellRestriction_smul
 assert_pure_kernel toComplexSchwartz_zero
 assert_pure_kernel toComplexSchwartz_add
 assert_pure_kernel toComplexSchwartz_neg

@@ -77,11 +77,6 @@ example :
     (fun b : Bool => if b then (1 : ℝ) else -1)]
   simp [integral_count]
 
-example :
-    0 < ∫ _p : Unit × (Unit × Unit), (2 : ℝ) * (3 * 3)
-      ∂(Measure.dirac ()).prod ((Measure.dirac ()).prod (Measure.dirac ())) := by
-  norm_num
-
 assert_pure_kernel integral_pairing_eq
 assert_pure_kernel integral_self_pairing_nonneg
 assert_pure_kernel integrable_pairing

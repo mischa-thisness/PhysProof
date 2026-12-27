@@ -74,8 +74,8 @@ theorem immirzi_dreyer_meissner_disjoint :
   rintro γ ⟨_, hDreyer_hi⟩ ⟨hMeiss_lo, _⟩
   linarith
 
-theorem abck_gamma_in_dreyer_band :
-    Real.log 2 / (Real.pi * Real.sqrt 3) ∈ Set.Icc (12 / 100 : ℝ) (13 / 100) := by
+private theorem abck_gamma_tight :
+    Real.log 2 / (Real.pi * Real.sqrt 3) ∈ Set.Icc (127 / 1000 : ℝ) (128 / 1000) := by
   have hlog_lo := Real.log_two_gt_d9
   have hlog_hi := Real.log_two_lt_d9
   have hsqrt3_lo : (1.732 : ℝ) < Real.sqrt 3 := by
@@ -87,6 +87,10 @@ theorem abck_gamma_in_dreyer_band :
   constructor
   · rw [le_div_iff₀ (by positivity)]; nlinarith
   · rw [div_le_iff₀ (by positivity)]; nlinarith
+
+theorem abck_gamma_in_dreyer_band :
+    Real.log 2 / (Real.pi * Real.sqrt 3) ∈ Set.Icc (12 / 100 : ℝ) (13 / 100) :=
+  Set.Icc_subset_Icc (by norm_num) (by norm_num) abck_gamma_tight
 
 theorem abck_gamma_not_in_meissner_band :
     Real.log 2 / (Real.pi * Real.sqrt 3) ∉ Set.Icc (235 / 1000 : ℝ) (24 / 100) := by
@@ -117,8 +121,8 @@ theorem immirzi_long_chain_1sigma_bands_disjoint :
   ·
     simp [immirzi_dreyer_2003, immirzi_meissner_2004]; norm_num
 
-theorem immirzi_dreyer_matches_derived :
-    Real.log 3 / (2 * Real.pi * Real.sqrt 2) ∈ Set.Icc (12 / 100 : ℝ) (13 / 100) := by
+private theorem dreyer_gamma_tight :
+    Real.log 3 / (2 * Real.pi * Real.sqrt 2) ∈ Set.Icc (123 / 1000 : ℝ) (125 / 1000) := by
   have h98 : Real.log (9 / 8) = 2 * Real.log 3 - 3 * Real.log 2 := by
     rw [show (9 : ℝ) / 8 = 3 ^ 2 / 2 ^ 3 by norm_num,
         Real.log_div (by positivity) (by positivity), Real.log_pow, Real.log_pow]
@@ -147,6 +151,10 @@ theorem immirzi_dreyer_matches_derived :
   constructor
   · rw [le_div_iff₀ hden_pos]; nlinarith
   · rw [div_le_iff₀ hden_pos]; nlinarith
+
+theorem immirzi_dreyer_matches_derived :
+    Real.log 3 / (2 * Real.pi * Real.sqrt 2) ∈ Set.Icc (12 / 100 : ℝ) (13 / 100) :=
+  Set.Icc_subset_Icc (by norm_num) (by norm_num) dreyer_gamma_tight
 
 noncomputable def immirzi_val_dreyerGamma : ℝ :=
   Real.log 3 / (2 * Real.pi * Real.sqrt 2)
@@ -230,49 +238,10 @@ theorem immirzi_dreyer_abck_meissner_hierarchy_matches_derived :
     immirzi_val_dreyerGamma < immirzi_val_abckGamma ∧
     immirzi_val_abckGamma <
       (immirzi_meissner_2004.value : ℝ) - (immirzi_meissner_2004.uncertainty : ℝ) := by
-  have hD : immirzi_val_dreyerGamma ∈ Set.Icc (123 / 1000 : ℝ) (125 / 1000) := by
-    unfold immirzi_val_dreyerGamma
-    have h98 : Real.log (9 / 8) = 2 * Real.log 3 - 3 * Real.log 2 := by
-      rw [show (9 : ℝ) / 8 = 3 ^ 2 / 2 ^ 3 by norm_num,
-          Real.log_div (by positivity) (by positivity), Real.log_pow, Real.log_pow]
-      push_cast; ring
-    have h98_hi : Real.log (9 / 8) ≤ 1 / 8 := by
-      have h := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 9 / 8 by norm_num)
-      linarith
-    have h98_lo : (1 / 9 : ℝ) ≤ Real.log (9 / 8) := by
-      have h := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 8 / 9 by norm_num)
-      have hinv : Real.log (8 / 9) = -Real.log (9 / 8) := by
-        rw [show (8 : ℝ) / 9 = ((9 : ℝ) / 8)⁻¹ by norm_num, Real.log_inv]
-      linarith
-    have hln3_lo : (1.0952763 : ℝ) ≤ Real.log 3 := by
-      have h2 := Real.log_two_gt_d9; linarith
-    have hln3_hi : Real.log 3 ≤ (1.1022208 : ℝ) := by
-      have h2 := Real.log_two_lt_d9; linarith
-    have hs2_lo : (1.4142135 : ℝ) < Real.sqrt 2 := by
-      nlinarith [Real.sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num), Real.sqrt_nonneg 2]
-    have hs2_hi : Real.sqrt 2 < (1.4142136 : ℝ) := by
-      nlinarith [Real.sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num), Real.sqrt_nonneg 2]
-    have hden_lo : (8.885763 : ℝ) < 2 * Real.pi * Real.sqrt 2 := by
-      nlinarith [Real.pi_gt_d6, Real.sqrt_nonneg 2]
-    have hden_hi : 2 * Real.pi * Real.sqrt 2 < (8.885768 : ℝ) := by
-      nlinarith [Real.pi_lt_d6, Real.pi_pos, Real.sqrt_nonneg 2]
-    have hden_pos : (0 : ℝ) < 2 * Real.pi * Real.sqrt 2 := by positivity
-    constructor
-    · rw [le_div_iff₀ hden_pos]; nlinarith
-    · rw [div_le_iff₀ hden_pos]; nlinarith
-  have hA : immirzi_val_abckGamma ∈ Set.Icc (127 / 1000 : ℝ) (128 / 1000) := by
-    unfold immirzi_val_abckGamma
-    have hlog_lo := Real.log_two_gt_d9
-    have hlog_hi := Real.log_two_lt_d9
-    have hsqrt3_lo : (1.732 : ℝ) < Real.sqrt 3 := by
-      nlinarith [Real.sq_sqrt (show (0 : ℝ) ≤ 3 by norm_num), Real.sqrt_nonneg 3]
-    have hsqrt3_hi : Real.sqrt 3 < 1.7321 := by
-      nlinarith [Real.sq_sqrt (show (0 : ℝ) ≤ 3 by norm_num), Real.sqrt_nonneg 3]
-    have hden_lo : (5.44 : ℝ) < Real.pi * Real.sqrt 3 := by nlinarith [Real.pi_gt_d6]
-    have hden_hi : Real.pi * Real.sqrt 3 < 5.4416 := by nlinarith [Real.pi_lt_d6]
-    constructor
-    · rw [le_div_iff₀ (by positivity)]; nlinarith
-    · rw [div_le_iff₀ (by positivity)]; nlinarith
+  have hD : immirzi_val_dreyerGamma ∈ Set.Icc (123 / 1000 : ℝ) (125 / 1000) :=
+    dreyer_gamma_tight
+  have hA : immirzi_val_abckGamma ∈ Set.Icc (127 / 1000 : ℝ) (128 / 1000) :=
+    abck_gamma_tight
   refine ⟨hD, hA, ?_, ?_, ?_⟩
   · simp only [immirzi_dreyer_2003]; linarith [hA.1]
   · linarith [hD.2, hA.1]

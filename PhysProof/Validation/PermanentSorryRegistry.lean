@@ -19,7 +19,6 @@ meta def permanentSorryModules : List Lean.Name := [
   `PhysProof.Foundations.Metatheory.HonestGaps,
   `PhysProof.Foundations.Metatheory.LanguageOfThought,
   `PhysProof.Foundations.Metatheory.PvsNPCompiled,
-  `PhysProof.Foundations.Metatheory.SheafOfSorries,
   `PhysProof.Foundations.Metatheory.TaoICM,
   `PhysProof.Foundations.Metatheory.TegmarkIPAM
 ]

@@ -226,16 +226,7 @@ example : 0 < decayRate (1 / 160) := decayRate_pos (by norm_num) (by norm_num)
 example : (20 * activationBound (2 * (1 / 160 : ℝ))) ^ 3 =
     Real.exp (-decayRate (1 / 160) * 3) := by
   simpa using geometric_eq_exp_rate (by norm_num : (0 : ℝ) < 1 / 160) 3
-example : (1 / 2 : ℝ) ^ 0 = Real.exp (-Real.log 2 * (0 : ℝ)) := by
-  norm_num
 example : (touching (plaqEdges originSquare)).card = 5 := square_touching_card.1
-
-assert_no_sorry abs_covariance_geometric
-assert_no_sorry abs_covariance_four_geometric
-assert_no_sorry abs_covariance_four_exponential
-assert_no_sorry abs_covariance_four_uniform
-assert_no_sorry square_connection_le_one_over_72
-assert_no_sorry square_covariance_le_one_over_36
 
 assert_pure_kernel connection_probability_real_le
 assert_pure_kernel abs_covariance_geometric

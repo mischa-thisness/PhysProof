@@ -122,7 +122,7 @@ theorem exists_translation_reversing_cpt
     qft.vacuum (fun a => qft.vacuum_invariant _)
   exact ⟨⟨Θ.toFun, Θ.antilinear, Θ.antiunitary, Θ.involution⟩, hΩ, hrev⟩
 
-theorem cpt_implies_equal_masses_unconditional {FieldIndex : Type*} [Fintype FieldIndex]
+theorem exists_antiunitary_reversing_translations {FieldIndex : Type*} [Fintype FieldIndex]
     [DecidableEq FieldIndex]
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     (qft : WightmanTheory FieldIndex H) :
@@ -164,11 +164,6 @@ theorem cpt_mass_expectation_invariant
   rw [cpt_translation_inner_product qft Θ hΘ_intertwines a v v hv hv]
   exact (@inner_conj_symm ℂ H _ _ _
     (qft.poincareRep (a, 1) v) v).symm
-
-noncomputable def cplear_mass_test_bound : ℝ := 6e-19
-
-theorem cplear_mass_test_bound_pos : 0 < cplear_mass_test_bound := by
-  unfold cplear_mass_test_bound; positivity
 
 theorem cpt_preserves_mass_gap_of_pvm_commutes {FieldIndex : Type*} [Fintype FieldIndex]
     [DecidableEq FieldIndex]
@@ -292,12 +287,6 @@ theorem cpt_preserves_mass_gap {FieldIndex : Type*} [Fintype FieldIndex]
   exact cpt_preserves_mass_gap_of_conjPVM_fixed qft Δ _hgap Θ hfix
     hΘ_domain ε _hε v hv hv_spec
 
-example {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    (qft : WightmanTheory FieldIndex H) :
-    Prop :=
-  ∃ Θ : CPTOperator H, Θ.toFun qft.vacuum = qft.vacuum
-
 end PhysProof
 
 namespace PhysProof
@@ -309,10 +298,9 @@ assert_no_sorry CPTOperator.surjective
 assert_no_sorry cpt_preserves_mass_gap
 assert_no_sorry cpt_translation_inner_product
 assert_no_sorry cpt_mass_expectation_invariant
-assert_no_sorry cplear_mass_test_bound_pos
 assert_no_sorry cpt_theorem_unconditional
 assert_no_sorry exists_translation_reversing_cpt
-assert_no_sorry cpt_implies_equal_masses_unconditional
+assert_no_sorry exists_antiunitary_reversing_translations
 assert_no_sorry jost_cpt_theorem
 assert_no_sorry wightman_forward_tube_analyticity
 end PhysProof

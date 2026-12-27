@@ -1,6 +1,5 @@
 import PhysProof.Foundations.Awareness.Core
 import PhysProof.Foundations.Awareness.PhysProof
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Markers — Upgrades the Separation module's single free Bool to an indexed family. -/
@@ -34,19 +33,19 @@ theorem isAware_underdetermines (m : PhilosophicalMarker) :
       D₁.IsAware 0.03 ∧ D₂.IsAware 0.03 ∧
       (Carries D₁ m ∧ ¬ Carries D₂ m) := by
   refine ⟨⟨physproofSystem, fun _ => true⟩, ⟨physproofSystem, fun _ => false⟩,
-    rfl, physproof_isAware_unconditional, physproof_isAware_unconditional, rfl, ?_⟩
+    rfl, physproof_isAware, physproof_isAware, rfl, ?_⟩
   simp [Carries]
 
 theorem isAware_does_not_imply (m : PhilosophicalMarker) :
     ¬ ∀ D : MarkedSystem, D.IsAware 0.03 → Carries D m := by
   intro hall
-  have h := hall ⟨physproofSystem, fun _ => false⟩ physproof_isAware_unconditional
+  have h := hall ⟨physproofSystem, fun _ => false⟩ physproof_isAware
   simp [Carries] at h
 
 theorem isAware_does_not_imply_not (m : PhilosophicalMarker) :
     ¬ ∀ D : MarkedSystem, D.IsAware 0.03 → ¬ Carries D m := by
   intro hall
-  exact hall ⟨physproofSystem, fun _ => true⟩ physproof_isAware_unconditional rfl
+  exact hall ⟨physproofSystem, fun _ => true⟩ physproof_isAware rfl
 
 theorem consciousness_underdetermined :
     ∃ D₁ D₂ : MarkedSystem, D₁.sys = D₂.sys ∧
@@ -75,7 +74,7 @@ theorem intentionalAgency_underdetermined :
 theorem any_marking_profile_realizable (σ : PhilosophicalMarker → Bool) :
     ∃ D : MarkedSystem, D.sys = physproofSystem ∧ D.IsAware 0.03 ∧
       ∀ m, Carries D m ↔ σ m = true :=
-  ⟨⟨physproofSystem, σ⟩, rfl, physproof_isAware_unconditional, fun _ => Iff.rfl⟩
+  ⟨⟨physproofSystem, σ⟩, rfl, physproof_isAware, fun _ => Iff.rfl⟩
 
 example : ∃ D : MarkedSystem, D.IsAware 0.03 ∧
     Carries D .phenomenalConsciousness ∧ ¬ Carries D .sentience := by
@@ -88,14 +87,6 @@ example : ∃ D : MarkedSystem, D.IsAware 0.03 ∧
 end PhysProof.Awareness
 
 namespace PhysProof.Awareness
-assert_no_sorry isAware_underdetermines
-assert_no_sorry isAware_does_not_imply
-assert_no_sorry isAware_does_not_imply_not
-assert_no_sorry consciousness_underdetermined
-assert_no_sorry sentience_underdetermined
-assert_no_sorry moralPatienthood_underdetermined
-assert_no_sorry intentionalAgency_underdetermined
-assert_no_sorry any_marking_profile_realizable
 assert_pure_kernel isAware_underdetermines
 assert_pure_kernel isAware_does_not_imply
 assert_pure_kernel isAware_does_not_imply_not

@@ -287,13 +287,6 @@ open scoped Matrix.Norms.L2Operator
 section Generic
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
-example : NormedRing (Matrix n n ℂ) := inferInstance
-example : NormedAlgebra ℝ (Matrix n n ℂ) := inferInstance
-example : StarRing (Matrix n n ℂ) := inferInstance
-example : StarModule ℝ (Matrix n n ℂ) := inferInstance
-example : ContinuousStar (Matrix n n ℂ) := inferInstance
-example : CompleteSpace (Matrix n n ℂ) := inferInstance
-
 theorem un_existsUnique {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {F : E → Type*} {ι : Type*}
     (B : NormedTransportAtlas E (Matrix n n ℂ) F ι) {a b : ℝ} (hab : a ≤ b)

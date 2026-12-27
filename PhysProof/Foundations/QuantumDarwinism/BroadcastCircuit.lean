@@ -228,12 +228,6 @@ example : ¬ ghzDensity.traceRight.IsPure := by
 example : 0 < vonNeumannEntropy ghzDensity.traceRight := by
   rw [ghz_reduced_system]; exact mixedQubit_entropy_pos
 
-example : 0 < vonNeumannEntropy ghzDensity.traceRight ∧
-    vonNeumannEntropy ghzDensity.traceRight =
-      broadcastQubitSetup.system_entropy :=
-  ⟨by rw [ghz_reduced_system]; exact mixedQubit_entropy_pos,
-   ghz_system_entropy_from_circuit⟩
-
 end QuantumDarwinism
 
 end PhysProof

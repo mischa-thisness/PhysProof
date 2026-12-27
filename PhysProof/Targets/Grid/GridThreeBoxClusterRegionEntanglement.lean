@@ -53,17 +53,6 @@ private theorem pure_product_of_local_decode {a b R : Type*}
   rw [← he]
   exact MState.IsSeparable_prod _ _
 
-private theorem product_compose {a b c R : Type*}
-    [Fintype a] [Fintype b] [Fintype c] [Fintype R]
-    [DecidableEq a] [DecidableEq b] [DecidableEq c] [DecidableEq R]
-    (T : CPTPMap b c) (U : CPTPMap a b) :
-    (T.prod (CPTPMap.id (dIn := R))) ∘ₘ (U.prod (CPTPMap.id (dIn := R))) =
-      (T ∘ₘ U).prod (CPTPMap.id (dIn := R)) := by
-  apply CPTPMap.ext
-  dsimp only [CPTPMap.compose, CPTPMap.prod, CPTPMap.id]
-  rw [← MatrixMap.kron_comp_distrib]
-  rfl
-
 private theorem decode_noise_reference (A : Finset (Vertex 3))
     (hA : (1, 2) ∈ A ∧ (1, 1) ∈ A ∧ ((0, 1) ∈ A ∨ (0, 0) ∈ A))
     {R : Type*} [Fintype R] [DecidableEq R] (ω : MState (Fin 2 × R)) :
@@ -71,7 +60,7 @@ private theorem decode_noise_reference (A : Finset (Vertex 3))
       (((threeBoxClusterRegionNoise A).prod (CPTPMap.id (dIn := R))) ω) = ω := by
   change (((threeBoxClusterRegionDecoder A hA).prod (CPTPMap.id (dIn := R))) ∘ₘ
     ((threeBoxClusterRegionNoise A).prod (CPTPMap.id (dIn := R)))) ω = ω
-  rw [product_compose]
+  rw [cptpMap_prod_id_compose]
   have hd : threeBoxClusterRegionDecoder A hA ∘ₘ threeBoxClusterRegionNoise A =
       CPTPMap.id := threeBoxClusterRegionDecoder_channel_identity A hA
   rw [hd]

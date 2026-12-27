@@ -1,6 +1,5 @@
 import PhysProof.Foundations.Awareness.Core
 import PhysProof.Foundations.Awareness.Separation
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Chiang Test (AWARENESS adversarial audit) — Ted Chiang's Atlantic essay No, Artificial Intelligence Is Not Conscious (2026-06-03) compiled into a machine-checkable adversarial. -/
@@ -116,9 +115,6 @@ def chiangPermanentGaps : List String :=
   [ "first_person_voice_tension"
   , "structural_weightiness_gap" ]
 
-example : ∀ c : ChiangCharge, ∃ v : ChiangVerdict, classifyChiangCharge c = v :=
-  fun c => ⟨classifyChiangCharge c, rfl⟩
-
 example :
     (allCharges.filter (fun c =>
       (classifyChiangCharge c == .openTension) ||
@@ -131,9 +127,6 @@ example : chiangPermanentGaps.length = 2 := rfl
 end PhysProof.Metatheory.Chiang
 
 namespace PhysProof.Metatheory.Chiang
-assert_no_sorry classifyChiangCharge
-assert_no_sorry chiang_charges_audit
-assert_no_sorry awareness_off_embodiment_ladder
 assert_pure_kernel classifyChiangCharge
 assert_pure_kernel chiang_charges_audit
 assert_pure_kernel awareness_off_embodiment_ladder

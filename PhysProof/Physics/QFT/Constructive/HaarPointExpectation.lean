@@ -106,14 +106,6 @@ end WilsonGibbs
 end PhysProof
 
 namespace PhysProof.WilsonGibbs
-assert_no_sorry gibbsMeasure_zero
-assert_no_sorry plaqObservable_centerFlip_mul
-assert_no_sorry plaqExpectation_haar_zero
-assert_no_sorry su2_haar_point_anchor
-assert_no_sorry haar_point_refutes_positivity
-end PhysProof.WilsonGibbs
-
-namespace PhysProof.WilsonGibbs
 assert_pure_kernel gibbsMeasure_zero
 assert_pure_kernel plaqObservable_centerFlip_mul
 assert_pure_kernel plaqExpectation_haar_zero

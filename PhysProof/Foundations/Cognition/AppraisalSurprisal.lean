@@ -73,16 +73,6 @@ theorem hellingerSq_mem_Icc (p q : FinDist α) :
   · linarith [bhattacharyya_le_one p q]
   · linarith [bhattacharyya_nonneg p q]
 
-section Probes
-
-example (d : FinDist α) : ∑ i, d.prob i * infoContent d i = H d :=
-  expected_appraisal_eq_entropy d
-
-example (p : FinDist α) : bhattacharyya p p = 1 ∧ hellingerSq p p = 0 :=
-  ⟨bhattacharyya_self p, hellingerSq_self p⟩
-
-end Probes
-
 end Cognition
 
 end PhysProof

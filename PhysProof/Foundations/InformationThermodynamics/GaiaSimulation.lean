@@ -343,7 +343,6 @@ example : classicalMD.cost livingBiosphere_atoms = 10 ^ 60 := by
   simp only [classicalMD, SimCostModel.cost, livingBiosphere_atoms,
     opsPerAtomStep_classical, stepsPerSec_realtime]
   norm_num
-example : gaia_atom_ladder.1 = gaia_atom_ladder.1 := rfl
 
 end InformationThermodynamics
 end PhysProof

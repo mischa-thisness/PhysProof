@@ -59,14 +59,10 @@ theorem abs_condMutualInfo_biUnion_compl_union_edge_circuit_le_min_depth_strip_e
         (s.biUnion f) (t.biUnion g) (s.biUnion f ∪ t.biUnion g)ᶜ| ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact abs_condMutualInfo_biUnion_compl_union_edge_circuit_le_add_sum_boundary gs hdisj c D hD
-  · rw [min_eq_right hSR_le]
-    exact abs_condMutualInfo_biUnion_compl_union_le_min_colRow_log_bdry_of_strip_everyLine
-      _ hΩ hdisj S R hproperS hproperR hl₀ hrowg₀ hcolg₀ hSg₀ hRg₀
+  exact le_min_mul_mul
+    (abs_condMutualInfo_biUnion_compl_union_edge_circuit_le_add_sum_boundary gs hdisj c D hD)
+    (abs_condMutualInfo_biUnion_compl_union_le_min_colRow_log_bdry_of_strip_everyLine
+      _ (edgeCircuit_norm gs c) hdisj S R hproperS hproperR hl₀ hrowg₀ hcolg₀ hSg₀ hRg₀)
 
 theorem abs_condMutualInfo_biUnion_union_compl_le_min_colRow_log_bdry_of_strip_everyLine
     {q : ℕ} {ι κ μ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -122,15 +118,11 @@ theorem abs_condMutualInfo_biUnion_union_compl_edge_circuit_le_min_depth_strip_e
         (s.biUnion f ∪ (t.biUnion g ∪ u.biUnion h))ᶜ| ≤
       (min (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) * Real.log q) *
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rcases le_total (2 * (D : ℝ)) (min (S.card : ℝ) (R.card : ℝ)) with hD_le | hSR_le
-  · rw [min_eq_left hD_le]
-    exact abs_condMutualInfo_biUnion_union_right_compl_union_edge_circuit_le_add_sum_boundary
-      gs hdisj c D hD
-  · rw [min_eq_right hSR_le]
-    exact abs_condMutualInfo_biUnion_union_compl_le_min_colRow_log_bdry_of_strip_everyLine
-      _ hΩ hdisj S R hproperS hproperR hm₀ hrowh₀ hcolh₀ hSh₀ hRh₀
+  exact le_min_mul_mul
+    (abs_condMutualInfo_biUnion_union_right_compl_union_edge_circuit_le_add_sum_boundary
+      gs hdisj c D hD)
+    (abs_condMutualInfo_biUnion_union_compl_le_min_colRow_log_bdry_of_strip_everyLine
+      _ (edgeCircuit_norm gs c) hdisj S R hproperS hproperR hm₀ hrowh₀ hcolh₀ hSh₀ hRh₀)
 
 theorem mutualInfo_biUnion_biUnion_le_add_min_colRow_log_bdry_of_properBox
     {q : ℕ} {ι κ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -172,9 +164,8 @@ theorem mutualInfo_biUnion_biUnion_edge_circuit_le_add_min_depth_properBox
           ∑ k ∈ s, boundary (f k) +
         (min (2 * (D : ℝ)) (min (S₂.card : ℝ) (R₂.card : ℝ)) * Real.log q) *
           ∑ l ∈ t, boundary (g l) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  have hI := mutualInformation_le_add_vonNeumannEntropy _ hΩ (s.biUnion f) (t.biUnion g)
+  have hI := mutualInformation_le_add_vonNeumannEntropy _ (edgeCircuit_norm gs c) (s.biUnion f)
+    (t.biUnion g)
   have hF := vonNeumannEntropy_biUnion_edge_circuit_le_min_depth_properBox
     gs s f S₁ R₁ c D hD hproperS₁ hproperR₁ hfS₁ hfR₁
   have hG := vonNeumannEntropy_biUnion_edge_circuit_le_min_depth_properBox
@@ -221,9 +212,7 @@ theorem condMutualInfo_biUnion_compl_union_edge_circuit_le_add_min_depth_properB
           ∑ k ∈ s, boundary (f k) +
         (min (2 * (D : ℝ)) (min (S₂.card : ℝ) (R₂.card : ℝ)) * Real.log q) *
           ∑ l ∈ t, boundary (g l) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rw [conditionalMutualInformation_compl_union_eq_mutualInformation _ hΩ hdisj]
+  rw [conditionalMutualInformation_compl_union_eq_mutualInformation _ (edgeCircuit_norm gs c) hdisj]
   exact mutualInfo_biUnion_biUnion_edge_circuit_le_add_min_depth_properBox
     gs s f t g S₁ R₁ S₂ R₂ c D hD hproperS₁ hproperR₁ hfS₁ hfR₁ hproperS₂ hproperR₂ hgS₂ hgR₂
 
@@ -275,9 +264,7 @@ theorem mutualInfo_biUnion_union_right_edge_circuit_le_add_min_depth_properBox
           ∑ k ∈ s, boundary (f k) +
         (min (2 * (D : ℝ)) (min (S₂.card : ℝ) (R₂.card : ℝ)) * Real.log q) *
           (∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  have hI := mutualInformation_le_add_vonNeumannEntropy _ hΩ
+  have hI := mutualInformation_le_add_vonNeumannEntropy _ (edgeCircuit_norm gs c)
     (s.biUnion f) (t.biUnion g ∪ u.biUnion h)
   have hF := vonNeumannEntropy_biUnion_edge_circuit_le_min_depth_properBox
     gs s f S₁ R₁ c D hD hproperS₁ hproperR₁ hfS₁ hfR₁
@@ -334,9 +321,7 @@ theorem condMutualInfo_biUnion_union_compl_edge_circuit_le_add_min_depth_properB
           ∑ k ∈ s, boundary (f k) +
         (min (2 * (D : ℝ)) (min (S₂.card : ℝ) (R₂.card : ℝ)) * Real.log q) *
           (∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rw [conditionalMutualInformation_compl_union_eq_mutualInformation _ hΩ hdisj]
+  rw [conditionalMutualInformation_compl_union_eq_mutualInformation _ (edgeCircuit_norm gs c) hdisj]
   exact mutualInfo_biUnion_union_right_edge_circuit_le_add_min_depth_properBox
     gs s f t g u h S₁ R₁ S₂ R₂ c D hD hproperS₁ hproperR₁ hfS₁ hfR₁
     hproperS₂ hproperR₂ hgS₂ hgR₂ hhS₂ hhR₂
@@ -385,9 +370,8 @@ theorem mutualInfo_biUnion_biUnion_edge_circuit_le_add_min_depth_properBox_every
           ∑ k ∈ s, boundary (f k) +
         (min (2 * (D : ℝ)) (min (S₂.card : ℝ) (R₂.card : ℝ)) * Real.log q) *
           ∑ l ∈ t, boundary (g l) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  have hI := mutualInformation_le_add_vonNeumannEntropy _ hΩ (s.biUnion f) (t.biUnion g)
+  have hI := mutualInformation_le_add_vonNeumannEntropy _ (edgeCircuit_norm gs c) (s.biUnion f)
+    (t.biUnion g)
   have hF := vonNeumannEntropy_biUnion_edge_circuit_le_min_depth_properBox
     gs s f S₁ R₁ c D hD hproperS₁ hproperR₁ hfS₁ hfR₁
   have hG := vonNeumannEntropy_biUnion_edge_circuit_le_min_depth_everyLine
@@ -455,12 +439,10 @@ theorem abs_mutualInfo_biUnion_biUnion_edge_circuit_le_max_min_depth_properBox_e
           Real.log q) * ∑ k ∈ s, boundary (f k) +
         (min (2 * (D : ℝ)) (min (S₂.card : ℝ) (R₂.card : ℝ)) * Real.log q) *
           ∑ l ∈ t, boundary (g l) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
   have hpos := mutualInfo_biUnion_biUnion_edge_circuit_le_add_min_depth_properBox_everyLine
     gs s f t g S₁ R₁ S₂ R₂ c D hD hproperS₁ hproperR₁ hfS₁ hfR₁ hl₀ hrowg₀ hcolg₀ hS₂g₀ hR₂g₀
   have hneg := (neg_mutualInformation_le_vonNeumannEntropy_union
-    _ hΩ (s.biUnion f) (t.biUnion g)).trans
+    _ (edgeCircuit_norm gs c) (s.biUnion f) (t.biUnion g)).trans
     (vonNeumannEntropy_biUnion_union_biUnion_edge_circuit_le_min_depth_everyLine
       gs s f t g S₂ R₂ c D hD hl₀ hrowg₀ hcolg₀ hS₂g₀ hR₂g₀)
   have hbf : 0 ≤ ∑ k ∈ s, boundary (f k) :=
@@ -529,9 +511,7 @@ theorem condMutualInfo_biUnion_compl_edge_circuit_le_add_min_depth_properBox_eve
           ∑ k ∈ s, boundary (f k) +
         (min (2 * (D : ℝ)) (min (S₂.card : ℝ) (R₂.card : ℝ)) * Real.log q) *
           ∑ l ∈ t, boundary (g l) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rw [conditionalMutualInformation_compl_union_eq_mutualInformation _ hΩ hdisj]
+  rw [conditionalMutualInformation_compl_union_eq_mutualInformation _ (edgeCircuit_norm gs c) hdisj]
   exact mutualInfo_biUnion_biUnion_edge_circuit_le_add_min_depth_properBox_everyLine
     gs s f t g S₁ R₁ S₂ R₂ c D hD hproperS₁ hproperR₁ hfS₁ hfR₁ hl₀ hrowg₀ hcolg₀ hS₂g₀ hR₂g₀
 
@@ -581,9 +561,7 @@ theorem abs_condMutualInfo_biUnion_compl_edge_circuit_le_max_depth_properBox_eve
           Real.log q) * ∑ k ∈ s, boundary (f k) +
         (min (2 * (D : ℝ)) (min (S₂.card : ℝ) (R₂.card : ℝ)) * Real.log q) *
           ∑ l ∈ t, boundary (g l) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rw [conditionalMutualInformation_compl_union_eq_mutualInformation _ hΩ hdisj]
+  rw [conditionalMutualInformation_compl_union_eq_mutualInformation _ (edgeCircuit_norm gs c) hdisj]
   exact abs_mutualInfo_biUnion_biUnion_edge_circuit_le_max_min_depth_properBox_everyLine
     gs s f t g S₁ R₁ S₂ R₂ c D hD hproperS₁ hproperR₁ hfS₁ hfR₁ hl₀ hrowg₀ hcolg₀ hS₂g₀ hR₂g₀
 
@@ -635,9 +613,7 @@ theorem mutualInfo_biUnion_union_right_edge_circuit_le_add_min_depth_properBox_e
           ∑ k ∈ s, boundary (f k) +
         (min (2 * (D : ℝ)) (min (S₂.card : ℝ) (R₂.card : ℝ)) * Real.log q) *
           (∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  have hI := mutualInformation_le_add_vonNeumannEntropy _ hΩ
+  have hI := mutualInformation_le_add_vonNeumannEntropy _ (edgeCircuit_norm gs c)
     (s.biUnion f) (t.biUnion g ∪ u.biUnion h)
   have hF := vonNeumannEntropy_biUnion_edge_circuit_le_min_depth_properBox
     gs s f S₁ R₁ c D hD hproperS₁ hproperR₁ hfS₁ hfR₁
@@ -710,12 +686,10 @@ theorem abs_mutualInfo_biUnion_union_edge_circuit_le_max_min_depth_properBox_eve
           Real.log q) * ∑ k ∈ s, boundary (f k) +
         (min (2 * (D : ℝ)) (min (S₂.card : ℝ) (R₂.card : ℝ)) * Real.log q) *
           (∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
   have hpos := mutualInfo_biUnion_union_right_edge_circuit_le_add_min_depth_properBox_everyLine
     gs s f t g u h S₁ R₁ S₂ R₂ c D hD hproperS₁ hproperR₁ hfS₁ hfR₁ hm₀ hrowh₀ hcolh₀ hS₂h₀ hR₂h₀
   have hneg₁ := neg_mutualInformation_le_vonNeumannEntropy_union
-    _ hΩ (s.biUnion f) (t.biUnion g ∪ u.biUnion h)
+    _ (edgeCircuit_norm gs c) (s.biUnion f) (t.biUnion g ∪ u.biUnion h)
   rw [← Finset.union_assoc] at hneg₁
   have hneg₂ := vonNeumannEntropy_biUnion₃_union_edge_circuit_le_min_depth_everyLine
     gs s f t g u h S₂ R₂ c D hD hm₀ hrowh₀ hcolh₀ hS₂h₀ hR₂h₀
@@ -789,9 +763,7 @@ theorem condMutualInfo_biUnion_union_compl_edge_circuit_le_add_min_depth_properB
           ∑ k ∈ s, boundary (f k) +
         (min (2 * (D : ℝ)) (min (S₂.card : ℝ) (R₂.card : ℝ)) * Real.log q) *
           (∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rw [conditionalMutualInformation_compl_union_eq_mutualInformation _ hΩ hdisj]
+  rw [conditionalMutualInformation_compl_union_eq_mutualInformation _ (edgeCircuit_norm gs c) hdisj]
   exact mutualInfo_biUnion_union_right_edge_circuit_le_add_min_depth_properBox_everyLine
     gs s f t g u h S₁ R₁ S₂ R₂ c D hD hproperS₁ hproperR₁ hfS₁ hfR₁ hm₀ hrowh₀ hcolh₀ hS₂h₀ hR₂h₀
 
@@ -845,9 +817,7 @@ theorem abs_condMutualInfo_biUnion_union_compl_edge_circuit_le_max_depth_properB
           Real.log q) * ∑ k ∈ s, boundary (f k) +
         (min (2 * (D : ℝ)) (min (S₂.card : ℝ) (R₂.card : ℝ)) * Real.log q) *
           (∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rw [conditionalMutualInformation_compl_union_eq_mutualInformation _ hΩ hdisj]
+  rw [conditionalMutualInformation_compl_union_eq_mutualInformation _ (edgeCircuit_norm gs c) hdisj]
   exact abs_mutualInfo_biUnion_union_edge_circuit_le_max_min_depth_properBox_everyLine
     gs s f t g u h S₁ R₁ S₂ R₂ c D hD hproperS₁ hproperR₁ hfS₁ hfR₁ hm₀ hrowh₀ hcolh₀ hS₂h₀ hR₂h₀
 
@@ -987,9 +957,7 @@ theorem condMutualInfo_biUnion_compl_edge_circuit_le_add_min_depth_everyLine_pro
           ∑ k ∈ s, boundary (f k) +
         (min (2 * (D : ℝ)) (min (S₂.card : ℝ) (R₂.card : ℝ)) * Real.log q) *
           ∑ l ∈ t, boundary (g l) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rw [conditionalMutualInformation_compl_union_eq_mutualInformation _ hΩ hdisj]
+  rw [conditionalMutualInformation_compl_union_eq_mutualInformation _ (edgeCircuit_norm gs c) hdisj]
   exact mutualInfo_biUnion_biUnion_edge_circuit_le_add_min_depth_everyLine_properBox
     gs s f t g S₁ R₁ S₂ R₂ c D hD hk₀ hrowf₀ hcolf₀ hS₁f₀ hR₁f₀ hproperS₂ hproperR₂ hgS₂ hgR₂
 
@@ -1039,9 +1007,7 @@ theorem abs_condMutualInfo_biUnion_compl_edge_circuit_le_max_depth_everyLine_pro
         (min (2 * (D : ℝ))
             (max (min (S₁.card : ℝ) (R₁.card : ℝ)) (min (S₂.card : ℝ) (R₂.card : ℝ))) *
             Real.log q) * ∑ l ∈ t, boundary (g l) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rw [conditionalMutualInformation_compl_union_eq_mutualInformation _ hΩ hdisj]
+  rw [conditionalMutualInformation_compl_union_eq_mutualInformation _ (edgeCircuit_norm gs c) hdisj]
   exact abs_mutualInfo_biUnion_biUnion_edge_circuit_le_max_min_depth_everyLine_properBox
     gs s f t g S₁ R₁ S₂ R₂ c D hD hk₀ hrowf₀ hcolf₀ hS₁f₀ hR₁f₀ hproperS₂ hproperR₂ hgS₂ hgR₂
 
@@ -1097,9 +1063,7 @@ theorem mutualInfo_biUnion_union_right_edge_circuit_le_add_min_depth_everyLine_p
           ∑ k ∈ s, boundary (f k) +
         (min (2 * (D : ℝ)) (min (S₂.card : ℝ) (R₂.card : ℝ)) * Real.log q) *
           (∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  have hI := mutualInformation_le_add_vonNeumannEntropy _ hΩ
+  have hI := mutualInformation_le_add_vonNeumannEntropy _ (edgeCircuit_norm gs c)
     (s.biUnion f) (t.biUnion g ∪ u.biUnion h)
   have hF := vonNeumannEntropy_biUnion_edge_circuit_le_min_depth_everyLine
     gs s f S₁ R₁ c D hD hk₀ hrowf₀ hcolf₀ hS₁f₀ hR₁f₀
@@ -1181,13 +1145,11 @@ theorem abs_mutualInfo_biUnion_union_edge_circuit_le_max_min_depth_everyLine_pro
         (min (2 * (D : ℝ))
             (max (min (S₁.card : ℝ) (R₁.card : ℝ)) (min (S₂.card : ℝ) (R₂.card : ℝ))) *
             Real.log q) * (∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
   have hpos := mutualInfo_biUnion_union_right_edge_circuit_le_add_min_depth_everyLine_properBox
     gs s f t g u h S₁ R₁ S₂ R₂ c D hD hk₀ hrowf₀ hcolf₀ hS₁f₀ hR₁f₀
     hproperS₂ hproperR₂ hgS₂ hgR₂ hhS₂ hhR₂
   have hneg₁ := neg_mutualInformation_le_vonNeumannEntropy_union
-    _ hΩ (s.biUnion f) (t.biUnion g ∪ u.biUnion h)
+    _ (edgeCircuit_norm gs c) (s.biUnion f) (t.biUnion g ∪ u.biUnion h)
   rw [Finset.union_comm (s.biUnion f) (t.biUnion g ∪ u.biUnion h)] at hneg₁
   have hneg₂ := vonNeumannEntropy_biUnion₃_union_edge_circuit_le_min_depth_everyLine
     gs t g u h s f S₁ R₁ c D hD hk₀ hrowf₀ hcolf₀ hS₁f₀ hR₁f₀
@@ -1267,9 +1229,7 @@ theorem condMutualInfo_biUnion_union_compl_edge_circuit_le_add_min_depth_everyLi
           ∑ k ∈ s, boundary (f k) +
         (min (2 * (D : ℝ)) (min (S₂.card : ℝ) (R₂.card : ℝ)) * Real.log q) *
           (∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rw [conditionalMutualInformation_compl_union_eq_mutualInformation _ hΩ hdisj]
+  rw [conditionalMutualInformation_compl_union_eq_mutualInformation _ (edgeCircuit_norm gs c) hdisj]
   exact mutualInfo_biUnion_union_right_edge_circuit_le_add_min_depth_everyLine_properBox
     gs s f t g u h S₁ R₁ S₂ R₂ c D hD hk₀ hrowf₀ hcolf₀ hS₁f₀ hR₁f₀
     hproperS₂ hproperR₂ hgS₂ hgR₂ hhS₂ hhR₂
@@ -1328,9 +1288,7 @@ theorem abs_condMutualInfo_biUnion_union_compl_edge_circuit_le_max_depth_everyLi
         (min (2 * (D : ℝ))
             (max (min (S₁.card : ℝ) (R₁.card : ℝ)) (min (S₂.card : ℝ) (R₂.card : ℝ))) *
             Real.log q) * (∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rw [conditionalMutualInformation_compl_union_eq_mutualInformation _ hΩ hdisj]
+  rw [conditionalMutualInformation_compl_union_eq_mutualInformation _ (edgeCircuit_norm gs c) hdisj]
   exact abs_mutualInfo_biUnion_union_edge_circuit_le_max_min_depth_everyLine_properBox
     gs s f t g u h S₁ R₁ S₂ R₂ c D hD hk₀ hrowf₀ hcolf₀ hS₁f₀ hR₁f₀
     hproperS₂ hproperR₂ hgS₂ hgR₂ hhS₂ hhR₂
@@ -1385,8 +1343,6 @@ theorem vonNeumannEntropy_biUnion_union_biUnion_edge_circuit_le_min_depth_everyL
           (min (min (S₁.card : ℝ) (R₁.card : ℝ)) (min (S₂.card : ℝ) (R₂.card : ℝ))) *
           Real.log q) *
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
   rcases le_total (2 * (D : ℝ))
       (min (min (S₁.card : ℝ) (R₁.card : ℝ)) (min (S₂.card : ℝ) (R₂.card : ℝ))) with
     hD_le | hbox_le
@@ -1395,7 +1351,7 @@ theorem vonNeumannEntropy_biUnion_union_biUnion_edge_circuit_le_min_depth_everyL
       gs s f t g c D hD
   · rw [min_eq_right hbox_le]
     exact vonNeumannEntropy_biUnion_union_biUnion_le_min_box_compl_log_bdry_of_everyLine₂
-      _ hΩ s f t g S₁ R₁ S₂ R₂ hk₀ hrowf₀ hcolf₀ hS₁f₀ hR₁f₀
+      _ (edgeCircuit_norm gs c) s f t g S₁ R₁ S₂ R₂ hk₀ hrowf₀ hcolf₀ hS₁f₀ hR₁f₀
       hl₀ hrowg₀ hcolg₀ hS₂g₀ hR₂g₀
 
 theorem vonNeumannEntropy_biUnion₃_union_le_min_box_compl_log_bdry_of_everyLine₂
@@ -1454,8 +1410,6 @@ theorem vonNeumannEntropy_biUnion₃_union_edge_circuit_le_min_depth_everyLine�
           (min (min (S₁.card : ℝ) (R₁.card : ℝ)) (min (S₂.card : ℝ) (R₂.card : ℝ))) *
           Real.log q) *
         (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
   rcases le_total (2 * (D : ℝ))
       (min (min (S₁.card : ℝ) (R₁.card : ℝ)) (min (S₂.card : ℝ) (R₂.card : ℝ))) with
     hD_le | hbox_le
@@ -1463,7 +1417,7 @@ theorem vonNeumannEntropy_biUnion₃_union_edge_circuit_le_min_depth_everyLine�
     exact vonNeumannEntropy_biUnion₃_union_edge_circuit_le_add_sum_boundary gs s f t g u h c D hD
   · rw [min_eq_right hbox_le]
     exact vonNeumannEntropy_biUnion₃_union_le_min_box_compl_log_bdry_of_everyLine₂
-      _ hΩ s f t g u h S₁ R₁ S₂ R₂ hl₀ hrowg₀ hcolg₀ hS₁g₀ hR₁g₀
+      _ (edgeCircuit_norm gs c) s f t g u h S₁ R₁ S₂ R₂ hl₀ hrowg₀ hcolg₀ hS₁g₀ hR₁g₀
       hm₀ hrowh₀ hcolh₀ hS₂h₀ hR₂h₀
 
 theorem mutualInfo_biUnion_union_right_le_add_min_colRow_log_bdry_of_properBox_everyLine₂
@@ -1527,9 +1481,7 @@ theorem mutualInfo_biUnion_union_right_edge_circuit_le_add_min_depth_properBox_e
             (min (min (S₂.card : ℝ) (R₂.card : ℝ)) (min (S₃.card : ℝ) (R₃.card : ℝ))) *
             Real.log q) *
           (∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  have hI := mutualInformation_le_add_vonNeumannEntropy _ hΩ
+  have hI := mutualInformation_le_add_vonNeumannEntropy _ (edgeCircuit_norm gs c)
     (s.biUnion f) (t.biUnion g ∪ u.biUnion h)
   have hF := vonNeumannEntropy_biUnion_edge_circuit_le_min_depth_properBox
     gs s f S₁ R₁ c D hD hproperS₁ hproperR₁ hfS₁ hfR₁
@@ -1625,13 +1577,11 @@ theorem abs_mutualInfo_biUnion_union_edge_circuit_le_max_min_depth_properBox_eve
             (min (min (S₂.card : ℝ) (R₂.card : ℝ)) (min (S₃.card : ℝ) (R₃.card : ℝ))) *
             Real.log q) *
           (∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
   have hpos := mutualInfo_biUnion_union_right_edge_circuit_le_add_min_depth_properBox_everyLine₂
     gs s f t g u h S₁ R₁ S₂ R₂ S₃ R₃ c D hD hproperS₁ hproperR₁ hfS₁ hfR₁
     hl₀ hrowg₀ hcolg₀ hS₂g₀ hR₂g₀ hm₀ hrowh₀ hcolh₀ hS₃h₀ hR₃h₀
   have hneg₁ := neg_mutualInformation_le_vonNeumannEntropy_union
-    _ hΩ (s.biUnion f) (t.biUnion g ∪ u.biUnion h)
+    _ (edgeCircuit_norm gs c) (s.biUnion f) (t.biUnion g ∪ u.biUnion h)
   rw [← Finset.union_assoc] at hneg₁
   have hneg₂ := vonNeumannEntropy_biUnion₃_union_edge_circuit_le_min_depth_everyLine₂
     gs s f t g u h S₂ R₂ S₃ R₃ c D hD hl₀ hrowg₀ hcolg₀ hS₂g₀ hR₂g₀
@@ -1723,9 +1673,7 @@ theorem condMutualInfo_biUnion_union_compl_edge_circuit_le_add_min_depth_properB
             (min (min (S₂.card : ℝ) (R₂.card : ℝ)) (min (S₃.card : ℝ) (R₃.card : ℝ))) *
             Real.log q) *
           (∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rw [conditionalMutualInformation_compl_union_eq_mutualInformation _ hΩ hdisj]
+  rw [conditionalMutualInformation_compl_union_eq_mutualInformation _ (edgeCircuit_norm gs c) hdisj]
   exact mutualInfo_biUnion_union_right_edge_circuit_le_add_min_depth_properBox_everyLine₂
     gs s f t g u h S₁ R₁ S₂ R₂ S₃ R₃ c D hD hproperS₁ hproperR₁ hfS₁ hfR₁
     hl₀ hrowg₀ hcolg₀ hS₂g₀ hR₂g₀ hm₀ hrowh₀ hcolh₀ hS₃h₀ hR₃h₀
@@ -1796,9 +1744,7 @@ theorem abs_condMutualInfo_biUnion_union_compl_edge_circuit_le_max_depth_properB
             (min (min (S₂.card : ℝ) (R₂.card : ℝ)) (min (S₃.card : ℝ) (R₃.card : ℝ))) *
             Real.log q) *
           (∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rw [conditionalMutualInformation_compl_union_eq_mutualInformation _ hΩ hdisj]
+  rw [conditionalMutualInformation_compl_union_eq_mutualInformation _ (edgeCircuit_norm gs c) hdisj]
   exact abs_mutualInfo_biUnion_union_edge_circuit_le_max_min_depth_properBox_everyLine₂
     gs s f t g u h S₁ R₁ S₂ R₂ S₃ R₃ c D hD hproperS₁ hproperR₁ hfS₁ hfR₁
     hl₀ hrowg₀ hcolg₀ hS₂g₀ hR₂g₀ hm₀ hrowh₀ hcolh₀ hS₃h₀ hR₃h₀
@@ -1861,10 +1807,8 @@ theorem condMutualInfo_biUnion₃_edge_circuit_le_add_min_depth_everyLine₂
         ((min (2 * (D : ℝ)) (min (S₁.card : ℝ) (R₁.card : ℝ)) +
             min (2 * (D : ℝ)) (min (S₂.card : ℝ) (R₂.card : ℝ))) * Real.log q) *
           ∑ m ∈ u, boundary (h m) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
   have hpos := conditionalMutualInformation_le_add_vonNeumannEntropy_union
-    _ hΩ (s.biUnion f) (t.biUnion g) (u.biUnion h)
+    _ (edgeCircuit_norm gs c) (s.biUnion f) (t.biUnion g) (u.biUnion h)
   rw [Finset.union_comm (s.biUnion f) (u.biUnion h),
     Finset.union_comm (t.biUnion g) (u.biUnion h)] at hpos
   have hFH := vonNeumannEntropy_biUnion_union_biUnion_edge_circuit_le_min_depth_everyLine
@@ -1941,10 +1885,8 @@ theorem neg_condMutualInfo_biUnion₃_edge_circuit_le_add_min_depth_everyLine₂
               (min (min (S₁.card : ℝ) (R₁.card : ℝ)) (min (S₂.card : ℝ) (R₂.card : ℝ))) +
             min (2 * (D : ℝ)) (min (S₃.card : ℝ) (R₃.card : ℝ))) * Real.log q) *
           ∑ m ∈ u, boundary (h m) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
   have hneg := neg_conditionalMutualInformation_le_add_vonNeumannEntropy_union₃
-    _ hΩ (s.biUnion f) (t.biUnion g) (u.biUnion h)
+    _ (edgeCircuit_norm gs c) (s.biUnion f) (t.biUnion g) (u.biUnion h)
   have hcomm : s.biUnion f ∪ t.biUnion g ∪ u.biUnion h =
       u.biUnion h ∪ s.biUnion f ∪ t.biUnion g := by
     rw [Finset.union_comm (s.biUnion f ∪ t.biUnion g) (u.biUnion h), Finset.union_assoc]
@@ -2196,10 +2138,8 @@ theorem tripartiteInfo_biUnion₃_edge_circuit_le_add_min_depth_properBox_everyL
             min (2 * (D : ℝ))
               (min (min (S₂.card : ℝ) (R₂.card : ℝ)) (min (S₃.card : ℝ) (R₃.card : ℝ)))) *
             Real.log q) * ∑ m ∈ u, boundary (h m) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
   have hI3 := tripartiteInformation_le_add_vonNeumannEntropy_union
-    _ hΩ (s.biUnion f) (t.biUnion g) (u.biUnion h)
+    _ (edgeCircuit_norm gs c) (s.biUnion f) (t.biUnion g) (u.biUnion h)
   have hF := vonNeumannEntropy_biUnion_edge_circuit_le_min_depth_properBox
     gs s f S₁ R₁ c D hD hproperS₁ hproperR₁ hfS₁ hfR₁
   have hG := vonNeumannEntropy_biUnion_edge_circuit_le_min_depth_everyLine
@@ -2285,9 +2225,7 @@ theorem abs_mutualInfo_biUnion_union_edge_circuit_le_add_min_depth_disjoint_prop
             (min (min (S₂.card : ℝ) (R₂.card : ℝ)) (min (S₃.card : ℝ) (R₃.card : ℝ))) *
             Real.log q) *
           (∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rw [abs_mutualInformation_eq_of_disjoint _ hΩ _ _ hdisj]
+  rw [abs_mutualInformation_eq_of_disjoint _ (edgeCircuit_norm gs c) _ _ hdisj]
   exact mutualInfo_biUnion_union_right_edge_circuit_le_add_min_depth_properBox_everyLine₂
     gs s f t g u h S₁ R₁ S₂ R₂ S₃ R₃ c D hD hproperS₁ hproperR₁ hfS₁ hfR₁
     hl₀ hrowg₀ hcolg₀ hS₂g₀ hR₂g₀ hm₀ hrowh₀ hcolh₀ hS₃h₀ hR₃h₀
@@ -2354,9 +2292,7 @@ theorem abs_condMutualInfo_biUnion_union_compl_edge_circuit_le_add_min_depth_pro
             (min (min (S₂.card : ℝ) (R₂.card : ℝ)) (min (S₃.card : ℝ) (R₃.card : ℝ))) *
             Real.log q) *
           (∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rw [conditionalMutualInformation_compl_union_eq_mutualInformation _ hΩ hdisj]
+  rw [conditionalMutualInformation_compl_union_eq_mutualInformation _ (edgeCircuit_norm gs c) hdisj]
   exact abs_mutualInfo_biUnion_union_edge_circuit_le_add_min_depth_disjoint_properBox_everyLine₂
     gs s f t g u h hdisj S₁ R₁ S₂ R₂ S₃ R₃ c D hD hproperS₁ hproperR₁ hfS₁ hfR₁
     hl₀ hrowg₀ hcolg₀ hS₂g₀ hR₂g₀ hm₀ hrowh₀ hcolh₀ hS₃h₀ hR₃h₀
@@ -2403,9 +2339,8 @@ theorem vonNeumannEntropy_biUnion_union_biUnion_edge_circuit_le_add_min_depth_di
           ∑ k ∈ s, boundary (f k) +
         (min (2 * (D : ℝ)) (min (S₂.card : ℝ) (R₂.card : ℝ)) * Real.log q) *
           ∑ l ∈ t, boundary (g l) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  have hsub := vonNeumannEntropy_union_le_add _ hΩ (s.biUnion f) (t.biUnion g) hdisj
+  have hsub := vonNeumannEntropy_union_le_add _ (edgeCircuit_norm gs c) (s.biUnion f) (t.biUnion g)
+    hdisj
   have hf := vonNeumannEntropy_biUnion_edge_circuit_le_min_depth_properBox
     gs s f S₁ R₁ c D hD hproperS₁ hproperR₁ hfS₁ hfR₁
   have hg := vonNeumannEntropy_biUnion_edge_circuit_le_min_depth_properBox
@@ -2471,10 +2406,8 @@ theorem mutualInfo_biUnion_union_right_edge_circuit_le_add_min_depth_everyLine_d
           ∑ l ∈ t, boundary (g l) +
         (min (2 * (D : ℝ)) (min (S₃.card : ℝ) (R₃.card : ℝ)) * Real.log q) *
           ∑ m ∈ u, boundary (h m) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
   have hpos := mutualInformation_le_add_vonNeumannEntropy
-    (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) hΩ
+    (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) (edgeCircuit_norm gs c)
     (s.biUnion f) (t.biUnion g ∪ u.biUnion h)
   have hf := vonNeumannEntropy_biUnion_edge_circuit_le_min_depth_everyLine
     gs s f S₁ R₁ c D hD hk₀ hrowf₀ hcolf₀ hS₁f₀ hR₁f₀
@@ -2576,13 +2509,11 @@ theorem abs_mutualInfo_biUnion_union_edge_circuit_le_max_min_depth_everyLine_dis
             Real.log q) * ∑ l ∈ t, boundary (g l) +
         (min (2 * (D : ℝ)) (max (min (S₁.card : ℝ) (R₁.card : ℝ)) (min (S₃.card : ℝ) (R₃.card : ℝ))) *
             Real.log q) * ∑ m ∈ u, boundary (h m) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
   have hpos := mutualInfo_biUnion_union_right_edge_circuit_le_add_min_depth_everyLine_disjoint_properBox₂
     gs s f t g u h hdisj_gh S₁ R₁ S₂ R₂ S₃ R₃ c D hD hk₀ hrowf₀ hcolf₀ hS₁f₀ hR₁f₀
     hproperS₂ hproperR₂ hgS₂ hgR₂ hproperS₃ hproperR₃ hhS₃ hhR₃
   have hneg₁ := neg_mutualInformation_le_vonNeumannEntropy_union
-    _ hΩ (s.biUnion f) (t.biUnion g ∪ u.biUnion h)
+    _ (edgeCircuit_norm gs c) (s.biUnion f) (t.biUnion g ∪ u.biUnion h)
   rw [Finset.union_comm (s.biUnion f) (t.biUnion g ∪ u.biUnion h)] at hneg₁
   have hneg₂ := vonNeumannEntropy_biUnion₃_union_edge_circuit_le_min_depth_everyLine
     gs t g u h s f S₁ R₁ c D hD hk₀ hrowf₀ hcolf₀ hS₁f₀ hR₁f₀
@@ -2687,9 +2618,7 @@ theorem condMutualInfo_biUnion_union_compl_edge_circuit_le_add_min_depth_everyLi
           ∑ l ∈ t, boundary (g l) +
         (min (2 * (D : ℝ)) (min (S₃.card : ℝ) (R₃.card : ℝ)) * Real.log q) *
           ∑ m ∈ u, boundary (h m) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rw [conditionalMutualInformation_compl_union_eq_mutualInformation _ hΩ hdisj]
+  rw [conditionalMutualInformation_compl_union_eq_mutualInformation _ (edgeCircuit_norm gs c) hdisj]
   exact mutualInfo_biUnion_union_right_edge_circuit_le_add_min_depth_everyLine_disjoint_properBox₂
     gs s f t g u h hdisj_gh S₁ R₁ S₂ R₂ S₃ R₃ c D hD hk₀ hrowf₀ hcolf₀ hS₁f₀ hR₁f₀
     hproperS₂ hproperR₂ hgS₂ hgR₂ hproperS₃ hproperR₃ hhS₃ hhR₃
@@ -2817,10 +2746,8 @@ theorem mutualInfo_biUnion_union_right_edge_circuit_le_add_min_depth_everyLine�
           ∑ k ∈ s, boundary (f k) +
         (min (2 * (D : ℝ)) (min (S₂.card : ℝ) (R₂.card : ℝ)) * Real.log q) *
           (∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
   have hpos := mutualInformation_le_add_vonNeumannEntropy
-    (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) hΩ
+    (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) (edgeCircuit_norm gs c)
     (s.biUnion f) (t.biUnion g ∪ u.biUnion h)
   have hf := vonNeumannEntropy_biUnion_edge_circuit_le_min_depth_everyLine
     gs s f S₁ R₁ c D hD hk₀ hrowf₀ hcolf₀ hS₁f₀ hR₁f₀
@@ -2828,6 +2755,27 @@ theorem mutualInfo_biUnion_union_right_edge_circuit_le_add_min_depth_everyLine�
     gs u h t g S₂ R₂ c D hD hl₀ hrowg₀ hcolg₀ hS₂g₀ hR₂g₀
   rw [Finset.union_comm (u.biUnion h) (t.biUnion g)] at hgh
   linarith
+
+theorem vonNeumannEntropy_inter_le_mutualInformation
+    {q : ℕ} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
+    (A B : Finset (Vertex L)) :
+    vonNeumannEntropy Ω (A ∩ B) ≤ mutualInformation Ω A B := by
+  have hsub := vonNeumannEntropy_submodular Ω hΩ A B
+  linarith [show mutualInformation Ω A B =
+    vonNeumannEntropy Ω A + vonNeumannEntropy Ω B - vonNeumannEntropy Ω (A ∪ B) from rfl]
+
+theorem mutualInformation_nonneg
+    {q : ℕ} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
+    (A B : Finset (Vertex L)) :
+    0 ≤ mutualInformation Ω A B :=
+  (vonNeumannEntropy_nonneg Ω hΩ (A ∩ B)).trans
+    (vonNeumannEntropy_inter_le_mutualInformation Ω hΩ A B)
+
+theorem abs_mutualInformation_eq
+    {q : ℕ} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
+    (A B : Finset (Vertex L)) :
+    |mutualInformation Ω A B| = mutualInformation Ω A B :=
+  abs_of_nonneg (mutualInformation_nonneg Ω hΩ A B)
 
 theorem abs_mutualInfo_biUnion_union_le_add_min_colRow_compl_log_bdry_of_everyLine₂
     {q : ℕ} {ι κ μ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -2849,40 +2797,10 @@ theorem abs_mutualInfo_biUnion_union_le_add_min_colRow_compl_log_bdry_of_everyLi
       (min (S₁.card : ℝ) (R₁.card : ℝ) * Real.log q) * ∑ k ∈ s, boundary (f k) +
         (min (S₂.card : ℝ) (R₂.card : ℝ) * Real.log q) *
           (∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
-  have hpos := mutualInfo_biUnion_union_right_le_add_min_colRow_compl_log_bdry_of_everyLine₂
+  rw [abs_mutualInformation_eq Ω hΩ]
+  exact mutualInfo_biUnion_union_right_le_add_min_colRow_compl_log_bdry_of_everyLine₂
     Ω hΩ s f t g u h S₁ R₁ S₂ R₂ hk₀ hrowf₀ hcolf₀ hS₁f₀ hR₁f₀
     hl₀ hrowg₀ hcolg₀ hS₂g₀ hR₂g₀
-  have hneg₁ := neg_mutualInformation_le_vonNeumannEntropy_union
-    Ω hΩ (s.biUnion f) (t.biUnion g ∪ u.biUnion h)
-  have hcomm : s.biUnion f ∪ (t.biUnion g ∪ u.biUnion h) =
-      u.biUnion h ∪ s.biUnion f ∪ t.biUnion g := by
-    rw [← Finset.union_assoc, Finset.union_comm (s.biUnion f ∪ t.biUnion g) (u.biUnion h),
-      Finset.union_assoc]
-  rw [hcomm] at hneg₁
-  have hneg₂ := vonNeumannEntropy_biUnion₃_union_le_min_box_compl_log_bdry_of_everyLine₂
-    Ω hΩ u h s f t g S₁ R₁ S₂ R₂ hk₀ hrowf₀ hcolf₀ hS₁f₀ hR₁f₀
-    hl₀ hrowg₀ hcolg₀ hS₂g₀ hR₂g₀
-  have hbf : 0 ≤ ∑ k ∈ s, boundary (f k) :=
-    Finset.sum_nonneg (fun k _ => boundary_nonneg (f k))
-  have hbgh : 0 ≤ ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m) :=
-    add_nonneg (Finset.sum_nonneg (fun l _ => boundary_nonneg (g l)))
-      (Finset.sum_nonneg (fun m _ => boundary_nonneg (h m)))
-  have hlog : 0 ≤ Real.log (q : ℝ) := Real.log_natCast_nonneg q
-  have hle_f :
-      (min (min (S₁.card : ℝ) (R₁.card : ℝ)) (min (S₂.card : ℝ) (R₂.card : ℝ)) * Real.log q) *
-          ∑ k ∈ s, boundary (f k) ≤
-        (min (S₁.card : ℝ) (R₁.card : ℝ) * Real.log q) * ∑ k ∈ s, boundary (f k) :=
-    mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_right (min_le_left _ _) hlog) hbf
-  have hle_gh :
-      (min (min (S₁.card : ℝ) (R₁.card : ℝ)) (min (S₂.card : ℝ) (R₂.card : ℝ)) * Real.log q) *
-          (∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) ≤
-        (min (S₂.card : ℝ) (R₂.card : ℝ) * Real.log q) *
-          (∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) :=
-    mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_right (min_le_right _ _) hlog) hbgh
-  rw [abs_le]
-  constructor <;> linarith
 
 theorem abs_mutualInfo_biUnion_union_edge_circuit_le_add_min_depth_everyLine₂
     {q : ℕ} {ι κ μ : Type*} (gs : List (EdgeGate L q))
@@ -2908,45 +2826,10 @@ theorem abs_mutualInfo_biUnion_union_edge_circuit_le_add_min_depth_everyLine₂
           ∑ k ∈ s, boundary (f k) +
         (min (2 * (D : ℝ)) (min (S₂.card : ℝ) (R₂.card : ℝ)) * Real.log q) *
           (∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  have hpos := mutualInfo_biUnion_union_right_edge_circuit_le_add_min_depth_everyLine₂
+  rw [abs_mutualInformation_eq _ ((runLocalGates_norm _ _).trans (productGround_norm c))]
+  exact mutualInfo_biUnion_union_right_edge_circuit_le_add_min_depth_everyLine₂
     gs s f t g u h S₁ R₁ S₂ R₂ c D hD hk₀ hrowf₀ hcolf₀ hS₁f₀ hR₁f₀
     hl₀ hrowg₀ hcolg₀ hS₂g₀ hR₂g₀
-  have hneg₁ := neg_mutualInformation_le_vonNeumannEntropy_union
-    _ hΩ (s.biUnion f) (t.biUnion g ∪ u.biUnion h)
-  have hcomm : s.biUnion f ∪ (t.biUnion g ∪ u.biUnion h) =
-      u.biUnion h ∪ s.biUnion f ∪ t.biUnion g := by
-    rw [← Finset.union_assoc, Finset.union_comm (s.biUnion f ∪ t.biUnion g) (u.biUnion h),
-      Finset.union_assoc]
-  rw [hcomm] at hneg₁
-  have hneg₂ := vonNeumannEntropy_biUnion₃_union_edge_circuit_le_min_depth_everyLine₂
-    gs u h s f t g S₁ R₁ S₂ R₂ c D hD hk₀ hrowf₀ hcolf₀ hS₁f₀ hR₁f₀
-    hl₀ hrowg₀ hcolg₀ hS₂g₀ hR₂g₀
-  have hbf : 0 ≤ ∑ k ∈ s, boundary (f k) :=
-    Finset.sum_nonneg (fun k _ => boundary_nonneg (f k))
-  have hbgh : 0 ≤ ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m) :=
-    add_nonneg (Finset.sum_nonneg (fun l _ => boundary_nonneg (g l)))
-      (Finset.sum_nonneg (fun m _ => boundary_nonneg (h m)))
-  have hlog : 0 ≤ Real.log (q : ℝ) := Real.log_natCast_nonneg q
-  have hle_f :
-      (min (2 * (D : ℝ))
-          (min (min (S₁.card : ℝ) (R₁.card : ℝ)) (min (S₂.card : ℝ) (R₂.card : ℝ))) *
-          Real.log q) * ∑ k ∈ s, boundary (f k) ≤
-        (min (2 * (D : ℝ)) (min (S₁.card : ℝ) (R₁.card : ℝ)) * Real.log q) *
-          ∑ k ∈ s, boundary (f k) :=
-    mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_right (min_le_min_left _ (min_le_left _ _)) hlog) hbf
-  have hle_gh :
-      (min (2 * (D : ℝ))
-          (min (min (S₁.card : ℝ) (R₁.card : ℝ)) (min (S₂.card : ℝ) (R₂.card : ℝ))) *
-          Real.log q) * (∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) ≤
-        (min (2 * (D : ℝ)) (min (S₂.card : ℝ) (R₂.card : ℝ)) * Real.log q) *
-          (∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) :=
-    mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_right (min_le_min_left _ (min_le_right _ _)) hlog) hbgh
-  rw [abs_le]
-  constructor <;> linarith
 
 theorem neg_tripartiteInfo_biUnion₃_le_add_min_colRow_compl_log_bdry_of_everyLine₂
     {q : ℕ} {ι κ μ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
@@ -3015,10 +2898,8 @@ theorem neg_tripartiteInfo_biUnion₃_edge_circuit_le_add_min_depth_everyLine₂
             min (2 * (D : ℝ))
               (min (min (S₂.card : ℝ) (R₂.card : ℝ)) (min (S₃.card : ℝ) (R₃.card : ℝ)))) *
             Real.log q) * ∑ m ∈ u, boundary (h m) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
   have hneg := neg_tripartiteInformation_le_add_vonNeumannEntropy_pairwise_union
-    _ hΩ (s.biUnion f) (t.biUnion g) (u.biUnion h)
+    _ (edgeCircuit_norm gs c) (s.biUnion f) (t.biUnion g) (u.biUnion h)
   have hFG := vonNeumannEntropy_biUnion_union_biUnion_edge_circuit_le_min_depth_everyLine
     gs s f t g S₂ R₂ c D hD hl₀ hrowg₀ hcolg₀ hS₂g₀ hR₂g₀
   have hFH := vonNeumannEntropy_biUnion_union_biUnion_edge_circuit_le_min_depth_everyLine
@@ -3169,27 +3050,6 @@ theorem abs_tripartiteInfo_biUnion₃_edge_circuit_le_max_min_depth_properBox_ev
   rw [abs_le]
   constructor <;> linarith
 
-theorem vonNeumannEntropy_inter_le_mutualInformation
-    {q : ℕ} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
-    (A B : Finset (Vertex L)) :
-    vonNeumannEntropy Ω (A ∩ B) ≤ mutualInformation Ω A B := by
-  have hsub := vonNeumannEntropy_submodular Ω hΩ A B
-  linarith [show mutualInformation Ω A B =
-    vonNeumannEntropy Ω A + vonNeumannEntropy Ω B - vonNeumannEntropy Ω (A ∪ B) from rfl]
-
-theorem mutualInformation_nonneg
-    {q : ℕ} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
-    (A B : Finset (Vertex L)) :
-    0 ≤ mutualInformation Ω A B :=
-  (vonNeumannEntropy_nonneg Ω hΩ (A ∩ B)).trans
-    (vonNeumannEntropy_inter_le_mutualInformation Ω hΩ A B)
-
-theorem abs_mutualInformation_eq
-    {q : ℕ} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
-    (A B : Finset (Vertex L)) :
-    |mutualInformation Ω A B| = mutualInformation Ω A B :=
-  abs_of_nonneg (mutualInformation_nonneg Ω hΩ A B)
-
 theorem abs_mutualInfo_biUnion_union_le_add_min_colRow_log_bdry_of_properBox_everyLine₂
     {q : ℕ} {ι κ μ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -3248,9 +3108,7 @@ theorem abs_mutualInfo_biUnion_union_edge_circuit_le_add_min_depth_properBox_eve
             (min (min (S₂.card : ℝ) (R₂.card : ℝ)) (min (S₃.card : ℝ) (R₃.card : ℝ))) *
             Real.log q) *
           (∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m)) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rw [abs_mutualInformation_eq _ hΩ]
+  rw [abs_mutualInformation_eq _ (edgeCircuit_norm gs c)]
   exact mutualInfo_biUnion_union_right_edge_circuit_le_add_min_depth_properBox_everyLine₂
     gs s f t g u h S₁ R₁ S₂ R₂ S₃ R₃ c D hD hproperS₁ hproperR₁ hfS₁ hfR₁
     hl₀ hrowg₀ hcolg₀ hS₂g₀ hR₂g₀ hm₀ hrowh₀ hcolh₀ hS₃h₀ hR₃h₀
@@ -3295,9 +3153,8 @@ theorem vonNeumannEntropy_biUnion_union_biUnion_edge_circuit_le_add_min_depth_pr
           ∑ k ∈ s, boundary (f k) +
         (min (2 * (D : ℝ)) (min (S₂.card : ℝ) (R₂.card : ℝ)) * Real.log q) *
           ∑ l ∈ t, boundary (g l) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  have hsub := vonNeumannEntropy_union_le_add_general _ hΩ (s.biUnion f) (t.biUnion g)
+  have hsub := vonNeumannEntropy_union_le_add_general _ (edgeCircuit_norm gs c) (s.biUnion f)
+    (t.biUnion g)
   have hf := vonNeumannEntropy_biUnion_edge_circuit_le_min_depth_properBox
     gs s f S₁ R₁ c D hD hproperS₁ hproperR₁ hfS₁ hfR₁
   have hg := vonNeumannEntropy_biUnion_edge_circuit_le_min_depth_properBox
@@ -3361,10 +3218,8 @@ theorem mutualInfo_biUnion_union_right_edge_circuit_le_add_min_depth_everyLine_p
           ∑ l ∈ t, boundary (g l) +
         (min (2 * (D : ℝ)) (min (S₃.card : ℝ) (R₃.card : ℝ)) * Real.log q) *
           ∑ m ∈ u, boundary (h m) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
   have hpos := mutualInformation_le_add_vonNeumannEntropy
-    (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) hΩ
+    (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) (edgeCircuit_norm gs c)
     (s.biUnion f) (t.biUnion g ∪ u.biUnion h)
   have hf := vonNeumannEntropy_biUnion_edge_circuit_le_min_depth_everyLine
     gs s f S₁ R₁ c D hD hk₀ hrowf₀ hcolf₀ hS₁f₀ hR₁f₀
@@ -3426,9 +3281,7 @@ theorem abs_mutualInfo_biUnion_union_edge_circuit_le_add_min_depth_everyLine_pro
           ∑ l ∈ t, boundary (g l) +
         (min (2 * (D : ℝ)) (min (S₃.card : ℝ) (R₃.card : ℝ)) * Real.log q) *
           ∑ m ∈ u, boundary (h m) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rw [abs_mutualInformation_eq _ hΩ]
+  rw [abs_mutualInformation_eq _ (edgeCircuit_norm gs c)]
   exact mutualInfo_biUnion_union_right_edge_circuit_le_add_min_depth_everyLine_properBox₂
     gs s f t g u h S₁ R₁ S₂ R₂ S₃ R₃ c D hD hk₀ hrowf₀ hcolf₀ hS₁f₀ hR₁f₀
     hproperS₂ hproperR₂ hgS₂ hgR₂ hproperS₃ hproperR₃ hhS₃ hhR₃
@@ -3490,9 +3343,7 @@ theorem condMutualInfo_biUnion_union_compl_edge_circuit_le_add_min_depth_everyLi
           ∑ l ∈ t, boundary (g l) +
         (min (2 * (D : ℝ)) (min (S₃.card : ℝ) (R₃.card : ℝ)) * Real.log q) *
           ∑ m ∈ u, boundary (h m) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rw [conditionalMutualInformation_compl_union_eq_mutualInformation _ hΩ hdisj]
+  rw [conditionalMutualInformation_compl_union_eq_mutualInformation _ (edgeCircuit_norm gs c) hdisj]
   exact mutualInfo_biUnion_union_right_edge_circuit_le_add_min_depth_everyLine_properBox₂
     gs s f t g u h S₁ R₁ S₂ R₂ S₃ R₃ c D hD hk₀ hrowf₀ hcolf₀ hS₁f₀ hR₁f₀
     hproperS₂ hproperR₂ hgS₂ hgR₂ hproperS₃ hproperR₃ hhS₃ hhR₃
@@ -3554,9 +3405,7 @@ theorem abs_condMutualInfo_biUnion_union_compl_edge_circuit_le_add_min_depth_eve
           ∑ l ∈ t, boundary (g l) +
         (min (2 * (D : ℝ)) (min (S₃.card : ℝ) (R₃.card : ℝ)) * Real.log q) *
           ∑ m ∈ u, boundary (h m) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rw [conditionalMutualInformation_compl_union_eq_mutualInformation _ hΩ hdisj]
+  rw [conditionalMutualInformation_compl_union_eq_mutualInformation _ (edgeCircuit_norm gs c) hdisj]
   exact abs_mutualInfo_biUnion_union_edge_circuit_le_add_min_depth_everyLine_properBox₂
     gs s f t g u h S₁ R₁ S₂ R₂ S₃ R₃ c D hD hk₀ hrowf₀ hcolf₀ hS₁f₀ hR₁f₀
     hproperS₂ hproperR₂ hgS₂ hgR₂ hproperS₃ hproperR₃ hhS₃ hhR₃
@@ -3614,10 +3463,8 @@ theorem mutualInfo_biUnion_union_right_edge_circuit_le_add_min_depth_properBox�
           ∑ l ∈ t, boundary (g l) +
         (min (2 * (D : ℝ)) (min (S₃.card : ℝ) (R₃.card : ℝ)) * Real.log q) *
           ∑ m ∈ u, boundary (h m) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
   have hpos := mutualInformation_le_add_vonNeumannEntropy
-    (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) hΩ
+    (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) (edgeCircuit_norm gs c)
     (s.biUnion f) (t.biUnion g ∪ u.biUnion h)
   have hf := vonNeumannEntropy_biUnion_edge_circuit_le_min_depth_properBox
     gs s f S₁ R₁ c D hD hproperS₁ hproperR₁ hfS₁ hfR₁
@@ -3675,9 +3522,7 @@ theorem abs_mutualInfo_biUnion_union_edge_circuit_le_add_min_depth_properBox₃
           ∑ l ∈ t, boundary (g l) +
         (min (2 * (D : ℝ)) (min (S₃.card : ℝ) (R₃.card : ℝ)) * Real.log q) *
           ∑ m ∈ u, boundary (h m) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rw [abs_mutualInformation_eq _ hΩ]
+  rw [abs_mutualInformation_eq _ (edgeCircuit_norm gs c)]
   exact mutualInfo_biUnion_union_right_edge_circuit_le_add_min_depth_properBox₃
     gs s f t g u h S₁ R₁ S₂ R₂ S₃ R₃ c D hD hproperS₁ hproperR₁ hfS₁ hfR₁
     hproperS₂ hproperR₂ hgS₂ hgR₂ hproperS₃ hproperR₃ hhS₃ hhR₃
@@ -3735,9 +3580,7 @@ theorem condMutualInfo_biUnion_union_compl_edge_circuit_le_add_min_depth_properB
           ∑ l ∈ t, boundary (g l) +
         (min (2 * (D : ℝ)) (min (S₃.card : ℝ) (R₃.card : ℝ)) * Real.log q) *
           ∑ m ∈ u, boundary (h m) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rw [conditionalMutualInformation_compl_union_eq_mutualInformation _ hΩ hdisj]
+  rw [conditionalMutualInformation_compl_union_eq_mutualInformation _ (edgeCircuit_norm gs c) hdisj]
   exact mutualInfo_biUnion_union_right_edge_circuit_le_add_min_depth_properBox₃
     gs s f t g u h S₁ R₁ S₂ R₂ S₃ R₃ c D hD hproperS₁ hproperR₁ hfS₁ hfR₁
     hproperS₂ hproperR₂ hgS₂ hgR₂ hproperS₃ hproperR₃ hhS₃ hhR₃
@@ -3795,9 +3638,7 @@ theorem abs_condMutualInfo_biUnion_union_compl_edge_circuit_le_add_min_depth_pro
           ∑ l ∈ t, boundary (g l) +
         (min (2 * (D : ℝ)) (min (S₃.card : ℝ) (R₃.card : ℝ)) * Real.log q) *
           ∑ m ∈ u, boundary (h m) := by
-  have hΩ : ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
-    (runLocalGates_norm _ _).trans (productGround_norm c)
-  rw [conditionalMutualInformation_compl_union_eq_mutualInformation _ hΩ hdisj]
+  rw [conditionalMutualInformation_compl_union_eq_mutualInformation _ (edgeCircuit_norm gs c) hdisj]
   exact abs_mutualInfo_biUnion_union_edge_circuit_le_add_min_depth_properBox₃
     gs s f t g u h S₁ R₁ S₂ R₂ S₃ R₃ c D hD hproperS₁ hproperR₁ hfS₁ hfR₁
     hproperS₂ hproperR₂ hgS₂ hgR₂ hproperS₃ hproperR₃ hhS₃ hhR₃

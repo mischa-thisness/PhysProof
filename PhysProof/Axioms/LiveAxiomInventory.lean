@@ -11,7 +11,7 @@ public meta import PhysProof.Util.AssertPureKernel
 public meta import PhysProof.Util.AssertNativeCount
 public meta import PhysProof.Util.ProjectScope
 
-/-! Live Axiom Inventory — Partition of 41 live project, 0 vendored, and 0 native axioms. -/
+/-! Live Axiom Inventory — Partition of 17 live project, 0 vendored, and 0 native axioms. -/
 
 public section
 
@@ -26,14 +26,14 @@ theorem unlistedLiveAxiomItems_eq_categories :
       foundationsUnlistedAxioms := by
   decide
 
-theorem unlistedLiveAxiomCount_eq : unlistedLiveAxiomCount = 5 := by
+theorem unlistedLiveAxiomCount_eq : unlistedLiveAxiomCount = 2 := by
   decide
 
 theorem unlistedLiveAxiomItems_category_lengths :
     constructiveQftUnlistedAxioms.length = 1 ∧
     lieGutUnlistedAxioms.length = 1 ∧
     gaugePrivateUnlistedAxioms.length = 0 ∧
-    metatheoryUnlistedAxioms.length = 3 ∧
+    metatheoryUnlistedAxioms.length = 0 ∧
     foundationsUnlistedAxioms.length = 0 := by
   decide
 
@@ -49,10 +49,10 @@ theorem frontierResearchAxiomNames_nodup : frontierResearchAxiomNames.Nodup := b
 theorem retiredFrontierResearchItems_nodup : retiredFrontierResearchItems.Nodup := by
   decide
 
-theorem activeFrontierResearchItems_length : activeFrontierResearchItems.length = 33 := by
+theorem activeFrontierResearchItems_length : activeFrontierResearchItems.length = 12 := by
   decide
 
-theorem retiredFrontierResearchItems_length : retiredFrontierResearchItems.length = 26 := by
+theorem retiredFrontierResearchItems_length : retiredFrontierResearchItems.length = 47 := by
   decide
 
 theorem retiredFrontierResearchItems_sub_frontier :
@@ -100,7 +100,7 @@ theorem disjoint_activeMathlibDebt_frontierResearch :
     List.Disjoint activeMathlibDebtItems frontierResearchAxiomNames := by
   rw [List.Disjoint]; decide
 
-theorem allLiveAxiomCount_eq : allLiveAxiomCount = 41 := by
+theorem allLiveAxiomCount_eq : allLiveAxiomCount = 17 := by
   decide
 
 theorem allLiveAxiomItems_nodup : allLiveAxiomItems.Nodup := by
@@ -111,16 +111,17 @@ theorem degenerateStatementItems_subset_allLive :
   decide
 
 theorem degenerateStatementItems_stratum_counts :
-    degenerateStatementItems.length = 5 ∧
+    degenerateStatementItems.length = 4 ∧
     (degenerateStatementItems.filter (· ∈ activeMathlibDebtItems)).length = 2 ∧
     (degenerateStatementItems.filter (· ∈ activeFrontierResearchItems)).length = 0 ∧
-    (degenerateStatementItems.filter (· ∈ unlistedLiveAxiomItems)).length = 3 := by
+    (degenerateStatementItems.filter (· ∈ unlistedLiveAxiomItems)).length = 2 := by
   decide
 
 example : "gribov_no_global_gauge_axiom" ∉ unlistedLiveAxiomItems := by decide
 example : "transferMatrix_spectral_square_root_exists" ∉ activeMathlibDebtItems := by decide
 example : "FmsMechanismHolds.placeholder" ∉ activeFrontierResearchItems := by decide
 example : "BekensteinVerificationBoundHolds.placeholder" ∉ activeFrontierResearchItems := by decide
+example : "typeCheck_sound" ∉ unlistedLiveAxiomItems := by decide
 example : "OSHamiltonian_axiom" ∈ unlistedLiveAxiomItems := by decide
 example : "riemann_hypothesis_axiom" ∈ activeFrontierResearchItems := by decide
 example : "MyrheimMeyer2dHolds.placeholder" ∉ activeFrontierResearchItems := by decide
@@ -183,7 +184,16 @@ public def pinnedNolintDecls : Array (String × Array String) := #[
 public def pinnedUnusedAnonPropHypDecls : Array String := #[
   "PhysProof.FredenhagenNet.collar_empty",
   "PhysProof.FreeScalarCPTWightman.cpt_intertwine",
-  "PhysProof.HolographicEntropy.bousso_covariant_entropy_bound_unconditional",
+  "PhysProof.GapAudit.boxological_alignment_not_verification_holds",
+  "PhysProof.GapAudit.compression_is_not_understanding_holds",
+  "PhysProof.GapAudit.deploy_tools_not_minds_is_ought_holds",
+  "PhysProof.GapAudit.expert_talk_gate_has_no_verifier_holds",
+  "PhysProof.GapAudit.first_person_voice_tension_holds",
+  "PhysProof.GapAudit.is_implies_ought_gap_holds",
+  "PhysProof.GapAudit.single_channel_report_independence_gap_holds",
+  "PhysProof.GapAudit.structural_weightiness_gap_holds",
+  "PhysProof.GapAudit.vagueness_ontological_gap_holds",
+  "PhysProof.GapAudit.values_codification_meets_is_ought_holds",
   "PhysProof.UnitaryBundleLift.hasDerivWithinAt_exp_neg_smul",
   "PhysProof.band_omnibus",
   "PhysProof.raw_validation_omnibus",
@@ -231,7 +241,6 @@ public def pinnedUnderscorePropHypDecls : Array String := #[
   "PhysProof.MetrologyDetectionChannel.response_gain_bounds",
   "PhysProof.OSSchwartz.IsOSReflectionPositive.self_smul_eq_zero",
   "PhysProof.OSReconstructionWithMassGapProperty.gap_pos",
-  "PhysProof.Pregeometry.kleitman_rothschild_statement",
   "PhysProof.Pregeometry.malament_theorem",
   "PhysProof.ProjectionValuedMeasure.cauchySeq_stepApprox_fixed",
   "PhysProof.ProjectionValuedMeasure.lintegral_simpleFun_scalarPVMMeasure",
@@ -294,7 +303,7 @@ public def pinnedUnderscorePropHypDecls : Array String := #[
   "PhysProof.hermitian_middle_eigenvalues_sum_continuous",
   "PhysProof.highest_weight_classification",
   "PhysProof.hille_yosida_reverse",
-  "PhysProof.hydrogen_hamiltonian_selfadjoint_unconditional",
+  "PhysProof.exists_selfAdjoint_unboundedOperator",
   "PhysProof.kernel_eval_ae_zero",
   "PhysProof.lattice_massGap_pos",
   "PhysProof.logSobolev_implies_spectral_gap",
@@ -310,7 +319,7 @@ public def pinnedUnderscorePropHypDecls : Array String := #[
   "PhysProof.rotation_symmetry_implies_angular_momentum_conservation",
   "PhysProof.scanBody_wideTape_extract",
   "PhysProof.selfDual_is_yangMills",
-  "PhysProof.spectral_gap_hierarchy_unconditional",
+  "PhysProof.exists_bandGap_model_of_massGap",
   "PhysProof.spectral_gap_implies_exponential_decay",
   "PhysProof.ssh_has_band_gap",
   "PhysProof.stones_theorem_bijection_nontrivial_axiom",

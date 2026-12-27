@@ -540,15 +540,12 @@ theorem patiSalam_spin_isomorphism_negative_controls :
 
 theorem patiSalam_fermion_dim : 4 * 2 * 1 + 4 * 1 * 2 = 16 := by norm_num
 
-example : 21 - 12 = 9 := by norm_num
-
 end PhysProof
 
 namespace PhysProof
 assert_no_sorry inclSM_PS_kernel_isZ3
 assert_no_sorry inclSM_PS_SU2R_mem
 assert_no_sorry inclSM_PS_SU4_mem
-assert_no_sorry patiSalam_spin_isomorphism
 assert_pure_kernel PatiSalamSpinIsomorphismHolds
 assert_pure_kernel PatiSalamSpinIsomorphismHolds.placeholder
 assert_pure_kernel patiSalam_spin_isomorphism

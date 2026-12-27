@@ -26,9 +26,6 @@ def Task.compose (T₁ T₂ : Task S) : Task S where
   input := T₁.input
   output := T₂.output
 
-def Task.Compatible (T₁ T₂ : Task S) : Prop :=
-  T₁.output ⊆ T₂.input
-
 theorem task_composition_assoc {S : Type*} (T₁ T₂ T₃ : Task S) :
     Task.compose (Task.compose T₁ T₂) T₃ = Task.compose T₁ (Task.compose T₂ T₃) := by
   simp [Task.compose]

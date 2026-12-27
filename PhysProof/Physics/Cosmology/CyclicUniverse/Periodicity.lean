@@ -387,12 +387,10 @@ end PhysProof
 namespace PhysProof
 assert_no_sorry CyclicUniverse.phase_one_iff
 assert_no_sorry CyclicUniverse.psi_periodic_eq
-assert_no_sorry CyclicUniverse.psi_periodic
 assert_no_sorry CyclicUniverse.psi_periodic'
 assert_no_sorry CyclicUniverse.psi_period_eq_initial
 assert_no_sorry CyclicUniverse.phase_one_of_period
 assert_no_sorry CyclicUniverse.period_forces_rational_ratio
-assert_no_sorry CyclicUniverse.no_period_of_irrational
 assert_pure_kernel CyclicUniverse.psi_periodic
 assert_pure_kernel CyclicUniverse.no_period_of_irrational
 end PhysProof

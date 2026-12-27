@@ -187,10 +187,7 @@ def gaugePrivateUnlistedAxioms : List String :=
   []
 
 def metatheoryUnlistedAxioms : List String :=
-  [ "typeCheck_sound",
-    "correspondence_falsifier_specified_to_H1",
-    "correspondence_falsifier_axiom_discharged_to_H2"
-  ]
+  []
 
 def foundationsUnlistedAxioms : List String :=
   []
@@ -198,10 +195,7 @@ def foundationsUnlistedAxioms : List String :=
 def unlistedLiveAxiomItems : List String :=
   [
     "OSHamiltonian_axiom",
-    "compact_simple_classification",
-    "typeCheck_sound",
-    "correspondence_falsifier_specified_to_H1",
-    "correspondence_falsifier_axiom_discharged_to_H2"
+    "compact_simple_classification"
   ]
 
 def unlistedLiveAxiomCount : Nat := unlistedLiveAxiomItems.length
@@ -234,7 +228,28 @@ def retiredFrontierResearchItems : List String :=
     "VerlindeEntropicGravityHolds.placeholder",
     "VolumeOperatorSelfAdjointHolds.placeholder",
     "SpinfoamCompositionHolds.placeholder",
-    "RideoutSorkinClassificationHolds.placeholder" ]
+    "RideoutSorkinClassificationHolds.placeholder",
+    "BondIsBekenstein.placeholder",
+    "HolographicPrincipleHolds.placeholder",
+    "EntanglementIsGeometryHolds.placeholder",
+    "PregeometryThesisHolds.placeholder",
+    "BitsToGeometryHolds.placeholder",
+    "GeometryToGravityHolds.placeholder",
+    "GravityToMatterHolds.placeholder",
+    "BootstrapHolds.placeholder",
+    "UniverseBitCountBoundHolds.placeholder",
+    "SpontaneousDimensionalReductionHolds.placeholder",
+    "LawWithoutLawHolds.placeholder",
+    "BitCountDeterminesDimensionHolds.placeholder",
+    "ReggeParallelsWilsonHolds.placeholder",
+    "CdtPhaseStructureHolds.placeholder",
+    "CdtSpectralDimensionReductionHolds.placeholder",
+    "HartleHawkingNoBoundaryHolds.placeholder",
+    "ItFromBitHandlesContinuousSymmetriesHolds.placeholder",
+    "KleitmanRothschildHolds.placeholder",
+    "SpinfoamBoundaryHolds.placeholder",
+    "BarrettCraneAmplitudeHolds.placeholder",
+    "BDActionContinuumLimitHolds.placeholder" ]
 
 def activeFrontierResearchItems : List String :=
   frontierResearchItems.filter (fun name => !retiredFrontierResearchItems.contains name)

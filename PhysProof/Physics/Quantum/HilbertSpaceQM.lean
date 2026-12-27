@@ -470,11 +470,9 @@ theorem survivalProbability_deriv_abs_le (H_op : Observable H) (ψ : QuantumStat
   rw [abs_mul, abs_two, mul_assoc]
   exact mul_le_mul_of_nonneg_left core (by norm_num)
 
-open Filter Topology Set in
 theorem stdDev_nonneg (A : Observable H) (ψ : QuantumState H) : 0 ≤ stdDev A ψ :=
   Real.sqrt_nonneg _
 
-open Filter Topology Set in
 theorem survivalProbability_continuous (H_op : Observable H) (ψ : QuantumState H) :
     Continuous (survivalProbability H_op ψ) :=
   continuous_iff_continuousAt.2 fun t => (survivalProbability_hasDerivAt H_op ψ t).continuousAt

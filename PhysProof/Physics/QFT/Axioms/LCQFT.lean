@@ -19,7 +19,7 @@ structure IsGloballyHyperbolicOrder (X : Type*) [TopologicalSpace X] [HasCausalO
   isCompact_diamond : ∀ x y : X, IsCompact {z : X | causallyPrecedes x z ∧ causallyPrecedes z y}
 
 open scoped ContDiff Manifold in
-def HasCauchySurfaceP.{u} (carrier : Type u) (dim : ℕ) : Prop :=
+def GloballyHyperbolicMetricsSplit.{u} (carrier : Type u) (dim : ℕ) : Prop :=
   ∀ {n : ℕ}, dim = n + 1 →
     ∀ [TopologicalSpace carrier] [T2Space carrier] [SecondCountableTopology carrier]
       [ConnectedSpace carrier] [ChartedSpace (EuclideanSpace ℝ (Fin (n + 1))) carrier]
@@ -29,8 +29,8 @@ def HasCauchySurfaceP.{u} (carrier : Type u) (dim : ℕ) : Prop :=
       TauCeti.Manifold.IsGloballyHyperbolic n g τ →
       TauCeti.Manifold.HasSmoothSpacetimeSplitting n g τ
 
-theorem HasCauchySurfaceP.placeholder.{u} (carrier : Type u) (dim : ℕ) :
-    HasCauchySurfaceP.{u} carrier dim := by
+theorem globallyHyperbolicMetrics_split.{u} (carrier : Type u) (dim : ℕ) :
+    GloballyHyperbolicMetricsSplit.{u} carrier dim := by
   intro n _ _ _ _ _ _ _ g τ hgh
   exact TauCeti.Manifold.hasSmoothSpacetimeSplitting_of_isGloballyHyperbolic hgh
 
@@ -279,14 +279,14 @@ theorem push_comp_eq {A : LocCovQFT} {M N P : GlobHypSpacetime}
     A.push (LocMorphism.comp f g) a = A.push f (A.push g a) :=
   A.push_comp f g a
 
-theorem haagKastler_is_lcqft_on_minkowski :
+theorem push_comp_endomorphism :
     ∀ (A : LocCovQFTTheory) (M : GlobHypSpacetime)
       (f g : LocMorphism M M) (a : A.algebra M),
       A.push (LocMorphism.comp f g) a = A.push f (A.push g a) := by
   intro A M f g a
   exact A.push_comp f g a
 
-theorem minkowski_recovers_poincare_unconditional
+theorem exists_endomorphism_action_on_algebra
     (A : LocCovQFTTheory) (M_Mink : GlobHypSpacetime) :
     ∃ (ρ : LocMorphism M_Mink M_Mink → (A.algebra M_Mink → A.algebra M_Mink)),
       (∀ (a : A.algebra M_Mink), ρ (LocMorphism.id M_Mink) a = a)
@@ -376,20 +376,18 @@ end SmoothLorentzianSpacetime
 
 end PhysProof.LCQFT
 
-assert_no_sorry PhysProof.LCQFT.haagKastler_is_lcqft_on_minkowski
+assert_no_sorry PhysProof.LCQFT.push_comp_endomorphism
 
 namespace PhysProof.LCQFT
-assert_no_sorry haagKastler_is_lcqft_on_minkowski
-assert_no_sorry minkowski_recovers_poincare_unconditional
+assert_no_sorry push_comp_endomorphism
+assert_no_sorry exists_endomorphism_action_on_algebra
 assert_no_sorry locMorphism_need_not_be_isometric
 assert_no_sorry IsometricLocMorphism.comp
-assert_no_sorry HasCauchySurfaceP.placeholder
-assert_pure_kernel HasCauchySurfaceP.placeholder
+assert_no_sorry globallyHyperbolicMetrics_split
+assert_pure_kernel globallyHyperbolicMetrics_split
 assert_no_sorry SmoothGlobHypSpacetime.exists_smooth_cauchy_splitting
 assert_pure_kernel SmoothGlobHypSpacetime.exists_smooth_cauchy_splitting
-assert_no_sorry SmoothGlobHypSpacetime.cauchy_surfaces_diffeomorphic
 assert_pure_kernel SmoothGlobHypSpacetime.cauchy_surfaces_diffeomorphic
-assert_no_sorry SmoothGlobHypSpacetime.nonempty_minkowski
 assert_pure_kernel SmoothGlobHypSpacetime.nonempty_minkowski
 assert_no_sorry SmoothGlobHypSpacetime.exists_compact_lorentzian_no_splitting
 assert_pure_kernel PhysProof.LCQFT.integerLine_cast_not_causallyConvex

@@ -366,38 +366,7 @@ theorem cocycle_nonconstant_on_overlap :
         (by norm_num)
     linarith
 
-example (z : unitary (Quaternion ℝ)) :
-    QuaternionBase.IsHorizontal NormedBaseExample.connection NormedBaseExample.path
-      (QuaternionBase.atlasCurve NormedBaseExample.connection rfl frames domain domain_open
-        NormedBaseExample.path (itinerary (1 / 2) (by norm_num) (by norm_num)) z) :=
-  atlasCurve_horizontal z
-
 end FourDimAtlasExample
-
-assert_no_sorry QuaternionBase.IsHorizontal.congr
-assert_no_sorry QuaternionBase.IsHorizontal.restrict
-assert_no_sorry QuaternionBase.IsHorizontal.in_atlas
-assert_no_sorry QuaternionBase.atlasCurve
-assert_no_sorry QuaternionBase.atlasCurve_initial
-assert_no_sorry QuaternionBase.atlasCurve_final
-assert_no_sorry QuaternionBase.atlasCurve_horizontal
-assert_no_sorry QuaternionBase.atlasCurve_chart_horizontal
-assert_no_sorry NormedBundleCocycle.symm_mul_self
-assert_no_sorry NormedBundleCocycle.mul_symm_self
-assert_no_sorry NormedBundleCocycle.unitaryTrans_self
-assert_no_sorry NormedBundleCocycle.unitaryTrans_symm
-assert_no_sorry NormedBundleCocycle.unitaryTrans_cocycle
-assert_no_sorry NormedBundleCocycle.gaugeTransform
-assert_no_sorry NormedBundleCocycle.gaugeTransform_identity
-assert_no_sorry NormedBundleCocycle.gaugeTransform_comp
-assert_no_sorry NormedBundleCocycle.gaugeTransform_inv
-assert_no_sorry NormedBundleCocycle.ofFrames
-assert_no_sorry NormedBundleCocycle.ofFrames_trans_eq_atlas_change
-assert_no_sorry NormedBundleCocycle.ofFrames_gaugeTransform_inv
-assert_no_sorry FourDimAtlasExample.atlasCurve_horizontal
-assert_no_sorry FourDimAtlasExample.atlasCurve_horizontal_across_seam
-assert_no_sorry FourDimAtlasExample.cocycle
-assert_no_sorry FourDimAtlasExample.cocycle_nonconstant_on_overlap
 
 assert_pure_kernel QuaternionBase.IsHorizontal.congr
 assert_pure_kernel QuaternionBase.IsHorizontal.restrict

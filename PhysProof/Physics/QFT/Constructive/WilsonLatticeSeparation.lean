@@ -1,7 +1,6 @@
 import PhysProof.Physics.QFT.Constructive.WilsonStrongCouplingDecay
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Combinatorics.SimpleGraph.Metric
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Wilson Lattice Separation — claude-wilson-lattice-separation-2026-10-16. The cyclic distance on ZMod L and the sup (ℓ∞) site distance on the periodic lattice Site d L, to be a pseudometric. -/
@@ -236,24 +235,6 @@ theorem separated_origin_four : SeparatedAt ({originLink8} : Finset (Edge 4 8)) 
 
 example : siteDistSup originSite8 (shiftBy originSite8 0 1) ≤ 1 := by
   simpa using siteDistSup_shiftBy_le originSite8 originSite8 0
-
-assert_no_sorry cyclicDist_le_half
-assert_no_sorry cyclicDist_triangle
-assert_no_sorry cyclicDist_succ_le
-assert_no_sorry siteDistSup_triangle
-assert_no_sorry siteDistSup_shiftBy_le
-assert_no_sorry siteDistSup_plaqEdge_le
-assert_no_sorry siteDistSup_adj_le
-assert_no_sorry siteDistSup_le_walk_length
-assert_no_sorry le_edist_of_siteDist
-assert_no_sorry edist_ge_siteDistSup
-assert_no_sorry separatedAt_of_siteDist
-assert_no_sorry abs_covariance_four_exponential_of_siteDist
-assert_no_sorry abs_covariance_four_uniform_of_siteDist
-assert_no_sorry siteDistSup_eq_zero_of_L_one
-assert_no_sorry not_siteDist_hyp_of_L_one
-assert_no_sorry siteDistSup_origin_four
-assert_no_sorry separated_origin_four
 
 assert_pure_kernel cyclicDist_comm
 assert_pure_kernel cyclicDist_self

@@ -343,9 +343,6 @@ theorem swap_pureBath_residual_zero :
     Sᵥₙ (finalState (swapUnitary (Fin 2)) MState.uniform pureBath).traceRight = 0 := by
   rw [swap_traceRight, Sᵥₙ_pureBath]
 
-example (β : ℝ) (H : HermitianMat (Fin 2) ℂ) : pureBath ≠ gibbsState β H :=
-  pureBath_ne_gibbsState β H
-
 theorem swap_residual_needs_pos_beta :
     ¬ Tendsto (fun ε : ℝ => Sᵥₙ (finalState (swapUnitary (Fin 2)) MState.uniform
       (gibbsState 0 (ε • qubitHamiltonian))).traceRight) atTop (𝓝 0) := by

@@ -120,44 +120,41 @@ theorem inner_symTensor_symTensor (𝕜 : Type u_𝕜) [RCLike 𝕜]
   simp_rw [Function.comp_apply, key]
   rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
 
-theorem bosonGramPerm_quadForm_re_nonneg (𝕜 : Type u_𝕜) [RCLike 𝕜]
+theorem bosonGramPerm_quadForm_fintype_re_nonneg (𝕜 : Type u_𝕜) [RCLike 𝕜]
     (h : Type u_h) [NormedAddCommGroup h] [InnerProductSpace 𝕜 h]
-    {d n : ℕ} (f : Fin d → Fin n → h) (c : Fin d → 𝕜) :
+    {α : Type*} [Fintype α] {n : ℕ} (f : α → Fin n → h) (c : α → 𝕜) :
     0 ≤ RCLike.re
       ((Fintype.card (Equiv.Perm (Fin n)) : 𝕜) *
-        ∑ i : Fin d, ∑ j : Fin d, (star (c i) * c j) *
+        ∑ i : α, ∑ j : α, (star (c i) * c j) *
           ∑ ρ : Equiv.Perm (Fin n), ∏ k : Fin n, inner 𝕜 ((f i) k) ((f j) (ρ k))) := by
   set Y : IterTensor 𝕜 h n := ∑ i, (c i) • symTensor 𝕜 h n (f i) with hY_def
   have hYY : 0 ≤ RCLike.re (inner 𝕜 Y Y) := inner_self_nonneg
   have hYY_eq :
       inner 𝕜 Y Y =
         (Fintype.card (Equiv.Perm (Fin n)) : 𝕜) *
-        ∑ i : Fin d, ∑ j : Fin d, (star (c i) * c j) *
+        ∑ i : α, ∑ j : α, (star (c i) * c j) *
           ∑ ρ : Equiv.Perm (Fin n), ∏ k : Fin n, inner 𝕜 ((f i) k) ((f j) (ρ k)) := by
     change inner 𝕜 (∑ i, (c i) • symTensor 𝕜 h n (f i))
         (∑ j, (c j) • symTensor 𝕜 h n (f j)) = _
     rw [sum_inner]
-    have step : ∀ i : Fin d,
+    have step : ∀ i : α,
         inner 𝕜 ((c i) • symTensor 𝕜 h n (f i))
             (∑ j, (c j) • symTensor 𝕜 h n (f j)) =
         (Fintype.card (Equiv.Perm (Fin n)) : 𝕜) *
-        ∑ j : Fin d, (star (c i) * c j) *
+        ∑ j : α, (star (c i) * c j) *
           ∑ ρ : Equiv.Perm (Fin n), ∏ k : Fin n, inner 𝕜 ((f i) k) ((f j) (ρ k)) := by
       intro i
       rw [inner_sum]
-      have step2 : ∀ j : Fin d,
+      have step2 : ∀ j : α,
           inner 𝕜 ((c i) • symTensor 𝕜 h n (f i)) ((c j) • symTensor 𝕜 h n (f j)) =
           (star (c i) * c j) *
             ((Fintype.card (Equiv.Perm (Fin n)) : 𝕜) *
-              ∑ ρ : Equiv.Perm (Fin n), ∏ k : Fin n,
-                inner 𝕜 ((f i) k) ((f j) (ρ k))) := by
+              ∑ ρ : Equiv.Perm (Fin n), ∏ k : Fin n, inner 𝕜 ((f i) k) ((f j) (ρ k))) := by
         intro j
-        rw [inner_smul_left, inner_smul_right]
-        rw [inner_symTensor_symTensor]
-        simp only [starRingEnd_apply]
-        ring
+        rw [inner_smul_left, inner_smul_right, inner_symTensor_symTensor]
+        simp only [starRingEnd_apply]; ring
       simp_rw [step2]
-      have heq : ∀ j : Fin d,
+      have heq : ∀ j : α,
           (star (c i) * c j) *
             ((Fintype.card (Equiv.Perm (Fin n)) : 𝕜) *
               ∑ ρ : Equiv.Perm (Fin n), ∏ k : Fin n, inner 𝕜 ((f i) k) ((f j) (ρ k))) =
@@ -171,6 +168,15 @@ theorem bosonGramPerm_quadForm_re_nonneg (𝕜 : Type u_𝕜) [RCLike 𝕜]
     rw [← Finset.mul_sum]
   rw [hYY_eq] at hYY
   exact hYY
+
+theorem bosonGramPerm_quadForm_re_nonneg (𝕜 : Type u_𝕜) [RCLike 𝕜]
+    (h : Type u_h) [NormedAddCommGroup h] [InnerProductSpace 𝕜 h]
+    {d n : ℕ} (f : Fin d → Fin n → h) (c : Fin d → 𝕜) :
+    0 ≤ RCLike.re
+      ((Fintype.card (Equiv.Perm (Fin n)) : 𝕜) *
+        ∑ i : Fin d, ∑ j : Fin d, (star (c i) * c j) *
+          ∑ ρ : Equiv.Perm (Fin n), ∏ k : Fin n, inner 𝕜 ((f i) k) ((f j) (ρ k))) :=
+  bosonGramPerm_quadForm_fintype_re_nonneg 𝕜 h f c
 
 theorem gramPerm_self_re_nonneg (𝕜 : Type u_𝕜) [RCLike 𝕜]
     (h : Type u_h) [NormedAddCommGroup h] [InnerProductSpace 𝕜 h]
@@ -293,141 +299,6 @@ theorem antiTensor_eq_zero_of_eq (𝕜 : Type u_𝕜) [RCLike 𝕜]
   case involutive =>
     exact Equiv.swap_mul_involutive i j σ
 
-theorem fermionGramDet_quadForm_re_nonneg (𝕜 : Type u_𝕜) [RCLike 𝕜]
-    (h : Type u_h) [NormedAddCommGroup h] [InnerProductSpace 𝕜 h]
-    {d n : ℕ} (f : Fin d → Fin n → h) (c : Fin d → 𝕜) :
-    0 ≤ RCLike.re
-      ((Fintype.card (Equiv.Perm (Fin n)) : 𝕜) *
-        ∑ i : Fin d, ∑ j : Fin d, (star (c i) * c j) *
-          ∑ ρ : Equiv.Perm (Fin n), ((Equiv.Perm.sign ρ : ℤ) : 𝕜) *
-            ∏ k : Fin n, inner 𝕜 ((f i) k) ((f j) (ρ k))) := by
-  set Y : IterTensor 𝕜 h n := ∑ i, (c i) • antiTensor 𝕜 h n (f i) with hY_def
-  have hYY : 0 ≤ RCLike.re (inner 𝕜 Y Y) := inner_self_nonneg
-  have hYY_eq :
-      inner 𝕜 Y Y =
-        (Fintype.card (Equiv.Perm (Fin n)) : 𝕜) *
-        ∑ i : Fin d, ∑ j : Fin d, (star (c i) * c j) *
-          ∑ ρ : Equiv.Perm (Fin n), ((Equiv.Perm.sign ρ : ℤ) : 𝕜) *
-            ∏ k : Fin n, inner 𝕜 ((f i) k) ((f j) (ρ k)) := by
-    change inner 𝕜 (∑ i, (c i) • antiTensor 𝕜 h n (f i))
-        (∑ j, (c j) • antiTensor 𝕜 h n (f j)) = _
-    rw [sum_inner]
-    have step : ∀ i : Fin d,
-        inner 𝕜 ((c i) • antiTensor 𝕜 h n (f i))
-            (∑ j, (c j) • antiTensor 𝕜 h n (f j)) =
-        (Fintype.card (Equiv.Perm (Fin n)) : 𝕜) *
-        ∑ j : Fin d, (star (c i) * c j) *
-          ∑ ρ : Equiv.Perm (Fin n), ((Equiv.Perm.sign ρ : ℤ) : 𝕜) *
-            ∏ k : Fin n, inner 𝕜 ((f i) k) ((f j) (ρ k)) := by
-      intro i
-      rw [inner_sum]
-      have step2 : ∀ j : Fin d,
-          inner 𝕜 ((c i) • antiTensor 𝕜 h n (f i)) ((c j) • antiTensor 𝕜 h n (f j)) =
-          (star (c i) * c j) *
-            ((Fintype.card (Equiv.Perm (Fin n)) : 𝕜) *
-              ∑ ρ : Equiv.Perm (Fin n), ((Equiv.Perm.sign ρ : ℤ) : 𝕜) *
-                ∏ k : Fin n, inner 𝕜 ((f i) k) ((f j) (ρ k))) := by
-        intro j
-        rw [inner_smul_left, inner_smul_right]
-        rw [inner_antiTensor_antiTensor]
-        simp only [starRingEnd_apply]
-        ring
-      simp_rw [step2]
-      have heq : ∀ j : Fin d,
-          (star (c i) * c j) *
-            ((Fintype.card (Equiv.Perm (Fin n)) : 𝕜) *
-              ∑ ρ : Equiv.Perm (Fin n), ((Equiv.Perm.sign ρ : ℤ) : 𝕜) *
-                ∏ k : Fin n, inner 𝕜 ((f i) k) ((f j) (ρ k))) =
-          (Fintype.card (Equiv.Perm (Fin n)) : 𝕜) *
-            ((star (c i) * c j) *
-              ∑ ρ : Equiv.Perm (Fin n), ((Equiv.Perm.sign ρ : ℤ) : 𝕜) *
-                ∏ k : Fin n, inner 𝕜 ((f i) k) ((f j) (ρ k))) :=
-        fun j => by ring
-      simp_rw [heq]
-      rw [← Finset.mul_sum]
-    simp_rw [step]
-    rw [← Finset.mul_sum]
-  rw [hYY_eq] at hYY
-  exact hYY
-
-theorem fermionGramDet_quadForm_re_nonneg' (𝕜 : Type u_𝕜) [RCLike 𝕜]
-    (h : Type u_h) [NormedAddCommGroup h] [InnerProductSpace 𝕜 h]
-    {d n : ℕ} (f : Fin d → Fin n → h) (c : Fin d → 𝕜) :
-    0 ≤ RCLike.re
-      (∑ i : Fin d, ∑ j : Fin d, (star (c i) * c j) *
-        ∑ ρ : Equiv.Perm (Fin n), ((Equiv.Perm.sign ρ : ℤ) : 𝕜) *
-          ∏ k : Fin n, inner 𝕜 ((f i) k) ((f j) (ρ k))) := by
-  have h_quad := fermionGramDet_quadForm_re_nonneg 𝕜 h f c
-  set N : ℕ := Fintype.card (Equiv.Perm (Fin n))
-  set S : 𝕜 := ∑ i : Fin d, ∑ j : Fin d, (star (c i) * c j) *
-    ∑ ρ : Equiv.Perm (Fin n), ((Equiv.Perm.sign ρ : ℤ) : 𝕜) *
-      ∏ k : Fin n, inner 𝕜 ((f i) k) ((f j) (ρ k))
-  have hN_pos : (0 : ℝ) < (N : ℝ) := by exact_mod_cast Fintype.card_pos
-  have hN_re : RCLike.re ((N : 𝕜) * S) = (N : ℝ) * RCLike.re S := by
-    simp [RCLike.mul_re, RCLike.natCast_im]
-  rw [hN_re] at h_quad
-  exact nonneg_of_mul_nonneg_right h_quad hN_pos
-
-theorem gramDet_self_re_nonneg (𝕜 : Type u_𝕜) [RCLike 𝕜]
-    (h : Type u_h) [NormedAddCommGroup h] [InnerProductSpace 𝕜 h]
-    {n : ℕ} (f : Fin n → h) :
-    0 ≤ RCLike.re (∑ ρ : Equiv.Perm (Fin n),
-      ((Equiv.Perm.sign ρ : ℤ) : 𝕜) * ∏ k : Fin n, inner 𝕜 (f k) (f (ρ k))) := by
-  have h_quad := fermionGramDet_quadForm_re_nonneg' 𝕜 h
-    (d := 1) (n := n) (fun _ => f) (fun _ => (1 : 𝕜))
-  simp only [Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton,
-    star_one, one_mul, mul_one] at h_quad
-  exact h_quad
-
-theorem bosonGramPerm_quadForm_fintype_re_nonneg (𝕜 : Type u_𝕜) [RCLike 𝕜]
-    (h : Type u_h) [NormedAddCommGroup h] [InnerProductSpace 𝕜 h]
-    {α : Type*} [Fintype α] {n : ℕ} (f : α → Fin n → h) (c : α → 𝕜) :
-    0 ≤ RCLike.re
-      ((Fintype.card (Equiv.Perm (Fin n)) : 𝕜) *
-        ∑ i : α, ∑ j : α, (star (c i) * c j) *
-          ∑ ρ : Equiv.Perm (Fin n), ∏ k : Fin n, inner 𝕜 ((f i) k) ((f j) (ρ k))) := by
-  set Y : IterTensor 𝕜 h n := ∑ i, (c i) • symTensor 𝕜 h n (f i) with hY_def
-  have hYY : 0 ≤ RCLike.re (inner 𝕜 Y Y) := inner_self_nonneg
-  have hYY_eq :
-      inner 𝕜 Y Y =
-        (Fintype.card (Equiv.Perm (Fin n)) : 𝕜) *
-        ∑ i : α, ∑ j : α, (star (c i) * c j) *
-          ∑ ρ : Equiv.Perm (Fin n), ∏ k : Fin n, inner 𝕜 ((f i) k) ((f j) (ρ k)) := by
-    change inner 𝕜 (∑ i, (c i) • symTensor 𝕜 h n (f i))
-        (∑ j, (c j) • symTensor 𝕜 h n (f j)) = _
-    rw [sum_inner]
-    have step : ∀ i : α,
-        inner 𝕜 ((c i) • symTensor 𝕜 h n (f i))
-            (∑ j, (c j) • symTensor 𝕜 h n (f j)) =
-        (Fintype.card (Equiv.Perm (Fin n)) : 𝕜) *
-        ∑ j : α, (star (c i) * c j) *
-          ∑ ρ : Equiv.Perm (Fin n), ∏ k : Fin n, inner 𝕜 ((f i) k) ((f j) (ρ k)) := by
-      intro i
-      rw [inner_sum]
-      have step2 : ∀ j : α,
-          inner 𝕜 ((c i) • symTensor 𝕜 h n (f i)) ((c j) • symTensor 𝕜 h n (f j)) =
-          (star (c i) * c j) *
-            ((Fintype.card (Equiv.Perm (Fin n)) : 𝕜) *
-              ∑ ρ : Equiv.Perm (Fin n), ∏ k : Fin n, inner 𝕜 ((f i) k) ((f j) (ρ k))) := by
-        intro j
-        rw [inner_smul_left, inner_smul_right, inner_symTensor_symTensor]
-        simp only [starRingEnd_apply]; ring
-      simp_rw [step2]
-      have heq : ∀ j : α,
-          (star (c i) * c j) *
-            ((Fintype.card (Equiv.Perm (Fin n)) : 𝕜) *
-              ∑ ρ : Equiv.Perm (Fin n), ∏ k : Fin n, inner 𝕜 ((f i) k) ((f j) (ρ k))) =
-          (Fintype.card (Equiv.Perm (Fin n)) : 𝕜) *
-            ((star (c i) * c j) *
-              ∑ ρ : Equiv.Perm (Fin n), ∏ k : Fin n, inner 𝕜 ((f i) k) ((f j) (ρ k))) :=
-        fun j => by ring
-      simp_rw [heq]
-      rw [← Finset.mul_sum]
-    simp_rw [step]
-    rw [← Finset.mul_sum]
-  rw [hYY_eq] at hYY
-  exact hYY
-
 theorem fermionGramDet_quadForm_fintype_re_nonneg (𝕜 : Type u_𝕜) [RCLike 𝕜]
     (h : Type u_h) [NormedAddCommGroup h] [InnerProductSpace 𝕜 h]
     {α : Type*} [Fintype α] {n : ℕ} (f : α → Fin n → h) (c : α → 𝕜) :
@@ -482,6 +353,45 @@ theorem fermionGramDet_quadForm_fintype_re_nonneg (𝕜 : Type u_𝕜) [RCLike �
     rw [← Finset.mul_sum]
   rw [hYY_eq] at hYY
   exact hYY
+
+theorem fermionGramDet_quadForm_re_nonneg (𝕜 : Type u_𝕜) [RCLike 𝕜]
+    (h : Type u_h) [NormedAddCommGroup h] [InnerProductSpace 𝕜 h]
+    {d n : ℕ} (f : Fin d → Fin n → h) (c : Fin d → 𝕜) :
+    0 ≤ RCLike.re
+      ((Fintype.card (Equiv.Perm (Fin n)) : 𝕜) *
+        ∑ i : Fin d, ∑ j : Fin d, (star (c i) * c j) *
+          ∑ ρ : Equiv.Perm (Fin n), ((Equiv.Perm.sign ρ : ℤ) : 𝕜) *
+            ∏ k : Fin n, inner 𝕜 ((f i) k) ((f j) (ρ k))) :=
+  fermionGramDet_quadForm_fintype_re_nonneg 𝕜 h f c
+
+theorem fermionGramDet_quadForm_re_nonneg' (𝕜 : Type u_𝕜) [RCLike 𝕜]
+    (h : Type u_h) [NormedAddCommGroup h] [InnerProductSpace 𝕜 h]
+    {d n : ℕ} (f : Fin d → Fin n → h) (c : Fin d → 𝕜) :
+    0 ≤ RCLike.re
+      (∑ i : Fin d, ∑ j : Fin d, (star (c i) * c j) *
+        ∑ ρ : Equiv.Perm (Fin n), ((Equiv.Perm.sign ρ : ℤ) : 𝕜) *
+          ∏ k : Fin n, inner 𝕜 ((f i) k) ((f j) (ρ k))) := by
+  have h_quad := fermionGramDet_quadForm_re_nonneg 𝕜 h f c
+  set N : ℕ := Fintype.card (Equiv.Perm (Fin n))
+  set S : 𝕜 := ∑ i : Fin d, ∑ j : Fin d, (star (c i) * c j) *
+    ∑ ρ : Equiv.Perm (Fin n), ((Equiv.Perm.sign ρ : ℤ) : 𝕜) *
+      ∏ k : Fin n, inner 𝕜 ((f i) k) ((f j) (ρ k))
+  have hN_pos : (0 : ℝ) < (N : ℝ) := by exact_mod_cast Fintype.card_pos
+  have hN_re : RCLike.re ((N : 𝕜) * S) = (N : ℝ) * RCLike.re S := by
+    simp [RCLike.mul_re, RCLike.natCast_im]
+  rw [hN_re] at h_quad
+  exact nonneg_of_mul_nonneg_right h_quad hN_pos
+
+theorem gramDet_self_re_nonneg (𝕜 : Type u_𝕜) [RCLike 𝕜]
+    (h : Type u_h) [NormedAddCommGroup h] [InnerProductSpace 𝕜 h]
+    {n : ℕ} (f : Fin n → h) :
+    0 ≤ RCLike.re (∑ ρ : Equiv.Perm (Fin n),
+      ((Equiv.Perm.sign ρ : ℤ) : 𝕜) * ∏ k : Fin n, inner 𝕜 (f k) (f (ρ k))) := by
+  have h_quad := fermionGramDet_quadForm_re_nonneg' 𝕜 h
+    (d := 1) (n := n) (fun _ => f) (fun _ => (1 : 𝕜))
+  simp only [Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton,
+    star_one, one_mul, mul_one] at h_quad
+  exact h_quad
 
 theorem norm_sq_symTensor_nonneg (𝕜 : Type u_𝕜) [RCLike 𝕜]
     (h : Type u_h) [NormedAddCommGroup h] [InnerProductSpace 𝕜 h]

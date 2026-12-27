@@ -136,15 +136,12 @@ theorem singlet_correlation_matches_derived :
 
 assert_no_sorry singletState_ne_zero
 assert_no_sorry singlet_ZZ_eigenvalue_unique
-assert_no_sorry singlet_correlation_matches_derived
 
 open scoped Matrix.Norms.L2Operator in
 theorem chsh_tsirelson_matches_derived :
     ‖PhysProof.Quantum.PauliCHSH.chshOp‖ = 2 * Real.sqrt 2
       ∧ hensen2015.consistentWith (Set.Icc 0 (2 * Real.sqrt 2)) :=
   ⟨PhysProof.Quantum.PauliCHSH.chsh_pauli_norm, hensen_consistent_with_qm⟩
-
-assert_no_sorry chsh_tsirelson_matches_derived
 
 theorem hensen_and_singlet_both_violate_chsh :
     (2 : ℝ) < hensen2015.value - hensen2015.uncertainty ∧

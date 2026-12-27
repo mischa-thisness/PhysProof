@@ -50,7 +50,6 @@ def trivialPureDecoherenceModel (s : H_S) (hs : ‖s‖ = 1) (e : H_E) (he : ‖
 theorem pureDecoherenceModel_nonempty : Nonempty (PureDecoherenceModel 1 ℂ ℂ) :=
   ⟨trivialPureDecoherenceModel (1 : ℂ) norm_one (1 : ℂ) norm_one⟩
 
-assert_no_sorry pureDecoherenceModel_nonempty
 assert_pure_kernel pureDecoherenceModel_nonempty
 
 def PureDecoherenceModel.HasDecoherence {d : ℕ}

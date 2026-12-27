@@ -412,17 +412,6 @@ private lemma isFinCylinder_union {A B : Set (ℤ → Bool)}
   refine ⟨s, p₁ ⁻¹' S₁ ∪ p₂ ⁻¹' S₂, ?_⟩
   ext ω; rfl
 
-private lemma isFinCylinder_inter {A B : Set (ℤ → Bool)}
-    (hA : isFinCylinder A) (hB : isFinCylinder B) : isFinCylinder (A ∩ B) := by
-  classical
-  obtain ⟨s₁, S₁, rfl⟩ := hA
-  obtain ⟨s₂, S₂, rfl⟩ := hB
-  let s := s₁ ∪ s₂
-  let p₁ : (s → Bool) → (s₁ → Bool) := fun f i => f ⟨i.1, Finset.mem_union_left _ i.2⟩
-  let p₂ : (s → Bool) → (s₂ → Bool) := fun f i => f ⟨i.1, Finset.mem_union_right _ i.2⟩
-  refine ⟨s, p₁ ⁻¹' S₁ ∩ p₂ ⁻¹' S₂, ?_⟩
-  ext ω; rfl
-
 private lemma resBool_measurable (s : Finset ℤ) : Measurable (resBool s) :=
   measurable_pi_iff.mpr fun i => measurable_pi_apply i.1
 
@@ -1534,20 +1523,6 @@ private lemma leftOp_adjoint (g : FInf) :
         tsum_congr fun k => by
           change inner ℂ (ξ k) (η (g * k)) = inner ℂ (ξ k) (η ((g⁻¹)⁻¹ * k))
           simp
-
-private lemma rightOp_adjoint (g : FInf) :
-    ContinuousLinearMap.adjoint (rightOp g) = rightOp g⁻¹ := by
-  apply ContinuousLinearMap.ext; intro η
-  refine ext_inner_left ℂ fun ξ => ?_
-  rw [ContinuousLinearMap.adjoint_inner_right, lp.inner_eq_tsum, lp.inner_eq_tsum]
-  calc ∑' k : FInf, inner ℂ (rightOp g ξ k) (η k)
-      = ∑' k : FInf, inner ℂ (ξ ((Equiv.mulRight g) k)) (η ((Equiv.mulRight g) k * g⁻¹)) :=
-        tsum_congr fun k => by
-          change inner ℂ (ξ (k * g)) (η k) = inner ℂ (ξ (k * g)) (η ((k * g) * g⁻¹))
-          simp
-    _ = ∑' k : FInf, inner ℂ (ξ k) (η (k * g⁻¹)) :=
-        (Equiv.mulRight g).tsum_eq (fun k => inner ℂ (ξ k) (η (k * g⁻¹)))
-    _ = ∑' k : FInf, inner ℂ (ξ k) (rightOp g⁻¹ η k) := rfl
 
 private lemma leftOp_mem (g : FInf) : leftOp g ∈ SInf := by
   change leftOp g ∈ StarSubalgebra.centralizer ℂ

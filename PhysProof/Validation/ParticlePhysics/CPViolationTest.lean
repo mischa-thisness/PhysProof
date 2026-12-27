@@ -225,17 +225,6 @@ theorem ckm_unitarity_row1_matches_derived :
       TestablePrediction.isConsistent (alpha := CKMUnitarityTest) :=
   ⟨unitary_row1_normsq_sum, by rw [Set.mem_Icc]; norm_num, ckmUnitarityTest_consistent⟩
 
-theorem cpv_long_chain_ckm_hierarchy_unitarity_jarlskog :
-    ((ckm_vcb.value : ℝ) < (ckm_vus.value : ℝ) ∧
-     (ckm_vus.value : ℝ) < (ckm_vud.value : ℝ)) ∧
-    (ckm_row1_sum_sq.value : ℝ) ∈ Set.Icc (998/1000 : ℝ) (1001/1000) ∧
-    (0 : ℝ) < (jarlskog_invariant.value : ℝ) ∧
-    (jarlskog_invariant.value : ℝ) < 1 / 10000 :=
-  ⟨ckm_hierarchy,
-   ckm_unitarity_row1,
-   jarlskog_positive,
-   jarlskog_small⟩
-
 theorem cp_viol_vub_sq_unitarity_deficit_matches_derived :
     (∀ U : Matrix.unitaryGroup (Fin 3) ℂ,
       ‖(U : Matrix (Fin 3) (Fin 3) ℂ) 0 2‖ ^ 2 =

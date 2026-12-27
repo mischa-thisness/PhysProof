@@ -594,10 +594,4 @@ assert_pure_kernel constantBoundaryHalf
 assert_pure_kernel glue_constantBoundaryHalf
 assert_pure_kernel glue_not_injective
 
-assert_no_sorry measurePreserving_glue
-assert_no_sorry linkReflectConfig_glue
-assert_no_sorry measurePreserving_glue_wilsonGibbs
-assert_no_sorry integral_wilsonGibbs_glue_density
-assert_no_sorry glue_not_injective
-
 end PhysProof.WilsonLinkHaar

@@ -10,7 +10,6 @@ meta import PhysProof.Axioms.LiveAxiomInventory
 
 public section
 
-
 namespace PhysProof.Physics.CondensedMatter.LaughlinFock
 
 noncomputable section
@@ -21,7 +20,6 @@ theorem laughlin_fock_spectral_gap_inequality
       OAI.LaughlinFock.FockInequality Q.toNat γ :=
   OAI.LaughlinFock.thm_fock γ hγ hγStar
 
-assert_no_sorry laughlin_fock_spectral_gap_inequality
 assert_pure_kernel laughlin_fock_spectral_gap_inequality
 assert_shard_nolint_and_underscore_hyps_confined
 #lint only unusedPhysicsHyp sorryInDef in PhysProof

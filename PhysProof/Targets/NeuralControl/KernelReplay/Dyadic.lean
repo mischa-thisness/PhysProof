@@ -68,9 +68,6 @@ def affAdd (a b : Aff2) : Aff2 :=
 def affSub (a b : Aff2) : Aff2 :=
   ⟨a.c0 - b.c0, a.cx - b.cx, a.cv - b.cv, a.err + b.err⟩
 
-def affNeg (a : Aff2) : Aff2 :=
-  ⟨-a.c0, -a.cx, -a.cv, a.err⟩
-
 def affAddConst (a : Aff2) (k : Int) : Aff2 :=
   ⟨a.c0 + k, a.cx, a.cv, a.err⟩
 

@@ -40,7 +40,6 @@ TABLE_END = "<!-- END:PILLAR_TABLE -->"
 DROPDOWN_START = "# BEGIN:PILLAR_OPTIONS"
 DROPDOWN_END = "# END:PILLAR_OPTIONS"
 
-
 def expand_source_entry(repo_root: Path, entry: str) -> List[Path]:
     """Resolve a metadata.toml source_dirs entry (directory, .lean file, or non-recursive *.lean glob)."""
     norm = entry.replace("\\", "/").strip()
@@ -58,14 +57,12 @@ def expand_source_entry(repo_root: Path, entry: str) -> List[Path]:
         return sorted(p for p in target.rglob("*.lean") if p.is_file())
     return []
 
-
 def resolve_pillar_lean_files(repo_root: Path, pillar: PillarMeta) -> List[Path]:
     seen: Dict[str, Path] = {}
     for entry in pillar.source_dirs:
         for fp in expand_source_entry(repo_root, entry):
             seen[fp.relative_to(repo_root).as_posix()] = fp
     return [seen[k] for k in sorted(seen)]
-
 
 def facade_exists_on_disk(repo_root: Path, facade: str) -> bool:
     rel = facade.replace(".", "/")
@@ -75,10 +72,8 @@ def facade_exists_on_disk(repo_root: Path, facade: str) -> bool:
         return True
     return False
 
-
 def format_cu(val: float) -> str:
     return f"{int(val)}" if float(val).is_integer() else f"{val:.1f}"
-
 
 def render_pillar_table(
     repo_root: Path,
@@ -120,7 +115,6 @@ def render_pillar_table(
     lines.append(TABLE_END)
     return "\n".join(lines)
 
-
 def render_issue_dropdown_options(pillars: List[PillarMeta]) -> str:
     lines = [f"        {DROPDOWN_START}"]
     for p in pillars:
@@ -128,7 +122,6 @@ def render_issue_dropdown_options(pillars: List[PillarMeta]) -> str:
     lines.append('        - "Cross-Pillar"')
     lines.append(f"        {DROPDOWN_END}")
     return "\n".join(lines)
-
 
 def validate_repo(repo_root: Path, fix: bool = False) -> Tuple[List[str], List[str]]:
     errors: List[str] = []
@@ -148,7 +141,6 @@ def validate_repo(repo_root: Path, fix: bool = False) -> Tuple[List[str], List[s
 
     seen_ids: Set[str] = set()
     seen_slugs: Set[str] = set()
-    seen_project_pillars: Set[str] = set()
     file_owners: Dict[str, str] = {}
 
     for pdir in pillar_dirs:
@@ -191,7 +183,6 @@ def validate_repo(repo_root: Path, fix: bool = False) -> Tuple[List[str], List[s
             errors.append(
                 f"{pdir.name}/metadata.toml: github_project_pillar '{gpp}' != expected '{expected_gpp}'"
             )
-        seen_project_pillars.add(gpp)
 
         if not isinstance(raw["arxiv_classes"], list) or not raw["arxiv_classes"]:
             errors.append(f"{pdir.name}/metadata.toml: arxiv_classes must be a non-empty list")
@@ -306,7 +297,6 @@ def validate_repo(repo_root: Path, fix: bool = False) -> Tuple[List[str], List[s
 
     return errors, fixed
 
-
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(
         description="Check (and optionally --fix) 1:1 parity across roadmaps/ metadata, README, and issue form."
@@ -325,7 +315,6 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 1
     print("OK: 1:1 parity verified across roadmaps/P*/metadata.toml, roadmaps/README.md, and session-goal.yml.")
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

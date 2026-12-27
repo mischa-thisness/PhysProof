@@ -238,13 +238,10 @@ def generator : UnboundedOperator H where
           simp only [Set.mem_compl_iff, Set.mem_singleton_iff] at ht ⊢
           intro h; exact ht (by linarith)
       exact hslope_δ'.comp hmap
-    have hlim2 : Filter.Tendsto (fun t : ℝ => slope F 0 t)
-        (nhdsWithin 0 {(0 : ℝ)}ᶜ) (nhds x) :=
-      hslope0
     have hlim_real : Filter.Tendsto
         (fun t : ℝ => (δ'⁻¹ : ℝ) • ((slope F δ' (δ' + t)) - (slope F 0 t)))
         (nhdsWithin 0 {(0 : ℝ)}ᶜ) (nhds ((δ'⁻¹ : ℝ) • (f δ' - x))) :=
-      (hlim1.sub hlim2).const_smul (δ'⁻¹ : ℝ)
+      (hlim1.sub hslope0).const_smul (δ'⁻¹ : ℝ)
     have hlim_t_inv : Filter.Tendsto
         (fun t : ℝ => (t⁻¹ : ℝ) • ((G.U t).toClm x_a - x_a))
         (nhdsWithin 0 {(0 : ℝ)}ᶜ) (nhds ((δ'⁻¹ : ℝ) • (f δ' - x))) := by
@@ -739,11 +736,6 @@ theorem spectralUnitaryGroup_strong_continuity
   apply hδ
   rwa [dist_zero_right, Real.norm_eq_abs]
 
-private theorem spectralUnitaryGroup_inner_continuous
-    (E : SpectralMeasure A hsa) (x y : H) :
-    Continuous (fun t => @inner ℂ H _ y ((spectralUnitaryGroup E t).toClm x)) := by
-  exact continuous_const.inner (spectralUnitaryGroup_strong_continuity E x)
-
 theorem StronglyContUnitaryGroup.generator_isSymmetric
     (G : StronglyContUnitaryGroup H) :
     (StronglyContUnitaryGroup.generator G).IsSymmetric := by
@@ -1092,36 +1084,32 @@ theorem tendsto_integral_sq_sub_clampId
       norm_num)
   simpa using h
 
-theorem stone_quotient_L2_convergence
-    (E : ProjectionValuedMeasure H) (x : H)
-    (hint : Integrable (fun s : ℝ => s ^ 2)
-      (BorelPVM.scalarPVMMeasureB E.toBorelPVM x)) :
-    Filter.Tendsto (fun t : ℝ =>
-      ∫ s, ‖stoneQuotFun t s - (s : ℂ)‖ ^ 2
-        ∂(BorelPVM.scalarPVMMeasureB E.toBorelPVM x))
+namespace BorelPVM
+
+open Filter in
+theorem stoneQuotFun_L2_tendsto (μ : Measure ℝ)
+    (hint : Integrable (fun s : ℝ => s ^ 2) μ) :
+    Tendsto (fun t : ℝ => ∫ s, ‖stoneQuotFun t s - idℂ s‖ ^ 2 ∂μ)
       (nhdsWithin (0 : ℝ) {(0 : ℝ)}ᶜ) (nhds 0) := by
-  have hb : ∀ (t s : ℝ), ‖stoneQuotFun t s - (s : ℂ)‖ ≤ 2 * |s| := by
+  have hb : ∀ (t s : ℝ), ‖stoneQuotFun t s - idℂ s‖ ≤ 2 * |s| := by
     intro t s
-    calc ‖stoneQuotFun t s - (s : ℂ)‖
-        ≤ ‖stoneQuotFun t s‖ + ‖(s : ℂ)‖ := norm_sub_le _ _
+    calc ‖stoneQuotFun t s - idℂ s‖
+        ≤ ‖stoneQuotFun t s‖ + ‖idℂ s‖ := norm_sub_le _ _
       _ ≤ |s| + |s| := by
           refine add_le_add (stoneQuotFun_norm_le_abs t s) ?_
-          rw [Complex.norm_real, Real.norm_eq_abs]
+          simp only [idℂ, Complex.norm_real, Real.norm_eq_abs, le_refl]
       _ = 2 * |s| := by ring
   have h := MeasureTheory.tendsto_integral_filter_of_dominated_convergence
-    (μ := BorelPVM.scalarPVMMeasureB E.toBorelPVM x)
-    (l := nhdsWithin (0 : ℝ) {(0 : ℝ)}ᶜ)
-    (F := fun (t : ℝ) (s : ℝ) => ‖stoneQuotFun t s - (s : ℂ)‖ ^ 2)
+    (μ := μ) (l := nhdsWithin (0 : ℝ) {(0 : ℝ)}ᶜ)
+    (F := fun (t : ℝ) (s : ℝ) => ‖stoneQuotFun t s - idℂ s‖ ^ 2)
     (f := fun _ : ℝ => (0 : ℝ))
     (bound := fun s : ℝ => (2 * |s|) ^ 2)
-    (Filter.Eventually.of_forall fun t =>
-      ((((stoneQuotFun_continuous t).sub
-        Complex.continuous_ofReal).norm.pow 2).aestronglyMeasurable))
-    (Filter.Eventually.of_forall fun t =>
-      Filter.Eventually.of_forall fun s => by
-        show ‖‖stoneQuotFun t s - (s : ℂ)‖ ^ 2‖ ≤ (2 * |s|) ^ 2
-        rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
-        exact pow_le_pow_left₀ (norm_nonneg _) (hb t s) 2)
+    (Eventually.of_forall fun t =>
+      ((((stoneQuotFun_continuous t).measurable.sub idℂ_measurable).norm.pow_const 2).aestronglyMeasurable))
+    (Eventually.of_forall fun t => Eventually.of_forall fun s => by
+      show ‖‖stoneQuotFun t s - idℂ s‖ ^ 2‖ ≤ (2 * |s|) ^ 2
+      rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
+      exact pow_le_pow_left₀ (norm_nonneg _) (hb t s) 2)
     (by
       have heq : (fun s : ℝ => (2 * |s|) ^ 2) = fun s : ℝ => 4 * s ^ 2 := by
         funext s
@@ -1129,12 +1117,24 @@ theorem stone_quotient_L2_convergence
         norm_num
       rw [heq]
       exact hint.const_mul 4)
-    (Filter.Eventually.of_forall fun s => by
-      have hg : Continuous (fun z : ℂ => ‖z - (s : ℂ)‖ ^ 2) :=
+    (Eventually.of_forall fun s => by
+      have hg : Continuous (fun z : ℂ => ‖z - idℂ s‖ ^ 2) :=
         ((continuous_id.sub continuous_const).norm.pow 2)
-      have h3 := (hg.tendsto ((s : ℂ))).comp (stoneQuotFun_tendsto s)
-      simpa [Function.comp_def] using h3)
+      have h3 := (hg.tendsto (idℂ s)).comp (stoneQuotFun_tendsto s)
+      simpa [Function.comp_def, idℂ] using h3)
   simpa using h
+
+end BorelPVM
+
+theorem stone_quotient_L2_convergence
+    (E : ProjectionValuedMeasure H) (x : H)
+    (hint : Integrable (fun s : ℝ => s ^ 2)
+      (BorelPVM.scalarPVMMeasureB E.toBorelPVM x)) :
+    Filter.Tendsto (fun t : ℝ =>
+      ∫ s, ‖stoneQuotFun t s - (s : ℂ)‖ ^ 2
+        ∂(BorelPVM.scalarPVMMeasureB E.toBorelPVM x))
+      (nhdsWithin (0 : ℝ) {(0 : ℝ)}ᶜ) (nhds 0) :=
+  BorelPVM.stoneQuotFun_L2_tendsto _ hint
 
 theorem stone_quotient_eq_integral (E : SpectralMeasure A hsa) (t : ℝ)
     (x : H) :
@@ -1781,8 +1781,6 @@ theorem StronglyContUnitaryGroup.generator_shiftByScalarNegI_surjective
   refine ⟨⟨w, hw_G⟩, ?_⟩
   simp only [UnboundedOperator.shiftByScalar, LinearMap.coe_mk, AddHom.coe_mk] at hpre ⊢
   rw [hval_neg]
-  have h1 : -(G'.generator.toFun ⟨w, hw'⟩ - (-Complex.I) • w) = -(-z) := congr_arg Neg.neg hpre
-  simp only [neg_sub, neg_neg, neg_smul] at h1
   have h2 : G'.generator.toFun ⟨w, hw'⟩ = (-Complex.I) • w + (-z) := by
     have := sub_eq_iff_eq_add.mp hpre; rw [add_comm] at this; exact this
   rw [h2]
@@ -2052,16 +2050,6 @@ theorem norm_stoneGroupB_apply_sub_unbOpB_sq (E : BorelPVM H) (f : ℝ → ℂ)
       = ∫ u, ‖expFun t u - f u‖ ^ 2 ∂(scalarPVMMeasureB E x) :=
   norm_offDiagOpB_sub_unbOpB_sq E f (expFun t) hf (expFun_measurable t) (expFun_bdd_one t) hx
 
-example (E : BorelPVM H) : (stoneGroupB E).U 0 = UnitaryOp.one := (stoneGroupB E).map_zero
-
-example (E : BorelPVM H) (s t : ℝ) :
-    ((stoneGroupB E).U (s + t)).toClm
-      = ((stoneGroupB E).U s).toClm.comp ((stoneGroupB E).U t).toClm :=
-  (stoneGroupB E).map_add s t
-
-example (E : BorelPVM H) (t : ℝ) (x : H) : ‖((stoneGroupB E).U t).toClm x‖ = ‖x‖ :=
-  ((stoneGroupB E).U t).norm_apply x
-
 example (E : BorelPVM H) (s t : ℝ) (x : H) :
     ‖((stoneGroupB E).U t).toClm x - ((stoneGroupB E).U s).toClm x‖ ^ 2
       = ∫ u, ‖expFun t u - expFun s u‖ ^ 2 ∂(scalarPVMMeasureB E x) := by
@@ -2110,43 +2098,6 @@ theorem stoneGroupB_diffQuot_eq_offDiagOpB (E : BorelPVM H) (t : ℝ) (x : H) :
   exact congrArg (fun T : H →L[ℂ] H => T x)
     (offDiagOpB_congr E (funext fun s => (stoneQuotFun_eq_smul_sub t s).symm) hmc hbc
       (stoneQuotFun_measurable t) (stoneQuotFun_norm_le_two_mul t))
-
-theorem stoneQuotFun_L2_tendsto (μ : Measure ℝ)
-    (hint : Integrable (fun s : ℝ => s ^ 2) μ) :
-    Tendsto (fun t : ℝ => ∫ s, ‖stoneQuotFun t s - idℂ s‖ ^ 2 ∂μ)
-      (nhdsWithin (0 : ℝ) {(0 : ℝ)}ᶜ) (nhds 0) := by
-  have hb : ∀ (t s : ℝ), ‖stoneQuotFun t s - idℂ s‖ ≤ 2 * |s| := by
-    intro t s
-    calc ‖stoneQuotFun t s - idℂ s‖
-        ≤ ‖stoneQuotFun t s‖ + ‖idℂ s‖ := norm_sub_le _ _
-      _ ≤ |s| + |s| := by
-          refine add_le_add (stoneQuotFun_norm_le_abs t s) ?_
-          simp only [idℂ, Complex.norm_real, Real.norm_eq_abs, le_refl]
-      _ = 2 * |s| := by ring
-  have h := MeasureTheory.tendsto_integral_filter_of_dominated_convergence
-    (μ := μ) (l := nhdsWithin (0 : ℝ) {(0 : ℝ)}ᶜ)
-    (F := fun (t : ℝ) (s : ℝ) => ‖stoneQuotFun t s - idℂ s‖ ^ 2)
-    (f := fun _ : ℝ => (0 : ℝ))
-    (bound := fun s : ℝ => (2 * |s|) ^ 2)
-    (Eventually.of_forall fun t =>
-      ((((stoneQuotFun_measurable t).sub idℂ_measurable).norm.pow_const 2).aestronglyMeasurable))
-    (Eventually.of_forall fun t => Eventually.of_forall fun s => by
-      show ‖‖stoneQuotFun t s - idℂ s‖ ^ 2‖ ≤ (2 * |s|) ^ 2
-      rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
-      exact pow_le_pow_left₀ (norm_nonneg _) (hb t s) 2)
-    (by
-      have heq : (fun s : ℝ => (2 * |s|) ^ 2) = fun s : ℝ => 4 * s ^ 2 := by
-        funext s
-        rw [mul_pow, sq_abs]
-        norm_num
-      rw [heq]
-      exact hint.const_mul 4)
-    (Eventually.of_forall fun s => by
-      have hg : Continuous (fun z : ℂ => ‖z - idℂ s‖ ^ 2) :=
-        ((continuous_id.sub continuous_const).norm.pow 2)
-      have h3 := (hg.tendsto (idℂ s)).comp (stoneQuotFun_tendsto s)
-      simpa [Function.comp_def, idℂ] using h3)
-  simpa using h
 
 theorem mem_unbDomainB_idℂ_iff (E : BorelPVM H) (x : H) :
     x ∈ unbDomainB E idℂ ↔ Integrable (fun s : ℝ => s ^ 2) (scalarPVMMeasureB E x) := by
@@ -2259,15 +2210,6 @@ theorem generator_stoneGroupB_isSelfAdjoint (E : BorelPVM H) :
     (stoneGroupB E).generator.IsSelfAdjoint := by
   rw [generator_stoneGroupB]
   exact unbOperatorB_isSelfAdjoint E idℂ idℂ_measurable idℂ_real
-
-example (E : BorelPVM H) : (stoneGroupB E).generator.domain = unbDomainB E idℂ := by
-  rw [generator_stoneGroupB]; rfl
-
-example (E : BorelPVM H) (s : ℝ) (x : (stoneGroupB E).generator.domain) :
-    (stoneGroupB E).generator.toFun
-        ⟨((stoneGroupB E).U s).toClm ↑x, (stoneGroupB E).generator_domain_invariant s ↑x x.property⟩
-      = ((stoneGroupB E).U s).toClm ((stoneGroupB E).generator.toFun x) :=
-  (stoneGroupB E).generator_commutes_value s x
 
 end BorelPVM
 
@@ -2472,15 +2414,6 @@ theorem stones_theorem_bijection_nontrivial_axiom
 
 section StoneChecksB
 
-example (hH : ¬ Subsingleton H) : StonesBijectionNontrivialProperty H hH :=
-  stones_theorem_bijection_nontrivial_axiom hH
-
-example [Nontrivial H] (G : StronglyContUnitaryGroup H) :
-    stonesEquivB (stonesEquivB.symm G) = G := stonesEquivB.apply_symm_apply G
-
-example [Nontrivial H] (A : { A : UnboundedOperator H // A.IsSelfAdjoint }) :
-    stonesEquivB.symm (stonesEquivB A) = A := stonesEquivB.symm_apply_apply A
-
 example : StronglyContUnitaryGroup.phaseGroup.generator ≠
     StronglyContUnitaryGroup.trivialGroup.generator := fun h =>
   StronglyContUnitaryGroup.phaseGroup_ne_trivialGroup
@@ -2612,9 +2545,6 @@ theorem StronglyContUnitaryGroup.exists_full_domain_nonzero_generator :
   refine ⟨scalarPhaseGroup 1, scalarPhaseGroup_mem_domain 1 1, scalarPhaseGroup_domain 1, ?_⟩
   simpa using scalarPhaseGroup_generator_apply 1 1
 
-example : (scalarPhaseGroup 1).generator.toFun ⟨(1 : ℂ), scalarPhaseGroup_mem_domain 1 1⟩ = 1 := by
-  simpa using scalarPhaseGroup_generator_apply 1 1
-
 example (G : StronglyContUnitaryGroup ℂ) (a : ℝ)
     (hdom : G.generator.domain = ⊤)
     (hval : ∀ x : G.generator.domain, G.generator.toFun x = (a : ℂ) * (x : ℂ))
@@ -2743,32 +2673,8 @@ noncomputable def unitaryGroup (E : BorelPVM H) : StronglyContUnitaryGroup H whe
 
 theorem stoneQuotFun_L2 (E : BorelPVM H) {x : H} (hx : x ∈ unbDomainB E idℂ) :
     Tendsto (fun t => ∫ s, ‖stoneQuotFun t s - idℂ s‖ ^ 2 ∂(scalarPVMMeasureB E x))
-      (nhdsWithin (0 : ℝ) {(0 : ℝ)}ᶜ) (nhds 0) := by
-  have hb (t s : ℝ) : ‖stoneQuotFun t s - idℂ s‖ ≤ 2 * |s| := by
-    calc ‖stoneQuotFun t s - idℂ s‖ ≤ ‖stoneQuotFun t s‖ + ‖idℂ s‖ := norm_sub_le _ _
-      _ ≤ |s| + |s| := by
-        simpa [idℂ, Complex.norm_real, Real.norm_eq_abs] using
-          add_le_add (stoneQuotFun_norm_le_abs t s) (le_refl ‖idℂ s‖)
-      _ = 2 * |s| := by ring
-  have hint : Integrable (fun s : ℝ => (2 * |s|) ^ 2) (scalarPVMMeasureB E x) := by
-    have hi : Integrable (fun s : ℝ => s ^ 2) (scalarPVMMeasureB E x) := by
-      simpa only [mem_unbDomainB, norm_idℂ_sq] using hx
-    convert hi.const_mul 4 using 1
-    ext s
-    rw [mul_pow, sq_abs]
-    norm_num
-  have h := tendsto_integral_filter_of_dominated_convergence
-    (μ := scalarPVMMeasureB E x) (l := nhdsWithin (0 : ℝ) {(0 : ℝ)}ᶜ)
-    (F := fun t s => ‖stoneQuotFun t s - idℂ s‖ ^ 2)
-    (f := fun _ => (0 : ℝ)) (bound := fun s => (2 * |s|) ^ 2)
-    (Eventually.of_forall fun t =>
-      ((((stoneQuotFun_continuous t).sub Complex.continuous_ofReal).norm.pow 2).aestronglyMeasurable))
-    (Eventually.of_forall fun t => Eventually.of_forall fun s => by
-      rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
-      exact pow_le_pow_left₀ (norm_nonneg _) (hb t s) 2)
-    hint (Eventually.of_forall fun s => by
-      simpa [idℂ] using (((stoneQuotFun_tendsto s).sub_const (s : ℂ)).norm).pow 2)
-  simpa using h
+      (nhdsWithin (0 : ℝ) {(0 : ℝ)}ᶜ) (nhds 0) :=
+  stoneQuotFun_L2_tendsto _ ((mem_unbDomainB_idℂ_iff E x).mp hx)
 
 theorem unitaryGroup_quotient_eq (E : BorelPVM H) (t : ℝ) (x : H) :
     ((t : ℂ) * Complex.I)⁻¹ • (((unitaryGroup E).U t).toClm x - x) =
@@ -2908,10 +2814,6 @@ example (E : BorelPVM H) (t : ℝ) (x : H) :
 
 end BorelPVM
 
-example (G : StronglyContUnitaryGroup H) (x : G.generator.domain) (t : ℝ) :
-    HasDerivAt (fun s : ℝ => (G.U s).toClm (x : H))
-      (Complex.I • (G.U t).toClm (G.generator.toFun x)) t := G.hasDerivAt_orbit x t
-
 example : scalarPhaseGroup 0 = StronglyContUnitaryGroup.trivialGroup := by
   apply StronglyContUnitaryGroup.ext_of_U
   funext t
@@ -2935,77 +2837,6 @@ example [Nontrivial H]
     (hΦ : ∀ A, (Φ A).generator = A.val) : Φ = stonesEquivB :=
   Equiv.ext fun A => StronglyContUnitaryGroup.eq_of_generator_eq _ _
     ((hΦ A).trans (stonesEquivB_generator A).symm)
-
-namespace StronglyContUnitaryGroup
-
-example (G K : StronglyContUnitaryGroup H)
-    (hgen : G.generator = K.generator) : G = K := by
-  have hvalue {A B : UnboundedOperator H} (h : A = B) (z : H)
-      (hzA : z ∈ A.domain) (hzB : z ∈ B.domain) :
-      A.toFun ⟨z, hzA⟩ = B.toFun ⟨z, hzB⟩ := by
-    subst B
-    rfl
-  have hdom : G.generator.domain = K.generator.domain := congrArg UnboundedOperator.domain hgen
-  have hOnDomain (x : G.generator.domain) (t : ℝ) :
-      (G.U t).toClm (x : H) = (K.U t).toClm (x : H) := by
-    have hxK : (x : H) ∈ K.generator.domain := hdom ▸ x.property
-    have hderiv : ∀ s : ℝ, HasDerivAt
-        (fun r : ℝ => @inner ℂ H _ ((G.U r).toClm (x : H)) ((K.U r).toClm (x : H)))
-        0 s := by
-      intro s
-      have hKmem := K.generator_domain_invariant s x hxK
-      have hGmem : (K.U s).toClm (x : H) ∈ G.generator.domain :=
-        le_of_eq hdom.symm hKmem
-      have hsym := G.generator_isSymmetric
-        ⟨(G.U s).toClm (x : H), G.generator_domain_invariant s x x.property⟩
-        ⟨(K.U s).toClm (x : H), hGmem⟩
-      have hU := G.hasDerivAt_apply_generator x s
-      have hV := K.hasDerivAt_apply_generator ⟨(x : H), hxK⟩ s
-      convert hU.inner ℂ hV using 1
-      rw [inner_smul_right, inner_smul_left, Complex.conj_I, ← hvalue hgen _ hGmem hKmem,
-        hsym]
-      ring
-    have hinner := is_const_of_deriv_eq_zero (fun s => (hderiv s).differentiableAt)
-      (fun s => (hderiv s).deriv) t 0
-    simp only [G.map_zero, K.map_zero, UnitaryOp.one, ContinuousLinearMap.id_apply] at hinner
-    have hnorm : ‖(G.U t).toClm (x : H) - (K.U t).toClm (x : H)‖ ^ 2 = 0 := by
-      rw [norm_sub_sq (𝕜 := ℂ), hinner, (G.U t).norm_apply, (K.U t).norm_apply,
-        inner_self_eq_norm_sq]
-      ring
-    exact sub_eq_zero.mp (norm_eq_zero.mp (sq_eq_zero_iff.mp hnorm))
-  have hU : G.U = K.U := by
-    funext t
-    apply UnitaryOp.ext'
-    ext x
-    exact G.generator.domain_dense.induction
-      (fun z hz => hOnDomain ⟨z, hz⟩ t)
-      (isClosed_eq (G.U t).toClm.continuous (K.U t).toClm.continuous) x
-  cases G
-  cases K
-  cases hU
-  rfl
-
-end StronglyContUnitaryGroup
-
-example
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
-    [CompleteSpace H] (_hH : ¬ Subsingleton H) :
-    StonesBijectionNontrivialProperty H _hH := by
-  classical
-  letI : Nontrivial H := not_subsingleton_iff_nontrivial.mp _hH
-  let F : StronglyContUnitaryGroup H → {A : UnboundedOperator H // A.IsSelfAdjoint} :=
-    fun G => ⟨G.generator, stones_theorem_reverse G⟩
-  have hF : Function.Bijective F := by
-    constructor
-    · intro G K h
-      exact StronglyContUnitaryGroup.generator_injective (congrArg Subtype.val h)
-    · intro A
-      obtain ⟨G, hG⟩ := stones_theorem_forward_nativeBorel A.val A.property
-      exact ⟨G, Subtype.ext hG⟩
-  let Ψ := Equiv.ofBijective F hF
-  refine ⟨Ψ.symm, fun G => (Ψ G).property, ?_⟩
-  intro A
-  exact congrArg Subtype.val (Ψ.apply_symm_apply A)
 
 assert_pure_kernel PhysProof.StronglyContUnitaryGroup.hasDerivAt_apply
 assert_pure_kernel PhysProof.StronglyContUnitaryGroup.hasDerivAt_apply_generator
@@ -3177,10 +3008,6 @@ private instance subsingleton_UnboundedOperator [Subsingleton H] :
       rw [h0, LinearMap.map_zero]
     rw [this]
 
-private instance subsingleton_SelfAdjointSubtype [Subsingleton H] :
-    Subsingleton { A : UnboundedOperator H // A.IsSelfAdjoint } :=
-  ⟨fun ⟨a, _⟩ ⟨b, _⟩ => Subtype.ext (Subsingleton.elim a b)⟩
-
 private instance subsingleton_UnitaryOp [Subsingleton H] :
     Subsingleton (UnitaryOp H) := by
   constructor
@@ -3297,7 +3124,6 @@ end PhysProof
 namespace PhysProof
 assert_no_sorry StronglyContUnitaryGroup.generator
 assert_no_sorry StronglyContUnitaryGroup.generator_isSymmetric
-assert_no_sorry spectralUnitaryGroup_inner_continuous
 assert_no_sorry spectralUnitaryGroup_map_add
 assert_no_sorry spectralUnitaryGroup_map_zero
 assert_no_sorry spectralUnitaryGroup_strong_continuity

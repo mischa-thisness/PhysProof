@@ -169,8 +169,4 @@ assert_pure_kernel wilsonW_dyadic_box_lower
 assert_pure_kernel wilsonW_dyadic_box_pos
 assert_pure_kernel zero_coupling_not_strict
 
-assert_no_sorry wilsonW_reflection_sq_le
-assert_no_sorry wilsonW_dyadic_box_lower
-assert_no_sorry wilsonW_dyadic_box_pos
-
 end PhysProof.WilsonReflectionBounds

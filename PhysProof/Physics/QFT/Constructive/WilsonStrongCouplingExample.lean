@@ -113,9 +113,6 @@ example : SeparatedAt (plaqEdges fourOriginSquare) (plaqEdges fourDisplacedSquar
 example : ¬ covariance fourOriginObservable fourOriginObservable
     (wilsonGibbs (torusPlaquettes 4 4) 0) = 0 := ne_of_gt four_overlap_control
 
-assert_no_sorry four_covariance_le_one_fifth
-assert_no_sorry four_m2_witness
-assert_no_sorry m2_four_uniform
 assert_pure_kernel four_separated_one
 assert_pure_kernel four_covariance_le_one_fifth
 assert_pure_kernel four_m2_witness

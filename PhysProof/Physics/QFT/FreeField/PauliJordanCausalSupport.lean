@@ -112,15 +112,6 @@ theorem distribution_spacelike_compact_control (m : ℝ) (hm : 0 < m) :
     nlinarith [sq_nonneg (z 2), sq_nonneg (z 3)]
   exact ⟨f, b.hasCompactSupport, hc, hs, distribution_eq_zero_of_spacelike m hm f hs⟩
 
-example (m : ℝ) (hm : 0 < m) :
-    ∃ h : SpatialSchwartz, ∃ t : ℝ, timeKernel m hm t h ≠ 0 :=
-  timeKernel_nonzero m hm
-
-example : ∃ f : SchwartzSpace4, HasCompactSupport (f : Position → ℝ) ∧
-    f (EuclideanSpace.single (1 : Fin 4) (4 : ℝ)) = 1 ∧
-    (∀ z : Position, f z ≠ 0 → lorentzInner (WithLp.ofLp z) (WithLp.ofLp z) > 0) ∧
-    distribution 1 one_pos f = 0 := distribution_spacelike_compact_control 1 one_pos
-
 assert_pure_kernel reflectedTranslation_zero_involutive
 assert_pure_kernel timeKernel_eq_zero_of_closedBall
 assert_pure_kernel lorentzSquare_coordinates

@@ -6,7 +6,6 @@ import PhysProof.Foundations.Interpretability.HiddenSymmetry
 import PhysProof.Foundations.Interpretability.VerificationAsymmetry
 import PhysProof.Foundations.Awareness.AlphabetRelativity
 import PhysProof.Foundations.ItFromBit.ItFromBit
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Tegmark IPAM 2026 (The Extractable Fraction, compiled) — Max Tegmark's IPAM lecture Neural network interpretability: symmetry. -/
@@ -282,16 +281,11 @@ def tegmarkPermanentGaps : List String :=
   , "asymptotic_internal_transparency_open"
   , "deploy_tools_not_minds_is_ought" ]
 
-example : ∀ c : TegmarkClaim, ∃ v : TegmarkVerdict, classifyTegmarkClaim c = v :=
-  fun c => ⟨classifyTegmarkClaim c, rfl⟩
-
 example : allTegmarkClaims.length = 25 := rfl
 
 example :
     (allTegmarkClaims.filter (fun c => classifyTegmarkClaim c == .permanentGap)).length =
       tegmarkPermanentGaps.length := by decide
-
-example : 7 + 2 + 3 + 1 + 2 + 3 + 7 = 25 := by decide
 
 example :
     (allTegmarkClaims.filter (fun c =>
@@ -301,18 +295,6 @@ example :
 end PhysProof.Metatheory.TegmarkIPAM
 
 namespace PhysProof.Metatheory.TegmarkIPAM
-assert_no_sorry classifyTegmarkClaim
-assert_no_sorry tegmark_claims_audit
-assert_no_sorry clock_is_a_character
-assert_no_sorry helix_not_torus
-assert_no_sorry starvation_is_counting
-assert_no_sorry gradient_signature_complete
-assert_no_sorry mdl_is_pareto
-assert_no_sorry painleve_symmetry_exists
-assert_no_sorry needle_and_haystack
-assert_no_sorry self_export_must_be_architected
-assert_no_sorry a_self_exported_algorithm_exists
-assert_no_sorry execution_not_expression
 assert_pure_kernel classifyTegmarkClaim
 assert_pure_kernel tegmark_claims_audit
 assert_pure_kernel clock_is_a_character

@@ -199,10 +199,6 @@ example {α : Type*} [Fintype α] (p q : FinDist α) :
 
 assert_no_sorry ChordMinAtTruth.deriv_balance
 assert_no_sorry ChordMinAtTruth.mul_deriv_const
-assert_no_sorry loss_forced_to_log
-assert_no_sorry loss_forced_to_neg_log
-assert_no_sorry negLog_chordMinAtTruth
-assert_no_sorry expected_loss_eq_crossEntropy
 
 assert_pure_kernel loss_forced_to_log
 assert_pure_kernel loss_forced_to_neg_log

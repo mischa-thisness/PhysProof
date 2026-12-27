@@ -196,12 +196,6 @@ example (g : Site 2 1 → GaugeGroup 2) (U : ConfigSpace 2 (Edge 2 1)) :
       plaqObservable (plaqTuple ((![0, 0], ⟨(0, 1), by decide⟩) : TorusPlaq 2 1)) U :=
   plaqObservable_siteGauge g _ U
 
-assert_no_sorry plaqHolonomy_siteGauge
-assert_no_sorry trace_gauge_conjugate
-assert_no_sorry plaqObservable_siteGauge
-assert_no_sorry wilsonGibbsAction_siteGauge
-assert_no_sorry plaqObservable_dependsOn
-assert_no_sorry square_observables_nonconstant
 assert_pure_kernel siteGauge_one
 assert_pure_kernel siteGauge_mul
 assert_pure_kernel siteGauge_inv

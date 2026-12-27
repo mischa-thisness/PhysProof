@@ -27,6 +27,38 @@ noncomputable def NoetherCharge {Q : Type*} [NormedAddCommGroup Q]
     (sym : ActionSymmetry L) (q qdot : Q) : ℝ :=
   fderiv ℝ (L.toFun q) qdot (deriv (fun s => sym.flow s q) 0)
 
+private lemma differentiableAt_momentum (L : AutonomousLagrangian ℝ) (q : ℝ → ℝ)
+    (hq : ContDiff ℝ 2 q) (hL : ContDiff ℝ 2 (Function.uncurry L.toFun)) (t : ℝ) :
+    DifferentiableAt ℝ (fun s => deriv (L.toFun (q s)) (deriv q s)) t := by
+  set p : ℝ → ℝ := fun s => deriv (L.toFun (q s)) (deriv q s) with hp_def
+  set Φ := Function.uncurry L.toFun with hΦ_def
+  have hΦ_diff : Differentiable ℝ Φ := hL.differentiable (NeZero.ne 2)
+  set v : ℝ → ℝ := deriv q
+  have hp_eq : ∀ s, p s = fderiv ℝ Φ (q s, v s) (0, 1) := by
+    intro s
+    show deriv (L.toFun (q s)) (v s) = fderiv ℝ Φ (q s, v s) ((0 : ℝ), (1 : ℝ))
+    rw [← fderiv_apply_one_eq_deriv (𝕜 := ℝ)]
+    have hright : HasFDerivAt (fun y' => Φ (q s, y'))
+        ((fderiv ℝ Φ (q s, v s)).comp (ContinuousLinearMap.inr ℝ ℝ ℝ)) (v s) :=
+      HasFDerivAt.comp (v s) (hΦ_diff.differentiableAt.hasFDerivAt)
+        (hasFDerivAt_prodMk_right (𝕜 := ℝ) (q s) (v s))
+    rw [show (fun y' => Φ (q s, y')) = L.toFun (q s) from rfl] at hright
+    rw [hright.fderiv]
+    simp [ContinuousLinearMap.comp_apply, ContinuousLinearMap.inr_apply]
+  have hfderiv_diff : Differentiable ℝ (fun p => fderiv ℝ Φ p ((0 : ℝ), (1 : ℝ))) :=
+    ((contDiff_succ_iff_fderiv_apply.mp hL).2.2 ((0 : ℝ), (1 : ℝ))).differentiable
+      one_ne_zero
+  have hqv_diff : DifferentiableAt ℝ (fun s => ((q s, v s) : ℝ × ℝ)) t :=
+    DifferentiableAt.prodMk
+      ((hq.differentiable (NeZero.ne 2)).differentiableAt)
+      ((contDiff_succ_iff_deriv (𝕜 := ℝ) (n := 1) (f := q)).mp hq
+        |>.2.2.differentiable one_ne_zero t)
+  have h_comp : DifferentiableAt ℝ
+      (fun s => fderiv ℝ Φ (q s, v s) ((0 : ℝ), (1 : ℝ))) t :=
+    hfderiv_diff.differentiableAt.comp t hqv_diff
+  rwa [show (fun s => fderiv ℝ Φ (q s, v s) ((0 : ℝ), (1 : ℝ))) = p from
+    funext (fun s => (hp_eq s).symm)] at h_comp
+
 theorem noether_conservation (L : AutonomousLagrangian ℝ)
     (sym : ActionSymmetry L) (q : ℝ → ℝ) (hEL : isEulerLagrange L q)
     (hq : ContDiff ℝ 2 q)
@@ -42,33 +74,7 @@ theorem noether_conservation (L : AutonomousLagrangian ℝ)
     simp only [NoetherCharge, hp_def, hξ_def]
     exact fderiv_apply_eq_deriv_mul (L.toFun (q s)) (v s) (deriv (fun s_1 => sym.flow s_1 (q s)) 0)
   rw [hJ_eq]
-  have hp_diff : DifferentiableAt ℝ p t := by
-    set Φ := Function.uncurry L.toFun with hΦ_def
-    have hΦ_diff : Differentiable ℝ Φ := hL.differentiable (NeZero.ne 2)
-    have hp_eq : ∀ s, p s = fderiv ℝ Φ (q s, v s) (0, 1) := by
-      intro s
-      show deriv (L.toFun (q s)) (v s) = fderiv ℝ Φ (q s, v s) ((0 : ℝ), (1 : ℝ))
-      rw [← fderiv_apply_one_eq_deriv (𝕜 := ℝ)]
-      have hright : HasFDerivAt (fun y' => Φ (q s, y'))
-          ((fderiv ℝ Φ (q s, v s)).comp (ContinuousLinearMap.inr ℝ ℝ ℝ)) (v s) :=
-        HasFDerivAt.comp (v s) (hΦ_diff.differentiableAt.hasFDerivAt)
-          (hasFDerivAt_prodMk_right (𝕜 := ℝ) (q s) (v s))
-      rw [show (fun y' => Φ (q s, y')) = L.toFun (q s) from rfl] at hright
-      rw [hright.fderiv]
-      simp [ContinuousLinearMap.comp_apply, ContinuousLinearMap.inr_apply]
-    have hfderiv_diff : Differentiable ℝ (fun p => fderiv ℝ Φ p ((0 : ℝ), (1 : ℝ))) :=
-      ((contDiff_succ_iff_fderiv_apply.mp hL).2.2 ((0 : ℝ), (1 : ℝ))).differentiable
-        one_ne_zero
-    have hqv_diff : DifferentiableAt ℝ (fun s => ((q s, v s) : ℝ × ℝ)) t :=
-      DifferentiableAt.prodMk
-        ((hq.differentiable (NeZero.ne 2)).differentiableAt)
-        ((contDiff_succ_iff_deriv (𝕜 := ℝ) (n := 1) (f := q)).mp hq
-          |>.2.2.differentiable one_ne_zero t)
-    have h_comp : DifferentiableAt ℝ
-        (fun s => fderiv ℝ Φ (q s, v s) ((0 : ℝ), (1 : ℝ))) t :=
-      hfderiv_diff.differentiableAt.comp t hqv_diff
-    rwa [show (fun s => fderiv ℝ Φ (q s, v s) ((0 : ℝ), (1 : ℝ))) = p from
-      funext (fun s => (hp_eq s).symm)] at h_comp
+  have hp_diff : DifferentiableAt ℝ p t := differentiableAt_momentum L q hq hL t
   have hξ_diff : Differentiable ℝ ξ := by
     have hflow := sym.flow_smooth
     have hξ_eq : ξ = fun x => fderiv ℝ (Function.uncurry sym.flow) (0, x) (1, 0) := by
@@ -91,7 +97,6 @@ theorem noether_conservation (L : AutonomousLagrangian ℝ)
       WithTop.top_ne_zero
   have hξq_diff : DifferentiableAt ℝ (fun s => ξ (q s)) t :=
     hξ_diff.differentiableAt.comp t (hq.differentiable (NeZero.ne 2)).differentiableAt
-  have hprod := hp_diff.hasDerivAt.mul hξq_diff.hasDerivAt
   have hchain_ξ : HasDerivAt (fun s => ξ (q s)) (deriv ξ (q t) * v t) t := by
     have := (hξ_diff.differentiableAt (x := q t)).hasDerivAt.comp t
       ((hq.differentiable (NeZero.ne 2)).differentiableAt (x := t)).hasDerivAt
@@ -124,34 +129,7 @@ theorem translation_symmetry_implies_momentum_conservation
     ∀ t : ℝ, HasDerivAt (fun s => deriv (L.toFun (q s)) (deriv q s)) 0 t := by
   intro t
   set p : ℝ → ℝ := fun s => deriv (L.toFun (q s)) (deriv q s) with hp_def
-  have hp_diff : DifferentiableAt ℝ p t := by
-    set Φ := Function.uncurry L.toFun with hΦ_def
-    have hΦ_diff : Differentiable ℝ Φ := hL.differentiable (NeZero.ne 2)
-    set v : ℝ → ℝ := deriv q
-    have hp_eq : ∀ s, p s = fderiv ℝ Φ (q s, v s) (0, 1) := by
-      intro s
-      show deriv (L.toFun (q s)) (v s) = fderiv ℝ Φ (q s, v s) ((0 : ℝ), (1 : ℝ))
-      rw [← fderiv_apply_one_eq_deriv (𝕜 := ℝ)]
-      have hright : HasFDerivAt (fun y' => Φ (q s, y'))
-          ((fderiv ℝ Φ (q s, v s)).comp (ContinuousLinearMap.inr ℝ ℝ ℝ)) (v s) :=
-        HasFDerivAt.comp (v s) (hΦ_diff.differentiableAt.hasFDerivAt)
-          (hasFDerivAt_prodMk_right (𝕜 := ℝ) (q s) (v s))
-      rw [show (fun y' => Φ (q s, y')) = L.toFun (q s) from rfl] at hright
-      rw [hright.fderiv]
-      simp [ContinuousLinearMap.comp_apply, ContinuousLinearMap.inr_apply]
-    have hfderiv_diff : Differentiable ℝ (fun p => fderiv ℝ Φ p ((0 : ℝ), (1 : ℝ))) :=
-      ((contDiff_succ_iff_fderiv_apply.mp hL).2.2 ((0 : ℝ), (1 : ℝ))).differentiable
-        one_ne_zero
-    have hqv_diff : DifferentiableAt ℝ (fun s => ((q s, v s) : ℝ × ℝ)) t :=
-      DifferentiableAt.prodMk
-        ((hq.differentiable (NeZero.ne 2)).differentiableAt)
-        ((contDiff_succ_iff_deriv (𝕜 := ℝ) (n := 1) (f := q)).mp hq
-          |>.2.2.differentiable one_ne_zero t)
-    have h_comp : DifferentiableAt ℝ
-        (fun s => fderiv ℝ Φ (q s, v s) ((0 : ℝ), (1 : ℝ))) t :=
-      hfderiv_diff.differentiableAt.comp t hqv_diff
-    rwa [show (fun s => fderiv ℝ Φ (q s, v s) ((0 : ℝ), (1 : ℝ))) = p from
-      funext (fun s => (hp_eq s).symm)] at h_comp
+  have hp_diff : DifferentiableAt ℝ p t := differentiableAt_momentum L q hq hL t
   have hL_const : ∀ (x v : ℝ), deriv (fun x' => L.toFun x' v) x = 0 := by
     intro x v
     have hconst : (fun x' => L.toFun x' v) = fun _ => L.toFun 0 v := by
@@ -359,35 +337,7 @@ theorem time_translation_implies_energy_conservation
   set dp : ℝ := deriv p t
   set a : ℝ := deriv v t
   exact energy_deriv_zero_of_components p v q L t dp a
-    (by
-      suffices h : DifferentiableAt ℝ p t from h.hasDerivAt
-      set Φ := Function.uncurry L.toFun with hΦ_def
-      have hΦ_diff : Differentiable ℝ Φ := hL.differentiable (NeZero.ne 2)
-      have hp_eq : ∀ s, p s = fderiv ℝ Φ (q s, v s) (0, 1) := by
-        intro s
-        change deriv (L.toFun (q s)) (v s) = fderiv ℝ Φ (q s, v s) ((0 : ℝ), (1 : ℝ))
-        rw [← fderiv_apply_one_eq_deriv (𝕜 := ℝ)]
-        have hright : HasFDerivAt (fun y' => Φ (q s, y'))
-            ((fderiv ℝ Φ (q s, v s)).comp (ContinuousLinearMap.inr ℝ ℝ ℝ)) (v s) :=
-          HasFDerivAt.comp (v s) (hΦ_diff.differentiableAt.hasFDerivAt)
-            (hasFDerivAt_prodMk_right (𝕜 := ℝ) (q s) (v s))
-        rw [show (fun y' => Φ (q s, y')) = L.toFun (q s) from rfl] at hright
-        rw [hright.fderiv]
-        simp [ContinuousLinearMap.comp_apply, ContinuousLinearMap.inr_apply]
-      have hfderiv_diff : Differentiable ℝ (fun p => fderiv ℝ Φ p ((0 : ℝ), (1 : ℝ))) :=
-        ((contDiff_succ_iff_fderiv_apply.mp hL).2.2 ((0 : ℝ), (1 : ℝ))).differentiable
-          one_ne_zero
-      have hqv_diff : DifferentiableAt ℝ (fun s => ((q s, v s) : ℝ × ℝ)) t :=
-        DifferentiableAt.prodMk
-          ((hq.differentiable (NeZero.ne 2)).differentiableAt)
-          ((contDiff_succ_iff_deriv (𝕜 := ℝ) (n := 1) (f := q)).mp hq
-            |>.2.2.differentiable one_ne_zero t)
-      have h_comp : DifferentiableAt ℝ
-          (fun s => fderiv ℝ Φ (q s, v s) ((0 : ℝ), (1 : ℝ))) t :=
-        hfderiv_diff.differentiableAt.comp t hqv_diff
-      rwa [show (fun s => fderiv ℝ Φ (q s, v s) ((0 : ℝ), (1 : ℝ))) = p from
-        funext (fun s => (hp_eq s).symm)] at h_comp
-    )
+    (differentiableAt_momentum L q hq hL t).hasDerivAt
     (by
       change HasDerivAt (deriv q) (deriv (deriv q) t) t
       have : Differentiable ℝ (deriv q) := by

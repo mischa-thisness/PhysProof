@@ -216,42 +216,44 @@ theorem Sᵥₙ_of_partial_eq (ψ : Ket (a × b)) :
     ∑ i : a, Real.negMulLog ((MState.pure ψ).traceRight.M.H.eigenvalues i)
   rw [sum_negMulLog_eq_filter, sum_negMulLog_eq_filter, hroots]
 
+private theorem re_inner_toLin_eq_sum (A : HermitianMat d ℂ) (v : EuclideanSpace ℂ d) :
+    (inner ℂ v (A.toLin v)).re =
+      ∑ i : d, A.H.eigenvalues i * ‖inner ℂ (A.H.eigenvectorBasis i) v‖ ^ 2 := by
+  have hrepr := A.H.eigenvectorBasis.sum_repr v
+  have hlin : A.toLin v = ∑ i : d, (A.H.eigenvalues i : ℂ) •
+      (A.H.eigenvectorBasis.repr v i • A.H.eigenvectorBasis i) := by
+    conv_lhs => rw [← hrepr]
+    rw [map_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [map_smul]
+    have heig : A.toLin (A.H.eigenvectorBasis i) =
+        (A.H.eigenvalues i : ℂ) • A.H.eigenvectorBasis i := by
+      apply WithLp.ofLp_injective 2
+      exact A.H.mulVec_eigenvectorBasis i
+    rw [heig, smul_comm]
+  rw [hlin, inner_sum]
+  have hterm : ∀ i : d, (inner ℂ v ((A.H.eigenvalues i : ℂ) •
+      (A.H.eigenvectorBasis.repr v i • A.H.eigenvectorBasis i))).re =
+      A.H.eigenvalues i * ‖inner ℂ (A.H.eigenvectorBasis i) v‖ ^ 2 := fun i => by
+    rw [inner_smul_right, inner_smul_right, OrthonormalBasis.repr_apply_apply]
+    have hc : inner ℂ v (A.H.eigenvectorBasis i) = star (inner ℂ (A.H.eigenvectorBasis i) v) :=
+      (inner_conj_symm _ _).symm
+    rw [hc]
+    have hmul : inner ℂ (A.H.eigenvectorBasis i) v * star (inner ℂ (A.H.eigenvectorBasis i) v) =
+        ((‖inner ℂ (A.H.eigenvectorBasis i) v‖ ^ 2 : ℝ) : ℂ) := by
+      rw [Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq]
+    rw [hmul, ← Complex.ofReal_mul, Complex.ofReal_re]
+  simp only [Complex.re_sum]
+  exact Finset.sum_congr rfl fun i _ => hterm i
+
 private theorem rayleigh_abs_le_norm (A : HermitianMat d ℂ) (v : EuclideanSpace ℂ d)
     (hv : ‖v‖ = 1) :
     |(inner ℂ v (A.toLin v)).re| ≤ ‖A‖ := by
-  have hsum : (inner ℂ v (A.toLin v)).re =
-      ∑ i : d, A.H.eigenvalues i * ‖inner ℂ (A.H.eigenvectorBasis i) v‖ ^ 2 := by
-    have hrepr := A.H.eigenvectorBasis.sum_repr v
-    have hlin : A.toLin v = ∑ i : d, (A.H.eigenvalues i : ℂ) •
-        (A.H.eigenvectorBasis.repr v i • A.H.eigenvectorBasis i) := by
-      conv_lhs => rw [← hrepr]
-      rw [map_sum]
-      refine Finset.sum_congr rfl fun i _ => ?_
-      rw [map_smul]
-      have heig : A.toLin (A.H.eigenvectorBasis i) =
-          (A.H.eigenvalues i : ℂ) • A.H.eigenvectorBasis i := by
-        apply WithLp.ofLp_injective 2
-        exact A.H.mulVec_eigenvectorBasis i
-      rw [heig, smul_comm]
-    rw [hlin, inner_sum]
-    have hterm : ∀ i : d, (inner ℂ v ((A.H.eigenvalues i : ℂ) •
-        (A.H.eigenvectorBasis.repr v i • A.H.eigenvectorBasis i))).re =
-        A.H.eigenvalues i * ‖inner ℂ (A.H.eigenvectorBasis i) v‖ ^ 2 := fun i => by
-      rw [inner_smul_right, inner_smul_right, OrthonormalBasis.repr_apply_apply]
-      have hc : inner ℂ v (A.H.eigenvectorBasis i) = star (inner ℂ (A.H.eigenvectorBasis i) v) :=
-        (inner_conj_symm _ _).symm
-      rw [hc]
-      have hmul : inner ℂ (A.H.eigenvectorBasis i) v * star (inner ℂ (A.H.eigenvectorBasis i) v) =
-          ((‖inner ℂ (A.H.eigenvectorBasis i) v‖ ^ 2 : ℝ) : ℂ) := by
-        rw [Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq]
-      rw [hmul, ← Complex.ofReal_mul, Complex.ofReal_re]
-    simp only [Complex.re_sum]
-    exact Finset.sum_congr rfl fun i _ => hterm i
   have hnorm_sum : ∑ i : d, ‖inner ℂ (A.H.eigenvectorBasis i) v‖ ^ 2 = 1 := by
     have h1 := A.H.eigenvectorBasis.sum_sq_norm_inner_right v
     rw [hv, one_pow] at h1
     exact h1
-  rw [hsum]
+  rw [re_inner_toLin_eq_sum]
   have h1 : |∑ i : d, A.H.eigenvalues i * ‖inner ℂ (A.H.eigenvectorBasis i) v‖ ^ 2| ≤
       ∑ i : d, |A.H.eigenvalues i| * ‖inner ℂ (A.H.eigenvectorBasis i) v‖ ^ 2 := by
     calc |∑ i : d, A.H.eigenvalues i * ‖inner ℂ (A.H.eigenvectorBasis i) v‖ ^ 2|
@@ -343,29 +345,8 @@ theorem weyl_eigenvalues₀_le (A B : HermitianMat d ℂ) (k : Fin (Fintype.card
   have hlow : A.H.eigenvalues₀ k ≤ (inner ℂ v (A.toLin v)).re := by
     have hsum : (inner ℂ v (A.toLin v)).re =
         ∑ j : Fin (Fintype.card d), A.H.eigenvalues₀ j * ‖inner ℂ (A.H.eigenvectorBasis (e j)) v‖ ^ 2 := by
-      have hrepr := A.H.eigenvectorBasis.sum_repr v
-      have hlin : A.toLin v = ∑ i : d, (A.H.eigenvalues i : ℂ) •
-          (A.H.eigenvectorBasis.repr v i • A.H.eigenvectorBasis i) := by
-        conv_lhs => rw [← hrepr]
-        rw [map_sum]
-        refine Finset.sum_congr rfl fun i _ => ?_
-        rw [map_smul]
-        have heig : A.toLin (A.H.eigenvectorBasis i) =
-            (A.H.eigenvalues i : ℂ) • A.H.eigenvectorBasis i := by
-          apply WithLp.ofLp_injective 2
-          exact A.H.mulVec_eigenvectorBasis i
-        rw [heig, smul_comm]
-      rw [hlin, inner_sum, Complex.re_sum, ← e.sum_comp]
-      refine Finset.sum_congr rfl fun j _ => ?_
-      rw [inner_smul_right, inner_smul_right, OrthonormalBasis.repr_apply_apply, hevA]
-      have hc : inner ℂ v (A.H.eigenvectorBasis (e j)) =
-          star (inner ℂ (A.H.eigenvectorBasis (e j)) v) := (inner_conj_symm _ _).symm
-      rw [hc]
-      have hmul : inner ℂ (A.H.eigenvectorBasis (e j)) v *
-          star (inner ℂ (A.H.eigenvectorBasis (e j)) v) =
-          ((‖inner ℂ (A.H.eigenvectorBasis (e j)) v‖ ^ 2 : ℝ) : ℂ) := by
-        rw [Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq]
-      rw [hmul, ← Complex.ofReal_mul, Complex.ofReal_re]
+      rw [re_inner_toLin_eq_sum, ← e.sum_comp]
+      exact Finset.sum_congr rfl fun j _ => by rw [hevA]
     have hvanish : ∀ j : Fin (Fintype.card d), ¬ j ≤ k →
         inner ℂ (A.H.eigenvectorBasis (e j)) v = 0 := fun j hj => by
       have horth : A.H.eigenvectorBasis (e j) ∈ S₁ᗮ := by
@@ -399,29 +380,8 @@ theorem weyl_eigenvalues₀_le (A B : HermitianMat d ℂ) (k : Fin (Fintype.card
   have hup : (inner ℂ v (B.toLin v)).re ≤ B.H.eigenvalues₀ k := by
     have hsum : (inner ℂ v (B.toLin v)).re =
         ∑ j : Fin (Fintype.card d), B.H.eigenvalues₀ j * ‖inner ℂ (B.H.eigenvectorBasis (e j)) v‖ ^ 2 := by
-      have hrepr := B.H.eigenvectorBasis.sum_repr v
-      have hlin : B.toLin v = ∑ i : d, (B.H.eigenvalues i : ℂ) •
-          (B.H.eigenvectorBasis.repr v i • B.H.eigenvectorBasis i) := by
-        conv_lhs => rw [← hrepr]
-        rw [map_sum]
-        refine Finset.sum_congr rfl fun i _ => ?_
-        rw [map_smul]
-        have heig : B.toLin (B.H.eigenvectorBasis i) =
-            (B.H.eigenvalues i : ℂ) • B.H.eigenvectorBasis i := by
-          apply WithLp.ofLp_injective 2
-          exact B.H.mulVec_eigenvectorBasis i
-        rw [heig, smul_comm]
-      rw [hlin, inner_sum, Complex.re_sum, ← e.sum_comp]
-      refine Finset.sum_congr rfl fun j _ => ?_
-      rw [inner_smul_right, inner_smul_right, OrthonormalBasis.repr_apply_apply, hevB]
-      have hc : inner ℂ v (B.H.eigenvectorBasis (e j)) =
-          star (inner ℂ (B.H.eigenvectorBasis (e j)) v) := (inner_conj_symm _ _).symm
-      rw [hc]
-      have hmul : inner ℂ (B.H.eigenvectorBasis (e j)) v *
-          star (inner ℂ (B.H.eigenvectorBasis (e j)) v) =
-          ((‖inner ℂ (B.H.eigenvectorBasis (e j)) v‖ ^ 2 : ℝ) : ℂ) := by
-        rw [Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq]
-      rw [hmul, ← Complex.ofReal_mul, Complex.ofReal_re]
+      rw [re_inner_toLin_eq_sum, ← e.sum_comp]
+      exact Finset.sum_congr rfl fun j _ => by rw [hevB]
     have hvanish : ∀ j : Fin (Fintype.card d), ¬ k ≤ j →
         inner ℂ (B.H.eigenvectorBasis (e j)) v = 0 := fun j hj => by
       have horth : B.H.eigenvectorBasis (e j) ∈ S₂ᗮ := by

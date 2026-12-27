@@ -145,12 +145,6 @@ example : 0 < variance fourOriginObservable (wilsonGibbs (torusPlaquettes 4 4) 0
 example : 0 < variance originObservable (wilsonGibbs (torusPlaquettes 2 4) (-1)) :=
   originObservable_variance_pos (-1)
 
-assert_no_sorry variance_wilsonGibbs_pos_of_nonconstant
-assert_no_sorry originObservable_variance_pos
-assert_no_sorry displacedObservable_variance_pos
-assert_no_sorry four_square_touching_disjoint
-assert_no_sorry fourOriginObservable_variance_pos
-assert_no_sorry fourDisplacedObservable_variance_pos
 assert_pure_kernel variance_wilsonGibbs_pos_of_nonconstant
 assert_pure_kernel originObservable_variance_pos
 assert_pure_kernel displacedObservable_variance_pos

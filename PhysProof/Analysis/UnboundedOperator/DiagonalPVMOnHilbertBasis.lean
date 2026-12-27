@@ -132,12 +132,14 @@ noncomputable def diagProj (b : HilbertBasis ι ℂ H) (lam : ι → ℝ)
       = indSymbol lam S i * (b.repr x : ∀ _ : ι, ℂ) i :=
   diagOnBasis_repr_apply b _ 1 _ x i
 
-lemma tendsto_mulLp_norm_zero (f₀ : lp (fun _ : ι => ℂ) 2)
-    (χ : ℕ → ι → ℂ) (hbdd : ∀ n i, ‖χ n i‖ ≤ 1)
-    (hvanish : ∀ i, ∃ N, ∀ n ≥ N, χ n i = 0) :
-    Tendsto (fun n => ‖mulLp (E := fun _ : ι => ℂ) (χ n) 1 (hbdd n) f₀‖)
+lemma tendsto_mulLp_norm_zero_of_pointwise (f₀ : lp (fun _ : ι => ℂ) 2)
+    (χ : ℕ → ι → ℂ) (B : ℝ) (hbdd : ∀ n i, ‖χ n i‖ ≤ B)
+    (hvanish : ∀ i, Tendsto (fun n => χ n i) atTop (nhds 0)) :
+    Tendsto (fun n => ‖mulLp (E := fun _ : ι => ℂ) (χ n) B (hbdd n) f₀‖)
       atTop (nhds 0) := by
   have h2 : (0 : ℝ) < (2 : ℝ≥0∞).toReal := by norm_num
+  have hB : 0 ≤ B := le_trans (norm_nonneg _) (hbdd 0 (Classical.arbitrary ι))
+  have hBp : 0 ≤ B ^ (2 : ℝ≥0∞).toReal := Real.rpow_nonneg hB _
   set g : ι → ℝ := fun i => ‖(f₀ : ∀ _ : ι, ℂ) i‖ ^ (2 : ℝ≥0∞).toReal with hg_def
   have hg_nonneg : ∀ i, 0 ≤ g i := fun i => by
     simp only [hg_def]; positivity
@@ -145,58 +147,88 @@ lemma tendsto_mulLp_norm_zero (f₀ : lp (fun _ : ι => ℂ) 2)
   rw [Metric.tendsto_atTop]
   intro ε hε
   have hε2 : (0 : ℝ) < ε ^ (2 : ℝ≥0∞).toReal := Real.rpow_pos_of_pos hε _
+  set δ : ℝ := ε ^ (2 : ℝ≥0∞).toReal / (2 * (B ^ (2 : ℝ≥0∞).toReal + 1)) with hδ_def
+  have hδpos : 0 < δ := by
+    apply div_pos hε2
+    linarith
   have htail := tendsto_tsum_compl_atTop_zero (G := ℝ) g
-  obtain ⟨F, hF⟩ := (htail.eventually (gt_mem_nhds hε2)).exists
-  choose Nof hNof using hvanish
-  set N₀ : ℕ := F.sup Nof with hN₀
-  refine ⟨N₀, fun n hn => ?_⟩
-  have hkillF : ∀ i ∈ F, χ n i = 0 := fun i hi =>
-    hNof i n (le_trans (Finset.le_sup hi) hn)
+  obtain ⟨F, hF⟩ := (htail.eventually (gt_mem_nhds hδpos)).exists
+  have hhead : Tendsto
+      (fun n => ∑ i ∈ F, ‖χ n i * (f₀ : ∀ _ : ι, ℂ) i‖ ^ (2 : ℝ≥0∞).toReal)
+      atTop (nhds 0) := by
+    have hterm : ∀ i ∈ F, Tendsto
+        (fun n => ‖χ n i * (f₀ : ∀ _ : ι, ℂ) i‖ ^ (2 : ℝ≥0∞).toReal)
+        atTop (nhds 0) := by
+      intro i _
+      have h1 : Tendsto (fun n => χ n i * (f₀ : ∀ _ : ι, ℂ) i) atTop (nhds 0) := by
+        simpa using (hvanish i).mul_const ((f₀ : ∀ _ : ι, ℂ) i)
+      have h1' : Tendsto (fun n => ‖χ n i * (f₀ : ∀ _ : ι, ℂ) i‖) atTop (nhds 0) := by
+        simpa using h1.norm
+      have h3 := ((Real.continuousAt_rpow_const 0 ((2 : ℝ≥0∞).toReal)
+        (Or.inr h2.le)).tendsto.comp h1')
+      simp only [Function.comp_def] at h3
+      rwa [Real.zero_rpow (ne_of_gt h2)] at h3
+    have := tendsto_finsetSum F hterm
+    simpa using this
+  obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp
+    (hhead.eventually (gt_mem_nhds (half_pos hε2)))
+  refine ⟨N, fun n hn => ?_⟩
   set hcur : ι → ℝ :=
     fun i => ‖χ n i * (f₀ : ∀ _ : ι, ℂ) i‖ ^ (2 : ℝ≥0∞).toReal with hcur_def
   have hcur_nonneg : ∀ i, 0 ≤ hcur i := fun i => by
     simp only [hcur_def]; positivity
-  have hcur_le : ∀ i, hcur i ≤ g i := by
+  have hcur_le : ∀ i, hcur i ≤ B ^ (2 : ℝ≥0∞).toReal * g i := by
     intro i
     simp only [hcur_def, hg_def]
+    rw [← Real.mul_rpow hB (norm_nonneg _)]
     refine Real.rpow_le_rpow (norm_nonneg _) ?_ h2.le
     calc ‖χ n i * (f₀ : ∀ _ : ι, ℂ) i‖
         = ‖χ n i‖ * ‖(f₀ : ∀ _ : ι, ℂ) i‖ := norm_mul _ _
-      _ ≤ 1 * ‖(f₀ : ∀ _ : ι, ℂ) i‖ :=
+      _ ≤ B * ‖(f₀ : ∀ _ : ι, ℂ) i‖ :=
           mul_le_mul_of_nonneg_right (hbdd n i) (norm_nonneg _)
-      _ = ‖(f₀ : ∀ _ : ι, ℂ) i‖ := one_mul _
   have hcur_summable : Summable hcur :=
-    Summable.of_nonneg_of_le hcur_nonneg hcur_le hsummable
-  have hsupp : Function.support hcur ⊆ (↑F : Set ι)ᶜ := by
-    intro i hi
-    simp only [Set.mem_compl_iff, Finset.mem_coe]
-    intro hiF
-    apply hi
-    simp only [hcur_def, hkillF i hiF, zero_mul, norm_zero]
-    exact Real.zero_rpow (by norm_num)
+    Summable.of_nonneg_of_le hcur_nonneg hcur_le (hsummable.mul_left _)
+  have hsplit := hcur_summable.sum_add_tsum_compl (s := F)
+  have htail_le : (∑' i : ↑((F : Set ι))ᶜ, hcur i)
+      ≤ B ^ (2 : ℝ≥0∞).toReal * ∑' i : ↑((F : Set ι))ᶜ, g i := by
+    rw [← tsum_mul_left]
+    exact (hcur_summable.subtype _).tsum_le_tsum (fun i => hcur_le i)
+      ((hsummable.mul_left _).subtype _)
+  have hF' : (∑' i : ↑((F : Set ι))ᶜ, g i) < δ := hF
+  have hval : B ^ (2 : ℝ≥0∞).toReal * δ ≤ ε ^ (2 : ℝ≥0∞).toReal / 2 := by
+    rw [hδ_def, ← mul_div_assoc,
+      div_le_div_iff₀ (by linarith) (by norm_num : (0:ℝ) < 2)]
+    nlinarith
+  have hhead_n : (∑ i ∈ F, hcur i) < ε ^ (2 : ℝ≥0∞).toReal / 2 := by
+    simp only [hcur_def]
+    exact hN n hn
   have hsum_bound : ∑' i, hcur i < ε ^ (2 : ℝ≥0∞).toReal := by
-    have hrestrict : ∑' i, hcur i = ∑' i : {i // i ∉ F}, hcur i := by
-      rw [← tsum_subtype_eq_of_support_subset (s := (↑F : Set ι)ᶜ) hsupp]
-      rfl
-    rw [hrestrict]
-    calc ∑' i : {i // i ∉ F}, hcur i
-        ≤ ∑' i : {i // i ∉ F}, g i :=
-          (hcur_summable.subtype _).tsum_le_tsum (fun i => hcur_le i)
-            (hsummable.subtype _)
-      _ < ε ^ (2 : ℝ≥0∞).toReal := hF
-  have hnorm_sq : ‖mulLp (E := fun _ : ι => ℂ) (χ n) 1 (hbdd n) f₀‖
+    rw [← hsplit]
+    have htail_n : (∑' i : ↑((F : Set ι))ᶜ, hcur i) ≤ ε ^ (2 : ℝ≥0∞).toReal / 2 :=
+      le_trans htail_le
+        (le_trans (mul_le_mul_of_nonneg_left hF'.le hBp) hval)
+    linarith
+  have hnorm_sq : ‖mulLp (E := fun _ : ι => ℂ) (χ n) B (hbdd n) f₀‖
       ^ (2 : ℝ≥0∞).toReal = ∑' i, hcur i := by
     rw [lp.norm_rpow_eq_tsum h2]
     refine tsum_congr (fun i => ?_)
     simp only [hcur_def, mulLp_apply, smul_eq_mul]
-  have hlt : ‖mulLp (E := fun _ : ι => ℂ) (χ n) 1 (hbdd n) f₀‖ < ε := by
+  have hlt : ‖mulLp (E := fun _ : ι => ℂ) (χ n) B (hbdd n) f₀‖ < ε := by
     by_contra hge
-    push_neg at hge
+    rw [not_lt] at hge
     have := Real.rpow_le_rpow hε.le hge h2.le
     rw [hnorm_sq] at this
     exact absurd (lt_of_le_of_lt this hsum_bound) (lt_irrefl _)
   rw [Real.dist_eq, sub_zero, abs_of_nonneg (norm_nonneg _)]
   exact hlt
+
+lemma tendsto_mulLp_norm_zero (f₀ : lp (fun _ : ι => ℂ) 2)
+    (χ : ℕ → ι → ℂ) (hbdd : ∀ n i, ‖χ n i‖ ≤ 1)
+    (hvanish : ∀ i, ∃ N, ∀ n ≥ N, χ n i = 0) :
+    Tendsto (fun n => ‖mulLp (E := fun _ : ι => ℂ) (χ n) 1 (hbdd n) f₀‖)
+      atTop (nhds 0) :=
+  tendsto_mulLp_norm_zero_of_pointwise f₀ χ 1 hbdd fun i =>
+    (hvanish i).elim fun _ hN => tendsto_atTop_of_eventually_const hN
 
 lemma sum_diagProj_apply (b : HilbertBasis ι ℂ H) (lam : ι → ℝ)
     (f : ℕ → Set ℝ) (hf : Pairwise (Disjoint on f)) (n : ℕ) (x : H) :

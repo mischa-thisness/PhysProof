@@ -1,6 +1,5 @@
 import PhysProof.Physics.QFT.Constructive.WilsonFullPlaquetteSign
 import Mathlib.MeasureTheory.Constructions.Pi
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Spatial symmetry of the actual periodic Wilson law — Translations and coordinate permutations relabel the finite links and preserve product Haar. -/
@@ -311,10 +310,6 @@ theorem translation_moves_centerFlip :
   have hm := congrArg (fun a : GaugeGroup 2 => (a : Matrix (Fin 2) (Fin 2) ℂ) 0 0) hlink
   norm_num [coe_negOneSU2] at hm
 
-example (σ : Equiv.Perm (Fin d)) (t : Site d L) (U : ConfigSpace N (Edge d L)) :
-    (spatialConfigEquiv σ t).symm (spatialConfigEquiv σ t U) = U :=
-  (spatialConfigEquiv σ t).symm_apply_apply U
-
 theorem swap_origin_holonomy (U : ConfigSpace N (Edge 4 4)) :
     squareHolonomy (spatialConfig (Equiv.swap (0 : Fin 4) 1) 0 U) 0 0 1 =
       (squareHolonomy U 0 0 1)⁻¹ := by
@@ -350,11 +345,6 @@ example (β : ℝ) (p q : TorusPlaq 2 1) :
       plaqExpectation (N := 2) (torusPlaquettes 2 1) β (plaqTuple q) :=
   plaqExpectation_torus_eq β p q
 
-assert_no_sorry wilsonGibbsAction_spatialConfig
-assert_no_sorry measurePreserving_spatialConfig_wilsonGibbs
-assert_no_sorry plaqExpectation_torus_eq
-assert_no_sorry fullPlaquetteReading_eq
-assert_no_sorry four_plaqExpectation_pos
 assert_pure_kernel affineSite_shift
 assert_pure_kernel mapDirPair_symm
 assert_pure_kernel measurePreserving_spatialConfig_haar

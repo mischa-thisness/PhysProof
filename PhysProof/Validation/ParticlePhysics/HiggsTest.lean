@@ -207,7 +207,6 @@ theorem higgs_w7_vev_interval_and_fermi_square_matches_derived :
   have h2pos : (0 : ℝ) < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
   exact Real.sq_sqrt (le_of_lt (div_pos one_pos (mul_pos h2pos hgF)))
 
-assert_no_sorry higgs_w7_vev_interval_and_fermi_square_matches_derived
 assert_pure_kernel higgs_w7_vev_interval_and_fermi_square_matches_derived
 
 theorem higgs_w7_electroweak_hierarchy_and_falsifiers_matches_derived :
@@ -229,7 +228,6 @@ theorem higgs_w7_electroweak_hierarchy_and_falsifiers_matches_derived :
    technicolor_falsified _ id,
    fourth_generation_falsified _ id⟩
 
-assert_no_sorry higgs_w7_electroweak_hierarchy_and_falsifiers_matches_derived
 assert_pure_kernel higgs_w7_electroweak_hierarchy_and_falsifiers_matches_derived
 
 example :
@@ -249,7 +247,6 @@ theorem higgs_s990_tachyon_mass_squared_and_potential_depth_matches_derived :
   · intro m_H v hm hv
     field_simp
 
-assert_no_sorry higgs_s990_tachyon_mass_squared_and_potential_depth_matches_derived
 assert_pure_kernel higgs_s990_tachyon_mass_squared_and_potential_depth_matches_derived
 
 theorem higgs_s990_quartic_1sigma_envelope_and_vev_margin_matches_derived :
@@ -267,7 +264,6 @@ theorem higgs_s990_quartic_1sigma_envelope_and_vev_margin_matches_derived :
   · simp only [Set.mem_Icc, higgs_mass_combined, higgs_vev]
     norm_num
 
-assert_no_sorry higgs_s990_quartic_1sigma_envelope_and_vev_margin_matches_derived
 assert_pure_kernel higgs_s990_quartic_1sigma_envelope_and_vev_margin_matches_derived
 
 theorem higgs_s994_vacuum_energy_density_and_vev_disjointness_matches_derived :
@@ -292,7 +288,6 @@ theorem higgs_s994_vacuum_energy_density_and_vev_disjointness_matches_derived :
   · simp only [Set.mem_Icc, higgs_mass_combined, higgs_vev]
     norm_num
 
-assert_no_sorry higgs_s994_vacuum_energy_density_and_vev_disjointness_matches_derived
 assert_pure_kernel higgs_s994_vacuum_energy_density_and_vev_disjointness_matches_derived
 
 theorem higgs_s994_trilinear_self_coupling_and_fermi_ratio_matches_derived :
@@ -312,7 +307,6 @@ theorem higgs_s994_trilinear_self_coupling_and_fermi_ratio_matches_derived :
   · rw [higgs_w7_vev_interval_and_fermi_square_matches_derived.1]
     simp [div_eq_mul_inv, mul_assoc]
 
-assert_no_sorry higgs_s994_trilinear_self_coupling_and_fermi_ratio_matches_derived
 assert_pure_kernel higgs_s994_trilinear_self_coupling_and_fermi_ratio_matches_derived
 
 theorem higgs_s998_quartic_to_trilinear_ratio_and_mass_vev_product_matches_derived :
@@ -332,7 +326,6 @@ theorem higgs_s998_quartic_to_trilinear_ratio_and_mass_vev_product_matches_deriv
   intro m_H v hm hv
   field_simp [hm, hv]
 
-assert_no_sorry higgs_s998_quartic_to_trilinear_ratio_and_mass_vev_product_matches_derived
 assert_pure_kernel higgs_s998_quartic_to_trilinear_ratio_and_mass_vev_product_matches_derived
 
 theorem higgs_s998_tachyonic_mu_squared_to_vev_squared_and_window_slacks_matches_derived :
@@ -350,7 +343,6 @@ theorem higgs_s998_tachyonic_mu_squared_to_vev_squared_and_window_slacks_matches
           by norm_num [higgs_vev],
           higgs_vev_matches_derived⟩
 
-assert_no_sorry higgs_s998_tachyonic_mu_squared_to_vev_squared_and_window_slacks_matches_derived
 assert_pure_kernel higgs_s998_tachyonic_mu_squared_to_vev_squared_and_window_slacks_matches_derived
 
 theorem higgs_s1002_vacuum_energy_density_scaling_and_mass_vev_difference_matches_derived :
@@ -377,7 +369,6 @@ theorem higgs_s1002_vacuum_energy_density_scaling_and_mass_vev_difference_matche
     field_simp [hm]
     ring
 
-assert_no_sorry higgs_s1002_vacuum_energy_density_scaling_and_mass_vev_difference_matches_derived
 assert_pure_kernel higgs_s1002_vacuum_energy_density_scaling_and_mass_vev_difference_matches_derived
 
 theorem higgs_s1002_self_coupling_scale_invariance_and_combined_window_slack_sum_matches_derived :
@@ -402,7 +393,6 @@ theorem higgs_s1002_self_coupling_scale_invariance_and_combined_window_slack_sum
   · intro c m_H v hc hv
     field_simp [hc, hv]
 
-assert_no_sorry higgs_s1002_self_coupling_scale_invariance_and_combined_window_slack_sum_matches_derived
 assert_pure_kernel higgs_s1002_self_coupling_scale_invariance_and_combined_window_slack_sum_matches_derived
 
 theorem higgs_s1006_quartic_to_trilinear_ratio_and_vev_mass_corner_slacks_matches_derived :
@@ -428,7 +418,6 @@ theorem higgs_s1006_quartic_to_trilinear_ratio_and_vev_mass_corner_slacks_matche
   · intro m_H v hm hv
     field_simp [hm, hv]
 
-assert_no_sorry higgs_s1006_quartic_to_trilinear_ratio_and_vev_mass_corner_slacks_matches_derived
 assert_pure_kernel higgs_s1006_quartic_to_trilinear_ratio_and_vev_mass_corner_slacks_matches_derived
 
 theorem higgs_s1006_mass_to_vev_squared_decomposition_and_relative_precision_ratio_matches_derived :
@@ -455,7 +444,6 @@ theorem higgs_s1006_mass_to_vev_squared_decomposition_and_relative_precision_rat
   · intro m_H v hv
     field_simp [hv]
 
-assert_no_sorry higgs_s1006_mass_to_vev_squared_decomposition_and_relative_precision_ratio_matches_derived
 assert_pure_kernel higgs_s1006_mass_to_vev_squared_decomposition_and_relative_precision_ratio_matches_derived
 
 theorem higgs_s1010_vev_mass_ratio_matches_derived :
@@ -477,7 +465,6 @@ theorem higgs_s1010_vev_mass_ratio_matches_derived :
   intro m_H v hm hv
   field_simp [hm, hv]
 
-assert_no_sorry higgs_s1010_vev_mass_ratio_matches_derived
 assert_pure_kernel higgs_s1010_vev_mass_ratio_matches_derived
 
 theorem higgs_s1010_corner_prod_matches_derived :
@@ -500,7 +487,6 @@ theorem higgs_s1010_corner_prod_matches_derived :
   field_simp [hv]
   ring
 
-assert_no_sorry higgs_s1010_corner_prod_matches_derived
 assert_pure_kernel higgs_s1010_corner_prod_matches_derived
 
 end PhysProof

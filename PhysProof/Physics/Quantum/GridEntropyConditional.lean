@@ -80,17 +80,6 @@ example :
   have hp : 0 < Real.log 2 := Real.log_pos (by norm_num)
   linarith
 
-example :
-    let A : Finset (Vertex 2) := {(0, 1)}
-    ¬ (vonNeumannEntropy bellGridState (A ∪ ∅) - vonNeumannEntropy bellGridState ∅ ≤
-      vonNeumannEntropy bellGridState (A ∪ Aᶜ) - vonNeumannEntropy bellGridState Aᶜ) := by
-  dsimp only
-  rw [Finset.union_empty, Finset.union_compl, vonNeumannEntropy_univ _ bellGridState_norm,
-    vonNeumannEntropy_empty _ bellGridState_norm,
-    vonNeumannEntropy_compl _ bellGridState_norm, bellGridState_entropy]
-  have hp : 0 < Real.log 2 := Real.log_pos (by norm_num)
-  linarith
-
 example (c : Configuration L q) (A B : Finset (Vertex L)) :
     |vonNeumannEntropy (productGround c) (A ∪ B) -
       vonNeumannEntropy (productGround c) B| = 0 := by simp

@@ -10,7 +10,6 @@ meta import PhysProof.Axioms.LiveAxiomInventory
 
 public section
 
-
 namespace PhysProof.RandomSAT
 
 noncomputable section
@@ -19,7 +18,6 @@ theorem three_sat_threshold_computable :
     OAI.FixedClauseThreshold.Computability.MainStatement :=
   OAI.FixedClauseThreshold.Computability.main
 
-assert_no_sorry three_sat_threshold_computable
 assert_pure_kernel three_sat_threshold_computable
 assert_shard_nolint_and_underscore_hyps_confined
 #lint only unusedPhysicsHyp sorryInDef in PhysProof

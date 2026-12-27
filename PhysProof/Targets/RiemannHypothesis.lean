@@ -253,7 +253,7 @@ theorem berry_keating_operator_existence_axiom :
     BerryKeatingOperatorExistenceProperty :=
   berryKeatingOperatorExistenceProperty
 
-theorem berryKeatingConjecture_unconditional :
+theorem exists_operator_with_zetaZero_eigenvalues :
     ∃ (H : Type) (_ : NormedAddCommGroup H) (_ : InnerProductSpace ℂ H)
       (_ : CompleteSpace H), Nonempty (BerryKeatingOperator H) :=
   berryKeatingOperator_exists_diagonal
@@ -327,7 +327,7 @@ theorem benderBrodyMuller_noGo :
 
 end RealBerryKeatingDilation
 
-assert_pure_kernel berryKeatingConjecture_unconditional
+assert_pure_kernel exists_operator_with_zetaZero_eigenvalues
 assert_pure_kernel re_pos_and_re_lt_one_of_riemannZeta_eq_zero
 assert_pure_kernel forall_nontrivialZetaZero_re_eq_half_iff_riemannHypothesis
 assert_pure_kernel berryKeatingOperatorExistenceProperty_iff_forall_re_eq_half
@@ -341,7 +341,7 @@ end PhysProof.RiemannHypothesis
 namespace PhysProof.RiemannHypothesis
 assert_no_sorry berryKeatingConjecture
 assert_no_sorry spectralBridge
-assert_no_sorry berryKeatingConjecture_unconditional
+assert_no_sorry exists_operator_with_zetaZero_eigenvalues
 assert_no_sorry connesTraceFormula
 assert_no_sorry montgomeryPairCorrelation
 assert_no_sorry berryKeatingOperatorExistenceProperty
@@ -353,7 +353,4 @@ assert_no_sorry BerryKeatingOperatorExistenceProperty.nonempty_operator
 assert_no_sorry BerryKeatingOperatorExistenceProperty.spectralBridge_apply
 assert_no_sorry BerryKeatingOperatorExistenceProperty.toExistential
 assert_no_sorry BerryKeatingOperatorExistenceProperty.toNonemptyExistential
-assert_no_sorry berryKeating_dilation_essentiallySelfAdjoint
-assert_no_sorry berryKeating_dilation_mellin_unitary
-assert_no_sorry benderBrodyMuller_noGo
 end PhysProof.RiemannHypothesis

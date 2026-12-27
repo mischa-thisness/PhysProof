@@ -555,17 +555,6 @@ theorem electron_ae_qed_in_bound :
   push_cast
   constructor <;> norm_num
 
-theorem electron_ae_long_chain_QED_with_tension_bundle :
-    Disjoint electron_ae_measured.interval electron_ae_qed.interval ∧
-    electron_ae_measured.consistentWith
-      (Set.Icc (1159 / 1000000 : ℝ) (1160 / 1000000)) ∧
-    electron_ae_qed.interval ⊆ Set.Icc (1159 / 1000000 : ℝ) (1160 / 1000000) ∧
-    ¬ electron_ae_measured.consistentWith (Set.Icc (0 : ℝ) 0) :=
-  ⟨electron_ae_qed_tension,
-   electron_ae_consistent_with_qed_bound,
-   electron_ae_qed_in_bound,
-   electron_ae_falsifies_classical⟩
-
 theorem electron_ae_two_loop_band_matches_derived :
     alphaCODATA2022 / (2 * Real.pi) +
       (qedTwoLoopCoeff : ℝ) * (alphaCODATA2022 / Real.pi) ^ 2 ∈

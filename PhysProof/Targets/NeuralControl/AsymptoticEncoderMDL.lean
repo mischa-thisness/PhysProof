@@ -64,11 +64,6 @@ theorem avgHardmax_two_tie_mean (s v₀ v₁ : ℚ) :
 
 abbrev PromptTape (R_s : ℕ) : Type := Fin R_s → Ternary
 
-def ternaryToBool? : Ternary → Option Bool
-  | .neg => some false
-  | .pos => some true
-  | .zero => none
-
 def encodeSelfDelimitingTape (R_s : ℕ) (z : List Bool) : PromptTape R_s :=
   let enc := prefixEncode z
   fun i =>
@@ -737,12 +732,6 @@ theorem elias_gamma_length_header_upgrade (z_len R_s : ℕ) (c_T : ℝ)
     linarith
   exact ⟨hbound, elias_gamma_list_bool_kraft_le_one, hbeat⟩
 
-theorem encoder_prompt_roundtrip_certificate :
-    (∀ (R_s : ℕ) (z : List Bool), prefixCodeLength z ≤ R_s →
-      decodeSelfDelimitingTape R_s (encodeSelfDelimitingTape R_s z) = some z) ∧
-    Function.Injective tm2SymbolToTernaryPair :=
-  ⟨decodeSelfDelimitingTape_encode, tm2SymbolToTernaryPair_injective⟩
-
 assert_zero_axioms tm2SymbolToTernaryPair_injective
 
 assert_pure_kernel avgHardmax_two_unique_left
@@ -758,6 +747,5 @@ assert_pure_kernel discrete_theorem2_variational_free_bit_mdl
 assert_pure_kernel table2_ablation_hierarchy
 assert_pure_kernel elias_gamma_list_bool_kraft_le_one
 assert_pure_kernel elias_gamma_length_header_upgrade
-assert_pure_kernel encoder_prompt_roundtrip_certificate
 
 end PhysProof.NeuralControl.AsymptoticEncoderMDL

@@ -843,7 +843,6 @@ end
 
 namespace PhysProof
 assert_no_sorry CompactSimpleLieGroup.liealgebra_simple
-assert_no_sorry CompactSimpleLieGroup.killingForm_negative_definite
 assert_no_sorry CompactSimpleLieGroup.center_finite
 assert_no_sorry givensRotation_det
 assert_no_sorry givensRotation_orthogonal

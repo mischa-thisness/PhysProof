@@ -706,7 +706,7 @@ theorem lattice_massGap_uniform_hbound_unsatisfiable {G : Type*}
     nlinarith [abs_nonneg C]
   linarith
 
-theorem lattice_to_wightman_unconditional {G : Type*}
+theorem exists_gapped_wightmanTheory_yangMillsFieldContent' {G : Type*}
     [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G] :
     ∃ (H_space : Type)
       (_ : NormedAddCommGroup H_space)
@@ -715,9 +715,9 @@ theorem lattice_to_wightman_unconditional {G : Type*}
       (qft : WightmanTheory (yangMillsFieldContent G) H_space),
       qft.isNontrivial ∧
       ∃ Δ : ℝ, 0 < Δ ∧ qft.hasMassGap Δ :=
-  yang_mills_3d_mass_gap_unconditional G
+  exists_gapped_wightmanTheory_yangMillsFieldContent G
 
-theorem lattice_to_wightman_unconditional_strong {G : Type*}
+theorem exists_gapped_wightmanTheory_yangMillsFieldContent_norm_pos {G : Type*}
     [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G] :
     ∃ (H_space : Type)
       (_ : NormedAddCommGroup H_space)
@@ -731,7 +731,8 @@ theorem lattice_to_wightman_unconditional_strong {G : Type*}
           ⟨qft.vacuum, qft.vacuum_in_domain⟩
         let φf : H_space := qft.fieldMap alpha f vac
         0 < (@inner ℂ H_space _ φf φf).re) := by
-  obtain ⟨H, hnag, hips, hcs, qft, hnt, hgap⟩ := yang_mills_3d_mass_gap_unconditional G
+  obtain ⟨H, hnag, hips, hcs, qft, hnt, hgap⟩ :=
+    exists_gapped_wightmanTheory_yangMillsFieldContent G
   refine ⟨H, hnag, hips, hcs, qft, hnt, hgap, ?_⟩
   obtain ⟨α, f, h_nontriv⟩ := hnt
   refine ⟨α, f, ?_⟩
@@ -765,7 +766,6 @@ namespace PhysProof
 assert_no_sorry plaquetteHolonomy
 assert_no_sorry wilsonAction
 assert_no_sorry wilsonAction_continuum_limit
-assert_no_sorry transferMatrix_bounded
 assert_no_sorry shiftSpatialSite
 assert_no_sorry temporalPlaquetteHolonomy
 assert_no_sorry temporalPlaquetteHolonomy_one
@@ -783,20 +783,18 @@ assert_no_sorry sSup_sdiff_pos
 assert_no_sorry sSup_sdiff_singleton_lt_of_bound
 assert_no_sorry transferMatrix_eigenvalue_le_one
 assert_no_sorry transferMatrix_eigenvalues_bddAbove
-assert_no_sorry lattice_to_wightman_unconditional
+assert_no_sorry exists_gapped_wightmanTheory_yangMillsFieldContent'
 assert_no_sorry transferMatrix_eigenvalue_gap
 assert_no_sorry transferMatrix_largestEigenvalue_pos
 assert_no_sorry transferMatrix_secondEigenvalue_pos
 assert_no_sorry transferMatrix_contraction
-assert_no_sorry lattice_to_wightman_unconditional_strong
+assert_no_sorry exists_gapped_wightmanTheory_yangMillsFieldContent_norm_pos
 assert_no_sorry operatorLogTransferMatrix
 assert_no_sorry latticeHamiltonian
 assert_no_sorry latticeMassGap
 assert_no_sorry transferMatrix_largestEigenvalue
 assert_no_sorry transferMatrix_secondEigenvalue
-assert_no_sorry lattice_massGap_uniform_hbound_unsatisfiable
 assert_pure_kernel lattice_massGap_uniform_hbound_unsatisfiable
-assert_no_sorry normalizedHaar_univ
 assert_pure_kernel normalizedHaar_univ
 assert_pure_kernel temporalPlaquetteAction_nonneg
 assert_pure_kernel transferKernel_norm_le_one

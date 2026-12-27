@@ -83,12 +83,9 @@ end LatticeRectangle
 end PhysProof
 
 namespace PhysProof.LatticeRectangle
-assert_no_sorry wilsonGibbsAction_singleton
 assert_no_sorry loopObservable_ofPlaq
 assert_no_sorry plaqIntegrand_eq
-assert_no_sorry plaqExpectation_pos
 assert_no_sorry su2_plaqExpectation_pos
-assert_no_sorry su2_anchor_zero_at_haar_positive_beyond
 end PhysProof.LatticeRectangle
 
 namespace PhysProof.LatticeRectangle

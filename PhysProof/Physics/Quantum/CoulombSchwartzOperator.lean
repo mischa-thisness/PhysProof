@@ -180,8 +180,6 @@ theorem coulombTestAction_charge_control :
   have := congrArg (fun x : Space => x 0) hz
   norm_num [EuclideanSpace.single] at this
 
-example : RealizesCoulomb 1 (coulombSchwartzOperator 1) :=
-  coulombSchwartzOperator_realizes 1
 assert_pure_kernel second_lineDeriv_eq
 assert_pure_kernel coulombActionLinear
 assert_pure_kernel coulombTestAction

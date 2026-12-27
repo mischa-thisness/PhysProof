@@ -190,20 +190,6 @@ private def BFStateFast.initial (inp : List UInt8) : BFStateFast :=
     inputBuf := inp
     outputBuf := [] }
 
-private def BFStateFast.ofBFState (s : BFState) : BFStateFast :=
-  { cells := ByteArray.mk (Array.ofFn (n := BFStateFast.tapeSize) (fun i => s.tape i.val))
-    pointer := s.pointer
-    inputBuf := s.inputBuf
-    outputBuf := s.outputBuf }
-
-private def BFStateFast.toBFState (sf : BFStateFast) : BFState :=
-  { tape := fun i =>
-      let idx := i.toNat
-      if i ≥ 0 && idx < sf.cells.size then sf.cells.get! idx else 0
-    pointer := sf.pointer
-    inputBuf := sf.inputBuf
-    outputBuf := sf.outputBuf }
-
 private def bfExecOneFast (prog : List BFInstruction) (sf : BFStateFast) :
     Option (List BFInstruction × BFStateFast) :=
   match prog with
@@ -235,10 +221,6 @@ private def bfRunFast (prog : List BFInstruction) (sf : BFStateFast) :
     match bfExecOneFast prog sf with
     | none => some sf
     | some (prog', sf') => bfRunFast prog' sf' fuel
-
-private def bfRunImplFast (prog : List BFInstruction) (s : BFState) (fuel : Nat) :
-    Option BFState :=
-  (bfRunFast prog (BFStateFast.ofBFState s) fuel).map BFStateFast.toBFState
 
 private def bfRunOnInputImplFast (prog : List BFInstruction) (inp : List UInt8)
     (fuel : Nat) : Option (List UInt8) :=
@@ -272,25 +254,5 @@ theorem nonneg_window_impl_agreement_yields_false
 assert_pure_kernel bfRunOnInput_bfNegCellWitness
 assert_pure_kernel bfRunOnInputImplFast_ne_bfRunOnInput
 assert_pure_kernel nonneg_window_impl_agreement_yields_false
-
-private def runBF (src : String) (inp : List UInt8 := []) (fuel : Nat := 1000) :
-    Option (List UInt8) :=
-  match bfParse src with
-  | some prog => bfRunOnInput prog inp fuel
-  | none => none
-
-private def runBFState (src : String) (inp : List UInt8 := []) (fuel : Nat := 1000) :
-    Option BFState :=
-  match bfParse src with
-  | some prog => bfRun prog (BFState.initial inp) fuel
-  | none => none
-
-#eval do
-  let s ← runBFState "+++"
-  return s.tape 0
-
-#eval runBF ",." [42]
-
-#eval runBF "+++[.-]"
 
 end PhysProof

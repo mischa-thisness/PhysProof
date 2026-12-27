@@ -4,7 +4,6 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
 import Mathlib.Topology.ContinuousMap.Compact
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Targets.NeuralVerification
 import PhysProof.Util.AssertPureKernel
 
@@ -192,9 +191,6 @@ theorem relu_discriminatory_axiom
     JordanDecomposition.toSignedMeasure_zero]
 
 end PhysProof.CybenkoLemma1
-
-assert_no_sorry PhysProof.CybenkoLemma1.relu_discriminatory_axiom
-assert_no_sorry PhysProof.CybenkoLemma1.jordan_parts_eq_on_halfspace
 
 assert_pure_kernel PhysProof.CybenkoLemma1.relu_discriminatory_axiom
 assert_pure_kernel PhysProof.CybenkoLemma1.jordan_parts_eq_on_halfspace

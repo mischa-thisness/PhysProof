@@ -191,15 +191,6 @@ theorem density_mean_fraction_tendsto (D : Diamond) :
       atTop (𝓝 (1 / 2 : ℝ)) :=
   (mean_fraction_tendsto D).comp (intensity_tendsto D)
 
-example (D : Diamond) : (poissonLaw D 0).real (deviationEvent (1/4)) = 1 :=
-  (zero_intensity_control D).1
-example (D : Diamond) :
-    Tendsto (fun density : ℝ≥0 =>
-      (Pregeometry.PoissonSpatial.finiteVolumeLaw density
-        ((volume : Measure Event).restrict D.region)).real (deviationEvent (1/4)))
-      atTop (𝓝 0) :=
-  finiteVolume_deviation_probability_tendsto D (1/4) (by norm_num)
-
 assert_pure_kernel lower_tail_formula
 assert_pure_kernel lower_tail_tendsto_zero
 assert_pure_kernel deviationEvent

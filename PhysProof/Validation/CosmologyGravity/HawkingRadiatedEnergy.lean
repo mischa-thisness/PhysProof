@@ -603,11 +603,6 @@ theorem hawk_s1011_area_ratio_matches_derived :
     mul_ne_zero (mul_ne_zero (by norm_num) hpi) hm
   constructor <;> (field_simp [hpi, hm, h16pi]; ring)
 
-example : (3 : ℝ) ≤ radiatedEnergyBound 36 29 := by
-  have h := gw150914_energy_endpoint_le_bound (m₁ := 36) (m₂ := 29)
-    (by norm_num) (by norm_num)
-  linarith
-
 assert_pure_kernel radiatedEnergy_le_of_mass_area
 assert_pure_kernel gw150914_energy_endpoint_le_bound
 assert_pure_kernel hawkingRadiatedEnergyTest_consistent

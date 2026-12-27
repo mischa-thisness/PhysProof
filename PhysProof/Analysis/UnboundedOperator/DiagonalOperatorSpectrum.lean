@@ -106,41 +106,8 @@ theorem numberOperator_spectral_gap {z : ℂ} (hz : z ∈ numberOperator.pointSp
     rw [Complex.natCast_re]
     exact_mod_cast h
 
-open Filter Topology in
-theorem diagOp_isClosable (lam : ℕ → ℝ) : (diagOp lam).IsClosable := by
-  intro y h0y
-  rw [mem_closure_iff_seq_limit] at h0y
-  obtain ⟨p, hp_mem, hp_tend⟩ := h0y
-  have h1 : Tendsto (fun n => (p n).1) atTop (𝓝 (0 : DiagH)) :=
-    (continuous_fst.tendsto _).comp hp_tend
-  have h2 : Tendsto (fun n => (p n).2) atTop (𝓝 y) :=
-    (continuous_snd.tendsto _).comp hp_tend
-  have coord : ∀ (f : ℕ → DiagH) (g : DiagH), Tendsto f atTop (𝓝 g) →
-      ∀ j, Tendsto (fun n => (f n) j) atTop (𝓝 (g j)) := by
-    intro f g hfg j
-    rw [tendsto_iff_norm_sub_tendsto_zero] at hfg ⊢
-    refine squeeze_zero (fun n => norm_nonneg _) (fun n => ?_) hfg
-    calc ‖(f n) j - g j‖ = ‖((f n) - g) j‖ := by rw [lp.coeFn_sub, Pi.sub_apply]
-      _ ≤ ‖(f n) - g‖ := lp.norm_apply_le_norm (by norm_num) _ j
-  apply lp.eq_zero_iff_coeFn_eq_zero.mpr
-  funext k
-  have hc1 : Tendsto (fun n => (p n).1 k) atTop (𝓝 0) := by
-    have := coord _ _ h1 k; simpa using this
-  have hc2 : Tendsto (fun n => (p n).2 k) atTop (𝓝 (y k)) := coord _ _ h2 k
-  have hrel : ∀ n, (p n).2 k = (lam k : ℂ) * (p n).1 k := by
-    intro n
-    obtain ⟨z, hz⟩ := SetLike.mem_coe.mp (hp_mem n)
-    have e1 : (↑z : DiagH) = (p n).1 := congrArg Prod.fst hz
-    have e2 : (diagOp lam).toFun z = (p n).2 := congrArg Prod.snd hz
-    rw [← e2, ← e1]
-    exact diagOp_toFun_apply lam z k
-  have hlim : Tendsto (fun n => (p n).2 k) atTop (𝓝 0) := by
-    have hm : Tendsto (fun n => (lam k : ℂ) * (p n).1 k) atTop (𝓝 ((lam k : ℂ) * 0)) :=
-      tendsto_const_nhds.mul hc1
-    rw [mul_zero] at hm
-    simp only [hrel]
-    exact hm
-  exact tendsto_nhds_unique hc2 hlim
+theorem diagOp_isClosable (lam : ℕ → ℝ) : (diagOp lam).IsClosable :=
+  isClosable_of_closed_extension (diagOpMax_isClosed lam) (diagOpMax_isExtension lam)
 
 open Filter Topology in
 theorem diagOpMax_le_closure (lam : ℕ → ℝ) :

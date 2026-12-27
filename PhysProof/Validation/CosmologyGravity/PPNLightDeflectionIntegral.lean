@@ -172,11 +172,6 @@ theorem deflection_eq_shapiroFactor (γ M : ℝ) {b : ℝ} (hb : b ≠ 0) :
   rw [deflection_eq γ M hb, ppnShapiroFactor]
   ring
 
-theorem deflection_eq_ppnDeflectionFactor (γ M : ℝ) {b : ℝ} (hb : b ≠ 0) :
-    eikonalDeflection γ M b = 4 * M / b * pgr_s995_ppnDeflectionFactor γ := by
-  rw [deflection_eq γ M hb, pgr_s995_ppnDeflectionFactor]
-  ring
-
 theorem deflection_gr (M : ℝ) {b : ℝ} (hb : b ≠ 0) : eikonalDeflection 1 M b = 4 * M / b := by
   rw [deflection_eq 1 M hb]
   ring
@@ -420,7 +415,6 @@ assert_pure_kernel transverseGradient_eq
 assert_pure_kernel transverseGradient_neg
 assert_pure_kernel deflection_eq
 assert_pure_kernel deflection_eq_shapiroFactor
-assert_pure_kernel deflection_eq_ppnDeflectionFactor
 assert_pure_kernel deflection_gr
 assert_pure_kernel deflection_gamma_zero
 assert_pure_kernel eikonalDeflection_pos

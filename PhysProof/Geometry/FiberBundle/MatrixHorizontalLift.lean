@@ -293,11 +293,6 @@ theorem transport_comp (u v : 𝔸) :
   funext a
   simp [Function.comp, mul_assoc]
 
-example (a : ℂ) (ha : a ≠ 1) :
-    (fun _ : ℝ => (1 : ℂ)) ≠ (fun τ : ℝ => (1 : ℂ) * a) := by
-  intro h
-  exact ha (by simpa using (congrFun h 0).symm)
-
 end Equivariance
 
 section SpecialUnitary

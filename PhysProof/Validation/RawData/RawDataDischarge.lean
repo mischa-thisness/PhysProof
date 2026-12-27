@@ -1,5 +1,4 @@
 import Mathlib.Data.Rat.Defs
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Validation.RawData.MicroKernel
 import PhysProof.Validation.RawData.E4DischargeCore
@@ -18,7 +17,6 @@ structure PhysicalAssumptions where
   parserSpecHash : String
 deriving DecidableEq, Repr
 
-assert_no_sorry postHocSandbox_invalid_for_E4
 assert_pure_kernel postHocSandbox_invalid_for_E4
 assert_pure_kernel retrospectiveCanonical_valid_for_E4
 assert_pure_kernel prospectivePreCommitted_valid_for_E4
@@ -300,12 +298,6 @@ theorem negControl_asymmetric_bet_rejected :
   have h1 := h true false true
   cases h1
 
-assert_no_sorry RawDataDischarge.causal_firewall_enforced
-assert_no_sorry RawDataDischarge.already_released_locked_to_retrospective
-assert_no_sorry RawDataDischarge.unreleased_requires_prospective
-assert_no_sorry RawDataDischarge.unverified_heralding_disclosed
-assert_no_sorry RawDataDischarge.lhvMixture_ville_bound
-assert_no_sorry RawDataDischarge.toE4Core_preserves_provenance
 assert_pure_kernel RawDataDischarge.causal_firewall_enforced
 assert_pure_kernel RawDataDischarge.already_released_locked_to_retrospective
 assert_pure_kernel RawDataDischarge.unreleased_requires_prospective

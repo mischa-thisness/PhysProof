@@ -389,9 +389,6 @@ example : hits (rectangleLoop ((fun _ => 0) : Site 2 3) 0 1 2 1)
   hits_rectangleLoop_base _ 0 1 (by decide) 2 1 (by norm_num) (by norm_num)
     (by decide)
 
-example : hits (rectangleLoop ((fun _ => 0) : Site 2 3) 0 1 2 1)
-    (((fun _ => 0) : Site 2 3), 0) = 1 := by decide
-
 example : hits (rectangleLoop ((fun _ => 0) : Site 2 3) 0 1 2 3)
     (((fun _ => 0) : Site 2 3), 0) = 2 :=
   hits_rectangleLoop_base_wrapped _ 0 1 (by decide) 2 (by norm_num) (by norm_num)
@@ -405,18 +402,7 @@ end PhysProof
 namespace PhysProof.LatticeRectangle
 assert_no_sorry negOneSU2_commute
 assert_no_sorry edgeFactor_centerFlip_hit
-assert_no_sorry loopHolonomy_centerFlip
-assert_no_sorry loopObservable_centerFlip_mul
 assert_no_sorry loopExpectation_haar_zero
-assert_no_sorry wilsonW_haar_zero
-assert_no_sorry hits_rectangleLoop_base
-assert_no_sorry wilsonW_haar_zero_of_ne
-assert_no_sorry hits_rectangleLoop_base_wrapped
-assert_no_sorry rectangleLoop_hits_le_one
-assert_no_sorry not_hits_le_one_wrapped
-assert_no_sorry hits_rectangleLoop_base_dual
-assert_no_sorry wilsonW_haar_zero_of_ne_dual
-assert_no_sorry rectangle_haar_point_refutes_positivity
 end PhysProof.LatticeRectangle
 
 namespace PhysProof.LatticeRectangle

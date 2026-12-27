@@ -280,7 +280,6 @@ theorem finite_perfect_readout_iff (i0 : ι) (ρ : ι → MState d) :
       fun i => selectedPOVM_perfect i0 Finset.univ ρ ha i (Finset.mem_univ i)⟩
 
 omit [DecidableEq ι] in
-omit [DecidableEq ι] in
 theorem finite_perfect_readout_iff_supports (i0 : ι) (ρ : ι → MState d) :
     (∃ Λ : POVM ι d, ∀ i, (Λ.measure (ρ i) i : ℝ) = 1) ↔
       ∀ i j, i ≠ j → (ρ i).M.support ≤ (ρ j).M.supportᗮ := by
@@ -343,7 +342,6 @@ theorem weighted_perfect_readout_iff (w : ProbDistribution ι) (ρ : ι → MSta
     intro i hi
     exact selectedPOVM_perfect i0 a ρ ha i (Finset.mem_filter.mpr ⟨Finset.mem_univ i, hi⟩)
 
-omit [DecidableEq ι] in
 omit [DecidableEq ι] in
 theorem weighted_perfect_readout_iff_supports (w : ProbDistribution ι) (ρ : ι → MState d) :
     (∃ Λ : POVM ι d, weightedSuccess w ρ Λ = 1) ↔

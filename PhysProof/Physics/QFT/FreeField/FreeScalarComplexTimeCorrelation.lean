@@ -364,17 +364,6 @@ theorem oneParticle_control :
     have hlt := mul_lt_mul_of_pos_right (mul_lt_mul_of_pos_right he hnorm) hnorm
     simpa only [one_mul, pow_two] using hlt
 
-example (u v : BoseFockSpace (OneParticleSpace 1 one_pos)) :
-    AnalyticOnNhd ℂ (correlation 1 one_pos u v) {z : ℂ | 0 < z.im} :=
-  analyticOnNhd_correlation 1 one_pos u v
-
-example (A B : globalAlgebra 1 one_pos) (t : ℝ) :
-    observableCorrelation 1 one_pos A B (t : ℂ) =
-      vacuumState 1 one_pos
-        (A * action 1 one_pos ((Pi.single 0 t : MinkowskiSpace), (1 : SL2C)) B) -
-        vacuumState 1 one_pos A * vacuumState 1 one_pos B :=
-  observableCorrelation_real 1 one_pos A B t
-
 assert_pure_kernel symbol
 assert_pure_kernel derivativeSymbol
 assert_pure_kernel symbol_measurable

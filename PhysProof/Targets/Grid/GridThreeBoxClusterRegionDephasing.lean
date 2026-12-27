@@ -14,67 +14,6 @@ open PhysProof.QuantumDarwinism.FiniteQuantumHolevoSaturation
 open PhysProof.QuantumDarwinism.FiniteQuantumPOVMInformation
 open PhysProof.QuantumDarwinism.SpectrumBroadcastPointerDephasing
 
-private def codeColumn (i : Fin 2) : State 3 2 :=
-  if i = 0 then threeBoxClusterCoherentPlus else threeBoxClusterCoherentMinus
-private def codeColumns : Matrix (Configuration 3 2) (Fin 2) ℂ :=
-  fun x i => codeColumn i x
-private def encodedKet (ψ : Ket (Fin 2)) : Ket (Configuration 3 2) where
-  vec := fun x => threeBoxClusterLogicalState ψ x
-  normalized' := by
-    rw [← EuclideanSpace.norm_sq_eq, threeBoxClusterLogicalState_norm]
-    norm_num
-
-private theorem codeColumns_mulVec (ψ : Ket (Fin 2)) :
-    codeColumns *ᵥ ψ.vec = (encodedKet ψ).vec := by
-  ext x
-  simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, codeColumns, codeColumn,
-    encodedKet, threeBoxClusterLogicalState, mul_comm]
-
-private theorem encoder_pure (ψ : Ket (Fin 2)) :
-    threeBoxClusterEncodingChannel (MState.pure ψ) = MState.pure (encodedKet ψ) := by
-  apply MState.ext_m
-  change (MatrixMap.of_kraus (fun _ : Unit => codeColumns)
-    (fun _ : Unit => codeColumns)) (MState.pure ψ).m = _
-  simp only [MatrixMap.of_kraus, Fintype.sum_unique, LinearMap.coe_mk, AddHom.coe_mk]
-  change codeColumns * Matrix.vecMulVec ψ.vec (star ψ.vec) * codeColumns.conjTranspose =
-    Matrix.vecMulVec (encodedKet ψ).vec (star (encodedKet ψ).vec)
-  rw [Matrix.mul_vecMulVec, Matrix.vecMulVec_mul, ← Matrix.star_mulVec, codeColumns_mulVec]
-
-private theorem ofEquiv_apply_relabel {a b : Type*} [Fintype a] [DecidableEq a]
-    [Fintype b] [DecidableEq b] (e : a ≃ b) (ρ : MState a) :
-    CPTPMap.ofEquiv e ρ = ρ.relabel e.symm := by
-  apply MState.ext_m
-  ext i j
-  change (Matrix.of (fun r s => if e s = r then (1 : ℂ) else 0) * ρ.m *
-    (Matrix.of (fun r s => if e s = r then (1 : ℂ) else 0))ᴴ) i j =
-    ρ.m (e.symm i) (e.symm j)
-  have h1 : ∀ (x : a) (k : b), e x = k ↔ x = e.symm k := fun x k => (e.eq_symm_apply).symm
-  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.of_apply, h1]
-  simp
-
-private theorem cptp_traceRight_apply {d₁ d₂ : Type*} [Fintype d₁] [DecidableEq d₁]
-    [Fintype d₂] [DecidableEq d₂] (ρ : MState (d₁ × d₂)) :
-    (CPTPMap.traceRight (d₁ := d₁) (d₂ := d₂)) ρ = ρ.traceRight := by
-  apply MState.ext_m
-  ext i j
-  change (∑ k : d₂,
-    Matrix.of (fun (r : d₁) (p : d₁ × d₂) => if p.1 = r ∧ p.2 = k then (1 : ℂ) else 0) * ρ.m *
-      (Matrix.of (fun (r : d₁) (p : d₁ × d₂) => if p.1 = r ∧ p.2 = k then (1 : ℂ) else 0))ᴴ) i j =
-    ∑ k : d₂, ρ.m (i, k) (j, k)
-  rw [Matrix.sum_apply]
-  apply Finset.sum_congr rfl
-  intro k _
-  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.of_apply,
-    Fintype.sum_prod_type]
-  simp [ite_and, apply_ite]
-
-private theorem erasure_pure (A : Finset (Vertex 3)) (ψ : Ket (Fin 2)) :
-    threeBoxClusterRegionErasure A (MState.pure (encodedKet ψ)) =
-      reducedMState (threeBoxClusterLogicalState ψ) (threeBoxClusterLogicalState_norm ψ) A := by
-  rw [reducedMState_eq_traceRight, threeBoxClusterRegionErasure, CPTPMap.compose_eq,
-    cptp_traceRight_apply, ofEquiv_apply_relabel]
-  congr 1
-
 def threeBoxClusterRegionNoise (A : Finset (Vertex 3)) :
     CPTPMap (Fin 2) (RegionConfiguration 2 A) :=
   threeBoxClusterRegionErasure A ∘ₘ threeBoxClusterEncodingChannel
@@ -94,7 +33,8 @@ private theorem noise_pure (A : Finset (Vertex 3))
     (hA : ¬ ((1, 2) ∈ A ∧ (1, 1) ∈ A ∧ ((0, 1) ∈ A ∨ (0, 0) ∈ A)))
     (ψ : Ket (Fin 2)) :
     (threeBoxClusterRegionNoise A (MState.pure ψ)).m = prepareMap A (MState.pure ψ).m := by
-  rw [threeBoxClusterRegionNoise, CPTPMap.compose_eq, encoder_pure, erasure_pure]
+  rw [threeBoxClusterRegionNoise, CPTPMap.compose_eq, threeBoxClusterEncodingChannel_pure,
+    threeBoxClusterRegionErasure_pure]
   change reducedDensity (ψ 0 • threeBoxClusterCoherentPlus +
     ψ 1 • threeBoxClusterCoherentMinus) A = _
   rw [threeBoxClusterCoherent_reducedDensity_dephased A hA]
@@ -179,17 +119,6 @@ private theorem dephase_reference {R : Type*} [Fintype R] [DecidableEq R]
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.single, mul_ite, ite_mul, ite_and]
 
-private theorem product_compose {a b c R : Type*}
-    [Fintype a] [Fintype b] [Fintype c] [Fintype R]
-    [DecidableEq a] [DecidableEq b] [DecidableEq c] [DecidableEq R]
-    (T : CPTPMap b c) (U : CPTPMap a b) :
-    (T.prod (CPTPMap.id (dIn := R))) ∘ₘ (U.prod (CPTPMap.id (dIn := R))) =
-      (T ∘ₘ U).prod (CPTPMap.id (dIn := R)) := by
-  apply CPTPMap.ext
-  dsimp only [CPTPMap.compose, CPTPMap.prod, CPTPMap.id]
-  rw [← MatrixMap.kron_comp_distrib]
-  rfl
-
 private theorem binary_mixture_separable {d R : Type*}
     [Fintype d] [DecidableEq d] [Fintype R] [DecidableEq R]
     (σ : Fin 2 → MState d) (τ : Fin 2 → MState R) (w : ProbDistribution (Fin 2))
@@ -243,7 +172,7 @@ private theorem reference_mixture {R : Type*} [Fintype R] [DecidableEq R]
   have hf := (threeBoxClusterRegionNoise_dephasing_iff A).mpr hA
   have hω : ((threeBoxClusterRegionNoise A).prod (CPTPMap.id (dIn := R))) ω =
       ((threeBoxClusterRegionNoise A).prod (CPTPMap.id (dIn := R))) (pointerDephase ω) := by
-    rw [← dephase_reference, ← CPTPMap.compose_eq, product_compose, hf]
+    rw [← dephase_reference, ← CPTPMap.compose_eq, cptpMap_prod_id_compose, hf]
   rw [hω, pointerDephase_eq_cq]
   apply HermitianMat.ext
   change ((threeBoxClusterRegionNoise A).prod (CPTPMap.id (dIn := R))).map

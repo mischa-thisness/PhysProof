@@ -212,15 +212,11 @@ example : ∀ k, backlog 7 7 k = 0 := backlog_eq_zero_of_le le_rfl
 end PhysProof.ProofEconomy
 
 namespace PhysProof.ProofEconomy
-assert_no_sorry Net.chain_capacity_isLeast
 assert_no_sorry Net.saturation
 assert_no_sorry Net.nonbottleneck_speedup_useless
 assert_no_sorry Net.speedup_le_amdahl
-assert_no_sorry bottleneck_migrates
 assert_no_sorry backlog_ge_linear
-assert_no_sorry backlog_unbounded
 assert_no_sorry backlog_eq_zero_of_le
-assert_no_sorry taoChain_le_canonicalization
 assert_no_sorry taoChain_generation_saturates
 assert_no_sorry taoNet_le_verification
 assert_pure_kernel Net.chain_capacity_isLeast

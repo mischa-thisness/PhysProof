@@ -22,8 +22,6 @@ namespace PhysProof
 noncomputable section
 
 open MeasureTheory Filter
-open scoped Topology BigOperators ContDiff
-open MeasureTheory Filter
 open scoped Topology BigOperators ContDiff InnerProductSpace Convolution
 namespace CoulombAtom
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]

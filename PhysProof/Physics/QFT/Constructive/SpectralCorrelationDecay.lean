@@ -474,14 +474,6 @@ example (u v : Space) (n : ℕ) :
 
 end TwoLevel
 
-assert_no_sorry laplaceOp_zero
-assert_no_sorry laplaceOp_add
-assert_no_sorry laplaceOp_isSelfAdjoint
-assert_no_sorry laplaceOp_eq_comp_sqrt
-assert_no_sorry laplaceOp_pow_nat
-assert_no_sorry norm_sub_zeroEnergy_pow_nat_le
-assert_no_sorry norm_sub_vacuum_pow_nat_le
-
 assert_pure_kernel correlation_diag
 assert_pure_kernel correlation_diag_eq_schwingerTwoPointB
 assert_pure_kernel norm_laplaceOp_le_of_gapped

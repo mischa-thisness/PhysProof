@@ -140,10 +140,6 @@ end PhysProof
 end
 
 namespace PhysProof
-
-end PhysProof
-
-namespace PhysProof
 assert_no_sorry AdjointBundle
 assert_no_sorry AssocTotalSpace
 assert_no_sorry CovariantDerivativeAssoc

@@ -126,10 +126,6 @@ example (c : Configuration L q) (A B : Finset (Vertex L)) :
       vonNeumannEntropy (productGround c) A + vonNeumannEntropy (productGround c) B := by
   simp
 
-example (Ω : State L q) (A : Finset (Vertex L)) :
-    vonNeumannEntropy Ω (A ∪ A) + vonNeumannEntropy Ω (A ∩ A) =
-      vonNeumannEntropy Ω A + vonNeumannEntropy Ω A := by simp
-
 example (Ω : State L q) (hΩ : ‖Ω‖ = 1) (A : Finset (Vertex L)) :
     vonNeumannEntropy Ω A ≤ vonNeumannEntropy Ω ∅ + vonNeumannEntropy Ω A := by
   simpa only [Finset.empty_union] using vonNeumannEntropy_union_le_add_general Ω hΩ ∅ A

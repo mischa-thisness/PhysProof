@@ -20,7 +20,6 @@ theorem universal_strong_kadison_kastler_stability :
     OAI.KadisonKastler.UniversalStrongStability.{u} :=
   OAI.KadisonKastler.universal_strong_stability.{u}
 
-assert_no_sorry universal_strong_kadison_kastler_stability
 assert_pure_kernel universal_strong_kadison_kastler_stability
 assert_shard_nolint_and_underscore_hyps_confined
 #lint only unusedPhysicsHyp sorryInDef in PhysProof

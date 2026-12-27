@@ -259,6 +259,21 @@ theorem bfMultiStep_bfSet (v : Nat) (rest : List BFInstruction) (s : BFState) :
 private def finalizationCode : List BFInstruction :=
   bfRight 1 ++ bfClear ++ bfRight 3 ++ bfMoveL 3 ++ bfLeft 4
 
+private theorem uint8_eq_zero_of_toNat (u : UInt8) (hu : u.toNat = 0) : u = 0 := by
+  cases u with | ofBitVec bv =>
+  exact congrArg UInt8.ofBitVec (BitVec.eq_of_toNat_eq hu)
+
+private theorem uint8_add_one_add_sub_one (a b : UInt8) (hb : b ≠ 0) :
+    a + 1 + (b - 1) = a + b := by
+  cases a with | ofBitVec av =>
+  cases b with | ofBitVec bvv =>
+  simp only [UInt8.add_def, UInt8.sub_def]
+  show UInt8.ofBitVec _ = UInt8.ofBitVec _
+  congr 1
+  have : bvv ≠ 0 := by
+    intro h; apply hb; exact congrArg UInt8.ofBitVec h
+  bv_omega
+
 theorem bfMultiStep_bfClear (rest : List BFInstruction) (s : BFState) :
     ∃ (nSteps : Nat) (s' : BFState),
       BFMultiStep nSteps (bfClear ++ rest, s) (rest, s') ∧
@@ -309,16 +324,13 @@ theorem bfMultiStep_bfClear (rest : List BFInstruction) (s : BFState) :
         have hptr_dec : stDec.pointer = st.pointer := by simp [stDec, BFState.write]
         have hcurr_dec : stDec.current = st.current - 1 := by
           simp [stDec, BFState.write, BFState.current, hptr_dec]
-        have uint8_zero : ∀ (u : UInt8), u.toNat = 0 → u = 0 := by
-          intro u hu; cases u with | ofBitVec bv =>
-          exact congrArg UInt8.ofBitVec (BitVec.eq_of_toNat_eq hu)
         have hn_pos : 0 < n := by
           rw [← hn]
-          exact Nat.pos_of_ne_zero (fun habs => hzero (uint8_zero _ habs))
+          exact Nat.pos_of_ne_zero (fun habs => hzero (uint8_eq_zero_of_toNat _ habs))
         have hlt : stDec.current.toNat < n := by
           rw [hcurr_dec, ← hn]
           have hne : st.current.toNat ≠ 0 :=
-            fun habs => hzero (uint8_zero _ habs)
+            fun habs => hzero (uint8_eq_zero_of_toNat _ habs)
           rw [UInt8.toNat_sub]
           have h1 : (1 : UInt8).toNat = 1 := by decide +kernel
           rw [h1]; omega
@@ -446,16 +458,13 @@ theorem bfMultiStep_bfMoveL (d : Nat) (hd : d > 0)
       have hcurrDec : stDec.current = st.current - 1 := by
         simp only [BFState.current, hptrDec, htapeDec_at_src]
 
-      have uint8_zero : ∀ (u : UInt8), u.toNat = 0 → u = 0 := by
-        intro u hu; cases u with | ofBitVec bv =>
-        exact congrArg UInt8.ofBitVec (BitVec.eq_of_toNat_eq hu)
       have hn_pos : 0 < n := by
         rw [← hn]
-        exact Nat.pos_of_ne_zero (fun habs => hzero (uint8_zero _ habs))
+        exact Nat.pos_of_ne_zero (fun habs => hzero (uint8_eq_zero_of_toNat _ habs))
       have hlt : stDec.current.toNat < n := by
         rw [hcurrDec, ← hn]
         have hne : st.current.toNat ≠ 0 :=
-          fun habs => hzero (uint8_zero _ habs)
+          fun habs => hzero (uint8_eq_zero_of_toNat _ habs)
         rw [UInt8.toNat_sub]
         have h1 : (1 : UInt8).toNat = 1 := by decide +kernel
         rw [h1]; omega
@@ -523,17 +532,7 @@ theorem bfMultiStep_bfMoveL (d : Nat) (hd : d > 0)
       ·
         rw [hptrDec] at hdestIH
         rw [hdestIH, htapeDec_at_dest, hcurrDec]
-        suffices harith : ∀ (a b : UInt8), b ≠ 0 → a + 1 + (b - 1) = a + b by
-          exact harith _ _ hzero
-        intro a b hb
-        cases a with | ofBitVec av =>
-        cases b with | ofBitVec bvv =>
-        simp only [UInt8.add_def, UInt8.sub_def]
-        show UInt8.ofBitVec _ = UInt8.ofBitVec _
-        congr 1
-        have : bvv ≠ 0 := by
-          intro h; apply hb; exact congrArg UInt8.ofBitVec h
-        bv_omega
+        exact uint8_add_one_add_sub_one _ _ hzero
       ·
         intro i hi1 hi2
         rw [hptrDec] at hotherIH
@@ -640,13 +639,10 @@ theorem bfMultiStep_bfMoveR (d : Nat) (hd : d > 0)
         simp [stDec, BFState.write, houtL, stInc, houtR]
       have hcurrDec : stDec.current = st.current - 1 := by
         simp [BFState.current, hptrDec, htapeDec_at_src]
-      have uint8_zero : ∀ (u : UInt8), u.toNat = 0 → u = 0 := by
-        intro u hu; cases u with | ofBitVec bv =>
-        exact congrArg UInt8.ofBitVec (BitVec.eq_of_toNat_eq hu)
       have hlt : stDec.current.toNat < n := by
         rw [hcurrDec, ← hn]
         have hne : st.current.toNat ≠ 0 :=
-          fun habs => hzero (uint8_zero _ habs)
+          fun habs => hzero (uint8_eq_zero_of_toNat _ habs)
         rw [UInt8.toNat_sub]
         have h1 : (1 : UInt8).toNat = 1 := by decide +kernel
         rw [h1]; omega
@@ -695,12 +691,7 @@ theorem bfMultiStep_bfMoveR (d : Nat) (hd : d > 0)
         hptrDec ▸ hzeroIH, ?_, hptrDec ▸ hptrIH, ?_,
         hinpIH.trans hinpDec, houtIH.trans houtDec⟩
       · rw [hptrDec] at hdestIH; rw [hdestIH, htapeDec_at_dest, hcurrDec]
-        suffices ∀ (a b : UInt8), b ≠ 0 → a + 1 + (b - 1) = a + b by exact this _ _ hzero
-        intro a b hb; cases a with | ofBitVec av => cases b with | ofBitVec bvv =>
-        simp only [UInt8.add_def, UInt8.sub_def]
-        show UInt8.ofBitVec _ = UInt8.ofBitVec _; congr 1
-        have : bvv ≠ 0 := by intro h; apply hb; exact congrArg UInt8.ofBitVec h
-        bv_omega
+        exact uint8_add_one_add_sub_one _ _ hzero
       · intro i hi1 hi2; rw [hptrDec] at hotherIH
         rw [hotherIH i hi1 hi2]; exact htapeDec_other i hi1 hi2
 
@@ -852,12 +843,9 @@ theorem bfMultiStep_bfSplitR (d1 d2 : Nat)
         simp [stDec, BFState.write, houtLft, stI2, houtR2, stI1, houtR1]
       have hcurrD : stDec.current = st.current - 1 := by
         simp [BFState.current, hptrDec, htD_src]
-      have uint8_zero : ∀ (u : UInt8), u.toNat = 0 → u = 0 := by
-        intro u hu; cases u with | ofBitVec bv =>
-        exact congrArg UInt8.ofBitVec (BitVec.eq_of_toNat_eq hu)
       have hlt : stDec.current.toNat < n := by
         rw [hcurrD, ← hn]
-        have hne : st.current.toNat ≠ 0 := fun habs => hzero (uint8_zero _ habs)
+        have hne : st.current.toNat ≠ 0 := fun habs => hzero (uint8_eq_zero_of_toNat _ habs)
         rw [UInt8.toNat_sub]; have h1 : (1 : UInt8).toNat = 1 := by decide +kernel
         rw [h1]; omega
       obtain ⟨kIH, s'IH, hmIH, hz, hd1', hd2', hpIH, hoIH, hiIH, hooIH⟩ :=
@@ -917,19 +905,9 @@ theorem bfMultiStep_bfSplitR (d1 d2 : Nat)
       refine ⟨1 + bs + kIH, s'IH, hFull, hptrDec ▸ hz, ?_, ?_,
         hptrDec ▸ hpIH, ?_, hiIH.trans hinpD, hooIH.trans houtD⟩
       · rw [hptrDec] at hd1'; rw [hd1', htD_d1, hcurrD]
-        suffices ∀ (a b : UInt8), b ≠ 0 → a + 1 + (b - 1) = a + b by exact this _ _ hzero
-        intro a b hb; cases a with | ofBitVec av => cases b with | ofBitVec bvv =>
-        simp only [UInt8.add_def, UInt8.sub_def]
-        show UInt8.ofBitVec _ = UInt8.ofBitVec _; congr 1
-        have : bvv ≠ 0 := by intro h; apply hb; exact congrArg UInt8.ofBitVec h
-        bv_omega
+        exact uint8_add_one_add_sub_one _ _ hzero
       · rw [hptrDec] at hd2'; rw [hd2', htD_d2, hcurrD]
-        suffices ∀ (a b : UInt8), b ≠ 0 → a + 1 + (b - 1) = a + b by exact this _ _ hzero
-        intro a b hb; cases a with | ofBitVec av => cases b with | ofBitVec bvv =>
-        simp only [UInt8.add_def, UInt8.sub_def]
-        show UInt8.ofBitVec _ = UInt8.ofBitVec _; congr 1
-        have : bvv ≠ 0 := by intro h; apply hb; exact congrArg UInt8.ofBitVec h
-        bv_omega
+        exact uint8_add_one_add_sub_one _ _ hzero
       · intro i hi0 hi1 hi2; rw [hptrDec] at hoIH
         rw [hoIH i hi0 hi1 hi2]; exact htD_o i hi0 hi1 hi2
 
@@ -2364,6 +2342,24 @@ theorem dispatchBlocks_nonmatching
     exact bfMultiStep_trans
       (BFMultiStep_append_suffix _ h₁) h₂
 
+private theorem mapIdx_compileInstruction_cons (base : Nat) (hd : RMInstruction)
+    (tl : List RMInstruction) :
+    (List.mapIdx (fun k instr => compileInstruction (base + k) instr) (hd :: tl)).flatten =
+      compileInstruction base hd ++
+      (tl.mapIdx (fun i instr => compileInstruction ((base + 1) + i) instr)).flatten := by
+  have hflatten_eq : (List.mapIdx (fun k instr =>
+      compileInstruction (base + k) instr) (hd :: tl)).flatten =
+    compileInstruction base hd ++
+    (tl.mapIdx (fun i instr =>
+      compileInstruction (base + (i + 1)) instr)).flatten := by
+    rw [List.mapIdx_cons]; simp [Nat.add_zero, List.flatten_cons]
+  have hfun_eq : (fun i (instr : RMInstruction) =>
+      compileInstruction (base + (i + 1)) instr) =
+    (fun i (instr : RMInstruction) =>
+      compileInstruction ((base + 1) + i) instr) := by
+    funext i instr; congr 1; omega
+  rw [hflatten_eq, hfun_eq]
+
 private theorem postIncBlocks
     (instrs : List RMInstruction) (base nRegs : Nat)
     (pc : UInt8) (nextPc : UInt8) (regs : Fin nRegs → Nat)
@@ -2382,22 +2378,10 @@ private theorem postIncBlocks
   | nil =>
     exact ⟨0, s, BFMultiStep.refl _, hstate, fun _ _ _ _ _ => rfl⟩
   | cons hd tl ih =>
-    have hflatten_eq : (List.mapIdx (fun k instr =>
-        compileInstruction (base + k) instr) (hd :: tl)).flatten =
-      compileInstruction base hd ++
-      (tl.mapIdx (fun i instr =>
-        compileInstruction (base + (i + 1)) instr)).flatten := by
-      rw [List.mapIdx_cons]; simp [Nat.add_zero, List.flatten_cons]
-    rw [hflatten_eq, List.append_assoc]
+    rw [mapIdx_compileInstruction_cons, List.append_assoc]
     have hne_hd : UInt8.ofNat base ≠ pc := hne 0 (by simp)
     obtain ⟨n₁, s₁, h₁, hs₁, hoc₁⟩ :=
       dispatchBlock_nonmatching base hd nRegs 1 pc nextPc regs s hstate hne_hd
-    have hfun_eq : (fun i (instr : RMInstruction) =>
-        compileInstruction (base + (i + 1)) instr) =
-      (fun i (instr : RMInstruction) =>
-        compileInstruction ((base + 1) + i) instr) := by
-      funext i instr; congr 1; omega
-    rw [hfun_eq]
     have hne' : ∀ k, k < tl.length → UInt8.ofNat ((base + 1) + k) ≠ pc := by
       intro k hk
       have : k + 1 < (hd :: tl).length := by simp; omega
@@ -2439,13 +2423,7 @@ private theorem processAllDispatchBlocks_inc
   induction instrs generalizing s startIdx with
   | nil => simp [List.length] at hIncPos
   | cons hd tl ih =>
-    have hflatten_eq : (List.mapIdx (fun k instr =>
-        compileInstruction (startIdx + k) instr) (hd :: tl)).flatten =
-      compileInstruction startIdx hd ++
-      (tl.mapIdx (fun i instr =>
-        compileInstruction (startIdx + (i + 1)) instr)).flatten := by
-      rw [List.mapIdx_cons]; simp [Nat.add_zero, List.flatten_cons]
-    rw [hflatten_eq, List.append_assoc]
+    rw [mapIdx_compileInstruction_cons, List.append_assoc]
     by_cases heq : startIdx = incIdx
     ·
       subst heq
@@ -2469,12 +2447,6 @@ private theorem processAllDispatchBlocks_inc
         ·
           simp only [newRegs, hir, ↓reduceIte]
           exact hregsOther₁ i hir
-      have hfun_eq : (fun i (instr : RMInstruction) =>
-          compileInstruction (startIdx + (i + 1)) instr) =
-        (fun i (instr : RMInstruction) =>
-          compileInstruction ((startIdx + 1) + i) instr) := by
-        funext i instr; congr 1; omega
-      rw [hfun_eq]
       have hne : ∀ k, k < tl.length → UInt8.ofNat ((startIdx + 1) + k) ≠ pc := by
         intro k hk
         rw [← hpc_eq]; intro heq'
@@ -2514,12 +2486,6 @@ private theorem processAllDispatchBlocks_inc
       obtain ⟨n₁, s₁, h₁, hs₁, hoc₁⟩ :=
         dispatchBlock_nonmatching startIdx hd nRegs 1 pc nextPc regs s
           hstate hne_hd
-      have hfun_eq : (fun i (instr : RMInstruction) =>
-          compileInstruction (startIdx + (i + 1)) instr) =
-        (fun i (instr : RMInstruction) =>
-          compileInstruction ((startIdx + 1) + i) instr) := by
-        funext i instr; congr 1; omega
-      rw [hfun_eq]
       have hIncPos' : incIdx - (startIdx + 1) < tl.length := by
         simp [List.length_cons] at hIncPos; omega
       have hIncInstr' : tl[incIdx - (startIdx + 1)]'(by
@@ -2595,13 +2561,7 @@ private theorem processAllDispatchBlocks_dec
   induction instrs generalizing s startIdx with
   | nil => simp [List.length] at hDecPos
   | cons hd tl ih =>
-    have hflatten_eq : (List.mapIdx (fun k instr =>
-        compileInstruction (startIdx + k) instr) (hd :: tl)).flatten =
-      compileInstruction startIdx hd ++
-      (tl.mapIdx (fun i instr =>
-        compileInstruction (startIdx + (i + 1)) instr)).flatten := by
-      rw [List.mapIdx_cons]; simp [Nat.add_zero, List.flatten_cons]
-    rw [hflatten_eq, List.append_assoc]
+    rw [mapIdx_compileInstruction_cons, List.append_assoc]
     by_cases heq : startIdx = decIdx
     ·
       subst heq
@@ -2629,12 +2589,6 @@ private theorem processAllDispatchBlocks_dec
           · simp [show regs ⟨r, hr⟩ = 0 from by omega]
         · simp only [newRegs, hir, ↓reduceIte]
           exact hregsOther₁ i hir
-      have hfun_eq : (fun i (instr : RMInstruction) =>
-          compileInstruction (startIdx + (i + 1)) instr) =
-        (fun i (instr : RMInstruction) =>
-          compileInstruction ((startIdx + 1) + i) instr) := by
-        funext i instr; congr 1; omega
-      rw [hfun_eq]
       have hne : ∀ k, k < tl.length → UInt8.ofNat ((startIdx + 1) + k) ≠ pc := by
         intro k hk
         rw [← hpc_eq]; intro heq'
@@ -2681,12 +2635,6 @@ private theorem processAllDispatchBlocks_dec
       obtain ⟨n₁, s₁, h₁, hs₁, hoc₁⟩ :=
         dispatchBlock_nonmatching startIdx hd nRegs 1 pc nextPc regs s
           hstate hne_hd
-      have hfun_eq : (fun i (instr : RMInstruction) =>
-          compileInstruction (startIdx + (i + 1)) instr) =
-        (fun i (instr : RMInstruction) =>
-          compileInstruction ((startIdx + 1) + i) instr) := by
-        funext i instr; congr 1; omega
-      rw [hfun_eq]
       have hDecPos' : decIdx - (startIdx + 1) < tl.length := by
         simp [List.length_cons] at hDecPos; omega
       have hDecInstr' : tl[decIdx - (startIdx + 1)]'(by
@@ -2869,13 +2817,7 @@ private theorem postHaltBlocks
     obtain ⟨hptr, hc0, _⟩ := hstate
     exact ⟨0, s, BFMultiStep.refl _, hptr, hc0⟩
   | cons hd tl ih =>
-    have hflatten_eq : (List.mapIdx (fun k instr =>
-        compileInstruction (base + k) instr) (hd :: tl)).flatten =
-      compileInstruction base hd ++
-      (tl.mapIdx (fun i instr =>
-        compileInstruction (base + (i + 1)) instr)).flatten := by
-      rw [List.mapIdx_cons]; simp [Nat.add_zero, List.flatten_cons]
-    rw [hflatten_eq, List.append_assoc]
+    rw [mapIdx_compileInstruction_cons, List.append_assoc]
     have hbase_lt : base < 256 := by
       simp [List.length_cons] at hSmall; omega
     have hne : UInt8.ofNat base ≠ (0 : UInt8) := by
@@ -2884,12 +2826,6 @@ private theorem postHaltBlocks
       simp [UInt8.toNat_ofNat] at this; omega
     obtain ⟨n₁, s₁, h₁, hs₁, _⟩ :=
       dispatchBlock_nonmatching base hd nRegs 0 0 nextPc regs s hstate hne
-    have hfun_eq : (fun i (instr : RMInstruction) =>
-        compileInstruction (base + (i + 1)) instr) =
-      (fun i (instr : RMInstruction) =>
-        compileInstruction ((base + 1) + i) instr) := by
-      funext i instr; congr 1; omega
-    rw [hfun_eq]
     have hSmall' : base + 1 + tl.length ≤ 256 := by
       simp [List.length_cons] at hSmall; omega
     obtain ⟨n₂, s₂, h₂, hptr₂, hc0₂⟩ :=
@@ -2917,13 +2853,7 @@ private theorem processAllDispatchBlocks
   induction instrs generalizing s startIdx with
   | nil => simp [List.length] at hHaltPos
   | cons hd tl ih =>
-    have hflatten_eq : (List.mapIdx (fun k instr =>
-        compileInstruction (startIdx + k) instr) (hd :: tl)).flatten =
-      compileInstruction startIdx hd ++
-      (tl.mapIdx (fun i instr =>
-        compileInstruction (startIdx + (i + 1)) instr)).flatten := by
-      rw [List.mapIdx_cons]; simp [Nat.add_zero, List.flatten_cons]
-    rw [hflatten_eq, List.append_assoc]
+    rw [mapIdx_compileInstruction_cons, List.append_assoc]
     by_cases heq : startIdx = haltIdx
     ·
       subst heq
@@ -2936,12 +2866,6 @@ private theorem processAllDispatchBlocks
           hstate hpc_eq
       have hs₁_ids : InterDispatchState nRegs 0 0 nextPc regs s₁ :=
         ⟨hptr₁, hc0₁, hc1₁, hc2₁, hc3₁, hc4₁, hregs₁, hinp₁, hout₁⟩
-      have hfun_eq : (fun i (instr : RMInstruction) =>
-          compileInstruction (startIdx + (i + 1)) instr) =
-        (fun i (instr : RMInstruction) =>
-          compileInstruction ((startIdx + 1) + i) instr) := by
-        funext i instr; congr 1; omega
-      rw [hfun_eq]
       have hSmall' : startIdx + 1 + tl.length ≤ 256 := by
         simp [List.length_cons] at hSmall; omega
       obtain ⟨n₂, s₂, h₂, hptr₂, hc0₂⟩ :=
@@ -2958,12 +2882,6 @@ private theorem processAllDispatchBlocks
       obtain ⟨n₁, s₁, h₁, hs₁, _⟩ :=
         dispatchBlock_nonmatching startIdx hd nRegs 1 pc nextPc regs s
           hstate hne_hd
-      have hfun_eq : (fun i (instr : RMInstruction) =>
-          compileInstruction (startIdx + (i + 1)) instr) =
-        (fun i (instr : RMInstruction) =>
-          compileInstruction ((startIdx + 1) + i) instr) := by
-        funext i instr; congr 1; omega
-      rw [hfun_eq]
       have hHaltPos' : haltIdx - (startIdx + 1) < tl.length := by
         simp [List.length_cons] at hHaltPos; omega
       have hHaltInstr' :

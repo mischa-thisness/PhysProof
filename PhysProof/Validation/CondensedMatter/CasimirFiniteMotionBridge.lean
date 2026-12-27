@@ -63,13 +63,6 @@ theorem zero_lever_control :
     secantGradient (quadraticForce 0 1 2 0) 4 0 0 1 = 0 := by
   norm_num [torque, secantGradient]
 
-theorem casimir_secant_enclosure_matches_derived (F : ℝ → ℝ) (k b z x A C : ℝ)
-    (hF : ContDiff ℝ 2 F) (hC : CurvatureBound F z (-b * x) C)
-    (hb : 0 < b) (hx : x ≠ 0) (hA : |x| ≤ A) :
-    deriv F z ∈ Set.Icc (secantGradient F k b z x - C * b * A / 2)
-      (secantGradient F k b z x + C * b * A / 2) :=
-  tangent_gradient_interval F k b z x A C hF hC hb hx hA
-
 theorem casimir_symmetric_gradient_matches_derived :
     symmetricGradient (quadraticForce 0 1 2 0) 0 (1/10) = deriv (quadraticForce 0 1 2 0) 0 ∧
     |secantGradient (quadraticForce 0 1 2 0) 4 1 0 (1/10) -
@@ -362,7 +355,6 @@ assert_pure_kernel finite_motion_populated
 assert_pure_kernel opposite_excursion_control
 assert_pure_kernel zero_amplitude_control
 assert_pure_kernel zero_lever_control
-assert_pure_kernel casimir_secant_enclosure_matches_derived
 assert_pure_kernel casimir_symmetric_gradient_matches_derived
 assert_pure_kernel cas_fin_w6_quadratic_secant_midpoint_matches_derived
 assert_pure_kernel cas_fin_w6_populated_margin_enclosure_matches_derived

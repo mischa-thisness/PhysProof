@@ -80,12 +80,6 @@ theorem bdAction_singleton {C : Type*} [CausalSet C] [DecidableEq C]
     benincasaDowkerAction (C := C) d maxK = 0 := by
   simp [benincasaDowkerAction]
 
-opaque BDActionContinuumLimitHolds : Prop
-axiom BDActionContinuumLimitHolds.placeholder : BDActionContinuumLimitHolds
-
-theorem bdAction_continuum_limit : BDActionContinuumLimitHolds :=
-  BDActionContinuumLimitHolds.placeholder
-
 private instance causalSetFin (n : ℕ) : CausalSet (Fin n) where
   toPartialOrder := inferInstance
   toLocallyFiniteOrder := inferInstance
@@ -144,5 +138,4 @@ namespace PhysProof.Pregeometry
 assert_no_sorry bdAction_singleton
 assert_no_sorry bdAction_2d_single_element_example
 assert_no_sorry bdAction_2d_chain_example
-assert_no_sorry bdAction_continuum_limit
 end PhysProof.Pregeometry

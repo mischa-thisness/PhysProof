@@ -218,7 +218,6 @@ instance instIsTopologicalGroupAut : IsTopologicalGroup Aut := inferInstance
 end PhysProof.Octonion
 
 assert_no_sorry PhysProof.Octonion.automorphismSubgroup
-assert_no_sorry PhysProof.Octonion.normSq_mul
 assert_pure_kernel PhysProof.Octonion.Aut
 assert_pure_kernel PhysProof.Octonion.normSq_mul
 assert_pure_kernel PhysProof.Octonion.inverse_formula

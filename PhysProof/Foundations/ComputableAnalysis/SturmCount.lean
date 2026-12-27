@@ -1,7 +1,6 @@
 import PhysProof.Foundations.ComputableAnalysis.FiniteDimSpectral
 import PhysProof.Analysis.Hermitian.CauchyInterlacing
 import PhysProof.Util.AssertPureKernel
-import Mathlib.Util.AssertNoSorry
 
 /-! Jacobi eigenvalue count with a minor guard — Sign changes in leading principal minors count eigenvalues for a rational Hermitian matrix when the shifted leading minors are nonzero. -/
 
@@ -390,17 +389,6 @@ theorem flagB_eq_count_step_needs_nonvanishing :
   omega
 
 end PhysProof
-
-assert_no_sorry PhysProof.countEigsBelow_eq_spectrum_count_proved
-assert_no_sorry PhysProof.countEigsBelow_eq_spectrum_count_proved'
-assert_no_sorry PhysProof.prefixChanges_eq_blockCount
-assert_no_sorry PhysProof.flagB_eq_count_step
-assert_no_sorry PhysProof.flagB_eq_count_step_of_hminors
-assert_no_sorry PhysProof.blockCount_interlace
-assert_no_sorry PhysProof.leadPoly_eval_pos_iff_even
-assert_no_sorry PhysProof.flagB_eq_count_step_needs_nonvanishing
-assert_no_sorry PhysProof.hminors_diag12
-assert_no_sorry PhysProof.diag12_jacobi
 
 assert_pure_kernel PhysProof.countEigsBelow_eq_spectrum_count_proved
 assert_pure_kernel PhysProof.countEigsBelow_eq_spectrum_count_proved'

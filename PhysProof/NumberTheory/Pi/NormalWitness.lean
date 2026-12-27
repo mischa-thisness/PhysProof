@@ -1,7 +1,6 @@
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.Data.Nat.Log
-import Mathlib.Util.AssertNoSorry
 import PhysProof.NumberTheory.Pi.BorelNormality
 import PhysProof.NumberTheory.Pi.DigitDecidability
 import PhysProof.Util.AssertPureKernel
@@ -1986,18 +1985,6 @@ theorem borelNormal_and_not_computableMLRandom_witness :
     isBorelNormal_stoneham_two_three,
     stoneham_two_three_binarySeq_computable,
     computable_not_computableMLRandom _ stoneham_two_three_binarySeq_computable⟩
-
-assert_no_sorry summable_stoneham
-assert_no_sorry stoneham_pos
-assert_no_sorry stoneham_lt_one
-assert_no_sorry irrational_stoneham
-assert_no_sorry isBorelNormal_stoneham
-assert_no_sorry isBorelNormal_stoneham_two_three
-assert_no_sorry isBorelNormal_stoneham_ten_three
-assert_no_sorry isBorelNormal_stoneham_sixteen_three
-assert_no_sorry exists_isBorelNormal
-assert_no_sorry stoneham_two_three_binarySeq_computable
-assert_no_sorry borelNormal_and_not_computableMLRandom_witness
 
 assert_pure_kernel summable_stoneham
 assert_pure_kernel stoneham_pos

@@ -395,9 +395,6 @@ theorem normalized_norm_positive_control :
   norm_num [EuclideanSpace.inner_toLp_toLp, dotProduct, Fin.sum_univ_succ, Pi.single_apply]
 
 example : scale 2 1 = sqrtTwo := by norm_num [scale, sqrtTwo]
-example : Representation.IsIrreducible (normalizedRepresentation 0) :=
-  normalizedRepresentation_irreducible 0
-example (U : SU2) : (unitaryRepresentation 3) (U*U⁻¹) = 1 := by simp
 
 assert_pure_kernel BiPoly
 assert_pure_kernel pair

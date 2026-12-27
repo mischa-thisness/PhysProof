@@ -2,7 +2,6 @@ import PhysProof.Physics.QFT.Constructive.WilsonStrongCouplingDecay
 import PhysProof.Physics.QFT.Constructive.WilsonOpenPathSelection
 import PhysProof.Physics.QFT.Constructive.WilsonReflectedRectangle
 import PhysProof.Physics.QFT.Constructive.RectangleHaarPoint
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Rectangular Wilson loops as a certified M2 observable class — The rectangular Wilson loop observable of any extent `I × J` is a bounded, Borel-measurable. -/
@@ -315,38 +314,6 @@ example (x : Site 4 4) : loopObservable (N := 2) (rectangleLoop x 1 1 3 2) 1 = 1
   loopObservable_rectangle_self (by decide) 1 x 1 3 2
 
 example : (0 : ℝ) < 1 / 320 ∧ (1 / 320 : ℝ) ≤ 1 / 160 ∧ (1 / 160 : ℝ) < 1 / 80 := by norm_num
-
-assert_no_sorry mem_walkEdges
-assert_no_sorry card_walkEdges_le
-assert_no_sorry mem_rectangleEdges
-assert_no_sorry card_rectangleEdges_le
-assert_no_sorry loopHolonomy_dependsOn_walkEdges
-assert_no_sorry loopObservable_dependsOn_walkEdges
-assert_no_sorry rectangleObservable_dependsOn
-assert_no_sorry loopObservable_siteGauge_of_closed
-assert_no_sorry rectangleObservable_siteGauge
-assert_no_sorry measurable_rectangleObservable
-assert_no_sorry abs_rectangleObservable_le_one
-assert_no_sorry integral_rectangleObservable_eq_wilsonW
-assert_no_sorry abs_covariance_rectangles_exponential
-assert_no_sorry abs_covariance_rectangles_uniform
-assert_no_sorry loopHolonomy_rectangle_self
-assert_no_sorry loopHolonomy_rectangle_I_zero
-assert_no_sorry loopHolonomy_rectangle_zero_J
-assert_no_sorry loopObservable_eq_one_of_holonomy_one
-assert_no_sorry loopObservable_rectangle_self
-assert_no_sorry covariance_rectangle_self_eq_zero
-assert_no_sorry four_rectangle_supports_card
-assert_no_sorry four_rectangle_supports_disjoint
-assert_no_sorry four_rectangle_touching_disjoint
-assert_no_sorry four_rectangles_separated_one
-assert_no_sorry fourRectangleA_hits
-assert_no_sorry fourRectangleB_hits
-assert_no_sorry four_rectangle_observables_nonconstant
-assert_no_sorry four_rectangle_variance_pos
-assert_no_sorry four_rectangle_covariance_le_three_tenths
-assert_no_sorry four_rectangle_m2_witness
-assert_no_sorry four_rectangle_zero_coupling_control
 
 assert_pure_kernel mem_walkEdges
 assert_pure_kernel fst_mem_walkEdges

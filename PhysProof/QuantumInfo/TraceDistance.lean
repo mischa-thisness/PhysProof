@@ -160,54 +160,56 @@ theorem traceDistance_pos_of_ne {ρ σ : MState d} (h : ρ ≠ σ) : 0 < TrDista
   intro hz
   exact h ((traceDistance_eq_zero_iff ρ σ).mp hz.symm)
 
-theorem traceDistance_le_one (ρ σ : MState d) : TrDistance ρ σ ≤ 1 := by
+theorem trDistance_eq_posPart_trace {d : Type*} [Fintype d] [DecidableEq d]
+    (ρ σ : MState d) :
+    TrDistance ρ σ = (ρ.M - σ.M)⁺.trace := by
   let A : HermitianMat d ℂ := ρ.M - σ.M
-  have hpos : A⁺.trace = TrDistance ρ σ := by
-    have h2 : 2 * A⁺.trace = A.trace + A.mat.traceNorm := by
-      rw [HermitianMat.posPart_eq_cfc_max, HermitianMat.trace_cfc_eq,
-        ← HermitianMat.sum_eigenvalues_eq_trace A,
-        Matrix.traceNorm_Hermitian_eq_sum_abs_eigenvalues A.H, Finset.mul_sum,
-        ← Finset.sum_add_distrib]
-      refine Finset.sum_congr rfl fun i _ => ?_
-      by_cases h : 0 ≤ A.H.eigenvalues i
-      · rw [max_eq_left h, abs_of_nonneg h]; ring
-      · rw [max_eq_right (le_of_not_ge h), abs_of_neg (lt_of_not_ge h)]; ring
-    have htr : A.trace = 0 := by
-      simp [A, ρ.tr, σ.tr]
-    rw [htr, zero_add] at h2
-    unfold TrDistance
-    change _ = (1 / 2 : ℝ) * A.mat.traceNorm
-    linarith
-  rw [← hpos]
-  have hle : A⁺.trace ≤ ⟪HermitianMat.projLE 0 A, ρ.M⟫ := by
-    have h1 : ⟪HermitianMat.projLE 0 A, A⟫ = A⁺.trace := by
-      have hm : (HermitianMat.projLE 0 A).mat * A.mat = A⁺.mat := by
-        rw [HermitianMat.projLE_zero_cfc]
-        calc (A.cfc (fun x => if 0 ≤ x then 1 else 0)).mat * A.mat
-          _ = (A.cfc (fun x => if 0 ≤ x then 1 else 0)).mat * (A.cfc id).mat := by
-              rw [HermitianMat.cfc_id]
-          _ = (A.cfc (fun x => (if 0 ≤ x then 1 else 0) * x)).mat :=
-              (HermitianMat.mat_cfc_mul_apply A _ _).symm
-          _ = A⁺.mat := by
-              rw [HermitianMat.posPart_eq_cfc_max]
-              congr 2
-              funext x
-              by_cases h : 0 ≤ x
-              · simp [h]
-              · simp [h, max_eq_right (le_of_not_ge h)]
-      rw [HermitianMat.inner_eq_re_trace, hm, HermitianMat.trace_eq_re_trace]
-    rw [← h1]
-    have h2 : ⟪HermitianMat.projLE 0 A, A⟫ =
-        ⟪HermitianMat.projLE 0 A, ρ.M⟫ - ⟪HermitianMat.projLE 0 A, σ.M⟫ :=
-      HermitianMat.inner_sub_left _ _ _
-    have hnn : 0 ≤ ⟪HermitianMat.projLE 0 A, σ.M⟫ :=
-      HermitianMat.inner_ge_zero (HermitianMat.projLE_nonneg 0 A) σ.nonneg
-    linarith
-  have hle1 : ⟪HermitianMat.projLE 0 A, ρ.M⟫ ≤ 1 := by
-    calc ⟪HermitianMat.projLE 0 A, ρ.M⟫
-      _ ≤ ⟪1, ρ.M⟫ := HermitianMat.inner_mono' ρ.nonneg (HermitianMat.projLE_le_one 0 A)
+  have h2 : 2 * A⁺.trace = A.trace + A.mat.traceNorm := by
+    rw [HermitianMat.posPart_eq_cfc_max, HermitianMat.trace_cfc_eq,
+      ← HermitianMat.sum_eigenvalues_eq_trace A,
+      Matrix.traceNorm_Hermitian_eq_sum_abs_eigenvalues A.H, Finset.mul_sum,
+      ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    by_cases h : 0 ≤ A.H.eigenvalues i
+    · rw [max_eq_left h, abs_of_nonneg h]; ring
+    · rw [max_eq_right (le_of_not_ge h), abs_of_neg (lt_of_not_ge h)]; ring
+  have htr : A.trace = 0 := by simp [A, ρ.tr, σ.tr]
+  rw [htr, zero_add] at h2
+  unfold TrDistance
+  change (1 / 2 : ℝ) * A.mat.traceNorm = A⁺.trace
+  linarith
+
+theorem inner_projLE_eq_trDistance {d : Type*} [Fintype d] [DecidableEq d]
+    (ρ σ : MState d) :
+    ⟪HermitianMat.projLE 0 (ρ.M - σ.M), ρ.M - σ.M⟫ = TrDistance ρ σ := by
+  let A : HermitianMat d ℂ := ρ.M - σ.M
+  have hm : (HermitianMat.projLE 0 A).mat * A.mat = A⁺.mat := by
+    rw [HermitianMat.projLE_zero_cfc]
+    calc (A.cfc (fun x => if 0 ≤ x then 1 else 0)).mat * A.mat
+      _ = (A.cfc (fun x => if 0 ≤ x then 1 else 0)).mat * (A.cfc id).mat := by
+          rw [HermitianMat.cfc_id]
+      _ = (A.cfc (fun x => (if 0 ≤ x then 1 else 0) * x)).mat :=
+          (HermitianMat.mat_cfc_mul_apply A _ _).symm
+      _ = A⁺.mat := by
+          rw [HermitianMat.posPart_eq_cfc_max]
+          congr 2
+          funext x
+          by_cases h : 0 ≤ x
+          · simp [h]
+          · simp [h, max_eq_right (le_of_not_ge h)]
+  rw [HermitianMat.inner_eq_re_trace, hm, ← HermitianMat.trace_eq_re_trace,
+    ← trDistance_eq_posPart_trace]
+
+theorem traceDistance_le_one (ρ σ : MState d) : TrDistance ρ σ ≤ 1 := by
+  rw [← inner_projLE_eq_trDistance, HermitianMat.inner_sub_left]
+  have hnn : 0 ≤ ⟪HermitianMat.projLE 0 (ρ.M - σ.M), σ.M⟫ :=
+    HermitianMat.inner_ge_zero (HermitianMat.projLE_nonneg 0 (ρ.M - σ.M)) σ.nonneg
+  have hle1 : ⟪HermitianMat.projLE 0 (ρ.M - σ.M), ρ.M⟫ ≤ 1 := by
+    calc ⟪HermitianMat.projLE 0 (ρ.M - σ.M), ρ.M⟫
+      _ ≤ ⟪1, ρ.M⟫ :=
+          HermitianMat.inner_mono' ρ.nonneg (HermitianMat.projLE_le_one 0 (ρ.M - σ.M))
       _ = ρ.M.trace := HermitianMat.one_inner ρ.M
       _ = 1 := ρ.tr
-  exact hle.trans hle1
+  linarith
 
 end TraceDistanceProps

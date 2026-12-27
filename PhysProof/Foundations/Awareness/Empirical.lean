@@ -27,7 +27,6 @@ noncomputable def rydbergIntervalExperiment : IntervalBenchmarkExperiment where
 theorem intervalBenchmarkExperiment_nonempty : Nonempty IntervalBenchmarkExperiment :=
   ⟨rydbergIntervalExperiment⟩
 
-assert_no_sorry intervalBenchmarkExperiment_nonempty
 assert_pure_kernel intervalBenchmarkExperiment_nonempty
 
 theorem rydbergIntervalExperiment_consistent :
@@ -110,10 +109,6 @@ theorem physproof_isAware_empirical :
 end PhysProof.Awareness
 
 namespace PhysProof.Awareness
-assert_no_sorry physproof_A4_empirical
-assert_no_sorry rydberg_relative_agreement
-assert_no_sorry rydberg_relative_agreement_tight
-assert_no_sorry physproof_isAware_empirical
 assert_pure_kernel physproof_A4_empirical
 assert_pure_kernel rydberg_relative_agreement
 assert_pure_kernel rydberg_relative_agreement_tight

@@ -373,6 +373,47 @@ private lemma insertNth_hasDerivAt (a : Fin 3) (y : Fin 2 → ℝ) (t : ℝ) :
   rw [hdir] at hc
   exact hc
 
+private lemma abs_h1sRadGrad_le (a : Fin 3) (x : Pos3) : |h1sRadGrad a x| ≤ h1sAmp := by
+  unfold h1sRadGrad
+  split_ifs with h0
+  · simp; exact (Real.rpow_pos_of_pos Real.pi_pos _).le
+  · have hle1 : |x a| ≤ ‖x‖ := by
+      have h1 : (x a) ^ 2 ≤ ‖x‖ ^ 2 := by
+        rw [EuclideanSpace.norm_sq_eq]
+        simpa [Real.norm_eq_abs, sq_abs] using
+          Finset.single_le_sum (f := fun i : Fin 3 => ‖x i‖ ^ 2)
+            (fun i _ => sq_nonneg _) (Finset.mem_univ a)
+      nlinarith [abs_nonneg (x a), sq_abs (x a), norm_nonneg x]
+    have hdiv : |x a / ‖x‖| ≤ 1 := by
+      rw [abs_div, abs_of_pos (norm_pos_iff.mpr h0)]
+      exact (div_le_one (norm_pos_iff.mpr h0)).mpr hle1
+    have hexp : Real.exp (-‖x‖) ≤ 1 := Real.exp_le_one_iff.mpr (by linarith [norm_nonneg x])
+    have ha_pos : 0 < h1sAmp := Real.rpow_pos_of_pos Real.pi_pos _
+    calc |-h1sAmp * (x a / ‖x‖) * Real.exp (-‖x‖)|
+        = h1sAmp * |x a / ‖x‖| * Real.exp (-‖x‖) := by
+          rw [abs_mul, abs_mul, abs_neg, abs_of_pos ha_pos, abs_of_pos (Real.exp_pos _)]
+      _ ≤ h1sAmp * 1 * 1 := by gcongr
+      _ = h1sAmp := by ring
+
+private lemma integrable_mul_h1sRadGrad (a : Fin 3) {φ : Pos3 → ℝ}
+    (hφ : Continuous φ) (hφC : HasCompactSupport φ) :
+    Integrable (fun x : Pos3 => φ x * h1sRadGrad a x) volume := by
+  have hdom : Integrable (fun x : Pos3 => |φ x| * h1sAmp) volume :=
+    (hφ.abs.mul continuous_const).integrable_of_hasCompactSupport
+      (HasCompactSupport.of_support_subset_isCompact hφC.isCompact fun x hx =>
+        subset_tsupport _ (by intro h0; apply hx; simp [h0]))
+  have hg_meas : Measurable (fun x : Pos3 => h1sRadGrad a x) := by
+    unfold h1sRadGrad
+    refine Measurable.ite (measurableSet_eq_fun measurable_id measurable_const)
+      measurable_const ?_
+    exact ((measurable_const.mul ((EuclideanSpace.proj a : Pos3 →L[ℝ] ℝ).continuous.measurable
+      |>.div continuous_norm.measurable)).mul
+      (Real.continuous_exp.comp continuous_norm.neg).measurable)
+  refine hdom.mono' (hφ.measurable.mul hg_meas).aestronglyMeasurable
+    (Eventually.of_forall fun x => ?_)
+  rw [Real.norm_eq_abs, abs_mul]
+  exact mul_le_mul_of_nonneg_left (abs_h1sRadGrad_le a x) (abs_nonneg _)
+
 private lemma h1s_hasWeakGrad_1d (a : Fin 3) (φ : Pos3 → ℝ)
     (hφ : ContDiff ℝ ∞ φ) (hφC : HasCompactSupport φ) :
     (∫ x : Pos3, fderiv ℝ φ x (EuclideanSpace.single a 1) * h1sRad x) =
@@ -472,27 +513,7 @@ private lemma h1s_hasWeakGrad_1d (a : Fin 3) (φ : Pos3 → ℝ)
       rw [hBzero t (by linarith), zero_mul]
     let intFn : ℝ → ℝ := fun t =>
       deriv (fun s => φ (p s)) t * h1sRad (p t) + φ (p t) * h1sRadGrad a (p t)
-    have hgrad_bdd : ∀ t, |h1sRadGrad a (p t)| ≤ h1sAmp := fun t => by
-      unfold h1sRadGrad
-      split_ifs with h0
-      · simp; exact (Real.rpow_pos_of_pos Real.pi_pos _).le
-      · have hle1 : |p t a| ≤ ‖p t‖ := by
-          have h1 : (p t a) ^ 2 ≤ ‖p t‖ ^ 2 := by
-            rw [EuclideanSpace.norm_sq_eq]
-            simpa [Real.norm_eq_abs, sq_abs] using
-              Finset.single_le_sum (f := fun i : Fin 3 => ‖p t i‖ ^ 2)
-                (fun i _ => sq_nonneg _) (Finset.mem_univ a)
-          nlinarith [abs_nonneg (p t a), sq_abs (p t a), norm_nonneg (p t)]
-        have hdiv : |p t a / ‖p t‖| ≤ 1 := by
-          rw [abs_div, abs_of_pos (norm_pos_iff.mpr h0)]
-          exact (div_le_one (norm_pos_iff.mpr h0)).mpr hle1
-        have hexp : Real.exp (-‖p t‖) ≤ 1 := Real.exp_le_one_iff.mpr (by linarith [norm_nonneg (p t)])
-        have ha_pos : 0 < h1sAmp := Real.rpow_pos_of_pos Real.pi_pos _
-        calc |-h1sAmp * (p t a / ‖p t‖) * Real.exp (-‖p t‖)|
-            = h1sAmp * |p t a / ‖p t‖| * Real.exp (-‖p t‖) := by
-              rw [abs_mul, abs_mul, abs_neg, abs_of_pos ha_pos, abs_of_pos (Real.exp_pos _)]
-          _ ≤ h1sAmp * 1 * 1 := by gcongr
-          _ = h1sAmp := by ring
+    have hgrad_bdd : ∀ t, |h1sRadGrad a (p t)| ≤ h1sAmp := fun t => abs_h1sRadGrad_le a (p t)
     have hmeas_g : AEStronglyMeasurable (fun t => φ (p t) * h1sRadGrad a (p t)) volume := by
       have hg_meas : Measurable (fun t => h1sRadGrad a (p t)) := by
         unfold h1sRadGrad
@@ -585,42 +606,8 @@ private lemma h1s_hasWeakGrad_1d (a : Fin 3) (φ : Pos3 → ℝ)
     (((hφ.continuous_fderiv (by simp)).clm_apply continuous_const).mul
       (continuous_const.mul (Real.continuous_exp.comp continuous_norm.neg))).integrable_of_hasCompactSupport
       ((hφC.fderiv_apply ℝ (EuclideanSpace.single a 1)).mul_right)
-  have hrhs_int : Integrable (fun x : Pos3 => φ x * h1sRadGrad a x) volume := by
-    have hdom : Integrable (fun x : Pos3 => |φ x| * h1sAmp) volume :=
-      (hφ.continuous.abs.mul continuous_const).integrable_of_hasCompactSupport
-        (HasCompactSupport.of_support_subset_isCompact hφC.isCompact fun x hx =>
-          subset_tsupport _ (by intro h0; apply hx; simp [h0]))
-    have hg_meas : Measurable (fun x : Pos3 => h1sRadGrad a x) := by
-      unfold h1sRadGrad
-      refine Measurable.ite (measurableSet_eq_fun measurable_id measurable_const)
-        measurable_const ?_
-      exact ((measurable_const.mul ((EuclideanSpace.proj a : Pos3 →L[ℝ] ℝ).continuous.measurable
-        |>.div continuous_norm.measurable)).mul
-        (Real.continuous_exp.comp continuous_norm.neg).measurable)
-    refine hdom.mono' (hφ.continuous.measurable.mul hg_meas).aestronglyMeasurable
-      (Eventually.of_forall fun x => ?_)
-    rw [Real.norm_eq_abs, abs_mul]
-    refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
-    unfold h1sRadGrad
-    split_ifs with h0
-    · simp; exact (Real.rpow_pos_of_pos Real.pi_pos _).le
-    · have hle1 : |x a| ≤ ‖x‖ := by
-        have h1 : (x a) ^ 2 ≤ ‖x‖ ^ 2 := by
-          rw [EuclideanSpace.norm_sq_eq]
-          simpa [Real.norm_eq_abs, sq_abs] using
-            Finset.single_le_sum (f := fun i : Fin 3 => ‖x i‖ ^ 2)
-              (fun i _ => sq_nonneg _) (Finset.mem_univ a)
-        nlinarith [abs_nonneg (x a), sq_abs (x a), norm_nonneg x]
-      have hdiv : |x a / ‖x‖| ≤ 1 := by
-        rw [abs_div, abs_of_pos (norm_pos_iff.mpr h0)]
-        exact (div_le_one (norm_pos_iff.mpr h0)).mpr hle1
-      have hexp : Real.exp (-‖x‖) ≤ 1 := Real.exp_le_one_iff.mpr (by linarith [norm_nonneg x])
-      have ha_pos : 0 < h1sAmp := Real.rpow_pos_of_pos Real.pi_pos _
-      calc |-h1sAmp * (x a / ‖x‖) * Real.exp (-‖x‖)|
-          = h1sAmp * |x a / ‖x‖| * Real.exp (-‖x‖) := by
-            rw [abs_mul, abs_mul, abs_neg, abs_of_pos ha_pos, abs_of_pos (Real.exp_pos _)]
-        _ ≤ h1sAmp * 1 * 1 := by gcongr
-        _ = h1sAmp := by ring
+  have hrhs_int : Integrable (fun x : Pos3 => φ x * h1sRadGrad a x) volume :=
+    integrable_mul_h1sRadGrad a hφ.continuous hφC
   rw [hconv _ hlhs_int, hconv _ hrhs_int]
   have hderiv_eq : ∀ (y : Fin 2 → ℝ) (t : ℝ),
       fderiv ℝ φ (WithLp.toLp 2 (Fin.insertNth a t y)) (EuclideanSpace.single a 1) =
@@ -676,42 +663,8 @@ private lemma h1s_formDomain : OAI.NeutralAtom.FormDomain hydrogen1s hydrogen1sG
         (((hφ3.continuous_fderiv (by simp)).clm_apply continuous_const).mul
           (continuous_const.mul (Real.continuous_exp.comp continuous_norm.neg))).integrable_of_hasCompactSupport
           ((hφ3C.fderiv_apply ℝ (EuclideanSpace.single a 1)).mul_right)
-      have hR_real : Integrable (fun x : Pos3 => φ3 x * h1sRadGrad a x) volume := by
-        have hdom : Integrable (fun x : Pos3 => |φ3 x| * h1sAmp) volume :=
-          (hφ3.continuous.abs.mul continuous_const).integrable_of_hasCompactSupport
-            (HasCompactSupport.of_support_subset_isCompact hφ3C.isCompact fun x hx =>
-              subset_tsupport _ (by intro h0; apply hx; simp [h0]))
-        have hg_meas : Measurable (fun x : Pos3 => h1sRadGrad a x) := by
-          unfold h1sRadGrad
-          refine Measurable.ite (measurableSet_eq_fun measurable_id measurable_const)
-            measurable_const ?_
-          exact ((measurable_const.mul ((EuclideanSpace.proj a : Pos3 →L[ℝ] ℝ).continuous.measurable
-            |>.div continuous_norm.measurable)).mul
-            (Real.continuous_exp.comp continuous_norm.neg).measurable)
-        refine hdom.mono' (hφ3.continuous.measurable.mul hg_meas).aestronglyMeasurable
-          (Eventually.of_forall fun x => ?_)
-        rw [Real.norm_eq_abs, abs_mul]
-        refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
-        unfold h1sRadGrad
-        split_ifs with h0
-        · simp; exact (Real.rpow_pos_of_pos Real.pi_pos _).le
-        · have hle1 : |x a| ≤ ‖x‖ := by
-            have h1 : (x a) ^ 2 ≤ ‖x‖ ^ 2 := by
-              rw [EuclideanSpace.norm_sq_eq]
-              simpa [Real.norm_eq_abs, sq_abs] using
-                Finset.single_le_sum (f := fun i : Fin 3 => ‖x i‖ ^ 2)
-                  (fun i _ => sq_nonneg _) (Finset.mem_univ a)
-            nlinarith [abs_nonneg (x a), sq_abs (x a), norm_nonneg x]
-          have hdiv : |x a / ‖x‖| ≤ 1 := by
-            rw [abs_div, abs_of_pos (norm_pos_iff.mpr h0)]
-            exact (div_le_one (norm_pos_iff.mpr h0)).mpr hle1
-          have hexp : Real.exp (-‖x‖) ≤ 1 := Real.exp_le_one_iff.mpr (by linarith [norm_nonneg x])
-          have ha_pos : 0 < h1sAmp := Real.rpow_pos_of_pos Real.pi_pos _
-          calc |-h1sAmp * (x a / ‖x‖) * Real.exp (-‖x‖)|
-              = h1sAmp * |x a / ‖x‖| * Real.exp (-‖x‖) := by
-                rw [abs_mul, abs_mul, abs_neg, abs_of_pos ha_pos, abs_of_pos (Real.exp_pos _)]
-            _ ≤ h1sAmp * 1 * 1 := by gcongr
-            _ = h1sAmp := by ring
+      have hR_real : Integrable (fun x : Pos3 => φ3 x * h1sRadGrad a x) volume :=
+        integrable_mul_h1sRadGrad a hφ3.continuous hφ3C
       have hcL : (∫ x : Pos3, ((fderiv ℝ φ3 x (EuclideanSpace.single a 1) * h1sRad x : ℝ) : ℂ)) =
           ((∫ x : Pos3, fderiv ℝ φ3 x (EuclideanSpace.single a 1) * h1sRad x : ℝ) : ℂ) :=
         Complex.ofRealCLM.integral_comp_comm hL_real
@@ -822,7 +775,6 @@ private lemma h1s_energy : OAI.NeutralAtom.energy 1 hydrogen1s hydrogen1sGrad = 
       rw [← wave2b_integral_finset_sum _ _ hint]
       have hae : (fun x : Pos3 => ∑ a : Fin 3, (h1sRadGrad a x) ^ 2) =ᵐ[volume]
           (fun x => (h1sRad x) ^ 2) := by
-        have hzero : volume ({(0 : Pos3)} : Set Pos3) = 0 := measure_singleton 0
         have hne : ∀ᵐ x : Pos3 ∂volume, x ≠ 0 := by
           rw [ae_iff]; simp
         filter_upwards [hne] with x hx

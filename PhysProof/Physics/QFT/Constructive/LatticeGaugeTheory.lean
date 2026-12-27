@@ -26,7 +26,6 @@ theorem latticeLinkVar_nonempty (d L : ℕ) (hd : 0 < d) :
     Nonempty (LatticeLinkVar d L) :=
   ⟨trivialLatticeLinkVar d L hd⟩
 
-assert_no_sorry latticeLinkVar_nonempty
 assert_pure_kernel latticeLinkVar_nonempty
 
 theorem latticeLinkVar_isEmpty_zero (L : ℕ) : IsEmpty (LatticeLinkVar 0 L) :=
@@ -51,7 +50,6 @@ def trivialPlaquette (d L : ℕ) (hd : 2 ≤ d) : Plaquette d L where
 theorem plaquette_nonempty (d L : ℕ) (hd : 2 ≤ d) : Nonempty (Plaquette d L) :=
   ⟨trivialPlaquette d L hd⟩
 
-assert_no_sorry plaquette_nonempty
 assert_pure_kernel plaquette_nonempty
 
 theorem plaquette_isEmpty_of_le_one (d L : ℕ) (hd : d ≤ 1) : IsEmpty (Plaquette d L) :=

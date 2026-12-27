@@ -346,14 +346,6 @@ example :
     ← killingForm_suLie_eq_inHouse, ← SU2Control.killingForm_adSuLie_diagI_T₁,
     killingForm_adSuLie]
 
-example (g h : SpecialUnitaryGroup 4) : adSuAut 4 (g * h) = adSuAut 4 g * adSuAut 4 h :=
-  map_mul _ g h
-
-example (g : SpecialUnitaryGroup 3) : adSuAut 3 g⁻¹ = (adSuAut 3 g)⁻¹ := map_inv _ g
-
-example (g : SpecialUnitaryGroup 3) (X Y : suLie 3) :
-    adSuLie g ⁅X, Y⁆ = ⁅adSuLie g X, adSuLie g Y⁆ := LieEquiv.map_lie _ X Y
-
 example (g : SpecialUnitaryGroup 3) (X : suLie 3) :
     ((adSuLie g X : suLie 3) : Matrix (Fin 3) (Fin 3) ℂ) = g.val * X.1 * (g⁻¹).val := rfl
 

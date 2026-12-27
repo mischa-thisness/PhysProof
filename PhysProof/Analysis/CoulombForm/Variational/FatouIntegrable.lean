@@ -19,8 +19,6 @@ namespace PhysProof
 noncomputable section
 
 open MeasureTheory Filter
-open scoped Topology BigOperators
-open MeasureTheory Filter
 open scoped Topology BigOperators InnerProductSpace Convolution
 namespace CoulombAtom
 variable {α : Type*} [MeasurableSpace α] {μ : Measure α}

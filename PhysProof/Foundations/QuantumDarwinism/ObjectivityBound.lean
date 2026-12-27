@@ -19,45 +19,6 @@ theorem system_entropy_le_bekenstein
   rw [Real.log_le_iff_le_exp (by exact_mod_cast hdim)]
   exact hcapS
 
-theorem minSufficientFraction_ge_inv_card
-    {N : ℕ} (hN : 0 < N)
-    (setup : QDarwinismSetup N) (δ : ℝ)
-    (hδ1 : δ < 1)
-    (hsys : 0 < setup.system_entropy)
-    (hI_empty : fragmentMutualInfo setup ∅ = 0)
-    (hne : ∃ F : Finset (Fin N),
-      fragmentMutualInfo setup F ≥ (1 - δ) * setup.system_entropy) :
-    1 / (N : ℝ) ≤ minSufficientFraction setup δ := by
-  have hN_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr hN
-  have hempty_not : ¬(fragmentMutualInfo setup ∅ ≥
-      (1 - δ) * setup.system_entropy) := by
-    rw [hI_empty]; push_neg; exact mul_pos (by linarith) hsys
-  obtain ⟨F₀, hF₀⟩ := hne
-  unfold minSufficientFraction
-  apply le_csInf
-  ·
-    exact ⟨(F₀.card : ℝ) / N, F₀, hF₀, rfl⟩
-  ·
-    rintro y ⟨G, hG_thresh, hyeq⟩
-    rw [← hyeq]
-    apply div_le_div_of_nonneg_right _ hN_pos.le
-    rw [Nat.one_le_cast, Nat.one_le_iff_ne_zero, Finset.card_ne_zero]
-    rw [Finset.nonempty_iff_ne_empty]
-    intro hGempty
-    rw [hGempty] at hG_thresh
-    exact hempty_not hG_thresh
-
-theorem minSufficientFraction_pos
-    {N : ℕ} (hN : 0 < N)
-    (setup : QDarwinismSetup N) (δ : ℝ)
-    (hδ1 : δ < 1) (hsys : 0 < setup.system_entropy)
-    (hI_empty : fragmentMutualInfo setup ∅ = 0)
-    (hne : ∃ F : Finset (Fin N),
-      fragmentMutualInfo setup F ≥ (1 - δ) * setup.system_entropy) :
-    0 < minSufficientFraction setup δ :=
-  lt_of_lt_of_le (div_pos one_pos (Nat.cast_pos.mpr hN))
-    (minSufficientFraction_ge_inv_card hN setup δ hδ1 hsys hI_empty hne)
-
 theorem redundancy_le_card_env
     {N : ℕ} (hN : 0 < N)
     (setup : QDarwinismSetup N) (δ : ℝ)

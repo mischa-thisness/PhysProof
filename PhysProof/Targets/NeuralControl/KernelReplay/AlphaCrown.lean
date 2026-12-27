@@ -54,12 +54,6 @@ def affBoundsAdd (a b : Aff2Bounds) : Aff2Bounds :=
 def affBoundsAddConst (a : Aff2Bounds) (k : Int) : Aff2Bounds :=
   ⟨affAddConst a.lo k, affAddConst a.hi k⟩
 
-def affBoundsScale (rx rv : Int) (k : Int) (b : Aff2Bounds) : Aff2Bounds :=
-  if 0 ≤ k then
-    ⟨affScale rx rv k b.lo, affScale rx rv k b.hi⟩
-  else
-    ⟨affScale rx rv k b.hi, affScale rx rv k b.lo⟩
-
 def checkAlphaReLUWitness (rx rv : Int) (b : Aff2Bounds) (α : Int) (minLo maxHi : Int) : Bool :=
   match affReLUWithAlpha rx rv b α with
   | none => false

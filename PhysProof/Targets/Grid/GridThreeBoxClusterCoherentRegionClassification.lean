@@ -17,26 +17,16 @@ private def six (t : Vertex 3) : Finset (Vertex 3) := {(1, 2), (1, 1), t}ᶜ
 private def restriction (A : Finset (Vertex 3)) (i : Fin 4) : RegionConfiguration 2 A :=
   fun v => c i v.val
 
-private theorem cluster_superposition :
-    threeBoxClusterState = (1 / 2 : ℂ) • (b 0 + b 1 + b 2 - b 3) := by
-  ext x
-  change (∑ i : Fin 4, (if x = c i then (1 : ℂ) else 0) *
-    (if i = 3 then -(1 / 2) else 1 / 2)) = _
-  simp [Fin.sum_univ_four, b, productGround, PiLp.single_apply]
-  split_ifs <;> ring
-
 private theorem coherent_superposition :
     threeBoxClusterCoherentPlus = r • (b 0 + b 1) ∧
-      threeBoxClusterCoherentMinus = r • (b 2 - b 3) := by
-  rw [threeBoxClusterCoherentPlus, threeBoxClusterCoherentMinus,
-    cluster_superposition, threeBoxClusterPartner]
-  constructor <;> module
+      threeBoxClusterCoherentMinus = r • (b 2 - b 3) :=
+  threeBoxClusterCoherent_eq_superposition
 
 private theorem basis_energy (T : Operator 3 2) (i j : Fin 4) :
     inner ℂ (b i) (asMap T (b j)) = T (c i) (c j) := by
   simp [b, productGround, EuclideanSpace.inner_single_left, asMap_apply, PiLp.single_apply]
 
-private theorem coherent_energies (T : Operator 3 2) :
+theorem threeBoxClusterCoherent_energies (T : Operator 3 2) :
     inner ℂ threeBoxClusterCoherentPlus (asMap T threeBoxClusterCoherentPlus) =
         (1 / 2 : ℂ) * (T (c 0) (c 0) + T (c 0) (c 1) + T (c 1) (c 0) + T (c 1) (c 1)) ∧
       inner ℂ threeBoxClusterCoherentMinus (asMap T threeBoxClusterCoherentMinus) =
@@ -79,7 +69,7 @@ private theorem singleton_distinguishes (t : Vertex 3)
     unfold liftLocal
     simp only [hx]
     fin_cases i <;> fin_cases j <;> norm_num [D, hb]
-  have henergy := coherent_energies (liftLocal {t} D)
+  have henergy := threeBoxClusterCoherent_energies (liftLocal {t} D)
   simp only [he] at henergy
   norm_num at henergy
   intro hred
@@ -104,7 +94,7 @@ private theorem HK_distinguishes :
       then E (restriction HK i) (restriction HK j) else 0) = _
     simp only [hx]
     fin_cases i <;> fin_cases j <;> norm_num [E, Matrix.single_apply, hi]
-  have henergy := coherent_energies (liftLocal HK E)
+  have henergy := threeBoxClusterCoherent_energies (liftLocal HK E)
   simp only [he] at henergy
   norm_num at henergy
   intro hred
@@ -138,7 +128,7 @@ private theorem six_reducedDensity_eq (t : Vertex 3)
     constructor
     · rw [hd0, hd0, h02]
     · rw [hd0, hd0, h13]
-  have henergy := coherent_energies T
+  have henergy := threeBoxClusterCoherent_energies T
   rw [hz 0 1 (by rcases ht with rfl | rfl <;> decide),
     hz 1 0 (by rcases ht with rfl | rfl <;> decide),
     hz 2 3 (by rcases ht with rfl | rfl <;> decide),

@@ -206,7 +206,6 @@ theorem empiricallyAnchored_of_sublist {S : PhysicalAwareSystem} {ε : ℝ}
 end PhysProof.Awareness
 
 namespace PhysProof.Awareness
-assert_no_sorry awareness_conditions_independent
 assert_no_sorry empiricallyAnchored_mono_eps
 assert_no_sorry empiricallyAnchored_of_sublist
 assert_pure_kernel A1_independent
