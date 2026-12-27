@@ -1,7 +1,7 @@
 import PhysProof.Foundations.Pregeometry.BarrettCraneRecoupling
 import Mathlib.GroupTheory.Perm.Cycle.Concrete
 
-/-! Relativistic 10j Symbol and Barrett–Crane Amplitude — SU(2) 15j, 10j, S5 symmetry, and bounds. -/
+/-! Barrett–Crane 10j Amplitude — SU(2) 15j, 10j, S5 symmetry, exact values, and bounds. -/
 
 noncomputable section
 open scoped BigOperators
@@ -733,8 +733,10 @@ private lemma sum_l3_sq_eq (J : Simplex4Spins) (x l1 l2 l4 : SpinLabel) :
       · rw [wigner6j_orthogonality_right _ _ _ _ y y ht1 ht2]
         simp only [ite_true, mul_one]
         dsimp only [D]
-        have hs : (-1 : ℝ) ^ ((J.spin 0 3 + J.spin 1 3 + J.spin 2 3 + l2 + J.spin 2 4 + y) / 2 + l4) *
-            (-1 : ℝ) ^ ((J.spin 0 3 + J.spin 1 3 + J.spin 2 3 + l2 + J.spin 2 4 + y) / 2 + l4) = 1 := by
+        have hs : (-1 : ℝ) ^
+            ((J.spin 0 3 + J.spin 1 3 + J.spin 2 3 + l2 + J.spin 2 4 + y) / 2 + l4) *
+            (-1 : ℝ) ^
+            ((J.spin 0 3 + J.spin 1 3 + J.spin 2 3 + l2 + J.spin 2 4 + y) / 2 + l4) = 1 := by
           rw [← pow_add, ← two_mul, pow_mul]; norm_num
         calc ((y : ℝ) + 1) *
               ((-1 : ℝ) ^ ((J.spin 0 3 + J.spin 1 3 + J.spin 2 3 + l2 + J.spin 2 4 + y) / 2 + l4) *
@@ -743,11 +745,14 @@ private lemma sum_l3_sq_eq (J : Simplex4Spins) (x l1 l2 l4 : SpinLabel) :
               ((-1 : ℝ) ^ ((J.spin 0 3 + J.spin 1 3 + J.spin 2 3 + l2 + J.spin 2 4 + y) / 2 + l4) *
                 wigner6j (J.spin 3 4) (J.spin 2 3) y l2 l4 (J.spin 2 4) *
                 wigner9j l4 l1 x l2 (J.spin 1 2) (J.spin 0 2) y (J.spin 1 3) (J.spin 0 3))
-            = ((-1 : ℝ) ^ ((J.spin 0 3 + J.spin 1 3 + J.spin 2 3 + l2 + J.spin 2 4 + y) / 2 + l4) *
-                (-1 : ℝ) ^ ((J.spin 0 3 + J.spin 1 3 + J.spin 2 3 + l2 + J.spin 2 4 + y) / 2 + l4)) *
+            = ((-1 : ℝ) ^
+                ((J.spin 0 3 + J.spin 1 3 + J.spin 2 3 + l2 + J.spin 2 4 + y) / 2 + l4) *
+                (-1 : ℝ) ^
+                ((J.spin 0 3 + J.spin 1 3 + J.spin 2 3 + l2 + J.spin 2 4 + y) / 2 + l4)) *
               (((y : ℝ) + 1) *
                 (wigner6j (J.spin 3 4) (J.spin 2 3) y l2 l4 (J.spin 2 4) *
-                  wigner9j l4 l1 x l2 (J.spin 1 2) (J.spin 0 2) y (J.spin 1 3) (J.spin 0 3)) ^ 2) := by
+                  wigner9j l4 l1 x l2 (J.spin 1 2) (J.spin 0 2) y (J.spin 1 3)
+                    (J.spin 0 3)) ^ 2) := by
               ring
           _ = _ := by rw [hs, one_mul]
       · intro y' _ hne
@@ -913,7 +918,8 @@ theorem barrettCrane10j_eq_6j6j9j (J : Simplex4Spins) :
               (((x : ℝ) + 1) * ((y : ℝ) + 1) * ((l1 : ℝ) + 1) * ((l2 : ℝ) + 1) * ((l4 : ℝ) + 1)) *
                 (wigner6j (J.spin 0 1) (J.spin 0 4) x l4 l1 (J.spin 1 4) *
                  wigner6j (J.spin 3 4) (J.spin 2 3) y l2 l4 (J.spin 2 4) *
-                 wigner9j l4 l1 x l2 (J.spin 1 2) (J.spin 0 2) y (J.spin 1 3) (J.spin 0 3)) ^ 2 := by
+                 wigner9j l4 l1 x l2 (J.spin 1 2) (J.spin 0 2) y (J.spin 1 3)
+                   (J.spin 0 3)) ^ 2 := by
   rw [barrettCrane10j_eq_sign_mul_unsigned, barrettCrane10jUnsigned_eq_6j6j9j]
 
 theorem barrettCrane10jUnsigned_cycle5 (J : Simplex4Spins) :
@@ -962,11 +968,13 @@ theorem barrettCrane10jUnsigned_cycle5 (J : Simplex4Spins) :
         have hstep3 : ∀ (l1 : SpinLabel),
             (∑ l2 ∈ bcVertexRange J 2, ∑ l0 ∈ bcVertexRange J 0, ∑ l3 ∈ bcVertexRange J 3,
               ∑ l4 ∈ bcVertexRange J 4,
-                (((l1 : ℝ) + 1) * ((l2 : ℝ) + 1) * ((l3 : ℝ) + 1) * ((l4 : ℝ) + 1) * ((l0 : ℝ) + 1)) *
+                (((l1 : ℝ) + 1) * ((l2 : ℝ) + 1) * ((l3 : ℝ) + 1) *
+                  ((l4 : ℝ) + 1) * ((l0 : ℝ) + 1)) *
                   (su2_15j (J.permute cycle5) ![l1, l2, l3, l4, l0]) ^ 2) =
             ∑ l0 ∈ bcVertexRange J 0, ∑ l2 ∈ bcVertexRange J 2, ∑ l3 ∈ bcVertexRange J 3,
               ∑ l4 ∈ bcVertexRange J 4,
-                (((l1 : ℝ) + 1) * ((l2 : ℝ) + 1) * ((l3 : ℝ) + 1) * ((l4 : ℝ) + 1) * ((l0 : ℝ) + 1)) *
+                (((l1 : ℝ) + 1) * ((l2 : ℝ) + 1) * ((l3 : ℝ) + 1) *
+                  ((l4 : ℝ) + 1) * ((l0 : ℝ) + 1)) *
                   (su2_15j (J.permute cycle5) ![l1, l2, l3, l4, l0]) ^ 2 :=
           fun _ => Finset.sum_comm
         simp_rw [hstep3]
@@ -995,7 +1003,8 @@ theorem barrettCrane10jUnsigned_swap01 (J : Simplex4Spins) :
   have hr2 : bcVertexRange (J.permute τ) 2 = bcVertexRange J 2 := rfl
   have hr4 : bcVertexRange (J.permute τ) 4 = bcVertexRange J 4 := by
     unfold bcVertexRange
-    change clebschGordanRange (J.spin 4 1) (J.spin 4 0) = clebschGordanRange (J.spin 4 0) (J.spin 4 1)
+    change clebschGordanRange (J.spin 4 1) (J.spin 4 0) =
+      clebschGordanRange (J.spin 4 0) (J.spin 4 1)
     exact clebschGordanRange_comm _ _
   have hr1 : bcVertexRange (J.permute τ) 1 = clebschGordanRange (J.spin 0 2) (J.spin 0 3) := rfl
   rw [hs01, hs02, hs03, hs04, hs12, hs13, hs14, hs23, hs24, hs34, hr2, hr4, hr1]
@@ -1082,7 +1091,8 @@ theorem barrettCrane10jUnsigned_swap01 (J : Simplex4Spins) :
                wigner9j l4 l1 x l2 (J.spin 1 2) (J.spin 0 2) y (J.spin 1 3) (J.spin 0 3)) ^ 2 := by
         apply Finset.sum_subset Finset.subset_union_right
         intro l1 _ hnot
-        have h9 : wigner9j l4 l1 x l2 (J.spin 1 2) (J.spin 0 2) y (J.spin 1 3) (J.spin 0 3) = 0 := by
+        have h9 :
+            wigner9j l4 l1 x l2 (J.spin 1 2) (J.spin 0 2) y (J.spin 1 3) (J.spin 0 3) = 0 := by
           unfold wigner9j
           apply Finset.sum_eq_zero; intro m _
           have hnt : ¬ tetAdmissible l1 (J.spin 1 2) (J.spin 1 3) l2 m (J.spin 0 2) := fun ht =>
@@ -1132,7 +1142,8 @@ theorem barrettCrane10jUnsigned_swap01 (J : Simplex4Spins) :
         hnot ((triangleAdmissible_iff_mem_clebschGordanRange _ _ x).mp ht.1)
       rw [wigner6j_eq_zero_of_not_tetAdmissible hnt]; ring
     rw [hx1, hx2]
-  have hreord : ∀ (S1 S2 S3 S4 S5 : Finset SpinLabel) (F : SpinLabel → SpinLabel → SpinLabel → SpinLabel → SpinLabel → ℝ),
+  have hreord : ∀ (S1 S2 S3 S4 S5 : Finset SpinLabel)
+      (F : SpinLabel → SpinLabel → SpinLabel → SpinLabel → SpinLabel → ℝ),
       (∑ x ∈ S1, ∑ y ∈ S2, ∑ l1 ∈ S3, ∑ l2 ∈ S4, ∑ l4 ∈ S5, F x y l1 l2 l4) =
       ∑ y ∈ S2, ∑ l2 ∈ S4, ∑ l4 ∈ S5, ∑ x ∈ S1, ∑ l1 ∈ S3, F x y l1 l2 l4 := by
     intro S1 S2 S3 S4 S5 F
@@ -1390,12 +1401,14 @@ theorem barrettCrane10j_zero_vertex4 (a b c d e f : SpinLabel) :
     · have hw1 : (wigner6j a 0 a 0 a 0) ^ 2 = 1 / ((a : ℝ) + 1) := by
         have hsym : wigner6j a 0 a 0 a 0 = wigner6j 0 a a a 0 0 :=
           wigner6j_swap12 0 a a a 0 0
-        have htr : triangleAdmissible a 0 a := triangleAdmissible_perm12 (triangleAdmissible_trivial a)
+        have htr : triangleAdmissible a 0 a :=
+          triangleAdmissible_perm12 (triangleAdmissible_trivial a)
         rw [hsym, wigner6j_zero_left htr, mul_pow,
             ← pow_mul, mul_comm _ 2, pow_mul, Real.sq_sqrt (by positivity)]
         norm_num
       have hw2 : (wigner6j 0 d d d 0 0) ^ 2 = 1 / ((d : ℝ) + 1) := by
-        have htr : triangleAdmissible d 0 d := triangleAdmissible_perm12 (triangleAdmissible_trivial d)
+        have htr : triangleAdmissible d 0 d :=
+          triangleAdmissible_perm12 (triangleAdmissible_trivial d)
         rw [wigner6j_zero_left htr, mul_pow,
             ← pow_mul, mul_comm _ 2, pow_mul, Real.sq_sqrt (by positivity)]
         norm_num
@@ -1421,7 +1434,8 @@ theorem barrettCrane10j_zero_vertex4 (a b c d e f : SpinLabel) :
       ha (triangleAdmissible_perm12 (triangleAdmissible_rot ht.2.1))
     rw [wigner6j_eq_zero_of_not_tetAdmissible hnt, zero_pow (by norm_num)]
     apply Finset.sum_eq_zero; intro l1 hl1
-    have hne : l1 ≠ a := fun h => ha (h ▸ (triangleAdmissible_iff_mem_clebschGordanRange f e l1).mpr hl1)
+    have hne : l1 ≠ a := fun h =>
+      ha (h ▸ (triangleAdmissible_iff_mem_clebschGordanRange f e l1).mpr hl1)
     have hnt1 : ¬ tetAdmissible a 0 a 0 l1 0 := by
       intro ht
       have h := ht.2.1
@@ -1441,8 +1455,7 @@ def fiveCycleSimplex (n : SpinLabel) : Simplex4Spins where
     · have h' : ¬ (v + 1 = u ∨ u + 1 = v) := fun hc => h hc.symm
       simp [h, h']
   diag u := by
-    have h : ¬ (u + 1 = u ∨ u + 1 = u) := by fin_cases u <;> decide
-    simp [h]
+    simp
 
 theorem barrettCrane10j_fiveCycle (n : SpinLabel) :
     barrettCrane10j (fiveCycleSimplex n) = (-1 : ℝ) ^ n / ((n : ℝ) + 1) ^ 3 := by
@@ -1473,14 +1486,14 @@ theorem barrettCrane10j_fiveCycle (n : SpinLabel) :
       fin_cases k <;>
       · unfold bcVertexRange fiveCycleSimplex
         dsimp only
-        rw [if_pos (by decide), if_neg (by decide)]
+        rw [ite_eq_left (by decide), ite_eq_right (by decide)]
         exact cgRange_zero_right n
     simp_rw [hrange, Finset.sum_singleton]
     have h15 : (su2_15j (fiveCycleSimplex n) ![n, n, n, n, n]) ^ 2 = 1 / ((n : ℝ) + 1) ^ 8 := by
       unfold su2_15j
       have h41 : (fiveCycleSimplex n).spin 4 1 = 0 := by
         unfold fiveCycleSimplex; dsimp only
-        exact if_neg (by decide)
+        exact ite_eq_right (by decide)
       rw [h41]
       change (∑ m ∈ clebschGordanRange n 0, ((m : ℝ) + 1) *
         ∏ k : Fin 5, wigner6j ((fiveCycleSimplex n).spin k (k + 2))
@@ -1498,7 +1511,7 @@ theorem barrettCrane10j_fiveCycle (n : SpinLabel) :
         fin_cases k <;>
         · unfold fiveCycleSimplex
           dsimp only
-          rw [if_neg (by decide), if_pos (by decide), if_neg (by decide)]
+          rw [ite_eq_right (by decide), ite_eq_left (by decide), ite_eq_right (by decide)]
           rfl
       simp_rw [hfac, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
       rw [wigner6j_zero_left (b := n) (c := n) (d := 0)
@@ -1637,7 +1650,8 @@ private lemma w9_202_211_011 : (wigner9j 2 0 2 2 1 1 0 1 1) ^ 2 = 1 / 36 := by
   unfold wigner9j
   rw [cgRange_two_one, Finset.sum_pair (by decide)]
   have hz3 : wigner6j 0 1 1 2 3 1 = 0 :=
-    wigner6j_eq_zero_of_not_tetAdmissible (by intro ht; have h := ht.2.1; unfold triangleAdmissible SpinLabel at h; omega)
+    wigner6j_eq_zero_of_not_tetAdmissible (by
+      intro ht; have h := ht.2.1; unfold triangleAdmissible SpinLabel at h; omega)
   rw [hz3]
   have h1a : wigner6j 2 2 0 1 1 1 = Real.sqrt (1 / 6) := by
     have hs : wigner6j 2 2 0 1 1 1 = wigner6j 0 2 2 1 1 1 :=
@@ -1730,11 +1744,14 @@ theorem barrettCrane10j_allHalf : barrettCrane10j allHalfSimplex = 7 / 18 := by
   rw [cgRange_one_one]
   simp only [Finset.sum_pair (show (0 : SpinLabel) ≠ 2 by decide)]
   have hz_020 : wigner6j 1 1 0 2 0 1 = 0 :=
-    wigner6j_eq_zero_of_not_tetAdmissible (by intro ht; have := ht.2.2.2; unfold triangleAdmissible SpinLabel at this; omega)
+    wigner6j_eq_zero_of_not_tetAdmissible (by
+      intro ht; have := ht.2.2.2; unfold triangleAdmissible SpinLabel at this; omega)
   have hz_002 : wigner6j 1 1 0 0 2 1 = 0 :=
-    wigner6j_eq_zero_of_not_tetAdmissible (by intro ht; have := ht.2.2.2; unfold triangleAdmissible SpinLabel at this; omega)
+    wigner6j_eq_zero_of_not_tetAdmissible (by
+      intro ht; have := ht.2.2.2; unfold triangleAdmissible SpinLabel at this; omega)
   have hz_200 : wigner6j 1 1 2 0 0 1 = 0 :=
-    wigner6j_eq_zero_of_not_tetAdmissible (by intro ht; have := ht.2.2.2; unfold triangleAdmissible SpinLabel at this; omega)
+    wigner6j_eq_zero_of_not_tetAdmissible (by
+      intro ht; have := ht.2.2.2; unfold triangleAdmissible SpinLabel at this; omega)
   have hf_000 : (wigner6j 1 1 0 0 0 1) ^ 2 = 1 / 2 := by
     rw [w6_110_001, neg_sq, Real.sq_sqrt (by norm_num)]
   have hf_022 : (wigner6j 1 1 0 2 2 1) ^ 2 = 1 / 6 := by
@@ -1813,7 +1830,8 @@ theorem abs_su2_15j_le (J : Simplex4Spins) (l : Fin 5 → SpinLabel) :
       |∏ k : Fin 5,
         wigner6j (J.spin k (k + 2)) (l k) (J.spin k (k + 1))
           (J.spin (k - 1) (k + 1)) (l (k + 1)) m| *
-        (((l 0 : ℝ) + 1) * ((l 1 : ℝ) + 1) * ((l 2 : ℝ) + 1) * ((l 3 : ℝ) + 1) * ((l 4 : ℝ) + 1)) ≤ 1 := by
+        (((l 0 : ℝ) + 1) * ((l 1 : ℝ) + 1) * ((l 2 : ℝ) + 1) *
+          ((l 3 : ℝ) + 1) * ((l 4 : ℝ) + 1)) ≤ 1 := by
     intro m
     have hsq : ∀ k : Fin 5,
         ((l k : ℝ) + 1) * ((l (k + 1) : ℝ) + 1) *
@@ -1830,7 +1848,8 @@ theorem abs_su2_15j_le (J : Simplex4Spins) (l : Fin 5 → SpinLabel) :
     have hprod_sq : (|∏ k : Fin 5,
         wigner6j (J.spin k (k + 2)) (l k) (J.spin k (k + 1))
           (J.spin (k - 1) (k + 1)) (l (k + 1)) m| *
-        (((l 0 : ℝ) + 1) * ((l 1 : ℝ) + 1) * ((l 2 : ℝ) + 1) * ((l 3 : ℝ) + 1) * ((l 4 : ℝ) + 1))) ^ 2 ≤ 1 := by
+        (((l 0 : ℝ) + 1) * ((l 1 : ℝ) + 1) * ((l 2 : ℝ) + 1) *
+          ((l 3 : ℝ) + 1) * ((l 4 : ℝ) + 1))) ^ 2 ≤ 1 := by
       rw [mul_pow, sq_abs, Fin.prod_univ_five]
       have h0 : ((l 0 : ℝ) + 1) * ((l 1 : ℝ) + 1) *
           (wigner6j (J.spin 0 2) (l 0) (J.spin 0 1) (J.spin 4 1) (l 1) m) ^ 2 ≤ 1 := hsq 0
@@ -1859,7 +1878,8 @@ theorem abs_su2_15j_le (J : Simplex4Spins) (l : Fin 5 → SpinLabel) :
           wigner6j (J.spin 2 4) (l 2) (J.spin 2 3) (J.spin 1 3) (l 3) m *
           wigner6j (J.spin 3 0) (l 3) (J.spin 3 4) (J.spin 2 4) (l 4) m *
           wigner6j (J.spin 4 1) (l 4) (J.spin 4 0) (J.spin 3 0) (l 0) m) ^ 2 *
-          (((l 0 : ℝ) + 1) * ((l 1 : ℝ) + 1) * ((l 2 : ℝ) + 1) * ((l 3 : ℝ) + 1) * ((l 4 : ℝ) + 1)) ^ 2 ≤ 1
+          (((l 0 : ℝ) + 1) * ((l 1 : ℝ) + 1) * ((l 2 : ℝ) + 1) *
+            ((l 3 : ℝ) + 1) * ((l 4 : ℝ) + 1)) ^ 2 ≤ 1
       calc _ = (((l 0 : ℝ) + 1) * ((l 1 : ℝ) + 1) *
               (wigner6j (J.spin 0 2) (l 0) (J.spin 0 1) (J.spin 4 1) (l 1) m) ^ 2) *
             (((l 1 : ℝ) + 1) * ((l 2 : ℝ) + 1) *
@@ -1892,14 +1912,16 @@ theorem abs_su2_15j_le (J : Simplex4Spins) (l : Fin 5 → SpinLabel) :
             ∏ k : Fin 5,
               wigner6j (J.spin k (k + 2)) (l k) (J.spin k (k + 1))
                 (J.spin (k - 1) (k + 1)) (l (k + 1)) m|) *
-        (((l 0 : ℝ) + 1) * ((l 1 : ℝ) + 1) * ((l 2 : ℝ) + 1) * ((l 3 : ℝ) + 1) * ((l 4 : ℝ) + 1)) := by
+        (((l 0 : ℝ) + 1) * ((l 1 : ℝ) + 1) * ((l 2 : ℝ) + 1) *
+          ((l 3 : ℝ) + 1) * ((l 4 : ℝ) + 1)) := by
         exact mul_le_mul_of_nonneg_right (Finset.abs_sum_le_sum_abs _ _) (by positivity)
     _ = ∑ m ∈ clebschGordanRange (l 0) (J.spin 4 1),
           ((m : ℝ) + 1) *
             (|∏ k : Fin 5,
               wigner6j (J.spin k (k + 2)) (l k) (J.spin k (k + 1))
                 (J.spin (k - 1) (k + 1)) (l (k + 1)) m| *
-              (((l 0 : ℝ) + 1) * ((l 1 : ℝ) + 1) * ((l 2 : ℝ) + 1) * ((l 3 : ℝ) + 1) * ((l 4 : ℝ) + 1))) := by
+              (((l 0 : ℝ) + 1) * ((l 1 : ℝ) + 1) * ((l 2 : ℝ) + 1) *
+                ((l 3 : ℝ) + 1) * ((l 4 : ℝ) + 1))) := by
         rw [Finset.sum_mul]
         refine Finset.sum_congr rfl fun m _ => ?_
         rw [abs_mul, abs_of_nonneg (by positivity : (0 : ℝ) ≤ (m : ℝ) + 1)]
