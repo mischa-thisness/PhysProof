@@ -1,13 +1,13 @@
 branch claude/burst-axioms-b
-commit 0b6113a52c23a6c339fa5fbe0f1a7b7c78049233
+commit 8ee526d2f1ef867189c26ec0557dae0af91f5cab
 base   87dc11c5903f862425c62882127b18f743f641ce
 
 PASS    PhysProof/Algebra/LieGroup/DynkinRootSystems.lean
-FAIL    PhysProof/Analysis/FunctionalIntegral/OSTransferSemigroup.lean
+PASS    PhysProof/Analysis/FunctionalIntegral/OSTransferSemigroup.lean
 PASS    PhysProof/Foundations/Pregeometry/EdmondsSpinHalfLimit.lean
 PASS    PhysProof/Foundations/Pregeometry/EuclideanEPRLSimplicity.lean
 PASS    PhysProof/Foundations/Pregeometry/QuantumDimensionRegularization.lean
-FAIL    PhysProof/Foundations/Pregeometry/ReggeGaussBonnet.lean
+PASS    PhysProof/Foundations/Pregeometry/ReggeGaussBonnet.lean
 PASS    PhysProof/Foundations/Pregeometry/ReggeHolonomyAction.lean
 PASS    PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean
 PASS    PhysProof/NumberTheory/PrimeSideTraceTerm.lean
@@ -20,7 +20,7 @@ PASS    PhysProof/Targets/CircularEnsemblePairCorrelation.lean
 PASS    PhysProof/Targets/GaudinIntegration.lean
 PASS    PhysProof/Targets/ZetaRealSegment.lean
 
-passed 13, failed 4, blocked 0 (a file is blocked if a file it imports failed)  95s
+passed 15, failed 2, blocked 0 (a file is blocked if a file it imports failed)  59s
 
 
 error: PhysProof/Physics/QFT/HKClustering/WightmanStrongLocalFree.lean:86:14: Tactic `rewrite` failed: Did not find an occurrence of the pattern
@@ -88,37 +88,6 @@ error: PhysProof/Physics/QFT/HKClustering/WightmanStrongLocalFree.lean:274:0: as
 error: PhysProof/Physics/QFT/HKClustering/WightmanStrongLocalFree.lean:275:0: assert_pure_kernel failed: 'PhysProof.WightmanStrongLocalNet.free_fieldHKTheory_clustering' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
 error: PhysProof/Physics/QFT/HKClustering/WightmanStrongLocalFree.lean:276:0: assert_pure_kernel failed: 'PhysProof.WightmanStrongLocalNet.free_fieldHKTheory_not_hasMassGap' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
 error: PhysProof/Physics/QFT/HKClustering/WightmanStrongLocalFree.lean:277:0: assert_pure_kernel failed: 'PhysProof.WightmanStrongLocalNet.literal_gap_transfer_false_for_field_net' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/ReggeGaussBonnet.lean:602:74: Application type mismatch: The argument
-  hin
-has type
-  HasDerivAt (fun u ↦ Real.cos θ + (1 - Real.cos θ) / 2 * u) ((1 - Real.cos θ) / 2) 0
-but is expected to have type
-  HasDerivAt (fun u ↦ Real.arcsin (Real.cos θ + (1 - Real.cos θ) / 2 * u)) ((1 - Real.cos θ) / 2) 0
-in the application
-  HasDerivAt.comp 0 ?m.351 hin
-error: PhysProof/Foundations/Pregeometry/ReggeGaussBonnet.lean:602:56: Application type mismatch: The argument
-  harc
-has type
-  HasDerivAt Real.arccos (-(1 / Real.sin θ)) (Real.cos θ + (1 - Real.cos θ) / 2 * 0)
-but is expected to have type
-  HasDerivAt (HSub.hSub (Real.pi / 2)) (-(1 / Real.sin θ)) (Real.arcsin (Real.cos θ + (1 - Real.cos θ) / 2 * 0))
-in the application
-  HasDerivAt.comp 0 harc
-error: PhysProof/Foundations/Pregeometry/ReggeGaussBonnet.lean:662:10: `fun_prop` was unable to prove `ContinuousAt (fun u ↦ { cauchy := 1 * R.cauchy * R.cauchy * ((↑2 + -u.cauchy) * (1 + -(Complex.cos ↑θ).1.cauchy)) }) 0`
-
-Issues:
-  No theorems found for `Real.ofCauchy` in order to prove `ContinuousAt (fun u0 ↦ { cauchy := u0 })
-  (1 * R.cauchy * R.cauchy * ((↑2 + -Real.cauchy 0) * (1 + -(Complex.cos ↑θ).1.cauchy)))`
-  No theorems found for `Real.ofCauchy` in order to prove `ContinuousAt (fun u ↦ { cauchy := 1 * R.cauchy * R.cauchy * ((↑2 + -u.cauchy) * (1 + -(Complex.cos ↑θ).1.cauchy)) }) 0`
-error: PhysProof/Foundations/Pregeometry/ReggeGaussBonnet.lean:745:73: unsolved goals
-R : ℝ
-hR : 0 < R
-hR' : R ≠ 0
-⊢ 1 + 0 = 1
-error: PhysProof/Foundations/Pregeometry/ReggeGaussBonnet.lean:775:0: voronoiCurvature_tendsto contains sorry
-error: PhysProof/Foundations/Pregeometry/ReggeGaussBonnet.lean:776:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.ReggeSurface.voronoiCurvature_tendsto' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/ReggeGaussBonnet.lean:777:0: barycentricCurvature_square_not_tendsto contains sorry
-error: PhysProof/Foundations/Pregeometry/ReggeGaussBonnet.lean:778:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.ReggeSurface.barycentricCurvature_square_not_tendsto' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
 error: PhysProof/Physics/QFT/TwoDimensional/TwoDimensionalAreaLaw.lean:656:6: (deterministic) timeout at `whnf`, maximum number of heartbeats (500000) has been reached
 
 Note: Use `set_option maxHeartbeats <num>` to set the limit.
@@ -172,70 +141,7 @@ error: PhysProof/Physics/QFT/TwoDimensional/TwoDimensionalAreaLaw.lean:1293:0: a
 error: PhysProof/Physics/QFT/TwoDimensional/TwoDimensionalAreaLaw.lean:1297:0: assert_pure_kernel failed: 'PhysProof.TwoDimensionalLatticeGauge.norm_wilsonLoop_eq_exp' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
 error: PhysProof/Physics/QFT/TwoDimensional/TwoDimensionalAreaLaw.lean:1298:0: assert_pure_kernel failed: 'PhysProof.TwoDimensionalLatticeGauge.wilson_action_area_law' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
 error: PhysProof/Physics/QFT/TwoDimensional/TwoDimensionalAreaLaw.lean:1299:0: assert_pure_kernel failed: 'PhysProof.TwoDimensionalLatticeGauge.su2_wilson_action_area_law' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Analysis/FunctionalIntegral/OSTransferSemigroup.lean:192:22: Tactic `rewrite` failed: Did not find an occurrence of the pattern
-  nnDist ?x ?y
-in the target expression
-  ‖(U.op t) x - (U.op s) x‖ ≤ ‖(U.op (nndist s t)) x - x‖
-
-case isFalse
-H : Type u_1
-inst✝¹ : NormedAddCommGroup H
-inst✝ : InnerProductSpace ℝ H
-U : SymmetricContractionSemigroup H
-s t : ℝ≥0
-x : H
-key : ∀ (s t : ℝ≥0), s ≤ t → ‖(U.op s) x - (U.op t) x‖ ≤ ‖(U.op (nndist s t)) x - x‖
-hst : ¬s ≤ t
-⊢ ‖(U.op t) x - (U.op s) x‖ ≤ ‖(U.op (nndist s t)) x - x‖
-error: PhysProof/Analysis/FunctionalIntegral/OSTransferSemigroup.lean:196:24: Tactic `rewrite` failed: Did not find an occurrence of the pattern
-  ↑(nnDist ?x ?y)
-in the target expression
-  ↑t = ↑s + ↑(nndist s t)
-
-H : Type u_1
-inst✝¹ : NormedAddCommGroup H
-inst✝ : InnerProductSpace ℝ H
-U : SymmetricContractionSemigroup H
-x : H
-s t : ℝ≥0
-hst : s ≤ t
-⊢ ↑t = ↑s + ↑(nndist s t)
-error: PhysProof/Analysis/FunctionalIntegral/OSTransferSemigroup.lean:224:54: `fun_prop` was unable to prove `Continuous fun s ↦ nndist s t`
-
-Issues:
-  No theorems found for `NNDist.nndist` in order to prove `Continuous fun s ↦ nndist s t`
-error: PhysProof/Analysis/FunctionalIntegral/OSTransferSemigroup.lean:225:4: Type mismatch: After simplification, term
-  Continuous.tendsto this t
- has type
-  Tendsto (fun s ↦ nndist s t) (𝓝 t) (𝓝 (nndist t t))
-but is expected to have type
-  Tendsto (fun s ↦ nndist s t) (𝓝 t) (𝓝 0)
-error: PhysProof/Analysis/FunctionalIntegral/OSTransferSemigroup.lean:433:23: Unknown constant `Real.exp_lt_one`
-error: PhysProof/Analysis/FunctionalIntegral/OSTransferSemigroup.lean:873:2: 'change' tactic failed, pattern
-  ↑f (euclideanTimeTranslation (↑t) x) * ?m.49 =
-    ?m.51 * (↑f (euclideanTimeTranslation (↑t) x) * Real.exp (-(m * (euclideanTimeTranslation (↑t) x).ofLp 0)))
-is not definitionally equal to target
-  ↑((timeShift t) f) ((timeTranslationEquiv ↑t) x) * Real.exp (-(m * ((timeTranslationEquiv ↑t) x).ofLp 0)) =
-    Real.exp (-(m * ↑t)) * (↑f x * Real.exp (-(m * x.ofLp 0)))
-error: PhysProof/Analysis/FunctionalIntegral/OSTransferSemigroup.lean:934:35: (deterministic) timeout at `whnf`, maximum number of heartbeats (500000) has been reached
-
-Note: Use `set_option maxHeartbeats <num>` to set the limit.
-
-Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
-error: PhysProof/Analysis/FunctionalIntegral/OSTransferSemigroup.lean:933:2: (deterministic) timeout at `isDefEq`, maximum number of heartbeats (500000) has been reached
-
-Note: Use `set_option maxHeartbeats <num>` to set the limit.
-
-Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
-error: PhysProof/Analysis/FunctionalIntegral/OSTransferSemigroup.lean:971:0: SymmetricContractionSemigroup.hamiltonian_isSelfAdjoint contains sorry
-error: PhysProof/Analysis/FunctionalIntegral/OSTransferSemigroup.lean:972:0: assert_pure_kernel failed: 'PhysProof.ReflPos.SymmetricContractionSemigroup.hamiltonian_isSelfAdjoint' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Analysis/FunctionalIntegral/OSTransferSemigroup.lean:975:0: TimeTranslationDomain.hamiltonian_isSelfAdjoint contains sorry
-error: PhysProof/Analysis/FunctionalIntegral/OSTransferSemigroup.lean:976:0: assert_pure_kernel failed: 'PhysProof.ReflPos.TimeTranslationDomain.hamiltonian_isSelfAdjoint' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Analysis/FunctionalIntegral/OSTransferSemigroup.lean:979:0: exponential_hamiltonian contains sorry
-error: PhysProof/Analysis/FunctionalIntegral/OSTransferSemigroup.lean:980:0: assert_pure_kernel failed: 'PhysProof.ReflPos.exponential_hamiltonian' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
 Some required targets logged failures:
 - PhysProof.Physics.QFT.HKClustering.WightmanStrongLocalFree
-- PhysProof.Foundations.Pregeometry.ReggeGaussBonnet
 - PhysProof.Physics.QFT.TwoDimensional.TwoDimensionalAreaLaw
-- PhysProof.Analysis.FunctionalIntegral.OSTransferSemigroup
 error: build failed
