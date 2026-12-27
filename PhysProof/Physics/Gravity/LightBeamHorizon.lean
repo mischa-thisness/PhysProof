@@ -221,6 +221,10 @@ def flatBeam (x k : Coordinates) (hk : quad eta k k = 0) :
   expansion_zero := by simp [fieldExpansion, covDeriv_eta_const]
   gradient_zero := by simp [gradientTraceSq, covDeriv_eta_const]
 
+theorem ricciMatrix_eta_const (y : Coordinates) : ricciMatrix (fun _ => eta) y = 0 := by
+  ext b d
+  exact ricci_eta b d y
+
 seal ricciMatrix in
 theorem flat_vacuum_satisfies_clausius_on_light_beams :
     ClausiusOnLightBeams (fun _ => eta) (fun _ => 0) univ 1 1 := by
@@ -228,13 +232,12 @@ theorem flat_vacuum_satisfies_clausius_on_light_beams :
   have hT : Smooth univ (fun _ : Coordinates => (0 : Matrix (Fin 4) (Fin 4) ℝ)) :=
     fun _ _ => contDiffOn_const
   obtain ⟨h⟩ := (flatBeam x k hk).exists_horizon eta_isMetricOn
-  have hr : ricciMatrix (fun _ => eta) (h.path 0) = 0 := by
-    ext b d
-    exact ricci_eta b d _
   refine ⟨1, one_pos, flatBeam x k hk, h,
     (((flatBeam x k hk).toLocalHorizon eta_isMetricOn hT h).generator.clausius_iff
       one_pos one_pos one_pos).mpr ?_⟩
-  simp only [hr]
+  change quad (ricciMatrix (fun _ => eta) (h.path 0)) k k =
+    2 * Real.pi / (1 * 1) * quad (0 : Matrix (Fin 4) (Fin 4) ℝ) k k
+  rw [ricciMatrix_eta_const]
   simp [quad]
 
 end PhysProof.EinsteinFromClausius

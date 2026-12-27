@@ -150,7 +150,12 @@ theorem conservation_of_einstein_equation (hg : IsMetricOn g U) {c Λ : ℝ} (hc
   have hdc : DifferentiableAt ℝ (fun _ : Coordinates => Λ) x := differentiableAt_const _
   have hdR' : DifferentiableAt ℝ (fun y => 1 / 2 * scalarCurvature g y) x := hdR.const_mul _
   have hpf : pd e f x = c⁻¹ * (0 - 1 / 2 * pd e (scalarCurvature g) x) := by
-    rw [hf, pd_const_mul _ (hdc.sub hdR'), pd_sub hdc hdR', pd_const, pd_const_mul _ hdR]
+    have h1 : pd e f x = c⁻¹ * pd e (fun y => Λ - 1 / 2 * scalarCurvature g y) x :=
+      pd_const_mul (f := fun y => Λ - 1 / 2 * scalarCurvature g y) _ (hdc.sub hdR') e
+    have h2 : pd e (fun y => Λ - 1 / 2 * scalarCurvature g y) x =
+        pd e (fun _ => Λ) x - pd e (fun y => 1 / 2 * scalarCurvature g y) x :=
+      pd_sub hdc hdR' e
+    rw [h1, h2, pd_const, pd_const_mul _ hdR]
   rw [divergence_congr hg.isOpen hT hx e,
     divergence_smul_add hg (IsMetricOn.smooth_ricciMatrix hg) hfg c⁻¹ hx e,
     contracted_bianchi hg hx e, divergence_smul_metric hg hx (f := f) e, hpf]
