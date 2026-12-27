@@ -49,7 +49,7 @@ theorem frontierResearchAxiomNames_nodup : frontierResearchAxiomNames.Nodup := b
 theorem retiredFrontierResearchItems_nodup : retiredFrontierResearchItems.Nodup := by
   decide
 
-theorem activeFrontierResearchItems_length : activeFrontierResearchItems.length = 16 := by
+theorem activeFrontierResearchItems_length : activeFrontierResearchItems.length = 12 := by
   decide
 
 theorem retiredFrontierResearchItems_length : retiredFrontierResearchItems.length = 47 := by
