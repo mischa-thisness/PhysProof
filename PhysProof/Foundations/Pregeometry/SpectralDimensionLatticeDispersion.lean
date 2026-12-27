@@ -80,10 +80,12 @@ theorem heatSpectralDimension_spatial {d z : ℕ} {c σ R : ℝ} (hc : 0 ≤ c) 
   have hRd : R ^ d ≠ 0 := (pow_pos hR d).ne'
   unfold heatSpectralDimension
   rw [(hasDerivAt_spatialReturn hc hσ).deriv, spatialReturn_eq_profile,
-    profile_scaling d z energyWeight σ (σ * c) hR, profile_scaling d z heatWeight σ (σ * c) hR,
-    ← mul_div_mul_left _ _ hRd, ← mul_div_assoc]
-  congr 1
-  field_simp
+    profile_scaling d z energyWeight σ (σ * c) hR, profile_scaling d z heatWeight σ (σ * c) hR]
+  generalize profile d z energyWeight (σ * R ^ 2) (σ * c * R ^ (2 * z)) = E
+  generalize profile d z heatWeight (σ * R ^ 2) (σ * c * R ^ (2 * z)) = H
+  have h : -2 * σ * -(σ⁻¹ * (R ^ d * E)) = R ^ d * (2 * E) := by
+    field_simp <;> ring
+  rw [h, mul_div_mul_left _ _ hRd, mul_div_assoc]
 
 theorem continuous_heatWeight : Continuous heatWeight := by
   unfold heatWeight

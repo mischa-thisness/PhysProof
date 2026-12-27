@@ -100,7 +100,9 @@ theorem spectralDimension_eq (d t : ℕ) :
       2 * t * (1 - ((2 * t + 1 : ℝ) / (2 * t + 2)) ^ d) := by
   have hP := (returnProbability_even_pos d t).ne'
   unfold spectralDimension
-  rw [if_neg hP, returnProbability_even_succ, div_eq_iff hP]
+  rw [if_neg hP]
+  simp only
+  rw [returnProbability_even_succ, div_eq_iff hP]
   ring
 
 theorem tendsto_step_ratio :
