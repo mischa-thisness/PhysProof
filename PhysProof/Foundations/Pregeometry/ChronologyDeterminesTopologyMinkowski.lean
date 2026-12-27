@@ -39,7 +39,7 @@ theorem flat_shift_mem_closure (p : ℝ × E) (σ : ℝ) (hσ : σ ≠ 0) (A : S
     (hA : ∀ s : ℝ, 0 < s → (p.1 + σ * s, p.2) ∈ A) : p ∈ closure A := by
   have hc : ContinuousWithinAt (fun s : ℝ => (p.1 + σ * s, p.2)) (Ioi 0) 0 :=
     Continuous.continuousWithinAt (by fun_prop)
-  have h := hc.mem_closure (A := A) (by simp [closure_Ioi]) fun s hs => hA s hs
+  have h := hc.mem_closure (t := A) (by simp [closure_Ioi]) fun s hs => hA s hs
   simpa using h
 
 theorem flatChron_isChronology : IsChronology (flatChron (E := E)) where
@@ -68,7 +68,10 @@ theorem flatChron_stronglyCausal : StronglyCausal (flatChron (E := E)) := by
   obtain ⟨ε, hε, hεU⟩ := Metric.mem_nhds_iff.1 hU
   refine ⟨Metric.ball p (ε / 4), Metric.ball_mem_nhds p (by linarith),
     fun a b c ha hc hab hbc => hεU ?_⟩
-  simp only [Metric.mem_ball, Prod.dist_eq, max_lt_iff, Real.dist_eq, dist_eq_norm, abs_lt] at *
+  have key : ∀ (q : ℝ × E) (δ : ℝ), q ∈ Metric.ball p δ ↔
+      (-δ < q.1 - p.1 ∧ q.1 - p.1 < δ) ∧ ‖q.2 - p.2‖ < δ := fun q δ => by
+    rw [Metric.mem_ball, Prod.dist_eq, max_lt_iff, Real.dist_eq, dist_eq_norm, abs_lt]
+  rw [key] at ha hc ⊢
   unfold flatChron at *
   have h1 := norm_nonneg (b.2 - a.2)
   have h2 := norm_nonneg (c.2 - b.2)
@@ -124,7 +127,8 @@ theorem flatChron_locallySimple [FiniteDimensional ℝ E] :
   have hcl : IsClosed {z : (ℝ × E) × (ℝ × E) | flatCausal z.1 z.2} :=
     isClosed_le (by fun_prop) (by fun_prop)
   have hJ : flatCausal x y :=
-    closure_minimal (fun z hz => le_of_lt (TimelikePathIn.rel hz)) hcl hxy
+    closure_minimal (fun z hz => show flatCausal z.1 z.2 from
+      flatChron_isCausalFor.of_rel (TimelikePathIn.rel hz)) hcl hxy
   exact ⟨(causal_iff_future_subset flatChron_isChronology flatChron_isCausalFor
       flatCausal_causallySimple x y).1 hJ,
     (causal_iff_past_subset flatChron_isChronology flatChron_isCausalFor
