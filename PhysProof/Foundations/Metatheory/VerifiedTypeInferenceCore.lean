@@ -25,7 +25,8 @@ def asSort : VExpr → Option VLevel
   | _ => none
 
 theorem asSort_eq {e : VExpr} {l : VLevel} (h : asSort e = some l) : e = .sort l := by
-  cases e <;> simp_all [asSort]
+  cases e <;> cases h
+  rfl
 
 def asPi : VExpr → Option (VExpr × VExpr)
   | .forallE A B => some (A, B)
@@ -33,9 +34,8 @@ def asPi : VExpr → Option (VExpr × VExpr)
 
 theorem asPi_eq {e : VExpr} {p : VExpr × VExpr} (h : asPi e = some p) :
     e = .forallE p.1 p.2 := by
-  cases e <;> simp_all [asPi]
-  subst h
-  exact ⟨rfl, rfl⟩
+  cases e <;> cases h
+  rfl
 
 def asLam : VExpr → Option (VExpr × VExpr)
   | .lam A e => some (A, e)
@@ -43,9 +43,8 @@ def asLam : VExpr → Option (VExpr × VExpr)
 
 theorem asLam_eq {e : VExpr} {p : VExpr × VExpr} (h : asLam e = some p) :
     e = .lam p.1 p.2 := by
-  cases e <;> simp_all [asLam]
-  subst h
-  exact ⟨rfl, rfl⟩
+  cases e <;> cases h
+  rfl
 
 namespace Ops
 
