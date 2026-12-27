@@ -392,7 +392,7 @@ assert_partial_domain_junk : ∀ (K : Type) [Field K] (u v : K), v ≠ 0 → u /
 assert_partial_domain_junk : ∀ (G : Type) [Group G] (u v : G), u / v = u * v⁻¹
 
 /--
-info: partialDomainJunk: total=3288 noTP=2801 Nat.sub=249 div=1815 inv=402 Real.sqrt=211 Real.log=801
+info: partialDomainJunk: total=3288 noTP=2801 Nat.sub=249 div=1814 inv=403 Real.sqrt=211 Real.log=801
 -/
 #guard_msgs (whitespace := lax) in
 #ratchet_partial_domain_junk "pins/partial_domain_junk.txt"
