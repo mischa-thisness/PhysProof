@@ -1,13 +1,13 @@
 {
   "schema": "physproof-citation-lock-v1",
-  "generated_at_utc": "2026-12-27T12:04:47Z",
+  "generated_at_utc": "2026-12-27T16:58:29Z",
   "sources": {
-    "references_bib_sha256": "0b0119592eb716e264701f77a516918e3de10630c81b79c20f6e22b15d151803",
-    "tag_registry_sha256": "83188f26d667711e1a260877cda748bf79e8ada1e4879c2f6be4d9d34d96769f",
-    "validation_dois_sha256": "b29f1a991e39b71746e99c46ad05d7a8a93ea2df61fd314ab649a98de720fb51",
-    "validation_doi_count": 196,
-    "references_bib_count": 470,
-    "total_canonical_entries": 674
+    "references_bib_sha256": "ffea36aabaf7b2cf19d441833e075435efa41eb76d5bd26fff2402d89d83f423",
+    "tag_registry_sha256": "dac87cfec2f4fd9341e4a2a9fdee800820dc9d8fa3533dd0872c3b4bf8c3bf19",
+    "validation_dois_sha256": "a7a8d824e2beb7c30afb4cbf7f9ac9ea5d1793efe1452a0ce6dfd4695c0520d7",
+    "validation_doi_count": 195,
+    "references_bib_count": 477,
+    "total_canonical_entries": 685
   },
   "bib_to_canonical": {
     "Aaronson2020": "doi:10.1145/3427361.3427369",
@@ -452,6 +452,7 @@
     "Watrous2009": "arxiv:0901.4709",
     "WegmanCarter1981": "doi:10.1016/0022-0000(81)90033-7",
     "Weihs1998": "doi:10.1103/physrevlett.81.5039",
+    "Werner1988": "doi:10.1016/0378-4363(88)90141-6",
     "Weyl1912": "doi:10.1007/bf01456804",
     "Weyl1916": "doi:10.1007/bf01475864",
     "Wheeler1990": "manual:Wheeler1990",
@@ -984,6 +985,31 @@
       },
       "semantic_match": true,
       "notes": ""
+    },
+    "arxiv:1307.3376": {
+      "canonical_key": "arxiv:1307.3376",
+      "kind": "arxiv",
+      "identifier": "1307.3376",
+      "stores": [
+        "TagRegistry.lean"
+      ],
+      "bib_keys": [],
+      "files": [],
+      "source_sha256": "22b858ff0014c51bd0985220519892d299b28c6ad5e7add8d40bc5592b0a387e",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-27T16:57:32Z",
+      "resolved": {
+        "title": "Exact formulas for the approximation of connections and curvature",
+        "authors": [
+          "Snorre Harald Christiansen"
+        ],
+        "year": 2013,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": "validation_only_doi"
     },
     "arxiv:1310.4691": {
       "canonical_key": "arxiv:1310.4691",
@@ -1751,6 +1777,33 @@
       "semantic_match": true,
       "notes": ""
     },
+    "arxiv:2011.04672": {
+      "canonical_key": "arxiv:2011.04672",
+      "kind": "arxiv",
+      "identifier": "2011.04672",
+      "stores": [
+        "TagRegistry.lean"
+      ],
+      "bib_keys": [],
+      "files": [],
+      "source_sha256": "d163297aafe889c4af747cb8b63e1f3d9b236851eb48eda440485a2bcb70f22e",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-27T16:57:32Z",
+      "resolved": {
+        "title": "Principles of Quantum Communication Theory: A Modern Approach",
+        "authors": [
+          "Sumeet Khatri",
+          "Ludovico Lami",
+          "Mark M. Wilde"
+        ],
+        "year": 2020,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": "validation_only_doi"
+    },
     "arxiv:2011.11320": {
       "canonical_key": "arxiv:2011.11320",
       "kind": "arxiv",
@@ -1968,6 +2021,7 @@
       "kind": "arxiv",
       "identifier": "2208.13356",
       "stores": [
+        "TagRegistry.lean",
         "references.bib"
       ],
       "bib_keys": [
@@ -2280,6 +2334,32 @@
       "semantic_match": true,
       "notes": ""
     },
+    "arxiv:2502.16151": {
+      "canonical_key": "arxiv:2502.16151",
+      "kind": "arxiv",
+      "identifier": "2502.16151",
+      "stores": [
+        "TagRegistry.lean"
+      ],
+      "bib_keys": [],
+      "files": [],
+      "source_sha256": "4c0591fbf0e381ac5b683fe407800e8d5b7aeaf9948fd89a11198c91563e405e",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-27T16:57:32Z",
+      "resolved": {
+        "title": "Global Gauge Symmetries and Spatial Asymptotic Boundary Conditions in Yang-Mills Theory",
+        "authors": [
+          "Silvester G. A. Borsboom",
+          "Hessel B. Posthuma"
+        ],
+        "year": 2025,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": "validation_only_doi"
+    },
     "arxiv:2505.07939": {
       "canonical_key": "arxiv:2505.07939",
       "kind": "arxiv",
@@ -2536,7 +2616,6 @@
       "kind": "arxiv",
       "identifier": "2509.22908",
       "stores": [
-        "TagRegistry.lean",
         "references.bib"
       ],
       "bib_keys": [
@@ -2809,7 +2888,7 @@
       "status": "verified",
       "retracted": false,
       "provider": "arxiv_atom",
-      "checked_at_utc": "2026-12-27T01:04:36Z",
+      "checked_at_utc": "2026-12-27T16:58:29Z",
       "resolved": {
         "title": "Verbalizable Representations Form a Global Workspace in Language Models",
         "authors": [
@@ -3775,15 +3854,12 @@
       "identifier": "10.1002/j.1538-7305.1948.tb01338.x",
       "stores": [
         "TagRegistry.lean",
-        "references.bib",
-        "validation"
+        "references.bib"
       ],
       "bib_keys": [
         "Shannon1948"
       ],
-      "files": [
-        "PhysProof/Validation/InformationTheoryBenchmarksTest.lean"
-      ],
+      "files": [],
       "source_sha256": "c863f454c0c55f67c7b97423ac8c29c20121b1cae4ef9e7223625ab697b77898",
       "status": "verified",
       "retracted": false,
@@ -6623,6 +6699,39 @@
       },
       "semantic_match": true,
       "notes": "validation_only_doi"
+    },
+    "doi:10.1016/0378-4363(88)90141-6": {
+      "canonical_key": "doi:10.1016/0378-4363(88)90141-6",
+      "kind": "doi",
+      "identifier": "10.1016/0378-4363(88)90141-6",
+      "stores": [
+        "references.bib",
+        "validation"
+      ],
+      "bib_keys": [
+        "Werner1988"
+      ],
+      "files": [
+        "PhysProof/Validation/CosmologyGravity/NeutronInterferometryTest.lean"
+      ],
+      "source_sha256": "9c14c4fbed4378c73fde2603c0666d530fceee44cf7b94e966493e1f892a8bb5",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-27T16:58:29Z",
+      "resolved": {
+        "title": "Neutron interference induced by gravity: New results and interpretations",
+        "authors": [
+          "Werner, S.A.",
+          "Kaiser, H.",
+          "Arif, M.",
+          "Clothier, R."
+        ],
+        "year": 1988,
+        "container": "Physica B+C"
+      },
+      "semantic_match": true,
+      "notes": ""
     },
     "doi:10.1016/0550-3213(78)90175-x": {
       "canonical_key": "doi:10.1016/0550-3213(78)90175-x",
@@ -10073,12 +10182,15 @@
       "kind": "doi",
       "identifier": "10.1088/1367-2630/10/7/073033",
       "stores": [
-        "references.bib"
+        "references.bib",
+        "validation"
       ],
       "bib_keys": [
         "Okamoto2008"
       ],
-      "files": [],
+      "files": [
+        "PhysProof/Validation/HeisenbergMetrologyTest.lean"
+      ],
       "source_sha256": "ad5c2d7fc39259ca2f4b6950fd33cd8a62b39e4d395683599ae08b28c8ed633d",
       "status": "verified",
       "retracted": false,
@@ -11451,15 +11563,12 @@
       "kind": "doi",
       "identifier": "10.1103/physreva.56.1767",
       "stores": [
-        "references.bib",
-        "validation"
+        "references.bib"
       ],
       "bib_keys": [
         "Littrell1997"
       ],
-      "files": [
-        "PhysProof/Validation/CosmologyGravity/NeutronInterferometryTest.lean"
-      ],
+      "files": [],
       "source_sha256": "3413706da2a00d8ff8c4fdc525fa344368497e74c8d0a094a62a5f0e068fe28c",
       "status": "verified",
       "retracted": false,
@@ -12695,6 +12804,31 @@
       },
       "semantic_match": true,
       "notes": ""
+    },
+    "doi:10.1103/physrevlett.101.210401": {
+      "canonical_key": "doi:10.1103/physrevlett.101.210401",
+      "kind": "doi",
+      "identifier": "10.1103/physrevlett.101.210401",
+      "stores": [
+        "TagRegistry.lean"
+      ],
+      "bib_keys": [],
+      "files": [],
+      "source_sha256": "1bf9124ab3853e0dd635b96fabe30054966b7560033be3d6ea514028b63f8a34",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-27T16:57:32Z",
+      "resolved": {
+        "title": "Experimentally Testable State-Independent Quantum Contextuality",
+        "authors": [
+          "Cabello, Adán"
+        ],
+        "year": 2008,
+        "container": "Physical Review Letters"
+      },
+      "semantic_match": true,
+      "notes": "validation_only_doi"
     },
     "doi:10.1103/physrevlett.102.161301": {
       "canonical_key": "doi:10.1103/physrevlett.102.161301",
@@ -16151,15 +16285,12 @@
       "kind": "doi",
       "identifier": "10.1126/science.1138007",
       "stores": [
-        "references.bib",
-        "validation"
+        "references.bib"
       ],
       "bib_keys": [
         "Nagata2007"
       ],
-      "files": [
-        "PhysProof/Validation/HeisenbergMetrologyTest.lean"
-      ],
+      "files": [],
       "source_sha256": "c7304701eab50a841b03d005ef3dc56d1ac952de1dafebc05941e692d39db812",
       "status": "verified",
       "retracted": false,
@@ -17467,7 +17598,6 @@
       "kind": "doi",
       "identifier": "10.1515/9781400884230",
       "stores": [
-        "TagRegistry.lean",
         "references.bib"
       ],
       "bib_keys": [
@@ -19320,6 +19450,7 @@
       "kind": "manual",
       "identifier": "AxiomMathStacks2026",
       "stores": [
+        "TagRegistry.lean",
         "references.bib"
       ],
       "bib_keys": [
@@ -19429,6 +19560,7 @@
       "kind": "manual",
       "identifier": "DeepMindFormalPapers2026",
       "stores": [
+        "TagRegistry.lean",
         "references.bib"
       ],
       "bib_keys": [
@@ -19755,7 +19887,6 @@
       "kind": "manual",
       "identifier": "KobayashiNomizu1963",
       "stores": [
-        "TagRegistry.lean",
         "references.bib"
       ],
       "bib_keys": [
@@ -20117,6 +20248,7 @@
       "kind": "manual",
       "identifier": "ReedSimon1975",
       "stores": [
+        "TagRegistry.lean",
         "references.bib"
       ],
       "bib_keys": [
