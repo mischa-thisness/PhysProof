@@ -1,3 +1,5 @@
+import PhysProof.Linter
+import PhysProof.Util.AssertPureKernel
 import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
 import Mathlib.Probability.Distributions.Gaussian.Real
 import Mathlib.MeasureTheory.Integral.Gamma
@@ -71,8 +73,9 @@ theorem gaussianReal_abs_le_mul (k : ℝ) {w : ℝ} (hw : w ≠ 0) :
   conv_lhs => rw [← Real.smul_map_volume_mul_right hw]
   rw [lintegral_smul_measure, lintegral_map
     ((measurable_gaussianPDF 0 1).indicator hS) (measurable_mul_const w), smul_eq_mul,
-    ← lintegral_const_mul _ (((measurable_gaussianPDF 0 1).indicator hS).comp
-      (measurable_mul_const w))]
+    ← lintegral_const_mul (ENNReal.ofReal |w|)
+      (f := fun t => {u : ℝ | |u| ≤ k * |w|}.indicator (gaussianPDF 0 1) (t * w))
+      (((measurable_gaussianPDF 0 1).indicator hS).comp (measurable_mul_const w))]
   refine lintegral_congr fun t => ?_
   have hiff : t * w ∈ {u : ℝ | |u| ≤ k * |w|} ↔ t ∈ Icc (-k) k := by
     rw [mem_ofPred_eq, abs_mul, mul_le_mul_iff_left₀ (abs_pos.2 hw), abs_le, mem_Icc]
@@ -87,7 +90,7 @@ theorem standard_ratio {k : ℝ} (hk : 0 ≤ k) :
     measurableSet_le (by fun_prop) (by fun_prop)
   rw [Measure.prod_apply_symm hS]
   have h0 : ∀ᵐ w ∂(gaussianReal 0 1), w ≠ 0 := by
-    haveI := nullSingletonClass_gaussianReal (μ := 0) (v := 1) one_ne_zero
+    have := nullSingletonClass_gaussianReal (μ := 0) (v := 1) one_ne_zero
     exact Measure.ae_ne _ 0
   rw [lintegral_congr_ae (g := fun w => ∫⁻ t in Icc (-k) k,
     ENNReal.ofReal |w| * gaussianPDF 0 1 (t * w)) (h0.mono fun w hw => by
@@ -130,10 +133,11 @@ theorem ratio_of_indep {X Y : Ω → ℝ} {v₁ v₂ : ℝ≥0} (h₁ : v₁ ≠
       HasLaw (fun ω => Z ω / √(v : ℝ)) (gaussianReal 0 1) P := by
     intro Z v hv hZ
     have h := gaussianReal_div_const hZ (√(v : ℝ))
-    have e : v / (⟨√(v : ℝ) ^ 2, sq_nonneg _⟩ : ℝ≥0) = 1 := by
-      ext
-      simp [sq_sqrt v.coe_nonneg, hv]
-    simpa [e] using h
+    have e : v / NNReal.mk (√(v : ℝ) ^ 2) (sq_nonneg _) = 1 := by
+      have hsq : NNReal.mk (√(v : ℝ) ^ 2) (sq_nonneg _) = v := NNReal.eq (sq_sqrt v.coe_nonneg)
+      rw [hsq, div_self hv]
+    rw [zero_div, e] at h
+    exact h
   have hX' := std h₁ hX
   have hY' := std h₂ hY
   have hi : IndepFun (fun ω => X ω / √(v₁ : ℝ)) (fun ω => Y ω / √(v₂ : ℝ)) P :=
@@ -196,5 +200,13 @@ theorem noise_persistence [IsProbabilityMeasure P] {L₁ L₂ : Ω → ℝ} {c V
     have : V₂ - V₁ ≠ 0 := (sub_pos.2 hV).ne'
     field_simp
   rw [e, sqrt_inv, div_eq_mul_inv ε]
+
+assert_pure_kernel integral_abs_mul_exp_neg_mul_sq
+assert_pure_kernel integrable_abs_mul_exp_neg_mul_sq
+assert_pure_kernel lintegral_gaussianPDF_ratio
+assert_pure_kernel gaussianReal_abs_le_mul
+assert_pure_kernel standard_ratio
+assert_pure_kernel ratio_of_indep
+assert_pure_kernel noise_persistence
 
 end PhysProof.Pregeometry.CountingNoisePersistence

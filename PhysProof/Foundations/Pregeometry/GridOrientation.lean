@@ -3,7 +3,7 @@ import PhysProof.Util.AssertPureKernel
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Combinatorics.Pigeonhole
 
-/-! Direction test for a cubic grid — Three sky directions can always be hidden by turning the grid; seven directions, no three in a plane, cannot. -/
+/-! Direction Test for a Quantum Walk on a Cubic Grid — The first-order shift n₁n₂n₃ in grid axes is put in by hand. Turning the grid hides any three sky directions; for seven, no three in a plane, some shift stays above a fixed size. -/
 
 namespace PhysProof.Pregeometry
 
@@ -109,10 +109,84 @@ theorem exists_gridPattern_ne_zero_of_seven (n : Fin 7 → SkySpace)
   rw [hspan, Submodule.top_orthogonal_eq_bot, Submodule.mem_bot] at horth
   exact b.toBasis.ne_zero j (by simpa using horth)
 
+theorem exists_basis_of_orthonormal {v : Fin 3 → SkySpace} (hv : Orthonormal ℝ v) :
+    ∃ b : OrthonormalBasis (Fin 3) ℝ SkySpace, ∀ i, b i = v i := by
+  have h := (hv.linearIndependent.span_eq_top_of_card_eq_finrank (by simp)).ge
+  exact ⟨OrthonormalBasis.mk hv h, fun i => by simp⟩
+
+theorem isCompact_orthonormal_triples : IsCompact {v : Fin 3 → SkySpace | Orthonormal ℝ v} := by
+  refine Metric.isCompact_of_isClosed_isBounded ?_ ?_
+  · have h : {v : Fin 3 → SkySpace | Orthonormal ℝ v} =
+        ⋂ i, ⋂ j, {v | ⟪v i, v j⟫ = if i = j then (1 : ℝ) else 0} := by
+      ext v
+      simp [orthonormal_iff_ite]
+    rw [h]
+    exact isClosed_iInter fun i => isClosed_iInter fun j =>
+      isClosed_eq ((continuous_apply i).inner (continuous_apply j)) continuous_const
+  · refine (Metric.isBounded_closedBall (x := 0) (r := 1)).subset fun v hv => ?_
+    rw [mem_closedBall_zero_iff, pi_norm_le_iff_of_nonneg zero_le_one]
+    exact fun i => (hv.1 i).le
+
+theorem exists_pos_le_abs_gridPattern_of_seven (n : Fin 7 → SkySpace)
+    (hn : ∀ i j k, i ≠ j → i ≠ k → j ≠ k → LinearIndependent ℝ ![n i, n j, n k]) :
+    ∃ δ > 0, ∀ b : OrthonormalBasis (Fin 3) ℝ SkySpace, ∃ i, δ ≤ |gridPattern b (n i)| := by
+  let F : (Fin 3 → SkySpace) → ℝ := fun v => ∑ i, (∏ j, ⟪v j, n i⟫) ^ 2
+  have hF : Continuous F := continuous_finsetSum _ fun i _ =>
+    (continuous_finsetProd _ fun j _ => (continuous_apply j).inner continuous_const).pow 2
+  obtain ⟨v, hv, hmin⟩ := isCompact_orthonormal_triples.exists_isMinOn
+    ⟨_, (EuclideanSpace.basisFun (Fin 3) ℝ).orthonormal⟩ hF.continuousOn
+  obtain ⟨b₀, hb₀⟩ := exists_basis_of_orthonormal hv
+  obtain ⟨i₀, hi₀⟩ := exists_gridPattern_ne_zero_of_seven n hn b₀
+  simp only [gridPattern, hb₀] at hi₀
+  have hsq : 0 < (∏ j, ⟪v j, n i₀⟫) ^ 2 := by positivity
+  have hpos : 0 < F v := hsq.trans_le
+    (Finset.single_le_sum (f := fun i => (∏ j, ⟪v j, n i⟫) ^ 2)
+      (fun i _ => sq_nonneg _) (Finset.mem_univ i₀))
+  refine ⟨√(F v / 7), Real.sqrt_pos.2 (by positivity), fun b => ?_⟩
+  by_contra hcon
+  push Not at hcon
+  have hle : F v ≤ F b := hmin b.orthonormal
+  have hlt : F b < ∑ _i : Fin 7, F v / 7 := by
+    refine Finset.sum_lt_sum_of_nonempty Finset.univ_nonempty fun i _ => ?_
+    have h := (Real.lt_sqrt (abs_nonneg _)).1 (hcon i)
+    rwa [sq_abs] at h
+  simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hlt
+  push_cast at hlt
+  linarith
+
+def sixHiddenDirections : Fin 6 → Fin 3 → ℤ :=
+  ![![0, 1, 1], ![0, 1, 2], ![1, 0, 1], ![3, 0, 1], ![1, 1, 0], ![1, 5, 0]]
+
+theorem exists_orientation_hiding_six :
+    ∃ (n : Fin 6 → SkySpace) (b : OrthonormalBasis (Fin 3) ℝ SkySpace),
+      (∀ i j k, i ≠ j → i ≠ k → j ≠ k → LinearIndependent ℝ ![n i, n j, n k]) ∧
+        ∀ i, gridPattern b (n i) = 0 := by
+  refine ⟨fun i => WithLp.toLp 2 fun a => (sixHiddenDirections i a : ℝ),
+    EuclideanSpace.basisFun (Fin 3) ℝ, fun i j k hij hik hjk => ?_, fun i => ?_⟩
+  · have hdet : ∀ i j k, i ≠ j → i ≠ k → j ≠ k → (Matrix.of ![sixHiddenDirections i,
+        sixHiddenDirections j, sixHiddenDirections k]).det ≠ 0 := by
+      simp only [Matrix.det_fin_three]
+      decide
+    have hd := hdet i j k hij hik hjk
+    have hr : ((Matrix.of ![sixHiddenDirections i, sixHiddenDirections j,
+        sixHiddenDirections k]).map (Int.castRingHom ℝ)).det ≠ 0 := by
+      rw [← RingHom.mapMatrix_apply, ← RingHom.map_det]
+      simpa using hd
+    refine LinearIndependent.of_comp (WithLp.linearEquiv 2 ℝ (Fin 3 → ℝ)).toLinearMap ?_
+    convert Matrix.linearIndependent_rows_of_det_ne_zero hr using 1
+    funext r a
+    fin_cases r <;> simp [Matrix.row]
+  · fin_cases i <;>
+      simp [gridPattern, sixHiddenDirections, Fin.prod_univ_three, EuclideanSpace.inner_single_left]
+
 assert_pure_kernel gridPattern_neg
 assert_pure_kernel gridPattern_sq_le
 assert_pure_kernel exists_unit_orthogonal_pair
 assert_pure_kernel exists_orientation_hiding_three
 assert_pure_kernel exists_gridPattern_ne_zero_of_seven
+assert_pure_kernel exists_basis_of_orthonormal
+assert_pure_kernel isCompact_orthonormal_triples
+assert_pure_kernel exists_pos_le_abs_gridPattern_of_seven
+assert_pure_kernel exists_orientation_hiding_six
 
 end PhysProof.Pregeometry

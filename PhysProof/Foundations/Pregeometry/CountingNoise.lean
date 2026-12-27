@@ -1,3 +1,5 @@
+import PhysProof.Linter
+import PhysProof.Util.AssertPureKernel
 import PhysProof.Foundations.Pregeometry.PoissonSpatialIndependence
 import Mathlib.Probability.Moments.Covariance
 import Mathlib.Probability.Moments.Variance
@@ -26,7 +28,9 @@ theorem memLp_two_countIn (r : ℝ≥0) (μ : Measure X) [IsProbabilityMeasure �
     have hc : MemLp (fun n : ℕ => (n : ℝ) - s) 2 (poissonMeasure s) :=
       (memLp_two_iff_integrable_sq
         (hcast.sub_const _).aestronglyMeasurable).2 (PoissonCount.integrable_centeredSquare s)
-    simpa using hc.add (memLp_const (s : ℝ))
+    convert hc.add (memLp_const (s : ℝ)) using 1
+    funext n
+    simp
   have hid : MemLp (id : ℝ → ℝ) 2 ((spatialLaw r μ).map (countIn A)) := by
     rw [countIn_law r μ A hA]
     exact (memLp_map_measure_iff aestronglyMeasurable_id hcast.aemeasurable).2 hsq
@@ -131,5 +135,15 @@ theorem variance_noisePerVolume (density : ℝ≥0) (volume : Measure X)
     ((countIn_measurable A hA).sub_const _).div_const _
   rw [← covariance_self hm.aemeasurable,
     covariance_noisePerVolume_of_subset density volume hA hA subset_rfl hpos]
+
+assert_pure_kernel countIn_union_of_disjoint
+assert_pure_kernel memLp_two_countIn
+assert_pure_kernel variance_countIn
+assert_pure_kernel covariance_countIn
+assert_pure_kernel covariance_countIn_volume
+assert_pure_kernel integral_noisePerVolume
+assert_pure_kernel covariance_noisePerVolume
+assert_pure_kernel covariance_noisePerVolume_of_subset
+assert_pure_kernel variance_noisePerVolume
 
 end PhysProof.Pregeometry.PoissonSpatial
