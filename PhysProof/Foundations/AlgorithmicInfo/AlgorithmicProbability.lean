@@ -94,8 +94,9 @@ theorem prefixFreeInterpreter_nonempty : Nonempty PrefixFreeInterpreter :=
 
 assert_pure_kernel prefixFreeInterpreter_nonempty
 
+open Classical in
 noncomputable def solomonoffPrior (U : PrefixFreeInterpreter) (x : List UInt8) : ℝ :=
-  ∑' (p : ℕ), if U.eval p = some x then (2 : ℝ) ^ (-(U.length p : ℤ)) else 0
+  ∑' (p : ℕ), if p ∈ U.programs ∧ U.eval p = some x then (2 : ℝ) ^ (-(U.length p : ℤ)) else 0
 
 theorem solomonoffPrior_nonneg (U : PrefixFreeInterpreter) (x : List UInt8) :
     0 ≤ solomonoffPrior U x := by
