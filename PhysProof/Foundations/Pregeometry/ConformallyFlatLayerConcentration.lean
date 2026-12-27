@@ -7,7 +7,7 @@ import Mathlib.MeasureTheory.Integral.ExpDecay
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Util.AssertNoSorry
 
-/-! Concentration of the 2D layer kernel near the light cone: for a positive C¹ density `a`, `ρ ∫∫ F G(ρ V)` tends to `-F(0,0)/(2 a(0,0))`, and the boundary terms of the parts integration vanish. -/
+/-! Concentration of the 2D layer kernel at the light cone for a positive `C¹` density. -/
 
 noncomputable section
 
@@ -336,7 +336,7 @@ theorem tendsto_boundary_layerG1 {a : ℝ × ℝ → ℝ} (ha : Continuous a) (h
   rw [← intervalIntegral.integral_const_mul]
   refine intervalIntegral.integral_congr fun s _ => ?_
   have hne := (hγpos s).ne'
-  simp only [boxVol_eq_mul_slopeVol]
+  simp only [boxVol_eq_mul_slopeVol, Pi.div_apply]
   field_simp
 
 theorem tendsto_corner_layerG {a : ℝ × ℝ → ℝ} (ha : Continuous a) (hpos : ∀ p, 0 < a p) :
