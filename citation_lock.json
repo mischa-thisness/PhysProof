@@ -1,9 +1,9 @@
 {
   "schema": "physproof-citation-lock-v1",
-  "generated_at_utc": "2026-12-27T06:16:37Z",
+  "generated_at_utc": "2026-12-27T11:49:27Z",
   "sources": {
     "references_bib_sha256": "5079c0dc43e967e8ec8afefb69928e5dc144dc22694c55daf64b54e81e3c22dc",
-    "tag_registry_sha256": "d1a58e7245a94baaeef27c1a91a9dbd6e65109eca50551db1f57a83371f30386",
+    "tag_registry_sha256": "9656c281739064aa161b964a4629d86e02086951ab8b6575911703c180ff4d7d",
     "validation_dois_sha256": "b29f1a991e39b71746e99c46ad05d7a8a93ea2df61fd314ab649a98de720fb51",
     "validation_doi_count": 196,
     "references_bib_count": 455,
