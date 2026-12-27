@@ -33,7 +33,9 @@ def StronglyCausalAt (g : V → V →L[ℝ] V →L[ℝ] ℝ) (T : V → V) (U : 
 theorem IsFutureTimelike.smul {g : V →L[ℝ] V →L[ℝ] ℝ} {T v : V} (h : IsFutureTimelike g T v)
     {c : ℝ} (hc : 0 < c) : IsFutureTimelike g T (c • v) := by
   constructor
-  · simp only [map_smul, ContinuousLinearMap.smul_apply, smul_eq_mul]
+  · rw [map_smul]
+    change c * g v (c • v) < 0
+    rw [map_smul, smul_eq_mul]
     exact mul_neg_of_pos_of_neg hc (mul_neg_of_pos_of_neg hc h.1)
   · rw [map_smul, smul_eq_mul]
     exact mul_neg_of_pos_of_neg hc h.2
@@ -146,9 +148,9 @@ theorem causal_image_of_chronology [FiniteDimensional ℝ W] {U : Set V} {U' : S
     have hq : x + s • w ∈ U := by
       obtain ⟨γ, γ', -, h1, -, h2⟩ := hs
       exact h1 ▸ (h2 1 (right_mem_Icc.2 zero_le_one)).2.1
-    have h3 := (hloc _ (mem_of_mem_nhds hN') _ hsN
-      (hchr x (mem_of_mem_nhds hU) _ hq (Relation.TransGen.single hs))).lt_of_neg
-      (l := g₂ (f x) u) fun y hy => hy.2
+    have h4 := hloc _ (mem_of_mem_nhds hN') _ hsN
+      (hchr x (mem_of_mem_nhds hU) _ hq (Relation.TransGen.single hs))
+    have h3 := h4.lt_of_neg (l := g₂ (f x) u) fun y hy => hy.2
     simp only [Function.comp_apply, zero_add, zero_smul, add_zero, map_smul, map_sub, smul_eq_mul]
     exact mul_nonpos_of_nonneg_of_nonpos (inv_pos.2 hs0).le (sub_nonpos.2 h3.le)
   have hv0 : v ≠ 0 := by
