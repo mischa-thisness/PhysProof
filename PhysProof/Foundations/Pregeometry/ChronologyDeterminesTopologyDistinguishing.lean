@@ -62,8 +62,10 @@ variable [TopologicalSpace M] {R : M → M → Prop}
 theorem LocallySimple.flip (h : LocallySimple R) : LocallySimple (flip R) := fun p W hW => by
   obtain ⟨K, hK, hKW, hKc, hs⟩ := h p W hW
   refine ⟨K, hK, hKW, hKc, fun x y hxy => ?_⟩
-  have hyx : (y, x) ∈ closure {z : M × M | TimelikePathIn R K z.1 z.2} :=
-    map_mem_closure continuous_swap hxy fun z hz => TimelikePathIn.flip hz
+  have hyx : Prod.swap (x, y) ∈ closure {z : M × M | TimelikePathIn R K z.1 z.2} := by
+    refine map_mem_closure continuous_swap hxy fun z hz => ?_
+    have hz' : TimelikePathIn (_root_.flip R) K z.1 z.2 := hz
+    exact hz'.flip
   exact ⟨(hs y x hyx).2, (hs y x hyx).1⟩
 
 theorem FutureDistinguishing.no_return [T2Space M] (h : IsChronology R)
