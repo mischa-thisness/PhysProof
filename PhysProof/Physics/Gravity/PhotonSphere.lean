@@ -6,7 +6,7 @@ import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic
 import PhysProof.Util.AssertPureKernel
 
-/-! Photon Sphere — First-principles derivation of the Schwarzschild photon sphere r_ph = 3M, peak null effective potential V_eff(3M) = 1/(27 M²). -/
+/-! Photon Sphere — For M > 0 the Schwarzschild null potential V(r) = (1 - 2M/r)/r², taken as given, has its strict maximum over r > 0 at r = 3M, with V(3M) = 1/(27 M²). -/
 
 set_option linter.style.longLine false
 

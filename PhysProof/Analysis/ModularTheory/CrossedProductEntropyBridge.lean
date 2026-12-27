@@ -3,7 +3,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import PhysProof.Util.AssertPureKernel
 
-/-! Modular Crossed-Product Generalized Entropy Bridge — Witten-CLPW generalized entropy `S_gen(ρ) = S_vN(ρ) - β ⟨H⟩_ρ` identity, trace-weight deficit, and strict non-Gibbs decrease. -/
+/-! Modular Crossed-Product Generalized Entropy Bridge — Gibbs variational principle for matrices, `S_vN(ρ) - β ⟨H⟩_ρ`, with its relative-entropy deficit. No crossed product is built. -/
 
 namespace PhysProof.Analysis.ModularTheory.CrossedProductEntropyBridge
 

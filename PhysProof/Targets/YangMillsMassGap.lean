@@ -17,7 +17,7 @@ import PhysProof.Targets.ItFromBitBridge
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Analysis.UnboundedOperator.ClampedIntegral
 
-/-! Finite Mass (m < ∞) — Formalizes `yangMillsFieldContent`, `yang_mills_existence_and_mass_gap`, `yang_mills_it_from_bit`, `yang_mills_it_from_bit_of_hasMassGap`. -/
+/-! Yang-Mills Mass Gap Target — Conditional statements of the open continuum problem, one resting on an axiom that assumes it, and a proved mass gap on each finite lattice. -/
 
 namespace PhysProof
 

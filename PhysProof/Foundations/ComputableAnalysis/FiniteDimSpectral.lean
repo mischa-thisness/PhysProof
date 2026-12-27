@@ -10,7 +10,7 @@ import Mathlib.LinearAlgebra.Matrix.Gershgorin
 import Mathlib.LinearAlgebra.Eigenspace.Matrix
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 
-/-! Computable Spectral Theory — Computable eigenvalues for rational Hermitian matrices — spectral theory without Classical.choice. -/
+/-! Computable Spectral Theory — Sturm bisection for rational symmetric matrices. Executable definitions, a counterexample for general matrices, and a correctness proof for unreduced tridiagonal ones. The proofs use Classical.choice. -/
 
 attribute [local implicit_reducible] Matrix
 

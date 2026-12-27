@@ -1,7 +1,7 @@
 import OAI.Analysis.CoulombTransport.Main
 import PhysProof.Util.AssertPureKernel
 
-/-! Multi-Marginal Coulomb Optimal Transport Bridge — Explicit 3D density counterexample to Monge-type optimality with equal Monge and Kantorovich Coulomb infima. -/
+/-! Multi-Marginal Coulomb Optimal Transport Bridge — Existence of a smooth 3D density with no Monge optimizer for three marginals, with equal Monge and Kantorovich Coulomb infima. -/
 
 namespace PhysProof.Physics.Classical.CoulombTransport
 

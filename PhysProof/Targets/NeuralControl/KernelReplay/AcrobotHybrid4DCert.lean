@@ -1,7 +1,7 @@
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Util.ZeroAxiomKit
 
-/-! 4D Hybrid Acrobot Q4.11 Polytope CROWN Cert — Pure CIC_0 global energy-pumping handoff and upright Aff4 contraction replay. -/
+/-! 4D Hybrid Acrobot Q4.11 Polytope CROWN Cert — Pure CIC_0 energy-tile checks, catch box, Aff4 tiling and one replayed decrease box. -/
 
 namespace PhysProof.NeuralControl.KernelReplay.AcrobotHybrid4DCert
 

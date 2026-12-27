@@ -1,7 +1,7 @@
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Util.ZeroAxiomKit
 
-/-! 4D CartPole Q4.11 Polytope CROWN Cert — Pure CIC_0 Aff4 contraction replay and negative controls. -/
+/-! 4D CartPole Q4.11 Polytope CROWN Cert — Pure CIC_0 Aff4 contraction replay on sample boxes and negative controls. -/
 
 namespace PhysProof.NeuralControl.KernelReplay.CartPole4DCert
 

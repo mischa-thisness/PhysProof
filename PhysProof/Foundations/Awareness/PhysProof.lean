@@ -5,7 +5,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! AWARENESS capstone · PhysProof is AWARE — The PhysProof instance of `PhysicalAwareSystem` and the paired capstone theorems for The Participatory Proof. -/
+/-! AWARENESS legacy stub — A do-nothing toy system (one state, empty output, one 0-versus-0 row) meets the simple A1-A4 checklist. It says nothing about the repository; see `Rich.lean`. -/
 
 namespace PhysProof.Awareness
 

@@ -7,7 +7,7 @@ Ported from `https://github.com/google-deepmind/formal-papers-2025` at commit `d
 
 ## Source Paper Attribution (CC BY 4.0)
 Adapted (AI-generated Lean 4 formalization) from: Arka Adhikari, Joscha Henheik, Marius Lemm, and Tom Wessel, "Uniform-in-temperature locality estimates for weakly interacting quantum systems", arXiv:2508.15907v1 (https://arxiv.org/abs/2508.15907v1), CC BY 4.0.
-Original source paper attribution comments are preserved verbatim inside every ported `.lean` file. No endorsement by the original authors is implied.
+Original source paper attribution comments are preserved verbatim inside every ported `.lean` file. They say v1, but the paper title given there and Corollary 2.5 belong to version 2 of the paper. No endorsement by the original authors is implied.
 
 ## Files Included (11)
 - `Defs.lean`

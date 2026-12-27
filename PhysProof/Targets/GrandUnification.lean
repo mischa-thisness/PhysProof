@@ -20,7 +20,7 @@ import PhysProof.Algebra.LieGroup.SOConnectivity
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! THE Grand Unified Proof — formal statement that the Yang-Mills mass gap theorem, GUT structure, and It from Bit self-reference form a coherent mathematical framework. -/
+/-! GUT conjunctions — SU(5) and Spin(10) embeddings and anomaly cancellation, listed next to a Yang-Mills mass gap that is assumed (by axiom or hypothesis). No unification is proved. -/
 
 noncomputable section
 

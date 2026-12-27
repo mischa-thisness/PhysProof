@@ -1,6 +1,6 @@
 import PhysProof.Util.AssertPureKernel
 
-/-! LVK C2 Kerr Area Cert — Init-only E3.5 strain timing gate and disjoint ringdown Kerr area checks on values fitted outside the kernel. -/
+/-! LVK C2 Kerr Area Cert — Init-only Kerr area checks on GW250114 ringdown values fitted outside the kernel; the time check compares clocks at Hanford and at the Earth's centre, so it shows no causal gap. -/
 
 namespace PhysProof.Validation.RawData.LvkKerrAreaCert
 

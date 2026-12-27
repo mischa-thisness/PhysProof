@@ -3,7 +3,7 @@ import PhysProof.Foundations.InformationTheory.ProbBridge
 import PhysProof.Foundations.InformationTheory.VariationalMDLCode
 import PhysProof.Analysis.ModularTheory.CrossedProductEntropyBridge
 
-/-! Finite-Dimensional Diagonal Gibbs-MDL Isomorphism — Finite-dimensional diagonal `MState` special case equating `β = ln 2` generalized entropy with ELBO variational MDL, pure-state two-part projection, and SAVI trace-shift invariance. -/
+/-! Finite-Dimensional Diagonal Gibbs-MDL Isomorphism — Diagonal `MState` special case equating `β = ln 2` generalized entropy with ELBO variational MDL, pure-state two-part projection, and invariance under a constant energy shift. -/
 
 set_option linter.style.longLine false
 

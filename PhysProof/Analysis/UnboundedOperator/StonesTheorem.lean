@@ -6,7 +6,7 @@ import PhysProof.Analysis.UnboundedOperator.ClampedIntegral
 import PhysProof.Analysis.SpectralTheory.BoundedBorelIntegration
 import PhysProof.Analysis.UnboundedOperator.BorelGradeUnbounded
 
-/-! Stone's Theorem — Bijection between self-adjoint operators and strongly continuous unitary groups: U(t) = e^{-iHt}. -/
+/-! Stone's Theorem — Bijection between self-adjoint operators and strongly continuous unitary groups: U(t) = e^{itA}. -/
 
 noncomputable section
 

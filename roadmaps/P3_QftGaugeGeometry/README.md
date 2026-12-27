@@ -9,7 +9,7 @@
 - **Tags:** `PP-0001`, `PP-0002`, `PP-0003`, `PP-0004`, `PP-0005`, `PP-0007`, `PP-0008`, `PP-0009`, `PP-0010`, `PP-0011`, `PP-0012`, `PP-0013`, `PP-0014`, `PP-0107`, `PP-0108`, `PP-0109`, `PP-0110`, `PP-0111`, `PP-0112`, `PP-0113`, `PP-0114`, `PP-0115`, `PP-0116`, `PP-0122`, `PP-0128`, `PP-0129`, `PP-0130`, `PP-0205`, `PP-0228`, `PP-0231`
 - **Est. Sessions:** `0` · **Colab CU:** `0`
 - *Needs:* `P1.1`
-- **Done criteria:** Pure-kernel Bose/Fermi Fock CCR/CAR & Pauli exclusion (`PP-0107`–`PP-0109`), spacelike locality (`PP-0111`), 4D polydisc analyticity & Local Reeh–Schlieder (`PP-0128`–`PP-0130`), $SU(5)$ & gravitational anomaly cancellation (`PP-0009`–`PP-0010`), principal bundle shrinking (`PP-0112`–`PP-0113`), Čech cohomology (`PP-0114`–`PP-0116`), VOA conformal net (`PP-0205`), and full 15D $\mathfrak{so}(4,2)$ Polchinski improvement (`PP-0228`, `PP-0231`) compiled cleanly with all open Millennium Yang–Mills targets explicitly graded `toy_model` / `conditional_on`.
+- **Done criteria:** Pure-kernel Bose/Fermi Fock CCR/CAR & Pauli exclusion (`PP-0107`–`PP-0109`), criterion for spacelike locality (`PP-0111`; locality itself: `freeScalarField_locality_constructed`), 4D polydisc analyticity & Local Reeh–Schlieder (`PP-0128`–`PP-0130`), $SU(5)$ & gravitational anomaly cancellation (`PP-0009`–`PP-0010`), principal bundle shrinking (`PP-0112`–`PP-0113`), Čech cohomology (`PP-0114`–`PP-0116`), VOA conformal net (`PP-0205`), and full 15D $\mathfrak{so}(4,2)$ Polchinski improvement (`PP-0228`, `PP-0231`) compiled cleanly with all open Millennium Yang–Mills targets explicitly graded `toy_model` / `conditional_on`.
 
 ## 2. [x] Full-Stack Lean v4.37.0 Toolchain Alignment & `< 45k`-VMA Native `module` Sharding
 - **Tags:** `PP-0112`, `PP-0113`

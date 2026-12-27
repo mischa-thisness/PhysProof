@@ -1,7 +1,7 @@
 import OAI.Probability.MemoryPrecision.Main
 import PhysProof.Util.AssertPureKernel
 
-/-! Memory Precision Learning Bridge — Exponentially small high-precision learning success under bounded memory and linear-log sample lower bound from streaming Gaussian observations. -/
+/-! Memory Precision Learning Bridge — Under bounded memory, a sample lower bound of order d log(1/eps), and a bound on success that is exponentially small when samples are few and eps is small, for exact streaming Gaussian observations. -/
 
 namespace PhysProof.Foundations.Complexity.MemoryPrecision
 

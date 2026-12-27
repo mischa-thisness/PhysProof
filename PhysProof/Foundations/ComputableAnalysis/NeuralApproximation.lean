@@ -6,7 +6,7 @@ import Mathlib.Algebra.MvPolynomial.Eval
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Neural Approximation — Neural networks as certified function approximators — extending the BF gap detector from discrete to continuous spectra. -/
+/-! Neural Approximation — One-hidden-layer ReLU networks are uniformly dense in the continuous functions on a compact subset of R^n (existence, no width bound), and Yarotsky's deep ReLU approximation of x^2. -/
 
 namespace PhysProof
 
