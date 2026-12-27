@@ -232,8 +232,11 @@ theorem SolveSide.localSol_eq (S : SolveSide) (U : Minkowski2Region) {V f : ℝ 
     φ₁ x = φ₂ x := by
   obtain ⟨q, ⟨⟨hqU, hq₁⟩, hq₂⟩, hxq⟩ := S.D_shrink
     ((U.isOpen.inter (S.D_open q₁)).inter (S.D_open q₂)) ⟨⟨hxU, hx₁⟩, hx₂⟩
+  have hsm : ContDiff ℝ ∞ ((-1 : ℝ) • φ₂) := h₂.1.const_smul (-1 : ℝ)
+  have hbox : box2 (φ₁ + (-1 : ℝ) • φ₂) = box2 φ₁ + (-1 : ℝ) • box2 φ₂ := by
+    rw [box2_add h₁.1 hsm, box2_smul (-1) h₂.1]
   have hz := S.eq_zero_on U hV (hK₁.union hK₂) (union_subset hU₁ hU₂) hqU
-    (u := φ₁ + (-1 : ℝ) • φ₂) (h₁.1.add (h₂.1.const_smul (-1 : ℝ)))
+    (u := φ₁ + (-1 : ℝ) • φ₂) (h₁.1.add hsm)
     (fun y hy => by
       by_cases h0 : φ₁ y = 0
       · refine S.mono_J subset_union_right (h₂.2.1 y fun h0' => hy ?_)
@@ -242,7 +245,7 @@ theorem SolveSide.localSol_eq (S : SolveSide) (U : Minkowski2Region) {V f : ℝ 
     (fun y hy => by
       have e₁ := h₁.2.2 y (S.D_trans hq₁ hy)
       have e₂ := h₂.2.2 y (S.D_trans hq₂ hy)
-      rw [box2_add h₁.1 (h₂.1.const_smul (-1 : ℝ)), box2_smul (-1) h₂.1]
+      rw [hbox]
       simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
       linear_combination e₁ - e₂) x hxq
   simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul] at hz
@@ -361,6 +364,20 @@ theorem mem_tsupport_test (f : regionTestSubmodule U) {p : ℝ × ℝ} (hp : p �
   obtain ⟨y, hy, hyp⟩ := hp
   exact ⟨y, hyp, hy⟩
 
+theorem greenSystem_pair_potential_symm {M : GlobHypSpacetime.{0}} (G : GreenHyperbolicSystem M)
+    (q u : G.SmoothFn) (f g : G.TestFn)
+    (hg : G.toSmooth g = G.P (G.toSmooth f) + G.mulSmooth q (G.toSmooth f))
+    (hm : G.pair (G.mulTestSmooth f q) u = G.pair f (G.mulSmooth q u)) :
+    G.pair f (G.P u + G.mulSmooth q u) = G.pair g u := by
+  have hgm : g = G.PTest f + G.mulTestSmooth f q := by
+    apply G.toSmooth_injective
+    rw [hg, map_add, G.toSmooth_PTest, G.toSmooth_mulTestSmooth]
+    congr 1
+    apply G.eval_injective
+    ext x
+    rw [G.eval_mulSmooth, G.eval_mulSmooth, mul_comm]
+  rw [hgm, map_add, map_add, LinearMap.add_apply, G.pair_PTest, hm]
+
 theorem regionPotential_pair_symm (f g : regionTestSubmodule U) (u : regionSmoothSubmodule U)
     (hg : (regionGreenSystem U).toSmooth g =
       regionPotentialP U V hV ((regionGreenSystem U).toSmooth f)) :
@@ -369,15 +386,6 @@ theorem regionPotential_pair_symm (f g : regionTestSubmodule U) (u : regionSmoot
   let G := regionGreenSystem U
   let q : regionSmoothSubmodule U := potentialFn U V hV
   let m : G.TestFn := G.mulTestSmooth f q
-  have hgm : g = G.PTest f + m := by
-    apply G.toSmooth_injective
-    rw [map_add, G.toSmooth_PTest, G.toSmooth_mulTestSmooth]
-    refine hg.trans ?_
-    apply Subtype.ext
-    funext x
-    change G.eval (G.P (G.toSmooth f)) x + G.eval (G.mulSmooth q (G.toSmooth f)) x =
-      G.eval (G.P (G.toSmooth f)) x + G.eval (G.mulSmooth (G.toSmooth f) q) x
-    rw [G.eval_mulSmooth, G.eval_mulSmooth, mul_comm]
   have hm : G.pair m u = G.pair f (G.mulSmooth q u) := by
     have hmv : ∀ x : U.carrier, (show regionTestSubmodule U from m).val x.val =
         f.val x.val * V x.val := fun x =>
@@ -390,8 +398,7 @@ theorem regionPotential_pair_symm (f g : regionTestSubmodule U) (u : regionSmoot
     · rw [hmv ⟨p, hp⟩, extendZero_val U u.val ⟨p, hp⟩,
         extendZero_val U (fun x => V x.val * u.val x) ⟨p, hp⟩, mul_assoc]
     · rw [extendZero_notMem U _ hp, extendZero_notMem U _ hp, mul_zero, mul_zero]
-  change G.pair f (G.P u + G.mulSmooth q u) = G.pair g u
-  rw [hgm, map_add, map_add, LinearMap.add_apply, G.pair_PTest, hm]
+  exact greenSystem_pair_potential_symm G q u f g hg hm
 
 variable (hret : PotentialSolvableRet) (hadv : PotentialSolvableAdv)
 
