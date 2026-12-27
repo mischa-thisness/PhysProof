@@ -4,6 +4,8 @@ import Mathlib.Data.Fintype.Card
 import Mathlib.Data.Finset.Powerset
 import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.Algebra.Group.Fin.Basic
+import Mathlib.SetTheory.Cardinal.Finite
+import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Ring
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
@@ -32,7 +34,7 @@ theorem triangleCount_up_add_down {n : ℕ} (w : Fin n → StripTriangle) :
   rw [h, Finset.card_filter_add_card_filter_not]
   simp
 
-def OpenStrip (l₁ l₂ : ℕ) : Type :=
+abbrev OpenStrip (l₁ l₂ : ℕ) : Type :=
   {w : Fin (l₁ + l₂) → StripTriangle // triangleCount w up = l₁ ∧ triangleCount w down = l₂}
 
 def openStripEquivSubsets (l₁ l₂ : ℕ) :
@@ -60,7 +62,7 @@ theorem card_openStrip_two_dimensional (l₁ l₂ : ℕ) :
   rw [Nat.card_congr (openStripEquivSubsets l₁ l₂), Nat.card_eq_fintype_card, Fintype.card_coe,
     Finset.card_powersetCard, Finset.card_univ, Fintype.card_fin]
 
-def RootedStrip (m l₂ : ℕ) : Type :=
+abbrev RootedStrip (m l₂ : ℕ) : Type :=
   {w : Fin (m + l₂ + 1) → StripTriangle //
     (triangleCount w up = m + 1 ∧ triangleCount w down = l₂) ∧ w 0 = up}
 
@@ -79,8 +81,8 @@ theorem triangleCount_cons_down {n : ℕ} (w : Fin n → StripTriangle) :
 def rootedStripEquivOpenStrip (m l₂ : ℕ) : RootedStrip m l₂ ≃ OpenStrip m l₂ where
   toFun w := ⟨Fin.tail w.1, by
     have h : (Fin.cons up (Fin.tail w.1) : Fin (m + l₂ + 1) → StripTriangle) = w.1 := by
-      rw [← w.2.2]
-      exact Fin.cons_self_tail w.1
+      have h := Fin.cons_self_tail w.1
+      rwa [w.2.2] at h
     have hu := triangleCount_cons_up (Fin.tail w.1)
     have hd := triangleCount_cons_down (Fin.tail w.1)
     rw [h, w.2.1.1] at hu
@@ -93,8 +95,8 @@ def rootedStripEquivOpenStrip (m l₂ : ℕ) : RootedStrip m l₂ ≃ OpenStrip 
   left_inv w := by
     apply Subtype.ext
     change (Fin.cons up (Fin.tail w.1) : Fin (m + l₂ + 1) → StripTriangle) = w.1
-    rw [← w.2.2]
-    exact Fin.cons_self_tail w.1
+    have h := Fin.cons_self_tail w.1
+    rwa [w.2.2] at h
   right_inv w := by
     apply Subtype.ext
     exact Fin.tail_cons _ _
@@ -105,7 +107,7 @@ theorem triangleCount_rotate {n : ℕ} [NeZero n] (w : Fin n → StripTriangle) 
   refine Finset.card_equiv (Equiv.addRight s) fun i => ?_
   simp
 
-def MarkedWord (m l₂ : ℕ) : Type :=
+abbrev MarkedWord (m l₂ : ℕ) : Type :=
   {p : (Fin (m + l₂ + 1) → StripTriangle) × Fin (m + l₂ + 1) //
     (triangleCount p.1 up = m + 1 ∧ triangleCount p.1 down = l₂) ∧ p.1 p.2 = up}
 
@@ -135,7 +137,8 @@ def markedCircularStripEquivRootedStrip (m l₂ : ℕ) :
       refine ⟨⟨?_, ?_⟩, ?_⟩
       · rw [triangleCount_rotate, p.2.1.1]
       · rw [triangleCount_rotate, p.2.1.2]
-      · rw [zero_add, p.2.2]⟩ : RootedStrip m l₂)) (by
+      · change p.1.1 (0 + p.1.2) = up
+        rw [zero_add, p.2.2]⟩ : RootedStrip m l₂)) (by
       rintro p q ⟨s, h, hs⟩
       apply Subtype.ext
       funext i

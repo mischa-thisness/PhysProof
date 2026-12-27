@@ -26,8 +26,14 @@ theorem exists_real_fixed_point_iff_two_dimensional (g : ℝ) :
   · rintro ⟨x, hx, h⟩
     unfold stepMap at h
     rw [div_eq_iff hx] at h
+    have h2 : g * (1 + x ^ 2) = x := by linear_combination h
+    have h3 : 0 < 1 + x ^ 2 := by positivity
     rw [abs_le]
-    constructor <;> nlinarith [sq_nonneg (x - 1), sq_nonneg (x + 1)]
+    constructor
+    · by_contra hc
+      nlinarith [mul_pos (sub_pos.2 (not_le.1 hc)) h3, sq_nonneg (x + 1)]
+    · by_contra hc
+      nlinarith [mul_pos (sub_pos.2 (not_le.1 hc)) h3, sq_nonneg (x - 1)]
   · intro h
     rcases eq_or_ne g 0 with rfl | hg
     · exact ⟨0, by simp, by simp [stepMap]⟩
@@ -48,6 +54,7 @@ theorem exists_real_fixed_point_iff_two_dimensional (g : ℝ) :
     unfold stepMap
     rw [div_eq_iff hne, hx]
     unfold fixedFugacity
+    generalize √(1 - 4 * g ^ 2) = s at hs
     field_simp
     linear_combination hs
 
@@ -65,6 +72,7 @@ theorem fixedFugacity_spec {g : ℝ} (hg : 0 < g) (hg' : g ≤ 1 / 2) :
     nlinarith
   refine ⟨?_, ?_, ?_⟩
   · unfold fixedFugacity
+    generalize √(1 - 4 * g ^ 2) = s at hs
     field_simp
     linear_combination hs
   · unfold fixedFugacity
@@ -120,8 +128,6 @@ theorem iterate_stepMap_closed_form_two_dimensional {g x : ℝ} (hg : 0 < g) (hg
   obtain ⟨hF, hF0, -⟩ := fixedFugacity_spec hg hg'.le
   have hF1 := fixedFugacity_lt_one hg hg'
   set F := fixedFugacity g with hFdef
-  have hgF : g = F / (1 + F ^ 2) := by
-    rw [eq_div_iff (by positivity), hF]
   induction t with
   | zero =>
     have h2 : (1 - F * x) + F ^ (2 * 0) * (F * (x - F)) ≠ 0 :=
@@ -136,13 +142,12 @@ theorem iterate_stepMap_closed_form_two_dimensional {g x : ℝ} (hg : 0 < g) (hg
     have hn : 1 - g * (stepMap g)^[t] x ≠ 0 := by nlinarith [hm.1, hm.2]
     rw [Function.iterate_succ_apply']
     rw [show stepMap g ((stepMap g)^[t] x) = g / (1 - g * (stepMap g)^[t] x) from rfl,
-      div_eq_div_iff hn hD', ih, hgF]
-    have h1 : 1 + F ^ 2 ≠ 0 := by positivity
+      div_eq_div_iff hn hD']
+    rw [eq_div_iff hD] at ih
     have he : F ^ (2 * (t + 1)) = F ^ (2 * t) * F ^ 2 := by ring
     rw [he]
-    generalize F ^ (2 * t) = r at *
-    field_simp
-    ring
+    linear_combination
+      ((1 - F * x) + F ^ (2 * t) * (F * (x - F))) * hF + g * F * ih
 
 theorem iterate_stepMap_sub_fixed_two_dimensional {g x : ℝ} (hg : 0 < g) (hg' : g < 1 / 2)
     (hx : x ∈ Set.Icc (0 : ℝ) 1) (t : ℕ) :
@@ -207,11 +212,14 @@ theorem iterate_stepMap_critical_two_dimensional {x : ℝ} (hx : x ∈ Set.Icc (
     have hn : 1 - 1 / 2 * y ≠ 0 := by nlinarith [hm.1, hm.2]
     have hD' : (1 + ((t + 1 : ℕ) : ℝ) * (1 - x)) ≠ 0 := by positivity
     have hs : 1 - stepMap (1 / 2) y = (1 - y) / (1 + (1 - y)) := by
-      have : 1 + (1 - y) ≠ 0 := by
+      have h2 : 2 - y ≠ 0 := by
         intro h
         exact hn (by linarith)
-      unfold stepMap
-      field_simp
+      have h3 : stepMap (1 / 2) y = 1 / (2 - y) := by
+        unfold stepMap
+        rw [div_eq_div_iff hn h2]
+        ring
+      rw [h3, show 1 + (1 - y) = 2 - y by ring, eq_div_iff h2, sub_mul, div_mul_cancel₀ _ h2]
       ring
     rw [hs, ih]
     have hD2 : 1 + (1 - x) / (1 + (t : ℝ) * (1 - x)) ≠ 0 := by positivity
