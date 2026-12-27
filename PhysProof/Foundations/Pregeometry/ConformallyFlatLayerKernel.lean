@@ -23,19 +23,19 @@ def layerG1 (ξ : ℝ) : ℝ := Real.exp (-ξ) * (1 - ξ / 2)
 def layerG2 (ξ : ℝ) : ℝ := Real.exp (-ξ) * (ξ / 2 - 3 / 2)
 
 theorem hasDerivAt_layerH (ξ : ℝ) : HasDerivAt layerH (layerG ξ) ξ := by
-  have h := (((hasDerivAt_id' ξ).mul (hasDerivAt_id' ξ).neg.exp).neg).div_const 2
+  have h := (((hasDerivAt_id' ξ).fun_mul (hasDerivAt_id' ξ).fun_neg.exp).fun_neg).div_const 2
   refine h.congr_deriv ?_
   simp only [layerG]
   ring
 
 theorem hasDerivAt_layerG (ξ : ℝ) : HasDerivAt layerG (layerG1 ξ) ξ := by
-  have h := ((hasDerivAt_id' ξ).neg.exp.mul ((hasDerivAt_id' ξ).sub_const 1)).div_const 2
+  have h := ((hasDerivAt_id' ξ).fun_neg.exp.fun_mul ((hasDerivAt_id' ξ).sub_const 1)).div_const 2
   refine h.congr_deriv ?_
   simp only [layerG1]
   ring
 
 theorem hasDerivAt_layerG1 (ξ : ℝ) : HasDerivAt layerG1 (layerG2 ξ) ξ := by
-  have h := (hasDerivAt_id' ξ).neg.exp.mul (((hasDerivAt_id' ξ).div_const 2).const_sub 1)
+  have h := (hasDerivAt_id' ξ).fun_neg.exp.fun_mul (((hasDerivAt_id' ξ).div_const 2).const_sub 1)
   refine h.congr_deriv ?_
   simp only [layerG2]
   ring
