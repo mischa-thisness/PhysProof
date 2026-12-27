@@ -172,15 +172,43 @@ import PhysProof.Foundations.BennettReversibility
 import PhysProof.Foundations.InformationThermodynamics.WassersteinLandauerBridge
 import PhysProof.Foundations.QuantumDarwinism.EnvironmentRecordDecoherence
 import PhysProof.Analysis.ModularTheory.ModularCrossedProduct
+import PhysProof.Algebra.LieGroup.DynkinRootSystems
 import PhysProof.Algebra.LieGroup.SU2Wigner6j
+import PhysProof.Analysis.FunctionalIntegral.OSTransferSemigroup
+import PhysProof.Foundations.Complexity.RandomSATUpperPartial
+import PhysProof.Foundations.InformationTheory.IntegerCodeGap
+import PhysProof.Foundations.Metatheory.VerifiedTypeInference
 import PhysProof.Foundations.Pregeometry.BarrettCrane10j
+import PhysProof.Foundations.Pregeometry.BarrettCraneIntegral
+import PhysProof.Foundations.Pregeometry.BenincasaDowkerFourDimensionalExpectation
 import PhysProof.Foundations.Pregeometry.BenincasaDowkerTwoDimensionalDAlembertian
 import PhysProof.Foundations.Pregeometry.BenincasaDowkerTwoDimensionalLimit
+import PhysProof.Foundations.Pregeometry.CDTTwoDimensionalCriticalCoupling
+import PhysProof.Foundations.Pregeometry.ChronologyDeterminesTopologyMinkowskiFour
+import PhysProof.Foundations.Pregeometry.ConformallyFlatHeadline
+import PhysProof.Foundations.Pregeometry.EuclideanEPRLSimplicity
+import PhysProof.Foundations.Pregeometry.HauptvermutungMinkowskiVolume
 import PhysProof.Foundations.Pregeometry.KleitmanRothschildAsymptotics
+import PhysProof.Foundations.Pregeometry.ReggeGaussBonnet
+import PhysProof.Foundations.Pregeometry.ReggeHolonomyAction
+import PhysProof.Foundations.Pregeometry.SpectralDimensionModifiedDispersion
 import PhysProof.Foundations.Pregeometry.SpinfoamBoundaryExamples
+import PhysProof.Foundations.Pregeometry.ThreeLayerOrdersDimension
+import PhysProof.Foundations.Pregeometry.ThreeLayerOrdersEntropy
+import PhysProof.Foundations.Pregeometry.TwoDimensionalSpinfoamPartition
+import PhysProof.NumberTheory.PrimeSideTraceTerm
+import PhysProof.Physics.Gravity.CovariantEntropyBoundSurface
+import PhysProof.Physics.Gravity.NullConeConformalIff
+import PhysProof.Physics.QFT.Constructive.LatticeFreeFieldEuclideanLimitSymmetry
+import PhysProof.Physics.QFT.Constructive.PythagoreanRotationSymmetry
+import PhysProof.Physics.QFT.HKClustering.WightmanStrongLocalFree
+import PhysProof.Physics.QFT.LCQFTFreeScalar.KleinGordonFunctor
 import PhysProof.Physics.QFT.LCQFTFreeScalar.Minkowski2LCQFT
+import PhysProof.Physics.QFT.TwoDimensional.TwoDimensionalAreaLaw
+import PhysProof.Physics.Quantum.NoBoundarySaddle
+import PhysProof.Targets.GaudinIntegration
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 255 root headlines (294 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 283 root headlines (322 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
 
 set_option linter.style.longLine false
 
@@ -1925,6 +1953,243 @@ headline_scope PhysProof.ThirdParty.DeepMind.Chaitin.not_thm_con
   (axioms := [])
   (not_verified := "Arbitrary r.e. extensions of PA beyond the specific formalized combinatory arithmetic system T of arXiv:2606.12462.")
 
+headline_scope PhysProof.Pregeometry.BenincasaDowkerFourDimensional.expected_sprinkledOperator_tendsto_waveOperator_minkowski
+  (pillar := "gravity-holography")
+  (source := "Benincasa & Dowker (2010): in flat 4D spacetime the mean layered operator over \
+    Poisson sprinklings tends to the wave operator, for smooth compactly supported fields.")
+  (grade := special_case "flat 4D; mean over Poisson sprinklings only")
+  (axioms := [])
+  (not_verified := "Curved spacetimes, the action itself, and fluctuations of single causal sets \
+    around the mean.")
+
+headline_scope PhysProof.Pregeometry.CDTTwoDimensional.cylinderPartition_finite_iff_two_dimensional
+  (pillar := "gravity-holography")
+  (source := "Ambjorn & Loll (1998): sums over two-dimensional causal triangulations of a \
+    cylinder are finite for every number of time steps exactly when the coupling is at most 1/2.")
+  (grade := special_case "1+1 dimensions, sums over cylinders")
+  (axioms := [])
+  (not_verified := "Higher dimensions, topology change, and the continuum limit of the propagator.")
+
+headline_scope PhysProof.Chronology.isHomeomorph_of_chronology_iso_minkowski_open
+  (pillar := "gravity-holography")
+  (source := "Kronheimer & Penrose (1967), Malament (1977): a bijection between open regions of \
+    Minkowski space that keeps the chronological order both ways is a homeomorphism.")
+  (grade := special_case "open regions of flat 4D spacetime")
+  (axioms := [])
+  (not_verified := "Curved distinguishing spacetimes, and the conformal part, which is a separate \
+    headline.")
+
+headline_scope PhysProof.NullCone.chronology_iff_conformal
+  (pillar := "gravity-holography")
+  (source := "Hawking, King & McCarthy (1976), Malament (1977): C1 diffeomorphisms of strongly \
+    causal Lorentzian metrics keep chronology exactly when conformal and compatible with time \
+    orientation.")
+  (grade := special_case "one chart, C1 maps, strong causality assumed")
+  (axioms := [])
+  (not_verified := "Differentiability is assumed, not derived; manifolds with several charts; \
+    distinguishing instead of strongly causal.")
+
+headline_scope PhysProof.LCQFT.dense_same_order_unique_poincare_minkowski_of_diamond_density
+  (pillar := "gravity-holography")
+  (source := "Zeeman (1964) applied to dense point families: in flat 4D the same order and the \
+    same density in one diamond fix the family up to a unique Poincare map.")
+  (grade := special_case "flat 4D and dense families; no causal set")
+  (axioms := [])
+  (not_verified := "The Hauptvermutung for causal sets: locally finite sets, finite density, \
+    approximate embeddings, curved spacetimes.")
+
+headline_scope PhysProof.Pregeometry.ModifiedDispersion.four_to_two_reduction_cubic_anisotropic_dispersion
+  (pillar := "gravity-holography")
+  (source := "Horava (2009): for a flat-space heat kernel with an added sixth power of momentum, \
+    the spectral dimension is 4 at large and 2 at small scales.")
+  (grade := toy_model "dispersion relation put in by hand, flat space")
+  (axioms := [])
+  (not_verified := "That gravity has this dispersion relation; any derivation from causal sets, \
+    triangulations or a field theory.")
+
+headline_scope PhysProof.Pregeometry.ThreeLayer.threeLayer_entropy_linear_term
+  (pillar := "gravity-holography")
+  (source := "Kleitman & Rothschild (1975): log2 of the number of full three-layer orders on n \
+    labelled points is n^2/4 + 3n/2 + o(n).")
+  (grade := clauses "three-layer orders only")
+  (axioms := [])
+  (not_verified := "That almost all partial orders have three layers, so nothing on the 3n/2 term \
+    for all orders.")
+
+headline_scope PhysProof.Pregeometry.ThreeLayer.productOrder_fraction_tendsto_zero
+  (pillar := "gravity-holography")
+  (source := "For each fixed d, the fraction of labelled partial orders on n points that embed in \
+    R^d with the product order tends to zero.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.Physics.Gravity.CovariantEntropyBound.classical_covariant_entropy_bound_of_FMW_flux_condition
+  (pillar := "gravity-holography")
+  (source := "Flanagan, Marolf & Wald (2000), first theorem: under their entropy flux condition \
+    the entropy on a light-sheet is at most (A - A')/4G.")
+  (grade := clauses "classical, flux condition assumed, functions on rays")
+  (axioms := [])
+  (not_verified := "The flux condition is an assumption; no spacetime manifold; no quantum matter.")
+
+headline_scope PhysProof.LatticeFreeField.siteCorrelation_symmetry_recovery_free_field
+  (pillar := "qft-gauge-geometry")
+  (source := "Free lattice scalar field of mass m > 0: the change of its n-point functions under \
+    any Euclidean motion of the test functions tends to zero with the lattice spacing.")
+  (grade := special_case "free massive field, products of test functions")
+  (axioms := [])
+  (not_verified := "Interacting fields, a measure on fields, and the step to the Poincare group.")
+
+headline_scope PhysProof.Constructive.LatticeContinuum.continuum_limit_euclidean_of_pythagorean_rotation
+  (pillar := "qft-gauge-geometry")
+  (source := "If a uniformly bounded, hypercubic invariant lattice family converges and recovers \
+    the rotation with cosine 3/5 at a rate that tends to zero, its limit is Euclidean invariant.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.Metatheory.VerifiedInference.checkConstant_sound
+  (pillar := "compute-info-silicon")
+  (source := "Carneiro (2024), Lean4Lean typing judgement: a constant accepted by this \
+    fuel-bounded checker has a type that is itself well typed.")
+  (grade := clauses "sound, not complete; no definitions or recursors")
+  (axioms := [])
+  (not_verified := "Completeness, unfolding of definitions, recursors, quotients and let-values; \
+    the full Lean kernel.")
+
+headline_scope PhysProof.DynkinRootSystems.exists_rootSystem_of_dynkinType
+  (pillar := "qft-gauge-geometry")
+  (source := "Humphreys (1972), ch. III: for every Dynkin type there is an irreducible root \
+    system with its rank and dim minus rank roots.")
+  (grade := clauses "existence with right rank and size")
+  (axioms := [])
+  (not_verified := "That the root system has the named type (B and C read alike), uniqueness, Lie \
+    groups, the classification.")
+
+headline_scope PhysProof.ReflPos.TimeTranslationDomain.hamiltonian_isSelfAdjoint
+  (pillar := "qft-gauge-geometry")
+  (source := "Osterwalder & Schrader (1973), Klein & Landau (1981): symmetric continuous time \
+    shifts on a dense subspace of the reflection-positive space have a self-adjoint generator.")
+  (grade := clauses "real two-point level, chosen dense subspace")
+  (axioms := [])
+  (not_verified := "The full many-point theory, independence of the subspace, and that a given \
+    measure has such a subspace.")
+
+headline_scope PhysProof.WightmanStrongLocalNet.free_fieldHKTheory_clustering
+  (pillar := "qft-gauge-geometry")
+  (source := "Haag (1996): the free scalar field of mass m > 0 generates a local net whose vacuum \
+    correlations fall off at rate 2 pi m in the library's momentum units.")
+  (grade := special_case "free scalar field of mass m > 0")
+  (axioms := [])
+  (not_verified := "Interacting fields: strong commutation at spacelike separation is proved for \
+    the free field only.")
+
+headline_scope PhysProof.TwoDimensionalLatticeGauge.wilson_action_area_law
+  (pillar := "qft-gauge-geometry")
+  (source := "Gross & Witten (1980), Wilson (1974): on a finite 2D lattice with Wilson action at \
+    any beta > 0, rectangular loops decay exactly as exp(-tension * area) with positive tension.")
+  (grade := special_case "two dimensions, finite lattice, free boundary")
+  (axioms := [])
+  (not_verified := "Four dimensions, the continuum limit, a mass gap, and the Millennium problem.")
+
+headline_scope PhysProof.RiemannHypothesis.CircularEnsemble.cue_pairCorrelation_limit
+  (pillar := "number-theory-zeta")
+  (source := "Dyson (1962): the pair correlation of the circular ensemble with beta = 2 tends to \
+    1 - (sin(pi u)/(pi u))^2.")
+  (grade := clauses "from the Dyson density; matrices, not zeta zeros")
+  (axioms := [])
+  (not_verified := "Any statement on zeros of zeta (Montgomery 1973 is a conjecture), and that \
+    the density comes from Haar measure on U(N).")
+
+headline_scope PhysProof.RiemannHypothesis.PrimeSideTrace.hasSum_primeTerm_truncatedPower
+  (pillar := "number-theory-zeta")
+  (source := "Connes (1999), prime side only: Haar integrals over the non-units of Q_p, summed \
+    over primes for a truncated power, give -zeta'/zeta(s) for Re s > 1.")
+  (grade := special_case "prime places without units, Re s > 1")
+  (axioms := [])
+  (not_verified := "Principal values at units, the real place, the operator trace, positivity, \
+    and any statement on zeros.")
+
+headline_scope PhysProof.Pregeometry.TwoDimensionalSpinfoam.CellularSurface.partitionFunction_eq_riemannZeta_genus
+  (pillar := "gravity-holography")
+  (source := "Witten (1991): the SU(2) BF state sum on a closed surface of genus g >= 2 is \
+    zeta(2g - 2).")
+  (grade := special_case "two dimensions, SU(2) BF weights")
+  (axioms := [])
+  (not_verified := "Four dimensions, gravity, and genus 0 and 1, where the sum diverges.")
+
+headline_scope PhysProof.Pregeometry.EuclideanEPRL.weak_simplicity_iff
+  (pillar := "gravity-holography")
+  (source := "Engle, Livine, Pereira & Rovelli (2008): between top-spin states K = gamma L holds \
+    exactly when 2 j+- = (1 +- gamma) j.")
+  (grade := clauses "one face, kinematics, Euclidean, abs(gamma) <= 1")
+  (axioms := [])
+  (not_verified := "Intertwiners, the vertex amplitude, gamma > 1, and the Lorentzian model.")
+
+headline_scope PhysProof.Pregeometry.ReggeSurface.regge_gauss_bonnet
+  (pillar := "gravity-holography")
+  (source := "Regge (1961): on a closed triangulated surface the deficit angles add up to 2 pi \
+    times the Euler characteristic, for all edge lengths.")
+  (grade := special_case "closed triangulated surfaces")
+  (axioms := [])
+  (not_verified := "Dimension three and higher, and convergence of curvature on general surfaces.")
+
+headline_scope PhysProof.Pregeometry.ReggeHolonomy.abs_meshBivectorAction_sub_reggeAction_le
+  (pillar := "gravity-holography")
+  (source := "Regge (1961): the action from hinge holonomies differs from Regge's by at most the \
+    sum of area times deficit angle cubed over 6.")
+  (grade := clauses "Euclidean, planes chosen freely, no continuum limit")
+  (axioms := [])
+  (not_verified := "That the rotation planes come from the mesh, the quantum theory, and a \
+    continuum limit.")
+
+headline_scope PhysProof.Pregeometry.barrettCrane10j_eq_sign_mul_integral
+  (pillar := "gravity-holography")
+  (source := "Barrett (1998): the 10j symbol defined by the signed 15j sum is (-1)^(sum of the \
+    ten doubled spins) times Barrett's integral over five copies of SU(2).")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.InformationTheory.integer_code_achieves_entropy_iff_dyadic
+  (pillar := "quantum-info")
+  (source := "Cover & Thomas (2006), ch. 5: whole-bit code lengths that satisfy Kraft's \
+    inequality reach the entropy exactly when every probability is a power of 1/2.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.RandomSAT.three_sat_unsat_above_first_moment_partial
+  (pillar := "compute-info-silicon")
+  (source := "Franco & Paull (1983): random 3-SAT with more than log 2 / log(8/7) = 5.19 clauses \
+    per variable is unsatisfiable with probability tending to 1.")
+  (grade := clauses "upper bound only, not sharp")
+  (axioms := [])
+  (not_verified := "The existence and value of the satisfiability threshold (near 4.27).")
+
+headline_scope PhysProof.WheelerDeWitt.NoBoundary.noBoundary_saddle_treeLevel
+  (pillar := "gravity-holography")
+  (source := "Hartle & Hawking (1983): the round cap is the only smooth solution, with action -3 \
+    pi/(G Lambda), and its weight squared is exp(area/4G).")
+  (grade := toy_model "closed FRW with a cosmological constant, tree level")
+  (axioms := [])
+  (not_verified := "That the gravitational path integral exists, that its contour picks this \
+    saddle, and matter fields.")
+
+headline_scope PhysProof.Pregeometry.ConformallyFlatDiamond.expected_tipDAlembertian_tendsto_conformallyFlat2d
+  (pillar := "gravity-holography")
+  (source := "Benincasa & Dowker (2010): on a conformally flat 1+1D diamond the mean 2D operator \
+    over Poisson sprinklings tends at the future tip to box(phi) - R phi / 2.")
+  (grade := special_case "conformally flat 1+1D, mean at the future tip")
+  (axioms := [])
+  (not_verified := "Higher dimensions, general metrics, the action, and fluctuations of single \
+    causal sets around the mean.")
+
+headline_scope PhysProof.LCQFT.FreeScalar.Minkowski2.potential_timeSlice
+  (pillar := "qft-gauge-geometry")
+  (source := "Brunetti, Fredenhagen & Verch (2003): the free field with mass and curvature \
+    coupling on conformally flat 1+1D regions meets the time-slice axiom (a Cauchy surface fixes \
+    the algebra).")
+  (grade := special_case "free field, conformally flat 1+1D regions")
+  (axioms := [])
+  (not_verified := "All globally hyperbolic spacetimes (cylinders, higher dimension), states, and \
+    interacting fields.")
 headline_scope PhysProof.Pregeometry.KleitmanRothschild.kleitman_rothschild_leading_order
   (pillar := "gravity-holography")
   (source := "Kleitman-Rothschild (1970, 1975): the number P_n of labeled partial orders on n elements \
@@ -2005,10 +2270,10 @@ headline_scope PhysProof.Pregeometry.SpinfoamBoundary.cylinderSpinFoam_source_ev
 
 headline_scope PhysProof.Pregeometry.barrettCrane10j_perm
   (pillar := "gravity-holography")
-  (source := "Barrett & Crane (1998), Christensen & Egan (2002): Riemannian 10j, defined by the signed 15j sum of squares (equality with Barrett's SU(2)^5 integral not proved), is S5-invariant.")
+  (source := "Barrett & Crane (1998), Christensen & Egan (2002): the Riemannian 10j symbol, defined by the signed 15j sum of squares, is S5-invariant.")
   (grade := clauses "10j defined by the signed 15j sum of squares")
   (axioms := [])
-  (not_verified := "Lorentzian SL(2,C) amplitudes, Barrett's (1998) SU(2)^5 Haar integral identity in Lean, multi-simplex partition functions, and large-spin Regge asymptotics.")
+  (not_verified := "Lorentzian SL(2,C) amplitudes, multi-simplex partition functions, and large-spin Regge asymptotics.")
 
 headline_scope PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalLimit.bdAction2d_flat_diamond_continuum_limit
   (pillar := "gravity-holography")
@@ -2081,7 +2346,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_unconditional
   (grade := whole)
   (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
 
-assert_headline_scope_count 255
+assert_headline_scope_count 283
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

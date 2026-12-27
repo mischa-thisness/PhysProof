@@ -27,6 +27,7 @@ assert_axiom_carriers_confined
   PhysProof.grand_unified_proof_su5_unconditional
 
 assert_axiom_retired "PhysProof.os_reconstruction_family_axiom"
+assert_axiom_retired "PhysProof.Metatheory.typeCheck_sound"
 
 assert_axiom_carriers_confined
   PhysProof.RiemannHypothesis.riemann_hypothesis_axiom to
@@ -274,7 +275,7 @@ This linter can be disabled with `@[nolint unusedPhysicsHyp]`. -/
 #lint only unusedPhysicsHyp in PhysProof
 
 /--
-error: -- Found 21 errors in 73490 declarations (plus 61363 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 20 errors in 73490 declarations (plus 61363 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsDataBinder` linter reports:
 UNUSED EXPLICIT DATA/TYPE BINDERS FOUND. Bind physical objects genuinely into the specification or remove the vacuous parameter.
@@ -295,9 +296,6 @@ This linter can be disabled with `@[nolint unusedPhysicsDataBinder]`. -/
 -- PhysProof.Foundations.Metatheory.SheafOfSorries
 #check PhysProof.Metatheory.SheafOfSorries.correspondence_falsifier_specified_to_H1 /- explicit non-Prop data/type binder(s) never used in body or conclusion: `G`, `classify` -/
 #check PhysProof.Metatheory.SheafOfSorries.correspondence_falsifier_axiom_discharged_to_H2 /- explicit non-Prop data/type binder(s) never used in body or conclusion: `G`, `classify` -/
-
--- PhysProof.Foundations.Metatheory.Soundness
-#check PhysProof.Metatheory.typeCheck_sound /- explicit non-Prop data/type binder(s) never used in body or conclusion: `fuel` -/
 
 -- PhysProof.Geometry.FiberBundle.AssociatedBundle
 #check @PhysProof.CovariantDerivativeAssoc /- explicit non-Prop data/type binder(s) never used in body or conclusion: `PB` -/
@@ -1553,6 +1551,34 @@ assert_pure_kernel PhysProof.Analysis.ModularTheory.ModularCrossedProduct.not_is
 assert_pure_kernel PhysProof.Foundations.BennettReversibility.runPermList_bennettSchedule
 assert_pure_kernel PhysProof.QuantumDarwinism.EnvironmentRecordDecoherence.norm_reduced_le_of_record_error
 assert_pure_kernel PhysProof.Pregeometry.unlabeled_bipartite_causet_card_mul_factorials_ge
+assert_pure_kernel PhysProof.Pregeometry.BenincasaDowkerFourDimensional.expected_sprinkledOperator_tendsto_waveOperator_minkowski
+assert_pure_kernel PhysProof.Pregeometry.CDTTwoDimensional.cylinderPartition_finite_iff_two_dimensional
+assert_pure_kernel PhysProof.Chronology.isHomeomorph_of_chronology_iso_minkowski_open
+assert_pure_kernel PhysProof.NullCone.chronology_iff_conformal
+assert_pure_kernel PhysProof.LCQFT.dense_same_order_unique_poincare_minkowski_of_diamond_density
+assert_pure_kernel PhysProof.Pregeometry.ModifiedDispersion.four_to_two_reduction_cubic_anisotropic_dispersion
+assert_pure_kernel PhysProof.Pregeometry.ThreeLayer.threeLayer_entropy_linear_term
+assert_pure_kernel PhysProof.Pregeometry.ThreeLayer.productOrder_fraction_tendsto_zero
+assert_pure_kernel PhysProof.Physics.Gravity.CovariantEntropyBound.classical_covariant_entropy_bound_of_FMW_flux_condition
+assert_pure_kernel PhysProof.LatticeFreeField.siteCorrelation_symmetry_recovery_free_field
+assert_pure_kernel PhysProof.Constructive.LatticeContinuum.continuum_limit_euclidean_of_pythagorean_rotation
+assert_pure_kernel PhysProof.Metatheory.VerifiedInference.checkConstant_sound
+assert_pure_kernel PhysProof.DynkinRootSystems.exists_rootSystem_of_dynkinType
+assert_pure_kernel PhysProof.ReflPos.TimeTranslationDomain.hamiltonian_isSelfAdjoint
+assert_pure_kernel PhysProof.WightmanStrongLocalNet.free_fieldHKTheory_clustering
+assert_pure_kernel PhysProof.TwoDimensionalLatticeGauge.wilson_action_area_law
+assert_pure_kernel PhysProof.RiemannHypothesis.CircularEnsemble.cue_pairCorrelation_limit
+assert_pure_kernel PhysProof.RiemannHypothesis.PrimeSideTrace.hasSum_primeTerm_truncatedPower
+assert_pure_kernel PhysProof.Pregeometry.TwoDimensionalSpinfoam.CellularSurface.partitionFunction_eq_riemannZeta_genus
+assert_pure_kernel PhysProof.Pregeometry.EuclideanEPRL.weak_simplicity_iff
+assert_pure_kernel PhysProof.Pregeometry.ReggeSurface.regge_gauss_bonnet
+assert_pure_kernel PhysProof.Pregeometry.ReggeHolonomy.abs_meshBivectorAction_sub_reggeAction_le
+assert_pure_kernel PhysProof.Pregeometry.barrettCrane10j_eq_sign_mul_integral
+assert_pure_kernel PhysProof.InformationTheory.integer_code_achieves_entropy_iff_dyadic
+assert_pure_kernel PhysProof.RandomSAT.three_sat_unsat_above_first_moment_partial
+assert_pure_kernel PhysProof.WheelerDeWitt.NoBoundary.noBoundary_saddle_treeLevel
+assert_pure_kernel PhysProof.Pregeometry.ConformallyFlatDiamond.expected_tipDAlembertian_tendsto_conformallyFlat2d
+assert_pure_kernel PhysProof.LCQFT.FreeScalar.Minkowski2.potential_timeSlice
 assert_pure_kernel PhysProof.Pregeometry.KleitmanRothschild.kleitman_rothschild_leading_order
 assert_pure_kernel PhysProof.Pregeometry.KleitmanRothschild.erdos_kleitman_rothschild_leading_order
 assert_pure_kernel PhysProof.SU2Wigner6j.recoupling6j_eq_racah6j
@@ -1569,7 +1595,7 @@ assert_pure_kernel PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalLimit.bdAc
 assert_pure_kernel PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalDAlembertian.expected_discreteDAlembertian2d_tendsto_minkowskiBox
 
 /--
-info: 255 headlines probed: 0 refutable, 0 bumped-universe, 176/176 project premise heads witnessed
+info: 283 headlines probed: 0 refutable, 0 bumped-universe, 205/205 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises
