@@ -1,5 +1,5 @@
 branch claude/project-thread-i0niol
-commit 391d0f26e3a49d3472f5ebfc6e6e222244299a3e
+commit fed7af3546ea1fcbde0c775fe0371b6709a1ebca
 base   87dc11c5903f862425c62882127b18f743f641ce
 
 PASS    PhysProof/Analysis/ModularTheory/CrossedProductEntropyBridge.lean
@@ -62,7 +62,7 @@ SKIP    PhysProof/Validation/RootGates.lean (whole-library file, not compiled he
 SKIP    PhysProof/Validation/Shards/Wave1Gates.lean (whole-library file, not compiled here)
 SKIP    PhysProof/Validation/TagRegistry.lean (whole-library file, not compiled here)
 
-passed 51, failed 0, blocked 0 (a file is blocked if a file it imports failed)  8s
+passed 51, failed 0, blocked 0 (a file is blocked if a file it imports failed)  1240s
 
 NOTE  PhysProof/Foundations/Metatheory/GlobalWorkspace.lean:181:  sorry
 NOTE  PhysProof/Foundations/Metatheory/GlobalWorkspace.lean:187:  sorry
@@ -85,12 +85,6 @@ NOTE  PhysProof/Targets/ConstructiveProofChain.lean:12:/-! Constructive Proof Ch
 NOTE  PhysProof/Targets/ConstructiveProofChain.lean:30:    | .sorryD => "sorry'd"
 NOTE  PhysProof/Targets/YangMillsMassGap.lean:116:axiom constructive_yang_mills_existence_axiom
 
-info: PhysProof/Analysis/UnboundedOperator/StonesTheorem.lean:1612:69: Try this:
-  [apply] ring_nf
-  
-  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
-    
-  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
 info: PhysProof/Foundations/ComputableAnalysis/FiniteDimSpectral.lean:125:4: Try this:
   [apply] simp only [zero_add]
 info: PhysProof/Foundations/ComputableAnalysis/FiniteDimSpectral.lean:126:4: `exact bisectInterval_sub_interval A i lo hi hle k`
@@ -154,6 +148,8 @@ info: PhysProof/Foundations/ComputableAnalysis/FiniteDimSpectral.lean:581:2: Try
     zero_sub, mul_neg, neg_mul, neg_neg, zero_ne_one, one_ne_zero, mul_eq_zero]
 info: PhysProof/Foundations/ComputableAnalysis/FiniteDimSpectral.lean:589:4: `have h' : (l + 2) * (l ^ 2 - 5) = 0 := by rcases h with h1 | h1 <;> simp [h1]`
 modifies the current goal, which was modified by the flexible tactic `simp` on line 581!
+warning: PhysProof/Foundations/Metatheory/GlobalWorkspace.lean:177:8: declaration uses `sorry`
+warning: PhysProof/Foundations/Metatheory/GlobalWorkspace.lean:183:8: declaration uses `sorry`
 info: PhysProof/Foundations/ComputableAnalysis/NeuralApproximation.lean:1293:2: Try this:
   [apply] ring_nf
   
@@ -194,8 +190,12 @@ info: PhysProof/Foundations/ComputableAnalysis/NeuralApproximation.lean:1760:8: 
 uses `hp`, which was modified by the flexible tactic `simp` on line 1757!
 info: PhysProof/Foundations/ComputableAnalysis/NeuralApproximation.lean:1761:8: `rw [hp3]`
 uses `hp`, which was modified by the flexible tactic `simp` on line 1757!
-warning: PhysProof/Foundations/Metatheory/GlobalWorkspace.lean:177:8: declaration uses `sorry`
-warning: PhysProof/Foundations/Metatheory/GlobalWorkspace.lean:183:8: declaration uses `sorry`
+info: PhysProof/Analysis/UnboundedOperator/StonesTheorem.lean:1612:69: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
 info: PhysProof/Physics/QFT/Constructive/ThermodynamicLimit.lean:47:15: Try this:
   [apply] simp only [sub_self, abs_zero, neg_mul]
 info: PhysProof/Physics/QFT/Constructive/ThermodynamicLimit.lean:48:4: `apply mul_nonneg`
