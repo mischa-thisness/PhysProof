@@ -1,5 +1,5 @@
 branch claude/burst-axioms-b
-commit 693b8afd91a7d5477c2471caaeea2c472db97105
+commit 63053cfec5b0bb02cf23abbe755efa98acfe2f9f
 base   87dc11c5903f862425c62882127b18f743f641ce
 
 PASS    PhysProof/Algebra/LieGroup/DynkinRootSystems.lean
@@ -12,7 +12,7 @@ PASS    PhysProof/Foundations/Pregeometry/ReggeHolonomyAction.lean
 PASS    PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean
 PASS    PhysProof/NumberTheory/PrimeSideTraceTerm.lean
 PASS    PhysProof/Physics/QFT/HKClustering/ClosedGraphAlgebra.lean
-FAIL    PhysProof/Physics/QFT/HKClustering/WightmanStrongLocalFree.lean
+PASS    PhysProof/Physics/QFT/HKClustering/WightmanStrongLocalFree.lean
 PASS    PhysProof/Physics/QFT/HKClustering/WightmanStrongLocalNet.lean
 PASS    PhysProof/Physics/QFT/TwoDimensional/TwoDimensionalAreaLaw.lean
 PASS    PhysProof/Physics/Quantum/NoBoundarySaddle.lean
@@ -20,57 +20,7 @@ PASS    PhysProof/Targets/CircularEnsemblePairCorrelation.lean
 PASS    PhysProof/Targets/GaudinIntegration.lean
 PASS    PhysProof/Targets/ZetaRealSegment.lean
 
-passed 16, failed 1, blocked 0 (a file is blocked if a file it imports failed)  419s
+passed 17, failed 0, blocked 0 (a file is blocked if a file it imports failed)  23s
 
 
-error: PhysProof/Physics/QFT/HKClustering/WightmanStrongLocalFree.lean:118:24: Application type mismatch: The argument
-  hφ
-has type
-  Continuous fun q ↦ WithLp.toLp 2 (q.1, c • q.2)
-but is expected to have type
-  Continuous (WithLp.toLp 2)
-in the application
-  map_mem_closure hφ
-error: PhysProof/Physics/QFT/HKClustering/WightmanStrongLocalFree.lean:132:24: Application type mismatch: The argument
-  WithLp.prod_continuous_ofLp 2 ?m.165 ?m.166
-has type
-  Continuous[WithLp.instProdTopologicalSpace 2 ?m.165 ?m.166, instTopologicalSpaceProd] WithLp.ofLp
-but is expected to have type
-  Continuous (Prod.mk a)
-in the application
-  map_mem_closure (WithLp.prod_continuous_ofLp 2 ?m.165 ?m.166)
-error: PhysProof/Physics/QFT/HKClustering/WightmanStrongLocalFree.lean:125:50: unsolved goals
-h : Type u_1
-inst✝² : NormedAddCommGroup h
-inst✝¹ : InnerProductSpace ℂ h
-inst✝ : CompleteSpace h
-v : h
-T : ↥(finiteParticle h) →ₗ[ℂ] BoseFockSpace h
-hT : ∀ (x : ↥(finiteParticle h)), T x = segalField v ↑x
-a b : BoseFockSpace h
-hab : WithLp.toLp 2 (a, b) ∈ closedGraph (finiteParticle h) T
-hmaps : Set.MapsTo (fun p ↦ p.ofLp) ↑(rawGraph (finiteParticle h) T) ↑(segalOperator v).graph
-⊢ (a, b) ∈ closure ↑(segalOperator v).graph
-error: PhysProof/Physics/QFT/HKClustering/WightmanStrongLocalFree.lean:238:9: failed to synthesize instance of type class
-  StarRing (BoseFockSpace (OneParticleSpace m hm) →L[ℂ] BoseFockSpace (OneParticleSpace m hm))
 
-Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
-error: PhysProof/Physics/QFT/HKClustering/WightmanStrongLocalFree.lean:238:9: failed to synthesize instance of type class
-  Algebra ℂ (BoseFockSpace (OneParticleSpace m hm) →L[ℂ] BoseFockSpace (OneParticleSpace m hm))
-
-Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
-error: PhysProof/Physics/QFT/HKClustering/WightmanStrongLocalFree.lean:238:9: failed to synthesize instance of type class
-  StarModule ℂ (BoseFockSpace (OneParticleSpace m hm) →L[ℂ] BoseFockSpace (OneParticleSpace m hm))
-
-Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
-error: PhysProof/Physics/QFT/HKClustering/WightmanStrongLocalFree.lean:287:0: PhysProof.WightmanStrongLocalNet.free_stronglyLocal contains sorry
-error: PhysProof/Physics/QFT/HKClustering/WightmanStrongLocalFree.lean:288:0: PhysProof.WightmanStrongLocalNet.literal_gap_transfer_false_for_field_net contains sorry
-error: PhysProof/Physics/QFT/HKClustering/WightmanStrongLocalFree.lean:290:0: assert_pure_kernel failed: 'PhysProof.WightmanStrongLocalNet.free_stronglyLocal' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Physics/QFT/HKClustering/WightmanStrongLocalFree.lean:291:0: assert_pure_kernel failed: 'PhysProof.WightmanStrongLocalNet.regionAlgebra_le_localAlgebra' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Physics/QFT/HKClustering/WightmanStrongLocalFree.lean:292:0: assert_pure_kernel failed: 'PhysProof.WightmanStrongLocalNet.free_localAlgebra_nonscalar' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Physics/QFT/HKClustering/WightmanStrongLocalFree.lean:293:0: assert_pure_kernel failed: 'PhysProof.WightmanStrongLocalNet.free_fieldHKTheory_clustering' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Physics/QFT/HKClustering/WightmanStrongLocalFree.lean:294:0: assert_pure_kernel failed: 'PhysProof.WightmanStrongLocalNet.free_fieldHKTheory_not_hasMassGap' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Physics/QFT/HKClustering/WightmanStrongLocalFree.lean:295:0: assert_pure_kernel failed: 'PhysProof.WightmanStrongLocalNet.literal_gap_transfer_false_for_field_net' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-Some required targets logged failures:
-- PhysProof.Physics.QFT.HKClustering.WightmanStrongLocalFree
-error: build failed
