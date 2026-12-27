@@ -346,7 +346,7 @@ import PhysProof.Foundations.Pregeometry.SpinfoamBoundaryGluing
 
 ### 6.3 `PhysProof/Validation/TagRegistry.lean`
 
-> Import `PhysProof.Foundations.Pregeometry.SpinfoamBoundary`, `PhysProof.Foundations.Pregeometry.SpinfoamBoundaryGluing`, and `PhysProof.Foundations.Pregeometry.SpinfoamBoundaryExamples`, and claim fresh `PP-XXXX` numbers via `physproof-coord claim-pp --count 2 --reason "Baez 1998 spinfoam boundary and gluing"` (or `--count 4` if also tagging cylinder lifts and seam-continuous state-sum composition separately) before committing. Every tag/ref comment below is verified $\le 24$ characters, and all 4 new project premise heads are witnessed (`#probe_headline_premises`: `247 headlines probed: 0 refutable, 0 bumped-universe, 160/160 project premise heads witnessed`; `assert_headline_premises_witnessed` passes).
+> Import `PhysProof.Foundations.Pregeometry.SpinfoamBoundary`, `PhysProof.Foundations.Pregeometry.SpinfoamBoundaryGluing`, and `PhysProof.Foundations.Pregeometry.SpinfoamBoundaryExamples`, and claim fresh `PP-XXXX` numbers via `physproof-coord claim-pp --count 2 --reason "Baez 1998 spinfoam boundary and gluing"` (or `--count 3` if also tagging cylinder lifts separately) before committing. `StateSumBridge.seamContinuousAmplitude_comp` stays proved in `SpinfoamBoundaryGluing.lean`, but is intentionally omitted from the headline registry because it splits a finite sum whose face and vertex weights are supplied externally rather than computed from the representations. Every tag/ref comment below is verified $\le 24$ characters, and all 4 new project premise heads are witnessed (`#probe_headline_premises`: `0 refutable, 0 bumped-universe, 160/160 project premise heads witnessed`; `assert_headline_premises_witnessed` passes).
 
 ```lean
 add_to_phys_tag "PP-XXXX" "Baez spinfoam boundary" PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.boundarySpinNetwork_gaugeTransform
@@ -357,14 +357,10 @@ add_to_phys_tag "PP-YYYY" "Spinfoam glue source" PhysProof.Pregeometry.SpinfoamB
 add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.glue_source_eval
 add_to_lit_ref DOI "10.1088/0264-9381/15/7/004" "Baez 1998 App B gluing" PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.glue_source_eval
 
--- Optional separate tags for cylinder lifts and the unlabelled state-sum bridge:
+-- Optional separate tag for cylinder lifts (StateSumBridge.seamContinuousAmplitude_comp stays proved in SpinfoamBoundaryGluing.lean, omitted as a headline):
 add_to_phys_tag "PP-ZZZZ" "Spinfoam cylinder lift" PhysProof.Pregeometry.SpinfoamBoundary.cylinderSpinFoam_source_eval
 add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.SpinfoamBoundary.cylinderSpinFoam_source_eval
 add_to_lit_ref DOI "10.1088/0264-9381/15/7/004" "Baez 1998 App B cylinder" PhysProof.Pregeometry.SpinfoamBoundary.cylinderSpinFoam_source_eval
-
-add_to_phys_tag "PP-WWWW" "Spinfoam state-sum comp" PhysProof.Pregeometry.SpinfoamBoundary.StateSumBridge.seamContinuousAmplitude_comp
-add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.SpinfoamBoundary.StateSumBridge.seamContinuousAmplitude_comp
-add_to_lit_ref DOI "10.1088/0264-9381/15/7/004" "Baez 1998 state-sum glue" PhysProof.Pregeometry.SpinfoamBoundary.StateSumBridge.seamContinuousAmplitude_comp
 
 theorem spinfoamBdrySide_source_ne_target :
     PhysProof.Pregeometry.SpinfoamBoundary.BdrySide.source ≠
@@ -400,12 +396,11 @@ register_nontrivial_witness
 assert_premises_not_refutable PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.boundarySpinNetwork_gaugeTransform
 assert_premises_not_refutable PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.glue_source_eval
 assert_premises_not_refutable PhysProof.Pregeometry.SpinfoamBoundary.cylinderSpinFoam_source_eval
-assert_premises_not_refutable PhysProof.Pregeometry.SpinfoamBoundary.StateSumBridge.seamContinuousAmplitude_comp
 ```
 
 ### 6.4 `PhysProof/Validation/HeadlineScopeLedger.lean`
 
-> Grade texts verified $\le 60$ chars, `source` verified $\le 200$ chars, `not_verified` verified $\le 160$ chars. Each entry is strictly scoped to what its named Lean theorem proves.
+> Grade texts verified $\le 60$ chars, `source` verified $\le 200$ chars, `not_verified` verified $\le 160$ chars. Each entry is strictly scoped to what its named Lean theorem proves. `StateSumBridge.seamContinuousAmplitude_comp` stays proved in `SpinfoamBoundaryGluing.lean`, just not registered as a headline.
 
 ```lean
 headline_scope PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.boundarySpinNetwork_gaugeTransform
@@ -422,29 +417,23 @@ headline_scope PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.glue_sour
   (axioms := [])
   (not_verified := "Target eval (separate glue_target_eval), cylinder lifts, state-sum composition, Baez equivalence moves, gluing associativity, and unit laws.")
 
--- Optional separate entries if tagging cylinder lifts and state-sum composition individually:
+-- Optional separate entry if tagging cylinder lifts individually:
 headline_scope PhysProof.Pregeometry.SpinfoamBoundary.cylinderSpinFoam_source_eval
   (pillar := "gravity-holography")
   (source := "Baez (1998), Spin Foam Models, Class. Quantum Grav. 15:1827-1858, Appendix B: lifting a finite spin network to a cylinder spin foam reproduces its evaluation on the source boundary.")
   (grade := clauses "source eval of cylinder lift on finite spin networks")
   (axioms := [])
   (not_verified := "Target eval (separate cylinderSpinFoam_target_eval), PL embeddings, Baez equivalence moves, and left/right cylinder identity laws under gluing.")
-
-headline_scope PhysProof.Pregeometry.SpinfoamBoundary.StateSumBridge.seamContinuousAmplitude_comp
-  (pillar := "gravity-holography")
-  (source := "Baez (1998), Spin Foam Models, Class. Quantum Grav. 15:1827-1858, Sec. 2 & App. B: seam-continuous unlabelled state-sum amplitudes across a matched boundary factor as a sum over seam labellings.")
-  (grade := clauses "external unlabelled weights, seam-continuous gluing")
-  (axioms := [])
-  (not_verified := "Rep-coupled face/vertex amplitudes from faceRep/edgeTensor, canonical corner ordering without Classical.choice, and direct toFoam on glued complexes.")
 ```
 
 ### 6.5 `docs/ATLAS.md` Rows
+
+*(Note: `StateSumBridge.seamContinuousAmplitude_comp` stays proved in `SpinfoamBoundaryGluing.lean`, just not registered as a headline.)*
 
 ```markdown
 | `PP-XXXX` | `gravity-holography` | `PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.boundarySpinNetwork_gaugeTransform` | `clauses` | **`0`** | Baez (1998, Defs. 1-4, Remark 3): if a finite oriented 2-complex has disjoint collared source and target boundaries, finite-dimensional complex matrix face representations, and non-free edge intertwiners, then each boundary spin network yields a gauge-invariant evaluation. Proved for: finite collared combinatorial 2-graphs with matrix representations and Stokes collar orientation. |
 | `PP-YYYY` | `gravity-holography` | `PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.glue_source_eval` | `clauses` | **`0`** | Baez (1998, Appendix B): if two labelled spin foams over finite collared 2-complexes carry a full `BoundaryMatch` (spin-network isomorphism matching graph, representations, and intertwiners), then gluing them preserves the outer source-boundary evaluation (target invariance is proved separately in `glue_target_eval`). Proved for: source eval invariance under `BoundaryMatch` gluing. |
 | `PP-ZZZZ` | `gravity-holography` | `PhysProof.Pregeometry.SpinfoamBoundary.cylinderSpinFoam_source_eval` | `clauses` | **`0`** | Baez (1998, Appendix B): if a finite spin network carries complex matrix representations and vertex intertwiners, its cylinder spin foam reproduces its evaluation on the source boundary (target boundary proved in `cylinderSpinFoam_target_eval`). Proved for: source eval of cylinder lift on finite spin networks. |
-| `PP-WWWW` | `gravity-holography` | `PhysProof.Pregeometry.SpinfoamBoundary.StateSumBridge.seamContinuousAmplitude_comp` | `clauses` | **`0`** | Baez (1998, Sec. 2 & App. B): assuming finite label set `L` and externally supplied face and interior-vertex amplitudes, the seam-continuous state-sum amplitude across a `BoundaryMatch` factors as a sum over seam labellings matching `Foam.amplitude_glue`. Proved for: external unlabelled weights and seam-continuous gluing. |
 ```
 
 ### 6.6 Per-Module Dossier Page Texts (Gate 5 `<= 82` Words, Gate 18b, 22 & 24 Clean)
@@ -475,7 +464,7 @@ headline_scope PhysProof.Pregeometry.SpinfoamBoundary.StateSumBridge.seamContinu
 {
   "id": "spinfoam-boundary-baez-1998",
   "short_label": "Boundary of a spin foam",
-  "date_utc": "2026-12-26T20:45:00Z",
+  "date_utc": "2026-12-27T00:25:00Z",
   "title": "The collared boundary of a labelled spin foam is a gauge-invariant spin network",
   "summary": "If a finite oriented two-dimensional complex has disjoint collared source and target ends, finite-dimensional complex matrix representations on its faces, and intertwiner tensors on its non-free edges, then both ends are spin networks whose edge representations and vertex intertwiners are derived from the two-complex rather than stored on the side. Each boundary vertex tensor satisfies the spin-network intertwiner law if and only if its collar edge tensor satisfies the two-complex edge intertwiner law, so every boundary defines a gauge-invariant spin network function; if all face representations are unitary, the combined boundary evaluates to the conjugate of the source times the target. Every spin network also lifts to a cylinder spin foam with isomorphic ends, and gluing two labelled spin foams along an isomorphic boundary spin network yields a labelled spin foam with dualized identity intertwiners on the seam that preserves the outer ends and bridges to state-sum composition under externally supplied amplitudes. Concrete witnesses include loop cylinders and non-abelian SU(2) trivalent theta foams (including an orientation-flipped face and mixed-orientation gluing), plus a non-intertwiner collar tensor that breaks gauge invariance. This formalization covers finite combinatorial two-complexes with Stokes collar orientations; it does not include piecewise-linear embeddings in Euclidean space, compact Lie irreducibility, representation-coupled state-sum vertex weights, or Baez's spin-foam equivalence moves, associativity, and cylinder unit laws. Two independent adversarial reviews caught missing intertwiner matching in the first gluing interface and global simp/sizeOf_spec ratchet impact, both fixed and re-verified before landing.",
   "commits": {
