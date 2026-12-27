@@ -272,7 +272,7 @@ public def pinnedUnderscorePropHypDecls : Array String := #[
   "PhysProof.antiSelfDual_is_yangMills",
   "PhysProof.bianchi_identity",
   "PhysProof.bisectNth_converges_to_ith_of_sturm_enum",
-  "PhysProof.born_rule_preserved",
+  "PhysProof.integral_norm_sq_eq_one_of_hasDerivAt_zero",
   "PhysProof.card_filter_lt_mu_eq",
   "PhysProof.concentrationBadSetN_measure_bound",
   "PhysProof.connectedCorrelation_excited_subspace",

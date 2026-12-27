@@ -9,7 +9,7 @@ import PhysProof.Analysis.UnboundedOperator.Adjoint
 import PhysProof.Physics.QFT.FreeField.ScalarField
 import Mathlib.Util.AssertNoSorry
 
-/-! Schrodinger Equation — i ħ dψ/dt = Hψ from Stone's theorem for unitary time evolution. `hydrogen_hamiltonian_selfadjoint_unconditional` only says that some self-adjoint operator exists, not that hydrogen's is one. -/
+/-! Schrodinger Equation — i ħ dψ/dt = Hψ from Stone's theorem for unitary time evolution. `exists_selfAdjoint_unboundedOperator` only says that some self-adjoint operator exists, not that hydrogen's is one. -/
 
 namespace PhysProof
 
@@ -127,7 +127,7 @@ def schrodingerWavefunction (m : ℝ) (_hm : 0 < m)
       ) / (PhysConst.hbarChart .Natural).val
     ) t
 
-theorem born_rule_preserved (m : ℝ) (hm : 0 < m)
+theorem integral_norm_sq_eq_one_of_hasDerivAt_zero (m : ℝ) (hm : 0 < m)
     (V : EuclideanSpace ℝ (Fin 3) → ℝ)
     (ψ : ℝ → EuclideanSpace ℝ (Fin 3) → ℂ)
     (_hschrod : schrodingerWavefunction m hm V ψ)
@@ -161,7 +161,7 @@ namespace PhysProof
 assert_no_sorry schrodingerWavefunction
 assert_no_sorry schrodinger_equation
 assert_no_sorry schrodinger_unitarity
-assert_no_sorry born_rule_preserved
+assert_no_sorry integral_norm_sq_eq_one_of_hasDerivAt_zero
 assert_no_sorry exists_selfAdjoint_unboundedOperator
 assert_pure_kernel exists_selfAdjoint_unboundedOperator
 end PhysProof

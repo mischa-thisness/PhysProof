@@ -18,6 +18,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - *Withdrawn as empty:* a quantum discord that was always zero and "strong quantum Darwinism" in `SpectrumBroadcast.lean`, two notions of randomness in `MartinLofRandomness.lean`, the "exponential decay" in `ClusterExpansion.lean`, and five comparisons of an expression with itself in `CasimirQHETest.lean`.
   - *Conditions added:* `plaquette_product_expectation` asks for a partition function that is not zero, and says in return that the normalized weight has integral one. `capAction_eq_sqrt` asks for `0 ≤ b ≤ 1 / H` and says that the cap ends at `b`.
   - *`pins/partial_domain_junk.txt`:* four lines have new names, and four are gone: two with the old four-photon threshold, two with the withdrawn comparisons in `CasimirQHETest.lean`. Four statements are new on the list. `inv_sqrt_four_eq_half` and `v92_rate_over_pcm_capacity_eq_value` divide by √4 and by 8000 · log₂ 256, both positive numbers; the scan doesn't compute them. `massGap_2D_SUN_eq` divides by `4N` for any `N`; for `N = 0` both sides are zero by Lean's convention, which says nothing about a gauge group. The four Hall resistance identities hold for all `h` and `e`; at zero they too are only Lean's convention. `plaquette_product_expectation` is listed for its inverse alone, because its new condition guards the division.
+- **Two More Names That Promised Too Much (`BornRuleFromBits.lean`, `SchrodingerEquation.lean`):** statements and proofs are unchanged. Neither theorem is a headline.
+
+  | Old name | New name | Why |
+  | :--- | :--- | :--- |
+  | `born_rule_from_algorithmic_probability` | `exists_normSq_le_mul_solomonoffPrior_of_born_rule` | assumes the Born rule and concludes only an upper bound |
+  | `born_rule_preserved` | `integral_norm_sq_eq_one_of_hasDerivAt_zero` | assumes that the norm has derivative zero |
+
+  The heading of `SchrodingerEquation.lean` now uses the name `exists_selfAdjoint_unboundedOperator`, which that theorem already had.
 
 ### Added
 - **Shared States, Noise and One Experiment (`PP-0416`, `PP-0417`, three new modules, 2026-12-27):** none of them needs an axiom of the project.
