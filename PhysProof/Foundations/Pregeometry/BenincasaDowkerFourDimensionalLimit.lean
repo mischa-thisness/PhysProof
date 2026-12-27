@@ -216,10 +216,12 @@ theorem nullSlice_vanishes {φ : Event4 → ℝ} {x : Event4} {R : ℝ}
   have hc2 := invSqrtTwo_sq
   have hhalf : 1 / 2 ≤ invSqrtTwo := by nlinarith
   have hu : invSqrtTwo * |p.1| ≤ R := by
-    rw [← abs_of_pos hc, ← abs_mul, abs_of_pos hc, abs_le]
+    have e : invSqrtTwo * |p.1| = |invSqrtTwo * p.1| := by rw [abs_mul, abs_of_pos hc]
+    rw [e, abs_le]
     constructor <;> linarith [h1.1, h1.2, h2.1, h2.2]
   have hv : invSqrtTwo * |p.2| ≤ R := by
-    rw [← abs_of_pos hc, ← abs_mul, abs_of_pos hc, abs_le]
+    have e : invSqrtTwo * |p.2| = |invSqrtTwo * p.2| := by rw [abs_mul, abs_of_pos hc]
+    rw [e, abs_le]
     constructor <;> linarith [h1.1, h1.2, h2.1, h2.2]
   have hu' := mul_le_mul_of_nonneg_right hhalf (abs_nonneg p.1)
   have hv' := mul_le_mul_of_nonneg_right hhalf (abs_nonneg p.2)
@@ -259,12 +261,13 @@ theorem cone_integral_eq_sphere {φ : Event4 → ℝ} (hφ : ContDiff ℝ ∞ φ
   simp only [quadrantMean, quadrantIntegral, ← integral_const_mul]
   refine integral_congr_ae (Eventually.of_forall fun u => ?_)
   refine integral_congr_ae (Eventually.of_forall fun v => ?_)
-  have hV := relativeVolume_nullPoint ν (u, v)
+  have hV : relativeVolume (nullPoint ν (u, v)) = Real.pi / 6 * (u * v) ^ 2 :=
+    relativeVolume_nullPoint ν (u, v)
   have hvol : ρ * relativeVolume ((nullMap (u, v)).1, (nullMap (u, v)).2 • (ν : Space3)) =
       (b * u * v) ^ 2 := by
     change ρ * relativeVolume (nullPoint ν (u, v)) = _
-    rw [hV, mul_pow, mul_pow, hb]
-    ring
+    rw [hV]
+    linear_combination (-(u ^ 2 * v ^ 2)) * hb
   simp only [hvol, coneKernel, nullSlice, nullPoint, hb]
   ring
 
