@@ -1,6 +1,6 @@
 import PhysProof.Physics.Gravity.EinsteinFromClausius
 import PhysProof.Physics.Gravity.RaychaudhuriEquation
-import Mathlib.Analysis.ODE.PicardLindelof
+import Mathlib.Analysis.ODE.ExistUnique
 
 /-! Einstein's Equation from Light Beams — The Clausius relation on beams of null geodesics gives the field equation in 4D; focusing follows from the metric, while vanishing twist of the beams is neither assumed nor proved. -/
 
@@ -69,6 +69,34 @@ theorem LightBeam.hasDerivAt_comp (b : LightBeam g U x k) (h : b.Horizon) {f : C
   rw [← fderiv_eq_sum_pd]
   exact hd.comp_hasDerivAt l (h.path_deriv l hl)
 
+theorem LightBeam.velocity_deriv (b : LightBeam g U x k) (h : b.Horizon) {l : ℝ}
+    (hl : l ∈ Ioo (-h.δ) h.δ) (a : Fin 4) :
+    HasDerivAt (fun s => b.field (h.path s) a)
+      (-∑ c, ∑ d, christoffel g a c d (h.path l) * b.field (h.path l) c *
+        b.field (h.path l) d) l := by
+  refine (b.hasDerivAt_comp h (b.smooth a) hl).congr_deriv ?_
+  have hgeo := b.geodesic (h.path l) (h.stays l hl) a
+  simp only [covDeriv, mul_add, Finset.sum_add_distrib, Finset.mul_sum] at hgeo
+  have hs : ∑ c, ∑ d, christoffel g a c d (h.path l) * b.field (h.path l) c *
+      b.field (h.path l) d = ∑ c, ∑ d, b.field (h.path l) c *
+        (christoffel g a c d (h.path l) * b.field (h.path l) d) :=
+    Finset.sum_congr rfl fun c _ => Finset.sum_congr rfl fun d _ => by ring
+  rw [hs]
+  linarith
+
+theorem LightBeam.expansion_deriv (hg : IsMetricOn g U) (b : LightBeam g U x k)
+    (h : b.Horizon) {l : ℝ} (hl : l ∈ Ioo (-h.δ) h.δ) :
+    HasDerivAt (fun s => fieldExpansion g b.field (h.path s))
+      (-(fieldExpansion g b.field (h.path l) ^ 2 / 2) -
+        (gradientTraceSq g b.field (h.path l) - fieldExpansion g b.field (h.path l) ^ 2 / 2) -
+          quad (ricciMatrix g (h.path l)) (b.field (h.path l)) (b.field (h.path l))) l := by
+  have hgV := IsMetricOn.mono hg b.isOpen b.subset
+  refine (b.hasDerivAt_comp h (hgV.smooth_fieldExpansion b.smooth) hl).congr_deriv ?_
+  rw [raychaudhuri_equation hgV b.smooth b.geodesic (h.stays l hl), quad_eq_sum]
+  simp only [ricciMatrix, Matrix.of_apply]
+  ring
+
+seal ricciMatrix in
 def LightBeam.toLocalHorizon (hg : IsMetricOn g U) (hT : Smooth U T) (b : LightBeam g U x k)
     (h : b.Horizon) : LocalHorizon g T x k where
   δ := h.δ
@@ -77,26 +105,14 @@ def LightBeam.toLocalHorizon (hg : IsMetricOn g U) (hT : Smooth U T) (b : LightB
   start := h.start
   direction := by rw [h.start, b.direction]
   path_deriv := h.path_deriv
-  geodesic l hl a := by
-    have hd := b.hasDerivAt_comp h (b.smooth a) hl
-    refine hd.congr_deriv ?_
-    have hgeo := b.geodesic (h.path l) (h.stays l hl) a
-    simp only [covDeriv, mul_add, Finset.sum_add_distrib, Finset.mul_sum] at hgeo
-    rw [eq_neg_iff_add_eq_zero, ← hgeo]
-    congr 1
-    exact Finset.sum_congr rfl fun c _ => Finset.sum_congr rfl fun d _ => by ring
+  geodesic _ hl a := b.velocity_deriv h hl a
   generator :=
     { expansion := fun l => fieldExpansion g b.field (h.path l)
       shearSq := fun l => gradientTraceSq g b.field (h.path l) -
         fieldExpansion g b.field (h.path l) ^ 2 / 2
       area := h.area
       pos := h.pos
-      raychaudhuri := fun l hl => by
-        have hgV := IsMetricOn.mono hg b.isOpen b.subset
-        refine (b.hasDerivAt_comp h (hgV.smooth_fieldExpansion b.smooth) hl).congr_deriv ?_
-        rw [raychaudhuri_equation hgV b.smooth b.geodesic (h.stays l hl), quad_eq_sum]
-        simp only [ricciMatrix, Matrix.of_apply]
-        ring
+      raychaudhuri := fun _ hl => b.expansion_deriv hg h hl
       area_deriv := h.area_deriv
       expansion_zero := by rw [h.start]; exact b.expansion_zero
       shear_zero := by rw [h.start, b.expansion_zero, b.gradient_zero]; norm_num
@@ -105,7 +121,7 @@ def LightBeam.toLocalHorizon (hg : IsMetricOn g U) (hT : Smooth U T) (b : LightB
         have hpath : ContinuousOn h.path (Ioo (-h.δ) h.δ) := fun l hl =>
           (h.path_deriv l hl).continuousAt.continuousWithinAt
         simp only [quad_eq_sum]
-        exact continuousOn_finset_sum _ fun c _ => continuousOn_finset_sum _ fun d _ =>
+        exact continuousOn_finsetSum _ fun c _ => continuousOn_finsetSum _ fun d _ =>
           ((((hT c d).continuousOn.mono b.subset).comp hpath h.stays).mul
             ((b.smooth c).continuousOn.comp hpath h.stays)).mul
               ((b.smooth d).continuousOn.comp hpath h.stays) }
@@ -122,10 +138,12 @@ theorem LightBeam.exists_horizon (hg : IsMetricOn g U) (b : LightBeam g U x k) :
       ContDiffAt.comp (x, (1 : ℝ)) ((b.smooth a).contDiffAt hmem) hfst
   have hexp : ContDiffAt ℝ ∞ (fun p : Coordinates × ℝ => fieldExpansion g b.field p.1)
       (x, (1 : ℝ)) :=
-    ContDiffAt.comp (x, (1 : ℝ)) ((hgV.smooth_fieldExpansion b.smooth).contDiffAt hmem) hfst
+    ContDiffAt.comp (g := fieldExpansion g b.field) (x, (1 : ℝ))
+      ((hgV.smooth_fieldExpansion b.smooth).contDiffAt hmem) hfst
   have hF : ContDiffAt ℝ 1 F (x, 1) :=
     (hfield.prodMk (hexp.mul contDiffAt_snd)).of_le (by simp)
-  obtain ⟨γ, hγ0, ε, hε, hγ⟩ := hF.exists_forall_hasDerivAt_Ioo_eq 0
+  obtain ⟨γ, hγ0, ε, hε, hγ⟩ :=
+    hF.exists_forall_mem_closedBall_exists_eq_forall_mem_Ioo_hasDerivAt₀ 0
   have hcont : ContinuousAt (fun l => (γ l).1) 0 := by
     have h0 := (hγ 0 (by constructor <;> linarith)).continuousAt
     exact continuous_fst.continuousAt.comp h0
@@ -147,6 +165,7 @@ theorem LightBeam.exists_horizon (hg : IsMetricOn g U) (b : LightBeam g U x k) :
     area_zero := by rw [hγ0]
     area_deriv := fun l hl => (hγ l (hin l hl)).snd }⟩
 
+seal ricciMatrix in
 theorem clausius_on_local_horizons_of_light_beams {ħ η : ℝ} (hg : IsMetricOn g U)
     (hT : Smooth U T) (hC : ClausiusOnLightBeams g T U ħ η) :
     ClausiusOnLocalHorizons g T U ħ η := by
