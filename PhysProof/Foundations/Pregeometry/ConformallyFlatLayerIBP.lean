@@ -1,10 +1,12 @@
 import PhysProof.Foundations.Pregeometry.ConformallyFlatLayerKernel
+import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.ParametricIntegral
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Util.AssertNoSorry
 
-/-! Exact finite-density identity for `layerMean`: two integrations by parts move all derivatives of the layer kernel onto the smooth field and density, for any smooth positive density on the plane. -/
+/-! Exact finite-density identity for `layerMean` with a smooth positive density on the plane. -/
 
 noncomputable section
 
@@ -105,7 +107,10 @@ theorem hasDerivAt_avgS_line {f : ℝ × ℝ → ℝ} (hf : ContDiff ℝ ∞ f) 
     intervalIntegral.integral_of_le zero_le_one]
   refine integral_congr_ae (Eventually.of_forall fun σ => ?_)
   change fderiv ℝ (fun p : ℝ × ℝ => f (σ * p.1, p.2)) (s, t) v = _
-  rw [(hin σ).fderiv]
+  have hv : ((σ * v.1, v.2) : ℝ × ℝ) = σ • (v.1, 0) + (0, v.2) := by
+    ext <;> simp
+  change _ = fderiv ℝ f (σ * s, t) (σ * v.1, v.2)
+  rw [(hin σ).fderiv, hv, map_add, map_smul]
   simp
 
 theorem dT_avgS {f : ℝ × ℝ → ℝ} (hf : ContDiff ℝ ∞ f) (s t : ℝ) :
@@ -124,7 +129,14 @@ theorem dS_avgS_zero {f : ℝ × ℝ → ℝ} (hf : ContDiff ℝ ∞ f) (t : ℝ
     rfl
   refine (intervalIntegral.integral_congr (g := fun σ => σ * dS f (0, t))
     fun σ _ => h σ).trans ?_
-  rw [intervalIntegral.integral_mul_const, integral_id]
+  have hid : ∫ σ in (0 : ℝ)..1, σ = 1 / 2 := by
+    have h2 := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := (0 : ℝ)) (b := 1)
+      (f := fun σ : ℝ => σ ^ 2 / 2) (f' := fun σ : ℝ => σ)
+      (fun σ _ => ((hasDerivAt_pow 2 σ).div_const 2).congr_deriv (by simp))
+      (continuous_id.intervalIntegrable 0 1)
+    rw [h2]
+    norm_num
+  rw [intervalIntegral.integral_mul_const, hid]
   ring
 
 theorem avgS_zero (f : ℝ × ℝ → ℝ) (t : ℝ) : avgS f (0, t) = f (0, t) := by
@@ -265,8 +277,9 @@ theorem ibp_s (ha : ContDiff ℝ ∞ a) {W : ℝ × ℝ → ℝ} (hW : ContDiff 
   have hWc := hW.continuous
   have hdc := (contDiff_dS hW).continuous
   have hac := (contDiff_avgT ha).continuous
-  have hbc : Continuous fun s => boxVol a s t :=
-    (continuous_boxVol ha).comp (by fun_prop : Continuous fun s : ℝ => (s, t))
+  have hbc : Continuous fun s => boxVol a s t := by
+    have hc := (continuous_boxVol ha).comp (by fun_prop : Continuous fun s : ℝ => (s, t))
+    exact hc
   have h := intervalIntegral.integral_mul_deriv_eq_deriv_mul (a := (0 : ℝ)) (b := 1)
     (u := fun s => W (s, t)) (v := fun s => layerG (ρ * boxVol a s t))
     (u' := fun s => dS W (s, t))
@@ -276,7 +289,7 @@ theorem ibp_s (ha : ContDiff ℝ ∞ a) {W : ℝ × ℝ → ℝ} (hW : ContDiff 
     (Continuous.intervalIntegrable (by fun_prop) 0 1)
   rw [h, boxVol_zero_left]
   have h0 : layerG (ρ * 0) = -(1 / 2) := by
-    simp [layerG]
+    norm_num [layerG]
   rw [h0]
   ring
 
@@ -287,8 +300,9 @@ theorem ibp_t (ha : ContDiff ℝ ∞ a) {W : ℝ × ℝ → ℝ} (hW : ContDiff 
   have hWc := hW.continuous
   have hdc := (contDiff_dT hW).continuous
   have hac := (contDiff_avgS ha).continuous
-  have hbc : Continuous fun t => boxVol a s t :=
-    (continuous_boxVol ha).comp (by fun_prop : Continuous fun t : ℝ => (s, t))
+  have hbc : Continuous fun t => boxVol a s t := by
+    have hc := (continuous_boxVol ha).comp (by fun_prop : Continuous fun t : ℝ => (s, t))
+    exact hc
   have h := intervalIntegral.integral_mul_deriv_eq_deriv_mul (a := (0 : ℝ)) (b := 1)
     (u := fun t => W (s, t)) (v := fun t => firstPrimitive a ρ s t)
     (u' := fun t => dT W (s, t))
@@ -406,7 +420,9 @@ theorem layerMean_identity (ha : ContDiff ℝ ∞ a) (hpos : ∀ p, 0 < a p) (h�
     refine intervalIntegral.integral_sub ?_ ?_
     · refine Continuous.intervalIntegrable ?_ 0 1
       have hl : Continuous fun s : ℝ => (s, (1 : ℝ)) := by fun_prop
-      exact (hrSc.comp hl).mul (hfp.comp hl)
+      have hc1 := hrSc.comp hl
+      have hc2 := hfp.comp hl
+      exact hc1.mul hc2
     · refine Continuous.intervalIntegrable ?_ 0 1
       refine intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' ?_ 0 1
       exact hdrc.mul hfp
@@ -445,8 +461,9 @@ theorem layerMean_identity (ha : ContDiff ℝ ∞ a) (hpos : ∀ p, 0 < a p) (h�
     have hi1 : IntervalIntegrable (fun t => edgeT a φ (1, t) * layerG (ρ * boxVol a 1 t))
         volume 0 1 := by
       refine Continuous.intervalIntegrable ?_ 0 1
-      have hb1 : Continuous fun t => boxVol a 1 t :=
-        hbc.comp (by fun_prop : Continuous fun t : ℝ => ((1 : ℝ), t))
+      have hb1 : Continuous fun t => boxVol a 1 t := by
+        have hc := hbc.comp (by fun_prop : Continuous fun t : ℝ => ((1 : ℝ), t))
+        exact hc
       fun_prop
     have hi2 : IntervalIntegrable (fun t => dT φ (0, t) / 2) volume 0 1 := by
       refine Continuous.intervalIntegrable ?_ 0 1
@@ -502,7 +519,6 @@ theorem dS_edgeT_origin (ha : ContDiff ℝ ∞ a) (hpos : ∀ p, 0 < a p) (hφ :
     have h2 := (avgS_pos ha.continuous hpos (s, 0)).ne'
     rw [edgeT, hdT, ratioT, volAvg, avgT_zero, avgT_zero]
     field_simp
-    try ring
   have h1 := hasDerivAt_dS (contDiff_edgeT ha hpos hφ) 0 0
   rw [hP] at h1
   have e0 : avgS a (0, 0) = a (0, 0) := avgS_zero a 0
