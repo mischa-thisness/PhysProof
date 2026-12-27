@@ -116,19 +116,6 @@ theorem bmvCoherenceTimeTest_consistent :
   · norm_num [bmv_required_coherence_time]
   · norm_num [bmv_required_coherence_time]
 
-theorem naive_gie_witness_refuted_by_semiclassical
-    {GIE NonClassical : Prop}
-    (hSemiclassicalCounterexample : GIE ∧ ¬ NonClassical) :
-    ¬ (GIE → NonClassical) :=
-  fun hNaive => hSemiclassicalCounterexample.2 (hNaive hSemiclassicalCounterexample.1)
-
-theorem bmv_witness_requires_locc
-    {GIE NonClassical LOCC : Prop}
-    (hInference : LOCC → GIE → NonClassical)
-    (hLOCC : LOCC) (hGIE : GIE) :
-    NonClassical :=
-  hInference hLOCC hGIE
-
 noncomputable def bmvNewtonianPhase_derived : ℚ :=
   (gravitational_constant_scaled.value / 10 ^ 11) *
     (bmv_test_mass.value / 10 ^ 14) ^ 2 *
@@ -691,8 +678,6 @@ assert_no_sorry bmvDetectabilityTest_consistent
 assert_no_sorry bmvTestMassTest_consistent
 assert_no_sorry bmvSeparationTest_consistent
 assert_no_sorry bmvCoherenceTimeTest_consistent
-assert_no_sorry naive_gie_witness_refuted_by_semiclassical
-assert_no_sorry bmv_witness_requires_locc
 assert_no_sorry bmv_falsifier_no_entanglement
 
 end PhysProof
