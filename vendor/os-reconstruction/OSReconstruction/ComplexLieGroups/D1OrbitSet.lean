@@ -2,12 +2,8 @@
 ported to Lean 4.37.0, unused declarations removed, some statements changed; see CHANGES.md. -/
 /- Modified for source distribution, 2026-09-10: unused declarations/imports
 and development comments removed; retained mathematical statements unchanged. -/
-module
-
-public import OSReconstruction.ComplexLieGroups.BHWCore
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
-
-@[expose] public section
+import OSReconstruction.ComplexLieGroups.BHWCore
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 
 noncomputable section
 

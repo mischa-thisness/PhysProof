@@ -1,9 +1,7 @@
-module
-
-public import OSReconstruction.Wightman.Reconstruction.ForwardTubeDistributions
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIBlockRadialPartialConvolution
-
-@[expose] public section
+/- Modified for PhysProof, 2026-12-27, from https://github.com/xiyin137/OSreconstruction commit cf0904e34a7c:
+file format changed, proofs adapted to it; see CHANGES.md. -/
+import OSReconstruction.Wightman.Reconstruction.ForwardTubeDistributions
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIBlockRadialPartialConvolution
 
 /-!
 # OS II Chapter VI: Block Factorization of the Partial Kernel
@@ -102,7 +100,7 @@ theorem osiiStep4PartialConvolutionKernel_fullBlock_eq_prod
       apply integral_congr_ae
       filter_upwards with x
       simp only [osiiStep4FullBlockRadialG, Finset.prod_mul_distrib]
-      congr 1
+      refine congrArg₂ (· * ·) ?_ ?_
       · apply Finset.prod_congr rfl
         intro i _hi
         congr 1

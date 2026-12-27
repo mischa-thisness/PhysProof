@@ -7,13 +7,9 @@ Copyright (c) 2025 ModularPhysics Contributors.
 Released under Apache 2.0 license.
 Authors: ModularPhysics Contributors
 -/
-module
-
-public import OSReconstruction.ComplexLieGroups.DifferenceCoordinates
-public import OSReconstruction.ComplexLieGroups.Connectedness.Action
-public import OSReconstruction.ComplexLieGroups.Connectedness.ForwardTubeDomain
-
-@[expose] public section
+import OSReconstruction.ComplexLieGroups.DifferenceCoordinates
+import OSReconstruction.ComplexLieGroups.Connectedness.Action
+import OSReconstruction.ComplexLieGroups.Connectedness.ForwardTubeDomain
 
 noncomputable section
 

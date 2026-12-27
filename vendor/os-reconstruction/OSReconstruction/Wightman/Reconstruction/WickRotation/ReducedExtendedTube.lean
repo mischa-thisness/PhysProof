@@ -2,16 +2,12 @@
 ported to Lean 4.37.0, unused declarations removed, some statements changed; see CHANGES.md. -/
 /- Modified for source distribution, 2026-09-10: unused declarations/imports
 and development comments removed; retained mathematical statements unchanged. -/
-module
-
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.BHWReducedInput
-public import OSReconstruction.SCV.DistributionalEOWKernelRecovery
-public import Init
-public import OSReconstruction.SCV.TubeDomainExtension
-public import OSReconstruction.SCV.DistributionalEOWSupport
-public import Mathlib.Topology.MetricSpace.Thickening
-
-@[expose] public section
+import OSReconstruction.Wightman.Reconstruction.WickRotation.BHWReducedInput
+import OSReconstruction.SCV.DistributionalEOWKernelRecovery
+import Init
+import OSReconstruction.SCV.TubeDomainExtension
+import OSReconstruction.SCV.DistributionalEOWSupport
+import Mathlib.Topology.MetricSpace.Thickening
 
 noncomputable section
 

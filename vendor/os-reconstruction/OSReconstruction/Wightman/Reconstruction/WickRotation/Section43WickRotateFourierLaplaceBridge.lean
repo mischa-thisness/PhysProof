@@ -1,24 +1,20 @@
 /- Modified for PhysProof, 2026-12-26, from https://github.com/xiyin137/OSreconstruction commit cf0904e34a7c:
 ported to Lean 4.37.0, unused declarations removed, some statements changed; see CHANGES.md. -/
-module
-
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.Section43SpectralSupport
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.Section43FourierLaplaceTransform
-public import OSReconstruction.GeneralResults.FinProductIntegral
-public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-public import Mathlib.MeasureTheory.Group.Prod
-public import Init
-public import OSReconstruction.Wightman.Reconstruction.BlockIntegral
-public import OSReconstruction.Wightman.Reconstruction.TranslationInvariantSchwartz
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.BHWReducedInput
-public import OSReconstruction.SCV.DistributionalEOWKernelRecovery
-public import OSReconstruction.SCV.TubeDomainExtension
-public import OSReconstruction.SCV.DistributionalEOWSupport
-public import Mathlib.Topology.MetricSpace.Thickening
-public import OSReconstruction.ComplexLieGroups.Connectedness.BHWPermutation.PermutationBoundary
-public import OSReconstruction.ComplexLieGroups.Connectedness.BHWPermutation.LorentzSliceBoundary
-
-@[expose] public section
+import OSReconstruction.Wightman.Reconstruction.WickRotation.Section43SpectralSupport
+import OSReconstruction.Wightman.Reconstruction.WickRotation.Section43FourierLaplaceTransform
+import OSReconstruction.GeneralResults.FinProductIntegral
+import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+import Mathlib.MeasureTheory.Group.Prod
+import Init
+import OSReconstruction.Wightman.Reconstruction.BlockIntegral
+import OSReconstruction.Wightman.Reconstruction.TranslationInvariantSchwartz
+import OSReconstruction.Wightman.Reconstruction.WickRotation.BHWReducedInput
+import OSReconstruction.SCV.DistributionalEOWKernelRecovery
+import OSReconstruction.SCV.TubeDomainExtension
+import OSReconstruction.SCV.DistributionalEOWSupport
+import Mathlib.Topology.MetricSpace.Thickening
+import OSReconstruction.ComplexLieGroups.Connectedness.BHWPermutation.PermutationBoundary
+import OSReconstruction.ComplexLieGroups.Connectedness.BHWPermutation.LorentzSliceBoundary
 
 noncomputable section
 

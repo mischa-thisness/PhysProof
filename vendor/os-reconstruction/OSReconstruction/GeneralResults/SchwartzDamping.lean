@@ -7,15 +7,11 @@ Copyright (c) 2026 ModularPhysics Contributors. All rights reserved.
 Released under Apache 2.0 license.
 Authors: Michael R. Douglas, ModularPhysics Contributors
 -/
-module
-
-public import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
-public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-public import Mathlib.Analysis.LocallyConvex.WithSeminorms
-public import Mathlib.Analysis.Calculus.ContDiff.Bounds
-public import OSReconstruction.GeneralResults.SchwartzCutoffExp
-
-@[expose] public section
+import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.LocallyConvex.WithSeminorms
+import Mathlib.Analysis.Calculus.ContDiff.Bounds
+import OSReconstruction.GeneralResults.SchwartzCutoffExp
 
 /-!
 # Schwartz Exponential Damping Convergence

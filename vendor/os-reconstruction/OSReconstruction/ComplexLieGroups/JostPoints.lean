@@ -7,16 +7,12 @@ Copyright (c) 2025 ModularPhysics Contributors.
 Released under Apache 2.0 license.
 Authors: ModularPhysics Contributors
 -/
-module
-
-public import OSReconstruction.ComplexLieGroups.BHWCore
-public import OSReconstruction.ComplexLieGroups.GeodesicConvexity
-public import OSReconstruction.SCV.IdentityTheorem
-public import OSReconstruction.SCV.TotallyRealIdentity
-public import Mathlib.MeasureTheory.Integral.DominatedConvergence
-public import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
-
-@[expose] public section
+import OSReconstruction.ComplexLieGroups.BHWCore
+import OSReconstruction.ComplexLieGroups.GeodesicConvexity
+import OSReconstruction.SCV.IdentityTheorem
+import OSReconstruction.SCV.TotallyRealIdentity
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
 
 noncomputable section
 

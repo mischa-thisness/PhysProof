@@ -2,14 +2,10 @@
 ported to Lean 4.37.0, unused declarations removed, some statements changed; see CHANGES.md. -/
 /- Modified for source distribution, 2026-09-10: unused declarations/imports
 and development comments removed; retained mathematical statements unchanged. -/
-module
-
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVInitialAnchoredPacketRootedBridgeBlocks
-public import Init
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVInitialAnchoredPacketA0FieldBounds
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIAxisPairCompactSupport
-
-@[expose] public section
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVInitialAnchoredPacketRootedBridgeBlocks
+import Init
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVInitialAnchoredPacketA0FieldBounds
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIAxisPairCompactSupport
 
 noncomputable section
 
@@ -87,6 +83,7 @@ namespace RootedA0BlockRealTraceGramKernelData
 
 end RootedA0BlockRealTraceGramKernelData
 
+attribute [local irreducible] rootedLeftBlockTranslatedSpatialSource rootedRightBlockTranslatedSpatialSource in
 /-- Continuous translated fields obtained from the exact rooted Gram
 representations. -/
 structure RootedA0BlockContinuousTranslationData

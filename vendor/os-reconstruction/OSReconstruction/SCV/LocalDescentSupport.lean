@@ -7,14 +7,10 @@ Copyright (c) 2026 ModularPhysics Contributors.
 Released under Apache 2.0 license.
 Authors: ModularPhysics Contributors
 -/
-module
-
-public import Init
-public import OSReconstruction.SCV.DistributionalEOWKernelRecovery
-public import OSReconstruction.SCV.TubeDomainExtension
-public import OSReconstruction.SCV.DistributionalEOWSupport
-
-@[expose] public section
+import Init
+import OSReconstruction.SCV.DistributionalEOWKernelRecovery
+import OSReconstruction.SCV.TubeDomainExtension
+import OSReconstruction.SCV.DistributionalEOWSupport
 
 noncomputable section
 

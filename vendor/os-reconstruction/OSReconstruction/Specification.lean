@@ -5,14 +5,10 @@ Copyright (c) 2025 ModularPhysics Contributors. All rights reserved.
 Released under Apache 2.0 license.
 Authors: ModularPhysics Contributors
 -/
-module
-
-public import OSReconstruction.Wightman.Reconstruction.Core
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.EuclideanPositiveTime
-public import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-
-@[expose] public section
+import OSReconstruction.Wightman.Reconstruction.Core
+import OSReconstruction.Wightman.Reconstruction.WickRotation.EuclideanPositiveTime
+import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Input of the chronological core

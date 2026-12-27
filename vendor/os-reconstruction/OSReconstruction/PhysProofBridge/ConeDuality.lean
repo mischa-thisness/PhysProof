@@ -1,12 +1,8 @@
 /- Adapted for PhysProof, 2026-12-26, from https://github.com/xiyin137/OSreconstruction commit cf0904e34a7c:
 copies of declarations of that project with changed hypotheses. SPDX-License-Identifier: Apache-2.0 -/
-module
-
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVICanonicalFrequencyTransport
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.ReducedSpectralGeometry
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVISchwartzSupport
-
-@[expose] public section
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVICanonicalFrequencyTransport
+import OSReconstruction.Wightman.Reconstruction.WickRotation.ReducedSpectralGeometry
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVISchwartzSupport
 
 /-! Support in the Dual Cone — A distribution supported in the product of the closed forward cones annihilates every Schwartz function vanishing there. -/
 

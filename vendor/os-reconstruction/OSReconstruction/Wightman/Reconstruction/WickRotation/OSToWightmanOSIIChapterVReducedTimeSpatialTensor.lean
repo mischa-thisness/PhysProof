@@ -1,11 +1,9 @@
-module
-
-public import OSReconstruction.SCV.HeadBlockIntegral
-public import OSReconstruction.SCV.HeadFiberAntideriv
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIProductTensorSourceCurrent
-public import OSReconstruction.Wightman.SpectralEquivalence
-
-@[expose] public section
+/- Modified for PhysProof, 2026-12-26, from https://github.com/xiyin137/OSreconstruction commit cf0904e34a7c:
+only the file format changed; see CHANGES.md. -/
+import OSReconstruction.SCV.HeadBlockIntegral
+import OSReconstruction.SCV.HeadFiberAntideriv
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIProductTensorSourceCurrent
+import OSReconstruction.Wightman.SpectralEquivalence
 
 /-!
 # OS-II Chapter V reduction of ordered time/spatial tensors

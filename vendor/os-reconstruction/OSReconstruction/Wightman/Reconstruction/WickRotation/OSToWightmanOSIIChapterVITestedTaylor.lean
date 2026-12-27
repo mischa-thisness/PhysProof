@@ -1,10 +1,8 @@
-module
-
-public import Mathlib.Analysis.Calculus.Taylor
-public import Mathlib.Analysis.Calculus.Deriv.Shift
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-
-@[expose] public section
+/- Modified for PhysProof, 2026-12-26, from https://github.com/xiyin137/OSreconstruction commit cf0904e34a7c:
+only the file format changed; see CHANGES.md. -/
+import Mathlib.Analysis.Calculus.Taylor
+import Mathlib.Analysis.Calculus.Deriv.Shift
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # The tested Taylor endpoint formula

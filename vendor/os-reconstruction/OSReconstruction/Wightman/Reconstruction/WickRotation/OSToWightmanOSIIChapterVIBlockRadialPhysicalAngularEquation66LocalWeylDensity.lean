@@ -2,16 +2,12 @@
 ported to Lean 4.37.0, unused declarations removed, some statements changed; see CHANGES.md. -/
 /- Modified for source distribution, 2026-09-10: unused declarations/imports
 and development comments removed; retained mathematical statements unchanged. -/
-module
-
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIBlockRadialPhysicalAngularEquation66DensityRecovery
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIBlockRadialMultiGapSynchronizedCommonSlope
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVInitialReducedFlatWickCovariance
-public import OSReconstruction.SCV.LocalEOWPairingCLM
-public import OSReconstruction.SCV.LocalProductRecovery
-public import OSReconstruction.SCV.DistributionalRepresentationUniqueness
-
-@[expose] public section
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIBlockRadialPhysicalAngularEquation66DensityRecovery
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIBlockRadialMultiGapSynchronizedCommonSlope
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVInitialReducedFlatWickCovariance
+import OSReconstruction.SCV.LocalEOWPairingCLM
+import OSReconstruction.SCV.LocalProductRecovery
+import OSReconstruction.SCV.DistributionalRepresentationUniqueness
 
 noncomputable section
 

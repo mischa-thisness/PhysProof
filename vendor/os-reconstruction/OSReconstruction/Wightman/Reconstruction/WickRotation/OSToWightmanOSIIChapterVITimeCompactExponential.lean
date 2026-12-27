@@ -2,14 +2,10 @@
 ported to Lean 4.37.0, unused declarations removed, some statements changed; see CHANGES.md. -/
 /- Modified for source distribution, 2026-09-10: unused declarations/imports
 and development comments removed; retained mathematical statements unchanged. -/
-module
-
-public import OSReconstruction.GeneralResults.SchwartzCutoffExp
-public import OSReconstruction.SCV.TranslationDifferentiation
-public import OSReconstruction.Wightman.Reconstruction.TranslationInvariantSchwartz
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-
-@[expose] public section
+import OSReconstruction.GeneralResults.SchwartzCutoffExp
+import OSReconstruction.SCV.TranslationDifferentiation
+import OSReconstruction.Wightman.Reconstruction.TranslationInvariantSchwartz
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 set_option backward.isDefEq.respectTransparency false
 

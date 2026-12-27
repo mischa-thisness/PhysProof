@@ -31,19 +31,15 @@ to be exported:
 - `hermiteFunction_contDiff` (smoothness)
 -/
 
-module
-
-public import Mathlib.Analysis.InnerProductSpace.Basic
-public import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
-public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
-public import Mathlib.Analysis.PSeries
-public import Mathlib.Topology.Algebra.InfiniteSum.Module
-public import Mathlib.Analysis.Distribution.TemperateGrowth
-public import SchwartzNuclear.HermiteFunctions
-public import Mathlib.Analysis.Calculus.ContDiff.Operations
-public import Mathlib.Analysis.Calculus.SmoothSeries
-
-@[expose] public section
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
+import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+import Mathlib.Analysis.PSeries
+import Mathlib.Topology.Algebra.InfiniteSum.Module
+import Mathlib.Analysis.Distribution.TemperateGrowth
+import SchwartzNuclear.HermiteFunctions
+import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.Calculus.SmoothSeries
 
 open MeasureTheory Real SchwartzMap
 open scoped BigOperators
@@ -838,12 +834,14 @@ lemma bessel_identity (f : SchwartzMap ℝ ℝ) (N : ℕ) :
       (by filter_upwards with x; show S x * S x = S x ^ 2; ring)
   have hint_neg2fS : Integrable (fun x => -2 * (f x * S x)) volume :=
     hint_fS.const_mul (-2)
+  have hint_rest : Integrable (fun x => -2 * (f x * S x) + S x ^ 2) volume :=
+    hint_neg2fS.add hint_S2
   -- Expand and compute
   calc ∫ x, (f x - S x) ^ 2
       = ∫ x, (f x ^ 2 + (-2 * (f x * S x) + S x ^ 2)) := by
         congr 1; ext x; ring
     _ = (∫ x, f x ^ 2) + ∫ x, (-2 * (f x * S x) + S x ^ 2) :=
-        integral_add hint_f2 (hint_neg2fS.add hint_S2)
+        integral_add hint_f2 hint_rest
     _ = (∫ x, f x ^ 2) + ((∫ x, -2 * (f x * S x)) + ∫ x, S x ^ 2) :=
         by rw [integral_add hint_neg2fS hint_S2]
     _ = (∫ x, f x ^ 2) + (-2 * (∫ x, f x * S x) + ∫ x, S x ^ 2) :=

@@ -7,20 +7,16 @@ Copyright (c) 2025 ModularPhysics Contributors. All rights reserved.
 Released under Apache 2.0 license.
 Authors: ModularPhysics Contributors
 -/
-module
-
-public import OSReconstruction.Wightman.Reconstruction.Core
-public import Init
-public import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
-public import OSReconstruction.Wightman.WightmanAxioms
-public import OSReconstruction.Wightman.Reconstruction.TranslationInvariantSchwartz
-public import OSReconstruction.ComplexLieGroups.DifferenceCoordinatesReduced
-public import OSReconstruction.SCV.DistributionalUniqueness
-public import OSReconstruction.Wightman.NuclearSpaces.ComplexSchwartz
-public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
-public import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
-
-@[expose] public section
+import OSReconstruction.Wightman.Reconstruction.Core
+import Init
+import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
+import OSReconstruction.Wightman.WightmanAxioms
+import OSReconstruction.Wightman.Reconstruction.TranslationInvariantSchwartz
+import OSReconstruction.ComplexLieGroups.DifferenceCoordinatesReduced
+import OSReconstruction.SCV.DistributionalUniqueness
+import OSReconstruction.Wightman.NuclearSpaces.ComplexSchwartz
+import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 
 noncomputable section
 

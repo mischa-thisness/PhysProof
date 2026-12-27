@@ -7,12 +7,8 @@ Copyright (c) 2026 ModularPhysics Contributors.
 Released under Apache 2.0 license.
 Authors: ModularPhysics Contributors
 -/
-module
-
-public import OSReconstruction.SCV.DistributionalEOWDbar
-public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
-
-@[expose] public section
+import OSReconstruction.SCV.DistributionalEOWDbar
+import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 
 noncomputable section
 

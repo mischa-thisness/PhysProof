@@ -2,21 +2,17 @@
 ported to Lean 4.37.0, unused declarations removed, some statements changed; see CHANGES.md. -/
 /- Modified for source distribution, 2026-09-10: unused declarations/imports
 and development comments removed; retained mathematical statements unchanged. -/
-module
-
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanE0FiniteSeminorm
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.BHWReduced
-public import OSReconstruction.Wightman.Reconstruction.SchwingerOS
-public import Mathlib.Analysis.Normed.Module.Basic
-public import Mathlib.Analysis.InnerProductSpace.Basic
-public import Mathlib.Topology.MetricSpace.Algebra
-public import OSReconstruction.SCV.HeadBlockIntegral
-public import OSReconstruction.SCV.SchwartzFiniteSeminormBound
-public import OSReconstruction.Wightman.Reconstruction.SchwartzPartialEval
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIBlockRadialPartialKernelFullSource
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIBlockRadialSupremumBound
-
-@[expose] public section
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanE0FiniteSeminorm
+import OSReconstruction.Wightman.Reconstruction.WickRotation.BHWReduced
+import OSReconstruction.Wightman.Reconstruction.SchwingerOS
+import Mathlib.Analysis.Normed.Module.Basic
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Topology.MetricSpace.Algebra
+import OSReconstruction.SCV.HeadBlockIntegral
+import OSReconstruction.SCV.SchwartzFiniteSeminormBound
+import OSReconstruction.Wightman.Reconstruction.SchwartzPartialEval
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIBlockRadialPartialKernelFullSource
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIBlockRadialSupremumBound
 
 noncomputable section
 

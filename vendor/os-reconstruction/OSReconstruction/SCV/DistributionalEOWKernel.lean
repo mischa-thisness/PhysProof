@@ -1,3 +1,5 @@
+/- Modified for PhysProof, 2026-12-27, from https://github.com/xiyin137/OSreconstruction commit cf0904e34a7c:
+file format changed, proofs adapted to it; see CHANGES.md. -/
 /- Modified for source distribution, 2026-09-10: unused declarations/imports
 and development comments removed; retained mathematical statements unchanged. -/
 /-
@@ -5,13 +7,9 @@ Copyright (c) 2026 ModularPhysics Contributors.
 Released under Apache 2.0 license.
 Authors: ModularPhysics Contributors
 -/
-module
-
-public import OSReconstruction.SCV.DistributionalUniqueness
-public import OSReconstruction.SCV.SchwartzPartialEval
-public import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
-
-@[expose] public section
+import OSReconstruction.SCV.DistributionalUniqueness
+import OSReconstruction.SCV.SchwartzPartialEval
+import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
 
 noncomputable section
 
@@ -358,6 +356,7 @@ theorem schwartzPartialEval₁CLM_seminorm_le {m : ℕ} (z : ComplexChartSpace m
     _ ≤ SchwartzMap.seminorm ℂ k l F :=
           SchwartzMap.le_seminorm ℂ k l F (z, t)
 
+attribute [local irreducible] SchwartzMap.seminorm in
 /-- Uniform finite-seminorm control for partial evaluation on a compact chart
 window.  The proof is pointwise in the chart variable, so the compact radius is
 kept only to match the downstream local-EOW API. -/

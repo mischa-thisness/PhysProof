@@ -1,3 +1,5 @@
+/- Modified for PhysProof, 2026-12-26, from https://github.com/mrdouglasny/gaussian-field commit e28a381288f0:
+only the file format changed; see CHANGES.md. -/
 /-
 Copyright (c) 2026 Michael R. Douglas. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
@@ -15,13 +17,9 @@ nuclear tensor products, and finite-dimensional function spaces.
 - Instances for `SchwartzMap`, `SmoothMap_Circle`, `NuclearTensorProduct`, `Fin N → ℝ`
 -/
 
-module
-
-public import Nuclear.NuclearTensorProduct
-public import SmoothCircle.Basic
-public import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
-
-@[expose] public section
+import Nuclear.NuclearTensorProduct
+import SmoothCircle.Basic
+import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
 
 noncomputable section
 

@@ -2,23 +2,19 @@
 ported to Lean 4.37.0, unused declarations removed, some statements changed; see CHANGES.md. -/
 /- Modified for source distribution, 2026-09-10: unused declarations/imports
 and development comments removed; retained mathematical statements unchanged. -/
-module
-
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.Section43FourierLaplaceCompactDifferentiation
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.Section43FourierLaplaceTransform
-public import OSReconstruction.SCV.PaleyWiener
-public import Mathlib.Analysis.Normed.Module.Basic
-public import Mathlib.Analysis.InnerProductSpace.Basic
-public import Mathlib.Topology.MetricSpace.Algebra
-public import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
-public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
-public import Mathlib.Analysis.Calculus.ParametricIntegral
-public import Mathlib.Analysis.Complex.RealDeriv
-public import Mathlib.Analysis.Complex.CauchyIntegral
-public import OSReconstruction.SchwartzSeminormCompat
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.Section43FourierLaplaceWitness
-
-@[expose] public section
+import OSReconstruction.Wightman.Reconstruction.WickRotation.Section43FourierLaplaceCompactDifferentiation
+import OSReconstruction.Wightman.Reconstruction.WickRotation.Section43FourierLaplaceTransform
+import OSReconstruction.SCV.PaleyWiener
+import Mathlib.Analysis.Normed.Module.Basic
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Topology.MetricSpace.Algebra
+import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+import Mathlib.Analysis.Calculus.ParametricIntegral
+import Mathlib.Analysis.Complex.RealDeriv
+import Mathlib.Analysis.Complex.CauchyIntegral
+import OSReconstruction.SchwartzSeminormCompat
+import OSReconstruction.Wightman.Reconstruction.WickRotation.Section43FourierLaplaceWitness
 
 noncomputable section
 

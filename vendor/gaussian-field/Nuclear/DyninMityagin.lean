@@ -1,3 +1,5 @@
+/- Modified for PhysProof, 2026-12-26, from https://github.com/mrdouglasny/gaussian-field commit e28a381288f0:
+only the file format changed; see CHANGES.md. -/
 /-
 Copyright (c) 2026 Michael R. Douglas. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
@@ -23,14 +25,10 @@ not just Schwartz spaces.
 - Gel'fand-Vilenkin, "Generalized Functions" Vol. 4, Ch. 3-4
 -/
 
-module
-
-public import Mathlib.Analysis.InnerProductSpace.Basic
-public import Mathlib.Analysis.InnerProductSpace.LinearMap
-public import Mathlib.Analysis.LocallyConvex.WithSeminorms
-public import Mathlib.Topology.Algebra.Module.Basic
-
-@[expose] public section
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Analysis.InnerProductSpace.LinearMap
+import Mathlib.Analysis.LocallyConvex.WithSeminorms
+import Mathlib.Topology.Algebra.Module.Basic
 
 noncomputable section
 

@@ -1,14 +1,10 @@
 /- Modified for PhysProof, 2026-12-26, from https://github.com/xiyin137/OSreconstruction commit cf0904e34a7c:
 ported to Lean 4.37.0, unused declarations removed, some statements changed; see CHANGES.md. -/
-module
-
-public import Mathlib.Analysis.Normed.Module.Basic
-public import Mathlib.Analysis.InnerProductSpace.Basic
-public import Mathlib.Topology.MetricSpace.Algebra
-public import OSReconstruction.Wightman.Reconstruction.SchwartzCutoff
-public import OSReconstruction.Wightman.Reconstruction.TranslationInvariantSchwartz
-
-@[expose] public section
+import Mathlib.Analysis.Normed.Module.Basic
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Topology.MetricSpace.Algebra
+import OSReconstruction.Wightman.Reconstruction.SchwartzCutoff
+import OSReconstruction.Wightman.Reconstruction.TranslationInvariantSchwartz
 
 /-!
 # Schwartz Density

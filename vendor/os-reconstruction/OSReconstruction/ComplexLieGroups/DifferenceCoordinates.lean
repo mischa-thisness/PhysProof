@@ -7,12 +7,8 @@ Copyright (c) 2025 ModularPhysics Contributors.
 Released under Apache 2.0 license.
 Authors: ModularPhysics Contributors
 -/
-module
-
-public import OSReconstruction.ComplexLieGroups.BHWCore
-public import Mathlib.Logic.Equiv.Fin.Basic
-
-@[expose] public section
+import OSReconstruction.ComplexLieGroups.BHWCore
+import Mathlib.Logic.Equiv.Fin.Basic
 
 noncomputable section
 
@@ -229,8 +225,10 @@ theorem forwardTube_eq_diffCoord_preimage (n d : ℕ) [NeZero d] :
 
 /-- The open forward cone is an open set. -/
 theorem isOpen_inOpenForwardCone :
-    IsOpen {η : Fin (d + 1) → ℝ | InOpenForwardCone d η} :=
-  IsOpen.inter
+    IsOpen {η : Fin (d + 1) → ℝ | InOpenForwardCone d η} := by
+  change IsOpen ({η : Fin (d + 1) → ℝ | 0 < η 0} ∩
+    {η : Fin (d + 1) → ℝ | ∑ μ, minkowskiSignature d μ * η μ ^ 2 < 0})
+  exact IsOpen.inter
     (isOpen_lt continuous_const (continuous_apply 0))
     (isOpen_lt (continuous_finsetSum _ (fun μ _ =>
       (continuous_const.mul ((continuous_apply μ).pow 2)))) continuous_const)

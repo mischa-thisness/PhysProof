@@ -29,19 +29,15 @@ the continuous linear equivalence.
 - Thangavelu, "Lectures on Hermite and Laguerre Expansions", Ch. 1
 -/
 
-module
-
-public import SchwartzNuclear.Basis1D
-public import Nuclear.NuclearTensorProduct
-public import SchwartzNuclear.SchwartzSlicing
-public import Mathlib.Algebra.Order.Chebyshev
-public import Mathlib.MeasureTheory.Integral.Pi
-public import Mathlib.Analysis.Calculus.ContDiff.Operations
-public import Mathlib.Analysis.Calculus.SmoothSeries
-public import Mathlib.Analysis.Calculus.ContDiff.WithLp
-public import Mathlib.Analysis.InnerProductSpace.EuclideanDist
-
-@[expose] public section
+import SchwartzNuclear.Basis1D
+import Nuclear.NuclearTensorProduct
+import SchwartzNuclear.SchwartzSlicing
+import Mathlib.Algebra.Order.Chebyshev
+import Mathlib.MeasureTheory.Integral.Pi
+import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.Calculus.SmoothSeries
+import Mathlib.Analysis.Calculus.ContDiff.WithLp
+import Mathlib.Analysis.InnerProductSpace.EuclideanDist
 
 noncomputable section
 
