@@ -72,10 +72,10 @@ theorem bicommutant_map (φ : A ≃⋆ₐ[ℂ] A) {S T : Set A} (h : ∀ a ∈ S
       intro a ha
       have hc := (StarSubalgebra.mem_centralizer_iff ℂ).mp hz (φ a) (h a ha)
       constructor
-      · apply φ.injective
+      · apply EquivLike.injective φ
         rw [map_mul, map_mul, φ.apply_symm_apply]
         exact hc.1
-      · apply φ.injective
+      · apply EquivLike.injective φ
         rw [map_mul, map_mul, φ.apply_symm_apply, map_star]
         exact hc.2
     have hcomm := (commute_of_mem_bicommutant hX hz').eq

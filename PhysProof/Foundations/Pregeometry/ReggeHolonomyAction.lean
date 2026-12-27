@@ -7,9 +7,16 @@ import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
 import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Topology.UniformSpace.Matrix
 import Mathlib.LinearAlgebra.UnitaryGroup
 import Mathlib.LinearAlgebra.Matrix.Trace
+import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Module
 import PhysProof.Foundations.Pregeometry.ReggeCalculus
 
@@ -35,6 +42,7 @@ theorem exp_smul_of_cube_eq_neg {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgebra 
   have hprod : ∀ u, HasDerivAt (fun v => S v * NormedSpace.exp (v • a)) 0 u := by
     intro u
     refine ((hS u).mul (hasDerivAt_exp_smul_const' (𝕂 := ℝ) a u)).congr_deriv ?_
+    change -(S u * a) * NormedSpace.exp (u • a) + S u * (a * NormedSpace.exp (u • a)) = 0
     rw [neg_mul, mul_assoc, neg_add_cancel]
   have hconst : S t * NormedSpace.exp (t • a) = 1 := by
     have h := is_const_of_deriv_eq_zero (fun u => (hprod u).differentiableAt)
@@ -87,11 +95,10 @@ theorem planeRotation_eq (ε : ℝ) :
   ext i j
   fin_cases i <;> fin_cases j <;> simp [planeGenerator, planeRotation]
 
-open scoped Matrix.Norms.Operator in
 theorem matrix_exp_smul_of_cube_eq_neg (B : Matrix (Fin 4) (Fin 4) ℝ)
     (hB : B * B * B = -B) (ε : ℝ) :
-    NormedSpace.exp (ε • B) = 1 + Real.sin ε • B + (1 - Real.cos ε) • (B * B) :=
-  exp_smul_of_cube_eq_neg B hB ε
+    NormedSpace.exp (ε • B) = 1 + Real.sin ε • B + (1 - Real.cos ε) • (B * B) := by
+  open scoped Matrix.Norms.Operator in exact exp_smul_of_cube_eq_neg B hB ε
 
 theorem exp_planeGenerator (ε : ℝ) :
     NormedSpace.exp (ε • planeGenerator) = planeRotation ε := by
@@ -341,8 +348,7 @@ theorem bivectorAction_sub_isBigO (s : Finset ι) (A : ι → ℝ) (F : ι → F
 theorem sin_eq_mul_sinc (x : ℝ) : Real.sin x = x * Real.sinc x := by
   by_cases hx : x = 0
   · rw [hx, Real.sin_zero, zero_mul]
-  · rw [Real.sinc_of_ne_zero hx]
-    field_simp
+  · rw [Real.sinc_of_ne_zero hx, mul_div_cancel₀ _ hx]
 
 theorem one_sub_cos_eq (x : ℝ) :
     1 - Real.cos x = x ^ 2 / 2 * Real.sinc (x / 2) ^ 2 := by
@@ -352,6 +358,9 @@ theorem one_sub_cos_eq (x : ℝ) :
   rw [sin_eq_mul_sinc (x / 2)] at h2
   rw [h1]
   linarith
+
+theorem mul_div_sq_eq {t : ℝ} (ht : t ≠ 0) (y : ℝ) : t * (y / t ^ 2) = y / t := by
+  field_simp
 
 theorem tendsto_one_sub_cos_div_sq :
     Tendsto (fun x : ℝ => (1 - Real.cos x) / x ^ 2) (𝓝[≠] 0) (𝓝 (1 / 2)) := by
@@ -363,8 +372,8 @@ theorem tendsto_one_sub_cos_div_sq :
   refine h.congr' ?_
   filter_upwards [self_mem_nhdsWithin] with x hx
   have hx' : x ≠ 0 := hx
-  rw [one_sub_cos_eq]
-  field_simp
+  rw [one_sub_cos_eq, eq_div_iff (pow_ne_zero 2 hx')]
+  ring
 
 theorem tendsto_one_sub_cos_div :
     Tendsto (fun x : ℝ => (1 - Real.cos x) / x) (𝓝[≠] 0) (𝓝 0) := by
@@ -373,8 +382,7 @@ theorem tendsto_one_sub_cos_div :
   rw [zero_mul] at h
   refine h.congr' ?_
   filter_upwards [self_mem_nhdsWithin] with x hx
-  have hx' : x ≠ 0 := hx
-  field_simp
+  exact mul_div_sq_eq hx _
 
 theorem tendsto_bivectorAction_div (s : Finset ι) (A : ι → ℝ) (F : ι → Frame) (ε : ι → ℝ) :
     Tendsto (fun t : ℝ => bivectorAction s A F (fun i => holonomy (F i) (t * ε i)) / t)
@@ -391,8 +399,8 @@ theorem tendsto_bivectorAction_div (s : Finset ι) (A : ι → ℝ) (F : ι → 
   have ht' : t ≠ 0 := ht
   rw [bivectorAction_holonomy, Finset.sum_div]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [sin_eq_mul_sinc (t * ε i)]
-  field_simp
+  rw [sin_eq_mul_sinc (t * ε i), eq_div_iff ht']
+  ring
 
 theorem tendsto_traceAction_div_sq (s : Finset ι) (A : ι → ℝ) (F : ι → Frame) (ε : ι → ℝ) :
     Tendsto (fun t : ℝ => traceAction s A (fun i => holonomy (F i) (t * ε i)) / t ^ 2)
@@ -411,8 +419,7 @@ theorem tendsto_traceAction_div_sq (s : Finset ι) (A : ι → ℝ) (F : ι → 
   have ht' : t ≠ 0 := ht
   rw [traceAction_holonomy, Finset.sum_div]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [one_sub_cos_eq (t * ε i)]
-  field_simp
+  rw [one_sub_cos_eq (t * ε i), eq_div_iff (pow_ne_zero 2 ht')]
   ring
 
 theorem tendsto_traceAction_div (s : Finset ι) (A : ι → ℝ) (F : ι → Frame) (ε : ι → ℝ) :
@@ -423,8 +430,7 @@ theorem tendsto_traceAction_div (s : Finset ι) (A : ι → ℝ) (F : ι → Fra
   rw [zero_mul] at h
   refine h.congr' ?_
   filter_upwards [self_mem_nhdsWithin] with t ht
-  have ht' : t ≠ 0 := ht
-  field_simp
+  exact mul_div_sq_eq ht _
 
 theorem traceAction_not_regge_limit (s : Finset ι) (A : ι → ℝ) (F : ι → Frame) (ε : ι → ℝ)
     (hne : deficitAction s A ε ≠ 0) (c : ℝ) :
