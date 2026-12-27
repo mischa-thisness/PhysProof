@@ -87,7 +87,8 @@ theorem box2_comp_neg (φ : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
         fun r => (fun s => -fderiv ℝ φ s v) (-r) := funext fun r => hT φ v r
     have hn : fderiv ℝ (fun s => -fderiv ℝ φ s v) (-p) = -fderiv ℝ (fun s => fderiv ℝ φ s v) (-p) :=
       fderiv_neg
-    rw [hrew, hT (fun s => -fderiv ℝ φ s v) v p, hn, ContinuousLinearMap.neg_apply, neg_neg]
+    rw [hrew, hT (fun s => -fderiv ℝ φ s v) v p, hn]
+    exact neg_neg _
   change fderiv ℝ (fun r => fderiv ℝ (fun s => φ (-s)) r (1, 0)) p (1, 0) -
       fderiv ℝ (fun r => fderiv ℝ (fun s => φ (-s)) r (0, 1)) p (0, 1) = _
   rw [hTT, hTT]
