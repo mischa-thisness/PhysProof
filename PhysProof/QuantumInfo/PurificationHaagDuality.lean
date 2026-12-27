@@ -812,6 +812,8 @@ universe u
 
 variable {d : Type u} [Fintype d] [DecidableEq d]
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 private structure FinStarRep (M : StarSubalgebra ℂ (Matrix d d ℂ)) where
   E : Type u
   [normed : NormedAddCommGroup E]
@@ -825,6 +827,8 @@ private structure FinStarRep (M : StarSubalgebra ℂ (Matrix d d ℂ)) where
 
 attribute [local instance] FinStarRep.normed FinStarRep.ips FinStarRep.finDim
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 private structure RepIso {M : StarSubalgebra ℂ (Matrix d d ℂ)} (R₁ R₂ : FinStarRep M) where
   equiv : R₁.E ≃ₗᵢ[ℂ] R₂.E
   intertwine : ∀ a x, equiv (R₁.act a x) = R₂.act a (equiv x)

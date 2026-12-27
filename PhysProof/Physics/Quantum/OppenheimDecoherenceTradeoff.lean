@@ -58,6 +58,8 @@ section CQKramersMoyal
 variable {ι αIdx μIdx iIdx : Type*}
   [Fintype ι] [Fintype αIdx] [Fintype μIdx] [Fintype iIdx]
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure RawCQJumpData (ι αIdx μIdx iIdx : Type*)
     [Fintype ι] [Fintype αIdx] [Fintype μIdx] [Fintype iIdx] where
   embed : αIdx ↪ μIdx
@@ -81,6 +83,8 @@ def RawCQJumpData.tradeoffBlock (R : RawCQJumpData ι αIdx μIdx iIdx) :
     Matrix ((μIdx × iIdx) ⊕ αIdx) ((μIdx × iIdx) ⊕ αIdx) ℂ :=
   Matrix.fromBlocks ((2 : ℂ) • R.D2) R.D1 R.D1ᴴ R.D0
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure CQJumpKernel (ι αIdx μIdx iIdx : Type*)
     [Fintype ι] [Fintype αIdx] [Fintype μIdx] [Fintype iIdx]
     extends RawCQJumpData ι αIdx μIdx iIdx where

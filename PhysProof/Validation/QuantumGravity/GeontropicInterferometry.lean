@@ -79,6 +79,8 @@ theorem reduced_vs_unreduced_planck_length_square_ratio :
   · norm_num [planckLengthReducedGQuEST, planckLengthUnreducedSI]
   · norm_num [planckLengthReducedGQuEST, planckLengthUnreducedSI]
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure PixellonStrainBenchmark where
   strainASDBenchmark : ℝ
   strainASDBenchmark_pos : 0 < strainASDBenchmark
