@@ -46,12 +46,6 @@ structure WheelerDeWittEquation where
 noncomputable def deSitterPotential (Λ : ℝ) (a : ℝ) : ℝ :=
   a ^ 2 - (Λ / 3) * a ^ 4
 
-opaque WdwVsStoneHolds : Prop
-axiom WdwVsStoneHolds.placeholder : WdwVsStoneHolds
-
-theorem wdw_vs_stone : WdwVsStoneHolds :=
-  WdwVsStoneHolds.placeholder
-
 def totalConstraintHamiltonian {C S : Type*} [Fintype C] [Fintype S]
     [DecidableEq C] [DecidableEq S]
     (HC : Matrix C C ℂ) (HS : Matrix S S ℂ) : Matrix (C × S) (C × S) ℂ :=
@@ -485,7 +479,6 @@ namespace PhysProof.WheelerDeWitt
 assert_no_sorry deSitter_turning_point
 assert_no_sorry hartle_hawking_no_boundary
 assert_no_sorry page_wootters_mechanism
-assert_no_sorry wdw_vs_stone
 assert_pure_kernel totalConstraintHamiltonian_mulVec_apply
 assert_pure_kernel totalConstraintHamiltonian_mulVec_eq_zero_iff
 assert_pure_kernel PageWoottersMechanismHolds

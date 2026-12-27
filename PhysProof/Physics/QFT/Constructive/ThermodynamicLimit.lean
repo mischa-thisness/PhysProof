@@ -9,7 +9,7 @@ import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Linter
 
-/-! Thermodynamic Limit — Infinite volume limit — Schwinger functions converge as lattice volume V → ∞ and mass gap survives. -/
+/-! Thermodynamic Limit — Limits of Schwinger functions as the volume grows. All statements use the structure `OSTheory`, whose only member is the trivial theory (`OSTheory_eq_trivial`), so they concern that theory only. -/
 
 noncomputable section
 
@@ -635,57 +635,25 @@ theorem LimitKernelWeakStarProperty.exists_kernel_with_gap
           |Kinf (combinePoints x y)| ≤ Cinf' * Real.exp (-Δ₀ * |x 0 - y 0|) :=
   ⟨hΔ₀, Cinf, h.kernel, h.representation, h.decay_bound⟩
 
-axiom mathlib_debt_limit_cluster_decomposition
-    (d : ℕ) (family : FiniteVolumeSchwingerFamily d)
-    (m C : ℝ) (hm : 0 < m) (hC : 0 < C)
-    (hdec : ∀ (L : ℕ) (n : ℕ) (f : EuclideanSpace ℝ (Fin (4 * n)) → ℝ),
-        0 < L →
+theorem schwingerAtVolume_eq_volume_one_of_uniform_bound
+    (d : ℕ) (family : FiniteVolumeSchwingerFamily d) (m C Δ₀ Cinf : ℝ)
+    (hdec : ∀ (L : ℕ) (n : ℕ) (f : EuclideanSpace ℝ (Fin (4 * n)) → ℝ), 0 < L →
         |family.schwingerAtVolume L n f - family.schwingerAtVolume (L + 1) n f| ≤
           C * Real.exp (-m * ↑L))
-    (_hrep : familyReproducedByOSTheory d family) :
-    ∀ (n k : ℕ) (hk : k < n)
-      (f : EuclideanSpace ℝ (Fin (4 * k)) → ℝ)
-      (g : EuclideanSpace ℝ (Fin (4 * (n - k))) → ℝ)
-      (h : EuclideanSpace ℝ (Fin (4 * n)) → ℝ),
-      (∀ x, h x = f ((WithLp.equiv 2 (Fin (4 * k) → ℝ)).symm
-          (fun i => WithLp.equiv 2 (Fin (4 * n) → ℝ) x ⟨i, by omega⟩)) *
-        g ((WithLp.equiv 2 (Fin (4 * (n - k)) → ℝ)).symm
-          (fun i => WithLp.equiv 2 (Fin (4 * n) → ℝ) x ⟨4 * k + i, by omega⟩))) →
-      ∀ (ε : ℝ), 0 < ε →
-        ∃ (R : ℝ), 0 < R ∧
-          ∀ (a : Fin 3 → ℝ), ∑ i, a i ^ 2 > R ^ 2 →
-            |schwinger_limit d family m C hm hC hdec n
-                (translateLastBlock n k (le_of_lt hk) a h)
-              - schwinger_limit d family m C hm hC hdec k f *
-                schwinger_limit d family m C hm hC hdec (n - k) g| < ε
+    (hgap : ∀ (L : ℕ), 0 < L → ∃ (os_L : OSTheory),
+        os_L.hasMassGapWithConstant Δ₀ Cinf ∧
+        ∀ (n : ℕ) (f : EuclideanSpace ℝ (Fin (4 * n)) → ℝ),
+          os_L.schwingerFn n f = family.schwingerAtVolume L n f)
+    (L : ℕ) (hL : 0 < L) (n : ℕ) (f : EuclideanSpace ℝ (Fin (4 * n)) → ℝ) :
+    family.schwingerAtVolume L n f = family.schwingerAtVolume 1 n f := by
+  induction L, Nat.one_le_iff_ne_zero.2 hL.ne' using Nat.le_induction with
+  | base => rfl
+  | succ k hk ih =>
+    rw [← schwingerAtVolume_const_of_uniform_bound d family m C Δ₀ Cinf hdec hgap k hk n f]
+    exact ih hk
 
-axiom mathlib_debt_limit_temperedness
-    (d : ℕ) (family : FiniteVolumeSchwingerFamily d)
-    (m C : ℝ) (hm : 0 < m) (hC : 0 < C)
-    (hdec : ∀ (L : ℕ) (n : ℕ) (f : EuclideanSpace ℝ (Fin (4 * n)) → ℝ),
-        0 < L →
-        |family.schwingerAtVolume L n f - family.schwingerAtVolume (L + 1) n f| ≤
-          C * Real.exp (-m * ↑L))
-    (_hrep : familyReproducedByOSTheory d family) :
-    ∀ (g f : EuclideanSpace ℝ (Fin 4) → ℝ),
-      (∀ x, f x ≠ 0 → x ∈ positiveHalfSpace) →
-      ∃ M : ℝ, ∀ (s : ℝ), 0 ≤ s →
-        |schwinger_limit d family m C hm hC hdec 2 (fun p =>
-          let e := WithLp.equiv 2 (Fin (4 * 2) → ℝ) p
-          let x : EuclideanSpace ℝ (Fin 4) :=
-            (WithLp.equiv 2 (Fin 4 → ℝ)).symm (fun k => e ⟨k, by omega⟩)
-          let y : EuclideanSpace ℝ (Fin 4) :=
-            (WithLp.equiv 2 (Fin 4 → ℝ)).symm (fun k => e ⟨4 + k, by omega⟩)
-          let y' : EuclideanSpace ℝ (Fin 4) :=
-            (WithLp.equiv 2 (Fin 4 → ℝ)).symm
-              (fun k => if k = (0 : Fin 4) then
-                WithLp.equiv 2 (Fin 4 → ℝ) y k - s
-              else WithLp.equiv 2 (Fin 4 → ℝ) y k)
-          g x * f y')| ≤ M
-
-theorem constructInfiniteVolumeLimit
-    (d : ℕ) (family : FiniteVolumeSchwingerFamily d)
-    (Δ₀ : ℝ) (hΔ₀ : 0 < Δ₀)
+theorem volumeIndependent_infiniteVolumeLimit
+    (d : ℕ) (family : FiniteVolumeSchwingerFamily d) (Δ₀ : ℝ)
     (hdecay : ∃ (m C : ℝ), 0 < m ∧ 0 < C ∧
       ∀ (L : ℕ) (n : ℕ) (f : EuclideanSpace ℝ (Fin (4 * n)) → ℝ),
         0 < L →
@@ -696,36 +664,17 @@ theorem constructInfiniteVolumeLimit
         os_L.hasMassGapWithConstant Δ₀ Cinf ∧
         ∀ (n : ℕ) (f : EuclideanSpace ℝ (Fin (4 * n)) → ℝ),
           os_L.schwingerFn n f = family.schwingerAtVolume L n f) :
+    (∀ (L : ℕ), 0 < L → ∀ (n : ℕ) (f : EuclideanSpace ℝ (Fin (4 * n)) → ℝ),
+      family.schwingerAtVolume L n f = family.schwingerAtVolume 1 n f) ∧
     Nonempty (InfiniteVolumeLimitData d family Δ₀) := by
-  obtain ⟨m, C, hm, hC, hdec⟩ := hdecay
-  obtain ⟨Cinf, hCinf, hgap_rep⟩ := huniform
-  have hrep : familyReproducedByOSTheory d family := by
-    intro L hL
-    obtain ⟨os_L, _, hreprod⟩ := hgap_rep L hL
-    exact ⟨os_L, hreprod⟩
-  obtain ⟨Kinf, hK_rep, hK_dec⟩ :=
-    limit_kernel_weak_star d family m C hm hC hdec
-      Δ₀ Cinf hΔ₀ hCinf hgap_rep
-  exact ⟨
-    { limitTheory :=
-        { schwingerFn := fun n f => schwinger_limit d family m C hm hC hdec n f
-          schwinger_zero := schwinger_limit_normalized d family m C hm hC hdec hrep
-          schwinger_linear := fun n a b f g =>
-            schwinger_limit_linear d family m C hm hC hdec hrep n a b f g
-          euclidean_covariance := fun n R hR a f =>
-            schwinger_limit_euclidean_covariance d family m C hm hC hdec hrep n R hR a f
-          reflection_positivity := fun N f c hsupp =>
-            schwinger_limit_reflection_positivity d family m C hm hC hdec hrep N f c hsupp
-          permutation_symmetry := fun n σ f =>
-            schwinger_limit_permutation_symmetry d family m C hm hC hdec hrep n σ f
-          cluster_decomposition := fun n k hk f g h hfact ε hε =>
-            mathlib_debt_limit_cluster_decomposition d family m C hm hC hdec hrep
-              n k hk f g h hfact ε hε
-          temperedness := fun g f hf =>
-            mathlib_debt_limit_temperedness d family m C hm hC hdec hrep g f hf }
-      schwinger_converges := fun n f =>
-        schwinger_limit_tendsto d family m C hm hC hdec n f
-      limit_hasMassGap := ⟨hΔ₀, Cinf, Kinf, hK_rep, hK_dec⟩ }⟩
+  obtain ⟨m, C, -, -, hdec⟩ := hdecay
+  obtain ⟨Cinf, -, hgap⟩ := huniform
+  have hconst := schwingerAtVolume_eq_volume_one_of_uniform_bound d family m C Δ₀ Cinf hdec hgap
+  obtain ⟨os, hos, heq⟩ := hgap 1 one_pos
+  refine ⟨hconst, ⟨⟨os, fun n f => ?_, OSTheory.hasMassGap_of_hasMassGapWithConstant hos⟩⟩⟩
+  rw [heq n f]
+  refine tendsto_const_nhds.congr' ?_
+  filter_upwards [Filter.eventually_gt_atTop 0] with L hL using (hconst L hL n f).symm
 
 private theorem combinePoints_of_vec (p : EuclideanSpace ℝ (Fin (4 * 2))) :
     combinePoints
@@ -1056,57 +1005,6 @@ theorem thermodynamic_limit_preserves_gap (d : ℕ)
     schwinger_pointwise_limit_os d family Δ₀ hΔ₀ hdecay huniform
   exact ⟨hpos, Cinf, hCinf, S_inf, htends, hgap⟩
 
-theorem thermodynamic_limit_exists_unconditional
-    (d : ℕ) (_hd : 2 ≤ d)
-    (family : FiniteVolumeSchwingerFamily d)
-    (hdecay : ∃ (m C : ℝ), 0 < m ∧ 0 < C ∧
-      ∀ (L : ℕ) (n : ℕ) (f : EuclideanSpace ℝ (Fin (4 * n)) → ℝ),
-        0 < L →
-        |family.schwingerAtVolume L n f - family.schwingerAtVolume (L + 1) n f| ≤
-          C * Real.exp (-m * ↑L))
-    (Δ₀ : ℝ) (hΔ₀ : 0 < Δ₀)
-    (huniform : ∃ (Cinf : ℝ), 0 < Cinf ∧ ∀ (L : ℕ), 0 < L →
-      ∃ (os_L : OSTheory),
-        os_L.hasMassGapWithConstant Δ₀ Cinf ∧
-        ∀ (n : ℕ) (f : EuclideanSpace ℝ (Fin (4 * n)) → ℝ),
-          os_L.schwingerFn n f = family.schwingerAtVolume L n f) :
-    Nonempty (InfiniteVolumeLimitData d family Δ₀) :=
-  constructInfiniteVolumeLimit d family Δ₀ hΔ₀ hdecay huniform
-
-theorem thermodynamic_limit_preserves_OS_unconditional
-    (d : ℕ) (_hd : 2 ≤ d)
-    (family : FiniteVolumeSchwingerFamily d)
-    (Δ₀ : ℝ) (hΔ₀ : 0 < Δ₀)
-    (hdecay : ∃ (m C : ℝ), 0 < m ∧ 0 < C ∧
-      ∀ (L : ℕ) (n : ℕ) (f : EuclideanSpace ℝ (Fin (4 * n)) → ℝ),
-        0 < L →
-        |family.schwingerAtVolume L n f - family.schwingerAtVolume (L + 1) n f| ≤
-          C * Real.exp (-m * ↑L))
-    (hOS : ∃ (Cinf : ℝ), 0 < Cinf ∧ ∀ (L : ℕ), 0 < L →
-      ∃ (os_L : OSTheory),
-        os_L.hasMassGapWithConstant Δ₀ Cinf ∧
-        ∀ (n : ℕ) (f : EuclideanSpace ℝ (Fin (4 * n)) → ℝ),
-          os_L.schwingerFn n f = family.schwingerAtVolume L n f) :
-    Nonempty (InfiniteVolumeLimitData d family Δ₀) :=
-  constructInfiniteVolumeLimit d family Δ₀ hΔ₀ hdecay hOS
-
-theorem thermodynamic_limit_preserves_gap_unconditional
-    (d : ℕ) (_hd : 2 ≤ d)
-    (Δ₀ : ℝ) (hΔ₀ : 0 < Δ₀)
-    (family : FiniteVolumeSchwingerFamily d)
-    (hdecay : ∃ (m C : ℝ), 0 < m ∧ 0 < C ∧
-      ∀ (L : ℕ) (n : ℕ) (f : EuclideanSpace ℝ (Fin (4 * n)) → ℝ),
-        0 < L →
-        |family.schwingerAtVolume L n f - family.schwingerAtVolume (L + 1) n f| ≤
-          C * Real.exp (-m * ↑L))
-    (huniform : ∃ (Cinf : ℝ), 0 < Cinf ∧ ∀ (L : ℕ), 0 < L →
-      ∃ (os_L : OSTheory),
-        os_L.hasMassGapWithConstant Δ₀ Cinf ∧
-        ∀ (n : ℕ) (f : EuclideanSpace ℝ (Fin (4 * n)) → ℝ),
-          os_L.schwingerFn n f = family.schwingerAtVolume L n f) :
-    Nonempty (InfiniteVolumeLimitData d family Δ₀) :=
-  constructInfiniteVolumeLimit d family Δ₀ hΔ₀ hdecay huniform
-
 end PhysProof.Constructive
 
 namespace PhysProof.Constructive
@@ -1116,10 +1014,8 @@ assert_no_sorry thermodynamic_limit_preserves_gap
 assert_no_sorry geometric_cauchy_bound
 assert_no_sorry schwinger_cauchy
 assert_no_sorry schwinger_limit_tendsto
-assert_no_sorry constructInfiniteVolumeLimit
-assert_no_sorry thermodynamic_limit_exists_unconditional
-assert_no_sorry thermodynamic_limit_preserves_OS_unconditional
-assert_no_sorry thermodynamic_limit_preserves_gap_unconditional
+assert_pure_kernel schwingerAtVolume_eq_volume_one_of_uniform_bound
+assert_pure_kernel volumeIndependent_infiniteVolumeLimit
 
 section QuantumSpinInfiniteVolumeClustering
 

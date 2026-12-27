@@ -211,7 +211,6 @@ noncomputable def gaugeActionOnConnection
       have hbv := ω.form_apply_basePoint_indep (f.toFun p) v
       rw [hbu, hbv]
       exact ω.form.linear_in_coords (f.toFun p) ⟨f.toFun p, u.coords⟩ ⟨f.toFun p, v.coords⟩
-    smooth := LieAlgValued1FormIsSmooth.placeholder _
   }
   reproduces_fundamental := by
     intro ξ p

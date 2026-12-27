@@ -884,13 +884,6 @@ theorem OS_massGap_implies_Wightman_massGap_unconditional
     os_reconstruction_with_mass_gap_and_nontriviality_axiom S Δ hΔ hS hgap hconnected
   exact ⟨H, hnag, hips, hcs, qft, hF, hgap_w, htie⟩
 
-theorem Wightman_massGap_implies_OS_massGap {FI : Type*} [Fintype FI] [DecidableEq FI]
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    (_qft : WightmanTheory FI H)
-    (Δ : ℝ) (_hΔ : 0 < Δ) (_hqft : _qft.hasMassGap Δ) :
-    ∃ os : OSTheory, os.hasMassGap Δ := by
-  sorry
-
 theorem OS_massGap_existential_is_hypothesis_free {Δ : ℝ} (hΔ : 0 < Δ) :
     ∃ os : OSTheory, os.hasMassGap Δ :=
   ⟨trivialOSTheory, trivialOSTheory_hasMassGap hΔ⟩

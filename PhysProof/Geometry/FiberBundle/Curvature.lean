@@ -62,17 +62,6 @@ private theorem LieAlgebraOf.zero_add_eq
     : LieAlgebraOf G) = ⟨fun _ => 0⟩
   congr 1; funext _; ring
 
-opaque LieAlgValued2FormIsSmooth
-    (G : Type*) [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
-    (P : Type*) [TopologicalSpace P]
-    (_apply : P → TangentData P → TangentData P → LieAlgebraOf G) : Prop
-
-axiom LieAlgValued2FormIsSmooth.placeholder
-    {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
-    {P : Type*} [TopologicalSpace P]
-    (apply : P → TangentData P → TangentData P → LieAlgebraOf G) :
-    LieAlgValued2FormIsSmooth G P apply
-
 @[nolint vacuousDecl]
 structure LieAlgValued2Form
     (G : Type*) [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
@@ -83,7 +72,6 @@ structure LieAlgValued2Form
   bilinear_left : ∀ (p : P) (u₁ u₂ v : TangentData P),
     apply p ⟨u₁.basePoint, fun i => u₁.coords i + u₂.coords i⟩ v
     = apply p u₁ v + apply p u₂ v
-  smooth : LieAlgValued2FormIsSmooth G P apply
 
 def LieAlgebraOf.bracket {G : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] (_X _Y : LieAlgebraOf G) : LieAlgebraOf G :=
@@ -96,8 +84,7 @@ def LieAlgValued2Form.zero (G : Type*) [Group G] [TopologicalSpace G]
     antisymm := fun _ _ _ =>
       (LieAlgebraOf.neg_zero_eq).symm
     bilinear_left := fun _ _ _ _ =>
-      (LieAlgebraOf.zero_add_eq).symm
-    smooth := LieAlgValued2FormIsSmooth.placeholder _ }
+      (LieAlgebraOf.zero_add_eq).symm }
 
 instance {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     {P : Type*} [TopologicalSpace P] :
@@ -107,8 +94,7 @@ instance {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
                 simp only [F.antisymm p u v]
               bilinear_left := fun p u₁ u₂ v => by
                 rw [F.bilinear_left]
-                exact LieAlgebraOf.neg_add_rev _ _
-              smooth := LieAlgValued2FormIsSmooth.placeholder _ }⟩
+                exact LieAlgebraOf.neg_add_rev _ _ }⟩
 
 def CurvatureForm
     {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
@@ -126,7 +112,6 @@ def CurvatureForm
       LieAlgebraOf.bracket _ _ + LieAlgebraOf.bracket _ _
     simp only [LieAlgebraOf.bracket]
     exact LieAlgebraOf.zero_add_eq.symm
-  smooth := LieAlgValued2FormIsSmooth.placeholder _
 
 theorem CurvatureForm.is_horizontal
     {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
@@ -177,8 +162,7 @@ noncomputable def localFieldStrength
           ⟨σ.toFun x hx, u₁.coords⟩ ⟨σ.toFun x hx, u₂.coords⟩
           ⟨σ.toFun x hx, v.coords⟩
       · next hx =>
-        exact (LieAlgebraOf.zero_add_eq).symm
-    smooth := LieAlgValued2FormIsSmooth.placeholder _ }
+        exact (LieAlgebraOf.zero_add_eq).symm }
 
 theorem localFieldStrength_eq_dA_plus_AwedgeA
     {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
