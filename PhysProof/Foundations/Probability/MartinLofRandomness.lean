@@ -3,6 +3,7 @@ import PhysProof.Foundations.ItFromBit.GapDetector
 import Mathlib.Data.Set.Card
 import Mathlib.Data.Set.Finite.Range
 import Mathlib.Data.List.Basic
+import Mathlib.Data.Nat.Log
 import Mathlib.Order.Interval.Set.Nat
 import PhysProof.Linter
 
@@ -91,15 +92,21 @@ theorem encodeBoolListAsBytes_injective : Function.Injective encodeBoolListAsByt
   fun _ _ h => (List.map_injective_iff.mpr bool_to_uint8_injective) h
 
 noncomputable def K_bits (U : UniversalInterpreter) (xs : List Bool) : ℕ :=
-  kolmogorovComplexity U (encodeBoolListAsBytes xs)
+  Nat.log 2 (kolmogorovComplexity U (encodeBoolListAsBytes xs) + 1)
 
-theorem K_bits_eq_of_producible (U : UniversalInterpreter)
+theorem K_bits_lt_iff (U : UniversalInterpreter) (xs : List Bool) (c : ℕ) :
+    K_bits U xs < c ↔
+      kolmogorovComplexity U (encodeBoolListAsBytes xs) + 1 < 2 ^ c :=
+  Nat.log_lt_iff_lt_pow Nat.one_lt_two (Nat.succ_ne_zero _)
+
+theorem kolmogorovComplexity_eq_of_producible (U : UniversalInterpreter)
     (w₁ w₂ : List Bool)
     (h₁ : ∃ p, U.eval p = some (encodeBoolListAsBytes w₁))
     (h₂ : ∃ p, U.eval p = some (encodeBoolListAsBytes w₂))
-    (heq : K_bits U w₁ = K_bits U w₂) :
+    (heq : kolmogorovComplexity U (encodeBoolListAsBytes w₁) =
+      kolmogorovComplexity U (encodeBoolListAsBytes w₂)) :
     w₁ = w₂ := by
-  unfold K_bits kolmogorovComplexity at heq
+  unfold kolmogorovComplexity at heq
   rw [dif_pos h₁, dif_pos h₂] at heq
   have spec₁ := Nat.find_spec h₁
   have spec₂ := Nat.find_spec h₂
@@ -110,30 +117,46 @@ theorem K_bits_eq_of_producible (U : UniversalInterpreter)
 def UniversalInterpreter.IsUniversal (U : UniversalInterpreter) : Prop :=
   ∀ x : List UInt8, ∃ p, U.eval p = some x
 
-theorem K_bits_injective_of_universal (U : UniversalInterpreter)
+theorem kolmogorovComplexity_injective_of_universal (U : UniversalInterpreter)
     (hU : U.IsUniversal)
-    (w₁ w₂ : List Bool) (heq : K_bits U w₁ = K_bits U w₂) :
+    (w₁ w₂ : List Bool)
+    (heq : kolmogorovComplexity U (encodeBoolListAsBytes w₁) =
+      kolmogorovComplexity U (encodeBoolListAsBytes w₂)) :
     w₁ = w₂ :=
-  K_bits_eq_of_producible U w₁ w₂
+  kolmogorovComplexity_eq_of_producible U w₁ w₂
     (hU (encodeBoolListAsBytes w₁)) (hU (encodeBoolListAsBytes w₂)) heq
-
-theorem compressible_at_length_bounded (U : UniversalInterpreter)
-    (hU : U.IsUniversal)
-    (n c : ℕ) :
-    { w : List Bool | w.length = n ∧ K_bits U w < c }.ncard ≤ c := by
-  calc { w : List Bool | w.length = n ∧ K_bits U w < c }.ncard
-      ≤ (Set.Iio c).ncard := by
-        apply Set.ncard_le_ncard_of_injOn (f := fun w => K_bits U w)
-        · intro w ⟨_, hw⟩; exact hw
-        · intro w₁ ⟨_, _⟩ w₂ ⟨_, _⟩ heq
-          exact K_bits_injective_of_universal U hU w₁ w₂ heq
-      _ = c := Set.ncard_Iio_nat c
 
 theorem compressible_at_length_bounded_pow (U : UniversalInterpreter)
     (hU : U.IsUniversal)
     (n c : ℕ) :
-    { w : List Bool | w.length = n ∧ K_bits U w < c }.ncard ≤ 2 ^ c :=
-  (compressible_at_length_bounded U hU n c).trans Nat.lt_two_pow_self.le
+    { w : List Bool | w.length = n ∧ K_bits U w < c }.ncard ≤ 2 ^ c - 1 := by
+  calc { w : List Bool | w.length = n ∧ K_bits U w < c }.ncard
+      ≤ (Set.Iio (2 ^ c - 1)).ncard := by
+        apply Set.ncard_le_ncard_of_injOn
+          (f := fun w => kolmogorovComplexity U (encodeBoolListAsBytes w))
+        · intro w ⟨_, hw⟩
+          exact Nat.lt_sub_of_add_lt ((K_bits_lt_iff U w c).mp hw)
+        · intro w₁ ⟨_, _⟩ w₂ ⟨_, _⟩ heq
+          exact kolmogorovComplexity_injective_of_universal U hU w₁ w₂ heq
+      _ = 2 ^ c - 1 := Set.ncard_Iio_nat _
+
+theorem exists_length_le_K_bits (U : UniversalInterpreter) (hU : U.IsUniversal) (n : ℕ) :
+    ∃ w : List Bool, w.length = n ∧ n ≤ K_bits U w := by
+  by_contra h
+  push Not at h
+  have hsub : Set.range (fun f : Fin n → Bool => List.ofFn f) ⊆
+      { w : List Bool | w.length = n ∧ K_bits U w < n } := by
+    rintro w ⟨f, rfl⟩
+    exact ⟨List.length_ofFn, h _ List.length_ofFn⟩
+  have hfin : { w : List Bool | w.length = n ∧ K_bits U w < n }.Finite :=
+    (bool_lists_length_finite n).subset fun w hw => hw.1
+  have hcard : (Set.range (fun f : Fin n → Bool => List.ofFn f)).ncard = 2 ^ n := by
+    rw [← Set.image_univ, Set.ncard_image_of_injective _ List.ofFn_injective, Set.ncard_univ]
+    simp
+  have h1 := Set.ncard_le_ncard hsub hfin
+  have h2 := compressible_at_length_bounded_pow U hU n n
+  have h3 : 0 < 2 ^ n := by positivity
+  omega
 
 def compressibleAtLength (U : UniversalInterpreter) (m n : ℕ) :
     Set (List Bool) :=
@@ -153,12 +176,7 @@ theorem kraft_counting_restricted (U : UniversalInterpreter)
     (hU : U.IsUniversal) (m n : ℕ) (hmn : m ≤ n) :
     (compressibleAtLength U m n).ncard ≤ 2 ^ (n - m) := by
   rw [compressibleAtLength_eq U m n hmn]
-  exact compressible_at_length_bounded_pow U hU n (n - m)
-
-noncomputable def isIncompressible (U : UniversalInterpreter)
-    (s : InfSequence) : Prop :=
-  ∃ c : ℕ, ∀ n : ℕ,
-    n ≤ K_bits U (seqPrefix s n) + c
+  exact (compressible_at_length_bounded_pow U hU n (n - m)).trans (Nat.sub_le _ _)
 
 noncomputable def compressibilityLevel (U : UniversalInterpreter)
     (m : ℕ) : Set InfSequence :=
