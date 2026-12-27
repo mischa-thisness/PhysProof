@@ -129,15 +129,15 @@ theorem integral_entry_mul_star (n m : ℕ) (i j : Fin (n + 1)) (k l : Fin (m + 
     change entryAverage n n j l i k = _
     rw [hc, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]
     by_cases hjl : j = l
-    · rw [if_pos hjl] at htr
+    · rw [ite_eq_left hjl] at htr
       by_cases hik : i = k
-      · rw [if_pos hik, if_pos ⟨rfl, congrArg _ hik, congrArg _ hjl⟩, mul_one]
+      · rw [ite_eq_left hik, ite_eq_left ⟨rfl, congrArg _ hik, congrArg _ hjl⟩, mul_one]
         exact eq_inv_of_mul_eq_one_right htr
-      · rw [if_neg hik, if_neg fun h => hik (Fin.ext h.2.1), mul_zero]
-    · rw [if_neg hjl] at htr
+      · rw [ite_eq_right hik, ite_eq_right fun h => hik (Fin.ext h.2.1), mul_zero]
+    · rw [ite_eq_right hjl] at htr
       rw [(mul_eq_zero.mp htr).resolve_left hn, zero_mul,
-        if_neg fun h => hjl (Fin.ext h.2.2)]
-  · rw [if_neg fun h => hnm h.1]
+        ite_eq_right fun h => hjl (Fin.ext h.2.2)]
+  · rw [ite_eq_right fun h => hnm h.1]
     exact congrFun (congrFun (entryAverage_eq_zero_of_ne n m hnm j l) i) k
 
 end PhysProof.SU2Haar
