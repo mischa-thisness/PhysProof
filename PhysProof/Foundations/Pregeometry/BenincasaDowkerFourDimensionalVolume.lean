@@ -62,7 +62,7 @@ theorem boost_neg_comp {T τ : ℝ} {a : Space3} (hT : 0 < T) (hτ : 0 < τ)
   · simp only
     rw [smul_neg, add_assoc, ← sub_eq_add_neg, ← sub_smul]
     have hz : z.1 / τ + ⟪a, z.2⟫ / (τ * (T + τ)) - ((T * z.1 + ⟪a, z.2⟫) / τ / τ +
-        -(⟪a, z.2⟫ + (z.1 / τ + ⟪a, z.2⟫ / (τ * (T + τ))) * (T ^ 2 - τ ^ 2)) /
+        (-⟪a, z.2⟫ + (z.1 / τ + ⟪a, z.2⟫ / (τ * (T + τ))) * -(T ^ 2 - τ ^ 2)) /
           (τ * (T + τ))) = 0 := by
       field_simp
       ring
@@ -80,6 +80,7 @@ theorem boost_det_sq {T τ : ℝ} {a : Space3} (hT : 0 < T) (hτ : 0 < τ)
     refine LinearMap.ext fun z => Prod.ext ?_ ?_
     · simp [boost_apply, spaceReflection]
     · simp [boost_apply, spaceReflection]
+      abel
   have h3 : LinearMap.det spaceReflection * LinearMap.det spaceReflection = 1 := by
     rw [← LinearMap.det_comp]
     have h4 : spaceReflection.comp spaceReflection = LinearMap.id := by
@@ -145,7 +146,8 @@ theorem radial_integral {τ : ℝ} (hτ : 0 < τ) :
         max_eq_right (by linarith [not_le.mp h]), mul_zero]
   rw [setIntegral_congr_fun measurableSet_Ioi hc, setIntegral_indicator measurableSet_Iic,
     Ioi_inter_Iic, ← intervalIntegral.integral_of_le (by positivity),
-    intervalIntegral.integral_sub (by fun_prop) (by fun_prop),
+    intervalIntegral.integral_sub (Continuous.intervalIntegrable (by fun_prop) _ _)
+      (Continuous.intervalIntegrable (by fun_prop) _ _),
     intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul, integral_pow,
     integral_pow]
   norm_num
@@ -200,7 +202,8 @@ theorem volume_tipDiamond {p : Event4} (hp : p ∈ futureCone) :
   have h : ‖a‖ ^ 2 = T ^ 2 - τ ^ 2 := by linarith
   have hdet := boost_det_sq hT hτ h
   have habs : |(LinearMap.det (boost T τ a))⁻¹| = 1 := by
-    rw [abs_inv, (sq_eq_one_iff_of_nonneg (abs_nonneg _)).mp (by rw [sq_abs, hdet]), inv_one]
+    have h2 : |LinearMap.det (boost T τ a)| ^ 2 = 1 := by rw [sq_abs, hdet]
+    rw [abs_inv, (pow_eq_one_iff_of_nonneg (abs_nonneg _) two_ne_zero).mp h2, inv_one]
   have hne : LinearMap.det (boost T τ a) ≠ 0 := by
     intro h0
     rw [h0] at hdet
