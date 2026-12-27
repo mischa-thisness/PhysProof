@@ -125,6 +125,12 @@ theorem semigroup_apply (t : ℝ≥0) (f : V) :
     (T.semigroup hι).op t (ι f) = ι (T.shift t f) :=
   T.extend_apply hι t f
 
+theorem semigroup_eq_smul {t : ℝ≥0} {c : ℝ} (h : ∀ f, ι (T.shift t f) = c • ι f) (x : H) :
+    (T.semigroup hι).op t x = c • x := by
+  refine hι.induction_on x
+    (isClosed_eq ((T.semigroup hι).op t).continuous (continuous_const_smul c)) fun f => ?_
+  rw [T.semigroup_apply hι, h]
+
 end SymmetricShift
 
 namespace SymmetricContractionSemigroup
@@ -187,18 +193,18 @@ theorem tendsto_op_of_inner {x : H}
   exact Real.sqrt_sq (norm_nonneg _)
 
 theorem norm_op_sub_op_le (s t : ℝ≥0) (x : H) :
-    ‖U.op s x - U.op t x‖ ≤ ‖U.op (nndist s t) x - x‖ := by
+    ‖U.op s x - U.op t x‖ ≤ ‖U.op (nnDist s t) x - x‖ := by
   wlog hst : s ≤ t generalizing s t with key
-  · rw [norm_sub_rev, nndist_comm]
+  · rw [norm_sub_rev, nnDist_comm]
     exact key t s (le_of_not_ge hst)
-  have ht : t = s + nndist s t := by
+  have ht : t = s + nnDist s t := by
     apply NNReal.eq
-    rw [NNReal.coe_add, coe_nndist, NNReal.dist_eq, abs_sub_comm,
+    rw [NNReal.coe_add, coe_nnDist, NNReal.dist_eq, abs_sub_comm,
       abs_of_nonneg (sub_nonneg.2 (NNReal.coe_le_coe.2 hst))]
     ring
-  have h1 : U.op t x = U.op s (U.op (nndist s t) x) := by
+  have h1 : U.op t x = U.op s (U.op (nnDist s t) x) := by
     rw [← U.op_add, ← ht]
-  rw [h1, ← map_sub, norm_sub_rev (U.op (nndist s t) x) x]
+  rw [h1, ← map_sub, norm_sub_rev (U.op (nnDist s t) x) x]
   exact U.norm_le s _
 
 theorem isStronglyContinuous_of_dense {s : Set H} (hs : Dense s)
@@ -220,8 +226,8 @@ theorem isStronglyContinuous_of_dense {s : Set H} (hs : Dense s)
   intro t
   unfold ContinuousAt
   rw [tendsto_iff_norm_sub_tendsto_zero]
-  have h1 : Tendsto (fun s : ℝ≥0 => nndist s t) (𝓝 t) (𝓝 0) := by
-    have : Continuous fun s : ℝ≥0 => nndist s t := by fun_prop
+  have h1 : Tendsto (fun s : ℝ≥0 => nnDist s t) (𝓝 t) (𝓝 0) := by
+    have : Continuous fun s : ℝ≥0 => nnDist s t := by fun_prop
     simpa using this.tendsto t
   have h2 := (tendsto_iff_norm_sub_tendsto_zero.1 (h0 x)).comp h1
   exact squeeze_zero (fun _ => norm_nonneg _) (fun s => U.norm_op_sub_op_le s t x) h2
@@ -254,6 +260,18 @@ theorem IsEnergy.op {x y : H} (s : ℝ≥0) (h : U.IsEnergy x y) :
   refine (((U.op s).continuous.tendsto y).comp h).congr fun t => ?_
   simp only [Function.comp_apply]
   rw [map_smul, map_sub, ← U.op_add, ← U.op_add, add_comm]
+
+theorem isEnergy_of_op_eq_exp {m : ℝ} {x : H}
+    (h : ∀ t : ℝ≥0, U.op t x = Real.exp (-(m * t)) • x) : U.IsEnergy x (m • x) := by
+  have d : HasDerivAt (fun t : ℝ => Real.exp (-(m * t))) (-m) 0 := by
+    simpa using (((hasDerivAt_id (0 : ℝ)).const_mul m).fun_neg).exp
+  have l := (d.tendsto_slope_zero_right.smul_const x).neg
+  rw [neg_smul, neg_neg] at l
+  refine l.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with t ht
+  have ht' : (0 : ℝ) ≤ t := le_of_lt ht
+  rw [h, Real.coe_toNNReal t ht', zero_add, mul_zero, neg_zero, Real.exp_zero,
+    smul_eq_mul, mul_smul, ← smul_neg, sub_smul, one_smul, neg_sub]
 
 theorem IsEnergy.symm {x y x' y' : H} (h : U.IsEnergy x y) (h' : U.IsEnergy x' y') :
     inner ℝ y x' = inner ℝ x y' := by
@@ -430,7 +448,7 @@ theorem exists_hamiltonian_add_self (hU : U.IsStronglyContinuous) (z : H) :
       rw [hG, norm_smul, Real.norm_of_nonneg (Real.exp_pos _).le]
       have := mul_le_mul_of_nonneg_left (U.norm_op_le_one (1 : ℝ).toNNReal) (Real.exp_pos (-1)).le
       rwa [mul_one] at this
-    exact h1.trans_lt (Real.exp_lt_one (by norm_num))
+    exact h1.trans_lt (Real.exp_lt_one_iff.2 (by norm_num))
   obtain ⟨w, hw⟩ : ∃ w, w - G w = z := by
     refine ⟨(↑(Units.oneSub G hlt)⁻¹ : H →L[ℝ] H) z, ?_⟩
     have h2 : ((Units.oneSub G hlt : H →L[ℝ] H) * (↑(Units.oneSub G hlt)⁻¹ : H →L[ℝ] H)) z = z := by
@@ -548,6 +566,11 @@ theorem osVector_denseRange : DenseRange (osVector rp) :=
 theorem osVector_norm_sq (f : positiveTimeTestFunctions) :
     ‖osVector rp f‖ ^ 2 = osForm rp f f := by
   rw [← real_inner_self_eq_norm_sq, osVector_inner]
+
+theorem osVector_eq_of_osForm_sub {f g : positiveTimeTestFunctions}
+    (h : osForm rp (f - g) (f - g) = 0) : osVector rp f = osVector rp g := by
+  rw [← osVector_norm_sq, map_sub] at h
+  exact sub_eq_zero.1 (norm_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 h))
 
 end OSSpace
 
@@ -868,7 +891,9 @@ theorem laplaceFunctional_timeShift (m : ℝ) (t : ℝ≥0) {f : positiveTimeTes
     laplaceFunctional m (timeShift t f) = Real.exp (-(m * t)) * laplaceFunctional m f := by
   rw [laplaceFunctional_apply m (timeShift_mem_finitelySupported t hf),
     laplaceFunctional_apply m hf, mul_finsum,
-    ← finsum_comp_equiv (timeTranslationEquiv t)]
+    ← finsum_comp_equiv (timeTranslationEquiv t)
+      (f := fun y : EuclideanSpace ℝ (Fin 4) =>
+        Real.exp (-(m * t)) * (f.1 y * Real.exp (-(m * y 0))))]
   refine finsum_congr fun x => ?_
   change f.1 (euclideanTimeTranslation t x) * _ =
     _ * (f.1 (euclideanTimeTranslation t x) *
@@ -930,25 +955,19 @@ theorem exponentialDomain_isContinuous (m : ℝ) (hm : 0 ≤ m) :
 theorem exponential_transfer (m : ℝ) (hm : 0 ≤ m) (t : ℝ≥0)
     (x : OSHilbertSpace (exponentialReflectionPositive m)) :
     (exponentialDomain m hm).transfer.op t x = Real.exp (-(m * t)) • x := by
-  refine (exponentialDomain m hm).vector_denseRange.induction_on x
-    (isClosed_eq (by fun_prop) (by fun_prop)) fun f => ?_
-  rw [TimeTranslationDomain.vector_apply, TimeTranslationDomain.transfer_apply _ t f.2,
-    ← sub_eq_zero, ← map_smul, ← map_sub, ← norm_eq_zero, ← sq_eq_zero_iff, osVector_norm_sq,
-    exponential_osForm, map_sub, map_smul, laplaceFunctional_timeShift m t f.2, smul_eq_mul,
+  refine (exponentialDomain m hm).shift.semigroup_eq_smul
+    (exponentialDomain m hm).vector_denseRange (fun f => ?_) x
+  change osVector (exponentialReflectionPositive m) (timeShift t f.1) =
+    Real.exp (-(m * t)) • osVector (exponentialReflectionPositive m) f.1
+  rw [← map_smul]
+  refine osVector_eq_of_osForm_sub _ ?_
+  rw [exponential_osForm, map_sub, map_smul, laplaceFunctional_timeShift m t f.2, smul_eq_mul,
     sub_self, zero_mul]
 
 theorem exponential_isEnergy (m : ℝ) (hm : 0 ≤ m)
     (x : OSHilbertSpace (exponentialReflectionPositive m)) :
-    (exponentialDomain m hm).transfer.IsEnergy x (m • x) := by
-  have d : HasDerivAt (fun t : ℝ => Real.exp (-(m * t))) (-m) 0 := by
-    simpa using (((hasDerivAt_id (0 : ℝ)).const_mul m).fun_neg).exp
-  have l := (d.tendsto_slope_zero_right.smul_const x).neg
-  rw [neg_smul, neg_neg] at l
-  refine l.congr' ?_
-  filter_upwards [self_mem_nhdsWithin] with t ht
-  have ht' : (0 : ℝ) ≤ t := le_of_lt ht
-  rw [exponential_transfer, Real.coe_toNNReal t ht', zero_add, mul_zero, neg_zero, Real.exp_zero,
-    smul_eq_mul, mul_smul, ← smul_neg, sub_smul, one_smul, neg_sub]
+    (exponentialDomain m hm).transfer.IsEnergy x (m • x) :=
+  SymmetricContractionSemigroup.isEnergy_of_op_eq_exp fun t => exponential_transfer m hm t x
 
 theorem exponential_hamiltonian (m : ℝ) (hm : 0 ≤ m)
     (x : OSHilbertSpace (exponentialReflectionPositive m)) :

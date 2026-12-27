@@ -599,7 +599,9 @@ theorem tendsto_angleSlope {θ L : ℝ} (h0 : 0 < θ) (h1 : θ < Real.pi)
     rw [hsq] at this
     simpa using this
   have hd : HasDerivAt (fun u : ℝ => Real.arccos (Real.cos θ + (1 - Real.cos θ) / 2 * u))
-      (-(1 / Real.sin θ) * ((1 - Real.cos θ) / 2)) 0 := harc.comp (0 : ℝ) hin
+      (-(1 / Real.sin θ) * ((1 - Real.cos θ) / 2)) 0 :=
+    HasDerivAt.comp (h₂ := Real.arccos)
+      (h := fun u : ℝ => Real.cos θ + (1 - Real.cos θ) / 2 * u) (0 : ℝ) harc hin
   have hs' := hs.ne'
   have hLv : -(-(1 / Real.sin θ) * ((1 - Real.cos θ) / 2)) = L := by
     rw [← hL]
@@ -656,10 +658,12 @@ theorem voronoiCurvature_tendsto {n : ℕ} (hn : 3 ≤ n) {R : ℝ} (hR : 0 < R)
     (tendsto_angleSlope hθ0 hθ1 (by field_simp)).comp tendsto_one_sub_cos
   have hne : R ^ 2 * ((2 - 0) * (1 - Real.cos θ)) ≠ 0 :=
     (mul_pos (pow_pos hR 2) (mul_pos (by norm_num) h1c)).ne'
+  have hden : Continuous fun u : ℝ => R ^ 2 * ((2 - u) * (1 - Real.cos θ)) :=
+    continuous_const.mul ((continuous_const.sub continuous_id).mul continuous_const)
   have hcont : ContinuousAt (fun u : ℝ => 2 * shape (Real.cos θ) u
       / (R ^ 2 * ((2 - u) * (1 - Real.cos θ)))) 0 :=
     ContinuousAt.div (continuousAt_const.mul (continuous_shape _).continuousAt)
-      (by fun_prop) hne
+      hden.continuousAt hne
   have hB : Tendsto (fun h => 2 * shape (Real.cos θ) (1 - Real.cos h)
       / (R ^ 2 * ((2 - (1 - Real.cos h)) * (1 - Real.cos θ))))
       (𝓝[>] 0) (𝓝 (2 * shape (Real.cos θ) 0 / (R ^ 2 * ((2 - 0) * (1 - Real.cos θ))))) :=
@@ -744,9 +748,9 @@ theorem barycentricCurvature_tendsto {n : ℕ} (hn : 3 ≤ n) {R L : ℝ} (hR : 
 theorem barycentricCurvature_square_limit {R : ℝ} (hR : 0 < R) :
     Tendsto (barycentricCurvature 4 R) (𝓝[>] 0) (𝓝 (3 / (2 * R ^ 2))) := by
   refine barycentricCurvature_tendsto (by norm_num) hR ?_
-  rw [show 2 * Real.pi / ((4 : ℕ) : ℝ) = Real.pi / 2 by push_cast; ring, Real.cos_pi_div_two]
-  have hR' := hR.ne'
-  field_simp
+  rw [show 2 * Real.pi / ((4 : ℕ) : ℝ) = Real.pi / 2 by push_cast; ring, Real.cos_pi_div_two,
+    add_zero, mul_one]
+  exact div_mul_cancel₀ 3 (mul_pos two_pos (pow_pos hR 2)).ne'
 
 theorem barycentricCurvature_square_not_tendsto {R : ℝ} (hR : 0 < R) :
     ¬ Tendsto (barycentricCurvature 4 R) (𝓝[>] 0) (𝓝 (1 / R ^ 2)) := by
