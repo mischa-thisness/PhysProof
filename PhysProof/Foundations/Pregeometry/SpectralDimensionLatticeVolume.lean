@@ -127,8 +127,9 @@ theorem dimension_le_of_coarse_injection {d e : ℕ} (f : (Fin d → ℤ) → (F
     exact Real.log_le_log (by exact_mod_cast hpos) (hb'.trans hstep)
   exact_mod_cast hle
 
-example : dist ((fun x : Fin 2 → ℤ => x) 0) 0 ≤ (1 : ℕ) * dist (0 : Fin 2 → ℤ) 0 + (0 : ℕ) := by
-  simp
+example : ∃ f : (Fin 2 → ℤ) → (Fin 2 → ℤ), Function.Injective f ∧
+    ∀ x y, dist (f x) (f y) ≤ (1 : ℕ) * dist x y + (0 : ℕ) :=
+  ⟨id, Function.injective_id, fun x y => by simp⟩
 
 assert_no_sorry ballCount_eq
 assert_pure_kernel ballCount_eq
