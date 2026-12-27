@@ -57,18 +57,6 @@ structure Spinfoam where
 noncomputable def Spinfoam.totalSpin (sf : Spinfoam) : ℕ :=
   Finset.univ.sum sf.faceLabel
 
-opaque SpinfoamBoundaryHolds : Prop
-axiom SpinfoamBoundaryHolds.placeholder : SpinfoamBoundaryHolds
-
-theorem spinfoamBoundary : SpinfoamBoundaryHolds :=
-  SpinfoamBoundaryHolds.placeholder
-
-opaque BarrettCraneAmplitudeHolds : Prop
-axiom BarrettCraneAmplitudeHolds.placeholder : BarrettCraneAmplitudeHolds
-
-theorem barrettCraneAmplitude : BarrettCraneAmplitudeHolds :=
-  BarrettCraneAmplitudeHolds.placeholder
-
 opaque EPRLAmplitudeHolds : Prop
 axiom EPRLAmplitudeHolds.placeholder : EPRLAmplitudeHolds
 
@@ -97,8 +85,6 @@ end PhysProof.Pregeometry
 
 namespace PhysProof.Pregeometry
 assert_no_sorry EPRLAmplitude
-assert_no_sorry barrettCraneAmplitude
-assert_no_sorry spinfoamBoundary
 assert_no_sorry spinfoamPartitionFunction_exists
 assert_no_sorry spinfoamReggeLimit
 assert_no_sorry spinfoam_cosmological_constant

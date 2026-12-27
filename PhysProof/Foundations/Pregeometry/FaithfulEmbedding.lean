@@ -46,13 +46,6 @@ theorem malament_theorem (M₁ M₂ : LorentzianManifold)
     MalamentTheoremHolds M₁ M₂ f :=
   MalamentTheoremHolds.placeholder M₁ M₂ f
 
-opaque KleitmanRothschildHolds (n : ℕ) : Prop
-axiom KleitmanRothschildHolds.placeholder (n : ℕ) : KleitmanRothschildHolds n
-
-theorem kleitman_rothschild_statement {n : ℕ} (_hn : 0 < n) :
-    KleitmanRothschildHolds n :=
-  KleitmanRothschildHolds.placeholder n
-
 theorem faithful_order_preserving {C : Type*} [CausalSet C]
     {M : LorentzianManifold} (e : FaithfulEmbedding C M)
     {x y : C} (h : x ≤ y) : M.causalOrder (e.map x) (e.map y) :=
@@ -165,7 +158,6 @@ end PhysProof.Pregeometry
 
 namespace PhysProof.Pregeometry
 assert_no_sorry hauptvermutung
-assert_no_sorry kleitman_rothschild_statement
 assert_no_sorry malament_theorem
 assert_pure_kernel countingEmbedding
 assert_pure_kernel zeroVolume_no_volumeFaithfulEmbedding

@@ -251,7 +251,11 @@ def retiredFrontierResearchItems : List String :=
     "CdtPhaseStructureHolds.placeholder",
     "CdtSpectralDimensionReductionHolds.placeholder",
     "HartleHawkingNoBoundaryHolds.placeholder",
-    "ItFromBitHandlesContinuousSymmetriesHolds.placeholder" ]
+    "ItFromBitHandlesContinuousSymmetriesHolds.placeholder",
+    "KleitmanRothschildHolds.placeholder",
+    "SpinfoamBoundaryHolds.placeholder",
+    "BarrettCraneAmplitudeHolds.placeholder",
+    "BDActionContinuumLimitHolds.placeholder" ]
 
 def activeFrontierResearchItems : List String :=
   frontierResearchItems.filter (fun name => !retiredFrontierResearchItems.contains name)

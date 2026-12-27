@@ -72,7 +72,11 @@ import PhysProof.Algebra.LieGroup.SU2PolynomialRepresentation
 import PhysProof.Algebra.LieGroup.SU2PolynomialTensorIntertwiners
 import PhysProof.Algebra.LieGroup.SU2PolynomialUnitarity
 import PhysProof.Algebra.LieGroup.SU2PolynomialUnitaryClebschGordan
+import PhysProof.Algebra.LieGroup.SU2Racah6j
+import PhysProof.Algebra.LieGroup.SU2Recoupling
+import PhysProof.Algebra.LieGroup.SU2RecouplingSpinHalf
 import PhysProof.Algebra.LieGroup.SU2Sphere
+import PhysProof.Algebra.LieGroup.SU2Wigner6j
 import PhysProof.Algebra.LieGroup.SpecialLinearKilling
 import PhysProof.Algebra.LieGroup.SpecialOrthogonalCenter
 import PhysProof.Algebra.LieGroup.SpecialOrthogonalCentralizer
@@ -1088,6 +1092,10 @@ import PhysProof.Physics.QFT.HKClustering.WightmanRealization
 import PhysProof.Physics.QFT.HKClustering.ZeroMomentumGeometry
 import PhysProof.Physics.QFT.HKClustering.ZeroMomentumTheory
 import PhysProof.Physics.QFT.HKClustering.ZeroMomentumVacuum
+import PhysProof.Physics.QFT.LCQFTFreeScalar.GreenHyperbolicFunctor
+import PhysProof.Physics.QFT.LCQFTFreeScalar.Minkowski2LCQFT
+import PhysProof.Physics.QFT.LCQFTFreeScalar.Minkowski2Wave
+import PhysProof.Physics.QFT.LCQFTFreeScalar.WeylAlgebra
 import PhysProof.Physics.QFT.Reconstruction.BoostCovariance
 import PhysProof.Physics.QFT.Reconstruction.BorchersSpace
 import PhysProof.Physics.QFT.Reconstruction.ContinuationData
@@ -1815,5 +1823,16 @@ import PhysProof.Validation.UltimateLaptopTest
 import PhysProof.Validation.Unified
 import PhysProof.Validation.VericodingTest
 import PhysProof.Validation.Wave1AMutantControls
+import PhysProof.Foundations.Pregeometry.BarrettCrane10j
+import PhysProof.Foundations.Pregeometry.BarrettCraneRecoupling
+import PhysProof.Foundations.Pregeometry.BenincasaDowkerTwoDimensionalDAlembertian
+import PhysProof.Foundations.Pregeometry.BenincasaDowkerTwoDimensionalIntegrals
+import PhysProof.Foundations.Pregeometry.BenincasaDowkerTwoDimensionalLimit
+import PhysProof.Foundations.Pregeometry.KleitmanRothschildAsymptotics
+import PhysProof.Foundations.Pregeometry.PartialOrderCount
+import PhysProof.Foundations.Pregeometry.SpinfoamBoundary
+import PhysProof.Foundations.Pregeometry.SpinfoamBoundaryExamples
+import PhysProof.Foundations.Pregeometry.SpinfoamBoundaryGluing
+import PhysProof.Foundations.Pregeometry.TriangleFreeGraphCount
 
 /-! PhysProof Module Index — Complete alphabetical import manifest of all PhysProof Lean modules. -/

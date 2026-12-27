@@ -11,7 +11,7 @@ public meta import PhysProof.Util.AssertPureKernel
 public meta import PhysProof.Util.AssertNativeCount
 public meta import PhysProof.Util.ProjectScope
 
-/-! Live Axiom Inventory — Partition of 26 live project, 0 vendored, and 0 native axioms. -/
+/-! Live Axiom Inventory — Partition of 22 live project, 0 vendored, and 0 native axioms. -/
 
 public section
 
@@ -52,7 +52,7 @@ theorem retiredFrontierResearchItems_nodup : retiredFrontierResearchItems.Nodup 
 theorem activeFrontierResearchItems_length : activeFrontierResearchItems.length = 16 := by
   decide
 
-theorem retiredFrontierResearchItems_length : retiredFrontierResearchItems.length = 43 := by
+theorem retiredFrontierResearchItems_length : retiredFrontierResearchItems.length = 47 := by
   decide
 
 theorem retiredFrontierResearchItems_sub_frontier :
@@ -100,7 +100,7 @@ theorem disjoint_activeMathlibDebt_frontierResearch :
     List.Disjoint activeMathlibDebtItems frontierResearchAxiomNames := by
   rw [List.Disjoint]; decide
 
-theorem allLiveAxiomCount_eq : allLiveAxiomCount = 26 := by
+theorem allLiveAxiomCount_eq : allLiveAxiomCount = 22 := by
   decide
 
 theorem allLiveAxiomItems_nodup : allLiveAxiomItems.Nodup := by
@@ -230,7 +230,6 @@ public def pinnedUnderscorePropHypDecls : Array String := #[
   "PhysProof.MetrologyDetectionChannel.response_gain_bounds",
   "PhysProof.OSSchwartz.IsOSReflectionPositive.self_smul_eq_zero",
   "PhysProof.OSReconstructionWithMassGapProperty.gap_pos",
-  "PhysProof.Pregeometry.kleitman_rothschild_statement",
   "PhysProof.Pregeometry.malament_theorem",
   "PhysProof.ProjectionValuedMeasure.cauchySeq_stepApprox_fixed",
   "PhysProof.ProjectionValuedMeasure.lintegral_simpleFun_scalarPVMMeasure",
