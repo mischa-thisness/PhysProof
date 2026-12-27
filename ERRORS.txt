@@ -1,0 +1,192 @@
+branch claude/burst-curved-field
+commit e32b9ae7ce4d8c94111c192b9a17570d1503c796
+base   ebddd9989b53157e9e1cf3fe6e5105c85e26eff4
+
+FAIL  PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalCurvature.lean  136s rc=1
+PASS  PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRegion.lean  4s
+FAIL  PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean  7s rc=1
+FAIL  PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalSmoothSpacetime.lean  7s rc=1
+PASS  PhysProof/Physics/QFT/LCQFTFreeScalar/GreenHyperbolicFunctor.lean  4s
+PASS  PhysProof/Physics/QFT/LCQFTFreeScalar/Minkowski2LCQFT.lean  4s
+PASS  PhysProof/Physics/QFT/LCQFTFreeScalar/Minkowski2Wave.lean  3s
+PASS  PhysProof/Physics/QFT/LCQFTFreeScalar/RegionTimeSlice.lean  8s
+PASS  PhysProof/Physics/QFT/LCQFTFreeScalar/WeylAlgebra.lean  2s
+
+passed 6, failed 3
+
+
+######## PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalCurvature.lean
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalCurvature.lean:82:18: mod_cast has type
+  ?m.76 ≤ ⊤
+but is expected to have type
+  2 ≤ ∞
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalCurvature.lean:212:18: mod_cast has type
+  ?m.235 ≤ ⊤
+but is expected to have type
+  2 ≤ ∞
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalCurvature.lean:217:76: unsolved goals
+a : ℝ → ℝ
+t₀ t₁ : ℝ
+ha : ContDiffOn ℝ ∞ a (Ioo t₀ t₁)
+hpos : ∀ t ∈ Ioo t₀ t₁, 0 < a t
+p : ℝ × ℝ
+hp : p.1 ∈ Ioo t₀ t₁
+hd1 : ∀ t ∈ Ioo t₀ t₁, HasDerivAt a (deriv a t) t
+hda : ContDiffOn ℝ 1 (deriv a) (Ioo t₀ t₁)
+hd2 : ∀ t ∈ Ioo t₀ t₁, HasDerivAt (deriv a) (deriv (deriv a) t) t
+t : ℝ
+ht : t ∈ Ioo t₀ t₁
+hne : a t ≠ 0
+⊢ ↑2 * a t ^ (2 - 1) * deriv a t = deriv a t * a t * 2
+Some required targets logged failures:
+- PhysProof.Physics.QFT.LCQFTFreeScalar.ConformalCurvature
+error: build failed
+
+
+######## PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean:146:71: don't know how to synthesize placeholder
+context:
+M : GlobHypSpacetime
+G : GreenHyperbolicSystem M
+w winv : G.SmoothFn
+hinv : ∀ (x : M.carrier), G.eval w x * G.eval winv x = 1
+hpair : ∀ (f : G.TestFn) (u : G.SmoothFn), (G.pair (G.mulTestSmooth f w)) u = (G.pair f) ((G.mulSmooth w) u)
+f : G.TestFn
+u : G.SmoothFn
+⊢ HasCompactSupport (G.eval ((G.mulSmooth winv ∘ₗ G.P) (G.toSmooth f)))
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean:155:66: Application type mismatch: The argument
+  f
+has type
+  G.TestFn
+but is expected to have type
+  (G.conformalRescale w winv hinv hpair).TestFn
+in the application
+  (G.conformalRescale w winv hinv hpair).PTest f
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean:158:45: Unknown identifier `winv`
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean:158:50: Unknown identifier `hinv`
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean:158:55: Unknown identifier `hpair`
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean:159:18: Unknown identifier `winv`
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean:160:26: Unknown identifier `winv`
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean:160:31: Unknown identifier `hinv`
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean:160:36: Unknown identifier `hpair`
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean:161:90: Unknown identifier `hinv`
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean:155:86: unsolved goals
+M : GlobHypSpacetime
+G : GreenHyperbolicSystem M
+w : G.SmoothFn
+f : G.TestFn
+x : M.carrier
+h : G.toSmooth sorry = (G.mulSmooth sorry) (G.P (G.toSmooth f))
+⊢ G.eval w x * G.eval sorry x * G.eval (G.P (G.toSmooth f)) x = G.eval (G.P (G.toSmooth f)) x
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean:173:27: Application type mismatch: The argument
+  (G.conformalRescale w winv hinv hpair).PTest φ
+has type
+  (G.conformalRescale w winv hinv hpair).TestFn
+but is expected to have type
+  G.TestFn
+in the application
+  G.mulTestSmooth ((G.conformalRescale w winv hinv hpair).PTest φ)
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean:188:59: Application type mismatch: The argument
+  G.mulTestSmooth f winv
+has type
+  G.TestFn
+but is expected to have type
+  (G.conformalRescale w winv hinv hpair).TestFn
+in the application
+  (G.conformalRescale w winv hinv hpair).phaseMk (G.mulTestSmooth f winv)
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean:263:44: Application type mismatch: The argument
+  u
+has type
+  ↥(regionSmoothSubmodule A.region)
+but is expected to have type
+  A.toGreenSystem.SmoothFn
+in the application
+  A.toGreenSystem.P u
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean:268:25: Application type mismatch: The argument
+  f
+has type
+  ↥(regionTestSubmodule A.region)
+but is expected to have type
+  A.toGreenSystem.TestFn
+in the application
+  A.toGreenSystem.pair f
+Some required targets logged failures:
+- PhysProof.Physics.QFT.LCQFTFreeScalar.ConformalRescaling
+error: build failed
+
+
+######## PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalSmoothSpacetime.lean
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalSmoothSpacetime.lean:26:40: Invalid field `rescale`: The environment does not contain `TauCeti.Manifold.ContMDiffNondegenerateMetric.rescale`, so it is not possible to project the field `rescale` from an expression
+  g
+of type
+  TauCeti.Manifold.ContMDiffNondegenerateMetric
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalSmoothSpacetime.lean:29:8: Unknown constant `TauCeti.Manifold.ContMDiffNondegenerateMetric.rescale_apply`
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalSmoothSpacetime.lean:28:16: unsolved goals
+E : Type u_1
+inst✝⁵ : NormedAddCommGroup E
+inst✝⁴ : NormedSpace ℝ E
+H : Type u_2
+inst✝³ : TopologicalSpace H
+I : ModelWithCorners ℝ E H
+X : Type u_3
+inst✝² : TopologicalSpace X
+inst✝¹ : ChartedSpace H X
+inst✝ : IsManifold I ∞ X
+g : TauCeti.Manifold.ContMDiffNondegenerateMetric
+τ : TauCeti.Manifold.TimeOrientation g
+f : X → ℝ
+hf : ContMDiff I 𝓘(ℝ, ℝ) ∞ f
+hpos : ∀ (x : X), 0 < f x
+x : X
+⊢ (((sorry.toContMDiffSection ∞) x) (τ.timeField x)) (τ.timeField x) < 0
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalSmoothSpacetime.lean:37:4: Unknown constant `TauCeti.Manifold.ContMDiffNondegenerateMetric.rescale_apply`
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalSmoothSpacetime.lean:35:53: unsolved goals
+E : Type u_1
+inst✝⁵ : NormedAddCommGroup E
+inst✝⁴ : NormedSpace ℝ E
+H : Type u_2
+inst✝³ : TopologicalSpace H
+I : ModelWithCorners ℝ E H
+X : Type u_3
+inst✝² : TopologicalSpace X
+inst✝¹ : ChartedSpace H X
+inst✝ : IsManifold I ∞ X
+g : TauCeti.Manifold.ContMDiffNondegenerateMetric
+τ : TauCeti.Manifold.TimeOrientation g
+f : X → ℝ
+hf : ContMDiff I 𝓘(ℝ, ℝ) ∞ f
+hpos : ∀ (x : X), 0 < f x
+x : X
+v : TangentSpace I x
+⊢ (((sorry.toContMDiffSection ∞) x) v) v ≤ 0 ∧
+      (((sorry.toContMDiffSection ∞) x) ((rescaleTimeOrientation τ f hf hpos).timeField x)) v < 0 ↔
+    (((g.toContMDiffSection ∞) x) v) v ≤ 0 ∧ (((g.toContMDiffSection ∞) x) (τ.timeField x)) v < 0
+warning: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalSmoothSpacetime.lean:48:13: declaration uses `sorry`
+warning: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalSmoothSpacetime.lean:48:2: declaration uses `sorry`
+warning: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalSmoothSpacetime.lean:43:8: declaration uses `sorry`
+warning: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalSmoothSpacetime.lean:55:13: declaration uses `sorry`
+warning: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalSmoothSpacetime.lean:55:2: declaration uses `sorry`
+warning: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalSmoothSpacetime.lean:50:8: declaration uses `sorry`
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalSmoothSpacetime.lean:60:47: Invalid field `rescale`: The environment does not contain `TauCeti.Manifold.ContMDiffNondegenerateMetric.rescale`, so it is not possible to project the field `rescale` from an expression
+  g
+of type
+  TauCeti.Manifold.ContMDiffNondegenerateMetric
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalSmoothSpacetime.lean:63:8: Unknown constant `TauCeti.Manifold.ContMDiffNondegenerateMetric.signature_rescale_of_pos`
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalSmoothSpacetime.lean:81:21: Invalid field `rescale`: The environment does not contain `TauCeti.Manifold.ContMDiffNondegenerateMetric.rescale`, so it is not possible to project the field `rescale` from an expression
+  S.metric
+of type
+  TauCeti.Manifold.ContMDiffNondegenerateMetric
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalSmoothSpacetime.lean:90:2: Unknown constant `TauCeti.Manifold.ContMDiffNondegenerateMetric.rescale_apply`
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalSmoothSpacetime.lean:178:0: PhysProof.LCQFT.SmoothGlobHypSpacetime.conformalRescale contains sorry
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalSmoothSpacetime.lean:179:0: PhysProof.LCQFT.FreeScalar.Minkowski2.conformalPlaneSpacetime contains sorry
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalSmoothSpacetime.lean:180:0: PhysProof.LCQFT.FreeScalar.Minkowski2.expSqSpacetime contains sorry
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalSmoothSpacetime.lean:181:0: assert_pure_kernel failed: 'PhysProof.LCQFT.causalLe_rescale_iff' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalSmoothSpacetime.lean:182:0: assert_pure_kernel failed: 'PhysProof.LCQFT.isGloballyHyperbolic_rescale' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalSmoothSpacetime.lean:183:0: assert_pure_kernel failed: 'PhysProof.LCQFT.SmoothGlobHypSpacetime.conformalRescale' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalSmoothSpacetime.lean:184:0: assert_pure_kernel failed: 'PhysProof.LCQFT.FreeScalar.Minkowski2.conformalPlaneSpacetime_metric_apply' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalSmoothSpacetime.lean:185:0: assert_pure_kernel failed: 'PhysProof.LCQFT.FreeScalar.Minkowski2.conformalPlaneSpacetime_causalLe_iff' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalSmoothSpacetime.lean:186:0: assert_pure_kernel failed: 'PhysProof.LCQFT.FreeScalar.Minkowski2.expSqSpacetime' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+Some required targets logged failures:
+- PhysProof.Physics.QFT.LCQFTFreeScalar.ConformalSmoothSpacetime
+error: build failed
+
