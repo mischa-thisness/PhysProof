@@ -27,6 +27,8 @@ assert_axiom_carriers_confined
   PhysProof.grand_unified_proof_su5_unconditional
 
 assert_axiom_retired "PhysProof.os_reconstruction_family_axiom"
+assert_axiom_retired "PhysProof.wightman_forward_tube_analyticity_axiom"
+assert_axiom_retired "PhysProof.wightman_reconstruction_antiunitary_axiom"
 
 assert_axiom_carriers_confined
   PhysProof.RiemannHypothesis.riemann_hypothesis_axiom to
@@ -253,7 +255,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene in PhysProof
 
 /--
-error: -- Found 4 errors in 73490 declarations (plus 61357 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 4 errors in 73779 declarations (plus 61465 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -274,7 +276,7 @@ This linter can be disabled with `@[nolint unusedPhysicsHyp]`. -/
 #lint only unusedPhysicsHyp in PhysProof
 
 /--
-error: -- Found 21 errors in 73490 declarations (plus 61357 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 21 errors in 73779 declarations (plus 61465 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsDataBinder` linter reports:
 UNUSED EXPLICIT DATA/TYPE BINDERS FOUND. Bind physical objects genuinely into the specification or remove the vacuous parameter.
@@ -1371,7 +1373,15 @@ assert_pure_kernel PhysProof.PBR.overlap_sq_le_sum_min
 assert_pure_kernel PhysProof.PBR.overlapping_models_without_independence
 assert_pure_kernel PhysProof.PBR.independence_not_removable
 assert_pure_kernel PhysProof.FreeScalarCPTDomainRefuted.not_forall_domain_preserving_cpt
-assert_pure_kernel PhysProof.FreeScalarCPTDomainRefuted.not_forall_jost_domain_preserving_cpt
+assert_pure_kernel PhysProof.PCT.exists_complexBoost
+assert_pure_kernel PhysProof.PCT.spinRep_neg_one
+assert_pure_kernel PhysProof.wightman_forward_tube_analyticity
+assert_pure_kernel PhysProof.cpt_theorem_unconditional
+assert_pure_kernel PhysProof.PCTExamples.scalarVector_operator
+assert_pure_kernel PhysProof.PCTExamples.chargedScalar_operator
+assert_pure_kernel PhysProof.PCTExamples.exists_complexBoost_of_linearIndependent
+assert_pure_kernel PhysProof.PCTExamples.scalarVector_spin_nontrivial
+assert_pure_kernel PhysProof.PCTExamples.reconstructed_exists_pct
 assert_pure_kernel PhysProof.exists_translation_reversing_cpt
 assert_pure_kernel PhysProof.cpt_implies_equal_masses_unconditional
 assert_pure_kernel PhysProof.HermitianCyclicFields.pctMatrix_unique

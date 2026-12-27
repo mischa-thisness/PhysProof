@@ -186,8 +186,6 @@ status:
     - PhysProof.borchers_wightman_hk_net
     - PhysProof.compact_simple_classification
     - PhysProof.constructive_yang_mills_existence_axiom
-    - PhysProof.wightman_forward_tube_analyticity_axiom
-    - PhysProof.wightman_reconstruction_antiunitary_axiom
   main_results:
     - declaration: PhysProof.BorelPVM.spectral_theoremB_operator
       file: PhysProof/Analysis/UnboundedOperator/BorelGradeUnbounded.lean
@@ -585,8 +583,8 @@ alignment:
     - source: "Jost (1957); Streater and Wightman, PCT, Spin and Statistics, and All That, Section 4-3: the CPT theorem for Wightman fields."
       lean: PhysProof.cpt_theorem_unconditional
       module: PhysProof.Physics.QFT.Axioms.CPTTheorem
-      status: conditional_on
-      note: "PP-0008; qft-gauge-geometry; = wightman_reconstruction_antiunitary_axiom; no Fermi fields; axioms=PhysProof.wightman_forward_tube_analyticity_axiom,PhysProof.wightman_reconstruction_antiunitary_axiom"
+      status: special_case
+      note: "PP-0008; qft-gauge-geometry; Bose fields only; boost matrices assumed entire"
     - source: "Georgi and Glashow (1974): the cubic gauge anomaly of the SU(5) fermion content 5bar + 10 vanishes, A(5bar) + A(10) = 0."
       lean: PhysProof.anomaly_cancels_su5
       module: PhysProof.Physics.GUT.AnomalyCancellation

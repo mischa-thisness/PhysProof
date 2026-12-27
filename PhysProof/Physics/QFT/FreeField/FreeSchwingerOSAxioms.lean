@@ -2,7 +2,7 @@ import PhysProof.Physics.QFT.Axioms.SchwingerFamilyOneField
 import PhysProof.Physics.QFT.FreeField.FreeSchwingerReflection
 import PhysProof.Util.AssertPureKernel
 
-/-! Free Schwinger OS Axioms — The free massive scalar field meets every hypothesis of the reconstruction axiom: the OS axioms with linear growth, exponential clustering with rate its mass, and a nonzero connected two-point function. -/
+/-! Free Schwinger OS Axioms — The free massive scalar field meets every hypothesis of the reconstruction theorem: the OS axioms with linear growth, exponential clustering with rate its mass, and a nonzero connected two-point function. -/
 
 noncomputable section
 open MeasureTheory Finset Filter

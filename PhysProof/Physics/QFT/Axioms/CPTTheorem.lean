@@ -1,11 +1,12 @@
 import PhysProof.Physics.QFT.Axioms.WightmanAxioms
 import PhysProof.Physics.QFT.Axioms.HermitianCyclicFields
+import PhysProof.Physics.QFT.PCT.Theorem
 import PhysProof.Analysis.UnboundedOperator.AntiunitaryConjugation
 import PhysProof.Analysis.UnboundedOperator.AntiunitaryBorelConjugation
 import PhysProof.Analysis.UnboundedOperator.TranslationReversingConjugation
 import Mathlib.Util.AssertNoSorry
 
-/-! CPT Theorem — The CPT theorem is one of the most profound results in quantum field theory. -/
+/-! PCT Theorem — Finitely many Bose fields, closed under adjoints and with a cyclic vacuum, have an antiunitary reflection. Assumes more than the textbook theorem: full locality and entire boost matrices. Not covered: Fermi fields. -/
 
 namespace PhysProof
 
@@ -49,160 +50,20 @@ def WightmanForwardTubeProperty
     {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     (qft : WightmanTheory FieldIndex H) : Prop :=
-  (∃ (ζ₀ : Fin 4 → ℂ),
-     0 < (ζ₀ 0).im ∧
-     lorentzInner (fun μ => (ζ₀ μ).im) (fun μ => (ζ₀ μ).im) < 0) ∧
-  (∃ (F : (Fin 4 → ℂ) → ℂ),
-     AnalyticOn ℂ F
-       { ζ : Fin 4 → ℂ | 0 < (ζ 0).im ∧
-         lorentzInner (fun μ => (ζ μ).im) (fun μ => (ζ μ).im) < 0 } ∧
-     F (fun _ => 0) = (‖qft.vacuum‖ : ℂ) ^ 2)
+  ∀ (n : ℕ) (α : Fin n → FieldIndex), ∃ F : (Fin n → Fin 4 → ℂ) → ℂ,
+    DifferentiableOn ℂ F (OSSchwartz.orderedTube n) ∧
+      (∀ (z : Fin n → Fin 4 → ℂ) (c : Fin 4 → ℂ), F (fun i μ => z i μ + c μ) = F z) ∧
+      ∀ f : Fin n → SchwartzSpace4,
+        Filter.Tendsto (fun ε : ℝ => ∫ x : Fin n → EuclideanSpace ℝ (Fin 4),
+          F (OSSchwartz.tubeApproach ε x) * ∏ i, ((f i (x i) : ℝ) : ℂ)) (nhdsWithin 0 (Set.Ioi 0))
+            (nhds (smearedWightmanFunction qft (List.ofFn fun i => (α i, f i))))
 
-def BargmannHallWightmanProperty
+theorem wightman_forward_tube_analyticity
     {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    (qft : WightmanTheory FieldIndex H) : Prop :=
-  WightmanForwardTubeProperty qft ∧
-  ∃ (Λ : LorentzGroupC), Λ = LorentzGroupC.negOne
-
-def JostPointReflectionProperty
-    {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    (qft : WightmanTheory FieldIndex H) : Prop :=
-  BargmannHallWightmanProperty qft ∧
-  ∃ (γ : ℝ → LorentzGroupC),
-    γ 0 = LorentzGroupC.one ∧ γ 1 = LorentzGroupC.negOne ∧
-    Continuous (fun t => (γ t).val)
-
-axiom wightman_forward_tube_analyticity_axiom
-    {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    (qft : WightmanTheory FieldIndex H) :
-    WightmanForwardTubeProperty qft
-
-noncomputable def WightmanForwardTubeProperty.tubeBasePoint
-    {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    {qft : WightmanTheory FieldIndex H}
-    (h : WightmanForwardTubeProperty qft) :
-    Fin 4 → ℂ :=
-  h.1.choose
-
-theorem WightmanForwardTubeProperty.tubeBasePoint_im_time_pos
-    {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    {qft : WightmanTheory FieldIndex H}
-    (h : WightmanForwardTubeProperty qft) :
-    0 < (h.tubeBasePoint 0).im :=
-  h.1.choose_spec.1
-
-theorem WightmanForwardTubeProperty.tubeBasePoint_im_in_V_plus
-    {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    {qft : WightmanTheory FieldIndex H}
-    (h : WightmanForwardTubeProperty qft) :
-    lorentzInner
-      (fun μ => (h.tubeBasePoint μ).im)
-      (fun μ => (h.tubeBasePoint μ).im) < 0 :=
-  h.1.choose_spec.2
-
-noncomputable def WightmanForwardTubeProperty.extension
-    {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    {qft : WightmanTheory FieldIndex H}
-    (h : WightmanForwardTubeProperty qft) :
-    (Fin 4 → ℂ) → ℂ :=
-  h.2.choose
-
-theorem WightmanForwardTubeProperty.extension_analytic_on_tube
-    {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    {qft : WightmanTheory FieldIndex H}
-    (h : WightmanForwardTubeProperty qft) :
-    AnalyticOn ℂ h.extension
-      { ζ : Fin 4 → ℂ | 0 < (ζ 0).im ∧
-        lorentzInner (fun μ => (ζ μ).im) (fun μ => (ζ μ).im) < 0 } :=
-  h.2.choose_spec.1
-
-theorem WightmanForwardTubeProperty.extension_origin_value
-    {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    {qft : WightmanTheory FieldIndex H}
-    (h : WightmanForwardTubeProperty qft) :
-    h.extension (fun _ => 0) = (‖qft.vacuum‖ : ℂ) ^ 2 :=
-  h.2.choose_spec.2
-
-theorem WightmanForwardTubeProperty.extension_origin_eq_one
-    {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    {qft : WightmanTheory FieldIndex H}
-    (h : WightmanForwardTubeProperty qft) :
-    h.extension (fun _ => 0) = (1 : ℂ) := by
-  rw [h.extension_origin_value, qft.vacuum_norm]
-  norm_num
-
-theorem bargmann_hall_wightman_extension_axiom
-    {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    (qft : WightmanTheory FieldIndex H)
-    (_hForwardTube : WightmanForwardTubeProperty qft) :
-    BargmannHallWightmanProperty qft :=
-  ⟨_hForwardTube, ⟨LorentzGroupC.negOne, rfl⟩⟩
-
-theorem BargmannHallWightmanProperty.forwardTube
-    {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    {qft : WightmanTheory FieldIndex H}
-    (h : BargmannHallWightmanProperty qft) :
+    {qft : WightmanTheory FieldIndex H} (hF : HermitianCyclicFields qft) :
     WightmanForwardTubeProperty qft :=
-  h.1
-
-noncomputable def BargmannHallWightmanProperty.extensionElement
-    {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    {qft : WightmanTheory FieldIndex H}
-    (h : BargmannHallWightmanProperty qft) :
-    LorentzGroupC :=
-  h.2.choose
-
-theorem BargmannHallWightmanProperty.extensionElement_eq_negOne
-    {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    {qft : WightmanTheory FieldIndex H}
-    (h : BargmannHallWightmanProperty qft) :
-    h.extensionElement = LorentzGroupC.negOne :=
-  h.2.choose_spec
-
-theorem BargmannHallWightmanProperty.extensionElement_val
-    {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    {qft : WightmanTheory FieldIndex H}
-    (h : BargmannHallWightmanProperty qft) :
-    h.extensionElement.val = (-1 : Matrix (Fin 4) (Fin 4) ℂ) := by
-  rw [h.extensionElement_eq_negOne]
-  rfl
-
-theorem BargmannHallWightmanProperty.extensionElement_ne_one
-    {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    {qft : WightmanTheory FieldIndex H}
-    (h : BargmannHallWightmanProperty qft) :
-    h.extensionElement.val ≠ (1 : Matrix (Fin 4) (Fin 4) ℂ) := by
-  rw [h.extensionElement_val]
-  intro heq
-  have h00 : ((-1 : Matrix (Fin 4) (Fin 4) ℂ) 0 0) = ((1 : Matrix (Fin 4) (Fin 4) ℂ) 0 0) :=
-    congrFun (congrFun heq 0) 0
-  rw [Matrix.one_apply_eq] at h00
-  rw [Matrix.neg_apply, Matrix.one_apply_eq] at h00
-  exact absurd h00 (by norm_num)
-
-theorem jost_point_total_reflection_axiom
-    {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    (qft : WightmanTheory FieldIndex H)
-    (_hExtendedTube : BargmannHallWightmanProperty qft) :
-    JostPointReflectionProperty qft :=
-  ⟨_hExtendedTube, negI_in_identityComponent⟩
+  PCT.exists_continuation hF
 
 structure IsPCTOperator
     {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
@@ -220,126 +81,19 @@ structure IsPCTOperator
       ∑ β, hF.pctMatrix (hF.starIndex α) β • (qft.fieldMap β (totalReflect f)
         ⟨Θ.toFun v, qft.vacuumDomain_le_commonDomain (domain_stable v hv)⟩ : H)
 
-def WightmanReconstructionAntiunitaryProperty
-    {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    (qft : WightmanTheory FieldIndex H) (hF : HermitianCyclicFields qft) : Prop :=
-  JostPointReflectionProperty qft ∧ ∃ Θ : CPTOperator H, IsPCTOperator hF Θ
-
-axiom wightman_reconstruction_antiunitary_axiom
-    {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    (qft : WightmanTheory FieldIndex H) (hF : HermitianCyclicFields qft)
-    (_hJostIdentity : JostPointReflectionProperty qft) :
-    WightmanReconstructionAntiunitaryProperty qft hF
-
-noncomputable def WightmanReconstructionAntiunitaryProperty.cptOperator
-    {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    {qft : WightmanTheory FieldIndex H} {hF : HermitianCyclicFields qft}
-    (h : WightmanReconstructionAntiunitaryProperty qft hF) :
-    CPTOperator H :=
-  h.2.choose
-
-theorem WightmanReconstructionAntiunitaryProperty.cptOperator_isPCTOperator
-    {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    {qft : WightmanTheory FieldIndex H} {hF : HermitianCyclicFields qft}
-    (h : WightmanReconstructionAntiunitaryProperty qft hF) :
-    IsPCTOperator hF h.cptOperator :=
-  h.2.choose_spec
-
-theorem WightmanReconstructionAntiunitaryProperty.cptOperator_vacuum
-    {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    {qft : WightmanTheory FieldIndex H} {hF : HermitianCyclicFields qft}
-    (h : WightmanReconstructionAntiunitaryProperty qft hF) :
-    h.cptOperator.toFun qft.vacuum = qft.vacuum :=
-  h.cptOperator_isPCTOperator.vacuum_fixed
-
-theorem WightmanReconstructionAntiunitaryProperty.cptOperator_domain
-    {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    {qft : WightmanTheory FieldIndex H} {hF : HermitianCyclicFields qft}
-    (h : WightmanReconstructionAntiunitaryProperty qft hF) :
-    ∀ (v : H), v ∈ qft.vacuumDomain → h.cptOperator.toFun v ∈ qft.vacuumDomain :=
-  h.cptOperator_isPCTOperator.domain_stable
-
-theorem WightmanReconstructionAntiunitaryProperty.cptOperator_intertwine
-    {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    {qft : WightmanTheory FieldIndex H} {hF : HermitianCyclicFields qft}
-    (h : WightmanReconstructionAntiunitaryProperty qft hF) :
-    ∀ (g : PoincareCover) (v : H),
-      h.cptOperator.toFun (qft.poincareRep g v) =
-      qft.poincareRep ((-g.1 : MinkowskiSpace), g.2) (h.cptOperator.toFun v) :=
-  h.cptOperator_isPCTOperator.poincare_reversal
-
-theorem WightmanReconstructionAntiunitaryProperty.cptOperator_preserves_norm
-    {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    {qft : WightmanTheory FieldIndex H} {hF : HermitianCyclicFields qft}
-    (h : WightmanReconstructionAntiunitaryProperty qft hF) (x : H) :
-    ‖h.cptOperator.toFun x‖ = ‖x‖ :=
-  h.cptOperator.preserves_norm x
-
-theorem WightmanReconstructionAntiunitaryProperty.cptOperator_bijective
-    {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    {qft : WightmanTheory FieldIndex H} {hF : HermitianCyclicFields qft}
-    (h : WightmanReconstructionAntiunitaryProperty qft hF) :
-    Function.Bijective h.cptOperator.toFun :=
-  h.cptOperator.bijective
-
-theorem WightmanReconstructionAntiunitaryProperty.cptOperator_self_inverse
-    {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    {qft : WightmanTheory FieldIndex H} {hF : HermitianCyclicFields qft}
-    (h : WightmanReconstructionAntiunitaryProperty qft hF) (x : H) :
-    h.cptOperator.toFun (h.cptOperator.toFun x) = x :=
-  h.cptOperator.involution x
-
-theorem WightmanReconstructionAntiunitaryProperty.cptOperator_inner_swap
-    {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    {qft : WightmanTheory FieldIndex H} {hF : HermitianCyclicFields qft}
-    (h : WightmanReconstructionAntiunitaryProperty qft hF) (x y : H) :
-    @inner ℂ H _ (h.cptOperator.toFun x) y =
-    @inner ℂ H _ (h.cptOperator.toFun y) x := by
-  conv_lhs => rw [← h.cptOperator.involution y]
-  exact h.cptOperator.antiunitary x (h.cptOperator.toFun y)
-
-theorem BargmannHallWightmanProperty.feeds_jost_point
-    {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    (qft : WightmanTheory FieldIndex H)
-    (hForwardTube : WightmanForwardTubeProperty qft) :
-    JostPointReflectionProperty qft :=
-  jost_point_total_reflection_axiom qft
-    (bargmann_hall_wightman_extension_axiom qft hForwardTube)
-
-theorem BargmannHallWightmanProperty.feeds_wightman_reconstruction
-    {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    (qft : WightmanTheory FieldIndex H) (hF : HermitianCyclicFields qft)
-    (hForwardTube : WightmanForwardTubeProperty qft) :
-    WightmanReconstructionAntiunitaryProperty qft hF :=
-  wightman_reconstruction_antiunitary_axiom qft hF
-    (BargmannHallWightmanProperty.feeds_jost_point qft hForwardTube)
-
 theorem jost_cpt_theorem {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     (qft : WightmanTheory FieldIndex H) (hF : HermitianCyclicFields qft) :
     ∃ Θ : CPTOperator H, IsPCTOperator hF Θ := by
-  have hA : WightmanForwardTubeProperty qft :=
-    wightman_forward_tube_analyticity_axiom qft
-  have hB : BargmannHallWightmanProperty qft :=
-    bargmann_hall_wightman_extension_axiom qft hA
-  have hC : JostPointReflectionProperty qft :=
-    jost_point_total_reflection_axiom qft hB
-  have hD : WightmanReconstructionAntiunitaryProperty qft hF :=
-    wightman_reconstruction_antiunitary_axiom qft hF hC
-  exact hD.2
+  obtain ⟨Θ, h1, h2, h3, h4, h5⟩ := PCT.exists_reflection hF
+  have hstable : ∀ v, v ∈ qft.vacuumDomain → Θ v ∈ qft.vacuumDomain := fun v hv => by
+    obtain ⟨y, h6, h7, -⟩ := h5 ⟨v, qft.vacuumDomain_le_commonDomain hv⟩ hv
+    exact h7 ▸ h6
+  refine ⟨⟨Θ, fun α β x y => ?_, h1, h2⟩, h3, h4, hstable, fun α f v hv => ?_⟩
+  · rw [map_add, LinearIsometry.map_smulₛₗ, LinearIsometry.map_smulₛₗ]
+  · obtain ⟨⟨y, hy⟩, h6, h7, h8⟩ := h5 ⟨v, qft.vacuumDomain_le_commonDomain hv⟩ hv
+    obtain rfl : y = Θ v := h7
+    exact h8 α f
 
 theorem cpt_theorem_unconditional {FieldIndex : Type*} [Fintype FieldIndex] [DecidableEq FieldIndex]
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
@@ -559,25 +313,6 @@ assert_no_sorry cplear_mass_test_bound_pos
 assert_no_sorry cpt_theorem_unconditional
 assert_no_sorry exists_translation_reversing_cpt
 assert_no_sorry cpt_implies_equal_masses_unconditional
-assert_no_sorry WightmanReconstructionAntiunitaryProperty.cptOperator_isPCTOperator
-assert_no_sorry WightmanReconstructionAntiunitaryProperty.cptOperator_vacuum
-assert_no_sorry WightmanReconstructionAntiunitaryProperty.cptOperator_domain
-assert_no_sorry WightmanReconstructionAntiunitaryProperty.cptOperator_intertwine
-assert_no_sorry WightmanReconstructionAntiunitaryProperty.cptOperator_preserves_norm
-assert_no_sorry WightmanReconstructionAntiunitaryProperty.cptOperator_bijective
-assert_no_sorry WightmanReconstructionAntiunitaryProperty.cptOperator_self_inverse
-assert_no_sorry WightmanReconstructionAntiunitaryProperty.cptOperator_inner_swap
-assert_no_sorry bargmann_hall_wightman_extension_axiom
-assert_no_sorry BargmannHallWightmanProperty.forwardTube
-assert_no_sorry BargmannHallWightmanProperty.extensionElement_eq_negOne
-assert_no_sorry BargmannHallWightmanProperty.extensionElement_val
-assert_no_sorry BargmannHallWightmanProperty.extensionElement_ne_one
-assert_no_sorry BargmannHallWightmanProperty.feeds_jost_point
-assert_no_sorry BargmannHallWightmanProperty.feeds_wightman_reconstruction
-assert_no_sorry WightmanForwardTubeProperty.tubeBasePoint_im_time_pos
-assert_no_sorry WightmanForwardTubeProperty.tubeBasePoint_im_in_V_plus
-assert_no_sorry WightmanForwardTubeProperty.extension_analytic_on_tube
-assert_no_sorry WightmanForwardTubeProperty.extension_origin_value
-assert_no_sorry WightmanForwardTubeProperty.extension_origin_eq_one
 assert_no_sorry jost_cpt_theorem
+assert_no_sorry wightman_forward_tube_analyticity
 end PhysProof

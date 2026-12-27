@@ -1,9 +1,9 @@
 {
   "note": "Written by physproof-live/scripts/docs_gate.py. Do not edit.",
-  "measured_on_top_of": "d771305513372adc7c231c7d0be7e0888af597cb",
+  "measured_on_top_of": "37becc73bc10159fb2db667480edb764476e8846",
   "facts": {
     "project_lean_files": {
-      "value": "1901",
+      "value": "1907",
       "command": "git ls-files '*.lean' | grep -vc '^vendor/'"
     },
     "vendored_lean_files": {
@@ -11,7 +11,7 @@
       "command": "git ls-files 'vendor/*.lean' | wc -l"
     },
     "lean_files": {
-      "value": "11713",
+      "value": "11719",
       "command": "git ls-files '*.lean' | wc -l"
     },
     "headlines_whole": {
@@ -23,12 +23,12 @@
       "command": "grep -cE '^ +status: clauses$' formalization.yaml"
     },
     "headlines_special_case": {
-      "value": "40",
+      "value": "41",
       "command": "grep -cE '^ +status: special_case$' formalization.yaml"
     },
     "headlines_conditional_on": {
-      "value": "1",
-      "command": "grep -cE '^ +status: conditional_on$' formalization.yaml"
+      "value": "0",
+      "command": "awk '/^ +status: conditional_on$/ {n++} END {print n+0}' formalization.yaml"
     },
     "headlines_toy_model": {
       "value": "20",
@@ -75,11 +75,11 @@
       "command": "git ls-files 'docs/blueprints/*.md' | wc -l"
     },
     "audited_decls": {
-      "value": "73490",
+      "value": "73779",
       "command": "sed -nE 's/^error: -- Found [0-9]+ errors in ([0-9]+) declarations \\(plus.* in PhysProof with .*/\\1/p' PhysProof/Validation/RootGates.lean | sort -u"
     },
     "generated_decls": {
-      "value": "61357",
+      "value": "61465",
       "command": "sed -nE 's/^error: -- Found .*\\(plus ([0-9]+) automatically generated ones\\) in PhysProof with .*/\\1/p' PhysProof/Validation/RootGates.lean | sort -u"
     },
     "simp_all": {
