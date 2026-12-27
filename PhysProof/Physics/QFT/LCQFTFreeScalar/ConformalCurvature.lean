@@ -2,7 +2,7 @@ import PhysProof.Physics.QFT.LCQFTFreeScalar.ConformalRegion
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
-/-! Scalar curvature in two coordinates from Christoffel symbols, its value `box2 (log w) / w` for the metric `w · (-dt² + dx²)`, and three curved conformal regions: a de Sitter patch, expanding universes, and a Gaussian plane. -/
+/-! Scalar curvature of conformally flat 1+1D metrics — Computed from Christoffel symbols; a de Sitter patch, expanding universes and a Gaussian plane as curved examples. -/
 
 noncomputable section
 

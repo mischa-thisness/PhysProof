@@ -8,7 +8,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
-/-! Volterra equation `h = (g - W · ∫∫ h) / 4` on the plane in null coordinates, for smooth `g` and `W` of any size: a smooth solution by Picard iteration, with retarded support. -/
+/-! Volterra equation in null coordinates — Solves `h = (g - W · ∫∫ h) / 4` on the plane by Picard iteration for smooth `g` and `W` of any size. -/
 
 noncomputable section
 

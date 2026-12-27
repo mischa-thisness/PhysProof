@@ -3,7 +3,7 @@ import PhysProof.Physics.QFT.LCQFTFreeScalar.PotentialVolterra
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Retarded and advanced solutions of `(∂ₜ² - ∂ₓ² + V) φ = f` on the flat 1+1D plane, for every smooth potential `V` and every smooth compactly supported source `f`. -/
+/-! Wave equation with a smooth potential on the flat 1+1D plane — Retarded and advanced solutions of `(∂ₜ² - ∂ₓ² + V) φ = f` for compactly supported smooth `f`. -/
 
 noncomputable section
 

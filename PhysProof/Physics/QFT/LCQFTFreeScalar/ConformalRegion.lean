@@ -1,6 +1,6 @@
 import PhysProof.Physics.QFT.LCQFTFreeScalar.Minkowski2LCQFT
 
-/-! Conformally flat 1+1D regions: an open causally convex subset of the flat plane with the metric `factor · (-dt² + dx²)`, a smooth positive factor on the region. Only this class of curved spacetimes is covered. -/
+/-! Conformally flat 1+1D regions — An open causally convex part of the flat plane with metric `factor · (-dt² + dx²)`, `factor` smooth and positive on it. -/
 
 noncomputable section
 

@@ -4,7 +4,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Conformal rescaling of smooth globally hyperbolic spacetimes: same causal order, hence again globally hyperbolic. Applied to the flat plane it gives the 1+1D metrics `w (-dt² + dx²)` for smooth positive `w` on the whole plane. -/
+/-! Conformally rescaled smooth spacetimes — Same causal order, again globally hyperbolic; gives the metrics `w (-dt² + dx²)` for smooth positive `w` on the whole plane. -/
 
 noncomputable section
 

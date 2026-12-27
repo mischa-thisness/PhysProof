@@ -3,7 +3,7 @@ import PhysProof.Physics.QFT.LCQFTFreeScalar.ConformalFunctor
 import PhysProof.Physics.QFT.LCQFTFreeScalar.PotentialWave
 import PhysProof.Physics.QFT.LCQFTFreeScalar.RegionPotentialGreen
 
-/-! Free scalar field with any mass and curvature coupling, `(-□_g + m² + ξR)φ = 0`, as a locally covariant theory on conformally flat 1+1D regions and their isometric embeddings. No other spacetimes, no interactions. -/
+/-! Free field with mass and curvature coupling — `(-□_g + m² + ξR)φ = 0` as a locally covariant theory on conformally flat 1+1D regions; no other spacetimes. -/
 
 noncomputable section
 

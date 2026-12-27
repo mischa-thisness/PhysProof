@@ -2,7 +2,7 @@ import PhysProof.Physics.QFT.LCQFTFreeScalar.ConformalMorphism
 import PhysProof.Physics.QFT.LCQFTFreeScalar.ConformalRescaling
 import PhysProof.Physics.QFT.LCQFTFreeScalar.RegionTimeSlice
 
-/-! Massless scalar field as a locally covariant theory on conformally flat 1+1D regions and their isometric embeddings: functor, Einstein causality, time slice. No mass, no other dimension, no metric outside this class. -/
+/-! Massless field on conformally flat 1+1D regions — A functor on isometric embeddings with Einstein causality and time slice; no mass and no other metrics. -/
 
 noncomputable section
 

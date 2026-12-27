@@ -1,7 +1,7 @@
 import PhysProof.Physics.QFT.LCQFTFreeScalar.ConformalRegion
 import Batteries.Tactic.OpenPrivate
 
-/-! Time slice for any Green-hyperbolic system on a flat 1+1D region that contains all smooth functions; the wave operator is arbitrary. The proof uses only causal supports and compactness. The region's causal order is that of the flat plane. -/
+/-! Time slice for any wave operator on a flat 1+1D region — Uses only causal supports and compactness, for systems that contain all smooth functions. -/
 
 noncomputable section
 

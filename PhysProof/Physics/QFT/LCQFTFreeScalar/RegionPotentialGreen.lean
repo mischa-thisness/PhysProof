@@ -2,7 +2,7 @@ import PhysProof.Physics.QFT.LCQFTFreeScalar.ConformalRegion
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Green operators of `□ + V` on open causally convex regions of the flat plane, `V` smooth on the region only. Solvability for globally smooth potentials on the plane is an explicit hypothesis of every result. -/
+/-! Green operators of `□ + V` on flat 1+1D regions — `V` is smooth on the region only; solvability on the whole plane is an explicit hypothesis here. -/
 
 noncomputable section
 

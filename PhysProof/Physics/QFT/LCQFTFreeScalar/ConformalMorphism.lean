@@ -1,6 +1,6 @@
 import PhysProof.Physics.QFT.LCQFTFreeScalar.ConformalRegion
 
-/-! Isometric embeddings between conformally flat 1+1D regions: null-diagonal differential, covariance of the curved wave operator and of the curved volume, push-forward of test functions and pull-back of smooth functions. -/
+/-! Isometric embeddings of conformally flat 1+1D regions — The curved wave operator and volume are covariant; push-forward and pull-back of functions. -/
 
 noncomputable section
 

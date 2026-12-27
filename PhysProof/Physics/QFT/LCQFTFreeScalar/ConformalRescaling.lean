@@ -1,6 +1,6 @@
 import PhysProof.Physics.QFT.LCQFTFreeScalar.ConformalRegion
 
-/-! Massless scalar field on conformally flat 1+1D regions. The construction rescales the flat field and works because the massless field is conformally invariant in 1+1D. No mass term, other dimension or other metric is covered. -/
+/-! Massless field on one conformally flat 1+1D region — Rescales the flat field, which works because the massless field is conformally invariant in 1+1D. -/
 
 noncomputable section
 

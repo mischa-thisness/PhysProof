@@ -1,6 +1,6 @@
 import PhysProof.Physics.QFT.LCQFTFreeScalar.ConformalCurvature
 
-/-! Isometric embeddings between conformally flat 1+1D regions preserve scalar curvature, so neither the de Sitter patch nor the Gaussian plane has such an embedding into a flat region. -/
+/-! Isometric embeddings preserve scalar curvature — Conformally flat 1+1D regions only; the de Sitter patch and the Gaussian plane embed in no flat region. -/
 
 noncomputable section
 

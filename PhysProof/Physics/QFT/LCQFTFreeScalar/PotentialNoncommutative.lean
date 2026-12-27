@@ -1,6 +1,6 @@
 import PhysProof.Physics.QFT.LCQFTFreeScalar.KleinGordonFunctor
 
-/-! The free field with mass and curvature coupling on a conformally flat 1+1D region has a noncommutative Weyl algebra whenever the region is nonempty: a smooth nonnegative source in a small enough diamond is never in the range of the wave operator on test functions. -/
+/-! The massive curved field is noncommutative — Every nonempty conformally flat 1+1D region has sources outside the range of the wave operator. -/
 
 noncomputable section
 
