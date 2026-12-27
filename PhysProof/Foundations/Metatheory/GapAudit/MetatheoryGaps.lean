@@ -70,13 +70,14 @@ theorem compression_is_not_understanding_holds :
 theorem optimal_compressor_unrealizable_holds :
     type_of% @PhysProof.Metatheory.Compression.optimal_compressor_unrealizable := by
   intro α _ p
-  rcases isEmpty_or_nonempty α with hα | ⟨a⟩
+  rcases isEmpty_or_nonempty α with hα | hne
   · exfalso
     haveI := hα
     have h := p.sum_one
     rw [Finset.univ_eq_empty, Finset.sum_empty] at h
     exact zero_ne_one h
-  · refine ⟨fun ℓ => ℓ = fun _ => 0, fun _ => 0, rfl, fun _ => 1, ?_⟩
+  · obtain ⟨a⟩ := hne
+    refine ⟨fun ℓ => ℓ = fun _ => 0, fun _ => 0, rfl, fun _ => 1, ?_⟩
     intro h
     have h1 : (1 : ℕ) = 0 := congrFun h a
     exact absurd h1 (by decide)
