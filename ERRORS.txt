@@ -1,25 +1,17 @@
 branch claude/burst-sorries
-commit 908a39da8f41900d12512cdb5496beacbeae7c5d
+commit 1c7fc1c2145edb3a5f18816f027c6f3696193ca7
 base   87dc11c5903f862425c62882127b18f743f641ce
 
 PASS    PhysProof/Foundations/Complexity/NPcoNPPartial.lean
 PASS    PhysProof/Foundations/Complexity/RandomSATUpperPartial.lean
 PASS    PhysProof/Foundations/Metatheory/GapAudit/AwarenessGaps.lean
-FAIL    PhysProof/Foundations/Metatheory/GapAudit/AwarenessGapsRestated.lean
-FAIL    PhysProof/Foundations/Metatheory/GapAudit/MetatheoryGaps.lean
+PASS    PhysProof/Foundations/Metatheory/GapAudit/AwarenessGapsRestated.lean
+PASS    PhysProof/Foundations/Metatheory/GapAudit/MetatheoryGaps.lean
 PASS    PhysProof/Foundations/Metatheory/GapAudit/MetatheoryGapsRestated.lean
+PASS    PhysProof/Foundations/Metatheory/GapAudit/NonDyadicCoding.lean
 PASS    PhysProof/Targets/Grid/GridAreaLawPartial.lean
 
-passed 5, failed 2, blocked 0 (a file is blocked if a file it imports failed)  31s
+passed 8, failed 0, blocked 0 (a file is blocked if a file it imports failed)  8s
 
 
-error: PhysProof/Foundations/Metatheory/GapAudit/AwarenessGapsRestated.lean:91:2: Unknown identifier `PhysProof.GapAudit.predicate_extension_gap_holds`
-error: PhysProof/Foundations/Metatheory/GapAudit/MetatheoryGaps.lean:81:40: Application type mismatch: The argument
-  a
-has type
-  Nonempty α
-of sort `Prop` but is expected to have type
-  α
-of sort `Type` in the application
-  congrFun h a
-error: build failed
+
