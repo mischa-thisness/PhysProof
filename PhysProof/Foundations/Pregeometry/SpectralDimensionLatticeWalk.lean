@@ -3,6 +3,7 @@ import PhysProof.Util.AssertPureKernel
 import Mathlib.Algebra.BigOperators.Pi
 import Mathlib.Algebra.Ring.Int.Units
 import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Algebra.GroupWithZero.Units.Fintype
 import Mathlib.Data.Fintype.Units
 import Mathlib.Data.Fintype.Powerset
 import Mathlib.Data.Nat.Choose.Central
