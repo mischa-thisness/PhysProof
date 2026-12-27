@@ -2,9 +2,10 @@ import PhysProof.Linter
 import PhysProof.Algebra.LieGroup.SU2Irreps
 import Mathlib.Combinatorics.SimpleGraph.Basic
 import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Util.AssertNoSorry
 
-/-! Spin Networks and LQG Operators — A spin network is a graph with edges labeled by SU(2) irreducible representations (spin-j, with j a half-integer) and vertices labeled. -/
+/-! Spin Networks and LQG Operators — A spin network is a graph with edges labeled by SU(2) irreducible representations (spin-j, j a half-integer). volumeEigenvalue is a toy formula: it scales like a volume, but is not the LQG spectrum. -/
 
 namespace PhysProof.Pregeometry
 
@@ -102,7 +103,7 @@ theorem areaSpectrum_discrete {gamma_lP2 : ℝ} (hg : 0 < gamma_lP2)
 
 noncomputable def volumeEigenvalue (gamma_lP2 : ℝ) (edges : List SpinLabel) : ℝ :=
   if 4 ≤ edges.length then
-    (8 * Real.pi * gamma_lP2) ^ (3 : ℕ) / 48 *
+    (8 * Real.pi * gamma_lP2) ^ (3 / 2 : ℝ) / 48 *
       Real.sqrt (edges.map (fun j => (j : ℝ) * ((j : ℝ) + 2))).sum
   else 0
 
