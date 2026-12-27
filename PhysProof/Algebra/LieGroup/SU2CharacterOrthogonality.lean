@@ -1,7 +1,7 @@
 import PhysProof.Algebra.LieGroup.SU2HaarOrthogonality
 import PhysProof.Algebra.LieGroup.SU2CharacterSphere
 
-/-! Orthonormality of SU(2) characters — The Haar integral of two spin characters is a Kronecker delta. -/
+/-! Orthonormality of SU(2) characters — Haar integrals of character products are 0 or 1. -/
 
 noncomputable section
 open scoped BigOperators
