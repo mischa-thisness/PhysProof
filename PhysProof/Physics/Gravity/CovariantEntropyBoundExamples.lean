@@ -6,7 +6,7 @@ import Mathlib.Util.AssertNoSorry
 import PhysProof.Physics.Gravity.CovariantEntropyBoundSurface
 import PhysProof.Util.AssertPureKernel
 
-/-! Covariant Entropy Bound: Examples and Optimality — Uniform matter focusing gives light-sheets of positive entropy, and concentrated focusing shows that the constant 1/4G cannot be lowered. -/
+/-! Covariant Entropy Bound: Examples and Optimality — With the largest entropy flux the FMW condition allows, concentrated focusing shows that this condition gives no constant below 1/4G. The examples are functions, not spacetimes. -/
 
 open MeasureTheory Set Filter Topology
 

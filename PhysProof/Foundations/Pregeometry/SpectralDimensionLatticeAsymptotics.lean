@@ -10,7 +10,7 @@ import Mathlib.Analysis.SpecialFunctions.Stirling
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Util.AssertNoSorry
 
-/-! Spectral dimension of lattice walks — The return probability of the d-dimensional lattice walk decays like (πt)^(-d/2), so its spectral dimension converges to d. -/
+/-! Spectral dimension of a lattice walk — If every coordinate moves by ±1 at each step (not the nearest-neighbour walk), the return probability after 2t steps decays like (πt)^(-d/2) and the even-time spectral dimension tends to d. -/
 
 open Filter Topology
 

@@ -1,7 +1,7 @@
 import PhysProof.Linter
 import PhysProof.Physics.QFT.Constructive.LatticeFreeFieldEuclideanLimit
 
-/-! Lattice Free Field, Rate of Symmetry Recovery — The lattice two-point form of the free field differs from the Euclidean invariant one by at most a constant times the square of the lattice spacing. -/
+/-! Lattice Free Field, Rate of Symmetry Recovery — For m > 0 the momentum-space two-point form is within C a² of the Euclidean invariant one; C depends on the mass and test functions. No rate is proved for sums over sites. -/
 
 noncomputable section
 

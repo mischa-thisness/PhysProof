@@ -6,7 +6,7 @@ import Mathlib.Topology.Algebra.Module.FiniteDimension
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Dense Limit Fails in the Minkowski Plane — With one space dimension, two dense embeddings with the same causal order need not be related by any affine map, so the order alone does not fix the geometry up to scale. -/
+/-! Order Alone Is Not Enough in the Minkowski Plane — With one space dimension, two dense families with the same causal order need not be related by an affine map. Density is not used, so this does not refute the Hauptvermutung. -/
 
 namespace PhysProof
 
@@ -32,7 +32,7 @@ theorem lightConeEquiv_sinh_not_affine (F : ℝ × ℝ →ₗ[ℝ] ℝ × ℝ) (
   have h5 : 1 < Real.cosh 1 := Real.one_lt_cosh.2 one_ne_zero
   nlinarith
 
-theorem hauptvermutung_dense_limit_fails_minkowski_plane : ∃ x y : ℕ → ℝ × ℝ,
+theorem dense_same_order_not_affine_minkowski_plane : ∃ x y : ℕ → ℝ × ℝ,
     DenseRange x ∧ DenseRange y ∧
       (∀ i j, PlanePrecedes (x i) (x j) ↔ PlanePrecedes (y i) (y j)) ∧
       ¬ ∃ (F : ℝ × ℝ →ₗ[ℝ] ℝ × ℝ) (a : ℝ × ℝ), ∀ i, y i = F (x i) + a := by
@@ -50,5 +50,5 @@ end LCQFT
 
 end PhysProof
 
-assert_no_sorry PhysProof.LCQFT.hauptvermutung_dense_limit_fails_minkowski_plane
-assert_pure_kernel PhysProof.LCQFT.hauptvermutung_dense_limit_fails_minkowski_plane
+assert_no_sorry PhysProof.LCQFT.dense_same_order_not_affine_minkowski_plane
+assert_pure_kernel PhysProof.LCQFT.dense_same_order_not_affine_minkowski_plane

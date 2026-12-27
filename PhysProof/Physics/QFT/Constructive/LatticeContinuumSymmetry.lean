@@ -4,7 +4,7 @@ import PhysProof.Physics.QFT.Constructive.HypercubicRotationDensity
 import Mathlib.Topology.Algebra.InfiniteSum.Constructions
 import Mathlib.Util.AssertNoSorry
 
-/-! Lattice continuum symmetry — Uniformly bounded lattice n-point functionals gain all translations in the limit, and all of E(d) once one irrational rotation is restored. -/
+/-! Lattice continuum symmetry — A convergent, uniformly bounded, hypercubic invariant lattice family gains all translations, and all of E(d) if one irrational rotation is restored. Convergence and that rotation are hypotheses. -/
 
 open Filter Topology SchwartzMap
 

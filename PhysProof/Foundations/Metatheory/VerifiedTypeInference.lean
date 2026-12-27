@@ -4,13 +4,13 @@ import PhysProof.Foundations.Metatheory.VerifiedTypeInferenceCore
 import PhysProof.Util.AssertPureKernel
 import Mathlib.Util.AssertNoSorry
 
-/-! Verified type inference — A real fuel-bounded type checker for VExpr, proved sound for HasType in every environment and context; it is incomplete and never unfolds definitions or uses the defeqs field. -/
+/-! Verified type inference — A real fuel-bounded checker for VExpr, sound for HasType but incomplete: it never uses defeqs. The former axiom `typeCheck_sound` was about a stub that accepts nothing, so it is withdrawn, not proved. -/
 
 namespace PhysProof.Metatheory
 
 open Lean4LeanAdapter
 
-theorem typeCheck_sound_of_never_accepts (env : VEnv) (decl : VConstant) (fuel : Nat) :
+theorem typeCheck_stub_sound (env : VEnv) (decl : VConstant) (fuel : Nat) :
     typeCheck env decl fuel = .accepted →
       ∃ u : VLevel, HasType env decl.uvars [] decl.type (.sort u) :=
   fun h => nomatch h
@@ -92,8 +92,8 @@ theorem checkConstant_sound (env : VEnv) (decl : VConstant) (fuel : Nat)
 
 end VerifiedInference
 
-assert_no_sorry typeCheck_sound_of_never_accepts
-assert_pure_kernel typeCheck_sound_of_never_accepts
+assert_no_sorry typeCheck_stub_sound
+assert_pure_kernel typeCheck_stub_sound
 assert_no_sorry VerifiedInference.infer_sound
 assert_pure_kernel VerifiedInference.infer_sound
 assert_no_sorry VerifiedInference.isDefEq_sound

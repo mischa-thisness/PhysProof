@@ -5,7 +5,7 @@ import Mathlib.Topology.MetricSpace.ProperSpace
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Dense-Limit Hauptvermutung in Minkowski Space — Two dense embeddings of one causal order into four-dimensional Minkowski space differ by a unique Lorentz map with dilation and translation. -/
+/-! Causal Order of Dense Point Families in Minkowski Space — In flat 4D the same causal order fixes a dense family up to a unique Lorentz map, dilation and shift. It is no causal set, so the Hauptvermutung stays open. -/
 
 namespace PhysProof
 
@@ -214,14 +214,14 @@ theorem exists_causalIso_of_dense (hx : DenseRange x) (hy : DenseRange y)
   exact ⟨F, fun p q => ⟨(hf p).symm.precedes hx (hf q).symm, (hf p).precedes hy (hf q)⟩,
     fun i => (hf (x i)).unique hy (chronological_iff_of_same_order hx hy hxy i)⟩
 
-theorem hauptvermutung_minkowski_dense_limit (hx : DenseRange x) (hy : DenseRange y)
+theorem dense_same_order_unique_causal_iso_minkowski (hx : DenseRange x) (hy : DenseRange y)
     (hxy : ∀ i j, MinkowskiPrecedes (x i) (x j) ↔ MinkowskiPrecedes (y i) (y j)) :
     ∃! F : MinkowskiSpace ≃ MinkowskiSpace, IsCausalIso F ∧ ∀ i, F (x i) = y i := by
   obtain ⟨F, hF, hFx⟩ := exists_causalIso_of_dense hx hy hxy
   refine ⟨F, ⟨hF, hFx⟩, fun G ⟨hG, hGx⟩ => DFunLike.coe_injective ?_⟩
   exact hx.equalizer hG.continuous hF.continuous (funext fun i => (hGx i).trans (hFx i).symm)
 
-theorem same_order_iff_lorentz_dilation_minkowski_dense_limit (hx : DenseRange x)
+theorem dense_same_order_iff_lorentz_dilation_minkowski (hx : DenseRange x)
     (hy : DenseRange y) :
     (∀ i j, MinkowskiPrecedes (x i) (x j) ↔ MinkowskiPrecedes (y i) (y j)) ↔
       ∃ c : ℝ, 0 < c ∧ ∃ L : MinkowskiSpace →ₗ[ℝ] MinkowskiSpace,
@@ -256,7 +256,7 @@ end LCQFT
 
 end PhysProof
 
-assert_no_sorry PhysProof.LCQFT.hauptvermutung_minkowski_dense_limit
-assert_no_sorry PhysProof.LCQFT.same_order_iff_lorentz_dilation_minkowski_dense_limit
-assert_pure_kernel PhysProof.LCQFT.hauptvermutung_minkowski_dense_limit
-assert_pure_kernel PhysProof.LCQFT.same_order_iff_lorentz_dilation_minkowski_dense_limit
+assert_no_sorry PhysProof.LCQFT.dense_same_order_unique_causal_iso_minkowski
+assert_no_sorry PhysProof.LCQFT.dense_same_order_iff_lorentz_dilation_minkowski
+assert_pure_kernel PhysProof.LCQFT.dense_same_order_unique_causal_iso_minkowski
+assert_pure_kernel PhysProof.LCQFT.dense_same_order_iff_lorentz_dilation_minkowski

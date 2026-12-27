@@ -5,7 +5,7 @@ import Mathlib.Topology.Connected.Clopen
 import Mathlib.Topology.Maps.Basic
 import Mathlib.Util.AssertNoSorry
 
-/-! Continuity off a Locally Achronal Set — A chronological isomorphism of past- and future-distinguishing spaces is an open embedding on the open dense set of its continuity points, and the complement of that set is locally achronal. -/
+/-! Continuity on an Open Dense Set — Under axioms checked only for flat space, a chronological isomorphism of distinguishing spaces is an open embedding on its continuity points, which near each q include all points related to q. -/
 
 namespace PhysProof.Chronology
 

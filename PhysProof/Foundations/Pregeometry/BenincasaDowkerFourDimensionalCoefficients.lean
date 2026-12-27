@@ -8,7 +8,7 @@ import Mathlib.Tactic
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Benincasa-Dowker Coefficients in Four Dimensions — The general weights at dimension four are (1, -9, 16, -8) times 4/√6, vanish beyond the fourth layer, and give a kernel whose moments of order -1/2, 0 and 1/2 vanish. -/
+/-! Benincasa-Dowker Coefficients in Four Dimensions — `bdCoefficient 4` is (-1, 9, -16, 8) times 4/√6 and vanishes beyond the fourth layer; the kernel's moments of order -1/2, 0 and 1/2 vanish. -/
 
 namespace PhysProof.Pregeometry.BenincasaDowkerFourDimensional
 

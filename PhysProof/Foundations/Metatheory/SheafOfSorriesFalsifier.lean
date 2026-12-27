@@ -7,7 +7,7 @@ import PhysProof.CategoryTheory.CechSetCohomologyTriviality
 import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Util.AssertNoSorry
 
-/-! Falsifiers for the sheaf-of-sorries correspondences — The claimed links specified/H1 and axiomDischarged/H2 fail in both directions, since the Čech classes depend only on the import graph. -/
+/-! Counterexamples to the sheaf-of-sorries correspondences — With constant coefficients, specified/H1 and axiomDischarged/H2 are not laws: the classes see only the import graph, and this H2 only detects overlaps. -/
 
 namespace PhysProof.Metatheory.SheafOfSorries
 

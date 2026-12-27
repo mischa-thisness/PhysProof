@@ -4,7 +4,7 @@ import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Normed.Operator.Bilinear
 import Mathlib.Analysis.InnerProductSpace.LinearMap
 
-/-! Maps That Keep Null Cones Are Conformal — A differentiable map between Lorentzian metric fields on open sets that sends null vectors to null vectors pulls one metric back to a unique, equally smooth multiple of the other. -/
+/-! Maps That Keep Null Cones Rescale the Metric — A C¹ map between metric fields, Lorentzian at the source, that sends null vectors to null vectors pulls the metric back to a unique smooth multiple, which may be zero or negative. -/
 
 namespace PhysProof
 

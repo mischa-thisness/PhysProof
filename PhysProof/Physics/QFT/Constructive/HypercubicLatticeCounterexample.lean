@@ -4,7 +4,7 @@ import PhysProof.Physics.QFT.Constructive.HypercubicLimitCounterexample
 import PhysProof.Physics.QFT.Constructive.SchwartzLatticeRiemannSum
 import Mathlib.Util.AssertNoSorry
 
-/-! Hypercubic lattice counterexample — Genuine lattice two-point correlators, invariant and uniformly bounded, whose continuum limit exists but breaks rotations. -/
+/-! Hypercubic lattice counterexample — Invariant, uniformly bounded functions on pairs of lattice points whose continuum limit breaks rotations. They are not positive, so they are not correlators of a real lattice field. -/
 
 open Filter Topology SchwartzMap MeasureTheory
 
@@ -69,7 +69,7 @@ open scoped Classical in
 def axisWeight (N : ℕ) (v : EuclideanSpace ℝ (Fin d)) (x : Fin 2 → Fin d → ℤ) : ℂ :=
   if latticeVector 1 (x 1) = latticeVector 1 (x 0) + ((N : ℝ) + 1) • v then 1 else 0
 
-def axisCorrelator (d N : ℕ) (x : Fin 2 → Fin d → ℤ) : ℂ :=
+def axisPairWeight (d N : ℕ) (x : Fin 2 → Fin d → ℤ) : ℂ :=
   ((N : ℂ) + 1) ^ d * ∑ v ∈ unitLatticeVectors d, axisWeight N v x
 
 theorem latticeVector_add (a : ℝ) (x y : Fin d → ℤ) :
@@ -79,20 +79,20 @@ theorem latticeVector_add (a : ℝ) (x y : Fin d → ℤ) :
   push_cast
   ring
 
-theorem axisCorrelator_translation (N : ℕ) (b : Fin d → ℤ) (x : Fin 2 → Fin d → ℤ) :
-    axisCorrelator d N (fun k => x k + b) = axisCorrelator d N x := by
-  unfold axisCorrelator
+theorem axisPairWeight_translation (N : ℕ) (b : Fin d → ℤ) (x : Fin 2 → Fin d → ℤ) :
+    axisPairWeight d N (fun k => x k + b) = axisPairWeight d N x := by
+  unfold axisPairWeight
   congr 1
   refine Finset.sum_congr rfl fun v _ => ?_
   unfold axisWeight
   refine if_congr ?_ rfl rfl
   rw [latticeVector_add, latticeVector_add, add_right_comm, add_left_inj]
 
-theorem axisCorrelator_hypercubic (N : ℕ) (R : OrthogonalMatrix d) (hR : R ∈ hypercubicGroup d)
+theorem axisPairWeight_hypercubic (N : ℕ) (R : OrthogonalMatrix d) (hR : R ∈ hypercubicGroup d)
     (x y : Fin 2 → Fin d → ℤ)
     (hxy : ∀ k, latticeVector 1 (y k) = rotatePoint R (latticeVector 1 (x k))) :
-    axisCorrelator d N y = axisCorrelator d N x := by
-  unfold axisCorrelator
+    axisPairWeight d N y = axisPairWeight d N x := by
+  unfold axisPairWeight
   congr 1
   symm
   refine Finset.sum_bij' (fun v _ => rotatePoint R v) (fun v _ => rotatePoint R⁻¹ v)
@@ -107,11 +107,10 @@ theorem axisCorrelator_hypercubic (N : ℕ) (R : OrthogonalMatrix d) (hR : R ∈
     exact (rotatePoint_injective_apply R).eq_iff.symm
 
 theorem hasSum_axisWeight (N : ℕ) {v : EuclideanSpace ℝ (Fin d)}
-    (hv : v ∈ unitLatticeVectors d) (f : NPointTest 2 d) :
+    (hint : ∀ i, ∃ m : ℤ, v i = m) (f : NPointTest 2 d) :
     HasSum (fun x : Fin 2 → Fin d → ℤ => (inverseSpacing N : ℂ) ^ d *
         (axisWeight N v x * f fun k => latticeVector (inverseSpacing N) (x k)))
       (latticeRiemann d N (pairPull v f)) := by
-  obtain ⟨hint, -⟩ := (mem_unitLatticeVectors v).1 hv
   choose m hm using hint
   let w : Fin d → ℤ := fun i => ((N : ℤ) + 1) * m i
   let j : (Fin d → ℤ) → Fin 2 → Fin d → ℤ := fun z k => if k = 0 then z else z + w
@@ -167,8 +166,9 @@ theorem hasSum_axisWeight (N : ℕ) {v : EuclideanSpace ℝ (Fin d)}
     rw [Function.comp_apply, h1, h2, one_mul, pairPull_apply]
 
 theorem axisLatticeFunctional_eq_smear (N : ℕ) (f : NPointTest 2 d) :
-    axisLatticeFunctional d N f = latticeSmear 2 d (inverseSpacing N) (axisCorrelator d N) f := by
-  have h := hasSum_sum fun v (hv : v ∈ unitLatticeVectors d) => hasSum_axisWeight N hv f
+    axisLatticeFunctional d N f = latticeSmear 2 d (inverseSpacing N) (axisPairWeight d N) f := by
+  have h := hasSum_sum fun v (hv : v ∈ unitLatticeVectors d) =>
+    hasSum_axisWeight N ((mem_unitLatticeVectors v).1 hv).1 f
   rw [axisLatticeFunctional_apply, ← h.tsum_eq, latticeSmear, ← tsum_mul_left]
   refine tsum_congr fun x => ?_
   have hN : (N : ℂ) + 1 ≠ 0 := by exact_mod_cast Nat.succ_ne_zero N
@@ -178,7 +178,7 @@ theorem axisLatticeFunctional_eq_smear (N : ℕ) (f : NPointTest 2 d) :
     field_simp
   have hp : (inverseSpacing N : ℂ) ^ (2 * d) * ((N : ℂ) + 1) ^ d = (inverseSpacing N : ℂ) ^ d := by
     rw [two_mul, pow_add, mul_assoc, ← mul_pow, hc, one_pow, mul_one]
-  rw [axisCorrelator, ← Finset.mul_sum, ← Finset.sum_mul, ← hp]
+  rw [axisPairWeight, ← Finset.mul_sum, ← Finset.sum_mul, ← hp]
   ring
 
 theorem riemannConstant_nonneg (d : ℕ) : 0 ≤ riemannConstant d := by
@@ -241,7 +241,7 @@ theorem axisLatticeFunctional_tendsto (f : NPointTest 2 d) :
   exact tendsto_finsetSum _ fun v _ => schwartz_lattice_sum_tendsto_integral tendsto_inverseSpacing
     (Eventually.of_forall inverseSpacing_pos) (pairPull v f)
 
-theorem lattice_correlator_limit_not_euclidean {i j : Fin d} (hij : i ≠ j) :
+theorem invariant_lattice_function_limit_not_euclidean {i j : Fin d} (hij : i ≠ j) :
     ∃ (a : ℕ → ℝ) (G : ℕ → (Fin 2 → Fin d → ℤ) → ℂ) (T : ℕ → NPointTest 2 d →ₗ[ℂ] ℂ)
       (p : Seminorm ℂ (NPointTest 2 d)) (S : NPointTest 2 d → ℂ),
       Tendsto a atTop (𝓝 0) ∧ (∀ N, 0 < a N) ∧
@@ -252,14 +252,14 @@ theorem lattice_correlator_limit_not_euclidean {i j : Fin d} (hij : i ≠ j) :
       Continuous p ∧ (∀ N f, ‖T N f‖ ≤ p f) ∧
       (∀ f, Tendsto (fun N => T N f) atTop (𝓝 (S f))) ∧
       IsTranslationInvariant S ∧ IsHypercubicInvariant S ∧ ¬ IsEuclideanInvariant S :=
-  ⟨inverseSpacing, axisCorrelator d, axisLatticeFunctional d, axisSeminorm d, axisPairFunctional d,
+  ⟨inverseSpacing, axisPairWeight d, axisLatticeFunctional d, axisSeminorm d, axisPairFunctional d,
     tendsto_inverseSpacing, inverseSpacing_pos, axisLatticeFunctional_eq_smear,
-    axisCorrelator_translation, axisCorrelator_hypercubic, axisSeminorm_continuous d,
+    axisPairWeight_translation, axisPairWeight_hypercubic, axisSeminorm_continuous d,
     axisLatticeFunctional_bound, axisLatticeFunctional_tendsto,
     axisPairFunctional_translation_invariant, axisPairFunctional_hypercubic_invariant,
     axisPairFunctional_not_euclidean hij⟩
 
-assert_no_sorry lattice_correlator_limit_not_euclidean
-assert_pure_kernel lattice_correlator_limit_not_euclidean
+assert_no_sorry invariant_lattice_function_limit_not_euclidean
+assert_pure_kernel invariant_lattice_function_limit_not_euclidean
 
 end PhysProof.Constructive.LatticeContinuum

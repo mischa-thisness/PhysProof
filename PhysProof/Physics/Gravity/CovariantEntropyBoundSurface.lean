@@ -4,7 +4,7 @@ import Mathlib.Util.AssertNoSorry
 import PhysProof.Physics.Gravity.CovariantEntropyBound
 import PhysProof.Util.AssertPureKernel
 
-/-! Classical Covariant Entropy Bound for a Light-Sheet — Integrating the per-generator Flanagan–Marolf–Wald estimate over the initial surface gives S(L) ≤ (A(B) - A(B'))/4G ≤ A(B)/4G. -/
+/-! Classical Covariant Entropy Bound for a Light-Sheet — S(L) ≤ (A(B) - A(B'))/4G ≤ A(B)/4G for functions on finite generators that satisfy Raychaudhuri's equation and the FMW flux condition; no spacetime is constructed. -/
 
 open MeasureTheory Set Filter Topology
 

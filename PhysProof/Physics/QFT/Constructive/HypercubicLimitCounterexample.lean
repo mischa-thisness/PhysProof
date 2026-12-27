@@ -9,7 +9,7 @@ import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import Mathlib.NumberTheory.Real.Irrational
 import Mathlib.Util.AssertNoSorry
 
-/-! Hypercubic limit counterexample — A translation and hypercubic invariant two-point limit that is not rotation invariant, and a family that does recover E(d). -/
+/-! Hypercubic limit counterexample — A functional on two-point test functions, translation and hypercubic but not rotation invariant. The sequence is constant and the functional not positive, so it is not a field theory. -/
 
 open Filter Topology SchwartzMap MeasureTheory
 

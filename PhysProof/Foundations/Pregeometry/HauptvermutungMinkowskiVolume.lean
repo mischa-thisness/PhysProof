@@ -6,7 +6,7 @@ import Mathlib.Topology.Bases
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Dense-Limit Hauptvermutung with Volume — In Minkowski space the causal order of a dense embedding, together with the asymptotic number of points in one causal diamond, fixes the embedding up to a unique Poincaré map. -/
+/-! Dense Point Families in Minkowski Space, Order plus One Volume — In flat 4D the same causal order and the same volume, or assumed density, in one diamond fix the family up to a unique Poincaré map. The Hauptvermutung stays open. -/
 
 namespace PhysProof
 
@@ -99,13 +99,13 @@ theorem IsPoincareMap.volume_causalDiamond {F : MinkowskiSpace ≃ MinkowskiSpac
     (fun v => by rw [h, one_smul])]
   simp
 
-theorem hauptvermutung_minkowski_dense_limit_of_diamond_volume (hx : DenseRange x)
+theorem dense_same_order_unique_poincare_minkowski_of_diamond_volume (hx : DenseRange x)
     (hy : DenseRange y)
     (hxy : ∀ i j, MinkowskiPrecedes (x i) (x j) ↔ MinkowskiPrecedes (y i) (y j))
     {i j : ι} (hij : MinkowskiChronological (x i) (x j))
     (hvol : volume (causalDiamond (x i) (x j)) = volume (causalDiamond (y i) (y j))) :
     ∃! F : MinkowskiSpace ≃ MinkowskiSpace, IsPoincareMap F ∧ ∀ k, F (x k) = y k := by
-  obtain ⟨F, ⟨hF, hFx⟩, huniq⟩ := hauptvermutung_minkowski_dense_limit hx hy hxy
+  obtain ⟨F, ⟨hF, hFx⟩, huniq⟩ := dense_same_order_unique_causal_iso_minkowski hx hy hxy
   refine ⟨F, ⟨?_, hFx⟩, fun G hG => huniq G ⟨hG.1.isCausalIso, hG.2⟩⟩
   obtain ⟨c, hc, L, hL, a, h⟩ := (isCausalIso_iff F).1 hF
   have h1 := volume_causalDiamond_lorentz_dilation hF hc hL h (x i) (x j)
@@ -126,25 +126,25 @@ theorem diamondCount_eq_of_same_order
     (S : Finset ι) (i j : ι) : diamondCount x S i j = diamondCount y S i j := by
   simp only [diamondCount, causalDiamond, Set.mem_setOf_eq, hxy]
 
-def HasDiamondDensity (x : ι → MinkowskiSpace) (S : ℕ → Finset ι) (ρ : ℕ → ℝ) (i j : ι) : Prop :=
+def HasDensityInDiamond (x : ι → MinkowskiSpace) (S : ℕ → Finset ι) (ρ : ℕ → ℝ) (i j : ι) : Prop :=
   Tendsto (fun N => (diamondCount x (S N) i j : ℝ) / ρ N) atTop
     (𝓝 (volume (causalDiamond (x i) (x j))).toReal)
 
-theorem hauptvermutung_minkowski_dense_limit_of_diamond_count (hx : DenseRange x)
+theorem dense_same_order_unique_poincare_minkowski_of_diamond_density (hx : DenseRange x)
     (hy : DenseRange y)
     (hxy : ∀ i j, MinkowskiPrecedes (x i) (x j) ↔ MinkowskiPrecedes (y i) (y j))
     {S : ℕ → Finset ι} {ρ : ℕ → ℝ} {i j : ι} (hij : MinkowskiChronological (x i) (x j))
-    (hdx : HasDiamondDensity x S ρ i j) (hdy : HasDiamondDensity y S ρ i j) :
+    (hdx : HasDensityInDiamond x S ρ i j) (hdy : HasDensityInDiamond y S ρ i j) :
     ∃! F : MinkowskiSpace ≃ MinkowskiSpace, IsPoincareMap F ∧ ∀ k, F (x k) = y k := by
-  refine hauptvermutung_minkowski_dense_limit_of_diamond_volume hx hy hxy hij ?_
-  unfold HasDiamondDensity at hdx hdy
+  refine dense_same_order_unique_poincare_minkowski_of_diamond_volume hx hy hxy hij ?_
+  unfold HasDensityInDiamond at hdx hdy
   simp only [← diamondCount_eq_of_same_order hxy] at hdy
   exact (ENNReal.toReal_eq_toReal_iff' (volume_causalDiamond_lt_top _ _).ne
     (volume_causalDiamond_lt_top _ _).ne).1 (tendsto_nhds_unique hdx hdy)
 
-theorem exists_hasDiamondDensity {x : ℕ → MinkowskiSpace} {i j : ℕ}
+theorem exists_hasDensityInDiamond {x : ℕ → MinkowskiSpace} {i j : ℕ}
     (hij : MinkowskiChronological (x i) (x j)) :
-    ∃ ρ : ℕ → ℝ, HasDiamondDensity x Finset.range ρ i j := by
+    ∃ ρ : ℕ → ℝ, HasDensityInDiamond x Finset.range ρ i j := by
   have hv : 0 < (volume (causalDiamond (x i) (x j))).toReal :=
     ENNReal.toReal_pos (volume_causalDiamond_pos hij).ne' (volume_causalDiamond_lt_top _ _).ne
   refine ⟨fun N => (diamondCount x (Finset.range N) i j : ℝ) /
@@ -162,7 +162,7 @@ theorem exists_dense_limit_hypotheses : ∃ (x y : ℕ → MinkowskiSpace) (ρ :
     DenseRange x ∧ DenseRange y ∧ x ≠ y ∧
       (∀ k l, MinkowskiPrecedes (x k) (x l) ↔ MinkowskiPrecedes (y k) (y l)) ∧
       MinkowskiChronological (x i) (x j) ∧
-      HasDiamondDensity x Finset.range ρ i j ∧ HasDiamondDensity y Finset.range ρ i j := by
+      HasDensityInDiamond x Finset.range ρ i j ∧ HasDensityInDiamond y Finset.range ρ i j := by
   let x : ℕ → MinkowskiSpace := TopologicalSpace.denseSeq MinkowskiSpace
   have hx : DenseRange x := TopologicalSpace.denseRange_denseSeq MinkowskiSpace
   let e : MinkowskiSpace := Pi.single 0 1
@@ -173,12 +173,12 @@ theorem exists_dense_limit_hypotheses : ∃ (x y : ℕ → MinkowskiSpace) (ρ :
     fun k l => (hF.isCausalIso _ _).symm
   obtain ⟨j, hj⟩ := hx.exists_mem_open (isOpen_chronological_future (x 0))
     ⟨_, chronological_add_time (x 0) one_pos⟩
-  obtain ⟨ρ, hρ⟩ := exists_hasDiamondDensity hj
+  obtain ⟨ρ, hρ⟩ := exists_hasDensityInDiamond hj
   refine ⟨x, fun k => F (x k), ρ, 0, j, hx,
     F.surjective.denseRange.comp hx hF.isCausalIso.continuous, fun h => ?_, hxy, hj, hρ, ?_⟩
   · have := congrFun (congrFun h 0) 0
     simp [F, e] at this
-  · unfold HasDiamondDensity at hρ ⊢
+  · unfold HasDensityInDiamond at hρ ⊢
     simp only [diamondCount_eq_of_same_order hxy, ← hF.volume_causalDiamond (x 0) (x j)] at hρ
     exact hρ
 
@@ -186,9 +186,9 @@ end LCQFT
 
 end PhysProof
 
-assert_no_sorry PhysProof.LCQFT.hauptvermutung_minkowski_dense_limit_of_diamond_volume
-assert_no_sorry PhysProof.LCQFT.hauptvermutung_minkowski_dense_limit_of_diamond_count
+assert_no_sorry PhysProof.LCQFT.dense_same_order_unique_poincare_minkowski_of_diamond_volume
+assert_no_sorry PhysProof.LCQFT.dense_same_order_unique_poincare_minkowski_of_diamond_density
 assert_no_sorry PhysProof.LCQFT.exists_dense_limit_hypotheses
-assert_pure_kernel PhysProof.LCQFT.hauptvermutung_minkowski_dense_limit_of_diamond_volume
-assert_pure_kernel PhysProof.LCQFT.hauptvermutung_minkowski_dense_limit_of_diamond_count
+assert_pure_kernel PhysProof.LCQFT.dense_same_order_unique_poincare_minkowski_of_diamond_volume
+assert_pure_kernel PhysProof.LCQFT.dense_same_order_unique_poincare_minkowski_of_diamond_density
 assert_pure_kernel PhysProof.LCQFT.exists_dense_limit_hypotheses

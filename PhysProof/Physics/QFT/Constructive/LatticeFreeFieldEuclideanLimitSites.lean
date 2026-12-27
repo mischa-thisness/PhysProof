@@ -2,7 +2,7 @@ import PhysProof.Linter
 import PhysProof.Physics.QFT.Constructive.LatticeFreeFieldEuclideanLimitRiemann
 import PhysProof.Physics.QFT.Constructive.LatticeFreeFieldEuclideanLimitWick
 
-/-! Lattice Free Field on Sites — The correlations of the free field that lives on the sites of a cubic lattice tend, for Schwartz test functions, to correlations that every Euclidean motion preserves. -/
+/-! Lattice Free Field on Sites — The two-point sum over lattice sites as a momentum integral, and the lattice Parseval identity with its limit. The limit of the correlations is in LatticeFreeFieldEuclideanLimitSymmetry. -/
 
 noncomputable section
 

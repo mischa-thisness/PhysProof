@@ -1,7 +1,7 @@
 import PhysProof.Linter
 import PhysProof.Physics.QFT.Constructive.LatticeFreeFieldEuclideanLimitSites
 
-/-! Lattice Free Field, Symmetry Recovery on Sites — All correlations of the massive free field on the sites of a cubic lattice become invariant under every Euclidean motion as the spacing goes to zero. -/
+/-! Lattice Free Field, Symmetry Recovery on Sites — For m > 0 the n-point functions given by Wick's formula, on products of Schwartz functions, become Euclidean invariant as the spacing goes to zero. No measure, no interaction. -/
 
 noncomputable section
 

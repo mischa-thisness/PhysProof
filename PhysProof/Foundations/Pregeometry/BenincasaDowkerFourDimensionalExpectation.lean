@@ -6,7 +6,7 @@ import Mathlib.Tactic
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Expected Benincasa-Dowker Operator over Four-Dimensional Poisson Sprinklings — The expectation of the layered operator of the sprinkled points equals the mean operator and tends to the wave operator. -/
+/-! Expected Benincasa-Dowker Operator in Flat Four-Dimensional Spacetime — For smooth compactly supported fields the mean over Poisson sprinklings tends to the wave operator. Nothing is said about fluctuations or curvature. -/
 
 namespace PhysProof.Pregeometry.BenincasaDowkerFourDimensional
 

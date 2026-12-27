@@ -4,7 +4,7 @@ import PhysProof.Physics.QFT.Constructive.LatticeContinuumSymmetry
 import Mathlib.NumberTheory.Niven
 import Mathlib.Util.AssertNoSorry
 
-/-! Pythagorean rotation symmetry — The rational 3-4-5 rotation is irrational in turns, so restoring it alone already gives E(d) in the limit. -/
+/-! Pythagorean rotation symmetry — The 3-4-5 rotation is irrational in turns, so for a convergent, bounded, hypercubic invariant lattice family it is the only rotation whose recovery must be assumed to get E(d) in the limit. -/
 
 open Filter Topology
 

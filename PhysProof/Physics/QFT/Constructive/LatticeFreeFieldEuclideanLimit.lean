@@ -9,7 +9,7 @@ import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Lattice Free Field, Euclidean Limit — The lattice two-point form of the massive free field tends to a form that every Euclidean motion preserves, although the lattice symbol is not rotation invariant. -/
+/-! Lattice Free Field, Euclidean Limit — For mass m > 0 the momentum-space two-point form, with continuum Fourier transforms, tends to a Euclidean invariant one. Sums over sites are in LatticeFreeFieldEuclideanLimitSymmetry. -/
 
 noncomputable section
 

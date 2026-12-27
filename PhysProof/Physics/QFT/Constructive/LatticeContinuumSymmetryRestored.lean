@@ -6,7 +6,7 @@ import Mathlib.Analysis.Calculus.BumpFunction.Normed
 import Mathlib.MeasureTheory.Constructions.Pi
 import Mathlib.Util.AssertNoSorry
 
-/-! Rotation symmetry restored at the OS1 rate — An η² log(1/η) breaking bound for one irrational rotation gives E(d) in the limit, with a rotation-breaking example. -/
+/-! Rotation symmetry restored at the OS1 rate — An assumed η² log(1/η) bound on breaking one irrational rotation gives E(d) in the limit. An artificial continuum family, not a lattice model, shows the hypotheses are consistent. -/
 
 open Filter Topology SchwartzMap MeasureTheory
 

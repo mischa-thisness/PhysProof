@@ -3,7 +3,7 @@ import PhysProof.Foundations.Pregeometry.ChronologyDeterminesTopologySeparation
 import PhysProof.Util.AssertPureKernel
 import Mathlib.Util.AssertNoSorry
 
-/-! Chronology and Timelike Paths in Distinguishing Spaces — Malament's key lemma: between past- and future-distinguishing spaces a chronological isomorphism carries continuous timelike paths to continuous timelike paths. -/
+/-! Chronology and Timelike Paths in Distinguishing Spaces — An abstract form of the key lemma in Malament's theorem, assuming timelike paths and locally simple neighbourhoods, checked only for flat space. Not Malament's theorem itself. -/
 
 namespace PhysProof.Chronology
 

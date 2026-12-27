@@ -5,7 +5,7 @@ import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Two-dimensional causal triangulations, critical coupling — cylinder partition functions are finite for all times iff g ≤ 1/2, decay exponentially in time below 1/2 and as an inverse square at 1/2. -/
+/-! Two-dimensional causal triangulations, critical coupling — cylinder sums are finite for all times iff g ≤ 1/2 and decay exponentially below it; at 1/2 they fall as an inverse square if the exit fugacity is below 1, else as 1/t. -/
 
 namespace PhysProof.Pregeometry.CDTTwoDimensional
 

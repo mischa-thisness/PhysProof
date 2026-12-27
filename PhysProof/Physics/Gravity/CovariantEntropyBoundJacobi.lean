@@ -6,7 +6,7 @@ import Mathlib.Util.AssertNoSorry
 import PhysProof.Physics.Gravity.CovariantEntropyBoundExamples
 import PhysProof.Util.AssertPureKernel
 
-/-! Covariant Entropy Bound from the Null Jacobi Equation — D'' = -R D and Einstein's equation imply Raychaudhuri's equation, and so the classical bound, for a surface-orthogonal null generator in four dimensions. -/
+/-! Covariant Entropy Bound from the Null Jacobi Equation — D'' = -R D and Einstein's equation give Raychaudhuri's equation in four dimensions. With the FMW flux condition, still an assumption, this gives the classical bound. -/
 
 open MeasureTheory Set Filter Topology Matrix
 
@@ -190,7 +190,7 @@ theorem isFMWGenerator (h : IsNullJacobiGenerator GN Λ D V R T s) :
 
 end IsNullJacobiGenerator
 
-theorem classical_covariant_entropy_bound_per_generator_of_null_jacobi_equation
+theorem classical_covariant_entropy_bound_per_generator_of_null_jacobi_equation_and_FMW_flux_condition
     {GN Λ : ℝ} {D V R : ℝ → Matrix (Fin 2) (Fin 2) ℝ} {T s : ℝ → ℝ}
     (h : IsNullJacobiGenerator GN Λ D V R T s) :
     IntervalIntegrable (fun t => s t * (D t).det) volume 0 Λ ∧
@@ -248,8 +248,8 @@ end PhysProof.Physics.Gravity.CovariantEntropyBound
 namespace PhysProof.Physics.Gravity.CovariantEntropyBound
 assert_no_sorry IsNullJacobiGenerator.isFMWGenerator
 assert_pure_kernel IsNullJacobiGenerator.isFMWGenerator
-assert_no_sorry classical_covariant_entropy_bound_per_generator_of_null_jacobi_equation
-assert_pure_kernel classical_covariant_entropy_bound_per_generator_of_null_jacobi_equation
+assert_no_sorry classical_covariant_entropy_bound_per_generator_of_null_jacobi_equation_and_FMW_flux_condition
+assert_pure_kernel classical_covariant_entropy_bound_per_generator_of_null_jacobi_equation_and_FMW_flux_condition
 assert_no_sorry uniform_null_jacobi_generator
 assert_pure_kernel uniform_null_jacobi_generator
 end PhysProof.Physics.Gravity.CovariantEntropyBound
