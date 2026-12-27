@@ -76,7 +76,8 @@ theorem ricci_contraction_algebra (k : ι → ℝ) (G : ι → ι → ι → ℝ
       _ = ∑ e, N a e * N e a := by
           refine Finset.sum_congr rfl fun e _ => ?_
           rw [Finset.sum_comm, ← hN' a e, ← hN e a, Finset.sum_mul_sum]
-  simp only [hterm, Finset.sum_add_distrib, Finset.sum_sub_distrib]
+  rw [Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun d _ => hterm b d]
+  simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib]
   rw [sum_reverse fun a d b => k d * (D a a d b * k b),
     sum_reverse fun a d b => k d * (D d a a b * k b),
     sum_reverse fun a d b => ∑ e, G a a e * (k d * (G e d b * k b)),
@@ -183,7 +184,9 @@ theorem pd_covDeriv (hg : IsMetricOn g U) (hK : ∀ a, ContDiffOn ℝ ∞ (fun y
   have h2 : DifferentiableAt ℝ (fun y => ∑ c, christoffel g a b c y * K y c) x :=
     DifferentiableAt.fun_sum fun c _ => (hΓ c).mul (hKd c)
   change pd e (fun y => pd b (fun z => K z a) y + ∑ c, christoffel g a b c y * K y c) x = _
-  rw [pd_add h1 h2, pd_sum _ fun c _ => (hΓ c).mul (hKd c)]
+  have hs := pd_sum Finset.univ (F := fun c y => christoffel g a b c y * K y c)
+    (fun c _ => (hΓ c).mul (hKd c)) e
+  rw [pd_add h1 h2, hs]
   exact congrArg _ (Finset.sum_congr rfl fun c _ => pd_mul (hΓ c) (hKd c) e)
 
 theorem raychaudhuri_equation (hg : IsMetricOn g U)
@@ -200,8 +203,9 @@ theorem raychaudhuri_equation (hg : IsMetricOn g U)
     have h0 : pd a (fun y => ∑ b, K y b * covDeriv g K a b y) x = 0 := by
       rw [pd_congr hg.isOpen (fun y hy => hgeo y hy a) hx a]
       exact pd_const 0 a
-    rw [pd_sum _ fun b _ => (hKd b).mul (hB a b)] at h0
-    rw [← h0]
+    have hs := pd_sum Finset.univ (F := fun b y => K y b * covDeriv g K a b y)
+      (fun b _ => (hKd b).mul (hB a b)) a
+    rw [← h0, hs]
     exact Finset.sum_congr rfl fun b _ => (pd_mul (hKd b) (hB a b) a).symm
   have hθ : ∀ b, pd b (fieldExpansion g K) x = ∑ a, pd b (covDeriv g K a a) x := fun b =>
     pd_sum Finset.univ (fun a _ => hB a a) b
