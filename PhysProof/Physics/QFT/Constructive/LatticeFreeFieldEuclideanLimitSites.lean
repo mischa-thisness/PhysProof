@@ -26,14 +26,14 @@ def siteFourier (a : ℝ) (f : Space d → ℂ) (ξ : Space d) : ℂ :=
 
 theorem schwartz_decay (f : 𝓢(Space d, ℂ)) :
     ∃ C, 0 ≤ C ∧ ∀ x, ‖f x‖ ≤ C * decayWeight d x := by
-  refine ⟨_, ?_, fun x => ?_⟩
-  rotate_left
-  · have h := SchwartzMap.one_add_le_sup_seminorm_apply (𝕜 := ℝ) (m := (d + 1, 0))
-      (k := d + 1) (n := 0) le_rfl le_rfl f x
-    rw [norm_iteratedFDeriv_zero] at h
-    rw [decayWeight, ← div_eq_mul_inv, le_div_iff₀ (by positivity), mul_comm]
-    exact h
-  · positivity
+  refine ⟨2 ^ (d + 1) * (Finset.Iic (d + 1, 0)).sup
+    (fun m => SchwartzMap.seminorm ℝ (E := Space d) (F := ℂ) m.1 m.2) f,
+    mul_nonneg (by positivity) (apply_nonneg _ _), fun x => ?_⟩
+  have h := SchwartzMap.one_add_le_sup_seminorm_apply (𝕜 := ℝ) (m := (d + 1, 0))
+    (k := d + 1) (n := 0) le_rfl le_rfl f x
+  rw [norm_iteratedFDeriv_zero] at h
+  rw [decayWeight, ← div_eq_mul_inv, le_div_iff₀ (by positivity), mul_comm]
+  exact h
 
 theorem schwartz_summable (ha : 0 < a) (f : 𝓢(Space d, ℂ)) :
     Summable fun n : Fin d → ℤ => ‖f (latticePoint a n)‖ := by
