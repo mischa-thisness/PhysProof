@@ -3,7 +3,7 @@ import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Random 3-SAT First-Moment Upper Bound — Known partial result: above log 2 / log (8/7) ≈ 5.19 clauses per variable, random 3-SAT is unsatisfiable w.h.p.; the sharp threshold constant stays open. -/
+/-! Random 3-SAT First-Moment Upper Bound — Above log 2 / log (8/7) ≈ 5.19 clauses per variable, uniform 3-SAT with repeated variables allowed is unsatisfiable w.h.p. Not sharp; a threshold for this model is not proved here. -/
 
 set_option linter.style.longLine false
 

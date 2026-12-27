@@ -2,7 +2,7 @@ import PhysProof.Foundations.InformationTheory.SourceCoding
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Integer-length code gap — a Kraft-admissible integer-length code achieves L = Hb exactly iff every probability is a power of 1/2. -/
+/-! Integer-length code gap — Kraft-admissible integer lengths with L = Hb exist iff every probability is a power of 1/2; one codeword per symbol, so a symbol of probability 0 already forces a strict gap. -/
 
 set_option linter.style.longLine false
 

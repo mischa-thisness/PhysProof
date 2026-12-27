@@ -1,7 +1,7 @@
 import PhysProof.Targets.Grid.GridAreaLaw
 import PhysProof.Targets.GridIsoperimetry.Core
 
-/-! Grid Area Law Partial — Area law S(A) ≤ (K+1)·log q·|∂A| for regions with min(|A|,|Aᶜ|) ≤ K, uniform in L and gap-free; a partial result only, the uniform 2D area law `UniformAreaLaw` stays open. -/
+/-! Small-region entropy bound — From the volume bound, S(A) ≤ (K+1)·log q·|∂A| when min(|A|,|Aᶜ|) ≤ K, for every normalized grid state. The constant grows with K; the 2D area law `UniformAreaLaw` stays open. -/
 
 noncomputable section
 namespace PhysProof.GridAreaLaw
@@ -59,7 +59,7 @@ theorem boundedRegionAreaLaw_of_uniformAreaLaw (h : UniformAreaLaw) (K : ℕ) :
   obtain ⟨C, hC, hall⟩ := h q hq J Δ hJ hΔ
   exact ⟨C, hC, fun L hL hv he Ω E₀ h1 h2 h3 A _ => hall L hL hv he Ω E₀ h1 h2 h3 A⟩
 
-theorem bounded_region_area_law_partial (K : ℕ) : BoundedRegionAreaLaw K := by
+theorem small_region_entropy_bound (K : ℕ) : BoundedRegionAreaLaw K := by
   intro q hq J Δ _ _
   have hq2 : (2 : ℝ) ≤ q := by exact_mod_cast hq
   have hq1 : (1 : ℝ) < q := by linarith

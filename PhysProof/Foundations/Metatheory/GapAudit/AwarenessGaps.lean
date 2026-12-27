@@ -4,7 +4,7 @@ import PhysProof.Foundations.Metatheory.HonestGaps
 import PhysProof.Foundations.Metatheory.LanguageOfThought
 import PhysProof.Foundations.Metatheory.ChiangTest
 
-/-! Awareness permanent-gap audit — Fourteen awareness gap statements are provable with trivial witnesses, so as formalized they do not capture their gaps; each is restated via type_of% and proved. -/
+/-! Awareness permanent-gap audit — Fourteen awareness gap statements are elementary and proved here, thirteen of them with trivial witnesses, so as formalized they do not capture their gaps. -/
 
 set_option linter.style.longLine false
 

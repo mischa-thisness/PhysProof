@@ -74,8 +74,8 @@ theorem three_logb_two_three_ne_nat (n : ℕ) : 3 * Real.logb 2 3 ≠ (n : ℝ) 
     exact_mod_cast h8
   exact two_pow_ne_twentyseven n h7
 
-theorem optimal_compressor_unrealizable_restated_holds :
-    optimal_compressor_unrealizable_restated := by
+theorem exists_source_integer_code_above_entropy_holds :
+    exists_source_integer_code_above_entropy := by
   refine ⟨nonDyadicDist, fun ℓ hadm => ?_⟩
   have hle := entropy_le_expected_length nonDyadicDist ℓ hadm
   refine lt_of_le_of_ne hle ?_

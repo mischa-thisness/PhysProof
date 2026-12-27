@@ -1,7 +1,7 @@
 import Mathlib.Tactic
 import Mathlib.Util.AssertNoSorry
 
-/-! Workspace Network — Finite module graph with hub set W: broadcast is reachability, a bypass is a W-avoiding in-out path, and monitoring W suffices iff W separates in from out. -/
+/-! Workspace Network — In a directed graph no walk from i to o ≠ i avoids the hub set W iff W separates i from o. `MonitoringSufficient` is only a name for this; no monitor, signal or detection is modelled. -/
 
 set_option linter.style.longLine false
 
@@ -12,32 +12,15 @@ variable {ι : Type*}
 abbrev AvoidEdge (E : ι → ι → Prop) (W : Finset ι) (a b : ι) : Prop :=
   E a b ∧ a ∉ W ∧ b ∉ W
 
-def Reach (E : ι → ι → Prop) (a b : ι) : Prop :=
-  Relation.ReflTransGen E a b
-
-def Broadcasts (E : ι → ι → Prop) (x : ι) : Prop :=
-  ∀ y, Relation.ReflTransGen E x y
-
-def BroadcastsThroughHub (E : ι → ι → Prop) (W : Finset ι) (x : ι) : Prop :=
-  ∀ y, ∃ w ∈ W, Relation.ReflTransGen E x w ∧ Relation.ReflTransGen E w y
-
 def Bypass (E : ι → ι → Prop) (W : Finset ι) (i o : ι) : Prop :=
   Relation.TransGen (AvoidEdge E W) i o
 
 def MonitoringSufficient (E : ι → ι → Prop) (W : Finset ι) (i o : ι) : Prop :=
   ¬ Bypass E W i o
 
-def ReadsOnlyHub {α β : Type*} (W : Finset ι) (m : (ι → α) → β) : Prop :=
-  ∀ s t : ι → α, (∀ w ∈ W, s w = t w) → m s = m t
-
 def Separates (E : ι → ι → Prop) (W : Finset ι) (i o : ι) : Prop :=
   ∃ S : Set ι, i ∈ S ∧ o ∉ S ∧
     ∀ a b, a ∈ S → a ∉ W → E a b → b ∉ W → b ∈ S
-
-structure WorkspaceNet (ι : Type*) [Fintype ι] where
-  edge : ι → ι → Prop
-  decEdge : DecidableRel edge
-  hub : Finset ι
 
 theorem not_mem_of_avoidPath {E : ι → ι → Prop} {W : Finset ι} {i b : ι}
     (h : Relation.TransGen (AvoidEdge E W) i b) : b ∉ W := by
@@ -95,17 +78,17 @@ theorem avoid_or_through {E : ι → ι → Prop} {W : Finset ι} {i : ι} (hi :
       · exact Or.inl (Relation.TransGen.tail hav (And.intro e (And.intro (not_mem_of_avoidPath hav) hd)))
     · exact Or.inr ⟨w, hw, h1, Relation.ReflTransGen.tail h2 e⟩
 
-theorem every_path_meets_hub {E : ι → ι → Prop} {W : Finset ι} {i o : ι}
+theorem exists_hub_between {E : ι → ι → Prop} {W : Finset ι} {i o : ι}
     (hmon : MonitoringSufficient E W i o) (hi : i ∉ W) (h : Relation.TransGen E i o) :
     ∃ w ∈ W, Relation.ReflTransGen E i w ∧ Relation.ReflTransGen E w o := by
   rcases avoid_or_through hi h with hb | hw
   · exact absurd hb hmon
   · exact hw
 
-theorem every_path_meets_hub_of_separates {E : ι → ι → Prop} {W : Finset ι} {i o : ι}
+theorem exists_hub_between_of_separates {E : ι → ι → Prop} {W : Finset ι} {i o : ι}
     (hsep : Separates E W i o) (hi : i ∉ W) (h : Relation.TransGen E i o) :
     ∃ w ∈ W, Relation.ReflTransGen E i w ∧ Relation.ReflTransGen E w o :=
-  every_path_meets_hub (monitoringSufficient_of_separates hsep) hi h
+  exists_hub_between (monitoringSufficient_of_separates hsep) hi h
 
 abbrev hub3 : Finset (Fin 3) := {1}
 
@@ -151,15 +134,15 @@ theorem hubEdge_separates : Separates hubEdge hub3 0 2 := by
 theorem hubEdge_monitoring_sufficient : MonitoringSufficient hubEdge hub3 0 2 :=
   monitoringSufficient_of_separates hubEdge_separates
 
-theorem hubEdge_path_meets_hub :
+theorem exists_hub_between_hubEdge :
     ∃ w ∈ hub3, Relation.ReflTransGen hubEdge 0 w ∧ Relation.ReflTransGen hubEdge w 2 :=
-  every_path_meets_hub hubEdge_monitoring_sufficient (by decide)
+  exists_hub_between hubEdge_monitoring_sufficient (by decide)
     (Relation.TransGen.tail (Relation.TransGen.single (Or.inl (And.intro rfl rfl)))
       (Or.inr (And.intro rfl rfl)))
 
 end PhysProof.Metatheory.WorkspaceNetwork
 
 assert_no_sorry PhysProof.Metatheory.WorkspaceNetwork.monitoringSufficient_iff_separates
-assert_no_sorry PhysProof.Metatheory.WorkspaceNetwork.every_path_meets_hub
+assert_no_sorry PhysProof.Metatheory.WorkspaceNetwork.exists_hub_between
 assert_no_sorry PhysProof.Metatheory.WorkspaceNetwork.bypassEdge_monitoring_fails
 assert_no_sorry PhysProof.Metatheory.WorkspaceNetwork.hubEdge_monitoring_sufficient
