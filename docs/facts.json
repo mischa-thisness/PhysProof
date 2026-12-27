@@ -1,6 +1,6 @@
 {
   "note": "Written by physproof-live/scripts/docs_gate.py. Do not edit.",
-  "measured_on_top_of": "217300cbe4dc8138d4e98b122ab68e7a09e479c9",
+  "measured_on_top_of": "8aefa809cacc03513f7b8ed62c7b647a7eb9462d",
   "facts": {
     "project_lean_files": {
       "value": "2107",
@@ -51,7 +51,7 @@
       "command": "grep -c '^@' references.bib"
     },
     "custom_linters": {
-      "value": "9",
+      "value": "10",
       "command": "grep -c '^@\\[env_linter\\]' PhysProof/Linter.lean"
     },
     "permanent_tags": {

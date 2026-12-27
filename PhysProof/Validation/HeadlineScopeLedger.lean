@@ -407,10 +407,10 @@ headline_scope PhysProof.grand_unified_bootstrap_unconditional
   (pillar := "qft-gauge-geometry")
   (source := "PhysProof's own Grand Unified Bootstrap synthesis, not a literature theorem: QCD \
     mass gap, GUT anomaly freedom, a gap-detecting program and a Bekenstein bound, closing a loop.")
-  (grade := toy_model "conj 4 floor witness; conj 1 = YM axiom; toy gap")
+  (grade := toy_model "conj 1 = YM axiom; conj 4 = finite Casini; toy gap")
   (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
-  (not_verified := "Operator product expansion; perturbation theory beyond one two-point shape; \
-    uniqueness of the limit; one theory for all orders; spins of dependent fields.")
+  (not_verified := "Operator products; perturbation theory past one two-point shape; uniqueness; \
+    one theory for all orders; spins; that R is a radius; any area or gravity.")
 
 headline_scope PhysProof.it_from_bit
   (pillar := "compute-info-silicon")

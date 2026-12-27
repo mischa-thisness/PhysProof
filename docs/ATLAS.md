@@ -59,7 +59,7 @@ Every row below is mechanically enforced at compile time across [`PhysProof/Vali
 | Tag | Pillar | Lean Declaration | Grade | Custom Axioms | Scope Notes |
 | :---: | :--- | :--- | :---: | :---: | :--- |
 | `PP-0001` | `yang-mills` | `PhysProof.yang_mills_existence_and_mass_gap` | `toy_model` | `1` | Open Clay problem; restates hyps, arbitrary action |
-| `PP-0002` | `yang-mills` | `PhysProof.yang_mills_existence_and_mass_gap_unconditional` | `toy_model` | `2` | Assumes the open problem as an axiom on Wilson-limit fields, plus the OS family axiom |
+| `PP-0002` | `yang-mills` | `PhysProof.yang_mills_existence_and_mass_gap_unconditional` | `toy_model` | `1` | Assumes the open problem as an axiom on Wilson-limit fields |
 | `PP-0003` | `yang-mills` | `PhysProof.exists_gapped_wightmanTheory_yangMillsFieldContent` | `toy_model` | `1` | Free scalar copied to every index; not Yang–Mills |
 | `PP-0005` | `yang-mills` | `PhysProof.exists_nontrivial_wightmanTheory` | `toy_model` | `0` | Free scalar witness (`_os` unused, no Schwinger link) |
 | `PP-0006` | `yang-mills` | `PhysProof.stones_theorem_unconditional` | **`whole`** | **`0`** | **Full Stone (1932) unitary-group $U(t) = e^{itA}$ bijection** |
@@ -67,10 +67,10 @@ Every row below is mechanically enforced at compile time across [`PhysProof/Vali
 | `PP-0008` | `yang-mills` | `PhysProof.cpt_theorem_unconditional` | `special_case` | `0` | PCT theorem for finitely many Bose fields, closed under adjoints, with a cyclic vacuum, proved from full locality; the boost matrices are assumed to extend to entire functions, which holds for a continuous representation; no Fermi fields |
 | `PP-0009` | `gup` | `PhysProof.anomaly_cancels_su5` | **`whole`** | **`0`** | **Georgi–Glashow $SU(5)$ cubic anomaly $A(\bar{5})+A(10)=0$** |
 | `PP-0010` | `gup` | `PhysProof.gravitational_anomaly_cancels` | **`whole`** | **`0`** | **SM chiral mixed gauge-gravitational $\mathrm{Tr}(Y)=0$** |
-| `PP-0011` | `gup` | `PhysProof.grand_unified_proof_su5_unconditional` | `toy_model` | `2` | $SU(5)$ algebra; mass gap assumed by the YM and OS axioms |
-| `PP-0012` | `gup` | `PhysProof.grand_unified_proof_spin10_unconditional` | `toy_model` | `2` | Baez–Huerta `Spin(10)` square; mass gap assumed by the YM and OS axioms |
-| `PP-0013` | `gup` | `PhysProof.mass_gap_universality_unconditional` | `toy_model` | `2` | YM and OS axioms applied to $SU(3)$, $SU(5)$ and `Spin(10)` |
-| `PP-0014` | `gup` | `PhysProof.grand_unified_bootstrap_unconditional` | `toy_model` | `2` | 4-conjunct synthesis with YM and OS axioms & toy spectral gap; `BekensteinVerificationBoundHolds.placeholder` retired via Casini relative-entropy Rindler witness (`0 < R -> 0 < 2πR`) |
+| `PP-0011` | `gup` | `PhysProof.grand_unified_proof_su5_unconditional` | `toy_model` | `1` | $SU(5)$ algebra; mass gap assumed by the YM axiom |
+| `PP-0012` | `gup` | `PhysProof.grand_unified_proof_spin10_unconditional` | `toy_model` | `1` | Baez–Huerta `Spin(10)` square; mass gap assumed by the YM axiom |
+| `PP-0013` | `gup` | `PhysProof.mass_gap_universality_unconditional` | `toy_model` | `1` | YM axiom applied to $SU(3)$, $SU(5)$ and `Spin(10)` |
+| `PP-0014` | `gup` | `PhysProof.grand_unified_bootstrap_unconditional` | `toy_model` | `1` | Four separate statements: fields for $SU(3)$ from the YM axiom, $SU(5)$ anomaly cancellation, a toy spectral gap, and Casini's entropy bound for finite-dimensional states, where `R` is only a positive number: no radius, area or gravity |
 | `PP-0015` | `bootstrap` | `PhysProof.it_from_bit` | `toy_model` | `0` | Wheeler thesis stand-in over `List Nat` finite spectrum |
 | `PP-0016` | `bootstrap` | `PhysProof.kernel_simulable_by_bf` | `toy_model` | `0` | List-of-tags kernel simulated by minimal Brainfuck model |
 | `PP-0017` | `bootstrap` | `PhysProof.gapDetectorUnary_correct` | `toy_model` | `0` | Unary BF program meets `Bool` `hasGap` spec on `List Nat` |
@@ -470,7 +470,7 @@ PhysProof/
 ├── vendor/openai-math/               # 8,185 vendored pure Apache-2.0 module-sealed modules (all 41 openai/math Unification cones, 0 sorry / 0 axioms)
 └── PhysProof/
     ├── All.lean                      # Sorted deduplicated import barrel
-    ├── Linter.lean                   # 9 custom @[env_linter]s (incl. tierZeroHygiene, unusedPhysicsHyp, unusedPhysicsDataBinder, partialDomainJunk) + 2 Batteries = 10 #lint root linters + 2 #ratchet_* gates
+    ├── Linter.lean                   # 10 custom @[env_linter]s (incl. tierZeroHygiene, opaquePropField, unusedPhysicsHyp, unusedPhysicsDataBinder, partialDomainJunk) + 2 Batteries = 11 #lint root linters + 2 #ratchet_* gates
     ├── NumberTheory/Pi/              # 9 clean-room CC0-1.0 Pi Lab modules (13,207 LOC: BorelNormality, BaileyCrandall, SahaSinhaSeries, DigitDecidability, HypothesisABarrier, PiExponentBridge, NormalWitness, StonehamControls, HotSpotPolylog)
     ├── QuantumInfo/                  # 15 clean-room CC0-1.0 modules (0 sorry, 0 axioms: HermitianMat, MState, Channel, VonNeumann, Relative, SSA, DPI, DiamondSDP, LiebRobinson, ...)
     ├── Axioms/                       # 4 modules: LiveAxiomInventory, AxiomLists, MathLibDebt, DegenerateStatements
