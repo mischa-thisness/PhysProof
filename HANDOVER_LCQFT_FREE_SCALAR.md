@@ -1,4 +1,4 @@
-# Handover — Free Massless Scalar Field as a Locally Covariant QFT (BFV 2003)
+# Handover — Free Massless Scalar Field as a Locally Covariant QFT in Flat 1+1D Spacetime (BFV 2003)
 
 ## 1. Branch, Commit, and Build Summary
 
@@ -565,9 +565,9 @@ A **Second Adversarial Audit** then checked integration readiness against `RootG
    - Smooth manifold bridge witness: `minkowski2SmoothSpacetime : SmoothGlobHypSpacetime.{0} 1` matching `mink2Inner` and `PlanePrecedes`, and `exists_nonisometric_plane_locMorphism` illustrating why `LCQFT.LocMorphism` (which lacks a metric) cannot preserve wave-equation dynamics.
 
 ### What Is NOT Covered / Still Missing
-1. **Curved-spacetime PDE existence of Green's operators:** For general curved globally hyperbolic spacetimes `(M, g)`, existence of `E_ret` and `E_adv` for `□_g + m² + ξR` (Bär–Ginoux–Pfäffle 2007, Ch. 3, via Hadamard parametrix and energy estimates) is **bundled** as fields of `GreenHyperbolicSystem` rather than constructed from curved-manifold hyperbolic PDE theory. Only flat `(1+1)D` Minkowski regions have explicit zero-axiom PDE proofs.
+1. **Curved-spacetime PDE existence of Green's operators & abstract `GreenHyperbolicSystem` interface:** `GreenHyperbolicSystem` is an abstract interface on `GlobHypSpacetime` (topology plus causal order) whose operator `P` is not tied to a metric wave operator; for general curved globally hyperbolic spacetimes `(M, g)`, existence of `E_ret` and `E_adv` for `□_g + m² + ξR` (Bär–Ginoux–Pfäffle 2007, Ch. 3, via Hadamard parametrix and energy estimates) is **bundled** as fields of `GreenHyperbolicSystem` rather than constructed from curved-manifold hyperbolic PDE theory. Only flat `(1+1)D` Minkowski regions have explicit zero-axiom PDE proofs.
 2. **Higher dimensions (`(3+1)D` and general `(n+1)D`):** Higher-dimensional retarded/advanced Green's operators are distributions supported on lightcones (not locally integrable pointwise kernels in `3+1D`) and are not constructed here.
-3. **Instantiation of `SmoothLocCovCStarQFT 1` and spacetime orientation:** `SmoothLocCovCStarQFT` in `GreenHyperbolicFunctor.lean` is defined as an interface for general curved smooth globally hyperbolic spacetimes and is **not** instantiated (instantiating it requires curved-spacetime Green's operator existence on all objects of `SmoothGlobHypSpacetime n`). In addition, `SmoothGlobHypSpacetime` / `SmoothLocMorphism` do not yet carry a spacetime orientation bundle (unlike BFV 2003 §2.1 and unlike `Minkowski2IsoMorphism.orientPreserving`).
+3. **`SmoothLocCovCStarQFT` has no instance (concrete theory lives on `Minkowski2Region`):** `SmoothLocCovCStarQFT` in `GreenHyperbolicFunctor.lean` is only defined as an interface for general curved smooth globally hyperbolic spacetimes and has **no instance**; the concrete theory lives on `Minkowski2Region` with its smooth isometric causally convex embeddings (`Minkowski2IsoMorphism`). Instantiating `SmoothLocCovCStarQFT` requires curved-spacetime Green's operator existence on all objects of `SmoothGlobHypSpacetime n`. In addition, `SmoothGlobHypSpacetime` / `SmoothLocMorphism` do not yet carry a spacetime orientation bundle (unlike BFV 2003 §2.1 and unlike `Minkowski2IsoMorphism.orientPreserving`).
 4. **Full manifold wiring of `minkowski2SmoothSpacetime`:** `minkowski2SmoothSpacetime` proves agreement of its metric with `mink2Inner` and of `TauCeti.Manifold.CausalLe` with `PlanePrecedes`, but is not wired directly into `freeScalarWeylCStar` or `IsSmoothCauchyMorphism`, and `TauCeti.Manifold.IsCauchySurface` is not yet formally equated with `LCQFT.IsCauchySet`.
 5. **No instantiation of `LCQFT.LocCovQFTTheory`:** Because `LCQFT.GlobHypSpacetime` carries no Lorentzian metric (including discrete spaces such as `integerLine`) and `LCQFT.LocMorphism` allows non-isometric light-cone conformal diffeomorphisms (`exists_nonisometric_plane_locMorphism`), the wave-equation scalar field cannot faithfully live on metricless `LCQFT.LocCovQFTTheory`.
 6. **Slawny universality / simplicity of the Weyl `C*`-algebra:** `WeylCStar.alg V` is constructed concretely as the `C*`-closure of the regular representation on `ℓ²(V)` (which yields faithful isometric functoriality directly), without proving Slawny's uniqueness theorem that every nondegenerate CCR representation generates an isomorphic `C*`-algebra.
@@ -585,9 +585,9 @@ A **Second Adversarial Audit** then checked integration readiness against `RootG
 {
   "id": "lcqft-free-massless-scalar",
   "short_label": "Free scalar field in 1+1D LCQFT",
-  "date_utc": "2026-12-26T21:30:00Z",
-  "title": "A free massless scalar field as a locally covariant quantum field theory",
-  "summary": "Four new Lean modules formalize the Brunetti-Fredenhagen-Verch quantization of a free massless scalar field without extra axioms or sorrys. First, any real presymplectic vector space yields a non-abelian Weyl C*-algebra via the regular representation on l^2, functorially and isometrically under injective symplectic maps, with commuting subalgebras for symplectically orthogonal subspaces. Second, any globally hyperbolic spacetime equipped with Green-hyperbolic data (retarded and advanced Green's operators) gives a functor to Weyl C*-algebras satisfying Einstein causality and, whenever smooth temporal cutoffs exist, the time-slice axiom. Third, for every open causally convex region of flat 1+1D Minkowski spacetime, the retarded and advanced Green's operators for d_t^2 - d_x^2 are constructed explicitly in null coordinates and proved smooth, causally supported, formally self-adjoint, and nondegenerate. This yields a concrete locally covariant C*-QFT satisfying functoriality, non-commutativity on every nonempty region, Einstein causality, and the unrestricted time-slice axiom, together with sharp concrete witnesses (a surjective unit time slab, commuting spacelike diamonds, a non-surjective unit diamond, and a conformal C*-automorphism). General curved-spacetime PDE existence of Green's operators, higher dimensions, Slawny uniqueness, and Hadamard states are not proved.",
+  "date_utc": "2026-12-27T00:25:00Z",
+  "title": "A free massless scalar field as a locally covariant quantum field theory in flat 1+1D spacetime",
+  "summary": "Four new Lean modules formalize the Brunetti-Fredenhagen-Verch quantization of a free massless scalar field in flat 1+1D spacetime without extra axioms or sorrys. First, any real presymplectic vector space yields a Weyl C*-algebra via the regular representation on l^2, non-abelian if the form is nonzero, functorially and isometrically under injective symplectic maps, with commuting subalgebras for symplectically orthogonal subspaces. Second, GreenHyperbolicSystem is an abstract interface on GlobHypSpacetime (topology plus causal order) whose operator P is not tied to a metric wave operator; any object equipped with bundled retarded and advanced Green's operators gives a functor to Weyl C*-algebras satisfying Einstein causality and, whenever smooth temporal cutoffs exist, the time-slice axiom. Third, SmoothLocCovCStarQFT is only defined and has no instance; the concrete theory lives on Minkowski2Region (every open causally convex region of flat 1+1D Minkowski spacetime) with its smooth isometric causally convex embeddings (Minkowski2IsoMorphism), where the retarded and advanced Green's operators for d_t^2 - d_x^2 are constructed explicitly in null coordinates and proved smooth, causally supported, formally self-adjoint, and nondegenerate. This concrete flat 1+1D locally covariant C*-QFT satisfies functoriality, non-commutativity on every nonempty region, Einstein causality, and the unrestricted time-slice axiom, together with sharp concrete witnesses (a surjective unit time slab, commuting spacelike diamonds, a non-surjective unit diamond, and a conformal C*-automorphism). General curved-spacetime PDE existence of Green's operators, an instance of SmoothLocCovCStarQFT, higher dimensions, Slawny uniqueness, and Hadamard states are not proved.",
   "commits": {
     "physproof": "f0063387ac3abb270b5e23323ff16878bd1456aa",
     "physproof_system": "c6d328975abadedabcbec203c563f55ad07be1d2",
@@ -699,7 +699,7 @@ A **Second Adversarial Audit** then checked integration readiness against `RootG
 - **`plain_thesis`:** Assuming a globally hyperbolic spacetime carries bundled `GreenHyperbolicSystem` data for a formally self-adjoint operator, its phase space yields a functor to Weyl `C*`-algebras satisfying Einstein causality if embeddings are spacelike separated and time-slice surjectivity if smooth temporal cutoffs exist.
 - **`formal_envelope`:** Defines `SmoothLocCovCStarQFT`, `GreenHyperbolicSystem`, `GreenHyperbolicMorphism`, and `TemporalCutoffWitness`, proving `E_ret_unique`, `exact_ker_E`, `pushWeylCStar_isometry`, `einsteinCausality`, and `timeSlice_of_cutoffs`.
 - **`proof_engine`:** Derives Green-operator uniqueness and `ker E = im P` from compact causal intersections, then applies the Weyl `C*`-functor.
-- **`limits` (separate note for `epistemic_audit` / `hypothesis_delta`):** Takes retarded and advanced Green's operators as bundled fields of `GreenHyperbolicSystem` rather than proving curved-spacetime PDE existence; `SmoothLocCovCStarQFT` is an uninstantiated curved interface omitting spacetime orientation compared with Brunetti-Fredenhagen-Verch (2003) Sec. 2.1.
+- **`limits` (separate note for `epistemic_audit` / `hypothesis_delta`):** `GreenHyperbolicSystem` is an abstract interface on `GlobHypSpacetime` (topology plus causal order) whose operator P is not tied to a metric wave operator and whose retarded and advanced Green's operators are bundled rather than constructed from curved-spacetime PDEs; `SmoothLocCovCStarQFT` is only defined and has no instance (omitting spacetime orientation compared with Brunetti-Fredenhagen-Verch 2003 Sec. 2.1), while the concrete theory lives on `Minkowski2Region` with its isometric embeddings (`Minkowski2IsoMorphism`).
 
 #### Module 3: `PhysProof.Physics.QFT.LCQFTFreeScalar.Minkowski2Wave` (`73` summary words)
 - **`plain_thesis`:** Assuming a smooth real function on flat `1+1D` Minkowski spacetime has compact support, explicit null-coordinate double integrals yield smooth retarded and advanced solutions to `(∂_t² - ∂_x²) u = f` supported in its causal future and past, with nonzero causal pairing on every nonempty open set.
@@ -711,7 +711,7 @@ A **Second Adversarial Audit** then checked integration readiness against `RootG
 - **`plain_thesis`:** On any open causally convex subset of flat `1+1D` Minkowski spacetime, the free massless scalar Weyl `C*`-algebra is non-abelian if the region is nonempty, maps isometrically along smooth orientation-, time-orientation-, and causal-order-preserving isometric embeddings, commutes if embeddings are spacelike separated, and is surjective if the embedding is a Cauchy morphism.
 - **`formal_envelope`:** Proves `freeScalarPush_isometry`, `freeScalar_einsteinCausality`, `freeScalar_timeSlice`, `timeSlabUnit_surjective`, `spacelikeDiamonds_commute`, `unitDiamond_not_cauchy`, `sinhConformalAut`, and `exists_nonisometric_plane_locMorphism`.
 - **`proof_engine`:** Instantiates `regionGreenSystem` with explicit `1+1D` Green's operators and builds smooth temporal partitions of unity from `IsCauchyMorphism`.
-- **`limits` (separate note for `epistemic_audit` / `hypothesis_delta`):** Instantiates the flat `(1+1)D` regional category `(Minkowski2Region, Minkowski2IsoMorphism)` rather than general curved `SmoothLocCovCStarQFT 1` or metricless `PhysProof.LCQFT.LocCovQFTTheory`; `minkowski2SmoothSpacetime` is not yet wired directly to `freeScalarWeylCStar` or `IsSmoothCauchyMorphism`.
+- **`limits` (separate note for `epistemic_audit` / `hypothesis_delta`):** `SmoothLocCovCStarQFT` is only defined and has no instance; the concrete theory lives on `Minkowski2Region` with its isometric embeddings (`Minkowski2IsoMorphism`) rather than `SmoothLocCovCStarQFT` or metricless `PhysProof.LCQFT.LocCovQFTTheory`, and `minkowski2SmoothSpacetime` is not yet wired directly to `freeScalarWeylCStar` or `IsSmoothCauchyMorphism`.
 
 ---
 
@@ -909,22 +909,22 @@ headline_scope PhysProof.LCQFT.FreeScalar.GreenHyperbolicMorphism.einsteinCausal
   (source := "Brunetti-Fredenhagen-Verch (2003, Sec. 4.1) / Bar-Ginoux-Pfaffle (2007): Green-hyperbolic quantization functor satisfies Einstein causality.")
   (grade := clauses "bundled Green operators; abstract BFV functor")
   (axioms := [])
-  (not_verified := "PDE existence of retarded and advanced Green's operators on general curved globally hyperbolic Lorentzian manifolds.")
+  (not_verified := "GreenHyperbolicSystem is abstract on GlobHypSpacetime (topology+causal order, P untied to metric); SmoothLocCovCStarQFT has no instance; no curved PDE.")
 
 headline_scope PhysProof.LCQFT.FreeScalar.Minkowski2.freeScalar_timeSlice
   (pillar := "qft-gauge-geometry")
   (source := "Brunetti-Fredenhagen-Verch (2003, Sec. 4.1) / Fewster-Verch (2015): 1+1D free massless scalar LCQFT satisfies unrestricted time-slice surjectivity.")
   (grade := special_case "1+1D flat Minkowski open causally convex regions")
   (axioms := [])
-  (not_verified := "Higher-dimensional (3+1D) distributional Green's operators, curved-manifold PDE existence, and Hadamard states.")
+  (not_verified := "SmoothLocCovCStarQFT has no instance (concrete theory lives on Minkowski2Region with isometric embeddings); no curved PDE, 3+1D, or Hadamard states.")
 ```
 
 ### 8.4 `docs/ATLAS.md`
 
 ```markdown
-| `PP-XXXX` | `qft-gauge-geometry` | `PhysProof.LCQFT.FreeScalar.WeylCStar.map_isometry_same_univ` | `clauses` | **`0`** | CCR Weyl `C*`-algebra functor on `ℓ²(V)` (isometric functoriality, non-commutativity, orthogonal locality) |
-| `PP-YYYY` | `qft-gauge-geometry` | `PhysProof.LCQFT.FreeScalar.GreenHyperbolicMorphism.einsteinCausality` | `clauses` | **`0`** | Abstract BFV Green-hyperbolic quantization functor (`E_ret`/`E_adv` uniqueness, `ker E = im P`, causality, time-slice) |
-| `PP-ZZZZ` | `qft-gauge-geometry` | `PhysProof.LCQFT.FreeScalar.Minkowski2.freeScalar_timeSlice` | `special_case` | **`0`** | Concrete 1+1D flat Minkowski free massless scalar LCQFT (`E^±` PDE, causality, unrestricted time-slice, sharp witnesses) |
+| `PP-XXXX` | `qft-gauge-geometry` | `PhysProof.LCQFT.FreeScalar.WeylCStar.map_isometry_same_univ` | `clauses` | **`0`** | CCR Weyl `C*`-algebra functor on `ℓ²(V)` (isometric functoriality, non-abelian if form nonzero, orthogonal locality) |
+| `PP-YYYY` | `qft-gauge-geometry` | `PhysProof.LCQFT.FreeScalar.GreenHyperbolicMorphism.einsteinCausality` | `clauses` | **`0`** | Abstract `GreenHyperbolicSystem` interface on `GlobHypSpacetime` (topology + causal order, `P` not tied to a metric wave operator; `SmoothLocCovCStarQFT` has no instance) |
+| `PP-ZZZZ` | `qft-gauge-geometry` | `PhysProof.LCQFT.FreeScalar.Minkowski2.freeScalar_timeSlice` | `special_case` | **`0`** | Concrete 1+1D flat Minkowski free massless scalar LCQFT on `Minkowski2Region` with isometric embeddings (`E^±` PDE, causality, time-slice; `SmoothLocCovCStarQFT` has no instance) |
 ```
 
 ### 8.5 `references.bib`
