@@ -64,67 +64,89 @@ theorem integral_comp_tipVolume (D : Diamond) {w φ : Event → ℝ} (hw : Conti
   simp only [tipDensity]
   ring
 
+theorem doubleIntegral_combination {A B C : ℝ × ℝ → ℝ} (hA : Continuous A) (hB : Continuous B)
+    (hC : Continuous C) :
+    (∫ s in (0 : ℝ)..1, ∫ t in (0 : ℝ)..1, (A (s, t) - 2 * B (s, t) + C (s, t))) =
+      (∫ s in (0 : ℝ)..1, ∫ t in (0 : ℝ)..1, A (s, t)) -
+        2 * (∫ s in (0 : ℝ)..1, ∫ t in (0 : ℝ)..1, B (s, t)) +
+        ∫ s in (0 : ℝ)..1, ∫ t in (0 : ℝ)..1, C (s, t) := by
+  have hin : ∀ {E : ℝ × ℝ → ℝ}, Continuous E → ∀ s : ℝ,
+      IntervalIntegrable (fun t => E (s, t)) volume 0 1 := fun hE s =>
+    (hE.comp (by fun_prop : Continuous fun t : ℝ => (s, t))).intervalIntegrable 0 1
+  have hout : ∀ {E : ℝ × ℝ → ℝ}, Continuous E →
+      IntervalIntegrable (fun s => ∫ t in (0 : ℝ)..1, E (s, t)) volume 0 1 := fun {E} hE =>
+    (intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
+      (f := fun s t : ℝ => E (s, t)) hE 0 1).intervalIntegrable 0 1
+  have h : ∀ s : ℝ, (∫ t in (0 : ℝ)..1, (A (s, t) - 2 * B (s, t) + C (s, t))) =
+      (∫ t in (0 : ℝ)..1, A (s, t)) - 2 * (∫ t in (0 : ℝ)..1, B (s, t)) +
+        ∫ t in (0 : ℝ)..1, C (s, t) := fun s => by
+    rw [intervalIntegral.integral_add ((hin hA s).sub ((hin hB s).const_mul 2)) (hin hC s),
+      intervalIntegral.integral_sub (hin hA s) ((hin hB s).const_mul 2),
+      intervalIntegral.integral_const_mul]
+  simp only [h]
+  rw [intervalIntegral.integral_add ((hout hA).sub ((hout hB).const_mul 2)) (hout hC),
+    intervalIntegral.integral_sub (hout hA) ((hout hB).const_mul 2),
+    intervalIntegral.integral_const_mul]
+
+def layerWeight (ρ : ℝ) (k : ℕ) (x : ℝ) : ℝ :=
+  (ρ * x) ^ k / (k.factorial : ℝ) * Real.exp (-(ρ * x))
+
+theorem continuous_layerWeight (ρ : ℝ) (k : ℕ) : Continuous (layerWeight ρ k) := by
+  unfold layerWeight
+  fun_prop
+
+theorem layerWeight_combination (ρ x : ℝ) :
+    layerWeight ρ 0 x - 2 * layerWeight ρ 1 x + layerWeight ρ 2 x = layerK (ρ * x) := by
+  have h2 : ((2 : ℕ).factorial : ℝ) = 2 := by norm_num
+  simp only [layerWeight, layerK, h2, pow_zero, pow_one, Nat.factorial_zero, Nat.factorial_one,
+    Nat.cast_one, div_one, one_mul]
+  ring
+
+def layerMoment (D : Diamond) (w φ : Event → ℝ) (ρ : ℝ) (k : ℕ) : ℝ :=
+  ∫ y, φ y * layerWeight ρ k (tipVolume D w y) ∂curvedVolume D w
+
+theorem layerMoment_combination (D : Diamond) {w φ : Event → ℝ} (hw : Continuous w)
+    (hpos : ∀ p, 0 < w p) (hφ : Continuous φ) (ρ : ℝ) :
+    (∫ s in (0 : ℝ)..1, ∫ t in (0 : ℝ)..1, φ (tipChart D (s, t)) * tipDensity D w (s, t) *
+      layerK (ρ * boxVol (tipDensity D w) s t)) =
+      layerMoment D w φ ρ 0 - 2 * layerMoment D w φ ρ 1 + layerMoment D w φ ρ 2 := by
+  have hc := (contDiff_tipChart D).continuous
+  have ha : Continuous (tipDensity D w) := continuous_const.mul (hw.comp hc)
+  have hA : ∀ k, Continuous (fun q : ℝ × ℝ => φ (tipChart D q) * tipDensity D w q *
+      layerWeight ρ k (boxVol (tipDensity D w) q.1 q.2)) := fun k =>
+    ((hφ.comp hc).mul ha).mul ((continuous_layerWeight ρ k).comp (continuous_boxVol ha))
+  have hm : ∀ k, layerMoment D w φ ρ k = ∫ s in (0 : ℝ)..1, ∫ t in (0 : ℝ)..1,
+      φ (tipChart D (s, t)) * tipDensity D w (s, t) *
+        layerWeight ρ k (boxVol (tipDensity D w) s t) := fun k =>
+    integral_comp_tipVolume D hw hpos hφ (continuous_layerWeight ρ k)
+  rw [hm 0, hm 1, hm 2]
+  refine Eq.trans ?_ (doubleIntegral_combination (hA 0) (hA 1) (hA 2))
+  refine intervalIntegral.integral_congr fun s _ => ?_
+  refine intervalIntegral.integral_congr fun t _ => ?_
+  simp only [← layerWeight_combination]
+  ring
+
 theorem expected_combination_eq_layerMean (D : Diamond) {w φ : Event → ℝ} (hw : Continuous w)
     (hpos : ∀ p, 0 < w p) (hφ : Continuous φ) (ρ : ℝ) {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {N : ℕ → Ω → ℝ}
     (hint : ∀ k, Integrable (N k) P)
-    (hmean : ∀ k, (∫ ζ, N k ζ ∂P) = ρ * ∫ y, φ y *
-      ((ρ * tipVolume D w y) ^ k / (k.factorial : ℝ) * Real.exp (-(ρ * tipVolume D w y)))
-        ∂curvedVolume D w) :
+    (hmean : ∀ k, (∫ ζ, N k ζ ∂P) = ρ * layerMoment D w φ ρ k) :
     (∫ ζ, 2 * ρ * (-φ D.future + 2 * N 0 ζ - 4 * N 1 ζ + 2 * N 2 ζ) ∂P) =
       layerMean (tipDensity D w) (fun q => φ (tipChart D q)) ρ := by
-  have hc := (contDiff_tipChart D).continuous
-  have ha : Continuous (tipDensity D w) := continuous_const.mul (hw.comp hc)
   have h0 := (hint 0).const_mul 2
   have h1 := (hint 1).const_mul 4
   have h2 := (hint 2).const_mul 2
   have hcst := integrable_const (μ := P) (-φ D.future)
   have h01 : Integrable (fun ζ => -φ D.future + 2 * N 0 ζ) P := hcst.add h0
   have h012 : Integrable (fun ζ => -φ D.future + 2 * N 0 ζ - 4 * N 1 ζ) P := h01.sub h1
-  rw [integral_const_mul, integral_add h012 h2, integral_sub h01 h1, integral_add hcst h0,
+  have hR : layerMean (tipDensity D w) (fun q => φ (tipChart D q)) ρ =
+      -2 * ρ * φ D.future + 4 * ρ ^ 2 *
+        (layerMoment D w φ ρ 0 - 2 * layerMoment D w φ ρ 1 + layerMoment D w φ ρ 2) := by
+    rw [← layerMoment_combination D hw hpos hφ ρ, ← tipChart_zero D]
+    rfl
+  rw [hR, integral_const_mul, integral_add h012 h2, integral_sub h01 h1, integral_add hcst h0,
     integral_const, probReal_univ, one_smul, integral_const_mul, integral_const_mul,
     integral_const_mul, hmean 0, hmean 1, hmean 2]
-  have hk : ∀ k : ℕ, Continuous (fun x : ℝ =>
-      (ρ * x) ^ k / (k.factorial : ℝ) * Real.exp (-(ρ * x))) := fun k => by fun_prop
-  have hform : ∀ k : ℕ, (∫ y, φ y *
-      ((ρ * tipVolume D w y) ^ k / (k.factorial : ℝ) * Real.exp (-(ρ * tipVolume D w y)))
-        ∂curvedVolume D w) = ∫ s in (0 : ℝ)..1, ∫ t in (0 : ℝ)..1,
-        φ (tipChart D (s, t)) * tipDensity D w (s, t) *
-          ((ρ * boxVol (tipDensity D w) s t) ^ k / (k.factorial : ℝ) *
-            Real.exp (-(ρ * boxVol (tipDensity D w) s t))) := fun k =>
-    integral_comp_tipVolume D hw hpos hφ (hk k)
-  rw [hform 0, hform 1, hform 2]
-  set A : ℕ → ℝ × ℝ → ℝ := fun k q => φ (tipChart D q) * tipDensity D w q *
-    ((ρ * boxVol (tipDensity D w) q.1 q.2) ^ k / (k.factorial : ℝ) *
-      Real.exp (-(ρ * boxVol (tipDensity D w) q.1 q.2)))
-  have hA : ∀ k, Continuous (A k) := fun k =>
-    ((hφ.comp hc).mul ha).mul ((hk k).comp (continuous_boxVol ha))
-  have hAin : ∀ k (s : ℝ), IntervalIntegrable (fun t => A k (s, t)) volume 0 1 := fun k s =>
-    ((hA k).comp (by fun_prop : Continuous fun t : ℝ => (s, t))).intervalIntegrable 0 1
-  have hAout : ∀ k, IntervalIntegrable (fun s => ∫ t in (0 : ℝ)..1, A k (s, t)) volume 0 1 :=
-    fun k => (intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
-      (f := fun s t : ℝ => A k (s, t)) (hA k) 0 1).intervalIntegrable 0 1
-  have hcomb : (∫ s in (0 : ℝ)..1, ∫ t in (0 : ℝ)..1,
-      φ (tipChart D (s, t)) * tipDensity D w (s, t) *
-        layerK (ρ * boxVol (tipDensity D w) s t)) =
-      (∫ s in (0 : ℝ)..1, ∫ t in (0 : ℝ)..1, A 0 (s, t)) -
-        2 * (∫ s in (0 : ℝ)..1, ∫ t in (0 : ℝ)..1, A 1 (s, t)) +
-        ∫ s in (0 : ℝ)..1, ∫ t in (0 : ℝ)..1, A 2 (s, t) := by
-    rw [← intervalIntegral.integral_const_mul,
-      ← intervalIntegral.integral_sub (hAout 0) ((hAout 1).const_mul 2),
-      ← intervalIntegral.integral_add ((hAout 0).sub ((hAout 1).const_mul 2)) (hAout 2)]
-    refine intervalIntegral.integral_congr fun s _ => ?_
-    dsimp only
-    rw [← intervalIntegral.integral_const_mul,
-      ← intervalIntegral.integral_sub (hAin 0 s) ((hAin 1 s).const_mul 2),
-      ← intervalIntegral.integral_add ((hAin 0 s).sub ((hAin 1 s).const_mul 2)) (hAin 2 s)]
-    refine intervalIntegral.integral_congr fun t _ => ?_
-    simp only [A, layerK, pow_zero, pow_one, Nat.factorial_zero, Nat.factorial_one,
-      Nat.factorial_two, Nat.cast_one, Nat.cast_ofNat, div_one, one_mul]
-    ring
-  dsimp only [layerMean]
-  rw [hcomb, tipChart_zero]
-  simp only [A]
   ring
 
 end PhysProof.Pregeometry.ConformallyFlatDiamond
