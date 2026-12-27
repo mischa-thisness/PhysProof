@@ -5,7 +5,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Clausius Relation on a Null Generator — For a generator obeying Raychaudhuri's equation with zero expansion and shear at a point, heat = temperature times entropy change to leading order iff R(k,k) = (2π/ħη) T(k,k) there. -/
+/-! Clausius Relation on a Null Generator — Heat equals temperature times entropy change to leading order iff R(k,k) = (2π/ħη) T(k,k) at a point, for a generator obeying Raychaudhuri's equation with zero expansion and shear there. -/
 
 noncomputable section
 

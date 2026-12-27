@@ -7,7 +7,7 @@ import Mathlib.Tactic.NoncommRing
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Contracted Bianchi Identity — For a smooth nondegenerate metric in coordinates, with Christoffel symbols, Riemann and Ricci tensors built from it, the divergence of the Ricci tensor is half the gradient of the scalar curvature. -/
+/-! Contracted Bianchi Identity — The divergence of the Ricci tensor is half the gradient of the scalar curvature, for a smooth nondegenerate metric in coordinates, with Christoffel symbols, Riemann and Ricci tensors built from it. -/
 
 noncomputable section
 
