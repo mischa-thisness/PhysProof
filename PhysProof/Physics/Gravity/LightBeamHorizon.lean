@@ -2,7 +2,7 @@ import PhysProof.Physics.Gravity.EinsteinFromClausius
 import PhysProof.Physics.Gravity.RaychaudhuriEquation
 import Mathlib.Analysis.ODE.PicardLindelof
 
-/-! Einstein's Equation from Light Beams — The horizon is a smooth beam of null geodesics of the metric, so its focusing follows from the metric; the Clausius relation on such beams gives the field equation in 4D coordinates. -/
+/-! Einstein's Equation from Light Beams — The Clausius relation on beams of null geodesics gives the field equation in 4D; focusing follows from the metric, while vanishing twist of the beams is neither assumed nor proved. -/
 
 noncomputable section
 

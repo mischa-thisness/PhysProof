@@ -2,7 +2,7 @@ import PhysProof.Physics.Gravity.EinsteinFromClausius
 import PhysProof.Physics.Gravity.RaychaudhuriEquation
 import Mathlib.Analysis.ODE.PicardLindelof
 
-/-! Clausius Relation and Einstein's Equation Are Equivalent — For a smooth conserved source on a connected 4D patch, one holds iff the other does; every smooth metric is an example, with its own Einstein tensor as the source. -/
+/-! Clausius Relation and Einstein's Equation Are Equivalent — One holds iff the other does, given a smooth conserved source on a connected 4D patch; a source defined by a metric's own Einstein tensor passes trivially. -/
 
 noncomputable section
 
