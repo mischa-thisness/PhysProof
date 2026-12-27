@@ -1,4 +1,5 @@
 import PhysProof.Physics.QFT.LCQFTFreeScalar.ConformalRegion
+import TauCeti.Geometry.Manifold.VectorBundle.NondegenerateMetric.Conformal
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
