@@ -12,7 +12,7 @@ public meta import Lean.Util.ForEachExpr
 public meta import PhysProof.Util.PhysTagAttribute
 public meta import PhysProof.Util.ProjectScope
 
-/-! PhysProof Compile-Time Linters — Nine `@[env_linter]` honesty checks plus unsuppressable `@[nolint]` and underscore/anonymous hypothesis confinement. -/
+/-! PhysProof Compile-Time Linters — Ten `@[env_linter]` honesty checks plus unsuppressable `@[nolint]` and underscore/anonymous hypothesis confinement. -/
 
 public meta section
 
@@ -381,6 +381,227 @@ Use `@[nolint barePropField]` to suppress documented exceptions. -/
   noErrorsFound := "No structures with bare Prop fields found in PhysProof."
   errorsFound := "BARE PROP FIELDS FOUND. These structure fields have type `Prop` \
     with no mathematical content."
+
+private def collectExprConsts (e : Expr) : Array (Name × List Level) :=
+  runST fun σ => do
+    let acc ← ST.mkRef (σ := σ) #[]
+    let seen ← ST.mkRef (σ := σ) ({} : Std.HashSet String)
+    e.forEach fun cur => do
+      match cur with
+      | .const c us =>
+        let k := s!"{c}|{us}"
+        if !(← seen.get).contains k then
+          seen.modify (·.insert k)
+          acc.modify (·.push (c, us))
+      | _ => pure ()
+    acc.get
+
+private def isProjectOpaquePropConst (rawEnv : Environment) (c : Name)
+    (us : List Level) : MetaM Bool := do
+  unless isPhysProofDecl rawEnv c do return false
+  let cval? : Option ConstantVal :=
+    match rawEnv.find? c with
+    | some (.opaqueInfo val) => some val.toConstantVal
+    | some (.axiomInfo val) =>
+      if getOriginalConstKind? rawEnv c == some .opaque then
+        some val.toConstantVal
+      else
+        none
+    | _ => none
+  let some val := cval? | return false
+  let ty :=
+    if val.levelParams.length == us.length then
+      val.type.instantiateLevelParams val.levelParams us
+    else
+      val.type
+  forallTelescopeReducing ty fun _ codomain => do
+    return (← whnf codomain).isProp
+
+private partial def collectReachableOpaqueProps (rawEnv : Environment) (e : Expr)
+    (fuel : Nat) (visited : Std.HashSet String) (acc : Array Name) :
+    MetaM (Std.HashSet String × Array Name) := do
+  if fuel == 0 then return (visited, acc)
+  let mut vis := visited
+  let mut hits := acc
+  for (c, us) in collectExprConsts e do
+    match rawEnv.find? c with
+    | some (.opaqueInfo _) | some (.axiomInfo _) =>
+      if ← isProjectOpaquePropConst rawEnv c us then
+        if !hits.contains c then
+          hits := hits.push c
+    | some (.defnInfo dval) =>
+      let k := s!"{c}|{us}"
+      if fuel > 1 && isPhysProofDecl rawEnv c && !vis.contains k then
+        vis := vis.insert k
+        let body :=
+          if dval.levelParams.length == us.length then
+            dval.value.instantiateLevelParams dval.levelParams us
+          else
+            dval.value
+        let (vis', hits') ←
+          collectReachableOpaqueProps rawEnv body (fuel - 1) vis hits
+        vis := vis'
+        hits := hits'
+    | some (.inductInfo ival) =>
+      let k := s!"{c}|{us}"
+      if fuel > 1 && isPhysProofDecl rawEnv c && !vis.contains k then
+        vis := vis.insert k
+        let indTy :=
+          if ival.levelParams.length == us.length then
+            ival.type.instantiateLevelParams ival.levelParams us
+          else
+            ival.type
+        let (vis1, hits1) ←
+          collectReachableOpaqueProps rawEnv indTy (fuel - 1) vis hits
+        vis := vis1
+        hits := hits1
+        for ctorName in ival.ctors do
+          if let some ctorInfo := rawEnv.find? ctorName then
+            let ctorTy :=
+              if ctorInfo.levelParams.length == us.length then
+                ctorInfo.type.instantiateLevelParams ctorInfo.levelParams us
+              else
+                ctorInfo.type
+            let (vis2, hits2) ←
+              collectReachableOpaqueProps rawEnv ctorTy (fuel - 1) vis hits
+            vis := vis2
+            hits := hits2
+    | _ => pure ()
+  return (vis, hits)
+
+private def findOpaquePropFields (declName : Name) :
+    MetaM (Array (Name × Array Name)) :=
+  withoutExporting do
+    let rawEnv ← getEnv
+    let some (.inductInfo indVal) := rawEnv.find? declName | return #[]
+    let mut offending : Array (Name × Array Name) := #[]
+    let (_, typeHits) ← collectReachableOpaqueProps rawEnv indVal.type 64 {} #[]
+    if !typeHits.isEmpty then
+      offending := offending.push (declName, typeHits)
+    for ctorName in indVal.ctors do
+      let some ctorInfo := rawEnv.find? ctorName | continue
+      let ctorHits ← forallTelescope ctorInfo.type fun xs res => do
+        let mut out : Array (Name × Array Name) := #[]
+        for x in xs.toList.drop indVal.numParams do
+          let d ← x.fvarId!.getDecl
+          let (_, hits) ← collectReachableOpaqueProps rawEnv d.type 64 {} #[]
+          if !hits.isEmpty then
+            out := out.push (d.userName, hits)
+        let (_, resHits) ← collectReachableOpaqueProps rawEnv res 64 {} #[]
+        if !resHits.isEmpty then
+          out := out.push (ctorName, resHits)
+        return out
+      offending := offending ++ ctorHits
+    return offending
+
+private def checkOpaquePropField (declName : Name) : MetaM (Option MessageData) := do
+  let env ← getEnv
+  unless isPhysProofDecl env declName do return none
+  if ← Batteries.Linter.isAutoDecl declName then return none
+  let rawEnv := env.setExporting false
+  unless isStructure rawEnv declName || isClass rawEnv declName do return none
+  let offending ← findOpaquePropFields declName
+  if offending.isEmpty then return none
+  let fieldList := offending.map (fun (fn, ops) =>
+    let opList := ops.map (fun o => m!"`{o}`") |>.toList
+    m!"`{fn}` ({MessageData.joinSep opList ", "})") |>.toList
+  return some m!"structure/class has {offending.size} field(s) referencing project \
+    opaque `Prop` placeholder(s): {MessageData.joinSep fieldList ", "}. \
+    Wrapping an opaque `Prop` inside a structure or typeclass hides an unproved \
+    placeholder behind an explicit parameter; delete the placeholder or replace it \
+    with a concrete mathematical definition. This linter is unsuppressable."
+
+/-- Unsuppressable linter reporting structures, typeclasses, and
+`class inductive` declarations whose type, fields (public or private),
+constructor indices, or transitively unfolded project `abbrev`/`def`/`inductive`
+wrappers mention any project `opaque ... : ... → Prop` (including
+universe-polymorphic `Sort u` instantiated at `Prop`, `let`-bound types,
+`outParam`, compound `Prop`s, and `Subtype` predicates). Does not check plain
+`axiom` fields, non-class inductive types, or ordinary theorem hypotheses. -/
+@[env_linter] public def opaquePropField : Batteries.Linter where
+  test := checkOpaquePropField
+  noErrorsFound := "No structures or typeclasses with opaque Prop placeholder fields \
+    found in PhysProof."
+  errorsFound := "OPAQUE PROP PLACEHOLDER FIELDS FOUND. Do not wrap project opaque \
+    `Prop` placeholders inside structures or typeclasses."
+
+run_cmd withoutModifyingEnv do
+  let opNull := mkIdent `opTestNullary
+  let opParam := mkIdent `opTestParam
+  let opPoly := mkIdent `opTestPoly
+  let opData := mkIdent `opTestData
+  let opPropAlias := mkIdent `opTestPropAlias
+  let opViaAlias := mkIdent `opTestViaPropAlias
+  let opAbbrev := mkIdent `opTestAbbrev
+  let opDef := mkIdent `opTestDef
+  let opBox := mkIdent `opTestBox
+  let s1 := mkIdent `opTestS1
+  let s2 := mkIdent `opTestS2
+  let s3 := mkIdent `opTestS3
+  let s4 := mkIdent `opTestS4
+  let s5 := mkIdent `opTestS5
+  let s6 := mkIdent `opTestS6
+  let s7 := mkIdent `opTestS7
+  let s8 := mkIdent `opTestS8
+  let s9 := mkIdent `opTestS9
+  let s10 := mkIdent `opTestS10
+  let s11 := mkIdent `opTestS11
+  let s12 := mkIdent `opTestS12
+  let s13 := mkIdent `opTestS13
+  let ok1 := mkIdent `opTestOk1
+  let ok2 := mkIdent `opTestOk2
+  let ok3 := mkIdent `opTestOk3
+  Elab.Command.elabCommand (← `(command| opaque $opNull : Prop))
+  Elab.Command.elabCommand (← `(command| opaque $opParam : Nat → Prop))
+  Elab.Command.elabCommand (← `(command| opaque $opPoly.{u} : Sort u))
+  Elab.Command.elabCommand (← `(command| opaque $opData : Type))
+  Elab.Command.elabCommand (← `(command| abbrev $opPropAlias := Prop))
+  Elab.Command.elabCommand (← `(command| opaque $opViaAlias : $opPropAlias))
+  Elab.Command.elabCommand (← `(command| abbrev $opAbbrev := $opNull))
+  Elab.Command.elabCommand (← `(command| def $opDef : Prop := $opNull))
+  Elab.Command.elabCommand (← `(command| inductive $opBox : Prop where | mk : $opNull → $opBox))
+  Elab.Command.elabCommand (← `(command| structure $s1 where h : $opNull))
+  Elab.Command.elabCommand (← `(command| structure $s2 where h : ∀ n, $opParam n))
+  Elab.Command.elabCommand (← `(command| structure $s3 where h : let P := $opNull; P))
+  Elab.Command.elabCommand (← `(command| class $s4 where h : outParam $opNull))
+  Elab.Command.elabCommand (← `(command| structure $s5 where h : $opAbbrev))
+  Elab.Command.elabCommand (← `(command| structure $s6 where h : $opDef))
+  Elab.Command.elabCommand (← `(command| structure $s7 where h : True ∧ $opNull))
+  Elab.Command.elabCommand (← `(command| structure $s8 where x : { n : Nat // $opParam n }))
+  Elab.Command.elabCommand (← `(command| structure $s9 where private h : $opNull))
+  Elab.Command.elabCommand (← `(command| structure $s10 where h : $opPoly.{0}))
+  Elab.Command.elabCommand (← `(command| structure $s11 where h : $opViaAlias))
+  Elab.Command.elabCommand (← `(command| class inductive $s12 : Prop | mk : $opNull → $s12))
+  Elab.Command.elabCommand (← `(command| class $s13 where h : $opBox))
+  Elab.Command.elabCommand (← `(command| structure $ok1 where x : $opData))
+  Elab.Command.elabCommand (← `(command| structure $ok2 where x : $opPoly.{1}))
+  Elab.Command.elabCommand (← `(command| structure $ok3 where h : 0 < 1))
+  Elab.Command.liftTermElabM do
+    let cases : List (Ident × Bool × String) := [
+      (s1, true, "nullary opaque Prop"),
+      (s2, true, "parameterized opaque Nat -> Prop"),
+      (s3, true, "let-bound opaque Prop"),
+      (s4, true, "outParam-wrapped opaque Prop"),
+      (s5, true, "abbrev alias of opaque Prop"),
+      (s6, true, "def alias of opaque Prop"),
+      (s7, true, "compound And opaque Prop"),
+      (s8, true, "Subtype predicate opaque Prop"),
+      (s9, true, "private structure field opaque Prop"),
+      (s10, true, "universe-poly Sort u at Prop"),
+      (s11, true, "opaque typed by abbrev Prop"),
+      (s12, true, "class inductive opaque Prop"),
+      (s13, true, "inductive wrapper around opaque Prop"),
+      (ok1, false, "non-Prop opaque Type data"),
+      (ok2, false, "universe-poly Sort u at Type"),
+      (ok3, false, "concrete Prop field")
+    ]
+    for (id, expectFlag, label) in cases do
+      let declName ← resolveGlobalConstNoOverload id
+      let msg? ← checkOpaquePropField declName
+      if expectFlag && msg?.isNone then
+        throwError "opaquePropField self-test FAILED ({label}): expected flag on `{declName}`"
+      if !expectFlag && msg?.isSome then
+        throwError "opaquePropField self-test FAILED ({label}): unexpected flag on `{declName}`: {msg?.get!}"
 
 /-
 Adapted from Batteries `Batteries/Tactic/Lint/Misc.lean` at
@@ -1086,11 +1307,11 @@ public def checkNolintAndUnderscoreHypsConfined (pinnedNolintDecls : Array (Stri
   for (ns, ls) in nolints do
     if ls.contains "unusedPhysicsHyp" || ls.contains "universeBumpWitness" ||
         ls.contains "tierZeroHygiene" || ls.contains "unusedPhysicsDataBinder" ||
-        ls.contains "partialDomainJunk" then
+        ls.contains "partialDomainJunk" || ls.contains "opaquePropField" then
       forbiddenNolints := forbiddenNolints.push s!"{ns} -> {ls}"
   unless forbiddenNolints.isEmpty do
     throwError "assert_nolint_and_underscore_hyps_confined failed: forbidden @[nolint] on \
-      unusedPhysicsHyp/universeBumpWitness/tierZeroHygiene: {forbiddenNolints.toList}"
+      unusedPhysicsHyp/universeBumpWitness/tierZeroHygiene/opaquePropField: {forbiddenNolints.toList}"
   let sortedNolints := nolints.qsort (fun a b => a.1 < b.1)
   let sortedPinnedNolints :=
     (pinnedNolintDecls.map fun (ns, ls) => (ns, ls.qsort (· < ·))).qsort (fun a b => a.1 < b.1)
