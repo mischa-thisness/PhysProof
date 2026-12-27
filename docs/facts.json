@@ -47,7 +47,7 @@
       "command": "python3 -c \"import json; print(len(json.load(open('citation_lock.json', encoding='utf-8'))['entries']))\""
     },
     "bibliography_entries": {
-      "value": "422",
+      "value": "423",
       "command": "grep -c '^@' references.bib"
     },
     "custom_linters": {
