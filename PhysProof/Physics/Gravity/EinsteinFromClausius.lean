@@ -174,7 +174,7 @@ theorem einstein_equation_of_clausius (hg : IsMetricOn g U) (hconn : IsPreconnec
     intro x hx e
     have h1 := contracted_bianchi hg hx e
     rw [divergence_congr hg.isOpen hric hx e, divergence_smul_add hg hT hfg c hx e,
-      hcons x hx e, divergence_smul_metric hg hx hfs e] at h1
+      hcons x hx e, divergence_smul_metric hg hx (f := f) e] at h1
     have hdR := differentiableAt_of_smoothOn hg.isOpen hg.smooth_scalarCurvature hx
     rw [pd_sub (differentiableAt_of_smoothOn hg.isOpen hfs hx) (hdR.const_mul _),
       pd_const_mul _ hdR]

@@ -600,7 +600,7 @@ theorem contracted_bianchi (hg : IsMetricOn g U) (hx : x ∈ U) (e : ι) :
   linarith
 
 theorem divergence_smul_metric (hg : IsMetricOn g U) (hx : x ∈ U) {f : (ι → ℝ) → ℝ}
-    (hf : ContDiffOn ℝ ∞ f U) (e : ι) :
+    (e : ι) :
     divergence g (fun y => f y • g y) e x = pd e f x := by
   have hr : ∀ y ∈ U, ∀ d j, raise g (fun y => f y • g y) y d j = if d = j then f y else 0 := by
     intro y hy d j
