@@ -1,17 +1,20 @@
 branch claude/burst-sorries
-commit 1c7fc1c2145edb3a5f18816f027c6f3696193ca7
+commit ad3f96bbc7b41bf3b7b1098f3dae99210c790ceb
 base   87dc11c5903f862425c62882127b18f743f641ce
 
+PASS    PhysProof/Foundations/Awareness/StateBenchmark.lean
 PASS    PhysProof/Foundations/Complexity/NPcoNPPartial.lean
 PASS    PhysProof/Foundations/Complexity/RandomSATUpperPartial.lean
+PASS    PhysProof/Foundations/InformationTheory/IntegerCodeGap.lean
 PASS    PhysProof/Foundations/Metatheory/GapAudit/AwarenessGaps.lean
 PASS    PhysProof/Foundations/Metatheory/GapAudit/AwarenessGapsRestated.lean
 PASS    PhysProof/Foundations/Metatheory/GapAudit/MetatheoryGaps.lean
 PASS    PhysProof/Foundations/Metatheory/GapAudit/MetatheoryGapsRestated.lean
 PASS    PhysProof/Foundations/Metatheory/GapAudit/NonDyadicCoding.lean
+PASS    PhysProof/Foundations/Metatheory/WorkspaceNetwork.lean
 PASS    PhysProof/Targets/Grid/GridAreaLawPartial.lean
 
-passed 8, failed 0, blocked 0 (a file is blocked if a file it imports failed)  8s
+passed 11, failed 0, blocked 0 (a file is blocked if a file it imports failed)  26s
 
 
 
