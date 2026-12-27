@@ -1,5 +1,5 @@
 branch claude/burst-axioms-a
-commit 3a32e7bb8d880a20bf43ef8eede08cc0204709cf
+commit f3b9d65b67c5cecccfbc6b9b8b4ff2578b948ef5
 base   87dc11c5903f862425c62882127b18f743f641ce
 
 PASS    PhysProof/CategoryTheory/CechSetCohomologyTriviality.lean
@@ -11,12 +11,14 @@ PASS    PhysProof/Foundations/Metatheory/VerifiedTypeInferenceLevels.lean
 PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalCoefficients.lean
 PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalConcentration.lean
 PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalCone.lean
+BLOCKED PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalExample.lean  by PhysProof.Foundations.Pregeometry.BenincasaDowkerFourDimensionalLimit
 FAIL    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean
 PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalParts.lean
 PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalPolar.lean
 PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalQuadrant.lean
+FAIL    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalSprinkling.lean
 PASS    PhysProof/Foundations/Pregeometry/CDTTwoDimensionalContinuum.lean
-FAIL    PhysProof/Foundations/Pregeometry/CDTTwoDimensionalLoopLength.lean
+PASS    PhysProof/Foundations/Pregeometry/CDTTwoDimensionalLoopLength.lean
 PASS    PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean
 PASS    PhysProof/Foundations/Pregeometry/CDTTwoDimensionalPhase.lean
 PASS    PhysProof/Foundations/Pregeometry/CDTTwoDimensionalScaling.lean
@@ -43,7 +45,7 @@ PASS    PhysProof/Foundations/Pregeometry/SpectralDimensionLatticeVolume.lean
 PASS    PhysProof/Foundations/Pregeometry/SpectralDimensionLatticeWalk.lean
 PASS    PhysProof/Foundations/Pregeometry/ThreeLayerOrders.lean
 PASS    PhysProof/Foundations/Pregeometry/ThreeLayerOrdersCount.lean
-FAIL    PhysProof/Foundations/Pregeometry/ThreeLayerOrdersDimension.lean
+PASS    PhysProof/Foundations/Pregeometry/ThreeLayerOrdersDimension.lean
 PASS    PhysProof/Foundations/Pregeometry/ThreeLayerOrdersEntropy.lean
 PASS    PhysProof/Foundations/Pregeometry/ThreeLayerOrdersRatio.lean
 PASS    PhysProof/Foundations/Pregeometry/ThreeLayerOrdersSharp.lean
@@ -61,22 +63,27 @@ PASS    PhysProof/Physics/Gravity/NullConeConformalSignature.lean
 PASS    PhysProof/Physics/QFT/Constructive/HypercubicLimitCounterexample.lean
 PASS    PhysProof/Physics/QFT/Constructive/HypercubicRotationDensity.lean
 PASS    PhysProof/Physics/QFT/Constructive/LatticeContinuumSymmetry.lean
-FAIL    PhysProof/Physics/QFT/Constructive/LatticeContinuumSymmetryRestored.lean
+PASS    PhysProof/Physics/QFT/Constructive/LatticeContinuumSymmetryRestored.lean
 PASS    PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimit.lean
 PASS    PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitAnisotropy.lean
-BLOCKED PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitNontrivial.lean  by PhysProof.Physics.QFT.Constructive.LatticeFreeFieldEuclideanLimitSymmetry
+FAIL    PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitNontrivial.lean
 PASS    PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitPropagator.lean
 PASS    PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitRate.lean
 PASS    PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitRiemann.lean
 PASS    PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitRotation.lean
 PASS    PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitSites.lean
-FAIL    PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitSymmetry.lean
+PASS    PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitSymmetry.lean
 PASS    PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitWick.lean
+PASS    PhysProof/Physics/QFT/Constructive/PythagoreanRotationSymmetry.lean
 PASS    PhysProof/Physics/QFT/Constructive/SchwartzEuclideanOrbit.lean
 
-passed 64, failed 6, blocked 1 (a file is blocked if a file it imports failed)  122s
+passed 69, failed 4, blocked 1 (a file is blocked if a file it imports failed)  28s
 
 
+info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiCounterexample.lean:41:2: Try this:
+  [apply] simp only [Fin.isValue, Pi.sub_apply]
+info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiCounterexample.lean:42:2: `exact mul_self_nonneg _`
+modifies the current goal, which was modified by the flexible tactic `simp` on line 41!
 info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:36:25: Try this:
   [apply] simp only [Fin.isValue, add_sub_cancel_left]
 info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:36:52: `positivity`
@@ -89,75 +96,17 @@ info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:1
 uses `this`, which was modified by the flexible tactic `simp` on line 111!
 info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:115:6: `exact hs.ne' this`
 uses `this`, which was modified by the flexible tactic `simp` on line 114!
-info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiCounterexample.lean:41:2: Try this:
-  [apply] simp only [Fin.isValue, Pi.sub_apply]
-info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiCounterexample.lean:42:2: `exact mul_self_nonneg _`
-modifies the current goal, which was modified by the flexible tactic `simp` on line 41!
-error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalLoopLength.lean:161:43: Tactic `rewrite` failed: Did not find an occurrence of the pattern
-  ?a / ?b / ?c
-in the target expression
-  (↑l + 1) * (stepMap g)^[t] 1 ^ l * ((1 + fixedFugacity g) ^ 2 / (1 + fixedFugacity g / E) ^ 2) /
-      (E * loopAmplitude g 1 t l) =
-    E⁻¹ * ((↑l + 1) * (stepMap g)^[t] 1 ^ l * ((1 + fixedFugacity g) ^ 2 / (1 + fixedFugacity g / E) ^ 2)) /
-      loopAmplitude g 1 t l
-
-g : ℝ
-hg : 0 < g
-hg' : g < 1 / 2
-l : ℕ
-hF0 : 0 < fixedFugacity g
-hF1 : fixedFugacity g < 1
-h1 : 1 - fixedFugacity g ≠ 0
-hpos : 0 < (↑l + 1) * fixedFugacity g ^ l * (1 * (1 - fixedFugacity g ^ 2) ^ 2 / (1 - fixedFugacity g * 1))
-hA :
-  Tendsto (fun t ↦ Real.exp (↑t / correlationLength g) * loopAmplitude g 1 t l) atTop
-    (𝓝 ((↑l + 1) * fixedFugacity g ^ l * (1 * (1 - fixedFugacity g ^ 2) ^ 2 / (1 - fixedFugacity g * 1))))
-hr : Tendsto (fun t ↦ (fixedFugacity g ^ 2) ^ t) atTop (𝓝 0)
-hD :
-  Tendsto (fun t ↦ (1 + fixedFugacity g) ^ 2 / (1 + (fixedFugacity g ^ 2) ^ t * fixedFugacity g) ^ 2) atTop
-    (𝓝 ((1 + fixedFugacity g) ^ 2))
-hN :
-  Tendsto
-    (fun x ↦
-      (↑l + 1) * (stepMap g)^[x] 1 ^ l *
-        ((1 + fixedFugacity g) ^ 2 / (1 + (fixedFugacity g ^ 2) ^ x * fixedFugacity g) ^ 2))
-    atTop (𝓝 ((↑l + 1) * fixedFugacity g ^ l * (1 + fixedFugacity g) ^ 2))
-h :
-  Tendsto
-    ((fun x ↦
-        (↑l + 1) * (stepMap g)^[x] 1 ^ l *
-          ((1 + fixedFugacity g) ^ 2 / (1 + (fixedFugacity g ^ 2) ^ x * fixedFugacity g) ^ 2)) /
-      fun t ↦ Real.exp (↑t / correlationLength g) * loopAmplitude g 1 t l)
-    atTop (𝓝 (1 / (1 - fixedFugacity g)))
-he :
-  (↑l + 1) * fixedFugacity g ^ l * (1 + fixedFugacity g) ^ 2 /
-      ((↑l + 1) * fixedFugacity g ^ l * (1 * (1 - fixedFugacity g ^ 2) ^ 2 / (1 - fixedFugacity g * 1))) =
-    1 / (1 - fixedFugacity g)
-t : ℕ
-E : ℝ
-h4 : E ≠ 0
-⊢ (↑l + 1) * (stepMap g)^[t] 1 ^ l * ((1 + fixedFugacity g) ^ 2 / (1 + fixedFugacity g / E) ^ 2) /
-      (E * loopAmplitude g 1 t l) =
-    E⁻¹ * ((↑l + 1) * (stepMap g)^[t] 1 ^ l * ((1 + fixedFugacity g) ^ 2 / (1 + fixedFugacity g / E) ^ 2)) /
-      loopAmplitude g 1 t l
-error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalLoopLength.lean:210:51: Tactic `rewrite` failed: Did not find an occurrence of the pattern
-  1 ^ ?n
-in the target expression
-  (↑l + 1) / (↑t * (1 - (↑t / (↑t + 1)) ^ (l + 1))) = (↑l + 1) / (1 - (↑t / (↑t + 1)) ^ (l + 1)) / ↑t
-
-l : ℕ
-hc : Tendsto (fun t ↦ ↑t * (1 - (stepMap (1 / 2))^[t] 0)) atTop (𝓝 1)
-hb : Tendsto (fun t ↦ (stepMap (1 / 2))^[t] 0) atTop (𝓝 1)
-hl : ↑l + 1 ≠ 0
-h : Tendsto (fun t ↦ ↑t * (1 - (stepMap (1 / 2))^[t] 0 ^ (l + 1))) atTop (𝓝 (↑l + 1))
-h' : Tendsto ((fun x ↦ ↑l + 1) / fun t ↦ ↑t * (1 - (stepMap (1 / 2))^[t] 0 ^ (l + 1))) atTop (𝓝 1)
-t : ℕ
-h0 : (stepMap (1 / 2))^[t] 0 = ↑t / (↑t + 1)
-⊢ (↑l + 1) / (↑t * (1 - (↑t / (↑t + 1)) ^ (l + 1))) = (↑l + 1) / (1 - (↑t / (↑t + 1)) ^ (l + 1)) / ↑t
-error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalLoopLength.lean:223:0: tendsto_meanExitLength_subcritical_two_dimensional contains sorry
-error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalLoopLength.lean:224:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.CDTTwoDimensional.tendsto_meanExitLength_subcritical_two_dimensional' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalLoopLength.lean:227:0: tendsto_meanExitLength_critical_two_dimensional contains sorry
-error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalLoopLength.lean:228:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.CDTTwoDimensional.tendsto_meanExitLength_critical_two_dimensional' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/ChronologyDeterminesTopologyFlatLocal.lean:94:26: Application type mismatch: The argument
+  TimelikePathIn.mono (hp (γ t) htB' x hx hx') hBO
+has type
+  TimelikePathIn R O (γ t) x
+but is expected to have type
+  TimelikePathIn (fun {a b} ↦ R ?m.383 ?m.383) ?m.384 ?m.386 ?m.387
+in the application
+  TimelikePathIn.trans (fun {a b c} ↦ h.trans) ?m.388 (TimelikePathIn.mono (hp (γ t) htB' x hx hx') hBO)
+error: PhysProof/Foundations/Pregeometry/ChronologyDeterminesTopologyFlatLocal.lean:148:0: flatChron_spacetimeChronology contains sorry
+error: PhysProof/Foundations/Pregeometry/ChronologyDeterminesTopologyFlatLocal.lean:150:0: assert_pure_kernel failed: 'PhysProof.Chronology.local_isChronology' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/ChronologyDeterminesTopologyFlatLocal.lean:151:0: assert_pure_kernel failed: 'PhysProof.Chronology.flatChron_spacetimeChronology' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
 error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:44:6: failed to synthesize instance of type class
   volume.IsAddLeftInvariant
 
@@ -257,172 +206,76 @@ error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lea
 error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:502:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.BenincasaDowkerFourDimensional.meanLayeredOperator_eq_sphere' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
 error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:503:0: meanLayeredOperator_tendsto_waveOperator_minkowski contains sorry
 error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:504:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.BenincasaDowkerFourDimensional.meanLayeredOperator_tendsto_waveOperator_minkowski' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/ChronologyDeterminesTopologyFlatLocal.lean:84:53: Application type mismatch: The argument
-  self_mem_nhdsWithin
+error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitNontrivial.lean:33:13: typeclass instance problem is stuck
+  FourierPair 𝓢(Space d, ℂ) ?m.53
+
+Note: Lean will not try to resolve this typeclass instance problem because the second, third, and fourth type arguments to `FourierPair` are metavariables. These arguments must be fully determined before Lean will try to resolve the typeclass.
+
+Hint: Adding type annotations and supplying implicit arguments to functions can give Lean more information for typeclass resolution. For example, if you have a variable `x` that you intend to be a `Nat`, but Lean reports it as having an unresolved type like `?m`, replacing `x` with `(x : Nat)` can get typeclass resolution un-stuck.
+error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitNontrivial.lean:45:30: `fun_prop` was unable to prove `Continuous fun ξ ↦
+  {
+    cauchy :=
+      1 *
+            (Bool.rec (motive := fun x ↦ x.Reflects (2 = 0) → ℝ)
+                (fun x ↦
+                  if 2 = ⊤ then ⨆ i, ‖((2 * π) • ξ).ofLp i‖
+                  else (∑ i, ‖((2 * π) • ξ).ofLp i‖ ^ ENNReal.toReal 2) ^ (1 / ENNReal.toReal 2))
+                (fun x ↦ ↑⋯.toFinset.card) (decide (2 = 0)) ⋯).cauchy *
+          (Bool.rec (motive := fun x ↦ x.Reflects (2 = 0) → ℝ)
+              (fun x ↦
+                if 2 = ⊤ then ⨆ i, ‖((2 * π) • ξ).ofLp i‖
+                else (∑ i, ‖((2 * π) • ξ).ofLp i‖ ^ ENNReal.toReal 2) ^ (1 / ENNReal.toReal 2))
+              (fun x ↦ ↑⋯.toFinset.card) (decide (2 = 0)) ⋯).cauchy +
+        1 * m.cauchy * m.cauchy }`
+
+Issues:
+  No theorems found for `Real.ofCauchy` in order to prove `Continuous[?inst✝, _] fun ξ0 ↦ { cauchy := ξ0 }`
+  No theorems found for `Real.ofCauchy` in order to prove `Continuous fun ξ ↦
+  {
+    cauchy :=
+      1 *
+            (Bool.rec (motive := fun x ↦ x.Reflects (2 = 0) → ℝ)
+                (fun x ↦
+                  if 2 = ⊤ then ⨆ i, ‖((2 * π) • ξ).ofLp i‖
+                  else (∑ i, ‖((2 * π) • ξ).ofLp i‖ ^ ENNReal.toReal 2) ^ (1 / ENNReal.toReal 2))
+                (fun x ↦ ↑⋯.toFinset.card) (decide (2 = 0)) ⋯).cauchy *
+          (Bool.rec (motive := fun x ↦ x.Reflects (2 = 0) → ℝ)
+              (fun x ↦
+                if 2 = ⊤ then ⨆ i, ‖((2 * π) • ξ).ofLp i‖
+                else (∑ i, ‖((2 * π) • ξ).ofLp i‖ ^ ENNReal.toReal 2) ^ (1 / ENNReal.toReal 2))
+              (fun x ↦ ↑⋯.toFinset.card) (decide (2 = 0)) ⋯).cauchy +
+        1 * m.cauchy * m.cauchy }`
+error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitNontrivial.lean:45:52: failed to prove positivity/nonnegativity/nonzeroness
+error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitNontrivial.lean:61:0: PhysProof.LatticeFreeField.continuumTwoPoint_self_pos contains sorry
+error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitNontrivial.lean:62:0: assert_pure_kernel failed: 'PhysProof.LatticeFreeField.continuumTwoPoint_self_pos' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalSprinkling.lean:74:32: Application type mismatch: The argument
+  fun j ↦ ?m.16
 has type
-  Membership.mem.{0, 0} (𝓝[Ioo 0 1] ?m.163) (Ioo 0 1)
+  (j : ?m.14) → ?m.17 j
 but is expected to have type
-  Membership.mem.{u_1, u_1} (Filter.map γ (𝓝[Ioo 0 1] 1)) ?m.159
+  MeasurableSet ?m.13
 in the application
-  Filter.inter_mem (h1 hB) self_mem_nhdsWithin
-error: PhysProof/Foundations/Pregeometry/ChronologyDeterminesTopologyFlatLocal.lean:98:24: Type mismatch
-  TimelikePathIn.trans (fun {a b c} ↦ h.trans) ?m.41 ?m.42
+  measurable_pi_lambda ?m.12 fun j ↦ ?m.16
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalSprinkling.lean:178:4: Type mismatch
+  Measurable.comp (measurable_layerWeight hA k hφ (m + 1)) ?m.126
 has type
-  TimelikePathIn (fun {a b} ↦ R ?m.36 ?m.36) ?m.37 ?m.38 ?m.40
+  Measurable ((fun p ↦ layerWeight A k φ p.1 (m + 1, p.2)) ∘ ?m.112)
 but is expected to have type
-  TimelikePathIn R O ↑a✝ ↑c✝
-error: PhysProof/Foundations/Pregeometry/ChronologyDeterminesTopologyFlatLocal.lean:148:0: flatChron_spacetimeChronology contains sorry
-error: PhysProof/Foundations/Pregeometry/ChronologyDeterminesTopologyFlatLocal.lean:150:0: assert_pure_kernel failed: 'PhysProof.Chronology.local_isChronology' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/ChronologyDeterminesTopologyFlatLocal.lean:151:0: assert_pure_kernel failed: 'PhysProof.Chronology.flatChron_spacetimeChronology' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/ThreeLayerOrdersDimension.lean:47:6: Type mismatch
-  card_lt_card (Finset.ssubset_iff_subset_ne.mpr ⟨fun z hz ↦ ?m.50, fun he ↦ ?m.53⟩)
+  Measurable fun x ↦ layerWeight A k φ (x i) (m + 1, x)
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalSprinkling.lean:241:6: Type mismatch
+  Measurable.comp (measurable_layerWeight hA k hφ n) ?m.227
 has type
-  #?m.42 < #?m.43
+  Measurable ((fun p ↦ layerWeight A k φ p.1 (n, p.2)) ∘ ?m.213)
 but is expected to have type
-  ↑⟨#{y_1 | g y_1 < g y}, ⋯⟩ < ↑⟨#{y | g y < g x}, ⋯⟩
-error: PhysProof/Foundations/Pregeometry/ThreeLayerOrdersDimension.lean:136:0: PhysProof.Pregeometry.ThreeLayer.productOrder_fraction_tendsto_zero contains sorry
-error: PhysProof/Foundations/Pregeometry/ThreeLayerOrdersDimension.lean:137:0: PhysProof.Pregeometry.ThreeLayer.minkowskiTwoOrder_fraction_tendsto_zero contains sorry
-error: PhysProof/Foundations/Pregeometry/ThreeLayerOrdersDimension.lean:138:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.ThreeLayer.productOrder_fraction_tendsto_zero' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/ThreeLayerOrdersDimension.lean:139:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.ThreeLayer.minkowskiTwoOrder_fraction_tendsto_zero' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Physics/QFT/Constructive/LatticeContinuumSymmetryRestored.lean:43:2: failed to synthesize instance of type class
-  volume.HasTemperateGrowth
-
-Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
-error: PhysProof/Physics/QFT/Constructive/LatticeContinuumSymmetryRestored.lean:45:0: Not a definitional equality: the left-hand side
-  (volumeFunctional n d) f
-is not definitionally equal to the right-hand side
-  ∫ (x : Configuration n d), f x
-error: PhysProof/Physics/QFT/Constructive/LatticeContinuumSymmetryRestored.lean:45:91: Type mismatch
-  rfl
-has type
-  ?m.13 = ?m.13
-but is expected to have type
-  (volumeFunctional n d) f = ∫ (x : Configuration n d), f x
-error: PhysProof/Physics/QFT/Constructive/LatticeContinuumSymmetryRestored.lean:49:2: Type mismatch
-  integral_sub_right_eq_self (fun x ↦ f x) fun x ↦ b
-has type
-  ∫ (x : Configuration n d), f (x - fun x ↦ b) ∂?m.11 = ∫ (x : Configuration n d), f x ∂?m.11
-but is expected to have type
-  (volumeFunctional n d) ((translateTest n b) f) = (volumeFunctional n d) f
-error: PhysProof/Physics/QFT/Constructive/LatticeContinuumSymmetryRestored.lean:56:2: Type mismatch
-  MeasurePreserving.integral_comp h1 (Homeomorph.measurableEmbedding (rotateConfiguration n R).toHomeomorph) fun x ↦ f x
-has type
-  ∫ (x : Configuration n d), f ((rotateConfiguration n R) x) = ∫ (y : Configuration n d), f y
-but is expected to have type
-  (volumeFunctional n d) ((rotateTest n R) f) = (volumeFunctional n d) f
-error: PhysProof/Physics/QFT/Constructive/LatticeContinuumSymmetryRestored.lean:68:10: Invalid field `integral_pos`: The environment does not contain `ContDiffBump.integral_pos`, so it is not possible to project the field `integral_pos` from an expression
-  B
-of type `ContDiffBump 0`
-error: PhysProof/Physics/QFT/Constructive/LatticeContinuumSymmetryRestored.lean:170:0: os1_rate_hypotheses_satisfiable contains sorry
-error: PhysProof/Physics/QFT/Constructive/LatticeContinuumSymmetryRestored.lean:172:0: assert_pure_kernel failed: 'PhysProof.Constructive.LatticeContinuum.os1_rate_hypotheses_satisfiable' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitSymmetry.lean:45:8: Tactic `rewrite` failed: Did not find an occurrence of the pattern
-  max ?m.478 ?m.479
-in the target expression
-  (fun a ↦ 2 * max (g a - G i a) 0 + (G i a - g a)) x = (fun x ↦ |G i x - g x|) x
-
-case inl
-α : Type u_1
-ι : Type u_2
-inst✝¹ : MeasurableSpace α
-μ : Measure α
-l : Filter ι
-inst✝ : l.IsCountablyGenerated
-G : ι → α → ℝ
-g : α → ℝ
-hG0 : ∀ (i : ι) (x : α), 0 ≤ G i x
-hGi : ∀ᶠ (i : ι) in l, Integrable (G i) μ
-hg : Integrable g μ
-hlim : ∀ (x : α), Tendsto (fun i ↦ G i x) l (𝓝 (g x))
-hint : Tendsto (fun i ↦ ∫ (x : α), G i x ∂μ) l (𝓝 (∫ (x : α), g x ∂μ))
-h1 : Tendsto (fun i ↦ ∫ (x : α), max (g x - G i x) 0 ∂μ) l (𝓝 (∫ (_x : α), 0 ∂μ))
-h3 : Tendsto (fun i ↦ 2 * ∫ (x : α), max (g x - G i x) 0 ∂μ + (∫ (x : α), G i x ∂μ - ∫ (x : α), g x ∂μ)) l (𝓝 0)
-i : ι
-hi : Integrable (G i) μ
-hp : Integrable (fun x ↦ max (g x - G i x) 0) μ
-hq : Integrable (fun x ↦ G i x - g x) μ
-x : α
-h : g x ≤ G i x
-⊢ (fun a ↦ 2 * max (g a - G i a) 0 + (G i a - g a)) x = (fun x ↦ |G i x - g x|) x
-error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitSymmetry.lean:47:8: Tactic `rewrite` failed: Did not find an occurrence of the pattern
-  max ?m.483 ?m.484
-in the target expression
-  (fun a ↦ 2 * max (g a - G i a) 0 + (G i a - g a)) x = (fun x ↦ |G i x - g x|) x
-
-case inr
-α : Type u_1
-ι : Type u_2
-inst✝¹ : MeasurableSpace α
-μ : Measure α
-l : Filter ι
-inst✝ : l.IsCountablyGenerated
-G : ι → α → ℝ
-g : α → ℝ
-hG0 : ∀ (i : ι) (x : α), 0 ≤ G i x
-hGi : ∀ᶠ (i : ι) in l, Integrable (G i) μ
-hg : Integrable g μ
-hlim : ∀ (x : α), Tendsto (fun i ↦ G i x) l (𝓝 (g x))
-hint : Tendsto (fun i ↦ ∫ (x : α), G i x ∂μ) l (𝓝 (∫ (x : α), g x ∂μ))
-h1 : Tendsto (fun i ↦ ∫ (x : α), max (g x - G i x) 0 ∂μ) l (𝓝 (∫ (_x : α), 0 ∂μ))
-h3 : Tendsto (fun i ↦ 2 * ∫ (x : α), max (g x - G i x) 0 ∂μ + (∫ (x : α), G i x ∂μ - ∫ (x : α), g x ∂μ)) l (𝓝 0)
-i : ι
-hi : Integrable (G i) μ
-hp : Integrable (fun x ↦ max (g x - G i x) 0) μ
-hq : Integrable (fun x ↦ G i x - g x) μ
-x : α
-h : G i x ≤ g x
-⊢ (fun a ↦ 2 * max (g a - G i a) 0 + (G i a - g a)) x = (fun x ↦ |G i x - g x|) x
-error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitSymmetry.lean:45:25: linarith failed to find a contradiction
-α : Type u_1
-ι : Type u_2
-inst✝¹ : MeasurableSpace α
-μ : Measure α
-l : Filter ι
-inst✝ : l.IsCountablyGenerated
-G : ι → α → ℝ
-g : α → ℝ
-hG0 : ∀ (i : ι) (x : α), 0 ≤ G i x
-hGi : ∀ᶠ (i : ι) in l, Integrable (G i) μ
-hg : Integrable g μ
-hlim : ∀ (x : α), Tendsto (fun i ↦ G i x) l (𝓝 (g x))
-hint : Tendsto (fun i ↦ ∫ (x : α), G i x ∂μ) l (𝓝 (∫ (x : α), g x ∂μ))
-h1 : Tendsto (fun i ↦ ∫ (x : α), max (g x - G i x) 0 ∂μ) l (𝓝 (∫ (_x : α), 0 ∂μ))
-h3 : Tendsto (fun i ↦ 2 * ∫ (x : α), max (g x - G i x) 0 ∂μ + (∫ (x : α), G i x ∂μ - ∫ (x : α), g x ∂μ)) l (𝓝 0)
-i : ι
-hi : Integrable (G i) μ
-hp : Integrable (fun x ↦ max (g x - G i x) 0) μ
-hq : Integrable (fun x ↦ G i x - g x) μ
-x : α
-h : g x ≤ G i x
-⊢ False
-failed
-error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitSymmetry.lean:47:24: linarith failed to find a contradiction
-α : Type u_1
-ι : Type u_2
-inst✝¹ : MeasurableSpace α
-μ : Measure α
-l : Filter ι
-inst✝ : l.IsCountablyGenerated
-G : ι → α → ℝ
-g : α → ℝ
-hG0 : ∀ (i : ι) (x : α), 0 ≤ G i x
-hGi : ∀ᶠ (i : ι) in l, Integrable (G i) μ
-hg : Integrable g μ
-hlim : ∀ (x : α), Tendsto (fun i ↦ G i x) l (𝓝 (g x))
-hint : Tendsto (fun i ↦ ∫ (x : α), G i x ∂μ) l (𝓝 (∫ (x : α), g x ∂μ))
-h1 : Tendsto (fun i ↦ ∫ (x : α), max (g x - G i x) 0 ∂μ) l (𝓝 (∫ (_x : α), 0 ∂μ))
-h3 : Tendsto (fun i ↦ 2 * ∫ (x : α), max (g x - G i x) 0 ∂μ + (∫ (x : α), G i x ∂μ - ∫ (x : α), g x ∂μ)) l (𝓝 0)
-i : ι
-hi : Integrable (G i) μ
-hp : Integrable (fun x ↦ max (g x - G i x) 0) μ
-hq : Integrable (fun x ↦ G i x - g x) μ
-x : α
-h : G i x ≤ g x
-⊢ False
-failed
-error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitSymmetry.lean:297:0: PhysProof.LatticeFreeField.siteTwoPoint_tendsto_free_field contains sorry
-error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitSymmetry.lean:298:0: PhysProof.LatticeFreeField.siteCorrelation_tendsto_free_field contains sorry
-error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitSymmetry.lean:299:0: PhysProof.LatticeFreeField.siteCorrelation_symmetry_recovery_free_field contains sorry
-error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitSymmetry.lean:300:0: assert_pure_kernel failed: 'PhysProof.LatticeFreeField.siteTwoPoint_tendsto_free_field' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitSymmetry.lean:301:0: assert_pure_kernel failed: 'PhysProof.LatticeFreeField.siteCorrelation_tendsto_free_field' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitSymmetry.lean:302:0: assert_pure_kernel failed: 'PhysProof.LatticeFreeField.siteCorrelation_symmetry_recovery_free_field' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+  Measurable fun y ↦ layerWeight A k φ ((n, y).2 i) (n, y)
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalSprinkling.lean:292:8: Unknown identifier `measureReal_univ_eq_one`
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalSprinkling.lean:312:0: map_insertPoint contains sorry
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalSprinkling.lean:313:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.BenincasaDowkerFourDimensional.map_insertPoint' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalSprinkling.lean:314:0: expected_sprinkledLayerSum contains sorry
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalSprinkling.lean:315:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.BenincasaDowkerFourDimensional.expected_sprinkledLayerSum' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+Some required targets logged failures:
+- PhysProof.Foundations.Pregeometry.ChronologyDeterminesTopologyFlatLocal
+- PhysProof.Foundations.Pregeometry.BenincasaDowkerFourDimensionalLimit
+- PhysProof.Physics.QFT.Constructive.LatticeFreeFieldEuclideanLimitNontrivial
+- PhysProof.Foundations.Pregeometry.BenincasaDowkerFourDimensionalSprinkling
 error: build failed
