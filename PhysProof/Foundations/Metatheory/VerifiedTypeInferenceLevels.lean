@@ -24,6 +24,8 @@ theorem wfLevel_iff (n : Nat) (l : VLevel) : wfLevel n l = true ↔ l.WF n := by
   | imax a b iha ihb => simp [wfLevel, VLevel.wf_imax_iff, iha, ihb]
   | param i => simp [wfLevel]
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure LevelNF where
   base : Nat
   atoms : List (Nat × Nat)

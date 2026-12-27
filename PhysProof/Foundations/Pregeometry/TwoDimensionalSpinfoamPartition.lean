@@ -17,6 +17,8 @@ namespace PhysProof.Pregeometry.TwoDimensionalSpinfoam
 
 open Equiv.Perm
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure CellularSurface (D : Type*) where
   rotation : Equiv.Perm D
   flip : Equiv.Perm D
@@ -90,13 +92,13 @@ section Counting
 
 variable [Finite D]
 
-noncomputable instance : Fintype M.Vertex :=
+noncomputable scoped instance : Fintype M.Vertex :=
   @Fintype.ofFinite _ (Finite.of_surjective _ M.vertexOf_surjective)
 
-noncomputable instance : Fintype M.Edge :=
+noncomputable scoped instance : Fintype M.Edge :=
   @Fintype.ofFinite _ (Finite.of_surjective _ M.edgeOf_surjective)
 
-noncomputable instance : Fintype M.Face :=
+noncomputable scoped instance : Fintype M.Face :=
   @Fintype.ofFinite _ (Finite.of_surjective _ M.faceOf_surjective)
 
 noncomputable def eulerChar : ℤ :=
@@ -321,6 +323,8 @@ theorem two_mul_card_edge [Fintype D] : 2 * Fintype.card M.Edge = Fintype.card D
     mul_comm]
 
 end CellularSurface
+
+open scoped CellularSurface
 
 section Polygon
 

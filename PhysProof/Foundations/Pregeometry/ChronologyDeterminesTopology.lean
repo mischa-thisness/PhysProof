@@ -128,7 +128,7 @@ theorem stronglyCausal_iff_exists_diamond (h : IsChronology R) :
   exact ⟨diamond R a c, (h.isOpen_diamond a c).mem_nhds ⟨hap, hpc⟩, fun x y z hx hz hxy hyz =>
     hU' ⟨h.trans hx.1 hxy, h.trans hyz hz.2⟩⟩
 
-theorem StronglyCausal.irrefl [T1Space M] (h : IsChronology R) (hs : StronglyCausal R) {p q : M}
+theorem StronglyCausal.irrefl [T1Space M] (hs : StronglyCausal R) {p q : M}
     (hpq : p ≠ q) (hqp : R p q) : ¬ R q p := fun hq => by
   obtain ⟨V, hV, hVU⟩ := hs p {q}ᶜ (isOpen_compl_singleton.mem_nhds hpq)
   exact hVU p q p (mem_of_mem_nhds hV) (mem_of_mem_nhds hV) hqp hq rfl

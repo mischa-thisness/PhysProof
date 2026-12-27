@@ -10,7 +10,7 @@ open Filter Topology MeasureTheory
 
 namespace PhysProof.Pregeometry.ModifiedDispersion
 
-theorem profile_heat_anti {d z : ℕ} {a b a' b' k : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hk : 0 < k)
+theorem profile_heat_anti {d z : ℕ} {a b a' b' k : ℝ} (hk : 0 < k)
     (hlow : ∀ p : EuclideanSpace ℝ (Fin d), k * ‖p‖ ^ 2 - k ≤ dispersion z a b p)
     (haa : a ≤ a') (hbb : b ≤ b') :
     profile d z heatWeight a' b' ≤ profile d z heatWeight a b := by
@@ -84,7 +84,7 @@ theorem spatial_dimension_le (d : ℕ) {z : ℕ} (hz : 1 ≤ z) {c σ : ℝ} (hc
     have ht' : 0 < t := ht
     simp only
     rw [spatialReturn_mul_rpow_infrared d hz c hs', spatialReturn_mul_rpow_infrared d hz c ht']
-    refine profile_heat_anti zero_le_one (by positivity) one_pos
+    refine profile_heat_anti one_pos
       (lower_bound_left one_pos (by positivity)) le_rfl ?_
     gcongr
   have h := deriv_nonneg_of_monotoneOn_Ioi hσ hmono (hasDerivAt_spatialReturn_mul_rpow hc hσ d)
@@ -106,7 +106,7 @@ theorem le_spatial_dimension (d : ℕ) {z : ℕ} (hz : 1 ≤ z) {c σ : ℝ} (hc
     simp only
     rw [spatialReturn_mul_rpow_ultraviolet d hz c hs',
       spatialReturn_mul_rpow_ultraviolet d hz c ht', neg_le_neg_iff]
-    exact profile_heat_anti (Real.rpow_nonneg hs'.le _) hc.le hc
+    exact profile_heat_anti hc
       (lower_bound_right hz (Real.rpow_nonneg hs'.le _) hc)
       (Real.rpow_le_rpow hs'.le hst hexp) le_rfl
   have h := deriv_nonneg_of_monotoneOn_Ioi hσ hanti

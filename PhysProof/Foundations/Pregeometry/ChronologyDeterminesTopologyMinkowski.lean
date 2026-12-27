@@ -35,7 +35,7 @@ theorem flatChron_isCausalFor : IsCausalFor (flatChron (E := E)) flatCausal wher
     unfold flatCausal flatChron at *
     linarith [norm_sub_triangle a.2 b.2 c.2]
 
-theorem flat_shift_mem_closure (p : ℝ × E) (σ : ℝ) (hσ : σ ≠ 0) (A : Set (ℝ × E))
+theorem flat_shift_mem_closure (p : ℝ × E) (σ : ℝ) (A : Set (ℝ × E))
     (hA : ∀ s : ℝ, 0 < s → (p.1 + σ * s, p.2) ∈ A) : p ∈ closure A := by
   have hc : ContinuousWithinAt (fun s : ℝ => (p.1 + σ * s, p.2)) (Ioi 0) 0 :=
     Continuous.continuousWithinAt (by fun_prop)
@@ -46,9 +46,9 @@ theorem flatChron_isChronology : IsChronology (flatChron (E := E)) where
   trans := fun h1 h2 => flatChron_isCausalFor.rel_left (le_of_lt h1) h2
   isOpen_future := fun p => isOpen_lt (by fun_prop) (by fun_prop)
   isOpen_past := fun p => isOpen_lt (by fun_prop) (by fun_prop)
-  mem_closure_future := fun p => flat_shift_mem_closure p 1 one_ne_zero _ fun s hs => by
+  mem_closure_future := fun p => flat_shift_mem_closure p 1 _ fun s hs => by
     simpa [future, flatChron] using hs
-  mem_closure_past := fun p => flat_shift_mem_closure p (-1) (by norm_num) _ fun s hs => by
+  mem_closure_past := fun p => flat_shift_mem_closure p (-1) _ fun s hs => by
     simpa [past, flatChron] using hs
 
 theorem flatCausal_causallySimple : CausallySimple (flatCausal (E := E)) := fun p =>

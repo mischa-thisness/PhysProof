@@ -10,6 +10,8 @@ namespace PhysProof.Awareness.StateBenchmark
 
 open PhysProof.Awareness
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure MeasuredSystem where
   state        : Type
   fin          : Fintype state

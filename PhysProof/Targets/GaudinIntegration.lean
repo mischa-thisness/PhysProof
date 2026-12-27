@@ -271,7 +271,7 @@ end Gaudin
 noncomputable def angleMeasure : Measure ℝ :=
   (ENNReal.ofReal (2 * Real.pi))⁻¹ • volume.restrict (Set.Ioc 0 (2 * Real.pi))
 
-instance isProbabilityMeasure_angleMeasure : IsProbabilityMeasure angleMeasure := by
+scoped instance isProbabilityMeasure_angleMeasure : IsProbabilityMeasure angleMeasure := by
   refine ⟨?_⟩
   have h0 : ENNReal.ofReal (2 * Real.pi) ≠ 0 :=
     (ENNReal.ofReal_pos.mpr (by positivity)).ne'

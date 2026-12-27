@@ -10,6 +10,8 @@ open MeasureTheory Set Filter Topology
 
 namespace PhysProof.Physics.Gravity.CovariantEntropyBound
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure FMWLightSheet (B : Type*) [MeasurableSpace B] (areaMeasure : Measure B) (GN : ℝ) where
   affineLength : B → ℝ
   areaFactor : B → ℝ → ℝ

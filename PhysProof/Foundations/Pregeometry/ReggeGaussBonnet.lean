@@ -141,6 +141,8 @@ section Triangulation
 
 variable {V : Type*} [DecidableEq V]
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure ClosedTriangulation (V : Type*) [DecidableEq V] where
   triangles : Finset (Finset V)
   card_triangle : ∀ t ∈ triangles, #t = 3
@@ -155,6 +157,8 @@ def ClosedTriangulation.edges (K : ClosedTriangulation V) : Finset (Finset V) :=
 def ClosedTriangulation.eulerChar (K : ClosedTriangulation V) : ℤ :=
   (#K.vertices : ℤ) - #K.edges + #K.triangles
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure EdgeLengths (K : ClosedTriangulation V) where
   len : V → V → ℝ
   symm : ∀ x y, len x y = len y x

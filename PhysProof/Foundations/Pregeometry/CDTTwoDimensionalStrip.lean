@@ -13,6 +13,8 @@ import PhysProof.Util.AssertPureKernel
 
 namespace PhysProof.Pregeometry.CDTTwoDimensional
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 inductive StripTriangle where
   | up
   | down

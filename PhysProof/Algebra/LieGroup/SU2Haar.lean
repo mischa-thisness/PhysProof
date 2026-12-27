@@ -10,19 +10,19 @@ namespace PhysProof.SU2Haar
 open MeasureTheory
 open PhysProof.SU2PolynomialRepresentation PhysProof.SU2PolynomialUnitarity
 
-instance : MeasurableSpace SU2 := borel SU2
-instance : BorelSpace SU2 := ⟨rfl⟩
+scoped instance : MeasurableSpace SU2 := borel SU2
+scoped instance : BorelSpace SU2 := ⟨rfl⟩
 
-instance : T2Space SU2 := (SpecialUnitaryGroup.nativeHomeomorph 2).isEmbedding.t2Space
-instance : SecondCountableTopology SU2 :=
+scoped instance : T2Space SU2 := (SpecialUnitaryGroup.nativeHomeomorph 2).isEmbedding.t2Space
+scoped instance : SecondCountableTopology SU2 :=
   (SpecialUnitaryGroup.nativeHomeomorph 2).isEmbedding.secondCountableTopology
 
 def su2Haar : Measure SU2 := Measure.haarMeasure ⊤
 
-instance : IsProbabilityMeasure su2Haar :=
+scoped instance : IsProbabilityMeasure su2Haar :=
   ⟨by simpa [su2Haar] using Measure.haarMeasure_self (G := SU2) (K₀ := ⊤)⟩
 
-instance : Measure.IsHaarMeasure su2Haar := by unfold su2Haar; infer_instance
+scoped instance : Measure.IsHaarMeasure su2Haar := by unfold su2Haar; infer_instance
 
 def su2Character (n : ℕ) (U : SU2) : ℂ := (normalizedMatrix n U).trace
 

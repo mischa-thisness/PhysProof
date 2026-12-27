@@ -44,7 +44,7 @@ theorem TimelikePathIn.meets_frontier [TopologicalSpace M] {R : M → M → Prop
     ⟨_, h1, (hcov h1).resolve_left fun h => hb (interior_subset h)⟩
   exact hx2 (subset_closure (interior_subset hx1))
 
-theorem local_squeeze [TopologicalSpace N] {S : N → N → Prop} (h : IsChronology S)
+theorem local_squeeze [TopologicalSpace N] {S : N → N → Prop}
     (hw : WeaklyDistinguishing S) {K : Set N} (hK : IsCompact K)
     (hs : ∀ x y, (x, y) ∈ closure {z : N × N | TimelikePathIn S K z.1 z.2} →
       future S y ⊆ future S x ∧ past S x ⊆ past S y) {p : N} {U : Set N} (hU : U ∈ 𝓝 p) :
@@ -123,7 +123,7 @@ theorem continuousAt_of_mapsTo_simple [T2Space N] (hR : SpacetimeChronology R)
     (hs : ∀ x y, (x, y) ∈ closure {z : N × N | TimelikePathIn S K z.1 z.2} →
       future S y ⊆ future S x ∧ past S x ⊆ past S y) (hOK : ∀ x ∈ O, f x ∈ K) :
     ContinuousAt f q := fun U hU => by
-  obtain ⟨V, hV, hVU⟩ := local_squeeze hS.chron hSf.weakly hK hs hU
+  obtain ⟨V, hV, hVU⟩ := local_squeeze hSf.weakly hK hs hU
   obtain ⟨u, huV, -, hu⟩ := exists_local_past hR hO hq
     (tendsto_nhdsWithin_past hR.chron hS.chron hS.paths hS.simple hSb f hf q hV)
   obtain ⟨v, hvV, -, hv⟩ := exists_local_future hR hO hq

@@ -37,7 +37,7 @@ theorem spatialReturn_eq_profile (d z : ℕ) (c σ : ℝ) :
   unfold spatialReturn profile heatWeight
   simp_rw [← dispersion_one, mul_dispersion, mul_one]
 
-theorem profile_heat_pos {d z : ℕ} {a b k : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hk : 0 < k)
+theorem profile_heat_pos {d z : ℕ} {a b k : ℝ} (hk : 0 < k)
     (hlow : ∀ p : EuclideanSpace ℝ (Fin d), k * ‖p‖ ^ 2 - k ≤ dispersion z a b p) :
     0 < profile d z heatWeight a b := by
   unfold profile heatWeight
@@ -51,7 +51,7 @@ theorem profile_heat_pos {d z : ℕ} {a b k : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
 theorem spatialReturn_pos {d z : ℕ} {c σ : ℝ} (hc : 0 ≤ c) (hσ : 0 < σ) :
     0 < spatialReturn d z c σ := by
   rw [spatialReturn_eq_profile]
-  exact profile_heat_pos hσ.le (by positivity) hσ (lower_bound_left hσ (by positivity))
+  exact profile_heat_pos hσ (lower_bound_left hσ (by positivity))
 
 theorem hasDerivAt_spatialReturn {d z : ℕ} {c σ : ℝ} (hc : 0 ≤ c) (hσ : 0 < σ) :
     HasDerivAt (spatialReturn d z c) (-(σ⁻¹ * profile d z energyWeight σ (σ * c))) σ := by
@@ -172,11 +172,11 @@ theorem tendsto_profile_ultraviolet (d : ℕ) {z : ℕ} (hz : 2 ≤ z) {c : ℝ}
     exact h.mono_left nhdsWithin_le_nhds
 
 theorem profile_infrared_pos (d z : ℕ) : 0 < profile d z heatWeight 1 0 :=
-  profile_heat_pos zero_le_one le_rfl one_pos (lower_bound_left one_pos le_rfl)
+  profile_heat_pos one_pos (lower_bound_left one_pos le_rfl)
 
 theorem profile_ultraviolet_pos (d : ℕ) {z : ℕ} (hz : 1 ≤ z) {c : ℝ} (hc : 0 < c) :
     0 < profile d z heatWeight 0 c :=
-  profile_heat_pos le_rfl hc.le hc (lower_bound_right hz le_rfl hc)
+  profile_heat_pos hc (lower_bound_right hz le_rfl hc)
 
 theorem spatial_dimension_infrared (d : ℕ) {z : ℕ} (hz : 2 ≤ z) {c : ℝ} (hc : 0 ≤ c) :
     Tendsto (heatSpectralDimension (spatialReturn d z c)) atTop (𝓝 d) := by

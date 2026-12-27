@@ -116,7 +116,7 @@ theorem contDiff_volterra_succ {h : ℝ × ℝ → ℝ} {k : ℕ} (hh : ContDiff
     contDiff_volterra_inner_fst (n := (k : ℕ∞)) hh a
   exact (h1.smul contDiff_const).add (h2.smul contDiff_const)
 
-theorem abs_volterra_le {h : ℝ × ℝ → ℝ} (hh : Continuous h) {a B C : ℝ} (hC : 0 ≤ C) (n : ℕ)
+theorem abs_volterra_le {h : ℝ × ℝ → ℝ} {a B C : ℝ} (hC : 0 ≤ C) (n : ℕ)
     (hbound : ∀ x y : ℝ, |x - a| ≤ B → |y - a| ≤ B → |h (x, y)| ≤ C * |x - a| ^ n)
     {p : ℝ × ℝ} (hp₁ : |p.1 - a| ≤ B) (hp₂ : |p.2 - a| ≤ B) :
     |volterra a h p| ≤ C * B * |p.1 - a| ^ (n + 1) / (n + 1) := by
@@ -209,8 +209,7 @@ theorem exists_bound_on_box {g : ℝ × ℝ → ℝ} (hg : Continuous g) (a B : 
   have hy' := abs_le.1 hy
   exact (hG (x, y) ⟨⟨by linarith, by linarith⟩, ⟨by linarith, by linarith⟩⟩).trans (le_max_left _ _)
 
-theorem abs_picardSource_le {g W : ℝ × ℝ → ℝ} (hg : Continuous g) (hW : Continuous W)
-    {a B G M : ℝ} (hB : 0 ≤ B) (hG0 : 0 ≤ G) (hM0 : 0 ≤ M)
+theorem abs_picardSource_le {g W : ℝ × ℝ → ℝ} {a B G M : ℝ} (hB : 0 ≤ B) (hG0 : 0 ≤ G) (hM0 : 0 ≤ M)
     (hG : ∀ x y : ℝ, |x - a| ≤ B → |y - a| ≤ B → |g (x, y)| ≤ G)
     (hM : ∀ x y : ℝ, |x - a| ≤ B → |y - a| ≤ B → |W (x, y)| ≤ M) (n : ℕ) :
     ∀ x y : ℝ, |x - a| ≤ B → |y - a| ≤ B →
@@ -224,7 +223,7 @@ theorem abs_picardSource_le {g W : ℝ × ℝ → ℝ} (hg : Continuous g) (hW :
     linarith [abs_nonneg (g (x, y))]
   | succ n ih =>
     intro x y hx hy
-    have hv := abs_volterra_le (continuous_picardSource hg hW a n)
+    have hv := abs_volterra_le
       (by positivity : 0 ≤ G * (M * B) ^ n / n.factorial) n ih (p := (x, y)) hx hy
     have hW4 : |-(W (x, y) / 4)| ≤ M := by
       rw [abs_neg, abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 4)]
@@ -247,7 +246,7 @@ theorem exists_picardSource_majorant {g W : ℝ × ℝ → ℝ} (hg : Continuous
   obtain ⟨M, hM0, hM⟩ := exists_bound_on_box hW a B
   refine ⟨fun n => G * ((M * B * B) ^ n / n.factorial),
     (Real.summable_pow_div_factorial (M * B * B)).mul_left G, fun n x y hx hy => ?_⟩
-  refine (abs_picardSource_le hg hW hB hG0 hM0 hG hM n x y hx hy).trans ?_
+  refine (abs_picardSource_le hB hG0 hM0 hG hM n x y hx hy).trans ?_
   calc G * (M * B) ^ n / n.factorial * |x - a| ^ n
       ≤ G * (M * B) ^ n / n.factorial * B ^ n :=
         mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (abs_nonneg _) hx n) (by positivity)

@@ -45,6 +45,8 @@ theorem le_of_sq_le_mul_succ {a : ℝ} {b : ℕ → ℝ} (ha : 0 ≤ a) (hb : �
   have h3 : 0 < ⨆ k, b k := ha.trans_lt h2
   nlinarith
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure SymmetricShift {V H : Type*} [AddCommGroup V] [Module ℝ V] [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] (ι : V →ₗ[ℝ] H) where
   shift : ℝ≥0 → V →ₗ[ℝ] V
@@ -53,6 +55,8 @@ structure SymmetricShift {V H : Type*} [AddCommGroup V] [Module ℝ V] [NormedAd
   symm : ∀ t f g, inner ℝ (ι (shift t f)) (ι g) = inner ℝ (ι f) (ι (shift t g))
   bounded : ∀ f, ∃ C : ℝ, ∀ t, inner ℝ (ι f) (ι (shift t f)) ≤ C
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure SymmetricContractionSemigroup (H : Type*) [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] where
   op : ℝ≥0 → H →L[ℝ] H
@@ -654,6 +658,8 @@ theorem timeShift_reflected (t : ℝ≥0) (f : positiveTimeTestFunctions) :
 
 end Translation
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure TimeTranslationDomain (rp : ReflectionPositive) where
   space : Submodule ℝ positiveTimeTestFunctions
   dense : ∀ f : positiveTimeTestFunctions, ∀ ε : ℝ, 0 < ε →

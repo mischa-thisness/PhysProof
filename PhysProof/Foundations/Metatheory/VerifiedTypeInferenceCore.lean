@@ -10,6 +10,8 @@ namespace PhysProof.Metatheory.VerifiedInference
 
 open PhysProof.ThirdParty.DeepMind.Lean4Lean
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure Ops where
   infer : List VExpr → VExpr → Option VExpr
   whnf : List VExpr → VExpr → Option (VExpr × VExpr)

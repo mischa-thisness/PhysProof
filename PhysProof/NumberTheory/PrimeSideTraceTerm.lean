@@ -98,7 +98,7 @@ theorem one_lt_cast : (1 : ℝ) < p := mod_cast hp.out.one_lt
 
 theorem log_pos : 0 < Real.log p := Real.log_pos (one_lt_cast p)
 
-instance isHaarMeasure_connesHaar : (connesHaar p).IsHaarMeasure :=
+scoped instance isHaarMeasure_connesHaar : (connesHaar p).IsHaarMeasure :=
   Measure.IsHaarMeasure.smul _ (ENNReal.ofReal_pos.2 (log_pos p)).ne' ENNReal.ofReal_ne_top
 
 theorem connesHaar_unitShell :
