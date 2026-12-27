@@ -127,7 +127,7 @@ theorem tendsto_pow_sub_pow {a b c : ℕ → ℝ} {F L : ℝ} (ha : Tendsto a at
       (𝓝 ((l + 1) * F ^ l * L)) := by
   have hs : Tendsto (fun t => ∑ i ∈ Finset.range (l + 1), a t ^ i * b t ^ (l + 1 - 1 - i)) atTop
       (𝓝 (∑ i ∈ Finset.range (l + 1), F ^ i * F ^ (l + 1 - 1 - i))) :=
-    tendsto_finset_sum _ fun i _ => (ha.pow i).mul (hb.pow _)
+    tendsto_finsetSum _ fun i _ => (ha.pow i).mul (hb.pow _)
   have he : ∑ i ∈ Finset.range (l + 1), F ^ i * F ^ (l + 1 - 1 - i) = (l + 1) * F ^ l := by
     rw [Finset.sum_congr rfl (g := fun _ => F ^ l), Finset.sum_const, Finset.card_range,
       nsmul_eq_mul]
