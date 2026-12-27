@@ -4,11 +4,11 @@
 
 - **Branch**: `gemini/barrett-crane-10j`
 - **Base commit (merged with `gemini/su2-6j-symbols`)**: `147583a168ae2ded2e77337b42cb2b96f16b2521`
-- **Verified Lean code commit**: `741be5ff590c36c80d857d13865dc2924ca84ce7`
+- **Verified Lean code commit**: `d253bdb72a8b4279f6f6d2491ff667688378be62`
 - **Toolchain**: `leanprover/lean4:v4.37.0`
 - **New Lean files added (0 existing files modified)**:
   1. `PhysProof/Foundations/Pregeometry/BarrettCraneRecoupling.lean`
-  2. `PhysProof/Foundations/Pregeometry/BarrettCrane10j.lean`
+  2. `PhysProof/Foundations/Pregeometry/BarrettCrane10j.lean` (`2,106` lines; `0` errors, `0` warnings under `lake build`)
 - **Placeholder axiom to retire at merge**:
   - `PhysProof.Pregeometry.BarrettCraneAmplitudeHolds` / `PhysProof.Pregeometry.BarrettCraneAmplitudeHolds.placeholder` / `PhysProof.Pregeometry.barrettCraneAmplitude` in `PhysProof/Foundations/Pregeometry/SpinfoamModel.lean` (lines 67–71 and line 101 `assert_no_sorry barrettCraneAmplitude`), `PhysProof/Axioms/AxiomLists.lean` (line 60), and `formalization.yaml` (line 157).
 
@@ -224,7 +224,7 @@ theorem abs_barrettCrane10j_le (J : Simplex4Spins) :
 
 ### Build
 - `lake build PhysProof.Foundations.Pregeometry.BarrettCrane10j` (rebuilding both `BarrettCraneRecoupling` and `BarrettCrane10j`):
-  `Build completed successfully (14588 jobs).`
+  `Build completed successfully (14588 jobs).` (`0` errors and `0` warnings on `BarrettCrane10j.lean`, after resolving all 26 `if_pos`/`if_neg` deprecation warnings, 1 `unusedSimpArgs`, and 23 `longLine` style warnings in `d253bdb7`).
 
 ### Verbatim `#print axioms` (All 55 Public Declarations)
 ```text
@@ -354,12 +354,12 @@ assert_axiom_retired "PhysProof.Pregeometry.BarrettCraneAmplitudeHolds.placehold
 ```
 
 ### 6.3 `PhysProof/Validation/HeadlineScopeLedger.lean`
-*(Import `PhysProof.Foundations.Pregeometry.BarrettCrane10j` and append; `source` is 175 chars ≤ 200 and matches the exact Lean type of `barrettCrane10j_perm`, `not_verified` is 156 chars ≤ 160.)*
+*(Import `PhysProof.Foundations.Pregeometry.BarrettCrane10j` and append; `source` is 179 chars ≤ 200 and matches the exact Lean type of `barrettCrane10j_perm`, `grade` detail is 44 chars ≤ 60, `not_verified` is 156 chars ≤ 160.)*
 ```lean
 headline_scope PhysProof.Pregeometry.barrettCrane10j_perm
   (pillar := "gravity-holography")
-  (source := "Barrett & Crane (1998), Christensen & Egan (2002): the concrete Riemannian Barrett-Crane 10j vertex amplitude on a 4-simplex is invariant under all 120 S5 vertex permutations.")
-  (grade := whole)
+  (source := "Barrett & Crane (1998), Christensen & Egan (2002): Riemannian 10j, defined by the signed 15j sum of squares (equality with Barrett's SU(2)^5 integral not proved), is S5-invariant.")
+  (grade := clauses "10j defined by the signed 15j sum of squares")
   (axioms := [])
   (not_verified := "Lorentzian SL(2,C) amplitudes, Barrett's (1998) SU(2)^5 Haar integral identity in Lean, multi-simplex partition functions, and large-spin Regge asymptotics.")
 ```
@@ -384,7 +384,7 @@ assert_premises_not_refutable PhysProof.Pregeometry.barrettCrane10j_perm
 
 ### 6.5 `docs/ATLAS.md`
 ```markdown
-| `PP-XXXX` | `gravity-holography` | `PhysProof.Pregeometry.barrettCrane10j_perm` | **`whole`** | **`0`** | **Barrett & Crane (1998), Christensen & Egan (2002): the concrete Riemannian Barrett-Crane 10j vertex amplitude on a 4-simplex is invariant under all 120 S5 vertex permutations.** |
+| `PP-XXXX` | `gravity-holography` | `PhysProof.Pregeometry.barrettCrane10j_perm` | `clauses` | **`0`** | 10j defined by the signed 15j sum of squares (Barrett & Crane (1998), Christensen & Egan (2002): Riemannian 10j, defined by the signed 15j sum of squares (equality with Barrett's SU(2)^5 integral not proved), is S5-invariant.) |
 ```
 
 ### 6.6 `references.bib`
@@ -451,11 +451,11 @@ assert_premises_not_refutable PhysProof.Pregeometry.barrettCrane10j_perm
 - **`proof_engine`**: Schur's lemma on irreducible `SU(2)` tensor blocks, finite recoupling reindexing, and `wigner6j_biedenharn_elliott_dlmf`.
 - **`limits`**: Purely algebraic `SU(2)` recoupling layer; covers transpose and column-2/3 swap symmetries of `wigner9j` rather than all 72 symmetries or orthogonality of Wigner 9j symbols.
 
-### 7.2 `PhysProof.Foundations.Pregeometry.BarrettCrane10j` (70 words)
-- **`plain_thesis`**: Defines the SU(2) 15j symbol and Riemannian Barrett-Crane 10j amplitude on a 4-simplex, and proves 6j-6j-9j reduction, full S5 invariance, the Baez-Christensen sign law, admissibility vanishing, spin-0 collapse, bounds, and exact spin-1/2 and spin-1 values.
+### 7.2 `PhysProof.Foundations.Pregeometry.BarrettCrane10j` (78 words)
+- **`plain_thesis`**: Defines the SU(2) 15j symbol and defines the Riemannian Barrett-Crane 10j amplitude on a 4-simplex by the signed 15j sum of squares, proving 6j-6j-9j reduction, full S5 invariance, the Baez-Christensen sign law, admissibility vanishing, spin-0 collapse, bounds, and exact spin-1/2 and spin-1 values.
 - **`formal_envelope`**: Unconditional on `Simplex4Spins` for `barrettCrane10j_perm`, `barrettCrane10j_eq_6j6j9j`, `barrettCrane10j_eq_sign_mul_unsigned`, `barrettCrane10j_zero_vertex4`, and `abs_barrettCrane10j_le`; sign and vanishing theorems apply if their parity or admissibility hypotheses hold.
 - **`proof_engine`**: Pentagon-orthogonality reduction via `wigner6j_biedenharn_elliott_dlmf`, `wigner6j_orthogonality_right`, and `wigner9j_sq_swap_col23`, plus transposition induction on finite permutations.
-- **`limits`**: Covers single-simplex Riemannian `Spin(4)` amplitudes only; omits Lorentzian `SL(2,C)` amplitudes, Barrett's Haar integral identity in Lean, multi-simplex partition functions, large-spin Regge asymptotics, and quantum-deformed groups.
+- **`limits`**: Covers single-simplex Riemannian `Spin(4)` amplitudes defined by the signed 15j sum of squares; equality with Barrett's `SU(2)^5` Haar integral is not proved in Lean, and Lorentzian `SL(2,C)` amplitudes, multi-simplex partition functions, large-spin Regge asymptotics, and quantum-deformed groups are omitted.
 
 ## 8. Chronicle Milestone Draft (`chronicle/milestones.json`)
 
@@ -465,11 +465,11 @@ Validated against `chronicle_build.validate_chronicle_source` (`OK`). Draft `met
 {
   "id": "barrett-crane-10j-amplitude",
   "short_label": "Barrett-Crane 10j vertex amplitude",
-  "date_utc": "2026-12-26T22:15:00Z",
+  "date_utc": "2026-12-27T00:25:00Z",
   "title": "Riemannian Barrett-Crane 10j vertex amplitude: S5 invariance, 6j-6j-9j reduction, and exact spin evaluations",
-  "summary": "Two new Lean modules construct the SU(2) 15j symbol of the first kind and the Riemannian Barrett-Crane 10j vertex amplitude on a 4-simplex directly from the repository's Wigner 6j library, retiring the placeholder axiom BarrettCraneAmplitudeHolds.placeholder. The helper module proves Clebsch-Gordan swap symmetry via Schur's lemma, Racah's back-coupling sum rule, and the Wigner 9j symbol with its transpose, column-swap, and spin-0 collapse identities. The main module defines the signed and unsigned 5-intertwiner 15j sum-of-squares amplitudes, proves the Baez-Christensen sign law, derives exact equality with the reduced 6j-6j-9j contraction form via the Biedenharn-Elliott pentagon and orthogonality identities, and establishes invariance under the full 120-element 4-simplex permutation group S5. It also proves tetrahedral admissibility vanishing (if an incident tetrahedron fails triangle admissibility or has odd doubled-spin sum), spin-0 vertex collapse to a signed squared 6j symbol, degree-8 upper bounds, and exact rational evaluations including 1 for all spin-0, (-1)^n/(n+1)^3 for the 5-cycle family, 1/36 for degenerate spin-1/2 and spin-1 simplices, and 7/18 for the all-spin-1/2 4-simplex. Lorentzian SL(2,C) amplitudes, Barrett's Haar integral identity in Lean, large-spin Regge asymptotics, and multi-simplex partition functions are not covered.",
+  "summary": "Two new Lean modules construct the SU(2) 15j symbol of the first kind and define the Riemannian Barrett-Crane 10j vertex amplitude on a 4-simplex by the signed 5-intertwiner 15j sum of squares directly from the repository's Wigner 6j library, retiring the placeholder axiom BarrettCraneAmplitudeHolds.placeholder. Equality of this sum-of-squares definition with Barrett's SU(2)^5 Haar integral is not proved in Lean (only checked numerically externally). The helper module proves Clebsch-Gordan swap symmetry via Schur's lemma, Racah's back-coupling sum rule, and the Wigner 9j symbol with its transpose, column-swap, and spin-0 collapse identities. The main module proves the Baez-Christensen sign law, derives exact equality with the reduced 6j-6j-9j contraction form via the Biedenharn-Elliott pentagon and orthogonality identities, and establishes invariance under the full 120-element 4-simplex permutation group S5. It also proves tetrahedral admissibility vanishing (if an incident tetrahedron fails triangle admissibility or has odd doubled-spin sum), spin-0 vertex collapse to a signed squared 6j symbol, degree-8 upper bounds, and exact rational evaluations including 1 for all spin-0, (-1)^n/(n+1)^3 for the 5-cycle family, 1/36 for degenerate spin-1/2 and spin-1 simplices, and 7/18 for the all-spin-1/2 4-simplex. Equality with Barrett's SU(2)^5 integral in Lean, Lorentzian SL(2,C) amplitudes, large-spin Regge asymptotics, and multi-simplex partition functions are not covered.",
   "commits": {
-    "physproof": "741be5ff590c36c80d857d13865dc2924ca84ce7",
+    "physproof": "d253bdb72a8b4279f6f6d2491ff667688378be62",
     "physproof_system": "c6d328975abadedabcbec203c563f55ad07be1d2",
     "physproof_live": "990107ae387d6f61ee97d7ab8094073b163454ae"
   },
@@ -477,7 +477,7 @@ Validated against `chronicle_build.validate_chronicle_source` (`OK`). Draft `met
   "worker_rev": "0.19.81",
   "audit_verdict": {
     "status": "PASS",
-    "lean_audit": "Both modules build on stock Lean v4.37.0 with 0 errors across all 11 root linters (including partialDomainJunk and unusedPhysicsHyp), 0 global or scoped simp/instance additions, and 0 bumped universes. An independent blind reviewer audited both modules against Barrett & Crane (1998), Barrett (1998), Christensen & Egan (2002), Baez & Christensen (2002), and DLMF §§34.3-34.7, returning VERIFIED_PASS with 0 critical, 0 major, and 3 minor findings (all resolved or explicitly documented before handover). No person outside the project has reviewed the statements.",
+    "lean_audit": "Both modules build on stock Lean v4.37.0 with 0 errors across all 11 root linters (including partialDomainJunk and unusedPhysicsHyp), 0 warnings on BarrettCrane10j.lean, 0 global or scoped simp/instance additions, and 0 bumped universes. An independent blind reviewer audited both modules against Barrett & Crane (1998), Barrett (1998), Christensen & Egan (2002), Baez & Christensen (2002), and DLMF §§34.3-34.7, returning VERIFIED_PASS with 0 critical, 0 major, and 3 minor findings (all resolved or explicitly documented before handover). No person outside the project has reviewed the statements.",
     "escape_hatches": 0,
     "print_axioms": "All 55 public declarations across BarrettCraneRecoupling and BarrettCrane10j depend only on subsets of propext, Classical.choice, and Quot.sound, with zero project axioms and zero sorry."
   },
@@ -486,7 +486,7 @@ Validated against `chronicle_build.validate_chronicle_source` (`OK`). Draft `met
     "b3_edges": 19,
     "e3_modules": 33,
     "e3_witnesses": 659,
-    "whole_headlines": 144,
+    "whole_headlines": 143,
     "deep_dossiers": 1922,
     "live_axioms": 58,
     "vendored_axioms": 0,
@@ -500,7 +500,7 @@ Validated against `chronicle_build.validate_chronicle_source` (`OK`). Draft `met
     "b3_edges": 0,
     "e3_modules": 0,
     "e3_witnesses": 0,
-    "whole_headlines": 1,
+    "whole_headlines": 0,
     "deep_dossiers": 2,
     "live_axioms": -1,
     "vendored_axioms": 0,
@@ -553,7 +553,7 @@ Validated against `chronicle_build.validate_chronicle_source` (`OK`). Draft `met
   "feed": {
     "tag": "PHYSICS",
     "title": "A four-dimensional quantum simplex weight keeps all 120 symmetries.",
-    "text": "The Riemannian Barrett-Crane vertex weight keeps the same value under every relabeling of its five corners, obeys an exact sign rule, and matches exact spin values. It covers Euclidean spin-foam geometry, not Lorentzian spacetime or large-spin limits."
+    "text": "Defined by the signed 15j sum of squares, this Riemannian Barrett-Crane 10j weight is unchanged by any corner relabeling and obeys an exact sign rule. Equality with Barrett's SU(2)^5 integral, Lorentzian models, and large-spin limits are not proved."
   }
 }
 ```
