@@ -201,8 +201,10 @@ theorem sphere_moment (i j : Fin 3) :
       linarith
     have hsum : ∑ k : Fin 3, ∫ ω : Sphere2, (ω : Space3) k * (ω : Space3) k ∂sphereMeasure =
         4 * Real.pi := by
-      rw [← integral_finsetSum _ fun k _ => integrable_sphere_of_continuous
-        ((continuous_coord_mul k k).comp continuous_subtype_val)]
+      have hk : ∀ k : Fin 3, Integrable
+          (fun ω : Sphere2 => (ω : Space3) k * (ω : Space3) k) sphereMeasure := fun k =>
+        integrable_sphere_of_continuous ((continuous_coord_mul k k).comp continuous_subtype_val)
+      rw [← integral_finsetSum _ fun k _ => hk k]
       have h1 : ∀ ω : Sphere2, ∑ k : Fin 3, (ω : Space3) k * (ω : Space3) k = 1 := by
         intro ω
         have hω : ‖(ω : Space3)‖ = 1 := mem_sphere_zero_iff_norm.mp ω.2
@@ -227,21 +229,21 @@ theorem integral_sphere_quadratic (B : Space3 →L[ℝ] Space3 →L[ℝ] ℝ) :
     intro x
     have hx : x = ∑ i : Fin 3, x i • EuclideanSpace.single i (1 : ℝ) := by
       ext k
-      simp [Fin.sum_univ_three, EuclideanSpace.single_apply]
-      fin_cases k <;> simp
+      fin_cases k <;> simp [Fin.sum_univ_three]
     conv_lhs => rw [hx]
-    simp only [map_sum, map_smul, ContinuousLinearMap.sum_apply, ContinuousLinearMap.smul_apply,
-      smul_eq_mul, Finset.mul_sum]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+    simp only [Fin.sum_univ_three, map_add, map_smul, _root_.add_apply, _root_.smul_apply,
+      smul_eq_mul]
     ring
   have hint : ∀ i j : Fin 3, Integrable (fun ω : Sphere2 =>
       (ω : Space3) i * (ω : Space3) j *
         B (EuclideanSpace.single i 1) (EuclideanSpace.single j 1)) sphereMeasure := fun i j =>
     integrable_sphere_of_continuous
       (((continuous_coord_mul i j).comp continuous_subtype_val).mul continuous_const)
-  simp only [hexp]
-  rw [integral_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ => hint i j, Finset.mul_sum]
+  have hl : ∫ ω : Sphere2, B (ω : Space3) (ω : Space3) ∂sphereMeasure =
+      ∫ ω : Sphere2, (∑ i : Fin 3, ∑ j : Fin 3, (ω : Space3) i * (ω : Space3) j *
+        B (EuclideanSpace.single i 1) (EuclideanSpace.single j 1)) ∂sphereMeasure :=
+    integral_congr_ae (Filter.Eventually.of_forall fun ω => hexp ω)
+  rw [hl, integral_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ => hint i j, Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [integral_finsetSum _ fun j _ => hint i j]
   simp only [integral_mul_const, sphere_moment, ite_mul, zero_mul, Finset.sum_ite_eq,

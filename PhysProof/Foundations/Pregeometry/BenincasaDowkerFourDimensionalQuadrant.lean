@@ -28,7 +28,9 @@ theorem VanishesOutside.fderiv_apply {R : ℝ} {F : ℝ × ℝ → ℝ} (h : Van
     (w : ℝ × ℝ) : VanishesOutside R (fun p => fderiv ℝ F p w) := by
   intro p hp
   have ho : IsOpen {p : ℝ × ℝ | R < |p.1| ∨ R < |p.2|} :=
-    (isOpen_lt continuous_const (by fun_prop)).union (isOpen_lt continuous_const (by fun_prop))
+    (isOpen_lt (f := fun _ : ℝ × ℝ => R) (g := fun p : ℝ × ℝ => |p.1|) continuous_const
+      (by fun_prop)).union (isOpen_lt (f := fun _ : ℝ × ℝ => R) (g := fun p : ℝ × ℝ => |p.2|)
+        continuous_const (by fun_prop))
   have he : F =ᶠ[𝓝 p] fun _ => (0 : ℝ) := by
     filter_upwards [ho.mem_nhds hp] with q hq
     exact h q hq
@@ -97,8 +99,18 @@ theorem quadrantIntegral_add {R : ℝ} {G H : ℝ × ℝ → ℝ} (hc : Continuo
     quadrantIntegral (fun p => G p + H p) = quadrantIntegral G + quadrantIntegral H := by
   have hs : VanishesOutside R (fun p => G p + H p) := fun p hp => by
     simp only [hz p hp, hz' p hp, add_zero]
-  rw [quadrantIntegral_eq hc hz, quadrantIntegral_eq hc' hz', quadrantIntegral_eq (hc.add hc') hs]
+  have hcs : Continuous (fun p => G p + H p) := hc.add hc'
+  rw [quadrantIntegral_eq hc hz, quadrantIntegral_eq hc' hz', quadrantIntegral_eq hcs hs]
   exact integral_add (integrable_quadrant hc hz) (integrable_quadrant hc' hz')
+
+theorem quadrantIntegral_add_swap {R : ℝ} {G H : ℝ × ℝ → ℝ} (hc : Continuous G)
+    (hz : VanishesOutside R G) (hc' : Continuous H) (hz' : VanishesOutside R H) :
+    quadrantIntegral G + quadrantIntegral H =
+      ∫ v in Ioi (0 : ℝ), ∫ u in Ioi (0 : ℝ), (G (u, v) + H (u, v)) := by
+  have hs : VanishesOutside R (fun p => G p + H p) := fun p hp => by
+    simp only [hz p hp, hz' p hp, add_zero]
+  have hcs : Continuous (fun p => G p + H p) := hc.add hc'
+  rw [← quadrantIntegral_add hc hz hc' hz', quadrantIntegral_swap hcs hs]
 
 theorem quadrantIntegral_const_mul (c : ℝ) (G : ℝ × ℝ → ℝ) :
     quadrantIntegral (fun p => c * G p) = c * quadrantIntegral G := by
@@ -134,8 +146,7 @@ theorem quadrant_vv {R : ℝ} {F : ℝ × ℝ → ℝ} (hF : ContDiff ℝ ∞ F)
       p.1 ^ 3 * p.2 ^ 2 * coneGauss b p * derivU (derivU (derivU F)) p) := by fun_prop
   have s1 := hz.mul_left (fun p => 6 * p.2 ^ 2 * coneKernel b p)
   have s2 := z3.mul_left (fun p => p.1 ^ 3 * p.2 ^ 2 * coneGauss b p)
-  rw [eq_neg_iff_add_eq_zero, ← quadrantIntegral_add c1 s1 c2 s2,
-    quadrantIntegral_swap (c1.add c2) (fun p hp => by simp only [s1 p hp, s2 p hp, add_zero])]
+  rw [eq_neg_iff_add_eq_zero, quadrantIntegral_add_swap c1 s1 c2 s2]
   refine integral_eq_zero_of_ae (Eventually.of_forall fun v => ?_)
   have h := integral_three_parts ((b * v) ^ 2) (R := R)
     (fun x => hasDerivAt_derivU hF x v) (fun x => hasDerivAt_derivU (contDiff_derivU hF) x v)
@@ -204,8 +215,7 @@ theorem quadrant_uv_first {R : ℝ} {F : ℝ × ℝ → ℝ} (hF : ContDiff ℝ 
   have c2 : Continuous (fun p : ℝ × ℝ => mixedWeight b p * derivU F p) := by fun_prop
   have s1 := hz.mul_left (fun p => 6 * p.1 * p.2 * coneKernel b p)
   have s2 := hz.derivU.mul_left (mixedWeight b)
-  rw [eq_neg_iff_add_eq_zero, ← quadrantIntegral_add c1 s1 c2 s2,
-    quadrantIntegral_swap (c1.add c2) (fun p hp => by simp only [s1 p hp, s2 p hp, add_zero])]
+  rw [eq_neg_iff_add_eq_zero, quadrantIntegral_add_swap c1 s1 c2 s2]
   refine integral_eq_zero_of_ae (Eventually.of_forall fun v => ?_)
   have h := integral_mixed_first ((b * v) ^ 2) (R := R)
     (fun x => hasDerivAt_derivU hF x v)
@@ -321,8 +331,13 @@ theorem quadrantMean_exact {R : ℝ} {F : ℝ × ℝ → ℝ} (hF : ContDiff ℝ
     have s3 : VanishesOutside R (fun p : ℝ × ℝ =>
         -2 * b ^ 2 * (6 * p.1 * p.2 * coneKernel b p * F p)) := fun p hp => by
       simp only [hz p hp, mul_zero]
-    rw [← quadrantIntegral_add c2 s2 c3 s3, ← quadrantIntegral_add c1 s1 (c2.add c3)
-      (fun p hp => by simp only [s2 p hp, s3 p hp, add_zero]), quadrantMean]
+    have c23 : Continuous (fun p : ℝ × ℝ => b ^ 2 * (6 * p.1 ^ 2 * coneKernel b p * F p) +
+        -2 * b ^ 2 * (6 * p.1 * p.2 * coneKernel b p * F p)) := c2.add c3
+    have s23 : VanishesOutside R (fun p : ℝ × ℝ =>
+        b ^ 2 * (6 * p.1 ^ 2 * coneKernel b p * F p) +
+          -2 * b ^ 2 * (6 * p.1 * p.2 * coneKernel b p * F p)) := fun p hp => by
+      simp only [hz p hp, mul_zero, add_zero]
+    rw [← quadrantIntegral_add c2 s2 c3 s3, ← quadrantIntegral_add c1 s1 c23 s23, quadrantMean]
     congr 1
     funext p
     ring
@@ -416,10 +431,13 @@ theorem quadrantMean_tendsto {R : ℝ} {F : ℝ × ℝ → ℝ} (hF : ContDiff �
     refine integral_total_derivative (R := R)
       (H := fun x => x * derivV (derivV (derivU F)) (0, x) + 2 * derivV (derivU F) (0, x))
       (fun x => ?_) (cm.comp (by fun_prop : Continuous fun x : ℝ => ((0 : ℝ), x))) (fun x hx => ?_)
-    · have d := ((hasDerivAt_id x).mul (hasDerivAt_derivV (contDiff_derivV hm) 0 x)).add
+    · have d : HasDerivAt
+          (fun x => x * derivV (derivV (derivU F)) (0, x) + 2 * derivV (derivU F) (0, x))
+          (1 * derivV (derivV (derivU F)) (0, x) + x * derivV (derivV (derivV (derivU F))) (0, x) +
+            2 * derivV (derivV (derivU F)) (0, x)) x := ((hasDerivAt_id x).mul (hasDerivAt_derivV (contDiff_derivV hm) 0 x)).add
         ((hasDerivAt_derivV hm 0 x).const_mul 2)
       convert d using 1
-      simp only [Function.comp_apply, Prod.swap_prod_mk, mixedField, id]
+      simp only [Function.comp_apply, Prod.swap_prod_mk, mixedField]
       ring
     · simp only [hz.derivU.derivV.derivV (0, x) (Or.inr hx), hz.derivU.derivV (0, x) (Or.inr hx),
         mul_zero, add_zero]

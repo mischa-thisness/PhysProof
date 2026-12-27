@@ -337,7 +337,7 @@ theorem slice_second_derivatives {φ : Event4 → ℝ} (hφ : ContDiff ℝ ∞ �
       -invSqrtTwo • ((1, 0) : Event4) + invSqrtTwo • ((0, w) : Event4) := by
     ext <;> simp
   rw [ha, hd]
-  simp only [map_add, map_smul, ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply,
+  simp only [map_add, map_smul, _root_.add_apply, _root_.smul_apply,
     smul_eq_mul, hsymm]
   linear_combination (-(1 / 2) * secondDerivative φ x (1, 0) (1, 0) +
     3 / 2 * secondDerivative φ x (0, w) (0, w)) * invSqrtTwo_sq
