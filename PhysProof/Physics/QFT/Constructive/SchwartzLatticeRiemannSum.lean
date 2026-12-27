@@ -19,9 +19,9 @@ noncomputable def latticeCell (a : ℝ) (x : EuclideanSpace ℝ (Fin d)) : Fin d
   fun i => ⌊x i / a⌋
 
 theorem measurable_latticeCell (a : ℝ) : Measurable (latticeCell (d := d) a) := by
-  refine measurable_pi_lambda _ fun i => Int.measurable_floor.comp ?_
+  refine measurable_pi_iff.2 fun i => ?_
   have h : Continuous fun x : EuclideanSpace ℝ (Fin d) => x i / a := by fun_prop
-  exact h.measurable
+  exact Int.measurable_floor.comp h.measurable
 
 theorem volume_latticeCell {a : ℝ} (ha : 0 < a) (z : Fin d → ℤ) :
     (volume : Measure (EuclideanSpace ℝ (Fin d))) (latticeCell a ⁻¹' {z}) =
@@ -142,8 +142,8 @@ theorem schwartz_lattice_sum_uniform_bound {a : ℝ} (ha : 0 < a) (ha1 : a ≤ 1
   rw [integral_const_mul, riemannConstant]
   ring
 
-theorem schwartz_lattice_sum_tendsto_integral {ι : Type*} {l : Filter ι} [l.IsCountablyGenerated]
-    {a : ι → ℝ} (ha : Tendsto a l (𝓝 0)) (hpos : ∀ᶠ i in l, 0 < a i)
+theorem schwartz_lattice_sum_tendsto_integral {ι : Type*} {l : Filter ι} [l.NeBot]
+    [l.IsCountablyGenerated] {a : ι → ℝ} (ha : Tendsto a l (𝓝 0)) (hpos : ∀ᶠ i in l, 0 < a i)
     (h : 𝓢(EuclideanSpace ℝ (Fin d), ℂ)) :
     Tendsto (fun i => ∑' z : Fin d → ℤ, (a i : ℂ) ^ d * h (latticeVector (a i) z)) l
       (𝓝 (∫ x, h x)) := by
