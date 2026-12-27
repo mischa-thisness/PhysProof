@@ -127,9 +127,7 @@ def activeMathlibDebtItems : List String :=
     "borchers_wightman_hk_net",
     "borchers_wightman_hk_gap_transfer",
     "os_reconstruction_family_axiom",
-    "constructive_yang_mills_existence_axiom",
-    "LieAlgValued1FormIsSmooth.placeholder",
-    "LieAlgValued2FormIsSmooth.placeholder"
+    "constructive_yang_mills_existence_axiom"
   ]
 
 def retiredMathlibDebtItems : List String :=
@@ -168,7 +166,9 @@ def retiredMathlibDebtItems : List String :=
     "cubitt_perez_wolf_encoding_computable",
     "cubitt_perez_wolf_encoding_halting",
     "uniq_through_adapter",
-    "transferMatrix_spectral_square_root_exists"
+    "transferMatrix_spectral_square_root_exists",
+    "LieAlgValued1FormIsSmooth.placeholder",
+    "LieAlgValued2FormIsSmooth.placeholder"
   ]
 
 def activeMathlibDebtCount : Nat := activeMathlibDebtItems.length
@@ -176,9 +176,7 @@ def activeMathlibDebtCount : Nat := activeMathlibDebtItems.length
 def retiredMathlibDebtCount : Nat := retiredMathlibDebtItems.length
 
 def constructiveQftUnlistedAxioms : List String :=
-  [ "OSHamiltonian_axiom",
-    "mathlib_debt_limit_cluster_decomposition",
-    "mathlib_debt_limit_temperedness"
+  [ "OSHamiltonian_axiom"
   ]
 
 def lieGutUnlistedAxioms : List String :=
@@ -200,8 +198,6 @@ def foundationsUnlistedAxioms : List String :=
 def unlistedLiveAxiomItems : List String :=
   [
     "OSHamiltonian_axiom",
-    "mathlib_debt_limit_cluster_decomposition",
-    "mathlib_debt_limit_temperedness",
     "compact_simple_classification",
     "typeCheck_sound",
     "correspondence_falsifier_specified_to_H1",
@@ -227,7 +223,18 @@ def retiredFrontierResearchItems : List String :=
     "FmsMechanismHolds.placeholder",
     "BekensteinVerificationBoundHolds.placeholder",
     "PageWoottersMechanismHolds.placeholder",
-    "MeraEntanglementAreaLawHolds.placeholder" ]
+    "MeraEntanglementAreaLawHolds.placeholder",
+    "WickTwoPointCompatible.placeholder",
+    "IsGloballyHyperbolicP.placeholder",
+    "CausallyConvexM.placeholder",
+    "PreservesOrientationM.placeholder",
+    "WdwVsStoneHolds.placeholder",
+    "SpinNetworkHolonomyHolds.placeholder",
+    "SpinNetworkFromTriangulationHolds.placeholder",
+    "VerlindeEntropicGravityHolds.placeholder",
+    "VolumeOperatorSelfAdjointHolds.placeholder",
+    "SpinfoamCompositionHolds.placeholder",
+    "RideoutSorkinClassificationHolds.placeholder" ]
 
 def activeFrontierResearchItems : List String :=
   frontierResearchItems.filter (fun name => !retiredFrontierResearchItems.contains name)

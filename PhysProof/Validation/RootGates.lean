@@ -4,19 +4,13 @@ import PhysProof.All
 
 set_option linter.style.longLine false
 
-assert_const_cooccurrence_confined PhysProof.horizontalLift_exists_unconditional
-  PhysProof.horizontalLift_unique to
-  PhysProof.parallelTransport_const_loop PhysProof.holonomyGroup_one_mem
+assert_const_cooccurrence_confined PhysProof.HorizontalLiftExistsClaim
+  PhysProof.HorizontalLiftUniqueClaim to
+  PhysProof.HorizontalLiftChoice.live_pair_unsat
+  PhysProof.HorizontalLiftChoice.live_unique_refutes_exists
 assert_sorry_def_carriers_confined to
 assert_sorry_thm_carriers_confined to
-  PhysProof.Constructive.uv_stability
   PhysProof.GridAreaLaw.uniform_area_law_unconditional
-  PhysProof.LCQFT.haagKastler_is_lcqft_on_minkowski_unconditional
-  PhysProof.Metatheory.self_verification_chain
-  PhysProof.Wightman_massGap_implies_OS_massGap
-  PhysProof.horizontalLift_exists_unconditional
-  PhysProof.horizontalLift_unique
-  PhysProof.latticeGapSurvivesContinuumLimit_unconditional
 
 assert_axiom_retired
   "PhysProof.ProjectionValuedMeasure.weighted_stepFun_L2_convergence"
@@ -269,7 +263,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene in PhysProof
 
 /--
-error: -- Found 4 errors in 71790 declarations (plus 60357 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 4 errors in 72091 declarations (plus 60603 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -290,7 +284,7 @@ This linter can be disabled with `@[nolint unusedPhysicsHyp]`. -/
 #lint only unusedPhysicsHyp in PhysProof
 
 /--
-error: -- Found 21 errors in 71790 declarations (plus 60357 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 21 errors in 72091 declarations (plus 60603 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsDataBinder` linter reports:
 UNUSED EXPLICIT DATA/TYPE BINDERS FOUND. Bind physical objects genuinely into the specification or remove the vacuous parameter.
@@ -396,13 +390,13 @@ assert_partial_domain_junk : ∀ (K : Type) [Field K] (u v : K), v ≠ 0 → u /
 assert_partial_domain_junk : ∀ (G : Type) [Group G] (u v : G), u / v = u * v⁻¹
 
 /--
-info: partialDomainJunk: total=3080 noTP=2593 Nat.sub=233 div=1682 inv=372 Real.sqrt=187 Real.log=768
+info: partialDomainJunk: total=3089 noTP=2602 Nat.sub=233 div=1690 inv=372 Real.sqrt=188 Real.log=768
 -/
 #guard_msgs (whitespace := lax) in
 #ratchet_partial_domain_junk "pins/partial_domain_junk.txt"
 
 /--
-info: simp_and_instances: userSimpAll=3912 userSimpNoTP=1380 simpAll=6013 scopedSimp=14 mathlibInstAll=602 mathlibInstNoTP=368 scopedInst=65
+info: simp_and_instances: userSimpAll=3912 userSimpNoTP=1380 simpAll=6009 scopedSimp=14 mathlibInstAll=602 mathlibInstNoTP=368 scopedInst=69
 -/
 #guard_msgs (whitespace := lax) in
 #ratchet_simp_and_mathlib_instances
@@ -505,20 +499,15 @@ assert_pure_kernel
   PhysProof.ConstructorTheory.ProcessTheory.isPossibleTask_unboundedReversible_bitReset
 
 /--
-info: PhysProof.Constructive.thermodynamic_limit_exists_unconditional: unused _hd
-PhysProof.Constructive.thermodynamic_limit_preserves_OS_unconditional: unused _hd
-PhysProof.Constructive.thermodynamic_limit_preserves_gap_unconditional: unused _hd
-PhysProof.Constructive.yang_mills_continuum_limit_unconditional: unused _G
+info: PhysProof.Constructive.yang_mills_continuum_limit_unconditional: unused _G
 PhysProof.HolographicEntropy.bousso_covariant_entropy_bound_unconditional: unused a
 PhysProof.HolographicEntropy.entanglement_is_geometry_unconditional: closed by `aesop`
 PhysProof.OS_reconstruction_unconditional: unused _os
 PhysProof.PregeometryTarget.the_bootstrap_unconditional: closed by `exact ⟨1, by norm_num⟩`
 PhysProof.atoms_form_crystals_unconditional: closed by `aesop`
-PhysProof.horizontalLift_exists_unconditional: unused hp₀
 PhysProof.hydrogen_hamiltonian_selfadjoint_unconditional: unused _e_sq, _he
-PhysProof.latticeGapSurvivesContinuumLimit_unconditional: unused _G
 PhysProof.neural_extends_bf_gap_detection_unconditional: unused _hn, _hR
-13 of 80 _unconditional theorems flagged
+8 of 74 _unconditional theorems flagged
 -/
 #guard_msgs (whitespace := lax) in
 #probe_unconditional
@@ -1498,6 +1487,21 @@ assert_axiom_retired "PhysProof.WheelerDeWitt.PageWoottersMechanismHolds.placeho
 assert_axiom_retired "PhysProof.Pregeometry.MeraEntanglementAreaLawHolds.placeholder"
 assert_axiom_retired "PhysProof.BekensteinVerificationBoundHolds.placeholder"
 assert_axiom_retired "PhysProof.gribov_no_global_gauge_axiom"
+assert_axiom_retired "PhysProof.Pregeometry.RideoutSorkinClassificationHolds.placeholder"
+assert_axiom_retired "PhysProof.Pregeometry.SpinfoamCompositionHolds.placeholder"
+assert_axiom_retired "PhysProof.Pregeometry.VolumeOperatorSelfAdjointHolds.placeholder"
+assert_axiom_retired "PhysProof.Jacobson.VerlindeEntropicGravityHolds.placeholder"
+assert_axiom_retired "PhysProof.Pregeometry.SpinNetworkFromTriangulationHolds.placeholder"
+assert_axiom_retired "PhysProof.Pregeometry.SpinNetworkHolonomyHolds.placeholder"
+assert_axiom_retired "PhysProof.WheelerDeWitt.WdwVsStoneHolds.placeholder"
+assert_axiom_retired "PhysProof.Constructive.mathlib_debt_limit_cluster_decomposition"
+assert_axiom_retired "PhysProof.Constructive.mathlib_debt_limit_temperedness"
+assert_axiom_retired "PhysProof.LCQFT.IsGloballyHyperbolicP.placeholder"
+assert_axiom_retired "PhysProof.LCQFT.CausallyConvexM.placeholder"
+assert_axiom_retired "PhysProof.LCQFT.PreservesOrientationM.placeholder"
+assert_axiom_retired "PhysProof.LieAlgValued1FormIsSmooth.placeholder"
+assert_axiom_retired "PhysProof.LieAlgValued2FormIsSmooth.placeholder"
+assert_axiom_retired "PhysProof.WickTwoPointCompatible.placeholder"
 assert_pure_kernel PhysProof.Constructive.transferMatrix_positive_unconditional
 assert_pure_kernel PhysProof.Constructive.temporalTransferMatrix_positive_unconditional
 assert_pure_kernel PhysProof.WilsonDurhuusFrohlichAreaLaw.abs_wilsonW_durhuusFrohlich_geometric

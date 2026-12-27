@@ -382,12 +382,6 @@ def GravityIsEquationOfStateHolds : Prop :=
 theorem gravity_is_equation_of_state : GravityIsEquationOfStateHolds :=
   fun data hClausius => jacobson_einstein_from_thermodynamics data hClausius
 
-opaque VerlindeEntropicGravityHolds : Prop
-axiom VerlindeEntropicGravityHolds.placeholder : VerlindeEntropicGravityHolds
-
-theorem verlinde_entropic_gravity : VerlindeEntropicGravityHolds :=
-  VerlindeEntropicGravityHolds.placeholder
-
 noncomputable def energyDensityForm : SymBilinForm where
   toFun u v := u 0 * v 0
   symm := by intro u v; ring
@@ -465,7 +459,6 @@ namespace PhysProof.Jacobson
 assert_no_sorry null_determines_tensor
 assert_no_sorry jacobson_einstein_from_thermodynamics
 assert_no_sorry gravity_is_equation_of_state
-assert_no_sorry verlinde_entropic_gravity
 assert_pure_kernel nullGenerator_isNull
 assert_pure_kernel nullDust_clausius
 assert_pure_kernel nullDust_nondegenerate

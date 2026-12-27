@@ -138,7 +138,7 @@ automation:
   notes: "project.authors lists the principal of record (Mischa); Lean proofs and validation gates were authored collaboratively by AI seats under Mischa's direction."
 status:
   scope: "Mathematical physics (QFT axiomatics, free scalar Fock space, principal bundles, Lie groups, cyclic cosmology), operator theory, quantum information, computable analysis, validation omnibus (predictions, refutations, and band claims), and formal metatheory. Live per-commit module, declaration, and tag dossier metrics are published in Tier-2 env-manifest.json on https://physproof.thisness.us."
-  sorry_count: 40
+  sorry_count: 33
   sorry_in_definitions: 0
   axioms:
     - propext
@@ -147,17 +147,9 @@ status:
     - sorryAx
     - PhysProof.Constructive.ContinuumLimitImpliesPoincareHolds.placeholder
     - PhysProof.Constructive.ItFromBitHandlesContinuousSymmetriesHolds.placeholder
-    - PhysProof.Constructive.mathlib_debt_limit_cluster_decomposition
-    - PhysProof.Constructive.mathlib_debt_limit_temperedness
     - PhysProof.HolographicEntropy.BoussoBoundHolds.placeholder
     - PhysProof.HolographicEntropy.EntanglementIsGeometryHolds.placeholder
     - PhysProof.HolographicEntropy.HolographicPrincipleHolds.placeholder
-    - PhysProof.Jacobson.VerlindeEntropicGravityHolds.placeholder
-    - PhysProof.LCQFT.CausallyConvexM.placeholder
-    - PhysProof.LCQFT.IsGloballyHyperbolicP.placeholder
-    - PhysProof.LCQFT.PreservesOrientationM.placeholder
-    - PhysProof.LieAlgValued1FormIsSmooth.placeholder
-    - PhysProof.LieAlgValued2FormIsSmooth.placeholder
     - PhysProof.Metatheory.SheafOfSorries.correspondence_falsifier_axiom_discharged_to_H2
     - PhysProof.Metatheory.SheafOfSorries.correspondence_falsifier_specified_to_H1
     - PhysProof.Metatheory.typeCheck_sound
@@ -174,16 +166,11 @@ status:
     - PhysProof.Pregeometry.LawWithoutLawHolds.placeholder
     - PhysProof.Pregeometry.MalamentTheoremHolds.placeholder
     - PhysProof.Pregeometry.ReggeParallelsWilsonHolds.placeholder
-    - PhysProof.Pregeometry.RideoutSorkinClassificationHolds.placeholder
-    - PhysProof.Pregeometry.SpinNetworkFromTriangulationHolds.placeholder
-    - PhysProof.Pregeometry.SpinNetworkHolonomyHolds.placeholder
     - PhysProof.Pregeometry.SpinfoamBoundaryHolds.placeholder
-    - PhysProof.Pregeometry.SpinfoamCompositionHolds.placeholder
     - PhysProof.Pregeometry.SpinfoamCosmologicalConstantHolds.placeholder
     - PhysProof.Pregeometry.SpinfoamPartitionFunctionHolds.placeholder
     - PhysProof.Pregeometry.SpinfoamReggeLimitHolds.placeholder
     - PhysProof.Pregeometry.SpontaneousDimensionalReductionHolds.placeholder
-    - PhysProof.Pregeometry.VolumeOperatorSelfAdjointHolds.placeholder
     - PhysProof.PregeometryTarget.BitsToGeometryHolds.placeholder
     - PhysProof.PregeometryTarget.BootstrapHolds.placeholder
     - PhysProof.PregeometryTarget.GeometryToGravityHolds.placeholder
@@ -195,8 +182,6 @@ status:
     - PhysProof.RiemannHypothesis.MontgomeryPairCorrelationHolds.placeholder
     - PhysProof.RiemannHypothesis.riemann_hypothesis_axiom
     - PhysProof.WheelerDeWitt.HartleHawkingNoBoundaryHolds.placeholder
-    - PhysProof.WheelerDeWitt.WdwVsStoneHolds.placeholder
-    - PhysProof.WickTwoPointCompatible.placeholder
     - PhysProof.borchers_wightman_hk_gap_transfer
     - PhysProof.borchers_wightman_hk_net
     - PhysProof.compact_simple_classification
@@ -559,7 +544,7 @@ fidelity:
   divergences: "Across all graded pillar headline declarations in PhysProof/Validation/HeadlineScopeLedger.lean (and sharded verification roots under PhysProof/Validation/Shards/), every headline is classified into one of the 9 canonical GUT-PCI unification pillars (operator-spectral, quantum-info, qft-gauge-geometry, many-body-condensed, classical-pde, gravity-holography, compute-info-silicon, number-theory-zeta, empirical-epistemic) with honest scope grades (whole, clauses, special_case, conditional_on, toy_model, refutes) and exact kernel axiom closures recorded in alignment.statements. Pure-kernel flagship mathematical landmarks are promoted in status.main_results and verified at compile time to depend only on propext, Classical.choice, and Quot.sound. status.axioms includes live project axioms and vendored axioms (0 across all vendored trees, 0 native_decide across the entire corpus); permanent-by-design research frontier sorrys are tracked explicitly in PhysProof/Validation/PermanentSorryRegistry.lean."
 review:
   status: agent-reviewed
-  notes: "Machine-checked on every build by 10 root linters (8 zero-error: vacuousDecl, sorryInDef, barePropField, impossibleInstance, synTaut, checkUnivs, universeBumpWitness, tierZeroHygiene; plus 2 pinned-baseline: unusedPhysicsHyp [4] and unusedPhysicsDataBinder [21]) plus #ratchet_partial_domain_junk (partialDomainJunk, 9th custom @[env_linter], 3,080 pinned) and #ratchet_simp_and_mathlib_instances, two-sided project and vendored axiom inventory gates, sorry-def and sorry-thm carrier confinement, PermanentSorryRegistry validation, Omnibus completeness, 0F5X premise-witness probes, and HeadlineScopeLedger negative controls. No human peer review claimed."
+  notes: "Machine-checked on every build by 10 root linters (8 zero-error: vacuousDecl, sorryInDef, barePropField, impossibleInstance, synTaut, checkUnivs, universeBumpWitness, tierZeroHygiene; plus 2 pinned-baseline: unusedPhysicsHyp [4] and unusedPhysicsDataBinder [21]) plus #ratchet_partial_domain_junk (partialDomainJunk, 9th custom @[env_linter], 3,089 pinned) and #ratchet_simp_and_mathlib_instances, two-sided project and vendored axiom inventory gates, sorry-def and sorry-thm carrier confinement, PermanentSorryRegistry validation, Omnibus completeness, 0F5X premise-witness probes, and HeadlineScopeLedger negative controls. No human peer review claimed."
 alignment:
   namespace: PhysProof
   statements:
@@ -583,7 +568,7 @@ alignment:
       module: PhysProof.Physics.QFT.Constructive.ContinuumLimit
       status: toy_model
       note: "PP-0004; qft-gauge-geometry; equivalent to exists D, 0 < D; no YM object; _G unused"
-    - source: "Osterwalder and Schrader, Commun. Math. Phys. 42 (1975): Schwinger functions satisfying the OS axioms are those of a Wightman theory reconstructed from them."
+    - source: "An example of a Wightman theory: the free scalar field. The Euclidean input is not used. The reconstruction theorem (Osterwalder and Schrader, 1975) is stated in OSSchwartz.FamilyReconstruction."
       lean: PhysProof.OS_reconstruction_unconditional
       module: PhysProof.Physics.QFT.Axioms.Reconstruction
       status: toy_model

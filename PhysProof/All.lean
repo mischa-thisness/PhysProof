@@ -572,7 +572,12 @@ import PhysProof.Foundations.Pregeometry.PoissonSpatialLaw
 import PhysProof.Foundations.Pregeometry.PoissonSpatialNoncollision
 import PhysProof.Foundations.Pregeometry.PoissonSpatialRestriction
 import PhysProof.Foundations.Pregeometry.ReggeCalculus
+import PhysProof.Foundations.Pregeometry.SequentialGrowthClassification
 import PhysProof.Foundations.Pregeometry.SpinNetwork
+import PhysProof.Foundations.Pregeometry.SpinNetworkDualTriangulation
+import PhysProof.Foundations.Pregeometry.SpinNetworkFunction
+import PhysProof.Foundations.Pregeometry.SpinNetworkVolume
+import PhysProof.Foundations.Pregeometry.SpinfoamGluing
 import PhysProof.Foundations.Pregeometry.SpinfoamModel
 import PhysProof.Foundations.Pregeometry.Sprinkling
 import PhysProof.Foundations.Pregeometry.SprinklingExpectedCountBoundary
@@ -795,7 +800,10 @@ import PhysProof.Physics.QFT.Axioms.HaagKastlerAlgebra
 import PhysProof.Physics.QFT.Axioms.HermitianCyclicFields
 import PhysProof.Physics.QFT.Axioms.LCQFT
 import PhysProof.Physics.QFT.Axioms.LCQFTCausalLocality
+import PhysProof.Physics.QFT.Axioms.LCQFTLightRay
 import PhysProof.Physics.QFT.Axioms.MinkowskiCausal
+import PhysProof.Physics.QFT.Axioms.MinkowskiCausalRigidity
+import PhysProof.Physics.QFT.Axioms.MinkowskiLightRay
 import PhysProof.Physics.QFT.Axioms.OSHalfSpaceBridge
 import PhysProof.Physics.QFT.Axioms.OSTheoryCollapse
 import PhysProof.Physics.QFT.Axioms.OsterwalderSchrader
@@ -1216,7 +1224,9 @@ import PhysProof.Physics.Quantum.SorkinEnsembleEstimator
 import PhysProof.Physics.Quantum.SuperdenseCoding
 import PhysProof.Physics.Quantum.TsirelsonBound
 import PhysProof.Physics.Quantum.UniversalCloningBound
+import PhysProof.Physics.Quantum.VerlindeEntropicForce
 import PhysProof.Physics.Quantum.WheelerDeWitt
+import PhysProof.Physics.Quantum.WheelerDeWittEvolution
 import PhysProof.QuantumInfo.Channel
 import PhysProof.QuantumInfo.ChannelAdjoint
 import PhysProof.QuantumInfo.DPI

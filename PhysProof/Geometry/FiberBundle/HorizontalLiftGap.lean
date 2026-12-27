@@ -3,7 +3,7 @@ import PhysProof.Geometry.FiberBundle.LocalTriviality
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Why horizontalLift_unique is underdetermined, as a theorem — The wall under the ranked #1 target, converted from an in-file NOTE into kernel-checked mathematics. -/
+/-! Horizontal Lift Gap — `HorizontalLiftUniqueClaim` does not follow from the one property known of the chosen velocity, that it vanishes on constant paths. -/
 
 namespace PhysProof
 namespace HorizontalLiftGap
@@ -17,7 +17,6 @@ def canonicalForm (G : Type*) [Group G] [TopologicalSpace G]
     LieAlgValued1Form G P where
   apply := fun _ v => ⟨v.coords⟩
   linear_in_coords := fun _ _ _ => rfl
-  smooth := LieAlgValued1FormIsSmooth.placeholder _
 
 def canonicalConnection {P M : Type*} [TopologicalSpace P] [MulAction G P]
     [TopologicalSpace M] (PB : PrincipalBundle G P M) :

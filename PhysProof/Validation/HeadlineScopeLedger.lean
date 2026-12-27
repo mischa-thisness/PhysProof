@@ -283,8 +283,9 @@ headline_scope PhysProof.Constructive.yang_mills_continuum_limit_unconditional
 
 headline_scope PhysProof.OS_reconstruction_unconditional
   (pillar := "qft-gauge-geometry")
-  (source := "Osterwalder and Schrader, Commun. Math. Phys. 42 (1975): Schwinger functions \
-    satisfying the OS axioms are those of a Wightman theory reconstructed from them.")
+  (source := "An example of a Wightman theory: the free scalar field. The Euclidean input is not \
+    used. The reconstruction theorem (Osterwalder and Schrader, 1975) is stated in \
+    OSSchwartz.FamilyReconstruction.")
   (grade := toy_model "free scalar field witness; _os unused, no Schwinger link")
   (axioms := [])
 

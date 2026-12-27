@@ -4,7 +4,7 @@ import Mathlib.Data.Finset.Basic
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Classical Sequential Growth Dynamics for Causal Sets — Classical sequential growth (CSG) is the stochastic dynamics for causal sets proposed by Rideout and Sorkin (2000). -/
+/-! Growth Rules for Causal Sets — Weights with label invariance and a condition on the past alone. No sum rule and no path independence, unlike Rideout and Sorkin (2000); their conditions are in SequentialGrowthClassification. -/
 
 namespace PhysProof.Pregeometry
 
@@ -67,12 +67,6 @@ structure ClassicalSequentialGrowth where
   rule : TransitionRule
   bell : BellCausality rule
   covariance : GeneralCovariance rule
-
-opaque RideoutSorkinClassificationHolds : Prop
-axiom RideoutSorkinClassificationHolds.placeholder : RideoutSorkinClassificationHolds
-
-theorem rideoutSorkinClassification : RideoutSorkinClassificationHolds :=
-  RideoutSorkinClassificationHolds.placeholder
 
 theorem csg_originary (csg : ClassicalSequentialGrowth)
     (n : ℕ) (order1 order2 : Fin n → Fin n → Prop) (S : Finset (Fin n))
@@ -146,8 +140,4 @@ example (csg : ClassicalSequentialGrowth) (n : ℕ)
     csg.rule.prob n o1 ∅ = csg.rule.prob n o2 ∅ :=
   csg_originary csg n o1 o2 ∅ hagree
 
-end PhysProof.Pregeometry
-
-namespace PhysProof.Pregeometry
-assert_no_sorry rideoutSorkinClassification
 end PhysProof.Pregeometry

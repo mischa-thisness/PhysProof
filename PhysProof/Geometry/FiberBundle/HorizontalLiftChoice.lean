@@ -2,7 +2,7 @@ import PhysProof.Geometry.FiberBundle.HorizontalLiftGap
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Horizontal Lift Choice — `HorizontalLiftGap.lean` showed that no proof of `horizontalLift_unique` can go through the one clause the tree exposes about the velocity (it vanishes on constant paths). -/
+/-! Horizontal Lift Choice — existence and uniqueness of lifts, stated with the chosen velocity of `Connection.lean`, contradict each other. Each alone depends on the choice. -/
 
 open PhysProof
 
@@ -38,7 +38,7 @@ def UniqSchema (V : VelFamily.{v}) : Prop :=
     l₁ ⟨0, by norm_num⟩ = l₂ ⟨0, by norm_num⟩ → ∀ t, l₁ t = l₂ t
 
 theorem live_iff_schema :
-    (type_of% @horizontalLift_unique.{u, v, w}) ↔ UniqSchema.{u, v, w} liveV.{v} := by
+    (HorizontalLiftUniqueClaim.{u, v, w}) ↔ UniqSchema.{u, v, w} liveV.{v} := by
   constructor
   · intro h G _ _ _ P M _ _ _ PB ω γ l₁ l₂ c₁ c₂ h₁ h₂ h0 t
     exact h ω γ ⟨l₁, c₁, h₁⟩ ⟨l₂, c₂, h₂⟩ h0 t
@@ -86,7 +86,7 @@ theorem schema_iff_zuniq (V : VelFamily.{v}) : UniqSchema.{u, v, w} V ↔ ZUniq.
     rw [this]
 
 theorem live_iff_zuniq :
-    (type_of% @horizontalLift_unique.{u, v, w}) ↔ ZUniq.{u, v, w} liveV.{v} :=
+    (HorizontalLiftUniqueClaim.{u, v, w}) ↔ ZUniq.{u, v, w} liveV.{v} :=
   live_iff_schema.trans (schema_iff_zuniq _)
 
 theorem schema_of_kernel_const (V : VelFamily.{v})
@@ -121,7 +121,7 @@ theorem kernel_const_of_schema (V : VelFamily.{u}) (hW : IsVelWitness V)
     (fun _ => σ ⟨0, by norm_num⟩) (fun _ => rfl) hσ
     (fun t => hW G (σ ⟨0, by norm_num⟩) t) rfl⟩
 
-theorem live_forces_nonzero_velocity (hlive : type_of% @horizontalLift_unique.{u, u, w})
+theorem live_forces_nonzero_velocity (hlive : HorizontalLiftUniqueClaim.{u, u, w})
     (G : Type u) [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     (σ : Set.Icc (0 : ℝ) 1 → G) (hσ : ¬ ∃ p, σ = fun _ => p) :
     ∃ t, pathVelocity_coords σ t ≠ fun _ => 0 := by
@@ -133,7 +133,7 @@ theorem live_forces_nonzero_velocity (hlive : type_of% @horizontalLift_unique.{u
 theorem live_of_kernel_const
     (hV : ∀ (P : Type v) [TopologicalSpace P] (σ : Set.Icc (0 : ℝ) 1 → P),
       (∀ t, pathVelocity_coords σ t = fun _ => 0) → ∃ p, σ = fun _ => p) :
-    type_of% @horizontalLift_unique.{u, v, w} :=
+    HorizontalLiftUniqueClaim.{u, v, w} :=
   live_iff_schema.2 (schema_of_kernel_const liveV hV)
 
 def V0 : VelFamily.{v} := fun _ _ _ _ _ => 0
@@ -211,7 +211,7 @@ theorem schema_true_at_Vstar : UniqSchema.{u, v, w} Vstar.{v} :=
   schema_of_kernel_const Vstar Vstar_kernel_const
 
 theorem live_choice_dependent :
-    ((type_of% @horizontalLift_unique.{0, 0, 0}) ↔ UniqSchema.{0, 0, 0} liveV.{0})
+    ((HorizontalLiftUniqueClaim.{0, 0, 0}) ↔ UniqSchema.{0, 0, 0} liveV.{0})
     ∧ IsVelWitness liveV.{0} ∧ IsVelWitness V0.{0} ∧ IsVelWitness Vstar.{0}
     ∧ ¬ UniqSchema.{0, 0, 0} V0.{0} ∧ UniqSchema.{0, 0, 0} Vstar.{0} :=
   ⟨live_iff_schema, liveV_isWitness, V0_isWitness, Vstar_isWitness,
@@ -227,7 +227,7 @@ def ExistsSchema (V : VelFamily.{v}) : Prop :=
       ∧ l ⟨0, by norm_num⟩ = p₀
 
 theorem live_exists_iff_schema :
-    (type_of% @horizontalLift_exists_unconditional.{u, v, w}) ↔
+    (HorizontalLiftExistsClaim.{u, v, w}) ↔
       ExistsSchema.{u, v, w} liveV.{v} := by
   constructor
   · intro h G _ _ _ P M _ _ _ PB ω γ p₀ hp₀
@@ -293,12 +293,12 @@ theorem pair_unsat (V : VelFamily.{0}) (hW : IsVelWitness V)
   exact lB_not_const (kernel_const_of_schema.{0, 0} V hW huq Z2 lB hz)
 
 theorem live_pair_unsat
-    (hex : type_of% @horizontalLift_exists_unconditional.{0, 0, 0})
-    (huq : type_of% @horizontalLift_unique.{0, 0, 0}) : False :=
+    (hex : HorizontalLiftExistsClaim.{0, 0, 0})
+    (huq : HorizontalLiftUniqueClaim.{0, 0, 0}) : False :=
   pair_unsat liveV liveV_isWitness (live_exists_iff_schema.1 hex) (live_iff_schema.1 huq)
 
-theorem live_unique_refutes_exists (huq : type_of% @horizontalLift_unique.{0, 0, 0}) :
-    ¬ type_of% @horizontalLift_exists_unconditional.{0, 0, 0} :=
+theorem live_unique_refutes_exists (huq : HorizontalLiftUniqueClaim.{0, 0, 0}) :
+    ¬ HorizontalLiftExistsClaim.{0, 0, 0} :=
   fun hex => live_pair_unsat hex huq
 
 theorem Vstar_hyps_inhabited :
