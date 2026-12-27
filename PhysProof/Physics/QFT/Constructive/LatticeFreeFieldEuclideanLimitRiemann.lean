@@ -58,13 +58,14 @@ theorem hasSum_lattice {H : (Fin d → ℤ) → ℂ} (ha : 0 < a)
     setIntegral_congr_fun (hm n) fun y hy => by
       rw [Set.mem_preimage, Set.mem_singleton_iff] at hy
       simp only [hy]
+  symm
   rw [e, MeasureTheory.setIntegral_const, volume_siteFloor_preimage ha, Complex.real_smul]
   push_cast
   rfl
 
 theorem norm_sub_site_le (ha : 0 < a) (y : Space d) :
     ‖y - latticePoint a (siteFloor a y)‖ ≤ d * a := by
-  refine abs_le_of_sq_le_sq' (a := ‖y - latticePoint a (siteFloor a y)‖) ?_ (by positivity) |>.2
+  refine le_of_sq_le_sq ?_ (by positivity)
   rw [EuclideanSpace.real_norm_sq_eq]
   have h : ∀ i ∈ (Finset.univ : Finset (Fin d)),
       (y - latticePoint a (siteFloor a y)) i ^ 2 ≤ a ^ 2 := fun i _ => by
