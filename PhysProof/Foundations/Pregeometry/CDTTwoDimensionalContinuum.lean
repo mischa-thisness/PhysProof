@@ -43,8 +43,8 @@ theorem hasDerivAt_continuumFlow_two_dimensional {Λ X T : ℝ} (hΛ : 0 < Λ) (
   generalize √(2 * Λ) = m at hm hs hd
   have he : HasDerivAt (fun T : ℝ => Real.exp (-(2 * m * T)))
       (Real.exp (-(2 * m * T)) * -(2 * m)) T := by
-    have h1 : HasDerivAt (fun T : ℝ => -(2 * m * T)) (-(2 * m)) T := by
-      simpa using ((hasDerivAt_id T).const_mul (2 * m)).neg
+    have h1 : HasDerivAt (fun T : ℝ => -(2 * m * T)) (-(2 * m)) T :=
+      ((hasDerivAt_id T).const_mul (2 * m)).neg.congr_deriv (by rw [mul_one])
     exact h1.exp
   have hN : HasDerivAt (fun T : ℝ => m * ((m + X) - Real.exp (-(2 * m * T)) * (m - X)))
       (m * -(Real.exp (-(2 * m * T)) * -(2 * m) * (m - X))) T :=

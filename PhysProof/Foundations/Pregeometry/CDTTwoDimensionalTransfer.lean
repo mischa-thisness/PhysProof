@@ -62,7 +62,7 @@ theorem hasSum_choose_double {X Y : ℝ} (h : |X| + |Y| < 1) :
     rw [summable_prod_of_nonneg (fun p => by dsimp; positivity)]
     refine ⟨fun l => (hasSum_open_row l |X| hY).summable, ?_⟩
     refine (hasSum_open_col habs).summable.congr fun l => ?_
-    exact (hasSum_open_row l |X| hY).tsum_eq
+    exact (hasSum_open_row l |X| hY).tsum_eq.symm
   have hs' : Summable fun p : ℕ × ℕ =>
       ((p.1 + p.2).choose p.1 : ℝ) * (X ^ p.1 * Y ^ p.2) := by
     refine Summable.of_norm (hs.congr fun p => ?_)
@@ -93,7 +93,8 @@ theorem hasSum_stepWeight_two_dimensional {g x : ℝ} (hx : |g * x| < 1) (l : �
   have he : g ^ (l + 1) * (1 / (1 - g * x) ^ (l + 1)) -
       ∑ i ∈ Finset.range 1, g ^ (l + 1) * (((l + i).choose l : ℝ) * (g * x) ^ i) =
       stepMap g x ^ (l + 1) - stepMap g 0 ^ (l + 1) := by
-    simp [stepMap, div_pow, div_eq_mul_inv]
+    simp only [stepMap, Finset.range_one, Finset.sum_singleton, add_zero, Nat.choose_self,
+      Nat.cast_one, pow_zero, mul_zero, sub_zero, div_one, div_pow, mul_one, mul_one_div]
   rw [he] at h1
   refine h1.congr_fun fun m => ?_
   rw [stepWeight, card_markedCircularStrip_two_dimensional]
@@ -178,9 +179,9 @@ theorem iterate_stepMap_order {g x : ℝ} (hg : 0 < g) (hx : 0 < x) (t : ℕ)
     have h2 := h t (by omega)
     rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
     refine ⟨?_, stepMap_lt_stepMap hg h1 h2⟩
-    unfold stepMap
-    apply div_nonneg hg.le
-    nlinarith
+    change 0 ≤ g / (1 - g * (stepMap g)^[t] 0)
+    have h3 := mul_lt_mul_of_pos_left h1 hg
+    exact div_nonneg hg.le (by linarith)
 
 theorem tsum_stepWeight_mul_ofReal {g a b : ℝ} (hg : 0 < g) (hb : 0 ≤ b) (hab : b ≤ a)
     (ha : g * a < 1) (l : ℕ) :
