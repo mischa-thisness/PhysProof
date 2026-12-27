@@ -65,22 +65,22 @@ theorem along_along_along {f : Mink4 → ℝ} (hf : ContDiff ℝ ∞ f) (a b c y
     ((h2.clm_apply contDiff_const).differentiable (by simp) y) a c,
     fderiv_apply_const (h2.differentiable (by simp) y) b c]
 
-theorem coneMap_left (ω : Space3) : coneMap ω (1, 0) = (-(1 / 2), (1 / 2 : ℝ) • ω) := by
+theorem coneMap_left (θ : Space3) : coneMap θ (1, 0) = (-(1 / 2), (1 / 2 : ℝ) • θ) := by
   rw [coneMap_apply]
   norm_num
 
-theorem coneMap_right (ω : Space3) : coneMap ω (0, 1) = (-(1 / 2), (-(1 / 2) : ℝ) • ω) := by
+theorem coneMap_right (θ : Space3) : coneMap θ (0, 1) = (-(1 / 2), (-(1 / 2) : ℝ) • θ) := by
   rw [coneMap_apply]
   norm_num
 
-theorem norm_coneMap_left_le (ω : Dir3) : ‖coneMap ω (1, 0)‖ ≤ 1 := by
-  have hω : ‖(ω : Space3)‖ = 1 := by simpa using ω.property
-  rw [coneMap_left, Prod.norm_def, norm_smul, hω]
+theorem norm_coneMap_left_le (θ : Dir3) : ‖coneMap θ (1, 0)‖ ≤ 1 := by
+  have hθ : ‖(θ : Space3)‖ = 1 := by simpa using θ.property
+  rw [coneMap_left, Prod.norm_def, norm_smul, hθ]
   norm_num
 
-theorem norm_coneMap_right_le (ω : Dir3) : ‖coneMap ω (0, 1)‖ ≤ 1 := by
-  have hω : ‖(ω : Space3)‖ = 1 := by simpa using ω.property
-  rw [coneMap_right, Prod.norm_def, norm_smul, hω]
+theorem norm_coneMap_right_le (θ : Dir3) : ‖coneMap θ (0, 1)‖ ≤ 1 := by
+  have hθ : ‖(θ : Space3)‖ = 1 := by simpa using θ.property
+  rw [coneMap_right, Prod.norm_def, norm_smul, hθ]
   norm_num
 
 theorem exists_third_bound {f : Mink4 → ℝ} (hf : ContDiff ℝ ∞ f) (hc : HasCompactSupport f) :
@@ -100,10 +100,10 @@ theorem exists_third_bound {f : Mink4 → ℝ} (hf : ContDiff ℝ ∞ f) (hc : H
   simpa using s3
 
 theorem exists_cone_radius {f : Mink4 → ℝ} (hc : HasCompactSupport f) :
-    ∃ R : ℝ, 0 < R ∧ ∀ ω : Dir3, VanishBeyond R (f ∘ coneMap ω) := by
+    ∃ R : ℝ, 0 < R ∧ ∀ θ : Dir3, VanishBeyond R (f ∘ coneMap θ) := by
   obtain ⟨r, hr⟩ := hc.isCompact.isBounded.subset_closedBall 0
-  refine ⟨2 * |r| + 2, by positivity, fun ω p q hp hq hor => ?_⟩
-  have hnot : coneMap ω (p, q) ∉ tsupport f := fun hmem => by
+  refine ⟨2 * |r| + 2, by positivity, fun θ p q hp hq hor => ?_⟩
+  have hnot : coneMap θ (p, q) ∉ tsupport f := fun hmem => by
     have h1 := hr hmem
     rw [mem_closedBall_zero_iff, coneMap_apply, Prod.norm_def] at h1
     have h2 := (le_max_left _ _).trans h1
@@ -112,11 +112,11 @@ theorem exists_cone_radius {f : Mink4 → ℝ} (hc : HasCompactSupport f) :
     have h4 := le_abs_self r
     rcases hor with h | h <;> linarith
   have hev := notMem_tsupport_iff_eventuallyEq.1 hnot
-  exact ((coneMap ω).continuous.tendsto (p, q)).eventually hev
+  exact ((coneMap θ).continuous.tendsto (p, q)).eventually hev
 
-def dirLimit (f : Mink4 → ℝ) (ω : Dir3) : ℝ :=
-  2 * dQ (dQ (f ∘ coneMap ω)) (0, 0) + 2 * dP (dP (f ∘ coneMap ω)) (0, 0) -
-    8 * dP (dQ (f ∘ coneMap ω)) (0, 0)
+def dirLimit (f : Mink4 → ℝ) (θ : Dir3) : ℝ :=
+  2 * dQ (dQ (f ∘ coneMap θ)) (0, 0) + 2 * dP (dP (f ∘ coneMap θ)) (0, 0) -
+    8 * dP (dQ (f ∘ coneMap θ)) (0, 0)
 
 theorem spatial_decomp (x : Space3) :
     ((0 : ℝ), x) = x 0 • spaceDir 0 + x 1 • spaceDir 1 + x 2 • spaceDir 2 := by
@@ -124,49 +124,49 @@ theorem spatial_decomp (x : Space3) :
   ext k
   fin_cases k <;> simp [spaceDir]
 
-theorem dirLimit_eq {f : Mink4 → ℝ} (hf : ContDiff ℝ ∞ f) (ω : Dir3) :
-    dirLimit f ω = -secondDir f (1, 0) + 3 * ∑ i : Fin 3, ∑ j : Fin 3,
-      (ω : Space3) i * (ω : Space3) j *
+theorem dirLimit_eq {f : Mink4 → ℝ} (hf : ContDiff ℝ ∞ f) (θ : Dir3) :
+    dirLimit f θ = -secondDir f (1, 0) + 3 * ∑ i : Fin 3, ∑ j : Fin 3,
+      (θ : Space3) i * (θ : Space3) j *
         fderiv ℝ (fderiv ℝ f) 0 (spaceDir i) (spaceDir j) := by
   set B := fderiv ℝ (fderiv ℝ f) (0 : Mink4) with hB
-  have hz : coneMap (ω : Space3) (0, 0) = 0 := (coneMap (ω : Space3)).map_zero
+  have hz : coneMap (θ : Space3) (0, 0) = 0 := (coneMap (θ : Space3)).map_zero
   have hT : secondDir f (1, 0) = B (1, 0) (1, 0) := along_along hf (1, 0) (1, 0) 0
   have hsymm : ∀ v w : Mink4, B v w = B w v := fun v w =>
     (hf.contDiffAt (x := (0 : Mink4))).isSymmSndFDerivAt (by simp) v w
-  have ha : coneMap (ω : Space3) (1, 0) =
-      (-(1 / 2) : ℝ) • ((1, 0) : Mink4) + (1 / 2 : ℝ) • ((0, (ω : Space3)) : Mink4) := by
+  have ha : coneMap (θ : Space3) (1, 0) =
+      (-(1 / 2) : ℝ) • ((1, 0) : Mink4) + (1 / 2 : ℝ) • ((0, (θ : Space3)) : Mink4) := by
     rw [coneMap_left]
     ext <;> simp
-  have hb : coneMap (ω : Space3) (0, 1) =
-      (-(1 / 2) : ℝ) • ((1, 0) : Mink4) + (-(1 / 2) : ℝ) • ((0, (ω : Space3)) : Mink4) := by
+  have hb : coneMap (θ : Space3) (0, 1) =
+      (-(1 / 2) : ℝ) • ((1, 0) : Mink4) + (-(1 / 2) : ℝ) • ((0, (θ : Space3)) : Mink4) := by
     rw [coneMap_right]
     ext <;> simp
-  have hW : B (0, (ω : Space3)) (0, (ω : Space3)) = ∑ i : Fin 3, ∑ j : Fin 3,
-      (ω : Space3) i * (ω : Space3) j * B (spaceDir i) (spaceDir j) := by
-    rw [spatial_decomp (ω : Space3)]
-    simp only [map_add, map_smul, ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply,
+  have hW : B (0, (θ : Space3)) (0, (θ : Space3)) = ∑ i : Fin 3, ∑ j : Fin 3,
+      (θ : Space3) i * (θ : Space3) j * B (spaceDir i) (spaceDir j) := by
+    rw [spatial_decomp (θ : Space3)]
+    simp only [map_add, map_smul, _root_.add_apply, _root_.smul_apply,
       smul_eq_mul, Fin.sum_univ_three]
     ring
   rw [← hW, hT, dirLimit, dQ_comp hf, dP_comp hf, dQ_comp (contDiff_along _ hf),
     dP_comp (contDiff_along _ hf), dP_comp (contDiff_along _ hf)]
   simp only [Function.comp_apply, hz, along_along hf, ← hB, ha, hb, map_add, map_smul,
-    ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply, smul_eq_mul]
-  rw [hsymm (0, (ω : Space3)) (1, 0)]
+    _root_.add_apply, _root_.smul_apply, smul_eq_mul]
+  rw [hsymm (0, (θ : Space3)) (1, 0)]
   ring
 
 theorem integral_dirLimit {f : Mink4 → ℝ} (hf : ContDiff ℝ ∞ f) :
-    (∫ ω, dirLimit f ω ∂dirLaw) = 4 * Real.pi * minkowskiBox4 f := by
-  have hterm : ∀ i j : Fin 3, Integrable (fun ω : Dir3 => (ω : Space3) i * (ω : Space3) j *
+    (∫ θ, dirLimit f θ ∂dirLaw) = 4 * Real.pi * minkowskiBox4 f := by
+  have hterm : ∀ i j : Fin 3, Integrable (fun θ : Dir3 => (θ : Space3) i * (θ : Space3) j *
       fderiv ℝ (fderiv ℝ f) 0 (spaceDir i) (spaceDir j)) dirLaw := fun i j =>
     integrable_dir (by fun_prop)
-  have hmom : ∀ i j : Fin 3, (∫ ω : Dir3, (ω : Space3) i * (ω : Space3) j *
+  have hmom : ∀ i j : Fin 3, (∫ θ : Dir3, (θ : Space3) i * (θ : Space3) j *
       fderiv ℝ (fderiv ℝ f) 0 (spaceDir i) (spaceDir j) ∂dirLaw) =
       dirMoment i j * fderiv ℝ (fderiv ℝ f) 0 (spaceDir i) (spaceDir j) := fun i j =>
     integral_mul_const _ _
   have hs : ∀ i : Fin 3, secondDir f (spaceDir i) =
       fderiv ℝ (fderiv ℝ f) 0 (spaceDir i) (spaceDir i) := fun i =>
     along_along hf (spaceDir i) (spaceDir i) 0
-  have hin : ∀ i : Fin 3, (∫ ω : Dir3, ∑ j : Fin 3, (ω : Space3) i * (ω : Space3) j *
+  have hin : ∀ i : Fin 3, (∫ θ : Dir3, ∑ j : Fin 3, (θ : Space3) i * (θ : Space3) j *
       fderiv ℝ (fderiv ℝ f) 0 (spaceDir i) (spaceDir j) ∂dirLaw) =
       4 * Real.pi / 3 * secondDir f (spaceDir i) := fun i => by
     rw [integral_finsetSum _ fun j _ => hterm i j]
@@ -182,9 +182,9 @@ theorem integral_dirLimit {f : Mink4 → ℝ} (hf : ContDiff ℝ ∞ f) :
   ring
 
 theorem flatMean4_eq {f : Mink4 → ℝ} (hf : ContDiff ℝ ∞ f) (hc : HasCompactSupport f) {R : ℝ}
-    (hR : 0 < R) (hz : ∀ ω : Dir3, VanishBeyond R (f ∘ coneMap ω)) {N : ℝ} (hN : 0 < N) :
+    (hR : 0 < R) (hz : ∀ θ : Dir3, VanishBeyond R (f ∘ coneMap θ)) {N : ℝ} (hN : 0 < N) :
     flatMean4 f (24 / Real.pi * N ^ 2) =
-      1 / (4 * Real.pi) * ∫ ω : Dir3, 8 / √Real.pi * (N * nullMean (f ∘ coneMap ω) R N) ∂dirLaw := by
+      1 / (4 * Real.pi) * ∫ θ : Dir3, 8 / √Real.pi * (N * nullMean (f ∘ coneMap θ) R N) ∂dirLaw := by
   have hπ := Real.pi_pos
   have hpt : ∀ y : Mink4, layerK4 (24 / Real.pi * N ^ 2 * intervalVol4 y) =
       nullK (N * (y.1 ^ 2 - ‖y.2‖ ^ 2)) := fun y => by
@@ -193,21 +193,21 @@ theorem flatMean4_eq {f : Mink4 → ℝ} (hf : ContDiff ℝ ∞ f) (hc : HasComp
     field_simp
   have hFc : Continuous fun y : Mink4 => f y * nullK (N * (y.1 ^ 2 - ‖y.2‖ ^ 2)) :=
     hf.continuous.mul (continuous_nullK.comp (by fun_prop))
-  have hval : ∀ (ω : Dir3) (p q : ℝ), nullK (N * ((coneMap ω (p, q)).1 ^ 2 -
-      ‖(coneMap ω (p, q)).2‖ ^ 2)) = nullK (N * p * q) := fun ω p q => by
-    have hω : ‖(ω : Space3)‖ = 1 := by simpa using ω.property
+  have hval : ∀ (θ : Dir3) (p q : ℝ), nullK (N * ((coneMap θ (p, q)).1 ^ 2 -
+      ‖(coneMap θ (p, q)).2‖ ^ 2)) = nullK (N * p * q) := fun θ p q => by
+    have hθ : ‖(θ : Space3)‖ = 1 := by simpa using θ.property
     rw [coneMap_apply]
     dsimp only
-    rw [norm_smul, hω, mul_one, Real.norm_eq_abs, sq_abs]
+    rw [norm_smul, hθ, mul_one, Real.norm_eq_abs, sq_abs]
     congr 1
     ring
-  have hcone := cone_integral hFc hc.mul_right hR.le fun ω p q hp hq hor => by
-    have h0 := (hz ω).eq_zero hp hq hor
+  have hcone := cone_integral hFc hc.mul_right hR.le fun θ p q hp hq hor => by
+    have h0 := (hz θ).eq_zero hp hq hor
     simp only [Function.comp_apply] at h0
     rw [h0, zero_mul]
   simp only [hval] at hcone
-  have hQ : Continuous fun ω : Dir3 => ∫ p in (0 : ℝ)..R, ∫ q in (0 : ℝ)..R,
-      (p - q) ^ 2 * (f (coneMap ω (p, q)) * nullK (N * p * q)) := by
+  have hQ : Continuous fun θ : Dir3 => ∫ p in (0 : ℝ)..R, ∫ q in (0 : ℝ)..R,
+      (p - q) ^ 2 * (f (coneMap θ (p, q)) * nullK (N * p * q)) := by
     refine intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' ?_ 0 R
     refine intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
       (f := fun (z : Dir3 × ℝ) q => (z.2 - q) ^ 2 *
@@ -217,10 +217,10 @@ theorem flatMean4_eq {f : Mink4 → ℝ} (hf : ContDiff ℝ ∞ f) (hc : HasComp
         nullK (N * z.1.2 * z.2))
     exact (by fun_prop : Continuous fun z : (Dir3 × ℝ) × ℝ => (z.1.2 - z.2) ^ 2).mul
       ((hf.continuous.comp (by fun_prop)).mul (continuous_nullK.comp (by fun_prop)))
-  have hmean : ∀ ω : Dir3, 8 / √Real.pi * (N * nullMean (f ∘ coneMap ω) R N) =
+  have hmean : ∀ θ : Dir3, 8 / √Real.pi * (N * nullMean (f ∘ coneMap θ) R N) =
       -(8 / √Real.pi * N * f 0) + 48 / √Real.pi * N ^ 3 * ∫ p in (0 : ℝ)..R, ∫ q in (0 : ℝ)..R,
-        (p - q) ^ 2 * (f (coneMap ω (p, q)) * nullK (N * p * q)) := fun ω => by
-    have hzero : coneMap (ω : Space3) (0, 0) = 0 := (coneMap (ω : Space3)).map_zero
+        (p - q) ^ 2 * (f (coneMap θ (p, q)) * nullK (N * p * q)) := fun θ => by
+    have hzero : coneMap (θ : Space3) (0, 0) = 0 := (coneMap (θ : Space3)).map_zero
     simp only [nullMean, Function.comp_apply, hzero, mul_assoc]
     ring
   simp only [hmean]
@@ -246,12 +246,12 @@ theorem tendsto_flatMean4 {f : Mink4 → ℝ} (hf : ContDiff ℝ ∞ f) (hc : Ha
   have hπ := Real.pi_pos
   obtain ⟨R, hR, hz⟩ := exists_cone_radius hc
   obtain ⟨C, hC⟩ := exists_third_bound hf hc
-  have hsm : ∀ ω : Dir3, ContDiff ℝ ∞ (f ∘ coneMap ω) := fun ω =>
-    hf.comp (coneMap (ω : Space3)).contDiff
-  have hmeas : ∀ N : ℝ, Continuous fun ω : Dir3 =>
-      8 / √Real.pi * (N * nullMean (f ∘ coneMap ω) R N) := fun N => by
-    have hQ : Continuous fun ω : Dir3 => ∫ p in (0 : ℝ)..R, ∫ q in (0 : ℝ)..R,
-        (p - q) ^ 2 * f (coneMap ω (p, q)) * nullK (N * p * q) := by
+  have hsm : ∀ θ : Dir3, ContDiff ℝ ∞ (f ∘ coneMap θ) := fun θ =>
+    hf.comp (coneMap (θ : Space3)).contDiff
+  have hmeas : ∀ N : ℝ, Continuous fun θ : Dir3 =>
+      8 / √Real.pi * (N * nullMean (f ∘ coneMap θ) R N) := fun N => by
+    have hQ : Continuous fun θ : Dir3 => ∫ p in (0 : ℝ)..R, ∫ q in (0 : ℝ)..R,
+        (p - q) ^ 2 * f (coneMap θ (p, q)) * nullK (N * p * q) := by
       refine intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' ?_ 0 R
       refine intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
         (f := fun (z : Dir3 × ℝ) q => (z.2 - q) ^ 2 *
@@ -261,21 +261,21 @@ theorem tendsto_flatMean4 {f : Mink4 → ℝ} (hf : ContDiff ℝ ∞ f) (hc : Ha
           nullK (N * z.1.2 * z.2)
       exact ((by fun_prop : Continuous fun z : (Dir3 × ℝ) × ℝ => (z.1.2 - z.2) ^ 2).mul
         (hf.continuous.comp (by fun_prop))).mul (continuous_nullK.comp (by fun_prop))
-    have hzero : ∀ ω : Dir3, coneMap (ω : Space3) (0, 0) = 0 := fun ω =>
-      (coneMap (ω : Space3)).map_zero
+    have hzero : ∀ θ : Dir3, coneMap (θ : Space3) (0, 0) = 0 := fun θ =>
+      (coneMap (θ : Space3)).map_zero
     simp only [nullMean, Function.comp_apply, hzero]
     fun_prop
-  have hdir : Tendsto (fun N : ℝ => ∫ ω : Dir3,
-      8 / √Real.pi * (N * nullMean (f ∘ coneMap ω) R N) ∂dirLaw) atTop
-      (𝓝 (∫ ω, dirLimit f ω ∂dirLaw)) := by
+  have hdir : Tendsto (fun N : ℝ => ∫ θ : Dir3,
+      8 / √Real.pi * (N * nullMean (f ∘ coneMap θ) R N) ∂dirLaw) atTop
+      (𝓝 (∫ θ, dirLimit f θ ∂dirLaw)) := by
     refine tendsto_integral_filter_of_dominated_convergence
       (fun _ => 8 / √Real.pi * (3 / 2 * √Real.pi * C * R)) ?_ ?_ (integrable_const _) ?_
     · exact Eventually.of_forall fun N => (hmeas N).aestronglyMeasurable
     · filter_upwards [eventually_gt_atTop (0 : ℝ)] with N hN
-      refine Eventually.of_forall fun ω => ?_
-      have ha := norm_coneMap_left_le ω
-      have hb := norm_coneMap_right_le ω
-      have h := abs_mul_nullMean_le (hsm ω) hR.le hN (hz ω) (B := C)
+      refine Eventually.of_forall fun θ => ?_
+      have ha := norm_coneMap_left_le θ
+      have hb := norm_coneMap_right_le θ
+      have h := abs_mul_nullMean_le (hsm θ) hR.le hN (hz θ) (B := C)
         (fun p q _ _ _ _ => by
           rw [dQ_comp hf, dP_comp (contDiff_along _ hf),
             dQ_comp (contDiff_along _ (contDiff_along _ hf))]
@@ -290,7 +290,7 @@ theorem tendsto_flatMean4 {f : Mink4 → ℝ} (hf : ContDiff ℝ ∞ f) (hc : Ha
           exact hC _ _ _ _ ha ha ha)
       rw [Real.norm_eq_abs, abs_mul, abs_of_pos (by positivity : 0 < 8 / √Real.pi)]
       exact mul_le_mul_of_nonneg_left h (by positivity)
-    · exact Eventually.of_forall fun ω => tendsto_nullMean (hsm ω) hR (hz ω)
+    · exact Eventually.of_forall fun θ => tendsto_nullMean (hsm θ) hR (hz θ)
   have hlim : Tendsto (fun N : ℝ => flatMean4 f (24 / Real.pi * N ^ 2)) atTop
       (𝓝 (minkowskiBox4 f)) := by
     have h := hdir.const_mul (1 / (4 * Real.pi))

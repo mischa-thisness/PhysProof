@@ -100,8 +100,8 @@ theorem layerK4_eq_range (ξ : ℝ) :
   rw [bdWeight4, dif_pos i.isLt]
   ring
 
-def bdSample4 (f : Mink4 → ℝ) (ρ : ℝ) (ω : ℕ × (ℕ → Mink4)) : ℝ :=
-  4 * √ρ / √6 * (-f 0 + ∑ k ∈ Finset.range 4, bdWeight4 k * pastLayerSum (d := 3) 0 f k ω)
+def bdSample4 (f : Mink4 → ℝ) (ρ : ℝ) (θ : ℕ × (ℕ → Mink4)) : ℝ :=
+  4 * √ρ / √6 * (-f 0 + ∑ k ∈ Finset.range 4, bdWeight4 k * pastLayerSum (d := 3) 0 f k θ)
 
 theorem mem_causalPast_zero {y : Mink4} (hy : y ≠ 0) :
     y ∈ causalPast (d := 3) 0 ↔ y ∈ pastCone4 := by
@@ -150,7 +150,7 @@ theorem layer_integral_eq {f : Mink4 → ℝ} {T : ℝ} (hs : tsupport f ⊆ clo
 
 theorem expected_bdSample4 {f : Mink4 → ℝ} (hf : Continuous f) {T : ℝ} [Fact (0 < T)]
     (hs : tsupport f ⊆ closedBall 0 T) (ρ : ℝ≥0) :
-    (∫ ω, bdSample4 f ρ ω ∂PoissonSpatial.finiteVolumeLaw ρ
+    (∫ θ, bdSample4 f ρ θ ∂PoissonSpatial.finiteVolumeLaw ρ
       ((volume : Measure Mink4).restrict (box4 T))) = flatMean4 f ρ := by
   have hc : HasCompactSupport f :=
     HasCompactSupport.of_support_subset_isCompact (isCompact_closedBall (0 : Mink4) T)
@@ -158,7 +158,7 @@ theorem expected_bdSample4 {f : Mink4 → ℝ} (hf : Continuous f) {T : ℝ} [Fa
   have hint : Integrable f ((volume : Measure Mink4).restrict (box4 T)) :=
     (hf.integrable_of_hasCompactSupport hc).restrict
   have hP := measurableSet_causalPast (d := 3) 0
-  have hk : ∀ k ∈ Finset.range 4, Integrable (fun ω => bdWeight4 k * pastLayerSum (d := 3) 0 f k ω)
+  have hk : ∀ k ∈ Finset.range 4, Integrable (fun θ => bdWeight4 k * pastLayerSum (d := 3) 0 f k θ)
       (PoissonSpatial.finiteVolumeLaw ρ ((volume : Measure Mink4).restrict (box4 T))) :=
     fun k _ => (integrable_layerSum_finiteVolume (measurableSet_betweenTip (d := 3) 0)
       (hf.measurable.indicator hP) ρ _ (hint.indicator hP) k).const_mul _
@@ -172,7 +172,7 @@ theorem expected_bdSample4 {f : Mink4 → ℝ} (hf : Continuous f) {T : ℝ} [Fa
 
 theorem tendsto_expected_bdSample4 {f : Mink4 → ℝ} (hf : ContDiff ℝ ∞ f) {T : ℝ} [Fact (0 < T)]
     (hs : tsupport f ⊆ closedBall 0 T) :
-    Tendsto (fun ρ : ℝ≥0 => ∫ ω, bdSample4 f ρ ω ∂PoissonSpatial.finiteVolumeLaw ρ
+    Tendsto (fun ρ : ℝ≥0 => ∫ θ, bdSample4 f ρ θ ∂PoissonSpatial.finiteVolumeLaw ρ
       ((volume : Measure Mink4).restrict (box4 T))) atTop (𝓝 (minkowskiBox4 f)) := by
   have hc : HasCompactSupport f :=
     HasCompactSupport.of_support_subset_isCompact (isCompact_closedBall (0 : Mink4) T)
