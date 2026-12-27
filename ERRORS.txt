@@ -1,5 +1,5 @@
 branch claude/burst-axioms-a
-commit 97154e2ca210ba2b581baecc8ca38b707b5036e7
+commit 941ffca50ad1a6065f9f32e4e5a2105a3cf62269
 base   87dc11c5903f862425c62882127b18f743f641ce
 
 PASS    PhysProof/CategoryTheory/CechSetCohomologyTriviality.lean
@@ -8,6 +8,7 @@ PASS    PhysProof/Foundations/Metatheory/VerifiedTypeInference.lean
 PASS    PhysProof/Foundations/Metatheory/VerifiedTypeInferenceCore.lean
 PASS    PhysProof/Foundations/Metatheory/VerifiedTypeInferenceExamples.lean
 PASS    PhysProof/Foundations/Metatheory/VerifiedTypeInferenceLevels.lean
+FAIL    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalBall.lean
 PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalCoefficients.lean
 PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalConcentration.lean
 PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalCone.lean
@@ -81,7 +82,7 @@ PASS    PhysProof/Physics/QFT/Constructive/PythagoreanRotationSymmetry.lean
 PASS    PhysProof/Physics/QFT/Constructive/SchwartzEuclideanOrbit.lean
 PASS    PhysProof/Physics/QFT/Constructive/SchwartzLatticeRiemannSum.lean
 
-passed 77, failed 1, blocked 0 (a file is blocked if a file it imports failed)  8s
+passed 77, failed 2, blocked 0 (a file is blocked if a file it imports failed)  12s
 
 
 info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiCounterexample.lean:41:2: Try this:
@@ -100,6 +101,25 @@ info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:1
 uses `this`, which was modified by the flexible tactic `simp` on line 111!
 info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:115:6: `exact hs.ne' this`
 uses `this`, which was modified by the flexible tactic `simp` on line 114!
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalBall.lean:30:52: Invalid projection: Projections extract constructor fields for one-constructor inductive types. The expression
+  h
+has type
+  {x_1 ∈ Finset.range n | z x_1 ∈ openInterval (z i) x}.card = k
+which has no fields.
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalBall.lean:30:2: unsolved goals
+case neg
+φ : Event4 → ℝ
+x : Event4
+k n : ℕ
+z : ℕ → Event4
+inst✝¹ : (y : Event4) → DecidablePred fun x_1 ↦ x_1 ∈ openInterval y x
+inst✝ : DecidablePred fun x_1 ↦ x_1 ∈ chronologicalPast x
+i : ℕ
+x✝ : i ∈ Finset.range n
+h1 : z i ∉ chronologicalPast x
+⊢ 0 = if z i ∈ chronologicalPast x ∧ {j ∈ Finset.range n | z j ∈ openInterval (z i) x}.card = k then φ (z i) else 0
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalBall.lean:63:0: sprinkledLayerSum_eq_sum_filter contains sorry
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalBall.lean:64:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.BenincasaDowkerFourDimensional.sprinkledLayerSum_eq_sum_filter' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
 error: PhysProof/Physics/QFT/Constructive/HypercubicLatticeCounterexample.lean:181:82: Tactic `rewrite` failed: Did not find an occurrence of the pattern
   ↑(inverseSpacing N) ^ (2 * d) * (↑N + 1) ^ d
 in the target expression
@@ -147,5 +167,6 @@ but is expected to have type
 error: PhysProof/Physics/QFT/Constructive/HypercubicLatticeCounterexample.lean:254:0: lattice_correlator_limit_not_euclidean contains sorry
 error: PhysProof/Physics/QFT/Constructive/HypercubicLatticeCounterexample.lean:255:0: assert_pure_kernel failed: 'PhysProof.Constructive.LatticeContinuum.lattice_correlator_limit_not_euclidean' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
 Some required targets logged failures:
+- PhysProof.Foundations.Pregeometry.BenincasaDowkerFourDimensionalBall
 - PhysProof.Physics.QFT.Constructive.HypercubicLatticeCounterexample
 error: build failed
