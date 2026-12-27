@@ -62,8 +62,8 @@ theorem planeRotationMatrix_mem {i j : Fin d} (hij : i ≠ j) (θ : ℝ) :
   rw [Matrix.mem_orthogonalGroup_iff]
   ext k l
   rw [Matrix.mul_apply, Matrix.one_apply]
-  simp only [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_apply, star_trivial,
-    planeRotationMatrix]
+  change ∑ x, planeRotationMatrix i j θ k x * planeRotationMatrix i j θ l x = _
+  simp only [planeRotationMatrix]
   by_cases hki : k = i
   · subst hki
     by_cases hli : l = k
