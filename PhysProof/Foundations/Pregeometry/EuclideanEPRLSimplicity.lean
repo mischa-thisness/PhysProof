@@ -756,9 +756,9 @@ theorem spinOp_z_oneFlipped {n : ℕ} (A : Finset (Fin n)) (k : Fin n) :
       1 - 2 * (if i = k then 1 else 0) := by
     intro i _
     by_cases hi : i = k
-    · rw [oneFlipped, if_pos hi, if_pos hi, if_neg one_ne_zero]
+    · rw [oneFlipped, ite_eq_left hi, ite_eq_left hi, ite_eq_right one_ne_zero]
       norm_num
-    · rw [oneFlipped, if_neg hi, if_neg hi, if_pos rfl]
+    · rw [oneFlipped, ite_eq_right hi, ite_eq_right hi, ite_eq_left rfl]
       norm_num
   rw [Finset.sum_congr rfl h, Finset.sum_sub_distrib, ← Finset.mul_sum, Finset.sum_ite_eq',
     Finset.sum_const, nsmul_eq_mul, mul_one]
@@ -803,7 +803,7 @@ theorem strong_simplicity_fails (hp : 0 < p) (hq : 0 < q) (c : ℂ) :
     simp only [oneFlipped, Function.comp_apply]
     congr 1
     exact propext ⟨fun hi => by rw [hi, Equiv.swap_apply_right],
-      fun hi => by rw [← Equiv.swap_apply_left k l, ← hi, Equiv.swap_apply_self]⟩
+      fun hi => (Equiv.swap_apply_eq_iff.mp hi).trans (Equiv.swap_apply_left k l)⟩
   have hs : symmetriser (p + q) (oneFlipped l) (oneFlipped k) =
       symmetriser (p + q) (oneFlipped k) (oneFlipped k) := by
     rw [hswap, symmetriser_perm_apply]
@@ -823,8 +823,8 @@ theorem strong_simplicity_fails (hp : 0 < p) (hq : 0 < q) (c : ℂ) :
     linear_combination h1
   have hk := hrow k rfl
   have hl := hrow l hs
-  rw [jPlus, jMinus, spinOp_z_oneFlipped, spinOp_z_oneFlipped, if_pos hkL, if_neg hkR] at hk
-  rw [jPlus, jMinus, spinOp_z_oneFlipped, spinOp_z_oneFlipped, if_neg hlL, if_pos hlR] at hl
+  rw [jPlus, jMinus, spinOp_z_oneFlipped, spinOp_z_oneFlipped, ite_eq_left hkL, ite_eq_right hkR] at hk
+  rw [jPlus, jMinus, spinOp_z_oneFlipped, spinOp_z_oneFlipped, ite_eq_right hlL, ite_eq_left hlR] at hl
   have hbad : (2 : ℂ) = 0 := by linear_combination hl - hk
   exact two_ne_zero hbad
 
