@@ -60,11 +60,11 @@ def energy_to_surpass_biosphere_measurement : Measurement where
 
 def solar_luminosity_measurement : Measurement where
   experimentName := "Solar luminosity L☉"
-  source := "IAU 2015 Resolution B3 (Prša et al. 2016), nominal solar luminosity"
+  source := "IAU 2015 Resolution B3 (Prša et al. 2016), footnote 4: current best estimate 3.8275(14)e26 W; nominal value 3.828e26 W"
   doi := "10.3847/0004-6256/152/2/41"
   year := 2016
   value := 38275 * 10 ^ 22
-  uncertainty := 1 * 10 ^ 22
+  uncertainty := 14 * 10 ^ 22
   uncertainty_nonneg := by norm_num
   dimension := Dimension.power
 
@@ -501,7 +501,7 @@ theorem solar_s997_iau_to_sorce_luminosity_shift_and_mass_power_density_matches_
       Set.Icc (1924 / 10 ^ 7 : ℚ) (1925 / 10 ^ 7 : ℚ) ∧
     (∀ L ∈ solar_luminosity_measurement.interval,
       L / ((InformationThermodynamics.solarMass_kg : ℚ) : ℝ) ∈
-        Set.Icc (1923 / 10 ^ 7 : ℝ) (1925 / 10 ^ 7 : ℝ)) := by
+        Set.Icc (1923 / 10 ^ 7 : ℝ) (1926 / 10 ^ 7 : ℝ)) := by
   refine ⟨rfl, ?_, ?_, ?_, ?_, ?_⟩
   · norm_num [InformationThermodynamics.sunRestEnergy_J,
               InformationThermodynamics.solarLuminosity_W]
