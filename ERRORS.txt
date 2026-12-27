@@ -1,160 +1,24 @@
 branch claude/burst-curved-field
-commit caf50715b457ce310db3fbe6454d5329e492ab9b
+commit 2c8b7b982fd8dc0252876bba3b7d94db20b46c7d
 base   ebddd9989b53157e9e1cf3fe6e5105c85e26eff4
 
 PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalCurvature.lean
 PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalCurvatureNaturality.lean
-BLOCKED PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalFunctor.lean  by PhysProof.Physics.QFT.LCQFTFreeScalar.ConformalRescaling
+PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalFunctor.lean
 PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalMorphism.lean
 PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRegion.lean
-FAIL    PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean
-FAIL    PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalSmoothSpacetime.lean
+PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean
+PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalSmoothSpacetime.lean
 PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/GreenHyperbolicFunctor.lean
 PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/Minkowski2LCQFT.lean
 PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/Minkowski2Wave.lean
 PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/PotentialVolterra.lean
-FAIL    PhysProof/Physics/QFT/LCQFTFreeScalar/PotentialWave.lean
-FAIL    PhysProof/Physics/QFT/LCQFTFreeScalar/RegionPotentialGreen.lean
+PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/PotentialWave.lean
+PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/RegionPotentialGreen.lean
 PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/RegionTimeSlice.lean
 PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/WeylAlgebra.lean
 
-passed 10, failed 4, blocked 1 (a file is blocked if a file it imports failed)  17s
+passed 15, failed 0, blocked 0 (a file is blocked if a file it imports failed)  177s
 
 
-error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalSmoothSpacetime.lean:42:10: Unknown identifier `mul_neg_iff_of_pos_left`
-error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalSmoothSpacetime.lean:179:0: PhysProof.LCQFT.SmoothGlobHypSpacetime.conformalRescale contains sorry
-error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalSmoothSpacetime.lean:180:0: PhysProof.LCQFT.FreeScalar.Minkowski2.conformalPlaneSpacetime contains sorry
-error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalSmoothSpacetime.lean:181:0: PhysProof.LCQFT.FreeScalar.Minkowski2.expSqSpacetime contains sorry
-error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalSmoothSpacetime.lean:182:0: assert_pure_kernel failed: 'PhysProof.LCQFT.causalLe_rescale_iff' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalSmoothSpacetime.lean:183:0: assert_pure_kernel failed: 'PhysProof.LCQFT.isGloballyHyperbolic_rescale' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalSmoothSpacetime.lean:184:0: assert_pure_kernel failed: 'PhysProof.LCQFT.SmoothGlobHypSpacetime.conformalRescale' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalSmoothSpacetime.lean:185:0: assert_pure_kernel failed: 'PhysProof.LCQFT.FreeScalar.Minkowski2.conformalPlaneSpacetime_metric_apply' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalSmoothSpacetime.lean:186:0: assert_pure_kernel failed: 'PhysProof.LCQFT.FreeScalar.Minkowski2.conformalPlaneSpacetime_causalLe_iff' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalSmoothSpacetime.lean:187:0: assert_pure_kernel failed: 'PhysProof.LCQFT.FreeScalar.Minkowski2.expSqSpacetime' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Physics/QFT/LCQFTFreeScalar/RegionPotentialGreen.lean:445:51: Application type mismatch: The argument
-  Exists.choose_spec ?m.271
-has type
-  ?m.270 (Exists.choose ?m.271)
-but is expected to have type
-  (regionGreenSystem U).toSmooth ⋯.choose = (regionPotentialP U V hV) ((regionGreenSystem U).toSmooth f)
-in the application
-  regionPotential_pair_symm U V hV f
-    ((regionGreenSystem U).ofCompactSupport ((regionPotentialP U V hV) ((regionGreenSystem U).toSmooth f))
-        (IsCompact.of_isClosed_subset ((regionGreenSystem U).hasCompactSupport f) isClosed_closure
-          (closure_minimal
-            (fun x hx ↦
-              Classical.byContradiction fun hnot ↦
-                have h0 :=
-                  have h1 :=
-                    (regionGreenSystem U).P_local IsClosed.isOpen_compl
-                      (fun y hy ↦
-                        Eq.mpr
-                          (id
-                            (congrArg (fun _a ↦ (regionGreenSystem U).eval ((regionGreenSystem U).toSmooth f) y = _a y)
-                              (map_zero (regionGreenSystem U).eval)))
-                          (Eq.mpr
-                            (id
-                              (congrArg (fun _a ↦ (regionGreenSystem U).eval ((regionGreenSystem U).toSmooth f) y = _a)
-                                (Pi.zero_apply y)))
-                            (image_eq_zero_of_notMem_tsupport hy)))
-                      x hnot;
-                  have h2 :=
-                    (fun y hy ↦
-                        Eq.mpr
-                          (id
-                            (congrArg (fun _a ↦ (regionGreenSystem U).eval ((regionGreenSystem U).toSmooth f) y = _a y)
-                              (map_zero (regionGreenSystem U).eval)))
-                          (Eq.mpr
-                            (id
-                              (congrArg (fun _a ↦ (regionGreenSystem U).eval ((regionGreenSystem U).toSmooth f) y = _a)
-                                (Pi.zero_apply y)))
-                            (image_eq_zero_of_notMem_tsupport hy)))
-                      x hnot;
-                  id (congrArg₂ (fun x1 x2 ↦ x1 + x2) h1 (congrArg (fun x_1 ↦ V ↑x * x_1) h2));
-                hx
-                  (Eq.mp
-                    (congrArg
-                      (fun _a ↦
-                        (regionGreenSystem U).eval ((regionPotentialP U V hV) ((regionGreenSystem U).toSmooth f)) x =
-                          _a)
-                      (Pi.zero_apply x))
-                    (Eq.mp
-                      (congrArg
-                        (fun _a ↦
-                          (regionGreenSystem U).eval ((regionPotentialP U V hV) ((regionGreenSystem U).toSmooth f)) x =
-                            _a x)
-                        (map_zero (regionGreenSystem U).eval))
-                      (Eq.mp
-                        (congrArg
-                          (fun _a ↦
-                            (regionGreenSystem U).eval ((regionPotentialP U V hV) ((regionGreenSystem U).toSmooth f))
-                                x =
-                              (regionGreenSystem U).eval _a x)
-                          (map_zero (regionPotentialP U V hV)))
-                        h0))))
-            isClosed_closure))).choose
-    u (Exists.choose_spec ?m.271)
-error: PhysProof/Physics/QFT/LCQFTFreeScalar/RegionPotentialGreen.lean:468:0: PhysProof.LCQFT.FreeScalar.Minkowski2.regionPotentialGreenSystem contains sorry
-error: PhysProof/Physics/QFT/LCQFTFreeScalar/RegionPotentialGreen.lean:469:0: assert_pure_kernel failed: 'PhysProof.LCQFT.FreeScalar.Minkowski2.regionPotentialGreenSystem' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Physics/QFT/LCQFTFreeScalar/RegionPotentialGreen.lean:470:0: assert_pure_kernel failed: 'PhysProof.LCQFT.FreeScalar.Minkowski2.kleinGordonFlatSystem' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean:170:6: Tactic `rewrite` failed: Did not find an occurrence of the pattern
-  G.eval (G.toSmooth (G.mulTestSmooth ?f ?w)) ?x
-in the target expression
-  G.eval (G.toSmooth (G.mulTestSmooth ((G.conformalRescale w winv hinv hpair).PTest f) w)) x =
-    G.eval (G.toSmooth (G.PTest f)) x
 
-M : GlobHypSpacetime
-G : GreenHyperbolicSystem M
-w winv : G.SmoothFn
-hinv : ∀ (x : M.carrier), G.eval w x * G.eval winv x = 1
-hpair : ∀ (f : G.TestFn) (u : G.SmoothFn), (G.pair (G.mulTestSmooth f w)) u = (G.pair f) ((G.mulSmooth w) u)
-f : G.TestFn
-x : M.carrier
-h : G.toSmooth ((G.conformalRescale w winv hinv hpair).PTest f) = (G.mulSmooth winv) (G.P (G.toSmooth f))
-⊢ G.eval (G.toSmooth (G.mulTestSmooth ((G.conformalRescale w winv hinv hpair).PTest f) w)) x =
-    G.eval (G.toSmooth (G.PTest f)) x
-
-Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
-Full error:
-  Application type mismatch: The argument
-    f
-  has type
-    G.TestFn
-  but is expected to have type
-    (G.conformalRescale w winv hinv hpair).TestFn
-  in the application
-    (G.conformalRescale w winv hinv hpair).PTest f
-error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean:183:12: Tactic `rewrite` failed: Did not find an occurrence of the pattern
-  G.mulTestSmooth ((G.conformalRescale ?w ?winv ?hinv ?hpair).PTest ?f) ?w
-in the target expression
-  G.phaseMk (G.mulTestSmooth ((G.conformalRescale w winv hinv hpair).PTest φ) w) = 0
-
-M : GlobHypSpacetime
-G : GreenHyperbolicSystem M
-w winv : G.SmoothFn
-hinv : ∀ (x : M.carrier), G.eval w x * G.eval winv x = 1
-hpair : ∀ (f : G.TestFn) (u : G.SmoothFn), (G.pair (G.mulTestSmooth f w)) u = (G.pair f) ((G.mulSmooth w) u)
-φ : (G.conformalRescale w winv hinv hpair).TestFn
-⊢ G.phaseMk (G.mulTestSmooth ((G.conformalRescale w winv hinv hpair).PTest φ) w) = 0
-
-Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
-Full error:
-  Application type mismatch: The argument
-    (G.conformalRescale w winv hinv hpair).PTest φ
-  has type
-    (G.conformalRescale w winv hinv hpair).TestFn
-  but is expected to have type
-    G.TestFn
-  in the application
-    G.mulTestSmooth ((G.conformalRescale w winv hinv hpair).PTest φ)
-error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean:315:0: assert_pure_kernel failed: 'PhysProof.LCQFT.FreeScalar.GreenHyperbolicSystem.conformalRescaleWeylEquiv' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean:318:0: assert_pure_kernel failed: 'PhysProof.LCQFT.FreeScalar.Minkowski2.ConformalRegion.massless_noncommutative_of_nonempty' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Physics/QFT/LCQFTFreeScalar/PotentialWave.lean:90:53: Unknown constant `ContinuousLinearMap.neg_apply`
-error: PhysProof/Physics/QFT/LCQFTFreeScalar/PotentialWave.lean:123:0: PhysProof.LCQFT.FreeScalar.Minkowski2.potentialSolvableAdv contains sorry
-error: PhysProof/Physics/QFT/LCQFTFreeScalar/PotentialWave.lean:125:0: assert_pure_kernel failed: 'PhysProof.LCQFT.FreeScalar.Minkowski2.potentialSolvableAdv' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-Some required targets logged failures:
-- PhysProof.Physics.QFT.LCQFTFreeScalar.ConformalSmoothSpacetime
-- PhysProof.Physics.QFT.LCQFTFreeScalar.RegionPotentialGreen
-- PhysProof.Physics.QFT.LCQFTFreeScalar.ConformalRescaling
-- PhysProof.Physics.QFT.LCQFTFreeScalar.PotentialWave
-error: build failed
