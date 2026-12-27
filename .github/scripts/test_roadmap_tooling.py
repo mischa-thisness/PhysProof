@@ -189,6 +189,7 @@ class LivePhysProofRepoTests(unittest.TestCase):
             self.assertIn("#000000", index_txt)
             self.assertNotIn("https://cdn.", index_txt)
             self.assertNotIn("unpkg.com", index_txt)
+            self.assertNotRegex(index_txt, r"\(\d+ HEADLINES\)")
             # Zero PII & zero banned marketing terms check
             import re as _re
             pii_pat = _re.compile(
