@@ -1,6 +1,6 @@
 import PhysProof.Foundations.ItFromBit.Qubit
 
-/-! Four bits in one qubit — The average chance of reading back one of four bits is at most 0.743; a known code, cited only, has 0.7414… (Ambainis et al. 2008). The four-dimensional ball reaches 0.75. The exact maximum is not shown. -/
+/-! Four bits in one qubit — Reading back one of four bits succeeds with average chance at most 0.743; a cited code has 0.7414…. Balls of dimension 4 or more, also one bit each, reach 0.75. The exact maximum is open. -/
 
 namespace PhysProof.ItFromBit
 
@@ -137,10 +137,12 @@ theorem qubit_four_bits_le (P : Storage (quantum (Fin 2)) 4) : P.success ≤ 743
   linarith
 
 theorem four_questions_beat_qubit :
-    (∃ P : Storage (ball 4) 4, P.success = 3 / 4) ∧
+    (∀ k, 4 ≤ k → IsGreatest {K | (ball k).HoldsBits K} 1 ∧
+      ∃ P : Storage (ball k) 4, P.success = 3 / 4) ∧
+    IsGreatest {K | (quantum (Fin 2)).HoldsBits K} 1 ∧
       ∀ P : Storage (quantum (Fin 2)) 4, P.success ≤ 743 / 1000 := by
-  refine ⟨?_, qubit_four_bits_le⟩
-  obtain ⟨P, hP⟩ := exists_ball_success_eq (k := 4) (n := 4) (by norm_num) le_rfl
+  refine ⟨fun k hk => ⟨ball_isGreatest (by omega), ?_⟩, qubit_isGreatest, qubit_four_bits_le⟩
+  obtain ⟨P, hP⟩ := exists_ball_success_eq (k := k) (n := 4) (by norm_num) hk
   refine ⟨P, ?_⟩
   rw [hP, show ((4 : ℕ) : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
   norm_num

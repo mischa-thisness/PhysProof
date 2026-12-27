@@ -1,7 +1,7 @@
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
-/-! Which numbers of questions — If a parameter count K(N) depends only on the number of levels, multiplies for pairs and grows strictly, then K(2) - 1 = 2^r - 1: 1, 3, 7, ... (after Hardy 2001). No link to state spaces is proved. -/
+/-! Which numbers of questions — If a parameter count K(N) depends only on the number of levels, multiplies for pairs and grows strictly, then K(2) - 1 = 2^r - 1: 1, 3, 7, ... (after Hardy 2001). PairsOfSystems applies it to states. -/
 
 namespace PhysProof.ItFromBit
 

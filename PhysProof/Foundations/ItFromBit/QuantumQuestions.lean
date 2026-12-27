@@ -2,7 +2,7 @@ import PhysProof.Foundations.ItFromBit.RandomAccessBound
 import Mathlib.Analysis.Matrix.Order
 import Mathlib.LinearAlgebra.Dual.Lemmas
 
-/-! Quantum theory as one case of the rule — On density matrices the questions of the rule are exactly the effects 0 ≤ E ≤ 1, and N qubits hold N bits and no more without shared entanglement. Density matrices are put in, not derived. -/
+/-! Quantum states and effects as one case of the rule — On density matrices the rule's questions are exactly the effects 0 ≤ E ≤ 1, and N qubits hold just N bits without shared entanglement. Density matrices are put in, not derived. -/
 
 namespace PhysProof.ItFromBit
 
@@ -261,6 +261,17 @@ theorem quantum_identifies : ∃ store, (quantumReading n).Identifies store := b
 
 theorem qubits_holdsBits (N : ℕ) : (quantum (Fin N → Bool)).HoldsBits N :=
   ⟨quantumReading _, quantum_identifies⟩
+
+theorem qubit_reflectsWithBits : (quantum (Fin 2)).ReflectsWithBits 1 := by
+  obtain ⟨c, hc⟩ := quantum_reflects (n := Fin 2)
+  exact ⟨c, by simpa using hc⟩
+
+theorem qubit_holdsBits : (quantum (Fin 2)).HoldsBits 1 := by
+  obtain ⟨store, hs⟩ := quantum_identifies (n := Fin 2)
+  exact StateSpace.holdsBits_one _ (store 0) (store 1) (hs 0) (by simp [hs.yes_eq])
+
+theorem qubit_isGreatest : IsGreatest {K | (quantum (Fin 2)).HoldsBits K} 1 :=
+  ⟨qubit_holdsBits, fun _ hK => qubit_reflectsWithBits.answers_le hK⟩
 
 theorem qubits_isGreatest (N : ℕ) : IsGreatest {K | (quantum (Fin N → Bool)).HoldsBits K} N :=
   ⟨qubits_holdsBits N, fun _ hK => (qubits_reflectsWithBits N).answers_le hK⟩

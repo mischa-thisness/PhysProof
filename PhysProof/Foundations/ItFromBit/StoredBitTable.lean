@@ -1,6 +1,6 @@
 import PhysProof.Foundations.ItFromBit.Qubit
 
-/-! One bit, three theories — A bit, a qubit and a square all hold one bit, yet reading either of two stored bits later succeeds with at most 3/4, 1/2 + 1/(2√2) or 1, each reached. Which one nature uses is for experiments to say. -/
+/-! One bit, three kinds of system — A bit, a qubit and a square all hold one bit, yet reading either of two stored bits later succeeds with at most 3/4, 1/2 + 1/(2√2) or 1, each reached. Which one nature uses is for experiments to say. -/
 
 namespace PhysProof.ItFromBit
 
@@ -94,16 +94,13 @@ theorem one_bit_does_not_fix_theory :
   have hs2 : √2 * √2 = 2 := Real.mul_self_sqrt (by norm_num)
   have h1 : √2 < 2 := by nlinarith
   have h2 : 1 < √2 := by nlinarith
-  refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨cube_holdsBits two_pos, cube_reflectsWithBits 2⟩,
+  refine ⟨⟨?_, ?_⟩, ⟨qubit_holdsBits, qubit_reflectsWithBits⟩,
+    ⟨cube_holdsBits two_pos, cube_reflectsWithBits 2⟩,
     ⟨exists_bit_two_bits_eq, bit_two_bits_le⟩, ⟨?_, fun P => ?_⟩,
     exists_cube_success_eq_one (by norm_num), ?_, ?_⟩
   · obtain ⟨store, hs⟩ := classical_identifies (ι := Fin 2)
     exact StateSpace.holdsBits_one _ (store 0) (store 1) (hs 0) (by simp [hs.yes_eq])
   · obtain ⟨c, hc⟩ := classical_reflects (ι := Fin 2)
-    exact ⟨c, by simpa using hc⟩
-  · obtain ⟨store, hs⟩ := quantum_identifies (n := Fin 2)
-    exact StateSpace.holdsBits_one _ (store 0) (store 1) (hs 0) (by simp [hs.yes_eq])
-  · obtain ⟨c, hc⟩ := quantum_reflects (n := Fin 2)
     exact ⟨c, by simpa using hc⟩
   · simpa using (qubit_reaches_iff (n := 2) (by norm_num)).2 (by norm_num)
   · simpa using qubit_success_le (n := 2) (by norm_num) P

@@ -2,7 +2,7 @@ import PhysProof.Physics.Gravity.EinsteinFromClausius
 import PhysProof.Physics.Gravity.RaychaudhuriEquation
 import Mathlib.Analysis.ODE.ExistUnique
 
-/-! Einstein's Equation, Clausius Relation and Conservation — In a connected 4D patch the field equation holds iff ∇T = 0 and heat = T dS on every horizon, here a null geodesic with a solution of Raychaudhuri's equation, not a surface. -/
+/-! Einstein's Equation, Clausius Relation and Conservation — On a connected 4D patch it holds iff ∇T = 0 and, to leading order, heat = temperature × dS on every horizon: a null geodesic with a focusing solution, no surface. -/
 
 noncomputable section
 

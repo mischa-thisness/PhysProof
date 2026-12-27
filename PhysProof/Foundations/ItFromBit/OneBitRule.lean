@@ -1,6 +1,6 @@
 import PhysProof.Foundations.ItFromBit.AnswerLimit
 
-/-! The one-bit rule — Assumed, not derived: the squares (2p-1)² of k questions add up to at most one (a ball). For one fixed use of a shared pair as a memory it gives CHSH ≤ 2√2; pure states with commuting ±1 observables obey it. -/
+/-! The one-bit rule — Assumed: the squares (2p-1)² of k questions sum to at most 1. For one fixed use of a shared pair this is the quadratic Bell inequality of Uffink (2002) and gives CHSH ≤ 2√2; pure states with ±1 observables obey it. -/
 
 namespace PhysProof.ItFromBit
 
