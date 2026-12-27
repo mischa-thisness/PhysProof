@@ -62,7 +62,8 @@ theorem planeRotationMatrix_mem {i j : Fin d} (hij : i ≠ j) (θ : ℝ) :
   rw [Matrix.mem_orthogonalGroup_iff]
   ext k l
   rw [Matrix.mul_apply, Matrix.one_apply]
-  simp only [Matrix.star_apply, star_trivial, planeRotationMatrix]
+  simp only [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_apply, star_trivial,
+    planeRotationMatrix]
   by_cases hki : k = i
   · subst hki
     by_cases hli : l = k
@@ -166,15 +167,15 @@ theorem planeRotation_mem_of_irrational (H : Subgroup (OrthogonalMatrix d))
   exact this
 
 theorem permutationMatrix_mem (σ : Equiv.Perm (Fin d)) :
-    (fun k l => if σ k = l then (1 : ℝ) else 0 : Matrix (Fin d) (Fin d) ℝ) ∈
+    (Matrix.of fun k l => if σ k = l then (1 : ℝ) else 0) ∈
       Matrix.orthogonalGroup (Fin d) ℝ := by
   rw [Matrix.mem_orthogonalGroup_iff]
   ext k l
   rw [Matrix.mul_apply, Matrix.one_apply]
-  simp [Matrix.star_apply, eq_comm]
+  simp [Matrix.star_eq_conjTranspose, eq_comm]
 
 noncomputable def permutationRotation (σ : Equiv.Perm (Fin d)) : OrthogonalMatrix d :=
-  ⟨fun k l => if σ k = l then 1 else 0, permutationMatrix_mem σ⟩
+  ⟨Matrix.of fun k l => if σ k = l then 1 else 0, permutationMatrix_mem σ⟩
 
 theorem permutationRotation_apply (σ : Equiv.Perm (Fin d)) (x : EuclideanSpace ℝ (Fin d))
     (k : Fin d) : rotatePoint (permutationRotation σ) x k = x (σ k) := by
@@ -185,34 +186,34 @@ theorem permutationRotation_mem_hypercubicGroup (σ : Equiv.Perm (Fin d)) :
     permutationRotation σ ∈ hypercubicGroup d := by
   intro k l
   refine ⟨if σ k = l then 1 else 0, ?_⟩
-  simp only [permutationRotation]
+  simp only [permutationRotation, Matrix.of_apply]
   split_ifs <;> simp
 
 theorem coordinateFlipMatrix_mem (i : Fin d) :
-    (fun k l => if k = l then (if k = i then (-1 : ℝ) else 1) else 0 :
-      Matrix (Fin d) (Fin d) ℝ) ∈ Matrix.orthogonalGroup (Fin d) ℝ := by
+    (Matrix.of fun k l => if k = l then (if k = i then (-1 : ℝ) else 1) else 0) ∈
+      Matrix.orthogonalGroup (Fin d) ℝ := by
   rw [Matrix.mem_orthogonalGroup_iff]
   ext k l
   rw [Matrix.mul_apply, Matrix.one_apply]
   by_cases hkl : k = l
   · subst hkl
-    by_cases hk : k = i <;> simp [Matrix.star_apply, hk]
-  · simp [Matrix.star_apply, hkl, Ne.symm hkl]
+    by_cases hk : k = i <;> simp [Matrix.star_eq_conjTranspose, hk]
+  · simp [Matrix.star_eq_conjTranspose, hkl, Ne.symm hkl]
 
 noncomputable def coordinateFlip (i : Fin d) : OrthogonalMatrix d :=
-  ⟨fun k l => if k = l then (if k = i then -1 else 1) else 0, coordinateFlipMatrix_mem i⟩
+  ⟨Matrix.of fun k l => if k = l then (if k = i then -1 else 1) else 0, coordinateFlipMatrix_mem i⟩
 
 theorem coordinateFlip_apply (i : Fin d) (x : EuclideanSpace ℝ (Fin d)) (k : Fin d) :
     rotatePoint (coordinateFlip i) x k = if k = i then -x k else x k := by
   rw [rotatePoint_apply]
-  simp only [coordinateFlip]
+  simp only [coordinateFlip, Matrix.of_apply]
   split_ifs with h <;> simp [h]
 
 theorem coordinateFlip_mem_hypercubicGroup (i : Fin d) :
     coordinateFlip i ∈ hypercubicGroup d := by
   intro k l
   refine ⟨if k = l then (if k = i then -1 else 1) else 0, ?_⟩
-  simp only [coordinateFlip]
+  simp only [coordinateFlip, Matrix.of_apply]
   split_ifs <;> simp
 
 theorem planeRotation_conj_permutation {i j : Fin d} (hij : i ≠ j) (σ : Equiv.Perm (Fin d))
@@ -221,7 +222,8 @@ theorem planeRotation_conj_permutation {i j : Fin d} (hij : i ≠ j) (σ : Equiv
   refine rotatePoint_injective fun x => PiLp.ext fun k => ?_
   rw [rotatePoint_mul, rotatePoint_mul, permutationRotation_apply, planeRotation_apply,
     planeRotation_apply]
-  simp only [permutationRotation_apply, Equiv.Perm.inv_eq_iff_eq, Equiv.Perm.apply_inv_self]
+  have h : σ (σ⁻¹ k) = k := σ.apply_symm_apply k
+  simp only [permutationRotation_apply, Equiv.Perm.inv_eq_iff_eq, h]
 
 theorem planeRotation_mem_of_hypercubic (H : Subgroup (OrthogonalMatrix d))
     (hcube : hypercubicGroup d ≤ H) {i j : Fin d} (hij : i ≠ j) (θ : ℝ)
@@ -240,11 +242,7 @@ theorem exists_angle_cancel (u v : ℝ) : ∃ t : ℝ, Real.sin t * u + Real.cos
   have h2 := Complex.norm_mul_sin_arg ⟨u, v⟩
   simp only at h1 h2
   rw [Real.sin_neg, Real.cos_neg]
-  conv_lhs => rw [← h1, ← h2]
-  simp only [h1, h2]
-  nth_rewrite 2 [← h1]
-  nth_rewrite 3 [← h2]
-  ring
+  linear_combination Real.sin (Complex.arg ⟨u, v⟩) * h1 - Real.cos (Complex.arg ⟨u, v⟩) * h2
 
 theorem exists_rotation_to_axis (H : Subgroup (OrthogonalMatrix d)) (i : Fin d)
     (hrot : ∀ (k : Fin d) (hik : i ≠ k) (t : ℝ), planeRotation hik t ∈ H)
