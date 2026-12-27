@@ -1,5 +1,5 @@
 branch claude/burst-barrett-crane
-commit 07317d942642234f9b6c6a2a0b3474d5f2840d4a
+commit 081f8560b92826ded03619910e606e22c1a8ffd4
 base   ebddd9989b53157e9e1cf3fe6e5105c85e26eff4
 
 PASS    PhysProof/Algebra/LieGroup/SU2CharacterOrthogonality.lean
@@ -12,13 +12,14 @@ PASS    PhysProof/Algebra/LieGroup/SU2RecouplingSpinHalf.lean
 PASS    PhysProof/Algebra/LieGroup/SU2Wigner6j.lean
 PASS    PhysProof/Foundations/Pregeometry/BarrettCrane10j.lean
 PASS    PhysProof/Foundations/Pregeometry/BarrettCraneExpansion.lean
+FAIL    PhysProof/Foundations/Pregeometry/BarrettCraneIntegral.lean
 PASS    PhysProof/Foundations/Pregeometry/BarrettCraneRecoupling.lean
 PASS    PhysProof/Foundations/Pregeometry/BarrettCraneRing.lean
 PASS    PhysProof/Foundations/Pregeometry/BarrettCraneTransfer.lean
 PASS    PhysProof/Foundations/Pregeometry/BarrettCraneVertex.lean
 PASS    PhysProof/Foundations/Pregeometry/BarrettCraneVertexIntegral.lean
 
-passed 15, failed 0, blocked 0 (a file is blocked if a file it imports failed)  15s
+passed 15, failed 1, blocked 0 (a file is blocked if a file it imports failed)  8s
 
 
 info: PhysProof/Algebra/LieGroup/SU2RecouplingSpinHalf.lean:697:8: Try this:
@@ -38,3 +39,17 @@ info: PhysProof/Algebra/LieGroup/SU2RecouplingSpinHalf.lean:987:14: Try this:
   The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
     
   Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+error: PhysProof/Foundations/Pregeometry/BarrettCraneIntegral.lean:116:2: Unknown constant `MeasureTheory.Measure.isProbabilityMeasure_map`
+error: PhysProof/Foundations/Pregeometry/BarrettCraneIntegral.lean:173:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.s3Haar_eq_haarMeasure' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/BarrettCraneIntegral.lean:174:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.barrettCraneSphereIntegral_eq_unsigned' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/BarrettCraneIntegral.lean:175:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.barrettCrane10j_eq_sign_mul_sphereIntegral' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/BarrettCraneIntegral.lean:176:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.barrettCraneSphereIntegral_nonneg' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/BarrettCraneIntegral.lean:177:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.barrettCraneSphereIntegral_eq_abs' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/BarrettCraneIntegral.lean:181:0: s3Haar_eq_haarMeasure contains sorry
+error: PhysProof/Foundations/Pregeometry/BarrettCraneIntegral.lean:182:0: barrettCraneSphereIntegral_eq_unsigned contains sorry
+error: PhysProof/Foundations/Pregeometry/BarrettCraneIntegral.lean:183:0: barrettCrane10j_eq_sign_mul_sphereIntegral contains sorry
+error: PhysProof/Foundations/Pregeometry/BarrettCraneIntegral.lean:184:0: barrettCraneSphereIntegral_nonneg contains sorry
+error: PhysProof/Foundations/Pregeometry/BarrettCraneIntegral.lean:185:0: barrettCraneSphereIntegral_eq_abs contains sorry
+Some required targets logged failures:
+- PhysProof.Foundations.Pregeometry.BarrettCraneIntegral
+error: build failed
