@@ -303,3 +303,11 @@ theorem gaussianPatch_scalarCurvature_not_constant :
 end Examples
 
 end PhysProof.LCQFT.FreeScalar.Minkowski2
+
+assert_pure_kernel PhysProof.LCQFT.FreeScalar.Minkowski2.scalarCurvature2_conformal
+assert_pure_kernel PhysProof.LCQFT.FreeScalar.Minkowski2.ConformalRegion.metric_eq_matrix
+assert_pure_kernel PhysProof.LCQFT.FreeScalar.Minkowski2.ConformalRegion.scalarCurvature_eq_box
+assert_pure_kernel PhysProof.LCQFT.FreeScalar.Minkowski2.expandingUniverse_scalarCurvature
+assert_pure_kernel PhysProof.LCQFT.FreeScalar.Minkowski2.deSitterPatch_scalarCurvature
+assert_pure_kernel PhysProof.LCQFT.FreeScalar.Minkowski2.gaussianPatch_scalarCurvature
+assert_pure_kernel PhysProof.LCQFT.FreeScalar.Minkowski2.gaussianPatch_scalarCurvature_not_constant

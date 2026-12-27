@@ -61,8 +61,7 @@ theorem conformal_linear_null_diag (L : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ)) {c 
   refine ⟨(mul_eq_zero.1 h1).resolve_left he0.ne', (mul_eq_zero.1 h2).resolve_left he0.ne',
     (mul_pos_iff_of_pos_left he0).1 h3, (mul_pos_iff_of_pos_left he0).1 h4, ?_⟩
   apply mul_left_cancel₀ (mul_pos he0 he0).ne'
-  rw [hee, ← h5]
-  ring
+  linear_combination h5 - hee
 
 theorem box2_log_of_dSecond_eq_zero {U : Set (ℝ × ℝ)} (hU : IsOpen U) {a : ℝ × ℝ → ℝ}
     (ha : ContDiffOn ℝ ∞ a (toNull '' U)) (hne : ∀ q ∈ toNull '' U, a q ≠ 0)
@@ -213,6 +212,7 @@ theorem ConformalIsoMorphism.scalarCurvature_map {A B : ConformalRegion}
     (hF1_sm.log hF1_ne).comp toNull.contDiff.contDiffOn hto
   have hf₃ : ContDiffOn ℝ ∞ f₃ U :=
     (hG2_sm.log hG2_ne).comp toNull.contDiff.contDiffOn hto
+  have hf₂₃ : ContDiffOn ℝ ∞ (f₂ + f₃) U := hf₂.add hf₃
   have hsum : ∀ y ∈ U, Real.log (A.factor y) = (f₁ + (f₂ + f₃)) y := by
     intro y hy
     obtain ⟨-, -, hp1, hp2, hprod⟩ := hdiag y hy
@@ -223,7 +223,7 @@ theorem ConformalIsoMorphism.scalarCurvature_map {A B : ConformalRegion}
       (Real.log (dFirst F (toNull y)) + Real.log (dSecond G (toNull y)))
     rw [hA, Real.log_mul (hfacB y hy).ne' (mul_pos hp1 hp2).ne', Real.log_mul hp1.ne' hp2.ne']
   have hboxA : box2 (fun y => Real.log (A.factor y)) x = box2 f₁ x := by
-    rw [box2_local hU hsum x hx, box2_add_on hU hf₁ (hf₂.add hf₃) hx,
+    rw [box2_local hU hsum x hx, box2_add_on hU hf₁ hf₂₃ hx,
       box2_add_on hU hf₂ hf₃ hx, box2_log_of_dSecond_eq_zero hU hF1_sm hF1_ne hF12 hx,
       box2_log_of_dFirst_eq_zero hU hG2_sm hG2_ne hG21 hx, add_zero, add_zero]
   have hcov := box2_comp_of_nullDiag hU B.region.isOpen hmaps hΨ_sm (by
@@ -257,7 +257,9 @@ theorem not_nonempty_iso_flat_of_curved {A : ConformalRegion} (U : Minkowski2Reg
 
 theorem deSitterPatch_not_flat (U : Minkowski2Region) :
     IsEmpty (ConformalIsoMorphism deSitterPatch (flatRegion U)) := by
-  have hx : ((-1 : ℝ), (0 : ℝ)) ∈ deSitterPatch.region.carrier := neg_one_lt_zero
+  have hx : ((-1 : ℝ), (0 : ℝ)) ∈ deSitterPatch.region.carrier := by
+    change (-1 : ℝ) < 0
+    norm_num
   exact not_nonempty_iso_flat_of_curved U hx (deSitterPatch_curved hx)
 
 theorem gaussianPatch_not_flat (U : Minkowski2Region) :
@@ -265,3 +267,7 @@ theorem gaussianPatch_not_flat (U : Minkowski2Region) :
   not_nonempty_iso_flat_of_curved U (mem_univ ((0 : ℝ), (0 : ℝ))) (gaussianPatch_curved _)
 
 end PhysProof.LCQFT.FreeScalar.Minkowski2
+
+assert_pure_kernel PhysProof.LCQFT.FreeScalar.Minkowski2.ConformalIsoMorphism.scalarCurvature_map
+assert_pure_kernel PhysProof.LCQFT.FreeScalar.Minkowski2.deSitterPatch_not_flat
+assert_pure_kernel PhysProof.LCQFT.FreeScalar.Minkowski2.gaussianPatch_not_flat
