@@ -219,11 +219,13 @@ theorem cross_term {Ψ : ℝ × ℝ → ℝ} (hΨ : ContDiff ℝ ∞ Ψ) {R : �
       (by fun_prop : Continuous fun x : ℝ => ((0 : ℝ), x)))).intervalIntegrable _ _
   have i2 : IntervalIntegrable (fun q : ℝ => ∫ p in (0 : ℝ)..R,
       dP (dQ Ψ) (p, q) * crossTwo N p q) volume 0 R := by
-    refine Continuous.intervalIntegrable ?_ _ _
-    refine intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' ?_ 0 R
-    change Continuous fun x : ℝ × ℝ => dP (dQ Ψ) (x.2, x.1) * crossTwo N x.2 x.1
     have hs : Continuous fun x : ℝ × ℝ => (x.2, x.1) := by fun_prop
-    exact (h2.continuous.comp hs).mul (c2.comp hs)
+    have j1 : Continuous fun x : ℝ × ℝ => dP (dQ Ψ) (x.2, x.1) := h2.continuous.comp hs
+    have j2 : Continuous fun x : ℝ × ℝ => crossTwo N x.2 x.1 := by
+      unfold crossTwo
+      fun_prop
+    exact (intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
+      (f := fun q p => dP (dQ Ψ) (p, q) * crossTwo N p q) (j1.mul j2) 0 R).intervalIntegrable _ _
   have hA : (∫ p in (0 : ℝ)..R, ∫ q in (0 : ℝ)..R,
       Ψ (p, q) * (N ^ 2 * (p * q) * nullK (N * p * q))) =
       -(Ψ (0, 0) / 12) - ∫ p in (0 : ℝ)..R, ∫ q in (0 : ℝ)..R,

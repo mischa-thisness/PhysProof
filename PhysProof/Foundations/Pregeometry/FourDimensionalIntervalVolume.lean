@@ -113,9 +113,10 @@ theorem boost_cone_iff {g k : ℝ} (hg : 1 ≤ g) (hk : 0 ≤ k) (hgk : g ^ 2 - 
 def pastInterval (t : ℝ) (x : E3) : Set (ℝ × E3) :=
   {z | ‖z.2 - x‖ ≤ z.1 + t ∧ ‖z.2‖ ≤ -z.1}
 
-theorem measurableSet_pastInterval (t : ℝ) (x : E3) : MeasurableSet (pastInterval t x) :=
-  ((isClosed_le (by fun_prop) (by fun_prop)).inter
-    (isClosed_le (by fun_prop) (by fun_prop))).measurableSet
+theorem measurableSet_pastInterval (t : ℝ) (x : E3) : MeasurableSet (pastInterval t x) := by
+  have h1 : IsClosed {z : ℝ × E3 | ‖z.2 - x‖ ≤ z.1 + t} := isClosed_le (by fun_prop) (by fun_prop)
+  have h2 : IsClosed {z : ℝ × E3 | ‖z.2‖ ≤ -z.1} := isClosed_le (by fun_prop) (by fun_prop)
+  exact (h1.inter h2).measurableSet
 
 theorem boost_preimage {t s τ : ℝ} (hτ : 0 < τ) (hs : 0 ≤ s) (ht : 0 < t)
     (h : τ ^ 2 = t ^ 2 - s ^ 2) {u : E3} (hu : ‖u‖ = 1) :
@@ -156,7 +157,7 @@ theorem boost_preimage {t s τ : ℝ} (hτ : 0 < τ) (hs : 0 ≤ s) (ht : 0 < t)
   rw [b1] at h1
   rw [b2] at h2
   simp only [norm_neg] at h2
-  simp only [mem_preimage, pastInterval, mem_setOf_eq, sub_zero]
+  simp only [mem_preimage, pastInterval, mem_ofPred_eq, sub_zero]
   exact and_congr h1 h2
 
 theorem integral_rest {τ : ℝ} (hτ : 0 ≤ τ) :
@@ -168,13 +169,11 @@ theorem integral_rest {τ : ℝ} (hτ : 0 ≤ τ) :
       ∫ r in (-τ)..(-(τ / 2)), (r + τ) ^ 3 * (Real.pi * 4 / 3) := by
     refine intervalIntegral.integral_congr fun r hr => ?_
     rw [uIcc_of_le (by linarith)] at hr
-    beta_reduce
     rw [min_eq_left (by linarith [hr.2])]
   have h2 : (∫ r in (-(τ / 2))..0, (min (r + τ) (-r)) ^ 3 * (Real.pi * 4 / 3)) =
       ∫ r in (-(τ / 2))..0, (-r) ^ 3 * (Real.pi * 4 / 3) := by
     refine intervalIntegral.integral_congr fun r hr => ?_
     rw [uIcc_of_le (by linarith)] at hr
-    beta_reduce
     rw [min_eq_right (by linarith [hr.1])]
   have h3 : (∫ r in (-τ)..(-(τ / 2)), (r + τ) ^ 3) = (τ / 2) ^ 4 / 4 := by
     rw [intervalIntegral.integral_comp_add_right (fun r => r ^ 3) τ, integral_pow]
@@ -204,7 +203,7 @@ theorem volume_rest {τ : ℝ} (hτ : 0 ≤ τ) :
     intro r
     have hset : Prod.mk r ⁻¹' pastInterval τ 0 = closedBall (0 : E3) (min (r + τ) (-r)) := by
       ext x
-      simp only [mem_preimage, pastInterval, mem_setOf_eq, sub_zero, mem_closedBall_zero_iff,
+      simp only [mem_preimage, pastInterval, mem_ofPred_eq, sub_zero, mem_closedBall_zero_iff,
         le_min_iff]
     rw [hset, EuclideanSpace.volume_closedBall_fin_three]
     by_cases hr : r ∈ Ioc (-τ) 0

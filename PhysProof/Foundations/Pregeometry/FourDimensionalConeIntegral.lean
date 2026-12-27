@@ -141,7 +141,9 @@ theorem direction_integral {F : Mink4 → ℝ} (hF : Continuous F) (hc : HasComp
       ring
     by_cases hx : 0 ≤ x.1 ∧ 0 ≤ x.2
     · have hval : g (nullPlane x) = k x := by
-        simp only [g, k, indicator_of_mem (hmem.2 hx), hsq, hex]
+        have hi := indicator_of_mem (hmem.2 hx) F
+        rw [hex] at hi
+        simp only [g, k, hsq, hex, hi]
         ring
       by_cases hs : x ∈ s
       · rw [indicator_of_mem hs, hval]

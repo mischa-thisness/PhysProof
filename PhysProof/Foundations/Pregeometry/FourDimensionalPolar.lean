@@ -27,7 +27,7 @@ theorem integral_radius (f : ℝ → ℝ) (n : ℕ) :
     integral_subtype_comap measurableSet_Ioi fun a : ℝ => Real.toNNReal (a ^ n) • f a]
   · refine setIntegral_congr_fun measurableSet_Ioi fun x hx => ?_
     rw [NNReal.smul_def, Real.coe_toNNReal _ (pow_nonneg (le_of_lt hx) _), smul_eq_mul]
-  · exact (measurable_subtype_coe.pow_const _).real_toNNReal
+  · exact (measurable_subtypeVal.pow_const _).real_toNNReal
 
 theorem polar_pair {H : Space3 → ℝ} (hH : Integrable H) :
     Integrable (fun ω : Dir3 => ∫ r in Ioi (0 : ℝ), r ^ 2 * H (r • (ω : Space3))) dirLaw ∧
