@@ -4,7 +4,7 @@ public meta import Lean.Elab.Command
 public meta import Lean.Meta.Basic
 public meta import PhysProof.Linter
 
-/-! Statement Coupling Checker — Checks, where invoked, that a theorem statement mentions named domain definitions in live binders or conclusion and uses its explicit Prop hypotheses directly or through callees. -/
+/-! Statement Coupling Checker — Where an author calls it, checks that a statement mentions the listed definitions and that each hypothesis in round brackets enters the proof, through up to five calls. A pass doesn't show it is needed. -/
 
 public meta section
 
@@ -246,6 +246,8 @@ private def computeDeadPropSlots (depth : Nat) (declName : Name) :
   set (cache1.insert key dead)
   return dead
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure UnusedHypFinding where
   hypName : Name
   forwardedVia : Array Name
@@ -358,6 +360,8 @@ def checkStatementCoupling (declName : Name) (requiredSyms : Array Name) : MetaM
 end PhysProof.Metatheory.StatementCoupling
 
 elab "assert_statement_coupled " decl:ident " [" syms:ident,* "]" : command => do
+  if (← getEnv).header.isModule then
+    throwError "assert_statement_coupled needs a file without the `module` keyword: a module does not see the proofs that it imports"
   let declName ← liftCoreM <| realizeGlobalConstNoOverloadWithInfo decl
   let mut req : Array Name := #[]
   for s in syms.getElems do
@@ -451,5 +455,33 @@ run_elab withoutModifyingEnv do
     pure true
   unless rejectedDecoy do
     throwError "StatementCoupling self-test failed to reject required constant appearing only in an unused implicit Prop binder"
+  let gapVal ← withLocalDeclD `n natTy fun n => do
+    let gt ← mkAppM ``LT.lt #[zero, n]
+    withLocalDeclD `h_fwd gt fun h => do mkLambdaFVars #[n, h] (← mkSorry eqZeroZero true)
+  withOptions (·.setBool `warn.sorry false) do
+    addDecl <| .thmDecl { name := `_scSelfTestGap, levelParams := [], type := fwdTy, value := gapVal }
+  let gapUserVal ← withLocalDeclD `n natTy fun n => do
+    let gt ← mkAppM ``LT.lt #[zero, n]
+    withLocalDeclD `h_fwd gt fun h => mkLambdaFVars #[n, h] (mkApp2 (mkConst `_scSelfTestGap) n h)
+  addDecl <| .thmDecl { name := `_scSelfTestGapUser, levelParams := [], type := fwdTy, value := gapUserVal }
+  for gapName in [`_scSelfTestGap, `_scSelfTestGapUser] do
+    let rejected ← try
+      PhysProof.Metatheory.StatementCoupling.checkStatementCoupling gapName #[]
+      pure false
+    catch _ =>
+      pure true
+    unless rejected do
+      throwError "StatementCoupling self-test failed to reject a proof with a gap: {gapName}"
+  let mut callee := `_scSelfTestAnonArrow
+  for i in [1:7] do
+    let next := Name.num `_scSelfTestChain i
+    let val ← withLocalDeclD `n natTy fun n => do
+      let gt ← mkAppM ``LT.lt #[zero, n]
+      withLocalDeclD `h_fwd gt fun h => mkLambdaFVars #[n, h] (mkApp2 (mkConst callee) n h)
+    addDecl <| .thmDecl { name := next, levelParams := [], type := fwdTy, value := val }
+    let found ← PhysProof.Metatheory.StatementCoupling.findDeadExplicitPropHyps next 4
+    unless found.size == (if i ≤ 5 then 1 else 0) do
+      throwError "StatementCoupling self-test failed: a hypothesis passed on {i} times was found {found.size} times; the documented reach is five calls"
+    callee := next
 
 end
