@@ -32,7 +32,6 @@ theorem volterra_swap {h : ℝ × ℝ → ℝ} (hh : Continuous h) (a : ℝ) (p 
   refine MeasureTheory.intervalIntegral_intervalIntegral_swap (F := fun x y => h (x, y)) ?_
   have hc : ContinuousOn (Function.uncurry fun x y => h (x, y)) ([[a, p.1]] ×ˢ [[a, p.2]]) :=
     Continuous.continuousOn hh
-  rw [Measure.prod_restrict]
   exact (hc.integrableOn_compact (isCompact_uIcc.prod isCompact_uIcc)).mono_set
     (prod_mono uIoc_subset_uIcc uIoc_subset_uIcc)
 
