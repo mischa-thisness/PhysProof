@@ -1,3 +1,5 @@
+/- Modified for PhysProof, 2026-12-26, from https://github.com/mrdouglasny/gaussian-field commit e28a381288f0:
+only the file format changed; see CHANGES.md. -/
 /-
 Copyright (c) 2026 Michael R. Douglas. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
@@ -5,11 +7,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 # Tsum bound helpers for nuclear extension
 -/
 
-module
-
-public import SchwartzNuclear.HermiteNuclear
-
-@[expose] public section
+import SchwartzNuclear.HermiteNuclear
 
 noncomputable section
 

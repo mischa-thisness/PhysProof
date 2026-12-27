@@ -2,84 +2,80 @@
 ported to Lean 4.37.0, unused declarations removed, some statements changed; see CHANGES.md. -/
 /- Modified for source distribution, 2026-09-10: unused declarations/imports
 and development comments removed; retained mathematical statements unchanged. -/
-module
-
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIFrequencyReduction
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIForwardTubeSupport
-public import OSReconstruction.Wightman.SpectralEquivalence
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.ForwardTubeLorentz
-public import Init
-public import OSReconstruction.ComplexLieGroups.JostPoints
-public import OSReconstruction.ComplexLieGroups.Connectedness.ComplexInvariance.Core
-public import OSReconstruction.ComplexLieGroups.Connectedness.ComplexInvariance.OrbitSetN1Geometry
-public import OSReconstruction.ComplexLieGroups.Connectedness.ComplexInvariance.OrbitSetN1Preconnected
-public import OSReconstruction.ComplexLieGroups.Connectedness.ComplexInvariance.Extend
-public import OSReconstruction.SCV.DistributionalUniqueness
-public import OSReconstruction.Wightman.Reconstruction.ForwardTubeDistributions
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
-public import Mathlib.Analysis.Convex.Basic
-public import Mathlib.Analysis.Convex.Segment
-public import OSReconstruction.Wightman.Reconstruction.Core
-public import OSReconstruction.Wightman.Reconstruction.DenseCLM
-public import Mathlib.Analysis.Calculus.FDeriv.Basic
-public import Mathlib.Analysis.Calculus.FDeriv.Comp
-public import Mathlib.Analysis.Calculus.FDeriv.Prod
-public import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
-public import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
-public import Mathlib.MeasureTheory.Measure.Lebesgue.Integral
-public import Mathlib.Analysis.Normed.Module.Basic
-public import Mathlib.Analysis.InnerProductSpace.Basic
-public import Mathlib.Topology.MetricSpace.Algebra
-public import OSReconstruction.Wightman.Reconstruction.SchwartzPartialEval
-public import OSReconstruction.Wightman.Reconstruction.SliceIntegral
-public import OSReconstruction.Wightman.Reconstruction.HeadTranslationInvariant
-public import OSReconstruction.Wightman.Reconstruction.HeadBlockTranslationInvariant
-public import OSReconstruction.Wightman.Reconstruction.SchwartzDensity
-public import OSReconstruction.Wightman.Reconstruction.BlockIntegral
-public import OSReconstruction.Wightman.Reconstruction.SchwartzCutoff
-public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Topology.ContinuousMap.StoneWeierstrass
-public import Mathlib.Topology.UrysohnsLemma
-public import Mathlib.Analysis.Fourier.FourierTransform
-public import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
-public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-public import OSReconstruction.Wightman.Reconstruction.TranslationInvariantSchwartz
-public import OSReconstruction.Wightman.Reconstruction.SchwingerOS
-public import OSReconstruction.Wightman.WightmanAxioms
-public import OSReconstruction.SCV.PaleyWiener
-public import OSReconstruction.ComplexLieGroups.AdjacentOverlapWitness
-public import OSReconstruction.ComplexLieGroups.Connectedness.ForwardTubeDomain
-public import Mathlib.GroupTheory.Perm.Fin
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.ReducedExtendedTube
-public import OSReconstruction.ComplexLieGroups.Connectedness.BHWPermutation.PermutationBoundary
-public import OSReconstruction.ComplexLieGroups.Connectedness.BHWPermutation.LorentzSliceBoundary
-public import OSReconstruction.SCV.DistributionalEOWKernelRecovery
-public import OSReconstruction.SCV.TubeDomainExtension
-public import OSReconstruction.SCV.DistributionalEOWSupport
-public import Mathlib.Topology.MetricSpace.Thickening
-public import OSReconstruction.ComplexLieGroups.DifferenceCoordinates
-public import OSReconstruction.ComplexLieGroups.D1OrbitSet
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIFullFrequency
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.ReducedSpectralGeometry
-public import OSReconstruction.SCV.FourierLaplaceRepresentation
-public import OSReconstruction.Wightman.Reconstruction.UniversalProjection
-public import OSReconstruction.ComplexLieGroups.BHWCore
-public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-public import OSReconstruction.SCV.ConeDefs
-public import OSReconstruction.SCV.LaplaceSchwartz
-public import OSReconstruction.SCV.PaleyWienerSchwartz
-public import OSReconstruction.Wightman.SchwartzTensorProduct
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanBase
-public import OSReconstruction.SCV.ConnectedNeighborhood
-public import OSReconstruction.SCV.TotallyRealIdentity
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIProductTensorSourceCurrent
-public import OSReconstruction.SCV.DistributionalEOWKernel
-
-@[expose] public section
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIFrequencyReduction
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIForwardTubeSupport
+import OSReconstruction.Wightman.SpectralEquivalence
+import OSReconstruction.Wightman.Reconstruction.WickRotation.ForwardTubeLorentz
+import Init
+import OSReconstruction.ComplexLieGroups.JostPoints
+import OSReconstruction.ComplexLieGroups.Connectedness.ComplexInvariance.Core
+import OSReconstruction.ComplexLieGroups.Connectedness.ComplexInvariance.OrbitSetN1Geometry
+import OSReconstruction.ComplexLieGroups.Connectedness.ComplexInvariance.OrbitSetN1Preconnected
+import OSReconstruction.ComplexLieGroups.Connectedness.ComplexInvariance.Extend
+import OSReconstruction.SCV.DistributionalUniqueness
+import OSReconstruction.Wightman.Reconstruction.ForwardTubeDistributions
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import Mathlib.Analysis.Convex.Basic
+import Mathlib.Analysis.Convex.Segment
+import OSReconstruction.Wightman.Reconstruction.Core
+import OSReconstruction.Wightman.Reconstruction.DenseCLM
+import Mathlib.Analysis.Calculus.FDeriv.Basic
+import Mathlib.Analysis.Calculus.FDeriv.Comp
+import Mathlib.Analysis.Calculus.FDeriv.Prod
+import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
+import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+import Mathlib.MeasureTheory.Measure.Lebesgue.Integral
+import Mathlib.Analysis.Normed.Module.Basic
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Topology.MetricSpace.Algebra
+import OSReconstruction.Wightman.Reconstruction.SchwartzPartialEval
+import OSReconstruction.Wightman.Reconstruction.SliceIntegral
+import OSReconstruction.Wightman.Reconstruction.HeadTranslationInvariant
+import OSReconstruction.Wightman.Reconstruction.HeadBlockTranslationInvariant
+import OSReconstruction.Wightman.Reconstruction.SchwartzDensity
+import OSReconstruction.Wightman.Reconstruction.BlockIntegral
+import OSReconstruction.Wightman.Reconstruction.SchwartzCutoff
+import Mathlib.Analysis.Complex.Basic
+import Mathlib.Topology.ContinuousMap.StoneWeierstrass
+import Mathlib.Topology.UrysohnsLemma
+import Mathlib.Analysis.Fourier.FourierTransform
+import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
+import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+import OSReconstruction.Wightman.Reconstruction.TranslationInvariantSchwartz
+import OSReconstruction.Wightman.Reconstruction.SchwingerOS
+import OSReconstruction.Wightman.WightmanAxioms
+import OSReconstruction.SCV.PaleyWiener
+import OSReconstruction.ComplexLieGroups.AdjacentOverlapWitness
+import OSReconstruction.ComplexLieGroups.Connectedness.ForwardTubeDomain
+import Mathlib.GroupTheory.Perm.Fin
+import OSReconstruction.Wightman.Reconstruction.WickRotation.ReducedExtendedTube
+import OSReconstruction.ComplexLieGroups.Connectedness.BHWPermutation.PermutationBoundary
+import OSReconstruction.ComplexLieGroups.Connectedness.BHWPermutation.LorentzSliceBoundary
+import OSReconstruction.SCV.DistributionalEOWKernelRecovery
+import OSReconstruction.SCV.TubeDomainExtension
+import OSReconstruction.SCV.DistributionalEOWSupport
+import Mathlib.Topology.MetricSpace.Thickening
+import OSReconstruction.ComplexLieGroups.DifferenceCoordinates
+import OSReconstruction.ComplexLieGroups.D1OrbitSet
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIFullFrequency
+import OSReconstruction.Wightman.Reconstruction.WickRotation.ReducedSpectralGeometry
+import OSReconstruction.SCV.FourierLaplaceRepresentation
+import OSReconstruction.Wightman.Reconstruction.UniversalProjection
+import OSReconstruction.ComplexLieGroups.BHWCore
+import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+import OSReconstruction.SCV.ConeDefs
+import OSReconstruction.SCV.LaplaceSchwartz
+import OSReconstruction.SCV.PaleyWienerSchwartz
+import OSReconstruction.Wightman.SchwartzTensorProduct
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanBase
+import OSReconstruction.SCV.ConnectedNeighborhood
+import OSReconstruction.SCV.TotallyRealIdentity
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIProductTensorSourceCurrent
+import OSReconstruction.SCV.DistributionalEOWKernel
 
 noncomputable section
 

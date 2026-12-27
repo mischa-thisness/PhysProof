@@ -1,12 +1,8 @@
 /- Modified for PhysProof, 2026-12-26, from https://github.com/xiyin137/OSreconstruction commit cf0904e34a7c:
 ported to Lean 4.37.0, unused declarations removed, some statements changed; see CHANGES.md. -/
-module
-
-public import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
-public import Mathlib.Analysis.Normed.Operator.NormedSpace
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIITimeSpatialCurrying
-
-@[expose] public section
+import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
+import Mathlib.Analysis.Normed.Operator.NormedSpace
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIITimeSpatialCurrying
 
 /-!
 # Coupled Schwartz-source decay
@@ -326,6 +322,7 @@ theorem schwartz_seminorm_directionalPow_le
         rw [show l + 1 + j = l + (j + 1) by omega, pow_succ']
         ring
 
+attribute [local irreducible] SchwartzMap.seminorm in
 theorem schwartz_rectangle_directionalPow_le
     {E : Type*} [NormedAddCommGroup E] [NormedSpace Real E]
     (Phi : SchwartzMap E Complex) (v : E) (p l j : Nat) :

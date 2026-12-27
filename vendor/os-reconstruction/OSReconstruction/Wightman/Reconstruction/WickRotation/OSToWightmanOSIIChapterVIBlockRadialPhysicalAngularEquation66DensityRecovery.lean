@@ -2,13 +2,9 @@
 ported to Lean 4.37.0, unused declarations removed, some statements changed; see CHANGES.md. -/
 /- Modified for source distribution, 2026-09-10: unused declarations/imports
 and development comments removed; retained mathematical statements unchanged. -/
-module
-
-public import OSReconstruction.SCV.LocallyUniformDistributionRepresentation
-public import OSReconstruction.SCV.EuclideanWeylApproxIdentity
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIBlockRadialPhysicalAngularEquation66MeanValue
-
-@[expose] public section
+import OSReconstruction.SCV.LocallyUniformDistributionRepresentation
+import OSReconstruction.SCV.EuclideanWeylApproxIdentity
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIBlockRadialPhysicalAngularEquation66MeanValue
 
 noncomputable section
 

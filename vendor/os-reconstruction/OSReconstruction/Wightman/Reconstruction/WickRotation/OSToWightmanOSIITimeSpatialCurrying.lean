@@ -2,20 +2,16 @@
 ported to Lean 4.37.0, unused declarations removed, some statements changed; see CHANGES.md. -/
 /- Modified for source distribution, 2026-09-10: unused declarations/imports
 and development comments removed; retained mathematical statements unchanged. -/
-module
-
-public import Mathlib.Analysis.LocallyConvex.Barrelled
-public import Init
-public import OSReconstruction.SCV.SchwartzComplete
-public import OSReconstruction.SCV.EuclideanWeylOpen
-public import OSReconstruction.SCV.LocallyUniformLimit
-public import OSReconstruction.SCV.SchwartzPartialEval
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIDeltaSmearing
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIITimeParametricContinuation
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.Section43FourierLaplaceSpatialDensity
-public import OSReconstruction.SchwartzSeminormCompat
-
-@[expose] public section
+import Mathlib.Analysis.LocallyConvex.Barrelled
+import Init
+import OSReconstruction.SCV.SchwartzComplete
+import OSReconstruction.SCV.EuclideanWeylOpen
+import OSReconstruction.SCV.LocallyUniformLimit
+import OSReconstruction.SCV.SchwartzPartialEval
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIDeltaSmearing
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIITimeParametricContinuation
+import OSReconstruction.Wightman.Reconstruction.WickRotation.Section43FourierLaplaceSpatialDensity
+import OSReconstruction.SchwartzSeminormCompat
 
 noncomputable section
 

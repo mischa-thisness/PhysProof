@@ -1,10 +1,8 @@
-module
-
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVBlockGlobalTimeMeasure
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVGeneratorGlobalProfile
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIReducedBVTComparison
-
-@[expose] public section
+/- Modified for PhysProof, 2026-12-26, from https://github.com/xiyin137/OSreconstruction commit cf0904e34a7c:
+only the file format changed; see CHANGES.md. -/
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVBlockGlobalTimeMeasure
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVGeneratorGlobalProfile
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIReducedBVTComparison
 
 /-!
 # Volume preservation of the reflected spatial chart

@@ -7,46 +7,42 @@ Copyright (c) 2025 ModularPhysics Contributors.
 Released under Apache 2.0 license.
 Authors: ModularPhysics Contributors
 -/
-module
-
-public import Init
-public import OSReconstruction.SCV.TubeDomainExtension
-public import OSReconstruction.SCV.IdentityTheorem
-public import OSReconstruction.SCV.LaplaceSchwartz
-public import OSReconstruction.SCV.BochnerTubeTheorem
-public import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
-public import OSReconstruction.SCV.ConeDefs
-public import OSReconstruction.SCV.DistributionalUniqueness
-public import OSReconstruction.Wightman.Reconstruction.Core
-public import OSReconstruction.Wightman.Reconstruction.DenseCLM
-public import Mathlib.Analysis.Calculus.FDeriv.Basic
-public import Mathlib.Analysis.Calculus.FDeriv.Comp
-public import Mathlib.Analysis.Calculus.FDeriv.Prod
-public import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
-public import Mathlib.MeasureTheory.Measure.Lebesgue.Integral
-public import Mathlib.Analysis.Normed.Module.Basic
-public import Mathlib.Analysis.InnerProductSpace.Basic
-public import Mathlib.Topology.MetricSpace.Algebra
-public import OSReconstruction.Wightman.Reconstruction.SchwartzPartialEval
-public import OSReconstruction.Wightman.Reconstruction.SliceIntegral
-public import OSReconstruction.Wightman.Reconstruction.HeadTranslationInvariant
-public import OSReconstruction.Wightman.Reconstruction.HeadBlockTranslationInvariant
-public import OSReconstruction.Wightman.Reconstruction.SchwartzDensity
-public import OSReconstruction.Wightman.Reconstruction.BlockIntegral
-public import OSReconstruction.Wightman.Reconstruction.SchwartzCutoff
-public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Topology.ContinuousMap.StoneWeierstrass
-public import Mathlib.Topology.UrysohnsLemma
-public import Mathlib.Analysis.Fourier.FourierTransform
-public import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
-public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-public import OSReconstruction.Wightman.Reconstruction.TranslationInvariantSchwartz
-public import OSReconstruction.Wightman.Reconstruction.SchwingerOS
-public import OSReconstruction.Wightman.SpectralCondition
-
-@[expose] public section
+import Init
+import OSReconstruction.SCV.TubeDomainExtension
+import OSReconstruction.SCV.IdentityTheorem
+import OSReconstruction.SCV.LaplaceSchwartz
+import OSReconstruction.SCV.BochnerTubeTheorem
+import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
+import OSReconstruction.SCV.ConeDefs
+import OSReconstruction.SCV.DistributionalUniqueness
+import OSReconstruction.Wightman.Reconstruction.Core
+import OSReconstruction.Wightman.Reconstruction.DenseCLM
+import Mathlib.Analysis.Calculus.FDeriv.Basic
+import Mathlib.Analysis.Calculus.FDeriv.Comp
+import Mathlib.Analysis.Calculus.FDeriv.Prod
+import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+import Mathlib.MeasureTheory.Measure.Lebesgue.Integral
+import Mathlib.Analysis.Normed.Module.Basic
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Topology.MetricSpace.Algebra
+import OSReconstruction.Wightman.Reconstruction.SchwartzPartialEval
+import OSReconstruction.Wightman.Reconstruction.SliceIntegral
+import OSReconstruction.Wightman.Reconstruction.HeadTranslationInvariant
+import OSReconstruction.Wightman.Reconstruction.HeadBlockTranslationInvariant
+import OSReconstruction.Wightman.Reconstruction.SchwartzDensity
+import OSReconstruction.Wightman.Reconstruction.BlockIntegral
+import OSReconstruction.Wightman.Reconstruction.SchwartzCutoff
+import Mathlib.Analysis.Complex.Basic
+import Mathlib.Topology.ContinuousMap.StoneWeierstrass
+import Mathlib.Topology.UrysohnsLemma
+import Mathlib.Analysis.Fourier.FourierTransform
+import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
+import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+import OSReconstruction.Wightman.Reconstruction.TranslationInvariantSchwartz
+import OSReconstruction.Wightman.Reconstruction.SchwingerOS
+import OSReconstruction.Wightman.SpectralCondition
 
 noncomputable section
 

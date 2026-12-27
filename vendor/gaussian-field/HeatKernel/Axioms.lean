@@ -24,12 +24,8 @@ for any k (by DyninMityaginSpace.coeff_decay). Choosing k = 2 gives the
 required (1+m)^{-2} decay for the embedding theorem.
 -/
 
-module
-
-public import GaussianField.Construction
-public import SmoothCircle.Basic
-
-@[expose] public section
+import GaussianField.Construction
+import SmoothCircle.Basic
 
 noncomputable section
 

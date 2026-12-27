@@ -2,13 +2,9 @@
 ported to Lean 4.37.0, unused declarations removed, some statements changed; see CHANGES.md. -/
 /- Modified for source distribution, 2026-09-10: unused declarations/imports
 and development comments removed; retained mathematical statements unchanged. -/
-module
-
-public import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
-public import Mathlib.Analysis.Calculus.ContDiff.Bounds
-public import OSReconstruction.Wightman.Reconstruction.Core
-
-@[expose] public section
+import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
+import Mathlib.Analysis.Calculus.ContDiff.Bounds
+import OSReconstruction.Wightman.Reconstruction.Core
 
 noncomputable section
 

@@ -7,15 +7,11 @@ Copyright (c) 2025 ModularPhysics Contributors.
 Released under Apache 2.0 license.
 Authors: ModularPhysics Contributors
 -/
-module
-
-public import Mathlib.Analysis.Complex.CauchyIntegral
-public import Mathlib.Analysis.Analytic.Constructions
-public import Mathlib.Analysis.Analytic.Linear
-public import Mathlib.Analysis.Analytic.IteratedFDeriv
-public import OSReconstruction.SCV.IteratedCauchyIntegral
-
-@[expose] public section
+import Mathlib.Analysis.Complex.CauchyIntegral
+import Mathlib.Analysis.Analytic.Constructions
+import Mathlib.Analysis.Analytic.Linear
+import Mathlib.Analysis.Analytic.IteratedFDeriv
+import OSReconstruction.SCV.IteratedCauchyIntegral
 
 noncomputable section
 

@@ -7,13 +7,9 @@ Copyright (c) 2025 ModularPhysics Contributors. All rights reserved.
 Released under Apache 2.0 license.
 Authors: Michael Douglas, ModularPhysics Contributors
 -/
-module
-
-public import OSReconstruction.ComplexLieGroups.Complexification
-public import Mathlib.Analysis.Convex.Deriv
-public import Mathlib.Analysis.Matrix.Normed
-
-@[expose] public section
+import OSReconstruction.ComplexLieGroups.Complexification
+import Mathlib.Analysis.Convex.Deriv
+import Mathlib.Analysis.Matrix.Normed
 
 noncomputable section
 

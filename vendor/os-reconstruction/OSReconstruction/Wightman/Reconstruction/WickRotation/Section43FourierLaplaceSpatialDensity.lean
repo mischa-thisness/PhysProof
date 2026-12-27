@@ -2,14 +2,10 @@
 ported to Lean 4.37.0, unused declarations removed, some statements changed; see CHANGES.md. -/
 /- Modified for source distribution, 2026-09-10: unused declarations/imports
 and development comments removed; retained mathematical statements unchanged. -/
-module
-
-public import OSReconstruction.Wightman.Reconstruction.SchwartzDensity
-public import Init
-public import OSReconstruction.SCV.SchwartzComplete
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.Section43FourierLaplaceTimeProduct
-
-@[expose] public section
+import OSReconstruction.Wightman.Reconstruction.SchwartzDensity
+import Init
+import OSReconstruction.SCV.SchwartzComplete
+import OSReconstruction.Wightman.Reconstruction.WickRotation.Section43FourierLaplaceTimeProduct
 
 noncomputable section
 

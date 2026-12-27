@@ -1,15 +1,13 @@
+/- Modified for PhysProof, 2026-12-26, from https://github.com/xiyin137/OSreconstruction commit cf0904e34a7c:
+only the file format changed; see CHANGES.md. -/
 /-
 Copyright (c) 2025 ModularPhysics Contributors. All rights reserved.
 Released under Apache 2.0 license.
 Authors: Michael R. Douglas, ModularPhysics Contributors
 -/
-module
-
-public import Mathlib.Topology.Basic
-public import Mathlib.Topology.Algebra.Module.Basic
-public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
-
-@[expose] public section
+import Mathlib.Topology.Basic
+import Mathlib.Topology.Algebra.Module.Basic
+import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 
 /-!
 # Cone Definitions and Tube Domains

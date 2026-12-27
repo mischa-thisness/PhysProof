@@ -1,13 +1,9 @@
 /- Adapted for PhysProof, 2026-12-26, from https://github.com/xiyin137/OSreconstruction commit cf0904e34a7c:
 copies of declarations of that project with changed hypotheses. SPDX-License-Identifier: Apache-2.0 -/
-module
-
-public import OSReconstruction.PhysProofBridge.BoostFrequency
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVICanonicalFrequencyTransport
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.ReducedSpectralGeometry
-public import Mathlib.Analysis.SpecialFunctions.Artanh
-
-@[expose] public section
+import OSReconstruction.PhysProofBridge.BoostFrequency
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVICanonicalFrequencyTransport
+import OSReconstruction.Wightman.Reconstruction.WickRotation.ReducedSpectralGeometry
+import Mathlib.Analysis.SpecialFunctions.Artanh
 
 /-! Words of Boosts — Finite sequences of boosts carry every timelike covector to the time axis, and transport the halfspaces of its pairing to the temporal cylinder. -/
 

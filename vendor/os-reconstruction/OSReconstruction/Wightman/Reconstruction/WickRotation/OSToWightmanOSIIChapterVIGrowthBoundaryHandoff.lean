@@ -2,15 +2,11 @@
 ported to Lean 4.37.0, unused declarations removed, some statements changed; see CHANGES.md. -/
 /- Modified for source distribution, 2026-09-10: unused declarations/imports
 and development comments removed; retained mathematical statements unchanged. -/
-module
-
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVStageRealEdge
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIOrderedTransport
-public import OSReconstruction.ComplexLieGroups.DifferenceCoordinatesSCV
-public import OSReconstruction.SCV.PaleyWienerSchwartz
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.Section43FourierLaplaceTransform
-
-@[expose] public section
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVStageRealEdge
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIOrderedTransport
+import OSReconstruction.ComplexLieGroups.DifferenceCoordinatesSCV
+import OSReconstruction.SCV.PaleyWienerSchwartz
+import OSReconstruction.Wightman.Reconstruction.WickRotation.Section43FourierLaplaceTransform
 
 noncomputable section
 

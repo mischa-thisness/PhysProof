@@ -1,11 +1,9 @@
+/- Modified for PhysProof, 2026-12-27, from https://github.com/xiyin137/OSreconstruction commit cf0904e34a7c:
+file format changed, proofs adapted to it; see CHANGES.md. -/
 /- Modified for source distribution, 2026-09-10: unused declarations/imports
 and development comments removed; retained mathematical statements unchanged. -/
-module
-
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVRealEdgeCauchy
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIProductionRadialGevrey
-
-@[expose] public section
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVRealEdgeCauchy
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIProductionRadialGevrey
 
 noncomputable section
 
@@ -58,12 +56,12 @@ theorem osiiProductionComplexRadialBump_realEdge_eventuallyEq
   have hlower_eventually :
       ∀ᶠ v : Fin m → Real in 𝓝 0,
         1 < ‖osiiProductionRealRadialPoint x v‖ := by
-    apply (isOpen_Ioi.preimage hnorm_cont).mem_nhds
+    apply (hnorm_cont.tendsto 0).eventually_const_lt
     simpa using hx_lower
   have hupper_eventually :
       ∀ᶠ v : Fin m → Real in 𝓝 0,
         ‖osiiProductionRealRadialPoint x v‖ < 2 := by
-    apply (isOpen_Iio.preimage hnorm_cont).mem_nhds
+    apply (hnorm_cont.tendsto 0).eventually_lt_const
     simpa using hx_upper
   filter_upwards [hlower_eventually, hupper_eventually]
     with v hlower hupper

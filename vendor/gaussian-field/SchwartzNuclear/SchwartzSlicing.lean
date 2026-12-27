@@ -32,13 +32,9 @@ constructions used in the multi-dimensional Hermite expansion proof.
 - `schwartz_slice_partial_seminorm_bound` — seminorm bound for scalarized slices
 -/
 
-module
-
-public import SchwartzNuclear.ParametricCalculus
-public import SchwartzNuclear.SchwartzHermiteExpansion
-public import Mathlib.Analysis.Calculus.ContDiff.Operations
-
-@[expose] public section
+import SchwartzNuclear.ParametricCalculus
+import SchwartzNuclear.SchwartzHermiteExpansion
+import Mathlib.Analysis.Calculus.ContDiff.Operations
 
 open MeasureTheory Real SchwartzMap Measure
 open scoped ContDiff

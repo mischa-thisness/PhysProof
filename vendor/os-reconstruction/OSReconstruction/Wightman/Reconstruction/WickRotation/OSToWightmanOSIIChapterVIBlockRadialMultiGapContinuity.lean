@@ -2,12 +2,8 @@
 ported to Lean 4.37.0, unused declarations removed, some statements changed; see CHANGES.md. -/
 /- Modified for source distribution, 2026-09-10: unused declarations/imports
 and development comments removed; retained mathematical statements unchanged. -/
-module
-
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIBlockRadialMultiGapRealEdge
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIOrderedProductMultiGapPacketContinuity
-
-@[expose] public section
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIBlockRadialMultiGapRealEdge
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIOrderedProductMultiGapPacketContinuity
 
 noncomputable section
 
@@ -117,7 +113,9 @@ theorem continuous_multiGapLeftSpectatorConfiguration
           (osiiStep4MultiGapLeftSpectatorLogCoordinates d k x i) j) := by
   apply continuous_pi
   intro j
-  apply Continuous.neg
+  refine Continuous.neg (f := fun x : Fin k -> osiiAxisPairIndex d -> Real =>
+    osiiAxisPairChronologicalPointTranslation T
+      (osiiStep4MultiGapLeftSpectatorLogCoordinates d k x i) j) ?_
   unfold osiiAxisPairChronologicalPointTranslation
   apply continuous_finsetSum
   intro r _hr
@@ -141,7 +139,9 @@ theorem continuous_multiGapRightSpectatorConfiguration
           (osiiStep4MultiGapRightSpectatorLogCoordinates d k x i) j) := by
   apply continuous_pi
   intro j
-  apply Continuous.neg
+  refine Continuous.neg (f := fun x : Fin k -> osiiAxisPairIndex d -> Real =>
+    osiiAxisPairChronologicalPointTranslation T
+      (osiiStep4MultiGapRightSpectatorLogCoordinates d k x i) j) ?_
   unfold osiiAxisPairChronologicalPointTranslation
   apply continuous_finsetSum
   intro r _hr

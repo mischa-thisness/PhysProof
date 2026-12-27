@@ -7,11 +7,7 @@ Copyright (c) 2025 ModularPhysics Contributors. All rights reserved.
 Released under Apache 2.0 license.
 Authors: ModularPhysics Contributors
 -/
-module
-
-public import OSReconstruction.Wightman.Groups.Lorentz
-
-@[expose] public section
+import OSReconstruction.Wightman.Groups.Lorentz
 
 noncomputable section
 

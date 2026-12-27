@@ -2,13 +2,9 @@
 ported to Lean 4.37.0, unused declarations removed, some statements changed; see CHANGES.md. -/
 /- Modified for source distribution, 2026-09-10: unused declarations/imports
 and development comments removed; retained mathematical statements unchanged. -/
-module
-
-public import Mathlib.Topology.Baire.CompleteMetrizable
-public import OSReconstruction.ComplexLieGroups.Connectedness.ComplexInvariance.StabilizerI0
-public import OSReconstruction.ComplexLieGroups.Connectedness.OrbitSetQuotient
-
-@[expose] public section
+import Mathlib.Topology.Baire.CompleteMetrizable
+import OSReconstruction.ComplexLieGroups.Connectedness.ComplexInvariance.StabilizerI0
+import OSReconstruction.ComplexLieGroups.Connectedness.OrbitSetQuotient
 
 noncomputable section
 

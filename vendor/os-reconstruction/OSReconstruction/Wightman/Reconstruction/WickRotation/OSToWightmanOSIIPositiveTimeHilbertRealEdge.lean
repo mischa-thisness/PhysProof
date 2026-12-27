@@ -2,14 +2,10 @@
 ported to Lean 4.37.0, unused declarations removed, some statements changed; see CHANGES.md. -/
 /- Modified for source distribution, 2026-09-10: unused declarations/imports
 and development comments removed; retained mathematical statements unchanged. -/
-module
-
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIPositiveTimeHilbertSource
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIComplexSemigroupContraction
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanSpatialMomentum
-public import OSReconstruction.SCV.EuclideanWeylFrechet
-
-@[expose] public section
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIPositiveTimeHilbertSource
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIComplexSemigroupContraction
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanSpatialMomentum
+import OSReconstruction.SCV.EuclideanWeylFrechet
 
 noncomputable section
 

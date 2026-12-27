@@ -1,17 +1,15 @@
+/- Modified for PhysProof, 2026-12-26, from https://github.com/xiyin137/OSreconstruction commit cf0904e34a7c:
+only the file format changed; see CHANGES.md. -/
 /-
 Copyright (c) 2026 ModularPhysics Contributors. All rights reserved.
 Released under Apache 2.0 license.
 Authors: ModularPhysics Contributors
 -/
-module
-
-public import OSReconstruction.SCV.Osgood
-public import OSReconstruction.SCV.TotallyRealIdentity
-public import Mathlib.Analysis.Complex.Schwarz
-public import Mathlib.Topology.MetricSpace.Equicontinuity
-public import Mathlib.Topology.UniformSpace.Ascoli
-
-@[expose] public section
+import OSReconstruction.SCV.Osgood
+import OSReconstruction.SCV.TotallyRealIdentity
+import Mathlib.Analysis.Complex.Schwarz
+import Mathlib.Topology.MetricSpace.Equicontinuity
+import Mathlib.Topology.UniformSpace.Ascoli
 
 /-!
 # Locally Uniform Limits in Finite-Dimensional Complex Space

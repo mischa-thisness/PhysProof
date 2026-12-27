@@ -1,12 +1,8 @@
 /- Adapted for PhysProof, 2026-12-26, from https://github.com/xiyin137/OSreconstruction commit cf0904e34a7c:
 copies of declarations of that project with changed hypotheses. SPDX-License-Identifier: Apache-2.0 -/
-module
-
-public import OSReconstruction.PhysProofBridge.Generators
-public import OSReconstruction.ComplexLieGroups.LorentzLieGroup
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVISchwartzLinearFlow
-
-@[expose] public section
+import OSReconstruction.PhysProofBridge.Generators
+import OSReconstruction.ComplexLieGroups.LorentzLieGroup
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVISchwartzLinearFlow
 
 /-! Boost Flow — The planar boosts on points and on Schwartz functions of time and space, and their derivative in the rapidity. -/
 

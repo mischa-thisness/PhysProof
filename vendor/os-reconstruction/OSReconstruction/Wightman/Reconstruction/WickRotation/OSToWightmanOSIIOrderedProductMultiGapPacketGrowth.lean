@@ -2,18 +2,14 @@
 ported to Lean 4.37.0, unused declarations removed, some statements changed; see CHANGES.md. -/
 /- Modified for source distribution, 2026-09-10: unused declarations/imports
 and development comments removed; retained mathematical statements unchanged. -/
-module
-
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIOrderedProductMultiGapPacketContinuity
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIAxisPairMultiGapGrowthMZ
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIConfigurationTranslation
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanE0FiniteSeminorm
-public import Init
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanBase
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.BHWReduced
-public import Mathlib.Data.Nat.Choose.Sum
-
-@[expose] public section
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIOrderedProductMultiGapPacketContinuity
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIAxisPairMultiGapGrowthMZ
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIConfigurationTranslation
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanE0FiniteSeminorm
+import Init
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanBase
+import OSReconstruction.Wightman.Reconstruction.WickRotation.BHWReduced
+import Mathlib.Data.Nat.Choose.Sum
 
 noncomputable section
 
@@ -426,6 +422,7 @@ theorem osiiFiniteSchwartzSeminorm_tensorProduct_le
       simp only [pow_add, pow_one]
       ring
 
+attribute [local irreducible] SchwartzMap.seminorm in
 /-- The complete finite Schwartz family of a reflected tensor is bounded by
 the corresponding complete finite family of its source. -/
 theorem osiiFiniteSchwartzSeminorm_osConjTensorProduct_le

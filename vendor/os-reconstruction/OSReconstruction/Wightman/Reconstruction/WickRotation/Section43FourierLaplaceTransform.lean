@@ -2,22 +2,18 @@
 ported to Lean 4.37.0, unused declarations removed, some statements changed; see CHANGES.md. -/
 /- Modified for source distribution, 2026-09-10: unused declarations/imports
 and development comments removed; retained mathematical statements unchanged. -/
-module
-
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.Section43Codomain
-public import OSReconstruction.SCV.PartialFourierSpatial
-public import OSReconstruction.SCV.FourierSupportCone
-public import OSReconstruction.SCV.PaleyWienerSchwartz
-public import OSReconstruction.ComplexLieGroups.DifferenceCoordinatesReduced
-public import OSReconstruction.Wightman.Reconstruction.ForwardTubeDistributions
-public import Mathlib.MeasureTheory.Integral.Prod
-public import Mathlib.MeasureTheory.Constructions.Pi
-public import Mathlib.Data.Fin.Rev
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.EuclideanPositiveTime
-public import OSReconstruction.SCV.PaleyWiener
-public import Mathlib.Topology.Algebra.Module.Basic
-
-@[expose] public section
+import OSReconstruction.Wightman.Reconstruction.WickRotation.Section43Codomain
+import OSReconstruction.SCV.PartialFourierSpatial
+import OSReconstruction.SCV.FourierSupportCone
+import OSReconstruction.SCV.PaleyWienerSchwartz
+import OSReconstruction.ComplexLieGroups.DifferenceCoordinatesReduced
+import OSReconstruction.Wightman.Reconstruction.ForwardTubeDistributions
+import Mathlib.MeasureTheory.Integral.Prod
+import Mathlib.MeasureTheory.Constructions.Pi
+import Mathlib.Data.Fin.Rev
+import OSReconstruction.Wightman.Reconstruction.WickRotation.EuclideanPositiveTime
+import OSReconstruction.SCV.PaleyWiener
+import Mathlib.Topology.Algebra.Module.Basic
 
 noncomputable section
 

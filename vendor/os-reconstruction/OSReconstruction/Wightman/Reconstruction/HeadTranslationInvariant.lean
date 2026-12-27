@@ -2,16 +2,12 @@
 ported to Lean 4.37.0, unused declarations removed, some statements changed; see CHANGES.md. -/
 /- Modified for source distribution, 2026-09-10: unused declarations/imports
 and development comments removed; retained mathematical statements unchanged. -/
-module
-
-public import Mathlib.Analysis.Normed.Module.Basic
-public import Mathlib.Analysis.InnerProductSpace.Basic
-public import Mathlib.Topology.MetricSpace.Algebra
-public import OSReconstruction.Wightman.Reconstruction.BlockIntegral
-public import OSReconstruction.Wightman.Reconstruction.SliceIntegral
-public import OSReconstruction.Wightman.Reconstruction.TranslationInvariantSchwartz
-
-@[expose] public section
+import Mathlib.Analysis.Normed.Module.Basic
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Topology.MetricSpace.Algebra
+import OSReconstruction.Wightman.Reconstruction.BlockIntegral
+import OSReconstruction.Wightman.Reconstruction.SliceIntegral
+import OSReconstruction.Wightman.Reconstruction.TranslationInvariantSchwartz
 
 open scoped SchwartzMap
 

@@ -7,17 +7,13 @@ Copyright (c) 2025 ModularPhysics Contributors.
 Released under Apache 2.0 license.
 Authors: ModularPhysics Contributors
 -/
-module
-
-public import Mathlib.Topology.Connected.PathConnected
-public import Mathlib.Topology.Compactness.SigmaCompact
-public import Mathlib.Topology.Baire.LocallyCompactRegular
-public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
-public import OSReconstruction.ComplexLieGroups.LorentzLieGroup
-public import OSReconstruction.ComplexLieGroups.SOConnected
-
-@[expose] public section
+import Mathlib.Topology.Connected.PathConnected
+import Mathlib.Topology.Compactness.SigmaCompact
+import Mathlib.Topology.Baire.LocallyCompactRegular
+import Mathlib.Analysis.Complex.Basic
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+import OSReconstruction.ComplexLieGroups.LorentzLieGroup
+import OSReconstruction.ComplexLieGroups.SOConnected
 
 noncomputable section
 

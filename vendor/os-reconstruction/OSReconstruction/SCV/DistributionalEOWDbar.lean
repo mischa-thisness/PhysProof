@@ -7,11 +7,7 @@ Copyright (c) 2026 ModularPhysics Contributors.
 Released under Apache 2.0 license.
 Authors: ModularPhysics Contributors
 -/
-module
-
-public import OSReconstruction.SCV.DistributionalEOWSupport
-
-@[expose] public section
+import OSReconstruction.SCV.DistributionalEOWSupport
 
 noncomputable section
 

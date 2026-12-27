@@ -7,26 +7,22 @@ Copyright (c) 2025 ModularPhysics Contributors.
 Released under Apache 2.0 license.
 Authors: ModularPhysics Contributors
 -/
-module
-
-public import Mathlib.Analysis.Complex.CauchyIntegral
-public import Mathlib.Topology.Connected.PathConnected
-public import Mathlib.Topology.Algebra.Group.Quotient
-public import OSReconstruction.ComplexLieGroups.GeodesicConvexity
-public import OSReconstruction.ComplexLieGroups.AdjacentOverlapWitness
-public import OSReconstruction.ComplexLieGroups.Connectedness.Action
-public import OSReconstruction.ComplexLieGroups.Connectedness.DimensionZero
-public import OSReconstruction.ComplexLieGroups.Connectedness.ForwardTubeDomain
-public import OSReconstruction.ComplexLieGroups.Connectedness.OrbitSetBasic
-public import OSReconstruction.ComplexLieGroups.Connectedness.OrbitSetQuotient
-public import OSReconstruction.ComplexLieGroups.Connectedness.ComplexInvariance.OrbitSetN1Preconnected
-public import Mathlib.GroupTheory.Perm.Fin
-public import OSReconstruction.ComplexLieGroups.Connectedness.Topology
-public import OSReconstruction.ComplexLieGroups.DifferenceCoordinatesSCV
-public import OSReconstruction.ComplexLieGroups.D1OrbitSet
-public import OSReconstruction.SCV.IdentityTheorem
-
-@[expose] public section
+import Mathlib.Analysis.Complex.CauchyIntegral
+import Mathlib.Topology.Connected.PathConnected
+import Mathlib.Topology.Algebra.Group.Quotient
+import OSReconstruction.ComplexLieGroups.GeodesicConvexity
+import OSReconstruction.ComplexLieGroups.AdjacentOverlapWitness
+import OSReconstruction.ComplexLieGroups.Connectedness.Action
+import OSReconstruction.ComplexLieGroups.Connectedness.DimensionZero
+import OSReconstruction.ComplexLieGroups.Connectedness.ForwardTubeDomain
+import OSReconstruction.ComplexLieGroups.Connectedness.OrbitSetBasic
+import OSReconstruction.ComplexLieGroups.Connectedness.OrbitSetQuotient
+import OSReconstruction.ComplexLieGroups.Connectedness.ComplexInvariance.OrbitSetN1Preconnected
+import Mathlib.GroupTheory.Perm.Fin
+import OSReconstruction.ComplexLieGroups.Connectedness.Topology
+import OSReconstruction.ComplexLieGroups.DifferenceCoordinatesSCV
+import OSReconstruction.ComplexLieGroups.D1OrbitSet
+import OSReconstruction.SCV.IdentityTheorem
 
 noncomputable section
 
@@ -491,7 +487,8 @@ theorem near_identity_core (n : ℕ)
       have h_affine : Differentiable ℂ (fun s : ℂ => X₁ + s • X₂) :=
         (differentiable_const X₁).add (differentiable_id.smul_const X₂)
       have h_exp_comp : Differentiable ℂ (fun s : ℂ => exp (X₁ + s • X₂)) :=
-        fun s => (NormedSpace.exp_analytic (X₁ + s • X₂)).differentiableAt.comp s (h_affine s)
+        fun s => DifferentiableAt.comp (g := fun M : Matrix (Fin (d + 1)) (Fin (d + 1)) ℂ => exp M) s
+          (NormedSpace.exp_analytic (X₁ + s • X₂)).differentiableAt (h_affine s)
       exact (differentiable_pi.mpr fun k => differentiable_pi.mpr fun μ =>
         Differentiable.fun_sum fun ν _ =>
           ((differentiable_apply ν).comp ((differentiable_apply μ).comp h_exp_comp)).mul
@@ -638,7 +635,7 @@ theorem uniform_near_identity_invariance (n : ℕ)
     have h_mem : (A, w) ∈ Metric.ball (0, z₀) ε := by
       rw [Metric.mem_ball, Prod.dist_eq, max_lt_iff]
       exact ⟨by rwa [dist_zero_right], Metric.mem_ball.mp hw_ball⟩
-    exact hε_sub h_mem
+    exact Set.mem_preimage.mp (hε_sub h_mem)
   exact near_identity_core n F hF_holo hF_real_inv hw_FT hε_pos hA_in_FT_w hX_lie hX_small
 
 /- NOTE (2026-02-25): the proof now runs a global T-set clopen argument on

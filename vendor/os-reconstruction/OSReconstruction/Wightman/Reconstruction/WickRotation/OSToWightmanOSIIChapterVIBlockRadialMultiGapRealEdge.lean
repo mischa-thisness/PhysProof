@@ -2,15 +2,11 @@
 ported to Lean 4.37.0, unused declarations removed, some statements changed; see CHANGES.md. -/
 /- Modified for source distribution, 2026-09-10: unused declarations/imports
 and development comments removed; retained mathematical statements unchanged. -/
-module
-
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIBlockRadialMultiGapFrozenSource
-public import Init
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIAxisPairCompactSupport
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIAxisPairMZApproximation
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIBlockRadialSelectedBlockTranslation
-
-@[expose] public section
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIBlockRadialMultiGapFrozenSource
+import Init
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIAxisPairCompactSupport
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIAxisPairMZApproximation
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIBlockRadialSelectedBlockTranslation
 
 noncomputable section
 
@@ -857,9 +853,11 @@ noncomputable def packetFamily
       rw [hxz (q.1, b) (by
         intro heq
         exact hb (congrArg Prod.snd heq))]
-    let RX :=
+    let RX : OSIIAxisPairRotatedSourcePacket d (q.1.val + 1)
+        (osiiStep4MultiGapAfterCount q.1 + 1) D.T q.2 :=
       ((P.toSemigroupPacketFamily OS lgc).packet (x q.1) q.2)
-    let RZ :=
+    let RZ : OSIIAxisPairRotatedSourcePacket d (q.1.val + 1)
+        (osiiStep4MultiGapAfterCount q.1 + 1) D.T q.2 :=
       ((Q.toSemigroupPacketFamily OS lgc).packet (z q.1) q.2)
     have hRXleft : RX.left = RZ.left := by
       dsimp [RX, RZ, P, Q,

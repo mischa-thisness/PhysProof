@@ -2,7 +2,41 @@
 
 Source: https://github.com/xiyin137/OSreconstruction, commit `cf0904e34a7c146a9f312f601e3707dca4a87697`, Apache-2.0.
 
-Files: 7 adapted, 2 added, 449 modified, 224 unchanged. Declarations and modules that PhysProof does not use were removed by `trim.py`.
+Files: 7 adapted, 2 added, 456 modified, 217 format only. Declarations and modules that PhysProof does not use were removed by `trim.py`.
+
+Every file is stored in Lean's plain format instead of the sealed `module` format: the lines `module` and `@[expose] public section` are gone, and `public import` became `import`. Lean maps a sealed file five times and a plain file once, and Linux allows 65,530 mappings per process. In the files counted as format only, nothing else changed.
+
+Lean unfolds more in the plain format, so some proofs ran out of time or no longer matched. They were rewritten; the text of every statement is unchanged:
+
+- `OSReconstruction/ComplexLieGroups/Connectedness/ComplexInvariance/Core.lean`
+- `OSReconstruction/ComplexLieGroups/DifferenceCoordinates.lean`
+- `OSReconstruction/ComplexLieGroups/SOConnected.lean`
+- `OSReconstruction/SCV/DistributionalEOWKernel.lean`
+- `OSReconstruction/SCV/FourierLaplaceCore.lean`
+- `OSReconstruction/SCV/PaleyWienerSchwartz.lean`
+- `OSReconstruction/Wightman/Reconstruction/WickRotation/OSToWightmanOSIIChapterVIBlockRadialDistributionOrbit.lean`
+- `OSReconstruction/Wightman/Reconstruction/WickRotation/OSToWightmanOSIIChapterVIBlockRadialMultiGapBoundedGerm.lean`
+- `OSReconstruction/Wightman/Reconstruction/WickRotation/OSToWightmanOSIIChapterVIBlockRadialMultiGapContinuity.lean`
+- `OSReconstruction/Wightman/Reconstruction/WickRotation/OSToWightmanOSIIChapterVIBlockRadialMultiGapRealEdge.lean`
+- `OSReconstruction/Wightman/Reconstruction/WickRotation/OSToWightmanOSIIChapterVIBlockRadialMultiGapTranslation.lean`
+- `OSReconstruction/Wightman/Reconstruction/WickRotation/OSToWightmanOSIIChapterVIBlockRadialPartialKernelFactorization.lean`
+- `OSReconstruction/Wightman/Reconstruction/WickRotation/OSToWightmanOSIIChapterVIBlockRadialSelectedBlockPairing.lean`
+- `OSReconstruction/Wightman/Reconstruction/WickRotation/OSToWightmanOSIIChapterVICoupledSourceDecay.lean`
+- `OSReconstruction/Wightman/Reconstruction/WickRotation/OSToWightmanOSIIChapterVIProductionRadialGevrey.lean`
+- `OSReconstruction/Wightman/Reconstruction/WickRotation/OSToWightmanOSIIChapterVIProductionRadialGlobal.lean`
+- `OSReconstruction/Wightman/Reconstruction/WickRotation/OSToWightmanOSIIChapterVIProductionRadialRealEdge.lean`
+- `OSReconstruction/Wightman/Reconstruction/WickRotation/OSToWightmanOSIIChapterVIUniformWeightedL1Degree.lean`
+- `OSReconstruction/Wightman/Reconstruction/WickRotation/OSToWightmanOSIIChapterVInitialAnchoredPacketRootedA0TranslatedFields.lean`
+- `OSReconstruction/Wightman/Reconstruction/WickRotation/OSToWightmanOSIIChapterVInitialAnchoredPacketRootedCanonicalFields.lean`
+- `OSReconstruction/Wightman/Reconstruction/WickRotation/OSToWightmanOSIIChapterVInitialAnchoredPacketRootedHolomorphicSmearing.lean`
+- `OSReconstruction/Wightman/Reconstruction/WickRotation/OSToWightmanOSIIChapterVMovingSliceChart.lean`
+- `OSReconstruction/Wightman/Reconstruction/WickRotation/OSToWightmanOSIIChapterVOneParticleTranslatedMixedDeltaProducer.lean`
+- `OSReconstruction/Wightman/Reconstruction/WickRotation/OSToWightmanOSIINarrowTimeStageChart.lean`
+- `OSReconstruction/Wightman/Reconstruction/WickRotation/OSToWightmanOSIIOrderedProductMultiGapPacketGrowth.lean`
+- `OSReconstruction/Wightman/Reconstruction/WickRotation/OSToWightmanOSIIProductTensorSourceCurrent.lean`
+- `OSReconstruction/Wightman/Reconstruction/WickRotation/Section43SpectralFactorization.lean`
+- `OSReconstruction/Wightman/SpectralEquivalence.lean`
+- `OSReconstruction/vNA/Bochner/SemigroupRoots.lean`
 
 The lists compare declaration headings (name, arguments, statement) as text. Removed declarations are not listed.
 

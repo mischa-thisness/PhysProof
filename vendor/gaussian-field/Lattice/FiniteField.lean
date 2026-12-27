@@ -1,3 +1,5 @@
+/- Modified for PhysProof, 2026-12-26, from https://github.com/mrdouglasny/gaussian-field commit e28a381288f0:
+only the file format changed; see CHANGES.md. -/
 /-
 Copyright (c) 2026 Michael R. Douglas. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
@@ -15,16 +17,12 @@ with a natural DyninMityaginSpace instance via delta-function basis.
 - `HasPointEval` instance — evaluation at lattice sites
 -/
 
-module
-
-public import Lattice.Sites
-public import Nuclear.DyninMityagin
-public import Nuclear.NuclearTensorProduct
-public import Nuclear.PointEval
-public import Mathlib.Analysis.LocallyConvex.WithSeminorms
-public import Mathlib.LinearAlgebra.Dimension.Finrank
-
-@[expose] public section
+import Lattice.Sites
+import Nuclear.DyninMityagin
+import Nuclear.NuclearTensorProduct
+import Nuclear.PointEval
+import Mathlib.Analysis.LocallyConvex.WithSeminorms
+import Mathlib.LinearAlgebra.Dimension.Finrank
 
 noncomputable section
 

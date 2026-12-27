@@ -1,9 +1,7 @@
-module
-
-public import OSReconstruction.SCV.SeparatelyAnalytic
-public import Mathlib.Analysis.Calculus.ParametricIntegral
-
-@[expose] public section
+/- Modified for PhysProof, 2026-12-26, from https://github.com/xiyin137/OSreconstruction commit cf0904e34a7c:
+only the file format changed; see CHANGES.md. -/
+import OSReconstruction.SCV.SeparatelyAnalytic
+import Mathlib.Analysis.Calculus.ParametricIntegral
 
 /-!
 # Holomorphic smearing under local integrable domination

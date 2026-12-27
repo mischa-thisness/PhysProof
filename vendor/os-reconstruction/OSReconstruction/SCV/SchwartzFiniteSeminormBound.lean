@@ -2,17 +2,13 @@
 ported to Lean 4.37.0, unused declarations removed, some statements changed; see CHANGES.md. -/
 /- Modified for source distribution, 2026-09-10: unused declarations/imports
 and development comments removed; retained mathematical statements unchanged. -/
-module
-
-public import Mathlib.Analysis.Normed.Module.Basic
-public import Mathlib.Analysis.InnerProductSpace.Basic
-public import Mathlib.Topology.MetricSpace.Algebra
-public import OSReconstruction.SCV.SchwartzComplete
-public import OSReconstruction.SCV.DistributionalUniqueness
-public import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
-public import OSReconstruction.SchwartzSeminormCompat
-
-@[expose] public section
+import Mathlib.Analysis.Normed.Module.Basic
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Topology.MetricSpace.Algebra
+import OSReconstruction.SCV.SchwartzComplete
+import OSReconstruction.SCV.DistributionalUniqueness
+import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
+import OSReconstruction.SchwartzSeminormCompat
 
 noncomputable section
 

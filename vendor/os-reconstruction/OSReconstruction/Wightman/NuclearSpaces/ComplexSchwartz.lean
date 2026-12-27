@@ -7,66 +7,62 @@ Copyright (c) 2025 ModularPhysics Contributors. All rights reserved.
 Released under Apache 2.0 license.
 Authors: ModularPhysics Contributors
 -/
-module
-
-public import Mathlib.Analysis.Complex.OperatorNorm
-public import Mathlib.Topology.Algebra.Module.Equiv
-public import Init
-public import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
-public import Mathlib.RingTheory.Polynomial.Hermite.Gaussian
-public import Mathlib.Analysis.LocallyConvex.WithSeminorms
-public import Mathlib.Analysis.Seminorm
-public import Mathlib.Analysis.Convex.Gauge
-public import Mathlib.Topology.Algebra.Module.LocallyConvex
-public import Mathlib.Analysis.LocallyConvex.AbsConvex
-public import Mathlib.Analysis.InnerProductSpace.Basic
-public import Mathlib.Analysis.InnerProductSpace.Adjoint
-public import Mathlib.Analysis.InnerProductSpace.LinearMap
-public import Mathlib.Analysis.Normed.Operator.Compact.Basic
-public import Mathlib.Topology.Algebra.InfiniteSum.Basic
-public import Mathlib.Topology.Algebra.InfiniteSum.Module
-public import Mathlib.Topology.Algebra.InfiniteSum.Constructions
-public import Mathlib.Topology.Algebra.InfiniteSum.Order
-public import Mathlib.Analysis.Normed.Group.InfiniteSum
-public import SchwartzNuclear.HermiteFunctions
-public import SchwartzNuclear.SchwartzHermiteExpansion
-public import SchwartzNuclear.Basis1D
-public import SchwartzNuclear.SchwartzSlicing
-public import SchwartzNuclear.HermiteNuclear
-public import Nuclear.NuclearTensorProduct
-public import Nuclear.NuclearSpace
-public import GaussianField.SpectralTheorem
-public import GaussianField.NuclearSVD
-public import GaussianField.NuclearFactorization
-public import GaussianField.TargetFactorization
-public import GaussianField.Construction
-public import GaussianField.Properties
-public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
-public import Mathlib.MeasureTheory.Integral.Gamma
-public import Mathlib.Data.Nat.Factorial.DoubleFactorial
-public import Mathlib.Analysis.InnerProductSpace.Calculus
-public import Mathlib.Analysis.Calculus.ParametricIntegral
-public import GaussianField.StandardGaussianBridge
-public import SchwartzNuclear.HermiteWick
-public import Mathlib.Data.Nat.Choose.Multinomial
-public import Mathlib.MeasureTheory.Integral.DominatedConvergence
-public import Mathlib.MeasureTheory.Integral.Lebesgue.Markov
-public import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
-public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
-public import Nuclear.DyninMityagin
-public import Mathlib.MeasureTheory.Measure.Prokhorov
-public import Mathlib.MeasureTheory.Measure.LevyProkhorovMetric
-public import Mathlib.MeasureTheory.Measure.Comap
-public import Mathlib.MeasureTheory.Measure.Portmanteau
-public import Mathlib.MeasureTheory.Constructions.BorelSpace.Metrizable
-public import Mathlib.Topology.Sequences
-public import Mathlib.Topology.Metrizable.Basic
-public import Mathlib.Topology.TietzeExtension
-public import Mathlib.Probability.Distributions.Gaussian.Real
-
-@[expose] public section
+import Mathlib.Analysis.Complex.OperatorNorm
+import Mathlib.Topology.Algebra.Module.Equiv
+import Init
+import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
+import Mathlib.RingTheory.Polynomial.Hermite.Gaussian
+import Mathlib.Analysis.LocallyConvex.WithSeminorms
+import Mathlib.Analysis.Seminorm
+import Mathlib.Analysis.Convex.Gauge
+import Mathlib.Topology.Algebra.Module.LocallyConvex
+import Mathlib.Analysis.LocallyConvex.AbsConvex
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Analysis.InnerProductSpace.Adjoint
+import Mathlib.Analysis.InnerProductSpace.LinearMap
+import Mathlib.Analysis.Normed.Operator.Compact.Basic
+import Mathlib.Topology.Algebra.InfiniteSum.Basic
+import Mathlib.Topology.Algebra.InfiniteSum.Module
+import Mathlib.Topology.Algebra.InfiniteSum.Constructions
+import Mathlib.Topology.Algebra.InfiniteSum.Order
+import Mathlib.Analysis.Normed.Group.InfiniteSum
+import SchwartzNuclear.HermiteFunctions
+import SchwartzNuclear.SchwartzHermiteExpansion
+import SchwartzNuclear.Basis1D
+import SchwartzNuclear.SchwartzSlicing
+import SchwartzNuclear.HermiteNuclear
+import Nuclear.NuclearTensorProduct
+import Nuclear.NuclearSpace
+import GaussianField.SpectralTheorem
+import GaussianField.NuclearSVD
+import GaussianField.NuclearFactorization
+import GaussianField.TargetFactorization
+import GaussianField.Construction
+import GaussianField.Properties
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+import Mathlib.MeasureTheory.Integral.Gamma
+import Mathlib.Data.Nat.Factorial.DoubleFactorial
+import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.Analysis.Calculus.ParametricIntegral
+import GaussianField.StandardGaussianBridge
+import SchwartzNuclear.HermiteWick
+import Mathlib.Data.Nat.Choose.Multinomial
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import Mathlib.MeasureTheory.Integral.Lebesgue.Markov
+import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
+import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+import Nuclear.DyninMityagin
+import Mathlib.MeasureTheory.Measure.Prokhorov
+import Mathlib.MeasureTheory.Measure.LevyProkhorovMetric
+import Mathlib.MeasureTheory.Measure.Comap
+import Mathlib.MeasureTheory.Measure.Portmanteau
+import Mathlib.MeasureTheory.Constructions.BorelSpace.Metrizable
+import Mathlib.Topology.Sequences
+import Mathlib.Topology.Metrizable.Basic
+import Mathlib.Topology.TietzeExtension
+import Mathlib.Probability.Distributions.Gaussian.Real
 
 open scoped SchwartzMap
 

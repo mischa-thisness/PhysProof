@@ -1,9 +1,7 @@
-module
-
-public import OSReconstruction.ComplexLieGroups.Connectedness.ComplexInvariance.OrbitSetN1Geometry
-public import OSReconstruction.ComplexLieGroups.Connectedness.ComplexInvariance.QuadricConeImPos
-
-@[expose] public section
+/- Modified for PhysProof, 2026-12-26, from https://github.com/xiyin137/OSreconstruction commit cf0904e34a7c:
+only the file format changed; see CHANGES.md. -/
+import OSReconstruction.ComplexLieGroups.Connectedness.ComplexInvariance.OrbitSetN1Geometry
+import OSReconstruction.ComplexLieGroups.Connectedness.ComplexInvariance.QuadricConeImPos
 
 noncomputable section
 

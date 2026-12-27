@@ -2,12 +2,8 @@
 ported to Lean 4.37.0, unused declarations removed, some statements changed; see CHANGES.md. -/
 /- Modified for source distribution, 2026-09-10: unused declarations/imports
 and development comments removed; retained mathematical statements unchanged. -/
-module
-
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.Section43FourierLaplaceOrderedGeometry
-public import OSReconstruction.SCV.DistributionalEOWCutoff
-
-@[expose] public section
+import OSReconstruction.Wightman.Reconstruction.WickRotation.Section43FourierLaplaceOrderedGeometry
+import OSReconstruction.SCV.DistributionalEOWCutoff
 
 noncomputable section
 
@@ -75,6 +71,7 @@ noncomputable def section43TimeSpatialTensorCLM
         simp [section43NPointTimeSpatialTensor_apply, smul_eq_mul, mul_assoc] }
   cont :=
     (section43NPointTimeSpatialTensor_continuous d n).comp
+      (f := fun φ : SchwartzMap (Fin n → ℝ) ℂ => (φ, χ))
       (continuous_id.prodMk continuous_const)
 
 @[simp] theorem section43TimeSpatialTensorCLM_apply
@@ -104,6 +101,7 @@ noncomputable def section43TimeSpatialTensorSpatialCLM
           mul_left_comm] }
   cont :=
     (section43NPointTimeSpatialTensor_continuous d n).comp
+      (f := fun χ : SchwartzMap (Section43SpatialSpace d n) ℂ => (φ, χ))
       (continuous_const.prodMk continuous_id)
 
 @[simp] theorem section43TimeSpatialTensorSpatialCLM_apply

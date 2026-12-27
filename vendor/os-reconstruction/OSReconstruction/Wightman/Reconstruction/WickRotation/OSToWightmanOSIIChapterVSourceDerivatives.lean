@@ -2,15 +2,11 @@
 ported to Lean 4.37.0, unused declarations removed, some statements changed; see CHANGES.md. -/
 /- Modified for source distribution, 2026-09-10: unused declarations/imports
 and development comments removed; retained mathematical statements unchanged. -/
-module
-
-public import OSReconstruction.SCV.TranslationDifferentiation
-public import OSReconstruction.SCV.EuclideanWeylFrechet
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVSourceTaylor
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIConfigurationTranslation
-public import OSReconstruction.Wightman.Reconstruction.Core
-
-@[expose] public section
+import OSReconstruction.SCV.TranslationDifferentiation
+import OSReconstruction.SCV.EuclideanWeylFrechet
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVSourceTaylor
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIConfigurationTranslation
+import OSReconstruction.Wightman.Reconstruction.Core
 
 noncomputable section
 

@@ -1,14 +1,12 @@
+/- Modified for PhysProof, 2026-12-26, from https://github.com/xiyin137/OSreconstruction commit cf0904e34a7c:
+only the file format changed; see CHANGES.md. -/
 /-
 Copyright (c) 2026 ModularPhysics Contributors.
 Released under Apache 2.0 license.
 Authors: ModularPhysics Contributors
 -/
-module
-
-public import OSReconstruction.SCV.EuclideanWeylPoisson
-public import Mathlib.Analysis.Fourier.Convolution
-
-@[expose] public section
+import OSReconstruction.SCV.EuclideanWeylPoisson
+import Mathlib.Analysis.Fourier.Convolution
 
 /-!
 # Local Euclidean Weyl Representatives

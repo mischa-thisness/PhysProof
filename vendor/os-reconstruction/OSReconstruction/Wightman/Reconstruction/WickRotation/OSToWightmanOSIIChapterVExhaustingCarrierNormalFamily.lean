@@ -1,13 +1,11 @@
+/- Modified for PhysProof, 2026-12-26, from https://github.com/xiyin137/OSreconstruction commit cf0904e34a7c:
+only the file format changed; see CHANGES.md. -/
 /- Modified for source distribution, 2026-09-10: unused declarations/imports
 and development comments removed; retained mathematical statements unchanged. -/
-module
-
-public import Init
-public import OSReconstruction.SCV.LocallyUniformDistributionRepresentation
-public import OSReconstruction.SCV.EuclideanWeylFrechet
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVAnchoredOrderedTransport
-
-@[expose] public section
+import Init
+import OSReconstruction.SCV.LocallyUniformDistributionRepresentation
+import OSReconstruction.SCV.EuclideanWeylFrechet
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVAnchoredOrderedTransport
 
 noncomputable section
 

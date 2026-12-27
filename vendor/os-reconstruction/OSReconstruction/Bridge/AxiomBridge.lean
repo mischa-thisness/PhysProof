@@ -7,87 +7,83 @@ Copyright (c) 2025 ModularPhysics Contributors.
 Released under Apache 2.0 license.
 Authors: ModularPhysics Contributors
 -/
-module
-
-public import Init
-public import OSReconstruction.ComplexLieGroups.Connectedness.ComplexInvariance.Core
-public import OSReconstruction.ComplexLieGroups.Connectedness.ComplexInvariance.OrbitSetN1Geometry
-public import OSReconstruction.ComplexLieGroups.Connectedness.ComplexInvariance.OrbitSetN1Preconnected
-public import OSReconstruction.ComplexLieGroups.Connectedness.ComplexInvariance.Extend
-public import OSReconstruction.ComplexLieGroups.D1OrbitSet
-public import Mathlib.Analysis.Calculus.ContDiff.Operations
-public import Mathlib.Analysis.Calculus.Implicit
-public import Mathlib.LinearAlgebra.Reflection
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.LinearAlgebra.Basis.VectorSpace
-public import Mathlib.LinearAlgebra.Matrix.BilinearForm
-public import Mathlib.LinearAlgebra.Matrix.SchurComplement
-public import Mathlib.LinearAlgebra.QuadraticForm.Basic
-public import OSReconstruction.SCV.IdentityTheorem
-public import Mathlib.LinearAlgebra.Basis.Defs
-public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
-public import Mathlib.Geometry.Manifold.Algebra.LieGroup
-public import Mathlib.Geometry.Manifold.Instances.UnitsOfNormedAlgebra
-public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
-public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
-public import Mathlib.Topology.Algebra.Group.Matrix
-public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Analysis.Matrix.Normed
-public import Mathlib.Analysis.Normed.Module.Connected
-public import Mathlib.Algebra.Polynomial.Roots
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-public import Mathlib.Topology.UnitInterval
-public import Mathlib.Analysis.Normed.Group.Bounded
-public import Mathlib.GroupTheory.GroupAction.MultipleTransitivity
-public import Mathlib.LinearAlgebra.Matrix.Permutation
-public import Mathlib.Analysis.Convex.PathConnected
-public import Mathlib.Analysis.Normed.Module.FiniteDimension
-public import Mathlib.LinearAlgebra.Dimension.Free
-public import Mathlib.Algebra.MvPolynomial.Basic
-public import OSReconstruction.ComplexLieGroups.SOConnected
-public import Mathlib.Algebra.MvPolynomial.Funext
-public import Mathlib.Analysis.Real.Sqrt
-public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.Analysis.Matrix.PosDef
-public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Data.Fintype.Sort
-public import Mathlib.LinearAlgebra.ExteriorAlgebra.Basis
-public import Mathlib.LinearAlgebra.ExteriorPower.Basis
-public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
-public import Mathlib.Analysis.Calculus.FDeriv.Bilinear
-public import Mathlib.Analysis.Normed.Group.Submodule
-public import Mathlib.LinearAlgebra.Matrix.Gershgorin
-public import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
-public import Mathlib.LinearAlgebra.Basis.Bilinear
-public import Mathlib.LinearAlgebra.Basis.SMul
-public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
-public import Mathlib.FieldTheory.IsAlgClosed.Basic
-public import Mathlib.LinearAlgebra.Dual.Lemmas
-public import Mathlib.LinearAlgebra.Quotient.Bilinear
-public import Mathlib.Topology.LocallyConstant.Basic
-public import OSReconstruction.SCV.TotallyRealIdentity
-public import OSReconstruction.ComplexLieGroups.JostPoints
-public import OSReconstruction.SCV.DistributionalUniqueness
-public import OSReconstruction.Wightman.Reconstruction.ForwardTubeDistributions
-public import OSReconstruction.ComplexLieGroups.Connectedness.BHWPermutation.PermutationBoundary
-public import OSReconstruction.ComplexLieGroups.Connectedness.BHWPermutation.LorentzSliceBoundary
-public import OSReconstruction.SCV.DistributionalEOWKernelRecovery
-public import OSReconstruction.SCV.TubeDomainExtension
-public import OSReconstruction.SCV.DistributionalEOWSupport
-public import Mathlib.Topology.MetricSpace.Thickening
-public import OSReconstruction.ComplexLieGroups.BHWCore
-public import OSReconstruction.Wightman.Spacetime.Metric
-public import OSReconstruction.Wightman.Groups.Lorentz
-public import Mathlib.Analysis.Calculus.FDeriv.Mul
-public import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
-public import Mathlib.LinearAlgebra.Matrix.Polynomial
-public import Mathlib.LinearAlgebra.Matrix.Rank
-public import Mathlib.RingTheory.MatrixPolynomialAlgebra
-public import OSReconstruction.ComplexLieGroups.AdjacentOverlapWitness
-public import OSReconstruction.ComplexLieGroups.Connectedness.ForwardTubeDomain
-public import Mathlib.GroupTheory.Perm.Fin
-
-@[expose] public section
+import Init
+import OSReconstruction.ComplexLieGroups.Connectedness.ComplexInvariance.Core
+import OSReconstruction.ComplexLieGroups.Connectedness.ComplexInvariance.OrbitSetN1Geometry
+import OSReconstruction.ComplexLieGroups.Connectedness.ComplexInvariance.OrbitSetN1Preconnected
+import OSReconstruction.ComplexLieGroups.Connectedness.ComplexInvariance.Extend
+import OSReconstruction.ComplexLieGroups.D1OrbitSet
+import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.Calculus.Implicit
+import Mathlib.LinearAlgebra.Reflection
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.LinearAlgebra.Basis.VectorSpace
+import Mathlib.LinearAlgebra.Matrix.BilinearForm
+import Mathlib.LinearAlgebra.Matrix.SchurComplement
+import Mathlib.LinearAlgebra.QuadraticForm.Basic
+import OSReconstruction.SCV.IdentityTheorem
+import Mathlib.LinearAlgebra.Basis.Defs
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
+import Mathlib.Geometry.Manifold.Algebra.LieGroup
+import Mathlib.Geometry.Manifold.Instances.UnitsOfNormedAlgebra
+import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import Mathlib.Topology.Algebra.Group.Matrix
+import Mathlib.Analysis.Complex.Basic
+import Mathlib.Analysis.Matrix.Normed
+import Mathlib.Analysis.Normed.Module.Connected
+import Mathlib.Algebra.Polynomial.Roots
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.Topology.UnitInterval
+import Mathlib.Analysis.Normed.Group.Bounded
+import Mathlib.GroupTheory.GroupAction.MultipleTransitivity
+import Mathlib.LinearAlgebra.Matrix.Permutation
+import Mathlib.Analysis.Convex.PathConnected
+import Mathlib.Analysis.Normed.Module.FiniteDimension
+import Mathlib.LinearAlgebra.Dimension.Free
+import Mathlib.Algebra.MvPolynomial.Basic
+import OSReconstruction.ComplexLieGroups.SOConnected
+import Mathlib.Algebra.MvPolynomial.Funext
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.Matrix.PosDef
+import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Data.Fintype.Sort
+import Mathlib.LinearAlgebra.ExteriorAlgebra.Basis
+import Mathlib.LinearAlgebra.ExteriorPower.Basis
+import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
+import Mathlib.Analysis.Calculus.FDeriv.Bilinear
+import Mathlib.Analysis.Normed.Group.Submodule
+import Mathlib.LinearAlgebra.Matrix.Gershgorin
+import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
+import Mathlib.LinearAlgebra.Basis.Bilinear
+import Mathlib.LinearAlgebra.Basis.SMul
+import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
+import Mathlib.FieldTheory.IsAlgClosed.Basic
+import Mathlib.LinearAlgebra.Dual.Lemmas
+import Mathlib.LinearAlgebra.Quotient.Bilinear
+import Mathlib.Topology.LocallyConstant.Basic
+import OSReconstruction.SCV.TotallyRealIdentity
+import OSReconstruction.ComplexLieGroups.JostPoints
+import OSReconstruction.SCV.DistributionalUniqueness
+import OSReconstruction.Wightman.Reconstruction.ForwardTubeDistributions
+import OSReconstruction.ComplexLieGroups.Connectedness.BHWPermutation.PermutationBoundary
+import OSReconstruction.ComplexLieGroups.Connectedness.BHWPermutation.LorentzSliceBoundary
+import OSReconstruction.SCV.DistributionalEOWKernelRecovery
+import OSReconstruction.SCV.TubeDomainExtension
+import OSReconstruction.SCV.DistributionalEOWSupport
+import Mathlib.Topology.MetricSpace.Thickening
+import OSReconstruction.ComplexLieGroups.BHWCore
+import OSReconstruction.Wightman.Spacetime.Metric
+import OSReconstruction.Wightman.Groups.Lorentz
+import Mathlib.Analysis.Calculus.FDeriv.Mul
+import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
+import Mathlib.LinearAlgebra.Matrix.Polynomial
+import Mathlib.LinearAlgebra.Matrix.Rank
+import Mathlib.RingTheory.MatrixPolynomialAlgebra
+import OSReconstruction.ComplexLieGroups.AdjacentOverlapWitness
+import OSReconstruction.ComplexLieGroups.Connectedness.ForwardTubeDomain
+import Mathlib.GroupTheory.Perm.Fin
 
 noncomputable section
 

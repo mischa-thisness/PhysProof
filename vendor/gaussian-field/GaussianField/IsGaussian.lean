@@ -1,3 +1,5 @@
+/- Modified for PhysProof, 2026-12-26, from https://github.com/mrdouglasny/gaussian-field commit e28a381288f0:
+only the file format changed; see CHANGES.md. -/
 /-
 Copyright (c) 2026 Michael R. Douglas. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
@@ -30,14 +32,10 @@ every such `L` is evaluation at some `f ∈ E`:
 Our existing `pairing_is_gaussian` then immediately gives the result.
 -/
 
-module
-
-public import GaussianField.Properties
-public import Mathlib.Probability.Distributions.Gaussian.Basic
-public import Mathlib.Topology.Algebra.Module.Spaces.WeakDual
-public import Mathlib.LinearAlgebra.Dual.Lemmas
-
-@[expose] public section
+import GaussianField.Properties
+import Mathlib.Probability.Distributions.Gaussian.Basic
+import Mathlib.Topology.Algebra.Module.Spaces.WeakDual
+import Mathlib.LinearAlgebra.Dual.Lemmas
 
 noncomputable section
 

@@ -1,13 +1,11 @@
+/- Modified for PhysProof, 2026-12-27, from https://github.com/xiyin137/OSreconstruction commit cf0904e34a7c:
+file format changed, proofs adapted to it; see CHANGES.md. -/
 /- Modified for source distribution, 2026-09-10: unused declarations/imports
 and development comments removed; retained mathematical statements unchanged. -/
-module
-
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIBlockRadialSelectedBlockPositiveSource
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIBlockRadialPartialKernelRealEdge
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVReducedSchwinger
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVCompactTimeSource
-
-@[expose] public section
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIBlockRadialSelectedBlockPositiveSource
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIBlockRadialPartialKernelRealEdge
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVReducedSchwinger
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVCompactTimeSource
 
 noncomputable section
 
@@ -185,7 +183,7 @@ theorem osiiStep4CenteredPartialConvolutionKernelFullSource_apply_eq_integral_se
     (d + 1) (n + 1 + m) hrho center y y'
       (flattenCLEquivReal (n + 1 + m) (d + 1) xi)
       (osiiStep4SelectedBlockIndex n m)]
-  congr 1
+  refine congrArg (fun r : Real => (r : Complex)) ?_
   apply integral_congr_ae
   filter_upwards with x'
   simp only [flattenCLEquivReal_apply, Equiv.symm_apply_apply]
@@ -506,7 +504,7 @@ theorem osiiStep4SelectedBlockLeftPartialSource_apply_eq_prod
         ext mu
         simp [eta']
       rw [hreal, heta, heta']
-      norm_cast
+      refine congrArg (fun r : Real => (r : Complex)) ?_
       change
         osiiStep4ComplexBlockPartialConvolutionKernel (d + 1) rho
             (osiiStep4ComplexOfRealImag

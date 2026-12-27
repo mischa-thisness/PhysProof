@@ -2,13 +2,9 @@
 ported to Lean 4.37.0, unused declarations removed, some statements changed; see CHANGES.md. -/
 /- Modified for source distribution, 2026-09-10: unused declarations/imports
 and development comments removed; retained mathematical statements unchanged. -/
-module
-
-public import Mathlib.Topology.MetricSpace.Thickening
-public import OSReconstruction.SCV.SeparatelyAnalytic
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIITimeShiftedConvolution
-
-@[expose] public section
+import Mathlib.Topology.MetricSpace.Thickening
+import OSReconstruction.SCV.SeparatelyAnalytic
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIITimeShiftedConvolution
 
 noncomputable section
 
@@ -493,6 +489,7 @@ theorem continuous_osiiStageMovingSliceIntegrand_fixed
   rw [← continuousOn_univ]
   exact
     (continuousOn_osiiStageMovingSliceIntegrand A ρ F).comp
+      (f := fun τ : Fin k → ℝ => (z, τ))
       (continuous_const.prodMk continuous_id).continuousOn
       (fun τ _ => ⟨hz, Set.mem_univ τ⟩)
 
@@ -562,6 +559,7 @@ theorem differentiableAt_osiiStageMovingSliceScalar_update
         S := by
     exact
       (continuousOn_osiiStageMovingSliceIntegrand A ρ F).comp
+        (f := fun p : ℂ × (Fin k → ℝ) => (Function.update z i p.1, p.2))
         (continuous_osiiCoordinateUpdate_prod z i).continuousOn hmapS
   obtain ⟨M₀, hM₀⟩ :=
     hS.exists_bound_of_continuousOn hG_cont
@@ -605,6 +603,7 @@ theorem differentiableAt_osiiStageMovingSliceScalar_update
           (Metric.closedBall (z i) ε ×ˢ Set.univ) := by
       exact
         (continuousOn_osiiStageMovingSliceIntegrand A ρ F).comp
+          (f := fun p : ℂ × (Fin k → ℝ) => (Function.update z i p.1, p.2))
           (continuous_osiiCoordinateUpdate_prod z i).continuousOn
           (fun p hp =>
             ⟨hupdate_mem p.1

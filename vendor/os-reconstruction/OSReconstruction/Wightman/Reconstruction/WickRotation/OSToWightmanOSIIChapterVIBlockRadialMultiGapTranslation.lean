@@ -1,10 +1,8 @@
-module
-
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIBlockRadialMultiGapSelectedSource
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIAxisPairChronologicalTranslation
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIConfigurationTranslation
-
-@[expose] public section
+/- Modified for PhysProof, 2026-12-27, from https://github.com/xiyin137/OSreconstruction commit cf0904e34a7c:
+file format changed, proofs adapted to it; see CHANGES.md. -/
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIBlockRadialMultiGapSelectedSource
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIAxisPairChronologicalTranslation
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIConfigurationTranslation
 
 /-!
 # OS II Chapter VI: Radial Multi-Gap Translations
@@ -259,7 +257,7 @@ theorem translateConfiguration_radialEndpoint_axisPairGaps
     simp [sub_eq_add_neg]
   rw [hu, hred]
   simp only [hzero, sub_zero]
-  congr 1
+  refine congrArg₂ (· * ·) rfl ?_
   rw [
     osiiStep4CenteredPartialConvolutionKernelFullSource_apply,
     osiiStep4CenteredPartialConvolutionKernelFullSource_apply]
