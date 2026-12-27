@@ -130,8 +130,8 @@ theorem layeredOrder_chain_card_le_three (s : Finset α)
     · intro x hx y hy hxy
       by_contra hne
       rcases hs x hx y hy hne with h | h
-      · exact absurd (mono _ _ h) (by simp only at hxy; omega)
-      · exact absurd (mono _ _ h) (by simp only at hxy; omega)
+      · exact absurd (mono _ _ h) (by omega)
+      · exact absurd (mono _ _ h) (by omega)
   simpa using hc
 
 end
@@ -180,7 +180,7 @@ theorem layeredOrders_ncard {A B C : Finset α} (hAB : Disjoint A B) (hAC : Disj
     constructor
     · rintro ⟨R, S, rfl⟩
       refine ⟨T.filter (fun p => (p.1 ∈ A ∧ R p.1 p.2) ∨ (p.1 ∈ B ∧ S p.1 p.2)), ?_, ?_⟩
-      · simp
+      · exact Finset.mem_coe.mpr (Finset.mem_powerset.mpr (Finset.filter_subset _ _))
       · refine (layeredOrder_eq_iff hAB hAC hBC _ _ _ _).mpr ⟨fun a ha b hb => ?_,
           fun b hb c hc => ?_⟩
         · simp [T, ha, hb, Finset.disjoint_left.mp hAB ha]
@@ -199,7 +199,7 @@ theorem layeredOrders_ncard {A B C : Finset α} (hAB : Disjoint A B) (hAC : Disj
       · exact h2 x (Finset.mem_product.mp hp).1 y (Finset.mem_product.mp hp).2
     ext p
     exact ⟨fun hp => (key p (hE' hp)).mp hp, fun hp => (key p (hF' hp)).mpr hp⟩
-  rw [himg, Set.ncard_image_of_injOn hinj, Set.ncard_coe_finset, Finset.card_powerset,
+  rw [himg, hinj.ncard_image, Set.ncard_coe_finset, Finset.card_powerset,
     Finset.card_union_of_disjoint hdisj, Finset.card_product, Finset.card_product]
   congr 1
   ring

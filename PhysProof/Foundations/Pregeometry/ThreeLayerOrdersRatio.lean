@@ -206,6 +206,17 @@ theorem threeChain_fraction_tendsto_one :
   rw [eq_div_iff hp.ne', sub_mul, one_mul, div_mul_cancel₀ _ hp.ne']
   linarith
 
+theorem eighth_mul_add_le_half_mul_half {n : ℕ} (hn : 48 ≤ n) :
+    n / 8 * n + n ≤ (n / 2) * ((n + 1) / 2) := by
+  have ha : 4 * (n / 8) ≤ n / 2 := by omega
+  have hb : n ≤ 2 * (n / 2) + 1 := by omega
+  have hc : n / 2 ≤ (n + 1) / 2 := by omega
+  have hd : 24 ≤ n / 2 := by omega
+  refine le_trans ?_ (Nat.mul_le_mul_left _ hc)
+  generalize n / 8 = q at ha ⊢
+  generalize n / 2 = m at ha hb hd ⊢
+  nlinarith [Nat.mul_le_mul_left (q + 1) hb, Nat.mul_le_mul_right (2 * m + 1) ha]
+
 theorem factorial_mul_two_pow_le_orderCount {n : ℕ} (hn : 48 ≤ n) :
     n.factorial * 2 ^ n ≤ orderCount n := by
   have h1 : n ≤ 2 ^ (n / 8) := by
@@ -214,18 +225,10 @@ theorem factorial_mul_two_pow_le_orderCount {n : ℕ} (hn : 48 ≤ n) :
   have h2 : n.factorial ≤ 2 ^ (n / 8 * n) := by
     rw [pow_mul]
     exact (Nat.factorial_le_pow n).trans (Nat.pow_le_pow_left h1 n)
-  have h3 : n / 8 * n + n ≤ (n / 2) * ((n + 1) / 2) := by
-    have ha : 4 * (n / 8) ≤ n / 2 := by omega
-    have hb : n ≤ 2 * (n / 2) + 1 := by omega
-    have hc : n / 2 ≤ (n + 1) / 2 := by omega
-    have hd : 24 ≤ n / 2 := by omega
-    refine le_trans ?_ (Nat.mul_le_mul_left _ hc)
-    generalize n / 8 = q at ha ⊢
-    generalize n / 2 = m at ha hb hd ⊢
-    nlinarith [Nat.mul_le_mul_left (q + 1) hb, Nat.mul_le_mul_right (2 * m + 1) ha]
   calc n.factorial * 2 ^ n ≤ 2 ^ (n / 8 * n) * 2 ^ n := Nat.mul_le_mul_right _ h2
     _ = 2 ^ (n / 8 * n + n) := (pow_add _ _ _).symm
-    _ ≤ 2 ^ ((n / 2) * ((n + 1) / 2)) := Nat.pow_le_pow_right (by norm_num) h3
+    _ ≤ 2 ^ ((n / 2) * ((n + 1) / 2)) := Nat.pow_le_pow_right (by norm_num)
+        (eighth_mul_add_le_half_mul_half hn)
     _ ≤ orderCount n := two_pow_half_mul_half_le_card_partialOrder n
 
 theorem totalOrder_fraction_tendsto_zero :

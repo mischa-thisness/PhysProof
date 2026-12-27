@@ -239,7 +239,7 @@ theorem choose_mul_choose_mul_pow_le_ncard {m : ℕ} (hm : 0 < m) (k : ℕ) :
       ((2 ^ k - 1) ^ m * (2 ^ (Fintype.card α - m - k) - 1) ^ m)) ≤
     {P : PartialOrder α | FullThreeLayer P}.ncard := by
   haveI := finite_partialOrder (α := α)
-  rw [← card_layerCodes, ← Set.ncard_coe_finset, ← Set.ncard_image_of_injOn (decodeLayers_injOn hm)]
+  rw [← card_layerCodes, ← Set.ncard_coe_finset, ← (decodeLayers_injOn hm).ncard_image]
   refine Set.ncard_le_ncard ?_ (Set.toFinite _)
   rintro P ⟨c, hc, rfl⟩
   exact ⟨_, _, _, _, _, _, _, _, (layerCodes_full hm (Finset.mem_coe.mp hc)).2.2.2, rfl⟩
