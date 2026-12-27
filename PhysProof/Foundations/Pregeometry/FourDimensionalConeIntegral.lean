@@ -166,7 +166,7 @@ theorem direction_integral {F : Mink4 → ℝ} (hF : Continuous F) (hc : HasComp
     rw [integral_indicator (measurableSet_Ioc.prod measurableSet_Ioc), Measure.volume_eq_prod,
       setIntegral_prod k hks, intervalIntegral.integral_of_le hR]
     refine setIntegral_congr_fun measurableSet_Ioc fun p _ => ?_
-    dsimp only
+    beta_reduce
     rw [intervalIntegral.integral_of_le hR]
   rw [h1, integral_nullPlane g, integral_congr_ae hae, h2]
   simp only [k, intervalIntegral.integral_const_mul]
@@ -176,8 +176,8 @@ theorem cone_integral {F : Mink4 → ℝ} (hF : Continuous F) (hc : HasCompactSu
     (hR : 0 ≤ R)
     (hz : ∀ (ω : Dir3) (p q : ℝ), 0 ≤ p → 0 ≤ q → (R ≤ p ∨ R ≤ q) →
       F (coneMap ω (p, q)) = 0) :
-    (∫ y in pastCone4, F y) = 1 / 16 * ∫ ω : Dir3, ∫ p in (0 : ℝ)..R, ∫ q in (0 : ℝ)..R,
-      (p - q) ^ 2 * F (coneMap ω (p, q)) ∂dirLaw := by
+    (∫ y in pastCone4, F y) = 1 / 16 * ∫ ω : Dir3, (∫ p in (0 : ℝ)..R, ∫ q in (0 : ℝ)..R,
+      (p - q) ^ 2 * F (coneMap ω (p, q))) ∂dirLaw := by
   have hi : Integrable (pastCone4.indicator F) :=
     (hF.integrable_of_hasCompactSupport hc).indicator isClosed_pastCone4.measurableSet
   have hi' : Integrable (pastCone4.indicator F)
