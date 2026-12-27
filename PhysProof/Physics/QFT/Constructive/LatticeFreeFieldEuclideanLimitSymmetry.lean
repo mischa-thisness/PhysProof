@@ -41,6 +41,7 @@ theorem tendsto_integral_abs_sub {G : ι → α → ℝ} {g : α → ℝ} (hG0 :
   have hq : Integrable (fun x => G i x - g x) μ := hi.sub hg
   rw [← integral_const_mul, ← integral_sub hi hg, ← integral_add (hp.const_mul 2) hq]
   refine integral_congr_ae (Eventually.of_forall fun x => ?_)
+  beta_reduce
   rcases le_total (g x) (G i x) with h | h
   · rw [max_eq_right (by linarith), abs_of_nonneg (by linarith)]
     ring
