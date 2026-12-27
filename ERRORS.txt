@@ -1,5 +1,5 @@
 branch claude/burst-axioms-a
-commit 4069fc7a51360a99dbfffe9bbac6bacccd0d4c68
+commit 5c4155cc529a78d3fbb90b42c53b37d7a20e259d
 base   87dc11c5903f862425c62882127b18f743f641ce
 
 PASS    PhysProof/CategoryTheory/CechSetCohomologyTriviality.lean
@@ -50,20 +50,21 @@ FAIL    PhysProof/Physics/Gravity/NullConeConformalCausal.lean
 BLOCKED PhysProof/Physics/Gravity/NullConeConformalDeSitter.lean  by PhysProof.Physics.Gravity.NullConeConformalCausal
 PASS    PhysProof/Physics/Gravity/NullConeConformalField.lean
 PASS    PhysProof/Physics/Gravity/NullConeConformalSignature.lean
-BLOCKED PhysProof/Physics/QFT/Constructive/HypercubicLimitCounterexample.lean  by PhysProof.Physics.QFT.Constructive.LatticeContinuumSymmetry
+FAIL    PhysProof/Physics/QFT/Constructive/HypercubicLimitCounterexample.lean
 PASS    PhysProof/Physics/QFT/Constructive/HypercubicRotationDensity.lean
-FAIL    PhysProof/Physics/QFT/Constructive/LatticeContinuumSymmetry.lean
+PASS    PhysProof/Physics/QFT/Constructive/LatticeContinuumSymmetry.lean
 PASS    PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimit.lean
 PASS    PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitAnisotropy.lean
 PASS    PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitPropagator.lean
 PASS    PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitRate.lean
-FAIL    PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitRiemann.lean
-BLOCKED PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitSites.lean  by PhysProof.Physics.QFT.Constructive.LatticeFreeFieldEuclideanLimitRiemann
-BLOCKED PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitSymmetry.lean  by PhysProof.Physics.QFT.Constructive.LatticeFreeFieldEuclideanLimitRiemann
+PASS    PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitRiemann.lean
+PASS    PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitRotation.lean
+PASS    PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitSites.lean
+FAIL    PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitSymmetry.lean
 PASS    PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitWick.lean
 PASS    PhysProof/Physics/QFT/Constructive/SchwartzEuclideanOrbit.lean
 
-passed 46, failed 7, blocked 7 (a file is blocked if a file it imports failed)  32s
+passed 50, failed 7, blocked 4 (a file is blocked if a file it imports failed)  97s
 
 
 info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiCounterexample.lean:41:2: Try this:
@@ -82,10 +83,20 @@ info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:1
 uses `this`, which was modified by the flexible tactic `simp` on line 111!
 info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:115:6: `exact hs.ne' this`
 uses `this`, which was modified by the flexible tactic `simp` on line 114!
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalPolar.lean:204:10: Tactic `rewrite` failed: Did not find an occurrence of the pattern
-  ∑ i ∈ ?m.226, ∫ (a : Sphere2), ((fun x ↦ x.ofLp i * x.ofLp i) ∘ Subtype.val) a ∂sphereMeasure
-in the target expression
-  ∑ k, ∫ (ω : Sphere2), (↑ω).ofLp k * (↑ω).ofLp k ∂sphereMeasure = 4 * Real.pi
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalPolar.lean:214:12: Tactic `rewrite` failed: motive is not type correct:
+  fun _a ↦ ∑ k, (↑ω).ofLp k * (↑ω).ofLp k = _a
+Error: Application type mismatch: The argument
+  ω
+has type
+  Sphere2
+but is expected to have type
+  { x // x ∈ sphere 0 _a }
+in the application
+  ↑ω
+
+Explanation: The rewrite tactic rewrites an expression 'e' using an equality 'a = b' by the following process. First, it looks for all 'a' in 'e'. Second, it tries to abstract these occurrences of 'a' to create a function 'm := fun _a => ...', called the *motive*, with the property that 'm a' is definitionally equal to 'e'. Third, we observe that 'congrArg' implies that 'm a = m b', which can be used with lemmas such as 'Eq.mpr' to change the goal. However, if 'e' depends on specific properties of 'a', then the motive 'm' might not typecheck.
+
+Possible solutions: use rewrite's 'occs' configuration option to limit which occurrences are rewritten, or use 'simp' or 'conv' mode, which have strategies for certain kinds of dependencies (these tactics can handle proofs and 'Decidable' instances whose types depend on the rewritten term, and 'simp' can apply user-defined '@[congr]' theorems as well).
 
 i : Fin 3
 hoff : ∀ (i j : Fin 3), i ≠ j → ∫ (ω : Sphere2), (↑ω).ofLp i * (↑ω).ofLp j ∂sphereMeasure = 0
@@ -93,179 +104,42 @@ hd :
   ∀ (k : Fin 3),
     ∫ (ω : Sphere2), (↑ω).ofLp k * (↑ω).ofLp k ∂sphereMeasure =
       ∫ (ω : Sphere2), (↑ω).ofLp i * (↑ω).ofLp i ∂sphereMeasure
-⊢ ∑ k, ∫ (ω : Sphere2), (↑ω).ofLp k * (↑ω).ofLp k ∂sphereMeasure = 4 * Real.pi
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalPolar.lean:230:32: Unknown constant `EuclideanSpace.single_apply`
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalPolar.lean:233:34: Unknown constant `ContinuousLinearMap.sum_apply`
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalPolar.lean:233:65: Unknown constant `ContinuousLinearMap.smul_apply`
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalPolar.lean:236:43: Type mismatch
-  Finset.sum_congr rfl fun j x ↦ ?m.536
-has type
-  Finset.sum ?m.533 ?m.530 = Finset.sum ?m.533 ?m.531
-but is expected to have type
-  x.ofLp i * (∑ x_1, x.ofLp x_1 • B (EuclideanSpace.single x_1 1)) (EuclideanSpace.single i 1) =
-    ∑ x_1, x.ofLp x_1 * x.ofLp i * (B (EuclideanSpace.single x_1 1)) (EuclideanSpace.single i 1)
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalPolar.lean:237:4: No goals to be solved
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalPolar.lean:224:69: unsolved goals
-B : Space3 →L[ℝ] Space3 →L[ℝ] ℝ
-hexp :
-  ∀ (x : Space3), (B x) x = ∑ i, ∑ j, x.ofLp i * x.ofLp j * (B (EuclideanSpace.single i 1)) (EuclideanSpace.single j 1)
-hint :
-  ∀ (i j : Fin 3),
-    Integrable (fun ω ↦ (↑ω).ofLp i * (↑ω).ofLp j * (B (EuclideanSpace.single i 1)) (EuclideanSpace.single j 1))
-      sphereMeasure
-i : Fin 3
-x✝ : i ∈ Finset.univ
-⊢ 4 * Real.pi / 3 * (B (EuclideanSpace.single i 1)) (EuclideanSpace.single i 1) =
-    4 * Real.pi / 3 *
-      ∑ x,
-        ∑ x_1,
-          (EuclideanSpace.single i 1).ofLp x * (EuclideanSpace.single i 1).ofLp x_1 *
-            (B (EuclideanSpace.single x 1)) (EuclideanSpace.single x_1 1)
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalPolar.lean:259:0: integral_sphere_quadratic contains sorry
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalPolar.lean:260:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.BenincasaDowkerFourDimensional.integral_sphere_quadratic' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalQuadrant.lean:31:36: `fun_prop` was unable to prove `Continuous[?m.62, ?m.45] ?m.41`
-
-Issues:
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalQuadrant.lean:31:85: `fun_prop` was unable to prove `Continuous[?m.62, ?m.63] ?m.59`
-
-Issues:
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalQuadrant.lean:100:62: Tactic `rewrite` failed: Did not find an occurrence of the pattern
-  quadrantIntegral (G + H)
-in the target expression
-  (quadrantIntegral fun p ↦ G p + H p) =
-    ∫ (p : ℝ × ℝ), G p ∂(volume.restrict (Ioi 0)).prod (volume.restrict (Ioi 0)) +
-      ∫ (p : ℝ × ℝ), H p ∂(volume.restrict (Ioi 0)).prod (volume.restrict (Ioi 0))
-
-R : ℝ
-G H : ℝ × ℝ → ℝ
-hc : Continuous G
-hz : VanishesOutside R G
-hc' : Continuous H
-hz' : VanishesOutside R H
-hs : VanishesOutside R fun p ↦ G p + H p
-⊢ (quadrantIntegral fun p ↦ G p + H p) =
-    ∫ (p : ℝ × ℝ), G p ∂(volume.restrict (Ioi 0)).prod (volume.restrict (Ioi 0)) +
-      ∫ (p : ℝ × ℝ), H p ∂(volume.restrict (Ioi 0)).prod (volume.restrict (Ioi 0))
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalQuadrant.lean:138:4: Tactic `rewrite` failed: Did not find an occurrence of the pattern
-  quadrantIntegral
-    ((fun p ↦ 6 * p.2 ^ 2 * coneKernel b p * F p) + fun p ↦
-      p.1 ^ 3 * p.2 ^ 2 * coneGauss b p * derivU (derivU (derivU F)) p)
-in the target expression
-  (quadrantIntegral fun p ↦
-      6 * p.2 ^ 2 * coneKernel b p * F p + p.1 ^ 3 * p.2 ^ 2 * coneGauss b p * derivU (derivU (derivU F)) p) =
-    0
-
-R : ℝ
-F : ℝ × ℝ → ℝ
-hF : ContDiff ℝ ∞ F
-hz : VanishesOutside R F
-b : ℝ
-k1 : Continuous (coneKernel b)
-k2 : Continuous (coneGauss b)
-f0 : Continuous F
-f3 : Continuous (derivU (derivU (derivU F)))
-z3 : VanishesOutside R (derivU (derivU (derivU F)))
-c1 : Continuous fun p ↦ 6 * p.2 ^ 2 * coneKernel b p * F p
-c2 : Continuous fun p ↦ p.1 ^ 3 * p.2 ^ 2 * coneGauss b p * derivU (derivU (derivU F)) p
-s1 : VanishesOutside R fun p ↦ 6 * p.2 ^ 2 * coneKernel b p * F p
-s2 : VanishesOutside R fun p ↦ p.1 ^ 3 * p.2 ^ 2 * coneGauss b p * derivU (derivU (derivU F)) p
-⊢ (quadrantIntegral fun p ↦
-      6 * p.2 ^ 2 * coneKernel b p * F p + p.1 ^ 3 * p.2 ^ 2 * coneGauss b p * derivU (derivU (derivU F)) p) =
-    0
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalQuadrant.lean:182:9: typeclass instance problem is stuck
+hk : ∀ (k : Fin 3), Integrable (fun ω ↦ (↑ω).ofLp k * (↑ω).ofLp k) sphereMeasure
+ω : Sphere2
+hω : ‖↑ω‖ = 1
+h2 : 1 = ∑ i, (↑ω).ofLp i ^ 2
+⊢ ∑ k, (↑ω).ofLp k * (↑ω).ofLp k = 1
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalPolar.lean:261:0: integral_sphere_quadratic contains sorry
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalPolar.lean:262:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.BenincasaDowkerFourDimensional.integral_sphere_quadratic' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalQuadrant.lean:161:9: typeclass instance problem is stuck
   NormedSpace ℝ ?m.771
 
 Note: Lean will not try to resolve this typeclass instance problem because the second and fourth type arguments to `NormedSpace` contain metavariables. These arguments must be fully determined before Lean will try to resolve the typeclass.
 
 Hint: Adding type annotations and supplying implicit arguments to functions can give Lean more information for typeclass resolution. For example, if you have a variable `x` that you intend to be a `Nat`, but Lean reports it as having an unresolved type like `?m`, replacing `x` with `(x : Nat)` can get typeclass resolution un-stuck.
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalQuadrant.lean:208:4: Tactic `rewrite` failed: Did not find an occurrence of the pattern
-  quadrantIntegral ((fun p ↦ 6 * p.1 * p.2 * coneKernel b p * F p) + fun p ↦ mixedWeight b p * derivU F p)
-in the target expression
-  (quadrantIntegral fun p ↦ 6 * p.1 * p.2 * coneKernel b p * F p + mixedWeight b p * derivU F p) = 0
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalQuadrant.lean:193:9: typeclass instance problem is stuck
+  NormedSpace ℝ ?m.771
 
-R : ℝ
-F : ℝ × ℝ → ℝ
-hF : ContDiff ℝ ∞ F
-hz : VanishesOutside R F
-b : ℝ
-k1 : Continuous (coneKernel b)
-k2 : Continuous (mixedWeight b)
-f0 : Continuous F
-f1 : Continuous (derivU F)
-c1 : Continuous fun p ↦ 6 * p.1 * p.2 * coneKernel b p * F p
-c2 : Continuous fun p ↦ mixedWeight b p * derivU F p
-s1 : VanishesOutside R fun p ↦ 6 * p.1 * p.2 * coneKernel b p * F p
-s2 : VanishesOutside R fun p ↦ mixedWeight b p * derivU F p
-⊢ (quadrantIntegral fun p ↦ 6 * p.1 * p.2 * coneKernel b p * F p + mixedWeight b p * derivU F p) = 0
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalQuadrant.lean:324:44: Tactic `rewrite` failed: Did not find an occurrence of the pattern
-  (quadrantIntegral fun p ↦ b ^ 2 * (6 * p.2 ^ 2 * coneKernel b p * F p)) +
-    quadrantIntegral
-      ((fun p ↦ b ^ 2 * (6 * p.1 ^ 2 * coneKernel b p * F p)) + fun p ↦
-        -2 * b ^ 2 * (6 * p.1 * p.2 * coneKernel b p * F p))
-in the target expression
-  quadrantMean F b =
-    (quadrantIntegral fun p ↦ b ^ 2 * (6 * p.2 ^ 2 * coneKernel b p * F p)) +
-      quadrantIntegral fun p ↦
-        b ^ 2 * (6 * p.1 ^ 2 * coneKernel b p * F p) + -2 * b ^ 2 * (6 * p.1 * p.2 * coneKernel b p * F p)
+Note: Lean will not try to resolve this typeclass instance problem because the second and fourth type arguments to `NormedSpace` contain metavariables. These arguments must be fully determined before Lean will try to resolve the typeclass.
 
-R : ℝ
-F : ℝ × ℝ → ℝ
-hF : ContDiff ℝ ∞ F
-hz : VanishesOutside R F
-b : ℝ
-k1 : Continuous (coneKernel b)
-k3 : Continuous (coneGauss b)
-f0 : Continuous F
-fv : Continuous (derivV (derivV (derivV F)))
-cm : Continuous (mixedField F)
-c1 : Continuous fun p ↦ b ^ 2 * (6 * p.2 ^ 2 * coneKernel b p * F p)
-c2 : Continuous fun p ↦ b ^ 2 * (6 * p.1 ^ 2 * coneKernel b p * F p)
-c3 : Continuous fun p ↦ -2 * b ^ 2 * (6 * p.1 * p.2 * coneKernel b p * F p)
-s1 : VanishesOutside R fun p ↦ b ^ 2 * (6 * p.2 ^ 2 * coneKernel b p * F p)
-s2 : VanishesOutside R fun p ↦ b ^ 2 * (6 * p.1 ^ 2 * coneKernel b p * F p)
-s3 : VanishesOutside R fun p ↦ -2 * b ^ 2 * (6 * p.1 * p.2 * coneKernel b p * F p)
-⊢ quadrantMean F b =
-    (quadrantIntegral fun p ↦ b ^ 2 * (6 * p.2 ^ 2 * coneKernel b p * F p)) +
-      quadrantIntegral fun p ↦
-        b ^ 2 * (6 * p.1 ^ 2 * coneKernel b p * F p) + -2 * b ^ 2 * (6 * p.1 * p.2 * coneKernel b p * F p)
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalQuadrant.lean:325:22: `simp` made no progress
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalQuadrant.lean:422:6: `simp` made no progress
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalQuadrant.lean:439:0: quadrantMean_exact contains sorry
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalQuadrant.lean:440:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.BenincasaDowkerFourDimensional.quadrantMean_exact' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalQuadrant.lean:441:0: quadrantMean_bound contains sorry
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalQuadrant.lean:442:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.BenincasaDowkerFourDimensional.quadrantMean_bound' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalQuadrant.lean:443:0: quadrantMean_tendsto contains sorry
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalQuadrant.lean:444:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.BenincasaDowkerFourDimensional.quadrantMean_tendsto' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+Hint: Adding type annotations and supplying implicit arguments to functions can give Lean more information for typeclass resolution. For example, if you have a variable `x` that you intend to be a `Nat`, but Lean reports it as having an unresolved type like `?m`, replacing `x` with `(x : Nat)` can get typeclass resolution un-stuck.
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalQuadrant.lean:228:9: typeclass instance problem is stuck
+  NormedSpace ℝ ?m.391
+
+Note: Lean will not try to resolve this typeclass instance problem because the second and fourth type arguments to `NormedSpace` contain metavariables. These arguments must be fully determined before Lean will try to resolve the typeclass.
+
+Hint: Adding type annotations and supplying implicit arguments to functions can give Lean more information for typeclass resolution. For example, if you have a variable `x` that you intend to be a `Nat`, but Lean reports it as having an unresolved type like `?m`, replacing `x` with `(x : Nat)` can get typeclass resolution un-stuck.
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalQuadrant.lean:457:0: quadrantMean_exact contains sorry
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalQuadrant.lean:458:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.BenincasaDowkerFourDimensional.quadrantMean_exact' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalQuadrant.lean:459:0: quadrantMean_bound contains sorry
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalQuadrant.lean:460:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.BenincasaDowkerFourDimensional.quadrantMean_bound' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalQuadrant.lean:461:0: quadrantMean_tendsto contains sorry
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalQuadrant.lean:462:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.BenincasaDowkerFourDimensional.quadrantMean_tendsto' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
 error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalPhase.lean:130:4: Unknown identifier `tendsto_finset_sum`
 error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalPhase.lean:218:0: tendsto_loopAmplitude_subcritical_two_dimensional contains sorry
 error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalPhase.lean:219:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.CDTTwoDimensional.tendsto_loopAmplitude_subcritical_two_dimensional' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
 error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalPhase.lean:220:0: tendsto_loopAmplitude_critical_two_dimensional contains sorry
 error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalPhase.lean:221:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.CDTTwoDimensional.tendsto_loopAmplitude_critical_two_dimensional' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitRiemann.lean:21:8: Unknown constant `Int.measurable_floor.comp`
-error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitRiemann.lean:117:28: `fun_prop` was unable to prove `Continuous fun x ↦
-  {
-    cauchy :=
-      (npowRec d (1 + ‖x‖)).cauchy *
-        (1 +
-          (Bool.rec (motive := fun x ↦ x.Reflects (2 = 0) → ℝ)
-              (fun x_1 ↦
-                if 2 = ⊤ then ⨆ i, ‖x.ofLp i‖ else (∑ i, ‖x.ofLp i‖ ^ ENNReal.toReal 2) ^ (1 / ENNReal.toReal 2))
-              (fun x_1 ↦ ↑⋯.toFinset.card) (decide (2 = 0)) ⋯).cauchy) }`
-
-Issues:
-  No theorems found for `Real.ofCauchy` in order to prove `Continuous[?inst✝, _] fun x0 ↦ { cauchy := x0 }`
-  No theorems found for `Real.ofCauchy` in order to prove `Continuous fun x ↦
-  {
-    cauchy :=
-      (npowRec d (1 + ‖x‖)).cauchy *
-        (1 +
-          (Bool.rec (motive := fun x ↦ x.Reflects (2 = 0) → ℝ)
-              (fun x_1 ↦
-                if 2 = ⊤ then ⨆ i, ‖x.ofLp i‖ else (∑ i, ‖x.ofLp i‖ ^ ENNReal.toReal 2) ^ (1 / ENNReal.toReal 2))
-              (fun x_1 ↦ ↑⋯.toFinset.card) (decide (2 = 0)) ⋯).cauchy) }`
-error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitRiemann.lean:117:50: failed to prove positivity/nonnegativity/nonzeroness
-error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitRiemann.lean:183:0: PhysProof.LatticeFreeField.riemannSum_tendsto contains sorry
-error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitRiemann.lean:184:0: assert_pure_kernel failed: 'PhysProof.LatticeFreeField.riemannSum_tendsto' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
 error: PhysProof/Foundations/Pregeometry/ThreeLayerOrdersRatio.lean:180:22: mod_cast has type
   @OfNat.ofNat ℕ 0 (instOfNatNat 0) < twoLayerCount n
 but is expected to have type
@@ -276,44 +150,74 @@ but is expected to have type
   @OfNat.ofNat ?m.112 0 Zero.toOfNat0 < ?m.117
 error: PhysProof/Foundations/Pregeometry/ThreeLayerOrdersRatio.lean:251:0: PhysProof.Pregeometry.ThreeLayer.threeLayer_div_twoLayer_tendsto_atTop contains sorry
 error: PhysProof/Foundations/Pregeometry/ThreeLayerOrdersRatio.lean:256:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.ThreeLayer.threeLayer_div_twoLayer_tendsto_atTop' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Physics/QFT/Constructive/LatticeContinuumSymmetry.lean:99:2: Type mismatch
-  he (x k) a
+error: PhysProof/Physics/QFT/Constructive/HypercubicLimitCounterexample.lean:76:11: failed to synthesize instance of type class
+  LocallyFiniteOrder (Fin d → ℤ)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+error: PhysProof/Physics/QFT/Constructive/HypercubicLimitCounterexample.lean:77:2: No goals to be solved
+error: PhysProof/Physics/QFT/Constructive/HypercubicLimitCounterexample.lean:114:28: Unknown constant `ContinuousLinearMap.sum_apply`
+error: PhysProof/Physics/QFT/Constructive/HypercubicLimitCounterexample.lean:140:50: Type mismatch
+  ContDiffBump.contDiff B
 has type
-  (rotatePoint R) (latticeVector a (x k)) = latticeVector a (e (x k))
+  ContDiff ℝ ↑?m.140 ↑B
 but is expected to have type
-  (rotatePoint R) (latticeVector a (E x k)) = latticeVector a (x k)
-error: PhysProof/Physics/QFT/Constructive/LatticeContinuumSymmetry.lean:131:7: Type mismatch: After simplification, term
-  Tendsto.const_smul (hlim f) c
- has type
-  @Tendsto ι ℂ (fun x ↦ c • (T x) f) l (𝓝 (c • S f))
-but is expected to have type
-  @Tendsto ι ℂ (fun i ↦ c • (T i) f) l (𝓝 ((RingHom.id ℂ) c • S f))
-error: PhysProof/Physics/QFT/Constructive/LatticeContinuumSymmetry.lean:164:4: Type mismatch: After simplification, term
-  this
- has type
-  @Tendsto ι ℝ ((fun c ↦ p ((translateTest n b) f - (translateTest n c) f)) ∘ β) l (𝓝 0)
-but is expected to have type
-  @Tendsto ι ℝ (fun i ↦ p ((translateTest n b) f - (translateTest n (β i)) f)) l (𝓝 0)
-error: PhysProof/Physics/QFT/Constructive/LatticeContinuumSymmetry.lean:275:0: continuum_limit_translation_invariant contains sorry
-error: PhysProof/Physics/QFT/Constructive/LatticeContinuumSymmetry.lean:276:0: lattice_limit_is_tempered contains sorry
-error: PhysProof/Physics/QFT/Constructive/LatticeContinuumSymmetry.lean:277:0: continuum_limit_euclidean_of_one_rotation_restored contains sorry
-error: PhysProof/Physics/QFT/Constructive/LatticeContinuumSymmetry.lean:278:0: lattice_correlator_limit_euclidean_of_one_rotation_restored contains sorry
-error: PhysProof/Physics/QFT/Constructive/LatticeContinuumSymmetry.lean:279:0: assert_pure_kernel failed: 'PhysProof.Constructive.LatticeContinuum.continuum_limit_translation_invariant' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Physics/QFT/Constructive/LatticeContinuumSymmetry.lean:280:0: assert_pure_kernel failed: 'PhysProof.Constructive.LatticeContinuum.lattice_limit_is_tempered' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Physics/QFT/Constructive/LatticeContinuumSymmetry.lean:281:0: assert_pure_kernel failed: 'PhysProof.Constructive.LatticeContinuum.continuum_limit_euclidean_of_one_rotation_restored' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Physics/QFT/Constructive/LatticeContinuumSymmetry.lean:282:0: assert_pure_kernel failed: 'PhysProof.Constructive.LatticeContinuum.lattice_correlator_limit_euclidean_of_one_rotation_restored' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Physics/Gravity/NullConeConformalCausal.lean:36:25: Unknown constant `ContinuousLinearMap.smul_apply`
-error: PhysProof/Physics/Gravity/NullConeConformalCausal.lean:151:36: Invalid projection: Projection operates on types of the form `C ...` where C is a constant. The expression
+  ContDiff ℝ ⊤ fun x ↦ ↑B x
+error: PhysProof/Physics/QFT/Constructive/HypercubicLimitCounterexample.lean:195:12: Unknown constant `EuclideanSpace.single_apply`
+error: PhysProof/Physics/QFT/Constructive/HypercubicLimitCounterexample.lean:253:0: continuum_limit_not_euclidean_without_rotation_input contains sorry
+error: PhysProof/Physics/QFT/Constructive/HypercubicLimitCounterexample.lean:254:0: assert_pure_kernel failed: 'PhysProof.Constructive.LatticeContinuum.continuum_limit_not_euclidean_without_rotation_input' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Physics/Gravity/NullConeConformalCausal.lean:37:4: 'change' tactic failed, pattern
+  c * (g v) (c • v) < 0
+is not definitionally equal to target
+  c • (g (c • v)) v < 0
+error: PhysProof/Physics/Gravity/NullConeConformalCausal.lean:153:58: Invalid projection: Projection operates on types of the form `C ...` where C is a constant. The expression
   hy
-has type `?m.568.1 y` which does not have the necessary form.
-error: PhysProof/Physics/Gravity/NullConeConformalCausal.lean:228:0: PhysProof.NullCone.conformal_of_chronology_iff contains sorry
-error: PhysProof/Physics/Gravity/NullConeConformalCausal.lean:229:0: assert_pure_kernel failed: 'PhysProof.NullCone.conformal_of_chronology_iff' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+has type `?m.571.1 y` which does not have the necessary form.
+error: PhysProof/Physics/Gravity/NullConeConformalCausal.lean:230:0: PhysProof.NullCone.conformal_of_chronology_iff contains sorry
+error: PhysProof/Physics/Gravity/NullConeConformalCausal.lean:231:0: assert_pure_kernel failed: 'PhysProof.NullCone.conformal_of_chronology_iff' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitSymmetry.lean:42:4: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∫ (a : α), 2 * max (g a - G i a) 0 ∂μ + ∫ (a : α), (G i - g) a ∂μ
+in the target expression
+  ∫ (a : α), 2 * max (g a - G i a) 0 ∂μ + ∫ (a : α), G i a - g a ∂μ = ∫ (x : α), |G i x - g x| ∂μ
+
+α : Type u_1
+ι : Type u_2
+inst✝¹ : MeasurableSpace α
+μ : Measure α
+l : Filter ι
+inst✝ : l.IsCountablyGenerated
+G : ι → α → ℝ
+g : α → ℝ
+hG0 : ∀ (i : ι) (x : α), 0 ≤ G i x
+hGi : ∀ᶠ (i : ι) in l, Integrable (G i) μ
+hg : Integrable g μ
+hlim : ∀ (x : α), Tendsto (fun i ↦ G i x) l (𝓝 (g x))
+hint : Tendsto (fun i ↦ ∫ (x : α), G i x ∂μ) l (𝓝 (∫ (x : α), g x ∂μ))
+h1 : Tendsto (fun i ↦ ∫ (x : α), max (g x - G i x) 0 ∂μ) l (𝓝 (∫ (_x : α), 0 ∂μ))
+h3 : Tendsto (fun i ↦ 2 * ∫ (x : α), max (g x - G i x) 0 ∂μ + (∫ (x : α), G i x ∂μ - ∫ (x : α), g x ∂μ)) l (𝓝 0)
+i : ι
+hi : Integrable (G i) μ
+hp : Integrable (fun x ↦ max (g x - G i x) 0) μ
+⊢ ∫ (a : α), 2 * max (g a - G i a) 0 ∂μ + ∫ (a : α), G i a - g a ∂μ = ∫ (x : α), |G i x - g x| ∂μ
+error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitSymmetry.lean:87:2: `simp` made no progress
+error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitSymmetry.lean:180:28: (deterministic) timeout at `whnf`, maximum number of heartbeats (500000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitSymmetry.lean:169:0: (deterministic) timeout at `whnf`, maximum number of heartbeats (500000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitSymmetry.lean:235:8: (kernel) unknown constant 'PhysProof.LatticeFreeField.siteTwoPoint_tendsto_free_field'
+error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitSymmetry.lean:255:0: assert_pure_kernel failed: 'PhysProof.LatticeFreeField.siteCorrelation_tendsto_free_field' depends on non-standard axiom(s) [PhysProof.LatticeFreeField.siteCorrelation_tendsto_free_field] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitSymmetry.lean:256:0: assert_pure_kernel failed: 'PhysProof.LatticeFreeField.siteCorrelation_symmetry_recovery_free_field' depends on non-standard axiom(s) [PhysProof.LatticeFreeField.siteCorrelation_tendsto_free_field] (only propext, Classical.choice, Quot.sound are allowed).
 Some required targets logged failures:
 - PhysProof.Foundations.Pregeometry.BenincasaDowkerFourDimensionalPolar
 - PhysProof.Foundations.Pregeometry.BenincasaDowkerFourDimensionalQuadrant
 - PhysProof.Foundations.Pregeometry.CDTTwoDimensionalPhase
-- PhysProof.Physics.QFT.Constructive.LatticeFreeFieldEuclideanLimitRiemann
 - PhysProof.Foundations.Pregeometry.ThreeLayerOrdersRatio
-- PhysProof.Physics.QFT.Constructive.LatticeContinuumSymmetry
+- PhysProof.Physics.QFT.Constructive.HypercubicLimitCounterexample
 - PhysProof.Physics.Gravity.NullConeConformalCausal
+- PhysProof.Physics.QFT.Constructive.LatticeFreeFieldEuclideanLimitSymmetry
 error: build failed
