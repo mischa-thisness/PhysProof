@@ -33,8 +33,9 @@ theorem pastInterval_subset_box4 {T : ℝ} {y : Mink4} (h : -T ≤ y.1) :
   rw [mem_closedBall_zero_iff]
   linarith
 
-theorem neZero_box4 {T : ℝ} (hT : 0 < T) :
+instance neZero_box4 (T : ℝ) [hF : Fact (0 < T)] :
     NeZero ((volume : Measure Mink4).restrict (box4 T)) := by
+  have hT : 0 < T := hF.out
   refine ⟨fun h => ?_⟩
   have h1 : (volume : Measure Mink4) (box4 T) = 0 := Measure.restrict_eq_zero.1 h
   have hsub : pastInterval T (0 : Space3) ⊆ box4 T := by
@@ -147,11 +148,10 @@ theorem layer_integral_eq {f : Mink4 → ℝ} {T : ℝ} (hs : tsupport f ⊆ clo
   · rw [indicator_of_notMem hc,
       indicator_of_notMem (fun h => hc ((mem_causalPast_zero hy).1 h.1))]
 
-theorem expected_bdSample4 {f : Mink4 → ℝ} (hf : Continuous f) {T : ℝ} (hT : 0 < T)
+theorem expected_bdSample4 {f : Mink4 → ℝ} (hf : Continuous f) {T : ℝ} [Fact (0 < T)]
     (hs : tsupport f ⊆ closedBall 0 T) (ρ : ℝ≥0) :
     (∫ ω, bdSample4 f ρ ω ∂PoissonSpatial.finiteVolumeLaw ρ
       ((volume : Measure Mink4).restrict (box4 T))) = flatMean4 f ρ := by
-  have hnz := neZero_box4 hT
   have hc : HasCompactSupport f :=
     HasCompactSupport.of_support_subset_isCompact (isCompact_closedBall (0 : Mink4) T)
       ((subset_tsupport f).trans hs)
@@ -170,14 +170,14 @@ theorem expected_bdSample4 {f : Mink4 → ℝ} (hf : Continuous f) {T : ℝ} (hT
     expected_minkowski_layerCombination (d := 3) 0 hf.measurable ρ _ hint 4 bdWeight4,
     layer_integral_eq hs, flatMean4]
 
-theorem tendsto_expected_bdSample4 {f : Mink4 → ℝ} (hf : ContDiff ℝ ∞ f) {T : ℝ} (hT : 0 < T)
+theorem tendsto_expected_bdSample4 {f : Mink4 → ℝ} (hf : ContDiff ℝ ∞ f) {T : ℝ} [Fact (0 < T)]
     (hs : tsupport f ⊆ closedBall 0 T) :
     Tendsto (fun ρ : ℝ≥0 => ∫ ω, bdSample4 f ρ ω ∂PoissonSpatial.finiteVolumeLaw ρ
       ((volume : Measure Mink4).restrict (box4 T))) atTop (𝓝 (minkowskiBox4 f)) := by
   have hc : HasCompactSupport f :=
     HasCompactSupport.of_support_subset_isCompact (isCompact_closedBall (0 : Mink4) T)
       ((subset_tsupport f).trans hs)
-  simp only [expected_bdSample4 hf.continuous hT hs]
+  simp only [expected_bdSample4 hf.continuous hs]
   exact (tendsto_flatMean4 hf hc).comp (NNReal.tendsto_coe_atTop.2 tendsto_id)
 
 end PhysProof.Pregeometry.FourDimensionalLayer
