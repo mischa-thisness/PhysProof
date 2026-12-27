@@ -177,7 +177,8 @@ theorem curvedTipValue_eq (D : Diamond) {w φ : Event → ℝ} (hw : ContDiff �
         φ (tipChart D (0, 0)) / 2 * mixedST (fun q => Real.log (tipDensity D w q)) (0, 0)) =
       curvedBox w φ D.future - scalarCurvature w D.future / 2 * φ D.future := by
   have hV := region_volume_real_pos D
-  have hle : (2 : WithTop ℕ∞) ≤ (∞ : WithTop ℕ∞) := by exact_mod_cast le_top
+  have hle : (2 : WithTop ℕ∞) ≤ (∞ : WithTop ℕ∞) :=
+    WithTop.coe_le_coe.2 (le_top : (2 : ℕ∞) ≤ ⊤)
   have hlogw : ContDiff ℝ 2 (fun q => Real.log (w q)) :=
     (hw.of_le hle).log fun p => (hpos p).ne'
   have hlogc : ContDiff ℝ 2 (fun q =>
