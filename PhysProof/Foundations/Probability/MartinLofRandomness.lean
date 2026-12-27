@@ -6,7 +6,7 @@ import Mathlib.Data.List.Basic
 import Mathlib.Order.Interval.Set.Nat
 import PhysProof.Linter
 
-/-! Martin-Löf randomness — ML tests, MLRandom and EffectiveMLRandom. -/
+/-! Martin-Löf randomness — ML tests, MLRandom and an incompressibility notion. -/
 
 namespace PhysProof
 
@@ -229,39 +229,6 @@ theorem mlrandom_implies_incompressible (U : UniversalInterpreter)
     (s : InfSequence) (hrand : MLRandom s) :
     isIncompressible U s :=
   absurd hrand (mlrandom_false s)
-
-structure EffectiveMLTest (U : UniversalInterpreter) extends MLTest where
-  codeBound : ℕ
-  codeBound_spec : ∀ (m : ℕ) (w : List Bool),
-    w ∈ prefixesAt (toMLTest.level m) m → K_bits U w ≤ codeBound
-
-noncomputable def EffectiveMLRandom (U : UniversalInterpreter)
-    (s : InfSequence) : Prop :=
-  ∀ T : EffectiveMLTest U, passes_test s T.toMLTest
-
-theorem MLRandom_implies_EffectiveMLRandom (U : UniversalInterpreter)
-    (s : InfSequence) (h : MLRandom s) : EffectiveMLRandom U s :=
-  fun T => h T.toMLTest
-
-theorem effective_test_failure_gives_K_bound
-    (U : UniversalInterpreter) (T : EffectiveMLTest U)
-    (s : InfSequence) (hfail : ∀ m, s ∈ T.toMLTest.level m) :
-    ∀ m, K_bits U (seqPrefix s m) ≤ T.codeBound := by
-  intro m
-  exact T.codeBound_spec m (seqPrefix s m) (seqPrefix_mem_prefixesAt (hfail m) m)
-
-theorem incompressible_implies_effective_random
-    (U : UniversalInterpreter) (s : InfSequence)
-    (hinc : isIncompressible U s) : EffectiveMLRandom U s := by
-  intro T
-  by_contra hfail
-  unfold passes_test at hfail
-  push_neg at hfail
-  obtain ⟨c, hc⟩ := hinc
-  have hK_bound := effective_test_failure_gives_K_bound U T s hfail
-  have h_spec := hc (T.codeBound + c + 1)
-  have h_bound := hK_bound (T.codeBound + c + 1)
-  omega
 
 theorem spectral_gap_is_compressible (U : UniversalInterpreter) :
     ∃ c : ℕ, ∀ spec : FiniteSpectrum, K_bits U [hasGap spec] ≤ c := by
