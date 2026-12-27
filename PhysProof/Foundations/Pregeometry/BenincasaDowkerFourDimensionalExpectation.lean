@@ -11,7 +11,7 @@ import PhysProof.Util.AssertPureKernel
 namespace PhysProof.Pregeometry.BenincasaDowkerFourDimensional
 
 open MeasureTheory Set Filter Topology PhysProof.Pregeometry.PoissonSpatial
-open scoped ContDiff NNReal ENNReal
+open scoped ContDiff NNReal
 
 noncomputable section
 
@@ -49,9 +49,9 @@ theorem expected_layerSum_finiteVolume (ρ : ℝ≥0) (region : Set Event4)
   have hm := (isOpen_chronologicalPast x).measurableSet
   have hC' : ∀ y, |(chronologicalPast x).indicator φ y| ≤ C := fun y =>
     (norm_indicator_le_norm_self φ y).trans (hC y)
-  let m : ℝ≥0∞ := (volume : Measure Event4).restrict region univ
+  let m : ENNReal := (volume : Measure Event4).restrict region univ
   have hm0 : m ≠ 0 := fun h => NeZero.ne ((volume : Measure Event4).restrict region) (Measure.measure_univ_eq_zero.mp h)
-  have hmt : m ≠ ∞ := measure_ne_top _ _
+  have hmt : m ≠ ⊤ := measure_ne_top _ _
   have hmr : m.toReal ≠ 0 := (ENNReal.toReal_pos hm0 hmt).ne'
   rw [finiteVolumeLaw, expected_sprinkledLayerSum _ _ (measurableSet_openInterval_pair x)
     (notMem_openInterval_self x) k (hφ.measurable.indicator hm) hC', integral_smul_measure,
