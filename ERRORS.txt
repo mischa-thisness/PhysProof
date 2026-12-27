@@ -1,228 +1,235 @@
 branch claude/burst-causal-action
-commit 7ec1cd9aea90c3b644da34df755b2294aed193af
+commit fe407354ccbaf650551e09d8f58e7c8459598abb
 base   14e207be0d15c297ee5f72fcd08ba22d1d04ff67
 
-PASS  PhysProof/Foundations/Pregeometry/BenincasaDowkerTwoDimensionalDAlembertian.lean  3s
-PASS  PhysProof/Foundations/Pregeometry/BenincasaDowkerTwoDimensionalIntegrals.lean  3s
-PASS  PhysProof/Foundations/Pregeometry/BenincasaDowkerTwoDimensionalLimit.lean  4s
-FAIL  PhysProof/Foundations/Pregeometry/ConformallyFlatGeometry.lean  5s rc=1
-FAIL  PhysProof/Foundations/Pregeometry/ConformallyFlatLayerConcentration.lean  4s rc=1
-FAIL  PhysProof/Foundations/Pregeometry/ConformallyFlatLayerIBP.lean  4s rc=1
-FAIL  PhysProof/Foundations/Pregeometry/ConformallyFlatLayerIntegral.lean  5s rc=1
-FAIL  PhysProof/Foundations/Pregeometry/ConformallyFlatLayerKernel.lean  4s rc=1
-FAIL  PhysProof/Foundations/Pregeometry/FourDimensionalLayerKernel.lean  5s rc=1
-FAIL  PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean  7s rc=1
+PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerTwoDimensionalDAlembertian.lean
+PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerTwoDimensionalIntegrals.lean
+PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerTwoDimensionalLimit.lean
+BLOCKED PhysProof/Foundations/Pregeometry/ConformallyFlatDAlembertian.lean  by PhysProof.Foundations.Pregeometry.ConformallyFlatGeometry, PhysProof.Foundations.Pregeometry.PoissonLayerMean
+FAIL    PhysProof/Foundations/Pregeometry/ConformallyFlatGeometry.lean
+BLOCKED PhysProof/Foundations/Pregeometry/ConformallyFlatHeadline.lean  by PhysProof.Foundations.Pregeometry.ConformallyFlatGeometry, PhysProof.Foundations.Pregeometry.ConformallyFlatLayerConcentration, PhysProof.Foundations.Pregeometry.ConformallyFlatLayerIBP, PhysProof.Foundations.Pregeometry.PoissonLayerMean
+FAIL    PhysProof/Foundations/Pregeometry/ConformallyFlatLayerConcentration.lean
+FAIL    PhysProof/Foundations/Pregeometry/ConformallyFlatLayerIBP.lean
+BLOCKED PhysProof/Foundations/Pregeometry/ConformallyFlatLayerIntegral.lean  by PhysProof.Foundations.Pregeometry.ConformallyFlatGeometry
+PASS    PhysProof/Foundations/Pregeometry/ConformallyFlatLayerKernel.lean
+BLOCKED PhysProof/Foundations/Pregeometry/ConformallyFlatLayerLimit.lean  by PhysProof.Foundations.Pregeometry.ConformallyFlatLayerConcentration, PhysProof.Foundations.Pregeometry.ConformallyFlatLayerIBP
+PASS    PhysProof/Foundations/Pregeometry/FourDimensionalConcentration.lean
+PASS    PhysProof/Foundations/Pregeometry/FourDimensionalLayerKernel.lean
+FAIL    PhysProof/Foundations/Pregeometry/FourDimensionalNullLimit.lean
+FAIL    PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean
 
-passed 3, failed 7
-
-
-######## PhysProof/Foundations/Pregeometry/ConformallyFlatGeometry.lean
-error: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerKernel.lean:25:70: unsolved goals
-ξ : ℝ
-h :
-  HasDerivAt (fun x ↦ (-((fun x ↦ x) * fun x ↦ Real.exp ((-fun x ↦ x) x))) x / 2)
-    (-(1 * Real.exp ((-fun x ↦ x) ξ) + ξ * (Real.exp ((-fun x ↦ x) ξ) * -1)) / 2) ξ
-⊢ Real.exp ((-fun x ↦ x) ξ) * (-1 / 2) + Real.exp ((-fun x ↦ x) ξ) * ξ * (1 / 2) =
-    ξ * Real.exp (-ξ) * (1 / 2) + Real.exp (-ξ) * (-1 / 2)
-error: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerKernel.lean:31:71: unsolved goals
-ξ : ℝ
-h :
-  HasDerivAt (fun x ↦ ((fun x ↦ Real.exp ((-fun x ↦ x) x)) * fun x ↦ x - 1) x / 2)
-    ((Real.exp ((-fun x ↦ x) ξ) * -1 * (ξ - 1) + Real.exp ((-fun x ↦ x) ξ) * 1) / 2) ξ
-⊢ Real.exp ((-fun x ↦ x) ξ) + Real.exp ((-fun x ↦ x) ξ) * ξ * (-1 / 2) = ξ * Real.exp (-ξ) * (-1 / 2) + Real.exp (-ξ)
-error: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerKernel.lean:37:73: unsolved goals
-ξ : ℝ
-h :
-  HasDerivAt ((fun x ↦ Real.exp ((-fun x ↦ x) x)) * fun x ↦ 1 - x / 2)
-    (Real.exp ((-fun x ↦ x) ξ) * -1 * (1 - ξ / 2) + Real.exp ((-fun x ↦ x) ξ) * -(1 / 2)) ξ
-⊢ Real.exp ((-fun x ↦ x) ξ) * (-3 / 2) + Real.exp ((-fun x ↦ x) ξ) * ξ * (1 / 2) =
-    ξ * Real.exp (-ξ) * (1 / 2) + Real.exp (-ξ) * (-3 / 2)
-Some required targets logged failures:
-- PhysProof.Foundations.Pregeometry.ConformallyFlatLayerKernel
-error: build failed
+passed 6, failed 5, blocked 4 (a file is blocked if a file it imports failed)  153s
 
 
-######## PhysProof/Foundations/Pregeometry/ConformallyFlatLayerConcentration.lean
-error: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerKernel.lean:25:70: unsolved goals
-ξ : ℝ
-h :
-  HasDerivAt (fun x ↦ (-((fun x ↦ x) * fun x ↦ Real.exp ((-fun x ↦ x) x))) x / 2)
-    (-(1 * Real.exp ((-fun x ↦ x) ξ) + ξ * (Real.exp ((-fun x ↦ x) ξ) * -1)) / 2) ξ
-⊢ Real.exp ((-fun x ↦ x) ξ) * (-1 / 2) + Real.exp ((-fun x ↦ x) ξ) * ξ * (1 / 2) =
-    ξ * Real.exp (-ξ) * (1 / 2) + Real.exp (-ξ) * (-1 / 2)
-error: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerKernel.lean:31:71: unsolved goals
-ξ : ℝ
-h :
-  HasDerivAt (fun x ↦ ((fun x ↦ Real.exp ((-fun x ↦ x) x)) * fun x ↦ x - 1) x / 2)
-    ((Real.exp ((-fun x ↦ x) ξ) * -1 * (ξ - 1) + Real.exp ((-fun x ↦ x) ξ) * 1) / 2) ξ
-⊢ Real.exp ((-fun x ↦ x) ξ) + Real.exp ((-fun x ↦ x) ξ) * ξ * (-1 / 2) = ξ * Real.exp (-ξ) * (-1 / 2) + Real.exp (-ξ)
-error: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerKernel.lean:37:73: unsolved goals
-ξ : ℝ
-h :
-  HasDerivAt ((fun x ↦ Real.exp ((-fun x ↦ x) x)) * fun x ↦ 1 - x / 2)
-    (Real.exp ((-fun x ↦ x) ξ) * -1 * (1 - ξ / 2) + Real.exp ((-fun x ↦ x) ξ) * -(1 / 2)) ξ
-⊢ Real.exp ((-fun x ↦ x) ξ) * (-3 / 2) + Real.exp ((-fun x ↦ x) ξ) * ξ * (1 / 2) =
-    ξ * Real.exp (-ξ) * (1 / 2) + Real.exp (-ξ) * (-3 / 2)
-Some required targets logged failures:
-- PhysProof.Foundations.Pregeometry.ConformallyFlatLayerKernel
-error: build failed
-
-
-######## PhysProof/Foundations/Pregeometry/ConformallyFlatLayerIBP.lean
-error: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerKernel.lean:25:70: unsolved goals
-ξ : ℝ
-h :
-  HasDerivAt (fun x ↦ (-((fun x ↦ x) * fun x ↦ Real.exp ((-fun x ↦ x) x))) x / 2)
-    (-(1 * Real.exp ((-fun x ↦ x) ξ) + ξ * (Real.exp ((-fun x ↦ x) ξ) * -1)) / 2) ξ
-⊢ Real.exp ((-fun x ↦ x) ξ) * (-1 / 2) + Real.exp ((-fun x ↦ x) ξ) * ξ * (1 / 2) =
-    ξ * Real.exp (-ξ) * (1 / 2) + Real.exp (-ξ) * (-1 / 2)
-error: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerKernel.lean:31:71: unsolved goals
-ξ : ℝ
-h :
-  HasDerivAt (fun x ↦ ((fun x ↦ Real.exp ((-fun x ↦ x) x)) * fun x ↦ x - 1) x / 2)
-    ((Real.exp ((-fun x ↦ x) ξ) * -1 * (ξ - 1) + Real.exp ((-fun x ↦ x) ξ) * 1) / 2) ξ
-⊢ Real.exp ((-fun x ↦ x) ξ) + Real.exp ((-fun x ↦ x) ξ) * ξ * (-1 / 2) = ξ * Real.exp (-ξ) * (-1 / 2) + Real.exp (-ξ)
-error: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerKernel.lean:37:73: unsolved goals
-ξ : ℝ
-h :
-  HasDerivAt ((fun x ↦ Real.exp ((-fun x ↦ x) x)) * fun x ↦ 1 - x / 2)
-    (Real.exp ((-fun x ↦ x) ξ) * -1 * (1 - ξ / 2) + Real.exp ((-fun x ↦ x) ξ) * -(1 / 2)) ξ
-⊢ Real.exp ((-fun x ↦ x) ξ) * (-3 / 2) + Real.exp ((-fun x ↦ x) ξ) * ξ * (1 / 2) =
-    ξ * Real.exp (-ξ) * (1 / 2) + Real.exp (-ξ) * (-3 / 2)
-Some required targets logged failures:
-- PhysProof.Foundations.Pregeometry.ConformallyFlatLayerKernel
-error: build failed
-
-
-######## PhysProof/Foundations/Pregeometry/ConformallyFlatLayerIntegral.lean
-error: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerKernel.lean:25:70: unsolved goals
-ξ : ℝ
-h :
-  HasDerivAt (fun x ↦ (-((fun x ↦ x) * fun x ↦ Real.exp ((-fun x ↦ x) x))) x / 2)
-    (-(1 * Real.exp ((-fun x ↦ x) ξ) + ξ * (Real.exp ((-fun x ↦ x) ξ) * -1)) / 2) ξ
-⊢ Real.exp ((-fun x ↦ x) ξ) * (-1 / 2) + Real.exp ((-fun x ↦ x) ξ) * ξ * (1 / 2) =
-    ξ * Real.exp (-ξ) * (1 / 2) + Real.exp (-ξ) * (-1 / 2)
-error: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerKernel.lean:31:71: unsolved goals
-ξ : ℝ
-h :
-  HasDerivAt (fun x ↦ ((fun x ↦ Real.exp ((-fun x ↦ x) x)) * fun x ↦ x - 1) x / 2)
-    ((Real.exp ((-fun x ↦ x) ξ) * -1 * (ξ - 1) + Real.exp ((-fun x ↦ x) ξ) * 1) / 2) ξ
-⊢ Real.exp ((-fun x ↦ x) ξ) + Real.exp ((-fun x ↦ x) ξ) * ξ * (-1 / 2) = ξ * Real.exp (-ξ) * (-1 / 2) + Real.exp (-ξ)
-error: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerKernel.lean:37:73: unsolved goals
-ξ : ℝ
-h :
-  HasDerivAt ((fun x ↦ Real.exp ((-fun x ↦ x) x)) * fun x ↦ 1 - x / 2)
-    (Real.exp ((-fun x ↦ x) ξ) * -1 * (1 - ξ / 2) + Real.exp ((-fun x ↦ x) ξ) * -(1 / 2)) ξ
-⊢ Real.exp ((-fun x ↦ x) ξ) * (-3 / 2) + Real.exp ((-fun x ↦ x) ξ) * ξ * (1 / 2) =
-    ξ * Real.exp (-ξ) * (1 / 2) + Real.exp (-ξ) * (-3 / 2)
-Some required targets logged failures:
-- PhysProof.Foundations.Pregeometry.ConformallyFlatLayerKernel
-error: build failed
-
-
-######## PhysProof/Foundations/Pregeometry/ConformallyFlatLayerKernel.lean
-info: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerKernel.lean:29:2: Try this:
-  [apply] ring_nf
-  
-  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
-    
-  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
-error: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerKernel.lean:25:70: unsolved goals
-ξ : ℝ
-h :
-  HasDerivAt (fun x ↦ (-((fun x ↦ x) * fun x ↦ Real.exp ((-fun x ↦ x) x))) x / 2)
-    (-(1 * Real.exp ((-fun x ↦ x) ξ) + ξ * (Real.exp ((-fun x ↦ x) ξ) * -1)) / 2) ξ
-⊢ Real.exp ((-fun x ↦ x) ξ) * (-1 / 2) + Real.exp ((-fun x ↦ x) ξ) * ξ * (1 / 2) =
-    ξ * Real.exp (-ξ) * (1 / 2) + Real.exp (-ξ) * (-1 / 2)
-info: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerKernel.lean:35:2: Try this:
-  [apply] ring_nf
-  
-  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
-    
-  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
-error: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerKernel.lean:31:71: unsolved goals
-ξ : ℝ
-h :
-  HasDerivAt (fun x ↦ ((fun x ↦ Real.exp ((-fun x ↦ x) x)) * fun x ↦ x - 1) x / 2)
-    ((Real.exp ((-fun x ↦ x) ξ) * -1 * (ξ - 1) + Real.exp ((-fun x ↦ x) ξ) * 1) / 2) ξ
-⊢ Real.exp ((-fun x ↦ x) ξ) + Real.exp ((-fun x ↦ x) ξ) * ξ * (-1 / 2) = ξ * Real.exp (-ξ) * (-1 / 2) + Real.exp (-ξ)
-info: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerKernel.lean:41:2: Try this:
-  [apply] ring_nf
-  
-  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
-    
-  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
-error: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerKernel.lean:37:73: unsolved goals
-ξ : ℝ
-h :
-  HasDerivAt ((fun x ↦ Real.exp ((-fun x ↦ x) x)) * fun x ↦ 1 - x / 2)
-    (Real.exp ((-fun x ↦ x) ξ) * -1 * (1 - ξ / 2) + Real.exp ((-fun x ↦ x) ξ) * -(1 / 2)) ξ
-⊢ Real.exp ((-fun x ↦ x) ξ) * (-3 / 2) + Real.exp ((-fun x ↦ x) ξ) * ξ * (1 / 2) =
-    ξ * Real.exp (-ξ) * (1 / 2) + Real.exp (-ξ) * (-3 / 2)
-Some required targets logged failures:
-- PhysProof.Foundations.Pregeometry.ConformallyFlatLayerKernel
-error: build failed
-
-
-######## PhysProof/Foundations/Pregeometry/FourDimensionalLayerKernel.lean
-error: PhysProof/Foundations/Pregeometry/FourDimensionalLayerKernel.lean:175:2: Type mismatch: After simplification, term
-  h
- has type
-  @Integrable ℝ PseudoMetricSpace.toUniformSpace.toTopologicalSpace
-    SeminormedAddGroup.toESeminormedAddMonoid.toContinuousENorm ℝ Real.measureSpace.toMeasurableSpace
-    (fun x ↦ x ^ 2 * Real.exp (-x ^ 2)) volume
-but is expected to have type
-  @Integrable ℝ PseudoMetricSpace.toUniformSpace.toTopologicalSpace
-    SeminormedAddGroup.toESeminormedAddMonoid.toContinuousENorm ℝ Real.measureSpace.toMeasurableSpace squareWeight
-    volume
-Some required targets logged failures:
-- PhysProof.Foundations.Pregeometry.FourDimensionalLayerKernel
-error: build failed
-
-
-######## PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean
-error: PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean:25:31: unexpected token 'φ'; expected '_' or identifier
-error: PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean:28:35: unexpected token 'φ'; expected '_' or identifier
-error: PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean:31:30: unexpected token 'φ'; expected '_' or identifier
-error: PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean:45:43: unexpected token 'φ'; expected '_' or identifier
-error: PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean:66:6: Type mismatch
-  MeasurableSet.preimage hI ?m.76
+error: PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean:530:42: failed to prove positivity/nonnegativity/nonzeroness
+error: PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean:531:49: Application type mismatch: The argument
+  hle
 has type
-  MeasurableSet (?m.58 ⁻¹' {p | p.2 ∈ I p.1})
+  (↑density * μ.real (I y)) ^ k / ↑k.factorial * Real.exp (-(↑density * μ.real (I y))) ≤ 1
 but is expected to have type
-  MeasurableSet {x | x j ∈ I (x i)}
-error: PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean:78:52: unexpected token 'φ'; expected '_' or identifier
-error: PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean:84:52: unexpected token 'φ'; expected '_' or identifier
-error: PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean:89:52: unexpected token 'φ'; expected '_' or identifier
-error: PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean:201:52: unexpected token 'φ'; expected '_' or identifier
-error: PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean:210:52: unexpected token 'φ'; expected '_' or identifier
-error: PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean:252:52: unexpected token 'φ'; expected '_' or identifier
-error: PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean:262:52: unexpected token 'φ'; expected '_' or identifier
-error: PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean:268:52: unexpected token 'φ'; expected '_' or identifier
-error: PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean:296:52: unexpected token 'φ'; expected '_' or identifier
-error: PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean:316:52: unexpected token 'φ'; expected '_' or identifier
-error: PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean:399:52: unexpected token 'φ'; expected '_' or identifier
-error: PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean:467:76: unexpected token 'φ'; expected '_' or identifier
-error: PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean:472:52: unexpected token 'φ'; expected '_' or identifier
-error: PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean:478:52: unexpected token 'φ'; expected '_' or identifier
-error: PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean:499:52: unexpected token 'φ'; expected '_' or identifier
-error: PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean:507:52: unexpected token 'φ'; expected '_' or identifier
-error: PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean:581:43: unexpected token 'φ'; expected '_' or identifier
-error: PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean:585:66: unexpected token 'φ'; expected '_' or identifier
-error: PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean:603:5: unexpected token 'φ'; expected '_' or identifier
-error: PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean:622:5: unexpected token 'φ'; expected '_' or identifier
-error: PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean:643:16: Unknown constant `expected_layerSum`
-error: PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean:644:16: Unknown constant `expected_minkowski_pastLayerSum_withDensity`
-error: PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean:645:19: Unknown constant `measurable_layerSum`
-error: PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean:646:19: Unknown constant `integrable_layerSum`
-error: PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean:647:19: Unknown constant `expected_layerSum`
-error: PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean:648:19: Unknown constant `expected_layerSum_finiteVolume`
-error: PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean:649:19: Unknown constant `expected_layerSum_measure`
-error: PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean:650:19: Unknown constant `expected_layerCombination`
-error: PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean:651:19: Unknown constant `expected_minkowski_pastLayerSum`
-error: PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean:652:19: Unknown constant `expected_minkowski_layerCombination`
-error: PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean:653:19: Unknown constant `expected_minkowski_pastLayerSum_withDensity`
+  ‖(↑density * μ.real (I y)) ^ k / ↑k.factorial * Real.exp (-(↑density * μ.real (I y)))‖ ≤ 1
+in the application
+  mul_le_of_le_one_right ?m.355 hle
+error: PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean:531:33: Application type mismatch: The argument
+  norm_nonneg ?m.354
+has type
+  0 ≤ ‖?m.354‖
+but is expected to have type
+  0 ≤ φ y
+in the application
+  mul_le_of_le_one_right (norm_nonneg ?m.354)
+error: PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean:655:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.PoissonLayerMean.expected_layerCombination' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean:657:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.PoissonLayerMean.expected_minkowski_layerCombination' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/ConformallyFlatGeometry.lean:180:55: mod_cast has type
+  ?m.100 ≤ ⊤
+but is expected to have type
+  2 ≤ ∞
+error: PhysProof/Foundations/Pregeometry/ConformallyFlatGeometry.lean:369:0: curvedTipValue_eq contains sorry
+error: PhysProof/Foundations/Pregeometry/ConformallyFlatGeometry.lean:372:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.ConformallyFlatDiamond.curvedTipValue_eq' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/FourDimensionalNullLimit.lean:111:2: `dsimp` made no progress
+error: PhysProof/Foundations/Pregeometry/FourDimensionalNullLimit.lean:138:4: `dsimp` made no progress
+error: PhysProof/Foundations/Pregeometry/FourDimensionalNullLimit.lean:207:7: (deterministic) timeout at `isDefEq`, maximum number of heartbeats (500000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+error: PhysProof/Foundations/Pregeometry/FourDimensionalNullLimit.lean:150:0: (deterministic) timeout at `whnf`, maximum number of heartbeats (500000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+error: PhysProof/Foundations/Pregeometry/FourDimensionalNullLimit.lean:240:8: (kernel) unknown constant 'PhysProof.Pregeometry.FourDimensionalLayer.cross_term'
+error: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerConcentration.lean:98:45: Unknown identifier `half_nonneg`
+error: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerConcentration.lean:97:69: unsolved goals
+ξ : ℝ
+hξ : 0 ≤ ξ
+⊢ (4 + 4 * (ξ / 2) + 2 * (ξ / 2) ^ 2) * Real.exp (-(ξ / 2)) ≤ 4
+error: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerConcentration.lean:154:18: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  0 / ?a
+in the target expression
+  Tendsto (fun x ↦ (x ^ 2 * Real.exp (-x) - x ^ 1 * Real.exp (-x)) / 2 - layerH x) atTop (𝓝 ((0 - 0) / 2))
+
+hder : ∀ ξ ∈ Ici 0, HasDerivAt (fun x ↦ x * layerG x - layerH x) (ξ * layerG1 ξ) ξ
+h : Tendsto (fun x ↦ (x ^ 2 * Real.exp (-x) - x ^ 1 * Real.exp (-x)) / 2 - layerH x) atTop (𝓝 ((0 - 0) / 2))
+⊢ Tendsto (fun x ↦ x * layerG x - layerH x) atTop (𝓝 0)
+error: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerConcentration.lean:315:4: (deterministic) timeout at `whnf`, maximum number of heartbeats (500000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+error: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerConcentration.lean:356:4: (deterministic) timeout at `whnf`, maximum number of heartbeats (500000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+error: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerConcentration.lean:435:6: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∫ (x : ℝ) in 0..1,
+    ((fun x ↦ ?m.746) * fun s ↦ F (s, 1) / slopeMean a s 1 * e ρ (s, 1)) x +
+      ((fun x ↦ ?m.766) * fun s ↦ ∫ (t : ℝ) in 0..1, B (s, t) * e ρ (s, t)) x ∂?m.777
+in the target expression
+  ∫ (x : ℝ) in 0..1,
+      -(1 / 2) * (F (x, 1) / slopeMean a x 1 * e ρ (x, 1)) + 1 / 2 * ∫ (t : ℝ) in 0..1, B (x, t) * e ρ (x, t) =
+    -(1 / 2) *
+        (ρ * ∫ (s : ℝ) in 0..1, F (s, 1) / slopeMean a s 1 * slopeVol a s 1 * Real.exp (-(ρ * (s * slopeVol a s 1)))) +
+      1 / 2 * ∫ (x : ℝ) (y : ℝ) in 0..1, B (x, y) * e ρ (x, y)
+
+a F : ℝ × ℝ → ℝ
+ha : ContDiff ℝ 1 a
+hpos : ∀ (p : ℝ × ℝ), 0 < a p
+hF : ContDiff ℝ 1 F
+hα : Continuous fun p ↦ slopeMean a p.1 p.2
+hα' : Continuous fun p ↦ slopeMean (dt a) p.1 p.2
+hγ : Continuous fun p ↦ slopeVol a p.1 p.2
+hne : ∀ (p : ℝ × ℝ), slopeMean a p.1 p.2 ≠ 0
+B : ℝ × ℝ → ℝ := fun p ↦ (dt F p * slopeMean a p.1 p.2 - F p * slopeMean (dt a) p.1 p.2) / slopeMean a p.1 p.2 ^ 2
+e : ℝ → ℝ × ℝ → ℝ := fun ρ p ↦ ρ * slopeVol a p.1 p.2 * Real.exp (-(ρ * (p.1 * slopeVol a p.1 p.2)))
+hB : Continuous B
+he : ∀ (ρ : ℝ), Continuous (e ρ)
+ρ : ℝ
+hBe : Continuous (Function.uncurry fun s t ↦ B (s, t) * e ρ (s, t))
+hc1 : Continuous fun s ↦ ∫ (t : ℝ) in 0..1, B (s, t) * e ρ (s, t)
+hc2 : Continuous fun s ↦ F (s, 1) / slopeMean a s 1 * e ρ (s, 1)
+⊢ ∫ (x : ℝ) in 0..1,
+      -(1 / 2) * (F (x, 1) / slopeMean a x 1 * e ρ (x, 1)) + 1 / 2 * ∫ (t : ℝ) in 0..1, B (x, t) * e ρ (x, t) =
+    -(1 / 2) *
+        (ρ * ∫ (s : ℝ) in 0..1, F (s, 1) / slopeMean a s 1 * slopeVol a s 1 * Real.exp (-(ρ * (s * slopeVol a s 1)))) +
+      1 / 2 * ∫ (x : ℝ) (y : ℝ) in 0..1, B (x, y) * e ρ (x, y)
+error: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerConcentration.lean:451:53: (deterministic) timeout at `isDefEq`, maximum number of heartbeats (500000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+error: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerConcentration.lean:397:0: (deterministic) timeout at `whnf`, maximum number of heartbeats (500000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+error: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerConcentration.lean:541:0: PhysProof.Pregeometry.ConformallyFlatLayer.tendsto_boundary_layerG contains sorry
+error: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerConcentration.lean:542:0: PhysProof.Pregeometry.ConformallyFlatLayer.tendsto_boundary_layerG_swap contains sorry
+error: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerConcentration.lean:543:0: PhysProof.Pregeometry.ConformallyFlatLayer.tendsto_boundary_layerG1 contains sorry
+error: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerIBP.lean:46:11: Invalid field `congr`: The environment does not contain `Exists.congr`, so it is not possible to project the field `congr` from an expression
+  h
+of type
+  ∃ p, HasFTaylorSeriesUpTo ∞ (fun x ↦ ∫ (a : ℝ) in Ioc 0 1, f (a * x.1, x.2)) p
+error: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerIBP.lean:47:2: No goals to be solved
+error: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerIBP.lean:55:11: Invalid field `congr`: The environment does not contain `Exists.congr`, so it is not possible to project the field `congr` from an expression
+  h
+of type
+  ∃ p, HasFTaylorSeriesUpTo ∞ (fun x ↦ ∫ (a : ℝ) in Ioc 0 1, f (x.1, a * x.2)) p
+error: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerIBP.lean:56:2: No goals to be solved
+error: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerIBP.lean:88:6: `fun_prop` was unable to prove `Continuous fun σ ↦ (σ • ContinuousLinearMap.fst ℝ ℝ ℝ).prod (ContinuousLinearMap.snd ℝ ℝ ℝ)`
+
+Issues:
+  No theorems found for `ContinuousLinearMap.prod` in order to prove `Continuous fun σ14 ↦ σ14.prod (ContinuousLinearMap.snd ℝ ℝ ℝ)`
+  No theorems found for `ContinuousLinearMap.prod` in order to prove `Continuous fun σ ↦ (σ • ContinuousLinearMap.fst ℝ ℝ ℝ).prod (ContinuousLinearMap.snd ℝ ℝ ℝ)`
+error: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerIBP.lean:255:4: (deterministic) timeout at `whnf`, maximum number of heartbeats (500000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+error: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerIBP.lean:277:4: (deterministic) timeout at `isDefEq`, maximum number of heartbeats (500000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+error: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerIBP.lean:389:9: (deterministic) timeout at `isDefEq`, maximum number of heartbeats (500000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+error: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerIBP.lean:383:61: (deterministic) timeout at `«tactic execution»`, maximum number of heartbeats (500000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+error: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerIBP.lean:350:0: (deterministic) timeout at `whnf`, maximum number of heartbeats (500000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+info: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerIBP.lean:505:2: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+error: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerIBP.lean:455:65: unsolved goals
+a φ : ℝ × ℝ → ℝ
+ha : ContDiff ℝ ∞ a
+hpos : ∀ (p : ℝ × ℝ), 0 < a p
+hφ : ContDiff ℝ ∞ φ
+hda : ContDiff ℝ ∞ (dT a)
+hav : ContDiff ℝ ∞ (avgS a)
+hav' : ContDiff ℝ ∞ (avgS (dT a))
+hdT :
+  ∀ (s : ℝ),
+    dT (ratioS a φ) (s, 0) =
+      ((dT φ (s, 0) * a (s, 0) + φ (s, 0) * dT a (s, 0)) * avgS a (s, 0) - φ (s, 0) * a (s, 0) * avgS (dT a) (s, 0)) /
+        avgS a (s, 0) ^ 2
+hP :
+  (fun s ↦ edgeT a φ (s, 0)) = fun s ↦
+    dT φ (s, 0) + φ (s, 0) * dT a (s, 0) / a (s, 0) - φ (s, 0) * avgS (dT a) (s, 0) / avgS a (s, 0)
+h1 :
+  HasDerivAt (fun s ↦ dT φ (s, 0) + φ (s, 0) * dT a (s, 0) / a (s, 0) - φ (s, 0) * avgS (dT a) (s, 0) / avgS a (s, 0))
+    (dS (edgeT a φ) (0, 0)) 0
+e0 : avgS a (0, 0) = a (0, 0)
+e1 : avgS (dT a) (0, 0) = dT a (0, 0)
+hne : a (0, 0) ≠ 0
+h2 :
+  HasDerivAt
+    (((fun x ↦ dT φ (x, 0)) + ((fun x ↦ φ (x, 0)) * fun x ↦ dT a (x, 0)) / fun x ↦ a (x, 0)) -
+      ((fun x ↦ φ (x, 0)) * fun x ↦ avgS (dT a) (x, 0)) / fun x ↦ avgS a (x, 0))
+    (dS (dT φ) (0, 0) +
+        ((dS φ (0, 0) * dT a (0, 0) + φ (0, 0) * dS (dT a) (0, 0)) * a (0, 0) -
+            ((fun x ↦ φ (x, 0)) * fun x ↦ dT a (x, 0)) 0 * dS a (0, 0)) /
+          a (0, 0) ^ 2 -
+      ((dS φ (0, 0) * avgS (dT a) (0, 0) + φ (0, 0) * dS (avgS (dT a)) (0, 0)) * avgS a (0, 0) -
+          ((fun x ↦ φ (x, 0)) * fun x ↦ avgS (dT a) (x, 0)) 0 * dS (avgS a) (0, 0)) /
+        avgS a (0, 0) ^ 2)
+    0
+h3 :
+  dS (edgeT a φ) (0, 0) =
+    dS (dT φ) (0, 0) +
+        ((dS φ (0, 0) * dT a (0, 0) + φ (0, 0) * dS (dT a) (0, 0)) * a (0, 0) -
+            ((fun x ↦ φ (x, 0)) * fun x ↦ dT a (x, 0)) 0 * dS a (0, 0)) /
+          a (0, 0) ^ 2 -
+      ((dS φ (0, 0) * avgS (dT a) (0, 0) + φ (0, 0) * dS (avgS (dT a)) (0, 0)) * avgS a (0, 0) -
+          ((fun x ↦ φ (x, 0)) * fun x ↦ avgS (dT a) (x, 0)) 0 * dS (avgS a) (0, 0)) /
+        avgS a (0, 0) ^ 2
+hlogT : (fun q ↦ (fderiv ℝ (fun p ↦ Real.log (a p)) q) (0, 1)) = fun q ↦ dT a q / a q
+hlogsm : ContDiff ℝ ∞ fun q ↦ dT a q / a q
+h4 : dS (fun q ↦ dT a q / a q) (0, 0) = (dS (dT a) (0, 0) * a (0, 0) - dT a (0, 0) * dS a (0, 0)) / a (0, 0) ^ 2
+hmix : mixedST (fun p ↦ Real.log (a p)) (0, 0) = dS (fun q ↦ dT a q / a q) (0, 0)
+hmixφ : mixedST φ (0, 0) = dS (dT φ) (0, 0)
+⊢ dS (dT φ) (0, 0) * a (0, 0) ^ 2 * 2 + a (0, 0) * φ (0, 0) * dS (dT a) (0, 0) -
+        ((fun x ↦ φ (x, 0)) * fun x ↦ dT a (x, 0)) 0 * dS a (0, 0) * 2 +
+      dS a (0, 0) * ((fun x ↦ φ (x, 0)) * fun x ↦ avgS (dT a) (x, 0)) 0 =
+    dS (dT φ) (0, 0) * a (0, 0) ^ 2 * 2 + a (0, 0) * φ (0, 0) * dS (dT a) (0, 0) - dT a (0, 0) * φ (0, 0) * dS a (0, 0)
+error: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerIBP.lean:512:0: PhysProof.Pregeometry.ConformallyFlatLayer.dS_edgeT_origin contains sorry
 Some required targets logged failures:
 - PhysProof.Foundations.Pregeometry.PoissonLayerMean
+- PhysProof.Foundations.Pregeometry.ConformallyFlatGeometry
+- PhysProof.Foundations.Pregeometry.FourDimensionalNullLimit
+- PhysProof.Foundations.Pregeometry.ConformallyFlatLayerConcentration
+- PhysProof.Foundations.Pregeometry.ConformallyFlatLayerIBP
 error: build failed
-
