@@ -11,7 +11,7 @@ public meta import PhysProof.Util.AssertPureKernel
 public meta import PhysProof.Util.AssertNativeCount
 public meta import PhysProof.Util.ProjectScope
 
-/-! Live Axiom Inventory — Partition of 21 live project, 0 vendored, and 0 native axioms. -/
+/-! Live Axiom Inventory — Partition of 19 live project, 0 vendored, and 0 native axioms. -/
 
 public section
 
@@ -26,14 +26,14 @@ theorem unlistedLiveAxiomItems_eq_categories :
       foundationsUnlistedAxioms := by
   decide
 
-theorem unlistedLiveAxiomCount_eq : unlistedLiveAxiomCount = 4 := by
+theorem unlistedLiveAxiomCount_eq : unlistedLiveAxiomCount = 2 := by
   decide
 
 theorem unlistedLiveAxiomItems_category_lengths :
     constructiveQftUnlistedAxioms.length = 1 ∧
     lieGutUnlistedAxioms.length = 1 ∧
     gaugePrivateUnlistedAxioms.length = 0 ∧
-    metatheoryUnlistedAxioms.length = 2 ∧
+    metatheoryUnlistedAxioms.length = 0 ∧
     foundationsUnlistedAxioms.length = 0 := by
   decide
 
@@ -100,7 +100,7 @@ theorem disjoint_activeMathlibDebt_frontierResearch :
     List.Disjoint activeMathlibDebtItems frontierResearchAxiomNames := by
   rw [List.Disjoint]; decide
 
-theorem allLiveAxiomCount_eq : allLiveAxiomCount = 21 := by
+theorem allLiveAxiomCount_eq : allLiveAxiomCount = 19 := by
   decide
 
 theorem allLiveAxiomItems_nodup : allLiveAxiomItems.Nodup := by

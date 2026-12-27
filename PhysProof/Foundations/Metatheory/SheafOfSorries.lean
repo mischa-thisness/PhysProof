@@ -80,36 +80,6 @@ theorem H2_cech_cornucopia_unconditional :
   exact ⟨"a", by change "a" ∈ CechSet.TetrahedronWitness.tops; decide,
     ("cornucopia_exhibit", ProofKind.axiomDischarged), by simp, rfl⟩
 
-axiom correspondence_falsifier_specified_to_H1
-    (G : ModuleDAG) (classify : ClassifierRestriction)
-    (h_specified_nonempty :
-      ∃ m : Module, ∃ thm : String × ProofKind,
-        thm ∈ classify m ∧ thm.2 = ProofKind.specified) : Prop
-
-theorem correspondence_falsifier_specified_to_H1_unconditional
-    (G : ModuleDAG) (classify : ClassifierRestriction)
-    (h_specified_nonempty :
-      ∃ m : Module, ∃ thm : String × ProofKind,
-        thm ∈ classify m ∧ thm.2 = ProofKind.specified) :
-    Nonempty (correspondence_falsifier_specified_to_H1
-      G classify h_specified_nonempty) := by
-  sorry
-
-axiom correspondence_falsifier_axiom_discharged_to_H2
-    (G : ModuleDAG) (classify : ClassifierRestriction)
-    (h_axdis_nonempty :
-      ∃ m : Module, ∃ thm : String × ProofKind,
-        thm ∈ classify m ∧ thm.2 = ProofKind.axiomDischarged) : Prop
-
-theorem correspondence_falsifier_axiom_discharged_to_H2_unconditional
-    (G : ModuleDAG) (classify : ClassifierRestriction)
-    (h_axdis_nonempty :
-      ∃ m : Module, ∃ thm : String × ProofKind,
-        thm ∈ classify m ∧ thm.2 = ProofKind.axiomDischarged) :
-    Nonempty (correspondence_falsifier_axiom_discharged_to_H2
-      G classify h_axdis_nonempty) := by
-  sorry
-
 @[nolint barePropField]
 structure SheafOfSorriesAgenda where
   graph : ModuleDAG
@@ -125,20 +95,16 @@ example : SheafOfSorriesAgenda :=
 def registeredClaims : List String :=
   [ "H0GlobalSections"
   , "H1CechBlocked"
-  , "H2CechCornucopia"
-  , "correspondence_falsifier_specified_to_H1"
-  , "correspondence_falsifier_axiom_discharged_to_H2" ]
+  , "H2CechCornucopia" ]
 
-example : registeredClaims.length = 5 := rfl
+example : registeredClaims.length = 3 := rfl
 
 def registeredUnconditionalCompanions : List String :=
   [ "H0_global_sections_unconditional"
   , "H1_cech_blocked_unconditional"
-  , "H2_cech_cornucopia_unconditional"
-  , "correspondence_falsifier_specified_to_H1_unconditional"
-  , "correspondence_falsifier_axiom_discharged_to_H2_unconditional" ]
+  , "H2_cech_cornucopia_unconditional" ]
 
-example : registeredUnconditionalCompanions.length = 5 := rfl
+example : registeredUnconditionalCompanions.length = 3 := rfl
 
 example :
     registeredClaims.length = registeredUnconditionalCompanions.length :=

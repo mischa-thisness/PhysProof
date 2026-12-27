@@ -187,9 +187,7 @@ def gaugePrivateUnlistedAxioms : List String :=
   []
 
 def metatheoryUnlistedAxioms : List String :=
-  [ "correspondence_falsifier_specified_to_H1",
-    "correspondence_falsifier_axiom_discharged_to_H2"
-  ]
+  []
 
 def foundationsUnlistedAxioms : List String :=
   []
@@ -197,9 +195,7 @@ def foundationsUnlistedAxioms : List String :=
 def unlistedLiveAxiomItems : List String :=
   [
     "OSHamiltonian_axiom",
-    "compact_simple_classification",
-    "correspondence_falsifier_specified_to_H1",
-    "correspondence_falsifier_axiom_discharged_to_H2"
+    "compact_simple_classification"
   ]
 
 def unlistedLiveAxiomCount : Nat := unlistedLiveAxiomItems.length

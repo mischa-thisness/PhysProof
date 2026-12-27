@@ -28,6 +28,8 @@ assert_axiom_carriers_confined
 
 assert_axiom_retired "PhysProof.os_reconstruction_family_axiom"
 assert_axiom_retired "PhysProof.Metatheory.typeCheck_sound"
+assert_axiom_retired "PhysProof.Metatheory.SheafOfSorries.correspondence_falsifier_specified_to_H1"
+assert_axiom_retired "PhysProof.Metatheory.SheafOfSorries.correspondence_falsifier_axiom_discharged_to_H2"
 
 assert_axiom_carriers_confined
   PhysProof.RiemannHypothesis.riemann_hypothesis_axiom to
@@ -275,7 +277,7 @@ This linter can be disabled with `@[nolint unusedPhysicsHyp]`. -/
 #lint only unusedPhysicsHyp in PhysProof
 
 /--
-error: -- Found 20 errors in 73490 declarations (plus 61363 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 18 errors in 73490 declarations (plus 61363 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsDataBinder` linter reports:
 UNUSED EXPLICIT DATA/TYPE BINDERS FOUND. Bind physical objects genuinely into the specification or remove the vacuous parameter.
@@ -292,10 +294,6 @@ This linter can be disabled with `@[nolint unusedPhysicsDataBinder]`. -/
 -- PhysProof.Analysis.UnboundedOperator.PVMIntegration
 #check @PhysProof.ProjectionValuedMeasure.pvmIntegralMap /- explicit non-Prop data/type binder(s) never used in body or conclusion: `C` -/
 #check @PhysProof.ProjectionValuedMeasure.cauchySeq_stepApprox_fixed /- explicit non-Prop data/type binder(s) never used in body or conclusion: `C` -/
-
--- PhysProof.Foundations.Metatheory.SheafOfSorries
-#check PhysProof.Metatheory.SheafOfSorries.correspondence_falsifier_specified_to_H1 /- explicit non-Prop data/type binder(s) never used in body or conclusion: `G`, `classify` -/
-#check PhysProof.Metatheory.SheafOfSorries.correspondence_falsifier_axiom_discharged_to_H2 /- explicit non-Prop data/type binder(s) never used in body or conclusion: `G`, `classify` -/
 
 -- PhysProof.Geometry.FiberBundle.AssociatedBundle
 #check @PhysProof.CovariantDerivativeAssoc /- explicit non-Prop data/type binder(s) never used in body or conclusion: `PB` -/
