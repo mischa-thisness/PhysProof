@@ -1,6 +1,6 @@
 {
   "note": "Written by physproof-live/scripts/docs_gate.py. Do not edit.",
-  "measured_on_top_of": "8aefa809cacc03513f7b8ed62c7b647a7eb9462d",
+  "measured_on_top_of": "8f00ba8f6f7cfee90a02581b5fd20cf485bc40d9",
   "facts": {
     "project_lean_files": {
       "value": "2107",
@@ -15,15 +15,15 @@
       "command": "git ls-files '*.lean' | wc -l"
     },
     "headlines_whole": {
-      "value": "155",
+      "value": "133",
       "command": "grep -cE '^ +status: whole$' formalization.yaml"
     },
     "headlines_clauses": {
-      "value": "99",
+      "value": "107",
       "command": "grep -cE '^ +status: clauses$' formalization.yaml"
     },
     "headlines_special_case": {
-      "value": "60",
+      "value": "67",
       "command": "grep -cE '^ +status: special_case$' formalization.yaml"
     },
     "headlines_conditional_on": {
@@ -31,7 +31,7 @@
       "command": "awk '/^ +status: conditional_on$/ {n++} END {print n+0}' formalization.yaml"
     },
     "headlines_toy_model": {
-      "value": "20",
+      "value": "27",
       "command": "grep -cE '^ +status: toy_model$' formalization.yaml"
     },
     "headlines_refutes": {
@@ -43,11 +43,11 @@
       "command": "grep -cE '^ +status: (whole|clauses|special_case|conditional_on|toy_model|refutes)$' formalization.yaml"
     },
     "citation_lock_entries": {
-      "value": "674",
+      "value": "685",
       "command": "python3 -c \"import json; print(len(json.load(open('citation_lock.json', encoding='utf-8'))['entries']))\""
     },
     "bibliography_entries": {
-      "value": "470",
+      "value": "477",
       "command": "grep -c '^@' references.bib"
     },
     "custom_linters": {
@@ -75,11 +75,11 @@
       "command": "git ls-files 'docs/blueprints/*.md' | wc -l"
     },
     "audited_decls": {
-      "value": "79427",
+      "value": "79440",
       "command": "sed -nE 's/^error: -- Found [0-9]+ errors in ([0-9]+) declarations \\(plus.* in PhysProof with .*/\\1/p' PhysProof/Validation/RootGates.lean | sort -u"
     },
     "generated_decls": {
-      "value": "67256",
+      "value": "67307",
       "command": "sed -nE 's/^error: -- Found .*\\(plus ([0-9]+) automatically generated ones\\) in PhysProof with .*/\\1/p' PhysProof/Validation/RootGates.lean | sort -u"
     },
     "simp_all": {
