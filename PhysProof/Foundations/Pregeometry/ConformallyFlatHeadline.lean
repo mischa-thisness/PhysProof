@@ -25,7 +25,7 @@ theorem layerLimit : LayerLimit := by
 theorem expected_tipDAlembertian_tendsto_conformallyFlat2d (D : Diamond) {w φ : Event → ℝ}
     (hw : ContDiff ℝ ∞ w) (hpos : ∀ p, 0 < w p) (hφ : ContDiff ℝ ∞ φ) :
     Tendsto (fun density : ℝ≥0 =>
-      ∫ ω, tipDAlembertian D density φ ω ∂curvedSprinkling D w hw.continuous hpos density)
+      ∫ ζ, tipDAlembertian D density φ ζ ∂curvedSprinkling D w hw.continuous hpos density)
       atTop (𝓝 (curvedBox w φ D.future - scalarCurvature w D.future / 2 * φ D.future)) :=
   expected_tipDAlembertian_tendsto_of_layerLimit layerLimit D hw hpos hφ
 
@@ -147,7 +147,7 @@ theorem expected_tipDAlembertian_tendsto_near (D : Diamond)
     {O : Set Event} (hO : IsOpen O) (hDO : D.region ⊆ O) {w φ : Event → ℝ}
     (hw : ContDiffOn ℝ ∞ w O) (hpos : ∀ p ∈ O, 0 < w p) (hφ : ContDiff ℝ ∞ φ)
     [IsFiniteMeasure (curvedVolume D w)] [NeZero (curvedVolume D w)] :
-    Tendsto (fun density : ℝ≥0 => ∫ ω, tipDAlembertian D density φ ω
+    Tendsto (fun density : ℝ≥0 => ∫ ζ, tipDAlembertian D density φ ζ
         ∂PoissonSpatial.finiteVolumeLaw density (curvedVolume D w))
       atTop (𝓝 (curvedBox w φ D.future - scalarCurvature w D.future / 2 * φ D.future)) := by
   obtain ⟨v, W, hv, hv0, hW, hKW, hvw⟩ :=
@@ -161,7 +161,7 @@ theorem expected_tipDAlembertian_tendsto_near (D : Diamond)
   haveI : IsFiniteMeasure (curvedVolume D v) := isFiniteMeasure_curvedVolume D hv.continuous
   haveI : NeZero (curvedVolume D v) := ⟨curvedVolume_ne_zero D hv.continuous hv0⟩
   have hm := finiteVolumeLaw_congr (curvedVolume_congr D (hvw.mono hKW)) density
-  exact congrArg (fun P => ∫ ω, tipDAlembertian D density φ ω ∂P) hm
+  exact congrArg (fun P => ∫ ζ, tipDAlembertian D density φ ζ ∂P) hm
 
 theorem deSitter_region_subset {D : Diamond} (hD : D.future.1 < 0) :
     D.region ⊆ {p : Event | p.1 < 0} := by
@@ -194,7 +194,7 @@ def deSitterSprinkling (D : Diamond) (hD : D.future.1 < 0) (density : ℝ≥0) :
 theorem expected_tipDAlembertian_tendsto_deSitter2d {D : Diamond} (hD : D.future.1 < 0)
     {φ : Event → ℝ} (hφ : ContDiff ℝ ∞ φ) :
     Tendsto (fun density : ℝ≥0 =>
-      ∫ ω, tipDAlembertian D density φ ω ∂deSitterSprinkling D hD density)
+      ∫ ζ, tipDAlembertian D density φ ζ ∂deSitterSprinkling D hD density)
       atTop (𝓝 (D.future.1 ^ 2 * minkBox φ D.future - φ D.future)) := by
   haveI : IsFiniteMeasure (curvedVolume D deSitterFactor) :=
     isFiniteMeasure_curvedVolume_of_near (isOpen_lt continuous_fst continuous_const)
@@ -215,7 +215,7 @@ theorem expected_tipDAlembertian_tendsto_deSitter2d {D : Diamond} (hD : D.future
 
 theorem expected_tipDAlembertian_one_tendsto_deSitter2d {D : Diamond} (hD : D.future.1 < 0) :
     Tendsto (fun density : ℝ≥0 =>
-      ∫ ω, tipDAlembertian D density (fun _ => 1) ω ∂deSitterSprinkling D hD density)
+      ∫ ζ, tipDAlembertian D density (fun _ => 1) ζ ∂deSitterSprinkling D hD density)
       atTop (𝓝 (-1)) := by
   have h := expected_tipDAlembertian_tendsto_deSitter2d hD (φ := fun _ => 1) contDiff_const
   simpa [minkBox] using h

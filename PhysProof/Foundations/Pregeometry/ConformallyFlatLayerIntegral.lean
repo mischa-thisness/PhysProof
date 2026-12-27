@@ -56,7 +56,6 @@ theorem integral_comp_tipVolume (D : Diamond) {w φ : Event → ℝ} (hw : Conti
           (1 - (p.1 : ℝ), 1 - (p.2 : ℝ)) := by
     refine integral_congr_ae ?_
     filter_upwards [nullPoint_interior_ae] with p hp
-    dsimp only
     rw [tipVolume_event D hw hpos hp, tipChart_event]
   rw [hae, integral_nullPoint_eq hF]
   simp only [← intervalIntegral.integral_const_mul]
@@ -69,10 +68,10 @@ theorem expected_combination_eq_layerMean (D : Diamond) {w φ : Event → ℝ} (
     (hpos : ∀ p, 0 < w p) (hφ : Continuous φ) (ρ : ℝ) {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {N : ℕ → Ω → ℝ}
     (hint : ∀ k, Integrable (N k) P)
-    (hmean : ∀ k, (∫ ω, N k ω ∂P) = ρ * ∫ y, φ y *
+    (hmean : ∀ k, (∫ ζ, N k ζ ∂P) = ρ * ∫ y, φ y *
       ((ρ * tipVolume D w y) ^ k / (k.factorial : ℝ) * Real.exp (-(ρ * tipVolume D w y)))
         ∂curvedVolume D w) :
-    (∫ ω, 2 * ρ * (-φ D.future + 2 * N 0 ω - 4 * N 1 ω + 2 * N 2 ω) ∂P) =
+    (∫ ζ, 2 * ρ * (-φ D.future + 2 * N 0 ζ - 4 * N 1 ζ + 2 * N 2 ζ) ∂P) =
       layerMean (tipDensity D w) (fun q => φ (tipChart D q)) ρ := by
   have hc := (contDiff_tipChart D).continuous
   have ha : Continuous (tipDensity D w) := continuous_const.mul (hw.comp hc)
@@ -80,8 +79,8 @@ theorem expected_combination_eq_layerMean (D : Diamond) {w φ : Event → ℝ} (
   have h1 := (hint 1).const_mul 4
   have h2 := (hint 2).const_mul 2
   have hcst := integrable_const (μ := P) (-φ D.future)
-  have h01 : Integrable (fun ω => -φ D.future + 2 * N 0 ω) P := hcst.add h0
-  have h012 : Integrable (fun ω => -φ D.future + 2 * N 0 ω - 4 * N 1 ω) P := h01.sub h1
+  have h01 : Integrable (fun ζ => -φ D.future + 2 * N 0 ζ) P := hcst.add h0
+  have h012 : Integrable (fun ζ => -φ D.future + 2 * N 0 ζ - 4 * N 1 ζ) P := h01.sub h1
   rw [integral_const_mul, integral_add h012 h2, integral_sub h01 h1, integral_add hcst h0,
     integral_const, probReal_univ, one_smul, integral_const_mul, integral_const_mul,
     integral_const_mul, hmean 0, hmean 1, hmean 2]

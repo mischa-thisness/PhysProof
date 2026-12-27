@@ -24,9 +24,9 @@ def curvedSprinkling (D : Diamond) (w : Event → ℝ) (hw : Continuous w) (hpos
   PoissonSpatial.finiteVolumeLaw density (curvedVolume D w)
 
 def tipDAlembertian (D : Diamond) (density : ℝ≥0) (φ : Event → ℝ)
-    (ω : ℕ × (ℕ → Event)) : ℝ :=
-  2 * (density : ℝ) * (-φ D.future + 2 * layerSum (tipInterval D) φ 0 ω -
-    4 * layerSum (tipInterval D) φ 1 ω + 2 * layerSum (tipInterval D) φ 2 ω)
+    (ζ : ℕ × (ℕ → Event)) : ℝ :=
+  2 * (density : ℝ) * (-φ D.future + 2 * layerSum (tipInterval D) φ 0 ζ -
+    4 * layerSum (tipInterval D) φ 1 ζ + 2 * layerSum (tipInterval D) φ 2 ζ)
 
 theorem measurableSet_tipInterval (D : Diamond) :
     MeasurableSet {p : Event × Event | p.2 ∈ tipInterval D p.1} := by
@@ -46,7 +46,7 @@ theorem integrable_curvedVolume (D : Diamond) {w φ : Event → ℝ} (hw : Conti
 
 theorem expected_tipDAlembertian_eq_layerMean (D : Diamond) {w φ : Event → ℝ}
     (hw : Continuous w) (hpos : ∀ p, 0 < w p) (hφ : Continuous φ) (density : ℝ≥0) :
-    (∫ ω, tipDAlembertian D density φ ω ∂curvedSprinkling D w hw hpos density) =
+    (∫ ζ, tipDAlembertian D density φ ζ ∂curvedSprinkling D w hw hpos density) =
       layerMean (tipDensity D w) (fun q => φ (tipChart D q)) density := by
   haveI : IsFiniteMeasure (curvedVolume D w) := isFiniteMeasure_curvedVolume D hw
   haveI : NeZero (curvedVolume D w) := ⟨curvedVolume_ne_zero D hw hpos⟩
@@ -66,7 +66,7 @@ def LayerLimit : Prop :=
 theorem expected_tipDAlembertian_tendsto_of_layerLimit (hL : LayerLimit) (D : Diamond)
     {w φ : Event → ℝ} (hw : ContDiff ℝ ∞ w) (hpos : ∀ p, 0 < w p) (hφ : ContDiff ℝ ∞ φ) :
     Tendsto (fun density : ℝ≥0 =>
-      ∫ ω, tipDAlembertian D density φ ω ∂curvedSprinkling D w hw.continuous hpos density)
+      ∫ ζ, tipDAlembertian D density φ ζ ∂curvedSprinkling D w hw.continuous hpos density)
       atTop (𝓝 (curvedBox w φ D.future - scalarCurvature w D.future / 2 * φ D.future)) := by
   rw [← curvedTipValue_eq D hw hpos hφ]
   have h := hL (tipDensity D w) (fun q => φ (tipChart D q)) (contDiff_tipDensity D hw)
