@@ -1,5 +1,5 @@
 branch claude/burst-curved-field
-commit 698d01e5c90dbeae27fd1598a4e20be5916a5b63
+commit 086c065af047e1a1031a60360c3b31177aaa16ec
 base   ebddd9989b53157e9e1cf3fe6e5105c85e26eff4
 
 PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalCurvature.lean
@@ -10,6 +10,7 @@ PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRegion.lean
 PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean
 PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalSmoothSpacetime.lean
 PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/GreenHyperbolicFunctor.lean
+FAIL    PhysProof/Physics/QFT/LCQFTFreeScalar/KleinGordonFunctor.lean
 PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/Minkowski2LCQFT.lean
 PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/Minkowski2Wave.lean
 PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/PotentialVolterra.lean
@@ -18,7 +19,10 @@ PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/RegionPotentialGreen.lean
 PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/RegionTimeSlice.lean
 PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/WeylAlgebra.lean
 
-passed 15, failed 0, blocked 0 (a file is blocked if a file it imports failed)  182s
+passed 15, failed 1, blocked 0 (a file is blocked if a file it imports failed)  13s
 
 
-
+error: PhysProof/Physics/QFT/LCQFTFreeScalar/KleinGordonFunctor.lean:1:0: import PhysProof.Physics.QFT.LCQFTFreeScalar.ConformalMorphism failed, environment already contains 'PhysProof.LCQFT.FreeScalar.Minkowski2.conformal_linear_null_diag' from PhysProof.Physics.QFT.LCQFTFreeScalar.ConformalCurvatureNaturality
+Some required targets logged failures:
+- PhysProof.Physics.QFT.LCQFTFreeScalar.KleinGordonFunctor
+error: build failed
