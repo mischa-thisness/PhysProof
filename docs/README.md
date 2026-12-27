@@ -10,6 +10,7 @@ All documents in this archive have been scrubbed of local workstation paths, hos
 
 | ID / Date | Verdict | Consensus | Paired Dossier | Document |
 | :--- | :--- | :---: | :--- | :--- |
+| `CNL-20261227-67FF` (2026-12-27) | `DEFER_FOR_TEST` (73%) | 6/8 *(58.5% Borda; AI panel)* | [DR-20261227-BF3D](research/DR-20261227-BF3D_minimal_info_comp_constraints_qft_gravity.md) | [Unbundled Vacuity Purge (written at 41 axioms; see status note) & Anti-Laundering Pilot Before Deletion-Only Placeholder Removal & Premise-Deletion-Gated Obstruction/Falsifier Roadmap](council/CNL-20261227-67FF_physproof_unification_falsification_roadmap.md) |
 | `CNL-20261227-2F80` (2026-12-27) | `PIVOT` (76%) | 9/9 *(87.5% Borda)* | [DR-20261227-62D9](research/DR-20261227-62D9_discrete_quantum_networks_continuum_limits.md) | [Gate-First `CC0-1.0` Discrete–Continuum Regime Separation, Mechanical Coupling & Forwarded-Hypothesis Controls, `0-CU` 3D BCC QCA LIV Guard, Zero-Legacy-Edit Freeze & Atomic `Envariance`/`Omnibus` Scope Disclosures](council/CNL-20261227-2F80_discrete_qi_continuum_strategy.md) |
 | `CNL-20261223-3E70` (2026-12-23) | `PIVOT` (75%) | 4/9 *(67.4% Borda)* | [DR-20261223-9700](research/DR-20261223-9700_reconciling_quantum_gravity_physproof_architecture.md) | [Unbundle Post-Fleet Quantum Gravity Vacuity Purge (PR 1: 6 Caught Stubs + `RootGates`/`Linter` Sync) From Mediator-Gated Tripartite `A–M–B` BMV & CP-Generator OSSWD Prototypes (PR 2)](council/CNL-20261223-3E70_quantum_gravity_reconciliation_two_pr_pivot.md) |
 | `CNL-20261223-CA91` (2026-12-23) | `PIVOT` (76%) | 6/8 *(95.3% Borda)* | [DR-20261223-4978](research/DR-20261223-4978_gut_pci_4repo_reconciliation_blueprint.md) | [GUT-PCI 4-Repo & Epistemic Reconciliation Charter: Time-Boxed NVMe `W0–W5` Pivot, Downstream `FiniteGNSBridge` Leaf Isolation, Cycle-Free `BennettReversibility` Split & Strict Exact-Meta Transitive `CC0-1.0` Firewall](council/CNL-20261223-CA91_gut_pci_4repo_reconciliation_charter.md) |
@@ -33,6 +34,7 @@ All documents in this archive have been scrubbed of local workstation paths, hos
 
 | ID / Date | Grade · Conf | Primary Ratio | Document |
 | :--- | :---: | :---: | :--- |
+| `DR-20261227-BF3D` (2026-12-26) | `C` · 48% | 100% (`170` unique works · `0` retractions · 4 quote/link defects `C14/C79/C81/C83` logged & repaired in ledger) | [Minimal Informational & Computational Constraints for Emergent QFT, Gravity & Empirical Falsification Windows (2026–2035)](research/DR-20261227-BF3D_minimal_info_comp_constraints_qft_gravity.md) |
 | `DR-20261227-62D9` (2026-12-26) | `D` · 45% *(ceiling)* | 100% (`118` sources · `0` snippets · `0` retractions) | [Locally Finite Quantum-Information Networks and Continuum Limits: 4D Lorentz Symmetry, Chiral Gauge Fields, Definite Measurement Records, Light-Speed Dispersion & 21-Module `PhysProof` Audit](research/DR-20261227-62D9_discrete_quantum_networks_continuum_limits.md) |
 | `DR-20261225-82A6` (2026-12-24) | `A` · 89% | 100% (`104` sources · `78` origins) | [PhysProof Exhibits v2: 13 Curated Interactive AMOLED Exhibits, Topology D Architecture, Pure-`CIC_0` Companion Closures & 9-Pillar GUT-PCI Pedagogy](research/DR-20261225-82A6_physproof_interactive_exhibits_v2.md) |
 | `DR-20261223-9700` (2026-12-23) | `C` · 36% *(composite)* | 100% (`124/124` non-lateral · `34` origins) | [Reconciling GR & QM (Dec 2026): Semiclassical & Type-II Consensus Core, UV Obstructions, Oppenheim CQ vs. BMV Falsifiers & `PhysProof` Lean `v4.37.0` Architecture](research/DR-20261223-9700_reconciling_quantum_gravity_physproof_architecture.md) |
@@ -70,6 +72,7 @@ All documents in this archive have been scrubbed of local workstation paths, hos
 
 ## 3. Companion Blueprints & Execution Plans (`docs/blueprints/`)
 
+- [Four-Wave Unbundled Vacuity Purge, Public Score/Retirement Anti-Laundering, Deletion-Only Placeholder Burn-Down & Premise-Deletion-Gated Falsifier Plan (`CNL-20261227-67FF` / `DR-20261227-BF3D`, 2026-12-27)](blueprints/2026-12-27_physproof_unification_falsification_implementation_plan.md)
 - [Gate-First `CC0-1.0` Discrete–Continuum Regime Separation, Mechanical Coupling Controls & `0-CU` QCA LIV Calibration Plan (`CNL-20261227-2F80` / `DR-20261227-62D9`, 2026-12-27)](blueprints/2026-12-27_discrete_qi_gate_first_implementation_plan.md)
 - [Autonomous `/goal` (or `/swarm /goal`) Launch Prompt: Noetheron, Autophysis & Prover-Independent Epistemology (`CNL-20261220-3702`, 2026-12-19)](blueprints/2026-12-19_noetheron_autophysis_epistemology_launch_prompt.md)
 - [Unified 5-Wave Master Action Plan: Noetheron, Autophysis & Prover-Independent Epistemology (`CNL-20261220-3702` / `DR-20261220-4B50`, 2026-12-19)](blueprints/2026-12-19_noetheron_autophysis_epistemology_master_plan.md)
