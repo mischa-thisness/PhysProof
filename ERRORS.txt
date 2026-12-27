@@ -1,0 +1,33 @@
+branch claude/burst-barrett-crane
+commit bb0ddbbf73657a9d4f7f56eba11fcae9db07b31e
+base   ebddd9989b53157e9e1cf3fe6e5105c85e26eff4
+
+PASS    PhysProof/Algebra/LieGroup/SU2Haar.lean
+PASS    PhysProof/Algebra/LieGroup/SU2Racah6j.lean
+PASS    PhysProof/Algebra/LieGroup/SU2Recoupling.lean
+PASS    PhysProof/Algebra/LieGroup/SU2RecouplingSpinHalf.lean
+PASS    PhysProof/Algebra/LieGroup/SU2Wigner6j.lean
+PASS    PhysProof/Foundations/Pregeometry/BarrettCrane10j.lean
+PASS    PhysProof/Foundations/Pregeometry/BarrettCraneRecoupling.lean
+PASS    PhysProof/Foundations/Pregeometry/BarrettCraneVertex.lean
+
+passed 8, failed 0, blocked 0 (a file is blocked if a file it imports failed)  6s
+
+
+info: PhysProof/Algebra/LieGroup/SU2RecouplingSpinHalf.lean:697:8: Try this:
+  [apply] simp only [Nat.reduceAdd, Fin.val_eq_zero_iff, Fin.isValue, mul_ite, mul_one, mul_zero, ite_eq_right_iff,
+    Nat.cast_eq_zero, and_imp]
+info: PhysProof/Algebra/LieGroup/SU2RecouplingSpinHalf.lean:698:8: `exact fun h1 h2 => (hcond ⟨h1, h2⟩).elim`
+modifies the current goal, which was modified by the flexible tactic `simp` on line 697!
+info: PhysProof/Algebra/LieGroup/SU2RecouplingSpinHalf.lean:980:21: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PhysProof/Algebra/LieGroup/SU2RecouplingSpinHalf.lean:987:14: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
