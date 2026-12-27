@@ -12,7 +12,7 @@ import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.LinearCombination
 import PhysProof.Algebra.LieGroup.CompactSimple
 
-/-! Dynkin Root Systems — For each Dynkin type, some irreducible root system of its rank with dim − rank roots. Type not identified: B and C read alike, B₆ also fits E₆. Existence only: no Lie groups, uniqueness or classification. -/
+/-! Dynkin Root Systems — Every Dynkin type has some irreducible root system of its rank with dim − rank roots. Type not identified: B and C read alike, B₆ also fits E₆. Existence only: no Lie groups, uniqueness or classification. -/
 
 noncomputable section
 
