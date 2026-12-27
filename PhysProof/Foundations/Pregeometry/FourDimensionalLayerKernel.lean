@@ -172,7 +172,8 @@ theorem integrable_gauss : Integrable (fun x : ℝ => Real.exp (-x ^ 2)) := by
 
 theorem integrable_squareWeight : Integrable squareWeight := by
   have h := integrable_rpow_mul_exp_neg_mul_sq (b := 1) one_pos (s := 2) (by norm_num)
-  simpa [squareWeight, Real.rpow_two] using h
+  change Integrable fun x : ℝ => x ^ 2 * Real.exp (-x ^ 2)
+  simpa [Real.rpow_two] using h
 
 theorem crossWeight_eq :
     crossWeight = fun x => 1 / 12 * Real.exp (-x ^ 2) + 1 / 6 * squareWeight x := by
