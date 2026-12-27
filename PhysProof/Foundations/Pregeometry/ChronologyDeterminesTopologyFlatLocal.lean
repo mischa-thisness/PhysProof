@@ -81,7 +81,7 @@ theorem isOpen_local_future (h : IsChronology R) (hc : HasConvexNhds R) {O : Set
     rw [← mem_closure_iff_nhdsWithin_neBot, closure_Ioo (by norm_num)]
     simp
   obtain ⟨t, htB, ht⟩ :=
-    Filter.nonempty_of_mem (Filter.inter_mem (h1 hB) (self_mem_nhdsWithin (s := Ioo (0 : ℝ) 1)))
+    Filter.nonempty_of_mem (Filter.inter_mem (Filter.mem_map.1 (h1 hB)) (self_mem_nhdsWithin (s := Ioo (0 : ℝ) 1)))
   have htB' : γ t ∈ B := htB
   have hm : MapsTo (fun s : ℝ => s * t) (Icc 0 1) (Icc 0 1) := fun s hs =>
     ⟨mul_nonneg hs.1 ht.1.le, by nlinarith [hs.1, hs.2, ht.1, ht.2]⟩
@@ -95,7 +95,7 @@ theorem isOpen_local_future (h : IsChronology R) (hc : HasConvexNhds R) {O : Set
 
 theorem local_isChronology (h : IsChronology R) (hc : HasConvexNhds R) {O : Set M}
     (hO : IsOpen O) : IsChronology fun a b : O => TimelikePathIn R O a.1 b.1 where
-  trans := fun h1 h2 => h1.trans h.trans h2
+  trans := fun h1 h2 => TimelikePathIn.trans (R := R) h.trans h1 h2
   isOpen_future := fun p => (isOpen_local_future h hc hO p.1).preimage continuous_subtype_val
   isOpen_past := fun p => by
     have h1 := (isOpen_local_future h.flip hc.flip hO p.1).preimage
