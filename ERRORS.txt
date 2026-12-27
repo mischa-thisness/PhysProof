@@ -1,5 +1,5 @@
 branch claude/burst-causal-action
-commit a7ae2b9a677397c5cd20e4538a7cd58dae284403
+commit 08a505d7b3c12784da5347398e1b1e71966ec2f3
 base   14e207be0d15c297ee5f72fcd08ba22d1d04ff67
 
 PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerTwoDimensionalDAlembertian.lean
@@ -13,17 +13,9 @@ PASS    PhysProof/Foundations/Pregeometry/ConformallyFlatLayerIBP.lean
 PASS    PhysProof/Foundations/Pregeometry/ConformallyFlatLayerIntegral.lean
 PASS    PhysProof/Foundations/Pregeometry/ConformallyFlatLayerKernel.lean
 PASS    PhysProof/Foundations/Pregeometry/ConformallyFlatLayerLimit.lean
-PASS    PhysProof/Foundations/Pregeometry/FourDimensionalConcentration.lean
-PASS    PhysProof/Foundations/Pregeometry/FourDimensionalConeIntegral.lean
-PASS    PhysProof/Foundations/Pregeometry/FourDimensionalDAlembertian.lean
-PASS    PhysProof/Foundations/Pregeometry/FourDimensionalIntervalVolume.lean
-PASS    PhysProof/Foundations/Pregeometry/FourDimensionalLayerKernel.lean
-PASS    PhysProof/Foundations/Pregeometry/FourDimensionalNullLimit.lean
-PASS    PhysProof/Foundations/Pregeometry/FourDimensionalPoissonMean.lean
-PASS    PhysProof/Foundations/Pregeometry/FourDimensionalPolar.lean
 PASS    PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean
 
-passed 20, failed 0, blocked 0 (a file is blocked if a file it imports failed)  51s
+passed 12, failed 0, blocked 0 (a file is blocked if a file it imports failed)  5s
 
 
 
