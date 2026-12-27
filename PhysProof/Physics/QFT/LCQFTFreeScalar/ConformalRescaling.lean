@@ -81,6 +81,14 @@ theorem conformalRescale_pair_aux {w winv : G.SmoothFn}
       hinv, one_mul]
   rw [hpair, G.mulSmooth_cancel hinv, hP, G.pair_PTest]
 
+theorem conformalRescale_hasCompactSupport (winv : G.SmoothFn) (f : G.TestFn) :
+    HasCompactSupport
+      (G.eval (((G.mulSmooth winv).comp G.P) (G.toSmooth f))) := by
+  refine IsCompact.of_isClosed_subset (G.hasCompactSupport_P f) isClosed_closure
+    (closure_mono fun x hx => ?_)
+  rw [LinearMap.comp_apply, Function.mem_support, G.eval_mulSmooth] at hx
+  exact right_ne_zero_of_mul hx
+
 def conformalRescale (w winv : G.SmoothFn)
     (hinv : ∀ x, G.eval w x * G.eval winv x = 1)
     (hpair : ∀ (f : G.TestFn) (u : G.SmoothFn),
@@ -143,7 +151,8 @@ def conformalRescale (w winv : G.SmoothFn)
     ext x
     rw [G.eval_mulSmooth, G.eval_mulTestSmooth, mul_comm]
   pair_P_symm f u :=
-    G.conformalRescale_pair_aux hinv hpair f _ u (G.ofCompactSupport _ _).choose_spec
+    G.conformalRescale_pair_aux hinv hpair f _ u
+      (G.ofCompactSupport _ (G.conformalRescale_hasCompactSupport winv f)).choose_spec
 
 section Equivalence
 
@@ -301,3 +310,9 @@ theorem ConformalRegion.massless_noncommutative_of_nonempty (A : ConformalRegion
 end Minkowski2
 
 end PhysProof.LCQFT.FreeScalar
+
+assert_pure_kernel PhysProof.LCQFT.FreeScalar.GreenHyperbolicSystem.conformalRescale
+assert_pure_kernel PhysProof.LCQFT.FreeScalar.GreenHyperbolicSystem.conformalRescaleWeylEquiv
+assert_pure_kernel PhysProof.LCQFT.FreeScalar.Minkowski2.ConformalRegion.toGreenSystem
+assert_pure_kernel PhysProof.LCQFT.FreeScalar.Minkowski2.ConformalRegion.toGreenSystem_pair_apply
+assert_pure_kernel PhysProof.LCQFT.FreeScalar.Minkowski2.ConformalRegion.massless_noncommutative_of_nonempty
