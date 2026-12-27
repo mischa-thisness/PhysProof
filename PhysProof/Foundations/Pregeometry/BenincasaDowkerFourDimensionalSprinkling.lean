@@ -149,7 +149,8 @@ theorem measurable_layerWeight {A : X → Set X} (hA : MeasurableSet {p : X × X
     Measurable fun p : X × (ℕ → X) => layerWeight A k φ p.1 (n, p.2) := by
   have hc : Measurable fun p : X × (ℕ → X) => countIn (A p.1) (n, p.2) := by
     have h : (fun p : X × (ℕ → X) => countIn (A p.1) (n, p.2)) = fun p =>
-        ∑ i ∈ Finset.range n, {p : X × X | p.2 ∈ A p.1}.indicator (fun _ => (1 : ℝ)) (p.1, p.2 i) := by
+        ∑ i ∈ Finset.range n,
+          {p : X × X | p.2 ∈ A p.1}.indicator (fun _ => (1 : ℝ)) (p.1, p.2 i) := by
       funext p
       rfl
     rw [h]
@@ -258,10 +259,15 @@ theorem expected_sprinkledLayerSum (r : ℝ≥0) (μ : Measure X) [IsProbability
     integral_fixed_layerSum μ hA hirr k hφ hC m
   have hshift : HasSum (fun m : ℕ => (Real.exp (-(r : ℝ)) * (r : ℝ) ^ (m + 1) /
       ((m + 1).factorial : ℝ)) • T (m + 1)) ((r : ℝ) * ∫ n, J n ∂poissonMeasure r) := by
-    refine sJ.congr_fun fun m => ?_
-    have h := PoissonCount.weighted_mass_succ r m
-    simp only [smul_eq_mul, hTs]
-    rw [← mul_assoc, h, mul_assoc]
+    have hfun : (fun m : ℕ => (Real.exp (-(r : ℝ)) * (r : ℝ) ^ (m + 1) /
+        ((m + 1).factorial : ℝ)) • T (m + 1)) = fun m : ℕ => (r : ℝ) *
+          ((Real.exp (-(r : ℝ)) * (r : ℝ) ^ m / (m.factorial : ℝ)) • J m) := by
+      funext m
+      have h := PoissonCount.weighted_mass_succ r m
+      simp only [smul_eq_mul, hTs]
+      rw [← mul_assoc, h, mul_assoc]
+    rw [hfun]
+    exact sJ
   have hshift' := (hasSum_nat_add_iff (f := fun n : ℕ =>
     (Real.exp (-(r : ℝ)) * (r : ℝ) ^ n / (n.factorial : ℝ)) • T n) 1).mp hshift
   rw [Finset.sum_range_one, hT0, smul_zero, add_zero] at hshift'
