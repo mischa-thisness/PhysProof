@@ -147,10 +147,8 @@ theorem t2Space_alexandrov_iff (h : IsChronology R) :
   constructor
   · intro ht p q hpq
     obtain ⟨u, v, hu, hv, hpu, hqv, huv⟩ := @t2_separation M (alexandrov R) ht p q hpq
-    obtain ⟨_, ⟨a, c, rfl⟩, hp, hac⟩ :=
-      h.isTopologicalBasis_alexandrov.exists_subset_of_mem_open hpu hu
-    obtain ⟨_, ⟨a', c', rfl⟩, hq, hac'⟩ :=
-      h.isTopologicalBasis_alexandrov.exists_subset_of_mem_open hqv hv
+    obtain ⟨a, c, hp, hac⟩ := (h.isOpen_alexandrov_iff u).1 hu p hpu
+    obtain ⟨a', c', hq, hac'⟩ := (h.isOpen_alexandrov_iff v).1 hv q hqv
     exact ⟨a, c, a', c', hp, hq, huv.mono hac hac'⟩
   · intro hd
     refine @T2Space.mk M (alexandrov R) fun p q hpq => ?_

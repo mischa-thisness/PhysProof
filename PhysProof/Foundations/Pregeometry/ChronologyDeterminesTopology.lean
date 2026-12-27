@@ -2,6 +2,7 @@ import PhysProof.Linter
 import PhysProof.Util.AssertPureKernel
 import Mathlib.Topology.Bases
 import Mathlib.Topology.Homeomorph.Defs
+import Mathlib.Topology.Separation.Basic
 import Mathlib.Util.AssertNoSorry
 
 /-! Chronology Determines Topology — Strong causality holds exactly when the Alexandrov topology is the given one, so a chronological isomorphism of strongly causal spaces is a homeomorphism (Kronheimer–Penrose; Hawking–King–McCarthy). -/
@@ -35,6 +36,16 @@ def StronglyCausal [TopologicalSpace M] (R : M → M → Prop) : Prop :=
 theorem future_flip (R : M → M → Prop) (p : M) : future (flip R) p = past R p := rfl
 
 theorem past_flip (R : M → M → Prop) (p : M) : past (flip R) p = future R p := rfl
+
+theorem isOpen_iff_of_basis_diamonds [TopologicalSpace M] {R : M → M → Prop}
+    (hb : IsTopologicalBasis (diamonds R)) (U : Set M) :
+    IsOpen U ↔ ∀ p ∈ U, ∃ a c, p ∈ diamond R a c ∧ diamond R a c ⊆ U := by
+  rw [hb.isOpen_iff]
+  refine forall₂_congr fun p _ => ⟨?_, ?_⟩
+  · rintro ⟨_, ⟨a, c, rfl⟩, h⟩
+    exact ⟨a, c, h⟩
+  · rintro ⟨a, c, h⟩
+    exact ⟨_, ⟨a, c, rfl⟩, h⟩
 
 section One
 
@@ -76,21 +87,32 @@ theorem IsChronology.le_alexandrov (h : IsChronology R) :
   rintro _ ⟨p, q, rfl⟩
   exact h.isOpen_diamond p q
 
+theorem IsChronology.exists_diamond_subset_inter (h : IsChronology R) {p q p' q' x : M}
+    (hx : x ∈ diamond R p q ∩ diamond R p' q') :
+    ∃ D ∈ diamonds R, x ∈ D ∧ D ⊆ diamond R p q ∩ diamond R p' q' := by
+  obtain ⟨⟨h1, h2⟩, h3, h4⟩ := hx
+  obtain ⟨a, ⟨ha1, ha2⟩, hax⟩ := h.exists_past
+    (Filter.inter_mem (h.future_mem_nhds h1) (h.future_mem_nhds h3))
+  obtain ⟨c, ⟨hc1, hc2⟩, hxc⟩ := h.exists_future
+    (Filter.inter_mem (h.past_mem_nhds h2) (h.past_mem_nhds h4))
+  exact ⟨_, ⟨a, c, rfl⟩, ⟨hax, hxc⟩, fun y hy =>
+    ⟨⟨h.trans ha1 hy.1, h.trans hy.2 hc1⟩, h.trans ha2 hy.1, h.trans hy.2 hc2⟩⟩
+
+theorem IsChronology.sUnion_diamonds (h : IsChronology R) : ⋃₀ diamonds R = univ := by
+  refine eq_univ_of_forall fun x => ?_
+  obtain ⟨a, -, hax⟩ := h.exists_past (p := x) Filter.univ_mem
+  obtain ⟨c, -, hxc⟩ := h.exists_future (p := x) Filter.univ_mem
+  exact ⟨_, ⟨a, c, rfl⟩, hax, hxc⟩
+
 theorem IsChronology.isTopologicalBasis_alexandrov (h : IsChronology R) :
     @IsTopologicalBasis M (alexandrov R) (diamonds R) := by
-  letI : TopologicalSpace M := alexandrov R
-  refine ⟨?_, ?_, rfl⟩
-  · rintro _ ⟨p, q, rfl⟩ _ ⟨p', q', rfl⟩ x ⟨⟨h1, h2⟩, h3, h4⟩
-    obtain ⟨a, ⟨ha1, ha2⟩, hax⟩ := h.exists_past
-      (Filter.inter_mem (h.future_mem_nhds h1) (h.future_mem_nhds h3))
-    obtain ⟨c, ⟨hc1, hc2⟩, hxc⟩ := h.exists_future
-      (Filter.inter_mem (h.past_mem_nhds h2) (h.past_mem_nhds h4))
-    exact ⟨_, ⟨a, c, rfl⟩, ⟨hax, hxc⟩, fun y hy =>
-      ⟨⟨h.trans ha1 hy.1, h.trans hy.2 hc1⟩, h.trans ha2 hy.1, h.trans hy.2 hc2⟩⟩
-  · refine eq_univ_of_forall fun x => ?_
-    obtain ⟨a, -, hax⟩ := h.exists_past (p := x) Filter.univ_mem
-    obtain ⟨c, -, hxc⟩ := h.exists_future (p := x) Filter.univ_mem
-    exact ⟨_, ⟨a, c, rfl⟩, hax, hxc⟩
+  refine @IsTopologicalBasis.mk M (alexandrov R) _ ?_ h.sUnion_diamonds rfl
+  rintro _ ⟨p, q, rfl⟩ _ ⟨p', q', rfl⟩ x hx
+  exact h.exists_diamond_subset_inter hx
+
+theorem IsChronology.isOpen_alexandrov_iff (h : IsChronology R) (U : Set M) :
+    IsOpen[alexandrov R] U ↔ ∀ p ∈ U, ∃ a c, p ∈ diamond R a c ∧ diamond R a c ⊆ U :=
+  @isOpen_iff_of_basis_diamonds M (alexandrov R) R h.isTopologicalBasis_alexandrov U
 
 theorem StronglyCausal.exists_diamond (h : IsChronology R) (hs : StronglyCausal R) {p : M}
     {U : Set M} (hU : U ∈ 𝓝 p) : ∃ a c, R a p ∧ R p c ∧ diamond R a c ⊆ U := by
@@ -106,27 +128,27 @@ theorem stronglyCausal_iff_exists_diamond (h : IsChronology R) :
   exact ⟨diamond R a c, (h.isOpen_diamond a c).mem_nhds ⟨hap, hpc⟩, fun x y z hx hz hxy hyz =>
     hU' ⟨h.trans hx.1 hxy, h.trans hyz hz.2⟩⟩
 
-theorem stronglyCausal_iff_alexandrov_eq (h : IsChronology R) :
-    StronglyCausal R ↔ alexandrov R = (inferInstance : TopologicalSpace M) := by
-  rw [stronglyCausal_iff_exists_diamond h]
-  constructor
-  · intro hd
-    refine le_antisymm (fun U hU => ?_) h.le_alexandrov
-    refine (@isOpen_iff_mem_nhds M U (alexandrov R)).2 fun p hp => ?_
-    obtain ⟨a, c, hap, hpc, hU'⟩ := hd p U (hU.mem_nhds hp)
-    exact (h.isTopologicalBasis_alexandrov.mem_nhds_iff).2 ⟨_, ⟨a, c, rfl⟩, ⟨hap, hpc⟩, hU'⟩
-  · intro heq p U hU
-    have hb := h.isTopologicalBasis_alexandrov
-    rw [heq] at hb
-    obtain ⟨_, ⟨a, c, rfl⟩, hp, hU'⟩ := hb.mem_nhds_iff.1 hU
-    exact ⟨a, c, hp.1, hp.2, hU'⟩
-
 theorem StronglyCausal.irrefl [T1Space M] (h : IsChronology R) (hs : StronglyCausal R) {p q : M}
     (hpq : p ≠ q) (hqp : R p q) : ¬ R q p := fun hq => by
   obtain ⟨V, hV, hVU⟩ := hs p {q}ᶜ (isOpen_compl_singleton.mem_nhds hpq)
   exact hVU p q p (mem_of_mem_nhds hV) (mem_of_mem_nhds hV) hqp hq rfl
 
 end One
+
+theorem stronglyCausal_iff_alexandrov_eq [t : TopologicalSpace M] {R : M → M → Prop}
+    (h : IsChronology R) : StronglyCausal R ↔ alexandrov R = t := by
+  rw [stronglyCausal_iff_exists_diamond h]
+  constructor
+  · intro hd
+    refine le_antisymm (fun U hU => ?_) h.le_alexandrov
+    refine (h.isOpen_alexandrov_iff U).2 fun p hp => ?_
+    obtain ⟨a, c, hap, hpc, hU'⟩ := hd p U (hU.mem_nhds hp)
+    exact ⟨a, c, ⟨hap, hpc⟩, hU'⟩
+  · intro heq p U hU
+    obtain ⟨O, hOU, hO, hpO⟩ := mem_nhds_iff.1 hU
+    have hO' : IsOpen[alexandrov R] O := by rw [heq]; exact hO
+    obtain ⟨a, c, hp, hU'⟩ := (h.isOpen_alexandrov_iff O).1 hO' p hpO
+    exact ⟨a, c, hp.1, hp.2, hU'.trans hOU⟩
 
 section Two
 
@@ -141,8 +163,8 @@ theorem continuous_symm_of_stronglyCausal (hR : IsChronology R) (hS : IsChronolo
     Continuous f.symm := by
   refine continuous_iff_continuousAt.2 fun q U hU => ?_
   obtain ⟨a, c, ha, hc, hU'⟩ := hRs.exists_diamond hR hU
-  refine Filter.mem_of_superset ((hS.isOpen_diamond (f a) (f c)).mem_nhds ⟨?_, ?_⟩)
-    fun y hy => hU' ⟨?_, ?_⟩
+  refine Filter.mem_map.2 (Filter.mem_of_superset
+    ((hS.isOpen_diamond (f a) (f c)).mem_nhds ⟨?_, ?_⟩) fun y hy => hU' ⟨?_, ?_⟩)
   · simpa [future, hf] using ha
   · simpa [past, hf] using hc
   · simpa [future, hf] using hy.1
