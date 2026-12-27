@@ -1,5 +1,8 @@
 import PhysProof.Foundations.Pregeometry.ConformallyFlatDAlembertian
+import PhysProof.Foundations.Pregeometry.ConformallyFlatLayerLimit
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+import Mathlib.Util.AssertNoSorry
+import PhysProof.Util.AssertPureKernel
 
 /-! Limit of the mean 2D Benincasa–Dowker operator for a factor `w` that is smooth and positive only near the diamond, with the de Sitter case `w = t⁻²`, `t < 0`, `R = 2`. Means on conformally flat 1+1D diamonds only, not single sprinklings. -/
 
@@ -12,6 +15,19 @@ namespace PhysProof.Pregeometry.ConformallyFlatDiamond
 
 open MyrheimMeyerTwoDimensional MyrheimMeyerDiamondTransport
 open ConformallyFlatLayer
+
+theorem layerLimit : LayerLimit := by
+  intro a φ ha hpos hφ
+  have h := layerMean_tendsto ha hpos hφ
+  convert h using 2
+  ring
+
+theorem expected_tipDAlembertian_tendsto_conformallyFlat2d (D : Diamond) {w φ : Event → ℝ}
+    (hw : ContDiff ℝ ∞ w) (hpos : ∀ p, 0 < w p) (hφ : ContDiff ℝ ∞ φ) :
+    Tendsto (fun density : ℝ≥0 =>
+      ∫ ω, tipDAlembertian D density φ ω ∂curvedSprinkling D w hw.continuous hpos density)
+      atTop (𝓝 (curvedBox w φ D.future - scalarCurvature w D.future / 2 * φ D.future)) :=
+  expected_tipDAlembertian_tendsto_of_layerLimit layerLimit D hw hpos hφ
 
 theorem minkBox_congr {φ ψ : Event → ℝ} {p : Event} (h : φ =ᶠ[𝓝 p] ψ) :
     minkBox φ p = minkBox ψ p := by
@@ -32,6 +48,12 @@ theorem curvedVolume_congr (D : Diamond) {w v : Event → ℝ} (h : EqOn w v D.r
   refine withDensity_congr_ae ?_
   filter_upwards [ae_restrict_mem D.region_measurable] with y hy
   rw [h hy]
+
+theorem finiteVolumeLaw_congr {μ ν : Measure Event} [hμ : IsFiniteMeasure μ] [hμ0 : NeZero μ]
+    [hν : IsFiniteMeasure ν] [hν0 : NeZero ν] (h : μ = ν) (density : ℝ≥0) :
+    PoissonSpatial.finiteVolumeLaw density μ = PoissonSpatial.finiteVolumeLaw density ν := by
+  subst h
+  rfl
 
 theorem exists_smooth_positive_extension {K O : Set Event} (hK : IsCompact K) (hO : IsOpen O)
     (hKO : K ⊆ O) {w : Event → ℝ} (hw : ContDiffOn ℝ ∞ w O) (hpos : ∀ p ∈ O, 0 < w p) :
@@ -121,7 +143,7 @@ theorem future_mem_region (D : Diamond) : D.future ∈ D.region := by
   rw [D.place_one] at h2
   exact ⟨h1, h2⟩
 
-theorem expected_tipDAlembertian_tendsto_near_of_layerLimit (hL : LayerLimit) (D : Diamond)
+theorem expected_tipDAlembertian_tendsto_near (D : Diamond)
     {O : Set Event} (hO : IsOpen O) (hDO : D.region ⊆ O) {w φ : Event → ℝ}
     (hw : ContDiffOn ℝ ∞ w O) (hpos : ∀ p ∈ O, 0 < w p) (hφ : ContDiff ℝ ∞ φ)
     [IsFiniteMeasure (curvedVolume D w)] [NeZero (curvedVolume D w)] :
@@ -133,13 +155,13 @@ theorem expected_tipDAlembertian_tendsto_near_of_layerLimit (hL : LayerLimit) (D
   have hnear : v =ᶠ[𝓝 D.future] w := by
     filter_upwards [hW.mem_nhds (hKW (future_mem_region D))] with q hq
     exact hvw hq
-  have h := expected_tipDAlembertian_tendsto_of_layerLimit hL D hv hv0 hφ
+  have h := expected_tipDAlembertian_tendsto_conformallyFlat2d D hv hv0 hφ
   rw [scalarCurvature_congr hnear, curvedBox, hnear.eq_of_nhds] at h
   refine h.congr fun density => ?_
-  have hm := curvedVolume_congr D (hvw.mono hKW)
-  unfold curvedSprinkling
-  congr 1
-  congr 1
+  haveI : IsFiniteMeasure (curvedVolume D v) := isFiniteMeasure_curvedVolume D hv.continuous
+  haveI : NeZero (curvedVolume D v) := ⟨curvedVolume_ne_zero D hv.continuous hv0⟩
+  have hm := finiteVolumeLaw_congr (curvedVolume_congr D (hvw.mono hKW)) density
+  exact congrArg (fun P => ∫ ω, tipDAlembertian D density φ ω ∂P) hm
 
 theorem deSitter_region_subset {D : Diamond} (hD : D.future.1 < 0) :
     D.region ⊆ {p : Event | p.1 < 0} := by
@@ -159,17 +181,50 @@ theorem deSitterFactor_pos : ∀ p ∈ {p : Event | p.1 < 0}, 0 < deSitterFactor
   have hp' : p.1 < 0 := hp
   exact inv_pos.2 (by nlinarith)
 
-theorem expected_deSitter_tipDAlembertian_tendsto_of_layerLimit (hL : LayerLimit) {D : Diamond}
-    (hD : D.future.1 < 0) {φ : Event → ℝ} (hφ : ContDiff ℝ ∞ φ)
-    [IsFiniteMeasure (curvedVolume D deSitterFactor)] [NeZero (curvedVolume D deSitterFactor)] :
-    Tendsto (fun density : ℝ≥0 => ∫ ω, tipDAlembertian D density φ ω
-        ∂PoissonSpatial.finiteVolumeLaw density (curvedVolume D deSitterFactor))
+def deSitterSprinkling (D : Diamond) (hD : D.future.1 < 0) (density : ℝ≥0) :
+    Measure (ℕ × (ℕ → Event)) :=
+  haveI : IsFiniteMeasure (curvedVolume D deSitterFactor) :=
+    isFiniteMeasure_curvedVolume_of_near (isOpen_lt continuous_fst continuous_const)
+      (deSitter_region_subset hD) contDiffOn_deSitterFactor deSitterFactor_pos
+  haveI : NeZero (curvedVolume D deSitterFactor) :=
+    neZero_curvedVolume_of_near (isOpen_lt continuous_fst continuous_const)
+      (deSitter_region_subset hD) contDiffOn_deSitterFactor deSitterFactor_pos
+  PoissonSpatial.finiteVolumeLaw density (curvedVolume D deSitterFactor)
+
+theorem expected_tipDAlembertian_tendsto_deSitter2d {D : Diamond} (hD : D.future.1 < 0)
+    {φ : Event → ℝ} (hφ : ContDiff ℝ ∞ φ) :
+    Tendsto (fun density : ℝ≥0 =>
+      ∫ ω, tipDAlembertian D density φ ω ∂deSitterSprinkling D hD density)
       atTop (𝓝 (D.future.1 ^ 2 * minkBox φ D.future - φ D.future)) := by
-  have h := expected_tipDAlembertian_tendsto_near_of_layerLimit hL D
+  haveI : IsFiniteMeasure (curvedVolume D deSitterFactor) :=
+    isFiniteMeasure_curvedVolume_of_near (isOpen_lt continuous_fst continuous_const)
+      (deSitter_region_subset hD) contDiffOn_deSitterFactor deSitterFactor_pos
+  haveI : NeZero (curvedVolume D deSitterFactor) :=
+    neZero_curvedVolume_of_near (isOpen_lt continuous_fst continuous_const)
+      (deSitter_region_subset hD) contDiffOn_deSitterFactor deSitterFactor_pos
+  have h := expected_tipDAlembertian_tendsto_near D
     (isOpen_lt continuous_fst continuous_const) (deSitter_region_subset hD)
     contDiffOn_deSitterFactor deSitterFactor_pos hφ
-  rw [scalarCurvature_deSitter hD, curvedBox, deSitterFactor, inv_inv] at h
-  norm_num at h
+  have hv : curvedBox deSitterFactor φ D.future -
+      scalarCurvature deSitterFactor D.future / 2 * φ D.future =
+      D.future.1 ^ 2 * minkBox φ D.future - φ D.future := by
+    rw [scalarCurvature_deSitter hD, curvedBox, deSitterFactor, inv_inv]
+    ring
+  rw [hv] at h
   exact h
+
+theorem expected_tipDAlembertian_one_tendsto_deSitter2d {D : Diamond} (hD : D.future.1 < 0) :
+    Tendsto (fun density : ℝ≥0 =>
+      ∫ ω, tipDAlembertian D density (fun _ => 1) ω ∂deSitterSprinkling D hD density)
+      atTop (𝓝 (-1)) := by
+  have h := expected_tipDAlembertian_tendsto_deSitter2d hD (φ := fun _ => 1) contDiff_const
+  simpa [minkBox] using h
+
+assert_no_sorry expected_tipDAlembertian_tendsto_conformallyFlat2d
+assert_no_sorry expected_tipDAlembertian_tendsto_near
+assert_no_sorry expected_tipDAlembertian_tendsto_deSitter2d
+assert_pure_kernel expected_tipDAlembertian_tendsto_conformallyFlat2d
+assert_pure_kernel expected_tipDAlembertian_tendsto_near
+assert_pure_kernel expected_tipDAlembertian_tendsto_deSitter2d
 
 end PhysProof.Pregeometry.ConformallyFlatDiamond
