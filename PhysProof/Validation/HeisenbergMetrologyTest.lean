@@ -28,20 +28,20 @@ def heisenberg_to_sql_ratio_n3 : Measurement where
   dimension := Dimension.dimensionless
 
 def nagata_four_photon_visibility : Measurement where
-  experimentName := "Nagata 2007 four-entangled-photon NOON visibility"
-  source := "Nagata, Okamoto, O'Brien, Sasaki, Takeuchi, Science 316, 726 (2007)"
-  doi := "10.1126/science.1138007"
-  year := 2007
+  experimentName := "Okamoto 2008 four-photon fringe visibility"
+  source := "Okamoto, Hofmann, Nagata, O'Brien, Sasaki, Takeuchi, New J. Phys. 10, 073033 (2008)"
+  doi := "10.1088/1367-2630/10/7/073033"
+  year := 2008
   value := 82 / 100
   uncertainty := 6 / 100
   uncertainty_nonneg := by norm_num
   dimension := Dimension.dimensionless
 
 def nagata_phase_sensitivity_multiple : Measurement where
-  experimentName := "Nagata 2007 phase-sensitivity multiple of SQL (× 1.3)"
-  source := "Nagata, Okamoto, O'Brien, Sasaki, Takeuchi, Science 316, 726 (2007)"
-  doi := "10.1126/science.1138007"
-  year := 2007
+  experimentName := "Okamoto 2008 phase-sensitivity multiple of SQL (× 1.3)"
+  source := "Okamoto, Hofmann, Nagata, O'Brien, Sasaki, Takeuchi, New J. Phys. 10, 073033 (2008)"
+  doi := "10.1088/1367-2630/10/7/073033"
+  year := 2008
   value := 13 / 10
   uncertainty := 1 / 10
   uncertainty_nonneg := by norm_num

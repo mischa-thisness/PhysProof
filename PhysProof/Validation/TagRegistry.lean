@@ -1838,6 +1838,7 @@ add_to_lit_ref BIB "LiebRobinson1972" "Lieb-Robinson bound" PhysProof.QuantumInf
 add_to_phys_tag "PP-0312" "Maximally entangled" Ket.MES_isEntangled
 add_to_phys_tier kernel_pure "quantum-info" Ket.MES_isEntangled
 add_to_lit_ref BIB "NielsenChuang2010" "d-dim MES entangled" Ket.MES_isEntangled
+add_to_lit_ref ARXIV "2011.04672" "Sec 3.2.3 d-dim MES" Ket.MES_isEntangled
 
 add_to_phys_tag "PP-0313" "Photon sphere peak 3M" PhysProof.Physics.Gravity.PhotonSphere.schwarzschildNullPotential_lt_peak_of_ne
 add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Physics.Gravity.PhotonSphere.schwarzschildNullPotential_lt_peak_of_ne
@@ -1901,7 +1902,7 @@ add_to_lit_ref DLMF "25.10" "off-line 4-zero orbit" PhysProof.ZetaZeroSymmetry.o
 
 add_to_phys_tag "PP-0328" "4D strip Fourier ext" PhysProof.UniformStripFourierExtension.differentiableOn_extension
 add_to_phys_tier kernel_pure "operator-spectral" PhysProof.UniformStripFourierExtension.differentiableOn_extension
-add_to_lit_ref BIB "StreaterWightman1964" "4D strip analytic ext" PhysProof.UniformStripFourierExtension.differentiableOn_extension
+add_to_lit_ref BIB "ReedSimon1975" "Cf. Thm IX.13, IX.14" PhysProof.UniformStripFourierExtension.differentiableOn_extension
 
 add_to_phys_tag "PP-0329" "Nelson analytic vector" PhysProof.UnboundedOperator.nelson_analytic_vector_ess_self_adjoint_axiom
 add_to_phys_tier kernel_pure "operator-spectral" PhysProof.UnboundedOperator.nelson_analytic_vector_ess_self_adjoint_axiom
@@ -1913,7 +1914,7 @@ add_to_lit_ref BIB "DouglasBochner2026" "Minlos prob. measure" PhysProof.minlos_
 
 add_to_phys_tag "PP-0331" "Plaquette holonomy F" PhysProof.UnitaryBundleLift.Identification.norm_rectHolonomy_sub_area_le
 add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.UnitaryBundleLift.Identification.norm_rectHolonomy_sub_area_le
-add_to_lit_ref BIB "KobayashiNomizu1963" "-S*T*[a,b] holonomy" PhysProof.UnitaryBundleLift.Identification.norm_rectHolonomy_sub_area_le
+add_to_lit_ref ARXIV "1307.3376" "Eq. (12) small loops" PhysProof.UnitaryBundleLift.Identification.norm_rectHolonomy_sub_area_le
 
 add_to_phys_tag "PP-0332" "Even-torus Wilson RP" PhysProof.WilsonEvenTorusLinkReflection.internalTangentLinkTraceEven_pair_nonneg
 add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.WilsonEvenTorusLinkReflection.internalTangentLinkTraceEven_pair_nonneg
@@ -1931,7 +1932,7 @@ add_to_lit_ref BIB "DoplicherHaagRoberts1971" "DHR statistics sectors" Papers.ar
 add_to_phys_tag "PP-0335" "AME(6,2) wheel tensor" PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.isPerfectTensor_wheelFiveQubitState
 add_to_phys_tier kernel_pure "gravity-holography" PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.isPerfectTensor_wheelFiveQubitState
 add_to_lit_ref BIB "Pastawski2015" "6-qubit AME(6,2) state" PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.isPerfectTensor_wheelFiveQubitState
-add_to_lit_ref BIB "MansurogluSahlmann2023" "no-go; same Lean file" PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.isPerfectTensor_wheelFiveQubitState
+add_to_lit_ref BIB "MansurogluSahlmann2023" "Ex. III.4 HaPPY n=6" PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.isPerfectTensor_wheelFiveQubitState
 
 add_to_phys_tag "PP-0336" "No SU(2) perfect qubit" PhysProof.Pregeometry.no_su2_invariant_perfect_qubit_code
 add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.no_su2_invariant_perfect_qubit_code
@@ -1939,19 +1940,19 @@ add_to_lit_ref BIB "MansurogluSahlmann2023" "Cor 5.2 no SU(2) code" PhysProof.Pr
 
 add_to_phys_tag "PP-0337" "Dobrushin-Sokal cluster" PhysProof.ClusterExpansion.dobrushin_sokal_convergence
 add_to_phys_tier kernel_pure "many-body-condensed" PhysProof.ClusterExpansion.dobrushin_sokal_convergence
-add_to_lit_ref BIB "GlimmJaffe1987" "Multi-body cluster conv" PhysProof.ClusterExpansion.dobrushin_sokal_convergence
+add_to_lit_ref BIB "DeepMindFormalPapers2026" "2606.29404 Thm 2.1" PhysProof.ClusterExpansion.dobrushin_sokal_convergence
 
 add_to_phys_tag "PP-0338" "Gruber-Kunz polymer gas" PhysProof.ClusterExpansion.gruber_kunz_polymer_convergence
 add_to_phys_tier kernel_pure "many-body-condensed" PhysProof.ClusterExpansion.gruber_kunz_polymer_convergence
-add_to_lit_ref BIB "GlimmJaffe1987" "Polymer Mayer series" PhysProof.ClusterExpansion.gruber_kunz_polymer_convergence
+add_to_lit_ref BIB "DeepMindFormalPapers2026" "2606.29404 Prop 5.2" PhysProof.ClusterExpansion.gruber_kunz_polymer_convergence
 
 add_to_phys_tag "PP-0339" "pi_3(SU(2)) iso Z" PhysProof.su2_pi_three_iso_int
 add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.su2_pi_three_iso_int
-add_to_lit_ref BIB "Singer1978" "pi_3(SU(2)) ~= Z" PhysProof.su2_pi_three_iso_int
+add_to_lit_ref ARXIV "2502.16151" "Sec 4.3 pi_3(SU(2)) = Z" PhysProof.su2_pi_three_iso_int
 
 add_to_phys_tag "PP-0340" "Chaitin 1st incompl" PhysProof.ThirdParty.DeepMind.Chaitin.chaitin_unprovable
 add_to_phys_tier kernel_pure "compute-info-silicon" PhysProof.ThirdParty.DeepMind.Chaitin.chaitin_unprovable
-add_to_lit_ref BIB "LiVitanyi2019" "Internalized Chaitin" PhysProof.ThirdParty.DeepMind.Chaitin.chaitin_unprovable
+add_to_lit_ref BIB "LiVitanyi2019" "Chaitin incompleteness" PhysProof.ThirdParty.DeepMind.Chaitin.chaitin_unprovable
 
 add_to_phys_tag "PP-0341" "Godel 2nd via Sorites" PhysProof.ThirdParty.DeepMind.Chaitin.not_thm_con
 add_to_phys_tier kernel_pure "compute-info-silicon" PhysProof.ThirdParty.DeepMind.Chaitin.not_thm_con
@@ -1972,11 +1973,11 @@ add_to_lit_ref OS "CMP 42 (1975)" "axiom-based form" PhysProof.os_reconstruction
 
 add_to_phys_tag "PP-0348" "lattice stand-in" PhysProof.lattice_to_wightman_unconditional
 add_to_phys_tier frontier "qft-gauge-geometry" PhysProof.lattice_to_wightman_unconditional
-add_to_lit_ref YM "Clay §1" "named target only" PhysProof.lattice_to_wightman_unconditional
+add_to_lit_ref YM "Clay §4" "named target only" PhysProof.lattice_to_wightman_unconditional
 
 add_to_phys_tag "PP-0349" "lattice stand-in +" PhysProof.lattice_to_wightman_unconditional_strong
 add_to_phys_tier frontier "qft-gauge-geometry" PhysProof.lattice_to_wightman_unconditional_strong
-add_to_lit_ref YM "Clay §1" "named target only" PhysProof.lattice_to_wightman_unconditional_strong
+add_to_lit_ref YM "Clay §4" "named target only" PhysProof.lattice_to_wightman_unconditional_strong
 
 add_to_phys_tag "PP-0271" "Time from a clock" PhysProof.WheelerDeWitt.page_wootters_mechanism
 add_to_phys_tier kernel_pure "gravity-holography" PhysProof.WheelerDeWitt.page_wootters_mechanism

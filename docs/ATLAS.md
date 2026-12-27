@@ -249,7 +249,7 @@ Every row below is mechanically enforced at compile time across [`PhysProof/Vali
 | `PP-0328` | `operator-spectral` | `PhysProof.UniformStripFourierExtension.differentiableOn_extension` | **`whole`** | **`0`** | **Uniform 4D torus Fourier-series holomorphic extension onto complex tube strips for functions with uniform 1D strip slices.** |
 | `PP-0329` | `operator-spectral` | `PhysProof.UnboundedOperator.nelson_analytic_vector_ess_self_adjoint_axiom` | **`whole`** | **`0`** | **Nelson (1959, Annals of Math.): every symmetric unbounded Hilbert-space operator possessing a dense set of analytic vectors is essentially self-adjoint.** |
 | `PP-0330` | `operator-spectral` | `PhysProof.minlos_extension` | **`whole`** | **`0`** | **Minlos (1959) / Gelfand-Vilenkin (1964): every cylindrical measure with continuous characteristic functional on a nuclear space extends to a probability measure on its weak dual.** |
-| `PP-0331` | `qft-gauge-geometry` | `PhysProof.UnitaryBundleLift.Identification.norm_rectHolonomy_sub_area_le` | `clauses` | **`0`** | constant-connection rectangular plaquette O(ST(S+T)) bound (Kobayashi-Nomizu (1963): quantitative rectangular plaquette holonomy expansion rectHolonomy(a,b,S,T) = 1 - S*T*[a,b] + O(S*T*(S+T)) in a Banach algebra.) |
+| `PP-0331` | `qft-gauge-geometry` | `PhysProof.UnitaryBundleLift.Identification.norm_rectHolonomy_sub_area_le` | `clauses` | **`0`** | constant-connection rectangular plaquette O(ST(S+T)) bound (Small-loop expansion after Christiansen, arXiv:1307.3376, Eq. (12); the Banach-algebra form with this error bound is proved here: rectHolonomy(a,b,S,T) = 1 - S*T*[a,b] + O(S*T*(S+T)).) |
 | `PP-0332` | `qft-gauge-geometry` | `PhysProof.WilsonEvenTorusLinkReflection.internalTangentLinkTraceEven_pair_nonneg` | **`whole`** | **`0`** | **Osterwalder-Seiler (1978): link reflection positivity of the Wilson lattice gauge Gibbs measure on general even periodic tori (Z/2mZ)^d for all d >= 1 and beta >= 0.** |
 | `PP-0101` | `operator-spectral` | `PhysProof.BorelPVM.spectral_theoremB_operator` | **`whole`** | **`0`** | **Reed and Simon vol. I (Thm. VIII.6) / Schmudgen (2012): unique Borel projection-valued spectral measure E representing any unbounded self-adjoint operator T = integral id dE.** |
 | `PP-0102` | `classical-pde` | `PhysProof.WeylPerturbation.weyl` | `clauses` | **`0`** | real symmetric finite-dimensional matrices (Fin n x Fin n) (Bhatia (1997, Thm. VI.2.1): Weyl eigenvalue perturbation bound \|lambda_k(B) - lambda_k(A)\| <= \|\|B - A\|\|_op for real symmetric n x n matrices.) |
@@ -370,7 +370,7 @@ PhysProof/
 ├── lakefile.toml / lake-manifest.json # Mathlib v4.37.0 + TauCeti v4.37.0 + PhysProofISA & PhysProofSoC + EllipticPDE + OAI
 ├── TRUST.md                          # Machine-paired trust surface & escape-hatch ratchet contract
 ├── formalization.yaml                # Schema-v0.4 formalization manifest (mathlib-initiative)
-├── references.bib / citation_lock.json # 422 BibTeX refs & 612 Crossref/arXiv-locked citation entries
+├── references.bib / citation_lock.json # 423 BibTeX refs & 612 Crossref/arXiv-locked citation entries
 ├── CITATION.cff / NOTICE.md          # Standardized citation & 337 third-party Apache-2.0 notices + 3 vendored trees
 ├── LICENSES/third-party-manifest.json # Exact allowlist of 337 protected Apache-2.0 files + vendored EllipticPDE & OAI
 ├── vendor/elliptic-pde/              # 41 vendored pure Apache-2.0 modules (alejandro-soto-franco/EllipticPDE A1c, 0 MIT / 0 sorry / 0 axioms)

@@ -9,7 +9,7 @@ import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Linter
 
-/-! Thermodynamic Limit — Limits of Schwinger functions as the volume grows. All statements use the structure `OSTheory`, whose only member is the trivial theory (`OSTheory_eq_trivial`), so they concern that theory only. -/
+/-! Thermodynamic Limit — Limits of Schwinger functions as the volume grows. Statements with `OSTheory` concern only the trivial theory, its one member (`OSTheory_eq_trivial`). The last section, on quantum spin systems, does not use it. -/
 
 noncomputable section
 

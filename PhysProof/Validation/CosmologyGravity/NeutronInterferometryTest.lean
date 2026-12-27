@@ -8,9 +8,9 @@ namespace PhysProof
 
 def cow_neutron_phase_ratio : Measurement where
   experimentName := "COW neutron gravitational phase ratio (measured/predicted)"
-  source := "Littrell, Allman, Werner, Phys. Rev. A 56, 1767 (1997)"
-  doi := "10.1103/PhysRevA.56.1767"
-  year := 1997
+  source := "Werner, Kaiser, Arif, Clothier, Physica B 151, 22 (1988)"
+  doi := "10.1016/0378-4363(88)90141-6"
+  year := 1988
   value := 992 / 1000
   uncertainty := 1 / 1000
   uncertainty_nonneg := by norm_num

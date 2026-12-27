@@ -1413,7 +1413,7 @@ headline_scope PhysProof.minlos_extension
 
 headline_scope PhysProof.UnitaryBundleLift.Identification.norm_rectHolonomy_sub_area_le
   (pillar := "qft-gauge-geometry")
-  (source := "Kobayashi-Nomizu (1963): quantitative rectangular plaquette holonomy expansion rectHolonomy(a,b,S,T) = 1 - S*T*[a,b] + O(S*T*(S+T)) in a Banach algebra.")
+  (source := "Small-loop expansion after Christiansen, arXiv:1307.3376, Eq. (12); the Banach-algebra form with this error bound is proved here: rectHolonomy(a,b,S,T) = 1 - S*T*[a,b] + O(S*T*(S+T)).")
   (grade := clauses "constant-connection rectangular plaquette O(ST(S+T)) bound")
   (axioms := [])
   (not_verified := "Non-constant general curved principal-bundle Ambrose-Singer Lie-algebra generation.")
