@@ -17,7 +17,7 @@ private theorem nullConj_smul (c : ℝ) (L : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ)
   change toNull (c • L (fromNull q)) = c • toNull (L (fromNull q))
   exact map_smul toNull c _
 
-theorem conformal_linear_null_diag (L : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ)) {c : ℝ} (hc : 0 < c)
+theorem conformal_linear_null_diag_scalar (L : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ)) {c : ℝ} (hc : 0 < c)
     (hiso : ∀ v w : ℝ × ℝ, mink2Inner (L v) (L w) = c * mink2Inner v w)
     (hdet : 0 < L.det) (htime : 0 < (L (1, 0)).1) :
     (toNull (L (fromNull (1, 0)))).2 = 0 ∧ (toNull (L (fromNull (0, 1)))).1 = 0 ∧
@@ -167,7 +167,7 @@ theorem ConformalIsoMorphism.scalarCurvature_map {A B : ConformalRegion}
       0 < dFirst F (toNull y) ∧ 0 < dSecond G (toNull y) ∧
       dFirst F (toNull y) * dSecond G (toNull y) = A.factor y / B.factor (ψ.map y) := by
     intro y hy
-    have h := conformal_linear_null_diag (fderiv ℝ ψ.map y)
+    have h := conformal_linear_null_diag_scalar (fderiv ℝ ψ.map y)
       (div_pos (A.factor_pos y hy) (hfacB y hy)) (fun v w => by
         have h1 : B.factor (ψ.map y) *
             mink2Inner (fderiv ℝ ψ.map y v) (fderiv ℝ ψ.map y w) =
