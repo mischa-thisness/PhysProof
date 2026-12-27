@@ -6,7 +6,7 @@ import PhysProof.Analysis.UnboundedOperator.AntiunitaryBorelConjugation
 import PhysProof.Analysis.UnboundedOperator.TranslationReversingConjugation
 import Mathlib.Util.AssertNoSorry
 
-/-! PCT Theorem — Finitely many Bose fields, closed under adjoints and with a cyclic vacuum, have an antiunitary reflection. Assumed beyond the textbook: full locality and entire boost matrices. Not covered: Fermi fields. -/
+/-! PCT Theorem — Finitely many Bose fields, closed under adjoints and with a cyclic vacuum, have an antiunitary reflection. Assumes more than the textbook theorem: full locality and entire boost matrices. Not covered: Fermi fields. -/
 
 namespace PhysProof
 
