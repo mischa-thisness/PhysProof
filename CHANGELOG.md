@@ -6,8 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-### Fixed (flux quantum of 1961)
+### Fixed (flux quantum of 1961, count of open proofs)
 - **Error of the First Flux Quantum Measurement:** `flux_quantum_deaver_fairbank` had an error of 0.03 fWb (1.5 %), which stands nowhere in the paper. Deaver and Fairbank (PRL 7, 43, page 45) give hc/2e ± 20 %, so it is now 0.41 fWb, and the comparison band goes from 1.66 to 2.48 fWb. Steps of h/e (4.14 fWb) stay excluded.
+- **Count of Open Proofs in the Roadmaps (`.github/scripts/update_status.py`):** the option name `warn.sorry` in `StatementCoupling.lean` had been counted as an open proof. There are 31, as before. No check uses this count.
 
 ### Changed (statements and texts, 27 December 2026)
 - **Statements and Texts Corrected after Three Audits:** nothing here adds an axiom or an open proof. The numbers `PP-XXXX` stay the same.
