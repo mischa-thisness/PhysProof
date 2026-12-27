@@ -10,7 +10,7 @@ import PhysProof.Physics.Classical.NavierStokesTuringBridge
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Digital Physics Bootstrap — Brainfuck simulation of kernel-step counts, Landauer scaling, Bell non-LHV gap witness, and fluid Turing bridge. -/
+/-! Digital Physics Bootstrap — Separate facts: a constant Brainfuck program prints an accept or reject bit, n·T·log 2 is positive, Bell's theorem, a forced fluid that encodes halting. No link between them or to physical law is proved. -/
 
 namespace PhysProof
 
@@ -77,20 +77,6 @@ theorem landauer_bridge (computation : KernelComputation) (T : ℝ) (hT : 0 < T)
     (hne : 0 < computation.steps) :
     0 < landauerBound computation.steps T hT :=
   landauerBound_pos computation.steps hne T hT
-
-theorem it_from_bit_not_LHV
-    (h_bf : ∀ spec : FiniteSpectrum, ∃ prog fuel,
-      bfRunOnInput prog (encodeUnary spec) fuel =
-        some [if hasGap spec then 1 else 0])
-    (h_bell : ¬ ∃ model : LocalHiddenVariableModel,
-         ∀ a b, model.correlation a b = quantumCorrelation_singlet a b) :
-    (∃ spec : FiniteSpectrum, ∃ prog fuel,
-        bfRunOnInput prog (encodeUnary spec) fuel =
-          some [if hasGap spec then 1 else 0]) ∧
-    (¬ ∃ model : LocalHiddenVariableModel,
-         ∀ a b, model.correlation a b = quantumCorrelation_singlet a b) := by
-  refine ⟨?_, h_bell⟩
-  exact ⟨[], h_bf _⟩
 
 theorem it_from_bit_not_LHV_unconditional :
     (∃ spec : FiniteSpectrum, ∃ prog fuel,
@@ -309,7 +295,6 @@ assert_pure_kernel kernel_simulable_by_bf
 assert_pure_kernel landauerBound_pos
 assert_pure_kernel landauer_unit_matches_derived
 assert_pure_kernel landauer_bridge
-assert_pure_kernel it_from_bit_not_LHV
 assert_pure_kernel kernel_verified_roundtrip
 assert_pure_kernel verified_kernel_roundtrip
 assert_pure_kernel kernelDecisionFluidMachine_halts_iff
