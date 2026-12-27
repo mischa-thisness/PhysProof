@@ -11,13 +11,13 @@ set_option linter.style.longLine false
 namespace PhysProof
 
 def shannon_hartley_v92 : Measurement where
-  experimentName := "V.92 modem throughput / Shannon-Hartley ceiling (3 kHz, ~50 dB SNR)"
-  source := "Shannon, Bell Syst. Tech. J. 27, 379 (1948); ITU-T Rec. V.92 (2000)"
-  doi := "10.1002/j.1538-7305.1948.tb01338.x"
-  year := 1948
-  value := 106 / 100
-  uncertainty := 10 / 100
-  uncertainty_nonneg := by norm_num
+  experimentName := "V.92 downstream rate / capacity of the 64 kbit/s PCM channel (8000 samples/s, 8 bits)"
+  source := "ITU-T Rec. V.92 (2000), summary: up to 56 000 bit/s downstream; ITU-T Rec. G.711: 8000 samples/s of 8 bits"
+  doi := ""
+  year := 2000
+  value := 7 / 8
+  uncertainty := 0
+  uncertainty_nonneg := le_refl 0
   dimension := Dimension.dimensionless
 
 def holevo_qubit_bound : Measurement where
@@ -31,8 +31,14 @@ def holevo_qubit_bound : Measurement where
   dimension := Dimension.dimensionless
 
 theorem shannon_hartley_v92_value :
-    (shannon_hartley_v92.value : ℝ) = 106 / 100 := by
+    (shannon_hartley_v92.value : ℝ) = 7 / 8 := by
   simp [shannon_hartley_v92]
+
+theorem v92_rate_over_pcm_capacity_eq_value :
+    (56000 : ℝ) / (8000 * Real.logb 2 256) = (shannon_hartley_v92.value : ℝ) := by
+  rw [show (256 : ℝ) = (2 : ℝ) ^ (8 : ℕ) by norm_num, Real.logb_pow,
+    Real.logb_self_eq_one (by norm_num), shannon_hartley_v92_value]
+  norm_num
 
 theorem holevo_qubit_bound_value :
     (holevo_qubit_bound.value : ℝ) = 1 := by
@@ -49,7 +55,7 @@ inductive ShannonHartleyV92Test : Type
 inductive HolevoQubitTest : Type
 
 noncomputable instance : TestablePrediction ShannonHartleyV92Test where
-  theoreticalBound := Set.Icc 0 (13 / 10)
+  theoreticalBound := Set.Icc 0 1
   measurement := shannon_hartley_v92
 
 noncomputable instance : TestablePrediction HolevoQubitTest where
@@ -58,7 +64,7 @@ noncomputable instance : TestablePrediction HolevoQubitTest where
 
 theorem shannonHartleyV92Test_consistent :
     TestablePrediction.isConsistent (alpha := ShannonHartleyV92Test) := by
-  change shannon_hartley_v92.consistentWith (Set.Icc 0 (13 / 10))
+  change shannon_hartley_v92.consistentWith (Set.Icc 0 1)
   rw [Measurement.consistentWith_Icc_iff]
   refine ⟨?_, ?_⟩ <;> simp [shannon_hartley_v92] <;> norm_num
 
@@ -137,17 +143,16 @@ theorem shannon_hartley_log_bracket :
     rwa [hpow17] at h
 
 theorem shannon_ratio_matches_derived :
-    (53000 : ℝ) / (3000 * Real.logb 2 100001) ∈ shannon_hartley_v92.interval := by
+    (53000 : ℝ) / (3000 * Real.logb 2 100001) ∈ Set.Ioo (1 : ℝ) (116 / 100) := by
   obtain ⟨hl, hu⟩ := shannon_hartley_log_bracket
   have hpos : (0 : ℝ) < 3000 * Real.logb 2 100001 := by linarith
-  simp only [Measurement.interval, shannon_hartley_v92, Set.mem_Icc]
-  push_cast
+  rw [Set.mem_Ioo]
   constructor
   ·
-    rw [le_div_iff₀ hpos]
+    rw [lt_div_iff₀ hpos]
     linarith
   ·
-    rw [div_le_iff₀ hpos]
+    rw [div_lt_iff₀ hpos]
     linarith
 
 noncomputable def infobench_shannonCapacity (B snr : ℝ) : ℝ :=
@@ -167,8 +172,8 @@ theorem infobench_holevo_qubit_ceiling_matches_derived :
 theorem infobench_shannon_capacity_envelope_matches_derived :
     infobench_shannonCapacity 3000 (10 ^ 5) ∈ Set.Ioo (48000 : ℝ) 51000 ∧
     (53000 : ℝ) / infobench_shannonCapacity 3000 (10 ^ 5) ∈
-      shannon_hartley_v92.interval ∧
-    (53000 : ℝ) / infobench_shannonCapacity 3000 (10 ^ 5) ∈
+      Set.Ioo (1 : ℝ) (116 / 100) ∧
+    (56000 : ℝ) / 64000 ∈
       TestablePrediction.theoreticalBound (alpha := ShannonHartleyV92Test) ∧
     TestablePrediction.isConsistent (alpha := ShannonHartleyV92Test) := by
   obtain ⟨hl, hu⟩ := shannon_hartley_log_bracket
@@ -176,11 +181,13 @@ theorem infobench_shannon_capacity_envelope_matches_derived :
     unfold infobench_shannonCapacity
     norm_num
   have hmem : (53000 : ℝ) / infobench_shannonCapacity 3000 (10 ^ 5) ∈
-      shannon_hartley_v92.interval := by
+      Set.Ioo (1 : ℝ) (116 / 100) := by
     rw [hcap_eq]
     exact shannon_ratio_matches_derived
-  refine ⟨?_, hmem, shannonHartleyV92Test_consistent hmem,
-    shannonHartleyV92Test_consistent⟩
+  have hrate : (56000 : ℝ) / 64000 ∈ Set.Icc (0 : ℝ) 1 := by
+    rw [Set.mem_Icc]
+    norm_num
+  refine ⟨?_, hmem, hrate, shannonHartleyV92Test_consistent⟩
   rw [hcap_eq, Set.mem_Ioo]
   constructor <;> linarith
 
@@ -215,9 +222,9 @@ theorem infobench_dyadic_shannon_and_unit_snr_matches_derived :
     infobench_shannonCapacity 3000 ((2 : ℝ) ^ (16 : ℕ) - 1) = 48000 ∧
     infobench_shannonCapacity 3000 ((2 : ℝ) ^ (17 : ℕ) - 1) = 51000 ∧
     (53000 : ℝ) / infobench_shannonCapacity 3000 ((2 : ℝ) ^ (16 : ℕ) - 1) ∈
-      shannon_hartley_v92.interval ∧
+      Set.Ioo (1 : ℝ) (116 / 100) ∧
     (53000 : ℝ) / infobench_shannonCapacity 3000 ((2 : ℝ) ^ (17 : ℕ) - 1) ∈
-      shannon_hartley_v92.interval := by
+      Set.Ioo (1 : ℝ) (116 / 100) := by
   have h16 : infobench_shannonCapacity 3000 ((2 : ℝ) ^ (16 : ℕ) - 1) = 48000 := by
     unfold infobench_shannonCapacity
     rw [show (1 : ℝ) + ((2 : ℝ) ^ (16 : ℕ) - 1) = (2 : ℝ) ^ (16 : ℕ) by ring,
@@ -233,10 +240,10 @@ theorem infobench_dyadic_shannon_and_unit_snr_matches_derived :
     rw [show (1 : ℝ) + 1 = 2 by ring, holevo_qubit_ceiling_eq_log2_dim,
         holevo_qubit_bound_value, mul_one]
   · rw [h16]
-    simp only [Measurement.interval, shannon_hartley_v92, Set.mem_Icc]
+    rw [Set.mem_Ioo]
     norm_num
   · rw [h17]
-    simp only [Measurement.interval, shannon_hartley_v92, Set.mem_Icc]
+    rw [Set.mem_Ioo]
     norm_num
 
 theorem infobench_binary_entropy_symmetry_and_quarter_qber_matches_derived :
@@ -270,7 +277,7 @@ theorem infobench_shannon_bandwidth_scaling_and_v92_margin_matches_derived :
       Set.Icc (64 / 51 : ℝ) (64 / 48) ∧
     (53000 : ℝ) / infobench_shannonCapacity 3000 (10 ^ 5) <
       (64000 : ℝ) / infobench_shannonCapacity 3000 (10 ^ 5) ∧
-    (53000 : ℝ) / infobench_shannonCapacity 3000 (10 ^ 5) ∈
+    (56000 : ℝ) / 64000 ∈
       TestablePrediction.theoreticalBound (alpha := ShannonHartleyV92Test) ∧
     TestablePrediction.isConsistent (alpha := ShannonHartleyV92Test) := by
   have henv := infobench_shannon_capacity_envelope_matches_derived
@@ -301,7 +308,7 @@ theorem infobench_w16_spectral_efficiency_factoring_and_pstn_band_matches_derive
     (53 / 3 : ℝ) - infobench_w16_spectralEfficiency (10 ^ 5) ∈
       Set.Ioo (2 / 3 : ℝ) (5 / 3) ∧
     (53 / 3 : ℝ) / infobench_w16_spectralEfficiency (10 ^ 5) ∈
-      shannon_hartley_v92.interval ∧
+      Set.Ioo (1 : ℝ) (116 / 100) ∧
     TestablePrediction.isConsistent (alpha := ShannonHartleyV92Test) ∧
     TestablePrediction.isConsistent (alpha := HolevoQubitTest) := by
   obtain ⟨hl, hu⟩ := shannon_hartley_log_bracket
@@ -320,11 +327,10 @@ theorem infobench_w16_spectral_efficiency_factoring_and_pstn_band_matches_derive
     constructor <;> linarith [hl, hu]
   · rw [heff_eq]
     have hpos : (0 : ℝ) < Real.logb 2 100001 := by linarith [hl]
-    simp only [Measurement.interval, shannon_hartley_v92, Set.mem_Icc]
-    push_cast
+    rw [Set.mem_Ioo]
     constructor
-    · rw [le_div_iff₀ hpos]; linarith [hu]
-    · rw [div_le_iff₀ hpos]; linarith [hl]
+    · rw [lt_div_iff₀ hpos]; linarith [hu]
+    · rw [div_lt_iff₀ hpos]; linarith [hl]
 
 theorem infobench_w16_qkd_headroom_and_quarter_qber_entropy_matches_derived :
     (∀ r e : ℝ, r + infobench_w16_qkdHeadroom r e = infobench_shorPreskillKeyRate e) ∧
@@ -425,7 +431,7 @@ theorem infobench_w20_bandwidth_additivity_and_v92_excess_rate_matches_derived :
     (53000 : ℝ) - infobench_shannonCapacity 3000 (10 ^ 5) ∈ Set.Icc (2000 : ℝ) 5000 ∧
     (56000 : ℝ) / infobench_shannonCapacity 3000 (10 ^ 5) ∈ Set.Icc (56 / 51 : ℝ) (7 / 6) ∧
     (∀ v ∈ shannon_hartley_v92.interval,
-      v * infobench_shannonCapacity 3000 (10 ^ 5) ∈ Set.Icc (46080 : ℝ) 59160) ∧
+      v * 64000 = 56000) ∧
     TestablePrediction.isConsistent (alpha := ShannonHartleyV92Test) ∧
     TestablePrediction.isConsistent (alpha := HolevoQubitTest) := by
   have henv := infobench_shannon_capacity_envelope_matches_derived
@@ -445,9 +451,9 @@ theorem infobench_w20_bandwidth_additivity_and_v92_excess_rate_matches_derived :
     · rw [div_le_div_iff₀ (by norm_num) hC_pos]; linarith [hC.2]
     · rw [div_le_div_iff₀ hC_pos (by norm_num)]; linarith [hC.1]
   · intro v hv
-    simp only [Measurement.interval, shannon_hartley_v92, Set.mem_Icc] at hv ⊢
+    simp only [Measurement.interval, shannon_hartley_v92, Set.mem_Icc] at hv
     push_cast at hv
-    constructor <;> nlinarith [hv.1, hv.2, hC.1, hC.2]
+    linarith [hv.1, hv.2]
 
 theorem infobench_w24_spectral_efficiency_step_and_sixteenth_qber_matches_derived :
     (∀ e : ℝ,
@@ -568,8 +574,8 @@ theorem infobench_w28_shannon_capacity_bilinear_scaling_and_dyadic_snr_six_seven
     (∀ B : ℝ, infobench_shannonCapacity B 127 - infobench_shannonCapacity B 63 = B) ∧
     (∀ s ∈ shannon_hartley_v92.interval,
       ∀ h ∈ holevo_qubit_bound.interval,
-        s - h ∈ Set.Icc (-6 / 100 : ℝ) (18 / 100) ∧
-        s + h ∈ Set.Icc (194 / 100 : ℝ) (218 / 100)) ∧
+        s - h ∈ Set.Icc (-29 / 200 : ℝ) (-21 / 200) ∧
+        s + h ∈ Set.Icc (371 / 200 : ℝ) (379 / 200)) ∧
     TestablePrediction.isConsistent (alpha := ShannonHartleyV92Test) ∧
     TestablePrediction.isConsistent (alpha := HolevoQubitTest) := by
   have hdyadic := (infobench_w24_dyadic_snr_ladder_and_v92_spectral_efficiency_matches_derived).1
@@ -601,8 +607,8 @@ theorem infobench_w32_snr_eight_matches_derived :
     infobench_w16_spectralEfficiency 511 = 9 ∧
     (∀ B : ℝ, infobench_shannonCapacity B 511 - infobench_shannonCapacity B 255 = B) ∧
     (∀ s ∈ shannon_hartley_v92.interval,
-      8 - s ∈ Set.Icc (684 / 100 : ℝ) (704 / 100) ∧
-      9 - s ∈ Set.Icc (784 / 100 : ℝ) (804 / 100)) ∧
+      8 - s = 57 / 8 ∧
+      9 - s = 65 / 8) ∧
     TestablePrediction.isConsistent (alpha := ShannonHartleyV92Test) ∧
     TestablePrediction.isConsistent (alpha := HolevoQubitTest) := by
   have hdyadic := infobench_w24_dyadic_snr_ladder_and_v92_spectral_efficiency_matches_derived.1
@@ -620,10 +626,9 @@ theorem infobench_w32_snr_eight_matches_derived :
     norm_num at hstep
     exact hstep
   · intro s hs
-    simp only [Measurement.interval, shannon_hartley_v92, Set.mem_Icc] at hs ⊢
+    simp only [Measurement.interval, shannon_hartley_v92, Set.mem_Icc] at hs
     push_cast at hs
-    exact ⟨⟨by linarith [hs.2], by linarith [hs.1]⟩,
-           ⟨by linarith [hs.2], by linarith [hs.1]⟩⟩
+    exact ⟨by linarith [hs.1, hs.2], by linarith [hs.1, hs.2]⟩
 
 theorem infobench_w32_qkd_affine_matches_derived :
     (∀ a b r₁ r₂ e : ℝ, a + b = 1 →
@@ -637,6 +642,7 @@ theorem infobench_w32_qkd_affine_matches_derived :
   unfold infobench_w16_qkdHeadroom
   linear_combination -infobench_shorPreskillKeyRate e * hab
 
+assert_pure_kernel v92_rate_over_pcm_capacity_eq_value
 assert_pure_kernel shannon_ratio_matches_derived
 assert_pure_kernel infobench_holevo_qubit_ceiling_matches_derived
 assert_pure_kernel infobench_shannon_capacity_envelope_matches_derived
