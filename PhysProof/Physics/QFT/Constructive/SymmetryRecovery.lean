@@ -21,7 +21,7 @@ structure LatticeSymmetryStatus (d : ℕ) (G : Type*) [Group G]
       (config config' : GaugeConfig d L G) (g : GaugeTransformLattice d L G),
       (∀ ℓ : LatticeLinkVar d L,
         config' ℓ = g ℓ.site * config ℓ *
-          (g (fun l dim => ℓ.site l dim + if dim = ℓ.direction then 1 else 0))⁻¹) →
+          (g (fun dim => ℓ.site dim + if dim = ℓ.direction then 1 else 0))⁻¹) →
       (∀ a b : G, tr (a * b * a⁻¹) = tr b) →
       wilsonAction d G β tr dimRep plaquettes config' =
         wilsonAction d G β tr dimRep plaquettes config
@@ -40,7 +40,7 @@ theorem gauge_invariance_is_exact
     (config config' : GaugeConfig d L G) (g : GaugeTransformLattice d L G)
     (hconfig' : ∀ ℓ : LatticeLinkVar d L,
       config' ℓ = g ℓ.site * config ℓ *
-        (g (fun l dim => ℓ.site l dim + if dim = ℓ.direction then 1 else 0))⁻¹)
+        (g (fun dim => ℓ.site dim + if dim = ℓ.direction then 1 else 0))⁻¹)
     (htr_conj : ∀ (a b : G), tr (a * b * a⁻¹) = tr b) :
     wilsonAction d G β tr dimRep plaquettes config' =
       wilsonAction d G β tr dimRep plaquettes config :=

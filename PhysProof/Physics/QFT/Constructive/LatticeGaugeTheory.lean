@@ -2,24 +2,25 @@ import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic
 import Mathlib.Topology.Algebra.Group.Compact
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Data.ZMod.Basic
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Linter
 
-/-! Lattice Gauge Theory — Regularize gauge theory on a discrete spacetime lattice; preserves gauge invariance exactly. -/
+/-! Lattice Gauge Theory — Regularize gauge theory on the periodic lattice (ℤ/L)^d (ℤ^d for L = 0); preserves gauge invariance exactly. -/
 
 namespace PhysProof.Constructive
 
 variable (d : ℕ) (G : Type*) [Group G] [TopologicalSpace G] [CompactSpace G]
 
-def LatticeSites (d : ℕ) (L : ℕ) : Type := Fin L → Fin d → ℤ
+def LatticeSites (d : ℕ) (L : ℕ) : Type := Fin d → ZMod L
 
 structure LatticeLinkVar (d : ℕ) (L : ℕ) where
-  site : Fin L → Fin d → ℤ
+  site : Fin d → ZMod L
   direction : Fin d
 
 def trivialLatticeLinkVar (d L : ℕ) (hd : 0 < d) : LatticeLinkVar d L where
-  site := fun _ _ => 0
+  site := fun _ => 0
   direction := ⟨0, hd⟩
 
 theorem latticeLinkVar_nonempty (d L : ℕ) (hd : 0 < d) :
@@ -33,16 +34,21 @@ theorem latticeLinkVar_isEmpty_zero (L : ℕ) : IsEmpty (LatticeLinkVar 0 L) :=
 
 assert_no_sorry latticeLinkVar_isEmpty_zero
 
+theorem latticeSites_card (d L : ℕ) [NeZero L] : Fintype.card (Fin d → ZMod L) = L ^ d := by
+  rw [Fintype.card_fun, ZMod.card, Fintype.card_fin]
+
+assert_pure_kernel latticeSites_card
+
 def GaugeConfig (d : ℕ) (L : ℕ) (G : Type*) := LatticeLinkVar d L → G
 
 structure Plaquette (d : ℕ) (L : ℕ) where
-  site : Fin L → Fin d → ℤ
+  site : Fin d → ZMod L
   dir1 : Fin d
   dir2 : Fin d
   distinct : dir1 ≠ dir2
 
 def trivialPlaquette (d L : ℕ) (hd : 2 ≤ d) : Plaquette d L where
-  site := fun _ _ => 0
+  site := fun _ => 0
   dir1 := ⟨0, Nat.lt_of_lt_of_le Nat.zero_lt_two hd⟩
   dir2 := ⟨1, hd⟩
   distinct := fun h => Nat.zero_ne_one (congrArg Fin.val h)
@@ -60,8 +66,8 @@ assert_no_sorry plaquette_isEmpty_of_le_one
 def plaquetteVariable {L : ℕ}
     (config : GaugeConfig d L G)
     (p : Plaquette d L) : G :=
-  let shift (s : Fin L → Fin d → ℤ) (dir : Fin d) : Fin L → Fin d → ℤ :=
-    fun l dim => s l dim + if dim = dir then 1 else 0
+  let shift (s : Fin d → ZMod L) (dir : Fin d) : Fin d → ZMod L :=
+    fun dim => s dim + if dim = dir then 1 else 0
   config ⟨p.site, p.dir1⟩ *
     config ⟨shift p.site p.dir1, p.dir2⟩ *
     (config ⟨shift p.site p.dir2, p.dir1⟩)⁻¹ *
@@ -77,23 +83,23 @@ noncomputable def wilsonAction {L : ℕ}
     (1 - (1 / (dimRep : ℝ)) * (tr (plaquetteVariable d G config p)).re)
 
 def GaugeTransformLattice (d : ℕ) (L : ℕ) (G : Type*) :=
-  (Fin L → Fin d → ℤ) → G
+  (Fin d → ZMod L) → G
 
 theorem plaquetteVariable_gauge_transform {L : ℕ}
     (config config' : GaugeConfig d L G) (g : GaugeTransformLattice d L G)
     (hconfig' : ∀ ℓ : LatticeLinkVar d L,
       config' ℓ = g ℓ.site * config ℓ *
-        (g (fun l dim => ℓ.site l dim + if dim = ℓ.direction then 1 else 0))⁻¹)
+        (g (fun dim => ℓ.site dim + if dim = ℓ.direction then 1 else 0))⁻¹)
     (p : Plaquette d L) :
     plaquetteVariable d G config' p = g p.site * plaquetteVariable d G config p * (g p.site)⁻¹ := by
   simp only [plaquetteVariable]
   simp only [hconfig']
   have hshift_comm :
-    (fun l dim => (fun l' dim' => p.site l' dim' + if dim' = p.dir1 then 1 else 0) l dim +
+    (fun dim => (fun dim' => p.site dim' + if dim' = p.dir1 then 1 else 0) dim +
       if dim = p.dir2 then 1 else 0) =
-    (fun l dim => (fun l' dim' => p.site l' dim' + if dim' = p.dir2 then 1 else 0) l dim +
+    (fun dim => (fun dim' => p.site dim' + if dim' = p.dir2 then 1 else 0) dim +
       if dim = p.dir1 then 1 else 0) := by
-    ext l dim
+    ext dim
     ring
   simp only [mul_inv_rev, inv_inv]
   rw [hshift_comm]
@@ -105,7 +111,7 @@ theorem wilsonAction_gauge_invariant {L : ℕ}
     (config config' : GaugeConfig d L G) (g : GaugeTransformLattice d L G)
     (hconfig' : ∀ ℓ : LatticeLinkVar d L,
       config' ℓ = g ℓ.site * config ℓ *
-        (g (fun l dim => ℓ.site l dim + if dim = ℓ.direction then 1 else 0))⁻¹)
+        (g (fun dim => ℓ.site dim + if dim = ℓ.direction then 1 else 0))⁻¹)
     (htr_conj : ∀ (a b : G), tr (a * b * a⁻¹) = tr b) :
     wilsonAction d G β tr dimRep plaquettes config' =
       wilsonAction d G β tr dimRep plaquettes config := by
@@ -192,17 +198,17 @@ noncomputable def polyakovLoop {L : ℕ}
     (Nt : ℕ)
     (tr : G → ℂ)
     (config : GaugeConfig d L G)
-    (spatialPos : Fin d → ℤ)
+    (spatialPos : Fin d → ZMod L)
     (temporalDir : Fin d) : ℂ :=
   let temporalLinks : List (LatticeLinkVar d L) :=
     (List.range Nt).map fun t =>
-      { site := fun _ dim => if dim = temporalDir then (t : ℤ) else spatialPos dim
+      { site := fun dim => if dim = temporalDir then (t : ZMod L) else spatialPos dim
         direction := temporalDir }
   wilsonLoop d G tr config temporalLinks
 
 theorem polyakovLoop_trivialConfig {L : ℕ}
     (Nt : ℕ) (tr : G → ℂ)
-    (spatialPos : Fin d → ℤ) (temporalDir : Fin d) :
+    (spatialPos : Fin d → ZMod L) (temporalDir : Fin d) :
     polyakovLoop d G Nt tr
       (fun (_ : LatticeLinkVar d L) => (1 : G))
       spatialPos temporalDir = tr 1 := by
