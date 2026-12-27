@@ -1,5 +1,5 @@
 branch claude/burst-axioms-a
-commit f96f5265a35f62328c267a164a78e466bb93d07a
+commit 9a098298ec56497f9e1a78965abc97b02f969089
 base   87dc11c5903f862425c62882127b18f743f641ce
 
 PASS    PhysProof/CategoryTheory/CechSetCohomologyTriviality.lean
@@ -10,11 +10,11 @@ PASS    PhysProof/Foundations/Metatheory/VerifiedTypeInferenceExamples.lean
 PASS    PhysProof/Foundations/Metatheory/VerifiedTypeInferenceLevels.lean
 PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalCoefficients.lean
 PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalConcentration.lean
-BLOCKED PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalCone.lean  by PhysProof.Foundations.Pregeometry.BenincasaDowkerFourDimensionalPolar
-BLOCKED PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean  by PhysProof.Foundations.Pregeometry.BenincasaDowkerFourDimensionalPolar, PhysProof.Foundations.Pregeometry.BenincasaDowkerFourDimensionalQuadrant
+FAIL    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalCone.lean
+BLOCKED PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean  by PhysProof.Foundations.Pregeometry.BenincasaDowkerFourDimensionalCone
 PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalParts.lean
-FAIL    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalPolar.lean
-FAIL    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalQuadrant.lean
+PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalPolar.lean
+PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalQuadrant.lean
 PASS    PhysProof/Foundations/Pregeometry/CDTTwoDimensionalContinuum.lean
 FAIL    PhysProof/Foundations/Pregeometry/CDTTwoDimensionalLoopLength.lean
 PASS    PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean
@@ -51,13 +51,15 @@ PASS    PhysProof/Physics/Gravity/CovariantEntropyBoundExamples.lean
 FAIL    PhysProof/Physics/Gravity/CovariantEntropyBoundJacobi.lean
 PASS    PhysProof/Physics/Gravity/CovariantEntropyBoundSurface.lean
 PASS    PhysProof/Physics/Gravity/NullConeConformal.lean
-FAIL    PhysProof/Physics/Gravity/NullConeConformalCausal.lean
-BLOCKED PhysProof/Physics/Gravity/NullConeConformalDeSitter.lean  by PhysProof.Physics.Gravity.NullConeConformalCausal
+PASS    PhysProof/Physics/Gravity/NullConeConformalCausal.lean
+FAIL    PhysProof/Physics/Gravity/NullConeConformalDeSitter.lean
 PASS    PhysProof/Physics/Gravity/NullConeConformalField.lean
+FAIL    PhysProof/Physics/Gravity/NullConeConformalIff.lean
 PASS    PhysProof/Physics/Gravity/NullConeConformalSignature.lean
-FAIL    PhysProof/Physics/QFT/Constructive/HypercubicLimitCounterexample.lean
+PASS    PhysProof/Physics/QFT/Constructive/HypercubicLimitCounterexample.lean
 PASS    PhysProof/Physics/QFT/Constructive/HypercubicRotationDensity.lean
 PASS    PhysProof/Physics/QFT/Constructive/LatticeContinuumSymmetry.lean
+FAIL    PhysProof/Physics/QFT/Constructive/LatticeContinuumSymmetryRestored.lean
 PASS    PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimit.lean
 PASS    PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitAnisotropy.lean
 PASS    PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitPropagator.lean
@@ -69,61 +71,25 @@ FAIL    PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitSymmetr
 PASS    PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitWick.lean
 PASS    PhysProof/Physics/QFT/Constructive/SchwartzEuclideanOrbit.lean
 
-passed 53, failed 9, blocked 4 (a file is blocked if a file it imports failed)  149s
+passed 57, failed 9, blocked 2 (a file is blocked if a file it imports failed)  40s
 
 
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalPolar.lean:214:12: Tactic `rewrite` failed: motive is not type correct:
-  fun _a ↦ ∑ k, (↑ω).ofLp k * (↑ω).ofLp k = _a
-Error: Application type mismatch: The argument
-  ω
-has type
-  Sphere2
-but is expected to have type
-  { x // x ∈ sphere 0 _a }
-in the application
-  ↑ω
-
-Explanation: The rewrite tactic rewrites an expression 'e' using an equality 'a = b' by the following process. First, it looks for all 'a' in 'e'. Second, it tries to abstract these occurrences of 'a' to create a function 'm := fun _a => ...', called the *motive*, with the property that 'm a' is definitionally equal to 'e'. Third, we observe that 'congrArg' implies that 'm a = m b', which can be used with lemmas such as 'Eq.mpr' to change the goal. However, if 'e' depends on specific properties of 'a', then the motive 'm' might not typecheck.
-
-Possible solutions: use rewrite's 'occs' configuration option to limit which occurrences are rewritten, or use 'simp' or 'conv' mode, which have strategies for certain kinds of dependencies (these tactics can handle proofs and 'Decidable' instances whose types depend on the rewritten term, and 'simp' can apply user-defined '@[congr]' theorems as well).
-
-i : Fin 3
-hoff : ∀ (i j : Fin 3), i ≠ j → ∫ (ω : Sphere2), (↑ω).ofLp i * (↑ω).ofLp j ∂sphereMeasure = 0
-hd :
-  ∀ (k : Fin 3),
-    ∫ (ω : Sphere2), (↑ω).ofLp k * (↑ω).ofLp k ∂sphereMeasure =
-      ∫ (ω : Sphere2), (↑ω).ofLp i * (↑ω).ofLp i ∂sphereMeasure
-hk : ∀ (k : Fin 3), Integrable (fun ω ↦ (↑ω).ofLp k * (↑ω).ofLp k) sphereMeasure
-ω : Sphere2
-hω : ‖↑ω‖ = 1
-h2 : 1 = ∑ i, (↑ω).ofLp i ^ 2
-⊢ ∑ k, (↑ω).ofLp k * (↑ω).ofLp k = 1
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalPolar.lean:261:0: integral_sphere_quadratic contains sorry
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalPolar.lean:262:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.BenincasaDowkerFourDimensional.integral_sphere_quadratic' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalQuadrant.lean:161:9: typeclass instance problem is stuck
-  NormedSpace ℝ ?m.771
-
-Note: Lean will not try to resolve this typeclass instance problem because the second and fourth type arguments to `NormedSpace` contain metavariables. These arguments must be fully determined before Lean will try to resolve the typeclass.
-
-Hint: Adding type annotations and supplying implicit arguments to functions can give Lean more information for typeclass resolution. For example, if you have a variable `x` that you intend to be a `Nat`, but Lean reports it as having an unresolved type like `?m`, replacing `x` with `(x : Nat)` can get typeclass resolution un-stuck.
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalQuadrant.lean:193:9: typeclass instance problem is stuck
-  NormedSpace ℝ ?m.771
-
-Note: Lean will not try to resolve this typeclass instance problem because the second and fourth type arguments to `NormedSpace` contain metavariables. These arguments must be fully determined before Lean will try to resolve the typeclass.
-
-Hint: Adding type annotations and supplying implicit arguments to functions can give Lean more information for typeclass resolution. For example, if you have a variable `x` that you intend to be a `Nat`, but Lean reports it as having an unresolved type like `?m`, replacing `x` with `(x : Nat)` can get typeclass resolution un-stuck.
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalQuadrant.lean:228:9: typeclass instance problem is stuck
-  NormedSpace ℝ ?m.391
-
-Note: Lean will not try to resolve this typeclass instance problem because the second and fourth type arguments to `NormedSpace` contain metavariables. These arguments must be fully determined before Lean will try to resolve the typeclass.
-
-Hint: Adding type annotations and supplying implicit arguments to functions can give Lean more information for typeclass resolution. For example, if you have a variable `x` that you intend to be a `Nat`, but Lean reports it as having an unresolved type like `?m`, replacing `x` with `(x : Nat)` can get typeclass resolution un-stuck.
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalQuadrant.lean:457:0: quadrantMean_exact contains sorry
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalQuadrant.lean:458:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.BenincasaDowkerFourDimensional.quadrantMean_exact' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalQuadrant.lean:459:0: quadrantMean_bound contains sorry
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalQuadrant.lean:460:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.BenincasaDowkerFourDimensional.quadrantMean_bound' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalQuadrant.lean:461:0: quadrantMean_tendsto contains sorry
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalQuadrant.lean:462:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.BenincasaDowkerFourDimensional.quadrantMean_tendsto' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiCounterexample.lean:41:2: Try this:
+  [apply] simp only [Fin.isValue, Pi.sub_apply]
+info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiCounterexample.lean:42:2: `exact mul_self_nonneg _`
+modifies the current goal, which was modified by the flexible tactic `simp` on line 41!
+info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:36:25: Try this:
+  [apply] simp only [Fin.isValue, add_sub_cancel_left]
+info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:36:52: `positivity`
+modifies the current goal, which was modified by the flexible tactic `simp` on line 36!
+info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:40:25: Try this:
+  [apply] simp only [Fin.isValue, sub_sub_cancel]
+info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:40:52: `positivity`
+modifies the current goal, which was modified by the flexible tactic `simp` on line 40!
+info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:112:6: `exact hs.ne' this`
+uses `this`, which was modified by the flexible tactic `simp` on line 111!
+info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:115:6: `exact hs.ne' this`
+uses `this`, which was modified by the flexible tactic `simp` on line 114!
 error: PhysProof/Foundations/Pregeometry/ChronologyDeterminesTopologyContinuity.lean:131:22: Application type mismatch: The argument
   hv
 has type
@@ -136,6 +102,116 @@ error: PhysProof/Foundations/Pregeometry/ChronologyDeterminesTopologyContinuity.
 error: PhysProof/Foundations/Pregeometry/ChronologyDeterminesTopologyContinuity.lean:229:0: assert_pure_kernel failed: 'PhysProof.Chronology.continuousAt_of_mapsTo_simple' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
 error: PhysProof/Foundations/Pregeometry/ChronologyDeterminesTopologyContinuity.lean:230:0: assert_pure_kernel failed: 'PhysProof.Chronology.image_mem_nhds_of_continuousAt' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
 error: PhysProof/Foundations/Pregeometry/ChronologyDeterminesTopologyContinuity.lean:231:0: assert_pure_kernel failed: 'PhysProof.Chronology.exists_open_dense_isOpenEmbedding_of_distinguishing' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+info: PhysProof/Physics/Gravity/CovariantEntropyBoundJacobi.lean:47:2: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+error: PhysProof/Physics/Gravity/CovariantEntropyBoundJacobi.lean:44:73: unsolved goals
+D V : Matrix (Fin 2) (Fin 2) ℝ
+⊢ (V * !![D 1 1, -D 0 1; -D 1 0, D 0 0]) 0 0 + (V * !![D 1 1, -D 0 1; -D 1 0, D 0 0]) 1 1 =
+    -(D 0 1 * V 1 0) - D 1 0 * V 0 1 + V 0 0 * D 1 1 + V 1 1 * D 0 0
+error: PhysProof/Physics/Gravity/CovariantEntropyBoundJacobi.lean:71:4: `simp` made no progress
+error: PhysProof/Physics/Gravity/CovariantEntropyBoundJacobi.lean:97:4: linarith failed to find a contradiction
+case h1
+GN Λ : ℝ
+D V R : ℝ → Matrix (Fin 2) (Fin 2) ℝ
+T s : ℝ → ℝ
+h : IsNullJacobiGenerator GN Λ D V R T s
+t : ℝ
+ht : t ∈ Ico 0 Λ
+hw : D t 0 0 * V t 0 1 + D t 1 0 * V t 1 1 - D t 0 1 * V t 0 0 - D t 1 1 * V t 1 0 = 0
+a✝ : (V t * !![D t 1 1, -D t 0 1; -D t 1 0, D t 0 0]) 1 0 < (V t * !![D t 1 1, -D t 0 1; -D t 1 0, D t 0 0]) 0 1
+⊢ False
+failed
+info: PhysProof/Physics/Gravity/CovariantEntropyBoundJacobi.lean:121:2: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+error: PhysProof/Physics/Gravity/CovariantEntropyBoundJacobi.lean:114:53: unsolved goals
+GN Λ : ℝ
+D V R : ℝ → Matrix (Fin 2) (Fin 2) ℝ
+T s : ℝ → ℝ
+h : IsNullJacobiGenerator GN Λ D V R T s
+t : ℝ
+ht : t ∈ Ioo 0 Λ
+hd : ∀ (i j : Fin 2), HasDerivAt (fun x ↦ D x i j) (V t i j) t
+hj : ∀ (i j : Fin 2), HasDerivAt (fun x ↦ V x i j) (-(R t * D t) i j) t
+⊢ -((R t * D t) 0 0 * D t 1 1) + V t 0 0 * V t 1 1 * 2 + (R t * D t) 0 1 * D t 1 0 - V t 0 1 * V t 1 0 * 2 -
+        (R t * D t) 1 1 * D t 0 0 +
+      (R t * D t) 1 0 * D t 0 1 =
+    -(D t 1 1 * D t 0 0 * R t 0 0) - D t 1 1 * D t 0 0 * R t 1 1 + V t 0 0 * V t 1 1 * 2 + D t 1 0 * D t 0 1 * R t 0 0 +
+        D t 1 0 * D t 0 1 * R t 1 1 -
+      V t 0 1 * V t 1 0 * 2
+info: PhysProof/Physics/Gravity/CovariantEntropyBoundJacobi.lean:135:4: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+error: PhysProof/Physics/Gravity/CovariantEntropyBoundJacobi.lean:132:35: unsolved goals
+GN Λ : ℝ
+D V R : ℝ → Matrix (Fin 2) (Fin 2) ℝ
+T s : ℝ → ℝ
+h : IsNullJacobiGenerator GN Λ D V R T s
+t : ℝ
+ht : t ∈ Ioo 0 Λ
+hdet : (D t).det ≠ 0
+⊢ (V t * !![D t 1 1, -D t 0 1; -D t 1 0, D t 0 0]) 0 0 * (V t * !![D t 1 1, -D t 0 1; -D t 1 0, D t 0 0]) 1 1 * 2 -
+      (V t * !![D t 1 1, -D t 0 1; -D t 1 0, D t 0 0]) 0 1 * (V t * !![D t 1 1, -D t 0 1; -D t 1 0, D t 0 0]) 1 0 * 2 =
+    -(D t 0 1 * D t 1 0 * V t 0 0 * V t 1 1 * 2) + D t 0 1 * D t 1 0 * V t 0 1 * V t 1 0 * 2 +
+        V t 0 0 * V t 1 1 * D t 0 0 * D t 1 1 * 2 -
+      V t 0 1 * V t 1 0 * D t 0 0 * D t 1 1 * 2
+error: PhysProof/Physics/Gravity/CovariantEntropyBoundJacobi.lean:173:4: `simp` made no progress
+error: PhysProof/Physics/Gravity/CovariantEntropyBoundJacobi.lean:211:8: `simp` made no progress
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  function expected
+    (Real.cos (ω * t) • 1) i
+error: PhysProof/Physics/Gravity/CovariantEntropyBoundJacobi.lean:214:8: `simp` made no progress
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  function expected
+    ((-Real.sin (ω * t) * ω) • 1) i
+error: PhysProof/Physics/Gravity/CovariantEntropyBoundJacobi.lean:224:4: `simp` made no progress
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  function expected
+    (Real.cos (ω * x) • 1) i
+info: PhysProof/Physics/Gravity/CovariantEntropyBoundJacobi.lean:230:4: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+error: PhysProof/Physics/Gravity/CovariantEntropyBoundJacobi.lean:226:2: unsolved goals
+case refine_2
+GN T₀ Λ ω : ℝ
+hG : 0 < GN
+hΛ : 0 < Λ
+hω : 0 < ω
+hfocus : ω ^ 2 = 4 * Real.pi * GN * T₀
+hΛω : ω * Λ ≤ Real.pi / 2
+hF :
+  IsFMWGenerator GN Λ (fun t ↦ Real.cos (ω * t) ^ 2) (fun t ↦ -2 * ω * Real.tan (ω * t)) (fun x ↦ 0) (fun x ↦ T₀)
+    fun t ↦ Real.pi * (Λ - t) * T₀
+hlin : ∀ (t : ℝ), HasDerivAt (fun x ↦ ω * x) ω t
+t : ℝ
+a✝ : t ∈ Ioo 0 Λ
+i j : Fin 2
+⊢ -(ω ^ 2 * Real.cos (ω * t) * 1 i j) = -(ω ^ 2 • Real.cos (ω * t) • 1) i j
+error: PhysProof/Physics/Gravity/CovariantEntropyBoundJacobi.lean:243:0: IsNullJacobiGenerator.isFMWGenerator contains sorry
+error: PhysProof/Physics/Gravity/CovariantEntropyBoundJacobi.lean:244:0: assert_pure_kernel failed: 'PhysProof.Physics.Gravity.CovariantEntropyBound.IsNullJacobiGenerator.isFMWGenerator' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Physics/Gravity/CovariantEntropyBoundJacobi.lean:245:0: classical_covariant_entropy_bound_per_generator_of_null_jacobi_equation contains sorry
+error: PhysProof/Physics/Gravity/CovariantEntropyBoundJacobi.lean:246:0: assert_pure_kernel failed: 'PhysProof.Physics.Gravity.CovariantEntropyBound.classical_covariant_entropy_bound_per_generator_of_null_jacobi_equation' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Physics/Gravity/CovariantEntropyBoundJacobi.lean:247:0: uniform_null_jacobi_generator contains sorry
+error: PhysProof/Physics/Gravity/CovariantEntropyBoundJacobi.lean:248:0: assert_pure_kernel failed: 'PhysProof.Physics.Gravity.CovariantEntropyBound.uniform_null_jacobi_generator' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
 info: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalLoopLength.lean:98:14: Try this:
   [apply] ring_nf
   
@@ -253,174 +329,12 @@ error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalLoopLength.lean:222:0:
 error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalLoopLength.lean:223:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.CDTTwoDimensional.meanExitLength_critical_two_dimensional' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
 error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalLoopLength.lean:224:0: tendsto_meanExitLength_critical_two_dimensional contains sorry
 error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalLoopLength.lean:225:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.CDTTwoDimensional.tendsto_meanExitLength_critical_two_dimensional' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:36:25: Try this:
-  [apply] simp only [Fin.isValue, add_sub_cancel_left]
-info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:36:52: `positivity`
-modifies the current goal, which was modified by the flexible tactic `simp` on line 36!
-info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:40:25: Try this:
-  [apply] simp only [Fin.isValue, sub_sub_cancel]
-info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:40:52: `positivity`
-modifies the current goal, which was modified by the flexible tactic `simp` on line 40!
-info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:112:6: `exact hs.ne' this`
-uses `this`, which was modified by the flexible tactic `simp` on line 111!
-info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:115:6: `exact hs.ne' this`
-uses `this`, which was modified by the flexible tactic `simp` on line 114!
-info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiCounterexample.lean:41:2: Try this:
-  [apply] simp only [Fin.isValue, Pi.sub_apply]
-info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiCounterexample.lean:42:2: `exact mul_self_nonneg _`
-modifies the current goal, which was modified by the flexible tactic `simp` on line 41!
-error: PhysProof/Foundations/Pregeometry/ThreeLayerOrdersDimension.lean:45:44: Application type mismatch: The argument
-  card_lt_card ?m.40
-has type
-  #?m.38 < #?m.39
-but is expected to have type
-  ↑(valueRank g y) < ↑(valueRank g x)
-in the application
-  Nat.not_lt.mpr (Fin.le_def.mp h) (card_lt_card ?m.40)
-error: PhysProof/Foundations/Pregeometry/ThreeLayerOrdersDimension.lean:46:4: No goals to be solved
-error: PhysProof/Foundations/Pregeometry/ThreeLayerOrdersDimension.lean:135:0: PhysProof.Pregeometry.ThreeLayer.productOrder_fraction_tendsto_zero contains sorry
-error: PhysProof/Foundations/Pregeometry/ThreeLayerOrdersDimension.lean:136:0: PhysProof.Pregeometry.ThreeLayer.minkowskiTwoOrder_fraction_tendsto_zero contains sorry
-error: PhysProof/Foundations/Pregeometry/ThreeLayerOrdersDimension.lean:137:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.ThreeLayer.productOrder_fraction_tendsto_zero' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/ThreeLayerOrdersDimension.lean:138:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.ThreeLayer.minkowskiTwoOrder_fraction_tendsto_zero' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-info: PhysProof/Physics/Gravity/CovariantEntropyBoundJacobi.lean:47:2: Try this:
-  [apply] ring_nf
-  
-  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
-    
-  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
-error: PhysProof/Physics/Gravity/CovariantEntropyBoundJacobi.lean:44:73: unsolved goals
-D V : Matrix (Fin 2) (Fin 2) ℝ
-⊢ (V * !![D 1 1, -D 0 1; -D 1 0, D 0 0]) 0 0 + (V * !![D 1 1, -D 0 1; -D 1 0, D 0 0]) 1 1 =
-    -(D 0 1 * V 1 0) - D 1 0 * V 0 1 + V 0 0 * D 1 1 + V 1 1 * D 0 0
-error: PhysProof/Physics/Gravity/CovariantEntropyBoundJacobi.lean:71:4: `simp` made no progress
-error: PhysProof/Physics/Gravity/CovariantEntropyBoundJacobi.lean:97:4: linarith failed to find a contradiction
-case h1
-GN Λ : ℝ
-D V R : ℝ → Matrix (Fin 2) (Fin 2) ℝ
-T s : ℝ → ℝ
-h : IsNullJacobiGenerator GN Λ D V R T s
-t : ℝ
-ht : t ∈ Ico 0 Λ
-hw : D t 0 0 * V t 0 1 + D t 1 0 * V t 1 1 - D t 0 1 * V t 0 0 - D t 1 1 * V t 1 0 = 0
-a✝ : (V t * !![D t 1 1, -D t 0 1; -D t 1 0, D t 0 0]) 1 0 < (V t * !![D t 1 1, -D t 0 1; -D t 1 0, D t 0 0]) 0 1
-⊢ False
-failed
-info: PhysProof/Physics/Gravity/CovariantEntropyBoundJacobi.lean:121:2: Try this:
-  [apply] ring_nf
-  
-  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
-    
-  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
-error: PhysProof/Physics/Gravity/CovariantEntropyBoundJacobi.lean:114:53: unsolved goals
-GN Λ : ℝ
-D V R : ℝ → Matrix (Fin 2) (Fin 2) ℝ
-T s : ℝ → ℝ
-h : IsNullJacobiGenerator GN Λ D V R T s
-t : ℝ
-ht : t ∈ Ioo 0 Λ
-hd : ∀ (i j : Fin 2), HasDerivAt (fun x ↦ D x i j) (V t i j) t
-hj : ∀ (i j : Fin 2), HasDerivAt (fun x ↦ V x i j) (-(R t * D t) i j) t
-⊢ -((R t * D t) 0 0 * D t 1 1) + V t 0 0 * V t 1 1 * 2 + (R t * D t) 0 1 * D t 1 0 - V t 0 1 * V t 1 0 * 2 -
-        (R t * D t) 1 1 * D t 0 0 +
-      (R t * D t) 1 0 * D t 0 1 =
-    -(D t 1 1 * D t 0 0 * R t 0 0) - D t 1 1 * D t 0 0 * R t 1 1 + V t 0 0 * V t 1 1 * 2 + D t 1 0 * D t 0 1 * R t 0 0 +
-        D t 1 0 * D t 0 1 * R t 1 1 -
-      V t 0 1 * V t 1 0 * 2
-info: PhysProof/Physics/Gravity/CovariantEntropyBoundJacobi.lean:135:4: Try this:
-  [apply] ring_nf
-  
-  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
-    
-  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
-error: PhysProof/Physics/Gravity/CovariantEntropyBoundJacobi.lean:132:35: unsolved goals
-GN Λ : ℝ
-D V R : ℝ → Matrix (Fin 2) (Fin 2) ℝ
-T s : ℝ → ℝ
-h : IsNullJacobiGenerator GN Λ D V R T s
-t : ℝ
-ht : t ∈ Ioo 0 Λ
-hdet : (D t).det ≠ 0
-⊢ (V t * !![D t 1 1, -D t 0 1; -D t 1 0, D t 0 0]) 0 0 * (V t * !![D t 1 1, -D t 0 1; -D t 1 0, D t 0 0]) 1 1 * 2 -
-      (V t * !![D t 1 1, -D t 0 1; -D t 1 0, D t 0 0]) 0 1 * (V t * !![D t 1 1, -D t 0 1; -D t 1 0, D t 0 0]) 1 0 * 2 =
-    -(D t 0 1 * D t 1 0 * V t 0 0 * V t 1 1 * 2) + D t 0 1 * D t 1 0 * V t 0 1 * V t 1 0 * 2 +
-        V t 0 0 * V t 1 1 * D t 0 0 * D t 1 1 * 2 -
-      V t 0 1 * V t 1 0 * D t 0 0 * D t 1 1 * 2
-error: PhysProof/Physics/Gravity/CovariantEntropyBoundJacobi.lean:173:4: `simp` made no progress
-error: PhysProof/Physics/Gravity/CovariantEntropyBoundJacobi.lean:211:8: `simp` made no progress
-
-Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
-Full error:
-  function expected
-    (Real.cos (ω * t) • 1) i
-error: PhysProof/Physics/Gravity/CovariantEntropyBoundJacobi.lean:214:8: `simp` made no progress
-
-Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
-Full error:
-  function expected
-    ((-Real.sin (ω * t) * ω) • 1) i
-error: PhysProof/Physics/Gravity/CovariantEntropyBoundJacobi.lean:224:4: `simp` made no progress
-
-Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
-Full error:
-  function expected
-    (Real.cos (ω * x) • 1) i
-info: PhysProof/Physics/Gravity/CovariantEntropyBoundJacobi.lean:230:4: Try this:
-  [apply] ring_nf
-  
-  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
-    
-  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
-error: PhysProof/Physics/Gravity/CovariantEntropyBoundJacobi.lean:226:2: unsolved goals
-case refine_2
-GN T₀ Λ ω : ℝ
-hG : 0 < GN
-hΛ : 0 < Λ
-hω : 0 < ω
-hfocus : ω ^ 2 = 4 * Real.pi * GN * T₀
-hΛω : ω * Λ ≤ Real.pi / 2
-hF :
-  IsFMWGenerator GN Λ (fun t ↦ Real.cos (ω * t) ^ 2) (fun t ↦ -2 * ω * Real.tan (ω * t)) (fun x ↦ 0) (fun x ↦ T₀)
-    fun t ↦ Real.pi * (Λ - t) * T₀
-hlin : ∀ (t : ℝ), HasDerivAt (fun x ↦ ω * x) ω t
-t : ℝ
-a✝ : t ∈ Ioo 0 Λ
-i j : Fin 2
-⊢ -(ω ^ 2 * Real.cos (ω * t) * 1 i j) = -(ω ^ 2 • Real.cos (ω * t) • 1) i j
-error: PhysProof/Physics/Gravity/CovariantEntropyBoundJacobi.lean:243:0: IsNullJacobiGenerator.isFMWGenerator contains sorry
-error: PhysProof/Physics/Gravity/CovariantEntropyBoundJacobi.lean:244:0: assert_pure_kernel failed: 'PhysProof.Physics.Gravity.CovariantEntropyBound.IsNullJacobiGenerator.isFMWGenerator' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Physics/Gravity/CovariantEntropyBoundJacobi.lean:245:0: classical_covariant_entropy_bound_per_generator_of_null_jacobi_equation contains sorry
-error: PhysProof/Physics/Gravity/CovariantEntropyBoundJacobi.lean:246:0: assert_pure_kernel failed: 'PhysProof.Physics.Gravity.CovariantEntropyBound.classical_covariant_entropy_bound_per_generator_of_null_jacobi_equation' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Physics/Gravity/CovariantEntropyBoundJacobi.lean:247:0: uniform_null_jacobi_generator contains sorry
-error: PhysProof/Physics/Gravity/CovariantEntropyBoundJacobi.lean:248:0: assert_pure_kernel failed: 'PhysProof.Physics.Gravity.CovariantEntropyBound.uniform_null_jacobi_generator' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Physics/Gravity/NullConeConformalCausal.lean:37:4: 'change' tactic failed, pattern
-  c * (g v) (c • v) < 0
-is not definitionally equal to target
-  c • (g (c • v)) v < 0
-error: PhysProof/Physics/Gravity/NullConeConformalCausal.lean:153:58: Invalid projection: Projection operates on types of the form `C ...` where C is a constant. The expression
-  hy
-has type `?m.571.1 y` which does not have the necessary form.
-error: PhysProof/Physics/Gravity/NullConeConformalCausal.lean:230:0: PhysProof.NullCone.conformal_of_chronology_iff contains sorry
-error: PhysProof/Physics/Gravity/NullConeConformalCausal.lean:231:0: assert_pure_kernel failed: 'PhysProof.NullCone.conformal_of_chronology_iff' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Physics/QFT/Constructive/HypercubicLimitCounterexample.lean:76:11: failed to synthesize instance of type class
-  LocallyFiniteOrder (Fin d → ℤ)
-
-Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
-error: PhysProof/Physics/QFT/Constructive/HypercubicLimitCounterexample.lean:77:2: No goals to be solved
-error: PhysProof/Physics/QFT/Constructive/HypercubicLimitCounterexample.lean:114:28: Unknown constant `ContinuousLinearMap.sum_apply`
-error: PhysProof/Physics/QFT/Constructive/HypercubicLimitCounterexample.lean:140:50: Type mismatch
-  ContDiffBump.contDiff B
-has type
-  ContDiff ℝ ↑?m.140 ↑B
-but is expected to have type
-  ContDiff ℝ ⊤ fun x ↦ ↑B x
-error: PhysProof/Physics/QFT/Constructive/HypercubicLimitCounterexample.lean:195:12: Unknown constant `EuclideanSpace.single_apply`
-error: PhysProof/Physics/QFT/Constructive/HypercubicLimitCounterexample.lean:253:0: continuum_limit_not_euclidean_without_rotation_input contains sorry
-error: PhysProof/Physics/QFT/Constructive/HypercubicLimitCounterexample.lean:254:0: assert_pure_kernel failed: 'PhysProof.Constructive.LatticeContinuum.continuum_limit_not_euclidean_without_rotation_input' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitSymmetry.lean:42:4: Tactic `rewrite` failed: Did not find an occurrence of the pattern
-  ∫ (a : α), 2 * max (g a - G i a) 0 ∂μ + ∫ (a : α), (G i - g) a ∂μ
+error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitSymmetry.lean:45:8: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  max ?m.478 ?m.479
 in the target expression
-  ∫ (a : α), 2 * max (g a - G i a) 0 ∂μ + ∫ (a : α), G i a - g a ∂μ = ∫ (x : α), |G i x - g x| ∂μ
+  (fun a ↦ 2 * max (g a - G i a) 0 + (G i a - g a)) x = (fun x ↦ |G i x - g x|) x
 
+case inl
 α : Type u_1
 ι : Type u_2
 inst✝¹ : MeasurableSpace α
@@ -439,29 +353,173 @@ h3 : Tendsto (fun i ↦ 2 * ∫ (x : α), max (g x - G i x) 0 ∂μ + (∫ (x : 
 i : ι
 hi : Integrable (G i) μ
 hp : Integrable (fun x ↦ max (g x - G i x) 0) μ
-⊢ ∫ (a : α), 2 * max (g a - G i a) 0 ∂μ + ∫ (a : α), G i a - g a ∂μ = ∫ (x : α), |G i x - g x| ∂μ
-error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitSymmetry.lean:87:2: `simp` made no progress
-error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitSymmetry.lean:180:28: (deterministic) timeout at `whnf`, maximum number of heartbeats (500000) has been reached
+hq : Integrable (fun x ↦ G i x - g x) μ
+x : α
+h : g x ≤ G i x
+⊢ (fun a ↦ 2 * max (g a - G i a) 0 + (G i a - g a)) x = (fun x ↦ |G i x - g x|) x
+error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitSymmetry.lean:47:8: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  max ?m.483 ?m.484
+in the target expression
+  (fun a ↦ 2 * max (g a - G i a) 0 + (G i a - g a)) x = (fun x ↦ |G i x - g x|) x
 
-Note: Use `set_option maxHeartbeats <num>` to set the limit.
+case inr
+α : Type u_1
+ι : Type u_2
+inst✝¹ : MeasurableSpace α
+μ : Measure α
+l : Filter ι
+inst✝ : l.IsCountablyGenerated
+G : ι → α → ℝ
+g : α → ℝ
+hG0 : ∀ (i : ι) (x : α), 0 ≤ G i x
+hGi : ∀ᶠ (i : ι) in l, Integrable (G i) μ
+hg : Integrable g μ
+hlim : ∀ (x : α), Tendsto (fun i ↦ G i x) l (𝓝 (g x))
+hint : Tendsto (fun i ↦ ∫ (x : α), G i x ∂μ) l (𝓝 (∫ (x : α), g x ∂μ))
+h1 : Tendsto (fun i ↦ ∫ (x : α), max (g x - G i x) 0 ∂μ) l (𝓝 (∫ (_x : α), 0 ∂μ))
+h3 : Tendsto (fun i ↦ 2 * ∫ (x : α), max (g x - G i x) 0 ∂μ + (∫ (x : α), G i x ∂μ - ∫ (x : α), g x ∂μ)) l (𝓝 0)
+i : ι
+hi : Integrable (G i) μ
+hp : Integrable (fun x ↦ max (g x - G i x) 0) μ
+hq : Integrable (fun x ↦ G i x - g x) μ
+x : α
+h : G i x ≤ g x
+⊢ (fun a ↦ 2 * max (g a - G i a) 0 + (G i a - g a)) x = (fun x ↦ |G i x - g x|) x
+error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitSymmetry.lean:45:25: linarith failed to find a contradiction
+α : Type u_1
+ι : Type u_2
+inst✝¹ : MeasurableSpace α
+μ : Measure α
+l : Filter ι
+inst✝ : l.IsCountablyGenerated
+G : ι → α → ℝ
+g : α → ℝ
+hG0 : ∀ (i : ι) (x : α), 0 ≤ G i x
+hGi : ∀ᶠ (i : ι) in l, Integrable (G i) μ
+hg : Integrable g μ
+hlim : ∀ (x : α), Tendsto (fun i ↦ G i x) l (𝓝 (g x))
+hint : Tendsto (fun i ↦ ∫ (x : α), G i x ∂μ) l (𝓝 (∫ (x : α), g x ∂μ))
+h1 : Tendsto (fun i ↦ ∫ (x : α), max (g x - G i x) 0 ∂μ) l (𝓝 (∫ (_x : α), 0 ∂μ))
+h3 : Tendsto (fun i ↦ 2 * ∫ (x : α), max (g x - G i x) 0 ∂μ + (∫ (x : α), G i x ∂μ - ∫ (x : α), g x ∂μ)) l (𝓝 0)
+i : ι
+hi : Integrable (G i) μ
+hp : Integrable (fun x ↦ max (g x - G i x) 0) μ
+hq : Integrable (fun x ↦ G i x - g x) μ
+x : α
+h : g x ≤ G i x
+⊢ False
+failed
+error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitSymmetry.lean:47:24: linarith failed to find a contradiction
+α : Type u_1
+ι : Type u_2
+inst✝¹ : MeasurableSpace α
+μ : Measure α
+l : Filter ι
+inst✝ : l.IsCountablyGenerated
+G : ι → α → ℝ
+g : α → ℝ
+hG0 : ∀ (i : ι) (x : α), 0 ≤ G i x
+hGi : ∀ᶠ (i : ι) in l, Integrable (G i) μ
+hg : Integrable g μ
+hlim : ∀ (x : α), Tendsto (fun i ↦ G i x) l (𝓝 (g x))
+hint : Tendsto (fun i ↦ ∫ (x : α), G i x ∂μ) l (𝓝 (∫ (x : α), g x ∂μ))
+h1 : Tendsto (fun i ↦ ∫ (x : α), max (g x - G i x) 0 ∂μ) l (𝓝 (∫ (_x : α), 0 ∂μ))
+h3 : Tendsto (fun i ↦ 2 * ∫ (x : α), max (g x - G i x) 0 ∂μ + (∫ (x : α), G i x ∂μ - ∫ (x : α), g x ∂μ)) l (𝓝 0)
+i : ι
+hi : Integrable (G i) μ
+hp : Integrable (fun x ↦ max (g x - G i x) 0) μ
+hq : Integrable (fun x ↦ G i x - g x) μ
+x : α
+h : G i x ≤ g x
+⊢ False
+failed
+error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitSymmetry.lean:297:0: PhysProof.LatticeFreeField.siteTwoPoint_tendsto_free_field contains sorry
+error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitSymmetry.lean:298:0: PhysProof.LatticeFreeField.siteCorrelation_tendsto_free_field contains sorry
+error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitSymmetry.lean:299:0: PhysProof.LatticeFreeField.siteCorrelation_symmetry_recovery_free_field contains sorry
+error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitSymmetry.lean:300:0: assert_pure_kernel failed: 'PhysProof.LatticeFreeField.siteTwoPoint_tendsto_free_field' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitSymmetry.lean:301:0: assert_pure_kernel failed: 'PhysProof.LatticeFreeField.siteCorrelation_tendsto_free_field' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitSymmetry.lean:302:0: assert_pure_kernel failed: 'PhysProof.LatticeFreeField.siteCorrelation_symmetry_recovery_free_field' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/ThreeLayerOrdersDimension.lean:45:44: Application type mismatch: The argument
+  card_lt_card ?m.40
+has type
+  #?m.38 < #?m.39
+but is expected to have type
+  ↑(valueRank g y) < ↑(valueRank g x)
+in the application
+  Nat.not_lt.mpr (Fin.le_def.mp h) (card_lt_card ?m.40)
+error: PhysProof/Foundations/Pregeometry/ThreeLayerOrdersDimension.lean:46:4: No goals to be solved
+error: PhysProof/Foundations/Pregeometry/ThreeLayerOrdersDimension.lean:135:0: PhysProof.Pregeometry.ThreeLayer.productOrder_fraction_tendsto_zero contains sorry
+error: PhysProof/Foundations/Pregeometry/ThreeLayerOrdersDimension.lean:136:0: PhysProof.Pregeometry.ThreeLayer.minkowskiTwoOrder_fraction_tendsto_zero contains sorry
+error: PhysProof/Foundations/Pregeometry/ThreeLayerOrdersDimension.lean:137:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.ThreeLayer.productOrder_fraction_tendsto_zero' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/ThreeLayerOrdersDimension.lean:138:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.ThreeLayer.minkowskiTwoOrder_fraction_tendsto_zero' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalCone.lean:76:2: `simp` made no progress
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalCone.lean:227:0: cone_integral contains sorry
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalCone.lean:228:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.BenincasaDowkerFourDimensional.cone_integral' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Physics/QFT/Constructive/LatticeContinuumSymmetryRestored.lean:43:2: failed to synthesize instance of type class
+  volume.HasTemperateGrowth
 
-Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
-error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitSymmetry.lean:169:0: (deterministic) timeout at `whnf`, maximum number of heartbeats (500000) has been reached
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+error: PhysProof/Physics/QFT/Constructive/LatticeContinuumSymmetryRestored.lean:45:0: Not a definitional equality: the left-hand side
+  (volumeFunctional n d) f
+is not definitionally equal to the right-hand side
+  ∫ (x : Configuration n d), f x
+error: PhysProof/Physics/QFT/Constructive/LatticeContinuumSymmetryRestored.lean:45:91: Type mismatch
+  rfl
+has type
+  ?m.13 = ?m.13
+but is expected to have type
+  (volumeFunctional n d) f = ∫ (x : Configuration n d), f x
+error: PhysProof/Physics/QFT/Constructive/LatticeContinuumSymmetryRestored.lean:49:2: Type mismatch
+  integral_sub_right_eq_self (fun x ↦ f x) fun x ↦ b
+has type
+  ∫ (x : Configuration n d), f (x - fun x ↦ b) ∂?m.11 = ∫ (x : Configuration n d), f x ∂?m.11
+but is expected to have type
+  (volumeFunctional n d) ((translateTest n b) f) = (volumeFunctional n d) f
+error: PhysProof/Physics/QFT/Constructive/LatticeContinuumSymmetryRestored.lean:56:2: Type mismatch
+  MeasurePreserving.integral_comp h1 (Homeomorph.measurableEmbedding (rotateConfiguration n R).toHomeomorph) fun x ↦ f x
+has type
+  ∫ (x : Configuration n d), f ((rotateConfiguration n R) x) = ∫ (y : Configuration n d), f y
+but is expected to have type
+  (volumeFunctional n d) ((rotateTest n R) f) = (volumeFunctional n d) f
+error: PhysProof/Physics/QFT/Constructive/LatticeContinuumSymmetryRestored.lean:68:10: Invalid field `integral_pos`: The environment does not contain `ContDiffBump.integral_pos`, so it is not possible to project the field `integral_pos` from an expression
+  B
+of type `ContDiffBump 0`
+error: PhysProof/Physics/QFT/Constructive/LatticeContinuumSymmetryRestored.lean:170:0: os1_rate_hypotheses_satisfiable contains sorry
+error: PhysProof/Physics/QFT/Constructive/LatticeContinuumSymmetryRestored.lean:172:0: assert_pure_kernel failed: 'PhysProof.Constructive.LatticeContinuum.os1_rate_hypotheses_satisfiable' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Physics/Gravity/NullConeConformalDeSitter.lean:79:40: Invalid `⟨...⟩` notation: The expected type of this term could not be determined
+error: PhysProof/Physics/Gravity/NullConeConformalDeSitter.lean:80:68: Application type mismatch: The argument
+  h
+has type
+  Chronological (fun x ↦ ω x • minkowskiForm E) (fun x ↦ (1, 0)) (Metric.ball x r) p q
+of sort `Prop` but is expected to have type
+  ?m.124
+of sort `Type ?u.63` in the application
+  Relation.TransGen.mono (fun a b x ↦ ?m.130) h
+error: PhysProof/Physics/Gravity/NullConeConformalDeSitter.lean:95:45: `fun_prop` was unable to prove `ContDiffOn ?m.47 ?m.55 ?m.41 ?m.57`
 
-Note: Use `set_option maxHeartbeats <num>` to set the limit.
-
-Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
-error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitSymmetry.lean:235:8: (kernel) unknown constant 'PhysProof.LatticeFreeField.siteTwoPoint_tendsto_free_field'
-error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitSymmetry.lean:255:0: assert_pure_kernel failed: 'PhysProof.LatticeFreeField.siteCorrelation_tendsto_free_field' depends on non-standard axiom(s) [PhysProof.LatticeFreeField.siteCorrelation_tendsto_free_field] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitSymmetry.lean:256:0: assert_pure_kernel failed: 'PhysProof.LatticeFreeField.siteCorrelation_symmetry_recovery_free_field' depends on non-standard axiom(s) [PhysProof.LatticeFreeField.siteCorrelation_tendsto_free_field] (only propext, Classical.choice, Quot.sound are allowed).
+Issues:
+error: PhysProof/Physics/Gravity/NullConeConformalDeSitter.lean:163:0: PhysProof.NullCone.deSitter_chronology_automorphism_conformal contains sorry
+error: PhysProof/Physics/Gravity/NullConeConformalDeSitter.lean:164:0: PhysProof.NullCone.minkowski_deSitter_hypotheses contains sorry
+error: PhysProof/Physics/Gravity/NullConeConformalDeSitter.lean:165:0: assert_pure_kernel failed: 'PhysProof.NullCone.deSitter_chronology_automorphism_conformal' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Physics/Gravity/NullConeConformalDeSitter.lean:166:0: assert_pure_kernel failed: 'PhysProof.NullCone.minkowski_deSitter_hypotheses' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Physics/Gravity/NullConeConformalIff.lean:37:37: Application type mismatch: The argument
+  h
+has type
+  Chronological g₁ T₁ U p q
+of sort `Prop` but is expected to have type
+  V
+of sort `Type u_1` in the application
+  Relation.TransGen.lift f ?m.93 h
+error: PhysProof/Physics/Gravity/NullConeConformalIff.lean:147:0: PhysProof.NullCone.chronology_iff_conformal contains sorry
+error: PhysProof/Physics/Gravity/NullConeConformalIff.lean:148:0: assert_pure_kernel failed: 'PhysProof.NullCone.chronology_iff_conformal' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
 Some required targets logged failures:
-- PhysProof.Foundations.Pregeometry.BenincasaDowkerFourDimensionalPolar
-- PhysProof.Foundations.Pregeometry.BenincasaDowkerFourDimensionalQuadrant
 - PhysProof.Foundations.Pregeometry.ChronologyDeterminesTopologyContinuity
-- PhysProof.Foundations.Pregeometry.CDTTwoDimensionalLoopLength
-- PhysProof.Foundations.Pregeometry.ThreeLayerOrdersDimension
 - PhysProof.Physics.Gravity.CovariantEntropyBoundJacobi
-- PhysProof.Physics.Gravity.NullConeConformalCausal
-- PhysProof.Physics.QFT.Constructive.HypercubicLimitCounterexample
+- PhysProof.Foundations.Pregeometry.CDTTwoDimensionalLoopLength
 - PhysProof.Physics.QFT.Constructive.LatticeFreeFieldEuclideanLimitSymmetry
+- PhysProof.Foundations.Pregeometry.ThreeLayerOrdersDimension
+- PhysProof.Foundations.Pregeometry.BenincasaDowkerFourDimensionalCone
+- PhysProof.Physics.QFT.Constructive.LatticeContinuumSymmetryRestored
+- PhysProof.Physics.Gravity.NullConeConformalDeSitter
+- PhysProof.Physics.Gravity.NullConeConformalIff
 error: build failed
