@@ -71,7 +71,7 @@ theorem sum_insertPoint (f : X → ℝ) {i m : ℕ} (hi : i ≤ m) (p : X × (�
 variable [MeasurableSpace X]
 
 theorem measurable_insertPoint (i : ℕ) : Measurable (insertPoint (X := X) i) := by
-  refine measurable_pi_lambda _ fun j => ?_
+  refine Measurable.of_eval fun j => ?_
   unfold insertPoint
   by_cases h : j = i
   · simp only [if_pos h]
@@ -175,8 +175,11 @@ theorem integral_fixed_layerSum (μ : Measure X) [IsProbabilityMeasure μ] {A : 
     ∫ x, sprinkledLayerSum A k φ (m + 1, x) ∂placementLaw μ =
       ((m + 1 : ℕ) : ℝ) *
         ∫ p : X × (ℕ → X), layerWeight A k φ p.1 (m, p.2) ∂(μ.prod (placementLaw μ)) := by
-  have hmeas : ∀ i, Measurable fun x : ℕ → X => layerWeight A k φ (x i) (m + 1, x) := fun i =>
-    (measurable_layerWeight hA k hφ (m + 1)).comp ((measurable_pi_apply i).prodMk measurable_id)
+  have hmeas : ∀ i, Measurable fun x : ℕ → X => layerWeight A k φ (x i) (m + 1, x) := by
+    intro i
+    have hp : Measurable fun x : ℕ → X => (x i, x) := (measurable_pi_apply i).prodMk measurable_id
+    have h := (measurable_layerWeight hA k hφ (m + 1)).comp hp
+    exact h
   have hint : ∀ i, Integrable (fun x : ℕ → X => layerWeight A k φ (x i) (m + 1, x))
       (placementLaw μ) := fun i =>
     Integrable.of_bound (hmeas i).aestronglyMeasurable C
@@ -224,6 +227,26 @@ theorem probability_count_eq (r : ℝ≥0) (μ : Measure X) [IsProbabilityMeasur
   rw [h4, smul_eq_mul, mul_one]
   ring
 
+theorem integrable_sprinkledLayerSum (r : ℝ≥0) (μ : Measure X) [IsProbabilityMeasure μ]
+    {A : X → Set X} (hA : MeasurableSet {p : X × X | p.2 ∈ A p.1}) (k : ℕ)
+    {φ : X → ℝ} (hφ : Measurable φ) {C : ℝ} (hC : ∀ y, |φ y| ≤ C) :
+    Integrable (sprinkledLayerSum A k φ) (spatialLaw r μ) := by
+  have hS : Measurable (sprinkledLayerSum A k φ) := by
+    refine measurable_from_prod_countable_right fun n => ?_
+    have hi : ∀ i, Measurable fun x : ℕ → X => layerWeight A k φ (x i) (n, x) := by
+      intro i
+      have hp : Measurable fun x : ℕ → X => (x i, x) :=
+        (measurable_pi_apply i).prodMk measurable_id
+      have h := (measurable_layerWeight hA k hφ n).comp hp
+      exact h
+    exact Finset.measurable_sum (Finset.range n) fun i _ => hi i
+  refine (((PoissonCount.integrable_count r).comp_fst (placementLaw μ)).const_mul C).mono'
+    hS.aestronglyMeasurable (Filter.Eventually.of_forall fun ω => ?_)
+  rw [Real.norm_eq_abs]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans
+    ((Finset.sum_le_sum fun i _ => abs_layerWeight_le A k hC _ _).trans (le_of_eq ?_))
+  rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_comm]
+
 theorem expected_sprinkledLayerSum (r : ℝ≥0) (μ : Measure X) [IsProbabilityMeasure μ]
     {A : X → Set X} (hA : MeasurableSet {p : X × X | p.2 ∈ A p.1}) (hirr : ∀ y, y ∉ A y) (k : ℕ)
     {φ : X → ℝ} (hφ : Measurable φ) {C : ℝ} (hC : ∀ y, |φ y| ≤ C) :
@@ -236,17 +259,7 @@ theorem expected_sprinkledLayerSum (r : ℝ≥0) (μ : Measure X) [IsProbability
       ((poissonMeasure r).prod (μ.prod (placementLaw μ))) :=
     Integrable.of_bound hW.aestronglyMeasurable C
       (Filter.Eventually.of_forall fun q => abs_layerWeight_le A k hC _ _)
-  have hS : Measurable (sprinkledLayerSum A k φ) := by
-    refine measurable_from_prod_countable_right fun n => ?_
-    exact Finset.measurable_sum (Finset.range n) fun i _ =>
-      (measurable_layerWeight hA k hφ n).comp ((measurable_pi_apply i).prodMk measurable_id)
-  have hSint : Integrable (sprinkledLayerSum A k φ) (spatialLaw r μ) := by
-    refine (((PoissonCount.integrable_count r).comp_fst (placementLaw μ)).const_mul C).mono'
-      hS.aestronglyMeasurable (Filter.Eventually.of_forall fun ω => ?_)
-    rw [Real.norm_eq_abs]
-    refine (Finset.abs_sum_le_sum_abs _ _).trans
-      ((Finset.sum_le_sum fun i _ => abs_layerWeight_le A k hC _ _).trans (le_of_eq ?_))
-    rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_comm]
+  have hSint := integrable_sprinkledLayerSum r μ hA k hφ hC
   let J : ℕ → ℝ := fun m =>
     ∫ p : X × (ℕ → X), layerWeight A k φ p.1 (m, p.2) ∂(μ.prod (placementLaw μ))
   let T : ℕ → ℝ := fun n => ∫ x, sprinkledLayerSum A k φ (n, x) ∂placementLaw μ
@@ -295,7 +308,7 @@ theorem expected_sprinkledLayerSum (r : ℝ≥0) (μ : Measure X) [IsProbability
       (Filter.Eventually.of_forall fun q => ?_)
     refine (norm_integral_le_of_norm_le_const (Filter.Eventually.of_forall fun x =>
       abs_layerWeight_le A k hC q.2 (q.1, x))).trans (le_of_eq ?_)
-    rw [measureReal_univ_eq_one, mul_one]
+    rw [probReal_univ, mul_one]
   rw [hJy]
   refine integral_congr_ae (Filter.Eventually.of_forall fun y => ?_)
   have hAy : MeasurableSet (A y) := measurable_prodMk_left hA
