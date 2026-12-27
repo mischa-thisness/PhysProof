@@ -229,17 +229,17 @@ theorem hasDerivAt_layerG_boxVol_s (ha : ContDiff ℝ ∞ a) (ρ s t : ℝ) :
   ring
 
 @[fun_prop]
-theorem continuous_layerG : Continuous layerG := by
+private theorem continuous_layerG_aux : Continuous layerG := by
   unfold layerG
   fun_prop
 
 @[fun_prop]
-theorem continuous_layerG1 : Continuous layerG1 := by
+private theorem continuous_layerG1_aux : Continuous layerG1 := by
   unfold layerG1
   fun_prop
 
 @[fun_prop]
-theorem continuous_layerK : Continuous layerK := by
+private theorem continuous_layerK_aux : Continuous layerK := by
   unfold layerK
   fun_prop
 
