@@ -168,6 +168,21 @@ theorem barrettCraneSphereIntegral_eq_abs (J : Simplex4Spins) :
     barrettCraneSphereIntegral J = |barrettCrane10j J| := by
   rw [abs_barrettCrane10j_eq_unsigned, barrettCraneSphereIntegral_eq_unsigned]
 
+theorem barrettCraneSphereIntegral_fiveCycle_half :
+    barrettCraneSphereIntegral (fiveCycleSimplex 1) = 1 / 8 := by
+  rw [barrettCraneSphereIntegral_eq_abs, barrettCrane10j_fiveCycle_half]
+  norm_num [abs_div]
+
+theorem barrettCraneSphereIntegral_allHalf :
+    barrettCraneSphereIntegral allHalfSimplex = 7 / 18 := by
+  rw [barrettCraneSphereIntegral_eq_abs, barrettCrane10j_allHalf]
+  norm_num [abs_div]
+
+theorem barrettCrane10j_ne_sphereIntegral :
+    barrettCrane10j (fiveCycleSimplex 1) ≠ barrettCraneSphereIntegral (fiveCycleSimplex 1) := by
+  rw [barrettCraneSphereIntegral_fiveCycle_half, barrettCrane10j_fiveCycle_half]
+  norm_num
+
 assert_pure_kernel barrettCraneIntegral_eq_unsigned
 assert_pure_kernel barrettCrane10j_eq_sign_mul_integral
 assert_pure_kernel s3Haar_eq_haarMeasure
@@ -175,6 +190,9 @@ assert_pure_kernel barrettCraneSphereIntegral_eq_unsigned
 assert_pure_kernel barrettCrane10j_eq_sign_mul_sphereIntegral
 assert_pure_kernel barrettCraneSphereIntegral_nonneg
 assert_pure_kernel barrettCraneSphereIntegral_eq_abs
+assert_pure_kernel barrettCraneSphereIntegral_fiveCycle_half
+assert_pure_kernel barrettCraneSphereIntegral_allHalf
+assert_pure_kernel barrettCrane10j_ne_sphereIntegral
 
 assert_no_sorry barrettCraneIntegral_eq_unsigned
 assert_no_sorry barrettCrane10j_eq_sign_mul_integral
@@ -183,5 +201,8 @@ assert_no_sorry barrettCraneSphereIntegral_eq_unsigned
 assert_no_sorry barrettCrane10j_eq_sign_mul_sphereIntegral
 assert_no_sorry barrettCraneSphereIntegral_nonneg
 assert_no_sorry barrettCraneSphereIntegral_eq_abs
+assert_no_sorry barrettCraneSphereIntegral_fiveCycle_half
+assert_no_sorry barrettCraneSphereIntegral_allHalf
+assert_no_sorry barrettCrane10j_ne_sphereIntegral
 
 end PhysProof.Pregeometry
