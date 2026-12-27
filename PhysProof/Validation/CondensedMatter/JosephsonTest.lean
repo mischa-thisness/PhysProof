@@ -30,11 +30,11 @@ def josephson_si_2019 : Measurement where
 
 def flux_quantum_deaver_fairbank : Measurement where
   experimentName := "Flux quantum Phi_0 (Deaver-Fairbank 1961)"
-  source := "Deaver & Fairbank, PRL 7, 43 (1961)"
+  source := "Deaver & Fairbank, PRL 7, 43 (1961), p. 45: hc/2e ± 20%"
   doi := "10.1103/PhysRevLett.7.43"
   year := 1961
   value := 207 / 100
-  uncertainty := 3 / 100
+  uncertainty := 41 / 100
   uncertainty_nonneg := by norm_num
   dimension := ⟨2, 1, -2, -1, 0, 0, 0⟩
 
@@ -93,7 +93,7 @@ theorem josephson_cgpm_literal_encloses_derived :
 
 theorem flux_quantum_matches_h_over_2e :
     flux_quantum_deaver_fairbank.consistentWith
-      (Set.Icc (204 / 100 : ℝ) (210 / 100)) := by
+      (Set.Icc (166 / 100 : ℝ) (248 / 100)) := by
   apply Measurement.consistentWith_Icc
   · simp [flux_quantum_deaver_fairbank]; norm_num
   · simp [flux_quantum_deaver_fairbank]; norm_num
@@ -101,9 +101,9 @@ theorem flux_quantum_matches_h_over_2e :
 theorem flux_quantum_matches_derived :
     fluxQuantumFemtoWeber ∈ Set.Icc ((206 : ℝ) / 100) ((208 : ℝ) / 100) ∧
       Set.Icc ((206 : ℝ) / 100) ((208 : ℝ) / 100) ⊆
-        Set.Icc (204 / 100 : ℝ) (210 / 100) ∧
+        Set.Icc (166 / 100 : ℝ) (248 / 100) ∧
       flux_quantum_deaver_fairbank.consistentWith
-        (Set.Icc (204 / 100 : ℝ) (210 / 100)) := by
+        (Set.Icc (166 / 100 : ℝ) (248 / 100)) := by
   refine ⟨fluxQuantumFemtoWeber_mem_band, ?_, flux_quantum_matches_h_over_2e⟩
   intro x hx
   rw [Set.mem_Icc] at hx ⊢
@@ -195,7 +195,7 @@ noncomputable instance : TestablePrediction JosephsonSi2019Test where
   measurement := josephson_si_2019
 
 noncomputable instance : TestablePrediction FluxQuantumDeaverFairbankTest where
-  theoreticalBound := Set.Icc (204 / 100 : ℝ) (210 / 100)
+  theoreticalBound := Set.Icc (166 / 100 : ℝ) (248 / 100)
   measurement := flux_quantum_deaver_fairbank
 
 noncomputable instance : TestablePrediction ShapiroStep10GHzTest where
@@ -213,7 +213,7 @@ theorem josephsonSi2019Test_consistent :
 theorem fluxQuantumDeaverFairbankTest_consistent :
     TestablePrediction.isConsistent (alpha := FluxQuantumDeaverFairbankTest) := by
   change flux_quantum_deaver_fairbank.consistentWith
-    (Set.Icc (204 / 100 : ℝ) (210 / 100))
+    (Set.Icc (166 / 100 : ℝ) (248 / 100))
   exact flux_quantum_matches_h_over_2e
 
 theorem shapiroStep10GHzTest_consistent :
@@ -226,7 +226,7 @@ theorem josephson_long_chain_metrology_quantization_falsifier :
     (josephson_si_2019.value : ℝ) ∈
       Set.Icc (4835977 / 10 : ℝ) (4835981 / 10) ∧
     flux_quantum_deaver_fairbank.consistentWith
-      (Set.Icc (204 / 100 : ℝ) (210 / 100)) ∧
+      (Set.Icc (166 / 100 : ℝ) (248 / 100)) ∧
     shapiro_step_10ghz.consistentWith (Set.Icc (202 / 10 : ℝ) (212 / 10)) ∧
     ¬ josephson_cgpm_1988.consistentWith (Set.Icc (0 : ℝ) 0) :=
   ⟨josephson_si_in_cgpm_window,
@@ -629,7 +629,7 @@ theorem jos_w28_cgpm90_ppb_bias_and_deaver_fairbank_relative_uncertainty_matches
     jos_w28_cgpm90FractionalBias_ppb * josephsonConstantGHzPerVolt =
       jos_w12_cgpmVsSi2019Offset_GHzPerV * 10 ^ 9 ∧
     (flux_quantum_deaver_fairbank.uncertainty : ℝ) /
-      (flux_quantum_deaver_fairbank.value : ℝ) = 1 / 69 ∧
+      (flux_quantum_deaver_fairbank.value : ℝ) = 41 / 207 ∧
     (shapiro_step_10ghz.uncertainty : ℝ) / (shapiro_step_10ghz.value : ℝ) = 5 / 207 ∧
     (shapiro_step_10ghz.value : ℝ) / (flux_quantum_deaver_fairbank.value : ℝ) = 10 ∧
     TestablePrediction.isConsistent (alpha := JosephsonCgpmTest) ∧

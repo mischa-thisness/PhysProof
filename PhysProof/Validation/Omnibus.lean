@@ -437,7 +437,7 @@ noncomputable def bandRegistry : List BandClaim :=
   [
     { datum := co_vibrational_spacing_ratio, band := (Set.Icc (985 / 1000 : ℝ) (99 / 100)), holds := co_spacing_ratio_within_anharmonic_band },
     { datum := josephson_cgpm_1988, band := (Set.Icc (4835977 / 10 : ℝ) (4835981 / 10)), holds := josephson_cgpm_consistent_with_exact },
-    { datum := flux_quantum_deaver_fairbank, band := (Set.Icc (204 / 100 : ℝ) (210 / 100)), holds := flux_quantum_matches_h_over_2e },
+    { datum := flux_quantum_deaver_fairbank, band := (Set.Icc (166 / 100 : ℝ) (248 / 100)), holds := flux_quantum_matches_h_over_2e },
     { datum := london_penetration_al, band := (Set.Icc (30 : ℝ) 70), holds := london_penetration_al_consistent },
     { datum := nb_critical_temp, band := (Set.Icc (9 : ℝ) 10), holds := nb_is_conventional },
     { datum := ybco_critical_temp, band := (Set.Icc (85 : ℝ) 100), holds := ybco_critical_temp_consistent },
