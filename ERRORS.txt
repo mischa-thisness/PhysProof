@@ -1,5 +1,5 @@
 branch claude/burst-axioms-b
-commit 096b55970483b1f898bf2a56135aa5f241b0b5fa
+commit 693b8afd91a7d5477c2471caaeea2c472db97105
 base   87dc11c5903f862425c62882127b18f743f641ce
 
 PASS    PhysProof/Algebra/LieGroup/DynkinRootSystems.lean
@@ -20,7 +20,7 @@ PASS    PhysProof/Targets/CircularEnsemblePairCorrelation.lean
 PASS    PhysProof/Targets/GaudinIntegration.lean
 PASS    PhysProof/Targets/ZetaRealSegment.lean
 
-passed 16, failed 1, blocked 0 (a file is blocked if a file it imports failed)  67s
+passed 16, failed 1, blocked 0 (a file is blocked if a file it imports failed)  419s
 
 
 error: PhysProof/Physics/QFT/HKClustering/WightmanStrongLocalFree.lean:118:24: Application type mismatch: The argument
