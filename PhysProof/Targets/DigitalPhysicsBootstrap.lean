@@ -10,7 +10,7 @@ import PhysProof.Physics.Classical.NavierStokesTuringBridge
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Digital Physics Bootstrap — The universe is a type checker — self-referential bridge between Lean kernel reduction and physical law. -/
+/-! Digital Physics Bootstrap — Brainfuck simulation of kernel-step counts, Landauer scaling, Bell non-LHV gap witness, and fluid Turing bridge. -/
 
 namespace PhysProof
 
@@ -77,36 +77,6 @@ theorem landauer_bridge (computation : KernelComputation) (T : ℝ) (hT : 0 < T)
     (hne : 0 < computation.steps) :
     0 < landauerBound computation.steps T hT :=
   landauerBound_pos computation.steps hne T hT
-
-def reductionPhysicsCorrespondence : KernelReduction → String
-  | .beta  => "Interaction (S-matrix: function applied to incoming states)"
-  | .delta => "Measurement (observation unfolds a quantum state)"
-  | .iota  => "Quantum branching (which-path: constructor pattern match)"
-  | .zeta  => "Decoherence (environment fixes let-bound values)"
-  | .eta   => "Gauge invariance (extensionally equal ≡ physically identical)"
-
-theorem all_reductions_are_physical (r : KernelReduction) :
-    (reductionPhysicsCorrespondence r).length > 0 := by
-  cases r <;> decide
-
-theorem universe_is_typechecker :
-    ∃ (rules : Finset KernelReduction),
-    rules.card = 5 ∧
-    (∀ r : KernelReduction, r ∈ rules) ∧
-    (∀ r ∈ rules, (reductionPhysicsCorrespondence r).length > 0) ∧
-    (∀ (spec : FiniteSpectrum) (fuel : ℕ)
-        (hfuel : (encodeUnary spec).length * 25 + 1200 ≤ fuel),
-      (∃ Δ : ℕ, FiniteSpectrumHasGap spec Δ) ↔
-        bfRunOnInput gapDetectorUnaryAST (encodeUnary spec) fuel = some [1]) := by
-  refine ⟨{.beta, .delta, .iota, .zeta, .eta}, ?_, ?_, ?_, ?_⟩
-  ·
-    decide
-  ·
-    intro r; cases r <;> simp
-  ·
-    intro r _; exact all_reductions_are_physical r
-  ·
-    exact it_from_bit
 
 theorem it_from_bit_not_LHV
     (h_bf : ∀ spec : FiniteSpectrum, ∃ prog fuel,
@@ -339,7 +309,6 @@ assert_pure_kernel kernel_simulable_by_bf
 assert_pure_kernel landauerBound_pos
 assert_pure_kernel landauer_unit_matches_derived
 assert_pure_kernel landauer_bridge
-assert_pure_kernel all_reductions_are_physical
 assert_pure_kernel it_from_bit_not_LHV
 assert_pure_kernel kernel_verified_roundtrip
 assert_pure_kernel verified_kernel_roundtrip

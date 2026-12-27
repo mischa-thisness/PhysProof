@@ -1,4 +1,5 @@
 import PhysProof.Linter
+import PhysProof.Foundations.InformationThermodynamics.LandauerErasure
 import PhysProof.Foundations.Pregeometry.CausalSet
 import PhysProof.Foundations.Pregeometry.FaithfulEmbedding
 import PhysProof.Foundations.Pregeometry.ReggeCalculus
@@ -110,11 +111,19 @@ theorem pregeometry_thesis_unconditional_strong :
     (∃ (M : PhysProof.Pregeometry.LorentzianManifold.{0}),
       0 < M.dim ∧ 0 < M.volume Set.univ ∧
       ∃ x y : M.carrier, ¬ M.causalOrder x y ∧ ¬ M.causalOrder y x) ∧
-    (∃ (kT_ln2 : ℝ), 0 < kT_ln2) := by
+    (∀ (S B : Type) [Fintype S] [Fintype B] [Nonempty B] (β : ℝ), 0 < β →
+      ∀ (E : B → ℝ) (U : (S × B) ≃ (S × B)) (p : InformationTheory.FinDist S),
+      PhysProof.LandauerErasure.bathHeat E U p (PhysProof.CanonicalFeedback.gibbs β E) ≥
+        (InformationTheory.H p -
+          InformationTheory.H
+            (PhysProof.LandauerErasure.finalJoint U p
+              (PhysProof.CanonicalFeedback.gibbs β E)).fst) / β) := by
   refine ⟨?_, geometry_to_gravity_unconditional_strong,
-    exists_spacetime_with_spacelike_pair, ⟨1, one_pos⟩⟩
-  intro C _h
-  exact bits_to_geometry_unconditional_strong C
+    exists_spacetime_with_spacelike_pair, ?_⟩
+  · intro C _h
+    exact bits_to_geometry_unconditional_strong C
+  · intro S B _ _ _ β hβ E U p
+    exact PhysProof.LandauerErasure.landauer_heat_bound β hβ E U p
 
 end PhysProof.PregeometryTarget
 

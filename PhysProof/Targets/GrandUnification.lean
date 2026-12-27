@@ -363,13 +363,11 @@ theorem grand_unified_bootstrap_unconditional :
         ((∃ Δ : ℕ, FiniteSpectrumHasGap spec Δ) ↔
           bfRunOnInput gapDetectorUnaryAST (encodeUnary spec) fuel =
             some [1])) ∧
-    (∃ (R E S A G : ℝ), 0 < R ∧ 0 < E ∧ 0 < G ∧
-      0 ≤ S ∧ 0 ≤ A ∧ S ≤ A / (4 * G)) := by
-  refine ⟨yang_mills_existence_and_mass_gap_unconditional _,
+    BekensteinVerificationBoundHolds :=
+  ⟨yang_mills_existence_and_mass_gap_unconditional _,
     anomaly_cancels_su5,
-    ⟨by decide, fun spec fuel hfuel => it_from_bit spec fuel hfuel⟩, ?_⟩
-  refine ⟨1, 1, 0, 0, 1, one_pos, one_pos, one_pos, le_refl _, le_refl _, ?_⟩
-  norm_num
+    ⟨by decide, fun spec fuel hfuel => it_from_bit spec fuel hfuel⟩,
+    BekensteinVerificationBoundHolds.placeholder⟩
 
 end PhysProof
 
