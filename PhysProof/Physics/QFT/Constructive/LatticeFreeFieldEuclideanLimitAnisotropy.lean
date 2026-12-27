@@ -46,7 +46,7 @@ theorem signedPermutation_mem_zone_iff (a : ℝ) (σ : Equiv.Perm (Fin d)) (ε :
     · rw [abs_neg]
     · rfl
   simp only [brillouinZone, Set.mem_setOf_eq, h]
-  exact σ.symm.forall_congr_left
+  exact ⟨fun h2 i => by simpa using h2 (σ i), fun h2 i => h2 (σ.symm i)⟩
 
 theorem latticeWeight_signedPermutation (a m : ℝ) (σ : Equiv.Perm (Fin d)) (ε : Fin d → Bool)
     (p : Space d) : latticeWeight a m (signedPermutation σ ε p) = latticeWeight a m p := by
@@ -143,20 +143,25 @@ theorem latticeWeight_eq_of_invariant (hm : 0 < m) (R : Space d ≃ₗᵢ[ℝ] S
           (Eventually.of_forall fun η => ?_)
       rw [Real.norm_of_nonneg (latticeWeight_nonneg a m _)]
       exact latticeWeight_le a hm _
+  have w1 : Integrable fun η : Space d =>
+      latticeWeight a m ((2 * π) • R η) * (b (R η) * b (R η)) :=
+    hwint (fun η => R η) R.continuous.measurable
+  have w2 : Integrable fun η : Space d =>
+      latticeWeight a m ((2 * π) • η) * (b (R η) * b (R η)) := hwint id measurable_id
   have hzero : ∫ η : Space d, D η * (b (R η) * b (R η)) = 0 := by
     simp only [D, sub_mul]
-    rw [integral_sub (hwint (fun η => R η) R.continuous.measurable) (hwint id measurable_id)]
+    rw [integral_sub w1 w2]
     exact sub_eq_zero.mpr key2.symm
   have hDint : Integrable fun η : Space d => D η * (b (R η) * b (R η)) := by
     simp only [D, sub_mul]
-    exact (hwint (fun η => R η) R.continuous.measurable).sub (hwint id measurable_id)
+    exact w1.sub w2
   have hle : ∫ η : Space d, D ξ * D ξ / 2 * (b (R η) * b (R η)) ≤
       ∫ η : Space d, D ξ * (D η * (b (R η) * b (R η))) := by
     refine integral_mono (hint.const_mul _) (hDint.const_mul _) fun η => ?_
     simp only
-    rw [← mul_assoc]
     by_cases hη : dist η ξ < r
-    · exact mul_le_mul_of_nonneg_right (hball η hη).le (mul_self_nonneg _)
+    · have h5 := mul_le_mul_of_nonneg_right (hball η hη).le (mul_self_nonneg (b (R η)))
+      linarith
     · have hz : b (R η) = 0 := b.zero_of_le_dist (by
         rw [R.dist_map]
         exact not_lt.mp hη)
