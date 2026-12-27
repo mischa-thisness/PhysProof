@@ -108,14 +108,14 @@ def LightBeam.toLocalHorizon (hg : IsMetricOn g U) (hT : Smooth U T) (b : LightB
   geodesic _ hl a := b.velocity_deriv h hl a
   generator :=
     { expansion := fun l => fieldExpansion g b.field (h.path l)
-      shearSq := fun l => gradientTraceSq g b.field (h.path l) -
+      shearMinusTwistSq := fun l => gradientTraceSq g b.field (h.path l) -
         fieldExpansion g b.field (h.path l) ^ 2 / 2
       area := h.area
       pos := h.pos
       raychaudhuri := fun _ hl => b.expansion_deriv hg h hl
       area_deriv := h.area_deriv
       expansion_zero := by rw [h.start]; exact b.expansion_zero
-      shear_zero := by rw [h.start, b.expansion_zero, b.gradient_zero]; norm_num
+      shear_twist_zero := by rw [h.start, b.expansion_zero, b.gradient_zero]; norm_num
       area_zero := h.area_zero
       energy_continuous := by
         have hpath : ContinuousOn h.path (Ioo (-h.δ) h.δ) := fun l hl =>

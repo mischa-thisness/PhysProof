@@ -254,7 +254,7 @@ def flatHorizon (x k : Coordinates) : LocalHorizon (fun _ => eta) (fun _ => 0) x
     simpa [h] using hasDerivAt_const l (k a)
   generator :=
     { expansion := fun _ => 0
-      shearSq := fun _ => 0
+      shearMinusTwistSq := fun _ => 0
       area := fun _ => 1
       pos := one_pos
       raychaudhuri := fun l _ => by
@@ -266,7 +266,7 @@ def flatHorizon (x k : Coordinates) : LocalHorizon (fun _ => eta) (fun _ => 0) x
         simpa [h] using hasDerivAt_const l (0 : ℝ)
       area_deriv := fun l _ => by simpa using hasDerivAt_const l (1 : ℝ)
       expansion_zero := rfl
-      shear_zero := rfl
+      shear_twist_zero := rfl
       area_zero := rfl
       energy_continuous := by simpa [quad] using continuousOn_const }
 

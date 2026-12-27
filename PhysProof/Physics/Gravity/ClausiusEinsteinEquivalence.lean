@@ -76,13 +76,13 @@ theorem exists_localHorizon (hg : IsMetricOn g U) (hT : Smooth U T) (hx : x ∈ 
     geodesic := fun l hl a => hasDerivAt_pi.mp (hin l hl).snd.fst a
     generator :=
       { expansion := fun l => (γ l).2.2.1
-        shearSq := fun _ => 0
+        shearMinusTwistSq := fun _ => 0
         area := fun l => (γ l).2.2.2
         pos := lt_min hε hρ
         raychaudhuri := fun l hl => (hin l hl).snd.snd.fst
         area_deriv := fun l hl => (hin l hl).snd.snd.snd
         expansion_zero := by rw [hγ0]
-        shear_zero := rfl
+        shear_twist_zero := rfl
         area_zero := by rw [hγ0]
         energy_continuous := by
           have hv' : ∀ a, ContinuousOn (fun l => (γ l).2.1 a) (Ioo (-min ε ρ) (min ε ρ)) :=

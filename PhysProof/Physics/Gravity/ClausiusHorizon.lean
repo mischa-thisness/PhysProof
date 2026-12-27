@@ -15,14 +15,14 @@ namespace PhysProof.ClausiusHorizon
 
 structure Generator (r t : ℝ → ℝ) (δ : ℝ) where
   expansion : ℝ → ℝ
-  shearSq : ℝ → ℝ
+  shearMinusTwistSq : ℝ → ℝ
   area : ℝ → ℝ
   pos : 0 < δ
   raychaudhuri : ∀ l ∈ Ioo (-δ) δ,
-    HasDerivAt expansion (-(expansion l ^ 2 / 2) - shearSq l - r l) l
+    HasDerivAt expansion (-(expansion l ^ 2 / 2) - shearMinusTwistSq l - r l) l
   area_deriv : ∀ l ∈ Ioo (-δ) δ, HasDerivAt area (expansion l * area l) l
   expansion_zero : expansion 0 = 0
-  shear_zero : shearSq 0 = 0
+  shear_twist_zero : shearMinusTwistSq 0 = 0
   area_zero : area 0 = 1
   energy_continuous : ContinuousOn t (Ioo (-δ) δ)
 
@@ -69,7 +69,7 @@ theorem isLittleO_sq_of_deriv {f f' : ℝ → ℝ} {δ : ℝ} (hδ : 0 < δ) (h0
 theorem Generator.expansion_isLittleO (H : Generator r t δ) :
     (fun l => H.expansion l + r 0 * l) =o[𝓝 0] fun l => l := by
   have h := H.raychaudhuri 0 ⟨neg_lt_zero.mpr H.pos, H.pos⟩
-  rw [H.expansion_zero, H.shear_zero] at h
+  rw [H.expansion_zero, H.shear_twist_zero] at h
   have h' := h.isLittleO
   simp only [H.expansion_zero, sub_zero, smul_eq_mul] at h'
   refine h'.congr_left fun l => ?_
