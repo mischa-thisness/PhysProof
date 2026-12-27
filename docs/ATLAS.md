@@ -25,9 +25,9 @@ A major validation for formalizing physics is **what breaks when you force every
 
 ## Corpus Atlas & Flagship Landmarks
 
-At current `HEAD`, PhysProof spans **2,109 project `.lean` modules** (`917,026` project LOC, `79,440` audited root declarations + `67,307` auto-generated, `50,336` theorems & lemmas, `257` `module`-mode files) plus **9,812 vendored pure Apache-2.0 modules** (`41` in `vendor/elliptic-pde/` + `869` in `vendor/openai-pi-exponent/` + `8,185` in `vendor/openai-math/` covering all `41/41` `openai/math` unification cones + `682` in `vendor/os-reconstruction/` + `35` in `vendor/gaussian-field/`, `0` vendored axioms, `0` vendored `sorry`s) = **11,919 Lean 4 modules** (`3.05M+` total LOC):
+At current `HEAD`, PhysProof spans **2,110 project `.lean` modules** (`917,026` project LOC, `79,440` audited root declarations + `67,307` auto-generated, `50,336` theorems & lemmas, `257` `module`-mode files) plus **9,812 vendored pure Apache-2.0 modules** (`41` in `vendor/elliptic-pde/` + `869` in `vendor/openai-pi-exponent/` + `8,185` in `vendor/openai-math/` covering all `41/41` `openai/math` unification cones + `682` in `vendor/os-reconstruction/` + `35` in `vendor/gaussian-field/`, `0` vendored axioms, `0` vendored `sorry`s) = **11,919 Lean 4 modules** (`3.05M+` total LOC):
 
-*The full library spans over 3.05 million lines of machine-checked code across 11,921 files—including 9,812 bundled Apache-2.0 PDE, Diophantine-geometry, and mathematical-physics files ("vendored modules") pinned directly in the repo with zero `sorry`s and zero custom axioms so nothing breaks upstream. Below are the flagship results proved strictly from Lean's three standard textbook axioms of logic, with zero custom assumptions and zero unproved placeholders.*
+*The full library spans over 3.05 million lines of machine-checked code across 11,922 files—including 9,812 bundled Apache-2.0 PDE, Diophantine-geometry, and mathematical-physics files ("vendored modules") pinned directly in the repo with zero `sorry`s and zero custom axioms so nothing breaks upstream. Below are the flagship results proved strictly from Lean's three standard textbook axioms of logic, with zero custom assumptions and zero unproved placeholders.*
 
 <p align="center">
   <img src="assets/corpus-atlas.png" alt="PhysProof Corpus Domain Atlas — Exact Module & Theorem Distribution across Domains, 102 Graded Pillar Headlines, Live Axiom Partition, and Empirical Omnibus Telemetry" width="100%" />
@@ -455,7 +455,7 @@ These were once stored as axioms with a name and no content. They are listed her
 </details>
 
 <details>
-<summary><strong>Repository Directory Map (<code>2,109</code> Project + <code>9,812</code> Vendored Lean Modules)</strong></summary>
+<summary><strong>Repository Directory Map (<code>2,110</code> Project + <code>9,812</code> Vendored Lean Modules)</strong></summary>
 
 ```text
 PhysProof/

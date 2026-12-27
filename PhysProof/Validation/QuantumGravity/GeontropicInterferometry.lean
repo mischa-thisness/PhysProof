@@ -7,7 +7,7 @@ set_option linter.style.longLine false
 
 noncomputable section
 
-namespace PhysProof.Validation.QuantumGravity.GeontropicInterferometryTest
+namespace PhysProof.Validation.QuantumGravity.GeontropicInterferometry
 
 def speedOfLightSI : ℚ := 299792458
 
@@ -291,4 +291,4 @@ assert_pure_kernel quest_2025_displacement_psd_strictly_above_alpha_one
 assert_pure_kernel quest_2025_nominal_peak_ratio_band
 assert_pure_kernel invented_threshold_dual_polar_control
 
-end PhysProof.Validation.QuantumGravity.GeontropicInterferometryTest
+end PhysProof.Validation.QuantumGravity.GeontropicInterferometry
