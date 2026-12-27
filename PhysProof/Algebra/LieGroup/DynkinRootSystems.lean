@@ -12,7 +12,7 @@ import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.LinearCombination
 import PhysProof.Algebra.LieGroup.CompactSimple
 
-/-! Dynkin Root Systems — For every Dynkin type an irreducible root system in Euclidean space of that rank with dim − rank roots. Existence of the root systems only: no Lie groups, no uniqueness, no classification. -/
+/-! Dynkin Root Systems — Every Dynkin type has an irreducible root system in Euclidean space of its rank with dim − rank roots. Existence only: no Lie groups, no uniqueness, no classification. -/
 
 noncomputable section
 
