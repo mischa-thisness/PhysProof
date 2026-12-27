@@ -226,7 +226,7 @@ noncomputable def transferMatrixFun {G : Type*}
     normalizedHaar G)
   ∫ (U' : SpatialGaugeConfig G N),
     (∫ (V : SpatialSite N → G),
-      Complex.exp (-((_β : ℂ) * ↑(temporalPlaquetteAction _β trace n U U' V)))
+      Complex.exp (-((temporalPlaquetteAction _β trace n U U' V : ℝ) : ℂ))
     ∂μ_temporal) * ψ U'
   ∂μ_spatial
 
@@ -261,12 +261,9 @@ theorem transferMatrix_memLp {G : Type*}
     have hcont_kernel : Continuous
         (fun (p : (SpatialLink N → G) ×
             (SpatialLink N → G) × (SpatialSite N → G)) =>
-          Complex.exp (-((_β : ℂ) *
-            ↑(temporalPlaquetteAction _β trace n
-              p.1 p.2.1 p.2.2)))) := by
+          Complex.exp (-((temporalPlaquetteAction _β trace n p.1 p.2.1 p.2.2 : ℝ) : ℂ))) := by
       apply Complex.continuous_exp.comp
       apply Continuous.neg
-      apply Continuous.mul continuous_const
       apply Complex.continuous_ofReal.comp
       unfold temporalPlaquetteAction
       apply Continuous.mul continuous_const
@@ -280,9 +277,7 @@ theorem transferMatrix_memLp {G : Type*}
     have hK : MeasureTheory.StronglyMeasurable
         (fun (p : (SpatialLink N → G) × (SpatialLink N → G)) =>
           ∫ V : SpatialSite N → G,
-            Complex.exp (-((_β : ℂ) *
-              ↑(temporalPlaquetteAction _β trace n
-                p.1 p.2 V)))
+            Complex.exp (-((temporalPlaquetteAction _β trace n p.1 p.2 V : ℝ) : ℂ))
           ∂μ_temp) := by
       apply MeasureTheory.StronglyMeasurable.integral_prod_right
         (ν := μ_temp)
@@ -296,9 +291,7 @@ theorem transferMatrix_memLp {G : Type*}
     have hprod : MeasureTheory.AEStronglyMeasurable
         (fun (p : (SpatialLink N → G) × (SpatialLink N → G)) =>
           (∫ V : SpatialSite N → G,
-            Complex.exp (-((_β : ℂ) *
-              ↑(temporalPlaquetteAction _β trace n
-                p.1 p.2 V)))
+            Complex.exp (-((temporalPlaquetteAction _β trace n p.1 p.2 V : ℝ) : ℂ))
           ∂μ_temp) * ψ.toFun p.2)
         (μ_sp.prod μ_sp) :=
       hK.aestronglyMeasurable.mul hψ_meas.comp_snd
@@ -315,19 +308,14 @@ theorem transferMatrix_memLp {G : Type*}
     have hS_le : ∀ (U U' : SpatialGaugeConfig G N) (V : SpatialSite N → G),
         |temporalPlaquetteAction _β trace n U U' V| ≤ Sbound :=
       fun U U' V => temporalPlaquetteAction_abs_le _β trace n hM U U' V
-    set Kbound := Real.exp (|_β| * Sbound) with hKbound_def
+    set Kbound := Real.exp Sbound with hKbound_def
     have hkernel_le : ∀ (U U' : SpatialGaugeConfig G N) (V : SpatialSite N → G),
-        ‖Complex.exp (-((_β : ℂ) * ↑(temporalPlaquetteAction _β trace n U U' V)))‖ ≤ Kbound := by
+        ‖Complex.exp (-((temporalPlaquetteAction _β trace n U U' V : ℝ) : ℂ))‖ ≤ Kbound := by
       intro U U' V
       rw [Complex.norm_exp]
       apply Real.exp_le_exp_of_le
-      simp only [neg_mul, Complex.neg_re, Complex.mul_re, Complex.ofReal_re,
-        Complex.ofReal_im, mul_zero, sub_zero]
-      calc -(_β * temporalPlaquetteAction _β trace n U U' V)
-          ≤ |_β * temporalPlaquetteAction _β trace n U U' V| := neg_le_abs _
-        _ = |_β| * |temporalPlaquetteAction _β trace n U U' V| := abs_mul _ _
-        _ ≤ |_β| * Sbound := by
-            apply mul_le_mul_of_nonneg_left (hS_le U U' V) (abs_nonneg _)
+      rw [Complex.neg_re, Complex.ofReal_re]
+      exact (neg_le_abs _).trans (hS_le U U' V)
     haveI hfin_temp : MeasureTheory.IsFiniteMeasure
         (MeasureTheory.Measure.pi (fun (_ : SpatialSite N) =>
           normalizedHaar G)) :=
@@ -339,13 +327,12 @@ theorem transferMatrix_memLp {G : Type*}
       normalizedHaar G)).real Set.univ with hCkernel_def
     have hinner_le : ∀ (U U' : SpatialGaugeConfig G N),
         ‖∫ (V : SpatialSite N → G),
-          Complex.exp (-((_β : ℂ) * ↑(temporalPlaquetteAction _β trace n U U' V)))
+          Complex.exp (-((temporalPlaquetteAction _β trace n U U' V : ℝ) : ℂ))
         ∂(MeasureTheory.Measure.pi (fun (_ : SpatialSite N) =>
           normalizedHaar G))‖
         ≤ Ckernel := by
       intro U U'
-      calc _ ≤ ∫ V, ‖Complex.exp (-((_β : ℂ) *
-              ↑(temporalPlaquetteAction _β trace n U U' V)))‖
+      calc _ ≤ ∫ V, ‖Complex.exp (-((temporalPlaquetteAction _β trace n U U' V : ℝ) : ℂ))‖
               ∂(MeasureTheory.Measure.pi (fun (_ : SpatialSite N) =>
                 normalizedHaar G)) :=
               MeasureTheory.norm_integral_le_integral_norm _
@@ -462,12 +449,10 @@ theorem temporalPlaquetteAction_nonneg {G : Type*}
     rw [sub_nonneg, one_div, inv_mul_le_iff₀ hnR, mul_one]
     exact htrace_bound (temporalPlaquetteHolonomy U U' V x i)
 
-theorem transferKernel_norm_le_one {β : ℝ} (hβ : 0 < β) {S : ℝ} (hS : 0 ≤ S) :
-    ‖Complex.exp (-((β : ℂ) * (S : ℂ)))‖ ≤ 1 := by
-  rw [Complex.norm_exp]
-  have hre : (-((β : ℂ) * (S : ℂ))).re = -(β * S) := by simp
-  rw [hre, Real.exp_le_one_iff]
-  nlinarith [mul_nonneg hβ.le hS]
+theorem transferKernel_norm_le_one {S : ℝ} (hS : 0 ≤ S) :
+    ‖Complex.exp (-(S : ℂ))‖ ≤ 1 := by
+  rw [Complex.norm_exp, Complex.neg_re, Complex.ofReal_re, Real.exp_le_one_iff]
+  linarith
 
 private theorem transferMatrix_contraction_axiom {G : Type*}
     [TopologicalSpace G] [Group G] [IsTopologicalGroup G]
@@ -483,11 +468,11 @@ private theorem transferMatrix_contraction_axiom {G : Type*}
   set μt := MeasureTheory.Measure.pi (fun (_ : SpatialSite N) => normalizedHaar G)
   have hK : ∀ U U' : SpatialGaugeConfig G N,
       ‖∫ V : SpatialSite N → G,
-        Complex.exp (-((β : ℂ) * ↑(temporalPlaquetteAction β trace n U U' V))) ∂μt‖
+        Complex.exp (-((temporalPlaquetteAction β trace n U U' V : ℝ) : ℂ)) ∂μt‖
         ≤ 1 := by
     intro U U'
     have h := MeasureTheory.norm_integral_le_of_norm_le_const (μ := μt) (C := 1)
-      (Filter.Eventually.of_forall fun V => transferKernel_norm_le_one _hβ
+      (Filter.Eventually.of_forall fun V => transferKernel_norm_le_one
         (temporalPlaquetteAction_nonneg _hβ trace n _htrace_bound U U' V))
     rwa [MeasureTheory.probReal_univ, mul_one] at h
   have hψmeas : MeasureTheory.AEStronglyMeasurable ψ.toFun μs :=
