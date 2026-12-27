@@ -1,5 +1,5 @@
 branch claude/burst-axioms-b
-commit c338bc6bbf81438ffd1a22542e2bb3ab08570fa6
+commit a5b650fc295fadb7d2a3fa92080a32526f8fb3d4
 base   87dc11c5903f862425c62882127b18f743f641ce
 
 PASS    PhysProof/Algebra/LieGroup/DynkinRootSystems.lean
@@ -20,7 +20,7 @@ PASS    PhysProof/Targets/CircularEnsemblePairCorrelation.lean
 PASS    PhysProof/Targets/GaudinIntegration.lean
 PASS    PhysProof/Targets/ZetaRealSegment.lean
 
-passed 16, failed 1, blocked 0 (a file is blocked if a file it imports failed)  49s
+passed 16, failed 1, blocked 0 (a file is blocked if a file it imports failed)  21s
 
 
 error: PhysProof/Foundations/Pregeometry/EuclideanEPRLSimplicity.lean:806:58: Tactic `rewrite` failed: Did not find an occurrence of the pattern
