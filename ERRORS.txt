@@ -82,7 +82,7 @@ PASS    PhysProof/Physics/QFT/Constructive/PythagoreanRotationSymmetry.lean
 PASS    PhysProof/Physics/QFT/Constructive/SchwartzEuclideanOrbit.lean
 PASS    PhysProof/Physics/QFT/Constructive/SchwartzLatticeRiemannSum.lean
 
-passed 79, failed 0, blocked 0 (a file is blocked if a file it imports failed)  9s
+passed 79, failed 0, blocked 0 (a file is blocked if a file it imports failed)  5s
 
 
 info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiCounterexample.lean:41:2: Try this:
