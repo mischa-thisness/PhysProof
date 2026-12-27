@@ -66,7 +66,7 @@ Automation (`--stamp-trust`) **never** edits or relaxes this block. Any breach f
 
 ## 4. Ten Root Linters & Compile-Time Gate Table
 
-`PhysProof/Linter.lean` defines **9** custom `@[env_linter]` checks (`vacuousDecl`, `sorryInDef`, `barePropField`, `checkUnivs`, `universeBumpWitness`, `unusedPhysicsHyp`, `tierZeroHygiene`, `unusedPhysicsDataBinder`, `partialDomainJunk`). `PhysProof/Validation/RootGates.lean` runs **10** `#lint only` root linters (**8** zero-error — `6` from `Linter.lean` + `2` Batteries `impossibleInstance`/`synTaut` — plus **2** `#guard_msgs`-pinned downward ratchets `unusedPhysicsHyp` and `unusedPhysicsDataBinder`) alongside **2** `#ratchet_*` gates (`#ratchet_partial_domain_junk` and `#ratchet_simp_and_mathlib_instances`) across `73,490` audited + `61,363` auto-generated declarations.
+`PhysProof/Linter.lean` defines **9** custom `@[env_linter]` checks (`vacuousDecl`, `sorryInDef`, `barePropField`, `checkUnivs`, `universeBumpWitness`, `unusedPhysicsHyp`, `tierZeroHygiene`, `unusedPhysicsDataBinder`, `partialDomainJunk`). `PhysProof/Validation/RootGates.lean` runs **10** `#lint only` root linters (**8** zero-error — `6` from `Linter.lean` + `2` Batteries `impossibleInstance`/`synTaut` — plus **2** `#guard_msgs`-pinned downward ratchets `unusedPhysicsHyp` and `unusedPhysicsDataBinder`) alongside **2** `#ratchet_*` gates (`#ratchet_partial_domain_junk` and `#ratchet_simp_and_mathlib_instances`) across `73,490` audited + `61,357` auto-generated declarations.
 
 | Gate / Linter | Classification | What It Enforces | Source Location |
 | :--- | :--- | :--- | :--- |
