@@ -5,6 +5,8 @@ import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 
 namespace PhysProof.ItFromBit
 
+attribute [local simp] FourForm.swap_apply
+
 open Finset
 
 variable {n : Type*} [Fintype n] [DecidableEq n]

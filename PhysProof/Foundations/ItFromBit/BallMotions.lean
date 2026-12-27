@@ -5,12 +5,16 @@ import PhysProof.Foundations.ItFromBit.TableFlows
 
 namespace PhysProof.ItFromBit
 
+attribute [local simp] tens_apply form_apply
+
 open Finset NormedSpace
 
 section General
 
 variable {V W : Type*} [AddCommGroup V] [Module ℝ V] [AddCommGroup W] [Module ℝ W]
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure Motion (S : StateSpace V) where
   flow : ℝ → S.states → S.states
   flow_zero : ∀ ω, flow 0 ω = ω
@@ -100,7 +104,7 @@ variable {n : Type*} [Fintype n]
 noncomputable def dotWith (ξ : Row n) : Row n →L[ℝ] ℝ :=
   ∑ o, ξ o • (ContinuousLinearMap.proj o : Row n →L[ℝ] ℝ)
 
-@[simp]
+@[local simp]
 theorem dotWith_apply (ξ ζ : Row n) : dotWith ξ ζ = dot ξ ζ := by simp [dotWith, dot]
 
 noncomputable def space : Row n →ₗ[ℝ] EuclideanSpace ℝ n where
@@ -109,15 +113,15 @@ noncomputable def space : Row n →ₗ[ℝ] EuclideanSpace ℝ n where
   map_smul' _ _ := rfl
 
 omit [Fintype n] in
-@[simp]
+@[local simp]
 theorem space_hat (x : EuclideanSpace ℝ n) : space (hat x) = x := rfl
 
 omit [Fintype n] in
-@[simp]
+@[local simp]
 theorem space_apply (ζ : Row n) (i : n) : space ζ i = ζ (some i) := rfl
 
 omit [Fintype n] in
-@[simp]
+@[local simp]
 theorem space_one : space (one : Row n) = 0 := rfl
 
 omit [Fintype n] in
@@ -175,6 +179,8 @@ theorem exp_tens (X : Table n →L[ℝ] Table n) (Y Z : Row n →L[ℝ] Row n)
 end Rows
 
 section Ball
+
+attribute [local simp] dotWith_apply space_hat space_apply space_one
 
 variable {k : ℕ}
 

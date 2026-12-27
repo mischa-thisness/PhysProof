@@ -1,8 +1,11 @@
 import PhysProof.Foundations.ItFromBit.BallMotions
 
-/-! Why three questions, not seven — Take two k-balls, k odd, pair states fixed by local questions. If local motions join all pure states and one motion creates correlation, k = 3. Assumed, not derived; known: Masanes et al. (2014). -/
+/-! Why three questions, not seven — Two k-balls (k odd, or in a LevelTheory), read by parts. If continuous reversible local motions join all pure states and one motion correlates the pair, k = 3. Assumed; known: Masanes et al. (2014). -/
 
 namespace PhysProof.ItFromBit
+
+attribute [local simp] FourForm.swap_apply tens_apply form_apply dotWith_apply space_hat
+  space_apply space_one
 
 open Finset NormedSpace
 

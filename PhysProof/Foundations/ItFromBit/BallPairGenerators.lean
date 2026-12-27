@@ -57,7 +57,7 @@ def FourForm.swap (q : FourForm n) : FourForm n :=
       (by intros; simp) (by intros; simp) (by intros; simp) (by intros; simp))
     (by intros; ext; simp) (by intros; ext; simp) (by intros; ext; simp) (by intros; ext; simp)
 
-@[simp]
+@[local simp]
 theorem FourForm.swap_apply (q : FourForm n) (ξ η ζ θ : Row n) :
     q.swap ξ η ζ θ = q η ξ θ ζ := rfl
 

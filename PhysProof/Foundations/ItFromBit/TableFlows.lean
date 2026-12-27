@@ -7,6 +7,8 @@ import Mathlib.RingTheory.SimpleModule.Basic
 
 namespace PhysProof.ItFromBit
 
+attribute [local simp] FourForm.swap_apply
+
 open Finset NormedSpace
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
@@ -17,7 +19,7 @@ def tens : Row n →ₗ[ℝ] Row n →ₗ[ℝ] Table n :=
     (by intros; ext; simp [mul_left_comm])
 
 omit [Fintype n] [DecidableEq n] in
-@[simp]
+@[local simp]
 theorem tens_apply (ξ η : Row n) (p : Option n × Option n) : tens ξ η p = ξ p.1 * η p.2 := rfl
 
 noncomputable def ev : Row n →ₗ[ℝ] Row n →ₗ[ℝ] (Table n →L[ℝ] ℝ) :=
@@ -53,7 +55,7 @@ noncomputable def form (X : Table n →L[ℝ] Table n) : FourForm n :=
       (by intros; simp) (by intros; simp) (by intros; simp) (by intros; simp))
     (by intros; ext; simp) (by intros; ext; simp) (by intros; ext; simp) (by intros; ext; simp)
 
-@[simp]
+@[local simp]
 theorem form_apply (X : Table n →L[ℝ] Table n) (ξ η ζ θ : Row n) :
     form X ξ η ζ θ = ev ξ η (X (tens ζ θ)) := rfl
 

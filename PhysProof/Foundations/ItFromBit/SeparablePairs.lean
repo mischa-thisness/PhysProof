@@ -4,6 +4,8 @@ import PhysProof.Foundations.ItFromBit.QubitPairMotions
 
 namespace PhysProof.ItFromBit
 
+attribute [local simp] tens_apply form_apply dotWith_apply space_hat space_apply space_one
+
 open Finset
 
 variable {k : ℕ}
