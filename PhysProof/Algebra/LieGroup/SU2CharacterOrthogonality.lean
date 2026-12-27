@@ -35,7 +35,8 @@ theorem integral_su2Character_mul_star (n m : ℕ) :
         have : i.val ≠ k.val := fun hv => hne (Fin.ext hv.symm)
         simp [this]
       · simp
-    simp only [hs, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, if_true]
+    rw [if_pos rfl, Finset.sum_congr rfl fun i _ => hs i, Finset.sum_const, Finset.card_univ,
+      Fintype.card_fin, nsmul_eq_mul]
     push_cast
     exact mul_inv_cancel₀ hn
   · simp [h]
