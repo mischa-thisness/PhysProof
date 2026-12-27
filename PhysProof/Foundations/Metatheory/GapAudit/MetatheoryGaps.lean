@@ -5,19 +5,11 @@ import PhysProof.Foundations.Metatheory.GlobalWorkspace
 import PhysProof.Foundations.InformationThermodynamics.GaiaSimulation
 import PhysProof.Foundations.Metatheory.PvsNPCompiled
 
-/-! Gap audit: fourteen "permanent gap" placeholders in the metatheory files
-(`TaoICM`, `TegmarkIPAM`, `CompressionIntelligence`, `GlobalWorkspace`,
-`GaiaSimulation`, `PvsNPCompiled`) are proved here, each with a statement
-identical to the original (via `type_of%`). They are provable because the
-statements are empty as stated (existentials over freely chosen predicates,
-constants or tautologies), so the intended open problem is not captured
-formally; these statements should be re-formalized before being cited as gaps. -/
+/-! Metatheory permanent-gap audit — Fourteen metatheory gap statements are provable with trivial witnesses, so as formalized they do not capture their gaps; each is restated via type_of% and proved. -/
 
 set_option linter.style.longLine false
 
 namespace PhysProof.GapAudit
-
-/-! ### TaoICM -/
 
 theorem community_acceptance_not_author_optimizable_holds :
     type_of% @PhysProof.Metatheory.TaoICM.community_acceptance_not_author_optimizable := by
@@ -33,8 +25,6 @@ theorem values_codification_meets_is_ought_holds :
     type_of% @PhysProof.Metatheory.TaoICM.values_codification_meets_is_ought := by
   intro Practice describes p₀ p₁ _ _ h
   exact ⟨fun p => p = p₀, rfl, Ne.symm h⟩
-
-/-! ### TegmarkIPAM -/
 
 theorem extractable_denominator_unmeasurable_holds :
     type_of% @PhysProof.Metatheory.TegmarkIPAM.extractable_denominator_unmeasurable := by
@@ -58,8 +48,6 @@ theorem deploy_tools_not_minds_is_ought_holds :
     type_of% @PhysProof.Metatheory.TegmarkIPAM.deploy_tools_not_minds_is_ought := by
   intro Artifact a₀ a₁ h verified _ _
   exact ⟨fun a => a = a₀, fun a => a = a₁, ⟨rfl, Ne.symm h⟩, ⟨rfl, h⟩⟩
-
-/-! ### CompressionIntelligence -/
 
 theorem compression_is_not_understanding_holds :
     type_of% @PhysProof.Metatheory.Compression.compression_is_not_understanding := by
@@ -88,8 +76,6 @@ theorem loss_minimization_is_not_agency_holds :
   obtain ⟨r₀, hr₀⟩ := hr
   exact ⟨fun r => r = p, rfl, r₀, hr₀⟩
 
-/-! ### GlobalWorkspace -/
-
 theorem jlens_true_workspace_gap_holds :
     type_of% @PhysProof.Metatheory.GlobalWorkspace.jlens_true_workspace_gap := by
   intro E _ _ ι v k
@@ -99,8 +85,6 @@ theorem workspace_monitoring_sufficiency_gap_holds :
     type_of% @PhysProof.Metatheory.GlobalWorkspace.workspace_monitoring_sufficiency_gap := by
   intro E _ _ u
   exact ⟨True, Or.inl trivial⟩
-
-/-! ### GaiaSimulation -/
 
 theorem quantum_exact_cost_open_holds :
     type_of% @PhysProof.InformationThermodynamics.quantum_exact_cost_open := by
@@ -115,8 +99,6 @@ theorem quantum_exact_cost_open_holds :
 theorem a1_selfmodel_regress_unpriced_open_holds :
     type_of% @PhysProof.InformationThermodynamics.a1_selfmodel_regress_unpriced_open := by
   exact ⟨2, by norm_num⟩
-
-/-! ### PvsNPCompiled -/
 
 theorem physical_np_hardness_open_holds :
     type_of% @PhysProof.Metatheory.PvsNPCompiled.physical_np_hardness_open := by

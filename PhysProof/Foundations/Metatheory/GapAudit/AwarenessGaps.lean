@@ -4,7 +4,7 @@ import PhysProof.Foundations.Metatheory.HonestGaps
 import PhysProof.Foundations.Metatheory.LanguageOfThought
 import PhysProof.Foundations.Metatheory.ChiangTest
 
-/-! Gap audit: AWARENESS "permanent gap" placeholders — Fourteen statements in the Awareness, Cognition and Metatheory modules are labelled as permanent open gaps and left unproved. As formalized they are empty: each is provable outright with trivial witnesses (a fresh benchmark with one extra experiment, a constant classifier, a two-point Bool alphabet, `rfl`, and so on). Each theorem here restates the original via `type_of%`, so the statement is provably identical, and proves it. The intended philosophical or empirical gap is therefore not captured by the formal statement. -/
+/-! Awareness permanent-gap audit — Fourteen awareness gap statements are provable with trivial witnesses, so as formalized they do not capture their gaps; each is restated via type_of% and proved. -/
 
 set_option linter.style.longLine false
 
@@ -12,9 +12,6 @@ namespace PhysProof.GapAudit
 
 open PhysProof.Awareness
 
-/-! ### Helpers -/
-
-/-- A benchmark that differs from `B` by one extra (dummy) experiment. -/
 def otherBench (B : EmpiricalBenchmark) : EmpiricalBenchmark where
   experiments := (⟨0, 0, 0⟩ : BenchmarkExperiment) :: B.experiments
   nonempty := by simp
@@ -26,7 +23,6 @@ theorem otherBench_ne (B : EmpiricalBenchmark) : otherBench B ≠ B := by
   have h3 : (otherBench B).experiments.length = B.experiments.length + 1 := rfl
   omega
 
-/-- Classical Boolean decision of a proposition. -/
 noncomputable def cdec (p : Prop) : Bool := @decide p (Classical.propDecidable p)
 
 theorem cdec_iff (p : Prop) : cdec p = true ↔ p :=
@@ -70,8 +66,6 @@ def boolAlph (P : PhysicalSystem) : Alphabetizer P boolAlphabet where
   enc := fun _ => []
   f := fun _ => []
 
-/-! ### Awareness/Sun.lean -/
-
 theorem sun_alphabetization_closure_open_holds :
     type_of% @PhysProof.Awareness.sun_alphabetization_closure_open := by
   exact ⟨[], otherBench sunAwareSystem.benchmark, fun _ => rfl,
@@ -88,8 +82,6 @@ theorem sun_empirical_self_coupling_open_holds :
     type_of% @PhysProof.Awareness.sun_empirical_self_coupling_open := by
   exact ⟨otherBench sunAwareSystem.benchmark, otherBench_ne sunAwareSystem.benchmark,
     (otherBench sunAwareSystem.benchmark).nonempty⟩
-
-/-! ### Cognition/AwarenessBridge.lean -/
 
 theorem smm_convergence_unexhibited_holds :
     type_of% @PhysProof.Cognition.smm_convergence_unexhibited := by
@@ -111,8 +103,6 @@ theorem exogenous_parameters_unpriced_holds :
   · exact Exists.intro () (And.intro True.intro True.intro)
   · intro _ _
     exact True.intro
-
-/-! ### Metatheory/HonestGaps.lean -/
 
 theorem is_implies_ought_gap_holds :
     type_of% @PhysProof.Metatheory.HonestGaps.is_implies_ought_gap := by
@@ -150,8 +140,6 @@ theorem vagueness_ontological_gap_holds :
   intro _ e _
   exact ⟨e.measured, rfl⟩
 
-/-! ### Metatheory/LanguageOfThought.lean -/
-
 theorem single_channel_report_independence_gap_holds :
     type_of% @PhysProof.Metatheory.LanguageOfThought.single_channel_report_independence_gap := by
   intro S _ _
@@ -173,8 +161,6 @@ theorem language_as_compression_tool_uncompared_holds :
     type_of% @PhysProof.Metatheory.LanguageOfThought.language_as_compression_tool_uncompared := by
   intro _ _ d
   exact ⟨d, d, rfl⟩
-
-/-! ### Metatheory/ChiangTest.lean -/
 
 theorem first_person_voice_tension_holds :
     type_of% @PhysProof.Metatheory.Chiang.first_person_voice_tension := by

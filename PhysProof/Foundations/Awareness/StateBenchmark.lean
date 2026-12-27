@@ -4,7 +4,7 @@ import Mathlib.Data.Fintype.Card
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! State-derived benchmarks — A standard measurement model in which a benchmark is computed from the system's own finite state through an observable, a model and a noise bound; it proves the identifiability facts that one channel cannot separate states it identifies while a second independent channel can. -/
+/-! State-derived benchmarks — A benchmark computed from a finite state through an observable, a model and a noise bound; one channel cannot separate states it identifies, a second channel can. -/
 
 namespace PhysProof.Awareness.StateBenchmark
 
