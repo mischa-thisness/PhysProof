@@ -11,7 +11,7 @@ import PhysProof.Util.AssertPureKernel
 noncomputable section
 
 open MeasureTheory ProbabilityTheory Set
-open scoped ENNReal NNReal Nat
+open scoped ENNReal NNReal
 
 namespace PhysProof.Pregeometry.PoissonLayerMean
 
@@ -63,7 +63,8 @@ theorem measurable_intervalCount {I : X → Set X}
     exact measurable_const
   · simp only [hj, ↓reduceIte]
     have hset : MeasurableSet {x : Fin n → X | x j ∈ I (x i)} :=
-      hI.preimage ((measurable_pi_apply i).prodMk (measurable_pi_apply j))
+      ((measurable_pi_apply i).prodMk (measurable_pi_apply j) :
+        Measurable fun x : Fin n → X => (x i, x j)) hI
     have heq : (fun x : Fin n → X => (I (x i)).indicator (fun _ => (1 : ℕ)) (x j)) =
         {x : Fin n → X | x j ∈ I (x i)}.indicator (fun _ => (1 : ℕ)) := by
       funext x
@@ -235,7 +236,8 @@ theorem expected_layerTerm {I : X → Set X}
   simp_rw [hcomp]
   rw [hmp.integral_comp' g, integral_prod _ hg_int]
   refine integral_congr_ae (Filter.Eventually.of_forall fun y => ?_)
-  have hB : MeasurableSet (I y) := hI.preimage (measurable_const.prodMk measurable_id)
+  have hB : MeasurableSet (I y) :=
+    (measurable_const.prodMk measurable_id : Measurable fun z : X => (y, z)) hI
   have hset : MeasurableSet
       {z : Fin m → X | ∑ l : Fin m, (I y).indicator (fun _ => (1 : ℕ)) (z l) = k} :=
     (Finset.measurable_sum _ fun l _ =>
@@ -566,14 +568,17 @@ theorem measurableSet_causalLE :
 theorem measurableSet_causalPast (tip : MinkowskiEvent d) : MeasurableSet (causalPast tip) := by
   have h1 : MeasurableSet {y : MinkowskiEvent d | y ≠ tip} :=
     (measurableSet_singleton tip).compl
-  exact h1.inter (measurableSet_causalLE.preimage (measurable_id.prodMk measurable_const))
+  exact h1.inter ((measurable_id.prodMk measurable_const :
+    Measurable fun y : MinkowskiEvent d => (y, tip)) measurableSet_causalLE)
 
 theorem measurableSet_betweenTip (tip : MinkowskiEvent d) :
     MeasurableSet {p : MinkowskiEvent d × MinkowskiEvent d | p.2 ∈ betweenTip tip p.1} := by
   have h1 : MeasurableSet {p : MinkowskiEvent d × MinkowskiEvent d | p.2 ≠ p.1} :=
     (measurableSet_eq_fun measurable_snd measurable_fst).compl
   exact (h1.inter measurableSet_causalLE).inter
-    ((measurableSet_causalPast tip).preimage measurable_snd)
+    ((measurable_snd : Measurable
+      (Prod.snd : MinkowskiEvent d × MinkowskiEvent d → MinkowskiEvent d))
+        (measurableSet_causalPast tip))
 
 theorem notMem_betweenTip_self (tip y : MinkowskiEvent d) : y ∉ betweenTip tip y :=
   fun h => h.1.1 rfl
