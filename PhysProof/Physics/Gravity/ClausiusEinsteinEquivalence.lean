@@ -1,6 +1,6 @@
 import PhysProof.Physics.Gravity.EinsteinFromClausius
 import PhysProof.Physics.Gravity.RaychaudhuriEquation
-import Mathlib.Analysis.ODE.PicardLindelof
+import Mathlib.Analysis.ODE.ExistUnique
 
 /-! Clausius Relation and Einstein's Equation Are Equivalent — One holds iff the other does, given a smooth conserved source on a connected 4D patch; a source defined by a metric's own Einstein tensor passes trivially. -/
 
@@ -24,6 +24,7 @@ theorem IsMetricOn.smooth_ricciMatrix (hg : IsMetricOn g U) : Smooth U (ricciMat
     (fun y => ∑ a, curv g a d y a b) U).congr fun y _ => ?_
   simp only [ricciMatrix, Matrix.of_apply, ricci, curv_apply]
 
+seal ricciMatrix in
 theorem exists_localHorizon (hg : IsMetricOn g U) (hT : Smooth U T) (hx : x ∈ U)
     (k : Coordinates) : Nonempty (LocalHorizon g T x k) := by
   have hU := hg.isOpen.mem_nhds hx
@@ -51,7 +52,8 @@ theorem exists_localHorizon (hg : IsMetricOn g U) (hT : Smooth U T) (hx : x ∈ 
   have hF : ContDiffAt ℝ 1 F p₀ :=
     (hv.prodMk (hacc.prodMk ((((((hθ.pow 2).div_const 2).neg).sub contDiffAt_const).sub
       hric).prodMk (hθ.mul hA)))).of_le (by simp)
-  obtain ⟨γ, hγ0, ε, hε, hγ⟩ := hF.exists_forall_hasDerivAt_Ioo_eq 0
+  obtain ⟨γ, hγ0, ε, hε, hγ⟩ :=
+    hF.exists_forall_mem_closedBall_exists_eq_forall_mem_Ioo_hasDerivAt₀ 0
   have hcont : ContinuousAt (fun l => (γ l).1) 0 :=
     continuous_fst.continuousAt.comp (hγ 0 (by constructor <;> linarith)).continuousAt
   have hstay : ∀ᶠ l in 𝓝 (0 : ℝ), (γ l).1 ∈ U :=
@@ -86,8 +88,8 @@ theorem exists_localHorizon (hg : IsMetricOn g U) (hT : Smooth U T) (hx : x ∈ 
           have hv' : ∀ a, ContinuousOn (fun l => (γ l).2.1 a) (Ioo (-min ε ρ) (min ε ρ)) :=
             fun a => (continuous_apply a).comp_continuousOn hγc.snd.fst
           simp only [quad, dotProduct, Matrix.mulVec]
-          exact continuousOn_finset_sum _ fun c _ => (hv' c).mul
-            (continuousOn_finset_sum _ fun d _ =>
+          exact continuousOn_finsetSum _ fun c _ => (hv' c).mul
+            (continuousOn_finsetSum _ fun d _ =>
               ((hT c d).continuousOn.comp hγc.fst hmem).mul (hv' d)) } }⟩
 
 theorem einstein_equation_iff_clausius (hg : IsMetricOn g U) (hconn : IsPreconnected U)
