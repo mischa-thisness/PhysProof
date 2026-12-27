@@ -41,7 +41,7 @@ Automation (`--stamp-trust`) **never** edits or relaxes this block. Any breach f
 | `native_decide_hits` | `0` | `check_lean_hygiene.py` (`NATIVE_DECIDE_PINNED_COUNTS`) |
 | `native_decide_files` | `0` | `check_lean_hygiene.py` (`NATIVE_DECIDE_PINNED_COUNTS`) |
 | `bv_decide_hits` | `0` | `check_lean_hygiene.py` |
-| `root_linters` | `10` | `PhysProof/Validation/RootGates.lean` (`8` zero-error + `2` pinned baseline + `2` `#ratchet_*`) |
+| `root_linters` | `11` | `PhysProof/Validation/RootGates.lean` (`9` zero-error + `2` pinned baseline + `2` `#ratchet_*`) |
 | `live_project_axioms` | `17` | `PhysProof/Axioms/LiveAxiomInventory.lean` |
 | `retired_axioms` | `106` | `PhysProof/Validation/RootGates.lean` (`assert_axiom_retired`) |
 | `permanent_sorry_modules` | `11` | `PhysProof/Validation/PermanentSorryRegistry.lean` |
