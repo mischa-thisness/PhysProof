@@ -5,32 +5,21 @@ import PhysProof.Foundations.Metatheory.GlobalWorkspace
 import PhysProof.Foundations.InformationThermodynamics.GaiaSimulation
 import PhysProof.Foundations.Metatheory.PvsNPCompiled
 
-/-! Metatheory gaps restated — Non-vacuous restatements of the empty metatheory gaps that the project definitions can express. -/
+/-! Metatheory gaps, attempted restatements — A two-symbol source that no integer code fits exactly; the physical NP-hardness attempt collapses to P = NP, so the physical question remains unformalized. -/
 
 namespace PhysProof.GapAudit.Restated
 
-def optimal_compressor_unrealizable_restated : Prop :=
+def exists_source_integer_code_above_entropy : Prop :=
   ∃ p : PhysProof.InformationTheory.FinDist (Fin 2),
     ∀ ℓ : Fin 2 → ℕ, PhysProof.InformationTheory.kraftAdmissible ℓ →
       PhysProof.InformationTheory.Hb p < PhysProof.InformationTheory.L p ℓ
 
-def a1_selfmodel_regress_unpriced_open_restated : Prop :=
-  1 < PhysProof.InformationThermodynamics.selfModelCompression
-
-theorem a1_selfmodel_regress_unpriced_open_restated_false :
-    ¬ a1_selfmodel_regress_unpriced_open_restated := by
-  unfold a1_selfmodel_regress_unpriced_open_restated
-  first
-    | (unfold PhysProof.InformationThermodynamics.selfModelCompression; exact lt_irrefl _)
-    | simp [PhysProof.InformationThermodynamics.selfModelCompression]
-    | norm_num [PhysProof.InformationThermodynamics.selfModelCompression]
-
-def physical_np_hardness_open_restated : Prop :=
+def np_solved_by_any_model_in_p : Prop :=
   ∀ M : PhysProof.Metatheory.PvsNPCompiled.PhysicalModel,
     ∀ L, PhysProof.Complexity.InNP L → M.solvesPoly L → PhysProof.Complexity.InP L
 
-theorem physical_np_hardness_open_restated_iff :
-    physical_np_hardness_open_restated ↔
+theorem np_solved_by_any_model_in_p_iff_np_subset_p :
+    np_solved_by_any_model_in_p ↔
       ∀ L, PhysProof.Complexity.InNP L → PhysProof.Complexity.InP L := by
   constructor
   · intro h L hL

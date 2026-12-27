@@ -4,7 +4,7 @@ import Mathlib.Data.Fintype.Card
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! State-derived benchmarks — A benchmark computed from a finite state through an observable, a model and a noise bound; one channel cannot separate states it identifies, a second channel can. -/
+/-! State-derived benchmarks — A benchmark built from a state, an observable, a model and a noise bound. If the model depends only on the reading, equal readings give equal benchmarks; in a toy example another observable differs. -/
 
 namespace PhysProof.Awareness.StateBenchmark
 
@@ -31,7 +31,7 @@ variable (M : MeasuredSystem)
 def benchmarkAt (s : M.state) : BenchmarkExperiment :=
   { predicted := M.pred s, measured := M.obs s, errorBound := M.noise }
 
-def SelfCoupled (e : BenchmarkExperiment) : Prop :=
+def IsBenchmarkOf (e : BenchmarkExperiment) : Prop :=
   ∃ s : M.state, e = M.benchmarkAt s
 
 def withObs (o : M.state → ℝ) : MeasuredSystem :=
@@ -41,14 +41,14 @@ def withObs (o : M.state → ℝ) : MeasuredSystem :=
 def ModelFactorsThroughObs : Prop :=
   ∃ g : ℝ → ℝ, ∀ s : M.state, M.pred s = g (M.obs s)
 
-theorem benchmarkAt_selfCoupled (s : M.state) : M.SelfCoupled (M.benchmarkAt s) :=
+theorem benchmarkAt_isBenchmarkOf (s : M.state) : M.IsBenchmarkOf (M.benchmarkAt s) :=
   ⟨s, rfl⟩
 
-theorem selfCoupled_passes_iff (s : M.state) :
+theorem isBenchmarkOf_passes_iff (s : M.state) :
     Passes (M.benchmarkAt s) ↔ |M.pred s - M.obs s| ≤ M.noise :=
   Iff.rfl
 
-theorem selfCoupled_passes_iff_exists (e : BenchmarkExperiment) (h : M.SelfCoupled e) :
+theorem isBenchmarkOf_passes_iff_exists (e : BenchmarkExperiment) (h : M.IsBenchmarkOf e) :
     Passes e ↔ ∃ s : M.state, e = M.benchmarkAt s ∧ |M.pred s - M.obs s| ≤ M.noise := by
   constructor
   · intro hp
@@ -61,7 +61,7 @@ theorem selfCoupled_passes_iff_exists (e : BenchmarkExperiment) (h : M.SelfCoupl
     rw [hs]
     exact hb
 
-theorem selfCoupled_errorBound_nonneg (e : BenchmarkExperiment) (h : M.SelfCoupled e) :
+theorem isBenchmarkOf_errorBound_nonneg (e : BenchmarkExperiment) (h : M.IsBenchmarkOf e) :
     0 ≤ e.errorBound := by
   obtain ⟨s, hs⟩ := h
   rw [hs]
@@ -116,7 +116,7 @@ theorem example_channel_two_separates :
   change (1 : ℝ) = 0 at h2
   exact one_ne_zero h2
 
-theorem two_channels_can_separate :
+theorem other_channel_can_separate_example :
     ∃ (M : MeasuredSystem) (o₂ : M.state → ℝ) (s s' : M.state),
       M.obs s = M.obs s' ∧
       M.benchmarkAt s = M.benchmarkAt s' ∧
@@ -128,10 +128,10 @@ theorem two_channels_can_separate :
   exact one_ne_zero h
 
 assert_no_sorry MeasuredSystem.single_channel_cannot_separate
-assert_no_sorry two_channels_can_separate
-assert_no_sorry MeasuredSystem.selfCoupled_passes_iff_exists
+assert_no_sorry other_channel_can_separate_example
+assert_no_sorry MeasuredSystem.isBenchmarkOf_passes_iff_exists
 assert_pure_kernel MeasuredSystem.single_channel_cannot_separate
-assert_pure_kernel two_channels_can_separate
-assert_pure_kernel MeasuredSystem.selfCoupled_passes_iff_exists
+assert_pure_kernel other_channel_can_separate_example
+assert_pure_kernel MeasuredSystem.isBenchmarkOf_passes_iff_exists
 
 end PhysProof.Awareness.StateBenchmark
