@@ -27,7 +27,7 @@ structure SpectrumBroadcastStructure (d N : ℕ)
     LinearMap.trace ℂ (H_E k)
       ((env_states i k).op.comp (env_states j k).op) = 0
 
-section DiscordHelpers
+section MeasurementOutcomes
 
 variable {H_S H_F : Type*}
   [NormedAddCommGroup H_S] [InnerProductSpace ℂ H_S] [FiniteDimensional ℂ H_S]
@@ -49,41 +49,7 @@ theorem measOutcomeProb_nonneg
   intro i _
   exact ρ.pos _
 
-noncomputable def classicalCorrelation
-    (ρ : DensityOperator (H_S ⊗[ℂ] H_F)) : ℝ :=
-  let n_F := Module.finrank ℂ H_F
-  sSup { r : ℝ | ∃ (b : OrthonormalBasis (Fin n_F) ℂ H_F),
-    r ≤ vonNeumannEntropy ρ ∧
-    0 ≤ r ∧
-    (∀ k : Fin n_F, 0 ≤ measOutcomeProb ρ (b k)) }
-
-end DiscordHelpers
-
-noncomputable def quantumDiscord
-    {H_S H_F : Type*}
-    [NormedAddCommGroup H_S] [InnerProductSpace ℂ H_S] [FiniteDimensional ℂ H_S]
-    [NormedAddCommGroup H_F] [InnerProductSpace ℂ H_F] [FiniteDimensional ℂ H_F]
-    (ρ : DensityOperator (H_S ⊗[ℂ] H_F)) : ℝ :=
-  vonNeumannEntropy ρ - classicalCorrelation ρ
-
-theorem quantumDiscord_nonneg
-    {H_S H_F : Type*}
-    [NormedAddCommGroup H_S] [InnerProductSpace ℂ H_S] [FiniteDimensional ℂ H_S]
-    [NormedAddCommGroup H_F] [InnerProductSpace ℂ H_F] [FiniteDimensional ℂ H_F]
-    (ρ : DensityOperator (H_S ⊗[ℂ] H_F)) :
-    0 ≤ quantumDiscord ρ := by
-  unfold quantumDiscord
-  suffices h : classicalCorrelation ρ ≤ vonNeumannEntropy ρ by linarith
-  unfold classicalCorrelation
-  apply csSup_le
-  ·
-    use 0
-    refine ⟨stdOrthonormalBasis ℂ (H_F), ?_⟩
-    refine ⟨vonNeumannEntropy_nonneg ρ, le_refl 0, fun k => ?_⟩
-    exact measOutcomeProb_nonneg ρ _
-  ·
-    intro r ⟨_, hr_bound, _, _⟩
-    exact hr_bound
+end MeasurementOutcomes
 
 structure StrongQuantumDarwinism {N : ℕ} (setup : QDarwinismSetup N)
     (fragments : Fin N → Finset (Fin N)) (δ ε : ℝ) where
@@ -120,7 +86,5 @@ end QuantumDarwinism
 end PhysProof
 
 namespace PhysProof
-assert_no_sorry QuantumDarwinism.quantumDiscord
-assert_no_sorry QuantumDarwinism.quantumDiscord_nonneg
 assert_no_sorry QuantumDarwinism.measOutcomeProb_nonneg
 end PhysProof
