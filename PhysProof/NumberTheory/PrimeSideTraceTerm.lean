@@ -8,7 +8,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.Topology.MetricSpace.Ultra.Basic
 import Mathlib.Data.Nat.Factorization.PrimePow
 
-/-! Prime side of the trace formula, special case — Non-unit parts of local Haar integrals over ℚ_p^× sum to the von Mangoldt series; principal values, the global trace formula and its positivity (which would imply RH) stay open. -/
+/-! Prime side of the trace formula, special case — For functions of |u|, Haar integrals over ℚ_p^× minus units sum to a von Mangoldt series. Principal value at units not treated; global trace formula and positivity (giving RH) stay open. -/
 
 namespace PhysProof.RiemannHypothesis.PrimeSideTrace
 
