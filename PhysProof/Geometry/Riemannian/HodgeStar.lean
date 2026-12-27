@@ -177,12 +177,28 @@ noncomputable def codifferential (n : ℕ) (V : Type*) [NormedAddCommGroup V]
     (vol : ExteriorAlgebra ℝ V)
     (d : ExteriorAlgebra ℝ V →ₗ[ℝ] ExteriorAlgebra ℝ V) :
     ExteriorAlgebra ℝ V →ₗ[ℝ] ExteriorAlgebra ℝ V :=
-  (hodgeStar n V hdim vol).comp (d.comp (hodgeStar n V hdim vol))
+  let ebasis := ((stdOrthonormalBasis ℝ V).reindex (finCongr hdim)).toBasis.ExteriorAlgebra
+  ebasis.constr ℝ (fun S => (-1 : ℝ) ^ (n * (S.card + 1) + 1) •
+    hodgeStar n V hdim vol (d (hodgeStar n V hdim vol (ebasis S))))
+
+theorem codifferential_basis (n : ℕ) (V : Type*) [NormedAddCommGroup V]
+    [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
+    (hdim : Module.finrank ℝ V = n)
+    (vol : ExteriorAlgebra ℝ V)
+    (d : ExteriorAlgebra ℝ V →ₗ[ℝ] ExteriorAlgebra ℝ V) (S : Finset (Fin n)) :
+    let ebasis := ((stdOrthonormalBasis ℝ V).reindex
+      (finCongr hdim)).toBasis.ExteriorAlgebra
+    codifferential n V hdim vol d (ebasis S) =
+      (-1 : ℝ) ^ (n * (S.card + 1) + 1) •
+        hodgeStar n V hdim vol (d (hodgeStar n V hdim vol (ebasis S))) := by
+  intro ebasis
+  exact ebasis.constr_basis ℝ _ S
 
 end PhysProof
 
 namespace PhysProof
 assert_no_sorry codifferential
+assert_no_sorry codifferential_basis
 assert_no_sorry hodgeStar
 assert_no_sorry shuffleSign_mul_shuffleSign_compl
 assert_no_sorry hodgeStar_hodgeStar_basis
