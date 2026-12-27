@@ -146,7 +146,7 @@ add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.Constructive.tempora
 add_to_lit_ref DOI "10.1016/0003-4916(78)90039-8" "Osterwalder-Seiler 1978" PhysProof.Constructive.temporalTransferMatrix_positive_unconditional
 
 add_to_phys_tag "PP-0008" "CPT theorem" PhysProof.cpt_theorem_unconditional
-add_to_phys_tier frontier "qft-gauge-geometry" PhysProof.cpt_theorem_unconditional
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.cpt_theorem_unconditional
 add_to_lit_ref SW "§4-3" "PCT theorem" PhysProof.cpt_theorem_unconditional
 add_to_lit_ref WIKIDATA "Q260060" "CPT symmetry" PhysProof.cpt_theorem_unconditional
 

@@ -122,8 +122,6 @@ def frontierResearchCount : Nat := frontierResearchItems.length
 
 def activeMathlibDebtItems : List String :=
   [
-    "wightman_forward_tube_analyticity_axiom",
-    "wightman_reconstruction_antiunitary_axiom",
     "borchers_wightman_hk_net",
     "borchers_wightman_hk_gap_transfer",
     "constructive_yang_mills_existence_axiom"
@@ -168,7 +166,9 @@ def retiredMathlibDebtItems : List String :=
     "transferMatrix_spectral_square_root_exists",
     "LieAlgValued1FormIsSmooth.placeholder",
     "LieAlgValued2FormIsSmooth.placeholder",
-    "os_reconstruction_family_axiom"
+    "os_reconstruction_family_axiom",
+    "wightman_forward_tube_analyticity_axiom",
+    "wightman_reconstruction_antiunitary_axiom"
   ]
 
 def activeMathlibDebtCount : Nat := activeMathlibDebtItems.length

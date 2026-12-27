@@ -149,11 +149,11 @@ theorem margolus_levitin_bare_positivity_yields_false
 
 assert_pure_kernel margolus_levitin_bare_positivity_yields_false
 
-theorem activeMathlibDebtCount_eq : activeMathlibDebtCount = 5 := rfl
+theorem activeMathlibDebtCount_eq : activeMathlibDebtCount = 3 := rfl
 
-theorem retiredMathlibDebtItems_length : retiredMathlibDebtItems.length = 38 := rfl
+theorem retiredMathlibDebtItems_length : retiredMathlibDebtItems.length = 40 := rfl
 
-theorem retiredMathlibDebtCount_eq : retiredMathlibDebtCount = 38 := rfl
+theorem retiredMathlibDebtCount_eq : retiredMathlibDebtCount = 40 := rfl
 
 theorem mathlibDebtCount_eq : mathlibDebtCount = 43 := rfl
 
@@ -182,8 +182,8 @@ theorem mem_mathlibDebtItems_iff_active_or_retired (s : String) :
    fun h => h.elim (fun ha => activeMathlibDebtItems_subset ha)
      (fun hr => retiredMathlibDebtItems_subset hr)⟩
 
-example : activeMathlibDebtCount = 5 := activeMathlibDebtCount_eq
-example : retiredMathlibDebtItems.length = 38 := retiredMathlibDebtItems_length
+example : activeMathlibDebtCount = 3 := activeMathlibDebtCount_eq
+example : retiredMathlibDebtItems.length = 40 := retiredMathlibDebtItems_length
 example : activeMathlibDebtItems.length + retiredMathlibDebtItems.length = mathlibDebtCount :=
   active_add_retired_eq_mathlibDebtCount
 

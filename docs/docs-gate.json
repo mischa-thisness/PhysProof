@@ -69,7 +69,7 @@
     },
     {
       "name": "headlines_conditional_on",
-      "command": "grep -cE '^ +status: conditional_on$' formalization.yaml",
+      "command": "awk '/^ +status: conditional_on$/ {n++} END {print n+0}' formalization.yaml",
       "patterns": [
         "\\| `conditional_on` \\| (\\d+) \\|",
         "`conditional_on=(\\d+)`",

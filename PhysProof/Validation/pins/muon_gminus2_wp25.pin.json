@@ -4,8 +4,8 @@
   "decl": "PhysProof.muon_gminus2_wp25_zero_tension_bundle",
   "kind": "theorem",
   "statement_sha256": "b572526143df6db0cdf429ae179c48ddbdd484ca183d61a46a094399850024db",
-  "statement_and_defs_sha256": "296295cf57634317761cd5e3bfb64c347990101d20d38f95966a0ccf7d9c4a04",
-  "cone_size": 674,
+  "statement_and_defs_sha256": "1c68148038443129374c00f7c8258279b204e691e1853a92cb147d310320fbf3",
+  "cone_size": 679,
   "anonymous_instances_hashed": 123,
   "syntax_decls_hashed": 280,
   "modules_scanned": 112,
@@ -1201,6 +1201,12 @@
     {
       "file": "PhysProof/Linter.lean",
       "kind": "def",
+      "name": "PhysProof.Linter.checkPartialDomainJunk",
+      "sha256": "906d7aea4d4d86039ef44f74cf51df5d9c1fc12654f841cefc0bb157e81b01c9"
+    },
+    {
+      "file": "PhysProof/Linter.lean",
+      "kind": "def",
       "name": "PhysProof.Linter.checkSimpAndMathlibInstRatchet",
       "sha256": "bba6fb7c9dbd3b66126b9cd2259b2e0e8935898c8f451b20f24ad7497fc453cf"
     },
@@ -1321,6 +1327,12 @@
     {
       "file": "PhysProof/Linter.lean",
       "kind": "def",
+      "name": "PhysProof.Linter.isPhysProofDecl",
+      "sha256": "0ec3194e8f250b724b52d581e83ca087c0a149024159387131b38b02a9cf329e"
+    },
+    {
+      "file": "PhysProof/Linter.lean",
+      "kind": "def",
       "name": "PhysProof.Linter.isTypeIn",
       "sha256": "a97a3da12f0e7cb15cfdff9e58f5a550baa21b3f18830192e8cc126c7bb11a2e"
     },
@@ -1347,6 +1359,12 @@
       "kind": "def",
       "name": "PhysProof.Linter.partialDomainFindings",
       "sha256": "81de98231045757f3118ad1893bf6a90a626da953033be5630b00a57383c67f5"
+    },
+    {
+      "file": "PhysProof/Linter.lean",
+      "kind": "def",
+      "name": "PhysProof.Linter.partialDomainJunk",
+      "sha256": "f5cd959dea492360a00e19c13bd7a9bfed5967ae3d79636dfa534a704e3decf3"
     },
     {
       "file": "PhysProof/Linter.lean",
@@ -3435,6 +3453,18 @@
       "kind": "def",
       "name": "PhysProof.ProjectScope.isCompilerInternalAux",
       "sha256": "6a83c7f0a07caf9291d271704aa642874f73e6d7cefb6ca722a2f46f2def29de"
+    },
+    {
+      "file": "PhysProof/Util/ProjectScope.lean",
+      "kind": "def",
+      "name": "PhysProof.ProjectScope.isDeclaredUnder",
+      "sha256": "04cc4dbeab35cc1b1d8a75e6eba7e5358c94c05c03128208c4d456e500aca9c0"
+    },
+    {
+      "file": "PhysProof/Util/ProjectScope.lean",
+      "kind": "def",
+      "name": "PhysProof.ProjectScope.isPhysProofModuleDecl",
+      "sha256": "5cd108b759af7a3ce7e68c5db7ce3d6a543d2f98fa07ac8a55fc60550757dca0"
     },
     {
       "file": "PhysProof/Util/ProjectScope.lean",

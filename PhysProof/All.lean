@@ -1241,6 +1241,12 @@ import PhysProof.Physics.QFT.LCQFTFreeScalar.PotentialWave
 import PhysProof.Physics.QFT.LCQFTFreeScalar.RegionPotentialGreen
 import PhysProof.Physics.QFT.LCQFTFreeScalar.RegionTimeSlice
 import PhysProof.Physics.QFT.LCQFTFreeScalar.WeylAlgebra
+import PhysProof.Physics.QFT.PCT.ComplexBoost
+import PhysProof.Physics.QFT.PCT.Examples
+import PhysProof.Physics.QFT.PCT.FieldCorrelations
+import PhysProof.Physics.QFT.PCT.JostReflection
+import PhysProof.Physics.QFT.PCT.ReflectionOperator
+import PhysProof.Physics.QFT.PCT.Theorem
 import PhysProof.Physics.QFT.Reconstruction.BoostCovariance
 import PhysProof.Physics.QFT.Reconstruction.BorchersSpace
 import PhysProof.Physics.QFT.Reconstruction.ContinuationData

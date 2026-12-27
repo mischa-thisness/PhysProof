@@ -908,14 +908,6 @@ theorem logPhaseTheory_no_cpt :
         logPhaseWaves m hm
       rw [oneParticlePart_embedding]; exact hu)
 
-theorem jostPointReflection_holds (qft : WightmanTheory Unit (ScalarFockSpace m hm)) :
-    JostPointReflectionProperty qft := by
-  refine jost_point_total_reflection_axiom qft (bargmann_hall_wightman_extension_axiom qft ?_)
-  refine ⟨⟨fun μ => if μ = 0 then Complex.I else 0, ?_, ?_⟩,
-    ⟨fun _ => (‖qft.vacuum‖ : ℂ) ^ 2, analyticOn_const, rfl⟩⟩
-  · simp
-  · simp [lorentzInner, minkowskiMetric, Matrix.mulVec, dotProduct, Fin.sum_univ_four]
-
 theorem not_forall_domain_preserving_cpt :
     ¬ ∀ {FieldIndex : Type} [Fintype FieldIndex] [DecidableEq FieldIndex]
         {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
@@ -927,20 +919,6 @@ theorem not_forall_domain_preserving_cpt :
           Θ.toFun (qft.poincareRep (a, 1) v) =
             qft.poincareRep ((-a : MinkowskiSpace), 1) (Θ.toFun v)) :=
   fun h => logPhaseTheory_no_cpt 1 one_pos (h (logPhaseTheory 1 one_pos))
-
-theorem not_forall_jost_domain_preserving_cpt :
-    ¬ ∀ {FieldIndex : Type} [Fintype FieldIndex] [DecidableEq FieldIndex]
-        {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-        (qft : WightmanTheory FieldIndex H), JostPointReflectionProperty qft →
-      JostPointReflectionProperty qft ∧
-      ∃ Θ : CPTOperator H,
-        Θ.toFun qft.vacuum = qft.vacuum ∧
-        (∀ v : H, v ∈ qft.commonDomain → Θ.toFun v ∈ qft.commonDomain) ∧
-        (∀ (a : MinkowskiSpace) (v : H), v ∈ qft.commonDomain →
-          Θ.toFun (qft.poincareRep (a, 1) v) =
-            qft.poincareRep ((-a : MinkowskiSpace), 1) (Θ.toFun v)) :=
-  fun h => logPhaseTheory_no_cpt 1 one_pos
-    (h (logPhaseTheory 1 one_pos) (jostPointReflection_holds 1 one_pos _)).2
 
 assert_pure_kernel continuous_coshGap
 assert_pure_kernel coshGap_self
@@ -993,8 +971,6 @@ assert_pure_kernel fullDomainTheory
 assert_pure_kernel preserving_logPhaseWaves_yields_false
 assert_pure_kernel translation_reversal_of_dense
 assert_pure_kernel logPhaseTheory_no_cpt
-assert_pure_kernel jostPointReflection_holds
 assert_pure_kernel not_forall_domain_preserving_cpt
-assert_pure_kernel not_forall_jost_domain_preserving_cpt
 
 end PhysProof.FreeScalarCPTDomainRefuted
