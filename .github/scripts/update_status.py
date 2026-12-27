@@ -4,8 +4,8 @@
 Fact-first scanner: strips Lean 4 block comments (nested ``/- ... -/``), line comments (``-- ...``),
 and string literals before counting ``theorem``/``lemma`` declarations, ``axiom`` declarations, and
 ``sorry`` tokens under each pillar's ``source_dirs``. Enriches every pillar snapshot with live
-``tags.json`` headline/tag metrics (falling back cleanly to in-repo TagRegistry/HeadlineScopeLedger
-parsing when running standalone without a sibling ``physproof-live`` checkout).
+``tags.json`` headline/tag metrics. The registries in this repository name declarations, not modules,
+so without a sibling ``physproof-live`` checkout nothing is written if they hold any tag.
 """
 from __future__ import annotations
 
@@ -210,8 +210,7 @@ def load_tags_by_module(
             by_mod.setdefault(mod, []).append(t)
         return by_mod, len(tags_list), len(scopes_list), "tags.json"
 
-    # Standalone fallback: parse TagRegistry.lean + HeadlineScopeLedger.lean + Shards/Wave*.lean
-    # (maps PP-XXXX and headline_scope declarations to repo-level totals when sibling tags.json is absent)
+    # Without tags.json: repo-level totals from TagRegistry.lean + HeadlineScopeLedger.lean + Shards/Wave*.lean
     tag_files = [
         repo_root / "PhysProof" / "Validation" / "TagRegistry.lean",
         *(sorted((repo_root / "PhysProof" / "Validation" / "Shards").glob("*.lean"))
@@ -243,16 +242,7 @@ def load_tags_by_module(
         for m in re.finditer(r'add_to_phys_tag\s+"(PP-\d{4})"\s+"[^"]*"\s+([^\s"]+)', raw):
             tags_found.append((m.group(1), m.group(2)))
 
-    by_mod: Dict[str, List[dict]] = {}
-    for tid, decl in tags_found:
-        grade = decl_grade.get(decl)
-        entry = {"id": tid, "decl": decl, "scope": {"grade": grade} if grade else None}
-        # Infer prefix module heuristically for fallback display
-        parts = decl.split(".")
-        mod_guess = ".".join(parts[:-1]) if len(parts) > 1 else "PhysProof"
-        by_mod.setdefault(mod_guess, []).append(entry)
-
-    return by_mod, len(tags_found), len(decl_grade), "in-repo-fallback"
+    return {}, len(tags_found), len(decl_grade), "in-repo-fallback"
 
 
 def compute_pillar_tags(
@@ -354,6 +344,11 @@ def run_update_status(
     tags_by_mod, corpus_tags, corpus_headlines, src_label = load_tags_by_module(
         repo_root, resolved_tags
     )
+    if resolved_tags is None and corpus_tags:
+        return 1, [
+            "[ERROR] No tags.json, so the tags can't be assigned to pillars. Nothing was written. "
+            "Clone physproof-live beside this repository or pass --tags-json."
+        ]
 
     drifted: List[str] = []
     totals = {"files": 0, "loc": 0, "theorems": 0, "axioms": 0, "sorrys": 0, "tags": 0, "headlines": 0}

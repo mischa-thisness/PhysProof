@@ -307,6 +307,18 @@ class IsolatedFixtureAndNegativeTests(unittest.TestCase):
             self.assertEqual(st2["sorrys"], 1)
             self.assertEqual(st2["theorems"], 1)
 
+    def test_update_status_writes_nothing_when_tags_have_no_module(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            repo = _make_mini_repo(Path(td))
+            registry = repo / "PhysProof" / "Validation" / "TagRegistry.lean"
+            registry.parent.mkdir(parents=True, exist_ok=True)
+            registry.write_text('add_to_phys_tag "PP-0001" "x" PhysProof.Alpha.foo\n', encoding="utf-8")
+            rc, msgs = update_status.run_update_status(repo, write=True, sha_override="deadbeef")
+            self.assertEqual(rc, 1)
+            self.assertIn("--tags-json", msgs[0])
+            for status in repo.glob("roadmaps/*/STATUS.md"):
+                self.assertEqual(status.read_text(encoding="utf-8"), "# placeholder\n")
+
     def test_claim_lease_full_cas_lifecycle(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             repo = Path(td)
