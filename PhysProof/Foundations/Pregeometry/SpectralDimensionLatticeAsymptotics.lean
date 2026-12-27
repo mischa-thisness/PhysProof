@@ -3,10 +3,11 @@ import PhysProof.Util.AssertPureKernel
 import PhysProof.Foundations.Pregeometry.DimensionalEmergence
 import PhysProof.Foundations.Pregeometry.SpectralDimensionLatticeScaling
 import PhysProof.Foundations.Pregeometry.SpectralDimensionLatticeWalk
-import Mathlib.Algebra.Field.GeomSum
+import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.Analysis.Real.Pi.Wallis
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.SpecialFunctions.Stirling
+import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Util.AssertNoSorry
 
 /-! Spectral dimension of lattice walks — The return probability of the d-dimensional lattice walk decays like (πt)^(-d/2), so its spectral dimension converges to d. -/
@@ -119,7 +120,7 @@ theorem tendsto_spectralDimension (d : ℕ) :
     tendsto_natCast_div_add_atTop 1
   have h2 : Tendsto (fun t : ℕ => ∑ i ∈ Finset.range d, ((2 * t + 1 : ℝ) / (2 * t + 2)) ^ i)
       atTop (𝓝 (∑ _i ∈ Finset.range d, (1 : ℝ))) := by
-    refine tendsto_finset_sum _ fun i _ => ?_
+    refine tendsto_finsetSum _ fun i _ => ?_
     simpa using tendsto_step_ratio.pow i
   have h3 := h1.mul h2
   simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_one, one_mul] at h3
