@@ -10,6 +10,6 @@ For a change to proofs or documents:
 4. **Say where code comes from.** Adapted files keep their licence and get an entry in [NOTICE.md](NOTICE.md).
 5. **Name the authors.** If an AI model wrote part of the change, say so in the commit, for example with a `Co-Authored-By` line.
 
-Changes to the README, the trust files, the workflows and the validation modules need the maintainer's approval. The gate stops them until then.
+Changes to the README, the trust files, the workflows and the validation modules are protected: the gate stops them until the pull request has the `tcb-override` label. The maintainer sets it. Claude and Gemini may set it too, within the standing permission in [AGENTS.md](AGENTS.md), section 1.
 
 Original files are dedicated to the public domain under [CC0 1.0](LICENSE). By contributing, you agree to that for your work.
