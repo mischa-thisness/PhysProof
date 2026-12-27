@@ -95,7 +95,7 @@ private theorem exp_split (ξ : ℝ) : Real.exp (-ξ) = Real.exp (-ξ / 2) * Rea
 
 private theorem poly_bound {ξ : ℝ} (hξ : 0 ≤ ξ) :
     (4 + 4 * (ξ / 2) + 2 * (ξ / 2) ^ 2) * Real.exp (-(ξ / 2)) ≤ 4 := by
-  have h := Real.quadratic_le_exp_of_nonneg (half_nonneg hξ)
+  have h := Real.quadratic_le_exp_of_nonneg (div_nonneg hξ zero_le_two)
   have hp := Real.exp_pos (-(ξ / 2))
   have hm : Real.exp (ξ / 2) * Real.exp (-(ξ / 2)) = 1 := by
     rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
@@ -151,7 +151,7 @@ theorem integral_mul_layerG1 : ∫ ξ in Ioi (0 : ℝ), ξ * layerG1 ξ = 0 := b
   have hlim : Tendsto (fun x => x * layerG x - layerH x) atTop (𝓝 0) := by
     have h := (((Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 2).sub
       (Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 1)).div_const 2).sub tendsto_layerH_atTop
-    rw [sub_zero, zero_div, sub_zero] at h
+    simp only [sub_zero, zero_div] at h
     refine h.congr fun x => ?_
     simp only [layerG, pow_one]
     ring
@@ -223,9 +223,8 @@ private theorem hasDerivAt_dt {b : ℝ × ℝ → ℝ} (hb : ContDiff ℝ 1 b) (
   (hb.differentiable (by simp) (s, t)).hasFDerivAt.comp_hasDerivAt t
     ((hasDerivAt_const t s).prodMk (hasDerivAt_id' t))
 
-theorem hasDerivAt_slopeMean {b : ℝ × ℝ → ℝ} (hb : ContDiff ℝ 1 b) (s t : ℝ) :
-    HasDerivAt (fun τ => slopeMean b s τ)
-      (slopeMean (fun p => fderiv ℝ b p (0, 1)) s t) t := by
+private theorem hasDerivAt_slopeMean {b : ℝ × ℝ → ℝ} (hb : ContDiff ℝ 1 b) (s t : ℝ) :
+    HasDerivAt (fun τ => slopeMean b s τ) (slopeMean (dt b) s t) t := by
   have hd := continuous_dt hb
   have heq : (fun τ => slopeMean b s τ) = fun τ => slopeMean b s 0 + slopeVol (dt b) s τ := by
     funext τ
@@ -259,6 +258,19 @@ theorem slopeVol_pos {a : ℝ × ℝ → ℝ} (ha : Continuous a) (hpos : ∀ p,
 theorem slopeMean_zero_left (a : ℝ × ℝ → ℝ) (t : ℝ) : slopeMean a 0 t = a (0, t) := by
   simp [slopeMean]
 
+theorem slopeVol_zero_right (a : ℝ × ℝ → ℝ) (s : ℝ) : slopeVol a s 0 = 0 := by
+  simp [slopeVol]
+
+private theorem continuous_left {f : ℝ → ℝ → ℝ} (hf : Continuous fun p : ℝ × ℝ => f p.1 p.2)
+    (t : ℝ) : Continuous fun s : ℝ => f s t :=
+  hf.comp (Continuous.prodMk_left t)
+
+private theorem continuous_right {f : ℝ → ℝ → ℝ} (hf : Continuous fun p : ℝ × ℝ => f p.1 p.2)
+    (s : ℝ) : Continuous fun t : ℝ => f s t :=
+  hf.comp (Continuous.prodMk_right s)
+
+attribute [local irreducible] slopeMean slopeVol dt
+
 theorem slopeVol_bounds {a : ℝ × ℝ → ℝ} (ha : Continuous a) (hpos : ∀ p, 0 < a p) :
     ∃ c Γ : ℝ, 0 < c ∧ 0 < Γ ∧ ∀ s ∈ Icc (0 : ℝ) 1, ∀ t ∈ Icc (0 : ℝ) 1,
       c * t ≤ slopeVol a s t ∧ slopeVol a s t ≤ Γ * t := by
@@ -271,7 +283,7 @@ theorem slopeVol_bounds {a : ℝ × ℝ → ℝ} (ha : Continuous a) (hpos : ∀
   refine ⟨slopeMean a p.1 p.2, slopeMean a q.1 q.2, slopeMean_pos ha hpos _ _,
     slopeMean_pos ha hpos _ _, fun s hs t ht => ?_⟩
   have hint : IntervalIntegrable (fun τ => slopeMean a s τ) volume 0 t :=
-    (hcont.comp (by fun_prop : Continuous fun τ : ℝ => (s, τ))).intervalIntegrable 0 t
+    (continuous_right (f := slopeMean a) hcont s).intervalIntegrable 0 t
   have hconst : ∀ k : ℝ, ∫ _ in (0 : ℝ)..t, k = k * t := fun k => by
     rw [intervalIntegral.integral_const, sub_zero, smul_eq_mul, mul_comm]
   rw [slopeVol_eq_integral ha]
@@ -293,7 +305,7 @@ theorem tendsto_boundary_layerG {a : ℝ × ℝ → ℝ} (ha : Continuous a) (hp
     Tendsto (fun ρ : ℝ => ρ * ∫ s in (0 : ℝ)..1, m s * layerG (ρ * boxVol a s 1)) atTop
       (𝓝 0) := by
   have h := tendsto_concentration continuous_layerG (fun _ => abs_layerG_le) hm
-    ((continuous_slopeVol ha).comp (by fun_prop : Continuous fun s : ℝ => (s, (1 : ℝ))))
+    (continuous_left (f := slopeVol a) (continuous_slopeVol ha) 1)
     (fun s _ => slopeVol_pos ha hpos s zero_lt_one)
   rw [integral_layerG, mul_zero] at h
   simp only [boxVol_eq_mul_slopeVol]
@@ -312,7 +324,7 @@ theorem tendsto_boundary_layerG1 {a : ℝ × ℝ → ℝ} (ha : Continuous a) (h
     Tendsto (fun ρ : ℝ => ρ ^ 2 * ∫ s in (0 : ℝ)..1, s * m s * layerG1 (ρ * boxVol a s 1)) atTop
       (𝓝 0) := by
   have hγ : Continuous fun s : ℝ => slopeVol a s 1 :=
-    (continuous_slopeVol ha).comp (by fun_prop : Continuous fun s : ℝ => (s, (1 : ℝ)))
+    continuous_left (f := slopeVol a) (continuous_slopeVol ha) 1
   have hγpos : ∀ s : ℝ, 0 < slopeVol a s 1 := fun s => slopeVol_pos ha hpos s zero_lt_one
   have h := tendsto_concentration (g := fun ξ => ξ * layerG1 ξ)
     (continuous_id.mul continuous_layerG1) (fun _ => abs_mul_layerG1_le)
@@ -350,13 +362,16 @@ private theorem layer_ibp_inner {a F : ℝ × ℝ → ℝ} (ha : ContDiff ℝ 1 
           (dt F (s, t) * slopeMean a s t - F (s, t) * slopeMean (dt a) s t) /
               slopeMean a s t ^ 2 *
             (ρ * slopeVol a s t * Real.exp (-(ρ * (s * slopeVol a s t)))) := by
-  have hline : Continuous fun t : ℝ => (s, t) := by fun_prop
-  have hα : Continuous fun t => slopeMean a s t := (continuous_slopeMean ha.continuous).comp hline
+  have hα : Continuous fun t => slopeMean a s t :=
+    continuous_right (f := slopeMean a) (continuous_slopeMean ha.continuous) s
   have hα' : Continuous fun t => slopeMean (dt a) s t :=
-    (continuous_slopeMean (continuous_dt ha)).comp hline
-  have hγ : Continuous fun t => slopeVol a s t := (continuous_slopeVol ha.continuous).comp hline
-  have hFc : Continuous fun t => F (s, t) := hF.continuous.comp hline
-  have hFt : Continuous fun t => dt F (s, t) := (continuous_dt hF).comp hline
+    continuous_right (f := slopeMean (dt a)) (continuous_slopeMean (continuous_dt ha)) s
+  have hγ : Continuous fun t => slopeVol a s t :=
+    continuous_right (f := slopeVol a) (continuous_slopeVol ha.continuous) s
+  have hFc : Continuous fun t => F (s, t) :=
+    continuous_right (f := fun x y => F (x, y)) hF.continuous s
+  have hFt : Continuous fun t => dt F (s, t) :=
+    continuous_right (f := fun x y => dt F (x, y)) (continuous_dt hF) s
   have hne : ∀ t, slopeMean a s t ≠ 0 := fun t => (slopeMean_pos ha.continuous hpos s t).ne'
   have hu : ∀ t ∈ uIcc (0 : ℝ) 1, HasDerivAt (fun τ => F (s, τ) / slopeMean a s τ)
       ((dt F (s, t) * slopeMean a s t - F (s, t) * slopeMean (dt a) s t) /
@@ -380,8 +395,7 @@ private theorem layer_ibp_inner {a F : ℝ × ℝ → ℝ} (ha : ContDiff ℝ 1 
     continuous_const.mul (continuous_const.mul (hα.mul hGc))
   have hibp := intervalIntegral.integral_mul_deriv_eq_deriv_mul hu hv
     (hu'c.intervalIntegrable 0 1) (hv'c.intervalIntegrable 0 1)
-  have h0 : slopeVol a s 0 = 0 := by simp [slopeVol]
-  rw [h0] at hibp
+  rw [slopeVol_zero_right] at hibp
   simp only [mul_zero, zero_mul, sub_zero] at hibp
   have hL : ρ * ∫ t in (0 : ℝ)..1, F (s, t) * layerG (ρ * boxVol a s t) =
       -(1 / 2) * ∫ t in (0 : ℝ)..1, F (s, t) / slopeMean a s t *
@@ -425,30 +439,39 @@ theorem tendsto_layerG_double {a F : ℝ × ℝ → ℝ} (ha : ContDiff ℝ 1 a)
     have hc1 : Continuous fun s : ℝ => ∫ t in (0 : ℝ)..1, B (s, t) * e ρ (s, t) :=
       intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' hBe 0 1
     have hc2 : Continuous fun s : ℝ => F (s, 1) / slopeMean a s 1 * e ρ (s, 1) :=
-      ((hF.continuous.div hα hne).mul (he ρ)).comp
-        (by fun_prop : Continuous fun s : ℝ => (s, (1 : ℝ)))
-    rw [← swap_interval hBe 0 1 0 1, ← intervalIntegral.integral_const_mul,
-      intervalIntegral.integral_congr (g := fun s => -(1 / 2) *
-        (F (s, 1) / slopeMean a s 1 * e ρ (s, 1)) +
-        1 / 2 * ∫ t in (0 : ℝ)..1, B (s, t) * e ρ (s, t))
-        (fun s _ => layer_ibp_inner ha hpos hF ρ s),
-      intervalIntegral.integral_add ((continuous_const.mul hc2).intervalIntegrable 0 1)
-        ((continuous_const.mul hc1).intervalIntegrable 0 1),
-      intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
-      ← intervalIntegral.integral_const_mul]
-    congr 2
-    refine intervalIntegral.integral_congr fun s _ => ?_
-    simp only [e]
-    ring
+      continuous_left (f := fun x y => F (x, y) / slopeMean a x y * e ρ (x, y))
+        ((hF.continuous.div hα hne).mul (he ρ)) 1
+    have hi1 : IntervalIntegrable
+        (fun s : ℝ => -(1 / 2) * (F (s, 1) / slopeMean a s 1 * e ρ (s, 1))) volume 0 1 :=
+      (continuous_const.mul hc2).intervalIntegrable 0 1
+    have hi2 : IntervalIntegrable
+        (fun s : ℝ => 1 / 2 * ∫ t in (0 : ℝ)..1, B (s, t) * e ρ (s, t)) volume 0 1 :=
+      (continuous_const.mul hc1).intervalIntegrable 0 1
+    have hadd := intervalIntegral.integral_add hi1 hi2
+    rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul] at hadd
+    have hpt : ρ * ∫ s in (0 : ℝ)..1, F (s, 1) / slopeMean a s 1 * slopeVol a s 1 *
+        Real.exp (-(ρ * (s * slopeVol a s 1))) =
+        ∫ s in (0 : ℝ)..1, F (s, 1) / slopeMean a s 1 * e ρ (s, 1) := by
+      rw [← intervalIntegral.integral_const_mul]
+      refine intervalIntegral.integral_congr fun s _ => ?_
+      simp only [e]
+      ring
+    rw [hpt, ← swap_interval hBe 0 1 0 1, ← intervalIntegral.integral_const_mul]
+    exact (intervalIntegral.integral_congr
+      fun s _ => layer_ibp_inner ha hpos hF ρ s).trans hadd
   have hfirst : Tendsto (fun ρ : ℝ => ρ * ∫ s in (0 : ℝ)..1,
       F (s, 1) / slopeMean a s 1 * slopeVol a s 1 * Real.exp (-(ρ * (s * slopeVol a s 1)))) atTop
       (𝓝 (F (0, 1) / a (0, 1))) := by
-    have hl : Continuous fun s : ℝ => (s, (1 : ℝ)) := by fun_prop
+    have hγ1 : Continuous fun s : ℝ => slopeVol a s 1 :=
+      continuous_left (f := slopeVol a) hγ 1
+    have hm1 : Continuous fun s : ℝ => F (s, 1) / slopeMean a s 1 * slopeVol a s 1 :=
+      continuous_left (f := fun x y => F (x, y) / slopeMean a x y * slopeVol a x y)
+        ((hF.continuous.div hα hne).mul hγ) 1
     have h := tendsto_concentration (g := fun ξ => Real.exp (-ξ))
       (m := fun s => F (s, 1) / slopeMean a s 1 * slopeVol a s 1)
       (γ := fun s => slopeVol a s 1)
       (Real.continuous_exp.comp continuous_neg) (fun _ => abs_exp_le)
-      (((hF.continuous.div hα hne).mul hγ).comp hl) (hγ.comp hl)
+      hm1 hγ1
       (fun s _ => slopeVol_pos ha.continuous hpos s zero_lt_one)
     rw [integral_exp_neg_Ioi_zero, mul_one,
       mul_div_cancel_right₀ _ (slopeVol_pos ha.continuous hpos 0 zero_lt_one).ne',
@@ -506,11 +529,14 @@ theorem tendsto_layerG_double {a F : ℝ × ℝ → ℝ} (ha : ContDiff ℝ 1 a)
       nlinarith [mul_nonneg hq (Real.exp_pos (-(ρ * c * t * 1))).le]
     · refine Eventually.of_forall fun t ht => ?_
       rw [uIoc_of_le zero_le_one] at ht
-      have hl : Continuous fun s : ℝ => (s, t) := by fun_prop
+      have hγt : Continuous fun s : ℝ => slopeVol a s t :=
+        continuous_left (f := slopeVol a) hγ t
+      have hmt : Continuous fun s : ℝ => B (s, t) * slopeVol a s t :=
+        continuous_left (f := fun x y => B (x, y) * slopeVol a x y) (hB.mul hγ) t
       have h := tendsto_concentration (g := fun ξ => Real.exp (-ξ))
         (m := fun s => B (s, t) * slopeVol a s t) (γ := fun s => slopeVol a s t)
         (Real.continuous_exp.comp continuous_neg) (fun _ => abs_exp_le)
-        ((hB.mul hγ).comp hl) (hγ.comp hl)
+        hmt hγt
         (fun s _ => slopeVol_pos ha.continuous hpos s ht.1)
       rw [integral_exp_neg_Ioi_zero, mul_one,
         mul_div_cancel_right₀ _ (slopeVol_pos ha.continuous hpos 0 ht.1).ne'] at h
@@ -519,13 +545,14 @@ theorem tendsto_layerG_double {a F : ℝ × ℝ → ℝ} (ha : ContDiff ℝ 1 a)
       refine intervalIntegral.integral_congr fun s _ => ?_
       simp only [e]
       ring
-  have hl0 : Continuous fun t : ℝ => ((0 : ℝ), t) := by fun_prop
+  have hB0 : Continuous fun t : ℝ => B (0, t) :=
+    continuous_right (f := fun x y => B (x, y)) hB 0
   have hftc : ∫ t in (0 : ℝ)..1, B (0, t) = F (0, 1) / a (0, 1) - F (0, 0) / a (0, 0) := by
     have hder : ∀ t ∈ uIcc (0 : ℝ) 1,
         HasDerivAt (fun τ => F (0, τ) / slopeMean a 0 τ) (B (0, t)) t := fun t _ =>
       (hasDerivAt_dt hF 0 t).fun_div (hasDerivAt_slopeMean ha 0 t) (hne (0, t))
     rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hder
-      ((hB.comp hl0).intervalIntegrable 0 1), slopeMean_zero_left, slopeMean_zero_left]
+      (hB0.intervalIntegrable 0 1), slopeMean_zero_left, slopeMean_zero_left]
   rw [hftc] at hsecond
   have hall := (hfirst.const_mul (-(1 / 2))).add (hsecond.const_mul (1 / 2))
   have hval : -(1 / 2) * (F (0, 1) / a (0, 1)) +
