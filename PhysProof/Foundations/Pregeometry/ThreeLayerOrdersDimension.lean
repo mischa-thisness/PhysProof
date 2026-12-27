@@ -42,13 +42,14 @@ theorem valueRank_le_iff {n : ℕ} (g : Fin n → ℝ) (x y : Fin n) :
   · intro h
     by_contra hlt
     rw [not_le] at hlt
-    refine Nat.not_lt.mpr (Fin.le_def.mp h) (Finset.card_lt_card ?_)
-    refine Finset.ssubset_iff_subset_ne.mpr ⟨fun z hz => ?_, fun he => ?_⟩
-    · exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp hz).2.trans hlt⟩
-    · have hx : y ∈ Finset.univ.filter fun z => g z < g x :=
-        Finset.mem_filter.mpr ⟨Finset.mem_univ _, hlt⟩
-      rw [← he] at hx
-      exact lt_irrefl _ (Finset.mem_filter.mp hx).2
+    have hl : (valueRank g y).val < (valueRank g x).val := by
+      unfold valueRank
+      refine Finset.card_lt_card (Finset.ssubset_iff_subset_ne.mpr ⟨fun z hz => ?_, fun he => ?_⟩)
+      · exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp hz).2.trans hlt⟩
+      · have hx := (Finset.ext_iff.mp he y).mpr
+          (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hlt⟩)
+        exact lt_irrefl _ (Finset.mem_filter.mp hx).2
+    exact absurd (Fin.le_def.mp h) (Nat.not_le.mpr hl)
   · intro h
     refine Fin.mk_le_mk.mpr (Finset.card_le_card fun z hz => ?_)
     exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp hz).2.trans_le h⟩
