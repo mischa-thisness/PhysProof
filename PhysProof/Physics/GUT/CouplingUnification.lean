@@ -78,8 +78,6 @@ theorem weinbergAngle_running_eq_GUT (α_inv : ℝ) (hα : α_inv > 0) :
   rw [weinbergAngle_at_GUT α_inv hα]
   norm_num [weinbergAngle_GUT]
 
-def gutScale_estimate : ℝ := 2e16
-
 def protonLifetime_from_gut (M_GUT α_GUT m_p : ℝ) : ℝ :=
   M_GUT ^ 4 / (α_GUT ^ 2 * m_p ^ 5)
 

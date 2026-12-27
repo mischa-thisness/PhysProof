@@ -1,6 +1,5 @@
 import Mathlib.Data.Set.Insert
 import Mathlib.Logic.Relation
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Living Network (add, retract, no circular support) — Slide 24 of Tao's Math 2.0 lecture: a network of results that can be updated by adding or removing results. -/
@@ -125,15 +124,6 @@ example : Supported chainDeps (Set.univ \ {true}) false := by
 end PhysProof.ProofEconomy
 
 namespace PhysProof.ProofEconomy
-assert_no_sorry Supported.mono
-assert_no_sorry retraction_local
-assert_no_sorry supported_after_retraction
-assert_no_sorry retraction_kills_dependents
-assert_no_sorry retraction_iff
-assert_no_sorry supported_diff_iff
-assert_no_sorry Supported.acc
-assert_no_sorry acc_not_self
-assert_no_sorry no_circular_support
 assert_pure_kernel Supported.mono
 assert_pure_kernel retraction_local
 assert_pure_kernel supported_after_retraction

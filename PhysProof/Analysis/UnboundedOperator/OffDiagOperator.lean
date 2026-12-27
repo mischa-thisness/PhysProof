@@ -4,7 +4,6 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 import Mathlib.Analysis.InnerProductSpace.Dual
 import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mathlib.Util.AssertNoSorry
 
 /-! Spectral integral operator off the diagonal (OffDiagOperator) — The Reed-Simon construction of the bounded spectral integral operator from the polarised off-diagonal spectral. -/
 
@@ -419,72 +418,11 @@ theorem offDiagOp_isSelfAdjoint (E : ProjectionValuedMeasure H) (f : ℝ → ℂ
   rw [offDiagOp_inner, offDiagOp_inner]
   simp only [hf_real]
 
-example (E : ProjectionValuedMeasure H) {S : Set ℝ} (hS : MeasurableSet S) (x y : H) :
-    offDiagForm E (S.indicator fun _ => (1 : ℂ)) (indicator_one_bdd S)
-      (indicator_one_measurable hS) x y = @inner ℂ H _ x ((E.proj S).toClm y) := by
-  rw [offDiagForm_apply]
-  exact offDiagIntegral_indicator E x y hS
-
-example (E : ProjectionValuedMeasure H) {S : Set ℝ} (hS : MeasurableSet S) :
-    offDiagOp E (S.indicator fun _ => (1 : ℂ)) (indicator_one_bdd S)
-      (indicator_one_measurable hS) = (E.proj S).toClm :=
-  offDiagOp_indicator E hS _ _
-
-example (E : ProjectionValuedMeasure H) {S : Set ℝ} (hS : MeasurableSet S) :
-    ‖offDiagOp E (S.indicator fun _ => (1 : ℂ)) (indicator_one_bdd S)
-      (indicator_one_measurable hS)‖ ≤ 1 :=
-  norm_offDiagOp_le E _ _ _ fun t => by
-    calc ‖S.indicator (fun _ => (1 : ℂ)) t‖ ≤ ‖(1 : ℂ)‖ :=
-          norm_indicator_le_norm_self (fun _ => (1 : ℂ)) t
-      _ = 1 := norm_one
-
-example (E : ProjectionValuedMeasure H) :
-    offDiagOp E (fun _ => (1 : ℂ)) bdd_const_one measurable_const = 1 :=
-  offDiagOp_one E _ _
-
 end ProjectionValuedMeasure
 
 end PhysProof
 
-assert_no_sorry PhysProof.ProjectionValuedMeasure.eq_offDiagOp_of_inner
 assert_pure_kernel PhysProof.ProjectionValuedMeasure.eq_offDiagOp_of_inner
-assert_no_sorry PhysProof.ProjectionValuedMeasure.integral_scalarPVMMeasure_simpleFunc
-assert_no_sorry PhysProof.ProjectionValuedMeasure.offDiagIntegral_simpleFunc
-assert_no_sorry PhysProof.ProjectionValuedMeasure.offDiagIntegral_simpleFunc_add_right
-assert_no_sorry PhysProof.ProjectionValuedMeasure.offDiagIntegral_simpleFunc_smul_right
-assert_no_sorry PhysProof.ProjectionValuedMeasure.offDiagIntegral_simpleFunc_add_left
-assert_no_sorry PhysProof.ProjectionValuedMeasure.offDiagIntegral_simpleFunc_smul_left
-assert_no_sorry PhysProof.ProjectionValuedMeasure.sum_norm_sq_proj_fiber_le
-assert_no_sorry PhysProof.ProjectionValuedMeasure.norm_offDiagIntegral_simpleFunc_le
-assert_no_sorry PhysProof.ProjectionValuedMeasure.tendsto_integral_approxBounded
-assert_no_sorry PhysProof.ProjectionValuedMeasure.tendsto_offDiagIntegral_approxBounded
-assert_no_sorry PhysProof.ProjectionValuedMeasure.offDiagIntegral_add_right
-assert_no_sorry PhysProof.ProjectionValuedMeasure.offDiagIntegral_smul_right
-assert_no_sorry PhysProof.ProjectionValuedMeasure.offDiagIntegral_add_left
-assert_no_sorry PhysProof.ProjectionValuedMeasure.offDiagIntegral_smul_left
-assert_no_sorry PhysProof.ProjectionValuedMeasure.scalarPVMMeasure_unit_smul
-assert_no_sorry PhysProof.ProjectionValuedMeasure.offDiagIntegral_conj_symm
-assert_no_sorry PhysProof.ProjectionValuedMeasure.norm_offDiagIntegral_le_sharp
-assert_no_sorry PhysProof.ProjectionValuedMeasure.norm_offDiagIntegral_le_quadratic
-assert_no_sorry PhysProof.ProjectionValuedMeasure.bdd_conj
-assert_no_sorry PhysProof.ProjectionValuedMeasure.measurable_conj_comp
-assert_no_sorry PhysProof.ProjectionValuedMeasure.indicator_one_bdd
-assert_no_sorry PhysProof.ProjectionValuedMeasure.indicator_one_measurable
-assert_no_sorry PhysProof.ProjectionValuedMeasure.bdd_const_one
-assert_no_sorry PhysProof.ProjectionValuedMeasure.offDiagSesqAlg
-assert_no_sorry PhysProof.ProjectionValuedMeasure.offDiagForm
-assert_no_sorry PhysProof.ProjectionValuedMeasure.offDiagForm_apply
-assert_no_sorry PhysProof.ProjectionValuedMeasure.norm_offDiagForm_le
-assert_no_sorry PhysProof.ProjectionValuedMeasure.offDiagOp
-assert_no_sorry PhysProof.ProjectionValuedMeasure.offDiagOp_inner_left
-assert_no_sorry PhysProof.ProjectionValuedMeasure.offDiagOp_inner
-assert_no_sorry PhysProof.ProjectionValuedMeasure.norm_offDiagOp_le
-assert_no_sorry PhysProof.ProjectionValuedMeasure.offDiagOp_indicator
-assert_no_sorry PhysProof.ProjectionValuedMeasure.offDiagOp_one
-assert_no_sorry PhysProof.ProjectionValuedMeasure.offDiagOp_add
-assert_no_sorry PhysProof.ProjectionValuedMeasure.offDiagOp_smul
-assert_no_sorry PhysProof.ProjectionValuedMeasure.offDiagOp_adjoint
-assert_no_sorry PhysProof.ProjectionValuedMeasure.offDiagOp_isSelfAdjoint
 
 assert_pure_kernel PhysProof.ProjectionValuedMeasure.integral_scalarPVMMeasure_simpleFunc
 assert_pure_kernel PhysProof.ProjectionValuedMeasure.offDiagIntegral_simpleFunc

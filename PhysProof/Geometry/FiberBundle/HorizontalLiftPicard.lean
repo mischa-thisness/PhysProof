@@ -130,7 +130,6 @@ theorem abelianTrivConnectionData_nonempty (B E : Type*)
     Nonempty (AbelianTrivConnectionData B E) :=
   ⟨trivialAbelianTrivConnectionData B E⟩
 
-assert_no_sorry abelianTrivConnectionData_nonempty
 assert_pure_kernel abelianTrivConnectionData_nonempty
 
 noncomputable def linearDriftAbelianTrivConnectionData : AbelianTrivConnectionData ℝ ℝ where
@@ -141,7 +140,6 @@ noncomputable def linearDriftAbelianTrivConnectionData : AbelianTrivConnectionDa
 theorem linearDrift_drift :
     linearDriftAbelianTrivConnectionData.drift = fun t => t := rfl
 
-assert_no_sorry linearDrift_drift
 assert_pure_kernel linearDrift_drift
 
 theorem abelianHorizontalLift_exists [CompleteSpace E]
@@ -379,13 +377,6 @@ example : ¬ ∃ v : ℝ, HasDerivWithinAt
     (by norm_num) (by norm_num)
     (hasDerivWithinAt_const _ _ _) ?_ (by norm_num) (by norm_num)
   simpa using (hasDerivWithinAt_id ((1 : ℝ)/2) (Set.Icc ((1:ℝ)/2) 1)).sub_const (1/2 : ℝ)
-
-example : HasDerivWithinAt
-    (fun u : ℝ => if u ≤ (1/2 : ℝ) then u else u) (1 : ℝ)
-    (Set.Icc (0 : ℝ) 1) (1/2 : ℝ) := by
-  convert hasDerivWithinAt_id ((1 : ℝ)/2) (Set.Icc (0:ℝ) 1) using 1
-  funext u
-  simp
 
 theorem abelianLift_shiftedFTC_hasDerivWithinAt [CompleteSpace E]
     (D : AbelianTrivConnectionData B E) (hcont : Continuous D.drift)
@@ -769,7 +760,6 @@ assert_no_sorry abelianHorizontalLift_unique
 assert_no_sorry hasDerivWithinAt_Icc_vacuous_of_gt
 assert_no_sorry hasDerivWithinAt_Icc_vacuous_of_lt
 assert_no_sorry hasDerivWithinAt_Icc_glue
-assert_no_sorry no_hasDerivWithinAt_of_seam_velocity_mismatch
 assert_no_sorry abelianLift_shiftedFTC_hasDerivWithinAt
 assert_no_sorry abelianHorizontalLift_concat
 assert_no_sorry abelianHorizontalLift_concat_exists
@@ -779,9 +769,6 @@ assert_no_sorry exists_hasDerivWithinAt_Icc_of_windows
 assert_no_sorry exists_hasDerivWithinAt_Icc_zero_one_of_windows
 assert_no_sorry exists_isPicardLindelof_of_linear
 assert_no_sorry exists_horizontalLift_Icc_zero_one_of_linear
-assert_no_sorry exists_horizontalLift_Icc_of_linear
-assert_no_sorry horizontalLift_Icc_unique_of_linear
-assert_no_sorry horizontalLift_Icc_existsUnique_of_linear
 
 example [CompleteSpace E] (D : AbelianTrivConnectionData B E) (hcont : Continuous D.drift)
     (g₀ : E) :

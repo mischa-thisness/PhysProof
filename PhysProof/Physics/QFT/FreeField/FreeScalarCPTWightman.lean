@@ -243,28 +243,6 @@ theorem window_at_mass_parameter_zero {ε : ℝ} (hsmall : m + ε < 2 * Real.pi 
   rw [window_at_mass_parameter_empty m hm hsmall] at hv
   exact hv.symm
 
-example : ∃ (Θ : CPTOperator (ScalarFockSpace 1 one_pos)),
-    Θ.toFun (freeScalarField 1 one_pos).vacuum = (freeScalarField 1 one_pos).vacuum ∧
-    (∀ (v : ScalarFockSpace 1 one_pos), v ∈ (freeScalarField 1 one_pos).commonDomain →
-      Θ.toFun v ∈ (freeScalarField 1 one_pos).commonDomain) ∧
-    (∀ (a : MinkowskiSpace) (v : ScalarFockSpace 1 one_pos),
-      v ∈ (freeScalarField 1 one_pos).commonDomain →
-      Θ.toFun ((freeScalarField 1 one_pos).poincareRep (a, 1) v) =
-      (freeScalarField 1 one_pos).poincareRep ((-a : MinkowskiSpace), 1) (Θ.toFun v)) :=
-  cpt_conclusion_freeScalarField 1 one_pos
-
-example : ∃ v : ScalarFockSpace 1 one_pos, v ≠ 0 ∧
-    ((freeScalarField 1 one_pos).spectralMeasureH.pvm.proj
-      (Set.Icc (2 * Real.pi * 1) (2 * Real.pi * 1 + 1)) measurableSet_Icc).toClm
-        ((FreeScalarCPT.operator 1 one_pos).toFun v) =
-      (FreeScalarCPT.operator 1 one_pos).toFun v := by
-  obtain ⟨v, hv0, _, _, _, _, hw⟩ := cpt_window_freeScalarField 1 one_pos one_pos
-  exact ⟨v, hv0, hw⟩
-
-example : (freeScalarField 1 one_pos).spectralMeasureH.pvm.proj (Set.Icc 1 (1 + 1))
-    measurableSet_Icc = OrthogonalProjection.zero :=
-  window_at_mass_parameter_empty 1 one_pos (by nlinarith [Real.pi_gt_three])
-
 assert_pure_kernel poincareRep_eq
 assert_pure_kernel poincareRep_apply
 assert_pure_kernel cpt_vacuum

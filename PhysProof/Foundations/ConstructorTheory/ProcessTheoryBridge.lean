@@ -1,5 +1,4 @@
 import PhysProof.ThirdParty.DeepMind.ConstructorTheory.Examples
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Linter
 
@@ -37,9 +36,7 @@ theorem isPossibleTask_unboundedReversible_bitReset :
       bitResetUnboundedStateTask :=
   Papers.arxiv_2401_05364.isPossibleTask_unboundedReversible_bitReset
 
-assert_no_sorry not_isPossibleTask_finiteReversible_bitReset
 assert_pure_kernel not_isPossibleTask_finiteReversible_bitReset
-assert_no_sorry isPossibleTask_unboundedReversible_bitReset
 assert_pure_kernel isPossibleTask_unboundedReversible_bitReset
 
 end PhysProof.ConstructorTheory.ProcessTheory

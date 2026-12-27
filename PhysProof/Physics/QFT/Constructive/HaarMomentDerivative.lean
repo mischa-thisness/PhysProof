@@ -130,9 +130,6 @@ end PhysProof
 
 namespace PhysProof.LatticeRectangle
 assert_no_sorry hasDerivAt_pointwise
-assert_no_sorry hasDerivAt_haarMoment
-assert_no_sorry haarMoment_pos_of_zero
-assert_no_sorry haarMoment_rectangle_pos
 assert_no_sorry haarMoment_rectangle_pos_dual
 end PhysProof.LatticeRectangle
 

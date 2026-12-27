@@ -10,7 +10,6 @@ meta import PhysProof.Axioms.LiveAxiomInventory
 
 public section
 
-
 namespace PhysProof.Physics.CondensedMatter.HardSphereBEC
 
 open Filter
@@ -35,7 +34,6 @@ theorem hard_sphere_condensation_all_ground_states :
           (OAI.HardSphere.normalizedGroundProjection (N k) (L k) a ha (hG k))) atTop) :=
   OAI.HardSphere.condensation_all_ground_states
 
-assert_no_sorry hard_sphere_condensation_all_ground_states
 assert_pure_kernel hard_sphere_condensation_all_ground_states
 assert_shard_nolint_and_underscore_hyps_confined
 #lint only unusedPhysicsHyp sorryInDef in PhysProof

@@ -267,10 +267,6 @@ theorem shellMap_hasFDerivAt (m : ℝ) (hm : 0 < m) (Λ : RestrictedLorentzGroup
     change (∑ j : Fin 3, (Λ.val i.succ j.succ + Λ.val i.succ 0 *
         (p j / energy m p)) * x j) =
       (∑ j : Fin 3, Λ.val i.succ j.succ * x j) +
-        ((energy m p)⁻¹ * inner ℝ p x) * Λ.val i.succ 0
-    change (∑ j : Fin 3, (Λ.val i.succ j.succ + Λ.val i.succ 0 *
-        (p j / energy m p)) * x j) =
-      (∑ j : Fin 3, Λ.val i.succ j.succ * x j) +
         ((energy m p)⁻¹ * (∑ j : Fin 3, x j * p j)) * Λ.val i.succ 0
     simp only [Fin.sum_univ_three]
     ring
@@ -363,11 +359,6 @@ example : shellMap 3 rationalBoost 0 ≠ 0 := by
   intro h
   have := congrArg (fun p : Momentum => p 0) h
   norm_num at this
-
-example : MeasurePreserving (shellMap 3 rationalBoost) (measure 3) (measure 3) :=
-  measurePreserving_shellMap 3 (by norm_num) rationalBoost
-
-example (m : ℝ) (p : Momentum) : shellMap m 1 p = p := shellMap_one m p
 
 assert_pure_kernel transposeLorentz
 assert_pure_kernel lorentz_transpose_metric

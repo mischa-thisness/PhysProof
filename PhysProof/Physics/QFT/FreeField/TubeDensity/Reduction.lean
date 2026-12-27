@@ -337,9 +337,6 @@ theorem not_hasMassGap_of_symplecticTubeUniqueness (hu : SymplecticTubeUniquenes
   not_hasMassGap_of_oneParticleTubeDensity m hm
     ((oneParticleTubeDensity_iff_symplecticTubeUniqueness m hm).mpr hu)
 
-example {T : ℝ} (hT : 8 ≤ T) {a : MinkowskiSpace} (ha : a ∈ separatedBox) :
-    |a 0| + ‖spatialPart (a - tubeCenter T)‖ < T - 1 := diamond_margin hT ha
-
 theorem tube_collar {T : ℝ} (hT : 8 ≤ T) {t : ℝ} (ht : |t| < 55 / 4) :
     poincareActOnRegion (timeElement t) (tube T) ⊆ causalComplement box := by
   rw [timeElement, translation_region]

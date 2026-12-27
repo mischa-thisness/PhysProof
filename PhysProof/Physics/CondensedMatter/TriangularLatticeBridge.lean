@@ -10,7 +10,6 @@ meta import PhysProof.Axioms.LiveAxiomInventory
 
 public section
 
-
 namespace PhysProof.Physics.CondensedMatter.TriangularLattice
 
 noncomputable section
@@ -44,7 +43,6 @@ theorem triangular_lattice_universal_energy_minimum
         OAI.AtomicTriangular.energy g OAI.AtomicTriangular.A :=
   OAI.AtomicTriangular.universal_energy_minimum g C hg (locallyFinite_of_densityOne C hd) hd
 
-assert_no_sorry triangular_lattice_universal_energy_minimum
 assert_pure_kernel triangular_lattice_universal_energy_minimum
 assert_pure_kernel locallyFinite_of_densityOne
 assert_shard_nolint_and_underscore_hyps_confined

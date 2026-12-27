@@ -10,7 +10,6 @@ meta import PhysProof.Axioms.LiveAxiomInventory
 
 public section
 
-
 namespace PhysProof.Physics.CondensedMatter.CoulombRadii
 
 open Filter
@@ -31,7 +30,6 @@ theorem neutral_atom_outer_radii_asymptotic
       atTop (𝓝 (OAI.NeutralAtom.bTF : EReal)) :=
   OAI.NeutralAtom.generalized_outer_radii Ψ hΨ
 
-assert_no_sorry neutral_atom_outer_radii_asymptotic
 assert_pure_kernel neutral_atom_outer_radii_asymptotic
 assert_shard_nolint_and_underscore_hyps_confined
 #lint only unusedPhysicsHyp sorryInDef in PhysProof

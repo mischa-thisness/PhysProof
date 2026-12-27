@@ -235,12 +235,6 @@ theorem bh_shadow_sgra_thetag_co_lock_matches_derived :
       sgra_shadow_diameter, Set.mem_Icc] at hsgra ⊢
     exact hsgra
 
-example : 2 * Real.sqrt 27 * (m87_theta_g : ℝ) ∈ eht_m87_2019_ring_diameter_uas.interval :=
-  bh_shadow_m87_thetag_band_matches_derived.1
-
-example : 2 * Real.sqrt 27 * (sgra_theta_g : ℝ) ∈ eht_sgr_a_2022_ring_diameter_uas.interval :=
-  bh_shadow_sgra_thetag_co_lock_matches_derived.2.1
-
 noncomputable def bhshad_w7_bardeenCriticalImpact : ℝ :=
   Real.sqrt 27
 
@@ -316,13 +310,6 @@ theorem bhshad_w7_sgra_thetag_sweep_and_nesting_matches_derived :
     rw [mul_div_mul_left (sgra_theta_g : ℝ) (m87_theta_g : ℝ) (ne_of_gt hpos)]
     simp [sgra_theta_g, m87_theta_g]
     norm_num
-
-example : bhshad_w7_bardeenCriticalImpact ^ 2 = 27 :=
-  bhshad_w7_bardeen_impact_and_m87_scale_matches_derived.1
-
-example : bhshad_w7_kerrRingPrediction (sgra_theta_g : ℝ) /
-    bhshad_w7_kerrRingPrediction (m87_theta_g : ℝ) = 205 / 152 :=
-  bhshad_w7_sgra_thetag_sweep_and_nesting_matches_derived.2.1
 
 noncomputable def bhshad_w12_unlensedHorizonDiameter (theta_g : ℝ) : ℝ :=
   4 * theta_g
@@ -413,12 +400,6 @@ theorem bhshad_w12_squared_shadow_diameter_exact_rational_matches_derived :
   · rw [h108]; simp only [m87_theta_g, Set.mem_Icc]; push_cast; constructor <;> norm_num
   · rw [h108]; simp [sgra_theta_g]; norm_num
   · rw [h108]; simp only [sgra_theta_g, Set.mem_Icc]; push_cast; constructor <;> norm_num
-
-example : bhshad_w12_squaredShadowDiameter_uas2 (m87_theta_g : ℝ) = 38988 / 25 :=
-  bhshad_w12_squared_shadow_diameter_exact_rational_matches_derived.2.1
-
-example : bhshad_w12_squaredShadowDiameter_uas2 (sgra_theta_g : ℝ) = 45387 / 16 :=
-  bhshad_w12_squared_shadow_diameter_exact_rational_matches_derived.2.2.2.1
 
 noncomputable def bhshad_w16_inferredBardeenCoeff (d_uas theta_g : ℝ) : ℝ :=
   d_uas / (2 * theta_g)
@@ -698,18 +679,6 @@ theorem bhshad_w24_sgra_bardeen_interval_and_kerr_spin_width_matches_derived :
   · unfold bhshad_w7_bardeenCriticalImpact
     rw [Set.mem_Icc]
     exact ⟨by linarith [h1], by linarith [h2]⟩
-
-example : bhshad_w16_inferredBardeenCoeff
-    (eht_m87_2019_ring_diameter_uas.value : ℝ) (m87_theta_g : ℝ) = 105 / 19 :=
-  bhshad_w16_inferred_bardeen_coeff_and_eht_intervals_matches_derived.2.2.1
-
-example : bhshad_w12_squaredShadowDiameter_uas2 3.8 =
-    (27 / 4 : ℝ) * (bhshad_w12_unlensedHorizonDiameter 3.8) ^ 2 :=
-  (bhshad_w16_lensing_excess_over_horizon_and_area_gain_matches_derived.1 3.8).2
-
-example : bhshad_w12_squaredShadowDiameter_uas2 (sgra_theta_g : ℝ) -
-    bhshad_w12_squaredShadowDiameter_uas2 (m87_theta_g : ℝ) = 510867 / 400 :=
-  bhshad_w20_squared_shadow_difference_and_cross_source_area_sum_matches_derived.2.1
 
 noncomputable def bhshad_w28_squaredBardeenResidual (d_uas theta_g : ℝ) : ℝ :=
   bhshad_w20_squaredBardeenCoeff d_uas theta_g - 27

@@ -113,52 +113,8 @@ theorem freeWightman_hasMassGap : (freeWightman m hm).hasMassGap (2 * Real.pi * 
   (freeWightman_hasMassGap_iff m hm).mpr ⟨by positivity, le_rfl⟩
 
 theorem freeWightman_isNontrivial : (freeWightman m hm).isNontrivial := by
-  obtain ⟨f, hf⟩ := massShellRestriction_nonzero m hm
-  refine ⟨(), f, ?_⟩
-  change ¬ ∃ (c : ℂ), (freeWightman m hm).fieldMap () f
-    ⟨(freeWightman m hm).vacuum, (freeWightman m hm).vacuum_in_domain⟩ =
-    ⟨c • (freeWightman m hm).vacuum,
-      (freeWightman m hm).commonDomain.smul_mem c (freeWightman m hm).vacuum_in_domain⟩
-  intro ⟨c, hc⟩
-  have heq : segalFieldFn m hm f (BoseFockSpace.vacuum (OneParticleSpace m hm)) =
-      c • (BoseFockSpace.vacuum (OneParticleSpace m hm) : ScalarFockSpace m hm) :=
-    Subtype.ext_iff.mp hc
-  rw [segalFieldFn_vacuum] at heq
-  set vac := BoseFockSpace.vacuum (OneParticleSpace m hm) with hvac_def
-  set g := massShellRestriction m hm f with hg_def
-  have hc_zero : c = 0 := by
-    by_contra hc_ne
-    have h0 : (BoseFockSpace.creation (OneParticleSpace m hm) g vac).1 0 = 0 :=
-      BoseFockSpace.creation_vacuum_component _ _ 0
-    have heq0 : (BoseFockSpace.creation (OneParticleSpace m hm) g vac).1 0 =
-        (c • vac : ScalarFockSpace m hm).1 0 := congr_arg (·.1 0) heq
-    rw [h0] at heq0
-    have hvac0_ne : vac.1 0 ≠ 0 := by
-      intro h_zero
-      have hvac_zero : vac = 0 := by
-        apply lp.ext; funext n
-        match n with
-        | 0 => exact h_zero
-        | n + 1 =>
-          change (BoseFockSpace.vacuum (OneParticleSpace m hm)).1 (n + 1) = 0
-          simp only [BoseFockSpace.vacuum]
-          exact lp.single_apply_ne 2 0 _ (by omega)
-      have : ‖vac‖ = 0 := by rw [hvac_zero, norm_zero]
-      linarith [BoseFockSpace.vacuum_norm (OneParticleSpace m hm)]
-    exact hvac0_ne (smul_eq_zero.mp heq0.symm |>.resolve_left hc_ne)
-  rw [hc_zero, zero_smul] at heq
-  have hccr := BoseFockSpace.ccr_vacuum (OneParticleSpace m hm) g g
-  rw [heq, BoseFockSpace.vacuum_annihilation, BoseFockSpace.creation_zero,
-      BoseFockSpace.annihilation_zero] at hccr
-  simp only [sub_zero] at hccr
-  have h_inner_zero : (inner (𝕜 := ℂ) g g : ℂ) = 0 := by
-    by_contra h_ne
-    have hvac_ne : vac ≠ 0 := by
-      intro h; have := congr_arg (‖·‖) h
-      simp only [norm_zero] at this
-      linarith [BoseFockSpace.vacuum_norm (OneParticleSpace m hm)]
-    exact hvac_ne (smul_eq_zero.mp hccr.symm |>.resolve_left h_ne)
-  exact hf (inner_self_eq_zero.mp h_inner_zero)
+  rw [freeWightman_eq]
+  exact freeScalarField_isWightman m hm
 
 def freeRealization : WightmanRealization (theory m hm) (freeWightman m hm) where
   rep := (globalAlgebra m hm).subtype

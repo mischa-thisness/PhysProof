@@ -138,9 +138,6 @@ theorem spin10_extreme_subgroups_control :
   · apply isConnected_iff_connectedSpace.mp
     simpa only [Subgroup.coe_top] using (isConnected_univ : IsConnected (Set.univ : Set (Spin 10)))
 
-example : CompactSimpleLieGroup (Spin 10) := spin10_compactSimple
-example : ¬ ∀ g h : Spin 10, g * h = h * g := spin10_compactSimple.non_abelian
-
 assert_pure_kernel PhysProof.SOSimple
 assert_pure_kernel continuous_actionMatrix
 assert_pure_kernel continuous_toSpecialOrthogonal

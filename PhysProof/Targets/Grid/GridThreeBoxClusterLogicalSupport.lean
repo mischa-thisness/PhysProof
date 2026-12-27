@@ -82,19 +82,8 @@ private theorem basis_action (i : Fin 4) :
       exact ⟨fun v hv => (exterior_unchanged i v hv).symm, rfl⟩
   simp only [← heq, ite_and]
 
-private theorem cluster_superposition :
-    threeBoxClusterState = (1 / 2 : ℂ) • (b 0 + b 1 + b 2 - b 3) := by
-  ext x
-  change (∑ i : Fin 4, (if x = c i then (1 : ℂ) else 0) *
-    (if i = 3 then -(1 / 2) else 1 / 2)) = _
-  simp [Fin.sum_univ_four, b, productGround, PiLp.single_apply]
-  split_ifs <;> ring
-
-private theorem coherent_superposition : p = r • (b 0 + b 1) ∧ m = r • (b 2 - b 3) := by
-  rw [p, m, threeBoxClusterCoherentPlus, threeBoxClusterCoherentMinus,
-    cluster_superposition, threeBoxClusterPartner]
-  unfold r
-  constructor <;> module
+private theorem coherent_superposition : p = r • (b 0 + b 1) ∧ m = r • (b 2 - b 3) :=
+  threeBoxClusterCoherent_eq_superposition
 
 private theorem k_exchanges : kGate.apply p = m ∧ kGate.apply m = p := by
   change asMap (liftLocal S (reindexUnitary coordinates pauliUnitary).val) p = m ∧

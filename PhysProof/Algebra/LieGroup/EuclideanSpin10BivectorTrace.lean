@@ -375,11 +375,6 @@ theorem chiralBivector_ne_zero (b : Bool) (i j : Fin 10) (hij : i ≠ j) :
   rw [h,zero_mul,Matrix.trace_zero] at ht
   norm_num at ht
 
-example : Matrix.trace (chiralBivector false 0 1 * chiralBivector false 0 1) = -16 :=
-  chiralBivector_quadratic_trace false 0 1 (by decide)
-example : Matrix.trace (chiralBivector true 8 9 * chiralBivector true 8 9) = -16 :=
-  chiralBivector_quadratic_trace true 8 9 (by decide)
-
 def rotationAxis (i j : Fin 10) (t : ℝ) : Fin 10 → ℝ :=
   Real.cos t • EuclideanSpin.axis i + Real.sin t • EuclideanSpin.axis j
 

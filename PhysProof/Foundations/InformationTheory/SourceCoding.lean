@@ -257,20 +257,14 @@ example : ∃ ℓ : Fin 4 → ℕ, kraftAdmissible ℓ ∧
   simpa [robot_crossEntropyB] using
     crossEntropy_coding_theorem robotNew robotOld hq
 
-assert_no_sorry shannonCode_kraft_admissible
 assert_no_sorry shannon_length_ge
 assert_no_sorry shannon_length_lt
-assert_no_sorry source_coding_theorem
-assert_no_sorry entropy_le_expected_length
 
 assert_no_sorry crossEntropyB_eq_sum
 assert_no_sorry mismatched_length_ge
 assert_no_sorry mismatched_length_lt
-assert_no_sorry crossEntropy_coding_theorem
 assert_no_sorry klDivD_div_log_two
-assert_no_sorry robot_crossEntropyB
 assert_no_sorry robot_Hb
-assert_no_sorry robot_wasted_bits
 
 assert_pure_kernel shannonCode_kraft_admissible
 assert_pure_kernel source_coding_theorem

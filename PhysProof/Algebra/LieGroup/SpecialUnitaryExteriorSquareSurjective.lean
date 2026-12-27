@@ -431,11 +431,6 @@ theorem single_reflection_excluded (v : SpecialOrthogonalReflections.Vec 6) (hv 
     ¬ ∃ A : SpecialOrthogonalGroup 6, A.val = SpecialOrthogonalReflections.reflectionMatrix v :=
   SpecialOrthogonalReflections.reflectionMatrix_not_specialOrthogonal hv
 
-example : exteriorSpinEquiv.symm (exteriorSpinEquiv negativeIdentity) = negativeIdentity :=
-  exteriorSpinEquiv.symm_apply_apply _
-example (g : Spin 6) : exteriorSpinEquiv (exteriorSpinEquiv.symm g) = g :=
-  exteriorSpinEquiv.apply_symm_apply g
-
 assert_pure_kernel planeLeft
 assert_pure_kernel planeRight
 assert_pure_kernel plane_lt

@@ -1548,14 +1548,6 @@ example (E : BorelPVM H) {S : Set ℝ} (hS : MeasurableSet S) :
     offDiagOpB_congr E hfun _ _ measurable_const (C₂ := 0) (fun _ => by simp),
     offDiagOpB_zero]
 
-example (E : BorelPVM (⊥ : Submodule ℂ ℂ)) (f g : ℝ → ℂ) {Cf Cg Cp : ℝ}
-    (hmf : Measurable f) (hbf : ∀ t, ‖f t‖ ≤ Cf)
-    (hmg : Measurable g) (hbg : ∀ t, ‖g t‖ ≤ Cg)
-    (hmp : Measurable (fun t => g t * f t)) (hbp : ∀ t, ‖g t * f t‖ ≤ Cp) :
-    (offDiagOpB E f hmf hbf).comp (offDiagOpB E g hmg hbg)
-      = offDiagOpB E (fun t => g t * f t) hmp hbp :=
-  offDiagOpB_mul E f g hmf hbf hmg hbg hmp hbp
-
 example (E : BorelPVM H) (f g : ℝ → ℂ) {Cf Cg Cp : ℝ}
     (hmf : Measurable f) (hbf : ∀ t, ‖f t‖ ≤ Cf)
     (hmg : Measurable g) (hbg : ∀ t, ‖g t‖ ≤ Cg)
@@ -1565,35 +1557,6 @@ example (E : BorelPVM H) (f g : ℝ → ℂ) {Cf Cg Cp : ℝ}
   rw [offDiagOpB_mul E f g hmf hbf hmg hbg (hmg.mul hmf)
       (fun t => by rw [mul_comm]; exact hbp t)]
   exact offDiagOpB_congr E (funext fun t => mul_comm (g t) (f t)) _ _ _ _
-
-example (E : BorelPVM H) {S : Set ℝ} (hS : MeasurableSet S) :
-    (offDiagOpB E (fun _ => (1 : ℂ)) measurable_const
-        (fun _ => by simp : ∀ _ : ℝ, ‖(1 : ℂ)‖ ≤ 1)).comp
-        (offDiagOpB E (fun t => S.indicator (fun _ => (1 : ℂ)) t)
-          (indicatorB_one_measurable hS) (indicatorB_one_bdd S))
-      = offDiagOpB E (fun t => S.indicator (fun _ => (1 : ℂ)) t * 1)
-          ((indicatorB_one_measurable hS).mul measurable_const)
-          (C := 1) (fun t => by simpa using indicatorB_one_bdd S t) :=
-  offDiagOpB_mul E _ _ _ _ _ _ _ _
-
-example (E : BorelPVM H) {S : Set ℝ} (hS : MeasurableSet S) (x y : H) :
-    @inner ℂ H _ x
-        (offDiagOpB E (fun t => S.indicator (fun _ => (1 : ℂ)) t)
-          (indicatorB_one_measurable hS) (indicatorB_one_bdd S) y)
-      = @inner ℂ H _ x ((E.proj S hS).toClm y) := by
-  rw [offDiagOpB_inner]
-  exact offDiagIntegralB_indicator E x y hS
-
-example (E : BorelPVM H) {S : Set ℝ} (hS : MeasurableSet S) :
-    offDiagOpB E (fun t => S.indicator (fun _ => (1 : ℂ)) t)
-      (indicatorB_one_measurable hS) (indicatorB_one_bdd S) = (E.proj S hS).toClm :=
-  offDiagOpB_indicator E hS _ _
-
-example (E : BorelPVM H) {S : Set ℝ} (hS : MeasurableSet S) :
-    (E.proj S hS).toClm
-      = offDiagOpB E (fun t => S.indicator (fun _ => (1 : ℂ)) t)
-          (indicatorB_one_measurable hS) (indicatorB_one_bdd S) :=
-  eq_offDiagOpB_of_inner E _ _ _ _ (fun x y => (offDiagIntegralB_indicator E x y hS).symm)
 
 theorem inner_eq_offDiagIntegralB_of_diag (E : BorelPVM H) (f : ℝ → ℂ) (A : H →L[ℂ] H)
     (hdiag : ∀ v, @inner ℂ H _ v (A v) = ∫ t, f t ∂(scalarPVMMeasureB E v)) (x y : H) :
@@ -1672,25 +1635,12 @@ end BorelPVM
 
 end PhysProof
 
-assert_no_sorry PhysProof.BorelPVM.offDiagOpB_simpleSymbol
-assert_no_sorry PhysProof.BorelPVM.stepApprox_eq_offDiagOpB
 assert_pure_kernel PhysProof.BorelPVM.offDiagOpB_simpleSymbol
 assert_pure_kernel PhysProof.BorelPVM.stepApprox_eq_offDiagOpB
-assert_no_sorry PhysProof.BorelPVM.inner_eq_offDiagIntegralB_of_diag
-assert_no_sorry PhysProof.BorelPVM.inner_integralBoundedB_self
-assert_no_sorry PhysProof.BorelPVM.integralBoundedB_eq_offDiagOpB
 assert_pure_kernel PhysProof.BorelPVM.inner_eq_offDiagIntegralB_of_diag
 assert_pure_kernel PhysProof.BorelPVM.inner_integralBoundedB_self
 assert_pure_kernel PhysProof.BorelPVM.integralBoundedB_eq_offDiagOpB
 
-assert_no_sorry PhysProof.BorelPVM.offDiagOpB_inner
-assert_no_sorry PhysProof.BorelPVM.eq_offDiagOpB_of_inner
-assert_no_sorry PhysProof.BorelPVM.offDiagOpB_indicator
-assert_no_sorry PhysProof.BorelPVM.offDiagOpB_adjoint
-assert_no_sorry PhysProof.BorelPVM.offDiagOpB_isSelfAdjoint
-assert_no_sorry PhysProof.BorelPVM.offDiagOpB_bound_irrel
-assert_no_sorry PhysProof.BorelPVM.norm_offDiagIntegralB_le_mul
-assert_no_sorry PhysProof.BorelPVM.offDiagIntegralB_conj_symm
 assert_no_sorry PhysProof.BorelPVM.offDiagIntegralB_add_left_of_bounded
 assert_no_sorry PhysProof.BorelPVM.offDiagIntegralB_conj_smul_left
 
@@ -1726,30 +1676,6 @@ assert_pure_kernel PhysProof.BorelPVM.offDiagOpB_add
 assert_pure_kernel PhysProof.BorelPVM.offDiagOpB_const_smul
 assert_pure_kernel PhysProof.BorelPVM.offDiagOpB_neg
 assert_pure_kernel PhysProof.BorelPVM.offDiagOpB_sub
-
-assert_no_sorry PhysProof.BorelPVM.offDiagIntegralB_self
-assert_no_sorry PhysProof.BorelPVM.inner_offDiagOpB_self
-assert_no_sorry PhysProof.BorelPVM.integral_scalarPVMMeasureB_tendsto_of_dominated
-assert_no_sorry PhysProof.BorelPVM.offDiagIntegralB_tendsto_of_dominated
-assert_no_sorry PhysProof.BorelPVM.offDiagOpB_tendsto_weak
-assert_no_sorry PhysProof.BorelPVM.offDiagOpB_congr
-assert_no_sorry PhysProof.BorelPVM.proj_idemB
-assert_no_sorry PhysProof.BorelPVM.proj_mul_complB
-assert_no_sorry PhysProof.BorelPVM.proj_compl_mulB
-assert_no_sorry PhysProof.BorelPVM.offDiagOpB_proj_sandwich
-assert_no_sorry PhysProof.BorelPVM.offDiagOpB_proj_right_of
-assert_no_sorry PhysProof.BorelPVM.offDiagOpB_proj_left_of
-assert_no_sorry PhysProof.BorelPVM.offDiagOpB_commutes_proj
-assert_no_sorry PhysProof.BorelPVM.offDiagOpB_mul_const_indicator
-assert_no_sorry PhysProof.BorelPVM.MulThroughB
-assert_no_sorry PhysProof.BorelPVM.mulThroughB_all
-assert_no_sorry PhysProof.BorelPVM.offDiagOpB_mul
-assert_no_sorry PhysProof.BorelPVM.offDiagOpB_comm
-assert_no_sorry PhysProof.BorelPVM.offDiagOpB_const
-assert_no_sorry PhysProof.BorelPVM.offDiagOpB_adjoint_comp_self
-assert_no_sorry PhysProof.BorelPVM.norm_offDiagOpB_apply_sq
-assert_no_sorry PhysProof.BorelPVM.offDiagOpB_tendsto_strong
-assert_no_sorry PhysProof.BorelPVM.offDiagOpB_indicator_mul
 
 assert_pure_kernel PhysProof.BorelPVM.offDiagIntegralB_self
 assert_pure_kernel PhysProof.BorelPVM.inner_offDiagOpB_self

@@ -1,6 +1,5 @@
 import Mathlib.NumberTheory.ZetaValues
 import Mathlib.Probability.Independence.InfinitePi
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Analysis.FunctionalIntegral.EllTwoGaussian
 import PhysProof.Analysis.Measure.RapidDecreaseWhiteNoise
 import PhysProof.Util.AssertPureKernel
@@ -380,9 +379,6 @@ example (hν : Extends ν (gaussian ell2Cov ell2Cov_symm ell2Cov_nonneg)) :
 end PhysProof.RapidDecreaseWhiteNoise
 
 namespace PhysProof.RapidDecreaseWhiteNoise
-
-assert_no_sorry whiteNoise_coords_map_eq_infinitePi
-assert_no_sorry whiteNoise_weighted_law
 
 assert_pure_kernel ell2Cov_unitSeq
 assert_pure_kernel bilinGram_unitSeq

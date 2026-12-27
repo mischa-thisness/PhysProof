@@ -4,7 +4,6 @@ import Mathlib.Algebra.Order.Round
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.NumberTheory.Transcendental.Liouville.Basic
 import Mathlib.NumberTheory.Transcendental.Liouville.LiouvilleNumber
-import Mathlib.Util.AssertNoSorry
 
 /-! Cyclic Universe — Effective Liouville recurrence lower bounds and negative control. -/
 
@@ -521,13 +520,6 @@ end CyclicUniverse
 end PhysProof
 
 namespace PhysProof
-assert_no_sorry CyclicUniverse.norm_exp_I_sub_one_ge_four_mul_dist_round
-assert_no_sorry CyclicUniverse.phase_defect_le_of_psi_norm
-assert_no_sorry CyclicUniverse.algebraic_recurrence_norm_lower_bound
-assert_no_sorry CyclicUniverse.algebraic_recurrence_time_lower_bound
-assert_no_sorry CyclicUniverse.sqrt_two_recurrence_explicit_lower_bound
-assert_no_sorry CyclicUniverse.sqrt_two_recurrence_explicit_time_bound
-assert_no_sorry CyclicUniverse.liouville_breaks_polynomial_recurrence_lower_bound
 
 assert_pure_kernel CyclicUniverse.norm_exp_I_sub_one_ge_four_mul_dist_round
 assert_pure_kernel CyclicUniverse.phase_defect_le_of_psi_norm

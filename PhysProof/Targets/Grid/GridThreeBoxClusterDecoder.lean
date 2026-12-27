@@ -48,21 +48,10 @@ def threeBoxClusterDecoder :
       (Fin 2) :=
   CPTPMap.traceRight ∘ₘ CPTPMap.ofUnitary decodingUnitary ∘ₘ CPTPMap.ofEquiv tripleCoords
 
-private theorem cluster_superposition :
-    threeBoxClusterState = (1 / 2 : ℂ) • (b 0 + b 1 + b 2 - b 3) := by
-  ext x
-  change (∑ i : Fin 4, (if x = c i then (1 : ℂ) else 0) *
-    (if i = 3 then -(1 / 2) else 1 / 2)) = _
-  simp [Fin.sum_univ_four, b, productGround, PiLp.single_apply]
-  split_ifs <;> ring
-
 private theorem coherent_superposition :
     threeBoxClusterCoherentPlus = r • (b 0 + b 1) ∧
-      threeBoxClusterCoherentMinus = r • (b 2 - b 3) := by
-  rw [threeBoxClusterCoherentPlus, threeBoxClusterCoherentMinus,
-    cluster_superposition, threeBoxClusterPartner]
-  unfold r
-  constructor <;> module
+      threeBoxClusterCoherentMinus = r • (b 2 - b 3) :=
+  threeBoxClusterCoherent_eq_superposition
 
 private def amplitude (ψ : Ket (Fin 2)) : Fin 4 → ℂ :=
   ![r * ψ.vec 0, r * ψ.vec 0, r * ψ.vec 1, -(r * ψ.vec 1)]
@@ -228,7 +217,7 @@ private theorem ofEquiv_apply_m (ρ : MState (RegionConfiguration 2 S)) :
   simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.of_apply, h1]
   simp
 
-private theorem cptp_traceRight_apply {d₁ d₂ : Type*} [Fintype d₁] [DecidableEq d₁]
+theorem cptpMap_traceRight_apply {d₁ d₂ : Type*} [Fintype d₁] [DecidableEq d₁]
     [Fintype d₂] [DecidableEq d₂] (ρ : MState (d₁ × d₂)) :
     (CPTPMap.traceRight (d₁ := d₁) (d₂ := d₂)) ρ = ρ.traceRight := by
   apply MState.ext_m
@@ -243,6 +232,18 @@ private theorem cptp_traceRight_apply {d₁ d₂ : Type*} [Fintype d₁] [Decida
   simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.of_apply,
     Fintype.sum_prod_type]
   simp [ite_and, apply_ite]
+
+theorem cptpMap_ofEquiv_apply_relabel {a b : Type*} [Fintype a] [DecidableEq a]
+    [Fintype b] [DecidableEq b] (e : a ≃ b) (ρ : MState a) :
+    CPTPMap.ofEquiv e ρ = ρ.relabel e.symm := by
+  apply MState.ext_m
+  ext i j
+  change (Matrix.of (fun r s => if e s = r then (1 : ℂ) else 0) * ρ.m *
+    (Matrix.of (fun r s => if e s = r then (1 : ℂ) else 0))ᴴ) i j =
+    ρ.m (e.symm i) (e.symm j)
+  have h1 : ∀ (x : a) (k : b), e x = k ↔ x = e.symm k := fun x k => (e.eq_symm_apply).symm
+  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.of_apply, h1]
+  simp
 
 private theorem decoded_state (ψ : Ket (Fin 2)) :
     CPTPMap.ofUnitary decodingUnitary
@@ -266,7 +267,7 @@ theorem threeBoxClusterDecoder_recovers (ψ : Ket (Fin 2)) :
       (reducedMState (threeBoxClusterLogicalState ψ) (threeBoxClusterLogicalState_norm ψ)
         ({(1, 2), (1, 1), (0, 1)} : Finset (Vertex 3))) = MState.pure ψ := by
   rw [threeBoxClusterDecoder, CPTPMap.compose_eq, CPTPMap.compose_eq, decoded_state,
-    cptp_traceRight_apply, MState.traceRight_prod_eq]
+    cptpMap_traceRight_apply, MState.traceRight_prod_eq]
 
 private def phaseKet (z : ℂ) (hz : ‖z‖ = 1) : Ket (Fin 2) where
   vec := ![r, r * z]

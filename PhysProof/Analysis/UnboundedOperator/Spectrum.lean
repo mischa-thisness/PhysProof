@@ -486,97 +486,78 @@ theorem spectrum_eq_continuousSpectrum_of_pointSpectrum_empty
   rw [T.spectrum_eq_union hsa.isClosed, hpt,
     residualSpectrum_empty_of_isSelfAdjoint hsa, Set.empty_union, Set.union_empty]
 
+theorem mem_resolventSet_of_norm_mul_lt
+    (A : UnboundedOperator H)
+    (z₀ : ℂ) (hz₀ : z₀ ∈ A.resolventSet)
+    (w : ℂ) (hw : ‖w - z₀‖ * ‖A.resolvent z₀ hz₀‖ < 1) :
+    w ∈ A.resolventSet := by
+  set R₀ := A.resolvent z₀ hz₀ with hR₀_def
+  have R₀_spec := hz₀.2.choose_spec
+  have hnorm : ‖(w - z₀) • R₀‖ < 1 := by rwa [norm_smul]
+  set S := (w - z₀) • R₀ with hS_def
+  have hunit : IsUnit (1 - S) := isUnit_one_sub_of_norm_lt_one hnorm
+  obtain ⟨u, hu⟩ := hunit
+  set R_w := (↑u⁻¹ : H →L[ℂ] H).comp R₀ with hR_w_def
+  have hu_inv : ∀ v : H, (↑u : H →L[ℂ] H) ((↑u⁻¹ : H →L[ℂ] H) v) = v := by
+    intro v; show ((↑u : H →L[ℂ] H) * ↑u⁻¹) v = v; simp [u.mul_inv]
+  have hu_inv' : ∀ v : H, (↑u⁻¹ : H →L[ℂ] H) ((↑u : H →L[ℂ] H) v) = v := by
+    intro v; show ((↑u⁻¹ : H →L[ℂ] H) * ↑u) v = v; simp [u.inv_mul]
+  have hu_eq : (↑u : H →L[ℂ] H) = 1 - S := hu
+  have hR_w_fp : ∀ y : H, R_w y = R₀ (y + (w - z₀) • R_w y) := by
+    intro y
+    have h1 : (↑u : H →L[ℂ] H) (R_w y) = R₀ y := by
+      simp only [hR_w_def, ContinuousLinearMap.comp_apply]; exact hu_inv (R₀ y)
+    rw [hu_eq] at h1
+    simp only [_root_.sub_apply, _root_.one_apply_eq_self,
+      hS_def, _root_.smul_apply] at h1
+    rw [map_add, map_smul]
+    exact sub_eq_iff_eq_add.mp h1
+  have hinj₀ := hz₀.1.1
+  have hsurj : ∀ y : H, ∃ x₀ : A.domain,
+      A.shiftByScalar w x₀ = y ∧ R_w y = (↑x₀ : H) := by
+    intro y
+    obtain ⟨x₀, hx₀_shift, hR₀_eq⟩ := R₀_spec (y + (w - z₀) • R_w y)
+    have hRx₀ : R_w y = (↑x₀ : H) := (hR_w_fp y).trans hR₀_eq
+    refine ⟨x₀, ?_, hRx₀⟩
+    simp only [UnboundedOperator.shiftByScalar, LinearMap.coe_mk, AddHom.coe_mk] at hx₀_shift ⊢
+    rw [hRx₀] at hx₀_shift
+    have h := sub_eq_iff_eq_add.mp hx₀_shift
+    rw [h, sub_smul]; abel
+  constructor
+  · constructor
+    ·
+      intro a b hab
+      have hsub : A.shiftByScalar w (a - b) = 0 := by rw [map_sub, hab, sub_self]
+      have hrel : A.shiftByScalar z₀ (a - b) = (w - z₀) • (↑(a - b) : H) := by
+        simp only [UnboundedOperator.shiftByScalar, LinearMap.coe_mk, AddHom.coe_mk] at hsub ⊢
+        have : A.toFun (a - b) = w • (↑(a - b) : H) := sub_eq_zero.mp hsub
+        rw [this, sub_smul]
+      obtain ⟨xab, hxab_shift, hxab_R⟩ := R₀_spec (A.shiftByScalar z₀ (a - b))
+      change R₀ (A.shiftByScalar z₀ (a - b)) = ↑xab at hxab_R
+      have hxab_eq : xab = a - b := hinj₀ (by rw [hxab_shift])
+      have hfp : (↑(a - b) : H) = S (↑(a - b) : H) := by
+        have h1 : (↑xab : H) = ↑(a - b) := congr_arg Subtype.val hxab_eq
+        have h2 : R₀ ((w - z₀) • (↑(a - b) : H)) = ↑(a - b) := by
+          rw [← hrel, hxab_R, h1]
+        rw [hS_def, _root_.smul_apply, ← map_smul R₀ (w - z₀), h2]
+      have hzero : (↑u : H →L[ℂ] H) (↑(a - b) : H) = 0 := by
+        rw [hu_eq]; simp only [_root_.sub_apply, _root_.one_apply_eq_self]
+        exact sub_eq_zero.mpr hfp
+      have hcoe : (↑(a - b) : H) = 0 := by rw [← hu_inv' (↑(a - b) : H), hzero, map_zero]
+      rw [Submodule.coe_sub] at hcoe
+      exact Subtype.ext (sub_eq_zero.mp hcoe)
+    · intro y; exact ⟨(hsurj y).choose, (hsurj y).choose_spec.1⟩
+  · exact ⟨R_w, fun y => ⟨(hsurj y).choose, (hsurj y).choose_spec⟩⟩
+
 theorem resolventSet_isOpen {T : UnboundedOperator H} :
     IsOpen T.resolventSet := by
   rw [Metric.isOpen_iff]
   intro z₀ hz₀
-  set R₀ := T.resolvent z₀ hz₀
-  have R₀_spec := hz₀.2.choose_spec
-  have hinj₀ := hz₀.1.1
-  by_cases hR₀ : ‖R₀‖ = 0
-  ·
-    refine ⟨1, one_pos, fun w _ => ?_⟩
-    have hR₀_zero : R₀ = 0 := (ContinuousLinearMap.opNorm_zero_iff R₀).mp hR₀
-    have R₀_spec' : ∀ y : H, ∃ x : T.domain,
-        T.shiftByScalar z₀ x = y ∧ R₀ y = (↑x : H) := R₀_spec
-    have hH_trivial : ∀ y : H, y = 0 := by
-      intro y
-      obtain ⟨x, hx_shift, hx_R⟩ := R₀_spec' y
-      have hR₀y : R₀ y = 0 := by rw [hR₀_zero]; simp
-      rw [hR₀y] at hx_R
-      have hx_zero : x = 0 := Subtype.ext hx_R.symm
-      rw [hx_zero, map_zero] at hx_shift
-      exact hx_shift.symm
-    haveI : Subsingleton H := subsingleton_of_forall_eq 0 hH_trivial
-    haveI : Subsingleton T.domain := ⟨fun a b => Subtype.ext (Subsingleton.elim _ _)⟩
-    exact ⟨⟨fun _ _ _ => Subsingleton.elim _ _,
-            fun y => ⟨0, by rw [map_zero, Subsingleton.elim y 0]⟩⟩,
-           0, fun y => ⟨0, by rw [map_zero, Subsingleton.elim y 0],
-                            by simp⟩⟩
-  ·
-    have hR₀_pos : 0 < ‖R₀‖ := lt_of_le_of_ne (norm_nonneg _) (Ne.symm hR₀)
-    refine ⟨‖R₀‖⁻¹, inv_pos.mpr hR₀_pos, fun w hw => ?_⟩
-    simp only [Metric.mem_ball, Complex.dist_eq] at hw
-    have hnorm : ‖(w - z₀) • R₀‖ < 1 := by
-      rw [norm_smul]
-      calc ‖w - z₀‖ * ‖R₀‖ < ‖R₀‖⁻¹ * ‖R₀‖ := by exact mul_lt_mul_of_pos_right hw hR₀_pos
-        _ = 1 := inv_mul_cancel₀ hR₀
-    set S := (w - z₀) • R₀ with hS_def
-    have hunit : IsUnit (1 - S) := isUnit_one_sub_of_norm_lt_one hnorm
-    obtain ⟨u, hu⟩ := hunit
-    set R_w := (↑u⁻¹ : H →L[ℂ] H).comp R₀ with hR_w_def
-    have hu_inv : ∀ v : H, (↑u : H →L[ℂ] H) ((↑u⁻¹ : H →L[ℂ] H) v) = v := by
-      intro v; show ((↑u : H →L[ℂ] H) * ↑u⁻¹) v = v; simp [u.mul_inv]
-    have hu_inv' : ∀ v : H, (↑u⁻¹ : H →L[ℂ] H) ((↑u : H →L[ℂ] H) v) = v := by
-      intro v; show ((↑u⁻¹ : H →L[ℂ] H) * ↑u) v = v; simp [u.inv_mul]
-    have hu_eq : (↑u : H →L[ℂ] H) = 1 - S := hu
-    have hR_w_fp : ∀ y : H, R_w y = R₀ (y + (w - z₀) • R_w y) := by
-      intro y
-      have h1 : (↑u : H →L[ℂ] H) (R_w y) = R₀ y := by
-        simp only [hR_w_def, ContinuousLinearMap.comp_apply]; exact hu_inv (R₀ y)
-      rw [hu_eq] at h1
-      simp only [_root_.sub_apply, _root_.one_apply_eq_self,
-        hS_def, _root_.smul_apply] at h1
-      rw [map_add, map_smul]
-      exact sub_eq_iff_eq_add.mp h1
-    have hsurj : ∀ y : H, ∃ x₀ : T.domain,
-        T.shiftByScalar w x₀ = y ∧ R_w y = (↑x₀ : H) := by
-      intro y
-      obtain ⟨x₀, hx₀_shift, hR₀_eq⟩ := R₀_spec (y + (w - z₀) • R_w y)
-      have hRx₀ : R_w y = (↑x₀ : H) := (hR_w_fp y).trans hR₀_eq
-      refine ⟨x₀, ?_, hRx₀⟩
-      simp only [shiftByScalar, LinearMap.coe_mk, AddHom.coe_mk] at hx₀_shift ⊢
-      rw [hRx₀] at hx₀_shift
-      have h := sub_eq_iff_eq_add.mp hx₀_shift
-      rw [h, sub_smul]; abel
-    constructor
-    ·
-      constructor
-      ·
-        intro a b hab
-        have hsub : T.shiftByScalar w (a - b) = 0 := by rw [map_sub, hab, sub_self]
-        have hrel : T.shiftByScalar z₀ (a - b) = (w - z₀) • (↑(a - b) : H) := by
-          simp only [shiftByScalar, LinearMap.coe_mk, AddHom.coe_mk] at hsub ⊢
-          have : T.toFun (a - b) = w • (↑(a - b) : H) := sub_eq_zero.mp hsub
-          rw [this, sub_smul]
-        obtain ⟨xab, hxab_shift, hxab_R⟩ := R₀_spec (T.shiftByScalar z₀ (a - b))
-        change R₀ (T.shiftByScalar z₀ (a - b)) = ↑xab at hxab_R
-        have hxab_eq : xab = a - b := hinj₀ (by rw [hxab_shift])
-        have hfp : (↑(a - b) : H) = S (↑(a - b) : H) := by
-          have h1 : (↑xab : H) = ↑(a - b) := congr_arg Subtype.val hxab_eq
-          have h2 : R₀ ((w - z₀) • (↑(a - b) : H)) = ↑(a - b) := by
-            rw [← hrel, hxab_R, h1]
-          rw [hS_def, _root_.smul_apply, ← map_smul R₀ (w - z₀), h2]
-        have hzero : (↑u : H →L[ℂ] H) (↑(a - b) : H) = 0 := by
-          rw [hu_eq]; simp only [_root_.sub_apply, _root_.one_apply_eq_self]
-          exact sub_eq_zero.mpr hfp
-        have hcoe : (↑(a - b) : H) = 0 := by rw [← hu_inv' (↑(a - b) : H), hzero, map_zero]
-        rw [Submodule.coe_sub] at hcoe
-        exact Subtype.ext (sub_eq_zero.mp hcoe)
-      ·
-        intro y; exact ⟨(hsurj y).choose, (hsurj y).choose_spec.1⟩
-    ·
-      exact ⟨R_w, fun y => ⟨(hsurj y).choose, (hsurj y).choose_spec⟩⟩
+  have hpos : 0 < ‖T.resolvent z₀ hz₀‖ + 1 := by positivity
+  refine ⟨1 / (‖T.resolvent z₀ hz₀‖ + 1), one_div_pos.mpr hpos, fun w hw => ?_⟩
+  rw [Metric.mem_ball, dist_eq_norm, lt_div_iff₀ hpos] at hw
+  exact T.mem_resolventSet_of_norm_mul_lt z₀ hz₀ w
+    (by nlinarith [norm_nonneg (w - z₀)])
 
 end UnboundedOperator
 

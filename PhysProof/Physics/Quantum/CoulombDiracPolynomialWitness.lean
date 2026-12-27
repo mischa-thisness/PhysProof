@@ -235,7 +235,6 @@ theorem hydrogen_four_levels_exist {a : ℝ} (ha : 0 < a) (ha1 : a < 1) :
 example : Nonempty (RegularPolynomialLevel (3 / 5) 5 1) :=
   ⟨hydrogen6PHalfLevel (by norm_num) (by norm_num)⟩
 
-assert_no_sorry hydrogen_four_levels_exist
 assert_pure_kernel hydrogen_four_levels_exist
 assert_pure_kernel finitePolynomialLevel
 assert_pure_kernel finitePolynomialLevel_degree

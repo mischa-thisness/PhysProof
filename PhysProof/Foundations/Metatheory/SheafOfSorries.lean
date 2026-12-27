@@ -52,11 +52,6 @@ def triangleDAG : ModuleDAG where
   imports := CechSet.TriangleWitness.edges
   acyclic := CechSet.TriangleWitness.edges_irrefl
 
-def emptyDAG : ModuleDAG where
-  modules := []
-  imports := fun _ _ => False
-  acyclic := fun _ h => h
-
 def tetrahedronDAG : ModuleDAG where
   modules := CechSet.TetrahedronWitness.tops
   imports := CechSet.TetrahedronWitness.edges
@@ -72,15 +67,6 @@ theorem H1_cech_blocked_unconditional :
   refine iff_of_true CechSet.TriangleWitness.h1Nontrivial_triangle ?_
   exact ⟨"a", by change "a" ∈ CechSet.TriangleWitness.tops; decide,
     ("blocked_exhibit", ProofKind.specified), by simp, rfl⟩
-
-theorem H2_cech_cornucopia_satisfiable :
-    ∃ (G : ModuleDAG) (classify : ClassifierRestriction),
-      H2CechCornucopia G classify := by
-  refine ⟨emptyDAG, fun _ => [], ?_⟩
-  unfold H2CechCornucopia
-  refine iff_of_false (CechSet.h2_trivial_nil _ _) ?_
-  rintro ⟨m, hm, -⟩
-  simp [emptyDAG] at hm
 
 theorem H2_cech_cornucopia_unconditional :
     ∃ (G : ModuleDAG) (classify : ClassifierRestriction),

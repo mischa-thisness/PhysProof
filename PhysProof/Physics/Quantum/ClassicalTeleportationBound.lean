@@ -205,8 +205,6 @@ theorem classical_teleportation_optimal :
 example : IdentityChannel.IsState (pauliChannel.map (pauliInput 0)) :=
   pauliChannel.map_state _ ⟨(pauliInput_pure 0).1, (pauliInput_pure 0).2.1⟩
 
-example : sixStateFidelity pauliChannel = 2/3 := pauliChannel_sixStateFidelity
-
 assert_pure_kernel individual_input_can_exceed_ceiling
 assert_pure_kernel Channel.map_state
 assert_pure_kernel Channel.toCPTP

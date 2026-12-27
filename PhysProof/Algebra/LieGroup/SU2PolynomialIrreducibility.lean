@@ -304,7 +304,4 @@ assert_pure_kernel circle_preserves_highestLine
 assert_pure_kernel mixer_leaves_highestLine
 assert_pure_kernel diagonal_only_control
 
-example : Representation.IsIrreducible (representation 1) := representation_irreducible 1
-example : Representation.IsIrreducible (representation 2) := representation_irreducible 2
-
 end PhysProof.SU2PolynomialIrreducibility

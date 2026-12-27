@@ -119,10 +119,6 @@ theorem spin10_noSmallSubgroups :
       ∀ H : Subgroup (Spin 10), (H : Set (Spin 10)) ⊆ U → H = ⊥ :=
   spin_noSmallSubgroups 10
 
-example : CompactSpace (Spin 10) := inferInstance
-example : ConnectedSpace (Spin 10) := inferInstance
-example : ¬ ∀ g h : Spin 10, g * h = h * g := spin10_not_commutative
-
 assert_pure_kernel vectorActionCLM
 assert_pure_kernel continuous_vectorActionCLM
 assert_pure_kernel vectorActionCLM_eq_one_iff

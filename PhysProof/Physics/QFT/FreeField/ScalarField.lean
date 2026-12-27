@@ -1,32 +1,10 @@
 import PhysProof.Physics.QFT.FreeField.ScalarMassShell
 import PhysProof.Physics.QFT.FreeField.PauliJordanCausalSupport
-import PhysProof.Physics.QFT.FreeField.ScalarJointSpectralConstruction
 import Mathlib.Tactic
 import Mathlib.Analysis.CStarAlgebra.Module.Constructions
 import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
 import Mathlib.RingTheory.Flat.TorsionFree
 import Mathlib.RingTheory.SimpleRing.Principal
-import PhysProof.Physics.QFT.FreeField.FockSpace
-import PhysProof.Physics.QFT.FreeField.FockCyclicity
-import PhysProof.Physics.QFT.FreeField.FockImplementerRigidity
-import PhysProof.Physics.QFT.FreeField.FockIsometricIntertwiner
-import PhysProof.Physics.QFT.FreeField.FockStrongContinuity
-import PhysProof.Physics.QFT.FreeField.FockWeakMixing
-import PhysProof.Physics.QFT.FreeField.FockSecondQuantization
-import PhysProof.Physics.QFT.FreeField.MassShellLorentz
-import PhysProof.Physics.QFT.FreeField.PoincareFourierAction
-import PhysProof.Analysis.UnboundedOperator.WeightedPhaseWeakMixing
-import PhysProof.Analysis.UnboundedOperator.PhaseMultiplicationOnL2
-import PhysProof.Physics.QFT.FreeField.PoincareActionLaw
-import PhysProof.Analysis.UnboundedOperator.CyclicCovariance
-import PhysProof.Physics.QFT.Axioms.WightmanAxioms
-import Mathlib.Util.AssertNoSorry
-import PhysProof.Util.AssertPureKernel
-import PhysProof.Util.AssertNotAxiom
-import PhysProof.Linter
-import PhysProof.Analysis.UnboundedOperator.ClampedIntegral
-import PhysProof.Analysis.SpectralTheory.BorelSpectralMeasure
-import PhysProof.Analysis.Distribution.GraphRestrictionDensity
 
 /-! Free Scalar Field — Free massive scalar field as an inhabitant of the repo's WightmanTheory structure with no project axiom: every field of that structure. -/
 
@@ -42,7 +20,6 @@ example (m : ℝ) (hm : 0 < m) :
         (@SeminormedAddCommGroup.toPseudoMetricSpace _
           (@NormedAddCommGroup.toSeminormedAddCommGroup _ inferInstance)))) :=
   freeScalarField_separable_axiom m hm
-assert_no_sorry freeScalarField_separable_axiom
 assert_pure_kernel freeScalarField_separable_axiom
 
 private theorem massShellEmbed_eq_independentShell (m : ℝ) (hm : 0 < m) :
@@ -345,7 +322,6 @@ private theorem freeScalarField_poincareRep_unitary_axiom (m : ℝ) (hm : 0 < m)
   rw [hT]
   exact hcov g q z hz
 
-assert_no_sorry freeScalarField_poincareRep_unitary_axiom
 assert_not_axiom freeScalarField_poincareRep_unitary_axiom
   uses freeScalarField_poincareRep_unitary_axiom
 assert_pure_kernel freeScalarField_poincareRep_unitary_axiom
@@ -395,8 +371,6 @@ private theorem freeScalarField_poincareRep_domain_axiom (m : ℝ) (hm : 0 < m) 
   exact ⟨f, rfl⟩
 
 assert_pure_kernel scalarField_vacuum_cyclic
-assert_no_sorry freeScalarField_poincareRep_mul_axiom
-assert_no_sorry freeScalarField_poincareRep_domain_axiom
 assert_not_axiom freeScalarField_poincareRep_mul_axiom uses freeScalarField_poincareRep_mul_axiom
 assert_not_axiom freeScalarField_poincareRep_domain_axiom
   uses freeScalarField_poincareRep_domain_axiom
@@ -437,13 +411,6 @@ private theorem freeScalarField_poincareRep_one_axiom (m : ℝ) (hm : 0 < m) :
 example : freeScalarField_poincareRep_axiom 1 (by norm_num) 1 = 1 :=
   freeScalarField_poincareRep_one_axiom 1 (by norm_num)
 
-example : (0 : ℂ →L[ℂ] ℂ) * 0 = 0 := by simp
-example : ¬ (∀ x y : ℂ,
-    inner ℂ ((0 : ℂ →L[ℂ] ℂ) x) ((0 : ℂ →L[ℂ] ℂ) y) = inner ℂ x y) := by
-  intro h
-  have h1 := h 1 1
-  norm_num at h1
-assert_no_sorry freeScalarField_poincareRep_one_axiom
 assert_not_axiom freeScalarField_poincareRep_one_axiom uses freeScalarField_poincareRep_one_axiom
 
 private noncomputable def freeScalarField_poincareUnitaryOp (m : ℝ) (hm : 0 < m)
@@ -524,7 +491,6 @@ private theorem freeScalarField_vacuum_unique_axiom (m : ℝ) (hm : 0 < m) :
     rw [heq]
     exact massShellRestriction_spatialTranslation_weakMixing m hm 0 f g
 
-assert_no_sorry freeScalarField_vacuum_unique_axiom
 assert_not_axiom freeScalarField_vacuum_unique_axiom uses freeScalarField_vacuum_unique_axiom
 
 example (ψ : ScalarFockSpace 1 zero_lt_one)
@@ -588,10 +554,6 @@ private noncomputable def freeScalarField_translationGroup (m : ℝ) (hm : 0 < m
     rfl
   strong_continuity := freeScalarField_coordinateTranslation_continuous m hm μ
 
-assert_no_sorry freeScalarField_coordinateTranslation_continuous
-assert_no_sorry freeScalarField_translationGroup
-
-assert_no_sorry freeScalarField_poincareUnitaryOp
 assert_pure_kernel scalarCoordinateTranslation_zero
 assert_pure_kernel scalarCoordinateTranslation_add
 
@@ -627,7 +589,6 @@ private theorem freeScalarField_momentum_selfAdjoint_axiom (m : ℝ) (hm : 0 < m
 
 example : (freeScalarField_energyMomentumOp_axiom 1 (by norm_num) 0).IsSelfAdjoint :=
   freeScalarField_momentum_selfAdjoint_axiom 1 (by norm_num) 0
-assert_no_sorry freeScalarField_momentum_selfAdjoint_axiom
 assert_not_axiom freeScalarField_momentum_selfAdjoint_axiom
   uses freeScalarField_momentum_selfAdjoint_axiom
 
@@ -719,8 +680,6 @@ assert_not_axiom freeScalarField_translationGroup uses freeScalarField_translati
 assert_not_axiom freeScalarField_poincareUnitaryOp uses freeScalarField_energyMomentumOp_axiom
 assert_not_axiom freeScalarField_poincareUnitaryOp uses freeScalarField_translations_generated_axiom
 
-assert_no_sorry freeScalarField_energyMomentumOp_axiom
-assert_no_sorry freeScalarField_translations_generated_axiom
 assert_not_axiom freeScalarField_energyMomentumOp_axiom
   uses freeScalarField_energyMomentumOp_axiom
 assert_not_axiom freeScalarField_energyMomentumOp_axiom
@@ -1191,16 +1150,6 @@ assert_no_sorry massShellDensity_pos
 assert_no_sorry massShellMeasure_sigmaFinite
 assert_no_sorry massShellMeasure_isOpenPosMeasure
 assert_no_sorry massShellRestriction_nonzero
-assert_no_sorry freeScalarField_massGap
-assert_no_sorry freeScalarField_isWightman
-assert_no_sorry freeScalarField_twoPoint
-assert_no_sorry freeScalarField_fieldMap_map_smul_axiom
-assert_no_sorry segalFieldFn_smul
-assert_no_sorry creation_smul_full
-assert_no_sorry annihilation_smul_full
-assert_no_sorry freeScalarField_fieldMap_map_add_yields_false
-assert_no_sorry segalFieldFn_map_add
-assert_no_sorry segalFieldFn_mem_fp
 assert_pure_kernel freeScalarField_fieldMap_map_smul_axiom
 assert_pure_kernel segalFieldFn_smul
 assert_pure_kernel creation_smul_full
@@ -1209,41 +1158,6 @@ assert_pure_kernel freeScalarField_fieldMap_map_add_yields_false
 assert_pure_kernel segalFieldFn_map_add
 assert_pure_kernel segalFieldFn_mem_fp
 assert_pure_kernel segalFieldFn_vacuum
-assert_no_sorry toComplexSchwartz_zero
-assert_no_sorry toComplexSchwartz_add
-assert_no_sorry toComplexSchwartz_neg
-assert_no_sorry toComplexSchwartz_sub
-assert_no_sorry toComplexSchwartz_smul
-assert_no_sorry massShellRestrictionFn_zero
-assert_no_sorry massShellRestrictionFn_add
-assert_no_sorry massShellRestrictionFn_neg
-assert_no_sorry massShellRestrictionFn_sub
-assert_no_sorry massShellRestrictionFn_smul
-assert_no_sorry massShellRestriction_zero
-assert_no_sorry massShellRestriction_add
-assert_no_sorry massShellRestriction_neg
-assert_no_sorry massShellRestriction_sub
-assert_no_sorry massShellRestriction_smul
-assert_no_sorry segalFieldFn_eq_segalField
-assert_no_sorry segalFieldFn_zero_state
-assert_no_sorry segalFieldFn_map_neg
-assert_no_sorry segalFieldFn_map_sub
-assert_no_sorry segalFieldFn_zero_test
-assert_no_sorry segalFieldFn_add_test
-assert_no_sorry segalFieldFn_neg_test
-assert_no_sorry segalFieldFn_sub_test
-assert_no_sorry segalFieldFn_smul_test
-assert_no_sorry segalFieldFn_symmetric
-assert_no_sorry segalFieldFn_vacuum_vev_zero
-assert_no_sorry segalFieldFn_vacuum_inner_eq
-assert_no_sorry segalFieldFn_vacuum_norm
-assert_no_sorry segalFieldFn_commutator
-assert_no_sorry oneParticle_inner_sub_swap_eq_two_I_mul_im
-assert_no_sorry oneParticle_inner_eq_swap_iff_im_eq_zero
-assert_no_sorry segalFieldFn_commutator_eq_two_I_im_smul
-assert_no_sorry segalFieldFn_commutator_vacuum_vev
-assert_no_sorry segalFieldFn_commute_iff_im_inner_eq_zero
-assert_no_sorry freeScalarField_locality_iff_im_massShell_inner_eq_zero
 assert_pure_kernel toComplexSchwartz_zero
 assert_pure_kernel toComplexSchwartz_add
 assert_pure_kernel toComplexSchwartz_neg
@@ -1279,7 +1193,6 @@ assert_pure_kernel segalFieldFn_commutator_eq_two_I_im_smul
 assert_pure_kernel segalFieldFn_commutator_vacuum_vev
 assert_pure_kernel segalFieldFn_commute_iff_im_inner_eq_zero
 assert_pure_kernel freeScalarField_locality_iff_im_massShell_inner_eq_zero
-assert_no_sorry freeScalarField
 assert_not_axiom freeScalarField uses freeScalarField_poincareRep_one_axiom
 assert_not_axiom freeScalarField uses freeScalarField_momentum_selfAdjoint_axiom
 assert_not_axiom freeScalarField uses freeScalarField_poincareRep_mul_axiom

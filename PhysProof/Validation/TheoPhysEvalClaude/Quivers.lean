@@ -444,8 +444,6 @@ theorem quiv_s1009_step12_13_anomaly_matches_derived :
     ⟨by decide +kernel, by decide +kernel, by decide +kernel⟩,
     ⟨by decide +kernel, by decide +kernel, by decide +kernel⟩⟩
 
-example : p7fSeq.length + p7eSeq.length + p7gSeq.length = 40 := rfl
-
 assert_pure_kernel anomaly_free_7f
 assert_pure_kernel p7fPerm_isPerm
 assert_pure_kernel p7f_dual

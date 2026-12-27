@@ -1,5 +1,4 @@
 import PhysProof.Physics.QFT.Constructive.WilsonTorusSymmetry
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Individual SU(2) plaquette signs on finite tori — Establishes that for every dimension at least two and side length at least two. -/
@@ -224,12 +223,6 @@ example (p : TorusPlaq 2 2) :
   rw [rank_one_plaqExpectation]
   norm_num
 
-assert_no_sorry first_isolated
-assert_no_sorry torusAction_nonconstant
-assert_no_sorry torusAction_variance_pos
-assert_no_sorry torusPlaquetteReading_strictMono
-assert_no_sorry plaqExpectation_pos
-assert_no_sorry rank_one_plaqExpectation
 assert_pure_kernel first_isolated
 assert_pure_kernel plaqObservable_centerFlip
 assert_pure_kernel plaqExpectation_zero

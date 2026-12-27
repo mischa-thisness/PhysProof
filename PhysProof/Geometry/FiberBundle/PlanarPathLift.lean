@@ -462,10 +462,6 @@ theorem eqOn_const_of_horizontalAlong_zero {T : ℝ} (γ : C1PathOn T) {g : ℝ 
 
 end ContinuousPlanarConnection
 
-example : EqOn (fun _ : ℝ => quatI) (fun _ : ℝ => quatI) (Icc (0 : ℝ) 1) :=
-  linearConnection.eqOn_const_of_horizontalAlong_const 0 0
-    (linearConnection.horizontalAlong_const 1 0 0 quatI)
-
 assert_pure_kernel C1PathOn.hasDerivWithinAt
 assert_pure_kernel C1PathOn.continuousOn
 assert_pure_kernel BoundedC1Path.onInterval

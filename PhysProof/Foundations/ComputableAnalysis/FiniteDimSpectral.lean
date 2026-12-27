@@ -422,8 +422,6 @@ theorem no_eigenvalue_labelling_matches_countEigsBelow :
   rw [← he, ← he, countEigsBelow_sturm_neg_one, countEigsBelow_sturm_below] at hcard
   omega
 
-assert_no_sorry no_eigenvalue_labelling_matches_countEigsBelow
-assert_no_sorry countEigsBelow_not_monotone
 assert_pure_kernel no_eigenvalue_labelling_matches_countEigsBelow
 assert_pure_kernel countEigsBelow_not_monotone
 assert_pure_kernel countEigsBelow_sturm_neg_one
@@ -650,8 +648,6 @@ theorem bisectNth_converges_to_ith_hypothesis_yields_false
   rw [computableEigenvalues_sturm_one] at hh
   simp [sturmSpectrumSorted] at hh
 
-assert_no_sorry bisectLimit_is_eigenvalue_hypothesis_yields_false
-assert_no_sorry bisectNth_converges_to_ith_hypothesis_yields_false
 assert_pure_kernel bisectLimit_is_eigenvalue_hypothesis_yields_false
 assert_pure_kernel bisectNth_converges_to_ith_hypothesis_yields_false
 assert_pure_kernel computableEigenvalues_sturm_one
@@ -687,9 +683,6 @@ theorem hminors_forall_threshold_unsatisfiable
   rw [Matrix.det_fin_one]
   simp [Fin.castLE]
 
-assert_no_sorry sturmCounterexample_not_unreducedTridiagonal
-assert_no_sorry pathTridiag3_isUnreducedTridiagonal
-assert_no_sorry hminors_forall_threshold_unsatisfiable
 assert_pure_kernel sturmCounterexample_not_unreducedTridiagonal
 assert_pure_kernel pathTridiag3_isUnreducedTridiagonal
 assert_pure_kernel hminors_forall_threshold_unsatisfiable
@@ -1054,15 +1047,6 @@ theorem bisectNth_converges_to_ith_of_sturm {n : ℕ} (H : RatHermitian n)
   bisectNth_converges_to_ith_of_sturm_enum H hn i eigenvalues_sorted hsorted hspec hcount
     (isSturmCount_of_eigenvalues H eigenvalues_sorted hspec hcount hsturm)
 
-assert_no_sorry spectrum_mem_gershgorin_bracket
-assert_no_sorry RatHermitian.mem_spectrum_toComplexMatrix_iff
-assert_no_sorry bisectInterval_count_invariant
-assert_no_sorry ComputableReal.toReal_eq_of_approx_near
-assert_no_sorry bisectLimit_mem_spectrum_of_sturm_enum
-assert_no_sorry bisectLimit_is_eigenvalue_of_sturm
-assert_no_sorry bisectNth_converges_to_ith_of_sturm_enum
-assert_no_sorry card_filter_lt_eq_eigenvalues
-assert_no_sorry bisectNth_converges_to_ith_of_sturm
 assert_pure_kernel spectrum_mem_gershgorin_bracket
 assert_pure_kernel RatHermitian.mem_spectrum_toComplexMatrix_iff
 assert_pure_kernel bisectInterval_count_invariant
@@ -1896,9 +1880,6 @@ theorem bisectNth_converges_to_ith {n : ℕ} (H : RatHermitian n)
   bisectNth_converges_to_ith_of_sturm H hn i eigenvalues_sorted hsorted hspec hcount
     (sturm_count_of_unreducedTridiagonal H htri)
 
-assert_no_sorry sturm_count_of_unreducedTridiagonal
-assert_no_sorry bisectLimit_is_eigenvalue
-assert_no_sorry bisectNth_converges_to_ith
 assert_pure_kernel sturm_count_of_unreducedTridiagonal
 assert_pure_kernel bisectLimit_is_eigenvalue
 assert_pure_kernel bisectNth_converges_to_ith

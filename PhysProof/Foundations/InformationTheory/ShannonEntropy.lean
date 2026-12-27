@@ -142,11 +142,7 @@ example : H fairCoin = Real.log 2 := by
 
 example : 0 ≤ H fairCoin := H_nonneg fairCoin
 
-assert_no_sorry H_eq_expected_surprisal
-assert_no_sorry H_nonneg
 assert_no_sorry H_uniform_eq_log_card
-assert_no_sorry H_le_log_card
-assert_no_sorry uniform_maximizes_entropy
 assert_no_sorry H_dirac
 assert_no_sorry FinDist.ext
 assert_no_sorry FinDist.exists_pos

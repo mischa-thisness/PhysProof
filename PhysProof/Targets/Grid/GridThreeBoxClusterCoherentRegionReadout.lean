@@ -12,8 +12,6 @@ private abbrev eligible (A : Finset (Vertex 3)) : Prop :=
   (1, 2) ∈ A ∨ (1, 1) ∈ A ∨ ((0, 1) ∈ A ∧ (0, 0) ∈ A)
 private abbrev d (A : Finset (Vertex 3)) := RegionConfiguration 2 A
 private abbrev c := threeBoxClusterConfiguration
-private abbrev b (i : Fin 4) := productGround (c i)
-private abbrev r : ℂ := (Real.sqrt (1 / 2 : ℝ) : ℂ)
 private def u (A : Finset (Vertex 3)) (i : Fin 4) : d A := fun v => c i v.val
 private abbrev e (A : Finset (Vertex 3)) (i : Fin 4) : d A → ℂ := Pi.single (u A i) 1
 private def sparse (A : Finset (Vertex 3)) : Matrix (d A) (d A) ℂ :=
@@ -148,39 +146,12 @@ def threeBoxClusterCoherentRegionReadout (A : Finset (Vertex 3))
     POVM (Fin 2) (RegionConfiguration 2 A) :=
   effectPOVM (plusEffect A hA) (plusEffect_bounds A hA).1 (plusEffect_bounds A hA).2
 
-private theorem cluster_superposition :
-    threeBoxClusterState = (1 / 2 : ℂ) • (b 0 + b 1 + b 2 - b 3) := by
-  ext x
-  change (∑ i : Fin 4, (if x = c i then (1 : ℂ) else 0) *
-    (if i = 3 then -(1 / 2) else 1 / 2)) = _
-  simp [Fin.sum_univ_four, b, productGround, PiLp.single_apply]
-  split_ifs <;> ring
-
-private theorem coherent_superposition :
-    threeBoxClusterCoherentPlus = r • (b 0 + b 1) ∧
-      threeBoxClusterCoherentMinus = r • (b 2 - b 3) := by
-  rw [threeBoxClusterCoherentPlus, threeBoxClusterCoherentMinus,
-    cluster_superposition, threeBoxClusterPartner]
-  constructor <;> module
-
-private theorem basis_energy (T : Operator 3 2) (i j : Fin 4) :
-    inner ℂ (b i) (asMap T (b j)) = T (c i) (c j) := by
-  simp [b, productGround, EuclideanSpace.inner_single_left, asMap_apply, PiLp.single_apply]
-
 private theorem coherent_energies (T : Operator 3 2) :
     inner ℂ threeBoxClusterCoherentPlus (asMap T threeBoxClusterCoherentPlus) =
         (1 / 2 : ℂ) * (T (c 0) (c 0) + T (c 0) (c 1) + T (c 1) (c 0) + T (c 1) (c 1)) ∧
       inner ℂ threeBoxClusterCoherentMinus (asMap T threeBoxClusterCoherentMinus) =
-        (1 / 2 : ℂ) * (T (c 2) (c 2) - T (c 2) (c 3) - T (c 3) (c 2) + T (c 3) (c 3)) := by
-  have hr : r ^ 2 = (1 / 2 : ℂ) := by
-    rw [← Complex.ofReal_pow, Real.sq_sqrt (by norm_num)]
-    norm_num
-  have hs : starRingEnd ℂ r = r := by simp [r]
-  rw [coherent_superposition.1, coherent_superposition.2]
-  constructor <;>
-    simp only [map_smul, map_add, map_sub, inner_smul_left, inner_smul_right,
-      inner_add_left, inner_add_right, inner_sub_left, inner_sub_right, basis_energy, hs] <;>
-    ring_nf <;> simp only [hr] <;> ring
+        (1 / 2 : ℂ) * (T (c 2) (c 2) - T (c 2) (c 3) - T (c 3) (c 2) + T (c 3) (c 3)) :=
+  threeBoxClusterCoherent_energies T
 
 private theorem bit_expectations (A : Finset (Vertex 3)) (t : Vertex 3) (ht : t ∈ A)
     (htFG : t = (1, 2) ∨ t = (1, 1)) :

@@ -404,21 +404,6 @@ theorem chiral_rotation_derivative (b : Bool) (i j : Fin 10) (hij : i ≠ j) :
   rw [chiralMatrixAction_coordinate b i j hij, ← he]
   exact h
 
-example : Matrix.trace (chiralMatrixAction false (coordinateSkew 0 1) *
-    chiralMatrixAction false (coordinateSkew 0 1)) = -4 :=
-  chiral_quadratic_control false 0 1 (by decide)
-example : Matrix.trace (chiralMatrixAction true (coordinateSkew 0 1) *
-    chiralMatrixAction true (coordinateSkew 0 1)) = -4 :=
-  chiral_quadratic_control true 0 1 (by decide)
-example (A B C : So10) : Matrix.trace (chiralMatrixAction false A *
-    (chiralMatrixAction false B * chiralMatrixAction false C +
-      chiralMatrixAction false C * chiralMatrixAction false B)) = 0 :=
-  chiralMatrixAction_cubic false A B C
-example (A B C : So10) : Matrix.trace (chiralMatrixAction true A *
-    (chiralMatrixAction true B * chiralMatrixAction true C +
-      chiralMatrixAction true C * chiralMatrixAction true B)) = 0 :=
-  chiralMatrixAction_cubic true A B C
-
 assert_pure_kernel chiralMatrixAction_coordinate
 assert_pure_kernel chiral_quadratic_control
 assert_pure_kernel chiral_rotation_derivative

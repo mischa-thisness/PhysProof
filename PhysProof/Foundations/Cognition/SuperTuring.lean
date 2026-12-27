@@ -112,24 +112,14 @@ theorem consistent_with_is_the_strongest_finite_verdict (s : ℕ → ℝ) (N : �
   obtain ⟨t, hper, hagree⟩ := no_finite_observation_separates s N
   exact ⟨t, ⟨N + 1, Nat.succ_pos N, hper⟩, hagree⟩
 
-example : allCells.length = 6 ∧
-    (allCells.filter (fun c => physicallyRealizable c.1 &&
-      isSuperTuring (computingPower c.1 c.2))).length = 1 := by decide
-
 example (s : ℕ → ℝ) :
     ∃ t : ℕ → ℝ, Function.Periodic t 10000 ∧ ∀ k ≤ 9999, t k = s k := by
   have h := no_finite_observation_separates s 9999
   simpa using h
 
-example : (22 : ℕ) < 109 ∧ (109 : ℕ) < 10000 := by decide
-
 end PhysProof.Cognition
 
 namespace PhysProof.Cognition
-assert_no_sorry computingPower
-assert_no_sorry superTuringRealizable_unique
-assert_no_sorry no_finite_observation_separates
-assert_no_sorry no_finite_test_certifies_aperiodicity
 assert_no_sorry consistent_with_is_the_strongest_finite_verdict
 assert_pure_kernel computingPower
 assert_pure_kernel superTuringRealizable_unique

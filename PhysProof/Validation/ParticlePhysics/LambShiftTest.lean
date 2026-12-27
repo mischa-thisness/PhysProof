@@ -87,16 +87,6 @@ theorem lambShiftQedPredictionTest_consistent :
     TestablePrediction.isConsistent (alpha := LambShiftQedPredictionTest) :=
   lamb_shift_qed_in_window
 
-theorem lamb_shift_long_chain_QED_consistency_with_dirac_falsification :
-    ¬ lamb_shift_2s_2p.disjointFrom lamb_shift_qed_prediction ∧
-    lamb_shift_2s_2p.consistentWith (Set.Icc (1050 : ℝ) 1065) ∧
-    lamb_shift_qed_prediction.consistentWith (Set.Icc (1050 : ℝ) 1065) ∧
-    ¬ lamb_shift_2s_2p.consistentWith (Set.Icc (0 : ℝ) 1) :=
-  ⟨lamb_shift_consistent_with_qed,
-   lamb_shift_in_qed_window,
-   lamb_shift_qed_in_window,
-   lamb_shift_falsifies_dirac⟩
-
 def betheLog2S : ℚ := 2811769893 / 1000000000
 
 noncomputable def lambShiftLeadingOrder_MHz : ℝ :=

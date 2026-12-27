@@ -1,7 +1,6 @@
 import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Clock Representation (the clock is an additive character) — The "clock" algorithm that grokked modular-addition networks converge. -/
@@ -119,17 +118,6 @@ example : ¬ (linearEmbedding (0 : ℝ) 1 2 + linearEmbedding (0 : ℝ) 1 3
 end PhysProof.Interpretability
 
 namespace PhysProof.Interpretability
-assert_no_sorry clock_hom
-assert_no_sorry clock_faithful
-assert_no_sorry clock_zero
-assert_no_sorry clock_readout_identity
-assert_no_sorry clock_readout_le_one
-assert_no_sorry circles_forget_magnitude_general
-assert_no_sorry circles_forget_magnitude
-assert_no_sorry torus_not_injective
-assert_no_sorry helix_injective
-assert_no_sorry helix_circle_periodic
-assert_no_sorry parallelogram_iff
 assert_pure_kernel clock_hom
 assert_pure_kernel clock_faithful
 assert_pure_kernel clock_zero

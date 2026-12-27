@@ -1458,8 +1458,6 @@ theorem minlos_concentration [SeparableSpace E] [Nonempty E]
 
 end
 
-assert_no_sorry nuclear_cylindrical_concentration
-assert_no_sorry minlos_concentration
 assert_pure_kernel nuclear_cylindrical_concentration
 assert_pure_kernel minlos_concentration
 

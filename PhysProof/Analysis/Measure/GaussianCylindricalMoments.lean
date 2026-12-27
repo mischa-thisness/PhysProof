@@ -2,7 +2,6 @@ import Mathlib.Analysis.LocallyConvex.WeakDual
 import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.Probability.Distributions.Gaussian.Basic
 import Mathlib.Probability.Distributions.Gaussian.Real
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Analysis.Measure.GaussianCylindrical
 import PhysProof.Analysis.Measure.RapidDecreaseWhiteNoise
 import PhysProof.Util.AssertPureKernel
@@ -483,11 +482,6 @@ example {ν : MeasureTheory.Measure (WeakDual ℝ RapidDecrease)}
     ¬ MeasureTheory.MemLp (fun ω : WeakDual ℝ RapidDecrease => ω (RapidDecrease.unitSeq 0)) ⊤ ν :=
   CylindricalMeasure.not_memLp_eval_top_of_extends_gaussian _ _ _ hν
     (by rw [CylindricalMeasure.ell2Cov_unitSeq]; norm_num)
-
-assert_no_sorry CylindricalMeasure.Extends.integral_eval_mul_eval
-assert_no_sorry CylindricalMeasure.wienerMap
-assert_no_sorry CylindricalMeasure.whiteNoise_wienerIsometry
-assert_no_sorry CylindricalMeasure.isGaussian_of_extends_gaussian
 
 assert_pure_kernel GaussianCylindricalMoments.not_memLp_id_top_gaussianReal
 assert_pure_kernel CylindricalMeasure.Extends.isProbabilityMeasure

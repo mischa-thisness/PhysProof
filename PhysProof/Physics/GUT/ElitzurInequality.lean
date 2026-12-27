@@ -3,7 +3,6 @@ import Mathlib.Analysis.Complex.Exponential
 import Mathlib.Algebra.Group.Action.Basic
 import Mathlib.Algebra.GroupWithZero.Units.Fintype
 import Mathlib.Logic.Equiv.Fin.Basic
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Short version — In a finite Gibbs system whose action is invariant under a finite family of bijections, add a symmetry-breaking source `J · S_src`. -/
@@ -498,16 +497,7 @@ example (e : LatticeRectangle.Edge 3 4) (J : ℝ) :
       Real.exp (4 * (3 : ℕ) * |J|) - 1 :=
   z2_torus_link_bound (by norm_num) _ (fun _ _ => rfl) e J
 
-example : gibbsExpect (fun σ => -wilsonLoop σ) linkSource 0 (linkSpin 0) = 0 :=
-  z2_link_expectation_zero_source twoLinkGraph _
-    (fun g σ => congrArg Neg.neg (wilsonLoop_gaugeInvariant g σ)) 0 (by decide)
-
 end Controls
-
-assert_no_sorry elitzur_bound
-assert_no_sorry z2_link_expectation_bound
-assert_no_sorry z2_no_local_gauge_breaking
-assert_no_sorry z2_torus_no_local_gauge_breaking
 
 assert_pure_kernel gibbsWeight
 assert_pure_kernel partitionFunction

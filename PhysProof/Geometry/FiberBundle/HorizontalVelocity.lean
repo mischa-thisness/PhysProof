@@ -2,7 +2,6 @@ import PhysProof.Geometry.FiberBundle.BundleHorizontalLift
 import Mathlib.Analysis.ODE.Gronwall
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Util.AssertNotAxiom
-import Mathlib.Util.AssertNoSorry
 
 /-! Horizontal velocity (derivative interface) — The derivative-based horizontality interface for the option-(2) restatement of the two inconsistent ODE axioms. -/
 
@@ -270,22 +269,13 @@ example : (0 : ℝ) ∉
   rw [mem_horizontalVelocitySlice_iff]
   norm_num
 
-assert_no_sorry mem_horizontalVelocitySlice_iff
-assert_no_sorry horizontalVelocity_forall_iff_solOde
-assert_no_sorry velocity_mem_horizontalVelocitySlice
-assert_no_sorry solOde_unique_on_window
-assert_no_sorry coord_unique_on_window
-assert_no_sorry derivative_horizontality_certifies_motion
-
 assert_pure_kernel mem_horizontalVelocitySlice_iff
 assert_pure_kernel horizontalVelocity_forall_iff_solOde
 assert_pure_kernel velocity_mem_horizontalVelocitySlice
 assert_pure_kernel solOde_unique_on_window
 assert_pure_kernel coord_unique_on_window
 assert_pure_kernel derivative_horizontality_certifies_motion
-assert_no_sorry horizontalLift_deriv_uniqueness
 assert_pure_kernel horizontalLift_deriv_uniqueness
-assert_no_sorry horizontalLift_deriv_existence
 assert_pure_kernel horizontalLift_deriv_existence
 
 assert_not_axiom_matching horizontalLift_deriv_existence uses

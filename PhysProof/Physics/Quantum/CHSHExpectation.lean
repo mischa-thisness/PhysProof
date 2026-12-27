@@ -74,7 +74,6 @@ example : pauliObservables.score (EuclideanSpace.single (0, 0) (1 : ℂ)) ∈
   apply Observables.score_mem_quantum
   simp
 
-assert_no_sorry Observables.score_mem_quantum
 assert_pure_kernel Observables.score_mem_quantum
 assert_pure_kernel pauliObservables
 

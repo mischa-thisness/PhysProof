@@ -14,6 +14,22 @@ noncomputable section
 namespace PhysProof.GridAreaLaw
 open GridQuantumState
 
+theorem le_min_mul_mul {x a b l c : ℝ} (ha : x ≤ a * l * c) (hb : x ≤ b * l * c) :
+    x ≤ min a b * l * c := by
+  rcases le_total a b with h | h
+  · rwa [min_eq_left h]
+  · rwa [min_eq_right h]
+
+theorem le_two_mul_min_mul_mul {x a b l c : ℝ} (ha : x ≤ 2 * (a * l) * c)
+    (hb : x ≤ 2 * (b * l) * c) : x ≤ 2 * (min a b * l) * c := by
+  rcases le_total a b with h | h
+  · rwa [min_eq_left h]
+  · rwa [min_eq_right h]
+
+theorem edgeCircuit_norm {L q : ℕ} (gs : List (EdgeGate L q)) (c : Configuration L q) :
+    ‖runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)‖ = 1 :=
+  (runLocalGates_norm _ _).trans (productGround_norm c)
+
 theorem exists_flip_aux {P : ℕ → Prop} :
     ∀ n a : ℕ, ¬ (P a ↔ P (a + n)) →
       ∃ k, a ≤ k ∧ k + 1 ≤ a + n ∧ ¬ (P k ↔ P (k + 1))
@@ -2204,13 +2220,11 @@ theorem vonNeumannEntropy_le_min_colSupport_rowSupport_mul_log_bdry_of_properBox
     (hRA : ∀ i j : Fin L, (i, j) ∈ A → i ∈ R) :
     vonNeumannEntropy Ω A ≤
       (min (S.card : ℝ) (R.card : ℝ) * Real.log q) * boundary A := by
-  rcases le_total (S.card : ℝ) (R.card : ℝ) with hSR | hRS
-  · rw [min_eq_left hSR]
-    exact vonNeumannEntropy_le_colSupport_mul_log_boundary_of_properColStrip
-      Ω hΩ A S hproperS hSA
-  · rw [min_eq_right hRS]
-    exact vonNeumannEntropy_le_rowSupport_mul_log_boundary_of_properRowStrip
-      Ω hΩ A R hproperR hRA
+  exact le_min_mul_mul
+    (vonNeumannEntropy_le_colSupport_mul_log_boundary_of_properColStrip
+      Ω hΩ A S hproperS hSA)
+    (vonNeumannEntropy_le_rowSupport_mul_log_boundary_of_properRowStrip
+      Ω hΩ A R hproperR hRA)
 
 theorem vonNeumannEntropy_union_le_min_colSupport_rowSupport_log_add_bdry_of_properBox {q : ℕ}
     (Ω : State L q) (hΩ : ‖Ω‖ = 1) (A B : Finset (Vertex L)) (S R : Finset (Fin L))
@@ -2222,13 +2236,11 @@ theorem vonNeumannEntropy_union_le_min_colSupport_rowSupport_log_add_bdry_of_pro
     (hRB : ∀ i j : Fin L, (i, j) ∈ B → i ∈ R) :
     vonNeumannEntropy Ω (A ∪ B) ≤
       (min (S.card : ℝ) (R.card : ℝ) * Real.log q) * (boundary A + boundary B) := by
-  rcases le_total (S.card : ℝ) (R.card : ℝ) with hSR | hRS
-  · rw [min_eq_left hSR]
-    exact vonNeumannEntropy_union_le_colSupport_mul_log_add_bdry_of_properColStrip
-      Ω hΩ A B S hproperS hSA hSB
-  · rw [min_eq_right hRS]
-    exact vonNeumannEntropy_union_le_rowSupport_mul_log_add_bdry_of_properRowStrip
-      Ω hΩ A B R hproperR hRA hRB
+  exact le_min_mul_mul
+    (vonNeumannEntropy_union_le_colSupport_mul_log_add_bdry_of_properColStrip
+      Ω hΩ A B S hproperS hSA hSB)
+    (vonNeumannEntropy_union_le_rowSupport_mul_log_add_bdry_of_properRowStrip
+      Ω hΩ A B R hproperR hRA hRB)
 
 theorem abs_conditionalEntropy_le_min_colSupport_rowSupport_log_add_bdry_of_properBox {q : ℕ}
     (Ω : State L q) (hΩ : ‖Ω‖ = 1) (A B : Finset (Vertex L)) (S R : Finset (Fin L))
@@ -2240,13 +2252,11 @@ theorem abs_conditionalEntropy_le_min_colSupport_rowSupport_log_add_bdry_of_prop
     (hRB : ∀ i j : Fin L, (i, j) ∈ B → i ∈ R) :
     |conditionalEntropy Ω A B| ≤
       (min (S.card : ℝ) (R.card : ℝ) * Real.log q) * (boundary A + boundary B) := by
-  rcases le_total (S.card : ℝ) (R.card : ℝ) with hSR | hRS
-  · rw [min_eq_left hSR]
-    exact abs_conditionalEntropy_le_colSupport_mul_log_add_bdry_of_properColStrip
-      Ω hΩ A B S hproperS hSA hSB
-  · rw [min_eq_right hRS]
-    exact abs_conditionalEntropy_le_rowSupport_mul_log_add_bdry_of_properRowStrip
-      Ω hΩ A B R hproperR hRA hRB
+  exact le_min_mul_mul
+    (abs_conditionalEntropy_le_colSupport_mul_log_add_bdry_of_properColStrip
+      Ω hΩ A B S hproperS hSA hSB)
+    (abs_conditionalEntropy_le_rowSupport_mul_log_add_bdry_of_properRowStrip
+      Ω hΩ A B R hproperR hRA hRB)
 
 theorem abs_mutualInformation_le_min_colSupport_rowSupport_log_add_bdry_of_properBox {q : ℕ}
     (Ω : State L q) (hΩ : ‖Ω‖ = 1) (A B : Finset (Vertex L)) (S R : Finset (Fin L))
@@ -2258,13 +2268,11 @@ theorem abs_mutualInformation_le_min_colSupport_rowSupport_log_add_bdry_of_prope
     (hRB : ∀ i j : Fin L, (i, j) ∈ B → i ∈ R) :
     |mutualInformation Ω A B| ≤
       (min (S.card : ℝ) (R.card : ℝ) * Real.log q) * (boundary A + boundary B) := by
-  rcases le_total (S.card : ℝ) (R.card : ℝ) with hSR | hRS
-  · rw [min_eq_left hSR]
-    exact abs_mutualInformation_le_colSupport_mul_log_add_bdry_of_properColStrip
-      Ω hΩ A B S hproperS hSA hSB
-  · rw [min_eq_right hRS]
-    exact abs_mutualInformation_le_rowSupport_mul_log_add_bdry_of_properRowStrip
-      Ω hΩ A B R hproperR hRA hRB
+  exact le_min_mul_mul
+    (abs_mutualInformation_le_colSupport_mul_log_add_bdry_of_properColStrip
+      Ω hΩ A B S hproperS hSA hSB)
+    (abs_mutualInformation_le_rowSupport_mul_log_add_bdry_of_properRowStrip
+      Ω hΩ A B R hproperR hRA hRB)
 
 theorem vonNeumannEntropy_union₃_le_min_colSupport_rowSupport_log_add_bdry_of_properBox {q : ℕ}
     (Ω : State L q) (hΩ : ‖Ω‖ = 1) (A B C : Finset (Vertex L)) (S R : Finset (Fin L))
@@ -2279,13 +2287,11 @@ theorem vonNeumannEntropy_union₃_le_min_colSupport_rowSupport_log_add_bdry_of_
     vonNeumannEntropy Ω (A ∪ B ∪ C) ≤
       (min (S.card : ℝ) (R.card : ℝ) * Real.log q) *
         (boundary A + boundary B + boundary C) := by
-  rcases le_total (S.card : ℝ) (R.card : ℝ) with hSR | hRS
-  · rw [min_eq_left hSR]
-    exact vonNeumannEntropy_union₃_le_colSupport_mul_log_add_bdry_of_properColStrip
-      Ω hΩ A B C S hproperS hSA hSB hSC
-  · rw [min_eq_right hRS]
-    exact vonNeumannEntropy_union₃_le_rowSupport_mul_log_add_bdry_of_properRowStrip
-      Ω hΩ A B C R hproperR hRA hRB hRC
+  exact le_min_mul_mul
+    (vonNeumannEntropy_union₃_le_colSupport_mul_log_add_bdry_of_properColStrip
+      Ω hΩ A B C S hproperS hSA hSB hSC)
+    (vonNeumannEntropy_union₃_le_rowSupport_mul_log_add_bdry_of_properRowStrip
+      Ω hΩ A B C R hproperR hRA hRB hRC)
 
 theorem abs_condMutualInfo_le_min_colSupport_rowSupport_log_bdry_of_properBox {q : ℕ}
     (Ω : State L q) (hΩ : ‖Ω‖ = 1) (A B C : Finset (Vertex L)) (S R : Finset (Fin L))
@@ -2300,13 +2306,11 @@ theorem abs_condMutualInfo_le_min_colSupport_rowSupport_log_bdry_of_properBox {q
     |conditionalMutualInformation Ω A B C| ≤
       (min (S.card : ℝ) (R.card : ℝ) * Real.log q) *
         (2 * boundary A + boundary B + 2 * boundary C) := by
-  rcases le_total (S.card : ℝ) (R.card : ℝ) with hSR | hRS
-  · rw [min_eq_left hSR]
-    exact abs_condMutualInfo_le_colSupport_mul_log_bdry_of_properColStrip
-      Ω hΩ A B C S hproperS hSA hSB hSC
-  · rw [min_eq_right hRS]
-    exact abs_condMutualInfo_le_rowSupport_mul_log_bdry_of_properRowStrip
-      Ω hΩ A B C R hproperR hRA hRB hRC
+  exact le_min_mul_mul
+    (abs_condMutualInfo_le_colSupport_mul_log_bdry_of_properColStrip
+      Ω hΩ A B C S hproperS hSA hSB hSC)
+    (abs_condMutualInfo_le_rowSupport_mul_log_bdry_of_properRowStrip
+      Ω hΩ A B C R hproperR hRA hRB hRC)
 
 theorem abs_tripartiteInfo_le_two_min_colSupport_rowSupport_log_bdry_of_properBox {q : ℕ}
     (Ω : State L q) (hΩ : ‖Ω‖ = 1) (A B C : Finset (Vertex L)) (S R : Finset (Fin L))
@@ -2321,13 +2325,11 @@ theorem abs_tripartiteInfo_le_two_min_colSupport_rowSupport_log_bdry_of_properBo
     |tripartiteInformation Ω A B C| ≤
       2 * (min (S.card : ℝ) (R.card : ℝ) * Real.log q) *
         (boundary A + boundary B + boundary C) := by
-  rcases le_total (S.card : ℝ) (R.card : ℝ) with hSR | hRS
-  · rw [min_eq_left hSR]
-    exact abs_tripartiteInfo_le_two_colSupport_mul_log_bdry_of_properColStrip
-      Ω hΩ A B C S hproperS hSA hSB hSC
-  · rw [min_eq_right hRS]
-    exact abs_tripartiteInfo_le_two_rowSupport_mul_log_bdry_of_properRowStrip
-      Ω hΩ A B C R hproperR hRA hRB hRC
+  exact le_two_mul_min_mul_mul
+    (abs_tripartiteInfo_le_two_colSupport_mul_log_bdry_of_properColStrip
+      Ω hΩ A B C S hproperS hSA hSB hSC)
+    (abs_tripartiteInfo_le_two_rowSupport_mul_log_bdry_of_properRowStrip
+      Ω hΩ A B C R hproperR hRA hRB hRC)
 
 theorem vonNeumannEntropy_le_min_colSupport_rowSupport_compl_log_bdry_of_everyLine {q : ℕ}
     (Ω : State L q) (hΩ : ‖Ω‖ = 1) (A : Finset (Vertex L)) (S R : Finset (Fin L))
@@ -2337,13 +2339,11 @@ theorem vonNeumannEntropy_le_min_colSupport_rowSupport_compl_log_bdry_of_everyLi
     (hRA : ∀ i j : Fin L, (i, j) ∉ A → i ∈ R) :
     vonNeumannEntropy Ω A ≤
       (min (S.card : ℝ) (R.card : ℝ) * Real.log q) * boundary A := by
-  rcases le_total (S.card : ℝ) (R.card : ℝ) with hSR | hRS
-  · rw [min_eq_left hSR]
-    exact vonNeumannEntropy_le_colSupport_compl_mul_log_boundary_of_everyRow
-      Ω hΩ A S hrowA hSA
-  · rw [min_eq_right hRS]
-    exact vonNeumannEntropy_le_rowSupport_compl_mul_log_boundary_of_everyCol
-      Ω hΩ A R hcolA hRA
+  exact le_min_mul_mul
+    (vonNeumannEntropy_le_colSupport_compl_mul_log_boundary_of_everyRow
+      Ω hΩ A S hrowA hSA)
+    (vonNeumannEntropy_le_rowSupport_compl_mul_log_boundary_of_everyCol
+      Ω hΩ A R hcolA hRA)
 
 theorem vonNeumannEntropy_union_le_min_colSupport_rowSupport_compl_log_bdry_of_everyLine
     {q : ℕ} (Ω : State L q) (hΩ : ‖Ω‖ = 1) (A B : Finset (Vertex L)) (S R : Finset (Fin L))
@@ -2353,13 +2353,11 @@ theorem vonNeumannEntropy_union_le_min_colSupport_rowSupport_compl_log_bdry_of_e
     (hRB : ∀ i j : Fin L, (i, j) ∉ B → i ∈ R) :
     vonNeumannEntropy Ω (A ∪ B) ≤
       (min (S.card : ℝ) (R.card : ℝ) * Real.log q) * (boundary A + boundary B) := by
-  rcases le_total (S.card : ℝ) (R.card : ℝ) with hSR | hRS
-  · rw [min_eq_left hSR]
-    exact vonNeumannEntropy_union_le_colSupport_compl_log_add_bdry_of_everyRow_right
-      Ω hΩ A B S hrowB hSB
-  · rw [min_eq_right hRS]
-    exact vonNeumannEntropy_union_le_rowSupport_compl_log_add_bdry_of_everyCol_right
-      Ω hΩ A B R hcolB hRB
+  exact le_min_mul_mul
+    (vonNeumannEntropy_union_le_colSupport_compl_log_add_bdry_of_everyRow_right
+      Ω hΩ A B S hrowB hSB)
+    (vonNeumannEntropy_union_le_rowSupport_compl_log_add_bdry_of_everyCol_right
+      Ω hΩ A B R hcolB hRB)
 
 theorem abs_conditionalEntropy_le_min_colSupport_rowSupport_compl_log_bdry_of_everyLine {q : ℕ}
     (Ω : State L q) (hΩ : ‖Ω‖ = 1) (A B : Finset (Vertex L)) (S R : Finset (Fin L))
@@ -2369,13 +2367,11 @@ theorem abs_conditionalEntropy_le_min_colSupport_rowSupport_compl_log_bdry_of_ev
     (hRB : ∀ i j : Fin L, (i, j) ∉ B → i ∈ R) :
     |conditionalEntropy Ω A B| ≤
       (min (S.card : ℝ) (R.card : ℝ) * Real.log q) * (boundary A + boundary B) := by
-  rcases le_total (S.card : ℝ) (R.card : ℝ) with hSR | hRS
-  · rw [min_eq_left hSR]
-    exact abs_conditionalEntropy_le_colSupport_compl_mul_log_add_boundary_of_everyRow
-      Ω hΩ A B S hrowB hSB
-  · rw [min_eq_right hRS]
-    exact abs_conditionalEntropy_le_rowSupport_compl_mul_log_add_boundary_of_everyCol
-      Ω hΩ A B R hcolB hRB
+  exact le_min_mul_mul
+    (abs_conditionalEntropy_le_colSupport_compl_mul_log_add_boundary_of_everyRow
+      Ω hΩ A B S hrowB hSB)
+    (abs_conditionalEntropy_le_rowSupport_compl_mul_log_add_boundary_of_everyCol
+      Ω hΩ A B R hcolB hRB)
 
 theorem vonNeumannEntropy_union₃_le_min_colSupport_rowSupport_compl_log_bdry_of_everyLine
     {q : ℕ} (Ω : State L q) (hΩ : ‖Ω‖ = 1) (A B C : Finset (Vertex L)) (S R : Finset (Fin L))
@@ -2386,13 +2382,11 @@ theorem vonNeumannEntropy_union₃_le_min_colSupport_rowSupport_compl_log_bdry_o
     vonNeumannEntropy Ω (A ∪ B ∪ C) ≤
       (min (S.card : ℝ) (R.card : ℝ) * Real.log q) *
         (boundary A + boundary B + boundary C) := by
-  rcases le_total (S.card : ℝ) (R.card : ℝ) with hSR | hRS
-  · rw [min_eq_left hSR]
-    exact vonNeumannEntropy_union₃_le_colSupport_compl_log_add_bdry_of_everyRow_right
-      Ω hΩ A B C S hrowC hSC
-  · rw [min_eq_right hRS]
-    exact vonNeumannEntropy_union₃_le_rowSupport_compl_log_add_bdry_of_everyCol_right
-      Ω hΩ A B C R hcolC hRC
+  exact le_min_mul_mul
+    (vonNeumannEntropy_union₃_le_colSupport_compl_log_add_bdry_of_everyRow_right
+      Ω hΩ A B C S hrowC hSC)
+    (vonNeumannEntropy_union₃_le_rowSupport_compl_log_add_bdry_of_everyCol_right
+      Ω hΩ A B C R hcolC hRC)
 
 theorem abs_condMutualInfo_le_min_colSupport_rowSupport_compl_log_bdry_of_everyLine_cond
     {q : ℕ} (Ω : State L q) (hΩ : ‖Ω‖ = 1) (A B C : Finset (Vertex L)) (S R : Finset (Fin L))
@@ -2403,13 +2397,11 @@ theorem abs_condMutualInfo_le_min_colSupport_rowSupport_compl_log_bdry_of_everyL
     |conditionalMutualInformation Ω A B C| ≤
       (min (S.card : ℝ) (R.card : ℝ) * Real.log q) *
         (2 * boundary A + boundary B + 2 * boundary C) := by
-  rcases le_total (S.card : ℝ) (R.card : ℝ) with hSR | hRS
-  · rw [min_eq_left hSR]
-    exact abs_condMutualInfo_le_colSupport_compl_log_bdry_of_everyRow_cond
-      Ω hΩ A B C S hrowC hSC
-  · rw [min_eq_right hRS]
-    exact abs_condMutualInfo_le_rowSupport_compl_log_bdry_of_everyCol_cond
-      Ω hΩ A B C R hcolC hRC
+  exact le_min_mul_mul
+    (abs_condMutualInfo_le_colSupport_compl_log_bdry_of_everyRow_cond
+      Ω hΩ A B C S hrowC hSC)
+    (abs_condMutualInfo_le_rowSupport_compl_log_bdry_of_everyCol_cond
+      Ω hΩ A B C R hcolC hRC)
 
 theorem abs_tripartiteInfo_le_two_min_colSupport_rowSupport_compl_log_bdry_of_everyLine {q : ℕ}
     (Ω : State L q) (hΩ : ‖Ω‖ = 1) (A B C : Finset (Vertex L)) (S R : Finset (Fin L))
@@ -2428,13 +2420,11 @@ theorem abs_tripartiteInfo_le_two_min_colSupport_rowSupport_compl_log_bdry_of_ev
     |tripartiteInformation Ω A B C| ≤
       2 * (min (S.card : ℝ) (R.card : ℝ) * Real.log q) *
         (boundary A + boundary B + boundary C) := by
-  rcases le_total (S.card : ℝ) (R.card : ℝ) with hSR | hRS
-  · rw [min_eq_left hSR]
-    exact abs_tripartiteInfo_le_two_colSupport_compl_log_bdry_of_everyRow
-      Ω hΩ A B C S hAS hrowB hSB hrowC hSC
-  · rw [min_eq_right hRS]
-    exact abs_tripartiteInfo_le_two_rowSupport_compl_log_bdry_of_everyCol
-      Ω hΩ A B C R hAR hcolB hRB hcolC hRC
+  exact le_two_mul_min_mul_mul
+    (abs_tripartiteInfo_le_two_colSupport_compl_log_bdry_of_everyRow
+      Ω hΩ A B C S hAS hrowB hSB hrowC hSC)
+    (abs_tripartiteInfo_le_two_rowSupport_compl_log_bdry_of_everyCol
+      Ω hΩ A B C R hAR hcolB hRB hcolC hRC)
 
 theorem min_card_le_min_colSupport_rowSupport_mul_boundary_of_dichotomy (A : Finset (Vertex L))
     (S R : Finset (Fin L))
@@ -2456,11 +2446,9 @@ theorem vonNeumannEntropy_le_min_colSupport_rowSupport_mul_log_bdry_of_dichotomy
     (hAR : ((∀ j : Fin L, ∃ i, (i, j) ∉ A) ∧ (∀ i j : Fin L, (i, j) ∈ A → i ∈ R)) ∨
       ((∀ j : Fin L, ∃ i, (i, j) ∈ A) ∧ (∀ i j : Fin L, (i, j) ∉ A → i ∈ R))) :
     vonNeumannEntropy Ω A ≤ (min (S.card : ℝ) (R.card : ℝ) * Real.log q) * boundary A := by
-  rcases le_total (S.card : ℝ) (R.card : ℝ) with hSR | hRS
-  · rw [min_eq_left hSR]
-    exact vonNeumannEntropy_le_colSupport_mul_log_boundary_of_noFullRow_or_everyRow Ω hΩ A S hAS
-  · rw [min_eq_right hRS]
-    exact vonNeumannEntropy_le_rowSupport_mul_log_boundary_of_noFullCol_or_everyCol Ω hΩ A R hAR
+  exact le_min_mul_mul
+    (vonNeumannEntropy_le_colSupport_mul_log_boundary_of_noFullRow_or_everyRow Ω hΩ A S hAS)
+    (vonNeumannEntropy_le_rowSupport_mul_log_boundary_of_noFullCol_or_everyCol Ω hΩ A R hAR)
 
 theorem mutualInfo_compl_right_le_two_min_colSupport_rowSupport_log_bdry_of_dichotomy {q : ℕ}
     (Ω : State L q) (hΩ : ‖Ω‖ = 1) (A : Finset (Vertex L)) (S R : Finset (Fin L))
@@ -2486,11 +2474,9 @@ theorem abs_condEntropy_compl_right_le_min_colSupport_rowSupport_log_bdry_of_dic
       ((∀ j : Fin L, ∃ i, (i, j) ∈ A) ∧ (∀ i j : Fin L, (i, j) ∉ A → i ∈ R))) :
     |conditionalEntropy Ω A Aᶜ| ≤
       (min (S.card : ℝ) (R.card : ℝ) * Real.log q) * boundary A := by
-  rcases le_total (S.card : ℝ) (R.card : ℝ) with hSR | hRS
-  · rw [min_eq_left hSR]
-    exact abs_condEntropy_compl_right_le_colSupport_log_bdry_of_noFullRow_or_everyRow Ω hΩ A S hAS
-  · rw [min_eq_right hRS]
-    exact abs_condEntropy_compl_right_le_rowSupport_log_bdry_of_noFullCol_or_everyCol Ω hΩ A R hAR
+  exact le_min_mul_mul
+    (abs_condEntropy_compl_right_le_colSupport_log_bdry_of_noFullRow_or_everyRow Ω hΩ A S hAS)
+    (abs_condEntropy_compl_right_le_rowSupport_log_bdry_of_noFullCol_or_everyCol Ω hΩ A R hAR)
 
 theorem neg_conditionalEntropy_le_min_colSupport_rowSupport_mul_log_bdry_of_dichotomy {q : ℕ}
     (Ω : State L q) (hΩ : ‖Ω‖ = 1) (A B : Finset (Vertex L)) (S R : Finset (Fin L))
@@ -2500,11 +2486,9 @@ theorem neg_conditionalEntropy_le_min_colSupport_rowSupport_mul_log_bdry_of_dich
       ((∀ j : Fin L, ∃ i, (i, j) ∈ B) ∧ (∀ i j : Fin L, (i, j) ∉ B → i ∈ R))) :
     -conditionalEntropy Ω A B ≤
       (min (S.card : ℝ) (R.card : ℝ) * Real.log q) * boundary B := by
-  rcases le_total (S.card : ℝ) (R.card : ℝ) with hSR | hRS
-  · rw [min_eq_left hSR]
-    exact neg_conditionalEntropy_le_colSupport_mul_log_bdry_of_noFullRow_or_everyRow Ω hΩ A B S hBS
-  · rw [min_eq_right hRS]
-    exact neg_conditionalEntropy_le_rowSupport_mul_log_bdry_of_noFullCol_or_everyCol Ω hΩ A B R hBR
+  exact le_min_mul_mul
+    (neg_conditionalEntropy_le_colSupport_mul_log_bdry_of_noFullRow_or_everyRow Ω hΩ A B S hBS)
+    (neg_conditionalEntropy_le_rowSupport_mul_log_bdry_of_noFullCol_or_everyCol Ω hΩ A B R hBR)
 
 theorem mutualInformation_le_min_colSupport_rowSupport_log_add_bdry_of_dichotomy {q : ℕ}
     (Ω : State L q) (hΩ : ‖Ω‖ = 1) (A B : Finset (Vertex L)) (S R : Finset (Fin L))
@@ -2518,13 +2502,11 @@ theorem mutualInformation_le_min_colSupport_rowSupport_log_add_bdry_of_dichotomy
       ((∀ j : Fin L, ∃ i, (i, j) ∈ B) ∧ (∀ i j : Fin L, (i, j) ∉ B → i ∈ R))) :
     mutualInformation Ω A B ≤
       (min (S.card : ℝ) (R.card : ℝ) * Real.log q) * (boundary A + boundary B) := by
-  rcases le_total (S.card : ℝ) (R.card : ℝ) with hSR | hRS
-  · rw [min_eq_left hSR]
-    exact mutualInformation_le_colSupport_mul_log_add_bdry_of_noFullRow_or_everyRow
-      Ω hΩ A B S hAS hBS
-  · rw [min_eq_right hRS]
-    exact mutualInformation_le_rowSupport_mul_log_add_bdry_of_noFullCol_or_everyCol
-      Ω hΩ A B R hAR hBR
+  exact le_min_mul_mul
+    (mutualInformation_le_colSupport_mul_log_add_bdry_of_noFullRow_or_everyRow
+      Ω hΩ A B S hAS hBS)
+    (mutualInformation_le_rowSupport_mul_log_add_bdry_of_noFullCol_or_everyCol
+      Ω hΩ A B R hAR hBR)
 
 theorem mutualInformation_le_add_min_colSupport_rowSupport_log_bdry_of_dichotomy {q : ℕ}
     (Ω : State L q) (hΩ : ‖Ω‖ = 1) (A B : Finset (Vertex L))
@@ -2576,13 +2558,11 @@ theorem abs_mutualInformation_le_min_colSupport_rowSupport_compl_log_bdry_of_eve
     (hRB : ∀ i j : Fin L, (i, j) ∉ B → i ∈ R) :
     |mutualInformation Ω A B| ≤
       (min (S.card : ℝ) (R.card : ℝ) * Real.log q) * (boundary A + boundary B) := by
-  rcases le_total (S.card : ℝ) (R.card : ℝ) with hSR | hRS
-  · rw [min_eq_left hSR]
-    exact abs_mutualInformation_le_colSupport_compl_log_add_bdry_of_everyRow
-      Ω hΩ A B S hAS hrowB hSB
-  · rw [min_eq_right hRS]
-    exact abs_mutualInformation_le_rowSupport_compl_log_add_bdry_of_everyCol
-      Ω hΩ A B R hAR hcolB hRB
+  exact le_min_mul_mul
+    (abs_mutualInformation_le_colSupport_compl_log_add_bdry_of_everyRow
+      Ω hΩ A B S hAS hrowB hSB)
+    (abs_mutualInformation_le_rowSupport_compl_log_add_bdry_of_everyCol
+      Ω hΩ A B R hAR hcolB hRB)
 
 theorem abs_mutualInfo_union_right_le_min_colSupport_rowSupport_log_bdry_of_properBox {q : ℕ}
     (Ω : State L q) (hΩ : ‖Ω‖ = 1) (A B C : Finset (Vertex L)) (S R : Finset (Fin L))
@@ -2596,13 +2576,11 @@ theorem abs_mutualInfo_union_right_le_min_colSupport_rowSupport_log_bdry_of_prop
     |mutualInformation Ω A (B ∪ C)| ≤
       (min (S.card : ℝ) (R.card : ℝ) * Real.log q) *
         (boundary A + boundary B + boundary C) := by
-  rcases le_total (S.card : ℝ) (R.card : ℝ) with hSR | hRS
-  · rw [min_eq_left hSR]
-    exact abs_mutualInfo_union_right_le_colSupport_log_bdry_of_properColStrip
-      Ω hΩ A B C S hproperS hSA hSB hSC
-  · rw [min_eq_right hRS]
-    exact abs_mutualInfo_union_right_le_rowSupport_log_bdry_of_properRowStrip
-      Ω hΩ A B C R hproperR hRA hRB hRC
+  exact le_min_mul_mul
+    (abs_mutualInfo_union_right_le_colSupport_log_bdry_of_properColStrip
+      Ω hΩ A B C S hproperS hSA hSB hSC)
+    (abs_mutualInfo_union_right_le_rowSupport_log_bdry_of_properRowStrip
+      Ω hΩ A B C R hproperR hRA hRB hRC)
 
 theorem tripartiteInfo_le_min_colSupport_rowSupport_log_bdry_of_everyLine_cond {q : ℕ}
     (Ω : State L q) (hΩ : ‖Ω‖ = 1) (A B C : Finset (Vertex L)) (S R : Finset (Fin L))
@@ -2621,13 +2599,11 @@ theorem tripartiteInfo_le_min_colSupport_rowSupport_log_bdry_of_everyLine_cond {
     tripartiteInformation Ω A B C ≤
       (min (S.card : ℝ) (R.card : ℝ) * Real.log q) *
         (3 * boundary A + 2 * boundary B + 2 * boundary C) := by
-  rcases le_total (S.card : ℝ) (R.card : ℝ) with hSR | hRS
-  · rw [min_eq_left hSR]
-    exact tripartiteInfo_le_colSupport_mul_log_bdry_of_dichotomy_and_everyRow_cond
-      Ω hΩ A B C S hAS hBS hrowC hSC
-  · rw [min_eq_right hRS]
-    exact tripartiteInfo_le_rowSupport_mul_log_bdry_of_dichotomy_and_everyCol_cond
-      Ω hΩ A B C R hAR hBR hcolC hRC
+  exact le_min_mul_mul
+    (tripartiteInfo_le_colSupport_mul_log_bdry_of_dichotomy_and_everyRow_cond
+      Ω hΩ A B C S hAS hBS hrowC hSC)
+    (tripartiteInfo_le_rowSupport_mul_log_bdry_of_dichotomy_and_everyCol_cond
+      Ω hΩ A B C R hAR hBR hcolC hRC)
 
 theorem tripartiteInfo_le_two_min_colSupport_rowSupport_log_bdry_of_everyLine_cond {q : ℕ}
     (Ω : State L q) (hΩ : ‖Ω‖ = 1) (A B C : Finset (Vertex L)) (S R : Finset (Fin L))
@@ -2646,13 +2622,11 @@ theorem tripartiteInfo_le_two_min_colSupport_rowSupport_log_bdry_of_everyLine_co
     tripartiteInformation Ω A B C ≤
       2 * (min (S.card : ℝ) (R.card : ℝ) * Real.log q) *
         (boundary A + boundary B + boundary C) := by
-  rcases le_total (S.card : ℝ) (R.card : ℝ) with hSR | hRS
-  · rw [min_eq_left hSR]
-    exact tripartiteInfo_le_two_colSupport_mul_log_bdry_of_dichotomy_and_everyRow_cond
-      Ω hΩ A B C S hAS hBS hrowC hSC
-  · rw [min_eq_right hRS]
-    exact tripartiteInfo_le_two_rowSupport_mul_log_bdry_of_dichotomy_and_everyCol_cond
-      Ω hΩ A B C R hAR hBR hcolC hRC
+  exact le_two_mul_min_mul_mul
+    (tripartiteInfo_le_two_colSupport_mul_log_bdry_of_dichotomy_and_everyRow_cond
+      Ω hΩ A B C S hAS hBS hrowC hSC)
+    (tripartiteInfo_le_two_rowSupport_mul_log_bdry_of_dichotomy_and_everyCol_cond
+      Ω hΩ A B C R hAR hBR hcolC hRC)
 
 theorem conditionalMutualInformation_le_add_vonNeumannEntropy_union {q : ℕ}
     (Ω : State L q) (hΩ : ‖Ω‖ = 1) (A B C : Finset (Vertex L)) :
@@ -2810,12 +2784,6 @@ example (L q : ℕ) (c : Configuration L q) (C : ℝ) (hC : 0 < C) : IsGridHamil
 
 set_option linter.style.longLine false in
 example (L q : ℕ) (Ω : State L q) (hΩ : ‖Ω‖ = 1) (A : Finset (Vertex L)) (C : ℝ) : vonNeumannEntropy Ω ∅ ≤ C * boundary (∅ : Finset (Vertex L)) ∧ vonNeumannEntropy Ω Finset.univ ≤ C * boundary (Finset.univ : Finset (Vertex L)) ∧ vonNeumannEntropy Ω Aᶜ = vonNeumannEntropy Ω A := by refine ⟨?_, ?_, vonNeumannEntropy_compl Ω hΩ A⟩ <;> [simp [vonNeumannEntropy_empty Ω hΩ, boundary, Targets.HolographicEntropyCone.cut_empty]; simp [vonNeumannEntropy_univ Ω hΩ, boundary, Targets.HolographicEntropyCone.cut]]
-
-set_option linter.style.longLine false in
-example (C : ℝ) (h : ∀ (hv : Vertex 2 → Operator 2 2) (he : Edge 2 → Operator 2 2) (Ω : State 2 2) (E₀ : ℝ), IsGridHamiltonian 2 hv he → UniqueGround (Hamiltonian hv he) Ω E₀ → FullSystemGap (Hamiltonian hv he) Ω E₀ 1 → ∀ A : Finset (Vertex 2), vonNeumannEntropy Ω A ≤ C * boundary A) : Real.log 2 ≤ C * boundary ({(0, 1)} : Finset (Vertex 2)) := by have hg := bellGrid_ground_gap; have hA := h bellOnsite bellInteraction bellGridState 0 hg.1 hg.2.1 hg.2.2 {(0, 1)}; rwa [bellGridState_entropy] at hA
-
-set_option linter.style.longLine false in
-example : boundary ({(0, 1)} : Finset (Vertex 2)) = 2 := by norm_num [boundary, Targets.HolographicEntropyCone.cut, grid, ForwardAdjacent, Fintype.sum_prod_type, Fin.sum_univ_two]; norm_cast
 
 set_option linter.style.longLine false in
 example (C : ℝ) (h : ∀ (hv : Vertex 2 → Operator 2 2) (he : Edge 2 → Operator 2 2) (Ω : State 2 2) (E₀ : ℝ), IsGridHamiltonian 2 hv he → UniqueGround (Hamiltonian hv he) Ω E₀ → FullSystemGap (Hamiltonian hv he) Ω E₀ 1 → ∀ A : Finset (Vertex 2), vonNeumannEntropy Ω A ≤ C * boundary A) : Real.log 2 / 2 ≤ C := by

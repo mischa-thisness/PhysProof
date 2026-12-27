@@ -1,7 +1,6 @@
 import PhysProof.Physics.CondensedMatter.BlochTheory
 import PhysProof.Physics.CondensedMatter.TightBinding
 import PhysProof.Analysis.UnboundedOperator.PVMIntegration
-import PhysProof.Targets.ItFromBitBridge
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.LinearAlgebra.Matrix.Hermitian
 import Mathlib.Analysis.InnerProductSpace.Adjoint
@@ -757,23 +756,6 @@ theorem silicon_has_band_gap (params : SiliconParams) :
   ·
     obtain ⟨i, hi⟩ := ssh1_eigenvalue_ge_t params.hopping params.hopping_pos
     exact eigenspaceProjection_ne_zero_of_mem _ _ i (Set.mem_Ici.mpr hi)
-
-example
-    {H_space : Type*} [NormedAddCommGroup H_space]
-    [InnerProductSpace ℂ H_space] [CompleteSpace H_space]
-    (H_crystal : UnboundedOperator H_space)
-    (hsa : H_crystal.IsSelfAdjoint)
-    (E : SpectralMeasure H_crystal hsa)
-    (Δ : ℝ)
-    (hgap : HasBandGap H_crystal hsa E Δ)
-    (spec : FiniteSpectrum)
-    (hembed : FiniteSpectrumEmbedsInSpectrum spec H_crystal)
-    (h0 : (0 : Nat) ∈ spec)
-    (hexcited : ∃ e ∈ spec, 2 ≤ e)
-    (hΔ_large : 1 < Δ)
-    (hE_support : SpectralMeasureSupportsSpectrum E) :
-    ∃ (Δ_fin : ℕ), FiniteSpectrumHasGap spec Δ_fin :=
-  it_from_bit_bridge H_crystal hsa E spec hembed Δ hgap h0 hexcited hΔ_large hE_support
 
 end PhysProof
 

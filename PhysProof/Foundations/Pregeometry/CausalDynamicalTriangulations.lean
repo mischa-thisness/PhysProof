@@ -34,7 +34,6 @@ noncomputable def trivialFoliatedMesh (d : ℕ) : FoliatedMesh d where
 theorem foliatedMesh_nonempty (d : ℕ) : Nonempty (FoliatedMesh d) :=
   ⟨trivialFoliatedMesh d⟩
 
-assert_no_sorry foliatedMesh_nonempty
 assert_pure_kernel foliatedMesh_nonempty
 
 noncomputable def FoliatedMesh.numSlices {d : ℕ} (F : FoliatedMesh d) : ℕ :=

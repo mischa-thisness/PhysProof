@@ -22,23 +22,6 @@ private theorem timeReflection_eq_euclideanTimeReflection (x : EuclideanSpace �
   · subst h; simp
   · simp
 
-private theorem schwinger2_swap (os : OSTheory)
-    (h : EuclideanSpace ℝ (Fin (4 * 2)) → ℝ) :
-    os.schwingerFn 2 (permuteTestFn 2 (Equiv.swap (0 : Fin 2) (1 : Fin 2)) h)
-    = os.schwingerFn 2 h :=
-  os.permutation_symmetry 2 (Equiv.swap 0 1) h
-
-private theorem schwinger2_timeRefl (os : OSTheory)
-    (h : EuclideanSpace ℝ (Fin (4 * 2)) → ℝ) :
-    os.schwingerFn 2
-      (euclideanTransformTestFn 2
-        (Matrix.diagonal (fun i : Fin 4 => if i = 0 then (-1 : ℝ) else 1)) 0 h)
-    = os.schwingerFn 2 h := by
-  apply os.euclidean_covariance
-  ext i j
-  simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.diagonal_apply, Matrix.one_apply]
-  split_ifs <;> simp_all
-
 noncomputable def OSTheory.toReflectionPositive (os : OSTheory) :
     ReflPos.ReflectionPositive := by
   exact {
@@ -744,10 +727,6 @@ private noncomputable abbrev osUniformSpace (os : OSTheory) :
   @PseudoMetricSpace.toUniformSpace _
     (@SeminormedAddCommGroup.toPseudoMetricSpace _
       (ReflPos.osSeminormedAddCommGroup os.toReflectionPositive))
-
-private noncomputable abbrev osTopologicalSpace (os : OSTheory) :
-    TopologicalSpace ReflPos.positiveTimeTestFunctions :=
-  @UniformSpace.toTopologicalSpace _ (osUniformSpace os)
 
 noncomputable def OS_timeSemigroup (os : OSTheory) (τ : ℝ) :
     OS_HilbertSpace os → OS_HilbertSpace os := by

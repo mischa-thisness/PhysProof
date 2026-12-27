@@ -1,6 +1,5 @@
 import PhysProof.Foundations.Awareness.Core
 import PhysProof.Foundations.Awareness.Empirical
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! AWARENESS · rich A4 — interval→point bridge — The bridge that lets the rich capstone satisfy the Core A4 SHAPE over the REAL nine-entry PDG/CODATA benchmark. -/
@@ -64,10 +63,6 @@ example : pdgCodataBenchmarkEmpirical.pointProjection.experiments.length = 9 := 
 end PhysProof.Awareness
 
 namespace PhysProof.Awareness
-assert_no_sorry toPoint_anchored_of_consistent
-assert_no_sorry toPoint_errorBound_pos
-assert_no_sorry anchoredInterval_pointProjection
-assert_no_sorry pointProjection_pdg_anchored
 assert_pure_kernel toPoint_anchored_of_consistent
 assert_pure_kernel toPoint_errorBound_pos
 assert_pure_kernel anchoredInterval_pointProjection

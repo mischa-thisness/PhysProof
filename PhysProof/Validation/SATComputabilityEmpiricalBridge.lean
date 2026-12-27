@@ -1,6 +1,5 @@
 import PhysProof.Validation.SATHardnessTest
 import PhysProof.Foundations.Complexity.SATComputabilityBridge
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! 3-SAT Computability Empirical Bridge — Computable threshold coupled with n=60 benchmarks. -/
@@ -42,7 +41,6 @@ theorem sat3_computable_threshold_empirical_bridge :
   have hcenter := sat3_first_moment_limitingCenter_le
   exact ⟨by linarith, by linarith⟩
 
-assert_no_sorry sat3_computable_threshold_empirical_bridge
 assert_pure_kernel sat3_computable_threshold_empirical_bridge
 
 end PhysProof

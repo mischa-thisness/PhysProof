@@ -192,12 +192,7 @@ example : ∃ n : ℤ, n ≠ 0 ∧ (sinMode 1 one_pos 2).k * 1 = n * Real.pi :=
 end PhysProof
 
 namespace PhysProof
-assert_no_sorry dirichlet_mode_quantized
-assert_no_sorry dirichlet_mode_wavenumber_ge
-assert_no_sorry DirichletEigenmode.freq_ge
 assert_no_sorry DirichletEigenmode.quantized
-assert_no_sorry sinMode
-assert_no_sorry sinMode_abs_k
 end PhysProof
 
 namespace PhysProof

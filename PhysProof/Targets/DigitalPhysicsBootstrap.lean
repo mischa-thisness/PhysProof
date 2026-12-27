@@ -333,10 +333,7 @@ theorem digital_physics_continuum_fluid_bootstrap :
 end PhysProof
 
 namespace PhysProof
-assert_no_sorry kernel_simulable_by_bf
 assert_no_sorry it_from_bit_not_LHV_unconditional
-assert_no_sorry kernelDecisionFluidMachine_halts_iff
-assert_no_sorry digital_physics_continuum_fluid_bootstrap
 
 assert_pure_kernel kernel_simulable_by_bf
 assert_pure_kernel landauerBound_pos

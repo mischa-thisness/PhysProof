@@ -2,7 +2,6 @@ import PhysProof.Physics.Quantum.Pauli
 import PhysProof.Util.AssertPureKernel
 import Mathlib.LinearAlgebra.Matrix.Kronecker
 import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.Util.AssertNoSorry
 
 /-! Peres-Mermin Magic Square — State-independent 2-qubit contextuality vs NCHV impossibility. -/
 
@@ -281,17 +280,6 @@ theorem dichotomic_hypothesis_necessary :
 
 end PhysProof.Quantum.Contextuality.PeresMermin
 
-assert_no_sorry PhysProof.Quantum.Contextuality.PeresMermin.pmOp_isHermitian
-assert_no_sorry PhysProof.Quantum.Contextuality.PeresMermin.pmOp_sq
-assert_no_sorry PhysProof.Quantum.Contextuality.PeresMermin.pmOp_row_commute
-assert_no_sorry PhysProof.Quantum.Contextuality.PeresMermin.pmOp_col_commute
-assert_no_sorry PhysProof.Quantum.Contextuality.PeresMermin.pmOp_row_prod
-assert_no_sorry PhysProof.Quantum.Contextuality.PeresMermin.pmOp_col2_prod
-assert_no_sorry PhysProof.Quantum.Contextuality.PeresMermin.pmWitnessOp_eq_six
-assert_no_sorry PhysProof.Quantum.Contextuality.PeresMermin.no_deterministic_nchv
-assert_no_sorry PhysProof.Quantum.Contextuality.PeresMermin.deterministic_nchv_score_le_four
-assert_no_sorry PhysProof.Quantum.Contextuality.PeresMermin.probabilistic_nchv_score_le_four
-assert_no_sorry PhysProof.Quantum.Contextuality.PeresMermin.quantum_beats_probabilistic_nchv
 assert_pure_kernel PhysProof.Quantum.Contextuality.PeresMermin.pmOp_isHermitian
 assert_pure_kernel PhysProof.Quantum.Contextuality.PeresMermin.pmOp_sq
 assert_pure_kernel PhysProof.Quantum.Contextuality.PeresMermin.pmOp_row_commute

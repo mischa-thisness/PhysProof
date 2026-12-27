@@ -6,7 +6,6 @@ import PhysProof.Validation.ParticlePhysics.TopQuarkTest
 import PhysProof.Validation.ParticlePhysics.QuarkMassTest
 import PhysProof.Validation.ParticleZooTest
 import PhysProof.Linter
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Yukawa Fermion Masses — `ElectroweakHiggs.lean` formalizes the complex Higgs doublet $\Phi = (\phi^+, \phi^0)^T$, its $SU(2)_L \times U(1)_Y$ invariant quartic potential. -/
@@ -479,23 +478,6 @@ theorem top_electron_yukawa_sq_ratio_gt_ten_pow_eleven :
     10 ^ 11 < yTopWorld ^ 2 / yElectron ^ 2 := by
   rw [yTopWorld, yElectron, yukawaCoupling_sq, yukawaCoupling_sq]
   norm_num [mTopWorldGeV, mElectronGeV, vEWGeV, top_mass_world, electron_mass_mev, higgs_vev]
-
-assert_no_sorry doubletNormSq_chargeConjDoublet
-assert_no_sorry chargeConjDoublet_hyperchargePhase
-assert_no_sorry chargeConjDoublet_su2Action
-assert_no_sorry conjElectricChargeGen_annihilates_chargeConjVEV
-assert_no_sorry doubletInner_su2_invariant
-assert_no_sorry downYukawaTerm_su2_invariant
-assert_no_sorry upYukawaTerm_su2_invariant
-assert_no_sorry downYukawaTerm_hypercharge_invariant
-assert_no_sorry upYukawaTerm_hypercharge_invariant
-assert_no_sorry downYukawaTerm_radialExcitation
-assert_no_sorry upYukawaTerm_radialExcitation
-assert_no_sorry goldstone_decoupled_in_unitary_yukawa
-assert_no_sorry empirical_fermion_mass_recovery
-assert_no_sorry yTopWorld_near_unity
-assert_no_sorry global_charged_fermion_yukawa_ordering
-assert_no_sorry top_electron_yukawa_sq_ratio_gt_ten_pow_eleven
 
 assert_pure_kernel doubletNormSq_chargeConjDoublet
 assert_pure_kernel chargeConjDoublet_hyperchargePhase

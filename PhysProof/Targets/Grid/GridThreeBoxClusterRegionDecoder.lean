@@ -22,38 +22,10 @@ private def restrictChannel {L q : ℕ} {S A : Finset (Vertex L)} (hSA : S ⊆ A
     (regionPartitionEquiv S (A \ S) A Finset.disjoint_sdiff
       (Finset.union_sdiff_of_subset hSA)).symm
 
-private theorem ofEquiv_apply_relabel {a b : Type*} [Fintype a] [DecidableEq a]
-    [Fintype b] [DecidableEq b] (e : a ≃ b) (ρ : MState a) :
-    CPTPMap.ofEquiv e ρ = ρ.relabel e.symm := by
-  apply MState.ext_m
-  ext i j
-  change (Matrix.of (fun r s => if e s = r then (1 : ℂ) else 0) * ρ.m *
-    (Matrix.of (fun r s => if e s = r then (1 : ℂ) else 0))ᴴ) i j =
-    ρ.m (e.symm i) (e.symm j)
-  have h1 : ∀ (x : a) (k : b), e x = k ↔ x = e.symm k := fun x k => (e.eq_symm_apply).symm
-  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.of_apply, h1]
-  simp
-
-private theorem cptp_traceRight_apply {d₁ d₂ : Type*} [Fintype d₁] [DecidableEq d₁]
-    [Fintype d₂] [DecidableEq d₂] (ρ : MState (d₁ × d₂)) :
-    (CPTPMap.traceRight (d₁ := d₁) (d₂ := d₂)) ρ = ρ.traceRight := by
-  apply MState.ext_m
-  ext i j
-  change (∑ k : d₂,
-    Matrix.of (fun (r : d₁) (p : d₁ × d₂) => if p.1 = r ∧ p.2 = k then (1 : ℂ) else 0) * ρ.m *
-      (Matrix.of (fun (r : d₁) (p : d₁ × d₂) => if p.1 = r ∧ p.2 = k then (1 : ℂ) else 0))ᴴ) i j =
-    ∑ k : d₂, ρ.m (i, k) (j, k)
-  rw [Matrix.sum_apply]
-  apply Finset.sum_congr rfl
-  intro k _
-  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.of_apply,
-    Fintype.sum_prod_type]
-  simp [ite_and, apply_ite]
-
 private theorem restrictChannel_apply {L q : ℕ} {S A : Finset (Vertex L)}
     (hSA : S ⊆ A) (Ω : State L q) (hΩ : ‖Ω‖ = 1) :
     restrictChannel hSA (reducedMState Ω hΩ A) = reducedMState Ω hΩ S := by
-  rw [restrictChannel, CPTPMap.compose_eq, cptp_traceRight_apply, ofEquiv_apply_relabel]
+  rw [restrictChannel, CPTPMap.compose_eq, cptpMap_traceRight_apply, cptpMap_ofEquiv_apply_relabel]
   exact reducedMState_partition_traceRight Ω hΩ S (A \ S) A
     Finset.disjoint_sdiff (Finset.union_sdiff_of_subset hSA)
 
@@ -113,12 +85,8 @@ private theorem basis_swap (x : Configuration 3 2) (i : Fin 4) :
   simp only [b, productGround, PiLp.single_apply, swapped_eq_branch]
 
 private theorem cluster_superposition :
-    threeBoxClusterState = (1 / 2 : ℂ) • (b 0 + b 1 + b 2 - b 3) := by
-  ext x
-  change (∑ i : Fin 4, (if x = c i then (1 : ℂ) else 0) *
-    (if i = 3 then -(1 / 2) else 1 / 2)) = _
-  simp [Fin.sum_univ_four, b, productGround, PiLp.single_apply]
-  split_ifs <;> ring
+    threeBoxClusterState = (1 / 2 : ℂ) • (b 0 + b 1 + b 2 - b 3) :=
+  threeBoxClusterState_eq_superposition
 
 private theorem logical_swap (ψ : Ket (Fin 2)) (x : Configuration 3 2) :
     threeBoxClusterLogicalState ψ (fun v => x (swapHK v)) =
@@ -144,7 +112,7 @@ private theorem reduced_swap (ψ : Ket (Fin 2)) :
     CPTPMap.ofEquiv localSwap.symm
       (reducedMState (threeBoxClusterLogicalState ψ) (threeBoxClusterLogicalState_norm ψ) SK) =
     reducedMState (threeBoxClusterLogicalState ψ) (threeBoxClusterLogicalState_norm ψ) SH := by
-  rw [ofEquiv_apply_relabel]
+  rw [cptpMap_ofEquiv_apply_relabel]
   apply MState.ext_m
   change (reducedDensity (threeBoxClusterLogicalState ψ) SK).submatrix localSwap localSwap = _
   change (coefficientMatrix (threeBoxClusterLogicalState ψ) SK *

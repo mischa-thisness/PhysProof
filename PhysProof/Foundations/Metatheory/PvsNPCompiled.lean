@@ -4,7 +4,6 @@ import PhysProof.Foundations.Complexity.BoundedVerificationAsymmetry
 import PhysProof.Foundations.Complexity.RandomSAT
 import PhysProof.Foundations.Complexity.PhysicalSearchBudget
 import PhysProof.Foundations.Interpretability.VerificationAsymmetry
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! P versus NP, Compiled (the polynomial haystack) — P versus NP compiled into a machine-checkable register-sort. Companion paper: The Polynomial Haystack, Compiled. -/
@@ -284,17 +283,12 @@ def pvsnpPermanentGaps : List String :=
   , "three_sat_threshold_constant_open"
   , "physical_np_hardness_open" ]
 
-example : ∀ c : PvsNPClaim, ∃ v : PvsNPVerdict, classifyPvsNPClaim c = v :=
-  fun c => ⟨classifyPvsNPClaim c, rfl⟩
-
 example : allPvsNPClaims.length = 24 := rfl
 
 example :
     (allPvsNPClaims.filter (fun c =>
       (classifyPvsNPClaim c == .openProblem) || (classifyPvsNPClaim c == .permanentGap))).length =
       pvsnpPermanentGaps.length := by decide
-
-example : 11 + 5 + 1 + 2 + 2 + 1 + 2 = 24 := by decide
 
 example :
     (allPvsNPClaims.filter (fun c =>
@@ -309,19 +303,6 @@ example : PhysicalModel := ⟨InP, fun _ h => h⟩
 end PhysProof.Metatheory.PvsNPCompiled
 
 namespace PhysProof.Metatheory.PvsNPCompiled
-assert_no_sorry classifyPvsNPClaim
-assert_no_sorry pvsnp_claims_audit
-assert_no_sorry p_within_np
-assert_no_sorry p_eq_np_iff_np_within_p
-assert_no_sorry unbounded_needle_and_haystack
-assert_no_sorry polynomial_haystack_is_finite
-assert_no_sorry finite_table_does_not_fix_growth
-assert_no_sorry every_polynomial_falls_below_two_pow
-assert_no_sorry one_clause_in_eight_is_falsified
-assert_no_sorry first_moment_bound_holds
-assert_no_sorry first_moment_threshold_bracketed
-assert_no_sorry brute_force_leaves_the_universe
-assert_no_sorry brute_force_leaves_the_laptop
 assert_pure_kernel classifyPvsNPClaim
 assert_pure_kernel pvsnp_claims_audit
 assert_pure_kernel p_within_np

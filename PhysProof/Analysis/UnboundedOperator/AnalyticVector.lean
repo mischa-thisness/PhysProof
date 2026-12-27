@@ -423,77 +423,6 @@ lemma AnalyticOrbit.norm_expOrbit_sub_seq_zero_factor
   rw [h_eq, tsum_mul_left] at h_bound
   exact h_bound
 
-lemma AnalyticOrbit.continuousAt_expOrbit_zero
-    {T : UnboundedOperator H} {x : H} (o : AnalyticOrbit T x) :
-    ContinuousAt o.expOrbit 0 := by
-  rw [ContinuousAt, o.expOrbit_zero, tendsto_iff_norm_sub_tendsto_zero]
-  set r : ℝ := o.radius / 2 with hr_def
-  have hr_pos : 0 < r := half_pos o.radius_pos
-  have hr_lt_radius : r < o.radius := half_lt_self o.radius_pos
-  have h_summable_at_r := o.summable_at_smaller_radius hr_pos.le hr_lt_radius.le
-  have h_shifted_at_r :
-      Summable (fun n : ℕ =>
-        ‖o.seq (n + 1)‖ * r ^ (n + 1) / (Nat.factorial (n + 1) : ℝ)) :=
-    (summable_nat_add_iff 1).mpr h_summable_at_r
-  have h_summable_K :
-      Summable (fun n : ℕ =>
-        ‖o.seq (n + 1)‖ * r ^ n / (Nat.factorial (n + 1) : ℝ)) := by
-    have h_eq :
-        (fun n : ℕ =>
-            ‖o.seq (n + 1)‖ * r ^ n / (Nat.factorial (n + 1) : ℝ))
-          = (fun n : ℕ =>
-              (1 / r) *
-                (‖o.seq (n + 1)‖ * r ^ (n + 1)
-                  / (Nat.factorial (n + 1) : ℝ))) := by
-      funext n
-      rw [pow_succ]
-      field_simp
-    rw [h_eq]
-    exact h_shifted_at_r.mul_left _
-  set K : ℝ :=
-    ∑' n : ℕ, ‖o.seq (n + 1)‖ * r ^ n / (Nat.factorial (n + 1) : ℝ) with hK_def
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le'
-    (g := fun _ : ℂ => (0 : ℝ)) (h := fun t : ℂ => ‖t‖ * K)
-  ·
-    exact tendsto_const_nhds
-  ·
-    have h_norm : Filter.Tendsto (fun t : ℂ => ‖t‖) (nhds 0) (nhds 0) := by
-      simpa using continuous_norm.tendsto (0 : ℂ)
-    simpa using h_norm.mul_const K
-  ·
-    exact Filter.Eventually.of_forall (fun _ => norm_nonneg _)
-  ·
-    refine Filter.eventually_of_mem (Metric.ball_mem_nhds 0 hr_pos) (fun t ht => ?_)
-    rw [Metric.mem_ball, dist_zero_right] at ht
-    have h_t_le_r : ‖t‖ ≤ r := ht.le
-    have h_t_lt_radius : ‖t‖ < o.radius := lt_trans ht hr_lt_radius
-    have h_factor_bound := o.norm_expOrbit_sub_seq_zero_factor t h_t_lt_radius
-    have h_inner_summable :
-        Summable (fun n : ℕ =>
-          ‖o.seq (n + 1)‖ * ‖t‖ ^ n / (Nat.factorial (n + 1) : ℝ)) := by
-      apply Summable.of_nonneg_of_le _ _ h_summable_K
-      · intro n; positivity
-      · intro n
-        have h_pow_le : ‖t‖ ^ n ≤ r ^ n :=
-          pow_le_pow_left₀ (norm_nonneg _) h_t_le_r n
-        have h_seq_norm : 0 ≤ ‖o.seq (n + 1)‖ := norm_nonneg _
-        have h_fact_pos : 0 < (Nat.factorial (n + 1) : ℝ) := by
-          exact_mod_cast Nat.factorial_pos (n + 1)
-        apply div_le_div_of_nonneg_right _ h_fact_pos.le
-        exact mul_le_mul_of_nonneg_left h_pow_le h_seq_norm
-    have h_inner_le_K :
-        ∑' n : ℕ, ‖o.seq (n + 1)‖ * ‖t‖ ^ n / (Nat.factorial (n + 1) : ℝ) ≤ K := by
-      apply Summable.tsum_le_tsum _ h_inner_summable h_summable_K
-      intro n
-      have h_pow_le : ‖t‖ ^ n ≤ r ^ n :=
-        pow_le_pow_left₀ (norm_nonneg _) h_t_le_r n
-      have h_fact_pos : 0 < (Nat.factorial (n + 1) : ℝ) := by
-        exact_mod_cast Nat.factorial_pos (n + 1)
-      apply div_le_div_of_nonneg_right _ h_fact_pos.le
-      exact mul_le_mul_of_nonneg_left h_pow_le (norm_nonneg _)
-    exact le_trans h_factor_bound
-      (mul_le_mul_of_nonneg_left h_inner_le_K (norm_nonneg _))
-
 lemma AnalyticOrbit.continuousOn_expOrbit_closedBall
     {T : UnboundedOperator H} {x : H} (o : AnalyticOrbit T x)
     {r : ℝ} (hr_pos : 0 < r) (hr_lt : r < o.radius) :
@@ -537,6 +466,11 @@ lemma AnalyticOrbit.continuousAt_expOrbit
       _ ≤ (r - ‖t₀‖) + ‖t₀‖ := by linarith
       _ = r := by ring
   exact h_continuousOn.continuousAt h_ball_mem
+
+lemma AnalyticOrbit.continuousAt_expOrbit_zero
+    {T : UnboundedOperator H} {x : H} (o : AnalyticOrbit T x) :
+    ContinuousAt o.expOrbit 0 :=
+  o.continuousAt_expOrbit (by rw [norm_zero]; exact o.radius_pos)
 
 lemma AnalyticOrbit.norm_expOrbit_sub_first_two_le
     {T : UnboundedOperator H} {x : H} (o : AnalyticOrbit T x)
@@ -590,106 +524,6 @@ lemma AnalyticOrbit.norm_expOrbit_sub_first_two_le
               / (Nat.factorial (n + 2) : ℝ) := by
         rw [h_norm_eq]
 
-lemma AnalyticOrbit.hasDerivAt_expOrbit_zero
-    {T : UnboundedOperator H} {x : H} (o : AnalyticOrbit T x) :
-    HasDerivAt o.expOrbit (o.seq 1) 0 := by
-  rw [hasDerivAt_iff_isLittleO]
-  simp only [sub_zero, o.expOrbit_zero]
-  rw [Asymptotics.isLittleO_iff]
-  intro ε hε
-  set r : ℝ := o.radius / 2 with hr_def
-  have hr_pos : 0 < r := half_pos o.radius_pos
-  have hr_lt_radius : r < o.radius := half_lt_self o.radius_pos
-  have h_K_summable :
-      Summable (fun n : ℕ =>
-        ‖o.seq (n + 2)‖ * r ^ n / (Nat.factorial (n + 2) : ℝ)) := by
-    have h_at_r := o.summable_at_smaller_radius hr_pos.le hr_lt_radius.le
-    have h_shift_2 :
-        Summable (fun n : ℕ =>
-          ‖o.seq (n + 2)‖ * r ^ (n + 2) / (Nat.factorial (n + 2) : ℝ)) :=
-      (summable_nat_add_iff 2).mpr h_at_r
-    have h_eq :
-        (fun n : ℕ =>
-            ‖o.seq (n + 2)‖ * r ^ n / (Nat.factorial (n + 2) : ℝ))
-          = (fun n : ℕ =>
-              (1 / r ^ 2) *
-                (‖o.seq (n + 2)‖ * r ^ (n + 2)
-                  / (Nat.factorial (n + 2) : ℝ))) := by
-      funext n
-      rw [show r ^ (n + 2) = r ^ 2 * r ^ n from by ring]
-      field_simp
-    rw [h_eq]
-    exact h_shift_2.mul_left _
-  set K : ℝ :=
-    ∑' n : ℕ, ‖o.seq (n + 2)‖ * r ^ n / (Nat.factorial (n + 2) : ℝ) with hK_def
-  have hK_nonneg : 0 ≤ K :=
-    tsum_nonneg (fun n => by positivity)
-  have hK_plus_1_pos : 0 < K + 1 := by linarith
-  refine Filter.eventually_of_mem
-    (Metric.ball_mem_nhds 0 (lt_min hr_pos (div_pos hε hK_plus_1_pos)))
-    (fun y hy => ?_)
-  rw [Metric.mem_ball, dist_zero_right] at hy
-  have h_y_lt_r : ‖y‖ < r := lt_of_lt_of_le hy (min_le_left _ _)
-  have h_y_le_r : ‖y‖ ≤ r := h_y_lt_r.le
-  have h_y_lt_radius : ‖y‖ < o.radius := lt_trans h_y_lt_r hr_lt_radius
-  have h_y_lt_eps_div : ‖y‖ < ε / (K + 1) :=
-    lt_of_lt_of_le hy (min_le_right _ _)
-  have h_bound := o.norm_expOrbit_sub_first_two_le y h_y_lt_radius
-  have h_inner_summable_at_y :
-      Summable (fun n : ℕ =>
-        ‖o.seq (n + 2)‖ * ‖y‖ ^ n / (Nat.factorial (n + 2) : ℝ)) := by
-    apply Summable.of_nonneg_of_le _ _ h_K_summable
-    · intro n; positivity
-    · intro n
-      have h_pow_le : ‖y‖ ^ n ≤ r ^ n :=
-        pow_le_pow_left₀ (norm_nonneg _) h_y_le_r n
-      have h_fact_pos : 0 < (Nat.factorial (n + 2) : ℝ) := by
-        exact_mod_cast Nat.factorial_pos (n + 2)
-      apply div_le_div_of_nonneg_right _ h_fact_pos.le
-      apply mul_le_mul_of_nonneg_left h_pow_le (norm_nonneg _)
-  have h_inner_le_K :
-      ∑' n : ℕ, ‖o.seq (n + 2)‖ * ‖y‖ ^ n / (Nat.factorial (n + 2) : ℝ)
-        ≤ K := by
-    apply Summable.tsum_le_tsum _ h_inner_summable_at_y h_K_summable
-    intro n
-    have h_pow_le : ‖y‖ ^ n ≤ r ^ n :=
-      pow_le_pow_left₀ (norm_nonneg _) h_y_le_r n
-    have h_fact_pos : 0 < (Nat.factorial (n + 2) : ℝ) := by
-      exact_mod_cast Nat.factorial_pos (n + 2)
-    apply div_le_div_of_nonneg_right _ h_fact_pos.le
-    apply mul_le_mul_of_nonneg_left h_pow_le (norm_nonneg _)
-  have h_factor :
-      ∑' n : ℕ,
-          ‖o.seq (n + 2)‖ * ‖y‖ ^ (n + 2) / (Nat.factorial (n + 2) : ℝ)
-        = ‖y‖ ^ 2 *
-            ∑' n : ℕ,
-              ‖o.seq (n + 2)‖ * ‖y‖ ^ n / (Nat.factorial (n + 2) : ℝ) := by
-    rw [← tsum_mul_left]
-    apply tsum_congr
-    intro n
-    rw [show ‖y‖ ^ (n + 2) = ‖y‖ ^ 2 * ‖y‖ ^ n from by ring]
-    ring
-  have h_norm_le_y2K :
-      ‖o.expOrbit y - x - y • o.seq 1‖ ≤ ‖y‖ ^ 2 * K := by
-    apply le_trans h_bound
-    rw [h_factor]
-    apply mul_le_mul_of_nonneg_left h_inner_le_K (sq_nonneg _)
-  have h_y_K1 : ‖y‖ * (K + 1) ≤ ε := by
-    have h_step :=
-      mul_lt_mul_of_pos_right h_y_lt_eps_div hK_plus_1_pos
-    rw [div_mul_cancel₀ _ hK_plus_1_pos.ne'] at h_step
-    exact h_step.le
-  have h_y2K_le : ‖y‖ ^ 2 * K ≤ ε * ‖y‖ := by
-    have h_norm_nn : 0 ≤ ‖y‖ := norm_nonneg _
-    calc ‖y‖ ^ 2 * K
-        ≤ ‖y‖ ^ 2 * (K + 1) := by
-          apply mul_le_mul_of_nonneg_left _ (sq_nonneg _)
-          linarith
-      _ = ‖y‖ * (‖y‖ * (K + 1)) := by ring
-      _ ≤ ‖y‖ * ε := mul_le_mul_of_nonneg_left h_y_K1 h_norm_nn
-      _ = ε * ‖y‖ := mul_comm _ _
-  exact le_trans h_norm_le_y2K h_y2K_le
-
 lemma AnalyticOrbit.continuousOn_expOrbit_ball
     {T : UnboundedOperator H} {x : H} (o : AnalyticOrbit T x) :
     ContinuousOn o.expOrbit (Metric.ball (0 : ℂ) o.radius) := by
@@ -697,64 +531,43 @@ lemma AnalyticOrbit.continuousOn_expOrbit_ball
   rw [Metric.mem_ball, dist_zero_right] at ht
   exact (o.continuousAt_expOrbit ht).continuousWithinAt
 
+namespace NelsonRoute
+
+lemma summable_nshift {T : UnboundedOperator H} {x : H} (o : AnalyticOrbit T x) (k : ℕ) :
+    Summable (fun n : ℕ => ‖o.seq (n + k)‖ * (o.radius / 2) ^ n / (Nat.factorial n : ℝ)) := by
+  have hr := o.radius_pos
+  set S : ℝ := ∑' n, ‖o.seq n‖ * o.radius ^ n / (Nat.factorial n : ℝ) with hS
+  have hle : ∀ m, ‖o.seq m‖ * o.radius ^ m / (Nat.factorial m : ℝ) ≤ S := fun m =>
+    o.series_summable.le_tsum m (fun _ _ => by positivity)
+  have hS0 : 0 ≤ S := le_trans (by positivity) (hle 0)
+  have hgeom : Summable (fun n : ℕ => (((n + k).choose k : ℕ) : ℝ) * (1 / 2 : ℝ) ^ n) :=
+    summable_choose_mul_geometric_of_norm_lt_one k (by rw [Real.norm_eq_abs]; norm_num)
+  refine Summable.of_nonneg_of_le (fun n => by positivity) (fun n => ?_)
+    (hgeom.mul_left (S * (Nat.factorial k : ℝ) / o.radius ^ k))
+  have h1 := hle (n + k)
+  have hfac : ((Nat.factorial (n + k) : ℕ) : ℝ)
+      = (((n + k).choose k : ℕ) : ℝ) * (Nat.factorial n : ℝ) * (Nat.factorial k : ℝ) := by
+    exact_mod_cast (Nat.add_choose_mul_factorial_mul_factorial n k).symm
+  have hnf : (0 : ℝ) < Nat.factorial n := by exact_mod_cast Nat.factorial_pos n
+  have hkf : (0 : ℝ) < Nat.factorial k := by exact_mod_cast Nat.factorial_pos k
+  have hnkf : (0 : ℝ) < Nat.factorial (n + k) := by exact_mod_cast Nat.factorial_pos (n + k)
+  rw [div_le_iff₀ hnkf] at h1
+  calc ‖o.seq (n + k)‖ * (o.radius / 2) ^ n / (Nat.factorial n : ℝ)
+      = (‖o.seq (n + k)‖ * o.radius ^ (n + k)) / (o.radius ^ k * 2 ^ n * Nat.factorial n) := by
+        rw [div_pow, pow_add]; field_simp
+    _ ≤ (S * Nat.factorial (n + k)) / (o.radius ^ k * 2 ^ n * Nat.factorial n) := by
+        apply div_le_div_of_nonneg_right h1; positivity
+    _ = S * (Nat.factorial k : ℝ) / o.radius ^ k
+          * ((((n + k).choose k : ℕ) : ℝ) * (1 / 2 : ℝ) ^ n) := by
+        rw [hfac, one_div, inv_pow]; field_simp
+
+end NelsonRoute
+
 lemma AnalyticOrbit.summable_shifted_at_half_radius
     {T : UnboundedOperator H} {x : H} (o : AnalyticOrbit T x) :
     Summable (fun n : ℕ =>
-      ‖o.seq (n + 1)‖ * (o.radius / 2) ^ n / (Nat.factorial n : ℝ)) := by
-  have h_radius_pos := o.radius_pos
-  set S : ℝ := ∑' n : ℕ, ‖o.seq n‖ * o.radius ^ n / (Nat.factorial n : ℝ)
-    with hS_def
-  have hS_nonneg : 0 ≤ S := tsum_nonneg (fun _ => by positivity)
-  have h_term_le_S : ∀ n : ℕ,
-      ‖o.seq n‖ * o.radius ^ n / (Nat.factorial n : ℝ) ≤ S := fun n => by
-    apply o.series_summable.le_tsum n
-    intro _ _; positivity
-  have h_half_norm : ‖(1 / 2 : ℝ)‖ < 1 := by
-    rw [Real.norm_eq_abs]; norm_num
-  have h_pow_one_geom :
-      Summable (fun n : ℕ => (n : ℝ) ^ 1 * (1 / 2 : ℝ) ^ n) :=
-    summable_pow_mul_geometric_of_norm_lt_one 1 h_half_norm
-  have h_n_geom : Summable (fun n : ℕ => (n : ℝ) * (1 / 2 : ℝ) ^ n) := by
-    apply h_pow_one_geom.congr
-    intro n; rw [pow_one]
-  have h_geom : Summable (fun n : ℕ => (1 / 2 : ℝ) ^ n) :=
-    summable_geometric_of_norm_lt_one h_half_norm
-  have h_n1_geom :
-      Summable (fun n : ℕ => ((n : ℝ) + 1) * (1 / 2 : ℝ) ^ n) :=
-    (h_n_geom.add h_geom).congr (fun n => by ring)
-  have h_bound_summable :
-      Summable (fun n : ℕ =>
-        (S / o.radius) * (((n : ℝ) + 1) * (1 / 2 : ℝ) ^ n)) :=
-    h_n1_geom.mul_left _
-  apply Summable.of_nonneg_of_le _ _ h_bound_summable
-  · intro n; positivity
-  · intro n
-    have h_n1 := h_term_le_S (n + 1)
-    have h_factorial_pos : 0 < (Nat.factorial n : ℝ) := by
-      exact_mod_cast Nat.factorial_pos n
-    have h_factorial_succ_pos : 0 < (Nat.factorial (n + 1) : ℝ) := by
-      exact_mod_cast Nat.factorial_pos (n + 1)
-    have h_two_pos : (0 : ℝ) < 2 := by norm_num
-    have h_two_pow_pos : 0 < (2 : ℝ) ^ n := pow_pos h_two_pos n
-    have h_radius_ne : o.radius ≠ 0 := h_radius_pos.ne'
-    have h_two_pow_ne : (2 : ℝ) ^ n ≠ 0 := h_two_pow_pos.ne'
-    have h_factorial_ne : (Nat.factorial n : ℝ) ≠ 0 := h_factorial_pos.ne'
-    have h_factorial_succ_ne : (Nat.factorial (n + 1) : ℝ) ≠ 0 := h_factorial_succ_pos.ne'
-    have h_factorial_eq :
-        (Nat.factorial (n + 1) : ℝ) = ((n : ℝ) + 1) * (Nat.factorial n : ℝ) := by
-      push_cast [Nat.factorial_succ]
-      ring
-    rw [div_le_iff₀ h_factorial_succ_pos] at h_n1
-    calc ‖o.seq (n + 1)‖ * (o.radius / 2) ^ n / (Nat.factorial n : ℝ)
-        = ‖o.seq (n + 1)‖ * o.radius ^ (n + 1)
-            / (o.radius * (2 : ℝ) ^ n * (Nat.factorial n : ℝ)) := by
-          rw [div_pow, pow_succ]; field_simp
-      _ ≤ (S * (Nat.factorial (n + 1) : ℝ))
-            / (o.radius * (2 : ℝ) ^ n * (Nat.factorial n : ℝ)) := by
-          apply div_le_div_of_nonneg_right h_n1
-          positivity
-      _ = (S / o.radius) * (((n : ℝ) + 1) * (1 / 2 : ℝ) ^ n) := by
-          rw [h_factorial_eq, div_pow, one_pow]; field_simp
+      ‖o.seq (n + 1)‖ * (o.radius / 2) ^ n / (Nat.factorial n : ℝ)) :=
+  NelsonRoute.summable_nshift o 1
 
 def AnalyticOrbit.shift {T : UnboundedOperator H} {x : H}
     (o : AnalyticOrbit T x) :
@@ -790,12 +603,6 @@ lemma AnalyticOrbit.seq_one_isAnalyticVector
     {T : UnboundedOperator H} {x : H} (o : AnalyticOrbit T x) :
     (o.shift).expOrbit 0 = o.seq 1 :=
   o.shift.expOrbit_zero
-
-lemma AnalyticOrbit.hasDerivAt_expOrbit_zero_via_shift
-    {T : UnboundedOperator H} {x : H} (o : AnalyticOrbit T x) :
-    HasDerivAt o.expOrbit ((o.shift).expOrbit 0) 0 := by
-  rw [o.shift.expOrbit_zero]
-  exact o.hasDerivAt_expOrbit_zero
 
 lemma AnalyticOrbit.expOrbit_term_hasDerivAt
     {T : UnboundedOperator H} {x : H} (o : AnalyticOrbit T x)
@@ -1339,37 +1146,37 @@ lemma AnalyticOrbit.hasDerivAt_expOrbit_general
   have h_t_lt_r0 : ‖t‖ < r0 := by rw [hr0_def]; linarith
   have h_r0_lt_half : r0 < o.radius / 2 := by
     rw [hr0_def]; have : 0 ≤ ‖t‖ := norm_nonneg _; linarith
+  have hu_sum : Summable (fun n : ℕ =>
+      (n : ℝ) * r0 ^ (n - 1) / (Nat.factorial n : ℝ) * ‖o.seq n‖) := by
+    have h_shift_summable :
+        Summable (fun m : ℕ =>
+          ‖o.seq (m + 1)‖ * r0 ^ m / (Nat.factorial m : ℝ)) :=
+      (o.shift).summable_at_smaller_radius hr0_pos.le h_r0_lt_half.le
+    have h_shifted_eq :
+        (fun m : ℕ =>
+          (((m + 1 : ℕ) : ℝ) * r0 ^ ((m + 1) - 1)
+            / (Nat.factorial (m + 1) : ℝ) * ‖o.seq (m + 1)‖)) =
+        (fun m : ℕ =>
+          ‖o.seq (m + 1)‖ * r0 ^ m / (Nat.factorial m : ℝ)) := by
+      funext m
+      have h_fact_succ : (Nat.factorial (m + 1) : ℝ) =
+          ((m + 1 : ℕ) : ℝ) * (Nat.factorial m : ℝ) := by
+        rw [Nat.factorial_succ]; push_cast; ring
+      have h_succ_ne : ((m + 1 : ℕ) : ℝ) ≠ 0 := by
+        exact_mod_cast Nat.succ_ne_zero m
+      simp only [Nat.add_sub_cancel]
+      rw [h_fact_succ]
+      field_simp
+    have h_shifted_u_summable :
+        Summable (fun m : ℕ =>
+          (((m + 1 : ℕ) : ℝ) * r0 ^ ((m + 1) - 1)
+            / (Nat.factorial (m + 1) : ℝ) * ‖o.seq (m + 1)‖)) := by
+      rw [h_shifted_eq]; exact h_shift_summable
+    exact (summable_nat_add_iff 1).mp h_shifted_u_summable
   have h_main : HasDerivAt
       (fun z : ℂ => ∑' n : ℕ, (z ^ n / (Nat.factorial n : ℂ)) • o.seq n)
       (∑' n : ℕ,
         ((n : ℂ) * t ^ (n - 1) / (Nat.factorial n : ℂ)) • o.seq n) t := by
-    have hu_sum : Summable (fun n : ℕ =>
-        (n : ℝ) * r0 ^ (n - 1) / (Nat.factorial n : ℝ) * ‖o.seq n‖) := by
-      have h_shift_summable :
-          Summable (fun m : ℕ =>
-            ‖o.seq (m + 1)‖ * r0 ^ m / (Nat.factorial m : ℝ)) :=
-        (o.shift).summable_at_smaller_radius hr0_pos.le h_r0_lt_half.le
-      have h_shifted_eq :
-          (fun m : ℕ =>
-            (((m + 1 : ℕ) : ℝ) * r0 ^ ((m + 1) - 1)
-              / (Nat.factorial (m + 1) : ℝ) * ‖o.seq (m + 1)‖)) =
-          (fun m : ℕ =>
-            ‖o.seq (m + 1)‖ * r0 ^ m / (Nat.factorial m : ℝ)) := by
-        funext m
-        have h_fact_succ : (Nat.factorial (m + 1) : ℝ) =
-            ((m + 1 : ℕ) : ℝ) * (Nat.factorial m : ℝ) := by
-          rw [Nat.factorial_succ]; push_cast; ring
-        have h_succ_ne : ((m + 1 : ℕ) : ℝ) ≠ 0 := by
-          exact_mod_cast Nat.succ_ne_zero m
-        simp only [Nat.add_sub_cancel]
-        rw [h_fact_succ]
-        field_simp
-      have h_shifted_u_summable :
-          Summable (fun m : ℕ =>
-            (((m + 1 : ℕ) : ℝ) * r0 ^ ((m + 1) - 1)
-              / (Nat.factorial (m + 1) : ℝ) * ‖o.seq (m + 1)‖)) := by
-        rw [h_shifted_eq]; exact h_shift_summable
-      exact (summable_nat_add_iff 1).mp h_shifted_u_summable
     have h0_sum : Summable (fun n : ℕ => ((0 : ℂ) ^ n / (Nat.factorial n : ℂ)) • o.seq n) := by
       apply summable_of_ne_finset_zero (s := Finset.range 1)
       intro n hn
@@ -1394,38 +1201,10 @@ lemma AnalyticOrbit.hasDerivAt_expOrbit_general
       ∑' n : ℕ, ((n : ℂ) * t ^ (n - 1) / (Nat.factorial n : ℂ)) • o.seq n =
         (o.shift).expOrbit t := by
     have h_t_le : ‖t‖ ≤ r0 := h_t_lt_r0.le
-    have h_u_summable :
-        Summable (fun n : ℕ =>
-          (n : ℝ) * r0 ^ (n - 1) / (Nat.factorial n : ℝ) * ‖o.seq n‖) := by
-      have h_shift_summable :
-          Summable (fun m : ℕ =>
-            ‖o.seq (m + 1)‖ * r0 ^ m / (Nat.factorial m : ℝ)) :=
-        (o.shift).summable_at_smaller_radius hr0_pos.le h_r0_lt_half.le
-      have h_shifted_eq :
-          (fun m : ℕ =>
-            (((m + 1 : ℕ) : ℝ) * r0 ^ ((m + 1) - 1)
-              / (Nat.factorial (m + 1) : ℝ) * ‖o.seq (m + 1)‖)) =
-          (fun m : ℕ =>
-            ‖o.seq (m + 1)‖ * r0 ^ m / (Nat.factorial m : ℝ)) := by
-        funext m
-        have h_fact_succ : (Nat.factorial (m + 1) : ℝ) =
-            ((m + 1 : ℕ) : ℝ) * (Nat.factorial m : ℝ) := by
-          rw [Nat.factorial_succ]; push_cast; ring
-        have h_succ_ne : ((m + 1 : ℕ) : ℝ) ≠ 0 := by
-          exact_mod_cast Nat.succ_ne_zero m
-        simp only [Nat.add_sub_cancel]
-        rw [h_fact_succ]
-        field_simp
-      have h_shifted_u_summable :
-          Summable (fun m : ℕ =>
-            (((m + 1 : ℕ) : ℝ) * r0 ^ ((m + 1) - 1)
-              / (Nat.factorial (m + 1) : ℝ) * ‖o.seq (m + 1)‖)) := by
-        rw [h_shifted_eq]; exact h_shift_summable
-      exact (summable_nat_add_iff 1).mp h_shifted_u_summable
     have h_lhs_summable :
         Summable (fun n : ℕ =>
           ((n : ℂ) * t ^ (n - 1) / (Nat.factorial n : ℂ)) • o.seq n) := by
-      apply Summable.of_norm_bounded h_u_summable
+      apply Summable.of_norm_bounded hu_sum
       intro n
       exact o.expOrbit_term_deriv_norm_le n t r0 hr0_pos.le h_t_le
     rw [h_lhs_summable.tsum_eq_zero_add]
@@ -1445,6 +1224,17 @@ lemma AnalyticOrbit.hasDerivAt_expOrbit_general
     field_simp
   rw [← h_shift_eq]
   exact h_main
+
+lemma AnalyticOrbit.hasDerivAt_expOrbit_zero_via_shift
+    {T : UnboundedOperator H} {x : H} (o : AnalyticOrbit T x) :
+    HasDerivAt o.expOrbit ((o.shift).expOrbit 0) 0 :=
+  o.hasDerivAt_expOrbit_general 0 (by rw [norm_zero]; exact half_pos o.radius_pos)
+
+lemma AnalyticOrbit.hasDerivAt_expOrbit_zero
+    {T : UnboundedOperator H} {x : H} (o : AnalyticOrbit T x) :
+    HasDerivAt o.expOrbit (o.seq 1) 0 := by
+  rw [← o.shift_expOrbit_zero]
+  exact o.hasDerivAt_expOrbit_zero_via_shift
 
 lemma AnalyticOrbit.hasDerivAt_shift_expOrbit_general
     {T : UnboundedOperator H} {x : H} (o : AnalyticOrbit T x)
@@ -2795,25 +2585,9 @@ lemma expCoeff_add_antidiagonal_real (a b : ℝ) (n : ℕ) :
     (a + b) ^ n / (Nat.factorial n : ℝ)
       = ∑ p ∈ Finset.antidiagonal n,
           (a ^ p.1 / (Nat.factorial p.1 : ℝ)) * (b ^ p.2 / (Nat.factorial p.2 : ℝ)) := by
-  rw [(Commute.all a b).add_pow' n, Finset.sum_div]
-  refine Finset.sum_congr rfl (fun p hp => ?_)
-  have hpn : p.1 + p.2 = n := Finset.mem_antidiagonal.mp hp
-  have hp1n : p.1 ≤ n := hpn ▸ Nat.le_add_right p.1 p.2
-  have hsub : n - p.1 = p.2 := by omega
-  have hfact : (Nat.choose n p.1 : ℝ) * (Nat.factorial p.1 : ℝ) * (Nat.factorial p.2 : ℝ)
-      = (Nat.factorial n : ℝ) := by
-    have h := Nat.choose_mul_factorial_mul_factorial hp1n
-    rw [hsub] at h
-    have hc : ((Nat.choose n p.1 * Nat.factorial p.1 * Nat.factorial p.2 : ℕ) : ℝ)
-        = ((Nat.factorial n : ℕ) : ℝ) := by exact_mod_cast h
-    push_cast at hc
-    linear_combination hc
-  have h10 : (Nat.factorial p.1 : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero p.1)
-  have h20 : (Nat.factorial p.2 : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero p.2)
-  have hn0 : (Nat.factorial n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)
-  rw [nsmul_eq_mul]
-  field_simp
-  linear_combination (a ^ p.1 * b ^ p.2) * hfact
+  apply Complex.ofReal_injective
+  push_cast
+  exact expCoeff_add_antidiagonal a b n
 
 lemma AnalyticOrbit.summable_norm_pair_orbit {T : UnboundedOperator H} {x : H}
     (o : AnalyticOrbit T x) (s t : ℂ) (hst : ‖s‖ + ‖t‖ < o.radius) :
@@ -3091,18 +2865,22 @@ lemma trivialZeroOperator_isSymmetric : (trivialZeroOperator (H := H)).IsSymmetr
   intro x y
   simp
 
-def trivialZeroOrbit (x : H) : AnalyticOrbit (trivialZeroOperator (H := H)) x where
+def trivialZeroOrbitAt (x : H) (R : ℝ) (hR : 0 < R) :
+    AnalyticOrbit (trivialZeroOperator (H := H)) x where
   seq := fun n => if n = 0 then x else 0
   seq_zero := by simp
   seq_in_domain := fun _ => Submodule.mem_top
-  seq_step := fun n => by simp [Nat.succ_ne_zero]
-  radius := 1
-  radius_pos := one_pos
+  seq_step := fun n => by simp
+  radius := R
+  radius_pos := hR
   series_summable := by
     refine summable_of_ne_finset_zero (s := {0}) ?_
     intro n hn
     have hn0 : n ≠ 0 := by simpa using hn
     simp [hn0]
+
+def trivialZeroOrbit (x : H) : AnalyticOrbit (trivialZeroOperator (H := H)) x :=
+  trivialZeroOrbitAt x 1 one_pos
 
 example (x : H) (s : ℝ) (hs : |s| < 1) :
     ‖(trivialZeroOrbit x).expOrbit (Complex.I * (s : ℂ))‖ = ‖x‖ :=
@@ -3122,20 +2900,6 @@ example (s : ℝ)
       = ‖(v : H)‖ :=
   candidateU_global_norm_imag_eq (trivialZeroOperator (H := H))
     trivialZeroOperator_isSymmetric s v.property
-
-def trivialZeroOrbitAt (x : H) (R : ℝ) (hR : 0 < R) :
-    AnalyticOrbit (trivialZeroOperator (H := H)) x where
-  seq := fun n => if n = 0 then x else 0
-  seq_zero := by simp
-  seq_in_domain := fun _ => Submodule.mem_top
-  seq_step := fun n => by simp
-  radius := R
-  radius_pos := hR
-  series_summable := by
-    refine summable_of_ne_finset_zero (s := {0}) ?_
-    intro n hn
-    have hn0 : n ≠ 0 := by simpa using hn
-    simp [hn0]
 
 lemma trivialZeroOperator_hasDenseUniformAnalyticVectorsAbove (c : ℝ) :
     HasDenseUniformAnalyticVectorsAbove (trivialZeroOperator (H := H)) c := by
@@ -3333,34 +3097,6 @@ lemma hasDenseAnalyticVectors_of_extension {T S : UnboundedOperator H}
     (hST : S.IsExtensionOf T) (hd : HasDenseAnalyticVectors T) : HasDenseAnalyticVectors S :=
   Dense.mono (s₁ := analyticVectorSet T) (s₂ := analyticVectorSet S)
     (fun x hx => ⟨ofExtension hST (show AnalyticVector T x from hx).some⟩) hd
-
-lemma summable_nshift {T : UnboundedOperator H} {x : H} (o : AnalyticOrbit T x) (k : ℕ) :
-    Summable (fun n : ℕ => ‖o.seq (n + k)‖ * (o.radius / 2) ^ n / (Nat.factorial n : ℝ)) := by
-  have hr := o.radius_pos
-  set S : ℝ := ∑' n, ‖o.seq n‖ * o.radius ^ n / (Nat.factorial n : ℝ) with hS
-  have hle : ∀ m, ‖o.seq m‖ * o.radius ^ m / (Nat.factorial m : ℝ) ≤ S := fun m =>
-    o.series_summable.le_tsum m (fun _ _ => by positivity)
-  have hS0 : 0 ≤ S := le_trans (by positivity) (hle 0)
-  have hgeom : Summable (fun n : ℕ => (((n + k).choose k : ℕ) : ℝ) * (1 / 2 : ℝ) ^ n) :=
-    summable_choose_mul_geometric_of_norm_lt_one k (by rw [Real.norm_eq_abs]; norm_num)
-  refine Summable.of_nonneg_of_le (fun n => by positivity) (fun n => ?_)
-    (hgeom.mul_left (S * (Nat.factorial k : ℝ) / o.radius ^ k))
-  have h1 := hle (n + k)
-  have hfac : ((Nat.factorial (n + k) : ℕ) : ℝ)
-      = (((n + k).choose k : ℕ) : ℝ) * (Nat.factorial n : ℝ) * (Nat.factorial k : ℝ) := by
-    exact_mod_cast (Nat.add_choose_mul_factorial_mul_factorial n k).symm
-  have hnf : (0 : ℝ) < Nat.factorial n := by exact_mod_cast Nat.factorial_pos n
-  have hkf : (0 : ℝ) < Nat.factorial k := by exact_mod_cast Nat.factorial_pos k
-  have hnkf : (0 : ℝ) < Nat.factorial (n + k) := by exact_mod_cast Nat.factorial_pos (n + k)
-  rw [div_le_iff₀ hnkf] at h1
-  calc ‖o.seq (n + k)‖ * (o.radius / 2) ^ n / (Nat.factorial n : ℝ)
-      = (‖o.seq (n + k)‖ * o.radius ^ (n + k)) / (o.radius ^ k * 2 ^ n * Nat.factorial n) := by
-        rw [div_pow, pow_add]; field_simp
-    _ ≤ (S * Nat.factorial (n + k)) / (o.radius ^ k * 2 ^ n * Nat.factorial n) := by
-        apply div_le_div_of_nonneg_right h1; positivity
-    _ = S * (Nat.factorial k : ℝ) / o.radius ^ k
-          * ((((n + k).choose k : ℕ) : ℝ) * (1 / 2 : ℝ) ^ n) := by
-        rw [hfac, one_div, inv_pow]; field_simp
 
 def nshift {T : UnboundedOperator H} {x : H} (o : AnalyticOrbit T x) (k : ℕ) :
     AnalyticOrbit T (o.seq k) where

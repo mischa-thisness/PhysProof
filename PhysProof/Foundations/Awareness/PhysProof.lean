@@ -2,7 +2,6 @@ import PhysProof.Foundations.Awareness.Core
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! AWARENESS capstone · PhysProof is AWARE — The PhysProof instance of `PhysicalAwareSystem` and the paired capstone theorems for The Participatory Proof. -/

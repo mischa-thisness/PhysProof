@@ -226,15 +226,6 @@ example (A E : Finset (Vertex 2)) (ψ : Ket (RegionConfiguration 2 E))
   exact vonNeumannEntropy_eq_add_of_pure_region _ (regionProductState_norm E ψ ξ)
     A E ψ (reducedMState_regionProductState E ψ ξ)
 
-example (U : Finset (Vertex 2)) :
-    RegionConfiguration 2 (∅ : Finset (Vertex 2)) × RegionConfiguration 2 U ≃
-      RegionConfiguration 2 U :=
-  regionPartitionEquiv _ _ _ (by simp) (by simp)
-example (U : Finset (Vertex 2)) :
-    RegionConfiguration 2 U × RegionConfiguration 2 (∅ : Finset (Vertex 2)) ≃
-      RegionConfiguration 2 U :=
-  regionPartitionEquiv _ _ _ (by simp) (by simp)
-
 example : vonNeumannEntropy bellGridState {(0, 1), (1, 1)} = Real.log 2 := by
   have hE : reducedMState bellGridState bellGridState_norm bellEdge =
       MState.pure (reindexKet (regionSplitEquiv bellFirst_subset).symm bellNestedKet) :=

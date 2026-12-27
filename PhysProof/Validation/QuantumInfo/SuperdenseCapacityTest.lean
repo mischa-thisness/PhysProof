@@ -393,7 +393,6 @@ theorem sdc_cap_w31_headroom_ratios_matches_derived :
 example : Real.logb 2 3 ∉ williams2017_sdc_capacity.interval :=
   williams2017_excludes_three_state_rates _ le_rfl
 
-assert_no_sorry superdense_capacity_certificate
 assert_pure_kernel superdense_capacity_certificate
 assert_pure_kernel williams2017_refutes_three_state_band
 assert_pure_kernel williams2017_two_bit_ceiling_matches_derived

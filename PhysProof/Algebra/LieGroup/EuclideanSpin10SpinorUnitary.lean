@@ -208,10 +208,6 @@ theorem chiralUnitary_nontrivial (b : Bool) :
   have hrep := ((chiralCoordinates b).conjAlgEquiv ℂ).injective (hlin.trans (map_one _).symm)
   exact chiral_minusOne_ne_one b hrep
 
-example : Continuous (chiralUnitary false) := continuous_chiralUnitary false
-example : Continuous (chiralUnitary true) := continuous_chiralUnitary true
-example : chiralMatrix false volume = Complex.I • 1 := chiralMatrix_volume false
-example : chiralMatrix true volume = -Complex.I • 1 := chiralMatrix_volume true
 example : Fintype.card BasisIndex = 32 := by decide
 example : Fintype.card (ChiralIndex false) = 16 := by decide
 example : Fintype.card (ChiralIndex true) = 16 := by decide
@@ -228,8 +224,6 @@ example (b : Bool) : chiralMatrix b (EuclideanSpin.minusOne (0 : Fin 10)) ≠ 1 
   obtain ⟨s,hs⟩ : ∃ s : BasisIndex, parity s = b := by cases b <;> decide
   have h1 := congrFun (congrFun h ⟨s,hs⟩) ⟨s,hs⟩
   norm_num at h1
-example (g : EuclideanSpin.Spin 10) :
-    (diracUnitary g : Matrix BasisIndex BasisIndex ℂ) = diracMatrix g := rfl
 
 assert_pure_kernel continuous_diracMatrix
 assert_pure_kernel continuous_chiralMatrix

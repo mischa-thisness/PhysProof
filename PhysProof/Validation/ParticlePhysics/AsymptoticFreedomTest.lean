@@ -192,16 +192,6 @@ theorem alpha3InvMZTest_consistent :
   · simp [alpha3_inv_mz]; norm_num
   · simp [alpha3_inv_mz]; norm_num
 
-theorem asymptotic_freedom_long_chain_qcd_running_with_gut_ordering :
-    ((alpha_s_1tev.value : ℝ) < alpha_s_mz.value ∧
-     (alpha_s_mz.value : ℝ) < alpha_s_tau.value) ∧
-    (alpha_s_1tev.disjointFrom alpha_s_mz ∧
-     alpha_s_mz.disjointFrom alpha_s_tau) ∧
-    (alpha2_inv_mz.value : ℝ) < alpha1_inv_mz.value :=
-  ⟨asymptotic_freedom_full,
-   ⟨alpha_s_mz_tev_disjoint, alpha_s_tau_mz_disjoint⟩,
-   coupling_ordering_at_mz⟩
-
 theorem asymptotic_freedom_matches_derived :
     ((alpha_s_1tev.value : ℝ) < alpha_s_mz.value ∧
      (alpha_s_mz.value : ℝ) < alpha_s_tau.value)

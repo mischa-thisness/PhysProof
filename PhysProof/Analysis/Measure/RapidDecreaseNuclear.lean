@@ -2,7 +2,6 @@ import Mathlib.Analysis.InnerProductSpace.l2Space
 import Mathlib.Analysis.LocallyConvex.WithSeminorms
 import Mathlib.Analysis.PSeries
 import Mathlib.Data.Rat.Cast.Order
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Analysis.Measure.Minlos
 import PhysProof.Util.AssertPureKernel
 
@@ -528,11 +527,6 @@ example : IsHilbertNuclear RapidDecrease := inferInstance
 example : TopologicalSpace.SeparableSpace RapidDecrease := inferInstance
 example : IsTopologicalAddGroup RapidDecrease := inferInstance
 example : ContinuousSMul ℝ RapidDecrease := inferInstance
-
-assert_no_sorry isHilbertNuclear_rapidDecrease
-assert_no_sorry separableSpace_rapidDecrease
-assert_no_sorry minlos_rapidDecrease
-assert_no_sorry minlos_rankOneGaussian
 
 assert_pure_kernel rapidSeminorm_isHilbertian
 assert_pure_kernel rapidSeminorm_innerProd

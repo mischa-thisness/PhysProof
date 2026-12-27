@@ -175,10 +175,7 @@ namespace PhysProof
 
 assert_no_sorry CylindricalMeasure
 assert_no_sorry CylindricalMeasure.diracZero
-assert_no_sorry CylindricalMeasure.charFn_zero
 assert_no_sorry CylindricalMeasure.ofMeasure
-assert_no_sorry CylindricalMeasure.charFn_ofMeasure
-assert_no_sorry CylindricalMeasure.ofMeasure_eq_of_extends
 assert_no_sorry WeakDual.measurable_eval
 
 assert_pure_kernel CylindricalMeasure.marginal_one_zero

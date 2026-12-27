@@ -389,16 +389,6 @@ private lemma su2_basis_expansion (X : Matrix (Fin 2) (Fin 2) ℂ)
       simp; rw [show X (1 : Fin 2) (1 : Fin 2) = X 1 1 from rfl] at *
       rw [h11]; simp; ring
 
-private lemma adjointMatrix_acts_on_basis (U : SpecialUnitaryGroup 2) (j : Fin 3) :
-    ∀ i : Fin 3,
-    su2Coords (adjointAction2 U
-      (![SpecialUnitaryGroup.SU2.T₁.val,
-         SpecialUnitaryGroup.SU2.T₂.val,
-         SpecialUnitaryGroup.SU2.T₃.val] j)) i =
-    adjointMatrix U i j := by
-  intro i
-  simp [adjointMatrix, Matrix.of_apply]
-
 private lemma adjointAction2_smul (U : SpecialUnitaryGroup 2) (r : ℝ)
     (X : Matrix (Fin 2) (Fin 2) ℂ) :
     adjointAction2 U (r • X) = r • adjointAction2 U X := by
@@ -684,32 +674,6 @@ private lemma ker_ncard :
     Set.Subset.antisymm hsub hpair_sub
   rw [heq, Set.ncard_pair hne]
 
-private def su2ZRot (φ : ℝ) : SpecialUnitaryGroup 2 :=
-  ⟨!![⟨Real.cos φ, -(Real.sin φ)⟩, 0;
-      0, ⟨Real.cos φ, Real.sin φ⟩], by
-    constructor
-    · ext i j; fin_cases i <;> fin_cases j <;>
-        simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.conjTranspose_apply] <;>
-        (try apply Complex.ext) <;> simp [Complex.mul_re, Complex.mul_im,
-          Complex.add_re, Complex.add_im] <;>
-        nlinarith [Real.sin_sq_add_cos_sq φ]
-    · simp only [Matrix.det_fin_two]
-      apply Complex.ext <;> simp [Complex.mul_re, Complex.mul_im] <;>
-        nlinarith [Real.sin_sq_add_cos_sq φ]⟩
-
-private def su2YRot (φ : ℝ) : SpecialUnitaryGroup 2 :=
-  ⟨!![⟨Real.cos φ, 0⟩, ⟨-Real.sin φ, 0⟩;
-      ⟨Real.sin φ, 0⟩, ⟨Real.cos φ, 0⟩], by
-    constructor
-    · ext i j; fin_cases i <;> fin_cases j <;>
-        simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.conjTranspose_apply] <;>
-        (try apply Complex.ext) <;> simp [Complex.mul_re, Complex.mul_im,
-          Complex.add_re, Complex.add_im] <;>
-        nlinarith [Real.sin_sq_add_cos_sq φ]
-    · simp only [Matrix.det_fin_two]
-      apply Complex.ext <;> simp [Complex.mul_re, Complex.mul_im] <;>
-        nlinarith [Real.sin_sq_add_cos_sq φ]⟩
-
 private def su2OfQuat (a b c d : ℝ) (h : a ^ 2 + b ^ 2 + c ^ 2 + d ^ 2 = 1) :
     SpecialUnitaryGroup 2 :=
   ⟨!![⟨a, b⟩, ⟨-c, d⟩; ⟨c, d⟩, ⟨a, -b⟩], by
@@ -739,17 +703,6 @@ private lemma adjointMatrix_su2OfQuat (a b c d : ℝ) (h : a ^ 2 + b ^ 2 + c ^ 2
           Matrix.conjTranspose_apply,
           Complex.mul_re, Complex.mul_im, Complex.add_re, Complex.add_im] <;>
     ring_nf <;> nlinarith
-
-private lemma frobenius_of_orthogonal (R : SpecialOrthogonalGroup 3) :
-    ∑ i : Fin 3, ∑ j : Fin 3, R.val i j ^ 2 = 3 := by
-  have hRRT : R.val * R.val.transpose = 1 := R.prop.1
-  have : ∀ i : Fin 3, ∑ j : Fin 3, R.val i j ^ 2 = 1 := by
-    intro i
-    have h := congr_fun (congr_fun hRRT i) i
-    simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.one_apply_eq,
-               Fin.sum_univ_three] at h
-    rw [Fin.sum_univ_three]; simp only [sq]; linarith
-  rw [Fin.sum_univ_three]; simp_rw [this]; norm_num
 
 private lemma antisym_sq_identity (R : SpecialOrthogonalGroup 3) :
     (R.val 0 1 - R.val 1 0) ^ 2 + (R.val 0 2 - R.val 2 0) ^ 2 +

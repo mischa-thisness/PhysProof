@@ -42,9 +42,6 @@ def finSum : {n : Nat} → (Fin n → Int) → Int
   | 0, _ => 0
   | _ + 1, f => finSum (fun i => f (finCastSucc i)) + f (finLast _)
 
-def dotProd {n : Nat} (u v : IntVec n) : Int :=
-  finSum (fun i => u i * v i)
-
 def matVecMul {m n : Nat} (A : IntMat m n) (v : IntVec n) : IntVec m :=
   fun k => finSum (fun i => A k i * v i)
 

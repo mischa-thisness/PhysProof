@@ -70,8 +70,6 @@ theorem coulombOperator_charge_control : coulombOperator 2 ≠ coulombOperator 1
   exact coulombTestAction_charge_control
     (Lp.ext ((coulombTestAction_ae 2 coulombControl).trans hv.symm))
 
-example : ∃! T : UnboundedOperator CoulombHilbert,
-    T.IsSelfAdjoint ∧ RealizesCoulomb 1 T := coulomb_realization_exists_unique 1
 assert_pure_kernel coulombGraphTransform_test
 assert_pure_kernel coulombOperator_graph_subset_closure
 assert_pure_kernel coulombSchwartz_graph_closure

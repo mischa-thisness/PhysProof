@@ -1,6 +1,5 @@
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Topology.MetricSpace.HausdorffDistance
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Sparse Subframe (J-space geometry) — In-house formalization of the J-space geometry from Verbalizable Representations Form a Global Workspace in Language Models. -/
@@ -281,14 +280,6 @@ end Tests
 end PhysProof.InformationTheory.SparseSubframe
 
 namespace PhysProof.InformationTheory.SparseSubframe
-assert_no_sorry jSpace_mono_vocab
-assert_no_sorry jDist_anti_vocab
-assert_no_sorry subset_closure_of_jDist_le
-assert_no_sorry workspaceDelta_triangle
-assert_no_sorry containmentDefect_eq_zero_of_subset
-assert_no_sorry containmentDefect_le_workspaceDelta
-assert_no_sorry small_component_carries_full_report
-assert_no_sorry readout_blindspot
 assert_pure_kernel jSpace_mono_vocab
 assert_pure_kernel jDist_anti_vocab
 assert_pure_kernel subset_closure_of_jDist_le

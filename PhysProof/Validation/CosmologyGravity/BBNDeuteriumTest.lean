@@ -434,9 +434,6 @@ theorem bbn_s987_helium_number_ratio_and_eta_inversion_matches_derived :
   · unfold bbn_s987_omegaBFromEta10 bbnEta10
     ring
 
-example : bbnHeliumMassFraction (1 / 7) = 1 / 4 := by
-  unfold bbnHeliumMassFraction; norm_num
-
 example : bbn_w5_neutronProtonFromYp (1 / 4) = 1 / 7 := by
   unfold bbn_w5_neutronProtonFromYp; norm_num
 

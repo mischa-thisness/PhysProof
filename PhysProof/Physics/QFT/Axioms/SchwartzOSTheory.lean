@@ -1,6 +1,5 @@
 import PhysProof.Physics.QFT.Axioms.SchwartzTestFunctions
 import PhysProof.Util.AssertPureKernel
-import Mathlib.Util.AssertNoSorry
 
 /-! Schwartz OS Theory — In `OSTheoryCollapse.lean`, unrestricted linearity on all functions `(ℝ^{4n} → ℝ) → ℝ` combined with translation invariance forces every `OSTheory` to collapse. -/
 
@@ -275,25 +274,6 @@ theorem exp_neg_mul_energy_pos_limit_iff {normSq E₀ c : ℝ}
   have hc : c = normSq :=
     tendsto_nhds_unique hCont (exp_neg_mul_energy_tendsto_nhdsWithin_zero normSq E₀)
   exact ⟨hc, by rw [hc]⟩
-
-example : integralProductSchwartzTwoPoint.S₂ schwartzUnitBump schwartzUnitBump = 1 :=
-  integralProductSchwartzTwoPoint_unitBump
-
-example : ¬ Subsingleton SchwartzEuclideanTwoPoint :=
-  schwartzEuclideanTwoPoint_not_subsingleton
-
-example : (0 : ℝ) = 0 ∧ ¬ (0 < (0 : ℝ)) :=
-  zero_on_Ioi_tendsto_nhdsWithin_zero rfl (fun _ _ => rfl) tendsto_const_nhds
-
-example : Filter.Tendsto (fun τ : ℝ => (2 : ℝ) * Real.exp (-τ * 3))
-    (nhdsWithin (0 : ℝ) (Set.Ioi (0 : ℝ))) (nhds (2 : ℝ)) :=
-  exp_neg_mul_energy_tendsto_nhdsWithin_zero 2 3
-
-assert_no_sorry zero_on_Ioi_tendsto_nhdsWithin_zero
-assert_no_sorry zeroSchwartzTwoPoint_blocks_positive_wightman_limit
-assert_no_sorry zeroSchwartzTwoPoint_semigroup_tendsto_zero
-assert_no_sorry exp_neg_mul_energy_tendsto_nhdsWithin_zero
-assert_no_sorry exp_neg_mul_energy_pos_limit_iff
 
 assert_pure_kernel translate
 assert_pure_kernel translate_apply

@@ -10,7 +10,6 @@ import PhysProof.Physics.GUT.StandardModelGroup
 import PhysProof.Algebra.LieGroup.CompactSimple
 import PhysProof.Algebra.LieGroup.Representations
 import PhysProof.Linter
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Georgi-Glashow SU(5) — The SU(5) Georgi-Glashow model — the simplest Grand Unified Theory embedding SM/Z₆ ↪ SU(5). -/
@@ -24,12 +23,6 @@ private lemma circle_star_mul_self (α : Circle) (n : ℤ) :
   have hn : ‖(α : ℂ) ^ n‖ = 1 := by
     rw [norm_zpow]; simp [Circle.norm_coe α]
   rw [← Complex.inv_eq_conj hn, inv_mul_cancel₀ (zpow_ne_zero _ (Circle.coe_ne_zero α))]
-
-private lemma star_reindex_eq (M : Matrix (Fin 3 ⊕ Fin 2) (Fin 3 ⊕ Fin 2) ℂ) :
-    star (Matrix.reindex finSumFinEquiv finSumFinEquiv M) =
-    Matrix.reindex finSumFinEquiv finSumFinEquiv (star M) := by
-  change (Matrix.reindex finSumFinEquiv finSumFinEquiv M).conjTranspose = _
-  rw [Matrix.conjTranspose_reindex]; rfl
 
 private lemma scaled_unitary_ct_mul {n : ℕ} (M : Matrix (Fin n) (Fin n) ℂ)
     (hM : M ∈ Matrix.unitaryGroup (Fin n) ℂ) (α : Circle) (k : ℤ) :
@@ -294,14 +287,9 @@ theorem tenRep_dim : Nat.choose 5 2 = 10 := by decide
 
 assert_pure_kernel tenRep_dim
 
-example : (5 : ℕ) ^ 2 - 1 = 24 := by norm_num
-
 theorem adjoint_decomposition_dim : 8 + 3 + 1 + 3 * 2 + 3 * 2 = 24 := by norm_num
 
 theorem num_leptoquark_bosons : 3 * 2 + 3 * 2 = 12 := by norm_num
-
-example : ∃ (d : ℕ), d = 6 ∧ d > 4 := by
-  exact ⟨6, rfl, by norm_num⟩
 
 def protonLifetime_scaling (M_X : ℝ) (α_GUT : ℝ) (m_p : ℝ)
     (hM : 0 < M_X) (hα : 0 < α_GUT) (hm : 0 < m_p) : ℝ :=
@@ -459,23 +447,6 @@ theorem SU5_killingForm_negative_definite :
 end PhysProof
 
 namespace PhysProof
-assert_no_sorry inclSM
-assert_no_sorry inclSM_SU5_mem
-assert_no_sorry inclSM_quotient_injective
-assert_no_sorry inclSM_kernel_isZ6
-assert_no_sorry suNativeMulEquiv
-assert_no_sorry instIsTopologicalGroupSU5
-assert_no_sorry instCompactSpaceSU5
-assert_no_sorry SU5_connected
-assert_no_sorry SU5_simplyConnected
-assert_no_sorry SU5_is_compact_simple
-assert_no_sorry SU5_non_abelian
-assert_no_sorry SU5_simple
-assert_no_sorry SU5_noSmallSubgroups
-assert_no_sorry SU5_center_isClosed
-assert_no_sorry SU5_center_totallyDisconnected
-assert_no_sorry SU5_center_finite
-assert_no_sorry SU5_killingForm_negative_definite
 
 assert_pure_kernel inclSM
 assert_pure_kernel inclSM_SU5_mem

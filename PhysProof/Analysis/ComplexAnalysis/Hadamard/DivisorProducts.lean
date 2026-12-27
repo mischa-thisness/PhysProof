@@ -180,30 +180,8 @@ theorem hasProdUniformlyOn_divisorComplementCanonicalProduct_univ
         · exact pow_nonneg (inv_nonneg.2 (norm_nonneg _)) (m + 1)
       simp [g, term, divisorComplementFactor, hval, hu0, sub_eq_add_neg]
     · have hzle : ‖z‖ ≤ R := hnormK z hzK
-      have hz_div : ‖z / divisorZeroIndex₀Val p‖ ≤ (1 / 2 : ℝ) := by
-        have h2R_pos : 0 < (2 * R : ℝ) := by nlinarith [hRpos]
-        have hinv : ‖divisorZeroIndex₀Val p‖⁻¹ < (2 * R)⁻¹ := by
-          simpa [one_div] using (one_div_lt_one_div_of_lt h2R_pos hp)
-        have hmul_le : ‖z‖ * ‖divisorZeroIndex₀Val p‖⁻¹ ≤ R * ‖divisorZeroIndex₀Val p‖⁻¹ := by
-          refine mul_le_mul_of_nonneg_right hzle ?_
-          exact inv_nonneg.2 (norm_nonneg _)
-        have hmul_lt : R * ‖divisorZeroIndex₀Val p‖⁻¹ < R * (2 * R)⁻¹ :=
-          mul_lt_mul_of_pos_left hinv hRpos
-        have hlt : ‖z‖ * ‖divisorZeroIndex₀Val p‖⁻¹ < R * (2 * R)⁻¹ :=
-          lt_of_le_of_lt hmul_le hmul_lt
-        have hRhalf : R * (2 * R)⁻¹ = (1 / 2 : ℝ) := by
-          have hRne : (R : ℝ) ≠ 0 := hRpos.ne'
-          have : R * (2 * R)⁻¹ = R / (2 * R) := by simp [div_eq_mul_inv]
-          rw [this]
-          field_simp [hRne]
-        have hnorm : ‖z / divisorZeroIndex₀Val p‖ = ‖z‖ * ‖divisorZeroIndex₀Val p‖⁻¹ := by
-          simp [div_eq_mul_inv]
-        have hzlt : ‖z / divisorZeroIndex₀Val p‖ < (1 / 2 : ℝ) := by
-          calc
-            ‖z / divisorZeroIndex₀Val p‖ = ‖z‖ * ‖divisorZeroIndex₀Val p‖⁻¹ := hnorm
-            _ < R * (2 * R)⁻¹ := hlt
-            _ = (1 / 2 : ℝ) := hRhalf
-        exact le_of_lt hzlt
+      have hz_div : ‖z / divisorZeroIndex₀Val p‖ ≤ (1 / 2 : ℝ) :=
+        norm_div_le_half_of_norm_le_of_two_mul_lt hRpos hzle hp
       have hE : ‖weierstrassFactor m (z / divisorZeroIndex₀Val p) - 1‖ ≤
             4 * ‖z / divisorZeroIndex₀Val p‖ ^ (m + 1) :=
         weierstrassFactor_sub_one_pow_bound (m := m) (z := z / divisorZeroIndex₀Val p) hz_div
@@ -848,30 +826,8 @@ theorem divisorComplementCanonicalProduct_ne_zero_at
       ∀ᶠ p in Filter.cofinite, ‖a p‖ ≤ u p := by
     filter_upwards [h_big] with p hp
     have ha_pos : 0 < ‖divisorZeroIndex₀Val p‖ := lt_trans (by nlinarith [hRpos]) hp
-    have hz_div : ‖z₀ / divisorZeroIndex₀Val p‖ ≤ (1 / 2 : ℝ) := by
-      have h2R_pos : 0 < (2 * R : ℝ) := by nlinarith [hRpos]
-      have hinv : ‖divisorZeroIndex₀Val p‖⁻¹ < (2 * R)⁻¹ := by
-        simpa [one_div] using (one_div_lt_one_div_of_lt h2R_pos hp)
-      have hmul_le : ‖z₀‖ * ‖divisorZeroIndex₀Val p‖⁻¹ ≤ R * ‖divisorZeroIndex₀Val p‖⁻¹ := by
-        refine mul_le_mul_of_nonneg_right ?_ (inv_nonneg.2 (norm_nonneg _))
-        exact hz0_le
-      have hmul_lt : R * ‖divisorZeroIndex₀Val p‖⁻¹ < R * (2 * R)⁻¹ :=
-        mul_lt_mul_of_pos_left hinv hRpos
-      have hlt : ‖z₀‖ * ‖divisorZeroIndex₀Val p‖⁻¹ < R * (2 * R)⁻¹ :=
-        lt_of_le_of_lt hmul_le hmul_lt
-      have hRhalf : R * (2 * R)⁻¹ = (1 / 2 : ℝ) := by
-        have hRne : (R : ℝ) ≠ 0 := hRpos.ne'
-        have : R * (2 * R)⁻¹ = R / (2 * R) := by simp [div_eq_mul_inv]
-        rw [this]
-        field_simp [hRne]
-      have hnorm : ‖z₀ / divisorZeroIndex₀Val p‖ = ‖z₀‖ * ‖divisorZeroIndex₀Val p‖⁻¹ := by
-        simp [div_eq_mul_inv]
-      have hzlt : ‖z₀ / divisorZeroIndex₀Val p‖ < (1 / 2 : ℝ) := by
-        calc
-          ‖z₀ / divisorZeroIndex₀Val p‖ = ‖z₀‖ * ‖divisorZeroIndex₀Val p‖⁻¹ := hnorm
-          _ < R * (2 * R)⁻¹ := hlt
-          _ = (1 / 2 : ℝ) := hRhalf
-      exact le_of_lt hzlt
+    have hz_div : ‖z₀ / divisorZeroIndex₀Val p‖ ≤ (1 / 2 : ℝ) :=
+      norm_div_le_half_of_norm_le_of_two_mul_lt hRpos hz0_le hp
     have hE :
         ‖weierstrassFactor m (z₀ / divisorZeroIndex₀Val p) - 1‖ ≤
           4 * ‖z₀ / divisorZeroIndex₀Val p‖ ^ (m + 1) :=

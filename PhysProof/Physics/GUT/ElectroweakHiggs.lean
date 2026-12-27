@@ -5,7 +5,6 @@ import PhysProof.Physics.GUT.SymmetryBreaking
 import PhysProof.Validation.ParticlePhysics.WBosonTest
 import PhysProof.Validation.ParticlePhysics.HiggsTest
 import PhysProof.Linter
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Electroweak Doublet Higgs Mechanism — First-principles SU(2)_L × U(1)_Y → U(1)_EM complex doublet Higgs mechanism, 4×4 gauge-boson mass-squared matrix. -/
@@ -532,21 +531,6 @@ theorem electroweak_keystone_master_bridge :
 example : doubletNormSq (unitaryGaugeVEV 2) = 2 := by
   rw [doubletNormSq_unitaryGaugeVEV]
   norm_num
-
-example : (neutralMassSqMatrix (65 / 100) (35 / 100) 246).det = 0 :=
-  det_neutralMassSqMatrix_eq_zero _ _ _
-
-example : rhoParameter (65 / 100) (35 / 100) 246 = 1 :=
-  rhoParameter_eq_one (by norm_num) (by norm_num)
-
-assert_no_sorry electroweakPotential_min_at_unitaryGaugeVEV
-assert_no_sorry electroweakPotential_radial_expansion
-assert_no_sorry annihilates_unitaryGaugeVEV_iff
-assert_no_sorry covariantAction_normSq_eq_quadraticForm
-assert_no_sorry weinbergRotation_diagonalizes_gaugeMassSqMatrix
-assert_no_sorry rhoParameter_eq_one
-assert_no_sorry sinWeinberg_sq_eq_one_sub_mass_ratio_sq
-assert_no_sorry electroweak_keystone_master_bridge
 
 assert_pure_kernel electroweakPotential_min_at_unitaryGaugeVEV
 assert_pure_kernel electroweakPotential_radial_expansion

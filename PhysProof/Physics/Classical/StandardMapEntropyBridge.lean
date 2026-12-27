@@ -10,7 +10,6 @@ meta import PhysProof.Axioms.LiveAxiomInventory
 
 public section
 
-
 namespace PhysProof.Physics.Classical.StandardMapEntropy
 
 noncomputable section
@@ -19,7 +18,6 @@ theorem standard_map_positive_metric_entropy :
     OAI.StandardMapEntropy.MainObligation :=
   OAI.StandardMapEntropy.main_entropy
 
-assert_no_sorry standard_map_positive_metric_entropy
 assert_pure_kernel standard_map_positive_metric_entropy
 assert_shard_nolint_and_underscore_hyps_confined
 #lint only unusedPhysicsHyp sorryInDef in PhysProof

@@ -1,6 +1,5 @@
 import PhysProof.Validation.TestablePrediction
 import PhysProof.Physics.QFT.FreeField.FockSpace
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Pauli Exclusion Principle Test — VIP-2 LNGS open-system X-ray bound coupled to FermiFockSpace.pauli_exclusion. -/
@@ -52,11 +51,6 @@ theorem fermi_pauli_exclusion_norm_sq_eq_vip2_central
       (vip2_2022_pauli_exclusion_bound.value : ℝ) := by
   rw [FermiFockSpace.pauli_exclusion h f Ψ, norm_zero]
   simp [vip2_2022_pauli_exclusion_bound]
-
-assert_no_sorry vip2PauliExclusionTest_consistent
-assert_no_sorry vip2_2022_falsifies_order_1e40_pep_violation
-assert_no_sorry fermi_pauli_exclusion_norm_sq_mem_vip2_interval
-assert_no_sorry fermi_pauli_exclusion_norm_sq_eq_vip2_central
 
 assert_pure_kernel vip2PauliExclusionTest_consistent
 assert_pure_kernel vip2_2022_falsifies_order_1e40_pep_violation

@@ -22,7 +22,6 @@ noncomputable def cubicBravaisLattice (d : ℕ) : BravaisLattice d where
 theorem bravaisLattice_nonempty (d : ℕ) : Nonempty (BravaisLattice d) :=
   ⟨cubicBravaisLattice d⟩
 
-assert_no_sorry bravaisLattice_nonempty
 assert_pure_kernel bravaisLattice_nonempty
 
 theorem cubicBravaisLattice_basis (d : ℕ) (i : Fin d) :

@@ -327,60 +327,65 @@ theorem conj_isCompletelyPositive (K : Matrix dOut dIn ℂ) :
   rw [heq]
   exact of_kraus_isCompletelyPositive _
 
-theorem isCompletelyPositive_of_choi_posSemidef {Φ : MatrixMap dIn dOut ℂ}
-    (hJ : Φ.choi_matrix.PosSemidef) : Φ.IsCompletelyPositive := by
+private theorem exists_kraus_of_choi_posSemidef {Φ : MatrixMap dIn dOut ℂ}
+    (hJ : Φ.choi_matrix.PosSemidef) :
+    ∃ K : (dOut × dIn) → Matrix dOut dIn ℂ, Φ = of_kraus K K := by
   classical
   let J := Φ.choi_matrix
   let hH := hJ.isHermitian
   let K : (dOut × dIn) → Matrix dOut dIn ℂ := fun r =>
     Matrix.of fun i a => ((Real.sqrt (hH.eigenvalues r) : ℝ) : ℂ) * (hH.eigenvectorBasis r).ofLp (i, a)
-  have hΦ : Φ = of_kraus K K := by
-    rw [← choi_map_inv Φ]
-    have hJeq : J = ∑ r : dOut × dIn, Matrix.vecMulVec
-        (fun p => ((Real.sqrt (hH.eigenvalues r) : ℝ) : ℂ) * (hH.eigenvectorBasis r).ofLp p)
-        (star fun p => ((Real.sqrt (hH.eigenvalues r) : ℝ) : ℂ) * (hH.eigenvectorBasis r).ofLp p) := by
-      have hspec : J = hH.eigenvectorUnitary.val *
-          Matrix.diagonal (fun r => (hH.eigenvalues r : ℂ)) * hH.eigenvectorUnitary.valᴴ := by
-        simpa [Unitary.conjStarAlgAut_apply, Matrix.star_eq_conjTranspose, Function.comp_def] using
-          hH.spectral_theorem
-      conv_lhs => rw [hspec]
-      ext p q
-      simp only [Matrix.mul_apply, Matrix.diagonal_apply, Matrix.conjTranspose_apply,
-        Matrix.IsHermitian.eigenvectorUnitary_apply, Matrix.sum_apply, Matrix.vecMulVec_apply,
-        Pi.star_apply, star_mul', Complex.star_def, Complex.conj_ofReal,
-        mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-      refine Finset.sum_congr rfl fun r _ => ?_
-      have hsq : ((Real.sqrt (hH.eigenvalues r) : ℝ) : ℂ) *
-          ((Real.sqrt (hH.eigenvalues r) : ℝ) : ℂ) = (hH.eigenvalues r : ℂ) := by
-        exact_mod_cast Real.mul_self_sqrt (hJ.eigenvalues_nonneg r)
-      calc (hH.eigenvectorBasis r).ofLp p * (hH.eigenvalues r : ℂ) *
-            (starRingEnd ℂ) ((hH.eigenvectorBasis r).ofLp q)
-        _ = (hH.eigenvectorBasis r).ofLp p *
-            (((Real.sqrt (hH.eigenvalues r) : ℝ) : ℂ) *
-              ((Real.sqrt (hH.eigenvalues r) : ℝ) : ℂ)) *
-            (starRingEnd ℂ) ((hH.eigenvectorBasis r).ofLp q) := by rw [hsq]
-        _ = ((Real.sqrt (hH.eigenvalues r) : ℝ) : ℂ) * (hH.eigenvectorBasis r).ofLp p *
-            (((Real.sqrt (hH.eigenvalues r) : ℝ) : ℂ) *
-              (starRingEnd ℂ) ((hH.eigenvectorBasis r).ofLp q)) := by ring
-    ext X i j
-    simp only [of_choi_matrix, of_kraus_apply, LinearMap.coe_mk, AddHom.coe_mk, Matrix.of_apply,
-      Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply, K]
-    change ∑ x : dIn, ∑ y : dIn, X x y * J (i, x) (j, y) = _
-    rw [hJeq]
-    simp only [Matrix.sum_apply, Matrix.vecMulVec_apply, Pi.star_apply, Finset.mul_sum, Finset.sum_mul]
-    have hinner : ∀ x : dIn,
-        (∑ y : dIn, ∑ r : dOut × dIn,
-          X x y * (((Real.sqrt (hH.eigenvalues r) : ℝ) : ℂ) * (hH.eigenvectorBasis r).ofLp (i, x) *
-            star (((Real.sqrt (hH.eigenvalues r) : ℝ) : ℂ) * (hH.eigenvectorBasis r).ofLp (j, y)))) =
-        ∑ r : dOut × dIn, ∑ y : dIn,
-          ((Real.sqrt (hH.eigenvalues r) : ℝ) : ℂ) * (hH.eigenvectorBasis r).ofLp (i, x) *
-            X x y * star (((Real.sqrt (hH.eigenvalues r) : ℝ) : ℂ) * (hH.eigenvectorBasis r).ofLp (j, y)) := fun x => by
-      rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun r _ => Finset.sum_congr rfl fun y _ => by ring
-    simp_rw [hinner]
-    rw [Finset.sum_comm]
+  refine ⟨K, ?_⟩
+  rw [← choi_map_inv Φ]
+  have hJeq : J = ∑ r : dOut × dIn, Matrix.vecMulVec
+      (fun p => ((Real.sqrt (hH.eigenvalues r) : ℝ) : ℂ) * (hH.eigenvectorBasis r).ofLp p)
+      (star fun p => ((Real.sqrt (hH.eigenvalues r) : ℝ) : ℂ) * (hH.eigenvectorBasis r).ofLp p) := by
+    have hspec : J = hH.eigenvectorUnitary.val *
+        Matrix.diagonal (fun r => (hH.eigenvalues r : ℂ)) * hH.eigenvectorUnitary.valᴴ := by
+      simpa [Unitary.conjStarAlgAut_apply, Matrix.star_eq_conjTranspose, Function.comp_def] using
+        hH.spectral_theorem
+    conv_lhs => rw [hspec]
+    ext p q
+    simp only [Matrix.mul_apply, Matrix.diagonal_apply, Matrix.conjTranspose_apply,
+      Matrix.IsHermitian.eigenvectorUnitary_apply, Matrix.sum_apply, Matrix.vecMulVec_apply,
+      Pi.star_apply, star_mul', Complex.star_def, Complex.conj_ofReal,
+      mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
     refine Finset.sum_congr rfl fun r _ => ?_
-    exact Finset.sum_comm
+    have hsq : ((Real.sqrt (hH.eigenvalues r) : ℝ) : ℂ) *
+        ((Real.sqrt (hH.eigenvalues r) : ℝ) : ℂ) = (hH.eigenvalues r : ℂ) := by
+      exact_mod_cast Real.mul_self_sqrt (hJ.eigenvalues_nonneg r)
+    calc (hH.eigenvectorBasis r).ofLp p * (hH.eigenvalues r : ℂ) *
+          (starRingEnd ℂ) ((hH.eigenvectorBasis r).ofLp q)
+      _ = (hH.eigenvectorBasis r).ofLp p *
+          (((Real.sqrt (hH.eigenvalues r) : ℝ) : ℂ) *
+            ((Real.sqrt (hH.eigenvalues r) : ℝ) : ℂ)) *
+          (starRingEnd ℂ) ((hH.eigenvectorBasis r).ofLp q) := by rw [hsq]
+      _ = ((Real.sqrt (hH.eigenvalues r) : ℝ) : ℂ) * (hH.eigenvectorBasis r).ofLp p *
+          (((Real.sqrt (hH.eigenvalues r) : ℝ) : ℂ) *
+            (starRingEnd ℂ) ((hH.eigenvectorBasis r).ofLp q)) := by ring
+  ext X i j
+  simp only [of_choi_matrix, of_kraus_apply, LinearMap.coe_mk, AddHom.coe_mk, Matrix.of_apply,
+    Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply, K]
+  change ∑ x : dIn, ∑ y : dIn, X x y * J (i, x) (j, y) = _
+  rw [hJeq]
+  simp only [Matrix.sum_apply, Matrix.vecMulVec_apply, Pi.star_apply, Finset.mul_sum, Finset.sum_mul]
+  have hinner : ∀ x : dIn,
+      (∑ y : dIn, ∑ r : dOut × dIn,
+        X x y * (((Real.sqrt (hH.eigenvalues r) : ℝ) : ℂ) * (hH.eigenvectorBasis r).ofLp (i, x) *
+          star (((Real.sqrt (hH.eigenvalues r) : ℝ) : ℂ) * (hH.eigenvectorBasis r).ofLp (j, y)))) =
+      ∑ r : dOut × dIn, ∑ y : dIn,
+        ((Real.sqrt (hH.eigenvalues r) : ℝ) : ℂ) * (hH.eigenvectorBasis r).ofLp (i, x) *
+          X x y * star (((Real.sqrt (hH.eigenvalues r) : ℝ) : ℂ) * (hH.eigenvectorBasis r).ofLp (j, y)) := fun x => by
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun r _ => Finset.sum_congr rfl fun y _ => by ring
+  simp_rw [hinner]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun r _ => ?_
+  exact Finset.sum_comm
+
+theorem isCompletelyPositive_of_choi_posSemidef {Φ : MatrixMap dIn dOut ℂ}
+    (hJ : Φ.choi_matrix.PosSemidef) : Φ.IsCompletelyPositive := by
+  obtain ⟨K, hΦ⟩ := exists_kraus_of_choi_posSemidef hJ
   rw [hΦ]
   exact of_kraus_isCompletelyPositive K
 
@@ -444,60 +449,8 @@ theorem isCompletelyPositive_iff_choi_posSemidef (Φ : MatrixMap dIn dOut ℂ) :
   ⟨choi_posSemidef_of_isCompletelyPositive, isCompletelyPositive_of_choi_posSemidef⟩
 
 theorem exists_kraus (Φ : MatrixMap dIn dOut ℂ) (hcp : Φ.IsCompletelyPositive) :
-    ∃ K : (dOut × dIn) → Matrix dOut dIn ℂ, Φ = of_kraus K K := by
-  classical
-  have hJ := choi_posSemidef_of_isCompletelyPositive hcp
-  let J := Φ.choi_matrix
-  let hH := hJ.isHermitian
-  let K : (dOut × dIn) → Matrix dOut dIn ℂ := fun r =>
-    Matrix.of fun i a => ((Real.sqrt (hH.eigenvalues r) : ℝ) : ℂ) * (hH.eigenvectorBasis r).ofLp (i, a)
-  refine ⟨K, ?_⟩
-  rw [← choi_map_inv Φ]
-  have hJeq : J = ∑ r : dOut × dIn, Matrix.vecMulVec
-      (fun p => ((Real.sqrt (hH.eigenvalues r) : ℝ) : ℂ) * (hH.eigenvectorBasis r).ofLp p)
-      (star fun p => ((Real.sqrt (hH.eigenvalues r) : ℝ) : ℂ) * (hH.eigenvectorBasis r).ofLp p) := by
-    have hspec : J = hH.eigenvectorUnitary.val *
-        Matrix.diagonal (fun r => (hH.eigenvalues r : ℂ)) * hH.eigenvectorUnitary.valᴴ := by
-      simpa [Unitary.conjStarAlgAut_apply, Matrix.star_eq_conjTranspose, Function.comp_def] using
-        hH.spectral_theorem
-    conv_lhs => rw [hspec]
-    ext p q
-    simp only [Matrix.mul_apply, Matrix.diagonal_apply, Matrix.conjTranspose_apply,
-      Matrix.IsHermitian.eigenvectorUnitary_apply, Matrix.sum_apply, Matrix.vecMulVec_apply,
-      Pi.star_apply, star_mul', Complex.star_def, Complex.conj_ofReal,
-      mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-    refine Finset.sum_congr rfl fun r _ => ?_
-    have hsq : ((Real.sqrt (hH.eigenvalues r) : ℝ) : ℂ) *
-        ((Real.sqrt (hH.eigenvalues r) : ℝ) : ℂ) = (hH.eigenvalues r : ℂ) := by
-      exact_mod_cast Real.mul_self_sqrt (hJ.eigenvalues_nonneg r)
-    calc (hH.eigenvectorBasis r).ofLp p * (hH.eigenvalues r : ℂ) *
-          (starRingEnd ℂ) ((hH.eigenvectorBasis r).ofLp q)
-      _ = (hH.eigenvectorBasis r).ofLp p *
-          (((Real.sqrt (hH.eigenvalues r) : ℝ) : ℂ) *
-            ((Real.sqrt (hH.eigenvalues r) : ℝ) : ℂ)) *
-          (starRingEnd ℂ) ((hH.eigenvectorBasis r).ofLp q) := by rw [hsq]
-      _ = ((Real.sqrt (hH.eigenvalues r) : ℝ) : ℂ) * (hH.eigenvectorBasis r).ofLp p *
-          (((Real.sqrt (hH.eigenvalues r) : ℝ) : ℂ) *
-            (starRingEnd ℂ) ((hH.eigenvectorBasis r).ofLp q)) := by ring
-  ext X i j
-  simp only [of_choi_matrix, of_kraus_apply, LinearMap.coe_mk, AddHom.coe_mk, Matrix.of_apply,
-    Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply, K]
-  change ∑ x : dIn, ∑ y : dIn, X x y * J (i, x) (j, y) = _
-  rw [hJeq]
-  simp only [Matrix.sum_apply, Matrix.vecMulVec_apply, Pi.star_apply, Finset.mul_sum, Finset.sum_mul]
-  have hinner : ∀ x : dIn,
-      (∑ y : dIn, ∑ r : dOut × dIn,
-        X x y * (((Real.sqrt (hH.eigenvalues r) : ℝ) : ℂ) * (hH.eigenvectorBasis r).ofLp (i, x) *
-          star (((Real.sqrt (hH.eigenvalues r) : ℝ) : ℂ) * (hH.eigenvectorBasis r).ofLp (j, y)))) =
-      ∑ r : dOut × dIn, ∑ y : dIn,
-        ((Real.sqrt (hH.eigenvalues r) : ℝ) : ℂ) * (hH.eigenvectorBasis r).ofLp (i, x) *
-          X x y * star (((Real.sqrt (hH.eigenvalues r) : ℝ) : ℂ) * (hH.eigenvectorBasis r).ofLp (j, y)) := fun x => by
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun r _ => Finset.sum_congr rfl fun y _ => by ring
-  simp_rw [hinner]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun r _ => ?_
-  exact Finset.sum_comm
+    ∃ K : (dOut × dIn) → Matrix dOut dIn ℂ, Φ = of_kraus K K :=
+  exists_kraus_of_choi_posSemidef (choi_posSemidef_of_isCompletelyPositive hcp)
 
 theorem pos_of_isCompletelyPositive {Φ : MatrixMap dIn dOut ℂ}
     (hcp : Φ.IsCompletelyPositive) {X : Matrix dIn dIn ℂ} (hX : X.PosSemidef) :

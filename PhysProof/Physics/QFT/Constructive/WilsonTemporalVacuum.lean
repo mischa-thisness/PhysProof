@@ -2,7 +2,6 @@ import PhysProof.Physics.QFT.Constructive.WilsonTemporalGroundState
 import PhysProof.Physics.QFT.Constructive.WilsonTemporalGaugeCovariance
 import PhysProof.Physics.QFT.Constructive.WilsonTemporalConstantState
 import PhysProof.Analysis.RealComplexL2Jentzsch
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Wilson Temporal Vacuum — Formalizes gauge invariance of the temporal-gauge slice ground state and `ne_zero_of_ae_pos`. -/
@@ -717,30 +716,6 @@ example (v₀ : RealSliceState 2 3 4)
 
 example : ‖gaugeInvariantTransfer 3 1 2 (show (0 : ℝ) ≤ 2 by norm_num)‖ = kineticMass 3 1 2 2 :=
   (gaugeInvariantTransfer_unitState_of_lt_two 3 1 2 (by norm_num) _).1
-
-assert_no_sorry realTemporalTransfer_realGaugeOp
-assert_no_sorry realGaugeOp_groundState
-assert_no_sorry realGaugeOp_topEigenvector
-assert_no_sorry vacuum_gaugeOp_eq
-assert_no_sorry vacuum_mem_gaugeInvariantSubspace
-assert_no_sorry gaugeOp_complexTopEigenvector
-assert_no_sorry norm_gaugeInvariantTransfer_eq
-assert_no_sorry gaugeInvariantTransfer_groundState
-assert_no_sorry realTemporalTransfer_realOne_of_lt_two
-assert_no_sorry norm_realTemporalTransfer_of_lt_two
-assert_no_sorry norm_realTemporalTransfer_of_lt_two_eq_pow
-assert_no_sorry groundState_eq_realOne_of_lt_two
-assert_no_sorry gaugeInvariantTransfer_unitState_of_lt_two
-assert_no_sorry realTemporalTransfer_realOne_ne_smul
-assert_no_sorry groundState_ne_realOne
-assert_no_sorry realOne_eigen_iff
-assert_no_sorry groundState_eq_realOne_iff
-assert_no_sorry one_lt_kineticMass
-assert_no_sorry kineticMass_lt_one
-assert_no_sorry one_lt_norm_realTemporalTransfer_ds_one
-assert_no_sorry exists_gaugeInvariant_groundState
-assert_no_sorry gaugeInvariantTransfer_gap_nonvacuous
-assert_no_sorry gaugeInvariantTransfer_topEigenvector_not_real_multiple
 
 assert_pure_kernel ne_zero_of_ae_pos
 assert_pure_kernel pos_of_eq_smul_of_ae_pos

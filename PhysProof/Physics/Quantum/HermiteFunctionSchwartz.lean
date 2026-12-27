@@ -3,7 +3,6 @@ import Mathlib.Analysis.Polynomial.Basic
 import Mathlib.Analysis.SpecialFunctions.Gaussian.PoissonSummation
 import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.RingTheory.Polynomial.Hermite.Gaussian
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Physics.Quantum.HarmonicOscillator
 import PhysProof.Util.AssertPureKernel
 
@@ -383,11 +382,6 @@ example : ‖hermiteLp 5‖ = 1 := norm_hermiteLp 5
 
 example : MeasureTheory.MemLp (hermiteFunction 4) ⊤ MeasureTheory.volume :=
   hermiteFunction_memLp 4 ⊤ ENNReal.top_ne_zero
-
-assert_no_sorry gaussianSchwartzReal
-assert_no_sorry hermiteSchwartz
-assert_no_sorry hermiteFunction_eq_poly_mul_gaussian
-assert_no_sorry hermiteLp_orthonormal
 
 assert_pure_kernel gaussianFun
 assert_pure_kernel gaussianFun_pos

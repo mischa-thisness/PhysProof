@@ -18,7 +18,6 @@ namespace PhysProof.Quantum.IdentityChannel
 noncomputable section
 open scoped BigOperators ComplexOrder MatrixOrder Matrix.Norms.Elementwise
 open Matrix Filter Topology
-open scoped MatrixOrder
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 

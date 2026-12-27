@@ -125,23 +125,10 @@ structure JointSpectralMeasureB (P : Fin 4 → UnboundedOperator H)
 
 section Probes
 
-example (T : UnboundedOperator H) (hsa : T.IsSelfAdjoint) [Nontrivial H] :
-    BoundedTransformLift.RepresentsBW T hsa (canonicalSpectralMeasureB T hsa).pvm :=
-  (canonicalSpectralMeasureB T hsa).represents
-
-example (T : UnboundedOperator H) (hsa : T.IsSelfAdjoint) [Nontrivial H]
-    (E : SpectralMeasureB T hsa) : E = canonicalSpectralMeasureB T hsa :=
-  spectralMeasureB_subsingleton E _
-
 example (E : ProjectionValuedMeasure4 H) (μ : Fin 4) (S : Set ℝ)
     (hS : MeasurableSet S) :
     (E.toBorelPVM4.marginalPVMB μ).proj S hS
       = ((E.marginalPVM μ).toBorelPVM).proj S hS := rfl
-
-example (T : UnboundedOperator H) (hsa : T.IsSelfAdjoint)
-    (E : SpectralMeasure T hsa) (Δ : ℝ) (h : HasMassGap T hsa E Δ) :
-    E.pvm.toBorelPVM.HasGap Δ :=
-  h.toBorelPVM_hasGap
 
 end Probes
 

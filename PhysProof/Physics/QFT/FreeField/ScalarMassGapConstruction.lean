@@ -57,7 +57,6 @@ example : (freeScalarField 1 zero_lt_one).hasMassGap 1 :=
 assert_pure_kernel constructedEnergy_hasGap
 assert_pure_kernel constructedEnergy_hasGap_mass
 assert_pure_kernel hasGap_of_le
-assert_no_sorry freeScalarField_massGap_unconditional
 assert_pure_kernel freeScalarField_massGap_unconditional
 
 end PhysProof

@@ -379,14 +379,6 @@ example (C : Activation (torusPlaquettes 2 2))
   have hb : clusterBlock C ∅ = ∅ := by simp [clusterBlock]
   simp [clusterSwap, hb, swapBlock_empty]
 
-assert_no_sorry clusterBlock_closed
-assert_no_sorry measurePreserving_clusterSwap
-assert_no_sorry integral_noConnection_eq_zero
-assert_no_sorry integral_covarianceIntegrand
-assert_no_sorry abs_covariance_le_connection
-assert_no_sorry covariance_zero_coupling
-assert_no_sorry connection_mass_overlap
-
 assert_pure_kernel clusterBlock_closed
 assert_pure_kernel clusterSwap_involutive
 assert_pure_kernel measurable_clusterSwap

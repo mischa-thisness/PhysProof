@@ -2,7 +2,6 @@ import PhysProof.Physics.Quantum.BellTheorem
 import PhysProof.Physics.Quantum.PauliCHSH
 import PhysProof.Physics.Quantum.SingletBorn
 import Mathlib.Algebra.Star.CHSH
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! The CHSH local-realist ceiling 2 is attained — `chsh_inequality` (`BellTheorem.lean`) proves that every `LocalHiddenVariableModel` satisfies. -/
@@ -244,46 +243,11 @@ example : (1 : ℝ) * 1 + 1 * (-1) + (-1) * 1 - (-1) * (-1) ∈ ({-2, 2} : Set �
 example : (1 : ℝ) * 1 + 1 * (-1) + (-1) * 1 - (-1) * (-1) ∈ ({-2, 2} : Set ℝ) :=
   chsh_mem_of_sq_eq_one 1 (-1) 1 (-1) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
 
-example : (2 : ℝ) ∈ Set.range chshValue := chsh_lhv_isGreatest.1
-example : (-2 : ℝ) ∈ Set.range chshValue := chsh_lhv_isLeast.1
 example : (5 / 2 : ℝ) ∉ Set.range chshValue := by
   rw [chsh_lhv_range]; norm_num
 
 example : ¬ ∀ model : LocalHiddenVariableModel, |chshValue model| ≤ 3 / 2 := by
   rw [chsh_lhv_sharp]; norm_num
-example : ∀ model : LocalHiddenVariableModel, |chshValue model| ≤ 2 :=
-  (chsh_lhv_sharp 2).2 le_rfl
-
-assert_no_sorry abs_chshValue_le_two
-assert_no_sorry chshValue_mem_Icc
-assert_no_sorry trivialLocalHiddenVariableModel_correlation
-assert_no_sorry trivialLocalHiddenVariableModel_chsh_eq_two
-assert_no_sorry chshValue_trivialLocalHiddenVariableModel
-assert_no_sorry trivialLocalHiddenVariableModel_isDichotomic
-assert_no_sorry chsh_mem_of_sq_eq_one
-assert_no_sorry chsh_deterministic_mem
-assert_no_sorry chsh_deterministic_attains_two
-assert_no_sorry chsh_deterministic_attains_neg_two
-assert_no_sorry chsh_integrand_mem_of_isDichotomic
-assert_no_sorry coinMeasure_isProbabilityMeasure
-assert_no_sorry coinModel_correlation
-assert_no_sorry coinModel_chshValue
-assert_no_sorry coinModel_isDichotomic
-assert_no_sorry chsh_dichotomic_range
-assert_no_sorry chsh_lhv_range
-assert_no_sorry chsh_lhv_isGreatest
-assert_no_sorry chsh_lhv_isLeast
-assert_no_sorry chsh_lhv_sSup_eq_two
-assert_no_sorry chsh_lhv_sInf_eq_neg_two
-assert_no_sorry chsh_lhv_abs_isGreatest
-assert_no_sorry chsh_lhv_sharp
-assert_no_sorry chsh_pauli_norm_eq_sqrt_two_mul_lhv_max
-assert_no_sorry chsh_lhv_max_lt_pauli_norm
-assert_no_sorry chsh_lhv_max_lt_singlet
-assert_no_sorry chsh_lhv_max_lt_singletBorn
-assert_no_sorry trivialLocalHiddenVariableModel_allPlus_eq_four
-assert_no_sorry chsh_pointwise_exceeds_two_without_bound
-assert_no_sorry not_forall_chshValue_lt_two
 
 assert_pure_kernel abs_chshValue_le_two
 assert_pure_kernel chshValue_mem_Icc

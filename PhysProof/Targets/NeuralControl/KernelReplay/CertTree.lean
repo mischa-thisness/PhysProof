@@ -32,13 +32,6 @@ def CertTree.leafCount : CertTree → Nat
   | .splitX _ l r => l.leafCount + r.leafCount
   | .splitV _ l r => l.leafCount + r.leafCount
 
-def CertTree.depth : CertTree → Nat
-  | .insideBall => 0
-  | .outsideSublevel => 0
-  | .decrease => 0
-  | .splitX _ l r => 1 + max l.depth r.depth
-  | .splitV _ l r => 1 + max l.depth r.depth
-
 def checkDecreaseBox (spec : LyapCertSpec) (b : QBox2) : Bool :=
   if !b.nonempty then
     false

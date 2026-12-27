@@ -1,7 +1,6 @@
 import PhysProof.Foundations.Awareness.Core
 import PhysProof.Foundations.Awareness.AlphabetRelativity
 import PhysProof.Foundations.InformationTheory.CrossEntropyKL
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Language of Thought (Kean et al. 2026, compiled) — Kean et al., Evidence from formal logical reasoning reveals that the language of thought is not natural language. -/
@@ -164,9 +163,6 @@ def lotPermanentGaps : List String :=
   , "lot_positive_format_open"
   , "language_as_compression_tool_uncompared" ]
 
-example : ∀ c : LotClaim, ∃ v : LotVerdict, classifyLotClaim c = v :=
-  fun c => ⟨classifyLotClaim c, rfl⟩
-
 example : allLotClaims.length = 14 := rfl
 
 example :
@@ -181,10 +177,6 @@ example :
 end PhysProof.Metatheory.LanguageOfThought
 
 namespace PhysProof.Metatheory.LanguageOfThought
-assert_no_sorry classifyLotClaim
-assert_no_sorry lot_claims_audit
-assert_no_sorry report_medium_need_not_be_thought_medium
-assert_no_sorry closure_is_execution_not_expression
 assert_pure_kernel classifyLotClaim
 assert_pure_kernel lot_claims_audit
 assert_pure_kernel report_medium_need_not_be_thought_medium

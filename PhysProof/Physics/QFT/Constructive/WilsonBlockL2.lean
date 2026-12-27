@@ -152,12 +152,6 @@ example : variance (heatBath (torusPlaquettes 4 4) Finset.univ (1 / 320)
     (loopObservable (N := 2) controlPath))
     (wilsonGibbs (torusPlaquettes 4 4) (1 / 320)) = 0 := killed_openPath_variance.2.2
 
-assert_no_sorry heatBath_ae_eq_condExpL2
-assert_no_sorry variance_decomposition
-assert_no_sorry variance_heatBath_le
-assert_no_sorry variance_heatBath_eq_iff
-assert_no_sorry proper_block_retains_variance
-assert_no_sorry killed_openPath_variance
 assert_pure_kernel memLp_two_of_bound
 assert_pure_kernel heatBath_ae_eq_condExpL2
 assert_pure_kernel integral_mul_heatBath_eq_sq

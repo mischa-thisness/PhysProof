@@ -46,7 +46,6 @@ PILLAR_COLORS = {
     "P9": "#C084FC",
 }
 
-
 def parse_status_md(status_path: Path) -> Dict[str, Any]:
     out: Dict[str, Any] = {
         "short_sha": "unknown",
@@ -105,7 +104,6 @@ def parse_status_md(status_path: Path) -> Dict[str, Any]:
 
     return out
 
-
 def parse_progress_md(progress_path: Path) -> List[str]:
     if not progress_path.is_file():
         return []
@@ -115,7 +113,6 @@ def parse_progress_md(progress_path: Path) -> List[str]:
         if s.startswith("- "):
             entries.append(s[2:].strip())
     return entries
-
 
 def collect_portal_data(repo_root: Path) -> Dict[str, Any]:
     pillars, sections = load_all_sections(repo_root)
@@ -244,7 +241,6 @@ def collect_portal_data(repo_root: Path) -> Dict[str, Any]:
         "goals": goals_payload,
         "sections": [asdict(s) for s in sections],
     }
-
 
 def render_index_html(data: Dict[str, Any], has_logo: bool) -> str:
     # Escape </script> defensively in inline JSON bootstrap
@@ -744,7 +740,6 @@ def render_index_html(data: Dict[str, Any], has_logo: bool) -> str:
         if (attrs) {{
           for (const [k, v] of Object.entries(attrs)) {{
             if (k === "className") node.className = v;
-            else if (k === "style") node.setAttribute("style", v);
             else node.setAttribute(k, v);
           }}
         }}
@@ -1101,7 +1096,6 @@ def render_index_html(data: Dict[str, Any], has_logo: bool) -> str:
 </html>
 """
 
-
 def build_site(repo_root: Path, out_dir: Path) -> Dict[str, Any]:
     data = collect_portal_data(repo_root)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -1131,7 +1125,6 @@ def build_site(repo_root: Path, out_dir: Path) -> Dict[str, Any]:
     )
     return data
 
-
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(
         description="Build static OLED PhysProof 9-Pillar Tau Ceti Blueprint & Goal-Cone Portal."
@@ -1151,7 +1144,6 @@ def main(argv: Optional[List[str]] = None) -> int:
         f"data.json={ (out_dir / 'data.json').stat().st_size:,} B)."
     )
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

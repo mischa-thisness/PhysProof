@@ -557,17 +557,11 @@ def checkDecreaseBox4WithPz (s : CartPoleCertSpec) (pz : Mat4) (bz : QBox4) : Bo
     let dvUp := evalDecreaseDvUpper4 s bz
     intLtBool 0 vLo && intLeBool dvUp (-s.etaQ20)
 
-def checkDecreaseBox4 (s : CartPoleCertSpec) (bz : QBox4) : Bool :=
-  checkDecreaseBox4WithPz s (computePz s.tMat s.pMat) bz
-
 def checkOutsideSublevelBox4WithPz (s : CartPoleCertSpec) (pz : Mat4) (bz : QBox4) : Bool :=
   match bz.nonempty with
   | false => false
   | true =>
     intLtBool s.sublevelC (quadLyapZBoxLower bz pz s.lamMinQ20)
-
-def checkOutsideSublevelBox4 (s : CartPoleCertSpec) (bz : QBox4) : Bool :=
-  checkOutsideSublevelBox4WithPz s (computePz s.tMat s.pMat) bz
 
 def checkBallTrap4WithPz (s : CartPoleCertSpec) (pz : Mat4) : Bool :=
   let bz := s.ballZ

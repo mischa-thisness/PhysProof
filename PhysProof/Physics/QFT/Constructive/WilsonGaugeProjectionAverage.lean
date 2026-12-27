@@ -1,7 +1,6 @@
 import PhysProof.Physics.QFT.Constructive.WilsonTemporalGaugeCovariance
 import PhysProof.Physics.QFT.Constructive.WilsonGaugeAveraging
 import Mathlib.MeasureTheory.Function.LpSpace.ContinuousCompMeasurePreserving
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Wilson Gauge Projection Average — `WilsonTemporalGaugeCovariance` defines `gaugeProjection N ds L` as the orthogonal projection of complex `L²` of the spatial `SU(N)` links of the periodic torus `(ZMod L)^ds`. -/
@@ -277,15 +276,6 @@ example (e : Edge 2 1) :
 example : ¬ ∀ (F : Slice 2 3 4 → ℂ) (hF : Continuous F),
     gaugeProjection 2 3 4 ((memLp_of_continuous hF).toLp F) = (memLp_of_continuous hF).toLp F :=
   not_forall_gaugeProjection_toLp_eq_self (by norm_num)
-
-assert_no_sorry gaugeProjection_toLp_complex
-assert_no_sorry gaugeProjection_toLp_eq_gaugeAverage
-assert_no_sorry gaugeProjection_eq_integral
-assert_no_sorry toLp_orbitAverage_eq_integral
-assert_no_sorry inner_fluctuation_eq_zero
-assert_no_sorry gaugeProjection_linkEntryState
-assert_no_sorry not_forall_gaugeProjection_toLp_eq_self
-assert_no_sorry inner_linkEntry_fluctuation_ne_zero
 
 assert_pure_kernel continuous_gaugeOp_apply
 assert_pure_kernel integrable_gaugeOp_apply

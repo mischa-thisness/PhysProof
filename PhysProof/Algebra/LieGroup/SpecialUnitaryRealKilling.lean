@@ -436,8 +436,6 @@ example : Module.finrank ℝ (suLie 3) = 8 := by rw [finrank_suLie 3 (by norm_nu
 example : ¬ IsKilling ℝ (uLie 2) := not_isKilling_uLie 2
 example : suComplexEquiv 2 ((1 : ℂ) ⊗ₜ suH) = toSl 2 suH := by
   rw [suComplexEquiv_tmul, one_smul]
-example : killingForm ℝ (suLie 2) suH suH = killingForm ℝ (suLie 2) suH suH :=
-  killingForm_suH.trans killingForm_suH_direct.symm
 
 assert_pure_kernel suLie
 assert_pure_kernel mem_suLie_iff

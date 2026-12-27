@@ -285,6 +285,27 @@ theorem resolventAtNegI_maps_to_domain {T : UnboundedOperator H}
   rw [resolventAtNegI, UnboundedOperator.resolvent, hx_eq]
   exact x.2
 
+theorem T_resolventAtNegI_eq {T : UnboundedOperator H}
+    (hsa : T.IsSelfAdjoint) (y : H) :
+    T.toFun ⟨resolventAtNegI T hsa y, resolventAtNegI_maps_to_domain hsa y⟩ =
+      y - Complex.I • resolventAtNegI T hsa y := by
+  set hz_neg := selfAdjoint_nonreal_in_resolventSet hsa
+    (z := -Complex.I) (by simp [Complex.neg_im])
+  obtain ⟨x', hx'_shift, hx'_eq⟩ := hz_neg.2.choose_spec y
+  have hcoe_eq :
+    (⟨resolventAtNegI T hsa y,
+      resolventAtNegI_maps_to_domain hsa y⟩ : T.domain) = x' := by
+    apply Subtype.ext
+    exact hx'_eq
+  rw [hcoe_eq]
+  simp only [UnboundedOperator.shiftByScalar, LinearMap.coe_mk, AddHom.coe_mk] at hx'_shift
+  rw [neg_smul, sub_neg_eq_add] at hx'_shift
+  have hTx' : T.toFun x' = y - Complex.I • (↑x' : H) := by
+    rw [eq_sub_iff_add_eq]; exact hx'_shift
+  rw [hTx']
+  congr 1; congr 1
+  exact hx'_eq.symm
+
 theorem star_resolventAtI_eq_resolventAtNegI {T : UnboundedOperator H}
     (hsa : T.IsSelfAdjoint) :
     star (resolventAtI T hsa) = resolventAtNegI T hsa := by
@@ -296,18 +317,7 @@ theorem star_resolventAtI_eq_resolventAtNegI {T : UnboundedOperator H}
   set u := (⟨resolventAtI T hsa y, resolventAtI_maps_to_domain hsa y⟩ : T.domain)
   set v := (⟨resolventAtNegI T hsa x, resolventAtNegI_maps_to_domain hsa x⟩ : T.domain)
   have hTu := T_resolventAtI_eq hsa y
-  have hTv : T.toFun v = x - Complex.I • (↑v : H) := by
-    set hz_neg := selfAdjoint_nonreal_in_resolventSet hsa
-      (z := -Complex.I) (by simp [Complex.neg_im])
-    obtain ⟨x', hx'_shift, hx'_eq⟩ := hz_neg.2.choose_spec x
-    have hcoe_eq : v = x' := by
-      apply Subtype.ext
-      exact hx'_eq
-    rw [hcoe_eq]
-    simp only [UnboundedOperator.shiftByScalar, LinearMap.coe_mk, AddHom.coe_mk] at hx'_shift
-    rw [neg_smul, sub_neg_eq_add] at hx'_shift
-    rw [eq_sub_iff_add_eq]
-    exact hx'_shift
+  have hTv : T.toFun v = x - Complex.I • (↑v : H) := T_resolventAtNegI_eq hsa x
   have hx_eq : x = T.toFun v + Complex.I • (↑v : H) := by
     rw [hTv]; abel
   conv_lhs => rw [hx_eq]
@@ -341,27 +351,7 @@ theorem T_gramResolvent_eq {T : UnboundedOperator H}
     apply Subtype.ext
     exact hSy_eq
 
-  rw [hdom_eq]
-
-  set w := resolventAtI T hsa y
-  set hz_neg := selfAdjoint_nonreal_in_resolventSet hsa
-    (z := -Complex.I) (by simp [Complex.neg_im])
-  obtain ⟨x', hx'_shift, hx'_eq⟩ := hz_neg.2.choose_spec w
-  have hcoe_eq :
-    (⟨resolventAtNegI T hsa w,
-      resolventAtNegI_maps_to_domain hsa w⟩ : T.domain) = x' := by
-    apply Subtype.ext
-    exact hx'_eq
-
-  rw [hcoe_eq]
-  simp only [UnboundedOperator.shiftByScalar, LinearMap.coe_mk, AddHom.coe_mk] at hx'_shift
-  rw [neg_smul, sub_neg_eq_add] at hx'_shift
-  have hTx' : T.toFun x' = w - Complex.I • (↑x' : H) := by
-    rw [eq_sub_iff_add_eq]; exact hx'_shift
-  rw [hTx', hSy_eq]
-  congr 1
-  congr 1
-  exact hx'_eq.symm
+  rw [hdom_eq, T_resolventAtNegI_eq, ← hSy_eq]
 
 theorem gramResolvent_pow_maps_to_domain {T : UnboundedOperator H}
     (hsa : T.IsSelfAdjoint) (n : ℕ) (hn : 0 < n) (y : H) :
@@ -506,27 +496,6 @@ theorem gramSqrt_gramResolvent_maps_to_domain {T : UnboundedOperator H}
     simpa [_root_.mul_apply_eq_comp] using this
   rw [h_eq]
   exact gramResolvent_maps_to_domain hsa (gramSqrt T hsa y)
-
-theorem T_resolventAtNegI_eq {T : UnboundedOperator H}
-    (hsa : T.IsSelfAdjoint) (y : H) :
-    T.toFun ⟨resolventAtNegI T hsa y, resolventAtNegI_maps_to_domain hsa y⟩ =
-      y - Complex.I • resolventAtNegI T hsa y := by
-  set hz_neg := selfAdjoint_nonreal_in_resolventSet hsa
-    (z := -Complex.I) (by simp [Complex.neg_im])
-  obtain ⟨x', hx'_shift, hx'_eq⟩ := hz_neg.2.choose_spec y
-  have hcoe_eq :
-    (⟨resolventAtNegI T hsa y,
-      resolventAtNegI_maps_to_domain hsa y⟩ : T.domain) = x' := by
-    apply Subtype.ext
-    exact hx'_eq
-  rw [hcoe_eq]
-  simp only [UnboundedOperator.shiftByScalar, LinearMap.coe_mk, AddHom.coe_mk] at hx'_shift
-  rw [neg_smul, sub_neg_eq_add] at hx'_shift
-  have hTx' : T.toFun x' = y - Complex.I • (↑x' : H) := by
-    rw [eq_sub_iff_add_eq]; exact hx'_shift
-  rw [hTx']
-  congr 1; congr 1
-  exact hx'_eq.symm
 
 theorem resolventAtNegI_left_inverse {T : UnboundedOperator H}
     (hsa : T.IsSelfAdjoint) (x : T.domain) :
@@ -691,9 +660,10 @@ theorem norm_T_gramSqrt_le_on_domain {T : UnboundedOperator H}
   apply nonneg_le_nonneg_of_sq_le_sq (norm_nonneg _)
   linarith [mul_self_nonneg (‖gramSqrt T hsa (↑v : H)‖)]
 
-theorem gramSqrt_maps_to_domain {T : UnboundedOperator H}
+private theorem gramSqrt_domain_and_bound {T : UnboundedOperator H}
     (hsa : T.IsSelfAdjoint) (y : H) :
-    gramSqrt T hsa y ∈ (T.domain : Set H) := by
+    ∃ hy : gramSqrt T hsa y ∈ (T.domain : Set H),
+      ‖T.toFun ⟨gramSqrt T hsa y, hy⟩‖ ≤ ‖y‖ := by
   have hy_mem : y ∈ closure (T.domain : Set H) := by
     rw [T.domain_dense.closure_eq]; exact Set.mem_univ y
   rw [mem_closure_iff_seq_limit] at hy_mem
@@ -761,8 +731,19 @@ theorem gramSqrt_maps_to_domain {T : UnboundedOperator H}
     hgraph_closed.mem_of_tendsto h_pair_lim (Filter.Eventually.of_forall h_in_graph)
   obtain ⟨w, hw⟩ := h_limit_in_graph
   have h_val : (↑w : H) = gramSqrt T hsa y := (Prod.ext_iff.mp hw).1
-  rw [← h_val]
-  exact w.property
+  have h_mem : gramSqrt T hsa y ∈ (T.domain : Set H) := by
+    rw [← h_val]
+    exact w.property
+  refine ⟨h_mem, ?_⟩
+  have h_dom : (⟨gramSqrt T hsa y, h_mem⟩ : T.domain) = w := Subtype.ext h_val.symm
+  rw [h_dom, show T.toFun w = z from (Prod.ext_iff.mp hw).2]
+  exact le_of_tendsto_of_tendsto hz_lim.norm hv_lim.norm
+    (Filter.Eventually.of_forall fun n => norm_T_gramSqrt_le_on_domain hsa (v_dom n))
+
+theorem gramSqrt_maps_to_domain {T : UnboundedOperator H}
+    (hsa : T.IsSelfAdjoint) (y : H) :
+    gramSqrt T hsa y ∈ (T.domain : Set H) :=
+  (gramSqrt_domain_and_bound hsa y).1
 
 noncomputable def boundedTransformClm (T : UnboundedOperator H)
     (hsa : T.IsSelfAdjoint) : H →L[ℂ] H :=
@@ -789,156 +770,23 @@ noncomputable def boundedTransformClm (T : UnboundedOperator H)
         rw [h2, map_smul]; rfl } 1 (by
     intro y
     simp only [one_mul, LinearMap.coe_mk, AddHom.coe_mk]
-    have hy_mem : y ∈ closure (T.domain : Set H) := by
-      rw [T.domain_dense.closure_eq]; exact Set.mem_univ y
-    rw [mem_closure_iff_seq_limit] at hy_mem
-    obtain ⟨u, hu_mem, hu_lim⟩ := hy_mem
-    have h_eq_dom : ∀ n,
-        (⟨gramSqrt T hsa (u n),
-          gramSqrt_maps_to_domain hsa (u n)⟩ : T.domain) =
-        ⟨gramSqrt T hsa (u n),
-          gramSqrt_maps_domain_to_domain hsa ⟨u n, hu_mem n⟩⟩ := by
-      intro n; apply Subtype.ext; rfl
-    have h_bound_n : ∀ n,
-        ‖T.toFun ⟨gramSqrt T hsa (u n),
-          gramSqrt_maps_to_domain hsa (u n)⟩‖ ≤ ‖u n‖ := by
-      intro n
-      rw [show T.toFun ⟨gramSqrt T hsa (u n),
-          gramSqrt_maps_to_domain hsa (u n)⟩ =
-        T.toFun ⟨gramSqrt T hsa (u n),
-          gramSqrt_maps_domain_to_domain hsa ⟨u n, hu_mem n⟩⟩ from
-        congr_arg T.toFun (h_eq_dom n)]
-      exact norm_T_gramSqrt_le_on_domain hsa ⟨u n, hu_mem n⟩
-    have h_sqrt_lim : Filter.Tendsto (fun n => gramSqrt T hsa (u n))
-        Filter.atTop (nhds (gramSqrt T hsa y)) :=
-      (gramSqrt T hsa).continuous.continuousAt.tendsto.comp hu_lim
-    have h_T_cauchy : CauchySeq (fun n => T.toFun
-        ⟨gramSqrt T hsa (u n), gramSqrt_maps_to_domain hsa (u n)⟩) := by
-      rw [Metric.cauchySeq_iff]
-      intro ε hε
-      have hv_cauchy := hu_lim.cauchySeq
-      rw [Metric.cauchySeq_iff] at hv_cauchy
-      obtain ⟨N, hN⟩ := hv_cauchy ε hε
-      refine ⟨N, fun m hm n hn => ?_⟩
-      have h_lin : T.toFun ⟨gramSqrt T hsa (u m),
-            gramSqrt_maps_to_domain hsa (u m)⟩ -
-          T.toFun ⟨gramSqrt T hsa (u n),
-            gramSqrt_maps_to_domain hsa (u n)⟩ =
-          T.toFun ⟨gramSqrt T hsa (u m - u n),
-            gramSqrt_maps_to_domain hsa (u m - u n)⟩ := by
-        have h_sub : gramSqrt T hsa (u m - u n) =
-            gramSqrt T hsa (u m) - gramSqrt T hsa (u n) :=
-          map_sub (gramSqrt T hsa) (u m) (u n)
-        have h_dom :
-          (⟨gramSqrt T hsa (u m - u n),
-            gramSqrt_maps_to_domain hsa (u m - u n)⟩ : T.domain) =
-          ⟨gramSqrt T hsa (u m), gramSqrt_maps_to_domain hsa (u m)⟩ -
-            ⟨gramSqrt T hsa (u n),
-              gramSqrt_maps_to_domain hsa (u n)⟩ := by
-          apply Subtype.ext; simp [h_sub]
-        rw [h_dom, map_sub]
-      have h_sub_mem : u m - u n ∈ (T.domain : Set H) :=
-        T.domain.sub_mem (hu_mem m) (hu_mem n)
-      have h_bound : ‖T.toFun ⟨gramSqrt T hsa (u m - u n),
-            gramSqrt_maps_to_domain hsa (u m - u n)⟩‖ ≤
-          ‖u m - u n‖ := by
-        rw [show T.toFun ⟨gramSqrt T hsa (u m - u n),
-              gramSqrt_maps_to_domain hsa (u m - u n)⟩ =
-            T.toFun ⟨gramSqrt T hsa (u m - u n),
-              gramSqrt_maps_domain_to_domain hsa
-                ⟨u m - u n, h_sub_mem⟩⟩ from
-          congr_arg T.toFun (Subtype.ext rfl)]
-        exact norm_T_gramSqrt_le_on_domain hsa ⟨u m - u n, h_sub_mem⟩
-      calc dist (T.toFun ⟨gramSqrt T hsa (u m),
-              gramSqrt_maps_to_domain hsa (u m)⟩)
-              (T.toFun ⟨gramSqrt T hsa (u n),
-                gramSqrt_maps_to_domain hsa (u n)⟩)
-          = ‖T.toFun ⟨gramSqrt T hsa (u m),
-                gramSqrt_maps_to_domain hsa (u m)⟩ -
-              T.toFun ⟨gramSqrt T hsa (u n),
-                gramSqrt_maps_to_domain hsa (u n)⟩‖ := by
-            rw [dist_eq_norm]
-        _ = ‖T.toFun ⟨gramSqrt T hsa (u m - u n),
-              gramSqrt_maps_to_domain hsa (u m - u n)⟩‖ := by
-            rw [h_lin]
-        _ ≤ ‖u m - u n‖ := h_bound
-        _ = dist (u m) (u n) := by rw [dist_eq_norm]
-        _ < ε := hN m hm n hn
-    obtain ⟨z, hz_lim⟩ := cauchySeq_tendsto_of_complete h_T_cauchy
-    have hgraph_closed := hsa.isClosed
-    have h_pair_lim : Filter.Tendsto
-        (fun n => (gramSqrt T hsa (u n),
-          T.toFun ⟨gramSqrt T hsa (u n),
-            gramSqrt_maps_to_domain hsa (u n)⟩))
-        Filter.atTop (nhds (gramSqrt T hsa y, z)) := by
-      rw [nhds_prod_eq, Filter.tendsto_prod_iff']
-      exact ⟨h_sqrt_lim, hz_lim⟩
-    have h_in_graph : ∀ n, (gramSqrt T hsa (u n),
-        T.toFun ⟨gramSqrt T hsa (u n),
-          gramSqrt_maps_to_domain hsa (u n)⟩) ∈
-        (T.graph : Set (H × H)) :=
-      fun n => ⟨⟨gramSqrt T hsa (u n),
-        gramSqrt_maps_to_domain hsa (u n)⟩, rfl⟩
-    have h_limit_in_graph := hgraph_closed.mem_of_tendsto h_pair_lim
-      (Filter.Eventually.of_forall h_in_graph)
-    obtain ⟨w, hw⟩ := h_limit_in_graph
-    have h_w_val : (↑w : H) = gramSqrt T hsa y := (Prod.ext_iff.mp hw).1
-    have h_w_Tval : T.toFun w = z := (Prod.ext_iff.mp hw).2
-    have h_Ty_eq_z :
-        T.toFun ⟨gramSqrt T hsa y,
-          gramSqrt_maps_to_domain hsa y⟩ = z := by
-      rw [← h_w_Tval]
-      congr 1
-      exact Subtype.ext h_w_val.symm
-    rw [h_Ty_eq_z]
-    exact le_of_tendsto_of_tendsto
-      (hz_lim.norm) (hu_lim.norm)
-      (Filter.Eventually.of_forall h_bound_n)
-    )
+    obtain ⟨_, h_bound⟩ := gramSqrt_domain_and_bound hsa y
+    exact h_bound)
 
 theorem gramSqrt_comm_T_on_domain {T : UnboundedOperator H}
     (hsa : T.IsSelfAdjoint) (x : T.domain) :
     T.toFun ⟨gramSqrt T hsa (↑x : H),
       gramSqrt_maps_to_domain hsa (↑x)⟩ =
-      gramSqrt T hsa (T.toFun x) := by
-  have hcomm_apply : ∀ z : H,
-      gramSqrt T hsa (resolventAtI T hsa z) =
-        resolventAtI T hsa (gramSqrt T hsa z) := by
-    intro z
-    have h := gramSqrt_comm_resolventAtI hsa
-    have := congr_fun (congr_arg DFunLike.coe h) z
-    simpa [_root_.mul_apply_eq_comp] using this
-  have hRi_inv := resolventAtI_left_inverse hsa x
-  set w := T.shiftByScalar Complex.I x with hw_def
-  have h_sqrtx_eq : gramSqrt T hsa (↑x : H) =
-      resolventAtI T hsa (gramSqrt T hsa w) := by
-    rw [← hcomm_apply w, hRi_inv]
-  have h_T_eq := T_resolventAtI_eq hsa (gramSqrt T hsa w)
-  have hdom_eq :
-    (⟨gramSqrt T hsa (↑x : H),
-      gramSqrt_maps_to_domain hsa (↑x)⟩ : T.domain) =
-    ⟨resolventAtI T hsa (gramSqrt T hsa w),
-      resolventAtI_maps_to_domain hsa (gramSqrt T hsa w)⟩ := by
-    apply Subtype.ext; exact h_sqrtx_eq
-  rw [hdom_eq, h_T_eq]
-  have h_w_expand : w = T.toFun x - Complex.I • (↑x : H) := by
-    simp only [hw_def, UnboundedOperator.shiftByScalar,
-      LinearMap.coe_mk, AddHom.coe_mk]
-  have h_Ri_sqrtw : resolventAtI T hsa (gramSqrt T hsa w) =
-      gramSqrt T hsa (↑x : H) := h_sqrtx_eq.symm
-  rw [h_Ri_sqrtw]
-  rw [h_w_expand, map_sub, map_smul]
-  abel
+      gramSqrt T hsa (T.toFun x) :=
+  gramSqrt_comm_T_domain hsa x
 
 theorem shift_gramSqrt_on_domain {T : UnboundedOperator H}
     (hsa : T.IsSelfAdjoint) (x : T.domain) :
     T.shiftByScalar Complex.I
       ⟨gramSqrt T hsa (↑x : H),
         gramSqrt_maps_to_domain hsa (↑x)⟩ =
-    gramSqrt T hsa (T.shiftByScalar Complex.I x) := by
-  simp only [UnboundedOperator.shiftByScalar, LinearMap.coe_mk,
-    AddHom.coe_mk]
-  rw [map_sub, map_smul, ← gramSqrt_comm_T_on_domain hsa x]
+    gramSqrt T hsa (T.shiftByScalar Complex.I x) :=
+  shift_gramSqrt_domain hsa x
 
 theorem boundedTransformClm_isSelfAdjoint {T : UnboundedOperator H}
     (hsa : T.IsSelfAdjoint) :

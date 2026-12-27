@@ -230,10 +230,6 @@ theorem constant_streams_null (D : Diamond) :
 example : subsequence 0 = 16 := by norm_num [subsequence]
 example (p : Event) : prefixFraction 2 (fun _ => p) = 2 :=
   constant_stream_fraction p 2 le_rfl
-example (D : Diamond) :
-    ∀ᵐ ω ∂Pregeometry.PoissonSpatial.placementLaw D.law,
-      Tendsto (fun n => prefixFraction n ω) atTop (𝓝 (1 / 2 : ℝ)) :=
-  ae_prefixFraction_tendsto D
 
 assert_pure_kernel subsequence
 assert_pure_kernel subsequence_ge_two

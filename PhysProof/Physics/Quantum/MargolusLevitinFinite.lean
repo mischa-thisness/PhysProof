@@ -199,9 +199,6 @@ theorem balancedState_saturates :
   · rw [balancedState_populations]
     exact two_level_saturation.2
 
-example : (fun i : Fin 2 => (i.val : ℝ)) 0 = 0 := by norm_num
-example : (fun i : Fin 2 => (i.val : ℝ)) 1 = 1 := by norm_num
-
 end PhysProof.Quantum.MargolusLevitinFinite
 
 assert_pure_kernel PhysProof.Quantum.MargolusLevitinFinite.cosine_lower_bound

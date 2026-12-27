@@ -90,7 +90,6 @@ example : rydbergTransition (hydrogen_1s_2s.value * 4 / 3) 1 2
   rw [rydbergTransition_1s_2s]
   ring
 
-assert_no_sorry hydrogen2026_certificate
 assert_pure_kernel hydrogen2026_certificate
 assert_pure_kernel hydrogen2026_refutes_leading_band
 
@@ -285,7 +284,6 @@ example : hydrogenCorrectionResidualBand.Nonempty := by
   rw [hydrogen_residual_interval_exact]
   exact Set.nonempty_Icc.mpr (by norm_num)
 
-assert_no_sorry hydrogen_correction_certificate
 assert_pure_kernel hydrogen_correction_certificate
 assert_pure_kernel hydrogen_dirac_correction_bounds
 assert_pure_kernel hydrogen_residual_interval_exact

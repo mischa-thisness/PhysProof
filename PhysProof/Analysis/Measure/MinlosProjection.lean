@@ -555,60 +555,7 @@ theorem qLinearPaths_ae [SeparableSpace E] [IsHilbertNuclear E] [Nonempty E]
     (h_normalized : Φ 0 = 1) :
     ∀ᵐ ω ∂ν, ω ∈ qLinearPaths (denseSeq E) := by
   simp only [qLinearPaths, Set.mem_iInter, Set.mem_setOf_eq]
-  rw [ae_all_iff]
-  intro c
-  set d := denseSeq E
-  set y := c.sum (fun i a => (a : ℝ) • d i) with y_def
-  set X : (E → ℝ) → ℝ := fun ω => ω y - c.sum (fun i a => (a : ℝ) * ω (d i))
-  have hX_meas : Measurable X := by
-    apply Measurable.sub (measurable_pi_apply y)
-    simp only [Finsupp.sum]
-    exact Finset.measurable_sum _ (fun i _ => (measurable_pi_apply (d i)).const_mul _)
-  have hX_cf : ∀ t : ℝ, ∫ ω, exp (I * ↑(t * X ω)) ∂ν = 1 := by
-    intro t
-    set k := c.support.card with k_def
-    let σ : Fin k → ℕ := fun j => (c.support.equivFin.symm j : ℕ)
-    let x' : Fin (k + 1) → E := Fin.cons y (fun j => d (σ j))
-    let s' : Fin (k + 1) → ℝ := Fin.cons t (fun j => -t * (c (σ j) : ℝ))
-    have h := h_cf_joint (k + 1) s' x'
-    have h_sum_x : ∑ i : Fin (k + 1), s' i • x' i = 0 := by
-      rw [Fin.sum_univ_succ]
-      simp only [Fin.cons_zero, Fin.cons_succ, s', x']
-      have h1 : ∑ j : Fin k, (-t * ↑(c (σ j))) • d (σ j) =
-          -(∑ j : Fin k, (t * ↑(c (σ j))) • d (σ j)) := by
-        rw [← Finset.sum_neg_distrib]; congr 1; ext j; simp [neg_smul, neg_mul]
-      rw [h1]
-      have h2 : ∑ j : Fin k, (t * ↑(c (σ j))) • d (σ j) =
-          ∑ i ∈ c.support, (t * ↑(c i)) • d i := by
-        simp only [← Finset.sum_coe_sort c.support, σ]
-        exact Fintype.sum_equiv c.support.equivFin.symm _ _ (fun _ => rfl)
-      rw [h2, y_def, Finsupp.sum]
-      rw [show t • ∑ a ∈ c.support, (↑(c a) : ℝ) • d a =
-          ∑ i ∈ c.support, (t * ↑(c i)) • d i from by
-        rw [Finset.smul_sum]; congr 1; ext i; rw [smul_smul]]
-      exact add_neg_cancel _
-    have h_sum_ω : ∀ ω', (∑ i : Fin (k + 1), s' i * ω' (x' i)) = t * X ω' := by
-      intro ω'
-      rw [Fin.sum_univ_succ]
-      simp only [Fin.cons_zero, Fin.cons_succ, s', x', X, mul_sub]
-      congr 1
-      have h1 : ∑ j : Fin k, -t * ↑(c (σ j)) * ω' (d (σ j)) =
-          -(t * ∑ j : Fin k, ↑(c (σ j)) * ω' (d (σ j))) := by
-        rw [Finset.mul_sum, ← Finset.sum_neg_distrib]; congr 1; ext j; ring
-      rw [h1]
-      have h2 : ∑ j : Fin k, ↑(c (σ j)) * ω' (d (σ j)) =
-          ∑ i ∈ c.support, ↑(c i) * ω' (d i) := by
-        simp only [← Finset.sum_coe_sort c.support, σ]
-        exact Fintype.sum_equiv c.support.equivFin.symm _ _ (fun _ => rfl)
-      rw [h2, Finsupp.sum]
-    rw [h_sum_x, h_normalized] at h
-    rw [show (fun ω' => exp (I * ↑(t * X ω'))) =
-      (fun ω' => exp (I * ↑(∑ i : Fin (k + 1), s' i * ω' (x' i)))) from by
-      funext ω'; congr 2; exact_mod_cast (h_sum_ω ω').symm]
-    exact h
-  have := ae_eq_zero_of_charfun_eq_one hX_meas hX_cf
-  filter_upwards [this] with ω hω
-  linarith [show X ω = 0 from hω]
+  exact q_linear_ae_all Φ ν h_cf_joint h_normalized (denseSeq E)
 
 private lemma boundedPaths_tail_bound [SeparableSpace E] [IsHilbertNuclear E] [Nonempty E]
     (Φ : E → ℂ) (ν : Measure (E → ℝ)) [IsProbabilityMeasure ν]

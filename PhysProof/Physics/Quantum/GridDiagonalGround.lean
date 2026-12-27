@@ -102,16 +102,6 @@ example (c : Configuration L q) (A : Finset (Vertex L)) :
   refine ⟨by simp [norm_smul], reducedDensity_unit_smul _ (by simp) _ _, ?_⟩
   rw [entropy_unit_smul _ (by simp) _ (productGround_norm c), vonNeumannEntropy_productGround]
 
-example : ∃ c : Configuration 0 0,
-    UniqueGround (productHamiltonian c) (productGround c) 0 ∧
-      ∀ A : Finset (Vertex 0), vonNeumannEntropy (productGround c) A = 0 := by
-  let c : Configuration 0 0 := fun v => Fin.elim0 v.1
-  refine ⟨c, productHamiltonian_uniqueGround c, ?_⟩
-  intro A
-  have hg := productHamiltonian_uniqueGround c
-  rw [productHamiltonian_diagonal] at hg
-  exact diagonal_uniqueGround_entropy_zero _ hg A
-
 assert_pure_kernel diagonal_uniqueGround_eq_phase_productGround
 assert_pure_kernel diagonal_uniqueGround_entropy_zero
 end PhysProof.GridQuantumState

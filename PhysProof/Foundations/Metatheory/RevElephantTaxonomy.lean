@@ -55,9 +55,6 @@ theorem five_to_four_correspondence :
     cases k1 <;> cases k2 <;>
       first | rfl | (simp [classifyPhenomenon] at h)
 
-example : ∀ k : ProofKind, ∃ p : Phenomenon, classifyPhenomenon k = p := by
-  intro k; exact ⟨classifyPhenomenon k, rfl⟩
-
 end PhysProof.Metatheory.RevElephant
 
 namespace PhysProof.Metatheory.RevElephant

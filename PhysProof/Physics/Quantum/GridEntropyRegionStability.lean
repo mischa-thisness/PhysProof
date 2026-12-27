@@ -116,25 +116,11 @@ example (c : Configuration L q) (A A' B : Finset (Vertex L)) :
       (vonNeumannEntropy (productGround c) A' + vonNeumannEntropy (productGround c) B -
         vonNeumannEntropy (productGround c) (A' ∪ B))| = 0 := by simp
 
-example (Ω : State L q) (A B : Finset (Vertex L)) :
-    |(vonNeumannEntropy Ω (A ∪ B) - vonNeumannEntropy Ω B) -
-      (vonNeumannEntropy Ω (A ∪ B) - vonNeumannEntropy Ω B)| = 0 ∧
-    |(vonNeumannEntropy Ω A + vonNeumannEntropy Ω B - vonNeumannEntropy Ω (A ∪ B)) -
-      (vonNeumannEntropy Ω A + vonNeumannEntropy Ω B - vonNeumannEntropy Ω (A ∪ B))| = 0 := by simp
-
 example (Ω : State L q) (A A' B : Finset (Vertex L)) (hA : A ⊆ B) (hA' : A' ⊆ B) :
     |(vonNeumannEntropy Ω (A ∪ B) - vonNeumannEntropy Ω B) -
       (vonNeumannEntropy Ω (A' ∪ B) - vonNeumannEntropy Ω B)| = 0 := by
   rw [Finset.union_eq_right.mpr hA, Finset.union_eq_right.mpr hA']
   simp
-
-example :
-    |(vonNeumannEntropy bellGridState ∅ + vonNeumannEntropy bellGridState {(0, 1)}ᶜ -
-        vonNeumannEntropy bellGridState (∅ ∪ {(0, 1)}ᶜ)) -
-      (vonNeumannEntropy bellGridState {(0, 1)} + vonNeumannEntropy bellGridState {(0, 1)}ᶜ -
-        vonNeumannEntropy bellGridState ({(0, 1)} ∪ {(0, 1)}ᶜ))| ≤
-      2 * (∅ ∆ ({(0, 1)} : Finset (Vertex 2))).card * Real.log 2 :=
-  abs_vonNeumannEntropy_mutual_region_sub_le_card bellGridState bellGridState_norm _ _ _
 
 assert_pure_kernel abs_vonNeumannEntropy_conditional_region_sub_le
 assert_pure_kernel abs_vonNeumannEntropy_conditional_region_sub_le_card

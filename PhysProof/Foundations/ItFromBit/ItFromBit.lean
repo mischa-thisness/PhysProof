@@ -8,34 +8,6 @@ namespace PhysProof
 def FiniteSpectrumHasGap (spec : FiniteSpectrum) (Δ : Nat) : Prop :=
     0 ∈ spec ∧ Δ ≥ 2 ∧ (∀ e ∈ spec, e = 0 ∨ Δ ≤ e) ∧ (∃ e ∈ spec, Δ ≤ e)
 
-private theorem foldl_min_le_init (x : Nat) (xs : List Nat) :
-    xs.foldl Nat.min x ≤ x := by
-  induction xs generalizing x with
-  | nil => exact Nat.le_refl _
-  | cons y ys ih => exact Nat.le_trans (ih _) (Nat.min_le_left x y)
-
-private theorem foldl_min_le_of_mem (x : Nat) {y : Nat} {xs : List Nat}
-    (hy : y ∈ xs) : xs.foldl Nat.min x ≤ y := by
-  induction xs generalizing x with
-  | nil => simp at hy
-  | cons z zs ih =>
-    simp only [List.foldl]
-    rcases List.mem_cons.mp hy with rfl | hmem
-    · exact Nat.le_trans (foldl_min_le_init _ _) (Nat.min_le_right x y)
-    · exact ih (x := Nat.min x z) hmem
-
-private theorem foldl_min_mem_or_eq (x : Nat) (xs : List Nat) :
-    xs.foldl Nat.min x = x ∨ xs.foldl Nat.min x ∈ xs := by
-  induction xs generalizing x with
-  | nil => exact Or.inl rfl
-  | cons y ys ih =>
-    simp only [List.foldl]
-    rcases ih (Nat.min x y) with heq | hmem
-    · rw [heq]; simp only [Nat.min_def]; split
-      · exact Or.inl rfl
-      · exact Or.inr (List.Mem.head _)
-    · exact Or.inr (List.Mem.tail _ hmem)
-
 private theorem le_foldl_min (x : Nat) (xs : List Nat) (lb : Nat)
     (hx : lb ≤ x) (hxs : ∀ y ∈ xs, lb ≤ y) :
     lb ≤ xs.foldl Nat.min x := by
@@ -124,9 +96,6 @@ theorem it_from_bit (spec : FiniteSpectrum) (fuel : Nat)
   | true =>
     simp
 
-end PhysProof
-
-namespace PhysProof
 end PhysProof
 
 namespace PhysProof

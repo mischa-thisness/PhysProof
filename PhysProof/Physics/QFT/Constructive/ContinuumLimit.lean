@@ -30,7 +30,6 @@ noncomputable def oneLoopRGFlow (β₀ : ℝ) (hβ₀ : 0 < β₀) : RGFlow wher
 theorem rgFlow_nonempty : Nonempty RGFlow :=
   ⟨oneLoopRGFlow 1 one_pos⟩
 
-assert_no_sorry rgFlow_nonempty
 assert_pure_kernel rgFlow_nonempty
 
 def AsymptoticFreedom (rg : RGFlow) : Prop :=

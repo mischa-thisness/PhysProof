@@ -332,35 +332,6 @@ example : ∫ V, loopObservable (rectangleLoop 0 0 1 1 1) V
     wilsonW (N := 2) (torusPlaquettes 4 4) 1 (dblSite (d := 4) (m := 2) 0) 0 1 2 2 :=
   integral_effMeasure_plaquette 1 0 0 1
 
-assert_no_sorry measurePreserving_blockLink
-assert_no_sorry blockLink_siteGauge
-assert_no_sorry blockLink_plaquette
-assert_no_sorry effMeasure_gauge
-assert_no_sorry effMeasure_ne_haar
-assert_no_sorry dblZ_intCast
-assert_no_sorry dblZ_one
-assert_no_sorry fineParity_dblZ
-assert_no_sorry dblZ_injective
-assert_no_sorry dblSite_injective
-assert_no_sorry dblSite_shift
-assert_no_sorry shift_shift_dblSite
-assert_no_sorry fineParity_shift_self
-assert_no_sorry fineLink_injective
-assert_no_sorry continuous_blockLink
-assert_no_sorry measurable_blockLink
-assert_no_sorry measurePreserving_restrict_injective
-assert_no_sorry measurePreserving_mul_pair
-assert_no_sorry measurePreserving_mulPairs
-assert_no_sorry blockLink_plaqHolonomy
-assert_no_sorry loopObservable_blockLink
-assert_no_sorry wilsonGibbsAction_blockLink
-assert_no_sorry effMeasure_isProbability
-assert_no_sorry effMeasure_ac
-assert_no_sorry effMeasure_zero
-assert_no_sorry integral_effMeasure_plaquette
-assert_no_sorry measurePreserving_firstHalf
-assert_no_sorry effMeasure_plaquette_pos
-assert_no_sorry haar_plaquette_zero
 assert_pure_kernel dblZ
 assert_pure_kernel fineParity
 assert_pure_kernel dblSite
@@ -396,11 +367,6 @@ assert_pure_kernel measurePreserving_firstHalf
 assert_pure_kernel effMeasure_plaquette_pos
 assert_pure_kernel haar_plaquette_zero
 assert_pure_kernel effMeasure_ne_haar
-assert_no_sorry hits_box22_secondHalfOrigin
-assert_no_sorry hits_box11_secondHalfOrigin
-assert_no_sorry negOneSU2_ne_one
-assert_no_sorry plaquette_one_one_mutant_false
-assert_no_sorry firstHalf_fails_plaquette_pin
 assert_pure_kernel secondHalfOrigin
 assert_pure_kernel hits_box22_secondHalfOrigin
 assert_pure_kernel hits_box11_secondHalfOrigin

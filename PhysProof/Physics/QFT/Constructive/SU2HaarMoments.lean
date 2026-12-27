@@ -188,10 +188,6 @@ theorem haarKurtosis_su2_ne_gaussian :
   norm_num
 
 assert_no_sorry trace_im
-assert_no_sorry integral_trace
-assert_no_sorry integral_trace_sq
-assert_no_sorry integral_trace_pow_four
-assert_no_sorry haarKurtosis_su2_ne_gaussian
 assert_pure_kernel integral_trace
 assert_pure_kernel integral_trace_sq
 assert_pure_kernel integral_trace_pow_four

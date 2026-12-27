@@ -415,13 +415,6 @@ example (U : ConfigSpace 2 (Edge 4 4)) :
     heatBath (torusPlaquettes 4 4) ∅ (-1) (loopObservable controlPath) U =
       loopObservable controlPath U := heatBath_empty _ _ _ _
 
-assert_no_sorry fiberZ_pos
-assert_no_sorry heatBath_admissible
-assert_no_sorry detailed_balance
-assert_no_sorry stationary
-assert_no_sorry heatBath_idempotent
-assert_no_sorry whole_block_openPath
-assert_no_sorry proper_heatBath_pos
 assert_pure_kernel continuous_replaceBlock
 assert_pure_kernel replaceBlock_replace
 assert_pure_kernel replaceBlock_swap

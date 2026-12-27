@@ -9,7 +9,6 @@ import Mathlib.Analysis.InnerProductSpace.Positive
 import Mathlib.Analysis.InnerProductSpace.StarOrder
 import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Isometric
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Wilson Temporal Transfer — A slice is a configuration `U: Edge ds L → SU(N)` of the spatial links of the periodic spatial torus `(ZMod L)^ds`. -/
@@ -818,30 +817,6 @@ example : kineticAction (1 : Slice 2 1 2) (centerSlice 1 2) = 4 := by
 example : kineticAction (1 : Slice 2 0 2) (centerSlice 0 2) = 0 := by
   rw [kineticAction_one_centerSlice, card_edge]
   norm_num
-
-assert_no_sorry temporalKernel_eq_exp
-assert_no_sorry continuous_temporalKernel
-assert_no_sorry temporalKernel_le_one
-assert_no_sorry temporalKernel_symm
-assert_no_sorry temporalTransfer
-assert_no_sorry norm_temporalTransfer_le_one
-assert_no_sorry inner_temporalTransfer_eq_integral
-assert_no_sorry temporalTransfer_isSelfAdjoint
-assert_no_sorry temporalTransfer_isPositive
-assert_no_sorry temporalTransfer_zero_eq_rankOne
-assert_no_sorry sqrtTemporalTransfer_mul_self
-assert_no_sorry sqrtTemporalTransfer_unique
-assert_no_sorry existsUnique_sqrt_temporalTransfer
-assert_no_sorry neg_temporalTransfer_zero_not_isPositive
-assert_no_sorry integral_temporalKernel_lt_one
-assert_no_sorry temporalTransfer_ne_zeroCoupling
-assert_no_sorry temporalTransfer_unitState_ne
-assert_no_sorry not_forall_temporalKernel_le_one
-assert_no_sorry temporalOSKernelDecomposition
-assert_no_sorry temporalOSKernel_kinetic_psd
-assert_no_sorry temporalOSKernel_quadratic_nonneg
-assert_no_sorry temporalOSKernelDecomposition_ne_trivial
-assert_no_sorry kineticAction_one_centerSlice
 
 assert_pure_kernel temporalKernel_eq_exp
 assert_pure_kernel temporalKernel_eq_const_mul

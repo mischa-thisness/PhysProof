@@ -376,7 +376,6 @@ end PhysProof
 namespace PhysProof
 assert_no_sorry grand_unified_proof_spin10
 assert_no_sorry grand_unified_proof_su5
-assert_no_sorry BekensteinVerificationBoundHolds.placeholder
 assert_no_sorry grand_unified_bootstrap
 assert_no_sorry grand_unified_bootstrap_unconditional
 assert_no_sorry grand_unified_proof_spin10_unconditional

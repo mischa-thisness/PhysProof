@@ -59,10 +59,6 @@ theorem exists_norm_separation_of_entropy_gap (A : Finset (Vertex L))
     exact le_abs_self _
   linarith
 
-example (A : Finset (Vertex 2)) :
-    Continuous (fun Ω : {Ω : State 2 3 // ‖Ω‖ = 1} => vonNeumannEntropy Ω.val A) :=
-  continuous_vonNeumannEntropy_unit A
-
 example (A : Finset (Vertex L)) (Ω : State L q) (hΩ : ‖Ω‖ = 1) :
     ¬ ∃ ε : ℝ, 0 < ε ∧ ∀ Ψ : State L q, ‖Ψ‖ = 1 →
       vonNeumannEntropy Ψ A ≤ vonNeumannEntropy Ω A → ε ≤ ‖Ψ - Ω‖ := by

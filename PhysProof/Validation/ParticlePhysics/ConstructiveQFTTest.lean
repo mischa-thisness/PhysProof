@@ -63,11 +63,7 @@ example (g : ℝ) : massGap_2D_SUN g 2 = massGap_2D_SU2 g :=
 example (g : ℝ) : massGap_2D_SUN g 3 = 3 * g ^ 2 / 2 :=
   massGap_2D_SU3 g
 
-example : massGap_2D_SUN 1 2 = 1 := by unfold massGap_2D_SUN; norm_num
-
 example : massGap_2D_SUN 2 2 = 4 := by unfold massGap_2D_SUN; norm_num
-
-example : massGap_2D_SUN 1 3 = 3 / 2 := by unfold massGap_2D_SUN; norm_num
 
 example : massGap_2D_SUN 2 3 = 6 := by unfold massGap_2D_SUN; norm_num
 
@@ -103,9 +99,6 @@ example (g : ℝ) :
     = massGap_2D_SU2 g :=
   transferMatrix_gap_eq_massGap g
 
-example : 0 < massGap_2D_SUN 1 2 := massGap_2D_SUN_pos (by norm_num) (by norm_num)
-example : 0 < massGap_2D_SUN 1 3 := massGap_2D_SUN_pos (by norm_num) (by norm_num)
-
 example : massGap_2D_SUN 1 2 < massGap_2D_SUN 1 3 :=
   massGap_2D_SUN_linear_in_N 1 2 3 (by norm_num) (by norm_num)
 
@@ -123,11 +116,6 @@ theorem bakryEmeryCurvature_SUN_pos {N : ℕ} (hN : 0 < N) :
     0 < bakryEmeryCurvature_SUN N := by
   unfold bakryEmeryCurvature_SUN
   positivity
-
-example : bakryEmeryCurvature_SUN 2 = 1 / 2 := bakryEmeryCurvature_SU2
-example : bakryEmeryCurvature_SUN 3 = 3 / 4 := bakryEmeryCurvature_SU3
-example : 0 < bakryEmeryCurvature_SUN 2 := bakryEmeryCurvature_SUN_pos (by norm_num)
-example : 0 < bakryEmeryCurvature_SUN 3 := bakryEmeryCurvature_SUN_pos (by norm_num)
 
 def killingFormCoefficient_SUN (N : ℕ) : ℝ := 2 * (N : ℝ)
 

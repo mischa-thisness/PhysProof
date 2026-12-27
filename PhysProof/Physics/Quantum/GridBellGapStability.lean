@@ -146,26 +146,6 @@ example {E₀ : ℝ} {hv : Vertex 2 → Operator 2 2} {he : Edge 2 → Operator 
   norm_num at h
   exact h
 
-example : (0 : ℝ) ≤ (2 * opNorm (0 : Operator 2 2) + 0) *
-    ‖oppositeCornerBell - oppositeCornerBell‖ := by
-  have hlocal : IsGridHamiltonian 1
-      (fun _ : Vertex 2 => (0 : Operator 2 2)) (fun _ => 0) := by
-    refine ⟨fun _ => ⟨SupportedOn.zero _, ?_⟩, fun _ => ⟨SupportedOn.zero _, ?_⟩, ?_⟩
-    · norm_num [opNorm, asMap]
-    · norm_num [opNorm, asMap]
-    · simp [Hamiltonian]
-  have heigen : asMap (Hamiltonian (fun _ : Vertex 2 => (0 : Operator 2 2))
-      (fun _ => 0)) oppositeCornerBell = (0 : ℂ) • oppositeCornerBell := by
-    simp [Hamiltonian, asMap]
-  have hgap : FullSystemGap (Hamiltonian (fun _ : Vertex 2 => (0 : Operator 2 2))
-      (fun _ => 0)) oppositeCornerBell 0 0 := by
-    intro ψ
-    simp [Hamiltonian, asMap]
-  have h := oppositeCornerBell_gap_le_distance_mul
-    hlocal oppositeCornerBell oppositeCornerBell_norm (le_refl (0 : ℝ)) heigen hgap
-  simp only [Hamiltonian, Finset.sum_const_zero, add_zero] at h
-  simpa only [add_zero] using h
-
 example : (1 : ℝ) / 33 ≤ ‖bellGridState - oppositeCornerBell‖ := by
   have hg := bellGrid_ground_gap
   have h := oppositeCornerBell_distance_lower_bound_of_grid hg.1

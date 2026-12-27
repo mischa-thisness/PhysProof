@@ -1,7 +1,6 @@
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Linarith
-import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
 /-! Moser Spindle (chromatic number of the plane, lower bound) — A machine-checked entry for constant C27a (chromatic number of the plane) of the optimization-constants database Tao. -/
@@ -145,10 +144,6 @@ example :
 end PhysProof.Combinatorics
 
 namespace PhysProof.Combinatorics
-assert_no_sorry moser_spindle_not_3_colorable
-assert_no_sorry moser_spindle_4_colorable
-assert_no_sorry moser_edges_are_unit_distance
-assert_no_sorry chromatic_number_of_plane_ge_four
 assert_pure_kernel moser_spindle_not_3_colorable
 assert_pure_kernel moser_spindle_4_colorable
 assert_pure_kernel moser_edges_are_unit_distance
