@@ -90,7 +90,7 @@ theorem latticeSmear_hypercubic_invariant (a : ℝ) (G : (Fin n → Fin d → �
       right_inv := fun x => funext fun k => h2 (x k) }
   unfold latticeSmear
   congr 1
-  rw [← E.tsum_eq]
+  rw [← E.tsum_eq fun x => G x * f fun k => latticeVector a (x k)]
   refine tsum_congr fun x => ?_
   have h3 : G (E x) = G x := hG R hR x (E x) fun k => (he (x k) 1).symm
   rw [h3, rotateTest_apply]
@@ -128,7 +128,8 @@ theorem lattice_limit_is_tempered (p : Seminorm ℂ (NPointTest n d)) (hp : Cont
      map_add' := fun f g => tendsto_nhds_unique (hlim (f + g)) <| by
        simpa only [map_add] using (hlim f).add (hlim g)
      map_smul' := fun c f => tendsto_nhds_unique (hlim (c • f)) <| by
-       simpa only [map_smul] using (hlim f).const_smul c
+       simp only [map_smul]
+       exact (hlim f).const_smul c
      cont := continuous_of_seminorm_dist p hp (limit_dist_le p hbound hlim) }, fun _ => rfl⟩
 
 theorem tendsto_latticeVector_floor {a : ι → ℝ} (ha : Tendsto a l (𝓝 0))
@@ -160,8 +161,8 @@ theorem continuum_limit_translation_invariant {a : ι → ℝ} (ha : Tendsto a l
   have hp0 : Tendsto (fun i => p (translateTest n b f - translateTest n (β i) f)) l (𝓝 0) := by
     have hc : Continuous fun c => p (translateTest n b f - translateTest n c f) :=
       hp.comp (continuous_const.sub (continuous_translateTest f))
-    have := (hc.tendsto b).comp hβ
-    simpa using this
+    have h1 := (hc.tendsto b).comp hβ
+    simpa [Function.comp_def] using h1
   have hdiff : Tendsto (fun i => T i (translateTest n b f) - T i f) l (𝓝 0) := by
     refine squeeze_zero_norm' ?_ hp0
     filter_upwards [hbound, htrans] with i hi hti
