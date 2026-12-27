@@ -6,7 +6,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
 import Mathlib.LinearAlgebra.Vandermonde
 
-/-! Circular-Ensemble Pair Correlation — Random-matrix side only: CUE kernel and scaling limit 1 − (sin πu/πu)² of its determinantal two-point function. Montgomery's conjecture for zeta zeros stays open and is not addressed. -/
+/-! Circular-Ensemble Pair Correlation — CUE (β = 2) kernel and the limit 1 − (sin πu/πu)² of its 2 × 2 determinant; that this is the pair correlation is proved in GaudinIntegration. Montgomery's conjecture on zeta zeros stays open. -/
 
 namespace PhysProof.RiemannHypothesis.CircularEnsemble
 

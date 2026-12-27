@@ -11,7 +11,7 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 
-/-! Two-Dimensional BF Spinfoam State Sum — On closed oriented surfaces with given SU(2) BF weights: Z sums n^χ, converges iff χ ≤ -2, and is ζ(2g-2) at genus g ≥ 2. The four-dimensional partition function is not covered. -/
+/-! Two-Dimensional BF Spinfoam State Sum — On finite connected combinatorial maps with given SU(2) BF weights: Z sums n^χ, converges iff χ ≤ -2 (else the Lean value 0 has no meaning), is ζ(2g-2) if χ = 2-2g, g ≥ 2. Not 4D. -/
 
 namespace PhysProof.Pregeometry.TwoDimensionalSpinfoam
 

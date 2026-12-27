@@ -6,7 +6,7 @@ import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Analysis.InnerProductSpace.ProdL2
 import Mathlib.Topology.Algebra.StarSubalgebra
 
-/-! Closed Graph Algebra — Characteristic matrix of the closed graph of an unbounded operator; its double commutant is the algebra the operator is affiliated with. Pure Hilbert space theory, no field theory. -/
+/-! Closed Graph Algebra — Four projection entries of the closed graph of a linear map on a subspace; their star-commutant is the set of B with B and B* preserving that graph closure. Pure Hilbert space theory, no field theory. -/
 
 noncomputable section
 

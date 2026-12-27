@@ -14,7 +14,7 @@ import Mathlib.Tactic.Module
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
-/-! Euclidean EPRL weak simplicity, one face — For p + q qubits, K = γL holds between top-spin states when 2j± = (1±γ)j. Special case: kinematics only; no intertwiner, vertex amplitude, Lorentzian model or asymptotics. -/
+/-! Euclidean EPRL weak simplicity, one face — For p + q qubits, K = γL between top-spin states when 2j± = (1±γ)j, so |γ| ≤ 1; γ > 1 not covered. Kinematics only; no intertwiner, vertex amplitude, Lorentzian model or asymptotics. -/
 
 noncomputable section
 
@@ -712,7 +712,7 @@ theorem jMinus_z_flipped : jMinus p q 2 (leftFlipped p q) (leftFlipped p q) = (q
   rw [spinOp_z_diagonal, Finset.sum_congr rfl h, Finset.sum_const, card_rightBlock, nsmul_eq_mul]
   ring
 
-theorem strong_simplicity_fails (hp : 0 < p) (hq : 0 < q) (c : ℂ) :
+theorem boost_ne_smul_rotation (hp : 0 < p) (hq : 0 < q) (c : ℂ) :
     boost p q 2 ≠ c • rotation p q 2 := by
   intro h
   have h0 := congrFun (congrFun h 0) 0
@@ -724,6 +724,109 @@ theorem strong_simplicity_fails (hp : 0 < p) (hq : 0 < q) (c : ℂ) :
   rcases mul_eq_zero.mp hpq with h' | h'
   · exact hp.ne' (Nat.cast_eq_zero.mp h')
   · exact hq.ne' (Nat.cast_eq_zero.mp h')
+
+theorem pauli_z_off_diagonal {s t : Fin 2} (h : s ≠ t) : pauli 2 s t = 0 := by
+  fin_cases s <;> fin_cases t <;> simp_all [pauli]
+
+theorem spinOp_z_off_diagonal {n : ℕ} (A : Finset (Fin n)) {x y : Conf n} (hxy : x ≠ y) :
+    spinOp A 2 x y = 0 := by
+  unfold spinOp
+  rw [Matrix.smul_apply, Matrix.sum_apply, Finset.sum_eq_zero, smul_zero]
+  intro i _
+  simp only [site, Matrix.of_apply]
+  split_ifs with h
+  · have hi : x i ≠ y i := by
+      intro hi
+      apply hxy
+      funext k
+      by_cases hk : k = i
+      · rw [hk, hi]
+      · exact h k hk
+    exact pauli_z_off_diagonal hi
+  · rfl
+
+def oneFlipped {n : ℕ} (k : Fin n) : Conf n := fun i => if i = k then 1 else 0
+
+theorem spinOp_z_oneFlipped {n : ℕ} (A : Finset (Fin n)) (k : Fin n) :
+    spinOp A 2 (oneFlipped k) (oneFlipped k) =
+      (1 / 2 : ℂ) * ((A.card : ℂ) - 2 * if k ∈ A then 1 else 0) := by
+  rw [spinOp_z_diagonal]
+  congr 1
+  have h : ∀ i ∈ A, (if oneFlipped k i = 0 then (1 : ℂ) else -1) =
+      1 - 2 * (if i = k then 1 else 0) := by
+    intro i _
+    by_cases hi : i = k
+    · rw [oneFlipped, if_pos hi, if_pos hi, if_neg one_ne_zero]
+      norm_num
+    · rw [oneFlipped, if_neg hi, if_neg hi, if_pos rfl]
+      norm_num
+  rw [Finset.sum_congr rfl h, Finset.sum_sub_distrib, ← Finset.mul_sum, Finset.sum_ite_eq',
+    Finset.sum_const, nsmul_eq_mul, mul_one]
+
+theorem symmetriser_perm_apply {n : ℕ} (π : Equiv.Perm (Fin n)) (x z : Conf n) :
+    symmetriser n (x ∘ π) z = symmetriser n x z := by
+  have h := congrFun (congrFun (permOp_mul_symmetriser π) x) z
+  rwa [permOp_mul_apply] at h
+
+theorem symmetriser_diagonal_ne_zero {n : ℕ} (x : Conf n) : symmetriser n x x ≠ 0 := by
+  have h : (∑ π : Equiv.Perm (Fin n), permOp π) x x =
+      ((Finset.univ.filter fun π : Equiv.Perm (Fin n) => x ∘ π = x).card : ℂ) := by
+    rw [Matrix.sum_apply, Finset.card_filter, Nat.cast_sum]
+    refine Finset.sum_congr rfl fun π _ => ?_
+    simp only [permOp, Matrix.of_apply]
+    split_ifs <;> simp
+  unfold symmetriser
+  rw [Matrix.smul_apply, h, smul_eq_mul]
+  refine mul_ne_zero (inv_ne_zero card_perm_ne_zero) (Nat.cast_ne_zero.mpr ?_)
+  exact Finset.card_ne_zero_of_mem (Finset.mem_filter.mpr
+    ⟨Finset.mem_univ (1 : Equiv.Perm (Fin n)), rfl⟩)
+
+theorem spinOp_z_mul_apply {n : ℕ} (A : Finset (Fin n)) (B : Op n) (x z : Conf n) :
+    (spinOp A 2 * B) x z = spinOp A 2 x x * B x z := by
+  rw [Matrix.mul_apply, Finset.sum_eq_single x]
+  · intro y _ hy
+    rw [spinOp_z_off_diagonal A (Ne.symm hy), zero_mul]
+  · intro h
+    exact absurd (Finset.mem_univ x) h
+
+theorem strong_simplicity_fails (hp : 0 < p) (hq : 0 < q) (c : ℂ) :
+    boost p q 2 * symmetriser (p + q) ≠ c • (rotation p q 2 * symmetriser (p + q)) := by
+  intro h
+  let k : Fin (p + q) := ⟨0, by omega⟩
+  let l : Fin (p + q) := ⟨p, by omega⟩
+  have hkL : k ∈ leftBlock p q := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hp⟩
+  have hkR : k ∉ rightBlock p q := fun hm => (Finset.mem_filter.mp hm).2 hp
+  have hlL : l ∉ leftBlock p q := fun hm => lt_irrefl p (Finset.mem_filter.mp hm).2
+  have hlR : l ∈ rightBlock p q := Finset.mem_filter.mpr ⟨Finset.mem_univ _, lt_irrefl p⟩
+  have hswap : oneFlipped l = oneFlipped k ∘ Equiv.swap k l := by
+    funext i
+    simp only [oneFlipped, Function.comp_apply]
+    congr 1
+    exact propext ⟨fun hi => by rw [hi, Equiv.swap_apply_right],
+      fun hi => by rw [← Equiv.swap_apply_left k l, ← hi, Equiv.swap_apply_self]⟩
+  have hs : symmetriser (p + q) (oneFlipped l) (oneFlipped k) =
+      symmetriser (p + q) (oneFlipped k) (oneFlipped k) := by
+    rw [hswap, symmetriser_perm_apply]
+  have hne := symmetriser_diagonal_ne_zero (oneFlipped k)
+  have hrow : ∀ m : Fin (p + q), symmetriser (p + q) (oneFlipped m) (oneFlipped k) =
+      symmetriser (p + q) (oneFlipped k) (oneFlipped k) →
+      jPlus p q 2 (oneFlipped m) (oneFlipped m) - jMinus p q 2 (oneFlipped m) (oneFlipped m) =
+        c * (jPlus p q 2 (oneFlipped m) (oneFlipped m) +
+          jMinus p q 2 (oneFlipped m) (oneFlipped m)) := by
+    intro m hm
+    have h1 := congrFun (congrFun h (oneFlipped m)) (oneFlipped k)
+    rw [boost, rotation, Matrix.sub_mul, Matrix.add_mul, Matrix.smul_apply, Matrix.sub_apply,
+      Matrix.add_apply, jPlus, jMinus, spinOp_z_mul_apply, spinOp_z_mul_apply, hm,
+      smul_eq_mul] at h1
+    apply mul_right_cancel₀ hne
+    rw [jPlus, jMinus]
+    linear_combination h1
+  have hk := hrow k rfl
+  have hl := hrow l hs
+  rw [jPlus, jMinus, spinOp_z_oneFlipped, spinOp_z_oneFlipped, if_pos hkL, if_neg hkR] at hk
+  rw [jPlus, jMinus, spinOp_z_oneFlipped, spinOp_z_oneFlipped, if_neg hlL, if_pos hlR] at hl
+  have hbad : (2 : ℂ) = 0 := by linear_combination hl - hk
+  exact two_ne_zero hbad
 
 theorem rotation_z_compressed_zero :
     (symmetriser (p + q) * rotation p q 2 * symmetriser (p + q)) 0 0 = ((p : ℂ) + q) / 2 := by
@@ -783,7 +886,7 @@ theorem half_barbero_immirzi_example :
     (symmetriser (3 + 1) * rotation 3 1 2 * symmetriser (3 + 1)) ≠ 0 ∧
     boost 3 1 2 ≠ ((1 / 2 : ℝ) : ℂ) • rotation 3 1 2 := by
   refine ⟨fun a => weak_simplicity 3 1 (γ := 1 / 2) (j := 2) (by norm_num) (by norm_num) a, ?_,
-    strong_simplicity_fails 3 1 (by norm_num) (by norm_num) _⟩
+    boost_ne_smul_rotation 3 1 (by norm_num) (by norm_num) _⟩
   intro h
   have h0 := rotation_z_compressed_zero 3 1
   rw [h] at h0
@@ -802,6 +905,7 @@ assert_no_sorry weak_simplicity
 assert_no_sorry weak_simplicity_highest_spin
 assert_no_sorry weak_simplicity_iff
 assert_no_sorry strong_simplicity_fails
+assert_no_sorry boost_ne_smul_rotation
 assert_no_sorry half_barbero_immirzi_example
 assert_pure_kernel symmetriser_mul_self
 assert_pure_kernel symmetriser_isHermitian
@@ -814,6 +918,7 @@ assert_pure_kernel weak_simplicity
 assert_pure_kernel weak_simplicity_highest_spin
 assert_pure_kernel weak_simplicity_iff
 assert_pure_kernel strong_simplicity_fails
+assert_pure_kernel boost_ne_smul_rotation
 assert_pure_kernel half_barbero_immirzi_example
 
 end PhysProof.Pregeometry.EuclideanEPRL

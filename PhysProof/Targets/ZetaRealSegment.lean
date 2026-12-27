@@ -7,7 +7,7 @@ import Mathlib.NumberTheory.Harmonic.ZetaAsymp
 import Mathlib.Data.Finset.Max
 import PhysProof.Analysis.ComplexAnalysis.ZetaZeroSymmetry
 
-/-! Zeta on the real segment — ζ(σ)<0 for 0<σ<1, real zeros are only trivial, zeros off the real axis in quadruples, a zero-free band 0<|Im s|<δ with δ not explicit, RH reduced to one quadrant. RH stays open. -/
+/-! Zeta on the real segment — ζ(σ)<0 for 0<σ<1, real zeros only trivial, other zeros symmetric under s↦1−s and conjugation, none with 0<|Im s|<δ (δ not explicit), RH equivalent to its part Re s≥1/2, Im s>0. RH stays open. -/
 
 noncomputable section
 

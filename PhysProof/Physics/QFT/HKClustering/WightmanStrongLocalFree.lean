@@ -4,7 +4,7 @@ import Mathlib.Util.AssertNoSorry
 import PhysProof.Physics.QFT.HKClustering.WightmanStrongLocalNet
 import PhysProof.Physics.QFT.HKClustering.FreeRealizedNotHasMassGap
 
-/-! Wightman Strong Local Free — The free scalar satisfies `StronglyLocal`, so the field-generated net exists for it; that net violates the literal `HKTheory.hasMassGap` for every rate. Free field only. -/
+/-! Wightman Strong Local Free — For m > 0 the free scalar is `StronglyLocal`, so its field-generated net exists, with collar clustering at rate 2πm. It fails `HKTheory.hasMassGap`, needing one constant for all regions. Free field only. -/
 
 noncomputable section
 
@@ -253,11 +253,13 @@ theorem regionAlgebra_le_localAlgebra (O : Set MinkowskiSpace) :
   rintro A ⟨v, ⟨f, hf, rfl⟩, t, rfl⟩
   exact segalUnitary_mem_localAlgebra m hm O f hf t
 
-theorem free_localAlgebra_nonscalar :
-    ∃ A ∈ localAlgebra (freeWightman m hm) Set.univ,
+theorem free_localAlgebra_nonscalar {O : Set MinkowskiSpace}
+    (hO : FreeScalarCompactLocalMode.box ⊆ O) :
+    ∃ A ∈ localAlgebra (freeWightman m hm) O,
       ∀ c : ℂ, A ≠ c • ContinuousLinearMap.id ℂ (ScalarFockSpace m hm) := by
-  obtain ⟨A, hA, hc⟩ := FreeScalarLocalAlgebras.univ_has_nonscalar m hm
-  exact ⟨A, regionAlgebra_le_localAlgebra m hm Set.univ hA, hc⟩
+  obtain ⟨A, _, _, hc⟩ := FreeScalarCompactLocalMode.local_observable_control m hm
+  exact ⟨A, isotony (freeWightman m hm) hO
+    (regionAlgebra_le_localAlgebra m hm _ A.property), hc⟩
 
 theorem free_fieldHKTheory_clustering :
     HasCommutationClustering

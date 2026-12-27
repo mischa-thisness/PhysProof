@@ -7,7 +7,7 @@ import Mathlib.MeasureTheory.Constructions.Pi
 import Mathlib.MeasureTheory.Integral.Prod
 import PhysProof.Targets.CircularEnsemblePairCorrelation
 
-/-! Gaudin Integration for the Circular Ensemble — Integrating angles out of Dyson's density gives determinantal correlations and the limit 1 − (sin πu/πu)². Random matrices only; Montgomery's conjecture on zeta zeros stays open. -/
+/-! Gaudin Integration for the Circular Ensemble — Integrating angles out of Dyson's β = 2 density (a definition here, not derived from U(N)) gives determinants and the limit 1 − (sin πu/πu)². Montgomery's conjecture stays open. -/
 
 namespace PhysProof.RiemannHypothesis.CircularEnsemble
 

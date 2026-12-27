@@ -7,7 +7,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
 import Mathlib.NumberTheory.ZetaValues
 
-/-! Quantum dimensions at a root of unity — special case: spin cutoff, exact total dimension, classical limits, genus sums (surfaces only); no 4D spinfoam amplitude and no identification of r with a cosmological constant is proved. -/
+/-! Quantum dimensions at a root of unity — Sine ratios [n]: total dimension, classical limits; genus sums tend to twice the classical ones as [r−n] = [n]. No quantum group, no Turaev–Viro or 4D state sum, no link of r to Λ. -/
 
 namespace PhysProof.Pregeometry.QuantumDimension
 

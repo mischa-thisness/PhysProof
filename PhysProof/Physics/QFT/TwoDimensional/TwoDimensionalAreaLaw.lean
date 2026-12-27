@@ -19,7 +19,7 @@ import Mathlib.Tactic.Group
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
-/-! Two-dimensional lattice Yang-Mills area law — Exact Wilson loops on finite rectangular lattices with free boundary, compact gauge group, Haar link variables; no continuum limit and no claim on the four-dimensional theory. -/
+/-! Two-dimensional lattice Yang-Mills area law — Exact rectangular Wilson loops, free boundary, compact group, one nontrivial irreducible representation in both action and loop, any β > 0. Two dimensions only; no continuum limit. -/
 
 namespace PhysProof.TwoDimensionalLatticeGauge
 

@@ -20,7 +20,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Module
 import PhysProof.Foundations.Pregeometry.ReggeCalculus
 
-/-! Regge Action from Hinge Holonomies — Euclidean SO(4) comparison of classical action terms, hinge by hinge, for small deficit angles; no statement on the quantum theory or on a continuum limit. -/
+/-! Regge Action from Hinge Holonomies — Euclidean SO(4) rotations by given deficit angles in freely chosen planes: |ΣA sin ε − ΣA ε| ≤ Σ|A||ε|³/6. Dihedral angles are input, not computed from edge lengths. No continuum limit. -/
 
 namespace PhysProof.Pregeometry.ReggeHolonomy
 

@@ -5,7 +5,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Geometry.Euclidean.Angle.Unoriented.Affine
 
-/-! Edmonds Spin-1/2 Limit of the 6j Symbol — Racah-sum 6j with one spin 1/2: closed forms and large-spin limit cos(θ/2), sin(θ/2). One small spin only; not the Ponzano–Regge or four-dimensional Regge asymptotics. -/
+/-! Edmonds Spin-1/2 Limit of the 6j Symbol — Racah-sum 6j, labels 2j, one spin 1/2: closed forms; ± √((2b+1)(2c+1)) times it tends to cos(θ/2), sin(θ/2) when one triangle is scaled up. Not the Ponzano–Regge or 4D Regge asymptotics. -/
 
 noncomputable section
 

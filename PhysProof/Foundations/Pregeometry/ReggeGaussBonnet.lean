@@ -8,7 +8,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 import Mathlib.Data.Finset.Powerset
 import Mathlib.Geometry.Euclidean.Angle.Unoriented.Basic
 
-/-! Regge Gauss–Bonnet — Two dimensions only: total angle deficit is 2πχ for all edge lengths, and deficit per Voronoi area of regular caps on a round sphere tends to 1/R². No general smooth surface, no higher dimension. -/
+/-! Regge Gauss–Bonnet — Triangle complexes, no boundary (each edge in exactly two triangles): total angle deficit is 2πχ for all edge lengths. Regular caps on a round sphere: deficit per circumcentric area tends to 1/R². 2D only. -/
 
 open Filter Topology Finset
 

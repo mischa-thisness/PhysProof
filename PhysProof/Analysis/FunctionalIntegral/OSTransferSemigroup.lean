@@ -15,7 +15,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 
-/-! OS Transfer Semigroup — Self-adjoint nonnegative Hamiltonian on OSHilbertSpace from explicit time-shift symmetry, bounded orbits, continuity; two-point level only, one exponential-kernel example, no Wightman reconstruction. -/
+/-! OS Transfer Semigroup — Self-adjoint H ≥ 0 on real OSHilbertSpace from a chosen dense shift-stable subspace with shift symmetry, bounded orbits, continuity; H may depend on it. Rank-one example with H = m. No Wightman reconstruction. -/
 
 noncomputable section
 
