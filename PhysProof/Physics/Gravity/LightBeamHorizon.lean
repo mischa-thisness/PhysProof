@@ -1,0 +1,172 @@
+import PhysProof.Physics.Gravity.EinsteinFromClausius
+import PhysProof.Physics.Gravity.RaychaudhuriEquation
+import Mathlib.Analysis.ODE.PicardLindelof
+
+/-! Einstein's Equation from Light Beams — The horizon is a smooth beam of null geodesics of the metric, so its focusing follows from the metric; the Clausius relation on such beams gives the field equation in 4D coordinates. -/
+
+noncomputable section
+
+open Set Filter Topology Matrix
+open scoped ContDiff
+
+namespace PhysProof.EinsteinFromClausius
+
+open CoordinateCurvature ClausiusHorizon
+
+variable {g T : Coordinates → Matrix (Fin 4) (Fin 4) ℝ} {U : Set Coordinates} {x k : Coordinates}
+
+structure LightBeam (g : Coordinates → Matrix (Fin 4) (Fin 4) ℝ) (U : Set Coordinates)
+    (x k : Coordinates) where
+  domain : Set Coordinates
+  field : Coordinates → Coordinates
+  isOpen : IsOpen domain
+  subset : domain ⊆ U
+  mem : x ∈ domain
+  smooth : ∀ a, ContDiffOn ℝ ∞ (fun y => field y a) domain
+  null : ∀ y ∈ domain, quad (g y) (field y) (field y) = 0
+  geodesic : IsGeodesicField g field domain
+  direction : field x = k
+  expansion_zero : fieldExpansion g field x = 0
+  gradient_zero : gradientTraceSq g field x = 0
+
+structure LightBeam.Horizon (b : LightBeam g U x k) where
+  δ : ℝ
+  path : ℝ → Coordinates
+  area : ℝ → ℝ
+  pos : 0 < δ
+  start : path 0 = x
+  stays : ∀ l ∈ Ioo (-δ) δ, path l ∈ b.domain
+  path_deriv : ∀ l ∈ Ioo (-δ) δ, HasDerivAt path (b.field (path l)) l
+  area_zero : area 0 = 1
+  area_deriv : ∀ l ∈ Ioo (-δ) δ,
+    HasDerivAt area (fieldExpansion g b.field (path l) * area l) l
+
+def ClausiusOnLightBeams (g T : Coordinates → Matrix (Fin 4) (Fin 4) ℝ)
+    (U : Set Coordinates) (ħ η : ℝ) : Prop :=
+  ∀ x ∈ U, ∀ k : Coordinates, quad (g x) k k = 0 →
+    ∃ κ > 0, ∃ (b : LightBeam g U x k) (h : b.Horizon),
+      (fun ε => heatFlux κ (fun l =>
+          quad (T (h.path l)) (b.field (h.path l)) (b.field (h.path l))) ε -
+        unruhTemperature ħ κ * (η * (h.area 0 - h.area (-ε)))) =o[𝓝[>] 0] fun ε => ε ^ 2
+
+theorem IsMetricOn.mono {V : Set Coordinates} (hg : IsMetricOn g U) (hV : IsOpen V)
+    (hVU : V ⊆ U) : IsMetricOn g V where
+  isOpen := hV
+  smooth a b := (hg.smooth a b).mono hVU
+  symm y hy := hg.symm y (hVU hy)
+  det_ne_zero y hy := hg.det_ne_zero y (hVU hy)
+
+theorem quad_eq_sum (B : Matrix (Fin 4) (Fin 4) ℝ) (u v : Coordinates) :
+    quad B u v = ∑ b, ∑ d, B b d * u b * v d := by
+  simp only [quad, dotProduct, Matrix.mulVec, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun d _ => by ring
+
+theorem LightBeam.hasDerivAt_comp (b : LightBeam g U x k) (h : b.Horizon) {f : Coordinates → ℝ}
+    (hf : ContDiffOn ℝ ∞ f b.domain) {l : ℝ} (hl : l ∈ Ioo (-h.δ) h.δ) :
+    HasDerivAt (fun s => f (h.path s))
+      (∑ c, b.field (h.path l) c * pd c f (h.path l)) l := by
+  have hd := (differentiableAt_of_smoothOn b.isOpen hf (h.stays l hl)).hasFDerivAt
+  rw [← fderiv_eq_sum_pd]
+  exact hd.comp_hasDerivAt l (h.path_deriv l hl)
+
+def LightBeam.toLocalHorizon (hg : IsMetricOn g U) (hT : Smooth U T) (b : LightBeam g U x k)
+    (h : b.Horizon) : LocalHorizon g T x k where
+  δ := h.δ
+  path := h.path
+  velocity l := b.field (h.path l)
+  start := h.start
+  direction := by rw [h.start, b.direction]
+  path_deriv := h.path_deriv
+  geodesic l hl a := by
+    have hd := b.hasDerivAt_comp h (b.smooth a) hl
+    refine hd.congr_deriv ?_
+    have hgeo := b.geodesic (h.path l) (h.stays l hl) a
+    simp only [covDeriv, mul_add, Finset.sum_add_distrib, Finset.mul_sum] at hgeo
+    rw [eq_neg_iff_add_eq_zero, ← hgeo]
+    congr 1
+    exact Finset.sum_congr rfl fun c _ => Finset.sum_congr rfl fun d _ => by ring
+  generator :=
+    { expansion := fun l => fieldExpansion g b.field (h.path l)
+      shearSq := fun l => gradientTraceSq g b.field (h.path l) -
+        fieldExpansion g b.field (h.path l) ^ 2 / 2
+      area := h.area
+      pos := h.pos
+      raychaudhuri := fun l hl => by
+        have hgV := IsMetricOn.mono hg b.isOpen b.subset
+        refine (b.hasDerivAt_comp h (hgV.smooth_fieldExpansion b.smooth) hl).congr_deriv ?_
+        rw [raychaudhuri_equation hgV b.smooth b.geodesic (h.stays l hl), quad_eq_sum]
+        simp only [ricciMatrix, Matrix.of_apply]
+        ring
+      area_deriv := h.area_deriv
+      expansion_zero := by rw [h.start]; exact b.expansion_zero
+      shear_zero := by rw [h.start, b.expansion_zero, b.gradient_zero]; norm_num
+      area_zero := h.area_zero
+      energy_continuous := by
+        have hpath : ContinuousOn h.path (Ioo (-h.δ) h.δ) := fun l hl =>
+          (h.path_deriv l hl).continuousAt.continuousWithinAt
+        simp only [quad_eq_sum]
+        exact continuousOn_finset_sum _ fun c _ => continuousOn_finset_sum _ fun d _ =>
+          ((((hT c d).continuousOn.mono b.subset).comp hpath h.stays).mul
+            ((b.smooth c).continuousOn.comp hpath h.stays)).mul
+              ((b.smooth d).continuousOn.comp hpath h.stays) }
+
+theorem LightBeam.exists_horizon (hg : IsMetricOn g U) (b : LightBeam g U x k) :
+    Nonempty b.Horizon := by
+  have hgV := IsMetricOn.mono hg b.isOpen b.subset
+  let F : Coordinates × ℝ → Coordinates × ℝ :=
+    fun p => (b.field p.1, fieldExpansion g b.field p.1 * p.2)
+  have hmem : b.domain ∈ 𝓝 x := b.isOpen.mem_nhds b.mem
+  have hfst : ContDiffAt ℝ ∞ (fun p : Coordinates × ℝ => p.1) (x, (1 : ℝ)) := contDiffAt_fst
+  have hfield : ContDiffAt ℝ ∞ (fun p : Coordinates × ℝ => b.field p.1) (x, (1 : ℝ)) :=
+    contDiffAt_pi.mpr fun a =>
+      ContDiffAt.comp (x, (1 : ℝ)) ((b.smooth a).contDiffAt hmem) hfst
+  have hexp : ContDiffAt ℝ ∞ (fun p : Coordinates × ℝ => fieldExpansion g b.field p.1)
+      (x, (1 : ℝ)) :=
+    ContDiffAt.comp (x, (1 : ℝ)) ((hgV.smooth_fieldExpansion b.smooth).contDiffAt hmem) hfst
+  have hF : ContDiffAt ℝ 1 F (x, 1) :=
+    (hfield.prodMk (hexp.mul contDiffAt_snd)).of_le (by simp)
+  obtain ⟨γ, hγ0, ε, hε, hγ⟩ := hF.exists_forall_hasDerivAt_Ioo_eq 0
+  have hcont : ContinuousAt (fun l => (γ l).1) 0 := by
+    have h0 := (hγ 0 (by constructor <;> linarith)).continuousAt
+    exact continuous_fst.continuousAt.comp h0
+  have hstay : ∀ᶠ l in 𝓝 (0 : ℝ), (γ l).1 ∈ b.domain :=
+    hcont.eventually_mem (by rw [hγ0]; exact hmem)
+  obtain ⟨ρ, hρ, hball⟩ := Metric.eventually_nhds_iff.mp hstay
+  have hin : ∀ l ∈ Ioo (-min ε ρ) (min ε ρ), l ∈ Ioo (0 - ε) (0 + ε) := fun l hl =>
+    ⟨by linarith [hl.1, min_le_left ε ρ], by linarith [hl.2, min_le_left ε ρ]⟩
+  exact ⟨{
+    δ := min ε ρ
+    path := fun l => (γ l).1
+    area := fun l => (γ l).2
+    pos := lt_min hε hρ
+    start := by rw [hγ0]
+    stays := fun l hl => hball (by
+      rw [Real.dist_eq, sub_zero, abs_lt]
+      exact ⟨by linarith [hl.1, min_le_right ε ρ], by linarith [hl.2, min_le_right ε ρ]⟩)
+    path_deriv := fun l hl => (hγ l (hin l hl)).fst
+    area_zero := by rw [hγ0]
+    area_deriv := fun l hl => (hγ l (hin l hl)).snd }⟩
+
+theorem clausius_on_local_horizons_of_light_beams {ħ η : ℝ} (hg : IsMetricOn g U)
+    (hT : Smooth U T) (hC : ClausiusOnLightBeams g T U ħ η) :
+    ClausiusOnLocalHorizons g T U ħ η := by
+  intro x hx k hk
+  obtain ⟨κ, hκ, b, h, hh⟩ := hC x hx k hk
+  exact ⟨κ, hκ, b.toLocalHorizon hg hT h, hh⟩
+
+theorem einstein_equation_of_clausius_on_light_beams (hg : IsMetricOn g U)
+    (hconn : IsPreconnected U) (hsig : ∀ x ∈ U, IsLorentzianAt g x) (hT : Smooth U T)
+    (hTsymm : ∀ x ∈ U, (T x)ᵀ = T x) (hcons : ∀ x ∈ U, ∀ e, divergence g T e x = 0)
+    {ħ G : ℝ} (hħ : 0 < ħ) (hG : 0 < G)
+    (hC : ClausiusOnLightBeams g T U ħ (1 / (4 * G * ħ))) :
+    ∃ Λ : ℝ, ∀ x ∈ U, ricciMatrix g x - (scalarCurvature g x / 2) • g x + Λ • g x =
+      (8 * Real.pi * G) • T x :=
+  einstein_equation_newton_constant hg hconn hsig hT hTsymm hcons hħ hG
+    (clausius_on_local_horizons_of_light_beams hg hT hC)
+
+end PhysProof.EinsteinFromClausius
+
+assert_no_sorry PhysProof.EinsteinFromClausius.LightBeam.exists_horizon
+assert_pure_kernel PhysProof.EinsteinFromClausius.LightBeam.exists_horizon
+assert_no_sorry PhysProof.EinsteinFromClausius.einstein_equation_of_clausius_on_light_beams
+assert_pure_kernel PhysProof.EinsteinFromClausius.einstein_equation_of_clausius_on_light_beams
