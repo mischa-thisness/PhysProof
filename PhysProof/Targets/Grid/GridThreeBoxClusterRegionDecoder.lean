@@ -3,7 +3,7 @@ import PhysProof.Targets.Grid.GridThreeBoxClusterRegionClassification
 import PhysProof.Targets.Grid.GridThreeBoxClusterCoherentReadout
 import PhysProof.Physics.Quantum.GridPureRegion
 
-/-! Exactly which regions recover the fixed cluster encoding — One actual CPTP map per retained region recovers every normalized logical ket exactly when the region contains F. -/
+/-! Exactly which regions recover the fixed cluster encoding — One actual CPTP map per retained region recovers every normalized logical ket exactly when the region contains F = (1, 2), G = (1, 1) and one of H = (0, 1) or K = (0, 0). -/
 
 noncomputable section
 open scoped BigOperators ComplexOrder Matrix
