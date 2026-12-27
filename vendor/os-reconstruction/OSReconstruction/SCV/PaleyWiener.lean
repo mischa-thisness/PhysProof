@@ -7,24 +7,20 @@ Copyright (c) 2025 ModularPhysics Contributors.
 Released under Apache 2.0 license.
 Authors: ModularPhysics Contributors
 -/
-module
-
-public import OSReconstruction.SCV.TubeDomainExtension
-public import Init
-public import OSReconstruction.SCV.IdentityTheorem
-public import OSReconstruction.SCV.LaplaceSchwartz
-public import OSReconstruction.SCV.BochnerTubeTheorem
-public import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
-public import OSReconstruction.SCV.FourierLaplaceCore
-public import Mathlib.Analysis.Asymptotics.Lemmas
-public import Mathlib.Analysis.Calculus.ParametricIntegral
-public import Mathlib.Analysis.Real.Pi.Bounds
-public import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
-public import Mathlib.Analysis.Normed.Module.HahnBanach
-public import Mathlib.MeasureTheory.SpecificCodomains.Pi
-public import OSReconstruction.SchwartzSeminormCompat
-
-@[expose] public section
+import OSReconstruction.SCV.TubeDomainExtension
+import Init
+import OSReconstruction.SCV.IdentityTheorem
+import OSReconstruction.SCV.LaplaceSchwartz
+import OSReconstruction.SCV.BochnerTubeTheorem
+import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
+import OSReconstruction.SCV.FourierLaplaceCore
+import Mathlib.Analysis.Asymptotics.Lemmas
+import Mathlib.Analysis.Calculus.ParametricIntegral
+import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
+import Mathlib.Analysis.Normed.Module.HahnBanach
+import Mathlib.MeasureTheory.SpecificCodomains.Pi
+import OSReconstruction.SchwartzSeminormCompat
 
 noncomputable section
 

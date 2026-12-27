@@ -1,9 +1,7 @@
-module
-
-public import Mathlib.Analysis.Normed.Module.ContinuousInverse
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVStrictScalarSeedCoefficientFullRank
-
-@[expose] public section
+/- Modified for PhysProof, 2026-12-26, from https://github.com/xiyin137/OSreconstruction commit cf0904e34a7c:
+only the file format changed; see CHANGES.md. -/
+import Mathlib.Analysis.Normed.Module.ContinuousInverse
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVStrictScalarSeedCoefficientFullRank
 
 /-!
 # Target-adapted linear sections of strict coefficient charts

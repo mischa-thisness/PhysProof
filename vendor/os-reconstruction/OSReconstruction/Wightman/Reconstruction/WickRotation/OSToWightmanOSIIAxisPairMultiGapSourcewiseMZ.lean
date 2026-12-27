@@ -2,13 +2,9 @@
 ported to Lean 4.37.0, unused declarations removed, some statements changed; see CHANGES.md. -/
 /- Modified for source distribution, 2026-09-10: unused declarations/imports
 and development comments removed; retained mathematical statements unchanged. -/
-module
-
-public import Init
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIAxisPairPhysicalBlockPatch
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIAxisPairSourcewiseMZ
-
-@[expose] public section
+import Init
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIAxisPairPhysicalBlockPatch
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIAxisPairSourcewiseMZ
 
 noncomputable section
 

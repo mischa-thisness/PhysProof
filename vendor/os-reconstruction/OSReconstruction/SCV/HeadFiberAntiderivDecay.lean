@@ -7,11 +7,7 @@ Copyright (c) 2025 ModularPhysics Contributors.
 Released under Apache 2.0 license.
 Authors: ModularPhysics Contributors
 -/
-module
-
-public import OSReconstruction.SCV.HeadFiberAntiderivInterval
-
-@[expose] public section
+import OSReconstruction.SCV.HeadFiberAntiderivInterval
 
 noncomputable section
 

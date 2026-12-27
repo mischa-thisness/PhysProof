@@ -2,12 +2,8 @@
 ported to Lean 4.37.0, unused declarations removed, some statements changed; see CHANGES.md. -/
 /- Modified for source distribution, 2026-09-10: unused declarations/imports
 and development comments removed; retained mathematical statements unchanged. -/
-module
-
-public import OSReconstruction.SCV.StripCompactificationLocalInverse
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIBlockRadialMultiGapBoundedMZ
-
-@[expose] public section
+import OSReconstruction.SCV.StripCompactificationLocalInverse
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIBlockRadialMultiGapBoundedMZ
 
 noncomputable section
 
@@ -135,7 +131,11 @@ theorem differentiableOn_osiiStep4MultiGapCenteredCoefficientLift
       (osiiStep4MultiGapCenteredCoefficientOffset shift u ⁻¹'
         Metric.ball 0 P.radius) z
   exact
-    DifferentiableWithinAt.comp z hinverse hoffset
+    DifferentiableWithinAt.comp
+      (g := SCV.stripCompactificationLocalInverse P)
+      (f := fun q : Fin k -> osiiAxisPairIndex d -> Complex =>
+        osiiStep4MultiGapCenteredCoefficientOffset shift u q i a)
+      z hinverse hoffset
       (fun q hq => by
         rw [Metric.mem_ball, dist_zero_right]
         exact

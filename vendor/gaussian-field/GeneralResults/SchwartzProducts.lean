@@ -19,13 +19,9 @@ for `f ∘ proj_i` and Schwartz decay of each factor, using the distribution of
 `productHermite_schwartz_dense` is a standard density result (Reed-Simon V.13).
 -/
 
-module
-
-public import SchwartzNuclear.HermiteNuclear
-public import SchwartzNuclear.SchwartzTensorProduct
-public import Mathlib.Analysis.Calculus.ContDiff.Bounds
-
-@[expose] public section
+import SchwartzNuclear.HermiteNuclear
+import SchwartzNuclear.SchwartzTensorProduct
+import Mathlib.Analysis.Calculus.ContDiff.Bounds
 
 noncomputable section
 

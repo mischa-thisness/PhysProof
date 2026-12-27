@@ -25,12 +25,8 @@ and the general result follows by induction on `n`.
 - Trèves, "Topological Vector Spaces, Distributions and Kernels", Ch. 51
 -/
 
-module
-
-public import SchwartzNuclear.HermiteNuclear
-public import Nuclear.NuclearTensorProduct
-
-@[expose] public section
+import SchwartzNuclear.HermiteNuclear
+import Nuclear.NuclearTensorProduct
 
 noncomputable section
 

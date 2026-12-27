@@ -2,19 +2,15 @@
 ported to Lean 4.37.0, unused declarations removed, some statements changed; see CHANGES.md. -/
 /- Modified for source distribution, 2026-09-10: unused declarations/imports
 and development comments removed; retained mathematical statements unchanged. -/
-module
-
-public import Init
-public import OSReconstruction.ComplexLieGroups.JostPoints
-public import OSReconstruction.ComplexLieGroups.Connectedness.ComplexInvariance.Core
-public import OSReconstruction.ComplexLieGroups.Connectedness.ComplexInvariance.OrbitSetN1Geometry
-public import OSReconstruction.ComplexLieGroups.Connectedness.ComplexInvariance.OrbitSetN1Preconnected
-public import OSReconstruction.ComplexLieGroups.Connectedness.ComplexInvariance.Extend
-public import OSReconstruction.SCV.DistributionalUniqueness
-public import OSReconstruction.Wightman.Reconstruction.ForwardTubeDistributions
-public import Mathlib.GroupTheory.Perm.Fin
-
-@[expose] public section
+import Init
+import OSReconstruction.ComplexLieGroups.JostPoints
+import OSReconstruction.ComplexLieGroups.Connectedness.ComplexInvariance.Core
+import OSReconstruction.ComplexLieGroups.Connectedness.ComplexInvariance.OrbitSetN1Geometry
+import OSReconstruction.ComplexLieGroups.Connectedness.ComplexInvariance.OrbitSetN1Preconnected
+import OSReconstruction.ComplexLieGroups.Connectedness.ComplexInvariance.Extend
+import OSReconstruction.SCV.DistributionalUniqueness
+import OSReconstruction.Wightman.Reconstruction.ForwardTubeDistributions
+import Mathlib.GroupTheory.Perm.Fin
 
 /-!
 # Permutation locality on real spacelike boundary tests

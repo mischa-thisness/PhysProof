@@ -7,16 +7,12 @@ Copyright (c) 2025 ModularPhysics Contributors. All rights reserved.
 Released under Apache 2.0 license.
 Authors: ModularPhysics Contributors
 -/
-module
-
-public import OSReconstruction.Wightman.WightmanAxioms
-public import OSReconstruction.Wightman.Spacetime.MinkowskiGeometry
-public import Mathlib.Analysis.Calculus.ParametricIntegral
-public import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
-public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-public import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
-
-@[expose] public section
+import OSReconstruction.Wightman.WightmanAxioms
+import OSReconstruction.Wightman.Spacetime.MinkowskiGeometry
+import Mathlib.Analysis.Calculus.ParametricIntegral
+import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
+import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
 
 noncomputable section
 

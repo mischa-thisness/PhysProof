@@ -2,12 +2,8 @@
 ported to Lean 4.37.0, unused declarations removed, some statements changed; see CHANGES.md. -/
 /- Modified for source distribution, 2026-09-10: unused declarations/imports
 and development comments removed; retained mathematical statements unchanged. -/
-module
-
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVSimultaneousStageLevel
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVInitialSpatialFactorExhaustion
-
-@[expose] public section
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVSimultaneousStageLevel
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVInitialSpatialFactorExhaustion
 
 noncomputable section
 
@@ -325,7 +321,7 @@ theorem reflectedMovingSliceScalar_zero_eq_schwinger
             mixedReflectedChronologicalSource_schwinger_eq_raw
               OS u (f ab.1).1 (f ab.2).1 (hraw ab)
     exact
-      reflectedMovingSliceScalar_family_realEdge_eventually
+      reflectedMovingSliceScalar_family_realEdge_eventually (k := 0)
         (L.stage 1) D.germ.η D.germ.η_compact
         (canonicalReducedTimeCutoffSchwingerCLM
           OS D.stageCutoff D.stageCutoff_support)

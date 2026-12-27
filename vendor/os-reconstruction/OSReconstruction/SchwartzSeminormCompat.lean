@@ -1,12 +1,10 @@
+/- Modified for PhysProof, 2026-12-26, from https://github.com/xiyin137/OSreconstruction commit cf0904e34a7c:
+only the file format changed; see CHANGES.md. -/
 /-
 Copyright (c) 2026 OSReconstruction Contributors. All rights reserved.
 Released under Apache 2.0 license.
 -/
-module
-
-public import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
-
-@[expose] public section
+import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
 
 /-!
 # Scalar-field independence of the Schwartz seminorms

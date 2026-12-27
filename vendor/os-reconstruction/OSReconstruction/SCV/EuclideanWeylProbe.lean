@@ -5,13 +5,9 @@ Copyright (c) 2026 ModularPhysics Contributors.
 Released under Apache 2.0 license.
 Authors: ModularPhysics Contributors
 -/
-module
-
-public import Mathlib.Analysis.Normed.Module.HahnBanach
-public import OSReconstruction.SCV.EuclideanWeylRegularity
-public import OSReconstruction.SchwartzSeminormCompat
-
-@[expose] public section
+import Mathlib.Analysis.Normed.Module.HahnBanach
+import OSReconstruction.SCV.EuclideanWeylRegularity
+import OSReconstruction.SchwartzSeminormCompat
 
 /-!
 # Euclidean Weyl Probe Infrastructure

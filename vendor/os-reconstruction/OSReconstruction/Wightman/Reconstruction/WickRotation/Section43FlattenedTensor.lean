@@ -1,10 +1,6 @@
 /- Added for PhysProof, 2026-12-26; builds on https://github.com/xiyin137/OSreconstruction.
 SPDX-License-Identifier: Apache-2.0 -/
-module
-
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.Section43SpectralFactorization
-
-@[expose] public section
+import OSReconstruction.Wightman.Reconstruction.WickRotation.Section43SpectralFactorization
 
 noncomputable section
 

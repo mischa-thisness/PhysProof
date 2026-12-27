@@ -7,11 +7,7 @@ Copyright (c) 2025 ModularPhysics Contributors. All rights reserved.
 Released under Apache 2.0 license.
 Authors: ModularPhysics Contributors
 -/
-module
-
-public import OSReconstruction.vNA.Spectral.SelfAdjointFunctionalViaRMK
-
-@[expose] public section
+import OSReconstruction.vNA.Spectral.SelfAdjointFunctionalViaRMK
 
 open MeasureTheory Complex Set Filter InnerProductSpace
 open scoped Topology

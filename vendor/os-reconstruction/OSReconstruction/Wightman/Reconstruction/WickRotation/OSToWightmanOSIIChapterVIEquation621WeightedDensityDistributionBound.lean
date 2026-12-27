@@ -1,12 +1,10 @@
+/- Modified for PhysProof, 2026-12-26, from https://github.com/xiyin137/OSreconstruction commit cf0904e34a7c:
+only the file format changed; see CHANGES.md. -/
 /- Modified for source distribution, 2026-09-10: unused declarations/imports
 and development comments removed; retained mathematical statements unchanged. -/
-module
-
-public import OSReconstruction.SCV.LaplaceSchwartz
-public import OSReconstruction.SCV.DistributionalEOWKernel
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIEquation621WeightedDensityPointRecovery
-
-@[expose] public section
+import OSReconstruction.SCV.LaplaceSchwartz
+import OSReconstruction.SCV.DistributionalEOWKernel
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIEquation621WeightedDensityPointRecovery
 
 noncomputable section
 

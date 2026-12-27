@@ -7,20 +7,16 @@ Copyright (c) 2026 ModularPhysics Contributors. All rights reserved.
 Released under Apache 2.0 license.
 Authors: Michael R. Douglas, ModularPhysics Contributors
 -/
-module
-
-public import Mathlib.Analysis.Calculus.BumpFunction.Normed
-public import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
-public import Mathlib.Analysis.Normed.Operator.NormedSpace
-public import Mathlib.MeasureTheory.Integral.Pi
-public import Mathlib.Topology.Algebra.Module.FiniteDimension
-public import OSReconstruction.GeneralResults.DiffUnderIntegralSchwartz
-public import OSReconstruction.GeneralResults.FinProductIntegral
-public import OSReconstruction.SCV.SchwartzComplete
-public import OSReconstruction.SCV.SchwartzPrependField
-public import OSReconstruction.SchwartzSeminormCompat
-
-@[expose] public section
+import Mathlib.Analysis.Calculus.BumpFunction.Normed
+import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
+import Mathlib.Analysis.Normed.Operator.NormedSpace
+import Mathlib.MeasureTheory.Integral.Pi
+import Mathlib.Topology.Algebra.Module.FiniteDimension
+import OSReconstruction.GeneralResults.DiffUnderIntegralSchwartz
+import OSReconstruction.GeneralResults.FinProductIntegral
+import OSReconstruction.SCV.SchwartzComplete
+import OSReconstruction.SCV.SchwartzPrependField
+import OSReconstruction.SchwartzSeminormCompat
 
 open MeasureTheory
 noncomputable section

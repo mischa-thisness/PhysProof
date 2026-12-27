@@ -1,13 +1,9 @@
 /- Modified for PhysProof, 2026-12-26, from https://github.com/xiyin137/OSreconstruction commit cf0904e34a7c:
 ported to Lean 4.37.0, unused declarations removed, some statements changed; see CHANGES.md. -/
-module
-
-public import OSReconstruction.vNA.Bochner.CfcInfrastructure
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
-public import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
-public import Mathlib.Topology.UniformSpace.HeineCantor
-
-@[expose] public section
+import OSReconstruction.vNA.Bochner.CfcInfrastructure
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
+import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+import Mathlib.Topology.UniformSpace.HeineCantor
 
 noncomputable section
 
@@ -106,7 +102,7 @@ theorem continuousOn_nnrpow_pos
       (Filter.Eventually.of_forall fun t =>
         (NNReal.continuous_rpow_const (show 0 ≤ (t : ℝ) by exact_mod_cast t.2)).continuousOn)
       (by
-        filter_upwards [Ioi_mem_nhds ht₀] with t ht
+        filter_upwards [Ioi_mem_nhds (show 0 < t₀ from ht₀)] with t ht
         have ht' : (0 : ℝ) < (t : ℝ) := by exact_mod_cast ht
         simp [NNReal.zero_rpow ht'.ne'])
   simpa [CFC.nnrpow_def] using hcont.continuousWithinAt

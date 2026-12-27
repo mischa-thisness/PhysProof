@@ -1,13 +1,9 @@
 /- Adapted for PhysProof, 2026-12-26, from https://github.com/xiyin137/OSreconstruction commit cf0904e34a7c:
 copies of declarations of that project with changed hypotheses. SPDX-License-Identifier: Apache-2.0 -/
-module
-
-public import OSReconstruction.PhysProofBridge.Generators
-public import OSReconstruction.SCV.TotallyRealIdentity
-public import Mathlib.Analysis.Calculus.FDeriv.Analytic
-public import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
-
-@[expose] public section
+import OSReconstruction.PhysProofBridge.Generators
+import OSReconstruction.SCV.TotallyRealIdentity
+import Mathlib.Analysis.Calculus.FDeriv.Analytic
+import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 
 /-! Time Derivatives of a Stage — The derivatives in the time gaps of the continued spatial distributions, and integration by parts on the real gaps and on Wick slices. -/
 

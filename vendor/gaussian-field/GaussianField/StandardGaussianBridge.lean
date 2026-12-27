@@ -61,18 +61,14 @@ in `GaussianField/Density.lean` plus characteristic-function uniqueness
 (`MeasureTheory.Measure.ext_of_charFunDual`).
 -/
 
-module
-
-public import Lattice.Covariance
-public import Lattice.SpectralCovariance
-public import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
-public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-public import GaussianField.IsGaussian
-public import Mathlib.Probability.Distributions.Gaussian.Real
-public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
-public import Mathlib.MeasureTheory.Constructions.Pi
-
-@[expose] public section
+import Lattice.Covariance
+import Lattice.SpectralCovariance
+import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
+import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+import GaussianField.IsGaussian
+import Mathlib.Probability.Distributions.Gaussian.Real
+import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
+import Mathlib.MeasureTheory.Constructions.Pi
 
 noncomputable section
 

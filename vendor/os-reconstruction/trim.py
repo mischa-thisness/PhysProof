@@ -144,13 +144,15 @@ def cut(port, tsv, osr, gf, out, ours):
         elif not os.path.exists(up):
             kind, head = "added", f"/- Added for PhysProof, {DATE}; builds on {url}.\nSPDX-License-Identifier: Apache-2.0 -/\n"
         elif open(up).read().rstrip() == s.rstrip():
-            kind, head = "unchanged", ""
+            kind = "format only"
+            head = f"/- Modified for PhysProof, {DATE}, from {url} commit {com[:12]}:\nonly the file format changed; see CHANGES.md. -/\n"
         else:
             kind, head = "modified", f"/- Modified for PhysProof, {DATE}, from {url} commit {com[:12]}:\nported to Lean 4.37.0, unused declarations removed, some statements changed; see CHANGES.md. -/\n"
         p = os.path.join(out, tree, path(m))
         os.makedirs(os.path.dirname(p), exist_ok=True)
-        open(p, "w").write(head + s)
-        lines += (head + s).count("\n")
+        s = head + plain(s)
+        open(p, "w").write(s)
+        lines += s.count("\n")
         stat[tree, kind] += 1
         rows.append((tree, kind, path(m), up, s))
     for tree, d in trees.items():
@@ -160,6 +162,14 @@ def cut(port, tsv, osr, gf, out, ours):
 
 
 HEAD = re.compile(r"^((?:@\[[^\]]*\]\s*)*" + MODS.replace("((?:", "(?:(?:") + r"(?:theorem|lemma|def|abbrev|structure|instance|inductive|class)\b[^\n]*(?:\n(?![ \t]*$)(?!(?:theorem|lemma|def|private|noncomputable|end|/-)\b)[^\n]*)*?)(?=:=|\n\s*\n|\bwhere\b|\Z)", re.M)
+
+
+def plain(s):
+    """Write a sealed `module` file as a plain Lean file: only its `module`, `public import` and `public section` lines change."""
+    s, a = re.subn(r"^module\n\n?", "", s, count=1, flags=re.M)
+    s, b = re.subn(r"^@\[expose\] public section\n\n?", "", s, count=1, flags=re.M)
+    assert a == b == 1
+    return re.sub(r"^public import ", "import ", s, flags=re.M)
 
 
 def heads(s):
@@ -176,6 +186,7 @@ def changes(tree, rows, p):
     c = collections.Counter(r[1] for r in rows)
     w = [f"# Changes from the source\n\nSource: {url}, commit `{com}`, Apache-2.0.\n",
          "Files: " + ", ".join(f"{v} {k}" for k, v in sorted(c.items())) + ". Declarations and modules that PhysProof does not use were removed by `trim.py`.\n",
+         "Every file is stored in Lean's plain format instead of the sealed `module` format: the lines `module` and `@[expose] public section` are gone, and `public import` became `import`. Lean maps a sealed file five times and a plain file once, and Linux allows 65,530 mappings per process. In the files counted as format only, nothing else changed.\n",
          "The lists compare declaration headings (name, arguments, statement) as text. Removed declarations are not listed.\n"]
     for k in ("added", "adapted"):
         if c[k]:

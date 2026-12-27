@@ -7,16 +7,12 @@ Copyright (c) 2025 ModularPhysics Contributors.
 Released under Apache 2.0 license.
 Authors: ModularPhysics Contributors
 -/
-module
-
-public import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
-public import Mathlib.Analysis.LocallyConvex.Barrelled
-public import Mathlib.Topology.Algebra.IsUniformGroup.Defs
-public import Mathlib.Topology.Metrizable.CompletelyMetrizable
-public import Mathlib.Topology.Baire.CompleteMetrizable
-public import Mathlib.Analysis.Calculus.SmoothSeries
-
-@[expose] public section
+import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
+import Mathlib.Analysis.LocallyConvex.Barrelled
+import Mathlib.Topology.Algebra.IsUniformGroup.Defs
+import Mathlib.Topology.Metrizable.CompletelyMetrizable
+import Mathlib.Topology.Baire.CompleteMetrizable
+import Mathlib.Analysis.Calculus.SmoothSeries
 
 noncomputable section
 

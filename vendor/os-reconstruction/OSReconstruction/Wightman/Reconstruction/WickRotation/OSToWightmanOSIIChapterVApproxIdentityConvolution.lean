@@ -1,16 +1,14 @@
+/- Modified for PhysProof, 2026-12-26, from https://github.com/xiyin137/OSreconstruction commit cf0904e34a7c:
+only the file format changed; see CHANGES.md. -/
 /- Modified for source distribution, 2026-09-10: unused declarations/imports
 and development comments removed; retained mathematical statements unchanged. -/
-module
-
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVGeneratorTimeSmearingRealEdge
-public import OSReconstruction.SCV.DistributionalUniqueness
-public import OSReconstruction.SCV.EuclideanWeylApproxIdentity
-public import Mathlib.Analysis.Calculus.ContDiff.Convolution
-public import Mathlib.Analysis.Fourier.Convolution
-public import Mathlib.Analysis.Normed.Module.Multilinear.Basic
-public import Mathlib.Analysis.Normed.Operator.NormedSpace
-
-@[expose] public section
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVGeneratorTimeSmearingRealEdge
+import OSReconstruction.SCV.DistributionalUniqueness
+import OSReconstruction.SCV.EuclideanWeylApproxIdentity
+import Mathlib.Analysis.Calculus.ContDiff.Convolution
+import Mathlib.Analysis.Fourier.Convolution
+import Mathlib.Analysis.Normed.Module.Multilinear.Basic
+import Mathlib.Analysis.Normed.Operator.NormedSpace
 
 noncomputable section
 

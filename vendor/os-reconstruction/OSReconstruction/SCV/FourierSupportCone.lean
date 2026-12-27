@@ -7,13 +7,9 @@ Copyright (c) 2025 ModularPhysics Contributors. All rights reserved.
 Released under Apache 2.0 license.
 Authors: Michael R. Douglas, ModularPhysics Contributors
 -/
-module
-
-public import OSReconstruction.SCV.DualCone
-public import OSReconstruction.SCV.LaplaceSchwartz
-public import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
-
-@[expose] public section
+import OSReconstruction.SCV.DualCone
+import OSReconstruction.SCV.LaplaceSchwartz
+import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
 
 open scoped Classical ComplexConjugate BigOperators
 open MeasureTheory SchwartzMap Complex

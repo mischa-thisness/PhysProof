@@ -2,14 +2,10 @@
 ported to Lean 4.37.0, unused declarations removed, some statements changed; see CHANGES.md. -/
 /- Modified for source distribution, 2026-09-10: unused declarations/imports
 and development comments removed; retained mathematical statements unchanged. -/
-module
-
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVICoupledTimeDerivative
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVISingularTaylorBoundary
-public import OSReconstruction.SCV.ConeCutoffSchwartz
-public import Mathlib.Topology.Algebra.Module.Spaces.ContinuousLinearMap
-
-@[expose] public section
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVICoupledTimeDerivative
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVISingularTaylorBoundary
+import OSReconstruction.SCV.ConeCutoffSchwartz
+import Mathlib.Topology.Algebra.Module.Spaces.ContinuousLinearMap
 
 noncomputable section
 

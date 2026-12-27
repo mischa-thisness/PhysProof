@@ -1,30 +1,26 @@
 /- Modified for PhysProof, 2026-12-26, from https://github.com/xiyin137/OSreconstruction commit cf0904e34a7c:
 ported to Lean 4.37.0, unused declarations removed, some statements changed; see CHANGES.md. -/
-module
-
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIPartialConvolutionKernel
-public import OSReconstruction.SCV.DistributionalEOWApproxIdentity
-public import Init
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIRegularizationRadius
-public import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
-public import Mathlib.Analysis.Calculus.BumpFunction.Normed
-public import Mathlib.Analysis.Complex.MeanValue
-public import Mathlib.Analysis.Complex.Tietze
-public import Mathlib.Analysis.SpecialFunctions.PolarCoord
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-public import Mathlib.MeasureTheory.Integral.Pi
-public import OSReconstruction.SCV.Polydisc
-public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
-public import Mathlib.Analysis.Calculus.BumpFunction.Convolution
-public import Mathlib.Analysis.Calculus.ContDiff.Convolution
-public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
-public import OSReconstruction.SCV.EuclideanWeylPairing
-public import OSReconstruction.SCV.SchwartzFiniteSeminormBound
-public import OSReconstruction.Wightman.SchwartzTensorProduct
-public import OSReconstruction.SCV.DistributionalRepresentationUniqueness
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIRegularizedLadderGrowth
-
-@[expose] public section
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIPartialConvolutionKernel
+import OSReconstruction.SCV.DistributionalEOWApproxIdentity
+import Init
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIRegularizationRadius
+import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
+import Mathlib.Analysis.Calculus.BumpFunction.Normed
+import Mathlib.Analysis.Complex.MeanValue
+import Mathlib.Analysis.Complex.Tietze
+import Mathlib.Analysis.SpecialFunctions.PolarCoord
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.MeasureTheory.Integral.Pi
+import OSReconstruction.SCV.Polydisc
+import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+import Mathlib.Analysis.Calculus.BumpFunction.Convolution
+import Mathlib.Analysis.Calculus.ContDiff.Convolution
+import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+import OSReconstruction.SCV.EuclideanWeylPairing
+import OSReconstruction.SCV.SchwartzFiniteSeminormBound
+import OSReconstruction.Wightman.SchwartzTensorProduct
+import OSReconstruction.SCV.DistributionalRepresentationUniqueness
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIRegularizedLadderGrowth
 
 /-!
 # OS II Chapter VI: mixed spatial coordinates

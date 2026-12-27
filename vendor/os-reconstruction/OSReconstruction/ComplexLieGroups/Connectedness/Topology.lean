@@ -1,11 +1,9 @@
+/- Modified for PhysProof, 2026-12-26, from https://github.com/xiyin137/OSreconstruction commit cf0904e34a7c:
+only the file format changed; see CHANGES.md. -/
 /- Modified for source distribution, 2026-09-10: unused declarations/imports
 and development comments removed; retained mathematical statements unchanged. -/
-module
-
-public import Mathlib.Topology.Connected.PathConnected
-public import Mathlib.Topology.Algebra.Group.Quotient
-
-@[expose] public section
+import Mathlib.Topology.Connected.PathConnected
+import Mathlib.Topology.Algebra.Group.Quotient
 
 open Topology Filter
 

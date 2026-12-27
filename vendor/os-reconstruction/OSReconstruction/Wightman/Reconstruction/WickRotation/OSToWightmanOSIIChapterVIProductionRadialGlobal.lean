@@ -1,9 +1,7 @@
-module
-
-public import Mathlib.Analysis.Complex.OperatorNorm
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIProductionRadialOperatorNorm
-
-@[expose] public section
+/- Modified for PhysProof, 2026-12-27, from https://github.com/xiyin137/OSreconstruction commit cf0904e34a7c:
+file format changed, proofs adapted to it; see CHANGES.md. -/
+import Mathlib.Analysis.Complex.OperatorNorm
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIProductionRadialOperatorNorm
 
 /-!
 # OS II Chapter VI: global normalized production radial Gevrey bounds
@@ -153,7 +151,7 @@ theorem osiiProductionRealRadialProfile_iteratedFDeriv_zero_of_two_lt_norm
     continuous_norm.comp e.continuous
   have hnear :
       ∀ᶠ w : Fin m → Real in 𝓝 v, 2 < ‖e w‖ :=
-    (isOpen_Ioi.preimage hnorm).mem_nhds hv
+    (hnorm.tendsto v).eventually_const_lt hv
   have hlocal :
       osiiProductionRealRadialProfile =ᶠ[𝓝 v]
         fun _ : Fin m → Real => (0 : Complex) := by

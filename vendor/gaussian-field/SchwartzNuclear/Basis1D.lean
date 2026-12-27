@@ -16,11 +16,7 @@ All three are proved from theorems in `HermiteFunctions.lean` and
 `SchwartzHermiteExpansion.lean`. No axioms.
 -/
 
-module
-
-public import SchwartzNuclear.SchwartzHermiteExpansion
-
-@[expose] public section
+import SchwartzNuclear.SchwartzHermiteExpansion
 
 open MeasureTheory Real SchwartzMap
 

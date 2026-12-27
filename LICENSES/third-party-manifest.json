@@ -41,7 +41,7 @@
       "license_file": "vendor/os-reconstruction/LICENSE",
       "copyright": "Copyright (c) 2025 ModularPhysics Contributors",
       "file_count": 682,
-      "notes": "Osterwalder-Schrader reconstruction for one scalar field by Xi Yin, Michael R. Douglas, Anna Mei and other contributors: the analytic core of PhysProof/Physics/QFT/Reconstruction. Ported to Lean 4.37.0 and changed (test functions that vanish at equal times, one contraction semigroup per rotated direction), then cut to the declarations that PhysProof uses by trim.py. Changed headings are listed in CHANGES.md. Two files and seven adapted files are PhysProof additions under the same license. 0 sorries, 0 custom axioms."
+      "notes": "Osterwalder-Schrader reconstruction for one scalar field by Xi Yin, Michael R. Douglas, Anna Mei and other contributors: the analytic core of PhysProof/Physics/QFT/Reconstruction. Ported to Lean 4.37.0 and changed (test functions that vanish at equal times, one contraction semigroup per rotated direction), then cut to the declarations that PhysProof uses by trim.py. Stored in plain instead of sealed module format. Changed headings are listed in CHANGES.md. Two files and seven adapted files are PhysProof additions under the same license. 0 sorries, 0 custom axioms."
     },
     {
       "path": "vendor/gaussian-field/",
@@ -51,7 +51,7 @@
       "license_file": "vendor/gaussian-field/LICENSE",
       "copyright": "Copyright (c) 2026 Michael R. Douglas",
       "file_count": 35,
-      "notes": "Nuclear spaces and the Schwartz space, as used by vendor/os-reconstruction. Ported to Lean 4.37.0 and cut by vendor/os-reconstruction/trim.py; see CHANGES.md. 0 sorries, 0 custom axioms."
+      "notes": "Nuclear spaces and the Schwartz space, as used by vendor/os-reconstruction. Ported to Lean 4.37.0 and cut by vendor/os-reconstruction/trim.py; stored in plain instead of sealed module format; see CHANGES.md. 0 sorries, 0 custom axioms."
     }
   ],
   "protected_files": [

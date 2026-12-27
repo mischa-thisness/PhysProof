@@ -7,18 +7,14 @@ Copyright (c) 2025 ModularPhysics Contributors.
 Released under Apache 2.0 license.
 Authors: ModularPhysics Contributors
 -/
-module
-
-public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
-public import Mathlib.Topology.Connected.PathConnected
-public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
-public import Mathlib.Data.Matrix.Basis
-public import Mathlib.Analysis.Complex.Polynomial.Basic
-public import Mathlib.Analysis.Matrix.Normed
-
-@[expose] public section
+import Mathlib.Analysis.Complex.Basic
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+import Mathlib.Topology.Connected.PathConnected
+import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+import Mathlib.Data.Matrix.Basis
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.Analysis.Matrix.Normed
 
 noncomputable section
 
@@ -340,8 +336,9 @@ theorem joined_one_rotElement (i j : Fin n) (hij : i ≠ j) (c s : ℂ)
       show rotElement _ _ _ _ _ _ = one
       apply ext; simp [rotElement, rotMatrix_one_zero, one]
     target' := by
-      show rotElement _ _ _ _ _ _ = rotElement i j hij c s hcs
-      congr 1 <;> simp [hcosθ, hsinθ]
+      apply ext
+      show rotMatrix i j _ _ = rotMatrix i j c s
+      simp [hcosθ, hsinθ]
   }⟩
 
 /-- Left-multiplying by rotMatrix transforms row i of A. -/

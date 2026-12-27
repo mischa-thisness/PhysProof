@@ -7,20 +7,16 @@ Copyright (c) 2025 ModularPhysics Contributors. All rights reserved.
 Released under Apache 2.0 license.
 Authors: ModularPhysics Contributors
 -/
-module
-
-public import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
-public import Mathlib.Analysis.Distribution.TemperedDistribution
-public import Mathlib.Analysis.Calculus.MeanValue
-public import Mathlib.Analysis.Calculus.Taylor
-public import Mathlib.Analysis.InnerProductSpace.GramSchmidtOrtho
-public import Mathlib.MeasureTheory.Constructions.Pi
-public import Mathlib.Topology.UniformSpace.Completion
-public import OSReconstruction.SCV.DistributionalUniqueness
-public import OSReconstruction.Specification.Wightman
-public import OSReconstruction.Wightman.SchwartzTensorProduct
-
-@[expose] public section
+import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
+import Mathlib.Analysis.Distribution.TemperedDistribution
+import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.Calculus.Taylor
+import Mathlib.Analysis.InnerProductSpace.GramSchmidtOrtho
+import Mathlib.MeasureTheory.Constructions.Pi
+import Mathlib.Topology.UniformSpace.Completion
+import OSReconstruction.SCV.DistributionalUniqueness
+import OSReconstruction.Specification.Wightman
+import OSReconstruction.Wightman.SchwartzTensorProduct
 
 set_option backward.isDefEq.respectTransparency false
 

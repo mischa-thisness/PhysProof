@@ -27,24 +27,20 @@ uniform second moment bounds is tight.
   of the continuous image of a compact product box (Tychonoff + DM reconstruction)
 -/
 
-module
-
-public import GaussianField.Construction
-public import Nuclear.DyninMityagin
-public import Nuclear.NuclearSpace
-public import Mathlib.MeasureTheory.Measure.Prokhorov
-public import Mathlib.MeasureTheory.Measure.LevyProkhorovMetric
-public import Mathlib.MeasureTheory.Measure.Comap
-public import Mathlib.MeasureTheory.Measure.Portmanteau
-public import Mathlib.MeasureTheory.Constructions.BorelSpace.Metrizable
-public import Mathlib.Topology.Sequences
-public import Mathlib.Topology.Metrizable.Basic
-public import Mathlib.Topology.TietzeExtension
-public import Mathlib.Analysis.Normed.Group.Tannery
-public import Mathlib.Analysis.LocallyConvex.Barrelled
-public import Mathlib.Topology.Baire.CompleteMetrizable
-
-@[expose] public section
+import GaussianField.Construction
+import Nuclear.DyninMityagin
+import Nuclear.NuclearSpace
+import Mathlib.MeasureTheory.Measure.Prokhorov
+import Mathlib.MeasureTheory.Measure.LevyProkhorovMetric
+import Mathlib.MeasureTheory.Measure.Comap
+import Mathlib.MeasureTheory.Measure.Portmanteau
+import Mathlib.MeasureTheory.Constructions.BorelSpace.Metrizable
+import Mathlib.Topology.Sequences
+import Mathlib.Topology.Metrizable.Basic
+import Mathlib.Topology.TietzeExtension
+import Mathlib.Analysis.Normed.Group.Tannery
+import Mathlib.Analysis.LocallyConvex.Barrelled
+import Mathlib.Topology.Baire.CompleteMetrizable
 
 noncomputable section
 

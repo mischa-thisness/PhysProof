@@ -1,14 +1,12 @@
+/- Modified for PhysProof, 2026-12-26, from https://github.com/xiyin137/OSreconstruction commit cf0904e34a7c:
+only the file format changed; see CHANGES.md. -/
 /- Modified for source distribution, 2026-09-10: unused declarations/imports
 and development comments removed; retained mathematical statements unchanged. -/
-module
-
-public import OSReconstruction.ComplexLieGroups.Connectedness.OrbitSetBasic
-public import OSReconstruction.ComplexLieGroups.Connectedness.ForwardTubeDomain
-public import OSReconstruction.ComplexLieGroups.Complexification
-public import OSReconstruction.ComplexLieGroups.SOConnected
-public import Mathlib.FieldTheory.IsAlgClosed.Basic
-
-@[expose] public section
+import OSReconstruction.ComplexLieGroups.Connectedness.OrbitSetBasic
+import OSReconstruction.ComplexLieGroups.Connectedness.ForwardTubeDomain
+import OSReconstruction.ComplexLieGroups.Complexification
+import OSReconstruction.ComplexLieGroups.SOConnected
+import Mathlib.FieldTheory.IsAlgClosed.Basic
 
 noncomputable section
 

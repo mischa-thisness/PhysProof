@@ -21,14 +21,10 @@ uniquely to a continuous linear functional on the Schwartz space of the product 
 - Reed-Simon, "Methods of Modern Mathematical Physics I", Theorem V.13
 -/
 
-module
-
-public import SchwartzNuclear.HermiteNuclear
-public import SchwartzNuclear.TsumBound
-public import GeneralResults.SchwartzProducts
-public import Mathlib.Topology.Algebra.InfiniteSum.Ring
-
-@[expose] public section
+import SchwartzNuclear.HermiteNuclear
+import SchwartzNuclear.TsumBound
+import GeneralResults.SchwartzProducts
+import Mathlib.Topology.Algebra.InfiniteSum.Ring
 
 noncomputable section
 

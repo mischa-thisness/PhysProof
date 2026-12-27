@@ -7,12 +7,8 @@ Copyright (c) 2025 ModularPhysics Contributors. All rights reserved.
 Released under Apache 2.0 license.
 Authors: ModularPhysics Contributors
 -/
-module
-
-public import OSReconstruction.Wightman.SpectralCondition
-public import OSReconstruction.Wightman.SchwartzTensorProduct
-
-@[expose] public section
+import OSReconstruction.Wightman.SpectralCondition
+import OSReconstruction.Wightman.SchwartzTensorProduct
 
 set_option backward.isDefEq.respectTransparency false
 noncomputable section

@@ -34,14 +34,10 @@ DM structure directly from the Hermite basis.
 - Gel'fand-Vilenkin, "Generalized Functions" Vol. 4
 -/
 
-module
-
-public import Nuclear.DyninMityagin
-public import Mathlib.Analysis.Convex.Cone.Extension
-public import Mathlib.Analysis.Normed.Group.InfiniteSum
-public import Mathlib.Analysis.PSeries
-
-@[expose] public section
+import Nuclear.DyninMityagin
+import Mathlib.Analysis.Convex.Cone.Extension
+import Mathlib.Analysis.Normed.Group.InfiniteSum
+import Mathlib.Analysis.PSeries
 
 noncomputable section
 

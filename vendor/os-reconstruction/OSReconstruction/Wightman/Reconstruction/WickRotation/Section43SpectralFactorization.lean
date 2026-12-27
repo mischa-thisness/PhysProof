@@ -2,11 +2,7 @@
 ported to Lean 4.37.0, unused declarations removed, some statements changed; see CHANGES.md. -/
 /- Modified for source distribution, 2026-09-10: unused declarations/imports
 and development comments removed; retained mathematical statements unchanged. -/
-module
-
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.Section43SpectralSupport
-
-@[expose] public section
+import OSReconstruction.Wightman.Reconstruction.WickRotation.Section43SpectralSupport
 
 noncomputable section
 
@@ -234,7 +230,7 @@ theorem physicsFourierFlatCLM_borchersConj_apply
           rw [section43FlatReverseCLE_involutive]
           rw [section43FlatReverse_pair_eq_neg_negRevFlat_pair]
           simp only [map_mul]
-          congr 1
+          refine congrArg₂ (· * ·) ?_ rfl
           have harg : Complex.I * -∑ a,
               (x a : ℂ) * (section43NegRevFlat d n ξL a : ℂ) =
               starRingEnd ℂ (Complex.I * ∑ a,

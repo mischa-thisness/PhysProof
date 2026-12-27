@@ -2,15 +2,11 @@
 ported to Lean 4.37.0, unused declarations removed, some statements changed; see CHANGES.md. -/
 /- Modified for source distribution, 2026-09-10: unused declarations/imports
 and development comments removed; retained mathematical statements unchanged. -/
-module
-
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVInitialAnchoredPacketRootedGeneratorBridge
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVGeneratorTimeGeometry
-public import OSReconstruction.SCV.EuclideanWeylPairing
-public import OSReconstruction.SCV.HeadFiberFubini
-public import OSReconstruction.SCV.SchwartzExternalProduct
-
-@[expose] public section
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVInitialAnchoredPacketRootedGeneratorBridge
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVGeneratorTimeGeometry
+import OSReconstruction.SCV.EuclideanWeylPairing
+import OSReconstruction.SCV.HeadFiberFubini
+import OSReconstruction.SCV.SchwartzExternalProduct
 
 noncomputable section
 

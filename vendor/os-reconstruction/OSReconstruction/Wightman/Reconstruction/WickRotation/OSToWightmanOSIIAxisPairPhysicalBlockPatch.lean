@@ -2,18 +2,14 @@
 ported to Lean 4.37.0, unused declarations removed, some statements changed; see CHANGES.md. -/
 /- Modified for source distribution, 2026-09-10: unused declarations/imports
 and development comments removed; retained mathematical statements unchanged. -/
-module
-
-public import Init
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanBase
-public import OSReconstruction.SCV.ConnectedNeighborhood
-public import OSReconstruction.SCV.TotallyRealIdentity
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIProductTensorSourceCurrent
-public import OSReconstruction.SCV.DistributionalEOWKernel
-public import OSReconstruction.SCV.DistributionalEOWKernelRecovery
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIAxisPairProductSourceAdapter
-
-@[expose] public section
+import Init
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanBase
+import OSReconstruction.SCV.ConnectedNeighborhood
+import OSReconstruction.SCV.TotallyRealIdentity
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIProductTensorSourceCurrent
+import OSReconstruction.SCV.DistributionalEOWKernel
+import OSReconstruction.SCV.DistributionalEOWKernelRecovery
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIAxisPairProductSourceAdapter
 
 noncomputable section
 

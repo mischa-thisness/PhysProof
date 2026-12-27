@@ -23,12 +23,8 @@ in OSreconstruction/Wightman/WightmanAxioms.lean.
 - Rudin, "Functional Analysis", Theorem 2.17
 -/
 
-module
-
-public import GaussianField.Tightness
-public import Mathlib.Topology.Algebra.Module.Multilinear.Topology
-
-@[expose] public section
+import GaussianField.Tightness
+import Mathlib.Topology.Algebra.Module.Multilinear.Topology
 
 noncomputable section
 

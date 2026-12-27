@@ -7,21 +7,17 @@ Copyright (c) 2025 ModularPhysics Contributors. All rights reserved.
 Released under Apache 2.0 license.
 Authors: Michael R. Douglas, ModularPhysics Contributors
 -/
-module
-
-public import OSReconstruction.SCV.ConeCutoffSchwartz
-public import OSReconstruction.SCV.FourierLaplaceCore
-public import OSReconstruction.SCV.Osgood
-public import Init
-public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-public import OSReconstruction.GeneralResults.SchwartzCutoffExp
-public import OSReconstruction.GeneralResults.SchwartzDamping
-public import OSReconstruction.GeneralResults.SchwartzFubini
-public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-public import Mathlib.Algebra.Order.Chebyshev
-
-@[expose] public section
+import OSReconstruction.SCV.ConeCutoffSchwartz
+import OSReconstruction.SCV.FourierLaplaceCore
+import OSReconstruction.SCV.Osgood
+import Init
+import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import OSReconstruction.GeneralResults.SchwartzCutoffExp
+import OSReconstruction.GeneralResults.SchwartzDamping
+import OSReconstruction.GeneralResults.SchwartzFubini
+import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+import Mathlib.Algebra.Order.Chebyshev
 
 open scoped Classical ComplexConjugate BigOperators NNReal ContDiff
 open MeasureTheory Complex
@@ -1042,8 +1038,7 @@ theorem iteratedDeriv_expTaylorLinearRemainderQuotPW_succ_succ
       simpa using (hasDerivAt_const_mul c : HasDerivAt (fun y : ℂ => c * y) c (x : ℂ))
     have : HasDerivAt (fun ξ : ℝ => Complex.exp (c * ξ) - 1)
         (c * Complex.exp (c * x)) x := by
-      simpa [mul_assoc, mul_left_comm, mul_comm] using
-        ((Complex.hasDerivAt_exp (c * (x : ℂ))).comp x hlin).sub_const 1
+      simpa only [mul_comm] using hlin.cexp.sub_const 1
     rw [(this.const_mul I).deriv]
     simp [mul_assoc]
   rw [iteratedDeriv_succ', iteratedDeriv_succ']

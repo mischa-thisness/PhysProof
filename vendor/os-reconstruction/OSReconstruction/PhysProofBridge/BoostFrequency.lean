@@ -1,11 +1,7 @@
 /- Adapted for PhysProof, 2026-12-26, from https://github.com/xiyin137/OSreconstruction commit cf0904e34a7c:
 copies of declarations of that project with changed hypotheses. SPDX-License-Identifier: Apache-2.0 -/
-module
-
-public import OSReconstruction.PhysProofBridge.BoostFlow
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVICanonicalFrequencyTransport
-
-@[expose] public section
+import OSReconstruction.PhysProofBridge.BoostFlow
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVICanonicalFrequencyTransport
 
 /-! Boosts of Frequencies — The boosts on flattened coordinates and their transport under the Fourier transform. -/
 

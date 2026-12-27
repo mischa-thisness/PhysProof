@@ -7,12 +7,8 @@ Copyright (c) 2026 ModularPhysics Contributors.
 Released under Apache 2.0 license
 Authors: ModularPhysics Contributors
 -/
-module
-
-public import OSReconstruction.SCV.EuclideanWeylPairing
-public import Mathlib.Analysis.Calculus.MeanValue
-
-@[expose] public section
+import OSReconstruction.SCV.EuclideanWeylPairing
+import Mathlib.Analysis.Calculus.MeanValue
 
 noncomputable section
 

@@ -7,19 +7,15 @@ Copyright (c) 2025 ModularPhysics Contributors.
 Released under Apache 2.0 license.
 Authors: ModularPhysics Contributors
 -/
-module
-
-public import OSReconstruction.SCV.SchwartzComplete
-public import Init
-public import OSReconstruction.SCV.TubeDomainExtension
-public import OSReconstruction.SCV.IdentityTheorem
-public import OSReconstruction.SCV.LaplaceSchwartz
-public import OSReconstruction.SCV.BochnerTubeTheorem
-public import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
-public import Mathlib.Analysis.Calculus.BumpFunction.Convolution
-public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
-
-@[expose] public section
+import OSReconstruction.SCV.SchwartzComplete
+import Init
+import OSReconstruction.SCV.TubeDomainExtension
+import OSReconstruction.SCV.IdentityTheorem
+import OSReconstruction.SCV.LaplaceSchwartz
+import OSReconstruction.SCV.BochnerTubeTheorem
+import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
+import Mathlib.Analysis.Calculus.BumpFunction.Convolution
+import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 
 noncomputable section
 

@@ -2,13 +2,9 @@
 ported to Lean 4.37.0, unused declarations removed, some statements changed; see CHANGES.md. -/
 /- Modified for source distribution, 2026-09-10: unused declarations/imports
 and development comments removed; retained mathematical statements unchanged. -/
-module
-
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIAxisPairMultiGapTimeStage
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIAxisPairChronologicalTranslation
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIAxisPairProductSourceAdapter
-
-@[expose] public section
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIAxisPairMultiGapTimeStage
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIAxisPairChronologicalTranslation
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIAxisPairProductSourceAdapter
 
 /-
 Copyright (c) 2026 ModularPhysics Contributors. All rights reserved.
@@ -56,7 +52,10 @@ theorem isOpen_osiiNarrowTimeCarrier (η : ℝ) :
           0 < (ζ i).re ∧ |(ζ i).im| < η * (ζ i).re} by
     ext ζ
     simp [osiiNarrowTimeCarrier]]
-  exact isOpen_iInter_of_finite fun i =>
+  refine isOpen_iInter_of_finite fun i => ?_
+  change IsOpen ({ζ : OSIITimeGapSpace k | 0 < (ζ i).re} ∩
+    {ζ : OSIITimeGapSpace k | |(ζ i).im| < η * (ζ i).re})
+  exact
     (isOpen_lt continuous_const
       (Complex.continuous_re.comp (continuous_apply i))).inter
       (isOpen_lt

@@ -1,12 +1,10 @@
-module
-
-public import OSReconstruction.SCV.DistributionalEOWKernel
-public import Mathlib.Analysis.Analytic.IteratedFDeriv
-public import Mathlib.Analysis.Calculus.MeanValue
-public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
-public import OSReconstruction.SchwartzSeminormCompat
-
-@[expose] public section
+/- Modified for PhysProof, 2026-12-26, from https://github.com/xiyin137/OSreconstruction commit cf0904e34a7c:
+only the file format changed; see CHANGES.md. -/
+import OSReconstruction.SCV.DistributionalEOWKernel
+import Mathlib.Analysis.Analytic.IteratedFDeriv
+import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+import OSReconstruction.SchwartzSeminormCompat
 
 /-!
 # Translation Differentiation on Schwartz Space

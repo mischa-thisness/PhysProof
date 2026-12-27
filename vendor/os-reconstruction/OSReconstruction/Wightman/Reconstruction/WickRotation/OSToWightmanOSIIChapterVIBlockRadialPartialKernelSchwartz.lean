@@ -1,10 +1,8 @@
-module
-
-public import Mathlib.Analysis.Calculus.ContDiff.Convolution
-public import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIBlockRadialPartialConvolution
-
-@[expose] public section
+/- Modified for PhysProof, 2026-12-26, from https://github.com/xiyin137/OSreconstruction commit cf0904e34a7c:
+only the file format changed; see CHANGES.md. -/
+import Mathlib.Analysis.Calculus.ContDiff.Convolution
+import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIBlockRadialPartialConvolution
 
 /-!
 # Schwartz slices of the OS-II block partial kernel

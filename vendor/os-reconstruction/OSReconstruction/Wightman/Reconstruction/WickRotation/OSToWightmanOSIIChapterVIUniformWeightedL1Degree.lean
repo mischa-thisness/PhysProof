@@ -2,13 +2,9 @@
 ported to Lean 4.37.0, unused declarations removed, some statements changed; see CHANGES.md. -/
 /- Modified for source distribution, 2026-09-10: unused declarations/imports
 and development comments removed; retained mathematical statements unchanged. -/
-module
-
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIUniformSchwartzDegree
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIEquation621WeightedDensityDistributionBound
-public import OSReconstruction.SchwartzSeminormCompat
-
-@[expose] public section
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIUniformSchwartzDegree
+import OSReconstruction.Wightman.Reconstruction.WickRotation.OSToWightmanOSIIChapterVIEquation621WeightedDensityDistributionBound
+import OSReconstruction.SchwartzSeminormCompat
 
 noncomputable section
 
@@ -56,7 +52,7 @@ theorem osiiSchwartzComplexFinsetSup_eq_real
     s.sup (schwartzSeminormFamily Complex E Complex) phi =
       s.sup (schwartzSeminormFamily Real E Complex) phi := by
   rw [Seminorm.finset_sup_apply, Seminorm.finset_sup_apply]
-  congr 1
+  refine congrArg NNReal.toReal ?_
   refine Finset.sup_congr rfl fun i _ => ?_
   apply NNReal.eq
   simp only [NNReal.coe_mk, SchwartzMap.schwartzSeminormFamily_apply', SchwartzMap.seminorm_eq_real]

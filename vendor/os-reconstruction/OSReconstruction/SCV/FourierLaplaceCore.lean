@@ -7,14 +7,10 @@ Copyright (c) 2025 ModularPhysics Contributors.
 Released under Apache 2.0 license.
 Authors: ModularPhysics Contributors
 -/
-module
-
-public import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
-public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
-public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-
-@[expose] public section
+import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
+import Mathlib.Analysis.SpecialFunctions.SmoothTransition
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 noncomputable section
 
@@ -329,9 +325,8 @@ theorem iteratedDeriv_expTaylorLinearRemainderQuot_one
     simpa using (hasDerivAt_const_mul c : HasDerivAt (fun y : ℂ => c * y) c (ξ : ℂ))
   have hExp : HasDerivAt (fun ξ : ℝ => Complex.exp (c * ξ))
       (c * Complex.exp (c * ξ)) ξ := by
-    change HasDerivAt (Complex.exp ∘ fun ξ : ℝ => c * ξ) _ ξ
-    simpa [c, mul_assoc, mul_left_comm, mul_comm] using
-      (Complex.hasDerivAt_exp (c * (ξ : ℂ))).comp ξ hlin
+    rw [mul_comm c (Complex.exp _)]
+    exact hlin.cexp
   have hfull : HasDerivAt (fun ξ : ℝ => (Complex.exp (c * ξ) - 1 - c * ξ) / h)
       ((c * Complex.exp (c * ξ) - c) / h) ξ := by
     exact ((hExp.sub_const 1).sub hlin).div_const h
@@ -361,9 +356,8 @@ theorem iteratedDeriv_expTaylorLinearRemainderQuot_succ_succ
       simpa using (hasDerivAt_const_mul c : HasDerivAt (fun y : ℂ => c * y) c (x : ℂ))
     have hExp : HasDerivAt (fun ξ : ℝ => Complex.exp (c * ξ))
         (c * Complex.exp (c * x)) x := by
-      change HasDerivAt (Complex.exp ∘ fun ξ : ℝ => c * ξ) _ x
-      simpa [mul_assoc, mul_left_comm, mul_comm] using
-        (Complex.hasDerivAt_exp (c * (x : ℂ))).comp x hlin
+      rw [mul_comm c (Complex.exp _)]
+      exact hlin.cexp
     simpa using (hExp.sub_const (1 : ℂ)).deriv
   have hderiv2 :
       deriv (fun ξ : ℝ => I * (Complex.exp (c * ξ) - 1)) =
@@ -374,8 +368,8 @@ theorem iteratedDeriv_expTaylorLinearRemainderQuot_succ_succ
       have hlin : HasDerivAt (fun ξ : ℝ => c * ξ) c x := by
         refine (?_ : HasDerivAt (fun y : ℂ => c * y) c (x : ℂ)).comp_ofReal
         simpa using (hasDerivAt_const_mul c : HasDerivAt (fun y : ℂ => c * y) c (x : ℂ))
-      simpa [mul_assoc, mul_left_comm, mul_comm] using
-        ((Complex.hasDerivAt_exp (c * (x : ℂ))).comp x hlin).sub_const 1
+      rw [mul_comm c (Complex.exp _)]
+      exact hlin.cexp.sub_const 1
     rw [(this.const_mul I).deriv]
     simp [mul_assoc]
   rw [iteratedDeriv_succ', iteratedDeriv_succ']

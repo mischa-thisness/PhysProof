@@ -1,10 +1,6 @@
 /- Adapted for PhysProof, 2026-12-26, from https://github.com/xiyin137/OSreconstruction commit cf0904e34a7c:
 copies of declarations of that project with changed hypotheses. SPDX-License-Identifier: Apache-2.0 -/
-module
-
-public import OSReconstruction.Specification
-
-@[expose] public section
+import OSReconstruction.Specification
 
 /-! Point Coincidence Test Functions — Schwartz functions of several points that vanish to infinite order where two points coincide, and the inclusion of the functions flat at equal times. -/
 

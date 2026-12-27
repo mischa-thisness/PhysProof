@@ -1,11 +1,9 @@
-module
-
-public import Mathlib.Analysis.Calculus.FDeriv.Star
-public import Mathlib.Analysis.Calculus.FDeriv.CompCLM
-public import Mathlib.Analysis.InnerProductSpace.LinearMap
-public import OSReconstruction.SCV.Osgood
-
-@[expose] public section
+/- Modified for PhysProof, 2026-12-26, from https://github.com/xiyin137/OSreconstruction commit cf0904e34a7c:
+only the file format changed; see CHANGES.md. -/
+import Mathlib.Analysis.Calculus.FDeriv.Star
+import Mathlib.Analysis.Calculus.FDeriv.CompCLM
+import Mathlib.Analysis.InnerProductSpace.LinearMap
+import OSReconstruction.SCV.Osgood
 
 /-!
 # OS-II Chapter V mixed Hilbert pairings

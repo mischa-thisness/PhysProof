@@ -2,15 +2,11 @@
 ported to Lean 4.37.0, unused declarations removed, some statements changed; see CHANGES.md. -/
 /- Modified for source distribution, 2026-09-10: unused declarations/imports
 and development comments removed; retained mathematical statements unchanged. -/
-module
-
-public import Mathlib.MeasureTheory.Integral.Pi
-public import OSReconstruction.Wightman.Reconstruction.DenseCLM
-public import Mathlib.LinearAlgebra.Complex.Module
-public import OSReconstruction.SCV.DistributionalUniqueness
-public import OSReconstruction.Wightman.Reconstruction.WickRotation.Section43FourierLaplaceDensity
-
-@[expose] public section
+import Mathlib.MeasureTheory.Integral.Pi
+import OSReconstruction.Wightman.Reconstruction.DenseCLM
+import Mathlib.LinearAlgebra.Complex.Module
+import OSReconstruction.SCV.DistributionalUniqueness
+import OSReconstruction.Wightman.Reconstruction.WickRotation.Section43FourierLaplaceDensity
 
 noncomputable section
 
