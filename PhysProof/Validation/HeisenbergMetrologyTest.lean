@@ -1,7 +1,7 @@
 import PhysProof.Validation.TestablePrediction
 import PhysProof.Validation.EmpiricalDischarge
 
-/-! Heisenberg-Limit Metrology — NOON-State Phase Estimation — Four quantum-metrology benchmarks confronting the Heisenberg-limit phase-estimation bound Δφ_HL = 1/N. -/
+/-! Heisenberg-Limit Metrology — Four benchmarks against the phase bound Δφ = 1/N. A visibility above 1/√N is needed to beat the standard limit, and enough only at full detection efficiency. -/
 
 set_option linter.style.longLine false
 
@@ -94,7 +94,7 @@ noncomputable instance : TestablePrediction HeisenbergSQLRatioN3Test where
   measurement := heisenberg_to_sql_ratio_n3
 
 noncomputable instance : TestablePrediction NagataVisibilityTest where
-  theoreticalBound := Set.Icc (7071 / 10000) 1
+  theoreticalBound := Set.Icc (1 / 2) 1
   measurement := nagata_four_photon_visibility
 
 noncomputable instance : TestablePrediction NagataSensitivityTest where
@@ -140,7 +140,7 @@ theorem heisenberg_to_sql_ratio_n3_matches_derived :
 theorem nagataVisibilityTest_consistent :
     TestablePrediction.isConsistent (alpha := NagataVisibilityTest) := by
   change nagata_four_photon_visibility.consistentWith
-    (Set.Icc (7071 / 10000) 1)
+    (Set.Icc (1 / 2) 1)
   rw [Measurement.consistentWith_Icc_iff]
   refine ⟨?_, ?_⟩ <;> simp [nagata_four_photon_visibility] <;> norm_num
 
@@ -163,7 +163,7 @@ theorem nagata_strictly_below_heisenberg :
   norm_num
 
 theorem nagata_visibility_above_threshold :
-    (7071 / 10000 : ℝ) ≤
+    (1 / 2 : ℝ) ≤
     (nagata_four_photon_visibility.value : ℝ) -
       nagata_four_photon_visibility.uncertainty := by
   simp [nagata_four_photon_visibility]
@@ -198,7 +198,7 @@ theorem nagata_long_chain_quantum_metrology_1sigma_rectangle :
       (nagata_phase_sensitivity_multiple.uncertainty : ℝ) ∧
     (nagata_phase_sensitivity_multiple.value : ℝ) +
       (nagata_phase_sensitivity_multiple.uncertainty : ℝ) < 2 ∧
-    (7071 / 10000 : ℝ) ≤
+    (1 / 2 : ℝ) ≤
       (nagata_four_photon_visibility.value : ℝ) -
       (nagata_four_photon_visibility.uncertainty : ℝ) ∧
     (heisenberg_to_sql_ratio_n4.value : ℝ) = 5 / 10 :=
@@ -220,83 +220,51 @@ theorem glm_ratio_4_lt_3 :
     glmHeisenbergSqlRatio 4 < glmHeisenbergSqlRatio 3 :=
   glmHeisenbergSqlRatio_strictAnti (by norm_num) (by norm_num)
 
+theorem inv_sqrt_four_eq_half : (1 : ℝ) / Real.sqrt 4 = 1 / 2 := by
+  rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+
 theorem nagata_visibility_exact_threshold_matches_derived :
-    nagata_four_photon_visibility.consistentWith (Set.Icc (1 / Real.sqrt 2) 1) ∧
-    Set.Icc (1 / Real.sqrt 2) (1 : ℝ) ⊆ Set.Icc (7071 / 10000 : ℝ) 1 ∧
-    (7071 / 10000 : ℝ) ≤ 1 / Real.sqrt 2 ∧
-    1 / Real.sqrt 2 < 7072 / 10000 := by
-  have hs : (0 : ℝ) < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
-  have h_lo : (141421 / 100000 : ℝ) ≤ Real.sqrt 2 :=
-    Real.le_sqrt_of_sq_le (by norm_num)
-  have h_hi : Real.sqrt 2 ≤ (141422 / 100000 : ℝ) :=
-    le_of_lt ((Real.sqrt_lt' (by norm_num)).mpr (by norm_num))
-  have h3 : (7071 / 10000 : ℝ) ≤ 1 / Real.sqrt 2 := by
-    rw [le_div_iff₀ hs]
-    linarith [h_hi]
-  have h4 : (1 : ℝ) / Real.sqrt 2 < 7072 / 10000 := by
-    rw [div_lt_iff₀ hs]
-    linarith [h_lo]
-  refine ⟨?_, Set.Icc_subset_Icc h3 le_rfl, h3, h4⟩
-  rw [Measurement.consistentWith_Icc_iff]
-  constructor
-  ·
-    simp only [nagata_four_photon_visibility]; push_cast; linarith [h4]
-  ·
-    simp only [nagata_four_photon_visibility]; push_cast; norm_num
-
-theorem inv_sqrt_two_lt_rat {r : ℚ} (h : (100000 : ℚ) < 141421 * r) :
-    1 / Real.sqrt 2 < (r : ℝ) := by
-  have hs : (0 : ℝ) < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
-  have h_lo : (141421 / 100000 : ℝ) ≤ Real.sqrt 2 :=
-    Real.le_sqrt_of_sq_le (by norm_num)
-  have hr : (100000 : ℝ) < 141421 * (r : ℝ) := by exact_mod_cast h
-  have hrpos : (0 : ℝ) < (r : ℝ) := by linarith
-  have hstep : (r : ℝ) * (141421 / 100000) ≤ (r : ℝ) * Real.sqrt 2 :=
-    mul_le_mul_of_nonneg_left h_lo (le_of_lt hrpos)
-  rw [div_lt_iff₀ hs]
-  linarith
-
-theorem half_le_inv_sqrt_two : (1 : ℝ) / 2 ≤ 1 / Real.sqrt 2 := by
-  have hs : (0 : ℝ) < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
-  have h_hi : Real.sqrt 2 ≤ (141422 / 100000 : ℝ) :=
-    le_of_lt ((Real.sqrt_lt' (by norm_num)).mpr (by norm_num))
-  exact one_div_le_one_div_of_le hs (by linarith)
+    nagata_four_photon_visibility.consistentWith (Set.Icc (1 / Real.sqrt 4) 1) ∧
+    (1 : ℝ) / Real.sqrt 4 = 1 / 2 := by
+  refine ⟨?_, inv_sqrt_four_eq_half⟩
+  rw [inv_sqrt_four_eq_half]
+  exact nagataVisibilityTest_consistent
 
 def beatsSubSQLThresholdN4 (q : ℚ) : Prop :=
-  1 / Real.sqrt 2 < (q : ℝ) ∧ (q : ℝ) ≤ 1
+  1 / Real.sqrt 4 < (q : ℝ) ∧ (q : ℝ) ≤ 1
 
 def nagataSubSQLDischarge : EmpiricalDischarge beatsSubSQLThresholdN4 where
-  lo := 71 / 100
+  lo := 51 / 100
   hi := 1
   derivation := by
     intro q hlo hhi
     unfold beatsSubSQLThresholdN4
-    refine ⟨inv_sqrt_two_lt_rat (by linarith), ?_⟩
-    exact_mod_cast hhi
+    rw [inv_sqrt_four_eq_half]
+    have hlo' : ((51 / 100 : ℚ) : ℝ) ≤ (q : ℝ) := by exact_mod_cast hlo
+    push_cast at hlo'
+    exact ⟨by linarith, by exact_mod_cast hhi⟩
   refutable := ⟨1 / 2, by
     unfold beatsSubSQLThresholdN4
+    rw [inv_sqrt_four_eq_half]
     rintro ⟨h, -⟩
-    have hcast : ((1 / 2 : ℚ) : ℝ) = 1 / 2 := by norm_num
-    rw [hcast] at h
-    linarith [half_le_inv_sqrt_two]⟩
-  notTheWindow := ⟨177 / 250, Or.inl (by norm_num), by
+    norm_num at h⟩
+  notTheWindow := ⟨101 / 200, Or.inl (by norm_num), by
     unfold beatsSubSQLThresholdN4
-    refine ⟨inv_sqrt_two_lt_rat (by norm_num), ?_⟩
-    push_cast
+    rw [inv_sqrt_four_eq_half]
     norm_num⟩
   datum := nagata_four_photon_visibility
   cited := by unfold nagata_four_photon_visibility; simp
   resolved := by unfold nagata_four_photon_visibility; norm_num
   evidence := by
     unfold Measurement.withinBandQ nagata_four_photon_visibility; norm_num
-  slackFactor := 5 / 2
+  slackFactor := 25 / 6
   discriminating := by unfold nagata_four_photon_visibility; norm_num
 
 theorem nagata_beats_subSQL_threshold :
     beatsSubSQLThresholdN4 nagata_four_photon_visibility.value :=
   nagataSubSQLDischarge.discharge
 
-example : 1 / Real.sqrt 2 < (nagata_four_photon_visibility.value : ℝ) :=
+example : 1 / Real.sqrt 4 < (nagata_four_photon_visibility.value : ℝ) :=
   nagata_beats_subSQL_threshold.1
 
 theorem nagata_sensitivity_glm_ceiling_matches_derived :
@@ -325,7 +293,7 @@ theorem glm_scaling_chain_and_disjoint_ratios_matches_derived :
     glmHeisenbergSqlRatio 2 < glmHeisenbergSqlRatio 1 ∧
     heisenberg_to_sql_ratio_n4.disjointFrom heisenberg_to_sql_ratio_n3 ∧
     nagata_four_photon_visibility.consistentWith
-      (Set.Icc (glmHeisenbergSqlRatio 2) (glmHeisenbergSqlRatio 1)) := by
+      (Set.Icc (glmHeisenbergSqlRatio 4) (glmHeisenbergSqlRatio 1)) := by
   refine ⟨glmHeisenbergSqlRatio_strictAnti (by norm_num) (by norm_num),
           glmHeisenbergSqlRatio_strictAnti (by norm_num) (by norm_num),
           glmHeisenbergSqlRatio_strictAnti (by norm_num) (by norm_num),
@@ -333,8 +301,9 @@ theorem glm_scaling_chain_and_disjoint_ratios_matches_derived :
             (by simp [heisenberg_to_sql_ratio_n4, heisenberg_to_sql_ratio_n3]; norm_num),
           ?_⟩
   have h1 : glmHeisenbergSqlRatio 1 = 1 := by simp [glmHeisenbergSqlRatio]
-  have h2 : glmHeisenbergSqlRatio 2 = 1 / Real.sqrt 2 := by simp [glmHeisenbergSqlRatio]
-  rw [h1, h2]
+  have h4 : glmHeisenbergSqlRatio 4 = 1 / Real.sqrt 4 := by
+    simp only [glmHeisenbergSqlRatio, Nat.cast_ofNat]
+  rw [h1, h4]
   exact nagata_visibility_exact_threshold_matches_derived.1
 
 theorem glm_variance_ratio_law_matches_derived :
@@ -359,8 +328,8 @@ theorem nagata_discharge_corners_and_slack_matches_derived :
     beatsSubSQLThresholdN4
       (nagata_four_photon_visibility.value + nagata_four_photon_visibility.uncertainty) ∧
     (nagataSubSQLDischarge.hi - nagataSubSQLDischarge.lo) /
-      (2 * nagata_four_photon_visibility.uncertainty) = 29 / 12 ∧
-    glmHeisenbergSqlRatio 2 <
+      (2 * nagata_four_photon_visibility.uncertainty) = 49 / 12 ∧
+    glmHeisenbergSqlRatio 4 <
       (nagata_four_photon_visibility.value : ℝ) - nagata_four_photon_visibility.uncertainty := by
   have h := empirical_discharge_window_consistency_matches_derived nagataSubSQLDischarge
   refine ⟨h.2.1, h.2.2.1, h.2.2.2.1,
@@ -444,8 +413,8 @@ theorem glm_s998_nine_photon_trisection_and_n9_ratio_matches_derived :
           heisenbergSQLRatioN3Test_consistent⟩
 
 theorem nagata_s998_visibility_to_threshold_ratio_and_sensitivity_midpoint_matches_derived :
-    nagata_four_photon_visibility.value / nagataSubSQLDischarge.lo = 82 / 71 ∧
-    nagata_four_photon_visibility.value - nagataSubSQLDischarge.lo = 11 / 100 ∧
+    nagata_four_photon_visibility.value / nagataSubSQLDischarge.lo = 82 / 51 ∧
+    nagata_four_photon_visibility.value - nagataSubSQLDischarge.lo = 31 / 100 ∧
     (3 / 2 : ℚ) - nagata_phase_sensitivity_multiple.value =
       2 * nagata_phase_sensitivity_multiple.uncertainty ∧
     nagata_phase_sensitivity_multiple.uncertainty /
@@ -503,8 +472,8 @@ theorem glm_s1002_sixteen_photon_quartering_and_n16_n25_ratios_matches_derived :
 
 theorem nagata_s1002_visibility_discharge_span_ratio_and_sensitivity_zscore_matches_derived :
     (nagataSubSQLDischarge.hi - nagataSubSQLDischarge.lo) /
-      (2 * nagata_four_photon_visibility.uncertainty) = 29 / 12 ∧
-    nagataSubSQLDischarge.slackFactor - 29 / 12 = 1 / 12 ∧
+      (2 * nagata_four_photon_visibility.uncertainty) = 49 / 12 ∧
+    nagataSubSQLDischarge.slackFactor - 49 / 12 = 1 / 12 ∧
     nagata_phase_sensitivity_multiple.value - 1 =
       3 * nagata_phase_sensitivity_multiple.uncertainty ∧
     2 - nagata_phase_sensitivity_multiple.value =
@@ -564,9 +533,9 @@ theorem nagata_s1006_visibility_window_asymmetry_and_sensitivity_corner_ratios_m
     nagataSubSQLDischarge.hi - nagata_four_photon_visibility.value =
       3 * nagata_four_photon_visibility.uncertainty ∧
     nagata_four_photon_visibility.value - nagataSubSQLDischarge.lo =
-      (11 / 6) * nagata_four_photon_visibility.uncertainty ∧
+      (31 / 6) * nagata_four_photon_visibility.uncertainty ∧
     (nagataSubSQLDischarge.hi - nagata_four_photon_visibility.value) /
-      (nagata_four_photon_visibility.value - nagataSubSQLDischarge.lo) = 18 / 11 ∧
+      (nagata_four_photon_visibility.value - nagataSubSQLDischarge.lo) = 18 / 31 ∧
     (nagata_phase_sensitivity_multiple.value + nagata_phase_sensitivity_multiple.uncertainty) /
       (nagata_phase_sensitivity_multiple.value - nagata_phase_sensitivity_multiple.uncertainty) =
       7 / 6 ∧
@@ -633,14 +602,14 @@ theorem nagata_s1010_corner_ratios_matches_derived :
       (nagata_four_photon_visibility.value + nagata_four_photon_visibility.uncertainty) =
       418 / 625 ∧
     (nagata_four_photon_visibility.value - nagata_four_photon_visibility.uncertainty) -
-      nagataSubSQLDischarge.lo = 1 / 20 ∧
+      nagataSubSQLDischarge.lo = 1 / 4 ∧
     nagataSubSQLDischarge.hi -
       (nagata_four_photon_visibility.value + nagata_four_photon_visibility.uncertainty) =
       3 / 25 ∧
     (nagataSubSQLDischarge.hi -
       (nagata_four_photon_visibility.value + nagata_four_photon_visibility.uncertainty)) /
       ((nagata_four_photon_visibility.value - nagata_four_photon_visibility.uncertainty) -
-        nagataSubSQLDischarge.lo) = 12 / 5 ∧
+        nagataSubSQLDischarge.lo) = 12 / 25 ∧
     beatsSubSQLThresholdN4 nagata_four_photon_visibility.value ∧
     TestablePrediction.isConsistent (alpha := NagataVisibilityTest) ∧
     TestablePrediction.isConsistent (alpha := NagataSensitivityTest) := by
