@@ -1,0 +1,148 @@
+branch claude/project-thread-i0niol
+commit a12b4bf7cc582006514726d1376c301639d70edb
+base   87dc11c5903f862425c62882127b18f743f641ce
+
+PASS    PhysProof/Analysis/ModularTheory/CrossedProductEntropyBridge.lean
+PASS    PhysProof/Analysis/UnboundedOperator/StonesTheorem.lean
+PASS    PhysProof/Foundations/Awareness/PhysProof.lean
+PASS    PhysProof/Foundations/Complexity/MemoryPrecisionBridge.lean
+PASS    PhysProof/Foundations/ComputableAnalysis/CybenkoLemma1.lean
+PASS    PhysProof/Foundations/ComputableAnalysis/FiniteDimSpectral.lean
+PASS    PhysProof/Foundations/ComputableAnalysis/NeuralApproximation.lean
+PASS    PhysProof/Foundations/InformationTheory/CrossEntropyKL.lean
+PASS    PhysProof/Foundations/InformationTheory/PrequentialProgress.lean
+PASS    PhysProof/Foundations/InformationTheory/ShannonEntropy.lean
+PASS    PhysProof/Foundations/InformationTheory/SourceCoding.lean
+PASS    PhysProof/Foundations/InformationTheory/VariationalGibbsMDL.lean
+PASS    PhysProof/Foundations/ProofEconomy/ExpositionChannel.lean
+PASS    PhysProof/Physics/Classical/CoulombTransportBridge.lean
+PASS    PhysProof/Physics/CondensedMatter/CriticalSKBridge.lean
+PASS    PhysProof/Physics/Gravity/PhotonSphere.lean
+PASS    PhysProof/Physics/QFT/Constructive/ClusterExpansion.lean
+PASS    PhysProof/Physics/Quantum/GridSubvolumeBridge.lean
+PASS    PhysProof/Physics/Quantum/WheelerDeWitt.lean
+PASS    PhysProof/Targets/GrandUnification.lean
+PASS    PhysProof/Targets/NeuralControl/KernelReplay/AcrobotHybrid4DCert.lean
+PASS    PhysProof/Targets/NeuralControl/KernelReplay/CartPole4DCert.lean
+PASS    PhysProof/Targets/YangMillsMassGap.lean
+SKIP    PhysProof/Validation/HeadlineScopeLedger.lean (whole-library file, not compiled here)
+SKIP    PhysProof/Validation/RawData/CmsDimuonBMinusLCert.lean (whole-library file, not compiled here)
+SKIP    PhysProof/Validation/RawData/LvkKerrAreaCert.lean (whole-library file, not compiled here)
+SKIP    PhysProof/Validation/Shards/Wave1Gates.lean (whole-library file, not compiled here)
+SKIP    PhysProof/Validation/TagRegistry.lean (whole-library file, not compiled here)
+
+passed 23, failed 0, blocked 0 (a file is blocked if a file it imports failed)  461s
+
+NOTE  PhysProof/Physics/Quantum/WheelerDeWitt.lean:449:opaque HartleHawkingNoBoundaryHolds : Prop
+NOTE  PhysProof/Physics/Quantum/WheelerDeWitt.lean:450:axiom HartleHawkingNoBoundaryHolds.placeholder : HartleHawkingNoBoundaryHolds
+NOTE  PhysProof/Targets/YangMillsMassGap.lean:116:axiom constructive_yang_mills_existence_axiom
+
+info: PhysProof/Foundations/ComputableAnalysis/FiniteDimSpectral.lean:125:4: Try this:
+  [apply] simp only [zero_add]
+info: PhysProof/Foundations/ComputableAnalysis/FiniteDimSpectral.lean:126:4: `exact bisectInterval_sub_interval A i lo hi hle k`
+modifies the current goal, which was modified by the flexible tactic `simp` on line 125!
+info: PhysProof/Foundations/ComputableAnalysis/FiniteDimSpectral.lean:239:4: Try this:
+  [apply] simp only [zero_mul, zero_div, one_div, mul_inv_rev, inv_pos, Nat.ofNat_pos, mul_nonneg_iff_of_pos_right,
+    inv_nonneg, ge_iff_le]
+info: PhysProof/Foundations/ComputableAnalysis/FiniteDimSpectral.lean:239:10: `positivity`
+modifies the current goal, which was modified by the flexible tactic `simp` on line 239!
+info: PhysProof/Foundations/ComputableAnalysis/FiniteDimSpectral.lean:475:2: Try this:
+  [apply] simp only [Nat.succ_eq_add_one, Nat.reduceAdd, neg_add_rev, Matrix.cons_val_succ', Fin.eta, Fin.isValue]
+info: PhysProof/Foundations/ComputableAnalysis/FiniteDimSpectral.lean:476:16: `first
+| omega
+| (exfalso; linarith)`
+modifies the current goal, which was modified by the flexible tactic `simp` on line 475!
+info: PhysProof/Foundations/ComputableAnalysis/FiniteDimSpectral.lean:475:2: Try this:
+  [apply] simp only [Nat.succ_eq_add_one, Nat.reduceAdd, neg_add_rev, Matrix.cons_val_succ', Fin.eta, Fin.isValue]
+info: PhysProof/Foundations/ComputableAnalysis/FiniteDimSpectral.lean:476:16: `first
+| omega
+| (exfalso; linarith)`
+modifies the current goal, which was modified by the flexible tactic `simp` on line 475!
+info: PhysProof/Foundations/ComputableAnalysis/FiniteDimSpectral.lean:581:2: Try this:
+  [apply] simp only [Fin.isValue, Matrix.sub_apply, Matrix.diagonal_apply_eq, Pi.algebraMap_apply,
+    Algebra.algebraMap_self, RingHom.id_apply, ne_eq, Fin.reduceEq, not_false_eq_true, Matrix.diagonal_apply_ne,
+    zero_sub, mul_neg, neg_mul, neg_neg, zero_ne_one, one_ne_zero, mul_eq_zero]
+info: PhysProof/Foundations/ComputableAnalysis/FiniteDimSpectral.lean:583:4: `intro h`
+modifies the current goal, which was modified by the flexible tactic `simp` on line 581!
+info: PhysProof/Foundations/ComputableAnalysis/FiniteDimSpectral.lean:581:2: Try this:
+  [apply] simp only [Fin.isValue, Matrix.sub_apply, Matrix.diagonal_apply_eq, Pi.algebraMap_apply,
+    Algebra.algebraMap_self, RingHom.id_apply, ne_eq, Fin.reduceEq, not_false_eq_true, Matrix.diagonal_apply_ne,
+    zero_sub, mul_neg, neg_mul, neg_neg, zero_ne_one, one_ne_zero, mul_eq_zero]
+info: PhysProof/Foundations/ComputableAnalysis/FiniteDimSpectral.lean:584:4: `have h' : (l + 2) * (l ^ 2 - 5) = 0 := by linear_combination h`
+modifies the current goal, which was modified by the flexible tactic `simp` on line 581!
+info: PhysProof/Foundations/ComputableAnalysis/FiniteDimSpectral.lean:581:2: Try this:
+  [apply] simp only [Fin.isValue, Matrix.sub_apply, Matrix.diagonal_apply_eq, Pi.algebraMap_apply,
+    Algebra.algebraMap_self, RingHom.id_apply, ne_eq, Fin.reduceEq, not_false_eq_true, Matrix.diagonal_apply_ne,
+    zero_sub, mul_neg, neg_mul, neg_neg, zero_ne_one, one_ne_zero, mul_eq_zero]
+info: PhysProof/Foundations/ComputableAnalysis/FiniteDimSpectral.lean:585:4: `rcases mul_eq_zero.mp h' with h1 | h1`
+modifies the current goal, which was modified by the flexible tactic `simp` on line 581!
+info: PhysProof/Foundations/ComputableAnalysis/FiniteDimSpectral.lean:581:2: Try this:
+  [apply] simp only [Fin.isValue, Matrix.sub_apply, Matrix.diagonal_apply_eq, Pi.algebraMap_apply,
+    Algebra.algebraMap_self, RingHom.id_apply, ne_eq, Fin.reduceEq, not_false_eq_true, Matrix.diagonal_apply_ne,
+    zero_sub, mul_neg, neg_mul, neg_neg, zero_ne_one, one_ne_zero, mul_eq_zero]
+info: PhysProof/Foundations/ComputableAnalysis/FiniteDimSpectral.lean:586:6: `exact Or.inl h1`
+modifies the current goal, which was modified by the flexible tactic `simp` on line 581!
+info: PhysProof/Foundations/ComputableAnalysis/FiniteDimSpectral.lean:581:2: Try this:
+  [apply] simp only [Fin.isValue, Matrix.sub_apply, Matrix.diagonal_apply_eq, Pi.algebraMap_apply,
+    Algebra.algebraMap_self, RingHom.id_apply, ne_eq, Fin.reduceEq, not_false_eq_true, Matrix.diagonal_apply_ne,
+    zero_sub, mul_neg, neg_mul, neg_neg, zero_ne_one, one_ne_zero, mul_eq_zero]
+info: PhysProof/Foundations/ComputableAnalysis/FiniteDimSpectral.lean:587:6: `exact Or.inr h1`
+modifies the current goal, which was modified by the flexible tactic `simp` on line 581!
+info: PhysProof/Foundations/ComputableAnalysis/FiniteDimSpectral.lean:581:2: Try this:
+  [apply] simp only [Fin.isValue, Matrix.sub_apply, Matrix.diagonal_apply_eq, Pi.algebraMap_apply,
+    Algebra.algebraMap_self, RingHom.id_apply, ne_eq, Fin.reduceEq, not_false_eq_true, Matrix.diagonal_apply_ne,
+    zero_sub, mul_neg, neg_mul, neg_neg, zero_ne_one, one_ne_zero, mul_eq_zero]
+info: PhysProof/Foundations/ComputableAnalysis/FiniteDimSpectral.lean:588:4: `intro h`
+modifies the current goal, which was modified by the flexible tactic `simp` on line 581!
+info: PhysProof/Foundations/ComputableAnalysis/FiniteDimSpectral.lean:581:2: Try this:
+  [apply] simp only [Fin.isValue, Matrix.sub_apply, Matrix.diagonal_apply_eq, Pi.algebraMap_apply,
+    Algebra.algebraMap_self, RingHom.id_apply, ne_eq, Fin.reduceEq, not_false_eq_true, Matrix.diagonal_apply_ne,
+    zero_sub, mul_neg, neg_mul, neg_neg, zero_ne_one, one_ne_zero, mul_eq_zero]
+info: PhysProof/Foundations/ComputableAnalysis/FiniteDimSpectral.lean:589:4: `have h' : (l + 2) * (l ^ 2 - 5) = 0 := by rcases h with h1 | h1 <;> simp [h1]`
+modifies the current goal, which was modified by the flexible tactic `simp` on line 581!
+info: PhysProof/Foundations/ComputableAnalysis/NeuralApproximation.lean:1293:2: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PhysProof/Foundations/ComputableAnalysis/NeuralApproximation.lean:1303:2: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PhysProof/Foundations/ComputableAnalysis/NeuralApproximation.lean:1737:2: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PhysProof/Foundations/ComputableAnalysis/NeuralApproximation.lean:1734:32: `rw [hp]`
+uses `hp`, which was modified by the flexible tactic `simp` on line 1734!
+info: PhysProof/Foundations/ComputableAnalysis/NeuralApproximation.lean:1751:4: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PhysProof/Foundations/ComputableAnalysis/NeuralApproximation.lean:1764:2: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PhysProof/Foundations/ComputableAnalysis/NeuralApproximation.lean:1758:6: `rcases hp with hp1 | hp2 | hp3`
+uses `hp`, which was modified by the flexible tactic `simp` on line 1757!
+info: PhysProof/Foundations/ComputableAnalysis/NeuralApproximation.lean:1759:8: `rw [hp1]`
+uses `hp`, which was modified by the flexible tactic `simp` on line 1757!
+info: PhysProof/Foundations/ComputableAnalysis/NeuralApproximation.lean:1760:8: `rw [hp2]`
+uses `hp`, which was modified by the flexible tactic `simp` on line 1757!
+info: PhysProof/Foundations/ComputableAnalysis/NeuralApproximation.lean:1761:8: `rw [hp3]`
+uses `hp`, which was modified by the flexible tactic `simp` on line 1757!
+info: PhysProof/Analysis/UnboundedOperator/StonesTheorem.lean:1612:69: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
