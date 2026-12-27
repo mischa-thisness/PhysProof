@@ -1,22 +1,220 @@
 branch claude/burst-axioms-a
-commit fbb0ecd260f2dceac4cbdf04e6ea3d90211d3415
+commit 770f7e8a125baa5e0337504ae7338f6dd29ee834
 base   87dc11c5903f862425c62882127b18f743f641ce
 
+PASS    PhysProof/CategoryTheory/CechSetCohomologyTriviality.lean
+FAIL    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalCoefficients.lean
 FAIL    PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean
 FAIL    PhysProof/Foundations/Pregeometry/CDTTwoDimensionalStrip.lean
+FAIL    PhysProof/Foundations/Pregeometry/ChronologyDeterminesTopology.lean
 PASS    PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean
 BLOCKED PhysProof/Foundations/Pregeometry/SpectralDimensionLatticeAsymptotics.lean  by PhysProof.Foundations.Pregeometry.SpectralDimensionLatticeWalk
 PASS    PhysProof/Foundations/Pregeometry/SpectralDimensionLatticeScaling.lean
 PASS    PhysProof/Foundations/Pregeometry/SpectralDimensionLatticeVolume.lean
 FAIL    PhysProof/Foundations/Pregeometry/SpectralDimensionLatticeWalk.lean
 FAIL    PhysProof/Foundations/Pregeometry/ThreeLayerOrders.lean
+BLOCKED PhysProof/Foundations/Pregeometry/ThreeLayerOrdersCount.lean  by PhysProof.Foundations.Pregeometry.ThreeLayerOrders
 FAIL    PhysProof/Physics/Gravity/CovariantEntropyBound.lean
+BLOCKED PhysProof/Physics/Gravity/CovariantEntropyBoundSurface.lean  by PhysProof.Physics.Gravity.CovariantEntropyBound
 FAIL    PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimit.lean
+BLOCKED PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitWick.lean  by PhysProof.Physics.QFT.Constructive.LatticeFreeFieldEuclideanLimit
 FAIL    PhysProof/Physics/QFT/Constructive/SchwartzEuclideanOrbit.lean
 
-passed 3, failed 7, blocked 1 (a file is blocked if a file it imports failed)  11s
+passed 4, failed 9, blocked 4 (a file is blocked if a file it imports failed)  35s
 
 
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:30:20: linarith failed to find a contradiction
+case mp.left
+g x : ℝ
+hx : 1 - g * x ≠ 0
+h : g = x * (1 - g * x)
+a✝ : g < -(1 / 2)
+⊢ False
+failed
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:30:20: linarith failed to find a contradiction
+case mp.right
+g x : ℝ
+hx : 1 - g * x ≠ 0
+h : g = x * (1 - g * x)
+a✝ : 1 / 2 < g
+⊢ False
+failed
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:52:4: ring failed, ring expressions not equal
+g : ℝ
+h : |g| ≤ 1 / 2
+hg : g ≠ 0
+hd : 0 ≤ 1 - 4 * g ^ 2
+hs : √(1 - 4 * g ^ 2) ^ 2 = 1 - 4 * g ^ 2
+hs0 : 0 ≤ √(1 - 4 * g ^ 2)
+hx : 1 - g * fixedFugacity g = (1 + √(1 - 4 * g ^ 2)) / 2
+hne : 1 - g * fixedFugacity g ≠ 0
+⊢ √(1 - g ^ 2 * 4) ^ 2 - √(1 - 4 * g ^ 2) ^ 2 = 0
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:69:4: ring failed, ring expressions not equal
+g : ℝ
+hg : 0 < g
+hg' : g ≤ 1 / 2
+hd : 0 ≤ 1 - 4 * g ^ 2
+hs : √(1 - 4 * g ^ 2) ^ 2 = 1 - 4 * g ^ 2
+hs0 : 0 ≤ √(1 - 4 * g ^ 2)
+hs1 : √(1 - 4 * g ^ 2) < 1
+hs2 : 1 - 2 * g ≤ √(1 - 4 * g ^ 2)
+⊢ √(1 - g ^ 2 * 4) ^ 2 - √(1 - 4 * g ^ 2) ^ 2 = 0
+info: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:145:4: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:132:14: unsolved goals
+case succ
+g x : ℝ
+hg : 0 < g
+hg' : g < 1 / 2
+hx : x ∈ Set.Icc 0 1
+F : ℝ := fixedFugacity g
+hF : g * (1 + F ^ 2) = F
+hF0 : 0 < F
+hF1 : F < 1
+hFdef : F = fixedFugacity g
+hgF : g = F / (1 + F ^ 2)
+t : ℕ
+hm : (stepMap g)^[t] x ∈ Set.Icc 0 1
+hD' : 1 - F * x + F ^ (2 * (t + 1)) * (F * (x - F)) ≠ 0
+hn : 1 - g * (stepMap g)^[t] x ≠ 0
+h1 : 1 + F ^ 2 ≠ 0
+r : ℝ
+ih : (stepMap g)^[t] x = (F * (1 - F * x) + r * (x - F)) / (1 - F * x + r * (F * (x - F)))
+hD : 1 - F * x + r * (F * (x - F)) ≠ 0
+he : F ^ (2 * (t + 1)) = r * F ^ 2
+⊢ 1 - F * x + F ^ 3 * x * r - F ^ 4 * r =
+    1 - F * x + F * x * r - F * x * r * (1 - F * x + F * x * r - F ^ 2 * r)⁻¹ + F ^ 2 +
+                                    F ^ 2 * x ^ 2 * r * (1 - F * x + F * x * r - F ^ 2 * r)⁻¹ -
+                                  F ^ 2 * x ^ 2 * r ^ 2 * (1 - F * x + F * x * r - F ^ 2 * r)⁻¹ -
+                                F ^ 2 * r +
+                              F ^ 2 * r * (1 - F * x + F * x * r - F ^ 2 * r)⁻¹ -
+                            F ^ 2 * (1 - F * x + F * x * r - F ^ 2 * r)⁻¹ -
+                          F ^ 3 * x +
+                        F ^ 3 * x * r -
+                      F ^ 3 * x * r * (1 - F * x + F * x * r - F ^ 2 * r)⁻¹ * 2 +
+                    F ^ 3 * x * r ^ 2 * (1 - F * x + F * x * r - F ^ 2 * r)⁻¹ * 2 +
+                  F ^ 3 * x * (1 - F * x + F * x * r - F ^ 2 * r)⁻¹ * 2 +
+                F ^ 4 * x ^ 2 * r * (1 - F * x + F * x * r - F ^ 2 * r)⁻¹ -
+              F ^ 4 * x ^ 2 * (1 - F * x + F * x * r - F ^ 2 * r)⁻¹ -
+            F ^ 4 * r +
+          F ^ 4 * r * (1 - F * x + F * x * r - F ^ 2 * r)⁻¹ -
+        F ^ 4 * r ^ 2 * (1 - F * x + F * x * r - F ^ 2 * r)⁻¹ -
+      F ^ 5 * x * r * (1 - F * x + F * x * r - F ^ 2 * r)⁻¹
+info: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:215:6: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:209:65: unsolved goals
+x : ℝ
+hx : x ∈ Set.Icc 0 1
+hx1 : 0 ≤ 1 - x
+t : ℕ
+y : ℝ := (stepMap (1 / 2))^[t] x
+ih : 1 - y = (1 - x) / (1 + ↑t * (1 - x))
+hm : y ∈ Set.Icc 0 1
+hy : y = (stepMap (1 / 2))^[t] x
+hD : 1 + ↑t * (1 - x) ≠ 0
+hy' : y = 1 - (1 - x) / (1 + ↑t * (1 - x))
+hn : 1 - 1 / 2 * y ≠ 0
+hD' : 1 + ↑(t + 1) * (1 - x) ≠ 0
+this : 1 + (1 - y) ≠ 0
+⊢ 2 - y + y * (2 - y)⁻¹ - (2 - y)⁻¹ * 2 = 1 - y
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:239:0: exists_real_fixed_point_iff_two_dimensional contains sorry
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:240:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.CDTTwoDimensional.exists_real_fixed_point_iff_two_dimensional' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:241:0: iterate_stepMap_closed_form_two_dimensional contains sorry
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:242:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.CDTTwoDimensional.iterate_stepMap_closed_form_two_dimensional' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:243:0: tendsto_rescaled_deviation_two_dimensional contains sorry
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:244:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.CDTTwoDimensional.tendsto_rescaled_deviation_two_dimensional' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:245:0: tendsto_iterate_stepMap_two_dimensional contains sorry
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:246:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.CDTTwoDimensional.tendsto_iterate_stepMap_two_dimensional' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:247:0: iterate_stepMap_critical_two_dimensional contains sorry
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:248:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.CDTTwoDimensional.iterate_stepMap_critical_two_dimensional' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:249:0: tendsto_critical_power_law_two_dimensional contains sorry
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:250:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.CDTTwoDimensional.tendsto_critical_power_law_two_dimensional' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalCoefficients.lean:212:54: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∫ (a : ℝ) in Set.Ioi 0,
+    (((fun x ↦ Real.exp (-x) * x ^ (s + ↑0)) - fun x ↦ 9 * (Real.exp (-x) * x ^ (s + ↑1))) + fun x ↦
+          8 * (Real.exp (-x) * x ^ (s + ↑2)))
+        a -
+      4 / 3 * (Real.exp (-a) * a ^ (s + ↑3)) ∂volume
+in the target expression
+  ∫ (x : ℝ) in Set.Ioi 0,
+      Real.exp (-x) * x ^ (s + ↑0) - 9 * (Real.exp (-x) * x ^ (s + ↑1)) + 8 * (Real.exp (-x) * x ^ (s + ↑2)) -
+        4 / 3 * (Real.exp (-x) * x ^ (s + ↑3)) ∂volume =
+    -(s * (4 * s ^ 2 - 1) / 3) * Real.Gamma (s + 1)
+
+s : ℝ
+hs : -1 < s
+hI :
+  ∀ (n : ℕ),
+    IntegrableOn (fun x ↦ Real.exp (-x) * x ^ (s + ↑n)) (Set.Ioi 0) volume ∧
+      ∫ (x : ℝ) in Set.Ioi 0, Real.exp (-x) * x ^ (s + ↑n) = Real.Gamma (s + ↑n + 1)
+hcongr :
+  ∀ x ∈ Set.Ioi 0,
+    layerKernel x * x ^ s =
+      Real.exp (-x) * x ^ (s + ↑0) - 9 * (Real.exp (-x) * x ^ (s + ↑1)) + 8 * (Real.exp (-x) * x ^ (s + ↑2)) -
+        4 / 3 * (Real.exp (-x) * x ^ (s + ↑3))
+i0 : IntegrableOn (fun x ↦ Real.exp (-x) * x ^ (s + ↑0)) (Set.Ioi 0) volume
+i1 : Integrable (fun x ↦ 9 * (Real.exp (-x) * x ^ (s + ↑1))) (volume.restrict (Set.Ioi 0))
+i2 : Integrable (fun x ↦ 8 * (Real.exp (-x) * x ^ (s + ↑2))) (volume.restrict (Set.Ioi 0))
+i3 : Integrable (fun x ↦ 4 / 3 * (Real.exp (-x) * x ^ (s + ↑3))) (volume.restrict (Set.Ioi 0))
+⊢ ∫ (x : ℝ) in Set.Ioi 0,
+      Real.exp (-x) * x ^ (s + ↑0) - 9 * (Real.exp (-x) * x ^ (s + ↑1)) + 8 * (Real.exp (-x) * x ^ (s + ↑2)) -
+        4 / 3 * (Real.exp (-x) * x ^ (s + ↑3)) ∂volume =
+    -(s * (4 * s ^ 2 - 1) / 3) * Real.Gamma (s + 1)
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalCoefficients.lean:260:0: layerKernel_vanishing_moments contains sorry
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalCoefficients.lean:261:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.BenincasaDowkerFourDimensional.layerKernel_vanishing_moments' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalCoefficients.lean:262:0: layerKernel_first_nonvanishing_moments contains sorry
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalCoefficients.lean:263:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.BenincasaDowkerFourDimensional.layerKernel_first_nonvanishing_moments' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/ChronologyDeterminesTopology.lean:85:25: synthesized type class instance is not definitionally equal to expression inferred by typing rules, synthesized
+  this
+inferred
+  inst✝
+error: PhysProof/Foundations/Pregeometry/ChronologyDeterminesTopology.lean:85:48: synthesized type class instance is not definitionally equal to expression inferred by typing rules, synthesized
+  this
+inferred
+  inst✝
+error: PhysProof/Foundations/Pregeometry/ChronologyDeterminesTopology.lean:84:35: synthesized type class instance is not definitionally equal to expression inferred by typing rules, synthesized
+  this
+inferred
+  inst✝
+error: PhysProof/Foundations/Pregeometry/ChronologyDeterminesTopology.lean:84:11: Tactic `rcases` failed: `x✝ : ?m.108` is not an inductive datatype
+error: PhysProof/Foundations/Pregeometry/ChronologyDeterminesTopology.lean:91:26: synthesized type class instance is not definitionally equal to expression inferred by typing rules, synthesized
+  this
+inferred
+  inst✝
+error: PhysProof/Foundations/Pregeometry/ChronologyDeterminesTopology.lean:91:11: Tactic `rcases` failed: `x✝ : ?m.123` is not an inductive datatype
+error: PhysProof/Foundations/Pregeometry/ChronologyDeterminesTopology.lean:115:35: Application type mismatch: The argument
+  U
+has type
+  Set M
+but is expected to have type
+  TopologicalSpace M
+in the application
+  @isOpen_iff_mem_nhds M U
+error: PhysProof/Foundations/Pregeometry/ChronologyDeterminesTopology.lean:124:31: Unknown identifier `T1Space`
+
+Note: It is not possible to treat `T1Space` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: PhysProof/Foundations/Pregeometry/ChronologyDeterminesTopology.lean:144:32: Application type mismatch: The argument
+  IsOpen.mem_nhds (IsChronology.isOpen_diamond hS (f a) (f c)) ⟨?m.82, ?m.83⟩
+has type
+  Membership.mem.{u_2, u_2} (𝓝 ?m.78) (diamond S (f a) (f c))
+but is expected to have type
+  Membership.mem.{u_1, u_1} (Filter.map (⇑f.symm) (𝓝 q)) ?m.69
+in the application
+  Filter.mem_of_superset (IsOpen.mem_nhds (IsChronology.isOpen_diamond hS (f a) (f c)) ⟨?m.82, ?m.83⟩)
+error: PhysProof/Foundations/Pregeometry/ChronologyDeterminesTopology.lean:209:0: stronglyCausal_iff_alexandrov_eq contains sorry
+error: PhysProof/Foundations/Pregeometry/ChronologyDeterminesTopology.lean:210:0: isHomeomorph_of_bijective_of_chronology contains sorry
+error: PhysProof/Foundations/Pregeometry/ChronologyDeterminesTopology.lean:211:0: assert_pure_kernel failed: 'PhysProof.Chronology.stronglyCausal_iff_alexandrov_eq' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/ChronologyDeterminesTopology.lean:212:0: assert_pure_kernel failed: 'PhysProof.Chronology.IsChronology.isTopologicalBasis_alexandrov' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/ChronologyDeterminesTopology.lean:213:0: assert_pure_kernel failed: 'PhysProof.Chronology.continuous_symm_of_stronglyCausal' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/ChronologyDeterminesTopology.lean:214:0: assert_pure_kernel failed: 'PhysProof.Chronology.isHomeomorph_of_bijective_of_chronology' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
 error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalStrip.lean:59:4: Unknown constant `Nat.card`
 error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalStrip.lean:60:6: Unknown constant `Nat.card_congr`
 error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalStrip.lean:59:56: unsolved goals
@@ -171,6 +369,18 @@ error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalStrip.lean:174:0: card
 error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalStrip.lean:175:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.CDTTwoDimensional.card_markedCircularStrip_two_dimensional' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
 error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalStrip.lean:176:0: card_markedCircularStrip_mul_two_dimensional contains sorry
 error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalStrip.lean:177:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.CDTTwoDimensional.card_markedCircularStrip_mul_two_dimensional' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:36:25: Try this:
+  [apply] simp only [Fin.isValue, add_sub_cancel_left]
+info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:36:52: `positivity`
+modifies the current goal, which was modified by the flexible tactic `simp` on line 36!
+info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:40:25: Try this:
+  [apply] simp only [Fin.isValue, sub_sub_cancel]
+info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:40:52: `positivity`
+modifies the current goal, which was modified by the flexible tactic `simp` on line 40!
+info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:112:6: `exact hs.ne' this`
+uses `this`, which was modified by the flexible tactic `simp` on line 111!
+info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:115:6: `exact hs.ne' this`
+uses `this`, which was modified by the flexible tactic `simp` on line 114!
 error: PhysProof/Foundations/Pregeometry/SpectralDimensionLatticeWalk.lean:29:73: unsolved goals
 case inr
 n : ℕ
@@ -234,132 +444,6 @@ error: PhysProof/Foundations/Pregeometry/ThreeLayerOrders.lean:236:0: PhysProof.
 error: PhysProof/Foundations/Pregeometry/ThreeLayerOrders.lean:237:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.ThreeLayer.layeredOrder_chain_card_le_three' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
 error: PhysProof/Foundations/Pregeometry/ThreeLayerOrders.lean:239:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.ThreeLayer.layeredOrders_ncard' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
 error: PhysProof/Foundations/Pregeometry/ThreeLayerOrders.lean:240:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.ThreeLayer.two_pow_half_mul_half_le_card_partialOrder' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:30:20: linarith failed to find a contradiction
-case mp.left
-g x : ℝ
-hx : 1 - g * x ≠ 0
-h : g = x * (1 - g * x)
-a✝ : g < -(1 / 2)
-⊢ False
-failed
-error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:30:20: linarith failed to find a contradiction
-case mp.right
-g x : ℝ
-hx : 1 - g * x ≠ 0
-h : g = x * (1 - g * x)
-a✝ : 1 / 2 < g
-⊢ False
-failed
-error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:52:4: ring failed, ring expressions not equal
-g : ℝ
-h : |g| ≤ 1 / 2
-hg : g ≠ 0
-hd : 0 ≤ 1 - 4 * g ^ 2
-hs : √(1 - 4 * g ^ 2) ^ 2 = 1 - 4 * g ^ 2
-hs0 : 0 ≤ √(1 - 4 * g ^ 2)
-hx : 1 - g * fixedFugacity g = (1 + √(1 - 4 * g ^ 2)) / 2
-hne : 1 - g * fixedFugacity g ≠ 0
-⊢ √(1 - g ^ 2 * 4) ^ 2 - √(1 - 4 * g ^ 2) ^ 2 = 0
-error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:69:4: ring failed, ring expressions not equal
-g : ℝ
-hg : 0 < g
-hg' : g ≤ 1 / 2
-hd : 0 ≤ 1 - 4 * g ^ 2
-hs : √(1 - 4 * g ^ 2) ^ 2 = 1 - 4 * g ^ 2
-hs0 : 0 ≤ √(1 - 4 * g ^ 2)
-hs1 : √(1 - 4 * g ^ 2) < 1
-hs2 : 1 - 2 * g ≤ √(1 - 4 * g ^ 2)
-⊢ √(1 - g ^ 2 * 4) ^ 2 - √(1 - 4 * g ^ 2) ^ 2 = 0
-info: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:145:4: Try this:
-  [apply] ring_nf
-  
-  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
-    
-  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
-error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:132:14: unsolved goals
-case succ
-g x : ℝ
-hg : 0 < g
-hg' : g < 1 / 2
-hx : x ∈ Set.Icc 0 1
-F : ℝ := fixedFugacity g
-hF : g * (1 + F ^ 2) = F
-hF0 : 0 < F
-hF1 : F < 1
-hFdef : F = fixedFugacity g
-hgF : g = F / (1 + F ^ 2)
-t : ℕ
-hm : (stepMap g)^[t] x ∈ Set.Icc 0 1
-hD' : 1 - F * x + F ^ (2 * (t + 1)) * (F * (x - F)) ≠ 0
-hn : 1 - g * (stepMap g)^[t] x ≠ 0
-h1 : 1 + F ^ 2 ≠ 0
-r : ℝ
-ih : (stepMap g)^[t] x = (F * (1 - F * x) + r * (x - F)) / (1 - F * x + r * (F * (x - F)))
-hD : 1 - F * x + r * (F * (x - F)) ≠ 0
-he : F ^ (2 * (t + 1)) = r * F ^ 2
-⊢ 1 - F * x + F ^ 3 * x * r - F ^ 4 * r =
-    1 - F * x + F * x * r - F * x * r * (1 - F * x + F * x * r - F ^ 2 * r)⁻¹ + F ^ 2 +
-                                    F ^ 2 * x ^ 2 * r * (1 - F * x + F * x * r - F ^ 2 * r)⁻¹ -
-                                  F ^ 2 * x ^ 2 * r ^ 2 * (1 - F * x + F * x * r - F ^ 2 * r)⁻¹ -
-                                F ^ 2 * r +
-                              F ^ 2 * r * (1 - F * x + F * x * r - F ^ 2 * r)⁻¹ -
-                            F ^ 2 * (1 - F * x + F * x * r - F ^ 2 * r)⁻¹ -
-                          F ^ 3 * x +
-                        F ^ 3 * x * r -
-                      F ^ 3 * x * r * (1 - F * x + F * x * r - F ^ 2 * r)⁻¹ * 2 +
-                    F ^ 3 * x * r ^ 2 * (1 - F * x + F * x * r - F ^ 2 * r)⁻¹ * 2 +
-                  F ^ 3 * x * (1 - F * x + F * x * r - F ^ 2 * r)⁻¹ * 2 +
-                F ^ 4 * x ^ 2 * r * (1 - F * x + F * x * r - F ^ 2 * r)⁻¹ -
-              F ^ 4 * x ^ 2 * (1 - F * x + F * x * r - F ^ 2 * r)⁻¹ -
-            F ^ 4 * r +
-          F ^ 4 * r * (1 - F * x + F * x * r - F ^ 2 * r)⁻¹ -
-        F ^ 4 * r ^ 2 * (1 - F * x + F * x * r - F ^ 2 * r)⁻¹ -
-      F ^ 5 * x * r * (1 - F * x + F * x * r - F ^ 2 * r)⁻¹
-info: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:215:6: Try this:
-  [apply] ring_nf
-  
-  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
-    
-  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
-error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:209:65: unsolved goals
-x : ℝ
-hx : x ∈ Set.Icc 0 1
-hx1 : 0 ≤ 1 - x
-t : ℕ
-y : ℝ := (stepMap (1 / 2))^[t] x
-ih : 1 - y = (1 - x) / (1 + ↑t * (1 - x))
-hm : y ∈ Set.Icc 0 1
-hy : y = (stepMap (1 / 2))^[t] x
-hD : 1 + ↑t * (1 - x) ≠ 0
-hy' : y = 1 - (1 - x) / (1 + ↑t * (1 - x))
-hn : 1 - 1 / 2 * y ≠ 0
-hD' : 1 + ↑(t + 1) * (1 - x) ≠ 0
-this : 1 + (1 - y) ≠ 0
-⊢ 2 - y + y * (2 - y)⁻¹ - (2 - y)⁻¹ * 2 = 1 - y
-error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:239:0: exists_real_fixed_point_iff_two_dimensional contains sorry
-error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:240:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.CDTTwoDimensional.exists_real_fixed_point_iff_two_dimensional' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:241:0: iterate_stepMap_closed_form_two_dimensional contains sorry
-error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:242:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.CDTTwoDimensional.iterate_stepMap_closed_form_two_dimensional' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:243:0: tendsto_rescaled_deviation_two_dimensional contains sorry
-error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:244:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.CDTTwoDimensional.tendsto_rescaled_deviation_two_dimensional' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:245:0: tendsto_iterate_stepMap_two_dimensional contains sorry
-error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:246:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.CDTTwoDimensional.tendsto_iterate_stepMap_two_dimensional' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:247:0: iterate_stepMap_critical_two_dimensional contains sorry
-error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:248:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.CDTTwoDimensional.iterate_stepMap_critical_two_dimensional' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:249:0: tendsto_critical_power_law_two_dimensional contains sorry
-error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:250:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.CDTTwoDimensional.tendsto_critical_power_law_two_dimensional' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:36:25: Try this:
-  [apply] simp only [Fin.isValue, add_sub_cancel_left]
-info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:36:52: `positivity`
-modifies the current goal, which was modified by the flexible tactic `simp` on line 36!
-info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:40:25: Try this:
-  [apply] simp only [Fin.isValue, sub_sub_cancel]
-info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:40:52: `positivity`
-modifies the current goal, which was modified by the flexible tactic `simp` on line 40!
-info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:112:6: `exact hs.ne' this`
-uses `this`, which was modified by the flexible tactic `simp` on line 111!
-info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:115:6: `exact hs.ne' this`
-uses `this`, which was modified by the flexible tactic `simp` on line 114!
 error: PhysProof/Physics/Gravity/CovariantEntropyBound.lean:196:4: Type mismatch: After simplification, term
   HasDerivAt.neg (HasDerivAt.const_sub Λ (hasDerivAt_id t))
  has type
@@ -421,24 +505,25 @@ error: PhysProof/Physics/QFT/Constructive/SchwartzEuclideanOrbit.lean:253:0: con
 error: PhysProof/Physics/QFT/Constructive/SchwartzEuclideanOrbit.lean:254:0: continuous_rotateTest contains sorry
 error: PhysProof/Physics/QFT/Constructive/SchwartzEuclideanOrbit.lean:255:0: assert_pure_kernel failed: 'PhysProof.Constructive.LatticeContinuum.continuous_translateTest' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
 error: PhysProof/Physics/QFT/Constructive/SchwartzEuclideanOrbit.lean:256:0: assert_pure_kernel failed: 'PhysProof.Constructive.LatticeContinuum.continuous_rotateTest' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimit.lean:94:33: Unknown constant `EuclideanSpace.norm_coord_le`
-error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimit.lean:141:9: typeclass instance problem is stuck
+error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimit.lean:143:9: typeclass instance problem is stuck
   Zero ?m.110
 
 Note: Lean will not try to resolve this typeclass instance problem because the type argument to `Zero` is a metavariable. This argument must be fully determined before Lean will try to resolve the typeclass.
 
 Hint: Adding type annotations and supplying implicit arguments to functions can give Lean more information for typeclass resolution. For example, if you have a variable `x` that you intend to be a `Nat`, but Lean reports it as having an unresolved type like `?m`, replacing `x` with `(x : Nat)` can get typeclass resolution un-stuck.
-error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimit.lean:308:0: PhysProof.LatticeFreeField.tendsto_brillouinZone_integral_free_field contains sorry
-error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimit.lean:309:0: PhysProof.LatticeFreeField.latticeTwoPoint_tendsto_free_field contains sorry
-error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimit.lean:311:0: PhysProof.LatticeFreeField.latticeTwoPoint_tendsto_euclidean_free_field contains sorry
-error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimit.lean:315:0: assert_pure_kernel failed: 'PhysProof.LatticeFreeField.tendsto_brillouinZone_integral_free_field' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimit.lean:316:0: assert_pure_kernel failed: 'PhysProof.LatticeFreeField.latticeTwoPoint_tendsto_free_field' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimit.lean:318:0: assert_pure_kernel failed: 'PhysProof.LatticeFreeField.latticeTwoPoint_tendsto_euclidean_free_field' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimit.lean:326:0: PhysProof.LatticeFreeField.tendsto_brillouinZone_integral_free_field contains sorry
+error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimit.lean:327:0: PhysProof.LatticeFreeField.latticeTwoPoint_tendsto_free_field contains sorry
+error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimit.lean:329:0: PhysProof.LatticeFreeField.latticeTwoPoint_symmetry_recovery_free_field contains sorry
+error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimit.lean:333:0: assert_pure_kernel failed: 'PhysProof.LatticeFreeField.tendsto_brillouinZone_integral_free_field' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimit.lean:334:0: assert_pure_kernel failed: 'PhysProof.LatticeFreeField.latticeTwoPoint_tendsto_free_field' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimit.lean:336:0: assert_pure_kernel failed: 'PhysProof.LatticeFreeField.latticeTwoPoint_symmetry_recovery_free_field' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
 Some required targets logged failures:
+- PhysProof.Foundations.Pregeometry.CDTTwoDimensionalMoebius
+- PhysProof.Foundations.Pregeometry.BenincasaDowkerFourDimensionalCoefficients
+- PhysProof.Foundations.Pregeometry.ChronologyDeterminesTopology
 - PhysProof.Foundations.Pregeometry.CDTTwoDimensionalStrip
 - PhysProof.Foundations.Pregeometry.SpectralDimensionLatticeWalk
 - PhysProof.Foundations.Pregeometry.ThreeLayerOrders
-- PhysProof.Foundations.Pregeometry.CDTTwoDimensionalMoebius
 - PhysProof.Physics.Gravity.CovariantEntropyBound
 - PhysProof.Physics.QFT.Constructive.SchwartzEuclideanOrbit
 - PhysProof.Physics.QFT.Constructive.LatticeFreeFieldEuclideanLimit
