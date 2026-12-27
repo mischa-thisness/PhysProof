@@ -456,9 +456,9 @@ Schema-validated against `chronicle_build.validate_chronicle_source` (refresh `d
 {
   "id": "benincasa-dowker-2d-continuum-limit",
   "short_label": "2D discrete gravity action limit",
-  "date_utc": "2026-12-26T21:15:00Z",
+  "date_utc": "2026-12-27T00:25:00Z",
   "title": "Average 2D Benincasa-Dowker action and wave operator reach their continuum limits",
-  "summary": "If events are scattered at random by a Poisson process into any flat two-dimensional causal diamond of volume V, the average Benincasa-Dowker action of the resulting random causal set equals 1 - exp(-rho V) at every density rho, and equals 1 exactly when conditioned on at least one point. As density grows without bound, the average tends to 1 (and to 2 under the Dowker-Glaser normalization, matching the two-dimensional corner boundary term), while the average action per expected element and per large-diamond volume vanish, matching flat space with zero curvature. Single realizations still fluctuate: on two-point sprinklings, both 0 and 2 occur with positive probability. In the same setting, the average two-dimensional discrete d'Alembertian at the diamond's future tip converges to the continuum Minkowski wave operator (-d_t^2 + d_x^2) phi for every boosted or scaled diamond whenever the test field is twice differentiable at the tip and satisfies the required continuity and past-null-boundary vanishing conditions, and vanishes exponentially on constant fields. Curved spacetimes, higher dimensions, non-diamond regions, and almost-sure or variance convergence are not proved.",
+  "summary": "If events are scattered at random by a Poisson process into any flat two-dimensional causal diamond of volume V, the average Benincasa-Dowker action of the resulting random causal set equals 1 - exp(-rho V) at every density rho, and equals 1 exactly when conditioned on at least one point. As density grows without bound, the average tends to 1 (and to 2 under the Dowker-Glaser normalization, matching the two-dimensional corner boundary term), while the average action per expected element and per large-diamond volume vanish, matching flat space with zero curvature. Single realizations still fluctuate: on two-point sprinklings, both 0 and 2 occur with positive probability. In the same setting, the average two-dimensional discrete d'Alembertian at the diamond's future tip converges to the continuum Minkowski wave operator (-d_t^2 + d_x^2) phi for every boosted or scaled diamond if the field is twice differentiable at the tip and vanishes, together with its required past-directed null derivatives in DiamondTestField (ft and fst, with globally continuous mixed derivatives), on the entire past null lines; separately, it vanishes exponentially on constant fields. Retiring the placeholder axiom BDActionContinuumLimitHolds.placeholder removes an unproved claim while the general curved-space continuum limit, higher dimensions, non-diamond regions, and almost-sure or variance convergence stay open.",
   "commits": {
     "physproof": "cd8ecae6b35e7681db602a4ea8cf4037389b194b",
     "physproof_system": "c6d328975abadedabcbec203c563f55ad07be1d2",
@@ -552,7 +552,7 @@ Schema-validated against `chronicle_build.validate_chronicle_source` (refresh `d
   "feed": {
     "tag": "PHYSICS",
     "title": "Random discrete gravity averages out to the flat-space continuum.",
-    "text": "Averaged over random points in a flat 2D diamond, the discrete gravity action and wave operator reach their exact continuum limits. Single sprinklings still fluctuate, and curved or 4D spaces remain open."
+    "text": "In flat 2D diamonds, the mean action reaches its continuum limit; the wave operator matches for fields vanishing with their null derivatives on past null lines, and separately for constants. After removing the placeholder, the general curved limit stays open."
   }
 }
 ```
