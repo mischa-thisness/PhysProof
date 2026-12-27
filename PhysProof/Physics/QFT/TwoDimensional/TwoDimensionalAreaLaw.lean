@@ -239,7 +239,7 @@ def segment {k : ℕ} (x : Fin k → G) (a b : ℕ) : G :=
 theorem segment_self {k : ℕ} (x : Fin k → G) (a : ℕ) : segment x a a = 1 := by
   have h : (fun i : Fin k => if a ≤ (i : ℕ) ∧ (i : ℕ) < a then x i else 1) = fun _ => 1 := by
     funext i
-    rw [if_neg]
+    rw [ite_eq_right]
     omega
   rw [segment, h]
   simp
@@ -305,9 +305,9 @@ theorem continuous_segment [TopologicalSpace G] [IsTopologicalGroup G] {X : Type
   refine continuous_ofFn_prod
     (fun (i : Fin k) (x : X) => if a ≤ (i : ℕ) ∧ (i : ℕ) < b then f x i else 1) fun i => ?_
   by_cases h : a ≤ (i : ℕ) ∧ (i : ℕ) < b
-  · simp only [if_pos h]
+  · simp only [ite_eq_left h]
     exact (continuous_apply i).comp hf
-  · simp only [if_neg h]
+  · simp only [ite_eq_right h]
     exact continuous_const
 
 end Segments
@@ -529,9 +529,9 @@ theorem row_integral (μ : Measure G) [μ.IsHaarMeasure] [IsProbabilityMeasure �
         refine (continuous_mat hρ).comp (continuous_ofFn_prod
           (fun (i : Fin (m + 1)) (h : Fin (m + 1) → G) => if p i then h i else 1) fun i => ?_)
         by_cases hp : p i
-        · simp only [if_pos hp]
+        · simp only [ite_eq_left hp]
           exact continuous_apply i
-        · simp only [if_neg hp]
+        · simp only [ite_eq_right hp]
           exact continuous_const
     rw [(integral_fin_cons μ hcont).1]
     have hinner : ∀ y : G,
@@ -564,14 +564,14 @@ theorem row_integral (μ : Measure G) [μ.IsHaarMeasure] [IsProbabilityMeasure �
     rw [integral_const_mul, Fin.prod_univ_succ, List.ofFn_succ, List.prod_cons, mat_mul,
       Matrix.mul_assoc]
     by_cases hp : p 0
-    · simp only [if_pos hp]
+    · simp only [ite_eq_left hp]
       rw [one_link_integral μ hw hcl hρ hirr]
       ring
-    · simp only [if_neg hp]
+    · simp only [ite_eq_right hp]
       rw [integral_mul_const, one_link_partition]
       ring
 
-theorem row_factor {m : ℕ} (a b : Fin (m + 1)) (hab : a ≤ b) (c z : ℂ) :
+theorem row_factor {m : ℕ} (a b : Fin (m + 1)) (c z : ℂ) :
     (∏ i : Fin m, if (a : ℕ) ≤ (i : ℕ) ∧ (i : ℕ) < (b : ℕ) then c else z) =
       c ^ ((b : ℕ) - a) * z ^ (m - ((b : ℕ) - a)) := by
   have hb : (b : ℕ) ≤ m := Nat.le_of_lt_succ b.isLt
@@ -730,7 +730,7 @@ theorem horizontal_integral (μ : Measure G) [μ.IsHaarMeasure] [IsProbabilityMe
           simp only [h2]
           rw [integral_const_mul, row_integral μ hw hcl hρ hirr
             (fun i : Fin m => (a : ℕ) ≤ (i : ℕ) ∧ (i : ℕ) < (b : ℕ))
-            (fun i : Fin m => V 0 i.succ * (H 0 i)⁻¹ * (V 0 i.castSucc)⁻¹), row_factor a b hab]
+            (fun i : Fin m => V 0 i.succ * (H 0 i)⁻¹ * (V 0 i.castSucc)⁻¹), row_factor a b]
           have h3 : (fun i : Fin m => if (a : ℕ) ≤ (i : ℕ) ∧ (i : ℕ) < (b : ℕ) then
               (V 0 i.succ * (H 0 i)⁻¹ * (V 0 i.castSucc)⁻¹)⁻¹ else 1) =
               fun i : Fin m => if (a : ℕ) ≤ (i : ℕ) ∧ (i : ℕ) < (b : ℕ) then
