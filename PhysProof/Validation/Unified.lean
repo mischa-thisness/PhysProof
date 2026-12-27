@@ -199,8 +199,8 @@ theorem werner_symmetric_subspace_dimension_and_universal_step_matches_derived :
     (∀ N k : ℕ, N ≠ 0 →
       wernerUniversalFidelity N - wernerUniversalFidelity (N + k) =
         (k : ℚ) / (3 * N * (N + k)) ∧
-      phaseCovariantFidelityOdd N - phaseCovariantFidelityOdd (N + k) =
-        (k : ℚ) / (4 * N * (N + k))) ∧
+      (Odd N → Even k → phaseCovariantFidelityOdd N - phaseCovariantFidelityOdd (N + k) =
+        (k : ℚ) / (4 * N * (N + k)))) ∧
     buzek_hillery_universal_1to2_ceiling.interval ⊆ Set.Icc (83 / 100 : ℝ) (84 / 100) := by
   refine ⟨
     by rw [Quantum.CloningOptimality.symProj_trace]; unfold qubitSymmetricSubspaceDim; norm_num,
@@ -218,7 +218,8 @@ theorem werner_symmetric_subspace_dimension_and_universal_step_matches_derived :
     constructor
     · field_simp [hNq, hNkq]
       ring
-    · field_simp [hNq, hNkq]
+    · intro _ _
+      field_simp [hNq, hNkq]
       ring
 
 def UniversalCloningCertificate : Prop :=
@@ -238,8 +239,8 @@ def UniversalCloningCertificate : Prop :=
     (∀ N k : ℕ, N ≠ 0 →
       wernerUniversalFidelity N - wernerUniversalFidelity (N + k) =
         (k : ℚ) / (3 * N * (N + k)) ∧
-      phaseCovariantFidelityOdd N - phaseCovariantFidelityOdd (N + k) =
-        (k : ℚ) / (4 * N * (N + k))) ∧
+      (Odd N → Even k → phaseCovariantFidelityOdd N - phaseCovariantFidelityOdd (N + k) =
+        (k : ℚ) / (4 * N * (N + k)))) ∧
     buzek_hillery_universal_1to2_ceiling.interval ⊆ Set.Icc (83 / 100 : ℝ) (84 / 100))
 
 theorem universal_cloning_certificate : UniversalCloningCertificate :=

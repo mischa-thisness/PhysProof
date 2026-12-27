@@ -377,9 +377,9 @@ theorem cloning_werner_degradation_and_phase_covariant_gap_matches_derived :
 theorem cloning_w20_werner_asymptotic_excess_and_phase_covariant_odd_excess_matches_derived :
     (∀ N : ℕ, N ≠ 0 →
       wernerUniversalFidelity N - 2 / 3 = 1 / (3 * (N : ℚ)) ∧
-      phaseCovariantFidelityOdd N - 3 / 4 = 1 / (4 * (N : ℚ)) ∧
-      phaseCovariantFidelityOdd N - wernerUniversalFidelity N =
-        ((N : ℚ) - 1) / (12 * (N : ℚ))) ∧
+      (Odd N → phaseCovariantFidelityOdd N - 3 / 4 = 1 / (4 * (N : ℚ)) ∧
+        phaseCovariantFidelityOdd N - wernerUniversalFidelity N =
+          ((N : ℚ) - 1) / (12 * (N : ℚ)))) ∧
     phaseCovariantFidelityOdd 5 = 4 / 5 ∧
     wernerUniversalFidelity 5 = 11 / 15 ∧
     phaseCovariantFidelityOdd 5 - wernerUniversalFidelity 5 = 1 / 15 ∧
@@ -391,7 +391,7 @@ theorem cloning_w20_werner_asymptotic_excess_and_phase_covariant_odd_excess_matc
   · intro N hN
     have hNq : (N : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hN
     unfold wernerUniversalFidelity phaseCovariantFidelityOdd
-    refine ⟨by field_simp; ring, by field_simp; ring, by field_simp; ring⟩
+    refine ⟨by field_simp; ring, fun _ => ⟨by field_simp; ring, by field_simp; ring⟩⟩
   · unfold phaseCovariantFidelityOdd
     simp [Measurement.interval, lamas_linares_photon_cloning_fidelity, Set.mem_Icc]
     norm_num
@@ -413,8 +413,8 @@ theorem cloning_w20_experimental_fidelity_ratio_matches_derived :
 theorem cloning_w24_universal_depolarizing_fraction_and_seven_copy_law_matches_derived :
     (∀ N : ℕ, N ≠ 0 →
       1 - wernerUniversalFidelity N = ((N : ℚ) - 1) / (3 * (N : ℚ)) ∧
-      1 - phaseCovariantFidelityOdd N = ((N : ℚ) - 1) / (4 * (N : ℚ)) ∧
-      1 - phaseCovariantFidelityOdd N = (3 / 4 : ℚ) * (1 - wernerUniversalFidelity N)) ∧
+      (Odd N → 1 - phaseCovariantFidelityOdd N = ((N : ℚ) - 1) / (4 * (N : ℚ)) ∧
+        1 - phaseCovariantFidelityOdd N = (3 / 4 : ℚ) * (1 - wernerUniversalFidelity N))) ∧
     phaseCovariantFidelityOdd 7 = 11 / 14 ∧
     wernerUniversalFidelity 7 = 5 / 7 ∧
     phaseCovariantFidelityOdd 7 - wernerUniversalFidelity 7 = 1 / 14 := by
@@ -423,14 +423,14 @@ theorem cloning_w24_universal_depolarizing_fraction_and_seven_copy_law_matches_d
   · intro N hN
     have hNq : (N : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hN
     unfold wernerUniversalFidelity phaseCovariantFidelityOdd
-    refine ⟨by field_simp; ring, by field_simp; ring, by field_simp; ring⟩
+    refine ⟨by field_simp; ring, fun _ => ⟨by field_simp; ring, by field_simp; ring⟩⟩
 
 theorem cloning_w24_adjacent_copy_step_and_experimental_infidelity_envelopes_matches_derived :
     (∀ N : ℕ, N ≠ 0 →
       wernerUniversalFidelity N - wernerUniversalFidelity (N + 1) =
         1 / (3 * (N : ℚ) * ((N : ℚ) + 1)) ∧
-      phaseCovariantFidelityOdd N - phaseCovariantFidelityOdd (N + 1) =
-        1 / (4 * (N : ℚ) * ((N : ℚ) + 1))) ∧
+      (Odd N → phaseCovariantFidelityOdd N - phaseCovariantFidelityOdd (N + 2) =
+        1 / (2 * (N : ℚ) * ((N : ℚ) + 2)))) ∧
     (∀ l ∈ lamas_linares_photon_cloning_fidelity.interval,
       1 - l ∈ Set.Icc (9 / 50 : ℝ) (1 / 5) ∧
       (1 - l) - (1 - ((wernerUniversalFidelity 2 : ℚ) : ℝ)) ∈
@@ -443,9 +443,10 @@ theorem cloning_w24_adjacent_copy_step_and_experimental_infidelity_envelopes_mat
   · intro N hN
     have hNq : (N : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hN
     have hN1 : (N : ℚ) + 1 ≠ 0 := by positivity
+    have hN2 : (N : ℚ) + 2 ≠ 0 := by positivity
     unfold wernerUniversalFidelity phaseCovariantFidelityOdd
     push_cast
-    refine ⟨by field_simp; ring, by field_simp; ring⟩
+    refine ⟨by field_simp; ring, fun _ => by field_simp; ring⟩
   · intro l hl
     rw [wernerUniversalFidelity_two]
     simp only [Measurement.interval, lamas_linares_photon_cloning_fidelity, Set.mem_Icc] at hl ⊢
@@ -457,10 +458,10 @@ theorem cloning_w28_odd_step_degradation_and_nine_copy_law_matches_derived :
     (∀ M : ℕ, M ≠ 0 →
       wernerUniversalFidelity M - wernerUniversalFidelity (M + 2) =
         2 / (3 * (M : ℚ) * ((M : ℚ) + 2)) ∧
-      phaseCovariantFidelityOdd M - phaseCovariantFidelityOdd (M + 2) =
-        1 / (2 * (M : ℚ) * ((M : ℚ) + 2)) ∧
-      phaseCovariantFidelityOdd M - phaseCovariantFidelityOdd (M + 2) =
-        (3 / 4 : ℚ) * (wernerUniversalFidelity M - wernerUniversalFidelity (M + 2))) ∧
+      (Odd M → phaseCovariantFidelityOdd M - phaseCovariantFidelityOdd (M + 2) =
+          1 / (2 * (M : ℚ) * ((M : ℚ) + 2)) ∧
+        phaseCovariantFidelityOdd M - phaseCovariantFidelityOdd (M + 2) =
+          (3 / 4 : ℚ) * (wernerUniversalFidelity M - wernerUniversalFidelity (M + 2)))) ∧
     phaseCovariantFidelityOdd 9 = 7 / 9 ∧
     phaseCovariantFidelityOdd 9 = wernerUniversalFidelity 3 ∧
     wernerUniversalFidelity 9 = 19 / 27 ∧
@@ -476,10 +477,10 @@ theorem cloning_w28_odd_step_degradation_and_nine_copy_law_matches_derived :
   have hM2 : (M : ℚ) + 2 ≠ 0 := by positivity
   unfold wernerUniversalFidelity phaseCovariantFidelityOdd
   push_cast
-  refine ⟨by field_simp; ring, by field_simp; ring, by field_simp; ring⟩
+  refine ⟨by field_simp; ring, fun _ => ⟨by field_simp; ring, by field_simp; ring⟩⟩
 
 theorem cloning_w32_eleven_copy_matches_derived :
-    (∀ N : ℕ, N ≠ 0 →
+    (∀ N : ℕ, N ≠ 0 → Odd N →
       3 * (wernerUniversalFidelity N - 2 / 3) =
         4 * (phaseCovariantFidelityOdd N - 3 / 4)) ∧
     phaseCovariantFidelityOdd 11 = 17 / 22 ∧
@@ -491,7 +492,7 @@ theorem cloning_w32_eleven_copy_matches_derived :
   refine ⟨?_, h11, by unfold wernerUniversalFidelity; norm_num,
     by unfold phaseCovariantFidelityOdd wernerUniversalFidelity; norm_num,
     buzek_hillery_universal_1to2_ceiling_band⟩
-  · intro N hN
+  · intro N hN _
     have hNq : (N : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hN
     unfold wernerUniversalFidelity phaseCovariantFidelityOdd
     field_simp
