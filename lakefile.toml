@@ -89,6 +89,24 @@ globs = [
 ]
 leanOptions = { autoImplicit = false, relaxedAutoImplicit = false, maxSynthPendingDepth = 3, weak.linter.mathlibStandardSet = false }
 
+# Vendored Apache-2.0 port of xiyin137/OSreconstruction (commit cf0904e34a7c146a9f312f601e3707dca4a87697), cut to what
+# PhysProof/Physics/QFT/Reconstruction uses by vendor/os-reconstruction/trim.py. Changes are listed in its CHANGES.md.
+# Sets Lean's own defaults, with which the source is written.
+[[lean_lib]]
+name = "OSReconstruction"
+srcDir = "vendor/os-reconstruction"
+globs = ["OSReconstruction.+"]
+leanOptions = { autoImplicit = true, relaxedAutoImplicit = true, maxSynthPendingDepth = 1, maxHeartbeats = 200000, weak.linter.mathlibStandardSet = false }
+
+# Vendored Apache-2.0 slice of mrdouglasny/gaussian-field (commit e28a381288f0c6cdd275f9fd84cfb1b20feea957)
+# that OSReconstruction builds on, cut by the same script.
+[[lean_lib]]
+name = "GaussianFieldSlice"
+srcDir = "vendor/gaussian-field"
+roots = ["GaussianField", "GeneralResults", "HeatKernel", "Lattice", "Nuclear", "SchwartzNuclear", "SmoothCircle"]
+globs = ["GaussianField.+", "GeneralResults.+", "HeatKernel.+", "Lattice.+", "Nuclear.+", "SchwartzNuclear.+", "SmoothCircle.+"]
+leanOptions = { autoImplicit = true, relaxedAutoImplicit = true, maxSynthPendingDepth = 1, maxHeartbeats = 200000, weak.linter.mathlibStandardSet = false }
+
 [[lean_lib]]
 name = "PhysProof"
 globs = ["PhysProof", "PhysProof.+"]

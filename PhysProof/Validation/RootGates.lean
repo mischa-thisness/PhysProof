@@ -26,17 +26,7 @@ assert_axiom_carriers_confined
   PhysProof.grand_unified_proof_spin10_unconditional
   PhysProof.grand_unified_proof_su5_unconditional
 
-assert_axiom_carriers_confined
-  PhysProof.os_reconstruction_family_axiom to
-  PhysProof.os_reconstruction_family_axiom
-  PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom
-  PhysProof.OS_massGap_implies_Wightman_massGap_unconditional
-  PhysProof.os_reconstruction_with_mass_gap_unconditional
-  PhysProof.yang_mills_existence_and_mass_gap_unconditional
-  PhysProof.mass_gap_universality_unconditional
-  PhysProof.grand_unified_bootstrap_unconditional
-  PhysProof.grand_unified_proof_spin10_unconditional
-  PhysProof.grand_unified_proof_su5_unconditional
+assert_axiom_retired "PhysProof.os_reconstruction_family_axiom"
 
 assert_axiom_carriers_confined
   PhysProof.RiemannHypothesis.riemann_hypothesis_axiom to
@@ -263,7 +253,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene in PhysProof
 
 /--
-error: -- Found 4 errors in 72091 declarations (plus 60603 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 4 errors in 73490 declarations (plus 61357 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -284,7 +274,7 @@ This linter can be disabled with `@[nolint unusedPhysicsHyp]`. -/
 #lint only unusedPhysicsHyp in PhysProof
 
 /--
-error: -- Found 21 errors in 72091 declarations (plus 60603 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 21 errors in 73490 declarations (plus 61357 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsDataBinder` linter reports:
 UNUSED EXPLICIT DATA/TYPE BINDERS FOUND. Bind physical objects genuinely into the specification or remove the vacuous parameter.
@@ -396,7 +386,7 @@ info: partialDomainJunk: total=3089 noTP=2602 Nat.sub=233 div=1690 inv=372 Real.
 #ratchet_partial_domain_junk "pins/partial_domain_junk.txt"
 
 /--
-info: simp_and_instances: userSimpAll=3912 userSimpNoTP=1380 simpAll=6009 scopedSimp=14 mathlibInstAll=602 mathlibInstNoTP=368 scopedInst=69
+info: simp_and_instances: userSimpAll=3912 userSimpNoTP=1380 simpAll=6009 scopedSimp=14 mathlibInstAll=602 mathlibInstNoTP=368 scopedInst=78
 -/
 #guard_msgs (whitespace := lax) in
 #ratchet_simp_and_mathlib_instances
@@ -516,6 +506,7 @@ assert_live_axiom_inventory_matches_env
 assert_vendored_axiom_inventory_matches_env
 assert_vendored_elliptic_pde_zero_sorry
 assert_vendored_openai_pi_exponent_zero_sorry
+assert_vendored_reconstruction_zero_sorry
 assert_native_axioms_confined
 assert_nolint_and_underscore_hyps_confined
 

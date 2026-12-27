@@ -216,7 +216,7 @@ theorem os_reconstruction_with_mass_gap_unconditional
       Nonempty (HermitianCyclicFields qft) ∧ qft.isNontrivial ∧ qft.hasMassGap Δ ∧
         OSSchwartz.SchwingerTie S qft := by
   obtain ⟨H, hnag, hips, hcs, qft, hF, hnt, hgap_w, htie⟩ :=
-    os_reconstruction_with_mass_gap_and_nontriviality_axiom S Δ hΔ hS hgap hconnected
+    os_reconstruction_with_mass_gap_and_nontriviality S Δ hΔ hS hgap hconnected
   exact ⟨H, hnag, hips, hcs, qft, hF, hnt, hgap_w, htie⟩
 
 end PhysProof
