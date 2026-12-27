@@ -511,13 +511,13 @@ private def checkOpaquePropField (declName : Name) : MetaM (Option MessageData) 
     placeholder behind an explicit parameter; delete the placeholder or replace it \
     with a concrete mathematical definition. This linter is unsuppressable."
 
-/-- Build-gated unsuppressable linter forbidding structures, typeclasses, and
-`class inductive` declarations whose fields (public or private), constructor
-indices, or transitively unfolded project `abbrev`/`def`/`inductive` wrappers
-reference any project `opaque ... : ... → Prop` (including universe-polymorphic
-`Sort u` instantiated at `Prop`, `let`-bound types, `outParam`, compound
-`Prop`s, and `Subtype` predicates). Blocks laundering unproved `.placeholder`
-axioms into typeclass hypotheses. -/
+/-- Unsuppressable linter reporting structures, typeclasses, and
+`class inductive` declarations whose type, fields (public or private),
+constructor indices, or transitively unfolded project `abbrev`/`def`/`inductive`
+wrappers mention any project `opaque ... : ... → Prop` (including
+universe-polymorphic `Sort u` instantiated at `Prop`, `let`-bound types,
+`outParam`, compound `Prop`s, and `Subtype` predicates). Does not check plain
+`axiom` fields, non-class inductive types, or ordinary theorem hypotheses. -/
 @[env_linter] public def opaquePropField : Batteries.Linter where
   test := checkOpaquePropField
   noErrorsFound := "No structures or typeclasses with opaque Prop placeholder fields \
