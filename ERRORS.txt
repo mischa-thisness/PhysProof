@@ -1,0 +1,55 @@
+branch claude/burst-causal-action
+commit f5a0c2ec0ce7e40cbd5083110a74a2df91bd5410
+base   14e207be0d15c297ee5f72fcd08ba22d1d04ff67
+
+PASS  PhysProof/Foundations/Pregeometry/BenincasaDowkerTwoDimensionalDAlembertian.lean  65s
+PASS  PhysProof/Foundations/Pregeometry/BenincasaDowkerTwoDimensionalIntegrals.lean  3s
+PASS  PhysProof/Foundations/Pregeometry/BenincasaDowkerTwoDimensionalLimit.lean  3s
+FAIL  PhysProof/Foundations/Pregeometry/ConformallyFlatLayerKernel.lean  4s rc=1
+
+passed 3, failed 1
+
+
+######## PhysProof/Foundations/Pregeometry/ConformallyFlatLayerKernel.lean
+info: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerKernel.lean:29:2: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+error: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerKernel.lean:25:70: unsolved goals
+ξ : ℝ
+h :
+  HasDerivAt (fun x ↦ (-((fun x ↦ x) * fun x ↦ Real.exp ((-fun x ↦ x) x))) x / 2)
+    (-(1 * Real.exp ((-fun x ↦ x) ξ) + ξ * (Real.exp ((-fun x ↦ x) ξ) * -1)) / 2) ξ
+⊢ Real.exp ((-fun x ↦ x) ξ) * (-1 / 2) + Real.exp ((-fun x ↦ x) ξ) * ξ * (1 / 2) =
+    ξ * Real.exp (-ξ) * (1 / 2) + Real.exp (-ξ) * (-1 / 2)
+info: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerKernel.lean:35:2: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+error: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerKernel.lean:31:71: unsolved goals
+ξ : ℝ
+h :
+  HasDerivAt (fun x ↦ ((fun x ↦ Real.exp ((-fun x ↦ x) x)) * fun x ↦ x - 1) x / 2)
+    ((Real.exp ((-fun x ↦ x) ξ) * -1 * (ξ - 1) + Real.exp ((-fun x ↦ x) ξ) * 1) / 2) ξ
+⊢ Real.exp ((-fun x ↦ x) ξ) + Real.exp ((-fun x ↦ x) ξ) * ξ * (-1 / 2) = ξ * Real.exp (-ξ) * (-1 / 2) + Real.exp (-ξ)
+info: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerKernel.lean:41:2: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+error: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerKernel.lean:37:73: unsolved goals
+ξ : ℝ
+h :
+  HasDerivAt ((fun x ↦ Real.exp ((-fun x ↦ x) x)) * fun x ↦ 1 - x / 2)
+    (Real.exp ((-fun x ↦ x) ξ) * -1 * (1 - ξ / 2) + Real.exp ((-fun x ↦ x) ξ) * -(1 / 2)) ξ
+⊢ Real.exp ((-fun x ↦ x) ξ) * (-3 / 2) + Real.exp ((-fun x ↦ x) ξ) * ξ * (1 / 2) =
+    ξ * Real.exp (-ξ) * (1 / 2) + Real.exp (-ξ) * (-3 / 2)
+Some required targets logged failures:
+- PhysProof.Foundations.Pregeometry.ConformallyFlatLayerKernel
+error: build failed
+
