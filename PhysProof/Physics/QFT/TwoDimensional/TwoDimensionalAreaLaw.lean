@@ -1187,9 +1187,12 @@ theorem su2_irreducible : IsIrreducible su2Fundamental := by
     convert h2 using 1
     ext i
     fin_cases i
-    · simp [← mul_assoc]
+    · change v 0 = (1 / 2 : ℂ) * (v 0 - Complex.I * (Complex.I * v 0))
+      rw [← mul_assoc, Complex.I_mul_I]
       ring
-    · simp [← mul_assoc]
+    · change (0 : ℂ) = (1 / 2 : ℂ) * (v 1 - Complex.I * (-Complex.I * v 1))
+      rw [← mul_assoc, mul_neg, Complex.I_mul_I]
+      ring
   have hrot : ∀ v ∈ U, (![v 1, -v 0] : Fin 2 → ℂ) ∈ U := by
     intro v hv
     have h1 := hU su2Rotation v hv
