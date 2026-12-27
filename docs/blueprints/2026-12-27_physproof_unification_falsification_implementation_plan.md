@@ -209,7 +209,7 @@ All Lean compilation runs on **cloud CPU High-RAM** (`physproof-colab` for singl
 
 2. **Council Gate 1 (Unbundled Wave 1A Purge & Constant Pre-Change Axiom Count Check):**
    ```bash
-   BASE_COUNT=$(git show HEAD:PhysProof/Axioms/LiveAxiomInventory.lean | sed -nE 's/.*allLiveAxiomCount = ([0-9]+).*/\1/p' | head -n 1)
+   export BASE_COUNT=$(git show "$(git merge-base origin/main HEAD)":PhysProof/Axioms/LiveAxiomInventory.lean | sed -nE 's/.*allLiveAxiomCount = ([0-9]+).*/\1/p' | head -n 1)
    python3 -c 'import os,pathlib,re,sys; base=os.environ["BASE_COUNT"]; names="bousso_covariant_entropy_bound_unconditional casini_bekenstein_from_relative_entropy_unconditional holographic_principle_unconditional entanglement_is_geometry_unconditional bits_to_geometry_unconditional geometry_to_gravity_unconditional gravity_to_matter_unconditional the_bootstrap_unconditional universe_bit_count_bound_unconditional pregeometry_thesis_unconditional bmv_witness_requires_locc all_reductions_are_physical".split(); pat=re.compile(r"\b(?:"+"|".join(names)+r")\b|0 ≤ S ∧ 0 ≤ A ∧ S ≤ A / \(4 \* G\)|0 < kT_ln2|reductionPhysicsCorrespondence r\)\.length"); files=[p for p in pathlib.Path("PhysProof").rglob("*") if p.is_file() and p.suffix in (".lean",".txt")]; bad=[f"{p}:{i}: {l.strip()}" for p in files for i,l in enumerate(p.read_text(encoding="utf-8").splitlines(),1) if pat.search(l)]; inv=pathlib.Path("PhysProof/Axioms/LiveAxiomInventory.lean").read_text(encoding="utf-8"); bad+=[] if f"allLiveAxiomCount = {base}" in inv else [f"axiom count drifted from pre-change baseline {base}"]; print("\n".join(bad) or f"PASS: purge complete at constant {base} axioms"); sys.exit(bool(bad))'
    ```
 
