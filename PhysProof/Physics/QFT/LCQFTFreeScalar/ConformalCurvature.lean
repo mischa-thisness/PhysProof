@@ -2,7 +2,7 @@ import PhysProof.Physics.QFT.LCQFTFreeScalar.ConformalRegion
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
-/-! Scalar curvature of conformally flat 1+1D metrics — Computed from Christoffel symbols; examples: a de Sitter patch, universes with a time-dependent scale factor, a Gaussian plane. -/
+/-! Scalar curvature of conformally flat 1+1D metrics — From Christoffel symbols; examples: a de Sitter patch, universes with a time-dependent scale factor, a Gaussian plane. -/
 
 noncomputable section
 
