@@ -3,6 +3,7 @@ import Mathlib.LinearAlgebra.BilinearForm.Basic
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.Topology.Algebra.Order.Field
 import Mathlib.Topology.Instances.Real.Lemmas
+import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Positivity
@@ -138,7 +139,8 @@ theorem IsLorentzForm.pos_of_orthogonal {g : LinearMap.BilinForm ℝ V} (hg : Is
   have h7 : 0 < -(a ^ 2 * g t t) * (b ^ 2 * g t t + g r r) := by
     rw [h5] at h4
     linarith
-  have h8 := pos_of_mul_pos_left h7 (by nlinarith [sq_nonneg a])
+  have h9 : 0 < a ^ 2 := by positivity
+  have h8 := (mul_pos_iff_of_pos_left (neg_pos.2 (mul_neg_of_pos_of_neg h9 ht))).1 h7
   linarith
 
 theorem IsLorentzForm.neg_of_future {g : LinearMap.BilinForm ℝ V} (hg : IsLorentzForm g)
@@ -257,9 +259,8 @@ theorem scale_pos_of_finrank [FiniteDimensional ℝ V] (hd : 3 ≤ Module.finran
   obtain ⟨-, r, hr, hpos'⟩ := hh
   obtain ⟨v, hv, h0⟩ := (Submodule.ne_bot_iff _).1 (LinearMap.ker_ne_bot_of_finrank_lt
     (f := (g t).prod (h r)) (by rw [Module.finrank_prod, Module.finrank_self]; omega))
-  rw [LinearMap.mem_ker, LinearMap.prod_apply, Pi.prod, Prod.mk_eq_zero] at hv
-  have h1 := hpos v hv.1 h0
-  have h2 := hpos' v hv.2 h0
+  have h1 := hpos v (congrArg Prod.fst (LinearMap.mem_ker.1 hv)) h0
+  have h2 := hpos' v (congrArg Prod.snd (LinearMap.mem_ker.1 hv)) h0
   rw [hc, LinearMap.smul_apply, LinearMap.smul_apply, smul_eq_mul] at h2
   exact pos_of_mul_pos_left h2 h1.le
 
