@@ -100,9 +100,10 @@ theorem continuous_schwartz_translate [ProperSpace V] [NormedSpace ℂ F]
       nlinarith [norm_nonneg (v - b)]
     calc ‖v‖ ^ k * ‖iteratedFDeriv ℝ n f (v - b)‖
         ≤ ((1 + A) * (1 + ‖v - b‖)) ^ k * ‖iteratedFDeriv ℝ n f (v - b)‖ := by gcongr
-      _ = (1 + A) ^ k * ((1 + ‖v - b‖) ^ k * ‖iteratedFDeriv ℝ n f (v - b)‖) := by ring
+      _ = (1 + A) ^ k * ((1 + ‖v - b‖) ^ k * ‖iteratedFDeriv ℝ n f (v - b)‖) := by
+          rw [mul_pow, mul_assoc]
       _ ≤ _ := by
-          gcongr
+          refine mul_le_mul_of_nonneg_left ?_ (by positivity)
           exact one_add_le_sup_seminorm_apply (𝕜 := ℝ) (m := (k, n)) le_rfl le_rfl f (v - b)
 
 theorem continuous_schwartz_isometry_orbit [ProperSpace V] (f : 𝓢(V, F))
@@ -135,7 +136,8 @@ theorem continuous_schwartz_isometry_orbit [ProperSpace V] (f : 𝓢(V, F))
         ‖iteratedFDeriv ℝ n f (L g v)‖ := by
       refine (ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _).trans ?_
       refine mul_le_of_le_one_right (norm_nonneg _) ?_
-      exact Finset.prod_le_one (fun _ _ => norm_nonneg _) fun _ _ => hLn
+      rw [Finset.prod_const]
+      exact pow_le_one₀ (norm_nonneg _) hLn
     calc ‖v‖ ^ k * _ ≤ ‖L g v‖ ^ k * ‖iteratedFDeriv ℝ n f (L g v)‖ := by
           rw [hiso]
           gcongr
