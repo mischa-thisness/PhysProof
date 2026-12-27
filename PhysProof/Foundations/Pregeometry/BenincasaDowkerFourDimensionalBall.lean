@@ -27,7 +27,8 @@ theorem sprinkledLayerSum_eq_sum_filter (φ : Event4 → ℝ) (x : Event4) (k n 
   · by_cases h2 : ((Finset.range n).filter (fun j => z j ∈ openInterval (z i) x)).card = k
     · rw [indicator_of_mem h1, if_pos h2, if_pos ⟨h1, h2⟩, mul_one]
     · rw [if_neg h2, if_neg (fun h => h2 h.2), mul_zero]
-  · rw [indicator_of_notMem h1, if_neg (fun h => h1 h.1), zero_mul]
+  · rw [indicator_of_notMem h1, zero_mul]
+    exact (if_neg fun h => h1 h.1).symm
 
 theorem isFiniteMeasure_ball (R : ℝ) :
     IsFiniteMeasure ((volume : Measure Event4).restrict (Metric.closedBall 0 R)) := by
