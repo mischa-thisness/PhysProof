@@ -10,7 +10,7 @@ import Mathlib.Tactic
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! 3D BCC QCA Diagonal LIV Bounds — GRB 221009A Darboux factors, D'Ariano-Perinotti Weyl vs comparison product-cosine [1,1,1] diagonal group velocities (vanishing on coordinate planes), and LHAASO 2024 lag inequalities. -/
+/-! Grid Formulas and Burst Delays — One published and one comparison cosine formula: speeds along the cube diagonal, light as a pair of half-momentum particles, and delays with the grid scale set to the Planck energy. -/
 
 set_option linter.style.longLine false
 
@@ -439,29 +439,6 @@ theorem bccWeyl_parity_even_on_coordinate_planes :
   · intro k
     unfold bccWeylCosDisp
     simp
-
-theorem linear_lag_gt_lhaaso_limit_of_scale_le_sqrt3_planck (E E_eff H₀ : ℝ)
-    (hE : 0 < E) (hEff : 0 < E_eff) (hH₀ : 0 < H₀)
-    (hBcc : E_eff ^ 2 ≤ 3 * planckEnergyGeV ^ 2) :
-    livCosmologicalLag 1 E lhaasoEqg1GeV H₀ grb221009aRedshift <
-      livCosmologicalLag 1 E E_eff H₀ grb221009aRedshift := by
-  have hk1 : 0 < kappaIntegral 1 grb221009aRedshift := by
-    obtain ⟨h1lo, _⟩ := kappa1_grb221009a_darboux_bounds
-    linarith
-  have hPl_pos : 0 < planckEnergyGeV := by unfold planckEnergyGeV; positivity
-  have hLh1_pos : 0 < lhaasoEqg1GeV := by unfold lhaasoEqg1GeV; positivity
-  have hsq : 3 * planckEnergyGeV ^ 2 < lhaasoEqg1GeV ^ 2 := by
-    unfold planckEnergyGeV lhaasoEqg1GeV
-    norm_num
-  have hlt_scale : E_eff < lhaasoEqg1GeV := by
-    nlinarith
-  unfold livCosmologicalLag
-  simp only [Nat.cast_one, pow_one]
-  have hcoef : (1 + (1 : ℝ)) / 2 = 1 := by norm_num
-  rw [hcoef, one_mul, one_mul]
-  have hkH : 0 < kappaIntegral 1 grb221009aRedshift / H₀ := div_pos hk1 hH₀
-  have hdiv : E / lhaasoEqg1GeV < E / E_eff := div_lt_div_of_pos_left hE hEff hlt_scale
-  exact mul_lt_mul_of_pos_right hdiv hkH
 
 theorem quadratic_lag_lt_lhaaso_limit_of_planck_le_scale (E E_eff H₀ : ℝ)
     (hE : 0 < E) (hH₀ : 0 < H₀) (hEff : planckEnergyGeV ≤ E_eff) :
@@ -1156,7 +1133,7 @@ theorem productCosDiagonal_derived_quadratic_slope_and_bound :
       nlinarith [sq_nonneg q]
     nlinarith [hq2_eq, sq_nonneg q]
 
-theorem derived_bcc_diagonal_lhaaso_grb221009a_bridge (E H₀ : ℝ) (hE : 0 < E) (hH₀ : 0 < H₀) :
+private lemma weyl_and_product_cos_diagonal_lags (E H₀ : ℝ) (hE : 0 < E) (hH₀ : 0 < H₀) :
     3 * livCosmologicalLag 1 E lhaasoEqg1GeV H₀ grb221009aRedshift <
       livCosmologicalLag 1 E bccWeylDiagonalDerivedEqg1GeV H₀ grb221009aRedshift ∧
     (53080000 : ℝ) ^ 2 * livCosmologicalLag 2 E productCosDiagonalDerivedEqg2GeV H₀ grb221009aRedshift <
@@ -1273,32 +1250,144 @@ theorem derived_bcc_diagonal_lhaaso_grb221009a_bridge (E H₀ : ℝ) (hE : 0 < E
       norm_num
     linarith
 
+noncomputable def bccPhotonPairDiagonalSubOmegaAtK (k : ℝ) : ℝ :=
+  2 * bccWeylDiagonalSubOmegaAtK (k / 2)
+
+noncomputable def bccPhotonPairDiagonalEqg1GeV : ℝ := 3 * Real.sqrt 3 * planckEnergyGeV
+
+theorem bccPhotonPairDiagonalSubOmegaAtK_hasDerivAt {k : ℝ} (hk0 : 0 < k) (hk2 : k ≤ 2) :
+    HasDerivAt bccPhotonPairDiagonalSubOmegaAtK (bccWeylDiagonalSubGroupVelAtK (k / 2)) k := by
+  have h := bccWeylDiagonalSubOmegaAtK_hasDerivAt (k := k / 2) (by linarith) (by linarith)
+  have h2 : HasDerivAt (fun x : ℝ => x / 2) (1 / 2) k := by
+    simpa using (hasDerivAt_id k).div_const 2
+  have h3 := (HasDerivAt.comp k h h2).const_mul 2
+  have he : 2 * (bccWeylDiagonalSubGroupVelAtK (k / 2) * (1 / 2)) =
+      bccWeylDiagonalSubGroupVelAtK (k / 2) := by ring
+  rw [he] at h3
+  exact h3
+
+theorem bccPhotonPairDiagonal_linear_slope_and_bound :
+    (∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧ ∀ k : ℝ, 0 < k → k < δ →
+      |(1 - bccWeylDiagonalSubGroupVelAtK (k / 2)) * bccPhotonPairDiagonalEqg1GeV -
+        k * planckEnergyGeV| ≤ ε * (k * bccPhotonPairDiagonalEqg1GeV)) ∧
+    (∀ k : ℝ, 0 < k → 2 * k ≤ 3 →
+      k * planckEnergyGeV ≤
+        (1 - bccWeylDiagonalSubGroupVelAtK (k / 2)) * bccPhotonPairDiagonalEqg1GeV) := by
+  have hscale : bccPhotonPairDiagonalEqg1GeV = 2 * bccWeylDiagonalDerivedEqg1GeV := by
+    unfold bccPhotonPairDiagonalEqg1GeV bccWeylDiagonalDerivedEqg1GeV
+    ring
+  have hE : 0 < bccWeylDiagonalDerivedEqg1GeV := by
+    unfold bccWeylDiagonalDerivedEqg1GeV planckEnergyGeV
+    positivity
+  obtain ⟨hlim, hbd⟩ := bccWeylDiagonal_derived_linear_slope_and_bound
+  constructor
+  · intro ε hε
+    obtain ⟨δ, hδ, h⟩ := hlim ε hε
+    refine ⟨2 * δ, by linarith, fun k hk0 hkδ => ?_⟩
+    have hk := h (k / 2) (by linarith) (by linarith)
+    rw [hscale]
+    have hkey : (1 - bccWeylDiagonalSubGroupVelAtK (k / 2)) *
+        (2 * bccWeylDiagonalDerivedEqg1GeV) - k * planckEnergyGeV =
+        2 * ((1 - bccWeylDiagonalSubGroupVelAtK (k / 2)) * bccWeylDiagonalDerivedEqg1GeV -
+          k / 2 * planckEnergyGeV) := by ring
+    rw [hkey, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+    linarith [show 2 * (ε * (k / 2 * bccWeylDiagonalDerivedEqg1GeV)) =
+      ε * (k * bccWeylDiagonalDerivedEqg1GeV) by ring,
+      show ε * (k * (2 * bccWeylDiagonalDerivedEqg1GeV)) =
+      2 * (ε * (k * bccWeylDiagonalDerivedEqg1GeV)) by ring,
+      show 0 < ε * (k * bccWeylDiagonalDerivedEqg1GeV) by positivity]
+  · intro k hk0 hk
+    have := hbd (k / 2) (by linarith) (by linarith)
+    rw [hscale]
+    linarith
+
+theorem linear_lag_gt_lhaaso_limit_of_scale_le_three_sqrt3_planck (E E_eff H₀ : ℝ)
+    (hE : 0 < E) (hEff : 0 < E_eff) (hH₀ : 0 < H₀)
+    (hBcc : E_eff ^ 2 ≤ 27 * planckEnergyGeV ^ 2) :
+    3 / 2 * livCosmologicalLag 1 E lhaasoEqg1GeV H₀ grb221009aRedshift <
+      livCosmologicalLag 1 E E_eff H₀ grb221009aRedshift := by
+  have hk1 : 0 < kappaIntegral 1 grb221009aRedshift := by
+    obtain ⟨h1lo, _⟩ := kappa1_grb221009a_darboux_bounds
+    linarith
+  have hLh1_pos : 0 < lhaasoEqg1GeV := by unfold lhaasoEqg1GeV; positivity
+  have hsq : (3 / 2) ^ 2 * (27 * planckEnergyGeV ^ 2) < lhaasoEqg1GeV ^ 2 := by
+    unfold planckEnergyGeV lhaasoEqg1GeV
+    norm_num
+  have hlt : 3 / 2 * E_eff < lhaasoEqg1GeV := by
+    nlinarith
+  unfold livCosmologicalLag
+  simp only [Nat.cast_one, pow_one]
+  have hkH : 0 < kappaIntegral 1 grb221009aRedshift / H₀ := div_pos hk1 hH₀
+  have hdiv : 3 / 2 * (E / lhaasoEqg1GeV) < E / E_eff := by
+    rw [← mul_div_assoc, div_lt_div_iff₀ hLh1_pos hEff]
+    nlinarith
+  nlinarith [mul_lt_mul_of_pos_right hdiv hkH]
+
+theorem linear_lag_photon_pair_diagonal_gt_lhaaso_limit (E H₀ : ℝ) (hE : 0 < E) (hH₀ : 0 < H₀) :
+    3 / 2 * livCosmologicalLag 1 E lhaasoEqg1GeV H₀ grb221009aRedshift <
+      livCosmologicalLag 1 E bccPhotonPairDiagonalEqg1GeV H₀ grb221009aRedshift := by
+  refine linear_lag_gt_lhaaso_limit_of_scale_le_three_sqrt3_planck E _ H₀ hE ?_ hH₀ ?_
+  · unfold bccPhotonPairDiagonalEqg1GeV planckEnergyGeV
+    positivity
+  · unfold bccPhotonPairDiagonalEqg1GeV
+    rw [mul_pow, mul_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)]
+    apply le_of_eq
+    ring
+
+theorem photon_pair_and_product_cos_diagonal_lags (E H₀ : ℝ) (hE : 0 < E) (hH₀ : 0 < H₀) :
+    3 / 2 * livCosmologicalLag 1 E lhaasoEqg1GeV H₀ grb221009aRedshift <
+      livCosmologicalLag 1 E bccPhotonPairDiagonalEqg1GeV H₀ grb221009aRedshift ∧
+    (53080000 : ℝ) ^ 2 * livCosmologicalLag 2 E productCosDiagonalDerivedEqg2GeV H₀ grb221009aRedshift <
+      livCosmologicalLag 2 E lhaasoEqg2GeV H₀ grb221009aRedshift ∧
+    (5 * 10 ^ 14 : ℝ) * livCosmologicalLag 2 13000 productCosDiagonalDerivedEqg2GeV H₀ grb221009aRedshift <
+      livCosmologicalLag 1 13000 bccPhotonPairDiagonalEqg1GeV H₀ grb221009aRedshift := by
+  obtain ⟨_, h2, h3⟩ := weyl_and_product_cos_diagonal_lags E H₀ hE hH₀
+  refine ⟨linear_lag_photon_pair_diagonal_gt_lhaaso_limit E H₀ hE hH₀, h2, ?_⟩
+  have hhalf : livCosmologicalLag 1 13000 bccWeylDiagonalDerivedEqg1GeV H₀ grb221009aRedshift =
+      2 * livCosmologicalLag 1 13000 bccPhotonPairDiagonalEqg1GeV H₀ grb221009aRedshift := by
+    have hscale : bccPhotonPairDiagonalEqg1GeV = 2 * bccWeylDiagonalDerivedEqg1GeV := by
+      unfold bccPhotonPairDiagonalEqg1GeV bccWeylDiagonalDerivedEqg1GeV
+      ring
+    unfold livCosmologicalLag
+    rw [hscale]
+    simp only [Nat.cast_one, pow_one]
+    rw [mul_comm 2 bccWeylDiagonalDerivedEqg1GeV, ← div_div]
+    ring
+  rw [hhalf] at h3
+  linarith
+
 assert_no_sorry kappa1_grb221009a_darboux_bounds
 assert_no_sorry kappa2_grb221009a_darboux_bounds
 assert_no_sorry kappa1_lt_kappa2_grb221009a
 assert_no_sorry bcc_weyl_cos_odd_and_product_cos_even
 assert_no_sorry bccWeyl_parity_even_on_coordinate_planes
-assert_no_sorry linear_lag_gt_lhaaso_limit_of_scale_le_sqrt3_planck
 assert_no_sorry quadratic_lag_lt_lhaaso_limit_of_planck_le_scale
 assert_no_sorry quadratic_lag_lt_linear_lag_at_13tev
 assert_no_sorry bccWeylDiagonalSubOmegaAtK_hasDerivAt
 assert_no_sorry productCosDiagonalOmegaAtK_hasDerivAt
 assert_no_sorry bccWeylDiagonal_derived_linear_slope_and_bound
 assert_no_sorry productCosDiagonal_derived_quadratic_slope_and_bound
-assert_no_sorry derived_bcc_diagonal_lhaaso_grb221009a_bridge
+assert_no_sorry bccPhotonPairDiagonalSubOmegaAtK_hasDerivAt
+assert_no_sorry bccPhotonPairDiagonal_linear_slope_and_bound
+assert_no_sorry linear_lag_gt_lhaaso_limit_of_scale_le_three_sqrt3_planck
+assert_no_sorry linear_lag_photon_pair_diagonal_gt_lhaaso_limit
+assert_no_sorry photon_pair_and_product_cos_diagonal_lags
 
 assert_pure_kernel kappa1_grb221009a_darboux_bounds
 assert_pure_kernel kappa2_grb221009a_darboux_bounds
 assert_pure_kernel kappa1_lt_kappa2_grb221009a
 assert_pure_kernel bcc_weyl_cos_odd_and_product_cos_even
 assert_pure_kernel bccWeyl_parity_even_on_coordinate_planes
-assert_pure_kernel linear_lag_gt_lhaaso_limit_of_scale_le_sqrt3_planck
 assert_pure_kernel quadratic_lag_lt_lhaaso_limit_of_planck_le_scale
 assert_pure_kernel quadratic_lag_lt_linear_lag_at_13tev
 assert_pure_kernel bccWeylDiagonalSubOmegaAtK_hasDerivAt
 assert_pure_kernel productCosDiagonalOmegaAtK_hasDerivAt
 assert_pure_kernel bccWeylDiagonal_derived_linear_slope_and_bound
 assert_pure_kernel productCosDiagonal_derived_quadratic_slope_and_bound
-assert_pure_kernel derived_bcc_diagonal_lhaaso_grb221009a_bridge
+assert_pure_kernel bccPhotonPairDiagonalSubOmegaAtK_hasDerivAt
+assert_pure_kernel bccPhotonPairDiagonal_linear_slope_and_bound
+assert_pure_kernel linear_lag_gt_lhaaso_limit_of_scale_le_three_sqrt3_planck
+assert_pure_kernel linear_lag_photon_pair_diagonal_gt_lhaaso_limit
+assert_pure_kernel photon_pair_and_product_cos_diagonal_lags
 
 end PhysProof.Physics.QuantumGravity.QuadraticQCALIV
