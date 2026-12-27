@@ -5,7 +5,7 @@ import PhysProof.Physics.Quantum.HilbertSpaceQM
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Foundations.AlgorithmicInfo.AlgorithmicProbability
 
-/-! Born Rule from Bits — Deriving the Born rule (p = |ψ|²) from algorithmic probability — the deepest form of "It from Bit" where probability itself emerges from computation. -/
+/-! Born Rule and Algorithmic Probability — If a computable measure already equals |ψ|², the Solomonoff prior dominates it up to a constant. The Born rule is an assumption or a definition here; it is not derived. -/
 
 namespace PhysProof
 

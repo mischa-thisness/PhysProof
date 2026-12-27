@@ -4,7 +4,7 @@ import PhysProof.Foundations.Pregeometry.ReggeCalculus
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Spinfoam Models: Path Integral for Loop Quantum Gravity — A spinfoam is a 2-complex with faces labeled by spins and edges by intertwiners. -/
+/-! Spinfoam Models: 2-Complexes with Spins — Defines a 2-complex with faces labelled by spins. The claims on boundary, amplitudes, Regge limit, partition function and cosmological constant are placeholders without content. -/
 
 namespace PhysProof.Pregeometry
 

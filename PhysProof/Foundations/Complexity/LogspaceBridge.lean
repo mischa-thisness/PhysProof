@@ -1,7 +1,7 @@
 import OAI.Computability.Logspace.Equality
 import PhysProof.Util.AssertPureKernel
 
-/-! Exact Logarithmic-Space Derandomization Bridge — Unconditional collapse `L = RL = BPL` for deterministic and randomized logspace. -/
+/-! Exact Logarithmic-Space Derandomization Bridge — Re-exports OpenAI's vendored Lean proof that `L = RL = BPL` for multi-tape machines with polynomial-time randomized halting. No new proof here. -/
 
 namespace PhysProof.Foundations.Complexity.Logspace
 

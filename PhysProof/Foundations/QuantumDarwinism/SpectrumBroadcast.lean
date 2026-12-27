@@ -1,7 +1,7 @@
 import PhysProof.Foundations.QuantumDarwinism.Redundancy
 import Mathlib.Util.AssertNoSorry
 
-/-! Spectrum Broadcast — The strongest mathematical criterion for when quantum systems become objectively classical. -/
+/-! Spectrum Broadcast Structures — Defines the structure; its properties are read off from its fields. `quantumDiscord` here is a stand-in that is always zero, and `low_discord` is a bound on mutual information. -/
 
 set_option linter.style.longLine false
 

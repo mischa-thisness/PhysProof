@@ -23,7 +23,7 @@ module
 
 public import PhysProof.ThirdParty.DeepMind.ConstructorTheory.PossibleTasks
 
-/-! Symmetric Monoidal Category of Possible Tasks and Concrete Subcategories — This module formalizes the symmetric monoidal category `(C, Σ, Γ)^✓` of possible tasks and its. -/
+/-! Symmetric Monoidal Category of Possible Tasks — Formalizes the symmetric monoidal category `(C, Σ, Γ)^✓` of possible tasks, its functor to relations, and concrete subcategories (arXiv:2401.05364v1). -/
 
 public section
 

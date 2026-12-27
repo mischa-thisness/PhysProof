@@ -1,7 +1,7 @@
 import PhysProof.Physics.Quantum.GridOrthogonalGapFidelity
 import PhysProof.Targets.Grid.GridTwoLayerGapStability
 
-/-! Phase-insensitive local-gap separation from the two-layer output — The actual normalized circuit output has a normalized orthogonal partner with equal energy for every. -/
+/-! Phase-Insensitive Local-Gap Separation — A unit ground state with gap Δ > 0 of a 4 × 4 grid Hamiltonian with terms bounded by J has infidelity at least Δ/(80J + Δ) with the two-layer circuit output, whatever the phase. -/
 
 noncomputable section
 namespace PhysProof.GridAreaLaw

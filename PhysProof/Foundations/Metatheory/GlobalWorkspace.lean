@@ -4,7 +4,7 @@ import PhysProof.Foundations.InformationTheory.SparseSubframe
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Global Workspace (J-lens paper, compiled) — (Gurnee, Sofroniew, …, Lindsey; Transformer Circuits, 2026-07-06) compiled into a machine-checkable reception audit: what does each. -/
+/-! Global Workspace (J-lens paper) — Sorts the findings of Gurnee et al., Transformer Circuits, 2026-07-06, by hand into formalized, conditional, measured or open. The table is a judgement, not a proof of the findings. -/
 
 set_option linter.style.longLine false
 

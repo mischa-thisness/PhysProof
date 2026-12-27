@@ -1,7 +1,7 @@
 import PhysProof.Foundations.QuantumDarwinism.SpectrumBroadcastGeneralStateApproximation
 import PhysProof.Foundations.QuantumDarwinism.FiniteQuantumPGMDecoding
 
-/-! Spectrum Broadcast Strong QD Approximation — Establishes that for any finite joint density matrix `ρ: MState (ι × (a × b × c))`, without assuming a specified pointer basis, local pointer fixedness, local information saturation, full. -/
+/-! Spectrum Broadcast Strong QD Approximation — After local isometries, any finite state of a system and three fragments is close in trace distance to a spectrum broadcast structure, bounded by its strong quantum Darwinism defects. -/
 
 noncomputable section
 open scoped BigOperators RealInnerProductSpace Matrix ComplexOrder MatrixOrder Kronecker
