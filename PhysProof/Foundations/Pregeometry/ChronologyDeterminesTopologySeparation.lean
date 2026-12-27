@@ -7,7 +7,7 @@ import Mathlib.Topology.Instances.Real.Lemmas
 import Mathlib.Order.Filter.Lift
 import Mathlib.Util.AssertNoSorry
 
-/-! Chronology and Separation — With timelike paths, strong causality is equivalent to a Hausdorff Alexandrov topology and follows from reflection plus distinction, so one-sided order hypotheses make chronological isomorphisms homeomorphisms. -/
+/-! Chronology and Separation — With timelike paths, strong causality means a Hausdorff Alexandrov topology and follows from reflection plus distinction, so hypotheses on one side already make chronological isomorphisms homeomorphisms. -/
 
 namespace PhysProof.Chronology
 
