@@ -1,0 +1,24 @@
+branch claude/burst-sorries
+commit 3cf05ca2171128426343bddd799cc1f7f3c25807
+base   87dc11c5903f862425c62882127b18f743f641ce
+
+PASS  PhysProof/Foundations/Complexity/NPcoNPPartial.lean  54s
+PASS  PhysProof/Foundations/Complexity/RandomSATUpperPartial.lean  5s
+PASS  PhysProof/Foundations/Metatheory/GapAudit/AwarenessGaps.lean  46s
+FAIL  PhysProof/Foundations/Metatheory/GapAudit/MetatheoryGaps.lean  16s rc=1
+PASS  PhysProof/Targets/Grid/GridAreaLawPartial.lean  7s
+
+passed 4, failed 1
+
+
+######## PhysProof/Foundations/Metatheory/GapAudit/MetatheoryGaps.lean
+error: PhysProof/Foundations/Metatheory/GapAudit/MetatheoryGaps.lean:81:40: Application type mismatch: The argument
+  a
+has type
+  Nonempty α
+of sort `Prop` but is expected to have type
+  α
+of sort `Type` in the application
+  congrFun h a
+error: build failed
+
