@@ -1,5 +1,5 @@
 branch claude/burst-curved-field
-commit 7f2ec90882a9369cc41db81c9dd9da8ce0aea972
+commit 337c9f862dbdbf3f91b40a44f1d8f08410603ddb
 base   ebddd9989b53157e9e1cf3fe6e5105c85e26eff4
 
 PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalCurvature.lean
@@ -20,7 +20,7 @@ PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/RegionPotentialGreen.lean
 PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/RegionTimeSlice.lean
 PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/WeylAlgebra.lean
 
-passed 17, failed 0, blocked 0 (a file is blocked if a file it imports failed)  23s
+passed 17, failed 0, blocked 0 (a file is blocked if a file it imports failed)  43s
 
 
 
