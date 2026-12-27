@@ -720,6 +720,12 @@ theorem transfer_apply (t : ℝ≥0) {f : positiveTimeTestFunctions} (hf : f ∈
     D.transfer.op t (osVector rp f) = osVector rp (timeShift t f) :=
   D.shift.semigroup_apply D.vector_denseRange t ⟨f, hf⟩
 
+theorem transfer_isPositive (t : ℝ≥0) : (D.transfer.op t).IsPositive :=
+  D.transfer.op_isPositive t
+
+theorem one_sub_transfer_isPositive (t : ℝ≥0) : (1 - D.transfer.op t).IsPositive :=
+  D.transfer.one_sub_op_isPositive t
+
 def IsContinuous : Prop :=
   ∀ f ∈ D.space, Tendsto (fun t : ℝ≥0 => osForm rp f (timeShift t f)) (𝓝 0)
     (𝓝 (osForm rp f f))
@@ -743,6 +749,11 @@ def hamiltonian : OSHilbertSpace rp →ₗ.[ℝ] OSHilbertSpace rp := D.transfer
 theorem hamiltonian_nonneg (x : D.hamiltonian.domain) :
     0 ≤ inner ℝ (x : OSHilbertSpace rp) (D.hamiltonian x) :=
   D.transfer.hamiltonian_nonneg x
+
+theorem hamiltonian_transfer (s : ℝ≥0) (x : D.hamiltonian.domain) :
+    ∃ h : D.transfer.op s x ∈ D.hamiltonian.domain,
+      D.hamiltonian ⟨D.transfer.op s x, h⟩ = D.transfer.op s (D.hamiltonian x) :=
+  D.transfer.hamiltonian_op s x
 
 variable {D}
 
