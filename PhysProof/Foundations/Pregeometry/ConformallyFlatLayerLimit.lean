@@ -20,9 +20,9 @@ theorem layerMean_tendsto {a φ : ℝ × ℝ → ℝ} (ha : ContDiff ℝ ∞ a) 
   have heT := contDiff_edgeT ha hpos hφ
   have h1 := (tendsto_corner_layerG ha.continuous hpos).const_mul (edgeS a φ (1, 1))
   have h2 := tendsto_boundary_layerG ha.continuous hpos (m := fun s => dS (edgeS a φ) (s, 1))
-    ((contDiff_dS heS).continuous.comp (Continuous.prodMk continuous_id continuous_const))
+    ((contDiff_dS heS).continuous.comp (by fun_prop : Continuous fun s : ℝ => (s, (1 : ℝ))))
   have h3 := tendsto_boundary_layerG_swap ha.continuous hpos (m := fun t => edgeT a φ (1, t))
-    (heT.continuous.comp (Continuous.prodMk continuous_const continuous_id))
+    (heT.continuous.comp (by fun_prop : Continuous fun t : ℝ => ((1 : ℝ), t)))
   have h4 := tendsto_layerG_double (ha.of_le (mod_cast le_top)) hpos
     ((contDiff_dS heT).of_le (mod_cast le_top))
   have h := (((h1.sub h2).sub h3).add h4).const_mul 4
