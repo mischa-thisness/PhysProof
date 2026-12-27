@@ -18,7 +18,7 @@ PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/RegionPotentialGreen.lean
 PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/RegionTimeSlice.lean
 PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/WeylAlgebra.lean
 
-passed 15, failed 0, blocked 0 (a file is blocked if a file it imports failed)  84s
+passed 15, failed 0, blocked 0 (a file is blocked if a file it imports failed)  182s
 
 
 
