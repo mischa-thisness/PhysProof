@@ -172,6 +172,13 @@ import PhysProof.Foundations.BennettReversibility
 import PhysProof.Foundations.InformationThermodynamics.WassersteinLandauerBridge
 import PhysProof.Foundations.QuantumDarwinism.EnvironmentRecordDecoherence
 import PhysProof.Analysis.ModularTheory.ModularCrossedProduct
+import PhysProof.Algebra.LieGroup.SU2Wigner6j
+import PhysProof.Foundations.Pregeometry.BarrettCrane10j
+import PhysProof.Foundations.Pregeometry.BenincasaDowkerTwoDimensionalDAlembertian
+import PhysProof.Foundations.Pregeometry.BenincasaDowkerTwoDimensionalLimit
+import PhysProof.Foundations.Pregeometry.KleitmanRothschildAsymptotics
+import PhysProof.Foundations.Pregeometry.SpinfoamBoundaryExamples
+import PhysProof.Physics.QFT.LCQFTFreeScalar.Minkowski2LCQFT
 
 /-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 241 root headlines (280 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
 
@@ -1918,6 +1925,105 @@ headline_scope PhysProof.ThirdParty.DeepMind.Chaitin.not_thm_con
   (axioms := [])
   (not_verified := "Arbitrary r.e. extensions of PA beyond the specific formalized combinatory arithmetic system T of arXiv:2606.12462.")
 
+headline_scope PhysProof.Pregeometry.KleitmanRothschild.kleitman_rothschild_leading_order
+  (pillar := "gravity-holography")
+  (source := "Kleitman-Rothschild (1970, 1975): the number P_n of labeled partial orders on n elements \
+    satisfies log2(P_n) / n^2 -> 1/4 as n -> infinity.")
+  (grade := clauses "leading-order log2 P_n = n^2/4 + o(n^2)")
+  (axioms := [])
+  (not_verified := "Refined 3n/2 + O(log n) term, 3-layer poset dominance, non-T0 topologies/preorders, \
+    unlabeled posets, and polynomial o(n^2) rate.")
+
+headline_scope PhysProof.Pregeometry.KleitmanRothschild.erdos_kleitman_rothschild_leading_order
+  (pillar := "gravity-holography")
+  (source := "Erdos-Kleitman-Rothschild (1976): the number T_n of labeled triangle-free simple graphs \
+    on n vertices satisfies log2(T_n) / n^2 -> 1/4 as n -> infinity.")
+  (grade := clauses "leading-order log2 T_n = n^2/4 + o(n^2)")
+  (axioms := [])
+  (not_verified := "Bipartite dominance (almost all triangle-free graphs are bipartite), general \
+    K_r-free graphs (r >= 4), and explicit subquadratic error rate.")
+
+headline_scope PhysProof.SU2Wigner6j.recoupling6j_eq_racah6j
+  (pillar := "qft-gauge-geometry")
+  (source := "Racah (1942), Edmonds (1957), Varshalovich et al. (1988): native SU(2) unitary recoupling 6j equals Racah's explicit factorial formula for all half-integer spins.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.SU2Wigner6j.wigner6j_orthogonality_left
+  (pillar := "qft-gauge-geometry")
+  (source := "Edmonds (1957) Eq. (6.2.9) / DLMF 34.4.3: Wigner 6j row orthogonality assuming fixed-channel triangle admissibility.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.SU2Wigner6j.wigner6j_biedenharn_elliott
+  (pillar := "qft-gauge-geometry")
+  (source := "Biedenharn (1953), Elliott (1953), Edmonds (1957) Eq. (6.2.12) / DLMF 34.5.16: unconditional Biedenharn-Elliott pentagon identity for SU(2) Wigner 6j symbols.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.LCQFT.FreeScalar.WeylCStar.map_isometry_same_univ
+  (pillar := "qft-gauge-geometry")
+  (source := "Bar-Ginoux-Pfaffle (2007, Ch. 4) / Slawny (1972): CCR Weyl C*-algebra functor sends injective symplectic maps to isometric C*-homomorphisms.")
+  (grade := clauses "regular-rep C* closure, functoriality, locality")
+  (axioms := [])
+  (not_verified := "Slawny uniqueness theorem showing all nondegenerate CCR representations yield isomorphic C*-algebras.")
+
+headline_scope PhysProof.LCQFT.FreeScalar.GreenHyperbolicMorphism.einsteinCausality
+  (pillar := "qft-gauge-geometry")
+  (source := "Brunetti-Fredenhagen-Verch (2003, Sec. 4.1) / Bar-Ginoux-Pfaffle (2007): Green-hyperbolic quantization functor satisfies Einstein causality.")
+  (grade := clauses "bundled Green operators; abstract BFV functor")
+  (axioms := [])
+  (not_verified := "GreenHyperbolicSystem is abstract on GlobHypSpacetime (topology+causal order, P untied to metric); SmoothLocCovCStarQFT has no instance; no curved PDE.")
+
+headline_scope PhysProof.LCQFT.FreeScalar.Minkowski2.freeScalar_timeSlice
+  (pillar := "qft-gauge-geometry")
+  (source := "Brunetti-Fredenhagen-Verch (2003, Sec. 4.1) / Fewster-Verch (2015): 1+1D free massless scalar LCQFT satisfies unrestricted time-slice surjectivity.")
+  (grade := special_case "1+1D flat Minkowski open causally convex regions")
+  (axioms := [])
+  (not_verified := "SmoothLocCovCStarQFT has no instance (concrete theory lives on Minkowski2Region with isometric embeddings); no curved PDE, 3+1D, or Hadamard states.")
+
+headline_scope PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.boundarySpinNetwork_gaugeTransform
+  (pillar := "gravity-holography")
+  (source := "Baez (1998), Spin Foam Models, Class. Quantum Grav. 15:1827-1858, Defs. 1-4 and Remark 3: the collared boundary of a labelled 2-complex is a spin network with a gauge-invariant evaluation.")
+  (grade := clauses "finite collared 2-graphs, matrix reps, Stokes collar")
+  (axioms := [])
+  (not_verified := "PL embeddings in R^n; compact Lie irreps; non-unitary full dual boundary; Baez Appendix B equivalence moves, associativity, and unit laws.")
+
+headline_scope PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.glue_source_eval
+  (pillar := "gravity-holography")
+  (source := "Baez (1998), Spin Foam Models, Class. Quantum Grav. 15:1827-1858, Appendix B: gluing two labelled spin foams along a matching boundary spin network preserves the outer source-boundary evaluation.")
+  (grade := clauses "source eval invariance under BoundaryMatch gluing")
+  (axioms := [])
+  (not_verified := "Target eval (separate glue_target_eval), cylinder lifts, state-sum composition, Baez equivalence moves, gluing associativity, and unit laws.")
+
+headline_scope PhysProof.Pregeometry.SpinfoamBoundary.cylinderSpinFoam_source_eval
+  (pillar := "gravity-holography")
+  (source := "Baez (1998), Spin Foam Models, Class. Quantum Grav. 15:1827-1858, Appendix B: lifting a finite spin network to a cylinder spin foam reproduces its evaluation on the source boundary.")
+  (grade := clauses "source eval of cylinder lift on finite spin networks")
+  (axioms := [])
+  (not_verified := "Target eval (separate cylinderSpinFoam_target_eval), PL embeddings, Baez equivalence moves, and left/right cylinder identity laws under gluing.")
+
+headline_scope PhysProof.Pregeometry.barrettCrane10j_perm
+  (pillar := "gravity-holography")
+  (source := "Barrett & Crane (1998), Christensen & Egan (2002): Riemannian 10j, defined by the signed 15j sum of squares (equality with Barrett's SU(2)^5 integral not proved), is S5-invariant.")
+  (grade := clauses "10j defined by the signed 15j sum of squares")
+  (axioms := [])
+  (not_verified := "Lorentzian SL(2,C) amplitudes, Barrett's (1998) SU(2)^5 Haar integral identity in Lean, multi-simplex partition functions, and large-spin Regge asymptotics.")
+
+headline_scope PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalLimit.bdAction2d_flat_diamond_continuum_limit
+  (pillar := "gravity-holography")
+  (source := "Benincasa-Dowker (2010) / Benincasa-Dowker-Schmitzer (2011) / Buck-Dowker-Jubb-Surya (2015): exact mean 1 - exp(-rho V) -> 1 (and 2 with Glaser factor) of 2D BD action on Poisson-sprinkled diamonds.")
+  (grade := special_case "flat 2D diamond Poisson mean -> 1 (Glaser -> 2)")
+  (axioms := [])
+  (not_verified := "Curved 2D or d>2 spacetimes, general non-diamond regions, variance/a.s. convergence, and smeared non-local damping.")
+
+headline_scope PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalDAlembertian.expected_discreteDAlembertian2d_tendsto_minkowskiBox
+  (pillar := "gravity-holography")
+  (source := "Benincasa-Dowker (2010): mean of the 2D discrete causal-set d'Alembertian over Poisson sprinklings on any flat 2D diamond converges to (-d_t^2 + d_x^2) phi at the future tip.")
+  (grade := special_case "flat 2D diamond mean B^(2) phi -> Box phi at tip")
+  (axioms := [])
+  (not_verified := "Curved 2D or d>2 spacetimes, fields not vanishing on the past null edges (except constants), and variance/a.s. convergence.")
+
 /--
 error: headline_scope failed: the axiom footprint of 'PhysProof.cpt_theorem_unconditional' is
 not the one written.
@@ -1975,7 +2081,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_unconditional
   (grade := whole)
   (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
 
-assert_headline_scope_count 241
+assert_headline_scope_count 255
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

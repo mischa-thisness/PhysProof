@@ -3615,4 +3615,291 @@ assert_premises_not_refutable PhysProof.QuantumDarwinism.EnvironmentRecordDecohe
 assert_premises_not_refutable PhysProof.Analysis.ModularTheory.ModularCrossedProduct.not_isFactor_crossedProduct_of_fixed_implementer
 assert_premises_not_refutable PhysProof.Pregeometry.unlabeled_bipartite_causet_card_mul_factorials_ge
 
+add_to_phys_tag "PP-9001" "KR poset log2 ~ n^2/4" PhysProof.Pregeometry.KleitmanRothschild.kleitman_rothschild_leading_order
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.KleitmanRothschild.kleitman_rothschild_leading_order
+add_to_lit_ref DOI "10.1090/S0002-9939-1970-0253944-9" "leading n^2/4 order" PhysProof.Pregeometry.KleitmanRothschild.kleitman_rothschild_leading_order
+add_to_lit_ref DOI "10.1090/S0002-9947-1975-0369090-9" "poset count leading term" PhysProof.Pregeometry.KleitmanRothschild.kleitman_rothschild_leading_order
+
+add_to_phys_tag "PP-9002" "EKR triangle-free n^2/4" PhysProof.Pregeometry.KleitmanRothschild.erdos_kleitman_rothschild_leading_order
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.KleitmanRothschild.erdos_kleitman_rothschild_leading_order
+
+assert_premises_not_refutable PhysProof.Pregeometry.KleitmanRothschild.kleitman_rothschild_leading_order
+assert_premises_not_refutable PhysProof.Pregeometry.KleitmanRothschild.erdos_kleitman_rothschild_leading_order
+
+add_to_phys_tag "PP-9003" "SU(2) 6j = Racah" PhysProof.SU2Wigner6j.recoupling6j_eq_racah6j
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.SU2Wigner6j.recoupling6j_eq_racah6j
+add_to_lit_ref BIB "Racah1942" "Racah 6j formula" PhysProof.SU2Wigner6j.recoupling6j_eq_racah6j
+add_to_lit_ref BIB "Edmonds1957" "Ch. 6 6j conventions" PhysProof.SU2Wigner6j.recoupling6j_eq_racah6j
+add_to_lit_ref BIB "Varshalovich1988" "Ch. 9 6j identities" PhysProof.SU2Wigner6j.recoupling6j_eq_racah6j
+
+add_to_phys_tag "PP-9004" "SU(2) 6j orthogonality" PhysProof.SU2Wigner6j.wigner6j_orthogonality_left
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.SU2Wigner6j.wigner6j_orthogonality_left
+add_to_lit_ref BIB "Edmonds1957" "Eq. 6.2.9 orthogonality" PhysProof.SU2Wigner6j.wigner6j_orthogonality_left
+add_to_lit_ref BIB "DLMF" "Ch. 34 Eq. 34.4.3" PhysProof.SU2Wigner6j.wigner6j_orthogonality_left
+
+add_to_phys_tag "PP-9005" "SU(2) 6j pentagon" PhysProof.SU2Wigner6j.wigner6j_biedenharn_elliott
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.SU2Wigner6j.wigner6j_biedenharn_elliott
+add_to_lit_ref BIB "Biedenharn1953" "Pentagon identity" PhysProof.SU2Wigner6j.wigner6j_biedenharn_elliott
+add_to_lit_ref BIB "Elliott1953" "Pentagon identity" PhysProof.SU2Wigner6j.wigner6j_biedenharn_elliott
+add_to_lit_ref BIB "Edmonds1957" "Eq. 6.2.12 pentagon" PhysProof.SU2Wigner6j.wigner6j_biedenharn_elliott
+add_to_lit_ref BIB "DLMF" "Ch. 34 Eq. 34.5.16" PhysProof.SU2Wigner6j.wigner6j_biedenharn_elliott
+
+def su2SpinHalfLabel : PhysProof.SU2Irreps.SpinLabel := 1
+
+theorem su2SpinHalfLabel_ne_zero : su2SpinHalfLabel ≠ 0 := by decide
+
+assert_pure_kernel su2SpinHalfLabel_ne_zero
+
+register_nontrivial_witness
+  PhysProof.SU2Irreps.SpinLabel
+  PhysProof.TagRegistry.su2SpinHalfLabel
+  PhysProof.TagRegistry.su2SpinHalfLabel_ne_zero
+  "doubled spin-1/2 label (2j = 1, nonzero)"
+
+register_nontrivial_witness
+  PhysProof.SU2Irreps.triangleAdmissible
+  PhysProof.SU2Irreps.triangleAdmissible_singlet
+  PhysProof.SU2Wigner6j.wigner6j_half_all_singlet
+  "spin-(1/2, 1/2, 0) singlet coupling triangle with nonzero Wigner 6j = -1/2"
+
+assert_premises_not_refutable PhysProof.SU2Wigner6j.recoupling6j_eq_racah6j
+assert_premises_not_refutable PhysProof.SU2Wigner6j.wigner6j_orthogonality_left
+assert_premises_not_refutable PhysProof.SU2Wigner6j.wigner6j_biedenharn_elliott
+
+import PhysProof.Physics.QFT.LCQFTFreeScalar.WeylAlgebra
+import PhysProof.Physics.QFT.LCQFTFreeScalar.GreenHyperbolicFunctor
+import PhysProof.Physics.QFT.LCQFTFreeScalar.Minkowski2LCQFT
+import PhysProof.Algebra.LieGroup.SU2Wigner6j
+import PhysProof.Foundations.Pregeometry.BarrettCrane10j
+import PhysProof.Foundations.Pregeometry.BenincasaDowkerTwoDimensionalDAlembertian
+import PhysProof.Foundations.Pregeometry.BenincasaDowkerTwoDimensionalLimit
+import PhysProof.Foundations.Pregeometry.KleitmanRothschildAsymptotics
+import PhysProof.Foundations.Pregeometry.SpinfoamBoundaryExamples
+
+add_to_phys_tag "PP-9006" "Weyl CCR C*-functor" PhysProof.LCQFT.FreeScalar.WeylCStar.map_isometry_same_univ
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.LCQFT.FreeScalar.WeylCStar.map_isometry_same_univ
+add_to_lit_ref DOI "10.1007/BF01878451" "Slawny 1972 CCR C*" PhysProof.LCQFT.FreeScalar.WeylCStar.map_isometry_same_univ
+add_to_lit_ref ARXIV "0806.1036" "BGP 2007 Ch 4" PhysProof.LCQFT.FreeScalar.WeylCStar.map_isometry_same_univ
+
+add_to_phys_tag "PP-9007" "BFV Green-hyp functor" PhysProof.LCQFT.FreeScalar.GreenHyperbolicMorphism.einsteinCausality
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.LCQFT.FreeScalar.GreenHyperbolicMorphism.einsteinCausality
+add_to_lit_ref DOI "10.1007/s00220-003-0815-7" "BFV 2003 Sec 2 & 4.1" PhysProof.LCQFT.FreeScalar.GreenHyperbolicMorphism.einsteinCausality
+add_to_lit_ref ARXIV "0806.1036" "BGP 2007 Ch 3-4" PhysProof.LCQFT.FreeScalar.GreenHyperbolicMorphism.einsteinCausality
+add_to_lit_ref DOI "10.1007/978-3-319-21353-8_4" "Fewster-Verch 2015" PhysProof.LCQFT.FreeScalar.GreenHyperbolicMorphism.einsteinCausality
+
+add_to_phys_tag "PP-9008" "1+1D LCQFT free scalar" PhysProof.LCQFT.FreeScalar.Minkowski2.freeScalar_timeSlice
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.LCQFT.FreeScalar.Minkowski2.freeScalar_timeSlice
+add_to_lit_ref DOI "10.1007/s00220-003-0815-7" "BFV 2003 Sec 4.1" PhysProof.LCQFT.FreeScalar.Minkowski2.freeScalar_timeSlice
+add_to_lit_ref DOI "10.1007/978-3-319-21353-8_4" "Fewster-Verch 2015" PhysProof.LCQFT.FreeScalar.Minkowski2.freeScalar_timeSlice
+
+noncomputable def freeScalarFullPlanePresymp :
+    PhysProof.LCQFT.FreeScalar.PresymplecticSpace.{0} :=
+  (PhysProof.LCQFT.FreeScalar.Minkowski2.freeScalarSymp
+    PhysProof.LCQFT.FreeScalar.Minkowski2.fullPlane).toPresymplecticSpace
+
+theorem freeScalarFullPlane_noncommutative :
+    ∃ a b : PhysProof.LCQFT.FreeScalar.Minkowski2.freeScalarWeylCStar
+      PhysProof.LCQFT.FreeScalar.Minkowski2.fullPlane, ¬ Commute a b :=
+  PhysProof.LCQFT.FreeScalar.Minkowski2.freeScalar_noncommutative_of_nonempty
+    PhysProof.LCQFT.FreeScalar.Minkowski2.fullPlane ⟨(0, 0), trivial⟩
+
+noncomputable def freeScalarFullPlaneElem :
+    PhysProof.LCQFT.FreeScalar.Minkowski2.freeScalarWeylCStar
+      PhysProof.LCQFT.FreeScalar.Minkowski2.fullPlane :=
+  freeScalarFullPlane_noncommutative.choose
+
+theorem freeScalarFullPlaneElem_noncomm :
+    ∃ b : PhysProof.LCQFT.FreeScalar.Minkowski2.freeScalarWeylCStar
+      PhysProof.LCQFT.FreeScalar.Minkowski2.fullPlane,
+      ¬ Commute freeScalarFullPlaneElem b :=
+  freeScalarFullPlane_noncommutative.choose_spec
+
+noncomputable def timeSlabUnitIncl :
+    PhysProof.LCQFT.FreeScalar.Minkowski2.Minkowski2IsoMorphism
+      PhysProof.LCQFT.FreeScalar.Minkowski2.timeSlabUnit
+      PhysProof.LCQFT.FreeScalar.Minkowski2.fullPlane :=
+  PhysProof.LCQFT.FreeScalar.Minkowski2.regionIncl
+    (U := PhysProof.LCQFT.FreeScalar.Minkowski2.timeSlabUnit)
+    (V := PhysProof.LCQFT.FreeScalar.Minkowski2.fullPlane)
+    (Set.subset_univ _)
+
+noncomputable def timeSlabUnitGreenMorphism :
+    PhysProof.LCQFT.FreeScalar.GreenHyperbolicMorphism
+      (PhysProof.LCQFT.FreeScalar.Minkowski2.regionGreenSystem
+        PhysProof.LCQFT.FreeScalar.Minkowski2.timeSlabUnit)
+      (PhysProof.LCQFT.FreeScalar.Minkowski2.regionGreenSystem
+        PhysProof.LCQFT.FreeScalar.Minkowski2.fullPlane) :=
+  timeSlabUnitIncl.toGreenMorphism
+
+noncomputable def timeSlabUnitSympHom :
+    PhysProof.LCQFT.FreeScalar.SympHom
+      (PhysProof.LCQFT.FreeScalar.Minkowski2.freeScalarSymp
+        PhysProof.LCQFT.FreeScalar.Minkowski2.timeSlabUnit).toPresymplecticSpace
+      (PhysProof.LCQFT.FreeScalar.Minkowski2.freeScalarSymp
+        PhysProof.LCQFT.FreeScalar.Minkowski2.fullPlane).toPresymplecticSpace :=
+  timeSlabUnitGreenMorphism.toSympHom
+
+noncomputable def fullPlaneGlobHyp : PhysProof.LCQFT.GlobHypSpacetime.{0} :=
+  PhysProof.LCQFT.FreeScalar.Minkowski2.fullPlane.toGlobHypSpacetime
+
+noncomputable def fullPlaneGreenSystem :
+    PhysProof.LCQFT.FreeScalar.GreenHyperbolicSystem
+      PhysProof.LCQFT.FreeScalar.Minkowski2.fullPlane.toGlobHypSpacetime :=
+  PhysProof.LCQFT.FreeScalar.Minkowski2.regionGreenSystem
+    PhysProof.LCQFT.FreeScalar.Minkowski2.fullPlane
+
+assert_pure_kernel freeScalarFullPlanePresymp
+assert_pure_kernel freeScalarFullPlane_noncommutative
+assert_pure_kernel freeScalarFullPlaneElem
+assert_pure_kernel freeScalarFullPlaneElem_noncomm
+assert_pure_kernel timeSlabUnitIncl
+assert_pure_kernel timeSlabUnitGreenMorphism
+assert_pure_kernel timeSlabUnitSympHom
+assert_pure_kernel fullPlaneGlobHyp
+assert_pure_kernel fullPlaneGreenSystem
+
+register_nontrivial_witness
+  PhysProof.LCQFT.FreeScalar.PresymplecticSpace
+  PhysProof.TagRegistry.freeScalarFullPlanePresymp
+  PhysProof.TagRegistry.freeScalarFullPlane_noncommutative
+  "free massless scalar symplectic phase space on flat 1+1D Minkowski spacetime with noncommuting Weyl algebra"
+
+register_nontrivial_witness
+  PhysProof.LCQFT.FreeScalar.SympHom
+  PhysProof.TagRegistry.timeSlabUnitSympHom
+  PhysProof.LCQFT.FreeScalar.Minkowski2.timeSlabUnit_surjective
+  "symplectic pushforward of the unit time slab into full 1+1D Minkowski spacetime inducing a surjective C*-map"
+
+register_nontrivial_witness
+  PhysProof.LCQFT.GlobHypSpacetime
+  PhysProof.TagRegistry.fullPlaneGlobHyp
+  PhysProof.LCQFT.FreeScalar.Minkowski2.exists_nonisometric_plane_locMorphism
+  "flat 1+1D Minkowski spacetime as a globally hyperbolic causal order admitting non-isometric LocMorphisms"
+
+register_nontrivial_witness
+  PhysProof.LCQFT.FreeScalar.GreenHyperbolicSystem
+  PhysProof.TagRegistry.fullPlaneGreenSystem
+  PhysProof.TagRegistry.freeScalarFullPlane_noncommutative
+  "explicit 1+1D massless wave-equation Green-hyperbolic system on full Minkowski spacetime"
+
+register_nontrivial_witness
+  PhysProof.LCQFT.FreeScalar.GreenHyperbolicMorphism
+  PhysProof.TagRegistry.timeSlabUnitGreenMorphism
+  PhysProof.LCQFT.FreeScalar.Minkowski2.timeSlabUnit_surjective
+  "Green-hyperbolic inclusion morphism from the unit time slab into full 1+1D Minkowski spacetime"
+
+register_nontrivial_witness
+  PhysProof.LCQFT.SpacelikeSeparated
+  PhysProof.LCQFT.FreeScalar.Minkowski2.spacelikeDiamonds_separated
+  PhysProof.LCQFT.FreeScalar.Minkowski2.unitDiamond_not_surjective
+  "two causally disjoint 1+1D Minkowski diamonds whose commuting algebras prevent diamond surjectivity"
+
+register_nontrivial_witness
+  PhysProof.LCQFT.FreeScalar.Minkowski2.Minkowski2Region
+  PhysProof.LCQFT.FreeScalar.Minkowski2.unitDiamond
+  PhysProof.LCQFT.FreeScalar.Minkowski2.unitDiamond_not_cauchy
+  "bounded open unit causal diamond in 1+1D Minkowski spacetime failing the Cauchy condition"
+
+register_nontrivial_witness
+  PhysProof.LCQFT.FreeScalar.Minkowski2.Minkowski2IsoMorphism
+  PhysProof.TagRegistry.timeSlabUnitIncl
+  PhysProof.LCQFT.FreeScalar.Minkowski2.timeSlabUnit_surjective
+  "smooth isometric causally convex inclusion of the unit time slab into full 1+1D Minkowski spacetime"
+
+register_nontrivial_witness
+  PhysProof.LCQFT.IsCauchyMorphism
+  PhysProof.LCQFT.FreeScalar.Minkowski2.timeSlabUnit_isCauchy
+  PhysProof.LCQFT.FreeScalar.Minkowski2.timeSlabUnit_surjective
+  "Cauchy morphism witnessing that the t=0 slice inside the unit time slab meets every maximal causal chain"
+
+register_nontrivial_witness
+  PhysProof.LCQFT.FreeScalar.Minkowski2.freeScalarWeylCStar
+  PhysProof.TagRegistry.freeScalarFullPlaneElem
+  PhysProof.TagRegistry.freeScalarFullPlaneElem_noncomm
+  "Weyl C*-algebra element on full 1+1D Minkowski spacetime failing to commute with another element"
+
+assert_premises_not_refutable PhysProof.LCQFT.FreeScalar.WeylCStar.map_isometry_same_univ
+assert_premises_not_refutable PhysProof.LCQFT.FreeScalar.GreenHyperbolicMorphism.einsteinCausality
+assert_premises_not_refutable PhysProof.LCQFT.FreeScalar.Minkowski2.freeScalar_timeSlice
+
+add_to_phys_tag "PP-9009" "Baez spinfoam boundary" PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.boundarySpinNetwork_gaugeTransform
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.boundarySpinNetwork_gaugeTransform
+add_to_lit_ref DOI "10.1088/0264-9381/15/7/004" "Baez 1998 Defs 1-4" PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.boundarySpinNetwork_gaugeTransform
+
+add_to_phys_tag "PP-9010" "Spinfoam glue source" PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.glue_source_eval
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.glue_source_eval
+add_to_lit_ref DOI "10.1088/0264-9381/15/7/004" "Baez 1998 App B gluing" PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.glue_source_eval
+
+add_to_phys_tag "PP-9011" "Spinfoam cylinder lift" PhysProof.Pregeometry.SpinfoamBoundary.cylinderSpinFoam_source_eval
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.SpinfoamBoundary.cylinderSpinFoam_source_eval
+add_to_lit_ref DOI "10.1088/0264-9381/15/7/004" "Baez 1998 App B cylinder" PhysProof.Pregeometry.SpinfoamBoundary.cylinderSpinFoam_source_eval
+
+theorem spinfoamBdrySide_source_ne_target :
+    PhysProof.Pregeometry.SpinfoamBoundary.BdrySide.source ≠
+      PhysProof.Pregeometry.SpinfoamBoundary.BdrySide.target := by
+  intro h; cases h
+
+assert_pure_kernel spinfoamBdrySide_source_ne_target
+
+register_nontrivial_witness
+  PhysProof.Pregeometry.SpinfoamBoundary.SpinNetworkData
+  PhysProof.Pregeometry.SpinfoamBoundary.Examples.thetaSpinNetwork
+  PhysProof.Pregeometry.SpinfoamBoundary.Examples.thetaSpinNetwork_eval_diag
+  "trivalent SU(2) theta spin network evaluating to 1 on a nontrivial diagonal holonomy"
+
+register_nontrivial_witness
+  PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam
+  PhysProof.Pregeometry.SpinfoamBoundary.Examples.thetaCylinderFoam
+  PhysProof.Pregeometry.SpinfoamBoundary.Examples.thetaCylinderFoam_source_eval_one
+  "SU(2) theta cylinder spin foam with source boundary evaluation 3 at identity holonomy"
+
+register_nontrivial_witness
+  PhysProof.Pregeometry.SpinfoamBoundary.BoundaryMatch
+  PhysProof.Pregeometry.SpinfoamBoundary.Examples.thetaFlippedToCylinderMatch
+  PhysProof.Pregeometry.SpinfoamBoundary.Examples.thetaMixedGluedFoam_source_eval_one
+  "mixed-orientation SU(2) boundary match gluing flipped-face and cylinder theta foams"
+
+register_nontrivial_witness
+  PhysProof.Pregeometry.SpinfoamBoundary.BdrySide
+  PhysProof.Pregeometry.SpinfoamBoundary.BdrySide.source
+  PhysProof.TagRegistry.spinfoamBdrySide_source_ne_target
+  "distinct source and target boundary sides of a collared two-complex"
+
+assert_premises_not_refutable PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.boundarySpinNetwork_gaugeTransform
+assert_premises_not_refutable PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.glue_source_eval
+assert_premises_not_refutable PhysProof.Pregeometry.SpinfoamBoundary.cylinderSpinFoam_source_eval
+
+register_nontrivial_witness
+  PhysProof.Pregeometry.Simplex4Spins
+  PhysProof.Pregeometry.allHalfSimplex
+  PhysProof.Pregeometry.barrettCrane10j_allHalf
+  "all spin-1/2 4-simplex with Barrett-Crane 10j amplitude 7/18"
+
+add_to_phys_tag "PP-9012" "Barrett-Crane 10j" PhysProof.Pregeometry.barrettCrane10j_perm
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.barrettCrane10j_perm
+add_to_lit_ref BIB "BarrettCrane1998" "10j vertex amplitude" PhysProof.Pregeometry.barrettCrane10j_perm
+add_to_lit_ref BIB "Barrett1998" "Classical 10j integral" PhysProof.Pregeometry.barrettCrane10j_perm
+add_to_lit_ref BIB "ChristensenEgan2002" "15j and 10j formula" PhysProof.Pregeometry.barrettCrane10j_perm
+add_to_lit_ref BIB "BaezChristensen2002" "10j sign and positivity" PhysProof.Pregeometry.barrettCrane10j_perm
+assert_premises_not_refutable PhysProof.Pregeometry.barrettCrane10j_perm
+
+add_to_phys_tag "PP-9013" "2D BD action limit" PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalLimit.bdAction2d_flat_diamond_continuum_limit
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalLimit.bdAction2d_flat_diamond_continuum_limit
+add_to_lit_ref BIB "BenincasaDowker2010" "2D BD action" PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalLimit.bdAction2d_flat_diamond_continuum_limit
+add_to_lit_ref BIB "BenincasaDowkerSchmitzer2011" "2D diamond mean 1-e^-r" PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalLimit.bdAction2d_flat_diamond_continuum_limit
+add_to_lit_ref BIB "BuckDowkerJubbSurya2015" "2D joint term 2" PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalLimit.bdAction2d_flat_diamond_continuum_limit
+
+add_to_phys_tag "PP-9014" "2D BD d'Alembertian" PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalDAlembertian.expected_discreteDAlembertian2d_tendsto_minkowskiBox
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalDAlembertian.expected_discreteDAlembertian2d_tendsto_minkowskiBox
+add_to_lit_ref BIB "BenincasaDowker2010" "2D discrete box limit" PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalDAlembertian.expected_discreteDAlembertian2d_tendsto_minkowskiBox
+
+register_nontrivial_witness
+  PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalDAlembertian.DiamondTestField
+  PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalDAlembertian.quarticWaveField
+  PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalDAlembertian.quarticWaveField_boxAtTip
+  "quartic wave test field (t^2 - x^2)^2 on unitDiamond with Box phi = -16 at the tip"
+
+assert_premises_not_refutable PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalLimit.bdAction2d_flat_diamond_continuum_limit
+assert_premises_not_refutable PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalDAlembertian.expected_discreteDAlembertian2d_tendsto_minkowskiBox
+
 end PhysProof.TagRegistry
