@@ -13,6 +13,8 @@ open Set Filter Topology Asymptotics MeasureTheory
 
 namespace PhysProof.ClausiusHorizon
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure Generator (r t : ℝ → ℝ) (δ : ℝ) where
   expansion : ℝ → ℝ
   shearMinusTwistSq : ℝ → ℝ

@@ -10,6 +10,8 @@ open Finset
 variable {V W U : Type*} [AddCommGroup V] [Module ℝ V] [AddCommGroup W] [Module ℝ W]
   [AddCommGroup U] [Module ℝ U]
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure ReadByParts (S : StateSpace V) (T : StateSpace W) (P : StateSpace U) where
   both : Question S → Question T → Question P
   prod : S.states → T.states → P.states
@@ -287,6 +289,8 @@ theorem ball_count (k : ℕ) : (ball k).count = k + 1 := by
     LinearMap.finrank_range_of_inj (ballReading_injective k)]
   simp
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure LevelTheory (V : ℕ → Type*) [∀ N, AddCommGroup (V N)] [∀ N, Module ℝ (V N)] where
   system : ∀ N [NeZero N], StateSpace (V N)
   finite : ∀ N [NeZero N], FiniteDimensional ℝ (system N).readings

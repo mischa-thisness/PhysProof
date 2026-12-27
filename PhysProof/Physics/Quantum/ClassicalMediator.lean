@@ -25,6 +25,8 @@ def secondWithMediator (a b g : Type*) : (a × b) × g ≃ (b × g) × a where
   left_inv _ := rfl
   right_inv _ := rfl
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 inductive LocalStep (a b g : Type*) [Fintype a] [DecidableEq a] [Fintype b] [DecidableEq b]
     [Fintype g] [DecidableEq g] where
   | first (T : CPTPMap (a × g) (a × g))
@@ -367,6 +369,13 @@ theorem isSeparable_of_classical_mediator (steps : List (LocalStep a b g)) (σ :
   rw [h]
   exact smul_mem_productCone (mem_productCone_of_isSeparable hσ) τ.psd.diag_nonneg
 
+theorem isSeparable_of_classical_mediator_same_universe.{u} {a b g : Type u} [Fintype a]
+    [DecidableEq a] [Fintype b] [DecidableEq b] [Fintype g] [DecidableEq g]
+    (steps : List (LocalStep a b g)) (σ : MState (a × b)) (τ : MState g) (hσ : σ.IsSeparable)
+    (hc : ClassicalBeforeEachStep steps (σ.prod τ)) :
+    (run steps (σ.prod τ)).traceRight.IsSeparable :=
+  isSeparable_of_classical_mediator steps σ τ hσ hc
+
 theorem isCompact_states (a : Type*) [Fintype a] [DecidableEq a] :
     IsCompact {A : Matrix a a ℂ | A.PosSemidef ∧ A.trace = 1} := by
   have hbox : IsCompact (Set.univ.pi fun _ : a => Set.univ.pi fun _ : a => Metric.closedBall (0 : ℂ) 1) :=
@@ -537,6 +546,7 @@ theorem classicalBeforeEachStep_first (T : CPTPMap (a × g) (a × g)) (σ : MSta
   ⟨isClassicalMediator_prod σ hτ, trivial⟩
 
 assert_pure_kernel isSeparable_of_classical_mediator
+assert_pure_kernel isSeparable_of_classical_mediator_same_universe
 assert_pure_kernel isClosed_separable
 assert_pure_kernel locallyClassicallyMediated_iff_isSeparable
 assert_pure_kernel isSeparable_of_mem_closure_locallyClassicallyMediated

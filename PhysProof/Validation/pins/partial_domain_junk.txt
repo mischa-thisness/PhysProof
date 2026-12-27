@@ -1418,6 +1418,18 @@ PhysProof.Interpretability.goldilocks_width: Nat.sub
 PhysProof.Interpretability.goldilocks_width_sub: Nat.sub
 PhysProof.Interpretability.revealedFraction_one: div
 PhysProof.Interpretability.schwarzschild_rr_entry: div
+PhysProof.ItFromBit.ParameterCount.log_mul_eq: Real.log
+PhysProof.ItFromBit.ball_reaches_iff: div
+PhysProof.ItFromBit.ball_success_gap: div
+PhysProof.ItFromBit.ball_success_le: div
+PhysProof.ItFromBit.ball_success_le_of_gram: div
+PhysProof.ItFromBit.ball_success_lt: div
+PhysProof.ItFromBit.exists_ball_success_eq: div
+PhysProof.ItFromBit.one_bit_does_not_fix_theory: div
+PhysProof.ItFromBit.qubit_reaches_iff: div
+PhysProof.ItFromBit.qubit_success_le: div
+PhysProof.ItFromBit.sq_le_answerInfo: div
+PhysProof.ItFromBit.sum_norm_signed_le: div
 PhysProof.JosephsonMetrologyCertificate: div
 PhysProof.KerrRingdownShadowBridge.gw250114_ringdown_refutes_nonspinning_remnant: div
 PhysProof.KerrRingdownShadowBridge.kerr_ringdown_shadow_bridge_verdict: div
@@ -1756,6 +1768,7 @@ PhysProof.Pregeometry.ConformallyFlatLayer.layerMean_const_field_tendsto: Real.l
 PhysProof.Pregeometry.ConformallyFlatLayer.layerMean_tendsto: Real.log, div
 PhysProof.Pregeometry.ConformallyFlatLayer.tendsto_concentration: div
 PhysProof.Pregeometry.ConformallyFlatLayer.tendsto_layerG_double: div
+PhysProof.Pregeometry.CountingNoisePersistence.noise_persistence: Real.sqrt, div
 PhysProof.Pregeometry.EdmondsLimit.rescaledLower_eq: Real.sqrt
 PhysProof.Pregeometry.EdmondsLimit.rescaledUpper_eq: Real.sqrt
 PhysProof.Pregeometry.EdmondsLimit.signed_sqrt_mul: Real.sqrt
@@ -1773,6 +1786,8 @@ PhysProof.Pregeometry.ModifiedDispersion.spatial_logRatio_infrared: Real.log, di
 PhysProof.Pregeometry.ModifiedDispersion.spatial_logRatio_ultraviolet: Real.log, div
 PhysProof.Pregeometry.ModifiedDispersion.tendsto_profile_infrared: inv
 PhysProof.Pregeometry.MyrheimMeyerDimensionHolds: div
+PhysProof.Pregeometry.PoissonSpatial.covariance_noisePerVolume: div
+PhysProof.Pregeometry.PoissonSpatial.covariance_noisePerVolume_of_subset: div
 PhysProof.Pregeometry.QuantumDimension.inv_qdim_pow_le: inv
 PhysProof.Pregeometry.QuantumDimension.qdim_eq_sinc: div
 PhysProof.Pregeometry.QuantumDimension.root_of_unity_regularization_special_case: div

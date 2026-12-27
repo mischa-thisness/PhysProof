@@ -7,6 +7,8 @@ namespace PhysProof.ItFromBit
 open Finset Matrix
 open scoped ComplexOrder
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure SameStates {V W : Type*} [AddCommGroup V] [Module ℝ V] [AddCommGroup W] [Module ℝ W]
     (S : StateSpace V) (T : StateSpace W) extends S.states ≃ T.states where
   map_mix : ∀ ω ω' a b (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b = 1),

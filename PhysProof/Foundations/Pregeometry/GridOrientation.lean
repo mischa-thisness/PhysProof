@@ -14,6 +14,12 @@ abbrev SkySpace := EuclideanSpace ℝ (Fin 3)
 noncomputable def gridPattern (b : OrthonormalBasis (Fin 3) ℝ SkySpace) (n : SkySpace) : ℝ :=
   ∏ j, ⟪b j, n⟫
 
+noncomputable def diagonalDirection : SkySpace := WithLp.toLp 2 fun _ => 1
+
+theorem gridPattern_diagonalDirection :
+    gridPattern (EuclideanSpace.basisFun (Fin 3) ℝ) diagonalDirection = 1 := by
+  simp [gridPattern, diagonalDirection, Fin.prod_univ_three, EuclideanSpace.inner_single_left]
+
 theorem gridPattern_neg (b : OrthonormalBasis (Fin 3) ℝ SkySpace) (n : SkySpace) :
     gridPattern b (-n) = -gridPattern b n := by
   simp only [gridPattern, inner_neg_right, Fin.prod_univ_three]
@@ -179,6 +185,7 @@ theorem exists_orientation_hiding_six :
   · fin_cases i <;>
       simp [gridPattern, sixHiddenDirections, Fin.prod_univ_three, EuclideanSpace.inner_single_left]
 
+assert_pure_kernel gridPattern_diagonalDirection
 assert_pure_kernel gridPattern_neg
 assert_pure_kernel gridPattern_sq_le
 assert_pure_kernel exists_unit_orthogonal_pair

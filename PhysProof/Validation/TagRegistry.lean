@@ -119,6 +119,26 @@ import PhysProof.Foundations.Pregeometry.BenincasaDowkerTwoDimensionalDAlemberti
 import PhysProof.Foundations.Pregeometry.BenincasaDowkerTwoDimensionalLimit
 import PhysProof.Foundations.Pregeometry.KleitmanRothschildAsymptotics
 import PhysProof.Foundations.Pregeometry.SpinfoamBoundaryExamples
+import PhysProof.Foundations.InformationTheory.PositionFromBits
+import PhysProof.Foundations.InformationThermodynamics.EntanglementFirstLaw
+import PhysProof.Foundations.ItFromBit.FourStoredBits
+import PhysProof.Foundations.ItFromBit.QuantumQuestions
+import PhysProof.Foundations.ItFromBit.StoredBitTable
+import PhysProof.Foundations.Pregeometry.CorrelationNeighbours
+import PhysProof.Foundations.Pregeometry.CountingNoise
+import PhysProof.Foundations.Pregeometry.CountingNoisePersistence
+import PhysProof.Foundations.Pregeometry.GridOrientation
+import PhysProof.Foundations.Pregeometry.GridPhotonDecay
+import PhysProof.Foundations.QuantumDarwinism.RecordCopiesDecoherence
+import PhysProof.Physics.Gravity.AreaLimitPositionNoise
+import PhysProof.Physics.Gravity.ClausiusEinsteinEquivalence
+import PhysProof.Physics.Gravity.ContractedBianchi
+import PhysProof.Physics.Gravity.LightBeamHorizon
+import PhysProof.Physics.Gravity.NewtonianEntanglement
+import PhysProof.Physics.Gravity.PlaneWaveExample
+import PhysProof.Physics.Gravity.RaychaudhuriEquation
+import PhysProof.Physics.Quantum.ClassicalMediator
+import PhysProof.Physics.Quantum.SpeedLimits
 
 /-! Permanent `PP-XXXX` Tag Registry — Assigns unique `PP-XXXX` tags, `@[phys_tier]` purity pins, `@[lit_ref]` citations, and `0F5X` premise witnesses. -/
 
@@ -4556,5 +4576,171 @@ register_nontrivial_witness
 
 assert_premises_not_refutable PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalLimit.bdAction2d_flat_diamond_continuum_limit
 assert_premises_not_refutable PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalDAlembertian.expected_discreteDAlembertian2d_tendsto_minkowskiBox
+
+add_to_phys_tag "PP-0394" "Classical go-between" PhysProof.Quantum.ClassicalMediator.isSeparable_of_classical_mediator_same_universe
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.Quantum.ClassicalMediator.isSeparable_of_classical_mediator_same_universe
+add_to_lit_ref BIB "Krisnanda2017" "continuous-time version" PhysProof.Quantum.ClassicalMediator.isSeparable_of_classical_mediator_same_universe
+add_to_lit_ref BIB "Bose2017Witness" "proposed test" PhysProof.Quantum.ClassicalMediator.isSeparable_of_classical_mediator_same_universe
+add_to_lit_ref BIB "MarlettoVedral2017" "proposed test" PhysProof.Quantum.ClassicalMediator.isSeparable_of_classical_mediator_same_universe
+assert_premises_not_refutable PhysProof.Quantum.ClassicalMediator.isSeparable_of_classical_mediator_same_universe
+
+add_to_phys_tag "PP-0395" "Newton phase entangles" PhysProof.Gravity.NewtonianEntanglement.TwoPaths.state_isEntangled
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Gravity.NewtonianEntanglement.TwoPaths.state_isEntangled
+add_to_lit_ref BIB "Bose2017Witness" "two-path setup" PhysProof.Gravity.NewtonianEntanglement.TwoPaths.state_isEntangled
+assert_premises_not_refutable PhysProof.Gravity.NewtonianEntanglement.TwoPaths.state_isEntangled
+
+add_to_phys_tag "PP-0396" "Classical fidelity cap" PhysProof.Gravity.NewtonianEntanglement.TwoPaths.fidelity_le_of_classical_mediator
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Gravity.NewtonianEntanglement.TwoPaths.fidelity_le_of_classical_mediator
+add_to_lit_ref BIB "Bose2017Witness" "two-path setup" PhysProof.Gravity.NewtonianEntanglement.TwoPaths.fidelity_le_of_classical_mediator
+assert_premises_not_refutable PhysProof.Gravity.NewtonianEntanglement.TwoPaths.fidelity_le_of_classical_mediator
+
+add_to_phys_tag "PP-0397" "Position from M states" PhysProof.InformationTheory.PositionFromBits.meanSquareError_ge
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.InformationTheory.PositionFromBits.meanSquareError_ge
+assert_premises_not_refutable PhysProof.InformationTheory.PositionFromBits.meanSquareError_ge
+
+add_to_phys_tag "PP-0398" "Area limit, tiny error" PhysProof.Gravity.AreaLimitPositionNoise.areaLimited_allows_small_error
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Gravity.AreaLimitPositionNoise.areaLimited_allows_small_error
+assert_premises_not_refutable PhysProof.Gravity.AreaLimitPositionNoise.areaLimited_allows_small_error
+
+add_to_phys_tag "PP-0399" "Mandelstam-Tamm overlap" PhysProof.Quantum.SpeedLimits.mandelstam_tamm_overlap
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.Quantum.SpeedLimits.mandelstam_tamm_overlap
+add_to_lit_ref BIB "MandelstamTamm1945" "overlap bound" PhysProof.Quantum.SpeedLimits.mandelstam_tamm_overlap
+add_to_lit_ref BIB "Ness2021DualQSL" "measured" PhysProof.Quantum.SpeedLimits.mandelstam_tamm_overlap
+assert_premises_not_refutable PhysProof.Quantum.SpeedLimits.mandelstam_tamm_overlap
+
+add_to_phys_tag "PP-0400" "Orthogonal time bounds" PhysProof.Quantum.SpeedLimits.orthogonal_time_bounds
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.Quantum.SpeedLimits.orthogonal_time_bounds
+add_to_lit_ref BIB "MandelstamTamm1945" "bound from the spread" PhysProof.Quantum.SpeedLimits.orthogonal_time_bounds
+add_to_lit_ref BIB "MargolusLevitin1998" "bound from the mean" PhysProof.Quantum.SpeedLimits.orthogonal_time_bounds
+assert_premises_not_refutable PhysProof.Quantum.SpeedLimits.orthogonal_time_bounds
+
+add_to_phys_tag "PP-0401" "Record copies" PhysProof.QuantumDarwinism.RecordCopiesDecoherence.norm_reduced_le_of_independent_records
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.QuantumDarwinism.RecordCopiesDecoherence.norm_reduced_le_of_independent_records
+add_to_lit_ref BIB "ZwolakRiedelZurek2014" "redundant records" PhysProof.QuantumDarwinism.RecordCopiesDecoherence.norm_reduced_le_of_independent_records
+assert_premises_not_refutable PhysProof.QuantumDarwinism.RecordCopiesDecoherence.norm_reduced_le_of_independent_records
+
+add_to_phys_tag "PP-0402" "Contracted Bianchi" PhysProof.CoordinateCurvature.contracted_bianchi
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.CoordinateCurvature.contracted_bianchi
+add_to_lit_ref BIB "Jacobson1995" "used in the last step" PhysProof.CoordinateCurvature.contracted_bianchi
+assert_premises_not_refutable PhysProof.CoordinateCurvature.contracted_bianchi
+
+add_to_phys_tag "PP-0403" "Raychaudhuri equation" PhysProof.CoordinateCurvature.raychaudhuri_equation
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.CoordinateCurvature.raychaudhuri_equation
+add_to_lit_ref BIB "Raychaudhuri1955" "original form" PhysProof.CoordinateCurvature.raychaudhuri_equation
+add_to_lit_ref BIB "Jacobson1995" "focusing of a horizon" PhysProof.CoordinateCurvature.raychaudhuri_equation
+assert_premises_not_refutable PhysProof.CoordinateCurvature.raychaudhuri_equation
+
+add_to_phys_tag "PP-0404" "Einstein iff Clausius" PhysProof.EinsteinFromClausius.einstein_equation_iff_clausius_and_conservation
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.EinsteinFromClausius.einstein_equation_iff_clausius_and_conservation
+add_to_lit_ref BIB "Jacobson1995" "both directions" PhysProof.EinsteinFromClausius.einstein_equation_iff_clausius_and_conservation
+assert_premises_not_refutable PhysProof.EinsteinFromClausius.einstein_equation_iff_clausius_and_conservation
+
+add_to_phys_tag "PP-0405" "Einstein via light beams" PhysProof.EinsteinFromClausius.einstein_equation_of_clausius_on_light_beams
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.EinsteinFromClausius.einstein_equation_of_clausius_on_light_beams
+add_to_lit_ref BIB "Jacobson1995" "beams as horizons" PhysProof.EinsteinFromClausius.einstein_equation_of_clausius_on_light_beams
+assert_premises_not_refutable PhysProof.EinsteinFromClausius.einstein_equation_of_clausius_on_light_beams
+
+add_to_phys_tag "PP-0406" "Entanglement first law" PhysProof.EntanglementFirstLaw.first_law_of_entanglement
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.EntanglementFirstLaw.first_law_of_entanglement
+add_to_lit_ref BIB "BlancoCasiniHungMyers2013" "first-order relation" PhysProof.EntanglementFirstLaw.first_law_of_entanglement
+assert_premises_not_refutable PhysProof.EntanglementFirstLaw.first_law_of_entanglement
+
+add_to_phys_tag "PP-0407" "One bit, three theories" PhysProof.ItFromBit.one_bit_does_not_fix_theory
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.ItFromBit.one_bit_does_not_fix_theory
+add_to_lit_ref BIB "Ambainis2008RAC" "qubit value" PhysProof.ItFromBit.one_bit_does_not_fix_theory
+assert_premises_not_refutable PhysProof.ItFromBit.one_bit_does_not_fix_theory
+
+add_to_phys_tag "PP-0408" "Four questions vs qubit" PhysProof.ItFromBit.four_questions_beat_qubit
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.ItFromBit.four_questions_beat_qubit
+add_to_lit_ref BIB "Ambainis2008RAC" "qubit codes" PhysProof.ItFromBit.four_questions_beat_qubit
+add_to_lit_ref BIB "Mazurek2021GPT" "photon experiment" PhysProof.ItFromBit.four_questions_beat_qubit
+assert_premises_not_refutable PhysProof.ItFromBit.four_questions_beat_qubit
+
+add_to_phys_tag "PP-0409" "N qubits hold N bits" PhysProof.ItFromBit.qubits_isGreatest
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.ItFromBit.qubits_isGreatest
+assert_premises_not_refutable PhysProof.ItFromBit.qubits_isGreatest
+
+add_to_phys_tag "PP-0410" "Counting covariance" PhysProof.Pregeometry.PoissonSpatial.covariance_countIn_volume
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.PoissonSpatial.covariance_countIn_volume
+assert_premises_not_refutable PhysProof.Pregeometry.PoissonSpatial.covariance_countIn_volume
+
+add_to_phys_tag "PP-0411" "Noise persistence" PhysProof.Pregeometry.CountingNoisePersistence.noise_persistence
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.CountingNoisePersistence.noise_persistence
+add_to_lit_ref BIB "Ahmed2004Everpresent" "noise model" PhysProof.Pregeometry.CountingNoisePersistence.noise_persistence
+assert_premises_not_refutable PhysProof.Pregeometry.CountingNoisePersistence.noise_persistence
+
+add_to_phys_tag "PP-0412" "Seven sky directions" PhysProof.Pregeometry.exists_pos_le_abs_gridPattern_of_seven
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.exists_pos_le_abs_gridPattern_of_seven
+add_to_lit_ref BIB "BisioDArianoPerinotti2016" "quantum walk of light" PhysProof.Pregeometry.exists_pos_le_abs_gridPattern_of_seven
+assert_premises_not_refutable PhysProof.Pregeometry.exists_pos_le_abs_gridPattern_of_seven
+
+add_to_phys_tag "PP-0413" "Photon decay threshold" PhysProof.Pregeometry.collinearDecayOpen_of_threshold
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.collinearDecayOpen_of_threshold
+assert_premises_not_refutable PhysProof.Pregeometry.collinearDecayOpen_of_threshold
+
+add_to_phys_tag "PP-0414" "Links from correlations" PhysProof.Pregeometry.adj_iff_isCorrelationNeighbour
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.adj_iff_isCorrelationNeighbour
+add_to_lit_ref BIB "Toussaint1980" "neighbourhood graph" PhysProof.Pregeometry.adj_iff_isCorrelationNeighbour
+assert_premises_not_refutable PhysProof.Pregeometry.adj_iff_isCorrelationNeighbour
+
+register_nontrivial_witness
+  PhysProof.CoordinateCurvature.IsMetricOn
+  PhysProof.EinsteinFromClausius.planeWave_isMetricOn
+  PhysProof.EinsteinFromClausius.planeWave_curved
+  "plane wave metric, Ricci tensor not zero"
+
+register_nontrivial_witness
+  PhysProof.CoordinateCurvature.IsGeodesicField
+  PhysProof.EinsteinFromClausius.LightBeam.geodesic
+  PhysProof.EinsteinFromClausius.LightBeam.exists_horizon
+  "null field of a light beam; flat space has one"
+
+register_nontrivial_witness
+  PhysProof.CoordinateCurvature.Smooth
+  PhysProof.EinsteinFromClausius.IsMetricOn.smooth_ricciMatrix
+  PhysProof.EinsteinFromClausius.planeWave_curved
+  "Ricci tensor of a smooth metric, not zero for the plane wave"
+
+register_nontrivial_witness
+  PhysProof.EinsteinFromClausius.IsLorentzianAt
+  PhysProof.EinsteinFromClausius.planeWave_isLorentzianAt
+  PhysProof.EinsteinFromClausius.planeWave_curved
+  "plane wave metric at every point"
+
+register_nontrivial_witness
+  PhysProof.EinsteinFromClausius.ClausiusOnLightBeams
+  PhysProof.EinsteinFromClausius.flat_vacuum_satisfies_clausius_on_light_beams
+  PhysProof.EinsteinFromClausius.LightBeam.exists_horizon
+  "empty flat space with parallel light"
+
+register_nontrivial_witness
+  MState.IsSeparable
+  MState.IsSeparable_prod
+  PhysProof.Quantum.ClassicalMediator.quantum_mediator_entangles
+  "product states; a quantum mediator makes a state that is not separable"
+
+register_nontrivial_witness
+  PhysProof.Quantum.ClassicalMediator.ClassicalBeforeEachStep
+  PhysProof.Quantum.ClassicalMediator.classicalBeforeEachStep_first
+  PhysProof.Quantum.ClassicalMediator.quantum_steps_not_classical
+  "any first step with a mediator that starts diagonal"
+
+register_nontrivial_witness
+  PhysProof.Gravity.NewtonianEntanglement.TwoPaths
+  PhysProof.Gravity.NewtonianEntanglement.proposedPaths
+  PhysProof.Gravity.NewtonianEntanglement.proposedPaths_isEntangled
+  "masses and distances of the proposed experiment"
+
+register_nontrivial_witness
+  PhysProof.QuantumDarwinism.RecordCopiesDecoherence.IndependentRecords
+  PhysProof.QuantumDarwinism.RecordCopiesDecoherence.independentRecords_copies
+  PhysProof.QuantumDarwinism.RecordCopiesDecoherence.independent_copies_attain
+  "qubit with N independent noisy copies"
+
+register_nontrivial_witness
+  PhysProof.Pregeometry.SkySpace
+  PhysProof.Pregeometry.diagonalDirection
+  PhysProof.Pregeometry.gridPattern_diagonalDirection
+  "the diagonal of a cubic grid, where the pattern is not zero"
 
 end PhysProof.TagRegistry

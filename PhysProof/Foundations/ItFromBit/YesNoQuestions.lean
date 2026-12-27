@@ -11,6 +11,8 @@ namespace PhysProof.ItFromBit
 
 open Finset
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure StateSpace (V : Type*) [AddCommGroup V] [Module ℝ V] where
   states : Set V
   convex : Convex ℝ states
@@ -22,6 +24,8 @@ def StateSpace.mix (S : StateSpace V) (ω ω' : S.states) (a b : ℝ)
     (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b = 1) : S.states :=
   ⟨a • (ω : V) + b • (ω' : V), S.convex ω.2 ω'.2 ha hb hab⟩
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 @[ext]
 structure Question (S : StateSpace V) where
   yes : S.states → ℝ
@@ -221,6 +225,8 @@ theorem exists_affineMap (q : Question S) :
 
 end Question
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure Measurement (S : StateSpace V) (ι : Type*) [Fintype ι] where
   ask : ι → Question S
   total : ∀ ω, ∑ i, (ask i).yes ω = 1

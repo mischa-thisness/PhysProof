@@ -80,6 +80,8 @@ theorem phaseKet_isEntangled_iff (φ : Fin 2 → Fin 2 → ℝ) :
     (phaseKet φ).IsEntangled ↔ ∀ n : ℤ, entanglingPhase φ ≠ n * (2 * Real.pi) := by
   rw [Ket.IsEntangled, phaseKet_isProd_iff, not_exists]
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure TwoPaths where
   G : ℝ
   m₁ : ℝ

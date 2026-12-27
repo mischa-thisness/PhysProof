@@ -29,6 +29,8 @@ theorem oneBit_iff_ball {k : ℕ} (p : Fin k → ℝ) :
   rw [ball, mem_closedBall_zero_iff, ← sq_le_one_iff₀ (norm_nonneg _), EuclideanSpace.norm_sq_eq]
   simp [OneBit]
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure Box where
   chance : Bool → Bool → Bool → Bool → ℝ
   nonneg : ∀ x y a b, 0 ≤ chance x y a b

@@ -2131,4 +2131,109 @@ alignment:
       module: PhysProof.Foundations.Pregeometry.BenincasaDowkerTwoDimensionalDAlembertian
       status: special_case
       note: "PP-0393; gravity-holography; flat 2D diamond mean B^(2) phi -> Box phi at tip"
+    - source: "Finite systems, separable and uncorrelated with a finite mediator, stay separable under steps on one system and the mediator, if it is exactly classical before each step."
+      lean: PhysProof.Quantum.ClassicalMediator.isSeparable_of_classical_mediator_same_universe
+      module: PhysProof.Physics.Quantum.ClassicalMediator
+      status: clauses
+      note: "PP-0394; quantum-info; finite, step by step, no direct coupling"
+    - source: "Two masses, each on two paths with equal weight, under Newton's potential alone are entangled while 0 < t and rate * t < 2 pi."
+      lean: PhysProof.Gravity.NewtonianEntanglement.TwoPaths.state_isEntangled
+      module: PhysProof.Physics.Gravity.NewtonianEntanglement
+      status: clauses
+      note: "PP-0395; gravity-holography; direct Newton potential, masses held still"
+    - source: "States made through a finite classical mediator, and their limits, have fidelity at most (1 + |cos(rate t / 2)|) / 2 with the state from Newton's potential."
+      lean: PhysProof.Gravity.NewtonianEntanglement.TwoPaths.fidelity_le_of_classical_mediator
+      module: PhysProof.Physics.Gravity.NewtonianEntanglement
+      status: clauses
+      note: "PP-0396; gravity-holography; classical mediator, step by step"
+    - source: "A deterministic classical record with M states fixes a uniform position on length L no better than L^2 / (12 M^2) in mean square."
+      lean: PhysProof.InformationTheory.PositionFromBits.meanSquareError_ge
+      module: PhysProof.Foundations.InformationTheory.PositionFromBits
+      status: whole
+      note: "PP-0397; quantum-info"
+    - source: "A record whose number of states obeys the area limit of a cube with side L can fix a position with mean square error at most L^2 / 3 * exp(-2 S), S = 6 L^2 / (4 l^2)."
+      lean: PhysProof.Gravity.AreaLimitPositionNoise.areaLimited_allows_small_error
+      module: PhysProof.Physics.Gravity.AreaLimitPositionNoise
+      status: clauses
+      note: "PP-0398; gravity-holography; area limit put in as a number of states"
+    - source: "For a Hermitian matrix H and unit vector psi: cos(dE t / hbar) <= |<psi|psi_t>| while dE t / hbar <= pi/2. See Ness et al. (2021) for a measurement."
+      lean: PhysProof.Quantum.SpeedLimits.mandelstam_tamm_overlap
+      module: PhysProof.Physics.Quantum.SpeedLimits
+      status: special_case
+      note: "PP-0399; quantum-info; finite dimension, constant H, pure state"
+    - source: "Reaching an orthogonal state takes at least pi hbar / (2 dE) and pi hbar / (2 (E - E0)). A two-level system reaches both. See Margolus and Levitin (1998)."
+      lean: PhysProof.Quantum.SpeedLimits.orthogonal_time_bounds
+      module: PhysProof.Physics.Quantum.SpeedLimits
+      status: special_case
+      note: "PP-0400; quantum-info; finite dimension, constant H, pure state"
+    - source: "N records in the environment, independent given the pointer value, each wrong with probability <= eps <= 1/2: |rho_ij| <= sqrt(p_i p_j) (2 sqrt(eps (1 - eps)))^N."
+      lean: PhysProof.QuantumDarwinism.RecordCopiesDecoherence.norm_reduced_le_of_independent_records
+      module: PhysProof.Foundations.QuantumDarwinism.RecordCopiesDecoherence
+      status: clauses
+      note: "PP-0401; quantum-info; finite system and environment, independent records"
+    - source: "Contracted Bianchi identity: in coordinates, div Ric = (1/2) grad R for a smooth nondegenerate metric, any dimension and signature."
+      lean: PhysProof.CoordinateCurvature.contracted_bianchi
+      module: PhysProof.Physics.Gravity.ContractedBianchi
+      status: whole
+      note: "PP-0402; gravity-holography"
+    - source: "Raychaudhuri (1955): along a smooth geodesic field K, K(theta) = -tr((grad K)^2) - Ric(K, K), in coordinates, any dimension and signature."
+      lean: PhysProof.CoordinateCurvature.raychaudhuri_equation
+      module: PhysProof.Physics.Gravity.RaychaudhuriEquation
+      status: whole
+      note: "PP-0403; gravity-holography"
+    - source: "Jacobson (1995): on a connected 4D patch the field equation holds with some constant Lambda iff heat = T dS on every local horizon and the source is conserved."
+      lean: PhysProof.EinsteinFromClausius.einstein_equation_iff_clausius_and_conservation
+      module: PhysProof.Physics.Gravity.ClausiusEinsteinEquivalence
+      status: clauses
+      note: "PP-0404; gravity-holography; horizon is one geodesic with Raychaudhuri's equation"
+    - source: "Jacobson (1995): heat = T dS on one beam of null geodesics per null direction gives the 4D field equation, for a smooth, symmetric, conserved source."
+      lean: PhysProof.EinsteinFromClausius.einstein_equation_of_clausius_on_light_beams
+      module: PhysProof.Physics.Gravity.LightBeamHorizon
+      status: clauses
+      note: "PP-0405; gravity-holography; existence of light beams assumed"
+    - source: "Blanco, Casini, Hung and Myers (2013): along any curve of states through a thermal state, the first-order change of entropy is beta times that of the mean energy."
+      lean: PhysProof.EntanglementFirstLaw.first_law_of_entanglement
+      module: PhysProof.Foundations.InformationThermodynamics.EntanglementFirstLaw
+      status: special_case
+      note: "PP-0406; quantum-info; finite dimension, thermal reference state"
+    - source: "A bit, a qubit and a square state space each hold exactly one bit; the best chance to read one of two stored bits is 3/4, 1/2 + 1/(2 sqrt 2) and 1."
+      lean: PhysProof.ItFromBit.one_bit_does_not_fix_theory
+      module: PhysProof.Foundations.ItFromBit.StoredBitTable
+      status: whole
+      note: "PP-0407; quantum-info"
+    - source: "Balls of dimension 4 or more hold exactly one bit, like a qubit, but read back a chosen one of four stored bits with chance 3/4; a qubit reaches at most 0.743."
+      lean: PhysProof.ItFromBit.four_questions_beat_qubit
+      module: PhysProof.Foundations.ItFromBit.FourStoredBits
+      status: clauses
+      note: "PP-0408; quantum-info; 0.743 is a bound, exact maximum open"
+    - source: "Holevo (1973), certain readout only: N is the largest number of bits that can be stored in N qubits and all read back with certainty in one reading, without shared entanglement."
+      lean: PhysProof.ItFromBit.qubits_isGreatest
+      module: PhysProof.Foundations.ItFromBit.QuantumQuestions
+      status: whole
+      note: "PP-0409; quantum-info"
+    - source: "Poisson sprinkling in a finite volume: the numbers of points in two measurable regions have covariance density * vol(A and B)."
+      lean: PhysProof.Pregeometry.PoissonSpatial.covariance_countIn_volume
+      module: PhysProof.Foundations.Pregeometry.CountingNoise
+      status: whole
+      note: "PP-0410; gravity-holography"
+    - source: "Centred Gaussian pair with variances c/V1, c/V2 and covariance c/V2: P(|L1 - L2| <= eps |L2|) = (2/pi) arctan(eps / sqrt(V2/V1 - 1)), for every strength c."
+      lean: PhysProof.Pregeometry.CountingNoisePersistence.noise_persistence
+      module: PhysProof.Foundations.Pregeometry.CountingNoisePersistence
+      status: clauses
+      note: "PP-0411; gravity-holography; Gaussian pair assumed, not from the counts"
+    - source: "For seven sky directions, no three in a plane, there is a delta > 0 such that in every orientation of a cubic grid some direction has |n1 n2 n3| >= delta."
+      lean: PhysProof.Pregeometry.exists_pos_le_abs_gridPattern_of_seven
+      module: PhysProof.Foundations.Pregeometry.GridOrientation
+      status: clauses
+      note: "PP-0412; gravity-holography; shift pattern put in by hand"
+    - source: "With energies shifted in proportion to momentum squared, a photon has energy to spare for an electron pair along its line if m^2 / (2x(1-x)) < (a - e x^2 - e'(1-x)^2) k^3."
+      lean: PhysProof.Pregeometry.collinearDecayOpen_of_threshold
+      module: PhysProof.Foundations.Pregeometry.GridPhotonDecay
+      status: clauses
+      note: "PP-0413; gravity-holography; energy balance only, no rates"
+    - source: "If links are the strongest correlations, no link is weakest alone in a triangle and each step closer raises them, two sites are linked iff no third is more correlated with both."
+      lean: PhysProof.Pregeometry.adj_iff_isCorrelationNeighbour
+      module: PhysProof.Foundations.Pregeometry.CorrelationNeighbours
+      status: clauses
+      note: "PP-0414; gravity-holography; three conditions on the correlation"
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), and vendored openai/math OAIMath unification cones (8,185 files across 41 cones, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."

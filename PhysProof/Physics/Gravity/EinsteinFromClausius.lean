@@ -22,6 +22,8 @@ def quad (B : Matrix (Fin 4) (Fin 4) ℝ) (u v : Coordinates) : ℝ := u ⬝ᵥ 
 def IsLorentzianAt (g : Coordinates → Matrix (Fin 4) (Fin 4) ℝ) (x : Coordinates) : Prop :=
   ∃ P : Matrix (Fin 4) (Fin 4) ℝ, P.det ≠ 0 ∧ Pᵀ * g x * P = eta
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 seal ricciMatrix in
 structure LocalHorizon (g T : Coordinates → Matrix (Fin 4) (Fin 4) ℝ) (x k : Coordinates) where
   δ : ℝ

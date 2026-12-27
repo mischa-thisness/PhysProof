@@ -258,7 +258,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene in PhysProof
 
 /--
-error: -- Found 4 errors in 78407 declarations (plus 66279 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 4 errors in 79147 declarations (plus 66988 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -279,7 +279,7 @@ This linter can be disabled with `@[nolint unusedPhysicsHyp]`. -/
 #lint only unusedPhysicsHyp in PhysProof
 
 /--
-error: -- Found 28 errors in 78407 declarations (plus 66279 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 28 errors in 79147 declarations (plus 66988 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsDataBinder` linter reports:
 UNUSED EXPLICIT DATA/TYPE BINDERS FOUND. Bind physical objects genuinely into the specification or remove the vacuous parameter.
@@ -392,7 +392,7 @@ assert_partial_domain_junk : ∀ (K : Type) [Field K] (u v : K), v ≠ 0 → u /
 assert_partial_domain_junk : ∀ (G : Type) [Group G] (u v : G), u / v = u * v⁻¹
 
 /--
-info: partialDomainJunk: total=3272 noTP=2785 Nat.sub=249 div=1801 inv=401 Real.sqrt=210 Real.log=800
+info: partialDomainJunk: total=3287 noTP=2800 Nat.sub=249 div=1815 inv=401 Real.sqrt=211 Real.log=801
 -/
 #guard_msgs (whitespace := lax) in
 #ratchet_partial_domain_junk "pins/partial_domain_junk.txt"
@@ -1615,9 +1615,30 @@ assert_pure_kernel PhysProof.Pregeometry.SpinfoamBoundary.cylinderSpinFoam_sourc
 assert_pure_kernel PhysProof.Pregeometry.barrettCrane10j_perm
 assert_pure_kernel PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalLimit.bdAction2d_flat_diamond_continuum_limit
 assert_pure_kernel PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalDAlembertian.expected_discreteDAlembertian2d_tendsto_minkowskiBox
+assert_pure_kernel PhysProof.Quantum.ClassicalMediator.isSeparable_of_classical_mediator_same_universe
+assert_pure_kernel PhysProof.Gravity.NewtonianEntanglement.TwoPaths.state_isEntangled
+assert_pure_kernel PhysProof.Gravity.NewtonianEntanglement.TwoPaths.fidelity_le_of_classical_mediator
+assert_pure_kernel PhysProof.InformationTheory.PositionFromBits.meanSquareError_ge
+assert_pure_kernel PhysProof.Gravity.AreaLimitPositionNoise.areaLimited_allows_small_error
+assert_pure_kernel PhysProof.Quantum.SpeedLimits.mandelstam_tamm_overlap
+assert_pure_kernel PhysProof.Quantum.SpeedLimits.orthogonal_time_bounds
+assert_pure_kernel PhysProof.QuantumDarwinism.RecordCopiesDecoherence.norm_reduced_le_of_independent_records
+assert_pure_kernel PhysProof.CoordinateCurvature.contracted_bianchi
+assert_pure_kernel PhysProof.CoordinateCurvature.raychaudhuri_equation
+assert_pure_kernel PhysProof.EinsteinFromClausius.einstein_equation_iff_clausius_and_conservation
+assert_pure_kernel PhysProof.EinsteinFromClausius.einstein_equation_of_clausius_on_light_beams
+assert_pure_kernel PhysProof.EntanglementFirstLaw.first_law_of_entanglement
+assert_pure_kernel PhysProof.ItFromBit.one_bit_does_not_fix_theory
+assert_pure_kernel PhysProof.ItFromBit.four_questions_beat_qubit
+assert_pure_kernel PhysProof.ItFromBit.qubits_isGreatest
+assert_pure_kernel PhysProof.Pregeometry.PoissonSpatial.covariance_countIn_volume
+assert_pure_kernel PhysProof.Pregeometry.CountingNoisePersistence.noise_persistence
+assert_pure_kernel PhysProof.Pregeometry.exists_pos_le_abs_gridPattern_of_seven
+assert_pure_kernel PhysProof.Pregeometry.collinearDecayOpen_of_threshold
+assert_pure_kernel PhysProof.Pregeometry.adj_iff_isCorrelationNeighbour
 
 /--
-info: 283 headlines probed: 0 refutable, 0 bumped-universe, 205/205 project premise heads witnessed
+info: 304 headlines probed: 0 refutable, 0 bumped-universe, 229/229 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises

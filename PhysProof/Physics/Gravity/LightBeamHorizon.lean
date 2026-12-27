@@ -15,6 +15,8 @@ open CoordinateCurvature ClausiusHorizon
 
 variable {g T : Coordinates → Matrix (Fin 4) (Fin 4) ℝ} {U : Set Coordinates} {x k : Coordinates}
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure LightBeam (g : Coordinates → Matrix (Fin 4) (Fin 4) ℝ) (U : Set Coordinates)
     (x k : Coordinates) where
   domain : Set Coordinates
@@ -29,6 +31,8 @@ structure LightBeam (g : Coordinates → Matrix (Fin 4) (Fin 4) ℝ) (U : Set Co
   expansion_zero : fieldExpansion g field x = 0
   gradient_zero : gradientTraceSq g field x = 0
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure LightBeam.Horizon (b : LightBeam g U x k) where
   δ : ℝ
   path : ℝ → Coordinates

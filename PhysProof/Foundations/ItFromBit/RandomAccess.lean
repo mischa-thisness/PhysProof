@@ -6,6 +6,8 @@ namespace PhysProof.ItFromBit
 
 open Finset
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure Storage {V : Type*} [AddCommGroup V] [Module ℝ V] (S : StateSpace V) (n : ℕ) where
   store : (Fin n → Bool) → S.states
   ask : Fin n → Question S

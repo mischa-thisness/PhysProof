@@ -207,8 +207,28 @@ import PhysProof.Physics.QFT.LCQFTFreeScalar.Minkowski2LCQFT
 import PhysProof.Physics.QFT.TwoDimensional.TwoDimensionalAreaLaw
 import PhysProof.Physics.Quantum.NoBoundarySaddle
 import PhysProof.Targets.GaudinIntegration
+import PhysProof.Foundations.InformationTheory.PositionFromBits
+import PhysProof.Foundations.InformationThermodynamics.EntanglementFirstLaw
+import PhysProof.Foundations.ItFromBit.FourStoredBits
+import PhysProof.Foundations.ItFromBit.QuantumQuestions
+import PhysProof.Foundations.ItFromBit.StoredBitTable
+import PhysProof.Foundations.Pregeometry.CorrelationNeighbours
+import PhysProof.Foundations.Pregeometry.CountingNoise
+import PhysProof.Foundations.Pregeometry.CountingNoisePersistence
+import PhysProof.Foundations.Pregeometry.GridOrientation
+import PhysProof.Foundations.Pregeometry.GridPhotonDecay
+import PhysProof.Foundations.QuantumDarwinism.RecordCopiesDecoherence
+import PhysProof.Physics.Gravity.AreaLimitPositionNoise
+import PhysProof.Physics.Gravity.ClausiusEinsteinEquivalence
+import PhysProof.Physics.Gravity.ContractedBianchi
+import PhysProof.Physics.Gravity.LightBeamHorizon
+import PhysProof.Physics.Gravity.NewtonianEntanglement
+import PhysProof.Physics.Gravity.PlaneWaveExample
+import PhysProof.Physics.Gravity.RaychaudhuriEquation
+import PhysProof.Physics.Quantum.ClassicalMediator
+import PhysProof.Physics.Quantum.SpeedLimits
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 283 root headlines (322 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 304 root headlines (343 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
 
 set_option linter.style.longLine false
 
@@ -2286,6 +2306,147 @@ headline_scope PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalDAlembertian.e
   (axioms := [])
   (not_verified := "Curved 2D or d>2 spacetimes, fields not vanishing on the past null edges (except constants), and variance/a.s. convergence.")
 
+headline_scope PhysProof.Quantum.ClassicalMediator.isSeparable_of_classical_mediator_same_universe
+  (pillar := "quantum-info")
+  (source := "Finite systems, separable and uncorrelated with a finite mediator, stay separable under steps on one system and the mediator, if it is exactly classical before each step.")
+  (grade := clauses "finite, step by step, no direct coupling")
+  (axioms := [])
+  (not_verified := "That gravity acts through such a mediator (disputed since 2025), continuous time, infinite dimension, nearly classical mediators.")
+
+headline_scope PhysProof.Gravity.NewtonianEntanglement.TwoPaths.state_isEntangled
+  (pillar := "gravity-holography")
+  (source := "Two masses, each on two paths with equal weight, under Newton's potential alone are entangled while 0 < t and rate * t < 2 pi.")
+  (grade := clauses "direct Newton potential, masses held still")
+  (axioms := [])
+  (not_verified := "A gravitational field, motion, decoherence, or any measurement; the proposed experiment has not been done.")
+
+headline_scope PhysProof.Gravity.NewtonianEntanglement.TwoPaths.fidelity_le_of_classical_mediator
+  (pillar := "gravity-holography")
+  (source := "States made through a finite classical mediator, and their limits, have fidelity at most (1 + |cos(rate t / 2)|) / 2 with the state from Newton's potential.")
+  (grade := clauses "classical mediator, step by step")
+  (axioms := [])
+  (not_verified := "Classical models with direct coupling (these can entangle), and any measurement. For the proposed masses the cap is 0.994.")
+
+headline_scope PhysProof.InformationTheory.PositionFromBits.meanSquareError_ge
+  (pillar := "quantum-info")
+  (source := "A deterministic classical record with M states fixes a uniform position on length L no better than L^2 / (12 M^2) in mean square.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.Gravity.AreaLimitPositionNoise.areaLimited_allows_small_error
+  (pillar := "gravity-holography")
+  (source := "A record whose number of states obeys the area limit of a cube with side L can fix a position with mean square error at most L^2 / 3 * exp(-2 S), S = 6 L^2 / (4 l^2).")
+  (grade := clauses "area limit put in as a number of states")
+  (axioms := [])
+  (not_verified := "The area limit itself, any noise in time. Coarser errors need cells and a readout blind inside a cell, which are extra assumptions.")
+
+headline_scope PhysProof.Quantum.SpeedLimits.mandelstam_tamm_overlap
+  (pillar := "quantum-info")
+  (source := "For a Hermitian matrix H and unit vector psi: cos(dE t / hbar) <= |<psi|psi_t>| while dE t / hbar <= pi/2. See Ness et al. (2021) for a measurement.")
+  (grade := special_case "finite dimension, constant H, pure state")
+  (axioms := [])
+  (not_verified := "Unbounded H as an operator, time-dependent H, open systems.")
+
+headline_scope PhysProof.Quantum.SpeedLimits.orthogonal_time_bounds
+  (pillar := "quantum-info")
+  (source := "Reaching an orthogonal state takes at least pi hbar / (2 dE) and pi hbar / (2 (E - E0)). A two-level system reaches both. See Margolus and Levitin (1998).")
+  (grade := special_case "finite dimension, constant H, pure state")
+  (axioms := [])
+  (not_verified := "Time-dependent H, open systems, and the bound for N mutually orthogonal states.")
+
+headline_scope PhysProof.QuantumDarwinism.RecordCopiesDecoherence.norm_reduced_le_of_independent_records
+  (pillar := "quantum-info")
+  (source := "N records in the environment, independent given the pointer value, each wrong with probability <= eps <= 1/2: |rho_ij| <= sqrt(p_i p_j) (2 sqrt(eps (1 - eps)))^N.")
+  (grade := clauses "finite system and environment, independent records")
+  (axioms := [])
+  (not_verified := "That environments make independent records, how fast, and any data. Dependent copies may add nothing.")
+
+headline_scope PhysProof.CoordinateCurvature.contracted_bianchi
+  (pillar := "gravity-holography")
+  (source := "Contracted Bianchi identity: in coordinates, div Ric = (1/2) grad R for a smooth nondegenerate metric, any dimension and signature.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.CoordinateCurvature.raychaudhuri_equation
+  (pillar := "gravity-holography")
+  (source := "Raychaudhuri (1955): along a smooth geodesic field K, K(theta) = -tr((grad K)^2) - Ric(K, K), in coordinates, any dimension and signature.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.EinsteinFromClausius.einstein_equation_iff_clausius_and_conservation
+  (pillar := "gravity-holography")
+  (source := "Jacobson (1995): on a connected 4D patch the field equation holds with some constant Lambda iff heat = T dS on every local horizon and the source is conserved.")
+  (grade := clauses "horizon is one geodesic with Raychaudhuri's equation")
+  (axioms := [])
+  (not_verified := "Entropy = area / 4G, temperature hbar kappa / 2 pi and heat = T dS are put in. A horizon here is no surface of light rays. No quantum theory.")
+
+headline_scope PhysProof.EinsteinFromClausius.einstein_equation_of_clausius_on_light_beams
+  (pillar := "gravity-holography")
+  (source := "Jacobson (1995): heat = T dS on one beam of null geodesics per null direction gives the 4D field equation, for a smooth, symmetric, conserved source.")
+  (grade := clauses "existence of light beams assumed")
+  (axioms := [])
+  (not_verified := "That such beams exist (shown only in flat space), entropy = area / 4G, the temperature, heat = T dS. Area is defined by A' = theta A.")
+
+headline_scope PhysProof.EntanglementFirstLaw.first_law_of_entanglement
+  (pillar := "quantum-info")
+  (source := "Blanco, Casini, Hung and Myers (2013): along any curve of states through a thermal state, the first-order change of entropy is beta times that of the mean energy.")
+  (grade := special_case "finite dimension, thermal reference state")
+  (axioms := [])
+  (not_verified := "Quantum field theory, where the entropy of a region is infinite; any link to area or geometry.")
+
+headline_scope PhysProof.ItFromBit.one_bit_does_not_fix_theory
+  (pillar := "quantum-info")
+  (source := "A bit, a qubit and a square state space each hold exactly one bit; the best chance to read one of two stored bits is 3/4, 1/2 + 1/(2 sqrt 2) and 1.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.ItFromBit.four_questions_beat_qubit
+  (pillar := "quantum-info")
+  (source := "Balls of dimension 4 or more hold exactly one bit, like a qubit, but read back a chosen one of four stored bits with chance 3/4; a qubit reaches at most 0.743.")
+  (grade := clauses "0.743 is a bound, exact maximum open")
+  (axioms := [])
+  (not_verified := "The exact maximum for a qubit (best known 0.7414). Dimension 4 fits no theory with one system per number of levels and pairs read by parts.")
+
+headline_scope PhysProof.ItFromBit.qubits_isGreatest
+  (pillar := "quantum-info")
+  (source := "Holevo (1973), certain readout only: N is the largest number of bits that can be stored in N qubits and all read back with certainty in one reading, without shared entanglement.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.Pregeometry.PoissonSpatial.covariance_countIn_volume
+  (pillar := "gravity-holography")
+  (source := "Poisson sprinkling in a finite volume: the numbers of points in two measurable regions have covariance density * vol(A and B).")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.Pregeometry.CountingNoisePersistence.noise_persistence
+  (pillar := "gravity-holography")
+  (source := "Centred Gaussian pair with variances c/V1, c/V2 and covariance c/V2: P(|L1 - L2| <= eps |L2|) = (2/pi) arctan(eps / sqrt(V2/V1 - 1)), for every strength c.")
+  (grade := clauses "Gaussian pair assumed, not from the counts")
+  (axioms := [])
+  (not_verified := "That the noise of a discrete spacetime is Gaussian, that it leaves the growth of the volume unchanged, and any link to dark energy.")
+
+headline_scope PhysProof.Pregeometry.exists_pos_le_abs_gridPattern_of_seven
+  (pillar := "gravity-holography")
+  (source := "For seven sky directions, no three in a plane, there is a delta > 0 such that in every orientation of a cubic grid some direction has |n1 n2 n3| >= delta.")
+  (grade := clauses "shift pattern put in by hand")
+  (axioms := [])
+  (not_verified := "That a grid shifts light this way (it holds for known quantum walks), a value of delta, and any telescope data.")
+
+headline_scope PhysProof.Pregeometry.collinearDecayOpen_of_threshold
+  (pillar := "gravity-holography")
+  (source := "With energies shifted in proportion to momentum squared, a photon has energy to spare for an electron pair along its line if m^2 / (2x(1-x)) < (a - e x^2 - e'(1-x)^2) k^3.")
+  (grade := clauses "energy balance only, no rates")
+  (axioms := [])
+  (not_verified := "Decay rates, exact conservation with sideways momentum, and whether nature has such shifts.")
+
+headline_scope PhysProof.Pregeometry.adj_iff_isCorrelationNeighbour
+  (pillar := "gravity-holography")
+  (source := "If links are the strongest correlations, no link is weakest alone in a triangle and each step closer raises them, two sites are linked iff no third is more correlated with both.")
+  (grade := clauses "three conditions on the correlation")
+  (axioms := [])
+  (not_verified := "That a physical state meets the three conditions, and the dimension of the network.")
+
 /--
 error: headline_scope failed: the axiom footprint of 'PhysProof.mass_gap_universality_unconditional' is
 not the one written.
@@ -2341,7 +2502,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_unconditional
   (grade := whole)
   (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
 
-assert_headline_scope_count 283
+assert_headline_scope_count 304
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`
