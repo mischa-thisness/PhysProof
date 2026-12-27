@@ -110,6 +110,15 @@ import PhysProof.Physics.QFT.LCQFTFreeScalar.PotentialNoncommutative
 import PhysProof.Physics.QFT.TwoDimensional.TwoDimensionalAreaLaw
 import PhysProof.Physics.Quantum.NoBoundarySaddle
 import PhysProof.Targets.GaudinIntegration
+import PhysProof.Physics.QFT.LCQFTFreeScalar.WeylAlgebra
+import PhysProof.Physics.QFT.LCQFTFreeScalar.GreenHyperbolicFunctor
+import PhysProof.Physics.QFT.LCQFTFreeScalar.Minkowski2LCQFT
+import PhysProof.Algebra.LieGroup.SU2Wigner6j
+import PhysProof.Foundations.Pregeometry.BarrettCrane10j
+import PhysProof.Foundations.Pregeometry.BenincasaDowkerTwoDimensionalDAlembertian
+import PhysProof.Foundations.Pregeometry.BenincasaDowkerTwoDimensionalLimit
+import PhysProof.Foundations.Pregeometry.KleitmanRothschildAsymptotics
+import PhysProof.Foundations.Pregeometry.SpinfoamBoundaryExamples
 
 /-! Permanent `PP-XXXX` Tag Registry — Assigns unique `PP-XXXX` tags, `@[phys_tier]` purity pins, `@[lit_ref]` citations, and `0F5X` premise witnesses. -/
 
@@ -4322,15 +4331,6 @@ assert_premises_not_refutable PhysProof.SU2Wigner6j.recoupling6j_eq_racah6j
 assert_premises_not_refutable PhysProof.SU2Wigner6j.wigner6j_orthogonality_left
 assert_premises_not_refutable PhysProof.SU2Wigner6j.wigner6j_biedenharn_elliott
 
-import PhysProof.Physics.QFT.LCQFTFreeScalar.WeylAlgebra
-import PhysProof.Physics.QFT.LCQFTFreeScalar.GreenHyperbolicFunctor
-import PhysProof.Physics.QFT.LCQFTFreeScalar.Minkowski2LCQFT
-import PhysProof.Algebra.LieGroup.SU2Wigner6j
-import PhysProof.Foundations.Pregeometry.BarrettCrane10j
-import PhysProof.Foundations.Pregeometry.BenincasaDowkerTwoDimensionalDAlembertian
-import PhysProof.Foundations.Pregeometry.BenincasaDowkerTwoDimensionalLimit
-import PhysProof.Foundations.Pregeometry.KleitmanRothschildAsymptotics
-import PhysProof.Foundations.Pregeometry.SpinfoamBoundaryExamples
 
 add_to_phys_tag "PP-0385" "Weyl CCR C*-functor" PhysProof.LCQFT.FreeScalar.WeylCStar.map_isometry_same_univ
 add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.LCQFT.FreeScalar.WeylCStar.map_isometry_same_univ
