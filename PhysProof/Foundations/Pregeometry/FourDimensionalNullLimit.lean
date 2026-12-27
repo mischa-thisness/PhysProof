@@ -141,7 +141,6 @@ theorem square_term_p {Ψ : ℝ × ℝ → ℝ} (hΨ : ContDiff ℝ ∞ Ψ) {R :
     ← intervalIntegral.integral_const_mul]
   congr 1
   refine intervalIntegral.integral_congr fun p _ => ?_
-  dsimp only
   rw [← intervalIntegral.integral_const_mul]
   refine intervalIntegral.integral_congr fun q _ => ?_
   simp only [primThree, squareWeight]
@@ -153,18 +152,15 @@ theorem cross_scale (Ψ : ℝ × ℝ → ℝ) (R N : ℝ) :
     N ^ 2 * ∫ p in (0 : ℝ)..R, ∫ q in (0 : ℝ)..R, Ψ (p, q) * (p * q * nullK (N * p * q)) := by
   rw [← intervalIntegral.integral_const_mul]
   refine intervalIntegral.integral_congr fun p _ => ?_
-  dsimp only
   rw [← intervalIntegral.integral_const_mul]
   refine intervalIntegral.integral_congr fun q _ => ?_
-  dsimp only
   ring
 
 theorem coneMass_cross (F : ℝ × ℝ → ℝ) (R N : ℝ) :
-    coneMass crossWeight (F) R N =
+    coneMass crossWeight F R N =
     N * ∫ p in (0 : ℝ)..R, ∫ q in (0 : ℝ)..R, F (p, q) * crossThree N p q := by
   rw [coneMass, ← intervalIntegral.integral_const_mul]
   refine intervalIntegral.integral_congr fun p _ => ?_
-  dsimp only
   rw [← intervalIntegral.integral_const_mul]
   refine intervalIntegral.integral_congr fun q _ => ?_
   simp only [crossThree, crossWeight]
@@ -269,13 +265,11 @@ theorem nullMean_eq {Ψ : ℝ × ℝ → ℝ} (hΨ : ContDiff ℝ ∞ Ψ) {R : �
       ← intervalIntegral.integral_add (houter ca) (houter cb),
       ← intervalIntegral.integral_sub ((houter ca).add (houter cb)) ((houter cd).const_mul 2)]
     refine intervalIntegral.integral_congr fun p _ => ?_
-    dsimp only
     rw [← intervalIntegral.integral_const_mul,
       ← intervalIntegral.integral_add (hinner ca p) (hinner cb p),
       ← intervalIntegral.integral_sub ((hinner ca p).add (hinner cb p))
         ((hinner cd p).const_mul 2)]
     refine intervalIntegral.integral_congr fun q _ => ?_
-    dsimp only
     ring
   have e1 := square_term_q hΨ hR hz N
   have e2 := square_term_p hΨ hR hz N
