@@ -158,7 +158,7 @@ theorem tendsto_meanExitLength_subcritical_two_dimensional {g : ℝ} (hg : 0 < g
     fixedFugacity_pow_eq_exp_two_dimensional hg hg' t, Real.exp_neg]
   have h4 := Real.exp_ne_zero ((t : ℝ) / correlationLength g)
   generalize Real.exp ((t : ℝ) / correlationLength g) = E at h4
-  rw [mul_left_comm _ E⁻¹, inv_mul_eq_div, div_div]
+  rw [mul_left_comm _ E⁻¹, inv_mul_eq_div, inv_mul_eq_div, div_div]
 
 theorem meanExitLength_critical_two_dimensional (t l : ℕ) :
     meanExitLength (1 / 2) t l = (l + 1) / (1 - ((t : ℝ) / (t + 1)) ^ (l + 1)) := by
@@ -207,7 +207,7 @@ theorem tendsto_meanExitLength_critical_two_dimensional (l : ℕ) :
       rw [eq_sub_iff_add_eq, ← add_div, div_self hD]
     rw [h2, ← h]
     ring
-  rw [meanExitLength_critical_two_dimensional, h0, one_pow, div_div, mul_comm (t : ℝ)]
+  rw [meanExitLength_critical_two_dimensional, h0, div_div, mul_comm (t : ℝ)]
 
 theorem tendsto_spacing_mul_limitLength_two_dimensional {Λ : ℝ} (hΛ : 0 < Λ) :
     Tendsto (fun a : ℝ => a * (1 / (1 - fixedFugacity (scaledCoupling Λ a)))) (𝓝[>] 0)
