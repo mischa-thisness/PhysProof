@@ -142,8 +142,8 @@ theorem expected_combination_eq_layerMean (D : Diamond) {w φ : Event → ℝ} (
   have hR : layerMean (tipDensity D w) (fun q => φ (tipChart D q)) ρ =
       -2 * ρ * φ D.future + 4 * ρ ^ 2 *
         (layerMoment D w φ ρ 0 - 2 * layerMoment D w φ ρ 1 + layerMoment D w φ ρ 2) := by
-    rw [← layerMoment_combination D hw hpos hφ ρ, ← tipChart_zero D]
-    rfl
+    have h3 : φ (tipChart D (0, 0)) = φ D.future := congrArg φ (tipChart_zero D)
+    rw [← layerMoment_combination D hw hpos hφ ρ, ← h3, layerMean]
   rw [hR, integral_const_mul, integral_add h012 h2, integral_sub h01 h1, integral_add hcst h0,
     integral_const, probReal_univ, one_smul, integral_const_mul, integral_const_mul,
     integral_const_mul, hmean 0, hmean 1, hmean 2]
