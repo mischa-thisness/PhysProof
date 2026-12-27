@@ -19,6 +19,11 @@ Standalone Lean 4 (`leanprover/lean4:v4.37.0`) + Mathlib + TauCeti formalization
   - **`Argon`**, **`Flash`** (`flash`, `flash_lite`) and **`Hydrogen`** are banned in every scope (`0` exceptions).
 <!-- shared:model-policy:end -->
   - In this repository, Carbon is never used for theorem proving, coding swarms or `/lean-audit`, and active `7B` open-weights provers and every `Gemini *-Flash` model are banned too. `physproof-forge/guards/model_policy.py` and the `physproof-lean` workflows enforce the bans.
+- **Standing Permission to Publish (Mischa, 27 December 2026; for Claude and Gemini, in `PhysProof`, `physproof-live`, `physproof-system` and `physproof-forge`):**
+  - **Allowed without asking, once all other checks pass:** committing, pushing to `main`, merging pull requests, closing and reopening a pull request, deploying `physproof.thisness.us`, and setting the `tcb-override` label, with a comment that names the commit and the protected files. Tell Mischa afterwards what went live.
+  - **Still ask Mischa first:** before setting the label if a check, a limit or a list of accepted warnings gets looser; before spending money; before anything that can't be undone; and before changing what PhysProof claims or aims for.
+  - **Not covered:** changing or skipping the checks themselves.
+  - **Before every push to `main`:** look for the other agent's new work on the `main` branches and on the coordination board, keep to the landing order there, and never overwrite that work.
 
 - **Evidence Grades (`E4`, `E3.5`, `E3`, `E0`):** read what the Lean file does with which data. The file name, the folder, a `...TierCode` and the present page prove nothing. Answer in this order and stop at the first that fits:
   1. Was the quantity that the theorem is about measured? If not, `E0`. That includes a measurement of another system whose number happens to fit an inequality, a number from theory, a simulation or a solver run, an assumed value, definitions and general mathematics.
