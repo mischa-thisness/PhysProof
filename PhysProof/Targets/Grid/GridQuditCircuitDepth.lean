@@ -1,6 +1,6 @@
 import PhysProof.Targets.Grid.GridCircuitDepthLowerBound
 
-/-! Grid Qudit Circuit Depth — Establishes that for every on-site dimension `q ≥ 2`, the maximal half-grid state on a `2n × 2n` grid requires at least `n²` crossing gates and satisfies `n ≤ 2`. -/
+/-! Grid Qudit Circuit Depth — Establishes that for every on-site dimension `q ≥ 2`, the maximal half-grid state on a `2n × 2n` grid requires at least `n²` crossing gates and at least `n/2` circuit layers. -/
 
 noncomputable section
 namespace PhysProof.GridAreaLaw
