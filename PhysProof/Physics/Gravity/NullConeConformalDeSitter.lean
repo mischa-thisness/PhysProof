@@ -45,7 +45,8 @@ theorem chronological_iff_of_conformally_flat {ω : ℝ × E → ℝ} {U : Set (
       rw [h0, norm_zero]
       linarith
     · have hn := norm_pos_iff.2 h0
-      have h1 := h.lt_of_neg (l := (euclideanForm E (q.2 - p.2)).comp (ContinuousLinearMap.snd ℝ ℝ E) -
+      have h1 := h.lt_of_neg (l := (euclideanForm E (q.2 - p.2)).comp
+        (ContinuousLinearMap.snd ℝ ℝ E) -
         ‖q.2 - p.2‖ • ContinuousLinearMap.fst ℝ ℝ E) fun y hy v hv => by
           have h3 := (isFutureTimelike_minkowski_iff (hω y hy) v).1 hv
           change inner ℝ (q.2 - p.2) v.2 - ‖q.2 - p.2‖ * v.1 < 0
