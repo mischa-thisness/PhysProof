@@ -42,8 +42,8 @@ noncomputable def jacobiShearSq (D V : Matrix (Fin 2) (Fin 2) ℝ) : ℝ :=
 theorem trace_opticalNumerator (D V : Matrix (Fin 2) (Fin 2) ℝ) :
     (opticalNumerator D V).trace =
       V 0 0 * D 1 1 - V 0 1 * D 1 0 + (V 1 1 * D 0 0 - V 1 0 * D 0 1) := by
-  simp only [opticalNumerator, trace_fin_two, mul_apply, Fin.sum_univ_two, adjugate_fin_two,
-    of_apply, cons_val_zero, cons_val_one, cons_val', cons_val_fin_one]
+  simp only [opticalNumerator, Matrix.trace_fin_two, Matrix.mul_apply, Fin.sum_univ_two, Matrix.adjugate_fin_two,
+    Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val', Matrix.cons_val_fin_one]
   ring
 
 namespace IsNullJacobiGenerator
@@ -68,7 +68,7 @@ theorem vorticity_eq_zero (h : IsNullJacobiGenerator GN Λ D V R T s) {t : ℝ}
     have hs : R x 1 0 = R x 0 1 := (h.tidal_symm x hx).apply 0 1
     refine (((((hd 0 0).mul (hj 0 1)).add ((hd 1 0).mul (hj 1 1))).sub
       ((hd 0 1).mul (hj 0 0))).sub ((hd 1 1).mul (hj 1 0))).congr_deriv ?_
-    simp only [mul_apply, Fin.sum_univ_two, hs]
+    simp only [Matrix.mul_apply, Fin.sum_univ_two, hs]
     ring
   have h0 : ∀ x ∈ interior (Ico 0 Λ), HasDerivWithinAt (fun t => D t 0 0 * V t 0 1 +
       D t 1 0 * V t 1 1 - D t 0 1 * V t 0 0 - D t 1 1 * V t 1 0) ((fun _ => (0 : ℝ)) x)
@@ -84,16 +84,16 @@ theorem vorticity_eq_zero (h : IsNullJacobiGenerator GN Λ D V R T s) {t : ℝ}
   have h1 := hanti hz ht ht.1
   have h2 := hmono hz ht ht.1
   have hs : V 0 1 0 = V 0 0 1 := h.surface_orthogonal.apply 0 1
-  simp only [h.deviation_zero, one_apply_eq, hs, one_apply_ne (zero_ne_one : (0 : Fin 2) ≠ 1),
-    one_apply_ne (one_ne_zero : (1 : Fin 2) ≠ 0)] at h1 h2
+  simp only [h.deviation_zero, Matrix.one_apply_eq, hs, Matrix.one_apply_ne (zero_ne_one : (0 : Fin 2) ≠ 1),
+    Matrix.one_apply_ne (one_ne_zero : (1 : Fin 2) ≠ 0)] at h1 h2
   linarith
 
 theorem shearSq_nonneg (h : IsNullJacobiGenerator GN Λ D V R T s) {t : ℝ} (ht : t ∈ Ico 0 Λ) :
     0 ≤ jacobiShearSq (D t) (V t) := by
   have hw := h.vorticity_eq_zero ht
   have hsymm : opticalNumerator (D t) (V t) 1 0 = opticalNumerator (D t) (V t) 0 1 := by
-    simp only [opticalNumerator, mul_apply, Fin.sum_univ_two, adjugate_fin_two,
-      of_apply, cons_val_zero, cons_val_one, cons_val', cons_val_fin_one]
+    simp only [opticalNumerator, Matrix.mul_apply, Fin.sum_univ_two, Matrix.adjugate_fin_two,
+      Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val', Matrix.cons_val_fin_one]
     linarith
   rw [jacobiShearSq, hsymm]
   refine div_nonneg ?_ (sq_nonneg _)
@@ -103,7 +103,7 @@ theorem shearSq_nonneg (h : IsNullJacobiGenerator GN Λ D V R T s) {t : ℝ} (ht
 theorem hasDerivAt_det (h : IsNullJacobiGenerator GN Λ D V R T s) {t : ℝ} (ht : t ∈ Ioo 0 Λ) :
     HasDerivAt (fun x => (D x).det) (opticalNumerator (D t) (V t)).trace t := by
   have hd := h.deviation_deriv t ht
-  simp only [det_fin_two]
+  simp only [Matrix.det_fin_two]
   refine (((hd 0 0).mul (hd 1 1)).sub ((hd 0 1).mul (hd 1 0))).congr_deriv ?_
   rw [trace_opticalNumerator]
   ring
@@ -117,7 +117,7 @@ theorem hasDerivAt_trace (h : IsNullJacobiGenerator GN Λ D V R T s) {t : ℝ}
   simp only [trace_opticalNumerator]
   refine ((((hj 0 0).mul (hd 1 1)).sub ((hj 0 1).mul (hd 1 0))).add
     (((hj 1 1).mul (hd 0 0)).sub ((hj 1 0).mul (hd 0 1)))).congr_deriv ?_
-  simp only [mul_apply, Fin.sum_univ_two, det_fin_two, trace_fin_two]
+  simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.det_fin_two, Matrix.trace_fin_two]
   ring
 
 theorem raychaudhuri (h : IsNullJacobiGenerator GN Λ D V R T s) {t : ℝ} (ht : t ∈ Ioo 0 Λ) :
@@ -130,8 +130,8 @@ theorem raychaudhuri (h : IsNullJacobiGenerator GN Λ D V R T s) {t : ℝ} (ht :
       ((opticalNumerator (D t) (V t) 0 0 - opticalNumerator (D t) (V t) 1 1) ^ 2 / 2 +
         2 * opticalNumerator (D t) (V t) 0 1 * opticalNumerator (D t) (V t) 1 0) =
       2 * (V t).det * (D t).det := by
-    simp only [opticalNumerator, trace_fin_two, det_fin_two, mul_apply, Fin.sum_univ_two,
-      adjugate_fin_two, of_apply, cons_val_zero, cons_val_one, cons_val', cons_val_fin_one]
+    simp only [opticalNumerator, Matrix.trace_fin_two, Matrix.det_fin_two, Matrix.mul_apply, Fin.sum_univ_two,
+      Matrix.adjugate_fin_two, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val', Matrix.cons_val_fin_one]
     ring
   rw [← h.einstein t ht, jacobiExpansion, jacobiShearSq]
   generalize (D t).det = d at *
@@ -153,12 +153,12 @@ theorem isFMWGenerator (h : IsNullJacobiGenerator GN Λ D V R T s) :
     (hD i j).mono Ico_subset_Icc_self
   have hV := h.velocity_continuousOn
   have hdetc : ContinuousOn (fun t => (D t).det) (Icc 0 Λ) := by
-    simp only [det_fin_two]
+    simp only [Matrix.det_fin_two]
     exact ((hD 0 0).mul (hD 1 1)).sub ((hD 0 1).mul (hD 1 0))
   refine
     { newton_pos := h.newton_pos
       length_pos := h.length_pos
-      area_zero := by simp only [h.deviation_zero, det_one]
+      area_zero := by simp only [h.deviation_zero, Matrix.det_one]
       area_pos := h.before_caustic
       area_continuousOn := hdetc
       expansion_continuousOn := ?_
@@ -168,18 +168,18 @@ theorem isFMWGenerator (h : IsNullJacobiGenerator GN Λ D V R T s) :
       expansion_zero_nonpos := ?_
       entropyFlux_measurable := h.entropyFlux_measurable
       entropyFlux_le := h.entropyFlux_le }
-  · refine ContinuousOn.div ?_ (hdetc.mono Ico_subset_Icc_self)
-      fun t ht => (h.before_caustic t ht).ne'
-    simp only [trace_opticalNumerator]
-    exact (((hV 0 0).mul (hD' 1 1)).sub ((hV 0 1).mul (hD' 1 0))).add
-      (((hV 1 1).mul (hD' 0 0)).sub ((hV 1 0).mul (hD' 0 1)))
+  · have hnum : ContinuousOn (fun t => (opticalNumerator (D t) (V t)).trace) (Ico 0 Λ) := by
+      simp only [trace_opticalNumerator]
+      exact (((hV 0 0).mul (hD' 1 1)).sub ((hV 0 1).mul (hD' 1 0))).add
+        (((hV 1 1).mul (hD' 0 0)).sub ((hV 1 0).mul (hD' 0 1)))
+    exact hnum.div (hdetc.mono Ico_subset_Icc_self) fun t ht => (h.before_caustic t ht).ne'
   · intro t ht
     have hdet := (h.before_caustic t ⟨ht.1.le, ht.2⟩).ne'
     refine (h.hasDerivAt_det ht).congr_deriv ?_
     exact (div_mul_cancel₀ _ hdet).symm
   · have h1 := h.initial_expansion_nonpos
-    simp only [jacobiExpansion, opticalNumerator, h.deviation_zero, adjugate_one, mul_one,
-      det_one, div_one]
+    simp only [jacobiExpansion, opticalNumerator, h.deviation_zero, Matrix.adjugate_one, mul_one,
+      Matrix.det_one, div_one]
     exact h1
 
 end IsNullJacobiGenerator
@@ -208,10 +208,10 @@ theorem uniform_null_jacobi_generator {GN T₀ Λ ω : ℝ} (hG : 0 < GN) (hΛ :
       surface_orthogonal := by simp [Matrix.IsSymm]
       initial_expansion_nonpos := by simp
       deviation_continuousOn := fun i j => by
-        simp only [smul_apply, smul_eq_mul]
+        simp only [Matrix.smul_apply, smul_eq_mul]
         fun_prop
       velocity_continuousOn := fun i j => by
-        simp only [smul_apply, smul_eq_mul]
+        simp only [Matrix.smul_apply, smul_eq_mul]
         fun_prop
       deviation_deriv := ?_
       jacobi := ?_
@@ -221,21 +221,21 @@ theorem uniform_null_jacobi_generator {GN T₀ Λ ω : ℝ} (hG : 0 < GN) (hΛ :
       entropyFlux_measurable := hF.entropyFlux_measurable
       entropyFlux_le := hF.entropyFlux_le }
   · intro t _ i j
-    simp only [smul_apply, smul_eq_mul]
+    simp only [Matrix.smul_apply, smul_eq_mul]
     exact ((Real.hasDerivAt_cos (ω * t)).comp t (hlin t)).mul_const _
   · intro t _ i j
-    simp only [smul_apply, smul_eq_mul, smul_mul_assoc, one_mul]
+    simp only [Matrix.smul_apply, smul_eq_mul, smul_mul_assoc, one_mul]
     refine ((((Real.hasDerivAt_sin (ω * t)).comp t (hlin t)).neg.mul_const ω).mul_const
       ((1 : Matrix (Fin 2) (Fin 2) ℝ) i j)).congr_deriv ?_
     ring
   · intro t _
-    simp only [trace_smul, trace_one, Fintype.card_fin, smul_eq_mul]
+    simp only [Matrix.trace_smul, Matrix.trace_one, Fintype.card_fin, smul_eq_mul]
     rw [hfocus]
     push_cast
     ring
   · intro t ht
     have h1 := hF.area_pos t ht
-    simpa [det_smul] using h1
+    simpa [Matrix.det_smul] using h1
 
 end PhysProof.Physics.Gravity.CovariantEntropyBound
 
