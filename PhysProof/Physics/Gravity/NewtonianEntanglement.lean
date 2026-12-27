@@ -355,6 +355,46 @@ theorem TwoPaths.direct_coupling_entangles {g : Type*} [Fintype g] [DecidableEq 
       MState.pure_separable_iff_IsProd]
     exact S.state_isEntangled ht hsmall
 
+def proposedPaths : TwoPaths where
+  G := 6.6743e-11
+  m₁ := 1e-14
+  m₂ := 1e-14
+  hbar := 1.054571817e-34
+  distance := 450e-6
+  split := 250e-6
+  G_pos := by norm_num
+  m₁_pos := by norm_num
+  m₂_pos := by norm_num
+  hbar_pos := by norm_num
+  split_pos := by norm_num
+  split_lt := by norm_num
+
+theorem proposedPaths_phase :
+    0.313 < proposedPaths.rate * 2.5 ∧ proposedPaths.rate * 2.5 < 0.315 := by
+  constructor <;> norm_num [TwoPaths.rate, proposedPaths]
+
+theorem proposedPaths_isEntangled : (proposedPaths.state 2.5).IsEntangled :=
+  proposedPaths.state_isEntangled (by norm_num)
+    (by linarith [proposedPaths_phase.2, Real.two_le_pi])
+
+theorem proposedPaths_fidelity_le {ρ : MState (Fin 2 × Fin 2)}
+    (hρ : ρ ∈ closure {ρ : MState (Fin 2 × Fin 2) | LocallyClassicallyMediated ρ}) :
+    fidelity (proposedPaths.state 2.5) ρ ≤ 0.994 := by
+  refine (proposedPaths.fidelity_le_of_classical_mediator 2.5 hρ).trans ?_
+  obtain ⟨h1, h2⟩ := proposedPaths_phase
+  set x := proposedPaths.rate * 2.5 / 2 with hx
+  have h3 : 0.1565 < x := by rw [hx]; linarith
+  have h4 : x < 0.1575 := by rw [hx]; linarith
+  have h5 := (abs_le.mp (Real.cos_bound (x := x) (by rw [abs_of_pos (by linarith)]; linarith))).2
+  rw [abs_of_pos (show 0 < x by linarith)] at h5
+  have h6 : x ^ 4 ≤ 0.1575 ^ 4 := pow_le_pow_left₀ (by linarith) h4.le 4
+  have h7 : 0.1565 ^ 2 ≤ x ^ 2 := pow_le_pow_left₀ (by norm_num) h3.le 2
+  have h8 : 0 ≤ Real.cos x := Real.cos_nonneg_of_neg_pi_div_two_le_of_le
+    (by linarith [Real.two_le_pi]) (by linarith [Real.two_le_pi])
+  rw [abs_of_nonneg h8]
+  norm_num at h5 h6 h7 ⊢
+  linarith
+
 assert_pure_kernel phaseKet_isEntangled_iff
 assert_pure_kernel TwoPaths.state_schrodinger
 assert_pure_kernel TwoPaths.state_isEntangled
@@ -362,5 +402,7 @@ assert_pure_kernel fidelity_le_of_isSeparable
 assert_pure_kernel TwoPaths.fidelity_le_of_classical_mediator
 assert_pure_kernel TwoPaths.state_not_locally_classically_mediated
 assert_pure_kernel TwoPaths.direct_coupling_entangles
+assert_pure_kernel proposedPaths_isEntangled
+assert_pure_kernel proposedPaths_fidelity_le
 
 end PhysProof.Gravity.NewtonianEntanglement

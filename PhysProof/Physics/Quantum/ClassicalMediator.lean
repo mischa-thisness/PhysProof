@@ -531,6 +531,11 @@ theorem isClassicalMediator_prod (σ : MState (a × b)) {τ : MState g}
   change σ.m p q * τ.m k l = 0
   rw [hτ k l hkl, mul_zero]
 
+theorem classicalBeforeEachStep_first (T : CPTPMap (a × g) (a × g)) (σ : MState (a × b))
+    {τ : MState g} (hτ : ∀ k l, k ≠ l → τ.m k l = 0) :
+    ClassicalBeforeEachStep [.first T] (σ.prod τ) :=
+  ⟨isClassicalMediator_prod σ hτ, trivial⟩
+
 assert_pure_kernel isSeparable_of_classical_mediator
 assert_pure_kernel isClosed_separable
 assert_pure_kernel locallyClassicallyMediated_iff_isSeparable
@@ -538,5 +543,6 @@ assert_pure_kernel isSeparable_of_mem_closure_locallyClassicallyMediated
 assert_pure_kernel quantum_mediator_entangles
 assert_pure_kernel quantum_steps_not_classical
 assert_pure_kernel directStep_prod
+assert_pure_kernel classicalBeforeEachStep_first
 
 end PhysProof.Quantum.ClassicalMediator
