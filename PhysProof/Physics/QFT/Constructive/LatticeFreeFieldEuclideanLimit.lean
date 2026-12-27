@@ -141,7 +141,7 @@ theorem latticeWeight_tendsto (hm : 0 < m) (p : Space d) :
       (by positivity : ‖p‖ ^ 2 + m ^ 2 ≠ 0)
   refine h.congr' ?_
   filter_upwards [eventually_mem_brillouinZone p] with a ha
-  exact (Set.indicator_of_mem ha _).symm
+  rw [latticeWeight, Set.indicator_of_mem ha]
 
 theorem tendsto_integral_latticeWeight (hm : 0 < m) (c : ℝ) {F : Space d → ℂ}
     (hF : Integrable F) :
