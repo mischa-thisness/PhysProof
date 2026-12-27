@@ -1638,7 +1638,7 @@ theorem symplectic_tree_geometry_ok :
     checkTreeGeometry4 symplecticSpec.ballZ symplecticSpec.domainZ symplecticCertTree = true :=
   (geom_split_congr 0 (-57672) (b := symplecticSpec.domainZ) rfl symplecticSub0_geom (geom_split_congr 0 57672 (b := symplecticBox1) rfl (geom_split_congr 1 (-57672) (b := symplecticBox2) rfl symplecticSub1_geom symplecticSub2_geom) symplecticSub3_geom))
 
-theorem symplectic4d_crown_e4_certificate :
+theorem symplectic4d_crown_certificate :
     32 * symplecticSpec.rhoQ20 = 31 * qScale ∧
     computePz4 symplecticSpec.tMat symplecticSpec.pMat = symplecticPz ∧
     checkSpecValid4WithPz symplecticSpec symplecticPz = true ∧
@@ -1664,6 +1664,6 @@ assert_zero_axioms symplectic_1lsb_weight_tamper_rejected
 assert_zero_axioms symplectic_passive_u0_rejected
 assert_zero_axioms symplectic_tree_stats_ok
 assert_zero_axioms symplectic_tree_geometry_ok
-assert_zero_axioms symplectic4d_crown_e4_certificate
+assert_zero_axioms symplectic4d_crown_certificate
 
 end PhysProof.NeuralControl.KernelReplay.Symplectic4DCert

@@ -1,7 +1,7 @@
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Util.ZeroAxiomKit
 
-/-! 2-Qubit Lindblad Bell Q4.11 Polytope CROWN Cert — Pure CIC_0 Aff4 contraction replay and negative controls. -/
+/-! Four-coordinate toy model named after two-qubit Bell stabilization, Q4.11 CROWN — Pure CIC_0 integer checks and negative controls. At zero control small errors grow, which no Lindblad equation with a fixed target state allows. -/
 
 namespace PhysProof.NeuralControl.KernelReplay.Lindblad2QCert
 
@@ -2210,7 +2210,7 @@ theorem lindblad_tree_geometry_ok :
     checkTreeGeometry4 lindbladSpec.ballZ lindbladSpec.domainZ lindbladCertTree = true :=
   (geom_split_congr 0 (-57672) (b := lindbladSpec.domainZ) rfl (geom_bisect_congr 1 (b := lindbladBox0) rfl lindbladSub0_geom (geom_bisect_congr 2 (b := lindbladBox2) rfl lindbladSub1_geom lindbladSub2_geom)) (geom_split_congr 0 57672 (b := lindbladBox5) rfl (geom_split_congr 1 (-57672) (b := lindbladBox6) rfl lindbladSub3_geom (geom_split_congr 1 57672 (b := lindbladBox8) rfl lindbladSub4_geom lindbladSub5_geom)) (geom_bisect_congr 1 (b := lindbladBox11) rfl (geom_bisect_congr 2 (b := lindbladBox12) rfl lindbladSub6_geom lindbladSub7_geom) lindbladSub8_geom)))
 
-theorem lindblad2q_crown_e4_certificate :
+theorem lindblad2q_crown_certificate :
     16 * lindbladSpec.rhoQ20 = 15 * qScale ∧
     computePz4 lindbladSpec.tMat lindbladSpec.pMat = lindbladPz ∧
     checkSpecValid4WithPz lindbladSpec lindbladPz = true ∧
@@ -2236,6 +2236,6 @@ assert_zero_axioms lindblad_1lsb_weight_tamper_rejected
 assert_zero_axioms lindblad_passive_u0_rejected
 assert_zero_axioms lindblad_tree_stats_ok
 assert_zero_axioms lindblad_tree_geometry_ok
-assert_zero_axioms lindblad2q_crown_e4_certificate
+assert_zero_axioms lindblad2q_crown_certificate
 
 end PhysProof.NeuralControl.KernelReplay.Lindblad2QCert

@@ -92,10 +92,10 @@ add_to_phys_tier frontier "qft-gauge-geometry" PhysProof.yang_mills_existence_an
 add_to_lit_ref YM "Clay §4" "problem statement" PhysProof.yang_mills_existence_and_mass_gap
 add_to_lit_ref WIKIDATA "Q1078496" "Yang-Mills mass gap" PhysProof.yang_mills_existence_and_mass_gap
 
-add_to_phys_tag "PP-0002" "YM target (uncond)" PhysProof.yang_mills_existence_and_mass_gap_unconditional
-add_to_phys_tier frontier "qft-gauge-geometry" PhysProof.yang_mills_existence_and_mass_gap_unconditional
-add_to_lit_ref YM "Clay §4" "unconditional form" PhysProof.yang_mills_existence_and_mass_gap_unconditional
-add_to_lit_ref WIKIDATA "Q1078496" "Yang-Mills mass gap" PhysProof.yang_mills_existence_and_mass_gap_unconditional
+add_to_phys_tag "PP-0002" "YM target (2 axioms)" PhysProof.yang_mills_existence_and_mass_gap_of_axioms
+add_to_phys_tier frontier "qft-gauge-geometry" PhysProof.yang_mills_existence_and_mass_gap_of_axioms
+add_to_lit_ref YM "Clay §4" "assumed as an axiom" PhysProof.yang_mills_existence_and_mass_gap_of_axioms
+add_to_lit_ref WIKIDATA "Q1078496" "Yang-Mills mass gap" PhysProof.yang_mills_existence_and_mass_gap_of_axioms
 
 add_to_phys_tag "PP-0003" "YM 3D stand-in" PhysProof.yang_mills_3d_mass_gap_unconditional
 add_to_phys_tier frontier "qft-gauge-geometry" PhysProof.yang_mills_3d_mass_gap_unconditional
@@ -133,9 +133,9 @@ add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.gravitational_anomal
 add_to_lit_ref DOI "10.1016/0550-3213(84)90066-X" "Tr(Y)=0, eq. (8)" PhysProof.gravitational_anomaly_cancels
 add_to_lit_ref DOI "10.1103/PhysRevLett.32.438" "SU(5) 5bar+10" PhysProof.gravitational_anomaly_cancels
 
-add_to_phys_tag "PP-0011" "GUP SU(5)" PhysProof.grand_unified_proof_su5_unconditional
-add_to_phys_tier frontier "qft-gauge-geometry" PhysProof.grand_unified_proof_su5_unconditional
-add_to_lit_ref DOI "10.1103/PhysRevLett.32.438" "Georgi-Glashow" PhysProof.grand_unified_proof_su5_unconditional
+add_to_phys_tag "PP-0011" "GUP SU(5)" PhysProof.su5_embedding_anomaly_stabilizer_with_mass_gap_axioms
+add_to_phys_tier frontier "qft-gauge-geometry" PhysProof.su5_embedding_anomaly_stabilizer_with_mass_gap_axioms
+add_to_lit_ref DOI "10.1103/PhysRevLett.32.438" "Georgi-Glashow" PhysProof.su5_embedding_anomaly_stabilizer_with_mass_gap_axioms
 
 add_to_phys_tag "PP-0012" "GUP Spin(10)" PhysProof.grand_unified_proof_spin10_unconditional
 add_to_phys_tier frontier "qft-gauge-geometry" PhysProof.grand_unified_proof_spin10_unconditional
@@ -278,7 +278,7 @@ add_to_lit_ref WIKIDATA "Q7894110" "ReLU MLP UAT" PhysProof.multivariate_UAT_rel
 
 add_to_phys_tag "PP-0106" "Cybenko Jordan" PhysProof.CybenkoLemma1.jordan_parts_eq_on_halfspace
 add_to_phys_tier kernel_pure "classical-pde" PhysProof.CybenkoLemma1.jordan_parts_eq_on_halfspace
-add_to_lit_ref WIKIDATA "Q7894110" "Cybenko Lemma 1" PhysProof.CybenkoLemma1.jordan_parts_eq_on_halfspace
+add_to_lit_ref WIKIDATA "Q7894110" "cf. Cybenko Lemma 1" PhysProof.CybenkoLemma1.jordan_parts_eq_on_halfspace
 
 add_to_phys_tag "PP-0107" "Bose Fock CCR" PhysProof.BoseFockSpace.ccr
 add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.BoseFockSpace.ccr
@@ -432,7 +432,7 @@ add_to_lit_ref DOI "10.1007/3-540-30666-8" "HLW 2006 VIII.1" PhysProof.Symplecti
 add_to_phys_tag "PP-0145" "undamped ZOH = Verlet" PhysProof.NeuralControl.duffingZOHStepReal_eq_stormerVerlet
 add_to_phys_tier kernel_pure "classical-pde" PhysProof.NeuralControl.duffingZOHStepReal_eq_stormerVerlet
 
-add_to_phys_tag "PP-0146" "ZOH practical stab" PhysProof.NeuralControl.zoh_practical_stability
+add_to_phys_tag "PP-0146" "ZOH finite-time entry" PhysProof.NeuralControl.zoh_practical_stability
 add_to_phys_tier kernel_pure "classical-pde" PhysProof.NeuralControl.zoh_practical_stability
 
 add_to_phys_tag "PP-0147" "592-cell CROWN tree" PhysProof.NeuralControl.DuffingCert.duffing_cert_tree_ok
@@ -456,7 +456,7 @@ add_to_phys_tag "PP-0152" "LHV win<=3 via Bell" PhysProof.Validation.RawData.Bel
 add_to_phys_tier kernel_pure "empirical-epistemic" PhysProof.Validation.RawData.BellBridge.lhvVertex_winCount_le_three_via_chsh_pointwise
 add_to_lit_ref DOI "10.1103/PhysRevLett.23.880" "CHSH 1969 pointwise" PhysProof.Validation.RawData.BellBridge.lhvVertex_winCount_le_three_via_chsh_pointwise
 
-add_to_phys_tag "PP-0153" "SDP-CROWN sqrt(n) gap" PhysProof.NeuralControl.SDPCrown.sdpCrown_strictly_tighter_sqrt_n
+add_to_phys_tag "PP-0153" "sqrt(n) gap, one example" PhysProof.NeuralControl.SDPCrown.sdpCrown_strictly_tighter_sqrt_n
 add_to_phys_tier kernel_pure "classical-pde" PhysProof.NeuralControl.SDPCrown.sdpCrown_strictly_tighter_sqrt_n
 add_to_lit_ref ARXIV "2506.06665" "Lemma 5.1 and Thm. 5.2" PhysProof.NeuralControl.SDPCrown.sdpCrown_strictly_tighter_sqrt_n
 
@@ -496,7 +496,7 @@ add_to_phys_tag "PP-0162" "Wall Borel normality" PhysProof.NumberTheory.Pi.isBor
 add_to_phys_tier kernel_pure "number-theory-zeta" PhysProof.NumberTheory.Pi.isBorelNormal_iff_isEquidistributedModOne_pow
 add_to_lit_ref BIB "Wall1949" "Base-b normality iff eqd" PhysProof.NumberTheory.Pi.isBorelNormal_iff_isEquidistributedModOne_pow
 
-add_to_phys_tag "PP-0163" "Erdos-Turan disc" PhysProof.NumberTheory.Pi.intervalDiscrepancy_le_erdosTuran
+add_to_phys_tag "PP-0163" "Weak Erdos-Turan disc" PhysProof.NumberTheory.Pi.intervalDiscrepancy_le_erdosTuran
 add_to_phys_tier kernel_pure "number-theory-zeta" PhysProof.NumberTheory.Pi.intervalDiscrepancy_le_erdosTuran
 add_to_lit_ref BIB "ErdosTuran1948" "Quantitative discrepancy" PhysProof.NumberTheory.Pi.intervalDiscrepancy_le_erdosTuran
 
@@ -611,9 +611,9 @@ add_to_lit_ref DOI "10.1103/PhysRevLett.40.1727" "Bishop-Reppy 1978 BKT" PhysPro
 add_to_lit_ref DOI "10.1051/jphyscol:19786151" "Bishop-Reppy 1978 LT15" PhysProof.Physics.CondensedMatter.BKTUniversalJump.bkt_universal_jump_and_essential_singularity
 add_to_lit_ref DOI "10.1103/PhysRevLett.39.1201" "Nelson-Kosterlitz 1977" PhysProof.Physics.CondensedMatter.BKTUniversalJump.bkt_universal_jump_and_essential_singularity
 
-add_to_phys_tag "PP-0226" "GOE RMT Wigner surmise" PhysProof.Physics.Quantum.GOERMTUniversality.goe_rmt_universality_and_wigner_surmise
-add_to_phys_tier kernel_pure "quantum-info" PhysProof.Physics.Quantum.GOERMTUniversality.goe_rmt_universality_and_wigner_surmise
-add_to_lit_ref BIB "Wigner1957" "Wigner 1957 spacing law" PhysProof.Physics.Quantum.GOERMTUniversality.goe_rmt_universality_and_wigner_surmise
+add_to_phys_tag "PP-0226" "GOE RMT Wigner surmise" PhysProof.Physics.Quantum.GOERMTUniversality.goe_two_by_two_gap_and_wigner_formula
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.Physics.Quantum.GOERMTUniversality.goe_two_by_two_gap_and_wigner_formula
+add_to_lit_ref BIB "Wigner1957" "Wigner 1957 spacing law" PhysProof.Physics.Quantum.GOERMTUniversality.goe_two_by_two_gap_and_wigner_formula
 
 add_to_phys_tag "PP-0227" "Kerr Cauchy blue-shift" PhysProof.Physics.Gravity.KerrCauchyHorizon.kerr_cauchy_horizon_scc_blueshift_instability
 add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Physics.Gravity.KerrCauchyHorizon.kerr_cauchy_horizon_scc_blueshift_instability
@@ -657,11 +657,11 @@ add_to_phys_tier zero_axiom "number-theory-zeta" PhysProof.NumberTheory.Zeta.Has
 add_to_phys_tag "PP-0237" "Cremona 11a1/37a1 Hasse" PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge.bsd_benchmark_curves_11a1_37a1_hasse_verified
 add_to_phys_tier zero_axiom "number-theory-zeta" PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge.bsd_benchmark_curves_11a1_37a1_hasse_verified
 
-add_to_phys_tag "PP-0238" "Acrobot 4D hybrid CROWN" PhysProof.NeuralControl.KernelReplay.AcrobotHybrid4DCert.acrobot_hybrid4d_crown_e4_certificate
-add_to_phys_tier zero_axiom "classical-pde" PhysProof.NeuralControl.KernelReplay.AcrobotHybrid4DCert.acrobot_hybrid4d_crown_e4_certificate
+add_to_phys_tag "PP-0238" "Acrobot 4D hybrid CROWN" PhysProof.NeuralControl.KernelReplay.AcrobotHybrid4DCert.acrobot_hybrid4d_crown_certificate
+add_to_phys_tier zero_axiom "classical-pde" PhysProof.NeuralControl.KernelReplay.AcrobotHybrid4DCert.acrobot_hybrid4d_crown_certificate
 
-add_to_phys_tag "PP-0239" "Toffoli 3Q 6D CROWN cert" PhysProof.NeuralControl.KernelReplay.Toffoli3Q6DCert.toffoli3q6d_crown_e4_certificate
-add_to_phys_tier zero_axiom "quantum-info" PhysProof.NeuralControl.KernelReplay.Toffoli3Q6DCert.toffoli3q6d_crown_e4_certificate
+add_to_phys_tag "PP-0239" "Toffoli toy 6D CROWN" PhysProof.NeuralControl.KernelReplay.Toffoli3Q6DCert.toffoli3q6d_crown_certificate
+add_to_phys_tier zero_axiom "quantum-info" PhysProof.NeuralControl.KernelReplay.Toffoli3Q6DCert.toffoli3q6d_crown_certificate
 
 add_to_phys_tag "PP-0240" "Integer Gram PSD CIC_0" PhysProof.Analysis.Operator.IntegerGramPSDCert.integer_gram_psd_cic0_certificate
 add_to_phys_tier zero_axiom "operator-spectral" PhysProof.Analysis.Operator.IntegerGramPSDCert.integer_gram_psd_cic0_certificate
@@ -678,7 +678,7 @@ add_to_lit_ref ARXIV "2509.22445" "Shaw et al. Prop. 3" PhysProof.AlgorithmicInf
 add_to_phys_tag "PP-0243" "Looped Encoder MDL Thm 1" PhysProof.NeuralControl.AsymptoticEncoderMDL.repaired_theorem1_encoder_asymptotic_twoPart
 add_to_phys_tier kernel_pure "compute-info-silicon" PhysProof.NeuralControl.AsymptoticEncoderMDL.repaired_theorem1_encoder_asymptotic_twoPart
 add_to_phys_tier zero_axiom "compute-info-silicon" PhysProof.NeuralControl.AsymptoticEncoderMDL.tm2SymbolToTernaryPair_injective
-add_to_lit_ref ARXIV "2509.22445" "Shaw et al. Thm. 1-2" PhysProof.NeuralControl.AsymptoticEncoderMDL.repaired_theorem1_encoder_asymptotic_twoPart
+add_to_lit_ref ARXIV "2509.22445" "Thm. 1, stand-in model" PhysProof.NeuralControl.AsymptoticEncoderMDL.repaired_theorem1_encoder_asymptotic_twoPart
 
 add_to_phys_tag "PP-0244" "MDL vs Uncomputable K" PhysProof.Metatheory.AsymptoticMDLCompressionBridge.asymptotic_mdl_compression_dichotomy
 add_to_phys_tier kernel_pure "empirical-epistemic" PhysProof.Metatheory.AsymptoticMDLCompressionBridge.asymptotic_mdl_compression_dichotomy
@@ -1747,21 +1747,21 @@ add_to_phys_tag "PP-0289" "Alpha-Recoil E3 cert" PhysProof.Validation.RawData.Al
 add_to_phys_tier zero_axiom "empirical-epistemic" PhysProof.Validation.RawData.AlphaRecoilTabletopCert.alpha_recoil_tabletop_certificate
 add_to_lit_ref BIB "Morel2020RubidiumAlpha" "Rb-87 vs Cs-133 E3" PhysProof.Validation.RawData.AlphaRecoilTabletopCert.alpha_recoil_tabletop_certificate
 
-add_to_phys_tag "PP-0290" "CartPole 4D CROWN CIC0" PhysProof.NeuralControl.KernelReplay.CartPole4DCert.cartpole4d_crown_e4_certificate
-add_to_phys_tier zero_axiom "classical-pde" PhysProof.NeuralControl.KernelReplay.CartPole4DCert.cartpole4d_crown_e4_certificate
-add_to_lit_ref BIB "Huang2026DistributedABCrown" "Related: cart-pole" PhysProof.NeuralControl.KernelReplay.CartPole4DCert.cartpole4d_crown_e4_certificate
+add_to_phys_tag "PP-0290" "CartPole 4D CROWN CIC0" PhysProof.NeuralControl.KernelReplay.CartPole4DCert.cartpole4d_crown_certificate
+add_to_phys_tier zero_axiom "classical-pde" PhysProof.NeuralControl.KernelReplay.CartPole4DCert.cartpole4d_crown_certificate
+add_to_lit_ref BIB "Huang2026DistributedABCrown" "Related: cart-pole" PhysProof.NeuralControl.KernelReplay.CartPole4DCert.cartpole4d_crown_certificate
 
-add_to_phys_tag "PP-0291" "Quadrotor 6D CROWN" PhysProof.NeuralControl.KernelReplay.Quadrotor6DCert.quadrotor6d_crown_e4_certificate
-add_to_phys_tier zero_axiom "classical-pde" PhysProof.NeuralControl.KernelReplay.Quadrotor6DCert.quadrotor6d_crown_e4_certificate
-add_to_lit_ref BIB "Huang2026DistributedABCrown" "Related: 2D quadrotor" PhysProof.NeuralControl.KernelReplay.Quadrotor6DCert.quadrotor6d_crown_e4_certificate
+add_to_phys_tag "PP-0291" "Quadrotor 6D CROWN" PhysProof.NeuralControl.KernelReplay.Quadrotor6DCert.quadrotor6d_crown_certificate
+add_to_phys_tier zero_axiom "classical-pde" PhysProof.NeuralControl.KernelReplay.Quadrotor6DCert.quadrotor6d_crown_certificate
+add_to_lit_ref BIB "Huang2026DistributedABCrown" "Related: 2D quadrotor" PhysProof.NeuralControl.KernelReplay.Quadrotor6DCert.quadrotor6d_crown_certificate
 
-add_to_phys_tag "PP-0292" "Symplectic 4D CROWN" PhysProof.NeuralControl.KernelReplay.Symplectic4DCert.symplectic4d_crown_e4_certificate
-add_to_phys_tier zero_axiom "classical-pde" PhysProof.NeuralControl.KernelReplay.Symplectic4DCert.symplectic4d_crown_e4_certificate
-add_to_lit_ref BIB "HairerLubichWanner2006" "4D Verlet CROWN CIC0" PhysProof.NeuralControl.KernelReplay.Symplectic4DCert.symplectic4d_crown_e4_certificate
+add_to_phys_tag "PP-0292" "Symplectic 4D CROWN" PhysProof.NeuralControl.KernelReplay.Symplectic4DCert.symplectic4d_crown_certificate
+add_to_phys_tier zero_axiom "classical-pde" PhysProof.NeuralControl.KernelReplay.Symplectic4DCert.symplectic4d_crown_certificate
+add_to_lit_ref BIB "HairerLubichWanner2006" "4D Verlet CROWN CIC0" PhysProof.NeuralControl.KernelReplay.Symplectic4DCert.symplectic4d_crown_certificate
 
-add_to_phys_tag "PP-0293" "Lindblad 2Q CROWN" PhysProof.NeuralControl.KernelReplay.Lindblad2QCert.lindblad2q_crown_e4_certificate
-add_to_phys_tier zero_axiom "quantum-info" PhysProof.NeuralControl.KernelReplay.Lindblad2QCert.lindblad2q_crown_e4_certificate
-add_to_lit_ref BIB "Huang2026DistributedABCrown" "Related: box checks" PhysProof.NeuralControl.KernelReplay.Lindblad2QCert.lindblad2q_crown_e4_certificate
+add_to_phys_tag "PP-0293" "Two-qubit toy CROWN" PhysProof.NeuralControl.KernelReplay.Lindblad2QCert.lindblad2q_crown_certificate
+add_to_phys_tier zero_axiom "quantum-info" PhysProof.NeuralControl.KernelReplay.Lindblad2QCert.lindblad2q_crown_certificate
+add_to_lit_ref BIB "Huang2026DistributedABCrown" "Related: box checks" PhysProof.NeuralControl.KernelReplay.Lindblad2QCert.lindblad2q_crown_certificate
 
 add_to_phys_tag "PP-0294" "Wave3 12-20D CROWN" PhysProof.NeuralControl.KernelReplay.Wave3UnstableCtrlCert.wave3_unstable_12d_16d_20d_crown_kernel_replay_cert
 add_to_phys_tier zero_axiom "classical-pde" PhysProof.NeuralControl.KernelReplay.Wave3UnstableCtrlCert.wave3_unstable_12d_16d_20d_crown_kernel_replay_cert
@@ -1879,7 +1879,7 @@ add_to_phys_tag "PP-0322" "Grid circuit CMI" PhysProof.GridAreaLaw.abs_condMutua
 add_to_phys_tier kernel_pure "many-body-condensed" PhysProof.GridAreaLaw.abs_condMutualInfo_biUnion_union_right_compl_union_edge_circuit_le_min_depth_properBox_everyLine
 add_to_lit_ref BIB "PhysProof2026" "Edge-circuit CMI bound" PhysProof.GridAreaLaw.abs_condMutualInfo_biUnion_union_right_compl_union_edge_circuit_le_min_depth_properBox_everyLine
 
-add_to_phys_tag "PP-0323" "Goodhart decoupling" PhysProof.ProofEconomy.goodhart_decoupling
+add_to_phys_tag "PP-0323" "Goodhart toy example" PhysProof.ProofEconomy.goodhart_decoupling
 add_to_phys_tier kernel_pure "empirical-epistemic" PhysProof.ProofEconomy.goodhart_decoupling
 add_to_lit_ref BIB "Tao2026ICM" "Goodhart decoupling" PhysProof.ProofEconomy.goodhart_decoupling
 
@@ -1889,7 +1889,7 @@ add_to_lit_ref BIB "Tao2026Mathstodon0827" "Signal-to-noise ratio" PhysProof.Pro
 
 add_to_phys_tag "PP-0325" "Triage <= filtered" PhysProof.ProofEconomy.triageYield_le_filteredYield
 add_to_phys_tier kernel_pure "empirical-epistemic" PhysProof.ProofEconomy.triageYield_le_filteredYield
-add_to_lit_ref BIB "Tao2026ICM" "Pre-filter yield dom" PhysProof.ProofEconomy.triageYield_le_filteredYield
+add_to_lit_ref BIB "Tao2026ICM" "Review overload context" PhysProof.ProofEconomy.triageYield_le_filteredYield
 
 add_to_phys_tag "PP-0326" "Zeta negative (-2,1)" PhysProof.ZetaZeroSymmetry.riemannZeta_neg_of_mem_Ioo_neg_two_one
 add_to_phys_tier kernel_pure "number-theory-zeta" PhysProof.ZetaZeroSymmetry.riemannZeta_neg_of_mem_Ioo_neg_two_one
@@ -1962,13 +1962,13 @@ add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.FreeSchwinger.freeFi
 add_to_lit_ref OS "CMP 42 (1975)" "free-field example" PhysProof.FreeSchwinger.freeField_meets_reconstruction_hypotheses
 add_to_lit_ref BIB "GlimmJaffe1987" "free field OS axioms" PhysProof.FreeSchwinger.freeField_meets_reconstruction_hypotheses
 
-add_to_phys_tag "PP-0346" "OS gap to Wightman" PhysProof.OS_massGap_implies_Wightman_massGap_unconditional
-add_to_phys_tier frontier "qft-gauge-geometry" PhysProof.OS_massGap_implies_Wightman_massGap_unconditional
-add_to_lit_ref OS "CMP 42 (1975)" "axiom-based form" PhysProof.OS_massGap_implies_Wightman_massGap_unconditional
+add_to_phys_tag "PP-0346" "OS gap to Wightman" PhysProof.OS_massGap_implies_Wightman_massGap_of_family_axiom
+add_to_phys_tier frontier "qft-gauge-geometry" PhysProof.OS_massGap_implies_Wightman_massGap_of_family_axiom
+add_to_lit_ref OS "CMP 42 (1975)" "axiom-based form" PhysProof.OS_massGap_implies_Wightman_massGap_of_family_axiom
 
-add_to_phys_tag "PP-0347" "OS recon with gap" PhysProof.os_reconstruction_with_mass_gap_unconditional
-add_to_phys_tier frontier "qft-gauge-geometry" PhysProof.os_reconstruction_with_mass_gap_unconditional
-add_to_lit_ref OS "CMP 42 (1975)" "axiom-based form" PhysProof.os_reconstruction_with_mass_gap_unconditional
+add_to_phys_tag "PP-0347" "OS recon with gap" PhysProof.os_reconstruction_with_mass_gap_of_family_axiom
+add_to_phys_tier frontier "qft-gauge-geometry" PhysProof.os_reconstruction_with_mass_gap_of_family_axiom
+add_to_lit_ref OS "CMP 42 (1975)" "axiom-based form" PhysProof.os_reconstruction_with_mass_gap_of_family_axiom
 
 add_to_phys_tag "PP-0348" "lattice stand-in" PhysProof.lattice_to_wightman_unconditional
 add_to_phys_tier frontier "qft-gauge-geometry" PhysProof.lattice_to_wightman_unconditional
@@ -2021,7 +2021,7 @@ assert_phys_tags_unique
 verify_phys_tier_kernel_pure
 
 assert_premises_not_refutable PhysProof.yang_mills_existence_and_mass_gap
-assert_premises_not_refutable PhysProof.yang_mills_existence_and_mass_gap_unconditional
+assert_premises_not_refutable PhysProof.yang_mills_existence_and_mass_gap_of_axioms
 assert_premises_not_refutable PhysProof.yang_mills_3d_mass_gap_unconditional
 assert_premises_not_refutable PhysProof.Constructive.yang_mills_continuum_limit_unconditional
 assert_premises_not_refutable PhysProof.OS_reconstruction_unconditional
@@ -2030,7 +2030,7 @@ assert_premises_not_refutable PhysProof.Constructive.temporalTransferMatrix_posi
 assert_premises_not_refutable PhysProof.cpt_theorem_unconditional
 assert_premises_not_refutable PhysProof.anomaly_cancels_su5
 assert_premises_not_refutable PhysProof.gravitational_anomaly_cancels
-assert_premises_not_refutable PhysProof.grand_unified_proof_su5_unconditional
+assert_premises_not_refutable PhysProof.su5_embedding_anomaly_stabilizer_with_mass_gap_axioms
 assert_premises_not_refutable PhysProof.grand_unified_proof_spin10_unconditional
 assert_premises_not_refutable PhysProof.mass_gap_universality_unconditional
 assert_premises_not_refutable PhysProof.grand_unified_bootstrap_unconditional
@@ -2088,7 +2088,7 @@ assert_premises_not_refutable PhysProof.Physics.CondensedMatter.BKTUniversalJump
 assert_premises_not_refutable PhysProof.Physics.CondensedMatter.BKTUniversalJump.kt_superfluid_phase_bound
 assert_premises_not_refutable PhysProof.Physics.CondensedMatter.BKTUniversalJump.bkt_universal_jump_and_essential_singularity
 assert_premises_not_refutable PhysProof.Physics.Quantum.GOERMTUniversality.so2_conj_preserves_goeGap
-assert_premises_not_refutable PhysProof.Physics.Quantum.GOERMTUniversality.goe_rmt_universality_and_wigner_surmise
+assert_premises_not_refutable PhysProof.Physics.Quantum.GOERMTUniversality.goe_two_by_two_gap_and_wigner_formula
 assert_premises_not_refutable PhysProof.Physics.Gravity.KerrCauchyHorizon.kerr_horizon_ordering
 assert_premises_not_refutable PhysProof.Physics.Gravity.KerrCauchyHorizon.kappa_cauchy_dominates_event
 assert_premises_not_refutable PhysProof.Physics.Gravity.KerrCauchyHorizon.kerr_cauchy_horizon_scc_blueshift_instability
@@ -2109,8 +2109,8 @@ assert_premises_not_refutable PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridg
 assert_premises_not_refutable PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge.frobenius_newton_trace_cassini_positivity
 assert_premises_not_refutable PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge.frobenius_gram_conformal_unitarity_iff_hasse
 assert_premises_not_refutable PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge.bsd_benchmark_curves_11a1_37a1_hasse_verified
-assert_premises_not_refutable PhysProof.NeuralControl.KernelReplay.AcrobotHybrid4DCert.acrobot_hybrid4d_crown_e4_certificate
-assert_premises_not_refutable PhysProof.NeuralControl.KernelReplay.Toffoli3Q6DCert.toffoli3q6d_crown_e4_certificate
+assert_premises_not_refutable PhysProof.NeuralControl.KernelReplay.AcrobotHybrid4DCert.acrobot_hybrid4d_crown_certificate
+assert_premises_not_refutable PhysProof.NeuralControl.KernelReplay.Toffoli3Q6DCert.toffoli3q6d_crown_certificate
 assert_premises_not_refutable PhysProof.Analysis.Operator.IntegerGramPSDCert.integer_gram_psd_cic0_certificate
 
 noncomputable def finTwoTwoPartCodeWitness :
@@ -2364,10 +2364,10 @@ assert_premises_not_refutable PhysProof.Validation.RawData.LvkKerrAreaCert.c2_lv
 assert_premises_not_refutable PhysProof.Validation.RawData.CosmologyLDLCert.c4_cosmology_ldlt_e35_certificate
 assert_premises_not_refutable PhysProof.Validation.RawData.QpuShotCert.c5_qpu_dual_sdp_e35_certificate
 assert_premises_not_refutable PhysProof.Validation.RawData.AlphaRecoilTabletopCert.alpha_recoil_tabletop_certificate
-assert_premises_not_refutable PhysProof.NeuralControl.KernelReplay.CartPole4DCert.cartpole4d_crown_e4_certificate
-assert_premises_not_refutable PhysProof.NeuralControl.KernelReplay.Quadrotor6DCert.quadrotor6d_crown_e4_certificate
-assert_premises_not_refutable PhysProof.NeuralControl.KernelReplay.Symplectic4DCert.symplectic4d_crown_e4_certificate
-assert_premises_not_refutable PhysProof.NeuralControl.KernelReplay.Lindblad2QCert.lindblad2q_crown_e4_certificate
+assert_premises_not_refutable PhysProof.NeuralControl.KernelReplay.CartPole4DCert.cartpole4d_crown_certificate
+assert_premises_not_refutable PhysProof.NeuralControl.KernelReplay.Quadrotor6DCert.quadrotor6d_crown_certificate
+assert_premises_not_refutable PhysProof.NeuralControl.KernelReplay.Symplectic4DCert.symplectic4d_crown_certificate
+assert_premises_not_refutable PhysProof.NeuralControl.KernelReplay.Lindblad2QCert.lindblad2q_crown_certificate
 assert_premises_not_refutable PhysProof.NeuralControl.KernelReplay.Wave3UnstableCtrlCert.wave3_unstable_12d_16d_20d_crown_kernel_replay_cert
 assert_premises_not_refutable PhysProof.TheoryCerts.Mvw2Pilot.cert_bundle_all_controls_pass
 assert_premises_not_refutable PhysProof.TheoryCerts.UvZPrimeLeptoquark.cert_bundle_all_controls_pass
@@ -3515,8 +3515,8 @@ register_nontrivial_witness
   PhysProof.TagRegistry.scalarVacuumUnitMass
   PhysProof.TagRegistry.scalarVacuumUnitMass_norm
   "unit-norm vacuum state in the massive (m=1) free scalar Fock space"
-assert_premises_not_refutable PhysProof.OS_massGap_implies_Wightman_massGap_unconditional
-assert_premises_not_refutable PhysProof.os_reconstruction_with_mass_gap_unconditional
+assert_premises_not_refutable PhysProof.OS_massGap_implies_Wightman_massGap_of_family_axiom
+assert_premises_not_refutable PhysProof.os_reconstruction_with_mass_gap_of_family_axiom
 assert_premises_not_refutable PhysProof.lattice_to_wightman_unconditional
 assert_premises_not_refutable PhysProof.lattice_to_wightman_unconditional_strong
 

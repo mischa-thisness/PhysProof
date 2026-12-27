@@ -1,7 +1,7 @@
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Util.ZeroAxiomKit
 
-/-! Wave 3 Unstable 12D/16D/20D Q4.11 CROWN-BaB KernelReplay — Pure CIC_0 exact back-substituting CROWN certificates for 12D Quadrotor, 16D Earnshaw MagLev, and 20D L1/L2 Orbital. -/
+/-! Wave 3 unstable 12D/16D/20D Q4.11 CROWN-BaB KernelReplay — Pure CIC_0 CROWN checks for three toy rings of coupled unstable cells (quad, maglev and orbital are only labels), on 21 of the 249 boxes that tile a 2D slice. -/
 
 namespace PhysProof.NeuralControl.KernelReplay.Wave3UnstableCtrlCert
 

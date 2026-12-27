@@ -1539,7 +1539,7 @@ PhysProof.MyrheimMeyerStrongLaw.subsequence_sqrt_count: Real.sqrt, div
 PhysProof.MyrheimMeyerTwoDimensional.expected_nSquared_normalization: div
 PhysProof.NeuralControl.AsymptoticEncoderMDL.discrete_theorem2_variational_free_bit_mdl: div
 PhysProof.NeuralControl.KernelReplay.AcrobotHybrid4DCert.acrobot_energy_grid_partition_ok: Nat.sub
-PhysProof.NeuralControl.KernelReplay.AcrobotHybrid4DCert.acrobot_hybrid4d_crown_e4_certificate: Nat.sub
+PhysProof.NeuralControl.KernelReplay.AcrobotHybrid4DCert.acrobot_hybrid4d_crown_certificate: Nat.sub
 PhysProof.NeuralControl.SDPCrown.checkRatBallWitness_sound: div
 PhysProof.NeuralControl.SDPCrown.sdpCrown_4neuron_beats_chord_and_alpha: div
 PhysProof.NeuralControl.SDPCrown.sdpCrown_ext_counterexample_without_crossing_box: inv
@@ -1659,7 +1659,7 @@ PhysProof.Physics.Quantum.CasimirModeSum.casimirEnergyPerAreaFromZeta_eq: div
 PhysProof.Physics.Quantum.CasimirModeSum.casimirEnergyPerAreaFromZeta_natural_units: div
 PhysProof.Physics.Quantum.CasimirModeSum.casimirPressureFromZeta_natural_units: div
 PhysProof.Physics.Quantum.CasimirModeSum.dirichletModeWavenumber_spacing: div
-PhysProof.Physics.Quantum.GOERMTUniversality.goe_rmt_universality_and_wigner_surmise: div
+PhysProof.Physics.Quantum.GOERMTUniversality.goe_two_by_two_gap_and_wigner_formula: div
 PhysProof.Physics.Quantum.GOERMTUniversality.wignerGOE_div_poisson_tendsto_zero: div
 PhysProof.Physics.Quantum.GOERMTUniversality.wignerGUE_div_wignerGOE_eq: div
 PhysProof.Physics.Quantum.GOERMTUniversality.wignerGUE_div_wignerGOE_tendsto_zero: div

@@ -117,7 +117,7 @@ axiom constructive_yang_mills_existence_axiom
     (G : Type*) [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G] :
     WilsonContinuum.YangMillsMassGapFields G
 
-theorem yang_mills_existence_and_mass_gap_unconditional
+theorem yang_mills_existence_and_mass_gap_of_axioms
     (G : Type*) [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G] :
     WilsonContinuum.HasYangMillsFields G :=
   (constructive_yang_mills_existence_axiom G).hasYangMillsFields G os_reconstruction_family_axiom
@@ -301,7 +301,7 @@ assert_no_sorry yang_mills_3d_mass_gap_unconditional
 assert_not_axiom yang_mills_3d_mass_gap_unconditional uses
   os_reconstruction_family_axiom
 assert_no_sorry yang_mills_existence_and_mass_gap
-assert_no_sorry yang_mills_existence_and_mass_gap_unconditional
+assert_no_sorry yang_mills_existence_and_mass_gap_of_axioms
 assert_no_sorry yang_mills_existence_and_mass_gap_of_existence
 assert_no_sorry YangMillsExistence.massGap
 assert_not_axiom yang_mills_existence_and_mass_gap_of_existence uses

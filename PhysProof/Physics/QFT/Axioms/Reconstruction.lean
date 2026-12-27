@@ -872,7 +872,7 @@ theorem OSReconstructionWithMassGapProperty.qft_isNontrivial_and_exists_pos_gap
     h.qft.isNontrivial ∧ ∃ Δ' : ℝ, 0 < Δ' ∧ h.qft.hasMassGap Δ' :=
   ⟨h.qft_isNontrivial, h.exists_pos_gap⟩
 
-theorem OS_massGap_implies_Wightman_massGap_unconditional
+theorem OS_massGap_implies_Wightman_massGap_of_family_axiom
     (S : OSSchwartz.Hierarchy) (Δ : ℝ) (hΔ : 0 < Δ) (hS : OSSchwartz.OSAxioms S)
     (hgap : OSSchwartz.HasExponentialClustering S Δ)
     (hconnected : OSSchwartz.HasConnectedTwoPoint S) :
@@ -920,7 +920,7 @@ assert_no_sorry osForm_add_right
 assert_no_sorry osForm_smul_right
 assert_no_sorry OS_timeSemigroup_c0
 assert_no_sorry Wightman_to_OS
-assert_no_sorry OS_massGap_implies_Wightman_massGap_unconditional
+assert_no_sorry OS_massGap_implies_Wightman_massGap_of_family_axiom
 assert_no_sorry OS_reconstruction_unconditional
 assert_no_sorry OSReconstructionWithMassGapProperty.qft_hermitianCyclicFields
 assert_no_sorry OSReconstructionWithMassGapProperty.qft_schwingerTie

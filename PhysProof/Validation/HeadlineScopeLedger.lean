@@ -207,7 +207,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap
   (grade := toy_model "hyps qft,hnt,hgap,hcl restated; arbitrary action, no YM tie")
   (axioms := ["PhysProof.compact_simple_classification"])
 
-headline_scope PhysProof.yang_mills_existence_and_mass_gap_unconditional
+headline_scope PhysProof.yang_mills_existence_and_mass_gap_of_axioms
   (pillar := "qft-gauge-geometry")
   (source := "Jaffe and Witten (2000), Quantum Yang-Mills Theory (Clay problem statement): a \
     nontrivial quantum Yang-Mills theory with a mass gap exists for every compact simple G. Open.")
@@ -229,7 +229,7 @@ headline_scope PhysProof.yang_mills_3d_mass_gap_unconditional
   (not_verified := "Any gauge theory, and any theory in three dimensions. The witness is a free \
     scalar field in four dimensions, copied to every index.")
 
-headline_scope PhysProof.OS_massGap_implies_Wightman_massGap_unconditional
+headline_scope PhysProof.OS_massGap_implies_Wightman_massGap_of_family_axiom
   (pillar := "qft-gauge-geometry")
   (source := "Osterwalder and Schrader (1975), Axioms for Euclidean Green's Functions II, \
     with the standard corollary that exponential clustering gives a mass gap.")
@@ -237,7 +237,7 @@ headline_scope PhysProof.OS_massGap_implies_Wightman_massGap_unconditional
   (axioms := ["PhysProof.os_reconstruction_family_axiom"])
   (not_verified := "Anything but one real scalar field. The 1975 theorem itself is assumed as an axiom, not proved. The only example: the free field (PP-0342).")
 
-headline_scope PhysProof.os_reconstruction_with_mass_gap_unconditional
+headline_scope PhysProof.os_reconstruction_with_mass_gap_of_family_axiom
   (pillar := "qft-gauge-geometry")
   (source := "Osterwalder and Schrader (1975), Axioms for Euclidean Green's Functions II, \
     with the standard corollary that exponential clustering gives a mass gap.")
@@ -333,11 +333,11 @@ headline_scope PhysProof.gravitational_anomaly_cancels
   (not_verified := "The match of 5bar + 10 with the Standard Model fermions. The sum over those \
     fields is a separate theorem, gravitational_anomaly_cancels'.")
 
-headline_scope PhysProof.grand_unified_proof_su5_unconditional
+headline_scope PhysProof.su5_embedding_anomaly_stabilizer_with_mass_gap_axioms
   (pillar := "qft-gauge-geometry")
   (source := "Georgi and Glashow (1974) SU(5) unification (SM/Z6 embedding, anomaly freedom, \
     adjoint-VEV stabilizer) together with the Jaffe-Witten mass gap at G = SU(5).")
-  (grade := toy_model "mass gap = YM and OS axioms; clause 4 = hypothesis f")
+  (grade := toy_model "mass gap = YM and OS axioms; other clauses proved")
   (axioms := [
     "PhysProof.constructive_yang_mills_existence_axiom",
     "PhysProof.os_reconstruction_family_axiom"
@@ -440,10 +440,12 @@ headline_scope PhysProof.CyclicUniverse.psi_periodic
 headline_scope PhysProof.CyclicUniverse.no_period_of_irrational
   (pillar := "gravity-holography")
   (source := "Carroll, Diachenko and Dulani, arXiv:2605.30405, section II (a remark, not proved \
-    there): with irrational energy ratios the state never exactly returns and is dense on the \
-    phase torus.")
-  (grade := whole)
+    there): with two occupied levels in irrational ratio, the state vector never returns; \
+    their two phases are dense.")
+  (grade := clauses "no exact return; density of two phases only")
   (axioms := [])
+  (not_verified := "Density of the full state on its phase torus: false for some irrational \
+    ratios, it needs the occupied energies to be rationally independent.")
 
 headline_scope PhysProof.CyclicUniverse.SQB_periodic
   (pillar := "gravity-holography")
@@ -468,10 +470,10 @@ headline_scope PhysProof.CyclicUniverse.bb_window_nonempty
 
 headline_scope PhysProof.LandauerSiliconBridge.whole_register_reeb_wolf_landauer_bound
   (pillar := "compute-info-silicon")
-  (source := "Classical finite-bath Reeb-Wolf (2014) Landauer bound coupled to \
-    PhysProofSoC.LandauerTile.bitErasures: on the erased-lane subspace, beta * heat >= \
+  (source := "Classical finite-bath Reeb-Wolf (2014) bound for a 64-bit register uniform on its \
+    1-to-0 lanes (LandauerTile.bitErasures), other lanes known: beta * heat >= \
     bitErasures * ln 2 - H(S').")
-  (grade := whole)
+  (grade := special_case "uniform input on the 1-to-0 lanes only; classical bath")
   (axioms := [])
   (not_verified := "Attainability of the bound, other input distributions, quantum baths, \
     non-Gibbs or correlated initial baths, CMOS parasitics.")
@@ -518,10 +520,11 @@ headline_scope PhysProof.Symplectic.verletHO_energy_bounded_all_time
 
 headline_scope PhysProof.DiscreteMechanics.discrete_noether_telescoping
   (pillar := "classical-pde")
-  (source := "Marsden and West (2001), Acta Numerica 10, Thm. 1.3.3: Discrete Noether theorem — \
-    any continuous symmetry of a multi-DOF discrete Lagrangian L_d conserves discrete momentum.")
-  (grade := whole)
+  (source := "Marsden and West (2001), Acta Numerica 10, Thm. 1.3.3 for Q a real inner product space: \
+    each one-parameter symmetry of a differentiable L_d conserves its discrete momentum along DEL solutions.")
+  (grade := clauses "flat Q (inner product space), one-parameter symmetries")
   (axioms := [])
+  (not_verified := "Curved configuration manifolds Q (e.g. SO(3)) and the momentum map with values in the dual Lie algebra.")
 
 headline_scope PhysProof.NeuralControl.DuffingCert.duffing_neural_zoh_practical_stability
   (pillar := "classical-pde")
@@ -534,10 +537,10 @@ headline_scope PhysProof.NeuralControl.DuffingCert.duffing_neural_zoh_practical_
 
 headline_scope PhysProof.Validation.RawData.BellBridge.hensen2015_e4_bell_violation_bridge
   (pillar := "empirical-epistemic")
-  (source := "Hensen et al. (2015) Fig. 4a counts & Elkouss-Wehner (2016) biased binomial \
-    p <= 0.039175 + setting-conditional DyadicLBInt Ville W >= 5.2367 (p <= 0.1910) bridged to CHSH.")
-  (grade := whole)
+  (source := "Hensen et al. (2015) Fig. 4a counts: S = 2.4225 above the LHV bound 2; Elkouss-Wehner (2016) binomial tail <= 0.039175 as a number; Ville wealth >= 5.2367, so p <= 0.1910 for LHV mixtures.")
+  (grade := special_case "245-trial replay: EW tail value, LHV Ville p <= 0.1910")
   (axioms := [])
+  (not_verified := "That the binomial tail bounds LHV win probabilities (Elkouss-Wehner's theorem). Event selection, RNG bias 1.08e-5 and loophole closure are inputs.")
 
 headline_scope PhysProof.NeuralControl.SDPCrown.sdpCrown_ball_lb
   (pillar := "classical-pde")
@@ -558,14 +561,15 @@ headline_scope PhysProof.Foundations.QuantumCrypto.authenticated_cq_renyi_pa_com
   (pillar := "quantum-info")
   (source := "Dupuis (2023, arXiv:2105.05342) Thm. 8 exact 2-universal CQ Renyi-alpha PA \
     + PP-0157 wcMac61 1-message forgery mixture (1/P61) in full quantum MState TrDist.")
-  (grade := whole)
+  (grade := clauses "Dupuis Thm 8 CQ, 2-universal; auth is an assumed mixture")
   (axioms := [])
+  (not_verified := "That a tagged protocol yields the forgery mixture (tag not tied to the hash seed), abort, BB84 sifting and parameter estimation.")
 
 headline_scope PhysProof.Analysis.SpectralTheory.hilbertSchmidt_fredholm_alternative
   (pillar := "operator-spectral")
-  (source := "Evans Appendix D Thm. 5 via alejandro-soto-franco/EllipticPDE (arXiv:2609.32561): \
-    full 5-part Riesz-Fredholm alternative for Hilbert-Schmidt operators on complex Hilbert spaces.")
-  (grade := whole)
+  (source := "Evans App. D Thm. 5 via EllipticPDE (arXiv:2609.32561): 5-part Riesz-Fredholm alternative, \
+    here only for Hilbert-Schmidt T (Evans: every compact K), on complex Hilbert spaces.")
+  (grade := special_case "Hilbert-Schmidt T only; source covers all compact K")
   (axioms := [])
 
 headline_scope PhysProof.NumberTheory.Pi.isBorelNormal_iff_isEquidistributedModOne_pow
@@ -714,7 +718,7 @@ headline_scope PhysProof.Physics.CondensedMatter.BKTUniversalJump.bkt_universal_
   (not_verified := "Microscopic 2D XY RG derivation, RG-flow derivation of exp(b/sqrt t), and \
     K(T_c+)=0 discontinuity; Bishop-Reppy E3 coupling is in PP-0232.")
 
-headline_scope PhysProof.Physics.Quantum.GOERMTUniversality.goe_rmt_universality_and_wigner_surmise
+headline_scope PhysProof.Physics.Quantum.GOERMTUniversality.goe_two_by_two_gap_and_wigner_formula
   (pillar := "quantum-info")
   (source := "Wigner (1957); Mehta (2004): 2x2 real-symmetric SO(2) gap invariance, codim-2 \
     repulsion, closed-form Wigner GOE PDF/CDF/mode, and GUE/GOE s->0+ ratio.")
@@ -778,14 +782,14 @@ headline_scope PhysProof.bkt_bishop_reppy_e3_empirical_bridge
 
 headline_scope PhysProof.NumberTheory.Zeta.HasseWeilSpectralBridge.frobenius_gram_conformal_unitarity_iff_hasse
   (pillar := "number-theory-zeta")
-  (source := "Hasse (1936), Weil (1949): pure CIC_0 local Euler functional eq, \
-    Cassini trace positivity, conformal Gram unitarity iff a^2 < 4p, and 11a1/37a1 Hasse bounds.")
-  (grade := whole)
+  (source := "Linear algebra behind Hasse (1936): for integers p, a, k steps of [[0,-p],[1,a]] scale \
+    its Gram form by p^k; the form is positive definite iff a^2 < 4p.")
+  (grade := clauses "companion-matrix form algebra; no curve in statement")
   (axioms := [])
-  (not_verified := "Global L(E,s) analytic continuation, global BSD rank formula, modularity, \
-    and general Hasse-Weil theorem over arbitrary curves.")
+  (not_verified := "Hasse's bound for any elliptic curve: p and a are free integers, not a prime \
+    and a point-count trace. Global L(E,s), modularity, BSD.")
 
-headline_scope PhysProof.NeuralControl.KernelReplay.AcrobotHybrid4DCert.acrobot_hybrid4d_crown_e4_certificate
+headline_scope PhysProof.NeuralControl.KernelReplay.AcrobotHybrid4DCert.acrobot_hybrid4d_crown_certificate
   (pillar := "classical-pde")
   (source := "Integer checks for an acrobot: scalar energy inequality on 216 tiles (gain law, speed 0.5-1.25), \
     catch box in upright level set, 981-box tiling, one decrease box, ball trap, 3 altered controllers.")
@@ -794,14 +798,12 @@ headline_scope PhysProof.NeuralControl.KernelReplay.AcrobotHybrid4DCert.acrobot_
   (not_verified := "Swing-up: speed staying in 0.5-1.25, link from energy to the 4D state. \
     979 of 980 decrease leaves (replayed off-kernel). Soundness over real states.")
 
-headline_scope PhysProof.NeuralControl.KernelReplay.Toffoli3Q6DCert.toffoli3q6d_crown_e4_certificate
+headline_scope PhysProof.NeuralControl.KernelReplay.Toffoli3Q6DCert.toffoli3q6d_crown_certificate
   (pillar := "quantum-info")
-  (source := "Pure CIC_0 3-qubit Toffoli/phase-flip stabilizer Q4.11 Aff6 cert: full \
-    17,847-leaf partition geometry, ballZ trap, sampled-leaf contraction, and 1-LSB/u=0 controls.")
-  (grade := clauses "17,847-leaf Aff6 geometry, ballZ trap & sampled leaves")
+  (source := "Integer checks for a 6-variable toy model named after a Toffoli gate: 17,847-box tiling, ball trap, one decrease box, one outside box, and three altered controllers that fail.")
+  (grade := toy_model "17,847-box tiling, 1 of 15,554 decrease boxes; toy map")
   (axioms := [])
-  (not_verified := "In-kernel replay of all 15,554 individual Aff6 decrease leaves (replayed \
-    off-kernel in physproof-forge) and continuous-time Lindblad semigroup truncation error.")
+  (not_verified := "The other 15,553 decrease boxes (replayed off-kernel). Checker soundness for real states. Any link from the model to a Toffoli gate or a Lindblad equation.")
 
 headline_scope PhysProof.Analysis.Operator.IntegerGramPSDCert.integer_gram_psd_cic0_certificate
   (pillar := "operator-spectral")
@@ -832,12 +834,10 @@ headline_scope PhysProof.AlgorithmicInfo.AsymptoticTwoPartMDL.codelength_four_le
 
 headline_scope PhysProof.NeuralControl.AsymptoticEncoderMDL.repaired_theorem1_encoder_asymptotic_twoPart
   (pillar := "compute-info-silicon")
-  (source := "Shaw et al. (2025), arXiv:2509.22445 Thm. 1 (repaired): self-delimiting (R_t+2)-layer \
-    fuel-bounded encoder matching asymptotic finite-domain C_twoPart_T on rational logits.")
-  (grade := clauses "self-delimiting (R_t+2)-layer Code.evaln simulation")
+  (source := "Shaw et al. (2025), arXiv:2509.22445 Thm. 1, stand-in version: a fuel-bounded program interpreter reaches the best two-part code length C_twoPart_T on a finite input set.")
+  (grade := toy_model "program interpreter stands in for the transformer")
   (axioms := [])
-  (not_verified := "Compiled Q/K/V attention weight matrices, piecewise-linear TM MLP weights \
-    (sharedLoopLayer abstracts step transitions via Code.evaln), and SGD training.")
+  (not_verified := "Any transformer: no attention weights, MLP weights or step-by-step simulation. Each 'layer' reruns the whole program with one more unit of fuel.")
 
 headline_scope PhysProof.Metatheory.AsymptoticMDLCompressionBridge.asymptotic_mdl_compression_dichotomy
   (pillar := "empirical-epistemic")
@@ -859,12 +859,12 @@ headline_scope PhysProof.InformationTheory.VariationalGibbsMDL.finite_diagonal_g
 
 headline_scope PhysProof.InformationThermodynamics.PhysicalDescriptionLength.physical_description_length_synthesis
   (pillar := "compute-info-silicon")
-  (source := "Three-channel encoder dissipation floor (overwrite Landauer + Bennett 0-heat contrast, \
-    W_2 clock transport, register retention AM-GM floor) and finite thermo-MDL Pareto optimum.")
-  (grade := whole)
+  (source := "Defined model cost: erase term + L w^2/(mu t) + L R hold t. AM-GM minimum over t, \
+    attained, unbounded in R_t and R_s; a (cost, size) Pareto optimum exists; system permutations give 0 bath heat.")
+  (grade := toy_model "heat is a defined formula; wMin, nErase, mdlBits are free")
   (axioms := [])
-  (not_verified := "Transistor-level CMOS SPICE parasitics, thermal noise below k_B T, and \
-    sub-clock ballistic transport outside the overdamped Wasserstein-2 regime.")
+  (not_verified := "Any heat bound for a process: erase term is on both sides; w is a free number, \
+    no W_2 distance; mdlBits is any nonnegative function; no encoder is defined.")
 
 headline_scope PhysProof.Validation.RawData.SaviMdlEProcess.bayesian_redundancy_e_expectation_le_one
   (pillar := "empirical-epistemic")
@@ -1075,10 +1075,10 @@ headline_scope PhysProof.sat_hardness_first_moment_bound_matches_derived
 
 headline_scope PhysProof.Validation.RawData.NistBell2015Cert.nist_combined_four_holdouts_certificate
   (pillar := "empirical-epistemic")
-  (source := "Shalm et al. (2015): kernel-checked E3.5 PEF supermartingale certification across four NIST loophole-free Bell holdout runs, on counts tallied outside the kernel, with 100M LHV control.")
-  (grade := whole)
+  (source := "NIST 2015 Bell-test data (Shalm et al.): one fixed bet grows to at least 427,209,645 on count tables of runs 17_04, 02_54, 19_45, 03_43, against local models with setting bias up to 1/2000.")
+  (grade := special_case "4 runs, all 16 pulse slots, setting bias up to 1/2000")
   (axioms := [])
-  (not_verified := "The tally that turns the raw NIST files into outcome counts.")
+  (not_verified := "The tally from raw files; locality (16 pulse slots counted, the paper keeps at most 7); the paper's main run XOR 3 and its 3x larger setting bias.")
 
 headline_scope PhysProof.Validation.RawData.CmsDimuonBMinusLCert.c3a_cms_dimuon_bg_free_certificate
   (pillar := "empirical-epistemic")
@@ -1136,40 +1136,40 @@ headline_scope PhysProof.Validation.RawData.AlphaRecoilTabletopCert.alpha_recoil
   (axioms := [])
   (not_verified := "Unpublished experimental systematics or full QED 5-loop Feynman integral evaluation.")
 
-headline_scope PhysProof.NeuralControl.KernelReplay.CartPole4DCert.cartpole4d_crown_e4_certificate
+headline_scope PhysProof.NeuralControl.KernelReplay.CartPole4DCert.cartpole4d_crown_certificate
   (pillar := "classical-pde")
   (source := "Integer checks for a 4D CartPole Q4.11 certificate: spec data, ball trap, one decrease box (the tightest), one outside and one inside box, tree leaf counts, three altered controllers rejected.")
   (grade := special_case "3 of 2,199 boxes, ball trap, leaf counts, controls")
   (axioms := [])
   (not_verified := "The other 2,196 boxes and the covering (not in this statement). Soundness over real states. Taylor error of sin and cos. The ODE and hardware.")
 
-headline_scope PhysProof.NeuralControl.KernelReplay.Quadrotor6DCert.quadrotor6d_crown_e4_certificate
+headline_scope PhysProof.NeuralControl.KernelReplay.Quadrotor6DCert.quadrotor6d_crown_certificate
   (pillar := "classical-pde")
   (source := "Integer checks for a 6D planar quadrotor certificate: spec data, ball trap, one decrease box (the tightest), one outside box, leaf counts, and three altered controllers that fail.")
   (grade := special_case "planar model: ball trap, 1 of 15,679 decrease boxes")
   (axioms := [])
   (not_verified := "The other 15,678 decrease boxes; the tiling (a separate theorem). Checker soundness for real states. 3D attitude, aerodynamic gusts, motion between samples.")
 
-headline_scope PhysProof.NeuralControl.KernelReplay.Symplectic4DCert.symplectic4d_crown_e4_certificate
+headline_scope PhysProof.NeuralControl.KernelReplay.Symplectic4DCert.symplectic4d_crown_certificate
   (pillar := "classical-pde")
   (source := "Integer checks for a 4D Verlet plant certificate: 763-box tiling, ball trap, one decrease box (the tightest), one outside box, and three altered controllers that fail.")
   (grade := special_case "763-box tiling, ball trap, 1 of 758 decrease boxes")
   (axioms := [])
   (not_verified := "The other 757 decrease boxes. Checker soundness for real states, and so any statement about trajectories, inside or outside the region.")
 
-headline_scope PhysProof.NeuralControl.KernelReplay.Lindblad2QCert.lindblad2q_crown_e4_certificate
+headline_scope PhysProof.NeuralControl.KernelReplay.Lindblad2QCert.lindblad2q_crown_certificate
   (pillar := "quantum-info")
-  (source := "Q4.11 CROWN-BaB kernel replay for 2-qubit Lindblad Bell stabilization: pure CIC_0 contraction and 1-LSB tamper controls.")
-  (grade := special_case "Q4.11 2-qubit Lindblad Bell contraction replay")
+  (source := "Integer checks for a 4-coordinate toy model named after two-qubit Bell stabilization: 1,670-box tiling, ball trap, one decrease box, and three altered controllers that fail.")
+  (grade := toy_model "1,670-box tiling, 1 of 1,504 decrease boxes; toy map")
   (axioms := [])
-  (not_verified := "Non-Markovian bath memory and continuous-time Magnus truncation beyond the discrete Q4.11 map.")
+  (not_verified := "The other 1,503 decrease boxes. Soundness of the checkers for real states. Any link to a Lindblad equation: with zero control the model's errors grow.")
 
 headline_scope PhysProof.NeuralControl.KernelReplay.Wave3UnstableCtrlCert.wave3_unstable_12d_16d_20d_crown_kernel_replay_cert
   (pillar := "classical-pde")
-  (source := "Wave-3 unstable 12D/16D/20D Q4.11 back-substituting CROWN-BaB kernel replay: pure CIC_0 safe/unsafe leaf separation and 4 negative controls.")
-  (grade := special_case "Q4.11 12D/16D/20D unstable-plant CROWN replay")
+  (source := "Integer CROWN checks for toy rings of coupled unstable cells in 12D/16D/20D: 249 boxes tile a 2D slice, 21 pass their box check, plain interval bounds fail, and 12 mutants are rejected.")
+  (grade := toy_model "toy rings: 2D-slice tiling, 21 of 249 boxes checked")
   (axioms := [])
-  (not_verified := "Global nonlinear region of attraction beyond certified Q4.11 cells and continuous-time intersample bounds.")
+  (not_verified := "The other 228 boxes. States off the 2D slice. Checker soundness for real states. Any real quadrotor, maglev or orbital dynamics. Motion between samples.")
 
 headline_scope PhysProof.TheoryCerts.Mvw2Pilot.cert_bundle_all_controls_pass
   (pillar := "empirical-epistemic")
@@ -1187,9 +1187,10 @@ headline_scope PhysProof.TheoryCerts.UvZPrimeLeptoquark.cert_bundle_all_controls
 
 headline_scope PhysProof.InformationThermodynamics.LandauerErasureCert.landauer_fiber_bath_bound
   (pillar := "compute-info-silicon")
-  (source := "Landauer (1961): zero-Mathlib constructive finite pigeonhole theorem proving fiberCount T y * bIn <= bOut for any reversible gate embedding.")
-  (grade := whole)
+  (source := "State-counting step behind Landauer (1961): a reversible embedding of a finite gate table T needs at least fiberCount T y * bIn final bath states, for every output y. Pigeonhole proof without Mathlib.")
+  (grade := clauses "state counting only; no heat, temperature or kT ln 2")
   (axioms := [])
+  (not_verified := "Any statement on heat, energy, temperature or entropy, including Landauer's kT ln 2 per erased bit.")
 
 headline_scope PhysProof.E8GeckCompactSimple.compactSimple
   (pillar := "qft-gauge-geometry")
@@ -1236,9 +1237,10 @@ headline_scope PhysProof.ModularTheory.BoundedRecovery.bounded_recovery
 
 headline_scope PhysProof.ModularTheory.BoundedRecovery.StandardModularData.modular_covariance_iff
   (pillar := "operator-spectral")
-  (source := "Takesaki (1970): fundamental modular covariance equivalence proving sigma_t(a) in M for all real t iff a in M.")
-  (grade := whole)
+  (source := "Takesaki (1970): for a cyclic separating unit vector with its modular operator and J given, and every real t: sigma_t(a) is in M iff a is in M.")
+  (grade := clauses "modular operator and conjugation given as data")
   (axioms := [])
+  (not_verified := "J M J = M' (see PP-0267) and weights. That the data exist for each cyclic separating unit vector is proved separately (toStandardModularData).")
 
 headline_scope PhysProof.Analysis.ModularTheory.CrossedProductEntropyBridge.modular_gibbs_maximizes_generalized_entropy
   (pillar := "gravity-holography")
@@ -1358,9 +1360,10 @@ headline_scope PhysProof.GridAreaLaw.abs_condMutualInfo_biUnion_union_right_comp
 
 headline_scope PhysProof.ProofEconomy.goodhart_decoupling
   (pillar := "empirical-epistemic")
-  (source := "Proof-economy Goodhart decoupling theorem: maximizing an uncalibrated count proxy drives true epistemic regime value arbitrarily negative.")
-  (grade := whole)
+  (source := "Example of Goodhart's law: the score is x, the value is x up to 1 and 2 - x after that. For every B some real x has score above B and value below -B.")
+  (grade := toy_model "hand-picked value: x up to 1, then 2 - x; score is x")
   (axioms := [])
+  (not_verified := "That any real count proxy or research value behaves like this, or that maximizing a proxy harms the goal in general.")
 
 headline_scope PhysProof.ProofEconomy.curation_requirement
   (pillar := "empirical-epistemic")
@@ -1370,9 +1373,10 @@ headline_scope PhysProof.ProofEconomy.curation_requirement
 
 headline_scope PhysProof.ProofEconomy.triageYield_le_filteredYield
   (pillar := "empirical-epistemic")
-  (source := "Red/Blue proof-triage dominance theorem: pre-filtering false claims strictly dominates raw review-capacity triage yield.")
-  (grade := whole)
+  (source := "Averaged review model: with capacity K, t true and f false claims, the random-triage yield min(K,t+f)*t/(t+f) is at most min(K,t), the yield after a perfect pre-filter.")
+  (grade := toy_model "averaged triage model; perfect, cost-free filter; only <=")
   (axioms := [])
+  (not_verified := "Strict gain (fails when K >= t+f), filter errors, the cost of filtering, and any link to the red-team and blue-team sets.")
 
 headline_scope PhysProof.ZetaZeroSymmetry.riemannZeta_neg_of_mem_Ioo_neg_two_one
   (pillar := "number-theory-zeta")
@@ -1458,9 +1462,10 @@ headline_scope PhysProof.multivariate_UAT_relu_mlp_certified
 
 headline_scope PhysProof.CybenkoLemma1.jordan_parts_eq_on_halfspace
   (pillar := "classical-pde")
-  (source := "Cybenko (1989, Lemma 1): any compactly supported signed Borel measure on R^n annihilating all ReLU ridge functions assigns equal Jordan mass to every closed half-space.")
-  (grade := whole)
+  (source := "Cybenko (1989), half-space step in the proof of Lemma 1, for ReLU: a compactly supported signed measure annihilating all ReLU ridge functions has equal Jordan mass on every closed half-space.")
+  (grade := clauses "half-space step only; ReLU instead of sigmoidal")
   (axioms := [])
+  (not_verified := "Cybenko's Lemma 1 itself (sigmoidal activation, conclusion mu = 0). For ReLU, mu = 0 is the separate proved theorem relu_discriminatory_axiom.")
 
 headline_scope PhysProof.BoseFockSpace.ccr
   (pillar := "qft-gauge-geometry")
@@ -1522,9 +1527,9 @@ headline_scope PhysProof.CategoryTheory.CechSet.TriangleWitness.h1Nontrivial_tri
 headline_scope PhysProof.CategoryTheory.CechSet.TetrahedronWitness.h2Nontrivial_tetrahedron
   (pillar := "qft-gauge-geometry")
   (source := "Concrete combinatorial witness on the hollow tetrahedron nerve: a Z/2-valued 2-cocycle inside S_5 (permutations of the 5 proof kinds) that is not a coboundary.")
-  (grade := special_case "concrete hollow-tetrahedron Cech H^2 witness in S_3")
+  (grade := special_case "hollow-tetrahedron Z/2-valued witness; ad hoc H2 predicate")
   (axioms := [])
-  (not_verified := "General non-abelian gerbe classification and continuous Cech H^2 over manifolds.")
+  (not_verified := "H2Nontrivial over a non-abelian group is not a true H^2: it can hold on contractible covers too. Only the Z/2-valued witness wT is topological.")
 
 headline_scope PhysProof.Awareness.physproof_isAwareRich
   (pillar := "empirical-epistemic")
@@ -1644,10 +1649,10 @@ headline_scope PhysProof.BusyBeaver.bitvec_machine_reachability_lt_two_pow
 
 headline_scope PhysProof.LandauerSiliconBridge.register_landauer_zeroize_exact_bound
   (pillar := "compute-info-silicon")
-  (source := "Reeb and Wolf (2014) / Landauer (1961): exact 64-bit register zeroization bath-heat lower bound proportional to popcount64(secret) over the Lean LandauerTile model.")
-  (grade := whole)
+  (source := "Reeb-Wolf (2014) one-bit bound summed over 64 lanes: if each 1 of the secret is a fair coin reset with error <= eps <= 1/2 and 0-lanes stay idle, heat >= popcount64(secret) * (ln 2 - h(eps)) / beta.")
+  (grade := special_case "1-bits as fair coins, 0-lanes idle, separate lane baths")
   (axioms := [])
-  (not_verified := "Physical CMOS parasitics and fabricated chip behavior beyond the Lean LandauerTile model.")
+  (not_verified := "A wiper acting alike on all lanes, correlated lanes or a shared bath (see whole_register_zeroize_landauer_bound); attainability; CMOS parasitics; real chips.")
 
 headline_scope PhysProof.InformationTheory.ItsCryptoBridge.otp_perfect_secrecy_zero_mutualInfo
   (pillar := "compute-info-silicon")
@@ -1657,9 +1662,10 @@ headline_scope PhysProof.InformationTheory.ItsCryptoBridge.otp_perfect_secrecy_z
 
 headline_scope PhysProof.InformationTheory.ItsCryptoBridge.wcMac61_distinct_tags_zero_mutualInfo
   (pillar := "compute-info-silicon")
-  (source := "Wegman and Carter (1981): exact zero mutual information and 1/P61^2 joint uniformity for distinct-message MAC tags over the Mersenne prime P61 = 2^61 - 1.")
-  (grade := whole)
+  (source := "Wegman and Carter (1981): tags k1*m+k2 mod P61 = 2^61-1 of two different one-block messages under a uniform key are jointly uniform (1/P61^2 each pair) with zero mutual information.")
+  (grade := special_case "one-block MAC k1*m+k2 at p = 2^61-1, uniform key")
   (axioms := [])
+  (not_verified := "Messages of several blocks, three or more messages under one key, and general strongly universal hash classes.")
 
 headline_scope PhysProof.BusyBeaverHardwareBridge.busy_beaver_dominates_soc_watchdog
   (pillar := "compute-info-silicon")
@@ -1725,10 +1731,10 @@ headline_scope PhysProof.NeuralControl.duffingZOHStepReal_eq_stormerVerlet
 
 headline_scope PhysProof.NeuralControl.zoh_practical_stability
   (pillar := "classical-pde")
-  (source := "Soundness theorem for Q4.11 CROWN-BaB Lyapunov certificate trees: any verified spec and tree guarantees finite-time practical stability into the target ball with sublevel invariance.")
-  (grade := whole)
+  (source := "Accepted Q4.11 certificate tree for the 2D Duffing split-step map: from domain points in the sublevel set, some iterate enters the target box; domain and sublevel bounds hold up to that step.")
+  (grade := clauses "2D Duffing split-step map; finite-time box entry only")
   (axioms := [])
-  (not_verified := "Continuous-time intersample ODE error between ZOH discretization steps.")
+  (not_verified := "Anything after entry into the target box (needs checkBallTrap); error of the split-step map against the ODE, at or between sample times; other plants.")
 
 headline_scope PhysProof.NeuralControl.DuffingCert.duffing_cert_tree_ok
   (pillar := "classical-pde")
@@ -1761,8 +1767,9 @@ headline_scope PhysProof.Validation.RawData.MicroKernel.hensen2015_e4_certificat
 headline_scope PhysProof.Validation.RawData.MicroKernel.finiteTree_ville_bound
   (pillar := "empirical-epistemic")
   (source := "Ville (1939) / Ramdas et al. (2023, arXiv:2210.01948): exact rational finite-tree supermartingale Ville stopping-time inequality in zero-Mathlib Lean.")
-  (grade := whole)
+  (grade := special_case "finite outcomes, rational weights, fixed finite horizon")
   (axioms := [])
+  (not_verified := "Ville's inequality for general nonnegative supermartingales and for an infinite horizon.")
 
 headline_scope PhysProof.Validation.RawData.BellBridge.lhvVertex_winCount_le_three_via_chsh_pointwise
   (pillar := "empirical-epistemic")
@@ -1773,9 +1780,10 @@ headline_scope PhysProof.Validation.RawData.BellBridge.lhvVertex_winCount_le_thr
 
 headline_scope PhysProof.NeuralControl.SDPCrown.sdpCrown_strictly_tighter_sqrt_n
   (pillar := "classical-pde")
-  (source := "SDP-CROWN (arXiv:2506.06665, Thm. 5.3): exact sqrt(n) strict tightness improvement of the SDP-CROWN l2-ball bound over standard linear chord relaxation for all n >= 2.")
-  (grade := whole)
+  (source := "SDP-CROWN (arXiv:2506.06665, Sec. 5), worked example: for c = -1, g = -1/2, center 0, radius 1 the ball offset is -sqrt(n)/2, strictly above -n/2 for all n >= 2.")
+  (grade := special_case "one family: c = -1, g = -1/2, center 0, radius 1")
   (axioms := [])
+  (not_verified := "Any gap for general c, g, radius or center; that -n/2 is the offset of the box (chord) relaxation (typed in, not derived).")
 
 headline_scope PhysProof.NeuralControl.SDPCrown.sdpCrown_ext_counterexample_without_crossing_box
   (pillar := "classical-pde")
@@ -1818,8 +1826,8 @@ headline_scope PhysProof.Foundations.QuantumCrypto.trDistance_ofClassical_eq_tvD
 
 headline_scope PhysProof.Analysis.SpectralTheory.hilbertSchmidt_discrete_spectrum
   (pillar := "operator-spectral")
-  (source := "Evans (App. D.5, Thm. 6) / arXiv:2609.32561: discrete Riesz-Schauder spectrum theorem for Hilbert-Schmidt operators on infinite-dimensional complex Hilbert spaces.")
-  (grade := whole)
+  (source := "Evans App. D.5 Thm. 6 / arXiv:2609.32561: discrete Riesz-Schauder spectrum, here only for Hilbert-Schmidt T (Evans: every compact K), on infinite-dimensional complex Hilbert spaces.")
+  (grade := special_case "Hilbert-Schmidt T only; source covers all compact K")
   (axioms := [])
 
 headline_scope PhysProof.Metatheory.TheoremIsoHash.pisoHash_commBin_comm
@@ -1831,9 +1839,10 @@ headline_scope PhysProof.Metatheory.TheoremIsoHash.pisoHash_commBin_comm
 
 headline_scope PhysProof.NumberTheory.Pi.intervalDiscrepancy_le_erdosTuran
   (pillar := "number-theory-zeta")
-  (source := "Erdos and Turan (1948): quantitative interval discrepancy upper bound via exponential sums for arbitrary real sequences mod 1.")
-  (grade := whole)
+  (source := "Weaker form of Erdos-Turan (1948): explicit interval discrepancy bound by exponential sums for any real sequence mod 1, with trapezoid width delta and cutoff K.")
+  (grade := clauses "cutoff error of order 1/sqrt K, not the classical 1/K")
   (axioms := [])
+  (not_verified := "The classical Erdos-Turan error term of order 1/K; here the cutoff error is at least 8/(pi sqrt K) for every choice of delta.")
 
 headline_scope PhysProof.NumberTheory.Pi.bbp_pi_identity
   (pillar := "number-theory-zeta")
@@ -2009,14 +2018,14 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap
   (axioms := ["PhysProof.compact_simple_classification"])
 
 /--
-error: headline_scope failed: 'PhysProof.yang_mills_existence_and_mass_gap_unconditional' is
+error: headline_scope failed: 'PhysProof.yang_mills_existence_and_mass_gap_of_axioms' is
 graded 'whole', which claims the full source result, but its proof rests on
 ["PhysProof.constructive_yang_mills_existence_axiom",
 "PhysProof.os_reconstruction_family_axiom"]. Grade it 'conditional_on' and name what
 it is conditional on.
 -/
 #guard_msgs (whitespace := lax) in
-headline_scope PhysProof.yang_mills_existence_and_mass_gap_unconditional
+headline_scope PhysProof.yang_mills_existence_and_mass_gap_of_axioms
   (pillar := "qft-gauge-geometry")
   (source := "Control: the whole grade on a headline that rests on axioms.")
   (grade := whole)

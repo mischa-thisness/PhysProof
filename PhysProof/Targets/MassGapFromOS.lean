@@ -207,7 +207,7 @@ theorem ym_os_has_mass_gap {G : Type*}
     simp only [abs_zero, one_mul]
     exact le_of_lt (Real.exp_pos _)
 
-theorem os_reconstruction_with_mass_gap_unconditional
+theorem os_reconstruction_with_mass_gap_of_family_axiom
     (S : OSSchwartz.Hierarchy) (Δ : ℝ) (hΔ : 0 < Δ) (hS : OSSchwartz.OSAxioms S)
     (hgap : OSSchwartz.HasExponentialClustering S Δ)
     (hconnected : OSSchwartz.HasConnectedTwoPoint S) :
@@ -234,5 +234,5 @@ assert_no_sorry ymOSTheory
 assert_no_sorry YMEuclideanMeasure
 assert_no_sorry ym_os_has_mass_gap
 assert_no_sorry ym_exponential_decay
-assert_no_sorry os_reconstruction_with_mass_gap_unconditional
+assert_no_sorry os_reconstruction_with_mass_gap_of_family_axiom
 end PhysProof

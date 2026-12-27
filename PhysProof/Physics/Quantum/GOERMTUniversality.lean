@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! GOE RMT Universality — 2x2 Gaussian measure pushforward, level repulsion, and Wigner surmise. -/
+/-! GOE RMT Universality — 2x2 matrices only: rotation-invariant gap, level repulsion, and Wigner's surmise from a planar Gaussian; no universality theorem. -/
 
 set_option linter.style.longLine false
 
@@ -384,7 +384,7 @@ theorem wignerGOE_div_poisson_tendsto_zero :
   rw [wignerGOE_zero_lt_poisson_zero.1, wignerGOE_zero_lt_poisson_zero.2.1, zero_div] at hlim
   exact tendsto_nhdsWithin_of_tendsto_nhds hlim
 
-theorem goe_rmt_universality_and_wigner_surmise :
+theorem goe_two_by_two_gap_and_wigner_formula :
     (∀ a b c θ : ℝ,
       let H' := (so2Rotation θ)ᵀ * goeMatrix2 a b c * so2Rotation θ
       H'.trace = (goeMatrix2 a b c).trace ∧
@@ -746,8 +746,8 @@ assert_no_sorry PhysProof.Physics.Quantum.GOERMTUniversality.wignerGOE_mode_uniq
 assert_pure_kernel PhysProof.Physics.Quantum.GOERMTUniversality.wignerGOE_mode_unique
 assert_no_sorry PhysProof.Physics.Quantum.GOERMTUniversality.wignerGUE_div_wignerGOE_tendsto_zero
 assert_pure_kernel PhysProof.Physics.Quantum.GOERMTUniversality.wignerGUE_div_wignerGOE_tendsto_zero
-assert_no_sorry PhysProof.Physics.Quantum.GOERMTUniversality.goe_rmt_universality_and_wigner_surmise
-assert_pure_kernel PhysProof.Physics.Quantum.GOERMTUniversality.goe_rmt_universality_and_wigner_surmise
+assert_no_sorry PhysProof.Physics.Quantum.GOERMTUniversality.goe_two_by_two_gap_and_wigner_formula
+assert_pure_kernel PhysProof.Physics.Quantum.GOERMTUniversality.goe_two_by_two_gap_and_wigner_formula
 assert_no_sorry PhysProof.Physics.Quantum.GOERMTUniversality.wignerGOE_mean_spacing
 assert_pure_kernel PhysProof.Physics.Quantum.GOERMTUniversality.wignerGOE_mean_spacing
 assert_no_sorry PhysProof.Physics.Quantum.GOERMTUniversality.goe_2d_gaussian_disk_eq_wignerGOECDF
