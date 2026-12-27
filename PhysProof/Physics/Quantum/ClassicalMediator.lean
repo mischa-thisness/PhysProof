@@ -47,7 +47,7 @@ def ClassicalBeforeEachStep : List (LocalStep a b g) → MState ((a × b) × g) 
   | [], _ => True
   | s :: l, ρ => IsClassicalMediator ρ ∧ ClassicalBeforeEachStep l (s.apply ρ)
 
-def ClassicallyMediated (ρ : MState (a × b)) : Prop :=
+def LocallyClassicallyMediated (ρ : MState (a × b)) : Prop :=
   ∃ (n : ℕ) (steps : List (LocalStep a b (Fin n))) (σ : MState (a × b)) (τ : MState (Fin n)),
     σ.IsSeparable ∧ ClassicalBeforeEachStep steps (σ.prod τ) ∧
       ρ = (run steps (σ.prod τ)).traceRight
@@ -424,18 +424,18 @@ theorem isClosed_separable : IsClosed {ρ : MState (a × b) | ρ.IsSeparable} :=
   rw [h]
   exact (isCompact_productStates.convexHull (𝕜 := ℝ)).isClosed.preimage continuous_mat
 
-theorem ClassicallyMediated.isSeparable {ρ : MState (a × b)} (h : ClassicallyMediated ρ) :
+theorem LocallyClassicallyMediated.isSeparable {ρ : MState (a × b)} (h : LocallyClassicallyMediated ρ) :
     ρ.IsSeparable := by
   obtain ⟨n, steps, σ, τ, hσ, hc, rfl⟩ := h
   exact isSeparable_of_classical_mediator steps σ τ hσ hc
 
-theorem classicallyMediated_iff_isSeparable (ρ : MState (a × b)) :
-    ClassicallyMediated ρ ↔ ρ.IsSeparable :=
-  ⟨ClassicallyMediated.isSeparable, fun h => ⟨1, [], ρ, default, h, trivial, by simp [run]⟩⟩
+theorem locallyClassicallyMediated_iff_isSeparable (ρ : MState (a × b)) :
+    LocallyClassicallyMediated ρ ↔ ρ.IsSeparable :=
+  ⟨LocallyClassicallyMediated.isSeparable, fun h => ⟨1, [], ρ, default, h, trivial, by simp [run]⟩⟩
 
-theorem isSeparable_of_mem_closure_classicallyMediated {ρ : MState (a × b)}
-    (h : ρ ∈ closure {ρ : MState (a × b) | ClassicallyMediated ρ}) : ρ.IsSeparable :=
-  closure_minimal (fun _ hσ => ClassicallyMediated.isSeparable hσ) isClosed_separable h
+theorem isSeparable_of_mem_closure_locallyClassicallyMediated {ρ : MState (a × b)}
+    (h : ρ ∈ closure {ρ : MState (a × b) | LocallyClassicallyMediated ρ}) : ρ.IsSeparable :=
+  closure_minimal (fun _ hσ => LocallyClassicallyMediated.isSeparable hσ) isClosed_separable h
 
 theorem ofEquiv_apply (e : a ≃ a) (X : Matrix a a ℂ) (i j : a) :
     (CPTPMap.ofEquiv e).map X i j = X (e.symm i) (e.symm j) := by
@@ -510,11 +510,33 @@ theorem quantum_steps_not_classical :
   fun h => quantum_mediator_entangles.2
     (isSeparable_of_classical_mediator _ _ _ quantum_mediator_entangles.1 h)
 
+def directStep (T : CPTPMap (a × b) (a × b)) (ρ : MState ((a × b) × g)) : MState ((a × b) × g) :=
+  (T.prod (CPTPMap.id : CPTPMap g g)) ρ
+
+theorem directStep_prod (T : CPTPMap (a × b) (a × b)) (σ : MState (a × b)) (τ : MState g) :
+    directStep T (σ.prod τ) = (T σ).prod τ := by
+  apply MState.ext_m
+  ext ⟨p, k⟩ ⟨q, l⟩
+  change MatrixMap.kron T.map (MatrixMap.id g ℂ) (σ.prod τ).m (p, k) (q, l) = T.map σ.m p q * τ.m k l
+  rw [kron_id_apply]
+  have h : (σ.prod τ).m.submatrix (fun u => (u, k)) (fun u => (u, l)) = τ.m k l • σ.m := by
+    ext u v
+    change σ.m u v * τ.m k l = τ.m k l * σ.m u v
+    ring
+  rw [h, map_smul, Matrix.smul_apply, smul_eq_mul, mul_comm]
+
+theorem isClassicalMediator_prod (σ : MState (a × b)) {τ : MState g}
+    (hτ : ∀ k l, k ≠ l → τ.m k l = 0) : IsClassicalMediator (σ.prod τ) := by
+  intro p q k l hkl
+  change σ.m p q * τ.m k l = 0
+  rw [hτ k l hkl, mul_zero]
+
 assert_pure_kernel isSeparable_of_classical_mediator
 assert_pure_kernel isClosed_separable
-assert_pure_kernel classicallyMediated_iff_isSeparable
-assert_pure_kernel isSeparable_of_mem_closure_classicallyMediated
+assert_pure_kernel locallyClassicallyMediated_iff_isSeparable
+assert_pure_kernel isSeparable_of_mem_closure_locallyClassicallyMediated
 assert_pure_kernel quantum_mediator_entangles
 assert_pure_kernel quantum_steps_not_classical
+assert_pure_kernel directStep_prod
 
 end PhysProof.Quantum.ClassicalMediator
