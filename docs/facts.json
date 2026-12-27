@@ -1,6 +1,6 @@
 {
   "note": "Written by physproof-live/scripts/docs_gate.py. Do not edit.",
-  "measured_on_top_of": "37becc73bc10159fb2db667480edb764476e8846",
+  "measured_on_top_of": "86512763190d7e6e441cf51163472e4a3dcc639b",
   "facts": {
     "project_lean_files": {
       "value": "1907",
@@ -63,15 +63,15 @@
       "command": "sed -nE 's/.*refutationRegistry\\.length = ([0-9]+).*/\\1/p' PhysProof/Validation/Omnibus.lean"
     },
     "council_records": {
-      "value": "15",
+      "value": "16",
       "command": "git ls-files 'docs/council/*.md' | wc -l"
     },
     "research_dossiers": {
-      "value": "31",
+      "value": "32",
       "command": "git ls-files 'docs/research/*.md' | wc -l"
     },
     "blueprints": {
-      "value": "17",
+      "value": "18",
       "command": "git ls-files 'docs/blueprints/*.md' | wc -l"
     },
     "audited_decls": {
