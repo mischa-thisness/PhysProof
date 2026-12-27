@@ -10,7 +10,6 @@ open PhysProof.SU2Irreps PhysProof.SU2Racah6j PhysProof.SU2Recoupling PhysProof.
 
 abbrev RingIndex (a l : ℕ) := Fin (a + 1) × Fin (l + 1)
 
-/-- Kernel that is diagonal in the coupled basis, with eigenvalue `f m` on total spin `m`. -/
 def coupledKernel (N a l a' l' : ℕ) (f : ℕ → ℂ) :
     Matrix (RingIndex a l) (RingIndex a' l') ℂ := fun p q =>
   ∑ m ∈ Finset.range N, f m *
@@ -86,7 +85,6 @@ theorem coupledKernel_trace (N a l : ℕ) (f : ℕ → ℂ)
     simp
   · simp [hf m ht]
 
-/-- Eigenvalue of one transfer step on total spin `m`. -/
 def transferWeight (a b c l l' m : ℕ) : ℂ :=
   (recouplingCoeff a b c m l l' : ℂ) * (-1 : ℂ) ^ triHalf l c m
 
@@ -276,7 +274,6 @@ theorem ringContraction_eq_trace (a b l : Fin 5 → ℕ) (N : ℕ)
     transferEntry_eq_coupledKernel N _ _ _ _ _ (hN 4)]
   ring
 
-/-- Sign relating the Clebsch–Gordan contraction of the pentagon to the 15j symbol. -/
 def ringSign (J : Simplex4Spins) (l : Fin 5 → SpinLabel) : ℂ :=
   ∏ k : Fin 5, (-1 : ℂ) ^ ((J.spin k (k + 2) + J.spin k (k + 1) + l k) / 2 +
     J.spin (k + 4) (k + 4 + 2))
