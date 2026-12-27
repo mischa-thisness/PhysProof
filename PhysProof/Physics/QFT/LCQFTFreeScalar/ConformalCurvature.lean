@@ -78,9 +78,7 @@ theorem christoffel2_conformal {w : ℝ × ℝ → ℝ} {p : ℝ × ℝ} (hd : D
 
 theorem differentiableAt_coordDeriv {f : ℝ × ℝ → ℝ} {p : ℝ × ℝ} (hf : ContDiffAt ℝ ∞ f p)
     (i : Fin 2) : DifferentiableAt ℝ (coordDeriv i f) p := by
-  have h : ContDiffAt ℝ 1 (fderiv ℝ f) p :=
-    (hf.of_le (by exact_mod_cast le_top : (2 : WithTop ℕ∞) ≤ ∞)).fderiv_right
-      (by norm_num)
+  have h : ContDiffAt ℝ ∞ (fderiv ℝ f) p := hf.fderiv_right (by simp)
   exact (h.differentiableAt (by simp)).clm_apply (differentiableAt_const _)
 
 theorem coordDeriv_const_mul (c : ℝ) {f : ℝ × ℝ → ℝ} {p : ℝ × ℝ} (hf : DifferentiableAt ℝ f p)
@@ -208,9 +206,7 @@ theorem expandingUniverse_scalarCurvature {a : ℝ → ℝ} {t₀ t₁ : ℝ}
     ConformalRegion.box]
   have hd1 : ∀ t ∈ Ioo t₀ t₁, HasDerivAt a (deriv a t) t := fun t ht =>
     ((ha.contDiffAt (isOpen_Ioo.mem_nhds ht)).differentiableAt (by simp)).hasDerivAt
-  have hda : ContDiffOn ℝ 1 (deriv a) (Ioo t₀ t₁) :=
-    (ha.of_le (by exact_mod_cast le_top : (2 : WithTop ℕ∞) ≤ ∞)).deriv_of_isOpen
-      isOpen_Ioo (by norm_num)
+  have hda : ContDiffOn ℝ ∞ (deriv a) (Ioo t₀ t₁) := ha.deriv_of_isOpen isOpen_Ioo (by simp)
   have hd2 : ∀ t ∈ Ioo t₀ t₁, HasDerivAt (deriv a) (deriv (deriv a) t) t := fun t ht =>
     ((hda.contDiffAt (isOpen_Ioo.mem_nhds ht)).differentiableAt (by simp)).hasDerivAt
   have hf1 : ∀ t ∈ Ioo t₀ t₁,
@@ -219,6 +215,9 @@ theorem expandingUniverse_scalarCurvature {a : ℝ → ℝ} {t₀ t₁ : ℝ}
     have hne := (hpos t ht).ne'
     refine (((hd1 t ht).fun_pow 2).log (pow_ne_zero 2 hne)).congr_deriv ?_
     field_simp
+    rw [show (2 - 1 : ℕ) = 1 from rfl, pow_one]
+    push_cast
+    ring
   have hf2 : ∀ t ∈ Ioo t₀ t₁, HasDerivAt (fun s => 2 * (deriv a s / a s))
       (2 * ((deriv (deriv a) t * a t - deriv a t * deriv a t) / a t ^ 2)) t :=
     fun t ht => ((hd2 t ht).fun_div (hd1 t ht) (hpos t ht).ne').const_mul 2
