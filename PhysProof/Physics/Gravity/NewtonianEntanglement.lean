@@ -1,6 +1,6 @@
 import PhysProof.Physics.Quantum.ClassicalMediator
 
-/-! Two Masses and Newton's Phase — Two masses, each held on two paths, entangle unless φ₀₀+φ₁₁−φ₀₁−φ₁₀ is a multiple of 2π; classical mediators obey a fidelity bound. Newton's potential is put in by hand. Test: BMV, not yet done. -/
+/-! Two Masses and Newton's Phase — Newton's potential, put in by hand as a direct coupling without mediator, entangles two masses on two paths. Local steps with a classical mediator obey a fidelity bound. Test: BMV, not done. -/
 
 noncomputable section
 
@@ -302,24 +302,107 @@ theorem fidelity_le_of_isSeparable (φ : Fin 2 → Fin 2 → ℝ) {ρ : MState (
 
 theorem TwoPaths.fidelity_le_of_classical_mediator (S : TwoPaths) (t : ℝ)
     {ρ : MState (Fin 2 × Fin 2)}
-    (hρ : ρ ∈ closure {ρ : MState (Fin 2 × Fin 2) | ClassicallyMediated ρ}) :
+    (hρ : ρ ∈ closure {ρ : MState (Fin 2 × Fin 2) | LocallyClassicallyMediated ρ}) :
     fidelity (S.state t) ρ ≤ (1 + |Real.cos (S.rate * t / 2)|) / 2 := by
   have h := fidelity_le_of_isSeparable (S.phase t)
-    (isSeparable_of_mem_closure_classicallyMediated hρ)
+    (isSeparable_of_mem_closure_locallyClassicallyMediated hρ)
   rwa [S.entanglingPhase_phase, neg_div, Real.cos_neg] at h
 
-theorem TwoPaths.state_not_classically_mediated (S : TwoPaths) {t : ℝ} (ht : 0 < t)
+theorem TwoPaths.state_not_locally_classically_mediated (S : TwoPaths) {t : ℝ} (ht : 0 < t)
     (hsmall : S.rate * t < 2 * Real.pi) :
-    MState.pure (S.state t) ∉ closure {ρ : MState (Fin 2 × Fin 2) | ClassicallyMediated ρ} := by
+    MState.pure (S.state t) ∉ closure {ρ : MState (Fin 2 × Fin 2) | LocallyClassicallyMediated ρ} := by
   intro h
   exact S.state_isEntangled ht hsmall
-    ((MState.pure_separable_iff_IsProd _).mp (isSeparable_of_mem_closure_classicallyMediated h))
+    ((MState.pure_separable_iff_IsProd _).mp (isSeparable_of_mem_closure_locallyClassicallyMediated h))
+
+def TwoPaths.directPotential (S : TwoPaths) (t : ℝ) :
+    CPTPMap (Fin 2 × Fin 2) (Fin 2 × Fin 2) :=
+  CPTPMap.ofUnitary ⟨Matrix.diagonal fun p => Complex.exp ((S.phase t p.1 p.2 : ℂ) * Complex.I), by
+    rw [Matrix.mem_unitaryGroup_iff, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose,
+      Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
+    congr 1
+    ext p
+    rw [Pi.star_apply, Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq,
+      Complex.norm_exp_ofReal_mul_I]
+    norm_num⟩
+
+theorem TwoPaths.directPotential_state (S : TwoPaths) (t : ℝ) :
+    S.directPotential t (MState.pure (S.state 0)) = MState.pure (S.state t) := by
+  apply MState.ext_m
+  ext p q
+  have h0 : ∀ p : Fin 2 × Fin 2, S.state 0 p = 1 / 2 := fun p => by
+    change (1 / 2 : ℂ) * Complex.exp ((S.phase 0 p.1 p.2 : ℂ) * Complex.I) = 1 / 2
+    simp [phase]
+  have ht : ∀ p : Fin 2 × Fin 2, S.state t p =
+      (1 / 2 : ℂ) * Complex.exp ((S.phase t p.1 p.2 : ℂ) * Complex.I) := fun _ => rfl
+  let u : Fin 2 × Fin 2 → ℂ := fun p => Complex.exp ((S.phase t p.1 p.2 : ℂ) * Complex.I)
+  change ((Matrix.diagonal u * (MState.pure (S.state 0)).m * (Matrix.diagonal u)ᴴ :
+    Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ)) p q = _
+  rw [Matrix.diagonal_conjTranspose, Matrix.mul_diagonal, Matrix.diagonal_mul, MState.pure_apply,
+    MState.pure_apply, h0, h0, ht, ht, Pi.star_apply, star_mul']
+  ring
+
+theorem TwoPaths.direct_coupling_entangles {g : Type*} [Fintype g] [DecidableEq g] (S : TwoPaths)
+    {τ : MState g} (hτ : ∀ k l, k ≠ l → τ.m k l = 0) {t : ℝ} (ht : 0 < t)
+    (hsmall : S.rate * t < 2 * Real.pi) :
+    (MState.pure (S.state 0)).IsSeparable ∧
+      (∀ s, IsClassicalMediator (directStep (S.directPotential s) ((MState.pure (S.state 0)).prod τ))) ∧
+      ¬ (directStep (S.directPotential t) ((MState.pure (S.state 0)).prod τ)).traceRight.IsSeparable := by
+  refine ⟨(MState.pure_separable_iff_IsProd _).mpr S.state_zero_isProd, fun s => ?_, ?_⟩
+  · rw [directStep_prod]
+    exact isClassicalMediator_prod _ hτ
+  · rw [directStep_prod, MState.traceRight_prod_eq, S.directPotential_state,
+      MState.pure_separable_iff_IsProd]
+    exact S.state_isEntangled ht hsmall
+
+def proposedPaths : TwoPaths where
+  G := 6.6743e-11
+  m₁ := 1e-14
+  m₂ := 1e-14
+  hbar := 1.054571817e-34
+  distance := 450e-6
+  split := 250e-6
+  G_pos := by norm_num
+  m₁_pos := by norm_num
+  m₂_pos := by norm_num
+  hbar_pos := by norm_num
+  split_pos := by norm_num
+  split_lt := by norm_num
+
+theorem proposedPaths_phase :
+    0.313 < proposedPaths.rate * 2.5 ∧ proposedPaths.rate * 2.5 < 0.315 := by
+  constructor <;> norm_num [TwoPaths.rate, proposedPaths]
+
+theorem proposedPaths_isEntangled : (proposedPaths.state 2.5).IsEntangled :=
+  proposedPaths.state_isEntangled (by norm_num)
+    (by linarith [proposedPaths_phase.2, Real.two_le_pi])
+
+theorem proposedPaths_fidelity_le {ρ : MState (Fin 2 × Fin 2)}
+    (hρ : ρ ∈ closure {ρ : MState (Fin 2 × Fin 2) | LocallyClassicallyMediated ρ}) :
+    fidelity (proposedPaths.state 2.5) ρ ≤ 0.994 := by
+  refine (proposedPaths.fidelity_le_of_classical_mediator 2.5 hρ).trans ?_
+  obtain ⟨h1, h2⟩ := proposedPaths_phase
+  set x := proposedPaths.rate * 2.5 / 2 with hx
+  have h3 : 0.1565 < x := by rw [hx]; linarith
+  have h4 : x < 0.1575 := by rw [hx]; linarith
+  have h5 := (abs_le.mp (Real.cos_bound (x := x) (by rw [abs_of_pos (by linarith)]; linarith))).2
+  rw [abs_of_pos (show 0 < x by linarith)] at h5
+  have h6 : x ^ 4 ≤ 0.1575 ^ 4 := pow_le_pow_left₀ (by linarith) h4.le 4
+  have h7 : 0.1565 ^ 2 ≤ x ^ 2 := pow_le_pow_left₀ (by norm_num) h3.le 2
+  have h8 : 0 ≤ Real.cos x := Real.cos_nonneg_of_neg_pi_div_two_le_of_le
+    (by linarith [Real.two_le_pi]) (by linarith [Real.two_le_pi])
+  rw [abs_of_nonneg h8]
+  norm_num at h5 h6 h7 ⊢
+  linarith
 
 assert_pure_kernel phaseKet_isEntangled_iff
 assert_pure_kernel TwoPaths.state_schrodinger
 assert_pure_kernel TwoPaths.state_isEntangled
 assert_pure_kernel fidelity_le_of_isSeparable
 assert_pure_kernel TwoPaths.fidelity_le_of_classical_mediator
-assert_pure_kernel TwoPaths.state_not_classically_mediated
+assert_pure_kernel TwoPaths.state_not_locally_classically_mediated
+assert_pure_kernel TwoPaths.direct_coupling_entangles
+assert_pure_kernel proposedPaths_isEntangled
+assert_pure_kernel proposedPaths_fidelity_le
 
 end PhysProof.Gravity.NewtonianEntanglement

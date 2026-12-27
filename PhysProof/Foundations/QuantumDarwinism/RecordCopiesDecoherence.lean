@@ -175,6 +175,14 @@ def noisyDistribution {ε : ℝ} (h0 : 0 ≤ ε) (h1 : ε ≤ 1) (s : Fin 2) : P
   ProbDistribution.mk' (fun y => noisyAmplitude ε s y ^ 2) (fun _ => sq_nonneg _)
     (sum_noisyAmplitude_sq h0 h1 s)
 
+theorem independentRecords_copies (N : ℕ) {ε : ℝ} (h0 : 0 ≤ ε) (h1 : ε ≤ 1) (s : Fin 2) :
+    IndependentRecords
+      (MState.pure (recordKet (independentAmplitude N ε) (sum_independentAmplitude_sq N h0 h1)))
+      coordinatePOVM s fun _ => noisyDistribution h0 h1 s := by
+  intro x
+  rw [recordState_measure, independentAmplitude, ← Finset.prod_pow]
+  rfl
+
 theorem independent_copies_attain (N : ℕ) {ε : ℝ} (h0 : 0 ≤ ε) (h1 : ε ≤ 1) :
     ∃ (ρ : MState (Fin 2 × (Fin N → Fin 2))) (Λ : POVM (Fin N → Fin 2) (Fin N → Fin 2))
       (q : Fin 2 → Fin N → ProbDistribution (Fin 2)),
@@ -183,10 +191,8 @@ theorem independent_copies_attain (N : ℕ) {ε : ℝ} (h0 : 0 ≤ ε) (h1 : ε 
       ‖ρ.traceRight.m 0 1‖ = coherenceCeiling ρ 0 1 *
         noisyOverlap ε ^ N := by
   refine ⟨MState.pure (recordKet (independentAmplitude N ε) (sum_independentAmplitude_sq N h0 h1)),
-    coordinatePOVM, fun s _ => noisyDistribution h0 h1 s, recordState_prior _ _, ?_, ?_, ?_⟩
-  · intro s x
-    rw [recordState_measure, independentAmplitude, ← Finset.prod_pow]
-    rfl
+    coordinatePOVM, fun s _ => noisyDistribution h0 h1 s, recordState_prior _ _,
+    independentRecords_copies N h0 h1, ?_, ?_⟩
   · intro s k
     change noisyAmplitude ε s s ^ 2 = _
     simp [noisyAmplitude_sq h0 h1]
@@ -258,6 +264,7 @@ assert_pure_kernel norm_reduced_le_prod_overlap
 assert_pure_kernel norm_reduced_le_of_independent_records
 assert_pure_kernel norm_reduced_le_exp_of_independent_records
 assert_pure_kernel copies_le_of_coherence
+assert_pure_kernel independentRecords_copies
 assert_pure_kernel independent_copies_attain
 assert_pure_kernel repeated_copies_do_not_add
 
