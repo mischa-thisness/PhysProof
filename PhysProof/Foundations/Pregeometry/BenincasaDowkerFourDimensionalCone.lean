@@ -73,7 +73,8 @@ theorem integrable_cone_pullback {α : Type*} [TopologicalSpace α] [T2Space α]
   refine Integrable.indicator ?_ (isOpen_pastCone.preimage he).measurableSet
   refine (hw.mul (hG.comp he)).integrable_of_hasCompactSupport
     (HasCompactSupport.intro hK fun a ha => ?_)
-  simp only [Function.comp_apply, hz a ha, mul_zero]
+  change w a * G (e a) = 0
+  rw [hz a ha, mul_zero]
 
 theorem norm_smul_sphere (r : ℝ) (ω : Sphere2) : ‖r • (ω : Space3)‖ = |r| := by
   rw [norm_smul, mem_sphere_zero_iff_norm.mp ω.2, mul_one, Real.norm_eq_abs]
