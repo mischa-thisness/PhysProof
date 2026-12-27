@@ -63,19 +63,23 @@ section Calculus
 
 variable {U : Set (ι → ℝ)} {x : ι → ℝ} {f h : (ι → ℝ) → ℝ} {M N : (ι → ℝ) → Matrix ι ι ℝ}
 
+omit [DecidableEq ι] in
 theorem differentiableAt_of_smoothOn (hU : IsOpen U) (hf : ContDiffOn ℝ ∞ f U) (hx : x ∈ U) :
     DifferentiableAt ℝ f x :=
   (hf.contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp)
 
+omit [Fintype ι] in
 theorem pd_congr (hU : IsOpen U) (hfh : ∀ y ∈ U, f y = h y) (hx : x ∈ U) (c : ι) :
     pd c f x = pd c h x := by
   have : f =ᶠ[𝓝 x] h := Filter.eventually_of_mem (hU.mem_nhds hx) hfh
   rw [pd, pd, this.fderiv_eq]
 
+omit [Fintype ι] in
 theorem pd_add (hf : DifferentiableAt ℝ f x) (hh : DifferentiableAt ℝ h x) (c : ι) :
     pd c (fun y => f y + h y) x = pd c f x + pd c h x := by
   rw [pd, fderiv_fun_add hf hh]; rfl
 
+omit [Fintype ι] in
 theorem pd_sub (hf : DifferentiableAt ℝ f x) (hh : DifferentiableAt ℝ h x) (c : ι) :
     pd c (fun y => f y - h y) x = pd c f x - pd c h x := by
   rw [pd, fderiv_fun_sub hf hh]; rfl
@@ -83,9 +87,10 @@ theorem pd_sub (hf : DifferentiableAt ℝ f x) (hh : DifferentiableAt ℝ h x) (
 theorem pd_mul (hf : DifferentiableAt ℝ f x) (hh : DifferentiableAt ℝ h x) (c : ι) :
     pd c (fun y => f y * h y) x = pd c f x * h x + f x * pd c h x := by
   rw [pd, fderiv_fun_mul hf hh, pd, pd]
-  simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply, smul_eq_mul]
+  change f x * fderiv ℝ h x (Pi.single c 1) + h x * fderiv ℝ f x (Pi.single c 1) = _
   ring
 
+omit [Fintype ι] in
 theorem pd_const (r : ℝ) (c : ι) : pd c (fun _ => r) x = 0 := by simp [pd]
 
 theorem pd_const_mul (r : ℝ) (hf : DifferentiableAt ℝ f x) (c : ι) :
@@ -95,7 +100,8 @@ theorem pd_const_mul (r : ℝ) (hf : DifferentiableAt ℝ f x) (c : ι) :
 theorem pd_sum {κ : Type*} (s : Finset κ) {F : κ → (ι → ℝ) → ℝ}
     (hF : ∀ i ∈ s, DifferentiableAt ℝ (F i) x) (c : ι) :
     pd c (fun y => ∑ i ∈ s, F i y) x = ∑ i ∈ s, pd c (F i) x := by
-  rw [pd, fderiv_fun_sum hF, ContinuousLinearMap.sum_apply]; rfl
+  rw [pd, fderiv_fun_sum hF]
+  exact map_sum (ContinuousLinearMap.apply ℝ ℝ (Pi.single c 1 : ι → ℝ)) _ s
 
 theorem smooth_pd (hU : IsOpen U) (hf : ContDiffOn ℝ ∞ f U) (c : ι) :
     ContDiffOn ℝ ∞ (pd c f) U :=
@@ -115,26 +121,32 @@ theorem pd_comm (hU : IsOpen U) (hf : ContDiffOn ℝ ∞ f U) (hx : x ∈ U) (c 
   rw [key, key]
   exact (hat.isSymmSndFDerivAt (by simp)).eq _ _
 
+omit [DecidableEq ι] in
 theorem Smooth.apply_differentiableAt (hU : IsOpen U) (hM : Smooth U M) (hx : x ∈ U) (a b : ι) :
     DifferentiableAt ℝ (fun y => M y a b) x :=
   differentiableAt_of_smoothOn hU (hM a b) hx
 
+omit [DecidableEq ι] in
 theorem Smooth.add (hM : Smooth U M) (hN : Smooth U N) : Smooth U fun y => M y + N y :=
   fun a b => (hM a b).add (hN a b)
 
+omit [DecidableEq ι] in
 theorem Smooth.sub (hM : Smooth U M) (hN : Smooth U N) : Smooth U fun y => M y - N y :=
   fun a b => (hM a b).sub (hN a b)
 
+omit [DecidableEq ι] in
 theorem Smooth.mul (hM : Smooth U M) (hN : Smooth U N) : Smooth U fun y => M y * N y := by
   intro a b
   simp only [Matrix.mul_apply]
   exact ContDiffOn.sum fun i _ => (hM a i).mul (hN i b)
 
+omit [DecidableEq ι] in
 theorem Smooth.transpose (hM : Smooth U M) : Smooth U fun y => (M y)ᵀ := fun a b => hM b a
 
 theorem Smooth.deriv (hU : IsOpen U) (hM : Smooth U M) (c : ι) : Smooth U (mpd c M) :=
   fun a b => smooth_pd hU (hM a b) c
 
+omit [Fintype ι] in
 theorem mpd_congr (hU : IsOpen U) (hMN : ∀ y ∈ U, M y = N y) (hx : x ∈ U) (c : ι) :
     mpd c M x = mpd c N x := by
   ext a b
@@ -158,12 +170,13 @@ theorem mpd_mul (hU : IsOpen U) (hM : Smooth U M) (hN : Smooth U N) (hx : x ∈ 
   ext a b
   have h : mpd c (fun y => M y * N y) x a b =
       pd c (fun y => ∑ i, M y a i * N y i b) x := rfl
-  rw [h, pd_sum _ (fun i _ => (hM.apply_differentiableAt hU hx a i).mul
-    (hN.apply_differentiableAt hU hx i b)), Matrix.add_apply, Matrix.mul_apply, Matrix.mul_apply,
-    ← Finset.sum_add_distrib]
+  have hs := pd_sum Finset.univ (F := fun i y => M y a i * N y i b) (fun i _ =>
+    (hM.apply_differentiableAt hU hx a i).mul (hN.apply_differentiableAt hU hx i b)) c
+  rw [h, hs, Matrix.add_apply, Matrix.mul_apply, Matrix.mul_apply, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun i _ =>
     pd_mul (hM.apply_differentiableAt hU hx a i) (hN.apply_differentiableAt hU hx i b) c
 
+omit [Fintype ι] in
 theorem mpd_transpose (c : ι) :
     mpd c (fun y => (M y)ᵀ) x = (mpd c M x)ᵀ := rfl
 
@@ -173,6 +186,7 @@ theorem mpd_comm (hU : IsOpen U) (hM : Smooth U M) (hx : x ∈ U) (c d : ι) :
   ext a b
   exact pd_comm hU (hM a b) hx c d
 
+omit [Fintype ι] in
 theorem mpd_const (A : Matrix ι ι ℝ) (c : ι) :
     mpd c (fun _ => A) x = 0 := by
   ext a b
@@ -195,6 +209,7 @@ theorem Smooth.inv (hM : Smooth U M) (hdet : ∀ y ∈ U, (M y).det ≠ 0) :
     · simp only [Matrix.updateRow_ne hib]
       exact hM i j
   refine (((smoothOn_det hM).inv hdet).mul hadj).congr fun y _ => ?_
+  change (M y)⁻¹ a b = ((M y).det)⁻¹ * (M y).adjugate a b
   rw [Matrix.inv_def, Matrix.smul_apply, Ring.inverse_eq_inv', smul_eq_mul]
 
 end Calculus
@@ -450,6 +465,7 @@ theorem IsMetricOn.ricci_symm (hg : IsMetricOn g U) (hx : x ∈ U) (b d : ι) :
   unfold ricci
   linarith
 
+omit [DecidableEq ι] in
 theorem sum_antisymm_symm (S : ι → ι → ℝ) (Γ : ι → ι → ℝ) (hS : ∀ a b, S b a = -S a b)
     (hΓ : ∀ a b, Γ a b = Γ b a) : ∑ a, ∑ b, S a b * Γ a b = 0 := by
   have h : ∑ a, ∑ b, S a b * Γ a b = -∑ a, ∑ b, S a b * Γ a b := by
@@ -592,9 +608,9 @@ theorem divergence_smul_metric (hg : IsMetricOn g U) (hx : x ∈ U) {f : (ι →
       mul_ite, mul_one, mul_zero]
   have h1 : ∑ d, pd d (fun y => raise g (fun y => f y • g y) y d e) x = pd e f x := by
     rw [Finset.sum_eq_single e]
-    · exact pd_congr hg.isOpen (fun y hy => by rw [hr y hy, if_pos rfl]) hx e
+    · exact pd_congr hg.isOpen (fun y hy => by rw [hr y hy, ite_eq_left rfl]) hx e
     · intro d _ hde
-      rw [pd_congr hg.isOpen (fun y hy => by rw [hr y hy, if_neg hde]) hx d, pd_const]
+      rw [pd_congr hg.isOpen (fun y hy => by rw [hr y hy, ite_eq_right hde]) hx d, pd_const]
     · simp
   have h2 : ∑ d, ∑ j, christoffel g d d j x * raise g (fun y => f y • g y) x j e =
       ∑ d, christoffel g d d e x * f x :=
