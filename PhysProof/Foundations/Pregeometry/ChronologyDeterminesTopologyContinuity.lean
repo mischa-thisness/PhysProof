@@ -128,7 +128,8 @@ theorem continuousAt_of_mapsTo_simple [T2Space N] (hR : SpacetimeChronology R)
     (tendsto_nhdsWithin_past hR.chron hS.chron hS.paths hS.simple hSb f hf q hV)
   obtain ⟨v, hvV, -, hv⟩ := exists_local_future hR hO hq
     (tendsto_nhdsWithin_future hR.chron hS.chron hS.paths hS.simple hSf f hf q hV)
-  filter_upwards [hu, hv] with x hx1 hx2
+  refine Filter.mem_map.2 (Filter.mem_of_superset (Filter.inter_mem hu hv) ?_)
+  rintro x ⟨hx1, hx2⟩
   exact hVU _ _ _ huV hvV (TimelikePathIn.map hR.chron hS hSf hSb f hf hOK hx1)
     (TimelikePathIn.map hR.chron hS hSf hSb f hf hOK hx2)
 
