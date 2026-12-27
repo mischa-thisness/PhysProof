@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed (flux quantum of 1961)
+- **Error of the First Flux Quantum Measurement:** `flux_quantum_deaver_fairbank` had an error of 0.03 fWb (1.5 %), which stands nowhere in the paper. Deaver and Fairbank (PRL 7, 43, page 45) give hc/2e ± 20 %, so it is now 0.41 fWb, and the comparison band goes from 1.66 to 2.48 fWb. Steps of h/e (4.14 fWb) stay excluded.
+
 ### Changed (statements and texts, 27 December 2026)
 - **Statements and Texts Corrected after Three Audits:** nothing here adds an axiom or an open proof. The numbers `PP-XXXX` stay the same.
   - *Grades:* 26 headlines are graded lower, because their Lean statement covers less than its source: `whole` to `clauses` for `PP-0023`, `PP-0033`, `PP-0039`, `PP-0106`, `PP-0146`, `PP-0163`, `PP-0236`, `PP-0297`, `PP-0305` and `PP-0332`; `whole` to `special_case` for `PP-0027`, `PP-0035`, `PP-0038`, `PP-0134`, `PP-0136`, `PP-0151`, `PP-0153`, `PP-0160` and `PP-0281`; to `toy_model` for `PP-0239`, `PP-0243`, `PP-0246`, `PP-0293`, `PP-0294`, `PP-0323` and `PP-0325`. Of the 344 headlines, 133 are `whole`, 107 `clauses`, 67 `special_case`, 27 `toy_model` and 10 `refutes`.
