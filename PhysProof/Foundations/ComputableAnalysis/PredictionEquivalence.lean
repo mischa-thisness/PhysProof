@@ -6,21 +6,26 @@ import PhysProof.Physics.Quantum.BekensteinBound
 import PhysProof.Util.AssertPureKernel
 import Mathlib.Util.AssertNoSorry
 
-/-! Prediction Equivalence — Every physical prediction is computable — the capstone theorem connecting discrete computation to continuous physics. -/
+/-! Prediction Equivalence — The spectral gap of a rational tridiagonal matrix without zeros beside the diagonal can be computed to any given precision. A prediction here means only such a gap. -/
 
 namespace PhysProof
 
 structure PhysicalPrediction where
   dim : ℕ
   dim_ge : 2 ≤ dim
-  hamiltonian : RatHermitian dim
+  hamiltonian : UnreducedTridiagonalHermitian dim
   precision : ℚ
   precision_pos : 0 < precision
+
+def twoLevelHamiltonian : UnreducedTridiagonalHermitian 2 where
+  entries := !![0, 1; 1, 0]
+  sym := fun i j => by fin_cases i <;> fin_cases j <;> rfl
+  tridiagonal := by decide
 
 def trivialPhysicalPrediction : PhysicalPrediction where
   dim := 2
   dim_ge := le_refl 2
-  hamiltonian := ⟨fun _ _ => 0, fun _ _ => rfl⟩
+  hamiltonian := twoLevelHamiltonian
   precision := 1
   precision_pos := one_pos
 
@@ -88,10 +93,8 @@ theorem it_from_bit_for_predictions :
     (∀ (R E : ℝ), 0 < R → 0 < E → 0 < bekensteinBound R E) := by
   refine ⟨?_, fun steps T hT hs => landauerBound_pos steps hs T hT,
           fun R E hR hE => bekensteinBound_pos R E hR hE⟩
-  let pred : PhysicalPrediction :=
-    ⟨2, le_refl 2, ⟨fun _ _ => 0, fun _ _ => rfl⟩, 1, one_pos⟩
-  obtain ⟨gap, n, hgap, herr⟩ := physical_predictions_are_computable pred
-  exact ⟨pred, gap, n, hgap, herr⟩
+  obtain ⟨gap, n, hgap, herr⟩ := physical_predictions_are_computable trivialPhysicalPrediction
+  exact ⟨trivialPhysicalPrediction, gap, n, hgap, herr⟩
 
 end PhysProof
 

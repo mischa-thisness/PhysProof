@@ -1896,10 +1896,30 @@ theorem eigenvalues₀_rev_monotone {n : ℕ} [Fintype (Fin n)] [DecidableEq (Fi
     Monotone (H.isHermitian.eigenvalues₀ ∘ ⇑Fin.revPerm) :=
   H.isHermitian.eigenvalues₀_antitone.comp (fun _ _ h => Fin.rev_le_rev.mpr h)
 
-def RatHermitian.computableSpectralGap {n : ℕ} (H : RatHermitian n)
-    (hn : 2 ≤ n) : ComputableReal :=
+structure UnreducedTridiagonalHermitian (n : ℕ) extends RatHermitian n where
+  tridiagonal : IsUnreducedTridiagonal entries
+
+def UnreducedTridiagonalHermitian.computableSpectralGap {n : ℕ}
+    (H : UnreducedTridiagonalHermitian n) (hn : 2 ≤ n) : ComputableReal :=
   let eigs := H.computableEigenvalues (by omega)
   eigs ⟨1, by omega⟩ - eigs ⟨0, by omega⟩
+
+theorem UnreducedTridiagonalHermitian.computableSpectralGap_toReal {n : ℕ}
+    (H : UnreducedTridiagonalHermitian n) (hn : 2 ≤ n)
+    (eigenvalues_sorted : Fin n → ℝ)
+    (hsorted : Monotone eigenvalues_sorted)
+    (hspec : ∀ j, eigenvalues_sorted j ∈ spectrum ℝ (H.toRealMatrix))
+    (hcount : ∀ j, Finset.card
+      (Finset.univ.filter (fun k => eigenvalues_sorted k ≤
+          eigenvalues_sorted j)) = j.val + 1) :
+    (H.computableSpectralGap hn).toReal =
+      eigenvalues_sorted ⟨1, by omega⟩ - eigenvalues_sorted ⟨0, by omega⟩ := by
+  have h := fun i => bisectNth_converges_to_ith H.toRatHermitian (by omega) H.tridiagonal i
+    eigenvalues_sorted hsorted hspec hcount
+  change (ComputableReal.add _ (ComputableReal.neg _)).toReal = _
+  rw [ComputableReal.toReal_add, ComputableReal.toReal_neg, h, h, sub_eq_add_neg]
+
+assert_pure_kernel UnreducedTridiagonalHermitian.computableSpectralGap_toReal
 
 def RatHermitian.toFiniteSpectrum {n : ℕ} (H : RatHermitian n) (scale : ℕ) :
     FiniteSpectrum :=
