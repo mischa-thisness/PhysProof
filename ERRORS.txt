@@ -1,5 +1,5 @@
 branch claude/burst-axioms-a
-commit ca73cea9013280b2463c855b681d27efce8cb673
+commit 3785cf3fb12c7268e14cf248681752e56aea7837
 base   87dc11c5903f862425c62882127b18f743f641ce
 
 PASS    PhysProof/CategoryTheory/CechSetCohomologyTriviality.lean
@@ -21,9 +21,9 @@ PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalQuadrant
 PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalSprinkling.lean
 PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalVolume.lean
 PASS    PhysProof/Foundations/Pregeometry/CDTTwoDimensionalContinuum.lean
+PASS    PhysProof/Foundations/Pregeometry/CDTTwoDimensionalCriticalCoupling.lean
 PASS    PhysProof/Foundations/Pregeometry/CDTTwoDimensionalLoopLength.lean
 PASS    PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean
-PASS    PhysProof/Foundations/Pregeometry/CDTTwoDimensionalPhase.lean
 PASS    PhysProof/Foundations/Pregeometry/CDTTwoDimensionalScaling.lean
 PASS    PhysProof/Foundations/Pregeometry/CDTTwoDimensionalStrip.lean
 PASS    PhysProof/Foundations/Pregeometry/CDTTwoDimensionalTransfer.lean
@@ -40,12 +40,12 @@ PASS    PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiPlane.lean
 PASS    PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiVolume.lean
 PASS    PhysProof/Foundations/Pregeometry/HauptvermutungNeedsDensityMinkowski.lean
 PASS    PhysProof/Foundations/Pregeometry/SpectralDimensionLatticeAsymptotics.lean
-PASS    PhysProof/Foundations/Pregeometry/SpectralDimensionLatticeDispersion.lean
-PASS    PhysProof/Foundations/Pregeometry/SpectralDimensionLatticeDispersionBounds.lean
-PASS    PhysProof/Foundations/Pregeometry/SpectralDimensionLatticeDispersionIntegrals.lean
 PASS    PhysProof/Foundations/Pregeometry/SpectralDimensionLatticeScaling.lean
 PASS    PhysProof/Foundations/Pregeometry/SpectralDimensionLatticeVolume.lean
 PASS    PhysProof/Foundations/Pregeometry/SpectralDimensionLatticeWalk.lean
+PASS    PhysProof/Foundations/Pregeometry/SpectralDimensionModifiedDispersion.lean
+PASS    PhysProof/Foundations/Pregeometry/SpectralDimensionModifiedDispersionBounds.lean
+PASS    PhysProof/Foundations/Pregeometry/SpectralDimensionModifiedDispersionIntegrals.lean
 PASS    PhysProof/Foundations/Pregeometry/ThreeLayerOrders.lean
 PASS    PhysProof/Foundations/Pregeometry/ThreeLayerOrdersCount.lean
 PASS    PhysProof/Foundations/Pregeometry/ThreeLayerOrdersDimension.lean
@@ -65,7 +65,7 @@ PASS    PhysProof/Physics/Gravity/NullConeConformalIff.lean
 PASS    PhysProof/Physics/Gravity/NullConeConformalSignature.lean
 PASS    PhysProof/Physics/QFT/Constructive/HypercubicLatticeCounterexample.lean
 PASS    PhysProof/Physics/QFT/Constructive/HypercubicLimitCounterexample.lean
-FAIL    PhysProof/Physics/QFT/Constructive/HypercubicPositiveCounterexample.lean
+PASS    PhysProof/Physics/QFT/Constructive/HypercubicPositiveCounterexample.lean
 PASS    PhysProof/Physics/QFT/Constructive/HypercubicRotationDensity.lean
 PASS    PhysProof/Physics/QFT/Constructive/LatticeContinuumSymmetry.lean
 PASS    PhysProof/Physics/QFT/Constructive/LatticeContinuumSymmetryRestored.lean
@@ -83,13 +83,9 @@ PASS    PhysProof/Physics/QFT/Constructive/PythagoreanRotationSymmetry.lean
 PASS    PhysProof/Physics/QFT/Constructive/SchwartzEuclideanOrbit.lean
 PASS    PhysProof/Physics/QFT/Constructive/SchwartzLatticeRiemannSum.lean
 
-passed 79, failed 1, blocked 0 (a file is blocked if a file it imports failed)  87s
+passed 80, failed 0, blocked 0 (a file is blocked if a file it imports failed)  136s
 
 
-info: PhysProof/Foundations/Pregeometry/HauptvermutungNeedsDensityMinkowski.lean:41:2: Try this:
-  [apply] simp only [Fin.isValue, Pi.sub_apply]
-info: PhysProof/Foundations/Pregeometry/HauptvermutungNeedsDensityMinkowski.lean:42:2: `exact mul_self_nonneg _`
-modifies the current goal, which was modified by the flexible tactic `simp` on line 41!
 info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:36:25: Try this:
   [apply] simp only [Fin.isValue, add_sub_cancel_left]
 info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:36:52: `positivity`
@@ -102,28 +98,7 @@ info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:1
 uses `this`, which was modified by the flexible tactic `simp` on line 111!
 info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:115:6: `exact hs.ne' this`
 uses `this`, which was modified by the flexible tactic `simp` on line 114!
-error: PhysProof/Physics/QFT/Constructive/HypercubicPositiveCounterexample.lean:125:8: Tactic `rewrite` failed: Did not find an occurrence of the pattern
-  ∑ x ∈ ?m.117, ∑ y ∈ ?m.118 x, ?m.121 x y
-in the target expression
-  ∑ x ∈ s,
-      ∑ x_1 ∈ s,
-        ∑ i ∈ unitLatticeVectors d,
-          c x * c x_1 * ((↑N + 1) ^ d * (shiftIndicator N i x x_1 + shiftIndicator N 0 x x_1)) =
-    ∑ x ∈ unitLatticeVectors d,
-      ∑ x_1 ∈ s,
-        ∑ i ∈ s, (↑N + 1) ^ d * (c x_1 * c i * shiftIndicator N x x_1 i + c x_1 * c i * shiftIndicator N 0 x_1 i)
-
-d N : ℕ
-s : Finset (Fin d → ℤ)
-c : (Fin d → ℤ) → ℝ
-⊢ ∑ x ∈ s,
-      ∑ x_1 ∈ s,
-        ∑ i ∈ unitLatticeVectors d,
-          c x * c x_1 * ((↑N + 1) ^ d * (shiftIndicator N i x x_1 + shiftIndicator N 0 x x_1)) =
-    ∑ x ∈ unitLatticeVectors d,
-      ∑ x_1 ∈ s,
-        ∑ i ∈ s, (↑N + 1) ^ d * (c x_1 * c i * shiftIndicator N x x_1 i + c x_1 * c i * shiftIndicator N 0 x_1 i)
-error: PhysProof/Physics/QFT/Constructive/HypercubicPositiveCounterexample.lean:125:77: `simp` made no progress
-error: PhysProof/Physics/QFT/Constructive/HypercubicPositiveCounterexample.lean:290:0: positive_lattice_covariance_limit_not_euclidean contains sorry
-error: PhysProof/Physics/QFT/Constructive/HypercubicPositiveCounterexample.lean:291:0: assert_pure_kernel failed: 'PhysProof.Constructive.LatticeContinuum.positive_lattice_covariance_limit_not_euclidean' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: build failed
+info: PhysProof/Foundations/Pregeometry/HauptvermutungNeedsDensityMinkowski.lean:41:2: Try this:
+  [apply] simp only [Fin.isValue, Pi.sub_apply]
+info: PhysProof/Foundations/Pregeometry/HauptvermutungNeedsDensityMinkowski.lean:42:2: `exact mul_self_nonneg _`
+modifies the current goal, which was modified by the flexible tactic `simp` on line 41!
