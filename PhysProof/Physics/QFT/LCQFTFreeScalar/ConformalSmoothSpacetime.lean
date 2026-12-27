@@ -39,7 +39,8 @@ theorem isFutureCausalVector_rescale_iff (τ : TauCeti.Manifold.TimeOrientation 
     TauCeti.Manifold.ContMDiffNondegenerateMetric.rescale_apply]
   refine and_congr ?_ ?_
   · rw [← not_lt, ← not_lt, mul_pos_iff_of_pos_left (hpos x)]
-  · exact mul_neg_iff_of_pos_left (hpos x)
+  · exact ⟨fun h => lt_of_not_ge fun h0 => absurd (mul_nonneg (hpos x).le h0) (not_le.2 h),
+      fun h => mul_neg_of_pos_of_neg (hpos x) h⟩
 
 theorem isFutureCausalCurveOn_rescale_iff (τ : TauCeti.Manifold.TimeOrientation g) (f : X → ℝ)
     (hf : ContMDiff I 𝓘(ℝ) ∞ f) (hpos : ∀ x, 0 < f x) (γ : ℝ → X) (a b : ℝ) :
