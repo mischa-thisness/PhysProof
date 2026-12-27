@@ -1,5 +1,5 @@
 branch claude/burst-axioms-a
-commit ef41b3bfcd5d3f2a7f9e1da909c68328745f0653
+commit 377c6d560145af7504daf3eff13f625de6109465
 base   87dc11c5903f862425c62882127b18f743f641ce
 
 PASS    PhysProof/CategoryTheory/CechSetCohomologyTriviality.lean
@@ -12,12 +12,13 @@ PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalCoeffici
 PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalConcentration.lean
 PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalCone.lean
 BLOCKED PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalExample.lean  by PhysProof.Foundations.Pregeometry.BenincasaDowkerFourDimensionalLimit
+BLOCKED PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalExpectation.lean  by PhysProof.Foundations.Pregeometry.BenincasaDowkerFourDimensionalLimit
 FAIL    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean
 PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalParts.lean
 PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalPolar.lean
 PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalQuadrant.lean
-FAIL    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalSprinkling.lean
-FAIL    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalVolume.lean
+PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalSprinkling.lean
+PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalVolume.lean
 PASS    PhysProof/Foundations/Pregeometry/CDTTwoDimensionalContinuum.lean
 PASS    PhysProof/Foundations/Pregeometry/CDTTwoDimensionalLoopLength.lean
 PASS    PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean
@@ -77,8 +78,9 @@ PASS    PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitSymmetr
 PASS    PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitWick.lean
 PASS    PhysProof/Physics/QFT/Constructive/PythagoreanRotationSymmetry.lean
 PASS    PhysProof/Physics/QFT/Constructive/SchwartzEuclideanOrbit.lean
+FAIL    PhysProof/Physics/QFT/Constructive/SchwartzLatticeRiemannSum.lean
 
-passed 71, failed 3, blocked 1 (a file is blocked if a file it imports failed)  40s
+passed 73, failed 2, blocked 2 (a file is blocked if a file it imports failed)  17s
 
 
 info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiCounterexample.lean:41:2: Try this:
@@ -97,6 +99,35 @@ info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:1
 uses `this`, which was modified by the flexible tactic `simp` on line 111!
 info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:115:6: `exact hs.ne' this`
 uses `this`, which was modified by the flexible tactic `simp` on line 114!
+error: PhysProof/Physics/QFT/Constructive/SchwartzLatticeRiemannSum.lean:21:41: Unknown constant `Int.measurable_floor.comp`
+error: PhysProof/Physics/QFT/Constructive/SchwartzLatticeRiemannSum.lean:154:46: don't know how to synthesize placeholder for argument `c`
+context:
+d : ℕ
+ι : Type u_1
+l : Filter ι
+inst✝ : l.IsCountablyGenerated
+a : ι → ℝ
+ha : Tendsto a l (𝓝 0)
+hpos : ∀ᶠ (i : ι) in l, 0 < a i
+h : 𝓢(EuclideanSpace ℝ (Fin d), ℂ)
+hle : ∀ᶠ (i : ι) in l, a i ≤ 1
+⊢ ℝ
+error: PhysProof/Physics/QFT/Constructive/SchwartzLatticeRiemannSum.lean:152:60: don't know how to synthesize placeholder for argument `bound`
+context:
+d : ℕ
+ι : Type u_1
+l : Filter ι
+inst✝ : l.IsCountablyGenerated
+a : ι → ℝ
+ha : Tendsto a l (𝓝 0)
+hpos : ∀ᶠ (i : ι) in l, 0 < a i
+h : 𝓢(EuclideanSpace ℝ (Fin d), ℂ)
+hle : ∀ᶠ (i : ι) in l, a i ≤ 1
+⊢ EuclideanSpace ℝ (Fin d) → ℝ
+error: PhysProof/Physics/QFT/Constructive/SchwartzLatticeRiemannSum.lean:163:0: schwartz_lattice_sum_tendsto_integral contains sorry
+error: PhysProof/Physics/QFT/Constructive/SchwartzLatticeRiemannSum.lean:164:0: schwartz_lattice_sum_uniform_bound contains sorry
+error: PhysProof/Physics/QFT/Constructive/SchwartzLatticeRiemannSum.lean:165:0: assert_pure_kernel failed: 'PhysProof.Constructive.LatticeContinuum.schwartz_lattice_sum_tendsto_integral' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Physics/QFT/Constructive/SchwartzLatticeRiemannSum.lean:166:0: assert_pure_kernel failed: 'PhysProof.Constructive.LatticeContinuum.schwartz_lattice_sum_uniform_bound' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
 error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:219:36: Tactic `rewrite` failed: Did not find an occurrence of the pattern
   |invSqrtTwo|
 in the target expression
@@ -170,81 +201,7 @@ error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lea
 error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:505:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.BenincasaDowkerFourDimensional.meanLayeredOperator_eq_sphere' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
 error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:506:0: meanLayeredOperator_tendsto_waveOperator_minkowski contains sorry
 error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:507:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.BenincasaDowkerFourDimensional.meanLayeredOperator_tendsto_waveOperator_minkowski' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalVolume.lean:69:8: Tactic `rewrite` failed: Did not find an occurrence of the pattern
-  z.1 / τ + ⟪a, z.2⟫ / (τ * (T + τ)) -
-    ((T * z.1 + ⟪a, z.2⟫) / τ / τ +
-      -(⟪a, z.2⟫ + (z.1 / τ + ⟪a, z.2⟫ / (τ * (T + τ))) * (T ^ 2 - τ ^ 2)) / (τ * (T + τ)))
-in the target expression
-  z.2 +
-      (z.1 / τ + ⟪a, z.2⟫ / (τ * (T + τ)) -
-          ((T * z.1 + ⟪a, z.2⟫) / τ / τ +
-            (-⟪a, z.2⟫ + (z.1 / τ + ⟪a, z.2⟫ / (τ * (T + τ))) * -(T ^ 2 - τ ^ 2)) / (τ * (T + τ)))) •
-        a =
-    z.2
-
-case refine_2
-T τ : ℝ
-a : Space3
-hT : 0 < T
-hτ : 0 < τ
-h : ‖a‖ ^ 2 = T ^ 2 - τ ^ 2
-hs : T + τ ≠ 0
-hτ' : τ ≠ 0
-z : Event4
-hin : ⟪a, a⟫ = T ^ 2 - τ ^ 2
-hz :
-  z.1 / τ + ⟪a, z.2⟫ / (τ * (T + τ)) -
-      ((T * z.1 + ⟪a, z.2⟫) / τ / τ +
-        -(⟪a, z.2⟫ + (z.1 / τ + ⟪a, z.2⟫ / (τ * (T + τ))) * (T ^ 2 - τ ^ 2)) / (τ * (T + τ))) =
-    0
-⊢ z.2 +
-      (z.1 / τ + ⟪a, z.2⟫ / (τ * (T + τ)) -
-          ((T * z.1 + ⟪a, z.2⟫) / τ / τ +
-            (-⟪a, z.2⟫ + (z.1 / τ + ⟪a, z.2⟫ / (τ * (T + τ))) * -(T ^ 2 - τ ^ 2)) / (τ * (T + τ)))) •
-        a =
-    z.2
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalVolume.lean:82:4: unsolved goals
-case refine_2
-T τ : ℝ
-a : Space3
-hT : 0 < T
-hτ : 0 < τ
-h : ‖a‖ ^ 2 = T ^ 2 - τ ^ 2
-h1 : LinearMap.det (boost T τ (-a) ∘ₗ boost T τ a) = LinearMap.det LinearMap.id
-z : Event4
-⊢ z.2 + -((z.1 / τ + -⟪a, z.2⟫ / (τ * (T + τ))) • a) = -((z.1 / τ + -⟪a, z.2⟫ / (τ * (T + τ))) • a) + z.2
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalVolume.lean:148:38: `IntervalIntegrable (fun x ↦ τ * x ^ 2) volume 0
-  (τ / 2)` is not a `fun_prop` goal! Consider marking `IntervalIntegrable` with `@[fun_prop]`.
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalVolume.lean:148:52: `IntervalIntegrable (fun x ↦ 2 * x ^ 3) volume 0
-  (τ / 2)` is not a `fun_prop` goal! Consider marking `IntervalIntegrable` with `@[fun_prop]`.
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalVolume.lean:203:17: Invalid rewrite argument: Expected an equality or iff proof or definition name, but `?m.263` is a value of type
-  ?m.262
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalVolume.lean:203:18: Unknown identifier `sq_eq_one_iff_of_nonneg`
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalVolume.lean:235:0: volume_openInterval contains sorry
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalVolume.lean:236:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.BenincasaDowkerFourDimensional.volume_openInterval' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalSprinkling.lean:74:32: Application type mismatch: The argument
-  fun j ↦ ?m.16
-has type
-  (j : ?m.14) → ?m.17 j
-but is expected to have type
-  MeasurableSet ?m.13
-in the application
-  measurable_pi_lambda ?m.12 fun j ↦ ?m.16
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalSprinkling.lean:179:4: Type mismatch
-  Measurable.comp (measurable_layerWeight hA k hφ (m + 1)) ?m.126
-has type
-  Measurable ((fun p ↦ layerWeight A k φ p.1 (m + 1, p.2)) ∘ ?m.112)
-but is expected to have type
-  Measurable fun x ↦ layerWeight A k φ (x i) (m + 1, x)
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalSprinkling.lean:242:6: Type mismatch
-  Measurable.comp (measurable_layerWeight hA k hφ n) ?m.227
-has type
-  Measurable ((fun p ↦ layerWeight A k φ p.1 (n, p.2)) ∘ ?m.213)
-but is expected to have type
-  Measurable fun y ↦ layerWeight A k φ ((n, y).2 i) (n, y)
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalSprinkling.lean:298:8: Unknown identifier `measureReal_univ_eq_one`
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalSprinkling.lean:318:0: map_insertPoint contains sorry
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalSprinkling.lean:319:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.BenincasaDowkerFourDimensional.map_insertPoint' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalSprinkling.lean:320:0: expected_sprinkledLayerSum contains sorry
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalSprinkling.lean:321:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.BenincasaDowkerFourDimensional.expected_sprinkledLayerSum' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+Some required targets logged failures:
+- PhysProof.Physics.QFT.Constructive.SchwartzLatticeRiemannSum
+- PhysProof.Foundations.Pregeometry.BenincasaDowkerFourDimensionalLimit
 error: build failed
