@@ -269,7 +269,7 @@ def twoChainDAG : ModuleDAG where
   imports := fun x y => x = "t" ∧ y = "b"
   acyclic := by
     rintro m ⟨rfl, h⟩
-    simp at h
+    exact absurd (show ("t" : String) = "b" from h) (by decide)
 
 theorem twoChainDAG_h1_trivial_h2_nontrivial :
     ¬ H1Obstructed twoChainDAG ∧ H2Obstructed twoChainDAG := by
@@ -281,6 +281,37 @@ theorem twoChainDAG_h1_trivial_h2_nontrivial :
     exact ⟨"t", List.mem_cons_self, "b", List.mem_cons_of_mem _ List.mem_cons_self,
       fun h => absurd (show ("t" : String) = "b" from h) (by decide),
       "b", CechSet.memDown_of_imports _ ⟨rfl, rfl⟩, CechSet.memDown_self _ _⟩
+
+def forkDAG : ModuleDAG where
+  modules := ["a", "b"]
+  imports := fun x y => (x = "a" ∨ x = "b") ∧ y = "core"
+  acyclic := by
+    rintro m ⟨rfl | rfl, h⟩
+    · exact absurd (show ("a" : String) = "core" from h) (by decide)
+    · exact absurd (show ("b" : String) = "core" from h) (by decide)
+
+theorem forkDAG_common_dependency : ∀ m ∈ forkDAG.modules, ImportLE forkDAG "core" m := by
+  intro m hm
+  have h : m = "a" ∨ m = "b" := by
+    rcases List.mem_cons.mp hm with h | h
+    · exact Or.inl h
+    · exact Or.inr (List.mem_singleton.mp h)
+  exact CechSet.memDown_of_imports _ ⟨h, rfl⟩
+
+theorem specifiedWithoutH1_fork :
+    SpecifiedWithoutH1 forkDAG (constantClassification ProofKind.specified) :=
+  ⟨(kindPresent_constant_iff _ _ _).mpr ⟨List.cons_ne_nil _ _, rfl⟩,
+    CechSet.h1_trivial_of_common_dependency forkDAG_common_dependency _⟩
+
+theorem kind_occurring_outside_cover_not_present (κ : ProofKind) (G : ModuleDAG) :
+    ∃ classify : ClassifierRestriction,
+      (∃ m : Module, ∃ thm : String × ProofKind, thm ∈ classify m ∧ thm.2 = κ) ∧
+      ¬ KindPresent κ G classify := by
+  obtain ⟨t, ht⟩ := exists_fresh_module G.modules
+  refine ⟨fun m => if m ∈ G.modules then [] else [("exhibit", κ)],
+    ⟨t, ("exhibit", κ), by simp [ht], rfl⟩, ?_⟩
+  rintro ⟨m, hm, x, hx, -⟩
+  simp [hm] at hx
 
 assert_no_sorry h1CorrespondenceFalsifier_iff_not_blocked
 assert_no_sorry h2CorrespondenceFalsifier_iff_not_cornucopia
@@ -296,6 +327,8 @@ assert_no_sorry h1CechBlocked_iff_of_common_dependency
 assert_no_sorry h1CechBlocked_iff_of_root_module
 assert_no_sorry adding_a_root_module_kills_h1
 assert_no_sorry twoChainDAG_h1_trivial_h2_nontrivial
+assert_no_sorry specifiedWithoutH1_fork
+assert_no_sorry kind_occurring_outside_cover_not_present
 assert_pure_kernel h1CorrespondenceFalsifier_iff_not_blocked
 assert_pure_kernel h2CorrespondenceFalsifier_iff_not_cornucopia
 assert_pure_kernel h1_correspondence_refuted_both_directions
@@ -310,5 +343,7 @@ assert_pure_kernel h1CechBlocked_iff_of_common_dependency
 assert_pure_kernel h1CechBlocked_iff_of_root_module
 assert_pure_kernel adding_a_root_module_kills_h1
 assert_pure_kernel twoChainDAG_h1_trivial_h2_nontrivial
+assert_pure_kernel specifiedWithoutH1_fork
+assert_pure_kernel kind_occurring_outside_cover_not_present
 
 end PhysProof.Metatheory.SheafOfSorries

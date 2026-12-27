@@ -229,6 +229,18 @@ theorem h2_trivial_of_laminar_commutative {imp : V → V → Prop} {M : List V}
   let ⟨_, hr⟩ := exists_localCentre_of_laminar hl
   h2_trivial_of_localCentre_commutative hr Γ
 
+theorem tree_with_two_leaves_not_confluent :
+    (∀ a b c : ℕ, (a = 0 ∧ (c = 1 ∨ c = 2)) → (b = 0 ∧ (c = 1 ∨ c = 2)) → a = b) ∧
+      ¬ IsConfluent (fun x y : ℕ => x = 0 ∧ (y = 1 ∨ y = 2)) := by
+  refine ⟨fun a b c h₁ h₂ => h₁.1.trans h₂.1.symm, fun h => ?_⟩
+  obtain ⟨v, h₁, h₂⟩ := h 0 1 2 (memDown_of_imports _ ⟨rfl, Or.inl rfl⟩)
+    (memDown_of_imports _ ⟨rfl, Or.inr rfl⟩)
+  rcases Relation.ReflTransGen.cases_head h₁ with e₁ | ⟨c, ⟨e₁, -⟩, -⟩
+  · rcases Relation.ReflTransGen.cases_head h₂ with e₂ | ⟨c, ⟨e₂, -⟩, -⟩
+    · exact absurd (e₁.trans e₂.symm) (by decide)
+    · exact absurd e₂ (by decide)
+  · exact absurd e₁ (by decide)
+
 def HasOverlappingPair (imp : V → V → Prop) (M : List V) : Prop :=
   ∃ x ∈ M, ∃ y ∈ M, x ≠ y ∧ Overlaps imp x y
 
@@ -315,6 +327,7 @@ assert_no_sorry h2_trivial_of_top_commutative
 assert_no_sorry h2_trivial_of_common_dependency_commutative
 assert_no_sorry h2_trivial_of_confluent_commutative
 assert_no_sorry h2_trivial_of_laminar_commutative
+assert_no_sorry tree_with_two_leaves_not_confluent
 assert_no_sorry h2Nontrivial_iff_of_noncommutative
 assert_no_sorry h2Nontrivial_of_h1Nontrivial_of_noncommutative
 assert_pure_kernel h1_trivial_of_localCentre
@@ -329,6 +342,7 @@ assert_pure_kernel h2_trivial_of_top_commutative
 assert_pure_kernel h2_trivial_of_common_dependency_commutative
 assert_pure_kernel h2_trivial_of_confluent_commutative
 assert_pure_kernel h2_trivial_of_laminar_commutative
+assert_pure_kernel tree_with_two_leaves_not_confluent
 assert_pure_kernel h2Nontrivial_iff_of_noncommutative
 assert_pure_kernel h2Nontrivial_of_h1Nontrivial_of_noncommutative
 
