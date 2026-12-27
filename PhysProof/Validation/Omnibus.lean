@@ -456,7 +456,7 @@ noncomputable def bandRegistry : List BandClaim :=
     { datum := lamb_shift_2s_2p, band := (Set.Icc 1050 1065), holds := lamb_shift_in_qed_window },
     { datum := muon_amu_exp_2025, band := (Set.Icc (1/1000 : ℝ) (2/1000)), holds := muon_amu_consistent_with_qed_scale },
     { datum := neutrino_generations_pdg2026, band := (Set.Icc (298/100 : ℝ) (302/100)), holds := three_generations },
-    { datum := neutrino_mass_katrin, band := (Set.Icc 0 2), holds := katrin_seesaw_band_consistent },
+    { datum := neutrino_mass_katrin_90cl_band, band := (Set.Icc 0 2), holds := katrin_seesaw_band_consistent },
     { datum := delta_m21_squared, band := (Set.Icc 6 9), holds := delta_m21_solar_band_consistent },
     { datum := positronium_1s_2s_fee1993, band := (Set.Icc ((positroniumPrediction_1s_2s_alpha4 * (1 - bohrTolerance) : ℚ) : ℝ)
         ((positroniumPrediction_1s_2s_alpha4 * (1 + bohrTolerance) : ℚ) : ℝ)), holds := positronium_alpha4_consistent_at_hydrogen_tolerance },

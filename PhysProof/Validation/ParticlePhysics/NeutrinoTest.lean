@@ -93,10 +93,30 @@ theorem not_four_generations :
   linarith [this.2]
 
 theorem katrin_seesaw_band_consistent :
-    neutrino_mass_katrin.consistentWith (Set.Icc 0 2) := by
+    neutrino_mass_katrin_90cl_band.consistentWith (Set.Icc 0 2) := by
   apply Measurement.consistentWith_Icc
-  · simp [neutrino_mass_katrin]; norm_num
-  · simp [neutrino_mass_katrin]; norm_num
+  · simp [neutrino_mass_katrin_90cl_band]
+  · simp [neutrino_mass_katrin_90cl_band]; norm_num
+
+def ObeysKatrinLimit (band : Set ℝ) : Prop :=
+  ∀ m ∈ band, 0 ≤ m ∧ m ≤ (neutrino_mass_katrin.value : ℝ)
+
+theorem obeysKatrinLimit_iff_subset_90cl_band (band : Set ℝ) :
+    ObeysKatrinLimit band ↔ band ⊆ neutrino_mass_katrin_90cl_band.interval := by
+  rw [katrin_2025_90cl_band_interval_eq.1]
+  have hv : (neutrino_mass_katrin.value : ℝ) = 9 / 20 := by
+    simp [neutrino_mass_katrin]; norm_num
+  unfold ObeysKatrinLimit
+  rw [hv]
+  rfl
+
+theorem katrin_limit_allows_tenth_eV_and_excludes_one_eV :
+    ObeysKatrinLimit (Set.Icc 0 (1 / 10)) ∧ ¬ ObeysKatrinLimit (Set.Icc 0 1) := by
+  rw [obeysKatrinLimit_iff_subset_90cl_band, obeysKatrinLimit_iff_subset_90cl_band,
+    katrin_2025_90cl_band_interval_eq.1]
+  refine ⟨Set.Icc_subset_Icc_right (by norm_num), fun h => ?_⟩
+  have h1 := (h (Set.right_mem_Icc.mpr zero_le_one)).2
+  norm_num at h1
 
 theorem delta_m21_solar_band_consistent :
     delta_m21_squared.consistentWith (Set.Icc 6 9) := by
@@ -118,7 +138,7 @@ inductive NeutrinoKatrinSeesawTest : Type
 
 noncomputable instance : TestablePrediction NeutrinoKatrinSeesawTest where
   theoreticalBound := Set.Icc 0 2
-  measurement := neutrino_mass_katrin
+  measurement := neutrino_mass_katrin_90cl_band
 
 theorem neutrinoKatrinSeesawTest_consistent :
     TestablePrediction.isConsistent (alpha := NeutrinoKatrinSeesawTest) :=
@@ -507,12 +527,12 @@ theorem neutrino_w22_seesaw_yukawa_quadratic_scaling_and_katrin_interval_matches
     neutrino_w5_seesawMass_eV (174 / 2) ((10 : ℝ) ^ 14) = 7569 / 100000 ∧
     neutrino_w5_seesawMass_eV (174 / 2) ((10 : ℝ) ^ 14) ∈
       Set.Icc (75 / 1000 : ℝ) (76 / 1000) ∧
-    neutrino_mass_katrin.interval = Set.Icc (9 / 20 : ℝ) (9 / 20) ∧
+    neutrino_mass_katrin_90cl_band.interval = Set.Icc (0 : ℝ) (9 / 20) ∧
     TestablePrediction.isConsistent (alpha := NeutrinoKatrinSeesawTest) := by
   refine ⟨fun y v mR => by unfold neutrino_w5_seesawMass_eV; ring,
     by unfold neutrino_w5_seesawMass_eV; norm_num,
     by unfold neutrino_w5_seesawMass_eV; rw [Set.mem_Icc]; constructor <;> norm_num,
-    by unfold Measurement.interval; simp [neutrino_mass_katrin]; norm_num,
+    katrin_2025_90cl_band_interval_eq.1,
     neutrinoKatrinSeesawTest_consistent⟩
 
 theorem neutrino_w22_z_width_species_additivity_and_solar_41sigma_pull_matches_derived :
@@ -662,6 +682,8 @@ example : neutrino_w5_seesawMass_eV 174 ((10 : ℝ) ^ 14) <
   neutrino_w5_type1_seesaw_and_solar_oscillation_matches_derived.2.1
 assert_pure_kernel neutrino_w5_type1_seesaw_and_solar_oscillation_matches_derived
 assert_pure_kernel neutrino_w5_z_invisible_width_and_species_matches_derived
+assert_pure_kernel obeysKatrinLimit_iff_subset_90cl_band
+assert_pure_kernel katrin_limit_allows_tenth_eV_and_excludes_one_eV
 assert_pure_kernel neutrino_w9_seesaw_katrin_threshold_and_gut_solar_matches_derived
 assert_pure_kernel neutrino_w9_z_invisible_width_fourth_generation_exclusion_matches_derived
 assert_pure_kernel neutrino_w14_seesaw_decade_scaling_and_katrin_window_matches_derived
