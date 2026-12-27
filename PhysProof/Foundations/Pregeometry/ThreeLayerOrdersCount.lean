@@ -8,7 +8,7 @@ import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 
-/-! Full three-layer partial orders — the layers can be read off from the order when every middle point has a lower and an upper neighbour, so the choices of the layers multiply the number of such orders. -/
+/-! Full three-layer partial orders — if the middle layer is non-empty and each middle point has a lower and an upper neighbour, the order determines its layers; this gives a lower bound on the count for each choice of layer sizes. -/
 
 namespace PhysProof.Pregeometry.ThreeLayer
 

@@ -5,7 +5,7 @@ import Mathlib.Logic.Relation
 import Mathlib.Algebra.Group.Basic
 import Mathlib.Util.AssertNoSorry
 
-/-! Triviality and non-triviality criteria for the down-set Čech classes — Star-shaped, confluent and forest-like import covers have trivial H1; H2 with non-commutative coefficients only detects overlapping pairs. -/
+/-! Triviality and non-triviality criteria for the down-set Čech classes — Star-shaped, confluent and forest-like import covers have trivial H1; the library's H2 formula, with non-commutative coefficients, only detects overlapping pairs. -/
 
 namespace PhysProof.CategoryTheory.CechSet
 

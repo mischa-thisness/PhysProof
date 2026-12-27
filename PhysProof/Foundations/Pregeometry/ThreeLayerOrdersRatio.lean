@@ -6,7 +6,7 @@ import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.Topology.Algebra.Order.Field
 
-/-! Typical finite causal orders are not thin — three-layer orders outnumber orders without a three-point chain by an exponential factor, so the fraction of labelled orders of height at most two, and of total orders, tends to zero. -/
+/-! Typical finite orders are not thin — three-layer orders exponentially outnumber those without a three-point chain, so fractions of height at most two and of total orders tend to zero. That almost all are three-layer is not shown. -/
 
 namespace PhysProof.Pregeometry.ThreeLayer
 

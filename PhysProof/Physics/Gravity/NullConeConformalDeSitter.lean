@@ -1,7 +1,7 @@
 import PhysProof.Linter
 import PhysProof.Physics.Gravity.NullConeConformalCausal
 
-/-! De Sitter Space in Conformal Time Tests the Chronology Theorem — On the half space of negative conformal time the Minkowski and de Sitter metrics satisfy every hypothesis, and the factor is the inverse square of conformal time. -/
+/-! De Sitter's Flat Patch Tests the Chronology Theorem — For negative conformal time and Hubble constant 1, both metrics are strongly causal, the identity map keeps chronology, and the factor is the inverse square of time. -/
 
 namespace PhysProof
 

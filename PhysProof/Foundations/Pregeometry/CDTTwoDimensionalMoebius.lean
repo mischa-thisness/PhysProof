@@ -8,7 +8,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Two-dimensional causal triangulations, time evolution of the boundary fugacity — closed form of the iterated Möbius map, exponential decay below the critical coupling 1/2 and power decay at it. -/
+/-! Two-dimensional causal triangulations, boundary fugacity — closed form of the iterated Möbius map on [0,1]; its distance to the fixed point falls exponentially below the critical coupling 1/2 and like 1/t at it. -/
 
 namespace PhysProof.Pregeometry.CDTTwoDimensional
 

@@ -6,7 +6,7 @@ import Mathlib.Analysis.Calculus.FDeriv.OfCompLeft
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Logic.Relation
 
-/-! Differentiable Maps That Keep Chronology Are Conformal — Between strongly causal Lorentzian metric fields on open sets, a homeomorphism with invertible derivative that preserves the chronological order both ways is conformal. -/
+/-! C¹ Maps That Keep Chronology Are Conformal — A C¹ diffeomorphism between strongly causal, time-oriented Lorentzian metrics on open sets of ℝⁿ that keeps chronology both ways is conformal; smoothness is assumed, not derived. -/
 
 namespace PhysProof
 

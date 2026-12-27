@@ -2,7 +2,7 @@ import PhysProof.Linter
 import Mathlib.Data.Fintype.Perm
 import PhysProof.Physics.QFT.Constructive.LatticeFreeFieldEuclideanLimit
 
-/-! Lattice Free Field, Euclidean Limit of All Correlations — The n-point functions that Wick's formula gives for the lattice free field tend to functions that every Euclidean motion preserves. -/
+/-! Lattice Free Field, Wick Functions — For m > 0 the n-point functions that Wick's formula gives for the momentum-space two-point form tend to Euclidean invariant ones; no measure on fields is constructed. -/
 
 noncomputable section
 

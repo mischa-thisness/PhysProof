@@ -4,7 +4,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Two-dimensional causal triangulations, continuum limit — the rescaled boundary fugacity converges to the explicit flow of the Riccati equation X' = 2Λ − X². -/
+/-! Two-dimensional causal triangulations, continuum boundary fugacity — with coupling ½exp(−Λa²) the rescaled fugacity tends to the flow of X' = 2Λ − X²; no limit of the propagator or the geometry is taken. -/
 
 namespace PhysProof.Pregeometry.CDTTwoDimensional
 

@@ -10,7 +10,7 @@ import Mathlib.Topology.MetricSpace.Pseudo.Pi
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Util.AssertNoSorry
 
-/-! Lattice volume growth — Counts sup-metric balls of the integer lattice, recovers the dimension from the bit count, and shows that coarse injections cannot lower the dimension. -/
+/-! Lattice volume growth — For sup-metric balls of ℤ^d the base-2 logarithm of the count divided by that of the radius tends to d, and an injective, coarsely Lipschitz map ℤ^d → ℤ^e forces d ≤ e. -/
 
 open Filter Topology
 

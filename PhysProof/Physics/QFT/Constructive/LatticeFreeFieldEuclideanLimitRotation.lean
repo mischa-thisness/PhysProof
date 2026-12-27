@@ -2,7 +2,7 @@ import PhysProof.Linter
 import Mathlib.Analysis.InnerProductSpace.NormDet
 import PhysProof.Physics.QFT.Constructive.LatticeFreeFieldEuclideanLimitAnisotropy
 
-/-! Lattice Free Field, Broken Rotation — At every lattice spacing some proper rotation of the plane changes the two-point form of the lattice free field. -/
+/-! Lattice Free Field, Broken Rotations — At every lattice spacing and for every positive mass some proper rotation of the plane changes the momentum-space two-point form of the lattice free field. -/
 
 noncomputable section
 

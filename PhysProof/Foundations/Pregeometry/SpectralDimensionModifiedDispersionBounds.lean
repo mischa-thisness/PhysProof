@@ -1,10 +1,10 @@
 import PhysProof.Linter
 import PhysProof.Util.AssertPureKernel
-import PhysProof.Foundations.Pregeometry.SpectralDimensionLatticeDispersion
+import PhysProof.Foundations.Pregeometry.SpectralDimensionModifiedDispersion
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Util.AssertNoSorry
 
-/-! Bounds and log ratios for the running dimension — At every scale the spectral dimension of the modified dispersion lies between its small-scale and large-scale limits. -/
+/-! Bounds and log ratios for the running dimension — For c > 0 the spectral dimension of the modified dispersion lies between its small-scale and large-scale limits at every scale; the log ratio form is proved for the spatial part. -/
 
 open Filter Topology MeasureTheory
 

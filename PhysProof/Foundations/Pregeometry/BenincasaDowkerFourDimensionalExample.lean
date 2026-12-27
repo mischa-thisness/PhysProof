@@ -6,7 +6,7 @@ import Mathlib.Tactic
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! A Field with Non-Zero Four-Dimensional Limit — A smooth compactly supported field equal to the squared time near the origin has mean layered operator tending to minus two there. -/
+/-! A Field That Tests the Four-Dimensional Limit — Some smooth compactly supported field, built from the squared time, has wave operator minus two at the origin, and its mean layered operator tends to minus two there. -/
 
 namespace PhysProof.Pregeometry.BenincasaDowkerFourDimensional
 

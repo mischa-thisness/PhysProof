@@ -268,7 +268,7 @@ theorem latticeTwoPoint_symmetry_recovery_free_field (hm : 0 < m)
     (latticeTwoPoint_tendsto_free_field hm f g)
   rwa [coe_moveTest, coe_moveTest, continuumTwoPoint_euclidean_invariant, sub_self] at h
 
-theorem latticeSymbol_not_rotation_invariant (ha : 0 < a) :
+theorem latticeSymbol_not_isometry_invariant_two_dimensional (ha : 0 < a) :
     ∃ (R : Space 2 ≃ₗᵢ[ℝ] Space 2) (p : Space 2), p ∈ brillouinZone 2 a ∧
       R p ∈ brillouinZone 2 a ∧ latticeSymbol a (R p) ≠ latticeSymbol a p := by
   obtain ⟨s, hs⟩ : ∃ s : ℝ, s = √2 / 2 := ⟨_, rfl⟩
@@ -328,11 +328,11 @@ assert_no_sorry PhysProof.LatticeFreeField.tendsto_brillouinZone_integral_free_f
 assert_no_sorry PhysProof.LatticeFreeField.latticeTwoPoint_tendsto_free_field
 assert_no_sorry PhysProof.LatticeFreeField.continuumTwoPoint_euclidean_invariant
 assert_no_sorry PhysProof.LatticeFreeField.latticeTwoPoint_symmetry_recovery_free_field
-assert_no_sorry PhysProof.LatticeFreeField.latticeSymbol_not_rotation_invariant
+assert_no_sorry PhysProof.LatticeFreeField.latticeSymbol_not_isometry_invariant_two_dimensional
 assert_pure_kernel PhysProof.LatticeFreeField.latticeSymbol_ge_zone
 assert_pure_kernel PhysProof.LatticeFreeField.latticeSymbol_le
 assert_pure_kernel PhysProof.LatticeFreeField.tendsto_brillouinZone_integral_free_field
 assert_pure_kernel PhysProof.LatticeFreeField.latticeTwoPoint_tendsto_free_field
 assert_pure_kernel PhysProof.LatticeFreeField.continuumTwoPoint_euclidean_invariant
 assert_pure_kernel PhysProof.LatticeFreeField.latticeTwoPoint_symmetry_recovery_free_field
-assert_pure_kernel PhysProof.LatticeFreeField.latticeSymbol_not_rotation_invariant
+assert_pure_kernel PhysProof.LatticeFreeField.latticeSymbol_not_isometry_invariant_two_dimensional

@@ -3,7 +3,7 @@ import PhysProof.Foundations.Pregeometry.ChronologyDeterminesTopologySeparation
 import PhysProof.Util.AssertPureKernel
 import Mathlib.Util.AssertNoSorry
 
-/-! Chronology and Causal Order — In causally simple spaces each of the two relations is recovered from the other, and the chronological isomorphisms are exactly the causal isomorphisms that are homeomorphisms. -/
+/-! Chronology and Causal Order — With timelike paths and closed causal cones, each of the two relations is recovered from the other, and the chronological isomorphisms are exactly the causal isomorphisms that are homeomorphisms. -/
 
 namespace PhysProof.Chronology
 

@@ -7,7 +7,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import Mathlib.Util.AssertNoSorry
 
-/-! Schwartz lattice Riemann sums — Lattice sums of a Schwartz function converge to its integral, with a Schwartz seminorm bound uniform in the spacing. -/
+/-! Lattice Riemann sums of Schwartz functions — They converge to the integral as the spacing goes to zero, with a Schwartz seminorm bound uniform in the spacing for spacings at most 1. -/
 
 open Filter Topology SchwartzMap MeasureTheory
 

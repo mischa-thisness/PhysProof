@@ -1,10 +1,10 @@
 import PhysProof.Linter
-import PhysProof.Foundations.Pregeometry.CDTTwoDimensionalPhase
+import PhysProof.Foundations.Pregeometry.CDTTwoDimensionalCriticalCoupling
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Two-dimensional causal triangulations, mean slice length — the mean final slice stays bounded in time below the critical coupling 1/2 and grows linearly in time at it. -/
+/-! Two-dimensional causal triangulations, final loop — for a fixed entry length and a free, unmarked final loop, its mean length stays bounded in time below the critical coupling 1/2 and grows linearly at it. -/
 
 namespace PhysProof.Pregeometry.CDTTwoDimensional
 

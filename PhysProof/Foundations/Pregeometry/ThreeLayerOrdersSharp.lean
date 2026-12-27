@@ -1,7 +1,7 @@
 import PhysProof.Linter
 import PhysProof.Foundations.Pregeometry.ThreeLayerOrdersRatio
 
-/-! Sharp count of full three-layer orders — with `E = n + ⌊(n+1)/2⌋ ⌈(n+1)/2⌉` there are at most `2 ^ E` of them on `n` labelled points and, up to a quadratic polynomial factor in `n`, at least `2 ^ E`. -/
+/-! Sharp count of full three-layer orders — with `E = n + ⌊(n+1)/2⌋ ⌈(n+1)/2⌉` there are at most `2 ^ E` of them on `n` labelled points and, for `n ≥ 23` and up to a quadratic polynomial factor in `n`, at least `2 ^ E`. -/
 
 namespace PhysProof.Pregeometry.ThreeLayer
 

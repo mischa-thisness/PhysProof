@@ -8,7 +8,7 @@ import Mathlib.Tactic
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Light-Cone Coordinates on the Past Cone of Four-Dimensional Minkowski Space — The integral over the past cone is the average over directions of an integral over the quadrant of two null coordinates. -/
+/-! Light-Cone Coordinates on the Past Cone — Twice the integral of a continuous compactly supported function over the past cone is a weighted integral over the directions and the quadrant of two null coordinates. -/
 
 namespace PhysProof.Pregeometry.BenincasaDowkerFourDimensional
 

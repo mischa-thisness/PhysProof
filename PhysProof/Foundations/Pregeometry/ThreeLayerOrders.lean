@@ -11,7 +11,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Three-layer partial orders — two bipartite relations between three disjoint layers define a partial order of height at most three, injectively, so each choice of layers gives exactly `2 ^ (|B| (|A| + |C|))` labelled orders. -/
+/-! Three-layer partial orders — bottom-middle and middle-top relations, with all of the bottom below all of the top, give orders of height at most three; fixed disjoint layers give exactly `2 ^ (|B| (|A| + |C|))` labelled orders. -/
 
 namespace PhysProof.Pregeometry.ThreeLayer
 

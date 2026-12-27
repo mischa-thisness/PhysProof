@@ -7,7 +7,7 @@ import Mathlib.Tactic
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Mean Benincasa-Dowker Operator in Four-Dimensional Minkowski Space — The Poisson mean of the layered operator with the repository weights tends to the wave operator for every smooth compactly supported field. -/
+/-! Mean Benincasa-Dowker Operator in Flat 4D Spacetime — The integral formula for the Poisson mean tends to the flat wave operator for smooth compactly supported fields. The Expectation file links it to sprinklings. -/
 
 namespace PhysProof.Pregeometry.BenincasaDowkerFourDimensional
 

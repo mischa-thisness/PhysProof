@@ -3,7 +3,7 @@ import PhysProof.Foundations.Metatheory.VerifiedTypeInference
 import PhysProof.Util.AssertPureKernel
 import Mathlib.Util.AssertNoSorry
 
-/-! Verified type inference examples — Declarations the verified checker accepts, including ones that need beta, eta, proof irrelevance or level arithmetic, and ill-typed ones it rejects, all by kernel evaluation. -/
+/-! Verified type inference examples — Declared types the checker accepts, among them ones that need beta, eta, proof irrelevance or level arithmetic, and ill-typed ones it does not accept at fuel 6, by kernel evaluation. -/
 
 namespace PhysProof.Metatheory.VerifiedInference
 

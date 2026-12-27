@@ -10,7 +10,7 @@ import Mathlib.Tactic.Ring
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Classical Covariant Entropy Bound per Generator — Flanagan–Marolf–Wald's first theorem: Raychaudhuri plus the flux condition |s| ≤ π(Λ-λ)T bounds the entropy along a null generator by (1-𝒜(Λ))/4G. -/
+/-! Classical Covariant Entropy Bound per Null Generator — For finite affine length Λ, θ(0) ≤ 0, Raychaudhuri's equation and the FMW flux condition |s| ≤ π(Λ-λ)T, all assumed, the entropy per unit area is at most (1-𝒜(Λ))/4G. -/
 
 open MeasureTheory Set Filter Topology
 

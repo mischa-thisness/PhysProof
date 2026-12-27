@@ -5,7 +5,7 @@ import PhysProof.Util.AssertPureKernel
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Util.AssertNoSorry
 
-/-! Chronology of Four-Dimensional Minkowski Space — The Lorentzian chronological order on four coordinates is strongly causal, so each of its automorphisms, also between open regions, is a homeomorphism. -/
+/-! Topology of Four-Dimensional Minkowski Space from Its Chronology — A bijection between open regions that preserves the chronological order of the whole space both ways is a homeomorphism. -/
 
 namespace PhysProof.Chronology
 

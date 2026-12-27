@@ -4,7 +4,7 @@ import PhysProof.Foundations.Pregeometry.ChronologyDeterminesTopologyMinkowski
 import PhysProof.Util.AssertPureKernel
 import Mathlib.Util.AssertNoSorry
 
-/-! Local Chronology of Flat Spacetimes — If small convex neighbourhoods contain the needed timelike paths, each open set has its own chronology; flat spacetime therefore meets all hypotheses used for distinguishing spaces. -/
+/-! Local Chronology of Flat Spacetimes — If small convex neighbourhoods contain the needed timelike paths, each open set has its own chronology; finite-dimensional flat spacetime meets all hypotheses used for distinguishing spaces. -/
 
 namespace PhysProof.Chronology
 

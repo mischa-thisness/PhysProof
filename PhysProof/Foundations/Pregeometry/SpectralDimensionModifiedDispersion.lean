@@ -1,13 +1,13 @@
 import PhysProof.Linter
 import PhysProof.Util.AssertPureKernel
-import PhysProof.Foundations.Pregeometry.SpectralDimensionLatticeDispersionIntegrals
+import PhysProof.Foundations.Pregeometry.SpectralDimensionModifiedDispersionIntegrals
 import PhysProof.Foundations.Pregeometry.SpectralDimensionLatticeScaling
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Util.AssertNoSorry
 
-/-! Dimensional reduction from a modified dispersion relation — With kernel ω² + ‖p‖² + c‖p‖^(2z) the spectral dimension flows from 1+d at large scales to 1+d/z at small scales. -/
+/-! Spectral dimension of a chosen dispersion relation — For the assumed symbol ω² + ‖p‖² + c‖p‖^(2z), z ≥ 2, c > 0, on flat space it goes from 1+d at large scales to 1+d/z at small ones; no theory of gravity is used. -/
 
 open Filter Topology MeasureTheory
 

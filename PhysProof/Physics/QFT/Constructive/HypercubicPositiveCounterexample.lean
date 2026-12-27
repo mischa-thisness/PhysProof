@@ -121,12 +121,24 @@ theorem positiveCovariance_posSemidef (N : ℕ) (s : Finset (Fin d → ℤ))
       ((N : ℝ) + 1) ^ d * ∑ v ∈ unitLatticeVectors d,
         (∑ x ∈ s, ∑ y ∈ s, c x * c y * shiftIndicator N v x y +
           ∑ x ∈ s, ∑ y ∈ s, c x * c y * shiftIndicator N 0 x y) := by
-    simp only [positiveCovariance, Finset.mul_sum, ← Finset.sum_add_distrib]
-    rw [Finset.sum_comm' (t' := unitLatticeVectors d) (s' := fun _ => s) (by simp [and_comm])]
-    · refine Finset.sum_congr rfl fun x _ => ?_
-      rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun v _ => Finset.sum_congr rfl fun y _ => ?_
+    have e : ∀ x y, c x * c y * positiveCovariance d N x y =
+        ∑ v ∈ unitLatticeVectors d, ((N : ℝ) + 1) ^ d *
+          (c x * c y * shiftIndicator N v x y + c x * c y * shiftIndicator N 0 x y) := by
+      intro x y
+      unfold positiveCovariance
+      rw [← mul_assoc, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun v _ => ?_
       ring
+    have e1 : ∀ x, ∑ y ∈ s, c x * c y * positiveCovariance d N x y =
+        ∑ v ∈ unitLatticeVectors d, ∑ y ∈ s, ((N : ℝ) + 1) ^ d *
+          (c x * c y * shiftIndicator N v x y + c x * c y * shiftIndicator N 0 x y) := by
+      intro x
+      rw [Finset.sum_congr rfl fun y _ => e x y, Finset.sum_comm]
+    rw [Finset.sum_congr rfl fun x _ => e1 x, Finset.sum_comm, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun v _ => ?_
+    rw [← Finset.sum_add_distrib, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun x _ => ?_
+    rw [← Finset.sum_add_distrib, Finset.mul_sum]
   rw [h]
   refine mul_nonneg (by positivity) (Finset.sum_nonneg fun v _ => ?_)
   rw [diagonal_form_eq]

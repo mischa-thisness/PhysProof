@@ -5,7 +5,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Topology.Algebra.Order.Field
 import Mathlib.Util.AssertNoSorry
 
-/-! Power laws and log ratios — A positive function comparable to a power has a log ratio that converges to the exponent. -/
+/-! Power laws and log ratios — If a function divided by a power of g tends to a positive constant, its log ratio to g converges to the exponent. -/
 
 open Filter Topology
 

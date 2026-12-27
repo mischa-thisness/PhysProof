@@ -6,7 +6,7 @@ import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Topology.Instances.AddCircle.Real
 import Mathlib.Util.AssertNoSorry
 
-/-! Chronology of Flat Spacetimes — Flat spacetime over a normed space meets every hypothesis of the chronology theorems; a time-periodic cylinder has a chronological bijection that is not continuous. -/
+/-! Chronology of Flat Spacetimes — Flat spacetime over a finite-dimensional normed space meets every hypothesis of the chronology theorems; a time-periodic cylinder has a chronological bijection that is not continuous. -/
 
 namespace PhysProof.Chronology
 

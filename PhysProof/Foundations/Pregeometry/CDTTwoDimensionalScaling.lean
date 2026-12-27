@@ -5,7 +5,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Two-dimensional causal triangulations, continuum scaling — the lattice correlation length diverges at coupling 1/2 and is finite in units of the inverse lattice spacing. -/
+/-! Two-dimensional causal triangulations, scaling — the decay time of the cylinder amplitude diverges as the coupling rises to 1/2; for ½exp(−Λa²) its product with the spacing a tends to 1/(2√(2Λ)). -/
 
 namespace PhysProof.Pregeometry.CDTTwoDimensional
 
