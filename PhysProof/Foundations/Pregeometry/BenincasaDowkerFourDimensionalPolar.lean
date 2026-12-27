@@ -211,8 +211,7 @@ theorem sphere_moment (i j : Fin 3) :
         have h2 := EuclideanSpace.real_norm_sq_eq (ω : Space3)
         rw [hω] at h2
         rw [one_pow] at h2
-        rw [h2]
-        exact Finset.sum_congr rfl fun k _ => (sq _).symm
+        exact (Finset.sum_congr rfl fun k _ => (sq _).symm).trans h2.symm
       simp only [h1, integral_const, smul_eq_mul, mul_one]
       exact sphereMeasure_real_univ
     simp only [hd, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hsum

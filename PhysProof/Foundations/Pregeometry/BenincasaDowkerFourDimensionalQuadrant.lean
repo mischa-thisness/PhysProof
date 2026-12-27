@@ -157,7 +157,7 @@ theorem quadrant_vv {R : ℝ} {F : ℝ × ℝ → ℝ} (hF : ContDiff ℝ ∞ F)
   have h' := congrArg (fun t => v ^ 2 * t) h
   simp only [mul_zero, ← integral_const_mul] at h'
   simp only [Pi.zero_apply]
-  rw [← h']
+  refine Eq.trans ?_ h'
   refine integral_congr_ae (Eventually.of_forall fun u => ?_)
   have hr : (b * u * v) ^ 2 = (b * v) ^ 2 * u ^ 2 := by ring
   simp only [coneKernel, coneGauss, hr]
@@ -189,7 +189,7 @@ theorem quadrant_uu {R : ℝ} {F : ℝ × ℝ → ℝ} (hF : ContDiff ℝ ∞ F)
   have h' := congrArg (fun t => u ^ 2 * t) h
   simp only [mul_zero, ← integral_const_mul] at h'
   simp only [Pi.zero_apply]
-  rw [← h']
+  refine Eq.trans ?_ h'
   refine integral_congr_ae (Eventually.of_forall fun v => ?_)
   have hr : (b * u * v) ^ 2 = (b * u) ^ 2 * v ^ 2 := by ring
   simp only [coneKernel, coneGauss, hr]
@@ -224,7 +224,7 @@ theorem quadrant_uv_first {R : ℝ} {F : ℝ × ℝ → ℝ} (hF : ContDiff ℝ 
   have h' := congrArg (fun t => v * t) h
   simp only [mul_zero, ← integral_const_mul] at h'
   simp only [Pi.zero_apply]
-  rw [← h']
+  refine Eq.trans ?_ h'
   refine integral_congr_ae (Eventually.of_forall fun u => ?_)
   have hr : (b * u * v) ^ 2 = (b * v) ^ 2 * u ^ 2 := by ring
   simp only [coneKernel, mixedWeight, coneGauss, hr]
