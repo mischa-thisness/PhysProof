@@ -578,6 +578,7 @@ import PhysProof.Foundations.Metatheory.SchmidhuberCompiled
 import PhysProof.Foundations.Metatheory.SheafOfSorries
 import PhysProof.Foundations.Metatheory.SheafOfSorriesFalsifier
 import PhysProof.Foundations.Metatheory.Soundness
+import PhysProof.Foundations.Metatheory.StatementCoupling
 import PhysProof.Foundations.Metatheory.StatementFidelity
 import PhysProof.Foundations.Metatheory.TaoICM
 import PhysProof.Foundations.Metatheory.TaoMath2
@@ -1600,6 +1601,7 @@ import PhysProof.Targets.SpectralGap.TorusTiling
 import PhysProof.Targets.SpectralGapHierarchy
 import PhysProof.Targets.SpectralGapTilingBridge
 import PhysProof.Targets.SpectralGapUndecidability
+import PhysProof.Targets.StatementCouplingControls
 import PhysProof.Targets.TheoryCerts.Contract
 import PhysProof.Targets.TheoryCerts.Mvw2Pilot.Cert
 import PhysProof.Targets.TheoryCerts.UvZPrimeLeptoquark.Cert
