@@ -41,8 +41,9 @@ theorem integral_total_derivative {H h : ℝ → ℝ} (hd : ∀ x, HasDerivAt H 
 
 theorem hasDerivAt_exp_sq (c x : ℝ) :
     HasDerivAt (fun x : ℝ => Real.exp (-(c * x ^ 2))) (-(2 * c * x) * Real.exp (-(c * x ^ 2))) x := by
-  have h := (((hasDerivAt_pow 2 x).const_mul c).neg).exp
-  convert h using 1
+  have h : HasDerivAt (fun x : ℝ => -(c * x ^ 2)) (-(c * ((2 : ℕ) * x ^ (2 - 1)))) x :=
+    ((hasDerivAt_pow 2 x).const_mul c).neg
+  convert h.exp using 1
   push_cast
   ring
 

@@ -125,7 +125,7 @@ theorem rayAverage_le_indicator (n : ℕ) {G : ℝ × ℝ → ℝ} {C R : ℝ}
   by_cases hxR : x ≤ R
   · rw [indicator_of_mem (show x ∈ Icc (0 : ℝ) R from ⟨hx0.le, hxR⟩)]
     exact abs_rayAverage_le n hb hx0 fun y => hC _
-  · rw [indicator_of_notMem (fun h => hxR h.2)]
+  · rw [indicator_of_notMem (fun h : x ∈ Icc (0 : ℝ) R => hxR h.2)]
     have hz : rayAverage n G b x = 0 := by
       have : ∀ y, G (x, y) = 0 := fun y => hR x y (by rw [abs_of_pos hx0]; exact not_le.mp hxR)
       simp [rayAverage, this]
