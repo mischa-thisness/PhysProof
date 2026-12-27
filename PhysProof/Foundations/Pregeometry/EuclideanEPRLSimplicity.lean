@@ -1,10 +1,12 @@
 import PhysProof.Linter
 import PhysProof.Util.AssertPureKernel
 import Mathlib.Util.AssertNoSorry
+import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Basic.Complex.Basic
 import Mathlib.Basic.Complex.BigOperators
 import Mathlib.GroupTheory.Perm.Sign
 import Mathlib.LinearAlgebra.Matrix.Hermitian
+import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
@@ -84,9 +86,11 @@ theorem permOp_conjTranspose (π : Equiv.Perm (Fin n)) : (permOp π)ᴴ = permOp
       funext k
       simp
   by_cases hx : y ∘ π = x
-  · simp [permOp, Matrix.conjTranspose_apply, hx, h.mp hx]
+  · have hy := h.mp hx
+    simp only [permOp, Matrix.conjTranspose_apply, Matrix.of_apply, ite_eq_left hx,
+      ite_eq_left hy, star_one]
   · have hy : ¬ x ∘ (π⁻¹ : Equiv.Perm (Fin n)) = y := fun hy => hx (h.mpr hy)
-    simp only [permOp, Matrix.conjTranspose_apply, Matrix.of_apply, if_neg hx, if_neg hy, star_zero]
+    simp only [permOp, Matrix.conjTranspose_apply, Matrix.of_apply, ite_eq_right hx, ite_eq_right hy, star_zero]
 
 theorem card_perm_ne_zero : (Fintype.card (Equiv.Perm (Fin n)) : ℂ) ≠ 0 :=
   Nat.cast_ne_zero.mpr Fintype.card_ne_zero
@@ -162,15 +166,15 @@ theorem site_mul_apply (i : Fin n) (M : Matrix (Fin 2) (Fin 2) ℂ) (B : Op n) (
           · subst hk
             simp
           · rw [Function.update_of_ne hk, h k hk]
-      simp only [hy, Finset.sum_ite_eq', Finset.mem_univ, if_true]
-      simp only [site, Matrix.of_apply, if_pos h]
+      simp only [hy, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+      simp only [site, Matrix.of_apply, ite_eq_left h]
     · have hy : ∀ s, y ≠ Function.update x i s := by
         intro s hs
         apply h
         intro k hk
         rw [hs, Function.update_of_ne hk]
-      simp only [hy, if_false, Finset.sum_const_zero]
-      simp only [site, Matrix.of_apply, if_neg h, zero_mul]
+      simp only [hy, ite_false, Finset.sum_const_zero]
+      simp only [site, Matrix.of_apply, ite_eq_right h, zero_mul]
   rw [Matrix.mul_apply]
   simp only [hpt]
   rw [Finset.sum_comm]
@@ -210,9 +214,9 @@ theorem site_mul_site_apply {i k : Fin n} (hik : i ≠ k) (M N : Matrix (Fin 2) 
         exact hs l hli hlk
   simp only [site, Matrix.of_apply, h, Function.update_of_ne hik.symm]
   by_cases hx : ∀ l, l ≠ i → l ≠ k → x l = z l
-  · simp only [if_pos hx, and_iff_left hx, mul_ite, mul_zero, Finset.sum_ite_eq',
-      Finset.mem_univ, if_true]
-  · simp only [if_neg hx, hx, and_false, if_false, mul_zero, Finset.sum_const_zero]
+  · simp only [ite_eq_left hx, and_iff_left hx, mul_ite, mul_zero, Finset.sum_ite_eq',
+      Finset.mem_univ, ite_true]
+  · simp only [hx, and_false, ite_false, mul_zero, Finset.sum_const_zero]
 
 theorem site_comm {i k : Fin n} (hik : i ≠ k) (M N : Matrix (Fin 2) (Fin 2) ℂ) :
     site i M * site k N = site k N * site i M := by
@@ -233,10 +237,11 @@ theorem site_one (i : Fin n) : site i 1 = 1 := by
       by_cases hk : k = i
       · rw [hk, h2]
       · exact h1 k hk
-  simp only [site, Matrix.of_apply, Matrix.one_apply, h]
+  rw [Matrix.one_apply, ite_cond_congr (propext h)]
+  simp only [site, Matrix.of_apply, Matrix.one_apply]
   by_cases h1 : ∀ k, k ≠ i → x k = z k
-  · simp only [if_pos h1, h1, implies_true, true_and]
-  · simp only [if_neg h1, h1, false_and, if_false]
+  · rw [ite_eq_left h1, ite_cond_congr (propext (and_iff_right h1))]
+  · rw [ite_eq_right h1, ite_eq_right fun h2 => h1 h2.1]
 
 theorem site_sub (i : Fin n) (M N : Matrix (Fin 2) (Fin 2) ℂ) :
     site i (M - N) = site i M - site i N := by
@@ -261,7 +266,7 @@ theorem permOp_mul_site (π : Equiv.Perm (Fin n)) (i : Fin n) (M : Matrix (Fin 2
       intro y
       simp only [permOp, Matrix.of_apply]
       split_ifs <;> simp
-    simp only [hs, Finset.sum_ite_eq, Finset.mem_univ, if_true]
+    simp only [hs, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
     have h : (∀ k, k ≠ i → (x ∘ π) k = (z ∘ π) k) ↔ ∀ l, l ≠ π i → x l = z l := by
       constructor
       · intro h l hl
@@ -269,7 +274,8 @@ theorem permOp_mul_site (π : Equiv.Perm (Fin n)) (i : Fin n) (M : Matrix (Fin 2
         simpa using this
       · intro h k hk
         exact h (π k) (fun hk' => hk (π.injective hk'))
-    simp only [site, Matrix.of_apply, h, Function.comp_apply]
+    simp only [site, Matrix.of_apply]
+    exact ite_cond_congr (propext h)
   rw [← key, Matrix.mul_assoc (permOp π * site i M), permOp_mul, inv_mul_cancel, permOp_one,
     Matrix.mul_one]
 
@@ -286,7 +292,7 @@ theorem pauli_sq (a : Fin 3) : pauli a * pauli a = 1 := by
 theorem pauli_commutator (a : Fin 3) :
     pauli a * pauli (a + 1) - pauli (a + 1) * pauli a = (2 * I) • pauli (a + 2) := by
   fin_cases a <;> ext s t <;> fin_cases s <;> fin_cases t <;>
-    simp [pauli, Matrix.mul_apply, Fin.sum_univ_two] <;> ring_nf <;> simp
+    simp [pauli] <;> ring_nf <;> simp
 
 theorem pauli_exchange (s t u v : Fin 2) :
     ∑ a, pauli a s t * pauli a u v =
@@ -330,9 +336,9 @@ theorem heisenberg_exchange {i k : Fin n} (hik : i ≠ k) :
         · exact h l hli hlk
   rw [if_congr h1 rfl rfl, if_congr h2 rfl rfl]
   by_cases h : ∀ l, l ≠ i → l ≠ k → x l = z l
-  · simp only [if_pos h, and_iff_right h]
+  · simp only [ite_eq_left h, and_iff_right h]
     exact pauli_exchange (x i) (z i) (x k) (z k)
-  · simp only [if_neg h, h, false_and, if_false, Finset.sum_const_zero, mul_zero, sub_zero]
+  · simp only [h, false_and, ite_false, Finset.sum_const_zero, mul_zero, sub_zero]
 
 theorem spinOp_commutator (A : Finset (Fin n)) (a : Fin 3) :
     spinOp A a * spinOp A (a + 1) - spinOp A (a + 1) * spinOp A a = I • spinOp A (a + 2) := by
@@ -379,11 +385,11 @@ theorem casimir_eq_swaps (A : Finset (Fin n)) :
     by_cases hik : i = k
     · subst hik
       simp only [site_mul_site_self, pauli_sq, site_one, Finset.sum_const, Finset.card_univ,
-        Fintype.card_fin, Equiv.swap_self, if_true]
+        Fintype.card_fin, Equiv.swap_self, ite_true]
       have h1 : permOp (Equiv.refl (Fin n)) = 1 := permOp_one
       rw [h1]
       module
-    · rw [heisenberg_exchange hik, if_neg hik, add_zero]
+    · rw [heisenberg_exchange hik, ite_eq_right hik, add_zero]
   have hprod : ∀ a, spinOp A a * spinOp A a =
       (1 / 4 : ℂ) • ∑ i ∈ A, ∑ k ∈ A, site i (pauli a) * site k (pauli a) := by
     intro a
@@ -401,7 +407,7 @@ theorem casimir_eq_swaps (A : Finset (Fin n)) :
       rw [Finset.sum_comm]
       simp only [hterm]
       rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.smul_sum, Finset.sum_const,
-        Finset.sum_ite_eq, if_pos hi, Nat.cast_smul_eq_nsmul]
+        Finset.sum_ite_eq, ite_eq_left hi, Nat.cast_smul_eq_nsmul]
     rw [Finset.sum_congr rfl h1, Finset.sum_add_distrib, Finset.sum_sub_distrib,
       ← Finset.smul_sum, Finset.sum_const, Finset.sum_const, ← Nat.cast_smul_eq_nsmul ℂ,
       ← Nat.cast_smul_eq_nsmul ℂ, smul_smul, smul_smul]
@@ -632,7 +638,7 @@ theorem weak_simplicity {γ j : ℝ} (hplus : (p : ℝ) = (1 + γ) * j)
   · have hj' : (2 * j : ℂ) ≠ 0 := mul_ne_zero two_ne_zero (ofReal_ne_zero.mpr hj)
     have h1 : (p : ℂ) + q = 2 * j := by rw [hp, hq]; ring
     have h2 : (p : ℂ) - q = (2 * j) * γ := by rw [hp, hq]; ring
-    rw [h1, h2, mul_smul] at h
+    rw [h1, h2, mul_smul (2 * j : ℂ) (γ : ℂ)] at h
     exact smul_right_injective _ hj' h
 
 theorem weak_simplicity_highest_spin {γ j : ℝ} (hplus : (p : ℝ) = (1 + γ) * j)
@@ -641,11 +647,10 @@ theorem weak_simplicity_highest_spin {γ j : ℝ} (hplus : (p : ℝ) = (1 + γ) 
     (hψ : (∑ a, rotation p q a * rotation p q a) *ᵥ ψ = ((j : ℂ) * (j + 1)) • ψ) (a : Fin 3) :
     star φ ⬝ᵥ (boost p q a *ᵥ ψ) = (γ : ℂ) * (star φ ⬝ᵥ (rotation p q a *ᵥ ψ)) := by
   have hsum : ((p + q : ℕ) : ℂ) / 2 = j := by
-    have : ((p + q : ℕ) : ℝ) / 2 = j := by
-      push_cast
-      rw [hplus, hminus]
-      ring
-    exact_mod_cast this
+    have hp : (p : ℂ) = (1 + γ) * j := by exact_mod_cast hplus
+    have hq : (q : ℂ) = (1 - γ) * j := by exact_mod_cast hminus
+    rw [Nat.cast_add, hp, hq]
+    ring
   have hP : ∀ χ : Conf (p + q) → ℂ,
       (∑ a, rotation p q a * rotation p q a) *ᵥ χ = ((j : ℂ) * (j + 1)) • χ →
         symmetriser (p + q) *ᵥ χ = χ := by
@@ -673,7 +678,7 @@ theorem spinOp_z_diagonal {n : ℕ} (A : Finset (Fin n)) (x : Conf n) :
   have hpauli : ∀ s : Fin 2, pauli 2 s s = if s = 0 then 1 else -1 := by
     intro s
     fin_cases s <;> simp [pauli]
-  simp only [site, Matrix.of_apply, implies_true, if_true, hpauli]
+  simp only [site, Matrix.of_apply, implies_true, ite_true, hpauli]
 
 theorem jPlus_z_zero : jPlus p q 2 0 0 = (p : ℂ) / 2 := by
   unfold jPlus
@@ -765,16 +770,18 @@ theorem weak_simplicity_iff (hpq : 0 < p + q) (γ : ℝ) :
       exact div_ne_zero this two_ne_zero
     have h1 := mul_right_cancel₀ hne h0
     have h2 : ((p : ℝ) + q) * γ = p - q := by exact_mod_cast h1
-    constructor <;> linarith
+    constructor
+    · linear_combination (-1 / 2 : ℝ) * h2
+    · linear_combination (1 / 2 : ℝ) * h2
   · rintro ⟨h1, h2⟩ a
     exact weak_simplicity p q h1 h2 a
 
 theorem half_barbero_immirzi_example :
     (∀ a, symmetriser (3 + 1) * boost 3 1 a * symmetriser (3 + 1) =
-      (((1 / 2 : ℝ) : ℝ) : ℂ) •
+      ((1 / 2 : ℝ) : ℂ) •
         (symmetriser (3 + 1) * rotation 3 1 a * symmetriser (3 + 1))) ∧
     (symmetriser (3 + 1) * rotation 3 1 2 * symmetriser (3 + 1)) ≠ 0 ∧
-    boost 3 1 2 ≠ (((1 / 2 : ℝ) : ℝ) : ℂ) • rotation 3 1 2 := by
+    boost 3 1 2 ≠ ((1 / 2 : ℝ) : ℂ) • rotation 3 1 2 := by
   refine ⟨fun a => weak_simplicity 3 1 (γ := 1 / 2) (j := 2) (by norm_num) (by norm_num) a, ?_,
     strong_simplicity_fails 3 1 (by norm_num) (by norm_num) _⟩
   intro h

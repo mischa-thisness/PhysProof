@@ -544,7 +544,8 @@ theorem cap_formulas {n : ℕ} (hn : 3 ≤ n) {R h : ℝ} (hR : 0 < R) (h0 : 0 <
       rw [hbb k]; exact (key k).1
     have hnn : (n : ℝ) * (2 * Real.pi / n) = 2 * Real.pi := by field_simp
     unfold capDeficit
-    rw [sum_congr rfl e, sum_const, card_range, nsmul_eq_mul, mul_sub, hnn]
+    rw [sum_congr rfl e, sum_const, card_range, nsmul_eq_mul]
+    linear_combination (-1 : ℝ) * hnn
   · have e : ∀ k ∈ range n, voronoiCorner (dist (rim n R h k) (rim n R h (k + 1)))
         (dist (pole R) (rim n R h k)) (dist (pole R) (rim n R h (k + 1)))
           * (2 * shape (Real.cos (2 * Real.pi / n)) (1 - Real.cos h))
@@ -729,7 +730,7 @@ theorem barycentricCurvature_tendsto {n : ℕ} (hn : 3 ≤ n) {R L : ℝ} (hR : 
       T / u * (6 / (R ^ 2 * S)) = n * T / (n * (R ^ 2 * u * S) / 2 / 3) := by
     intro T S u hS hu
     field_simp
-    try norm_num
+    ring
   refine hP.congr' ?_
   filter_upwards [Ioo_mem_nhdsGT Real.pi_pos] with h hh
   obtain ⟨hh1, hh2⟩ := cos_strict hh.1 hh.2
@@ -746,7 +747,6 @@ theorem barycentricCurvature_square_limit {R : ℝ} (hR : 0 < R) :
   rw [show 2 * Real.pi / ((4 : ℕ) : ℝ) = Real.pi / 2 by push_cast; ring, Real.cos_pi_div_two]
   have hR' := hR.ne'
   field_simp
-  try norm_num
 
 theorem barycentricCurvature_square_not_tendsto {R : ℝ} (hR : 0 < R) :
     ¬ Tendsto (barycentricCurvature 4 R) (𝓝[>] 0) (𝓝 (1 / R ^ 2)) := by
