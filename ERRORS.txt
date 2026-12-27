@@ -1,5 +1,5 @@
 branch claude/burst-causal-action
-commit 64bf50de4331dbe44e2b97a7fd308538083a3bbe
+commit 1be9179886f3e1b6308d16811306e89e9bf66d6d
 base   14e207be0d15c297ee5f72fcd08ba22d1d04ff67
 
 PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerTwoDimensionalDAlembertian.lean
@@ -23,10 +23,10 @@ PASS    PhysProof/Foundations/Pregeometry/FourDimensionalPoissonMean.lean
 PASS    PhysProof/Foundations/Pregeometry/FourDimensionalPolar.lean
 PASS    PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean
 
-passed 17, failed 1, blocked 2 (a file is blocked if a file it imports failed)  112s
+passed 17, failed 1, blocked 2 (a file is blocked if a file it imports failed)  124s
 
 
-error: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerIntegral.lean:67:0: (deterministic) timeout at `whnf`, maximum number of heartbeats (500000) has been reached
+error: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerIntegral.lean:123:22: (deterministic) timeout at `isDefEq`, maximum number of heartbeats (500000) has been reached
 
 Note: Use `set_option maxHeartbeats <num>` to set the limit.
 
