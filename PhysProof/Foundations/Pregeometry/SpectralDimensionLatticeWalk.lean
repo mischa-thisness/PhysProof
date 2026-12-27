@@ -1,6 +1,7 @@
 import PhysProof.Linter
 import PhysProof.Util.AssertPureKernel
 import Mathlib.Algebra.BigOperators.Pi
+import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Ring.Int.Units
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Algebra.GroupWithZero.Units.Fintype
@@ -24,11 +25,13 @@ noncomputable def returnProbability (d n : ℕ) : ℝ :=
   (Fintype.card {s : Fin n → Fin d → ℤˣ // endpoint s = 0} : ℝ) /
     (Fintype.card (Fin n → Fin d → ℤˣ) : ℝ)
 
+theorem neg_one_ne_one_units : (-1 : ℤˣ) ≠ 1 := by decide
+
 theorem sum_units_eq {n : ℕ} (s : Fin n → ℤˣ) :
     ∑ i, ((s i : ℤˣ) : ℤ) = 2 * ((univ.filter fun i => s i = 1).card : ℤ) - n := by
   have h : ∀ i, ((s i : ℤˣ) : ℤ) = 2 * (if s i = 1 then 1 else 0) - 1 := by
     intro i
-    rcases Int.units_eq_one_or (s i) with h | h <;> simp [h]
+    rcases Int.units_eq_one_or (s i) with h | h <;> simp [h, neg_one_ne_one_units]
   rw [Finset.sum_congr rfl fun i _ => h i, Finset.sum_sub_distrib, ← Finset.mul_sum]
   simp
 
@@ -62,7 +65,7 @@ theorem card_closed_one (t : ℕ) :
   · intro A hA
     have hf : (univ.filter fun i => (if i ∈ A then (1 : ℤˣ) else -1) = 1) = A := by
       ext i
-      by_cases hi : i ∈ A <;> simp [hi]
+      by_cases hi : i ∈ A <;> simp [hi, neg_one_ne_one_units]
     refine ⟨fun i => if i ∈ A then 1 else -1, ?_, hf⟩
     rw [mem_filter]
     refine ⟨mem_univ _, (sum_units_eq_zero_iff _).2 ?_⟩
