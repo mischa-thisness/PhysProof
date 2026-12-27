@@ -42,8 +42,10 @@ noncomputable def jacobiShearSq (D V : Matrix (Fin 2) (Fin 2) ℝ) : ℝ :=
 theorem trace_opticalNumerator (D V : Matrix (Fin 2) (Fin 2) ℝ) :
     (opticalNumerator D V).trace =
       V 0 0 * D 1 1 - V 0 1 * D 1 0 + (V 1 1 * D 0 0 - V 1 0 * D 0 1) := by
-  simp only [opticalNumerator, Matrix.trace_fin_two, Matrix.mul_apply, Fin.sum_univ_two, Matrix.adjugate_fin_two,
-    Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val', Matrix.cons_val_fin_one]
+  simp only [opticalNumerator, Matrix.trace_fin_two, Matrix.mul_apply, Fin.sum_univ_two,
+    Matrix.adjugate_fin_two,
+    Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val',
+      Matrix.cons_val_fin_one]
   ring
 
 namespace IsNullJacobiGenerator
@@ -84,7 +86,8 @@ theorem vorticity_eq_zero (h : IsNullJacobiGenerator GN Λ D V R T s) {t : ℝ}
   have h1 := hanti hz ht ht.1
   have h2 := hmono hz ht ht.1
   have hs : V 0 1 0 = V 0 0 1 := h.surface_orthogonal.apply 0 1
-  simp only [h.deviation_zero, Matrix.one_apply_eq, hs, Matrix.one_apply_ne (zero_ne_one : (0 : Fin 2) ≠ 1),
+  simp only [h.deviation_zero, Matrix.one_apply_eq, hs,
+    Matrix.one_apply_ne (zero_ne_one : (0 : Fin 2) ≠ 1),
     Matrix.one_apply_ne (one_ne_zero : (1 : Fin 2) ≠ 0)] at h1 h2
   linarith
 
@@ -93,7 +96,8 @@ theorem shearSq_nonneg (h : IsNullJacobiGenerator GN Λ D V R T s) {t : ℝ} (ht
   have hw := h.vorticity_eq_zero ht
   have hsymm : opticalNumerator (D t) (V t) 1 0 = opticalNumerator (D t) (V t) 0 1 := by
     simp only [opticalNumerator, Matrix.mul_apply, Fin.sum_univ_two, Matrix.adjugate_fin_two,
-      Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val', Matrix.cons_val_fin_one]
+      Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val',
+        Matrix.cons_val_fin_one]
     linarith
   rw [jacobiShearSq, hsymm]
   refine div_nonneg ?_ (sq_nonneg _)
@@ -130,8 +134,10 @@ theorem raychaudhuri (h : IsNullJacobiGenerator GN Λ D V R T s) {t : ℝ} (ht :
       ((opticalNumerator (D t) (V t) 0 0 - opticalNumerator (D t) (V t) 1 1) ^ 2 / 2 +
         2 * opticalNumerator (D t) (V t) 0 1 * opticalNumerator (D t) (V t) 1 0) =
       2 * (V t).det * (D t).det := by
-    simp only [opticalNumerator, Matrix.trace_fin_two, Matrix.det_fin_two, Matrix.mul_apply, Fin.sum_univ_two,
-      Matrix.adjugate_fin_two, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val', Matrix.cons_val_fin_one]
+    simp only [opticalNumerator, Matrix.trace_fin_two, Matrix.det_fin_two, Matrix.mul_apply,
+      Fin.sum_univ_two,
+      Matrix.adjugate_fin_two, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+        Matrix.cons_val', Matrix.cons_val_fin_one]
     ring
   rw [← h.einstein t ht, jacobiExpansion, jacobiShearSq]
   generalize (D t).det = d at *
