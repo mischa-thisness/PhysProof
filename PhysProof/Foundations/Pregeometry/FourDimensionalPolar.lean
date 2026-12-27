@@ -30,7 +30,8 @@ theorem integral_radius (f : ℝ → ℝ) (n : ℕ) :
     rw [NNReal.smul_def, Real.coe_toNNReal _ (pow_nonneg (le_of_lt hx) _), smul_eq_mul]
   · exact (measurable_subtype_coe.pow_const _).real_toNNReal
 
-theorem integral_polar {H : Space3 → ℝ} (hH : Integrable H) :
+theorem polar_pair {H : Space3 → ℝ} (hH : Integrable H) :
+    Integrable (fun ω : Dir3 => ∫ r in Ioi (0 : ℝ), r ^ 2 * H (r • (ω : Space3))) dirLaw ∧
     (∫ x, H x) = ∫ ω : Dir3, ∫ r in Ioi (0 : ℝ), r ^ 2 * H (r • (ω : Space3)) ∂dirLaw := by
   have mp := (volume : Measure Space3).measurePreserving_homeomorphUnitSphereProd
   let G : Dir3 × Ioi (0 : ℝ) → ℝ := fun z => H ((z.2 : ℝ) • (z.1 : Space3))
@@ -44,6 +45,13 @@ theorem integral_polar {H : Space3 → ℝ} (hH : Integrable H) :
     refine (mp.integrable_comp_emb (Homeomorph.measurableEmbedding _)).1 ?_
     rw [hcomp]
     exact (integrableOn_iff_comap_subtypeVal (measurableSet_singleton _).compl).1 hH.integrableOn
+  have hrad : ∀ ω : Dir3, (∫ r : Ioi (0 : ℝ), G (ω, r)
+      ∂(Measure.volumeIoiPow (Module.finrank ℝ Space3 - 1))) =
+      ∫ r in Ioi (0 : ℝ), r ^ 2 * H (r • (ω : Space3)) := fun ω => by
+    have h := integral_radius (fun r => H (r • (ω : Space3))) (Module.finrank ℝ Space3 - 1)
+    simp only [finrank_euclideanSpace_fin] at h ⊢
+    exact h
+  refine ⟨hint.integral_prod_left.congr (Eventually.of_forall hrad), ?_⟩
   calc
     (∫ x, H x) = ∫ x : ({(0 : Space3)}ᶜ : Set Space3), H x ∂(volume.comap Subtype.val) := by
       rw [integral_subtype_comap (measurableSet_singleton _).compl H, restrict_compl_singleton]
@@ -53,11 +61,11 @@ theorem integral_polar {H : Space3 → ℝ} (hH : Integrable H) :
       mp.integral_comp (Homeomorph.measurableEmbedding _) G
     _ = ∫ ω : Dir3, ∫ r : Ioi (0 : ℝ), G (ω, r)
         ∂(Measure.volumeIoiPow (Module.finrank ℝ Space3 - 1)) ∂dirLaw := integral_prod G hint
-    _ = _ := by
-      refine integral_congr_ae (Eventually.of_forall fun ω => ?_)
-      have h := integral_radius (fun r => H (r • (ω : Space3))) (Module.finrank ℝ Space3 - 1)
-      simp only [finrank_euclideanSpace_fin] at h ⊢
-      exact h
+    _ = _ := integral_congr_ae (Eventually.of_forall hrad)
+
+theorem integral_polar {H : Space3 → ℝ} (hH : Integrable H) :
+    (∫ x, H x) = ∫ ω : Dir3, ∫ r in Ioi (0 : ℝ), r ^ 2 * H (r • (ω : Space3)) ∂dirLaw :=
+  (polar_pair hH).2
 
 theorem integral_isometry (L : Space3 ≃ₗᵢ[ℝ] Space3) (H : Space3 → ℝ) :
     (∫ x, H (L x)) = ∫ x, H x :=
@@ -174,13 +182,10 @@ theorem dirMoment_self (i : Fin 3) : dirMoment i i = 4 * Real.pi / 3 := by
   linarith
 
 theorem integral_polar_line {H : Space3 → ℝ} (hH : Integrable H)
-    (hr : ∀ ω : Dir3, Integrable fun r : ℝ => r ^ 2 * H (r • (ω : Space3)))
-    (ho : Integrable (fun ω : Dir3 => ∫ r in Ioi (0 : ℝ), r ^ 2 * H (r • (ω : Space3))) dirLaw)
-    (ho' : Integrable (fun ω : Dir3 => ∫ r in Ioi (0 : ℝ), r ^ 2 * H (-(r • (ω : Space3))))
-      dirLaw) :
+    (hr : ∀ ω : Dir3, Integrable fun r : ℝ => r ^ 2 * H (r • (ω : Space3))) :
     (∫ x, H x) = 1 / 2 * ∫ ω : Dir3, ∫ r : ℝ, r ^ 2 * H (r • (ω : Space3)) ∂dirLaw := by
-  have h1 := integral_polar hH
-  have h2 := integral_polar (H := fun x => H (-x)) hH.comp_neg
+  obtain ⟨ho, h1⟩ := polar_pair hH
+  obtain ⟨ho', h2⟩ := polar_pair (H := fun x => H (-x)) hH.comp_neg
   rw [integral_neg_eq_self (μ := (volume : Measure Space3))] at h2
   have h3 : ∀ ω : Dir3, (∫ r : ℝ, r ^ 2 * H (r • (ω : Space3))) =
       (∫ r in Ioi (0 : ℝ), r ^ 2 * H (r • (ω : Space3))) +
