@@ -2,7 +2,7 @@ import PhysProof.Physics.Gravity.ContractedBianchi
 import PhysProof.Physics.Gravity.ClausiusHorizon
 import PhysProof.Physics.Quantum.JacobsonDerivation
 
-/-! Einstein's Equation from the Clausius Relation — Jacobson's 1995 argument for a smooth Lorentzian metric in 4D coordinates: S = ηA, the Unruh temperature and heat = T dS on every local horizon give the field equation with constant Λ. -/
+/-! Einstein's Equation from the Clausius Relation — Jacobson's 1995 argument in one 4D chart: assuming heat = T dS (S = ηA) on a horizon per null direction, Raychaudhuri's equation and ∇T = 0, the field equation holds with constant Λ. -/
 
 noncomputable section
 
