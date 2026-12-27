@@ -6,7 +6,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
 import Mathlib.LinearAlgebra.Vandermonde
 
-/-! Circular-Ensemble Pair Correlation — Random-matrix side only: the CUE kernel and the scaling limit 1 − (sin πu/πu)² of its determinantal two-point function. Montgomery's conjecture for zeta zeros stays open; nothing here concerns zeros. -/
+/-! Circular-Ensemble Pair Correlation — Random-matrix side only: CUE kernel and scaling limit 1 − (sin πu/πu)² of its determinantal two-point function. Montgomery's conjecture for zeta zeros stays open and is not addressed. -/
 
 namespace PhysProof.RiemannHypothesis.CircularEnsemble
 
@@ -118,13 +118,15 @@ theorem dysonKernel_reproducing (N : ℕ) (x z : ℝ) :
         Complex.exp ((((k : ℝ) * x - (l : ℝ) * z : ℝ) : ℂ) * Complex.I) *
           (if (l : ℤ) - (k : ℤ) = 0 then ((2 * Real.pi : ℝ) : ℂ) else 0) := by
     simp only [dysonKernel_mul]
-    rw [intervalIntegral.integral_finsetSum fun k _ =>
-      Continuous.intervalIntegrable (by fun_prop) _ _]
-    refine Finset.sum_congr rfl fun k _ => ?_
-    rw [intervalIntegral.integral_finsetSum fun l _ =>
-      Continuous.intervalIntegrable (by fun_prop) _ _]
-    refine Finset.sum_congr rfl fun l _ => ?_
-    rw [intervalIntegral.integral_const_mul, integral_exp_int]
+    rw [intervalIntegral.integral_finsetSum]
+    · refine Finset.sum_congr rfl fun k _ => ?_
+      rw [intervalIntegral.integral_finsetSum]
+      · refine Finset.sum_congr rfl fun l _ => ?_
+        rw [intervalIntegral.integral_const_mul, integral_exp_int]
+      · intro l _
+        exact Continuous.intervalIntegrable (by fun_prop) _ _
+    · intro k _
+      exact Continuous.intervalIntegrable (by fun_prop) _ _
   rw [h, dysonKernel, Finset.mul_sum]
   refine Finset.sum_congr rfl fun k hk => ?_
   rw [Finset.sum_eq_single k]
@@ -208,8 +210,9 @@ theorem scaled_norm_mul_sinc (N : ℕ) (hN : N ≠ 0) (x u : ℝ) :
     have h := norm_dysonKernel_mul_sin N (x + 2 * Real.pi * u / N) x
     have e1 : (x + 2 * Real.pi * u / (N : ℝ) - x) / 2 = Real.pi * u / N := by ring
     have e2 : (N : ℝ) * (x + 2 * Real.pi * u / (N : ℝ) - x) / 2 = Real.pi * u := by
-      field_simp
-      ring
+      calc (N : ℝ) * (x + 2 * Real.pi * u / (N : ℝ) - x) / 2
+          = (N : ℝ) * (N : ℝ)⁻¹ * (Real.pi * u) := by ring
+        _ = Real.pi * u := by rw [mul_inv_cancel₀ hN', one_mul]
     rw [e1, e2] at h
     have h2 : ‖dysonKernel N (x + 2 * Real.pi * u / N) x‖ ^ 2 *
         Real.sin (Real.pi * u / N) ^ 2 = Real.sin (Real.pi * u) ^ 2 := by
@@ -228,7 +231,8 @@ theorem tendsto_determinantalTwoPoint_sinc (x u : ℝ) :
     have h0 : Tendsto (fun N : ℕ => Real.pi * u / (N : ℝ)) atTop (𝓝 0) :=
       tendsto_const_div_atTop_nhds_zero_nat (Real.pi * u)
     have h1 := ((Real.continuous_sinc.tendsto 0).comp h0).pow 2
-    simpa only [Real.sinc_zero, one_pow, Function.comp_def] using h1
+    rw [Real.sinc_zero, one_pow] at h1
+    exact h1
   have hquot : Tendsto
       (fun N : ℕ => 1 - Real.sinc (Real.pi * u) ^ 2 / Real.sinc (Real.pi * u / N) ^ 2)
       atTop (𝓝 (1 - Real.sinc (Real.pi * u) ^ 2)) := by
@@ -240,7 +244,8 @@ theorem tendsto_determinantalTwoPoint_sinc (x u : ℝ) :
     hsinc.eventually_ne one_ne_zero
   filter_upwards [hne, eventually_ne_atTop 0] with N hs hN
   have hN' : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hN
-  rw [determinantalTwoPoint_eq, sub_div, div_self (pow_ne_zero 2 hN'), ← div_pow,
+  rw [determinantalTwoPoint_eq, sub_div, div_self (pow_ne_zero 2 hN'), 
+    ← div_pow ‖dysonKernel N (x + 2 * Real.pi * u / N) x‖,
     ← scaled_norm_mul_sinc N hN x u, mul_div_cancel_right₀ _ hs]
 
 theorem circularEnsemble_pairCorrelation_limit (x u : ℝ) (hu : u ≠ 0) :

@@ -101,7 +101,7 @@ theorem smoothCap_unique {H : ℝ} (hH : 0 < H) {a : ℝ → ℝ} (ha : IsSmooth
 
 theorem isSmoothCap_iff {H : ℝ} (hH : 0 < H) (a : ℝ → ℝ) :
     IsSmoothCap H a ↔ a = roundCap H :=
-  ⟨smoothCap_unique hH, fun h => h ▸ roundCap_isSmoothCap hH⟩
+  ⟨smoothCap_unique hH, fun h => by rw [h]; exact roundCap_isSmoothCap hH⟩
 
 theorem roundCap_friedmann {H : ℝ} (hH : 0 < H) : EuclideanFriedmann H (roundCap H) := by
   intro τ
@@ -136,9 +136,9 @@ theorem frozenEquator_control {H : ℝ} (hH : 0 < H) :
     EuclideanFriedmann H (fun _ => 1 / H) ∧
       ∀ τ, deriv (deriv fun _ : ℝ => 1 / H) τ ≠ -H ^ 2 * (1 / H) := by
   refine ⟨fun τ => ?_, fun τ h => ?_⟩
-  · simp only [deriv_const]
-    field_simp
-    ring
+  · have h : H ^ 2 * (1 / H) ^ 2 = 1 := by field_simp
+    rw [h, deriv_const]
+    norm_num
   · have h1 : (deriv fun _ : ℝ => 1 / H) = fun _ => 0 := funext fun s => deriv_const s _
     rw [h1, deriv_const] at h
     have h2 : -H ^ 2 * (1 / H) = -H := by field_simp
@@ -178,6 +178,7 @@ theorem eulerLagrange_iff (H : ℝ) {a : ℝ → ℝ} (ha : Differentiable ℝ a
     (ha' : Differentiable ℝ (deriv a)) :
     EulerLagrange H a ↔
       ∀ τ, 2 * a τ * deriv (deriv a) τ + deriv a τ ^ 2 = 1 - 3 * H ^ 2 * a τ ^ 2 := by
+  unfold EulerLagrange
   refine forall_congr' fun τ => ?_
   simp only [deriv_lagrangian_velocity, deriv_lagrangian_position]
   have h : HasDerivAt (fun s => 2 * a s * deriv a s)
@@ -232,8 +233,7 @@ theorem action_roundCap (G : ℝ) {H : ℝ} (hH : 0 < H) (T : ℝ) :
   rw [euclideanAction, hint, mul_zero, Real.cos_zero]
   rcases eq_or_ne G 0 with hG | hG
   · simp [hG]
-  · field_simp
-    ring
+  · field_simp <;> ring
 
 theorem action_fourSphere (G : ℝ) {Λ : ℝ} (hΛ : 0 < Λ) :
     euclideanAction G (hubbleRate Λ) (roundCap (hubbleRate Λ)) (π / hubbleRate Λ) =
@@ -243,8 +243,7 @@ theorem action_fourSphere (G : ℝ) {Λ : ℝ} (hΛ : 0 < Λ) :
   rw [action_roundCap G hH, h, Real.cos_pi, hubbleRate_sq hΛ]
   rcases eq_or_ne G 0 with hG | hG
   · simp [hG]
-  · field_simp
-    ring
+  · field_simp <;> ring
 
 theorem action_hemisphere (G : ℝ) {Λ : ℝ} (hΛ : 0 < Λ) :
     euclideanAction G (hubbleRate Λ) (roundCap (hubbleRate Λ)) (π / (2 * hubbleRate Λ)) =
@@ -254,8 +253,7 @@ theorem action_hemisphere (G : ℝ) {Λ : ℝ} (hΛ : 0 < Λ) :
   rw [action_roundCap G hH, h, Real.cos_pi_div_two, hubbleRate_sq hΛ]
   rcases eq_or_ne G 0 with hG | hG
   · simp [hG]
-  · field_simp
-    ring
+  · field_simp <;> ring
 
 noncomputable def capTime (H b : ℝ) : ℝ := Real.arcsin (H * b) / H
 
@@ -288,14 +286,19 @@ theorem capAction_eq (G : ℝ) {H b : ℝ} (hH : 0 < H) (hb0 : 0 ≤ b) (hb1 : b
     capAction G H b =
       -(π / (2 * G * H ^ 2)) * (1 - (1 - H ^ 2 * b ^ 2) ^ (3 / 2 : ℝ)) := by
   obtain ⟨h0, h1⟩ := mul_mem_unit hH hb0 hb1
-  have hy : 0 ≤ 1 - H ^ 2 * b ^ 2 := by nlinarith
+  have hy : 0 ≤ 1 - H ^ 2 * b ^ 2 := by
+    have h2 := pow_le_one₀ (n := 2) h0 h1
+    rw [mul_pow] at h2
+    linarith
   rw [capAction_eq_sqrt G hH b, mul_pow, sqrt_cube hy]
 
 theorem capAction_hasDerivAt (G : ℝ) {H b : ℝ} (hH : 0 < H) (hb0 : 0 < b) (hb1 : b < 1 / H) :
     HasDerivAt (capAction G H) (-(3 * π / (2 * G)) * b * √(1 - H ^ 2 * b ^ 2)) b := by
   rw [lt_div_iff₀ hH] at hb1
   have hHb : 0 < H * b := mul_pos hH hb0
-  have hy : 0 < 1 - (H * b) ^ 2 := by nlinarith
+  have hy : 0 < 1 - (H * b) ^ 2 := by
+    have h2 := pow_lt_one₀ (n := 2) hHb.le (by linarith) two_ne_zero
+    linarith
   have hu : HasDerivAt (fun x : ℝ => 1 - (H * x) ^ 2) (-(2 * H ^ 2 * b)) b := by
     refine (((hasDerivAt_mul_left H b).pow 2).const_sub 1).congr_deriv ?_
     simp only [Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
@@ -318,8 +321,12 @@ theorem euclidean_hamiltonJacobi (G : ℝ) {H b : ℝ} (hH : 0 < H) (hb0 : 0 < b
     (hb1 : b < 1 / H) :
     deriv (capAction G H) b ^ 2 = (3 * π / (2 * G) * b) ^ 2 * (1 - H ^ 2 * b ^ 2) := by
   have h := mul_mem_unit hH hb0.le hb1.le
-  have hy : 0 ≤ 1 - H ^ 2 * b ^ 2 := by nlinarith [h.1, h.2]
-  rw [(capAction_hasDerivAt G hH hb0 hb1).deriv, mul_pow, Real.sq_sqrt hy]
+  have hy : 0 ≤ 1 - H ^ 2 * b ^ 2 := by
+    have h2 := pow_le_one₀ (n := 2) h.1 h.2
+    rw [mul_pow] at h2
+    linarith
+  rw [(capAction_hasDerivAt G hH hb0 hb1).deriv, mul_pow _ (√(1 - H ^ 2 * b ^ 2)) 2,
+    Real.sq_sqrt hy]
   ring
 
 theorem hamiltonJacobi_deSitterPotential (G : ℝ) {Λ b : ℝ} (hΛ : 0 < Λ) (hb0 : 0 < b)
@@ -339,16 +346,14 @@ noncomputable def deSitterEntropy (G Λ : ℝ) : ℝ := horizonArea Λ / (4 * G)
 
 theorem horizonArea_eq {Λ : ℝ} (hΛ : 0 < Λ) : horizonArea Λ = 12 * π / Λ := by
   rw [horizonArea, div_pow, one_pow, hubbleRate_sq hΛ]
-  field_simp
-  norm_num
+  field_simp <;> norm_num
 
 theorem deSitterEntropy_eq (G : ℝ) {Λ : ℝ} (hΛ : 0 < Λ) :
     deSitterEntropy G Λ = 3 * π / (G * Λ) := by
   rw [deSitterEntropy, horizonArea_eq hΛ]
   rcases eq_or_ne G 0 with hG | hG
   · simp [hG]
-  · field_simp
-    norm_num
+  · field_simp <;> norm_num
 
 theorem hemisphereAmplitude_sq (G : ℝ) {Λ : ℝ} (hΛ : 0 < Λ) :
     hemisphereAmplitude G Λ ^ 2 = Real.exp (3 * π / (G * Λ)) ∧
@@ -390,8 +395,7 @@ theorem complexCap_lorentzian {H : ℝ} (hH : 0 < H) (t : ℝ) :
   have harg : (H : ℂ) * ((π / (2 * H) : ℝ) + t * Complex.I) =
       ((H * t : ℝ) : ℂ) * Complex.I + (π : ℂ) / 2 := by
     push_cast
-    field_simp
-    ring
+    field_simp <;> ring
   rw [complexCap, harg, Complex.sin_add_pi_div_two, Complex.cos_mul_I, lorentzianBranch,
     Complex.ofReal_div, Complex.ofReal_cosh]
 
