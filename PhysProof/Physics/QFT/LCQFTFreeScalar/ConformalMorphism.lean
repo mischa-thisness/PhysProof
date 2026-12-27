@@ -494,7 +494,6 @@ theorem integral_pushTest (ψ : ConformalIsoMorphism A B) (f : regionTestSubmodu
   rw [hL, hR, integral_image_eq_integral_abs_det_fderiv_smul volume A.region.isOpen.measurableSet
     (fun x hx => (ψ.differentiableAt_map hx).hasFDerivAt.hasFDerivWithinAt) ψ.injOn]
   refine setIntegral_congr_fun A.region.isOpen.measurableSet fun x hx => ?_
-  dsimp only
   rw [ψ.pushTest_map f hx, ψ.extendZero_pullSmooth u hx, ψ.det_fderiv hx,
     abs_of_pos (ψ.jac_pos hx), smul_eq_mul, ← ψ.jac_mul_factor hx]
   ring
