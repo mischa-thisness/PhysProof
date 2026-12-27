@@ -11,6 +11,7 @@ import PhysProof.QuantumInfo.UniversalPetzRecovery
 import PhysProof.Physics.Cosmology.CyclicUniverse.AlgebraicRecurrence
 import PhysProof.Physics.Cosmology.CyclicUniverse.QuantumRecurrence
 import PhysProof.Physics.Cosmology.CyclicUniverse.RothRecurrence
+import PhysProof.Physics.Quantum.FiniteRecurrenceVersusShift
 import PhysProof.ThirdParty.DeepMind.GaugePiThree.GaussConstraintSurface
 import PhysProof.ThirdParty.DeepMind.GaugePiThree.MomentumMap
 import PhysProof.ThirdParty.DeepMind.GaugePiThree.MomentumMapVariation
