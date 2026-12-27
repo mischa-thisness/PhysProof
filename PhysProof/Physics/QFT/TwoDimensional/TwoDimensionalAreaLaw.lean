@@ -1083,8 +1083,8 @@ theorem norm_wilsonLoop_eq_exp [SecondCountableTopology G]
   have hcn : 0 < ‖coefficient μ w ρ‖ := norm_pos_iff.mpr hc
   have hZ : 0 < plaquetteZ μ w := hcn.trans (norm_coefficient_lt μ hw hw0 hρ hirr.1 hnt)
   rw [wilsonLoop_eq μ hw hcl hZ.ne' hρ hirr a b hab s t hst, norm_pow, norm_div,
-    Complex.norm_real, Real.norm_of_nonneg hZ.le, stringTension, neg_neg, mul_comm,
-    Real.exp_nat_mul, Real.exp_log (div_pos hcn hZ)]
+    Complex.norm_real, Real.norm_of_nonneg hZ.le, stringTension, neg_neg, mul_comm (Real.log _),
+    Real.exp_natCast_mul, Real.exp_log (div_pos hcn hZ)]
 
 theorem wilson_action_area_law [SecondCountableTopology G]
     (μ : Measure G) [μ.IsHaarMeasure] [IsProbabilityMeasure μ]
@@ -1115,7 +1115,7 @@ theorem wilson_action_area_law [SecondCountableTopology G]
       rw [← hreal, Complex.norm_real, Real.norm_of_nonneg hre.le, Complex.ofReal_re]
     rw [h1, hreal]
   rw [wilsonLoop_eq μ hw (wilsonWeight_classFunction β ρ) hZ.ne' hρ hirr a b hab s t hst,
-    stringTension, neg_neg, mul_comm (Real.log _), Real.exp_nat_mul,
+    stringTension, neg_neg, mul_comm (Real.log _), Real.exp_natCast_mul,
     Real.exp_log (div_pos hcn hZ), Complex.ofReal_pow, Complex.ofReal_div, hnorm]
 
 end StringTension

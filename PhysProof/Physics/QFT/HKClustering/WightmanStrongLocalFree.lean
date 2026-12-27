@@ -123,9 +123,8 @@ theorem closedGraph_of_generator (c : Unit → ℂ) (f : SchwartzSpace4)
       (rawGraph (freeWightman m hm).commonDomain (fieldSum (freeWightman m hm) c f) :
         Set (Pairs (ScalarFockSpace m hm))) := by
     rintro _ ⟨y, rfl⟩
-    refine ⟨⟨(y : ScalarFockSpace m hm), y.property⟩, ?_⟩
-    rw [fieldSum_free]
-    rfl
+    exact ⟨⟨(y : ScalarFockSpace m hm), y.property⟩, WithLp.ofLp_injective 2
+      (Prod.ext rfl (fieldSum_free m hm c f ⟨(y : ScalarFockSpace m hm), y.property⟩).symm)⟩
   exact map_mem_closure hφ h hmaps
 
 theorem generator_of_closedGraph (f : SchwartzSpace4) {a b : ScalarFockSpace m hm}
@@ -139,9 +138,8 @@ theorem generator_of_closedGraph (f : SchwartzSpace4) {a b : ScalarFockSpace m h
       ((segalOperator (massShellRestriction m hm f)).graph :
         Set (ScalarFockSpace m hm × ScalarFockSpace m hm)) := by
     rintro _ ⟨y, rfl⟩
-    refine ⟨⟨(y : ScalarFockSpace m hm), y.property⟩, ?_⟩
-    rw [fieldSum_free, one_smul]
-    rfl
+    exact ⟨⟨(y : ScalarFockSpace m hm), y.property⟩, Prod.ext rfl
+      ((fieldSum_free m hm (fun _ => 1) f y).trans (one_smul ℂ _)).symm⟩
   exact map_mem_closure (WithLp.prod_continuous_ofLp 2 _ _) h hmaps
 
 theorem preserves_of_commute (c : Unit → ℂ) (f : SchwartzSpace4)
@@ -208,8 +206,11 @@ theorem weyl_mem_localAlgebra (O : Set MinkowskiSpace) (f : SchwartzSpace4)
     have hy := closedGraph_of_generator m hm (fun _ => 1) f
       (a := (y : ScalarFockSpace m hm))
       (b := (segalUnitaryGroup (massShellRestriction m hm f)).generator.toFun y) ⟨y, rfl⟩
-    rw [one_smul] at hy
-    have hzy := hp _ hy
+    have hy' : WithLp.toLp 2 ((y : ScalarFockSpace m hm),
+        (segalUnitaryGroup (massShellRestriction m hm f)).generator.toFun y) ∈
+          fieldGraph (freeWightman m hm) (fun _ => 1) f := by
+      simpa only [one_smul] using hy
+    have hzy := hp _ hy'
     rw [double_toLp] at hzy
     obtain ⟨w, hw⟩ := generator_of_closedGraph m hm f hzy
     obtain ⟨w, hwd⟩ := w

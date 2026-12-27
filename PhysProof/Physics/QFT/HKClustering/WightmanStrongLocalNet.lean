@@ -146,7 +146,9 @@ theorem mem_commutant_iff (O : Set MinkowskiSpace) (B : H →L[ℂ] H) :
   constructor
   · intro h c f hf
     rw [← mem_centralizer_entries_iff]
-    exact StarSubalgebra.centralizer_le ℂ _ _ (fun A hA => ⟨c, f, hf, hA⟩) h
+    have hsub : entries (fieldGraph qft c f) ⊆ regionGenerators qft O :=
+      fun A hA => ⟨c, f, hf, hA⟩
+    exact StarSubalgebra.centralizer_le ℂ _ _ hsub h
   · intro h
     apply (StarSubalgebra.mem_centralizer_iff ℂ).mpr
     rintro A ⟨c, f, hf, hA⟩
@@ -252,12 +254,21 @@ theorem conj_global_mem (g : PoincareCover) {A : H →L[ℂ] H}
 
 def net : LocalAlgebraNet.{u, u} where
   algebra := fun O => localAlgebra qft O
-  algebraInst := fun _ => inferInstance
+  algebraInst := fun O => (inferInstance : CStarAlgebra (localAlgebra qft O))
   inclusion := fun _ _ h => StarSubalgebra.inclusion (isotony qft h)
   globalAlgebra := localAlgebra qft Set.univ
-  globalInst := inferInstance
+  globalInst := (inferInstance : CStarAlgebra (localAlgebra qft Set.univ))
   embed := fun O => StarSubalgebra.inclusion (isotony qft (Set.subset_univ O))
   embed_compatible := fun _ _ _ _ => rfl
+
+theorem embed_commute (hloc : StronglyLocal qft) (O V : Set MinkowskiSpace)
+    (hOV : V ⊆ causalComplement O) (a₁ : localAlgebra qft O) (a₂ : localAlgebra qft V) :
+    Commute (StarSubalgebra.inclusion (isotony qft (Set.subset_univ O)) a₁)
+      (StarSubalgebra.inclusion (isotony qft (Set.subset_univ V)) a₂) := by
+  have h := (local_commute qft hloc hOV a₁.property a₂.property).eq
+  change _ * _ = _ * _
+  apply Subtype.ext
+  exact h
 
 def action (g : PoincareCover) :
     localAlgebra qft Set.univ →⋆ₐ[ℂ] localAlgebra qft Set.univ :=
@@ -296,8 +307,7 @@ theorem vacuumState_positive (A : localAlgebra qft Set.univ) :
 
 def fieldHKTheory (hloc : StronglyLocal qft) : HKTheory.{u, u} where
   net := net qft
-  locality := fun _ _ hOV (a₁ : localAlgebra qft _) (a₂ : localAlgebra qft _) =>
-    Subtype.ext (local_commute qft hloc hOV a₁.property a₂.property).eq
+  locality := embed_commute qft hloc
   poincareAction := action qft
   action_compatible := fun g _ (a : localAlgebra qft _) =>
     ⟨⟨conj qft g (a : H →L[ℂ] H), conj_mem qft g a.property⟩, Subtype.ext rfl⟩

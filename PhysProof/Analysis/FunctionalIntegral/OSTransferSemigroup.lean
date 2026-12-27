@@ -646,20 +646,6 @@ namespace TimeTranslationDomain
 
 variable {rp : ReflectionPositive} (D : TimeTranslationDomain rp)
 
-def ofInvariant (rp : ReflectionPositive)
-    (hinv : ∀ (a : ℝ) (f g : EuclideanSpace ℝ (Fin 4) → ℝ),
-      rp.S₂ (f ∘ euclideanTimeTranslation a) (g ∘ euclideanTimeTranslation a) = rp.S₂ f g)
-    (hb : ∀ f, ∃ C : ℝ, ∀ t : ℝ≥0, osForm rp f (timeShift t f) ≤ C) :
-    TimeTranslationDomain rp where
-  space := ⊤
-  dense f ε hε := by
-    refine ⟨f, Submodule.mem_top, ?_⟩
-    rw [sub_self, ← osVector_norm_sq, map_zero, norm_zero]
-    simpa using hε
-  shift_mem _ _ _ := Submodule.mem_top
-  invariant t _ _ _ _ := hinv t _ _
-  bounded f _ := hb f
-
 theorem osForm_timeShift (t : ℝ≥0) {f g : positiveTimeTestFunctions} (hf : f ∈ D.space)
     (hg : g ∈ D.space) : osForm rp (timeShift t f) g = osForm rp f (timeShift t g) := by
   have h := D.invariant t f hf g hg
@@ -756,7 +742,12 @@ def finitelySupported : Submodule ℝ positiveTimeTestFunctions where
     exact Set.finite_empty
   add_mem' := by
     intro f g hf hg
-    exact (Set.Finite.union hf hg).subset (Function.support_add f.1 g.1)
+    refine (Set.Finite.union hf hg).subset fun x hx => ?_
+    by_contra h
+    rw [Set.mem_union, not_or, Function.notMem_support, Function.notMem_support] at h
+    refine hx ?_
+    change f.1 x + g.1 x = 0
+    rw [h.1, h.2, add_zero]
   smul_mem' := by
     intro c f hf
     exact Set.Finite.subset hf (Function.support_const_smul_subset c f.1)
@@ -790,12 +781,31 @@ theorem laplaceFunctional_apply (m : ℝ) {f : positiveTimeTestFunctions}
 
 def positiveTimePart :
     (EuclideanSpace ℝ (Fin 4) → ℝ) →ₗ[ℝ] positiveTimeTestFunctions where
-  toFun f := ⟨positiveTimeHalfSpace.indicator f, fun _ hx => Set.mem_of_indicator_ne_zero hx⟩
-  map_add' f g := Subtype.ext (Set.indicator_add _ f g)
-  map_smul' c f := Subtype.ext (Set.indicator_const_smul _ c f)
+  toFun f := ⟨fun x => if 0 < x 0 then f x else 0, fun x hx => by
+    by_contra h
+    exact hx (if_neg fun h' => h ((mem_positiveTimeHalfSpace x).2 h'))⟩
+  map_add' f g := by
+    refine Subtype.ext (funext fun x => ?_)
+    change (if 0 < x 0 then f x + g x else 0) =
+      (if 0 < x 0 then f x else 0) + (if 0 < x 0 then g x else 0)
+    split_ifs
+    · rfl
+    · rw [add_zero]
+  map_smul' c f := by
+    refine Subtype.ext (funext fun x => ?_)
+    change (if 0 < x 0 then c * f x else 0) = c * (if 0 < x 0 then f x else 0)
+    split_ifs
+    · rfl
+    · rw [mul_zero]
 
-theorem positiveTimePart_coe (f : positiveTimeTestFunctions) : positiveTimePart f.1 = f :=
-  Subtype.ext (Set.indicator_eq_self.2 fun x hx => f.2 x hx)
+theorem positiveTimePart_coe (f : positiveTimeTestFunctions) : positiveTimePart f.1 = f := by
+  refine Subtype.ext (funext fun x => ?_)
+  change (if 0 < x 0 then f.1 x else 0) = f.1 x
+  by_cases h : 0 < x 0
+  · rw [if_pos h]
+  · rw [if_neg h]
+    by_contra h'
+    exact h ((mem_positiveTimeHalfSpace x).1 (f.2 x fun h0 => h' h0.symm))
 
 theorem comp_reflection_twice (f : EuclideanSpace ℝ (Fin 4) → ℝ) :
     (f ∘ euclideanTimeReflection) ∘ euclideanTimeReflection = f := by
@@ -931,7 +941,7 @@ theorem exponential_isEnergy (m : ℝ) (hm : 0 ≤ m)
     (x : OSHilbertSpace (exponentialReflectionPositive m)) :
     (exponentialDomain m hm).transfer.IsEnergy x (m • x) := by
   have d : HasDerivAt (fun t : ℝ => Real.exp (-(m * t))) (-m) 0 := by
-    simpa using (((hasDerivAt_id (0 : ℝ)).const_mul m).neg).exp
+    simpa using (((hasDerivAt_id (0 : ℝ)).const_mul m).fun_neg).exp
   have l := (d.tendsto_slope_zero_right.smul_const x).neg
   rw [neg_smul, neg_neg] at l
   refine l.congr' ?_
