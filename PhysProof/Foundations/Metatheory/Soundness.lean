@@ -82,10 +82,6 @@ theorem IsDefEq.uniq_of_uniqueTypingConjecture (env : VEnv) (n : Nat) (ctx : VCt
       Lean4LeanAdapter.toDmLevel_ofDmLevel] using hl
   exact ⟨_, h.hasType_left, h.hasType_right, h⟩
 
-axiom typeCheck_sound (env : VEnv) (decl : VConstant) (fuel : Nat) :
-    typeCheck env decl fuel = .accepted →
-    ∃ u : VLevel, HasType env decl.uvars [] decl.type (VExpr.sort u)
-
 private def cantorPair (a b : Nat) : Nat := (a + b) * (a + b + 1) / 2 + b
 
 private def encodeNatList : List Nat → Nat

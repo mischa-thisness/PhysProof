@@ -187,8 +187,7 @@ def gaugePrivateUnlistedAxioms : List String :=
   []
 
 def metatheoryUnlistedAxioms : List String :=
-  [ "typeCheck_sound",
-    "correspondence_falsifier_specified_to_H1",
+  [ "correspondence_falsifier_specified_to_H1",
     "correspondence_falsifier_axiom_discharged_to_H2"
   ]
 
@@ -199,7 +198,6 @@ def unlistedLiveAxiomItems : List String :=
   [
     "OSHamiltonian_axiom",
     "compact_simple_classification",
-    "typeCheck_sound",
     "correspondence_falsifier_specified_to_H1",
     "correspondence_falsifier_axiom_discharged_to_H2"
   ]

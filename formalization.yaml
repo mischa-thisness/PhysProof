@@ -152,7 +152,6 @@ status:
     - PhysProof.HolographicEntropy.HolographicPrincipleHolds.placeholder
     - PhysProof.Metatheory.SheafOfSorries.correspondence_falsifier_axiom_discharged_to_H2
     - PhysProof.Metatheory.SheafOfSorries.correspondence_falsifier_specified_to_H1
-    - PhysProof.Metatheory.typeCheck_sound
     - PhysProof.Pregeometry.BDActionContinuumLimitHolds.placeholder
     - PhysProof.Pregeometry.BarrettCraneAmplitudeHolds.placeholder
     - PhysProof.Pregeometry.BitCountDeterminesDimensionHolds.placeholder

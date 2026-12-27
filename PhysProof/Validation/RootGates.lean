@@ -27,6 +27,7 @@ assert_axiom_carriers_confined
   PhysProof.grand_unified_proof_su5_unconditional
 
 assert_axiom_retired "PhysProof.os_reconstruction_family_axiom"
+assert_axiom_retired "PhysProof.Metatheory.typeCheck_sound"
 
 assert_axiom_carriers_confined
   PhysProof.RiemannHypothesis.riemann_hypothesis_axiom to
@@ -295,9 +296,6 @@ This linter can be disabled with `@[nolint unusedPhysicsDataBinder]`. -/
 -- PhysProof.Foundations.Metatheory.SheafOfSorries
 #check PhysProof.Metatheory.SheafOfSorries.correspondence_falsifier_specified_to_H1 /- explicit non-Prop data/type binder(s) never used in body or conclusion: `G`, `classify` -/
 #check PhysProof.Metatheory.SheafOfSorries.correspondence_falsifier_axiom_discharged_to_H2 /- explicit non-Prop data/type binder(s) never used in body or conclusion: `G`, `classify` -/
-
--- PhysProof.Foundations.Metatheory.Soundness
-#check PhysProof.Metatheory.typeCheck_sound /- explicit non-Prop data/type binder(s) never used in body or conclusion: `fuel` -/
 
 -- PhysProof.Geometry.FiberBundle.AssociatedBundle
 #check @PhysProof.CovariantDerivativeAssoc /- explicit non-Prop data/type binder(s) never used in body or conclusion: `PB` -/
