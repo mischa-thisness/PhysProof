@@ -35,9 +35,9 @@ private lemma prod_character (n : Fin 5 → ℕ) (h : Fin 5 → SU2) (s t : Fin 
   refine Finset.sum_congr rfl fun v _ => ?_
   rw [prod_sum_univ]
   refine Finset.sum_congr rfl fun v' _ => ?_
-  rw [Finset.prod_mul_distrib]
-  congr 1
-  exact prod_shift (fun k U => star (normalizedMatrix (n k) U (v k) (v' k))) h s t hst
+  exact Finset.prod_mul_distrib.trans (congrArg
+    (fun z : ℂ => (∏ k, normalizedMatrix (n k) (h k) (v k) (v' k)) * z)
+    (prod_shift (fun k U => star (normalizedMatrix (n k) U (v k) (v' k))) h s t hst))
 
 abbrev PentagonIndex (a b : Fin 5 → ℕ) :=
   (((k : Fin 5) → Fin (a k + 1)) × ((k : Fin 5) → Fin (a k + 1))) ×
