@@ -2,6 +2,7 @@ import PhysProof.Linter
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Physics.QFT.Constructive.LatticeContinuumSymmetry
 import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
+import Mathlib.MeasureTheory.Function.Floor
 import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import Mathlib.Util.AssertNoSorry
@@ -149,7 +150,9 @@ theorem schwartz_lattice_sum_tendsto_integral {ι : Type*} {l : Filter ι} [l.Is
   have hle : ∀ᶠ i in l, a i ≤ 1 := ha.eventually_le_const one_pos
   have key : Tendsto (fun i => ∫ x, h (latticeVector (a i) (latticeCell (a i) x))) l
       (𝓝 (∫ x, h x)) := by
-    refine tendsto_integral_filter_of_dominated_convergence _
+    refine tendsto_integral_filter_of_dominated_convergence
+      (fun x => ((d + 2 : ℝ) ^ (d + 1) * (2 ^ (d + 1) * riemannSeminorm d h)) *
+        (1 + ‖x‖) ^ (-((d : ℝ) + 1)))
       (Eventually.of_forall fun i => measurable_schwartz_latticeCell (a i) h) ?_
       ((integrable_riemannWeight d).const_mul _) (Eventually.of_forall fun x => ?_)
     · filter_upwards [hpos, hle] with i h1 h2
