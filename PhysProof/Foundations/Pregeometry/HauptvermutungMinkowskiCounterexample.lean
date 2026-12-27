@@ -49,7 +49,7 @@ noncomputable def chainEmbedding {C : Type} [CausalSet C] (g : C ↪o ℝ) :
   map := fun k => timeEvent (g k)
   injective := timeEvent_injective.comp g.injective
   order_preserving := fun k l =>
-    (g.le_iff_le (x := k) (y := l)).symm.trans (timeEvent_precedes_iff (g k) (g l)).symm
+    (g.le_iff_le (a := k) (b := l)).symm.trans (timeEvent_precedes_iff (g k) (g l)).symm
 
 noncomputable def lineEmbedding {C : Type} [CausalSet C] (g : C ↪o ℝ) :
     FaithfulEmbedding C timeLineManifold where
@@ -103,13 +103,12 @@ theorem no_causalIso_of_accelerating {F : MinkowskiSpace ≃ MinkowskiSpace} (hF
 theorem hauptvermutung_fails_without_density_minkowski :
     (∃ e₁ e₂ : FaithfulEmbedding ℕ minkowskiManifold,
       ¬ ∃ F : MinkowskiSpace ≃ MinkowskiSpace, IsCausalIso F ∧ ∀ k, F (e₁.map k) = e₂.map k) ∧
-    Nonempty (FaithfulEmbedding ℕ minkowskiManifold) ∧
     Nonempty (FaithfulEmbedding ℕ timeLineManifold) ∧
     minkowskiManifold.dim ≠ timeLineManifold.dim ∧
     ¬ ∃ f : minkowskiManifold.carrier ≃ timeLineManifold.carrier, ∀ p q,
       minkowskiManifold.causalOrder p q ↔ timeLineManifold.causalOrder (f p) (f q) :=
   ⟨⟨chainEmbedding uniformClock, chainEmbedding acceleratingClock,
-    fun ⟨_, hF, h⟩ => no_causalIso_of_accelerating hF fun k _ => h k⟩, ⟨chainEmbedding uniformClock⟩,
+    fun ⟨_, hF, h⟩ => no_causalIso_of_accelerating hF fun k _ => h k⟩,
     ⟨lineEmbedding uniformClock⟩, by simp [minkowskiManifold, timeLineManifold],
     no_causal_equiv_minkowski_timeLine⟩
 

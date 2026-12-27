@@ -53,8 +53,8 @@ theorem IsOrthochronousLorentz.abs_det {L : MinkowskiSpace →ₗ[ℝ] Minkowski
   rw [Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose, LinearMap.det_toMatrix'] at h2
   have h4 : LinearMap.det L ^ 2 = 1 := by
     linear_combination minkowskiMetric.det * h2 + (1 - LinearMap.det L ^ 2) * h3
-  rwa [← sq_abs, sq_eq_one_iff_of_ne_neg_one (by have := abs_nonneg (LinearMap.det L); linarith)]
-    at h4
+  rw [← sq_abs] at h4
+  exact (pow_eq_one_iff_of_nonneg (abs_nonneg _) two_ne_zero).1 h4
 
 theorem volume_causalDiamond_lorentz_dilation {F : MinkowskiSpace ≃ MinkowskiSpace}
     (hF : IsCausalIso F) {c : ℝ} (hc : 0 < c) {L : MinkowskiSpace →ₗ[ℝ] MinkowskiSpace}
@@ -118,7 +118,7 @@ theorem hauptvermutung_minkowski_dense_limit_of_diamond_volume (hx : DenseRange 
   have h5 : c = 1 := (pow_eq_one_iff_of_nonneg hc.le (by norm_num)).1 h4
   exact ⟨L, hL, a, fun v => by rw [h, h5, one_smul]⟩
 
-def diamondCount (x : ι → MinkowskiSpace) (S : Finset ι) (i j : ι) : ℕ :=
+noncomputable def diamondCount (x : ι → MinkowskiSpace) (S : Finset ι) (i j : ι) : ℕ :=
   {k | k ∈ S ∧ x k ∈ causalDiamond (x i) (x j)}.ncard
 
 theorem diamondCount_eq_of_same_order
@@ -151,9 +151,10 @@ theorem exists_hasDiamondDensity {x : ℕ → MinkowskiSpace} {i j : ℕ}
     (volume (causalDiamond (x i) (x j))).toReal, ?_⟩
   refine tendsto_const_nhds.congr' ?_
   filter_upwards [eventually_gt_atTop i] with N hN
-  have h1 : 0 < diamondCount x (Finset.range N) i j := by
-    refine (Set.ncard_pos ((Finset.range N).finite_toSet.subset fun k hk => hk.1)).2
-      ⟨i, Finset.mem_range.2 hN, minkowskiPrecedes_refl _, hij.precedes⟩
+  have hfin : {k | k ∈ Finset.range N ∧ x k ∈ causalDiamond (x i) (x j)}.Finite :=
+    (Finset.range N).finite_toSet.subset fun _ hk => And.left hk
+  have h1 : 0 < diamondCount x (Finset.range N) i j :=
+    (Set.ncard_pos hfin).2 ⟨i, Finset.mem_range.2 hN, minkowskiPrecedes_refl _, hij.precedes⟩
   have h2 : (diamondCount x (Finset.range N) i j : ℝ) ≠ 0 := Nat.cast_ne_zero.2 h1.ne'
   field_simp
 
