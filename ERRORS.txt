@@ -1,0 +1,39 @@
+branch claude/burst-curved-link
+commit b805ea7acbf10c076c56212fd6c69277cca6c7c4
+base   ebddd9989b53157e9e1cf3fe6e5105c85e26eff4
+
+PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerTwoDimensionalDAlembertian.lean
+PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerTwoDimensionalIntegrals.lean
+PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerTwoDimensionalLimit.lean
+PASS    PhysProof/Foundations/Pregeometry/ConformallyFlatDAlembertian.lean
+PASS    PhysProof/Foundations/Pregeometry/ConformallyFlatGeometry.lean
+PASS    PhysProof/Foundations/Pregeometry/ConformallyFlatHeadline.lean
+PASS    PhysProof/Foundations/Pregeometry/ConformallyFlatLayerConcentration.lean
+PASS    PhysProof/Foundations/Pregeometry/ConformallyFlatLayerIBP.lean
+PASS    PhysProof/Foundations/Pregeometry/ConformallyFlatLayerIntegral.lean
+PASS    PhysProof/Foundations/Pregeometry/ConformallyFlatLayerKernel.lean
+PASS    PhysProof/Foundations/Pregeometry/ConformallyFlatLayerLimit.lean
+PASS    PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean
+PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalCurvature.lean
+PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalCurvatureAgreement.lean
+PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalCurvatureNaturality.lean
+PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalFunctor.lean
+PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalMorphism.lean
+PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRegion.lean
+PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalRescaling.lean
+PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/ConformalSmoothSpacetime.lean
+PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/GreenHyperbolicFunctor.lean
+PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/KleinGordonFunctor.lean
+PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/Minkowski2LCQFT.lean
+PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/Minkowski2Wave.lean
+PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/PotentialNoncommutative.lean
+PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/PotentialVolterra.lean
+PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/PotentialWave.lean
+PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/RegionPotentialGreen.lean
+PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/RegionTimeSlice.lean
+PASS    PhysProof/Physics/QFT/LCQFTFreeScalar/WeylAlgebra.lean
+
+passed 30, failed 0, blocked 0 (a file is blocked if a file it imports failed)  34s
+
+
+
