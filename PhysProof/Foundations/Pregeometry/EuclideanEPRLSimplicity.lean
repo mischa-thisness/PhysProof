@@ -659,8 +659,8 @@ theorem weak_simplicity_highest_spin {γ j : ℝ} (hplus : (p : ℝ) = (1 + γ) 
       have h := Matrix.star_mulVec (symmetriser (p + q)) φ
       rw [symmetriser_isHermitian.eq, hP φ hφ] at h
       exact h.symm
-    rw [← Matrix.mulVec_mulVec, hP ψ hψ, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec (star φ) (symmetriser (p + q)),
-      hstar]
+    rw [← Matrix.mulVec_mulVec, hP ψ hψ, ← Matrix.mulVec_mulVec,
+      Matrix.dotProduct_mulVec (star φ) (symmetriser (p + q)), hstar]
   rw [hmat (boost p q a), hmat (rotation p q a), weak_simplicity p q hplus hminus a,
     Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul]
 
