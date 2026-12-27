@@ -343,10 +343,9 @@ theorem broadcastQubit_singleton_meets_half (k : Fin 2) :
     (1 - 1/2) * vonNeumannEntropy mixedQubit
   linarith
 
-def broadcastQubit_strongQD :
-    StrongQuantumDarwinism broadcastQubitSetup (fun k => {k}) (1/2) (1/2) where
+def broadcastQubit_highMutualInfo :
+    HighMutualInfoFragments broadcastQubitSetup (fun k => {k}) (1/2) where
   high_mutual_info := broadcastQubit_singleton_meets_half
-  low_discord := broadcastQubit_singleton_meets_half
 
 end QuantumDarwinism
 
@@ -371,7 +370,7 @@ assert_no_sorry QuantumDarwinism.broadcastQubit_mutualInfo_of_ne
 assert_no_sorry QuantumDarwinism.broadcastQubit_minSufficientFraction
 assert_no_sorry QuantumDarwinism.broadcastQubit_redundancy
 assert_no_sorry QuantumDarwinism.broadcastQubit_singleton_meets_half
-assert_no_sorry QuantumDarwinism.broadcastQubit_strongQD
+assert_no_sorry QuantumDarwinism.broadcastQubit_highMutualInfo
 end PhysProof
 
 namespace PhysProof.QuantumDarwinism
@@ -382,5 +381,5 @@ assert_pure_kernel objectivity_finite_in_bounded_region
 assert_pure_kernel broadcastQubit_objectivity_bound
 assert_pure_kernel broadcastQubit_minSufficientFraction
 assert_pure_kernel broadcastQubit_redundancy
-assert_pure_kernel broadcastQubit_strongQD
+assert_pure_kernel broadcastQubit_highMutualInfo
 end PhysProof.QuantumDarwinism

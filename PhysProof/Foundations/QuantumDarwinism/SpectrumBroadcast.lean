@@ -1,7 +1,7 @@
 import PhysProof.Foundations.QuantumDarwinism.Redundancy
 import Mathlib.Util.AssertNoSorry
 
-/-! Spectrum Broadcast Structures — Defines the structure; its properties are read off from its fields. `quantumDiscord` here is a stand-in that is always zero, and `low_discord` is a bound on mutual information. -/
+/-! Spectrum Broadcast — Defines the structure; its properties are read off from its fields. HighMutualInfoFragments bounds mutual information, not discord. -/
 
 set_option linter.style.longLine false
 
@@ -51,12 +51,10 @@ theorem measOutcomeProb_nonneg
 
 end MeasurementOutcomes
 
-structure StrongQuantumDarwinism {N : ℕ} (setup : QDarwinismSetup N)
-    (fragments : Fin N → Finset (Fin N)) (δ ε : ℝ) where
+structure HighMutualInfoFragments {N : ℕ} (setup : QDarwinismSetup N)
+    (fragments : Fin N → Finset (Fin N)) (δ : ℝ) where
   high_mutual_info : ∀ k : Fin N,
     fragmentMutualInfo setup (fragments k) ≥ (1 - δ) * setup.system_entropy
-  low_discord : ∀ k : Fin N,
-    fragmentMutualInfo setup (fragments k) ≥ (1 - ε) * setup.system_entropy
 
 theorem sbs_characterization
     {d N : ℕ}
