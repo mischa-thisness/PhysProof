@@ -33,9 +33,10 @@ def StronglyCausalAt (g : V → V →L[ℝ] V →L[ℝ] ℝ) (T : V → V) (U : 
 theorem IsFutureTimelike.smul {g : V →L[ℝ] V →L[ℝ] ℝ} {T v : V} (h : IsFutureTimelike g T v)
     {c : ℝ} (hc : 0 < c) : IsFutureTimelike g T (c • v) := by
   constructor
-  · rw [map_smul]
-    change c * g v (c • v) < 0
-    rw [map_smul, smul_eq_mul]
+  · have h1 : g (c • v) v = c * g v v := by
+      rw [map_smul]
+      rfl
+    rw [map_smul, smul_eq_mul, h1]
     exact mul_neg_of_pos_of_neg hc (mul_neg_of_pos_of_neg hc h.1)
   · rw [map_smul, smul_eq_mul]
     exact mul_neg_of_pos_of_neg hc h.2
@@ -105,8 +106,8 @@ theorem eventually_neg_on_future [FiniteDimensional ℝ W] {g : W → W →L[ℝ
   exact neg_of_mul_neg_right h3 hn.le
 
 theorem Chronological.lt_of_neg {g : W → W →L[ℝ] W →L[ℝ] ℝ} {T : W → W} {N : Set W}
-    {l : W →L[ℝ] ℝ} (hl : ∀ y ∈ N, ∀ v, IsFutureTimelike (g y) (T y) v → l v < 0) {p q : W}
-    (h : Chronological g T N p q) : l q < l p := by
+    {l : W →L[ℝ] ℝ} {p q : W} (h : Chronological g T N p q)
+    (hl : ∀ y ∈ N, ∀ v, IsFutureTimelike (g y) (T y) v → l v < 0) : l q < l p := by
   have key : ∀ a b, TimelikeSegment g T N a b → l b < l a := by
     rintro a b ⟨γ, γ', rfl, rfl, -, hγ⟩
     have hd : ∀ s ∈ Icc (0 : ℝ) 1, HasDerivWithinAt (fun s => l (γ s)) (l (γ' s)) (Icc 0 1) s :=
@@ -121,6 +122,36 @@ theorem Chronological.lt_of_neg {g : W → W →L[ℝ] W →L[ℝ] ℝ} {T : W �
   | single h => exact key _ _ h
   | tail _ h ih => exact (key _ _ h).trans ih
 
+theorem nonpos_image_of_chronology [FiniteDimensional ℝ W] {U : Set V} {U' : Set W}
+    {g₁ : V → V →L[ℝ] V →L[ℝ] ℝ} {T₁ : V → V} {g₂ : W → W →L[ℝ] W →L[ℝ] ℝ} {T₂ : W → W}
+    {f : V → W} {A : V →L[ℝ] W} {x : V} (hU : U ∈ 𝓝 x) (hf : HasFDerivAt f A x)
+    (hg₁ : ContinuousAt g₁ x) (hT₁ : ContinuousAt T₁ x)
+    (hg₂ : ContinuousAt g₂ (f x)) (hT₂ : ContinuousAt T₂ (f x)) (hL₂ : IsLorentz (g₂ (f x)))
+    (hTT₂ : g₂ (f x) (T₂ (f x)) (T₂ (f x)) < 0) (hsc : StronglyCausalAt g₂ T₂ U' (f x))
+    (hchr : ∀ p ∈ U, ∀ q ∈ U, Chronological g₁ T₁ U p q → Chronological g₂ T₂ U' (f p) (f q))
+    {w : V} {u : W} (hw : IsFutureTimelike (g₁ x) (T₁ x) w)
+    (hu : IsFutureTimelike (g₂ (f x)) (T₂ (f x)) u) : g₂ (f x) u (A w) ≤ 0 := by
+  obtain ⟨N', hN', hloc⟩ := hsc _ (eventually_neg_on_future hg₂ hT₂ hL₂ hTT₂ hu)
+  have hline : HasDerivAt (fun s : ℝ => x + s • w) w 0 := by
+    simpa using ((hasDerivAt_id (0 : ℝ)).smul_const w).const_add x
+  have hf' : HasFDerivAt f A (x + (0 : ℝ) • w) := by simpa using hf
+  have hfl : HasDerivAt (fun s : ℝ => f (x + s • w)) (A w) 0 := hf'.comp_hasDerivAt 0 hline
+  have hc : Tendsto (fun s : ℝ => f (x + s • w)) (𝓝[>] 0) (𝓝 (f x)) := by
+    have := hfl.continuousAt.tendsto.mono_left (nhdsWithin_le_nhds (s := Ioi 0))
+    simpa using this
+  have hlim := ((g₂ (f x) u).continuous.tendsto _).comp hfl.tendsto_slope_zero_right
+  refine le_of_tendsto hlim ?_
+  filter_upwards [eventually_timelikeSegment hU hg₁ hT₁ hw, hc.eventually hN',
+    self_mem_nhdsWithin] with s hs hsN hs0
+  have hq : x + s • w ∈ U := by
+    obtain ⟨γ, γ', -, h1, -, h2⟩ := hs
+    exact h1 ▸ (h2 1 (right_mem_Icc.2 zero_le_one)).2.1
+  have h4 := hloc _ (mem_of_mem_nhds hN') _ hsN
+    (hchr x (mem_of_mem_nhds hU) _ hq (Relation.TransGen.single hs))
+  have h3 := h4.lt_of_neg (l := g₂ (f x) u) fun y hy => hy.2
+  simp only [Function.comp_apply, zero_add, zero_smul, add_zero, map_smul, map_sub, smul_eq_mul]
+  exact mul_nonpos_of_nonneg_of_nonpos (inv_pos.2 hs0).le (sub_nonpos.2 h3.le)
+
 theorem causal_image_of_chronology [FiniteDimensional ℝ W] {U : Set V} {U' : Set W}
     {g₁ : V → V →L[ℝ] V →L[ℝ] ℝ} {T₁ : V → V} {g₂ : W → W →L[ℝ] W →L[ℝ] ℝ} {T₂ : W → W}
     {f : V → W} {A : V →L[ℝ] W} {x : V} (hU : U ∈ 𝓝 x) (hf : HasFDerivAt f A x)
@@ -130,29 +161,9 @@ theorem causal_image_of_chronology [FiniteDimensional ℝ W] {U : Set V} {U' : S
     (hTT₂ : g₂ (f x) (T₂ (f x)) (T₂ (f x)) < 0) (hsc : StronglyCausalAt g₂ T₂ U' (f x))
     (hchr : ∀ p ∈ U, ∀ q ∈ U, Chronological g₁ T₁ U p q → Chronological g₂ T₂ U' (f p) (f q))
     {v : V} (hv : g₁ x v v < 0) : g₂ (f x) (A v) (A v) ≤ 0 := by
-  have main : ∀ w, IsFutureTimelike (g₁ x) (T₁ x) w → g₂ (f x) (A w) (A w) ≤ 0 := by
-    intro w hw
-    refine hL₂.causal_of_forall_future hTT₂ fun u hu hTu => ?_
-    obtain ⟨N', hN', hloc⟩ := hsc _ (eventually_neg_on_future hg₂ hT₂ hL₂ hTT₂ ⟨hu, hTu⟩)
-    have hline : HasDerivAt (fun s : ℝ => x + s • w) w 0 := by
-      simpa using ((hasDerivAt_id (0 : ℝ)).smul_const w).const_add x
-    have hf' : HasFDerivAt f A (x + (0 : ℝ) • w) := by simpa using hf
-    have hfl : HasDerivAt (fun s : ℝ => f (x + s • w)) (A w) 0 := hf'.comp_hasDerivAt 0 hline
-    have hc : Tendsto (fun s : ℝ => f (x + s • w)) (𝓝[>] 0) (𝓝 (f x)) := by
-      have := hfl.continuousAt.tendsto.mono_left (nhdsWithin_le_nhds (s := Ioi 0))
-      simpa using this
-    have hlim := ((g₂ (f x) u).continuous.tendsto _).comp hfl.tendsto_slope_zero_right
-    refine le_of_tendsto hlim ?_
-    filter_upwards [eventually_timelikeSegment hU hg₁ hT₁ hw, hc.eventually hN',
-      self_mem_nhdsWithin] with s hs hsN hs0
-    have hq : x + s • w ∈ U := by
-      obtain ⟨γ, γ', -, h1, -, h2⟩ := hs
-      exact h1 ▸ (h2 1 (right_mem_Icc.2 zero_le_one)).2.1
-    have h4 := hloc _ (mem_of_mem_nhds hN') _ hsN
-      (hchr x (mem_of_mem_nhds hU) _ hq (Relation.TransGen.single hs))
-    have h3 := h4.lt_of_neg (l := g₂ (f x) u) fun y hy => hy.2
-    simp only [Function.comp_apply, zero_add, zero_smul, add_zero, map_smul, map_sub, smul_eq_mul]
-    exact mul_nonpos_of_nonneg_of_nonpos (inv_pos.2 hs0).le (sub_nonpos.2 h3.le)
+  have main : ∀ w, IsFutureTimelike (g₁ x) (T₁ x) w → g₂ (f x) (A w) (A w) ≤ 0 := fun w hw =>
+    hL₂.causal_of_forall_future hTT₂ fun u hu hTu =>
+      nonpos_image_of_chronology hU hf hg₁ hT₁ hg₂ hT₂ hL₂ hTT₂ hsc hchr hw ⟨hu, hTu⟩
   have hv0 : v ≠ 0 := by
     rintro rfl
     simp at hv
