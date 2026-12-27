@@ -51,6 +51,8 @@ theorem VanishBeyond.eq_zero {R : ℝ} {f : ℝ × ℝ → ℝ} (h : VanishBeyon
     (hp : 0 ≤ p) (hq : 0 ≤ q) (hR : R ≤ p ∨ R ≤ q) : f (p, q) = 0 :=
   (h p q hp hq hR).eq_of_nhds
 
+attribute [local irreducible] dP dQ
+
 theorem parts_zero {u u' v v' : ℝ → ℝ} {R : ℝ} (hu : ∀ x, HasDerivAt u (u' x) x)
     (hv : ∀ x, HasDerivAt v (v' x) x) (cu : Continuous u') (cv : Continuous v')
     (hR : u R = 0) (h0 : v 0 = 0) :
@@ -108,7 +110,6 @@ theorem square_term_q {Ψ : ℝ × ℝ → ℝ} (hΨ : ContDiff ℝ ∞ Ψ) {R :
     ← intervalIntegral.integral_const_mul]
   congr 1
   refine intervalIntegral.integral_congr fun p _ => ?_
-  dsimp only
   rw [← intervalIntegral.integral_const_mul]
   refine intervalIntegral.integral_congr fun q _ => ?_
   simp only [primThree, squareWeight]
@@ -135,7 +136,6 @@ theorem square_term_p {Ψ : ℝ × ℝ → ℝ} (hΨ : ContDiff ℝ ∞ Ψ) {R :
       (hz.dP.dP.eq_zero hR hq.1 (Or.inl le_rfl)) N q
     rw [← h]
     refine intervalIntegral.integral_congr fun p _ => ?_
-    dsimp only
     rw [show N * p * q = N * q * p by ring]
   rw [hsw, intervalIntegral.integral_congr hin, coneMass, intervalIntegral.integral_neg, mul_neg,
     ← intervalIntegral.integral_const_mul]
@@ -145,6 +145,29 @@ theorem square_term_p {Ψ : ℝ × ℝ → ℝ} (hΨ : ContDiff ℝ ∞ Ψ) {R :
   rw [← intervalIntegral.integral_const_mul]
   refine intervalIntegral.integral_congr fun q _ => ?_
   simp only [primThree, squareWeight]
+  ring
+
+theorem cross_scale (Ψ : ℝ × ℝ → ℝ) (R N : ℝ) :
+    (∫ p in (0 : ℝ)..R, ∫ q in (0 : ℝ)..R,
+    Ψ (p, q) * (N ^ 2 * (p * q) * nullK (N * p * q))) =
+    N ^ 2 * ∫ p in (0 : ℝ)..R, ∫ q in (0 : ℝ)..R, Ψ (p, q) * (p * q * nullK (N * p * q)) := by
+  rw [← intervalIntegral.integral_const_mul]
+  refine intervalIntegral.integral_congr fun p _ => ?_
+  dsimp only
+  rw [← intervalIntegral.integral_const_mul]
+  refine intervalIntegral.integral_congr fun q _ => ?_
+  dsimp only
+  ring
+
+theorem coneMass_cross (F : ℝ × ℝ → ℝ) (R N : ℝ) :
+    coneMass crossWeight (F) R N =
+    N * ∫ p in (0 : ℝ)..R, ∫ q in (0 : ℝ)..R, F (p, q) * crossThree N p q := by
+  rw [coneMass, ← intervalIntegral.integral_const_mul]
+  refine intervalIntegral.integral_congr fun p _ => ?_
+  dsimp only
+  rw [← intervalIntegral.integral_const_mul]
+  refine intervalIntegral.integral_congr fun q _ => ?_
+  simp only [crossThree, crossWeight]
   ring
 
 theorem cross_term {Ψ : ℝ × ℝ → ℝ} (hΨ : ContDiff ℝ ∞ Ψ) {R : ℝ} (hR : 0 ≤ R)
@@ -203,8 +226,8 @@ theorem cross_term {Ψ : ℝ × ℝ → ℝ} (hΨ : ContDiff ℝ ∞ Ψ) {R : �
     refine Continuous.intervalIntegrable ?_ _ _
     refine intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' ?_ 0 R
     change Continuous fun x : ℝ × ℝ => dP (dQ Ψ) (x.2, x.1) * crossTwo N x.2 x.1
-    exact (h2.continuous.comp (by fun_prop)).mul
-      (c2.comp (by fun_prop : Continuous fun x : ℝ × ℝ => (x.2, x.1)))
+    have hs : Continuous fun x : ℝ × ℝ => (x.2, x.1) := by fun_prop
+    exact (h2.continuous.comp hs).mul (c2.comp hs)
   have hA : (∫ p in (0 : ℝ)..R, ∫ q in (0 : ℝ)..R,
       Ψ (p, q) * (N ^ 2 * (p * q) * nullK (N * p * q))) =
       -(Ψ (0, 0) / 12) - ∫ p in (0 : ℝ)..R, ∫ q in (0 : ℝ)..R,
@@ -214,27 +237,8 @@ theorem cross_term {Ψ : ℝ × ℝ → ℝ} (hΨ : ContDiff ℝ ∞ Ψ) {R : �
       intervalIntegral.integral_const_mul, hedge, ← hsw2, intervalIntegral.integral_congr hlast,
       intervalIntegral.integral_neg]
     ring
-  have hB : (∫ p in (0 : ℝ)..R, ∫ q in (0 : ℝ)..R,
-      Ψ (p, q) * (N ^ 2 * (p * q) * nullK (N * p * q))) =
-      N ^ 2 * ∫ p in (0 : ℝ)..R, ∫ q in (0 : ℝ)..R, Ψ (p, q) * (p * q * nullK (N * p * q)) := by
-    rw [← intervalIntegral.integral_const_mul]
-    refine intervalIntegral.integral_congr fun p _ => ?_
-    dsimp only
-    rw [← intervalIntegral.integral_const_mul]
-    refine intervalIntegral.integral_congr fun q _ => ?_
-    dsimp only
-    ring
-  have hC : coneMass crossWeight (dQ (dP (dQ Ψ))) R N =
-      N * ∫ p in (0 : ℝ)..R, ∫ q in (0 : ℝ)..R, dQ (dP (dQ Ψ)) (p, q) * crossThree N p q := by
-    rw [coneMass, ← intervalIntegral.integral_const_mul]
-    refine intervalIntegral.integral_congr fun p _ => ?_
-    dsimp only
-    rw [← intervalIntegral.integral_const_mul]
-    refine intervalIntegral.integral_congr fun q _ => ?_
-    simp only [crossThree, crossWeight]
-    ring
-  rw [hC]
-  have h := hB.symm.trans hA
+  rw [coneMass_cross]
+  have h := (cross_scale Ψ R N).symm.trans hA
   linear_combination N * h
 
 theorem nullMean_eq {Ψ : ℝ × ℝ → ℝ} (hΨ : ContDiff ℝ ∞ Ψ) {R : ℝ} (hR : 0 ≤ R)
