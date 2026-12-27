@@ -1,5 +1,6 @@
 import PhysProof.Linter
 import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
+import Mathlib.MeasureTheory.Function.Floor
 import PhysProof.Physics.QFT.Constructive.LatticeFreeFieldEuclideanLimitPropagator
 
 /-! Lattice Free Field, Riemann Sums — Sums of a decaying continuous function over a cubic lattice, times the cell volume, tend to its integral as the spacing goes to zero. -/
@@ -111,10 +112,6 @@ theorem integrable_decayWeight (d : ℕ) : Integrable (decayWeight d) := by
   refine h.congr (Eventually.of_forall fun x => ?_)
   simp only [decayWeight]
   rw [Real.rpow_neg (by positivity), Real.rpow_natCast]
-
-theorem continuous_decayWeight (d : ℕ) : Continuous (decayWeight d) := by
-  unfold decayWeight
-  exact Continuous.inv₀ (by fun_prop) fun x => by positivity
 
 variable {h : Space d → ℂ} {C : ℝ}
 
