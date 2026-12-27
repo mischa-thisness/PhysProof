@@ -137,7 +137,8 @@ theorem latticeWeight_tendsto (hm : 0 < m) (p : Space d) :
     Tendsto (fun a : ℝ => latticeWeight a m p) (𝓝[>] 0) (𝓝 (continuumWeight m p)) := by
   have h : Tendsto (fun a : ℝ => (latticeSymbol a p + m ^ 2)⁻¹) (𝓝[>] 0)
       (𝓝 (continuumWeight m p)) :=
-    ((latticeSymbol_tendsto p).add_const _).inv₀ (by positivity)
+    ((latticeSymbol_tendsto p).add_const (m ^ 2)).inv₀
+      (by positivity : ‖p‖ ^ 2 + m ^ 2 ≠ 0)
   refine h.congr' ?_
   filter_upwards [eventually_mem_brillouinZone p] with a ha
   exact (Set.indicator_of_mem ha _).symm
