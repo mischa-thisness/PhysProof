@@ -136,8 +136,8 @@ theorem heightRank_lt_iff {n : ℕ} {P : PartialOrder (Fin n)} (hP : IsTotalOrde
   refine ⟨fun h => ?_, heightRank_lt P⟩
   rcases totalOrder_trichotomy hP x y with h1 | h1 | h1
   · exact h1
-  · exact absurd h (by rw [h1]; exact lt_irrefl _)
-  · exact absurd h (lt_asymm (heightRank_lt P h1))
+  · exact absurd (congrArg (heightRank P) h1) (ne_of_lt h)
+  · exact (Nat.lt_asymm (Fin.lt_def.mp h) (Fin.lt_def.mp (heightRank_lt P h1))).elim
 
 theorem totalOrder_ncard_le (n : ℕ) :
     {P : PartialOrder (Fin n) | IsTotalOrder P}.ncard ≤ n.factorial := by
