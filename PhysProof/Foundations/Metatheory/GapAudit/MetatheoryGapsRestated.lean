@@ -5,7 +5,7 @@ import PhysProof.Foundations.Metatheory.GlobalWorkspace
 import PhysProof.Foundations.InformationThermodynamics.GaiaSimulation
 import PhysProof.Foundations.Metatheory.PvsNPCompiled
 
-/-! Metatheory gaps restated — non-vacuous restatements of the empty metatheory gaps that the project's definitions can express -/
+/-! Metatheory gaps restated — Non-vacuous restatements of the empty metatheory gaps that the project definitions can express. -/
 
 namespace PhysProof.GapAudit.Restated
 

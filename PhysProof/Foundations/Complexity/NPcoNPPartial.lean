@@ -3,7 +3,7 @@ import PhysProof.Foundations.Complexity.PolyTimeClosure
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! P versus NP, a partial reduction (NP ≠ coNP implies P ≠ NP) — If NP is not closed under complement then P ≠ NP; the converse direction and P ≠ NP itself stay open. -/
+/-! NP versus coNP partial reduction — If NP is not closed under complement then P ≠ NP; P ≠ NP itself stays open. -/
 
 set_option linter.style.longLine false
 
