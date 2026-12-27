@@ -1,11 +1,11 @@
 branch claude/burst-axioms-b
-commit 256648346a1e4df98e0979560d501604b8c3632a
+commit c338bc6bbf81438ffd1a22542e2bb3ab08570fa6
 base   87dc11c5903f862425c62882127b18f743f641ce
 
 PASS    PhysProof/Algebra/LieGroup/DynkinRootSystems.lean
 PASS    PhysProof/Analysis/FunctionalIntegral/OSTransferSemigroup.lean
 PASS    PhysProof/Foundations/Pregeometry/EdmondsSpinHalfLimit.lean
-PASS    PhysProof/Foundations/Pregeometry/EuclideanEPRLSimplicity.lean
+FAIL    PhysProof/Foundations/Pregeometry/EuclideanEPRLSimplicity.lean
 PASS    PhysProof/Foundations/Pregeometry/QuantumDimensionRegularization.lean
 PASS    PhysProof/Foundations/Pregeometry/ReggeGaussBonnet.lean
 PASS    PhysProof/Foundations/Pregeometry/ReggeHolonomyAction.lean
@@ -20,7 +20,28 @@ PASS    PhysProof/Targets/CircularEnsemblePairCorrelation.lean
 PASS    PhysProof/Targets/GaudinIntegration.lean
 PASS    PhysProof/Targets/ZetaRealSegment.lean
 
-passed 17, failed 0, blocked 0 (a file is blocked if a file it imports failed)  20s
+passed 16, failed 1, blocked 0 (a file is blocked if a file it imports failed)  49s
 
 
+error: PhysProof/Foundations/Pregeometry/EuclideanEPRLSimplicity.lean:806:58: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (Equiv.swap ?i ?j) ((Equiv.swap ?i ?j) ?a)
+in the target expression
+  i = (Equiv.swap ((Equiv.swap k l) i) l) ((Equiv.swap k l) i)
 
+p q : ℕ
+hp : 0 < p
+hq : 0 < q
+c : ℂ
+h : boost p q 2 * symmetriser (p + q) = c • (rotation p q 2 * symmetriser (p + q))
+k : Fin (p + q) := ⟨0, ⋯⟩
+l : Fin (p + q) := ⟨p, ⋯⟩
+hkL : k ∈ leftBlock p q
+hkR : k ∉ rightBlock p q
+hlL : l ∉ leftBlock p q
+hlR : l ∈ rightBlock p q
+i : Fin (p + q)
+hi : (Equiv.swap k l) i = k
+⊢ i = (Equiv.swap ((Equiv.swap k l) i) l) ((Equiv.swap k l) i)
+error: PhysProof/Foundations/Pregeometry/EuclideanEPRLSimplicity.lean:907:0: strong_simplicity_fails contains sorry
+error: PhysProof/Foundations/Pregeometry/EuclideanEPRLSimplicity.lean:920:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.EuclideanEPRL.strong_simplicity_fails' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: build failed
