@@ -4,7 +4,7 @@ import Mathlib.MeasureTheory.Integral.Gamma
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Measure.Lebesgue.Integral
 
-/-! Persistence of counting noise — For a centred Gaussian pair with covariance `c / V₂`, the chance that the earlier value stays within a fraction `ε` of the later one is `2/π * arctan (ε / √(V₂/V₁ - 1))`, whatever `c` is. -/
+/-! Persistence of counting noise — A centred Gaussian pair with variances `c / V₁`, `c / V₂` and covariance `c / V₂` stays within a fraction `ε` with probability `2/π * arctan (ε / √(V₂/V₁ - 1))`, for every strength `c`. -/
 
 open MeasureTheory ProbabilityTheory Real Set
 open scoped NNReal ENNReal
