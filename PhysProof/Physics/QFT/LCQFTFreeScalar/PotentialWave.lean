@@ -76,15 +76,18 @@ theorem box2_comp_neg (φ : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
   have hT : ∀ ψ : ℝ × ℝ → ℝ, ∀ v q : ℝ × ℝ,
       fderiv ℝ (fun r => ψ (-r)) q v = -fderiv ℝ ψ (-q) v := by
     intro ψ v q
-    rw [fderiv_comp_neg]
+    have h := fderiv_comp_smul (𝕜 := ℝ) (f := ψ) (x := q) (-1 : ℝ)
+    simp only [neg_one_smul] at h
+    rw [h]
     rfl
   have hTT : ∀ v : ℝ × ℝ, fderiv ℝ (fun r => fderiv ℝ (fun s => φ (-s)) r v) p v =
       fderiv ℝ (fun r => fderiv ℝ φ r v) (-p) v := by
     intro v
     have hrew : (fun r => fderiv ℝ (fun s => φ (-s)) r v) =
         fun r => (fun s => -fderiv ℝ φ s v) (-r) := funext fun r => hT φ v r
-    rw [hrew, hT (fun s => -fderiv ℝ φ s v) v p, fderiv_fun_neg]
-    simp
+    have hn : fderiv ℝ (fun s => -fderiv ℝ φ s v) (-p) = -fderiv ℝ (fun s => fderiv ℝ φ s v) (-p) :=
+      fderiv_neg
+    rw [hrew, hT (fun s => -fderiv ℝ φ s v) v p, hn, ContinuousLinearMap.neg_apply, neg_neg]
   change fderiv ℝ (fun r => fderiv ℝ (fun s => φ (-s)) r (1, 0)) p (1, 0) -
       fderiv ℝ (fun r => fderiv ℝ (fun s => φ (-s)) r (0, 1)) p (0, 1) = _
   rw [hTT, hTT]
