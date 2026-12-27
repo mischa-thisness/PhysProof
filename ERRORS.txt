@@ -1,5 +1,5 @@
 branch claude/burst-axioms-a
-commit 15b4a82dc108640f2e6ebe62d6c6099bf5f4fc14
+commit 5ad80f3f90bfc74012637be2b3d27959757b0b65
 base   87dc11c5903f862425c62882127b18f743f641ce
 
 PASS    PhysProof/CategoryTheory/CechSetCohomologyTriviality.lean
@@ -62,6 +62,7 @@ PASS    PhysProof/Physics/Gravity/NullConeConformalDeSitter.lean
 PASS    PhysProof/Physics/Gravity/NullConeConformalField.lean
 PASS    PhysProof/Physics/Gravity/NullConeConformalIff.lean
 PASS    PhysProof/Physics/Gravity/NullConeConformalSignature.lean
+BLOCKED PhysProof/Physics/QFT/Constructive/HypercubicLatticeCounterexample.lean  by PhysProof.Physics.QFT.Constructive.SchwartzLatticeRiemannSum
 PASS    PhysProof/Physics/QFT/Constructive/HypercubicLimitCounterexample.lean
 PASS    PhysProof/Physics/QFT/Constructive/HypercubicRotationDensity.lean
 PASS    PhysProof/Physics/QFT/Constructive/LatticeContinuumSymmetry.lean
@@ -80,7 +81,7 @@ PASS    PhysProof/Physics/QFT/Constructive/PythagoreanRotationSymmetry.lean
 PASS    PhysProof/Physics/QFT/Constructive/SchwartzEuclideanOrbit.lean
 FAIL    PhysProof/Physics/QFT/Constructive/SchwartzLatticeRiemannSum.lean
 
-passed 75, failed 2, blocked 0 (a file is blocked if a file it imports failed)  24s
+passed 75, failed 2, blocked 1 (a file is blocked if a file it imports failed)  20s
 
 
 info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiCounterexample.lean:41:2: Try this:
@@ -99,35 +100,22 @@ info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:1
 uses `this`, which was modified by the flexible tactic `simp` on line 111!
 info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:115:6: `exact hs.ne' this`
 uses `this`, which was modified by the flexible tactic `simp` on line 114!
-error: PhysProof/Physics/QFT/Constructive/SchwartzLatticeRiemannSum.lean:21:41: Unknown constant `Int.measurable_floor.comp`
-error: PhysProof/Physics/QFT/Constructive/SchwartzLatticeRiemannSum.lean:154:46: don't know how to synthesize placeholder for argument `c`
-context:
-d : ℕ
-ι : Type u_1
-l : Filter ι
-inst✝ : l.IsCountablyGenerated
-a : ι → ℝ
-ha : Tendsto a l (𝓝 0)
-hpos : ∀ᶠ (i : ι) in l, 0 < a i
-h : 𝓢(EuclideanSpace ℝ (Fin d), ℂ)
-hle : ∀ᶠ (i : ι) in l, a i ≤ 1
-⊢ ℝ
-error: PhysProof/Physics/QFT/Constructive/SchwartzLatticeRiemannSum.lean:152:60: don't know how to synthesize placeholder for argument `bound`
-context:
-d : ℕ
-ι : Type u_1
-l : Filter ι
-inst✝ : l.IsCountablyGenerated
-a : ι → ℝ
-ha : Tendsto a l (𝓝 0)
-hpos : ∀ᶠ (i : ι) in l, 0 < a i
-h : 𝓢(EuclideanSpace ℝ (Fin d), ℂ)
-hle : ∀ᶠ (i : ι) in l, a i ≤ 1
-⊢ EuclideanSpace ℝ (Fin d) → ℝ
-error: PhysProof/Physics/QFT/Constructive/SchwartzLatticeRiemannSum.lean:163:0: schwartz_lattice_sum_tendsto_integral contains sorry
-error: PhysProof/Physics/QFT/Constructive/SchwartzLatticeRiemannSum.lean:164:0: schwartz_lattice_sum_uniform_bound contains sorry
-error: PhysProof/Physics/QFT/Constructive/SchwartzLatticeRiemannSum.lean:165:0: assert_pure_kernel failed: 'PhysProof.Constructive.LatticeContinuum.schwartz_lattice_sum_tendsto_integral' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Physics/QFT/Constructive/SchwartzLatticeRiemannSum.lean:166:0: assert_pure_kernel failed: 'PhysProof.Constructive.LatticeContinuum.schwartz_lattice_sum_uniform_bound' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Physics/QFT/Constructive/SchwartzLatticeRiemannSum.lean:22:32: Application type mismatch: The argument
+  fun i ↦ Measurable.comp Int.measurable_floor ?m.31
+has type
+  ∀ (i : ?m.14), Measurable (Int.floor ∘ ?m.39 i)
+but is expected to have type
+  MeasurableSet ?m.13
+in the application
+  measurable_pi_lambda ?m.12 fun i ↦ Measurable.comp Int.measurable_floor ?m.31
+error: PhysProof/Physics/QFT/Constructive/SchwartzLatticeRiemannSum.lean:161:9: failed to synthesize instance of type class
+  l.NeBot
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+error: PhysProof/Physics/QFT/Constructive/SchwartzLatticeRiemannSum.lean:166:0: schwartz_lattice_sum_tendsto_integral contains sorry
+error: PhysProof/Physics/QFT/Constructive/SchwartzLatticeRiemannSum.lean:167:0: schwartz_lattice_sum_uniform_bound contains sorry
+error: PhysProof/Physics/QFT/Constructive/SchwartzLatticeRiemannSum.lean:168:0: assert_pure_kernel failed: 'PhysProof.Constructive.LatticeContinuum.schwartz_lattice_sum_tendsto_integral' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Physics/QFT/Constructive/SchwartzLatticeRiemannSum.lean:169:0: assert_pure_kernel failed: 'PhysProof.Constructive.LatticeContinuum.schwartz_lattice_sum_uniform_bound' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
 error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalExpectation.lean:54:17: Ambiguous term
   ∞
 Possible interpretations:
