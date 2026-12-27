@@ -6,7 +6,7 @@ import Mathlib.Order.Filter.Extr
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Cross-Entropy & KL Divergence — Discrete cross-entropy H(p,q) and KL divergence D_KL(p‖q), with the Gibbs inequality D_KL ≥ 0 from Real.log_le_sub_one_of_pos AND its equality. -/
+/-! Cross-Entropy & KL Divergence — H(p,q), D_KL(p‖q) and the Gibbs inequality with its equality case, for q > 0. As log 0 = 0 in Lean, a q with zeros can give D_KL < 0 or H(p,q) < H(p). -/
 
 set_option linter.style.longLine false
 
@@ -17,11 +17,9 @@ open scoped BigOperators
 
 variable {α : Type*} [Fintype α]
 
-/-- Uses `Real.log 0 = 0`: where `q` is 0 but `p` is not, the term is 0, not infinite, and the value can fall below `H p`. -/
 noncomputable def crossEntropy (p q : FinDist α) : ℝ :=
   - ∑ i, p.prob i * Real.log (q.prob i)
 
-/-- The Kullback-Leibler divergence only if `q > 0` wherever `p > 0`. Otherwise the value is finite and can be negative, e.g. `-(log 2)/2` for `p = (1/2, 1/2)`, `q = (1, 0)`. -/
 noncomputable def klDivD (p q : FinDist α) : ℝ :=
   ∑ i, p.prob i * Real.log (p.prob i / q.prob i)
 

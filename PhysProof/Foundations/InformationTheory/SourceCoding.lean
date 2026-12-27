@@ -5,7 +5,7 @@ import Mathlib.Algebra.Order.Floor.Defs
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Shannon's noiseless source-coding theorem in bits — H ≤ L < H+1. -/
+/-! Shannon's noiseless source-coding theorem in bits — H ≤ L < H+1. If q has zeros, `shannonCode q` gives length 0 there and is no prefix code; `mismatched_length_ge` still holds. -/
 
 set_option linter.style.longLine false
 
@@ -136,7 +136,6 @@ theorem crossEntropyB_eq_sum (p q : FinDist α) :
   rw [Real.logb]
   ring
 
-/-- Holds for every `q`, but if `q` has zeros then `shannonCode q` gives those symbols length 0 and belongs to no prefix code. `crossEntropy_coding_theorem` assumes `q > 0`. -/
 theorem mismatched_length_ge (p q : FinDist α) :
     crossEntropyB p q ≤ L p (shannonCode q) := by
   rw [crossEntropyB_eq_sum]
