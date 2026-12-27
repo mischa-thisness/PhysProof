@@ -193,6 +193,15 @@
       ]
     },
     {
+      "name": "partial_domain_pins",
+      "command": "grep -vcE '^(#|$)' PhysProof/Validation/pins/partial_domain_junk.txt",
+      "patterns": [
+        "#ratchet_partial_domain_junk` [\\[(]`(\\d,\\d{3})` pinned",
+        "against `(\\d,\\d{3})` named pins",
+        "\\*\\*(\\d,\\d{3})\\*\\* findings, each pinned by name"
+      ]
+    },
+    {
       "name": "root_headlines",
       "command": "sed -nE 's/^assert_headline_scope_count ([0-9]+)$/\\1/p' PhysProof/Validation/HeadlineScopeLedger.lean",
       "patterns": [
