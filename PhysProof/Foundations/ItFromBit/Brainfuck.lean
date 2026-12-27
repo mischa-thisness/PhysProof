@@ -223,9 +223,70 @@ def parseLoop : (cs : List Char) →
 termination_by cs => cs.length
 decreasing_by all_goals (simp_all [List.length_cons]; try omega)
 
-def bfParse (s : String) : Option (List BFInstruction) := do
-  let (instrs, ⟨rest, _⟩) ← parseLoop s.toList
-  if rest.isEmpty then some instrs else none
+def bracketsBalanced : Nat → List Char → Bool
+  | 0, [] => true
+  | _ + 1, [] => false
+  | d, '[' :: cs => bracketsBalanced (d + 1) cs
+  | 0, ']' :: _ => false
+  | d + 1, ']' :: cs => bracketsBalanced d cs
+  | d, _ :: cs => bracketsBalanced d cs
+
+def bfParse (s : String) : Option (List BFInstruction) :=
+  if bracketsBalanced 0 s.toList then do
+    let (instrs, ⟨rest, _⟩) ← parseLoop s.toList
+    if rest.isEmpty then some instrs else none
+  else none
+
+theorem bfParse_eq_none_of_unbalanced {s : String} (h : bracketsBalanced 0 s.toList = false) :
+    bfParse s = none := by
+  simp [bfParse, h]
+
+example : bfParse "]" = none := by decide +kernel
+example : bfParse "[+" = none := by decide +kernel
+example : bfParse "+[-]" = some [.increment, .loop [.decrement]] := by decide +kernel
+
+private theorem bracketsBalanced_append :
+    ∀ (prog : List BFInstruction) (d : Nat) (suffix : List Char),
+    bracketsBalanced d ((bfInstrListToString prog).toList ++ suffix) = bracketsBalanced d suffix
+  | [], d, suffix => by
+    rw [show (bfInstrListToString []).toList = [] from by decide +kernel, List.nil_append]
+  | .moveRight :: is, d, suffix => by
+    simp only [bfInstrListToString, String.toList_append,
+      show BFInstruction.moveRight.toStr.toList = ['>'] from by decide +kernel,
+      List.cons_append, List.nil_append]
+    rw [bracketsBalanced, bracketsBalanced_append is d suffix] <;> simp
+  | .moveLeft :: is, d, suffix => by
+    simp only [bfInstrListToString, String.toList_append,
+      show BFInstruction.moveLeft.toStr.toList = ['<'] from by decide +kernel,
+      List.cons_append, List.nil_append]
+    rw [bracketsBalanced, bracketsBalanced_append is d suffix] <;> simp
+  | .increment :: is, d, suffix => by
+    simp only [bfInstrListToString, String.toList_append,
+      show BFInstruction.increment.toStr.toList = ['+'] from by decide +kernel,
+      List.cons_append, List.nil_append]
+    rw [bracketsBalanced, bracketsBalanced_append is d suffix] <;> simp
+  | .decrement :: is, d, suffix => by
+    simp only [bfInstrListToString, String.toList_append,
+      show BFInstruction.decrement.toStr.toList = ['-'] from by decide +kernel,
+      List.cons_append, List.nil_append]
+    rw [bracketsBalanced, bracketsBalanced_append is d suffix] <;> simp
+  | .output :: is, d, suffix => by
+    simp only [bfInstrListToString, String.toList_append,
+      show BFInstruction.output.toStr.toList = ['.'] from by decide +kernel,
+      List.cons_append, List.nil_append]
+    rw [bracketsBalanced, bracketsBalanced_append is d suffix] <;> simp
+  | .input :: is, d, suffix => by
+    simp only [bfInstrListToString, String.toList_append,
+      show BFInstruction.input.toStr.toList = [','] from by decide +kernel,
+      List.cons_append, List.nil_append]
+    rw [bracketsBalanced, bracketsBalanced_append is d suffix] <;> simp
+  | .loop body :: is, d, suffix => by
+    simp only [bfInstrListToString, BFInstruction.toStr, String.toList_append,
+      show "[".toList = ['['] from by decide +kernel,
+      show "]".toList = [']'] from by decide +kernel,
+      List.cons_append, List.nil_append, List.append_assoc]
+    rw [bracketsBalanced, bracketsBalanced_append body, bracketsBalanced,
+      bracketsBalanced_append is d suffix]
 
 private def plv (cs : List Char) : Option (List BFInstruction × List Char) :=
   (parseLoop cs).map fun ⟨instrs, ⟨rest, _⟩⟩ => (instrs, rest)
@@ -317,7 +378,11 @@ private theorem plv_prepend :
 
 theorem parse_instrListToString (prog : List BFInstruction) :
     bfParse (instrListToString prog) = some prog := by
-  simp only [bfParse, instrListToString]
+  have hbal : bracketsBalanced 0 (bfInstrListToString prog).toList = true := by
+    have h := bracketsBalanced_append prog 0 []
+    rw [List.append_nil] at h
+    rw [h, bracketsBalanced]
+  simp only [bfParse, instrListToString, hbal, ite_true]
   have key := plv_prepend prog []
   simp only [List.append_nil] at key
   have h0 : plv [] = some ([], []) := by decide +kernel
@@ -329,4 +394,5 @@ end PhysProof
 
 namespace PhysProof
 assert_pure_kernel parse_instrListToString
+assert_pure_kernel bfParse_eq_none_of_unbalanced
 end PhysProof
