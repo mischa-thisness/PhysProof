@@ -1,5 +1,5 @@
 branch claude/burst-axioms-a
-commit d154e25b5558928c8f89d11e77429828eca5b6ed
+commit ef41b3bfcd5d3f2a7f9e1da909c68328745f0653
 base   87dc11c5903f862425c62882127b18f743f641ce
 
 PASS    PhysProof/CategoryTheory/CechSetCohomologyTriviality.lean
@@ -29,7 +29,7 @@ PASS    PhysProof/Foundations/Pregeometry/ChronologyDeterminesTopology.lean
 PASS    PhysProof/Foundations/Pregeometry/ChronologyDeterminesTopologyCausal.lean
 PASS    PhysProof/Foundations/Pregeometry/ChronologyDeterminesTopologyContinuity.lean
 PASS    PhysProof/Foundations/Pregeometry/ChronologyDeterminesTopologyDistinguishing.lean
-FAIL    PhysProof/Foundations/Pregeometry/ChronologyDeterminesTopologyFlatLocal.lean
+PASS    PhysProof/Foundations/Pregeometry/ChronologyDeterminesTopologyFlatLocal.lean
 PASS    PhysProof/Foundations/Pregeometry/ChronologyDeterminesTopologyMinkowski.lean
 PASS    PhysProof/Foundations/Pregeometry/ChronologyDeterminesTopologyMinkowskiFour.lean
 PASS    PhysProof/Foundations/Pregeometry/ChronologyDeterminesTopologySeparation.lean
@@ -67,7 +67,7 @@ PASS    PhysProof/Physics/QFT/Constructive/LatticeContinuumSymmetry.lean
 PASS    PhysProof/Physics/QFT/Constructive/LatticeContinuumSymmetryRestored.lean
 PASS    PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimit.lean
 PASS    PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitAnisotropy.lean
-FAIL    PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitNontrivial.lean
+PASS    PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitNontrivial.lean
 PASS    PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitPropagator.lean
 PASS    PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitRate.lean
 PASS    PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitRiemann.lean
@@ -78,7 +78,7 @@ PASS    PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitWick.le
 PASS    PhysProof/Physics/QFT/Constructive/PythagoreanRotationSymmetry.lean
 PASS    PhysProof/Physics/QFT/Constructive/SchwartzEuclideanOrbit.lean
 
-passed 69, failed 5, blocked 1 (a file is blocked if a file it imports failed)  25s
+passed 71, failed 3, blocked 1 (a file is blocked if a file it imports failed)  40s
 
 
 info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiCounterexample.lean:41:2: Try this:
@@ -97,158 +97,79 @@ info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:1
 uses `this`, which was modified by the flexible tactic `simp` on line 111!
 info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:115:6: `exact hs.ne' this`
 uses `this`, which was modified by the flexible tactic `simp` on line 114!
-error: PhysProof/Foundations/Pregeometry/ChronologyDeterminesTopologyFlatLocal.lean:94:26: Application type mismatch: The argument
-  TimelikePathIn.mono (hp (γ t) htB' x hx hx') hBO
-has type
-  TimelikePathIn R O (γ t) x
-but is expected to have type
-  TimelikePathIn (fun {a b} ↦ R ?m.383 ?m.383) ?m.384 ?m.386 ?m.387
-in the application
-  TimelikePathIn.trans (fun {a b c} ↦ h.trans) ?m.388 (TimelikePathIn.mono (hp (γ t) htB' x hx hx') hBO)
-error: PhysProof/Foundations/Pregeometry/ChronologyDeterminesTopologyFlatLocal.lean:148:0: flatChron_spacetimeChronology contains sorry
-error: PhysProof/Foundations/Pregeometry/ChronologyDeterminesTopologyFlatLocal.lean:150:0: assert_pure_kernel failed: 'PhysProof.Chronology.local_isChronology' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/ChronologyDeterminesTopologyFlatLocal.lean:151:0: assert_pure_kernel failed: 'PhysProof.Chronology.flatChron_spacetimeChronology' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitNontrivial.lean:33:13: typeclass instance problem is stuck
-  FourierPair 𝓢(Space d, ℂ) ?m.53
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:219:36: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  |invSqrtTwo|
+in the target expression
+  |invSqrtTwo * p.1| ≤ R
 
-Note: Lean will not try to resolve this typeclass instance problem because the second, third, and fourth type arguments to `FourierPair` are metavariables. These arguments must be fully determined before Lean will try to resolve the typeclass.
-
-Hint: Adding type annotations and supplying implicit arguments to functions can give Lean more information for typeclass resolution. For example, if you have a variable `x` that you intend to be a `Nat`, but Lean reports it as having an unresolved type like `?m`, replacing `x` with `(x : Nat)` can get typeclass resolution un-stuck.
-error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitNontrivial.lean:45:30: `fun_prop` was unable to prove `Continuous fun ξ ↦
-  {
-    cauchy :=
-      1 *
-            (Bool.rec (motive := fun x ↦ x.Reflects (2 = 0) → ℝ)
-                (fun x ↦
-                  if 2 = ⊤ then ⨆ i, ‖((2 * π) • ξ).ofLp i‖
-                  else (∑ i, ‖((2 * π) • ξ).ofLp i‖ ^ ENNReal.toReal 2) ^ (1 / ENNReal.toReal 2))
-                (fun x ↦ ↑⋯.toFinset.card) (decide (2 = 0)) ⋯).cauchy *
-          (Bool.rec (motive := fun x ↦ x.Reflects (2 = 0) → ℝ)
-              (fun x ↦
-                if 2 = ⊤ then ⨆ i, ‖((2 * π) • ξ).ofLp i‖
-                else (∑ i, ‖((2 * π) • ξ).ofLp i‖ ^ ENNReal.toReal 2) ^ (1 / ENNReal.toReal 2))
-              (fun x ↦ ↑⋯.toFinset.card) (decide (2 = 0)) ⋯).cauchy +
-        1 * m.cauchy * m.cauchy }`
-
-Issues:
-  No theorems found for `Real.ofCauchy` in order to prove `Continuous[?inst✝, _] fun ξ0 ↦ { cauchy := ξ0 }`
-  No theorems found for `Real.ofCauchy` in order to prove `Continuous fun ξ ↦
-  {
-    cauchy :=
-      1 *
-            (Bool.rec (motive := fun x ↦ x.Reflects (2 = 0) → ℝ)
-                (fun x ↦
-                  if 2 = ⊤ then ⨆ i, ‖((2 * π) • ξ).ofLp i‖
-                  else (∑ i, ‖((2 * π) • ξ).ofLp i‖ ^ ENNReal.toReal 2) ^ (1 / ENNReal.toReal 2))
-                (fun x ↦ ↑⋯.toFinset.card) (decide (2 = 0)) ⋯).cauchy *
-          (Bool.rec (motive := fun x ↦ x.Reflects (2 = 0) → ℝ)
-              (fun x ↦
-                if 2 = ⊤ then ⨆ i, ‖((2 * π) • ξ).ofLp i‖
-                else (∑ i, ‖((2 * π) • ξ).ofLp i‖ ^ ENNReal.toReal 2) ^ (1 / ENNReal.toReal 2))
-              (fun x ↦ ↑⋯.toFinset.card) (decide (2 = 0)) ⋯).cauchy +
-        1 * m.cauchy * m.cauchy }`
-error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitNontrivial.lean:45:52: failed to prove positivity/nonnegativity/nonzeroness
-error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitNontrivial.lean:61:0: PhysProof.LatticeFreeField.continuumTwoPoint_self_pos contains sorry
-error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimitNontrivial.lean:62:0: assert_pure_kernel failed: 'PhysProof.LatticeFreeField.continuumTwoPoint_self_pos' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:44:6: failed to synthesize instance of type class
-  volume.IsAddLeftInvariant
-
-Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:40:68: unsolved goals
-x : Event4
-g : Event4 → ℝ
-hm : MeasurableSet (chronologicalPast x)
-⊢ volume.IsAddLeftInvariant
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:129:4: ring failed, ring expressions not equal
-ρ : ℝ
 φ : Event4 → ℝ
-hφ : Continuous φ
-hs : HasCompactSupport φ
 x : Event4
 R : ℝ
 hR : ∀ (z : Event4), R < |z.1| ∨ R < ‖z.2‖ → φ (x + z) = 0
-hv : Continuous relativeVolume
-hlayer :
-  ∀ (k : ℕ),
-    meanLayerSum ρ k φ x =
-      ρ *
-        ∫ (z : Event4) in pastCone,
-          (ρ * relativeVolume z) ^ k / ↑k.factorial * Real.exp (-(ρ * relativeVolume z)) * φ (x + z)
-hint :
-  ∀ (k : ℕ),
-    IntegrableOn (fun z ↦ (ρ * relativeVolume z) ^ k / ↑k.factorial * Real.exp (-(ρ * relativeVolume z)) * φ (x + z))
-      pastCone volume
-h1 :
-  ∀ k ∈ Finset.range 4,
-    bdCoefficient 4 k *
-        (ρ *
-          ∫ (z : Event4) in pastCone,
-            (ρ * relativeVolume z) ^ k / ↑k.factorial * Real.exp (-(ρ * relativeVolume z)) * φ (x + z)) =
-      ∫ (z : Event4) in pastCone,
-        ρ *
-          (bdCoefficient 4 k *
-            ((ρ * relativeVolume z) ^ k / ↑k.factorial * Real.exp (-(ρ * relativeVolume z)) * φ (x + z)))
-z : Event4
-h2 :
-  4 / √6 * layerKernel (ρ * relativeVolume z) =
-    -∑ k ∈ Finset.range 4,
-        bdCoefficient 4 k * ((ρ * relativeVolume z) ^ k / ↑k.factorial * Real.exp (-(ρ * relativeVolume z)))
-h3 : cubicKernel (ρ * relativeVolume z) = layerKernel (ρ * relativeVolume z)
-h4 :
-  ∑ k ∈ Finset.range 4,
-      bdCoefficient 4 k * ((ρ * relativeVolume z) ^ k / ↑k.factorial * Real.exp (-(ρ * relativeVolume z)) * φ (x + z)) =
-    (∑ k ∈ Finset.range 4,
-        bdCoefficient 4 k * ((ρ * relativeVolume z) ^ k / ↑k.factorial * Real.exp (-(ρ * relativeVolume z)))) *
-      φ (x + z)
-⊢ (ρ *
-            ∑ x ∈ Finset.range 4,
-              bdCoefficient 4 x * ((ρ * relativeVolume z) ^ x / ↑x.factorial) * Real.exp (-(ρ * relativeVolume z))) *
-          φ (x + z) *
-        2 +
-      ρ * φ (x + z) * (√6)⁻¹ * layerKernel (ρ * relativeVolume z) * 8 =
-    0
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:191:11: unexpected token 'ω'; expected '(', '[', '_', '{', '⦃' or identifier
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:205:66: unexpected token 'ω'; expected '_' or identifier
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:233:34: unexpected token 'ω'; expected '_' or identifier
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:245:7: unexpected token 'ω'; expected ',' or 'in'
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:271:31: unexpected type ascription
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:291:4: Type mismatch: After simplification, term
-  h
- has type
-  @HasDerivAt ℝ DenselyNormedField.toNontriviallyNormedField ℝ Real.normedAddCommGroup.toAddCommGroup
-    RCLike.toInnerProductSpaceReal.toModule PseudoMetricSpace.toUniformSpace.toTopologicalSpace ⋯
-    (-fun y ↦ invSqrtTwo * (y + v)) (-invSqrtTwo) u
-but is expected to have type
-  @HasDerivAt ℝ DenselyNormedField.toNontriviallyNormedField ℝ Real.instAddCommGroup Semiring.toModule
-    PseudoMetricSpace.toUniformSpace.toTopologicalSpace ⋯ (fun u ↦ -(invSqrtTwo * (u + v))) (-invSqrtTwo) u
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:301:4: Type mismatch: After simplification, term
-  h
- has type
-  @HasDerivAt ℝ DenselyNormedField.toNontriviallyNormedField ℝ Real.normedAddCommGroup.toAddCommGroup
-    RCLike.toInnerProductSpaceReal.toModule PseudoMetricSpace.toUniformSpace.toTopologicalSpace ⋯
-    (-fun y ↦ invSqrtTwo * (u + y)) (-invSqrtTwo) v
-but is expected to have type
-  @HasDerivAt ℝ DenselyNormedField.toNontriviallyNormedField ℝ Real.instAddCommGroup Semiring.toModule
-    PseudoMetricSpace.toUniformSpace.toTopologicalSpace ⋯ (fun v ↦ -(invSqrtTwo * (u + v))) (-invSqrtTwo) v
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:346:5: unexpected token 'ω'; expected ',' or 'in'
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:361:12: unexpected token 'ω'; expected '_' or identifier
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:420:27: unexpected token 'ω'; expected ',' or 'in'
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:443:67: unexpected token 'ω'; expected ',' or 'in'
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:483:15: Unknown identifier `sphere_remainder_tendsto`
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:475:85: unsolved goals
+ν : Sphere2
+p : ℝ × ℝ
+hp : 2 * R < |p.1| ∨ 2 * R < |p.2|
+h1 : -R ≤ -(invSqrtTwo * (p.1 + p.2)) ∧ -(invSqrtTwo * (p.1 + p.2)) ≤ R
+h2 : -R ≤ invSqrtTwo * (p.2 - p.1) ∧ invSqrtTwo * (p.2 - p.1) ≤ R
+hc : 0 < invSqrtTwo
+hc2 : invSqrtTwo ^ 2 = 1 / 2
+hhalf : 1 / 2 ≤ invSqrtTwo
+⊢ |invSqrtTwo * p.1| ≤ R
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:222:36: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  |invSqrtTwo|
+in the target expression
+  |invSqrtTwo * p.2| ≤ R
+
+φ : Event4 → ℝ
+x : Event4
+R : ℝ
+hR : ∀ (z : Event4), R < |z.1| ∨ R < ‖z.2‖ → φ (x + z) = 0
+ν : Sphere2
+p : ℝ × ℝ
+hp : 2 * R < |p.1| ∨ 2 * R < |p.2|
+h1 : -R ≤ -(invSqrtTwo * (p.1 + p.2)) ∧ -(invSqrtTwo * (p.1 + p.2)) ≤ R
+h2 : -R ≤ invSqrtTwo * (p.2 - p.1) ∧ invSqrtTwo * (p.2 - p.1) ≤ R
+hc : 0 < invSqrtTwo
+hc2 : invSqrtTwo ^ 2 = 1 / 2
+hhalf : 1 / 2 ≤ invSqrtTwo
+hu : invSqrtTwo * |p.1| ≤ R
+⊢ |invSqrtTwo * p.2| ≤ R
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:266:30: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  b ^ 2
+in the target expression
+  ρ * (Real.pi / 6 * ((u, v).1 ^ 2 * (u, v).2 ^ 2)) = (b * u) ^ 2 * v ^ 2
+
 φ : Event4 → ℝ
 hφ : ContDiff ℝ ∞ φ
 hs : HasCompactSupport φ
 x : Event4
-hpi : 0 < Real.pi
-h1 : Tendsto (fun ρ ↦ √(ρ * Real.pi / 6)) atTop atTop
-⊢ Tendsto (fun ρ ↦ meanLayeredOperator ρ φ x) atTop (𝓝 (waveOperator φ x))
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:499:0: cone_integral_eq_sphere contains sorry
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:500:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.BenincasaDowkerFourDimensional.cone_integral_eq_sphere' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:501:0: meanLayeredOperator_eq_sphere contains sorry
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:502:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.BenincasaDowkerFourDimensional.meanLayeredOperator_eq_sphere' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:503:0: meanLayeredOperator_tendsto_waveOperator_minkowski contains sorry
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:504:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.BenincasaDowkerFourDimensional.meanLayeredOperator_tendsto_waveOperator_minkowski' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+ρ b : ℝ
+hb : b ^ 2 = ρ * Real.pi / 6
+R : ℝ
+hR : ∀ (z : Event4), R < |z.1| ∨ R < ‖z.2‖ → φ (x + z) = 0
+hv : Continuous relativeVolume
+hk : Continuous cubicKernel
+hc : Continuous φ
+h :
+  2 * ∫ (z : Event4) in pastCone, cubicKernel (ρ * relativeVolume z) * φ (x + z) =
+    ∫ («ω» : Sphere2),
+      ∫ (u : ℝ) (v : ℝ) in Ioi 0,
+        (v - u) ^ 2 / 2 *
+          (cubicKernel (ρ * relativeVolume ((nullMap (u, v)).1, (nullMap (u, v)).2 • ↑«ω»)) *
+            φ (x + ((nullMap (u, v)).1, (nullMap (u, v)).2 • ↑«ω»))) ∂sphereMeasure
+h2 :
+  4 * Real.pi * (ρ * ∫ (z : Event4) in pastCone, cubicKernel (ρ * relativeVolume z) * φ (x + z)) =
+    2 * Real.pi * ρ * (2 * ∫ (z : Event4) in pastCone, cubicKernel (ρ * relativeVolume z) * φ (x + z))
+ν : Sphere2
+u v : ℝ
+hV : relativeVolume (nullPoint ↑ν (u, v)) = Real.pi / 6 * ((u, v).1 * (u, v).2) ^ 2
+⊢ ρ * (Real.pi / 6 * ((u, v).1 ^ 2 * (u, v).2 ^ 2)) = (b * u) ^ 2 * v ^ 2
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:502:0: cone_integral_eq_sphere contains sorry
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:503:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.BenincasaDowkerFourDimensional.cone_integral_eq_sphere' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:504:0: meanLayeredOperator_eq_sphere contains sorry
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:505:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.BenincasaDowkerFourDimensional.meanLayeredOperator_eq_sphere' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:506:0: meanLayeredOperator_tendsto_waveOperator_minkowski contains sorry
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalLimit.lean:507:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.BenincasaDowkerFourDimensional.meanLayeredOperator_tendsto_waveOperator_minkowski' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
 error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalVolume.lean:69:8: Tactic `rewrite` failed: Did not find an occurrence of the pattern
   z.1 / τ + ⟪a, z.2⟫ / (τ * (T + τ)) -
     ((T * z.1 + ⟪a, z.2⟫) / τ / τ +
@@ -299,22 +220,8 @@ error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalVolume.le
 error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalVolume.lean:203:17: Invalid rewrite argument: Expected an equality or iff proof or definition name, but `?m.263` is a value of type
   ?m.262
 error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalVolume.lean:203:18: Unknown identifier `sq_eq_one_iff_of_nonneg`
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalVolume.lean:208:13: failed to synthesize instance of type class
-  volume.IsAddHaarMeasure
-
-Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalVolume.lean:225:8: failed to synthesize instance of type class
-  volume.IsAddLeftInvariant
-
-Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalVolume.lean:219:81: unsolved goals
-x y : Event4
-h : ‖x.2 - y.2‖ < x.1 - y.1
-hp : x - y ∈ futureCone
-hset : (fun z ↦ y + z) ⁻¹' openInterval y x = tipDiamond (x - y)
-⊢ volume (openInterval y x) = ENNReal.ofReal (Real.pi / 24 * ((x.1 - y.1) ^ 2 - ‖x.2 - y.2‖ ^ 2) ^ 2)
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalVolume.lean:233:0: volume_openInterval contains sorry
-error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalVolume.lean:234:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.BenincasaDowkerFourDimensional.volume_openInterval' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalVolume.lean:235:0: volume_openInterval contains sorry
+error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalVolume.lean:236:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.BenincasaDowkerFourDimensional.volume_openInterval' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
 error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalSprinkling.lean:74:32: Application type mismatch: The argument
   fun j ↦ ?m.16
 has type
@@ -340,10 +247,4 @@ error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalSprinklin
 error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalSprinkling.lean:319:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.BenincasaDowkerFourDimensional.map_insertPoint' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
 error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalSprinkling.lean:320:0: expected_sprinkledLayerSum contains sorry
 error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalSprinkling.lean:321:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.BenincasaDowkerFourDimensional.expected_sprinkledLayerSum' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-Some required targets logged failures:
-- PhysProof.Foundations.Pregeometry.ChronologyDeterminesTopologyFlatLocal
-- PhysProof.Physics.QFT.Constructive.LatticeFreeFieldEuclideanLimitNontrivial
-- PhysProof.Foundations.Pregeometry.BenincasaDowkerFourDimensionalLimit
-- PhysProof.Foundations.Pregeometry.BenincasaDowkerFourDimensionalVolume
-- PhysProof.Foundations.Pregeometry.BenincasaDowkerFourDimensionalSprinkling
 error: build failed
