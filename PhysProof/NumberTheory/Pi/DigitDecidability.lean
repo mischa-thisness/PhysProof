@@ -1201,11 +1201,6 @@ theorem piBinarySeq_not_computableMLRandom : ¬ ComputableMLRandom piBinarySeq :
   rw [piComputableMLTest_level_eq_piMLTest] at hm
   exact hm rfl
 
-theorem piBinarySeq_not_MLRandom : ¬ MLRandom piBinarySeq :=
-  fun hrand => by
-    obtain ⟨m, hm⟩ := hrand piMLTest
-    exact hm rfl
-
 private lemma computable_seqPrefix {s : InfSequence} (hs : Computable s) :
     Computable (fun m : ℕ => seqPrefix s m) := by
   have hrec : Computable (fun m : ℕ =>
@@ -1651,7 +1646,6 @@ assert_pure_kernel exists_computableMLRandom
 assert_pure_kernel computable_not_computableMLRandom
 assert_pure_kernel piBinarySeq_fails_piMLTest
 assert_pure_kernel piBinarySeq_not_computableMLRandom
-assert_pure_kernel piBinarySeq_not_MLRandom
 assert_pure_kernel K_plain_spec
 assert_pure_kernel K_plain_le_of_eval
 assert_pure_kernel K_plain_le_of_bitSimulates

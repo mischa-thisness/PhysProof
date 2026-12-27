@@ -6,7 +6,7 @@ import Mathlib.Data.List.Basic
 import Mathlib.Order.Interval.Set.Nat
 import PhysProof.Linter
 
-/-! Martin-Löf randomness — ML tests, MLRandom and an incompressibility notion. -/
+/-! Martin-Löf randomness — Tests without an effectivity condition, which every sequence fails somewhere, and a count of short descriptions; ComputableMLRandom is in NumberTheory/Pi/DigitDecidability.lean. -/
 
 namespace PhysProof
 
@@ -62,9 +62,6 @@ def passes_test (s : InfSequence) (T : MLTest) : Prop :=
 def fails_test (s : InfSequence) (T : MLTest) : Prop :=
   ∀ n, s ∈ T.level n
 
-def MLRandom (s : InfSequence) : Prop :=
-  ∀ T : MLTest, passes_test s T
-
 noncomputable def singletonTest (s : InfSequence) : MLTest where
   level _ := {s}
   nested _ _ h := h
@@ -80,11 +77,8 @@ noncomputable def singletonTest (s : InfSequence) : MLTest where
       _ = 1 := Set.ncard_singleton _
       _ ≤ 2 ^ _ := Nat.one_le_two_pow
 
-theorem mlrandom_false (s : InfSequence) : ¬ MLRandom s := by
-  intro h
-  have := h (singletonTest s)
-  obtain ⟨m, hm⟩ := this
-  exact hm rfl
+theorem exists_test_failed_by (s : InfSequence) : ∃ T : MLTest, fails_test s T :=
+  ⟨singletonTest s, fun _ => rfl⟩
 
 def encodeBoolListAsBytes (xs : List Bool) : List UInt8 :=
   xs.map (fun b => if b then 1 else 0)
@@ -224,11 +218,6 @@ theorem test_failure_prefix_bound (T : MLTest)
     seqPrefix s n ∈ prefixesAt (T.level m) n ∧
     (prefixesAt (T.level m) n).ncard ≤ 2 ^ (n - m) :=
   ⟨seqPrefix_mem_prefixesAt (hfail m) n, T.coverBound m n hmn⟩
-
-theorem mlrandom_implies_incompressible (U : UniversalInterpreter)
-    (s : InfSequence) (hrand : MLRandom s) :
-    isIncompressible U s :=
-  absurd hrand (mlrandom_false s)
 
 theorem spectral_gap_is_compressible (U : UniversalInterpreter) :
     ∃ c : ℕ, ∀ spec : FiniteSpectrum, K_bits U [hasGap spec] ≤ c := by
