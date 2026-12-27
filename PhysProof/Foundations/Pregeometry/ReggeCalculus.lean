@@ -79,7 +79,7 @@ noncomputable def cayleyMengerVolume (dists : List (List ℝ)) : ℝ :=
   let k := n - 1
   let cm := cayleyMengerMatrix dists
   let d := Matrix.det cm
-  Real.sqrt (|d| / ((2 : ℝ) ^ k * ((Nat.factorial k : ℝ)) ^ 2))
+  Real.sqrt ((-1) ^ n * d / ((2 : ℝ) ^ k * ((Nat.factorial k : ℝ)) ^ 2))
 
 noncomputable def simplexVolume {V : Type*} [DecidableEq V]
     (edgeLengthSq : V → V → ℝ) (verts : Finset V) : ℝ :=
