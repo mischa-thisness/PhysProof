@@ -50,6 +50,7 @@ theorem uniform_energy_generator {GN T₀ Λ ω : ℝ} (hG : 0 < GN) (hΛ : 0 < 
     simp only [Function.comp_apply, Real.tan_eq_sin_div_cos]
     field_simp
     norm_num
+    ring
   · intro t ht
     have hc := (hcos t ⟨ht.1.le, ht.2⟩).ne'
     have h1 := ((Real.hasDerivAt_tan hc).comp t (hlin t)).const_mul (-2 * ω)
@@ -58,7 +59,7 @@ theorem uniform_energy_generator {GN T₀ Λ ω : ℝ} (hG : 0 < GN) (hΛ : 0 < 
     have h3 := Real.sin_sq_add_cos_sq (ω * t)
     rw [h2, Real.tan_eq_sin_div_cos]
     field_simp
-    linear_combination (-1 : ℝ) * h3
+    linear_combination (2 * ω ^ 2) * h3
   · intro t ht
     have h1 : 0 < Λ - t := sub_pos.2 ht.2
     exact (abs_of_nonneg (by positivity)).le
@@ -150,6 +151,7 @@ theorem concentrated_generator {GN p : ℝ} (hG : 0 < GN) (hp : 1 < p) :
     refine ((hd t ht).pow 2).congr_deriv ?_
     field_simp
     norm_num
+    ring
   · intro t ht
     have h0 := (hg t ⟨ht.1.le, ht.2⟩).ne'
     have h1 : HasDerivAt (fun x : ℝ => x ^ (p - 1)) ((p - 1) * t ^ (p - 1 - 1)) t :=
@@ -175,6 +177,11 @@ theorem concentrated_generator_entropy {GN p : ℝ} (hG : 0 < GN) (hp : 1 < p) :
   have hint := (classical_covariant_entropy_bound_per_generator_of_FMW_flux_condition
     (concentrated_generator hG hp)).1
   have hq : (2 * p - 1) ≠ 0 := by linarith
+  have hq' : p * (p - 1) / (2 * p - 1) * (2 * p - 1) = p * (p - 1) := div_mul_cancel₀ _ hq
+  have hsplit : p * (p - 1) / (2 * p - 1) = (p - 1) / 2 + (p - 1) / (2 * (2 * p - 1)) := by
+    rw [div_add_div _ _ two_ne_zero (mul_ne_zero two_ne_zero hq),
+      div_eq_div_iff hq (mul_ne_zero two_ne_zero (mul_ne_zero two_ne_zero hq))]
+    ring
   have hcont : Continuous (fun t : ℝ => (p * t ^ (p - 1) - (p - 1) * t ^ p -
       p * (p - 1) / (2 * p - 1) * t ^ (2 * p - 1) + (p - 1) / 2 * t ^ (2 * p)) / (4 * GN)) := by
     have h1 : Continuous (fun t : ℝ => t ^ (p - 1)) := Real.continuous_rpow_const (by linarith)
@@ -187,7 +194,7 @@ theorem concentrated_generator_entropy {GN p : ℝ} (hG : 0 < GN) (hp : 1 < p) :
   · simp only [Real.one_rpow, Real.zero_rpow (by linarith : p - 1 ≠ 0),
       Real.zero_rpow (by linarith : p ≠ 0), Real.zero_rpow hq,
       Real.zero_rpow (by linarith : 2 * p ≠ 0)]
-    field_simp
+    rw [hsplit]
     ring
   · intro t ht
     have hr : ∀ r : ℝ, HasDerivAt (fun x : ℝ => x ^ r) (r * t ^ (r - 1)) t := fun r =>
@@ -211,7 +218,7 @@ theorem concentrated_generator_entropy {GN p : ℝ} (hG : 0 < GN) (hp : 1 < p) :
       ((hr (2 * p - 1)).const_mul (p * (p - 1) / (2 * p - 1)))).add
       ((hr (2 * p)).const_mul ((p - 1) / 2))
     refine (h1.div_const (4 * GN)).congr_deriv ?_
-    rw [e2, e3, e4, e1]
+    rw [← mul_assoc (p * (p - 1) / (2 * p - 1)), hq', e2, e3, e4, e1]
     field_simp
     ring
 
