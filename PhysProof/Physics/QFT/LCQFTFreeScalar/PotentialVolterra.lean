@@ -56,12 +56,14 @@ theorem contDiff_volterra_inner_fst {h : ℝ × ℝ → ℝ} {n : ℕ∞} (hh : 
   have h1 : ContDiff ℝ n (fun q : ℝ × ℝ => h (q.2, q.1)) :=
     hh.comp (contDiff_snd.prodMk contDiff_fst)
   have hsw : ContDiff ℝ n (fun p : ℝ × ℝ => (p.2, p.1)) := contDiff_snd.prodMk contDiff_fst
-  exact (contDiff_volterra_inner h1 a).comp hsw
+  have h2 := (contDiff_volterra_inner h1 a).comp hsw
+  exact h2
 
 theorem hasDerivAt_volterra_fst {h : ℝ × ℝ → ℝ} (hh : Continuous h) (a u v : ℝ) :
     HasDerivAt (fun x => volterra a h (x, v)) (∫ y in a..v, h (u, y)) u := by
-  have hc : Continuous (fun x : ℝ => ∫ y in a..v, h (x, y)) :=
-    (continuous_volterra_inner hh a).comp (continuous_id.prodMk continuous_const)
+  have hx : Continuous (fun x : ℝ => (x, v)) := by fun_prop
+  have hcx := (continuous_volterra_inner hh a).comp hx
+  have hc : Continuous (fun x : ℝ => ∫ y in a..v, h (x, y)) := hcx
   exact intervalIntegral.integral_hasDerivAt_right (hc.intervalIntegrable a u)
     (hc.stronglyMeasurableAtFilter _ _) hc.continuousAt
 
@@ -85,8 +87,9 @@ theorem hasFDerivAt_volterra {h : ℝ × ℝ → ℝ} (hh : Continuous h) (a : �
     hh.comp (continuous_snd.prodMk continuous_fst)
   have hc₁ : Continuous (fun q : ℝ × ℝ => ∫ y in a..q.2, h (q.1, y)) :=
     continuous_volterra_inner hh a
-  have hc₂ : Continuous (fun q : ℝ × ℝ => ∫ x in a..q.1, h (x, q.2)) :=
-    (continuous_volterra_inner hsw a).comp (continuous_snd.prodMk continuous_fst)
+  have hflip : Continuous (fun q : ℝ × ℝ => (q.2, q.1)) := by fun_prop
+  have hcq := (continuous_volterra_inner hsw a).comp hflip
+  have hc₂ : Continuous (fun q : ℝ × ℝ => ∫ x in a..q.1, h (x, q.2)) := hcq
   let T : ℝ →L[ℝ] (ℝ →L[ℝ] ℝ) := ContinuousLinearMap.toSpanSingletonCLE.toContinuousLinearMap
   have hstrict := hasStrictFDerivAt_uncurry_coprod (𝕜 := ℝ) (u := p)
     (f := fun u v => volterra a h (u, v))
@@ -173,11 +176,14 @@ theorem hasSum_volterra {F : ℕ → ℝ × ℝ → ℝ} {f : ℝ × ℝ → ℝ
       (fun n => Eventually.of_forall fun y hym => hbound n x y hxB (hy y hym))
       (Eventually.of_forall fun _ _ => hu) intervalIntegrable_const
       (Eventually.of_forall fun y hym => hsum x y hxB (hy y hym))
+  have hpx : Continuous (fun x : ℝ => (x, p.2)) := by fun_prop
+  have hcont : ∀ n, Continuous (fun x : ℝ => ∫ y in a..p.2, F n (x, y)) := fun n => by
+    have hcn := (continuous_volterra_inner (hF n) a).comp hpx
+    exact hcn
   unfold volterra
   refine intervalIntegral.hasSum_integral_of_dominated_convergence
     (fun n _ => u n * |p.2 - a|)
-    (fun n => ((continuous_volterra_inner (hF n) a).comp
-      (continuous_id.prodMk continuous_const)).aestronglyMeasurable)
+    (fun n => (hcont n).aestronglyMeasurable)
     (fun n => Eventually.of_forall fun x hxm =>
       intervalIntegral.norm_integral_le_of_norm_le_const fun y hym =>
         hbound n x y (hx x hxm) (hy y hym))
@@ -231,6 +237,7 @@ theorem abs_picardSource_le {g W : ℝ × ℝ → ℝ} (hg : Continuous g) (hW :
     have h1 : (n.factorial : ℝ) ≠ 0 := by positivity
     have h2 : (n : ℝ) + 1 ≠ 0 := by positivity
     field_simp
+    ring
 
 theorem exists_picardSource_majorant {g W : ℝ × ℝ → ℝ} (hg : Continuous g) (hW : Continuous W)
     (a : ℝ) {B : ℝ} (hB : 0 ≤ B) :
