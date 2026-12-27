@@ -18,6 +18,8 @@ structure FoliatedMesh (d : ℕ) where
   timelikeEdgeSq : ℝ
   spacelike_pos : 0 < spacelikeEdgeSq
   timelike_neg : timelikeEdgeSq < 0
+  numFourOneSimplices : ℕ
+  numFourOne_le : numFourOneSimplices ≤ mesh.numSimplices
 
 noncomputable def trivialFoliatedMesh (d : ℕ) : FoliatedMesh d where
   mesh := trivialSimplicialMesh d
@@ -30,6 +32,8 @@ noncomputable def trivialFoliatedMesh (d : ℕ) : FoliatedMesh d where
   timelikeEdgeSq := -1
   spacelike_pos := one_pos
   timelike_neg := by norm_num
+  numFourOneSimplices := 1
+  numFourOne_le := le_refl 1
 
 theorem foliatedMesh_nonempty (d : ℕ) : Nonempty (FoliatedMesh d) :=
   ⟨trivialFoliatedMesh d⟩
@@ -42,21 +46,23 @@ noncomputable def FoliatedMesh.numSlices {d : ℕ} (F : FoliatedMesh d) : ℕ :=
 noncomputable def FoliatedMesh.sliceSize {d : ℕ} (F : FoliatedMesh d) (t : ℕ) : ℕ :=
   (Finset.univ.filter (fun v => F.timeSlice v = t)).card
 
-noncomputable def CDTAction {d : ℕ} (F : FoliatedMesh d)
-    (kappa0 kappad Delta : ℝ) : ℝ :=
-  -kappa0 * (Fintype.card F.mesh.vertices : ℝ) +
-  kappad * (F.mesh.numSimplices : ℝ) +
-  Delta * (F.mesh.numSimplices : ℝ)
+noncomputable def CDTAction (F : FoliatedMesh 4)
+    (kappa0 kappa4 Delta : ℝ) : ℝ :=
+  -(kappa0 + 6 * Delta) * (Fintype.card F.mesh.vertices : ℝ) +
+  kappa4 * (F.mesh.numSimplices : ℝ) +
+  Delta * (((F.mesh.numSimplices : ℝ) - (F.numFourOneSimplices : ℝ)) +
+    2 * (F.numFourOneSimplices : ℝ))
 
-theorem cdtReggeLimit {d : ℕ} (F : FoliatedMesh d)
-    (kappa0 kappad Delta : ℝ) :
-    CDTAction F kappa0 kappad Delta =
-      -kappa0 * (Fintype.card F.mesh.vertices : ℝ) +
-        (kappad + Delta) * (F.mesh.numSimplices : ℝ) := by
+theorem CDTAction_eq_total_and_fourOne (F : FoliatedMesh 4)
+    (kappa0 kappa4 Delta : ℝ) :
+    CDTAction F kappa0 kappa4 Delta =
+      -(kappa0 + 6 * Delta) * (Fintype.card F.mesh.vertices : ℝ) +
+        (kappa4 + Delta) * (F.mesh.numSimplices : ℝ) +
+        Delta * (F.numFourOneSimplices : ℝ) := by
   unfold CDTAction
   ring
 
-theorem CDTAction_zero {d : ℕ} (F : FoliatedMesh d) :
+theorem CDTAction_zero (F : FoliatedMesh 4) :
     CDTAction F 0 0 0 = 0 := by
   unfold CDTAction
   ring
