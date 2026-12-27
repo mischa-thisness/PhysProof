@@ -40,7 +40,8 @@ theorem invariant_of_sameCycle {D β : Type*} {f : Equiv.Perm D} {h : D → β}
   | negSucc n =>
     rw [zpow_negSucc]
     have h1 := key (n + 1) ((f ^ (n + 1))⁻¹ x)
-    rw [Equiv.Perm.apply_inv_self] at h1
+    have h2 : (f ^ (n + 1)) ((f ^ (n + 1))⁻¹ x) = x := Equiv.Perm.eq_inv_iff_eq.mp rfl
+    rw [h2] at h1
     exact h1
 
 namespace CellularSurface
@@ -170,7 +171,8 @@ theorem edgeCompatible_iff_constant [Nonempty D] (label : M.Face → ℕ+) :
       | inv a _ ha =>
         intro x
         have h1 := ha (a⁻¹ x)
-        rw [Equiv.Perm.apply_inv_self] at h1
+        have h2 : a (a⁻¹ x) = x := Equiv.Perm.eq_inv_iff_eq.mp rfl
+        rw [h2] at h1
         exact h1.symm
     refine ⟨label (M.faceOf o), funext fun f => ?_⟩
     obtain ⟨d, rfl⟩ := M.faceOf_surjective f
