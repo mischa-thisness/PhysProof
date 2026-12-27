@@ -3,9 +3,10 @@ import PhysProof.Util.AssertPureKernel
 import PhysProof.Physics.QFT.Constructive.LatticeContinuumSymmetry
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Data.Int.Interval
+import Mathlib.Data.Pi.Interval
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import Mathlib.NumberTheory.Real.Irrational
-import Mathlib.Order.Interval.Finset.Defs
 import Mathlib.Util.AssertNoSorry
 
 /-! Hypercubic limit counterexample — A translation and hypercubic invariant two-point limit that is not rotation invariant, and a family that does recover E(d). -/
@@ -111,7 +112,9 @@ noncomputable def axisPairFunctional (d : ℕ) : NPointTest 2 d →L[ℂ] ℂ :=
 
 theorem axisPairFunctional_apply (f : NPointTest 2 d) :
     axisPairFunctional d f = ∑ v ∈ unitLatticeVectors d, pairFunctional v f := by
-  simp [axisPairFunctional, ContinuousLinearMap.sum_apply]
+  let ev : (NPointTest 2 d →L[ℂ] ℂ) →+ ℂ :=
+    { toFun := fun L => L f, map_zero' := rfl, map_add' := fun _ _ => rfl }
+  exact map_sum ev pairFunctional (unitLatticeVectors d)
 
 theorem axisPairFunctional_translation_invariant :
     IsTranslationInvariant (axisPairFunctional d) := by
@@ -137,7 +140,6 @@ theorem exists_separating_test (u : EuclideanSpace ℝ (Fin d)) (hu : u ∉ unit
   let B : ContDiffBump (pairPoint u 0) := ⟨δ / 8, δ / 4, by positivity, by linarith⟩
   have hcs : HasCompactSupport fun x => (B x : ℂ) :=
     B.hasCompactSupport.comp_left (g := Complex.ofReal) Complex.ofReal_zero
-  have hsm : ContDiff ℝ ⊤ (fun x => (B x : ℝ)) := B.contDiff
   let f : NPointTest 2 d := hcs.toSchwartzMap (Complex.ofRealCLM.contDiff.comp B.contDiff)
   have hf : ∀ x, f x = (B x : ℂ) := fun _ => rfl
   have hval : ∀ v, pairFunctional v f = ((∫ x, B (pairPoint v x) : ℝ) : ℂ) := by
@@ -192,7 +194,7 @@ theorem axisPairFunctional_not_rotation_invariant {i j : Fin d} (hij : i ≠ j) 
   have hemem : e ∈ unitLatticeVectors d := by
     rw [mem_unitLatticeVectors]
     refine ⟨fun k => ⟨if k = i then 1 else 0, ?_⟩, by simp [he]⟩
-    rw [he, EuclideanSpace.single_apply]
+    rw [he, PiLp.single_apply]
     split_ifs <;> simp
   have hu : rotatePoint (planeRotation hij θ) e ∉ unitLatticeVectors d := by
     rw [mem_unitLatticeVectors]
