@@ -217,7 +217,8 @@ theorem regionSystem_exists_cutoffWitness {M : GlobHypSpacetime.{0}} {V : Minkow
         · exact Or.inr (subset_closure hxW₁)
         · exact (left_ne_zero_of_mul h1 (hχ₀ x (hCm_U₀ ⟨⟨Or.inr hxP, hxm⟩, hxW₁⟩))).elim
     · push Not at h1
-      have h2 : GV.eval oneMinusχ x * GV.eval (GV.E_ret f) x ≠ 0 := fun h => hx (by rw [h1, h, add_zero])
+      have h2 : GV.eval oneMinusχ x * GV.eval (GV.E_ret f) x ≠ 0 :=
+        fun h => hx (by rw [h1, h, add_zero])
       have hxF : x ∈ causalFuture V.toGlobHypSpacetime K :=
         GV.tsupport_E_ret f (subset_tsupport _ (right_ne_zero_of_mul h2))
       rcases (hV_union ▸ mem_univ x : x ∈ Vplus ∪ Vminus) with hxp | hxm
