@@ -16,7 +16,6 @@ import Mathlib.Topology.Instances.Matrix
 import Mathlib.Topology.Algebra.Group.Matrix
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Group
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -861,7 +860,10 @@ theorem plaquette_product_expectation (μ : Measure G) [μ.IsHaarMeasure] [IsPro
     ring
   simp only [h1]
   rw [integral_const_mul, h, div_pow]
-  field_simp
+  calc ((plaquetteZ μ w : ℂ) ^ A)⁻¹ * (d : ℂ)⁻¹ * (coefficient μ w ρ ^ A * d) =
+        coefficient μ w ρ ^ A / (plaquetteZ μ w : ℂ) ^ A * ((d : ℂ)⁻¹ * d) := by ring
+    _ = coefficient μ w ρ ^ A / (plaquetteZ μ w : ℂ) ^ A := by
+      rw [inv_mul_cancel₀ hd, mul_one]
 
 end AreaLaw
 
@@ -936,6 +938,8 @@ theorem norm_coefficient_lt (μ : Measure G) [μ.IsHaarMeasure] [IsProbabilityMe
       (fun g => mul_nonneg (hw0 g).le (sub_nonneg.mpr (hbound g))) hx
   have hci : Continuous fun g => u * ((w g : ℂ) * character ρ g) :=
     continuous_const.mul ((Complex.continuous_ofReal.comp hw).mul (continuous_character hρ))
+  have hcr : Continuous fun g => (u * ((w g : ℂ) * character ρ g)).re :=
+    Complex.continuous_re.comp hci
   have hre : ∫ g, (u * ((w g : ℂ) * character ρ g)).re ∂μ = d * ‖coefficient μ w ρ‖ := by
     have h1 : ∫ g, (u * ((w g : ℂ) * character ρ g)).re ∂μ =
         (∫ g, u * ((w g : ℂ) * character ρ g) ∂μ).re :=
@@ -949,7 +953,7 @@ theorem norm_coefficient_lt (μ : Measure G) [μ.IsHaarMeasure] [IsProbabilityMe
       plaquetteZ μ w * d - d * ‖coefficient μ w ρ‖ := by
     rw [← hre, plaquetteZ, ← integral_mul_const, ← integral_sub
       ((integrable_of_continuous μ hw).mul_const _)
-      (integrable_of_continuous μ (Complex.continuous_re.comp hci))]
+      (integrable_of_continuous μ hcr)]
     refine integral_congr_ae (Filter.Eventually.of_forall fun g => ?_)
     change w g * (d - (u * character ρ g).re) = w g * d - (u * ((w g : ℂ) * character ρ g)).re
     rw [mul_left_comm u, Complex.re_ofReal_mul]
