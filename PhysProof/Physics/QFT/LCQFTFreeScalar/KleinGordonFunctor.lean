@@ -33,7 +33,7 @@ theorem ConformalRegion.contDiffOn_scalarCurvature (A : ConformalRegion) :
 def massCurvaturePotential (m ξ : ℝ) : NaturalPotential where
   val A p := m ^ 2 + ξ * A.scalarCurvature p
   smooth A := contDiffOn_const.add (contDiffOn_const.mul A.contDiffOn_scalarCurvature)
-  natural ψ {x} hx := by rw [ψ.scalarCurvature_map hx]
+  natural {_ _} ψ {_} hx := by rw [ψ.scalarCurvature_map hx]
 
 section System
 
@@ -196,8 +196,9 @@ theorem kleinGordon_deSitterPatch_P_apply (m ξ : ℝ)
       x.val.1 ^ 2 * box2 (extendZero deSitterPatch.region u.val) x.val +
         (m ^ 2 + 2 * ξ) * u.val x := by
   rw [kleinGordon_P_apply, deSitterPatch_scalarCurvature x.property, mul_comm ξ 2]
-  congr 2
-  exact inv_inv _
+  change ((x.val.1 ^ 2)⁻¹)⁻¹ * box2 (extendZero deSitterPatch.region u.val) x.val +
+    (m ^ 2 + 2 * ξ) * u.val x = _
+  rw [inv_inv]
 
 end PhysProof.LCQFT.FreeScalar.Minkowski2
 
