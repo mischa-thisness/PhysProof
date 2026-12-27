@@ -1,5 +1,5 @@
 branch claude/burst-axioms-a
-commit 3785cf3fb12c7268e14cf248681752e56aea7837
+commit 70798eebb427e6c3792dd4d5d25a416c157fa035
 base   87dc11c5903f862425c62882127b18f743f641ce
 
 PASS    PhysProof/CategoryTheory/CechSetCohomologyTriviality.lean
@@ -83,7 +83,7 @@ PASS    PhysProof/Physics/QFT/Constructive/PythagoreanRotationSymmetry.lean
 PASS    PhysProof/Physics/QFT/Constructive/SchwartzEuclideanOrbit.lean
 PASS    PhysProof/Physics/QFT/Constructive/SchwartzLatticeRiemannSum.lean
 
-passed 80, failed 0, blocked 0 (a file is blocked if a file it imports failed)  136s
+passed 80, failed 0, blocked 0 (a file is blocked if a file it imports failed)  14s
 
 
 info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:36:25: Try this:
