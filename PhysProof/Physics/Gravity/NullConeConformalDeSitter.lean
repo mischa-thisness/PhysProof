@@ -76,8 +76,10 @@ theorem stronglyCausalAt_of_conformally_flat {ω : ℝ × E → ℝ} {U : Set (�
   rw [chronological_iff_of_conformally_flat hU hω (hball hp).1 (hball hq).1,
     ← chronological_iff_of_conformally_flat (convex_ball x r) (fun y hy => hω y (hball hy).1)
       hp hq] at h
-  exact Relation.TransGen.mono (fun a b ⟨γ, γ', h0, h1, h2, h3⟩ => ⟨γ, γ', h0, h1, h2,
-    fun s hs => ⟨(h3 s hs).1, hball (h3 s hs).2.1, (h3 s hs).2.2⟩⟩) h
+  refine Relation.TransGen.mono ?_ _ _ h
+  intro a b hab
+  obtain ⟨γ, γ', h0, h1, h2, h3⟩ := hab
+  exact ⟨γ, γ', h0, h1, h2, fun s hs => ⟨(h3 s hs).1, hball (h3 s hs).2.1, (h3 s hs).2.2⟩⟩
 
 def pastHalfSpace (E : Type*) : Set (ℝ × E) := {x | x.1 < 0}
 
@@ -92,8 +94,9 @@ theorem deSitter_factor_pos {x : ℝ × E} (hx : x ∈ pastHalfSpace E) : 0 < (x
 
 theorem contDiffOn_deSitterForm {n : WithTop ℕ∞} :
     ContDiffOn ℝ n (deSitterForm E) (pastHalfSpace E) := by
-  refine ContDiffOn.smul (ContDiffOn.inv (by fun_prop) fun x hx => ?_) contDiffOn_const
-  exact pow_ne_zero 2 (ne_of_lt hx)
+  have h : ContDiffOn ℝ n (fun x : ℝ × E => (x.1 ^ 2)⁻¹) (pastHalfSpace E) :=
+    (contDiff_fst.pow 2).contDiffOn.inv fun x hx => pow_ne_zero 2 (ne_of_lt hx)
+  exact h.smul contDiffOn_const
 
 theorem deSitter_chronological_iff {p q : ℝ × E} (hp : p ∈ pastHalfSpace E)
     (hq : q ∈ pastHalfSpace E) :

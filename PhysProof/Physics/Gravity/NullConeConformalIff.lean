@@ -34,7 +34,7 @@ theorem Chronological.map {U : Set V} {U' : Set W} (hU : IsOpen U)
     (hfut : ∀ x ∈ U, ∀ v, IsFutureTimelike (g₁ x) (T₁ x) v →
       IsFutureTimelike (g₂ (f x)) (T₂ (f x)) (fderiv ℝ f x v)) {p q : V}
     (h : Chronological g₁ T₁ U p q) : Chronological g₂ T₂ U' (f p) (f q) := by
-  refine Relation.TransGen.lift f ?_ h
+  refine Relation.TransGen.lift f ?_ _ _ h
   intro a b hab
   change TimelikeSegment g₂ T₂ U' (f a) (f b)
   obtain ⟨γ, γ', rfl, rfl, hγ', hγ⟩ := hab
