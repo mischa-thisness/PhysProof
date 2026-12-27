@@ -30,7 +30,8 @@ theorem exists_fourier_ne_zero {f : 𝓢(Space d, ℂ)} (hf : f ≠ 0) :
   have h1 : (𝓕 f : 𝓢(Space d, ℂ)) = 0 := by
     ext ξ
     exact h ξ
-  have h2 := FourierTransform.fourierInv_fourier_eq f
+  have h2 : (𝓕⁻ (𝓕 f : 𝓢(Space d, ℂ)) : 𝓢(Space d, ℂ)) = f :=
+    FourierTransform.fourierInv_fourier_eq f
   rw [← h2, h1]
   ext x
   rw [SchwartzMap.fourierInv_coe, Real.fourierInv_eq]
@@ -41,8 +42,9 @@ theorem continuumTwoPoint_self_pos (hm : 0 < m) {f : 𝓢(Space d, ℂ)}
   rw [continuumTwoPoint_self_eq m hr, Complex.ofReal_re]
   obtain ⟨ξ, hξ⟩ := exists_fourier_ne_zero hf
   have hw : Continuous fun ξ : Space d => continuumWeight m ((2 * π) • ξ) := by
-    unfold continuumWeight
-    exact Continuous.inv₀ (by fun_prop) fun η => by positivity
+    have h1 : Continuous fun ξ : Space d => ‖(2 * π) • ξ‖ ^ 2 + m ^ 2 := by fun_prop
+    have h2 : ∀ ξ : Space d, ‖(2 * π) • ξ‖ ^ 2 + m ^ 2 ≠ 0 := fun ξ => by positivity
+    exact h1.inv₀ h2
   have hF : Continuous fun ξ : Space d => ‖𝓕 (f : Space d → ℂ) ξ‖ ^ 2 :=
     (𝓕 f : 𝓢(Space d, ℂ)).continuous.norm.pow 2
   have h0 : ∀ ξ : Space d, 0 < continuumWeight m ((2 * π) • ξ) := fun ξ => by
