@@ -1,137 +1,65 @@
 branch claude/burst-axioms-b
-commit be09b9f00b3b06870d2dae94076d9ed1efb84a42
+commit d9add4bafacbe001ec897354b08d8add477bf83d
 base   87dc11c5903f862425c62882127b18f743f641ce
 
 FAIL    PhysProof/Algebra/LieGroup/DynkinRootSystems.lean
-FAIL    PhysProof/Foundations/Pregeometry/EdmondsSpinHalfLimit.lean
-FAIL    PhysProof/Foundations/Pregeometry/EuclideanEPRLSimplicity.lean
+FAIL    PhysProof/Analysis/FunctionalIntegral/OSTransferSemigroup.lean
+PASS    PhysProof/Foundations/Pregeometry/EdmondsSpinHalfLimit.lean
+PASS    PhysProof/Foundations/Pregeometry/EuclideanEPRLSimplicity.lean
 PASS    PhysProof/Foundations/Pregeometry/QuantumDimensionRegularization.lean
+FAIL    PhysProof/Foundations/Pregeometry/ReggeGaussBonnet.lean
 PASS    PhysProof/Foundations/Pregeometry/ReggeHolonomyAction.lean
 FAIL    PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean
 PASS    PhysProof/NumberTheory/PrimeSideTraceTerm.lean
 PASS    PhysProof/Physics/QFT/HKClustering/ClosedGraphAlgebra.lean
-FAIL    PhysProof/Physics/QFT/HKClustering/WightmanStrongLocalNet.lean
+FAIL    PhysProof/Physics/QFT/HKClustering/WightmanStrongLocalFree.lean
+PASS    PhysProof/Physics/QFT/HKClustering/WightmanStrongLocalNet.lean
+FAIL    PhysProof/Physics/QFT/TwoDimensional/TwoDimensionalAreaLaw.lean
 PASS    PhysProof/Physics/Quantum/NoBoundarySaddle.lean
 PASS    PhysProof/Targets/CircularEnsemblePairCorrelation.lean
 FAIL    PhysProof/Targets/GaudinIntegration.lean
 PASS    PhysProof/Targets/ZetaRealSegment.lean
 
-passed 7, failed 6, blocked 0 (a file is blocked if a file it imports failed)  318s
+passed 10, failed 7, blocked 0 (a file is blocked if a file it imports failed)  519s
 
 
-error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:43:8: Unknown constant `Equiv.Perm.apply_inv_self`
-error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:118:8: `dsimp` made no progress
-error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:148:2: `dsimp` made no progress
-error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:173:12: Unknown constant `Equiv.Perm.apply_inv_self`
-error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:298:19: `dsimp` made no progress
-error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:300:6: `dsimp` made no progress
-error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:346:2: Type mismatch
+error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:119:8: `dsimp` made no progress
+error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:149:2: `dsimp` made no progress
+error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:300:19: `dsimp` made no progress
+error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:302:6: `dsimp` made no progress
+error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:348:2: Type mismatch
   h
 has type
   2 * ↑n = 0
 but is expected to have type
   ↑n + ↑n = 0
-error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:396:31: failed to synthesize instance of type class
+error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:398:31: failed to synthesize instance of type class
   HMul (ZMod (2 * n)) ℕ (ZMod (2 * n))
 
 Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
-error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:397:2: Not a comparison: HMul (ZMod (2 * n)) ℕ (ZMod (2 * n))
-error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:470:0: CellularSurface.edgeCompatible_iff_constant contains sorry
-error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:471:0: CellularSurface.vertexAmplitude_vertexOf contains sorry
-error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:472:0: CellularSurface.partitionFunction_eq_tsum_eulerChar contains sorry
-error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:473:0: CellularSurface.summable_weight_iff contains sorry
-error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:474:0: CellularSurface.summable_weight_iff_two_le_genus contains sorry
-error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:475:0: CellularSurface.partitionFunction_eq_riemannZeta_genus contains sorry
-error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:476:0: CellularSurface.partitionFunction_genus_two contains sorry
-error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:477:0: CellularSurface.partitionFunction_eq_of_eulerChar_eq contains sorry
-error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:478:0: exists_surface_of_genus contains sorry
-error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:479:0: sphere_not_summable contains sorry
-error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:480:0: torus_not_summable contains sorry
-error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:481:0: octagon_and_decagon_genus_two contains sorry
-error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:482:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.TwoDimensionalSpinfoam.CellularSurface.edgeCompatible_iff_constant' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:483:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.TwoDimensionalSpinfoam.CellularSurface.vertexAmplitude_vertexOf' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:484:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.TwoDimensionalSpinfoam.CellularSurface.partitionFunction_eq_tsum_eulerChar' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:485:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.TwoDimensionalSpinfoam.CellularSurface.summable_weight_iff' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:486:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.TwoDimensionalSpinfoam.CellularSurface.summable_weight_iff_two_le_genus' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:487:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.TwoDimensionalSpinfoam.CellularSurface.partitionFunction_eq_riemannZeta_genus' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:488:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.TwoDimensionalSpinfoam.CellularSurface.partitionFunction_genus_two' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:489:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.TwoDimensionalSpinfoam.CellularSurface.partitionFunction_eq_of_eulerChar_eq' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:490:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.TwoDimensionalSpinfoam.exists_surface_of_genus' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:491:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.TwoDimensionalSpinfoam.sphere_not_summable' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:492:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.TwoDimensionalSpinfoam.torus_not_summable' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:493:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.TwoDimensionalSpinfoam.octagon_and_decagon_genus_two' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/EuclideanEPRLSimplicity.lean:87:2: unsolved goals
-case pos
-n : ℕ
-π : Equiv.Perm (Fin n)
-x y : Conf n
-h : y ∘ ⇑π = x ↔ x ∘ ⇑π⁻¹ = y
-hx : y ∘ ⇑π = x
-⊢ x ∘ ⇑(Equiv.symm π) = y
-error: PhysProof/Foundations/Pregeometry/EuclideanEPRLSimplicity.lean:238:2: unsolved goals
-case pos
-n : ℕ
-i : Fin n
-x z : Conf n
-h : x = z ↔ (∀ (k : Fin n), k ≠ i → x k = z k) ∧ x i = z i
-h1 : ∀ (k : Fin n), k ≠ i → x k = z k
-⊢ (if x i = z i then 1 else 0) = if (∀ (k : Fin n), k ≠ i → x k = z k) ∧ x i = z i then 1 else 0
-error: PhysProof/Foundations/Pregeometry/EuclideanEPRLSimplicity.lean:255:64: unsolved goals
-n : ℕ
-π : Equiv.Perm (Fin n)
-i : Fin n
-M : Matrix (Fin 2) (Fin 2) ℂ
-x z : Conf n
-hs : ∀ (y : Conf n), site i M (x ∘ ⇑π) y * star (permOp π z y) = if z ∘ ⇑π = y then site i M (x ∘ ⇑π) y else 0
-h : (∀ (k : Fin n), k ≠ i → (x ∘ ⇑π) k = (z ∘ ⇑π) k) ↔ ∀ (l : Fin n), l ≠ π i → x l = z l
-⊢ (if ∀ (k : Fin n), k ≠ i → x (π k) = z (π k) then M (x (π i)) (z (π i)) else 0) =
-    if ∀ (k : Fin n), k ≠ π i → x k = z k then M (x (π i)) (z (π i)) else 0
-error: PhysProof/Foundations/Pregeometry/EuclideanEPRLSimplicity.lean:636:37: Application type mismatch: The argument
-  h
-has type
-  2 • ↑j • (symmetriser (p + q) * boost p q a * symmetriser (p + q)) =
-    (2 * ↑j * ↑γ) • (symmetriser (p + q) * rotation p q a * symmetriser (p + q))
-but is expected to have type
-  (fun x ↦ (2 * ↑j) • x) (symmetriser (p + q) * boost p q a * symmetriser (p + q)) =
-    (fun x ↦ (2 * ↑j) • x) (↑γ • (symmetriser (p + q) * rotation p q a * symmetriser (p + q)))
-in the application
-  smul_right_injective (Matrix (Conf (p + q)) (Conf (p + q)) ℂ) hj' h
-error: PhysProof/Foundations/Pregeometry/EuclideanEPRLSimplicity.lean:648:4: mod_cast has type
-  @Nat.cast ℝ Real.instNatCast (p + q) / 2 = j
-but is expected to have type
-  @Nat.cast ℂ instNatCast (p + q) / 2 = ↑j
-error: PhysProof/Foundations/Pregeometry/EuclideanEPRLSimplicity.lean:788:0: symmetriser_isHermitian contains sorry
-error: PhysProof/Foundations/Pregeometry/EuclideanEPRLSimplicity.lean:790:0: symmetric_iff_casimir contains sorry
-error: PhysProof/Foundations/Pregeometry/EuclideanEPRLSimplicity.lean:792:0: symmetriser_comm_rotation contains sorry
-error: PhysProof/Foundations/Pregeometry/EuclideanEPRLSimplicity.lean:793:0: casimirs_on_symmetric contains sorry
-error: PhysProof/Foundations/Pregeometry/EuclideanEPRLSimplicity.lean:794:0: weak_simplicity contains sorry
-error: PhysProof/Foundations/Pregeometry/EuclideanEPRLSimplicity.lean:795:0: weak_simplicity_highest_spin contains sorry
-error: PhysProof/Foundations/Pregeometry/EuclideanEPRLSimplicity.lean:796:0: weak_simplicity_iff contains sorry
-error: PhysProof/Foundations/Pregeometry/EuclideanEPRLSimplicity.lean:798:0: half_barbero_immirzi_example contains sorry
-error: PhysProof/Foundations/Pregeometry/EuclideanEPRLSimplicity.lean:800:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.EuclideanEPRL.symmetriser_isHermitian' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/EuclideanEPRLSimplicity.lean:802:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.EuclideanEPRL.symmetric_iff_casimir' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/EuclideanEPRLSimplicity.lean:804:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.EuclideanEPRL.symmetriser_comm_rotation' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/EuclideanEPRLSimplicity.lean:805:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.EuclideanEPRL.casimirs_on_symmetric' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/EuclideanEPRLSimplicity.lean:806:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.EuclideanEPRL.weak_simplicity' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/EuclideanEPRLSimplicity.lean:807:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.EuclideanEPRL.weak_simplicity_highest_spin' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/EuclideanEPRLSimplicity.lean:808:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.EuclideanEPRL.weak_simplicity_iff' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/EuclideanEPRLSimplicity.lean:810:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.EuclideanEPRL.half_barbero_immirzi_example' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/EdmondsSpinHalfLimit.lean:446:6: `fun_prop` was unable to prove `ContinuousAt (fun x ↦ { cauchy := (↑a + ↑c + -↑b) * (↑2)⁻¹ * ((↑a + ↑b + -↑c) * (↑2)⁻¹ + x.cauchy) }) 0`
-
-Issues:
-  No theorems found for `Real.ofCauchy` in order to prove `ContinuousAt (fun x0 ↦ { cauchy := x0 }) ((↑a + ↑c + -↑b) * (↑2)⁻¹ * ((↑a + ↑b + -↑c) * (↑2)⁻¹ + Real.cauchy 0))`
-  No theorems found for `Real.ofCauchy` in order to prove `ContinuousAt (fun x ↦ { cauchy := (↑a + ↑c + -↑b) * (↑2)⁻¹ * ((↑a + ↑b + -↑c) * (↑2)⁻¹ + x.cauchy) }) 0`
-error: PhysProof/Foundations/Pregeometry/EdmondsSpinHalfLimit.lean:447:6: `fun_prop` was unable to prove `ContinuousAt (fun x ↦ { cauchy := (↑b + ↑2 * x.cauchy) * ↑c }) 0`
-
-Issues:
-  No theorems found for `Real.ofCauchy` in order to prove `ContinuousAt (fun x0 ↦ { cauchy := x0 }) ((↑b + ↑2 * Real.cauchy 0) * ↑c)`
-  No theorems found for `Real.ofCauchy` in order to prove `ContinuousAt (fun x ↦ { cauchy := (↑b + ↑2 * x.cauchy) * ↑c }) 0`
-error: PhysProof/Foundations/Pregeometry/EdmondsSpinHalfLimit.lean:522:0: sixJ_half_upper_limit contains sorry
-error: PhysProof/Foundations/Pregeometry/EdmondsSpinHalfLimit.lean:523:0: sixJ_half_limit_of_triangle contains sorry
-error: PhysProof/Foundations/Pregeometry/EdmondsSpinHalfLimit.lean:525:0: equilateral_limit contains sorry
-error: PhysProof/Foundations/Pregeometry/EdmondsSpinHalfLimit.lean:529:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.EdmondsLimit.sixJ_half_upper_limit' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/EdmondsSpinHalfLimit.lean:530:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.EdmondsLimit.sixJ_half_limit_of_triangle' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Foundations/Pregeometry/EdmondsSpinHalfLimit.lean:532:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.EdmondsLimit.equilateral_limit' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:399:2: Not a comparison: HMul (ZMod (2 * n)) ℕ (ZMod (2 * n))
+error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:473:0: CellularSurface.vertexAmplitude_vertexOf contains sorry
+error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:474:0: CellularSurface.partitionFunction_eq_tsum_eulerChar contains sorry
+error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:475:0: CellularSurface.summable_weight_iff contains sorry
+error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:476:0: CellularSurface.summable_weight_iff_two_le_genus contains sorry
+error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:477:0: CellularSurface.partitionFunction_eq_riemannZeta_genus contains sorry
+error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:478:0: CellularSurface.partitionFunction_genus_two contains sorry
+error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:479:0: CellularSurface.partitionFunction_eq_of_eulerChar_eq contains sorry
+error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:480:0: exists_surface_of_genus contains sorry
+error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:481:0: sphere_not_summable contains sorry
+error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:482:0: torus_not_summable contains sorry
+error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:483:0: octagon_and_decagon_genus_two contains sorry
+error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:485:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.TwoDimensionalSpinfoam.CellularSurface.vertexAmplitude_vertexOf' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:486:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.TwoDimensionalSpinfoam.CellularSurface.partitionFunction_eq_tsum_eulerChar' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:487:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.TwoDimensionalSpinfoam.CellularSurface.summable_weight_iff' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:488:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.TwoDimensionalSpinfoam.CellularSurface.summable_weight_iff_two_le_genus' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:489:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.TwoDimensionalSpinfoam.CellularSurface.partitionFunction_eq_riemannZeta_genus' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:490:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.TwoDimensionalSpinfoam.CellularSurface.partitionFunction_genus_two' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:491:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.TwoDimensionalSpinfoam.CellularSurface.partitionFunction_eq_of_eulerChar_eq' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:492:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.TwoDimensionalSpinfoam.exists_surface_of_genus' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:493:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.TwoDimensionalSpinfoam.sphere_not_summable' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:494:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.TwoDimensionalSpinfoam.torus_not_summable' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/TwoDimensionalSpinfoamPartition.lean:495:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.TwoDimensionalSpinfoam.octagon_and_decagon_genus_two' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
 error: PhysProof/Targets/GaudinIntegration.lean:130:4: Type mismatch
   Measurable.comp hK ?m.44
 has type
@@ -145,65 +73,25 @@ but this term has type
 
 Note: Expected a function because this term is being applied to the argument
   fun i _ => hM (x (σ i)) (x i)
-error: PhysProof/Targets/GaudinIntegration.lean:367:0: gaudin_integration contains sorry
-error: PhysProof/Targets/GaudinIntegration.lean:368:0: gaudin_total contains sorry
-error: PhysProof/Targets/GaudinIntegration.lean:369:0: integral_cueDensity contains sorry
-error: PhysProof/Targets/GaudinIntegration.lean:370:0: cueCorrelation_eq_det contains sorry
-error: PhysProof/Targets/GaudinIntegration.lean:371:0: cueCorrelation_two_eq_sin contains sorry
-error: PhysProof/Targets/GaudinIntegration.lean:372:0: cue_pairCorrelation_limit contains sorry
-error: PhysProof/Targets/GaudinIntegration.lean:374:0: assert_pure_kernel failed: 'PhysProof.RiemannHypothesis.CircularEnsemble.gaudin_integration' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Targets/GaudinIntegration.lean:375:0: assert_pure_kernel failed: 'PhysProof.RiemannHypothesis.CircularEnsemble.gaudin_total' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Targets/GaudinIntegration.lean:376:0: assert_pure_kernel failed: 'PhysProof.RiemannHypothesis.CircularEnsemble.integral_cueDensity' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Targets/GaudinIntegration.lean:377:0: assert_pure_kernel failed: 'PhysProof.RiemannHypothesis.CircularEnsemble.cueCorrelation_eq_det' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Targets/GaudinIntegration.lean:378:0: assert_pure_kernel failed: 'PhysProof.RiemannHypothesis.CircularEnsemble.cueCorrelation_two_eq_sin' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Targets/GaudinIntegration.lean:379:0: assert_pure_kernel failed: 'PhysProof.RiemannHypothesis.CircularEnsemble.cue_pairCorrelation_limit' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Algebra/LieGroup/DynkinRootSystems.lean:491:10: Tactic `rewrite` failed: Did not find an occurrence of the pattern
-  if True then ?t else ?e
-in the target expression
-  s + 0 = (if i = i then t else 0) + if i = j then if i < j then t else -t else 0
-
-case inl.inr
-n : ℕ
-s : ℤ
-i j : Fin n
-hs : ((i, j), s) ∈ ↑(Finset.univ.offDiag ×ˢ {1, -1})
-t : ℤ
-hij : i ≠ j
-hs' : s = 1 ∨ s = -1
-ht' : t = 1 ∨ t = -1
-ht : ((i, j), t) ∈ ↑(Finset.univ.offDiag ×ˢ {1, -1})
-h : pairVec ((i, j), s) = pairVec ((i, j), t)
-hkl : i ≠ j
-hi : s + 0 = (if i = i then t else 0) + if i = j then if i < j then t else -t else 0
-hj : (0 + if i < j then s else -s) = (if j = i then t else 0) + if j = j then if i < j then t else -t else 0
-⊢ ((i, j), s) = ((i, j), t)
-error: PhysProof/Algebra/LieGroup/DynkinRootSystems.lean:495:22: Tactic `rewrite` failed: Did not find an occurrence of the pattern
-  if True then ?t else ?e
-in the target expression
-  s + 0 = 0 + if i = i then if j < i then t else -t else 0
-
-case inr.inl
-n : ℕ
-s : ℤ
-i j : Fin n
-hs : ((i, j), s) ∈ ↑(Finset.univ.offDiag ×ˢ {1, -1})
-t : ℤ
-hij : i ≠ j
-hs' : s = 1 ∨ s = -1
-ht' : t = 1 ∨ t = -1
-ht : ((j, i), t) ∈ ↑(Finset.univ.offDiag ×ˢ {1, -1})
-h : pairVec ((i, j), s) = pairVec ((j, i), t)
-hkl : j ≠ i
-hi : s + 0 = 0 + if i = i then if j < i then t else -t else 0
-hj : (0 + if i < j then s else -s) = (if j = j then t else 0) + if j = i then if j < i then t else -t else 0
-⊢ False
-info: PhysProof/Algebra/LieGroup/DynkinRootSystems.lean:726:4: Try this:
+error: PhysProof/Targets/GaudinIntegration.lean:368:0: gaudin_integration contains sorry
+error: PhysProof/Targets/GaudinIntegration.lean:369:0: gaudin_total contains sorry
+error: PhysProof/Targets/GaudinIntegration.lean:370:0: integral_cueDensity contains sorry
+error: PhysProof/Targets/GaudinIntegration.lean:371:0: cueCorrelation_eq_det contains sorry
+error: PhysProof/Targets/GaudinIntegration.lean:372:0: cueCorrelation_two_eq_sin contains sorry
+error: PhysProof/Targets/GaudinIntegration.lean:373:0: cue_pairCorrelation_limit contains sorry
+error: PhysProof/Targets/GaudinIntegration.lean:375:0: assert_pure_kernel failed: 'PhysProof.RiemannHypothesis.CircularEnsemble.gaudin_integration' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Targets/GaudinIntegration.lean:376:0: assert_pure_kernel failed: 'PhysProof.RiemannHypothesis.CircularEnsemble.gaudin_total' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Targets/GaudinIntegration.lean:377:0: assert_pure_kernel failed: 'PhysProof.RiemannHypothesis.CircularEnsemble.integral_cueDensity' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Targets/GaudinIntegration.lean:378:0: assert_pure_kernel failed: 'PhysProof.RiemannHypothesis.CircularEnsemble.cueCorrelation_eq_det' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Targets/GaudinIntegration.lean:379:0: assert_pure_kernel failed: 'PhysProof.RiemannHypothesis.CircularEnsemble.cueCorrelation_two_eq_sin' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Targets/GaudinIntegration.lean:380:0: assert_pure_kernel failed: 'PhysProof.RiemannHypothesis.CircularEnsemble.cue_pairCorrelation_limit' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+info: PhysProof/Algebra/LieGroup/DynkinRootSystems.lean:733:4: Try this:
   [apply] ring_nf
   
   The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
     
   Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
-error: PhysProof/Algebra/LieGroup/DynkinRootSystems.lean:724:57: unsolved goals
+error: PhysProof/Algebra/LieGroup/DynkinRootSystems.lean:731:57: unsolved goals
 k : ℕ
 hn : 1 ≤ k + 1
 z : Fin (k + 1) := ⟨0, hn⟩
@@ -212,13 +100,13 @@ hz : ip (Pi.single z 1) (Pi.single z 1) = 1
 h1 : Φ.IsIrreducible
 h2 : Φ.roots.card = (rootsB (k + 1)).card
 ⊢ k.succ + k.succ * k = 1 + k * 2 + k ^ 2
-info: PhysProof/Algebra/LieGroup/DynkinRootSystems.lean:823:4: Try this:
+info: PhysProof/Algebra/LieGroup/DynkinRootSystems.lean:830:4: Try this:
   [apply] ring_nf
   
   The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
     
   Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
-error: PhysProof/Algebra/LieGroup/DynkinRootSystems.lean:821:57: unsolved goals
+error: PhysProof/Algebra/LieGroup/DynkinRootSystems.lean:828:57: unsolved goals
 k : ℕ
 hn : 1 ≤ k + 1
 z : Fin (k + 1) := ⟨0, hn⟩
@@ -228,13 +116,13 @@ hzm : 2 • Pi.single z 1 ∈ rootsC (k + 1)
 h1 : Φ.IsIrreducible
 h2 : Φ.roots.card = (rootsC (k + 1)).card
 ⊢ k.succ + k.succ * k = 1 + k * 2 + k ^ 2
-info: PhysProof/Algebra/LieGroup/DynkinRootSystems.lean:883:4: Try this:
+info: PhysProof/Algebra/LieGroup/DynkinRootSystems.lean:890:4: Try this:
   [apply] ring_nf
   
   The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
     
   Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
-error: PhysProof/Algebra/LieGroup/DynkinRootSystems.lean:881:57: unsolved goals
+error: PhysProof/Algebra/LieGroup/DynkinRootSystems.lean:888:57: unsolved goals
 k : ℕ
 hn : 3 ≤ k + 1
 z : Fin (k + 1) := ⟨0, ⋯⟩
@@ -247,15 +135,15 @@ hwx : w ≠ x
 h1 : Φ.IsIrreducible
 h2 : Φ.roots.card = (pairVecs (k + 1)).card
 ⊢ k.succ + k.succ * k = 1 + k * 2 + k ^ 2
-error: PhysProof/Algebra/LieGroup/DynkinRootSystems.lean:905:15: Unknown constant `PiLp.sum_apply`
-error: PhysProof/Algebra/LieGroup/DynkinRootSystems.lean:927:15: Unknown constant `PiLp.sum_apply`
-info: PhysProof/Algebra/LieGroup/DynkinRootSystems.lean:980:4: Try this:
+error: PhysProof/Algebra/LieGroup/DynkinRootSystems.lean:912:15: Unknown constant `PiLp.sum_apply`
+error: PhysProof/Algebra/LieGroup/DynkinRootSystems.lean:934:15: Unknown constant `PiLp.sum_apply`
+info: PhysProof/Algebra/LieGroup/DynkinRootSystems.lean:987:4: Try this:
   [apply] ring_nf
   
   The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
     
   Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
-error: PhysProof/Algebra/LieGroup/DynkinRootSystems.lean:978:57: unsolved goals
+error: PhysProof/Algebra/LieGroup/DynkinRootSystems.lean:985:57: unsolved goals
 n : ℕ
 hn : 1 ≤ n
 z : Fin n := ⟨0, hn⟩
@@ -263,23 +151,275 @@ z : Fin n := ⟨0, hn⟩
 h1 : Φ.IsIrreducible
 h2 : Φ.roots.card = (diffVecs (n + 1)).card
 ⊢ n.succ + n.succ * n = 1 + n * 2 + n ^ 2
-error: PhysProof/Algebra/LieGroup/DynkinRootSystems.lean:986:0: exists_rootSystem_of_type_A contains sorry
-error: PhysProof/Algebra/LieGroup/DynkinRootSystems.lean:987:0: exists_rootSystem_of_type_B contains sorry
-error: PhysProof/Algebra/LieGroup/DynkinRootSystems.lean:988:0: exists_rootSystem_of_type_C contains sorry
-error: PhysProof/Algebra/LieGroup/DynkinRootSystems.lean:989:0: exists_rootSystem_of_type_D contains sorry
-error: PhysProof/Algebra/LieGroup/DynkinRootSystems.lean:990:0: assert_pure_kernel failed: 'PhysProof.DynkinRootSystems.exists_rootSystem_of_type_A' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Algebra/LieGroup/DynkinRootSystems.lean:991:0: assert_pure_kernel failed: 'PhysProof.DynkinRootSystems.exists_rootSystem_of_type_B' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Algebra/LieGroup/DynkinRootSystems.lean:992:0: assert_pure_kernel failed: 'PhysProof.DynkinRootSystems.exists_rootSystem_of_type_C' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Algebra/LieGroup/DynkinRootSystems.lean:993:0: assert_pure_kernel failed: 'PhysProof.DynkinRootSystems.exists_rootSystem_of_type_D' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Physics/QFT/HKClustering/WightmanStrongLocalNet.lean:149:59: Invalid `⟨...⟩` notation: The expected type `?m.128.1 A` is not an inductive type
+error: PhysProof/Algebra/LieGroup/DynkinRootSystems.lean:1539:0: exists_rootSystem_of_type_A contains sorry
+error: PhysProof/Algebra/LieGroup/DynkinRootSystems.lean:1540:0: exists_rootSystem_of_type_B contains sorry
+error: PhysProof/Algebra/LieGroup/DynkinRootSystems.lean:1541:0: exists_rootSystem_of_type_C contains sorry
+error: PhysProof/Algebra/LieGroup/DynkinRootSystems.lean:1542:0: exists_rootSystem_of_type_D contains sorry
+error: PhysProof/Algebra/LieGroup/DynkinRootSystems.lean:1543:0: exists_rootSystem_of_dynkinType contains sorry
+error: PhysProof/Algebra/LieGroup/DynkinRootSystems.lean:1544:0: assert_pure_kernel failed: 'PhysProof.DynkinRootSystems.exists_rootSystem_of_type_A' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Algebra/LieGroup/DynkinRootSystems.lean:1545:0: assert_pure_kernel failed: 'PhysProof.DynkinRootSystems.exists_rootSystem_of_type_B' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Algebra/LieGroup/DynkinRootSystems.lean:1546:0: assert_pure_kernel failed: 'PhysProof.DynkinRootSystems.exists_rootSystem_of_type_C' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Algebra/LieGroup/DynkinRootSystems.lean:1547:0: assert_pure_kernel failed: 'PhysProof.DynkinRootSystems.exists_rootSystem_of_type_D' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Algebra/LieGroup/DynkinRootSystems.lean:1548:0: assert_pure_kernel failed: 'PhysProof.DynkinRootSystems.exists_rootSystem_of_dynkinType' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/ReggeGaussBonnet.lean:602:74: Application type mismatch: The argument
+  hin
+has type
+  HasDerivAt (fun u ↦ Real.cos θ + (1 - Real.cos θ) / 2 * u) ((1 - Real.cos θ) / 2) 0
+but is expected to have type
+  HasDerivAt (fun u ↦ Real.arcsin (Real.cos θ + (1 - Real.cos θ) / 2 * u)) ((1 - Real.cos θ) / 2) 0
+in the application
+  HasDerivAt.comp 0 ?m.351 hin
+error: PhysProof/Foundations/Pregeometry/ReggeGaussBonnet.lean:602:56: Application type mismatch: The argument
+  harc
+has type
+  HasDerivAt Real.arccos (-(1 / Real.sin θ)) (Real.cos θ + (1 - Real.cos θ) / 2 * 0)
+but is expected to have type
+  HasDerivAt (HSub.hSub (Real.pi / 2)) (-(1 / Real.sin θ)) (Real.arcsin (Real.cos θ + (1 - Real.cos θ) / 2 * 0))
+in the application
+  HasDerivAt.comp 0 harc
+error: PhysProof/Foundations/Pregeometry/ReggeGaussBonnet.lean:662:10: `fun_prop` was unable to prove `ContinuousAt (fun u ↦ { cauchy := 1 * R.cauchy * R.cauchy * ((↑2 + -u.cauchy) * (1 + -(Complex.cos ↑θ).1.cauchy)) }) 0`
 
-Note: This notation can only be used when the expected type is an inductive type with a single constructor
-error: PhysProof/Physics/QFT/HKClustering/WightmanStrongLocalNet.lean:347:0: assert_pure_kernel failed: 'PhysProof.WightmanStrongLocalNet.mem_commutant_iff' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+Issues:
+  No theorems found for `Real.ofCauchy` in order to prove `ContinuousAt (fun u0 ↦ { cauchy := u0 })
+  (1 * R.cauchy * R.cauchy * ((↑2 + -Real.cauchy 0) * (1 + -(Complex.cos ↑θ).1.cauchy)))`
+  No theorems found for `Real.ofCauchy` in order to prove `ContinuousAt (fun u ↦ { cauchy := 1 * R.cauchy * R.cauchy * ((↑2 + -u.cauchy) * (1 + -(Complex.cos ↑θ).1.cauchy)) }) 0`
+error: PhysProof/Foundations/Pregeometry/ReggeGaussBonnet.lean:745:73: unsolved goals
+R : ℝ
+hR : 0 < R
+hR' : R ≠ 0
+⊢ 1 + 0 = 1
+error: PhysProof/Foundations/Pregeometry/ReggeGaussBonnet.lean:775:0: voronoiCurvature_tendsto contains sorry
+error: PhysProof/Foundations/Pregeometry/ReggeGaussBonnet.lean:776:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.ReggeSurface.voronoiCurvature_tendsto' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/ReggeGaussBonnet.lean:777:0: barycentricCurvature_square_not_tendsto contains sorry
+error: PhysProof/Foundations/Pregeometry/ReggeGaussBonnet.lean:778:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.ReggeSurface.barycentricCurvature_square_not_tendsto' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Physics/QFT/TwoDimensional/TwoDimensionalAreaLaw.lean:95:24: failed to synthesize instance of type class
+  PartialOrder ℂ
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+error: PhysProof/Physics/QFT/TwoDimensional/TwoDimensionalAreaLaw.lean:95:24: failed to synthesize instance of type class
+  StarOrderedRing ℂ
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+error: PhysProof/Physics/QFT/TwoDimensional/TwoDimensionalAreaLaw.lean:81:50: unsolved goals
+G : Type u_1
+inst✝ : Group G
+d : ℕ
+ρ : G →* ↥(unitaryGroup (Fin d) ℂ)
+g : G
+h : (character ρ g).re = ↑d
+h0 : ((mat ρ g - 1)ᴴ * (mat ρ g - 1)).trace = 0
+⊢ mat ρ g = 1
+error: PhysProof/Physics/QFT/TwoDimensional/TwoDimensionalAreaLaw.lean:655:6: (deterministic) timeout at `whnf`, maximum number of heartbeats (500000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+error: PhysProof/Physics/QFT/TwoDimensional/TwoDimensionalAreaLaw.lean:1065:8: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∫ (a : G), (wilsonWeight β ρ * fun g ↦ (character ρ g).re) a - (character ρ a).re ∂μ
+in the target expression
+  ∫ (g : G), wilsonWeight β ρ g * (character ρ g).re - (character ρ g).re ∂μ =
+    ∫ (g : G), wilsonWeight β ρ g * (character ρ g).re ∂μ
+
+G : Type u_1
+inst✝⁷ : Group G
+inst✝⁶ : TopologicalSpace G
+inst✝⁵ : IsTopologicalGroup G
+inst✝⁴ : CompactSpace G
+inst✝³ : MeasurableSpace G
+inst✝² : BorelSpace G
+d : ℕ
+μ : Measure G
+inst✝¹ : μ.IsHaarMeasure
+inst✝ : IsProbabilityMeasure μ
+β : ℝ
+hβ : 0 < β
+ρ : G →* ↥(unitaryGroup (Fin d) ℂ)
+hρ : Continuous ⇑ρ
+hirr : IsIrreducible ρ
+hnt : ∃ g, ρ g ≠ 1
+hd' : 0 < ↑d
+hχ : Continuous (character ρ)
+hχr : Continuous fun g ↦ (character ρ g).re
+hw : Continuous (wilsonWeight β ρ)
+hzero : ∫ (g : G), (character ρ g).re ∂μ = 0
+hcont : Continuous fun g ↦ (wilsonWeight β ρ g - 1) * (character ρ g).re
+hnonneg : ∀ (g : G), 0 ≤ (wilsonWeight β ρ g - 1) * (character ρ g).re
+hone : (wilsonWeight β ρ 1 - 1) * (character ρ 1).re ≠ 0
+hpos : 0 < ∫ (g : G), (wilsonWeight β ρ g - 1) * (character ρ g).re ∂μ
+⊢ ∫ (g : G), wilsonWeight β ρ g * (character ρ g).re - (character ρ g).re ∂μ =
+    ∫ (g : G), wilsonWeight β ρ g * (character ρ g).re ∂μ
+info: PhysProof/Physics/QFT/TwoDimensional/TwoDimensionalAreaLaw.lean:1190:6: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+error: PhysProof/Physics/QFT/TwoDimensional/TwoDimensionalAreaLaw.lean:1189:4: unsolved goals
+case «0»
+U : Submodule ℂ (Fin 2 → ℂ)
+hU : ∀ (g : ↥(specialUnitaryGroup (Fin 2) ℂ)), ∀ v ∈ U, mat su2Fundamental g *ᵥ v ∈ U
+v : Fin 2 → ℂ
+hv : v ∈ U
+h1 : ![Complex.I * v 0, -Complex.I * v 1] ∈ U
+h2 : (1 / 2) • (v - Complex.I • ![Complex.I * v 0, -Complex.I * v 1]) ∈ U
+⊢ v 0 = vecHead v * (1 / 2) + v 0 * (1 / 2)
+error: PhysProof/Physics/QFT/TwoDimensional/TwoDimensionalAreaLaw.lean:1191:4: unsolved goals
+case «1»
+U : Submodule ℂ (Fin 2 → ℂ)
+hU : ∀ (g : ↥(specialUnitaryGroup (Fin 2) ℂ)), ∀ v ∈ U, mat su2Fundamental g *ᵥ v ∈ U
+v : Fin 2 → ℂ
+hv : v ∈ U
+h1 : ![Complex.I * v 0, -Complex.I * v 1] ∈ U
+h2 : (1 / 2) • (v - Complex.I • ![Complex.I * v 0, -Complex.I * v 1]) ∈ U
+⊢ vecHead (vecTail v) - v 1 = 0
+error: PhysProof/Physics/QFT/TwoDimensional/TwoDimensionalAreaLaw.lean:1246:4: failed to synthesize instance of type class
+  SecondCountableTopology (Matrix (Fin 2) (Fin 2) ℂ)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+error: PhysProof/Physics/QFT/TwoDimensional/TwoDimensionalAreaLaw.lean:1272:0: horizontal_integral contains sorry
+error: PhysProof/Physics/QFT/TwoDimensional/TwoDimensionalAreaLaw.lean:1274:0: wilsonLoop_eq contains sorry
+error: PhysProof/Physics/QFT/TwoDimensional/TwoDimensionalAreaLaw.lean:1277:0: norm_coefficient_lt contains sorry
+error: PhysProof/Physics/QFT/TwoDimensional/TwoDimensionalAreaLaw.lean:1278:0: norm_wilsonLoop_eq_exp contains sorry
+error: PhysProof/Physics/QFT/TwoDimensional/TwoDimensionalAreaLaw.lean:1279:0: wilson_action_area_law contains sorry
+error: PhysProof/Physics/QFT/TwoDimensional/TwoDimensionalAreaLaw.lean:1280:0: su2_wilson_action_area_law contains sorry
+error: PhysProof/Physics/QFT/TwoDimensional/TwoDimensionalAreaLaw.lean:1287:0: assert_pure_kernel failed: 'PhysProof.TwoDimensionalLatticeGauge.horizontal_integral' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Physics/QFT/TwoDimensional/TwoDimensionalAreaLaw.lean:1289:0: assert_pure_kernel failed: 'PhysProof.TwoDimensionalLatticeGauge.wilsonLoop_eq' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Physics/QFT/TwoDimensional/TwoDimensionalAreaLaw.lean:1292:0: assert_pure_kernel failed: 'PhysProof.TwoDimensionalLatticeGauge.norm_coefficient_lt' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Physics/QFT/TwoDimensional/TwoDimensionalAreaLaw.lean:1293:0: assert_pure_kernel failed: 'PhysProof.TwoDimensionalLatticeGauge.norm_wilsonLoop_eq_exp' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Physics/QFT/TwoDimensional/TwoDimensionalAreaLaw.lean:1294:0: assert_pure_kernel failed: 'PhysProof.TwoDimensionalLatticeGauge.wilson_action_area_law' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Physics/QFT/TwoDimensional/TwoDimensionalAreaLaw.lean:1295:0: assert_pure_kernel failed: 'PhysProof.TwoDimensionalLatticeGauge.su2_wilson_action_area_law' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Analysis/FunctionalIntegral/OSTransferSemigroup.lean:192:22: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  nnDist ?x ?y
+in the target expression
+  ‖(U.op t) x - (U.op s) x‖ ≤ ‖(U.op (nndist s t)) x - x‖
+
+case isFalse
+H : Type u_1
+inst✝¹ : NormedAddCommGroup H
+inst✝ : InnerProductSpace ℝ H
+U : SymmetricContractionSemigroup H
+s t : ℝ≥0
+x : H
+key : ∀ (s t : ℝ≥0), s ≤ t → ‖(U.op s) x - (U.op t) x‖ ≤ ‖(U.op (nndist s t)) x - x‖
+hst : ¬s ≤ t
+⊢ ‖(U.op t) x - (U.op s) x‖ ≤ ‖(U.op (nndist s t)) x - x‖
+error: PhysProof/Analysis/FunctionalIntegral/OSTransferSemigroup.lean:196:24: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ↑(nnDist ?x ?y)
+in the target expression
+  ↑t = ↑s + ↑(nndist s t)
+
+H : Type u_1
+inst✝¹ : NormedAddCommGroup H
+inst✝ : InnerProductSpace ℝ H
+U : SymmetricContractionSemigroup H
+x : H
+s t : ℝ≥0
+hst : s ≤ t
+⊢ ↑t = ↑s + ↑(nndist s t)
+error: PhysProof/Analysis/FunctionalIntegral/OSTransferSemigroup.lean:224:54: `fun_prop` was unable to prove `Continuous fun s ↦ nndist s t`
+
+Issues:
+  No theorems found for `NNDist.nndist` in order to prove `Continuous fun s ↦ nndist s t`
+error: PhysProof/Analysis/FunctionalIntegral/OSTransferSemigroup.lean:225:4: Type mismatch: After simplification, term
+  Continuous.tendsto this t
+ has type
+  Tendsto (fun s ↦ nndist s t) (𝓝 t) (𝓝 (nndist t t))
+but is expected to have type
+  Tendsto (fun s ↦ nndist s t) (𝓝 t) (𝓝 0)
+error: PhysProof/Analysis/FunctionalIntegral/OSTransferSemigroup.lean:433:23: Unknown constant `Real.exp_lt_one`
+error: PhysProof/Analysis/FunctionalIntegral/OSTransferSemigroup.lean:873:2: 'change' tactic failed, pattern
+  ↑f (euclideanTimeTranslation (↑t) x) * ?m.49 =
+    ?m.51 * (↑f (euclideanTimeTranslation (↑t) x) * Real.exp (-(m * (euclideanTimeTranslation (↑t) x).ofLp 0)))
+is not definitionally equal to target
+  ↑((timeShift t) f) ((timeTranslationEquiv ↑t) x) * Real.exp (-(m * ((timeTranslationEquiv ↑t) x).ofLp 0)) =
+    Real.exp (-(m * ↑t)) * (↑f x * Real.exp (-(m * x.ofLp 0)))
+error: PhysProof/Analysis/FunctionalIntegral/OSTransferSemigroup.lean:934:35: (deterministic) timeout at `whnf`, maximum number of heartbeats (500000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+error: PhysProof/Analysis/FunctionalIntegral/OSTransferSemigroup.lean:933:2: (deterministic) timeout at `isDefEq`, maximum number of heartbeats (500000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+error: PhysProof/Analysis/FunctionalIntegral/OSTransferSemigroup.lean:971:0: SymmetricContractionSemigroup.hamiltonian_isSelfAdjoint contains sorry
+error: PhysProof/Analysis/FunctionalIntegral/OSTransferSemigroup.lean:972:0: assert_pure_kernel failed: 'PhysProof.ReflPos.SymmetricContractionSemigroup.hamiltonian_isSelfAdjoint' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Analysis/FunctionalIntegral/OSTransferSemigroup.lean:975:0: TimeTranslationDomain.hamiltonian_isSelfAdjoint contains sorry
+error: PhysProof/Analysis/FunctionalIntegral/OSTransferSemigroup.lean:976:0: assert_pure_kernel failed: 'PhysProof.ReflPos.TimeTranslationDomain.hamiltonian_isSelfAdjoint' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Analysis/FunctionalIntegral/OSTransferSemigroup.lean:979:0: exponential_hamiltonian contains sorry
+error: PhysProof/Analysis/FunctionalIntegral/OSTransferSemigroup.lean:980:0: assert_pure_kernel failed: 'PhysProof.ReflPos.exponential_hamiltonian' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Physics/QFT/HKClustering/WightmanStrongLocalFree.lean:86:14: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (G.U (-?t)).toClm ((G.U ?t).toClm ?x)
+in the target expression
+  B ((G.U t).toClm z) = (G.U t).toClm ((G.U (-t)).toClm (B ((G.U t).toClm z)))
+
+H : Type u_1
+inst✝² : NormedAddCommGroup H
+inst✝¹ : InnerProductSpace ℂ H
+inst✝ : CompleteSpace H
+G : StronglyContUnitaryGroup H
+B : H →L[ℂ] H
+h :
+  ∀ (x : ↥G.generator.domain),
+    ∃ (hd : B ↑x ∈ G.generator.domain), G.generator.toFun ⟨B ↑x, hd⟩ = B (G.generator.toFun x)
+t : ℝ
+x : H
+hzero : ∀ (z : H), (G.U 0).toClm z = z
+z : H
+hz : z ∈ ↑G.generator.domain
+hv : (G.U (-t)).toClm (B ((G.U t).toClm z)) = B z
+⊢ B ((G.U t).toClm z) = (G.U t).toClm ((G.U (-t)).toClm (B ((G.U t).toClm z)))
+error: PhysProof/Physics/QFT/HKClustering/WightmanStrongLocalFree.lean:111:18: Type mismatch
+  (segalUnitaryGroup (massShellRestriction m hm f)).generator.graph
+has type
+  Submodule ℂ (BoseFockSpace (OneParticleSpace m hm) × BoseFockSpace (OneParticleSpace m hm))
+but is expected to have type
+  Set (ScalarFockSpace m hm × ScalarFockSpace m hm)
+error: PhysProof/Physics/QFT/HKClustering/WightmanStrongLocalFree.lean:132:13: Type mismatch
+  (segalUnitaryGroup (massShellRestriction m hm f)).generator.graph
+has type
+  Submodule ℂ (BoseFockSpace (OneParticleSpace m hm) × BoseFockSpace (OneParticleSpace m hm))
+but is expected to have type
+  Set (ScalarFockSpace m hm × ScalarFockSpace m hm)
+error: PhysProof/Physics/QFT/HKClustering/WightmanStrongLocalFree.lean:160:17: Unknown identifier `closedGraph_of_generator`
+error: PhysProof/Physics/QFT/HKClustering/WightmanStrongLocalFree.lean:188:12: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  star ((segalUnitaryGroup ?f).U ?t).toClm
+in the target expression
+  ∀ p ∈ fieldGraph (freeWightman m hm) c f, (double (star (weyl m hm g t))) p ∈ fieldGraph (freeWightman m hm) c f
+
+m : ℝ
+hm : 0 < m
+c d : Unit → ℂ
+f g : SchwartzSpace4
+hfg : SpacelikeSupports f g
+A : ScalarFockSpace m hm →L[ℂ] ScalarFockSpace m hm
+hA : A ∈ entries (fieldGraph (freeWightman m hm) c f)
+B : ScalarFockSpace m hm →L[ℂ] ScalarFockSpace m hm
+hB : B ∈ entries (fieldGraph (freeWightman m hm) d g)
+him : (inner ℂ (massShellRestriction m hm f) (massShellRestriction m hm g)).im = 0
+hw : ∀ (s t : ℝ) (x : ScalarFockSpace m hm), (weyl m hm g t) ((weyl m hm f s) x) = (weyl m hm f s) ((weyl m hm g t) x)
+X : ScalarFockSpace m hm →L[ℂ] ScalarFockSpace m hm
+hX : X ∈ entries (fieldGraph (freeWightman m hm) c f)
+t : ℝ
+x : ScalarFockSpace m hm
+⊢ ∀ p ∈ fieldGraph (freeWightman m hm) c f, (double (star (weyl m hm g t))) p ∈ fieldGraph (freeWightman m hm) c f
+error: PhysProof/Physics/QFT/HKClustering/WightmanStrongLocalFree.lean:206:15: Unknown identifier `closedGraph_of_generator`
+error: PhysProof/Physics/QFT/HKClustering/WightmanStrongLocalFree.lean:269:0: PhysProof.WightmanStrongLocalNet.free_stronglyLocal contains sorry
+error: PhysProof/Physics/QFT/HKClustering/WightmanStrongLocalFree.lean:270:0: PhysProof.WightmanStrongLocalNet.literal_gap_transfer_false_for_field_net contains sorry
+error: PhysProof/Physics/QFT/HKClustering/WightmanStrongLocalFree.lean:271:0: assert_pure_kernel failed: 'PhysProof.WightmanStrongLocalNet.commute_of_generator' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Physics/QFT/HKClustering/WightmanStrongLocalFree.lean:272:0: assert_pure_kernel failed: 'PhysProof.WightmanStrongLocalNet.free_stronglyLocal' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Physics/QFT/HKClustering/WightmanStrongLocalFree.lean:273:0: assert_pure_kernel failed: 'PhysProof.WightmanStrongLocalNet.regionAlgebra_le_localAlgebra' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Physics/QFT/HKClustering/WightmanStrongLocalFree.lean:274:0: assert_pure_kernel failed: 'PhysProof.WightmanStrongLocalNet.free_localAlgebra_nonscalar' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Physics/QFT/HKClustering/WightmanStrongLocalFree.lean:275:0: assert_pure_kernel failed: 'PhysProof.WightmanStrongLocalNet.free_fieldHKTheory_clustering' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Physics/QFT/HKClustering/WightmanStrongLocalFree.lean:276:0: assert_pure_kernel failed: 'PhysProof.WightmanStrongLocalNet.free_fieldHKTheory_not_hasMassGap' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Physics/QFT/HKClustering/WightmanStrongLocalFree.lean:277:0: assert_pure_kernel failed: 'PhysProof.WightmanStrongLocalNet.literal_gap_transfer_false_for_field_net' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
 Some required targets logged failures:
 - PhysProof.Foundations.Pregeometry.TwoDimensionalSpinfoamPartition
-- PhysProof.Foundations.Pregeometry.EuclideanEPRLSimplicity
-- PhysProof.Foundations.Pregeometry.EdmondsSpinHalfLimit
 - PhysProof.Targets.GaudinIntegration
 - PhysProof.Algebra.LieGroup.DynkinRootSystems
-- PhysProof.Physics.QFT.HKClustering.WightmanStrongLocalNet
+- PhysProof.Foundations.Pregeometry.ReggeGaussBonnet
+- PhysProof.Physics.QFT.TwoDimensional.TwoDimensionalAreaLaw
+- PhysProof.Analysis.FunctionalIntegral.OSTransferSemigroup
+- PhysProof.Physics.QFT.HKClustering.WightmanStrongLocalFree
 error: build failed
