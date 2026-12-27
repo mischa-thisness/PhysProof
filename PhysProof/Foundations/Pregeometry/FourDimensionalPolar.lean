@@ -26,13 +26,12 @@ theorem integral_radius (f : ℝ → ℝ) (n : ℕ) :
   rw [integral_withDensity_eq_integral_smul,
     integral_subtype_comap measurableSet_Ioi fun a : ℝ => Real.toNNReal (a ^ n) • f a]
   · refine setIntegral_congr_fun measurableSet_Ioi fun x hx => ?_
-    dsimp only
     rw [NNReal.smul_def, Real.coe_toNNReal _ (pow_nonneg (le_of_lt hx) _), smul_eq_mul]
   · exact (measurable_subtype_coe.pow_const _).real_toNNReal
 
 theorem polar_pair {H : Space3 → ℝ} (hH : Integrable H) :
     Integrable (fun ω : Dir3 => ∫ r in Ioi (0 : ℝ), r ^ 2 * H (r • (ω : Space3))) dirLaw ∧
-    (∫ x, H x) = ∫ ω : Dir3, ∫ r in Ioi (0 : ℝ), r ^ 2 * H (r • (ω : Space3)) ∂dirLaw := by
+    (∫ x, H x) = ∫ ω : Dir3, (∫ r in Ioi (0 : ℝ), r ^ 2 * H (r • (ω : Space3))) ∂dirLaw := by
   have mp := (volume : Measure Space3).measurePreserving_homeomorphUnitSphereProd
   let G : Dir3 × Ioi (0 : ℝ) → ℝ := fun z => H ((z.2 : ℝ) • (z.1 : Space3))
   have hG : ∀ x : ({(0 : Space3)}ᶜ : Set Space3), G (homeomorphUnitSphereProd Space3 x) = H x := by
@@ -64,7 +63,7 @@ theorem polar_pair {H : Space3 → ℝ} (hH : Integrable H) :
     _ = _ := integral_congr_ae (Eventually.of_forall hrad)
 
 theorem integral_polar {H : Space3 → ℝ} (hH : Integrable H) :
-    (∫ x, H x) = ∫ ω : Dir3, ∫ r in Ioi (0 : ℝ), r ^ 2 * H (r • (ω : Space3)) ∂dirLaw :=
+    (∫ x, H x) = ∫ ω : Dir3, (∫ r in Ioi (0 : ℝ), r ^ 2 * H (r • (ω : Space3))) ∂dirLaw :=
   (polar_pair hH).2
 
 theorem integral_isometry (L : Space3 ≃ₗᵢ[ℝ] Space3) (H : Space3 → ℝ) :
@@ -84,7 +83,7 @@ def dirMoment (i j : Fin 3) : ℝ := ∫ ω : Dir3, (ω : Space3) i * (ω : Spac
 theorem integral_ballProd (i j : Fin 3) : (∫ x, ballProd i j x) = 1 / 5 * dirMoment i j := by
   rw [integral_polar (integrable_ballProd i j), dirMoment, ← integral_const_mul]
   refine integral_congr_ae (Eventually.of_forall fun ω => ?_)
-  dsimp only
+  beta_reduce
   have hω : ‖(ω : Space3)‖ = 1 := by simpa using ω.property
   have h : ∀ r ∈ Ioi (0 : ℝ), r ^ 2 * ballProd i j (r • (ω : Space3)) =
       (Iic (1 : ℝ)).indicator (fun r => r ^ 4 * ((ω : Space3) i * (ω : Space3) j)) r := by
@@ -164,7 +163,8 @@ theorem dirMoment_self (i : Fin 3) : dirMoment i i = 4 * Real.pi / 3 := by
     fun k => integrable_dir (by fun_prop)
   have hsum : dirMoment 0 0 + dirMoment 1 1 + dirMoment 2 2 = 4 * Real.pi := by
     rw [dirMoment, dirMoment, dirMoment, ← integral_add (hc 0) (hc 1),
-      ← integral_add ((hc 0).add (hc 1)) (hc 2)]
+      ← integral_add (f := fun ω : Dir3 => (ω : Space3) 0 * (ω : Space3) 0 +
+        (ω : Space3) 1 * (ω : Space3) 1) ((hc 0).add (hc 1)) (hc 2)]
     have h1 : ∀ ω : Dir3, (ω : Space3) 0 * (ω : Space3) 0 + (ω : Space3) 1 * (ω : Space3) 1 +
         (ω : Space3) 2 * (ω : Space3) 2 = 1 := fun ω => by
       have hω : ‖(ω : Space3)‖ = 1 := by simpa using ω.property
@@ -183,7 +183,7 @@ theorem dirMoment_self (i : Fin 3) : dirMoment i i = 4 * Real.pi / 3 := by
 
 theorem integral_polar_line {H : Space3 → ℝ} (hH : Integrable H)
     (hr : ∀ ω : Dir3, Integrable fun r : ℝ => r ^ 2 * H (r • (ω : Space3))) :
-    (∫ x, H x) = 1 / 2 * ∫ ω : Dir3, ∫ r : ℝ, r ^ 2 * H (r • (ω : Space3)) ∂dirLaw := by
+    (∫ x, H x) = 1 / 2 * ∫ ω : Dir3, (∫ r : ℝ, r ^ 2 * H (r • (ω : Space3))) ∂dirLaw := by
   obtain ⟨ho, h1⟩ := polar_pair hH
   obtain ⟨ho', h2⟩ := polar_pair (H := fun x => H (-x)) hH.comp_neg
   rw [integral_neg_eq_self (μ := (volume : Measure Space3))] at h2
