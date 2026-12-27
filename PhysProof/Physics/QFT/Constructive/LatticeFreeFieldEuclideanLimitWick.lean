@@ -49,17 +49,17 @@ theorem wickSum_four (S : Fin 4 → Fin 4 → ℂ) :
   have h : pairings 4 = {Equiv.swap 0 1 * Equiv.swap 2 3, Equiv.swap 0 2 * Equiv.swap 1 3,
       Equiv.swap 0 3 * Equiv.swap 1 2} := by decide
   have h1 : (Finset.univ.filter fun i : Fin 4 =>
-      i < (Equiv.swap (0 : Fin 4) 1 * Equiv.swap 2 3) i) = {0, 2} := by decide
+      i < (Equiv.swap 0 1 * Equiv.swap 2 3 : Equiv.Perm (Fin 4)) i) = {0, 2} := by decide
   have h2 : (Finset.univ.filter fun i : Fin 4 =>
-      i < (Equiv.swap (0 : Fin 4) 2 * Equiv.swap 1 3) i) = {0, 1} := by decide
+      i < (Equiv.swap 0 2 * Equiv.swap 1 3 : Equiv.Perm (Fin 4)) i) = {0, 1} := by decide
   have h3 : (Finset.univ.filter fun i : Fin 4 =>
-      i < (Equiv.swap (0 : Fin 4) 3 * Equiv.swap 1 2) i) = {0, 1} := by decide
-  have v1 : (Equiv.swap (0 : Fin 4) 1 * Equiv.swap 2 3) 0 = 1 := by decide
-  have v2 : (Equiv.swap (0 : Fin 4) 1 * Equiv.swap 2 3) 2 = 3 := by decide
-  have v3 : (Equiv.swap (0 : Fin 4) 2 * Equiv.swap 1 3) 0 = 2 := by decide
-  have v4 : (Equiv.swap (0 : Fin 4) 2 * Equiv.swap 1 3) 1 = 3 := by decide
-  have v5 : (Equiv.swap (0 : Fin 4) 3 * Equiv.swap 1 2) 0 = 3 := by decide
-  have v6 : (Equiv.swap (0 : Fin 4) 3 * Equiv.swap 1 2) 1 = 2 := by decide
+      i < (Equiv.swap 0 3 * Equiv.swap 1 2 : Equiv.Perm (Fin 4)) i) = {0, 1} := by decide
+  have v1 : (Equiv.swap 0 1 * Equiv.swap 2 3 : Equiv.Perm (Fin 4)) 0 = 1 := by decide
+  have v2 : (Equiv.swap 0 1 * Equiv.swap 2 3 : Equiv.Perm (Fin 4)) 2 = 3 := by decide
+  have v3 : (Equiv.swap 0 2 * Equiv.swap 1 3 : Equiv.Perm (Fin 4)) 0 = 2 := by decide
+  have v4 : (Equiv.swap 0 2 * Equiv.swap 1 3 : Equiv.Perm (Fin 4)) 1 = 3 := by decide
+  have v5 : (Equiv.swap 0 3 * Equiv.swap 1 2 : Equiv.Perm (Fin 4)) 0 = 3 := by decide
+  have v6 : (Equiv.swap 0 3 * Equiv.swap 1 2 : Equiv.Perm (Fin 4)) 1 = 2 := by decide
   rw [wickSum, h, Finset.sum_insert (by decide), Finset.sum_insert (by decide),
     Finset.sum_singleton, h1, h2, h3, Finset.prod_pair (by decide), Finset.prod_pair (by decide),
     Finset.prod_pair (by decide), v1, v2, v3, v4, v5, v6, add_assoc]
@@ -128,7 +128,8 @@ theorem fourier_real_neg {f : Space d → ℂ} (hf : ∀ x, star (f x) = f x) (�
   rw [Real.fourier_eq', Real.fourier_eq', Complex.star_def, ← integral_conj]
   refine integral_congr_ae (Eventually.of_forall fun x => ?_)
   have hx : (starRingEnd ℂ) (f x) = f x := hf x
-  simp [← Complex.exp_conj, hx]
+  have h2 : (starRingEnd ℂ) 2 = 2 := map_ofNat _ 2
+  simp [← Complex.exp_conj, hx, h2]
 
 theorem latticeTwoPoint_self_eq (a m : ℝ) {f : Space d → ℂ} (hf : ∀ x, star (f x) = f x) :
     latticeTwoPoint a m f f =

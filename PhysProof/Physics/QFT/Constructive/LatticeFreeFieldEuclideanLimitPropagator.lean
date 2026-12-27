@@ -107,11 +107,15 @@ theorem propagator_second_difference (ha : 0 < a) (hm : 0 < m) (x : Space d) (i 
       latticePropagator a m (x - EuclideanSpace.single i a)) / (a : ℂ) ^ 2 =
     ∫ ξ : Space d, ((2 / a ^ 2 * (1 - Real.cos (a * ((2 * π) • ξ) i)) : ℝ) : ℂ) *
       ((latticeWeight a m ((2 * π) • ξ) : ℂ) * (𝐞 (inner ℝ ξ x) : ℂ)) := by
+  have i0 := (integrable_weight_phase ha hm x).const_mul 2
+  have i1 := integrable_weight_phase ha hm (x + EuclideanSpace.single i a)
+  have i2 := integrable_weight_phase ha hm (x - EuclideanSpace.single i a)
+  have i3 : Integrable fun ξ : Space d =>
+      2 * ((latticeWeight a m ((2 * π) • ξ) : ℂ) * (𝐞 (inner ℝ ξ x) : ℂ)) -
+        (latticeWeight a m ((2 * π) • ξ) : ℂ) *
+          (𝐞 (inner ℝ ξ (x + EuclideanSpace.single i a)) : ℂ) := i0.sub i1
   unfold latticePropagator
-  rw [← integral_const_mul, ← integral_sub ((integrable_weight_phase ha hm x).const_mul 2)
-    (integrable_weight_phase ha hm _), ← integral_sub (((integrable_weight_phase ha hm x).const_mul
-      2).sub (integrable_weight_phase ha hm _)) (integrable_weight_phase ha hm _),
-    ← integral_div]
+  rw [← integral_const_mul, ← integral_sub i0 i1, ← integral_sub i3 i2, ← integral_div]
   refine integral_congr_ae (Eventually.of_forall fun ξ => ?_)
   simp only
   rw [inner_add_step, inner_sub_step]
@@ -228,11 +232,15 @@ theorem zoneKernel_latticePoint (ha : 0 < a) (n : Fin d → ℤ) :
     by_cases h : ξ ∈ dualZone d a
     · rw [Set.indicator_of_mem h, phase_latticePoint]
       refine Finset.prod_congr rfl fun i _ => ?_
-      exact (Set.indicator_of_mem (s := I) (abs_le.mp (h i)) _).symm
+      have hI : ξ i ∈ I := abs_le.mp (h i)
+      simp only [φ]
+      rw [Set.indicator_of_mem hI]
     · rw [Set.indicator_of_notMem h]
       obtain ⟨i, hi⟩ := not_forall.mp h
       refine (Finset.prod_eq_zero (Finset.mem_univ i) ?_).symm
-      exact Set.indicator_of_notMem (s := I) (fun hI => hi (abs_le.mpr hI)) _
+      have hI : ξ i ∉ I := fun hI => hi (abs_le.mpr hI)
+      simp only [φ]
+      rw [Set.indicator_of_notMem hI]
   have h2 : ∫ ξ : Space d, ∏ i, φ i (ξ i) = ∫ y : Fin d → ℝ, ∏ i, φ i (y i) :=
     (PiLp.volume_preserving_ofLp (Fin d)).integral_comp
       (MeasurableEquiv.toLp 2 (Fin d → ℝ)).symm.measurableEmbedding

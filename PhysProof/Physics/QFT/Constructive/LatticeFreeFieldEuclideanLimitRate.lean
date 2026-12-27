@@ -146,9 +146,12 @@ theorem latticeTwoPoint_symmetry_defect_free_field (hm : 0 < m) (E : Space d ≃
     ∃ C : ℝ, ∀ a : ℝ, 0 < a →
       ‖latticeTwoPoint a m (moveTest E f) (moveTest E g) - latticeTwoPoint a m f g‖ ≤
         C * a ^ 2 := by
-  refine ⟨_ + _, fun a ha => ?_⟩
-  have h1 := latticeTwoPoint_rate_free_field ha hm (moveTest E f) (moveTest E g)
-  have h2 := latticeTwoPoint_rate_free_field ha hm f g
+  let B : 𝓢(Space d, ℂ) → 𝓢(Space d, ℂ) → ℝ := fun f g => ∫ ξ : Space d,
+    rateWeight m ((2 * π) • ξ) * ‖𝓕 (f : Space d → ℂ) (-ξ) * 𝓕 (g : Space d → ℂ) ξ‖
+  refine ⟨B (moveTest E f) (moveTest E g) + B f g, fun a ha => ?_⟩
+  have h1 : _ ≤ a ^ 2 * B (moveTest E f) (moveTest E g) :=
+    latticeTwoPoint_rate_free_field ha hm (moveTest E f) (moveTest E g)
+  have h2 : _ ≤ a ^ 2 * B f g := latticeTwoPoint_rate_free_field ha hm f g
   have h3 : continuumTwoPoint m (moveTest E f) (moveTest E g) = continuumTwoPoint m f g :=
     continuumTwoPoint_euclidean_invariant m E f g
   rw [h3] at h1

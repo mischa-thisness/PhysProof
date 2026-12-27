@@ -163,7 +163,7 @@ theorem latticeWeight_eq_of_invariant (hm : 0 < m) (R : Space d ≃ₗᵢ[ℝ] S
       simp [hz]
   rw [integral_const_mul, integral_const_mul, hzero, mul_zero] at hle
   have hpos2 : 0 < ∫ η : Space d, b (R η) * b (R η) := by
-    refine Continuous.integral_pos_of_hasCompactSupport_nonneg_nonzero (x := ξ)
+    refine Continuous.integral_pos_of_hasCompactSupport_nonneg_ne_zero (x := ξ)
       ((b.continuous.mul b.continuous).comp R.continuous)
       ((b.hasCompactSupport.mul_right (f' := b)).comp_homeomorph R.toHomeomorph)
       (fun η => mul_self_nonneg _) ?_
