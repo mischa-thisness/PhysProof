@@ -74,8 +74,8 @@ theorem coupledKernel_mul (N a l a' l' a'' l'' : ℕ) (f g : ℕ → ℂ)
 theorem coupledKernel_trace (N a l : ℕ) (f : ℕ → ℂ)
     (hf : ∀ m, ¬ triangleAdmissible a l m → f m = 0) :
     (coupledKernel N a l a l f).trace = ∑ m ∈ Finset.range N, f m * ((m : ℂ) + 1) := by
-  unfold Matrix.trace coupledKernel
-  simp only [Matrix.diag_apply]
+  change (∑ p : RingIndex a l, ∑ m ∈ Finset.range N, f m *
+    ∑ s : Fin (m + 1), cgEntry a l m p.1 p.2 s * cgEntry a l m p.1 p.2 s) = _
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun m _ => ?_
   by_cases ht : triangleAdmissible a l m
@@ -267,11 +267,11 @@ theorem ringContraction_eq_trace (a b l : Fin 5 → ℕ) (N : ℕ)
         (x.1 1, x.2 2) (x.1 0, x.2 1) *
       coupledKernel N (a 0) (l 1) (a 4) (l 0) (transferWeight (a 0) (b 0) (a 4) (l 0) (l 1))
         (x.1 0, x.2 1) (x.1 4, x.2 0))))
-  rw [transferEntry_eq_coupledKernel N _ _ _ _ _ (hN 0),
-    transferEntry_eq_coupledKernel N _ _ _ _ _ (hN 1),
-    transferEntry_eq_coupledKernel N _ _ _ _ _ (hN 2),
-    transferEntry_eq_coupledKernel N _ _ _ _ _ (hN 3),
-    transferEntry_eq_coupledKernel N _ _ _ _ _ (hN 4)]
+  rw [transferEntry_eq_coupledKernel N _ _ _ _ _ (show l 0 + a 4 < N from hN 0),
+    transferEntry_eq_coupledKernel N _ _ _ _ _ (show l 1 + a 0 < N from hN 1),
+    transferEntry_eq_coupledKernel N _ _ _ _ _ (show l 2 + a 1 < N from hN 2),
+    transferEntry_eq_coupledKernel N _ _ _ _ _ (show l 3 + a 2 < N from hN 3),
+    transferEntry_eq_coupledKernel N _ _ _ _ _ (show l 4 + a 3 < N from hN 4)]
   ring
 
 def ringSign (J : Simplex4Spins) (l : Fin 5 → SpinLabel) : ℂ :=
