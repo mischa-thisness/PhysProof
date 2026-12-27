@@ -255,7 +255,7 @@ assert_pure_kernel PhysProof.CybenkoLemma1.jordan_parts_eq_on_halfspace
 assert_axiom_retired "PhysProof.instT2SpaceG₂"
 assert_axiom_retired "PhysProof.instT2SpaceE₈"
 
-#lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene in PhysProof
+#lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene opaquePropField in PhysProof
 
 /--
 error: -- Found 4 errors in 79427 declarations (plus 67247 automatically generated ones) in PhysProof with 1 linters

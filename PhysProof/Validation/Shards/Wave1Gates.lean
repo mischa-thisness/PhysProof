@@ -2950,7 +2950,7 @@ end PremiseWitnesses
 assert_sorry_thm_carriers_confined to
 assert_headline_premises_witnessed
 
-#lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene in PhysProof
+#lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene opaquePropField in PhysProof
 #lint only unusedPhysicsHyp in PhysProof
 
 /--

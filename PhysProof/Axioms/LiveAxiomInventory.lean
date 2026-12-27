@@ -892,11 +892,13 @@ private def checkShardNolintAndUnderscoreHypsConfined : Lean.Meta.MetaM Unit := 
   let mut forbiddenNolints : Array String := #[]
   for (ns, ls) in nolints do
     if ls.contains "unusedPhysicsHyp" || ls.contains "universeBumpWitness" ||
-        ls.contains "tierZeroHygiene" then
+        ls.contains "tierZeroHygiene" || ls.contains "unusedPhysicsDataBinder" ||
+        ls.contains "partialDomainJunk" || ls.contains "opaquePropField" then
       forbiddenNolints := forbiddenNolints.push s!"{ns} -> {ls}"
   unless forbiddenNolints.isEmpty do
     Lean.throwError "assert_shard_nolint_and_underscore_hyps_confined failed: forbidden @[nolint] \
-      on unusedPhysicsHyp/universeBumpWitness/tierZeroHygiene: {forbiddenNolints.toList}"
+      on unusedPhysicsHyp/universeBumpWitness/tierZeroHygiene/unusedPhysicsDataBinder/\
+      partialDomainJunk/opaquePropField: {forbiddenNolints.toList}"
   let sortedPinnedNolints :=
     (PhysProof.Linter.pinnedNolintDecls.map fun (ns, ls) => (ns, ls.qsort (· < ·)))
   let unpinnedNolints :=

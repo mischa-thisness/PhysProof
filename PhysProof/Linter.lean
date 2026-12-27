@@ -1311,7 +1311,8 @@ public def checkNolintAndUnderscoreHypsConfined (pinnedNolintDecls : Array (Stri
       forbiddenNolints := forbiddenNolints.push s!"{ns} -> {ls}"
   unless forbiddenNolints.isEmpty do
     throwError "assert_nolint_and_underscore_hyps_confined failed: forbidden @[nolint] on \
-      unusedPhysicsHyp/universeBumpWitness/tierZeroHygiene/opaquePropField: {forbiddenNolints.toList}"
+      unusedPhysicsHyp/universeBumpWitness/tierZeroHygiene/unusedPhysicsDataBinder/\
+      partialDomainJunk/opaquePropField: {forbiddenNolints.toList}"
   let sortedNolints := nolints.qsort (fun a b => a.1 < b.1)
   let sortedPinnedNolints :=
     (pinnedNolintDecls.map fun (ns, ls) => (ns, ls.qsort (· < ·))).qsort (fun a b => a.1 < b.1)
