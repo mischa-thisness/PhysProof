@@ -1,16 +1,16 @@
 branch claude/burst-causal-action
-commit 18fd259119e166723977e99b50f3dcc2f402f766
+commit 8caa0e3060d6b4d315e06c6448ba950789463887
 base   14e207be0d15c297ee5f72fcd08ba22d1d04ff67
 
 PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerTwoDimensionalDAlembertian.lean
 PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerTwoDimensionalIntegrals.lean
 PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerTwoDimensionalLimit.lean
-BLOCKED PhysProof/Foundations/Pregeometry/ConformallyFlatDAlembertian.lean  by PhysProof.Foundations.Pregeometry.ConformallyFlatLayerIntegral
+PASS    PhysProof/Foundations/Pregeometry/ConformallyFlatDAlembertian.lean
 PASS    PhysProof/Foundations/Pregeometry/ConformallyFlatGeometry.lean
-BLOCKED PhysProof/Foundations/Pregeometry/ConformallyFlatHeadline.lean  by PhysProof.Foundations.Pregeometry.ConformallyFlatLayerIntegral
+PASS    PhysProof/Foundations/Pregeometry/ConformallyFlatHeadline.lean
 PASS    PhysProof/Foundations/Pregeometry/ConformallyFlatLayerConcentration.lean
 PASS    PhysProof/Foundations/Pregeometry/ConformallyFlatLayerIBP.lean
-FAIL    PhysProof/Foundations/Pregeometry/ConformallyFlatLayerIntegral.lean
+PASS    PhysProof/Foundations/Pregeometry/ConformallyFlatLayerIntegral.lean
 PASS    PhysProof/Foundations/Pregeometry/ConformallyFlatLayerKernel.lean
 PASS    PhysProof/Foundations/Pregeometry/ConformallyFlatLayerLimit.lean
 PASS    PhysProof/Foundations/Pregeometry/FourDimensionalConcentration.lean
@@ -23,14 +23,7 @@ PASS    PhysProof/Foundations/Pregeometry/FourDimensionalPoissonMean.lean
 PASS    PhysProof/Foundations/Pregeometry/FourDimensionalPolar.lean
 PASS    PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean
 
-passed 17, failed 1, blocked 2 (a file is blocked if a file it imports failed)  122s
+passed 20, failed 0, blocked 0 (a file is blocked if a file it imports failed)  17s
 
 
-error: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerIntegral.lean:123:22: (deterministic) timeout at `isDefEq`, maximum number of heartbeats (500000) has been reached
 
-Note: Use `set_option maxHeartbeats <num>` to set the limit.
-
-Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
-Some required targets logged failures:
-- PhysProof.Foundations.Pregeometry.ConformallyFlatLayerIntegral
-error: build failed
