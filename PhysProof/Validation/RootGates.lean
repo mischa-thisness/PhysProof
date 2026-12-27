@@ -1637,9 +1637,11 @@ assert_pure_kernel PhysProof.Pregeometry.exists_pos_le_abs_gridPattern_of_seven
 assert_pure_kernel PhysProof.Pregeometry.collinearDecayOpen_of_threshold
 assert_pure_kernel PhysProof.Pregeometry.adj_iff_isCorrelationNeighbour
 assert_pure_kernel PhysProof.ItFromBit.LevelTheory.three_questions
+assert_pure_kernel PhysProof.QuantumInfo.PurificationHaagDuality.uhlmannProperty_iff_haagDuality
+assert_pure_kernel PhysProof.Physics.Quantum.OppenheimDecoherenceTradeoff.oppenheim_matrix_schur_tradeoff
 
 /--
-info: 305 headlines probed: 0 refutable, 0 bumped-universe, 234/234 project premise heads witnessed
+info: 307 headlines probed: 0 refutable, 0 bumped-universe, 236/236 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises

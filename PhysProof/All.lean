@@ -1419,6 +1419,7 @@ import PhysProof.Physics.Quantum.MetrologySensitivity
 import PhysProof.Physics.Quantum.MultipartiteGramEntropy
 import PhysProof.Physics.Quantum.NeutronGravityPhase
 import PhysProof.Physics.Quantum.NoBoundarySaddle
+import PhysProof.Physics.Quantum.OppenheimDecoherenceTradeoff
 import PhysProof.Physics.Quantum.PBRTheorem
 import PhysProof.Physics.Quantum.PageWoottersClockPOVM
 import PhysProof.Physics.Quantum.PageWoottersConditioning
@@ -1457,6 +1458,7 @@ import PhysProof.QuantumInfo.MState
 import PhysProof.QuantumInfo.POVM
 import PhysProof.QuantumInfo.PetzRecovery
 import PhysProof.QuantumInfo.Prob
+import PhysProof.QuantumInfo.PurificationHaagDuality
 import PhysProof.QuantumInfo.Qubit
 import PhysProof.QuantumInfo.Relative
 import PhysProof.QuantumInfo.SSA
@@ -1944,6 +1946,7 @@ import PhysProof.Validation.QuantumCloningTest
 import PhysProof.Validation.QuantumGravity.BekensteinTest
 import PhysProof.Validation.QuantumGravity.BenincasaDowkerTest
 import PhysProof.Validation.QuantumGravity.BoussoBoundTest
+import PhysProof.Validation.QuantumGravity.GeontropicInterferometry
 import PhysProof.Validation.QuantumGravity.GravEntanglementTest
 import PhysProof.Validation.QuantumGravity.GravitonDispersionTest
 import PhysProof.Validation.QuantumGravity.ImmirziBarberoTest

@@ -141,6 +141,9 @@ import PhysProof.Physics.Quantum.ClassicalMediator
 import PhysProof.Physics.Quantum.SpeedLimits
 import PhysProof.Foundations.ItFromBit.PairMotions
 import PhysProof.Foundations.ItFromBit.SeparablePairs
+import PhysProof.QuantumInfo.PurificationHaagDuality
+import PhysProof.Physics.Quantum.OppenheimDecoherenceTradeoff
+import PhysProof.Validation.QuantumGravity.GeontropicInterferometry
 
 /-! Permanent `PP-XXXX` Tag Registry — Assigns unique `PP-XXXX` tags, `@[phys_tier]` purity pins, `@[lit_ref]` citations, and `0F5X` premise witnesses. -/
 
@@ -4783,5 +4786,36 @@ register_nontrivial_witness
   PhysProof.ItFromBit.qubits_interact
   PhysProof.ItFromBit.seven_without_interaction
   "two qubits under a controlled phase; a pair of 7-balls that never interacts"
+
+add_to_phys_tag "PP-0416" "finite matrix algebras" PhysProof.QuantumInfo.PurificationHaagDuality.uhlmannProperty_iff_haagDuality
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.QuantumInfo.PurificationHaagDuality.uhlmannProperty_iff_haagDuality
+add_to_lit_ref BIB "vanLuijk2026Purification" "Theorem 2" PhysProof.QuantumInfo.PurificationHaagDuality.uhlmannProperty_iff_haagDuality
+assert_premises_not_refutable PhysProof.QuantumInfo.PurificationHaagDuality.uhlmannProperty_iff_haagDuality
+
+add_to_phys_tag "PP-0417" "finite jumps, D0 > 0" PhysProof.Physics.Quantum.OppenheimDecoherenceTradeoff.oppenheim_matrix_schur_tradeoff
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.Physics.Quantum.OppenheimDecoherenceTradeoff.oppenheim_matrix_schur_tradeoff
+add_to_lit_ref BIB "Oppenheim2023Decoherence" "Eq. (23)" PhysProof.Physics.Quantum.OppenheimDecoherenceTradeoff.oppenheim_matrix_schur_tradeoff
+assert_premises_not_refutable PhysProof.Physics.Quantum.OppenheimDecoherenceTradeoff.oppenheim_matrix_schur_tradeoff
+
+theorem twoQubitAlgebras_commute :
+    PhysProof.QuantumInfo.PurificationHaagDuality.Commutes
+      (PhysProof.QuantumInfo.PurificationHaagDuality.leftFactorAlg (Fin 2) (Fin 2))
+      (PhysProof.QuantumInfo.PurificationHaagDuality.rightFactorAlg (Fin 2) (Fin 2)) :=
+  (PhysProof.QuantumInfo.PurificationHaagDuality.bipartite_haagDuality_witness (Fin 2) (Fin 2)).1
+
+register_nontrivial_witness
+  PhysProof.QuantumInfo.PurificationHaagDuality.Commutes
+  PhysProof.TagRegistry.twoQubitAlgebras_commute
+  PhysProof.QuantumInfo.PurificationHaagDuality.bipartite_haagDuality_witness
+  "two qubits, with the matrices of one on each side"
+
+register_nontrivial_witness
+  PhysProof.Physics.Quantum.OppenheimDecoherenceTradeoff.CQJumpKernel
+  PhysProof.Physics.Quantum.OppenheimDecoherenceTradeoff.sharpRankOneKernel
+  PhysProof.Physics.Quantum.OppenheimDecoherenceTradeoff.oppenheim_tradeoff_sharp_witness
+  "one jump with a rate matrix of rank one, where the bound is an equality"
+
+add_to_lit_ref BIB "Vermeulen2025GQuEST" "Eq. (3)" PhysProof.Validation.QuantumGravity.GeontropicInterferometry.gquest_eq3_5m_displacement_psd_in_published_interval
+add_to_lit_ref BIB "Patra2025QUEST" "displacement limit" PhysProof.Validation.QuantumGravity.GeontropicInterferometry.quest_2025_nominal_peak_ratio_band
 
 end PhysProof.TagRegistry

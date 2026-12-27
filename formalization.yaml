@@ -517,7 +517,7 @@ fidelity:
   divergences: "Across all graded pillar headline declarations in PhysProof/Validation/HeadlineScopeLedger.lean (and sharded verification roots under PhysProof/Validation/Shards/), every headline is classified into one of the 9 canonical GUT-PCI unification pillars (operator-spectral, quantum-info, qft-gauge-geometry, many-body-condensed, classical-pde, gravity-holography, compute-info-silicon, number-theory-zeta, empirical-epistemic) with honest scope grades (whole, clauses, special_case, conditional_on, toy_model, refutes) and exact kernel axiom closures recorded in alignment.statements. Pure-kernel flagship mathematical landmarks are promoted in status.main_results and verified at compile time to depend only on propext, Classical.choice, and Quot.sound. status.axioms includes live project axioms and vendored axioms (0 across all vendored trees, 0 native_decide across the entire corpus); permanent-by-design research frontier sorrys are tracked explicitly in PhysProof/Validation/PermanentSorryRegistry.lean."
 review:
   status: agent-reviewed
-  notes: "Machine-checked on every build by 11 root linters (9 zero-error: vacuousDecl, sorryInDef, barePropField, impossibleInstance, synTaut, checkUnivs, universeBumpWitness, tierZeroHygiene, opaquePropField; plus 2 pinned-baseline: unusedPhysicsHyp [4] and unusedPhysicsDataBinder [28]) plus #ratchet_partial_domain_junk (partialDomainJunk, one of 10 custom @[env_linter]s, 3,288 pinned) and #ratchet_simp_and_mathlib_instances, two-sided project and vendored axiom inventory gates, sorry-def and sorry-thm carrier confinement, PermanentSorryRegistry validation, Omnibus completeness, 0F5X premise-witness probes, and HeadlineScopeLedger negative controls. No human peer review claimed."
+  notes: "Machine-checked on every build by 11 root linters (9 zero-error: vacuousDecl, sorryInDef, barePropField, impossibleInstance, synTaut, checkUnivs, universeBumpWitness, tierZeroHygiene, opaquePropField; plus 2 pinned-baseline: unusedPhysicsHyp [4] and unusedPhysicsDataBinder [28]) plus #ratchet_partial_domain_junk (partialDomainJunk, one of 10 custom @[env_linter]s, 3,291 pinned) and #ratchet_simp_and_mathlib_instances, two-sided project and vendored axiom inventory gates, sorry-def and sorry-thm carrier confinement, PermanentSorryRegistry validation, Omnibus completeness, 0F5X premise-witness probes, and HeadlineScopeLedger negative controls. No human peer review claimed."
 alignment:
   namespace: PhysProof
   statements:
@@ -2241,4 +2241,14 @@ alignment:
       module: PhysProof.Foundations.ItFromBit.PairMotions
       status: clauses
       note: "PP-0415; quantum-info; balls, local reading, free turning and interaction assumed"
+    - source: "van Luijk, Stottmeister, Wilming, PRL 136, 040203 (2026), arXiv:2509.12911, Theorem 2, for finite matrix *-algebras: the Uhlmann property holds iff Haag…"
+      lean: PhysProof.QuantumInfo.PurificationHaagDuality.uhlmannProperty_iff_haagDuality
+      module: PhysProof.QuantumInfo.PurificationHaagDuality
+      status: special_case
+      note: "PP-0416; quantum-info; finite matrix *-algebras; exact unitary version too"
+    - source: "Oppenheim, Sparaciari, Šoda, Weller-Davies, Nat. Commun. 14, 7910 (2023), arXiv:2203.01982, Eq. (23), for finitely many jumps and invertible D0: D1 D0⁻¹ D1† ≤…"
+      lean: PhysProof.Physics.Quantum.OppenheimDecoherenceTradeoff.oppenheim_matrix_schur_tradeoff
+      module: PhysProof.Physics.Quantum.OppenheimDecoherenceTradeoff
+      status: special_case
+      note: "PP-0417; quantum-info; finitely many jumps, invertible D0, D2 = half 2nd moment"
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), and vendored openai/math OAIMath unification cones (8,185 files across 41 cones, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."

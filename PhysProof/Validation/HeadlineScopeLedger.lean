@@ -229,8 +229,10 @@ import PhysProof.Physics.Quantum.ClassicalMediator
 import PhysProof.Physics.Quantum.SpeedLimits
 import PhysProof.Foundations.ItFromBit.PairMotions
 import PhysProof.Foundations.ItFromBit.SeparablePairs
+import PhysProof.QuantumInfo.PurificationHaagDuality
+import PhysProof.Physics.Quantum.OppenheimDecoherenceTradeoff
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 305 root headlines (344 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 307 root headlines (346 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
 
 set_option linter.style.longLine false
 
@@ -2484,6 +2486,20 @@ headline_scope PhysProof.ItFromBit.LevelTheory.three_questions
   (axioms := [])
   (not_verified := "That nature meets the conditions; that smallest systems are balls; that the pair is then quantum theory. Not new: Masanes et al. 2014.")
 
+headline_scope PhysProof.QuantumInfo.PurificationHaagDuality.uhlmannProperty_iff_haagDuality
+  (pillar := "quantum-info")
+  (source := "van Luijk, Stottmeister, Wilming, PRL 136, 040203 (2026), arXiv:2509.12911, Theorem 2, for finite matrix *-algebras: the Uhlmann property holds iff Haag duality does")
+  (grade := special_case "finite matrix *-algebras; exact unitary version too")
+  (axioms := [])
+  (not_verified := "Infinite dimensions (type II and III algebras, field theory); Uhlmann's fidelity formula for two different states; Haag duality of any physical system")
+
+headline_scope PhysProof.Physics.Quantum.OppenheimDecoherenceTradeoff.oppenheim_matrix_schur_tradeoff
+  (pillar := "quantum-info")
+  (source := "Oppenheim, Sparaciari, Šoda, Weller-Davies, Nat. Commun. 14, 7910 (2023), arXiv:2203.01982, Eq. (23), for finitely many jumps and invertible D0: D1 D0⁻¹ D1† ≤ 2 D2")
+  (grade := special_case "finitely many jumps, invertible D0, D2 = half 2nd moment")
+  (axioms := [])
+  (not_verified := "The time evolution; singular D0 with generalized inverse; the zero-jump part (Hamiltonian, normalization); continuous jumps; fields, gravity, experiments")
+
 /--
 error: headline_scope failed: the axiom footprint of 'PhysProof.mass_gap_universality_unconditional' is
 not the one written.
@@ -2539,7 +2555,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_of_axiom
   (grade := whole)
   (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
 
-assert_headline_scope_count 305
+assert_headline_scope_count 307
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`
