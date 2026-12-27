@@ -4,7 +4,7 @@ import Mathlib.Topology.Algebra.Support
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Smooth BFV Category and Green-Hyperbolic Functor — Curved-spacetime C*-Weyl QFT functor. -/
+/-! Green-Hyperbolic Functor — Weyl C*-algebras for abstract causal spacetimes with Green operators. -/
 
 noncomputable section
 

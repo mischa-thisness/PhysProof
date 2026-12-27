@@ -550,7 +550,12 @@ import PhysProof.Foundations.Metatheory.VExpr
 import PhysProof.Foundations.NeuralControl.SimplexEnvelope0
 import PhysProof.Foundations.PhysicalConstants
 import PhysProof.Foundations.PhysicalConstantsSI
+import PhysProof.Foundations.Pregeometry.BarrettCrane10j
+import PhysProof.Foundations.Pregeometry.BarrettCraneRecoupling
 import PhysProof.Foundations.Pregeometry.BenincasaDowkerAction
+import PhysProof.Foundations.Pregeometry.BenincasaDowkerTwoDimensionalDAlembertian
+import PhysProof.Foundations.Pregeometry.BenincasaDowkerTwoDimensionalIntegrals
+import PhysProof.Foundations.Pregeometry.BenincasaDowkerTwoDimensionalLimit
 import PhysProof.Foundations.Pregeometry.CausalDynamicalTriangulations
 import PhysProof.Foundations.Pregeometry.CausalSet
 import PhysProof.Foundations.Pregeometry.CausalSetBipartiteCount
@@ -558,6 +563,7 @@ import PhysProof.Foundations.Pregeometry.ClassicalSequentialGrowth
 import PhysProof.Foundations.Pregeometry.DimensionalEmergence
 import PhysProof.Foundations.Pregeometry.FaithfulEmbedding
 import PhysProof.Foundations.Pregeometry.FourQutritPerfectTensor
+import PhysProof.Foundations.Pregeometry.KleitmanRothschildAsymptotics
 import PhysProof.Foundations.Pregeometry.MyrheimMeyerConcentration
 import PhysProof.Foundations.Pregeometry.MyrheimMeyerDiamondTransport
 import PhysProof.Foundations.Pregeometry.MyrheimMeyerDimensionConsistency
@@ -566,6 +572,7 @@ import PhysProof.Foundations.Pregeometry.MyrheimMeyerPoisson
 import PhysProof.Foundations.Pregeometry.MyrheimMeyerPoissonConsistency
 import PhysProof.Foundations.Pregeometry.MyrheimMeyerStrongLaw
 import PhysProof.Foundations.Pregeometry.MyrheimMeyerTwoDimensional
+import PhysProof.Foundations.Pregeometry.PartialOrderCount
 import PhysProof.Foundations.Pregeometry.PerfectTensorEntropy
 import PhysProof.Foundations.Pregeometry.PoissonCount
 import PhysProof.Foundations.Pregeometry.PoissonSpatial
@@ -582,6 +589,9 @@ import PhysProof.Foundations.Pregeometry.SpinNetwork
 import PhysProof.Foundations.Pregeometry.SpinNetworkDualTriangulation
 import PhysProof.Foundations.Pregeometry.SpinNetworkFunction
 import PhysProof.Foundations.Pregeometry.SpinNetworkVolume
+import PhysProof.Foundations.Pregeometry.SpinfoamBoundary
+import PhysProof.Foundations.Pregeometry.SpinfoamBoundaryExamples
+import PhysProof.Foundations.Pregeometry.SpinfoamBoundaryGluing
 import PhysProof.Foundations.Pregeometry.SpinfoamGluing
 import PhysProof.Foundations.Pregeometry.SpinfoamModel
 import PhysProof.Foundations.Pregeometry.Sprinkling
@@ -592,6 +602,7 @@ import PhysProof.Foundations.Pregeometry.ThreeQutritCodeCert
 import PhysProof.Foundations.Pregeometry.ThreeQutritErasureCode
 import PhysProof.Foundations.Pregeometry.ThreeQutritOperatorReconstruction
 import PhysProof.Foundations.Pregeometry.Triangle
+import PhysProof.Foundations.Pregeometry.TriangleFreeGraphCount
 import PhysProof.Foundations.Pregeometry.TwoPerfectTensorContraction
 import PhysProof.Foundations.Probability.BornRuleFromBits
 import PhysProof.Foundations.Probability.MartinLofRandomness
@@ -1823,16 +1834,5 @@ import PhysProof.Validation.UltimateLaptopTest
 import PhysProof.Validation.Unified
 import PhysProof.Validation.VericodingTest
 import PhysProof.Validation.Wave1AMutantControls
-import PhysProof.Foundations.Pregeometry.BarrettCrane10j
-import PhysProof.Foundations.Pregeometry.BarrettCraneRecoupling
-import PhysProof.Foundations.Pregeometry.BenincasaDowkerTwoDimensionalDAlembertian
-import PhysProof.Foundations.Pregeometry.BenincasaDowkerTwoDimensionalIntegrals
-import PhysProof.Foundations.Pregeometry.BenincasaDowkerTwoDimensionalLimit
-import PhysProof.Foundations.Pregeometry.KleitmanRothschildAsymptotics
-import PhysProof.Foundations.Pregeometry.PartialOrderCount
-import PhysProof.Foundations.Pregeometry.SpinfoamBoundary
-import PhysProof.Foundations.Pregeometry.SpinfoamBoundaryExamples
-import PhysProof.Foundations.Pregeometry.SpinfoamBoundaryGluing
-import PhysProof.Foundations.Pregeometry.TriangleFreeGraphCount
 
 /-! PhysProof Module Index — Complete alphabetical import manifest of all PhysProof Lean modules. -/

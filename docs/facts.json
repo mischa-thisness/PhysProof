@@ -1,9 +1,9 @@
 {
   "note": "Written by physproof-live/scripts/docs_gate.py. Do not edit.",
-  "measured_on_top_of": "d771305513372adc7c231c7d0be7e0888af597cb",
+  "measured_on_top_of": "83d7e03bba2fb8b1dfa13716b9b200535ccd6229",
   "facts": {
     "project_lean_files": {
-      "value": "1901",
+      "value": "1921",
       "command": "git ls-files '*.lean' | grep -vc '^vendor/'"
     },
     "vendored_lean_files": {
@@ -11,19 +11,19 @@
       "command": "git ls-files 'vendor/*.lean' | wc -l"
     },
     "lean_files": {
-      "value": "11713",
+      "value": "11733",
       "command": "git ls-files '*.lean' | wc -l"
     },
     "headlines_whole": {
-      "value": "142",
+      "value": "145",
       "command": "grep -cE '^ +status: whole$' formalization.yaml"
     },
     "headlines_clauses": {
-      "value": "69",
+      "value": "77",
       "command": "grep -cE '^ +status: clauses$' formalization.yaml"
     },
     "headlines_special_case": {
-      "value": "40",
+      "value": "43",
       "command": "grep -cE '^ +status: special_case$' formalization.yaml"
     },
     "headlines_conditional_on": {
@@ -31,7 +31,7 @@
       "command": "grep -cE '^ +status: conditional_on$' formalization.yaml"
     },
     "headlines_toy_model": {
-      "value": "20",
+      "value": "18",
       "command": "grep -cE '^ +status: toy_model$' formalization.yaml"
     },
     "headlines_refutes": {
@@ -39,15 +39,15 @@
       "command": "grep -cE '^ +status: refutes$' formalization.yaml"
     },
     "headlines": {
-      "value": "282",
+      "value": "294",
       "command": "grep -cE '^ +status: (whole|clauses|special_case|conditional_on|toy_model|refutes)$' formalization.yaml"
     },
     "citation_lock_entries": {
-      "value": "612",
+      "value": "638",
       "command": "python3 -c \"import json; print(len(json.load(open('citation_lock.json', encoding='utf-8'))['entries']))\""
     },
     "bibliography_entries": {
-      "value": "422",
+      "value": "440",
       "command": "grep -c '^@' references.bib"
     },
     "custom_linters": {
@@ -55,7 +55,7 @@
       "command": "grep -c '^@\\[env_linter\\]' PhysProof/Linter.lean"
     },
     "permanent_tags": {
-      "value": "282",
+      "value": "294",
       "command": "git grep -hoE 'PP-[0-9]{4}' -- PhysProof/Validation/TagRegistry.lean PhysProof/Validation/Shards | sort -u | wc -l"
     },
     "refutations": {
@@ -87,15 +87,15 @@
       "command": "sed -nE 's/^info: simp_and_instances:.* simpAll=([0-9]+) .*/\\1/p' PhysProof/Validation/RootGates.lean"
     },
     "partial_domain_pins": {
-      "value": "3089",
+      "value": "3088",
       "command": "grep -vcE '^(#|$)' PhysProof/Validation/pins/partial_domain_junk.txt"
     },
     "root_headlines": {
-      "value": "243",
+      "value": "255",
       "command": "sed -nE 's/^assert_headline_scope_count ([0-9]+)$/\\1/p' PhysProof/Validation/HeadlineScopeLedger.lean"
     },
     "all_headlines": {
-      "value": "282",
+      "value": "294",
       "command": "cat PhysProof/Validation/HeadlineScopeLedger.lean PhysProof/Validation/Shards/*.lean | sed -nE 's/^assert_headline_scope_count ([0-9]+)$/\\1/p' | awk '{n+=$1} END {print n}'"
     },
     "predictions": {

@@ -146,38 +146,21 @@ status:
     - Quot.sound
     - sorryAx
     - PhysProof.Constructive.ContinuumLimitImpliesPoincareHolds.placeholder
-    - PhysProof.Constructive.ItFromBitHandlesContinuousSymmetriesHolds.placeholder
     - PhysProof.HolographicEntropy.BoussoBoundHolds.placeholder
-    - PhysProof.HolographicEntropy.EntanglementIsGeometryHolds.placeholder
-    - PhysProof.HolographicEntropy.HolographicPrincipleHolds.placeholder
     - PhysProof.Metatheory.SheafOfSorries.correspondence_falsifier_axiom_discharged_to_H2
     - PhysProof.Metatheory.SheafOfSorries.correspondence_falsifier_specified_to_H1
     - PhysProof.Metatheory.typeCheck_sound
-    - PhysProof.Pregeometry.BitCountDeterminesDimensionHolds.placeholder
-    - PhysProof.Pregeometry.BondIsBekenstein.placeholder
-    - PhysProof.Pregeometry.CdtPhaseStructureHolds.placeholder
-    - PhysProof.Pregeometry.CdtSpectralDimensionReductionHolds.placeholder
     - PhysProof.Pregeometry.CheegerMullerSchraderHolds.placeholder
     - PhysProof.Pregeometry.EPRLAmplitudeHolds.placeholder
     - PhysProof.Pregeometry.HauptvermutungHolds.placeholder
-    - PhysProof.Pregeometry.LawWithoutLawHolds.placeholder
     - PhysProof.Pregeometry.MalamentTheoremHolds.placeholder
-    - PhysProof.Pregeometry.ReggeParallelsWilsonHolds.placeholder
     - PhysProof.Pregeometry.SpinfoamCosmologicalConstantHolds.placeholder
     - PhysProof.Pregeometry.SpinfoamPartitionFunctionHolds.placeholder
     - PhysProof.Pregeometry.SpinfoamReggeLimitHolds.placeholder
-    - PhysProof.Pregeometry.SpontaneousDimensionalReductionHolds.placeholder
-    - PhysProof.PregeometryTarget.BitsToGeometryHolds.placeholder
-    - PhysProof.PregeometryTarget.BootstrapHolds.placeholder
-    - PhysProof.PregeometryTarget.GeometryToGravityHolds.placeholder
-    - PhysProof.PregeometryTarget.GravityToMatterHolds.placeholder
-    - PhysProof.PregeometryTarget.PregeometryThesisHolds.placeholder
-    - PhysProof.PregeometryTarget.UniverseBitCountBoundHolds.placeholder
     - PhysProof.ReflPos.OSHamiltonian_axiom
     - PhysProof.RiemannHypothesis.ConnesTraceFormulaHolds.placeholder
     - PhysProof.RiemannHypothesis.MontgomeryPairCorrelationHolds.placeholder
     - PhysProof.RiemannHypothesis.riemann_hypothesis_axiom
-    - PhysProof.WheelerDeWitt.HartleHawkingNoBoundaryHolds.placeholder
     - PhysProof.borchers_wightman_hk_gap_transfer
     - PhysProof.borchers_wightman_hk_net
     - PhysProof.compact_simple_classification
@@ -553,18 +536,13 @@ alignment:
       module: PhysProof.Targets.YangMillsMassGap
       status: toy_model
       note: "PP-0002; qft-gauge-geometry; assumes the Yang-Mills fields axiom; axioms=PhysProof.constructive_yang_mills_existence_axiom"
-    - source: "Mass gap of three-dimensional Yang-Mills theory, as named. No established theorem identified: the cited Magnen, Rivasseau and Seneor (1993) paper constructs…"
-      lean: PhysProof.yang_mills_3d_mass_gap_unconditional
+    - source: "Example: the free scalar field in four dimensions, used for each of the four directions times dim G indices. Yang-Mills with a mass gap is an open problem."
+      lean: PhysProof.exists_gapped_wightmanTheory_yangMillsFieldContent
       module: PhysProof.Targets.YangMillsMassGap
       status: toy_model
-      note: "PP-0003; qft-gauge-geometry; free scalar copied to every index; 4D, not 3D Yang-Mills; axioms=PhysProof.compact_simple_classification"
-    - source: "Continuum limit of four-dimensional lattice Yang-Mills theory with a mass gap surviving the limit. Open; Balaban's papers give ultraviolet stability only."
-      lean: PhysProof.Constructive.yang_mills_continuum_limit_unconditional
-      module: PhysProof.Physics.QFT.Constructive.ContinuumLimit
-      status: toy_model
-      note: "PP-0004; qft-gauge-geometry; equivalent to exists D, 0 < D; no YM object; _G unused"
+      note: "PP-0003; qft-gauge-geometry; free scalar copied to every index; not Yang-Mills; axioms=PhysProof.compact_simple_classification"
     - source: "An example of a Wightman theory: the free scalar field. The Euclidean input is not used. The reconstruction theorem (Osterwalder and Schrader, 1975) is stated in OSSchwartz.FamilyReconstruction."
-      lean: PhysProof.OS_reconstruction_unconditional
+      lean: PhysProof.exists_nontrivial_wightmanTheory
       module: PhysProof.Physics.QFT.Axioms.Reconstruction
       status: toy_model
       note: "PP-0005; qft-gauge-geometry; free scalar field witness; _os unused, no Schwinger link"
@@ -633,8 +611,8 @@ alignment:
       module: PhysProof.Targets.RiemannHypothesis
       status: toy_model
       note: PP-0018; number-theory-zeta; restates hypothesis bk; forward-inclusion-only structure
-    - source: "Berry and Keating (1999), H = xp and the Riemann zeros: a self-adjoint quantization of xp whose eigenvalues are exactly the ordinates of the zeta zeros. Open…"
-      lean: PhysProof.RiemannHypothesis.berryKeatingConjecture_unconditional
+    - source: "Example: a diagonal self-adjoint operator with the zeta zeros' ordinates among its eigenvalues. Berry and Keating (1999) ask for a quantization of xp with…"
+      lean: PhysProof.RiemannHypothesis.exists_operator_with_zetaZero_eigenvalues
       module: PhysProof.Targets.RiemannHypothesis
       status: toy_model
       note: "PP-0019; number-theory-zeta; diagonal model; zeros in eigenvalues, no converse, no H=xp"
@@ -643,11 +621,6 @@ alignment:
       module: PhysProof.Foundations.Awareness.PhysProof
       status: toy_model
       note: "PP-0020; empirical-epistemic; stub physproofSystem: Unit state, const [] maps, 0-vs-0 row"
-    - source: "The Participatory Proof (PhysProof awareness paper), Theorem 5.6': the same claim with no axiom dependency."
-      lean: PhysProof.Awareness.physproof_isAware_unconditional
-      module: PhysProof.Foundations.Awareness.PhysProof
-      status: toy_model
-      note: PP-0021; empirical-epistemic; stub physproofSystem; same Prop as physproof_isAware
     - source: "Carroll, Diachenko and Dulani, arXiv:2605.30405, section II: on a commensurable spectrum the state is exactly periodic with fundamental period T* = 2 pi /…"
       lean: PhysProof.CyclicUniverse.psi_periodic
       module: PhysProof.Physics.Cosmology.CyclicUniverse.Periodicity
@@ -1933,13 +1906,13 @@ alignment:
       module: PhysProof.Targets.MassGapFromOS
       status: special_case
       note: "PP-0347; qft-gauge-geometry; real scalar field with reflection symmetry; mass gap assumed"
-    - source: "Continuum limit of lattice Yang-Mills theory as a Wightman theory with a mass gap, as the name suggests. Open; no established theorem identified."
-      lean: PhysProof.lattice_to_wightman_unconditional
+    - source: "Example: the free scalar field in four dimensions, used for each of the four directions times dim G indices. Yang-Mills with a mass gap is an open problem."
+      lean: PhysProof.exists_gapped_wightmanTheory_yangMillsFieldContent'
       module: PhysProof.Targets.MassGapFromLattice
       status: toy_model
       note: "PP-0348; qft-gauge-geometry; free scalar copied to every index; uses no lattice; axioms=PhysProof.compact_simple_classification"
-    - source: "Continuum limit of lattice Yang-Mills theory as a Wightman theory with a mass gap, as the name suggests. Open; no established theorem identified."
-      lean: PhysProof.lattice_to_wightman_unconditional_strong
+    - source: "Example: the free scalar field in four dimensions, used for each of the four directions times dim G indices. Yang-Mills with a mass gap is an open problem."
+      lean: PhysProof.exists_gapped_wightmanTheory_yangMillsFieldContent_norm_pos
       module: PhysProof.Targets.MassGapFromLattice
       status: toy_model
       note: "PP-0349; qft-gauge-geometry; free scalar copied to every index; uses no lattice; axioms=PhysProof.compact_simple_classification"
@@ -1953,4 +1926,74 @@ alignment:
       module: PhysProof.Foundations.Pregeometry.CausalSet
       status: whole
       note: "PP-0351; gravity-holography"
+    - source: "Kleitman-Rothschild (1970, 1975): the number P_n of labeled partial orders on n elements satisfies log2(P_n) / n^2 -> 1/4 as n -> infinity."
+      lean: PhysProof.Pregeometry.KleitmanRothschild.kleitman_rothschild_leading_order
+      module: PhysProof.Foundations.Pregeometry.KleitmanRothschildAsymptotics
+      status: clauses
+      note: "PP-0380; gravity-holography; leading-order log2 P_n = n^2/4 + o(n^2)"
+    - source: "Erdos-Kleitman-Rothschild (1976): the number T_n of labeled triangle-free simple graphs on n vertices satisfies log2(T_n) / n^2 -> 1/4 as n -> infinity."
+      lean: PhysProof.Pregeometry.KleitmanRothschild.erdos_kleitman_rothschild_leading_order
+      module: PhysProof.Foundations.Pregeometry.TriangleFreeGraphCount
+      status: clauses
+      note: "PP-0381; gravity-holography; leading-order log2 T_n = n^2/4 + o(n^2)"
+    - source: "Racah (1942), Edmonds (1957), Varshalovich et al. (1988): native SU(2) unitary recoupling 6j equals Racah's explicit factorial formula for all half-integer spins."
+      lean: PhysProof.SU2Wigner6j.recoupling6j_eq_racah6j
+      module: PhysProof.Algebra.LieGroup.SU2Wigner6j
+      status: whole
+      note: "PP-0382; qft-gauge-geometry"
+    - source: "Edmonds (1957) Eq. (6.2.9) / DLMF 34.4.3: Wigner 6j row orthogonality assuming fixed-channel triangle admissibility."
+      lean: PhysProof.SU2Wigner6j.wigner6j_orthogonality_left
+      module: PhysProof.Algebra.LieGroup.SU2Wigner6j
+      status: whole
+      note: "PP-0383; qft-gauge-geometry"
+    - source: "Biedenharn (1953), Elliott (1953), Edmonds (1957) Eq. (6.2.12) / DLMF 34.5.16: unconditional Biedenharn-Elliott pentagon identity for SU(2) Wigner 6j symbols."
+      lean: PhysProof.SU2Wigner6j.wigner6j_biedenharn_elliott
+      module: PhysProof.Algebra.LieGroup.SU2Wigner6j
+      status: whole
+      note: "PP-0384; qft-gauge-geometry"
+    - source: "Bar-Ginoux-Pfaffle (2007, Ch. 4) / Slawny (1972): CCR Weyl C*-algebra functor sends injective symplectic maps to isometric C*-homomorphisms."
+      lean: PhysProof.LCQFT.FreeScalar.WeylCStar.map_isometry_same_univ
+      module: PhysProof.Physics.QFT.LCQFTFreeScalar.WeylAlgebra
+      status: clauses
+      note: "PP-0385; qft-gauge-geometry; regular-rep C* closure, functoriality, locality"
+    - source: "Brunetti-Fredenhagen-Verch (2003, Sec. 4.1) / Bar-Ginoux-Pfaffle (2007): Green-hyperbolic quantization functor satisfies Einstein causality."
+      lean: PhysProof.LCQFT.FreeScalar.GreenHyperbolicMorphism.einsteinCausality
+      module: PhysProof.Physics.QFT.LCQFTFreeScalar.GreenHyperbolicFunctor
+      status: clauses
+      note: "PP-0386; qft-gauge-geometry; bundled Green operators; abstract BFV functor"
+    - source: "Brunetti-Fredenhagen-Verch (2003, Sec. 4.1) / Fewster-Verch (2015): 1+1D free massless scalar LCQFT satisfies unrestricted time-slice surjectivity."
+      lean: PhysProof.LCQFT.FreeScalar.Minkowski2.freeScalar_timeSlice
+      module: PhysProof.Physics.QFT.LCQFTFreeScalar.Minkowski2LCQFT
+      status: special_case
+      note: "PP-0387; qft-gauge-geometry; 1+1D flat Minkowski open causally convex regions"
+    - source: "Baez (1998), Spin Foam Models, Class. Quantum Grav. 15:1827-1858, Defs. 1-4 and Remark 3: the collared boundary of a labelled 2-complex is a spin network with a gauge-invariant evaluation."
+      lean: PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.boundarySpinNetwork_gaugeTransform
+      module: PhysProof.Foundations.Pregeometry.SpinfoamBoundary
+      status: clauses
+      note: "PP-0388; gravity-holography; finite collared 2-graphs, matrix reps, Stokes collar"
+    - source: "Baez (1998), Spin Foam Models, Class. Quantum Grav. 15:1827-1858, Appendix B: gluing two labelled spin foams along a matching boundary spin network preserves the outer source-boundary evaluation."
+      lean: PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.glue_source_eval
+      module: PhysProof.Foundations.Pregeometry.SpinfoamBoundaryGluing
+      status: clauses
+      note: "PP-0389; gravity-holography; source eval invariance under BoundaryMatch gluing"
+    - source: "Baez (1998), Spin Foam Models, Class. Quantum Grav. 15:1827-1858, Appendix B: lifting a finite spin network to a cylinder spin foam reproduces its evaluation on the source boundary."
+      lean: PhysProof.Pregeometry.SpinfoamBoundary.cylinderSpinFoam_source_eval
+      module: PhysProof.Foundations.Pregeometry.SpinfoamBoundaryGluing
+      status: clauses
+      note: "PP-0390; gravity-holography; source eval of cylinder lift on finite spin networks"
+    - source: "Barrett & Crane (1998), Christensen & Egan (2002): Riemannian 10j, defined by the signed 15j sum of squares (equality with Barrett's SU(2)^5 integral not proved), is S5-invariant."
+      lean: PhysProof.Pregeometry.barrettCrane10j_perm
+      module: PhysProof.Foundations.Pregeometry.BarrettCrane10j
+      status: clauses
+      note: "PP-0391; gravity-holography; 10j defined by the signed 15j sum of squares"
+    - source: "Benincasa-Dowker (2010) / Benincasa-Dowker-Schmitzer (2011) / Buck-Dowker-Jubb-Surya (2015): exact mean 1 - exp(-rho V) -> 1 (and 2 with Glaser factor) of 2D BD action on Poisson-sprinkled diamonds."
+      lean: PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalLimit.bdAction2d_flat_diamond_continuum_limit
+      module: PhysProof.Foundations.Pregeometry.BenincasaDowkerTwoDimensionalLimit
+      status: special_case
+      note: "PP-0392; gravity-holography; flat 2D diamond Poisson mean -> 1 (Glaser -> 2)"
+    - source: "Benincasa-Dowker (2010): mean of the 2D discrete causal-set d'Alembertian over Poisson sprinklings on any flat 2D diamond converges to (-d_t^2 + d_x^2) phi at the future tip."
+      lean: PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalDAlembertian.expected_discreteDAlembertian2d_tendsto_minkowskiBox
+      module: PhysProof.Foundations.Pregeometry.BenincasaDowkerTwoDimensionalDAlembertian
+      status: special_case
+      note: "PP-0393; gravity-holography; flat 2D diamond mean B^(2) phi -> Box phi at tip"
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), and vendored openai/math OAIMath unification cones (8,185 files across 41 cones, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."

@@ -3615,29 +3615,29 @@ assert_premises_not_refutable PhysProof.QuantumDarwinism.EnvironmentRecordDecohe
 assert_premises_not_refutable PhysProof.Analysis.ModularTheory.ModularCrossedProduct.not_isFactor_crossedProduct_of_fixed_implementer
 assert_premises_not_refutable PhysProof.Pregeometry.unlabeled_bipartite_causet_card_mul_factorials_ge
 
-add_to_phys_tag "PP-9001" "KR poset log2 ~ n^2/4" PhysProof.Pregeometry.KleitmanRothschild.kleitman_rothschild_leading_order
+add_to_phys_tag "PP-0380" "KR poset log2 ~ n^2/4" PhysProof.Pregeometry.KleitmanRothschild.kleitman_rothschild_leading_order
 add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.KleitmanRothschild.kleitman_rothschild_leading_order
 add_to_lit_ref DOI "10.1090/S0002-9939-1970-0253944-9" "leading n^2/4 order" PhysProof.Pregeometry.KleitmanRothschild.kleitman_rothschild_leading_order
 add_to_lit_ref DOI "10.1090/S0002-9947-1975-0369090-9" "poset count leading term" PhysProof.Pregeometry.KleitmanRothschild.kleitman_rothschild_leading_order
 
-add_to_phys_tag "PP-9002" "EKR triangle-free n^2/4" PhysProof.Pregeometry.KleitmanRothschild.erdos_kleitman_rothschild_leading_order
+add_to_phys_tag "PP-0381" "EKR triangle-free n^2/4" PhysProof.Pregeometry.KleitmanRothschild.erdos_kleitman_rothschild_leading_order
 add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.KleitmanRothschild.erdos_kleitman_rothschild_leading_order
 
 assert_premises_not_refutable PhysProof.Pregeometry.KleitmanRothschild.kleitman_rothschild_leading_order
 assert_premises_not_refutable PhysProof.Pregeometry.KleitmanRothschild.erdos_kleitman_rothschild_leading_order
 
-add_to_phys_tag "PP-9003" "SU(2) 6j = Racah" PhysProof.SU2Wigner6j.recoupling6j_eq_racah6j
+add_to_phys_tag "PP-0382" "SU(2) 6j = Racah" PhysProof.SU2Wigner6j.recoupling6j_eq_racah6j
 add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.SU2Wigner6j.recoupling6j_eq_racah6j
 add_to_lit_ref BIB "Racah1942" "Racah 6j formula" PhysProof.SU2Wigner6j.recoupling6j_eq_racah6j
 add_to_lit_ref BIB "Edmonds1957" "Ch. 6 6j conventions" PhysProof.SU2Wigner6j.recoupling6j_eq_racah6j
 add_to_lit_ref BIB "Varshalovich1988" "Ch. 9 6j identities" PhysProof.SU2Wigner6j.recoupling6j_eq_racah6j
 
-add_to_phys_tag "PP-9004" "SU(2) 6j orthogonality" PhysProof.SU2Wigner6j.wigner6j_orthogonality_left
+add_to_phys_tag "PP-0383" "SU(2) 6j orthogonality" PhysProof.SU2Wigner6j.wigner6j_orthogonality_left
 add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.SU2Wigner6j.wigner6j_orthogonality_left
 add_to_lit_ref BIB "Edmonds1957" "Eq. 6.2.9 orthogonality" PhysProof.SU2Wigner6j.wigner6j_orthogonality_left
 add_to_lit_ref BIB "DLMF" "Ch. 34 Eq. 34.4.3" PhysProof.SU2Wigner6j.wigner6j_orthogonality_left
 
-add_to_phys_tag "PP-9005" "SU(2) 6j pentagon" PhysProof.SU2Wigner6j.wigner6j_biedenharn_elliott
+add_to_phys_tag "PP-0384" "SU(2) 6j pentagon" PhysProof.SU2Wigner6j.wigner6j_biedenharn_elliott
 add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.SU2Wigner6j.wigner6j_biedenharn_elliott
 add_to_lit_ref BIB "Biedenharn1953" "Pentagon identity" PhysProof.SU2Wigner6j.wigner6j_biedenharn_elliott
 add_to_lit_ref BIB "Elliott1953" "Pentagon identity" PhysProof.SU2Wigner6j.wigner6j_biedenharn_elliott
@@ -3676,18 +3676,18 @@ import PhysProof.Foundations.Pregeometry.BenincasaDowkerTwoDimensionalLimit
 import PhysProof.Foundations.Pregeometry.KleitmanRothschildAsymptotics
 import PhysProof.Foundations.Pregeometry.SpinfoamBoundaryExamples
 
-add_to_phys_tag "PP-9006" "Weyl CCR C*-functor" PhysProof.LCQFT.FreeScalar.WeylCStar.map_isometry_same_univ
+add_to_phys_tag "PP-0385" "Weyl CCR C*-functor" PhysProof.LCQFT.FreeScalar.WeylCStar.map_isometry_same_univ
 add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.LCQFT.FreeScalar.WeylCStar.map_isometry_same_univ
 add_to_lit_ref DOI "10.1007/BF01878451" "Slawny 1972 CCR C*" PhysProof.LCQFT.FreeScalar.WeylCStar.map_isometry_same_univ
 add_to_lit_ref ARXIV "0806.1036" "BGP 2007 Ch 4" PhysProof.LCQFT.FreeScalar.WeylCStar.map_isometry_same_univ
 
-add_to_phys_tag "PP-9007" "BFV Green-hyp functor" PhysProof.LCQFT.FreeScalar.GreenHyperbolicMorphism.einsteinCausality
+add_to_phys_tag "PP-0386" "BFV Green-hyp functor" PhysProof.LCQFT.FreeScalar.GreenHyperbolicMorphism.einsteinCausality
 add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.LCQFT.FreeScalar.GreenHyperbolicMorphism.einsteinCausality
 add_to_lit_ref DOI "10.1007/s00220-003-0815-7" "BFV 2003 Sec 2 & 4.1" PhysProof.LCQFT.FreeScalar.GreenHyperbolicMorphism.einsteinCausality
 add_to_lit_ref ARXIV "0806.1036" "BGP 2007 Ch 3-4" PhysProof.LCQFT.FreeScalar.GreenHyperbolicMorphism.einsteinCausality
 add_to_lit_ref DOI "10.1007/978-3-319-21353-8_4" "Fewster-Verch 2015" PhysProof.LCQFT.FreeScalar.GreenHyperbolicMorphism.einsteinCausality
 
-add_to_phys_tag "PP-9008" "1+1D LCQFT free scalar" PhysProof.LCQFT.FreeScalar.Minkowski2.freeScalar_timeSlice
+add_to_phys_tag "PP-0387" "1+1D LCQFT free scalar" PhysProof.LCQFT.FreeScalar.Minkowski2.freeScalar_timeSlice
 add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.LCQFT.FreeScalar.Minkowski2.freeScalar_timeSlice
 add_to_lit_ref DOI "10.1007/s00220-003-0815-7" "BFV 2003 Sec 4.1" PhysProof.LCQFT.FreeScalar.Minkowski2.freeScalar_timeSlice
 add_to_lit_ref DOI "10.1007/978-3-319-21353-8_4" "Fewster-Verch 2015" PhysProof.LCQFT.FreeScalar.Minkowski2.freeScalar_timeSlice
@@ -3822,15 +3822,15 @@ assert_premises_not_refutable PhysProof.LCQFT.FreeScalar.WeylCStar.map_isometry_
 assert_premises_not_refutable PhysProof.LCQFT.FreeScalar.GreenHyperbolicMorphism.einsteinCausality
 assert_premises_not_refutable PhysProof.LCQFT.FreeScalar.Minkowski2.freeScalar_timeSlice
 
-add_to_phys_tag "PP-9009" "Baez spinfoam boundary" PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.boundarySpinNetwork_gaugeTransform
+add_to_phys_tag "PP-0388" "Baez spinfoam boundary" PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.boundarySpinNetwork_gaugeTransform
 add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.boundarySpinNetwork_gaugeTransform
 add_to_lit_ref DOI "10.1088/0264-9381/15/7/004" "Baez 1998 Defs 1-4" PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.boundarySpinNetwork_gaugeTransform
 
-add_to_phys_tag "PP-9010" "Spinfoam glue source" PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.glue_source_eval
+add_to_phys_tag "PP-0389" "Spinfoam glue source" PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.glue_source_eval
 add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.glue_source_eval
 add_to_lit_ref DOI "10.1088/0264-9381/15/7/004" "Baez 1998 App B gluing" PhysProof.Pregeometry.SpinfoamBoundary.LabelledSpinFoam.glue_source_eval
 
-add_to_phys_tag "PP-9011" "Spinfoam cylinder lift" PhysProof.Pregeometry.SpinfoamBoundary.cylinderSpinFoam_source_eval
+add_to_phys_tag "PP-0390" "Spinfoam cylinder lift" PhysProof.Pregeometry.SpinfoamBoundary.cylinderSpinFoam_source_eval
 add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.SpinfoamBoundary.cylinderSpinFoam_source_eval
 add_to_lit_ref DOI "10.1088/0264-9381/15/7/004" "Baez 1998 App B cylinder" PhysProof.Pregeometry.SpinfoamBoundary.cylinderSpinFoam_source_eval
 
@@ -3875,7 +3875,7 @@ register_nontrivial_witness
   PhysProof.Pregeometry.barrettCrane10j_allHalf
   "all spin-1/2 4-simplex with Barrett-Crane 10j amplitude 7/18"
 
-add_to_phys_tag "PP-9012" "Barrett-Crane 10j" PhysProof.Pregeometry.barrettCrane10j_perm
+add_to_phys_tag "PP-0391" "Barrett-Crane 10j" PhysProof.Pregeometry.barrettCrane10j_perm
 add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.barrettCrane10j_perm
 add_to_lit_ref BIB "BarrettCrane1998" "10j vertex amplitude" PhysProof.Pregeometry.barrettCrane10j_perm
 add_to_lit_ref BIB "Barrett1998" "Classical 10j integral" PhysProof.Pregeometry.barrettCrane10j_perm
@@ -3883,13 +3883,13 @@ add_to_lit_ref BIB "ChristensenEgan2002" "15j and 10j formula" PhysProof.Pregeom
 add_to_lit_ref BIB "BaezChristensen2002" "10j sign and positivity" PhysProof.Pregeometry.barrettCrane10j_perm
 assert_premises_not_refutable PhysProof.Pregeometry.barrettCrane10j_perm
 
-add_to_phys_tag "PP-9013" "2D BD action limit" PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalLimit.bdAction2d_flat_diamond_continuum_limit
+add_to_phys_tag "PP-0392" "2D BD action limit" PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalLimit.bdAction2d_flat_diamond_continuum_limit
 add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalLimit.bdAction2d_flat_diamond_continuum_limit
 add_to_lit_ref BIB "BenincasaDowker2010" "2D BD action" PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalLimit.bdAction2d_flat_diamond_continuum_limit
 add_to_lit_ref BIB "BenincasaDowkerSchmitzer2011" "2D diamond mean 1-e^-r" PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalLimit.bdAction2d_flat_diamond_continuum_limit
 add_to_lit_ref BIB "BuckDowkerJubbSurya2015" "2D joint term 2" PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalLimit.bdAction2d_flat_diamond_continuum_limit
 
-add_to_phys_tag "PP-9014" "2D BD d'Alembertian" PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalDAlembertian.expected_discreteDAlembertian2d_tendsto_minkowskiBox
+add_to_phys_tag "PP-0393" "2D BD d'Alembertian" PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalDAlembertian.expected_discreteDAlembertian2d_tendsto_minkowskiBox
 add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalDAlembertian.expected_discreteDAlembertian2d_tendsto_minkowskiBox
 add_to_lit_ref BIB "BenincasaDowker2010" "2D discrete box limit" PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalDAlembertian.expected_discreteDAlembertian2d_tendsto_minkowskiBox
 

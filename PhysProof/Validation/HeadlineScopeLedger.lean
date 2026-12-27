@@ -180,7 +180,7 @@ import PhysProof.Foundations.Pregeometry.KleitmanRothschildAsymptotics
 import PhysProof.Foundations.Pregeometry.SpinfoamBoundaryExamples
 import PhysProof.Physics.QFT.LCQFTFreeScalar.Minkowski2LCQFT
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 241 root headlines (280 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 255 root headlines (294 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
 
 set_option linter.style.longLine false
 

@@ -252,7 +252,8 @@
       "ZeilbergerZudilin2020": "The titles differ only in how they write pi and the digits.",
       "DurhuusFrohlich1980": "The registry's record holds a broken letter in Fröhlich.",
       "BollobasLeader1991": "The registry's record holds broken letters in Bollobás and Béla.",
-      "Matiyasevich1974": "The registry's record misspells the author as Matiyrasevich."
+      "Matiyasevich1974": "The registry's record misspells the author as Matiyrasevich.",
+      "BarGinouxPfaffle2007": "The registry's record writes Bär as Baer and Pfäffle as Pfaeffle."
     }
   },
   "mutants": [
