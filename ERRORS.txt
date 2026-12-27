@@ -1,5 +1,5 @@
 branch claude/burst-causal-action
-commit 1be9179886f3e1b6308d16811306e89e9bf66d6d
+commit 18fd259119e166723977e99b50f3dcc2f402f766
 base   14e207be0d15c297ee5f72fcd08ba22d1d04ff67
 
 PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerTwoDimensionalDAlembertian.lean
@@ -23,7 +23,7 @@ PASS    PhysProof/Foundations/Pregeometry/FourDimensionalPoissonMean.lean
 PASS    PhysProof/Foundations/Pregeometry/FourDimensionalPolar.lean
 PASS    PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean
 
-passed 17, failed 1, blocked 2 (a file is blocked if a file it imports failed)  124s
+passed 17, failed 1, blocked 2 (a file is blocked if a file it imports failed)  122s
 
 
 error: PhysProof/Foundations/Pregeometry/ConformallyFlatLayerIntegral.lean:123:22: (deterministic) timeout at `isDefEq`, maximum number of heartbeats (500000) has been reached
