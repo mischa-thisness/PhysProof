@@ -4,6 +4,8 @@ import Mathlib.Util.AssertNoSorry
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Finset.Powerset
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Abel
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.IntervalCases
@@ -11,7 +13,7 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity
 import PhysProof.Algebra.LieGroup.CompactSimple
 
-/-! Dynkin Root Systems — For types A, B, C, D an irreducible root system in Euclidean space of that rank with dim − rank roots. Existence of the root systems only: no Lie groups, no uniqueness, no classification. -/
+/-! Dynkin Root Systems — For every Dynkin type an irreducible root system in Euclidean space of that rank with dim − rank roots. Existence of the root systems only: no Lie groups, no uniqueness, no classification. -/
 
 noncomputable section
 
@@ -391,7 +393,7 @@ theorem eq_add_of_ip_two {n : ℕ} (v : Fin n → ℤ) (h : ip v v = 2) :
   · rw [← hw]
     abel
 
-def unitVecs (n : ℕ) : Finset (Fin n → ℤ) :=
+@[irreducible] def unitVecs (n : ℕ) : Finset (Fin n → ℤ) :=
   (Finset.univ ×ˢ ({1, -1} : Finset ℤ)).image fun p : Fin n × ℤ => Pi.single p.1 p.2
 
 theorem mem_unitVecs {n : ℕ} (v : Fin n → ℤ) : v ∈ unitVecs n ↔ ip v v = 1 := by
@@ -423,7 +425,7 @@ theorem card_unitVecs (n : ℕ) : (unitVecs n).card = 2 * n := by
 def pairVec {n : ℕ} (p : (Fin n × Fin n) × ℤ) : Fin n → ℤ :=
   Pi.single p.1.1 p.2 + Pi.single p.1.2 (if p.1.1 < p.1.2 then p.2 else -p.2)
 
-def pairVecs (n : ℕ) : Finset (Fin n → ℤ) :=
+@[irreducible] def pairVecs (n : ℕ) : Finset (Fin n → ℤ) :=
   ((Finset.univ : Finset (Fin n)).offDiag ×ˢ ({1, -1} : Finset ℤ)).image pairVec
 
 theorem ip_two_singles {n : ℕ} (i j : Fin n) (s t : ℤ) (hij : i ≠ j) :
@@ -450,18 +452,18 @@ theorem mem_pairVecs {n : ℕ} (v : Fin n → ℤ) : v ∈ pairVecs n ↔ ip v v
     by_cases hst : s = t
     · subst hst
       rcases lt_or_gt_of_ne hij with hlt | hgt
-      · exact ⟨((i, j), s), hmem _ _ _ hij hs, by unfold pairVec; rw [if_pos hlt]⟩
+      · exact ⟨((i, j), s), hmem _ _ _ hij hs, by unfold pairVec; rw [ite_eq_left hlt]⟩
       · exact ⟨((j, i), s), hmem _ _ _ hij.symm hs, by
-          unfold pairVec; rw [if_pos hgt]; exact add_comm _ _⟩
+          unfold pairVec; rw [ite_eq_left hgt]; exact add_comm _ _⟩
     · have hts : t = -s := by omega
       rcases lt_or_gt_of_ne hij with hlt | hgt
       · exact ⟨((j, i), t), hmem _ _ _ hij.symm ht, by
           unfold pairVec
-          rw [if_neg (not_lt.2 hlt.le), hts, neg_neg]
+          rw [ite_eq_right (not_lt.2 hlt.le), hts, neg_neg]
           exact add_comm _ _⟩
       · exact ⟨((i, j), s), hmem _ _ _ hij hs, by
           unfold pairVec
-          rw [if_neg (not_lt.2 (le_of_lt hgt)), hts]⟩
+          rw [ite_eq_right (not_lt.2 (le_of_lt hgt)), hts]⟩
 
 theorem card_pairVecs (n : ℕ) : (pairVecs n).card = (n * n - n) * 2 := by
   unfold pairVecs
@@ -474,36 +476,36 @@ theorem card_pairVecs (n : ℕ) : (pairVecs n).card = (n * n - n) * 2 := by
   obtain ⟨hkl, ht'⟩ := ht'
   have hi := congrFun h i
   have hj := congrFun h j
-  simp only [pairVec, Pi.add_apply, Pi.single_apply, if_neg hij, if_neg hij.symm, if_true] at hi hj
+  simp only [pairVec, Pi.add_apply, Pi.single_apply, ite_eq_right hij, ite_eq_right hij.symm, ite_true] at hi hj
   have hik : i = k ∨ i = l := by
     by_contra hc
     push Not at hc
-    rw [if_neg hc.1, if_neg hc.2] at hi
+    rw [ite_eq_right hc.1, ite_eq_right hc.2] at hi
     omega
   have hjk : j = k ∨ j = l := by
     by_contra hc
     push Not at hc
-    rw [if_neg hc.1, if_neg hc.2] at hj
+    rw [ite_eq_right hc.1, ite_eq_right hc.2] at hj
     split_ifs at hj <;> omega
   rcases hik with rfl | rfl
   · rcases hjk with rfl | rfl
     · exact absurd rfl hij
-    · rw [if_true, if_neg hij, add_zero, add_zero] at hi
+    · rw [ite_eq_left rfl, ite_eq_right hij, add_zero, add_zero] at hi
       rw [hi]
   · rcases hjk with rfl | rfl
     · exfalso
-      rw [if_neg hij, if_true, zero_add, add_zero] at hi
-      rw [if_true, if_neg hij.symm, zero_add, add_zero] at hj
+      rw [ite_eq_right hij, ite_eq_left rfl, zero_add, add_zero] at hi
+      rw [ite_eq_left rfl, ite_eq_right hij.symm, zero_add, add_zero] at hj
       rcases lt_or_gt_of_ne hij with hlt | hgt
-      · rw [if_neg (not_lt.2 hlt.le)] at hi
-        rw [if_pos hlt] at hj
+      · rw [ite_eq_right (not_lt.2 hlt.le)] at hi
+        rw [ite_eq_left hlt] at hj
         omega
-      · rw [if_pos hgt] at hi
-        rw [if_neg (not_lt.2 (le_of_lt hgt))] at hj
+      · rw [ite_eq_left hgt] at hi
+        rw [ite_eq_right (not_lt.2 (le_of_lt hgt))] at hj
         omega
     · exact absurd rfl hij
 
-def diffVecs (n : ℕ) : Finset (Fin n → ℤ) :=
+@[irreducible] def diffVecs (n : ℕ) : Finset (Fin n → ℤ) :=
   (Finset.univ : Finset (Fin n)).offDiag.image fun p => Pi.single p.1 1 - Pi.single p.2 1
 
 theorem mem_diffVecs {n : ℕ} (v : Fin n → ℤ) :
@@ -533,23 +535,28 @@ theorem mem_diffVecs {n : ℕ} (v : Fin n → ℤ) :
       have : t = 1 := by omega
       rw [this, Pi.single_neg, add_comm, ← sub_eq_add_neg]
 
-theorem card_diffVecs (n : ℕ) : (diffVecs n).card = n * n - n := by
-  unfold diffVecs
-  rw [Finset.card_image_of_injOn, Finset.offDiag_card, Finset.card_univ, Fintype.card_fin]
+theorem diffVecs_injOn (n : ℕ) :
+    Set.InjOn (fun p : Fin n × Fin n => (Pi.single p.1 1 - Pi.single p.2 1 : Fin n → ℤ))
+      ((Finset.univ : Finset (Fin n)).offDiag : Set (Fin n × Fin n)) := by
   rintro ⟨i, j⟩ hs ⟨k, l⟩ ht h
   have hij : i ≠ j := by simpa using hs
   have hi := congrFun h i
   have hj := congrFun h j
-  simp only [Pi.sub_apply, Pi.single_apply, if_neg hij, if_neg hij.symm, if_true] at hi hj
+  simp only [Pi.sub_apply, Pi.single_apply, ite_eq_right hij, ite_eq_right hij.symm, ite_true] at hi hj
   have hik : i = k := by
     by_contra hc
-    rw [if_neg hc] at hi
+    rw [ite_eq_right hc] at hi
     split_ifs at hi <;> omega
   have hjl : j = l := by
     by_contra hc
-    rw [if_neg hc] at hj
+    rw [ite_eq_right hc] at hj
     split_ifs at hj <;> omega
   rw [hik, hjl]
+
+theorem card_diffVecs (n : ℕ) : (diffVecs n).card = n * n - n := by
+  unfold diffVecs
+  rw [Finset.card_image_of_injOn (diffVecs_injOn n), Finset.offDiag_card, Finset.card_univ,
+    Fintype.card_fin]
 
 theorem two_smul_injective (n : ℕ) :
     Function.Injective fun v : Fin n → ℤ => (2 : ℤ) • v := by
@@ -617,14 +624,14 @@ theorem span_hubFamily {n : ℕ} (z : Fin n) (u : Fin n → ℤ)
     exact hz
   · have h1 : toE (Pi.single i 1) = toE (hubFamily z u i) - toE (Pi.single z 1) := by
       unfold hubFamily
-      rw [if_neg hi, toE_add, add_sub_cancel_left]
+      rw [ite_eq_right hi, toE_add, add_sub_cancel_left]
     rw [h1]
     exact Submodule.sub_mem _ (Submodule.subset_span ⟨i, rfl⟩) hz
 
 theorem span_hubB {n : ℕ} (z : Fin n) :
     Submodule.span ℝ (Set.range fun i => toE (hubFamily z (Pi.single z 1) i)) = ⊤ := by
   apply span_hubFamily
-  exact Submodule.subset_span ⟨z, by simp only [hubFamily, if_true]⟩
+  exact Submodule.subset_span ⟨z, by simp only [hubFamily, ite_true]⟩
 
 theorem span_hubC {n : ℕ} (z : Fin n) :
     Submodule.span ℝ (Set.range fun i => toE (hubFamily z ((2 : ℤ) • Pi.single z 1) i)) = ⊤ := by
@@ -632,7 +639,7 @@ theorem span_hubC {n : ℕ} (z : Fin n) :
   have h1 : toE (Pi.single z 1) =
       (1 / 2 : ℝ) • toE (hubFamily z ((2 : ℤ) • Pi.single z 1) z) := by
     unfold hubFamily
-    rw [if_pos rfl, toE_smul, smul_smul]
+    rw [ite_eq_left rfl, toE_smul, smul_smul]
     norm_num
   rw [h1]
   exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨z, rfl⟩)
@@ -645,7 +652,7 @@ theorem span_hubD {n : ℕ} (z w : Fin n) (hwz : w ≠ z) :
       (1 / 2 : ℝ) • (toE (hubFamily z (Pi.single z 1 - Pi.single w 1) z) +
         toE (hubFamily z (Pi.single z 1 - Pi.single w 1) w)) := by
     unfold hubFamily
-    rw [if_pos rfl, if_neg hwz, toE_sub, toE_add, sub_add_add_cancel, ← two_smul ℝ, smul_smul]
+    rw [ite_eq_left rfl, ite_eq_right hwz, toE_sub, toE_add, sub_add_add_cancel, ← two_smul ℝ, smul_smul]
     norm_num
   rw [h1]
   exact Submodule.smul_mem _ _ (Submodule.add_mem _ (Submodule.subset_span ⟨z, rfl⟩)
@@ -654,12 +661,12 @@ theorem span_hubD {n : ℕ} (z w : Fin n) (hwz : w ≠ z) :
 theorem ip_hubFamily {n : ℕ} (z i : Fin n) (u h : Fin n → ℤ) (hi : i ≠ z) :
     ip (hubFamily z u i) h = h z + h i := by
   unfold hubFamily
-  rw [if_neg hi, ip_add_left, ip_single_left, ip_single_left, one_mul, one_mul]
+  rw [ite_eq_right hi, ip_add_left, ip_single_left, ip_single_left, one_mul, one_mul]
 
 theorem ip_hubFamily_self {n : ℕ} (z i : Fin n) (u : Fin n → ℤ) (hi : i ≠ z) :
     ip (hubFamily z u i) (hubFamily z u i) = 2 := by
   unfold hubFamily
-  rw [if_neg hi, ip_two_singles _ _ _ _ hi.symm]
+  rw [ite_eq_right hi, ip_two_singles _ _ _ _ hi.symm]
   norm_num
 
 def rootsB (n : ℕ) : Finset (Fin n → ℤ) := unitVecs n ∪ pairVecs n
@@ -690,13 +697,13 @@ theorem exists_rootSystem_of_type_B (n : ℕ) (hn : 1 ≤ n) :
       rw [mem_rootsB]
       by_cases hi : i = z
       · left
-        rw [hubFamily, if_pos hi, hz]
+        rw [hubFamily, ite_eq_left hi, hz]
       · right
         exact ip_hubFamily_self z i _ hi)
     (by
       intro i
       by_cases hi : i = z
-      · rw [hubFamily, if_pos hi, hz]
+      · rw [hubFamily, ite_eq_left hi, hz]
         norm_num
       · rw [ip_hubFamily z i _ _ hi, Pi.single_eq_same, Pi.single_eq_of_ne hi]
         norm_num)
@@ -774,7 +781,7 @@ theorem exists_rootSystem_of_type_C (n : ℕ) (hn : 1 ≤ n) :
     (by
       intro i
       by_cases hi : i = z
-      · rw [hubFamily, if_pos hi]
+      · rw [hubFamily, ite_eq_left hi]
         exact hzm
       · rw [mem_rootsC]
         right
@@ -782,7 +789,7 @@ theorem exists_rootSystem_of_type_C (n : ℕ) (hn : 1 ≤ n) :
     (by
       intro i
       by_cases hi : i = z
-      · rw [hubFamily, if_pos hi, hz]
+      · rw [hubFamily, ite_eq_left hi, hz]
         norm_num
       · rw [ip_hubFamily z i _ _ hi, Pi.smul_apply, Pi.smul_apply, Pi.single_eq_same,
           Pi.single_eq_of_ne hi]
@@ -827,7 +834,7 @@ theorem exists_rootSystem_of_type_C (n : ℕ) (hn : 1 ≤ n) :
 theorem ip_hubD_ne_zero {n : ℕ} (z w x i : Fin n) (hwz : w ≠ z) (hxz : x ≠ z) (hwx : w ≠ x) :
     ip (hubFamily z (Pi.single z 1 - Pi.single w 1) i) (Pi.single z 1 + Pi.single x 1) ≠ 0 := by
   by_cases hi : i = z
-  · rw [hubFamily, if_pos hi, ip_sub_left, ip_single_left, ip_single_left, Pi.add_apply,
+  · rw [hubFamily, ite_eq_left hi, ip_sub_left, ip_single_left, ip_single_left, Pi.add_apply,
       Pi.add_apply, Pi.single_eq_same, Pi.single_eq_of_ne hxz.symm, Pi.single_eq_of_ne hwz,
       Pi.single_eq_of_ne hwx]
     norm_num
@@ -842,7 +849,7 @@ theorem ip_hubD_self {n : ℕ} (z w i : Fin n) (hwz : w ≠ z) :
   · have h1 : (Pi.single z 1 - Pi.single w 1 : Fin n → ℤ) =
         Pi.single z 1 + Pi.single w (-1) := by
       rw [Pi.single_neg, sub_eq_add_neg]
-    rw [hubFamily, if_pos hi, h1, ip_two_singles _ _ _ _ hwz.symm]
+    rw [hubFamily, ite_eq_left hi, h1, ip_two_singles _ _ _ _ hwz.symm]
     norm_num
   · exact ip_hubFamily_self z i _ hi
 
@@ -942,7 +949,7 @@ theorem ip_diffFamily_ne_zero {n : ℕ} (i j : Fin n) :
 
 theorem diffFamily_mem {n : ℕ} (i : Fin n) : diffFamily n i ∈ diffVecs (n + 1) := by
   rw [mem_diffVecs]
-  refine ⟨by rw [ip_diffFamily, if_pos rfl]; norm_num, ?_⟩
+  refine ⟨by rw [ip_diffFamily, ite_eq_left rfl]; norm_num, ?_⟩
   rw [Fin.sum_univ_castSucc, diffFamily_last]
   simp [diffFamily_castSucc]
 
@@ -983,14 +990,562 @@ theorem exists_rootSystem_of_type_A (n : ℕ) (hn : 1 ≤ n) :
 
 end Classical
 
+section Exceptional
+
+def IsParity {n : ℕ} (v : Fin n → ℤ) (x : ℤ) (p : Fin n → ℤ) : Prop := ∀ i, v i = x + 2 * p i
+
+theorem isParity_two_smul {n : ℕ} (u : Fin n → ℤ) : IsParity ((2 : ℤ) • u) 0 u := by
+  intro i
+  rw [Pi.smul_apply, smul_eq_mul, zero_add]
+
+theorem exists_isParity_signVec {n : ℕ} (s : Finset (Fin n)) : ∃ p, IsParity (signVec s) 1 p := by
+  refine ⟨fun i => if i ∈ s then 0 else -1, fun i => ?_⟩
+  unfold signVec
+  dsimp only
+  split_ifs <;> norm_num
+
+theorem IsParity.sub_smul {n : ℕ} {v a : Fin n → ℤ} {x y : ℤ} {p q : Fin n → ℤ}
+    (hv : IsParity v x p) (ha : IsParity a y q) (m : ℤ) :
+    IsParity (v - m • a) (x - m * y) (p - m • q) := by
+  intro i
+  rw [Pi.sub_apply, Pi.sub_apply, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul, hv i,
+    ha i]
+  ring
+
+theorem IsParity.ip_eq {n : ℕ} {v a : Fin n → ℤ} {x y : ℤ} {p q : Fin n → ℤ}
+    (hv : IsParity v x p) (ha : IsParity a y q) :
+    ip v a = n * (x * y) + 2 * x * ∑ i, q i + 2 * y * ∑ i, p i + 4 * ip p q := by
+  have h1 : ∀ i, v i * a i = x * y + 2 * x * q i + 2 * y * p i + 4 * (p i * q i) := by
+    intro i
+    rw [hv i, ha i]
+    ring
+  unfold ip
+  rw [Finset.sum_congr rfl fun i _ => h1 i]
+  simp only [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, Finset.card_univ,
+    Fintype.card_fin, nsmul_eq_mul]
+  ring
+
+theorem IsParity.sum_eq {n : ℕ} {v : Fin n → ℤ} {x : ℤ} {p : Fin n → ℤ}
+    (hv : IsParity v x p) : ∑ i, v i = n * x + 2 * ∑ i, p i := by
+  rw [Finset.sum_congr rfl fun i _ => hv i]
+  simp only [Finset.sum_add_distrib, ← Finset.mul_sum]
+  simp
+
+theorem two_dvd_ip_self_sub_sum {n : ℕ} (v : Fin n → ℤ) : 2 ∣ ip v v - ∑ i, v i := by
+  unfold ip
+  rw [← Finset.sum_sub_distrib]
+  refine Finset.dvd_sum fun i _ => ?_
+  obtain ⟨k, hk | hk⟩ := Int.even_or_odd' (v i)
+  · exact ⟨2 * k * k - k, by rw [hk]; ring⟩
+  · exact ⟨2 * k * k + k, by rw [hk]; ring⟩
+
+theorem exists_signVec_of_ip {n : ℕ} (v : Fin n → ℤ) (h0 : ∀ i, v i ≠ 0) (h : ip v v = n) :
+    ∃ s, signVec s = v := by
+  apply exists_signVec
+  have h1 : ∑ i, (v i * v i - 1) = 0 := by
+    rw [Finset.sum_sub_distrib]
+    unfold ip at h
+    rw [h]
+    simp
+  have h2 : ∀ i ∈ Finset.univ, 0 ≤ v i * v i - 1 := by
+    intro i _
+    have := mul_self_pos.2 (h0 i)
+    omega
+  intro i
+  have := (Finset.sum_eq_zero_iff_of_nonneg h2).1 h1 i (Finset.mem_univ i)
+  omega
+
+theorem IsParity.ne_zero {n : ℕ} {v : Fin n → ℤ} {z : ℤ} {p : Fin n → ℤ}
+    (hv : IsParity v (2 * z + 1) p) (i : Fin n) : v i ≠ 0 := by
+  rw [hv i]
+  omega
+
+theorem IsParity.eq_two_smul {n : ℕ} {v : Fin n → ℤ} {z : ℤ} {p : Fin n → ℤ}
+    (hv : IsParity v (2 * z) p) : ∃ u : Fin n → ℤ, v = (2 : ℤ) • u := by
+  refine ⟨fun i => z + p i, funext fun i => ?_⟩
+  rw [Pi.smul_apply, smul_eq_mul, hv i]
+  ring
+
+theorem disjoint_two_smul_signVec {n : ℕ} (hn : 0 < n) (S : Finset (Fin n → ℤ))
+    (T : Finset (Finset (Fin n))) :
+    Disjoint (S.image fun v => (2 : ℤ) • v) (T.image signVec) := by
+  rw [Finset.disjoint_left]
+  intro v h1 h2
+  obtain ⟨u, -, rfl⟩ := Finset.mem_image.1 h1
+  obtain ⟨s, -, hs⟩ := Finset.mem_image.1 h2
+  have h3 := congrFun hs ⟨0, hn⟩
+  rw [Pi.smul_apply, smul_eq_mul] at h3
+  have h4 := signVec_eq s ⟨0, hn⟩
+  omega
+
+@[irreducible] def rootsF4 : Finset (Fin 4 → ℤ) :=
+  (rootsB 4).image (fun v => (2 : ℤ) • v) ∪ Finset.univ.image signVec
+
+theorem mem_rootsF4 (v : Fin 4 → ℤ) :
+    v ∈ rootsF4 ↔ (∃ x p, IsParity v x p) ∧ (ip v v = 4 ∨ ip v v = 8) := by
+  unfold rootsF4
+  rw [Finset.mem_union, Finset.mem_image, Finset.mem_image]
+  constructor
+  · rintro (⟨u, hu, rfl⟩ | ⟨s, -, rfl⟩)
+    · rw [mem_rootsB] at hu
+      refine ⟨⟨0, u, isParity_two_smul u⟩, ?_⟩
+      rw [ip_two_smul]
+      omega
+    · obtain ⟨p, hp⟩ := exists_isParity_signVec s
+      exact ⟨⟨1, p, hp⟩, Or.inl (by rw [ip_signVec]; norm_num)⟩
+  · rintro ⟨⟨x, p, hp⟩, hv⟩
+    obtain ⟨z, rfl | rfl⟩ := Int.even_or_odd' x
+    · left
+      obtain ⟨u, rfl⟩ := hp.eq_two_smul
+      rw [ip_two_smul] at hv
+      exact ⟨u, (mem_rootsB u).2 (by omega), rfl⟩
+    · right
+      have h4 : ip v v = 4 := by
+        rcases hv with hv | hv
+        · exact hv
+        · exfalso
+          have h1 := hp.ip_eq hp
+          obtain ⟨w, hw⟩ := two_dvd_ip_self_sub_sum p
+          have h2 : ip p p = ∑ i, p i + 2 * w := by linarith
+          rw [hv, h2] at h1
+          have h3 : 2 * (2 * z * z + 2 * z + (z + 1) * ∑ i, p i + w) + 1 = (2 : ℤ) := by
+            push_cast at h1
+            linarith
+          omega
+      obtain ⟨s, hs⟩ := exists_signVec_of_ip v hp.ne_zero (by rw [h4]; norm_num)
+      exact ⟨s, Finset.mem_univ s, hs⟩
+
+theorem card_rootsF4 : rootsF4.card = 48 := by
+  unfold rootsF4
+  rw [Finset.card_union_of_disjoint (disjoint_two_smul_signVec (by norm_num) _ _),
+    Finset.card_image_of_injective _ (two_smul_injective 4),
+    Finset.card_image_of_injective _ (signVec_injective 4), card_rootsB, Finset.card_univ,
+    Fintype.card_finset, Fintype.card_fin]
+  norm_num
+
+theorem reflect_rootsF4 (a : Fin 4 → ℤ) (ha : a ∈ rootsF4) (v : Fin 4 → ℤ) (hv : v ∈ rootsF4) :
+    ∃ n : ℤ, 2 * ip v a = n * ip a a ∧ v - n • a ∈ rootsF4 := by
+  rw [mem_rootsF4] at ha hv
+  obtain ⟨⟨y, q, hq⟩, ha⟩ := ha
+  obtain ⟨⟨x, p, hp⟩, hv⟩ := hv
+  suffices h : ∃ n : ℤ, 2 * ip v a = n * ip a a by
+    obtain ⟨n, hn⟩ := h
+    refine ⟨n, hn, (mem_rootsF4 _).2 ⟨⟨_, _, hp.sub_smul hq n⟩, ?_⟩⟩
+    rw [ip_reflect a v n hn]
+    exact hv
+  rcases ha with ha | ha
+  · refine ⟨2 * (x * y) + x * ∑ i, q i + y * ∑ i, p i + 2 * ip p q, ?_⟩
+    rw [ha, hp.ip_eq hq]
+    push_cast
+    ring
+  · obtain ⟨z, rfl | rfl⟩ := Int.even_or_odd' y
+    · obtain ⟨u, rfl⟩ := hq.eq_two_smul
+      rw [ip_two_smul] at ha
+      have h1 : ip u u = 2 := by omega
+      obtain ⟨w, hw⟩ := two_dvd_ip_self_sub_sum u
+      have h2 : ∑ i, u i = 2 * (1 - w) := by linarith
+      have h3 := hp.ip_eq (isParity_two_smul u)
+      refine ⟨x * (1 - w) + ip p u, ?_⟩
+      rw [ip_two_smul, h1, h3, h2]
+      ring
+    · exfalso
+      have h1 := hq.ip_eq hq
+      obtain ⟨w, hw⟩ := two_dvd_ip_self_sub_sum q
+      have h2 : ip q q = ∑ i, q i + 2 * w := by linarith
+      rw [ha, h2] at h1
+      have h3 : 2 * (2 * z * z + 2 * z + (z + 1) * ∑ i, q i + w) + 1 = (2 : ℤ) := by
+        push_cast at h1
+        linarith
+      omega
+
+theorem exists_rootSystem_of_type_F4 :
+    ∃ Φ : RootSystem (EuclideanSpace ℝ (Fin 4)), Φ.IsIrreducible ∧ Φ.roots.card = 48 := by
+  have hz : ip (Pi.single 0 1 : Fin 4 → ℤ) (Pi.single 0 1) = 1 := by
+    rw [ip_single_left, Pi.single_eq_same, one_mul]
+  have hmem : ∀ u : Fin 4 → ℤ, u ∈ rootsB 4 → (2 : ℤ) • u ∈ rootsF4 := fun u hu =>
+    by
+      unfold rootsF4
+      exact Finset.mem_union_left _ (Finset.mem_image_of_mem _ hu)
+  rw [← card_rootsF4]
+  refine exists_rootSystem_of_int_top (Fintype.card_fin 4) rootsF4
+    ((2 : ℤ) • Pi.single 0 1) (fun i => (2 : ℤ) • hubFamily 0 (Pi.single 0 1) i)
+    (hmem _ ((mem_rootsB _).2 (Or.inl hz))) ?_ ?_ ?_ ?_ ?_ reflect_rootsF4
+  · intro i
+    apply hmem
+    rw [mem_rootsB]
+    by_cases hi : i = 0
+    · left
+      rw [hubFamily, ite_eq_left hi, hz]
+    · right
+      exact ip_hubFamily_self 0 i _ hi
+  · intro i
+    rw [ip_smul_left, ip_smul_right]
+    by_cases hi : i = 0
+    · rw [hubFamily, ite_eq_left hi, hz]
+      norm_num
+    · rw [ip_hubFamily 0 i _ _ hi, Pi.single_eq_same, Pi.single_eq_of_ne hi]
+      norm_num
+  · rw [span_two_smul]
+    exact span_hubB 0
+  · intro v hv
+    rw [mem_rootsF4] at hv
+    omega
+  · intro v hv h
+    rw [mem_rootsF4] at hv
+    rw [mem_rootsF4, ip_two_smul] at h
+    omega
+
+@[irreducible] def evenSubsets : Finset (Finset (Fin 8)) :=
+  Finset.univ.filter fun s => 2 ∣ s.card
+
+theorem mem_evenSubsets (s : Finset (Fin 8)) : s ∈ evenSubsets ↔ 2 ∣ s.card := by
+  unfold evenSubsets
+  rw [Finset.mem_filter]
+  exact and_iff_right (Finset.mem_univ s)
+
+@[irreducible] def fourSubsets : Finset (Finset (Fin 8)) :=
+  Finset.univ.filter fun s => s.card = 4
+
+theorem mem_fourSubsets (s : Finset (Fin 8)) : s ∈ fourSubsets ↔ s.card = 4 := by
+  unfold fourSubsets
+  rw [Finset.mem_filter]
+  exact and_iff_right (Finset.mem_univ s)
+
+@[irreducible] def rootsE8 : Finset (Fin 8 → ℤ) :=
+  (pairVecs 8).image (fun v => (2 : ℤ) • v) ∪ evenSubsets.image signVec
+
+theorem mem_rootsE8 (v : Fin 8 → ℤ) :
+    v ∈ rootsE8 ↔ (∃ x p, IsParity v x p ∧ 2 ∣ ∑ i, p i) ∧ ip v v = 8 := by
+  unfold rootsE8
+  rw [Finset.mem_union, Finset.mem_image, Finset.mem_image]
+  constructor
+  · rintro (⟨u, hu, rfl⟩ | ⟨s, hs, rfl⟩)
+    · rw [mem_pairVecs] at hu
+      obtain ⟨w, hw⟩ := two_dvd_ip_self_sub_sum u
+      refine ⟨⟨0, u, isParity_two_smul u, ⟨1 - w, by linarith⟩⟩, ?_⟩
+      rw [ip_two_smul, hu]
+      norm_num
+    · obtain ⟨c, hc⟩ := (mem_evenSubsets s).1 hs
+      obtain ⟨p, hp⟩ := exists_isParity_signVec s
+      have h1 := hp.sum_eq
+      rw [sum_signVec, hc] at h1
+      push_cast at h1
+      exact ⟨⟨1, p, hp, ⟨(c : ℤ) - 4, by linarith⟩⟩, by rw [ip_signVec]; norm_num⟩
+  · rintro ⟨⟨x, p, hp, hs⟩, hv⟩
+    obtain ⟨z, rfl | rfl⟩ := Int.even_or_odd' x
+    · left
+      obtain ⟨u, rfl⟩ := hp.eq_two_smul
+      rw [ip_two_smul] at hv
+      exact ⟨u, (mem_pairVecs u).2 (by omega), rfl⟩
+    · right
+      obtain ⟨s, hs'⟩ := exists_signVec_of_ip v hp.ne_zero (by rw [hv]; norm_num)
+      refine ⟨s, (mem_evenSubsets s).2 ?_, hs'⟩
+      have h1 := hp.sum_eq
+      rw [← hs', sum_signVec] at h1
+      push_cast at h1
+      omega
+
+theorem card_evenSubsets : evenSubsets.card = 128 := by
+  decide +kernel
+
+theorem card_rootsE8 : rootsE8.card = 240 := by
+  unfold rootsE8
+  rw [Finset.card_union_of_disjoint (disjoint_two_smul_signVec (by norm_num) _ _),
+    Finset.card_image_of_injective _ (two_smul_injective 8),
+    Finset.card_image_of_injective _ (signVec_injective 8), card_pairVecs, card_evenSubsets]
+
+theorem reflect_rootsE8 (a : Fin 8 → ℤ) (ha : a ∈ rootsE8) (v : Fin 8 → ℤ) (hv : v ∈ rootsE8) :
+    ∃ n : ℤ, 2 * ip v a = n * ip a a ∧ v - n • a ∈ rootsE8 := by
+  rw [mem_rootsE8] at ha hv
+  obtain ⟨⟨y, q, hq, ⟨d, hd⟩⟩, ha⟩ := ha
+  obtain ⟨⟨x, p, hp, ⟨c, hc⟩⟩, hv⟩ := hv
+  have hn : 2 * ip v a = (2 * (x * y) + x * d + y * c + ip p q) * ip a a := by
+    rw [ha, hp.ip_eq hq, hc, hd]
+    push_cast
+    ring
+  refine ⟨_, hn, (mem_rootsE8 _).2 ⟨⟨_, _, hp.sub_smul hq _, ?_⟩, ?_⟩⟩
+  · simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+    rw [Finset.sum_sub_distrib, ← Finset.mul_sum, hc, hd]
+    exact dvd_sub ⟨c, rfl⟩ (Dvd.dvd.mul_left ⟨d, rfl⟩ _)
+  · rw [ip_reflect a v _ hn]
+    exact hv
+
+theorem two_smul_mem_rootsE8 (u : Fin 8 → ℤ) (hu : ip u u = 2) : (2 : ℤ) • u ∈ rootsE8 := by
+  unfold rootsE8
+  exact Finset.mem_union_left _ (Finset.mem_image_of_mem _ ((mem_pairVecs u).2 hu))
+
+theorem ip_self_rootsE8 (v : Fin 8 → ℤ) (hv : v ∈ rootsE8) : ip v v = 8 :=
+  ((mem_rootsE8 v).1 hv).2
+
+theorem two_smul_notMem_rootsE8 (v : Fin 8 → ℤ) (hv : v ∈ rootsE8) : (2 : ℤ) • v ∉ rootsE8 := by
+  intro h
+  have h1 := ip_self_rootsE8 v hv
+  have h2 := ip_self_rootsE8 _ h
+  rw [ip_two_smul] at h2
+  omega
+
+theorem exists_rootSystem_of_type_E8 :
+    ∃ Φ : RootSystem (EuclideanSpace ℝ (Fin 8)), Φ.IsIrreducible ∧ Φ.roots.card = 240 := by
+  rw [← card_rootsE8]
+  refine exists_rootSystem_of_int_top (Fintype.card_fin 8) rootsE8
+    ((2 : ℤ) • (Pi.single 0 1 + Pi.single 2 1))
+    (fun i => (2 : ℤ) • hubFamily 0 (Pi.single 0 1 - Pi.single 1 1) i)
+    (two_smul_mem_rootsE8 _ ?_) (fun i => two_smul_mem_rootsE8 _ (ip_hubD_self 0 1 i (by decide)))
+    ?_ ?_ ?_ two_smul_notMem_rootsE8 reflect_rootsE8
+  · rw [ip_two_singles _ _ _ _ (by decide)]
+    norm_num
+  · intro i
+    rw [ip_smul_left, ip_smul_right]
+    exact mul_ne_zero two_ne_zero (mul_ne_zero two_ne_zero
+      (ip_hubD_ne_zero 0 1 2 i (by decide) (by decide) (by decide)))
+  · rw [span_two_smul]
+    exact span_hubD 0 1 (by decide)
+  · intro v hv
+    rw [ip_self_rootsE8 v hv]
+    norm_num
+
+@[irreducible] def rootsE7 : Finset (Fin 8 → ℤ) := rootsE8.filter fun v => ∑ i, v i = 0
+
+theorem mem_rootsE7 (v : Fin 8 → ℤ) : v ∈ rootsE7 ↔ v ∈ rootsE8 ∧ ∑ i, v i = 0 := by
+  unfold rootsE7
+  exact Finset.mem_filter
+
+theorem filter_two_smul_sum :
+    ((pairVecs 8).filter fun v => ∑ i, ((2 : ℤ) • v) i = 0) = diffVecs 8 := by
+  ext v
+  rw [Finset.mem_filter, mem_pairVecs, mem_diffVecs]
+  refine and_congr_right fun _ => ?_
+  simp only [Pi.smul_apply, smul_eq_mul]
+  rw [← Finset.mul_sum]
+  omega
+
+theorem filter_signVec_sum :
+    (evenSubsets.filter fun s => ∑ i, signVec s i = 0) = fourSubsets := by
+  ext s
+  rw [Finset.mem_filter, mem_evenSubsets, mem_fourSubsets, sum_signVec]
+  push_cast
+  omega
+
+theorem rootsE7_eq : rootsE7 = (diffVecs 8).image (fun v => (2 : ℤ) • v) ∪
+    fourSubsets.image signVec := by
+  unfold rootsE7 rootsE8
+  rw [Finset.filter_union, Finset.filter_image, Finset.filter_image, filter_two_smul_sum,
+    filter_signVec_sum]
+
+theorem card_fourSubsets : fourSubsets.card = 70 := by
+  decide +kernel
+
+theorem card_rootsE7 : rootsE7.card = 126 := by
+  rw [rootsE7_eq, Finset.card_union_of_disjoint (disjoint_two_smul_signVec (by norm_num) _ _),
+    Finset.card_image_of_injective _ (two_smul_injective 8),
+    Finset.card_image_of_injective _ (signVec_injective 8), card_diffVecs, card_fourSubsets]
+
+theorem two_smul_diffFamily_mem (i : Fin 7) : (2 : ℤ) • diffFamily 7 i ∈ rootsE7 := by
+  rw [rootsE7_eq]
+  exact Finset.mem_union_left _ (Finset.mem_image_of_mem _ (diffFamily_mem i))
+
+theorem exists_rootSystem_of_type_E7 :
+    ∃ Φ : RootSystem (EuclideanSpace ℝ (Fin 7)), Φ.IsIrreducible ∧ Φ.roots.card = 126 := by
+  rw [← card_rootsE7]
+  refine exists_rootSystem_of_int rootsE7 ((2 : ℤ) • diffFamily 7 0)
+    (fun i => (2 : ℤ) • diffFamily 7 i) (two_smul_diffFamily_mem 0) two_smul_diffFamily_mem
+    ?_ ?_ ?_ ?_ ?_ ?_
+  · intro i
+    rw [ip_smul_left, ip_smul_right]
+    exact mul_ne_zero two_ne_zero (mul_ne_zero two_ne_zero (ip_diffFamily_ne_zero i 0))
+  · intro v hv
+    rw [span_two_smul]
+    exact mem_span_diffFamily v ((mem_rootsE7 _).1 hv).2
+  · rw [span_two_smul]
+    exact finrank_span_diffFamily 7
+  · intro v hv
+    rw [ip_self_rootsE8 v ((mem_rootsE7 _).1 hv).1]
+    norm_num
+  · intro v hv h
+    exact two_smul_notMem_rootsE8 v ((mem_rootsE7 _).1 hv).1 ((mem_rootsE7 _).1 h).1
+  · intro a ha v hv
+    obtain ⟨ha1, ha2⟩ := (mem_rootsE7 _).1 ha
+    obtain ⟨hv1, hv2⟩ := (mem_rootsE7 _).1 hv
+    obtain ⟨n, hn1, hn2⟩ := reflect_rootsE8 a ha1 v hv1
+    exact ⟨n, hn1, (mem_rootsE7 _).2 ⟨hn2, sum_sub_smul_eq_zero v a n hv2 ha2⟩⟩
+
+@[irreducible] def rootsE6 : Finset (Fin 8 → ℤ) := rootsE7.filter fun v => v 6 + v 7 = 0
+
+theorem mem_rootsE6 (v : Fin 8 → ℤ) :
+    v ∈ rootsE6 ↔ (v ∈ rootsE8 ∧ ∑ i, v i = 0) ∧ v 6 + v 7 = 0 := by
+  unfold rootsE6
+  rw [Finset.mem_filter, mem_rootsE7]
+
+theorem card_diff_pairs :
+    ((Finset.univ : Finset (Fin 8)).offDiag.filter fun p =>
+      (2 : ℤ) * ((if (6 : Fin 8) = p.1 then 1 else 0) - (if (6 : Fin 8) = p.2 then 1 else 0)) +
+        2 * ((if (7 : Fin 8) = p.1 then 1 else 0) - (if (7 : Fin 8) = p.2 then 1 else 0)) = 0).card =
+      32 := by
+  decide +kernel
+
+theorem card_fourSubsets_split :
+    (fourSubsets.filter fun s =>
+      (if (6 : Fin 8) ∈ s then (1 : ℤ) else -1) + (if (7 : Fin 8) ∈ s then 1 else -1) = 0).card =
+      40 := by
+  decide +kernel
+
+theorem card_rootsE6 : rootsE6.card = 72 := by
+  have h1 : ((diffVecs 8).filter fun v => ((2 : ℤ) • v) 6 + ((2 : ℤ) • v) 7 = 0).card = 32 := by
+    rw [← card_diff_pairs]
+    unfold diffVecs
+    rw [Finset.filter_image, Finset.card_image_of_injOn]
+    · simp only [Pi.smul_apply, Pi.sub_apply, Pi.single_apply, smul_eq_mul]
+    · exact (diffVecs_injOn 8).mono (Finset.coe_subset.2 (Finset.filter_subset _ _))
+  unfold rootsE6
+  rw [rootsE7_eq, Finset.filter_union, Finset.filter_image, Finset.filter_image,
+    Finset.card_union_of_disjoint (disjoint_two_smul_signVec (by norm_num) _ _),
+    Finset.card_image_of_injective _ (two_smul_injective 8),
+    Finset.card_image_of_injective _ (signVec_injective 8), h1]
+  exact congrArg (32 + ·) card_fourSubsets_split
+
+def basisE6 : Fin 6 → Fin 8 → ℤ :=
+  ![![2, 0, 0, 0, 0, -2, 0, 0], ![0, 2, 0, 0, 0, -2, 0, 0], ![0, 0, 2, 0, 0, -2, 0, 0],
+    ![0, 0, 0, 2, 0, -2, 0, 0], ![0, 0, 0, 0, 2, -2, 0, 0], ![1, 1, 1, -1, -1, -1, 1, -1]]
+
+def halfE6 : Fin 6 → Fin 8 → ℤ :=
+  ![![1, 0, 0, 0, 0, -1, 0, 0], ![0, 1, 0, 0, 0, -1, 0, 0], ![0, 0, 1, 0, 0, -1, 0, 0],
+    ![0, 0, 0, 1, 0, -1, 0, 0], ![0, 0, 0, 0, 1, -1, 0, 0], ![0, 0, 0, -1, -1, -1, 0, -1]]
+
+theorem basisE6_mem (i : Fin 6) : basisE6 i ∈ rootsE6 := by
+  have h1 : ∀ i j, basisE6 i j = ![0, 0, 0, 0, 0, 1] i + 2 * halfE6 i j := by decide
+  have h2 : ∀ i, 2 ∣ ∑ j, halfE6 i j := by decide
+  have h3 : ∀ i, ∑ j, basisE6 i j * basisE6 i j = 8 := by decide
+  have h4 : ∀ i, ∑ j, basisE6 i j = 0 := by decide
+  have h5 : ∀ i, basisE6 i 6 + basisE6 i 7 = 0 := by decide
+  exact (mem_rootsE6 _).2 ⟨
+    ⟨(mem_rootsE8 _).2 ⟨⟨_, _, h1 i, h2 i⟩, h3 i⟩, h4 i⟩, h5 i⟩
+
+theorem mem_span_basisE6 (v : Fin 8 → ℤ) (h1 : ∑ i, v i = 0) (h2 : v 6 + v 7 = 0) :
+    toE v ∈ Submodule.span ℝ (Set.range fun i => toE (basisE6 i)) := by
+  have h3 : toE v = (((v 0 : ℝ) - v 6) / 2) • toE (basisE6 0) +
+      (((v 1 : ℝ) - v 6) / 2) • toE (basisE6 1) + (((v 2 : ℝ) - v 6) / 2) • toE (basisE6 2) +
+      (((v 3 : ℝ) + v 6) / 2) • toE (basisE6 3) + (((v 4 : ℝ) + v 6) / 2) • toE (basisE6 4) +
+      (v 6 : ℝ) • toE (basisE6 5) := by
+    rw [Fin.sum_univ_eight] at h1
+    have h1' : (v 0 : ℝ) + v 1 + v 2 + v 3 + v 4 + v 5 + v 6 + v 7 = 0 := by exact_mod_cast h1
+    have h2' : (v 6 : ℝ) + v 7 = 0 := by exact_mod_cast h2
+    ext j
+    simp only [PiLp.add_apply, PiLp.smul_apply, toE_apply, smul_eq_mul]
+    fin_cases j <;> simp [basisE6] <;> linarith
+  have h4 : ∀ i, toE (basisE6 i) ∈
+      Submodule.span ℝ (Set.range fun i => toE (basisE6 i)) := fun i =>
+    Submodule.subset_span ⟨i, rfl⟩
+  rw [h3]
+  exact Submodule.add_mem _ (Submodule.add_mem _ (Submodule.add_mem _ (Submodule.add_mem _
+    (Submodule.add_mem _ (Submodule.smul_mem _ _ (h4 0)) (Submodule.smul_mem _ _ (h4 1)))
+    (Submodule.smul_mem _ _ (h4 2))) (Submodule.smul_mem _ _ (h4 3)))
+    (Submodule.smul_mem _ _ (h4 4))) (Submodule.smul_mem _ _ (h4 5))
+
+theorem finrank_span_basisE6 :
+    Module.finrank ℝ (Submodule.span ℝ (Set.range fun i => toE (basisE6 i))) = 6 := by
+  have h1 : LinearIndependent ℝ fun i => toE (basisE6 i) := by
+    rw [Fintype.linearIndependent_iff]
+    intro g hg
+    rw [Fin.sum_univ_six] at hg
+    have h2 : ∀ j, g 0 * (basisE6 0 j : ℝ) + g 1 * (basisE6 1 j : ℝ) + g 2 * (basisE6 2 j : ℝ) +
+        g 3 * (basisE6 3 j : ℝ) + g 4 * (basisE6 4 j : ℝ) + g 5 * (basisE6 5 j : ℝ) = 0 := by
+      intro j
+      have h3 := congrArg (fun x : EuclideanSpace ℝ (Fin 8) => x j) hg
+      simpa only [PiLp.add_apply, PiLp.smul_apply, toE_apply, smul_eq_mul, PiLp.zero_apply] using h3
+    have e0 := h2 0
+    have e1 := h2 1
+    have e2 := h2 2
+    have e3 := h2 3
+    have e4 := h2 4
+    have e6 := h2 6
+    simp [basisE6] at e0 e1 e2 e3 e4 e6
+    intro i
+    fin_cases i <;> simp <;> linarith
+  rw [finrank_span_eq_card h1, Fintype.card_fin]
+
+theorem exists_rootSystem_of_type_E6 :
+    ∃ Φ : RootSystem (EuclideanSpace ℝ (Fin 6)), Φ.IsIrreducible ∧ Φ.roots.card = 72 := by
+  have h8 : ∀ v ∈ rootsE6, v ∈ rootsE8 := fun v hv => ((mem_rootsE6 v).1 hv).1.1
+  have hs : ∀ v ∈ rootsE6, ∑ i, v i = 0 := fun v hv => ((mem_rootsE6 v).1 hv).1.2
+  have ht : ∀ v ∈ rootsE6, v 6 + v 7 = 0 := fun v hv => ((mem_rootsE6 v).1 hv).2
+  rw [← card_rootsE6]
+  refine exists_rootSystem_of_int rootsE6 (basisE6 0) basisE6 (basisE6_mem 0) basisE6_mem
+    ?_ (fun v hv => mem_span_basisE6 v (hs v hv) (ht v hv)) finrank_span_basisE6 ?_ ?_ ?_
+  · unfold ip
+    decide
+  · intro v hv
+    rw [ip_self_rootsE8 v (h8 v hv)]
+    norm_num
+  · intro v hv h
+    exact two_smul_notMem_rootsE8 v (h8 v hv) (h8 _ h)
+  · intro a ha v hv
+    obtain ⟨n, hn1, hn2⟩ := reflect_rootsE8 a (h8 a ha) v (h8 v hv)
+    refine ⟨n, hn1, (mem_rootsE6 _).2 ⟨
+      ⟨hn2, sum_sub_smul_eq_zero v a n (hs v hv) (hs a ha)⟩, ?_⟩⟩
+    have h1 := ht v hv
+    have h2 := ht a ha
+    simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+    linear_combination h1 - n * h2
+
+@[irreducible] def rootsG2 : Finset (Fin 3 → ℤ) :=
+  {![1, -1, 0], ![-1, 1, 0], ![1, 0, -1], ![-1, 0, 1], ![0, 1, -1], ![0, -1, 1],
+    ![2, -1, -1], ![-2, 1, 1], ![-1, 2, -1], ![1, -2, 1], ![-1, -1, 2], ![1, 1, -2]}
+
+theorem reflect_rootsG2 : ∀ a ∈ rootsG2, ∀ v ∈ rootsG2,
+    2 * ip v a = 2 * ip v a / ip a a * ip a a ∧ v - (2 * ip v a / ip a a) • a ∈ rootsG2 := by
+  decide +kernel
+
+theorem exists_rootSystem_of_type_G2 :
+    ∃ Φ : RootSystem (EuclideanSpace ℝ (Fin 2)), Φ.IsIrreducible ∧ Φ.roots.card = 12 := by
+  have h1 : ∀ i, diffFamily 2 i ∈ rootsG2 := by decide +kernel
+  have h2 : ∀ v ∈ rootsG2, ∑ i, v i = 0 := by decide +kernel
+  have h3 : ∀ v ∈ rootsG2, ip v v ≠ 0 := by decide +kernel
+  have h4 : ∀ v ∈ rootsG2, (2 : ℤ) • v ∉ rootsG2 := by decide +kernel
+  have h5 : rootsG2.card = 12 := by decide +kernel
+  rw [← h5]
+  exact exists_rootSystem_of_int rootsG2 (diffFamily 2 0) (diffFamily 2) (h1 0) h1
+    (fun i => ip_diffFamily_ne_zero i 0) (fun v hv => mem_span_diffFamily v (h2 v hv))
+    (finrank_span_diffFamily 2) h3 h4
+    (fun a ha v hv => ⟨_, (reflect_rootsG2 a ha v hv).1, (reflect_rootsG2 a ha v hv).2⟩)
+
+end Exceptional
+
+theorem exists_rootSystem_of_dynkinType (τ : DynkinType) :
+    ∃ Φ : RootSystem (EuclideanSpace ℝ (Fin τ.rank)),
+      Φ.IsIrreducible ∧ Φ.roots.card + τ.rank = τ.dim := by
+  cases τ with
+  | A n hn => exact exists_rootSystem_of_type_A n hn
+  | B n hn => exact exists_rootSystem_of_type_B n (by omega)
+  | C n hn => exact exists_rootSystem_of_type_C n (by omega)
+  | D n hn =>
+    obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
+    exact exists_rootSystem_of_type_D (k + 1) (by omega)
+  | E₆ =>
+    obtain ⟨Φ, h1, h2⟩ := exists_rootSystem_of_type_E6
+    exact ⟨Φ, h1, congrArg (· + 6) h2⟩
+  | E₇ =>
+    obtain ⟨Φ, h1, h2⟩ := exists_rootSystem_of_type_E7
+    exact ⟨Φ, h1, congrArg (· + 7) h2⟩
+  | E₈ =>
+    obtain ⟨Φ, h1, h2⟩ := exists_rootSystem_of_type_E8
+    exact ⟨Φ, h1, congrArg (· + 8) h2⟩
+  | F₄ =>
+    obtain ⟨Φ, h1, h2⟩ := exists_rootSystem_of_type_F4
+    exact ⟨Φ, h1, congrArg (· + 4) h2⟩
+  | G₂ =>
+    obtain ⟨Φ, h1, h2⟩ := exists_rootSystem_of_type_G2
+    exact ⟨Φ, h1, congrArg (· + 2) h2⟩
+
 assert_no_sorry exists_rootSystem_of_type_A
 assert_no_sorry exists_rootSystem_of_type_B
 assert_no_sorry exists_rootSystem_of_type_C
 assert_no_sorry exists_rootSystem_of_type_D
+assert_no_sorry exists_rootSystem_of_dynkinType
 assert_pure_kernel exists_rootSystem_of_type_A
 assert_pure_kernel exists_rootSystem_of_type_B
 assert_pure_kernel exists_rootSystem_of_type_C
 assert_pure_kernel exists_rootSystem_of_type_D
+assert_pure_kernel exists_rootSystem_of_dynkinType
 
 end PhysProof.DynkinRootSystems
 

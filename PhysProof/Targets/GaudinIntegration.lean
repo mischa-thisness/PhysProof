@@ -156,8 +156,9 @@ theorem gaudin_step (hK : IsGaudinKernel μ K c) {n : ℕ} (x : Fin n → X) :
     ∫ y, detK K (Fin.snoc x y : Fin (n + 1) → X) ∂μ = (c - n) * detK K x := by
   obtain ⟨M, hM⟩ := hK.bounded
   have hdiag : Integrable (fun y => K y y) μ :=
-    Integrable.of_bound (hK.measurable.comp (measurable_id.prodMk measurable_id)).aestronglyMeasurable
-      M (Eventually.of_forall fun y => hM y y)
+    Integrable.of_bound
+      (hK.measurable.comp (measurable_id.prodMk measurable_id)).aestronglyMeasurable M
+      (Eventually.of_forall fun y => hM y y)
   have hoff : ∀ i j : Fin n, Integrable (fun y => K (x j) y * K y (x i)) μ := by
     intro i j
     have m1 : Measurable fun y => K (x j) y :=
