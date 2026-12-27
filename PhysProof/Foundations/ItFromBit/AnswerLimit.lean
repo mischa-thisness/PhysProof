@@ -197,6 +197,9 @@ theorem ball_holdsBits {k : ℕ} (hk : 0 < k) : (ball k).HoldsBits 1 := by
     ⟨-EuclideanSpace.single ⟨0, hk⟩ 1, mem_closedBall_zero_iff.2 (by simp)⟩ ?_ ?_ <;>
   simp [axisQuestion]
 
+theorem ball_isGreatest {k : ℕ} (hk : 0 < k) : IsGreatest {K | (ball k).HoldsBits K} 1 :=
+  ⟨ball_holdsBits hk, fun _ hK => (ball_reflectsWithBits k).answers_le hK⟩
+
 theorem cube_holdsBits {k : ℕ} (hk : 0 < k) : (cube k).HoldsBits 1 := by
   refine StateSpace.holdsBits_one (cubeQuestion ⟨0, hk⟩)
     ⟨1, fun i => by simp, le_rfl⟩ ⟨-1, le_rfl, fun i => by simp⟩ ?_ ?_ <;>
