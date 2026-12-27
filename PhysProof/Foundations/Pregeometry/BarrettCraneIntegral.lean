@@ -113,7 +113,8 @@ theorem barrettCrane10j_eq_sign_mul_integral (J : Simplex4Spins) :
 def s3Haar : Measure S3 := su2Haar.map toSphere
 
 instance : IsProbabilityMeasure s3Haar :=
-  Measure.isProbabilityMeasure_map continuous_toSphere.aemeasurable
+  ⟨by rw [s3Haar, Measure.map_apply continuous_toSphere.measurable MeasurableSet.univ,
+    Set.preimage_univ, measure_univ]⟩
 
 theorem s3Haar_eq_haarMeasure : s3Haar = Measure.haarMeasure ⊤ := by
   have hm : s3Haar.IsMulLeftInvariant := by
