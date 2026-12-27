@@ -10,7 +10,7 @@ A *conformal region* is an open causally convex subset of the plane with the met
 - `NaturalPotential.toGreenSystem`, `potentialPush`, `potential_einsteinCausality`, `potential_timeSlice`: the same for `(-□_g + m² + ξR)φ = 0`, any `m`, `ξ`. Green operators are constructed, not assumed.
 - `NaturalPotential.noncommutative_of_nonempty`: these algebras are noncommutative on every nonempty region.
 - `potentialSolvableRet`, `potentialSolvableAdv`: `(∂ₜ² - ∂ₓ² + V)φ = f` for every smooth `V` on the plane.
-- `deSitterPatch_scalarCurvature` (`R = 2`), `expandingUniverse_scalarCurvature`, `gaussianPatch_scalarCurvature` (`2 e^{-t²}`), from Christoffel symbols; `deSitterPatch_not_flat`.
+- `deSitterPatch_scalarCurvature` (`R = 2`), `expandingUniverse_scalarCurvature` (any smooth positive scale factor, so contracting ones too), `gaussianPatch_scalarCurvature` (`2 e^{-t²}`), from Christoffel symbols; `deSitterPatch_not_flat`.
 - `conformalPlaneSpacetime`: a curved `SmoothGlobHypSpacetime 1` for smooth positive `w` on the whole plane.
 
 ## What is not covered
