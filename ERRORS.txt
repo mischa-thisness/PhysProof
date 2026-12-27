@@ -1,0 +1,445 @@
+branch claude/burst-axioms-a
+commit fbb0ecd260f2dceac4cbdf04e6ea3d90211d3415
+base   87dc11c5903f862425c62882127b18f743f641ce
+
+FAIL    PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean
+FAIL    PhysProof/Foundations/Pregeometry/CDTTwoDimensionalStrip.lean
+PASS    PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean
+BLOCKED PhysProof/Foundations/Pregeometry/SpectralDimensionLatticeAsymptotics.lean  by PhysProof.Foundations.Pregeometry.SpectralDimensionLatticeWalk
+PASS    PhysProof/Foundations/Pregeometry/SpectralDimensionLatticeScaling.lean
+PASS    PhysProof/Foundations/Pregeometry/SpectralDimensionLatticeVolume.lean
+FAIL    PhysProof/Foundations/Pregeometry/SpectralDimensionLatticeWalk.lean
+FAIL    PhysProof/Foundations/Pregeometry/ThreeLayerOrders.lean
+FAIL    PhysProof/Physics/Gravity/CovariantEntropyBound.lean
+FAIL    PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimit.lean
+FAIL    PhysProof/Physics/QFT/Constructive/SchwartzEuclideanOrbit.lean
+
+passed 3, failed 7, blocked 1 (a file is blocked if a file it imports failed)  11s
+
+
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalStrip.lean:59:4: Unknown constant `Nat.card`
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalStrip.lean:60:6: Unknown constant `Nat.card_congr`
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalStrip.lean:59:56: unsolved goals
+l₁ l₂ : ℕ
+⊢ sorry = (l₁ + l₂).choose l₁
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalStrip.lean:82:10: Tactic `rewrite` failed: motive is not type correct:
+  fun _a ↦ Fin.cons _a (Fin.tail ↑w) = ↑w
+Error: Application type mismatch: The argument
+  w
+has type
+  RootedStrip m l₂
+but is expected to have type
+  { w // (triangleCount w _a = m + 1 ∧ triangleCount w down = l₂) ∧ w 0 = _a }
+in the application
+  ↑w
+
+Explanation: The rewrite tactic rewrites an expression 'e' using an equality 'a = b' by the following process. First, it looks for all 'a' in 'e'. Second, it tries to abstract these occurrences of 'a' to create a function 'm := fun _a => ...', called the *motive*, with the property that 'm a' is definitionally equal to 'e'. Third, we observe that 'congrArg' implies that 'm a = m b', which can be used with lemmas such as 'Eq.mpr' to change the goal. However, if 'e' depends on specific properties of 'a', then the motive 'm' might not typecheck.
+
+Possible solutions: use rewrite's 'occs' configuration option to limit which occurrences are rewritten, or use 'simp' or 'conv' mode, which have strategies for certain kinds of dependencies (these tactics can handle proofs and 'Decidable' instances whose types depend on the rewritten term, and 'simp' can apply user-defined '@[congr]' theorems as well).
+
+m l₂ : ℕ
+w : RootedStrip m l₂
+⊢ Fin.cons up (Fin.tail ↑w) = ↑w
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  Application type mismatch: The argument
+    w
+  has type
+    RootedStrip m l₂
+  but is expected to have type
+    { w // (triangleCount w up = m + 1 ∧ triangleCount w down = l₂) ∧ w 0 = up }
+  in the application
+    ↑w
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalStrip.lean:96:8: Tactic `rewrite` failed: motive is not type correct:
+  fun _a ↦ Fin.cons _a (Fin.tail ↑w) = ↑w
+Error: Application type mismatch: The argument
+  w
+has type
+  RootedStrip m l₂
+but is expected to have type
+  { w // (triangleCount w _a = m + 1 ∧ triangleCount w down = l₂) ∧ w 0 = _a }
+in the application
+  ↑w
+
+Explanation: The rewrite tactic rewrites an expression 'e' using an equality 'a = b' by the following process. First, it looks for all 'a' in 'e'. Second, it tries to abstract these occurrences of 'a' to create a function 'm := fun _a => ...', called the *motive*, with the property that 'm a' is definitionally equal to 'e'. Third, we observe that 'congrArg' implies that 'm a = m b', which can be used with lemmas such as 'Eq.mpr' to change the goal. However, if 'e' depends on specific properties of 'a', then the motive 'm' might not typecheck.
+
+Possible solutions: use rewrite's 'occs' configuration option to limit which occurrences are rewritten, or use 'simp' or 'conv' mode, which have strategies for certain kinds of dependencies (these tactics can handle proofs and 'Decidable' instances whose types depend on the rewritten term, and 'simp' can apply user-defined '@[congr]' theorems as well).
+
+m l₂ : ℕ
+w : RootedStrip m l₂
+⊢ Fin.cons up (Fin.tail ↑w) = ↑w
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  Application type mismatch: The argument
+    w
+  has type
+    RootedStrip m l₂
+  but is expected to have type
+    { w // (triangleCount w up = m + 1 ∧ triangleCount w down = l₂) ∧ w 0 = up }
+  in the application
+    ↑w
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalStrip.lean:120:9: unknown tactic
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalStrip.lean:118:6: unsolved goals
+case refine_1.refine_1
+m l₂ : ℕ
+p q : MarkedWord m l₂
+s : Fin (m + l₂ + 1)
+h : ∀ (i : Fin (m + l₂ + 1)), (↑q).1 i = (↑p).1 (i + s)
+hs : (↑q).2 + s = (↑p).2
+i : Fin (m + l₂ + 1)
+⊢ (↑p).1 i = (↑p).1 (i + -s + s)
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalStrip.lean:116:4: unsolved goals
+case refine_1.refine_2
+m l₂ : ℕ
+p q : MarkedWord m l₂
+s : Fin (m + l₂ + 1)
+h : ∀ (i : Fin (m + l₂ + 1)), (↑q).1 i = (↑p).1 (i + s)
+hs : (↑q).2 + s = (↑p).2
+⊢ (↑p).2 + -s = (↑q).2
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalStrip.lean:114:11: unsolved goals
+case refine_2
+m l₂ : ℕ
+⊢ ∀ {x y z : MarkedWord m l₂},
+    (∃ s, (∀ (i : Fin (m + l₂ + 1)), (↑y).1 i = (↑x).1 (i + s)) ∧ (↑y).2 + s = (↑x).2) →
+      (∃ s, (∀ (i : Fin (m + l₂ + 1)), (↑z).1 i = (↑y).1 (i + s)) ∧ (↑z).2 + s = (↑y).2) →
+        ∃ s, (∀ (i : Fin (m + l₂ + 1)), (↑z).1 i = (↑x).1 (i + s)) ∧ (↑z).2 + s = (↑x).2
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalStrip.lean:138:12: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  0 + ?a
+in the target expression
+  (fun i ↦ (↑p).1 (i + (↑p).2)) 0 = up
+
+case refine_3
+m l₂ : ℕ
+p : MarkedWord m l₂
+⊢ (fun i ↦ (↑p).1 (i + (↑p).2)) 0 = up
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  Application type mismatch: The argument
+    p
+  has type
+    MarkedWord m l₂
+  but is expected to have type
+    { p // (triangleCount p.1 up = m + 1 ∧ triangleCount p.1 down = l₂) ∧ p.1 p.2 = up }
+  in the application
+    ↑p
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalStrip.lean:143:19: Tactic `rewrite` failed: motive is not type correct:
+  fun _a ↦ (↑p).1 (i + ((↑q).2 + s)) = (↑p).1 (i + (↑q).2 + s)
+Error: Application type mismatch: The argument
+  p
+has type
+  MarkedWord m l₂
+but is expected to have type
+  { p // (triangleCount p.1 up = m + 1 ∧ triangleCount p.1 down = l₂) ∧ p.1 p.2 = up }
+in the application
+  ↑p
+
+Explanation: The rewrite tactic rewrites an expression 'e' using an equality 'a = b' by the following process. First, it looks for all 'a' in 'e'. Second, it tries to abstract these occurrences of 'a' to create a function 'm := fun _a => ...', called the *motive*, with the property that 'm a' is definitionally equal to 'e'. Third, we observe that 'congrArg' implies that 'm a = m b', which can be used with lemmas such as 'Eq.mpr' to change the goal. However, if 'e' depends on specific properties of 'a', then the motive 'm' might not typecheck.
+
+Possible solutions: use rewrite's 'occs' configuration option to limit which occurrences are rewritten, or use 'simp' or 'conv' mode, which have strategies for certain kinds of dependencies (these tactics can handle proofs and 'Decidable' instances whose types depend on the rewritten term, and 'simp' can apply user-defined '@[congr]' theorems as well).
+
+m l₂ : ℕ
+p q : MarkedWord m l₂
+s : Fin (m + l₂ + 1)
+h : ∀ (i : Fin (m + l₂ + 1)), (↑q).1 i = (↑p).1 (i + s)
+hs : (↑q).2 + s = (↑p).2
+i : Fin (m + l₂ + 1)
+⊢ (↑p).1 (i + ((↑q).2 + s)) = (↑p).1 (i + (↑q).2 + s)
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  Application type mismatch: The argument
+    p
+  has type
+    MarkedWord m l₂
+  but is expected to have type
+    { p // (triangleCount p.1 up = m + 1 ∧ triangleCount p.1 down = l₂) ∧ p.1 p.2 = up }
+  in the application
+    ↑p
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalStrip.lean:161:4: Unknown constant `Nat.card`
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalStrip.lean:162:6: Unknown constant `Nat.card_congr`
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalStrip.lean:161:63: unsolved goals
+m l₂ : ℕ
+⊢ sorry = (m + l₂).choose m
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalStrip.lean:166:19: Unknown constant `Nat.card`
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalStrip.lean:167:16: Unknown constant `Nat.card`
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalStrip.lean:172:0: card_openStrip_two_dimensional contains sorry
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalStrip.lean:173:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.CDTTwoDimensional.card_openStrip_two_dimensional' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalStrip.lean:174:0: card_markedCircularStrip_two_dimensional contains sorry
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalStrip.lean:175:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.CDTTwoDimensional.card_markedCircularStrip_two_dimensional' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalStrip.lean:176:0: card_markedCircularStrip_mul_two_dimensional contains sorry
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalStrip.lean:177:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.CDTTwoDimensional.card_markedCircularStrip_mul_two_dimensional' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/SpectralDimensionLatticeWalk.lean:29:73: unsolved goals
+case inr
+n : ℕ
+s : Fin n → ℤˣ
+i : Fin n
+h : s i = -1
+⊢ -1 = (if -1 = 1 then 2 else 0) - 1
+error: PhysProof/Foundations/Pregeometry/SpectralDimensionLatticeWalk.lean:32:69: Unknown constant `Finset.mul_sum`
+error: PhysProof/Foundations/Pregeometry/SpectralDimensionLatticeWalk.lean:28:81: unsolved goals
+n : ℕ
+s : Fin n → ℤˣ
+h : ∀ (i : Fin n), ↑(s i) = (2 * if s i = 1 then 1 else 0) - 1
+⊢ (∑ x, 2 * if s x = 1 then 1 else 0) - ∑ x, 1 = 2 * ↑(#{i | s i = 1}) - ↑n
+error: PhysProof/Foundations/Pregeometry/SpectralDimensionLatticeWalk.lean:63:81: unsolved goals
+case neg
+t : ℕ
+hc : #(powersetCard t univ) = (2 * t).choose t
+A : Finset (Fin (2 * t))
+hA : A ∈ powersetCard t univ
+i : Fin (2 * t)
+hi : i ∉ A
+⊢ ¬-1 = 1
+error: PhysProof/Foundations/Pregeometry/SpectralDimensionLatticeWalk.lean:138:0: returnProbability_even contains sorry
+error: PhysProof/Foundations/Pregeometry/SpectralDimensionLatticeWalk.lean:139:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.LatticeWalk.returnProbability_even' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/SpectralDimensionLatticeWalk.lean:140:0: returnProbability_odd contains sorry
+error: PhysProof/Foundations/Pregeometry/SpectralDimensionLatticeWalk.lean:141:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.LatticeWalk.returnProbability_odd' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/SpectralDimensionLatticeWalk.lean:142:0: returnProbability_even_succ contains sorry
+error: PhysProof/Foundations/Pregeometry/SpectralDimensionLatticeWalk.lean:143:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.LatticeWalk.returnProbability_even_succ' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/ThreeLayerOrders.lean:133:38: `simp` made no progress
+error: PhysProof/Foundations/Pregeometry/ThreeLayerOrders.lean:134:38: `simp` made no progress
+error: PhysProof/Foundations/Pregeometry/ThreeLayerOrders.lean:183:6: unsolved goals
+case mp.refine_1
+α : Type u_1
+A B C : Finset α
+hAB : Disjoint A B
+hAC : Disjoint A C
+hBC : Disjoint B C
+f : Finset (α × α) → PartialOrder α :=
+  fun E ↦ layeredOrder A B C hAB hAC hBC (fun x y ↦ (x, y) ∈ E) fun x y ↦ (x, y) ∈ E
+T : Finset (α × α) := A ×ˢ B ∪ B ×ˢ C
+hdisj : Disjoint (A ×ˢ B) (B ×ˢ C)
+R S : α → α → Prop
+⊢ {x | x ∈ T ∧ (x.1 ∈ A ∧ R x.1 x.2 ∨ x.1 ∈ B ∧ S x.1 x.2)} ⊆ ↑T
+error: PhysProof/Foundations/Pregeometry/ThreeLayerOrders.lean:202:12: Unknown constant `Set.ncard_image_of_injOn`
+error: PhysProof/Foundations/Pregeometry/ThreeLayerOrders.lean:170:82: unsolved goals
+α : Type u_1
+A B C : Finset α
+hAB : Disjoint A B
+hAC : Disjoint A C
+hBC : Disjoint B C
+f : Finset (α × α) → PartialOrder α :=
+  fun E ↦ layeredOrder A B C hAB hAC hBC (fun x y ↦ (x, y) ∈ E) fun x y ↦ (x, y) ∈ E
+T : Finset (α × α) := A ×ˢ B ∪ B ×ˢ C
+hdisj : Disjoint (A ×ˢ B) (B ×ˢ C)
+himg : layeredOrders A B C hAB hAC hBC = f '' ↑T.powerset
+hinj : Set.InjOn f ↑T.powerset
+⊢ (f '' ↑T.powerset).ncard = 2 ^ (#B * (#A + #C))
+error: PhysProof/Foundations/Pregeometry/ThreeLayerOrders.lean:233:0: PhysProof.Pregeometry.ThreeLayer.layeredOrder_chain_card_le_three contains sorry
+error: PhysProof/Foundations/Pregeometry/ThreeLayerOrders.lean:235:0: PhysProof.Pregeometry.ThreeLayer.layeredOrders_ncard contains sorry
+error: PhysProof/Foundations/Pregeometry/ThreeLayerOrders.lean:236:0: PhysProof.Pregeometry.ThreeLayer.two_pow_half_mul_half_le_card_partialOrder contains sorry
+error: PhysProof/Foundations/Pregeometry/ThreeLayerOrders.lean:237:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.ThreeLayer.layeredOrder_chain_card_le_three' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/ThreeLayerOrders.lean:239:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.ThreeLayer.layeredOrders_ncard' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/ThreeLayerOrders.lean:240:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.ThreeLayer.two_pow_half_mul_half_le_card_partialOrder' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:30:20: linarith failed to find a contradiction
+case mp.left
+g x : ℝ
+hx : 1 - g * x ≠ 0
+h : g = x * (1 - g * x)
+a✝ : g < -(1 / 2)
+⊢ False
+failed
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:30:20: linarith failed to find a contradiction
+case mp.right
+g x : ℝ
+hx : 1 - g * x ≠ 0
+h : g = x * (1 - g * x)
+a✝ : 1 / 2 < g
+⊢ False
+failed
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:52:4: ring failed, ring expressions not equal
+g : ℝ
+h : |g| ≤ 1 / 2
+hg : g ≠ 0
+hd : 0 ≤ 1 - 4 * g ^ 2
+hs : √(1 - 4 * g ^ 2) ^ 2 = 1 - 4 * g ^ 2
+hs0 : 0 ≤ √(1 - 4 * g ^ 2)
+hx : 1 - g * fixedFugacity g = (1 + √(1 - 4 * g ^ 2)) / 2
+hne : 1 - g * fixedFugacity g ≠ 0
+⊢ √(1 - g ^ 2 * 4) ^ 2 - √(1 - 4 * g ^ 2) ^ 2 = 0
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:69:4: ring failed, ring expressions not equal
+g : ℝ
+hg : 0 < g
+hg' : g ≤ 1 / 2
+hd : 0 ≤ 1 - 4 * g ^ 2
+hs : √(1 - 4 * g ^ 2) ^ 2 = 1 - 4 * g ^ 2
+hs0 : 0 ≤ √(1 - 4 * g ^ 2)
+hs1 : √(1 - 4 * g ^ 2) < 1
+hs2 : 1 - 2 * g ≤ √(1 - 4 * g ^ 2)
+⊢ √(1 - g ^ 2 * 4) ^ 2 - √(1 - 4 * g ^ 2) ^ 2 = 0
+info: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:145:4: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:132:14: unsolved goals
+case succ
+g x : ℝ
+hg : 0 < g
+hg' : g < 1 / 2
+hx : x ∈ Set.Icc 0 1
+F : ℝ := fixedFugacity g
+hF : g * (1 + F ^ 2) = F
+hF0 : 0 < F
+hF1 : F < 1
+hFdef : F = fixedFugacity g
+hgF : g = F / (1 + F ^ 2)
+t : ℕ
+hm : (stepMap g)^[t] x ∈ Set.Icc 0 1
+hD' : 1 - F * x + F ^ (2 * (t + 1)) * (F * (x - F)) ≠ 0
+hn : 1 - g * (stepMap g)^[t] x ≠ 0
+h1 : 1 + F ^ 2 ≠ 0
+r : ℝ
+ih : (stepMap g)^[t] x = (F * (1 - F * x) + r * (x - F)) / (1 - F * x + r * (F * (x - F)))
+hD : 1 - F * x + r * (F * (x - F)) ≠ 0
+he : F ^ (2 * (t + 1)) = r * F ^ 2
+⊢ 1 - F * x + F ^ 3 * x * r - F ^ 4 * r =
+    1 - F * x + F * x * r - F * x * r * (1 - F * x + F * x * r - F ^ 2 * r)⁻¹ + F ^ 2 +
+                                    F ^ 2 * x ^ 2 * r * (1 - F * x + F * x * r - F ^ 2 * r)⁻¹ -
+                                  F ^ 2 * x ^ 2 * r ^ 2 * (1 - F * x + F * x * r - F ^ 2 * r)⁻¹ -
+                                F ^ 2 * r +
+                              F ^ 2 * r * (1 - F * x + F * x * r - F ^ 2 * r)⁻¹ -
+                            F ^ 2 * (1 - F * x + F * x * r - F ^ 2 * r)⁻¹ -
+                          F ^ 3 * x +
+                        F ^ 3 * x * r -
+                      F ^ 3 * x * r * (1 - F * x + F * x * r - F ^ 2 * r)⁻¹ * 2 +
+                    F ^ 3 * x * r ^ 2 * (1 - F * x + F * x * r - F ^ 2 * r)⁻¹ * 2 +
+                  F ^ 3 * x * (1 - F * x + F * x * r - F ^ 2 * r)⁻¹ * 2 +
+                F ^ 4 * x ^ 2 * r * (1 - F * x + F * x * r - F ^ 2 * r)⁻¹ -
+              F ^ 4 * x ^ 2 * (1 - F * x + F * x * r - F ^ 2 * r)⁻¹ -
+            F ^ 4 * r +
+          F ^ 4 * r * (1 - F * x + F * x * r - F ^ 2 * r)⁻¹ -
+        F ^ 4 * r ^ 2 * (1 - F * x + F * x * r - F ^ 2 * r)⁻¹ -
+      F ^ 5 * x * r * (1 - F * x + F * x * r - F ^ 2 * r)⁻¹
+info: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:215:6: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:209:65: unsolved goals
+x : ℝ
+hx : x ∈ Set.Icc 0 1
+hx1 : 0 ≤ 1 - x
+t : ℕ
+y : ℝ := (stepMap (1 / 2))^[t] x
+ih : 1 - y = (1 - x) / (1 + ↑t * (1 - x))
+hm : y ∈ Set.Icc 0 1
+hy : y = (stepMap (1 / 2))^[t] x
+hD : 1 + ↑t * (1 - x) ≠ 0
+hy' : y = 1 - (1 - x) / (1 + ↑t * (1 - x))
+hn : 1 - 1 / 2 * y ≠ 0
+hD' : 1 + ↑(t + 1) * (1 - x) ≠ 0
+this : 1 + (1 - y) ≠ 0
+⊢ 2 - y + y * (2 - y)⁻¹ - (2 - y)⁻¹ * 2 = 1 - y
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:239:0: exists_real_fixed_point_iff_two_dimensional contains sorry
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:240:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.CDTTwoDimensional.exists_real_fixed_point_iff_two_dimensional' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:241:0: iterate_stepMap_closed_form_two_dimensional contains sorry
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:242:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.CDTTwoDimensional.iterate_stepMap_closed_form_two_dimensional' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:243:0: tendsto_rescaled_deviation_two_dimensional contains sorry
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:244:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.CDTTwoDimensional.tendsto_rescaled_deviation_two_dimensional' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:245:0: tendsto_iterate_stepMap_two_dimensional contains sorry
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:246:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.CDTTwoDimensional.tendsto_iterate_stepMap_two_dimensional' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:247:0: iterate_stepMap_critical_two_dimensional contains sorry
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:248:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.CDTTwoDimensional.iterate_stepMap_critical_two_dimensional' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:249:0: tendsto_critical_power_law_two_dimensional contains sorry
+error: PhysProof/Foundations/Pregeometry/CDTTwoDimensionalMoebius.lean:250:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.CDTTwoDimensional.tendsto_critical_power_law_two_dimensional' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:36:25: Try this:
+  [apply] simp only [Fin.isValue, add_sub_cancel_left]
+info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:36:52: `positivity`
+modifies the current goal, which was modified by the flexible tactic `simp` on line 36!
+info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:40:25: Try this:
+  [apply] simp only [Fin.isValue, sub_sub_cancel]
+info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:40:52: `positivity`
+modifies the current goal, which was modified by the flexible tactic `simp` on line 40!
+info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:112:6: `exact hs.ne' this`
+uses `this`, which was modified by the flexible tactic `simp` on line 111!
+info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiDenseLimit.lean:115:6: `exact hs.ne' this`
+uses `this`, which was modified by the flexible tactic `simp` on line 114!
+error: PhysProof/Physics/Gravity/CovariantEntropyBound.lean:196:4: Type mismatch: After simplification, term
+  HasDerivAt.neg (HasDerivAt.const_sub Λ (hasDerivAt_id t))
+ has type
+  HasDerivAt (-fun x ↦ Λ - x) 1 t
+but is expected to have type
+  HasDerivAt (fun x ↦ x) 1 t
+error: PhysProof/Physics/Gravity/CovariantEntropyBound.lean:301:0: IsFMWGenerator.integral_abs_entropy_le_sharp contains sorry
+error: PhysProof/Physics/Gravity/CovariantEntropyBound.lean:302:0: assert_pure_kernel failed: 'PhysProof.Physics.Gravity.CovariantEntropyBound.IsFMWGenerator.integral_abs_entropy_le_sharp' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Physics/Gravity/CovariantEntropyBound.lean:303:0: classical_covariant_entropy_bound_per_generator_of_FMW_flux_condition contains sorry
+error: PhysProof/Physics/Gravity/CovariantEntropyBound.lean:304:0: assert_pure_kernel failed: 'PhysProof.Physics.Gravity.CovariantEntropyBound.classical_covariant_entropy_bound_per_generator_of_FMW_flux_condition' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+info: PhysProof/Physics/QFT/Constructive/SchwartzEuclideanOrbit.lean:103:83: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+error: PhysProof/Physics/QFT/Constructive/SchwartzEuclideanOrbit.lean:103:80: unsolved goals
+V : Type u_2
+F : Type u_3
+inst✝⁵ : NormedAddCommGroup V
+inst✝⁴ : NormedSpace ℝ V
+inst✝³ : NormedAddCommGroup F
+inst✝² : NormedSpace ℝ F
+inst✝¹ : ProperSpace V
+inst✝ : NormedSpace ℂ F
+f : 𝓢(V, F)
+hd : ∀ (n : ℕ) (b v : V), iteratedFDeriv ℝ n (⇑((compSubConstCLM ℂ b) f)) v = iteratedFDeriv ℝ n (⇑f) (v - b)
+b₀ : V
+k n : ℕ
+A : ℝ := ‖b₀‖ + 1
+hball : ∀ᶠ (b : V) in 𝓝 b₀, ‖b‖ < A
+b : V
+hb : ‖b‖ < A
+v : V
+h1 : ‖v‖ ≤ (1 + A) * (1 + ‖v - b‖)
+⊢ ‖iteratedFDeriv ℝ n (⇑f) (v - b)‖ * (1 + A + A * ‖v - b‖ + ‖v - b‖) ^ k =
+    ‖iteratedFDeriv ℝ n (⇑f) (v - b)‖ * (1 + A) ^ k * (1 + ‖v - b‖) ^ k
+error: PhysProof/Physics/QFT/Constructive/SchwartzEuclideanOrbit.lean:106:10: Type mismatch
+  one_add_le_sup_seminorm_apply le_rfl le_rfl f (v - b)
+has type
+  (1 + ‖v - b‖) ^ (k, n).1 * ‖iteratedFDeriv ℝ (k, n).2 (⇑f) (v - b)‖ ≤
+    2 ^ (k, n).1 * ((Finset.Iic (k, n)).sup fun m ↦ SchwartzMap.seminorm ℝ m.1 m.2) f
+but is expected to have type
+  1 + ‖v - b‖ ≤ 2
+error: PhysProof/Physics/QFT/Constructive/SchwartzEuclideanOrbit.lean:138:12: Function expected at
+  Finset.prod_le_one fun x x_1 ↦ ?m.463
+but this term has type
+  ∏ i ∈ ?m.456, ?m.455 i ≤ 1
+
+Note: Expected a function because this term is being applied to the argument
+  fun _ _ => hLn
+error: PhysProof/Physics/QFT/Constructive/SchwartzEuclideanOrbit.lean:138:43: Type mismatch
+  norm_nonneg ?m.462
+has type
+  0 ≤ ‖?m.462‖
+but is expected to have type
+  ?m.455 x✝¹ ≤ 1
+error: PhysProof/Physics/QFT/Constructive/SchwartzEuclideanOrbit.lean:253:0: continuous_translateTest contains sorry
+error: PhysProof/Physics/QFT/Constructive/SchwartzEuclideanOrbit.lean:254:0: continuous_rotateTest contains sorry
+error: PhysProof/Physics/QFT/Constructive/SchwartzEuclideanOrbit.lean:255:0: assert_pure_kernel failed: 'PhysProof.Constructive.LatticeContinuum.continuous_translateTest' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Physics/QFT/Constructive/SchwartzEuclideanOrbit.lean:256:0: assert_pure_kernel failed: 'PhysProof.Constructive.LatticeContinuum.continuous_rotateTest' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimit.lean:94:33: Unknown constant `EuclideanSpace.norm_coord_le`
+error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimit.lean:141:9: typeclass instance problem is stuck
+  Zero ?m.110
+
+Note: Lean will not try to resolve this typeclass instance problem because the type argument to `Zero` is a metavariable. This argument must be fully determined before Lean will try to resolve the typeclass.
+
+Hint: Adding type annotations and supplying implicit arguments to functions can give Lean more information for typeclass resolution. For example, if you have a variable `x` that you intend to be a `Nat`, but Lean reports it as having an unresolved type like `?m`, replacing `x` with `(x : Nat)` can get typeclass resolution un-stuck.
+error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimit.lean:308:0: PhysProof.LatticeFreeField.tendsto_brillouinZone_integral_free_field contains sorry
+error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimit.lean:309:0: PhysProof.LatticeFreeField.latticeTwoPoint_tendsto_free_field contains sorry
+error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimit.lean:311:0: PhysProof.LatticeFreeField.latticeTwoPoint_tendsto_euclidean_free_field contains sorry
+error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimit.lean:315:0: assert_pure_kernel failed: 'PhysProof.LatticeFreeField.tendsto_brillouinZone_integral_free_field' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimit.lean:316:0: assert_pure_kernel failed: 'PhysProof.LatticeFreeField.latticeTwoPoint_tendsto_free_field' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+error: PhysProof/Physics/QFT/Constructive/LatticeFreeFieldEuclideanLimit.lean:318:0: assert_pure_kernel failed: 'PhysProof.LatticeFreeField.latticeTwoPoint_tendsto_euclidean_free_field' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
+Some required targets logged failures:
+- PhysProof.Foundations.Pregeometry.CDTTwoDimensionalStrip
+- PhysProof.Foundations.Pregeometry.SpectralDimensionLatticeWalk
+- PhysProof.Foundations.Pregeometry.ThreeLayerOrders
+- PhysProof.Foundations.Pregeometry.CDTTwoDimensionalMoebius
+- PhysProof.Physics.Gravity.CovariantEntropyBound
+- PhysProof.Physics.QFT.Constructive.SchwartzEuclideanOrbit
+- PhysProof.Physics.QFT.Constructive.LatticeFreeFieldEuclideanLimit
+error: build failed
