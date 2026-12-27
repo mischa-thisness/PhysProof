@@ -820,8 +820,11 @@ def render_index_html(data: Dict[str, Any], has_logo: bool) -> str:
         ["clauses", "#00E5FF"],
         ["special_case", "#FFB800"],
         ["conditional_on", "#A855F7"],
-        ["toy_model", "#FF2A6D"]
-      ];
+        ["toy_model", "#FF2A6D"],
+        ["more_general", "#94A3B8"],
+        ["statement_only", "#64748B"],
+        ["refutes", "#F97316"]
+      ].filter(([g]) => DATA.grade_totals[g]);
       const totalH = Math.max(1, t.headlines);
       document.getElementById("ledger-count").textContent = String(t.headlines);
       gradeSpec.forEach(([g, color]) => {{
