@@ -83,7 +83,7 @@ theorem commute_of_generator (G : StronglyContUnitaryGroup H) (B : H →L[ℂ] H
       simp only [hzero] at hc
       exact hc
     change B ((G.U t).toClm z) = (G.U t).toClm (B z)
-    rw [← hv, G.apply_neg_cancel]
+    rw [← hv, G.neg_apply_cancel]
   have hall : B.comp (G.U t).toClm = (G.U t).toClm.comp B := by
     apply ContinuousLinearMap.ext_on (s := (G.generator.domain : Set H))
     · rw [Submodule.span_eq]
@@ -93,10 +93,119 @@ theorem commute_of_generator (G : StronglyContUnitaryGroup H) (B : H →L[ℂ] H
 
 end Stone
 
-variable (m : ℝ) (hm : 0 < m)
+section Segal
 
-abbrev weyl (f : SchwartzSpace4) (t : ℝ) : ScalarFockSpace m hm →L[ℂ] ScalarFockSpace m hm :=
-  ((segalUnitaryGroup (massShellRestriction m hm f)).U t).toClm
+variable {h : Type*} [NormedAddCommGroup h] [InnerProductSpace ℂ h] [CompleteSpace h]
+
+theorem closedGraph_of_generator (v : h) (T : finiteParticle h →ₗ[ℂ] BoseFockSpace h) (c : ℂ)
+    (hT : ∀ x : finiteParticle h, T x = c • segalField v (x : BoseFockSpace h))
+    {a b : BoseFockSpace h}
+    (hab : (a, b) ∈ ((segalUnitaryGroup v).generator.graph :
+      Set (BoseFockSpace h × BoseFockSpace h))) :
+    WithLp.toLp 2 (a, c • b) ∈ closedGraph (finiteParticle h) T := by
+  rw [segalUnitaryGroup_generator, segalOperator_closure_graph] at hab
+  have hφ : Continuous (fun q : BoseFockSpace h × BoseFockSpace h =>
+      (WithLp.toLp 2 (q.1, c • q.2) : Pairs (BoseFockSpace h))) :=
+    (WithLp.prod_continuous_toLp 2 _ _).comp
+      (continuous_fst.prodMk (continuous_snd.const_smul c))
+  have hmaps : Set.MapsTo (fun q : BoseFockSpace h × BoseFockSpace h =>
+      (WithLp.toLp 2 (q.1, c • q.2) : Pairs (BoseFockSpace h)))
+      ((segalOperator v).graph : Set (BoseFockSpace h × BoseFockSpace h))
+      (rawGraph (finiteParticle h) T : Set (Pairs (BoseFockSpace h))) := by
+    rintro _ ⟨y, rfl⟩
+    exact ⟨⟨(y : BoseFockSpace h), y.property⟩, WithLp.ofLp_injective 2
+      (Prod.ext rfl (hT ⟨(y : BoseFockSpace h), y.property⟩).symm)⟩
+  exact map_mem_closure hφ hab hmaps
+
+theorem generator_of_closedGraph (v : h) (T : finiteParticle h →ₗ[ℂ] BoseFockSpace h)
+    (hT : ∀ x : finiteParticle h, T x = segalField v (x : BoseFockSpace h))
+    {a b : BoseFockSpace h}
+    (hab : WithLp.toLp 2 (a, b) ∈ closedGraph (finiteParticle h) T) :
+    (a, b) ∈ ((segalUnitaryGroup v).generator.graph :
+      Set (BoseFockSpace h × BoseFockSpace h)) := by
+  rw [segalUnitaryGroup_generator, segalOperator_closure_graph]
+  have hmaps : Set.MapsTo (fun p : Pairs (BoseFockSpace h) => WithLp.ofLp p)
+      (rawGraph (finiteParticle h) T : Set (Pairs (BoseFockSpace h)))
+      ((segalOperator v).graph : Set (BoseFockSpace h × BoseFockSpace h)) := by
+    rintro _ ⟨y, rfl⟩
+    exact ⟨⟨(y : BoseFockSpace h), y.property⟩, Prod.ext rfl (hT y).symm⟩
+  exact map_mem_closure (WithLp.prod_continuous_ofLp 2 _ _) hab hmaps
+
+theorem preserves_of_commute (v : h) (T : finiteParticle h →ₗ[ℂ] BoseFockSpace h) (c : ℂ)
+    (hT : ∀ x : finiteParticle h, T x = c • segalField v (x : BoseFockSpace h))
+    (B : BoseFockSpace h →L[ℂ] BoseFockSpace h)
+    (hB : ∀ (t : ℝ) (x : BoseFockSpace h),
+      B (((segalUnitaryGroup v).U t).toClm x) = ((segalUnitaryGroup v).U t).toClm (B x)) :
+    ∀ p ∈ closedGraph (finiteParticle h) T, double B p ∈ closedGraph (finiteParticle h) T := by
+  have hraw : Set.MapsTo (double B)
+      (rawGraph (finiteParticle h) T : Set (Pairs (BoseFockSpace h)))
+      (closedGraph (finiteParticle h) T : Set (Pairs (BoseFockSpace h))) := by
+    rintro _ ⟨x, rfl⟩
+    obtain ⟨hdom, hval⟩ := segalUnitaryGroup_generator_core v x.property
+    obtain ⟨hd, hBv⟩ := generator_of_commute (segalUnitaryGroup v) B hB
+      ⟨(x : BoseFockSpace h), hdom⟩
+    have hmem := closedGraph_of_generator v T c hT
+      (a := B (x : BoseFockSpace h)) (b := B (segalField v (x : BoseFockSpace h)))
+      ⟨⟨B (x : BoseFockSpace h), hd⟩, Prod.ext rfl (hBv.trans (congrArg B hval))⟩
+    change double B _ ∈ closedGraph (finiteParticle h) T
+    rw [double_toLp, hT, map_smul]
+    exact hmem
+  intro p hp
+  have hp' : p ∈ closure (rawGraph (finiteParticle h) T : Set (Pairs (BoseFockSpace h))) := hp
+  have hc := map_mem_closure (double B).continuous hp' hraw
+  have hclosed : IsClosed (closedGraph (finiteParticle h) T : Set (Pairs (BoseFockSpace h))) :=
+    Submodule.isClosed_topologicalClosure _
+  rw [hclosed.closure_eq] at hc
+  exact hc
+
+theorem segal_entries_commute (v w : h) (him : (inner ℂ v w : ℂ).im = 0)
+    (T S : finiteParticle h →ₗ[ℂ] BoseFockSpace h) (c d : ℂ)
+    (hT : ∀ x : finiteParticle h, T x = c • segalField v (x : BoseFockSpace h))
+    (hS : ∀ x : finiteParticle h, S x = d • segalField w (x : BoseFockSpace h)) :
+    ∀ A ∈ entries (closedGraph (finiteParticle h) T),
+      ∀ B ∈ entries (closedGraph (finiteParticle h) S), Commute A B := by
+  intro A hA B hB
+  have hw : ∀ (s t : ℝ) (x : BoseFockSpace h),
+      ((segalUnitaryGroup w).U t).toClm (((segalUnitaryGroup v).U s).toClm x) =
+        ((segalUnitaryGroup v).U s).toClm (((segalUnitaryGroup w).U t).toClm x) :=
+    fun s t x => (segalUnitaryGroup_commute v w him s t x).symm
+  have key : ∀ X ∈ entries (closedGraph (finiteParticle h) T),
+      ∀ (t : ℝ) (x : BoseFockSpace h),
+        X (((segalUnitaryGroup w).U t).toClm x) = ((segalUnitaryGroup w).U t).toClm (X x) := by
+    intro X hX t x
+    have h1 := preserves_of_commute v T c hT ((segalUnitaryGroup w).U t).toClm
+      (fun s y => hw s t y)
+    have h2 := preserves_of_commute v T c hT ((segalUnitaryGroup w).U (-t)).toClm
+      (fun s y => hw s (-t) y)
+    rw [← segalUnitaryGroup_star] at h2
+    have hc := (commute_entries_iff_preserves (closedGraph (finiteParticle h) T)
+      ((segalUnitaryGroup w).U t).toClm).mpr ⟨h1, h2⟩ X hX
+    exact congrArg (fun R : BoseFockSpace h →L[ℂ] BoseFockSpace h => R x) hc.eq
+  exact ((commute_entries_iff_preserves (closedGraph (finiteParticle h) S) A).mpr
+    ⟨preserves_of_commute w S d hS A (key A hA),
+      preserves_of_commute w S d hS (star A) (key _ (star_mem_entries _ A hA))⟩ B hB).symm
+
+theorem commute_of_preserves (v : h) (T : finiteParticle h →ₗ[ℂ] BoseFockSpace h)
+    (hT : ∀ x : finiteParticle h, T x = segalField v (x : BoseFockSpace h))
+    (z : BoseFockSpace h →L[ℂ] BoseFockSpace h)
+    (hz : ∀ p ∈ closedGraph (finiteParticle h) T, double z p ∈ closedGraph (finiteParticle h) T)
+    (t : ℝ) (x : BoseFockSpace h) :
+    z (((segalUnitaryGroup v).U t).toClm x) = ((segalUnitaryGroup v).U t).toClm (z x) := by
+  refine commute_of_generator (segalUnitaryGroup v) z ?_ t x
+  intro y
+  have hy := closedGraph_of_generator v T 1 (fun x => (hT x).trans (one_smul ℂ _).symm)
+    (a := (y : BoseFockSpace h)) (b := (segalUnitaryGroup v).generator.toFun y) ⟨y, rfl⟩
+  rw [one_smul] at hy
+  have hzy := hz _ hy
+  rw [double_toLp] at hzy
+  obtain ⟨⟨w, hwd⟩, hw⟩ := generator_of_closedGraph v T hT hzy
+  have h1 : w = z (y : BoseFockSpace h) := congrArg Prod.fst hw
+  subst h1
+  exact ⟨hwd, congrArg Prod.snd hw⟩
+
+end Segal
+
+variable (m : ℝ) (hm : 0 < m)
 
 theorem fieldSum_free (c : Unit → ℂ) (f : SchwartzSpace4)
     (x : (freeWightman m hm).commonDomain) :
@@ -106,128 +215,37 @@ theorem fieldSum_free (c : Unit → ℂ) (f : SchwartzSpace4)
   rw [Fintype.sum_unique]
   rfl
 
-theorem closedGraph_of_generator (c : Unit → ℂ) (f : SchwartzSpace4)
-    {a b : ScalarFockSpace m hm}
-    (h : (a, b) ∈ ((segalUnitaryGroup (massShellRestriction m hm f)).generator.graph :
-      Set (ScalarFockSpace m hm × ScalarFockSpace m hm))) :
-    WithLp.toLp 2 (a, c () • b) ∈ fieldGraph (freeWightman m hm) c f := by
-  rw [segalUnitaryGroup_generator, segalOperator_closure_graph] at h
-  have hφ : Continuous (fun q : ScalarFockSpace m hm × ScalarFockSpace m hm =>
-      (WithLp.toLp 2 (q.1, c () • q.2) : Pairs (ScalarFockSpace m hm))) :=
-    (WithLp.prod_continuous_toLp 2 _ _).comp
-      (continuous_fst.prodMk (continuous_snd.const_smul (c ())))
-  have hmaps : Set.MapsTo (fun q : ScalarFockSpace m hm × ScalarFockSpace m hm =>
-      (WithLp.toLp 2 (q.1, c () • q.2) : Pairs (ScalarFockSpace m hm)))
-      ((segalOperator (massShellRestriction m hm f)).graph :
-        Set (ScalarFockSpace m hm × ScalarFockSpace m hm))
-      (rawGraph (freeWightman m hm).commonDomain (fieldSum (freeWightman m hm) c f) :
-        Set (Pairs (ScalarFockSpace m hm))) := by
-    rintro _ ⟨y, rfl⟩
-    exact ⟨⟨(y : ScalarFockSpace m hm), y.property⟩, WithLp.ofLp_injective 2
-      (Prod.ext rfl (fieldSum_free m hm c f ⟨(y : ScalarFockSpace m hm), y.property⟩).symm)⟩
-  exact map_mem_closure hφ h hmaps
-
-theorem generator_of_closedGraph (f : SchwartzSpace4) {a b : ScalarFockSpace m hm}
-    (h : WithLp.toLp 2 (a, b) ∈ fieldGraph (freeWightman m hm) (fun _ => 1) f) :
-    (a, b) ∈ ((segalUnitaryGroup (massShellRestriction m hm f)).generator.graph :
-      Set (ScalarFockSpace m hm × ScalarFockSpace m hm)) := by
-  rw [segalUnitaryGroup_generator, segalOperator_closure_graph]
-  have hmaps : Set.MapsTo (fun p : Pairs (ScalarFockSpace m hm) => WithLp.ofLp p)
-      (rawGraph (freeWightman m hm).commonDomain
-        (fieldSum (freeWightman m hm) (fun _ => 1) f) : Set (Pairs (ScalarFockSpace m hm)))
-      ((segalOperator (massShellRestriction m hm f)).graph :
-        Set (ScalarFockSpace m hm × ScalarFockSpace m hm)) := by
-    rintro _ ⟨y, rfl⟩
-    exact ⟨⟨(y : ScalarFockSpace m hm), y.property⟩, Prod.ext rfl
-      ((fieldSum_free m hm (fun _ => 1) f y).trans (one_smul ℂ _)).symm⟩
-  exact map_mem_closure (WithLp.prod_continuous_ofLp 2 _ _) h hmaps
-
-theorem preserves_of_commute (c : Unit → ℂ) (f : SchwartzSpace4)
-    (B : ScalarFockSpace m hm →L[ℂ] ScalarFockSpace m hm)
-    (h : ∀ (t : ℝ) (x : ScalarFockSpace m hm),
-      B (weyl m hm f t x) = weyl m hm f t (B x)) :
-    ∀ p ∈ fieldGraph (freeWightman m hm) c f,
-      double B p ∈ fieldGraph (freeWightman m hm) c f := by
-  have hraw : Set.MapsTo (double B)
-      (rawGraph (freeWightman m hm).commonDomain (fieldSum (freeWightman m hm) c f) :
-        Set (Pairs (ScalarFockSpace m hm)))
-      (fieldGraph (freeWightman m hm) c f : Set (Pairs (ScalarFockSpace m hm))) := by
-    rintro _ ⟨x, rfl⟩
-    obtain ⟨hdom, hval⟩ :=
-      segalUnitaryGroup_generator_core (massShellRestriction m hm f) x.property
-    obtain ⟨hB, hBv⟩ := generator_of_commute
-      (segalUnitaryGroup (massShellRestriction m hm f)) B h ⟨(x : ScalarFockSpace m hm), hdom⟩
-    have hmem := closedGraph_of_generator m hm c f
-      (a := B (x : ScalarFockSpace m hm))
-      (b := B (segalField (massShellRestriction m hm f) (x : ScalarFockSpace m hm)))
-      ⟨⟨B (x : ScalarFockSpace m hm), hB⟩, Prod.ext rfl (hBv.trans (congrArg B hval))⟩
-    change double B _ ∈ fieldGraph (freeWightman m hm) c f
-    rw [double_toLp, fieldSum_free, map_smul]
-    exact hmem
-  intro p hp
-  have hp' : p ∈ closure (rawGraph (freeWightman m hm).commonDomain
-      (fieldSum (freeWightman m hm) c f) : Set (Pairs (ScalarFockSpace m hm))) := hp
-  have hc := map_mem_closure (double B).continuous hp' hraw
-  have hclosed : IsClosed (fieldGraph (freeWightman m hm) c f :
-      Set (Pairs (ScalarFockSpace m hm))) := Submodule.isClosed_topologicalClosure _
-  rw [hclosed.closure_eq] at hc
-  exact hc
-
 theorem free_stronglyLocal : StronglyLocal (freeWightman m hm) := by
   intro c d f g hfg A hA B hB
   have him := PauliJordan.im_massShell_inner_eq_zero_of_spacelike m hm f g hfg
-  have hw : ∀ (s t : ℝ) (x : ScalarFockSpace m hm),
-      weyl m hm g t (weyl m hm f s x) = weyl m hm f s (weyl m hm g t x) :=
-    fun s t x => (segalUnitaryGroup_commute _ _ him s t x).symm
-  have key : ∀ X ∈ entries (fieldGraph (freeWightman m hm) c f),
-      ∀ (t : ℝ) (x : ScalarFockSpace m hm),
-        X (weyl m hm g t x) = weyl m hm g t (X x) := by
-    intro X hX t x
-    have hc := (commute_entries_iff_preserves (fieldGraph (freeWightman m hm) c f)
-      (weyl m hm g t)).mpr ⟨preserves_of_commute m hm c f _ (fun s y => hw s t y), by
-        rw [segalUnitaryGroup_star]
-        exact preserves_of_commute m hm c f _ (fun s y => hw s (-t) y)⟩ X hX
-    exact congrArg (fun T : ScalarFockSpace m hm →L[ℂ] ScalarFockSpace m hm => T x) hc.eq
-  exact ((commute_entries_iff_preserves (fieldGraph (freeWightman m hm) d g) A).mpr
-    ⟨preserves_of_commute m hm d g A (key A hA),
-      preserves_of_commute m hm d g (star A) (key _ (star_mem_entries _ A hA))⟩ B hB).symm
+  exact segal_entries_commute (massShellRestriction m hm f) (massShellRestriction m hm g) him
+    (fieldSum (freeWightman m hm) c f) (fieldSum (freeWightman m hm) d g) (c ()) (d ())
+    (fieldSum_free m hm c f) (fieldSum_free m hm d g) A hA B hB
 
-theorem weyl_mem_localAlgebra (O : Set MinkowskiSpace) (f : SchwartzSpace4)
+theorem segalUnitary_mem_localAlgebra (O : Set MinkowskiSpace) (f : SchwartzSpace4)
     (hf : Function.support f ⊆ WithLp.ofLp ⁻¹' O) (t : ℝ) :
-    weyl m hm f t ∈ localAlgebra (freeWightman m hm) O := by
+    ((segalUnitaryGroup (massShellRestriction m hm f)).U t).toClm ∈
+      localAlgebra (freeWightman m hm) O := by
   have key : ∀ z ∈ StarSubalgebra.centralizer ℂ (regionGenerators (freeWightman m hm) O),
-      z * weyl m hm f t = weyl m hm f t * z := by
+      ∀ x : ScalarFockSpace m hm,
+        z (((segalUnitaryGroup (massShellRestriction m hm f)).U t).toClm x) =
+          ((segalUnitaryGroup (massShellRestriction m hm f)).U t).toClm (z x) := by
     intro z hz
     have hp := ((mem_commutant_iff (freeWightman m hm) O z).mp hz (fun _ => 1) f hf).1
-    apply ContinuousLinearMap.ext
-    intro x
-    refine commute_of_generator (segalUnitaryGroup (massShellRestriction m hm f)) z ?_ t x
-    intro y
-    have hy := closedGraph_of_generator m hm (fun _ => 1) f
-      (a := (y : ScalarFockSpace m hm))
-      (b := (segalUnitaryGroup (massShellRestriction m hm f)).generator.toFun y) ⟨y, rfl⟩
-    have hy' : WithLp.toLp 2 ((y : ScalarFockSpace m hm),
-        (segalUnitaryGroup (massShellRestriction m hm f)).generator.toFun y) ∈
-          fieldGraph (freeWightman m hm) (fun _ => 1) f := by
-      simpa only [one_smul] using hy
-    have hzy := hp _ hy'
-    rw [double_toLp] at hzy
-    obtain ⟨w, hw⟩ := generator_of_closedGraph m hm f hzy
-    obtain ⟨w, hwd⟩ := w
-    have h1 : w = z (y : ScalarFockSpace m hm) := congrArg Prod.fst hw
-    subst h1
-    exact ⟨hwd, congrArg Prod.snd hw⟩
+    exact commute_of_preserves (massShellRestriction m hm f)
+      (fieldSum (freeWightman m hm) (fun _ => 1) f)
+      (fun x => (fieldSum_free m hm (fun _ => 1) f x).trans (one_smul ℂ _)) z hp t
   apply (StarSubalgebra.mem_centralizer_iff ℂ).mpr
   intro z hz
   have hzc : z ∈ StarSubalgebra.centralizer ℂ (regionGenerators (freeWightman m hm) O) := hz
-  exact ⟨key z hzc, key (star z) (star_mem hzc)⟩
+  exact ⟨ContinuousLinearMap.ext (key z hzc), ContinuousLinearMap.ext (key (star z) (star_mem hzc))⟩
 
 theorem regionAlgebra_le_localAlgebra (O : Set MinkowskiSpace) :
     regionAlgebra m hm O ≤ localAlgebra (freeWightman m hm) O := by
   refine StarSubalgebra.topologicalClosure_minimal (StarAlgebra.adjoin_le ?_)
     (localAlgebra_closed (freeWightman m hm) O)
   rintro A ⟨v, ⟨f, hf, rfl⟩, t, rfl⟩
-  exact weyl_mem_localAlgebra m hm O f hf t
+  exact segalUnitary_mem_localAlgebra m hm O f hf t
 
 theorem free_localAlgebra_nonscalar :
     ∃ A ∈ localAlgebra (freeWightman m hm) Set.univ,

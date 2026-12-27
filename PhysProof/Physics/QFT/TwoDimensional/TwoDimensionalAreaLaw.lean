@@ -625,6 +625,18 @@ theorem continuous_integrand {m n : ℕ} {w : G → ℝ} (hw : Continuous w)
     ((continuous_character hρ).comp (continuous_rectLoop a b s t))
   exact Complex.continuous_ofReal.comp (hw.comp (continuous_plaquette j i))
 
+theorem continuous_integrand_fixed {m n : ℕ} {w : G → ℝ} (hw : Continuous w)
+    {ρ : G →* Matrix.unitaryGroup (Fin d) ℂ} (hρ : Continuous ρ) (V : VerticalLinks G m n)
+    (a b : Fin (m + 1)) (s t : Fin (n + 1)) :
+    Continuous fun H : HorizontalLinks G m n =>
+      (∏ j, ∏ i, (w (plaquette H V j i) : ℂ)) * character ρ (rectLoop H V a b s t) := by
+  have h1 := continuous_integrand (m := m) (n := n) hw hρ a b s t
+  have h2 : Continuous fun H : HorizontalLinks G m n =>
+      ((H, V) : HorizontalLinks G m n × VerticalLinks G m n) :=
+    continuous_id.prodMk continuous_const
+  have h3 := h1.comp h2
+  exact h3
+
 end LatticeContinuity
 
 section AreaLaw
@@ -653,8 +665,7 @@ theorem horizontal_integral (μ : Measure G) [μ.IsHaarMeasure] [IsProbabilityMe
     intro V s t hst
     have hcont : Continuous fun H : HorizontalLinks G m (n + 1) =>
         (∏ j, ∏ i, (w (plaquette H V j i) : ℂ)) * character ρ (rectLoop H V a b s t) :=
-      (continuous_integrand hw hρ a b s t).comp
-        (continuous_id.prodMk (continuous_const : Continuous fun _ => V))
+      continuous_integrand_fixed hw hρ V a b s t
     have hsplit := (integral_fin_cons (Measure.pi fun _ : Fin m => μ) hcont).2
     refine hsplit.trans ?_
     have hweight : ∀ (h : Fin m → G) (H : HorizontalLinks G m n),
@@ -1062,9 +1073,10 @@ theorem wilson_coefficient_re_pos (μ : Measure G) [μ.IsHaarMeasure] [IsProbabi
       hnonneg hone
   have hsplit : ∫ g, (wilsonWeight β ρ g - 1) * (character ρ g).re ∂μ =
       ∫ g, wilsonWeight β ρ g * (character ρ g).re ∂μ := by
+    have hwχ : Continuous fun g => wilsonWeight β ρ g * (character ρ g).re := hw.mul hχr
     simp only [sub_mul, one_mul]
-    rw [integral_sub (integrable_of_continuous μ (hw.mul hχr))
-      (integrable_of_continuous μ hχr), hzero, sub_zero]
+    rw [integral_sub (integrable_of_continuous μ hwχ) (integrable_of_continuous μ hχr), hzero,
+      sub_zero]
   have hre : (∫ g, (wilsonWeight β ρ g : ℂ) * character ρ g ∂μ).re =
       ∫ g, wilsonWeight β ρ g * (character ρ g).re ∂μ := by
     have h1 : ∫ g, ((wilsonWeight β ρ g : ℂ) * character ρ g).re ∂μ =
@@ -1246,6 +1258,8 @@ theorem su2_wilson_action_area_law [MeasurableSpace (Matrix.specialUnitaryGroup 
           (Real.exp (-stringTension μ (wilsonWeight β su2Fundamental) su2Fundamental *
             ((((b : ℕ) - a) * ((t : ℕ) - s) : ℕ) : ℝ)) : ℂ) := by
   have := su2_isTopologicalGroup
+  have : SecondCountableTopology (Matrix (Fin 2) (Fin 2) ℂ) :=
+    inferInstanceAs (SecondCountableTopology (Fin 2 → Fin 2 → ℂ))
   have : SecondCountableTopology (Matrix.specialUnitaryGroup (Fin 2) ℂ) :=
     Topology.IsEmbedding.subtypeVal.secondCountableTopology
   exact wilson_action_area_law μ hβ continuous_su2Fundamental su2_irreducible su2_nontrivial
