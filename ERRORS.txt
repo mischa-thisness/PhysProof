@@ -1,5 +1,5 @@
 branch claude/project-thread-i0niol
-commit 7560c6c7ccd96b1d99fa2c56878128d7271bf734
+commit 391d0f26e3a49d3472f5ebfc6e6e222244299a3e
 base   87dc11c5903f862425c62882127b18f743f641ce
 
 PASS    PhysProof/Analysis/ModularTheory/CrossedProductEntropyBridge.lean
@@ -62,7 +62,7 @@ SKIP    PhysProof/Validation/RootGates.lean (whole-library file, not compiled he
 SKIP    PhysProof/Validation/Shards/Wave1Gates.lean (whole-library file, not compiled here)
 SKIP    PhysProof/Validation/TagRegistry.lean (whole-library file, not compiled here)
 
-passed 51, failed 0, blocked 0 (a file is blocked if a file it imports failed)  591s
+passed 51, failed 0, blocked 0 (a file is blocked if a file it imports failed)  8s
 
 NOTE  PhysProof/Foundations/Metatheory/GlobalWorkspace.lean:181:  sorry
 NOTE  PhysProof/Foundations/Metatheory/GlobalWorkspace.lean:187:  sorry
