@@ -1956,4 +1956,144 @@ alignment:
       module: PhysProof.Foundations.Pregeometry.CausalSet
       status: whole
       note: "PP-0351; gravity-holography"
+    - source: "Benincasa & Dowker (2010): in flat 4D spacetime the mean layered operator over Poisson sprinklings tends to the wave operator, for smooth compactly supported fields."
+      lean: PhysProof.Pregeometry.BenincasaDowkerFourDimensional.expected_sprinkledOperator_tendsto_waveOperator_minkowski
+      module: PhysProof.Foundations.Pregeometry.BenincasaDowkerFourDimensionalExpectation
+      status: special_case
+      note: "PP-0352; gravity-holography; flat 4D; mean over Poisson sprinklings only"
+    - source: "Ambjorn & Loll (1998): sums over two-dimensional causal triangulations of a cylinder are finite for every number of time steps exactly when the coupling is at most 1/2."
+      lean: PhysProof.Pregeometry.CDTTwoDimensional.cylinderPartition_finite_iff_two_dimensional
+      module: PhysProof.Foundations.Pregeometry.CDTTwoDimensionalCriticalCoupling
+      status: special_case
+      note: "PP-0353; gravity-holography; 1+1 dimensions, sums over cylinders"
+    - source: "Kronheimer & Penrose (1967), Malament (1977): a bijection between open regions of Minkowski space that keeps the chronological order both ways is a homeomorphism."
+      lean: PhysProof.Chronology.isHomeomorph_of_chronology_iso_minkowski_open
+      module: PhysProof.Foundations.Pregeometry.ChronologyDeterminesTopologyMinkowskiFour
+      status: special_case
+      note: "PP-0354; gravity-holography; open regions of flat 4D spacetime"
+    - source: "Hawking, King & McCarthy (1976), Malament (1977): C1 diffeomorphisms of strongly causal Lorentzian metrics keep chronology exactly when conformal and compatible with time orientation."
+      lean: PhysProof.NullCone.chronology_iff_conformal
+      module: PhysProof.Physics.Gravity.NullConeConformalIff
+      status: special_case
+      note: "PP-0355; gravity-holography; one chart, C1 maps, strong causality assumed"
+    - source: "Zeeman (1964) applied to dense point families: in flat 4D the same order and the same density in one diamond fix the family up to a unique Poincare map."
+      lean: PhysProof.LCQFT.dense_same_order_unique_poincare_minkowski_of_diamond_density
+      module: PhysProof.Foundations.Pregeometry.HauptvermutungMinkowskiVolume
+      status: special_case
+      note: "PP-0356; gravity-holography; flat 4D and dense families; no causal set"
+    - source: "Horava (2009): for a flat-space heat kernel with an added sixth power of momentum, the spectral dimension is 4 at large and 2 at small scales."
+      lean: PhysProof.Pregeometry.ModifiedDispersion.four_to_two_reduction_cubic_anisotropic_dispersion
+      module: PhysProof.Foundations.Pregeometry.SpectralDimensionModifiedDispersion
+      status: toy_model
+      note: "PP-0357; gravity-holography; dispersion relation put in by hand, flat space"
+    - source: "Kleitman & Rothschild (1975): log2 of the number of full three-layer orders on n labelled points is n^2/4 + 3n/2 + o(n)."
+      lean: PhysProof.Pregeometry.ThreeLayer.threeLayer_entropy_linear_term
+      module: PhysProof.Foundations.Pregeometry.ThreeLayerOrdersEntropy
+      status: clauses
+      note: "PP-0358; gravity-holography; three-layer orders only"
+    - source: "For each fixed d, the fraction of labelled partial orders on n points that embed in R^d with the product order tends to zero."
+      lean: PhysProof.Pregeometry.ThreeLayer.productOrder_fraction_tendsto_zero
+      module: PhysProof.Foundations.Pregeometry.ThreeLayerOrdersDimension
+      status: whole
+      note: "PP-0359; gravity-holography"
+    - source: "Flanagan, Marolf & Wald (2000), first theorem: under their entropy flux condition the entropy on a light-sheet is at most (A - A')/4G."
+      lean: PhysProof.Physics.Gravity.CovariantEntropyBound.classical_covariant_entropy_bound_of_FMW_flux_condition
+      module: PhysProof.Physics.Gravity.CovariantEntropyBoundSurface
+      status: clauses
+      note: "PP-0360; gravity-holography; classical, flux condition assumed, functions on rays"
+    - source: "Free lattice scalar field of mass m > 0: the change of its n-point functions under any Euclidean motion of the test functions tends to zero with the lattice spacing."
+      lean: PhysProof.LatticeFreeField.siteCorrelation_symmetry_recovery_free_field
+      module: PhysProof.Physics.QFT.Constructive.LatticeFreeFieldEuclideanLimitSymmetry
+      status: special_case
+      note: "PP-0361; qft-gauge-geometry; free massive field, products of test functions"
+    - source: "If a uniformly bounded, hypercubic invariant lattice family converges and recovers the rotation with cosine 3/5 at a rate that tends to zero, its limit is Euclidean invariant."
+      lean: PhysProof.Constructive.LatticeContinuum.continuum_limit_euclidean_of_pythagorean_rotation
+      module: PhysProof.Physics.QFT.Constructive.PythagoreanRotationSymmetry
+      status: whole
+      note: "PP-0362; qft-gauge-geometry"
+    - source: "Carneiro (2024), Lean4Lean typing judgement: a constant accepted by this fuel-bounded checker has a type that is itself well typed."
+      lean: PhysProof.Metatheory.VerifiedInference.checkConstant_sound
+      module: PhysProof.Foundations.Metatheory.VerifiedTypeInference
+      status: clauses
+      note: "PP-0363; compute-info-silicon; sound, not complete; no definitions or recursors"
+    - source: "Humphreys (1972), ch. III: for every Dynkin type there is an irreducible root system with its rank and dim minus rank roots."
+      lean: PhysProof.DynkinRootSystems.exists_rootSystem_of_dynkinType
+      module: PhysProof.Algebra.LieGroup.DynkinRootSystems
+      status: clauses
+      note: "PP-0364; qft-gauge-geometry; existence with right rank and size"
+    - source: "Osterwalder & Schrader (1973), Klein & Landau (1981): symmetric continuous time shifts on a dense subspace of the reflection-positive space have a self-adjoint generator."
+      lean: PhysProof.ReflPos.TimeTranslationDomain.hamiltonian_isSelfAdjoint
+      module: PhysProof.Analysis.FunctionalIntegral.OSTransferSemigroup
+      status: clauses
+      note: "PP-0365; qft-gauge-geometry; real two-point level, chosen dense subspace"
+    - source: "Haag (1996): the free scalar field of mass m > 0 generates a local net whose vacuum correlations fall off at rate 2 pi m in the library's momentum units."
+      lean: PhysProof.WightmanStrongLocalNet.free_fieldHKTheory_clustering
+      module: PhysProof.Physics.QFT.HKClustering.WightmanStrongLocalFree
+      status: special_case
+      note: "PP-0366; qft-gauge-geometry; free scalar field of mass m > 0"
+    - source: "Gross & Witten (1980), Wilson (1974): on a finite 2D lattice with Wilson action at any beta > 0, rectangular loops decay exactly as exp(-tension * area) with positive tension."
+      lean: PhysProof.TwoDimensionalLatticeGauge.wilson_action_area_law
+      module: PhysProof.Physics.QFT.TwoDimensional.TwoDimensionalAreaLaw
+      status: special_case
+      note: "PP-0367; qft-gauge-geometry; two dimensions, finite lattice, free boundary"
+    - source: "Dyson (1962): the pair correlation of the circular ensemble with beta = 2 tends to 1 - (sin(pi u)/(pi u))^2."
+      lean: PhysProof.RiemannHypothesis.CircularEnsemble.cue_pairCorrelation_limit
+      module: PhysProof.Targets.GaudinIntegration
+      status: clauses
+      note: "PP-0368; number-theory-zeta; from the Dyson density; matrices, not zeta zeros"
+    - source: "Connes (1999), prime side only: Haar integrals over the non-units of Q_p, summed over primes for a truncated power, give -zeta'/zeta(s) for Re s > 1."
+      lean: PhysProof.RiemannHypothesis.PrimeSideTrace.hasSum_primeTerm_truncatedPower
+      module: PhysProof.NumberTheory.PrimeSideTraceTerm
+      status: special_case
+      note: "PP-0369; number-theory-zeta; prime places without units, Re s > 1"
+    - source: "Witten (1991): the SU(2) BF state sum on a closed surface of genus g >= 2 is zeta(2g - 2)."
+      lean: PhysProof.Pregeometry.TwoDimensionalSpinfoam.CellularSurface.partitionFunction_eq_riemannZeta_genus
+      module: PhysProof.Foundations.Pregeometry.TwoDimensionalSpinfoamPartition
+      status: special_case
+      note: "PP-0370; gravity-holography; two dimensions, SU(2) BF weights"
+    - source: "Engle, Livine, Pereira & Rovelli (2008): between top-spin states K = gamma L holds exactly when 2 j+- = (1 +- gamma) j."
+      lean: PhysProof.Pregeometry.EuclideanEPRL.weak_simplicity_iff
+      module: PhysProof.Foundations.Pregeometry.EuclideanEPRLSimplicity
+      status: clauses
+      note: "PP-0371; gravity-holography; one face, kinematics, Euclidean, abs(gamma) <= 1"
+    - source: "Regge (1961): on a closed triangulated surface the deficit angles add up to 2 pi times the Euler characteristic, for all edge lengths."
+      lean: PhysProof.Pregeometry.ReggeSurface.regge_gauss_bonnet
+      module: PhysProof.Foundations.Pregeometry.ReggeGaussBonnet
+      status: special_case
+      note: "PP-0372; gravity-holography; closed triangulated surfaces"
+    - source: "Regge (1961): the action from hinge holonomies differs from Regge's by at most the sum of area times deficit angle cubed over 6."
+      lean: PhysProof.Pregeometry.ReggeHolonomy.abs_meshBivectorAction_sub_reggeAction_le
+      module: PhysProof.Foundations.Pregeometry.ReggeHolonomyAction
+      status: clauses
+      note: "PP-0373; gravity-holography; Euclidean, planes chosen freely, no continuum limit"
+    - source: "Barrett (1998): the 10j symbol defined by the signed 15j sum is (-1)^(sum of the ten doubled spins) times Barrett's integral over five copies of SU(2)."
+      lean: PhysProof.Pregeometry.barrettCrane10j_eq_sign_mul_integral
+      module: PhysProof.Foundations.Pregeometry.BarrettCraneIntegral
+      status: whole
+      note: "PP-0374; gravity-holography"
+    - source: "Cover & Thomas (2006), ch. 5: whole-bit code lengths that satisfy Kraft's inequality reach the entropy exactly when every probability is a power of 1/2."
+      lean: PhysProof.InformationTheory.integer_code_achieves_entropy_iff_dyadic
+      module: PhysProof.Foundations.InformationTheory.IntegerCodeGap
+      status: whole
+      note: "PP-0375; quantum-info"
+    - source: "Franco & Paull (1983): random 3-SAT with more than log 2 / log(8/7) = 5.19 clauses per variable is unsatisfiable with probability tending to 1."
+      lean: PhysProof.RandomSAT.three_sat_unsat_above_first_moment_partial
+      module: PhysProof.Foundations.Complexity.RandomSATUpperPartial
+      status: clauses
+      note: "PP-0376; compute-info-silicon; upper bound only, not sharp"
+    - source: "Hartle & Hawking (1983): the round cap is the only smooth solution, with action -3 pi/(G Lambda), and its weight squared is exp(area/4G)."
+      lean: PhysProof.WheelerDeWitt.NoBoundary.noBoundary_saddle_treeLevel
+      module: PhysProof.Physics.Quantum.NoBoundarySaddle
+      status: toy_model
+      note: "PP-0377; gravity-holography; closed FRW with a cosmological constant, tree level"
+    - source: "Benincasa & Dowker (2010): on a conformally flat 1+1D diamond the mean 2D operator over Poisson sprinklings tends at the future tip to box(phi) - R phi / 2."
+      lean: PhysProof.Pregeometry.ConformallyFlatDiamond.expected_tipDAlembertian_tendsto_conformallyFlat2d
+      module: PhysProof.Foundations.Pregeometry.ConformallyFlatHeadline
+      status: special_case
+      note: "PP-0378; gravity-holography; conformally flat 1+1D, mean at the future tip"
+    - source: "Brunetti, Fredenhagen & Verch (2003): the free field with mass and curvature coupling on conformally flat 1+1D regions meets the time-slice axiom (a Cauchy surface fixes the algebra)."
+      lean: PhysProof.LCQFT.FreeScalar.Minkowski2.potential_timeSlice
+      module: PhysProof.Physics.QFT.LCQFTFreeScalar.KleinGordonFunctor
+      status: special_case
+      note: "PP-0379; qft-gauge-geometry; free field, conformally flat 1+1D regions"
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), and vendored openai/math OAIMath unification cones (8,185 files across 41 cones, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."
