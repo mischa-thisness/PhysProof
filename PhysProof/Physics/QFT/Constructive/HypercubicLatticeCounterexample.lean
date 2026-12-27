@@ -178,7 +178,8 @@ theorem axisLatticeFunctional_eq_smear (N : ℕ) (f : NPointTest 2 d) :
     field_simp
   have hp : (inverseSpacing N : ℂ) ^ (2 * d) * ((N : ℂ) + 1) ^ d = (inverseSpacing N : ℂ) ^ d := by
     rw [two_mul, pow_add, mul_assoc, ← mul_pow, hc, one_pow, mul_one]
-  rw [axisCorrelator, ← Finset.mul_sum, ← Finset.sum_mul, mul_assoc, ← mul_assoc, hp]
+  rw [axisCorrelator, ← Finset.mul_sum, ← Finset.sum_mul, ← hp]
+  ring
 
 theorem riemannConstant_nonneg (d : ℕ) : 0 ≤ riemannConstant d := by
   unfold riemannConstant
@@ -203,17 +204,24 @@ theorem continuous_seminorm_sum {V κ : Type*} [AddCommGroup V] [Module ℂ V] [
 theorem riemannSeminorm_continuous (d : ℕ) : Continuous (riemannSeminorm d) :=
   Seminorm.continuous_of_le (q := ∑ m ∈ Finset.Iic (d + 1, 0),
     schwartzSeminormFamily ℂ (EuclideanSpace ℝ (Fin d)) ℂ m)
-    (continuous_seminorm_sum _ _ fun m _ => SchwartzMap.continuous_seminorm ℂ m.1 m.2)
+    (continuous_seminorm_sum _ _ fun m _ => SchwartzMap.continuous_seminorm m.1 m.2)
     (Seminorm.finset_sup_le_sum _ _)
 
 def axisSeminorm (d : ℕ) : Seminorm ℂ (NPointTest 2 d) :=
   ∑ v ∈ unitLatticeVectors d,
-    (⟨riemannConstant d, riemannConstant_nonneg d⟩ : NNReal) •
+    Real.toNNReal (riemannConstant d) •
       (riemannSeminorm d).comp (pairPull v).toLinearMap
 
 theorem axisSeminorm_apply (f : NPointTest 2 d) : axisSeminorm d f =
-    ∑ v ∈ unitLatticeVectors d, riemannConstant d * riemannSeminorm d (pairPull v f) :=
-  seminorm_sum_apply _ _ _
+    ∑ v ∈ unitLatticeVectors d, riemannConstant d * riemannSeminorm d (pairPull v f) := by
+  unfold axisSeminorm
+  rw [seminorm_sum_apply]
+  refine Finset.sum_congr rfl fun v _ => ?_
+  have h : (Real.toNNReal (riemannConstant d) : ℝ) = riemannConstant d :=
+    Real.coe_toNNReal _ (riemannConstant_nonneg d)
+  rw [← h]
+  simp only [Real.toNNReal_coe]
+  rfl
 
 theorem axisSeminorm_continuous (d : ℕ) : Continuous (axisSeminorm d) := by
   have h : (⇑(axisSeminorm d) : NPointTest 2 d → ℝ) = _ := funext axisSeminorm_apply
