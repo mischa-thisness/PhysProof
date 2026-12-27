@@ -1,5 +1,5 @@
 branch claude/burst-barrett-crane
-commit f5759f4992a31eebedc45b47c6066c830a9af72d
+commit 0ca8e14cd03d06c6938858e288602afc414ccb51
 base   ebddd9989b53157e9e1cf3fe6e5105c85e26eff4
 
 PASS    PhysProof/Algebra/LieGroup/SU2CharacterOrthogonality.lean
@@ -19,7 +19,7 @@ PASS    PhysProof/Foundations/Pregeometry/BarrettCraneTransfer.lean
 PASS    PhysProof/Foundations/Pregeometry/BarrettCraneVertex.lean
 PASS    PhysProof/Foundations/Pregeometry/BarrettCraneVertexIntegral.lean
 
-passed 16, failed 0, blocked 0 (a file is blocked if a file it imports failed)  8s
+passed 16, failed 0, blocked 0 (a file is blocked if a file it imports failed)  7s
 
 
 info: PhysProof/Algebra/LieGroup/SU2RecouplingSpinHalf.lean:697:8: Try this:
