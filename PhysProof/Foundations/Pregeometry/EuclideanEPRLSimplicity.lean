@@ -90,7 +90,8 @@ theorem permOp_conjTranspose (π : Equiv.Perm (Fin n)) : (permOp π)ᴴ = permOp
     simp only [permOp, Matrix.conjTranspose_apply, Matrix.of_apply, ite_eq_left hx,
       ite_eq_left hy, star_one]
   · have hy : ¬ x ∘ (π⁻¹ : Equiv.Perm (Fin n)) = y := fun hy => hx (h.mpr hy)
-    simp only [permOp, Matrix.conjTranspose_apply, Matrix.of_apply, ite_eq_right hx, ite_eq_right hy, star_zero]
+    simp only [permOp, Matrix.conjTranspose_apply, Matrix.of_apply, ite_eq_right hx,
+      ite_eq_right hy, star_zero]
 
 theorem card_perm_ne_zero : (Fintype.card (Equiv.Perm (Fin n)) : ℂ) ≠ 0 :=
   Nat.cast_ne_zero.mpr Fintype.card_ne_zero
@@ -823,8 +824,10 @@ theorem strong_simplicity_fails (hp : 0 < p) (hq : 0 < q) (c : ℂ) :
     linear_combination h1
   have hk := hrow k rfl
   have hl := hrow l hs
-  rw [jPlus, jMinus, spinOp_z_oneFlipped, spinOp_z_oneFlipped, ite_eq_left hkL, ite_eq_right hkR] at hk
-  rw [jPlus, jMinus, spinOp_z_oneFlipped, spinOp_z_oneFlipped, ite_eq_right hlL, ite_eq_left hlR] at hl
+  rw [jPlus, jMinus, spinOp_z_oneFlipped, spinOp_z_oneFlipped, ite_eq_left hkL,
+    ite_eq_right hkR] at hk
+  rw [jPlus, jMinus, spinOp_z_oneFlipped, spinOp_z_oneFlipped, ite_eq_right hlL,
+    ite_eq_left hlR] at hl
   have hbad : (2 : ℂ) = 0 := by linear_combination hl - hk
   exact two_ne_zero hbad
 
