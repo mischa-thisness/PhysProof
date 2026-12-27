@@ -1,5 +1,5 @@
 branch claude/burst-causal-action
-commit d585051b29bef219c86a888d917095b68d58773a
+commit ce6f524340bfb78a5f924416ea219b476dd6ed51
 base   14e207be0d15c297ee5f72fcd08ba22d1d04ff67
 
 PASS    PhysProof/Foundations/Pregeometry/BenincasaDowkerTwoDimensionalDAlembertian.lean
@@ -19,11 +19,12 @@ PASS    PhysProof/Foundations/Pregeometry/FourDimensionalDAlembertian.lean
 PASS    PhysProof/Foundations/Pregeometry/FourDimensionalIntervalVolume.lean
 PASS    PhysProof/Foundations/Pregeometry/FourDimensionalLayerKernel.lean
 PASS    PhysProof/Foundations/Pregeometry/FourDimensionalNullLimit.lean
-PASS    PhysProof/Foundations/Pregeometry/FourDimensionalPoissonMean.lean
+FAIL    PhysProof/Foundations/Pregeometry/FourDimensionalPoissonMean.lean
 PASS    PhysProof/Foundations/Pregeometry/FourDimensionalPolar.lean
 PASS    PhysProof/Foundations/Pregeometry/PoissonLayerMean.lean
 
-passed 20, failed 0, blocked 0 (a file is blocked if a file it imports failed)  46s
+passed 19, failed 1, blocked 0 (a file is blocked if a file it imports failed)  15s
 
 
-
+error: PhysProof/Foundations/Pregeometry/FourDimensionalPoissonMean.lean:191:19: Unknown constant `PhysProof.Pregeometry.FourDimensionalLayer.volume_pastInterval`
+error: build failed
