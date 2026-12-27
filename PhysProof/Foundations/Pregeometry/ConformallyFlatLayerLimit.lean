@@ -1,6 +1,7 @@
 import PhysProof.Foundations.Pregeometry.ConformallyFlatLayerIBP
 import PhysProof.Foundations.Pregeometry.ConformallyFlatLayerConcentration
 import Mathlib.Util.AssertNoSorry
+import PhysProof.Util.AssertPureKernel
 
 /-! High-density limit of the 2D layer mean — The wave operator minus half the curvature, for a smooth positive volume density on the plane. -/
 
@@ -64,3 +65,6 @@ end PhysProof.Pregeometry.ConformallyFlatLayer
 assert_no_sorry PhysProof.Pregeometry.ConformallyFlatLayer.layerMean_tendsto
 assert_no_sorry PhysProof.Pregeometry.ConformallyFlatLayer.layerMean_const_density_tendsto
 assert_no_sorry PhysProof.Pregeometry.ConformallyFlatLayer.layerMean_const_field_tendsto
+assert_pure_kernel PhysProof.Pregeometry.ConformallyFlatLayer.layerMean_identity
+assert_pure_kernel PhysProof.Pregeometry.ConformallyFlatLayer.layerMean_tendsto
+assert_pure_kernel PhysProof.Pregeometry.ConformallyFlatLayer.layerMean_const_density_tendsto

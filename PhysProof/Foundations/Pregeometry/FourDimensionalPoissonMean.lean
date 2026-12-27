@@ -1,6 +1,7 @@
 import PhysProof.Foundations.Pregeometry.FourDimensionalDAlembertian
 import PhysProof.Foundations.Pregeometry.FourDimensionalIntervalVolume
 import PhysProof.Foundations.Pregeometry.PoissonLayerMean
+import PhysProof.Util.AssertPureKernel
 
 /-! Mean flat 3+1D Benincasa–Dowker operator — Over Poisson sprinklings it tends to `-∂t² + Δ` at the origin; means only, fluctuations are not treated. -/
 
@@ -184,3 +185,7 @@ theorem tendsto_expected_bdSample4 {f : Mink4 → ℝ} (hf : ContDiff ℝ ∞ f)
 end PhysProof.Pregeometry.FourDimensionalLayer
 
 assert_no_sorry PhysProof.Pregeometry.FourDimensionalLayer.tendsto_expected_bdSample4
+assert_pure_kernel PhysProof.Pregeometry.FourDimensionalLayer.expected_bdSample4
+assert_pure_kernel PhysProof.Pregeometry.FourDimensionalLayer.tendsto_expected_bdSample4
+assert_pure_kernel PhysProof.Pregeometry.FourDimensionalLayer.tendsto_flatMean4
+assert_pure_kernel PhysProof.Pregeometry.FourDimensionalLayer.volume_pastInterval
