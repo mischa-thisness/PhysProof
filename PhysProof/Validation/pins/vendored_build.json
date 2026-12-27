@@ -5,8 +5,8 @@
     "vendor/openai-pi-exponent": "2f43e95ffac09ddbbc94c4452ada653bf9186239fc9410bb8e8bdee3c4476a27",
     "vendor/openai-math": "e1051da73e773b8cf178748e8b85e57fe55318993b4b14966f01f5e7bc19f7af",
     "lean-toolchain": "e4d3a86c1a7b489f617f8afb5bd98dca2d76dc551f41acde5cfaeff691a822a5",
-    "lake-manifest.json": "2c5d57f8510f676734094e761faf9d15c6035785e6b5ff07f88219270521d2ed",
-    "lakefile.toml, as far as it concerns them": "2f48900e07f3a2f0a3d9a2b7c921e1a02cee7882a59c15ad096429d7fa9ee799"
+    "lake-manifest.json": "e88b6d4bc9a580be2d55753a76b51a0855d4c3b3f5b1f1d8b85d2ac138f2d106",
+    "lakefile.toml, as far as it concerns them": "6f2bd926232a8231073d7d453681030061ec0230ca954bc1f4eaa76f497762ca"
   },
   "compiled": {
     "modules": 9095,
@@ -14,5 +14,5 @@
     "bytes": 7863088040,
     "sha256": "f8a85a951aa492f44a9907fbd7972ddeaaf0fe53d950007f8401972103b8fe86"
   },
-  "commit": "1f24a3f447b638f8cca0aa5b815c01a08cddbb64"
+  "commit": "debe6ec6f72c2b7445fa9151d676c1bae3b19da6"
 }
