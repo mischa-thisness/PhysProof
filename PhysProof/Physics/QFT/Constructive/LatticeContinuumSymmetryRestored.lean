@@ -2,6 +2,7 @@ import PhysProof.Linter
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Physics.QFT.Constructive.HypercubicLimitCounterexample
 import PhysProof.Physics.QFT.Constructive.SymmetryRecovery
+import Mathlib.Analysis.Calculus.BumpFunction.Normed
 import Mathlib.MeasureTheory.Constructions.Pi
 import Mathlib.Util.AssertNoSorry
 
@@ -39,13 +40,26 @@ theorem continuum_limit_euclidean_of_os1_rate [l.NeBot]
   continuum_limit_euclidean_of_one_rotation_restored ha (hpos.mono fun _ h => h.ne') p hp hbound
     htrans hcube hjk hθ (tendsto_os1VanishingRate ha hpos) hbreak hlim
 
+theorem configurationVolume_isAddHaarMeasure (n d : ℕ) :
+    (volume : Measure (Configuration n d)).IsAddHaarMeasure :=
+  inferInstanceAs (Measure.pi fun _ : Fin n =>
+    (volume : Measure (EuclideanSpace ℝ (Fin d)))).IsAddHaarMeasure
+
+theorem configurationVolume_hasTemperateGrowth (n d : ℕ) :
+    (volume : Measure (Configuration n d)).HasTemperateGrowth :=
+  haveI := configurationVolume_isAddHaarMeasure n d
+  haveI : BorelSpace (Configuration n d) := inferInstance
+  Measure.IsAddHaarMeasure.instHasTemperateGrowth
+
 noncomputable def volumeFunctional (n d : ℕ) : NPointTest n d →L[ℂ] ℂ :=
+  haveI := configurationVolume_hasTemperateGrowth n d
   integralCLM ℂ (volume : Measure (Configuration n d))
 
 theorem volumeFunctional_apply (f : NPointTest n d) : volumeFunctional n d f = ∫ x, f x := rfl
 
 theorem volumeFunctional_translate (b : EuclideanSpace ℝ (Fin d)) (f : NPointTest n d) :
     volumeFunctional n d (translateTest n b f) = volumeFunctional n d f :=
+  haveI := configurationVolume_isAddHaarMeasure n d
   integral_sub_right_eq_self (fun x => f x) (fun _ : Fin n => b)
 
 theorem volumeFunctional_rotate (R : OrthogonalMatrix d) (f : NPointTest n d) :
@@ -64,6 +78,7 @@ theorem volumeFunctional_ne_zero (n d : ℕ) : ∃ f, volumeFunctional n d f ≠
   have hval : volumeFunctional n d f = ((∫ x, B x : ℝ) : ℂ) := by
     rw [volumeFunctional_apply, ← integral_complex_ofReal]
     rfl
+  haveI := configurationVolume_isAddHaarMeasure n d
   rw [hval, Complex.ofReal_ne_zero]
   exact B.integral_pos.ne'
 
