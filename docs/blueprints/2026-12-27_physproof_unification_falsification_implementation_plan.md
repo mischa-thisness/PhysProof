@@ -145,7 +145,7 @@ Runs in parallel with Wave 1A on separate branches/PRs so it **never blocks Wave
 - Add positive and negative `#guard_msgs` unit tests in `PhysProof/Validation/` verifying that wrapping `opaque FooHolds : Prop` inside a `structure`/`class` fails the linter closed, and wire it into `RootGates.lean`'s `#lint only` block.
 
 #### [MODIFY] `DR-20261227-BF3D` Research Ledger Hygiene
-- Patch the four deterministic quote-drift / SID-attachment defects flagged by Claude blind review (`C14` omitted sentences, `C79` API log string quote, `C81` spliced quote + missing `S179`, `C83` misattached `S35` -> `S179`+`S95`+`S113`) in the local research ledger without retroactively relaxing any prospective firewall rule.
+- (Done on 27 December 2026.) Patch the four deterministic quote-drift / SID-attachment defects flagged by Claude blind review (`C14` omitted sentences, `C79` API log string quote, `C81` spliced quote + missing `S179`, `C83` misattached `S35` -> `S179`+`S95`+`S113`) in the local research ledger without retroactively relaxing any prospective firewall rule.
 
 ---
 
