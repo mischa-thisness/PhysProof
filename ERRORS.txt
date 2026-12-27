@@ -1,5 +1,5 @@
 branch claude/burst-axioms-a
-commit 941ffca50ad1a6065f9f32e4e5a2105a3cf62269
+commit f2f3656cee875d0ed922fbfbf54bd0a4e3ed1765
 base   87dc11c5903f862425c62882127b18f743f641ce
 
 PASS    PhysProof/CategoryTheory/CechSetCohomologyTriviality.lean
@@ -63,7 +63,7 @@ PASS    PhysProof/Physics/Gravity/NullConeConformalDeSitter.lean
 PASS    PhysProof/Physics/Gravity/NullConeConformalField.lean
 PASS    PhysProof/Physics/Gravity/NullConeConformalIff.lean
 PASS    PhysProof/Physics/Gravity/NullConeConformalSignature.lean
-FAIL    PhysProof/Physics/QFT/Constructive/HypercubicLatticeCounterexample.lean
+PASS    PhysProof/Physics/QFT/Constructive/HypercubicLatticeCounterexample.lean
 PASS    PhysProof/Physics/QFT/Constructive/HypercubicLimitCounterexample.lean
 PASS    PhysProof/Physics/QFT/Constructive/HypercubicRotationDensity.lean
 PASS    PhysProof/Physics/QFT/Constructive/LatticeContinuumSymmetry.lean
@@ -82,7 +82,7 @@ PASS    PhysProof/Physics/QFT/Constructive/PythagoreanRotationSymmetry.lean
 PASS    PhysProof/Physics/QFT/Constructive/SchwartzEuclideanOrbit.lean
 PASS    PhysProof/Physics/QFT/Constructive/SchwartzLatticeRiemannSum.lean
 
-passed 77, failed 2, blocked 0 (a file is blocked if a file it imports failed)  12s
+passed 78, failed 1, blocked 0 (a file is blocked if a file it imports failed)  6s
 
 
 info: PhysProof/Foundations/Pregeometry/HauptvermutungMinkowskiCounterexample.lean:41:2: Try this:
@@ -120,53 +120,4 @@ h1 : z i ∉ chronologicalPast x
 ⊢ 0 = if z i ∈ chronologicalPast x ∧ {j ∈ Finset.range n | z j ∈ openInterval (z i) x}.card = k then φ (z i) else 0
 error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalBall.lean:63:0: sprinkledLayerSum_eq_sum_filter contains sorry
 error: PhysProof/Foundations/Pregeometry/BenincasaDowkerFourDimensionalBall.lean:64:0: assert_pure_kernel failed: 'PhysProof.Pregeometry.BenincasaDowkerFourDimensional.sprinkledLayerSum_eq_sum_filter' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-error: PhysProof/Physics/QFT/Constructive/HypercubicLatticeCounterexample.lean:181:82: Tactic `rewrite` failed: Did not find an occurrence of the pattern
-  ↑(inverseSpacing N) ^ (2 * d) * (↑N + 1) ^ d
-in the target expression
-  ((↑(inverseSpacing N) ^ d * ∑ i ∈ unitLatticeVectors d, axisWeight N i x) *
-      f fun k ↦ latticeVector (inverseSpacing N) (x k)) =
-    ↑(inverseSpacing N) ^ (2 * d) *
-      ((↑N + 1) ^ d *
-        ((∑ v ∈ unitLatticeVectors d, axisWeight N v x) * f fun k ↦ latticeVector (inverseSpacing N) (x k)))
-
-d N : ℕ
-f : NPointTest 2 d
-h :
-  HasSum
-    (fun b ↦
-      ∑ i ∈ unitLatticeVectors d,
-        ↑(inverseSpacing N) ^ d * (axisWeight N i b * f fun k ↦ latticeVector (inverseSpacing N) (b k)))
-    (∑ i ∈ unitLatticeVectors d, (latticeRiemann d N) ((pairPull i) f))
-x : Fin 2 → Fin d → ℤ
-hN : ↑N + 1 ≠ 0
-hc : ↑(inverseSpacing N) * (↑N + 1) = 1
-hp : ↑(inverseSpacing N) ^ (2 * d) * (↑N + 1) ^ d = ↑(inverseSpacing N) ^ d
-⊢ ((↑(inverseSpacing N) ^ d * ∑ i ∈ unitLatticeVectors d, axisWeight N i x) *
-      f fun k ↦ latticeVector (inverseSpacing N) (x k)) =
-    ↑(inverseSpacing N) ^ (2 * d) *
-      ((↑N + 1) ^ d *
-        ((∑ v ∈ unitLatticeVectors d, axisWeight N v x) * f fun k ↦ latticeVector (inverseSpacing N) (x k)))
-error: PhysProof/Physics/QFT/Constructive/HypercubicLatticeCounterexample.lean:206:76: Application type mismatch: The argument
-  ℂ
-has type
-  Type
-of sort `Type 1` but is expected to have type
-  ℕ
-of sort `Type` in the application
-  continuous_seminorm ℂ
-error: PhysProof/Physics/QFT/Constructive/HypercubicLatticeCounterexample.lean:211:4: failed to synthesize instance of type class
-  HSMul (Nonneg ℝ) (Seminorm ℂ (NPointTest 2 d)) ?m.41
-
-Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
-error: PhysProof/Physics/QFT/Constructive/HypercubicLatticeCounterexample.lean:216:2: Type mismatch
-  seminorm_sum_apply ?m.20 ?m.21 ?m.22
-has type
-  (∑ m ∈ ?m.20, ?m.21 m) ?m.22 = ∑ m ∈ ?m.20, (?m.21 m) ?m.22
-but is expected to have type
-  (axisSeminorm d) f = ∑ v ∈ unitLatticeVectors d, riemannConstant d * (riemannSeminorm d) ((pairPull v) f)
-error: PhysProof/Physics/QFT/Constructive/HypercubicLatticeCounterexample.lean:254:0: lattice_correlator_limit_not_euclidean contains sorry
-error: PhysProof/Physics/QFT/Constructive/HypercubicLatticeCounterexample.lean:255:0: assert_pure_kernel failed: 'PhysProof.Constructive.LatticeContinuum.lattice_correlator_limit_not_euclidean' depends on non-standard axiom(s) [sorryAx] (only propext, Classical.choice, Quot.sound are allowed).
-Some required targets logged failures:
-- PhysProof.Foundations.Pregeometry.BenincasaDowkerFourDimensionalBall
-- PhysProof.Physics.QFT.Constructive.HypercubicLatticeCounterexample
 error: build failed
