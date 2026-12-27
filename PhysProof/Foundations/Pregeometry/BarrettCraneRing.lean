@@ -1,7 +1,7 @@
 import PhysProof.Foundations.Pregeometry.BarrettCraneTransfer
 import PhysProof.Foundations.Pregeometry.BarrettCrane10j
 
-/-! The pentagon contraction of four-valent vertices is a 15j symbol — Transfer matrices around the ring. -/
+/-! Pentagon contraction of four-valent vertices — A 15j symbol times an explicit sign and the five dimension factors, by transfer matrices around the ring. -/
 
 noncomputable section
 open scoped BigOperators

@@ -1,7 +1,7 @@
 import PhysProof.Algebra.LieGroup.SU2Haar
 import PhysProof.Foundations.Pregeometry.BarrettCraneVertex
 
-/-! Four-valent SU(2) vertex integral — Products of matrix elements integrate to sums of vertex pairings. -/
+/-! Four-valent SU(2) vertex integral — Products of matrix elements integrate to sums of vertex pairings, with Schur orthogonality taken as a hypothesis. -/
 
 noncomputable section
 open scoped BigOperators

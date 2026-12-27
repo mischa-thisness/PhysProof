@@ -2,7 +2,7 @@ import PhysProof.Algebra.LieGroup.SU2Haar
 import PhysProof.Foundations.Pregeometry.BarrettCraneVertex
 import Mathlib.MeasureTheory.Integral.Pi
 
-/-! Barrett–Crane pentagon integral — Five Haar integrals of ten characters expand into squared ring contractions. -/
+/-! Barrett–Crane pentagon integral — Five Haar integrals of ten characters expand into squared ring contractions, with the four-valent vertex formula taken as a hypothesis. -/
 
 noncomputable section
 open scoped BigOperators
