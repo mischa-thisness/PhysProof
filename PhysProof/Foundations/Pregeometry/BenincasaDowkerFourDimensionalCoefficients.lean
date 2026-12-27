@@ -209,8 +209,13 @@ theorem integral_layerKernel_mul_rpow {s : ℝ} (hs : -1 < s) :
   have i1 := (hI 1).1.const_mul 9
   have i2 := (hI 2).1.const_mul 8
   have i3 := (hI 3).1.const_mul (4 / 3)
-  rw [setIntegral_congr_fun measurableSet_Ioi hcongr, integral_sub ((i0.sub i1).add i2) i3,
-    integral_add (i0.sub i1) i2, integral_sub i0 i1, integral_const_mul, integral_const_mul,
+  have i01 : Integrable (fun x : ℝ => Real.exp (-x) * x ^ (s + (0 : ℕ)) -
+      9 * (Real.exp (-x) * x ^ (s + (1 : ℕ)))) (volume.restrict (Ioi 0)) := i0.sub i1
+  have i012 : Integrable (fun x : ℝ => Real.exp (-x) * x ^ (s + (0 : ℕ)) -
+      9 * (Real.exp (-x) * x ^ (s + (1 : ℕ))) + 8 * (Real.exp (-x) * x ^ (s + (2 : ℕ))))
+      (volume.restrict (Ioi 0)) := i01.add i2
+  rw [setIntegral_congr_fun measurableSet_Ioi hcongr, integral_sub i012 i3,
+    integral_add i01 i2, integral_sub i0 i1, integral_const_mul, integral_const_mul,
     integral_const_mul, (hI 0).2, (hI 1).2, (hI 2).2, (hI 3).2]
   have g1 : Real.Gamma (s + (1 : ℕ) + 1) = (s + 1) * Real.Gamma (s + 1) := by
     rw [Nat.cast_one, Real.Gamma_add_one (by linarith)]
