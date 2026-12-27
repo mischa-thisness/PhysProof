@@ -38,9 +38,12 @@ noncomputable def initialArea (_ : FMWLightSheet B μ GN) : ℝ := μ.real univ
 noncomputable def finalArea (L : FMWLightSheet B μ GN) : ℝ :=
   ∫ x, L.areaFactor x (L.affineLength x) ∂μ
 
-theorem measurableSet_region (L : FMWLightSheet B μ GN) : MeasurableSet L.region :=
-  (measurableSet_lt measurable_const measurable_snd).inter
-    (measurableSet_le measurable_snd (L.affineLength_measurable.comp measurable_fst))
+theorem measurableSet_region (L : FMWLightSheet B μ GN) : MeasurableSet L.region := by
+  have h1 : MeasurableSet {p : B × ℝ | (0 : ℝ) < p.2} :=
+    measurableSet_lt measurable_const measurable_snd
+  have h2 : MeasurableSet {p : B × ℝ | p.2 ≤ L.affineLength p.1} :=
+    measurableSet_le measurable_snd (L.affineLength_measurable.comp measurable_fst)
+  exact h1.inter h2
 
 theorem region_indicator_section (L : FMWLightSheet B μ GN) (f : B × ℝ → ℝ) (x : B) :
     (fun t => L.region.indicator f (x, t)) =
@@ -113,7 +116,7 @@ theorem integrable_generator_entropy (L : FMWLightSheet B μ GN) :
 
 theorem entropy_eq_iterated (L : FMWLightSheet B μ GN) :
     L.entropy =
-      ∫ x, ∫ t in 0..L.affineLength x, L.entropyFlux x t * L.areaFactor x t ∂μ := by
+      ∫ x, (∫ t in 0..L.affineLength x, L.entropyFlux x t * L.areaFactor x t) ∂μ := by
   rw [entropy, ← integral_indicator L.measurableSet_region,
     integral_prod _ L.integrable_indicator_density]
   exact integral_congr_ae L.section_integral_ae
