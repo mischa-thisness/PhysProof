@@ -40,7 +40,8 @@ def _make_mini_repo(tmp: Path) -> Path:
         "   sorry -/\n"
         'def msg : String := "sorry axiom theorem"\n'
         "theorem alpha_ok : True := trivial\n"
-        "lemma alpha_helper : True := trivial\n",
+        "public lemma alpha_helper : True := trivial\n"
+        "protected theorem α_norm : True := trivial\n",
         encoding="utf-8",
     )
     (tmp / "PhysProof" / "Beta" / "Core.lean").write_text(
@@ -299,7 +300,7 @@ class IsolatedFixtureAndNegativeTests(unittest.TestCase):
             st1 = build_pages_blueprint.parse_status_md(repo / "roadmaps" / "P1_Alpha" / "STATUS.md")
             self.assertEqual(st1["short_sha"], "deadbeef")
             self.assertEqual(st1["files"], 1)
-            self.assertEqual(st1["theorems"], 2)
+            self.assertEqual(st1["theorems"], 3)
             self.assertEqual(st1["axioms"], 0)
             self.assertEqual(st1["sorrys"], 0)
             st2 = build_pages_blueprint.parse_status_md(repo / "roadmaps" / "P2_Beta" / "STATUS.md")

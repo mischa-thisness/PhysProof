@@ -30,11 +30,11 @@ from section_fingerprints import (  # noqa: E402
 )
 
 DECL_THEOREM_RE = re.compile(
-    r"^\s*(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|noncomputable|unsafe|partial)\s+)*(?:theorem|lemma)\s+[A-Za-z_]",
+    r"^\s*(?:@\[[^\]]*\]\s*)*(?:(?:public|private|protected|noncomputable|unsafe|partial)\s+)*(?:theorem|lemma)\s+(?:[^\W\d]|«)",
     re.MULTILINE,
 )
 DECL_AXIOM_RE = re.compile(
-    r"^\s*(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|noncomputable|unsafe)\s+)*axiom\s+[A-Za-z_]",
+    r"^\s*(?:@\[[^\]]*\]\s*)*(?:(?:public|private|protected|noncomputable|unsafe)\s+)*axiom\s+(?:[^\W\d]|«)",
     re.MULTILINE,
 )
 SORRY_TOKEN_RE = re.compile(r"\bsorry\b")
