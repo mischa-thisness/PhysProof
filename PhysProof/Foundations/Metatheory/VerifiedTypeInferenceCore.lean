@@ -117,7 +117,8 @@ theorem Ops.Sound.toPi (hR : R.Sound E n) {T : VExpr}
     rw [← asPi_eq hp]
     exact hR.reduceType hT'
 
-theorem Ops.Sound.conv (hR : R.Sound E n) {A B : VExpr} (h : R.conv Γ A B = true) : TyEq E n Γ A B := by
+theorem Ops.Sound.conv (hR : R.Sound E n) {A B : VExpr} (h : R.conv Γ A B = true) :
+    TyEq E n Γ A B := by
   simp only [Ops.conv, Bool.or_eq_true, decide_eq_true_eq] at h
   rcases h with h | h
   · exact .inl h
