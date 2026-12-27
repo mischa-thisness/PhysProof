@@ -10,7 +10,7 @@ import PhysProof.Util.AssertPureKernel
 import PhysProof.Linter
 import Mathlib.Util.AssertNoSorry
 
-/-! Lie group representations — Adjoint, fundamental, and their decomposition. -/
+/-! Lie group representations — The fundamental and adjoint representations of SU(n), Schur's lemma and character orthogonality. No decomposition of tensor products is proved. -/
 
 noncomputable section
 
@@ -371,16 +371,6 @@ instance lieAlgebraOfModuleC
   zero_smul X := by
     ext n; simp [lieAlg_smulC_coords, lieAlg_zero_coords]
 
-def adjointRep
-    (G : Type*) [Group G] [TopologicalSpace G] [IsTopologicalGroup G] :
-    LieGroupRep G (LieAlgebraOf G) where
-  ρ := {
-    toFun := fun _g => LinearMap.id
-    map_one' := rfl
-    map_mul' := fun _ _ => rfl
-  }
-  smooth := LieGroupRepIsSmooth.placeholder _
-
 def adjointAlgRep
     (𝔤 : Type*) [LieRing 𝔤] [LieAlgebra ℝ 𝔤] :
     LieAlgRep 𝔤 𝔤 where
@@ -415,6 +405,54 @@ private def suAction (n : ℕ) (A : SpecialUnitaryGroup n) :
     (1 : SpecialUnitaryGroup n).val = 1 := rfl
 @[simp] private theorem SpecialUnitaryGroup.mul_val' (n : ℕ) (A B : SpecialUnitaryGroup n) :
     (A * B).val = A.val * B.val := rfl
+
+abbrev TracelessMatrix (n : ℕ) : Type :=
+  LinearMap.ker (Matrix.traceLinearMap (Fin n) ℂ ℂ)
+
+theorem finrank_tracelessMatrix (n : ℕ) (hn : 1 ≤ n) :
+    Module.finrank ℂ (TracelessMatrix n) = n ^ 2 - 1 := by
+  have : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
+  have hsurj : LinearMap.range (Matrix.traceLinearMap (Fin n) ℂ ℂ) = ⊤ := by
+    rw [LinearMap.range_eq_top]
+    intro z
+    exact ⟨Matrix.single ⟨0, hn⟩ ⟨0, hn⟩ z, by simp⟩
+  have h := LinearMap.finrank_range_add_finrank_ker (Matrix.traceLinearMap (Fin n) ℂ ℂ)
+  rw [hsurj, finrank_top, Module.finrank_self, Module.finrank_matrix, Fintype.card_fin,
+    Module.finrank_self, mul_one] at h
+  change Module.finrank ℂ (LinearMap.ker (Matrix.traceLinearMap (Fin n) ℂ ℂ)) = _
+  rw [sq]
+  omega
+
+private theorem trace_conj_eq (n : ℕ) (g : SpecialUnitaryGroup n)
+    (X : Matrix (Fin n) (Fin n) ℂ) :
+    (g.val * X * (g⁻¹).val).trace = X.trace := by
+  rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, ← SpecialUnitaryGroup.mul_val',
+    inv_mul_cancel, SpecialUnitaryGroup.one_val', Matrix.one_mul]
+
+def adjointRepSU (n : ℕ) : LieGroupRep (SpecialUnitaryGroup n) (TracelessMatrix n) where
+  ρ := {
+    toFun := fun g => {
+      toFun := fun X => ⟨g.val * X.val * (g⁻¹).val, by
+        have hX : X.val.trace = 0 := X.property
+        change (g.val * X.val * (g⁻¹).val).trace = 0
+        rw [trace_conj_eq, hX]⟩
+      map_add' := fun X Y => Subtype.ext (by
+        simp [Matrix.mul_add, Matrix.add_mul])
+      map_smul' := fun c X => Subtype.ext (by simp)
+    }
+    map_one' := by
+      ext1 X
+      apply Subtype.ext
+      simp [inv_one]
+    map_mul' := fun g h => by
+      ext1 X
+      apply Subtype.ext
+      simp [mul_inv_rev, Matrix.mul_assoc]
+  }
+  smooth := LieGroupRepIsSmooth.placeholder _
+
+theorem adjointRepSU_apply (n : ℕ) (g : SpecialUnitaryGroup n) (X : TracelessMatrix n) :
+    ((adjointRepSU n).ρ g X).val = g.val * X.val * (g⁻¹).val := rfl
 
 def fundamentalRepSU (n : ℕ) : LieGroupRep (SpecialUnitaryGroup n) (EuclideanSpace ℂ (Fin n)) where
   ρ := {
@@ -956,13 +994,36 @@ theorem character_orthogonality
 def quarkColorRep : LieGroupRep (SpecialUnitaryGroup 3) (EuclideanSpace ℂ (Fin 3)) :=
   fundamentalRepSU 3
 
-def gluonRep :
-    LieGroupRep (SpecialUnitaryGroup 3) (LieAlgebraOf (SpecialUnitaryGroup 3)) :=
-  adjointRep (SpecialUnitaryGroup 3)
+def gluonRep : LieGroupRep (SpecialUnitaryGroup 3) (TracelessMatrix 3) :=
+  adjointRepSU 3
 
 theorem gluonRep_dim :
-    DynkinType.dim (.A 2 (by omega)) = 8 := by
-  rfl
+    Module.finrank ℂ (TracelessMatrix 3) = 8 ∧ DynkinType.dim (.A 2 (by omega)) = 8 :=
+  ⟨finrank_tracelessMatrix 3 (by norm_num), rfl⟩
+
+theorem gluonRep_nontrivial :
+    ∃ (g : SpecialUnitaryGroup 3) (X : TracelessMatrix 3), gluonRep.ρ g X = -X ∧ X ≠ 0 := by
+  let g : SpecialUnitaryGroup 3 := mkDiagSU ![-1, -1, 1]
+    (by intro i; fin_cases i <;> simp) (by simp [Fin.prod_univ_three])
+  have hX : (Matrix.single (0 : Fin 3) (2 : Fin 3) (1 : ℂ)).trace = 0 := by
+    simp [Matrix.trace]
+  refine ⟨g, ⟨Matrix.single 0 2 1, hX⟩, ?_, fun h => ?_⟩
+  · have hg : g⁻¹ = g := by
+      apply inv_eq_of_mul_eq_one_left
+      apply Subtype.ext
+      change Matrix.diagonal ![-1, -1, 1] * Matrix.diagonal ![-1, -1, 1] = 1
+      rw [Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
+      congr 1
+      ext i
+      fin_cases i <;> simp
+    apply Subtype.ext
+    change g.val * Matrix.single 0 2 1 * (g⁻¹).val = -Matrix.single 0 2 1
+    rw [hg]
+    change Matrix.diagonal ![-1, -1, 1] * Matrix.single 0 2 1 * Matrix.diagonal ![-1, -1, 1] = _
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [Matrix.mul_diagonal]
+  · have h1 := congrArg (fun M : TracelessMatrix 3 => M.val 0 2) h
+    simp at h1
 
 end PhysProof
 
@@ -972,7 +1033,9 @@ namespace PhysProof
 assert_no_sorry LieGroupRep
 assert_no_sorry LieGroupRep.schurs_lemma
 assert_no_sorry LieGroupRep.schurs_lemma_endo
-assert_no_sorry adjointRep
+assert_no_sorry adjointRepSU
+assert_no_sorry finrank_tracelessMatrix
+assert_no_sorry gluonRep_nontrivial
 assert_no_sorry antiFundamentalRepSU
 assert_no_sorry fundamentalRepSU
 assert_no_sorry fundamentalRepSU_irreducible
