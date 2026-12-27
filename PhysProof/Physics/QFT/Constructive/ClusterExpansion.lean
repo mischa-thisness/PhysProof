@@ -13,7 +13,7 @@ import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Linter
 
-/-! Cluster Expansion — Cluster (Mayer) expansion for lattice gauge theory — exponential decay of connected correlations. -/
+/-! Cluster Expansion — The Dobrushin-Sokal and Gruber-Kunz criteria for abstract lattice and polymer gases, with elementary bounds on finite activity sums. No gauge theory is treated. -/
 
 namespace PhysProof.ClusterExpansion
 

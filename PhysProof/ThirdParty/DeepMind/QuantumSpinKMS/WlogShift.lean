@@ -22,7 +22,7 @@ module
 
 public import PhysProof.ThirdParty.DeepMind.QuantumSpinKMS.ClusterOperators
 
-/-! Without-Loss-of-Generality Non-Positive Interaction Shift — Implements the without-loss-of-generality shift `v_x ≤ 0` of Section 2.1 (`sec:setup`) and its. -/
+/-! Without-Loss-of-Generality Non-Positive Interaction Shift — Implements the shift to `v_x ≤ 0` of Section 2.1 of arXiv:2508.15907v1: on-site terms stay gapped and the relative form bound at most doubles. -/
 
 public section
 

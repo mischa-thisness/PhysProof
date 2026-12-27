@@ -1,7 +1,7 @@
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Util.ZeroAxiomKit
 
-/-! 4D CartPole Q4.11 Polytope CROWN Cert — Pure CIC_0 Aff4 contraction replay and negative controls. -/
+/-! 4D CartPole Q4.11 Polytope CROWN Cert — Pure CIC_0 Aff4 contraction replay on sample boxes and negative controls. -/
 
 namespace PhysProof.NeuralControl.KernelReplay.CartPole4DCert
 
@@ -3655,7 +3655,7 @@ theorem cartpole_tree_structure_ok :
     checkTreeGeometry4 cartpoleSpec.ballZ cartpoleSpec.domainZ cartpoleCertTree = true :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
-theorem cartpole4d_crown_e4_certificate :
+theorem cartpole4d_crown_certificate :
     32 * cartpoleSpec.rhoQ20 = 31 * qScale ∧
     computePz cartpoleSpec.tMat cartpoleSpec.pMat = cartpolePz ∧
     checkSpecValid4WithPz cartpoleSpec cartpolePz = true ∧
@@ -3679,6 +3679,6 @@ assert_zero_axioms cartpole_1lsb_bias_tamper_rejected
 assert_zero_axioms cartpole_1lsb_weight_tamper_rejected
 assert_zero_axioms cartpole_passive_u0_rejected
 assert_zero_axioms cartpole_tree_structure_ok
-assert_zero_axioms cartpole4d_crown_e4_certificate
+assert_zero_axioms cartpole4d_crown_certificate
 
 end PhysProof.NeuralControl.KernelReplay.CartPole4DCert

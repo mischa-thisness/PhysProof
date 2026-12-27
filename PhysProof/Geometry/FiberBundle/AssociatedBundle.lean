@@ -2,7 +2,7 @@ import PhysProof.Geometry.FiberBundle.PrincipalBundle
 import PhysProof.Geometry.FiberBundle.Connection
 import Mathlib.Util.AssertNoSorry
 
-/-! Associated Bundle — Associated vector bundles P x_G F for representing matter fields. -/
+/-! Associated Bundle, Simplified Model — The total space is the plain product P × F, not the quotient by G, and sections are functions M → F. They match equivariant maps P → F through a chosen section, without continuity. -/
 
 noncomputable section
 

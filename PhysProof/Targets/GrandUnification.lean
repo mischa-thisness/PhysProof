@@ -20,7 +20,7 @@ import PhysProof.Algebra.LieGroup.SOConnectivity
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! THE Grand Unified Proof — formal statement that the Yang-Mills mass gap theorem, GUT structure, and It from Bit self-reference form a coherent mathematical framework. -/
+/-! GUT conjunctions — SU(5) and Spin(10) embeddings and anomaly cancellation, listed next to a Yang-Mills mass gap that is assumed (by axiom or hypothesis). No unification is proved. -/
 
 noncomputable section
 
@@ -298,9 +298,7 @@ theorem grand_unified_bootstrap :
     ⟨by decide, fun spec fuel hfuel => it_from_bit spec fuel hfuel⟩,
     BekensteinVerificationBoundHolds.placeholder⟩
 
-theorem grand_unified_proof_su5_unconditional
-    (v : ℝ) (hv : v ≠ 0)
-    (f : StandardModelGaugeGroup ≃* (vevStabilizer v hv)) :
+theorem su5_embedding_anomaly_stabilizer_with_mass_gap_axiom :
     (∃ (ι : StandardModelGroup →* SU5) (hker : SMKernel ≤ ι.ker),
       Function.Injective (QuotientGroup.lift SMKernel ι hker)) ∧
     /- 2. Anomaly cancellation (genuine SU(5) 5̄ ⊕ 10 representation-theoretic cancellation) -/
@@ -313,13 +311,13 @@ theorem grand_unified_proof_su5_unconditional
         Papers.arxiv_2205_03428.cubicTrace (Papers.arxiv_2205_03428.suAntiFundRep 5) X X X ≠ 0)) ∧
     /- 3. Mass gap (Clay Millennium Prize) -/
     WilsonContinuum.HasYangMillsFields SU5 ∧
-    (∃ (v' : ℝ) (hv' : v' ≠ 0),
-       Nonempty (StandardModelGaugeGroup ≃* (vevStabilizer v' hv'))) ∧
+    (∀ (v : ℝ) (hv : v ≠ 0),
+       Nonempty (StandardModelGaugeGroup ≃* (vevStabilizer v hv))) ∧
     ((5 : ℕ) ^ 2 - 1 = 24) :=
   ⟨⟨inclSM, smKernel_le_inclSM_ker, inclSM_quotient_injective⟩,
    anomaly_cancels_su5,
-   yang_mills_existence_and_mass_gap_unconditional SU5,
-   ⟨v, hv, ⟨f⟩⟩,
+   yang_mills_existence_and_mass_gap_of_axiom SU5,
+   fun v hv => ⟨stabilizer_is_standard_model v hv⟩,
    su5_dim⟩
 
 theorem grand_unified_proof_spin10_unconditional :
@@ -332,16 +330,16 @@ theorem grand_unified_proof_spin10_unconditional :
   ⟨baez_huerta_commutative,
    spinor_dim_formula,
    anomaly_cancels_spin10_spinor,
-   yang_mills_existence_and_mass_gap_unconditional Spin10,
+   yang_mills_existence_and_mass_gap_of_axiom Spin10,
    spinor_su5_decomposition⟩
 
 theorem mass_gap_universality_unconditional :
     WilsonContinuum.HasYangMillsFields (Matrix.specialUnitaryGroup (Fin 3) ℂ) ∧
     WilsonContinuum.HasYangMillsFields SU5 ∧
     WilsonContinuum.HasYangMillsFields Spin10 :=
-  ⟨yang_mills_existence_and_mass_gap_unconditional _,
-   yang_mills_existence_and_mass_gap_unconditional SU5,
-   yang_mills_existence_and_mass_gap_unconditional Spin10⟩
+  ⟨yang_mills_existence_and_mass_gap_of_axiom _,
+   yang_mills_existence_and_mass_gap_of_axiom SU5,
+   yang_mills_existence_and_mass_gap_of_axiom Spin10⟩
 
 theorem grand_unified_bootstrap_unconditional :
     WilsonContinuum.HasYangMillsFields (Matrix.specialUnitaryGroup (Fin 3) ℂ) ∧
@@ -364,7 +362,7 @@ theorem grand_unified_bootstrap_unconditional :
           bfRunOnInput gapDetectorUnaryAST (encodeUnary spec) fuel =
             some [1])) ∧
     BekensteinVerificationBoundHolds :=
-  ⟨yang_mills_existence_and_mass_gap_unconditional _,
+  ⟨yang_mills_existence_and_mass_gap_of_axiom _,
     anomaly_cancels_su5,
     ⟨by decide, fun spec fuel hfuel => it_from_bit spec fuel hfuel⟩,
     BekensteinVerificationBoundHolds.placeholder⟩
@@ -377,7 +375,7 @@ assert_no_sorry grand_unified_proof_su5
 assert_no_sorry grand_unified_bootstrap
 assert_no_sorry grand_unified_bootstrap_unconditional
 assert_no_sorry grand_unified_proof_spin10_unconditional
-assert_no_sorry grand_unified_proof_su5_unconditional
+assert_no_sorry su5_embedding_anomaly_stabilizer_with_mass_gap_axiom
 assert_no_sorry mass_gap_universality_unconditional
 assert_pure_kernel BekensteinVerificationBoundHolds
 assert_pure_kernel BekensteinVerificationBoundHolds.placeholder

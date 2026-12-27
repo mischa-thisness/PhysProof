@@ -5,7 +5,7 @@ import Mathlib.Algebra.Order.Floor.Defs
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Shannon's noiseless source-coding theorem in bits — H ≤ L < H+1. -/
+/-! Shannon's noiseless source-coding theorem in bits — H ≤ L < H+1. If q has zeros, `shannonCode q` gives length 0 there and is no prefix code; `mismatched_length_ge` still holds. -/
 
 set_option linter.style.longLine false
 

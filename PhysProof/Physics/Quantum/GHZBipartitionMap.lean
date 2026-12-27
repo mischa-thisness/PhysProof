@@ -1,6 +1,6 @@
 import PhysProof.Physics.Quantum.GHZFidelityWitness
 
-/-! GHZ — explicit maps for every nontrivial cut — Constructs computational-basis cut isometries for finite qubit registers and derives the balanced GHZ Schmidt identity for every. -/
+/-! GHZ, Explicit Maps for Every Nontrivial Cut — Cut isometries for finite qubit registers put the GHZ state in balanced Schmidt form for every nontrivial cut, so its fidelity with mixtures of products across such cuts is at most 1/2. -/
 
 set_option linter.style.longLine false
 

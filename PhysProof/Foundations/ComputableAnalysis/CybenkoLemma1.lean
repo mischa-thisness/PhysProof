@@ -7,7 +7,7 @@ import Mathlib.Topology.ContinuousMap.Compact
 import PhysProof.Targets.NeuralVerification
 import PhysProof.Util.AssertPureKernel
 
-/-! Cybenko 1989 Lemma 1 — the ReLU discriminatory property — This file is the in-house build named in `PhysProof/Axioms/MathLibDebt.lean` as the second prerequisite. -/
+/-! ReLU analogue of Cybenko 1989 Lemma 1 — Equal Jordan mass on closed half-spaces, then the ReLU discriminatory property (mu = 0), for compactly supported signed measures. -/
 
 namespace PhysProof.CybenkoLemma1
 

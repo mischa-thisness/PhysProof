@@ -3,7 +3,7 @@ import PhysProof.Physics.QFT.Constructive.GibbsDensityIntegral
 import PhysProof.Physics.QFT.Constructive.LoopObservableNondegenerate
 import Mathlib.Probability.Moments.Variance
 
-/-! Positive variances of actual local Wilson observables — A continuous nonconstant real observable on a finite SU(N) configuration space has strictly positive variance under. -/
+/-! Positive Variances of Local Wilson Observables — A continuous nonconstant real observable on a finite SU(N) configuration space has strictly positive variance under the Wilson Gibbs law at every real coupling. -/
 
 noncomputable section
 namespace PhysProof.WilsonTorusNondegenerate

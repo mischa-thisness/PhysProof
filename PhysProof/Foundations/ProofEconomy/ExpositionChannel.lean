@@ -4,7 +4,7 @@ import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Exposition as a Difficulty Channel — Exposition as a channel carrying (or destroying) the difficulty profile of a proof. Companion paper: Proof Indigestion, Compiled, §5. -/
+/-! Exposition as a Difficulty Channel — A cross-entropy reading cost (Proof Indigestion, Compiled, §5). It is at least the entropy only if the exposition gives everything positive probability. -/
 
 set_option linter.style.longLine false
 

@@ -9,7 +9,7 @@ import PhysProof.Analysis.UnboundedOperator.Adjoint
 import PhysProof.Physics.QFT.FreeField.ScalarField
 import Mathlib.Util.AssertNoSorry
 
-/-! Schrodinger Eq. — i hbar d psi/dt = H psi as a consequence of Stone's theorem for unitary time evolution. -/
+/-! Schrodinger Equation — i ħ dψ/dt = Hψ from Stone's theorem for unitary time evolution. `hydrogen_hamiltonian_selfadjoint_unconditional` only says that some self-adjoint operator exists, not that hydrogen's is one. -/
 
 namespace PhysProof
 

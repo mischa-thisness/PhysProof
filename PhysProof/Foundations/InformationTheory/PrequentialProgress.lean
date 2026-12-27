@@ -4,7 +4,7 @@ import PhysProof.Foundations.InformationTheory.JointDistribution
 import PhysProof.Foundations.InformationTheory.BayesMixture
 import PhysProof.Foundations.InformationTheory.CompressionProgress
 
-/-! Prequential Progress (per-symbol codes, dark room) — Compression-progress reward for a learner that codes its own growing history symbol by symbol. -/
+/-! Prequential Progress (per-symbol codes, dark room) — Compression-progress reward for a learner coding its own history. As log 0 = 0, a model that calls seen symbols impossible also earns reward. -/
 
 set_option linter.style.longLine false
 

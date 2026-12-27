@@ -15,7 +15,7 @@
 - **Tags:** `PP-0037`, `PP-0039`, `PP-0157`, `PP-0158`, `PP-0159`, `PP-0233`
 - **Est. Sessions:** `0` · **Colab CU:** `0`
 - *Needs:* `P2.1`
-- **Done criteria:** Landed clean-room `CC0-1.0` `PhysProof/Foundations/QuantumCrypto/RenyiPrivacyAmplification.lean` (`4,383` LOC, `0` sorry, `28/28` `assert_pure_kernel`, `PP-0039` `grade := whole`, `PP-0233`, closing `5/5` QIP 2027 Mission `#166` theorems) and retired `QuantumDarwinism.strong_qd_implies_approx_sbs` (`74 -> 72` live axioms), passing `RootGates` + blind 3-mode `/lean-audit`.
+- **Done criteria:** Landed clean-room `CC0-1.0` `PhysProof/Foundations/QuantumCrypto/RenyiPrivacyAmplification.lean` (`4,383` LOC, `0` sorry, `28/28` `assert_pure_kernel`, `PP-0039` `grade := clauses`, `PP-0233`, closing `5/5` QIP 2027 Mission `#166` theorems) and retired `QuantumDarwinism.strong_qd_implies_approx_sbs` (`74 -> 72` live axioms), passing `RootGates` + blind 3-mode `/lean-audit`.
 
 ## 3. [ ] Upstream Clean-Room PhysProof/QuantumInfo Slices (`T1-4` -> Physlib & TauCeti)
 - **Tags:** `PP-0103`, `PP-0126`, `PP-0127`

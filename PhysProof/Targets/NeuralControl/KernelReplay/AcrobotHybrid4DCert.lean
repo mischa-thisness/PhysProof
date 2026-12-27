@@ -1,7 +1,7 @@
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Util.ZeroAxiomKit
 
-/-! 4D Hybrid Acrobot Q4.11 Polytope CROWN Cert — Pure CIC_0 global energy-pumping handoff and upright Aff4 contraction replay. -/
+/-! 4D Hybrid Acrobot Q4.11 Polytope CROWN Cert — Pure CIC_0 energy-tile checks, catch box, Aff4 tiling and one replayed decrease box. -/
 
 namespace PhysProof.NeuralControl.KernelReplay.AcrobotHybrid4DCert
 
@@ -1946,7 +1946,7 @@ theorem acrobot_tree_geometry_ok :
     checkTreeGeometry4 acrobotSpec.ballZ acrobotSpec.domainZ acrobotCertTree = true :=
   (geom_split_congr 0 (-41943) (b := acrobotSpec.domainZ) rfl (geom_bisect_congr 1 (b := acrobotBox0) rfl acrobotSub0_geom acrobotSub1_geom) (geom_split_congr 0 41943 (b := acrobotBox1) rfl (geom_split_congr 1 (-41943) (b := acrobotBox4) rfl acrobotSub2_geom acrobotSub3_geom) (geom_bisect_congr 1 (b := acrobotBox5) rfl acrobotSub4_geom acrobotSub5_geom)))
 
-theorem acrobot_hybrid4d_crown_e4_certificate :
+theorem acrobot_hybrid4d_crown_certificate :
     32 * acrobotSpec.rhoQ20 = 31 * qScale ∧
     128 * energyRho = 127 * qScale ∧
     isQ411Int energyKPump = true ∧
@@ -1995,6 +1995,6 @@ assert_zero_axioms acrobot_1lsb_weight_tamper_rejected
 assert_zero_axioms acrobot_passive_u0_rejected
 assert_zero_axioms acrobot_tree_stats_ok
 assert_zero_axioms acrobot_tree_geometry_ok
-assert_zero_axioms acrobot_hybrid4d_crown_e4_certificate
+assert_zero_axioms acrobot_hybrid4d_crown_certificate
 
 end PhysProof.NeuralControl.KernelReplay.AcrobotHybrid4DCert

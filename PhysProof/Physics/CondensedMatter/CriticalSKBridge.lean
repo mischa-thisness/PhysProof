@@ -1,7 +1,7 @@
 import OAI.MathematicalPhysics.CriticalSK.Main
 import PhysProof.Util.AssertPureKernel
 
-/-! Critical Sherrington-Kirkpatrick Glauber Mixing Bridge — High-probability n^(2/3) continuous and n^(5/3) discrete mixing lower bounds and natural Rayleigh scaling. -/
+/-! Critical Sherrington-Kirkpatrick Glauber Mixing Bridge — High-probability n^(2/3-eps) continuous and n^(5/3-eps) discrete mixing lower bounds for every eps > 0, and natural Rayleigh scaling. -/
 
 namespace PhysProof.Physics.CondensedMatter.CriticalSK
 

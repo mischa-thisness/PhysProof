@@ -7,7 +7,7 @@ import PhysProof.Foundations.InformationThermodynamics.WassersteinLandauerBridge
 import PhysProof.Foundations.AlgorithmicInfo.AsymptoticTwoPartMDL
 import PhysProof.Foundations.Interpretability.ParetoMDL
 
-/-! Physical Description Length — Three-channel erasure, Wasserstein-2 layer-clock transport, and register-retention AM-GM dissipation floor with finite thermodynamic-MDL Pareto optimum. -/
+/-! Physical Description Length — A defined cost with an erase, a transport and a holding term, its AM-GM minimum over the layer time, and a Pareto optimum against code length. The transport distance is a free number. -/
 
 set_option linter.style.longLine false
 

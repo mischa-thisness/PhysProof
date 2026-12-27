@@ -14,7 +14,7 @@ public import Mathlib.LinearAlgebra.BilinearForm.Properties
 
 import Mathlib.LinearAlgebra.Dimension.Free
 
-/-! Complex, Para-Complex, Pseudo-Riemannian, and Symplectic Lie Algebras — Coordinate-free algebraic geometry of bilinear brackets `bracket : G →ₗ[R] G →ₗ[R] G` over. -/
+/-! Complex, Para-Complex, Pseudo-Riemannian, and Symplectic Lie Algebras — Coordinate-free theory of these structures for bilinear brackets `bracket : G →ₗ[R] G →ₗ[R] G` over a commutative ring. -/
 
 @[expose] public section
 

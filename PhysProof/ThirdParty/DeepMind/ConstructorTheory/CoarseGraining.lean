@@ -26,7 +26,7 @@ public import Mathlib.Order.Antichain
 public import PhysProof.ThirdParty.DeepMind.ConstructorTheory.ConceivableTasks
 import Mathlib.Tactic.FinCases
 
-/-! Attributes as States and Coarse-Grained Process Theories — Formalization of Section 4 ("Attributes as states", `arXiv:2401.05364v1`, lines 448–620) under. -/
+/-! Attributes as States and Coarse-Grained Process Theories — Formalizes Section 4 of arXiv:2401.05364v1: tasks between sets of attributes, their coarse-grained category, and counterexamples to naive composition. -/
 
 public section
 namespace Papers.arxiv_2401_05364

@@ -1,7 +1,7 @@
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Util.ZeroAxiomKit
 
-/-! CMS Dimuon U(1)_{B-L} Cert — Init-only E3.5 background-free Poisson and Drell-Yan CL_s on bins tallied outside the kernel. -/
+/-! CMS dimuon counts — Init-only E3.5 background-free Poisson and Drell-Yan CL_s checks on bins tallied outside the kernel. The U(1)_{B-L} charges are only checked to be nonzero; no Z' signal is modelled. -/
 
 namespace PhysProof.Validation.RawData.CmsDimuonBMinusLCert
 

@@ -46,9 +46,10 @@ headline_scope PhysProof.Analysis.Measure.BrenierStability.brenier_one_third_sta
 
 headline_scope PhysProof.Analysis.Measure.FKCRT.finite_fk_maps_converge_to_brownian_crt
   (pillar := "many-body-condensed")
-  (source := "OpenAI Math (2026): Gromov-Hausdorff-Prokhorov convergence of supercritical (q > 4) finite Fortuin-Kasteleyn weighted planar maps to the Brownian excursion CRT.")
-  (grade := clauses "q > 4 supercritical FK-CRT regime only; excludes q <= 4")
+  (source := "OpenAI Math (2026): Gromov-Hausdorff-Prokhorov convergence of finite planar maps with self-dual (critical) Fortuin-Kasteleyn weights and q > 4 to the Brownian excursion CRT.")
+  (grade := clauses "q > 4, self-dual FK weight only; excludes q <= 4")
   (axioms := [])
+  (not_verified := "Edge weights away from the self-dual point, q <= 4, the value of the scale c, and a rate of convergence.")
 
 headline_scope PhysProof.Analysis.Measure.RokhlinMixing.mixing_all_finite_orders
   (pillar := "operator-spectral")
@@ -64,7 +65,7 @@ headline_scope PhysProof.Analysis.Measure.SelfSimilarDimension.entropy_rate_dime
 
 headline_scope PhysProof.Analysis.Measure.StronglyRayleighDPP.countable_positive_contraction_dpp_exists_unique
   (pillar := "operator-spectral")
-  (source := "OpenAI Math (2026): existence and uniqueness of determinantal point processes for all positive-contraction kernels on countable index sets.")
+  (source := "Macchi (1975), Soshnikov (2000), Lyons (2003): a positive-contraction kernel has exactly one determinantal law; here on any index set. Lean proof via openai/math (2026).")
   (grade := whole)
   (axioms := [])
 
@@ -100,9 +101,10 @@ headline_scope PhysProof.Foundations.Complexity.Logspace.exact_logarithmic_space
 
 headline_scope PhysProof.Foundations.Complexity.MemoryPrecision.memory_precision_cube_sample_lower_bound
   (pillar := "compute-info-silicon")
-  (source := "OpenAI Math (2026): exponentially small high-precision (eps <= 1/10) streaming noiseless Gaussian linear learning success under memory M <= d^2.")
-  (grade := clauses "noiseless Gaussian linear stream, M<=d^2, eps<=1/10 only")
+  (source := "OpenAI Math (2026): noiseless Gaussian linear streams, M <= d^2 bits, eps <= 1/10: success >= 2/3 on every signal needs T >= c d log(1/eps). Also a cube-prior bound on success, for few samples.")
+  (grade := clauses "M<=d^2, eps<=1/10, d>=d_0; success bound: small T, eps")
   (axioms := [])
+  (not_verified := "d_0, D and c only shown to exist. The success bound is trivial once D^(4(B+1)) eps >= 1, where B is about 8T/d. Uniform prior: sibling theorem.")
 
 headline_scope PhysProof.Foundations.Complexity.QACParity.qac_parity_lower_bound
   (pillar := "quantum-info")
@@ -130,7 +132,7 @@ headline_scope PhysProof.Foundations.QuantumCrypto.ZeroKey.explicit_zero_distill
 
 headline_scope PhysProof.Physics.Classical.CoulombTransport.coulomb_counterexample_and_equal_infima
   (pillar := "classical-pde")
-  (source := "OpenAI Math (2026): explicit 3D density counterexample to Monge-type optimality in multi-marginal Coulomb optimal transport with equal Monge and Kantorovich infima.")
+  (source := "OpenAI Math (2026): some smooth, compactly supported density on R^3 has an optimal plan but no Monge optimizer for the 3-marginal Coulomb cost, with equal Monge and Kantorovich infima.")
   (grade := whole)
   (axioms := [])
 
@@ -142,7 +144,7 @@ headline_scope PhysProof.Symplectic.SymmetricPolar.symmetric_polar_gromov_width
 
 headline_scope PhysProof.Physics.CondensedMatter.CriticalSK.critical_mixing_lower_bounds
   (pillar := "many-body-condensed")
-  (source := "OpenAI Math (2026): high-probability n^(2/3) continuous and n^(5/3) discrete Glauber mixing time lower bounds for the critical Sherrington-Kirkpatrick model.")
+  (source := "OpenAI Math (2026): for every eps > 0, high-probability n^(2/3-eps) continuous and n^(5/3-eps) discrete Glauber mixing time lower bounds for the critical Sherrington-Kirkpatrick model.")
   (grade := whole)
   (axioms := [])
 
@@ -166,15 +168,17 @@ headline_scope PhysProof.Physics.QFT.VertexAlgebraNet.strongly_rational_voa_conf
 
 headline_scope PhysProof.EntangledGames.threshold_parallel_repetition
   (pillar := "quantum-info")
-  (source := "OpenAI Math (2026): unconditional exponential threshold parallel-repetition bound bridged directly onto native PhysProof.EntangledGames.")
+  (source := "OpenAI Math (2026), released Lean theorem: entangled players win at least a fraction omega + delta of k parallel rounds with chance at most exp(-c delta^13 k/(1 + log(|A||B|))), c > 0 universal.")
   (grade := whole)
   (axioms := [])
+  (not_verified := "The better rate delta^5 of OpenAI's paper on the same theorem, and a stated value for the constant c.")
 
 headline_scope PhysProof.GridQuantumState.uniform_subvolume_square
   (pillar := "quantum-info")
-  (source := "OpenAI Math (2026): unconditional 2D gapped square-box entanglement subvolume law S(Omega_box) <= C * n^(1+e) bridged directly onto PhysProof.GridQuantumState.")
-  (grade := clauses "2D gapped subvolume S<=C*n^(1+e) only; not O(n) area law")
+  (source := "OpenAI Math (2026): for 2D grid Hamiltonians with a uniform gap, some C and some e < 1 (set by q, J and the gap) bound square-box ground-state entropy by C * n^(1+e).")
+  (grade := clauses "2D gapped S<=C*n^(1+e), some e<1; not O(n) area law")
   (axioms := [])
+  (not_verified := "The area law S <= C*n, the bound for every small e (the proof's e is within 1e-60 of 1), useful constants, and regions other than square boxes.")
 
 assert_headline_scope_count 23
 
@@ -186,7 +190,7 @@ info:
 
 add_to_phys_tag "PP-0182" "Brenier 1/3 stability" PhysProof.Analysis.Measure.BrenierStability.brenier_one_third_stability
 add_to_phys_tier kernel_pure "operator-spectral" PhysProof.Analysis.Measure.BrenierStability.brenier_one_third_stability
-add_to_lit_ref BIB "OpenAIMath2026" "Sharp 1/3 W2 Holder" PhysProof.Analysis.Measure.BrenierStability.brenier_one_third_stability
+add_to_lit_ref BIB "OpenAIMath2026" "1/3 W2 Holder bound" PhysProof.Analysis.Measure.BrenierStability.brenier_one_third_stability
 
 add_to_phys_tag "PP-0183" "FK planar maps -> CRT" PhysProof.Analysis.Measure.FKCRT.finite_fk_maps_converge_to_brownian_crt
 add_to_phys_tier kernel_pure "many-body-condensed" PhysProof.Analysis.Measure.FKCRT.finite_fk_maps_converge_to_brownian_crt
@@ -254,7 +258,7 @@ add_to_lit_ref BIB "OpenAIMath2026" "Gromov width K x K*" PhysProof.Symplectic.S
 
 add_to_phys_tag "PP-0202" "Critical SK mixing" PhysProof.Physics.CondensedMatter.CriticalSK.critical_mixing_lower_bounds
 add_to_phys_tier kernel_pure "many-body-condensed" PhysProof.Physics.CondensedMatter.CriticalSK.critical_mixing_lower_bounds
-add_to_lit_ref BIB "OpenAIMath2026" "n^(2/3) & n^(5/3) lower" PhysProof.Physics.CondensedMatter.CriticalSK.critical_mixing_lower_bounds
+add_to_lit_ref BIB "OpenAIMath2026" "n^(2/3-e) & n^(5/3-e) lb" PhysProof.Physics.CondensedMatter.CriticalSK.critical_mixing_lower_bounds
 
 add_to_phys_tag "PP-0203" "d>=3 Heisenberg KMS" PhysProof.Physics.CondensedMatter.HeisenbergKMS.spontaneous_magnetization
 add_to_phys_tier kernel_pure "many-body-condensed" PhysProof.Physics.CondensedMatter.HeisenbergKMS.spontaneous_magnetization
@@ -270,11 +274,11 @@ add_to_lit_ref BIB "OpenAIMath2026" "CKLW strong locality" PhysProof.Physics.QFT
 
 add_to_phys_tag "PP-0207" "Entangled parallel rep" PhysProof.EntangledGames.threshold_parallel_repetition
 add_to_phys_tier kernel_pure "quantum-info" PhysProof.EntangledGames.threshold_parallel_repetition
-add_to_lit_ref BIB "OpenAIMath2026" "Native PhysProof bound" PhysProof.EntangledGames.threshold_parallel_repetition
+add_to_lit_ref BIB "OpenAIMath2026" "Vendored OpenAI proof" PhysProof.EntangledGames.threshold_parallel_repetition
 
 add_to_phys_tag "PP-0208" "2D gapped subvolume" PhysProof.GridQuantumState.uniform_subvolume_square
 add_to_phys_tier kernel_pure "quantum-info" PhysProof.GridQuantumState.uniform_subvolume_square
-add_to_lit_ref BIB "OpenAIMath2026" "Square-box S<=C*n^(1+e)" PhysProof.GridQuantumState.uniform_subvolume_square
+add_to_lit_ref BIB "OpenAIMath2026" "S<=C*n^(1+e), some e<1" PhysProof.GridQuantumState.uniform_subvolume_square
 
 assert_phys_tags_unique
 verify_all_phys_tier_kernel_pure

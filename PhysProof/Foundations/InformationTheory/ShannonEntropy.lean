@@ -4,7 +4,7 @@ import Mathlib.Analysis.Convex.Jensen
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Shannon Entropy — Classical Shannon entropy H = -Σ p log p as expected surprisal; bounds 0 ≤ H ≤ log n (uniform maximizes). -/
+/-! Shannon Entropy — Classical entropy H = -Σ p log p with 0 ≤ H ≤ log n (uniform maximizes). As log 0 = 0 in Lean, `infoContent` of an outcome with probability 0 is 0, not infinite. -/
 
 namespace PhysProof.InformationTheory
 

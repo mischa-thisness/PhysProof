@@ -4,7 +4,7 @@ import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import PhysProof.Util.AssertPureKernel
 
-/-! Response of the actual finite Wilson probability law — Establishes that for a fixed bounded measurable real observable, differentiating its expectation with respect to the coupling gives minus. -/
+/-! Response of the Finite Wilson Gibbs Law — The derivative of the mean of a fixed bounded measurable observable with respect to the coupling is minus its covariance with the Wilson action. -/
 
 namespace PhysProof.WilsonGibbsResponse
 

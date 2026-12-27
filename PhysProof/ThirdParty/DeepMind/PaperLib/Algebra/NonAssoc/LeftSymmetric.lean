@@ -11,7 +11,7 @@ module
 public import Mathlib.Algebra.Lie.OfAssociative
 public import Mathlib.Algebra.NonAssoc.LieAdmissible.Defs
 
-/-! Left-Symmetric and Lie-Admissible Bilinear Algebras — Coordinate-free theory of arbitrary `R`-bilinear multiplications `mul : U →ₗ[R] U →ₗ[R] U` over. -/
+/-! Left-Symmetric and Lie-Admissible Bilinear Algebras — Coordinate-free theory of bilinear multiplications `mul : U →ₗ[R] U →ₗ[R] U` over a commutative ring, with examples that separate the classes. -/
 
 @[expose] public section
 

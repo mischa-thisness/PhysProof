@@ -6,7 +6,7 @@ import Mathlib.Order.Filter.Extr
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Cross-Entropy & KL Divergence — Discrete cross-entropy H(p,q) and KL divergence D_KL(p‖q), with the Gibbs inequality D_KL ≥ 0 from Real.log_le_sub_one_of_pos AND its equality. -/
+/-! Cross-Entropy & KL Divergence — H(p,q), D_KL(p‖q) and the Gibbs inequality with its equality case, for q > 0. As log 0 = 0 in Lean, a q with zeros can give D_KL < 0 or H(p,q) < H(p). -/
 
 set_option linter.style.longLine false
 

@@ -2,7 +2,7 @@ import OAI.MathematicalPhysics.PEPSSubvolume.Subvolume
 import PhysProof.Physics.Quantum.GridState
 import PhysProof.Util.AssertPureKernel
 
-/-! Grid Subvolume Entanglement Bridge — Unconditional 2D gapped square-box subvolume law `S(Ω_box) ≤ C · n^(1+e)` on `PhysProof.GridQuantumState`. -/
+/-! Grid Subvolume Entanglement Bridge — Unconditional 2D gapped square-box subvolume law `S(Ω_box) ≤ C · n^(1+e)` for some `e < 1` on `PhysProof.GridQuantumState`. -/
 
 namespace PhysProof.GridQuantumState
 

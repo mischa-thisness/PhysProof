@@ -18,7 +18,7 @@ import PhysProof.Targets.ItFromBitBridge
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Analysis.UnboundedOperator.ClampedIntegral
 
-/-! Finite Mass (m < ∞) — Formalizes `yangMillsFieldContent`, `yang_mills_existence_and_mass_gap`, `yang_mills_it_from_bit`, `yang_mills_it_from_bit_of_hasMassGap`. -/
+/-! Yang-Mills Mass Gap Target — Conditional statements of the open continuum problem, one resting on an axiom that assumes it, and a proved mass gap on each finite lattice. -/
 
 namespace PhysProof
 
@@ -118,7 +118,7 @@ axiom constructive_yang_mills_existence_axiom
     (G : Type*) [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G] :
     WilsonContinuum.YangMillsMassGapFields G
 
-theorem yang_mills_existence_and_mass_gap_unconditional
+theorem yang_mills_existence_and_mass_gap_of_axiom
     (G : Type*) [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G] :
     WilsonContinuum.HasYangMillsFields G :=
   (constructive_yang_mills_existence_axiom G).hasYangMillsFields G os_reconstruction_family
@@ -300,7 +300,7 @@ assert_no_sorry CompactSimpleLieGroup.secondCountableTopology
 assert_no_sorry yang_mills_lattice_mass_gap
 assert_no_sorry exists_gapped_wightmanTheory_yangMillsFieldContent
 assert_no_sorry yang_mills_existence_and_mass_gap
-assert_no_sorry yang_mills_existence_and_mass_gap_unconditional
+assert_no_sorry yang_mills_existence_and_mass_gap_of_axiom
 assert_no_sorry yang_mills_existence_and_mass_gap_of_existence
 assert_no_sorry YangMillsExistence.massGap
 assert_not_axiom yang_mills_existence_and_mass_gap_of_existence uses
