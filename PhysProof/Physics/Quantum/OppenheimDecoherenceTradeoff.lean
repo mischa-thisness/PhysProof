@@ -2,7 +2,7 @@ import PhysProof.QuantumInfo.Channel
 import Mathlib.LinearAlgebra.Matrix.Block
 import PhysProof.Util.AssertPureKernel
 
-/-! CQ Decoherence-Diffusion Trade-Off — Oppenheim Schur bound from CP jump kernels. -/
+/-! CQ Decoherence-Diffusion Trade-Off — D₁D₀⁻¹D₁ᴴ ≤ 2D₂ for finitely many jumps with positive rate matrices; D₀ is the sum of the rates, D₂ half their second moment. No time evolution, no fields, no gravity. -/
 
 set_option linter.style.longLine false
 set_option linter.unusedFintypeInType false
