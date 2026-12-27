@@ -13,7 +13,7 @@ PASS    PhysProof/Foundations/Metatheory/GapAudit/NonDyadicCoding.lean
 PASS    PhysProof/Foundations/Metatheory/WorkspaceNetwork.lean
 PASS    PhysProof/Targets/Grid/GridAreaLawPartial.lean
 
-passed 10, failed 0, blocked 0 (a file is blocked if a file it imports failed)  8s
+passed 10, failed 0, blocked 0 (a file is blocked if a file it imports failed)  11s
 
 
 
