@@ -71,6 +71,7 @@ theorem exists_conformal_factor {n : WithTop ℕ∞} {U : Set V} {U' : Set W} (h
     refine (((c3.contDiffAt hUx).div (c1.contDiffAt hUx) ht.ne).congr_of_eventuallyEq
       ?_).contDiffWithinAt
     filter_upwards [hev, hUx] with y hy hyU
+    change Ω y = g₂ (f y) (fderiv ℝ f y t) (fderiv ℝ f y t) / g₁ y t t
     rw [hΩ y hyU, mul_div_cancel_right₀ _ hy.ne]
   · rw [hΩ x hx]
     exact ⟨fun h => pos_of_mul_neg_left h ht.le, fun h => mul_neg_of_pos_of_neg h ht⟩
@@ -85,7 +86,8 @@ theorem conformal_factor_pos_of_finrank [FiniteDimensional ℝ V] (hd : 3 ≤ Mo
 
 noncomputable def minkowskiForm (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E] :
     (ℝ × E) →L[ℝ] (ℝ × E) →L[ℝ] ℝ :=
-  (innerSL ℝ).bilinearComp (ContinuousLinearMap.snd ℝ ℝ E) (ContinuousLinearMap.snd ℝ ℝ E) -
+  (innerSL ℝ : E →L[ℝ] E →L[ℝ] ℝ).bilinearComp (ContinuousLinearMap.snd ℝ ℝ E)
+    (ContinuousLinearMap.snd ℝ ℝ E) -
     (ContinuousLinearMap.mul ℝ ℝ).bilinearComp (ContinuousLinearMap.fst ℝ ℝ E)
       (ContinuousLinearMap.fst ℝ ℝ E)
 
