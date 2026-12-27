@@ -192,8 +192,8 @@ theorem abs_entropy_mul_area_le (h : IsFMWGenerator GN Λ A θ σ2 T s) {t : ℝ
 theorem hasDerivAt_potential (h : IsFMWGenerator GN Λ A θ σ2 T s) {t : ℝ} (ht : t ∈ Ioo 0 Λ) :
     HasDerivAt (fun x => (-(Λ - x) * (θ x / 2 * √(A x)) - √(A x)) / (4 * GN))
       ((Λ - t) * ((4 * Real.pi * GN * T t + σ2 t / 2) * √(A t)) / (4 * GN)) t := by
-  have h1 : HasDerivAt (fun x => -(Λ - x)) 1 t := by
-    simpa using ((hasDerivAt_id t).const_sub Λ).neg
+  have h1 : HasDerivAt (fun x => -(Λ - x)) 1 t :=
+    ((hasDerivAt_id' t).const_sub Λ).fun_neg.congr_deriv (neg_neg 1)
   have h2 := ((h1.mul (h.hasDerivAt_deriv_sqrt_area ht)).sub
     (h.hasDerivAt_sqrt_area ht)).div_const (4 * GN)
   refine h2.congr_deriv ?_
