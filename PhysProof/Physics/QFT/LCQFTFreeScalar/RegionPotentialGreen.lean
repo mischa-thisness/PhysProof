@@ -400,6 +400,13 @@ theorem regionPotential_pair_symm (f g : regionTestSubmodule U) (u : regionSmoot
     · rw [extendZero_notMem U _ hp, extendZero_notMem U _ hp, mul_zero, mul_zero]
   exact greenSystem_pair_potential_symm G q u f g hg hm
 
+theorem regionPotential_pair_choose (f : regionTestSubmodule U) (u : regionSmoothSubmodule U)
+    (h : ∃ g : (regionGreenSystem U).TestFn, (regionGreenSystem U).toSmooth g =
+      regionPotentialP U V hV ((regionGreenSystem U).toSmooth f)) :
+    (regionGreenSystem U).pair f (regionPotentialP U V hV u) =
+      (regionGreenSystem U).pair h.choose u :=
+  regionPotential_pair_symm U V hV f h.choose u h.choose_spec
+
 variable (hret : PotentialSolvableRet) (hadv : PotentialSolvableAdv)
 
 def regionPotentialGreenSystem : GreenHyperbolicSystem U.toGlobHypSpacetime :=
@@ -442,7 +449,7 @@ def regionPotentialGreenSystem : GreenHyperbolicSystem U.toGlobHypSpacetime :=
       exact ⟨y, hy, hpx⟩
     pair_P_symm := by
       intro f u
-      exact regionPotential_pair_symm U V hV f _ u (Exists.choose_spec _) }
+      exact regionPotential_pair_choose U V hV f u _ }
 
 theorem regionPotentialGreenSystem_P_apply (u : regionSmoothSubmodule U) (x : U.carrier) :
     ((regionPotentialGreenSystem U V hV hret hadv).P u : regionSmoothSubmodule U).val x =
