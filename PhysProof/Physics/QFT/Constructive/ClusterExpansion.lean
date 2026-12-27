@@ -104,46 +104,23 @@ theorem cluster_expansion_convergence {γ : Type*} [PolymerType γ]
   linarith [abs_nonneg (model.activity p),
             mul_le_mul_of_nonneg_left hexp (abs_nonneg (model.activity p))]
 
-noncomputable def polymerDistance {γ : Type*} [PolymerType γ]
-    (_X _Y : Finset γ) : ℝ :=
-  1
-
-theorem cluster_expansion_exponentialDecay {γ : Type*}
-    [DecidableEq γ] [PolymerType γ]
-    (model : PolymerModel γ) (_kp : KoteckyPreissCondition model)
-    (m : ℝ) (hm : 0 < m)
+theorem pressure_le_card_mul_exp {γ : Type*} [PolymerType γ]
+    (model : PolymerModel γ) (m : ℝ) (hm : 0 < m)
     (hactivities : ∀ (p : γ),
       |model.activity p| ≤ Real.exp (-m * ↑(PolymerType.size p)))
-    (X Y : Finset γ) (d : ℝ) (_hd : 0 < d)
-    (_hdist : d ≤ polymerDistance X Y) :
-    ∃ (C : ℝ), 0 < C ∧
-      pressure model (X ∪ Y) ≤ C * Real.exp (-m * d) := by
-  refine ⟨max 1 ↑(X ∪ Y).card,
-    lt_max_of_lt_left one_pos, ?_⟩
-  have hd1 : d ≤ 1 := _hdist
+    (polymers : Finset γ) :
+    pressure model polymers ≤ (polymers.card : ℝ) * Real.exp (-m) := by
   unfold pressure
-  calc ∑ p ∈ X ∪ Y, |model.activity p|
-      ≤ ∑ _p ∈ X ∪ Y, Real.exp (-m) := by
+  calc ∑ p ∈ polymers, |model.activity p|
+      ≤ ∑ _p ∈ polymers, Real.exp (-m) := by
         apply Finset.sum_le_sum
         intro p _
-        calc |model.activity p|
-            ≤ Real.exp (-m * ↑(PolymerType.size p)) :=
-              hactivities p
-          _ ≤ Real.exp (-m) := by
-              apply Real.exp_le_exp_of_le
-              have : (1 : ℝ) ≤ ↑(PolymerType.size p) :=
-                Nat.one_le_cast.mpr (PolymerType.size_pos p)
-              nlinarith
-    _ = ↑(X ∪ Y).card * Real.exp (-m) := by
+        refine (hactivities p).trans (Real.exp_le_exp_of_le ?_)
+        have : (1 : ℝ) ≤ ↑(PolymerType.size p) :=
+          Nat.one_le_cast.mpr (PolymerType.size_pos p)
+        nlinarith
+    _ = (polymers.card : ℝ) * Real.exp (-m) := by
         simp [Finset.sum_const, nsmul_eq_mul]
-    _ ≤ ↑(X ∪ Y).card * Real.exp (-m * d) := by
-        apply mul_le_mul_of_nonneg_left
-        · apply Real.exp_le_exp_of_le; nlinarith
-        · exact Nat.cast_nonneg _
-    _ ≤ max 1 ↑(X ∪ Y).card * Real.exp (-m * d) := by
-        apply mul_le_mul_of_nonneg_right
-        · exact le_max_right _ _
-        · exact le_of_lt (Real.exp_pos _)
 
 theorem weakCoupling_massGap {γ : Type*}
     [PolymerType γ]
@@ -358,7 +335,7 @@ end PhysProof.ClusterExpansion
 
 namespace PhysProof.ClusterExpansion
 assert_no_sorry cluster_expansion_convergence
-assert_no_sorry cluster_expansion_exponentialDecay
+assert_no_sorry pressure_le_card_mul_exp
 assert_no_sorry weakCoupling_massGap
 assert_no_sorry kpGeometricParameter_nonneg
 assert_no_sorry kpGeometricParameter_lt_one

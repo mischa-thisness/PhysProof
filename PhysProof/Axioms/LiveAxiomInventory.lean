@@ -215,7 +215,6 @@ public def pinnedUnderscorePropHypDecls : Array String := #[
   "PhysProof.BoundedSelfAdjoint.cfcApply_neg",
   "PhysProof.BoundedTransformLift.integral_diagMeasure_gramSqrt",
   "PhysProof.BoundedTransformLift.sqrt_mul_truncGram_le_one",
-  "PhysProof.ClusterExpansion.cluster_expansion_exponentialDecay",
   "PhysProof.ClusterExpansion.kpGeometricParameter_lt_one",
   "PhysProof.ClusterExpansion.kpMargin_pos",
   "PhysProof.ClusterExpansion.kpMargin_resilient",
