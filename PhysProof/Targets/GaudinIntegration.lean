@@ -7,7 +7,7 @@ import Mathlib.MeasureTheory.Constructions.Pi
 import Mathlib.MeasureTheory.Integral.Prod
 import PhysProof.Targets.CircularEnsemblePairCorrelation
 
-/-! Gaudin Integration for the Circular Ensemble — Integrating out angles from Dyson's density gives determinantal correlations and the limit 1 − (sin πu/πu)². Random-matrix side only; Montgomery's conjecture for zeta zeros stays open. -/
+/-! Gaudin Integration for the Circular Ensemble — Integrating angles out of Dyson's density gives determinantal correlations and the limit 1 − (sin πu/πu)². Random matrices only; Montgomery's conjecture on zeta zeros stays open. -/
 
 namespace PhysProof.RiemannHypothesis.CircularEnsemble
 
@@ -31,7 +31,8 @@ theorem det_bordered_of_det_ne_zero {R : Type*} [CommRing R] [IsDomain R] {n : �
   have hd := congrArg Matrix.det hm
   rw [Matrix.det_mul, Matrix.det_fromBlocks_zero₂₁, Matrix.det_fromBlocks_zero₁₂, Matrix.det_one,
     one_mul, Matrix.det_fin_one, Matrix.det_fin_one, Matrix.smul_apply, Matrix.one_apply_eq,
-    smul_eq_mul, mul_one, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, mul_comm] at hd
+    smul_eq_mul, mul_one, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul,
+    mul_comm (Matrix.fromBlocks A B C D).det] at hd
   exact mul_left_cancel₀ h hd
 
 theorem det_bordered {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) (B : Matrix (Fin n) (Fin 1) ℂ)
@@ -103,14 +104,18 @@ theorem detK_snoc (K : X → X → ℂ) {n : ℕ} (x : Fin n → X) (y : X) :
     rw [finSumFinEquiv_apply_right, hi]
     exact Fin.snoc_last (α := fun _ => X) y x
   have hblock : (Matrix.of fun i j => K ((Fin.snoc x y : Fin (n + 1) → X) i)
-        ((Fin.snoc x y : Fin (n + 1) → X) j)).submatrix finSumFinEquiv finSumFinEquiv =
+        ((Fin.snoc x y : Fin (n + 1) → X) j)).submatrix
+          (finSumFinEquiv : Fin n ⊕ Fin 1 ≃ Fin (n + 1))
+          (finSumFinEquiv : Fin n ⊕ Fin 1 ≃ Fin (n + 1)) =
       Matrix.fromBlocks (Matrix.of fun i j => K (x i) (x j)) (Matrix.of fun i _ => K (x i) y)
         (Matrix.of fun _ j => K y (x j)) (Matrix.of fun _ _ => K y y) := by
     ext i j
     rcases i with i | i <;> rcases j with j | j <;>
       simp only [Matrix.submatrix_apply, Matrix.of_apply, hl, hr, Matrix.fromBlocks_apply₁₁,
         Matrix.fromBlocks_apply₁₂, Matrix.fromBlocks_apply₂₁, Matrix.fromBlocks_apply₂₂]
-  rw [detK, ← Matrix.det_submatrix_equiv_self finSumFinEquiv, hblock, det_bordered, detK]
+  rw [detK, ← Matrix.det_submatrix_equiv_self (finSumFinEquiv : Fin n ⊕ Fin 1 ≃ Fin (n + 1)),
+    hblock, det_bordered, detK]
+  simp only [Matrix.of_apply]
   congr 1
   rw [Matrix.mul_apply]
   refine Finset.sum_congr rfl fun j _ => ?_
@@ -163,16 +168,22 @@ theorem gaudin_step (hK : IsGaudinKernel μ K c) {n : ℕ} (x : Fin n → X) :
       (Eventually.of_forall fun y => ?_)
     rw [norm_mul]
     exact mul_le_mul (hM _ _) (hM _ _) (norm_nonneg _) ((norm_nonneg _).trans (hM y y))
+  have h1 : Integrable (fun y => detK K x * K y y) μ := hdiag.const_mul _
+  have h2 : ∀ i j : Fin n, Integrable (fun y =>
+      (Matrix.of fun i j => K (x i) (x j)).adjugate i j * (K (x j) y * K y (x i))) μ :=
+    fun i j => (hoff i j).const_mul _
+  have h3 : ∀ j : Fin n, Integrable (fun y => ∑ i,
+      (Matrix.of fun i j => K (x i) (x j)).adjugate i j * (K (x j) y * K y (x i))) μ :=
+    fun j => integrable_finsetSum _ fun i _ => h2 i j
+  have h4 : Integrable (fun y => ∑ j, ∑ i,
+      (Matrix.of fun i j => K (x i) (x j)).adjugate i j * (K (x j) y * K y (x i))) μ :=
+    integrable_finsetSum _ fun j _ => h3 j
   simp only [detK_snoc]
-  rw [integral_sub (hdiag.const_mul _)
-    (integrable_finsetSum _ fun j _ => integrable_finsetSum _ fun i _ =>
-      (hoff i j).const_mul _),
-    integral_const_mul, hK.trace,
-    integral_finsetSum _ fun j _ => integrable_finsetSum _ fun i _ => (hoff i j).const_mul _]
+  rw [integral_sub h1 h4, integral_const_mul, hK.trace, integral_finsetSum _ fun j _ => h3 j]
   have hsum : ∀ j : Fin n, (∫ y, ∑ i, (Matrix.of fun i j => K (x i) (x j)).adjugate i j *
       (K (x j) y * K y (x i)) ∂μ) = detK K x := by
     intro j
-    rw [integral_finsetSum _ fun i _ => (hoff i j).const_mul _]
+    rw [integral_finsetSum _ fun i _ => h2 i j]
     simp only [integral_const_mul, hK.reproducing]
     rw [detK, Matrix.det_eq_sum_mul_adjugate_row (Matrix.of fun i j => K (x i) (x j)) j]
     refine Finset.sum_congr rfl fun i _ => ?_
@@ -190,8 +201,10 @@ theorem integral_pi_snoc {m : ℕ} (F : (Fin (m + 1) → X) → ℂ)
     (measurePreserving_piFinSuccAbove (fun _ : Fin (m + 1) => μ) (Fin.last m)).symm _
   have hsnoc : ∀ (t : X) (y : Fin m → X), e (t, y) = (Fin.snoc y t : Fin (m + 1) → X) :=
     fun t y => Fin.insertNth_last' t y
-  rw [← he.integral_comp' F]
-  rw [integral_prod_symm _ ((he.integrable_comp_emb e.measurableEmbedding).2 hF)]
+  have hi : Integrable (fun p : X × (Fin m → X) => F (e p))
+      (μ.prod (Measure.pi fun _ : Fin m => μ)) :=
+    (he.integrable_comp_emb e.measurableEmbedding).2 hF
+  rw [← he.integral_comp' F, integral_prod_symm _ hi]
   simp only [hsnoc]
 
 theorem integrable_detK_append (hK : IsGaudinKernel μ K c) {n : ℕ} (x : Fin n → X) (m : ℕ) :
@@ -215,8 +228,7 @@ theorem gaudin_integration (hK : IsGaudinKernel μ K c) {n : ℕ} (x : Fin n →
   | zero =>
     have h : ∀ y : Fin 0 → X, detK K (Fin.append x y) = detK K x := by
       intro y
-      rw [Fin.append_right_nil x y rfl]
-      rfl
+      exact congrArg (fun z : Fin n → X => detK K z) ((Fin.append_right_nil x y rfl).trans rfl)
     simp only [h, Finset.range_zero, Finset.prod_empty, one_mul]
     rw [Measure.pi_of_empty (fun _ : Fin 0 => μ) Fin.elim0, integral_const]
     simp
@@ -328,7 +340,9 @@ theorem cueCorrelation_eq_det (n m : ℕ) (x : Fin n → ℝ) :
 
 theorem cueCorrelation_two (m : ℕ) (x y : ℝ) :
     cueCorrelation 2 m ![x, y] = determinantalTwoPoint (2 + m) x y := by
-  rw [determinantalTwoPoint, ← cueCorrelation_eq_det, Complex.ofReal_re]
+  have h := congrArg Complex.re (cueCorrelation_eq_det 2 m ![x, y])
+  rw [Complex.ofReal_re] at h
+  exact h
 
 theorem cueCorrelation_two_eq_sin (m : ℕ) (x y : ℝ) (h : Real.sin ((x - y) / 2) ≠ 0) :
     cueCorrelation 2 m ![x, y] =
