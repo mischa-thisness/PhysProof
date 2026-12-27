@@ -1,7 +1,7 @@
-import PhysProof.Validation.TestablePrediction
+import PhysProof.Validation.Measurement
 import PhysProof.Util.AssertPureKernel
 
-/-! Geontropic Interferometry Test — Pixellon Eq. 2-3 scaling and QUEST 2025 displacement fence. -/
+/-! Geontropic Interferometry — Arithmetic on GQuEST's Eq. 3, taken as given: QUEST's 2025 sensitivity is about 280 times too coarse in amplitude to see the peak for α = 1. Nothing is confirmed or excluded. -/
 
 set_option linter.style.longLine false
 
@@ -24,16 +24,6 @@ def questDisplacementASDCentral : ℚ := 3 / 10 ^ 20
 def questDisplacementASDLow : ℚ := (85 / 100) * (25 / 10 ^ 21)
 
 def questDisplacementASDHigh : ℚ := (115 / 100) * (35 / 10 ^ 21)
-
-def questCrossCorrDisplacementPSD : Measurement where
-  experimentName := "QUEST 1.83 m co-located interferometer cross-correlated displacement PSD sensitivity (13-80 MHz, 10^4 s, 1-sig-fig 3e-20 m/sqrt(Hz) with 15% calibration error)"
-  source := "Patra et al. (QUEST Collaboration), Phys. Rev. Lett. 135, 101402 (2025), arXiv:2410.09175v2"
-  doi := "10.1103/61j9-cjkk"
-  year := 2025
-  value := (questDisplacementASDLow ^ 2 + questDisplacementASDHigh ^ 2) / 2
-  uncertainty := (questDisplacementASDHigh ^ 2 - questDisplacementASDLow ^ 2) / 2
-  uncertainty_nonneg := by norm_num [questDisplacementASDLow, questDisplacementASDHigh]
-  dimension := ⟨2, 0, 1, 0, 0, 0, 0⟩
 
 def gquestEq3PublishedDisplacementPSD : TheoryValue where
   quantityName := "GQuEST 5 m pixellon peak displacement PSD 2-sig-fig rounding band for printed 2.9e-22 m/sqrt(Hz) at alpha = 1 (Eq. 3)"
@@ -100,7 +90,7 @@ structure PixellonStrainBenchmark where
 def PixellonStrainBenchmark.maxAlpha (E : PixellonStrainBenchmark) : ℝ :=
   8 * Real.pi ^ 2 * E.lightSpeed * E.strainASDBenchmark ^ 2 / E.planckLength
 
-theorem alpha_upper_bound_of_strain_limit
+theorem alpha_le_maxAlpha_of_strain_psd_le
     (E : PixellonStrainBenchmark) (α : ℝ)
     (hmodel : pixellonStrainPSD α E.planckLength E.lightSpeed ≤ E.strainASDBenchmark ^ 2) :
     α ≤ E.maxAlpha := by
@@ -115,7 +105,7 @@ theorem alpha_upper_bound_of_strain_limit
   rw [le_div_iff₀ E.planckLength_pos]
   linarith
 
-theorem pixellon_quantitative_exclusion
+theorem strain_psd_above_benchmark_of_le
     (E : PixellonStrainBenchmark) (α₀ α : ℝ)
     (hbelow : E.strainASDBenchmark ^ 2 < pixellonStrainPSD α₀ E.planckLength E.lightSpeed)
     (hge : α₀ ≤ α) :
@@ -135,7 +125,7 @@ theorem pixellon_quantitative_exclusion
     simpa [mul_div_assoc] using h1
   linarith
 
-def subSignalThresholdBenchmark : PixellonStrainBenchmark where
+def inventedSubSignalThreshold : PixellonStrainBenchmark where
   strainASDBenchmark := 58 / 10 ^ 24
   strainASDBenchmark_pos := by norm_num
   planckLength := (planckLengthReducedGQuEST : ℝ)
@@ -189,9 +179,10 @@ theorem quest_2025_displacement_psd_strictly_above_alpha_one :
     let peakAlphaOne :=
       pixellonDisplacementPSD 1 (planckLengthReducedGQuEST : ℝ)
         (questArmLengthMeters : ℝ) (speedOfLightSI : ℝ)
-    (questDisplacementASDCentral : ℝ) ^ 2 ∈ questCrossCorrDisplacementPSD.interval ∧
-    (∀ s ∈ questCrossCorrDisplacementPSD.interval, 39000 * peakAlphaOne < s) ∧
-    ¬ questCrossCorrDisplacementPSD.consistentWith (Set.Iic peakAlphaOne) := by
+    (questDisplacementASDLow : ℝ) ^ 2 ≤ (questDisplacementASDCentral : ℝ) ^ 2 ∧
+    (questDisplacementASDCentral : ℝ) ^ 2 ≤ (questDisplacementASDHigh : ℝ) ^ 2 ∧
+    (∀ s : ℝ, (questDisplacementASDLow : ℝ) ^ 2 ≤ s → s ≤ (questDisplacementASDHigh : ℝ) ^ 2 →
+      39000 * peakAlphaOne < s) := by
   have hpi_lo : (3.1415 : ℝ) < Real.pi := Real.pi_gt_d4
   have hpi2_lo : (9.869 : ℝ) < Real.pi ^ 2 := by nlinarith
   have hdenom : (0 : ℝ) < 8 * Real.pi ^ 2 * (speedOfLightSI : ℝ) := by
@@ -211,43 +202,9 @@ theorem quest_2025_displacement_psd_strictly_above_alpha_one :
     norm_num [planckLengthReducedGQuEST, questArmLengthMeters, speedOfLightSI,
       questDisplacementASDLow]
     nlinarith
-  have hmem_central :
-      (questDisplacementASDCentral : ℝ) ^ 2 ∈ questCrossCorrDisplacementPSD.interval := by
-    unfold Measurement.interval questCrossCorrDisplacementPSD
-    dsimp only
-    constructor <;> norm_num [questDisplacementASDCentral, questDisplacementASDLow,
-      questDisplacementASDHigh]
-  have hall : ∀ s ∈ questCrossCorrDisplacementPSD.interval,
-      39000 * pixellonDisplacementPSD 1 (planckLengthReducedGQuEST : ℝ)
-        (questArmLengthMeters : ℝ) (speedOfLightSI : ℝ) < s := by
-    intro s hs
-    have hlo : (questDisplacementASDLow : ℝ) ^ 2 ≤ s := by
-      have h1 := hs.1
-      unfold questCrossCorrDisplacementPSD at h1
-      dsimp only at h1
-      have hEq : (((questDisplacementASDLow ^ 2 + questDisplacementASDHigh ^ 2) / 2 : ℚ) : ℝ) -
-          (((questDisplacementASDHigh ^ 2 - questDisplacementASDLow ^ 2) / 2 : ℚ) : ℝ) =
-          (questDisplacementASDLow : ℝ) ^ 2 := by
-        push_cast; ring
-      linarith
-    linarith
-  have hnot_cons : ¬ questCrossCorrDisplacementPSD.consistentWith
-      (Set.Iic (pixellonDisplacementPSD 1 (planckLengthReducedGQuEST : ℝ)
-        (questArmLengthMeters : ℝ) (speedOfLightSI : ℝ))) := by
-    intro hsub
-    have hle : (questDisplacementASDCentral : ℝ) ^ 2 ≤
-        pixellonDisplacementPSD 1 (planckLengthReducedGQuEST : ℝ)
-          (questArmLengthMeters : ℝ) (speedOfLightSI : ℝ) := hsub hmem_central
-    have hpos : 0 < pixellonDisplacementPSD 1 (planckLengthReducedGQuEST : ℝ)
-        (questArmLengthMeters : ℝ) (speedOfLightSI : ℝ) := by
-      unfold pixellonDisplacementPSD
-      have hlp : (0 : ℝ) < (planckLengthReducedGQuEST : ℝ) := by
-        norm_num [planckLengthReducedGQuEST]
-      have hL : (0 : ℝ) < (questArmLengthMeters : ℝ) := by norm_num [questArmLengthMeters]
-      positivity
-    have hgt := hall _ hmem_central
-    linarith
-  exact ⟨hmem_central, hall, hnot_cons⟩
+  refine ⟨?_, ?_, fun s hlo _ => by linarith⟩
+  · norm_num [questDisplacementASDLow, questDisplacementASDCentral]
+  · norm_num [questDisplacementASDCentral, questDisplacementASDHigh]
 
 theorem quest_2025_nominal_peak_ratio_band :
     let ratio := (questDisplacementASDCentral : ℝ) ^ 2 /
@@ -295,30 +252,30 @@ theorem quest_2025_nominal_peak_ratio_band :
       questDisplacementASDCentral]
     nlinarith
 
-theorem sub_signal_benchmark_dual_polar_control :
-    pixellonStrainPSD (1 / 2) subSignalThresholdBenchmark.planckLength
-        subSignalThresholdBenchmark.lightSpeed ≤
-      subSignalThresholdBenchmark.strainASDBenchmark ^ 2 ∧
+theorem invented_threshold_dual_polar_control :
+    pixellonStrainPSD (1 / 2) inventedSubSignalThreshold.planckLength
+        inventedSubSignalThreshold.lightSpeed ≤
+      inventedSubSignalThreshold.strainASDBenchmark ^ 2 ∧
     (∀ α : ℝ, 1 ≤ α →
-      ¬ (pixellonStrainPSD α subSignalThresholdBenchmark.planckLength
-          subSignalThresholdBenchmark.lightSpeed ≤
-        subSignalThresholdBenchmark.strainASDBenchmark ^ 2)) := by
+      ¬ (pixellonStrainPSD α inventedSubSignalThreshold.planckLength
+          inventedSubSignalThreshold.lightSpeed ≤
+        inventedSubSignalThreshold.strainASDBenchmark ^ 2)) := by
   constructor
   · have hhi := alpha_one_strain_psd_band.2
     have hhalf :
-        pixellonStrainPSD (1 / 2) subSignalThresholdBenchmark.planckLength
-          subSignalThresholdBenchmark.lightSpeed =
+        pixellonStrainPSD (1 / 2) inventedSubSignalThreshold.planckLength
+          inventedSubSignalThreshold.lightSpeed =
         (1 / 2 : ℝ) *
           pixellonStrainPSD 1 (planckLengthReducedGQuEST : ℝ) (speedOfLightSI : ℝ) := by
-      unfold pixellonStrainPSD subSignalThresholdBenchmark
+      unfold pixellonStrainPSD inventedSubSignalThreshold
       dsimp only
       ring
     rw [hhalf]
-    unfold subSignalThresholdBenchmark
+    unfold inventedSubSignalThreshold
     dsimp only
     nlinarith
   · intro α hα
-    exact pixellon_quantitative_exclusion subSignalThresholdBenchmark 1 α
+    exact strain_psd_above_benchmark_of_le inventedSubSignalThreshold 1 α
       alpha_one_strain_psd_band.1 hα
 
 assert_pure_kernel pixellonDisplacementPSD_eq_variance_mul_lightTime
@@ -326,12 +283,12 @@ assert_pure_kernel pixellonStrainPSD_scale_invariant
 assert_pure_kernel pixellonDisplacementPSD_nonneg
 assert_pure_kernel pixellonDisplacementPSD_zero_when_alpha_zero
 assert_pure_kernel reduced_vs_unreduced_planck_length_square_ratio
-assert_pure_kernel alpha_upper_bound_of_strain_limit
-assert_pure_kernel pixellon_quantitative_exclusion
+assert_pure_kernel alpha_le_maxAlpha_of_strain_psd_le
+assert_pure_kernel strain_psd_above_benchmark_of_le
 assert_pure_kernel alpha_one_strain_psd_band
 assert_pure_kernel gquest_eq3_5m_displacement_psd_in_published_interval
 assert_pure_kernel quest_2025_displacement_psd_strictly_above_alpha_one
 assert_pure_kernel quest_2025_nominal_peak_ratio_band
-assert_pure_kernel sub_signal_benchmark_dual_polar_control
+assert_pure_kernel invented_threshold_dual_polar_control
 
 end PhysProof.Validation.QuantumGravity.GeontropicInterferometryTest
