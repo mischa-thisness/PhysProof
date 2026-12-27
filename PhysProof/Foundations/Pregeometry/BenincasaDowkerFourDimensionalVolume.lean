@@ -205,6 +205,7 @@ theorem volume_tipDiamond {p : Event4} (hp : p ∈ futureCone) :
     intro h0
     rw [h0] at hdet
     norm_num at hdet
+  have hh := volume_event_isAddHaar
   have hv := Measure.addHaar_preimage_linearMap (volume : Measure Event4) hne (tipDiamond (T, a))
   rw [boost_preimage hT hτ h, habs, ENNReal.ofReal_one, one_mul, volume_static_diamond hτ] at hv
   rw [← hv, ← hτ2]
@@ -217,6 +218,7 @@ def openInterval (y x : Event4) : Set Event4 :=
 theorem volume_openInterval {x y : Event4} (h : ‖x.2 - y.2‖ < x.1 - y.1) :
     volume (openInterval y x) =
       ENNReal.ofReal (Real.pi / 24 * ((x.1 - y.1) ^ 2 - ‖x.2 - y.2‖ ^ 2) ^ 2) := by
+  have hh := volume_event_isAddHaar
   have hp : x - y ∈ futureCone := h
   have hset : (fun z => y + z) ⁻¹' openInterval y x = tipDiamond (x - y) := by
     ext z

@@ -18,6 +18,10 @@ noncomputable section
 
 abbrev Event4 : Type := ℝ × Space3
 
+theorem volume_event_isAddHaar : (volume : Measure Event4).IsAddHaarMeasure := by
+  rw [Measure.volume_eq_prod]
+  infer_instance
+
 def pastCone : Set Event4 := {z | ‖z.2‖ < -z.1}
 
 theorem isOpen_pastCone : IsOpen pastCone :=

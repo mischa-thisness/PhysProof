@@ -40,6 +40,7 @@ theorem integral_chronologicalPast (x : Event4) (g : Event4 → ℝ) :
     ∫ y in chronologicalPast x, g y = ∫ z in pastCone, g (x + z) := by
   have hm : MeasurableSet (chronologicalPast x) :=
     (isOpen_lt (by fun_prop) (by fun_prop)).measurableSet
+  have hh := volume_event_isAddHaar
   rw [← integral_indicator hm, ← integral_indicator isOpen_pastCone.measurableSet,
     ← integral_add_left_eq_self _ x]
   refine integral_congr_ae (Eventually.of_forall fun z => ?_)
@@ -126,7 +127,7 @@ theorem meanLayeredOperator_eq (ρ : ℝ) {φ : Event4 → ℝ} (hφ : Continuou
       rw [Finset.sum_mul]
       exact Finset.sum_congr rfl fun k _ => by ring
     rw [h4]
-    linear_combination (-ρ * φ (x + z)) * h2
+    linear_combination (ρ * φ (x + z)) * h2
   rw [meanLayeredOperator, hsum, bdElementCoefficient_four]
   ring
 
@@ -188,24 +189,24 @@ theorem derivV_joint {G : Space3 × (ℝ × ℝ) → ℝ} (hG : ContDiff ℝ ∞
     (hasDerivAt_const v w).prodMk ((hasDerivAt_const v u).prodMk (hasDerivAt_id v))
 
 theorem uniform_bound {G : Space3 × (ℝ × ℝ) → ℝ} (hG : Continuous G) {R : ℝ}
-    (hz : ∀ ω : Sphere2, VanishesOutside R fun p => G ((ω : Space3), p)) :
-    ∃ C, ∀ (ω : Sphere2) (p : ℝ × ℝ), |G ((ω : Space3), p)| ≤ C := by
+    (hz : ∀ ν : Sphere2, VanishesOutside R fun p => G ((ν : Space3), p)) :
+    ∃ C, ∀ (ν : Sphere2) (p : ℝ × ℝ), |G ((ν : Space3), p)| ≤ C := by
   obtain ⟨C, hC⟩ := ((isCompact_sphere (0 : Space3) 1).prod
     ((isCompact_Icc (a := -R) (b := R)).prod
       (isCompact_Icc (a := -R) (b := R)))).exists_bound_of_continuousOn hG.continuousOn
-  refine ⟨max C 0, fun ω p => ?_⟩
+  refine ⟨max C 0, fun ν p => ?_⟩
   by_cases hp : R < |p.1| ∨ R < |p.2|
-  · have h0 : G ((ω : Space3), p) = 0 := hz ω p hp
+  · have h0 : G ((ν : Space3), p) = 0 := hz ν p hp
     rw [h0, abs_zero]
     exact le_max_right _ _
   · rw [not_or, not_lt, not_lt] at hp
-    exact (hC ((ω : Space3), p) ⟨ω.2, abs_le.mp hp.1, abs_le.mp hp.2⟩).trans (le_max_left _ _)
+    exact (hC ((ν : Space3), p) ⟨ν.2, abs_le.mp hp.1, abs_le.mp hp.2⟩).trans (le_max_left _ _)
 
 theorem nullSlice_vanishes {φ : Event4 → ℝ} {x : Event4} {R : ℝ}
-    (hR : ∀ z : Event4, (R < |z.1| ∨ R < ‖z.2‖) → φ (x + z) = 0) (ω : Sphere2) :
-    VanishesOutside (2 * R) fun p => nullSlice φ x ((ω : Space3), p) := by
+    (hR : ∀ z : Event4, (R < |z.1| ∨ R < ‖z.2‖) → φ (x + z) = 0) (ν : Sphere2) :
+    VanishesOutside (2 * R) fun p => nullSlice φ x ((ν : Space3), p) := by
   intro p hp
-  refine hR (nullPoint ω p) ?_
+  refine hR (nullPoint ν p) ?_
   by_contra hcon
   rw [not_or, not_lt, not_lt] at hcon
   simp only [nullPoint, norm_smul_sphere, nullMap] at hcon
@@ -230,9 +231,9 @@ theorem nullSlice_zero (φ : Event4 → ℝ) (x : Event4) (w : Space3) :
     simp [nullPoint, nullMap]
   simp only [nullSlice, h, add_zero]
 
-theorem relativeVolume_nullPoint (ω : Sphere2) (p : ℝ × ℝ) :
-    relativeVolume (nullPoint ω p) = Real.pi / 6 * (p.1 * p.2) ^ 2 := by
-  have h : (nullMap p).1 ^ 2 - ‖(nullMap p).2 • (ω : Space3)‖ ^ 2 = 2 * (p.1 * p.2) := by
+theorem relativeVolume_nullPoint (ν : Sphere2) (p : ℝ × ℝ) :
+    relativeVolume (nullPoint ν p) = Real.pi / 6 * (p.1 * p.2) ^ 2 := by
+  have h : (nullMap p).1 ^ 2 - ‖(nullMap p).2 • (ν : Space3)‖ ^ 2 = 2 * (p.1 * p.2) := by
     rw [norm_smul_sphere, sq_abs]
     simp only [nullMap, neg_sq, mul_pow, invSqrtTwo_sq]
     ring
@@ -242,7 +243,7 @@ theorem relativeVolume_nullPoint (ω : Sphere2) (p : ℝ × ℝ) :
 theorem cone_integral_eq_sphere {φ : Event4 → ℝ} (hφ : ContDiff ℝ ∞ φ)
     (hs : HasCompactSupport φ) (x : Event4) {ρ b : ℝ} (hb : b ^ 2 = ρ * Real.pi / 6) :
     4 * Real.pi * (ρ * ∫ z in pastCone, cubicKernel (ρ * relativeVolume z) * φ (x + z)) =
-      ∫ ω : Sphere2, quadrantMean (fun p => nullSlice φ x ((ω : Space3), p)) b
+      ∫ ν : Sphere2, quadrantMean (fun p => nullSlice φ x ((ν : Space3), p)) b
         ∂sphereMeasure := by
   obtain ⟨R, -, hR⟩ := exists_support_radius hs x
   have hv := continuous_relativeVolume
@@ -254,21 +255,21 @@ theorem cone_integral_eq_sphere {φ : Event4 → ℝ} (hφ : ContDiff ℝ ∞ φ
       2 * Real.pi * ρ *
         (2 * ∫ z in pastCone, cubicKernel (ρ * relativeVolume z) * φ (x + z)) := by ring
   rw [h2, h, ← integral_const_mul]
-  refine integral_congr_ae (Eventually.of_forall fun ω => ?_)
+  refine integral_congr_ae (Eventually.of_forall fun ν => ?_)
   simp only [quadrantMean, quadrantIntegral, ← integral_const_mul]
   refine integral_congr_ae (Eventually.of_forall fun u => ?_)
   refine integral_congr_ae (Eventually.of_forall fun v => ?_)
-  have hV := relativeVolume_nullPoint ω (u, v)
-  have hvol : ρ * relativeVolume ((nullMap (u, v)).1, (nullMap (u, v)).2 • (ω : Space3)) =
+  have hV := relativeVolume_nullPoint ν (u, v)
+  have hvol : ρ * relativeVolume ((nullMap (u, v)).1, (nullMap (u, v)).2 • (ν : Space3)) =
       (b * u * v) ^ 2 := by
-    change ρ * relativeVolume (nullPoint ω (u, v)) = _
+    change ρ * relativeVolume (nullPoint ν (u, v)) = _
     rw [hV, mul_pow, mul_pow, hb]
     ring
   simp only [hvol, coneKernel, nullSlice, nullPoint, hb]
   ring
 
 theorem stronglyMeasurable_quadrantMean {G : Space3 × (ℝ × ℝ) → ℝ} (hG : Continuous G) (b : ℝ) :
-    StronglyMeasurable fun ω : Sphere2 => quadrantMean (fun p => G ((ω : Space3), p)) b := by
+    StronglyMeasurable fun ν : Sphere2 => quadrantMean (fun p => G ((ν : Space3), p)) b := by
   have hk := continuous_coneKernel b
   have h1 : Continuous fun q : (Sphere2 × ℝ) × ℝ =>
       6 * b ^ 2 * (q.2 - q.1.2) ^ 2 * coneKernel b (q.1.2, q.2) *
@@ -287,8 +288,9 @@ theorem second_directional {φ : Event4 → ℝ} (hφ : ContDiff ℝ ∞ φ) (a 
 theorem hasDerivAt_nullPoint_u (x : Event4) (w : Space3) (u v : ℝ) :
     HasDerivAt (fun u => x + nullPoint w (u, v)) (-invSqrtTwo, -invSqrtTwo • w) u := by
   have h1 : HasDerivAt (fun u : ℝ => -(invSqrtTwo * (u + v))) (-invSqrtTwo) u := by
-    have h := (((hasDerivAt_id u).add_const v).const_mul invSqrtTwo).neg
-    simpa using h
+    have h : HasDerivAt (fun u : ℝ => -(invSqrtTwo * (u + v))) (-(invSqrtTwo * 1)) u :=
+      (((hasDerivAt_id u).add_const v).const_mul invSqrtTwo).neg
+    rwa [mul_one] at h
   have h2 : HasDerivAt (fun u : ℝ => invSqrtTwo * (v - u)) (-invSqrtTwo) u := by
     have h := ((hasDerivAt_id u).const_sub v).const_mul invSqrtTwo
     simpa using h
@@ -297,8 +299,9 @@ theorem hasDerivAt_nullPoint_u (x : Event4) (w : Space3) (u v : ℝ) :
 theorem hasDerivAt_nullPoint_v (x : Event4) (w : Space3) (u v : ℝ) :
     HasDerivAt (fun v => x + nullPoint w (u, v)) (-invSqrtTwo, invSqrtTwo • w) v := by
   have h1 : HasDerivAt (fun v : ℝ => -(invSqrtTwo * (u + v))) (-invSqrtTwo) v := by
-    have h := (((hasDerivAt_id v).const_add u).const_mul invSqrtTwo).neg
-    simpa using h
+    have h : HasDerivAt (fun v : ℝ => -(invSqrtTwo * (u + v))) (-(invSqrtTwo * 1)) v :=
+      (((hasDerivAt_id v).const_add u).const_mul invSqrtTwo).neg
+    rwa [mul_one] at h
   have h2 : HasDerivAt (fun v : ℝ => invSqrtTwo * (v - u)) invSqrtTwo v := by
     have h := ((hasDerivAt_id v).sub_const u).const_mul invSqrtTwo
     simpa using h
@@ -343,13 +346,13 @@ theorem slice_second_derivatives {φ : Event4 → ℝ} (hφ : ContDiff ℝ ∞ �
     3 / 2 * secondDerivative φ x (0, w) (0, w)) * invSqrtTwo_sq
 
 theorem sphere_average_second {φ : Event4 → ℝ} (x : Event4) :
-    ∫ ω : Sphere2, (-(1 / 4) * secondDerivative φ x (1, 0) (1, 0) +
-        3 / 4 * secondDerivative φ x (0, (ω : Space3)) (0, (ω : Space3))) ∂sphereMeasure =
+    ∫ ν : Sphere2, (-(1 / 4) * secondDerivative φ x (1, 0) (1, 0) +
+        3 / 4 * secondDerivative φ x (0, (ν : Space3)) (0, (ν : Space3))) ∂sphereMeasure =
       Real.pi * waveOperator φ x := by
   let B : Space3 →L[ℝ] Space3 →L[ℝ] ℝ := (secondDerivative φ x).bilinearComp
     (ContinuousLinearMap.inr ℝ ℝ Space3) (ContinuousLinearMap.inr ℝ ℝ Space3)
   have hB : ∀ y : Space3, secondDerivative φ x (0, y) (0, y) = B y y := fun y => rfl
-  have hc : Continuous fun ω : Sphere2 => 3 / 4 * B (ω : Space3) (ω : Space3) := by fun_prop
+  have hc : Continuous fun ν : Sphere2 => 3 / 4 * B (ν : Space3) (ν : Space3) := by fun_prop
   simp only [hB]
   rw [integral_add (integrable_const _) (integrable_sphere_of_continuous hc), integral_const,
     integral_const_mul, integral_sphere_quadratic, sphereMeasure_real_univ, waveOperator]
@@ -358,8 +361,8 @@ theorem sphere_average_second {φ : Event4 → ℝ} (x : Event4) :
 
 theorem sphere_remainder_bound {φ : Event4 → ℝ} (hφ : ContDiff ℝ ∞ φ)
     (hs : HasCompactSupport φ) (x : Event4) :
-    ∃ C, ∀ (ω : Sphere2) (b : ℝ), 0 < b →
-      |b * (quadrantMean (fun p => nullSlice φ x ((ω : Space3), p)) b - φ x)| ≤ C := by
+    ∃ C, ∀ (ν : Sphere2) (b : ℝ), 0 < b →
+      |b * (quadrantMean (fun p => nullSlice φ x ((ν : Space3), p)) b - φ x)| ≤ C := by
   obtain ⟨R, hR0, hR⟩ := exists_support_radius hs x
   have hj := contDiff_nullSlice hφ x
   have hz := nullSlice_vanishes hR
@@ -394,31 +397,31 @@ theorem sphere_remainder_bound {φ : Event4 → ℝ} (hφ : ContDiff ℝ ∞ φ)
     exact (((by fun_prop : Continuous fun q : Space3 × (ℝ × ℝ) => q.2.2)).mul c1).add
       (continuous_const.mul c2)
   obtain ⟨C1, h1⟩ := uniform_bound juuu.continuous (R := 2 * R)
-    fun ω => (eu ω) ▸ (hz ω).derivU.derivU.derivU
+    fun ν => (eu ν) ▸ (hz ν).derivU.derivU.derivU
   obtain ⟨C2, h2⟩ := uniform_bound jvvv.continuous (R := 2 * R)
-    fun ω => (ev ω) ▸ (hz ω).derivV.derivV.derivV
-  obtain ⟨C3, h3⟩ := uniform_bound cM (R := 2 * R) fun ω => (em ω) ▸ (hz ω).mixedField
+    fun ν => (ev ν) ▸ (hz ν).derivV.derivV.derivV
+  obtain ⟨C3, h3⟩ := uniform_bound cM (R := 2 * R) fun ν => (em ν) ▸ (hz ν).mixedField
   let C := max C1 (max C2 C3)
   refine ⟨2 * R * (C * gaussMoment 2) + 2 * R * (C * gaussMoment 2) +
-    2 * R * (C * gaussMoment 0), fun ω b hb => ?_⟩
-  have hF : ContDiff ℝ ∞ fun p => nullSlice φ x ((ω : Space3), p) :=
+    2 * R * (C * gaussMoment 0), fun ν b hb => ?_⟩
+  have hF : ContDiff ℝ ∞ fun p => nullSlice φ x ((ν : Space3), p) :=
     hj.comp (contDiff_const.prodMk contDiff_id)
-  have h := quadrantMean_bound (C := C) (by positivity : (0 : ℝ) ≤ 2 * R) hF (hz ω)
+  have h := quadrantMean_bound (C := C) (by positivity : (0 : ℝ) ≤ 2 * R) hF (hz ν)
     (fun p => by
       rw [eu]
-      exact (h1 ω p).trans (le_max_left _ _))
+      exact (h1 ν p).trans (le_max_left _ _))
     (fun p => by
       rw [ev]
-      exact (h2 ω p).trans ((le_max_left _ _).trans (le_max_right _ _)))
+      exact (h2 ν p).trans ((le_max_left _ _).trans (le_max_right _ _)))
     (fun p => by
       rw [em]
-      exact (h3 ω p).trans ((le_max_right _ _).trans (le_max_right _ _))) hb
+      exact (h3 ν p).trans ((le_max_right _ _).trans (le_max_right _ _))) hb
   simpa only [nullSlice_zero] using h
 
 theorem sphere_remainder_tendsto {φ : Event4 → ℝ} (hφ : ContDiff ℝ ∞ φ)
     (hs : HasCompactSupport φ) (x : Event4) :
-    Tendsto (fun b : ℝ => ∫ ω : Sphere2,
-      b * (quadrantMean (fun p => nullSlice φ x ((ω : Space3), p)) b - φ x) ∂sphereMeasure) atTop
+    Tendsto (fun b : ℝ => ∫ ν : Sphere2,
+      b * (quadrantMean (fun p => nullSlice φ x ((ν : Space3), p)) b - φ x) ∂sphereMeasure) atTop
       (𝓝 (Real.sqrt Real.pi * (Real.pi * waveOperator φ x))) := by
   obtain ⟨C, hC⟩ := sphere_remainder_bound hφ hs x
   obtain ⟨R, -, hR⟩ := exists_support_radius hs x
@@ -430,18 +433,18 @@ theorem sphere_remainder_tendsto {φ : Event4 → ℝ} (hφ : ContDiff ℝ ∞ �
     exact (((stronglyMeasurable_quadrantMean hj.continuous b).sub
       stronglyMeasurable_const).const_mul b).aestronglyMeasurable
   · filter_upwards [eventually_gt_atTop 0] with b hb
-    exact Eventually.of_forall fun ω => hC ω b hb
-  · refine Eventually.of_forall fun ω => ?_
-    have hF : ContDiff ℝ ∞ fun p => nullSlice φ x ((ω : Space3), p) :=
+    exact Eventually.of_forall fun ν => hC ν b hb
+  · refine Eventually.of_forall fun ν => ?_
+    have hF : ContDiff ℝ ∞ fun p => nullSlice φ x ((ν : Space3), p) :=
       hj.comp (contDiff_const.prodMk contDiff_id)
-    have h := quadrantMean_tendsto hF (nullSlice_vanishes hR ω)
+    have h := quadrantMean_tendsto hF (nullSlice_vanishes hR ν)
     rw [slice_second_derivatives hφ] at h
     simpa only [nullSlice_zero] using h
 
 theorem meanLayeredOperator_eq_sphere {φ : Event4 → ℝ} (hφ : ContDiff ℝ ∞ φ)
     (hs : HasCompactSupport φ) (x : Event4) {ρ : ℝ} (hρ : 0 < ρ) :
-    meanLayeredOperator ρ φ x = (Real.sqrt Real.pi * Real.pi)⁻¹ * ∫ ω : Sphere2,
-      Real.sqrt (ρ * Real.pi / 6) * (quadrantMean (fun p => nullSlice φ x ((ω : Space3), p))
+    meanLayeredOperator ρ φ x = (Real.sqrt Real.pi * Real.pi)⁻¹ * ∫ ν : Sphere2,
+      Real.sqrt (ρ * Real.pi / 6) * (quadrantMean (fun p => nullSlice φ x ((ν : Space3), p))
         (Real.sqrt (ρ * Real.pi / 6)) - φ x) ∂sphereMeasure := by
   have hpi := Real.pi_pos
   have hpos : 0 < ρ * Real.pi / 6 := by positivity
@@ -453,14 +456,14 @@ theorem meanLayeredOperator_eq_sphere {φ : Event4 → ℝ} (hφ : ContDiff ℝ 
   obtain ⟨C, hC⟩ := sphere_remainder_bound hφ hs x
   generalize Real.sqrt (ρ * Real.pi / 6) = b at hb0 hbv hcone ⊢
   have hmeas := stronglyMeasurable_quadrantMean (contDiff_nullSlice hφ x).continuous b
-  have hint1 : Integrable (fun ω : Sphere2 =>
-      b * (quadrantMean (fun p => nullSlice φ x ((ω : Space3), p)) b - φ x)) sphereMeasure :=
+  have hint1 : Integrable (fun ν : Sphere2 =>
+      b * (quadrantMean (fun p => nullSlice φ x ((ν : Space3), p)) b - φ x)) sphereMeasure :=
     Integrable.of_bound ((hmeas.sub stronglyMeasurable_const).const_mul b).aestronglyMeasurable C
-      (Eventually.of_forall fun ω => hC ω b hb0)
-  have hint2 : Integrable (fun ω : Sphere2 =>
-      quadrantMean (fun p => nullSlice φ x ((ω : Space3), p)) b) sphereMeasure := by
+      (Eventually.of_forall fun ν => hC ν b hb0)
+  have hint2 : Integrable (fun ν : Sphere2 =>
+      quadrantMean (fun p => nullSlice φ x ((ν : Space3), p)) b) sphereMeasure := by
     refine ((hint1.const_mul b⁻¹).add (integrable_const (φ x))).congr
-      (Eventually.of_forall fun ω => ?_)
+      (Eventually.of_forall fun ν => ?_)
     simp only [Pi.add_apply]
     rw [inv_mul_cancel_left₀ hb0.ne', sub_add_cancel]
   rw [meanLayeredOperator_eq ρ hφ.continuous hs x, integral_const_mul,
