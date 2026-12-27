@@ -89,7 +89,7 @@ PhysProof is **Layer 6** of a cohesive **4-repository, 7-layer verified computin
 
 ### Direct Kernel-Checked Cross-Layer Bridges (`PP-0027` · `PP-0028` · `PP-0029`)
 
-In [`lakefile.toml`](../lakefile.toml), `PhysProof` pins exact sub-packages `PhysProofISA` (`isa/`) and `PhysProofSoC` (`silicon/`) from `physproof-system` (pinned at `ec806279` on `Lean v4.37.0`, including `Cmos0`/`SOC-014` and `39` closures; zero OS or Aeneas dependency bleed). That lets three pure-kernel Layer-6 modules prove theorems **directly over the `BitVec 64` definitions of the Lean hardware models**:
+In [`lakefile.toml`](../lakefile.toml), `PhysProof` pins exact sub-packages `PhysProofISA` (`isa/`) and `PhysProofSoC` (`silicon/`) from `physproof-system` (pinned at `471b247a` on `Lean v4.37.0`, including `Cmos0`/`SOC-014` and `41` closures; zero OS or Aeneas dependency bleed). That lets three pure-kernel Layer-6 modules prove theorems **directly over the `BitVec 64` definitions of the Lean hardware models**:
 
 *Instead of hand-waving that "physics applies to computers," this repository imports the exact 64-bit definitions of the Lean processor model and proves three famous physical and mathematical limits about that model:*
 

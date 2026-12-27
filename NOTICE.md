@@ -38,7 +38,7 @@ copyright notice.
 |----------|-----------|---------|-------|
 | Mathlib | `.lake/packages/mathlib` (`lake-manifest.json`, not committed) | Apache-2.0 | Build dependency (`v4.37.0`, commit `b19a33db3379b26e9dd8e640ee93c4f0548fca0a`). |
 | TauCetiProject/TauCeti | `.lake/packages/TauCeti` (`lake-manifest.json`, not committed) | Apache-2.0 | Upstream Lake dependency (`v4.37.0`, commit `5eceea9073037a033fd61c84f586d182422eb7f2`, https://github.com/TauCetiProject/TauCeti). |
-| mischa-thisness/physproof-system | `.lake/packages/PhysProofISA`, `.lake/packages/PhysProofSoC` (`lake-manifest.json`, not committed) | MIT | Zero-Mathlib Lean `v4.37.0` ISA & RTL SoC packages (commit `ec806279f22f3a1ca8af56ef614684163ac6da43`). |
+| mischa-thisness/physproof-system | `.lake/packages/PhysProofISA`, `.lake/packages/PhysProofSoC` (`lake-manifest.json`, not committed) | MIT | Zero-Mathlib Lean `v4.37.0` ISA & RTL SoC packages (commit `471b247ae3ea7519cceb2dc7d3627a3e435797df`). |
 
 ## Machine-Readable Provenance Manifest
 
