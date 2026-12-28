@@ -9,9 +9,11 @@ import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Foundations.Metatheory.StatementCoupling
 
-/-! Marolf Gauss Step — Finite-dim: H∈A_∂, O∈A_∂' ⇒ [O,H]=0, U_tOU_t†=O; degenerate cex. -/
+/-! Finite Commutant Evolution — Matrices: assuming H∈A (hH) & O∈A', [O,H]=0, invariant; cex. -/
 
-namespace PhysProof.Foundations.Pregeometry.MarolfGaussStep
+set_option linter.style.longLine false
+
+namespace PhysProof.Foundations.Pregeometry.FiniteCommutantEvolution
 
 open scoped Matrix
 
@@ -90,26 +92,26 @@ theorem heisenbergEvolve_eq_conj_of_hermitian {ι : Type*} [Fintype ι] [Decidab
     heisenbergEvolve H t O = unitaryProp H t * O * (unitaryProp H t)ᴴ := by
   rw [heisenbergEvolve, unitaryProp_conjTranspose_of_hermitian hH t]
 
-theorem marolf_gauss_commutes {ι : Type*} [Fintype ι] [DecidableEq ι]
+theorem commutant_commutes_with_member {ι : Type*} [Fintype ι] [DecidableEq ι]
     {A_bdy : Set (Matrix ι ι ℂ)} {H O : Matrix ι ι ℂ}
     (hH : H ∈ A_bdy) (hO : O ∈ commutant A_bdy) :
     commutator O H = 0 ∧ O * H = H * O := by
   have hcomm : commutator O H = 0 := hO H hH
   exact ⟨hcomm, sub_eq_zero.mp hcomm⟩
 
-theorem marolf_gauss_pow_commute {ι : Type*} [Fintype ι] [DecidableEq ι]
+theorem commutant_commutes_with_member_pow {ι : Type*} [Fintype ι] [DecidableEq ι]
     {A_bdy : Set (Matrix ι ι ℂ)} {H O : Matrix ι ι ℂ}
     (hH : H ∈ A_bdy) (hO : O ∈ commutant A_bdy) (n : ℕ) :
     O * H ^ n = H ^ n * O := by
-  have hcomm : Commute O H := (marolf_gauss_commutes hH hO).2
+  have hcomm : Commute O H := (commutant_commutes_with_member hH hO).2
   exact (hcomm.pow_right n).eq
 
-theorem marolf_gauss_time_invariant {ι : Type*} [Fintype ι] [DecidableEq ι]
+theorem commutant_heisenberg_invariant {ι : Type*} [Fintype ι] [DecidableEq ι]
     {A_bdy : Set (Matrix ι ι ℂ)} {H O : Matrix ι ι ℂ}
     (hH : H ∈ A_bdy) (hO : O ∈ commutant A_bdy) (t : ℝ) :
     heisenbergEvolve H t O = O := by
   let _ : IsTopologicalRing (Matrix ι ι ℂ) := Matrix.topologicalRing
-  have hcomm : Commute O H := (marolf_gauss_commutes hH hO).2
+  have hcomm : Commute O H := (commutant_commutes_with_member hH hO).2
   have hcomm_t : Commute O ((Complex.I * (t : ℂ)) • H) := hcomm.smul_right _
   have hcomm_u : Commute O (unitaryProp H t) := hcomm_t.exp_right
   calc heisenbergEvolve H t O
@@ -137,7 +139,7 @@ private theorem degHamiltonian_eq_diagonal :
   fin_cases i₁ <;> fin_cases j₁ <;> fin_cases i₂ <;> fin_cases j₂ <;>
     simp [degHamiltonian, pauliZ, Matrix.kroneckerMap_apply]
 
-theorem degenerate_model_satisfies_marolf :
+theorem degenerate_model_commutant_invariant :
     degHamiltonian ∈ degBoundaryAlg ∧
       degBulkOp ∈ commutant degBoundaryAlg ∧
       degHamiltonian.IsHermitian ∧
@@ -162,8 +164,8 @@ theorem degenerate_model_satisfies_marolf :
     ext ⟨i₁, j₁⟩ ⟨i₂, j₂⟩
     fin_cases i₁ <;> fin_cases j₁ <;> fin_cases i₂ <;> fin_cases j₂ <;>
       simp [degBulkOp, pauliX, Matrix.conjTranspose_apply, Matrix.kroneckerMap_apply]
-  exact ⟨hH, hO, hH_herm, hO_herm, (marolf_gauss_commutes hH hO).1,
-    fun t => marolf_gauss_time_invariant hH hO t⟩
+  exact ⟨hH, hO, hH_herm, hO_herm, (commutant_commutes_with_member hH hO).1,
+    fun t => commutant_heisenberg_invariant hH hO t⟩
 
 theorem degenerate_ground_energy_lower_bound (φ : Fin 2 × Fin 2 → ℂ) :
     -(∑ p : Fin 2 × Fin 2, Complex.normSq (φ p)) ≤
@@ -264,11 +266,11 @@ theorem dropped_commutant_breaks_invariance :
 assert_no_sorry unitaryProp_conjTranspose_of_hermitian
 assert_no_sorry unitaryProp_unitary_of_hermitian
 assert_no_sorry heisenbergEvolve_eq_conj_of_hermitian
-assert_no_sorry marolf_gauss_commutes
-assert_no_sorry marolf_gauss_pow_commute
-assert_no_sorry marolf_gauss_time_invariant
+assert_no_sorry commutant_commutes_with_member
+assert_no_sorry commutant_commutes_with_member_pow
+assert_no_sorry commutant_heisenberg_invariant
 assert_no_sorry nondegenerate_eigenspace_scalar
-assert_no_sorry degenerate_model_satisfies_marolf
+assert_no_sorry degenerate_model_commutant_invariant
 assert_no_sorry degenerate_ground_energy_lower_bound
 assert_no_sorry degenerate_ground_space_not_scalar
 assert_no_sorry dropped_commutant_breaks_invariance
@@ -276,11 +278,11 @@ assert_no_sorry dropped_commutant_breaks_invariance
 assert_pure_kernel unitaryProp_conjTranspose_of_hermitian
 assert_pure_kernel unitaryProp_unitary_of_hermitian
 assert_pure_kernel heisenbergEvolve_eq_conj_of_hermitian
-assert_pure_kernel marolf_gauss_commutes
-assert_pure_kernel marolf_gauss_pow_commute
-assert_pure_kernel marolf_gauss_time_invariant
+assert_pure_kernel commutant_commutes_with_member
+assert_pure_kernel commutant_commutes_with_member_pow
+assert_pure_kernel commutant_heisenberg_invariant
 assert_pure_kernel nondegenerate_eigenspace_scalar
-assert_pure_kernel degenerate_model_satisfies_marolf
+assert_pure_kernel degenerate_model_commutant_invariant
 assert_pure_kernel degenerate_ground_energy_lower_bound
 assert_pure_kernel degenerate_ground_space_not_scalar
 assert_pure_kernel dropped_commutant_breaks_invariance
@@ -288,11 +290,11 @@ assert_pure_kernel dropped_commutant_breaks_invariance
 assert_statement_coupled unitaryProp_conjTranspose_of_hermitian [unitaryProp]
 assert_statement_coupled unitaryProp_unitary_of_hermitian [unitaryProp]
 assert_statement_coupled heisenbergEvolve_eq_conj_of_hermitian [heisenbergEvolve, unitaryProp]
-assert_statement_coupled marolf_gauss_commutes [commutant, commutator]
-assert_statement_coupled marolf_gauss_pow_commute [commutant]
-assert_statement_coupled marolf_gauss_time_invariant [commutant, heisenbergEvolve]
+assert_statement_coupled commutant_commutes_with_member [commutant, commutator]
+assert_statement_coupled commutant_commutes_with_member_pow [commutant]
+assert_statement_coupled commutant_heisenberg_invariant [commutant, heisenbergEvolve]
 assert_statement_coupled nondegenerate_eigenspace_scalar [commutator]
-assert_statement_coupled degenerate_model_satisfies_marolf
+assert_statement_coupled degenerate_model_commutant_invariant
   [degHamiltonian, degBoundaryAlg, degBulkOp, commutant, commutator, heisenbergEvolve]
 assert_statement_coupled degenerate_ground_energy_lower_bound [degHamiltonian]
 assert_statement_coupled degenerate_ground_space_not_scalar
@@ -300,4 +302,4 @@ assert_statement_coupled degenerate_ground_space_not_scalar
 assert_statement_coupled dropped_commutant_breaks_invariance
   [noncommBoundaryOp, commutant, degBoundaryAlg, commutator, degHamiltonian, heisenbergEvolve]
 
-end PhysProof.Foundations.Pregeometry.MarolfGaussStep
+end PhysProof.Foundations.Pregeometry.FiniteCommutantEvolution
