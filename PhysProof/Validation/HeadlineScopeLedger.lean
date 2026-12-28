@@ -236,8 +236,13 @@ import PhysProof.Foundations.Pregeometry.CausalOrderFromBits
 import PhysProof.Physics.QFT.Antiparticles.ChargedTheory
 import PhysProof.Physics.QFT.Antiparticles.EqualMass
 import PhysProof.Physics.QFT.Antiparticles.SwitchedDevices
+import PhysProof.Foundations.Pregeometry.ThreeRegions
+import PhysProof.Foundations.ItFromBit.BuschTheorem
+import PhysProof.Foundations.ItFromBit.GleasonTheorem
+import PhysProof.Physics.Gravity.SchwarzschildVacuum
+import PhysProof.Physics.QFT.FreeField.BisognanoWichmannFreeScalar
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 312 root headlines (351 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 317 root headlines (356 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
 
 set_option linter.style.longLine false
 
@@ -2540,6 +2545,41 @@ headline_scope PhysProof.Antiparticles.FieldCharge.antiparticle_same_mass_of_fin
   (axioms := [])
   (not_verified := "Fermi fields, so not the electron. The opposite charge of the adjoint field is part of the set-up. Equal lifetimes, and charges that no field carries.")
 
+headline_scope PhysProof.Pregeometry.ThreeRegions.exists_endlessLine_forall_dist_lt_of_threeRegionRule
+  (pillar := "gravity-holography")
+  (source := "Among trees only lines with short twigs meet the rule. Our own elementary count, possibly known before; comparing region sizes follows Cooperman (2014)")
+  (grade := clauses "step at most half the radius")
+  (axioms := [])
+  (not_verified := "That space obeys the rule. Its planned test failed: two uneven 3D networks were rejected. Line and plane pass too: why there are three dimensions stays open.")
+
+headline_scope PhysProof.ItFromBit.busch_born_rule
+  (pillar := "quantum-info")
+  (source := "Busch (2003): if the chance of an outcome depends on its effect alone and chances add up, one density matrix gives them all, as tr(ρE)")
+  (grade := special_case "finite dimension")
+  (axioms := [])
+  (not_verified := "That nature's chances add up and depend on the effect alone: both are assumed. Systems with infinitely many levels are left out.")
+
+headline_scope PhysProof.ItFromBit.gleason_born_rule
+  (pillar := "quantum-info")
+  (source := "Gleason (1957): if the chance of an outcome depends on its projection alone and chances of orthogonal ones add up, one density matrix gives them all, as tr(ρP)")
+  (grade := special_case "finite dimension, at least 3")
+  (axioms := [])
+  (not_verified := "Both conditions are assumed, not derived. Infinite dimension is left out. With two levels the statement is false; the file has an example.")
+
+headline_scope PhysProof.Physics.Gravity.SchwarzschildVacuum.schwarzschild_solves_vacuum_einstein
+  (pillar := "gravity-holography")
+  (source := "Schwarzschild (1916): outside the radius r_s his metric solves Einstein's equation for empty space. The curvature is computed from the metric, in the usual coordinates")
+  (grade := special_case "usual coordinates without their axis, outside r_s")
+  (axioms := [])
+  (not_verified := "That it is the only round solution (Birkhoff), and anything at or inside r_s. Light paths, orbits and gravitational waves are not derived from it here.")
+
+headline_scope PhysProof.Physics.QFT.FreeField.BisognanoWichmannFreeScalar.rindler_unruh_kms_temperature
+  (pillar := "qft-gauge-geometry")
+  (source := "Bisognano and Wichmann (1975) and Unruh (1976): to an observer with constant acceleration κ, the vacuum of a free field is in thermal equilibrium (KMS) at temperature ħκ/2π")
+  (grade := special_case "free scalar field, mass above 0, flat 4D spacetime")
+  (axioms := [])
+  (not_verified := "Fields without mass or with interactions, curved spacetime, black holes, and any detector. No direct observation of the effect is generally accepted.")
+
 /--
 error: headline_scope failed: the axiom footprint of 'PhysProof.mass_gap_universality_unconditional' is
 not the one written.
@@ -2595,7 +2635,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_of_axiom
   (grade := whole)
   (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
 
-assert_headline_scope_count 312
+assert_headline_scope_count 317
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

@@ -82,6 +82,7 @@ import PhysProof.Algebra.LieGroup.SU2Recoupling
 import PhysProof.Algebra.LieGroup.SU2RecouplingSpinHalf
 import PhysProof.Algebra.LieGroup.SU2Sphere
 import PhysProof.Algebra.LieGroup.SU2Wigner6j
+import PhysProof.Algebra.LieGroup.SU2Wigner9j
 import PhysProof.Algebra.LieGroup.SpecialLinearKilling
 import PhysProof.Algebra.LieGroup.SpecialOrthogonalCenter
 import PhysProof.Algebra.LieGroup.SpecialOrthogonalCentralizer
@@ -164,6 +165,7 @@ import PhysProof.Analysis.Distribution.SchwartzSpace
 import PhysProof.Analysis.Distribution.TemperedDistribution
 import PhysProof.Analysis.FunctionalIntegral.EllTwoGaussian
 import PhysProof.Analysis.FunctionalIntegral.GaussianMeasure
+import PhysProof.Analysis.FunctionalIntegral.OSMultiModeHamiltonian
 import PhysProof.Analysis.FunctionalIntegral.OSTransferSemigroup
 import PhysProof.Analysis.FunctionalIntegral.ReflectionPositivity
 import PhysProof.Analysis.GreenFunction.MassiveGreen
@@ -199,6 +201,8 @@ import PhysProof.Analysis.Measure.RapidDecreaseNuclear
 import PhysProof.Analysis.Measure.RapidDecreaseWhiteNoise
 import PhysProof.Analysis.Measure.RapidDecreaseWhiteNoiseCoordinates
 import PhysProof.Analysis.Measure.SignedRiesz
+import PhysProof.Analysis.ModularTheory.ArakiRelativeEntropy
+import PhysProof.Analysis.ModularTheory.BorelSpectralBridge
 import PhysProof.Analysis.ModularTheory.CanonicalCalculus
 import PhysProof.Analysis.ModularTheory.CanonicalGraph
 import PhysProof.Analysis.ModularTheory.CanonicalPolar
@@ -515,6 +519,7 @@ import PhysProof.Foundations.ItFromBit.AnswerLimit
 import PhysProof.Foundations.ItFromBit.BallMotions
 import PhysProof.Foundations.ItFromBit.BallPairGenerators
 import PhysProof.Foundations.ItFromBit.Brainfuck
+import PhysProof.Foundations.ItFromBit.BuschTheorem
 import PhysProof.Foundations.ItFromBit.CertifiedSuperoptimization
 import PhysProof.Foundations.ItFromBit.Compiler
 import PhysProof.Foundations.ItFromBit.CompilerIOFree
@@ -530,6 +535,7 @@ import PhysProof.Foundations.ItFromBit.GapCorrectnessStructureScanBody
 import PhysProof.Foundations.ItFromBit.GapCorrectnessStructureScanChecks
 import PhysProof.Foundations.ItFromBit.GapCorrectnessStructureTapeBounds
 import PhysProof.Foundations.ItFromBit.GapDetector
+import PhysProof.Foundations.ItFromBit.GleasonTheorem
 import PhysProof.Foundations.ItFromBit.HardwareInTheLoop
 import PhysProof.Foundations.ItFromBit.Interpreter
 import PhysProof.Foundations.ItFromBit.ItFromBit
@@ -655,6 +661,7 @@ import PhysProof.Foundations.Pregeometry.DimensionalEmergence
 import PhysProof.Foundations.Pregeometry.EdmondsSpinHalfLimit
 import PhysProof.Foundations.Pregeometry.EuclideanEPRLSimplicity
 import PhysProof.Foundations.Pregeometry.FaithfulEmbedding
+import PhysProof.Foundations.Pregeometry.FiniteCommutantEvolution
 import PhysProof.Foundations.Pregeometry.FourQutritPerfectTensor
 import PhysProof.Foundations.Pregeometry.GridOrientation
 import PhysProof.Foundations.Pregeometry.GridPhotonDecay
@@ -718,6 +725,7 @@ import PhysProof.Foundations.Pregeometry.ThreeQutritBulkEntropy
 import PhysProof.Foundations.Pregeometry.ThreeQutritCodeCert
 import PhysProof.Foundations.Pregeometry.ThreeQutritErasureCode
 import PhysProof.Foundations.Pregeometry.ThreeQutritOperatorReconstruction
+import PhysProof.Foundations.Pregeometry.ThreeRegions
 import PhysProof.Foundations.Pregeometry.Triangle
 import PhysProof.Foundations.Pregeometry.TriangleFreeGraphCount
 import PhysProof.Foundations.Pregeometry.TwoDimensionalSpinfoamPartition
@@ -759,6 +767,7 @@ import PhysProof.Foundations.QuantumDarwinism.FiniteQuantumPerfectRecords
 import PhysProof.Foundations.QuantumDarwinism.FiniteQuantumProjectiveDiscord
 import PhysProof.Foundations.QuantumDarwinism.FiniteQuantumRecordDiscrimination
 import PhysProof.Foundations.QuantumDarwinism.FiniteQuantumRecordNondisturbance
+import PhysProof.Foundations.QuantumDarwinism.MatrixCenterProjections
 import PhysProof.Foundations.QuantumDarwinism.NonlocalRealism
 import PhysProof.Foundations.QuantumDarwinism.ObjectivityBound
 import PhysProof.Foundations.QuantumDarwinism.ObjectivitySharpness
@@ -944,6 +953,7 @@ import PhysProof.Physics.Gravity.PhotonSphere
 import PhysProof.Physics.Gravity.PlaneWaveExample
 import PhysProof.Physics.Gravity.RaychaudhuriEquation
 import PhysProof.Physics.Gravity.SchwarzschildPPN
+import PhysProof.Physics.Gravity.SchwarzschildVacuum
 import PhysProof.Physics.QFT.Antiparticles.ChargedField
 import PhysProof.Physics.QFT.Antiparticles.ChargedTheory
 import PhysProof.Physics.QFT.Antiparticles.EqualMass
@@ -1118,7 +1128,9 @@ import PhysProof.Physics.QFT.Constructive.WilsonTransferL2Strict
 import PhysProof.Physics.QFT.Constructive.WilsonTransferSquareRoot
 import PhysProof.Physics.QFT.Constructive.YangMillsFields
 import PhysProof.Physics.QFT.Constructive.YangMillsFieldsControls
+import PhysProof.Physics.QFT.FreeField.BisognanoWichmannFreeScalar
 import PhysProof.Physics.QFT.FreeField.ChargedScalarField
+import PhysProof.Physics.QFT.FreeField.CoherentStatesWeyl
 import PhysProof.Physics.QFT.FreeField.FockAntiunitary
 import PhysProof.Physics.QFT.FreeField.FockAntiunitaryCovariance
 import PhysProof.Physics.QFT.FreeField.FockAntiunitaryPoincare
