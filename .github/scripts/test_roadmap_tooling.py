@@ -308,6 +308,65 @@ class IsolatedFixtureAndNegativeTests(unittest.TestCase):
             self.assertEqual(st2["sorrys"], 1)
             self.assertEqual(st2["theorems"], 1)
 
+    def test_update_status_check_accepts_later_commits_and_catches_planted_errors(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            repo = _make_mini_repo(Path(td) / "repo")
+
+            def git(*args: str) -> str:
+                ident = ["-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false"]
+                return subprocess.run(
+                    ["git", "-C", str(repo), *ident, *args], check=True, capture_output=True, text=True
+                ).stdout.strip()
+
+            def check(where: Path = repo) -> tuple:
+                rc, msgs = update_status.run_update_status(where, check=True)
+                return rc, " ".join(msgs)
+
+            git("init", "-q")
+            git("add", "-A")
+            git("commit", "-q", "-m", "proofs")
+            pin = git("rev-parse", "HEAD")
+            self.assertEqual(update_status.run_update_status(repo, write=True)[0], 0)
+            git("add", "-A")
+            git("commit", "-q", "-m", "status")
+            self.assertNotEqual(pin, git("rev-parse", "HEAD"))
+            rc, out = check()
+            self.assertEqual(rc, 0, out)
+            self.assertIn(f"@ {pin[:8]}", out)
+
+            first = repo / "roadmaps" / "P1_Alpha" / "STATUS.md"
+            good = first.read_text(encoding="utf-8")
+            side = git("commit-tree", "HEAD^{tree}", "-m", "unrelated")
+            for name, bad, expected in (
+                ("wrong figure", good.replace("Declarations | 3 |", "Declarations | 4 |"), "Drifted"),
+                ("unknown commit", good.replace(pin, "f" * 40).replace(pin[:8], "f" * 8), "doesn't know"),
+                ("commit outside the history", good.replace(pin, side).replace(pin[:8], side[:8]), "not an ancestor"),
+                ("short id of another commit", good.replace(f"`{pin[:8]}`", "`ffffffff`"), "Drifted"),
+                ("branch name for a commit", good.replace(pin, "HEAD"), "not a full commit id"),
+                ("no commit", good.replace("Pinned", "Named"), "names no commit"),
+                ("older commit in one file", good.replace(pin, git("rev-parse", "HEAD")), "different commits"),
+            ):
+                with self.subTest(name):
+                    self.assertNotEqual(bad, good)
+                    first.write_text(bad, encoding="utf-8")
+                    rc, out = check()
+                    self.assertEqual(rc, 1, out)
+                    self.assertIn(expected, out)
+            first.write_text(good, encoding="utf-8")
+            self.assertEqual(check()[0], 0)
+
+            shallow = Path(td) / "shallow"
+            subprocess.run(["git", "clone", "-q", "--depth", "1", repo.as_uri(), str(shallow)], check=True)
+            rc, out = check(shallow)
+            self.assertEqual(rc, 1, out)
+            self.assertIn("--unshallow", out)
+
+            lean = sorted((repo / "PhysProof").rglob("*.lean"))[0]
+            lean.write_text(lean.read_text(encoding="utf-8") + "\ntheorem later : True := trivial\n", encoding="utf-8")
+            rc, out = check()
+            self.assertEqual(rc, 1, out)
+            self.assertIn("Drifted", out)
+
     def test_update_status_counts_open_proofs_but_not_the_option_name(self) -> None:
         for line, expected in (
             ("theorem a : True := by sorry", 1),

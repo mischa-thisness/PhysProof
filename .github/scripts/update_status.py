@@ -6,6 +6,10 @@ and string literals before counting ``theorem``/``lemma`` declarations, ``axiom`
 ``sorry`` tokens under each pillar's ``source_dirs``. Enriches every pillar snapshot with live
 ``tags.json`` headline/tag metrics. The registries in this repository name declarations, not modules,
 so without a sibling ``physproof-live`` checkout nothing is written if they hold any tag.
+
+``--write`` pins the present commit. A committed file can't hold the id of its own commit, so
+``--check`` asks for two things: the pinned commit is the present one or an ancestor of it, and every
+figure recomputed now is the one in the file.
 """
 from __future__ import annotations
 
@@ -173,6 +177,35 @@ def get_head_sha(repo_root: Path, override: Optional[str] = None) -> Tuple[str, 
         return full[:8], full
     except Exception:
         return "00000000", "0000000000000000000000000000000000000000"
+
+
+PIN_RE = re.compile(r"^- \*\*Pinned `PhysProof` Commit:\*\* `[^`]*` \(`([^`]*)`\)$", re.MULTILINE)
+
+
+def pinned_commit(status_text: str) -> Optional[str]:
+    """The full commit id that a STATUS.md names, or None unless there is exactly one."""
+    found = PIN_RE.findall(status_text)
+    return found[0] if len(found) == 1 else None
+
+
+def pin_problem(repo_root: Path, pin: str, override: Optional[str] = None) -> Optional[str]:
+    """Why ``pin`` is not the present commit or an ancestor of it, or None if it is."""
+    if override:
+        return None if pin == override else f"names commit {pin}, not {override}"
+    if not re.fullmatch(r"[0-9a-f]{40}", pin):
+        return f"names {pin!r}, which is not a full commit id"
+
+    def git(*args: str) -> subprocess.CompletedProcess:
+        return subprocess.run(["git", "-C", str(repo_root), *args], capture_output=True, text=True)
+
+    code = git("merge-base", "--is-ancestor", pin, "HEAD").returncode
+    if code == 0:
+        return None
+    if git("rev-parse", "--is-shallow-repository").stdout.strip() == "true":
+        return f"names commit {pin[:8]}, which this shallow clone can't check (run git fetch --unshallow)"
+    if code == 1:
+        return f"names commit {pin[:8]}, which is not an ancestor of the present commit"
+    return f"names commit {pin[:8]}, which this repository doesn't know"
 
 
 def discover_tags_json(repo_root: Path, explicit: Optional[Path]) -> Optional[Path]:
@@ -352,6 +385,7 @@ def run_update_status(
         ]
 
     drifted: List[str] = []
+    pins: Dict[str, Optional[str]] = {}
     totals = {"files": 0, "loc": 0, "theorems": 0, "axioms": 0, "sorrys": 0, "tags": 0, "headlines": 0}
 
     for pillar in pillars:
@@ -366,20 +400,22 @@ def run_update_status(
         totals["tags"] += tstats.tag_count
         totals["headlines"] += tstats.headline_count
 
-        expected = render_status_md(
-            pillar=pillar,
-            short_sha=short_sha,
-            full_sha=full_sha,
-            scan=scan,
-            tstats=tstats,
-            corpus_tags=corpus_tags,
-            corpus_headlines=corpus_headlines,
-        )
+        def render(sha: str) -> str:
+            return render_status_md(
+                pillar=pillar,
+                short_sha=sha[:8],
+                full_sha=sha,
+                scan=scan,
+                tstats=tstats,
+                corpus_tags=corpus_tags,
+                corpus_headlines=corpus_headlines,
+            )
+
         status_path = repo_root / "roadmaps" / pillar.directory / "STATUS.md"
         rel = status_path.relative_to(repo_root).as_posix()
 
         if write:
-            status_path.write_text(expected, encoding="utf-8", newline="\n")
+            status_path.write_text(render(full_sha), encoding="utf-8", newline="\n")
             messages.append(
                 f"[WRITE] {rel} ({scan.files} files, {scan.loc:,} LOC, {scan.theorems:,} thms, "
                 f"{scan.axioms} axioms, {scan.sorrys} sorrys, {tstats.headline_count} headlines/{tstats.tag_count} tags)"
@@ -387,16 +423,28 @@ def run_update_status(
         if check:
             if not status_path.is_file():
                 drifted.append(f"Missing {rel}")
-            elif status_path.read_text(encoding="utf-8") != expected:
+                continue
+            text = status_path.read_text(encoding="utf-8")
+            pin = pins[rel] = pinned_commit(text)
+            if pin is None:
+                drifted.append(f"{rel} names no commit, or more than one (run update_status.py --write)")
+                continue
+            if text != render(pin):
                 drifted.append(f"Drifted {rel} (run update_status.py --write)")
+            problem = pin_problem(repo_root, pin, sha_override)
+            if problem:
+                drifted.append(f"{rel} {problem}")
 
+    if len(set(pins.values())) > 1:
+        drifted.append("The STATUS.md files name different commits (run update_status.py --write)")
     if drifted:
         for d in drifted:
             messages.append(f"[ERROR] {d}")
         return 1, messages
 
+    pinned = next(iter(pins.values()), None) or full_sha
     messages.append(
-        f"OK: {len(pillars)} STATUS.md snapshots @ {short_sha} "
+        f"OK: {len(pillars)} STATUS.md snapshots @ {pinned[:8]} "
         f"({totals['files']:,} files, {totals['loc']:,} LOC, {totals['theorems']:,} thms/lemmas, "
         f"{totals['axioms']} axioms, {totals['sorrys']} sorrys; "
         f"{totals['headlines']}/{corpus_headlines} headlines, {totals['tags']}/{corpus_tags} tags via {src_label})."

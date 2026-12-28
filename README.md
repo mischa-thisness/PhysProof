@@ -55,7 +55,8 @@ On your computer, with Python and git, from a clone of this repository:
 [ -d ../physproof-live ] || git clone --depth 1 https://github.com/mischa-thisness/physproof-live.git ../physproof-live
 python ../physproof-live/scripts/check_lean_hygiene.py --physproof-dir . --vendor-audit
 
-# Check that the roadmap and its status pages agree with the proofs
+# Check that the roadmap and its status pages agree with the proofs (the first line fetches the history if the clone has none)
+[ "$(git rev-parse --is-shallow-repository)" = false ] || git fetch -q --unshallow --filter=blob:none origin
 python .github/scripts/test_roadmap_tooling.py
 
 # Count the proofs that the site offers

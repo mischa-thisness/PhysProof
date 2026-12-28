@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed (weekly check of the roadmap status files)
+- **Commit Named in `roadmaps/P*/STATUS.md` (`update_status.py --check`):** the check asked that the named commit be the present one, which a committed file can never fulfil. It now asks that all nine files name the same commit and that this commit is in the history of the present one. As before, every figure is recomputed and must match. A new test plants a wrong figure, an unknown commit, a commit outside the history and four more errors, and each turns the check red. The README command fetches the history first, because the check can't judge a commit in a shallow clone.
+
 ### Fixed (flux quantum of 1961, count of open proofs)
 - **Error of the First Flux Quantum Measurement:** `flux_quantum_deaver_fairbank` had an error of 0.03 fWb (1.5 %), which stands nowhere in the paper. Deaver and Fairbank (PRL 7, 43, page 45) give hc/2e ± 20 %, so it is now 0.41 fWb, and the comparison band goes from 1.66 to 2.48 fWb. Steps of h/e (4.14 fWb) stay excluded.
 - **Count of Open Proofs in the Roadmaps (`.github/scripts/update_status.py`):** the option name `warn.sorry` in `StatementCoupling.lean` had been counted as an open proof. There are 31, as before. No check uses this count.
