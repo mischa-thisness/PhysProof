@@ -2295,8 +2295,8 @@ alignment:
       lean: PhysProof.Physics.Gravity.SchwarzschildVacuum.schwarzschild_solves_vacuum_einstein
       module: PhysProof.Physics.Gravity.SchwarzschildVacuum
       status: special_case
-      note: "PP-0432; gravity-holography; empty space outside the radius r_s"
-    - source: "Bisognano and Wichmann (1975) and Unruh (1976): seen from a wedge, the vacuum of a free field is thermal for boosts, at temperature ħκ/2π"
+      note: "PP-0432; gravity-holography; usual coordinates without their axis, outside r_s"
+    - source: "Bisognano and Wichmann (1975) and Unruh (1976): to an observer with constant acceleration κ, the vacuum of a free field is in thermal equilibrium (KMS) at temperature ħκ/2π"
       lean: PhysProof.Physics.QFT.FreeField.BisognanoWichmannFreeScalar.rindler_unruh_kms_temperature
       module: PhysProof.Physics.QFT.FreeField.BisognanoWichmannFreeScalar
       status: special_case

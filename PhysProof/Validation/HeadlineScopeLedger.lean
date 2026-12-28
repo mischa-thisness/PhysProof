@@ -2569,16 +2569,16 @@ headline_scope PhysProof.ItFromBit.gleason_born_rule
 headline_scope PhysProof.Physics.Gravity.SchwarzschildVacuum.schwarzschild_solves_vacuum_einstein
   (pillar := "gravity-holography")
   (source := "Schwarzschild (1916): outside the radius r_s his metric solves Einstein's equation for empty space. The curvature is computed from the metric, in the usual coordinates")
-  (grade := special_case "empty space outside the radius r_s")
+  (grade := special_case "usual coordinates without their axis, outside r_s")
   (axioms := [])
   (not_verified := "That it is the only round solution (Birkhoff), and anything at or inside r_s. Light paths, orbits and gravitational waves are not derived from it here.")
 
 headline_scope PhysProof.Physics.QFT.FreeField.BisognanoWichmannFreeScalar.rindler_unruh_kms_temperature
   (pillar := "qft-gauge-geometry")
-  (source := "Bisognano and Wichmann (1975) and Unruh (1976): seen from a wedge, the vacuum of a free field is thermal for boosts, at temperature ħκ/2π")
+  (source := "Bisognano and Wichmann (1975) and Unruh (1976): to an observer with constant acceleration κ, the vacuum of a free field is in thermal equilibrium (KMS) at temperature ħκ/2π")
   (grade := special_case "free scalar field, mass above 0, flat 4D spacetime")
   (axioms := [])
-  (not_verified := "Fields without mass or with interactions, curved spacetime, black holes, and any detector. Nobody has observed the effect directly.")
+  (not_verified := "Fields without mass or with interactions, curved spacetime, black holes, and any detector. No direct observation of the effect is generally accepted.")
 
 /--
 error: headline_scope failed: the axiom footprint of 'PhysProof.mass_gap_universality_unconditional' is
