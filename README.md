@@ -23,13 +23,13 @@ Every headline theorem carries a grade in [`HeadlineScopeLedger.lean`](PhysProof
 | Grade | Headlines | What it means |
 | :--- | ---: | :--- |
 | `whole` | 133 | The full mathematical statement, from Lean's three standard axioms only |
-| `clauses` | 110 | A named part of the statement, or a stated regime |
+| `clauses` | 111 | A named part of the statement, or a stated regime |
 | `special_case` | 70 | A restricted version |
 | `conditional_on` | 0 | Proved from named extra axioms |
 | `toy_model` | 28 | A small stand-in. The Yang–Mills mass gap and the Riemann hypothesis are here: they are open, and PhysProof does not solve them |
 | `refutes` | 10 | Formally disproves an over-strong claim, invalid shortcut, or negative control |
 
-The library holds 2,130 Lean files of its own and 9,812 vendored ones. Work that is not finished stays visible as a typed `sorry` or a named axiom. [`TRUST.md`](TRUST.md) counts them, and [`docs/CLAIMS.md`](docs/CLAIMS.md) grades the strong wording in these documents.
+The library holds 2,131 Lean files of its own and 9,812 vendored ones. Work that is not finished stays visible as a typed `sorry` or a named axiom. [`TRUST.md`](TRUST.md) counts them, and [`docs/CLAIMS.md`](docs/CLAIMS.md) grades the strong wording in these documents.
 
 ### Do not claim
 

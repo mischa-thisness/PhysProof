@@ -258,7 +258,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene opaquePropField in PhysProof
 
 /--
-error: -- Found 4 errors in 80181 declarations (plus 67993 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 4 errors in 80213 declarations (plus 68082 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -279,7 +279,7 @@ This linter can be disabled with `@[nolint unusedPhysicsHyp]`. -/
 #lint only unusedPhysicsHyp in PhysProof
 
 /--
-error: -- Found 28 errors in 80181 declarations (plus 67993 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 28 errors in 80213 declarations (plus 68082 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsDataBinder` linter reports:
 UNUSED EXPLICIT DATA/TYPE BINDERS FOUND. Bind physical objects genuinely into the specification or remove the vacuous parameter.
@@ -1644,9 +1644,10 @@ assert_pure_kernel PhysProof.Pregeometry.CausalOrderFromBits.consistent_iff_past
 assert_pure_kernel PhysProof.Antiparticles.ChargedTheory.oppositeCharge_of_noSignal_lowestEnergy_delivers
 assert_pure_kernel PhysProof.Antiparticles.ChargedTheory.switched_devices_beat_light_of_no_oppositeCharge_lowestEnergy_delivery
 assert_pure_kernel PhysProof.Antiparticles.FieldCharge.antiparticle_same_mass_of_finite_bose_fields
+assert_pure_kernel PhysProof.Pregeometry.ThreeRegions.exists_endlessLine_forall_dist_lt_of_threeRegionRule
 
 /--
-info: 312 headlines probed: 0 refutable, 0 bumped-universe, 247/247 project premise heads witnessed
+info: 313 headlines probed: 0 refutable, 0 bumped-universe, 248/248 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises

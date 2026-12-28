@@ -149,6 +149,7 @@ import PhysProof.Foundations.Pregeometry.CausalOrderFromBitsLimits
 import PhysProof.Physics.QFT.Antiparticles.ChargedField
 import PhysProof.Physics.QFT.Antiparticles.FourWorlds
 import PhysProof.Physics.QFT.Antiparticles.RingWorlds
+import PhysProof.Foundations.Pregeometry.ThreeRegions
 
 /-! Permanent `PP-XXXX` Tag Registry — Assigns unique `PP-XXXX` tags, `@[phys_tier]` purity pins, `@[lit_ref]` citations, and `0F5X` premise witnesses. -/
 
@@ -4904,3 +4905,14 @@ register_nontrivial_witness
   "free charged scalar field in four dimensions, with particles of charge 1 and -1"
 
 end PhysProof.TagRegistry
+
+add_to_phys_tag "PP-0429" "Trees under a size rule" PhysProof.Pregeometry.ThreeRegions.exists_endlessLine_forall_dist_lt_of_threeRegionRule
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.ThreeRegions.exists_endlessLine_forall_dist_lt_of_threeRegionRule
+add_to_lit_ref BIB "Cooperman2014" "region sizes compared" PhysProof.Pregeometry.ThreeRegions.ThreeRegionRule
+assert_premises_not_refutable PhysProof.Pregeometry.ThreeRegions.exists_endlessLine_forall_dist_lt_of_threeRegionRule
+
+register_nontrivial_witness
+  PhysProof.Pregeometry.ThreeRegions.ThreeRegionRule
+  PhysProof.Pregeometry.ThreeRegions.line_threeRegionRule
+  PhysProof.Pregeometry.ThreeRegions.squareGrid_threeRegionRule
+  "an endless line and the square grid meet the rule, for every step from 1 up to half the radius"

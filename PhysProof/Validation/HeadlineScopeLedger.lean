@@ -236,8 +236,9 @@ import PhysProof.Foundations.Pregeometry.CausalOrderFromBits
 import PhysProof.Physics.QFT.Antiparticles.ChargedTheory
 import PhysProof.Physics.QFT.Antiparticles.EqualMass
 import PhysProof.Physics.QFT.Antiparticles.SwitchedDevices
+import PhysProof.Foundations.Pregeometry.ThreeRegions
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 312 root headlines (351 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 313 root headlines (352 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
 
 set_option linter.style.longLine false
 
@@ -2540,6 +2541,13 @@ headline_scope PhysProof.Antiparticles.FieldCharge.antiparticle_same_mass_of_fin
   (axioms := [])
   (not_verified := "Fermi fields, so not the electron. The opposite charge of the adjoint field is part of the set-up. Equal lifetimes, and charges that no field carries.")
 
+headline_scope PhysProof.Pregeometry.ThreeRegions.exists_endlessLine_forall_dist_lt_of_threeRegionRule
+  (pillar := "gravity-holography")
+  (source := "Among trees only lines with short twigs meet the rule. Our own elementary count, possibly known before; comparing region sizes follows Cooperman (2014)")
+  (grade := clauses "step at most half the radius")
+  (axioms := [])
+  (not_verified := "That space obeys the rule. Its planned test failed: two uneven 3D networks were rejected. Line and plane pass too: why there are three dimensions stays open.")
+
 /--
 error: headline_scope failed: the axiom footprint of 'PhysProof.mass_gap_universality_unconditional' is
 not the one written.
@@ -2595,7 +2603,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_of_axiom
   (grade := whole)
   (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
 
-assert_headline_scope_count 312
+assert_headline_scope_count 313
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

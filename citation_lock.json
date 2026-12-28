@@ -1,13 +1,13 @@
 {
   "schema": "physproof-citation-lock-v1",
-  "generated_at_utc": "2026-12-28T17:04:15Z",
+  "generated_at_utc": "2026-12-28T17:36:47Z",
   "sources": {
-    "references_bib_sha256": "6c9c793e71e40be42b134a7fe8dacd681240401386bfad9798d1a3a5288d1808",
-    "tag_registry_sha256": "c5958a45d9bb6cf6b699035477889c652909cb65231567fb966d4da4ef0b16a0",
+    "references_bib_sha256": "de307a4c440d792e57cf10faf58ac5e854b9157a773c0a6ffb3c93cd98791f2b",
+    "tag_registry_sha256": "5ee2b77b3f9f4595fd1523e791229a9f127176cfd340a96ae31437ee83392a79",
     "validation_dois_sha256": "dc6624807775f7861fd656a5f178d99d55b8e71ade4e0ce293720c4c9e83d2b5",
     "validation_doi_count": 196,
-    "references_bib_count": 495,
-    "total_canonical_entries": 713
+    "references_bib_count": 496,
+    "total_canonical_entries": 715
   },
   "bib_to_canonical": {
     "Aaronson2020": "doi:10.1145/3427361.3427369",
@@ -123,6 +123,7 @@
     "Connes1999": "doi:10.1007/s000290050042",
     "Conway1990": "doi:10.1007/978-1-4757-4383-8",
     "Cook1971": "doi:10.1145/800157.805047",
+    "Cooperman2014": "doi:10.1103/physrevd.90.124053",
     "CorreiaFaisal2026": "arxiv:2612.27195",
     "CoverThomas2006": "doi:10.1002/047174882x",
     "Creutz1983": "doi:10.1017/9781009290395",
@@ -1228,6 +1229,33 @@
           "Alessandro Bisio",
           "Giacomo Mauro D'Ariano",
           "Paolo Perinotti"
+        ],
+        "year": 2014,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "arxiv:1410.0632": {
+      "canonical_key": "arxiv:1410.0632",
+      "kind": "arxiv",
+      "identifier": "1410.0632",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Cooperman2014"
+      ],
+      "files": [],
+      "source_sha256": "8e7425c35a85be02f43bde7f2fb9ad942e3cd274898a72f63f9a28d90560028c",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-28T17:15:12Z",
+      "resolved": {
+        "title": "Scale-dependent homogeneity measures for causal dynamical triangulations",
+        "authors": [
+          "Joshua H. Cooperman"
         ],
         "year": 2014,
         "container": "arXiv"
@@ -13429,6 +13457,34 @@
       },
       "semantic_match": true,
       "notes": "validation_only_doi"
+    },
+    "doi:10.1103/physrevd.90.124053": {
+      "canonical_key": "doi:10.1103/physrevd.90.124053",
+      "kind": "doi",
+      "identifier": "10.1103/physrevd.90.124053",
+      "stores": [
+        "TagRegistry.lean",
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Cooperman2014"
+      ],
+      "files": [],
+      "source_sha256": "6e8db3e3b8bcaae850839e2759b038405f00f6bc85d93103591ade97b28a9e74",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-28T17:15:12Z",
+      "resolved": {
+        "title": "Scale-dependent homogeneity measures for causal dynamical triangulations",
+        "authors": [
+          "Cooperman, Joshua H."
+        ],
+        "year": 2014,
+        "container": "Physical Review D"
+      },
+      "semantic_match": true,
+      "notes": ""
     },
     "doi:10.1103/physrevd.91.033006": {
       "canonical_key": "doi:10.1103/physrevd.91.033006",

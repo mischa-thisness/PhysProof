@@ -718,6 +718,7 @@ import PhysProof.Foundations.Pregeometry.ThreeQutritBulkEntropy
 import PhysProof.Foundations.Pregeometry.ThreeQutritCodeCert
 import PhysProof.Foundations.Pregeometry.ThreeQutritErasureCode
 import PhysProof.Foundations.Pregeometry.ThreeQutritOperatorReconstruction
+import PhysProof.Foundations.Pregeometry.ThreeRegions
 import PhysProof.Foundations.Pregeometry.Triangle
 import PhysProof.Foundations.Pregeometry.TriangleFreeGraphCount
 import PhysProof.Foundations.Pregeometry.TwoDimensionalSpinfoamPartition

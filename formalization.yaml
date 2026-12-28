@@ -2276,4 +2276,9 @@ alignment:
       module: PhysProof.Physics.QFT.Antiparticles.EqualMass
       status: special_case
       note: "PP-0428; qft-gauge-geometry; finitely many Bose fields that carry the charge"
+    - source: "Our own elementary count, possibly known before; comparing the sizes of regions from place to place follows Cooperman (2014)"
+      lean: PhysProof.Pregeometry.ThreeRegions.exists_endlessLine_forall_dist_lt_of_threeRegionRule
+      module: PhysProof.Foundations.Pregeometry.ThreeRegions
+      status: clauses
+      note: "PP-0429; gravity-holography; step at most half the radius"
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), and vendored openai/math OAIMath unification cones (8,185 files across 41 cones, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."
