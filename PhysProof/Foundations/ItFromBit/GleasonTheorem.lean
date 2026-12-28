@@ -3,7 +3,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 import Mathlib.Analysis.InnerProductSpace.GramSchmidtOrtho
 
-/-! Gleason's Theorem — Finite d ≥ 3 nonnegative frame/projection Born rule (CKM); d = 2 fails. -/
+/-! Gleason's Theorem — Assumed: finite d ≥ 3, chance set by the projection alone, additivity. -/
 
 set_option linter.style.longLine false
 set_option linter.unusedFintypeInType false

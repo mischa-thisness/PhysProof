@@ -4,7 +4,7 @@ import PhysProof.Foundations.Metatheory.StatementCoupling
 import PhysProof.Util.AssertPureKernel
 import Mathlib.Util.AssertNoSorry
 
-/-! Busch's Theorem for Finite-Dimensional Quantum Effects — Every additive probability measure on effects 0 ≤ E ≤ 1 in finite dimension is uniquely represented by a density matrix via Tr(ρ E). -/
+/-! Busch's Theorem — Assumed, not derived: finite d, chance set by the effect alone, additivity. -/
 
 set_option linter.style.longLine false
 set_option linter.unusedFintypeInType false
