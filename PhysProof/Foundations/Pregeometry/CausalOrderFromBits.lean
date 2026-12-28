@@ -321,13 +321,14 @@ theorem consistent_of_wellFounded [∀ i, Nonempty (A i)] {ω : ∀ j, (∀ i, A
       refine congrArg (f e) (hfin.eq_of_influencers e _ _ fun i hi => ?_)
       simp [hi, ih i hi]
 
-theorem consistent_iff_pastFinite_order [∀ i, Nonempty (A i)] {ω : ∀ j, (∀ i, A i) → X j}
+theorem consistent_iff_pastFinite_order {ω : ∀ j, (∀ i, A i) → X j}
     (hact : JointlyActive ω) (hfin : ReadsFinitelyMany ω) :
     Consistent ω ↔
       (∀ e, ¬ TransGen (Influences ω) e e) ∧
         ∀ e, {i | TransGen (Influences ω) i e}.Finite := by
   refine ⟨fun h => ⟨no_causal_loop h.atMostOneOutcome hact,
     finite_past h.atMostOneOutcome hact hfin⟩, fun ⟨hirr, hpast⟩ => ?_⟩
+  have : ∀ i, Nonempty (A i) := fun i => ⟨hact.choose i⟩
   refine consistent_of_wellFounded hfin ?_
   rw [wellFounded_iff_isEmpty_descending_chain]
   refine ⟨fun ⟨x, hx⟩ => ?_⟩

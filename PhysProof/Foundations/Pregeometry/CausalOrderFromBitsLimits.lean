@@ -2,7 +2,7 @@ import PhysProof.Linter
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Foundations.Pregeometry.CausalOrderFromBits
 
-/-! Causal Order from Bits: Limits — Consistency alone orders a world of two events. Three can influence each other in a circle, but never all at once. With all at work at once and finite reading, exactly the past-finite orders occur. -/
+/-! Causal Order from Bits: Limits — Consistency orders two lone events. Three can influence each other in a circle, though some influence among them is always idle. If all work at once, finite reading gives just the past-finite orders. -/
 
 namespace PhysProof.Pregeometry.CausalOrderFromBits
 
