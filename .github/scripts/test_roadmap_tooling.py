@@ -389,13 +389,25 @@ class IsolatedFixtureAndNegativeTests(unittest.TestCase):
             self.assertIn("Declarations | 4 |", first.read_text(encoding="utf-8"))
             rc, out = check()
             self.assertEqual(rc, 1, out)
-            self.assertIn(f"aren't those of the commit it names, {before[:8]}", out)
+            self.assertIn(f"changed since the commit that the STATUS.md files name, {before[:8]}", out)
 
             # The right order: the proof is committed, so the figures can name its commit.
             self.assertEqual(update_status.run_update_status(repo, write=True, check=True)[0], 0)
             git("commit", "-q", "-a", "-m", "figures")
             rc, out = check()
             self.assertEqual(rc, 0, out)
+
+            # Another statement with the same figures, first uncommitted, then committed.
+            source = lean.read_text(encoding="utf-8")
+            lean.write_text(source.replace("theorem later : True", "theorem later : 1=1 "), encoding="utf-8")
+            self.assertNotEqual(source, lean.read_text(encoding="utf-8"))
+            for step in ("uncommitted", "committed"):
+                with self.subTest(step):
+                    rc, out = check()
+                    self.assertEqual(rc, 1, out)
+                    self.assertNotIn("Drifted", out)
+                    self.assertIn("1 measured file(s) changed since", out)
+                git("commit", "-q", "-a", "--allow-empty", "-m", "statement")
 
     def test_update_status_counts_open_proofs_but_not_the_option_name(self) -> None:
         for line, expected in (

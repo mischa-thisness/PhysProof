@@ -9,19 +9,16 @@ so without a sibling ``physproof-live`` checkout nothing is written if they hold
 
 ``--write`` pins the present commit, and stops if a Lean file differs from it. A committed file can't
 hold the id of its own commit, so ``--check`` asks for three things: the pinned commit is the present
-one or an ancestor of it, every figure recomputed now is the one in the file, and so is every figure
-recomputed on the pinned commit.
+one or an ancestor of it, no measured file has changed since then, and every figure recomputed now is
+the one in the file.
 """
 from __future__ import annotations
 
 import argparse
-import io
 import json
 import re
 import subprocess
 import sys
-import tarfile
-import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
@@ -225,14 +222,13 @@ def uncommitted_sources(repo_root: Path) -> Optional[List[str]]:
     return res.stdout.splitlines() if res.returncode == 0 else None
 
 
-def unpack_commit(repo_root: Path, commit: str, target: Path) -> None:
-    """Write the measured files, as they are in ``commit``, below ``target``."""
+def changed_since(repo_root: Path, commit: str) -> Optional[List[str]]:
+    """The measured files that differ between ``commit`` and the working tree, or None if git can't tell."""
     res = subprocess.run(
-        ["git", "-C", str(repo_root), "archive", "--format=tar", commit, "--", *MEASURED_PATHS],
-        capture_output=True, check=True,
+        ["git", "-C", str(repo_root), "diff", "--name-only", "--no-renames", commit, "--", *MEASURED_PATHS],
+        capture_output=True, text=True,
     )
-    with tarfile.open(fileobj=io.BytesIO(res.stdout)) as tar:
-        tar.extractall(target, filter="data")
+    return res.stdout.splitlines() if res.returncode == 0 else None
 
 
 def discover_tags_json(repo_root: Path, explicit: Optional[Path]) -> Optional[Path]:
@@ -436,7 +432,6 @@ def run_update_status(
         )
 
     drifted: List[str] = []
-    texts: Dict[str, str] = {}
     pins: Dict[str, Optional[str]] = {}
     totals = {"files": 0, "loc": 0, "theorems": 0, "axioms": 0, "sorrys": 0, "tags": 0, "headlines": 0}
 
@@ -462,7 +457,7 @@ def run_update_status(
             if not status_path.is_file():
                 drifted.append(f"Missing {rel}")
                 continue
-            text = texts[rel] = status_path.read_text(encoding="utf-8")
+            text = status_path.read_text(encoding="utf-8")
             pin = pins[rel] = pinned_commit(text)
             if pin is None:
                 drifted.append(f"{rel} names no commit, or more than one (run update_status.py --write)")
@@ -476,17 +471,16 @@ def run_update_status(
     if len(set(pins.values())) > 1:
         drifted.append("The STATUS.md files name different commits (run update_status.py --write)")
     if check and not drifted and not sha_override:
-        # The files are right for the present state. Are they also right for the commit that they name?
+        # The figures are right now. They are also right for the pinned commit if it has the same measured files.
         pin = next(iter(pins.values()))
-        with tempfile.TemporaryDirectory() as td:
-            unpack_commit(repo_root, pin, Path(td))
-            then = {f"roadmaps/{p.directory}/STATUS.md": p for p in load_pillar_metadata(Path(td))}
-            for rel, text in texts.items():
-                if rel not in then or text != render(then[rel], pin, *measure(Path(td), then[rel])):
-                    drifted.append(
-                        f"{rel} has figures that aren't those of the commit it names, {pin[:8]} "
-                        "(commit the Lean files, then run update_status.py --write)"
-                    )
+        changed = changed_since(repo_root, pin)
+        if changed is None:
+            drifted.append(f"git can't compare the present files with commit {pin[:8]}")
+        elif changed:
+            drifted.append(
+                f"{len(changed)} measured file(s) changed since the commit that the STATUS.md files name, {pin[:8]}: "
+                f"{', '.join(changed[:3])} (commit them, then run update_status.py --write)"
+            )
 
     if drifted:
         for d in drifted:
