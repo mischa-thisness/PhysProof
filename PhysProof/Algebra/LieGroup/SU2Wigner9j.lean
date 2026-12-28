@@ -202,10 +202,74 @@ theorem wigner9jMatrix_perm_rows (M : Fin 3 → Fin 3 → SpinLabel) (σ : Equiv
     _ = parityFactor (Equiv.Perm.sign σ) (matrixSpinSum M) * wigner9jMatrix M := by
         rw [matrixSpinSum_transpose, wigner9jMatrix_transpose]
 
+def wigner9jCoordPerm (g : Equiv.Perm (Fin 3) × Equiv.Perm (Fin 3) × Bool) :
+    Equiv.Perm (Fin 3 × Fin 3) :=
+  if g.2.2 then (Equiv.prodComm (Fin 3) (Fin 3)).trans (Equiv.prodCongr g.1 g.2.1)
+  else Equiv.prodCongr g.1 g.2.1
+
+def wigner9jGroupMul (g₁ g₂ : Equiv.Perm (Fin 3) × Equiv.Perm (Fin 3) × Bool) :
+    Equiv.Perm (Fin 3) × Equiv.Perm (Fin 3) × Bool :=
+  if g₂.2.2 then (g₂.1 * g₁.2.1, g₂.2.1 * g₁.1, !g₁.2.2)
+  else (g₂.1 * g₁.1, g₂.2.1 * g₁.2.1, g₁.2.2)
+
 def wigner9jSymmAction (g : Equiv.Perm (Fin 3) × Equiv.Perm (Fin 3) × Bool)
     (M : Fin 3 → Fin 3 → SpinLabel) : Fin 3 → Fin 3 → SpinLabel :=
-  if g.2.2 then fun r c => M (g.1 c) (g.2.1 r)
-  else fun r c => M (g.1 r) (g.2.1 c)
+  fun r c => M (wigner9jCoordPerm g (r, c)).1 (wigner9jCoordPerm g (r, c)).2
+
+theorem wigner9jSymmAction_eq_apply
+    (g : Equiv.Perm (Fin 3) × Equiv.Perm (Fin 3) × Bool)
+    (M : Fin 3 → Fin 3 → SpinLabel) (r c : Fin 3) :
+    wigner9jSymmAction g M r c =
+      M (wigner9jCoordPerm g (r, c)).1 (wigner9jCoordPerm g (r, c)).2 := rfl
+
+theorem wigner9jSymmAction_mul
+    (g₁ g₂ : Equiv.Perm (Fin 3) × Equiv.Perm (Fin 3) × Bool)
+    (M : Fin 3 → Fin 3 → SpinLabel) :
+    wigner9jSymmAction g₁ (wigner9jSymmAction g₂ M) =
+      wigner9jSymmAction (wigner9jGroupMul g₁ g₂) M := by
+  rcases g₁ with ⟨σ₁, τ₁, tr₁⟩
+  rcases g₂ with ⟨σ₂, τ₂, tr₂⟩
+  cases tr₁ <;> cases tr₂ <;> rfl
+
+theorem wigner9jCoordPerm_injective : Function.Injective wigner9jCoordPerm := by
+  rintro ⟨σ₁, τ₁, tr₁⟩ ⟨σ₂, τ₂, tr₂⟩ h
+  have happ : ∀ r c : Fin 3,
+      wigner9jCoordPerm (σ₁, τ₁, tr₁) (r, c) = wigner9jCoordPerm (σ₂, τ₂, tr₂) (r, c) :=
+    fun r c => congrArg (fun e => e (r, c)) h
+  cases tr₁ <;> cases tr₂
+  · have hσ : σ₁ = σ₂ := Equiv.ext fun r => congrArg Prod.fst (happ r 0)
+    have hτ : τ₁ = τ₂ := Equiv.ext fun c => congrArg Prod.snd (happ 0 c)
+    subst hσ; subst hτ; rfl
+  · exfalso
+    have h0 := congrArg Prod.fst (happ 0 0)
+    have h1 := congrArg Prod.fst (happ 0 1)
+    change σ₁ 0 = σ₂ 0 at h0
+    change σ₁ 0 = σ₂ 1 at h1
+    have h01 : (0 : Fin 3) = 1 := σ₂.injective (h0.symm.trans h1)
+    exact (by decide : (0 : Fin 3) ≠ 1) h01
+  · exfalso
+    have h0 := congrArg Prod.fst (happ 0 0)
+    have h1 := congrArg Prod.fst (happ 0 1)
+    change σ₁ 0 = σ₂ 0 at h0
+    change σ₁ 1 = σ₂ 0 at h1
+    have h01 : (0 : Fin 3) = 1 := σ₁.injective (h0.trans h1.symm)
+    exact (by decide : (0 : Fin 3) ≠ 1) h01
+  · have hσ : σ₁ = σ₂ := Equiv.ext fun c => congrArg Prod.fst (happ 0 c)
+    have hτ : τ₁ = τ₂ := Equiv.ext fun r => congrArg Prod.snd (happ r 0)
+    subst hσ; subst hτ; rfl
+
+theorem wigner9jSymmAction_faithful
+    {g₁ g₂ : Equiv.Perm (Fin 3) × Equiv.Perm (Fin 3) × Bool}
+    (h : ∀ M : Fin 3 → Fin 3 → SpinLabel, wigner9jSymmAction g₁ M = wigner9jSymmAction g₂ M) :
+    g₁ = g₂ := by
+  apply wigner9jCoordPerm_injective
+  apply Equiv.ext
+  rintro ⟨r, c⟩
+  apply Prod.ext
+  · have hrow := congrFun (congrFun (h fun r' _ => r'.val) r) c
+    exact Fin.ext hrow
+  · have hcol := congrFun (congrFun (h fun _ c' => c'.val) r) c
+    exact Fin.ext hcol
 
 theorem wigner9j_symmetry_group_72
     (g : Equiv.Perm (Fin 3) × Equiv.Perm (Fin 3) × Bool)
@@ -214,7 +278,6 @@ theorem wigner9j_symmetry_group_72
       parityFactor (Equiv.Perm.sign g.1 * Equiv.Perm.sign g.2.1) (matrixSpinSum M) *
         wigner9jMatrix M := by
   rcases g with ⟨σ, τ, tr⟩
-  unfold wigner9jSymmAction
   cases tr
   · change wigner9jMatrix (fun r c => M (σ r) (τ c)) = _
     rw [wigner9jMatrix_perm_rows (fun r c => M r (τ c)) σ,
@@ -230,6 +293,11 @@ theorem wigner9jGroup_card :
     Fintype.card (Equiv.Perm (Fin 3) × Equiv.Perm (Fin 3) × Bool) = 72 := by
   simp only [Fintype.card_prod, Fintype.card_perm, Fintype.card_fin, Fintype.card_bool]
   decide
+
+theorem wigner9jCoordPerm_image_card :
+    (Finset.univ.image wigner9jCoordPerm).card = 72 := by
+  rw [Finset.card_image_of_injective _ wigner9jCoordPerm_injective, Finset.card_univ]
+  exact wigner9jGroup_card
 
 private lemma sum_g_collapse (a d h i m m' b e f : SpinLabel)
     (hm : m ∈ clebschGordanRange a i) :
@@ -540,9 +608,14 @@ assert_pure_kernel wigner9j_swap_row12
 assert_pure_kernel wigner9j_swap_row13
 assert_pure_kernel wigner9j_cycle_rows
 assert_pure_kernel wigner9jMatrix_perm_cols
+assert_pure_kernel wigner9jMatrix_transpose
 assert_pure_kernel wigner9jMatrix_perm_rows
+assert_pure_kernel wigner9jSymmAction_mul
+assert_pure_kernel wigner9jCoordPerm_injective
+assert_pure_kernel wigner9jSymmAction_faithful
 assert_pure_kernel wigner9j_symmetry_group_72
 assert_pure_kernel wigner9jGroup_card
+assert_pure_kernel wigner9jCoordPerm_image_card
 assert_pure_kernel wigner9j_orthogonality_cols
 assert_pure_kernel wigner9j_orthogonality_rows
 assert_pure_kernel wigner9j_eq_zero_of_not_row_col_admissible
@@ -552,8 +625,12 @@ assert_pure_kernel wigner9j_half_singlet_triplet_sq
 assert_pure_kernel wigner9j_half_orthogonality_witness
 assert_pure_kernel wigner9j_negative_control
 
+assert_no_sorry wigner9jSymmAction_mul
+assert_no_sorry wigner9jCoordPerm_injective
+assert_no_sorry wigner9jSymmAction_faithful
 assert_no_sorry wigner9j_symmetry_group_72
 assert_no_sorry wigner9jGroup_card
+assert_no_sorry wigner9jCoordPerm_image_card
 assert_no_sorry wigner9j_orthogonality_cols
 assert_no_sorry wigner9j_orthogonality_rows
 assert_no_sorry wigner9j_sq_le_inv_dim
