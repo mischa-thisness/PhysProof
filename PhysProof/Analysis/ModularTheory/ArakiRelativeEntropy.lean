@@ -4,7 +4,7 @@ import PhysProof.QuantumInfo.Relative
 import PhysProof.Foundations.Metatheory.StatementCoupling
 import PhysProof.Util.AssertPureKernel
 
-/-! Araki Relative Entropy — Relative Tomita-Takesaki operator, Klein bound, and Umegaki bridge. -/
+/-! Araki Relative Entropy — For faithful vector states (unit cyclic-separating vectors) on a von Neumann algebra: relative Tomita graph, Klein bound, zero iff equal states; equals Umegaki entropy for invertible density matrices. -/
 
 namespace PhysProof.Analysis.ModularTheory.ArakiRelativeEntropy
 
