@@ -1,10 +1,9 @@
 import PhysProof.Physics.Quantum.OppenheimDecoherenceTradeoff
-import PhysProof.Validation.Measurement
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Foundations.Metatheory.StatementCoupling
 
-/-! OSSWD Matter-Wave Wedge — Pairs PP-0417 CQ bound with LISA Pathfinder PSD; symbolic bridge. -/
+/-! CQ Wedge Bounds — PP-0417 + LISA Pathfinder noise floors; symbolic κ,Γ; nothing excluded. -/
 
 namespace PhysProof.Validation.QuantumGravity.OSSWDMatterWaveWedge
 
@@ -18,39 +17,13 @@ def lpf2018ASDLowRat : ℚ := 173 / 10 ^ 17
 
 def lpf2018ASDUppRat : ℚ := 175 / 10 ^ 17
 
-def lpf2016AccelerationPSD : PhysProof.Measurement where
-  experimentName := "LISA Pathfinder 2016 differential acceleration PSD floor (0.7-20 mHz)"
-  source := "Armano et al. (LISA Pathfinder), Phys. Rev. Lett. 116, 231101 (2016)"
-  doi := "10.1103/PhysRevLett.116.231101"
-  year := 2016
-  value := (lpf2016ASDLowRat ^ 2 + lpf2016ASDUppRat ^ 2) / 2
-  uncertainty := (lpf2016ASDUppRat ^ 2 - lpf2016ASDLowRat ^ 2) / 2
-  uncertainty_nonneg := by
-    norm_num [lpf2016ASDLowRat, lpf2016ASDUppRat]
-  dimension := ⟨2, 0, -3, 0, 0, 0, 0⟩
+noncomputable def lpf2016PSDLow : ℝ := (lpf2016ASDLowRat : ℝ) ^ 2
 
-def lpf2018AccelerationPSD : PhysProof.Measurement where
-  experimentName := "LISA Pathfinder 2018 differential acceleration PSD floor (>2 mHz)"
-  source := "Armano et al. (LISA Pathfinder), Phys. Rev. Lett. 120, 061101 (2018)"
-  doi := "10.1103/PhysRevLett.120.061101"
-  year := 2018
-  value := (lpf2018ASDLowRat ^ 2 + lpf2018ASDUppRat ^ 2) / 2
-  uncertainty := (lpf2018ASDUppRat ^ 2 - lpf2018ASDLowRat ^ 2) / 2
-  uncertainty_nonneg := by
-    norm_num [lpf2018ASDLowRat, lpf2018ASDUppRat]
-  dimension := ⟨2, 0, -3, 0, 0, 0, 0⟩
+noncomputable def lpf2016PSDUpp : ℝ := (lpf2016ASDUppRat : ℝ) ^ 2
 
-noncomputable def lpf2016PSDLow : ℝ :=
-  (lpf2016AccelerationPSD.value : ℝ) - lpf2016AccelerationPSD.uncertainty
+noncomputable def lpf2018PSDLow : ℝ := (lpf2018ASDLowRat : ℝ) ^ 2
 
-noncomputable def lpf2016PSDUpp : ℝ :=
-  (lpf2016AccelerationPSD.value : ℝ) + lpf2016AccelerationPSD.uncertainty
-
-noncomputable def lpf2018PSDLow : ℝ :=
-  (lpf2018AccelerationPSD.value : ℝ) - lpf2018AccelerationPSD.uncertainty
-
-noncomputable def lpf2018PSDUpp : ℝ :=
-  (lpf2018AccelerationPSD.value : ℝ) + lpf2018AccelerationPSD.uncertainty
+noncomputable def lpf2018PSDUpp : ℝ := (lpf2018ASDUppRat : ℝ) ^ 2
 
 theorem osswd_wedge_product_bound
     {ι μIdx iIdx : Type*}
@@ -71,7 +44,7 @@ theorem osswd_wedge_product_bound
   refine ⟨hΓ_nn, hD2_nn, ?_⟩
   linarith
 
-theorem osswd_wedge_exclusion_abstract
+theorem osswd_wedge_inconsistent_of_strict_gap
     {ι μIdx iIdx : Type*}
     [Fintype ι] [Fintype μIdx] [Fintype iIdx]
     (K : CQJumpKernel ι (Fin 1) μIdx iIdx) (μ : μIdx) (i : iIdx)
@@ -90,11 +63,10 @@ theorem lpf_2018_psd_improves_2016 :
       9 * lpf2018PSDUpp < lpf2016PSDUpp ∧
       lpf2016PSDUpp < 10 * lpf2018PSDUpp := by
   unfold lpf2018PSDLow lpf2018PSDUpp lpf2016PSDLow lpf2016PSDUpp
-    lpf2018AccelerationPSD lpf2016AccelerationPSD
     lpf2018ASDLowRat lpf2018ASDUppRat lpf2016ASDLowRat lpf2016ASDUppRat
   norm_num
 
-theorem osswd_lpf2018_model_wedge_exclusion
+theorem osswd_lpf2018_scaled_cap_inconsistent
     {ι μIdx iIdx : Type*}
     [Fintype ι] [Fintype μIdx] [Fintype iIdx]
     (K : CQJumpKernel ι (Fin 1) μIdx iIdx) (μ : μIdx) (i : iIdx)
@@ -161,10 +133,10 @@ theorem osswd_lpf2018_allowed_witness :
       ‖K.D1 (0, 0) 0‖ ^ 2 = 2 * (K.D2 (0, 0) (0, 0)).re * (K.D0 0 0).re := by
   dsimp only [lpf2018AllowedKernel]
   rw [sharp_unit_D0, sharp_unit_D2, sharp_unit_D1_norm _ (by norm_num)]
-  unfold lpf2018PSDUpp lpf2018AccelerationPSD lpf2018ASDLowRat lpf2018ASDUppRat
+  unfold lpf2018PSDUpp lpf2018ASDUppRat
   norm_num
 
-theorem lpf_2018_excludes_2016_allowed_witness :
+theorem lpf2018_vs_lpf2016_toy_kernel_separation :
     let K := lpf2016OnlyKernel
     (K.D0 0 0).re ≤ 1 ∧
       1 * (K.D2 (0, 0) (0, 0)).re ≤ lpf2016PSDUpp ∧
@@ -172,8 +144,7 @@ theorem lpf_2018_excludes_2016_allowed_witness :
       2 * lpf2018PSDUpp * 1 < 1 * ‖K.D1 (0, 0) 0‖ ^ 2 := by
   dsimp only [lpf2016OnlyKernel]
   rw [sharp_unit_D0, sharp_unit_D2, sharp_unit_D1_norm _ (by norm_num)]
-  unfold lpf2016PSDUpp lpf2018PSDUpp lpf2016AccelerationPSD lpf2018AccelerationPSD
-    lpf2016ASDLowRat lpf2016ASDUppRat lpf2018ASDLowRat lpf2018ASDUppRat
+  unfold lpf2016PSDUpp lpf2018PSDUpp lpf2016ASDUppRat lpf2018ASDUppRat
   norm_num
 
 theorem osswd_wedge_fails_without_cp :
@@ -195,28 +166,28 @@ theorem osswd_wedge_fails_without_cp :
   · norm_num
 
 assert_no_sorry osswd_wedge_product_bound
-assert_no_sorry osswd_wedge_exclusion_abstract
+assert_no_sorry osswd_wedge_inconsistent_of_strict_gap
 assert_no_sorry lpf_2018_psd_improves_2016
-assert_no_sorry osswd_lpf2018_model_wedge_exclusion
+assert_no_sorry osswd_lpf2018_scaled_cap_inconsistent
 assert_no_sorry osswd_lpf2018_allowed_witness
-assert_no_sorry lpf_2018_excludes_2016_allowed_witness
+assert_no_sorry lpf2018_vs_lpf2016_toy_kernel_separation
 assert_no_sorry osswd_wedge_fails_without_cp
 
 assert_pure_kernel osswd_wedge_product_bound
-assert_pure_kernel osswd_wedge_exclusion_abstract
+assert_pure_kernel osswd_wedge_inconsistent_of_strict_gap
 assert_pure_kernel lpf_2018_psd_improves_2016
-assert_pure_kernel osswd_lpf2018_model_wedge_exclusion
+assert_pure_kernel osswd_lpf2018_scaled_cap_inconsistent
 assert_pure_kernel osswd_lpf2018_allowed_witness
-assert_pure_kernel lpf_2018_excludes_2016_allowed_witness
+assert_pure_kernel lpf2018_vs_lpf2016_toy_kernel_separation
 assert_pure_kernel osswd_wedge_fails_without_cp
 
 assert_statement_coupled osswd_wedge_product_bound [CQJumpKernel]
-assert_statement_coupled osswd_wedge_exclusion_abstract [CQJumpKernel]
+assert_statement_coupled osswd_wedge_inconsistent_of_strict_gap [CQJumpKernel]
 assert_statement_coupled lpf_2018_psd_improves_2016
   [lpf2018PSDLow, lpf2018PSDUpp, lpf2016PSDLow, lpf2016PSDUpp]
-assert_statement_coupled osswd_lpf2018_model_wedge_exclusion [CQJumpKernel, lpf2018PSDUpp]
+assert_statement_coupled osswd_lpf2018_scaled_cap_inconsistent [CQJumpKernel, lpf2018PSDUpp]
 assert_statement_coupled osswd_lpf2018_allowed_witness [lpf2018AllowedKernel, lpf2018PSDUpp]
-assert_statement_coupled lpf_2018_excludes_2016_allowed_witness
+assert_statement_coupled lpf2018_vs_lpf2016_toy_kernel_separation
   [lpf2016OnlyKernel, lpf2016PSDUpp, lpf2018PSDUpp]
 assert_statement_coupled osswd_wedge_fails_without_cp
   [nonCPTransposeJumpData, transposeMap, lpf2018PSDUpp]
