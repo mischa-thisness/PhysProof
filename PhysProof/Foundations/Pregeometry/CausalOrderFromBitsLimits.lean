@@ -2,7 +2,7 @@ import PhysProof.Linter
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Foundations.Pregeometry.CausalOrderFromBits
 
-/-! Causal Order from Bits: What the Extra Rule Does — Consistency alone orders two events. Three can influence each other in a circle without contradiction. With unconditional influence exactly the past-finite orders occur. -/
+/-! Causal Order from Bits: Limits — Consistency alone orders a world of two events. Three can influence each other in a circle, but never all at once. With all at work at once and finite reading, exactly the past-finite orders occur. -/
 
 namespace PhysProof.Pregeometry.CausalOrderFromBits
 
@@ -23,7 +23,7 @@ theorem no_self_influence {ω : ∀ j, (∀ i, A i) → X j} (h : AtMostOneOutco
   · exact hk (update_of_ne hki _ _)
 
 theorem one_way_in_every_context {ω : ∀ j, (∀ i, A i) → X j} (h : AtMostOneOutcome ω)
-    {i j : E} (hij : i ≠ j) (a : ∀ k, A k) :
+    (i j : E) (a : ∀ k, A k) :
     (∀ x y : A i, ω j (update a i x) = ω j (update a i y)) ∨
       ∀ x y : A j, ω i (update a j x) = ω i (update a j y) := by
   by_contra hcon
@@ -33,6 +33,9 @@ theorem one_way_in_every_context {ω : ∀ j, (∀ i, A i) → X j} (h : AtMostO
     intro k b z
     by_contra hne
     exact no_self_influence h k ⟨b, z, hne⟩
+  have hij : i ≠ j := by
+    rintro rfl
+    exact hx (by rw [hself, hself])
   have hj : ∀ (p : A i) (q : A j), ω j (update (update a i p) j q) = ω j (update a i p) :=
     fun p q => hself j _ q
   have hi : ∀ (p : A i) (q : A j), ω i (update (update a i p) j q) = ω i (update a j q) := by
@@ -100,7 +103,7 @@ theorem circleRule_consistent :
 
 theorem circleRule_influences (i j : Fin 3) :
     Influences (X := fun _ : Fin 3 => Bool) (A := fun _ => Bool) circleRule i j ↔ i ≠ j := by
-  unfold Influences circleRule
+  unfold Influences ActiveAt circleRule
   revert i j
   decide +kernel
 
@@ -110,11 +113,23 @@ theorem consistent_without_order :
         ∀ i j, i ≠ j → Influences (X := fun _ : Fin 3 => Bool) (A := fun _ => Bool) ω i j :=
   ⟨circleRule, circleRule_consistent, fun i j => (circleRule_influences i j).mpr⟩
 
-theorem circleRule_not_unconditional :
-    ¬ Unconditional (X := fun _ : Fin 3 => Bool) (A := fun _ => Bool) circleRule := fun hunc =>
-  no_causal_loop circleRule_consistent.atMostOneOutcome hunc 0
+theorem circleRule_not_jointlyActive :
+    ¬ JointlyActive (X := fun _ : Fin 3 => Bool) (A := fun _ => Bool) circleRule := fun hact =>
+  no_causal_loop circleRule_consistent.atMostOneOutcome hact 0
     (TransGen.head ((circleRule_influences 0 1).mpr (by decide))
       (TransGen.single ((circleRule_influences 1 0).mpr (by decide))))
+
+def andGate (j : Fin 3) (a : Fin 3 → Bool) : Bool :=
+  decide (j = 2) && (a 0 && a 1)
+
+theorem andGate_consistent_jointlyActive :
+    Consistent (X := fun _ : Fin 3 => Bool) (A := fun _ => Bool) andGate ∧
+      JointlyActive (X := fun _ : Fin 3 => Bool) (A := fun _ => Bool) andGate ∧
+        Influences (X := fun _ : Fin 3 => Bool) (A := fun _ => Bool) andGate 0 2 ∧
+          ¬ ActiveAt (X := fun _ : Fin 3 => Bool) (A := fun _ => Bool) andGate
+            (fun _ => false) 0 2 := by
+  unfold Consistent JointlyActive Influences ActiveAt ExistsUnique andGate
+  decide +kernel
 
 def broadcast (E : Type u) [PartialOrder E] (j : E) (a : E → Bool) : Set.Iio j → Bool :=
   fun i => a i
@@ -131,29 +146,28 @@ theorem broadcast_influences [PartialOrder E] (i j : E) :
     refine ⟨fun _ => false, true, fun h => ?_⟩
     simpa [broadcast] using congrFun h ⟨i, hij⟩
 
-theorem broadcast_unconditional [PartialOrder E] :
-    Unconditional (A := fun _ : E => Bool) (broadcast E) := by
-  intro i j hij a
-  refine ⟨!a i, fun h => ?_⟩
+theorem broadcast_jointlyActive [PartialOrder E] :
+    JointlyActive (A := fun _ : E => Bool) (broadcast E) := by
+  refine ⟨fun _ => false, fun i j hij => ⟨true, fun h => ?_⟩⟩
   simpa [broadcast] using congrFun h ⟨i, (broadcast_influences i j).mp hij⟩
 
 theorem bits_give_exactly_pastFinite_orders [PartialOrder E] :
     (∃ (X : E → Type u) (ω : ∀ j, (E → Bool) → X j),
-      Consistent (A := fun _ => Bool) ω ∧ Unconditional (A := fun _ => Bool) ω ∧
+      Consistent (A := fun _ => Bool) ω ∧ JointlyActive (A := fun _ => Bool) ω ∧
         ReadsFinitelyMany (A := fun _ => Bool) ω ∧
           ∀ i j, TransGen (Influences (A := fun _ => Bool) ω) i j ↔ i < j) ↔
       ∀ e : E, (Set.Iio e).Finite := by
   constructor
-  · rintro ⟨X, ω, hcon, hunc, hfin, hlt⟩ e
-    refine (finite_past hcon.atMostOneOutcome hunc hfin e).subset fun i hi => ?_
+  · rintro ⟨X, ω, hcon, hact, hfin, hlt⟩ e
+    refine (finite_past hcon.atMostOneOutcome hact hfin e).subset fun i hi => ?_
     exact (hlt i e).mpr hi
   · intro hpast
     have hR : Influences (A := fun _ : E => Bool) (broadcast E) = (· < ·) :=
       funext₂ fun i j => propext (broadcast_influences i j)
     have hfin : ReadsFinitelyMany (A := fun _ : E => Bool) (broadcast E) := fun j =>
       ⟨(hpast j).toFinset, fun a b hab => funext fun i => hab i (by simp)⟩
-    refine ⟨_, broadcast E, ?_, broadcast_unconditional, hfin, fun i j => ?_⟩
-    · refine (consistent_iff_pastFinite_order broadcast_unconditional hfin).mpr ?_
+    refine ⟨_, broadcast E, ?_, broadcast_jointlyActive, hfin, fun i j => ?_⟩
+    · refine (consistent_iff_pastFinite_order broadcast_jointlyActive hfin).mpr ?_
       rw [hR]
       simp only [transGen_eq_self]
       exact ⟨fun e => lt_irrefl e, hpast⟩
@@ -164,5 +178,6 @@ end PhysProof.Pregeometry.CausalOrderFromBits
 assert_pure_kernel PhysProof.Pregeometry.CausalOrderFromBits.one_way_in_every_context
 assert_pure_kernel PhysProof.Pregeometry.CausalOrderFromBits.two_events_ordered
 assert_pure_kernel PhysProof.Pregeometry.CausalOrderFromBits.consistent_without_order
-assert_pure_kernel PhysProof.Pregeometry.CausalOrderFromBits.circleRule_not_unconditional
+assert_pure_kernel PhysProof.Pregeometry.CausalOrderFromBits.circleRule_not_jointlyActive
+assert_pure_kernel PhysProof.Pregeometry.CausalOrderFromBits.andGate_consistent_jointlyActive
 assert_pure_kernel PhysProof.Pregeometry.CausalOrderFromBits.bits_give_exactly_pastFinite_orders

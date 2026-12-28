@@ -8,7 +8,7 @@ import Mathlib.Order.Iterate
 import Mathlib.Order.Minimal
 import Mathlib.Order.WellFounded
 
-/-! Causal Order from Bits — Events that receive and send signals, with free local choices and one consistent outcome each time, form a past-finite causal set if every influence is unconditional and each event reads finitely many others. -/
+/-! Causal Order from Bits — Countably many events swap signals, with free choices and one consistent outcome. If some situation has all influences at work and each event reads finitely many others, they form a past-finite causal set. -/
 
 namespace PhysProof.Pregeometry.CausalOrderFromBits
 
@@ -28,11 +28,14 @@ def Consistent (ω : ∀ j, (∀ i, A i) → X j) : Prop :=
 def ReadsFinitelyMany (ω : ∀ j, (∀ i, A i) → X j) : Prop :=
   ∀ j, ∃ P : Finset E, ∀ a b : ∀ i, A i, (∀ i ∈ P, a i = b i) → ω j a = ω j b
 
-def Influences [DecidableEq E] (ω : ∀ j, (∀ i, A i) → X j) (i j : E) : Prop :=
-  ∃ (a : ∀ i, A i) (x : A i), ω j (update a i x) ≠ ω j a
+def ActiveAt [DecidableEq E] (ω : ∀ j, (∀ i, A i) → X j) (a : ∀ i, A i) (i j : E) : Prop :=
+  ∃ x : A i, ω j (update a i x) ≠ ω j a
 
-def Unconditional [DecidableEq E] (ω : ∀ j, (∀ i, A i) → X j) : Prop :=
-  ∀ i j, Influences ω i j → ∀ a : ∀ i, A i, ∃ x : A i, ω j (update a i x) ≠ ω j a
+def Influences [DecidableEq E] (ω : ∀ j, (∀ i, A i) → X j) (i j : E) : Prop :=
+  ∃ a : ∀ i, A i, ActiveAt ω a i j
+
+def JointlyActive [DecidableEq E] (ω : ∀ j, (∀ i, A i) → X j) : Prop :=
+  ∃ a : ∀ i, A i, ∀ i j, Influences ω i j → ActiveAt ω a i j
 
 theorem Consistent.atMostOneOutcome {ω : ∀ j, (∀ i, A i) → X j} (h : Consistent ω) :
     AtMostOneOutcome ω :=
@@ -108,19 +111,18 @@ theorem ReadsFinitelyMany.finite_influencers {ω : ∀ j, (∀ i, A i) → X j}
   exact hne (hP _ _ fun k hk => update_of_ne (fun h => hiP (by simpa [h] using hk)) _ _)
 
 theorem not_atMostOneOutcome_of_single_influencers {ω : ∀ j, (∀ i, A i) → X j}
-    (hunc : Unconditional ω) (D : Set E) (hD : D.Nonempty) (c : E → E)
-    (hc : ∀ i ∈ D, Influences ω i (c i))
+    (a : ∀ i, A i) (D : Set E) (hD : D.Nonempty) (c : E → E)
+    (hc : ∀ i ∈ D, ActiveAt ω a i (c i))
     (hsingle : ∀ j ∈ D, ∃ i ∈ D, c i = j ∧ ∀ k ∈ D, Influences ω k j → k = i)
     (hread : ∀ j ∈ D, ∀ a b : ∀ i, A i, (∀ i, i ∉ D → a i = b i) →
       (∀ i, Influences ω i j → a i = b i) → ω j a = ω j b) :
     ¬ AtMostOneOutcome ω := by
   classical
   obtain ⟨d, hd⟩ := hD
-  obtain ⟨a, -, -⟩ := hc d hd
   have hex : ∀ i, ∃ x : A i, i ∈ D → ω (c i) (update a i x) ≠ ω (c i) a := by
     intro i
     by_cases hi : i ∈ D
-    · obtain ⟨x, hx⟩ := hunc i (c i) (hc i hi) a
+    · obtain ⟨x, hx⟩ := hc i hi
       exact ⟨x, fun _ => hx⟩
     · exact ⟨a i, fun h => absurd h hi⟩
   choose x hx using hex
@@ -153,7 +155,7 @@ theorem not_atMostOneOutcome_of_single_influencers {ω : ∀ j, (∀ i, A i) →
       simp [hb, hkD, update_of_ne hki]
 
 omit [DecidableEq E] in
-theorem exists_finite_loop {R : E → E → Prop} {a b : E} (h : TransGen R a b) :
+theorem exists_finite_chain {R : E → E → Prop} {a b : E} (h : TransGen R a b) :
     ∃ T : Finset E, a ∈ T ∧ b ∈ T ∧ (∀ x ∈ T, x = a ∨ ∃ y ∈ T, R y x) ∧ ∃ y ∈ T, R y b := by
   classical
   induction h with
@@ -174,15 +176,15 @@ theorem exists_finite_loop {R : E → E → Prop} {a b : E} (h : TransGen R a b)
       · exact Or.inl h
       · exact Or.inr ⟨y, by simp [hy], hyx⟩
 
-theorem no_causal_loop {ω : ∀ j, (∀ i, A i) → X j} (h : AtMostOneOutcome ω)
-    (hunc : Unconditional ω) (e : E) : ¬ TransGen (Influences ω) e e := by
+theorem loop_has_inactive_influence {ω : ∀ j, (∀ i, A i) → X j} (h : AtMostOneOutcome ω)
+    (a : ∀ i, A i) (T₀ : Finset E) (hne₀ : T₀.Nonempty)
+    (hT₀ : ∀ x ∈ T₀, ∃ y ∈ T₀, Influences ω y x) :
+    ∃ i ∈ T₀, ∃ j ∈ T₀, Influences ω i j ∧ ¬ ActiveAt ω a i j := by
   classical
-  intro he
-  obtain ⟨T₀, heT, -, hT₀, y₀, hy₀, hy₀e⟩ := exists_finite_loop he
-  have hP₀ : T₀.Nonempty ∧ ∀ x ∈ T₀, ∃ y ∈ T₀, Influences ω y x :=
-    ⟨⟨e, heT⟩, fun x hx => (hT₀ x hx).elim (fun hxe => ⟨y₀, hy₀, hxe ▸ hy₀e⟩) id⟩
-  obtain ⟨T, -, hT⟩ := exists_minimal_le_of_wellFoundedLT
-    (fun T : Finset E => T.Nonempty ∧ ∀ x ∈ T, ∃ y ∈ T, Influences ω y x) T₀ hP₀
+  by_contra hact
+  push Not at hact
+  obtain ⟨T, hsub, hT⟩ := exists_minimal_le_of_wellFoundedLT
+    (fun T : Finset E => T.Nonempty ∧ ∀ x ∈ T, ∃ y ∈ T, Influences ω y x) T₀ ⟨hne₀, hT₀⟩
   obtain ⟨⟨hne, hpar⟩, hmin⟩ := hT
   have hchild : ∀ i, ∃ j, i ∈ T → j ∈ T ∧ ∀ y ∈ T, Influences ω y j → y = i := by
     intro i
@@ -207,18 +209,27 @@ theorem no_causal_loop {ω : ∀ j, (∀ i, A i) → X j} (h : AtMostOneOutcome 
     rw [← (hc i hi).2 y hy hyi, ← (hc k hk).2 y hy (hik ▸ hyi)]
   have hsurj : Set.SurjOn c T T :=
     Finset.surjOn_of_injOn_of_card_le c (fun i hi => (hc i hi).1) hinj le_rfl
-  refine not_atMostOneOutcome_of_single_influencers hunc (T : Set E) hne c ?_ ?_ ?_ h
+  refine not_atMostOneOutcome_of_single_influencers a (T : Set E) hne c ?_ ?_ ?_ h
   · intro i hi
     obtain ⟨y, hy, hyi⟩ := hpar (c i) (hc i hi).1
-    exact (hc i hi).2 y hy hyi ▸ hyi
+    exact hact i (hsub hi) (c i) (hsub (hc i hi).1) ((hc i hi).2 y hy hyi ▸ hyi)
   · intro j hj
     obtain ⟨i, hi, rfl⟩ := hsurj hj
     exact ⟨i, hi, rfl, (hc i hi).2⟩
-  · intro j _ a b hoff hon
-    exact eq_of_finite_difference ω j T a b (fun i hi => hoff i (by simpa using hi)) hon
+  · intro j _ b d hoff hon
+    exact eq_of_finite_difference ω j T b d (fun i hi => hoff i (by simpa using hi)) hon
+
+theorem no_causal_loop {ω : ∀ j, (∀ i, A i) → X j} (h : AtMostOneOutcome ω)
+    (hact : JointlyActive ω) (e : E) : ¬ TransGen (Influences ω) e e := by
+  intro he
+  obtain ⟨a, ha⟩ := hact
+  obtain ⟨T, heT, -, hT, y, hy, hye⟩ := exists_finite_chain he
+  obtain ⟨i, -, j, -, hij, hnot⟩ := loop_has_inactive_influence h a T ⟨e, heT⟩
+    fun x hx => (hT x hx).elim (fun hxe => ⟨y, hy, hxe ▸ hye⟩) id
+  exact hnot (ha i j hij)
 
 theorem wellFounded_influences {ω : ∀ j, (∀ i, A i) → X j} (h : AtMostOneOutcome ω)
-    (hunc : Unconditional ω) (hfin : ReadsFinitelyMany ω) : WellFounded (Influences ω) := by
+    (hact : JointlyActive ω) (hfin : ReadsFinitelyMany ω) : WellFounded (Influences ω) := by
   classical
   rw [wellFounded_iff_isEmpty_descending_chain]
   refine ⟨fun ⟨x, hx⟩ => ?_⟩
@@ -231,14 +242,14 @@ theorem wellFounded_influences {ω : ∀ j, (∀ i, A i) → X j} (h : AtMostOne
     intro m n hmn
     by_contra hle
     rcases Nat.lt_or_eq_of_le (Nat.le_of_not_lt hle) with hlt | rfl
-    · exact no_causal_loop h hunc (x m) (TransGen.head hmn (hdesc m n hlt))
-    · exact no_causal_loop h hunc (x m) (TransGen.single hmn)
+    · exact no_causal_loop h hact (x m) (TransGen.head hmn (hdesc m n hlt))
+    · exact no_causal_loop h hact (x m) (TransGen.single hmn)
   have hxinj : Injective x := by
     intro m n hmn
     by_contra hne
     rcases Nat.lt_or_gt_of_ne hne with hlt | hlt
-    · exact no_causal_loop h hunc (x m) (by simpa [← hmn] using hdesc m n hlt)
-    · exact no_causal_loop h hunc (x n) (by simpa [hmn] using hdesc n m hlt)
+    · exact no_causal_loop h hact (x m) (by simpa [← hmn] using hdesc m n hlt)
+    · exact no_causal_loop h hact (x n) (by simpa [hmn] using hdesc n m hlt)
   have hfar : ∀ n, ∃ m, Influences ω (x m) (x n) ∧ ∀ k, Influences ω (x k) (x n) → k ≤ m := by
     intro n
     have hset : {m | Influences ω (x m) (x n)}.Finite :=
@@ -259,10 +270,12 @@ theorem wellFounded_influences {ω : ∀ j, (∀ i, A i) → X j} (h : AtMostOne
       have := hyinj he.choose_spec
       omega
     simp only [c, dite_eq_left he, hch]
-  refine not_atMostOneOutcome_of_single_influencers hunc
+  obtain ⟨a₀, ha₀⟩ := hact
+  refine not_atMostOneOutcome_of_single_influencers a₀
     (Set.range fun n => x (s (n + 1))) ⟨_, 0, rfl⟩ c ?_ ?_ ?_ h
   · rintro _ ⟨n, rfl⟩
     simp only [hcy]
+    refine ha₀ _ _ ?_
     rw [hs]
     exact hg (s n)
   · rintro _ ⟨n, rfl⟩
@@ -280,9 +293,9 @@ theorem wellFounded_influences {ω : ∀ j, (∀ i, A i) → X j} (h : AtMostOne
     exact hfin.eq_of_influencers j a b hon
 
 theorem finite_past {ω : ∀ j, (∀ i, A i) → X j} (h : AtMostOneOutcome ω)
-    (hunc : Unconditional ω) (hfin : ReadsFinitelyMany ω) (e : E) :
+    (hact : JointlyActive ω) (hfin : ReadsFinitelyMany ω) (e : E) :
     {i | TransGen (Influences ω) i e}.Finite := by
-  induction e using (wellFounded_influences h hunc hfin).induction with
+  induction e using (wellFounded_influences h hact hfin).induction with
   | _ e ih =>
     refine ((hfin.finite_influencers e).union
       ((hfin.finite_influencers e).biUnion fun p hp => ih p hp)).subset ?_
@@ -309,12 +322,12 @@ theorem consistent_of_wellFounded [∀ i, Nonempty (A i)] {ω : ∀ j, (∀ i, A
       simp [hi, ih i hi]
 
 theorem consistent_iff_pastFinite_order [∀ i, Nonempty (A i)] {ω : ∀ j, (∀ i, A i) → X j}
-    (hunc : Unconditional ω) (hfin : ReadsFinitelyMany ω) :
+    (hact : JointlyActive ω) (hfin : ReadsFinitelyMany ω) :
     Consistent ω ↔
       (∀ e, ¬ TransGen (Influences ω) e e) ∧
         ∀ e, {i | TransGen (Influences ω) i e}.Finite := by
-  refine ⟨fun h => ⟨no_causal_loop h.atMostOneOutcome hunc,
-    finite_past h.atMostOneOutcome hunc hfin⟩, fun ⟨hirr, hpast⟩ => ?_⟩
+  refine ⟨fun h => ⟨no_causal_loop h.atMostOneOutcome hact,
+    finite_past h.atMostOneOutcome hact hfin⟩, fun ⟨hirr, hpast⟩ => ?_⟩
   refine consistent_of_wellFounded hfin ?_
   rw [wellFounded_iff_isEmpty_descending_chain]
   refine ⟨fun ⟨x, hx⟩ => ?_⟩
@@ -335,7 +348,7 @@ theorem consistent_iff_pastFinite_order [∀ i, Nonempty (A i)] {ω : ∀ j, (�
 
 @[instance_reducible]
 noncomputable def causalSetOfBits [Countable E] {ω : ∀ j, (∀ i, A i) → X j}
-    (h : Consistent ω) (hunc : Unconditional ω) (hfin : ReadsFinitelyMany ω) : CausalSet E :=
+    (h : Consistent ω) (hact : JointlyActive ω) (hfin : ReadsFinitelyMany ω) : CausalSet E :=
   letI order : PartialOrder E :=
     { le := ReflTransGen (Influences ω)
       le_refl := fun _ => ReflTransGen.refl
@@ -343,18 +356,18 @@ noncomputable def causalSetOfBits [Countable E] {ω : ∀ j, (∀ i, A i) → X 
       le_antisymm := fun a b hab hba => by
         rcases reflTransGen_iff_eq_or_transGen.mp hab with hba' | hab'
         · exact hba'.symm
-        · exact absurd (hab'.trans_left hba) (no_causal_loop h.atMostOneOutcome hunc a) }
+        · exact absurd (hab'.trans_left hba) (no_causal_loop h.atMostOneOutcome hact a) }
   { toPartialOrder := order
     toLocallyFiniteOrder := LocallyFiniteOrder.ofFiniteIcc fun x y =>
-      ((finite_past h.atMostOneOutcome hunc hfin y).insert y).subset fun i hi => by
+      ((finite_past h.atMostOneOutcome hact hfin y).insert y).subset fun i hi => by
         rcases reflTransGen_iff_eq_or_transGen.mp hi.2 with hiy | hiy
         · exact Or.inl hiy.symm
         · exact Or.inr hiy }
 
 theorem causalSetOfBits_lt_iff [Countable E] {ω : ∀ j, (∀ i, A i) → X j}
-    (h : Consistent ω) (hunc : Unconditional ω) (hfin : ReadsFinitelyMany ω) (i j : E) :
-    (causalSetOfBits h hunc hfin).lt i j ↔ TransGen (Influences ω) i j := by
-  let _ := causalSetOfBits h hunc hfin
+    (h : Consistent ω) (hact : JointlyActive ω) (hfin : ReadsFinitelyMany ω) (i j : E) :
+    (causalSetOfBits h hact hfin).lt i j ↔ TransGen (Influences ω) i j := by
+  let _ := causalSetOfBits h hact hfin
   change i < j ↔ _
   rw [lt_iff_le_and_ne]
   change ReflTransGen (Influences ω) i j ∧ i ≠ j ↔ _
@@ -364,11 +377,12 @@ theorem causalSetOfBits_lt_iff [Countable E] {ω : ∀ j, (∀ i, A i) → X j}
   · intro hij
     refine ⟨hij.to_reflTransGen, ?_⟩
     rintro rfl
-    exact no_causal_loop h.atMostOneOutcome hunc i hij
+    exact no_causal_loop h.atMostOneOutcome hact i hij
 
 end PhysProof.Pregeometry.CausalOrderFromBits
 
 assert_pure_kernel PhysProof.Pregeometry.CausalOrderFromBits.atMostOneOutcome_iff
+assert_pure_kernel PhysProof.Pregeometry.CausalOrderFromBits.loop_has_inactive_influence
 assert_pure_kernel PhysProof.Pregeometry.CausalOrderFromBits.no_causal_loop
 assert_pure_kernel PhysProof.Pregeometry.CausalOrderFromBits.finite_past
 assert_pure_kernel PhysProof.Pregeometry.CausalOrderFromBits.consistent_iff_pastFinite_order

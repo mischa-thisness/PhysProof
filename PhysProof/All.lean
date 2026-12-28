@@ -627,6 +627,8 @@ import PhysProof.Foundations.Pregeometry.CDTTwoDimensionalScaling
 import PhysProof.Foundations.Pregeometry.CDTTwoDimensionalStrip
 import PhysProof.Foundations.Pregeometry.CDTTwoDimensionalTransfer
 import PhysProof.Foundations.Pregeometry.CausalDynamicalTriangulations
+import PhysProof.Foundations.Pregeometry.CausalOrderFromBits
+import PhysProof.Foundations.Pregeometry.CausalOrderFromBitsLimits
 import PhysProof.Foundations.Pregeometry.CausalSet
 import PhysProof.Foundations.Pregeometry.CausalSetBipartiteCount
 import PhysProof.Foundations.Pregeometry.ChronologyDeterminesTopology
