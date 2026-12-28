@@ -361,11 +361,41 @@ class IsolatedFixtureAndNegativeTests(unittest.TestCase):
             self.assertEqual(rc, 1, out)
             self.assertIn("--unshallow", out)
 
-            lean = sorted((repo / "PhysProof").rglob("*.lean"))[0]
+            # A new theorem without new status files.
+            lean = repo / "PhysProof" / "Alpha" / "Core.lean"
             lean.write_text(lean.read_text(encoding="utf-8") + "\ntheorem later : True := trivial\n", encoding="utf-8")
             rc, out = check()
             self.assertEqual(rc, 1, out)
             self.assertIn("Drifted", out)
+
+            # --write names no commit that doesn't hold the measured files, new ones included.
+            before = git("rev-parse", "HEAD")
+            for step in ("changed", "untracked"):
+                with self.subTest(step):
+                    rc, msgs = update_status.run_update_status(repo, write=True)
+                    self.assertEqual(rc, 1, msgs)
+                    self.assertIn("Commit them first", msgs[0])
+                    self.assertEqual(first.read_text(encoding="utf-8"), good)
+                if step == "changed":
+                    git("stash", "-q")
+                    (repo / "PhysProof" / "Alpha" / "New.lean").write_text("theorem n : True := trivial\n", encoding="utf-8")
+            (repo / "PhysProof" / "Alpha" / "New.lean").unlink()
+            git("stash", "pop", "-q")
+
+            # Proof and figures in one commit, under the name of the commit before: 4 theorems now, 3 there.
+            self.assertEqual(update_status.run_update_status(repo, write=True, sha_override=before)[0], 0)
+            git("add", "-A")
+            git("commit", "-q", "-m", "proof and figures together")
+            self.assertIn("Declarations | 4 |", first.read_text(encoding="utf-8"))
+            rc, out = check()
+            self.assertEqual(rc, 1, out)
+            self.assertIn(f"aren't those of the commit it names, {before[:8]}", out)
+
+            # The right order: the proof is committed, so the figures can name its commit.
+            self.assertEqual(update_status.run_update_status(repo, write=True, check=True)[0], 0)
+            git("commit", "-q", "-a", "-m", "figures")
+            rc, out = check()
+            self.assertEqual(rc, 0, out)
 
     def test_update_status_counts_open_proofs_but_not_the_option_name(self) -> None:
         for line, expected in (

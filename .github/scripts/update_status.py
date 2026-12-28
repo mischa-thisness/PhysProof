@@ -7,17 +7,21 @@ and string literals before counting ``theorem``/``lemma`` declarations, ``axiom`
 ``tags.json`` headline/tag metrics. The registries in this repository name declarations, not modules,
 so without a sibling ``physproof-live`` checkout nothing is written if they hold any tag.
 
-``--write`` pins the present commit. A committed file can't hold the id of its own commit, so
-``--check`` asks for two things: the pinned commit is the present one or an ancestor of it, and every
-figure recomputed now is the one in the file.
+``--write`` pins the present commit, and stops if a Lean file differs from it. A committed file can't
+hold the id of its own commit, so ``--check`` asks for three things: the pinned commit is the present
+one or an ancestor of it, every figure recomputed now is the one in the file, and so is every figure
+recomputed on the pinned commit.
 """
 from __future__ import annotations
 
 import argparse
+import io
 import json
 import re
 import subprocess
 import sys
+import tarfile
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
@@ -208,6 +212,29 @@ def pin_problem(repo_root: Path, pin: str, override: Optional[str] = None) -> Op
     return f"names commit {pin[:8]}, which this repository doesn't know"
 
 
+# Every file that the figures are computed from, apart from tags.json.
+MEASURED_PATHS = (":(glob)**/*.lean", ":(glob)roadmaps/*/metadata.toml")
+
+
+def uncommitted_sources(repo_root: Path) -> Optional[List[str]]:
+    """The measured files that differ from the present commit, or None if git can't tell."""
+    res = subprocess.run(
+        ["git", "-C", str(repo_root), "status", "--porcelain", "--untracked-files=all", "--", *MEASURED_PATHS],
+        capture_output=True, text=True,
+    )
+    return res.stdout.splitlines() if res.returncode == 0 else None
+
+
+def unpack_commit(repo_root: Path, commit: str, target: Path) -> None:
+    """Write the measured files, as they are in ``commit``, below ``target``."""
+    res = subprocess.run(
+        ["git", "-C", str(repo_root), "archive", "--format=tar", commit, "--", *MEASURED_PATHS],
+        capture_output=True, check=True,
+    )
+    with tarfile.open(fileobj=io.BytesIO(res.stdout)) as tar:
+        tar.extractall(target, filter="data")
+
+
 def discover_tags_json(repo_root: Path, explicit: Optional[Path]) -> Optional[Path]:
     if explicit is not None:
         return explicit if explicit.is_file() else None
@@ -373,7 +400,7 @@ def run_update_status(
     if not pillars:
         return 1, ["No roadmaps/P*/metadata.toml found."]
 
-    short_sha, full_sha = get_head_sha(repo_root, override=sha_override)
+    _, full_sha = get_head_sha(repo_root, override=sha_override)
     resolved_tags = discover_tags_json(repo_root, tags_json)
     tags_by_mod, corpus_tags, corpus_headlines, src_label = load_tags_by_module(
         repo_root, resolved_tags
@@ -383,15 +410,38 @@ def run_update_status(
             "[ERROR] No tags.json, so the tags can't be assigned to pillars. Nothing was written. "
             "Clone physproof-live beside this repository or pass --tags-json."
         ]
+    if write and not sha_override:
+        changed = uncommitted_sources(repo_root)
+        if changed is None:
+            return 1, ["[ERROR] No git repository, so there is no commit to name. Nothing was written."]
+        if changed:
+            return 1, [
+                f"[ERROR] {len(changed)} measured file(s) differ from the present commit, so its figures would be "
+                f"wrong. Nothing was written. Commit them first: {', '.join(c[3:] for c in changed[:3])}"
+            ]
+
+    def measure(root: Path, pillar: PillarMeta) -> Tuple[LeanScanStats, PillarTagStats]:
+        lean_files = resolve_pillar_lean_files(root, pillar)
+        return scan_lean_files(lean_files), compute_pillar_tags(root, lean_files, tags_by_mod, src_label)
+
+    def render(pillar: PillarMeta, sha: str, scan: LeanScanStats, tstats: PillarTagStats) -> str:
+        return render_status_md(
+            pillar=pillar,
+            short_sha=sha[:8],
+            full_sha=sha,
+            scan=scan,
+            tstats=tstats,
+            corpus_tags=corpus_tags,
+            corpus_headlines=corpus_headlines,
+        )
 
     drifted: List[str] = []
+    texts: Dict[str, str] = {}
     pins: Dict[str, Optional[str]] = {}
     totals = {"files": 0, "loc": 0, "theorems": 0, "axioms": 0, "sorrys": 0, "tags": 0, "headlines": 0}
 
     for pillar in pillars:
-        lean_files = resolve_pillar_lean_files(repo_root, pillar)
-        scan = scan_lean_files(lean_files)
-        tstats = compute_pillar_tags(repo_root, lean_files, tags_by_mod, src_label)
+        scan, tstats = measure(repo_root, pillar)
         totals["files"] += scan.files
         totals["loc"] += scan.loc
         totals["theorems"] += scan.theorems
@@ -400,22 +450,10 @@ def run_update_status(
         totals["tags"] += tstats.tag_count
         totals["headlines"] += tstats.headline_count
 
-        def render(sha: str) -> str:
-            return render_status_md(
-                pillar=pillar,
-                short_sha=sha[:8],
-                full_sha=sha,
-                scan=scan,
-                tstats=tstats,
-                corpus_tags=corpus_tags,
-                corpus_headlines=corpus_headlines,
-            )
-
-        status_path = repo_root / "roadmaps" / pillar.directory / "STATUS.md"
-        rel = status_path.relative_to(repo_root).as_posix()
-
+        rel = f"roadmaps/{pillar.directory}/STATUS.md"
+        status_path = repo_root / rel
         if write:
-            status_path.write_text(render(full_sha), encoding="utf-8", newline="\n")
+            status_path.write_text(render(pillar, full_sha, scan, tstats), encoding="utf-8", newline="\n")
             messages.append(
                 f"[WRITE] {rel} ({scan.files} files, {scan.loc:,} LOC, {scan.theorems:,} thms, "
                 f"{scan.axioms} axioms, {scan.sorrys} sorrys, {tstats.headline_count} headlines/{tstats.tag_count} tags)"
@@ -424,12 +462,12 @@ def run_update_status(
             if not status_path.is_file():
                 drifted.append(f"Missing {rel}")
                 continue
-            text = status_path.read_text(encoding="utf-8")
+            text = texts[rel] = status_path.read_text(encoding="utf-8")
             pin = pins[rel] = pinned_commit(text)
             if pin is None:
                 drifted.append(f"{rel} names no commit, or more than one (run update_status.py --write)")
                 continue
-            if text != render(pin):
+            if text != render(pillar, pin, scan, tstats):
                 drifted.append(f"Drifted {rel} (run update_status.py --write)")
             problem = pin_problem(repo_root, pin, sha_override)
             if problem:
@@ -437,6 +475,19 @@ def run_update_status(
 
     if len(set(pins.values())) > 1:
         drifted.append("The STATUS.md files name different commits (run update_status.py --write)")
+    if check and not drifted and not sha_override:
+        # The files are right for the present state. Are they also right for the commit that they name?
+        pin = next(iter(pins.values()))
+        with tempfile.TemporaryDirectory() as td:
+            unpack_commit(repo_root, pin, Path(td))
+            then = {f"roadmaps/{p.directory}/STATUS.md": p for p in load_pillar_metadata(Path(td))}
+            for rel, text in texts.items():
+                if rel not in then or text != render(then[rel], pin, *measure(Path(td), then[rel])):
+                    drifted.append(
+                        f"{rel} has figures that aren't those of the commit it names, {pin[:8]} "
+                        "(commit the Lean files, then run update_status.py --write)"
+                    )
+
     if drifted:
         for d in drifted:
             messages.append(f"[ERROR] {d}")
