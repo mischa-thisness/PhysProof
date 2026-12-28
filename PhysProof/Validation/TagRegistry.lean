@@ -147,6 +147,7 @@ import PhysProof.Validation.QuantumGravity.GeontropicInterferometry
 import PhysProof.Physics.QuantumGravity.QuadraticQCALIV
 import PhysProof.Foundations.Pregeometry.CausalOrderFromBitsLimits
 import PhysProof.Physics.QFT.Antiparticles.ChargedField
+import PhysProof.Physics.QFT.Antiparticles.FourWorlds
 import PhysProof.Physics.QFT.Antiparticles.RingWorlds
 
 /-! Permanent `PP-XXXX` Tag Registry — Assigns unique `PP-XXXX` tags, `@[phys_tier]` purity pins, `@[lit_ref]` citations, and `0F5X` premise witnesses. -/
