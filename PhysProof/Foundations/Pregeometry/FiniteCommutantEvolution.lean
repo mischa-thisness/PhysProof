@@ -9,7 +9,7 @@ import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Foundations.Metatheory.StatementCoupling
 
-/-! Finite Commutant Evolution — Matrices: assuming H∈A (hH) & O∈A', [O,H]=0, invariant; cex. -/
+/-! Finite Commutant Evolution — O commutes with all of A, H is in A: O stays fixed in time. -/
 
 set_option linter.style.longLine false
 

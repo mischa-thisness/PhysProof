@@ -7,7 +7,7 @@ import PhysProof.Physics.Gravity.ClausiusHorizon
 import PhysProof.Foundations.Metatheory.StatementCoupling
 import PhysProof.Util.AssertPureKernel
 
-/-! Bisognano-Wichmann Theorem — Flat 4D Minkowski free massive (m > 0) scalar wedge modular flow, Haag duality, and Rindler/Unruh KMS (Bisognano-Wichmann 1975/76); no m = 0, interacting QFT, curved spacetime, or detector model. -/
+/-! Bisognano-Wichmann Theorem — Free scalar, m > 0, flat 4D: boost = modular flow, KMS 2π/κ. -/
 
 namespace PhysProof.Physics.QFT.FreeField.BisognanoWichmannFreeScalar
 

@@ -1651,7 +1651,7 @@ assert_pure_kernel PhysProof.Physics.Gravity.SchwarzschildVacuum.schwarzschild_s
 assert_pure_kernel PhysProof.Physics.QFT.FreeField.BisognanoWichmannFreeScalar.rindler_unruh_kms_temperature
 
 /--
-info: 317 headlines probed: 0 refutable, 0 bumped-universe, 250/250 project premise heads witnessed
+info: 317 headlines probed: 0 refutable, 0 bumped-universe, 251/251 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises

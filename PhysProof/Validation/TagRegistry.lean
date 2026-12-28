@@ -4956,4 +4956,10 @@ register_nontrivial_witness
   PhysProof.ItFromBit.qutrit_gleason_positive_witness
   "chances of a three-level system whose levels are unequal and coherent"
 
+register_nontrivial_witness
+  PhysProof.EinsteinFromClausius.Coordinates
+  PhysProof.Physics.Gravity.SchwarzschildVacuum.witnessPoint
+  PhysProof.Physics.Gravity.SchwarzschildVacuum.schwarzschild_witness_at_r4
+  "the point at r = 4 outside a mass with r_s = 2, where space is curved"
+
 end PhysProof.TagRegistry

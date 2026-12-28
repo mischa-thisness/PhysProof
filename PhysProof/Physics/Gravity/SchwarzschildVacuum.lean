@@ -5,7 +5,7 @@ import PhysProof.Validation.CosmologyGravity.SchwarzschildPerihelionDarwin
 import PhysProof.Foundations.Metatheory.StatementCoupling
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
-/-! Schwarzschild Vacuum — r>r_s: Ric=G=0; bridges match entries, not geodesics; T=0; no Birkhoff. -/
+/-! Schwarzschild Vacuum — Ric = G = 0 for r > r_s; formula links only, no geodesics or Birkhoff. -/
 
 noncomputable section
 

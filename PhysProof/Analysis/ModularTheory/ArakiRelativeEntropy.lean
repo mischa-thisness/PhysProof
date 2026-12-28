@@ -4,7 +4,7 @@ import PhysProof.QuantumInfo.Relative
 import PhysProof.Foundations.Metatheory.StatementCoupling
 import PhysProof.Util.AssertPureKernel
 
-/-! Araki Relative Entropy — Faithful states: relative Tomita graph, Klein bound, zero iff equal; -⟨ψ, log Δ ψ⟩ for bounded spectral support and invertible finite-dim matrices; finiteness not proved; positive witnesses finite-dim. -/
+/-! Araki Relative Entropy — Faithful states: Klein bound, 0 iff equal; finiteness not proved. -/
 
 namespace PhysProof.Analysis.ModularTheory.ArakiRelativeEntropy
 
