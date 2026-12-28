@@ -1646,7 +1646,7 @@ assert_pure_kernel PhysProof.Antiparticles.ChargedTheory.switched_devices_beat_l
 assert_pure_kernel PhysProof.Antiparticles.FieldCharge.antiparticle_same_mass_of_finite_bose_fields
 
 /--
-info: 312 headlines probed: 0 refutable, 0 bumped-universe, 243/243 project premise heads witnessed
+info: 312 headlines probed: 0 refutable, 0 bumped-universe, 247/247 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises
