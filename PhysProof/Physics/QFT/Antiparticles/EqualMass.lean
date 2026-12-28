@@ -1,6 +1,6 @@
 import PhysProof.Physics.QFT.PCT.Theorem
 
-/-! Equal Masses — In a Wightman theory with finitely many Bose fields that carry the charge, every state of charge q has a mirror state of charge -q with the same energy, momentum and mass. -/
+/-! Equal Masses — In a Wightman theory with finitely many Bose fields that carry the charge, every state of charge q has a mirror state of charge -q with the same distribution of energy, momentum and mass. -/
 
 noncomputable section
 open scoped ComplexConjugate InnerProductSpace Topology

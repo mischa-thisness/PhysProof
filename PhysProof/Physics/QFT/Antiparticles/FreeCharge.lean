@@ -1,7 +1,7 @@
 import PhysProof.Physics.QFT.Antiparticles.ChargedTheory
 import PhysProof.Physics.QFT.FreeField.FockJointSpectralMeasure
 
-/-! Free Charged Particles — Waves with a measurable energy and charge give a charged theory on Fock space, and its speed limit holds if two overlaps of waves cancel wherever light can't connect the devices. -/
+/-! Free Charged Particles — Waves that carry an energy and a charge give a charged theory on Fock space, and its speed limit holds if two overlaps of waves cancel wherever light can't connect the devices. -/
 
 noncomputable section
 open MeasureTheory Set

@@ -1,6 +1,6 @@
 import PhysProof.Physics.QFT.Antiparticles.SwitchedDevices
 
-/-! Quiet Before Light — With bounded devices, the speed limit and the field in the vacuum, a sender that starts excited changes nothing in the state of a receiver until light can arrive, for every starting state of the receiver. -/
+/-! Quiet Before Light — If bounded operations that light can't connect commute or anticommute and the field is in the vacuum, a sender that starts excited changes nothing in a receiver, in any starting state, until light can arrive. -/
 
 noncomputable section
 open MeasureTheory Set Filter

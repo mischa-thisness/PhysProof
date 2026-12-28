@@ -2270,7 +2270,7 @@ alignment:
       lean: PhysProof.Antiparticles.ChargedTheory.switched_devices_beat_light_of_no_oppositeCharge_lowestEnergy_delivery
       module: PhysProof.Physics.QFT.Antiparticles.SwitchedDevices
       status: clauses
-      note: "PP-0427; qft-gauge-geometry; no opposite charge, energy floor, delivery; bounded devices"
+      note: "PP-0427; qft-gauge-geometry; no opposite charge, energy floor, delivery; bounded, weak"
     - source: "Jost (1957) and Streater and Wightman, Section 4-3, for the PCT theorem; equal masses are its usual consequence"
       lean: PhysProof.Antiparticles.FieldCharge.antiparticle_same_mass_of_finite_bose_fields
       module: PhysProof.Physics.QFT.Antiparticles.EqualMass

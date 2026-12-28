@@ -2529,9 +2529,9 @@ headline_scope PhysProof.Antiparticles.ChargedTheory.oppositeCharge_of_noSignal_
 headline_scope PhysProof.Antiparticles.ChargedTheory.switched_devices_beat_light_of_no_oppositeCharge_lowestEnergy_delivery
   (pillar := "qft-gauge-geometry")
   (source := "Hegerfeldt (1998) and Buchholz and Yngvason (1994) on Fermi's problem of two atoms, here for two devices with two levels each")
-  (grade := clauses "no opposite charge, energy floor, delivery; bounded devices")
+  (grade := clauses "no opposite charge, energy floor, delivery; bounded, weak")
   (axioms := [])
-  (not_verified := "Strong pulses, devices that stay switched on, how strong the early signal is, and the full operators of free Bose fields, which are not bounded.")
+  (not_verified := "Strong pulses, other starting levels, devices that stay switched on, how strong the early signal is, and full free Bose fields, whose operators are not bounded.")
 
 headline_scope PhysProof.Antiparticles.FieldCharge.antiparticle_same_mass_of_finite_bose_fields
   (pillar := "qft-gauge-geometry")

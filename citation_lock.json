@@ -1,13 +1,13 @@
 {
   "schema": "physproof-citation-lock-v1",
-  "generated_at_utc": "2026-12-28T16:30:09Z",
+  "generated_at_utc": "2026-12-28T16:46:52Z",
   "sources": {
-    "references_bib_sha256": "1ee47b68cd6bdf3de556e487309d5eff984b11a6d95872a4a1d770f0fbf4a483",
-    "tag_registry_sha256": "058f8e6833ed09ff417d81a32cc3c986c8eeb437ab0b08adf03e3af017ac67d3",
+    "references_bib_sha256": "6c9c793e71e40be42b134a7fe8dacd681240401386bfad9798d1a3a5288d1808",
+    "tag_registry_sha256": "dd5f724cd68c7910fdf0c7a98beec021fe2eff2204799229ea55099eae0a77b8",
     "validation_dois_sha256": "dc6624807775f7861fd656a5f178d99d55b8e71ade4e0ce293720c4c9e83d2b5",
     "validation_doi_count": 196,
-    "references_bib_count": 494,
-    "total_canonical_entries": 712
+    "references_bib_count": 495,
+    "total_canonical_entries": 713
   },
   "bib_to_canonical": {
     "Aaronson2020": "doi:10.1145/3427361.3427369",
@@ -181,6 +181,7 @@
     "Folland2008": "manual:Folland2008",
     "FrancoPaull1983": "doi:10.1016/0166-218x(83)90017-3",
     "FrankLieb2013": "doi:10.1063/1.4838835",
+    "Fredenhagen1981": "doi:10.1007/bf01208291",
     "Fredenhagen1985Clustering": "doi:10.1007/bf01213409",
     "FrohlichMorchioStrocchi1981": "doi:10.1016/0550-3213(81)90448-x",
     "Gaudenzi2018": "doi:10.1038/s41567-018-0070-7",
@@ -5012,6 +5013,34 @@
         ],
         "year": 1977,
         "container": "Journal of Soviet Mathematics"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1007/bf01208291": {
+      "canonical_key": "doi:10.1007/bf01208291",
+      "kind": "doi",
+      "identifier": "10.1007/bf01208291",
+      "stores": [
+        "TagRegistry.lean",
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Fredenhagen1981"
+      ],
+      "files": [],
+      "source_sha256": "1a00a7e6173d778fe74a2e53a1e2fdd3a7bc6d35aec7b21183eafdc1dc017e0f",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-28T16:46:52Z",
+      "resolved": {
+        "title": "On the existence of antiparticles",
+        "authors": [
+          "Fredenhagen, Klaus"
+        ],
+        "year": 1981,
+        "container": "Communications in Mathematical Physics"
       },
       "semantic_match": true,
       "notes": ""

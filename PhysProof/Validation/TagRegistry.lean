@@ -4866,6 +4866,7 @@ assert_premises_not_refutable PhysProof.Antiparticles.ChargedTheory.switched_dev
 add_to_phys_tag "PP-0428" "Equal masses" PhysProof.Antiparticles.FieldCharge.antiparticle_same_mass_of_finite_bose_fields
 add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.Antiparticles.FieldCharge.antiparticle_same_mass_of_finite_bose_fields
 add_to_lit_ref SW "§4-3" "through PCT" PhysProof.Antiparticles.FieldCharge.antiparticle_same_mass_of_finite_bose_fields
+add_to_lit_ref BIB "Fredenhagen1981" "any particle, no fields" PhysProof.Antiparticles.FieldCharge.antiparticle_same_mass_of_finite_bose_fields
 assert_premises_not_refutable PhysProof.Antiparticles.FieldCharge.antiparticle_same_mass_of_finite_bose_fields
 
 add_to_lit_ref BIB "Hegerfeldt1998" "energy bound step" PhysProof.Antiparticles.ChargedTheory.action_shows_at_once_or_never_of_lowestEnergy
