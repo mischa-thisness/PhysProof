@@ -2281,4 +2281,24 @@ alignment:
       module: PhysProof.Foundations.Pregeometry.ThreeRegions
       status: clauses
       note: "PP-0429; gravity-holography; step at most half the radius"
+    - source: "Busch (2003): if the chance of an outcome depends on its effect alone and chances add up, one density matrix gives them all, as tr(ρE)"
+      lean: PhysProof.ItFromBit.busch_born_rule
+      module: PhysProof.Foundations.ItFromBit.BuschTheorem
+      status: special_case
+      note: "PP-0430; quantum-info; finite dimension"
+    - source: "Gleason (1957): if the chance of an outcome depends on its projection alone and chances of orthogonal ones add up, one density matrix gives them all, as tr(ρP)"
+      lean: PhysProof.ItFromBit.gleason_born_rule
+      module: PhysProof.Foundations.ItFromBit.GleasonTheorem
+      status: special_case
+      note: "PP-0431; quantum-info; finite dimension, at least 3"
+    - source: "Schwarzschild (1916): outside the radius r_s his metric solves Einstein's equation for empty space. The curvature is computed from the metric, in the usual coordinates"
+      lean: PhysProof.Physics.Gravity.SchwarzschildVacuum.schwarzschild_solves_vacuum_einstein
+      module: PhysProof.Physics.Gravity.SchwarzschildVacuum
+      status: special_case
+      note: "PP-0432; gravity-holography; empty space outside the radius r_s"
+    - source: "Bisognano and Wichmann (1975) and Unruh (1976): seen from a wedge, the vacuum of a free field is thermal for boosts, at temperature ħκ/2π"
+      lean: PhysProof.Physics.QFT.FreeField.BisognanoWichmannFreeScalar.rindler_unruh_kms_temperature
+      module: PhysProof.Physics.QFT.FreeField.BisognanoWichmannFreeScalar
+      status: special_case
+      note: "PP-0433; qft-gauge-geometry; free scalar field, mass above 0, flat 4D spacetime"
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), and vendored openai/math OAIMath unification cones (8,185 files across 41 cones, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."

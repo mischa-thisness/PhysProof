@@ -150,6 +150,11 @@ import PhysProof.Physics.QFT.Antiparticles.ChargedField
 import PhysProof.Physics.QFT.Antiparticles.FourWorlds
 import PhysProof.Physics.QFT.Antiparticles.RingWorlds
 import PhysProof.Foundations.Pregeometry.ThreeRegions
+import PhysProof.Foundations.ItFromBit.BuschTheorem
+import PhysProof.Foundations.ItFromBit.GleasonTheorem
+import PhysProof.Physics.Gravity.SchwarzschildVacuum
+import PhysProof.Physics.QFT.FreeField.BisognanoWichmannFreeScalar
+import PhysProof.Analysis.ModularTheory.ArakiRelativeEntropy
 
 /-! Permanent `PP-XXXX` Tag Registry — Assigns unique `PP-XXXX` tags, `@[phys_tier]` purity pins, `@[lit_ref]` citations, and `0F5X` premise witnesses. -/
 
@@ -4904,8 +4909,6 @@ register_nontrivial_witness
   PhysProof.Antiparticles.ChargedField.hasParticle
   "free charged scalar field in four dimensions, with particles of charge 1 and -1"
 
-end PhysProof.TagRegistry
-
 add_to_phys_tag "PP-0429" "Trees under a size rule" PhysProof.Pregeometry.ThreeRegions.exists_endlessLine_forall_dist_lt_of_threeRegionRule
 add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.ThreeRegions.exists_endlessLine_forall_dist_lt_of_threeRegionRule
 add_to_lit_ref BIB "Cooperman2014" "region sizes compared" PhysProof.Pregeometry.ThreeRegions.ThreeRegionRule
@@ -4916,3 +4919,41 @@ register_nontrivial_witness
   PhysProof.Pregeometry.ThreeRegions.line_threeRegionRule
   PhysProof.Pregeometry.ThreeRegions.squareGrid_threeRegionRule
   "an endless line and the square grid meet the rule, for every step from 1 up to half the radius"
+
+add_to_phys_tag "PP-0430" "Busch's theorem" PhysProof.ItFromBit.busch_born_rule
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.ItFromBit.busch_born_rule
+add_to_lit_ref BIB "Busch2003" "finite dimension" PhysProof.ItFromBit.busch_born_rule
+assert_premises_not_refutable PhysProof.ItFromBit.busch_born_rule
+
+add_to_phys_tag "PP-0431" "Gleason's theorem" PhysProof.ItFromBit.gleason_born_rule
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.ItFromBit.gleason_born_rule
+add_to_lit_ref BIB "Gleason1957" "finite dimension" PhysProof.ItFromBit.gleason_born_rule
+assert_premises_not_refutable PhysProof.ItFromBit.gleason_born_rule
+
+add_to_phys_tag "PP-0432" "Schwarzschild vacuum" PhysProof.Physics.Gravity.SchwarzschildVacuum.schwarzschild_solves_vacuum_einstein
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Physics.Gravity.SchwarzschildVacuum.schwarzschild_solves_vacuum_einstein
+add_to_lit_ref BIB "Schwarzschild1916" "exterior metric" PhysProof.Physics.Gravity.SchwarzschildVacuum.schwarzschild_solves_vacuum_einstein
+assert_premises_not_refutable PhysProof.Physics.Gravity.SchwarzschildVacuum.schwarzschild_solves_vacuum_einstein
+
+add_to_phys_tag "PP-0433" "Wedge vacuum is thermal" PhysProof.Physics.QFT.FreeField.BisognanoWichmannFreeScalar.rindler_unruh_kms_temperature
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.Physics.QFT.FreeField.BisognanoWichmannFreeScalar.rindler_unruh_kms_temperature
+add_to_lit_ref BIB "Unruh1976" "accelerated observer" PhysProof.Physics.QFT.FreeField.BisognanoWichmannFreeScalar.rindler_unruh_kms_temperature
+assert_premises_not_refutable PhysProof.Physics.QFT.FreeField.BisognanoWichmannFreeScalar.rindler_unruh_kms_temperature
+
+add_to_lit_ref BIB "BisognanoWichmann1975" "boosts as modular flow" PhysProof.Physics.QFT.FreeField.BisognanoWichmannFreeScalar.bisognano_wichmann_modular_flow
+add_to_lit_ref BIB "BisognanoWichmann1975" "duality for wedges" PhysProof.Physics.QFT.FreeField.BisognanoWichmannFreeScalar.bisognano_wichmann_wedge_haag_duality
+add_to_lit_ref BIB "Araki1975" "relative entropy" PhysProof.Analysis.ModularTheory.ArakiRelativeEntropy.arakiRelativeEntropy
+
+register_nontrivial_witness
+  PhysProof.ItFromBit.EffectMeasure
+  PhysProof.ItFromBit.bornEffectMeasure
+  PhysProof.ItFromBit.qubit_busch_positive_witness
+  "chances of a qubit whose two levels are unequal and coherent"
+
+register_nontrivial_witness
+  PhysProof.ItFromBit.ProjectionMeasure
+  PhysProof.ItFromBit.bornProjectionMeasure
+  PhysProof.ItFromBit.qutrit_gleason_positive_witness
+  "chances of a three-level system whose levels are unequal and coherent"
+
+end PhysProof.TagRegistry

@@ -1645,9 +1645,13 @@ assert_pure_kernel PhysProof.Antiparticles.ChargedTheory.oppositeCharge_of_noSig
 assert_pure_kernel PhysProof.Antiparticles.ChargedTheory.switched_devices_beat_light_of_no_oppositeCharge_lowestEnergy_delivery
 assert_pure_kernel PhysProof.Antiparticles.FieldCharge.antiparticle_same_mass_of_finite_bose_fields
 assert_pure_kernel PhysProof.Pregeometry.ThreeRegions.exists_endlessLine_forall_dist_lt_of_threeRegionRule
+assert_pure_kernel PhysProof.ItFromBit.busch_born_rule
+assert_pure_kernel PhysProof.ItFromBit.gleason_born_rule
+assert_pure_kernel PhysProof.Physics.Gravity.SchwarzschildVacuum.schwarzschild_solves_vacuum_einstein
+assert_pure_kernel PhysProof.Physics.QFT.FreeField.BisognanoWichmannFreeScalar.rindler_unruh_kms_temperature
 
 /--
-info: 313 headlines probed: 0 refutable, 0 bumped-universe, 248/248 project premise heads witnessed
+info: 317 headlines probed: 0 refutable, 0 bumped-universe, 250/250 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises
