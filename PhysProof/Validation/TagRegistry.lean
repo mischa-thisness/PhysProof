@@ -146,6 +146,8 @@ import PhysProof.Physics.Quantum.OppenheimDecoherenceTradeoff
 import PhysProof.Validation.QuantumGravity.GeontropicInterferometry
 import PhysProof.Physics.QuantumGravity.QuadraticQCALIV
 import PhysProof.Foundations.Pregeometry.CausalOrderFromBitsLimits
+import PhysProof.Physics.QFT.Antiparticles.ChargedField
+import PhysProof.Physics.QFT.Antiparticles.RingWorlds
 
 /-! Permanent `PP-XXXX` Tag Registry — Assigns unique `PP-XXXX` tags, `@[phys_tier]` purity pins, `@[lit_ref]` citations, and `0F5X` premise witnesses. -/
 
@@ -4850,5 +4852,53 @@ register_nontrivial_witness
   PhysProof.Pregeometry.CausalOrderFromBits.broadcastNat_readsFinitelyMany
   PhysProof.Pregeometry.CausalOrderFromBits.broadcastNat_influences_succ
   "an endless row of events, each of which hears all earlier ones"
+
+add_to_phys_tag "PP-0426" "Why antiparticles" PhysProof.Antiparticles.ChargedTheory.oppositeCharge_of_noSignal_lowestEnergy_delivers
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.Antiparticles.ChargedTheory.oppositeCharge_of_noSignal_lowestEnergy_delivers
+add_to_lit_ref BIB "Feynman1987" "reason, not the proof" PhysProof.Antiparticles.ChargedTheory.oppositeCharge_of_noSignal_lowestEnergy_delivers
+assert_premises_not_refutable PhysProof.Antiparticles.ChargedTheory.oppositeCharge_of_noSignal_lowestEnergy_delivers
+
+add_to_phys_tag "PP-0427" "Else devices beat light" PhysProof.Antiparticles.ChargedTheory.switched_devices_beat_light_of_no_oppositeCharge_lowestEnergy_delivery
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.Antiparticles.ChargedTheory.switched_devices_beat_light_of_no_oppositeCharge_lowestEnergy_delivery
+add_to_lit_ref BIB "Hegerfeldt1998" "at once or never" PhysProof.Antiparticles.ChargedTheory.switched_devices_beat_light_of_no_oppositeCharge_lowestEnergy_delivery
+assert_premises_not_refutable PhysProof.Antiparticles.ChargedTheory.switched_devices_beat_light_of_no_oppositeCharge_lowestEnergy_delivery
+
+add_to_phys_tag "PP-0428" "Equal masses" PhysProof.Antiparticles.FieldCharge.antiparticle_same_mass_of_finite_bose_fields
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.Antiparticles.FieldCharge.antiparticle_same_mass_of_finite_bose_fields
+add_to_lit_ref SW "§4-3" "through PCT" PhysProof.Antiparticles.FieldCharge.antiparticle_same_mass_of_finite_bose_fields
+assert_premises_not_refutable PhysProof.Antiparticles.FieldCharge.antiparticle_same_mass_of_finite_bose_fields
+
+add_to_lit_ref BIB "Hegerfeldt1998" "energy bound step" PhysProof.Antiparticles.ChargedTheory.action_shows_at_once_or_never_of_lowestEnergy
+add_to_lit_ref BIB "BuchholzYngvason1994" "change waits for light" PhysProof.Antiparticles.ChargedTheory.switched_devices_wait_for_light_of_speedLimit
+
+register_nontrivial_witness
+  PhysProof.Antiparticles.ChargedTheory
+  PhysProof.Antiparticles.FreeCharge.theory
+  PhysProof.Antiparticles.FourWorlds.world_with_antiparticles
+  "charges that move right at the speed of light on a line, with their antiparticles"
+
+register_nontrivial_witness
+  PhysProof.Antiparticles.ChargedTheory.LowestEnergy
+  PhysProof.Antiparticles.RingField.lowestEnergy
+  PhysProof.Antiparticles.RingWorlds.ring_with_antiparticles
+  "charged Fermi field on a ring, with its antiparticles"
+
+register_nontrivial_witness
+  PhysProof.Antiparticles.ChargedTheory.Delivers
+  PhysProof.Antiparticles.FourWorlds.withAntiparticles_delivers
+  PhysProof.Antiparticles.FourWorlds.world_with_antiparticles
+  "charges that move right at the speed of light on a line, with their antiparticles"
+
+register_nontrivial_witness
+  PhysProof.Antiparticles.ChargedTheory.Apart
+  PhysProof.Antiparticles.RingField.apart_bump
+  PhysProof.Antiparticles.RingWorlds.ring_without_antiparticles
+  "two devices on opposite sides of a ring"
+
+register_nontrivial_witness
+  PhysProof.Antiparticles.FieldCharge
+  PhysProof.Antiparticles.ChargedField.charge
+  PhysProof.Antiparticles.ChargedField.hasParticle
+  "free charged scalar field in four dimensions, with particles of charge 1 and -1"
 
 end PhysProof.TagRegistry

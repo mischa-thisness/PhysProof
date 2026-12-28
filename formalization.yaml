@@ -2261,4 +2261,19 @@ alignment:
       module: PhysProof.Foundations.Pregeometry.CausalOrderFromBits
       status: clauses
       note: "PP-0425; gravity-holography; no loops, if all influences can be active at once"
+    - source: "Feynman (1987) on why there must be antiparticles; the steps follow Hegerfeldt (1998) and Buchholz and Yngvason (1994)"
+      lean: PhysProof.Antiparticles.ChargedTheory.oppositeCharge_of_noSignal_lowestEnergy_delivers
+      module: PhysProof.Physics.QFT.Antiparticles.ChargedTheory
+      status: clauses
+      note: "PP-0426; qft-gauge-geometry; no early signal, energy floor, charge delivered"
+    - source: "Hegerfeldt (1998) and Buchholz and Yngvason (1994) on Fermi's problem of two atoms, here for two devices with two levels each"
+      lean: PhysProof.Antiparticles.ChargedTheory.switched_devices_beat_light_of_no_oppositeCharge_lowestEnergy_delivery
+      module: PhysProof.Physics.QFT.Antiparticles.SwitchedDevices
+      status: clauses
+      note: "PP-0427; qft-gauge-geometry; no opposite charge, energy floor, delivery; bounded devices"
+    - source: "Jost (1957) and Streater and Wightman, Section 4-3, for the PCT theorem; equal masses are its usual consequence"
+      lean: PhysProof.Antiparticles.FieldCharge.antiparticle_same_mass_of_finite_bose_fields
+      module: PhysProof.Physics.QFT.Antiparticles.EqualMass
+      status: special_case
+      note: "PP-0428; qft-gauge-geometry; finitely many Bose fields that carry the charge"
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), and vendored openai/math OAIMath unification cones (8,185 files across 41 cones, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."

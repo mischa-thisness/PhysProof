@@ -233,8 +233,11 @@ import PhysProof.QuantumInfo.PurificationHaagDuality
 import PhysProof.Physics.Quantum.OppenheimDecoherenceTradeoff
 import PhysProof.Physics.QuantumGravity.QuadraticQCALIV
 import PhysProof.Foundations.Pregeometry.CausalOrderFromBits
+import PhysProof.Physics.QFT.Antiparticles.ChargedTheory
+import PhysProof.Physics.QFT.Antiparticles.EqualMass
+import PhysProof.Physics.QFT.Antiparticles.SwitchedDevices
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 309 root headlines (348 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 312 root headlines (351 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
 
 set_option linter.style.longLine false
 
@@ -2516,6 +2519,27 @@ headline_scope PhysProof.Pregeometry.CausalOrderFromBits.consistent_iff_pastFini
   (axioms := [])
   (not_verified := "Given, not derived: events and who can influence whom. Not shown: that nature obeys the rule; quantum or random signals; that the order looks like a spacetime.")
 
+headline_scope PhysProof.Antiparticles.ChargedTheory.oppositeCharge_of_noSignal_lowestEnergy_delivers
+  (pillar := "qft-gauge-geometry")
+  (source := "Feynman (1987) on why there must be antiparticles; the steps follow Hegerfeldt (1998) and Buchholz and Yngvason (1994)")
+  (grade := clauses "no early signal, energy floor, charge delivered")
+  (axioms := [])
+  (not_verified := "That nature meets the conditions. The opposite state need not be one particle or have equal mass. Gravity and charges with a far-reaching field are left out.")
+
+headline_scope PhysProof.Antiparticles.ChargedTheory.switched_devices_beat_light_of_no_oppositeCharge_lowestEnergy_delivery
+  (pillar := "qft-gauge-geometry")
+  (source := "Hegerfeldt (1998) and Buchholz and Yngvason (1994) on Fermi's problem of two atoms, here for two devices with two levels each")
+  (grade := clauses "no opposite charge, energy floor, delivery; bounded devices")
+  (axioms := [])
+  (not_verified := "Strong pulses, devices that stay switched on, how strong the early signal is, and the full operators of free Bose fields, which are not bounded.")
+
+headline_scope PhysProof.Antiparticles.FieldCharge.antiparticle_same_mass_of_finite_bose_fields
+  (pillar := "qft-gauge-geometry")
+  (source := "Jost (1957) and Streater and Wightman, Section 4-3, for the PCT theorem; equal masses are its usual consequence")
+  (grade := special_case "finitely many Bose fields that carry the charge")
+  (axioms := [])
+  (not_verified := "Fermi fields, so not the electron. The opposite charge of the adjoint field is part of the set-up. Equal lifetimes, and charges that no field carries.")
+
 /--
 error: headline_scope failed: the axiom footprint of 'PhysProof.mass_gap_universality_unconditional' is
 not the one written.
@@ -2571,7 +2595,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_of_axiom
   (grade := whole)
   (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
 
-assert_headline_scope_count 309
+assert_headline_scope_count 312
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`
