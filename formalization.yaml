@@ -2256,4 +2256,9 @@ alignment:
       module: PhysProof.Physics.QuantumGravity.QuadraticQCALIV
       status: toy_model
       note: "PP-0420; qft-gauge-geometry; two cosine formulas put in as definitions"
+    - source: "Process functions after Baumeler and Wolf (2016); loops after Tselentis and Baumeler (2023), Theorem 5; the finite past for infinitely many events is our own addition"
+      lean: PhysProof.Pregeometry.CausalOrderFromBits.consistent_iff_pastFinite_order
+      module: PhysProof.Foundations.Pregeometry.CausalOrderFromBits
+      status: clauses
+      note: "PP-0425; gravity-holography; no loops, if all influences can be active at once"
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), and vendored openai/math OAIMath unification cones (8,185 files across 41 cones, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."

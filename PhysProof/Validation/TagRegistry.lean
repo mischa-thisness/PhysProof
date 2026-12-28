@@ -145,6 +145,7 @@ import PhysProof.QuantumInfo.PurificationHaagDuality
 import PhysProof.Physics.Quantum.OppenheimDecoherenceTradeoff
 import PhysProof.Validation.QuantumGravity.GeontropicInterferometry
 import PhysProof.Physics.QuantumGravity.QuadraticQCALIV
+import PhysProof.Foundations.Pregeometry.CausalOrderFromBitsLimits
 
 /-! Permanent `PP-XXXX` Tag Registry — Assigns unique `PP-XXXX` tags, `@[phys_tier]` purity pins, `@[lit_ref]` citations, and `0F5X` premise witnesses. -/
 
@@ -4827,5 +4828,27 @@ assert_premises_not_refutable PhysProof.Physics.QuantumGravity.QuadraticQCALIV.b
 add_to_lit_ref BIB "BisioDArianoPerinotti2016" "Eq. 43" PhysProof.Physics.QuantumGravity.QuadraticQCALIV.bccPhotonPairDiagonalSubOmegaAtK_hasDerivAt
 add_to_lit_ref BIB "LHAASO2024" "95 % limits" PhysProof.Physics.QuantumGravity.QuadraticQCALIV.linear_lag_photon_pair_diagonal_gt_lhaaso_limit
 add_to_lit_ref BIB "Vasileiou2013" "quadratic limit" PhysProof.Physics.QuantumGravity.QuadraticQCALIV.quadratic_lag_lt_lhaaso_limit_of_planck_le_scale
+
+add_to_phys_tag "PP-0425" "Order from consistency" PhysProof.Pregeometry.CausalOrderFromBits.consistent_iff_pastFinite_order
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.CausalOrderFromBits.consistent_iff_pastFinite_order
+add_to_lit_ref BIB "BaumelerWolf2016" "process functions" PhysProof.Pregeometry.CausalOrderFromBits.consistent_iff_pastFinite_order
+assert_premises_not_refutable PhysProof.Pregeometry.CausalOrderFromBits.consistent_iff_pastFinite_order
+
+add_to_lit_ref BIB "TselentisBaumeler2023" "Theorem 5" PhysProof.Pregeometry.CausalOrderFromBits.loop_has_inactive_influence
+add_to_lit_ref BIB "Baumeler2019" "Theorem 3" PhysProof.Pregeometry.CausalOrderFromBits.two_events_ordered
+add_to_lit_ref BIB "Dourdent2026" "Theorem 7, finite" PhysProof.Pregeometry.CausalOrderFromBits.atMostOneOutcome_iff
+add_to_lit_ref BIB "BaumelerWolf2016" "circle of three" PhysProof.Pregeometry.CausalOrderFromBits.circleRule_consistent
+
+register_nontrivial_witness
+  PhysProof.Pregeometry.CausalOrderFromBits.JointlyActive
+  PhysProof.Pregeometry.CausalOrderFromBits.broadcastNat_jointlyActive
+  PhysProof.Pregeometry.CausalOrderFromBits.broadcastNat_influences_succ
+  "an endless row of events, each of which hears all earlier ones"
+
+register_nontrivial_witness
+  PhysProof.Pregeometry.CausalOrderFromBits.ReadsFinitelyMany
+  PhysProof.Pregeometry.CausalOrderFromBits.broadcastNat_readsFinitelyMany
+  PhysProof.Pregeometry.CausalOrderFromBits.broadcastNat_influences_succ
+  "an endless row of events, each of which hears all earlier ones"
 
 end PhysProof.TagRegistry

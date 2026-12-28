@@ -232,8 +232,9 @@ import PhysProof.Foundations.ItFromBit.SeparablePairs
 import PhysProof.QuantumInfo.PurificationHaagDuality
 import PhysProof.Physics.Quantum.OppenheimDecoherenceTradeoff
 import PhysProof.Physics.QuantumGravity.QuadraticQCALIV
+import PhysProof.Foundations.Pregeometry.CausalOrderFromBits
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 308 root headlines (347 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 309 root headlines (348 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
 
 set_option linter.style.longLine false
 
@@ -2508,6 +2509,13 @@ headline_scope PhysProof.Physics.QuantumGravity.QuadraticQCALIV.bcc_weyl_cos_odd
   (axioms := [])
   (not_verified := "That either formula belongs to light, that the grid's scale is the Planck energy, any delay of light, or any comparison with telescope data.")
 
+headline_scope PhysProof.Pregeometry.CausalOrderFromBits.consistent_iff_pastFinite_order
+  (pillar := "gravity-holography")
+  (source := "Process functions after Baumeler and Wolf (2016); loops after Tselentis and Baumeler (2023), Theorem 5; the finite past for infinitely many events is our own addition")
+  (grade := clauses "no loops, if all influences can be active at once")
+  (axioms := [])
+  (not_verified := "Given, not derived: events and who can influence whom. Not shown: that nature obeys the rule; quantum or random signals; that the order looks like a spacetime.")
+
 /--
 error: headline_scope failed: the axiom footprint of 'PhysProof.mass_gap_universality_unconditional' is
 not the one written.
@@ -2563,7 +2571,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_of_axiom
   (grade := whole)
   (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
 
-assert_headline_scope_count 308
+assert_headline_scope_count 309
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

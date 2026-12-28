@@ -1640,9 +1640,10 @@ assert_pure_kernel PhysProof.ItFromBit.LevelTheory.three_questions
 assert_pure_kernel PhysProof.QuantumInfo.PurificationHaagDuality.uhlmannProperty_iff_haagDuality
 assert_pure_kernel PhysProof.Physics.Quantum.OppenheimDecoherenceTradeoff.oppenheim_matrix_schur_tradeoff
 assert_pure_kernel PhysProof.Physics.QuantumGravity.QuadraticQCALIV.bcc_weyl_cos_odd_and_product_cos_even
+assert_pure_kernel PhysProof.Pregeometry.CausalOrderFromBits.consistent_iff_pastFinite_order
 
 /--
-info: 308 headlines probed: 0 refutable, 0 bumped-universe, 236/236 project premise heads witnessed
+info: 309 headlines probed: 0 refutable, 0 bumped-universe, 238/238 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises

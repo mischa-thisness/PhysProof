@@ -2,7 +2,7 @@ import PhysProof.Linter
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Foundations.Pregeometry.CausalOrderFromBits
 
-/-! Causal Order from Bits: Limits — Consistency orders two lone events. Three can influence each other in a circle, though some influence among them is always idle. If all work at once, finite reading gives just the past-finite orders. -/
+/-! Causal Order from Bits: Limits — Consistency orders two lone events; three can influence each other in a circle even in one situation. If all influences can work at once, consistency with finite reading gives just past-finite orders. -/
 
 namespace PhysProof.Pregeometry.CausalOrderFromBits
 
@@ -107,11 +107,18 @@ theorem circleRule_influences (i j : Fin 3) :
   revert i j
   decide +kernel
 
-theorem consistent_without_order :
+theorem circleRule_activeAt (j : Fin 3) :
+    ActiveAt (X := fun _ : Fin 3 => Bool) (A := fun _ => Bool) circleRule
+      (fun _ => false) (j + 2) j := by
+  unfold ActiveAt circleRule
+  revert j
+  decide +kernel
+
+theorem consistent_with_active_circle :
     ∃ ω : Fin 3 → (Fin 3 → Bool) → Bool,
       Consistent (X := fun _ : Fin 3 => Bool) (A := fun _ => Bool) ω ∧
-        ∀ i j, i ≠ j → Influences (X := fun _ : Fin 3 => Bool) (A := fun _ => Bool) ω i j :=
-  ⟨circleRule, circleRule_consistent, fun i j => (circleRule_influences i j).mpr⟩
+        ∃ a, ∀ j, ActiveAt (X := fun _ : Fin 3 => Bool) (A := fun _ => Bool) ω a (j + 2) j :=
+  ⟨circleRule, circleRule_consistent, _, circleRule_activeAt⟩
 
 theorem circleRule_not_jointlyActive :
     ¬ JointlyActive (X := fun _ : Fin 3 => Bool) (A := fun _ => Bool) circleRule := fun hact =>
@@ -130,6 +137,31 @@ theorem andGate_consistent_jointlyActive :
             (fun _ => false) 0 2 := by
   unfold Consistent JointlyActive Influences ActiveAt ExistsUnique andGate
   decide +kernel
+
+def selectorSwitch (j : Fin 4) (a : Fin 4 → Bool) : Bool :=
+  decide (j = 3) && (if a 0 then a 1 else a 2)
+
+theorem selectorSwitch_influences (i j : Fin 4) :
+    Influences (X := fun _ : Fin 4 => Bool) (A := fun _ => Bool) selectorSwitch i j ↔
+      i ≠ 3 ∧ j = 3 := by
+  unfold Influences ActiveAt selectorSwitch
+  revert i j
+  decide +kernel
+
+theorem selectorSwitch_not_jointlyActive :
+    ¬ JointlyActive (X := fun _ : Fin 4 => Bool) (A := fun _ => Bool) selectorSwitch := by
+  rintro ⟨a, ha⟩
+  obtain ⟨x, hx⟩ := ha 1 3 ((selectorSwitch_influences 1 3).mpr (by decide))
+  obtain ⟨y, hy⟩ := ha 2 3 ((selectorSwitch_influences 2 3).mpr (by decide))
+  cases h : a 0 <;> simp [selectorSwitch, h] at hx hy
+
+theorem selectorSwitch_consistent :
+    Consistent (X := fun _ : Fin 4 => Bool) (A := fun _ => Bool) selectorSwitch := by
+  refine consistent_of_wellFounded
+    (fun _ => ⟨Finset.univ, fun a b hab => by rw [funext fun i => hab i (Finset.mem_univ i)]⟩) ?_
+  refine Subrelation.wf (r := (· < ·)) (fun {i j} hij => ?_) wellFounded_lt
+  obtain ⟨hi, rfl⟩ := (selectorSwitch_influences i j).mp hij
+  exact lt_of_le_of_ne (Fin.le_last i) hi
 
 def broadcast (E : Type u) [PartialOrder E] (j : E) (a : E → Bool) : Set.Iio j → Bool :=
   fun i => a i
@@ -151,7 +183,12 @@ theorem broadcast_jointlyActive [PartialOrder E] :
   refine ⟨fun _ => false, fun i j hij => ⟨true, fun h => ?_⟩⟩
   simpa [broadcast] using congrFun h ⟨i, (broadcast_influences i j).mp hij⟩
 
-theorem bits_give_exactly_pastFinite_orders [PartialOrder E] :
+omit [DecidableEq E] in
+theorem broadcast_readsFinitelyMany [PartialOrder E] (hpast : ∀ e : E, (Set.Iio e).Finite) :
+    ReadsFinitelyMany (A := fun _ : E => Bool) (broadcast E) := fun j =>
+  ⟨(hpast j).toFinset, fun _ _ hab => funext fun i => hab i (by simp)⟩
+
+theorem exists_jointlyActive_consistent_iff_pastFinite [PartialOrder E] :
     (∃ (X : E → Type u) (ω : ∀ j, (E → Bool) → X j),
       Consistent (A := fun _ => Bool) ω ∧ JointlyActive (A := fun _ => Bool) ω ∧
         ReadsFinitelyMany (A := fun _ => Bool) ω ∧
@@ -164,8 +201,7 @@ theorem bits_give_exactly_pastFinite_orders [PartialOrder E] :
   · intro hpast
     have hR : Influences (A := fun _ : E => Bool) (broadcast E) = (· < ·) :=
       funext₂ fun i j => propext (broadcast_influences i j)
-    have hfin : ReadsFinitelyMany (A := fun _ : E => Bool) (broadcast E) := fun j =>
-      ⟨(hpast j).toFinset, fun a b hab => funext fun i => hab i (by simp)⟩
+    have hfin := broadcast_readsFinitelyMany hpast
     refine ⟨_, broadcast E, ?_, broadcast_jointlyActive, hfin, fun i j => ?_⟩
     · refine (consistent_iff_pastFinite_order broadcast_jointlyActive hfin).mpr ?_
       rw [hR]
@@ -173,11 +209,26 @@ theorem bits_give_exactly_pastFinite_orders [PartialOrder E] :
       exact ⟨fun e => lt_irrefl e, hpast⟩
     · rw [hR, transGen_eq_self]
 
+theorem broadcastNat_jointlyActive :
+    JointlyActive (A := fun _ : ℕ => Bool) (broadcast ℕ) :=
+  broadcast_jointlyActive
+
+theorem broadcastNat_readsFinitelyMany :
+    ReadsFinitelyMany (A := fun _ : ℕ => Bool) (broadcast ℕ) :=
+  broadcast_readsFinitelyMany Set.finite_Iio
+
+theorem broadcastNat_influences_succ (n : ℕ) :
+    Influences (A := fun _ : ℕ => Bool) (broadcast ℕ) n (n + 1) :=
+  (broadcast_influences n (n + 1)).mpr n.lt_succ_self
+
 end PhysProof.Pregeometry.CausalOrderFromBits
 
 assert_pure_kernel PhysProof.Pregeometry.CausalOrderFromBits.one_way_in_every_context
 assert_pure_kernel PhysProof.Pregeometry.CausalOrderFromBits.two_events_ordered
-assert_pure_kernel PhysProof.Pregeometry.CausalOrderFromBits.consistent_without_order
+assert_pure_kernel PhysProof.Pregeometry.CausalOrderFromBits.consistent_with_active_circle
 assert_pure_kernel PhysProof.Pregeometry.CausalOrderFromBits.circleRule_not_jointlyActive
+assert_pure_kernel PhysProof.Pregeometry.CausalOrderFromBits.selectorSwitch_consistent
+assert_pure_kernel PhysProof.Pregeometry.CausalOrderFromBits.selectorSwitch_not_jointlyActive
 assert_pure_kernel PhysProof.Pregeometry.CausalOrderFromBits.andGate_consistent_jointlyActive
-assert_pure_kernel PhysProof.Pregeometry.CausalOrderFromBits.bits_give_exactly_pastFinite_orders
+assert_pure_kernel
+  PhysProof.Pregeometry.CausalOrderFromBits.exists_jointlyActive_consistent_iff_pastFinite

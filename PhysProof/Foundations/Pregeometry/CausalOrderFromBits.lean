@@ -8,7 +8,7 @@ import Mathlib.Order.Iterate
 import Mathlib.Order.Minimal
 import Mathlib.Order.WellFounded
 
-/-! Causal Order from Bits — Countably many events swap signals, with free choices and one consistent outcome. If some situation has all influences at work and each event reads finitely many others, they form a past-finite causal set. -/
+/-! Causal Order from Bits — Countably many events with given, finite reading of each other: one consistent outcome for all free choices and a situation with all influences at work make their chains of influence a past-finite causal set. -/
 
 namespace PhysProof.Pregeometry.CausalOrderFromBits
 
