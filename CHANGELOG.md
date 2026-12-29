@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed (speed of the demo tile, 29 December 2026)
+- **"What Not to Claim" (`README.md`, `llms.txt`):** the shared text no longer says that the SKY130 demo tile misses its 50 MHz target. By the tool's calculation, setup and hold are met at 50 MHz in all nine corners, and the figure for the slowest is 53.63 MHz. Up to 141 signals in the slow corners still change too slowly, and one net exceeds its fanout limit. The tile has not been made, and Lean proves nothing about its layout.
+
 ### Fixed (weekly check of the roadmap status files)
 - **Commit Named in `roadmaps/P*/STATUS.md` (`update_status.py --check`):** the check asked that the named commit be the present one, which a committed file can never fulfil. It now asks that all nine files name the same commit, that this commit is in the history of the present one, that no Lean file or pillar description has changed since it, and that every recomputed figure matches. `--write` stops while a Lean file has uncommitted changes. A new test plants errors such as a wrong figure, an unknown commit, a proof committed together with figures under the name of the commit before, or a changed statement that leaves every figure as it was, and each turns the check red. The README command fetches the history first, because the check can't judge a commit in a shallow clone.
 
