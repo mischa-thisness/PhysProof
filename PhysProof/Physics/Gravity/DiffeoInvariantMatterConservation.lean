@@ -356,7 +356,7 @@ theorem coupled_two_scalar_4d_diffeo_witness :
 theorem curved_maxwell_4d_diffeo_witness :
     let g : (Fin 4 → ℝ) → Matrix (Fin 4) (Fin 4) ℝ := expFLRW 1
     let A : (Fin 4 → ℝ) → (Fin 4 → ℝ) :=
-      fun x => Pi.single 2 ((x 0 - x 1) ^ 2 / 2) + Pi.single 3 (x 2)
+      fun x => (Pi.single 2 ((x 0 - x 1) ^ 2 / 2) : Fin 4 → ℝ) + (Pi.single 3 (x 2) : Fin 4 → ℝ)
     IsMetricOn g univ ∧
     (∀ x : Fin 4 → ℝ, scalarCurvature g x ≠ 0) ∧
     (∀ x : Fin 4 → ℝ, maxwellInvariant g A x = 2 * Real.exp (-(4 * x 0))) ∧
