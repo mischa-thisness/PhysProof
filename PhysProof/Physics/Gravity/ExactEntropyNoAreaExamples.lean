@@ -4,8 +4,8 @@ import PhysProof.Physics.Gravity.PlateEntropyExample
 /-! What the No-Area Result Needs — Entropy per area can stay if sharing never fades, if no common bound holds for all parts of a layer, or if the rules fail for moving observers: one example each. A constant entropy passes them all. -/
 
 open Set Filter Topology MeasureTheory PhysProof.Gravity.BentSlices
-  PhysProof.Gravity.ExactEntropyOneDimension PhysProof.Gravity.PlateEntropy PhysProof.Gravity.PlateEntropyExample
-  PhysProof.Gravity.ExactEntropyNoArea
+  PhysProof.Gravity.ExactEntropyOneDimension PhysProof.Gravity.PlateEntropy
+  PhysProof.Gravity.PlateEntropyExample PhysProof.Gravity.ExactEntropyNoArea
 
 noncomputable section
 
