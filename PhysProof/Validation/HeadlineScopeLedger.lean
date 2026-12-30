@@ -269,8 +269,29 @@ import PhysProof.Physics.QFT.Axioms.ModularRelativeEntropy
 import PhysProof.Physics.QFT.Axioms.UnruhDeWittDetector
 import PhysProof.Physics.QFT.FreeField.VacuumBellViolation
 import PhysProof.Physics.QFT.FreeField.WedgeRelativeEntropy
+import PhysProof.Analysis.ModularTheory.KMSModularFlowUniqueness
+import PhysProof.Foundations.ItFromBit.QubitOrderCausalCone
+import PhysProof.Foundations.ItFromBit.TwoInteractingBallsAreQubits
+import PhysProof.Foundations.Pregeometry.EinsteinHilbertVariation
+import PhysProof.Foundations.Pregeometry.RandomOrderGeometryRecovery
+import PhysProof.Foundations.Pregeometry.ThreeLayerOscillatingSum4D
+import PhysProof.Foundations.Pregeometry.TwoLayerOscillatingSum
+import PhysProof.Physics.CondensedMatter.GappedFreeFermionAreaLaw
+import PhysProof.Physics.Gravity.ClausiusTraceFreeEquivalence
+import PhysProof.Physics.Gravity.DiffeoInvariantMatterConservation
+import PhysProof.Physics.Gravity.ExactEntropyNoArea
+import PhysProof.Physics.Gravity.LinearizedAreaIdentity
+import PhysProof.Physics.Gravity.LinearizedEinsteinExistence
+import PhysProof.Physics.Gravity.OneSurfaceFactor
+import PhysProof.Physics.Gravity.PlaneRadonInjectivity
+import PhysProof.Physics.Gravity.PlanesToLinearizedEinstein
+import PhysProof.Physics.Gravity.SameFactorForMatter
+import PhysProof.Physics.QFT.FreeField.ClassicalWaveModularEnergy
+import PhysProof.Physics.QFT.FreeField.NullRayEntropyDerivative
+import PhysProof.Physics.QFT.FreeField.RelativeEntropyContinuity
+import PhysProof.Physics.QFT.FreeField.RelativeEntropyMonotonicity
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 345 root headlines (384 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 366 root headlines (405 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
 
 set_option linter.style.longLine false
 
@@ -2804,6 +2825,153 @@ headline_scope PhysProof.Physics.QFT.FreeField.WedgeRelativeEntropy.wedge_cohere
   (axioms := [])
   (not_verified := "Unconditional coherent-state formula only (distinct from conditional general first law assuming hrel); massive free scalar field on flat 4D wedge only.")
 
+headline_scope PhysProof.ItFromBit.closure_table_eq_twoQubit_or_partialTranspose
+  (pillar := "quantum-info")
+  (source := "De la Torre et al. (2012), for pairs: two 3-balls read by parts, with all local turns and one interaction, have the states of two qubits or their mirror image, up to closure")
+  (grade := clauses "two 3-balls, all pure-state turns, an interaction")
+  (axioms := [])
+  (not_verified := "More than two systems, and why nature obeys the conditions on the pair. The mirror image cannot be excluded with two systems alone.")
+
+headline_scope PhysProof.ItFromBit.hermitian_order_bijection_iff_lorentz_affine
+  (pillar := "quantum-info")
+  (source := "Zeeman (1964), carried over: the one-to-one maps of 2×2 Hermitian matrices that keep their order both ways are Lorentz maps with a scale and a shift")
+  (grade := special_case "2×2 Hermitian matrices")
+  (axioms := [])
+  (not_verified := "An identity of two orders. Why this cone should be the light cone of spacetime stays open; space and time are not derived.")
+
+headline_scope PhysProof.Pregeometry.RandomOrderGeometryRecovery.random_order_table_law_eq_iff_lorentz_dilation_minkowski
+  (pillar := "gravity-holography")
+  (source := "A flat case of the question in Braun (2026): the chances of all finite order tables of random points fix the law of the points up to a Lorentz map, a scale and a shift")
+  (grade := special_case "flat 4D, laws that reach every open set")
+  (axioms := [])
+  (not_verified := "Curved spacetime beyond a factor Ω, and what a single causal set fixes: the Hauptvermutung stays open. In 1+1 dimensions the statement is false.")
+
+headline_scope PhysProof.Pregeometry.TwoLayerOscillatingSum.norm_twoLayerWeightSum_le_three_pow_of_norm_le_one
+  (pillar := "gravity-holography")
+  (source := "After Loomis and Carlip (2018), own bound: the oscillating sum over all labelled orders with at most two layers is at most 3^n, while their number is at least 2^⌊n²/4⌋")
+  (grade := clauses "labelled orders with at most 2 layers, |1 + z| ≤ 1")
+  (axioms := [])
+  (not_verified := "Unlabelled orders, orders with more layers, and that orders like a spacetime win. The sum need not vanish.")
+
+headline_scope PhysProof.Pregeometry.ThreeLayerOscillatingSum4D.norm_stdLayeredOscillatingSum4D_div_card_le
+  (pillar := "gravity-holography")
+  (source := "After Carlip, Carlip and Surya (2023), own bound: over orders on three fixed layers the 4D oscillating sum is small against their number, except at resonant couplings")
+  (grade := clauses "three fixed layers, 4D Benincasa–Dowker action")
+  (axioms := [])
+  (not_verified := "Sums over all ways to form layers, and over all orders. Small against the number of orders is not the same as rare against spacetimes.")
+
+headline_scope PhysProof.Pregeometry.EinsteinHilbertVariation.ehActionOn_stationary_iff_einstein_eq_zero
+  (pillar := "gravity-holography")
+  (source := "Hilbert (1917): on one patch, in any dimension and signature, the integral of R√|det g| is stationary under compact changes of the metric exactly if G = 0")
+  (grade := special_case "one coordinate patch, changes with compact support")
+  (axioms := [])
+  (not_verified := "Matter and boundary terms, whole manifolds, and any limit from the discrete action of causal sets.")
+
+headline_scope PhysProof.Analysis.ModularTheory.KMSModularFlowUniqueness.wedge_kms_2pi_flow_iff_boost
+  (pillar := "qft-gauge-geometry")
+  (source := "Takesaki (1970), Bisognano and Wichmann (1975): of the unitary flows that keep the vacuum and the algebra of the wedge, only the boosts are thermal at 2π")
+  (grade := special_case "free scalar field, mass > 0, flat 4D, one wedge")
+  (axioms := [])
+  (not_verified := "Interacting fields, curved spacetime, and flows that move the vacuum or the algebra: for the first of these the file has a counterexample.")
+
+headline_scope PhysProof.Physics.CondensedMatter.GappedFreeFermionAreaLaw.gapped_free_fermion_box_area_law_uniform
+  (pillar := "many-body-condensed")
+  (source := "After Plenio et al. (2005) and Wolf (2006): with a gap, the trace Tr h(P_A) over a part A of a box lattice is at most a constant times its boundary, for every lattice size")
+  (grade := special_case "free hopping on box lattices, finite range, a gap")
+  (axioms := [])
+  (not_verified := "That this trace is the entropy of the part, and interacting particles. The constant depends on the model. Without a gap the bound fails in one dimension.")
+
+headline_scope PhysProof.ClausiusTraceFreeEquivalence.clausius_iff_traceFree_einstein
+  (pillar := "gravity-holography")
+  (source := "Jacobson (1995), Alonso-Serrano and Liška (2020): on one 4D patch, the heat rule on every local horizon holds exactly if the trace-free Einstein equation does")
+  (grade := clauses "heat rule on every local horizon of one 4D patch")
+  (axioms := [])
+  (not_verified := "The heat rule itself, conserved energy, a constant Λ and the number 1/4G: the rule alone gives none of the last three.")
+
+headline_scope PhysProof.DiffeoInvariantMatterConservation.diffeo_invariant_matter_conservation
+  (pillar := "gravity-holography")
+  (source := "Hilbert (1917): if a classical matter action on one patch does not depend on coordinates and its field equations hold, the energy tensor of that action is conserved")
+  (grade := clauses "classical matter, action free of coordinates")
+  (axioms := [])
+  (not_verified := "Quantum fields on curved spacetime, whole manifolds, boundary terms. That the action is free of coordinates is assumed.")
+
+headline_scope PhysProof.LinearizedAreaIdentity.integral_linRicci_poincare_eq_neg_areaAccel
+  (pillar := "gravity-holography")
+  (source := "Compare Hollands and Ishibashi (2019): to first order around flat space, the curvature Ric(k,k) over a flat plane is minus the second change of its area along the light ray k")
+  (grade := special_case "first order around flat 4D, decay across the plane")
+  (axioms := [])
+  (not_verified := "Strong gravity, planes that are bent, and any link to matter or entropy. With slower decay than assumed the identity can fail.")
+
+headline_scope PhysProof.PlaneRadonInjectivity.plane_radon_injective_of_memLp_two
+  (pillar := "gravity-holography")
+  (source := "Radon (1917): a continuous function with enough decay, whose integrals over all planes that are not vertical vanish, is zero; here also for some that are not integrable")
+  (grade := clauses "continuous, in L², with an integrable bound across")
+  (axioms := [])
+  (not_verified := "Functions that are not continuous or do not decay, and curved spaces.")
+
+headline_scope PhysProof.PlanesToLinearizedEinstein.linearized_einstein_iff_poincare_edge_integral_eq
+  (pillar := "gravity-holography")
+  (source := "Own step, in the spirit of Faulkner et al. (2014): equal integrals of Ric(k,k) and c·T(k,k) over all wedge edges hold exactly if the linearized Einstein equation does")
+  (grade := clauses "first order, flat 4D, conserved T, decay")
+  (axioms := [])
+  (not_verified := "Why the integrals should be equal: that is the input from entropy and area. Strong gravity is left out.")
+
+headline_scope PhysProof.LinearizedEinsteinExistence.exists_nonzero_wave_admissible_einstein_solution
+  (pillar := "gravity-holography")
+  (source := "Own construction: for every mass and G above 0 some free wave that is not zero has a weak field that solves the linearized Einstein equation and falls off fast enough")
+  (grade := special_case "first order, flat 4D, free waves with mass > 0")
+  (axioms := [])
+  (not_verified := "Strong gravity, waves without mass, and interacting fields. The equation is solved here, not derived.")
+
+headline_scope PhysProof.Physics.QFT.FreeField.ClassicalWaveModularEnergy.wedgeCoherentModularEnergy_eq_boost_stressEnergy_integral
+  (pillar := "qft-gauge-geometry")
+  (source := "Longo (2019), Ciolli, Longo and Ruzzi (2020): the boost energy of a coherent wave is 2π∫ x₁T₀₀ over the half-space, here also for waves across the edge")
+  (grade := special_case "free scalar field, mass > 0, flat 4D")
+  (axioms := [])
+  (not_verified := "That this energy is the relative entropy for waves that cross the edge; it is proved elsewhere for waves inside the wedge only.")
+
+headline_scope PhysProof.Physics.QFT.FreeField.NullRayEntropyDerivative.kleinGordon_poincareCover_nullRay_secondDeriv
+  (pillar := "qft-gauge-geometry")
+  (source := "Ciolli, Longo and Ruzzi (2020): moving a wedge along a light ray k, the second derivative of its boost energy is 2π∫T(k,k) over the edge, so it is not negative")
+  (grade := special_case "free scalar waves, flat 4D, decay in space")
+  (axioms := [])
+  (not_verified := "Statements about entropy: this is the energy of a classical wave. Curved spacetime and quantum states are left out.")
+
+headline_scope PhysProof.Physics.QFT.FreeField.RelativeEntropyContinuity.arakiRelativeEntropy_le_liminf
+  (pillar := "qft-gauge-geometry")
+  (source := "Araki (1975): if vector states on one algebra converge in norm, the relative entropy of the limit is at most the lower limit of the relative entropies")
+  (grade := clauses "one algebra, cyclic and separating unit vectors")
+  (axioms := [])
+  (not_verified := "Convergence of the entropy itself, and states without a cyclic and separating vector.")
+
+headline_scope PhysProof.Physics.QFT.FreeField.RelativeEntropyMonotonicity.arakiRelativeEntropy_mono_of_le
+  (pillar := "qft-gauge-geometry")
+  (source := "Araki (1975): two vector states are never easier to tell apart by the relative entropy of a smaller algebra, for example a wedge inside a wedge")
+  (grade := clauses "vectors cyclic and separating for both algebras")
+  (axioms := [])
+  (not_verified := "General states and maps that are not inclusions of algebras. Interacting fields are not treated.")
+
+headline_scope PhysProof.Gravity.OneSurfaceFactor.entropy_has_factor
+  (pillar := "gravity-holography")
+  (source := "Casini (2002) for the limit by the walls. The rule that shared information fades with distance, in place of his exact rules of 2004, and the step to one factor are ours.")
+  (grade := clauses "cell limit in all frames, sharing fades, equal directions")
+  (axioms := [])
+  (not_verified := "That nature meets the assumptions. Boxes along the axes in flat space only. The factor may be 0; no link to horizons, to gravity or to 1/4G.")
+
+headline_scope PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
+  (pillar := "gravity-holography")
+  (source := "Jacobson (1995) for the heat rule on local horizons. The step for two kinds of matter that swap energy is ours.")
+  (grade := clauses "heat rule for both kinds, swap that is no gradient")
+  (axioms := [])
+  (not_verified := "The heat rule itself, and that known kinds of matter swap energy this way. Each kind has one constant factor from the start.")
+
+headline_scope PhysProof.Gravity.ExactEntropyNoArea.no_area_term
+  (pillar := "gravity-holography")
+  (source := "The exact rules are those of Casini (2004). That one common limit per area and fading sharing leave wide plates no entropy per area is our addition.")
+  (grade := clauses "exact rules at every size, one limit for all stacks")
+  (axioms := [])
+  (not_verified := "Entropy of other kinds, such as a constant, stays possible. Says nothing if the rules stop at a smallest length.")
+
 /--
 error: headline_scope failed: the axiom footprint of 'PhysProof.mass_gap_universality_unconditional' is
 not the one written.
@@ -2859,7 +3027,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_of_axiom
   (grade := whole)
   (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
 
-assert_headline_scope_count 345
+assert_headline_scope_count 366
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

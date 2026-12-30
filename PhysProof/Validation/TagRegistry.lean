@@ -184,6 +184,30 @@ import PhysProof.Physics.QFT.Axioms.UnruhDeWittDetector
 import PhysProof.Physics.QFT.FreeField.VacuumBellViolation
 import PhysProof.Physics.QFT.FreeField.WedgeRelativeEntropy
 import PhysProof.Physics.Gravity.AreaLimitPositionNoise
+import PhysProof.Analysis.ModularTheory.KMSModularFlowUniqueness
+import PhysProof.Foundations.ItFromBit.QubitOrderCausalCone
+import PhysProof.Foundations.ItFromBit.TwoInteractingBallsAreQubits
+import PhysProof.Foundations.Pregeometry.EinsteinHilbertVariation
+import PhysProof.Foundations.Pregeometry.RandomOrderGeometryRecovery
+import PhysProof.Foundations.Pregeometry.ThreeLayerOscillatingSum4D
+import PhysProof.Foundations.Pregeometry.TwoLayerOscillatingSum
+import PhysProof.Physics.CondensedMatter.GappedFreeFermionAreaLaw
+import PhysProof.Physics.Gravity.ClausiusTraceFreeEquivalence
+import PhysProof.Physics.Gravity.DiffeoInvariantMatterConservation
+import PhysProof.Physics.Gravity.ExactEntropyNoArea
+import PhysProof.Physics.Gravity.ExactEntropyNoAreaExamples
+import PhysProof.Physics.Gravity.LinearizedAreaIdentity
+import PhysProof.Physics.Gravity.LinearizedEinsteinExistence
+import PhysProof.Physics.Gravity.OneSurfaceFactor
+import PhysProof.Physics.Gravity.PlaneRadonInjectivity
+import PhysProof.Physics.Gravity.PlanesToLinearizedEinstein
+import PhysProof.Physics.Gravity.SameFactorExamples
+import PhysProof.Physics.Gravity.SameFactorForMatter
+import PhysProof.Physics.Gravity.SurfaceFactorExample
+import PhysProof.Physics.QFT.FreeField.ClassicalWaveModularEnergy
+import PhysProof.Physics.QFT.FreeField.NullRayEntropyDerivative
+import PhysProof.Physics.QFT.FreeField.RelativeEntropyContinuity
+import PhysProof.Physics.QFT.FreeField.RelativeEntropyMonotonicity
 
 /-! Permanent `PP-XXXX` Tag Registry — Assigns unique `PP-XXXX` tags, `@[phys_tier]` purity pins, `@[lit_ref]` citations, and `0F5X` premise witnesses. -/
 
@@ -5149,6 +5173,125 @@ add_to_lit_ref BIB "Araki1975" "wedge Araki entropy" PhysProof.Physics.QFT.FreeF
 add_to_lit_ref BIB "BisognanoWichmann1975" "wedge boost energy" PhysProof.Physics.QFT.FreeField.WedgeRelativeEntropy.wedge_coherent_arakiRelativeEntropy
 assert_premises_not_refutable PhysProof.Physics.QFT.FreeField.WedgeRelativeEntropy.wedge_coherent_arakiRelativeEntropy
 
+add_to_phys_tag "PP-0462" "Two balls, two qubits" PhysProof.ItFromBit.closure_table_eq_twoQubit_or_partialTranspose
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.ItFromBit.closure_table_eq_twoQubit_or_partialTranspose
+add_to_lit_ref BIB "delaTorreMasanesShortMuller2012" "pairs of qubits" PhysProof.ItFromBit.closure_table_eq_twoQubit_or_partialTranspose
+add_to_lit_ref BIB "Masanes2014BlochBall" "interacting ball pairs" PhysProof.ItFromBit.closure_table_eq_twoQubit_or_partialTranspose
+assert_premises_not_refutable PhysProof.ItFromBit.closure_table_eq_twoQubit_or_partialTranspose
+
+add_to_phys_tag "PP-0463" "Qubit order, light cone" PhysProof.ItFromBit.hermitian_order_bijection_iff_lorentz_affine
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.ItFromBit.hermitian_order_bijection_iff_lorentz_affine
+add_to_lit_ref BIB "Zeeman1964" "order fixes Lorentz maps" PhysProof.ItFromBit.hermitian_order_bijection_iff_lorentz_affine
+assert_premises_not_refutable PhysProof.ItFromBit.hermitian_order_bijection_iff_lorentz_affine
+
+add_to_phys_tag "PP-0464" "Random orders, flat 4D" PhysProof.Pregeometry.RandomOrderGeometryRecovery.random_order_table_law_eq_iff_lorentz_dilation_minkowski
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.RandomOrderGeometryRecovery.random_order_table_law_eq_iff_lorentz_dilation_minkowski
+add_to_lit_ref BIB "Braun2026Reconstruction" "order and number" PhysProof.Pregeometry.RandomOrderGeometryRecovery.random_order_table_law_eq_iff_lorentz_dilation_minkowski
+add_to_lit_ref BIB "Zeeman1964" "order fixes Lorentz maps" PhysProof.Pregeometry.RandomOrderGeometryRecovery.random_order_table_law_eq_iff_lorentz_dilation_minkowski
+assert_premises_not_refutable PhysProof.Pregeometry.RandomOrderGeometryRecovery.random_order_table_law_eq_iff_lorentz_dilation_minkowski
+
+add_to_phys_tag "PP-0465" "Two-layer phase sum" PhysProof.Pregeometry.TwoLayerOscillatingSum.norm_twoLayerWeightSum_le_three_pow_of_norm_le_one
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.TwoLayerOscillatingSum.norm_twoLayerWeightSum_le_three_pow_of_norm_le_one
+add_to_lit_ref BIB "LoomisCarlip2018" "two layers suppressed" PhysProof.Pregeometry.TwoLayerOscillatingSum.norm_twoLayerWeightSum_le_three_pow_of_norm_le_one
+add_to_lit_ref BIB "BenincasaDowker2010" "action of the phases" PhysProof.Pregeometry.TwoLayerOscillatingSum.norm_twoLayerWeightSum_le_three_pow_of_norm_le_one
+assert_premises_not_refutable PhysProof.Pregeometry.TwoLayerOscillatingSum.norm_twoLayerWeightSum_le_three_pow_of_norm_le_one
+
+add_to_phys_tag "PP-0466" "Three fixed layers, 4D" PhysProof.Pregeometry.ThreeLayerOscillatingSum4D.norm_stdLayeredOscillatingSum4D_div_card_le
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.ThreeLayerOscillatingSum4D.norm_stdLayeredOscillatingSum4D_div_card_le
+add_to_lit_ref BIB "CarlipCarlipSurya2023" "layered orders" PhysProof.Pregeometry.ThreeLayerOscillatingSum4D.norm_stdLayeredOscillatingSum4D_div_card_le
+add_to_lit_ref BIB "BenincasaDowker2010" "4D action" PhysProof.Pregeometry.ThreeLayerOscillatingSum4D.norm_stdLayeredOscillatingSum4D_div_card_le
+assert_premises_not_refutable PhysProof.Pregeometry.ThreeLayerOscillatingSum4D.norm_stdLayeredOscillatingSum4D_div_card_le
+
+add_to_phys_tag "PP-0467" "Curvature action, R√g" PhysProof.Pregeometry.EinsteinHilbertVariation.ehActionOn_stationary_iff_einstein_eq_zero
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.EinsteinHilbertVariation.ehActionOn_stationary_iff_einstein_eq_zero
+add_to_lit_ref BIB "Hilbert1917" "action of gravity" PhysProof.Pregeometry.EinsteinHilbertVariation.ehActionOn_stationary_iff_einstein_eq_zero
+assert_premises_not_refutable PhysProof.Pregeometry.EinsteinHilbertVariation.ehActionOn_stationary_iff_einstein_eq_zero
+
+add_to_phys_tag "PP-0468" "One thermal flow, wedge" PhysProof.Analysis.ModularTheory.KMSModularFlowUniqueness.wedge_kms_2pi_flow_iff_boost
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.Analysis.ModularTheory.KMSModularFlowUniqueness.wedge_kms_2pi_flow_iff_boost
+add_to_lit_ref BIB "Takesaki1970" "one modular flow" PhysProof.Analysis.ModularTheory.KMSModularFlowUniqueness.wedge_kms_2pi_flow_iff_boost
+add_to_lit_ref BIB "BisognanoWichmann1975" "boosts of the wedge" PhysProof.Analysis.ModularTheory.KMSModularFlowUniqueness.wedge_kms_2pi_flow_iff_boost
+assert_premises_not_refutable PhysProof.Analysis.ModularTheory.KMSModularFlowUniqueness.wedge_kms_2pi_flow_iff_boost
+
+add_to_phys_tag "PP-0469" "Gapped hopping, boundary" PhysProof.Physics.CondensedMatter.GappedFreeFermionAreaLaw.gapped_free_fermion_box_area_law_uniform
+add_to_phys_tier kernel_pure "many-body-condensed" PhysProof.Physics.CondensedMatter.GappedFreeFermionAreaLaw.gapped_free_fermion_box_area_law_uniform
+add_to_lit_ref BIB "PlenioEisertDreissigCramer2005" "area law, bosons" PhysProof.Physics.CondensedMatter.GappedFreeFermionAreaLaw.gapped_free_fermion_box_area_law_uniform
+add_to_lit_ref BIB "Wolf2006Fermions" "no gap: a logarithm" PhysProof.Physics.CondensedMatter.GappedFreeFermionAreaLaw.gapped_free_fermion_box_area_law_uniform
+assert_premises_not_refutable PhysProof.Physics.CondensedMatter.GappedFreeFermionAreaLaw.gapped_free_fermion_box_area_law_uniform
+
+add_to_phys_tag "PP-0470" "Heat rule, trace-free" PhysProof.ClausiusTraceFreeEquivalence.clausius_iff_traceFree_einstein
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.ClausiusTraceFreeEquivalence.clausius_iff_traceFree_einstein
+add_to_lit_ref BIB "Jacobson1995" "heat rule" PhysProof.ClausiusTraceFreeEquivalence.clausius_iff_traceFree_einstein
+add_to_lit_ref BIB "AlonsoSerranoLiska2020" "trace-free equation" PhysProof.ClausiusTraceFreeEquivalence.clausius_iff_traceFree_einstein
+add_to_lit_ref BIB "JossetPerezSudarsky2017" "energy not conserved" PhysProof.ClausiusTraceFreeEquivalence.clausius_iff_traceFree_einstein
+assert_premises_not_refutable PhysProof.ClausiusTraceFreeEquivalence.clausius_iff_traceFree_einstein
+
+add_to_phys_tag "PP-0471" "Any matter: div T = 0" PhysProof.DiffeoInvariantMatterConservation.diffeo_invariant_matter_conservation
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.DiffeoInvariantMatterConservation.diffeo_invariant_matter_conservation
+add_to_lit_ref BIB "Hilbert1917" "action and energy tensor" PhysProof.DiffeoInvariantMatterConservation.diffeo_invariant_matter_conservation
+assert_premises_not_refutable PhysProof.DiffeoInvariantMatterConservation.diffeo_invariant_matter_conservation
+
+add_to_phys_tag "PP-0472" "Light sheet: area" PhysProof.LinearizedAreaIdentity.integral_linRicci_poincare_eq_neg_areaAccel
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.LinearizedAreaIdentity.integral_linRicci_poincare_eq_neg_areaAccel
+add_to_lit_ref BIB "HollandsIshibashi2019" "area and flux at first order" PhysProof.LinearizedAreaIdentity.integral_linRicci_poincare_eq_neg_areaAccel
+assert_premises_not_refutable PhysProof.LinearizedAreaIdentity.integral_linRicci_poincare_eq_neg_areaAccel
+
+add_to_phys_tag "PP-0473" "Planes fix a function" PhysProof.PlaneRadonInjectivity.plane_radon_injective_of_memLp_two
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.PlaneRadonInjectivity.plane_radon_injective_of_memLp_two
+add_to_lit_ref BIB "Radon1986Translation" "plane integrals" PhysProof.PlaneRadonInjectivity.plane_radon_injective_of_memLp_two
+assert_premises_not_refutable PhysProof.PlaneRadonInjectivity.plane_radon_injective_of_memLp_two
+
+add_to_phys_tag "PP-0474" "Planes to Einstein" PhysProof.PlanesToLinearizedEinstein.linearized_einstein_iff_poincare_edge_integral_eq
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.PlanesToLinearizedEinstein.linearized_einstein_iff_poincare_edge_integral_eq
+add_to_lit_ref BIB "FaulknerGuicaHartmanMyersVanRaamsdonk2014" "first law gives linear gravity" PhysProof.PlanesToLinearizedEinstein.linearized_einstein_iff_poincare_edge_integral_eq
+add_to_lit_ref BIB "DorauMuch2026" "relative entropy, gravity" PhysProof.PlanesToLinearizedEinstein.linearized_einstein_iff_poincare_edge_integral_eq
+assert_premises_not_refutable PhysProof.PlanesToLinearizedEinstein.linearized_einstein_iff_poincare_edge_integral_eq
+
+add_to_phys_tag "PP-0475" "Gravity of a free wave" PhysProof.LinearizedEinsteinExistence.exists_nonzero_wave_admissible_einstein_solution
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.LinearizedEinsteinExistence.exists_nonzero_wave_admissible_einstein_solution
+add_to_lit_ref BIB "DorauMuch2026" "relative entropy, gravity" PhysProof.LinearizedEinsteinExistence.exists_nonzero_wave_admissible_einstein_solution
+assert_premises_not_refutable PhysProof.LinearizedEinsteinExistence.exists_nonzero_wave_admissible_einstein_solution
+
+add_to_phys_tag "PP-0476" "Wave energy, any wedge" PhysProof.Physics.QFT.FreeField.ClassicalWaveModularEnergy.wedgeCoherentModularEnergy_eq_boost_stressEnergy_integral
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.Physics.QFT.FreeField.ClassicalWaveModularEnergy.wedgeCoherentModularEnergy_eq_boost_stressEnergy_integral
+add_to_lit_ref BIB "Longo2019Coherent" "entropy of coherent waves" PhysProof.Physics.QFT.FreeField.ClassicalWaveModularEnergy.wedgeCoherentModularEnergy_eq_boost_stressEnergy_integral
+add_to_lit_ref BIB "CiolliLongoRuzzi2020" "information in a wave" PhysProof.Physics.QFT.FreeField.ClassicalWaveModularEnergy.wedgeCoherentModularEnergy_eq_boost_stressEnergy_integral
+assert_premises_not_refutable PhysProof.Physics.QFT.FreeField.ClassicalWaveModularEnergy.wedgeCoherentModularEnergy_eq_boost_stressEnergy_integral
+
+add_to_phys_tag "PP-0477" "Wave energy, light ray" PhysProof.Physics.QFT.FreeField.NullRayEntropyDerivative.kleinGordon_poincareCover_nullRay_secondDeriv
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.Physics.QFT.FreeField.NullRayEntropyDerivative.kleinGordon_poincareCover_nullRay_secondDeriv
+add_to_lit_ref BIB "CiolliLongoRuzzi2020" "information in a wave" PhysProof.Physics.QFT.FreeField.NullRayEntropyDerivative.kleinGordon_poincareCover_nullRay_secondDeriv
+assert_premises_not_refutable PhysProof.Physics.QFT.FreeField.NullRayEntropyDerivative.kleinGordon_poincareCover_nullRay_secondDeriv
+
+add_to_phys_tag "PP-0478" "Entropy: no upward jump" PhysProof.Physics.QFT.FreeField.RelativeEntropyContinuity.arakiRelativeEntropy_le_liminf
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.Physics.QFT.FreeField.RelativeEntropyContinuity.arakiRelativeEntropy_le_liminf
+add_to_lit_ref BIB "Araki1975" "lower semicontinuity" PhysProof.Physics.QFT.FreeField.RelativeEntropyContinuity.arakiRelativeEntropy_le_liminf
+assert_premises_not_refutable PhysProof.Physics.QFT.FreeField.RelativeEntropyContinuity.arakiRelativeEntropy_le_liminf
+
+add_to_phys_tag "PP-0479" "Smaller algebra: less" PhysProof.Physics.QFT.FreeField.RelativeEntropyMonotonicity.arakiRelativeEntropy_mono_of_le
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.Physics.QFT.FreeField.RelativeEntropyMonotonicity.arakiRelativeEntropy_mono_of_le
+add_to_lit_ref BIB "Araki1975" "monotonicity" PhysProof.Physics.QFT.FreeField.RelativeEntropyMonotonicity.arakiRelativeEntropy_mono_of_le
+assert_premises_not_refutable PhysProof.Physics.QFT.FreeField.RelativeEntropyMonotonicity.arakiRelativeEntropy_mono_of_le
+
+add_to_phys_tag "PP-0495" "One surface factor" PhysProof.Gravity.OneSurfaceFactor.entropy_has_factor
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Gravity.OneSurfaceFactor.entropy_has_factor
+add_to_lit_ref BIB "Casini2002" "limit by the walls" PhysProof.Gravity.OneSurfaceFactor.entropy_has_factor
+add_to_lit_ref BIB "Casini2004" "exact rules, area law" PhysProof.Gravity.OneSurfaceFactor.entropy_has_factor
+assert_premises_not_refutable PhysProof.Gravity.OneSurfaceFactor.entropy_has_factor
+
+add_to_phys_tag "PP-0496" "Same factor, all matter" PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
+add_to_lit_ref BIB "Jacobson1995" "heat rule" PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
+assert_premises_not_refutable PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
+
+add_to_phys_tag "PP-0497" "Exact rules: no area" PhysProof.Gravity.ExactEntropyNoArea.no_area_term
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Gravity.ExactEntropyNoArea.no_area_term
+add_to_lit_ref BIB "Casini2004" "exact rules" PhysProof.Gravity.ExactEntropyNoArea.no_area_term
+assert_premises_not_refutable PhysProof.Gravity.ExactEntropyNoArea.no_area_term
+
+add_to_lit_ref BIB "Casini2002" "its main step" PhysProof.Gravity.CellEntropyBound.entropy_room_le
+add_to_lit_ref BIB "Casini2004" "steps for wide plates" PhysProof.Gravity.PlateEntropy.isExactEntropy_perArea
+
 theorem areaLimited_witness :
     PhysProof.Gravity.AreaLimitPositionNoise.AreaLimited (Fin 1) 1 1 := by
   refine ⟨by norm_num, ?_⟩
@@ -5241,5 +5384,189 @@ register_nontrivial_witness
   PhysProof.TagRegistry.coord4_witness
   PhysProof.Physics.Gravity.KerrVacuum.kerr_4d_rotating_witness
   "equatorial Boyer-Lindquist point at r = 5 outside the Kerr outer horizon"
+
+noncomputable def maxwellPotential_witness : (Fin 4 → ℝ) → (Fin 4 → ℝ) :=
+  fun x => (Pi.single 2 ((x 0 - x 1) ^ 2 / 2) : Fin 4 → ℝ) + (Pi.single 3 (x 2) : Fin 4 → ℝ)
+
+open PhysProof.DiffeoInvariantMatterConservation PhysProof.CurvedNullToTensor in
+theorem maxwell_isHilbertStressEnergy_witness :
+    IsHilbertStressEnergy maxwellAction Set.univ (expFLRW 1) maxwellPotential_witness
+      (maxwellStressEnergy (expFLRW 1) maxwellPotential_witness) :=
+  curved_maxwell_4d_diffeo_witness.2.2.2.2.1
+
+open PhysProof.DiffeoInvariantMatterConservation PhysProof.CurvedNullToTensor in
+theorem maxwell_isMatterStationary_witness :
+    IsMatterStationary maxwellAction Set.univ (expFLRW 1) maxwellPotential_witness :=
+  curved_maxwell_4d_diffeo_witness.2.2.2.2.2.1
+
+open PhysProof.DiffeoInvariantMatterConservation PhysProof.CurvedNullToTensor in
+theorem maxwell_hasAdditiveFirstVariation_witness :
+    HasAdditiveFirstVariation maxwellAction Set.univ (expFLRW 1) maxwellPotential_witness :=
+  curved_maxwell_4d_diffeo_witness.2.2.2.2.2.2.1
+
+open PhysProof.DiffeoInvariantMatterConservation PhysProof.CurvedNullToTensor in
+theorem maxwell_isSmoothLocalFieldPullback_witness :
+    IsSmoothLocalFieldPullback pullbackOneForm Set.univ maxwellPotential_witness :=
+  curved_maxwell_4d_diffeo_witness.2.2.2.2.2.2.2.1
+
+open PhysProof.DiffeoInvariantMatterConservation PhysProof.CurvedNullToTensor in
+theorem maxwell_isDiffeoInvariantAction_witness :
+    IsDiffeoInvariantAction maxwellAction pullbackOneForm Set.univ (expFLRW 1)
+      maxwellPotential_witness :=
+  curved_maxwell_4d_diffeo_witness.2.2.2.2.2.2.2.2.1
+
+theorem smoothedNewtonian_admissiblePerturbation :
+    PhysProof.LinearizedAreaIdentity.AdmissiblePerturbation
+      PhysProof.LinearizedAreaIdentity.smoothedNewtonianPerturbation :=
+  PhysProof.LinearizedAreaIdentity.smoothedNewtonian_admissible_witness.1
+
+noncomputable def sideStep_witness : PhysProof.PoincareCover :=
+  ((Pi.single 1 1 : PhysProof.MinkowskiSpace), (1 : PhysProof.SL2C))
+
+theorem sideStep_ne_one : sideStep_witness ≠ 1 := by
+  intro h
+  have h1 := congrFun (congrArg Prod.fst h) 1
+  exact one_ne_zero ((Pi.single_eq_same (M := fun _ : Fin 4 => ℝ) 1 1).symm.trans h1)
+
+open PhysProof.Physics.QFT.FreeField.NullRayEntropyDerivative in
+theorem freeWave_sliceDecay_witness (h : PhysProof.PauliJordan.SpatialSchwartz) :
+    HasLocallyUniformSliceDecay (pullbackScalar 1 (pauliJordanField 1 one_pos h)) :=
+  hasLocallyUniformSliceDecay_of_schwartzSlices
+    (pauliJordanField_poincare_schwartzSlices 1 one_pos h 1)
+
+theorem twoFluids_heatRule : PhysProof.Gravity.SameFactorForMatter.HeatRuleTwoKinds
+    PhysProof.Gravity.SameFactorExamples.expanding
+    (PhysProof.Gravity.SameFactorExamples.unevenDust 1 1)
+    (PhysProof.Gravity.SameFactorForMatter.partner PhysProof.Gravity.SameFactorExamples.expanding
+      (PhysProof.Gravity.SameFactorExamples.unevenDust 1 1) 1 1 1) Set.univ 1 1 1 :=
+  (PhysProof.Gravity.SameFactorExamples.two_fluids_swap_energy one_pos one_pos).2.2.2.2.1
+
+theorem oneSecretPerLine_finitePerArea : PhysProof.Gravity.ExactEntropyNoArea.FinitePerArea
+    PhysProof.Gravity.ExactEntropyNoAreaExamples.secretPerLine 1 1 :=
+  PhysProof.Gravity.ExactEntropyNoAreaExamples.fading_is_needed.2.1
+
+theorem wallsCrossed_sharingFades : PhysProof.Gravity.ExactEntropyNoArea.PlateSharingFades
+    PhysProof.Gravity.PlateEntropyExample.wallsCrossed :=
+  PhysProof.Gravity.ExactEntropyNoAreaExamples.common_bound_is_needed.2.1
+
+register_nontrivial_witness
+  PhysProof.ItFromBit.StateSpace
+  PhysProof.ItFromBit.ball
+  PhysProof.ItFromBit.twoQubitPair_witness
+  "ball of k directions; with three, two of them make a pair of qubits"
+
+register_nontrivial_witness
+  PhysProof.ItFromBit.ReadByParts
+  PhysProof.ItFromBit.twoQubitPair
+  PhysProof.ItFromBit.twoQubitPair_witness
+  "two balls with three directions, read by parts as two qubits"
+
+register_nontrivial_witness
+  PhysProof.StronglyContUnitaryGroup
+  PhysProof.Physics.QFT.FreeField.BisognanoWichmannFreeScalar.fockBoostGroup
+  PhysProof.Analysis.ModularTheory.KMSModularFlowUniqueness.wedge_boost_positive_witness
+  "boosts of the free scalar field; not all of them are the identity"
+
+register_nontrivial_witness
+  PhysProof.DiffeoInvariantMatterConservation.IsHilbertStressEnergy
+  PhysProof.TagRegistry.maxwell_isHilbertStressEnergy_witness
+  PhysProof.DiffeoInvariantMatterConservation.curved_maxwell_4d_diffeo_witness
+  "light in an expanding universe: energy tensor of the Maxwell action"
+
+register_nontrivial_witness
+  PhysProof.DiffeoInvariantMatterConservation.IsMatterStationary
+  PhysProof.TagRegistry.maxwell_isMatterStationary_witness
+  PhysProof.DiffeoInvariantMatterConservation.curved_maxwell_4d_diffeo_witness
+  "light in an expanding universe that solves its field equations"
+
+register_nontrivial_witness
+  PhysProof.DiffeoInvariantMatterConservation.HasAdditiveFirstVariation
+  PhysProof.TagRegistry.maxwell_hasAdditiveFirstVariation_witness
+  PhysProof.DiffeoInvariantMatterConservation.curved_maxwell_4d_diffeo_witness
+  "light in an expanding universe: changes of metric and field add up"
+
+register_nontrivial_witness
+  PhysProof.DiffeoInvariantMatterConservation.IsSmoothLocalFieldPullback
+  PhysProof.TagRegistry.maxwell_isSmoothLocalFieldPullback_witness
+  PhysProof.DiffeoInvariantMatterConservation.curved_maxwell_4d_diffeo_witness
+  "potential of light, carried along by a change of coordinates"
+
+register_nontrivial_witness
+  PhysProof.DiffeoInvariantMatterConservation.IsDiffeoInvariantAction
+  PhysProof.TagRegistry.maxwell_isDiffeoInvariantAction_witness
+  PhysProof.DiffeoInvariantMatterConservation.curved_maxwell_4d_diffeo_witness
+  "Maxwell action, which does not depend on coordinates"
+
+register_nontrivial_witness
+  PhysProof.LinearizedAreaIdentity.AdmissiblePerturbation
+  PhysProof.TagRegistry.smoothedNewtonian_admissiblePerturbation
+  PhysProof.LinearizedAreaIdentity.smoothedNewtonian_admissible_witness
+  "weak field of a smoothed mass; the area of its planes accelerates"
+
+register_nontrivial_witness
+  PhysProof.PoincareCover
+  PhysProof.TagRegistry.sideStep_witness
+  PhysProof.TagRegistry.sideStep_ne_one
+  "step of length one along the first axis"
+
+register_nontrivial_witness
+  PhysProof.Physics.QFT.FreeField.NullRayEntropyDerivative.IsKleinGordonSolution
+  PhysProof.Physics.QFT.FreeField.NullRayEntropyDerivative.pauliJordanField_isKleinGordon
+  PhysProof.Physics.QFT.FreeField.NullRayEntropyDerivative.massive_kleinGordon_nullRay_positive_witness
+  "free wave with mass whose energy across the plane is above zero"
+
+register_nontrivial_witness
+  PhysProof.Physics.QFT.FreeField.NullRayEntropyDerivative.HasLocallyUniformSliceDecay
+  PhysProof.TagRegistry.freeWave_sliceDecay_witness
+  PhysProof.Physics.QFT.FreeField.NullRayEntropyDerivative.massive_kleinGordon_nullRay_positive_witness
+  "free wave with mass that falls off quickly in space"
+
+register_nontrivial_witness
+  PhysProof.Gravity.CellEntropyLimitedFrames.IsCellEntropyUpTo
+  PhysProof.Gravity.SurfaceFactorExample.isCellEntropyUpTo_repairedPairs
+  PhysProof.Gravity.SurfaceFactorExample.surface_law_with_factor
+  "counts pairs of neighbouring points that a region cuts, at one moment; factor above zero"
+
+register_nontrivial_witness
+  PhysProof.Gravity.BoxEntropy.IsBlockEntropy
+  PhysProof.Gravity.BoxEntropyExamples.neighbourPairs_isBlockEntropy
+  PhysProof.Gravity.SurfaceFactorExample.surface_law_with_factor
+  "volume of the pairs of points at distance ε that a body cuts, along the three axes"
+
+register_nontrivial_witness
+  PhysProof.Gravity.OneSurfaceFactor.ShareFadesAcross
+  PhysProof.Gravity.BoxEntropyExamples.neighbourPairs_shareFadesAcross
+  PhysProof.Gravity.SurfaceFactorExample.surface_law_with_factor
+  "cut pairs of points at distance ε: boxes farther apart than ε share nothing"
+
+register_nontrivial_witness
+  PhysProof.Gravity.BoxEntropy.SameInAllDirections
+  PhysProof.Gravity.BoxEntropyExamples.neighbourPairs_sameInAllDirections
+  PhysProof.Gravity.SurfaceFactorExample.surface_law_with_factor
+  "cut pairs of points at distance ε, counted alike along the three axes"
+
+register_nontrivial_witness
+  PhysProof.Gravity.SameFactorForMatter.HeatRuleTwoKinds
+  PhysProof.TagRegistry.twoFluids_heatRule
+  PhysProof.Gravity.SameFactorExamples.two_fluids_swap_energy
+  "two fluids that swap energy in an expanding universe, one with negative pressure"
+
+register_nontrivial_witness
+  PhysProof.Gravity.PlateEntropy.IsExactEntropyIn
+  PhysProof.Gravity.PlateEntropyExample.isExactEntropyIn_wallsCrossed
+  PhysProof.Gravity.PlateEntropyExample.isAreaDensity_wallsCrossed_Ioo
+  "each wall of a plate holds one unit per area"
+
+register_nontrivial_witness
+  PhysProof.Gravity.ExactEntropyNoArea.FinitePerArea
+  PhysProof.TagRegistry.oneSecretPerLine_finitePerArea
+  PhysProof.Gravity.ExactEntropyNoAreaExamples.fading_is_needed
+  "one unit for each line across the layer, however many plates it meets"
+
+register_nontrivial_witness
+  PhysProof.Gravity.ExactEntropyNoArea.PlateSharingFades
+  PhysProof.TagRegistry.wallsCrossed_sharingFades
+  PhysProof.Gravity.ExactEntropyNoAreaExamples.common_bound_is_needed
+  "walls that hold one unit per area each: separate plates share nothing"
 
 end PhysProof.TagRegistry
