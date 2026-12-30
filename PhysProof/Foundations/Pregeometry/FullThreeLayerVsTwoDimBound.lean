@@ -2,7 +2,7 @@ import PhysProof.Foundations.Pregeometry.FullThreeLayerOscillatingSum4D
 import PhysProof.Foundations.Pregeometry.ThreeLayerOrdersDimension
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
-/-! Full 3-Layer Sum vs 2D Orders — At |cos(2β/√6)|=1, 3-layer sums outweigh 2D/d-product counts & sums; off resonance, r^n or 2^{-cn²} (c<1/4) bounds do not decide it (c>1/4 beats 2D). Other layers, true rate & continuum open. -/
+/-! Full 3-Layer Sum vs 2D Orders — At |cos(2β/√6)|=1, 3-layer sums outweigh 2D/d-product counts & sums; off resonance, r^n or 2^{-cn²} (c<1/4) bounds do not decide it (c>1/4 drops < 2D count). Other layers, true rate & continuum open. -/
 
 noncomputable section
 open Finset Filter Topology
