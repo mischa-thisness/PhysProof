@@ -231,7 +231,8 @@ theorem poincare_wedge_cut_coherent_arakiRelativeEntropy (m : ℝ) (hm : 0 < m)
 
 theorem poincare_null_shifted_wedge_cut_arakiRelativeEntropy (m : ℝ) (hm : 0 < m)
     (g : PoincareCover) (s : ℝ) (f : SchwartzSpace4) :
-    let gs : PoincareCover := g * ((![s, s, 0, 0], 1) : PoincareCover)
+    let ts : PoincareCover := (![s, s, 0, 0], 1)
+    let gs : PoincareCover := g * ts
     0 ≤ cutWedgeModularEnergy m hm ![s, s, 0, 0] (poincareActTestFn g⁻¹ f) ∧
     arakiRelativeEntropy (poincareWedgeCutRelativeData m hm gs f) =
       ENNReal.ofReal (cutWedgeModularEnergy m hm ![s, s, 0, 0] (poincareActTestFn g⁻¹ f)) ∧
