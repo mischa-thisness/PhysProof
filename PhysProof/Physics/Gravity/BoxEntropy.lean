@@ -1,6 +1,6 @@
 import PhysProof.Physics.Gravity.CellEntropyBound
 
-/-! Volume, Surface, Edges and Corners — If facing boxes share nothing and entropy obeys the quantum rules everywhere alike, all assumed, a box's entropy is a volume, surface, edge and corner term; without fast growth, only surface. -/
+/-! Volume and Surface Terms of a Box's Entropy — If facing boxes share nothing and entropy obeys the quantum rules everywhere alike, all assumed, a box's entropy is a polynomial in its sides; without fast growth, only surface terms. -/
 
 open Set Filter Topology PhysProof.Gravity.CellEntropyBound
 

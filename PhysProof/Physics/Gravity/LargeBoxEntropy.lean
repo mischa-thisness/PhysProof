@@ -1,7 +1,7 @@
 import PhysProof.Physics.Gravity.BoxEntropy
 import PhysProof.Physics.Gravity.CellEntropyLimitedFrames
 
-/-! Entropy of Large Boxes Follows Their Surface — If a cell's entropy is bounded in every frame, quantum rules hold, and facing boxes share less than their surface when enlarged, assumed, large boxes' entropies compare like surfaces. -/
+/-! Entropy of Large Boxes Follows Their Surface — If cells hold bounded entropy in every frame, quantum rules hold, directions are alike and enlarged facing boxes share little, all assumed, large boxes' entropies compare like surfaces. -/
 
 open Set Filter Topology Asymptotics PhysProof.Gravity.CellEntropyBound
   PhysProof.Gravity.CellEntropyLimitedFrames PhysProof.Gravity.BoxEntropy

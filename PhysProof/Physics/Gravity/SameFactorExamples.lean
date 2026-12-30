@@ -1,6 +1,6 @@
 import PhysProof.Physics.Gravity.SameFactorEverywhere
 
-/-! Test Cases in an Expanding Universe — Two fluids that swap energy meet every assumption of the one-factor rule. Even dust allows a rate that drifts in time, and uneven dust allows one that varies in both space and time. -/
+/-! Test Cases in an Expanding Universe — Two fluids, one with negative pressure, swap energy and meet every assumption of the one-factor rule. Even dust allows a rate drifting in time, uneven dust one varying in space and time. -/
 
 open Set PhysProof.CoordinateCurvature PhysProof.EinsteinFromClausius PhysProof.ClausiusHorizon
   PhysProof.Gravity.SameFactorForMatter PhysProof.Gravity.SameFactorEverywhere
@@ -219,11 +219,11 @@ theorem totalSource_expanding {ħ : ℝ} (hħ : 0 < ħ) (x : Coordinates) :
   ext a b
   fin_cases a <;> fin_cases b <;> simp [curvature, eta] <;> norm_num
 
-def losingDust (ħ η : ℝ) : Coordinates → Matrix (Fin 4) (Fin 4) ℝ :=
+def unevenDust (ħ η : ℝ) : Coordinates → Matrix (Fin 4) (Fin 4) ℝ :=
   dust (η * ħ / (2 * Real.pi)) (-2) 1
 
 theorem two_fluids_swap_energy {ħ η : ℝ} (hħ : 0 < ħ) (hη : 0 < η) :
-    let T₁ := losingDust ħ η
+    let T₁ := unevenDust ħ η
     let T₂ := partner expanding T₁ ħ η η
     Smooth univ T₁ ∧ Smooth univ T₂ ∧ (∀ x, (T₁ x)ᵀ = T₁ x) ∧ (∀ x, (T₂ x)ᵀ = T₂ x) ∧
     HeatRuleTwoKinds expanding T₁ T₂ univ ħ η η ∧
@@ -249,21 +249,21 @@ theorem two_fluids_swap_energy {ħ η : ℝ} (hħ : 0 < ħ) (hη : 0 < η) :
   · have h4 : divergence expanding T₁ 0 =
         fun y => -(η * ħ / (2 * Real.pi)) * Real.exp ((-2) * y 0 + 1 * y 1) := by
       funext y
-      simp only [T₁, losingDust, divergence_dust, density, ite_true]
+      simp only [T₁, unevenDust, divergence_dust, density, ite_true]
       ring
     have h5 : divergence expanding T₁ 1 = fun _ => 0 := by
       funext y
-      simp only [T₁, losingDust, divergence_dust]
+      simp only [T₁, unevenDust, divergence_dust]
       simp
     rw [h4, h5, pd_const, pd_exp]
     simp [hη.ne', hħ.ne', hπ.ne', Real.exp_ne_zero]
-  · simp only [T₁, losingDust, dust, Matrix.of_apply, and_self, ite_true]
+  · simp only [T₁, unevenDust, dust, Matrix.of_apply, and_self, ite_true]
     positivity
   · have h4 : T₁ x 0 0 = η * ħ / (2 * Real.pi) * Real.exp (x 1) := by
-      simp only [T₁, losingDust, dust, Matrix.of_apply, and_self, ite_true]
+      simp only [T₁, unevenDust, dust, Matrix.of_apply, and_self, ite_true]
       rw [mul_left_comm, ← Real.exp_add]
       ring_nf
-    have h5 : T₁ x 1 1 = 0 := by simp [T₁, losingDust, dust]
+    have h5 : T₁ x 1 1 = 0 := by simp [T₁, unevenDust, dust]
     have h6 : T₂ x 1 1 = -(η * ħ / (2 * Real.pi)) := by
       rw [hval]
       simp [h5]

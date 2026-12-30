@@ -1,6 +1,6 @@
 import PhysProof.Physics.Gravity.LargeBoxEntropy
 
-/-! One Surface Factor for All Large Boxes — If what two facing boxes share, per area, fades with their distance, assumed with the other rules, then entropy per surface settles to one number for every shape and can't drift with size. -/
+/-! One Surface Factor for All Large Boxes — If what two facing boxes share, per area, fades with their distance, assumed with the other rules, then entropy per surface tends to one number, the same for every shape, as boxes grow. -/
 
 open Set Filter Topology Asymptotics PhysProof.Gravity.CellEntropyBound
   PhysProof.Gravity.CellEntropyLimitedFrames PhysProof.Gravity.BoxEntropy
