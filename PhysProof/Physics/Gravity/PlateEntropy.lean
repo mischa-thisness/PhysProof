@@ -41,8 +41,10 @@ def thicken (A : Set (ℝ × E)) (I : Set ℝ) : Set (ℝ × Stack E) :=
 def raised (B : ℝ → ℝ × E → ℝ × E) (η : ℝ) (q : ℝ × Stack E) : ℝ × Stack E :=
   ((B η (q.1, base q.2)).1, stack (B η (q.1, base q.2)).2 (height q.2))
 
-def perLength (S : Set (ℝ × Stack E) → ℝ) (A : Set (ℝ × E)) : ℝ :=
-  |limUnder atTop fun n : ℕ => S (thicken A (Ioo 0 n)) / n|
+def average (S : Set (ℝ × Stack E) → ℝ) (A : Set (ℝ × E)) (n : ℕ) : ℝ :=
+  S (thicken A (Ioo 0 n)) / n
+
+def perLength (S : Set (ℝ × Stack E) → ℝ) (A : Set (ℝ × E)) : ℝ := |limUnder atTop (average S A)|
 
 def block (X : Set E) (I : Set ℝ) : Set (Stack E) := {p | base p ∈ X ∧ height p ∈ I}
 
@@ -258,8 +260,7 @@ theorem entropy_block_concave {T : Stack E → ℝ} {v : ℝ} (hv : v < 1) (hT :
 
 theorem tendsto_perLength {τ : E → ℝ} {v : ℝ} (hv : v < 1) (hτ : SlowerThanLight v τ)
     {X : Set E} (hX : X ∈ P) :
-    Tendsto (fun n : ℕ => S (sliceIn (fun p => τ (base p)) (block X (Ioo 0 n))) / n) atTop
-      (𝓝 (perLength S (sliceIn τ X))) := by
+    Tendsto (average S (sliceIn τ X)) atTop (𝓝 (perLength S (sliceIn τ X))) := by
   have hT := slowerThanLight_base (le_max_right v 0) (slowerThanLight_mono (le_max_left v 0) hτ)
   have hv' : max v 0 < 1 := max_lt hv zero_lt_one
   set T : Stack E → ℝ := fun p => τ (base p) with hTdef
@@ -302,11 +303,10 @@ theorem tendsto_perLength {τ : E → ℝ} {v : ℝ} (hv : v < 1) (hτ : SlowerT
     (tendsto_add_atTop_iff_nat (f := fun n : ℕ => w n / n) 1).mp h1
   have h3 : 0 ≤ hsub.lim :=
     ge_of_tendsto' h2 fun n => div_nonneg (hS.nonneg _) (Nat.cast_nonneg n)
-  have h4 : perLength S (sliceIn τ X) = hsub.lim := by
-    rw [perLength]
-    simp only [thicken_sliceIn]
-    rw [h2.limUnder_eq, abs_of_nonneg h3]
-  rw [h4]
+  have h5 : average S (sliceIn τ X) = fun n : ℕ => w n / n := by
+    funext n
+    rw [average, thicken_sliceIn]
+  rw [perLength, h5, h2.limUnder_eq, abs_of_nonneg h3]
   exact h2
 
 end
@@ -325,14 +325,15 @@ theorem ramp_of_le {M : ℕ} (hM : 0 < M) {t : ℝ} (ht : (M : ℝ) ≤ t) : ram
   have h : 1 ≤ t / M := (one_le_div (by positivity)).mpr ht
   rw [ramp, min_eq_left (h.trans (le_max_right _ _))]
 
-theorem abs_ramp_sub_le (M : ℕ) (s t : ℝ) : |ramp M s - ramp M t| ≤ (M : ℝ)⁻¹ * |s - t| := by
+theorem abs_ramp_sub_le {M : ℕ} (hM : 0 < M) (s t : ℝ) : |ramp M s - ramp M t| ≤ (M : ℝ)⁻¹ * |s - t| := by
   have h1 := abs_min_sub_min_le_max 1 (max 0 (s / M)) 1 (max 0 (t / M))
   have h2 := abs_max_sub_max_le_max 0 (s / M) 0 (t / M)
   have h3 : ∀ x : ℝ, |x - x| ≤ |s / M - t / M| := fun x => by
     rw [sub_self, abs_zero]
     exact abs_nonneg _
   have h4 : |s / M - t / M| = (M : ℝ)⁻¹ * |s - t| := by
-    rw [← sub_div, abs_div, Nat.abs_cast, div_eq_inv_mul]
+    have hM' : (0 : ℝ) < M := Nat.cast_pos.mpr hM
+    rw [← sub_div, abs_div, abs_of_pos hM', div_eq_inv_mul]
   rw [← h4]
   exact h1.trans (max_le (h3 1) (h2.trans (max_le (h3 0) le_rfl)))
 
@@ -399,8 +400,8 @@ theorem perLength_le_of_same_edge (hS : IsExactEntropyIn (stacked P) B S)
       ring
     set χ : ℝ → ℝ := fun s => min (ramp M s) (ramp M (N - s)) with hχ
     have hχl : ∀ s t, |χ s - χ t| ≤ (M : ℝ)⁻¹ * |s - t| := fun s t => by
-      refine (abs_min_sub_min_le_max _ _ _ _).trans (max_le (abs_ramp_sub_le M s t) ?_)
-      refine (abs_ramp_sub_le M _ _).trans (le_of_eq ?_)
+      refine (abs_min_sub_min_le_max _ _ _ _).trans (max_le (abs_ramp_sub_le hM1 s t) ?_)
+      refine (abs_ramp_sub_le hM1 _ _).trans (le_of_eq ?_)
       rw [show N - s - (N - t) = -(s - t) by ring, abs_neg]
     have hT : SlowerThanLight (v + (M : ℝ)⁻¹ * K) (mix χ) :=
       slowerThanLight_blend hv0 (by positivity) hK0 hτ hσl hb hχl
@@ -454,14 +455,14 @@ theorem perLength_le_of_same_edge (hS : IsExactEntropyIn (stacked P) B S)
     have p2 := hS.nonneg (sliceIn (mix χ) (block X (Ioo (N - M - 1) (N - M))))
     linarith
   have l1 := (tendsto_perLength hS hv hτ hX).comp (tendsto_add_atTop_nat (2 * M))
-  have l2 : Tendsto (fun n : ℕ => C / n + S (sliceIn (fun p => σ (base p))
-      (block X (Ioo 0 (n : ℝ)))) / n) atTop (𝓝 (0 + perLength S (sliceIn σ X))) :=
+  have l2 : Tendsto (fun n : ℕ => C / n + average S (sliceIn σ X) n) atTop
+      (𝓝 (0 + perLength S (sliceIn σ X))) :=
     (tendsto_const_div_atTop_nhds_zero_nat C).add (tendsto_perLength hS hv hσ hX)
   rw [zero_add] at l2
   refine le_of_tendsto_of_tendsto l1 l2 ?_
   filter_upwards [eventually_ge_atTop 1] with n hn
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
-  simp only [Function.comp_apply]
+  simp only [Function.comp_apply, average, thicken_sliceIn]
   rw [← add_div]
   refine (div_le_div_of_nonneg_right (main n hn) (Nat.cast_nonneg _)).trans ?_
   refine div_le_div_of_nonneg_left (add_nonneg hC0 (hS.nonneg _)) hn' ?_
@@ -513,6 +514,7 @@ theorem isExactEntropyIn_perLength {B : ℝ → ℝ × E → ℝ × E}
     refine le_of_tendsto_of_tendsto'
       ((tendsto_perLength hS hv hτ hU).add (tendsto_perLength hS hv hτ hI))
       ((tendsto_perLength hS hv hτ hX).add (tendsto_perLength hS hv hτ hY)) fun n => ?_
+    simp only [average, thicken_sliceIn]
     rw [← add_div, ← add_div]
     refine div_le_div_of_nonneg_right ?_ (Nat.cast_nonneg n)
     have e1 : block X (Ioo 0 (n : ℝ)) ∪ block Y (Ioo 0 (n : ℝ)) =
@@ -536,9 +538,13 @@ theorem isExactEntropyIn_perLength {B : ℝ → ℝ × E → ℝ × E}
       (perLength_le_of_same_edge hS hP (le_max_right v 0) hv' hτ' hσ' hX hedge)
       (perLength_le_of_same_edge hS hP (le_max_right v 0) hv' hσ' hτ' hX hedge.symm)
   shift a A := by
-    simp only [perLength, thicken_shift, hS.shift]
+    have h : average S ((· + a) '' A) = average S A := funext fun n => by
+      rw [average, thicken_shift, hS.shift, average]
+    rw [perLength, h, perLength]
   boost η A := by
-    simp only [perLength, thicken_boost, hS.boost]
+    have h : average S (B η '' A) = average S A := funext fun n => by
+      rw [average, thicken_boost, hS.boost, average]
+    rw [perLength, h, perLength]
 
 omit [NormedSpace ℝ E] in
 theorem isBounded_of_mem_stacked (hP : ∀ X ∈ P, Bornology.IsBounded X) :
@@ -579,8 +585,8 @@ def movingFrame : ℝ → ℝ × Volume → ℝ × Volume := raised (raised boos
 
 def IsAreaDensity (S : Set (ℝ × Volume) → ℝ) (X : Set ℝ) (s : ℝ) : Prop :=
   ∃ f : ℕ → ℝ,
-    (∀ l : ℕ, Tendsto (fun m : ℕ => S (sliceIn 0 (plate X l m)) / m) atTop (𝓝 (f l))) ∧
-      Tendsto (fun l : ℕ => f l / l) atTop (𝓝 s)
+    (∀ l : ℕ, Tendsto (fun m : ℕ => S (sliceIn 0 (plate X (l + 1) (m + 1))) / (m + 1)) atTop
+      (𝓝 (f l))) ∧ Tendsto (fun l : ℕ => f l / (l + 1)) atTop (𝓝 s)
 
 theorem isExactEntropy_perArea {S : Set (ℝ × Volume) → ℝ}
     (hS : IsExactEntropyIn plates movingFrame S) :
@@ -595,9 +601,19 @@ theorem isAreaDensity_perArea {S : Set (ℝ × Volume) → ℝ}
     IsAreaDensity S X (perLength (perLength S) (slice 0 X)) := by
   have hflat : ∀ {F : Type} [NormedAddCommGroup F], SlowerThanLight 0 (0 : F → ℝ) :=
     fun x y => by simp
-  refine ⟨fun l => perLength S (sliceIn 0 (block X (Ioo 0 l))), fun l => ?_, ?_⟩
-  · exact tendsto_perLength hS zero_lt_one hflat (X := block X (Ioo 0 (l : ℝ))) ⟨X, hX, 0, l, rfl⟩
-  · exact tendsto_perLength (isExactEntropy_perArea hS).1 zero_lt_one hflat hX
+  refine ⟨fun l => perLength S (sliceIn 0 (block X (Ioo 0 (l + 1)))), fun l => ?_, ?_⟩
+  · have h := (tendsto_perLength hS zero_lt_one hflat (X := block X (Ioo 0 ((l : ℝ) + 1)))
+      ⟨X, hX, 0, l + 1, rfl⟩).comp (tendsto_add_atTop_nat 1)
+    refine h.congr fun m => ?_
+    simp only [Function.comp_apply, average, thicken_sliceIn, plate]
+    push_cast
+    rfl
+  · have h := (tendsto_perLength (isExactEntropy_perArea hS).1 zero_lt_one hflat hX).comp
+      (tendsto_add_atTop_nat 1)
+    refine h.congr fun m => ?_
+    simp only [Function.comp_apply, average, thicken_sliceIn]
+    push_cast
+    rfl
 
 theorem plates_law {S : Set (ℝ × Volume) → ℝ} (hS : IsExactEntropyIn plates movingFrame S) :
     ∃ s i : ℝ, 0 ≤ i ∧ i ≤ s ∧ (∀ a b, a < b → IsAreaDensity S (Ioo a b) s) ∧

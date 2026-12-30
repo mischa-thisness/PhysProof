@@ -188,10 +188,9 @@ theorem IsExactEntropy.congr {τ σ : ℝ → ℝ} {v w : ℝ} (hv : v < 1) (hτ
     (fun x y => (hσ x y).trans (mul_le_mul_of_nonneg_right (le_max_right v w) (norm_nonneg _)))
     X hX h
 
-theorem IsExactEntropy.straight {m : ℝ} (hm : |m| < 1) (t₀ x₀ : ℝ) (X : Set ℝ) :
-    S (slice (fun x => t₀ + m * (x - x₀)) X) =
+theorem IsExactEntropy.straight {m : ℝ} (hm : |m| < 1) (hm2 : 0 < 1 - m ^ 2) (t₀ x₀ : ℝ)
+    (X : Set ℝ) : S (slice (fun x => t₀ + m * (x - x₀)) X) =
       S (slice 0 ((fun x => (x - x₀) * √(1 - m ^ 2)) '' X)) := by
-  have hm2 : 0 < 1 - m ^ 2 := by nlinarith [sq_abs m, abs_nonneg m]
   have hr := Real.sqrt_pos.mpr hm2
   have hr2 := Real.sq_sqrt hm2.le
   rw [← hS.shift (-t₀, -x₀) (slice (fun x => t₀ + m * (x - x₀)) X),
@@ -268,7 +267,7 @@ theorem IsExactEntropy.interval_eq {τ : ℝ → ℝ} {v a b L : ℝ} (hv : v < 
     S (slice τ (Ioo a b)) = S (slice 0 (Ioo 0 L)) := by
   have hm := abs_slope_lt_one hv hτ hab
   rw [hS.congr hv hτ hm (slowerThanLight_line (τ a) a) (isRegion_Ioo a b) ?_,
-    hS.straight hm, image_scale_Ioo, sub_self, zero_mul, eq_scaled hab hL h]
+    hS.straight hm (sub_pos.mpr ((sq_lt_one_iff_abs_lt_one _).mpr hm)), image_scale_Ioo, sub_self, zero_mul, eq_scaled hab hL h]
   · exact Real.sqrt_pos.mpr (sub_pos.mpr ((sq_lt_one_iff_abs_lt_one _).mpr hm))
   · rw [frontier_Ioo hab]
     have h0 : b - a ≠ 0 := (sub_pos.mpr hab).ne'
@@ -445,8 +444,8 @@ theorem IsExactEntropy.gap_eq {τ : ℝ → ℝ} {v a b c d L : ℝ} (hv : v < 1
     rw [frontier_Ioo h1, frontier_Ioo h2] at this
     simp only [mem_union, mem_insert_iff, mem_singleton_iff] at this
     tauto
-  have hm2 : 0 < √(1 - m ^ 2) :=
-    Real.sqrt_pos.mpr (sub_pos.mpr ((sq_lt_one_iff_abs_lt_one _).mpr hm))
+  have hm1 : 0 < 1 - m ^ 2 := sub_pos.mpr ((sq_lt_one_iff_abs_lt_one _).mpr hm)
+  have hm2 : 0 < √(1 - m ^ 2) := Real.sqrt_pos.mpr hm1
   calc S (slice τ (Ioo a b ∪ Ioo c d))
       = S (slice ρ (Ioo a b ∪ Ioo c d)) := hS.congr hv hτ hw hρ (hreg _ _ _ _) fun x hx => by
         rcases hfr hab hcd x hx with rfl | rfl | rfl | rfl
@@ -457,7 +456,7 @@ theorem IsExactEntropy.gap_eq {τ : ℝ → ℝ} {v a b c d L : ℝ} (hv : v < 1
         rcases hfr (hA.trans hab) (hcd.trans hD) x hx with rfl | rfl | rfl | rfl
         exacts [hρA, hρb.trans hσb.symm, hρc.trans hσc.symm, hρD]
     _ = S (slice 0 (Ioo ((A - b) * √(1 - m ^ 2)) 0 ∪ Ioo L ((D - b) * √(1 - m ^ 2)))) := by
-        rw [hS.straight hm, image_union, image_scale_Ioo hm2, image_scale_Ioo hm2, sub_self,
+        rw [hS.straight hm hm1, image_union, image_scale_Ioo hm2, image_scale_Ioo hm2, sub_self,
           zero_mul, hmdef, eq_scaled hbc hL h]
     _ = S (slice 0 (Ioo (-1) 0 ∪ Ioo L (L + 1))) := by
         have h0 : SlowerThanLight 0 (0 : ℝ → ℝ) := fun x y => by simp

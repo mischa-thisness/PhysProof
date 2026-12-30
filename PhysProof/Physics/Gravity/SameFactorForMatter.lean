@@ -15,7 +15,7 @@ variable {g T T₁ T₂ : Coordinates → Matrix (Fin 4) (Fin 4) ℝ} {U : Set C
 
 def HeatRuleTwoKinds (g T₁ T₂ : Coordinates → Matrix (Fin 4) (Fin 4) ℝ) (U : Set Coordinates)
     (ħ η₁ η₂ : ℝ) : Prop :=
-  ClausiusOnLocalHorizons g (fun x => η₁⁻¹ • T₁ x + η₂⁻¹ • T₂ x) U ħ 1
+  η₁ ≠ 0 ∧ η₂ ≠ 0 ∧ ClausiusOnLocalHorizons g (fun x => η₁⁻¹ • T₁ x + η₂⁻¹ • T₂ x) U ħ 1
 
 theorem ricci_eq_of_clausius (hg : IsMetricOn g U) (hsig : ∀ x ∈ U, IsLorentzianAt g x)
     (hT : Smooth U T) (hTsymm : ∀ x ∈ U, (T x)ᵀ = T x) {ħ η : ℝ} (hħ : 0 < ħ) (hη : 0 < η)
@@ -97,7 +97,7 @@ theorem same_factor_of_exchange (hg : IsMetricOn g U) (hsig : ∀ x ∈ U, IsLor
     ((Smooth.const_smul η₁⁻¹ hT₁).add (Smooth.const_smul η₂⁻¹ hT₂))
     (fun y hy => by
       rw [Matrix.transpose_add, Matrix.transpose_smul, Matrix.transpose_smul, hs₁ y hy, hs₂ y hy])
-    hħ one_pos hheat
+    hħ one_pos hheat.2.2
   have hdiv : ∀ y ∈ U, ∀ e, (η₁⁻¹ - η₂⁻¹) * divergence g T₁ e y = pd e φ y := by
     intro y hy e
     rw [← hgrad y hy e, divergence_smul_add hg hT₁ (Smooth.const_smul η₂⁻¹ hT₂) η₁⁻¹ hy e,
@@ -138,7 +138,7 @@ theorem unequal_factors_without_exchange (hg : IsMetricOn g U) {ħ η₁ η₂ :
   have h1 : (1 : ℝ) / (4 * (1 / (4 * ħ)) * ħ) = 1 := by field_simp
   have h := clausius_of_einstein_source hg hħ (G := 1 / (4 * ħ)) (by positivity)
   rw [h1] at h
-  unfold HeatRuleTwoKinds
+  refine ⟨hη₁.ne', hη₂.ne', ?_⟩
   rwa [hsum]
 
 def swirl (x : Coordinates) : Matrix (Fin 4) (Fin 4) ℝ :=
@@ -215,7 +215,7 @@ theorem exchange_example :
   · have h : (fun x => (1 : ℝ)⁻¹ • swirl x + (1 : ℝ)⁻¹ • -swirl x) = fun _ => 0 := by
       funext x
       simp
-    unfold HeatRuleTwoKinds
+    refine ⟨one_ne_zero, one_ne_zero, ?_⟩
     rw [h]
     exact flat_vacuum_satisfies_clausius
   · rw [hneg, divergence_smul isMetricOn_eta smooth_swirl (-1) (mem_univ x) e]

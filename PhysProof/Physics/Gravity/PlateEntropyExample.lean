@@ -190,13 +190,13 @@ theorem wallsCrossed_plate {X : Set ℝ} (hX : IsRegion X) {l m : ℝ} (hl : 0 �
 
 theorem isAreaDensity_wallsCrossed {X : Set ℝ} (hX : IsRegion X) :
     IsAreaDensity wallsCrossed X (frontier X).ncard := by
-  have hlim : ∀ c : ℝ, Tendsto (fun n : ℕ => c * n / n) atTop (𝓝 c) := fun c =>
-    tendsto_const_nhds.congr' (by
-      filter_upwards [eventually_gt_atTop 0] with n hn
-      field_simp)
-  refine ⟨fun l => (frontier X).ncard * l, fun l => ?_, hlim _⟩
-  refine (hlim ((frontier X).ncard * l)).congr fun m => ?_
-  rw [wallsCrossed_plate hX (Nat.cast_nonneg l) (Nat.cast_nonneg m), mul_assoc]
+  have hlim : ∀ c : ℝ, Tendsto (fun n : ℕ => c * (n + 1) / (n + 1)) atTop (𝓝 c) := fun c =>
+    tendsto_const_nhds.congr fun n => by
+      have : (n : ℝ) + 1 ≠ 0 := by positivity
+      field_simp
+  refine ⟨fun l => (frontier X).ncard * (l + 1), fun l => ?_, hlim _⟩
+  refine (hlim ((frontier X).ncard * (l + 1))).congr fun m => ?_
+  rw [wallsCrossed_plate hX (by positivity) (by positivity), mul_assoc]
 
 theorem isAreaDensity_wallsCrossed_Ioo {a b : ℝ} (hab : a < b) :
     IsAreaDensity wallsCrossed (Ioo a b) 2 := by
