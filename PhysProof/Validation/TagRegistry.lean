@@ -230,6 +230,7 @@ import PhysProof.Physics.Gravity.ConvergentAreaObstruction
 import PhysProof.Physics.Gravity.RoundBodySurfaceFactor
 import PhysProof.Physics.QuantumGravity.ThreeCharge5DSupergravity
 import PhysProof.Foundations.Pregeometry.PoissonSprinklingGeometryRecovery
+import PhysProof.Foundations.Pregeometry.MyrheimMeyer4DPoissonConsistency
 
 /-! Permanent `PP-XXXX` Tag Registry — Assigns unique `PP-XXXX` tags, `@[phys_tier]` purity pins, `@[lit_ref]` citations, and `0F5X` premise witnesses. -/
 
@@ -5419,6 +5420,12 @@ add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.PoissonS
 add_to_lit_ref BIB "Braun2026Reconstruction" "order and number" PhysProof.Pregeometry.PoissonSprinklingGeometryRecovery.conformallyFlat_unlabelled_poissonSprinkling_iff_isometry
 add_to_lit_ref BIB "Zeeman1964" "order fixes Lorentz maps" PhysProof.Pregeometry.PoissonSprinklingGeometryRecovery.conformallyFlat_unlabelled_poissonSprinkling_iff_isometry
 assert_premises_not_refutable PhysProof.Pregeometry.PoissonSprinklingGeometryRecovery.conformallyFlat_unlabelled_poissonSprinkling_iff_isometry
+
+add_to_phys_tag "PP-0510" "Dimension by sprinkling" PhysProof.MyrheimMeyer4DPoissonConsistency.poisson_dimension_discrimination_2d_vs_4d
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.MyrheimMeyer4DPoissonConsistency.poisson_dimension_discrimination_2d_vs_4d
+add_to_lit_ref BIB "Myrheim1978" "share of related pairs" PhysProof.MyrheimMeyer4DPoissonConsistency.poisson_dimension_discrimination_2d_vs_4d
+add_to_lit_ref BIB "Meyer1988" "share in each dimension" PhysProof.MyrheimMeyer4DPoissonConsistency.poisson_dimension_discrimination_2d_vs_4d
+assert_premises_not_refutable PhysProof.MyrheimMeyer4DPoissonConsistency.poisson_dimension_discrimination_2d_vs_4d
 
 add_to_lit_ref BIB "ElingGuedensJacobson2006" "the first-order step" PhysProof.Gravity.SameFactorEverywhere.density_constant
 add_to_lit_ref BIB "Jacobson1995" "G = 1/(4ħη)" PhysProof.Gravity.StrengthOfGravityFromEntropy.weighing_fixes_entropy_per_area

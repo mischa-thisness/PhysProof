@@ -398,7 +398,7 @@ info: partialDomainJunk: total=3291 noTP=2804 Nat.sub=249 div=1817 inv=403 Real.
 #ratchet_partial_domain_junk "pins/partial_domain_junk.txt"
 
 /--
-info: simp_and_instances: userSimpAll=3910 userSimpNoTP=1378 simpAll=6007 scopedSimp=34 mathlibInstAll=602 mathlibInstNoTP=368 scopedInst=122
+info: simp_and_instances: userSimpAll=3910 userSimpNoTP=1378 simpAll=6007 scopedSimp=34 mathlibInstAll=602 mathlibInstNoTP=368 scopedInst=126
 -/
 #guard_msgs (whitespace := lax) in
 #ratchet_simp_and_mathlib_instances
@@ -1717,6 +1717,7 @@ assert_pure_kernel PhysProof.ConvergentAreaObstruction.convergentAreaSolution_ar
 assert_pure_kernel PhysProof.Gravity.RoundBodySurfaceFactor.entropy_has_roundBody_factor
 assert_pure_kernel PhysProof.QuantumGravity.ThreeCharge5DSupergravity.threeCharge_stu_field_equations_iff
 assert_pure_kernel PhysProof.Pregeometry.PoissonSprinklingGeometryRecovery.conformallyFlat_unlabelled_poissonSprinkling_iff_isometry
+assert_pure_kernel PhysProof.MyrheimMeyer4DPoissonConsistency.poisson_dimension_discrimination_2d_vs_4d
 assert_pure_kernel PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
 assert_pure_kernel PhysProof.Gravity.ExactEntropyNoArea.no_area_term
 

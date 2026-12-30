@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added (information to gravity, round five, part 3D, 30 December 2026)
+- **1 Module, 1 Headline `PP-0510` (no axioms of the project, no `sorry`):**
+  - *Dimension by random sprinkling (`MyrheimMeyer4DPoissonConsistency.lean`):* the laws of `PP-0441` for points placed one by one now also hold for Poisson sprinkling in a flat 4D diamond, where the number of points is random. With growing density the share of related pairs tends to 1/10 in probability and in mean. In a flat 2D diamond it tends to 1/2, so a threshold between the two tells the dimensions apart, with an error chance that tends to 0. At every finite density an error stays possible, and the file proves this too. Flat diamonds in 2 and 4 dimensions only.
+
 ### Added (information to gravity, round five, part 3C, 30 December 2026)
 - **1 Module, 1 Headline `PP-0509` (no axioms of the project, no `sorry`):**
   - *Random sprinkling (`PoissonSprinklingGeometryRecovery.lean`):* points are sprinkled at random into a spacetime that is a positive factor times flat 4D spacetime and has finite volume, with one density. The chances of all resulting causal sets, without labels, fix the spacetime up to isometry. `PP-0464` had fixed numbers of labelled points and assumed equal volumes; here equal volumes follow, because the chance of no point at all is `exp(−ρV)`. With fixed numbers of points alone the statement fails, and an example shows this. The chances of all causal sets are needed. Whether a single one is enough (the Hauptvermutung) stays open.

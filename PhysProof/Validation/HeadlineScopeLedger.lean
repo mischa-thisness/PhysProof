@@ -311,8 +311,9 @@ import PhysProof.Physics.Gravity.ConvergentAreaObstruction
 import PhysProof.Physics.Gravity.RoundBodySurfaceFactor
 import PhysProof.Physics.QuantumGravity.ThreeCharge5DSupergravity
 import PhysProof.Foundations.Pregeometry.PoissonSprinklingGeometryRecovery
+import PhysProof.Foundations.Pregeometry.MyrheimMeyer4DPoissonConsistency
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 387 root headlines (426 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 388 root headlines (427 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
 
 set_option linter.style.longLine false
 
@@ -3126,6 +3127,13 @@ headline_scope PhysProof.Pregeometry.PoissonSprinklingGeometryRecovery.conformal
   (axioms := [])
   (not_verified := "It needs the chances of all causal sets. What a single one fixes stays open (Hauptvermutung). Other curved spacetimes and infinite volume.")
 
+headline_scope PhysProof.MyrheimMeyer4DPoissonConsistency.poisson_dimension_discrimination_2d_vs_4d
+  (pillar := "gravity-holography")
+  (source := "The idea of Myrheim (1978) and Meyer (1988) for random sprinkling: as the density grows, the share of related pairs tells a flat 4D diamond from a flat 2D one, with an error chance that tends to 0")
+  (grade := special_case "flat 2D and 4D diamonds, growing density")
+  (axioms := [])
+  (not_verified := "Curved spacetime and other dimensions. At every finite density an error stays possible. The points are placed in a given spacetime.")
+
 headline_scope PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
   (pillar := "gravity-holography")
   (source := "Jacobson (1995) for the heat rule on local horizons. The step for two kinds of matter that swap energy is ours.")
@@ -3195,7 +3203,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_of_axiom
   (grade := whole)
   (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
 
-assert_headline_scope_count 387
+assert_headline_scope_count 388
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`
