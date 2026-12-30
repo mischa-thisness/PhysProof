@@ -2,7 +2,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 import PhysProof.Foundations.Metatheory.StatementCoupling
 import PhysProof.Physics.Gravity.ZeroFactorExamples
 
-/-! Surface Factor for Blocks and Slanted Prisms — Axis rules cover blocks, fail on slanted walls without rotation symmetry, and cover right triangular prisms under rotation and null invariance; flat space, round bodies open. -/
+/-! Surface Factor for Blocks and Slanted Prisms — Quantum rules, all places alike, fading sharing cover blocks; slanted walls need rotation symmetry, then right triangular prisms match area; flat space, round bodies open. -/
 
 open Set Filter Function Topology Asymptotics MeasureTheory PhysProof.Gravity.CellEntropyBound
   PhysProof.Gravity.CellEntropyLimitedFrames PhysProof.Gravity.CellEntropyExamples
@@ -108,9 +108,6 @@ def RotationInvariant (s : Set Space → ℝ) : Prop :=
 def NullInsensitive (s : Set Space → ℝ) : Prop :=
   ∀ X Y : Set Space, MeasurableSet X → Bornology.IsBounded X →
     MeasurableSet Y → Bornology.IsBounded Y → volume (symmDiff X Y) = 0 → s X = s Y
-
-def BoundedOnBall (s : Set Space → ℝ) : Prop :=
-  ∀ R : ℝ, 0 < R → ∃ M : ℝ, ∀ X : Set Space, MeasurableSet X → X ⊆ Metric.ball 0 R → s X ≤ M
 
 def repairedAxisRegion (ε : ℝ) (A : Set (Fin 4 → ℝ)) : ℝ≥0∞ :=
   ⨅ (p : Set Space × Set (Fin 4 → ℝ))
@@ -254,7 +251,7 @@ theorem hasSurfaceFactor_of_hasBlockSurfaceFactor {s : Set Space → ℝ} {σ : 
 
 theorem tendsto_div_sq_of_hasBlockSurfaceFactor {s : Set Space → ℝ} {σ : ℝ}
     (h : HasBlockSurfaceFactor s σ) {X : Set Space} (hX : X ∈ blocks) :
-    Tendsto (fun t : ℝ => s (grown t X) / t ^ 2) atTop (𝓝 (σ * blockWallArea X)) := by
+    Tendsto (perSquare s X) atTop (𝓝 (σ * blockWallArea X)) := by
   sorry
 
 theorem block_has_surface_factor {s : Set Space → ℝ} {ε C σ : ℝ}
@@ -276,8 +273,7 @@ theorem repairedPairs_hasBlockSurfaceFactor {ε : ℝ} (hε : 0 < ε) :
         ShareFadesAcross (atRest (repairedPairs ε)) ε 0 ∧
         SameInAllDirections (atRest (repairedPairs ε)) ∧
         HasBlockSurfaceFactor (atRest (repairedPairs ε)) ε ∧
-        Tendsto (fun t : ℝ => atRest (repairedPairs ε) (grown t lBlock) / t ^ 2) atTop
-          (𝓝 (14 * ε)) := by
+        Tendsto (perSquare (atRest (repairedPairs ε)) lBlock) atTop (𝓝 (14 * ε)) := by
   sorry
 
 theorem axis_rules_fail_on_slanted_bodies {ε : ℝ} (hε : 0 < ε) :
@@ -286,26 +282,22 @@ theorem axis_rules_fail_on_slanted_bodies {ε : ℝ} (hε : 0 < ε) :
       NullInsensitive (atRest S) ∧ ShareFadesAcross (atRest S) ε 0 ∧
       SameInAllDirections (atRest S) ∧ HasBlockSurfaceFactor (atRest S) ε ∧
       ¬ RotationInvariant (atRest S) ∧
-      Tendsto (fun t : ℝ => atRest S (grown t rotatedUnitCube) / t ^ 2) atTop
-        (𝓝 ((2 + 4 * √2) * ε)) ∧
+      Tendsto (perSquare (atRest S) rotatedUnitCube) atTop (𝓝 ((2 + 4 * √2) * ε)) ∧
       ε * wallArea 1 < (2 + 4 * √2) * ε ∧
-      Tendsto (fun t : ℝ => atRest S (grown t (triPrism 1 1 1)) / t ^ 2) atTop (𝓝 (5 * ε)) ∧
+      Tendsto (perSquare (atRest S) (triPrism 1 1 1)) atTop (𝓝 (5 * ε)) ∧
       ε * triPrismWallArea 1 1 1 < 5 * ε := by
   sorry
 
-theorem rotated_block_has_surface_factor {s : Set Space → ℝ} {ε C σ : ℝ}
-    (hs : IsRegionEntropy s) (hrot : RotationInvariant s) (hw : WallBounded s ε C)
-    (hl : ShareLittleAcross s) (hσ : HasSurfaceFactor s σ) (R : Space ≃ₗᵢ[ℝ] Space)
-    (v : Space) {X : Set Space} (hX : X ∈ blocks) :
+theorem rotated_block_has_surface_factor {s : Set Space → ℝ} {σ : ℝ}
+    (hs : IsRegionEntropy s) (hrot : RotationInvariant s) (hblk : HasBlockSurfaceFactor s σ)
+    (R : Space ≃ₗᵢ[ℝ] Space) (v : Space) {X : Set Space} (hX : X ∈ blocks) :
     (fun t : ℝ => s (grown t ((· + v) '' (R '' X))) - σ * blockWallArea (grown t X)) =o[atTop]
       fun t => t ^ 2 := by
   sorry
 
-theorem triPrism_has_surface_factor_of_factor {s : Set Space → ℝ} {ε σ : ℝ} {η : ℝ → ℝ}
-    (hε : 0 < ε) (hs : IsRegionEntropy s) (hrot : RotationInvariant s)
-    (hnull : NullInsensitive s) (hbdd : BoundedOnBall s) (hf : ShareFadesAcross s ε η)
-    (hη : Tendsto η atTop (𝓝 0)) (hσ : HasSurfaceFactor s σ)
-    {a b h : ℝ} (ha : 0 < a) (hb : 0 < b) (hh : 0 < h)
+theorem triPrism_has_surface_factor_of_factor {s : Set Space → ℝ} {σ : ℝ}
+    (hs : IsRegionEntropy s) (hrot : RotationInvariant s) (hnull : NullInsensitive s)
+    (hσ : HasSurfaceFactor s σ) {a b h : ℝ} (ha : 0 < a) (hb : 0 < b) (hh : 0 < h)
     (R : Space ≃ₗᵢ[ℝ] Space) (v : Space) :
     (fun t : ℝ => s (grown t ((· + v) '' (R '' triPrism a b h))) -
       σ * triPrismWallArea (t * a) (t * b) (t * h)) =o[atTop] fun t => t ^ 2 := by
