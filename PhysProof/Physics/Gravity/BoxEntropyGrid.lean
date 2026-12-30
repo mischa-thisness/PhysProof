@@ -1,6 +1,6 @@
 import PhysProof.Physics.Gravity.OneSurfaceFactor
 
-/-! Entropy of a Lattice of Boxes — Three families of plates cross in a lattice of boxes that lie far apart. If the quantum rules hold and sharing fades, the plates bound the entropy of one such box, split among many boxes. -/
+/-! Entropy of a Lattice of Boxes — Three families of plates cross in a lattice of equal boxes. If the quantum rules hold and all places are alike, the plates' entropy and a cap on what facing boxes share limit the boxes' total entropy. -/
 
 open Set Function PhysProof.Gravity.CellEntropyBound PhysProof.Gravity.BoxEntropy
   PhysProof.Gravity.LargeBoxEntropy PhysProof.Gravity.OneSurfaceFactor
