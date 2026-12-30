@@ -1,6 +1,7 @@
 import PhysProof.Linter
 import PhysProof.Physics.Gravity.LinearizedGravitationalWaves
 import PhysProof.Physics.Gravity.EinsteinFromClausius
+import PhysProof.Physics.Gravity.PlaneRadonInjectivity
 import PhysProof.Physics.QFT.Axioms.HaagKastler
 import PhysProof.Foundations.Metatheory.StatementCoupling
 import PhysProof.Util.AssertPureKernel
@@ -786,8 +787,8 @@ def linEinsteinMatrix (h : MinkowskiSpace → Matrix (Fin 4) (Fin 4) ℝ)
 private theorem plane_radon_dim2_hook
     (F : ℝ × (Fin 2 → ℝ) → ℝ) (hcont : Continuous F) (hint : Integrable F)
     (hzero : ∀ (a : ℝ) (b : Fin 2 → ℝ), ∫ y : Fin 2 → ℝ, F (a + b ⬝ᵥ y, y) = 0) :
-    F (0, 0) = 0 := by
-  sorry
+    F (0, 0) = 0 :=
+  PhysProof.PlaneRadonInjectivity.plane_radon_injective hcont hint hzero (0, 0)
 
 theorem null_hyperplane_plane_integrals_zero_of_poincare_edge_integrals_zero
     (M : MinkowskiSpace → Matrix (Fin 4) (Fin 4) ℝ)
@@ -2605,6 +2606,7 @@ assert_no_sorry exists_sl2c_maps_stdNullVec
 assert_no_sorry spacelike_iff_not_mem_null_in_nullHyperplane
 assert_no_sorry exists_poincare_wedge_of_spacelike_plane_in_nullHyperplane
 assert_no_sorry null_hyperplane_plane_integrals_zero_of_poincare_edge_integrals_zero
+assert_no_sorry pointwise_null_of_poincare_edge_integrals_zero
 assert_no_sorry flatDiv_eq_minkowski_divergence
 assert_no_sorry linRicciMatrix_symm
 assert_no_sorry linEinsteinMatrix_symm
@@ -2613,11 +2615,15 @@ assert_no_sorry smooth_linScalarCurvature
 assert_no_sorry smooth_linEinsteinMatrix
 assert_no_sorry linearized_contracted_bianchi
 assert_no_sorry linearized_contracted_bianchi_ricci
+assert_no_sorry linRicci_sub_stress_null_of_edge_integrals_zero
+assert_no_sorry linRicci_eq_stress_null_of_edge_integral_eq
 assert_no_sorry linRicci_pointwise_of_null
 assert_no_sorry linearized_einstein_up_to_cosmological_constant
 assert_no_sorry linearized_einstein_of_null_and_decay
 assert_no_sorry linearized_einstein_iff_null_of_conservation_and_decay
 assert_no_sorry tendsto_linEinstein_of_second_deriv_decay
+assert_no_sorry linearized_einstein_iff_poincare_edge_integrals
+assert_no_sorry linearized_einstein_iff_poincare_edge_integral_eq
 assert_no_sorry tilted_spacelike_plane_and_rotated_null_witness
 assert_no_sorry null_containing_plane_not_poincare_edge_control
 assert_no_sorry gaussConformal_nonvacuum_witness
@@ -2627,14 +2633,19 @@ assert_pure_kernel exists_sl2c_maps_stdNullVec
 assert_pure_kernel spacelike_iff_not_mem_null_in_nullHyperplane
 assert_pure_kernel exists_poincare_wedge_of_spacelike_plane_in_nullHyperplane
 assert_pure_kernel null_hyperplane_plane_integrals_zero_of_poincare_edge_integrals_zero
+assert_pure_kernel pointwise_null_of_poincare_edge_integrals_zero
 assert_pure_kernel flatDiv_eq_minkowski_divergence
 assert_pure_kernel linearized_contracted_bianchi
 assert_pure_kernel linearized_contracted_bianchi_ricci
+assert_pure_kernel linRicci_sub_stress_null_of_edge_integrals_zero
+assert_pure_kernel linRicci_eq_stress_null_of_edge_integral_eq
 assert_pure_kernel linRicci_pointwise_of_null
 assert_pure_kernel linearized_einstein_up_to_cosmological_constant
 assert_pure_kernel linearized_einstein_of_null_and_decay
 assert_pure_kernel linearized_einstein_iff_null_of_conservation_and_decay
 assert_pure_kernel tendsto_linEinstein_of_second_deriv_decay
+assert_pure_kernel linearized_einstein_iff_poincare_edge_integrals
+assert_pure_kernel linearized_einstein_iff_poincare_edge_integral_eq
 assert_pure_kernel tilted_spacelike_plane_and_rotated_null_witness
 assert_pure_kernel null_containing_plane_not_poincare_edge_control
 assert_pure_kernel gaussConformal_nonvacuum_witness
@@ -2650,4 +2661,9 @@ assert_statement_coupled linearized_einstein_up_to_cosmological_constant [linEin
 assert_statement_coupled linearized_einstein_of_null_and_decay [linEinstein, linEinsteinMatrix, linRicciMatrix, flatDiv, quad, lorentzInner, Smooth]
 assert_statement_coupled linearized_einstein_iff_null_of_conservation_and_decay [linEinstein, linEinsteinMatrix, linRicciMatrix, flatDiv, quad, lorentzInner, Smooth]
 assert_statement_coupled tendsto_linEinstein_of_second_deriv_decay [linEinstein, pd, Smooth]
+assert_statement_coupled pointwise_null_of_poincare_edge_integrals_zero [PoincareCover, poincareEdgeParam, poincareNullDir, quad, lorentzInner]
+assert_statement_coupled linRicci_sub_stress_null_of_edge_integrals_zero [Smooth, PoincareCover, poincareEdgeParam, poincareNullDir, linRicciMatrix, quad, lorentzInner]
+assert_statement_coupled linRicci_eq_stress_null_of_edge_integral_eq [Smooth, PoincareCover, poincareEdgeParam, poincareNullDir, linRicciMatrix, quad, lorentzInner]
+assert_statement_coupled linearized_einstein_iff_poincare_edge_integrals [linEinstein, linEinsteinMatrix, linRicciMatrix, flatDiv, PoincareCover, poincareEdgeParam, poincareNullDir, quad, Smooth]
+assert_statement_coupled linearized_einstein_iff_poincare_edge_integral_eq [linEinstein, linEinsteinMatrix, linRicciMatrix, flatDiv, PoincareCover, poincareEdgeParam, poincareNullDir, quad, Smooth]
 end PhysProof.PlanesToLinearizedEinstein
