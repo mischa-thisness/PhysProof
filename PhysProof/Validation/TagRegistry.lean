@@ -5032,7 +5032,7 @@ assert_premises_not_refutable PhysProof.Pregeometry.CurvedVolumeMetricRecovery.c
 
 add_to_phys_tag "PP-0441" "4D Myrheim-Meyer law" PhysProof.MyrheimMeyer4DSprinkling.ae_dimension_consistency_4D
 add_to_phys_tier kernel_pure "gravity-holography" PhysProof.MyrheimMeyer4DSprinkling.ae_dimension_consistency_4D
-add_to_lit_ref BIB "Myrheim1978" "4D pair fraction 1/20" PhysProof.MyrheimMeyer4DSprinkling.ae_dimension_consistency_4D
+add_to_lit_ref BIB "Myrheim1978" "4D ordered pairs 1/20" PhysProof.MyrheimMeyer4DSprinkling.ae_dimension_consistency_4D
 add_to_lit_ref BIB "Meyer1988" "4D dimension estimator" PhysProof.MyrheimMeyer4DSprinkling.ae_dimension_consistency_4D
 assert_premises_not_refutable PhysProof.MyrheimMeyer4DSprinkling.ae_dimension_consistency_4D
 

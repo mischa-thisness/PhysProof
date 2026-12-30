@@ -2659,7 +2659,7 @@ headline_scope PhysProof.Pregeometry.CurvedVolumeMetricRecovery.curved_null_cone
 
 headline_scope PhysProof.MyrheimMeyer4DSprinkling.ae_dimension_consistency_4D
   (pillar := "gravity-holography")
-  (source := "Myrheim (1978) and Meyer (1988): for independent uniform points in a 4D Minkowski diamond (placementLaw), the causal pair fraction converges almost surely to 1/20 and recovers dim 4")
+  (source := "Myrheim (1978) and Meyer (1988): for independent uniform points in a 4D Minkowski diamond, the share of causally related pairs tends almost surely to 1/10 (1/20 of ordered pairs), so dimension 4")
   (grade := special_case "4D Minkowski diamond, uniform placementLaw")
   (axioms := [])
   (not_verified := "Proved for independent uniform points (placementLaw, fixed n), not for Poisson sprinklings, curved spacetimes, or dimensions d ≠ 4.")
@@ -2729,7 +2729,7 @@ headline_scope PhysProof.Gravity.GravitationalEntanglementLimits.bmv_assumption_
 
 headline_scope PhysProof.Gravity.HolographicInterferometerNoise.interferometer_refutes_blind_cell_boxcar_model
   (pillar := "gravity-holography")
-  (source := "Own noise model, for the kind of interferometer in Chou et al. (2017): blind-cell variance with boxcar autocorrelation gives a sinc² PSD floor that no smaller assumed bound allows")
+  (source := "Own noise model, for the kind of interferometer in Chou et al. (2017): blind-cell variance with boxcar autocorrelation gives a sinc² noise floor, so a smaller measured value contradicts the model")
   (grade := clauses "boxcar noise model and assumed measured bound")
   (axioms := [])
   (not_verified := "Holds only for the boxcar noise model and an assumed measured value; no experiment's number is in the file, and area-limited storage alone forces no noise.")
@@ -2757,7 +2757,7 @@ headline_scope PhysProof.Physics.Gravity.KerrVacuum.kerr_vacuum_einstein
 
 headline_scope PhysProof.LinearizedGravitationalWaves.linearized_gw_speed_of_light
   (pillar := "gravity-holography")
-  (source := "Einstein (1916): a transverse-traceless plane-wave perturbation of flat 4D Minkowski space satisfies harmonic gauge and the linearized vacuum Einstein equation iff its speed is |v| = 1")
+  (source := "Einstein (1916): a plus-polarized plane wave on flat 4D space is in harmonic gauge at any speed v; where its profile bends, the linearized vacuum Einstein equation (xx part) holds only for |v| = 1")
   (grade := special_case "TT plane-wave perturbation around flat 4D space")
   (axioms := [])
   (not_verified := "First-order linearization of one plane-wave ansatz around flat space; excludes nonlinear GR waves, curved backgrounds, sources, and quadrupole energy flux.")
