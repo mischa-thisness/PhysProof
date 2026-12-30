@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added (information to gravity, round five, part 3A, 30 December 2026)
+- **4 Modules, 4 Headlines `PP-0502` to `PP-0505` (no axioms of the project, no `sorry`):**
+  - *Linked qubits (`ManyQubitsConnectedGraph.lean`):* the theorem on `n` systems with a 3-ball of states no longer needs an interaction between every two of them. It is enough that the interacting pairs form a connected graph, such as a path. Three systems of which only two interact are a counterexample without the link. The file also proves that one interacting pair and parts that can be swapped, as in de la Torre and others (2012), make every pair interact.
+  - *The field of a 5D black hole (`Extremal5DEinsteinMaxwell.lean`):* for three equal charges, the metric of `PP-0484` with a radial electric potential solves the Einstein equation outside the horizon exactly if `2κq² = 3`. The solution is known; the potential is put in by hand and not derived from strings.
+  - *Two waves (`TwoCoherentWaveRelativeEntropy.lean`):* the relative entropy of two coherent waves on a wedge is that of their difference and the vacuum, as in Longo (2019). Its balance with `A/4G` is equivalent to the linear Einstein equation for the difference wave. The difference of the two metric changes does not balance with it, and examples show this.
+  - *Slanted walls (`NonBoxSurfaceFactor.lean`):* the one factor of `PP-0495` holds for finite unions of boxes, and for turned blocks and right triangular prisms if turning a body, or changing it by a set of volume zero, keeps its entropy. Without the rule on turning, an example gives slanted walls more. Round bodies stay open.
+
 ### Added (what sets the size of entropy per area, 30 December 2026)
 - **What Sets the Size of Entropy per Area (`PP-0499` to `PP-0501`, 9 new modules by Claude):** a rule without a length can't fix a positive size (`SurfaceFactorSize.lean`), and a limit per cell gives a ceiling (`SurfaceFactorRange.lean`). If the heat rule holds on every tiny horizon, energy is conserved and dust is the only matter, the entropy per area is 1/(4Għ) everywhere, with `G` measured by weighing dust (`OneNumberOnCurvedHorizons.lean`, `StrengthOfGravityFromEntropy.lean`). With `G` defined by Newton's force and Einstein's equation assumed, the number is a quarter only in three space dimensions (`QuarterInThreeDimensions.lean`). Examples show that the assumptions can hold together (`SteadyEntropyExample.lean`, `MatterUniverseExample.lean`, `DustInFourSpaceDimensions.lean`). The heat rule is assumed, and so is the link from boxes to horizons (`EntropyAcrossFlatHorizon.lean`). `S = A/4G` stays an assumption.
 

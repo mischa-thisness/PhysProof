@@ -5833,4 +5833,13 @@ register_nontrivial_witness
   PhysProof.Gravity.NonBoxSurfaceFactor.isotropic_witness_meets_all
   "the same count of cut pairs; a set of volume zero does not change it"
 
+noncomputable def pointOutsideTheHole : PhysProof.QuantumGravity.Extremal5DEinsteinMaxwell.Coord5 :=
+  ![0, 1, Real.pi / 2, Real.pi / 2, 0]
+
+register_nontrivial_witness
+  PhysProof.QuantumGravity.Extremal5DEinsteinMaxwell.Coord5
+  PhysProof.TagRegistry.pointOutsideTheHole
+  PhysProof.QuantumGravity.Extremal5DEinsteinMaxwell.witness_concrete_unit_point
+  "a point outside the horizon, at distance 1 along the equators"
+
 end PhysProof.TagRegistry
