@@ -6,7 +6,7 @@ import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.Algebra.BigOperators.Ring.Finset
 
-/-! Two-Layer Oscillating Sum — Exact sum `∑ C(n,k)((1+z)^(n-k)-1)^k` and `≤ 3^n` bound vs `≥ 2^⌊n²/4⌋` count for `cos θ ≤ -1/2` (2D/4D BD). Labelled height-≤2 orders only (`÷n!` is not unlabelled); sum does not vanish. -/
+/-! Two-Layer Oscillating Sum — Exact sum `∑ C(n,k)((1+z)^(n-k)-1)^k` and `≤ 3^n` bound vs `≥ 2^⌊n²/4⌋` count for `cos θ ≤ -1/2` (2D/4D BD). Labelled height-≤2 orders only (`÷n!` is not unlabelled); sum need not vanish. -/
 
 noncomputable section
 open Finset Filter Topology
@@ -170,7 +170,7 @@ theorem two_pow_quarter_sq_le_twoLayerCount (n : ℕ) :
 
 theorem norm_twoLayerWeightSum_div_count_le (n : ℕ) {θ : ℝ}
     (hθ : Real.cos θ ≤ -(1 / 2 : ℝ)) :
-    0 < ThreeLayer.twoLayerCount n ∧
+    (0 : ℝ) < (ThreeLayer.twoLayerCount n : ℝ) ∧
     ‖twoLayerWeightSum n (phaseWeight θ)‖ / (ThreeLayer.twoLayerCount n : ℝ) ≤
       (3 : ℝ) ^ n / (2 : ℝ) ^ (n ^ 2 / 4) := by
   sorry
@@ -237,7 +237,7 @@ theorem norm_twoLayerOscillatingBDSum_2d_le (n maxK : ℕ) {γ : ℝ}
 
 theorem norm_twoLayerOscillatingBDSum_2d_div_count_le (n maxK : ℕ) {γ : ℝ}
     (hγ : Real.cos (2 * γ) ≤ -(1 / 2 : ℝ)) :
-    0 < ThreeLayer.twoLayerCount n ∧
+    (0 : ℝ) < (ThreeLayer.twoLayerCount n : ℝ) ∧
     ‖twoLayerOscillatingBDSum n 2 maxK γ‖ / (ThreeLayer.twoLayerCount n : ℝ) ≤
       (3 : ℝ) ^ n / (2 : ℝ) ^ (n ^ 2 / 4) := by
   sorry
@@ -271,7 +271,7 @@ theorem norm_twoLayerOscillatingBDSum_4d_le (n maxK : ℕ) {γ : ℝ}
 
 theorem norm_twoLayerOscillatingBDSum_4d_div_count_le (n maxK : ℕ) {γ : ℝ}
     (hγ : Real.cos (γ * TwoLayerSuppression.bdCoeff4) ≤ -(1 / 2 : ℝ)) :
-    0 < ThreeLayer.twoLayerCount n ∧
+    (0 : ℝ) < (ThreeLayer.twoLayerCount n : ℝ) ∧
     ‖twoLayerOscillatingBDSum n 4 maxK γ‖ / (ThreeLayer.twoLayerCount n : ℝ) ≤
       (3 : ℝ) ^ n / (2 : ℝ) ^ (n ^ 2 / 4) := by
   sorry
@@ -360,7 +360,7 @@ theorem witness_bd_2d_coupling :
     Real.cos (2 * (Real.pi / 3)) ≤ -(1 / 2 : ℝ) ∧
     ‖twoLayerOscillatingBDSum 3 2 2 (Real.pi / 3)‖ = 5 ∧
     ‖twoLayerOscillatingBDSum 3 2 2 (Real.pi / 3)‖ ≤ (3 : ℝ) ^ 3 ∧
-    0 < ThreeLayer.twoLayerCount 8 ∧
+    (0 : ℝ) < (ThreeLayer.twoLayerCount 8 : ℝ) ∧
     ‖twoLayerOscillatingBDSum 8 2 2 (Real.pi / 3)‖ / (ThreeLayer.twoLayerCount 8 : ℝ) < 1 / 9 := by
   sorry
 
@@ -368,7 +368,7 @@ theorem witness_bd_4d_coupling :
     Real.cos ((Real.pi * Real.sqrt 6 / 6) * TwoLayerSuppression.bdCoeff4) ≤ -(1 / 2 : ℝ) ∧
     ‖twoLayerOscillatingBDSum 3 4 3 (Real.pi * Real.sqrt 6 / 6)‖ = 5 ∧
     ‖twoLayerOscillatingBDSum 3 4 3 (Real.pi * Real.sqrt 6 / 6)‖ ≤ (3 : ℝ) ^ 3 ∧
-    0 < ThreeLayer.twoLayerCount 8 ∧
+    (0 : ℝ) < (ThreeLayer.twoLayerCount 8 : ℝ) ∧
     ‖twoLayerOscillatingBDSum 8 4 3 (Real.pi * Real.sqrt 6 / 6)‖ /
       (ThreeLayer.twoLayerCount 8 : ℝ) < 1 / 9 := by
   sorry
