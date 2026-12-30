@@ -398,7 +398,7 @@ info: partialDomainJunk: total=3291 noTP=2804 Nat.sub=249 div=1817 inv=403 Real.
 #ratchet_partial_domain_junk "pins/partial_domain_junk.txt"
 
 /--
-info: simp_and_instances: userSimpAll=3910 userSimpNoTP=1378 simpAll=6007 scopedSimp=34 mathlibInstAll=602 mathlibInstNoTP=368 scopedInst=109
+info: simp_and_instances: userSimpAll=3910 userSimpNoTP=1378 simpAll=6007 scopedSimp=34 mathlibInstAll=602 mathlibInstNoTP=368 scopedInst=122
 -/
 #guard_msgs (whitespace := lax) in
 #ratchet_simp_and_mathlib_instances
