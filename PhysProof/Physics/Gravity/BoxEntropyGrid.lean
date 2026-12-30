@@ -1,7 +1,7 @@
 import PhysProof.Physics.Gravity.BoxEntropyNoEdges
 import PhysProof.Physics.Gravity.OneSurfaceFactor
 
-/-! Entropy of a Grid of Beams — Crossing beams form a grid whose crossings lie far apart. With the quantum rules and fading sharing, both assumed, this bounds the entropy of one crossing by that of the long beams, shared over many crossings. -/
+/-! Entropy of a Grid of Beams — Crossing beams form a grid whose crossings lie far apart. The quantum rules and fading sharing, both assumed, then bound the entropy of one crossing by that of long beams, shared over many crossings. -/
 
 open Set PhysProof.Gravity.CellEntropyBound PhysProof.Gravity.BoxEntropy
   PhysProof.Gravity.LargeBoxEntropy PhysProof.Gravity.BoxEntropyNoEdges

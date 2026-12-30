@@ -1,6 +1,6 @@
 import PhysProof.Physics.Gravity.BoxEntropyGrid
 
-/-! When the Surface Factor Is Above Zero — With the quantum rules and fading sharing, both assumed, the entropy per wall area of large boxes is zero only if no block of space has any entropy. One box with some entropy forces a number above zero. -/
+/-! When the Surface Factor Is Above Zero — If the quantum rules hold and sharing fades, the entropy per wall area of large boxes is zero only if no block of space has any entropy. One box with some entropy forces it above zero. -/
 
 open Set Filter Topology Asymptotics PhysProof.Gravity.CellEntropyBound
   PhysProof.Gravity.CellEntropyLimitedFrames PhysProof.Gravity.BoxEntropy

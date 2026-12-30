@@ -1,7 +1,7 @@
 import PhysProof.Physics.Gravity.PositiveSurfaceFactor
 import PhysProof.Physics.Gravity.SurfaceFactorExample
 
-/-! What a Factor Above Zero Needs — One secret known everywhere breaks only fading, one entangled pair in empty space only sameness of all places; both have entropy but factor zero. With all assumptions met, every factor above zero occurs. -/
+/-! What a Factor Above Zero Needs — One secret known everywhere breaks only fading, one entangled pair in empty space only sameness of places; both have entropy but factor zero. If all assumptions hold, any factor above zero can occur. -/
 
 open Set Filter Topology Asymptotics PhysProof.Gravity.CellEntropyBound
   PhysProof.Gravity.CellEntropyLimitedFrames PhysProof.Gravity.CellEntropyExamples
