@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added (what sets the size of entropy per area, 30 December 2026)
+- **What Sets the Size of Entropy per Area (`PP-0499` to `PP-0501`, 9 new modules by Claude):** a rule without a length can't fix a positive size (`SurfaceFactorSize.lean`), and a limit per cell gives a ceiling (`SurfaceFactorRange.lean`). If the heat rule holds on every tiny horizon, energy is conserved and dust is the only matter, the entropy per area is 1/(4Għ) everywhere, with `G` measured by weighing dust (`OneNumberOnCurvedHorizons.lean`, `StrengthOfGravityFromEntropy.lean`). With `G` defined by Newton's force and Einstein's equation assumed, the number is a quarter only in three space dimensions (`QuarterInThreeDimensions.lean`). Examples show that the assumptions can hold together (`SteadyEntropyExample.lean`, `MatterUniverseExample.lean`, `DustInFourSpaceDimensions.lean`). The heat rule is assumed, and so is the link from boxes to horizons (`EntropyAcrossFlatHorizon.lean`). `S = A/4G` stays an assumption.
+
+### Fixed (an earlier source that was not named, 30 December 2026)
+- **Credit for `SameFactorEverywhere.lean` (`TagRegistry.lean`, `references.bib`):** Eling, Guedens and Jacobson (2006) already saw that an entropy per area that varies clashes with the heat rule. No Lean statement has changed.
+
 ### Added (information to gravity, round five, part 2B, 30 December 2026)
 - **6 Modules, 6 Headlines `PP-0483` to `PP-0488` (no axioms of the project, no `sorry`):**
   - *Area with Wald's term (`EntropyAreaControls.lean`):* a free field has more than one possible energy tensor. For the improved one with coupling `ξ`, the plain balance of relative entropy and `A/4G` is not equivalent to the linear Einstein equation if `ξ ≠ 0`. With the extra term of Wald (1993) in the entropy, it is. The same file has test cases: a change of coordinates, a gravitational wave in empty space, a wrong coupling.

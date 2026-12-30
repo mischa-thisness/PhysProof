@@ -218,6 +218,10 @@ import PhysProof.Physics.Gravity.EntropyAreaControls
 import PhysProof.Physics.Gravity.EntropyToGravityEndToEndChain
 import PhysProof.Physics.QFT.FreeField.NormalOrderedStressTensor
 import PhysProof.Physics.QuantumGravity.Extremal5DBlackHoleCounting
+import PhysProof.Physics.Gravity.EntropyAcrossFlatHorizon
+import PhysProof.Physics.Gravity.OneNumberOnCurvedHorizons
+import PhysProof.Physics.Gravity.QuarterInThreeDimensions
+import PhysProof.Physics.Gravity.SurfaceFactorSize
 
 /-! Permanent `PP-XXXX` Tag Registry — Assigns unique `PP-XXXX` tags, `@[phys_tier]` purity pins, `@[lit_ref]` citations, and `0F5X` premise witnesses. -/
 
@@ -5347,6 +5351,25 @@ add_to_lit_ref BIB "Casini2002" "limit by the walls" PhysProof.Gravity.PositiveS
 add_to_lit_ref BIB "HollandsSanders2018" "cubes along a wall" PhysProof.Gravity.PositiveSurfaceFactor.factor_positive_iff_some_entropy
 assert_premises_not_refutable PhysProof.Gravity.PositiveSurfaceFactor.factor_positive_iff_some_entropy
 
+add_to_phys_tag "PP-0499" "No scale, no size" PhysProof.Gravity.SurfaceFactorSize.rule_without_length_allows_every_size
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Gravity.SurfaceFactorSize.rule_without_length_allows_every_size
+add_to_lit_ref BIB "Casini2002" "limited cells" PhysProof.Gravity.SurfaceFactorSize.rule_without_length_allows_every_size
+assert_premises_not_refutable PhysProof.Gravity.SurfaceFactorSize.rule_without_length_allows_every_size
+
+add_to_phys_tag "PP-0500" "One number, weighed" PhysProof.Gravity.OneNumberOnCurvedHorizons.density_everywhere_from_weighing
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Gravity.OneNumberOnCurvedHorizons.density_everywhere_from_weighing
+add_to_lit_ref BIB "Jacobson1995" "heat rule, G = 1/(4ħη)" PhysProof.Gravity.OneNumberOnCurvedHorizons.density_everywhere_from_weighing
+add_to_lit_ref BIB "ElingGuedensJacobson2006" "varying density" PhysProof.Gravity.OneNumberOnCurvedHorizons.density_everywhere_from_weighing
+assert_premises_not_refutable PhysProof.Gravity.OneNumberOnCurvedHorizons.density_everywhere_from_weighing
+
+add_to_phys_tag "PP-0501" "Quarter only in 3D" PhysProof.Gravity.QuarterInThreeDimensions.weighing_gives_quarter_only_in_three_dimensions
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Gravity.QuarterInThreeDimensions.weighing_gives_quarter_only_in_three_dimensions
+add_to_lit_ref BIB "Robinson2006" "G in every dimension" PhysProof.Gravity.QuarterInThreeDimensions.weighing_gives_quarter_only_in_three_dimensions
+assert_premises_not_refutable PhysProof.Gravity.QuarterInThreeDimensions.weighing_gives_quarter_only_in_three_dimensions
+
+add_to_lit_ref BIB "ElingGuedensJacobson2006" "the first-order step" PhysProof.Gravity.SameFactorEverywhere.density_constant
+add_to_lit_ref BIB "Jacobson1995" "G = 1/(4ħη)" PhysProof.Gravity.StrengthOfGravityFromEntropy.weighing_fixes_entropy_per_area
+
 add_to_phys_tag "PP-0496" "Same factor, all matter" PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
 add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
 add_to_lit_ref BIB "Jacobson1995" "heat rule" PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
@@ -5706,5 +5729,38 @@ register_nontrivial_witness
   PhysProof.TagRegistry.equalRadii_witness
   PhysProof.QuantumGravity.Extremal5DBlackHoleCounting.witness_stromingerVafa_RN_concrete_point
   "three equal radii; at suitable charges area/4G is 8 pi"
+
+theorem dustUniverse_heatRuleWithDensity : PhysProof.Gravity.SameFactorEverywhere.HeatRuleWithDensity
+    PhysProof.Gravity.MatterUniverseExample.cosmos
+    (PhysProof.Gravity.MatterUniverseExample.dustSource 1 1) (fun _ => 1)
+    PhysProof.Gravity.MatterUniverseExample.later 1 :=
+  PhysProof.Gravity.OneNumberOnCurvedHorizons.heatRule_with_constant_density
+    (PhysProof.Gravity.MatterUniverseExample.heatRule_cosmos one_pos one_pos)
+
+theorem dustUniverse_density_differs :
+    ∃ x ∈ PhysProof.Gravity.MatterUniverseExample.later,
+      ∃ y ∈ PhysProof.Gravity.MatterUniverseExample.later,
+        PhysProof.Gravity.MatterUniverseExample.dustDensity 1 1 x ≠
+          PhysProof.Gravity.MatterUniverseExample.dustDensity 1 1 y :=
+  (PhysProof.Gravity.MatterUniverseExample.matter_universe_meets_every_assumption
+    one_pos one_pos).2.2.2.2.2.2.2.2.2.1
+
+register_nontrivial_witness
+  PhysProof.Gravity.SurfaceFactorSize.SurfaceRules
+  PhysProof.Gravity.SteadyEntropyExample.surfaceRules_steadyPairs
+  PhysProof.Gravity.EntropyAcrossFlatHorizon.one_factor_can_serve_both
+  "counts neighbouring points that a body separates, the same at all places and times; factor ε > 0"
+
+register_nontrivial_witness
+  PhysProof.Gravity.StrengthOfGravityFromEntropy.IsFallingDust
+  PhysProof.Gravity.MatterUniverseExample.isFallingDust_cosmos
+  PhysProof.TagRegistry.dustUniverse_density_differs
+  "the flat expanding universe filled with dust, whose density differs between two times"
+
+register_nontrivial_witness
+  PhysProof.Gravity.SameFactorEverywhere.HeatRuleWithDensity
+  PhysProof.TagRegistry.dustUniverse_heatRuleWithDensity
+  PhysProof.TagRegistry.dustUniverse_density_differs
+  "the same dust universe with one entropy per area"
 
 end PhysProof.TagRegistry

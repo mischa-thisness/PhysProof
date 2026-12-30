@@ -978,7 +978,9 @@ import PhysProof.Physics.Gravity.CurvedDivergenceTheorem
 import PhysProof.Physics.Gravity.CurvedFieldConservation
 import PhysProof.Physics.Gravity.CurvedNullToTensor
 import PhysProof.Physics.Gravity.DiffeoInvariantMatterConservation
+import PhysProof.Physics.Gravity.DustInFourSpaceDimensions
 import PhysProof.Physics.Gravity.EinsteinFromClausius
+import PhysProof.Physics.Gravity.EntropyAcrossFlatHorizon
 import PhysProof.Physics.Gravity.EntropyAreaControls
 import PhysProof.Physics.Gravity.EntropyToGravityEndToEndChain
 import PhysProof.Physics.Gravity.ExactEntropyNoArea
@@ -995,6 +997,7 @@ import PhysProof.Physics.Gravity.LightBeamHorizon
 import PhysProof.Physics.Gravity.LinearizedAreaIdentity
 import PhysProof.Physics.Gravity.LinearizedEinsteinExistence
 import PhysProof.Physics.Gravity.LinearizedGravitationalWaves
+import PhysProof.Physics.Gravity.MatterUniverseExample
 import PhysProof.Physics.Gravity.NewtonianEntanglement
 import PhysProof.Physics.Gravity.NullConeConformal
 import PhysProof.Physics.Gravity.NullConeConformalCausal
@@ -1002,6 +1005,7 @@ import PhysProof.Physics.Gravity.NullConeConformalDeSitter
 import PhysProof.Physics.Gravity.NullConeConformalField
 import PhysProof.Physics.Gravity.NullConeConformalIff
 import PhysProof.Physics.Gravity.NullConeConformalSignature
+import PhysProof.Physics.Gravity.OneNumberOnCurvedHorizons
 import PhysProof.Physics.Gravity.OneSurfaceFactor
 import PhysProof.Physics.Gravity.PhotonSphere
 import PhysProof.Physics.Gravity.PlaneRadonInjectivity
@@ -1010,6 +1014,7 @@ import PhysProof.Physics.Gravity.PlanesToLinearizedEinstein
 import PhysProof.Physics.Gravity.PlateEntropy
 import PhysProof.Physics.Gravity.PlateEntropyExample
 import PhysProof.Physics.Gravity.PositiveSurfaceFactor
+import PhysProof.Physics.Gravity.QuarterInThreeDimensions
 import PhysProof.Physics.Gravity.RaychaudhuriEquation
 import PhysProof.Physics.Gravity.RaychaudhuriFocusing
 import PhysProof.Physics.Gravity.SameFactorEverywhere
@@ -1019,7 +1024,11 @@ import PhysProof.Physics.Gravity.SchwarzschildGeodesics
 import PhysProof.Physics.Gravity.SchwarzschildPPN
 import PhysProof.Physics.Gravity.SchwarzschildVacuum
 import PhysProof.Physics.Gravity.SpacetimePointDictionary
+import PhysProof.Physics.Gravity.SteadyEntropyExample
+import PhysProof.Physics.Gravity.StrengthOfGravityFromEntropy
 import PhysProof.Physics.Gravity.SurfaceFactorExample
+import PhysProof.Physics.Gravity.SurfaceFactorRange
+import PhysProof.Physics.Gravity.SurfaceFactorSize
 import PhysProof.Physics.Gravity.ZeroFactorExamples
 import PhysProof.Physics.QFT.Antiparticles.ChargedField
 import PhysProof.Physics.QFT.Antiparticles.ChargedTheory

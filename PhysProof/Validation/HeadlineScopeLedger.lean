@@ -300,8 +300,11 @@ import PhysProof.Physics.Gravity.EntropyAreaControls
 import PhysProof.Physics.Gravity.EntropyToGravityEndToEndChain
 import PhysProof.Physics.QFT.FreeField.NormalOrderedStressTensor
 import PhysProof.Physics.QuantumGravity.Extremal5DBlackHoleCounting
+import PhysProof.Physics.Gravity.OneNumberOnCurvedHorizons
+import PhysProof.Physics.Gravity.QuarterInThreeDimensions
+import PhysProof.Physics.Gravity.SurfaceFactorSize
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 376 root headlines (415 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 379 root headlines (418 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
 
 set_option linter.style.longLine false
 
@@ -3038,6 +3041,27 @@ headline_scope PhysProof.Gravity.PositiveSurfaceFactor.factor_positive_iff_some_
   (axioms := [])
   (not_verified := "That nature meets the assumptions. Boxes along the axes in flat space only. No size of the factor; no link to horizons, to gravity or to 1/4G.")
 
+headline_scope PhysProof.Gravity.SurfaceFactorSize.rule_without_length_allows_every_size
+  (pillar := "gravity-holography")
+  (source := "Dimensional analysis, as physicists have long used it: a pure number can't fix a positive amount per area. The exact statement for the rules of OneSurfaceFactor is ours.")
+  (grade := clauses "scale-blind extra rule, one case with factor above zero")
+  (axioms := [])
+  (not_verified := "Rules that contain a length, such as a fixed cell size, are not covered. Flat space, boxes along the axes, no gravity.")
+
+headline_scope PhysProof.Gravity.OneNumberOnCurvedHorizons.density_everywhere_from_weighing
+  (pillar := "gravity-holography")
+  (source := "Jacobson (1995) for the heat rule and G = 1/(4ħη); Eling, Guedens and Jacobson (2006) for why a varying density clashes with the rule. The step to dust weighed at two densities is ours.")
+  (grade := clauses "heat rule, smooth density above 0, energy kept, only dust")
+  (axioms := [])
+  (not_verified := "The heat rule itself, and that a horizon's entropy is the entropy of quantum states. Horizons that already expand or shear are left out.")
+
+headline_scope PhysProof.Gravity.QuarterInThreeDimensions.weighing_gives_quarter_only_in_three_dimensions
+  (pillar := "gravity-holography")
+  (source := "Robinson (2006) has the same factor between Newton's force law and Einstein's equation in every dimension. Reading it as a number for entropy per area is ours, as far as we know.")
+  (grade := clauses "Einstein equation with 2π/(ħη), only dust, G by the force")
+  (axioms := [])
+  (not_verified := "Einstein's equation is assumed here, not derived from heat. If G is defined by 8πG in that equation, the number is 1/4 in all dimensions.")
+
 headline_scope PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
   (pillar := "gravity-holography")
   (source := "Jacobson (1995) for the heat rule on local horizons. The step for two kinds of matter that swap energy is ours.")
@@ -3107,7 +3131,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_of_axiom
   (grade := whole)
   (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
 
-assert_headline_scope_count 376
+assert_headline_scope_count 379
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

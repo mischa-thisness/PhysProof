@@ -2596,4 +2596,19 @@ alignment:
       module: PhysProof.Physics.Gravity.EntropyToGravityEndToEndChain
       status: special_case
       note: "PP-0488; gravity-holography; weak gravity, one free wave, three named assumptions"
+    - source: "Dimensional analysis, as physicists have long used it: a pure number can't fix a positive amount per area. The exact statement for the rules of OneSurfaceFactor is ours."
+      lean: PhysProof.Gravity.SurfaceFactorSize.rule_without_length_allows_every_size
+      module: PhysProof.Physics.Gravity.SurfaceFactorSize
+      status: clauses
+      note: "PP-0499; gravity-holography; scale-blind extra rule, one case with factor above zero"
+    - source: "Jacobson (1995) for the heat rule and G = 1/(4ħη); Eling, Guedens and Jacobson (2006) for why a varying density clashes with the rule. The step to dust weighed at two densities is ours."
+      lean: PhysProof.Gravity.OneNumberOnCurvedHorizons.density_everywhere_from_weighing
+      module: PhysProof.Physics.Gravity.OneNumberOnCurvedHorizons
+      status: clauses
+      note: "PP-0500; gravity-holography; heat rule, smooth density above 0, energy kept, only dust"
+    - source: "Robinson (2006) has the same factor between Newton's force law and Einstein's equation in every dimension. Reading it as a number for entropy per area is ours, as far as we know."
+      lean: PhysProof.Gravity.QuarterInThreeDimensions.weighing_gives_quarter_only_in_three_dimensions
+      module: PhysProof.Physics.Gravity.QuarterInThreeDimensions
+      status: clauses
+      note: "PP-0501; gravity-holography; Einstein equation with 2π/(ħη), only dust, G by the force"
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), and vendored openai/math OAIMath unification cones (8,185 files across 41 cones, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."
