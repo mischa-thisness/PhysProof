@@ -2,10 +2,10 @@ import PhysProof.Physics.Gravity.BoxEntropyGrid
 
 /-! When the Surface Factor Is Above Zero — If the quantum rules hold and sharing fades, the entropy per wall area of large boxes is zero only if no block of space has any entropy. One box with some entropy forces it above zero. -/
 
-open Set Filter Topology Asymptotics PhysProof.Gravity.CellEntropyBound
+open Set Filter Function Topology Asymptotics PhysProof.Gravity.CellEntropyBound
   PhysProof.Gravity.CellEntropyLimitedFrames PhysProof.Gravity.BoxEntropy
-  PhysProof.Gravity.LargeBoxEntropy PhysProof.Gravity.BoxEntropyNoEdges
-  PhysProof.Gravity.OneSurfaceFactor PhysProof.Gravity.BoxEntropyGrid
+  PhysProof.Gravity.LargeBoxEntropy PhysProof.Gravity.OneSurfaceFactor
+  PhysProof.Gravity.BoxEntropyGrid
 open scoped ENNReal
 
 noncomputable section
@@ -48,119 +48,190 @@ theorem tendsto_box (h : HasSurfaceFactor s σ) {L : Fin 3 → ℝ} (hL : ∀ j,
   field_simp
   ring
 
-theorem cube_le_of_plates (hs : IsBlockEntropy s) (hε : 0 < ε) (hf : ShareFadesAcross s ε η)
-    (h : HasSurfaceFactor s σ) {w g g' M : ℝ} (hw : ε ≤ w) (hg : ε ≤ g) (hg' : ε ≤ g')
-    (hM : 1 ≤ M) : s (box fun _ => w) ≤ |η g| * w ^ 2 + 2 * ((w + g) * w * |η g'|) +
-      8 * σ * ((w + g) * (w + g')) * (1 + 2 * M⁻¹) := by
-  have hM0 : 0 < M := by linarith
-  have hw0 : 0 < w := hε.trans_le hw
-  have hP : 0 < w + g := by linarith
-  have hP' : 0 < w + g' := by linarith
-  set α := M / (w + g) with hα
-  set β := M / (w + g') with hβ
-  have h1 : Tendsto (fun t : ℝ => (⌊α * t⌋₊ : ℝ) / t) atTop (𝓝 α) :=
+theorem count_le {n : ℕ} {e k : ℝ} (hk : 0 ≤ k) : n * (e * k) ≤ (n + 1) * (|e| * k) := by
+  have h1 := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (le_abs_self e) hk)
+    (Nat.cast_nonneg (α := ℝ) n)
+  have h2 : 0 ≤ |e| * k := by positivity
+  linarith
+
+theorem box_le_of_plates (hs : IsBlockEntropy s) (hε : 0 < ε) (hf : ShareFadesAcross s ε η)
+    (h : HasSurfaceFactor s σ) {a b c p q r δ : ℝ} (ha : ε ≤ a) (hb : ε ≤ b) (hc : ε ≤ c)
+    (hp : ε ≤ p) (hq : ε ≤ q) (hr : ε ≤ r) (hδ : 0 < δ) : s (box ![a, b, c]) ≤
+      |η r| * (a * b) + |η q| * (a * (c + r)) + |η p| * ((b + q) * (c + r)) +
+        σ * (1 + 2 * δ) * wallArea ![a + p, b + q, c + r] := by
+  have ha0 : 0 < a := hε.trans_le ha
+  have hb0 : 0 < b := hε.trans_le hb
+  have hc0 : 0 < c := hε.trans_le hc
+  have hP : 0 < a + p := by linarith
+  have hQ : 0 < b + q := by linarith
+  have hR : 0 < c + r := by linarith
+  have hfl (P : ℝ) (hP : 0 < P) : Tendsto (fun t : ℝ => (⌊P⁻¹ * t⌋₊ : ℝ) / t) atTop (𝓝 P⁻¹) :=
     tendsto_nat_floor_mul_div_atTop (by positivity)
-  have h2 : Tendsto (fun t : ℝ => (⌊β * t⌋₊ : ℝ) / t) atTop (𝓝 β) :=
-    tendsto_nat_floor_mul_div_atTop (by positivity)
-  have h3 := tendsto_box h (L := ![M, M, 1]) fun j => by fin_cases j <;> simp [hM0]
-  have h4 := tendsto_box h (L := ![M, 1, M]) fun j => by fin_cases j <;> simp [hM0]
-  have h5 := tendsto_box h (L := ![1, M, M]) fun j => by fin_cases j <;> simp [hM0]
-  have h6 := (h1.mul h2).mul_const (s (box fun _ => w))
-  have h7 := (((h1.mul h2).mul_const (|η g| * w ^ 2)).add
-    (h2.mul_const (2 * (|η g'| * (M * w))))).add (((h3.const_mul 1).add (h4.const_mul 1)).add
-      (h5.const_mul 2))
-  have h8 := le_of_tendsto_of_tendsto h6 h7 (by
-    filter_upwards [eventually_ge_atTop w] with t ht
-    have ht0 : 0 < t := hw0.trans_le ht
-    have hX : w ≤ M * t := ht.trans (le_mul_of_one_le_left ht0.le hM)
-    have k1 := square_grid_le hs hε hf (i := 0) (j := 1) (k := 2) (by decide) (by decide)
-      (by decide) (X := M * t) hw hw hg (by positivity)
-    have k2 := square_grid_le hs hε hf (i := 1) (j := 0) (k := 2) (by decide) (by decide)
-      (by decide) (X := M * t) (hw.trans hX) hw hg' (by positivity)
-    have k3 := square_grid_le hs hε hf (i := 2) (j := 0) (k := 1) (by decide) (by decide)
-      (by decide) (X := M * t) (hw.trans hX) hw hg' (by positivity)
-    rw [show M * t / (w + g) = α * t by rw [hα]; ring] at k1
-    rw [show M * t / (w + g') = β * t by rw [hβ]; ring] at k2 k3
-    rw [show high 0 1 w w w = fun _ => w by ext j; fin_cases j <;> rfl,
-      show high 0 1 w (M * t) w = high 1 0 (M * t) w w by ext j; fin_cases j <;> rfl,
-      show high 0 1 w w (M * t) = high 2 0 (M * t) w w by ext j; fin_cases j <;> rfl] at k1
-    have hX0 : 0 < M * t := by positivity
-    have hc := (mul_comm M t).le
-    have ht1 : w ≤ t * 1 := by rwa [mul_one]
-    have p1 : s (box (high 1 0 (M * t) (M * t) w)) ≤ s (box (t • ![M, M, 1])) := by
+  have t0 := hfl _ hP
+  have t1 := hfl _ hQ
+  have t2 := hfl _ hR
+  have b0 := tendsto_box h (L := ![δ, 1, 1]) fun j => by fin_cases j <;> simp [hδ]
+  have b1 := tendsto_box h (L := ![1, δ, 1]) fun j => by fin_cases j <;> simp [hδ]
+  have b2 := tendsto_box h (L := ![1, 1, δ]) fun j => by fin_cases j <;> simp [hδ]
+  have h1 := ((t0.mul t1).mul t2).mul_const (s (box ![a, b, c]))
+  have h2 := (((((t0.mul t1).mul t2).mul_const (|η r| * (a * b))).add
+    ((t0.mul t1).mul_const (|η q| * a))).add (t0.mul_const |η p|)).add
+      (((t0.mul b0).add (t1.mul b1)).add (t2.mul b2))
+  have h3 := le_of_tendsto_of_tendsto h1 h2 (by
+    filter_upwards [eventually_ge_atTop (a + p), eventually_ge_atTop (b + q),
+      eventually_ge_atTop (c + r), eventually_ge_atTop (a / δ), eventually_ge_atTop (b / δ),
+      eventually_ge_atTop (c / δ)] with t hp' hq' hr' ha' hb' hc'
+    have ht0 : 0 < t := hP.trans_le hp'
+    have hn (P : ℝ) (hP : 0 < P) (hPt : P ≤ t) :
+        ∃ n : ℕ, (⌊P⁻¹ * t⌋₊ : ℝ) = n + 1 ∧ (n + 1) * P ≤ t := by
+      have k1 : 1 ≤ P⁻¹ * t := by rwa [inv_mul_eq_div, one_le_div hP]
+      have k2 : 0 < ⌊P⁻¹ * t⌋₊ := Nat.floor_pos.mpr k1
+      have k3 : (⌊P⁻¹ * t⌋₊ : ℝ) ≤ P⁻¹ * t := Nat.floor_le (by positivity)
+      obtain ⟨n, hn⟩ : ∃ n, ⌊P⁻¹ * t⌋₊ = n + 1 := ⟨_, (Nat.succ_pred_eq_of_pos k2).symm⟩
+      rw [hn] at k3 ⊢
+      push_cast at k3 ⊢
+      exact ⟨n, rfl, by rwa [inv_mul_eq_div, le_div_iff₀ hP] at k3⟩
+    obtain ⟨l, el, hl⟩ := hn _ hP hp'
+    obtain ⟨m, em, hm⟩ := hn _ hQ hq'
+    obtain ⟨n, en, hn⟩ := hn _ hR hr'
+    have k1 := lattice_le hs hε hf ha hb hc hp hq hr l m n (X := t) (Y := t) (Z := t)
+      (by linarith) (by linarith) (by linarith)
+    have ht1 : t ≤ t * 1 := (mul_one t).ge
+    rw [div_le_iff₀ hδ] at ha' hb' hc'
+    have p0 : s (box ![a, t, t]) ≤ s (box (t • ![δ, 1, 1])) := by
       refine box_mono hs (fun j => ?_) fun j => ?_ <;> fin_cases j
-      exacts [hX0, hX0, hw0, hc, hc, ht1]
-    have p2 : s (box (high 1 0 (M * t) w (M * t))) ≤ s (box (t • ![1, M, M])) := by
+      exacts [ha0, ht0, ht0, ha', ht1, ht1]
+    have p1 : s (box ![t, b, t]) ≤ s (box (t • ![1, δ, 1])) := by
       refine box_mono hs (fun j => ?_) fun j => ?_ <;> fin_cases j
-      exacts [hw0, hX0, hX0, ht1, hc, hc]
-    have p3 : s (box (high 2 0 (M * t) (M * t) w)) ≤ s (box (t • ![M, 1, M])) := by
+      exacts [ht0, hb0, ht0, ht1, hb', ht1]
+    have p2 : s (box ![t, t, c]) ≤ s (box (t • ![1, 1, δ])) := by
       refine box_mono hs (fun j => ?_) fun j => ?_ <;> fin_cases j
-      exacts [hX0, hw0, hX0, hc, ht1, hc]
-    have p4 : s (box (high 2 0 (M * t) w (M * t))) ≤ s (box (t • ![1, M, M])) := by
-      refine box_mono hs (fun j => ?_) fun j => ?_ <;> fin_cases j
-      exacts [hw0, hX0, hX0, ht1, hc, hc]
-    set n : ℝ := (⌊α * t⌋₊ : ℝ)
-    set n' : ℝ := (⌊β * t⌋₊ : ℝ)
-    have hn' : 0 ≤ n' := Nat.cast_nonneg _
-    have k4 := mul_le_mul_of_nonneg_left k1 hn'
-    have k5 : n * n' * s (box fun _ => w) ≤ n * n' * (|η g| * w ^ 2) +
-        n' * t * (2 * (|η g'| * (M * w))) + (1 * s (box (t • ![M, M, 1])) +
-          1 * s (box (t • ![M, 1, M])) + 2 * s (box (t • ![1, M, M]))) := by
+      exacts [ht0, ht0, hc0, ht1, ht1, hc']
+    have c2 := count_le (n := n) (e := η r) (k := a * b) (by positivity)
+    have c1 := count_le (n := m) (e := η q) (k := a * t) (by positivity)
+    have c0 := count_le (n := l) (e := η p) (k := t * t) (by positivity)
+    rw [el, em, en]
+    have hl0 : (0 : ℝ) ≤ l + 1 := by positivity
+    have hm0 : (0 : ℝ) ≤ m + 1 := by positivity
+    have hn0 : (0 : ℝ) ≤ n + 1 := by positivity
+    have k2 : (l + 1) * (m + 1) * (n + 1) * s (box ![a, b, c]) ≤
+        (l + 1) * (m + 1) * (n + 1) * (|η r| * (a * b)) + (l + 1) * (m + 1) * (|η q| * (a * t)) +
+          (l + 1) * (|η p| * (t * t)) + ((l + 1) * s (box (t • ![δ, 1, 1])) +
+            (m + 1) * s (box (t • ![1, δ, 1])) + (n + 1) * s (box (t • ![1, 1, δ]))) := by
+      have d2 := mul_le_mul_of_nonneg_left c2 (mul_nonneg hl0 hm0)
+      have d1 := mul_le_mul_of_nonneg_left c1 hl0
+      have q0 := mul_le_mul_of_nonneg_left p0 hl0
+      have q1 := mul_le_mul_of_nonneg_left p1 hm0
+      have q2 := mul_le_mul_of_nonneg_left p2 hn0
       linarith
-    have k6 := div_le_div_of_nonneg_right k5 (sq_nonneg t)
-    refine le_trans (le_of_eq ?_) (k6.trans (le_of_eq ?_))
+    have k3 := div_le_div_of_nonneg_right k2 (pow_nonneg ht0.le 3)
+    refine le_trans (le_of_eq ?_) (k3.trans (le_of_eq ?_))
     · field_simp
     · field_simp)
-  simp only [wallArea, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val] at h8
-  have h9 := mul_le_mul_of_nonneg_left h8
-    (show 0 ≤ (w + g) * (w + g') / M ^ 2 by positivity)
-  refine le_trans (le_of_eq ?_) (h9.trans (le_of_eq ?_))
-  · rw [hα, hβ]
-    field_simp
-  · rw [hα, hβ]
-    field_simp
+  simp only [wallArea, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val] at h3 ⊢
+  have h4 := mul_le_mul_of_nonneg_left h3
+    (show 0 ≤ (a + p) * (b + q) * (c + r) by positivity)
+  refine le_trans (le_of_eq ?_) (h4.trans (le_of_eq ?_))
+  · field_simp
+  · field_simp
     ring
 
-theorem cube_le (hs : IsBlockEntropy s) (hε : 0 < ε) (hf : ShareFadesAcross s ε η)
-    (h : HasSurfaceFactor s σ) {w g g' : ℝ} (hw : ε ≤ w) (hg : ε ≤ g) (hg' : ε ≤ g') :
-    s (box fun _ => w) ≤ |η g| * w ^ 2 + 2 * ((w + g) * w * |η g'|) +
-      8 * σ * ((w + g) * (w + g')) := by
-  have h1 : Tendsto (fun M : ℝ => |η g| * w ^ 2 + 2 * ((w + g) * w * |η g'|) +
-      8 * σ * ((w + g) * (w + g')) * (1 + 2 * M⁻¹)) atTop (𝓝 (|η g| * w ^ 2 +
-        2 * ((w + g) * w * |η g'|) + 8 * σ * ((w + g) * (w + g')) * (1 + 2 * 0))) :=
-    (((tendsto_inv_atTop_zero.const_mul 2).const_add 1).const_mul _).const_add _
+theorem box_le (hs : IsBlockEntropy s) (hε : 0 < ε) (hf : ShareFadesAcross s ε η)
+    (h : HasSurfaceFactor s σ) {L g : Fin 3 → ℝ} (hL : ∀ j, ε ≤ L j) (hg : ∀ j, ε ≤ g j) :
+    s (box L) ≤ |η (g 2)| * (L 0 * L 1) + |η (g 1)| * (L 0 * (L 2 + g 2)) +
+      |η (g 0)| * ((L 1 + g 1) * (L 2 + g 2)) + σ * wallArea (L + g) := by
+  have e (M : Fin 3 → ℝ) : M = ![M 0, M 1, M 2] := by ext j; fin_cases j <;> rfl
+  have h1 : Tendsto (fun δ : ℝ => |η (g 2)| * (L 0 * L 1) + |η (g 1)| * (L 0 * (L 2 + g 2)) +
+      |η (g 0)| * ((L 1 + g 1) * (L 2 + g 2)) + σ * (1 + 2 * δ) * wallArea (L + g))
+      (𝓝[>] 0) (𝓝 (|η (g 2)| * (L 0 * L 1) + |η (g 1)| * (L 0 * (L 2 + g 2)) +
+        |η (g 0)| * ((L 1 + g 1) * (L 2 + g 2)) + σ * (1 + 2 * 0) * wallArea (L + g))) :=
+    (Continuous.tendsto (by fun_prop) 0).mono_left nhdsWithin_le_nhds
   rw [mul_zero, add_zero, mul_one] at h1
-  exact ge_of_tendsto h1 (by
-    filter_upwards [eventually_ge_atTop 1] with M hM
-      using cube_le_of_plates hs hε hf h hw hg hg' hM)
+  refine ge_of_tendsto h1 ?_
+  filter_upwards [self_mem_nhdsWithin] with δ hδ
+  have h2 := box_le_of_plates hs hε hf h (hL 0) (hL 1) (hL 2) (hg 0) (hg 1) (hg 2) hδ
+  rw [← e L] at h2
+  exact h2
 
-theorem cube_eq_zero (hs : IsBlockEntropy s) (hε : 0 < ε) (hf : ShareFadesAcross s ε η)
-    (hη : Tendsto η atTop (𝓝 0)) (h : HasSurfaceFactor s 0) {w : ℝ} (hw : ε ≤ w) :
-    s (box fun _ => w) = 0 := by
-  refine le_antisymm ?_ (hs.nonneg _ (cuboid_mem_blocks 0 fun _ => w))
-  have hη' : Tendsto (fun g => |η g|) atTop (𝓝 0) := by simpa using hη.abs
-  have h1 (g : ℝ) (hg : ε ≤ g) : s (box fun _ => w) ≤ |η g| * w ^ 2 := by
-    have h2 := ((hη'.const_mul ((w + g) * w)).const_mul 2).const_add (|η g| * w ^ 2)
-    rw [mul_zero, mul_zero, add_zero] at h2
-    refine ge_of_tendsto h2 ?_
-    filter_upwards [eventually_ge_atTop ε] with g' hg'
-    simpa using cube_le hs hε hf h hw hg hg'
-  have h3 := hη'.mul_const (w ^ 2)
-  rw [zero_mul] at h3
-  exact ge_of_tendsto h3 (by filter_upwards [eventually_ge_atTop ε] with g hg using h1 g hg)
+theorem box_le_wallArea (hs : IsBlockEntropy s) (hε : 0 < ε) (hf : ShareFadesAcross s ε η)
+    (h : HasSurfaceFactor s σ) {L : Fin 3 → ℝ} {g : ℝ} (hL : ∀ j, ε ≤ L j) (hg : ε ≤ g) :
+    s (box L) ≤ (σ + |η g| / 2) * wallArea fun j => L j + g := by
+  have h1 := box_le hs hε hf h (g := fun _ => g) hL fun _ => hg
+  have hg0 : 0 ≤ g := hε.le.trans hg
+  have h0 (j : Fin 3) : 0 ≤ L j := hε.le.trans (hL j)
+  have h2 : L 0 * L 1 ≤ (L 0 + g) * (L 1 + g) := by
+    nlinarith [mul_nonneg (h0 0) hg0, mul_nonneg (h0 1) hg0, mul_nonneg hg0 hg0]
+  have h3 : L 0 * (L 2 + g) ≤ (L 0 + g) * (L 2 + g) :=
+    mul_le_mul_of_nonneg_right (by linarith) (by linarith [h0 2])
+  have h4 := mul_le_mul_of_nonneg_left h2 (abs_nonneg (η g))
+  have h5 := mul_le_mul_of_nonneg_left h3 (abs_nonneg (η g))
+  simp only [wallArea, Pi.add_apply] at h1 ⊢
+  linarith
+
+theorem factor_ge (hs : IsBlockEntropy s) (hε : 0 < ε) (hf : ShareFadesAcross s ε η)
+    (h : HasSurfaceFactor s σ) {L : Fin 3 → ℝ} {g : ℝ} (hL : ∀ j, ε ≤ L j) (hg : ε ≤ g) :
+    s (box L) / wallArea (fun j => L j + g) - |η g| / 2 ≤ σ := by
+  have h1 (j : Fin 3) : 0 < L j + g := by linarith [hL j]
+  have h2 : 0 < wallArea fun j => L j + g := by
+    have := mul_pos (h1 1) (h1 2)
+    have := mul_pos (h1 0) (h1 2)
+    have := mul_pos (h1 0) (h1 1)
+    simp only [wallArea]
+    linarith
+  rw [sub_le_iff_le_add, div_le_iff₀ h2]
+  exact box_le_wallArea hs hε hf h hL hg
+
+theorem factor_isLUB (hs : IsBlockEntropy s) (hε : 0 < ε) (hf : ShareFadesAcross s ε η)
+    (hη : Tendsto η atTop (𝓝 0)) (h : HasSurfaceFactor s σ) :
+    IsLUB {x | ∃ (L : Fin 3 → ℝ) (g : ℝ), (∀ j, ε ≤ L j) ∧ ε ≤ g ∧
+      x = s (box L) / wallArea (fun j => L j + g) - |η g| / 2} σ := by
+  constructor
+  · rintro _ ⟨L, g, hL, hg, rfl⟩
+    exact factor_ge hs hε hf h hL hg
+  · intro b hb
+    have h1 := tendsto_box h (L := fun _ => 1) fun _ => one_pos
+    have h2 : Tendsto (fun t : ℝ => √t / t) atTop (𝓝 0) := by
+      simp_rw [Real.sqrt_div_self']
+      exact tendsto_const_nhds.div_atTop Real.tendsto_sqrt_atTop
+    have h3 := (hη.comp Real.tendsto_sqrt_atTop).abs.div_const 2
+    have h4 := (h1.div (((h2.const_add 1).pow 2).const_mul 6) (by norm_num)).sub h3
+    have h5 : σ * wallArea (fun _ => (1 : ℝ)) / (6 * (1 + 0) ^ 2) - |0| / 2 = σ := by
+      simp only [wallArea]
+      norm_num
+    rw [h5] at h4
+    refine le_of_tendsto h4 ?_
+    filter_upwards [eventually_ge_atTop ε, eventually_gt_atTop 0,
+      Real.tendsto_sqrt_atTop.eventually_ge_atTop ε] with t ht ht0 hg
+    refine le_trans (le_of_eq ?_) (hb ⟨t • fun _ => 1, √t, fun j => by simpa using ht, hg, rfl⟩)
+    simp only [wallArea, Pi.smul_apply, Pi.div_apply, smul_eq_mul, mul_one, comp_apply]
+    congr 1
+    field_simp
+    ring
 
 theorem box_eq_zero (hs : IsBlockEntropy s) (hε : 0 < ε) (hf : ShareFadesAcross s ε η)
     (hη : Tendsto η atTop (𝓝 0)) (h : HasSurfaceFactor s 0) {L : Fin 3 → ℝ}
     (hL : ∀ j, 0 < L j) : s (box L) = 0 := by
   refine le_antisymm ?_ (hs.nonneg _ (cuboid_mem_blocks 0 L))
-  have h1 (j : Fin 3) : L j ≤ ε + (L 0 + L 1 + L 2) := by
-    have h0 := hL 0
-    have h1 := hL 1
-    have h2 := hL 2
-    fin_cases j <;> simp <;> linarith
-  rw [← cube_eq_zero hs hε hf hη h (w := ε + (L 0 + L 1 + L 2))
-    (by linarith [hL 0, hL 1, hL 2])]
-  exact box_mono hs hL h1
+  set M : Fin 3 → ℝ := fun j => max ε (L j) with hM
+  have hη' : Tendsto (fun g => |η g|) atTop (𝓝 0) := by simpa using hη.abs
+  have h1 (q r : ℝ) (hq : ε ≤ q) (hr : ε ≤ r) :
+      s (box M) ≤ |η r| * (M 0 * M 1) + |η q| * (M 0 * (M 2 + r)) := by
+    have h2 := (hη'.mul_const ((M 1 + q) * (M 2 + r))).const_add
+      (|η r| * (M 0 * M 1) + |η q| * (M 0 * (M 2 + r)))
+    rw [zero_mul, add_zero] at h2
+    refine ge_of_tendsto h2 ?_
+    filter_upwards [eventually_ge_atTop ε] with p hp
+    have h3 := box_le hs hε hf h (L := M) (g := ![p, q, r]) (fun j => le_max_left _ _)
+      fun j => by fin_cases j; exacts [hp, hq, hr]
+    simpa using h3
+  have h2 (r : ℝ) (hr : ε ≤ r) : s (box M) ≤ |η r| * (M 0 * M 1) := by
+    have h3 := (hη'.mul_const (M 0 * (M 2 + r))).const_add (|η r| * (M 0 * M 1))
+    rw [zero_mul, add_zero] at h3
+    exact ge_of_tendsto h3 (by filter_upwards [eventually_ge_atTop ε] with q hq using h1 q r hq hr)
+  have h3 := hη'.mul_const (M 0 * M 1)
+  rw [zero_mul] at h3
+  exact (box_mono hs hL fun j => le_max_right _ _).trans
+    (ge_of_tendsto h3 (by filter_upwards [eventually_ge_atTop ε] with r hr using h2 r hr))
 
 theorem entropy_empty (hs : IsBlockEntropy s)
     (h : ∀ L : Fin 3 → ℝ, (∀ j, 0 < L j) → s (box L) = 0) : s ∅ = 0 := by
@@ -234,13 +305,6 @@ theorem factor_pos_of_shared (hs : IsBlockEntropy s) (hε : 0 < ε) (hf : ShareF
   by_contra! h1
   linarith [h1 X hX, h1 Y hY, hs.nonneg _ (union_mem_blocks hX hY)]
 
-theorem factor_ge (hs : IsBlockEntropy s) (hε : 0 < ε) (hf : ShareFadesAcross s ε η)
-    (h : HasSurfaceFactor s σ) {w g : ℝ} (hw : ε ≤ w) (hg : ε ≤ g) :
-    (s (box fun _ => w) - |η g| * (w * (3 * w + 2 * g))) / (8 * (w + g) ^ 2) ≤ σ := by
-  have h1 := cube_le hs hε hf h hw hg hg
-  rw [div_le_iff₀ (by have := hε.trans_le hw; have := hε.trans_le hg; positivity)]
-  linarith
-
 end
 
 theorem entropy_has_positive_factor {S : Set (Fin 4 → ℝ) → ℝ≥0∞} {ε : ℝ} {S₀ : ℝ≥0∞}
@@ -253,7 +317,9 @@ theorem entropy_has_positive_factor {S : Set (Fin 4 → ℝ) → ℝ≥0∞} {ε
   exact ⟨σ, (factor_pos_iff hquantum hε hshare hη h2).mpr hsome, h1, h2⟩
 
 assert_no_sorry entropy_has_positive_factor
-assert_pure_kernel cube_le
+assert_pure_kernel box_le
+assert_pure_kernel box_le_wallArea
+assert_pure_kernel factor_isLUB
 assert_pure_kernel factor_eq_zero_iff
 assert_pure_kernel factor_pos_iff
 assert_pure_kernel factor_pos_of_shared
