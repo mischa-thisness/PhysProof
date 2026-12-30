@@ -2656,4 +2656,9 @@ alignment:
       module: PhysProof.Foundations.Pregeometry.MyrheimMeyer4DPoissonConsistency
       status: special_case
       note: "PP-0510; gravity-holography; flat 2D and 4D diamonds, growing density"
+    - source: "After Carlip, Carlip and Surya (2023), own proof: the 4D phase sum over all full three-layer orders, each counted once, divided by their number tends to 0 exactly when the coupling is not resonant"
+      lean: PhysProof.Pregeometry.FullThreeLayerOscillatingSum4D.fullThreeLayerOscillatingAvg4D_tendsto_zero_iff
+      module: PhysProof.Foundations.Pregeometry.FullThreeLayerOscillatingSum4D
+      status: clauses
+      note: "PP-0511; gravity-holography; all full three-layer orders, 4D Benincasa–Dowker action"
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), and vendored openai/math OAIMath unification cones (8,185 files across 41 cones, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."

@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added (information to gravity, round five, part 3E, 30 December 2026)
+- **1 Module, 1 Headline `PP-0511` (no axioms of the project, no `sorry`):**
+  - *All full three-layer orders (`FullThreeLayerOscillatingSum4D.lean`):* `PP-0466` bounded the sum of the four-dimensional quantum phases for three fixed layers. The new file adds up all labelled orders with three full layers, each counted once. Relative to their number the sum tends to 0, at least as fast as (39/40)^n for large n, unless the coupling is resonant. At a resonant coupling all phases are equal and nothing cancels, so the condition is exact. Orders with other numbers of layers, unlabelled orders and the comparison with orders like a spacetime are not covered.
+
 ### Added (information to gravity, round five, part 3D, 30 December 2026)
 - **1 Module, 1 Headline `PP-0510` (no axioms of the project, no `sorry`):**
   - *Dimension by random sprinkling (`MyrheimMeyer4DPoissonConsistency.lean`):* the laws of `PP-0441` for points placed one by one now also hold for Poisson sprinkling in a flat 4D diamond, where the number of points is random. With growing density the share of related pairs tends to 1/10 in probability and in mean. In a flat 2D diamond it tends to 1/2, so a threshold between the two tells the dimensions apart, with an error chance that tends to 0. At every finite density an error stays possible, and the file proves this too. Flat diamonds in 2 and 4 dimensions only.

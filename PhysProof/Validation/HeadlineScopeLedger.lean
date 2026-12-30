@@ -312,8 +312,9 @@ import PhysProof.Physics.Gravity.RoundBodySurfaceFactor
 import PhysProof.Physics.QuantumGravity.ThreeCharge5DSupergravity
 import PhysProof.Foundations.Pregeometry.PoissonSprinklingGeometryRecovery
 import PhysProof.Foundations.Pregeometry.MyrheimMeyer4DPoissonConsistency
+import PhysProof.Foundations.Pregeometry.FullThreeLayerOscillatingSum4D
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 388 root headlines (427 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 389 root headlines (428 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
 
 set_option linter.style.longLine false
 
@@ -3134,6 +3135,13 @@ headline_scope PhysProof.MyrheimMeyer4DPoissonConsistency.poisson_dimension_disc
   (axioms := [])
   (not_verified := "Curved spacetime and other dimensions. At every finite density an error stays possible. The points are placed in a given spacetime.")
 
+headline_scope PhysProof.Pregeometry.FullThreeLayerOscillatingSum4D.fullThreeLayerOscillatingAvg4D_tendsto_zero_iff
+  (pillar := "gravity-holography")
+  (source := "After Carlip, Carlip and Surya (2023), own proof: the 4D phase sum over all full three-layer orders, each counted once, divided by their number tends to 0 exactly when the coupling is not resonant")
+  (grade := clauses "all full three-layer orders, 4D Benincasa–Dowker action")
+  (axioms := [])
+  (not_verified := "Orders with other layers, unlabelled orders and all orders. Small against their number is not the same as rare against spacetimes.")
+
 headline_scope PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
   (pillar := "gravity-holography")
   (source := "Jacobson (1995) for the heat rule on local horizons. The step for two kinds of matter that swap energy is ours.")
@@ -3203,7 +3211,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_of_axiom
   (grade := whole)
   (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
 
-assert_headline_scope_count 388
+assert_headline_scope_count 389
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`
