@@ -5643,6 +5643,1460 @@ private theorem cutWedgeModularEnergy_eq_zero_of_supp_left (m : ℝ) (hm : 0 < m
 
 end ClassicalWaveCauchyAndEnergy
 
+section CauchyToTestAndSplitApprox
+
+open PhysProof.CoordinateCurvature (pd)
+open scoped ContDiff
+
+private def sinOverOmega (m : ℝ) (hm : 0 < m) (t : ℝ) (p : Momentum) : ℝ :=
+  Real.sin (2 * Real.pi * t * onShellEnergy m hm p) / onShellEnergy m hm p
+
+private def cosTwoPiOmega (m : ℝ) (hm : 0 < m) (t : ℝ) (p : Momentum) : ℝ :=
+  2 * Real.pi * Real.cos (2 * Real.pi * t * onShellEnergy m hm p)
+
+private theorem classicalSolution_eq_fourier (m : ℝ) (hm : 0 < m)
+    (h : PauliJordan.SpatialSchwartz) (t : ℝ) (x : Momentum) :
+    (PauliJordan.classicalSolution m hm h t x : ℂ) =
+      FourierTransform.fourier
+        (fun p : Momentum => (sinOverOmega m hm t p : ℂ) * PauliJordan.spatialInverseFourier h p)
+        x := by
+  have hcf : PauliJordan.classicalFourier m hm h (t, x) =
+      ∫ p : Momentum,
+        ((1 / (2 * onShellEnergy m hm p) : ℝ) : ℂ) *
+          (Complex.exp ((2 * Real.pi * t * onShellEnergy m hm p : ℝ) * Complex.I) *
+            (Complex.exp ((-2 * Real.pi * inner ℝ p x : ℝ) * Complex.I) *
+              PauliJordan.spatialInverseFourier h p)) := by
+    rw [PauliJordan.classicalFourier_apply, PauliJordan.integral_massShell_eq_density]
+    calc ∫ p : Momentum,
+          (1 / (2 * onShellEnergy m hm p) : ℝ) •
+            (PauliJordan.timePhase m hm t p *
+              ((Real.fourierChar (inner ℝ x p) : ℂ) * PauliJordan.spatialInverseFourier h (-p)))
+        = ∫ p : Momentum,
+            (1 / (2 * onShellEnergy m hm (-p)) : ℝ) •
+              (PauliJordan.timePhase m hm t (-p) *
+                ((Real.fourierChar (inner ℝ x (-p)) : ℂ) *
+                  PauliJordan.spatialInverseFourier h (-(-p)))) :=
+          (MeasureTheory.integral_neg_eq_self _ volume).symm
+      _ = _ := by
+          refine integral_congr_ae (ae_of_all _ fun p => ?_)
+          dsimp only
+          have hw : onShellEnergy m hm (-p) = onShellEnergy m hm p := by simp [onShellEnergy]
+          rw [hw, neg_neg, Complex.real_smul]
+          apply congrArg (fun w => ((1 / (2 * onShellEnergy m hm p) : ℝ) : ℂ) * w)
+          rw [PauliJordan.timePhase, hw]
+          apply congrArg (fun w =>
+            Complex.exp ((2 * Real.pi * t * onShellEnergy m hm p : ℝ) * Complex.I) * w)
+          rw [Real.fourierChar_apply, inner_neg_right, real_inner_comm x p]
+          apply congrArg (· * PauliJordan.spatialInverseFourier h p)
+          apply congrArg Complex.exp
+          push_cast
+          ring
+  have hcf_conj : starRingEnd ℂ (PauliJordan.classicalFourier m hm h (t, x)) =
+      ∫ p : Momentum,
+        ((1 / (2 * onShellEnergy m hm p) : ℝ) : ℂ) *
+          (Complex.exp ((-2 * Real.pi * t * onShellEnergy m hm p : ℝ) * Complex.I) *
+            (Complex.exp ((-2 * Real.pi * inner ℝ p x : ℝ) * Complex.I) *
+              PauliJordan.spatialInverseFourier h p)) := by
+    rw [hcf, ← integral_conj]
+    calc ∫ p : Momentum,
+          starRingEnd ℂ (((1 / (2 * onShellEnergy m hm p) : ℝ) : ℂ) *
+            (Complex.exp ((2 * Real.pi * t * onShellEnergy m hm p : ℝ) * Complex.I) *
+              (Complex.exp ((-2 * Real.pi * inner ℝ p x : ℝ) * Complex.I) *
+                PauliJordan.spatialInverseFourier h p)))
+        = ∫ p : Momentum,
+            starRingEnd ℂ (((1 / (2 * onShellEnergy m hm (-p)) : ℝ) : ℂ) *
+              (Complex.exp ((2 * Real.pi * t * onShellEnergy m hm (-p) : ℝ) * Complex.I) *
+                (Complex.exp ((-2 * Real.pi * inner ℝ (-p) x : ℝ) * Complex.I) *
+                  PauliJordan.spatialInverseFourier h (-p)))) :=
+          (MeasureTheory.integral_neg_eq_self _ volume).symm
+      _ = _ := by
+          refine integral_congr_ae (ae_of_all _ fun p => ?_)
+          dsimp only
+          have hw : onShellEnergy m hm (-p) = onShellEnergy m hm p := by simp [onShellEnergy]
+          rw [hw, map_mul, Complex.conj_ofReal, map_mul, map_mul,
+            ← Complex.exp_conj, ← Complex.exp_conj, map_mul, map_mul,
+            Complex.conj_ofReal, Complex.conj_ofReal, Complex.conj_I,
+            PauliJordan.spatialInverseFourier_neg, Complex.conj_conj, inner_neg_left]
+          apply congrArg (fun w => ((1 / (2 * onShellEnergy m hm p) : ℝ) : ℂ) * w)
+          apply congrArg₂ (· * ·)
+          · apply congrArg Complex.exp; push_cast; ring
+          · apply congrArg (· * PauliJordan.spatialInverseFourier h p)
+            apply congrArg Complex.exp; push_cast; ring
+  have hint_fn (s : ℝ) : Integrable (fun p : Momentum =>
+      ((1 / (2 * onShellEnergy m hm p) : ℝ) : ℂ) *
+        (Complex.exp ((2 * Real.pi * s * onShellEnergy m hm p : ℝ) * Complex.I) *
+          (Complex.exp ((-2 * Real.pi * inner ℝ p x : ℝ) * Complex.I) *
+            PauliJordan.spatialInverseFourier h p))) := by
+    have hnorm_int : Integrable (fun p : Momentum => ‖PauliJordan.spatialInverseFourier h p‖) :=
+      (PauliJordan.spatialInverseFourier h).integrable.norm
+    have hcont : Continuous (fun p : Momentum =>
+        ((1 / (2 * onShellEnergy m hm p) : ℝ) : ℂ) *
+          (Complex.exp ((2 * Real.pi * s * onShellEnergy m hm p : ℝ) * Complex.I) *
+            (Complex.exp ((-2 * Real.pi * inner ℝ p x : ℝ) * Complex.I) *
+              PauliJordan.spatialInverseFourier h p))) := by
+      have hw : Continuous (onShellEnergy m hm) := (onShellEnergy_contDiff m hm).continuous
+      have h1 : Continuous (fun p : Momentum => ((1 / (2 * onShellEnergy m hm p) : ℝ) : ℂ)) :=
+        Complex.continuous_ofReal.comp
+          (continuous_const.div (continuous_const.mul hw) fun p =>
+            mul_ne_zero two_ne_zero (onShellEnergy_pos m hm p).ne')
+      have h2 : Continuous (fun p : Momentum =>
+          Complex.exp ((2 * Real.pi * s * onShellEnergy m hm p : ℝ) * Complex.I)) :=
+        Complex.continuous_exp.comp
+          ((Complex.continuous_ofReal.comp (continuous_const.mul hw)).mul continuous_const)
+      have h3 : Continuous (fun p : Momentum =>
+          Complex.exp ((-2 * Real.pi * inner ℝ p x : ℝ) * Complex.I)) := by fun_prop
+      exact h1.mul (h2.mul (h3.mul (PauliJordan.spatialInverseFourier h).continuous))
+    refine (hnorm_int.const_mul (1 / (2 * m))).mono' hcont.aestronglyMeasurable
+      (ae_of_all _ fun p => ?_)
+    rw [norm_mul, norm_mul, norm_mul, Complex.norm_real,
+      Complex.norm_exp_ofReal_mul_I, Complex.norm_exp_ofReal_mul_I, one_mul, one_mul,
+      Real.norm_of_nonneg
+        (one_div_nonneg.mpr (mul_nonneg two_pos.le (onShellEnergy_pos m hm p).le))]
+    have hle : m ≤ onShellEnergy m hm p := by
+      unfold onShellEnergy
+      exact Real.le_sqrt_of_sq_le (le_add_of_nonneg_left (sq_nonneg ‖p‖))
+    exact mul_le_mul_of_nonneg_right
+      (one_div_le_one_div_of_le (by positivity) (by linarith)) (norm_nonneg _)
+  have him : (PauliJordan.classicalSolution m hm h t x : ℂ) =
+      (-Complex.I) * (PauliJordan.classicalFourier m hm h (t, x) -
+        starRingEnd ℂ (PauliJordan.classicalFourier m hm h (t, x))) := by
+    rw [PauliJordan.classicalSolution, Complex.sub_conj]
+    push_cast
+    ring_nf
+    rw [Complex.I_sq]
+    ring
+  rw [him, hcf_conj, hcf]
+  have hint_neg : Integrable (fun p : Momentum =>
+      ((1 / (2 * onShellEnergy m hm p) : ℝ) : ℂ) *
+        (Complex.exp ((-2 * Real.pi * t * onShellEnergy m hm p : ℝ) * Complex.I) *
+          (Complex.exp ((-2 * Real.pi * inner ℝ p x : ℝ) * Complex.I) *
+            PauliJordan.spatialInverseFourier h p))) := by
+    simpa only [mul_neg, neg_mul] using hint_fn (-t)
+  rw [← integral_sub (hint_fn t) hint_neg, ← integral_const_mul, Real.fourier_eq']
+  refine integral_congr_ae (ae_of_all _ fun p => ?_)
+  dsimp only [sinOverOmega]
+  have hsin : Complex.exp ((2 * Real.pi * t * onShellEnergy m hm p : ℝ) * Complex.I) -
+      Complex.exp ((-2 * Real.pi * t * onShellEnergy m hm p : ℝ) * Complex.I) =
+      2 * Complex.I * (Real.sin (2 * Real.pi * t * onShellEnergy m hm p) : ℂ) := by
+    rw [Complex.ofReal_sin, Complex.sin]
+    have h1 : (-((2 * Real.pi * t * onShellEnergy m hm p : ℝ) : ℂ)) * Complex.I =
+        ((-2 * Real.pi * t * onShellEnergy m hm p : ℝ) : ℂ) * Complex.I := by push_cast; ring
+    rw [h1]
+    have hne : (2 : ℂ) * Complex.I ≠ 0 := mul_ne_zero two_ne_zero Complex.I_ne_zero
+    field_simp [hne]
+    ring_nf
+    rw [Complex.I_sq]
+    ring
+  have hsub :
+      ((1 / (2 * onShellEnergy m hm p) : ℝ) : ℂ) *
+          (Complex.exp ((2 * Real.pi * t * onShellEnergy m hm p : ℝ) * Complex.I) *
+            (Complex.exp ((-2 * Real.pi * inner ℝ p x : ℝ) * Complex.I) *
+              PauliJordan.spatialInverseFourier h p)) -
+        ((1 / (2 * onShellEnergy m hm p) : ℝ) : ℂ) *
+          (Complex.exp ((-2 * Real.pi * t * onShellEnergy m hm p : ℝ) * Complex.I) *
+            (Complex.exp ((-2 * Real.pi * inner ℝ p x : ℝ) * Complex.I) *
+              PauliJordan.spatialInverseFourier h p)) =
+      ((1 / (2 * onShellEnergy m hm p) : ℝ) : ℂ) *
+        ((Complex.exp ((2 * Real.pi * t * onShellEnergy m hm p : ℝ) * Complex.I) -
+          Complex.exp ((-2 * Real.pi * t * onShellEnergy m hm p : ℝ) * Complex.I)) *
+          (Complex.exp ((-2 * Real.pi * inner ℝ p x : ℝ) * Complex.I) *
+            PauliJordan.spatialInverseFourier h p)) := by ring
+  rw [hsub, hsin]
+  have hw_ne : (onShellEnergy m hm p : ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr (onShellEnergy_pos m hm p).ne'
+  have hexp_eq : Complex.exp (((-2 * Real.pi * inner ℝ p x : ℝ) : ℂ) * Complex.I) =
+      Complex.exp (-(2 * (Real.pi : ℂ) * (inner ℝ p x : ℂ) * Complex.I)) := by
+    apply congrArg Complex.exp; push_cast; ring
+  have hexp_rhs : Complex.exp (((-2 * Real.pi * inner ℝ p x : ℝ) : ℂ) * Complex.I) =
+      Complex.exp ((-2 * (Real.pi : ℂ) * (inner ℝ p x : ℂ)) * Complex.I) := by
+    apply congrArg Complex.exp; push_cast; ring
+  change -Complex.I *
+      (((1 / (2 * onShellEnergy m hm p) : ℝ) : ℂ) *
+        (2 * Complex.I * (Real.sin (2 * Real.pi * t * onShellEnergy m hm p) : ℂ) *
+          (Complex.exp (((-2 * Real.pi * inner ℝ p x : ℝ) : ℂ) * Complex.I) *
+            PauliJordan.spatialInverseFourier h p))) =
+    Complex.exp (((-2 * Real.pi * inner ℝ p x : ℝ) : ℂ) * Complex.I) *
+      (((Real.sin (2 * Real.pi * t * onShellEnergy m hm p) / onShellEnergy m hm p : ℝ) : ℂ) *
+        PauliJordan.spatialInverseFourier h p)
+  push_cast
+  field_simp [hw_ne]
+  ring_nf
+  rw [Complex.I_sq]
+  ring
+
+private theorem fieldJet_time_eq_fourier (m : ℝ) (hm : 0 < m)
+    (h : PauliJordan.SpatialSchwartz) (t : ℝ) (x : Momentum) :
+    (PauliJordan.fieldJet m hm h PauliJordan.timeDirection (t, x) : ℂ) =
+      FourierTransform.fourier
+        (fun p : Momentum => (cosTwoPiOmega m hm t p : ℂ) * PauliJordan.spatialInverseFourier h p)
+        x := by
+  have hfj_eq : PauliJordan.fieldJet m hm h PauliJordan.timeDirection (t, x) =
+      PauliJordan.timeVelocity m hm t (PauliJordan.reflectedTranslation x h) := by
+    have hd1 : HasDerivAt (fun s : ℝ => PauliJordan.classicalSolution m hm h s x)
+        (PauliJordan.fieldJet m hm h PauliJordan.timeDirection (t, x)) t := by
+      have hf := ((PauliJordan.contDiff_energyField m hm h).differentiable (by simp)
+        (t, x)).hasFDerivAt
+      have hpath : HasDerivAt (fun s : ℝ => (s, x)) PauliJordan.timeDirection t :=
+        (hasDerivAt_id' t).prodMk (hasDerivAt_const t x)
+      exact hf.comp_hasDerivAt t hpath
+    have hd2 : HasDerivAt (fun s : ℝ => PauliJordan.classicalSolution m hm h s x)
+        (PauliJordan.timeVelocity m hm t (PauliJordan.reflectedTranslation x h)) t := by
+      simpa only [PauliJordan.classicalSolution_eq_timeKernel] using
+        PauliJordan.hasDerivAt_timeKernel m hm (PauliJordan.reflectedTranslation x h) t
+    exact hd1.unique hd2
+  let J : ℂ := PauliJordan.timePhaseIntegral m hm t
+    (PauliJordan.timeMultiplier m hm
+      (PauliJordan.spatialInverseFourier (PauliJordan.reflectedTranslation x h)))
+  have hvel : PauliJordan.timeVelocity m hm t (PauliJordan.reflectedTranslation x h) = 2 * J.im :=
+    rfl
+  have hJ : J = ∫ p : Momentum,
+      ((Real.pi : ℂ) * Complex.I) *
+        (Complex.exp ((2 * Real.pi * t * onShellEnergy m hm p : ℝ) * Complex.I) *
+          (Complex.exp ((-2 * Real.pi * inner ℝ p x : ℝ) * Complex.I) *
+            PauliJordan.spatialInverseFourier h p)) := by
+    change (∫ p : Momentum,
+        PauliJordan.timePhase m hm t p *
+          PauliJordan.timeMultiplier m hm
+            (PauliJordan.spatialInverseFourier (PauliJordan.reflectedTranslation x h)) p
+        ∂(massShellMeasure m hm)) = _
+    rw [PauliJordan.integral_massShell_eq_density]
+    calc ∫ p : Momentum,
+          (1 / (2 * onShellEnergy m hm p) : ℝ) •
+            (PauliJordan.timePhase m hm t p *
+              PauliJordan.timeMultiplier m hm
+                (PauliJordan.spatialInverseFourier (PauliJordan.reflectedTranslation x h)) p)
+        = ∫ p : Momentum,
+            (1 / (2 * onShellEnergy m hm (-p)) : ℝ) •
+              (PauliJordan.timePhase m hm t (-p) *
+                PauliJordan.timeMultiplier m hm
+                  (PauliJordan.spatialInverseFourier (PauliJordan.reflectedTranslation x h)) (-p)) :=
+          (MeasureTheory.integral_neg_eq_self _ volume).symm
+      _ = _ := by
+          refine integral_congr_ae (ae_of_all _ fun p => ?_)
+          dsimp only
+          have hw : onShellEnergy m hm (-p) = onShellEnergy m hm p := by simp [onShellEnergy]
+          have hw_ne : (onShellEnergy m hm p : ℂ) ≠ 0 :=
+            Complex.ofReal_ne_zero.mpr (onShellEnergy_pos m hm p).ne'
+          rw [PauliJordan.timeMultiplier_apply, hw,
+            PauliJordan.spatialInverseFourier_reflectedTranslation, neg_neg,
+            PauliJordan.timePhase, hw, Real.fourierChar_apply, inner_neg_right,
+            real_inner_comm x p, Complex.real_smul]
+          have hexp : Complex.exp (((2 * Real.pi * -(inner ℝ x p) : ℝ) : ℂ) * Complex.I) =
+              Complex.exp (((-2 * Real.pi * inner ℝ x p : ℝ) : ℂ) * Complex.I) := by
+            apply congrArg Complex.exp; push_cast; ring
+          rw [hexp]
+          push_cast
+          field_simp [hw_ne]
+  have hJ_conj : starRingEnd ℂ J = ∫ p : Momentum,
+      (-((Real.pi : ℂ) * Complex.I)) *
+        (Complex.exp ((-2 * Real.pi * t * onShellEnergy m hm p : ℝ) * Complex.I) *
+          (Complex.exp ((-2 * Real.pi * inner ℝ p x : ℝ) * Complex.I) *
+            PauliJordan.spatialInverseFourier h p)) := by
+    rw [hJ, ← integral_conj]
+    calc ∫ p : Momentum,
+          starRingEnd ℂ (((Real.pi : ℂ) * Complex.I) *
+            (Complex.exp ((2 * Real.pi * t * onShellEnergy m hm p : ℝ) * Complex.I) *
+              (Complex.exp ((-2 * Real.pi * inner ℝ p x : ℝ) * Complex.I) *
+                PauliJordan.spatialInverseFourier h p)))
+        = ∫ p : Momentum,
+            starRingEnd ℂ (((Real.pi : ℂ) * Complex.I) *
+              (Complex.exp ((2 * Real.pi * t * onShellEnergy m hm (-p) : ℝ) * Complex.I) *
+                (Complex.exp ((-2 * Real.pi * inner ℝ (-p) x : ℝ) * Complex.I) *
+                  PauliJordan.spatialInverseFourier h (-p)))) :=
+          (MeasureTheory.integral_neg_eq_self _ volume).symm
+      _ = _ := by
+          refine integral_congr_ae (ae_of_all _ fun p => ?_)
+          dsimp only
+          have hw : onShellEnergy m hm (-p) = onShellEnergy m hm p := by simp [onShellEnergy]
+          rw [hw, map_mul, map_mul, Complex.conj_ofReal, Complex.conj_I,
+            map_mul, map_mul, ← Complex.exp_conj, ← Complex.exp_conj,
+            map_mul, map_mul, Complex.conj_ofReal, Complex.conj_ofReal, Complex.conj_I,
+            PauliJordan.spatialInverseFourier_neg, Complex.conj_conj, inner_neg_left]
+          have h1 : (Real.pi : ℂ) * -Complex.I = -((Real.pi : ℂ) * Complex.I) := by ring
+          rw [h1]
+          apply congrArg (fun w => -((Real.pi : ℂ) * Complex.I) * w)
+          apply congrArg₂ (· * ·)
+          · apply congrArg Complex.exp; push_cast; ring
+          · apply congrArg (· * PauliJordan.spatialInverseFourier h p)
+            apply congrArg Complex.exp; push_cast; ring
+  have hint_fn (c : ℂ) (s : ℝ) : Integrable (fun p : Momentum =>
+      c * (Complex.exp ((2 * Real.pi * s * onShellEnergy m hm p : ℝ) * Complex.I) *
+        (Complex.exp ((-2 * Real.pi * inner ℝ p x : ℝ) * Complex.I) *
+          PauliJordan.spatialInverseFourier h p))) := by
+    have hnorm_int : Integrable (fun p : Momentum => ‖PauliJordan.spatialInverseFourier h p‖) :=
+      (PauliJordan.spatialInverseFourier h).integrable.norm
+    have hcont : Continuous (fun p : Momentum =>
+        c * (Complex.exp ((2 * Real.pi * s * onShellEnergy m hm p : ℝ) * Complex.I) *
+          (Complex.exp ((-2 * Real.pi * inner ℝ p x : ℝ) * Complex.I) *
+            PauliJordan.spatialInverseFourier h p))) := by
+      have hw : Continuous (onShellEnergy m hm) := (onShellEnergy_contDiff m hm).continuous
+      have h2 : Continuous (fun p : Momentum =>
+          Complex.exp ((2 * Real.pi * s * onShellEnergy m hm p : ℝ) * Complex.I)) :=
+        Complex.continuous_exp.comp
+          ((Complex.continuous_ofReal.comp (continuous_const.mul hw)).mul continuous_const)
+      have h3 : Continuous (fun p : Momentum =>
+          Complex.exp ((-2 * Real.pi * inner ℝ p x : ℝ) * Complex.I)) := by fun_prop
+      exact continuous_const.mul (h2.mul (h3.mul (PauliJordan.spatialInverseFourier h).continuous))
+    refine (hnorm_int.const_mul ‖c‖).mono' hcont.aestronglyMeasurable (ae_of_all _ fun p => ?_)
+    rw [norm_mul, norm_mul, norm_mul, Complex.norm_exp_ofReal_mul_I,
+      Complex.norm_exp_ofReal_mul_I, one_mul, one_mul]
+  have him : (PauliJordan.fieldJet m hm h PauliJordan.timeDirection (t, x) : ℂ) =
+      (-Complex.I) * (J - starRingEnd ℂ J) := by
+    rw [hfj_eq, hvel, Complex.sub_conj]
+    push_cast
+    ring_nf
+    rw [Complex.I_sq]
+    ring
+  rw [him, hJ_conj, hJ]
+  have hint_neg : Integrable (fun p : Momentum =>
+      (-((Real.pi : ℂ) * Complex.I)) *
+        (Complex.exp ((-2 * Real.pi * t * onShellEnergy m hm p : ℝ) * Complex.I) *
+          (Complex.exp ((-2 * Real.pi * inner ℝ p x : ℝ) * Complex.I) *
+            PauliJordan.spatialInverseFourier h p))) := by
+    simpa only [mul_neg, neg_mul] using hint_fn (-((Real.pi : ℂ) * Complex.I)) (-t)
+  rw [← integral_sub (hint_fn ((Real.pi : ℂ) * Complex.I) t) hint_neg,
+    ← integral_const_mul, Real.fourier_eq']
+  refine integral_congr_ae (ae_of_all _ fun p => ?_)
+  dsimp only [cosTwoPiOmega]
+  have hcos : Complex.exp ((2 * Real.pi * t * onShellEnergy m hm p : ℝ) * Complex.I) +
+      Complex.exp ((-2 * Real.pi * t * onShellEnergy m hm p : ℝ) * Complex.I) =
+      2 * (Real.cos (2 * Real.pi * t * onShellEnergy m hm p) : ℂ) := by
+    rw [Complex.ofReal_cos, Complex.cos]
+    have h1 : (-((2 * Real.pi * t * onShellEnergy m hm p : ℝ) : ℂ)) * Complex.I =
+        ((-2 * Real.pi * t * onShellEnergy m hm p : ℝ) : ℂ) * Complex.I := by push_cast; ring
+    rw [h1]
+    ring
+  have hadd :
+      ((Real.pi : ℂ) * Complex.I) *
+          (Complex.exp ((2 * Real.pi * t * onShellEnergy m hm p : ℝ) * Complex.I) *
+            (Complex.exp ((-2 * Real.pi * inner ℝ p x : ℝ) * Complex.I) *
+              PauliJordan.spatialInverseFourier h p)) -
+        (-((Real.pi : ℂ) * Complex.I)) *
+          (Complex.exp ((-2 * Real.pi * t * onShellEnergy m hm p : ℝ) * Complex.I) *
+            (Complex.exp ((-2 * Real.pi * inner ℝ p x : ℝ) * Complex.I) *
+              PauliJordan.spatialInverseFourier h p)) =
+      ((Real.pi : ℂ) * Complex.I) *
+        ((Complex.exp ((2 * Real.pi * t * onShellEnergy m hm p : ℝ) * Complex.I) +
+          Complex.exp ((-2 * Real.pi * t * onShellEnergy m hm p : ℝ) * Complex.I)) *
+          (Complex.exp ((-2 * Real.pi * inner ℝ p x : ℝ) * Complex.I) *
+            PauliJordan.spatialInverseFourier h p)) := by ring
+  rw [hadd, hcos]
+  push_cast
+  ring_nf
+  rw [Complex.I_sq]
+  ring
+
+private theorem fieldJet_time_eq_zero_of_initial_ball (m : ℝ) (hm : 0 < m)
+    (h : PauliJordan.SpatialSchwartz) (t : ℝ) (x₀ : Momentum) {δ : ℝ} (hδ : 0 < δ)
+    (hzero : ∀ y ∈ Metric.closedBall x₀ (|t| + δ), h y = 0) :
+    PauliJordan.fieldJet m hm h PauliJordan.timeDirection (t, x₀) = 0 := by
+  have hd : HasDerivAt (fun s : ℝ => PauliJordan.classicalSolution m hm h s x₀)
+      (PauliJordan.fieldJet m hm h PauliJordan.timeDirection (t, x₀)) t := by
+    have hf := ((PauliJordan.contDiff_energyField m hm h).differentiable (by simp)
+      (t, x₀)).hasFDerivAt
+    have hpath : HasDerivAt (fun s : ℝ => (s, x₀)) PauliJordan.timeDirection t :=
+      (hasDerivAt_id' t).prodMk (hasDerivAt_const t x₀)
+    exact hf.comp_hasDerivAt t hpath
+  have hev : (fun s : ℝ => PauliJordan.classicalSolution m hm h s x₀) =ᶠ[𝓝 t] fun _ => 0 := by
+    filter_upwards [Metric.ball_mem_nhds t hδ] with s hs
+    rw [Metric.mem_ball, Real.dist_eq] at hs
+    refine PauliJordan.classicalSolution_eq_zero_of_initial_closedBall m hm h s x₀ fun y hy => ?_
+    apply hzero y
+    refine Metric.closedBall_subset_closedBall ?_ hy
+    have habs : |s| - |t| ≤ |s - t| := abs_sub_abs_le_abs_sub s t
+    linarith
+  exact hd.unique ((hasDerivAt_const t (0 : ℝ)).congr_of_eventuallyEq hev)
+
+private theorem spatialGenerator_eq_zero_of_ball (m : ℝ) (h : PauliJordan.SpatialSchwartz)
+    (x₀ : Momentum) {δ : ℝ} (hδ : 0 < δ) (hzero : ∀ y ∈ Metric.closedBall x₀ δ, h y = 0) :
+    PauliJordan.spatialGenerator m h x₀ = 0 := by
+  have hev : (h : Momentum → ℝ) =ᶠ[𝓝 x₀] fun _ => 0 :=
+    Filter.eventually_of_mem (Metric.closedBall_mem_nhds x₀ hδ) hzero
+  have hcoord (i : Fin 3) :
+      PauliJordan.spatialCoordinateDeriv i (PauliJordan.spatialCoordinateDeriv i h) x₀ = 0 := by
+    have hev1 : (PauliJordan.spatialCoordinateDeriv i h : Momentum → ℝ) =ᶠ[𝓝 x₀] fun _ => 0 := by
+      filter_upwards [Metric.ball_mem_nhds x₀ hδ] with y hy
+      have hevy : (h : Momentum → ℝ) =ᶠ[𝓝 y] fun _ => 0 :=
+        Filter.eventually_of_mem
+          (Filter.mem_of_superset (Metric.isOpen_ball.mem_nhds hy) Metric.ball_subset_closedBall)
+          hzero
+      change fderiv ℝ (h : Momentum → ℝ) y (EuclideanSpace.single i (1 : ℝ)) = 0
+      rw [hevy.fderiv_eq, fderiv_const_apply, _root_.zero_apply]
+    change fderiv ℝ (PauliJordan.spatialCoordinateDeriv i h : Momentum → ℝ) x₀
+      (EuclideanSpace.single i (1 : ℝ)) = 0
+    rw [hev1.fderiv_eq, fderiv_const_apply, _root_.zero_apply]
+  have h0 : h x₀ = 0 := hzero x₀ (Metric.mem_closedBall_self hδ.le)
+  change (PauliJordan.spatialLaplacian h) x₀ - (2 * Real.pi * m) ^ 2 * h x₀ = 0
+  rw [PauliJordan.spatialLaplacian_eq_sum]
+  simp only [Fin.sum_univ_three, add_apply, hcoord, h0]
+  ring
+
+private theorem fourierInv_classicalSolution_of_compact (m : ℝ) (hm : 0 < m)
+    (h : PauliJordan.SpatialSchwartz) (hcomp : HasCompactSupport (h : Momentum → ℝ))
+    (t : ℝ) (p : Momentum) :
+    FourierTransform.fourierInv
+        (fun x : Momentum => (PauliJordan.classicalSolution m hm h t x : ℂ)) p =
+      (sinOverOmega m hm t p : ℂ) * PauliJordan.spatialInverseFourier h p := by
+  let K : Momentum → ℂ := fun q =>
+    (sinOverOmega m hm t q : ℂ) * PauliJordan.spatialInverseFourier h q
+  have hK_cont : Continuous K := by
+    have hw : Continuous (onShellEnergy m hm) := (onShellEnergy_contDiff m hm).continuous
+    have hs : Continuous (sinOverOmega m hm t) :=
+      (Real.continuous_sin.comp (continuous_const.mul hw)).div hw
+        fun q => (onShellEnergy_pos m hm q).ne'
+    exact (Complex.continuous_ofReal.comp hs).mul (PauliJordan.spatialInverseFourier h).continuous
+  have hK_int : Integrable K := by
+    refine ((PauliJordan.spatialInverseFourier h).integrable.norm.const_mul m⁻¹).mono'
+      hK_cont.aestronglyMeasurable (ae_of_all _ fun q => ?_)
+    dsimp only [K, sinOverOmega]
+    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_div,
+      abs_of_pos (onShellEnergy_pos m hm q)]
+    have hle : m ≤ onShellEnergy m hm q := by
+      unfold onShellEnergy
+      exact Real.le_sqrt_of_sq_le (le_add_of_nonneg_left (sq_nonneg ‖q‖))
+    have hsin : |Real.sin (2 * Real.pi * t * onShellEnergy m hm q)| ≤ 1 := Real.abs_sin_le_one _
+    have hdiv : |Real.sin (2 * Real.pi * t * onShellEnergy m hm q)| / onShellEnergy m hm q ≤ m⁻¹ := by
+      rw [div_eq_mul_inv]
+      calc |Real.sin (2 * Real.pi * t * onShellEnergy m hm q)| * (onShellEnergy m hm q)⁻¹
+          ≤ 1 * (onShellEnergy m hm q)⁻¹ :=
+            mul_le_mul_of_nonneg_right hsin (inv_nonneg.mpr (onShellEnergy_pos m hm q).le)
+        _ = (onShellEnergy m hm q)⁻¹ := one_mul _
+        _ ≤ m⁻¹ := inv_anti₀ hm hle
+    exact mul_le_mul_of_nonneg_right hdiv (norm_nonneg _)
+  have hFK : FourierTransform.fourier K =
+      fun x : Momentum => (PauliJordan.classicalSolution m hm h t x : ℂ) := by
+    funext x
+    exact (classicalSolution_eq_fourier m hm h t x).symm
+  have hFK_comp : HasCompactSupport (FourierTransform.fourier K) := by
+    obtain ⟨R, hR⟩ := hcomp.isCompact.isBounded.subset_closedBall (0 : Momentum)
+    let R0 : ℝ := max R 0
+    refine HasCompactSupport.of_support_subset_isCompact
+      (isCompact_closedBall (0 : Momentum) (R0 + |t|)) fun x hx => ?_
+    rw [hFK, Function.mem_support] at hx
+    by_contra hnot
+    rw [Metric.mem_closedBall, dist_zero_right, not_le] at hnot
+    have hzero : PauliJordan.classicalSolution m hm h t x = 0 := by
+      refine PauliJordan.classicalSolution_eq_zero_of_initial_closedBall m hm h t x fun y hy => ?_
+      by_contra hne
+      have hyR : dist y 0 ≤ R := hR (subset_tsupport _ hne)
+      rw [dist_zero_right] at hyR
+      rw [Metric.mem_closedBall, dist_eq_norm] at hy
+      have htri : ‖x‖ ≤ ‖y‖ + ‖y - x‖ := by
+        calc ‖x‖ = ‖y - (y - x)‖ := by abel_nf
+          _ ≤ ‖y‖ + ‖y - x‖ := norm_sub_le _ _
+      have hR0 : R ≤ R0 := le_max_left R 0
+      linarith
+    exact hx (by rw [hzero]; rfl)
+  have hFK_cont : Continuous (FourierTransform.fourier K) :=
+    VectorFourier.fourierIntegral_continuous Real.continuous_fourierChar continuous_inner hK_int
+  have hFK_int : Integrable (FourierTransform.fourier K) :=
+    hFK_cont.integrable_of_hasCompactSupport hFK_comp
+  have hinv := congrFun (hK_cont.fourierInv_fourier_eq hK_int hFK_int) p
+  rw [hFK] at hinv
+  exact hinv
+
+private theorem integrable_classicalSolution_of_compact (m : ℝ) (hm : 0 < m)
+    (h : PauliJordan.SpatialSchwartz) (hcomp : HasCompactSupport (h : Momentum → ℝ)) (t : ℝ) :
+    Integrable (fun x : Momentum => (PauliJordan.classicalSolution m hm h t x : ℂ)) := by
+  let K : Momentum → ℂ := fun q =>
+    (sinOverOmega m hm t q : ℂ) * PauliJordan.spatialInverseFourier h q
+  have hK_cont : Continuous K := by
+    have hw : Continuous (onShellEnergy m hm) := (onShellEnergy_contDiff m hm).continuous
+    have hs : Continuous (sinOverOmega m hm t) :=
+      (Real.continuous_sin.comp (continuous_const.mul hw)).div hw
+        fun q => (onShellEnergy_pos m hm q).ne'
+    exact (Complex.continuous_ofReal.comp hs).mul (PauliJordan.spatialInverseFourier h).continuous
+  have hK_int : Integrable K := by
+    refine ((PauliJordan.spatialInverseFourier h).integrable.norm.const_mul m⁻¹).mono'
+      hK_cont.aestronglyMeasurable (ae_of_all _ fun q => ?_)
+    dsimp only [K, sinOverOmega]
+    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_div,
+      abs_of_pos (onShellEnergy_pos m hm q)]
+    have hle : m ≤ onShellEnergy m hm q := by
+      unfold onShellEnergy
+      exact Real.le_sqrt_of_sq_le (le_add_of_nonneg_left (sq_nonneg ‖q‖))
+    have hdiv : |Real.sin (2 * Real.pi * t * onShellEnergy m hm q)| / onShellEnergy m hm q ≤ m⁻¹ := by
+      rw [div_eq_mul_inv]
+      calc |Real.sin (2 * Real.pi * t * onShellEnergy m hm q)| * (onShellEnergy m hm q)⁻¹
+          ≤ 1 * (onShellEnergy m hm q)⁻¹ :=
+            mul_le_mul_of_nonneg_right (Real.abs_sin_le_one _)
+              (inv_nonneg.mpr (onShellEnergy_pos m hm q).le)
+        _ = (onShellEnergy m hm q)⁻¹ := one_mul _
+        _ ≤ m⁻¹ := inv_anti₀ hm hle
+    exact mul_le_mul_of_nonneg_right hdiv (norm_nonneg _)
+  have hFK : FourierTransform.fourier K =
+      fun x : Momentum => (PauliJordan.classicalSolution m hm h t x : ℂ) := by
+    funext x
+    exact (classicalSolution_eq_fourier m hm h t x).symm
+  have hFK_cont : Continuous (fun x : Momentum => (PauliJordan.classicalSolution m hm h t x : ℂ)) := by
+    rw [← hFK]
+    exact VectorFourier.fourierIntegral_continuous Real.continuous_fourierChar continuous_inner hK_int
+  obtain ⟨R, hR⟩ := hcomp.isCompact.isBounded.subset_closedBall (0 : Momentum)
+  let R0 : ℝ := max R 0
+  refine hFK_cont.integrable_of_hasCompactSupport
+    (HasCompactSupport.of_support_subset_isCompact
+      (isCompact_closedBall (0 : Momentum) (R0 + |t|)) fun x hx => ?_)
+  rw [Function.mem_support] at hx
+  by_contra hnot
+  rw [Metric.mem_closedBall, dist_zero_right, not_le] at hnot
+  have hzero : PauliJordan.classicalSolution m hm h t x = 0 := by
+    refine PauliJordan.classicalSolution_eq_zero_of_initial_closedBall m hm h t x fun y hy => ?_
+    by_contra hne
+    have hyR : dist y 0 ≤ R := hR (subset_tsupport _ hne)
+    rw [Metric.mem_closedBall] at hy
+    have htri := dist_triangle x y 0
+    rw [dist_comm x y, dist_zero_right] at htri
+    have hR0 : R ≤ R0 := le_max_left R 0
+    linarith
+  exact hx (by rw [hzero, Complex.ofReal_zero])
+
+private theorem integrable_fieldJet_time_of_compact (m : ℝ) (hm : 0 < m)
+    (h : PauliJordan.SpatialSchwartz) (hcomp : HasCompactSupport (h : Momentum → ℝ)) (t : ℝ) :
+    Integrable (fun x : Momentum =>
+      (PauliJordan.fieldJet m hm h PauliJordan.timeDirection (t, x) : ℂ)) := by
+  let K : Momentum → ℂ := fun q =>
+    (cosTwoPiOmega m hm t q : ℂ) * PauliJordan.spatialInverseFourier h q
+  have hK_cont : Continuous K := by
+    have hw : Continuous (onShellEnergy m hm) := (onShellEnergy_contDiff m hm).continuous
+    have hc : Continuous (cosTwoPiOmega m hm t) :=
+      continuous_const.mul (Real.continuous_cos.comp (continuous_const.mul hw))
+    exact (Complex.continuous_ofReal.comp hc).mul (PauliJordan.spatialInverseFourier h).continuous
+  have hK_int : Integrable K := by
+    refine ((PauliJordan.spatialInverseFourier h).integrable.norm.const_mul (2 * Real.pi)).mono'
+      hK_cont.aestronglyMeasurable (ae_of_all _ fun q => ?_)
+    dsimp only [K, cosTwoPiOmega]
+    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_mul,
+      abs_of_pos (by positivity : (0 : ℝ) < 2 * Real.pi)]
+    have hcos : |Real.cos (2 * Real.pi * t * onShellEnergy m hm q)| ≤ 1 := Real.abs_cos_le_one _
+    exact mul_le_mul_of_nonneg_right (by nlinarith [Real.pi_pos]) (norm_nonneg _)
+  have hFK : FourierTransform.fourier K =
+      fun x : Momentum => (PauliJordan.fieldJet m hm h PauliJordan.timeDirection (t, x) : ℂ) := by
+    funext x
+    exact (fieldJet_time_eq_fourier m hm h t x).symm
+  have hFK_cont : Continuous (fun x : Momentum =>
+      (PauliJordan.fieldJet m hm h PauliJordan.timeDirection (t, x) : ℂ)) := by
+    rw [← hFK]
+    exact VectorFourier.fourierIntegral_continuous Real.continuous_fourierChar continuous_inner hK_int
+  obtain ⟨R, hR⟩ := hcomp.isCompact.isBounded.subset_closedBall (0 : Momentum)
+  let R0 : ℝ := max R 0
+  refine hFK_cont.integrable_of_hasCompactSupport
+    (HasCompactSupport.of_support_subset_isCompact
+      (isCompact_closedBall (0 : Momentum) (R0 + |t| + 1)) fun x hx => ?_)
+  rw [Function.mem_support] at hx
+  by_contra hnot
+  rw [Metric.mem_closedBall, dist_zero_right, not_le] at hnot
+  have hzero : PauliJordan.fieldJet m hm h PauliJordan.timeDirection (t, x) = 0 := by
+    refine fieldJet_time_eq_zero_of_initial_ball m hm h t x (δ := 1 / 2) (by norm_num) fun y hy => ?_
+    by_contra hne
+    have hyR : dist y 0 ≤ R := hR (subset_tsupport _ hne)
+    rw [Metric.mem_closedBall] at hy
+    have htri := dist_triangle x y 0
+    rw [dist_comm x y, dist_zero_right] at htri
+    have hR0 : R ≤ R0 := le_max_left R 0
+    linarith
+  exact hx (by rw [hzero, Complex.ofReal_zero])
+
+private theorem fourierInv_fieldJet_time_of_compact (m : ℝ) (hm : 0 < m)
+    (h : PauliJordan.SpatialSchwartz) (hcomp : HasCompactSupport (h : Momentum → ℝ))
+    (t : ℝ) (p : Momentum) :
+    FourierTransform.fourierInv
+        (fun x : Momentum => (PauliJordan.fieldJet m hm h PauliJordan.timeDirection (t, x) : ℂ)) p =
+      (cosTwoPiOmega m hm t p : ℂ) * PauliJordan.spatialInverseFourier h p := by
+  let K : Momentum → ℂ := fun q =>
+    (cosTwoPiOmega m hm t q : ℂ) * PauliJordan.spatialInverseFourier h q
+  have hK_cont : Continuous K := by
+    have hw : Continuous (onShellEnergy m hm) := (onShellEnergy_contDiff m hm).continuous
+    have hc : Continuous (cosTwoPiOmega m hm t) :=
+      continuous_const.mul (Real.continuous_cos.comp (continuous_const.mul hw))
+    exact (Complex.continuous_ofReal.comp hc).mul (PauliJordan.spatialInverseFourier h).continuous
+  have hK_int : Integrable K := by
+    refine ((PauliJordan.spatialInverseFourier h).integrable.norm.const_mul (2 * Real.pi)).mono'
+      hK_cont.aestronglyMeasurable (ae_of_all _ fun q => ?_)
+    dsimp only [K, cosTwoPiOmega]
+    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_mul,
+      abs_of_pos (by positivity : (0 : ℝ) < 2 * Real.pi)]
+    have hcos : |Real.cos (2 * Real.pi * t * onShellEnergy m hm q)| ≤ 1 := Real.abs_cos_le_one _
+    exact mul_le_mul_of_nonneg_right
+      (by nlinarith [Real.pi_pos]) (norm_nonneg _)
+  have hFK : FourierTransform.fourier K =
+      fun x : Momentum => (PauliJordan.fieldJet m hm h PauliJordan.timeDirection (t, x) : ℂ) := by
+    funext x
+    exact (fieldJet_time_eq_fourier m hm h t x).symm
+  have hFK_comp : HasCompactSupport (FourierTransform.fourier K) := by
+    obtain ⟨R, hR⟩ := hcomp.isCompact.isBounded.subset_closedBall (0 : Momentum)
+    let R0 : ℝ := max R 0
+    refine HasCompactSupport.of_support_subset_isCompact
+      (isCompact_closedBall (0 : Momentum) (R0 + |t| + 1)) fun x hx => ?_
+    rw [hFK, Function.mem_support] at hx
+    by_contra hnot
+    rw [Metric.mem_closedBall, dist_zero_right, not_le] at hnot
+    have hzero : PauliJordan.fieldJet m hm h PauliJordan.timeDirection (t, x) = 0 := by
+      refine fieldJet_time_eq_zero_of_initial_ball m hm h t x (δ := 1 / 2) (by norm_num) fun y hy => ?_
+      by_contra hne
+      have hyR : dist y 0 ≤ R := hR (subset_tsupport _ hne)
+      rw [dist_zero_right] at hyR
+      rw [Metric.mem_closedBall, dist_eq_norm] at hy
+      have htri : ‖x‖ ≤ ‖y‖ + ‖y - x‖ := by
+        calc ‖x‖ = ‖y - (y - x)‖ := by abel_nf
+          _ ≤ ‖y‖ + ‖y - x‖ := norm_sub_le _ _
+      have hR0 : R ≤ R0 := le_max_left R 0
+      linarith
+    exact hx (by rw [hzero]; rfl)
+  have hFK_cont : Continuous (FourierTransform.fourier K) := by
+    rw [hFK]
+    exact Complex.continuous_ofReal.comp
+      ((PauliJordan.contDiff_fieldJet m hm h PauliJordan.timeDirection).continuous.comp
+        (continuous_const.prodMk continuous_id))
+  have hFK_int : Integrable (FourierTransform.fourier K) :=
+    hFK_cont.integrable_of_hasCompactSupport hFK_comp
+  have hinv := congrFun (hK_cont.fourierInv_fourier_eq hK_int hFK_int) p
+  rw [hFK] at hinv
+  exact hinv
+
+private theorem exists_testFn_of_compact_cauchy (m : ℝ) (hm : 0 < m)
+    (fld mom : PauliJordan.SpatialSchwartz) {R ε : ℝ} (hR : 0 < R) (hε : 0 < ε)
+    (hfldR : Function.support (fld : Momentum → ℝ) ⊆ Metric.closedBall 0 R)
+    (hmomR : Function.support (mom : Momentum → ℝ) ⊆ Metric.closedBall 0 R) :
+    ∃ g : SchwartzSpace4,
+      (∀ z : Position, g z ≠ 0 →
+        |z 0| ≤ ε / 2 ∧
+          ∃ y ∈ Metric.closedBall (massShellCoordinates z).2 ε,
+            fld y ≠ 0 ∨ mom y ≠ 0) ∧
+      cauchyField m hm g = fld ∧
+      cauchyMom m hm g = mom := by
+  have hfld_comp : HasCompactSupport (fld : Momentum → ℝ) :=
+    HasCompactSupport.of_support_subset_isCompact (isCompact_closedBall 0 R) hfldR
+  have hmom_comp : HasCompactSupport (mom : Momentum → ℝ) :=
+    HasCompactSupport.of_support_subset_isCompact (isCompact_closedBall 0 R) hmomR
+  have hgen_comp : HasCompactSupport (PauliJordan.spatialGenerator m fld : Momentum → ℝ) := by
+    refine HasCompactSupport.of_support_subset_isCompact
+      (isCompact_closedBall (0 : Momentum) (R + 1)) fun x hx => ?_
+    rw [Function.mem_support] at hx
+    by_contra hnot
+    rw [Metric.mem_closedBall, dist_zero_right, not_le] at hnot
+    have hz : PauliJordan.spatialGenerator m fld x = 0 := by
+      refine spatialGenerator_eq_zero_of_ball m fld x (δ := 1 / 2) (by norm_num) fun y hy => ?_
+      by_contra hne
+      have hyR : ‖y‖ ≤ R := by
+        simpa only [Metric.mem_closedBall, dist_zero_right] using hfldR hne
+      rw [Metric.mem_closedBall, dist_eq_norm] at hy
+      have htri : ‖x‖ ≤ ‖y‖ + ‖y - x‖ := by
+        calc ‖x‖ = ‖y - (y - x)‖ := by abel_nf
+          _ ≤ ‖y‖ + ‖y - x‖ := norm_sub_le _ _
+      linarith
+    exact hx hz
+  let chi : ℝ → ℝ := fun t => Real.smoothTransition ((t + ε / 2) / ε)
+  have hchi_smooth : ContDiff ℝ ∞ chi := by
+    have hlin : ContDiff ℝ ∞ (fun t : ℝ => (t + ε / 2) / ε) :=
+      (contDiff_id.add contDiff_const).div_const ε
+    exact Real.smoothTransition.contDiff.comp hlin
+  have hchi'_smooth : ContDiff ℝ ∞ (deriv chi) :=
+    (contDiff_infty_iff_deriv.mp hchi_smooth).2
+  have hchi''_smooth : ContDiff ℝ ∞ (deriv (deriv chi)) :=
+    (contDiff_infty_iff_deriv.mp hchi'_smooth).2
+  have hchi_zero : ∀ t : ℝ, t ≤ -(ε / 2) → chi t = 0 := fun t ht =>
+    Real.smoothTransition.zero_of_nonpos (div_nonpos_of_nonpos_of_nonneg (by linarith) hε.le)
+  have hchi_one : ∀ t : ℝ, ε / 2 ≤ t → chi t = 1 := fun t ht =>
+    Real.smoothTransition.one_of_one_le ((one_le_div hε).mpr (by linarith))
+  have hchi'_zero_of_abs : ∀ t : ℝ, ε / 2 < |t| → deriv chi t = 0 := by
+    intro t ht
+    rcases lt_or_gt_of_ne (show t ≠ 0 by intro h0; rw [h0, abs_zero] at ht; linarith) with hlt | hgt
+    · have ht' : t < -(ε / 2) := by rwa [abs_of_neg hlt, lt_neg] at ht
+      have hev : chi =ᶠ[𝓝 t] fun _ => 0 := by
+        filter_upwards [Iio_mem_nhds ht'] with s hs
+        exact hchi_zero s hs.le
+      rw [hev.deriv_eq, deriv_const]
+    · have ht' : ε / 2 < t := by rwa [abs_of_pos hgt] at ht
+      have hev : chi =ᶠ[𝓝 t] fun _ => 1 := by
+        filter_upwards [Ioi_mem_nhds ht'] with s hs
+        exact hchi_one s hs.le
+      rw [hev.deriv_eq, deriv_const]
+  have hchi''_zero_of_abs : ∀ t : ℝ, ε / 2 < |t| → deriv (deriv chi) t = 0 := by
+    intro t ht
+    have hopen : IsOpen {s : ℝ | ε / 2 < |s|} := isOpen_lt continuous_const continuous_abs
+    have hev : deriv chi =ᶠ[𝓝 t] fun _ => 0 :=
+      Filter.eventually_of_mem (hopen.mem_nhds ht) hchi'_zero_of_abs
+    rw [hev.deriv_eq, deriv_const]
+  let u : ℝ × Momentum → ℝ := fun q =>
+    (1 / (2 * Real.pi)) *
+      (PauliJordan.fieldJet m hm fld PauliJordan.timeDirection q +
+        PauliJordan.classicalSolution m hm mom q.1 q.2)
+  let v : ℝ × Momentum → ℝ := fun q =>
+    (1 / (2 * Real.pi)) *
+      (PauliJordan.classicalSolution m hm (PauliJordan.spatialGenerator m fld) q.1 q.2 +
+        PauliJordan.fieldJet m hm mom PauliJordan.timeDirection q)
+  have hu_smooth : ContDiff ℝ ∞ u :=
+    contDiff_const.mul ((PauliJordan.contDiff_fieldJet m hm fld PauliJordan.timeDirection).add
+      (PauliJordan.contDiff_classicalSolution m hm mom))
+  have hv_smooth : ContDiff ℝ ∞ v :=
+    contDiff_const.mul ((PauliJordan.contDiff_classicalSolution m hm
+      (PauliJordan.spatialGenerator m fld)).add
+      (PauliJordan.contDiff_fieldJet m hm mom PauliJordan.timeDirection))
+  let gRaw : Position → ℝ := fun z =>
+    let q := massShellCoordinates z
+    canonicalWaveScale * (deriv (deriv chi) q.1 * u q + 2 * deriv chi q.1 * v q)
+  have hg_smooth : ContDiff ℝ ∞ gRaw := by
+    have hmc : ContDiff ℝ ∞ (massShellCoordinates : Position → ℝ × Momentum) :=
+      massShellCoordinates.contDiff
+    have hq1 : ContDiff ℝ ∞ (fun z : Position => (massShellCoordinates z).1) :=
+      contDiff_fst.comp hmc
+    exact contDiff_const.mul
+      (((hchi''_smooth.comp hq1).mul (hu_smooth.comp hmc)).add
+        ((contDiff_const.mul (hchi'_smooth.comp hq1)).mul (hv_smooth.comp hmc)))
+  have hg_prop : ∀ z : Position, gRaw z ≠ 0 →
+      |z 0| ≤ ε / 2 ∧
+        ∃ y ∈ Metric.closedBall (massShellCoordinates z).2 ε,
+          fld y ≠ 0 ∨ mom y ≠ 0 := by
+    intro z hz
+    have hq1_eq : (massShellCoordinates z).1 = z 0 := rfl
+    have ht_le : |z 0| ≤ ε / 2 := by
+      by_contra hnot
+      rw [not_le] at hnot
+      have h1 : deriv chi (massShellCoordinates z).1 = 0 :=
+        hchi'_zero_of_abs _ (by rwa [hq1_eq])
+      have h2 : deriv (deriv chi) (massShellCoordinates z).1 = 0 :=
+        hchi''_zero_of_abs _ (by rwa [hq1_eq])
+      apply hz
+      dsimp only [gRaw]
+      rw [h1, h2]
+      ring
+    refine ⟨ht_le, ?_⟩
+    by_contra hno
+    push Not at hno
+    let t0 : ℝ := (massShellCoordinates z).1
+    let x0 : Momentum := (massShellCoordinates z).2
+    have ht0 : |t0| ≤ ε / 2 := by dsimp only [t0]; rwa [hq1_eq]
+    have hzero_fld : ∀ y ∈ Metric.closedBall x0 (|t0| + ε / 4), fld y = 0 := fun y hy =>
+      (hno y (Metric.closedBall_subset_closedBall (by linarith) hy)).1
+    have hzero_mom : ∀ y ∈ Metric.closedBall x0 (|t0| + ε / 4), mom y = 0 := fun y hy =>
+      (hno y (Metric.closedBall_subset_closedBall (by linarith) hy)).2
+    have h1 : PauliJordan.fieldJet m hm fld PauliJordan.timeDirection (t0, x0) = 0 :=
+      fieldJet_time_eq_zero_of_initial_ball m hm fld t0 x0 (by positivity) hzero_fld
+    have h2 : PauliJordan.classicalSolution m hm mom t0 x0 = 0 :=
+      PauliJordan.classicalSolution_eq_zero_of_initial_closedBall m hm mom t0 x0 fun y hy =>
+        hzero_mom y (Metric.closedBall_subset_closedBall (by linarith) hy)
+    have h3 : PauliJordan.fieldJet m hm mom PauliJordan.timeDirection (t0, x0) = 0 :=
+      fieldJet_time_eq_zero_of_initial_ball m hm mom t0 x0 (by positivity) hzero_mom
+    have h4 : PauliJordan.classicalSolution m hm (PauliJordan.spatialGenerator m fld) t0 x0 = 0 := by
+      refine PauliJordan.classicalSolution_eq_zero_of_initial_closedBall m hm _ t0 x0 fun y hy => ?_
+      refine spatialGenerator_eq_zero_of_ball m fld y (δ := ε / 4) (by positivity) fun w hw => ?_
+      apply (hno w ?_).1
+      rw [Metric.mem_closedBall] at hy hw ⊢
+      exact (dist_triangle w y x0).trans (by linarith)
+    apply hz
+    dsimp only [gRaw, u, v]
+    change canonicalWaveScale *
+        (deriv (deriv chi) t0 * ((1 / (2 * Real.pi)) *
+            (PauliJordan.fieldJet m hm fld PauliJordan.timeDirection (t0, x0) +
+              PauliJordan.classicalSolution m hm mom t0 x0)) +
+          2 * deriv chi t0 * ((1 / (2 * Real.pi)) *
+            (PauliJordan.classicalSolution m hm (PauliJordan.spatialGenerator m fld) t0 x0 +
+              PauliJordan.fieldJet m hm mom PauliJordan.timeDirection (t0, x0)))) = 0
+    rw [h1, h2, h3, h4]
+    ring
+  have hg_comp : HasCompactSupport gRaw := by
+    refine HasCompactSupport.of_support_subset_isCompact
+      (isCompact_closedBall (0 : Position) (R + 2 * ε)) fun z hz => ?_
+    obtain ⟨ht, y, hy, hne⟩ := hg_prop z hz
+    have hyR : ‖y‖ ≤ R := by
+      rcases hne with hne | hne
+      · simpa only [Metric.mem_closedBall, dist_zero_right] using hfldR hne
+      · simpa only [Metric.mem_closedBall, dist_zero_right] using hmomR hne
+    rw [Metric.mem_closedBall, dist_eq_norm] at hy
+    have hx_le : ‖(massShellCoordinates z).2‖ ≤ R + ε := by
+      calc ‖(massShellCoordinates z).2‖
+          = ‖y - (y - (massShellCoordinates z).2)‖ := by abel_nf
+        _ ≤ ‖y‖ + ‖y - (massShellCoordinates z).2‖ := norm_sub_le _ _
+        _ ≤ R + ε := by linarith
+    rw [Metric.mem_closedBall, dist_zero_right]
+    have hsq : ‖z‖ ^ 2 ≤ (R + 2 * ε) ^ 2 := by
+      rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_four]
+      have hxsq : ‖(massShellCoordinates z).2‖ ^ 2 =
+          |z 1| ^ 2 + |z 2| ^ 2 + |z 3| ^ 2 := by
+        rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_three]
+        simp only [Real.norm_eq_abs]
+        rfl
+      have h1 : |z 1| ^ 2 + |z 2| ^ 2 + |z 3| ^ 2 ≤ (R + ε) ^ 2 := by
+        rw [← hxsq]
+        exact pow_le_pow_left₀ (norm_nonneg _) hx_le 2
+      have h0 : |z 0| ^ 2 ≤ (ε / 2) ^ 2 := pow_le_pow_left₀ (abs_nonneg _) ht 2
+      simp only [Real.norm_eq_abs]
+      nlinarith
+    exact le_of_sq_le_sq hsq (by positivity)
+  let g : SchwartzSpace4 := hg_comp.toSchwartzMap hg_smooth
+  have hg_coe (z : Position) : g z = gRaw z := rfl
+  have hmsr (p : Momentum) : massShellRestrictionFn m hm g p =
+      (canonicalWaveScale : ℂ) *
+        (PauliJordan.spatialInverseFourier mom p -
+          2 * (Real.pi : ℂ) * Complex.I * (onShellEnergy m hm p : ℂ) *
+            PauliJordan.spatialInverseFourier fld p) := by
+    rw [PauliJordan.restriction_eq_integral_oscillatorySlice]
+    let om : ℝ := onShellEnergy m hm p
+    let fldH : ℂ := PauliJordan.spatialInverseFourier fld p
+    let momH : ℂ := PauliJordan.spatialInverseFourier mom p
+    let uHat : ℝ → ℂ := fun t =>
+      (Real.cos (2 * Real.pi * t * om) : ℂ) * fldH +
+        ((Real.sin (2 * Real.pi * t * om) / (2 * Real.pi * om) : ℝ) : ℂ) * momH
+    let vHat : ℝ → ℂ := fun t =>
+      ((-2 * Real.pi * om * Real.sin (2 * Real.pi * t * om) : ℝ) : ℂ) * fldH +
+        (Real.cos (2 * Real.pi * t * om) : ℂ) * momH
+    have huHat_eq (t : ℝ) :
+        FourierTransform.fourierInv (fun x : Momentum => (u (t, x) : ℂ)) p = uHat t := by
+      have h1_int : Integrable (fun x : Momentum =>
+          (PauliJordan.fieldJet m hm fld PauliJordan.timeDirection (t, x) : ℂ)) :=
+        integrable_fieldJet_time_of_compact m hm fld hfld_comp t
+      have h2_int : Integrable (fun x : Momentum =>
+          (PauliJordan.classicalSolution m hm mom t x : ℂ)) :=
+        integrable_classicalSolution_of_compact m hm mom hmom_comp t
+      have hfun : (fun x : Momentum => (u (t, x) : ℂ)) =
+          fun x => ((1 / (2 * Real.pi) : ℝ) : ℂ) *
+            ((PauliJordan.fieldJet m hm fld PauliJordan.timeDirection (t, x) : ℂ) +
+              (PauliJordan.classicalSolution m hm mom t x : ℂ)) := by
+        funext x; dsimp only [u]; push_cast; rfl
+      rw [hfun, Real.fourierInv_eq']
+      simp_rw [smul_eq_mul]
+      have hlin_int :
+          (∫ x : Momentum,
+              Complex.exp ((2 * Real.pi * inner ℝ x p : ℝ) * Complex.I) *
+                (((1 / (2 * Real.pi) : ℝ) : ℂ) *
+                  ((PauliJordan.fieldJet m hm fld PauliJordan.timeDirection (t, x) : ℂ) +
+                    (PauliJordan.classicalSolution m hm mom t x : ℂ)))) =
+            ((1 / (2 * Real.pi) : ℝ) : ℂ) *
+              (FourierTransform.fourierInv
+                  (fun x : Momentum =>
+                    (PauliJordan.fieldJet m hm fld PauliJordan.timeDirection (t, x) : ℂ)) p +
+                FourierTransform.fourierInv
+                  (fun x : Momentum =>
+                    (PauliJordan.classicalSolution m hm mom t x : ℂ)) p) := by
+        have hph : Continuous (fun x : Momentum =>
+            Complex.exp ((2 * Real.pi * inner ℝ x p : ℝ) * Complex.I)) := by fun_prop
+        have hi1 := h1_int.bdd_mul (c := 1) hph.aestronglyMeasurable
+          (ae_of_all _ fun _ => le_of_eq (Complex.norm_exp_ofReal_mul_I _))
+        have hi2 := h2_int.bdd_mul (c := 1) hph.aestronglyMeasurable
+          (ae_of_all _ fun _ => le_of_eq (Complex.norm_exp_ofReal_mul_I _))
+        rw [Real.fourierInv_eq', Real.fourierInv_eq']
+        simp_rw [smul_eq_mul]
+        rw [← integral_add hi1 hi2, ← integral_const_mul]
+        refine integral_congr_ae (ae_of_all _ fun x => ?_)
+        ring
+      rw [hlin_int, fourierInv_fieldJet_time_of_compact m hm fld hfld_comp,
+        fourierInv_classicalSolution_of_compact m hm mom hmom_comp]
+      dsimp only [uHat, cosTwoPiOmega, sinOverOmega, om, fldH, momH]
+      have hpi : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
+      have hw_ne : (onShellEnergy m hm p : ℂ) ≠ 0 :=
+        Complex.ofReal_ne_zero.mpr (onShellEnergy_pos m hm p).ne'
+      push_cast
+      field_simp [hpi, hw_ne]
+    have hvHat_eq (t : ℝ) :
+        FourierTransform.fourierInv (fun x : Momentum => (v (t, x) : ℂ)) p = vHat t := by
+      have h1_int : Integrable (fun x : Momentum =>
+          (PauliJordan.classicalSolution m hm (PauliJordan.spatialGenerator m fld) t x : ℂ)) :=
+        integrable_classicalSolution_of_compact m hm (PauliJordan.spatialGenerator m fld) hgen_comp t
+      have h2_int : Integrable (fun x : Momentum =>
+          (PauliJordan.fieldJet m hm mom PauliJordan.timeDirection (t, x) : ℂ)) :=
+        integrable_fieldJet_time_of_compact m hm mom hmom_comp t
+      have hfun : (fun x : Momentum => (v (t, x) : ℂ)) =
+          fun x => ((1 / (2 * Real.pi) : ℝ) : ℂ) *
+            ((PauliJordan.classicalSolution m hm (PauliJordan.spatialGenerator m fld) t x : ℂ) +
+              (PauliJordan.fieldJet m hm mom PauliJordan.timeDirection (t, x) : ℂ)) := by
+        funext x; dsimp only [v]; push_cast; rfl
+      rw [hfun, Real.fourierInv_eq']
+      simp_rw [smul_eq_mul]
+      have hlin_int :
+          (∫ x : Momentum,
+              Complex.exp ((2 * Real.pi * inner ℝ x p : ℝ) * Complex.I) *
+                (((1 / (2 * Real.pi) : ℝ) : ℂ) *
+                  ((PauliJordan.classicalSolution m hm (PauliJordan.spatialGenerator m fld) t x : ℂ) +
+                    (PauliJordan.fieldJet m hm mom PauliJordan.timeDirection (t, x) : ℂ)))) =
+            ((1 / (2 * Real.pi) : ℝ) : ℂ) *
+              (FourierTransform.fourierInv
+                  (fun x : Momentum =>
+                    (PauliJordan.classicalSolution m hm
+                      (PauliJordan.spatialGenerator m fld) t x : ℂ)) p +
+                FourierTransform.fourierInv
+                  (fun x : Momentum =>
+                    (PauliJordan.fieldJet m hm mom PauliJordan.timeDirection (t, x) : ℂ)) p) := by
+        have hph : Continuous (fun x : Momentum =>
+            Complex.exp ((2 * Real.pi * inner ℝ x p : ℝ) * Complex.I)) := by fun_prop
+        have hi1 := h1_int.bdd_mul (c := 1) hph.aestronglyMeasurable
+          (ae_of_all _ fun _ => le_of_eq (Complex.norm_exp_ofReal_mul_I _))
+        have hi2 := h2_int.bdd_mul (c := 1) hph.aestronglyMeasurable
+          (ae_of_all _ fun _ => le_of_eq (Complex.norm_exp_ofReal_mul_I _))
+        rw [Real.fourierInv_eq', Real.fourierInv_eq']
+        simp_rw [smul_eq_mul]
+        rw [← integral_add hi1 hi2, ← integral_const_mul]
+        refine integral_congr_ae (ae_of_all _ fun x => ?_)
+        ring
+      rw [hlin_int, fourierInv_classicalSolution_of_compact m hm _ hgen_comp,
+        fourierInv_fieldJet_time_of_compact m hm mom hmom_comp]
+      have hgen_four : PauliJordan.spatialInverseFourier (PauliJordan.spatialGenerator m fld) p =
+          -((2 * (Real.pi : ℂ) * (om : ℂ)) ^ 2) * fldH := by
+        have htm := congrFun (congrArg DFunLike.coe
+          (PauliJordan.timeMultiplier_twice_spatialInverseFourier m hm fld)) p
+        rw [← htm, PauliJordan.timeMultiplier_apply, PauliJordan.timeMultiplier_apply]
+        dsimp only [om, fldH]
+        ring_nf
+        rw [Complex.I_sq]
+        ring
+      rw [hgen_four]
+      dsimp only [vHat, cosTwoPiOmega, sinOverOmega, om, fldH, momH]
+      have hpi : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
+      have hw_ne : (onShellEnergy m hm p : ℂ) ≠ 0 :=
+        Complex.ofReal_ne_zero.mpr (onShellEnergy_pos m hm p).ne'
+      push_cast
+      field_simp [hpi, hw_ne]
+    have hosc (t : ℝ) : PauliJordan.oscillatorySlice m hm (PauliJordan.splitTest g) (t, p) =
+        (canonicalWaveScale : ℂ) *
+          (PauliJordan.timePhase m hm t p *
+            (((deriv (deriv chi) t : ℝ) : ℂ) * uHat t + 2 * ((deriv chi t : ℝ) : ℂ) * vHat t)) := by
+      rw [PauliJordan.oscillatorySlice, PauliJordan.partialInverseFourier_eq_integral]
+      have hslice (x : Momentum) :
+          (PauliJordan.splitTest g (t, x) : ℂ) =
+            (canonicalWaveScale : ℂ) *
+              (((deriv (deriv chi) t : ℝ) : ℂ) * (u (t, x) : ℂ) +
+                2 * ((deriv chi t : ℝ) : ℂ) * (v (t, x) : ℂ)) := by
+        rw [PauliJordan.splitTest_apply, hg_coe]
+        dsimp only [gRaw]
+        rw [massShellCoordinates.apply_symm_apply]
+        push_cast
+        rfl
+      have hu_int : Integrable (fun x : Momentum => (u (t, x) : ℂ)) := by
+        have h1 := integrable_fieldJet_time_of_compact m hm fld hfld_comp t
+        have h2 := integrable_classicalSolution_of_compact m hm mom hmom_comp t
+        refine ((h1.add h2).const_mul ((1 / (2 * Real.pi) : ℝ) : ℂ)).congr
+          (ae_of_all _ fun x => ?_)
+        dsimp only [u, Pi.add_apply]
+        push_cast
+        rfl
+      have hv_int : Integrable (fun x : Momentum => (v (t, x) : ℂ)) := by
+        have h1 := integrable_classicalSolution_of_compact m hm
+          (PauliJordan.spatialGenerator m fld) hgen_comp t
+        have h2 := integrable_fieldJet_time_of_compact m hm mom hmom_comp t
+        refine ((h1.add h2).const_mul ((1 / (2 * Real.pi) : ℝ) : ℂ)).congr
+          (ae_of_all _ fun x => ?_)
+        dsimp only [v, Pi.add_apply]
+        push_cast
+        rfl
+      have hph : Continuous (fun x : Momentum =>
+          Complex.exp ((2 * Real.pi * inner ℝ x p : ℝ) * Complex.I)) := by fun_prop
+      have hiu := hu_int.bdd_mul (c := 1) hph.aestronglyMeasurable
+        (ae_of_all _ fun _ => le_of_eq (Complex.norm_exp_ofReal_mul_I _))
+      have hiv := hv_int.bdd_mul (c := 1) hph.aestronglyMeasurable
+        (ae_of_all _ fun _ => le_of_eq (Complex.norm_exp_ofReal_mul_I _))
+      have hint_eq :
+          (∫ x : Momentum,
+              Complex.exp ((2 * Real.pi * inner ℝ x p : ℝ) * Complex.I) *
+                (PauliJordan.splitTest g (t, x) : ℂ)) =
+            (canonicalWaveScale : ℂ) *
+              (((deriv (deriv chi) t : ℝ) : ℂ) * uHat t + 2 * ((deriv chi t : ℝ) : ℂ) * vHat t) := by
+        rw [← huHat_eq t, ← hvHat_eq t, Real.fourierInv_eq', Real.fourierInv_eq']
+        simp_rw [smul_eq_mul]
+        rw [← integral_const_mul, ← integral_const_mul,
+          ← integral_add (hiu.const_mul _) (hiv.const_mul _), ← integral_const_mul]
+        refine integral_congr_ae (ae_of_all _ fun x => ?_)
+        dsimp only
+        rw [hslice x]
+        ring
+      rw [hint_eq]
+      ring
+    simp_rw [hosc]
+    rw [integral_const_mul]
+    apply congrArg ((canonicalWaveScale : ℂ) * ·)
+    let F : ℝ → ℂ := fun t =>
+      PauliJordan.timePhase m hm t p * (((deriv chi t : ℝ) : ℂ) * uHat t) +
+        (chi t : ℂ) * (momH - 2 * (Real.pi : ℂ) * Complex.I * (om : ℂ) * fldH)
+    have hconst_comb (t : ℝ) :
+        PauliJordan.timePhase m hm t p * (vHat t - 2 * (Real.pi : ℂ) * Complex.I * (om : ℂ) * uHat t) =
+          momH - 2 * (Real.pi : ℂ) * Complex.I * (om : ℂ) * fldH := by
+      let c : ℂ := (Real.cos (2 * Real.pi * t * onShellEnergy m hm p) : ℂ)
+      let s : ℂ := (Real.sin (2 * Real.pi * t * onShellEnergy m hm p) : ℂ)
+      have hphase : PauliJordan.timePhase m hm t p = c + s * Complex.I := by
+        unfold PauliJordan.timePhase
+        rw [Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin]
+      have hcs : c ^ 2 + s ^ 2 = 1 := by
+        dsimp only [c, s]
+        exact_mod_cast Real.cos_sq_add_sin_sq (2 * Real.pi * t * onShellEnergy m hm p)
+      have hpi : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
+      have hw_ne : (onShellEnergy m hm p : ℂ) ≠ 0 :=
+        Complex.ofReal_ne_zero.mpr (onShellEnergy_pos m hm p).ne'
+      have hu : uHat t = c * fldH + (s / (2 * (Real.pi : ℂ) * (onShellEnergy m hm p : ℂ))) * momH := by
+        dsimp only [uHat, om, c, s]
+        rw [Complex.ofReal_div, Complex.ofReal_mul, Complex.ofReal_mul, Complex.ofReal_ofNat]
+      have hv : vHat t = -(2 * (Real.pi : ℂ) * (onShellEnergy m hm p : ℂ) * s) * fldH + c * momH := by
+        dsimp only [vHat, om, c, s]
+        rw [Complex.ofReal_mul, Complex.ofReal_mul, Complex.ofReal_mul, Complex.ofReal_neg,
+          Complex.ofReal_ofNat]
+        ring
+      have hfact : vHat t - 2 * (Real.pi : ℂ) * Complex.I * (om : ℂ) * uHat t =
+          (c - s * Complex.I) * (momH - 2 * (Real.pi : ℂ) * Complex.I * (om : ℂ) * fldH) := by
+        rw [hu, hv]
+        dsimp only [om]
+        field_simp [hpi, hw_ne]
+        ring_nf
+        rw [Complex.I_sq]
+        ring
+      have hprod : (c + s * Complex.I) * (c - s * Complex.I) = 1 := by
+        calc (c + s * Complex.I) * (c - s * Complex.I)
+            = c ^ 2 - s ^ 2 * Complex.I ^ 2 := by ring
+          _ = c ^ 2 + s ^ 2 := by rw [Complex.I_sq]; ring
+          _ = 1 := hcs
+      rw [hphase, hfact, ← mul_assoc, hprod, one_mul]
+    have hF_deriv (t : ℝ) :
+        HasDerivAt F (PauliJordan.timePhase m hm t p *
+          (((deriv (deriv chi) t : ℝ) : ℂ) * uHat t + 2 * ((deriv chi t : ℝ) : ℂ) * vHat t)) t := by
+      have hd_chi : HasDerivAt (fun s : ℝ => (chi s : ℂ)) ((deriv chi t : ℝ) : ℂ) t :=
+        ((hchi_smooth.differentiable (by simp) t).hasDerivAt).ofReal_comp
+      have hd_chi' : HasDerivAt (fun s : ℝ => ((deriv chi s : ℝ) : ℂ)) ((deriv (deriv chi) t : ℝ) : ℂ) t :=
+        ((hchi'_smooth.differentiable (by simp) t).hasDerivAt).ofReal_comp
+      have hd_tp : HasDerivAt (fun s : ℝ => PauliJordan.timePhase m hm s p)
+          ((2 * (Real.pi : ℂ) * Complex.I) * (om : ℂ) * PauliJordan.timePhase m hm t p) t :=
+        PauliJordan.hasDerivAt_timePhase m hm t p
+      have hd_uHat : HasDerivAt uHat (vHat t) t := by
+        have hlin : HasDerivAt (fun s : ℝ => 2 * Real.pi * s * om) (2 * Real.pi * om) t := by
+          have := ((hasDerivAt_id' t).const_mul (2 * Real.pi)).mul_const om
+          exact this.congr_deriv (by ring)
+        have hcos : HasDerivAt (fun s : ℝ => (Real.cos (2 * Real.pi * s * om) : ℂ))
+            ((-(Real.sin (2 * Real.pi * t * om) * (2 * Real.pi * om)) : ℝ) : ℂ) t :=
+          ((Real.hasDerivAt_cos _).comp t hlin).congr_deriv (by ring) |>.ofReal_comp
+        have hsin : HasDerivAt (fun s : ℝ =>
+              ((Real.sin (2 * Real.pi * s * om) / (2 * Real.pi * om) : ℝ) : ℂ))
+            ((Real.cos (2 * Real.pi * t * om) : ℝ) : ℂ) t := by
+          have h1 := ((Real.hasDerivAt_sin _).comp t hlin).div_const (2 * Real.pi * om)
+          have hne : 2 * Real.pi * om ≠ 0 :=
+            mul_ne_zero (mul_ne_zero two_ne_zero Real.pi_ne_zero) (onShellEnergy_pos m hm p).ne'
+          exact (h1.congr_deriv (mul_div_cancel_right₀ _ hne)).ofReal_comp
+        exact ((hcos.mul_const fldH).add (hsin.mul_const momH)).congr_deriv (by
+          dsimp only [vHat]; push_cast; ring)
+      have hd_term1 := hd_tp.mul (hd_chi'.mul hd_uHat)
+      have hd_term2 := hd_chi.mul_const (momH - 2 * (Real.pi : ℂ) * Complex.I * (om : ℂ) * fldH)
+      refine (hd_term1.add hd_term2).congr_deriv ?_
+      dsimp only [Pi.mul_apply]
+      rw [← hconst_comb t]
+      ring
+    have hsupp_zero : ∀ t : ℝ, t ∉ Set.Ioc (-ε) ε →
+        PauliJordan.timePhase m hm t p *
+          (((deriv (deriv chi) t : ℝ) : ℂ) * uHat t + 2 * ((deriv chi t : ℝ) : ℂ) * vHat t) = 0 := by
+      intro t ht
+      have habs : ε / 2 < |t| := by
+        by_contra hle
+        rw [not_lt] at hle
+        have hbounds := abs_le.mp hle
+        exact ht ⟨by linarith, by linarith⟩
+      rw [hchi'_zero_of_abs t habs, hchi''_zero_of_abs t habs]
+      simp
+    have hint_eq_Ioc :
+        (∫ t : ℝ, PauliJordan.timePhase m hm t p *
+            (((deriv (deriv chi) t : ℝ) : ℂ) * uHat t + 2 * ((deriv chi t : ℝ) : ℂ) * vHat t)) =
+          ∫ t in (-ε)..ε, PauliJordan.timePhase m hm t p *
+            (((deriv (deriv chi) t : ℝ) : ℂ) * uHat t + 2 * ((deriv chi t : ℝ) : ℂ) * vHat t) := by
+      rw [intervalIntegral.integral_of_le (by linarith : -ε ≤ ε)]
+      exact (MeasureTheory.setIntegral_eq_integral_of_forall_compl_eq_zero hsupp_zero).symm
+    have hint_cont : Continuous (fun t : ℝ =>
+        PauliJordan.timePhase m hm t p *
+          (((deriv (deriv chi) t : ℝ) : ℂ) * uHat t + 2 * ((deriv chi t : ℝ) : ℂ) * vHat t)) := by
+      have h1 : Continuous (fun t : ℝ => PauliJordan.timePhase m hm t p) := by
+        unfold PauliJordan.timePhase; fun_prop
+      have h2 : Continuous (fun t : ℝ => ((deriv (deriv chi) t : ℝ) : ℂ)) :=
+        Complex.continuous_ofReal.comp hchi''_smooth.continuous
+      have h3 : Continuous (fun t : ℝ => ((deriv chi t : ℝ) : ℂ)) :=
+        Complex.continuous_ofReal.comp hchi'_smooth.continuous
+      have h4 : Continuous uHat := by dsimp only [uHat]; fun_prop
+      have h5 : Continuous vHat := by dsimp only [vHat]; fun_prop
+      exact h1.mul ((h2.mul h4).add ((continuous_const.mul h3).mul h5))
+    rw [hint_eq_Ioc, intervalIntegral.integral_eq_sub_of_hasDerivAt
+      (fun t _ => hF_deriv t) (hint_cont.intervalIntegrable (-ε) ε)]
+    have hFeps : F ε = momH - 2 * (Real.pi : ℂ) * Complex.I * (om : ℂ) * fldH := by
+      dsimp only [F]
+      rw [hchi_one ε (by linarith), hchi'_zero_of_abs ε (by rw [abs_of_pos hε]; linarith)]
+      simp
+    have hFnegeps : F (-ε) = 0 := by
+      dsimp only [F]
+      rw [hchi_zero (-ε) (by linarith),
+        hchi'_zero_of_abs (-ε) (by rw [abs_neg, abs_of_pos hε]; linarith)]
+      simp
+    rw [hFeps, hFnegeps, sub_zero]
+  have hsc_sq : (canonicalWaveScale : ℂ) * (canonicalWaveScale : ℂ) * (2 * (Real.pi : ℂ)) = 1 := by
+    unfold canonicalWaveScale
+    have hpi : 0 < 2 * Real.pi := by positivity
+    have hsqC : (Real.sqrt (2 * Real.pi) : ℂ) * (Real.sqrt (2 * Real.pi) : ℂ) = 2 * (Real.pi : ℂ) := by
+      exact_mod_cast Real.mul_self_sqrt hpi.le
+    have hne : (Real.sqrt (2 * Real.pi) : ℂ) ≠ 0 :=
+      Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr hpi).ne'
+    push_cast
+    rw [← hsqC]
+    field_simp [hne]
+  have hfld_eq : cauchyField m hm g = fld := by
+    have hfour : PauliJordan.spatialInverseFourier (cauchyField m hm g) =
+        PauliJordan.spatialInverseFourier fld := by
+      ext p
+      rw [spatialInverseFourier_cauchyField, cauchyFieldFourier_apply, hmsr (-p), hmsr p]
+      have hw : onShellEnergy m hm (-p) = onShellEnergy m hm p := by simp [onShellEnergy]
+      have hw_ne : (onShellEnergy m hm p : ℂ) ≠ 0 :=
+        Complex.ofReal_ne_zero.mpr (onShellEnergy_pos m hm p).ne'
+      rw [hw, map_mul, Complex.conj_ofReal, map_sub, PauliJordan.spatialInverseFourier_neg,
+        Complex.conj_conj, map_mul, map_mul, map_mul, map_mul, map_ofNat,
+        Complex.conj_ofReal, Complex.conj_I, Complex.conj_ofReal,
+        PauliJordan.spatialInverseFourier_neg, Complex.conj_conj]
+      push_cast
+      have hcalc :
+          (canonicalWaveScale : ℂ) / 2 * (onShellEnergy m hm p : ℂ)⁻¹ * -Complex.I *
+              ((canonicalWaveScale : ℂ) *
+                  (PauliJordan.spatialInverseFourier mom p -
+                    2 * (Real.pi : ℂ) * -Complex.I * (onShellEnergy m hm p : ℂ) *
+                      PauliJordan.spatialInverseFourier fld p) -
+                (canonicalWaveScale : ℂ) *
+                  (PauliJordan.spatialInverseFourier mom p -
+                    2 * (Real.pi : ℂ) * Complex.I * (onShellEnergy m hm p : ℂ) *
+                      PauliJordan.spatialInverseFourier fld p)) =
+            ((canonicalWaveScale : ℂ) * (canonicalWaveScale : ℂ) * (2 * (Real.pi : ℂ))) *
+              (-(Complex.I ^ 2)) * ((onShellEnergy m hm p : ℂ)⁻¹ * (onShellEnergy m hm p : ℂ)) *
+              PauliJordan.spatialInverseFourier fld p := by ring
+      rw [hcalc, hsc_sq, Complex.I_sq, inv_mul_cancel₀ hw_ne]
+      ring
+    have hinv1 := congrArg FourierTransform.fourier hfour
+    ext x
+    have hx1 := congrFun (congrArg DFunLike.coe
+      (FourierTransform.fourier_fourierInv_eq (F := SchwartzMap Momentum ℂ)
+        (SchwartzMap.postcompCLM Complex.ofRealCLM (cauchyField m hm g)))) x
+    have hx2 := congrFun (congrArg DFunLike.coe
+      (FourierTransform.fourier_fourierInv_eq (F := SchwartzMap Momentum ℂ)
+        (SchwartzMap.postcompCLM Complex.ofRealCLM fld))) x
+    have hx3 := congrFun (congrArg DFunLike.coe hinv1) x
+    change _ = ((cauchyField m hm g x : ℝ) : ℂ) at hx1
+    change _ = ((fld x : ℝ) : ℂ) at hx2
+    exact Complex.ofReal_injective (hx1.symm.trans (hx3.trans hx2))
+  have hmom_eq : cauchyMom m hm g = mom := by
+    have hfour : PauliJordan.spatialInverseFourier (cauchyMom m hm g) =
+        PauliJordan.spatialInverseFourier mom := by
+      ext p
+      rw [spatialInverseFourier_cauchyMom, cauchyMomFourier_apply, hmsr (-p), hmsr p]
+      have hw : onShellEnergy m hm (-p) = onShellEnergy m hm p := by simp [onShellEnergy]
+      rw [hw, map_mul, Complex.conj_ofReal, map_sub, PauliJordan.spatialInverseFourier_neg,
+        Complex.conj_conj, map_mul, map_mul, map_mul, map_mul, map_ofNat,
+        Complex.conj_ofReal, Complex.conj_I, Complex.conj_ofReal,
+        PauliJordan.spatialInverseFourier_neg, Complex.conj_conj]
+      push_cast
+      have hcalc :
+          (canonicalWaveScale : ℂ) * (Real.pi : ℂ) *
+              ((canonicalWaveScale : ℂ) *
+                  (PauliJordan.spatialInverseFourier mom p -
+                    2 * (Real.pi : ℂ) * -Complex.I * (onShellEnergy m hm p : ℂ) *
+                      PauliJordan.spatialInverseFourier fld p) +
+                (canonicalWaveScale : ℂ) *
+                  (PauliJordan.spatialInverseFourier mom p -
+                    2 * (Real.pi : ℂ) * Complex.I * (onShellEnergy m hm p : ℂ) *
+                      PauliJordan.spatialInverseFourier fld p)) =
+            ((canonicalWaveScale : ℂ) * (canonicalWaveScale : ℂ) * (2 * (Real.pi : ℂ))) *
+              PauliJordan.spatialInverseFourier mom p := by ring
+      rw [hcalc, hsc_sq, one_mul]
+    have hinv1 := congrArg FourierTransform.fourier hfour
+    ext x
+    have hx1 := congrFun (congrArg DFunLike.coe
+      (FourierTransform.fourier_fourierInv_eq (F := SchwartzMap Momentum ℂ)
+        (SchwartzMap.postcompCLM Complex.ofRealCLM (cauchyMom m hm g)))) x
+    have hx2 := congrFun (congrArg DFunLike.coe
+      (FourierTransform.fourier_fourierInv_eq (F := SchwartzMap Momentum ℂ)
+        (SchwartzMap.postcompCLM Complex.ofRealCLM mom))) x
+    have hx3 := congrFun (congrArg DFunLike.coe hinv1) x
+    change _ = ((cauchyMom m hm g x : ℝ) : ℂ) at hx1
+    change _ = ((mom x : ℝ) : ℂ) at hx2
+    exact Complex.ofReal_injective (hx1.symm.trans (hx3.trans hx2))
+  exact ⟨g, hg_prop, hfld_eq, hmom_eq⟩
+
+private def cauchyHalfEnergy (m : ℝ) (fld mom : PauliJordan.SpatialSchwartz) : ℝ :=
+  Real.pi * ∫ x : Momentum in rightHalfSpace 0,
+    x 0 * (mom x ^ 2 +
+      PauliJordan.spatialCoordinateDeriv 0 fld x ^ 2 +
+      PauliJordan.spatialCoordinateDeriv 1 fld x ^ 2 +
+      PauliJordan.spatialCoordinateDeriv 2 fld x ^ 2 +
+      (2 * Real.pi * m) ^ 2 * fld x ^ 2)
+
+private theorem integrableOn_cauchyHalfEnergy (m : ℝ) (fld mom : PauliJordan.SpatialSchwartz) :
+    IntegrableOn (fun x : Momentum =>
+      x 0 * (mom x ^ 2 +
+        PauliJordan.spatialCoordinateDeriv 0 fld x ^ 2 +
+        PauliJordan.spatialCoordinateDeriv 1 fld x ^ 2 +
+        PauliJordan.spatialCoordinateDeriv 2 fld x ^ 2 +
+        (2 * Real.pi * m) ^ 2 * fld x ^ 2)) (rightHalfSpace 0) := by
+  have h0 := integrable_x0_mul_schwartz_sq mom
+  have h1 := integrable_x0_mul_schwartz_sq (PauliJordan.spatialCoordinateDeriv 0 fld)
+  have h2 := integrable_x0_mul_schwartz_sq (PauliJordan.spatialCoordinateDeriv 1 fld)
+  have h3 := integrable_x0_mul_schwartz_sq (PauliJordan.spatialCoordinateDeriv 2 fld)
+  have h4 := (integrable_x0_mul_schwartz_sq fld).const_mul ((2 * Real.pi * m) ^ 2)
+  have htot := (((h0.add h1).add h2).add h3).add h4
+  refine (htot.integrableOn).congr_fun (fun x _ => ?_)
+    (isOpen_lt continuous_const (PiLp.continuous_apply 2 _ 0)).measurableSet
+  dsimp only [Pi.add_apply]
+  ring
+
+private theorem cutWedgeModularEnergy_zero_eq_cauchyHalfEnergy (m : ℝ) (hm : 0 < m)
+    (f : SchwartzSpace4) :
+    cutWedgeModularEnergy m hm 0 f = cauchyHalfEnergy m (cauchyField m hm f) (cauchyMom m hm f) := by
+  unfold cutWedgeModularEnergy cauchyHalfEnergy
+  simp only [Pi.zero_apply, sub_zero]
+  have hfun : (fun x : Momentum =>
+      x 0 * classicalWaveStressEnergy m hm f (spacetimePoint 0 x) 0 0) =
+      fun x => (1 / 2 : ℝ) * (x 0 * (cauchyMom m hm f x ^ 2 +
+        PauliJordan.spatialCoordinateDeriv 0 (cauchyField m hm f) x ^ 2 +
+        PauliJordan.spatialCoordinateDeriv 1 (cauchyField m hm f) x ^ 2 +
+        PauliJordan.spatialCoordinateDeriv 2 (cauchyField m hm f) x ^ 2 +
+        (2 * Real.pi * m) ^ 2 * cauchyField m hm f x ^ 2)) := by
+    funext x
+    have hs0 : pd 1 (classicalWave m hm f) (spacetimePoint 0 x) =
+        PauliJordan.spatialCoordinateDeriv 0 (cauchyField m hm f) x :=
+      (spatialCoordinateDeriv_cauchyField m hm f 0 x).symm
+    have hs1 : pd 2 (classicalWave m hm f) (spacetimePoint 0 x) =
+        PauliJordan.spatialCoordinateDeriv 1 (cauchyField m hm f) x :=
+      (spatialCoordinateDeriv_cauchyField m hm f 1 x).symm
+    have hs2 : pd 3 (classicalWave m hm f) (spacetimePoint 0 x) =
+        PauliJordan.spatialCoordinateDeriv 2 (cauchyField m hm f) x :=
+      (spatialCoordinateDeriv_cauchyField m hm f 2 x).symm
+    rw [classicalWaveStressEnergy_zero_zero_eq, ← cauchyField_apply, ← cauchyMom_apply,
+      hs0, hs1, hs2]
+    ring
+  rw [hfun, integral_const_mul]
+  ring
+
+private theorem cauchyHalfEnergy_nonneg (m : ℝ) (fld mom : PauliJordan.SpatialSchwartz) :
+    0 ≤ cauchyHalfEnergy m fld mom := by
+  unfold cauchyHalfEnergy
+  refine mul_nonneg Real.pi_pos.le (setIntegral_nonneg
+    (isOpen_lt continuous_const (PiLp.continuous_apply 2 _ 0)).measurableSet fun x hx => ?_)
+  have hx0 : 0 ≤ x 0 := le_of_lt hx
+  positivity
+
+private theorem cauchyHalfEnergy_add_le (m : ℝ)
+    (fld1 mom1 fld2 mom2 : PauliJordan.SpatialSchwartz) :
+    cauchyHalfEnergy m (fld1 + fld2) (mom1 + mom2) ≤
+      2 * cauchyHalfEnergy m fld1 mom1 + 2 * cauchyHalfEnergy m fld2 mom2 := by
+  unfold cauchyHalfEnergy
+  have h1 := integrableOn_cauchyHalfEnergy m (fld1 + fld2) (mom1 + mom2)
+  have h2 := ((integrableOn_cauchyHalfEnergy m fld1 mom1).const_mul 2).add
+    ((integrableOn_cauchyHalfEnergy m fld2 mom2).const_mul 2)
+  have hle : ∫ x : Momentum in rightHalfSpace 0,
+      x 0 * ((mom1 + mom2) x ^ 2 +
+        PauliJordan.spatialCoordinateDeriv 0 (fld1 + fld2) x ^ 2 +
+        PauliJordan.spatialCoordinateDeriv 1 (fld1 + fld2) x ^ 2 +
+        PauliJordan.spatialCoordinateDeriv 2 (fld1 + fld2) x ^ 2 +
+        (2 * Real.pi * m) ^ 2 * (fld1 + fld2) x ^ 2) ≤
+      ∫ x : Momentum in rightHalfSpace 0,
+        (2 * (x 0 * (mom1 x ^ 2 +
+            PauliJordan.spatialCoordinateDeriv 0 fld1 x ^ 2 +
+            PauliJordan.spatialCoordinateDeriv 1 fld1 x ^ 2 +
+            PauliJordan.spatialCoordinateDeriv 2 fld1 x ^ 2 +
+            (2 * Real.pi * m) ^ 2 * fld1 x ^ 2)) +
+          2 * (x 0 * (mom2 x ^ 2 +
+            PauliJordan.spatialCoordinateDeriv 0 fld2 x ^ 2 +
+            PauliJordan.spatialCoordinateDeriv 1 fld2 x ^ 2 +
+            PauliJordan.spatialCoordinateDeriv 2 fld2 x ^ 2 +
+            (2 * Real.pi * m) ^ 2 * fld2 x ^ 2))) := by
+    refine setIntegral_mono_on h1 h2
+      (isOpen_lt continuous_const (PiLp.continuous_apply 2 _ 0)).measurableSet fun x hx => ?_
+    have hx0 : 0 ≤ x 0 := le_of_lt hx
+    simp only [map_add, add_apply]
+    have hsq (a b : ℝ) : (a + b) ^ 2 ≤ 2 * a ^ 2 + 2 * b ^ 2 := by nlinarith [sq_nonneg (a - b)]
+    have hm2 : 0 ≤ (2 * Real.pi * m) ^ 2 := sq_nonneg _
+    have hsum : (mom1 x + mom2 x) ^ 2 +
+        (PauliJordan.spatialCoordinateDeriv 0 fld1 x +
+          PauliJordan.spatialCoordinateDeriv 0 fld2 x) ^ 2 +
+        (PauliJordan.spatialCoordinateDeriv 1 fld1 x +
+          PauliJordan.spatialCoordinateDeriv 1 fld2 x) ^ 2 +
+        (PauliJordan.spatialCoordinateDeriv 2 fld1 x +
+          PauliJordan.spatialCoordinateDeriv 2 fld2 x) ^ 2 +
+        (2 * Real.pi * m) ^ 2 * (fld1 x + fld2 x) ^ 2 ≤
+      2 * (mom1 x ^ 2 +
+          PauliJordan.spatialCoordinateDeriv 0 fld1 x ^ 2 +
+          PauliJordan.spatialCoordinateDeriv 1 fld1 x ^ 2 +
+          PauliJordan.spatialCoordinateDeriv 2 fld1 x ^ 2 +
+          (2 * Real.pi * m) ^ 2 * fld1 x ^ 2) +
+        2 * (mom2 x ^ 2 +
+          PauliJordan.spatialCoordinateDeriv 0 fld2 x ^ 2 +
+          PauliJordan.spatialCoordinateDeriv 1 fld2 x ^ 2 +
+          PauliJordan.spatialCoordinateDeriv 2 fld2 x ^ 2 +
+          (2 * Real.pi * m) ^ 2 * fld2 x ^ 2) := by
+      have s0 := hsq (mom1 x) (mom2 x)
+      have s1 := hsq (PauliJordan.spatialCoordinateDeriv 0 fld1 x)
+        (PauliJordan.spatialCoordinateDeriv 0 fld2 x)
+      have s2 := hsq (PauliJordan.spatialCoordinateDeriv 1 fld1 x)
+        (PauliJordan.spatialCoordinateDeriv 1 fld2 x)
+      have s3 := hsq (PauliJordan.spatialCoordinateDeriv 2 fld1 x)
+        (PauliJordan.spatialCoordinateDeriv 2 fld2 x)
+      have s4 := mul_le_mul_of_nonneg_left (hsq (fld1 x) (fld2 x)) hm2
+      linarith
+    have hmul := mul_le_mul_of_nonneg_left hsum hx0
+    linarith
+  rw [integral_add ((integrableOn_cauchyHalfEnergy m fld1 mom1).const_mul 2)
+    ((integrableOn_cauchyHalfEnergy m fld2 mom2).const_mul 2),
+    integral_const_mul, integral_const_mul] at hle
+  nlinarith [Real.pi_pos]
+
+private theorem abs_cauchyHalfEnergy_sub_le (m : ℝ)
+    (fld1 mom1 fld2 mom2 : PauliJordan.SpatialSchwartz) {t : ℝ} (ht : 0 < t) :
+    |cauchyHalfEnergy m fld1 mom1 - cauchyHalfEnergy m fld2 mom2| ≤
+      (1 + t) * cauchyHalfEnergy m (fld1 - fld2) (mom1 - mom2) +
+        t⁻¹ * cauchyHalfEnergy m fld2 mom2 := by
+  unfold cauchyHalfEnergy
+  rw [← mul_sub, abs_mul, abs_of_pos Real.pi_pos,
+    ← integral_sub (integrableOn_cauchyHalfEnergy m fld1 mom1)
+      (integrableOn_cauchyHalfEnergy m fld2 mom2)]
+  have hbound :
+      |∫ x : Momentum in rightHalfSpace 0,
+        (x 0 * (mom1 x ^ 2 +
+            PauliJordan.spatialCoordinateDeriv 0 fld1 x ^ 2 +
+            PauliJordan.spatialCoordinateDeriv 1 fld1 x ^ 2 +
+            PauliJordan.spatialCoordinateDeriv 2 fld1 x ^ 2 +
+            (2 * Real.pi * m) ^ 2 * fld1 x ^ 2) -
+          x 0 * (mom2 x ^ 2 +
+            PauliJordan.spatialCoordinateDeriv 0 fld2 x ^ 2 +
+            PauliJordan.spatialCoordinateDeriv 1 fld2 x ^ 2 +
+            PauliJordan.spatialCoordinateDeriv 2 fld2 x ^ 2 +
+            (2 * Real.pi * m) ^ 2 * fld2 x ^ 2))| ≤
+      ∫ x : Momentum in rightHalfSpace 0,
+        ((1 + t) * (x 0 * ((mom1 - mom2) x ^ 2 +
+            PauliJordan.spatialCoordinateDeriv 0 (fld1 - fld2) x ^ 2 +
+            PauliJordan.spatialCoordinateDeriv 1 (fld1 - fld2) x ^ 2 +
+            PauliJordan.spatialCoordinateDeriv 2 (fld1 - fld2) x ^ 2 +
+            (2 * Real.pi * m) ^ 2 * (fld1 - fld2) x ^ 2)) +
+          t⁻¹ * (x 0 * (mom2 x ^ 2 +
+            PauliJordan.spatialCoordinateDeriv 0 fld2 x ^ 2 +
+            PauliJordan.spatialCoordinateDeriv 1 fld2 x ^ 2 +
+            PauliJordan.spatialCoordinateDeriv 2 fld2 x ^ 2 +
+            (2 * Real.pi * m) ^ 2 * fld2 x ^ 2))) := by
+    refine (abs_integral_le_integral_abs).trans ?_
+    refine setIntegral_mono_on
+      ((integrableOn_cauchyHalfEnergy m fld1 mom1).sub
+        (integrableOn_cauchyHalfEnergy m fld2 mom2)).abs
+      (((integrableOn_cauchyHalfEnergy m (fld1 - fld2) (mom1 - mom2)).const_mul (1 + t)).add
+        ((integrableOn_cauchyHalfEnergy m fld2 mom2).const_mul t⁻¹))
+      (isOpen_lt continuous_const (PiLp.continuous_apply 2 _ 0)).measurableSet fun x hx => ?_
+    have hx0 : 0 ≤ x 0 := le_of_lt hx
+    have hpt (a b : ℝ) : |a ^ 2 - b ^ 2| ≤ (1 + t) * (a - b) ^ 2 + t⁻¹ * b ^ 2 := by
+      have h1 : a ^ 2 - b ^ 2 = (a - b) ^ 2 + 2 * (a - b) * b := by ring
+      have h2 : |a ^ 2 - b ^ 2| ≤ (a - b) ^ 2 + 2 * |a - b| * |b| := by
+        rw [h1]
+        calc |(a - b) ^ 2 + 2 * (a - b) * b|
+            ≤ |(a - b) ^ 2| + |2 * (a - b) * b| := abs_add_le _ _
+          _ = (a - b) ^ 2 + 2 * |a - b| * |b| := by
+              rw [abs_of_nonneg (sq_nonneg _), abs_mul, abs_mul, abs_of_pos two_pos]
+      have h3 : 2 * |a - b| * |b| ≤ t * (a - b) ^ 2 + t⁻¹ * b ^ 2 := by
+        have hsq : 0 ≤ (t * |a - b| - |b|) ^ 2 := sq_nonneg _
+        have hmul : 2 * t * |a - b| * |b| ≤ t ^ 2 * (a - b) ^ 2 + b ^ 2 := by
+          have ha : |a - b| ^ 2 = (a - b) ^ 2 := sq_abs _
+          have hb : |b| ^ 2 = b ^ 2 := sq_abs _
+          nlinarith
+        have hdiv := (div_le_div_iff_of_pos_right ht).mpr hmul
+        have hl : 2 * t * |a - b| * |b| / t = 2 * |a - b| * |b| := by field_simp [ht.ne']
+        have hr : (t ^ 2 * (a - b) ^ 2 + b ^ 2) / t = t * (a - b) ^ 2 + t⁻¹ * b ^ 2 := by
+          field_simp [ht.ne']
+        linarith
+      linarith
+    simp only [map_sub, sub_apply]
+    have hfactor :
+        x 0 * (mom1 x ^ 2 +
+            PauliJordan.spatialCoordinateDeriv 0 fld1 x ^ 2 +
+            PauliJordan.spatialCoordinateDeriv 1 fld1 x ^ 2 +
+            PauliJordan.spatialCoordinateDeriv 2 fld1 x ^ 2 +
+            (2 * Real.pi * m) ^ 2 * fld1 x ^ 2) -
+          x 0 * (mom2 x ^ 2 +
+            PauliJordan.spatialCoordinateDeriv 0 fld2 x ^ 2 +
+            PauliJordan.spatialCoordinateDeriv 1 fld2 x ^ 2 +
+            PauliJordan.spatialCoordinateDeriv 2 fld2 x ^ 2 +
+            (2 * Real.pi * m) ^ 2 * fld2 x ^ 2) =
+        x 0 * ((mom1 x ^ 2 - mom2 x ^ 2) +
+          (PauliJordan.spatialCoordinateDeriv 0 fld1 x ^ 2 -
+            PauliJordan.spatialCoordinateDeriv 0 fld2 x ^ 2) +
+          (PauliJordan.spatialCoordinateDeriv 1 fld1 x ^ 2 -
+            PauliJordan.spatialCoordinateDeriv 1 fld2 x ^ 2) +
+          (PauliJordan.spatialCoordinateDeriv 2 fld1 x ^ 2 -
+            PauliJordan.spatialCoordinateDeriv 2 fld2 x ^ 2) +
+          (2 * Real.pi * m) ^ 2 * (fld1 x ^ 2 - fld2 x ^ 2)) := by ring
+    rw [hfactor, abs_mul, abs_of_nonneg hx0]
+    have htri :
+        |(mom1 x ^ 2 - mom2 x ^ 2) +
+          (PauliJordan.spatialCoordinateDeriv 0 fld1 x ^ 2 -
+            PauliJordan.spatialCoordinateDeriv 0 fld2 x ^ 2) +
+          (PauliJordan.spatialCoordinateDeriv 1 fld1 x ^ 2 -
+            PauliJordan.spatialCoordinateDeriv 1 fld2 x ^ 2) +
+          (PauliJordan.spatialCoordinateDeriv 2 fld1 x ^ 2 -
+            PauliJordan.spatialCoordinateDeriv 2 fld2 x ^ 2) +
+          (2 * Real.pi * m) ^ 2 * (fld1 x ^ 2 - fld2 x ^ 2)| ≤
+        |mom1 x ^ 2 - mom2 x ^ 2| +
+          |PauliJordan.spatialCoordinateDeriv 0 fld1 x ^ 2 -
+            PauliJordan.spatialCoordinateDeriv 0 fld2 x ^ 2| +
+          |PauliJordan.spatialCoordinateDeriv 1 fld1 x ^ 2 -
+            PauliJordan.spatialCoordinateDeriv 1 fld2 x ^ 2| +
+          |PauliJordan.spatialCoordinateDeriv 2 fld1 x ^ 2 -
+            PauliJordan.spatialCoordinateDeriv 2 fld2 x ^ 2| +
+          (2 * Real.pi * m) ^ 2 * |fld1 x ^ 2 - fld2 x ^ 2| := by
+      have hm2 : 0 ≤ (2 * Real.pi * m) ^ 2 := sq_nonneg _
+      have a4 := abs_add_le
+        ((mom1 x ^ 2 - mom2 x ^ 2) +
+          (PauliJordan.spatialCoordinateDeriv 0 fld1 x ^ 2 -
+            PauliJordan.spatialCoordinateDeriv 0 fld2 x ^ 2) +
+          (PauliJordan.spatialCoordinateDeriv 1 fld1 x ^ 2 -
+            PauliJordan.spatialCoordinateDeriv 1 fld2 x ^ 2) +
+          (PauliJordan.spatialCoordinateDeriv 2 fld1 x ^ 2 -
+            PauliJordan.spatialCoordinateDeriv 2 fld2 x ^ 2))
+        ((2 * Real.pi * m) ^ 2 * (fld1 x ^ 2 - fld2 x ^ 2))
+      have a3 := abs_add_le
+        ((mom1 x ^ 2 - mom2 x ^ 2) +
+          (PauliJordan.spatialCoordinateDeriv 0 fld1 x ^ 2 -
+            PauliJordan.spatialCoordinateDeriv 0 fld2 x ^ 2) +
+          (PauliJordan.spatialCoordinateDeriv 1 fld1 x ^ 2 -
+            PauliJordan.spatialCoordinateDeriv 1 fld2 x ^ 2))
+        (PauliJordan.spatialCoordinateDeriv 2 fld1 x ^ 2 -
+          PauliJordan.spatialCoordinateDeriv 2 fld2 x ^ 2)
+      have a2 := abs_add_le
+        ((mom1 x ^ 2 - mom2 x ^ 2) +
+          (PauliJordan.spatialCoordinateDeriv 0 fld1 x ^ 2 -
+            PauliJordan.spatialCoordinateDeriv 0 fld2 x ^ 2))
+        (PauliJordan.spatialCoordinateDeriv 1 fld1 x ^ 2 -
+          PauliJordan.spatialCoordinateDeriv 1 fld2 x ^ 2)
+      have a1 := abs_add_le
+        (mom1 x ^ 2 - mom2 x ^ 2)
+        (PauliJordan.spatialCoordinateDeriv 0 fld1 x ^ 2 -
+          PauliJordan.spatialCoordinateDeriv 0 fld2 x ^ 2)
+      rw [abs_mul, abs_of_nonneg hm2] at a4
+      linarith
+    have s0 := hpt (mom1 x) (mom2 x)
+    have s1 := hpt (PauliJordan.spatialCoordinateDeriv 0 fld1 x)
+      (PauliJordan.spatialCoordinateDeriv 0 fld2 x)
+    have s2 := hpt (PauliJordan.spatialCoordinateDeriv 1 fld1 x)
+      (PauliJordan.spatialCoordinateDeriv 1 fld2 x)
+    have s3 := hpt (PauliJordan.spatialCoordinateDeriv 2 fld1 x)
+      (PauliJordan.spatialCoordinateDeriv 2 fld2 x)
+    have s4 := mul_le_mul_of_nonneg_left (hpt (fld1 x) (fld2 x)) (sq_nonneg (2 * Real.pi * m))
+    have hmul := mul_le_mul_of_nonneg_left (by linarith :
+        |(mom1 x ^ 2 - mom2 x ^ 2) +
+          (PauliJordan.spatialCoordinateDeriv 0 fld1 x ^ 2 -
+            PauliJordan.spatialCoordinateDeriv 0 fld2 x ^ 2) +
+          (PauliJordan.spatialCoordinateDeriv 1 fld1 x ^ 2 -
+            PauliJordan.spatialCoordinateDeriv 1 fld2 x ^ 2) +
+          (PauliJordan.spatialCoordinateDeriv 2 fld1 x ^ 2 -
+            PauliJordan.spatialCoordinateDeriv 2 fld2 x ^ 2) +
+          (2 * Real.pi * m) ^ 2 * (fld1 x ^ 2 - fld2 x ^ 2)| ≤
+        (1 + t) * ((mom1 x - mom2 x) ^ 2 +
+            (PauliJordan.spatialCoordinateDeriv 0 fld1 x -
+              PauliJordan.spatialCoordinateDeriv 0 fld2 x) ^ 2 +
+            (PauliJordan.spatialCoordinateDeriv 1 fld1 x -
+              PauliJordan.spatialCoordinateDeriv 1 fld2 x) ^ 2 +
+            (PauliJordan.spatialCoordinateDeriv 2 fld1 x -
+              PauliJordan.spatialCoordinateDeriv 2 fld2 x) ^ 2 +
+            (2 * Real.pi * m) ^ 2 * (fld1 x - fld2 x) ^ 2) +
+          t⁻¹ * (mom2 x ^ 2 +
+            PauliJordan.spatialCoordinateDeriv 0 fld2 x ^ 2 +
+            PauliJordan.spatialCoordinateDeriv 1 fld2 x ^ 2 +
+            PauliJordan.spatialCoordinateDeriv 2 fld2 x ^ 2 +
+            (2 * Real.pi * m) ^ 2 * fld2 x ^ 2)) hx0
+    linarith
+  rw [integral_add
+      ((integrableOn_cauchyHalfEnergy m (fld1 - fld2) (mom1 - mom2)).const_mul (1 + t))
+      ((integrableOn_cauchyHalfEnergy m fld2 mom2).const_mul t⁻¹),
+    integral_const_mul, integral_const_mul] at hbound
+  nlinarith [Real.pi_pos]
+
+end CauchyToTestAndSplitApprox
+
 section CutWedgeEntropyMain
 
 theorem shifted_wedge_cut_coherent_arakiRelativeEntropy (m : ℝ) (hm : 0 < m)
