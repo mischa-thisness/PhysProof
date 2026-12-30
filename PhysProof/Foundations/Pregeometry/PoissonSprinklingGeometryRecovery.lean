@@ -5,7 +5,7 @@ import PhysProof.Foundations.Metatheory.StatementCoupling
 import PhysProof.Util.AssertPureKernel
 import Mathlib.Util.AssertNoSorry
 
-/-! Poisson-Sprinkling Geometry Recovery — At any fixed ρ > 0, unlabelled Poisson causal-set laws fix finite-volume 4D Ω·η metrics up to isometry; law-level only, conformally flat ℝ⁴ only, fails 1+1D, Hauptvermutung open. -/
+/-! Poisson-Sprinkling Geometry Recovery — At a fixed ρ > 0, unlabelled Poisson causal-set laws fix finite-volume 4D Ω·η metrics up to isometry; law-level only, conformally flat ℝ⁴ only, 1+1D affine rigidity fails, Hauptvermutung open. -/
 
 noncomputable section
 
@@ -1111,7 +1111,9 @@ theorem conformallyFlat_unlabelled_poissonSprinkling_iff_isometry
     (hΩ₁_cont : Continuous Ω₁) (hΩ₂_cont : Continuous Ω₂)
     (hΩ₁ : ∀ x, 0 < Ω₁ x) (hΩ₂ : ∀ y, 0 < Ω₂ y)
     (hfin₁ : CurvedVolumeMetricRecovery.lorentzianVolume
-      (fun x => Ω₁ x • CurvedNullToTensor.minkowskiMat) Set.univ < ⊤) :
+      (fun x => Ω₁ x • CurvedNullToTensor.minkowskiMat) Set.univ < ⊤)
+    (hfin₂ : CurvedVolumeMetricRecovery.lorentzianVolume
+      (fun y => Ω₂ y • CurvedNullToTensor.minkowskiMat) Set.univ < ⊤) :
     unlabelledConformallyFlatPoissonLaw ρ Ω₁ = unlabelledConformallyFlatPoissonLaw ρ Ω₂ ↔
       ∃ f : MinkowskiSpace → MinkowskiSpace,
         Function.Bijective f ∧ ContDiff ℝ ∞ f ∧ IsHomeomorph f ∧
@@ -1121,8 +1123,6 @@ theorem conformallyFlat_unlabelled_poissonSprinkling_iff_isometry
             Ω₁ x * AlexandrovZeeman.minkowskiInner u v := by
   let V₁ := CurvedVolumeMetricRecovery.lorentzianVolume
     (fun x => Ω₁ x • CurvedNullToTensor.minkowskiMat) Set.univ
-  let V₂ := CurvedVolumeMetricRecovery.lorentzianVolume
-    (fun y => Ω₂ y • CurvedNullToTensor.minkowskiMat) Set.univ
   have hV₁_pos : 0 < V₁ := lorentzianVolume_univ_pos hΩ₁_cont hΩ₁
   have hV₁_real_pos : 0 < V₁.toReal := ENNReal.toReal_pos hV₁_pos.ne' hfin₁.ne
   rw [unlabelledConformallyFlatPoissonLaw, unlabelledConformallyFlatPoissonLaw,
@@ -1132,16 +1132,7 @@ theorem conformallyFlat_unlabelled_poissonSprinkling_iff_isometry
       (conformallyFlatOrderTableLaw_permInvariant hΩ₂),
     ← RandomOrderGeometryRecovery.conformallyFlat_volume_orderTableLaw_eq_iff_isometry
       hΩ₁_cont hΩ₂_cont hΩ₁ hΩ₂ hfin₁]
-  refine and_congr ?_ Iff.rfl
-  constructor
-  · intro htoReal
-    have hV₂_real_pos : 0 < V₂.toReal := htoReal ▸ hV₁_real_pos
-    have hV₂_ne_top : V₂ ≠ ⊤ := fun htop => by
-      rw [htop, ENNReal.toReal_top] at hV₂_real_pos
-      exact lt_irrefl 0 hV₂_real_pos
-    exact (ENNReal.toReal_eq_toReal_iff' hfin₁.ne hV₂_ne_top).1 htoReal
-  · intro hveq
-    exact congrArg ENNReal.toReal hveq
+  exact and_congr (ENNReal.toReal_eq_toReal_iff' hfin₁.ne hfin₂.ne) Iff.rfl
 
 theorem conformallyFlat_unlabelled_poissonSprinkling_iff_lorentz_dilation_isometry
     {ρ : ℝ} (hρ : 0 < ρ)
@@ -1149,13 +1140,15 @@ theorem conformallyFlat_unlabelled_poissonSprinkling_iff_lorentz_dilation_isomet
     (hΩ₁_cont : Continuous Ω₁) (hΩ₂_cont : Continuous Ω₂)
     (hΩ₁ : ∀ x, 0 < Ω₁ x) (hΩ₂ : ∀ y, 0 < Ω₂ y)
     (hfin₁ : CurvedVolumeMetricRecovery.lorentzianVolume
-      (fun x => Ω₁ x • CurvedNullToTensor.minkowskiMat) Set.univ < ⊤) :
+      (fun x => Ω₁ x • CurvedNullToTensor.minkowskiMat) Set.univ < ⊤)
+    (hfin₂ : CurvedVolumeMetricRecovery.lorentzianVolume
+      (fun y => Ω₂ y • CurvedNullToTensor.minkowskiMat) Set.univ < ⊤) :
     unlabelledConformallyFlatPoissonLaw ρ Ω₁ = unlabelledConformallyFlatPoissonLaw ρ Ω₂ ↔
       ∃ c : ℝ, 0 < c ∧ ∃ L : MinkowskiSpace →ₗ[ℝ] MinkowskiSpace,
         AlexandrovZeeman.IsOrthochronousLorentz L ∧ ∃ a : MinkowskiSpace,
           ∀ x, c ^ 2 * Ω₂ (c • L x + a) = Ω₁ x := by
   rw [conformallyFlat_unlabelled_poissonSprinkling_iff_isometry
-    hρ hΩ₁_cont hΩ₂_cont hΩ₁ hΩ₂ hfin₁]
+    hρ hΩ₁_cont hΩ₂_cont hΩ₁ hΩ₂ hfin₁ hfin₂]
   constructor
   · rintro ⟨f, hb, hsmooth, hhomeo, hfut, hiso⟩
     have hchr := chronological_iff_of_conformallyFlat_isometry hΩ₁ hΩ₂ hsmooth hhomeo hfut hiso
@@ -1225,7 +1218,9 @@ theorem conformallyFlat_labelled_poissonSprinkling_iff_isometry
     (hΩ₁_cont : Continuous Ω₁) (hΩ₂_cont : Continuous Ω₂)
     (hΩ₁ : ∀ x, 0 < Ω₁ x) (hΩ₂ : ∀ y, 0 < Ω₂ y)
     (hfin₁ : CurvedVolumeMetricRecovery.lorentzianVolume
-      (fun x => Ω₁ x • CurvedNullToTensor.minkowskiMat) Set.univ < ⊤) :
+      (fun x => Ω₁ x • CurvedNullToTensor.minkowskiMat) Set.univ < ⊤)
+    (hfin₂ : CurvedVolumeMetricRecovery.lorentzianVolume
+      (fun y => Ω₂ y • CurvedNullToTensor.minkowskiMat) Set.univ < ⊤) :
     labelledConformallyFlatPoissonLaw ρ Ω₁ = labelledConformallyFlatPoissonLaw ρ Ω₂ ↔
       ∃ f : MinkowskiSpace → MinkowskiSpace,
         Function.Bijective f ∧ ContDiff ℝ ∞ f ∧ IsHomeomorph f ∧
@@ -1238,11 +1233,15 @@ theorem conformallyFlat_labelled_poissonSprinkling_iff_isometry
     (conformallyFlatOrderTableLaw_permInvariant hΩ₁)
     (conformallyFlatOrderTableLaw_permInvariant hΩ₂)]
   exact conformallyFlat_unlabelled_poissonSprinkling_iff_isometry
-    hρ hΩ₁_cont hΩ₂_cont hΩ₁ hΩ₂ hfin₁
+    hρ hΩ₁_cont hΩ₂_cont hΩ₁ hΩ₂ hfin₁ hfin₂
 
 theorem conformallyFlat_unlabelled_poissonSprinkling_density_independent
     {ρ ρ' : ℝ} (hρ : 0 < ρ) (hρ' : 0 < ρ')
-    (Ω₁ Ω₂ : MinkowskiSpace → ℝ) :
+    {Ω₁ Ω₂ : MinkowskiSpace → ℝ}
+    (hfin₁ : CurvedVolumeMetricRecovery.lorentzianVolume
+      (fun x => Ω₁ x • CurvedNullToTensor.minkowskiMat) Set.univ < ⊤)
+    (hfin₂ : CurvedVolumeMetricRecovery.lorentzianVolume
+      (fun y => Ω₂ y • CurvedNullToTensor.minkowskiMat) Set.univ < ⊤) :
     unlabelledConformallyFlatPoissonLaw ρ Ω₁ = unlabelledConformallyFlatPoissonLaw ρ Ω₂ ↔
       unlabelledConformallyFlatPoissonLaw ρ' Ω₁ = unlabelledConformallyFlatPoissonLaw ρ' Ω₂ := by
   have himp : ∀ {r r' : ℝ}, 0 < r → 0 < r' →
@@ -1253,8 +1252,12 @@ theorem conformallyFlat_unlabelled_poissonSprinkling_density_independent
       (fun x => Ω₁ x • CurvedNullToTensor.minkowskiMat) Set.univ).toReal
     let V₂ : ℝ := (CurvedVolumeMetricRecovery.lorentzianVolume
       (fun y => Ω₂ y • CurvedNullToTensor.minkowskiMat) Set.univ).toReal
-    have hV : V₁ = V₂ := volume_eq_of_unlabelledPoissonOrderTableLaw_eq hr
-      (isProbabilityMeasure_map_finZero _ _) (isProbabilityMeasure_map_finZero _ _) heq
+    have hV_enn : CurvedVolumeMetricRecovery.lorentzianVolume
+          (fun x => Ω₁ x • CurvedNullToTensor.minkowskiMat) Set.univ =
+        CurvedVolumeMetricRecovery.lorentzianVolume
+          (fun y => Ω₂ y • CurvedNullToTensor.minkowskiMat) Set.univ :=
+      conformallyFlat_volume_eq_of_unlabelled_poissonSprinkling_eq hr hfin₁ hfin₂ heq
+    have hV : V₁ = V₂ := congrArg ENNReal.toReal hV_enn
     refine measure_ext_of_singleton_sigma ?_
     rintro ⟨k, q⟩
     unfold unlabelledConformallyFlatPoissonLaw
