@@ -310,8 +310,9 @@ import PhysProof.Physics.QuantumGravity.Extremal5DEinsteinMaxwell
 import PhysProof.Physics.Gravity.ConvergentAreaObstruction
 import PhysProof.Physics.Gravity.RoundBodySurfaceFactor
 import PhysProof.Physics.QuantumGravity.ThreeCharge5DSupergravity
+import PhysProof.Foundations.Pregeometry.PoissonSprinklingGeometryRecovery
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 386 root headlines (425 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 387 root headlines (426 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
 
 set_option linter.style.longLine false
 
@@ -3118,6 +3119,13 @@ headline_scope PhysProof.QuantumGravity.ThreeCharge5DSupergravity.threeCharge_st
   (axioms := [])
   (not_verified := "The three electric fields and the scalars are put in by hand, not derived from strings. The horizon itself and the entropy are not covered.")
 
+headline_scope PhysProof.Pregeometry.PoissonSprinklingGeometryRecovery.conformallyFlat_unlabelled_poissonSprinkling_iff_isometry
+  (pillar := "gravity-holography")
+  (source := "A case of the question in Braun (2026): the chances of all causal sets, without labels, from random sprinkling at one density fix the spacetime up to isometry")
+  (grade := special_case "4D, a factor times flat space, finite volume")
+  (axioms := [])
+  (not_verified := "It needs the chances of all causal sets. What a single one fixes stays open (Hauptvermutung). Other curved spacetimes and infinite volume.")
+
 headline_scope PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
   (pillar := "gravity-holography")
   (source := "Jacobson (1995) for the heat rule on local horizons. The step for two kinds of matter that swap energy is ours.")
@@ -3187,7 +3195,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_of_axiom
   (grade := whole)
   (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
 
-assert_headline_scope_count 386
+assert_headline_scope_count 387
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

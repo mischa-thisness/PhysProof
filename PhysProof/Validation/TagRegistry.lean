@@ -229,6 +229,7 @@ import PhysProof.Physics.QuantumGravity.Extremal5DEinsteinMaxwell
 import PhysProof.Physics.Gravity.ConvergentAreaObstruction
 import PhysProof.Physics.Gravity.RoundBodySurfaceFactor
 import PhysProof.Physics.QuantumGravity.ThreeCharge5DSupergravity
+import PhysProof.Foundations.Pregeometry.PoissonSprinklingGeometryRecovery
 
 /-! Permanent `PP-XXXX` Tag Registry — Assigns unique `PP-XXXX` tags, `@[phys_tier]` purity pins, `@[lit_ref]` citations, and `0F5X` premise witnesses. -/
 
@@ -5412,6 +5413,12 @@ add_to_phys_tier kernel_pure "gravity-holography" PhysProof.QuantumGravity.Three
 add_to_lit_ref BIB "CveticEtAl1999" "three-charge 5D solution" PhysProof.QuantumGravity.ThreeCharge5DSupergravity.threeCharge_stu_field_equations_iff
 add_to_lit_ref BIB "StromingerVafa1996" "extremal 5D black hole" PhysProof.QuantumGravity.ThreeCharge5DSupergravity.threeCharge_stu_field_equations_iff
 assert_premises_not_refutable PhysProof.QuantumGravity.ThreeCharge5DSupergravity.threeCharge_stu_field_equations_iff
+
+add_to_phys_tag "PP-0509" "Sprinkled orders, 4D" PhysProof.Pregeometry.PoissonSprinklingGeometryRecovery.conformallyFlat_unlabelled_poissonSprinkling_iff_isometry
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.PoissonSprinklingGeometryRecovery.conformallyFlat_unlabelled_poissonSprinkling_iff_isometry
+add_to_lit_ref BIB "Braun2026Reconstruction" "order and number" PhysProof.Pregeometry.PoissonSprinklingGeometryRecovery.conformallyFlat_unlabelled_poissonSprinkling_iff_isometry
+add_to_lit_ref BIB "Zeeman1964" "order fixes Lorentz maps" PhysProof.Pregeometry.PoissonSprinklingGeometryRecovery.conformallyFlat_unlabelled_poissonSprinkling_iff_isometry
+assert_premises_not_refutable PhysProof.Pregeometry.PoissonSprinklingGeometryRecovery.conformallyFlat_unlabelled_poissonSprinkling_iff_isometry
 
 add_to_lit_ref BIB "ElingGuedensJacobson2006" "the first-order step" PhysProof.Gravity.SameFactorEverywhere.density_constant
 add_to_lit_ref BIB "Jacobson1995" "G = 1/(4ħη)" PhysProof.Gravity.StrengthOfGravityFromEntropy.weighing_fixes_entropy_per_area

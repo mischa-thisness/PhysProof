@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added (information to gravity, round five, part 3C, 30 December 2026)
+- **1 Module, 1 Headline `PP-0509` (no axioms of the project, no `sorry`):**
+  - *Random sprinkling (`PoissonSprinklingGeometryRecovery.lean`):* points are sprinkled at random into a spacetime that is a positive factor times flat 4D spacetime and has finite volume, with one density. The chances of all resulting causal sets, without labels, fix the spacetime up to isometry. `PP-0464` had fixed numbers of labelled points and assumed equal volumes; here equal volumes follow, because the chance of no point at all is `exp(−ρV)`. With fixed numbers of points alone the statement fails, and an example shows this. The chances of all causal sets are needed. Whether a single one is enough (the Hauptvermutung) stays open.
+
 ### Added (information to gravity, round five, part 3B, 30 December 2026)
 - **3 Modules, 3 Headlines `PP-0506` to `PP-0508` (no axioms of the project, no `sorry`):**
   - *Finite area by a choice of coordinates (`ConvergentAreaObstruction.lean`):* the version of the entropy and area theorem with finite wedge areas (in the file of `PP-0481`) applies to every coherent wave of the free field with mass. An explicit change of coordinates that reaches to infinity and breaks the harmonic condition makes the areas finite. No change with compact support does. This is a choice of coordinates, not a wave of finite total area: for every solution with energy and finite wedge areas, some wedge has an area that falls without bound. Weak gravity on flat spacetime; `1/(4G)` is assumed.

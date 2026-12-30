@@ -705,6 +705,7 @@ import PhysProof.Foundations.Pregeometry.PoissonSpatialLaplace
 import PhysProof.Foundations.Pregeometry.PoissonSpatialLaw
 import PhysProof.Foundations.Pregeometry.PoissonSpatialNoncollision
 import PhysProof.Foundations.Pregeometry.PoissonSpatialRestriction
+import PhysProof.Foundations.Pregeometry.PoissonSprinklingGeometryRecovery
 import PhysProof.Foundations.Pregeometry.QuantumCausalOrder
 import PhysProof.Foundations.Pregeometry.QuantumDimensionRegularization
 import PhysProof.Foundations.Pregeometry.RandomOrderGeometryRecovery
