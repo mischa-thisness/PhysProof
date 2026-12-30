@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added (information to gravity, round five, part 3F, 30 December 2026)
+- **1 Module, 1 Headline `PP-0512` (no axioms of the project, no `sorry`):**
+  - *Three layers against flat 2D (`FullThreeLayerVsTwoDimBound.lean`):* the limits of `PP-0511`. At a resonant coupling the phase sum over all orders that fit into flat 2D spacetime, divided by the sum over all full three-layer orders, tends to 0. So there the layered orders outweigh the others, phases included. Off resonance no bound that falls like r^n can decide the comparison, and none like 2^(-c n^2) with c below 1/4. This concerns the bound and not the sum itself. Orders that fit into four-dimensional spacetime are not compared.
+
 ### Added (information to gravity, round five, part 3E, 30 December 2026)
 - **1 Module, 1 Headline `PP-0511` (no axioms of the project, no `sorry`):**
   - *All full three-layer orders (`FullThreeLayerOscillatingSum4D.lean`):* `PP-0466` bounded the sum of the four-dimensional quantum phases for three fixed layers. The new file adds up all labelled orders with three full layers, each counted once. Relative to their number the sum tends to 0, at least as fast as (39/40)^n for large n, unless the coupling is resonant. At a resonant coupling all phases are equal and nothing cancels, so the condition is exact. Orders with other numbers of layers, unlabelled orders and the comparison with orders like a spacetime are not covered.

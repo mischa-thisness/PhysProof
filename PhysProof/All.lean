@@ -678,6 +678,7 @@ import PhysProof.Foundations.Pregeometry.FaithfulEmbedding
 import PhysProof.Foundations.Pregeometry.FiniteCommutantEvolution
 import PhysProof.Foundations.Pregeometry.FourQutritPerfectTensor
 import PhysProof.Foundations.Pregeometry.FullThreeLayerOscillatingSum4D
+import PhysProof.Foundations.Pregeometry.FullThreeLayerVsTwoDimBound
 import PhysProof.Foundations.Pregeometry.GridOrientation
 import PhysProof.Foundations.Pregeometry.GridPhotonDecay
 import PhysProof.Foundations.Pregeometry.HauptvermutungMinkowskiDenseLimit

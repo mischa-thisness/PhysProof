@@ -232,6 +232,7 @@ import PhysProof.Physics.QuantumGravity.ThreeCharge5DSupergravity
 import PhysProof.Foundations.Pregeometry.PoissonSprinklingGeometryRecovery
 import PhysProof.Foundations.Pregeometry.MyrheimMeyer4DPoissonConsistency
 import PhysProof.Foundations.Pregeometry.FullThreeLayerOscillatingSum4D
+import PhysProof.Foundations.Pregeometry.FullThreeLayerVsTwoDimBound
 
 /-! Permanent `PP-XXXX` Tag Registry — Assigns unique `PP-XXXX` tags, `@[phys_tier]` purity pins, `@[lit_ref]` citations, and `0F5X` premise witnesses. -/
 
@@ -5433,6 +5434,12 @@ add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.FullThre
 add_to_lit_ref BIB "CarlipCarlipSurya2023" "layered orders" PhysProof.Pregeometry.FullThreeLayerOscillatingSum4D.fullThreeLayerOscillatingAvg4D_tendsto_zero_iff
 add_to_lit_ref BIB "BenincasaDowker2010" "4D action" PhysProof.Pregeometry.FullThreeLayerOscillatingSum4D.fullThreeLayerOscillatingAvg4D_tendsto_zero_iff
 assert_premises_not_refutable PhysProof.Pregeometry.FullThreeLayerOscillatingSum4D.fullThreeLayerOscillatingAvg4D_tendsto_zero_iff
+
+add_to_phys_tag "PP-0512" "Three layers and flat 2D" PhysProof.Pregeometry.FullThreeLayerVsTwoDimBound.minkowskiTwoOscillatingToFullSumRatio_tendsto_zero_of_abs_cos_eq_one
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.FullThreeLayerVsTwoDimBound.minkowskiTwoOscillatingToFullSumRatio_tendsto_zero_of_abs_cos_eq_one
+add_to_lit_ref BIB "BenincasaDowker2010" "4D action" PhysProof.Pregeometry.FullThreeLayerVsTwoDimBound.minkowskiTwoOscillatingToFullSumRatio_tendsto_zero_of_abs_cos_eq_one
+add_to_lit_ref BIB "KleitmanRothschild1975" "three-layer orders" PhysProof.Pregeometry.FullThreeLayerVsTwoDimBound.minkowskiTwoOscillatingToFullSumRatio_tendsto_zero_of_abs_cos_eq_one
+assert_premises_not_refutable PhysProof.Pregeometry.FullThreeLayerVsTwoDimBound.minkowskiTwoOscillatingToFullSumRatio_tendsto_zero_of_abs_cos_eq_one
 
 add_to_lit_ref BIB "ElingGuedensJacobson2006" "the first-order step" PhysProof.Gravity.SameFactorEverywhere.density_constant
 add_to_lit_ref BIB "Jacobson1995" "G = 1/(4ħη)" PhysProof.Gravity.StrengthOfGravityFromEntropy.weighing_fixes_entropy_per_area
