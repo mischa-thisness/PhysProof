@@ -2560,5 +2560,5 @@ alignment:
       lean: PhysProof.Pregeometry.CurvedDiamondMeanAction2D.expected_benincasaDowkerAction_two_tendsto_near
       module: PhysProof.Foundations.Pregeometry.CurvedDiamondMeanAction2D
       status: special_case
-      note: "PP-0482; gravity-holography; one 2D diamond, smooth factor, mean over random points"
+      note: "PP-0482; gravity-holography; any 2D diamond, smooth factor, mean over random points"
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), and vendored openai/math OAIMath unification cones (8,185 files across 41 cones, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."

@@ -2840,12 +2840,12 @@ headline_scope PhysProof.CoherentEntropyAreaEinsteinEquiv.coherent_araki_entropy
   (source := "After Jacobson (1995), Dorau and Much (2026): on every wedge the second changes of relative entropy and of area/4G cancel exactly if Einstein’s linear equation holds")
   (grade := special_case "weak gravity on flat 4D, free scalar field, coherent")
   (axioms := [])
-  (not_verified := "That area counts as entropy, the number 1/4G, and why the changes should cancel. Total area may diverge. The wave does not feel the metric change.")
+  (not_verified := "That area counts as entropy, 1/4G, and why changes should cancel. Area changes are summed locally; total area may diverge. The wave ignores the metric change.")
 
 headline_scope PhysProof.Pregeometry.CurvedDiamondMeanAction2D.expected_benincasaDowkerAction_two_tendsto_near
   (pillar := "gravity-holography")
   (source := "Benincasa, Dowker and Schmitzer (2011), curved case: the mean action of random points in a 2D diamond tends to 1 plus a quarter of the total curvature")
-  (grade := special_case "one 2D diamond, smooth factor, mean over random points")
+  (grade := special_case "any 2D diamond, smooth factor, mean over random points")
   (axioms := [])
   (not_verified := "Single samples, which vary, and 4D. In 2D the total curvature depends on the four corners only, so it contains no gravity.")
 
