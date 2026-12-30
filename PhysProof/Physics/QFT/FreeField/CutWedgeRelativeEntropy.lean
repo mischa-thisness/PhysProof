@@ -2071,6 +2071,2594 @@ private theorem split_unitary_arakiRelativeEntropy_eq {H : Type*} [NormedAddComm
 
 end RelativeContinuityAndSplit
 
+section RouteCOneParticleCutting
+
+private theorem cutExpFun_norm_le_one (t u : ℝ) : ‖expFun t u‖ ≤ 1 := by
+  unfold expFun
+  have h : Complex.I * (t : ℂ) * (u : ℂ) = ((t * u : ℝ) : ℂ) * Complex.I := by
+    push_cast; ring
+  rw [h, Complex.norm_exp_ofReal_mul_I]
+
+private theorem cut_norm_unitary_apply {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [CompleteSpace H] {u : H →L[ℂ] H} (huL : star u * u = 1) (x : H) : ‖u x‖ = ‖x‖ := by
+  have hsq : ‖u x‖ ^ 2 = ‖x‖ ^ 2 := by
+    rw [← inner_self_eq_norm_sq (𝕜 := ℂ), ← inner_self_eq_norm_sq (𝕜 := ℂ),
+      ← ContinuousLinearMap.adjoint_inner_right, ← ContinuousLinearMap.star_eq_adjoint]
+    change RCLike.re (inner ℂ x ((star u * u) x)) = RCLike.re (inner ℂ x x)
+    rw [huL]; rfl
+  nlinarith [norm_nonneg (u x), norm_nonneg x]
+
+private theorem cut_generator_toFun_eq_of_group_eq {H : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace ℂ H] [CompleteSpace H]
+    {G₁ G₂ : StronglyContUnitaryGroup H} (h : G₁ = G₂) {x : H}
+    (hx₁ : x ∈ G₁.generator.domain) (hx₂ : x ∈ G₂.generator.domain) :
+    G₁.generator.toFun ⟨x, hx₁⟩ = G₂.generator.toFun ⟨x, hx₂⟩ := by
+  subst h; rfl
+
+private theorem cutInner_expVecS (m : ℝ) (hm : 0 < m)
+    (u v : OneParticleSpace m hm) :
+    inner ℂ (cutExpVecS m hm u) (cutExpVecS m hm v) = Complex.exp (inner ℂ u v) :=
+  inner_expVec u v
+
+private theorem cutOneParticle_nontrivial (m : ℝ) (hm : 0 < m) :
+    Nontrivial (OneParticleSpace m hm) := by
+  obtain ⟨f, hf⟩ := massShellRestriction_nonzero m hm
+  exact ⟨⟨massShellRestriction m hm f, 0, hf⟩⟩
+
+private def cutBoostPoinc (σ : ℝ) : PoincareCover := (0, xBoost σ)
+
+private theorem cutBoostPoinc_zero : cutBoostPoinc 0 = 1 := by
+  apply Prod.ext
+  · rfl
+  · exact xBoost_zero
+
+private theorem cutBoostPoinc_mul (σ τ : ℝ) :
+    cutBoostPoinc σ * cutBoostPoinc τ = cutBoostPoinc (σ + τ) := by
+  apply Prod.ext
+  · change (0 : MinkowskiSpace) + lorentzAction (sl2c_to_lorentz (xBoost σ)) 0 = 0
+    simp [lorentzAction]
+  · exact (xBoost_add σ τ).symm
+
+private def cutOneParticleBoostGroup (m : ℝ) (hm : 0 < m) :
+    StronglyContUnitaryGroup (OneParticleSpace m hm) where
+  U t :=
+    { toClm := (poincareOneParticle m hm (cutBoostPoinc (-2 * Real.pi * t))).toContinuousLinearMap
+      inner_preserving := fun x y =>
+        (poincareOneParticle m hm (cutBoostPoinc (-2 * Real.pi * t))).inner_map_map x y
+      surjective := fun y => by
+        refine ⟨poincareOneParticle m hm (cutBoostPoinc (2 * Real.pi * t)) y, ?_⟩
+        have hmul : cutBoostPoinc (-2 * Real.pi * t) * cutBoostPoinc (2 * Real.pi * t) = 1 := by
+          rw [cutBoostPoinc_mul]
+          have h0 : -2 * Real.pi * t + 2 * Real.pi * t = 0 := by ring
+          rw [h0, cutBoostPoinc_zero]
+        have hm1 := congrArg (fun L : OneParticleSpace m hm →ₗᵢ[ℂ] OneParticleSpace m hm => L y)
+          (poincareOneParticle_mul m hm (cutBoostPoinc (-2 * Real.pi * t))
+            (cutBoostPoinc (2 * Real.pi * t))).symm
+        rw [hmul, poincareOneParticle_one] at hm1
+        exact hm1 }
+  map_zero := by
+    apply UnitaryOp.ext'
+    ext x
+    change poincareOneParticle m hm (cutBoostPoinc (-2 * Real.pi * 0)) x = x
+    rw [mul_zero, cutBoostPoinc_zero, poincareOneParticle_one]
+    rfl
+  map_add s t := by
+    ext x
+    have hmul : cutBoostPoinc (-2 * Real.pi * s) * cutBoostPoinc (-2 * Real.pi * t) =
+        cutBoostPoinc (-2 * Real.pi * (s + t)) := by
+      rw [cutBoostPoinc_mul]
+      congr 1
+      ring
+    have hm1 := congrArg (fun L : OneParticleSpace m hm →ₗᵢ[ℂ] OneParticleSpace m hm => L x)
+      (poincareOneParticle_mul m hm (cutBoostPoinc (-2 * Real.pi * s))
+        (cutBoostPoinc (-2 * Real.pi * t)))
+    rw [hmul] at hm1
+    exact hm1
+  strong_continuity x :=
+    (PhysProof.FockAntiunitary.continuous_poincareOneParticle m hm x).comp
+      (continuous_const.prodMk (continuous_xBoost.comp (continuous_const.mul continuous_id)))
+
+private def cutOneParticleBoostPVM (m : ℝ) (hm : 0 < m) : BorelPVM (OneParticleSpace m hm) :=
+  letI : Nontrivial (OneParticleSpace m hm) := cutOneParticle_nontrivial m hm
+  stoneSpectralPVMB (stonesEquivB.symm (cutOneParticleBoostGroup m hm))
+
+private theorem stoneGroupB_cutOneParticleBoostPVM (m : ℝ) (hm : 0 < m) :
+    BorelPVM.stoneGroupB (cutOneParticleBoostPVM m hm) = cutOneParticleBoostGroup m hm := by
+  let : Nontrivial (OneParticleSpace m hm) := cutOneParticle_nontrivial m hm
+  change stonesEquivB (stonesEquivB.symm (cutOneParticleBoostGroup m hm)) =
+    cutOneParticleBoostGroup m hm
+  exact stonesEquivB.apply_symm_apply (cutOneParticleBoostGroup m hm)
+
+private theorem cutOneParticleBoostCalculus_unitary (m : ℝ) (hm : 0 < m) (t : ℝ)
+    (x : OneParticleSpace m hm) :
+    (borelRealSpectralCalculus (cutOneParticleBoostPVM m hm)).unitary t x =
+      poincareOneParticle m hm (0, xBoost (-2 * Real.pi * t)) x := by
+  rw [borelRealSpectralCalculus_unitary_eq, stoneGroupB_cutOneParticleBoostPVM]
+  rfl
+
+private theorem wedgeOneParticleConj_comm_cutBoost (m : ℝ) (hm : 0 < m) (t : ℝ)
+    (x : OneParticleSpace m hm) :
+    (wedgeOneParticleConj m hm).toFun
+        (((BorelPVM.stoneGroupB (cutOneParticleBoostPVM m hm)).U t).toClm x) =
+      ((BorelPVM.stoneGroupB (cutOneParticleBoostPVM m hm)).U t).toClm
+        ((wedgeOneParticleConj m hm).toFun x) := by
+  rw [stoneGroupB_cutOneParticleBoostPVM]
+  exact wedgeOneParticleConj_comm_xBoost m hm (-2 * Real.pi * t) x
+
+private def cutWedgeCoreSubmodule (m : ℝ) (hm : 0 < m) :
+    Submodule ℝ (OneParticleSpace m hm) where
+  carrier := {u | ∃ f : SchwartzSpace4,
+    HasCompactSupport (f : Position → ℝ) ∧
+    tsupport (f : Position → ℝ) ⊆ WithLp.toLp 2 '' rightRindlerWedge ∧
+    u = massShellRestriction m hm f}
+  zero_mem' := ⟨0, HasCompactSupport.zero, by simp [tsupport_zero],
+    (massShellRestriction_zero m hm).symm⟩
+  add_mem' := by
+    rintro _ _ ⟨f, hf, hfW, rfl⟩ ⟨g, hg, hgW, rfl⟩
+    refine ⟨f + g, hf.add hg, ?_, (massShellRestriction_add m hm f g).symm⟩
+    exact (tsupport_add _ _).trans (union_subset hfW hgW)
+  smul_mem' := by
+    rintro r _ ⟨f, hf, hfW, rfl⟩
+    refine ⟨r • f, hf.smul_left, ?_, (massShellRestriction_smul m hm r f).symm⟩
+    have hfun : ((r • f : SchwartzSpace4) : Position → ℝ) = (fun _ : Position => r) • (f : Position → ℝ) := rfl
+    rw [hfun]
+    exact (tsupport_smul_subset_right (fun _ : Position => r) (f : Position → ℝ)).trans hfW
+
+private def cutWedgeSubspace (m : ℝ) (hm : 0 < m) : Submodule ℝ (OneParticleSpace m hm) :=
+  (cutWedgeCoreSubmodule m hm).topologicalClosure
+
+private theorem mem_cutWedgeSubspace_halfGraph (m : ℝ) (hm : 0 < m) {u : OneParticleSpace m hm}
+    (hu : u ∈ cutWedgeSubspace m hm) :
+    (u, (wedgeOneParticleConj m hm).toFun u) ∈
+      (borelRealSpectralCalculus (cutOneParticleBoostPVM m hm)).halfGraph := by
+  let D := borelRealSpectralCalculus (cutOneParticleBoostPVM m hm)
+  let S : Set (OneParticleSpace m hm) :=
+    {x | (x, (wedgeOneParticleConj m hm).toFun x) ∈ D.halfGraph}
+  have hS_closed : IsClosed S :=
+    (PhysProof.ModularTheory.BoundedRecovery.RealSpectralCalculus.halfGraph_isClosed D).preimage
+      (continuous_id.prodMk (wedgeOneParticleConj m hm).continuous)
+  refine closure_minimal ?_ hS_closed hu
+  rintro _ ⟨f, hsupp, hW, rfl⟩
+  refine halfGraph_of_weak_strip (cutOneParticleBoostPVM m hm)
+    (F := oneParticleWedgeStrip m hm f hsupp hW) ?_ ?_ ?_ ?_
+  · intro v
+    exact continuousOn_const.inner (continuousOn_oneParticleWedgeStrip m hm f hsupp hW)
+  · intro v z hz0 hzpi
+    exact ((innerSL ℂ v).hasFDerivAt.comp z
+      (differentiableAt_oneParticleWedgeStrip m hm f hsupp hW hz0 hzpi).hasFDerivAt).differentiableAt
+  · intro σ
+    rw [oneParticleWedgeStrip_real, cutOneParticleBoostCalculus_unitary]
+    have harg : -2 * Real.pi * (-σ / (2 * Real.pi)) = σ := by
+      have hpi : Real.pi ≠ 0 := Real.pi_pos.ne'
+      field_simp [hpi]
+    rw [harg]
+  · exact oneParticleWedgeStrip_pi m hm f hsupp hW
+
+private theorem cutWedgeSubspace_boost_invariant (m : ℝ) (hm : 0 < m) (t : ℝ)
+    {u : OneParticleSpace m hm} (hu : u ∈ cutWedgeSubspace m hm) :
+    (borelRealSpectralCalculus (cutOneParticleBoostPVM m hm)).unitary t u ∈
+      cutWedgeSubspace m hm := by
+  let σ : ℝ := -2 * Real.pi * t
+  let U := (poincareOneParticle m hm (0, xBoost σ)).toContinuousLinearMap
+  have heq : (borelRealSpectralCalculus (cutOneParticleBoostPVM m hm)).unitary t u = U u :=
+    cutOneParticleBoostCalculus_unitary m hm t u
+  rw [heq]
+  have hcl : IsClosed {x : OneParticleSpace m hm | U x ∈ (cutWedgeSubspace m hm : Set _)} :=
+    (Submodule.isClosed_topologicalClosure _).preimage U.continuous
+  refine closure_minimal ?_ hcl hu
+  rintro _ ⟨f, hsupp, hW, rfl⟩
+  apply Submodule.le_topologicalClosure
+  let g : PoincareCover := (0, xBoost σ)
+  refine ⟨poincareActTestFn g f, ?_, ?_, ?_⟩
+  · have hcont_mul (s : ℝ) :
+        Continuous (fun x : MinkowskiSpace => lorentzAction (sl2c_to_lorentz (xBoost s)) x) :=
+      (Matrix.mulVecLin (sl2c_to_lorentz (xBoost s)).val).continuous_of_finiteDimensional
+    let T : Position ≃ₜ Position :=
+      (PiLp.homeomorph 2 (fun _ : Fin 4 => ℝ)).trans
+        ((Homeomorph.mk
+          { toFun := fun x => lorentzAction (sl2c_to_lorentz (xBoost σ)) x
+            invFun := fun x => lorentzAction (sl2c_to_lorentz (xBoost (-σ))) x
+            left_inv := fun x => by
+              change (sl2c_to_lorentz (xBoost (-σ))).val.mulVec
+                ((sl2c_to_lorentz (xBoost σ)).val.mulVec x) = x
+              rw [Matrix.mulVec_mulVec, ← RestrictedLorentzGroup.mul_val, ← map_mul,
+                ← xBoost_add, neg_add_cancel, xBoost_zero, map_one,
+                RestrictedLorentzGroup.one_val, Matrix.one_mulVec]
+            right_inv := fun x => by
+              change (sl2c_to_lorentz (xBoost σ)).val.mulVec
+                ((sl2c_to_lorentz (xBoost (-σ))).val.mulVec x) = x
+              rw [Matrix.mulVec_mulVec, ← RestrictedLorentzGroup.mul_val, ← map_mul,
+                ← xBoost_add, add_neg_cancel, xBoost_zero, map_one,
+                RestrictedLorentzGroup.one_val, Matrix.one_mulVec] }
+          (hcont_mul σ) (hcont_mul (-σ))).trans
+          (PiLp.homeomorph 2 (fun _ : Fin 4 => ℝ)).symm)
+    have hfun : (poincareActTestFn g f : Position → ℝ) = (f : Position → ℝ) ∘ T.symm := by
+      funext x
+      rw [poincareActTestFn_eq_inverse]
+      change f (WithLp.toLp 2 (lorentzAction (sl2c_to_lorentz (xBoost σ))⁻¹ (WithLp.ofLp x - 0))) =
+        f (WithLp.toLp 2 (lorentzAction (sl2c_to_lorentz (xBoost (-σ))) (WithLp.ofLp x)))
+      rw [sub_zero, ← map_inv, xBoost_inv]
+    rw [hfun]
+    exact hsupp.comp_homeomorph T.symm
+  · intro x hx
+    have hact := poincareActOnRegion_xBoost_rightRindlerWedge σ
+    have hmem_inv : WithLp.toLp 2 (lorentzAction (sl2c_to_lorentz (xBoost (-σ))) (WithLp.ofLp x)) ∈
+        tsupport (f : Position → ℝ) := by
+      let Tinv : Position → Position := fun y =>
+        WithLp.toLp 2 (lorentzAction (sl2c_to_lorentz (xBoost (-σ))) (WithLp.ofLp y))
+      have hTcont : Continuous Tinv :=
+        (PiLp.continuous_toLp 2 _).comp
+          ((Matrix.mulVecLin (sl2c_to_lorentz (xBoost (-σ))).val).continuous_of_finiteDimensional.comp
+            (PiLp.continuous_ofLp 2 _))
+      have hfun : (poincareActTestFn g f : Position → ℝ) = (f : Position → ℝ) ∘ Tinv := by
+        funext y
+        rw [poincareActTestFn_eq_inverse]
+        change f (WithLp.toLp 2
+            (lorentzAction (sl2c_to_lorentz (xBoost σ))⁻¹ (WithLp.ofLp y - 0))) =
+          f (WithLp.toLp 2 (lorentzAction (sl2c_to_lorentz (xBoost (-σ))) (WithLp.ofLp y)))
+        rw [sub_zero, ← map_inv, xBoost_inv]
+      rw [hfun] at hx
+      exact tsupport_comp_subset_preimage _ hTcont hx
+    obtain ⟨w, hwW, hweq⟩ := hW hmem_inv
+    have hweq' : w = lorentzAction (sl2c_to_lorentz (xBoost (-σ))) (WithLp.ofLp x) :=
+      congrArg WithLp.ofLp hweq
+    have hxW : WithLp.ofLp x ∈ rightRindlerWedge := by
+      have hact_w : lorentzAction (sl2c_to_lorentz (xBoost σ)) w + (0 : MinkowskiSpace) ∈
+          rightRindlerWedge := by
+        rw [← hact]
+        exact ⟨w, hwW, rfl⟩
+      have heqw : lorentzAction (sl2c_to_lorentz (xBoost σ)) w + (0 : MinkowskiSpace) =
+          WithLp.ofLp x := by
+        rw [add_zero, hweq']
+        change (sl2c_to_lorentz (xBoost σ)).val.mulVec
+          ((sl2c_to_lorentz (xBoost (-σ))).val.mulVec (WithLp.ofLp x)) = WithLp.ofLp x
+        rw [Matrix.mulVec_mulVec, ← RestrictedLorentzGroup.mul_val, ← map_mul,
+          ← xBoost_add, add_neg_cancel, xBoost_zero, map_one,
+          RestrictedLorentzGroup.one_val, Matrix.one_mulVec]
+      rwa [heqw] at hact_w
+    exact ⟨WithLp.ofLp x, hxW, rfl⟩
+  · exact poincareOneParticle_restriction m hm g f
+
+private theorem cutWedgeSubspace_complex_dense (m : ℝ) (hm : 0 < m) :
+    Dense {z : OneParticleSpace m hm |
+      ∃ a ∈ cutWedgeSubspace m hm, ∃ b ∈ cutWedgeSubspace m hm, z = a + Complex.I • b} := by
+  let Z : Submodule ℂ (OneParticleSpace m hm) :=
+    { carrier := {z | ∃ a ∈ cutWedgeSubspace m hm, ∃ b ∈ cutWedgeSubspace m hm,
+        z = a + Complex.I • b}
+      zero_mem' := ⟨0, (cutWedgeSubspace m hm).zero_mem, 0, (cutWedgeSubspace m hm).zero_mem,
+        by simp⟩
+      add_mem' := by
+        rintro _ _ ⟨a₁, ha₁, b₁, hb₁, rfl⟩ ⟨a₂, ha₂, b₂, hb₂, rfl⟩
+        refine ⟨a₁ + a₂, (cutWedgeSubspace m hm).add_mem ha₁ ha₂,
+          b₁ + b₂, (cutWedgeSubspace m hm).add_mem hb₁ hb₂, ?_⟩
+        rw [smul_add]; abel
+      smul_mem' := by
+        rintro c _ ⟨a, ha, b, hb, rfl⟩
+        refine ⟨c.re • a - c.im • b,
+          (cutWedgeSubspace m hm).sub_mem ((cutWedgeSubspace m hm).smul_mem c.re ha)
+            ((cutWedgeSubspace m hm).smul_mem c.im hb),
+          c.re • b + c.im • a,
+          (cutWedgeSubspace m hm).add_mem ((cutWedgeSubspace m hm).smul_mem c.re hb)
+            ((cutWedgeSubspace m hm).smul_mem c.im ha), ?_⟩
+        let xr : ℝ := c.re
+        let xi : ℝ := c.im
+        have hc : c = (xr : ℂ) + (xi : ℂ) * Complex.I := (Complex.re_add_im c).symm
+        have hsmul (r : ℝ) (x : OneParticleSpace m hm) : r • x = (r : ℂ) • x :=
+          (algebraMap_smul ℂ r x).symm
+        change c • (a + Complex.I • b) = xr • a - xi • b + Complex.I • (xr • b + xi • a)
+        rw [hc, add_smul, smul_add, smul_add, hsmul xr a, hsmul xi b, hsmul xr b, hsmul xi a,
+          smul_add, smul_smul, smul_smul, smul_smul, smul_smul]
+        have h1 : (xi : ℂ) * Complex.I * Complex.I = -((xi : ℂ)) := by
+          rw [mul_assoc, Complex.I_mul_I, mul_neg_one]
+        have h2 : Complex.I * (xr : ℂ) = (xr : ℂ) * Complex.I := mul_comm _ _
+        have h3 : Complex.I * (xi : ℂ) = (xi : ℂ) * Complex.I := mul_comm _ _
+        rw [h1, h2, h3, neg_smul, sub_eq_add_neg]
+        abel }
+  change Dense (Z : Set (OneParticleSpace m hm))
+  rw [Submodule.dense_iff_topologicalClosure_eq_top,
+    ← Submodule.orthogonal_orthogonal_eq_closure]
+  suffices hbot : Zᗮ = ⊥ by rw [hbot, Submodule.bot_orthogonal_eq_top]
+  rw [eq_bot_iff]
+  intro v hv
+  have hv_orth (u : OneParticleSpace m hm) (hu : u ∈ cutWedgeSubspace m hm) : inner ℂ u v = 0 := by
+    have hmem : u ∈ Z := ⟨u, hu, 0, (cutWedgeSubspace m hm).zero_mem, by simp⟩
+    exact (Submodule.mem_orthogonal Z v).mp hv u hmem
+  let V : Submodule ℂ (ScalarFockSpace m hm) :=
+    (Submodule.span ℂ {Ψ : ScalarFockSpace m hm |
+      ∃ u ∈ cutWedgeSubspace m hm, Ψ = cutExpVecS m hm (Complex.I • u)}).topologicalClosure
+  let Φ : ScalarFockSpace m hm := cutExpVecS m hm v - cutVacS m hm
+  have hΦ_orth : Φ ∈ Vᗮ := by
+    rw [Submodule.mem_orthogonal]
+    intro Ψ hΨ
+    have hcl : IsClosed {x : ScalarFockSpace m hm | inner ℂ x Φ = 0} :=
+      isClosed_eq (continuous_id.inner continuous_const) continuous_const
+    refine closure_minimal ?_ hcl hΨ
+    intro x hx
+    induction hx using Submodule.span_induction with
+    | mem y hy =>
+      obtain ⟨u, hu, rfl⟩ := hy
+      change inner ℂ (cutExpVecS m hm (Complex.I • u)) (cutExpVecS m hm v - cutVacS m hm) = 0
+      rw [← cutExpVecS_zero m hm, inner_sub_right, cutInner_expVecS, cutInner_expVecS,
+        inner_smul_left, hv_orth u hu, mul_zero, inner_zero_right, sub_self]
+    | zero => exact inner_zero_left _
+    | add a b _ _ iha ihb =>
+      change inner ℂ (a + b) Φ = 0
+      rw [inner_add_left, iha, ihb, add_zero]
+    | smul c a _ ih =>
+      change inner ℂ (c • a) Φ = 0
+      rw [inner_smul_left, ih, mul_zero]
+  let x₀ : MinkowskiSpace := ![0, 2, 0, 0]
+  let B : Set MinkowskiSpace := Metric.ball x₀ (1 / 2)
+  have hBopen : IsOpen B := Metric.isOpen_ball
+  have hBne : B.Nonempty := ⟨x₀, Metric.mem_ball_self (by norm_num)⟩
+  have hBsub : Metric.closedBall x₀ (1 / 2) ⊆ rightRindlerWedge := by
+    intro y hy
+    rw [Metric.mem_closedBall, dist_eq_norm] at hy
+    have h0 : |y 0| ≤ 1 / 2 := by
+      have h := (norm_le_pi_norm (y - x₀) 0).trans hy
+      simpa [x₀, Real.norm_eq_abs] using h
+    have h1 : |y 1 - 2| ≤ 1 / 2 := by
+      have h := (norm_le_pi_norm (y - x₀) 1).trans hy
+      simpa [x₀, Real.norm_eq_abs] using h
+    change |y 0| < y 1
+    linarith [(abs_le.mp h1).1]
+  have hgen_inv (f : SchwartzSpace4)
+      (hf : Function.support (f : Position → ℝ) ⊆ WithLp.ofLp ⁻¹' B) (t : ℝ) :
+      ∀ Ψ ∈ V, cutSegalWeyl m hm (massShellRestriction m hm f) t Ψ ∈ V := by
+    have hts_sub : tsupport (f : Position → ℝ) ⊆
+        WithLp.ofLp ⁻¹' (Metric.closedBall x₀ (1 / 2)) :=
+      closure_minimal (hf.trans (Set.preimage_mono Metric.ball_subset_closedBall))
+        (Metric.isClosed_closedBall.preimage (PiLp.continuous_ofLp 2 (fun _ : Fin 4 => ℝ)))
+    have hcomp_cb : IsCompact (WithLp.ofLp ⁻¹' (Metric.closedBall x₀ (1 / 2)) : Set Position) := by
+      have heq : (WithLp.ofLp ⁻¹' (Metric.closedBall x₀ (1 / 2)) : Set Position) =
+          WithLp.toLp 2 '' Metric.closedBall x₀ (1 / 2) := by
+        ext p
+        constructor
+        · intro hp; exact ⟨WithLp.ofLp p, hp, rfl⟩
+        · rintro ⟨q, hq, rfl⟩; exact hq
+      rw [heq]
+      exact (isCompact_closedBall x₀ (1 / 2)).image (PiLp.continuous_toLp 2 (fun _ : Fin 4 => ℝ))
+    have hsupp : HasCompactSupport (f : Position → ℝ) :=
+      HasCompactSupport.of_support_subset_isCompact hcomp_cb ((subset_tsupport _).trans hts_sub)
+    have hW : tsupport (f : Position → ℝ) ⊆ WithLp.toLp 2 '' rightRindlerWedge := fun p hp =>
+      ⟨WithLp.ofLp p, hBsub (hts_sub hp), rfl⟩
+    have huf_mem : massShellRestriction m hm f ∈ cutWedgeSubspace m hm :=
+      Submodule.le_topologicalClosure _ ⟨f, hsupp, hW, rfl⟩
+    intro Ψ hΨ
+    have hcl : IsClosed {x : ScalarFockSpace m hm |
+        cutSegalWeyl m hm (massShellRestriction m hm f) t x ∈ (V : Set _)} :=
+      (Submodule.isClosed_topologicalClosure _).preimage
+        (cutSegalWeyl m hm (massShellRestriction m hm f) t).continuous
+    refine closure_minimal ?_ hcl hΨ
+    intro x hx
+    induction hx using Submodule.span_induction with
+    | mem y hy =>
+      obtain ⟨u, hu, rfl⟩ := hy
+      change cutSegalWeyl m hm (massShellRestriction m hm f) t
+        (cutExpVecS m hm (Complex.I • u)) ∈ V
+      rw [cutSegalWeyl_expVecS]
+      refine V.smul_mem _ (Submodule.le_topologicalClosure _ (Submodule.subset_span ?_))
+      refine ⟨u + t • massShellRestriction m hm f,
+        (cutWedgeSubspace m hm).add_mem hu ((cutWedgeSubspace m hm).smul_mem t huf_mem), ?_⟩
+      congr 1
+      rw [smul_add]
+      congr 1
+      rw [← algebraMap_smul ℂ t (massShellRestriction m hm f), Complex.coe_algebraMap, smul_smul]
+    | zero =>
+      change cutSegalWeyl m hm (massShellRestriction m hm f) t 0 ∈ V
+      rw [map_zero]; exact V.zero_mem
+    | add a b _ _ iha ihb =>
+      change cutSegalWeyl m hm (massShellRestriction m hm f) t (a + b) ∈ V
+      rw [map_add]; exact V.add_mem iha ihb
+    | smul c a _ ih =>
+      change cutSegalWeyl m hm (massShellRestriction m hm f) t (c • a) ∈ V
+      rw [map_smul]; exact V.smul_mem c ih
+  let InvV : StarSubalgebra ℂ (ScalarFockSpace m hm →L[ℂ] ScalarFockSpace m hm) :=
+    { carrier := {A | (∀ Ψ ∈ V, A Ψ ∈ V) ∧ (∀ Ψ ∈ V, (star A) Ψ ∈ V)}
+      mul_mem' := fun {a b} ha hb => ⟨fun Ψ hΨ => ha.1 _ (hb.1 Ψ hΨ),
+        fun Ψ hΨ => by rw [star_mul]; exact hb.2 _ (ha.2 Ψ hΨ)⟩
+      one_mem' := ⟨fun Ψ hΨ => hΨ, fun Ψ hΨ => by rw [star_one]; exact hΨ⟩
+      add_mem' := fun {a b} ha hb => ⟨fun Ψ hΨ => V.add_mem (ha.1 Ψ hΨ) (hb.1 Ψ hΨ),
+        fun Ψ hΨ => by rw [star_add]; exact V.add_mem (ha.2 Ψ hΨ) (hb.2 Ψ hΨ)⟩
+      zero_mem' := ⟨fun _ _ => V.zero_mem, fun _ _ => by rw [star_zero]; exact V.zero_mem⟩
+      algebraMap_mem' := fun c =>
+        ⟨fun Ψ hΨ => by rw [Algebra.algebraMap_eq_smul_one]; exact V.smul_mem c hΨ,
+         fun Ψ hΨ => by
+           rw [Algebra.algebraMap_eq_smul_one, star_smul, star_one]
+           exact V.smul_mem _ hΨ⟩
+      star_mem' := fun {a} ha => ⟨ha.2, by simpa only [star_star] using ha.1⟩ }
+  have hInvV_closed : IsClosed (InvV : Set (ScalarFockSpace m hm →L[ℂ] ScalarFockSpace m hm)) := by
+    have h1 : IsClosed {A : ScalarFockSpace m hm →L[ℂ] ScalarFockSpace m hm | ∀ Ψ ∈ V, A Ψ ∈ V} := by
+      have heq : {A : ScalarFockSpace m hm →L[ℂ] ScalarFockSpace m hm | ∀ Ψ ∈ V, A Ψ ∈ V} =
+          ⋂ Ψ ∈ (V : Set _), {A | A Ψ ∈ (V : Set _)} := by ext A; simp
+      rw [heq]
+      exact isClosed_biInter fun Ψ _ => (Submodule.isClosed_topologicalClosure _).preimage
+        (ContinuousLinearMap.apply ℂ (ScalarFockSpace m hm) Ψ).continuous
+    have h2 : IsClosed {A : ScalarFockSpace m hm →L[ℂ] ScalarFockSpace m hm |
+        ∀ Ψ ∈ V, (star A) Ψ ∈ V} := h1.preimage continuous_star
+    exact h1.inter h2
+  have hB_le : regionAlgebra m hm B ≤ InvV := by
+    refine StarSubalgebra.topologicalClosure_minimal (StarAlgebra.adjoin_le ?_) hInvV_closed
+    rintro _ ⟨_, ⟨f, hf, rfl⟩, t, rfl⟩
+    refine ⟨hgen_inv f hf t, ?_⟩
+    change ∀ Ψ ∈ V, (star (cutSegalWeyl m hm (massShellRestriction m hm f) t)) Ψ ∈ V
+    rw [cutSegalWeyl_star]
+    exact hgen_inv f hf (-t)
+  have hvac_V : cutVacS m hm ∈ V := by
+    refine Submodule.le_topologicalClosure _ (Submodule.subset_span ?_)
+    exact ⟨0, (cutWedgeSubspace m hm).zero_mem, by rw [smul_zero, cutExpVecS_zero]⟩
+  have horb_V : Set.range (VacuumAlgebraCyclicity.evaluation (regionAlgebra m hm B)
+      (vacuum (OneParticleSpace m hm))) ⊆ (V : Set (ScalarFockSpace m hm)) := by
+    rintro _ ⟨a, rfl⟩
+    exact (hB_le a.property).1 (cutVacS m hm) hvac_V
+  have hV_top : V = ⊤ := by
+    rw [eq_top_iff]
+    intro Ψ _
+    have hcl := closure_minimal horb_V (Submodule.isClosed_topologicalClosure _)
+    rw [(PhysProof.FreeScalarJointAnalyticity.local_reeh_schlieder (m := m) (hm := hm)
+      hBopen hBne).closure_eq] at hcl
+    exact hcl (Set.mem_univ Ψ)
+  have hΦ0 : Φ = 0 := by
+    have hmem : Φ ∈ (⊤ : Submodule ℂ (ScalarFockSpace m hm))ᗮ := hV_top ▸ hΦ_orth
+    exact (Submodule.mem_orthogonal _ _).mp hmem Φ trivial |> inner_self_eq_zero.mp
+  have hexp_eq : cutExpVecS m hm v = cutVacS m hm := sub_eq_zero.mp hΦ0
+  have hnorm_eq : Real.exp (‖v‖ ^ 2) = 1 := by
+    have h1 := congrArg (fun Ψ : ScalarFockSpace m hm => (inner ℂ Ψ Ψ).re) hexp_eq
+    have hv_in : inner ℂ v v = ((‖v‖ ^ 2 : ℝ) : ℂ) := by
+      rw [inner_self_eq_norm_sq_to_K]
+      simp
+    rw [← cutExpVecS_zero m hm, cutInner_expVecS, cutInner_expVecS, hv_in,
+      inner_zero_left, Complex.exp_zero, Complex.one_re,
+      ← Complex.ofReal_exp, Complex.ofReal_re] at h1
+    exact h1
+  have hv_sq : ‖v‖ ^ 2 = 0 := Real.exp_injective (hnorm_eq.trans Real.exp_zero.symm)
+  change v = 0
+  exact norm_eq_zero.mp (sq_eq_zero_iff.mp hv_sq)
+
+private theorem mem_cutWedgeSubspace_iff_halfGraph (m : ℝ) (hm : 0 < m)
+    (u : OneParticleSpace m hm) :
+    u ∈ cutWedgeSubspace m hm ↔
+      (u, (wedgeOneParticleConj m hm).toFun u) ∈
+        (borelRealSpectralCalculus (cutOneParticleBoostPVM m hm)).halfGraph := by
+  let : Nontrivial (OneParticleSpace m hm) := cutOneParticle_nontrivial m hm
+  exact ⟨mem_cutWedgeSubspace_halfGraph m hm,
+    longo_borchers_standard_subspace_eq (cutOneParticleBoostPVM m hm)
+      (wedgeOneParticleConj m hm) (wedgeOneParticleConj_comm_cutBoost m hm)
+      (cutWedgeSubspace m hm) (Submodule.isClosed_topologicalClosure _)
+      (fun x hx => mem_cutWedgeSubspace_halfGraph m hm hx)
+      (fun t x hx => cutWedgeSubspace_boost_invariant m hm t hx)
+      (cutWedgeSubspace_complex_dense m hm) u⟩
+
+private theorem cutWedgeSubspace_commutant_inner_im_zero (m : ℝ) (hm : 0 < m)
+    {x z : OneParticleSpace m hm} (hx : x ∈ cutWedgeSubspace m hm)
+    (hz : z ∈ cutWedgeSubspace m hm) :
+    (inner ℂ ((wedgeOneParticleConj m hm).toFun z) x).im = 0 := by
+  let : Nontrivial (OneParticleSpace m hm) := cutOneParticle_nontrivial m hm
+  let E := cutOneParticleBoostPVM m hm
+  let D := borelRealSpectralCalculus E
+  let J := wedgeOneParticleConj m hm
+  have hcomm := wedgeOneParticleConj_comm_cutBoost m hm
+  have hhg_x := mem_cutWedgeSubspace_halfGraph m hm hx
+  have hhg_z := mem_cutWedgeSubspace_halfGraph m hm hz
+  have hreal_n (n : ℕ) :
+      inner ℂ ((E.proj (Icc (-(n : ℝ)) n) measurableSet_Icc).toClm (J.toFun z))
+          ((E.proj (Icc (-(n : ℝ)) n) measurableSet_Icc).toClm x) =
+        starRingEnd ℂ (inner ℂ ((E.proj (Icc (-(n : ℝ)) n) measurableSet_Icc).toClm (J.toFun z))
+          ((E.proj (Icc (-(n : ℝ)) n) measurableSet_Icc).toClm x)) := by
+    let P := (E.proj (Icc (-(n : ℝ)) n) measurableSet_Icc).toClm
+    have hPsa (a b : OneParticleSpace m hm) : inner ℂ (P a) b = inner ℂ a (P b) :=
+      (E.proj (Icc (-(n : ℝ)) n) measurableSet_Icc).self_adjoint a b
+    have hPid (a : OneParticleSpace m hm) : P (P a) = P a :=
+      congrArg (fun T : OneParticleSpace m hm →L[ℂ] OneParticleSpace m hm => T a)
+        (E.proj (Icc (-(n : ℝ)) n) measurableSet_Icc).idempotent
+    have hHsa : IsSelfAdjoint
+        (D.calculus (PhysProof.ModularTheory.BoundedRecovery.halfExponentialCutoff n)) := by
+      change IsSelfAdjoint (BorelPVM.offDiagOpB E
+        (PhysProof.ModularTheory.BoundedRecovery.halfExponentialCutoff n)
+        (PhysProof.ModularTheory.BoundedRecovery.halfExponentialCutoff n).continuous.measurable
+        (PhysProof.ModularTheory.BoundedRecovery.halfExponentialCutoff n).norm_coe_le_norm)
+      refine BorelPVM.offDiagOpB_isSelfAdjoint E _ _ _ fun r => ?_
+      change starRingEnd ℂ ((Real.exp (min (n : ℝ) r / 2) : ℝ) : ℂ) = _
+      exact Complex.conj_ofReal _
+    have hHinner (a b : OneParticleSpace m hm) :
+        inner ℂ (D.calculus (PhysProof.ModularTheory.BoundedRecovery.halfExponentialCutoff n) a) b =
+          inner ℂ a
+            (D.calculus (PhysProof.ModularTheory.BoundedRecovery.halfExponentialCutoff n) b) := by
+      rw [← ContinuousLinearMap.adjoint_inner_right, ← ContinuousLinearMap.star_eq_adjoint,
+        hHsa.star_eq]
+    have hcommP (a : OneParticleSpace m hm) :
+        P (D.calculus (PhysProof.ModularTheory.BoundedRecovery.halfExponentialCutoff n) a) =
+          D.calculus (PhysProof.ModularTheory.BoundedRecovery.halfExponentialCutoff n) (P a) := by
+      let hen := PhysProof.ModularTheory.BoundedRecovery.halfExponentialCutoff n
+      change (P.comp (BorelPVM.offDiagOpB E hen hen.continuous.measurable hen.norm_coe_le_norm)) a =
+        ((BorelPVM.offDiagOpB E hen hen.continuous.measurable hen.norm_coe_le_norm).comp P) a
+      exact congrArg (fun T : OneParticleSpace m hm →L[ℂ] OneParticleSpace m hm => T a)
+        (BorelPVM.offDiagOpB_commutes_proj E hen hen.continuous.measurable hen.norm_coe_le_norm
+          (measurableSet_Icc (a := -(n : ℝ)) (b := (n : ℝ))))
+    calc inner ℂ (P (J.toFun z)) (P x)
+        = inner ℂ (P (D.calculus
+            (PhysProof.ModularTheory.BoundedRecovery.halfExponentialCutoff n) z)) (P x) := by
+            rw [halfGraph_proj_Icc_eq E hhg_z n]
+      _ = inner ℂ (D.calculus
+            (PhysProof.ModularTheory.BoundedRecovery.halfExponentialCutoff n) (P z)) (P x) := by
+            rw [hcommP]
+      _ = inner ℂ (P z) (D.calculus
+            (PhysProof.ModularTheory.BoundedRecovery.halfExponentialCutoff n) (P x)) := hHinner _ _
+      _ = inner ℂ (P z) (P (D.calculus
+            (PhysProof.ModularTheory.BoundedRecovery.halfExponentialCutoff n) x)) := by
+            rw [hcommP]
+      _ = inner ℂ (P z) (P (J.toFun x)) := by rw [← halfGraph_proj_Icc_eq E hhg_x n]
+      _ = inner ℂ (J.toFun (P (J.toFun x))) (J.toFun (P z)) :=
+            (J.antiunitary (P (J.toFun x)) (P z)).symm
+      _ = inner ℂ (P x) (P (J.toFun z)) := by
+            rw [borel_antiunitary_proj_Icc E J hcomm n, J.involution,
+              borel_antiunitary_proj_Icc E J hcomm n]
+      _ = starRingEnd ℂ (inner ℂ (P (J.toFun z)) (P x)) := (inner_conj_symm _ _).symm
+  have hproj_t (y : OneParticleSpace m hm) :
+      Tendsto (fun n : ℕ => (E.proj (Icc (-(n : ℝ)) n) measurableSet_Icc).toClm y)
+        atTop (𝓝 y) := by
+    have h := BorelPVM.offDiagOpB_tendsto_strong E
+      (g := fun n u => (Icc (-(n : ℝ)) n).indicator (fun _ => (1 : ℂ)) u)
+      (G := fun _ => (1 : ℂ)) (C := 1)
+      (fun n => measurable_const.indicator measurableSet_Icc)
+      (fun n u => by
+        by_cases hu : u ∈ Icc (-(n : ℝ)) n
+        · simp [indicator_of_mem hu]
+        · simp [indicator_of_notMem hu])
+      measurable_const (fun _ => by simp)
+      (fun u => by
+        obtain ⟨N, hN⟩ := exists_nat_ge |u|
+        refine tendsto_const_nhds.congr' ?_
+        filter_upwards [eventually_ge_atTop N] with n hn
+        have hu : u ∈ Icc (-(n : ℝ)) n := abs_le.mp (hN.trans (Nat.cast_le.mpr hn))
+        exact (indicator_of_mem hu (fun _ => (1 : ℂ))).symm) y
+    rw [BorelPVM.offDiagOpB_one, _root_.one_apply_eq_self] at h
+    refine h.congr fun n => ?_
+    exact congrArg (fun T : OneParticleSpace m hm →L[ℂ] OneParticleSpace m hm => T y)
+      (BorelPVM.offDiagOpB_indicator E measurableSet_Icc (C := 1) _ _)
+  have ht1 : Tendsto (fun n : ℕ =>
+      inner ℂ ((E.proj (Icc (-(n : ℝ)) n) measurableSet_Icc).toClm (J.toFun z))
+        ((E.proj (Icc (-(n : ℝ)) n) measurableSet_Icc).toClm x))
+      atTop (𝓝 (inner ℂ (J.toFun z) x)) := (hproj_t (J.toFun z)).inner (hproj_t x)
+  have ht2 : Tendsto (fun n : ℕ =>
+      starRingEnd ℂ (inner ℂ ((E.proj (Icc (-(n : ℝ)) n) measurableSet_Icc).toClm (J.toFun z))
+        ((E.proj (Icc (-(n : ℝ)) n) measurableSet_Icc).toClm x)))
+      atTop (𝓝 (starRingEnd ℂ (inner ℂ (J.toFun z) x))) :=
+    (Complex.continuous_conj.tendsto _).comp ht1
+  have hconj : inner ℂ (J.toFun z) x = starRingEnd ℂ (inner ℂ (J.toFun z) x) :=
+    tendsto_nhds_unique ht1 (ht2.congr fun n => (hreal_n n).symm)
+  have him := congrArg Complex.im hconj
+  rw [Complex.conj_im] at him
+  linarith
+
+private theorem cutSegalWeyl_continuous_apply (m : ℝ) (hm : 0 < m)
+    (Ψ : ScalarFockSpace m hm) :
+    Continuous (fun u : OneParticleSpace m hm => cutSegalWeyl m hm u 1 Ψ) := by
+  have hspan (Φ : ScalarFockSpace m hm)
+      (hΦ : Φ ∈ Submodule.span ℂ (Set.range (cutExpVecS m hm))) :
+      Continuous (fun u : OneParticleSpace m hm => cutSegalWeyl m hm u 1 Φ) := by
+    induction hΦ using Submodule.span_induction with
+    | mem y hy =>
+      obtain ⟨w, rfl⟩ := hy
+      have hfun : (fun u : OneParticleSpace m hm => cutSegalWeyl m hm u 1 (cutExpVecS m hm w)) =
+          fun u => Complex.exp ((-(1 ^ 2 / 2 * ‖u‖ ^ 2) : ℝ) +
+            Complex.I * (1 : ℂ) * inner ℂ u w) •
+            cutExpVecS m hm (w + (Complex.I * (1 : ℂ)) • u) :=
+        funext fun u => cutSegalWeyl_expVecS m hm u w 1
+      rw [hfun]
+      have hphase : Continuous (fun u : OneParticleSpace m hm =>
+          Complex.exp ((-(1 ^ 2 / 2 * ‖u‖ ^ 2) : ℝ) + Complex.I * (1 : ℂ) * inner ℂ u w)) :=
+        Complex.continuous_exp.comp
+          ((Complex.continuous_ofReal.comp
+            (continuous_const.mul (continuous_norm.pow 2)).neg).add
+            (continuous_const.mul (continuous_id.inner continuous_const)))
+      have hexp : Continuous (fun u : OneParticleSpace m hm =>
+          cutExpVecS m hm (w + (Complex.I * (1 : ℂ)) • u)) :=
+        (continuous_expVec (h := OneParticleSpace m hm)).comp
+          (continuous_const.add (continuous_id.const_smul (Complex.I * (1 : ℂ))))
+      exact hphase.smul hexp
+    | zero =>
+      simp_rw [map_zero]
+      exact continuous_const
+    | add a b _ _ iha ihb =>
+      simp_rw [map_add]
+      exact iha.add ihb
+    | smul c a _ ih =>
+      simp_rw [map_smul]
+      exact ih.const_smul c
+  rw [Metric.continuous_iff]
+  intro u₀ ε hε
+  obtain ⟨Φ, hΦ, hdist⟩ := Metric.mem_closure_iff.mp
+    ((dense_span_expVec_oneParticle m hm) Ψ) (ε / 3) (by positivity)
+  obtain ⟨δ, hδ, hδ_spec⟩ := Metric.continuous_iff.mp (hspan Φ hΦ) u₀ (ε / 3) (by positivity)
+  refine ⟨δ, hδ, fun u hu => ?_⟩
+  rw [dist_eq_norm] at hdist
+  have h1 : dist (cutSegalWeyl m hm u 1 Ψ) (cutSegalWeyl m hm u 1 Φ) < ε / 3 := by
+    rw [dist_eq_norm, ← map_sub, cutSegalWeyl_norm]
+    exact hdist
+  have h2 : dist (cutSegalWeyl m hm u 1 Φ) (cutSegalWeyl m hm u₀ 1 Φ) < ε / 3 :=
+    hδ_spec u hu
+  have h3 : dist (cutSegalWeyl m hm u₀ 1 Φ) (cutSegalWeyl m hm u₀ 1 Ψ) < ε / 3 := by
+    rw [dist_eq_norm, ← map_sub, cutSegalWeyl_norm, norm_sub_rev]
+    exact hdist
+  have htri := dist_triangle4 (cutSegalWeyl m hm u 1 Ψ) (cutSegalWeyl m hm u 1 Φ)
+    (cutSegalWeyl m hm u₀ 1 Φ) (cutSegalWeyl m hm u₀ 1 Ψ)
+  linarith
+
+private theorem cutSegalWeyl_mem_wedgeVN_of_mem (m : ℝ) (hm : 0 < m)
+    {v : OneParticleSpace m hm} (hv : v ∈ cutWedgeSubspace m hm) :
+    cutSegalWeyl m hm v 1 ∈ wedgeVN m hm := by
+  have hcl : IsClosed {u : OneParticleSpace m hm | cutSegalWeyl m hm u 1 ∈ wedgeVN m hm} := by
+    have heq : {u : OneParticleSpace m hm | cutSegalWeyl m hm u 1 ∈ wedgeVN m hm} =
+        ⋂ (B : ScalarFockSpace m hm →L[ℂ] ScalarFockSpace m hm)
+          (_ : B ∈ Set.centralizer (regionAlgebra m hm rightRindlerWedge : Set _)),
+          ⋂ (Ψ : ScalarFockSpace m hm),
+            {u | B (cutSegalWeyl m hm u 1 Ψ) = cutSegalWeyl m hm u 1 (B Ψ)} := by
+      ext u
+      simp only [Set.mem_setOf_eq, Set.mem_iInter]
+      constructor
+      · intro hu B hB Ψ
+        exact congrArg (fun T : ScalarFockSpace m hm →L[ℂ] ScalarFockSpace m hm => T Ψ) (hu B hB)
+      · intro h B hB
+        ext Ψ
+        exact h B hB Ψ
+    rw [heq]
+    exact isClosed_biInter fun B _ => isClosed_iInter fun Ψ =>
+      isClosed_eq (B.continuous.comp (cutSegalWeyl_continuous_apply m hm Ψ))
+        (cutSegalWeyl_continuous_apply m hm (B Ψ))
+  refine closure_minimal ?_ hcl hv
+  rintro _ ⟨f, _, hfW, rfl⟩
+  have hsuppW : Function.support (f : Position → ℝ) ⊆ WithLp.ofLp ⁻¹' rightRindlerWedge := by
+    intro x hx
+    obtain ⟨w, hwW, hweq⟩ := hfW (subset_tsupport _ hx)
+    have : WithLp.ofLp x = w := (congrArg WithLp.ofLp hweq).symm
+    rwa [Set.mem_preimage, this]
+  exact wedgeWeylUnitary_mem_wedgeVN m hm f hsuppW
+
+private theorem cutSegalWeyl_mem_wedgeVN_commutant_of_mem (m : ℝ) (hm : 0 < m)
+    {z : OneParticleSpace m hm} (hz : z ∈ cutWedgeSubspace m hm) :
+    cutSegalWeyl m hm ((wedgeOneParticleConj m hm).toFun z) 1 ∈ (wedgeVN m hm).commutant := by
+  have hconj : cutSegalWeyl m hm ((wedgeOneParticleConj m hm).toFun z) 1 =
+      antiunitaryConj (wedgeFockConj m hm) (star (cutSegalWeyl m hm z 1)) := by
+    ext Ψ
+    rw [antiunitaryConj_apply, cutSegalWeyl_star]
+    change ((segalUnitaryGroup ((wedgeOneParticleConj m hm).toFun z)).U 1).toClm Ψ =
+      FockAntiunitary.lift (OneParticleSpace m hm) (wedgeOneParticleConj m hm)
+        (((segalUnitaryGroup z).U (-1)).toClm
+          (FockAntiunitary.lift (OneParticleSpace m hm) (wedgeOneParticleConj m hm) Ψ))
+    rw [lift_segalUnitaryGroup, neg_neg]
+    exact congrArg (((segalUnitaryGroup ((wedgeOneParticleConj m hm).toFun z)).U 1).toClm)
+      ((wedgeFockConj m hm).involution Ψ).symm
+  rw [hconj]
+  have h1 := PhysProof.Analysis.ModularTheory.FiniteGNSBridge.jConjugate_image_eq_commutant
+    (wedgeStandardModularData m hm)
+  have h2 : (wedgeStandardModularData m hm).jConjugate = antiunitaryConj (wedgeFockConj m hm) := by
+    funext a; ext x; rfl
+  rw [h2] at h1
+  have hmem : antiunitaryConj (wedgeFockConj m hm) (star (cutSegalWeyl m hm z 1)) ∈
+      antiunitaryConj (wedgeFockConj m hm) '' ((wedgeStandardModularData m hm).M : Set _) :=
+    ⟨star (cutSegalWeyl m hm z 1),
+      StarMemClass.star_mem (cutSegalWeyl_mem_wedgeVN_of_mem m hm hz), rfl⟩
+  rw [h1] at hmem
+  exact hmem
+
+private theorem cutSegalWeyl_add_of_im_zero (m : ℝ) (hm : 0 < m)
+    {u v : OneParticleSpace m hm} (huv : (inner ℂ u v).im = 0) :
+    cutSegalWeyl m hm (u + v) 1 = cutSegalWeyl m hm u 1 * cutSegalWeyl m hm v 1 := by
+  apply clm_ext_expVec_oneParticle m hm
+  intro w
+  change cutSegalWeyl m hm (u + v) 1 (cutExpVecS m hm w) =
+    cutSegalWeyl m hm u 1 (cutSegalWeyl m hm v 1 (cutExpVecS m hm w))
+  rw [cutSegalWeyl_expVecS, cutSegalWeyl_expVecS, map_smul, cutSegalWeyl_expVecS, smul_smul,
+    ← Complex.exp_add]
+  have hvec : w + (Complex.I * ((1 : ℝ) : ℂ)) • (u + v) =
+      w + (Complex.I * ((1 : ℝ) : ℂ)) • v + (Complex.I * ((1 : ℝ) : ℂ)) • u := by
+    rw [smul_add]; abel
+  rw [hvec]
+  congr 1
+  congr 1
+  have hnorm : ‖u + v‖ ^ 2 = ‖u‖ ^ 2 + 2 * (inner ℂ u v).re + ‖v‖ ^ 2 := by
+    simpa only [RCLike.re_to_complex] using norm_add_sq (𝕜 := ℂ) u v
+  have hinner_real : inner ℂ u v = ((inner ℂ u v).re : ℂ) :=
+    Complex.ext rfl (by simpa only [Complex.ofReal_im] using huv)
+  rw [inner_add_left, inner_add_right, inner_smul_right, hnorm, hinner_real]
+  simp only [one_pow, one_div, Complex.ofReal_one, mul_one, mul_add, Complex.ofReal_neg,
+    Complex.ofReal_mul, Complex.ofReal_inv, Complex.ofReal_ofNat, Complex.ofReal_add,
+    Complex.ofReal_pow, Complex.ofReal_re]
+  have hIi : Complex.I * (Complex.I * ((inner ℂ u v).re : ℂ)) = -((inner ℂ u v).re : ℂ) := by
+    rw [← mul_assoc, Complex.I_mul_I, neg_one_mul]
+  rw [hIi]
+  ring
+
+private theorem cut_antiunitary_offDiagOpB (m : ℝ) (hm : 0 < m)
+    (g : ℝ → ℂ) (hg : Measurable g) {C : ℝ} (hC : ∀ r, ‖g r‖ ≤ C)
+    (x : OneParticleSpace m hm) :
+    (wedgeOneParticleConj m hm).toFun
+        (BorelPVM.offDiagOpB (cutOneParticleBoostPVM m hm) g hg hC x) =
+      BorelPVM.offDiagOpB (cutOneParticleBoostPVM m hm) (fun r => starRingEnd ℂ (g (-r)))
+        (Complex.continuous_conj.measurable.comp (hg.comp measurable_neg))
+        (C := C) (fun r => by rw [Complex.norm_conj]; exact hC (-r))
+        ((wedgeOneParticleConj m hm).toFun x) := by
+  let : Nontrivial (OneParticleSpace m hm) := cutOneParticle_nontrivial m hm
+  let E := cutOneParticleBoostPVM m hm
+  let Θ := wedgeOneParticleConj m hm
+  have hflip : Θ.conjBorelPVM (flipBorelPVM E) = E :=
+    borel_antiunitary_flip E Θ (wedgeOneParticleConj_comm_cutBoost m hm)
+  apply ext_inner_left ℂ
+  intro w
+  have hL : inner ℂ w (Θ.toFun (BorelPVM.offDiagOpB E g hg hC x)) =
+      starRingEnd ℂ (inner ℂ (Θ.toFun w) (BorelPVM.offDiagOpB E g hg hC x)) := by
+    have h := Θ.antiunitary (Θ.toFun w) (BorelPVM.offDiagOpB E g hg hC x)
+    rw [Θ.involution] at h
+    rw [h, inner_conj_symm]
+  rw [hL, BorelPVM.offDiagOpB_inner, BorelPVM.offDiagOpB_inner]
+  have hmeas_conj : Measurable (fun r => starRingEnd ℂ (g r)) :=
+    Complex.continuous_conj.measurable.comp hg
+  have hmeas_flip : Measurable (fun r => starRingEnd ℂ (g (-r))) :=
+    Complex.continuous_conj.measurable.comp (hg.comp measurable_neg)
+  have hsc (y : OneParticleSpace m hm) :
+      starRingEnd ℂ (∫ r : ℝ, g r ∂(BorelPVM.scalarPVMMeasureB E y)) =
+        ∫ r : ℝ, starRingEnd ℂ (g (-r)) ∂(BorelPVM.scalarPVMMeasureB E (Θ.toFun y)) := by
+    have hmeas_eq : BorelPVM.scalarPVMMeasureB E y =
+        Measure.map Neg.neg (BorelPVM.scalarPVMMeasureB E (Θ.toFun y)) := by
+      have h0 : BorelPVM.scalarPVMMeasureB (Θ.conjBorelPVM (flipBorelPVM E)) y =
+          BorelPVM.scalarPVMMeasureB E y := by rw [hflip]
+      rw [← h0]
+      ext S hS
+      rw [BorelPVM.scalarPVMMeasureB_apply _ y S hS, Measure.map_apply measurable_neg hS,
+        BorelPVM.scalarPVMMeasureB_apply E (Θ.toFun y) (Neg.neg ⁻¹' S) (measurable_neg hS)]
+      change ENNReal.ofReal (‖Θ.toFun (((flipBorelPVM E).proj S hS).toClm (Θ.toFun y))‖ *
+          ‖Θ.toFun (((flipBorelPVM E).proj S hS).toClm (Θ.toFun y))‖) = _
+      rw [Θ.norm_map]
+      rfl
+    have h1 : starRingEnd ℂ (∫ r : ℝ, g r ∂(BorelPVM.scalarPVMMeasureB E y)) =
+        ∫ r : ℝ, starRingEnd ℂ (g r) ∂(BorelPVM.scalarPVMMeasureB E y) :=
+      (integral_conj (μ := BorelPVM.scalarPVMMeasureB E y) (f := g)).symm
+    rw [h1, hmeas_eq, integral_map measurable_neg.aemeasurable hmeas_conj.aestronglyMeasurable]
+  unfold BorelPVM.offDiagIntegralB
+  rw [map_div₀, map_add, map_sub, map_mul, map_sub, Complex.conj_I,
+    show (starRingEnd ℂ) (4 : ℂ) = 4 from map_ofNat _ 4,
+    hsc, hsc, hsc, hsc]
+  have hadd : Θ.toFun (Θ.toFun w + x) = w + Θ.toFun x := by
+    rw [Θ.map_add, Θ.involution]
+  have hsub : Θ.toFun (Θ.toFun w - x) = w - Θ.toFun x := by
+    rw [Θ.map_sub, Θ.involution]
+  have hsubI : Θ.toFun (Θ.toFun w - Complex.I • x) = w + Complex.I • Θ.toFun x := by
+    rw [Θ.map_sub, Θ.map_smulc, Θ.involution, Complex.conj_I, neg_smul, sub_neg_eq_add]
+  have haddI : Θ.toFun (Θ.toFun w + Complex.I • x) = w - Complex.I • Θ.toFun x := by
+    rw [Θ.map_add, Θ.map_smulc, Θ.involution, Complex.conj_I, neg_smul, sub_eq_add_neg]
+  rw [hadd, hsub, hsubI, haddI]
+  ring
+
+private theorem cut_antiunitary_proj_symm (m : ℝ) (hm : 0 < m)
+    {S : Set ℝ} (hS : MeasurableSet S) (hSymm : Neg.neg ⁻¹' S = S)
+    (x : OneParticleSpace m hm) :
+    (wedgeOneParticleConj m hm).toFun (((cutOneParticleBoostPVM m hm).proj S hS).toClm x) =
+      ((cutOneParticleBoostPVM m hm).proj S hS).toClm ((wedgeOneParticleConj m hm).toFun x) := by
+  let E := cutOneParticleBoostPVM m hm
+  have hind := BorelPVM.offDiagOpB_indicator E hS (C := 1) (measurable_const.indicator hS)
+    (fun r => by by_cases hr : r ∈ S <;> simp [indicator_of_mem, indicator_of_notMem, hr])
+  have h1 := cut_antiunitary_offDiagOpB m hm (S.indicator (fun _ => (1 : ℂ)))
+    (measurable_const.indicator hS)
+    (C := 1) (fun r => by
+      by_cases hr : r ∈ S
+      · simp [indicator_of_mem hr]
+      · simp [indicator_of_notMem hr]) x
+  rw [hind] at h1
+  rw [h1]
+  have hfun : (fun r : ℝ => starRingEnd ℂ (S.indicator (fun _ => (1 : ℂ)) (-r))) =
+      S.indicator (fun _ => (1 : ℂ)) := by
+    funext r
+    have hiff : -r ∈ S ↔ r ∈ S := by
+      change r ∈ Neg.neg ⁻¹' S ↔ r ∈ S
+      rw [hSymm]
+    by_cases hr : r ∈ S
+    · rw [indicator_of_mem (hiff.mpr hr), indicator_of_mem hr, map_one]
+    · rw [indicator_of_notMem (mt hiff.mp hr), indicator_of_notMem hr, map_zero]
+  rw [BorelPVM.offDiagOpB_congr E hfun _ _ (measurable_const.indicator hS)
+    (C₂ := 1) (fun r => by
+      by_cases hr : r ∈ S
+      · simp [indicator_of_mem hr]
+      · simp [indicator_of_notMem hr]), hind]
+
+private theorem cutOneParticle_eq_zero_of_xBoost_fixed (m : ℝ) (hm : 0 < m)
+    (u : OneParticleSpace m hm)
+    (hfix : ∀ σ : ℝ, poincareOneParticle m hm (0, xBoost σ) u = u) :
+    u = 0 := by
+  let μ := massShellMeasure m hm
+  let D : ℤ → Set Momentum := fun k =>
+    {p : Momentum | Real.exp (k : ℝ) ≤ onShellEnergy m hm p + p 0 ∧
+      onShellEnergy m hm p + p 0 < Real.exp ((k : ℝ) + 1)}
+  have hcont_sum : Continuous (fun p : Momentum => onShellEnergy m hm p + p 0) :=
+    (onShellEnergy_contDiff m hm).continuous.add (PiLp.continuous_apply 2 (fun _ : Fin 3 => ℝ) 0)
+  have hD_meas (k : ℤ) : MeasurableSet (D k) :=
+    (measurableSet_le measurable_const hcont_sum.measurable).inter
+      (measurableSet_lt hcont_sum.measurable measurable_const)
+  have hsum_pos (p : Momentum) : 0 < onShellEnergy m hm p + p 0 := by
+    have hp0 : |p 0| < onShellEnergy m hm p := by
+      have h1 : |p 0| ^ 2 ≤ ‖p‖ ^ 2 := by
+        have := PiLp.norm_apply_le (p := (2 : ENNReal)) p 0
+        simpa [Real.norm_eq_abs] using pow_le_pow_left₀ (abs_nonneg _) this 2
+      have h2 : ‖p‖ ^ 2 < onShellEnergy m hm p ^ 2 := by
+        rw [onShellEnergy_sq]; linarith [sq_pos_of_pos hm]
+      exact (sq_lt_sq₀ (abs_nonneg _) (onShellEnergy_pos m hm p).le).mp (h1.trans_lt h2)
+    linarith [(abs_lt.mp hp0).1]
+  have hboost_sum (σ : ℝ) (p : Momentum) :
+      let q := lorentzShellMap m (sl2c_to_lorentz (xBoost σ)) p
+      onShellEnergy m hm q + q 0 = Real.exp σ * (onShellEnergy m hm p + p 0) := by
+    intro q
+    have hemb : massShellEmbed m hm q =
+        WithLp.toLp 2 (lorentzAction (sl2c_to_lorentz (xBoost σ))
+          (WithLp.ofLp (massShellEmbed m hm p))) := by
+      have hT : (sl2c_to_lorentz (xBoost σ)).val.transpose = (sl2c_to_lorentz (xBoost σ)).val :=
+        sl2c_to_lorentz_xBoost_transpose σ
+      have htrans : MassShellLorentz.transposeLorentz (sl2c_to_lorentz (xBoost σ)) =
+          sl2c_to_lorentz (xBoost σ) := Subtype.ext hT
+      have h1 : massShellEmbed m hm (lorentzShellMap m (sl2c_to_lorentz (xBoost σ)) p) =
+          WithLp.toLp 2 (lorentzAction (sl2c_to_lorentz (xBoost σ))
+            (WithLp.ofLp (massShellEmbed m hm p))) := by
+        rw [PauliJordan.massShellEmbed_eq_shell m hm]
+        change MassShellLorentz.shell m
+            (MassShellLorentz.shellMap m (MassShellLorentz.transposeLorentz
+              (sl2c_to_lorentz (xBoost σ))) p) = _
+        rw [htrans, MassShellLorentz.shell_shellMap m hm (sl2c_to_lorentz (xBoost σ)) p]
+        rfl
+      exact h1
+    have hact := lorentzAction_xBoost σ (WithLp.ofLp (massShellEmbed m hm p))
+    have h0 := congrArg (fun v : Position => v 0) hemb
+    have h1 := congrArg (fun v : Position => v 1) hemb
+    rw [hact] at h0 h1
+    change onShellEnergy m hm q =
+      Real.cosh σ * onShellEnergy m hm p + Real.sinh σ * p 0 at h0
+    change q 0 = Real.sinh σ * onShellEnergy m hm p + Real.cosh σ * p 0 at h1
+    rw [h0, h1, Real.cosh_eq, Real.sinh_eq]
+    ring
+  have hpre (k : ℤ) :
+      lorentzShellMap m (sl2c_to_lorentz (xBoost (k : ℝ))) ⁻¹' (D k) = D 0 := by
+    ext p
+    simp only [Set.mem_preimage, D, Set.mem_ofPred_eq, Int.cast_zero, Real.exp_zero, zero_add]
+    rw [hboost_sum (k : ℝ) p]
+    have hpos : 0 < Real.exp (k : ℝ) := Real.exp_pos _
+    rw [Real.exp_add, mul_comm (Real.exp (k : ℝ)) (Real.exp 1)]
+    constructor
+    · rintro ⟨h1, h2⟩
+      exact ⟨(mul_le_mul_iff_right₀ hpos).mp (by linarith),
+        (mul_lt_mul_iff_right₀ hpos).mp (by linarith)⟩
+    · rintro ⟨h1, h2⟩
+      exact ⟨by nlinarith, by nlinarith⟩
+  let uLp : Lp ℂ 2 μ := u
+  have hband_eq (k : ℤ) :
+      ∫⁻ p in D k, ‖uLp p‖ₑ ^ 2 ∂μ =
+        ∫⁻ p in D 0, ‖uLp p‖ₑ ^ 2 ∂μ := by
+    let φ := lorentzShellMap m (sl2c_to_lorentz (xBoost (k : ℝ)))
+    have hφ := lorentzShellMap_measurePreserving m hm (sl2c_to_lorentz (xBoost (k : ℝ)))
+    have hpoinc : poincareOneParticle m hm (0, xBoost (k : ℝ)) u =
+        Lp.compMeasurePreserving φ hφ uLp := by
+      unfold poincareOneParticle
+      change (oneParticleTranslation m hm 0)
+        (lorentzPullback m hm (sl2c_to_lorentz (xBoost (k : ℝ))) u) = _
+      rw [oneParticleTranslation_zero]
+      rfl
+    have hae : (fun p : Momentum => uLp (φ p)) =ᵐ[μ] (uLp : Momentum → ℂ) := by
+      have h1 := Lp.coeFn_compMeasurePreserving uLp hφ
+      have h2 := Lp.ext_iff.mp (hpoinc.symm.trans (hfix (k : ℝ)))
+      filter_upwards [h1, h2] with p hp1 hp2
+      exact hp1.symm.trans hp2
+    have h1 := hφ.setLIntegral_comp_preimage_emb
+      (MassShellLorentz.shellHomeomorph m hm
+        (MassShellLorentz.transposeLorentz (sl2c_to_lorentz (xBoost (k : ℝ))))).measurableEmbedding
+      (fun p : Momentum => ‖uLp p‖ₑ ^ 2) (D k)
+    rw [hpre k] at h1
+    rw [← h1]
+    refine lintegral_congr_ae ?_
+    filter_upwards [ae_restrict_of_ae hae] with p hp
+    exact congrArg (fun z : ℂ => ‖z‖ₑ ^ 2) hp
+  have hdisj : Pairwise (Function.onFun Disjoint D) := by
+    intro i j hij
+    rw [Function.onFun, Set.disjoint_left]
+    intro p hi hj
+    rcases lt_or_gt_of_ne hij with hlt | hgt
+    · have hle : (i : ℝ) + 1 ≤ (j : ℝ) := by exact_mod_cast Int.add_one_le_iff.mpr hlt
+      have hexp : Real.exp ((i : ℝ) + 1) ≤ Real.exp (j : ℝ) := Real.exp_le_exp.mpr hle
+      linarith [hi.2, hj.1]
+    · have hle : (j : ℝ) + 1 ≤ (i : ℝ) := by exact_mod_cast Int.add_one_le_iff.mpr hgt
+      have hexp : Real.exp ((j : ℝ) + 1) ≤ Real.exp (i : ℝ) := Real.exp_le_exp.mpr hle
+      linarith [hj.2, hi.1]
+  have hcover : (⋃ k : ℤ, D k) = Set.univ := by
+    ext p
+    simp only [Set.mem_iUnion, Set.mem_univ, iff_true]
+    refine ⟨Int.floor (Real.log (onShellEnergy m hm p + p 0)), ?_, ?_⟩
+    · calc Real.exp (Int.floor (Real.log (onShellEnergy m hm p + p 0)) : ℝ)
+          ≤ Real.exp (Real.log (onShellEnergy m hm p + p 0)) :=
+            Real.exp_le_exp.mpr (Int.floor_le _)
+        _ = onShellEnergy m hm p + p 0 := Real.exp_log (hsum_pos p)
+    · calc onShellEnergy m hm p + p 0
+          = Real.exp (Real.log (onShellEnergy m hm p + p 0)) :=
+            (Real.exp_log (hsum_pos p)).symm
+        _ < Real.exp ((Int.floor (Real.log (onShellEnergy m hm p + p 0)) : ℝ) + 1) :=
+            Real.exp_lt_exp.mpr (Int.lt_floor_add_one _)
+  have hfin : ∫⁻ p : Momentum, ‖uLp p‖ₑ ^ 2 ∂μ < ⊤ := by
+    have hint_sq : Integrable (fun p : Momentum => ‖uLp p‖ ^ 2) μ := by
+      have h := Complex.reCLM.integrable_comp (L2.integrable_inner uLp uLp)
+      refine h.congr (ae_of_all _ fun p => ?_)
+      exact (norm_sq_eq_re_inner (𝕜 := ℂ) (uLp p)).symm
+    have hlin : ∫⁻ p : Momentum, ‖uLp p‖ₑ ^ 2 ∂μ =
+        ENNReal.ofReal (∫ p : Momentum, ‖uLp p‖ ^ 2 ∂μ) := by
+      rw [ofReal_integral_eq_lintegral_ofReal hint_sq (ae_of_all _ fun _ => sq_nonneg _)]
+      exact lintegral_congr fun p => by simp
+    rw [hlin]
+    exact ENNReal.ofReal_lt_top
+  have hsum_eq : ∑' k : ℤ, ∫⁻ p in D k, ‖uLp p‖ₑ ^ 2 ∂μ =
+      ∫⁻ p : Momentum, ‖uLp p‖ₑ ^ 2 ∂μ := by
+    rw [← lintegral_iUnion hD_meas hdisj, hcover, Measure.restrict_univ]
+  have hD0_zero : ∫⁻ p in D 0, ‖uLp p‖ₑ ^ 2 ∂μ = 0 := by
+    by_contra hne
+    have hle_fin : ∀ N : ℕ, (N : ENNReal) * (∫⁻ p in D 0, ‖uLp p‖ₑ ^ 2 ∂μ) ≤
+        ∫⁻ p : Momentum, ‖uLp p‖ₑ ^ 2 ∂μ := by
+      intro N
+      let s : Finset ℤ := (Finset.range N).map ⟨Int.ofNat, fun _ _ h => Int.ofNat.inj h⟩
+      have hcard : (s.card : ENNReal) = (N : ENNReal) := by
+        simp [s]
+      calc (N : ENNReal) * (∫⁻ p in D 0, ‖uLp p‖ₑ ^ 2 ∂μ)
+          = ∑ k ∈ s, ∫⁻ p in D k, ‖uLp p‖ₑ ^ 2 ∂μ := by
+              simp_rw [hband_eq]
+              rw [Finset.sum_const, nsmul_eq_mul, hcard]
+        _ ≤ ∑' k : ℤ, ∫⁻ p in D k, ‖uLp p‖ₑ ^ 2 ∂μ := sum_le_tsum s
+        _ = ∫⁻ p : Momentum, ‖uLp p‖ₑ ^ 2 ∂μ := hsum_eq
+    have htop_le : ⊤ ≤ ∫⁻ p : Momentum, ‖uLp p‖ₑ ^ 2 ∂μ := by
+      have hsup : ⨆ N : ℕ, (N : ENNReal) * (∫⁻ p in D 0, ‖uLp p‖ₑ ^ 2 ∂μ) = ⊤ := by
+        rw [← ENNReal.iSup_mul]
+        have hnat : (⨆ N : ℕ, (N : ENNReal)) = ⊤ := ENNReal.iSup_natCast
+        rw [hnat, ENNReal.top_mul hne]
+      rw [← hsup]
+      exact iSup_le hle_fin
+    exact hfin.not_ge htop_le
+  have hall_zero : ∫⁻ p : Momentum, ‖uLp p‖ₑ ^ 2 ∂μ = 0 := by
+    rw [← hsum_eq]
+    simp [hband_eq, hD0_zero]
+  have hae0 : (fun p : Momentum => ‖uLp p‖ₑ ^ 2) =ᵐ[μ] 0 :=
+    (lintegral_eq_zero_iff' ((Lp.stronglyMeasurable uLp).eNorm.pow_const 2).aemeasurable).mp hall_zero
+  apply Lp.ext
+  filter_upwards [hae0, Lp.coeFn_zero ℂ 2 μ] with p hp h0
+  change uLp p = (0 : Lp ℂ 2 μ) p
+  rw [h0]
+  have hp0 : ‖uLp p‖ₑ = 0 := by
+    have : ‖uLp p‖ₑ ^ 2 = 0 := hp
+    simpa [pow_two] using this
+  exact enorm_eq_zero.mp hp0
+
+private theorem cutOneParticleBoostPVM_proj_zero (m : ℝ) (hm : 0 < m)
+    (u : OneParticleSpace m hm) :
+    ((cutOneParticleBoostPVM m hm).proj ({0} : Set ℝ) (measurableSet_singleton 0)).toClm u = 0 := by
+  let E := cutOneParticleBoostPVM m hm
+  let P0 := (E.proj ({0} : Set ℝ) (measurableSet_singleton 0)).toClm
+  apply cutOneParticle_eq_zero_of_xBoost_fixed m hm (P0 u)
+  intro σ
+  let t : ℝ := -σ / (2 * Real.pi)
+  have harg : -2 * Real.pi * t = σ := by
+    have hpi : Real.pi ≠ 0 := Real.pi_pos.ne'
+    dsimp [t]
+    field_simp [hpi]
+  have hU : poincareOneParticle m hm (0, xBoost σ) (P0 u) =
+      ((BorelPVM.stoneGroupB E).U t).toClm (P0 u) := by
+    rw [← harg, ← cutOneParticleBoostCalculus_unitary m hm t, borelRealSpectralCalculus_unitary_eq]
+  rw [hU, BorelPVM.stoneGroupB_U_toClm_eq_offDiagOpB]
+  have hmul := BorelPVM.offDiagOpB_proj_right_of E (expFun t)
+    (expFun_measurable t) (C := 1) (cutExpFun_norm_le_one t) (measurableSet_singleton 0)
+    ((measurable_const.indicator (measurableSet_singleton 0)).mul (expFun_measurable t))
+    (fun r => by
+      by_cases hr : r ∈ ({0} : Set ℝ)
+      · rw [indicator_of_mem hr, one_mul]; exact cutExpFun_norm_le_one t r
+      · rw [indicator_of_notMem hr, zero_mul, norm_zero]; exact zero_le_one)
+  have hfun : (fun r : ℝ => ({0} : Set ℝ).indicator (fun _ => (1 : ℂ)) r * expFun t r) =
+      ({0} : Set ℝ).indicator (fun _ => (1 : ℂ)) := by
+    funext r
+    by_cases hr : r ∈ ({0} : Set ℝ)
+    · rw [Set.mem_singleton_iff] at hr
+      subst hr
+      simp [expFun]
+    · rw [indicator_of_notMem hr, zero_mul]
+  have hcomp := hmul.trans ((BorelPVM.offDiagOpB_congr E hfun _ _
+    (measurable_const.indicator (measurableSet_singleton 0))
+    (C₂ := 1) (fun r => by
+      by_cases hr : r ∈ ({0} : Set ℝ)
+      · simp [indicator_of_mem hr]
+      · simp [indicator_of_notMem hr])).trans
+    (BorelPVM.offDiagOpB_indicator E (measurableSet_singleton 0) (C := 1) _ _))
+  exact congrArg (fun T : OneParticleSpace m hm →L[ℂ] OneParticleSpace m hm => T u) hcomp
+
+private def cutSpecBand (n : ℕ) : Set ℝ :=
+  Icc (-((n : ℝ) + 1)) (-(1 / ((n : ℝ) + 1))) ∪ Icc (1 / ((n : ℝ) + 1)) ((n : ℝ) + 1)
+
+private theorem cutSpecBand_measurable (n : ℕ) : MeasurableSet (cutSpecBand n) :=
+  measurableSet_Icc.union measurableSet_Icc
+
+private theorem cutSpecBand_symm (n : ℕ) : Neg.neg ⁻¹' cutSpecBand n = cutSpecBand n := by
+  ext r
+  simp only [Set.mem_preimage, cutSpecBand, Set.mem_union, Set.mem_Icc]
+  constructor
+  · rintro (⟨h1, h2⟩ | ⟨h1, h2⟩)
+    · right; constructor <;> linarith
+    · left; constructor <;> linarith
+  · rintro (⟨h1, h2⟩ | ⟨h1, h2⟩)
+    · right; constructor <;> linarith
+    · left; constructor <;> linarith
+
+private theorem cutSpecBand_bounds {n : ℕ} {r : ℝ} (hr : r ∈ cutSpecBand n) :
+    1 / ((n : ℝ) + 1) ≤ |r| ∧ |r| ≤ (n : ℝ) + 1 := by
+  rcases hr with ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · have hpos : (0 : ℝ) < 1 / ((n : ℝ) + 1) := by positivity
+    rw [abs_of_neg (by linarith)]
+    exact ⟨by linarith, by linarith⟩
+  · have hpos : (0 : ℝ) < 1 / ((n : ℝ) + 1) := by positivity
+    rw [abs_of_pos (by linarith)]
+    exact ⟨h1, h2⟩
+
+private theorem cutSpecBand_proj_tendsto (m : ℝ) (hm : 0 < m)
+    (x : OneParticleSpace m hm) :
+    Tendsto (fun n : ℕ =>
+        ((cutOneParticleBoostPVM m hm).proj (cutSpecBand n) (cutSpecBand_measurable n)).toClm x)
+      atTop (𝓝 x) := by
+  let E := cutOneParticleBoostPVM m hm
+  have h := BorelPVM.offDiagOpB_tendsto_strong E
+    (g := fun n r => (cutSpecBand n).indicator (fun _ => (1 : ℂ)) r)
+    (G := fun r => ({0} : Set ℝ)ᶜ.indicator (fun _ => (1 : ℂ)) r)
+    (C := 1)
+    (fun n => measurable_const.indicator (cutSpecBand_measurable n))
+    (fun n r => by
+      by_cases hr : r ∈ cutSpecBand n
+      · simp [indicator_of_mem hr]
+      · simp [indicator_of_notMem hr])
+    (measurable_const.indicator (measurableSet_singleton 0).compl)
+    (fun r => by
+      by_cases hr : r ∈ ({0} : Set ℝ)ᶜ
+      · simp [indicator_of_mem hr]
+      · simp [indicator_of_notMem hr])
+    (fun r => by
+      by_cases hr0 : r = 0
+      · subst hr0
+        refine tendsto_const_nhds.congr fun n => ?_
+        have hnot : (0 : ℝ) ∉ cutSpecBand n := by
+          intro hmem
+          have hb := (cutSpecBand_bounds hmem).1
+          rw [abs_zero] at hb
+          have hpos : (0 : ℝ) < 1 / ((n : ℝ) + 1) := by positivity
+          linarith
+        simp [indicator_of_notMem hnot]
+      · have habs : 0 < |r| := abs_pos.mpr hr0
+        obtain ⟨N₁, hN₁⟩ := exists_nat_ge |r|
+        obtain ⟨N₂, hN₂⟩ := exists_nat_ge (|r|⁻¹)
+        refine tendsto_const_nhds.congr' ?_
+        filter_upwards [eventually_ge_atTop (max N₁ N₂)] with n hn
+        have hn1 : |r| ≤ (n : ℝ) + 1 := by
+          have : (N₁ : ℝ) ≤ n := Nat.cast_le.mpr ((le_max_left _ _).trans hn)
+          linarith
+        have hn2 : 1 / ((n : ℝ) + 1) ≤ |r| := by
+          have h1 : |r|⁻¹ ≤ (n : ℝ) + 1 := by
+            have : (N₂ : ℝ) ≤ n := Nat.cast_le.mpr ((le_max_right _ _).trans hn)
+            linarith
+          rw [div_le_iff₀ (by positivity)]
+          have h2 := mul_le_mul_of_nonneg_left h1 habs.le
+          rwa [mul_inv_cancel₀ habs.ne'] at h2
+        have hmem : r ∈ cutSpecBand n := by
+          rcases lt_or_gt_of_ne hr0 with hneg | hpos
+          · left
+            rw [abs_of_neg hneg] at hn1 hn2
+            exact ⟨by linarith, by linarith⟩
+          · right
+            rw [abs_of_pos hpos] at hn1 hn2
+            exact ⟨hn2, hn1⟩
+        have hcompl : r ∈ ({0} : Set ℝ)ᶜ := hr0
+        rw [indicator_of_mem hmem, indicator_of_mem hcompl]) x
+  have hcompl_eq : BorelPVM.offDiagOpB E (({0} : Set ℝ)ᶜ.indicator (fun _ => (1 : ℂ)))
+      (measurable_const.indicator (measurableSet_singleton 0).compl)
+      (C := 1) (fun r => by
+        by_cases hr : r ∈ ({0} : Set ℝ)ᶜ
+        · simp [indicator_of_mem hr]
+        · simp [indicator_of_notMem hr]) x = x := by
+    have hsum : (fun r : ℝ => ({0} : Set ℝ)ᶜ.indicator (fun _ => (1 : ℂ)) r +
+        ({0} : Set ℝ).indicator (fun _ => (1 : ℂ)) r) = fun _ => (1 : ℂ) := by
+      funext r
+      by_cases hr : r ∈ ({0} : Set ℝ)
+      · have hnot : r ∉ ({0} : Set ℝ)ᶜ := by simpa using hr
+        rw [indicator_of_notMem hnot, indicator_of_mem hr, zero_add]
+      · have hmem : r ∈ ({0} : Set ℝ)ᶜ := hr
+        rw [indicator_of_mem hmem, indicator_of_notMem hr, add_zero]
+    have hadd := BorelPVM.offDiagOpB_add E
+      (({0} : Set ℝ)ᶜ.indicator (fun _ => (1 : ℂ)))
+      (({0} : Set ℝ).indicator (fun _ => (1 : ℂ)))
+      (Cf := 1) (Cg := 1) (Cs := 2)
+      (measurable_const.indicator (measurableSet_singleton 0).compl)
+      (fun r => by
+        by_cases hr : r ∈ ({0} : Set ℝ)ᶜ
+        · simp [indicator_of_mem hr]
+        · simp [indicator_of_notMem hr])
+      (measurable_const.indicator (measurableSet_singleton 0))
+      (fun r => by
+        by_cases hr : r ∈ ({0} : Set ℝ)
+        · simp [indicator_of_mem hr]
+        · simp [indicator_of_notMem hr])
+      ((measurable_const.indicator (measurableSet_singleton 0).compl).add
+        (measurable_const.indicator (measurableSet_singleton 0)))
+      (fun r => by
+        rw [show _ = (1 : ℂ) from congrFun hsum r]
+        norm_num)
+    have hcongr := BorelPVM.offDiagOpB_congr E hsum
+      ((measurable_const.indicator (measurableSet_singleton 0).compl).add
+        (measurable_const.indicator (measurableSet_singleton 0)))
+      (C₁ := 2) (fun r => by
+        rw [show _ = (1 : ℂ) from congrFun hsum r]; norm_num)
+      measurable_const (C₂ := 1) (fun _ => by norm_num)
+    have heq := congrArg (fun T : OneParticleSpace m hm →L[ℂ] OneParticleSpace m hm => T x)
+      (hadd.symm.trans (hcongr.trans (BorelPVM.offDiagOpB_one E (C := 1) measurable_const
+        (fun _ => by norm_num))))
+    change BorelPVM.offDiagOpB E _ _ _ x +
+      BorelPVM.offDiagOpB E (({0} : Set ℝ).indicator (fun _ => (1 : ℂ))) _ _ x = x at heq
+    rw [BorelPVM.offDiagOpB_indicator E (measurableSet_singleton 0) (C := 1) _ _,
+      cutOneParticleBoostPVM_proj_zero m hm x, add_zero] at heq
+    exact heq
+  rw [hcompl_eq] at h
+  refine h.congr fun n => ?_
+  exact congrArg (fun T : OneParticleSpace m hm →L[ℂ] OneParticleSpace m hm => T x)
+    (BorelPVM.offDiagOpB_indicator E (cutSpecBand_measurable n) (C := 1) _ _)
+
+private theorem norm_cexp_I_sub_one_sub_I_le (x : ℝ) :
+    ‖Complex.exp (Complex.I * (x : ℂ)) - 1 - Complex.I * (x : ℂ)‖ ≤ x ^ 2 := by
+  have h1 (u : ℝ) : ‖Complex.exp (Complex.I * (u : ℂ)) - 1‖ ≤ |u| := by
+    have hd : ∀ t ∈ Set.uIcc (0 : ℝ) u,
+        HasDerivAt (fun s : ℝ => Complex.exp (Complex.I * (s : ℂ)))
+          (Complex.I * Complex.exp (Complex.I * (t : ℂ))) t := fun t _ => by
+      have hlin : HasDerivAt (fun s : ℝ => Complex.I * (s : ℂ)) Complex.I t := by
+        simpa only [Complex.ofRealCLM_apply, Complex.ofReal_one, mul_one] using
+          (Complex.ofRealCLM.hasDerivAt (x := t)).const_mul Complex.I
+      simpa only [mul_comm] using hlin.cexp
+    have hbd : ∀ t ∈ Set.uIcc (0 : ℝ) u,
+        ‖Complex.I * Complex.exp (Complex.I * (t : ℂ))‖ ≤ 1 := fun t _ => by
+      rw [norm_mul, Complex.norm_I, one_mul, mul_comm, Complex.norm_exp_ofReal_mul_I]
+    have hmv := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le
+      (f := fun s : ℝ => Complex.exp (Complex.I * (s : ℂ)))
+      (f' := fun s : ℝ => Complex.I * Complex.exp (Complex.I * (s : ℂ)))
+      (s := Set.uIcc 0 u) (C := 1)
+      (fun t ht => (hd t ht).hasDerivWithinAt) hbd (convex_uIcc 0 u)
+      Set.left_mem_uIcc Set.right_mem_uIcc
+    simpa only [Complex.ofReal_zero, mul_zero, Complex.exp_zero, one_mul, sub_zero,
+      Real.norm_eq_abs] using hmv
+  have hd2 : ∀ t ∈ Set.uIcc (0 : ℝ) x,
+      HasDerivAt (fun s : ℝ => Complex.exp (Complex.I * (s : ℂ)) - 1 - Complex.I * (s : ℂ))
+        (Complex.I * (Complex.exp (Complex.I * (t : ℂ)) - 1)) t := fun t _ => by
+    have hlin : HasDerivAt (fun s : ℝ => Complex.I * (s : ℂ)) Complex.I t := by
+      simpa only [Complex.ofRealCLM_apply, Complex.ofReal_one, mul_one] using
+        (Complex.ofRealCLM.hasDerivAt (x := t)).const_mul Complex.I
+    have hexp : HasDerivAt (fun s : ℝ => Complex.exp (Complex.I * (s : ℂ)))
+        (Complex.exp (Complex.I * (t : ℂ)) * Complex.I) t := hlin.cexp
+    have hsub := (hexp.sub_const 1).sub hlin
+    refine hsub.congr_deriv ?_
+    ring
+  have hbd2 : ∀ t ∈ Set.uIcc (0 : ℝ) x,
+      ‖Complex.I * (Complex.exp (Complex.I * (t : ℂ)) - 1)‖ ≤ |x| := fun t ht => by
+    rw [norm_mul, Complex.norm_I, one_mul]
+    refine (h1 t).trans ?_
+    rcases le_total 0 x with hx | hx
+    · rw [Set.uIcc_of_le hx] at ht
+      rw [abs_of_nonneg ht.1, abs_of_nonneg hx]
+      exact ht.2
+    · rw [Set.uIcc_of_ge hx] at ht
+      rw [abs_of_nonpos ht.2, abs_of_nonpos hx]
+      linarith [ht.1]
+  have hmv2 := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le
+    (f := fun s : ℝ => Complex.exp (Complex.I * (s : ℂ)) - 1 - Complex.I * (s : ℂ))
+    (f' := fun s : ℝ => Complex.I * (Complex.exp (Complex.I * (s : ℂ)) - 1))
+    (s := Set.uIcc 0 x) (C := |x|)
+    (fun t ht => (hd2 t ht).hasDerivWithinAt) hbd2 (convex_uIcc 0 x)
+    Set.left_mem_uIcc Set.right_mem_uIcc
+  simpa only [Complex.ofReal_zero, mul_zero, Complex.exp_zero, sub_self, sub_zero,
+    Real.norm_eq_abs, ← sq, sq_abs] using hmv2
+
+private theorem cutSpecBand_hasDerivAt_boost {H : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace ℂ H] [CompleteSpace H] (E : BorelPVM H) (n : ℕ)
+    {x : H}
+    (hx : (E.proj (cutSpecBand n) (cutSpecBand_measurable n)).toClm x = x) :
+    let kFn : ℝ → ℂ := fun r =>
+      (cutSpecBand n).indicator (fun r => Complex.I * (r : ℂ)) r
+    have hmk : Measurable kFn :=
+      (measurable_const.mul Complex.continuous_ofReal.measurable).indicator
+        (cutSpecBand_measurable n)
+    have hbk : ∀ r, ‖kFn r‖ ≤ (n : ℝ) + 1 := fun r => by
+      by_cases hr : r ∈ cutSpecBand n
+      · simp only [kFn, indicator_of_mem hr, norm_mul, Complex.norm_I, one_mul,
+          Complex.norm_real, Real.norm_eq_abs]
+        exact (cutSpecBand_bounds hr).2
+      · simp only [kFn, indicator_of_notMem hr, norm_zero]
+        positivity
+    HasDerivAt (fun t : ℝ => ((BorelPVM.stoneGroupB E).U t).toClm x)
+      (BorelPVM.offDiagOpB E kFn hmk hbk x) 0 := by
+  intro kFn hmk hbk
+  rw [hasDerivAt_iff_tendsto_slope_zero]
+  have hzero : ((BorelPVM.stoneGroupB E).U 0).toClm x = x := by
+    rw [(BorelPVM.stoneGroupB E).map_zero]; rfl
+  let B : ℝ := (n : ℝ) + 1
+  have hBpos : 0 < B := by dsimp [B]; positivity
+  rw [Metric.tendsto_nhdsWithin_nhds]
+  intro ε hε
+  refine ⟨ε / (B ^ 2 * (‖x‖ + 1)), by positivity, fun {t} htne htdist => ?_⟩
+  have htab : |t| < ε / (B ^ 2 * (‖x‖ + 1)) := by simpa [Real.dist_eq] using htdist
+  rw [dist_eq_norm, zero_add, hzero]
+  let g : ℝ → ℂ := fun r =>
+    (cutSpecBand n).indicator
+      (fun r => ((t : ℂ)⁻¹ * (expFun t r - 1) - Complex.I * (r : ℂ))) r
+  have hmg : Measurable g :=
+    ((measurable_const.mul ((expFun_measurable t).sub measurable_const)).sub
+      (measurable_const.mul Complex.continuous_ofReal.measurable)).indicator
+      (cutSpecBand_measurable n)
+  have hbg : ∀ r, ‖g r‖ ≤ |t| * B ^ 2 := fun r => by
+    by_cases hr : r ∈ cutSpecBand n
+    · simp only [g, indicator_of_mem hr]
+      have hrewrite : (t : ℂ)⁻¹ * (expFun t r - 1) - Complex.I * (r : ℂ) =
+          (t : ℂ)⁻¹ * (Complex.exp (Complex.I * ((t * r : ℝ) : ℂ)) - 1 -
+            Complex.I * ((t * r : ℝ) : ℂ)) := by
+        have htC : (t : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr htne
+        unfold expFun
+        push_cast
+        field_simp [htC]
+      rw [hrewrite, norm_mul, norm_inv, Complex.norm_real, Real.norm_eq_abs]
+      have hle := norm_cexp_I_sub_one_sub_I_le (t * r)
+      have hrB : |r| ≤ B := (cutSpecBand_bounds hr).2
+      have hr2 : r ^ 2 ≤ B ^ 2 := by
+        rw [← sq_abs r]
+        exact pow_le_pow_left₀ (abs_nonneg r) hrB 2
+      calc |t|⁻¹ * ‖Complex.exp (Complex.I * ((t * r : ℝ) : ℂ)) - 1 -
+              Complex.I * ((t * r : ℝ) : ℂ)‖
+          ≤ |t|⁻¹ * (t * r) ^ 2 := mul_le_mul_of_nonneg_left hle (inv_nonneg.mpr (abs_nonneg t))
+        _ = |t| * r ^ 2 := by
+            have habs : |t| ≠ 0 := abs_ne_zero.mpr htne
+            rw [mul_pow, ← sq_abs t]
+            field_simp [habs]
+        _ ≤ |t| * B ^ 2 := mul_le_mul_of_nonneg_left hr2 (abs_nonneg t)
+    · simp only [g, indicator_of_notMem hr, norm_zero]
+      positivity
+  have hdiff_eq : t⁻¹ • (((BorelPVM.stoneGroupB E).U t).toClm x - x) -
+      BorelPVM.offDiagOpB E kFn hmk hbk x = BorelPVM.offDiagOpB E g hmg hbg x := by
+    have h1 : ((BorelPVM.stoneGroupB E).U t).toClm x =
+        BorelPVM.offDiagOpB E (fun r => (cutSpecBand n).indicator (fun _ => (1 : ℂ)) r * expFun t r)
+          ((measurable_const.indicator (cutSpecBand_measurable n)).mul (expFun_measurable t))
+          (C := 1) (fun r => by
+            by_cases hr : r ∈ cutSpecBand n
+            · rw [indicator_of_mem hr, one_mul]; exact cutExpFun_norm_le_one t r
+            · rw [indicator_of_notMem hr, zero_mul, norm_zero]; exact zero_le_one) x := by
+      conv_lhs => rw [← hx]
+      rw [BorelPVM.stoneGroupB_U_toClm_eq_offDiagOpB]
+      exact congrArg (fun T : H →L[ℂ] H => T x)
+        (BorelPVM.offDiagOpB_proj_right_of E (expFun t) (expFun_measurable t)
+          (C := 1) (cutExpFun_norm_le_one t) (cutSpecBand_measurable n) _ _)
+    have h2 : x = BorelPVM.offDiagOpB E ((cutSpecBand n).indicator (fun _ => (1 : ℂ)))
+        (measurable_const.indicator (cutSpecBand_measurable n))
+        (C := 1) (fun r => by
+          by_cases hr : r ∈ cutSpecBand n
+          · simp [indicator_of_mem hr]
+          · simp [indicator_of_notMem hr]) x := by
+      rw [BorelPVM.offDiagOpB_indicator E (cutSpecBand_measurable n) (C := 1) _ _]
+      exact hx.symm
+    have hsub1 : ((BorelPVM.stoneGroupB E).U t).toClm x - x =
+        BorelPVM.offDiagOpB E
+          (fun r => (cutSpecBand n).indicator (fun _ => (1 : ℂ)) r * expFun t r -
+            (cutSpecBand n).indicator (fun _ => (1 : ℂ)) r)
+          (((measurable_const.indicator (cutSpecBand_measurable n)).mul (expFun_measurable t)).sub
+            (measurable_const.indicator (cutSpecBand_measurable n)))
+          (C := 2) (fun r => by
+            by_cases hr : r ∈ cutSpecBand n
+            · rw [indicator_of_mem hr, one_mul]
+              exact (norm_sub_le _ _).trans
+                (by linarith [cutExpFun_norm_le_one t r, norm_one (α := ℂ)])
+            · simp [indicator_of_notMem hr]) x := by
+      have h12 := congrArg₂ (· - ·) h1 h2
+      rw [h12]
+      exact (congrArg (fun T : H →L[ℂ] H => T x)
+        (BorelPVM.offDiagOpB_sub E _ _ _ _ _ _ _ _)).symm
+    let f1 : ℝ → ℂ := fun r => (t : ℂ)⁻¹ *
+      ((cutSpecBand n).indicator (fun _ => (1 : ℂ)) r * expFun t r -
+        (cutSpecBand n).indicator (fun _ => (1 : ℂ)) r)
+    have hmf1 : Measurable f1 := measurable_const.mul
+      (((measurable_const.indicator (cutSpecBand_measurable n)).mul (expFun_measurable t)).sub
+        (measurable_const.indicator (cutSpecBand_measurable n)))
+    have hbf1 : ∀ r, ‖f1 r‖ ≤ |t|⁻¹ * 2 := fun r => by
+      dsimp only [f1]
+      rw [norm_mul, norm_inv, Complex.norm_real, Real.norm_eq_abs]
+      refine mul_le_mul_of_nonneg_left ?_ (inv_nonneg.mpr (abs_nonneg t))
+      by_cases hr : r ∈ cutSpecBand n
+      · rw [indicator_of_mem hr, one_mul]
+        exact (norm_sub_le _ _).trans
+          (by linarith [cutExpFun_norm_le_one t r, norm_one (α := ℂ)])
+      · simp [indicator_of_notMem hr]
+    have hsmul : t⁻¹ • (((BorelPVM.stoneGroupB E).U t).toClm x - x) =
+        BorelPVM.offDiagOpB E f1 hmf1 hbf1 x := by
+      rw [hsub1, ← algebraMap_smul ℂ t⁻¹, Complex.coe_algebraMap, Complex.ofReal_inv]
+      exact (congrArg (fun T : H →L[ℂ] H => T x)
+        (BorelPVM.offDiagOpB_const_smul E (t : ℂ)⁻¹ _ _ _ _ _)).symm
+    rw [hsmul]
+    have hsub2 := BorelPVM.offDiagOpB_sub E f1 kFn hmf1 hbf1 hmk hbk
+      (hmf1.sub hmk) (Cs := |t|⁻¹ * 2 + B) (fun r =>
+        (norm_sub_le _ _).trans (add_le_add (hbf1 r) (hbk r)))
+    have hfun : (fun r => (t : ℂ)⁻¹ *
+          ((cutSpecBand n).indicator (fun _ => (1 : ℂ)) r * expFun t r -
+            (cutSpecBand n).indicator (fun _ => (1 : ℂ)) r) - kFn r) = g := by
+      funext r
+      by_cases hr : r ∈ cutSpecBand n
+      · simp [g, kFn, indicator_of_mem hr]
+      · simp [g, kFn, indicator_of_notMem hr]
+    exact (congrArg (fun T : H →L[ℂ] H => T x)
+      (hsub2.symm.trans (BorelPVM.offDiagOpB_congr E hfun _ _ hmg hbg)))
+  rw [hdiff_eq]
+  have hnorm_le := BorelPVM.norm_offDiagOpB_apply_le_sharp E g hmg hbg x
+  calc ‖BorelPVM.offDiagOpB E g hmg hbg x‖
+      ≤ |t| * B ^ 2 * ‖x‖ := hnorm_le
+    _ ≤ |t| * B ^ 2 * (‖x‖ + 1) := by
+        have : 0 ≤ |t| * B ^ 2 := by positivity
+        nlinarith
+    _ = |t| * (B ^ 2 * (‖x‖ + 1)) := by ring
+    _ < ε := (lt_div_iff₀ (by positivity)).mp htab
+
+private theorem cutSpecBand_mem_cutWedgeSubspace_proj (m : ℝ) (hm : 0 < m) (n : ℕ)
+    {w : OneParticleSpace m hm} (hw : w ∈ cutWedgeSubspace m hm) :
+    ((cutOneParticleBoostPVM m hm).proj (cutSpecBand n) (cutSpecBand_measurable n)).toClm w ∈
+      cutWedgeSubspace m hm := by
+  let E := cutOneParticleBoostPVM m hm
+  let D := borelRealSpectralCalculus E
+  let J := wedgeOneParticleConj m hm
+  let R := (E.proj (cutSpecBand n) (cutSpecBand_measurable n)).toClm
+  rw [mem_cutWedgeSubspace_iff_halfGraph]
+  apply halfGraph_of_proj_Icc_eq E
+  intro k
+  rw [cut_antiunitary_proj_symm m hm (cutSpecBand_measurable n) (cutSpecBand_symm n)]
+  have hcommR (a : OneParticleSpace m hm) :
+      (E.proj (Icc (-(k : ℝ)) k) measurableSet_Icc).toClm (R a) =
+        R ((E.proj (Icc (-(k : ℝ)) k) measurableSet_Icc).toClm a) := by
+    have h1 := BorelPVM.offDiagOpB_comm E
+      ((Icc (-(k : ℝ)) k).indicator (fun _ => (1 : ℂ)))
+      ((cutSpecBand n).indicator (fun _ => (1 : ℂ)))
+      (measurable_const.indicator measurableSet_Icc)
+      (Cf := 1) (fun r => by by_cases hr : r ∈ Icc (-(k : ℝ)) k <;> simp [indicator_of_mem, indicator_of_notMem, hr])
+      (measurable_const.indicator (cutSpecBand_measurable n))
+      (Cg := 1) (fun r => by by_cases hr : r ∈ cutSpecBand n <;> simp [indicator_of_mem, indicator_of_notMem, hr])
+    rw [BorelPVM.offDiagOpB_indicator E measurableSet_Icc (C := 1) _ _,
+      BorelPVM.offDiagOpB_indicator E (cutSpecBand_measurable n) (C := 1) _ _] at h1
+    exact congrArg (fun T : OneParticleSpace m hm →L[ℂ] OneParticleSpace m hm => T a) h1
+  have hcommH : R (D.calculus
+        (PhysProof.ModularTheory.BoundedRecovery.halfExponentialCutoff k) w) =
+      D.calculus (PhysProof.ModularTheory.BoundedRecovery.halfExponentialCutoff k) (R w) :=
+    congrArg (fun T : OneParticleSpace m hm →L[ℂ] OneParticleSpace m hm => T w)
+      (BorelPVM.offDiagOpB_commutes_proj E
+        (PhysProof.ModularTheory.BoundedRecovery.halfExponentialCutoff k)
+        (PhysProof.ModularTheory.BoundedRecovery.halfExponentialCutoff k).continuous.measurable
+        (PhysProof.ModularTheory.BoundedRecovery.halfExponentialCutoff k).norm_coe_le_norm
+        (cutSpecBand_measurable n))
+  rw [hcommR (J.toFun w), halfGraph_proj_Icc_eq E (mem_cutWedgeSubspace_halfGraph m hm hw) k,
+    ← hcommR, hcommH]
+
+private theorem cutSpecBand_longo_cutting (m : ℝ) (hm : 0 < m) (n : ℕ)
+    (u wPos zNeg : OneParticleSpace m hm)
+    (hwPos : wPos ∈ cutWedgeSubspace m hm)
+    (hzNeg : zNeg ∈ cutWedgeSubspace m hm)
+    (hderiv : HasDerivAt
+      (fun t : ℝ => ((BorelPVM.stoneGroupB (cutOneParticleBoostPVM m hm)).U t).toClm u)
+      (wPos + (wedgeOneParticleConj m hm).toFun zNeg) 0) :
+    let E := cutOneParticleBoostPVM m hm
+    let R := (E.proj (cutSpecBand n) (cutSpecBand_measurable n)).toClm
+    ∃ vPos yNeg : OneParticleSpace m hm,
+      vPos ∈ cutWedgeSubspace m hm ∧
+      yNeg ∈ cutWedgeSubspace m hm ∧
+      vPos + (wedgeOneParticleConj m hm).toFun yNeg = R u ∧
+      HasDerivAt (fun t : ℝ => ((BorelPVM.stoneGroupB E).U t).toClm vPos) (R wPos) 0 := by
+  intro E R
+  let D := borelRealSpectralCalculus E
+  let J := wedgeOneParticleConj m hm
+  let S := cutSpecBand n
+  have hS : MeasurableSet S := cutSpecBand_measurable n
+  have hSymm : Neg.neg ⁻¹' S = S := cutSpecBand_symm n
+  let a : ℝ := 1 / ((n : ℝ) + 1)
+  let B : ℝ := (n : ℝ) + 1
+  have ha_pos : 0 < a := by dsimp [a]; positivity
+  have hsinh_pos : 0 < Real.exp (a / 2) - Real.exp (-(a / 2)) := by
+    have hlt : -(a / 2) < a / 2 := by linarith
+    exact sub_pos.mpr (Real.exp_lt_exp.mpr hlt)
+  have hdenom_ge {r : ℝ} (hr : r ∈ S) :
+      Real.exp (a / 2) - Real.exp (-(a / 2)) ≤ |Real.exp (r / 2) - Real.exp (-r / 2)| := by
+    have hab := (cutSpecBand_bounds hr).1
+    rcases le_or_gt 0 r with hpos | hneg
+    · have har : a ≤ r := by rwa [abs_of_nonneg hpos] at hab
+      have h1 : Real.exp (a / 2) ≤ Real.exp (r / 2) := Real.exp_le_exp.mpr (by linarith)
+      have h2 : Real.exp (-r / 2) ≤ Real.exp (-(a / 2)) := Real.exp_le_exp.mpr (by linarith)
+      have hdiff_pos : 0 < Real.exp (r / 2) - Real.exp (-r / 2) := by linarith
+      rw [abs_of_pos hdiff_pos]
+      linarith
+    · have har : a ≤ -r := by rwa [abs_of_neg hneg] at hab
+      have h1 : Real.exp (a / 2) ≤ Real.exp (-r / 2) := Real.exp_le_exp.mpr (by linarith)
+      have h2 : Real.exp (r / 2) ≤ Real.exp (-(a / 2)) := Real.exp_le_exp.mpr (by linarith)
+      have hdiff_neg : Real.exp (r / 2) - Real.exp (-r / 2) < 0 := by linarith
+      rw [abs_of_neg hdiff_neg]
+      linarith
+  have hdenom_ne {r : ℝ} (hr : r ∈ S) : Real.exp (r / 2) - Real.exp (-r / 2) ≠ 0 := by
+    have h := hdenom_ge hr
+    intro h0
+    rw [h0, abs_zero] at h
+    linarith
+  let C1 : ℝ := (Real.exp (a / 2) - Real.exp (-(a / 2)))⁻¹
+  let C2 : ℝ := Real.exp (B / 2) * C1
+  let f1 : ℝ → ℂ := S.indicator (fun r => (((Real.exp (r / 2) - Real.exp (-r / 2))⁻¹ : ℝ) : ℂ))
+  let f2 : ℝ → ℂ := S.indicator (fun r =>
+    ((-(Real.exp (-r / 2)) * (Real.exp (r / 2) - Real.exp (-r / 2))⁻¹ : ℝ) : ℂ))
+  have hmf1 : Measurable f1 :=
+    (Complex.continuous_ofReal.measurable.comp
+      (((Real.continuous_exp.comp (continuous_id.div_const 2)).sub
+        (Real.continuous_exp.comp (continuous_neg.div_const 2))).measurable.inv)).indicator hS
+  have hmf2 : Measurable f2 :=
+    (Complex.continuous_ofReal.measurable.comp
+      (((Real.continuous_exp.comp (continuous_neg.div_const 2)).neg.measurable).mul
+        (((Real.continuous_exp.comp (continuous_id.div_const 2)).sub
+          (Real.continuous_exp.comp (continuous_neg.div_const 2))).measurable.inv))).indicator hS
+  have hbf1 : ∀ r, ‖f1 r‖ ≤ C1 := fun r => by
+    by_cases hr : r ∈ S
+    · simp only [f1, indicator_of_mem hr, Complex.norm_real, Real.norm_eq_abs, abs_inv]
+      exact inv_anti₀ hsinh_pos (hdenom_ge hr)
+    · simp only [f1, indicator_of_notMem hr, norm_zero]
+      exact inv_nonneg.mpr hsinh_pos.le
+  have hbf2 : ∀ r, ‖f2 r‖ ≤ C2 := fun r => by
+    by_cases hr : r ∈ S
+    · simp only [f2, indicator_of_mem hr, Complex.norm_real, Real.norm_eq_abs, abs_mul, abs_neg,
+        abs_of_pos (Real.exp_pos _), abs_inv]
+      have h1 : Real.exp (-r / 2) ≤ Real.exp (B / 2) := by
+        apply Real.exp_le_exp.mpr
+        have hle := (abs_le.mp (cutSpecBand_bounds hr).2).1
+        linarith
+      exact mul_le_mul h1 (inv_anti₀ hsinh_pos (hdenom_ge hr))
+        (inv_nonneg.mpr (abs_nonneg _)) (Real.exp_pos _).le
+    · simp only [f2, indicator_of_notMem hr, norm_zero]
+      exact mul_nonneg (Real.exp_pos _).le (inv_nonneg.mpr hsinh_pos.le)
+  let F1 := BorelPVM.offDiagOpB E f1 hmf1 hbf1
+  let F2 := BorelPVM.offDiagOpB E f2 hmf2 hbf2
+  let cutP : OneParticleSpace m hm → OneParticleSpace m hm := fun x => F1 (J.toFun x) + F2 x
+  let vPos : OneParticleSpace m hm := cutP u
+  let yNeg : OneParticleSpace m hm := cutP (J.toFun u)
+  have hR_offDiag (g : ℝ → ℂ) (hmg : Measurable g) {Cg : ℝ} (hCg : ∀ r, ‖g r‖ ≤ Cg)
+      (hsupp : ∀ r, r ∉ S → g r = 0) (x : OneParticleSpace m hm) :
+      R (BorelPVM.offDiagOpB E g hmg hCg x) = BorelPVM.offDiagOpB E g hmg hCg x := by
+    have h1 := BorelPVM.offDiagOpB_proj_left_of E g hmg hCg hS
+      ((measurable_const.indicator hS).mul hmg)
+      (fun r => by
+        by_cases hr : r ∈ S
+        · rw [indicator_of_mem hr, one_mul]; exact hCg r
+        · rw [indicator_of_notMem hr, zero_mul, norm_zero]; exact (norm_nonneg _).trans (hCg r))
+    have hfun : (fun r => S.indicator (fun _ => (1 : ℂ)) r * g r) = g := by
+      funext r
+      by_cases hr : r ∈ S
+      · rw [indicator_of_mem hr, one_mul]
+      · rw [indicator_of_notMem hr, zero_mul, hsupp r hr]
+    exact congrArg (fun T : OneParticleSpace m hm →L[ℂ] OneParticleSpace m hm => T x)
+      (h1.trans (BorelPVM.offDiagOpB_congr E hfun _ _ hmg hCg))
+  have hR_cutP (x : OneParticleSpace m hm) : R (cutP x) = cutP x := by
+    dsimp only [cutP]
+    rw [map_add,
+      hR_offDiag f1 hmf1 hbf1 (fun r hr => indicator_of_notMem hr _),
+      hR_offDiag f2 hmf2 hbf2 (fun r hr => indicator_of_notMem hr _)]
+  have hRvPos : R vPos = vPos := hR_cutP u
+  have hRyNeg : R yNeg = yNeg := hR_cutP (J.toFun u)
+  have hRJyNeg : R (J.toFun yNeg) = J.toFun yNeg := by
+    rw [← cut_antiunitary_proj_symm m hm hS hSymm, hRyNeg]
+  have hcutP_mem (x : OneParticleSpace m hm) : cutP x ∈ cutWedgeSubspace m hm := by
+    rw [mem_cutWedgeSubspace_iff_halfGraph]
+    apply halfGraph_of_proj_Icc_eq E
+    intro k
+    let Pk := (E.proj (Icc (-(k : ℝ)) k) measurableSet_Icc).toClm
+    let hek := PhysProof.ModularTheory.BoundedRecovery.halfExponentialCutoff k
+    have hterm (g g' : ℝ → ℂ) (hmg : Measurable g) (hmg' : Measurable g')
+        {Cg Cg' : ℝ} (hbg : ∀ r, ‖g r‖ ≤ Cg) (hbg' : ∀ r, ‖g' r‖ ≤ Cg')
+        (hsg : ∀ r, r ∉ S → g r = 0) (hsg' : ∀ r, r ∉ S → g' r = 0)
+        (heq : ∀ r ∈ S, (Real.exp (r / 2) : ℂ) * g r = starRingEnd ℂ (g' (-r)))
+        (y : OneParticleSpace m hm) :
+        Pk (D.calculus hek (BorelPVM.offDiagOpB E g hmg hbg y)) =
+          Pk (J.toFun (BorelPVM.offDiagOpB E g' hmg' hbg' (J.toFun y))) := by
+      have hL1 := BorelPVM.offDiagOpB_mul E hek g
+        hek.continuous.measurable hek.norm_coe_le_norm
+        hmg hbg (hmg.mul hek.continuous.measurable)
+        (Cp := Cg * ‖hek‖)
+        (fun r => by
+          rw [norm_mul]
+          exact mul_le_mul (hbg r) (hek.norm_coe_le_norm r)
+            (norm_nonneg _) ((norm_nonneg _).trans (hbg r)))
+      have hmg_hek : Measurable (fun r => (Icc (-(k : ℝ)) k).indicator (fun _ => (1 : ℂ)) r *
+          (g r * hek r)) :=
+        (measurable_const.indicator measurableSet_Icc).mul (hmg.mul hek.continuous.measurable)
+      have hbg_hek : ∀ r, ‖(Icc (-(k : ℝ)) k).indicator (fun _ => (1 : ℂ)) r * (g r * hek r)‖ ≤
+          Cg * ‖hek‖ := fun r => by
+        by_cases hr : r ∈ Icc (-(k : ℝ)) k
+        · rw [indicator_of_mem hr, one_mul, norm_mul]
+          exact mul_le_mul (hbg r) (hek.norm_coe_le_norm r)
+            (norm_nonneg _) ((norm_nonneg _).trans (hbg r))
+        · rw [indicator_of_notMem hr, zero_mul, norm_zero]
+          exact mul_nonneg ((norm_nonneg _).trans (hbg r)) (norm_nonneg _)
+      have hL2 := BorelPVM.offDiagOpB_proj_left_of E
+        (fun r => g r * hek r)
+        (hmg.mul hek.continuous.measurable)
+        (C := Cg * ‖hek‖)
+        (fun r => by
+          rw [norm_mul]
+          exact mul_le_mul (hbg r) (hek.norm_coe_le_norm r)
+            (norm_nonneg _) ((norm_nonneg _).trans (hbg r)))
+        measurableSet_Icc hmg_hek hbg_hek
+      have hL : Pk (D.calculus hek (BorelPVM.offDiagOpB E g hmg hbg y)) =
+          BorelPVM.offDiagOpB E
+            (fun r => (Icc (-(k : ℝ)) k).indicator (fun _ => (1 : ℂ)) r *
+              (g r * hek r)) hmg_hek hbg_hek y := by
+        change (((E.proj (Icc (-(k : ℝ)) k) measurableSet_Icc).toClm).comp
+          ((BorelPVM.offDiagOpB E hek hek.continuous.measurable hek.norm_coe_le_norm).comp
+            (BorelPVM.offDiagOpB E g hmg hbg))) y = _
+        rw [hL1, hL2]
+      rw [hL, cut_antiunitary_offDiagOpB, J.involution]
+      have hmg'_conj : Measurable (fun r => starRingEnd ℂ (g' (-r))) :=
+        Complex.continuous_conj.measurable.comp (hmg'.comp measurable_neg)
+      have hbg'_conj : ∀ r, ‖starRingEnd ℂ (g' (-r))‖ ≤ Cg' := fun r => by
+        rw [Complex.norm_conj]; exact hbg' (-r)
+      have hmg'_ind : Measurable (fun r => (Icc (-(k : ℝ)) k).indicator (fun _ => (1 : ℂ)) r *
+          starRingEnd ℂ (g' (-r))) :=
+        (measurable_const.indicator measurableSet_Icc).mul hmg'_conj
+      have hbg'_ind : ∀ r, ‖(Icc (-(k : ℝ)) k).indicator (fun _ => (1 : ℂ)) r *
+          starRingEnd ℂ (g' (-r))‖ ≤ Cg' := fun r => by
+        by_cases hr : r ∈ Icc (-(k : ℝ)) k
+        · rw [indicator_of_mem hr, one_mul]; exact hbg'_conj r
+        · rw [indicator_of_notMem hr, zero_mul, norm_zero]
+          exact (norm_nonneg _).trans (hbg' (-r))
+      have hR := BorelPVM.offDiagOpB_proj_left_of E
+        (fun r => starRingEnd ℂ (g' (-r))) hmg'_conj (C := Cg') hbg'_conj
+        measurableSet_Icc hmg'_ind hbg'_ind
+      change _ = (((E.proj (Icc (-(k : ℝ)) k) measurableSet_Icc).toClm).comp
+        (BorelPVM.offDiagOpB E (fun r => starRingEnd ℂ (g' (-r))) hmg'_conj hbg'_conj)) y
+      rw [hR]
+      refine congrArg (fun T : OneParticleSpace m hm →L[ℂ] OneParticleSpace m hm => T y)
+        (BorelPVM.offDiagOpB_congr E (funext fun r => ?_) hmg_hek hbg_hek hmg'_ind hbg'_ind)
+      by_cases hrk : r ∈ Icc (-(k : ℝ)) k
+      · simp only [indicator_of_mem hrk, one_mul]
+        by_cases hrS : r ∈ S
+        · change g r * (Real.exp (min (k : ℝ) r / 2) : ℂ) = starRingEnd ℂ (g' (-r))
+          rw [min_eq_right hrk.2, mul_comm]
+          exact heq r hrS
+        · have hnegS : -r ∉ S := fun h => hrS (by rw [← hSymm]; exact h)
+          rw [hsg r hrS, zero_mul, hsg' (-r) hnegS, map_zero]
+      · simp only [indicator_of_notMem hrk, zero_mul]
+    have heq12 : ∀ r ∈ S, (Real.exp (r / 2) : ℂ) * f1 r = starRingEnd ℂ (f2 (-r)) := by
+      intro r hr
+      have hneg : -r ∈ S := by rw [← hSymm] at hr; exact hr
+      simp only [f1, f2, indicator_of_mem hr, indicator_of_mem hneg, Complex.conj_ofReal,
+        ← Complex.ofReal_mul]
+      congr 1
+      have hneg_r : -(-r) / 2 = r / 2 := by ring
+      have hneg_r2 : (-r) / 2 = -r / 2 := by ring
+      rw [hneg_r, hneg_r2]
+      have hswap : Real.exp (-r / 2) - Real.exp (r / 2) =
+          -(Real.exp (r / 2) - Real.exp (-r / 2)) := by ring
+      rw [hswap, inv_neg]
+      ring
+    have heq21 : ∀ r ∈ S, (Real.exp (r / 2) : ℂ) * f2 r = starRingEnd ℂ (f1 (-r)) := by
+      intro r hr
+      have hneg : -r ∈ S := by rw [← hSymm] at hr; exact hr
+      simp only [f1, f2, indicator_of_mem hr, indicator_of_mem hneg, Complex.conj_ofReal,
+        ← Complex.ofReal_mul]
+      congr 1
+      have hneg_r : -(-r) / 2 = r / 2 := by ring
+      have hneg_r2 : (-r) / 2 = -r / 2 := by ring
+      rw [hneg_r, hneg_r2]
+      have hswap : Real.exp (-r / 2) - Real.exp (r / 2) =
+          -(Real.exp (r / 2) - Real.exp (-r / 2)) := by ring
+      rw [hswap, inv_neg]
+      have hexp : Real.exp (r / 2) * Real.exp (-r / 2) = 1 := by
+        rw [← Real.exp_add, show r / 2 + -r / 2 = 0 by ring, Real.exp_zero]
+      calc Real.exp (r / 2) * (-(Real.exp (-r / 2)) * (Real.exp (r / 2) - Real.exp (-r / 2))⁻¹)
+          = -((Real.exp (r / 2) * Real.exp (-r / 2)) *
+              (Real.exp (r / 2) - Real.exp (-r / 2))⁻¹) := by ring
+        _ = -((Real.exp (r / 2) - Real.exp (-r / 2))⁻¹) := by rw [hexp, one_mul]
+    dsimp only [cutP]
+    rw [map_add, map_add, J.map_add, map_add]
+    have ht1 := hterm f1 f2 hmf1 hmf2 hbf1 hbf2
+      (fun r hr => indicator_of_notMem hr _) (fun r hr => indicator_of_notMem hr _)
+      heq12 (J.toFun x)
+    rw [J.involution] at ht1
+    have ht2 := hterm f2 f1 hmf2 hmf1 hbf2 hbf1
+      (fun r hr => indicator_of_notMem hr _) (fun r hr => indicator_of_notMem hr _)
+      heq21 x
+    rw [ht1, ht2, add_comm]
+  have hvPos_mem : vPos ∈ cutWedgeSubspace m hm := hcutP_mem u
+  have hyNeg_mem : yNeg ∈ cutWedgeSubspace m hm := hcutP_mem (J.toFun u)
+  have hsum_eq : vPos + J.toFun yNeg = R u := by
+    dsimp only [vPos, yNeg, cutP]
+    rw [J.involution, J.map_add, cut_antiunitary_offDiagOpB, cut_antiunitary_offDiagOpB,
+      J.involution]
+    have hmf1' : Measurable (fun r => starRingEnd ℂ (f1 (-r))) :=
+      Complex.continuous_conj.measurable.comp (hmf1.comp measurable_neg)
+    have hbf1' : ∀ r, ‖starRingEnd ℂ (f1 (-r))‖ ≤ C1 := fun r => by
+      rw [Complex.norm_conj]; exact hbf1 (-r)
+    have hadd1 := BorelPVM.offDiagOpB_add E f1 (fun r => starRingEnd ℂ (f1 (-r)))
+      (Cf := C1) (Cg := C1) (Cs := C1 + C1) hmf1 hbf1 hmf1' hbf1'
+      (hmf1.add hmf1')
+      (fun r => (norm_add_le _ _).trans (add_le_add (hbf1 r) (hbf1' r)))
+    have hf1_odd : (fun r => f1 r + starRingEnd ℂ (f1 (-r))) = fun _ => (0 : ℂ) := by
+      funext r
+      by_cases hr : r ∈ S
+      · have hneg : -r ∈ S := by rw [← hSymm] at hr; exact hr
+        simp only [f1, indicator_of_mem hr, indicator_of_mem hneg, Complex.conj_ofReal,
+          ← Complex.ofReal_add]
+        have hneg_r : -(-r) / 2 = r / 2 := by ring
+        have hneg_r2 : (-r) / 2 = -r / 2 := by ring
+        rw [hneg_r, hneg_r2]
+        have hswap : Real.exp (-r / 2) - Real.exp (r / 2) =
+            -(Real.exp (r / 2) - Real.exp (-r / 2)) := by ring
+        rw [hswap, inv_neg, add_neg_cancel, Complex.ofReal_zero]
+      · have hneg : -r ∉ S := fun h => hr (by rw [← hSymm]; exact h)
+        simp [f1, indicator_of_notMem hr, indicator_of_notMem hneg]
+    have hzero1 : F1 (J.toFun u) +
+        BorelPVM.offDiagOpB E (fun r => starRingEnd ℂ (f1 (-r))) hmf1' hbf1' (J.toFun u) = 0 := by
+      have heq := congrArg (fun T : OneParticleSpace m hm →L[ℂ] OneParticleSpace m hm => T (J.toFun u))
+        (hadd1.symm.trans ((BorelPVM.offDiagOpB_congr E hf1_odd _ _ measurable_const
+          (C₂ := 0) (fun _ => by simp)).trans
+          (BorelPVM.offDiagOpB_zero E (C := 0) measurable_const (fun _ => by simp))))
+      exact heq
+    have hmf2' : Measurable (fun r => starRingEnd ℂ (f2 (-r))) :=
+      Complex.continuous_conj.measurable.comp (hmf2.comp measurable_neg)
+    have hbf2' : ∀ r, ‖starRingEnd ℂ (f2 (-r))‖ ≤ C2 := fun r => by
+      rw [Complex.norm_conj]; exact hbf2 (-r)
+    have hadd2 := BorelPVM.offDiagOpB_add E f2 (fun r => starRingEnd ℂ (f2 (-r)))
+      (Cf := C2) (Cg := C2) (Cs := C2 + C2) hmf2 hbf2 hmf2' hbf2'
+      (hmf2.add hmf2')
+      (fun r => (norm_add_le _ _).trans (add_le_add (hbf2 r) (hbf2' r)))
+    have hf2_sum : (fun r => f2 r + starRingEnd ℂ (f2 (-r))) = S.indicator (fun _ => (1 : ℂ)) := by
+      funext r
+      by_cases hr : r ∈ S
+      · have hneg : -r ∈ S := by rw [← hSymm] at hr; exact hr
+        simp only [f2, indicator_of_mem hr, indicator_of_mem hneg, Complex.conj_ofReal,
+          ← Complex.ofReal_add]
+        have hneg_r : -(-r) / 2 = r / 2 := by ring
+        have hneg_r2 : (-r) / 2 = -r / 2 := by ring
+        rw [hneg_r, hneg_r2]
+        have hswap : Real.exp (-r / 2) - Real.exp (r / 2) =
+            -(Real.exp (r / 2) - Real.exp (-r / 2)) := by ring
+        rw [hswap, inv_neg]
+        have hd : Real.exp (r / 2) - Real.exp (-r / 2) ≠ 0 := hdenom_ne hr
+        have h1 : -(Real.exp (-r / 2)) * (Real.exp (r / 2) - Real.exp (-r / 2))⁻¹ +
+            -(Real.exp (r / 2)) * -(Real.exp (r / 2) - Real.exp (-r / 2))⁻¹ = 1 := by
+          calc -(Real.exp (-r / 2)) * (Real.exp (r / 2) - Real.exp (-r / 2))⁻¹ +
+                -(Real.exp (r / 2)) * -(Real.exp (r / 2) - Real.exp (-r / 2))⁻¹
+              = (Real.exp (r / 2) - Real.exp (-r / 2)) *
+                  (Real.exp (r / 2) - Real.exp (-r / 2))⁻¹ := by ring
+            _ = 1 := mul_inv_cancel₀ hd
+        rw [h1, Complex.ofReal_one]
+      · have hneg : -r ∉ S := fun h => hr (by rw [← hSymm]; exact h)
+        simp [f2, indicator_of_notMem hr, indicator_of_notMem hneg]
+    have hone2 : F2 u +
+        BorelPVM.offDiagOpB E (fun r => starRingEnd ℂ (f2 (-r))) hmf2' hbf2' u = R u := by
+      have heq := congrArg (fun T : OneParticleSpace m hm →L[ℂ] OneParticleSpace m hm => T u)
+        (hadd2.symm.trans ((BorelPVM.offDiagOpB_congr E hf2_sum _ _ (measurable_const.indicator hS)
+          (C₂ := 1) (fun r => by by_cases hr : r ∈ S <;> simp [indicator_of_mem, indicator_of_notMem, hr])).trans
+          (BorelPVM.offDiagOpB_indicator E hS (C := 1) _ _)))
+      exact heq
+    calc F1 (J.toFun u) + F2 u +
+          (BorelPVM.offDiagOpB E (fun r => starRingEnd ℂ (f1 (-r))) hmf1' hbf1' (J.toFun u) +
+            BorelPVM.offDiagOpB E (fun r => starRingEnd ℂ (f2 (-r))) hmf2' hbf2' u)
+        = (F1 (J.toFun u) +
+            BorelPVM.offDiagOpB E (fun r => starRingEnd ℂ (f1 (-r))) hmf1' hbf1' (J.toFun u)) +
+          (F2 u +
+            BorelPVM.offDiagOpB E (fun r => starRingEnd ℂ (f2 (-r))) hmf2' hbf2' u) := by abel
+      _ = 0 + R u := by rw [hzero1, hone2]
+      _ = R u := zero_add _
+  let kFn : ℝ → ℂ := S.indicator (fun r => Complex.I * (r : ℂ))
+  have hmk : Measurable kFn :=
+    (measurable_const.mul Complex.continuous_ofReal.measurable).indicator hS
+  have hbk : ∀ r, ‖kFn r‖ ≤ B := fun r => by
+    by_cases hr : r ∈ S
+    · simp only [kFn, indicator_of_mem hr, norm_mul, Complex.norm_I, one_mul,
+        Complex.norm_real, Real.norm_eq_abs]
+      exact (cutSpecBand_bounds hr).2
+    · simp only [kFn, indicator_of_notMem hr, norm_zero]
+      dsimp [B]; positivity
+  let KS := BorelPVM.offDiagOpB E kFn hmk hbk
+  have hKS_J (x : OneParticleSpace m hm) : J.toFun (KS x) = KS (J.toFun x) := by
+    dsimp only [KS]
+    rw [cut_antiunitary_offDiagOpB]
+    have hfun : (fun r => starRingEnd ℂ (kFn (-r))) = kFn := by
+      funext r
+      by_cases hr : r ∈ S
+      · have hneg : -r ∈ S := by rw [← hSymm] at hr; exact hr
+        simp only [kFn, indicator_of_mem hr, indicator_of_mem hneg, map_mul, Complex.conj_I,
+          Complex.ofReal_neg, map_neg, Complex.conj_ofReal, neg_mul, mul_neg, neg_neg]
+      · have hneg : -r ∉ S := fun h => hr (by rw [← hSymm]; exact h)
+        simp [kFn, indicator_of_notMem hr, indicator_of_notMem hneg]
+    exact congrArg (fun T : OneParticleSpace m hm →L[ℂ] OneParticleSpace m hm => T (J.toFun x))
+      (BorelPVM.offDiagOpB_congr E hfun _ _ hmk hbk)
+  have hKS_mem {x : OneParticleSpace m hm} (hx : x ∈ cutWedgeSubspace m hm) :
+      KS x ∈ cutWedgeSubspace m hm := by
+    rw [mem_cutWedgeSubspace_iff_halfGraph]
+    apply halfGraph_of_proj_Icc_eq E
+    intro k
+    let hek := PhysProof.ModularTheory.BoundedRecovery.halfExponentialCutoff k
+    rw [hKS_J]
+    have hcommP (y : OneParticleSpace m hm) :
+        (E.proj (Icc (-(k : ℝ)) k) measurableSet_Icc).toClm (KS y) =
+          KS ((E.proj (Icc (-(k : ℝ)) k) measurableSet_Icc).toClm y) := by
+      change (((E.proj (Icc (-(k : ℝ)) k) measurableSet_Icc).toClm).comp
+        (BorelPVM.offDiagOpB E kFn hmk hbk)) y =
+        ((BorelPVM.offDiagOpB E kFn hmk hbk).comp
+          (E.proj (Icc (-(k : ℝ)) k) measurableSet_Icc).toClm) y
+      exact congrArg (fun T : OneParticleSpace m hm →L[ℂ] OneParticleSpace m hm => T y)
+        (BorelPVM.offDiagOpB_commutes_proj E kFn hmk hbk
+          (measurableSet_Icc (a := -(k : ℝ)) (b := (k : ℝ))))
+    have hcommH : KS (D.calculus hek x) = D.calculus hek (KS x) := by
+      change ((BorelPVM.offDiagOpB E kFn hmk hbk).comp
+        (BorelPVM.offDiagOpB E hek hek.continuous.measurable hek.norm_coe_le_norm)) x =
+        ((BorelPVM.offDiagOpB E hek hek.continuous.measurable hek.norm_coe_le_norm).comp
+          (BorelPVM.offDiagOpB E kFn hmk hbk)) x
+      exact congrArg (fun T : OneParticleSpace m hm →L[ℂ] OneParticleSpace m hm => T x)
+        (BorelPVM.offDiagOpB_comm E kFn hek hmk hbk hek.continuous.measurable hek.norm_coe_le_norm)
+    rw [hcommP (J.toFun x), halfGraph_proj_Icc_eq E (mem_cutWedgeSubspace_halfGraph m hm hx) k,
+      ← hcommP, hcommH]
+  have hd_vPos : HasDerivAt (fun t : ℝ => ((BorelPVM.stoneGroupB E).U t).toClm vPos) (KS vPos) 0 :=
+    cutSpecBand_hasDerivAt_boost E n hRvPos
+  have hd_vNeg : HasDerivAt (fun t : ℝ => ((BorelPVM.stoneGroupB E).U t).toClm (J.toFun yNeg))
+      (KS (J.toFun yNeg)) 0 :=
+    cutSpecBand_hasDerivAt_boost E n hRJyNeg
+  have hd_sum1 : HasDerivAt (fun t : ℝ => ((BorelPVM.stoneGroupB E).U t).toClm (R u))
+      (KS vPos + KS (J.toFun yNeg)) 0 := by
+    have h := hd_vPos.add hd_vNeg
+    refine h.congr_of_eventuallyEq (Eventually.of_forall fun t => ?_)
+    dsimp only [Pi.add_apply]
+    rw [← map_add, hsum_eq]
+  have hd_sum2 : HasDerivAt (fun t : ℝ => ((BorelPVM.stoneGroupB E).U t).toClm (R u))
+      (R wPos + J.toFun (R zNeg)) 0 := by
+    have h := (R.hasFDerivAt.restrictScalars ℝ).comp_hasDerivAt 0 hderiv
+    change HasDerivAt (fun t : ℝ => R (((BorelPVM.stoneGroupB E).U t).toClm u))
+      (R (wPos + J.toFun zNeg)) 0 at h
+    have hfun : (fun t : ℝ => R (((BorelPVM.stoneGroupB E).U t).toClm u)) =
+        fun t => ((BorelPVM.stoneGroupB E).U t).toClm (R u) := by
+      funext t
+      rw [BorelPVM.stoneGroupB_U_toClm_eq_offDiagOpB]
+      exact congrArg (fun T : OneParticleSpace m hm →L[ℂ] OneParticleSpace m hm => T u)
+        (BorelPVM.offDiagOpB_commutes_proj E (expFun t) (expFun_measurable t)
+          (C := 1) (cutExpFun_norm_le_one t) hS)
+    rw [hfun, map_add, ← cut_antiunitary_proj_symm m hm hS hSymm] at h
+    exact h
+  have huniq : KS vPos + KS (J.toFun yNeg) = R wPos + J.toFun (R zNeg) := hd_sum1.unique hd_sum2
+  let d : OneParticleSpace m hm := KS vPos - R wPos
+  have hd_eq2 : d = J.toFun (R zNeg - KS yNeg) := by
+    dsimp only [d]
+    rw [J.map_sub, hKS_J]
+    exact sub_eq_iff_eq_add.mpr (by
+      calc KS vPos = (KS vPos + KS (J.toFun yNeg)) - KS (J.toFun yNeg) := by abel
+        _ = (R wPos + J.toFun (R zNeg)) - KS (J.toFun yNeg) := by rw [huniq]
+        _ = J.toFun (R zNeg) - KS (J.toFun yNeg) + R wPos := by abel)
+  have hd_mem : d ∈ cutWedgeSubspace m hm :=
+    (cutWedgeSubspace m hm).sub_mem (hKS_mem hvPos_mem)
+      (cutSpecBand_mem_cutWedgeSubspace_proj m hm n hwPos)
+  have hJd_mem : J.toFun d ∈ cutWedgeSubspace m hm := by
+    rw [hd_eq2, J.involution]
+    exact (cutWedgeSubspace m hm).sub_mem
+      (cutSpecBand_mem_cutWedgeSubspace_proj m hm n hzNeg) (hKS_mem hyNeg_mem)
+  have hRd : R d = d := by
+    dsimp only [d]
+    have hRR : R (R wPos) = R wPos :=
+      congrArg (fun T : OneParticleSpace m hm →L[ℂ] OneParticleSpace m hm => T wPos)
+        (E.proj S hS).idempotent
+    rw [map_sub, hR_offDiag kFn hmk hbk (fun r hr => indicator_of_notMem hr _), hRR]
+  have hRJd : R (J.toFun d) = J.toFun d := by
+    rw [← cut_antiunitary_proj_symm m hm hS hSymm, hRd]
+  have hd_zero : d = 0 := by
+    let M : ℕ := n + 1
+    let heM := PhysProof.ModularTheory.BoundedRecovery.halfExponentialCutoff M
+    have hsub : S ⊆ Icc (-(M : ℝ)) M := fun r hr => by
+      have hab := (cutSpecBand_bounds hr).2
+      have hMB : B = (M : ℝ) := by dsimp [B, M]; push_cast; rfl
+      rw [← hMB]
+      exact abs_le.mp hab
+    have hPM_R (x : OneParticleSpace m hm) :
+        (E.proj (Icc (-(M : ℝ)) M) measurableSet_Icc).toClm (R x) = R x := by
+      have h1 := BorelPVM.offDiagOpB_proj_left_of E (S.indicator (fun _ => (1 : ℂ)))
+        (measurable_const.indicator hS)
+        (C := 1) (fun r => by by_cases hr : r ∈ S <;> simp [indicator_of_mem, indicator_of_notMem, hr])
+        measurableSet_Icc
+        ((measurable_const.indicator measurableSet_Icc).mul (measurable_const.indicator hS))
+        (fun r => by
+          by_cases hr : r ∈ Icc (-(M : ℝ)) M
+          · rw [indicator_of_mem hr, one_mul]
+            by_cases hrS : r ∈ S <;> simp [indicator_of_mem, indicator_of_notMem, hrS]
+          · rw [indicator_of_notMem hr, zero_mul, norm_zero]; exact zero_le_one)
+      have hfun : (fun r => (Icc (-(M : ℝ)) M).indicator (fun _ => (1 : ℂ)) r *
+            S.indicator (fun _ => (1 : ℂ)) r) = S.indicator (fun _ => (1 : ℂ)) := by
+        funext r
+        by_cases hr : r ∈ S
+        · rw [indicator_of_mem hr, indicator_of_mem (hsub hr), one_mul]
+        · rw [indicator_of_notMem hr, mul_zero]
+      have hcomp := h1.trans ((BorelPVM.offDiagOpB_congr E hfun _ _ (measurable_const.indicator hS)
+        (C₂ := 1) (fun r => by by_cases hr : r ∈ S <;> simp [indicator_of_mem, indicator_of_notMem, hr])).trans
+        (BorelPVM.offDiagOpB_indicator E hS (C := 1) _ _))
+      rw [BorelPVM.offDiagOpB_indicator E hS (C := 1) _ _] at hcomp
+      exact congrArg (fun T : OneParticleSpace m hm →L[ℂ] OneParticleSpace m hm => T x) hcomp
+    let eHalf : ℝ → ℂ := S.indicator (fun r => (Real.exp (r / 2) : ℂ))
+    have hmeH : Measurable eHalf :=
+      (Complex.continuous_ofReal.measurable.comp
+        (Real.continuous_exp.comp (continuous_id.div_const 2)).measurable).indicator hS
+    have hbeH : ∀ r, ‖eHalf r‖ ≤ Real.exp (B / 2) := fun r => by
+      by_cases hr : r ∈ S
+      · simp only [eHalf, indicator_of_mem hr, Complex.norm_real,
+          Real.norm_of_nonneg (Real.exp_pos _).le]
+        exact Real.exp_le_exp.mpr (by linarith [(abs_le.mp (cutSpecBand_bounds hr).2).2])
+      · simp only [eHalf, indicator_of_notMem hr, norm_zero]
+        exact (Real.exp_pos _).le
+    have hhalf_act {x : OneParticleSpace m hm} (hx : x ∈ cutWedgeSubspace m hm) (hRx : R x = x) :
+        J.toFun x = BorelPVM.offDiagOpB E eHalf hmeH hbeH x := by
+      have hRJx : R (J.toFun x) = J.toFun x := by
+        rw [← cut_antiunitary_proj_symm m hm hS hSymm, hRx]
+      have h1 : J.toFun x = (E.proj (Icc (-(M : ℝ)) M) measurableSet_Icc).toClm (J.toFun x) := by
+        rw [← hRJx, hPM_R]
+      rw [h1, halfGraph_proj_Icc_eq E (mem_cutWedgeSubspace_halfGraph m hm hx) M, ← hRx]
+      have h2 := BorelPVM.offDiagOpB_proj_right_of E heM
+        heM.continuous.measurable heM.norm_coe_le_norm hS
+        ((measurable_const.indicator hS).mul heM.continuous.measurable)
+        (fun r => by
+          by_cases hr : r ∈ S
+          · rw [indicator_of_mem hr, one_mul]; exact heM.norm_coe_le_norm r
+          · rw [indicator_of_notMem hr, zero_mul, norm_zero]; exact norm_nonneg _)
+      have h3 : (D.calculus heM) (R x) = BorelPVM.offDiagOpB E eHalf hmeH hbeH x := by
+        change ((BorelPVM.offDiagOpB E heM heM.continuous.measurable heM.norm_coe_le_norm).comp
+          (E.proj S hS).toClm) x = _
+        rw [h2]
+        refine congrArg (fun T : OneParticleSpace m hm →L[ℂ] OneParticleSpace m hm => T x)
+          (BorelPVM.offDiagOpB_congr E (funext fun r => ?_) _ _ hmeH hbeH)
+        by_cases hr : r ∈ S
+        · simp only [eHalf, indicator_of_mem hr, one_mul]
+          change (Real.exp (min (M : ℝ) r / 2) : ℂ) = (Real.exp (r / 2) : ℂ)
+          have hle : r ≤ (M : ℝ) := (hsub hr).2
+          rw [min_eq_right hle]
+        · simp [eHalf, indicator_of_notMem hr]
+      rw [h3, ← hR_offDiag eHalf hmeH hbeH (fun r hr => indicator_of_notMem hr _), hPM_R,
+        hR_offDiag eHalf hmeH hbeH (fun r hr => indicator_of_notMem hr _), hRx]
+    have hJd_eq := hhalf_act hd_mem hRd
+    have hd_eq_e : d = BorelPVM.offDiagOpB E eHalf hmeH hbeH (J.toFun d) := by
+      have h := hhalf_act hJd_mem hRJd
+      rwa [J.involution] at h
+    rw [hJd_eq] at hd_eq_e
+    have hmeH2 : Measurable (fun r => eHalf r * eHalf r) := hmeH.mul hmeH
+    have hbeH2 : ∀ r, ‖eHalf r * eHalf r‖ ≤ Real.exp (B / 2) * Real.exp (B / 2) := fun r => by
+      rw [norm_mul]
+      exact mul_le_mul (hbeH r) (hbeH r) (norm_nonneg _) (Real.exp_pos _).le
+    have hmul_e := BorelPVM.offDiagOpB_mul E eHalf eHalf hmeH hbeH hmeH hbeH hmeH2
+      (Cp := Real.exp (B / 2) * Real.exp (B / 2)) hbeH2
+    let eFull : ℝ → ℂ := S.indicator (fun r => ((Real.exp r - 1 : ℝ) : ℂ))
+    have hmeF : Measurable eFull :=
+      (Complex.continuous_ofReal.measurable.comp
+        (Real.continuous_exp.sub continuous_const).measurable).indicator hS
+    have hbeF : ∀ r, ‖eFull r‖ ≤ Real.exp B + 1 := fun r => by
+      by_cases hr : r ∈ S
+      · simp only [eFull, indicator_of_mem hr, Complex.norm_real, Real.norm_eq_abs]
+        have hle : Real.exp r ≤ Real.exp B :=
+          Real.exp_le_exp.mpr (abs_le.mp (cutSpecBand_bounds hr).2).2
+        have hpos : 0 < Real.exp r := Real.exp_pos r
+        have h1 : |Real.exp r - 1| ≤ Real.exp r + 1 := by
+          rw [abs_le]; constructor <;> linarith
+        linarith
+      · simp only [eFull, indicator_of_notMem hr, norm_zero]
+        positivity
+    have heFull_zero : BorelPVM.offDiagOpB E eFull hmeF hbeF d = 0 := by
+      have hsq : BorelPVM.offDiagOpB E (fun r => eHalf r * eHalf r) hmeH2 hbeH2 d = d := by
+        have h1 := congrArg (fun T : OneParticleSpace m hm →L[ℂ] OneParticleSpace m hm => T d) hmul_e
+        change (BorelPVM.offDiagOpB E eHalf hmeH hbeH)
+            ((BorelPVM.offDiagOpB E eHalf hmeH hbeH) d) =
+          BorelPVM.offDiagOpB E (fun r => eHalf r * eHalf r) hmeH2 hbeH2 d at h1
+        exact h1.symm.trans hd_eq_e.symm
+      have hsub_op := BorelPVM.offDiagOpB_sub E (fun r => eHalf r * eHalf r)
+        (S.indicator (fun _ => (1 : ℂ)))
+        (Cf := Real.exp (B / 2) * Real.exp (B / 2)) (Cg := 1)
+        (Cs := Real.exp (B / 2) * Real.exp (B / 2) + 1) hmeH2 hbeH2
+        (measurable_const.indicator hS)
+        (fun r => by by_cases hr : r ∈ S <;> simp [indicator_of_mem, indicator_of_notMem, hr])
+        (hmeH2.sub (measurable_const.indicator hS))
+        (fun r => (norm_sub_le _ _).trans (add_le_add (hbeH2 r)
+          (by by_cases hr : r ∈ S <;> simp [indicator_of_mem, indicator_of_notMem, hr])))
+      have hfun : (fun r => eHalf r * eHalf r - S.indicator (fun _ => (1 : ℂ)) r) = eFull := by
+        funext r
+        by_cases hr : r ∈ S
+        · simp only [eHalf, eFull, indicator_of_mem hr, ← Complex.ofReal_mul, ← Real.exp_add,
+            add_halves, ← Complex.ofReal_one, ← Complex.ofReal_sub]
+        · simp [eHalf, eFull, indicator_of_notMem hr]
+      have h1 := congrArg (fun T : OneParticleSpace m hm →L[ℂ] OneParticleSpace m hm => T d)
+        (hsub_op.symm.trans (BorelPVM.offDiagOpB_congr E hfun _ _ hmeF hbeF))
+      change BorelPVM.offDiagOpB E (fun r => eHalf r * eHalf r) hmeH2 hbeH2 d -
+          BorelPVM.offDiagOpB E (S.indicator (fun _ => (1 : ℂ))) _ _ d =
+        BorelPVM.offDiagOpB E eFull hmeF hbeF d at h1
+      rw [BorelPVM.offDiagOpB_indicator E hS (C := 1) _ _, hsq, hRd, sub_self] at h1
+      exact h1.symm
+    let eGap : ℝ := min (Real.exp a - 1) (1 - Real.exp (-a))
+    have heGap_pos : 0 < eGap := by
+      dsimp [eGap]
+      exact lt_min (sub_pos.mpr (Real.one_lt_exp_iff.mpr ha_pos))
+        (sub_pos.mpr (Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr ha_pos)))
+    have hexp_sub_ge {r : ℝ} (hr : r ∈ S) : eGap ≤ |Real.exp r - 1| := by
+      have hab := (cutSpecBand_bounds hr).1
+      rcases le_or_gt 0 r with hpos | hneg
+      · have har : a ≤ r := by rwa [abs_of_nonneg hpos] at hab
+        have h1 : Real.exp a ≤ Real.exp r := Real.exp_le_exp.mpr har
+        have h2 : 1 < Real.exp a := Real.one_lt_exp_iff.mpr ha_pos
+        rw [abs_of_pos (by linarith)]
+        exact (min_le_left _ _).trans (by linarith)
+      · have har : a ≤ -r := by rwa [abs_of_neg hneg] at hab
+        have h1 : Real.exp r ≤ Real.exp (-a) := Real.exp_le_exp.mpr (by linarith)
+        have h2 : Real.exp (-a) < 1 := Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr ha_pos)
+        rw [abs_of_neg (by linarith)]
+        exact (min_le_right _ _).trans (by linarith)
+    let eInv : ℝ → ℂ := S.indicator (fun r => (((Real.exp r - 1)⁻¹ : ℝ) : ℂ))
+    have hmeI : Measurable eInv :=
+      (Complex.continuous_ofReal.measurable.comp
+        ((Real.continuous_exp.sub continuous_const).measurable.inv)).indicator hS
+    have hbeI : ∀ r, ‖eInv r‖ ≤ eGap⁻¹ := fun r => by
+      by_cases hr : r ∈ S
+      · simp only [eInv, indicator_of_mem hr, Complex.norm_real, Real.norm_eq_abs, abs_inv]
+        exact inv_anti₀ heGap_pos (hexp_sub_ge hr)
+      · simp only [eInv, indicator_of_notMem hr, norm_zero]
+        exact inv_nonneg.mpr heGap_pos.le
+    have hmul_inv := BorelPVM.offDiagOpB_mul E eInv eFull hmeI hbeI hmeF hbeF (hmeF.mul hmeI)
+      (Cp := (Real.exp B + 1) * eGap⁻¹)
+      (fun r => by
+        rw [norm_mul]
+        exact mul_le_mul (hbeF r) (hbeI r) (norm_nonneg _) (by positivity))
+    have hfun_inv : (fun r => eFull r * eInv r) = S.indicator (fun _ => (1 : ℂ)) := by
+      funext r
+      by_cases hr : r ∈ S
+      · simp only [eFull, eInv, indicator_of_mem hr, ← Complex.ofReal_mul]
+        have hne : Real.exp r - 1 ≠ 0 := by
+          intro h0; have := hexp_sub_ge hr; rw [h0, abs_zero] at this; linarith
+        rw [mul_inv_cancel₀ hne, Complex.ofReal_one]
+      · simp [eFull, eInv, indicator_of_notMem hr]
+    have hRd0 : R d = 0 := by
+      have h1 := congrArg (fun T : OneParticleSpace m hm →L[ℂ] OneParticleSpace m hm => T d)
+        (hmul_inv.trans ((BorelPVM.offDiagOpB_congr E hfun_inv _ _ (measurable_const.indicator hS)
+          (C₂ := 1) (fun r => by by_cases hr : r ∈ S <;> simp [indicator_of_mem, indicator_of_notMem, hr])).trans
+          (BorelPVM.offDiagOpB_indicator E hS (C := 1) _ _)))
+      change (BorelPVM.offDiagOpB E eInv hmeI hbeI) (BorelPVM.offDiagOpB E eFull hmeF hbeF d) = R d at h1
+      rw [heFull_zero, map_zero] at h1
+      exact h1.symm
+    exact hRd.symm.trans hRd0
+  have hKS_eq : KS vPos = R wPos := sub_eq_zero.mp hd_zero
+  refine ⟨vPos, yNeg, hvPos_mem, hyNeg_mem, hsum_eq, ?_⟩
+  rwa [hKS_eq] at hd_vPos
+
+private theorem cutSegalWeyl_boost_characteristic (m : ℝ) (hm : 0 < m)
+    (v : OneParticleSpace m hm) (t : ℝ) :
+    let ψ := cutSegalWeyl m hm v 1 (cutVacS m hm)
+    inner ℂ ψ (((BorelPVM.stoneGroupB (fockBoostPVM m hm)).U t).toClm ψ) =
+      Complex.exp
+        (inner ℂ v (((BorelPVM.stoneGroupB (cutOneParticleBoostPVM m hm)).U t).toClm v) -
+          ((‖v‖ ^ 2 : ℝ) : ℂ)) := by
+  intro ψ
+  rw [stoneGroupB_fockBoostPVM, stoneGroupB_cutOneParticleBoostPVM]
+  have hψ : ψ = Complex.exp ((-(‖v‖ ^ 2 / 2) : ℝ)) • cutExpVecS m hm (Complex.I • v) := by
+    change cutSegalWeyl m hm v 1 (cutVacS m hm) = _
+    rw [← cutExpVecS_zero m hm, cutSegalWeyl_expVecS]
+    simp only [one_pow, one_div, Complex.ofReal_one, mul_one, inner_zero_right, mul_zero,
+      add_zero, zero_add]
+    congr 1
+    congr 1
+    congr 1
+    ring
+  change inner ℂ ψ (poincare m hm (cutBoostPoinc (-2 * Real.pi * t)) ψ) = _
+  rw [hψ, map_smul, inner_smul_left, inner_smul_right]
+  change (starRingEnd ℂ) (Complex.exp ((-(‖v‖ ^ 2 / 2) : ℝ))) *
+      (Complex.exp ((-(‖v‖ ^ 2 / 2) : ℝ)) *
+        inner ℂ (cutExpVecS m hm (Complex.I • v))
+          (secondQuantization _ (poincareOneParticle m hm (cutBoostPoinc (-2 * Real.pi * t)))
+            (cutExpVecS m hm (Complex.I • v)))) = _
+  have h2q : secondQuantization _ (poincareOneParticle m hm (cutBoostPoinc (-2 * Real.pi * t)))
+      (cutExpVecS m hm (Complex.I • v)) =
+      cutExpVecS m hm (Complex.I • poincareOneParticle m hm (cutBoostPoinc (-2 * Real.pi * t)) v) := by
+    change secondQuantization _ (poincareOneParticle m hm (cutBoostPoinc (-2 * Real.pi * t)))
+      (expVec (Complex.I • v)) = _
+    rw [secondQuantization_expVec, map_smul]
+    rfl
+  rw [h2q, cutInner_expVecS, inner_smul_left,
+    inner_smul_right, Complex.conj_I, ← Complex.exp_conj, Complex.conj_ofReal, ← mul_assoc,
+    ← Complex.exp_add, ← Complex.exp_add]
+  congr 1
+  have hIi : (-Complex.I) * (Complex.I * inner ℂ v
+      (poincareOneParticle m hm (cutBoostPoinc (-2 * Real.pi * t)) v)) =
+      inner ℂ v (poincareOneParticle m hm (cutBoostPoinc (-2 * Real.pi * t)) v) := by
+    rw [← mul_assoc, neg_mul, Complex.I_mul_I, neg_neg, one_mul]
+  rw [hIi]
+  change ((-(‖v‖ ^ 2 / 2) : ℝ) : ℂ) + ((-(‖v‖ ^ 2 / 2) : ℝ) : ℂ) +
+      inner ℂ v (poincareOneParticle m hm (cutBoostPoinc (-2 * Real.pi * t)) v) =
+    inner ℂ v (poincareOneParticle m hm (cutBoostPoinc (-2 * Real.pi * t)) v) -
+      ((‖v‖ ^ 2 : ℝ) : ℂ)
+  push_cast
+  ring
+
+private theorem cutSegalWeyl_boost_moments (m : ℝ) (hm : 0 < m)
+    {v dv : OneParticleSpace m hm}
+    (hdv : HasDerivAt
+      (fun t : ℝ => ((BorelPVM.stoneGroupB (cutOneParticleBoostPVM m hm)).U t).toClm v) dv 0) :
+    let ψ := cutSegalWeyl m hm v 1 (cutVacS m hm)
+    let μ := BorelPVM.scalarPVMMeasureB (fockBoostPVM m hm) ψ
+    ∃ hdom : ψ ∈ (fockBoostGroup m hm).generator.domain,
+      Integrable (fun s : ℝ => s) μ ∧
+      Integrable (fun s : ℝ => s ^ 2) μ ∧
+      -(inner ℂ ψ ((fockBoostGroup m hm).generator.toFun ⟨ψ, hdom⟩)).re = -(inner ℂ v dv).im ∧
+      (∫ s : ℝ, s ∂μ) = (inner ℂ v dv).im ∧
+      (∫ s : ℝ, s ^ 2 ∂μ) ≤ ‖dv‖ ^ 2 + (inner ℂ v dv).im ^ 2 := by
+  intro ψ μ
+  let E1 := cutOneParticleBoostPVM m hm
+  let U1 : ℝ → OneParticleSpace m hm →L[ℂ] OneParticleSpace m hm :=
+    fun t => ((BorelPVM.stoneGroupB E1).U t).toClm
+  have hU1_mul (s t : ℝ) (x : OneParticleSpace m hm) : U1 (s + t) x = U1 s (U1 t x) := by
+    dsimp only [U1]
+    rw [(BorelPVM.stoneGroupB E1).map_add]
+    rfl
+  have hU1_zero (x : OneParticleSpace m hm) : U1 0 x = x := by
+    dsimp only [U1]
+    rw [(BorelPVM.stoneGroupB E1).map_zero]
+    rfl
+  have hU1_inner (s : ℝ) (x y : OneParticleSpace m hm) : inner ℂ (U1 s x) (U1 s y) = inner ℂ x y :=
+    ((BorelPVM.stoneGroupB E1).U s).inner_preserving x y
+  have hU1_norm (s : ℝ) (x : OneParticleSpace m hm) : ‖U1 s x‖ = ‖x‖ :=
+    ((BorelPVM.stoneGroupB E1).U s).norm_apply x
+  have hU1_deriv (t : ℝ) : HasDerivAt (fun s : ℝ => U1 s v) (U1 t dv) t := by
+    have hlin : HasDerivAt (fun s : ℝ => s - t) 1 t := (hasDerivAt_id t).sub_const t
+    have h0' : HasDerivAt (fun s : ℝ => U1 s v) dv (t - t) := by
+      simpa only [sub_self] using hdv
+    have h1 : HasDerivAt (fun s : ℝ => U1 (s - t) v) dv t := by
+      have hs := HasDerivAt.scomp (h := fun s : ℝ => s - t) t h0' hlin
+      change HasDerivAt (fun s : ℝ => U1 (s - t) v) ((1 : ℝ) • dv) t at hs
+      rwa [one_smul] at hs
+    have hcomp := ((U1 t).hasFDerivAt.restrictScalars ℝ).comp_hasDerivAt t h1
+    refine hcomp.congr_of_eventuallyEq (Eventually.of_forall fun s => ?_)
+    dsimp only [Function.comp_def]
+    rw [← hU1_mul, add_sub_cancel]
+  let α : ℝ → ℂ := fun t => inner ℂ v (U1 t v)
+  let α' : ℝ → ℂ := fun t => inner ℂ v (U1 t dv)
+  have hα_deriv (t : ℝ) : HasDerivAt α (α' t) t :=
+    ((innerSL ℂ v).hasFDerivAt.restrictScalars ℝ).comp_hasDerivAt t (hU1_deriv t)
+  have hα'_eq (t : ℝ) : α' t = inner ℂ (U1 (-t) v) dv := by
+    dsimp only [α']
+    rw [← hU1_inner (-t) v (U1 t dv), ← hU1_mul, neg_add_cancel, hU1_zero]
+  have hα'_deriv0 : HasDerivAt α' (inner ℂ (-dv) dv) 0 := by
+    have hfun : α' = fun t => (starRingEnd ℂ) (inner ℂ dv (U1 (-t) v)) := by
+      funext t
+      rw [hα'_eq t, inner_conj_symm]
+    rw [hfun]
+    have hneg : HasDerivAt (fun s : ℝ => U1 (-s) v) (-dv) 0 := by
+      have h0' : HasDerivAt (fun s : ℝ => U1 s v) (U1 0 dv) (-0) := by
+        simpa only [neg_zero] using hU1_deriv 0
+      have h1 := h0'.scomp 0 (hasDerivAt_neg (0 : ℝ))
+      change HasDerivAt (fun s : ℝ => U1 (-s) v) ((-1 : ℝ) • U1 0 dv) 0 at h1
+      rwa [hU1_zero, neg_one_smul] at h1
+    have hinner := ((innerSL ℂ dv).hasFDerivAt.restrictScalars ℝ).comp_hasDerivAt 0 hneg
+    have hconj := (Complex.conjCLE.hasFDerivAt).comp_hasDerivAt 0 hinner
+    refine hconj.congr_deriv ?_
+    change (starRingEnd ℂ) (inner ℂ dv (-dv)) = inner ℂ (-dv) dv
+    exact inner_conj_symm (-dv) dv
+  have hre_vdv : (inner ℂ v dv).re = 0 := by
+    have hconst : HasDerivAt (fun t : ℝ => (inner ℂ (U1 t v) (U1 t v)).re) 0 0 := by
+      have heq : (fun t : ℝ => (inner ℂ (U1 t v) (U1 t v)).re) = fun _ => ‖v‖ ^ 2 := by
+        funext t
+        change RCLike.re (inner ℂ (U1 t v) (U1 t v)) = ‖v‖ ^ 2
+        rw [inner_self_eq_norm_sq, hU1_norm]
+      rw [heq]
+      exact hasDerivAt_const 0 (‖v‖ ^ 2)
+    have hprod : HasDerivAt (fun t : ℝ => (inner ℂ (U1 t v) (U1 t v)).re)
+        (2 * (inner ℂ v dv).re) 0 := by
+      let : InnerProductSpace ℝ (OneParticleSpace m hm) := InnerProductSpace.complexToReal
+      have h1 : HasDerivAt (fun t : ℝ => inner ℝ (U1 t v) (U1 t v))
+          (inner ℝ (U1 0 v) (U1 0 dv) + inner ℝ (U1 0 dv) (U1 0 v)) 0 :=
+        (hU1_deriv 0).inner ℝ (hU1_deriv 0)
+      refine h1.congr_deriv ?_
+      change (inner ℂ (U1 0 v) (U1 0 dv)).re + (inner ℂ (U1 0 dv) (U1 0 v)).re =
+        2 * (inner ℂ v dv).re
+      rw [hU1_zero, hU1_zero]
+      have hsym : (inner ℂ dv v).re = (inner ℂ v dv).re := inner_re_symm (𝕜 := ℂ) dv v
+      linarith
+    linarith [hconst.unique hprod]
+  let φ : ℝ → ℂ := fun t => Complex.exp (α t - ((‖v‖ ^ 2 : ℝ) : ℂ))
+  let φ' : ℝ → ℂ := fun t => φ t * α' t
+  have hφ_eq (t : ℝ) :
+      inner ℂ ψ (((BorelPVM.stoneGroupB (fockBoostPVM m hm)).U t).toClm ψ) = φ t :=
+    cutSegalWeyl_boost_characteristic m hm v t
+  have hφ_deriv (t : ℝ) : HasDerivAt φ (φ' t) t :=
+    ((hα_deriv t).sub_const ((‖v‖ ^ 2 : ℝ) : ℂ)).cexp
+  have hφ0 : φ 0 = 1 := by
+    dsimp only [φ, α]
+    rw [hU1_zero, inner_self_eq_norm_sq_to_K, Complex.ofReal_pow]
+    change Complex.exp (((‖v‖ : ℂ) ^ 2) - ((‖v‖ : ℂ) ^ 2)) = 1
+    rw [sub_self, Complex.exp_zero]
+  have hφ'0 : φ' 0 = inner ℂ v dv := by
+    dsimp only [φ', α']
+    rw [hφ0, one_mul, hU1_zero]
+  have hφ'0_re : (φ' 0).re = 0 := by rw [hφ'0]; exact hre_vdv
+  have hφ'_deriv0 : HasDerivAt φ' (inner ℂ v dv * inner ℂ v dv + inner ℂ (-dv) dv) 0 := by
+    have h := (hφ_deriv 0).mul hα'_deriv0
+    refine h.congr_deriv ?_
+    dsimp only [α']
+    rw [hφ'0, hφ0, hU1_zero, one_mul]
+  let L : ℝ := ‖dv‖ ^ 2 + (inner ℂ v dv).im ^ 2
+  let F : ℝ → ℝ := fun t => 2 - 2 * (φ t).re
+  let G : ℝ → ℝ := fun t => -2 * (φ' t).re
+  have hF0 : F 0 = 0 := by simp [F, hφ0]
+  have hG0 : G 0 = 0 := by simp [G, hφ'0_re]
+  have hFG (t : ℝ) : HasDerivAt F (G t) t := by
+    have hre : HasDerivAt (fun s : ℝ => (φ s).re) ((φ' t).re) t :=
+      Complex.reCLM.hasFDerivAt.comp_hasDerivAt t (hφ_deriv t)
+    have h := (hasDerivAt_const t (2 : ℝ)).sub (hre.const_mul 2)
+    refine h.congr_deriv ?_
+    dsimp only [G]; ring
+  have hG_deriv0 : HasDerivAt G (2 * L) 0 := by
+    have hre := Complex.reCLM.hasFDerivAt.comp_hasDerivAt 0 hφ'_deriv0
+    have h := hre.const_mul (-2)
+    refine h.congr_deriv ?_
+    change -2 * (inner ℂ v dv * inner ℂ v dv + inner ℂ (-dv) dv).re =
+      2 * (‖dv‖ ^ 2 + (inner ℂ v dv).im ^ 2)
+    rw [Complex.add_re, Complex.mul_re, hre_vdv, zero_mul, zero_sub, inner_neg_left,
+      Complex.neg_re]
+    change -2 * (-((inner ℂ v dv).im * (inner ℂ v dv).im) + -RCLike.re (inner ℂ dv dv)) = _
+    rw [inner_self_eq_norm_sq (𝕜 := ℂ)]
+    ring
+  have h2_lim : Tendsto (fun t : ℝ =>
+      (2 - 2 * (inner ℂ ψ (((BorelPVM.stoneGroupB (fockBoostPVM m hm)).U t).toClm ψ)).re) /
+        t ^ 2) (𝓝[≠] 0) (𝓝 L) := by
+    have ht : Tendsto (fun t : ℝ => F t / t ^ 2) (𝓝[≠] 0) (𝓝 L) := by
+      have hslope : Tendsto (fun c : ℝ => (G c / c) / 2) (𝓝[≠] 0) (𝓝 L) := by
+        have hs := hasDerivAt_iff_tendsto_slope.mp hG_deriv0
+        have hs' : Tendsto (fun c : ℝ => G c / c) (𝓝[≠] 0) (𝓝 (2 * L)) := by
+          refine hs.congr' ?_
+          filter_upwards [self_mem_nhdsWithin] with c _
+          simp [slope_def_field, hG0]
+        simpa only [mul_div_cancel_left₀ L two_ne_zero] using hs'.div_const 2
+      rw [Metric.tendsto_nhdsWithin_nhds] at hslope ⊢
+      intro ε hε
+      obtain ⟨δ, hδ, hδ_spec⟩ := hslope ε hε
+      refine ⟨δ, hδ, fun {t} htne htdist => ?_⟩
+      have htab : |t| < δ := by simpa [Real.dist_eq] using htdist
+      rcases lt_or_gt_of_ne htne with hneg | hpos
+      · obtain ⟨c, hc, hrat⟩ := exists_ratio_hasDerivAt_eq_ratio_slope
+          (f := F) (f' := G) (g := fun s : ℝ => s ^ 2) (g' := fun s : ℝ => 2 * s)
+          hneg (fun s _ => (hFG s).continuousAt.continuousWithinAt) (fun s _ => hFG s)
+          (fun s _ => (continuous_pow 2).continuousAt.continuousWithinAt)
+          (fun s _ => (hasDerivAt_pow 2 s).congr_deriv (by norm_num))
+        have hc_ne : c ≠ 0 := hc.2.ne
+        have hcdist : dist c 0 < δ := by
+          rw [Real.dist_eq, sub_zero, abs_of_neg hc.2]
+          have hab : -t < δ := by rwa [abs_of_neg hneg] at htab
+          linarith [hc.1]
+        have heq : F t / t ^ 2 = (G c / c) / 2 := by
+          rw [hF0, zero_pow (by decide : 2 ≠ 0), zero_sub, zero_sub] at hrat
+          have ht2 : t ^ 2 ≠ 0 := pow_ne_zero 2 htne
+          rw [div_div, div_eq_div_iff ht2 (mul_ne_zero hc_ne two_ne_zero)]
+          linarith
+        rw [heq]; exact hδ_spec hc_ne hcdist
+      · obtain ⟨c, hc, hrat⟩ := exists_ratio_hasDerivAt_eq_ratio_slope
+          (f := F) (f' := G) (g := fun s : ℝ => s ^ 2) (g' := fun s : ℝ => 2 * s)
+          hpos (fun s _ => (hFG s).continuousAt.continuousWithinAt) (fun s _ => hFG s)
+          (fun s _ => (continuous_pow 2).continuousAt.continuousWithinAt)
+          (fun s _ => (hasDerivAt_pow 2 s).congr_deriv (by norm_num))
+        have hc_ne : c ≠ 0 := hc.1.ne'
+        have hcdist : dist c 0 < δ := by
+          rw [Real.dist_eq, sub_zero, abs_of_pos hc.1]
+          have hab : t < δ := by rwa [abs_of_pos hpos] at htab
+          linarith [hc.2]
+        have heq : F t / t ^ 2 = (G c / c) / 2 := by
+          rw [hF0, zero_pow (by decide : 2 ≠ 0), sub_zero, sub_zero] at hrat
+          have ht2 : t ^ 2 ≠ 0 := pow_ne_zero 2 htne
+          rw [div_div, div_eq_div_iff ht2 (mul_ne_zero hc_ne two_ne_zero)]
+          linarith
+        rw [heq]; exact hδ_spec hc_ne hcdist
+    refine ht.congr fun t => ?_
+    rw [hφ_eq t]
+  have hd_char : HasDerivAt (fun t : ℝ =>
+      inner ℂ ψ (((BorelPVM.stoneGroupB (fockBoostPVM m hm)).U t).toClm ψ))
+      (inner ℂ v dv) 0 := by
+    have hfun : (fun t : ℝ => inner ℂ ψ
+        (((BorelPVM.stoneGroupB (fockBoostPVM m hm)).U t).toClm ψ)) = φ := funext hφ_eq
+    rw [hfun, ← hφ'0]
+    exact hφ_deriv 0
+  have hψ1 : ‖ψ‖ = 1 := by
+    change ‖cutSegalWeyl m hm v 1 (cutVacS m hm)‖ = 1
+    rw [cutSegalWeyl_norm]
+    exact vacuum_norm (OneParticleSpace m hm)
+  obtain ⟨hdomB, hintR, hgen_inner, hmom⟩ :=
+    mem_generator_domain_and_moment_of_second_diff_tendsto
+      (fockBoostPVM m hm) hψ1 h2_lim hd_char
+  have hgroup : BorelPVM.stoneGroupB (fockBoostPVM m hm) = fockBoostGroup m hm :=
+    stoneGroupB_fockBoostPVM m hm
+  have hdom : ψ ∈ (fockBoostGroup m hm).generator.domain := by rwa [← hgroup]
+  have hsq_int : Integrable (fun s : ℝ => s ^ 2) μ :=
+    (BorelPVM.generator_stoneGroupB_domain (fockBoostPVM m hm) ψ).mp hdomB
+  have hsq_le : ∫ s : ℝ, s ^ 2 ∂μ ≤ L := by
+    let tn : ℕ → ℝ := fun k => (1 : ℝ) / ((k : ℝ) + 1)
+    have htn : Tendsto tn atTop (𝓝[≠] 0) := BorelPVM.tendsto_one_div_add_one_nhdsWithin
+    have hnorm_eq (t : ℝ) (ht : t ≠ 0) :
+        ∫ s : ℝ, ‖PhysProof.stoneQuotFun t s‖ ^ 2 ∂μ =
+          (2 - 2 * (inner ℂ ψ (((BorelPVM.stoneGroupB (fockBoostPVM m hm)).U t).toClm ψ)).re) /
+            t ^ 2 := by
+      rw [← BorelPVM.norm_offDiagOpB_apply_sq (fockBoostPVM m hm) (PhysProof.stoneQuotFun t)
+        (BorelPVM.stoneQuotFun_measurable t) (BorelPVM.stoneQuotFun_norm_le_two_mul t) ψ,
+        ← BorelPVM.stoneGroupB_diffQuot_eq_offDiagOpB]
+      rw [norm_smul, norm_inv, norm_mul, Complex.norm_real, Real.norm_eq_abs, Complex.norm_I,
+        mul_one, mul_pow, inv_pow, sq_abs, ← div_eq_inv_mul]
+      congr 1
+      rw [norm_sub_sq (𝕜 := ℂ), ((BorelPVM.stoneGroupB (fockBoostPVM m hm)).U t).norm_apply, hψ1]
+      have hsym : (inner ℂ (((BorelPVM.stoneGroupB (fockBoostPVM m hm)).U t).toClm ψ) ψ).re =
+          (inner ℂ ψ (((BorelPVM.stoneGroupB (fockBoostPVM m hm)).U t).toClm ψ)).re :=
+        inner_re_symm (𝕜 := ℂ) _ _
+      simp only [RCLike.re_to_complex, hsym]
+      ring
+    have hseq : Tendsto (fun k : ℕ => ∫ s : ℝ, ‖PhysProof.stoneQuotFun (tn k) s‖ ^ 2 ∂μ)
+        atTop (𝓝 L) :=
+      (h2_lim.comp htn).congr fun k => (hnorm_eq (tn k) (by dsimp [tn]; positivity)).symm
+    have hGint (k : ℕ) : Integrable (fun s : ℝ => ‖PhysProof.stoneQuotFun (tn k) s‖ ^ 2) μ :=
+      BorelPVM.mem_unbDomainB_of_bounded (fockBoostPVM m hm)
+        (BorelPVM.stoneQuotFun_measurable (tn k))
+        (BorelPVM.stoneQuotFun_norm_le_two_mul (tn k)) ψ
+    have hfatou := MeasureTheory.lintegral_liminf_le (u := Filter.atTop) (μ := μ)
+      (f := fun k s => ENNReal.ofReal (‖PhysProof.stoneQuotFun (tn k) s‖ ^ 2))
+      (fun k => ENNReal.measurable_ofReal.comp
+        ((BorelPVM.stoneQuotFun_measurable (tn k)).norm.pow_const 2))
+    have hpt (s : ℝ) :
+        liminf (fun k : ℕ => ENNReal.ofReal (‖PhysProof.stoneQuotFun (tn k) s‖ ^ 2)) atTop =
+          ENNReal.ofReal (s ^ 2) := by
+      have h := ((ENNReal.continuous_ofReal.tendsto _).comp
+        (((PhysProof.stoneQuotFun_tendsto s).comp htn).norm.pow 2))
+      have hlim : Tendsto (fun k : ℕ => ENNReal.ofReal (‖PhysProof.stoneQuotFun (tn k) s‖ ^ 2))
+          atTop (𝓝 (ENNReal.ofReal (s ^ 2))) := by
+        have hsq : ‖(s : ℂ)‖ ^ 2 = s ^ 2 := by
+          rw [Complex.norm_real, Real.norm_eq_abs, sq_abs]
+        simpa only [Function.comp_def, PhysProof.idℂ, hsq] using h
+      exact hlim.liminf_eq
+    simp_rw [hpt] at hfatou
+    have hlin_k (k : ℕ) :
+        ∫⁻ s, ENNReal.ofReal (‖PhysProof.stoneQuotFun (tn k) s‖ ^ 2) ∂μ =
+          ENNReal.ofReal (∫ s : ℝ, ‖PhysProof.stoneQuotFun (tn k) s‖ ^ 2 ∂μ) :=
+      (ofReal_integral_eq_lintegral_ofReal (hGint k) (ae_of_all _ fun _ => sq_nonneg _)).symm
+    simp_rw [hlin_k] at hfatou
+    have hlim_rhs :
+        liminf (fun k : ℕ => ENNReal.ofReal (∫ s : ℝ, ‖PhysProof.stoneQuotFun (tn k) s‖ ^ 2 ∂μ))
+          atTop = ENNReal.ofReal L :=
+      ((ENNReal.continuous_ofReal.tendsto L).comp hseq).liminf_eq
+    rw [hlim_rhs, ← ofReal_integral_eq_lintegral_ofReal hsq_int
+      (ae_of_all _ fun _ => sq_nonneg _)] at hfatou
+    exact (ENNReal.ofReal_le_ofReal_iff (by dsimp [L]; positivity)).mp hfatou
+  have hre_gen : -(inner ℂ ψ ((fockBoostGroup m hm).generator.toFun ⟨ψ, hdom⟩)).re =
+      -(inner ℂ v dv).im := by
+    have heq_gen : (fockBoostGroup m hm).generator.toFun ⟨ψ, hdom⟩ =
+        (BorelPVM.stoneGroupB (fockBoostPVM m hm)).generator.toFun ⟨ψ, hdomB⟩ :=
+      cut_generator_toFun_eq_of_group_eq hgroup.symm hdom hdomB
+    rw [heq_gen, hgen_inner, Complex.ofReal_re, hmom]
+  exact ⟨hdom, hintR, hsq_int, hre_gen, by linarith, hsq_le⟩
+
+private def splitUnitaryRelativeData {H : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace ℂ H] [CompleteSpace H]
+    (S₀ : PhysProof.ModularTheory.BoundedRecovery.StandardModularData H)
+    (u v : H →L[ℂ] H)
+    (huM : u ∈ S₀.M) (huL : star u * u = 1) (huR : u * star u = 1)
+    (hvM' : v ∈ S₀.M.commutant) (hvL : star v * v = 1) (hvR : v * star v = 1) :
+    RelativeCyclicSeparatingData H where
+  M := S₀.M
+  phi := S₀.xi
+  psi := v (u S₀.xi)
+  norm_phi := S₀.norm_xi
+  norm_psi := by
+    rw [cut_norm_unitary_apply hvL, cut_norm_unitary_apply huL, S₀.norm_xi]
+  cyclic_phi := S₀.cyclic
+  separating_phi := S₀.separating
+  cyclic_psi := by
+    let V : H ≃ₗᵢ[ℂ] H :=
+      { toFun := fun x => v x
+        invFun := fun x => (star v) x
+        map_add' := map_add v
+        map_smul' := map_smul v
+        left_inv := fun x => by change (star v * v) x = x; rw [hvL]; rfl
+        right_inv := fun x => by change (v * star v) x = x; rw [hvR]; rfl
+        norm_map' := fun x => cut_norm_unitary_apply hvL x }
+    have hset : {h : H | ∃ a : H →L[ℂ] H, a ∈ S₀.M ∧ a (v (u S₀.xi)) = h} =
+        V '' {h : H | ∃ b : H →L[ℂ] H, b ∈ S₀.M ∧ b S₀.xi = h} := by
+      ext h
+      constructor
+      · rintro ⟨a, ha, rfl⟩
+        have hcomm := VonNeumannAlgebra.mem_commutant_iff.mp hvM' a ha
+        refine ⟨(a * u) S₀.xi, ⟨a * u, S₀.M.mul_mem ha huM, rfl⟩, ?_⟩
+        exact (congrArg (fun T : H →L[ℂ] H => T (u S₀.xi)) hcomm).symm
+      · rintro ⟨_, ⟨b, hb, rfl⟩, rfl⟩
+        have hstar : star u ∈ S₀.M := StarMemClass.star_mem huM
+        have ha : b * star u ∈ S₀.M := S₀.M.mul_mem hb hstar
+        have hcomm := VonNeumannAlgebra.mem_commutant_iff.mp hvM' (b * star u) ha
+        refine ⟨b * star u, ha, ?_⟩
+        have h1 : (b * star u) (v (u S₀.xi)) = v ((b * star u) (u S₀.xi)) :=
+          congrArg (fun T : H →L[ℂ] H => T (u S₀.xi)) hcomm
+        rw [h1]
+        change v (b ((star u * u) S₀.xi)) = v (b S₀.xi)
+        rw [huL]; rfl
+    rw [hset]
+    exact V.surjective.denseRange.dense_image V.continuous S₀.cyclic
+  separating_psi := by
+    intro a ha h0
+    have hcomm := VonNeumannAlgebra.mem_commutant_iff.mp hvM' a ha
+    have h1 : v ((a * u) S₀.xi) = 0 := by
+      have := (congrArg (fun T : H →L[ℂ] H => T (u S₀.xi)) hcomm).symm
+      exact this.trans h0
+    have h2 : (a * u) S₀.xi = 0 := by
+      have := congrArg (fun x => (star v) x) h1
+      rw [map_zero] at this
+      change (star v * v) ((a * u) S₀.xi) = 0 at this
+      rwa [hvL] at this
+    have h3 : a * u = 0 := S₀.separating (a * u) (S₀.M.mul_mem ha huM) h2
+    calc a = a * (u * star u) := by rw [huR, mul_one]
+      _ = (a * u) * star u := by rw [mul_assoc]
+      _ = 0 := by rw [h3, zero_mul]
+
+private theorem wedgeStandardModularData_calculus_clampedLog_re (m : ℝ) (hm : 0 < m)
+    (N : ℕ) (Ψ : ScalarFockSpace m hm) :
+    (inner ℂ Ψ ((wedgeStandardModularData m hm).D.calculus (clampedLog (N : ℝ)) Ψ)).re =
+      ∫ s : ℝ, max (-(N : ℝ)) (min (N : ℝ) s)
+        ∂(BorelPVM.scalarPVMMeasureB (fockBoostPVM m hm) Ψ) := by
+  change (inner ℂ Ψ
+    (BorelPVM.offDiagOpB (fockBoostPVM m hm) (clampedLog (N : ℝ))
+      (clampedLog (N : ℝ)).continuous.measurable (clampedLog (N : ℝ)).norm_coe_le_norm Ψ)).re = _
+  rw [BorelPVM.offDiagOpB_inner, BorelPVM.offDiagIntegralB_self]
+  have hfun : (fun s : ℝ => (clampedLog (N : ℝ) s : ℂ)) =
+      fun s => ((max (-(N : ℝ)) (min (N : ℝ) s) : ℝ) : ℂ) := rfl
+  rw [hfun, integral_complex_ofReal, Complex.ofReal_re]
+
+private theorem cut_wedge_split_step (m : ℝ) (hm : 0 < m)
+    (vPos yNeg dvPos : OneParticleSpace m hm)
+    (hvPos : vPos ∈ cutWedgeSubspace m hm)
+    (hyNeg : yNeg ∈ cutWedgeSubspace m hm)
+    (hdPos : HasDerivAt
+      (fun t : ℝ => ((BorelPVM.stoneGroupB (cutOneParticleBoostPVM m hm)).U t).toClm vPos) dvPos 0)
+    (E C : ℝ)
+    (hE : -(inner ℂ vPos dvPos).im = E)
+    (hC : ‖dvPos‖ ^ 2 + (inner ℂ vPos dvPos).im ^ 2 ≤ C) :
+    ∃ S : RelativeCyclicSeparatingData (ScalarFockSpace m hm),
+      S.M = wedgeVN m hm ∧
+      S.phi = cutVacS m hm ∧
+      S.psi = cutSegalWeyl m hm (vPos + (wedgeOneParticleConj m hm).toFun yNeg) 1 (cutVacS m hm) ∧
+      0 ≤ E ∧
+      arakiRelativeEntropy S = ENNReal.ofReal E ∧
+      ∀ N : ℕ, 1 ≤ N →
+        E - C / (N : ℝ) ≤
+          -(inner ℂ S.psi (S.D.calculus (clampedLog (N : ℝ)) S.psi)).re := by
+  let J1 := wedgeOneParticleConj m hm
+  let uOp : ScalarFockSpace m hm →L[ℂ] ScalarFockSpace m hm := cutSegalWeyl m hm vPos 1
+  let vOp : ScalarFockSpace m hm →L[ℂ] ScalarFockSpace m hm := cutSegalWeyl m hm (J1.toFun yNeg) 1
+  have huM : uOp ∈ (wedgeStandardModularData m hm).M :=
+    cutSegalWeyl_mem_wedgeVN_of_mem m hm hvPos
+  have huL : star uOp * uOp = 1 := by
+    ext Ψ; dsimp only [uOp]; rw [cutSegalWeyl_star]
+    let Φ : BoseFockSpace (OneParticleSpace m hm) := Ψ
+    change ((segalUnitaryGroup vPos).U (-1)).toClm (((segalUnitaryGroup vPos).U 1).toClm Φ) = Φ
+    rw [← segalUnitaryGroup_add, neg_add_cancel, segalUnitaryGroup_zero]
+  have huR : uOp * star uOp = 1 := by
+    ext Ψ; dsimp only [uOp]; rw [cutSegalWeyl_star]
+    let Φ : BoseFockSpace (OneParticleSpace m hm) := Ψ
+    change ((segalUnitaryGroup vPos).U 1).toClm (((segalUnitaryGroup vPos).U (-1)).toClm Φ) = Φ
+    rw [← segalUnitaryGroup_add, add_neg_cancel, segalUnitaryGroup_zero]
+  have hvM' : vOp ∈ (wedgeStandardModularData m hm).M.commutant :=
+    cutSegalWeyl_mem_wedgeVN_commutant_of_mem m hm hyNeg
+  have hvL : star vOp * vOp = 1 := by
+    ext Ψ; dsimp only [vOp]; rw [cutSegalWeyl_star]
+    let Φ : BoseFockSpace (OneParticleSpace m hm) := Ψ
+    change ((segalUnitaryGroup (J1.toFun yNeg)).U (-1)).toClm
+      (((segalUnitaryGroup (J1.toFun yNeg)).U 1).toClm Φ) = Φ
+    rw [← segalUnitaryGroup_add, neg_add_cancel, segalUnitaryGroup_zero]
+  have hvR : vOp * star vOp = 1 := by
+    ext Ψ; dsimp only [vOp]; rw [cutSegalWeyl_star]
+    let Φ : BoseFockSpace (OneParticleSpace m hm) := Ψ
+    change ((segalUnitaryGroup (J1.toFun yNeg)).U 1).toClm
+      (((segalUnitaryGroup (J1.toFun yNeg)).U (-1)).toClm Φ) = Φ
+    rw [← segalUnitaryGroup_add, add_neg_cancel, segalUnitaryGroup_zero]
+  let S : RelativeCyclicSeparatingData (ScalarFockSpace m hm) :=
+    splitUnitaryRelativeData (wedgeStandardModularData m hm) uOp vOp huM huL huR hvM' hvL hvR
+  have hpsi : S.psi = cutSegalWeyl m hm (vPos + J1.toFun yNeg) 1 (cutVacS m hm) := by
+    change vOp (uOp (cutVacS m hm)) = cutSegalWeyl m hm (vPos + J1.toFun yNeg) 1 (cutVacS m hm)
+    have him0 : (inner ℂ (J1.toFun yNeg) vPos).im = 0 :=
+      cutWedgeSubspace_commutant_inner_im_zero m hm hvPos hyNeg
+    have hfac := cutSegalWeyl_add_of_im_zero m hm him0
+    rw [add_comm] at hfac
+    exact (congrArg (fun T : ScalarFockSpace m hm →L[ℂ] ScalarFockSpace m hm => T (cutVacS m hm))
+      hfac).symm
+  obtain ⟨hdom, hint1, hint2, hgen, hmom1, hmom2⟩ := cutSegalWeyl_boost_moments m hm hdPos
+  have hS_eq := split_unitary_arakiRelativeEntropy_eq (wedgeStandardModularData m hm)
+    uOp vOp huM huL huR hvM' hvL hvR S rfl rfl rfl
+  obtain ⟨hnn, hent, _⟩ := wedge_unitary_arakiRelativeEntropy_eq_boost_energy m hm
+    uOp huM huL huR hdom
+  have hgen' : -(inner ℂ (uOp (vacuum (OneParticleSpace m hm)))
+      ((fockBoostGroup m hm).generator.toFun ⟨uOp (vacuum (OneParticleSpace m hm)), hdom⟩)).re =
+      E := hgen.trans hE
+  rw [hgen'] at hnn hent
+  refine ⟨S, rfl, rfl, hpsi, hnn, hS_eq.trans hent, fun N hN => ?_⟩
+  have hcalc := split_unitary_relative_D_calculus (wedgeStandardModularData m hm)
+    uOp vOp huM huL huR hvM' hvL hvR S rfl rfl rfl (clampedLog (N : ℝ))
+  rw [hcalc]
+  let μn := BorelPVM.scalarPVMMeasureB (fockBoostPVM m hm) (uOp (cutVacS m hm))
+  have hxi : (wedgeStandardModularData m hm).xi = cutVacS m hm := rfl
+  rw [hxi, wedgeStandardModularData_calculus_clampedLog_re m hm N (uOp (cutVacS m hm))]
+  have hNpos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr hN
+  have hpt_le (s : ℝ) : max (-(N : ℝ)) (min (N : ℝ) s) ≤ s + s ^ 2 / (N : ℝ) := by
+    by_cases h1 : s ≤ (N : ℝ)
+    · rw [min_eq_right h1]
+      by_cases h2 : -(N : ℝ) ≤ s
+      · rw [max_eq_right h2]
+        have hsqnn : 0 ≤ s ^ 2 / (N : ℝ) := by positivity
+        linarith only [hsqnn]
+      · push Not at h2
+        rw [max_eq_left h2.le]
+        have hq : 0 ≤ (s + (N : ℝ) / 2) ^ 2 + 3 * (N : ℝ) ^ 2 / 4 := by positivity
+        have hmul : 0 ≤ s ^ 2 + (N : ℝ) * s + (N : ℝ) ^ 2 := by nlinarith only [hq]
+        have hdiv : 0 ≤ (s ^ 2 + (N : ℝ) * s + (N : ℝ) ^ 2) / (N : ℝ) :=
+          div_nonneg hmul hNpos.le
+        have halg : (s ^ 2 + (N : ℝ) * s + (N : ℝ) ^ 2) / (N : ℝ) =
+            s + s ^ 2 / (N : ℝ) - (-(N : ℝ)) := by
+          field_simp [hNpos.ne']
+          ring
+        linarith only [hdiv, halg]
+    · push Not at h1
+      rw [min_eq_left h1.le, max_eq_right (by linarith only [hNpos])]
+      have hsqnn : 0 ≤ s ^ 2 / (N : ℝ) := by positivity
+      linarith only [hsqnn, h1]
+  have hint_cl : Integrable (fun s : ℝ => max (-(N : ℝ)) (min (N : ℝ) s)) μn := by
+    refine (integrable_const (N : ℝ)).mono'
+      (continuous_const.max (continuous_const.min continuous_id)).aestronglyMeasurable
+      (ae_of_all _ fun s => ?_)
+    rw [Real.norm_eq_abs, abs_le]
+    exact ⟨le_max_left _ _, max_le (by linarith only [hNpos]) (min_le_left _ _)⟩
+  have hint_rhs : Integrable (fun s : ℝ => s + s ^ 2 / (N : ℝ)) μn :=
+    hint1.add (hint2.div_const (N : ℝ))
+  have hint_le : ∫ s : ℝ, max (-(N : ℝ)) (min (N : ℝ) s) ∂μn ≤
+      (∫ s : ℝ, s ∂μn) + (∫ s : ℝ, s ^ 2 ∂μn) / (N : ℝ) := by
+    calc ∫ s : ℝ, max (-(N : ℝ)) (min (N : ℝ) s) ∂μn
+        ≤ ∫ s : ℝ, (s + s ^ 2 / (N : ℝ)) ∂μn := integral_mono hint_cl hint_rhs hpt_le
+      _ = (∫ s : ℝ, s ∂μn) + (∫ s : ℝ, s ^ 2 ∂μn) / (N : ℝ) := by
+          rw [integral_add hint1 (hint2.div_const _), integral_div]
+  have h2_le : ∫ s : ℝ, s ^ 2 ∂μn ≤ C := hmom2.trans hC
+  have hdiv_le : (∫ s : ℝ, s ^ 2 ∂μn) / (N : ℝ) ≤ C / (N : ℝ) :=
+    div_le_div_of_nonneg_right h2_le hNpos.le
+  have hmom1' : ∫ s : ℝ, s ∂μn = -E := by linarith only [hmom1, hE]
+  linarith only [hint_le, hdiv_le, hmom1']
+
+private theorem cut_wedge_zero_of_boost_split (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4)
+    (wPos zNeg : OneParticleSpace m hm)
+    (hwPos : wPos ∈ cutWedgeSubspace m hm)
+    (hzNeg : zNeg ∈ cutWedgeSubspace m hm)
+    (hsplit : (2 * Real.pi : ℝ) • massShellRestriction m hm (boostDerivTestFn f) =
+      wPos + (wedgeOneParticleConj m hm).toFun zNeg) :
+    let Eval := -(inner ℂ (massShellRestriction m hm f) wPos).im
+    0 ≤ Eval ∧
+    arakiRelativeEntropy (shiftedWedgeCutRelativeData m hm 0 f) = ENNReal.ofReal Eval ∧
+    arakiRelativeEntropy (shiftedWedgeCutRelativeData m hm 0 f) < ⊤ := by
+  intro Eval
+  let E1 := cutOneParticleBoostPVM m hm
+  let J1 := wedgeOneParticleConj m hm
+  let uf := massShellRestriction m hm f
+  let R : ℕ → OneParticleSpace m hm →L[ℂ] OneParticleSpace m hm :=
+    fun n => (E1.proj (cutSpecBand n) (cutSpecBand_measurable n)).toClm
+  have hderiv_uf : HasDerivAt
+      (fun t : ℝ => ((BorelPVM.stoneGroupB E1).U t).toClm uf)
+      (wPos + J1.toFun zNeg) 0 := by
+    have hlin : HasDerivAt (fun t : ℝ => -2 * Real.pi * t) (-2 * Real.pi) 0 := by
+      simpa only [mul_one] using (hasDerivAt_id' (0 : ℝ)).const_mul (-2 * Real.pi)
+    have h0' : HasDerivAt
+        (fun σ : ℝ => poincareOneParticle m hm (0, xBoost σ) uf)
+        (-(massShellRestriction m hm (boostDerivTestFn f))) (-2 * Real.pi * 0) := by
+      simpa only [mul_zero] using hasDerivAt_poincareOneParticle_xBoost m hm f
+    have hcomp := h0'.scomp 0 hlin
+    have hfun : (fun t : ℝ => ((BorelPVM.stoneGroupB E1).U t).toClm uf) =
+        fun t => poincareOneParticle m hm (0, xBoost (-2 * Real.pi * t)) uf := by
+      funext t
+      rw [stoneGroupB_cutOneParticleBoostPVM]; rfl
+    rw [hfun]
+    refine hcomp.congr_deriv ?_
+    rw [smul_neg, ← neg_smul, show -(-2 * Real.pi) = 2 * Real.pi by ring, hsplit]
+  have hR_norm_le (n : ℕ) (x : OneParticleSpace m hm) : ‖R n x‖ ≤ ‖x‖ := by
+    have hsq : ‖R n x‖ ^ 2 ≤ ‖x‖ * ‖R n x‖ := by
+      have hid := congrArg (fun T : OneParticleSpace m hm →L[ℂ] OneParticleSpace m hm => T x)
+        (E1.proj (cutSpecBand n) (cutSpecBand_measurable n)).idempotent
+      have h1 : inner ℂ (R n x) (R n x) = inner ℂ x (R n x) := by
+        rw [(E1.proj (cutSpecBand n) (cutSpecBand_measurable n)).self_adjoint]
+        change inner ℂ x (((E1.proj (cutSpecBand n) (cutSpecBand_measurable n)).toClm.comp
+          (E1.proj (cutSpecBand n) (cutSpecBand_measurable n)).toClm) x) = _
+        rw [hid]
+      have h2 : ‖R n x‖ ^ 2 = (inner ℂ x (R n x)).re := by
+        rw [← h1]
+        exact (inner_self_eq_norm_sq (𝕜 := ℂ) (R n x)).symm
+      rw [h2]
+      exact (Complex.re_le_norm _).trans (norm_inner_le_norm x (R n x))
+    by_cases h0 : ‖R n x‖ = 0
+    · rw [h0]; exact norm_nonneg x
+    · have hpos : 0 < ‖R n x‖ := lt_of_le_of_ne (norm_nonneg _) (Ne.symm h0)
+      nlinarith
+  let En : ℕ → ℝ := fun n => -(inner ℂ uf (R n wPos)).im
+  let C : ℝ := ‖wPos‖ ^ 2 + (‖uf‖ * ‖wPos‖) ^ 2
+  have hexists (n : ℕ) :
+      ∃ S : RelativeCyclicSeparatingData (ScalarFockSpace m hm),
+        S.M = wedgeVN m hm ∧
+        S.phi = cutVacS m hm ∧
+        S.psi = cutSegalWeyl m hm (R n uf) 1 (cutVacS m hm) ∧
+        0 ≤ En n ∧
+        arakiRelativeEntropy S = ENNReal.ofReal (En n) ∧
+        ∀ N : ℕ, 1 ≤ N →
+          En n - C / (N : ℝ) ≤
+            -(inner ℂ S.psi (S.D.calculus (clampedLog (N : ℝ)) S.psi)).re := by
+    obtain ⟨vPos, yNeg, hvPos, hyNeg, hsum, hdPos⟩ :=
+      cutSpecBand_longo_cutting m hm n uf wPos zNeg hwPos hzNeg hderiv_uf
+    have hEn_eq : -(inner ℂ vPos (R n wPos)).im = En n := by
+      have hRw : R n wPos ∈ cutWedgeSubspace m hm :=
+        cutSpecBand_mem_cutWedgeSubspace_proj m hm n hwPos
+      have him_neg : (inner ℂ (J1.toFun yNeg) (R n wPos)).im = 0 :=
+        cutWedgeSubspace_commutant_inner_im_zero m hm hRw hyNeg
+      have hRsa : inner ℂ (R n uf) (R n wPos) = inner ℂ uf (R n wPos) := by
+        rw [(E1.proj (cutSpecBand n) (cutSpecBand_measurable n)).self_adjoint]
+        have hid := congrArg (fun T : OneParticleSpace m hm →L[ℂ] OneParticleSpace m hm => T wPos)
+          (E1.proj (cutSpecBand n) (cutSpecBand_measurable n)).idempotent
+        change inner ℂ uf (((E1.proj (cutSpecBand n) (cutSpecBand_measurable n)).toClm.comp
+          (E1.proj (cutSpecBand n) (cutSpecBand_measurable n)).toClm) wPos) = inner ℂ uf (R n wPos)
+        rw [hid]
+      have h1 : inner ℂ (R n uf) (R n wPos) =
+          inner ℂ vPos (R n wPos) + inner ℂ (J1.toFun yNeg) (R n wPos) := by
+        rw [← hsum, inner_add_left]
+      dsimp only [En]
+      rw [← hRsa, h1, Complex.add_im, him_neg, add_zero]
+    have hC_le : ‖R n wPos‖ ^ 2 + (inner ℂ vPos (R n wPos)).im ^ 2 ≤ C := by
+      have h1 : ‖R n wPos‖ ^ 2 ≤ ‖wPos‖ ^ 2 :=
+        pow_le_pow_left₀ (norm_nonneg _) (hR_norm_le n wPos) 2
+      have h2 : |(inner ℂ vPos (R n wPos)).im| ≤ ‖uf‖ * ‖wPos‖ := by
+        have heq_im : (inner ℂ vPos (R n wPos)).im = (inner ℂ uf (R n wPos)).im := by
+          linarith only [hEn_eq]
+        rw [heq_im]
+        calc |(inner ℂ uf (R n wPos)).im|
+            ≤ ‖inner ℂ uf (R n wPos)‖ := Complex.abs_im_le_norm _
+          _ ≤ ‖uf‖ * ‖R n wPos‖ := norm_inner_le_norm _ _
+          _ ≤ ‖uf‖ * ‖wPos‖ := mul_le_mul_of_nonneg_left (hR_norm_le n wPos) (norm_nonneg _)
+      have h3 : (inner ℂ vPos (R n wPos)).im ^ 2 ≤ (‖uf‖ * ‖wPos‖) ^ 2 := by
+        rw [← sq_abs]
+        exact pow_le_pow_left₀ (abs_nonneg _) h2 2
+      dsimp only [C]
+      linarith only [h1, h3]
+    obtain ⟨S, hM, hphi, hpsi, hnn, hent, hlb⟩ :=
+      cut_wedge_split_step m hm vPos yNeg (R n wPos) hvPos hyNeg hdPos (En n) C hEn_eq hC_le
+    rw [hsum] at hpsi
+    exact ⟨S, hM, hphi, hpsi, hnn, hent, hlb⟩
+  choose Sn hM hphi hpsi hnn hent hlb using hexists
+  let S₀ : RelativeCyclicSeparatingData (ScalarFockSpace m hm) :=
+    shiftedWedgeCutRelativeData m hm 0 f
+  have hS0_M : S₀.M = wedgeVN m hm := by
+    change shiftedWedgeVN m hm 0 = wedgeVN m hm
+    rw [shiftedWedgeVN, shiftedRindlerWedge_zero, wedgeVN]
+  have hpsi_tendsto : Tendsto (fun n : ℕ => (Sn n).psi) atTop (𝓝 S₀.psi) := by
+    simp_rw [hpsi]
+    exact ((cutSegalWeyl_continuous_apply m hm (cutVacS m hm)).tendsto uf).comp
+      (cutSpecBand_proj_tendsto m hm uf)
+  have hEn_tendsto : Tendsto En atTop (𝓝 Eval) := by
+    have h1 := ((Complex.continuous_im.tendsto _).comp
+      ((innerSL ℂ uf).continuous.tendsto wPos)).comp
+      (cutSpecBand_proj_tendsto m hm wPos)
+    exact h1.neg
+  have hnn_E : 0 ≤ Eval := ge_of_tendsto hEn_tendsto (Eventually.of_forall hnn)
+  have hle : arakiRelativeEntropy S₀ ≤ ENNReal.ofReal Eval :=
+    arakiRelativeEntropy_le_of_tendsto Sn S₀ (fun n => (hM n).trans hS0_M.symm)
+      (fun n => hphi n) hpsi_tendsto (fun n => (hent n).le) hEn_tendsto
+  have hge : ENNReal.ofReal Eval ≤ arakiRelativeEntropy S₀ := by
+    refine arakiRelativeEntropy_ge_of_lowerBoundBCF S₀ (C := C) fun N hN => ?_
+    have ht_lhs : Tendsto (fun n : ℕ => En n - C / (N : ℝ)) atTop (𝓝 (Eval - C / (N : ℝ))) :=
+      hEn_tendsto.sub (tendsto_const_nhds (x := C / (N : ℝ)))
+    have ht_rhs : Tendsto (fun n : ℕ =>
+        -(inner ℂ (Sn n).psi ((Sn n).D.calculus (clampedLog (N : ℝ)) (Sn n).psi)).re)
+        atTop (𝓝 (-(inner ℂ S₀.psi (S₀.D.calculus (clampedLog (N : ℝ)) S₀.psi)).re)) :=
+      ((Complex.continuous_re.tendsto _).comp
+        (relative_D_calculus_inner_tendsto_of_psi_tendsto Sn S₀
+          (fun n => (hM n).trans hS0_M.symm) (fun n => hphi n) hpsi_tendsto
+          (clampedLog (N : ℝ)))).neg
+    exact le_of_tendsto_of_tendsto ht_lhs ht_rhs
+      (Eventually.of_forall fun n => hlb n N hN)
+  have heq : arakiRelativeEntropy S₀ = ENNReal.ofReal Eval := le_antisymm hle hge
+  exact ⟨hnn_E, heq, heq.symm ▸ ENNReal.ofReal_lt_top⟩
+
+end RouteCOneParticleCutting
+
 private theorem cut_wedge_zero_arakiRelativeEntropy (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) :
     0 ≤ cutWedgeModularEnergy m hm 0 f ∧
     arakiRelativeEntropy (shiftedWedgeCutRelativeData m hm 0 f) =
