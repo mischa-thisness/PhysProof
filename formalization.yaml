@@ -2631,4 +2631,19 @@ alignment:
       module: PhysProof.Physics.Gravity.NonBoxSurfaceFactor
       status: clauses
       note: "PP-0505; gravity-holography; quantum rules, limited cells, fading, turning, no thin sets"
+    - source: "Entropy and area after Dorau and Much (2026). That one choice of coordinates, without the harmonic rule, makes a wave’s wedge areas finite is ours, as far as we know"
+      lean: PhysProof.ConvergentAreaObstruction.convergentAreaSolution_araki_area_balance
+      module: PhysProof.Physics.Gravity.ConvergentAreaObstruction
+      status: special_case
+      note: "PP-0506; gravity-holography; weak gravity on flat 4D, free scalar waves, coherent"
+    - source: "Casini (2002) for the limit by the walls. That cylinders and balls have the same entropy per area as boxes, under one more assumption, is ours, as far as we know"
+      lean: PhysProof.Gravity.RoundBodySurfaceFactor.entropy_has_roundBody_factor
+      module: PhysProof.Physics.Gravity.RoundBodySurfaceFactor
+      status: clauses
+      note: "PP-0507; gravity-holography; cylinders and balls, if larger convex bodies hold more"
+    - source: "A known solution, see Cvetič et al. (1999): the 5D hole with three charges obeys Einstein’s and the scalar equations exactly if 2κq² = 1 for each electric field"
+      lean: PhysProof.QuantumGravity.ThreeCharge5DSupergravity.threeCharge_stu_field_equations_iff
+      module: PhysProof.Physics.QuantumGravity.ThreeCharge5DSupergravity
+      status: special_case
+      note: "PP-0508; gravity-holography; extremal 5D black hole, outside the horizon"
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), and vendored openai/math OAIMath unification cones (8,185 files across 41 cones, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."

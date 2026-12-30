@@ -971,6 +971,7 @@ import PhysProof.Physics.Gravity.ClausiusHorizon
 import PhysProof.Physics.Gravity.ClausiusTraceFreeEquivalence
 import PhysProof.Physics.Gravity.CoherentEntropyAreaEinsteinEquiv
 import PhysProof.Physics.Gravity.ContractedBianchi
+import PhysProof.Physics.Gravity.ConvergentAreaObstruction
 import PhysProof.Physics.Gravity.CovariantEntropyBound
 import PhysProof.Physics.Gravity.CovariantEntropyBoundExamples
 import PhysProof.Physics.Gravity.CovariantEntropyBoundJacobi
@@ -1019,6 +1020,7 @@ import PhysProof.Physics.Gravity.PositiveSurfaceFactor
 import PhysProof.Physics.Gravity.QuarterInThreeDimensions
 import PhysProof.Physics.Gravity.RaychaudhuriEquation
 import PhysProof.Physics.Gravity.RaychaudhuriFocusing
+import PhysProof.Physics.Gravity.RoundBodySurfaceFactor
 import PhysProof.Physics.Gravity.SameFactorEverywhere
 import PhysProof.Physics.Gravity.SameFactorExamples
 import PhysProof.Physics.Gravity.SameFactorForMatter
@@ -1567,6 +1569,7 @@ import PhysProof.Physics.Quantum.WheelerDeWittEvolution
 import PhysProof.Physics.QuantumGravity.Extremal5DBlackHoleCounting
 import PhysProof.Physics.QuantumGravity.Extremal5DEinsteinMaxwell
 import PhysProof.Physics.QuantumGravity.QuadraticQCALIV
+import PhysProof.Physics.QuantumGravity.ThreeCharge5DSupergravity
 import PhysProof.QuantumInfo.Channel
 import PhysProof.QuantumInfo.ChannelAdjoint
 import PhysProof.QuantumInfo.DPI

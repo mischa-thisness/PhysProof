@@ -226,6 +226,9 @@ import PhysProof.Foundations.ItFromBit.ManyQubitsConnectedGraph
 import PhysProof.Physics.Gravity.NonBoxSurfaceFactor
 import PhysProof.Physics.QFT.FreeField.TwoCoherentWaveRelativeEntropy
 import PhysProof.Physics.QuantumGravity.Extremal5DEinsteinMaxwell
+import PhysProof.Physics.Gravity.ConvergentAreaObstruction
+import PhysProof.Physics.Gravity.RoundBodySurfaceFactor
+import PhysProof.Physics.QuantumGravity.ThreeCharge5DSupergravity
 
 /-! Permanent `PP-XXXX` Tag Registry — Assigns unique `PP-XXXX` tags, `@[phys_tier]` purity pins, `@[lit_ref]` citations, and `0F5X` premise witnesses. -/
 
@@ -5394,6 +5397,22 @@ add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Gravity.NonBoxSurfac
 add_to_lit_ref BIB "Casini2002" "limit by the walls" PhysProof.Gravity.NonBoxSurfaceFactor.entropy_has_triPrism_factor
 assert_premises_not_refutable PhysProof.Gravity.NonBoxSurfaceFactor.entropy_has_triPrism_factor
 
+add_to_phys_tag "PP-0506" "Finite area by choice" PhysProof.ConvergentAreaObstruction.convergentAreaSolution_araki_area_balance
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.ConvergentAreaObstruction.convergentAreaSolution_araki_area_balance
+add_to_lit_ref BIB "DorauMuch2026" "entropy and area" PhysProof.ConvergentAreaObstruction.convergentAreaSolution_araki_area_balance
+assert_premises_not_refutable PhysProof.ConvergentAreaObstruction.convergentAreaSolution_araki_area_balance
+
+add_to_phys_tag "PP-0507" "Round bodies too" PhysProof.Gravity.RoundBodySurfaceFactor.entropy_has_roundBody_factor
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Gravity.RoundBodySurfaceFactor.entropy_has_roundBody_factor
+add_to_lit_ref BIB "Casini2002" "limit by the walls" PhysProof.Gravity.RoundBodySurfaceFactor.entropy_has_roundBody_factor
+assert_premises_not_refutable PhysProof.Gravity.RoundBodySurfaceFactor.entropy_has_roundBody_factor
+
+add_to_phys_tag "PP-0508" "Three unequal charges" PhysProof.QuantumGravity.ThreeCharge5DSupergravity.threeCharge_stu_field_equations_iff
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.QuantumGravity.ThreeCharge5DSupergravity.threeCharge_stu_field_equations_iff
+add_to_lit_ref BIB "CveticEtAl1999" "three-charge 5D solution" PhysProof.QuantumGravity.ThreeCharge5DSupergravity.threeCharge_stu_field_equations_iff
+add_to_lit_ref BIB "StromingerVafa1996" "extremal 5D black hole" PhysProof.QuantumGravity.ThreeCharge5DSupergravity.threeCharge_stu_field_equations_iff
+assert_premises_not_refutable PhysProof.QuantumGravity.ThreeCharge5DSupergravity.threeCharge_stu_field_equations_iff
+
 add_to_lit_ref BIB "ElingGuedensJacobson2006" "the first-order step" PhysProof.Gravity.SameFactorEverywhere.density_constant
 add_to_lit_ref BIB "Jacobson1995" "G = 1/(4ħη)" PhysProof.Gravity.StrengthOfGravityFromEntropy.weighing_fixes_entropy_per_area
 
@@ -5841,5 +5860,16 @@ register_nontrivial_witness
   PhysProof.TagRegistry.pointOutsideTheHole
   PhysProof.QuantumGravity.Extremal5DEinsteinMaxwell.witness_concrete_unit_point
   "a point outside the horizon, at distance 1 along the equators"
+
+theorem roundBodies_convexMonotone_witness :
+    PhysProof.Gravity.RoundBodySurfaceFactor.ConvexMonotone
+      (PhysProof.Gravity.LargeBoxEntropy.atRest (PhysProof.Gravity.NonBoxSurfaceFactor.repairedIso 1)) :=
+  (PhysProof.Gravity.RoundBodySurfaceFactor.isotropic_witness_meets_all_convex one_pos).choose_spec.2.2.2.2.2.2.1
+
+register_nontrivial_witness
+  PhysProof.Gravity.RoundBodySurfaceFactor.ConvexMonotone
+  PhysProof.TagRegistry.roundBodies_convexMonotone_witness
+  PhysProof.Gravity.RoundBodySurfaceFactor.isotropic_witness_meets_all_convex
+  "volume of the pairs of points up to distance 1 that a body cuts; a larger convex body cuts no fewer"
 
 end PhysProof.TagRegistry

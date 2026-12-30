@@ -307,8 +307,11 @@ import PhysProof.Foundations.ItFromBit.ManyQubitsConnectedGraph
 import PhysProof.Physics.Gravity.NonBoxSurfaceFactor
 import PhysProof.Physics.QFT.FreeField.TwoCoherentWaveRelativeEntropy
 import PhysProof.Physics.QuantumGravity.Extremal5DEinsteinMaxwell
+import PhysProof.Physics.Gravity.ConvergentAreaObstruction
+import PhysProof.Physics.Gravity.RoundBodySurfaceFactor
+import PhysProof.Physics.QuantumGravity.ThreeCharge5DSupergravity
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 383 root headlines (422 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 386 root headlines (425 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
 
 set_option linter.style.longLine false
 
@@ -3094,6 +3097,27 @@ headline_scope PhysProof.Gravity.NonBoxSurfaceFactor.entropy_has_triPrism_factor
   (axioms := [])
   (not_verified := "Flat space, no round bodies. Assumed: turning a body, or changing it by a set of volume zero, keeps its entropy. No size of the factor.")
 
+headline_scope PhysProof.ConvergentAreaObstruction.convergentAreaSolution_araki_area_balance
+  (pillar := "gravity-holography")
+  (source := "Entropy and area after Dorau and Much (2026). That one choice of coordinates, without the harmonic rule, makes a wave’s wedge areas finite is ours, as far as we know")
+  (grade := special_case "weak gravity on flat 4D, free scalar waves, coherent")
+  (axioms := [])
+  (not_verified := "It is a choice of coordinates, not a wave of finite total area. With energy, some area falls without bound. 1/4G is assumed.")
+
+headline_scope PhysProof.Gravity.RoundBodySurfaceFactor.entropy_has_roundBody_factor
+  (pillar := "gravity-holography")
+  (source := "Casini (2002) for the limit by the walls. That cylinders and balls have the same entropy per area as boxes, under one more assumption, is ours, as far as we know")
+  (grade := clauses "cylinders and balls, if larger convex bodies hold more")
+  (axioms := [])
+  (not_verified := "Assumed: a convex body inside another has no more entropy. Strong subadditivity does not give this. Flat space; no size of the factor.")
+
+headline_scope PhysProof.QuantumGravity.ThreeCharge5DSupergravity.threeCharge_stu_field_equations_iff
+  (pillar := "gravity-holography")
+  (source := "A known solution, see Cvetič et al. (1999): the 5D hole with three charges obeys Einstein’s and the scalar equations exactly if 2κq² = 1 for each electric field")
+  (grade := special_case "extremal 5D black hole, outside the horizon")
+  (axioms := [])
+  (not_verified := "The three electric fields and the scalars are put in by hand, not derived from strings. The horizon itself and the entropy are not covered.")
+
 headline_scope PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
   (pillar := "gravity-holography")
   (source := "Jacobson (1995) for the heat rule on local horizons. The step for two kinds of matter that swap energy is ours.")
@@ -3163,7 +3187,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_of_axiom
   (grade := whole)
   (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
 
-assert_headline_scope_count 383
+assert_headline_scope_count 386
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`
