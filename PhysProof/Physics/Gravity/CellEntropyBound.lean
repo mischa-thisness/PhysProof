@@ -4,7 +4,7 @@ import Mathlib.Basic.ENNReal.Real
 import PhysProof.Physics.Gravity.BentSlices
 import PhysProof.Physics.QFT.Axioms.MinkowskiCausal
 
-/-! Entropy of a Room Bounded by Its Walls — If entropy is subadditive, the same for bent slices and moving frames, and at most S₀ per cell of width ε, all assumed, a box holds at most S₀ per ε-square of wall. Idea from Casini (2002). -/
+/-! Entropy of a Room Bounded by Its Walls — If entropy is subadditive, equal for bent slices, places and frames, and at most S₀ in any part of an ε-cell, assumed, a whole box holds at most S₀ per started ε-square of wall. Casini (2002). -/
 
 open Set PhysProof.Gravity.BentSlices
 open scoped ENNReal

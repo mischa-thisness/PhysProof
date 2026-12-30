@@ -2,7 +2,7 @@ import Mathlib.Analysis.InnerProductSpace.ProdL2
 import Mathlib.Analysis.Subadditive
 import PhysProof.Physics.Gravity.ExactEntropyOneDimension
 
-/-! Entropy of Wide Plates — If entropy is finite, strongly subadditive and the same in every frame moving across a wide plate, entropy per area can't depend on its thickness, nor shared information on the gap. After Casini (2004). -/
+/-! Entropy of Wide Plates — If entropy is finite, non-negative, strongly subadditive, and equal for bent slices and frames moving across them, entropy per area can't depend on thickness, nor shared entropy on the gap. Casini (2004). -/
 
 open Set Filter Topology PhysProof.Gravity.BentSlices PhysProof.Gravity.ExactEntropyOneDimension
 
@@ -643,6 +643,24 @@ theorem IsAreaDensity.unique {S : Set (ℝ × Volume) → ℝ} {X : Set ℝ} {s 
   have h : f = g := funext fun l => tendsto_nhds_unique (hf l) (hg l)
   exact tendsto_nhds_unique hs (h ▸ ht)
 
+theorem shared_between_plates {S : Set (ℝ × Volume) → ℝ}
+    (hS : IsExactEntropyIn plates movingFrame S) :
+    ∃ i : ℝ, 0 ≤ i ∧ ∀ a b c d, a < b → b < c → c < d → ∃ f : ℕ → ℝ,
+      (∀ l : ℕ, Tendsto (fun m : ℕ => (S (sliceIn 0 (plate (Ioo a b) (l + 1) (m + 1))) +
+        S (sliceIn 0 (plate (Ioo c d) (l + 1) (m + 1))) -
+          S (sliceIn 0 (plate (Ioo a b ∪ Ioo c d) (l + 1) (m + 1)))) / (m + 1)) atTop
+            (𝓝 (f l))) ∧ Tendsto (fun l : ℕ => f l / (l + 1)) atTop (𝓝 i) := by
+  obtain ⟨s, i, h0, -, h1, h2⟩ := plates_law hS
+  refine ⟨i, h0, fun a b c d hab hbc hcd => ?_⟩
+  obtain ⟨f, hf, hf'⟩ := h1 a b hab
+  obtain ⟨g, hg, hg'⟩ := h1 c d hcd
+  obtain ⟨k, hk, hk'⟩ := h2 a b c d hab hbc hcd
+  refine ⟨fun l => f l + g l - k l,
+    fun l => (((hf l).add (hg l)).sub (hk l)).congr fun m => by ring, ?_⟩
+  have h := (hf'.add hg').sub hk'
+  rw [show s + s - (2 * s - i) = i by ring] at h
+  exact h.congr fun l => by ring
+
 theorem shared_between_plates_const {S : Set (ℝ × Volume) → ℝ}
     (hS : IsExactEntropyIn plates movingFrame S) {i : ℝ → ℝ} {s : ℝ}
     (hi : ∀ d, 0 < d → IsAreaDensity S (Ioo (-1) 0 ∪ Ioo d (d + 1)) (2 * s - i d))
@@ -671,7 +689,11 @@ theorem no_shared_between_plates_of_fade {S : Set (ℝ × Volume) → ℝ}
 
 assert_pure_kernel isExactEntropyIn_perLength
 assert_pure_kernel isExactEntropy_perArea
+assert_pure_kernel norm_sq_volume
+assert_pure_kernel isAreaDensity_perArea
+assert_pure_kernel IsAreaDensity.unique
 assert_pure_kernel plates_law
+assert_pure_kernel shared_between_plates
 assert_pure_kernel shared_between_plates_const
 assert_pure_kernel no_shared_between_plates_of_fade
 

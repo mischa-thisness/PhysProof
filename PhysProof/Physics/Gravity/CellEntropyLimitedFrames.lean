@@ -1,7 +1,7 @@
 import Mathlib.Analysis.SpecialFunctions.Arcosh
 import PhysProof.Physics.Gravity.CellEntropyExamples
 
-/-! How Fast Must the Frames Move — If a cell holds at most S₀ only in frames up to stretch factor Γ, assumed, a box holds S₀ per ε-square of wall for each layer of depth εΓ. An example with growth like the volume shows that Γ is needed. -/
+/-! How Fast Must the Frames Move — If a cell holds at most S₀ only in frames up to stretch factor Γ, assumed, a box holds at most S₀ per ε-square of wall and layer of depth εΓ. An example that grows like volume shows that Γ is needed. -/
 
 open Set MeasureTheory PhysProof.Gravity.BentSlices PhysProof.Gravity.CellEntropyBound
   PhysProof.Gravity.CellEntropyExamples

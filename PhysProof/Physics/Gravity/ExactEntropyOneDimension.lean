@@ -2,7 +2,7 @@ import Mathlib.Analysis.SpecialFunctions.Artanh
 import Mathlib.Topology.MetricSpace.Kuratowski
 import PhysProof.Physics.Gravity.BentSlices
 
-/-! Exact Entropy Law in One Space Dimension — Finite entropy with strong subadditivity and exact change of frame depends only on the number of intervals. If correlations fade with distance, there are none at all. After Casini (2004). -/
+/-! Exact Entropy in One Dimension — Finite, non-negative, strongly subadditive entropy, equal for bent slices and all frames, depends only on the number of separated intervals. Shared information is zero if it fades. Casini (2004). -/
 
 open Set PhysProof.Gravity.BentSlices
 
@@ -766,6 +766,7 @@ theorem correlationsFade_edgeCount : CorrelationsFade edgeCount := fun ε hε =>
 
 assert_no_sorry entropy_eq_mul_of_correlationsFade
 assert_pure_kernel IsExactEntropy.entropy_intervals
+assert_pure_kernel IsExactEntropy.interval_const
 assert_pure_kernel mutualInformation_const
 assert_pure_kernel entropy_eq_mul_of_correlationsFade
 assert_pure_kernel no_correlations_of_correlationsFade
