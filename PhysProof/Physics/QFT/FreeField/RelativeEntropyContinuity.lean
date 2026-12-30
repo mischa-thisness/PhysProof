@@ -179,7 +179,8 @@ private theorem hadamardMat_mul_self : hadamardMat * hadamardMat = 1 := by
     norm_num
   ext i j
   fin_cases i <;> fin_cases j <;>
-    (simp [hadamardMat, Matrix.mul_apply, Fin.sum_univ_two]; ring_nf; rw [hs]; norm_num)
+    simp [hadamardMat, Matrix.mul_apply, Fin.sum_univ_two] <;>
+    (ring_nf; rw [hs]; norm_num)
 
 private def hadamardUnitary : Matrix.unitaryGroup (Fin 2) ℂ :=
   ⟨hadamardMat, by
