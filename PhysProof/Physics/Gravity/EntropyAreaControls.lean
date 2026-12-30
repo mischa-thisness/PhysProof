@@ -23,6 +23,7 @@ open PhysProof.BoseFockSpace
 open PhysProof.FreeScalarVacuumAlgebraNet
 open PhysProof.ModularTheory.BoundedRecovery
 open PhysProof.Analysis.ModularTheory.ArakiRelativeEntropy
+open PhysProof.Analysis.ModularTheory.BorelSpectralBridge
 open PhysProof.Physics.QFT.FreeField.BisognanoWichmannFreeScalar
 open PhysProof.Physics.QFT.FreeField.WedgeRelativeEntropy
 open PhysProof.Physics.QFT.Axioms.ModularRelativeEntropy
