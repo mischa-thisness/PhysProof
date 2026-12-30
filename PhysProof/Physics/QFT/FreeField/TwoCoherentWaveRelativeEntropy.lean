@@ -2394,7 +2394,18 @@ theorem two_nonzero_cut_waves_balance_and_obstruction_witness
       f₁ ≠ 0 ∧
       f₂ ≠ 0 ∧
       f₁ ≠ f₂ ∧
+      f₂ = (2 : ℝ) • f₁ ∧
+      f₁ 0 ≠ 0 ∧
+      f₂ 0 ≠ 0 ∧
       (f₂ - f₁) 0 ≠ 0 ∧
+      ¬ (Function.support (f₁ : Position → ℝ) ⊆
+          WithLp.ofLp ⁻¹' rightRindlerWedge) ∧
+      ¬ (Function.support (f₁ : Position → ℝ) ⊆
+          WithLp.ofLp ⁻¹' leftRindlerWedge) ∧
+      ¬ (Function.support (f₂ : Position → ℝ) ⊆
+          WithLp.ofLp ⁻¹' rightRindlerWedge) ∧
+      ¬ (Function.support (f₂ : Position → ℝ) ⊆
+          WithLp.ofLp ⁻¹' leftRindlerWedge) ∧
       ¬ (Function.support ((f₂ - f₁ : SchwartzSpace4) : Position → ℝ) ⊆
           WithLp.ofLp ⁻¹' rightRindlerWedge) ∧
       ¬ (Function.support ((f₂ - f₁ : SchwartzSpace4) : Position → ℝ) ⊆
@@ -2442,6 +2453,9 @@ theorem two_nonzero_cut_waves_balance_and_obstruction_witness
     rw [show (2 : ℝ) • f₁ - f₁ = ((2 : ℝ) - 1) • f₁ by rw [sub_smul, one_smul]]
     norm_num
   have hf₁_0 : f₁ 0 = 1 := originCutTestFn_zero m hm
+  have hf₁_0_ne : f₁ 0 ≠ 0 := by rw [hf₁_0]; exact one_ne_zero
+  have hf₂_0_ne : f₂ 0 ≠ 0 := by
+    change (2 : ℝ) * f₁ 0 ≠ 0; rw [hf₁_0]; norm_num
   have hf₁_ne : f₁ ≠ 0 := fun h0 => by
     have h := congrArg (fun q : SchwartzSpace4 => q 0) h0
     change f₁ 0 = 0 at h; linarith
@@ -2451,14 +2465,14 @@ theorem two_nonzero_cut_waves_balance_and_obstruction_witness
   have hf12_ne : f₁ ≠ f₂ := fun h0 => by
     have h := congrArg (fun q : SchwartzSpace4 => q 0) h0
     change f₁ 0 = (2 : ℝ) * f₁ 0 at h; linarith
-  have hdiff0 : (f₂ - f₁) 0 ≠ 0 := by rw [hdiff_eq, hf₁_0]; exact one_ne_zero
-  have hnotR : ¬ (Function.support ((f₂ - f₁ : SchwartzSpace4) : Position → ℝ) ⊆
-      WithLp.ofLp ⁻¹' rightRindlerWedge) := fun hsub => by
-    have h0 : WithLp.ofLp (0 : Position) ∈ rightRindlerWedge := hsub hdiff0
+  have hdiff0 : (f₂ - f₁) 0 ≠ 0 := by rw [hdiff_eq]; exact hf₁_0_ne
+  have hnotR_of (q : SchwartzSpace4) (hq0 : q 0 ≠ 0) :
+      ¬ (Function.support (q : Position → ℝ) ⊆ WithLp.ofLp ⁻¹' rightRindlerWedge) := fun hsub => by
+    have h0 : WithLp.ofLp (0 : Position) ∈ rightRindlerWedge := hsub hq0
     change |(0 : ℝ)| < 0 at h0; simp at h0
-  have hnotL : ¬ (Function.support ((f₂ - f₁ : SchwartzSpace4) : Position → ℝ) ⊆
-      WithLp.ofLp ⁻¹' leftRindlerWedge) := fun hsub => by
-    have h0 : WithLp.ofLp (0 : Position) ∈ leftRindlerWedge := hsub hdiff0
+  have hnotL_of (q : SchwartzSpace4) (hq0 : q 0 ≠ 0) :
+      ¬ (Function.support (q : Position → ℝ) ⊆ WithLp.ofLp ⁻¹' leftRindlerWedge) := fun hsub => by
+    have h0 : WithLp.ofLp (0 : Position) ∈ leftRindlerWedge := hsub hq0
     change |(0 : ℝ)| < -0 at h0; simp at h0
   obtain ⟨hfn1_ne, _, _, hcutR_pos, hcutL_pos⟩ := originCutTestFn_strict_pos_energies m hm
   have hfn2_ne : massShellRestrictionFn m hm f₂ ≠ 0 := by
@@ -2520,7 +2534,9 @@ theorem two_nonzero_cut_waves_balance_and_obstruction_witness
       -(2 * deriv (deriv (CoherentEntropyAreaEinsteinEquiv.wedgeArakiEntropy m hm f₁ g)) s) := by
     change deriv (deriv (twoCoherentWedgeArakiEntropy m hm f₁ ((2 : ℝ) • f₁) g)) s + _ = _
     linarith
-  refine ⟨f₁, f₂, h₁, h₂, h₁, hf₁_ne, hf₂_ne, hf12_ne, hdiff0, hnotR, hnotL,
+  refine ⟨f₁, f₂, h₁, h₂, h₁, hf₁_ne, hf₂_ne, hf12_ne, rfl, hf₁_0_ne, hf₂_0_ne, hdiff0,
+    hnotR_of f₁ hf₁_0_ne, hnotL_of f₁ hf₁_0_ne, hnotR_of f₂ hf₂_0_ne, hnotL_of f₂ hf₂_0_ne,
+    hnotR_of (f₂ - f₁) hdiff0, hnotL_of (f₂ - f₁) hdiff0,
     hSR_pos, hSR_lt, hSL_pos, hSL_lt, hh₁, hh₂, hh₁, hh₁_ne, hh₂_ne, hh₁_ne,
     hEin₁, hEin₂, hEinDiff, hbal_diff, hbal_vac, g, s, hpos, hdisc_neg2, ?_⟩
   linarith
