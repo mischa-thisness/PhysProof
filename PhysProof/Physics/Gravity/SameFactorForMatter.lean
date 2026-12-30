@@ -1,6 +1,6 @@
 import PhysProof.Physics.Gravity.ClausiusEinsteinEquivalence
 
-/-! One Entropy Factor for All Matter — If two kinds of matter swap energy and momentum in a way that is no gradient, the heat rule on every local horizon forces the same entropy per area on both. Kinds that never swap may differ. -/
+/-! One Entropy Factor for Two Kinds of Matter — If only their total is conserved and they swap energy in a way that is no gradient, the heat rule on every local horizon, assumed, forces one constant factor. Other kinds may have two. -/
 
 noncomputable section
 
@@ -113,73 +113,60 @@ theorem same_factor_of_exchange (hg : IsMetricOn g U) (hsig : ∀ x ∈ U, IsLor
   rw [pd_congr hg.isOpen (hJ b) hx a, pd_congr hg.isOpen (hJ a) hx b, pd_const_mul _ (hd b),
     pd_const_mul _ (hd a), pd_comm hg.isOpen hφ hx]
 
-def shareOfMatter (g : Coordinates → Matrix (Fin 4) (Fin 4) ℝ) (ħ η : ℝ) :
-    Coordinates → Matrix (Fin 4) (Fin 4) ℝ :=
-  einsteinSource g (1 / (2 * ħ * η))
+def totalSource (g : Coordinates → Matrix (Fin 4) (Fin 4) ℝ) (ħ : ℝ) :
+    Coordinates → Matrix (Fin 4) (Fin 4) ℝ := einsteinSource g (1 / (4 * ħ))
 
-theorem unequal_factors_without_exchange (hg : IsMetricOn g U) {ħ η₁ η₂ : ℝ} (hħ : 0 < ħ)
-    (hη₁ : 0 < η₁) (hη₂ : 0 < η₂) :
-    HeatRuleTwoKinds g (shareOfMatter g ħ η₁) (shareOfMatter g ħ η₂) U ħ η₁ η₂ ∧
-      ∀ x ∈ U, ∀ e, divergence g (shareOfMatter g ħ η₁) e x = 0 ∧
-        divergence g (shareOfMatter g ħ η₂) e x = 0 := by
-  have hdiv : ∀ G : ℝ, 0 < G → ∀ x ∈ U, ∀ e, divergence g (einsteinSource g G) e x = 0 :=
-    fun G hG => conservation_of_einstein_equation (c := 8 * Real.pi * G) (Λ := 0) hg
-      (by positivity) fun y _ => by
-        rw [einsteinSource, smul_smul, mul_one_div_cancel (by positivity), one_smul, zero_smul,
-          add_zero]
-  refine ⟨?_, fun x hx e => ⟨hdiv _ (by positivity) x hx e, hdiv _ (by positivity) x hx e⟩⟩
-  have hsum : (fun x => η₁⁻¹ • shareOfMatter g ħ η₁ x + η₂⁻¹ • shareOfMatter g ħ η₂ x) =
-      einsteinSource g (1 / (4 * ħ)) := by
-    funext x
-    simp only [shareOfMatter, einsteinSource, smul_smul, ← add_smul]
-    congr 1
-    field_simp
-    ring
+def partner (g T₁ : Coordinates → Matrix (Fin 4) (Fin 4) ℝ) (ħ η₁ η₂ : ℝ) :
+    Coordinates → Matrix (Fin 4) (Fin 4) ℝ :=
+  fun x => (-(η₂ / η₁)) • T₁ x + η₂ • totalSource g ħ x
+
+theorem clausius_totalSource (hg : IsMetricOn g U) {ħ : ℝ} (hħ : 0 < ħ) :
+    ClausiusOnLocalHorizons g (totalSource g ħ) U ħ 1 := by
   have h1 : (1 : ℝ) / (4 * (1 / (4 * ħ)) * ħ) = 1 := by field_simp
   have h := clausius_of_einstein_source hg hħ (G := 1 / (4 * ħ)) (by positivity)
-  rw [h1] at h
-  refine ⟨hη₁.ne', hη₂.ne', ?_⟩
-  rwa [hsum]
+  rwa [h1] at h
 
-def swirl (x : Coordinates) : Matrix (Fin 4) (Fin 4) ℝ :=
-  Matrix.of fun a b => if a = 1 ∧ b = 2 ∨ a = 2 ∧ b = 1 then x 1 ^ 2 / 2 else 0
+theorem divergence_totalSource (hg : IsMetricOn g U) {ħ : ℝ} (hħ : 0 < ħ) :
+    ∀ x ∈ U, ∀ e, divergence g (totalSource g ħ) e x = 0 :=
+  conservation_of_einstein_equation (c := 8 * Real.pi * (1 / (4 * ħ))) (Λ := 0) hg
+    (by positivity) fun y _ => by
+      rw [totalSource, einsteinSource, smul_smul, mul_one_div_cancel (by positivity), one_smul,
+        zero_smul, add_zero]
 
-theorem raise_swirl (x : Coordinates) : raise (fun _ => eta) swirl x = swirl x := by
-  have h : eta⁻¹ = eta := Matrix.inv_eq_right_inv (by
-    rw [eta, Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
-    congr 1
-    funext i
-    fin_cases i <;> simp)
-  rw [raise, h]
-  ext a b
-  rw [eta, Matrix.diagonal_mul]
-  fin_cases a <;> simp [swirl]
-
-theorem pd_half_sq (d : Fin 4) (x : Coordinates) :
-    pd d (fun y : Coordinates => y 1 ^ 2 / 2) x = if d = 1 then x 1 else 0 := by
-  have h : HasFDerivAt (fun y : Coordinates => y 1 ^ 2 / 2)
-      (x 1 • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 4 => ℝ) 1) x := by
-    have h1 := ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 4 => ℝ) 1).hasFDerivAt
-      (x := x)).pow 2
-    have h2 := h1.const_mul (1 / 2)
-    refine (h2.congr_of_eventuallyEq (.of_forall fun y => ?_)).congr_fderiv ?_
-    · simp
+theorem partner_obeys_heat_rule (hg : IsMetricOn g U) (hT₁ : Smooth U T₁) {ħ η₁ η₂ : ℝ}
+    (hħ : 0 < ħ) (hη₁ : η₁ ≠ 0) (hη₂ : η₂ ≠ 0) :
+    Smooth U (partner g T₁ ħ η₁ η₂) ∧ HeatRuleTwoKinds g T₁ (partner g T₁ ħ η₁ η₂) U ħ η₁ η₂ ∧
+      ∀ x ∈ U, ∀ e,
+        divergence g (partner g T₁ ħ η₁ η₂) e x = -(η₂ / η₁) * divergence g T₁ e x := by
+  have hS : Smooth U (totalSource g ħ) := IsMetricOn.smooth_einsteinSource hg _
+  refine ⟨(Smooth.const_smul _ hT₁).add (Smooth.const_smul _ hS), ⟨hη₁, hη₂, ?_⟩,
+    fun x hx e => ?_⟩
+  · have hsum : (fun x => η₁⁻¹ • T₁ x + η₂⁻¹ • partner g T₁ ħ η₁ η₂ x) = totalSource g ħ := by
+      funext x
+      ext a b
+      simp only [partner, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
+      field_simp
       ring
-    · ext v
-      simp
-      ring
-  rw [pd, h.fderiv]
-  by_cases hd : d = 1
-  · simp [hd]
-  · simp [hd, Ne.symm hd]
+    rw [hsum]
+    exact clausius_totalSource hg hħ
+  · unfold partner
+    rw [divergence_smul_add hg hT₁ (Smooth.const_smul _ hS) _ hx, divergence_smul hg hS _ hx,
+      divergence_totalSource hg hħ x hx, mul_zero, add_zero]
 
-theorem divergence_swirl (e : Fin 4) (x : Coordinates) :
-    divergence (fun _ => eta) swirl e x = if e = 2 then x 1 else 0 := by
-  have h : ∀ i j k, christoffel (fun _ : Coordinates => eta) i j k x = 0 := fun i j k => by
-    simp [christoffel, pd_const]
-  simp only [divergence, h, zero_mul, Finset.sum_const_zero, add_zero, sub_zero, raise_swirl]
-  rw [Fin.sum_univ_four]
-  fin_cases e <;> simp [swirl, pd_const, pd_half_sq]
+theorem unequal_factors_without_exchange (hg : IsMetricOn g U) (hT₁ : Smooth U T₁)
+    (hcons : ∀ x ∈ U, ∀ e, divergence g T₁ e x = 0) {ħ η₁ η₂ : ℝ} (hħ : 0 < ħ)
+    (hη₁ : η₁ ≠ 0) (hη₂ : η₂ ≠ 0) :
+    ∃ T₂, Smooth U T₂ ∧ HeatRuleTwoKinds g T₁ T₂ U ħ η₁ η₂ ∧
+      ∀ x ∈ U, ∀ e, divergence g T₂ e x = 0 := by
+  obtain ⟨h1, h2, h3⟩ := partner_obeys_heat_rule hg hT₁ hħ hη₁ hη₂
+  exact ⟨_, h1, h2, fun x hx e => by rw [h3 x hx e, hcons x hx e, mul_zero]⟩
+
+theorem unequal_factors_if_total_not_conserved (hg : IsMetricOn g U) (hT₁ : Smooth U T₁)
+    {ħ η₁ η₂ : ℝ} (hħ : 0 < ħ) (hη₁ : η₁ ≠ 0) (hη₂ : η₂ ≠ 0) :
+    ∃ T₂, Smooth U T₂ ∧ HeatRuleTwoKinds g T₁ T₂ U ħ η₁ η₂ ∧ ∀ x ∈ U, ∀ e,
+      divergence g T₁ e x + divergence g T₂ e x = (1 - η₂ / η₁) * divergence g T₁ e x := by
+  obtain ⟨h1, h2, h3⟩ := partner_obeys_heat_rule hg hT₁ hħ hη₁ hη₂
+  exact ⟨_, h1, h2, fun x hx e => by rw [h3 x hx e]; ring⟩
 
 theorem isMetricOn_eta : IsMetricOn (fun _ => eta) univ where
   isOpen := isOpen_univ
@@ -187,60 +174,55 @@ theorem isMetricOn_eta : IsMetricOn (fun _ => eta) univ where
   symm x _ := by simp [eta]
   det_ne_zero x _ := by simp [eta, Matrix.det_diagonal, Fin.prod_univ_four]
 
-theorem smooth_swirl : Smooth univ swirl := fun a b => by
-  by_cases h : a = 1 ∧ b = 2 ∨ a = 2 ∧ b = 1
-  · simp only [swirl, Matrix.of_apply, h, ite_true]
-    have h1 : ContDiff ℝ ∞ fun x : Coordinates => x 1 := by fun_prop
-    exact ((h1.pow 2).div_const 2).contDiffOn
-  · simp only [swirl, Matrix.of_apply, h, ite_false]
-    exact contDiffOn_const
+theorem heatRule_of_proportional_metric (hg : IsMetricOn g U) {f : Coordinates → ℝ}
+    (hf : ContDiffOn ℝ ∞ f U) {ħ : ℝ} (hħ : 0 < ħ) :
+    ClausiusOnLocalHorizons g (fun x => f x • g x) U ħ 1 ↔
+      ∀ x ∈ U, ∀ k : Coordinates, quad (g x) k k = 0 → quad (ricciMatrix g x) k k = 0 := by
+  have hsm : Smooth U fun x => f x • g x := fun b d => hf.mul (hg.smooth b d)
+  rw [← clausius_on_every_localHorizon_iff_on_one hg hsm hħ one_pos,
+    clausius_on_every_localHorizon_iff_null_equation hg hsm hħ one_pos]
+  refine forall₂_congr fun x hx => forall₂_congr fun k hk => ?_
+  have h : quad (f x • g x) k k = f x * quad (g x) k k := by
+    simp only [quad, Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul]
+  rw [h, hk, mul_zero, mul_zero]
 
-theorem transpose_swirl (x : Coordinates) : (swirl x)ᵀ = swirl x := by
-  ext a b
-  simp only [swirl, Matrix.transpose_apply, Matrix.of_apply]
-  congr 1
-  exact propext (by tauto)
-
-theorem exchange_example :
-    (∀ x ∈ univ, IsLorentzianAt (fun _ => eta) x) ∧ Smooth univ (fun x => -swirl x) ∧
-    HeatRuleTwoKinds (fun _ => eta) swirl (fun x => -swirl x) univ 1 1 1 ∧
-      (∀ x e, divergence (fun _ => eta) swirl e x +
-        divergence (fun _ => eta) (fun x => -swirl x) e x = 0) ∧
-      pd 1 (divergence (fun _ => eta) swirl 2) 0 ≠ pd 2 (divergence (fun _ => eta) swirl 1) 0 := by
-  have hneg : (fun x => -swirl x) = fun x => (-1 : ℝ) • swirl x := by
-    funext x
-    simp
-  refine ⟨fun x _ => ⟨1, by simp, by simp⟩, hneg ▸ Smooth.const_smul (-1) smooth_swirl, ?_,
-    fun x e => ?_, ?_⟩
-  · have h : (fun x => (1 : ℝ)⁻¹ • swirl x + (1 : ℝ)⁻¹ • -swirl x) = fun _ => 0 := by
-      funext x
-      simp
-    refine ⟨one_ne_zero, one_ne_zero, ?_⟩
-    rw [h]
-    exact flat_vacuum_satisfies_clausius
-  · rw [hneg, divergence_smul isMetricOn_eta smooth_swirl (-1) (mem_univ x) e]
+theorem unequal_factors_with_gradient_exchange {η₁ η₂ : ℝ} (h1 : η₁ ≠ 0) (h2 : η₂ ≠ 0) :
+    HeatRuleTwoKinds (fun _ => eta) (fun x => x 1 • eta) (fun x => (-1 : ℝ) • (x 1 • eta))
+      univ 1 η₁ η₂ ∧
+    (∀ x e, divergence (fun _ => eta) (fun x => x 1 • eta) e x +
+      divergence (fun _ => eta) (fun x => (-1 : ℝ) • (x 1 • eta)) e x = 0) ∧
+    ∀ x, divergence (fun _ => eta) (fun x => x 1 • eta) 1 x ≠ 0 := by
+  have hx1 : ContDiff ℝ ∞ fun x : Coordinates => x 1 := by fun_prop
+  have hs : Smooth univ fun x : Coordinates => x 1 • eta :=
+    fun a b => hx1.contDiffOn.mul contDiffOn_const
+  refine ⟨⟨h1, h2, ?_⟩, fun x e => ?_, fun x => ?_⟩
+  · have h := (heatRule_of_proportional_metric isMetricOn_eta
+      (f := fun x => (η₁⁻¹ - η₂⁻¹) * x 1) (contDiff_const.mul hx1).contDiffOn one_pos).mpr
+        fun x _ k _ => by
+          have h3 : ricciMatrix (fun _ => eta) x = 0 := by
+            ext b d
+            exact ricci_eta b d x
+          rw [h3]
+          simp [quad]
+    convert h using 2 with x
+    ext a b
+    simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
     ring
-  · have h1 : divergence (fun _ => eta) swirl 2 = fun x => x 1 := by
-      funext x
-      simp [divergence_swirl]
-    have h2 : divergence (fun _ => eta) swirl 1 = fun _ => 0 := by
-      funext x
-      simp [divergence_swirl]
-    rw [h1, h2, pd_const]
-    have h3 := ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 4 => ℝ) 1).hasFDerivAt
-      (x := (0 : Coordinates))).fderiv
-    have h4 : pd 1 (fun x : Coordinates => x 1) 0 = 1 := by
-      rw [pd]
-      change fderiv ℝ (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 4 => ℝ) 1) 0 _ = 1
-      rw [h3]
-      simp
-    rw [h4]
-    exact one_ne_zero
+  · rw [divergence_smul isMetricOn_eta hs _ (mem_univ x)]
+    ring
+  · rw [divergence_smul_metric isMetricOn_eta (mem_univ x) (f := fun x => x 1) 1]
+    have h3 : HasFDerivAt (fun y : Coordinates => y 1)
+        (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 4 => ℝ) 1) x :=
+      (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 4 => ℝ) 1).hasFDerivAt
+    rw [pd, h3.fderiv]
+    simp
 
 assert_no_sorry same_factor_of_exchange
 assert_pure_kernel divergence_eq_gradient
 assert_pure_kernel same_factor_of_exchange
 assert_pure_kernel unequal_factors_without_exchange
-assert_pure_kernel exchange_example
+assert_pure_kernel unequal_factors_if_total_not_conserved
+assert_pure_kernel heatRule_of_proportional_metric
+assert_pure_kernel unequal_factors_with_gradient_exchange
 
 end PhysProof.Gravity.SameFactorForMatter
