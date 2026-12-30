@@ -2680,7 +2680,7 @@ headline_scope PhysProof.Pregeometry.SmearedCausalSetDAlembertian.smearedDAlembe
 
 headline_scope PhysProof.Pregeometry.TwoLayerSuppression.real_weight_dense_suppression_4d
   (pillar := "gravity-holography")
-  (source := "Benincasa and Dowker (2010): under real weights exp(+βS_BD) with β > √6 log 2/(16δ), dense two-layer orders are exponentially suppressed relative to sparse two-layer orders")
+  (source := "Own result on the Benincasa-Dowker (2010) action: under real weights exp(+βS_BD) with β > √6 log 2/(16δ), dense two-layer orders are exponentially suppressed relative to sparse ones")
   (grade := clauses "real weights exp(+βS), dense vs sparse 2-layer")
   (axioms := [])
   (not_verified := "Real weights exp(+βS) only, not Loomis-Carlip's oscillating exp(iS/ħ) path integral; 3-layer hourglass orders stay unsuppressed under real weights too.")
@@ -2729,7 +2729,7 @@ headline_scope PhysProof.Gravity.GravitationalEntanglementLimits.bmv_assumption_
 
 headline_scope PhysProof.Gravity.HolographicInterferometerNoise.interferometer_refutes_blind_cell_boxcar_model
   (pillar := "gravity-holography")
-  (source := "Chou et al. (2017): combining blind-cell variance with the boxcar autocorrelation model yields a low-frequency sinc² PSD floor incompatible with any smaller assumed bound")
+  (source := "Own noise model, for the kind of interferometer in Chou et al. (2017): blind-cell variance with boxcar autocorrelation gives a sinc² PSD floor that no smaller assumed bound allows")
   (grade := clauses "boxcar noise model and assumed measured bound")
   (axioms := [])
   (not_verified := "Holds only for the boxcar noise model and an assumed measured value; no experiment's number is in the file, and area-limited storage alone forces no noise.")
