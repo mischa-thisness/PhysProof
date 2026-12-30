@@ -38,8 +38,10 @@ theorem box_mono (hs : IsBlockEntropy s) {L L' : Fin 3 → ℝ} (hL : ∀ j, 0 <
   rw [e L, e L']
   exact h2.trans (h3.trans h4)
 
-theorem tendsto_box (h : HasSurfaceFactor s σ) {L : Fin 3 → ℝ} (hL : ∀ j, 0 < L j) :
-    Tendsto (fun t : ℝ => s (box (t • L)) / t ^ 2) atTop (𝓝 (σ * wallArea L)) := by
+theorem exists_rate (h : HasSurfaceFactor s σ) {L : Fin 3 → ℝ} (hL : ∀ j, 0 < L j) :
+    ∃ f : ℝ → ℝ, Tendsto f atTop (𝓝 (σ * wallArea L)) ∧
+      ∀ t, 0 < t → s (box (t • L)) = f t * t ^ 2 := by
+  refine ⟨fun t => s (box (t • L)) / t ^ 2, ?_, fun t ht => by field_simp⟩
   have h1 := (h L hL).tendsto_div_nhds_zero.add_const (σ * wallArea L)
   rw [zero_add] at h1
   refine h1.congr' ?_
@@ -70,9 +72,9 @@ theorem box_le_of_plates (hs : IsBlockEntropy s) (hε : 0 < ε) (hf : ShareFades
   have t0 := hfl _ hP
   have t1 := hfl _ hQ
   have t2 := hfl _ hR
-  have b0 := tendsto_box h (L := ![δ, 1, 1]) fun j => by fin_cases j <;> simp [hδ]
-  have b1 := tendsto_box h (L := ![1, δ, 1]) fun j => by fin_cases j <;> simp [hδ]
-  have b2 := tendsto_box h (L := ![1, 1, δ]) fun j => by fin_cases j <;> simp [hδ]
+  obtain ⟨f0, b0, e0⟩ := exists_rate h (L := ![δ, 1, 1]) fun j => by fin_cases j <;> simp [hδ]
+  obtain ⟨f1, b1, e1⟩ := exists_rate h (L := ![1, δ, 1]) fun j => by fin_cases j <;> simp [hδ]
+  obtain ⟨f2, b2, e2⟩ := exists_rate h (L := ![1, 1, δ]) fun j => by fin_cases j <;> simp [hδ]
   have h1 := ((t0.mul t1).mul t2).mul_const (s (box ![a, b, c]))
   have h2 := (((((t0.mul t1).mul t2).mul_const (|η r| * (a * b))).add
     ((t0.mul t1).mul_const (|η q| * a))).add (t0.mul_const |η p|)).add
@@ -124,6 +126,7 @@ theorem box_le_of_plates (hs : IsBlockEntropy s) (hε : 0 < ε) (hf : ShareFades
       have q1 := mul_le_mul_of_nonneg_left p1 hm0
       have q2 := mul_le_mul_of_nonneg_left p2 hn0
       linarith
+    rw [e0 t ht0, e1 t ht0, e2 t ht0] at k2
     have k3 := div_le_div_of_nonneg_right k2 (pow_nonneg ht0.le 3)
     refine le_trans (le_of_eq ?_) (k3.trans (le_of_eq ?_))
     · field_simp
@@ -168,45 +171,29 @@ theorem box_le_wallArea (hs : IsBlockEntropy s) (hε : 0 < ε) (hf : ShareFadesA
   simp only [wallArea, Pi.add_apply] at h1 ⊢
   linarith
 
-theorem factor_ge (hs : IsBlockEntropy s) (hε : 0 < ε) (hf : ShareFadesAcross s ε η)
-    (h : HasSurfaceFactor s σ) {L : Fin 3 → ℝ} {g : ℝ} (hL : ∀ j, ε ≤ L j) (hg : ε ≤ g) :
-    s (box L) / wallArea (fun j => L j + g) - |η g| / 2 ≤ σ := by
-  have h1 (j : Fin 3) : 0 < L j + g := by linarith [hL j]
-  have h2 : 0 < wallArea fun j => L j + g := by
-    have := mul_pos (h1 1) (h1 2)
-    have := mul_pos (h1 0) (h1 2)
-    have := mul_pos (h1 0) (h1 1)
-    simp only [wallArea]
-    linarith
-  rw [sub_le_iff_le_add, div_le_iff₀ h2]
-  exact box_le_wallArea hs hε hf h hL hg
-
-theorem factor_isLUB (hs : IsBlockEntropy s) (hε : 0 < ε) (hf : ShareFadesAcross s ε η)
+theorem factor_isLeast (hs : IsBlockEntropy s) (hε : 0 < ε) (hf : ShareFadesAcross s ε η)
     (hη : Tendsto η atTop (𝓝 0)) (h : HasSurfaceFactor s σ) :
-    IsLUB {x | ∃ (L : Fin 3 → ℝ) (g : ℝ), (∀ j, ε ≤ L j) ∧ ε ≤ g ∧
-      x = s (box L) / wallArea (fun j => L j + g) - |η g| / 2} σ := by
-  constructor
-  · rintro _ ⟨L, g, hL, hg, rfl⟩
-    exact factor_ge hs hε hf h hL hg
-  · intro b hb
-    have h1 := tendsto_box h (L := fun _ => 1) fun _ => one_pos
-    have h2 : Tendsto (fun t : ℝ => √t / t) atTop (𝓝 0) := by
-      simp_rw [Real.sqrt_div_self']
-      exact tendsto_const_nhds.div_atTop Real.tendsto_sqrt_atTop
-    have h3 := (hη.comp Real.tendsto_sqrt_atTop).abs.div_const 2
-    have h4 := (h1.div (((h2.const_add 1).pow 2).const_mul 6) (by norm_num)).sub h3
-    have h5 : σ * wallArea (fun _ => (1 : ℝ)) / (6 * (1 + 0) ^ 2) - |0| / 2 = σ := by
-      simp only [wallArea]
-      norm_num
-    rw [h5] at h4
-    refine le_of_tendsto h4 ?_
+    IsLeast {k | ∀ (L : Fin 3 → ℝ) (g : ℝ), (∀ j, ε ≤ L j) → ε ≤ g →
+      s (box L) ≤ (k + |η g| / 2) * wallArea fun j => L j + g} σ := by
+  refine ⟨fun L g hL hg => box_le_wallArea hs hε hf h hL hg, fun k hk => ?_⟩
+  obtain ⟨f, h1, e⟩ := exists_rate h (L := fun _ => 1) fun _ => one_pos
+  have h2 : Tendsto (fun t : ℝ => √t / t) atTop (𝓝 0) := by
+    simp_rw [Real.sqrt_div_self']
+    exact tendsto_const_nhds.div_atTop Real.tendsto_sqrt_atTop
+  have h3 := ((hη.comp Real.tendsto_sqrt_atTop).abs.div_const 2).const_add k
+  have h4 := h3.mul (((h2.const_add 1).pow 2).const_mul 6)
+  have h5 := le_of_tendsto_of_tendsto h1 h4 (by
     filter_upwards [eventually_ge_atTop ε, eventually_gt_atTop 0,
       Real.tendsto_sqrt_atTop.eventually_ge_atTop ε] with t ht ht0 hg
-    refine le_trans (le_of_eq ?_) (hb ⟨t • fun _ => 1, √t, fun j => by simpa using ht, hg, rfl⟩)
-    simp only [wallArea, Pi.smul_apply, Pi.div_apply, smul_eq_mul, mul_one, comp_apply]
-    congr 1
+    have h6 := hk (t • fun _ => 1) (√t) (fun j => by simpa using ht) hg
+    rw [e t ht0] at h6
+    simp only [wallArea, Pi.smul_apply, smul_eq_mul, mul_one] at h6
+    refine le_of_mul_le_mul_right (h6.trans (le_of_eq ?_)) (pow_pos ht0 2)
+    simp only [comp_apply]
     field_simp
-    ring
+    ring)
+  simp only [wallArea, abs_zero, zero_div, add_zero] at h5
+  linarith
 
 theorem box_eq_zero (hs : IsBlockEntropy s) (hε : 0 < ε) (hf : ShareFadesAcross s ε η)
     (hη : Tendsto η atTop (𝓝 0)) (h : HasSurfaceFactor s 0) {L : Fin 3 → ℝ}
@@ -271,18 +258,24 @@ theorem factor_eq_zero_iff (hs : IsBlockEntropy s) (hε : 0 < ε) (hf : ShareFad
       rw [h3, ih, add_zero] at h4
       exact le_antisymm h4 (hs.nonneg _ (union_mem_blocks (cuboid_mem_blocks _ _) ⟨F, rfl⟩))
   · intro h0
-    have h1 := tendsto_box h (L := fun _ => 1) fun _ => one_pos
-    have h2 : (fun t : ℝ => s (box (t • fun _ => 1)) / t ^ 2) = fun _ => 0 := by
-      ext t
-      rw [box, h0 _ (cuboid_mem_blocks 0 _), zero_div]
-    rw [h2] at h1
-    have h3 := tendsto_nhds_unique tendsto_const_nhds h1
+    obtain ⟨f, h1, e⟩ := exists_rate h (L := fun _ => 1) fun _ => one_pos
+    have h2 : f =ᶠ[atTop] fun _ => 0 := by
+      filter_upwards [eventually_gt_atTop 0] with t ht
+      have h3 := e t ht
+      rw [box, h0 _ (cuboid_mem_blocks 0 _)] at h3
+      exact (mul_eq_zero.mp h3.symm).resolve_right (pow_pos ht 2).ne'
+    have h3 := tendsto_nhds_unique (tendsto_const_nhds.congr' h2.symm) h1
     simp only [wallArea] at h3
     linarith
 
 theorem factor_nonneg (hs : IsBlockEntropy s) (h : HasSurfaceFactor s σ) : 0 ≤ σ := by
-  have h1 := ge_of_tendsto (tendsto_box h (L := fun _ => 1) fun _ => one_pos)
-    (.of_forall fun t => div_nonneg (hs.nonneg _ (cuboid_mem_blocks 0 _)) (sq_nonneg t))
+  obtain ⟨f, h0, e⟩ := exists_rate h (L := fun _ => 1) fun _ => one_pos
+  have h1 := ge_of_tendsto h0 (by
+    filter_upwards [eventually_gt_atTop 0] with t ht
+    have h2 := hs.nonneg _ (cuboid_mem_blocks 0 (t • fun _ => 1))
+    change 0 ≤ s (box _) at h2
+    rw [e t ht] at h2
+    exact nonneg_of_mul_nonneg_left h2 (pow_pos ht 2))
   simp only [wallArea] at h1
   linarith
 
@@ -319,11 +312,10 @@ theorem entropy_has_positive_factor {S : Set (Fin 4 → ℝ) → ℝ≥0∞} {ε
 assert_no_sorry entropy_has_positive_factor
 assert_pure_kernel box_le
 assert_pure_kernel box_le_wallArea
-assert_pure_kernel factor_isLUB
+assert_pure_kernel factor_isLeast
 assert_pure_kernel factor_eq_zero_iff
 assert_pure_kernel factor_pos_iff
 assert_pure_kernel factor_pos_of_shared
-assert_pure_kernel factor_ge
 assert_pure_kernel entropy_has_positive_factor
 
 end PhysProof.Gravity.PositiveSurfaceFactor
