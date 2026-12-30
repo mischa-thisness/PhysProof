@@ -313,17 +313,18 @@ private theorem ofMat_continuous {d : Type*} [Fintype d] :
       map_smul' := fun _ _ => rfl }
   exact L.continuous_of_finiteDimensional
 
+private def diagSqrtMat (p : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
+  Matrix.diagonal ![((Real.sqrt p : ℝ) : ℂ), ((Real.sqrt (1 - p) : ℝ) : ℂ)]
+
 private theorem diagPairHerm_sqrt_mat (p : ℝ) :
-    (diagPairHerm p).sqrt.mat =
-      Matrix.diagonal (fun i : Fin 2 => ((Real.sqrt (![p, 1 - p] i) : ℝ) : ℂ)) := by
+    (diagPairHerm p).sqrt.mat = diagSqrtMat p := by
   rw [diagPairHerm, HermitianMat.sqrt, HermitianMat.cfc_diagonal, HermitianMat.diagonal_mat]
-  rfl
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [diagSqrtMat]
 
 private theorem qubitOffDiagOf_sqrt_mat {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) :
     (qubitOffDiagOf q hq0 hq1).M.sqrt.mat =
-      hadamardMat *
-        Matrix.diagonal (fun i : Fin 2 => ((Real.sqrt (![q, 1 - q] i) : ℝ) : ℂ)) *
-        hadamardMatᴴ := by
+      hadamardMat * diagSqrtMat q * hadamardMatᴴ := by
   change ((diagPairHerm q).conj hadamardUnitary.val).sqrt.mat = _
   rw [HermitianMat.sqrt, HermitianMat.cfc_conj_unitary, HermitianMat.conj_apply_mat]
   change hadamardMat * (diagPairHerm q).sqrt.mat * hadamardMatᴴ = _
@@ -337,43 +338,37 @@ private theorem qubitPsiSeq_psi_tendsto :
     intro i
     rw [tendsto_pi_nhds]
     intro j
-    have hdiag : ∀ n, (qubitPerturbedDiag n).M.sqrt.mat i j =
-        Matrix.diagonal (fun k : Fin 2 => ((Real.sqrt (![diagSeqParam n, 1 - diagSeqParam n] k) : ℝ) : ℂ)) i j :=
+    have hdiag : ∀ n, (qubitPerturbedDiag n).M.sqrt.mat i j = diagSqrtMat (diagSeqParam n) i j :=
       fun n => congrFun₂ (diagPairHerm_sqrt_mat (diagSeqParam n)) i j
-    have hlim : qubitDiagLimit.M.sqrt.mat i j =
-        Matrix.diagonal (fun k : Fin 2 => ((Real.sqrt (![(1 / 4 : ℝ), 1 - (1 / 4 : ℝ)] k) : ℝ) : ℂ)) i j :=
+    have hlim : qubitDiagLimit.M.sqrt.mat i j = diagSqrtMat (1 / 4) i j :=
       congrFun₂ (diagPairHerm_sqrt_mat (1 / 4)) i j
     simp_rw [hdiag, hlim]
     fin_cases i <;> fin_cases j
-    · simp only [Matrix.diagonal_apply_eq, Matrix.cons_val_zero]
+    · simp only [diagSqrtMat, Matrix.diagonal_apply_eq, Matrix.cons_val_zero]
       exact (Complex.continuous_ofReal.comp Real.continuous_sqrt).continuousAt.tendsto.comp
         diagSeqParam_tendsto
-    · simp [Matrix.diagonal_apply_ne]
-    · simp [Matrix.diagonal_apply_ne]
-    · simp only [Matrix.diagonal_apply_eq, Matrix.cons_val_one, Matrix.head_cons]
+    · simp [diagSqrtMat, Matrix.diagonal_apply_ne]
+    · simp [diagSqrtMat, Matrix.diagonal_apply_ne]
+    · simp only [diagSqrtMat, Matrix.diagonal_apply_eq, Matrix.cons_val_one, Matrix.head_cons]
       exact (Complex.continuous_ofReal.comp Real.continuous_sqrt).continuousAt.tendsto.comp
         (tendsto_const_nhds.sub diagSeqParam_tendsto)
   exact (ofMat_continuous.tendsto _).comp hmat
 
 private theorem qubitJointSeq_phi_tendsto :
     Tendsto (fun n => (qubitJointSeqData n).phi) atTop (𝓝 qubitLimitData.phi) := by
-  have hdiag_lim : Tendsto
-      (fun n => Matrix.diagonal (fun k : Fin 2 =>
-        ((Real.sqrt (![offDiagSeqParam n, 1 - offDiagSeqParam n] k) : ℝ) : ℂ)))
-      atTop
-      (𝓝 (Matrix.diagonal (fun k : Fin 2 =>
-        ((Real.sqrt (![(3 / 4 : ℝ), 1 - (3 / 4 : ℝ)] k) : ℝ) : ℂ)))) := by
+  have hdiag_lim : Tendsto (fun n => diagSqrtMat (offDiagSeqParam n)) atTop
+      (𝓝 (diagSqrtMat (3 / 4))) := by
     rw [tendsto_pi_nhds]
     intro i
     rw [tendsto_pi_nhds]
     intro j
     fin_cases i <;> fin_cases j
-    · simp only [Matrix.diagonal_apply_eq, Matrix.cons_val_zero]
+    · simp only [diagSqrtMat, Matrix.diagonal_apply_eq, Matrix.cons_val_zero]
       exact (Complex.continuous_ofReal.comp Real.continuous_sqrt).continuousAt.tendsto.comp
         offDiagSeqParam_tendsto
-    · simp [Matrix.diagonal_apply_ne]
-    · simp [Matrix.diagonal_apply_ne]
-    · simp only [Matrix.diagonal_apply_eq, Matrix.cons_val_one, Matrix.head_cons]
+    · simp [diagSqrtMat, Matrix.diagonal_apply_ne]
+    · simp [diagSqrtMat, Matrix.diagonal_apply_ne]
+    · simp only [diagSqrtMat, Matrix.diagonal_apply_eq, Matrix.cons_val_one, Matrix.head_cons]
       exact (Complex.continuous_ofReal.comp Real.continuous_sqrt).continuousAt.tendsto.comp
         (tendsto_const_nhds.sub offDiagSeqParam_tendsto)
   have hconj : Continuous (fun A : Matrix (Fin 2) (Fin 2) ℂ => hadamardMat * A * hadamardMatᴴ) := by
@@ -385,10 +380,7 @@ private theorem qubitJointSeq_phi_tendsto :
   have hmat : Tendsto (fun n => (qubitPerturbedOffDiag n).M.sqrt.mat) atTop
       (𝓝 qubitOffDiagLimit.M.sqrt.mat) := by
     have hfun : (fun n => (qubitPerturbedOffDiag n).M.sqrt.mat) =
-        fun n => hadamardMat *
-          Matrix.diagonal (fun k : Fin 2 =>
-            ((Real.sqrt (![offDiagSeqParam n, 1 - offDiagSeqParam n] k) : ℝ) : ℂ)) *
-          hadamardMatᴴ :=
+        fun n => hadamardMat * diagSqrtMat (offDiagSeqParam n) * hadamardMatᴴ :=
       funext fun n => qubitOffDiagOf_sqrt_mat (offDiagSeqParam_pos n) (offDiagSeqParam_lt_one n)
     rw [hfun, qubitOffDiagOf_sqrt_mat (by norm_num) (by norm_num)]
     exact (hconj.tendsto _).comp hdiag_lim
@@ -400,7 +392,7 @@ private theorem qubitPsiSeq_psi_ne (n : ℕ) :
   have h00 := congrFun₂ (congrArg toMat h) 0 0
   change (qubitPerturbedDiag n).M.sqrt.mat 0 0 = qubitDiagLimit.M.sqrt.mat 0 0 at h00
   rw [diagPairHerm_sqrt_mat, diagPairHerm_sqrt_mat] at h00
-  simp only [Matrix.diagonal_apply_eq, Matrix.cons_val_zero] at h00
+  simp only [diagSqrtMat, Matrix.diagonal_apply_eq, Matrix.cons_val_zero] at h00
   have hr : Real.sqrt (diagSeqParam n) = Real.sqrt (1 / 4) := Complex.ofReal_injective h00
   have hsq : diagSeqParam n = 1 / 4 := by
     have := congrArg (fun x => x ^ 2) hr
