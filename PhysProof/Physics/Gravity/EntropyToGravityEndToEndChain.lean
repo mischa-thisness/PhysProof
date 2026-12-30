@@ -14,7 +14,7 @@ import PhysProof.Foundations.Metatheory.StatementCoupling
 import PhysProof.Util.AssertPureKernel
 import Mathlib.Util.AssertNoSorry
 
-/-! Entropy-to-Gravity Chain — Free-scalar relative entropy to vacuum plus assumed 1/4G local area balance gives GW and Newton laws; flat 4D linearized gravity, harmonic gauge, static matter step, and L01-L07 gap open. -/
+/-! Entropy-to-Gravity Chain — If the relative entropy of a free wave balances area/4G on all wedges, weak gravity obeys Einstein's linear equation; Newton's law starts from an assumed balance for given matter. Flat 4D; open steps named. -/
 
 noncomputable section
 

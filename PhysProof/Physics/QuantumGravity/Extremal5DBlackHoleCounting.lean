@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
-/-! Extremal 5D Black Hole Counting — Proves log d_Q(n)/√n → 2π√Q and A/(4G₅)=2π√(Q₁Q₅N) for one special extremal 5D black hole (Strominger–Vafa hep-th/9601029); string charge relations put in as hypotheses, not general BH entropy. -/
+/-! Extremal 5D Black Hole Counting — For one extremal 5D black hole, the log of the string state count over A/(4G₅) tends to 1 for large N (Strominger–Vafa hep-th/9601029). Counting formula and charge relations are put in, not derived. -/
 
 noncomputable section
 
