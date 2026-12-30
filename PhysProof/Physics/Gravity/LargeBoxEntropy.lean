@@ -3,7 +3,7 @@ import PhysProof.Physics.Gravity.CellEntropyLimitedFrames
 
 /-! Entropy of Large Boxes Follows Their Surface — If a cell's entropy is bounded in every frame, quantum rules hold, and separate bodies share less than their surface when enlarged, assumed, large boxes' entropies compare like surfaces. -/
 
-open Set Filter Topology PhysProof.Gravity.CellEntropyBound
+open Set Filter Topology Asymptotics PhysProof.Gravity.CellEntropyBound
   PhysProof.Gravity.CellEntropyLimitedFrames PhysProof.Gravity.BoxEntropy
 open scoped ENNReal
 
@@ -49,8 +49,8 @@ theorem grown_shift (t : ℝ) (a : Space) (X : Set Space) :
   simp only [grown, image_image, smul_add]
 
 def ShareLittleApart (s : Set Space → ℝ) : Prop :=
-  ∀ X ∈ blocks, ∀ Y ∈ blocks, Apart X Y → Tendsto (fun t : ℝ =>
-    (s (grown t X) + s (grown t Y) - s (grown t (X ∪ Y))) / t ^ 2) atTop (𝓝 0)
+  ∀ X ∈ blocks, ∀ Y ∈ blocks, Apart X Y → (fun t : ℝ =>
+    s (grown t X) + s (grown t Y) - s (grown t (X ∪ Y))) =o[atTop] fun t => t ^ 2
 
 def WallBounded (s : Set Space → ℝ) (ε C : ℝ) : Prop :=
   ∀ L : Fin 3 → ℝ, (∀ j, ε ≤ L j) → s (box L) ≤ C * wallArea L
@@ -128,18 +128,20 @@ theorem exists_growth_bound (hs : IsBlockEntropy s) (hw : WallBounded s ε C) {X
     rw [Finset.set_biUnion_insert, grown_union]
     linarith
 
+def perSquare (s : Set Space → ℝ) (X : Set Space) (t : ℝ) : ℝ := s (grown t X) / t ^ 2
+
 def largeScale (s : Set Space → ℝ) (ω : Ultrafilter ℝ) (X : Set Space) : ℝ :=
-  limUnder (ω : Filter ℝ) fun t => s (grown t X) / t ^ 2
+  limUnder (ω : Filter ℝ) (perSquare s X)
 
 theorem tendsto_largeScale (hs : IsBlockEntropy s) (hw : WallBounded s ε C) {ω : Ultrafilter ℝ}
     (hω : (ω : Filter ℝ) ≤ atTop) {X : Set Space} (hX : X ∈ blocks) :
-    Tendsto (fun t => s (grown t X) / t ^ 2) ω (𝓝 (largeScale s ω X)) := by
+    Tendsto (perSquare s X) ω (𝓝 (largeScale s ω X)) := by
   obtain ⟨K, hK⟩ := exists_growth_bound hs hw hX
-  have h1 : ∀ᶠ t in (ω : Filter ℝ), s (grown t X) / t ^ 2 ∈ Icc 0 K := by
+  have h1 : ∀ᶠ t in (ω : Filter ℝ), perSquare s X t ∈ Icc 0 K := by
     filter_upwards [hω hK, hω (eventually_gt_atTop 0)] with t h2 ht
     have h3 : 0 < t ^ 2 := by positivity
     exact ⟨div_nonneg (hs.nonneg _ (grown_mem_blocks ht hX)) h3.le, (div_le_iff₀ h3).mpr h2⟩
-  obtain ⟨l, -, hl⟩ := isCompact_Icc.ultrafilter_le_nhds' (ω.map fun t => s (grown t X) / t ^ 2) h1
+  obtain ⟨l, -, hl⟩ := isCompact_Icc.ultrafilter_le_nhds' (ω.map (perSquare s X)) h1
   exact tendsto_nhds_limUnder ⟨l, hl⟩
 
 theorem isBlockEntropy_largeScale (hs : IsBlockEntropy s) (hw : WallBounded s ε C)
@@ -154,7 +156,8 @@ theorem isBlockEntropy_largeScale (hs : IsBlockEntropy s) (hw : WallBounded s ε
         (tendsto_largeScale hs hw hω (inter_mem_blocks hX hY)))
       ((tendsto_largeScale hs hw hω hX).add (tendsto_largeScale hs hw hω hY)) ?_
     filter_upwards [hω (eventually_gt_atTop 0)] with t ht
-    rw [← add_div, ← add_div, grown_union, grown_inter ht]
+    rw [perSquare, perSquare, perSquare, perSquare, ← add_div, ← add_div, grown_union,
+      grown_inter ht]
     exact div_le_div_of_nonneg_right
       (hs.strongSubadditive _ (grown_mem_blocks ht hX) _ (grown_mem_blocks ht hY)) (sq_nonneg t)
   triangle X hX Y hY hXY := by
@@ -162,7 +165,7 @@ theorem isBlockEntropy_largeScale (hs : IsBlockEntropy s) (hw : WallBounded s ε
       ((tendsto_largeScale hs hw hω (union_mem_blocks hX hY)).add
         (tendsto_largeScale hs hw hω hY)) ?_
     filter_upwards [hω (eventually_gt_atTop 0)] with t ht
-    rw [← add_div, grown_union]
+    rw [perSquare, perSquare, perSquare, ← add_div, grown_union]
     refine div_le_div_of_nonneg_right (hs.triangle _ (grown_mem_blocks ht hX) _
       (grown_mem_blocks ht hY) ?_) (sq_nonneg t)
     rw [disjoint_iff_inter_eq_empty, ← grown_inter ht, disjoint_iff_inter_eq_empty.mp hXY, grown,
@@ -189,15 +192,16 @@ theorem isBlockEntropy_largeScale (hs : IsBlockEntropy s) (hw : WallBounded s ε
     refine tendsto_nhds_unique_of_eventuallyEq (tendsto_largeScale hs hw hω hX')
       (tendsto_largeScale hs hw hω hX) ?_
     filter_upwards [hω (eventually_gt_atTop 0)] with t ht
-    rw [grown_shift, hs.shift _ _ (grown_mem_blocks ht hX)]
+    rw [perSquare, perSquare, grown_shift, hs.shift _ _ (grown_mem_blocks ht hX)]
 
 theorem shareNothingApart_largeScale (hs : IsBlockEntropy s) (hw : WallBounded s ε C)
     (hl : ShareLittleApart s) {ω : Ultrafilter ℝ} (hω : (ω : Filter ℝ) ≤ atTop) :
     ShareNothingApart (largeScale s ω) := fun X hX Y hY hXY => by
   have h1 := ((tendsto_largeScale hs hw hω hX).add (tendsto_largeScale hs hw hω hY)).sub
     (tendsto_largeScale hs hw hω (union_mem_blocks hX hY))
-  have h2 := (hl X hX Y hY hXY).mono_left hω
-  have h3 := tendsto_nhds_unique (h1.congr fun t => by rw [← add_div, ← sub_div]) h2
+  have h2 := (hl X hX Y hY hXY).tendsto_div_nhds_zero.mono_left hω
+  have h3 := tendsto_nhds_unique (h1.congr fun t => by
+    rw [perSquare, perSquare, perSquare, ← add_div, ← sub_div]) h2
   linarith
 
 theorem exists_largeScale_eq (hs : IsBlockEntropy s) (hw : WallBounded s ε C)
@@ -210,6 +214,7 @@ theorem exists_largeScale_eq (hs : IsBlockEntropy s) (hw : WallBounded s ε C)
       (tendsto_largeScale hs hw hω (cuboid_mem_blocks 0 (L ∘ σ)))
       (tendsto_largeScale hs hw hω (cuboid_mem_blocks 0 L)) ?_
     filter_upwards [hω (eventually_gt_atTop 0)] with t h0
+    change s (grown t (box (L ∘ σ))) / t ^ 2 = s (grown t (box L)) / t ^ 2
     rw [grown_box h0, grown_box h0, ← ht (t • L) σ]
     rfl
   · refine le_of_tendsto (tendsto_largeScale hs hw hω (cuboid_mem_blocks 0 L)) ?_
@@ -223,9 +228,11 @@ theorem exists_largeScale_eq (hs : IsBlockEntropy s) (hw : WallBounded s ε C)
 theorem large_boxes_follow_surface (hs : IsBlockEntropy s) (hw : WallBounded s ε C)
     (hl : ShareLittleApart s) (ht : SameInAllDirections s) {L M : Fin 3 → ℝ}
     (hL : ∀ j, 0 < L j) (hM : ∀ j, 0 < M j) :
-    Tendsto (fun t : ℝ =>
-      (s (box (t • L)) * wallArea M - s (box (t • M)) * wallArea L) / t ^ 2) atTop (𝓝 0) := by
-  refine tendsto_iff_ultrafilter _ _ _ |>.mpr fun ω hω => ?_
+    (fun t : ℝ => s (box (t • L)) * wallArea M - s (box (t • M)) * wallArea L)
+      =o[atTop] fun t => t ^ 2 := by
+  refine (isLittleO_iff_tendsto' ?_).mpr (tendsto_iff_ultrafilter _ _ _ |>.mpr fun ω hω => ?_)
+  · filter_upwards [eventually_gt_atTop 0] with t h0 h1
+    exact absurd h1 (by positivity)
   obtain ⟨k, -, hk⟩ := exists_largeScale_eq hs hw hl ht hω
   have h1 := ((tendsto_largeScale hs hw hω (cuboid_mem_blocks 0 L)).mul_const (wallArea M)).sub
     ((tendsto_largeScale hs hw hω (cuboid_mem_blocks 0 M)).mul_const (wallArea L))
@@ -238,35 +245,17 @@ theorem large_boxes_follow_surface (hs : IsBlockEntropy s) (hw : WallBounded s �
   rw [grown_box h0, grown_box h0]
   ring
 
-theorem ratio_tends_to_surface_ratio (hs : IsBlockEntropy s) (hw : WallBounded s ε C)
+theorem relative_error_vanishes (hs : IsBlockEntropy s) (hw : WallBounded s ε C)
     (hl : ShareLittleApart s) (ht : SameInAllDirections s) {L M : Fin 3 → ℝ}
     (hL : ∀ j, 0 < L j) (hM : ∀ j, 0 < M j) {c : ℝ} (hc : 0 < c)
     (hpos : ∀ᶠ t : ℝ in atTop, c * t ^ 2 ≤ s (box (t • M))) :
-    Tendsto (fun t : ℝ => s (box (t • L)) / s (box (t • M))) atTop
-      (𝓝 (wallArea L / wallArea M)) := by
-  have hA : 0 < wallArea M := by
-    have h0 := hM 0
-    have h1 := hM 1
-    have h2 := hM 2
-    rw [wallArea]
-    positivity
-  have h1 := large_boxes_follow_surface hs hw hl ht hL hM
-  have h2 : Tendsto (fun t : ℝ => s (box (t • L)) / s (box (t • M)) - wallArea L / wallArea M)
-      atTop (𝓝 0) := by
-    refine squeeze_zero_norm' (a := fun t : ℝ => |(s (box (t • L)) * wallArea M -
-      s (box (t • M)) * wallArea L) / t ^ 2| * (c * wallArea M)⁻¹) ?_ ?_
-    · filter_upwards [hpos, eventually_gt_atTop 0] with t h3 h0
-      have h4 : 0 < c * t ^ 2 := by positivity
-      have h5 : 0 < s (box (t • M)) := h4.trans_le h3
-      rw [Real.norm_eq_abs, div_sub_div _ _ h5.ne' hA.ne', abs_div, abs_div,
-        abs_of_pos (mul_pos h5 hA), abs_of_pos (by positivity : 0 < t ^ 2), ← div_eq_mul_inv,
-        div_div]
-      refine div_le_div_of_nonneg_left (abs_nonneg _) (by positivity) ?_
-      calc t ^ 2 * (c * wallArea M) = c * t ^ 2 * wallArea M := by ring
-        _ ≤ s (box (t • M)) * wallArea M := mul_le_mul_of_nonneg_right h3 hA.le
-    · have h3 := (h1.abs).mul_const (c * wallArea M)⁻¹
-      rwa [abs_zero, zero_mul] at h3
-  simpa using h2.add_const (wallArea L / wallArea M)
+    (fun t : ℝ => s (box (t • L)) * wallArea M - s (box (t • M)) * wallArea L)
+      =o[atTop] fun t => s (box (t • M)) := by
+  refine (large_boxes_follow_surface hs hw hl ht hL hM).trans_isBigO (.of_bound c⁻¹ ?_)
+  filter_upwards [hpos] with t h
+  have h1 : c * t ^ 2 ≤ |s (box (t • M))| := h.trans (le_abs_self _)
+  rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (sq_nonneg t)]
+  exact (le_inv_mul_iff₀ hc).mpr h1
 
 end
 
@@ -401,15 +390,15 @@ theorem entropy_follows_surface (hε : 0 < ε) (hS₀ : S₀ ≠ ⊤)
     (hcell : ∀ Γ, IsCellEntropyUpTo S ε S₀ Γ) (hquantum : IsBlockEntropy (atRest S))
     (hshare : ShareLittleApart (atRest S)) (hturn : SameInAllDirections (atRest S))
     {L M : Fin 3 → ℝ} (hL : ∀ j, 0 < L j) (hM : ∀ j, 0 < M j) :
-    Tendsto (fun t : ℝ => (atRest S (box (t • L)) * wallArea M -
-      atRest S (box (t • M)) * wallArea L) / t ^ 2) atTop (𝓝 0) :=
+    (fun t : ℝ => atRest S (box (t • L)) * wallArea M - atRest S (box (t • M)) * wallArea L)
+      =o[atTop] fun t => t ^ 2 :=
   large_boxes_follow_surface hquantum (wallBounded_atRest hcell hε hS₀) hshare hturn hL hM
 
 end
 
 assert_no_sorry entropy_follows_surface
 assert_pure_kernel large_boxes_follow_surface
-assert_pure_kernel ratio_tends_to_surface_ratio
+assert_pure_kernel relative_error_vanishes
 assert_pure_kernel entropy_box_le
 assert_pure_kernel entropy_ne_top_of_isBounded
 assert_pure_kernel entropy_follows_surface

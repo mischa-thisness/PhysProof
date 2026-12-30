@@ -3,7 +3,7 @@ import PhysProof.Physics.Gravity.LargeBoxEntropy
 
 /-! Which Assumptions the Surface Law Needs — Pairs of neighbours meet all four and give the surface. Volume breaks only the growth limit, a power of volume only the rule on separate bodies, pairs in one direction only equal directions. -/
 
-open Set Filter Topology MeasureTheory PhysProof.Gravity.CellEntropyBound
+open Set Filter Topology Asymptotics MeasureTheory PhysProof.Gravity.CellEntropyBound
   PhysProof.Gravity.CellEntropyExamples PhysProof.Gravity.BoxEntropy
   PhysProof.Gravity.LargeBoxEntropy
 
@@ -272,10 +272,10 @@ theorem neighbourPairs_union {ε : ℝ} {X Y : Set Space} (hX : X ∈ blocks) (h
 
 theorem neighbourPairs_shareLittleApart (ε : ℝ) : ShareLittleApart (neighbourPairs ε) := by
   rintro X hX Y hY ⟨d, hd, hXY⟩
-  refine tendsto_const_nhds.congr' ?_
+  refine (isLittleO_zero _ _).congr' ?_ .rfl
   filter_upwards [eventually_gt_atTop 0, eventually_gt_atTop (|ε| / d)] with t ht ht'
   rw [grown_union, neighbourPairs_union (grown_mem_blocks ht hX) (grown_mem_blocks ht hY),
-    sub_self, zero_div]
+    sub_self]
   rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
   change |ε| < ‖t • x - t • y‖
   rw [← smul_sub, norm_smul, Real.norm_eq_abs, abs_of_pos ht]
@@ -371,7 +371,7 @@ theorem volumePower_box {p : ℝ} {L : Fin 3 → ℝ} (hL : ∀ j, 0 ≤ L j) :
 
 theorem volume_shareLittleApart : ShareLittleApart (volumePower 1) := by
   rintro X hX Y hY ⟨d, hd, hXY⟩
-  refine tendsto_const_nhds.congr' ?_
+  refine (isLittleO_zero _ _).congr' ?_ .rfl
   filter_upwards [eventually_gt_atTop 0] with t ht
   have h : Disjoint (grown t X) (grown t Y) := by
     refine Set.disjoint_left.mpr ?_
@@ -382,7 +382,7 @@ theorem volume_shareLittleApart : ShareLittleApart (volumePower 1) := by
   rw [grown_union, volumePower, volumePower, volumePower, Real.rpow_one, Real.rpow_one,
     Real.rpow_one, measureReal_union h (measurableSet_of_mem_blocks (grown_mem_blocks ht hY))
       (volume_ne_top_of_mem_blocks (grown_mem_blocks ht hX))
-      (volume_ne_top_of_mem_blocks (grown_mem_blocks ht hY)), sub_self, zero_div]
+      (volume_ne_top_of_mem_blocks (grown_mem_blocks ht hY)), sub_self]
 
 theorem volumePower_wallBounded {ε : ℝ} (hε : 0 < ε) :
     WallBounded (volumePower (2 / 3)) ε 1 := fun L hL => by
@@ -403,13 +403,14 @@ theorem volumePower_wallBounded {ε : ℝ} (hε : 0 < ε) :
     mul_pos (mul_pos h4 h5) h4, mul_pos (mul_pos h4 h5) h5]
 
 def FollowsSurface (s : Set Space → ℝ) : Prop :=
-  ∀ L M : Fin 3 → ℝ, (∀ j, 0 < L j) → (∀ j, 0 < M j) → Tendsto (fun t : ℝ =>
-    (s (box (t • L)) * wallArea M - s (box (t • M)) * wallArea L) / t ^ 2) atTop (𝓝 0)
+  ∀ L M : Fin 3 → ℝ, (∀ j, 0 < L j) → (∀ j, 0 < M j) → (fun t : ℝ =>
+    s (box (t • L)) * wallArea M - s (box (t • M)) * wallArea L) =o[atTop] fun t => t ^ 2
 
 theorem not_followsSurface_volumePower {p : ℝ} (hp : p = 2 / 3 ∨ p = 1) :
     ¬ FollowsSurface (volumePower p) := by
   intro h
-  have h1 := h 1 ![8, 1, 1] (fun j => by simp) (fun j => by fin_cases j <;> simp)
+  have h1 := (h 1 ![8, 1, 1] (fun j => by simp)
+    (fun j => by fin_cases j <;> simp)).tendsto_div_nhds_zero
   have h2 : ∀ᶠ t : ℝ in atTop, (volumePower p (box (t • (1 : Fin 3 → ℝ))) * wallArea ![8, 1, 1] -
       volumePower p (box (t • ![8, 1, 1])) * wallArea 1) / t ^ 2 ∉ Metric.ball 0 1 := by
     filter_upwards [eventually_ge_atTop 1] with t ht
@@ -479,18 +480,19 @@ theorem one_direction_breaks_only_equal_directions {ε : ℝ} (hε : 0 < ε) :
     linarith
   have h3 : ShareLittleApart s := by
     rintro X hX Y hY ⟨d, hd, hXY⟩
-    refine tendsto_const_nhds.congr' ?_
+    refine (isLittleO_zero _ _).congr' ?_ .rfl
     filter_upwards [eventually_gt_atTop 0, eventually_gt_atTop (ε / d)] with t ht ht'
     simp only [s]
     rw [grown_union, cutPairs_union (grown_mem_blocks ht hX) (grown_mem_blocks ht hY),
-      sub_self, zero_div]
+      sub_self]
     rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
     change _ < ‖t • x - t • y‖
     rw [← smul_sub, norm_smul, Real.norm_eq_abs, abs_of_pos ht]
     refine lt_of_lt_of_le ?_ (mul_le_mul_of_nonneg_left (hXY x hx y hy) ht.le)
     simpa [abs_of_pos hε] using (div_lt_iff₀ hd).mp ht'
   have h4 : ¬ FollowsSurface s := fun h => by
-    have h5 := h 1 ![8, 1, 1] (fun j => by simp) (fun j => by fin_cases j <;> simp)
+    have h5 := (h 1 ![8, 1, 1] (fun j => by simp)
+      (fun j => by fin_cases j <;> simp)).tendsto_div_nhds_zero
     have h6 : ∀ᶠ t : ℝ in atTop, (s (box (t • (1 : Fin 3 → ℝ))) * wallArea ![8, 1, 1] -
         s (box (t • ![8, 1, 1])) * wallArea 1) / t ^ 2 = 56 * ε := by
       filter_upwards [eventually_ge_atTop ε] with t ht
