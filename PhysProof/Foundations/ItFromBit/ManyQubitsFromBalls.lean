@@ -6699,26 +6699,719 @@ noncomputable def relabeledThreeQubitSystem :
     ReadByNParts 3 (ball 3) (quantum (Fin 3 → Fin 2)) :=
   relabelY ![false, true, false] (nQubitSystem 3)
 
+private theorem nQubitSystem_table_eq (n : ℕ) (ρ : (quantum (Fin n → Fin 2)).states) :
+    (nQubitSystem n).table ρ =
+      nMatrixTable (ρ : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ) := by
+  funext α
+  have hpauli : pauliProd α = ∑ b : Fin n → Bool,
+      (∏ i : Fin n, (choiceCoeff (α i) (b i) : ℂ)) •
+        tensorMatrix (fun i => (ballIsQubit.symm.pull (choiceQ (α i) (b i))).effect) := by
+    ext x y
+    simp only [pauliProd, Matrix.sum_apply, Matrix.smul_apply, tensorMatrix, smul_eq_mul]
+    have h1 : ∀ i : Fin n, pauli (α i) (x i) (y i) =
+        ∑ b : Bool, (choiceCoeff (α i) b : ℂ) *
+          (ballIsQubit.symm.pull (choiceQ (α i) b)).effect (x i) (y i) := fun i => by
+      have hc := congrFun (congrFun (choice_effect_sum (α i)) (x i)) (y i)
+      simpa [Matrix.sum_apply, Matrix.smul_apply] using hc.symm
+    simp_rw [h1]
+    rw [Fintype.prod_sum]
+    refine Finset.sum_congr rfl fun b _ => ?_
+    rw [← Finset.prod_mul_distrib]
+  simp only [ReadByNParts.table, nMatrixTable, nQubitSystem, effectQuestion]
+  rw [hpauli, Matrix.sum_mul, trace_sum, Complex.re_sum]
+  refine Finset.sum_congr rfl fun b _ => ?_
+  rw [Matrix.smul_mul, trace_smul, smul_eq_mul, ← Complex.ofReal_prod, Complex.mul_re,
+    Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
+
+private theorem isClosed_quantum_states_n (n : ℕ) :
+    IsClosed (quantum (Fin n → Fin 2)).states := by
+  have heq : (quantum (Fin n → Fin 2)).states =
+      ({ρ : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ | ρᴴ = ρ} ∩
+        ⋂ x : (Fin n → Fin 2) → ℂ, {ρ | 0 ≤ (star x ⬝ᵥ ρ *ᵥ x).re}) ∩
+      {ρ | ρ.trace = 1} := by
+    ext ρ
+    simp only [Set.mem_inter_iff, Set.mem_iInter, Set.mem_ofPred_eq, quantum]
+    constructor
+    · rintro ⟨hpsd, htr⟩
+      have hH := hpsd.1
+      refine ⟨⟨hH.eq, fun x => (Complex.nonneg_iff.1 ((posSemidef_iff_dotProduct_mulVec.1 hpsd).2 x)).1⟩, htr⟩
+    · rintro ⟨⟨hH, hpos⟩, htr⟩
+      refine ⟨posSemidef_iff_dotProduct_mulVec.2 ⟨hH, fun x => ?_⟩, htr⟩
+      exact Complex.nonneg_iff.2 ⟨hpos x, (IsHermitian.im_star_dotProduct_mulVec_self hH x).symm⟩
+  rw [heq]
+  refine ((isClosed_eq continuous_id.matrix_conjTranspose continuous_id).inter
+    (isClosed_iInter fun x => isClosed_le continuous_const (Complex.continuous_re.comp ?_))).inter
+    (isClosed_eq (Continuous.matrix_trace continuous_id) continuous_const)
+  have h1 : Continuous fun ρ : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ => star x ⬝ᵥ ρ *ᵥ x := by
+    simp only [dotProduct, mulVec]
+    refine continuous_finsetSum _ fun a _ =>
+      continuous_const.mul (continuous_finsetSum _ fun b _ => ?_)
+    have hab : Continuous fun ρ : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ => ρ a b :=
+      (continuous_apply b).comp (continuous_apply a)
+    exact hab.mul continuous_const
+  exact h1
+
+private theorem isClosed_nQubitTables (n : ℕ) : IsClosed (nQubitTables n) := by
+  have heq : nQubitTables n = nTableMatrix ⁻¹' (quantum (Fin n → Fin 2)).states := by
+    ext w
+    constructor
+    · rintro ⟨M, hM, rfl⟩
+      rw [Set.mem_preimage, nTableMatrix_nMatrixTable hM.1.1]
+      exact hM
+    · intro hw
+      exact ⟨nTableMatrix w, hw, nMatrixTable_nTableMatrix w⟩
+  rw [heq]
+  have hsum : Continuous fun w : NTable n =>
+      ∑ α : Fin n → Option (Fin 3), (w α : ℂ) • pauliProd α := by
+    refine continuous_finsetSum _ fun α _ => ?_
+    have hα : Continuous fun w : NTable n => w α := continuous_apply α
+    exact (Complex.continuous_ofReal.comp hα).smul continuous_const
+  have hcont : Continuous (nTableMatrix (n := n)) :=
+    Continuous.const_smul hsum ((1 / (2 ^ n : ℝ) : ℝ) : ℂ)
+  exact (isClosed_quantum_states_n n).preimage hcont
+
+private theorem tensorMatrix_mul {n : ℕ} (A B : Fin n → Matrix (Fin 2) (Fin 2) ℂ) :
+    tensorMatrix A * tensorMatrix B = tensorMatrix (fun k => A k * B k) := by
+  ext x z
+  simp only [Matrix.mul_apply, tensorMatrix]
+  rw [Fintype.prod_sum]
+  refine Finset.sum_congr rfl fun y _ => ?_
+  rw [← Finset.prod_mul_distrib]
+
+private theorem tensorMatrix_conjTranspose {n : ℕ} (A : Fin n → Matrix (Fin 2) (Fin 2) ℂ) :
+    (tensorMatrix A)ᴴ = tensorMatrix (fun k => (A k)ᴴ) := by
+  ext x y
+  simp only [conjTranspose_apply, tensorMatrix, star_prod]
+
+private theorem tensorMatrix_one (n : ℕ) :
+    tensorMatrix (fun _ : Fin n => (1 : Matrix (Fin 2) (Fin 2) ℂ)) = 1 := by
+  ext x y
+  simp only [tensorMatrix, Matrix.one_apply]
+  by_cases hxy : x = y
+  · subst hxy; simp
+  · rw [ite_eq_right hxy]
+    have hex : ∃ i : Fin n, x i ≠ y i := by
+      by_contra hall
+      push Not at hall
+      exact hxy (funext hall)
+    obtain ⟨i, hi⟩ := hex
+    exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp [hi])
+
+private theorem tensorMatrix_update_add {n : ℕ} (i : Fin n)
+    (A : Fin n → Matrix (Fin 2) (Fin 2) ℂ) (X Y : Matrix (Fin 2) (Fin 2) ℂ) :
+    tensorMatrix (Function.update A i (X + Y)) =
+      tensorMatrix (Function.update A i X) + tensorMatrix (Function.update A i Y) := by
+  ext x y
+  simp only [tensorMatrix, Matrix.add_apply]
+  rw [← Finset.mul_prod_erase Finset.univ (fun k => Function.update A i (X + Y) k (x k) (y k))
+    (Finset.mem_univ i),
+    ← Finset.mul_prod_erase Finset.univ (fun k => Function.update A i X k (x k) (y k))
+    (Finset.mem_univ i),
+    ← Finset.mul_prod_erase Finset.univ (fun k => Function.update A i Y k (x k) (y k))
+    (Finset.mem_univ i)]
+  have hrest : ∀ Z : Matrix (Fin 2) (Fin 2) ℂ,
+      ∏ k ∈ Finset.univ.erase i, Function.update A i Z k (x k) (y k) =
+        ∏ k ∈ Finset.univ.erase i, A k (x k) (y k) := fun Z =>
+    Finset.prod_congr rfl fun k hk => by rw [Function.update_of_ne (Finset.mem_erase.1 hk).1]
+  rw [Function.update_self, Function.update_self, Function.update_self, hrest, hrest, hrest,
+    Matrix.add_apply, add_mul]
+
+private theorem tensorMatrix_update_smul {n : ℕ} (i : Fin n)
+    (A : Fin n → Matrix (Fin 2) (Fin 2) ℂ) (c : ℂ) (X : Matrix (Fin 2) (Fin 2) ℂ) :
+    tensorMatrix (Function.update A i (c • X)) =
+      c • tensorMatrix (Function.update A i X) := by
+  ext x y
+  simp only [tensorMatrix, Matrix.smul_apply, smul_eq_mul]
+  rw [← Finset.mul_prod_erase Finset.univ (fun k => Function.update A i (c • X) k (x k) (y k))
+    (Finset.mem_univ i),
+    ← Finset.mul_prod_erase Finset.univ (fun k => Function.update A i X k (x k) (y k))
+    (Finset.mem_univ i)]
+  have hrest : ∀ Z : Matrix (Fin 2) (Fin 2) ℂ,
+      ∏ k ∈ Finset.univ.erase i, Function.update A i Z k (x k) (y k) =
+        ∏ k ∈ Finset.univ.erase i, A k (x k) (y k) := fun Z =>
+    Finset.prod_congr rfl fun k hk => by rw [Function.update_of_ne (Finset.mem_erase.1 hk).1]
+  rw [Function.update_self, Function.update_self, hrest, hrest, Matrix.smul_apply, smul_eq_mul,
+    mul_assoc]
+
+private theorem embedSingle_involution {n : ℕ} (i : Fin n)
+    {H : Matrix (Fin 2) (Fin 2) ℂ} (hH : IsInvolution H) :
+    IsInvolution (tensorMatrix (Function.update (fun _ : Fin n => (1 : Matrix (Fin 2) (Fin 2) ℂ)) i H)) where
+  hermitian := by
+    rw [tensorMatrix_conjTranspose]
+    refine congrArg tensorMatrix (funext fun k => ?_)
+    by_cases hk : k = i
+    · subst hk; simp [hH.hermitian]
+    · simp [hk]
+  square := by
+    rw [tensorMatrix_mul, ← tensorMatrix_one n]
+    refine congrArg tensorMatrix (funext fun k => ?_)
+    by_cases hk : k = i
+    · subst hk; simp [hH.square]
+    · simp [hk]
+
+private theorem phase_embedSingle {n : ℕ} (i : Fin n) (H : Matrix (Fin 2) (Fin 2) ℂ) (t : ℝ) :
+    phase (tensorMatrix (Function.update (fun _ : Fin n => (1 : Matrix (Fin 2) (Fin 2) ℂ)) i H)) t =
+      tensorMatrix (Function.update (fun _ : Fin n => (1 : Matrix (Fin 2) (Fin 2) ℂ)) i (phase H t)) := by
+  have h1 : (1 : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ) =
+      tensorMatrix (Function.update (fun _ : Fin n => (1 : Matrix (Fin 2) (Fin 2) ℂ)) i 1) := by
+    rw [← tensorMatrix_one n]
+    refine congrArg tensorMatrix (funext fun k => ?_)
+    by_cases hk : k = i
+    · subst hk; simp
+    · simp [hk]
+  simp only [phase]
+  rw [tensorMatrix_update_add, tensorMatrix_update_smul, tensorMatrix_update_smul, ← h1]
+
+private def finPairSplitEquiv {n : ℕ} {i j : Fin n} (hij : i ≠ j) :
+    (Fin n → Fin 2) ≃ (Fin 2 × Fin 2) × ({k : Fin n // k ≠ i ∧ k ≠ j} → Fin 2) where
+  toFun f := ((f i, f j), fun k => f k.val)
+  invFun p k := if hki : k = i then p.1.1 else if hkj : k = j then p.1.2 else p.2 ⟨k, hki, hkj⟩
+  left_inv f := funext fun k => by
+    dsimp only
+    split_ifs with hki hkj
+    · exact hki ▸ rfl
+    · exact hkj ▸ rfl
+    · rfl
+  right_inv p := Prod.ext (Prod.ext (by simp) (by simp [hij.symm]))
+    (funext fun k => by simp [k.property.1, k.property.2])
+
+private def subprodPair {n : ℕ} (i j : Fin n) (A : Fin n → Matrix (Fin 2) (Fin 2) ℂ) :
+    Matrix ({k : Fin n // k ≠ i ∧ k ≠ j} → Fin 2) ({k : Fin n // k ≠ i ∧ k ≠ j} → Fin 2) ℂ :=
+  fun x y => ∏ k : {k : Fin n // k ≠ i ∧ k ≠ j}, A k.val (x k) (y k)
+
+private def tensorPairMatrix {n : ℕ} (i j : Fin n)
+    (M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ)
+    (B : Fin n → Matrix (Fin 2) (Fin 2) ℂ) :
+    Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ :=
+  fun x y => M (x i, x j) (y i, y j) *
+    ∏ k ∈ Finset.univ.filter (fun k : Fin n => k ≠ i ∧ k ≠ j), B k (x k) (y k)
+
+private theorem submatrix_mul_equiv {α β : Type*} [Fintype α] [Fintype β]
+    (e : α ≃ β) (A B : Matrix β β ℂ) :
+    A.submatrix e e * B.submatrix e e = (A * B).submatrix e e := by
+  ext x y
+  simp only [Matrix.mul_apply, Matrix.submatrix_apply]
+  exact e.sum_comp fun z => A (e x) z * B z (e y)
+
+private theorem submatrix_trace_equiv {α β : Type*} [Fintype α] [Fintype β]
+    (e : α ≃ β) (A : Matrix β β ℂ) :
+    (A.submatrix e e).trace = A.trace := by
+  simp only [Matrix.trace, Matrix.diag_apply, Matrix.submatrix_apply]
+  exact e.sum_comp fun z => A z z
+
+private theorem tensorPairMatrix_eq_submatrix {n : ℕ} {i j : Fin n} (hij : i ≠ j)
+    (M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ)
+    (B : Fin n → Matrix (Fin 2) (Fin 2) ℂ) :
+    tensorPairMatrix i j M B =
+      (M ⊗ₖ subprodPair i j B).submatrix (finPairSplitEquiv hij) (finPairSplitEquiv hij) := by
+  ext x y
+  simp only [tensorPairMatrix, Matrix.submatrix_apply, Matrix.kroneckerMap_apply,
+    finPairSplitEquiv, Equiv.coe_fn_mk, subprodPair]
+  congr 1
+  exact Finset.prod_subtype (Finset.univ.filter fun k : Fin n => k ≠ i ∧ k ≠ j)
+    (p := fun k : Fin n => k ≠ i ∧ k ≠ j) (fun k => by simp)
+    (fun k => B k (x k) (y k))
+
+private theorem tensorMatrix_eq_tensorPairMatrix {n : ℕ} {i j : Fin n} (hij : i ≠ j)
+    (A : Fin n → Matrix (Fin 2) (Fin 2) ℂ) :
+    tensorMatrix A = tensorPairMatrix i j (A i ⊗ₖ A j) A := by
+  ext x y
+  simp only [tensorMatrix, tensorPairMatrix, Matrix.kroneckerMap_apply]
+  rw [← Finset.mul_prod_erase Finset.univ (fun k => A k (x k) (y k)) (Finset.mem_univ i)]
+  have hjmem : j ∈ Finset.univ.erase i := Finset.mem_erase.2 ⟨hij.symm, Finset.mem_univ j⟩
+  rw [← Finset.mul_prod_erase (Finset.univ.erase i) (fun k => A k (x k) (y k)) hjmem, ← mul_assoc]
+  congr 1
+  refine Finset.prod_congr ?_ fun _ _ => rfl
+  ext k
+  simp [Finset.mem_erase, and_comm]
+
+private theorem embedPairMatrix_eq_submatrix {n : ℕ} {i j : Fin n} (hij : i ≠ j)
+    (V : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) :
+    embedPairMatrix i j V =
+      (V ⊗ₖ (1 : Matrix ({k : Fin n // k ≠ i ∧ k ≠ j} → Fin 2)
+        ({k : Fin n // k ≠ i ∧ k ≠ j} → Fin 2) ℂ)).submatrix
+        (finPairSplitEquiv hij) (finPairSplitEquiv hij) := by
+  ext x y
+  simp only [embedPairMatrix, Matrix.submatrix_apply, Matrix.kroneckerMap_apply,
+    finPairSplitEquiv, Equiv.coe_fn_mk, Matrix.one_apply]
+  have hiff : (∀ k : Fin n, k ≠ i → k ≠ j → x k = y k) ↔
+      ((fun k : {k : Fin n // k ≠ i ∧ k ≠ j} => x k.val) =
+        fun k : {k : Fin n // k ≠ i ∧ k ≠ j} => y k.val) := by
+    constructor
+    · intro h; funext k; exact h k.val k.property.1 k.property.2
+    · intro h k hki hkj; exact congrFun h ⟨k, hki, hkj⟩
+  by_cases h : ∀ k : Fin n, k ≠ i → k ≠ j → x k = y k
+  · rw [ite_eq_left h, ite_eq_left (hiff.1 h), mul_one]
+  · rw [ite_eq_right h, ite_eq_right (fun h' => h (hiff.2 h')), mul_zero]
+
+private theorem embedPairMatrix_phase {n : ℕ} {i j : Fin n} (hij : i ≠ j)
+    (H : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) (t : ℝ) :
+    phase (embedPairMatrix i j H) t = embedPairMatrix i j (phase H t) := by
+  rw [embedPairMatrix_eq_submatrix hij, embedPairMatrix_eq_submatrix hij]
+  ext x y
+  simp only [phase, Matrix.add_apply, Matrix.smul_apply, Matrix.submatrix_apply,
+    Matrix.kroneckerMap_apply, Matrix.one_apply, smul_eq_mul]
+  by_cases hrest : (finPairSplitEquiv hij x).2 = (finPairSplitEquiv hij y).2
+  · have hiff : x = y ↔ (finPairSplitEquiv hij x).1 = (finPairSplitEquiv hij y).1 := by
+      rw [← (finPairSplitEquiv hij).injective.eq_iff, Prod.ext_iff]
+      simp [hrest]
+    simp [hrest, hiff]
+  · have hxy : x ≠ y := fun h => hrest (h ▸ rfl)
+    simp [hrest, hxy]
+
+private theorem embedPairMatrix_conj_tensorMatrix {n : ℕ} {i j : Fin n} (hij : i ≠ j)
+    (V : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ)
+    (A : Fin n → Matrix (Fin 2) (Fin 2) ℂ) :
+    embedPairMatrix i j V * tensorMatrix A * (embedPairMatrix i j V)ᴴ =
+      tensorPairMatrix i j (V * (A i ⊗ₖ A j) * Vᴴ) A := by
+  rw [tensorMatrix_eq_tensorPairMatrix hij, embedPairMatrix_eq_submatrix hij,
+    tensorPairMatrix_eq_submatrix hij, tensorPairMatrix_eq_submatrix hij,
+    Matrix.conjTranspose_submatrix, submatrix_mul_equiv, submatrix_mul_equiv]
+  congr 1
+  rw [conjTranspose_kronecker, conjTranspose_one, ← mul_kronecker_mul, ← mul_kronecker_mul,
+    Matrix.one_mul, Matrix.mul_one]
+
+private theorem trace_tensorMatrix_mul_tensorPairMatrix {n : ℕ} {i j : Fin n} (hij : i ≠ j)
+    (E : Fin n → Matrix (Fin 2) (Fin 2) ℂ)
+    (M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ)
+    (B : Fin n → Matrix (Fin 2) (Fin 2) ℂ) :
+    (tensorMatrix E * tensorPairMatrix i j M B).trace =
+      ((E i ⊗ₖ E j) * M).trace *
+        ∏ k ∈ Finset.univ.filter (fun k : Fin n => k ≠ i ∧ k ≠ j), (E k * B k).trace := by
+  rw [tensorMatrix_eq_tensorPairMatrix hij, tensorPairMatrix_eq_submatrix hij,
+    tensorPairMatrix_eq_submatrix hij, submatrix_mul_equiv, submatrix_trace_equiv,
+    ← mul_kronecker_mul, Matrix.trace_kronecker]
+  congr 1
+  have hmul : ∀ x z : {k : Fin n // k ≠ i ∧ k ≠ j} → Fin 2,
+      (subprodPair i j E * subprodPair i j B) x z =
+        ∏ k : {k : Fin n // k ≠ i ∧ k ≠ j}, (E k.val * B k.val) (x k) (z k) := fun x z => by
+    simp only [Matrix.mul_apply, subprodPair]
+    rw [Fintype.prod_sum]
+    refine Finset.sum_congr rfl fun y _ => ?_
+    rw [← Finset.prod_mul_distrib]
+  simp only [Matrix.trace, Matrix.diag_apply, hmul]
+  rw [← Fintype.prod_sum (fun (k : {k : Fin n // k ≠ i ∧ k ≠ j}) (a : Fin 2) =>
+    (E k.val * B k.val) a a)]
+  exact (Finset.prod_subtype (Finset.univ.filter fun k : Fin n => k ≠ i ∧ k ≠ j)
+    (p := fun k : Fin n => k ≠ i ∧ k ≠ j) (fun k => by simp)
+    (fun k => ∑ a : Fin 2, (E k * B k) a a)).symm
+
+private theorem trace_effect_bloch (q : Question (ball 3)) (ω : (ball 3).states) :
+    ((ballIsQubit.symm.pull q).effect * bloch ω).trace = (q.yes ω : ℂ) := by
+  have hnn := trace_mul_nonneg (ballIsQubit.symm.pull q).effect_isEffect.1
+    (bloch_mem (ball_norm_le ω)).1
+  have him := (Complex.nonneg_iff.1 hnn).2
+  have hy := (ballIsQubit.symm.pull q).yes_eq_trace (ballIsQubit.toEquiv ω)
+  have hy2 : (ballIsQubit.symm.pull q).yes (ballIsQubit.toEquiv ω) = q.yes ω :=
+    congrArg q.yes (ballIsQubit.toEquiv.symm_apply_apply ω)
+  rw [hy2] at hy
+  exact Complex.ext hy.symm him.symm
+
+private theorem effect_axisQuestion (k : Fin 3) :
+    (ballIsQubit.symm.pull (axisQuestion k)).effect = bloch (axis k) := by
+  have hmem : bloch (axis k) ∈ (quantum (Fin 2)).states := bloch_mem (by simp)
+  have hE : IsEffect (bloch (axis k)) := isEffect_of_state ⟨bloch (axis k), hmem⟩
+  rw [← effect_effectQuestion hE]
+  congr 1
+  ext σ
+  simp only [SameStates.pull, axisQuestion, effectQuestion, ballIsQubit, SameStates.symm]
+  change (1 + (direction (σ : Matrix (Fin 2) (Fin 2) ℂ)) k) / 2 =
+    (bloch (axis k) * (σ : Matrix (Fin 2) (Fin 2) ℂ)).trace.re
+  conv_rhs => rw [← bloch_direction σ.property]
+  fin_cases k
+  · simp [bloch, trace_fin_two]; ring
+  · simp [bloch, trace_fin_two]; ring
+  · simp [bloch, trace_fin_two]
+
+private theorem effect_always_ball :
+    (ballIsQubit.symm.pull (Question.always (ball 3))).effect = 1 := by
+  have h : ballIsQubit.symm.pull (Question.always (ball 3)) =
+      Question.always (quantum (Fin 2)) := Question.ext (funext fun _ => rfl)
+  rw [h, effect_always]
+
 theorem nQubitSystem_witness (n : ℕ) :
     (∀ i : Fin n, (nQubitSystem n).TurnsPart i) ∧
       (∀ i j : Fin n, i ≠ j → (nQubitSystem n).PairInteracts i j) ∧
       IsClosed (Set.range (nQubitSystem n).table) ∧
       Set.range (nQubitSystem n).table = nQubitTables n := by
-  sorry
+  have hrange : Set.range (nQubitSystem n).table = nQubitTables n := by
+    ext w
+    simp only [Set.mem_range, nQubitTables, Set.mem_image, nQubitSystem_table_eq]
+    exact ⟨fun ⟨ρ, h⟩ => ⟨ρ.val, ρ.property, h⟩, fun ⟨M, hM, h⟩ => ⟨⟨M, hM⟩, h⟩⟩
+  have hcl : IsClosed (Set.range (nQubitSystem n).table) := hrange ▸ isClosed_nQubitTables n
+  have hTurns : ∀ i : Fin n, (nQubitSystem n).TurnsPart i := fun i ω ω' hω hω' => by
+    obtain ⟨H, hH, hflow⟩ := exists_phase (ballIsQubit.pure hω) (ballIsQubit.pure hω')
+    let φ : Motion (ball 3) := ballIsQubit.symm.move (phaseMotion hH)
+    let Φ : Motion (quantum (Fin n → Fin 2)) := phaseMotion (embedSingle_involution i hH)
+    refine ⟨φ, Φ, Real.pi / 2, ?_, fun t ρ qs => ?_⟩
+    · change ballIsQubit.toEquiv.symm ((phaseMotion hH).flow (Real.pi / 2)
+        (ballIsQubit.toEquiv ω)) = ω'
+      rw [hflow, Equiv.symm_apply_apply]
+    · simp only [nQubitSystem, effectQuestion, Φ, phaseMotion]
+      rw [phase_embedSingle i H t, ← Matrix.mul_assoc, Matrix.trace_mul_comm,
+        ← Matrix.mul_assoc, ← Matrix.mul_assoc, tensorMatrix_conjTranspose, tensorMatrix_mul,
+        tensorMatrix_mul]
+      refine congrArg (fun M => (M * (ρ : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ)).trace.re) ?_
+      refine congrArg tensorMatrix (funext fun k => ?_)
+      by_cases hk : k = i
+      · subst hk
+        simp only [Function.update_self]
+        rw [← effect_pull hH t (ballIsQubit.symm.pull (qs k))]
+        refine congrArg Question.effect (Question.ext (funext fun σ => ?_))
+        change (qs k).yes (ballIsQubit.toEquiv.symm ((phaseMotion hH).flow t σ)) =
+          (qs k).yes (ballIsQubit.toEquiv.symm ((phaseMotion hH).flow t
+            (ballIsQubit.toEquiv (ballIsQubit.toEquiv.symm σ))))
+        rw [Equiv.apply_symm_apply]
+      · simp [hk]
+  have hPairs : ∀ i j : Fin n, i ≠ j → (nQubitSystem n).PairInteracts i j := fun i j hij => by
+    let H := embedPairMatrix i j controlledPhase
+    have hH : IsInvolution H := embedPairMatrix_involution hij controlledPhase_involution
+    let Φ : Motion (quantum (Fin n → Fin 2)) := phaseMotion hH
+    let x0 : (ball 3).states := ⟨axis 0, mem_closedBall_zero_iff.2 (by simp)⟩
+    let ωs : Fin n → (ball 3).states := fun _ => x0
+    have hflow_mat : ∀ (s : ℝ) (νs : Fin n → (ball 3).states),
+        (Φ.flow s ((nQubitSystem n).prod νs) : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ) =
+          tensorPairMatrix i j (phase controlledPhase s *
+            (bloch (νs i) ⊗ₖ bloch (νs j)) * (phase controlledPhase s)ᴴ)
+            (fun k => bloch (νs k)) := fun s νs => by
+      change phase (embedPairMatrix i j controlledPhase) s *
+        tensorMatrix (fun k => bloch (νs k)) *
+        (phase (embedPairMatrix i j controlledPhase) s)ᴴ = _
+      rw [embedPairMatrix_phase hij controlledPhase s, embedPairMatrix_conj_tensorMatrix hij]
+    have hmoves : (nQubitSystem n).MovesOnlyPair i j Φ := fun s νs qs => by
+      change ((tensorMatrix fun k => (ballIsQubit.symm.pull (qs k)).effect) *
+          (Φ.flow s ((nQubitSystem n).prod νs) : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ)).trace.re =
+        ((tensorMatrix fun k =>
+            (ballIsQubit.symm.pull (if k = i ∨ k = j then qs k else Question.always (ball 3))).effect) *
+          (Φ.flow s ((nQubitSystem n).prod νs) : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ)).trace.re *
+        ∏ k ∈ Finset.univ.filter (fun k : Fin n => k ≠ i ∧ k ≠ j), (qs k).yes (νs k)
+      rw [hflow_mat s νs, trace_tensorMatrix_mul_tensorPairMatrix hij,
+        trace_tensorMatrix_mul_tensorPairMatrix hij]
+      have hmask_ij :
+          ((ballIsQubit.symm.pull (if i = i ∨ i = j then qs i else Question.always (ball 3))).effect ⊗ₖ
+            (ballIsQubit.symm.pull (if j = i ∨ j = j then qs j else Question.always (ball 3))).effect) =
+          ((ballIsQubit.symm.pull (qs i)).effect ⊗ₖ (ballIsQubit.symm.pull (qs j)).effect) := by
+        simp
+      have hmask_rest :
+          ∏ k ∈ Finset.univ.filter (fun k : Fin n => k ≠ i ∧ k ≠ j),
+            ((ballIsQubit.symm.pull (if k = i ∨ k = j then qs k else Question.always (ball 3))).effect *
+              bloch (νs k)).trace = 1 := by
+        refine Finset.prod_eq_one fun k hk => ?_
+        have hkne := (Finset.mem_filter.1 hk).2
+        have hor : ¬(k = i ∨ k = j) := fun h => h.elim hkne.1 hkne.2
+        rw [ite_eq_right hor, effect_always_ball, Matrix.one_mul]
+        exact (bloch_mem (ball_norm_le (νs k))).2
+      have hprod_rest :
+          ∏ k ∈ Finset.univ.filter (fun k : Fin n => k ≠ i ∧ k ≠ j),
+            ((ballIsQubit.symm.pull (qs k)).effect * bloch (νs k)).trace =
+          ((∏ k ∈ Finset.univ.filter (fun k : Fin n => k ≠ i ∧ k ≠ j), (qs k).yes (νs k) : ℝ) : ℂ) := by
+        rw [Complex.ofReal_prod]
+        exact Finset.prod_congr rfl fun k _ => trace_effect_bloch (qs k) (νs k)
+      rw [hmask_ij, hmask_rest, mul_one, hprod_rest, Complex.mul_re, Complex.ofReal_re,
+        Complex.ofReal_im, mul_zero, sub_zero]
+    refine ⟨Φ, Real.pi / 2, ωs, hmoves, fun hunc => ?_⟩
+    have hq := hunc (axisQuestion 2) (axisQuestion 0)
+    have heval : ∀ (q r : Question (ball 3)),
+        ((nQubitSystem n).pairJoint i j q r).yes (Φ.flow (Real.pi / 2) ((nQubitSystem n).prod ωs)) =
+          (((ballIsQubit.symm.pull q).effect ⊗ₖ (ballIsQubit.symm.pull r).effect) *
+            (controlledPhase * (bloch (axis 0) ⊗ₖ bloch (axis 0)) * controlledPhase)).trace.re := by
+      intro q r
+      change ((tensorMatrix fun k =>
+            (ballIsQubit.symm.pull
+              (if k = i then q else if k = j then r else Question.always (ball 3))).effect) *
+          (Φ.flow (Real.pi / 2) ((nQubitSystem n).prod ωs) :
+            Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ)).trace.re = _
+      rw [hflow_mat (Real.pi / 2) ωs, trace_tensorMatrix_mul_tensorPairMatrix hij]
+      have hphase : phase controlledPhase (Real.pi / 2) *
+            (bloch (ωs i) ⊗ₖ bloch (ωs j)) * (phase controlledPhase (Real.pi / 2))ᴴ =
+          controlledPhase * (bloch (axis 0) ⊗ₖ bloch (axis 0)) * controlledPhase := by
+        simp only [phase_quarter, conjTranspose_smul, controlledPhase_involution.hermitian,
+          Matrix.smul_mul, Matrix.mul_smul, smul_smul]
+        simp [ωs, x0]
+      have hrest : ∏ k ∈ Finset.univ.filter (fun k : Fin n => k ≠ i ∧ k ≠ j),
+          ((ballIsQubit.symm.pull (if k = i then q else if k = j then r else Question.always (ball 3))).effect *
+            bloch (ωs k)).trace = 1 := by
+        refine Finset.prod_eq_one fun k hk => ?_
+        have hkne := (Finset.mem_filter.1 hk).2
+        rw [ite_eq_right hkne.1, ite_eq_right hkne.2, effect_always_ball, Matrix.one_mul]
+        exact (bloch_mem (ball_norm_le (ωs k))).2
+      simp only [ite_true, hij.symm, ite_false]
+      rw [hphase, hrest, mul_one]
+    rw [heval, heval, heval, effect_axisQuestion 2, effect_axisQuestion 0, effect_always_ball] at hq
+    simp [Matrix.trace, Matrix.mul_apply, Fintype.sum_prod_type, Fin.sum_univ_two, bloch,
+      kroneckerMap_apply, diagonal_apply, Matrix.one_apply, controlledPhase] at hq
+    norm_num at hq
+  exact ⟨hTurns, hPairs, hcl, hrange⟩
 
 theorem ghz3_witness_entangled :
     (nQubitSystem 3).table (mStateEquivQuantumStatesOf (Fin 3 → Fin 2) ghz3State) ∈
       Set.range (nQubitSystem 3).table ∧
     (nQubitSystem 3).table (mStateEquivQuantumStatesOf (Fin 3 → Fin 2) ghz3State) ∉
       (nSeparable 3).states := by
-  sorry
+  refine ⟨⟨mStateEquivQuantumStatesOf (Fin 3 → Fin 2) ghz3State, rfl⟩, fun hmem => ?_⟩
+  let z0 : Fin 3 → Fin 2 := fun _ => 0
+  let z1 : Fin 3 → Fin 2 := fun _ => 1
+  let L : NTable 3 →ₗ[ℝ] ℝ :=
+    { toFun := fun w => (nTableMatrix w z0 z1).re
+      map_add' := fun w₁ w₂ => by rw [nTableMatrix_add]; rfl
+      map_smul' := fun c w => by
+        rw [nTableMatrix_smul, Matrix.smul_apply, smul_eq_mul, Complex.mul_re,
+          Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
+        rfl }
+  have hbound : ∀ w ∈ (nSeparable 3).states, L w ≤ 1 / 8 := fun w hw => by
+    refine nSeparable_induction (p := fun u => L u ≤ 1 / 8)
+      (convex_halfSpace_le L.isLinear (1 / 8)) (fun ωs => ?_) ⟨w, hw⟩
+    have hmat_herm : Matrix.IsHermitian
+        (fun x y : Fin 3 → Fin 2 => ∏ i : Fin 3, bloch (ωs i) (x i) (y i)) :=
+      (posSemidef_tensorMatrix fun i => (bloch_mem (ball_norm_le (ωs i))).1).1
+    have htm : nTableMatrix (tensN fun i => stateRow (ωs i)) =
+        fun x y => ∏ i : Fin 3, bloch (ωs i) (x i) (y i) := by
+      rw [← nMatrixTable_tensor_bloch ωs, nTableMatrix_nMatrixTable hmat_herm]
+    have hnorm_half : ∀ ω : (ball 3).states, ‖bloch ω 0 1‖ ≤ 1 / 2 := fun ω => by
+      have hsq : ‖bloch ω 0 1‖ ^ 2 ≤ (1 / 2 : ℝ) ^ 2 := by
+        rw [← Complex.normSq_eq_norm_sq]
+        have hns : Complex.normSq (bloch ω 0 1) =
+            ((ω : E 3) 0 ^ 2 + (ω : E 3) 1 ^ 2) / 4 := by
+          simp only [bloch, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
+            Matrix.cons_val_one, Complex.normSq_apply, Complex.div_ofNat_re, Complex.div_ofNat_im,
+            Complex.sub_re, Complex.sub_im, Complex.ofReal_re, Complex.ofReal_im, Complex.mul_re,
+            Complex.mul_im, Complex.I_re, Complex.I_im]
+          ring
+        have hn3 := norm_sq_three (ω : E 3)
+        have hle : ‖(ω : E 3)‖ ^ 2 ≤ 1 := by
+          nlinarith [ball_norm_le ω, norm_nonneg (ω : E 3)]
+        rw [hns]
+        nlinarith [sq_nonneg ((ω : E 3) 2)]
+      nlinarith [norm_nonneg (bloch ω 0 1)]
+    change (nTableMatrix (tensN fun i => stateRow (ωs i)) z0 z1).re ≤ 1 / 8
+    rw [htm]
+    have h1 : (∏ i : Fin 3, bloch (ωs i) (z0 i) (z1 i)).re ≤
+        ‖∏ i : Fin 3, bloch (ωs i) (z0 i) (z1 i)‖ := Complex.re_le_norm _
+    have h2 : ‖∏ i : Fin 3, bloch (ωs i) (z0 i) (z1 i)‖ =
+        ∏ i : Fin 3, ‖bloch (ωs i) 0 1‖ := norm_prod _ _
+    have h3 : ∏ i : Fin 3, ‖bloch (ωs i) 0 1‖ ≤ 1 / 8 := by
+      rw [Fin.prod_univ_three]
+      have ha0 := hnorm_half (ωs 0)
+      have ha1 := hnorm_half (ωs 1)
+      have ha2 := hnorm_half (ωs 2)
+      have hb0 := norm_nonneg (bloch (ωs 0) 0 1)
+      have hb1 := norm_nonneg (bloch (ωs 1) 0 1)
+      have hb2 := norm_nonneg (bloch (ωs 2) 0 1)
+      have h01 : ‖bloch (ωs 0) 0 1‖ * ‖bloch (ωs 1) 0 1‖ ≤ 1 / 4 := by nlinarith
+      nlinarith [mul_nonneg hb0 hb1]
+    linarith
+  have hghz_le := hbound _ hmem
+  have hghz_val : L ((nQubitSystem 3).table
+      (mStateEquivQuantumStatesOf (Fin 3 → Fin 2) ghz3State)) = 1 / 2 := by
+    rw [nQubitSystem_table_eq]
+    change (nTableMatrix (nMatrixTable ghz3State.m) z0 z1).re = 1 / 2
+    rw [nTableMatrix_nMatrixTable ghz3State.Hermitian]
+    change (Matrix.vecMulVec ghz3Ket.vec (star ghz3Ket.vec) z0 z1).re = 1 / 2
+    simp only [Matrix.vecMulVec_apply, Pi.star_apply, ghz3Ket, z0, z1, true_or, or_true, ite_true,
+      Complex.star_def, Complex.conj_ofReal, ← Complex.ofReal_mul, Complex.ofReal_re]
+    rw [div_mul_div_comm, one_mul, Real.mul_self_sqrt (by norm_num)]
+  linarith
+
+private theorem ReadByNParts.TurnsPart.parts {n : ℕ} {V V' U : Type*}
+    [AddCommGroup V] [Module ℝ V] [AddCommGroup V'] [Module ℝ V'] [AddCommGroup U] [Module ℝ U]
+    {S : StateSpace V} {S' : StateSpace V'} {P : StateSpace U}
+    {R : ReadByNParts n S P} {i : Fin n} (h : R.TurnsPart i) (e : Fin n → SameStates S S') :
+    (R.parts e).TurnsPart i := by
+  intro ω ω' hω hω'
+  obtain ⟨φ, Φ, t, h1, h2⟩ := h _ _ ((e i).symm.pure hω) ((e i).symm.pure hω')
+  refine ⟨(e i).move φ, Φ, t, ?_, fun t ρ qs => ?_⟩
+  · change φ.flow t ((e i).toEquiv.symm ω) = (e i).toEquiv.symm ω' at h1
+    change (e i).toEquiv (φ.flow t ((e i).toEquiv.symm ω)) = ω'
+    rw [h1, Equiv.apply_symm_apply]
+  · refine (h2 t ρ fun k => (e k).pull (qs k)).trans ?_
+    change (R.joint (Function.update (fun k => (e k).pull (qs k)) i
+        (φ.pull t ((e i).pull (qs i))))).yes ρ =
+      (R.joint (fun k => (e k).pull (Function.update qs i (((e i).move φ).pull t (qs i)) k))).yes ρ
+    congr 2
+    funext k
+    by_cases hk : k = i
+    · subst hk
+      simp only [Function.update_self]
+      ext τ
+      simp [SameStates.pull, Motion.pull, SameStates.move]
+    · simp [hk]
+
+private theorem ReadByNParts.PairInteracts.parts {n : ℕ} {V V' U : Type*}
+    [AddCommGroup V] [Module ℝ V] [AddCommGroup V'] [Module ℝ V'] [AddCommGroup U] [Module ℝ U]
+    {S : StateSpace V} {S' : StateSpace V'} {P : StateSpace U}
+    {R : ReadByNParts n S P} {i j : Fin n} (h : R.PairInteracts i j)
+    (e : Fin n → SameStates S S') :
+    (R.parts e).PairInteracts i j := by
+  obtain ⟨Φ, t, ωs, hmoves, hnot⟩ := h
+  refine ⟨Φ, t, fun k => (e k).toEquiv (ωs k), ?_, ?_⟩
+  · intro s νs qs
+    have hpull_alw : ∀ k, (e k).pull (Question.always S') = Question.always S := fun k =>
+      Question.ext (funext fun _ => rfl)
+    have hprod_eq : (R.parts e).prod νs = R.prod (fun k => (e k).toEquiv.symm (νs k)) := rfl
+    rw [hprod_eq]
+    change (R.joint (fun k => (e k).pull (qs k))).yes
+        (Φ.flow s (R.prod fun k => (e k).toEquiv.symm (νs k))) =
+      (R.joint (fun k => (e k).pull (if k = i ∨ k = j then qs k else Question.always S'))).yes
+        (Φ.flow s (R.prod fun k => (e k).toEquiv.symm (νs k))) *
+      ∏ k ∈ Finset.univ.filter (fun k => k ≠ i ∧ k ≠ j), (qs k).yes (νs k)
+    rw [hmoves s (fun k => (e k).toEquiv.symm (νs k)) (fun k => (e k).pull (qs k))]
+    congr 1
+    · congr 2
+      funext k
+      split_ifs
+      · rfl
+      · exact (hpull_alw k).symm
+    · refine Finset.prod_congr rfl fun k _ => ?_
+      change (qs k).yes ((e k).toEquiv ((e k).toEquiv.symm (νs k))) = (qs k).yes (νs k)
+      rw [Equiv.apply_symm_apply]
+  · intro hunc
+    apply hnot
+    intro q r
+    have h1 := hunc ((e i).symm.pull q) ((e j).symm.pull r)
+    have hpull_alw : ∀ k, (e k).pull (Question.always S') = Question.always S := fun k =>
+      Question.ext (funext fun _ => rfl)
+    have hback : ∀ k (q' : Question S), (e k).pull ((e k).symm.pull q') = q' := fun k q' =>
+      Question.ext (funext fun ω => congrArg q'.yes ((e k).toEquiv.symm_apply_apply ω))
+    have hprod_eq : (R.parts e).prod (fun k => (e k).toEquiv (ωs k)) = R.prod ωs := by
+      change R.prod (fun k => (e k).toEquiv.symm ((e k).toEquiv (ωs k))) = R.prod ωs
+      congr 1
+      funext k
+      exact (e k).toEquiv.symm_apply_apply (ωs k)
+    have hpj : ∀ (q' r' : Question S),
+        ((R.parts e).pairJoint i j ((e i).symm.pull q') ((e j).symm.pull r')).yes
+          (Φ.flow t ((R.parts e).prod fun k => (e k).toEquiv (ωs k))) =
+        (R.pairJoint i j q' r').yes (Φ.flow t (R.prod ωs)) := fun q' r' => by
+      rw [hprod_eq]
+      change (R.joint (fun k => (e k).pull (if k = i then (e i).symm.pull q'
+          else if k = j then (e j).symm.pull r' else Question.always S'))).yes _ = _
+      congr 2
+      funext k
+      split_ifs with hki hkj
+      · subst hki; exact hback k q'
+      · subst hkj; exact hback k r'
+      · exact hpull_alw k
+    have halw_i : Question.always S' = (e i).symm.pull (Question.always S) :=
+      Question.ext (funext fun _ => rfl)
+    have halw_j : Question.always S' = (e j).symm.pull (Question.always S) :=
+      Question.ext (funext fun _ => rfl)
+    rw [hpj q r] at h1
+    conv_rhs at h1 =>
+      arg 1
+      rw [halw_j, hpj q (Question.always S)]
+    conv_rhs at h1 =>
+      arg 2
+      rw [halw_i, hpj (Question.always S) r]
+    exact h1
+
+private theorem dotProduct_single_add_single {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (M : Matrix ι ι ℂ) (a b : ι) :
+    star (Pi.single a (1 : ℂ) + Pi.single b (1 : ℂ)) ⬝ᵥ
+      M *ᵥ (Pi.single a (1 : ℂ) + Pi.single b (1 : ℂ)) =
+      M a a + M a b + M b a + M b b := by
+  simp only [dotProduct, mulVec, Pi.star_apply, Pi.add_apply, star_add, Pi.single_apply,
+    star_ite, star_one, star_zero, add_mul, mul_add, Finset.sum_add_distrib, ite_mul, one_mul,
+    zero_mul, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+  ring
 
 theorem relabeledThreeQubit_witness :
     (∀ i : Fin 3, relabeledThreeQubitSystem.TurnsPart i) ∧
       (∀ i j : Fin 3, i ≠ j → relabeledThreeQubitSystem.PairInteracts i j) ∧
       IsClosed (Set.range relabeledThreeQubitSystem.table) ∧
       Set.range relabeledThreeQubitSystem.table ≠ nQubitTables 3 := by
-  sorry
+  have hw := nQubitSystem_witness 3
+  let ε : Fin 3 → Bool := ![false, true, false]
+  have hrange : Set.range relabeledThreeQubitSystem.table =
+      flipYAtCLM ε ⁻¹' nQubitTables 3 := by
+    ext w
+    constructor
+    · rintro ⟨ρ, rfl⟩
+      change flipYAt ε (relabeledThreeQubitSystem.table ρ) ∈ nQubitTables 3
+      rw [relabeledThreeQubitSystem, relabelY_table, flipYAt_involutive, ← hw.2.2.2]
+      exact ⟨ρ, rfl⟩
+    · intro hmem
+      have hmem' : flipYAt ε w ∈ Set.range (nQubitSystem 3).table := hw.2.2.2.symm ▸ hmem
+      rcases hmem' with ⟨ρ, hρ⟩
+      refine ⟨ρ, ?_⟩
+      rw [relabeledThreeQubitSystem, relabelY_table, hρ, flipYAt_involutive]
+  have hcl : IsClosed (Set.range relabeledThreeQubitSystem.table) := by
+    rw [hrange]
+    exact (isClosed_nQubitTables 3).preimage (flipYAtCLM ε).continuous
+  have hne : Set.range relabeledThreeQubitSystem.table ≠ nQubitTables 3 := by
+    intro heq
+    let a01 : Fin 3 → Fin 2 := ![0, 1, 0]
+    let a10 : Fin 3 → Fin 2 := ![1, 0, 0]
+    have ha_ne : a01 ≠ a10 := by
+      intro h; have := congrFun h 0; simp [a01, a10] at this
+    let c : ℂ := ((Real.sqrt 2 / 2 : ℝ) : ℂ)
+    let ψ : (Fin 3 → Fin 2) → ℂ := fun x => if x = a01 then c else if x = a10 then -c else 0
+    let ρ : Matrix (Fin 3 → Fin 2) (Fin 3 → Fin 2) ℂ := Matrix.vecMulVec ψ (star ψ)
+    have hc2 : c * star c = ((1 / 2 : ℝ) : ℂ) := by
+      simp only [c, Complex.star_def, Complex.conj_ofReal, ← Complex.ofReal_mul]
+      congr 1
+      rw [div_mul_div_comm, Real.mul_self_sqrt (by norm_num)]
+      norm_num
+    have hρ : ρ ∈ (quantum (Fin 3 → Fin 2)).states := by
+      refine ⟨Matrix.PosSemidef.outer_self_conj ψ, ?_⟩
+      simp only [Matrix.trace, Matrix.diag_apply, ρ, Matrix.vecMulVec_apply, Pi.star_apply]
+      have hterm : ∀ x : Fin 3 → Fin 2, ψ x * star (ψ x) =
+          (if x = a01 then ((1 / 2 : ℝ) : ℂ) else 0) +
+            (if x = a10 then ((1 / 2 : ℝ) : ℂ) else 0) := fun x => by
+        by_cases h1 : x = a01
+        · subst h1
+          simp only [ψ, ha_ne, ite_true, ite_false, add_zero]
+          exact hc2
+        · by_cases h2 : x = a10
+          · subst h2
+            simp only [ψ, h1, ite_true, ite_false, zero_add, star_neg, mul_neg, neg_mul, neg_neg]
+            exact hc2
+          · simp [ψ, h1, h2]
+      simp_rw [hterm]
+      rw [Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.sum_ite_eq']
+      simp only [Finset.mem_univ, ite_true]
+      push_cast
+      norm_num
+    have hw_mem : relabeledThreeQubitSystem.table ⟨ρ, hρ⟩ ∈ nQubitTables 3 := by
+      rw [← heq]
+      exact ⟨⟨ρ, hρ⟩, rfl⟩
+    have hpt_eq : relabeledThreeQubitSystem.table ⟨ρ, hρ⟩ =
+        nMatrixTable (partialTransposeAt ε ρ) := by
+      rw [relabeledThreeQubitSystem, relabelY_table, nQubitSystem_table_eq,
+        ← nMatrixTable_partialTransposeAt ε ρ]
+    rw [hpt_eq] at hw_mem
+    rcases hw_mem with ⟨M, hM, hMeq⟩
+    have hpt_eq_M : partialTransposeAt ε ρ = M := by
+      have h := congrArg nTableMatrix hMeq
+      rw [nTableMatrix_nMatrixTable hM.1.1,
+        nTableMatrix_nMatrixTable (partialTransposeAt_isHermitian ε hρ.1.1)] at h
+      exact h.symm
+    have hpsd : (partialTransposeAt ε ρ).PosSemidef := hpt_eq_M ▸ hM.1
+    let e00 : Fin 3 → Fin 2 := ![0, 0, 0]
+    let e11 : Fin 3 → Fin 2 := ![1, 1, 0]
+    let φ : (Fin 3 → Fin 2) → ℂ := Pi.single e00 1 + Pi.single e11 1
+    have hnn := (posSemidef_iff_dotProduct_mulVec.1 hpsd).2 φ
+    have hval : star φ ⬝ᵥ partialTransposeAt ε ρ *ᵥ φ = -1 := by
+      rw [dotProduct_single_add_single]
+      have h1 : (fun i : Fin 3 => if ε i then e00 i else e00 i) = e00 := by
+        funext i; fin_cases i <;> rfl
+      have h2 : (fun i : Fin 3 => if ε i then e11 i else e00 i) = a01 := by
+        funext i; fin_cases i <;> rfl
+      have h3 : (fun i : Fin 3 => if ε i then e00 i else e11 i) = a10 := by
+        funext i; fin_cases i <;> rfl
+      have h4 : (fun i : Fin 3 => if ε i then e11 i else e11 i) = e11 := by
+        funext i; fin_cases i <;> rfl
+      have he00_1 : e00 ≠ a01 := fun h => by have := congrFun h 1; simp [e00, a01] at this
+      have he00_2 : e00 ≠ a10 := fun h => by have := congrFun h 0; simp [e00, a10] at this
+      have he11_1 : e11 ≠ a01 := fun h => by have := congrFun h 0; simp [e11, a01] at this
+      have he11_2 : e11 ≠ a10 := fun h => by have := congrFun h 1; simp [e11, a10] at this
+      simp only [partialTransposeAt, h1, h2, h3, h4, ρ, Matrix.vecMulVec_apply, Pi.star_apply,
+        ψ, he00_1, he00_2, he11_1, he11_2, ha_ne, ha_ne.symm, ite_true, ite_false, star_neg,
+        mul_neg, neg_mul, hc2]
+      push_cast
+      norm_num
+    rw [hval] at hnn
+    have hre := (Complex.nonneg_iff.1 hnn).1
+    norm_num at hre
+  exact ⟨fun i => (hw.1 i).parts _, fun i j hij => (hw.2.1 i j hij).parts _, hcl, hne⟩
 
 theorem oddTriangleBadMatrix_negative_chance :
     evN (fun _ => one + hat (axis 2)) (nMatrixTable oddTriangleBadMatrix) = -4 := by
@@ -6741,12 +7434,606 @@ theorem oddTriangleBadMatrix_negative_chance :
     dsimp only [oddTriangleBadMatrix, ρ0, U1, U2, swapMat, U3, U4]
   rw [hdef, hres]
 
+private theorem nSeparableSystem_table_eq {n : ℕ} (ρ : (nSeparable n).states) :
+    (nSeparableSystem n).table ρ = (ρ : NTable n) := by
+  funext α
+  simp only [ReadByNParts.table, nSeparableSystem, nSeparableJoint, evN_apply, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  have hterm : ∀ β : Fin n → Option (Fin 3),
+      ∑ b : Fin n → Bool, (∏ i : Fin n, choiceCoeff (α i) (b i)) *
+        ((∏ i : Fin n, rowOf (choiceQ (α i) (b i)) (β i)) * (ρ : NTable n) β) =
+      if β = α then (ρ : NTable n) α else 0 := fun β => by
+    have h1 : ∀ b : Fin n → Bool,
+        (∏ i : Fin n, choiceCoeff (α i) (b i)) *
+          ((∏ i : Fin n, rowOf (choiceQ (α i) (b i)) (β i)) * (ρ : NTable n) β) =
+        (∏ i : Fin n, choiceCoeff (α i) (b i) * rowOf (choiceQ (α i) (b i)) (β i)) *
+          (ρ : NTable n) β :=
+      fun b => by rw [← mul_assoc, ← Finset.prod_mul_distrib]
+    simp_rw [h1]
+    rw [← Finset.sum_mul,
+      ← Fintype.prod_sum (fun i b => choiceCoeff (α i) b * rowOf (choiceQ (α i) b) (β i))]
+    simp_rw [choice_row_sum]
+    by_cases hβα : β = α
+    · subst hβα; simp
+    · rw [ite_eq_right hβα]
+      have hex : ∃ i : Fin n, β i ≠ α i := by
+        by_contra hall
+        push Not at hall
+        exact hβα (funext hall)
+      obtain ⟨i, hi⟩ := hex
+      rw [Finset.prod_eq_zero (Finset.mem_univ i) (by simp [hi]), zero_mul]
+  simp_rw [hterm]
+  rw [Finset.sum_eq_single α]
+  · simp
+  · intro β _ hβα; simp [hβα]
+  · intro hα; exact absurd (Finset.mem_univ α) hα
+
+private theorem nSeparable_eq {n : ℕ} {f g : NTable n →ₗ[ℝ] ℝ}
+    (h : ∀ ωs : Fin n → (ball 3).states,
+      f (tensN fun i => stateRow (ωs i)) = g (tensN fun i => stateRow (ωs i)))
+    (ρ : (nSeparable n).states) :
+    f (ρ : NTable n) = g (ρ : NTable n) :=
+  nSeparable_induction (p := fun w => f w = g w) (LinearMap.eqLocus f g).convex h ρ
+
+private noncomputable def turnCoord {n : ℕ} (i : Fin n) (L : E 3 →ₗ[ℝ] E 3) :
+    NTable n →ₗ[ℝ] NTable n where
+  toFun w α := turnRow L (fun o => w (Function.update α i o)) (α i)
+  map_add' w₁ w₂ := funext fun α => by
+    have h : (fun o => (w₁ + w₂) (Function.update α i o)) =
+        (fun o => w₁ (Function.update α i o)) + (fun o => w₂ (Function.update α i o)) := rfl
+    rw [h, map_add]
+    rfl
+  map_smul' c w := funext fun α => by
+    have h : (fun o => (c • w) (Function.update α i o)) =
+        c • (fun o => w (Function.update α i o)) := rfl
+    rw [h, map_smul]
+    rfl
+
+private theorem turnCoord_tensN {n : ℕ} (i : Fin n) (L : E 3 →ₗ[ℝ] E 3)
+    (ζ : Fin n → Row (Fin 3)) :
+    turnCoord i L (tensN ζ) = tensN (Function.update ζ i (turnRow L (ζ i))) := by
+  funext α
+  change turnRow L (fun o => tensN ζ (Function.update α i o)) (α i) =
+    ∏ k : Fin n, Function.update ζ i (turnRow L (ζ i)) k (α k)
+  let c : ℝ := ∏ k ∈ Finset.univ.erase i, ζ k (α k)
+  have hrow : (fun o => tensN ζ (Function.update α i o)) = c • ζ i := funext fun o => by
+    simp only [tensN, Pi.smul_apply, smul_eq_mul, c]
+    rw [← Finset.mul_prod_erase Finset.univ (fun k => ζ k (Function.update α i o k))
+      (Finset.mem_univ i), mul_comm]
+    congr 1
+    · refine Finset.prod_congr rfl fun k hk => ?_
+      rw [Function.update_of_ne (Finset.mem_erase.1 hk).1]
+    · simp
+  rw [hrow, map_smul, Pi.smul_apply, smul_eq_mul,
+    ← Finset.mul_prod_erase Finset.univ
+      (fun k => Function.update ζ i (turnRow L (ζ i)) k (α k)) (Finset.mem_univ i),
+    Function.update_self, mul_comm]
+  congr 1
+  refine Finset.prod_congr rfl fun k hk => ?_
+  rw [Function.update_of_ne (Finset.mem_erase.1 hk).1]
+
+private theorem turnCoord_id {n : ℕ} (i : Fin n) (w : NTable n) :
+    turnCoord i LinearMap.id w = w := by
+  funext α
+  change turnRow LinearMap.id (fun o => w (Function.update α i o)) (α i) = w α
+  rw [turnRow_id, Function.update_eq_self]
+
+private theorem turnCoord_comp {n : ℕ} (i : Fin n) (L M : E 3 →ₗ[ℝ] E 3) (w : NTable n) :
+    turnCoord i L (turnCoord i M w) = turnCoord i (L ∘ₗ M) w := by
+  funext α
+  change turnRow L (fun o => turnRow M (fun o' => w (Function.update (Function.update α i o) i o'))
+      (Function.update α i o i)) (α i) =
+    turnRow (L ∘ₗ M) (fun o => w (Function.update α i o)) (α i)
+  have hinner : (fun o => turnRow M (fun o' => w (Function.update (Function.update α i o) i o'))
+      (Function.update α i o i)) = turnRow M (fun o' => w (Function.update α i o')) := funext fun o => by
+    simp only [Function.update_idem, Function.update_self]
+  rw [hinner, turnRow_comp]
+
+private theorem mapsTo_nSeparable {n : ℕ} (M : NTable n →ₗ[ℝ] NTable n)
+    (h : ∀ ωs : Fin n → (ball 3).states,
+      M (tensN fun k => stateRow (ωs k)) ∈ (nSeparable n).states) :
+    ∀ w ∈ (nSeparable n).states, M w ∈ (nSeparable n).states := fun w hw =>
+  nSeparable_induction (p := fun u => M u ∈ (nSeparable n).states)
+    ((nSeparable n).convex.linear_preimage M) h ⟨w, hw⟩
+
+private noncomputable def nSeparableRotation {n : ℕ} (i : Fin n) {e f : E 3}
+    (he : ‖e‖ = 1) (hf : ‖f‖ = 1) (hef : inner ℝ e f = 0) : Motion (nSeparable n) :=
+  linearMotion (fun t => turnCoord i (rotate e f t))
+    (fun t => mapsTo_nSeparable _ fun ωs => by
+      rw [turnCoord_tensN, turnRow_rotate he hf hef]
+      refine subset_convexHull ℝ _
+        ⟨Function.update ωs i ((ballRotation he hf hef).flow t (ωs i)), ?_⟩
+      congr 1
+      funext k
+      by_cases hk : k = i
+      · subst hk; simp
+      · simp [hk])
+    (fun w => by rw [rotate_zero_eq, turnCoord_id])
+    (fun s t w => by rw [rotate_add_eq he hf hef, turnCoord_comp])
+    (fun w => continuous_pi fun α =>
+      (continuous_apply (α i)).comp (continuous_turnRow fun o => w (Function.update α i o)))
+
+private theorem movesPart_nSeparableRotation {n : ℕ} (i : Fin n) {e f : E 3}
+    (he : ‖e‖ = 1) (hf : ‖f‖ = 1) (hef : inner ℝ e f = 0) :
+    (nSeparableSystem n).MovesPart i (ballRotation he hf hef)
+      (nSeparableRotation i he hf hef) := by
+  intro t ρ qs
+  refine nSeparable_eq
+    (f := (evN fun k => rowOf (qs k)).toLinearMap ∘ₗ turnCoord i (rotate e f t))
+    (g := (evN fun k => rowOf (Function.update qs i ((ballRotation he hf hef).pull t (qs i)) k)).toLinearMap)
+    (fun ωs => ?_) ρ
+  change evN (fun k => rowOf (qs k)) (turnCoord i (rotate e f t) (tensN fun k => stateRow (ωs k))) =
+    evN (fun k => rowOf (Function.update qs i ((ballRotation he hf hef).pull t (qs i)) k))
+      (tensN fun k => stateRow (ωs k))
+  rw [turnCoord_tensN, evN_tensN, evN_tensN]
+  refine Finset.prod_congr rfl fun k _ => ?_
+  by_cases hk : k = i
+  · subst hk
+    simp only [Function.update_self]
+    rw [turnRow_rotate he hf hef, ← rowOf_spec, ← rowOf_spec]
+    rfl
+  · simp [hk]
+
+private def pairIdx {n : ℕ} (i j : Fin n) (a : Fin 3) : Fin n → Option (Fin 3) :=
+  Function.update (Function.update (fun _ => none) i (some a)) j (some a)
+
+private noncomputable def corrFunc {n : ℕ} (i j : Fin n) (s : Bool) : NTable n →L[ℝ] ℝ :=
+  (ContinuousLinearMap.proj (pairIdx i j 0) : NTable n →L[ℝ] ℝ) +
+    (if s then (-1 : ℝ) else 1) •
+      (ContinuousLinearMap.proj (pairIdx i j 1) : NTable n →L[ℝ] ℝ) +
+    (ContinuousLinearMap.proj (pairIdx i j 2) : NTable n →L[ℝ] ℝ)
+
+private theorem corrFunc_apply {n : ℕ} (i j : Fin n) (s : Bool) (w : NTable n) :
+    corrFunc i j s w =
+      w (pairIdx i j 0) + (if s then -1 else 1) * w (pairIdx i j 1) + w (pairIdx i j 2) := by
+  cases s <;> simp [corrFunc]
+
+private theorem corrFunc_ge_neg_one_of_mem_closure {n : ℕ} {i j : Fin n} (hij : i ≠ j)
+    (s : Bool) {w : NTable n} (hw : w ∈ closure (Set.range (nSeparableSystem n).table)) :
+    -1 ≤ corrFunc i j s w := by
+  have hcl : IsClosed {u : NTable n | -1 ≤ corrFunc i j s u} :=
+    isClosed_le continuous_const (corrFunc i j s).continuous
+  have hsub : Set.range (nSeparableSystem n).table ⊆ {u : NTable n | -1 ≤ corrFunc i j s u} := by
+    rintro _ ⟨ρ, rfl⟩
+    rw [nSeparableSystem_table_eq]
+    refine nSeparable_induction (p := fun u => -1 ≤ corrFunc i j s u)
+      (convex_halfSpace_ge (corrFunc i j s).toLinearMap.isLinear (-1)) (fun ωs => ?_) ρ
+    have hcoord : ∀ a : Fin 3,
+        tensN (fun k => stateRow (ωs k)) (pairIdx i j a) =
+          (ωs i : E 3) a * (ωs j : E 3) a := fun a => by
+      simp only [tensN]
+      rw [← Finset.mul_prod_erase Finset.univ (fun k => stateRow (ωs k) (pairIdx i j a k))
+        (Finset.mem_univ i)]
+      have hjmem : j ∈ Finset.univ.erase i := Finset.mem_erase.2 ⟨hij.symm, Finset.mem_univ j⟩
+      rw [← Finset.mul_prod_erase (Finset.univ.erase i)
+        (fun k => stateRow (ωs k) (pairIdx i j a k)) hjmem, ← mul_assoc]
+      have hi_val : stateRow (ωs i) (pairIdx i j a i) = (ωs i : E 3) a := by
+        simp [pairIdx, hij, stateRow, one, hat]
+      have hj_val : stateRow (ωs j) (pairIdx i j a j) = (ωs j : E 3) a := by
+        simp [pairIdx, stateRow, one, hat]
+      have hrest : ∏ k ∈ (Finset.univ.erase i).erase j, stateRow (ωs k) (pairIdx i j a k) = 1 :=
+        Finset.prod_eq_one fun k hk => by
+          have hkj : k ≠ j := (Finset.mem_erase.1 hk).1
+          have hki : k ≠ i := (Finset.mem_erase.1 (Finset.mem_erase.1 hk).2).1
+          simp [pairIdx, hki, hkj, stateRow, one, hat]
+      rw [hi_val, hj_val, hrest, mul_one]
+    rw [corrFunc_apply, hcoord 0, hcoord 1, hcoord 2]
+    let v : E 3 := if s then reflectYVec (ωs j) else (ωs j : E 3)
+    have hv_norm : ‖v‖ ≤ 1 := by
+      cases s
+      · exact ball_norm_le (ωs j)
+      · dsimp only [v]
+        simp only [ite_true]
+        have hsq : ‖reflectYVec (ωs j)‖ ^ 2 = ‖(ωs j : E 3)‖ ^ 2 := by
+          rw [norm_sq_three, norm_sq_three]
+          simp [reflectYVec]
+        have hneq : ‖reflectYVec (ωs j)‖ = ‖(ωs j : E 3)‖ :=
+          (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).1 hsq
+        rw [hneq]
+        exact ball_norm_le (ωs j)
+    have hinner : (ωs i : E 3) 0 * (ωs j : E 3) 0 +
+        (if s then -1 else 1) * ((ωs i : E 3) 1 * (ωs j : E 3) 1) +
+        (ωs i : E 3) 2 * (ωs j : E 3) 2 = inner ℝ (ωs i : E 3) v := by
+      rw [PiLp.inner_apply, Fin.sum_univ_three]
+      cases s <;> (simp [v, reflectYVec]; ring)
+    rw [hinner]
+    have hcs : |inner ℝ (ωs i : E 3) v| ≤ ‖(ωs i : E 3)‖ * ‖v‖ := abs_real_inner_le_norm _ _
+    have hmul : ‖(ωs i : E 3)‖ * ‖v‖ ≤ 1 := by
+      nlinarith [ball_norm_le (ωs i), hv_norm, norm_nonneg (ωs i : E 3), norm_nonneg v]
+    linarith [(abs_le.1 hcs).1]
+  exact closure_minimal hsub hcl hw
+
+private noncomputable def singletPsi {n : ℕ} (i j : Fin n) : (Fin n → Fin 2) → ℂ :=
+  let c : ℂ := ((Real.sqrt 2 / 2 : ℝ) : ℂ)
+  fun x =>
+    if x = Function.update (fun _ => 0) j 1 then c
+    else if x = Function.update (fun _ => 0) i 1 then -c
+    else 0
+
+private noncomputable def singletMat {n : ℕ} (i j : Fin n) :
+    Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ :=
+  Matrix.vecMulVec (singletPsi i j) (star (singletPsi i j))
+
+private theorem singletMat_mem {n : ℕ} {i j : Fin n} (hij : i ≠ j) :
+    singletMat i j ∈ (quantum (Fin n → Fin 2)).states := by
+  let x01 : Fin n → Fin 2 := Function.update (fun _ => 0) j 1
+  let x10 : Fin n → Fin 2 := Function.update (fun _ => 0) i 1
+  have hxne : x01 ≠ x10 := by
+    intro h
+    have := congrFun h i
+    simp [x01, x10, hij] at this
+  have hc2 : ((Real.sqrt 2 / 2 : ℝ) : ℂ) * star ((Real.sqrt 2 / 2 : ℝ) : ℂ) =
+      ((1 / 2 : ℝ) : ℂ) := by
+    simp only [Complex.star_def, Complex.conj_ofReal, ← Complex.ofReal_mul]
+    congr 1
+    rw [div_mul_div_comm, Real.mul_self_sqrt (by norm_num)]
+    norm_num
+  refine ⟨Matrix.PosSemidef.outer_self_conj (singletPsi i j), ?_⟩
+  simp only [Matrix.trace, Matrix.diag_apply, singletMat, Matrix.vecMulVec_apply, Pi.star_apply]
+  have hterm : ∀ x : Fin n → Fin 2, singletPsi i j x * star (singletPsi i j x) =
+      (if x = x01 then ((1 / 2 : ℝ) : ℂ) else 0) +
+        (if x = x10 then ((1 / 2 : ℝ) : ℂ) else 0) := fun x => by
+    by_cases h1 : x = x01
+    · subst h1
+      simp only [singletPsi, x01, x10, hxne, ite_true, ite_false, add_zero]
+      exact hc2
+    · by_cases h2 : x = x10
+      · subst h2
+        simp only [singletPsi, x01, x10, h1, ite_true, ite_false, zero_add, star_neg, mul_neg,
+          neg_mul, neg_neg]
+        exact hc2
+      · simp [singletPsi, x01, x10, h1, h2]
+  simp_rw [hterm]
+  rw [Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.sum_ite_eq']
+  simp only [Finset.mem_univ, ite_true]
+  push_cast
+  norm_num
+
+private theorem singletMat_pairIdx {n : ℕ} {i j : Fin n} (hij : i ≠ j) (a : Fin 3) :
+    nMatrixTable (singletMat i j) (pairIdx i j a) = -1 := by
+  let x01 : Fin n → Fin 2 := Function.update (fun _ => 0) j 1
+  let x10 : Fin n → Fin 2 := Function.update (fun _ => 0) i 1
+  have hxne : x01 ≠ x10 := by
+    intro h
+    have := congrFun h i
+    simp [x01, x10, hij] at this
+  let c : ℂ := ((Real.sqrt 2 / 2 : ℝ) : ℂ)
+  have hpsi : singletPsi i j = c • Pi.single x01 1 + (-c) • Pi.single x10 1 := funext fun x => by
+    by_cases h1 : x = x01
+    · subst h1; simp [singletPsi, x01, x10, hxne, c]
+    · by_cases h2 : x = x10
+      · subst h2; simp [singletPsi, x01, x10, h1, c]
+      · simp [singletPsi, x01, x10, h1, h2, c]
+  have htr : (pauliProd (pairIdx i j a) * singletMat i j).trace =
+      star (singletPsi i j) ⬝ᵥ pauliProd (pairIdx i j a) *ᵥ singletPsi i j := by
+    simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, singletMat, Matrix.vecMulVec_apply,
+      dotProduct, mulVec, Pi.star_apply, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => by ring
+  have hc2 : star c * c = ((1 / 2 : ℝ) : ℂ) := by
+    simp only [c, Complex.star_def, Complex.conj_ofReal, ← Complex.ofReal_mul]
+    congr 1
+    rw [div_mul_div_comm, Real.mul_self_sqrt (by norm_num)]
+    norm_num
+  have hquad : ∀ A : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ,
+      star (singletPsi i j) ⬝ᵥ A *ᵥ singletPsi i j =
+        ((1 / 2 : ℝ) : ℂ) * (A x01 x01 - A x01 x10 - A x10 x01 + A x10 x10) := fun A => by
+    rw [hpsi]
+    simp only [dotProduct, mulVec, Pi.star_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
+      star_add, star_neg, Pi.single_apply, star_ite, star_zero, mul_ite, ite_mul, mul_one,
+      mul_zero, zero_mul, add_mul, mul_add, Finset.sum_add_distrib, Finset.sum_ite_eq',
+      Finset.mem_univ, ite_true]
+    linear_combination (A x01 x01 - A x01 x10 - A x10 x01 + A x10 x10) * hc2
+  have hpp : ∀ (x y : Fin n → Fin 2),
+      (∀ k : Fin n, k ≠ i → k ≠ j → x k = 0 ∧ y k = 0) →
+      pauliProd (pairIdx i j a) x y =
+        pauli (some a) (x i) (y i) * pauli (some a) (x j) (y j) := fun x y h0 => by
+    simp only [pauliProd]
+    rw [← Finset.mul_prod_erase Finset.univ (fun k => pauli (pairIdx i j a k) (x k) (y k))
+      (Finset.mem_univ i)]
+    have hjmem : j ∈ Finset.univ.erase i := Finset.mem_erase.2 ⟨hij.symm, Finset.mem_univ j⟩
+    rw [← Finset.mul_prod_erase (Finset.univ.erase i)
+      (fun k => pauli (pairIdx i j a k) (x k) (y k)) hjmem, ← mul_assoc]
+    have hi_val : pairIdx i j a i = some a := by simp [pairIdx, hij]
+    have hj_val : pairIdx i j a j = some a := by simp [pairIdx]
+    have hrest : ∏ k ∈ (Finset.univ.erase i).erase j, pauli (pairIdx i j a k) (x k) (y k) = 1 :=
+      Finset.prod_eq_one fun k hk => by
+        have hkj : k ≠ j := (Finset.mem_erase.1 hk).1
+        have hki : k ≠ i := (Finset.mem_erase.1 (Finset.mem_erase.1 hk).2).1
+        have hk0 := h0 k hki hkj
+        simp [pairIdx, hki, hkj, hk0.1, hk0.2, pauli]
+    rw [hi_val, hj_val, hrest, mul_one]
+  have h0_01_01 : ∀ k, k ≠ i → k ≠ j → x01 k = 0 ∧ x01 k = 0 := fun k _ hkj => by
+    simp [x01, hkj]
+  have h0_01_10 : ∀ k, k ≠ i → k ≠ j → x01 k = 0 ∧ x10 k = 0 := fun k hki hkj => by
+    simp [x01, x10, hki, hkj]
+  have h0_10_01 : ∀ k, k ≠ i → k ≠ j → x10 k = 0 ∧ x01 k = 0 := fun k hki hkj => by
+    simp [x01, x10, hki, hkj]
+  have h0_10_10 : ∀ k, k ≠ i → k ≠ j → x10 k = 0 ∧ x10 k = 0 := fun k hki _ => by
+    simp [x10, hki]
+  have hxi01 : x01 i = 0 := by simp [x01, hij]
+  have hxj01 : x01 j = 1 := by simp [x01]
+  have hxi10 : x10 i = 1 := by simp [x10]
+  have hxj10 : x10 j = 0 := by simp [x10, hij.symm]
+  simp only [nMatrixTable, htr, hquad, hpp x01 x01 h0_01_01, hpp x01 x10 h0_01_10,
+    hpp x10 x01 h0_10_01, hpp x10 x10 h0_10_10, hxi01, hxj01, hxi10, hxj10]
+  fin_cases a <;> (simp [pauli]; norm_num)
+
+private theorem corrFunc_flipYAt_singletMat {n : ℕ} {i j : Fin n} (hij : i ≠ j)
+    (ε : Fin n → Bool) :
+    corrFunc i j (xor (ε i) (ε j)) (flipYAt ε (nMatrixTable (singletMat i j))) = -3 := by
+  have hflip0 : flipYAt ε (nMatrixTable (singletMat i j)) (pairIdx i j 0) = -1 := by
+    simp only [flipYAt]
+    have h1 : (∏ k : Fin n, if ε k = true ∧ pairIdx i j 0 k = some (1 : Fin 3) then (-1 : ℝ) else 1) = 1 :=
+      Finset.prod_eq_one fun k _ => by
+        by_cases hkj : k = j
+        · subst hkj; simp [pairIdx]
+        · by_cases hki : k = i
+          · subst hki; simp [pairIdx, hij]
+          · simp [pairIdx, hki, hkj]
+    rw [h1, one_mul, singletMat_pairIdx hij 0]
+  have hflip2 : flipYAt ε (nMatrixTable (singletMat i j)) (pairIdx i j 2) = -1 := by
+    simp only [flipYAt]
+    have h1 : (∏ k : Fin n, if ε k = true ∧ pairIdx i j 2 k = some (1 : Fin 3) then (-1 : ℝ) else 1) = 1 :=
+      Finset.prod_eq_one fun k _ => by
+        by_cases hkj : k = j
+        · subst hkj; simp [pairIdx]
+        · by_cases hki : k = i
+          · subst hki; simp [pairIdx, hij]
+          · simp [pairIdx, hki, hkj]
+    rw [h1, one_mul, singletMat_pairIdx hij 2]
+  have hflip1 : flipYAt ε (nMatrixTable (singletMat i j)) (pairIdx i j 1) =
+      if xor (ε i) (ε j) then 1 else -1 := by
+    simp only [flipYAt]
+    rw [← Finset.mul_prod_erase Finset.univ
+      (fun k : Fin n => if ε k = true ∧ pairIdx i j 1 k = some (1 : Fin 3) then (-1 : ℝ) else 1)
+      (Finset.mem_univ i)]
+    have hjmem : j ∈ Finset.univ.erase i := Finset.mem_erase.2 ⟨hij.symm, Finset.mem_univ j⟩
+    rw [← Finset.mul_prod_erase (Finset.univ.erase i)
+      (fun k : Fin n => if ε k = true ∧ pairIdx i j 1 k = some (1 : Fin 3) then (-1 : ℝ) else 1)
+      hjmem, ← mul_assoc]
+    have hrest : ∏ k ∈ (Finset.univ.erase i).erase j,
+        (if ε k = true ∧ pairIdx i j 1 k = some (1 : Fin 3) then (-1 : ℝ) else 1) = 1 :=
+      Finset.prod_eq_one fun k hk => by
+        have hkj : k ≠ j := (Finset.mem_erase.1 hk).1
+        have hki : k ≠ i := (Finset.mem_erase.1 (Finset.mem_erase.1 hk).2).1
+        simp [pairIdx, hki, hkj]
+    rw [hrest, mul_one, singletMat_pairIdx hij 1]
+    have hi1 : pairIdx i j 1 i = some (1 : Fin 3) := by simp [pairIdx, hij]
+    have hj1 : pairIdx i j 1 j = some (1 : Fin 3) := by simp [pairIdx]
+    rw [hi1, hj1]
+    cases ε i <;> cases ε j <;> norm_num
+  rw [corrFunc_apply, hflip0, hflip1, hflip2]
+  cases xor (ε i) (ε j) <;> norm_num
+
+private theorem phase_XY_to_singletMat {n : ℕ} {i j : Fin n} (hij : i ≠ j) :
+    let H := embedPairMatrix i j (pauli (some 0) ⊗ₖ pauli (some 1))
+    let M0 : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ :=
+      tensorMatrix fun k => bloch (if k = j then -axis 2 else axis 2)
+    phase H (-(Real.pi / 4)) * M0 * (phase H (-(Real.pi / 4)))ᴴ = singletMat i j := by
+  intro H M0
+  let x01 : Fin n → Fin 2 := Function.update (fun _ => 0) j 1
+  let x10 : Fin n → Fin 2 := Function.update (fun _ => 0) i 1
+  have hxne : x01 ≠ x10 := by
+    intro h
+    have := congrFun h i
+    simp [x01, x10, hij] at this
+  let e01 : (Fin n → Fin 2) → ℂ := Pi.single x01 1
+  have hbl_pos : ∀ a b : Fin 2, bloch (axis 2) a b = if a = 0 ∧ b = 0 then (1 : ℂ) else 0 := by
+    intro a b; fin_cases a <;> fin_cases b <;> (apply Complex.ext <;> simp [bloch, axis])
+  have hbl_neg : ∀ a b : Fin 2, bloch (-axis 2) a b = if a = 1 ∧ b = 1 then (1 : ℂ) else 0 := by
+    intro a b; fin_cases a <;> fin_cases b <;> (apply Complex.ext <;> simp [bloch, axis])
+  have hM0 : M0 = Matrix.vecMulVec e01 (star e01) := by
+    ext x y
+    simp only [M0, tensorMatrix, Matrix.vecMulVec_apply, e01, Pi.star_apply, Pi.single_apply]
+    by_cases hxy : x = x01 ∧ y = x01
+    · rw [ite_eq_left hxy.1, ite_eq_left hxy.2, star_one, mul_one]
+      refine Finset.prod_eq_one fun k _ => ?_
+      rw [hxy.1, hxy.2]
+      by_cases hkj : k = j
+      · subst hkj; simp [x01, hbl_neg]
+      · simp [x01, hkj, hbl_pos]
+    · have hex : ∃ k : Fin n,
+          bloch (if k = j then -axis 2 else axis 2) (x k) (y k) = 0 := by
+        by_contra hall
+        push Not at hall
+        apply hxy
+        constructor <;> funext k
+        · have hk := hall k
+          by_cases hkj : k = j
+          · subst hkj; simp [hbl_neg] at hk; simp [x01, hk.1]
+          · simp [hkj, hbl_pos] at hk; simp [x01, hkj, hk.1]
+        · have hk := hall k
+          by_cases hkj : k = j
+          · subst hkj; simp [hbl_neg] at hk; simp [x01, hk.2]
+          · simp [hkj, hbl_pos] at hk; simp [x01, hkj, hk.2]
+      obtain ⟨k, hk⟩ := hex
+      rw [Finset.prod_eq_zero (Finset.mem_univ k) hk]
+      by_cases hx : x = x01
+      · have hy : y ≠ x01 := fun hy => hxy ⟨hx, hy⟩
+        simp [hx, hy]
+      · simp [hx]
+  have hconj_vec : ∀ (U : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ) (v : (Fin n → Fin 2) → ℂ),
+      U * Matrix.vecMulVec v (star v) * Uᴴ = Matrix.vecMulVec (U *ᵥ v) (star (U *ᵥ v)) := fun U v => by
+    ext x y
+    simp only [Matrix.mul_apply, Matrix.vecMulVec_apply, conjTranspose_apply, Pi.star_apply,
+      mulVec, dotProduct, star_sum, star_mul', Finset.sum_mul, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
+  have hUe : phase H (-(Real.pi / 4)) *ᵥ e01 = singletPsi i j := funext fun x => by
+    have hmul : (phase H (-(Real.pi / 4)) *ᵥ e01) x = phase H (-(Real.pi / 4)) x x01 := by
+      simp [mulVec, dotProduct, e01, Pi.single_apply]
+    rw [hmul]
+    simp only [phase, Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul,
+      Real.cos_neg, Real.sin_neg, Real.cos_pi_div_four, Real.sin_pi_div_four, H, embedPairMatrix,
+      Matrix.kroneckerMap_apply, singletPsi]
+    have hxi01 : x01 i = 0 := by simp [x01, hij]
+    have hxj01 : x01 j = 1 := by simp [x01]
+    rw [hxi01, hxj01]
+    by_cases hx1 : x = x01
+    · subst hx1
+      have hrest : ∀ k : Fin n, k ≠ i → k ≠ j → x01 k = x01 k := fun _ _ _ => rfl
+      rw [ite_eq_left rfl, ite_eq_left hrest, hxi01, hxj01, ite_eq_left rfl]
+      simp [pauli]
+    · by_cases hx2 : x = x10
+      · subst hx2
+        have hrest : ∀ k : Fin n, k ≠ i → k ≠ j → x10 k = x01 k := fun k hki hkj => by
+          simp [x10, x01, hki, hkj]
+        have hxi10 : x10 i = 1 := by simp [x10]
+        have hxj10 : x10 j = 0 := by simp [x10, hij.symm]
+        rw [ite_eq_right hx1, ite_eq_left hrest, hxi10, hxj10, ite_eq_right hx1, ite_eq_left rfl]
+        simp only [pauli, Option.elim, Matrix.cons_val_zero, Matrix.cons_val_one,
+          Matrix.of_apply, Matrix.cons_val', mul_zero, zero_add, one_mul, Complex.ofReal_neg,
+          neg_mul, mul_neg, neg_neg]
+        linear_combination ((Real.sqrt 2 / 2 : ℝ) : ℂ) * Complex.I_mul_I
+      · rw [ite_eq_right hx1, ite_eq_right hx1, ite_eq_right hx2, mul_zero, zero_add]
+        by_cases hrest : ∀ k : Fin n, k ≠ i → k ≠ j → x k = x01 k
+        · rw [ite_eq_left hrest]
+          have hpair : ¬(x i = 1 ∧ x j = 0) := by
+            intro hp
+            apply hx2
+            funext k
+            by_cases hki : k = i
+            · subst hki; simp [x10, hp.1]
+            · by_cases hkj : k = j
+              · subst hkj; simp [x10, hij.symm, hp.2]
+              · have hk := hrest k hki hkj
+                dsimp only [x01] at hk
+                dsimp only [x10]
+                rw [Function.update_of_ne hkj] at hk
+                rw [Function.update_of_ne hki]
+                exact hk
+          have hpx : pauli (some 0) (x i) 0 * pauli (some 1) (x j) 1 = 0 := by
+            rcases Fin.exists_fin_two.1 ⟨x i, rfl⟩ with hxi | hxi <;>
+              rcases Fin.exists_fin_two.1 ⟨x j, rfl⟩ with hxj | hxj
+            all_goals simp [hxi, hxj, pauli] at hpair ⊢
+          rw [hpx, mul_zero]
+        · rw [ite_eq_right hrest, mul_zero]
+  rw [hM0, hconj_vec, hUe]
+  rfl
+
 theorem nSeparableSystem_noninteracting_counterexample {n : ℕ} (hn : 2 ≤ n) :
     (∀ i : Fin n, (nSeparableSystem n).TurnsPart i) ∧
       (∀ i j : Fin n, i ≠ j → ¬(nSeparableSystem n).PairInteracts i j) ∧
       (∀ ε : Fin n → Bool,
         closure (Set.range (relabelY ε (nSeparableSystem n)).table) ≠ nQubitTables n) := by
-  sorry
+  have hTurns : ∀ i : Fin n, (nSeparableSystem n).TurnsPart i := fun i ω ω' hω hω' => by
+    have h := ball_norm_eq_one_of_pure (by norm_num) hω
+    obtain ⟨f, t, hf, hef, ht⟩ := exists_rotation (by norm_num : 2 ≤ 3) h
+      (ball_norm_eq_one_of_pure (by norm_num) hω')
+    exact ⟨_, _, t, Subtype.ext ht, movesPart_nSeparableRotation i h hf hef⟩
+  have hNoInt : ∀ i j : Fin n, i ≠ j → ¬(nSeparableSystem n).PairInteracts i j := fun i j hij hInt => by
+    obtain ⟨s, hs⟩ := exists_pair_signedGen_of_interacts (nSeparableSystem n) hij
+      (hTurns i) (hTurns j) hInt
+    let K : Set (NTable n) := closure (Set.range (nSeparableSystem n).table)
+    let ε : Fin n → Bool := Function.update (fun _ => false) j s
+    let H2 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ := pauli (some 0) ⊗ₖ pauli (some 1)
+    have hH2_inv : IsInvolution H2 := by
+      constructor
+      · rw [conjTranspose_kronecker, (pauli_herm _).eq, (pauli_herm _).eq]
+      · rw [← mul_kronecker_mul]
+        have hp2 : ∀ a : Fin 3, pauli (some a) * pauli (some a) = 1 := fun a => by
+          fin_cases a <;>
+            (ext p q; fin_cases p <;> fin_cases q <;> apply Complex.ext <;>
+              simp [pauli, Matrix.mul_apply, Fin.sum_univ_two])
+        rw [hp2 0, hp2 1, one_kronecker_one]
+    have hH_inv : IsInvolution (embedPairMatrix i j H2) := embedPairMatrix_involution hij hH2_inv
+    have hkeeps_K' : Keeps (flipYAt ε '' K) (nUnitaryGen (embedPairMatrix i j H2)) := by
+      have hk := keeps_flipYAt_image ε (hs H2 hH2_inv.hermitian)
+      rw [flipYAt_conj_liftPair_signedPairGen hij] at hk
+      have hεi : ε i = false := by simp [ε, hij]
+      have hεj : ε j = s := by simp [ε]
+      have hxor : xor (xor s (ε i)) (ε j) = false := by
+        rw [hεi, hεj]; cases s <;> rfl
+      rw [hxor, hεi] at hk
+      simpa [signedPairGen, liftPair_unitaryGen hij] using hk
+    let ωs0 : Fin n → (ball 3).states := fun k =>
+      if k = j then ⟨-axis 2, mem_closedBall_zero_iff.2 (by simp)⟩
+      else ⟨axis 2, mem_closedBall_zero_iff.2 (by simp)⟩
+    let M0 : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ :=
+      tensorMatrix fun k => bloch (if k = j then -axis 2 else axis 2)
+    have hM0_eq : M0 = fun x y => ∏ k : Fin n, bloch (ωs0 k) (x k) (y k) := by
+      ext x y
+      simp only [M0, tensorMatrix]
+      refine Finset.prod_congr rfl fun k _ => ?_
+      by_cases hkj : k = j <;> simp [ωs0, hkj]
+    have hM0_herm : M0.IsHermitian := by
+      rw [hM0_eq]
+      exact (posSemidef_tensorMatrix fun k => (bloch_mem (ball_norm_le (ωs0 k))).1).1
+    have hw0_K : nMatrixTable M0 ∈ K := by
+      rw [hM0_eq, nMatrixTable_tensor_bloch ωs0]
+      exact subset_closure ⟨(nSeparableSystem n).prod ωs0, (nSeparableSystem n).table_prod ωs0⟩
+    have hw0_fix : flipYAt ε (nMatrixTable M0) = nMatrixTable M0 := by
+      rw [hM0_eq, nMatrixTable_tensor_bloch ωs0]
+      funext α
+      simp only [flipYAt, tensN]
+      by_cases h1 : ∃ k : Fin n, α k = some (1 : Fin 3)
+      · obtain ⟨k, hk⟩ := h1
+        have hzero : stateRow (ωs0 k) (α k) = 0 := by
+          rw [hk]
+          by_cases hkj : k = j <;> simp [ωs0, hkj, stateRow, one, hat, axis]
+        have hp0 : (∏ m : Fin n, stateRow (ωs0 m) (α m)) = 0 :=
+          Finset.prod_eq_zero (Finset.mem_univ k) hzero
+        rw [hp0, mul_zero]
+      · push Not at h1
+        have hprod1 : (∏ k : Fin n,
+            if ε k = true ∧ α k = some (1 : Fin 3) then (-1 : ℝ) else 1) = 1 :=
+          Finset.prod_eq_one fun k _ => by simp [h1 k]
+        rw [hprod1, one_mul]
+    have hw0_K' : nMatrixTable M0 ∈ flipYAt ε '' K := ⟨nMatrixTable M0, hw0_K, hw0_fix⟩
+    have hsing_K' : nMatrixTable (singletMat i j) ∈ flipYAt ε '' K := by
+      have hstep := hkeeps_K' (-(Real.pi / 4)) (nMatrixTable M0) hw0_K'
+      rw [exp_nUnitaryGen_phase hH_inv hM0_herm (-(Real.pi / 4)),
+        phase_XY_to_singletMat hij] at hstep
+      exact hstep
+    have hsing_K : flipYAt ε (nMatrixTable (singletMat i j)) ∈ K := by
+      rcases hsing_K' with ⟨z, hz, hzeq⟩
+      have hback : flipYAt ε (nMatrixTable (singletMat i j)) = z := by
+        rw [← hzeq, flipYAt_involutive]
+      exact hback ▸ hz
+    have hge := corrFunc_ge_neg_one_of_mem_closure hij (xor (ε i) (ε j)) hsing_K
+    have heq3 := corrFunc_flipYAt_singletMat hij ε
+    linarith
+  have hNeQubit : ∀ ε : Fin n → Bool,
+      closure (Set.range (relabelY ε (nSeparableSystem n)).table) ≠ nQubitTables n := fun ε heq => by
+    let i0 : Fin n := ⟨0, by omega⟩
+    let i1 : Fin n := ⟨1, by omega⟩
+    have h01 : i0 ≠ i1 := by
+      intro h; have := congrArg Fin.val h; simp [i0, i1] at this
+    have hsing_mem : nMatrixTable (singletMat i0 i1) ∈
+        closure (Set.range (relabelY ε (nSeparableSystem n)).table) := by
+      rw [heq]
+      exact ⟨singletMat i0 i1, singletMat_mem h01, rfl⟩
+    have hcl_eq : closure (Set.range (relabelY ε (nSeparableSystem n)).table) =
+        flipYAtCLM ε ⁻¹' closure (Set.range (nSeparableSystem n).table) := by
+      have hrange : Set.range (relabelY ε (nSeparableSystem n)).table =
+          flipYAt ε '' Set.range (nSeparableSystem n).table := by
+        ext w
+        simp only [Set.mem_range, Set.mem_image]
+        constructor
+        · rintro ⟨ρ, rfl⟩
+          exact ⟨(nSeparableSystem n).table ρ, ⟨ρ, rfl⟩, (relabelY_table ε _ ρ).symm⟩
+        · rintro ⟨_, ⟨ρ, rfl⟩, rfl⟩
+          exact ⟨ρ, relabelY_table ε _ ρ⟩
+      have hpre_cl : IsClosed (flipYAtCLM ε ⁻¹' closure (Set.range (nSeparableSystem n).table)) :=
+        isClosed_closure.preimage (flipYAtCLM ε).continuous
+      rw [hrange]
+      refine Set.Subset.antisymm (closure_minimal ?_ hpre_cl) ?_
+      · rintro _ ⟨w, hw, rfl⟩
+        rw [Set.mem_preimage]
+        change flipYAt ε (flipYAt ε w) ∈ closure (Set.range (nSeparableSystem n).table)
+        rw [flipYAt_involutive]
+        exact subset_closure hw
+      · intro w hw
+        have hmaps : Set.MapsTo (flipYAtCLM ε) (Set.range (nSeparableSystem n).table)
+            (flipYAt ε '' Set.range (nSeparableSystem n).table) := fun z hz => ⟨z, hz, rfl⟩
+        have h := hmaps.closure (flipYAtCLM ε).continuous hw
+        simpa [flipYAtCLM, flipYAt_involutive] using h
+    rw [hcl_eq, Set.mem_preimage] at hsing_mem
+    have hsing_mem' : flipYAt ε (nMatrixTable (singletMat i0 i1)) ∈
+        closure (Set.range (nSeparableSystem n).table) := hsing_mem
+    have hge := corrFunc_ge_neg_one_of_mem_closure h01 (xor (ε i0) (ε i1)) hsing_mem'
+    have heq3 := corrFunc_flipYAt_singletMat h01 ε
+    linarith
+  exact ⟨hTurns, hNoInt, hNeQubit⟩
 
 end WitnessesAndControls
 
@@ -6759,6 +8046,16 @@ assert_pure_kernel nMatrixTable_nTableMatrix
 assert_no_sorry nTableMatrix_nMatrixTable
 assert_pure_kernel nTableMatrix_nMatrixTable
 
+assert_no_sorry nMatrixTable_partialTransposeAt
+assert_pure_kernel nMatrixTable_partialTransposeAt
+assert_statement_coupled nMatrixTable_partialTransposeAt
+  [nMatrixTable, partialTransposeAt, flipYAt]
+
+assert_no_sorry relabelY_table
+assert_pure_kernel relabelY_table
+assert_statement_coupled relabelY_table
+  [relabelY, ReadByNParts.table, flipYAt]
+
 assert_no_sorry mStateEquivQuantumStatesOf_fin2
 assert_pure_kernel mStateEquivQuantumStatesOf_fin2
 assert_statement_coupled mStateEquivQuantumStatesOf_fin2
@@ -6768,5 +8065,78 @@ assert_no_sorry mStateEquivQuantumStatesOf_mix
 assert_pure_kernel mStateEquivQuantumStatesOf_mix
 assert_statement_coupled mStateEquivQuantumStatesOf_mix
   [mStateEquivQuantumStatesOf, nMStateMix, StateSpace.mix, quantum]
+
+assert_no_sorry no_odd_transposed_triangle
+assert_pure_kernel no_odd_transposed_triangle
+assert_statement_coupled no_odd_transposed_triangle
+  [NChanceTables, Keeps, liftPair, signedPairGen]
+
+assert_no_sorry no_odd_transposed_triangle_of_distinct
+assert_pure_kernel no_odd_transposed_triangle_of_distinct
+assert_statement_coupled no_odd_transposed_triangle_of_distinct
+  [NChanceTables, Keeps, liftPair, signedPairGen]
+
+assert_no_sorry exists_pair_signedGen_of_interacts
+assert_pure_kernel exists_pair_signedGen_of_interacts
+assert_statement_coupled exists_pair_signedGen_of_interacts
+  [ReadByNParts, ball, ReadByNParts.TurnsPart, ReadByNParts.PairInteracts,
+    ReadByNParts.table, Keeps, liftPair, signedPairGen]
+
+assert_no_sorry keeps_nUnitaryGen_of_pairs
+assert_pure_kernel keeps_nUnitaryGen_of_pairs
+assert_statement_coupled keeps_nUnitaryGen_of_pairs
+  [Keeps, liftPair, unitaryGen, nUnitaryGen, pauliProd]
+
+assert_no_sorry eq_nQubitTables_of_keeps_nUnitaryGen
+assert_pure_kernel eq_nQubitTables_of_keeps_nUnitaryGen
+assert_statement_coupled eq_nQubitTables_of_keeps_nUnitaryGen
+  [NChanceTables, Keeps, nUnitaryGen, nQubitTables]
+
+assert_no_sorry closure_ntable_eq_relabeled_nQubitTables
+assert_pure_kernel closure_ntable_eq_relabeled_nQubitTables
+assert_statement_coupled closure_ntable_eq_relabeled_nQubitTables
+  [ReadByNParts, ball, ReadByNParts.TurnsPart, ReadByNParts.PairInteracts,
+    relabelY, ReadByNParts.table, nQubitTables]
+
+assert_no_sorry range_ntable_and_sameStates_of_isClosed
+assert_pure_kernel range_ntable_and_sameStates_of_isClosed
+assert_statement_coupled range_ntable_and_sameStates_of_isClosed
+  [ReadByNParts, ball, ReadByNParts.TurnsPart, ReadByNParts.PairInteracts,
+    relabelY, ReadByNParts.table, nQubitTables, SameStates, quantum]
+
+assert_no_sorry many_qubits_mState_equiv_of_isClosed
+assert_pure_kernel many_qubits_mState_equiv_of_isClosed
+assert_statement_coupled many_qubits_mState_equiv_of_isClosed
+  [ReadByNParts, ball, ReadByNParts.TurnsPart, ReadByNParts.PairInteracts,
+    ReadByNParts.table, MState, QuantumEffect, nMStateMix, mStateEquivQuantumStates,
+    ballIsQubit, reflectY]
+
+assert_no_sorry nQubitSystem_witness
+assert_pure_kernel nQubitSystem_witness
+assert_statement_coupled nQubitSystem_witness
+  [nQubitSystem, ReadByNParts.TurnsPart, ReadByNParts.PairInteracts,
+    ReadByNParts.table, nQubitTables]
+
+assert_no_sorry ghz3_witness_entangled
+assert_pure_kernel ghz3_witness_entangled
+assert_statement_coupled ghz3_witness_entangled
+  [nQubitSystem, ReadByNParts.table, mStateEquivQuantumStatesOf, ghz3State, nSeparable]
+
+assert_no_sorry relabeledThreeQubit_witness
+assert_pure_kernel relabeledThreeQubit_witness
+assert_statement_coupled relabeledThreeQubit_witness
+  [relabeledThreeQubitSystem, ReadByNParts.TurnsPart, ReadByNParts.PairInteracts,
+    ReadByNParts.table, nQubitTables]
+
+assert_no_sorry oddTriangleBadMatrix_negative_chance
+assert_pure_kernel oddTriangleBadMatrix_negative_chance
+assert_statement_coupled oddTriangleBadMatrix_negative_chance
+  [evN, nMatrixTable, oddTriangleBadMatrix]
+
+assert_no_sorry nSeparableSystem_noninteracting_counterexample
+assert_pure_kernel nSeparableSystem_noninteracting_counterexample
+assert_statement_coupled nSeparableSystem_noninteracting_counterexample
+  [nSeparableSystem, ReadByNParts.TurnsPart, ReadByNParts.PairInteracts,
+    relabelY, ReadByNParts.table, nQubitTables]
 
 end PhysProof.ItFromBit
