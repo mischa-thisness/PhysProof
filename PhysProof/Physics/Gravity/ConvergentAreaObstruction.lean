@@ -5959,6 +5959,1929 @@ private theorem tr23_pullback_exactPiece_uniform_bounds
 
 end PrivateScalingAndExactBounds
 
+section PrivatePoincareApproxShift
+
+private theorem minkowskiMat_sq_eq_one' :
+    minkowskiMat (d := 4) * minkowskiMat (d := 4) = 1 := by
+  rw [minkowskiMat_eq_minkowskiMetric']
+  exact minkowskiMetric_sq_eq_one
+
+private theorem lorentz_transpose_mul_minkowskiMat' (Λ : RestrictedLorentzGroup) :
+    Λ.valᵀ * minkowskiMat (d := 4) = minkowskiMat (d := 4) * (Λ⁻¹).val := by
+  calc Λ.valᵀ * minkowskiMat (d := 4)
+      = Λ.valᵀ * minkowskiMat (d := 4) * (Λ.val * (Λ⁻¹).val) := by
+        rw [lorentz_mul_inv' Λ, Matrix.mul_one]
+    _ = (Λ.valᵀ * minkowskiMat (d := 4) * Λ.val) * (Λ⁻¹).val := by
+        simp only [Matrix.mul_assoc]
+    _ = minkowskiMat (d := 4) * (Λ⁻¹).val := by
+        rw [lorentz_transpose_mul_minkowskiMat_mul' Λ]
+
+private theorem lorentz_inv_transpose_mul_transpose' (Λ : RestrictedLorentzGroup) :
+    (Λ⁻¹).valᵀ * Λ.valᵀ = 1 := by
+  rw [← Matrix.transpose_mul, lorentz_mul_inv' Λ, Matrix.transpose_one]
+
+private theorem transposeLorentz_inv_mul (Λ : RestrictedLorentzGroup) :
+    MassShellLorentz.transposeLorentz Λ⁻¹ * MassShellLorentz.transposeLorentz Λ = 1 := by
+  apply Subtype.ext
+  change (Λ⁻¹).valᵀ * Λ.valᵀ = 1
+  exact lorentz_inv_transpose_mul_transpose' Λ
+
+private theorem massShellEmbed_shellMap' (m : ℝ) (hm : 0 < m)
+    (Λ : RestrictedLorentzGroup) (p : PauliJordan.Momentum) :
+    massShellEmbed m hm
+        (MassShellLorentz.shellMap m (MassShellLorentz.transposeLorentz Λ) p) =
+      WithLp.toLp 2 (Λ.valᵀ *ᵥ WithLp.ofLp (massShellEmbed m hm p)) := by
+  rw [PauliJordan.massShellEmbed_eq_shell m hm,
+    MassShellLorentz.shell_shellMap m hm (MassShellLorentz.transposeLorentz Λ) p]
+  rfl
+
+private theorem waveMomentum4_shellMap' (m : ℝ) (hm : 0 < m)
+    (Λ : RestrictedLorentzGroup) (p : PauliJordan.Momentum) :
+    LinearizedEinsteinExistence.waveMomentum4 m hm
+        (MassShellLorentz.shellMap m (MassShellLorentz.transposeLorentz Λ) p) =
+      Λ.valᵀ *ᵥ LinearizedEinsteinExistence.waveMomentum4 m hm p := by
+  ext μ
+  unfold LinearizedEinsteinExistence.waveMomentum4
+  rw [massShellEmbed_shellMap' m hm Λ p]
+  change 2 * Real.pi * (Λ.valᵀ *ᵥ WithLp.ofLp (massShellEmbed m hm p)) μ =
+    (Λ.valᵀ *ᵥ fun ν => 2 * Real.pi * massShellEmbed m hm p ν) μ
+  simp only [Matrix.mulVec, dotProduct, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun ν _ => by ring
+
+private theorem modeVelocity4_continuous (m : ℝ) (hm : 0 < m) :
+    Continuous (modeVelocity4 m hm) := by
+  refine continuous_pi fun i => ?_
+  fin_cases i
+  · exact (onShellEnergy_contDiff m hm).continuous.div_const m
+  · exact ((EuclideanSpace.proj (0 : Fin 3)).continuous.neg).div_const m
+  · exact ((EuclideanSpace.proj (1 : Fin 3)).continuous.neg).div_const m
+  · exact ((EuclideanSpace.proj (2 : Fin 3)).continuous.neg).div_const m
+
+private theorem lorentz_inv_mulVec_norm_le (Λ : RestrictedLorentzGroup) (u : Fin 4 → ℝ) :
+    ‖(Λ⁻¹).val *ᵥ u‖ ≤ (∑ i : Fin 4, ∑ j : Fin 4, |(Λ⁻¹).val i j|) * ‖u‖ := by
+  set K : ℝ := ∑ i : Fin 4, ∑ j : Fin 4, |(Λ⁻¹).val i j|
+  have hK0 : 0 ≤ K := Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => abs_nonneg _
+  refine (pi_norm_le_iff_of_nonneg (mul_nonneg hK0 (norm_nonneg u))).mpr fun i => ?_
+  rw [Real.norm_eq_abs]
+  have hrow : ∑ j : Fin 4, |(Λ⁻¹).val i j| ≤ K :=
+    Finset.single_le_sum (f := fun i' => ∑ j : Fin 4, |(Λ⁻¹).val i' j|)
+      (fun _ _ => Finset.sum_nonneg fun _ _ => abs_nonneg _) (Finset.mem_univ i)
+  calc |((Λ⁻¹).val *ᵥ u) i| = |∑ j : Fin 4, (Λ⁻¹).val i j * u j| := rfl
+    _ ≤ ∑ j : Fin 4, |(Λ⁻¹).val i j * u j| := Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ j : Fin 4, |(Λ⁻¹).val i j| * ‖u‖ := by
+        refine Finset.sum_le_sum fun j _ => ?_
+        rw [abs_mul]
+        exact mul_le_mul_of_nonneg_left
+          (by simpa [Real.norm_eq_abs] using norm_le_pi_norm u j) (abs_nonneg _)
+    _ = (∑ j : Fin 4, |(Λ⁻¹).val i j|) * ‖u‖ := (Finset.sum_mul _ _ _).symm
+    _ ≤ K * ‖u‖ := mul_le_mul_of_nonneg_right hrow (norm_nonneg u)
+
+private theorem modeVelocity4_eq_smul_minkowski (m : ℝ) (hm : 0 < m)
+    (p : PauliJordan.Momentum) :
+    modeVelocity4 m hm p =
+      (-(1 / (2 * Real.pi * m))) •
+        (minkowskiMat (d := 4) *ᵥ LinearizedEinsteinExistence.waveMomentum4 m hm p) := by
+  ext μ
+  have hpi : (2 * Real.pi * m) ≠ 0 := by positivity
+  have h0 : LinearizedEinsteinExistence.waveMomentum4 m hm p 0 =
+      2 * Real.pi * onShellEnergy m hm p := rfl
+  have h1 : LinearizedEinsteinExistence.waveMomentum4 m hm p 1 = 2 * Real.pi * p 0 := rfl
+  have h2 : LinearizedEinsteinExistence.waveMomentum4 m hm p 2 = 2 * Real.pi * p 1 := rfl
+  have h3 : LinearizedEinsteinExistence.waveMomentum4 m hm p 3 = 2 * Real.pi * p 2 := rfl
+  fin_cases μ <;>
+    simp only [modeVelocity4, Pi.smul_apply, smul_eq_mul, Matrix.mulVec, dotProduct,
+      Fin.sum_univ_four, minkowskiMat, Matrix.of_apply, minkowskiDiag, Fin.isValue,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+  · rw [h0]; norm_num; field_simp [hpi, hm.ne']
+  · rw [h1]; norm_num; field_simp [hpi, hm.ne']
+  · rw [h2]; norm_num; field_simp [hpi, hm.ne']
+  · rw [h3]; norm_num; field_simp [hpi, hm.ne']
+
+private theorem modeVelocity4_shellMap (m : ℝ) (hm : 0 < m)
+    (Λ : RestrictedLorentzGroup) (p : PauliJordan.Momentum) :
+    modeVelocity4 m hm
+        (MassShellLorentz.shellMap m (MassShellLorentz.transposeLorentz Λ) p) =
+      (Λ⁻¹).val *ᵥ modeVelocity4 m hm p := by
+  rw [modeVelocity4_eq_smul_minkowski m hm, modeVelocity4_eq_smul_minkowski m hm,
+    waveMomentum4_shellMap' m hm Λ p, Matrix.mulVec_smul, Matrix.mulVec_mulVec,
+    Matrix.mulVec_mulVec]
+  congr 1
+  have hmat : minkowskiMat (d := 4) * Λ.valᵀ = (Λ⁻¹).val * minkowskiMat (d := 4) := by
+    calc minkowskiMat (d := 4) * Λ.valᵀ
+        = minkowskiMat (d := 4) * Λ.valᵀ * (minkowskiMat (d := 4) * minkowskiMat (d := 4)) := by
+          rw [minkowskiMat_sq_eq_one', Matrix.mul_one]
+      _ = minkowskiMat (d := 4) * (Λ.valᵀ * minkowskiMat (d := 4)) * minkowskiMat (d := 4) := by
+          simp only [Matrix.mul_assoc]
+      _ = (minkowskiMat (d := 4) * minkowskiMat (d := 4)) * (Λ⁻¹).val *
+            minkowskiMat (d := 4) := by
+          rw [lorentz_transpose_mul_minkowskiMat' Λ]; simp only [Matrix.mul_assoc]
+      _ = (Λ⁻¹).val * minkowskiMat (d := 4) := by rw [minkowskiMat_sq_eq_one', Matrix.one_mul]
+  rw [hmat]
+
+private theorem smoothH0_lorentz_covariant (Λ : RestrictedLorentzGroup)
+    (u z : Fin 4 → ℝ) (a b : Fin 4) :
+    (Λ.valᵀ * Matrix.of (smoothH0 u (Λ.val *ᵥ z)) * Λ.val) a b =
+      smoothH0 ((Λ⁻¹).val *ᵥ u) z a b := by
+  have hs : lorentzInner (Λ.val *ᵥ z) (Λ.val *ᵥ z) = lorentzInner z z :=
+    lorentzInner_lorentz_mulVec Λ z z
+  have hτ : lorentzInner (Λ.val *ᵥ z) u = lorentzInner z ((Λ⁻¹).val *ᵥ u) := by
+    rw [← lorentzInner_lorentz_inv_mulVec Λ, Matrix.mulVec_mulVec, lorentz_inv_mul' Λ,
+      Matrix.one_mulVec]
+  have hcol : ∀ k : Fin 4,
+      ∑ α : Fin 4, Λ.val α k * (minkowskiMat (d := 4) α α * u α) =
+        minkowskiMat (d := 4) k k * ((Λ⁻¹).val *ᵥ u) k := fun k => by
+    have h1 : ∑ α : Fin 4, Λ.val α k * (minkowskiMat (d := 4) α α * u α) =
+        ((Λ.valᵀ * minkowskiMat (d := 4)) *ᵥ u) k := by
+      simp only [Matrix.mulVec, dotProduct, Matrix.mul_apply, Matrix.transpose_apply,
+        Fin.sum_univ_four, minkowskiMat, Matrix.of_apply, minkowskiDiag]
+      norm_num
+    rw [h1, lorentz_transpose_mul_minkowskiMat' Λ, ← Matrix.mulVec_mulVec]
+    fin_cases k <;>
+      simp [Matrix.mulVec, dotProduct, Fin.sum_univ_four, minkowskiMat, minkowskiDiag]
+  have hη : ∑ α : Fin 4, ∑ β : Fin 4, Λ.val α a * minkowskiMat (d := 4) α β * Λ.val β b =
+      minkowskiMat (d := 4) a b := by
+    have h := congrFun (congrFun (lorentz_transpose_mul_minkowskiMat_mul' Λ) a) b
+    rw [← h]
+    simp only [Matrix.mul_apply, Matrix.transpose_apply, Finset.sum_mul]
+    rw [Finset.sum_comm]
+  set S : ℝ := cutoff1 (lorentzInner z z) * (2 * invSqrtSafe (lorentzInner z z) *
+    invSqrt1Sq (lorentzInner z ((Λ⁻¹).val *ᵥ u) * invSqrtSafe (lorentzInner z z)))
+  have hexp : (Λ.valᵀ * Matrix.of (smoothH0 u (Λ.val *ᵥ z)) * Λ.val) a b =
+      ∑ α : Fin 4, ∑ β : Fin 4, Λ.val α a * smoothH0 u (Λ.val *ᵥ z) α β * Λ.val β b := by
+    simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.of_apply, Finset.sum_mul]
+    rw [Finset.sum_comm]
+  rw [hexp]
+  have hterm : ∀ α β : Fin 4,
+      Λ.val α a * smoothH0 u (Λ.val *ᵥ z) α β * Λ.val β b =
+      S * (Λ.val α a * minkowskiMat (d := 4) α β * Λ.val β b +
+        2 * (Λ.val α a * (minkowskiMat (d := 4) α α * u α)) *
+            (Λ.val β b * (minkowskiMat (d := 4) β β * u β))) := fun α β => by
+    unfold smoothH0; rw [hs, hτ]; dsimp only [S]; ring
+  simp_rw [hterm, ← Finset.mul_sum, Finset.sum_add_distrib]
+  have houter : ∑ α : Fin 4, ∑ β : Fin 4,
+      2 * (Λ.val α a * (minkowskiMat (d := 4) α α * u α)) *
+          (Λ.val β b * (minkowskiMat (d := 4) β β * u β)) =
+      2 * (∑ α : Fin 4, Λ.val α a * (minkowskiMat (d := 4) α α * u α)) *
+          (∑ β : Fin 4, Λ.val β b * (minkowskiMat (d := 4) β β * u β)) := by
+    calc ∑ α : Fin 4, ∑ β : Fin 4,
+          2 * (Λ.val α a * (minkowskiMat (d := 4) α α * u α)) *
+              (Λ.val β b * (minkowskiMat (d := 4) β β * u β))
+        = ∑ α : Fin 4, (2 * (Λ.val α a * (minkowskiMat (d := 4) α α * u α))) *
+            ∑ β : Fin 4, Λ.val β b * (minkowskiMat (d := 4) β β * u β) :=
+          Finset.sum_congr rfl fun α _ => (Finset.mul_sum _ _ _).symm
+      _ = (∑ α : Fin 4, 2 * (Λ.val α a * (minkowskiMat (d := 4) α α * u α))) *
+            ∑ β : Fin 4, Λ.val β b * (minkowskiMat (d := 4) β β * u β) :=
+          (Finset.sum_mul _ _ _).symm
+      _ = 2 * (∑ α : Fin 4, Λ.val α a * (minkowskiMat (d := 4) α α * u α)) *
+            ∑ β : Fin 4, Λ.val β b * (minkowskiMat (d := 4) β β * u β) := by
+          congr 1; rw [← Finset.mul_sum]
+  rw [hη, houter, hcol a, hcol b]
+  unfold smoothH0; dsimp only [S]; ring
+
+private theorem smoothH0_static_along_modeVelocity (m : ℝ) (hm : 0 < m)
+    (p : PauliJordan.Momentum) (z : Fin 4 → ℝ) (hz : 2 < lorentzInner z z) (a b : Fin 4) :
+    pd 0 (fun w => smoothH0 (modeVelocity4 m hm p) w a b) z =
+      ∑ j : Fin 3, (p j / onShellEnergy m hm p) *
+        pd j.succ (fun w => smoothH0 (modeVelocity4 m hm p) w a b) z := by
+  set u := modeVelocity4 m hm p
+  have huu : lorentzInner u u = -1 := modeVelocity4_lorentzInner m hm p
+  have hconst_r : ∀ t : ℝ,
+      lorentzInner (z + t • u) (z + t • u) + lorentzInner (z + t • u) u ^ 2 =
+        lorentzInner z z + lorentzInner z u ^ 2 := fun t => by
+    have h1 : lorentzInner (z + t • u) (z + t • u) =
+        lorentzInner z z + 2 * t * lorentzInner z u + t ^ 2 * lorentzInner u u := by
+      simp only [lorentzInner, minkowskiMetric, dotProduct, Matrix.mulVec, Matrix.diagonal_apply,
+        Fin.sum_univ_four, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+      norm_num; ring
+    have h2 : lorentzInner (z + t • u) u = lorentzInner z u + t * lorentzInner u u := by
+      simp only [lorentzInner, minkowskiMetric, dotProduct, Matrix.mulVec, Matrix.diagonal_apply,
+        Fin.sum_univ_four, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+      norm_num; ring
+    rw [h1, h2, huu]; ring
+  have hcont_l : Continuous (fun t : ℝ => z + t • u) :=
+    continuous_const.add (continuous_id.smul continuous_const)
+  have hev : (fun t : ℝ => smoothH0 u (z + t • u) a b) =ᶠ[𝓝 (0 : ℝ)]
+      fun _ => smoothH0 u z a b := by
+    have hopen : IsOpen {t : ℝ | 2 < lorentzInner (z + t • u) (z + t • u)} :=
+      (isOpen_lorentzInner_gt 2).preimage hcont_l
+    have hmem : (0 : ℝ) ∈ {t : ℝ | 2 < lorentzInner (z + t • u) (z + t • u)} := by
+      simpa using hz
+    filter_upwards [hopen.mem_nhds hmem] with t ht
+    rw [smoothH0_eq_h0Unit_of_gt u (z + t • u) ht a b, smoothH0_eq_h0Unit_of_gt u z hz a b]
+    unfold h0Unit
+    rw [hconst_r t]
+  have hd0 : HasDerivAt (fun t : ℝ => smoothH0 u (z + t • u) a b) 0 0 :=
+    (hasDerivAt_const (0 : ℝ) (smoothH0 u z a b)).congr_of_eventuallyEq hev
+  have hsm : ContDiff ℝ ∞ (fun w => smoothH0 u w a b) :=
+    contDiff_slice_of_temperate (smoothH0_pair_hasTemperateGrowth a b) u
+  have hline : HasDerivAt (fun t : ℝ => z + t • u) u 0 := by
+    simpa using (hasDerivAt_id' (0 : ℝ)).smul_const u |>.const_add z
+  have hd1 := (hsm.differentiable (by simp) (z + (0 : ℝ) • u)).hasFDerivAt.comp_hasDerivAt 0 hline
+  simp only [zero_smul, add_zero] at hd1
+  have hzero : fderiv ℝ (fun w => smoothH0 u w a b) z u = 0 := hd1.unique hd0
+  have hu_exp : u = ∑ μ : Fin 4, u μ • Pi.single μ (1 : ℝ) := by
+    ext i; simp [Finset.sum_apply, Pi.single_apply]
+  have hsum : ∑ μ : Fin 4, u μ * pd μ (fun w => smoothH0 u w a b) z = 0 := by
+    rw [← hzero]
+    conv_rhs => arg 2; rw [hu_exp]
+    rw [map_sum]
+    exact Finset.sum_congr rfl fun μ _ => by rw [map_smul, smul_eq_mul]; rfl
+  rw [Fin.sum_univ_four] at hsum
+  rw [Fin.sum_univ_three]
+  have hu0 : u 0 = onShellEnergy m hm p / m := rfl
+  have hu1 : u 1 = -(p 0) / m := rfl
+  have hu2 : u 2 = -(p 1) / m := rfl
+  have hu3 : u 3 = -(p 2) / m := rfl
+  rw [hu0, hu1, hu2, hu3] at hsum
+  have hs0 : (0 : Fin 3).succ = (1 : Fin 4) := rfl
+  have hs1 : (1 : Fin 3).succ = (2 : Fin 4) := rfl
+  have hs2 : (2 : Fin 3).succ = (3 : Fin 4) := rfl
+  rw [hs0, hs1, hs2]
+  have hω_ne : onShellEnergy m hm p ≠ 0 := (onShellEnergy_pos m hm p).ne'
+  field_simp [hm.ne', hω_ne] at hsum ⊢
+  linarith
+
+private theorem massShellRestrictionFn_poincareInv_shellMap' (m : ℝ) (hm : 0 < m)
+    (g : PoincareCover) (f : SchwartzSpace4) (p : PauliJordan.Momentum) :
+    massShellRestrictionFn m hm (poincareActTestFn g⁻¹ f)
+        (MassShellLorentz.shellMap m (MassShellLorentz.transposeLorentz (sl2c_to_lorentz g.2)) p) =
+      Complex.exp (((-(∑ μ : Fin 4, g.1 μ * LinearizedEinsteinExistence.waveMomentum4 m hm p μ)
+          : ℝ) : ℂ) * Complex.I) *
+        massShellRestrictionFn m hm f p := by
+  let Λ := sl2c_to_lorentz g.2
+  let p' := MassShellLorentz.shellMap m (MassShellLorentz.transposeLorentz Λ) p
+  have hF (q : SchwartzSpace4) (z : EuclideanSpace ℝ (Fin 4)) :
+      FourierTransform.fourierInv (toComplexSchwartz q) z =
+        FourierTransform.fourierInv (fun y => (q y : ℂ)) z :=
+    congrFun (SchwartzMap.fourierInv_coe (toComplexSchwartz q)) z
+  have hginv1 : (g⁻¹).1 = -((Λ⁻¹).val *ᵥ g.1) := by
+    change -lorentzAction (sl2c_to_lorentz g.2⁻¹) g.1 = -((Λ⁻¹).val *ᵥ g.1)
+    rw [map_inv]; rfl
+  have hginv2 : sl2c_to_lorentz (g⁻¹).2 = Λ⁻¹ := by
+    change sl2c_to_lorentz g.2⁻¹ = Λ⁻¹; exact map_inv sl2c_to_lorentz g.2
+  have harg : WithLp.toLp 2
+      ((sl2c_to_lorentz (g⁻¹).2).valᵀ *ᵥ WithLp.ofLp (massShellEmbed m hm p')) =
+      massShellEmbed m hm p := by
+    rw [hginv2, massShellEmbed_shellMap' m hm Λ p, WithLp.ofLp_toLp,
+      Matrix.mulVec_mulVec, lorentz_inv_transpose_mul_transpose' Λ, Matrix.one_mulVec,
+      WithLp.toLp_ofLp]
+  have hphase : 2 * Real.pi * inner ℝ (WithLp.toLp 2 (g⁻¹).1) (massShellEmbed m hm p') =
+      -(∑ μ : Fin 4, g.1 μ * LinearizedEinsteinExistence.waveMomentum4 m hm p μ) := by
+    rw [hginv1, massShellEmbed_shellMap' m hm Λ p]
+    have hinner : inner ℝ (WithLp.toLp 2 (-((Λ⁻¹).val *ᵥ g.1)))
+        (WithLp.toLp 2 (Λ.valᵀ *ᵥ WithLp.ofLp (massShellEmbed m hm p))) =
+        -dotProduct ((Λ⁻¹).val *ᵥ g.1) (Λ.valᵀ *ᵥ WithLp.ofLp (massShellEmbed m hm p)) := by
+      rw [PiLp.inner_apply]
+      simp only [RCLike.inner_apply, conj_trivial, dotProduct]
+      rw [← Finset.sum_neg_distrib]
+      refine Finset.sum_congr rfl fun μ _ => ?_
+      change (Λ.valᵀ *ᵥ WithLp.ofLp (massShellEmbed m hm p)) μ * (-((Λ⁻¹).val *ᵥ g.1) μ) =
+        -(((Λ⁻¹).val *ᵥ g.1) μ * (Λ.valᵀ *ᵥ WithLp.ofLp (massShellEmbed m hm p)) μ)
+      ring
+    have hdot_t : ∀ (A : Matrix (Fin 4) (Fin 4) ℝ) (u v : Fin 4 → ℝ),
+        dotProduct u (Aᵀ *ᵥ v) = dotProduct (A *ᵥ u) v := fun A u v => by
+      simp only [dotProduct, Matrix.mulVec, Matrix.transpose_apply, Finset.mul_sum, Finset.sum_mul]
+      rw [Finset.sum_comm]
+      exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
+    rw [hinner, hdot_t, Matrix.mulVec_mulVec, lorentz_mul_inv' Λ, Matrix.one_mulVec]
+    have hdot_eq : dotProduct g.1 (WithLp.ofLp (massShellEmbed m hm p)) =
+        ∑ μ : Fin 4, g.1 μ * massShellEmbed m hm p μ := rfl
+    rw [hdot_eq, mul_neg, Finset.mul_sum]
+    refine congrArg Neg.neg (Finset.sum_congr rfl fun μ _ => ?_)
+    unfold LinearizedEinsteinExistence.waveMomentum4; ring
+  unfold massShellRestrictionFn
+  rw [hF (poincareActTestFn g⁻¹ f) (massShellEmbed m hm p'),
+    hF f (massShellEmbed m hm p),
+    PoincareFourierAction.fourierInv_poincareActTestFn g⁻¹ f (massShellEmbed m hm p')]
+  exact congrArg₂ (· * ·)
+    (congrArg Complex.exp (congrArg (· * Complex.I) (congrArg Complex.ofReal hphase)))
+    (congrArg (FourierTransform.fourierInv (fun y => (f y : ℂ))) harg)
+
+private theorem monopoleWeight_poincareInv_shellMap (m : ℝ) (hm : 0 < m) (G : ℝ)
+    (g : PoincareCover) (f : SchwartzSpace4) (p : PauliJordan.Momentum) :
+    monopoleWeight m hm G (poincareActTestFn g⁻¹ f)
+        (MassShellLorentz.shellMap m (MassShellLorentz.transposeLorentz (sl2c_to_lorentz g.2)) p) =
+      monopoleWeight m hm G f p := by
+  unfold monopoleWeight
+  rw [massShellRestrictionFn_poincareInv_shellMap' m hm g f p, norm_mul,
+    Complex.norm_exp_ofReal_mul_I, one_mul]
+
+private theorem dipoleWeight_poincareInv_shellMap (m : ℝ) (hm : 0 < m) (G : ℝ)
+    (g : PoincareCover) (f : SchwartzSpace4) (p : PauliJordan.Momentum) (k : Fin 3) :
+    let Λ := sl2c_to_lorentz g.2
+    let b : Fin 4 → ℝ := (Λ⁻¹).val *ᵥ g.1
+    let p' := MassShellLorentz.shellMap m (MassShellLorentz.transposeLorentz Λ) p
+    dipoleWeight m hm G (poincareActTestFn g⁻¹ f) k p' =
+      monopoleWeight m hm G f p * (b k.succ + b 0 * (p' k / onShellEnergy m hm p')) +
+      ∑ l : Fin 3,
+        ((Λ⁻¹).val k.succ l.succ + (Λ⁻¹).val 0 l.succ * (p' k / onShellEnergy m hm p')) *
+          dipoleWeight m hm G f l p := by
+  intro Λ b p'
+  set f' := poincareActTestFn g⁻¹ f
+  set ψ : PauliJordan.Momentum → PauliJordan.Momentum :=
+    MassShellLorentz.shellMap m (MassShellLorentz.transposeLorentz Λ⁻¹)
+  have hψp' : ψ p' = p := by
+    dsimp only [ψ, p']
+    rw [← MassShellLorentz.shellMap_mul m hm, transposeLorentz_inv_mul Λ,
+      MassShellLorentz.shellMap_one]
+  have hginv_eq : ∀ q : PauliJordan.Momentum,
+      massShellRestrictionFn m hm f (ψ q) =
+        Complex.exp (((∑ μ : Fin 4, b μ * LinearizedEinsteinExistence.waveMomentum4 m hm q μ : ℝ)
+          : ℂ) * Complex.I) * massShellRestrictionFn m hm f' q := fun q => by
+    have h1 := massShellRestrictionFn_poincareInv_shellMap' m hm g⁻¹ f' q
+    have hact : poincareActTestFn (g⁻¹)⁻¹ f' = f := by
+      rw [inv_inv]; exact poincareActTestFn_act_inv g f
+    have hΛinv : sl2c_to_lorentz (g⁻¹).2 = Λ⁻¹ := by
+      change sl2c_to_lorentz g.2⁻¹ = Λ⁻¹; exact map_inv sl2c_to_lorentz g.2
+    have hg1 : (g⁻¹).1 = -b := by
+      change -lorentzAction (sl2c_to_lorentz g.2⁻¹) g.1 = -((Λ⁻¹).val *ᵥ g.1)
+      rw [map_inv]; rfl
+    rw [hact, hΛinv, hg1] at h1
+    have hph : -(∑ μ : Fin 4, (-b) μ * LinearizedEinsteinExistence.waveMomentum4 m hm q μ) =
+        ∑ μ : Fin 4, b μ * LinearizedEinsteinExistence.waveMomentum4 m hm q μ := by
+      simp only [Pi.neg_apply, neg_mul, Finset.sum_neg_distrib, neg_neg]
+    rw [hph] at h1
+    exact h1
+  let θ : PauliJordan.Momentum → ℝ := fun q =>
+    ∑ μ : Fin 4, b μ * LinearizedEinsteinExistence.waveMomentum4 m hm q μ
+  have hθ_eq : θ = fun q =>
+      2 * Real.pi * (b 0 * onShellEnergy m hm q +
+        (b 1 * q 0 + b 2 * q 1 + b 3 * q 2)) := by
+    funext q; dsimp only [θ]
+    rw [Fin.sum_univ_four]
+    have h0 : LinearizedEinsteinExistence.waveMomentum4 m hm q 0 =
+        2 * Real.pi * onShellEnergy m hm q := rfl
+    have h1 : LinearizedEinsteinExistence.waveMomentum4 m hm q 1 = 2 * Real.pi * q 0 := rfl
+    have h2 : LinearizedEinsteinExistence.waveMomentum4 m hm q 2 = 2 * Real.pi * q 1 := rfl
+    have h3 : LinearizedEinsteinExistence.waveMomentum4 m hm q 3 = 2 * Real.pi * q 2 := rfl
+    rw [h0, h1, h2, h3]; ring
+  have hω_fd : HasFDerivAt (onShellEnergy m hm)
+      ((onShellEnergy m hm p')⁻¹ • innerSL ℝ p') p' := by
+    have h := ((hasStrictFDerivAt_norm_sq p').hasFDerivAt.add_const (m ^ 2)).sqrt
+      (by positivity : ‖p'‖ ^ 2 + m ^ 2 ≠ 0)
+    have hfun : onShellEnergy m hm = fun q : PauliJordan.Momentum => Real.sqrt (‖q‖ ^ 2 + m ^ 2) :=
+      funext fun _ => rfl
+    rw [hfun]
+    convert h using 1
+    ext v
+    simp only [onShellEnergy, smul_apply, innerSL_apply_apply,
+      smul_eq_mul, nsmul_eq_mul, Nat.cast_ofNat]
+    field_simp [(onShellEnergy_pos m hm p').ne']
+  let e0 : PauliJordan.Momentum := EuclideanSpace.single (0 : Fin 3) (1 : ℝ)
+  let e1 : PauliJordan.Momentum := EuclideanSpace.single (1 : Fin 3) (1 : ℝ)
+  let e2 : PauliJordan.Momentum := EuclideanSpace.single (2 : Fin 3) (1 : ℝ)
+  let Lθ : PauliJordan.Momentum →L[ℝ] ℝ :=
+    (2 * Real.pi) • (b 0 • ((onShellEnergy m hm p')⁻¹ • innerSL ℝ p') +
+      (b 1 • innerSL ℝ e0 + b 2 • innerSL ℝ e1 + b 3 • innerSL ℝ e2))
+  have hθ_fd : HasFDerivAt θ Lθ p' := by
+    have hθ_eq' : θ = fun q =>
+        2 * Real.pi * (b 0 * onShellEnergy m hm q +
+          (b 1 * inner ℝ e0 q + b 2 * inner ℝ e1 q + b 3 * inner ℝ e2 q)) := by
+      rw [hθ_eq]
+      funext q
+      simp [e0, e1, e2]
+    rw [hθ_eq']
+    have hlin : HasFDerivAt (fun q : PauliJordan.Momentum =>
+        b 1 * inner ℝ e0 q + b 2 * inner ℝ e1 q + b 3 * inner ℝ e2 q)
+        (b 1 • innerSL ℝ e0 + b 2 • innerSL ℝ e1 + b 3 • innerSL ℝ e2) p' :=
+      (((innerSL ℝ e0).hasFDerivAt.const_mul (b 1)).add
+        ((innerSL ℝ e1).hasFDerivAt.const_mul (b 2))).add
+        ((innerSL ℝ e2).hasFDerivAt.const_mul (b 3))
+    exact ((hω_fd.const_mul (b 0)).add hlin).const_mul (2 * Real.pi)
+  set F := massShellRestrictionFn m hm f
+  set F' := massShellRestrictionFn m hm f'
+  have hF_diff : DifferentiableAt ℝ F p := by
+    have heq : F = ⇑(massShellRestrictionSchwartz m hm f) :=
+      funext fun q => (massShellRestrictionSchwartz_eq m hm f q).symm
+    rw [heq]; exact (massShellRestrictionSchwartz m hm f).smooth'.differentiable (by simp) p
+  have hF'_diff : DifferentiableAt ℝ F' p' := by
+    have heq : F' = ⇑(massShellRestrictionSchwartz m hm f') :=
+      funext fun q => (massShellRestrictionSchwartz_eq m hm f' q).symm
+    rw [heq]; exact (massShellRestrictionSchwartz m hm f').smooth'.differentiable (by simp) p'
+  have hψ_fd : HasFDerivAt ψ
+      (MassShellLorentz.jacobian m (MassShellLorentz.transposeLorentz Λ⁻¹) p') p' :=
+    MassShellLorentz.shellMap_hasFDerivAt m hm (MassShellLorentz.transposeLorentz Λ⁻¹) p'
+  have hlhs_fd : HasFDerivAt (fun q => F (ψ q))
+      ((fderiv ℝ F p).comp
+        (MassShellLorentz.jacobian m (MassShellLorentz.transposeLorentz Λ⁻¹) p')) p' := by
+    have hcomp := (hψp' ▸ hF_diff.hasFDerivAt).comp p' hψ_fd
+    rw [hψp'] at hcomp
+    exact hcomp
+  have hexp_fd : HasFDerivAt (fun q => Complex.exp ((θ q : ℂ) * Complex.I))
+      ((Complex.exp ((θ p' : ℂ) * Complex.I) * Complex.I) •
+        (Complex.ofRealCLM.comp Lθ)) p' := by
+    have h1 : HasFDerivAt (fun q => (θ q : ℂ) * Complex.I)
+        (((Complex.I : ℂ) • ContinuousLinearMap.id ℝ ℂ).comp
+          (Complex.ofRealCLM.comp Lθ)) p' := by
+      have hmul : HasFDerivAt (fun z : ℂ => z * Complex.I)
+          ((Complex.I : ℂ) • ContinuousLinearMap.id ℝ ℂ) ((θ p' : ℂ)) := by
+        have hfun : (fun z : ℂ => z * Complex.I) =
+            ⇑((Complex.I : ℂ) • ContinuousLinearMap.id ℝ ℂ) :=
+          funext fun z => by simp [mul_comm]
+        rw [hfun]
+        exact ((Complex.I : ℂ) • ContinuousLinearMap.id ℝ ℂ).hasFDerivAt
+      exact hmul.comp p' (Complex.ofRealCLM.hasFDerivAt.comp p' hθ_fd)
+    have h2 := ((Complex.hasDerivAt_exp ((θ p' : ℂ) * Complex.I)).hasFDerivAt.restrictScalars ℝ).comp
+      p' h1
+    have hclm : ((Complex.exp ((θ p' : ℂ) * Complex.I) * Complex.I) •
+          (Complex.ofRealCLM.comp Lθ)) =
+        (ContinuousLinearMap.restrictScalars ℝ
+          (ContinuousLinearMap.toSpanSingleton ℂ (Complex.exp ((θ p' : ℂ) * Complex.I)))).comp
+          (((Complex.I : ℂ) • ContinuousLinearMap.id ℝ ℂ).comp
+            (Complex.ofRealCLM.comp Lθ)) := by
+      ext v
+      simp only [ContinuousLinearMap.comp_apply, smul_apply, Complex.ofRealCLM_apply,
+        ContinuousLinearMap.id_apply, ContinuousLinearMap.coe_restrictScalars',
+        ContinuousLinearMap.toSpanSingleton_apply, smul_eq_mul]
+      ring
+    rw [hclm]
+    exact h2
+  have hrhs_fd := hexp_fd.mul hF'_diff.hasFDerivAt
+  have heq_fn : (fun q => F (ψ q)) = fun q => Complex.exp ((θ q : ℂ) * Complex.I) * F' q :=
+    funext hginv_eq
+  rw [heq_fn] at hlhs_fd
+  have hderiv_eq := congrArg (fun L => L (EuclideanSpace.single k (1 : ℝ)))
+    (hlhs_fd.unique hrhs_fd)
+  have hJ_vec : MassShellLorentz.jacobian m (MassShellLorentz.transposeLorentz Λ⁻¹) p'
+      (EuclideanSpace.single k (1 : ℝ)) =
+      ∑ l : Fin 3,
+        ((Λ⁻¹).val k.succ l.succ + (Λ⁻¹).val 0 l.succ * (p' k / onShellEnergy m hm p')) •
+          EuclideanSpace.single l (1 : ℝ) := by
+    ext l
+    change (∑ j : Fin 3, ((Λ⁻¹).val j.succ l.succ +
+        (Λ⁻¹).val 0 l.succ * (p' j / onShellEnergy m hm p')) *
+        (EuclideanSpace.single k (1 : ℝ) : PauliJordan.Momentum) j) =
+      (∑ i : Fin 3, ((Λ⁻¹).val k.succ i.succ +
+        (Λ⁻¹).val 0 i.succ * (p' k / onShellEnergy m hm p')) •
+        (EuclideanSpace.single i (1 : ℝ) : PauliJordan.Momentum)) l
+    rw [WithLp.ofLp_sum, Finset.sum_apply]
+    simp_rw [WithLp.ofLp_smul, Pi.smul_apply, smul_eq_mul]
+    fin_cases l <;> fin_cases k <;> simp [Fin.sum_univ_three]
+  have hlhs_val : (fderiv ℝ F p)
+      (MassShellLorentz.jacobian m (MassShellLorentz.transposeLorentz Λ⁻¹) p'
+        (EuclideanSpace.single k (1 : ℝ))) =
+      ∑ l : Fin 3,
+        ((Λ⁻¹).val k.succ l.succ + (Λ⁻¹).val 0 l.succ * (p' k / onShellEnergy m hm p')) •
+          fderiv ℝ F p (EuclideanSpace.single l (1 : ℝ)) := by
+    rw [hJ_vec, map_sum]
+    exact Finset.sum_congr rfl fun l _ => map_smul _ _ _
+  have hθ_val : Lθ (EuclideanSpace.single k (1 : ℝ)) =
+      2 * Real.pi * (b k.succ + b 0 * (p' k / onShellEnergy m hm p')) := by
+    change 2 * Real.pi * (b 0 * ((onShellEnergy m hm p')⁻¹ * inner ℝ p'
+        (EuclideanSpace.single k (1 : ℝ))) +
+      (b 1 * inner ℝ e0 (EuclideanSpace.single k (1 : ℝ)) +
+       b 2 * inner ℝ e1 (EuclideanSpace.single k (1 : ℝ)) +
+       b 3 * inner ℝ e2 (EuclideanSpace.single k (1 : ℝ)))) = _
+    simp only [e0, e1, e2, EuclideanSpace.inner_single_right]
+    fin_cases k <;> simp <;> ring
+  have hrhs_val : ((Complex.exp ((θ p' : ℂ) * Complex.I) • fderiv ℝ F' p' +
+      F' p' • ((Complex.exp ((θ p' : ℂ) * Complex.I) * Complex.I) •
+        (Complex.ofRealCLM.comp Lθ)))
+      (EuclideanSpace.single k (1 : ℝ))) =
+      Complex.exp ((θ p' : ℂ) * Complex.I) *
+        (fderiv ℝ F' p' (EuclideanSpace.single k (1 : ℝ)) +
+          (((2 * Real.pi * (b k.succ + b 0 * (p' k / onShellEnergy m hm p')) : ℝ) : ℂ) *
+            Complex.I) * F' p') := by
+    change Complex.exp ((θ p' : ℂ) * Complex.I) * fderiv ℝ F' p' (EuclideanSpace.single k (1 : ℝ)) +
+      F' p' * ((Complex.exp ((θ p' : ℂ) * Complex.I) * Complex.I) *
+        (Lθ (EuclideanSpace.single k (1 : ℝ)) : ℂ)) = _
+    rw [hθ_val]; push_cast; ring
+  simp only [ContinuousLinearMap.comp_apply] at hderiv_eq
+  rw [hlhs_val, hrhs_val] at hderiv_eq
+  have hFp_eq : F p = Complex.exp ((θ p' : ℂ) * Complex.I) * F' p' := by
+    simpa only [hψp'] using hginv_eq p'
+  have hprod := congrArg (fun z : ℂ => (starRingEnd ℂ) (F p) * z) hderiv_eq
+  have hexp_conj : (starRingEnd ℂ) (Complex.exp ((θ p' : ℂ) * Complex.I)) *
+      Complex.exp ((θ p' : ℂ) * Complex.I) = 1 := by
+    rw [← Complex.exp_conj, map_mul, Complex.conj_ofReal, Complex.conj_I, ← Complex.exp_add]
+    have h0 : (θ p' : ℂ) * -Complex.I + (θ p' : ℂ) * Complex.I = 0 := by ring
+    rw [h0, Complex.exp_zero]
+  have hrhs_simp : (starRingEnd ℂ) (F p) * (Complex.exp ((θ p' : ℂ) * Complex.I) *
+      (fderiv ℝ F' p' (EuclideanSpace.single k (1 : ℝ)) +
+        (((2 * Real.pi * (b k.succ + b 0 * (p' k / onShellEnergy m hm p')) : ℝ) : ℂ) *
+          Complex.I) * F' p')) =
+      (starRingEnd ℂ) (F' p') * fderiv ℝ F' p' (EuclideanSpace.single k (1 : ℝ)) +
+        (((2 * Real.pi * (b k.succ + b 0 * (p' k / onShellEnergy m hm p')) * ‖F' p'‖ ^ 2 : ℝ)
+          : ℂ) * Complex.I) := by
+    rw [hFp_eq, map_mul]
+    have hnorm : (starRingEnd ℂ) (F' p') * F' p' = ((‖F' p'‖ ^ 2 : ℝ) : ℂ) := by
+      rw [mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq]
+    calc (starRingEnd ℂ) (Complex.exp ((θ p' : ℂ) * Complex.I)) * (starRingEnd ℂ) (F' p') *
+          (Complex.exp ((θ p' : ℂ) * Complex.I) *
+            (fderiv ℝ F' p' (EuclideanSpace.single k (1 : ℝ)) +
+              (((2 * Real.pi * (b k.succ + b 0 * (p' k / onShellEnergy m hm p')) : ℝ) : ℂ) *
+                Complex.I) * F' p'))
+        = ((starRingEnd ℂ) (Complex.exp ((θ p' : ℂ) * Complex.I)) *
+            Complex.exp ((θ p' : ℂ) * Complex.I)) *
+          ((starRingEnd ℂ) (F' p') * fderiv ℝ F' p' (EuclideanSpace.single k (1 : ℝ)) +
+            (((2 * Real.pi * (b k.succ + b 0 * (p' k / onShellEnergy m hm p')) : ℝ) : ℂ) *
+              Complex.I) * ((starRingEnd ℂ) (F' p') * F' p')) := by ring
+      _ = _ := by rw [hexp_conj, one_mul, hnorm]; push_cast; ring
+  rw [hrhs_simp] at hprod
+  have him := congrArg Complex.im hprod
+  simp only [Finset.mul_sum, Complex.im_sum, Complex.add_im, Complex.mul_I_im,
+    Complex.ofReal_re] at him
+  have hlhs_im : ∀ l : Fin 3,
+      ((starRingEnd ℂ) (F p) *
+        (((Λ⁻¹).val k.succ l.succ + (Λ⁻¹).val 0 l.succ * (p' k / onShellEnergy m hm p')) •
+          fderiv ℝ F p (EuclideanSpace.single l (1 : ℝ)))).im =
+      ((Λ⁻¹).val k.succ l.succ + (Λ⁻¹).val 0 l.succ * (p' k / onShellEnergy m hm p')) *
+        ((starRingEnd ℂ) (F p) * fderiv ℝ F p (EuclideanSpace.single l (1 : ℝ))).im := fun l => by
+    rw [Complex.real_smul, ← mul_assoc, mul_comm ((starRingEnd ℂ) (F p)), mul_assoc,
+      Complex.im_ofReal_mul]
+  simp_rw [hlhs_im] at him
+  have hnorm_eq : ‖F' p'‖ = ‖F p‖ := by
+    rw [hFp_eq, norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul]
+  rw [hnorm_eq] at him
+  have hscaled := congrArg (fun r : ℝ => -(G * m) * r) him
+  change -(G * m) * ∑ l : Fin 3, _ = _ at hscaled
+  rw [Finset.mul_sum] at hscaled
+  unfold dipoleWeight monopoleWeight
+  change -(G * m) * ((starRingEnd ℂ) (F' p') *
+      fderiv ℝ F' p' (EuclideanSpace.single k (1 : ℝ))).im =
+    2 * Real.pi * G * m * ‖F p‖ ^ 2 * (b k.succ + b 0 * (p' k / onShellEnergy m hm p')) +
+    ∑ l : Fin 3,
+      ((Λ⁻¹).val k.succ l.succ + (Λ⁻¹).val 0 l.succ * (p' k / onShellEnergy m hm p')) *
+        (-(G * m) * ((starRingEnd ℂ) (F p) * fderiv ℝ F p (EuclideanSpace.single l (1 : ℝ))).im)
+  have hsum_eq : ∑ l : Fin 3,
+      -(G * m) * (((Λ⁻¹).val k.succ l.succ + (Λ⁻¹).val 0 l.succ * (p' k / onShellEnergy m hm p')) *
+        ((starRingEnd ℂ) (F p) * fderiv ℝ F p (EuclideanSpace.single l (1 : ℝ))).im) =
+      ∑ l : Fin 3,
+        ((Λ⁻¹).val k.succ l.succ + (Λ⁻¹).val 0 l.succ * (p' k / onShellEnergy m hm p')) *
+          (-(G * m) *
+            ((starRingEnd ℂ) (F p) * fderiv ℝ F p (EuclideanSpace.single l (1 : ℝ))).im) :=
+    Finset.sum_congr rfl fun l _ => by ring
+  rw [hsum_eq] at hscaled
+  linarith
+
+private theorem stdEdgeParam_add_shift_lorentzInner_lower (B : ℝ) (hB : 0 ≤ B) :
+    ∃ R₀ : ℝ, 5 ≤ R₀ ∧ ∀ (w : Fin 4 → ℝ), ‖w‖ ≤ B → ∀ y : Fin 2 → ℝ,
+      ‖LinearizedAreaIdentity.stdEdgeParam 0 y + w‖ ≤ (B + 1) * (1 + ‖y‖) ∧
+      (R₀ ≤ ‖y‖ →
+        (1 / 2) * ‖y‖ ^ 2 ≤ lorentzInner
+            (LinearizedAreaIdentity.stdEdgeParam 0 y + w)
+            (LinearizedAreaIdentity.stdEdgeParam 0 y + w) ∧
+        8 < lorentzInner
+            (LinearizedAreaIdentity.stdEdgeParam 0 y + w)
+            (LinearizedAreaIdentity.stdEdgeParam 0 y + w)) := by
+  let R₀ : ℝ := max 5 (16 * B + 4)
+  refine ⟨R₀, le_max_left _ _, fun w hw y => ⟨?_, fun hy => ?_⟩⟩
+  · have hstd : ‖LinearizedAreaIdentity.stdEdgeParam 0 y‖ ≤ ‖y‖ := by
+      refine (pi_norm_le_iff_of_nonneg (norm_nonneg y)).mpr fun i => ?_
+      rw [Real.norm_eq_abs]
+      fin_cases i
+      · simp [LinearizedAreaIdentity.stdEdgeParam, norm_nonneg]
+      · simp [LinearizedAreaIdentity.stdEdgeParam, norm_nonneg]
+      · simpa [LinearizedAreaIdentity.stdEdgeParam, Real.norm_eq_abs] using norm_le_pi_norm y 0
+      · simpa [LinearizedAreaIdentity.stdEdgeParam, Real.norm_eq_abs] using norm_le_pi_norm y 1
+    calc ‖LinearizedAreaIdentity.stdEdgeParam 0 y + w‖
+        ≤ ‖LinearizedAreaIdentity.stdEdgeParam 0 y‖ + ‖w‖ := norm_add_le _ _
+      _ ≤ ‖y‖ + B := add_le_add hstd hw
+      _ ≤ (B + 1) * (1 + ‖y‖) := by nlinarith [norm_nonneg y]
+  · have hw_i : ∀ i : Fin 4, |w i| ≤ B := fun i =>
+      le_trans (by simpa [Real.norm_eq_abs] using norm_le_pi_norm w i) hw
+    have hy0 : |y 0| ≤ ‖y‖ := by simpa [Real.norm_eq_abs] using norm_le_pi_norm y 0
+    have hy1 : |y 1| ≤ ‖y‖ := by simpa [Real.norm_eq_abs] using norm_le_pi_norm y 1
+    have hyn_sq : ‖y‖ ^ 2 ≤ y 0 ^ 2 + y 1 ^ 2 := by
+      have hmax : ‖y‖ ≤ max |y 0| |y 1| :=
+        (pi_norm_le_iff_of_nonneg (le_max_of_le_left (abs_nonneg _))).mpr fun i => by
+          fin_cases i
+          · simpa [Real.norm_eq_abs] using le_max_left |y 0| |y 1|
+          · simpa [Real.norm_eq_abs] using le_max_right |y 0| |y 1|
+      have hsq : ‖y‖ ^ 2 ≤ (max |y 0| |y 1|) ^ 2 := pow_le_pow_left₀ (norm_nonneg y) hmax 2
+      rcases max_cases |y 0| |y 1| with ⟨hm, _⟩ | ⟨hm, _⟩
+      · rw [hm, sq_abs] at hsq; linarith [sq_nonneg (y 1)]
+      · rw [hm, sq_abs] at hsq; linarith [sq_nonneg (y 0)]
+    have hy5 : 5 ≤ ‖y‖ := le_trans (le_max_left _ _) hy
+    have hyB : 16 * B + 4 ≤ ‖y‖ := le_trans (le_max_right _ _) hy
+    have hw0_sq : w 0 ^ 2 ≤ (1 / 4) * ‖y‖ ^ 2 := by
+      have h1 : 2 * |w 0| ≤ ‖y‖ := by linarith [hw_i 0]
+      have h2 := pow_le_pow_left₀ (by positivity : 0 ≤ 2 * |w 0|) h1 2
+      rw [mul_pow, sq_abs] at h2; linarith
+    have hcross2 : -(2 * B * ‖y‖) ≤ 2 * y 0 * w 2 := by
+      have h1 : |2 * y 0 * w 2| ≤ 2 * B * ‖y‖ := by
+        rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+        have := mul_le_mul hy0 (hw_i 2) (abs_nonneg _) (norm_nonneg y)
+        linarith
+      linarith [(abs_le.mp h1).1]
+    have hcross3 : -(2 * B * ‖y‖) ≤ 2 * y 1 * w 3 := by
+      have h1 : |2 * y 1 * w 3| ≤ 2 * B * ‖y‖ := by
+        rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+        have := mul_le_mul hy1 (hw_i 3) (abs_nonneg _) (norm_nonneg y)
+        linarith
+      linarith [(abs_le.mp h1).1]
+    have h4B : 4 * B * ‖y‖ ≤ (1 / 4) * ‖y‖ ^ 2 := by
+      have h1 : 16 * B ≤ ‖y‖ := by linarith
+      have h2 := mul_le_mul_of_nonneg_right h1 (norm_nonneg y)
+      linarith
+    have hli : lorentzInner (LinearizedAreaIdentity.stdEdgeParam 0 y + w)
+        (LinearizedAreaIdentity.stdEdgeParam 0 y + w) =
+        -(w 0 ^ 2) + w 1 ^ 2 + (y 0 ^ 2 + y 1 ^ 2) +
+          (2 * y 0 * w 2 + 2 * y 1 * w 3) + (w 2 ^ 2 + w 3 ^ 2) := by
+      simp only [lorentzInner, minkowskiMetric, dotProduct, Matrix.mulVec, Matrix.diagonal_apply,
+        Fin.sum_univ_four, Pi.add_apply, LinearizedAreaIdentity.stdEdgeParam,
+        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+      norm_num; ring
+    have hlow : (1 / 2) * ‖y‖ ^ 2 ≤ lorentzInner (LinearizedAreaIdentity.stdEdgeParam 0 y + w)
+        (LinearizedAreaIdentity.stdEdgeParam 0 y + w) := by
+      rw [hli]
+      linarith [sq_nonneg (w 1), sq_nonneg (w 2), sq_nonneg (w 3),
+        hw0_sq, hyn_sq, hcross2, hcross3, h4B]
+    have h25 : (25 : ℝ) ≤ ‖y‖ ^ 2 := by
+      have := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 5) hy5 2; linarith
+    exact ⟨hlow, by linarith⟩
+
+private theorem temperate_hom_shifted_plane_pointwise
+    {K : (Fin 4 → ℝ) × (Fin 4 → ℝ) → ℝ} {d : ℕ}
+    (hK : Function.HasTemperateGrowth K)
+    (hhom : ∀ (u z : Fin 4 → ℝ) (t : ℝ), 2 < lorentzInner z z → 1 ≤ t →
+      K (u, t • z) = t⁻¹ ^ d * K (u, z))
+    (B : ℝ) (hB : 0 ≤ B) :
+    ∃ (N : ℕ) (C : ℝ), 0 ≤ C ∧ ∀ (w : Fin 4 → ℝ), ‖w‖ ≤ B →
+      ∀ (y : Fin 2 → ℝ) (u : Fin 4 → ℝ),
+        |K (u, LinearizedAreaIdentity.stdEdgeParam 0 y + w)| ≤
+          C * (1 + ‖u‖) ^ N / (1 + ‖y‖) ^ d := by
+  obtain ⟨N, C₀, hC₀, hb0⟩ := hasTemperateGrowth_slice_bound hK 0
+  obtain ⟨R₀, hR₀5, hlow⟩ := stdEdgeParam_add_shift_lorentzInner_lower B hB
+  let C₁ : ℝ := B + 1
+  let M_bd : ℝ := max (C₁ * (1 + R₀)) (8 * C₁)
+  have hM_nn : 0 ≤ M_bd := le_trans (by positivity) (le_max_left _ _)
+  let K_c : ℝ := C₀ * (1 + M_bd) ^ N * max ((1 + R₀) ^ d) ((8 : ℝ) ^ d)
+  refine ⟨N, K_c, by positivity, fun w hw y u => ?_⟩
+  have h0_bound : ∀ z : Fin 4 → ℝ, ‖z‖ ≤ M_bd →
+      |K (u, z)| ≤ C₀ * (1 + M_bd) ^ N * (1 + ‖u‖) ^ N := fun z hz => by
+    have h1 := hb0 u z
+    rw [norm_iteratedFDeriv_zero, Real.norm_eq_abs] at h1
+    have h2 : 1 + ‖u‖ + ‖z‖ ≤ (1 + M_bd) * (1 + ‖u‖) := by
+      nlinarith [norm_nonneg u, norm_nonneg z]
+    calc |K (u, z)| ≤ C₀ * (1 + ‖u‖ + ‖z‖) ^ N := h1
+      _ ≤ C₀ * ((1 + M_bd) * (1 + ‖u‖)) ^ N :=
+          mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) h2 N) hC₀
+      _ = C₀ * (1 + M_bd) ^ N * (1 + ‖u‖) ^ N := by rw [mul_pow]; ring
+  set x := LinearizedAreaIdentity.stdEdgeParam 0 y + w
+  have hx_norm : ‖x‖ ≤ C₁ * (1 + ‖y‖) := (hlow w hw y).1
+  by_cases hy : ‖y‖ < R₀
+  · have hx_le : ‖x‖ ≤ M_bd :=
+      hx_norm.trans ((mul_le_mul_of_nonneg_left (by linarith) (by positivity)).trans (le_max_left _ _))
+    have h1y_le : (1 + ‖y‖) ^ d ≤ (1 + R₀) ^ d := pow_le_pow_left₀ (by positivity) (by linarith) d
+    rw [le_div_iff₀ (by positivity : 0 < (1 + ‖y‖) ^ d)]
+    calc |K (u, x)| * (1 + ‖y‖) ^ d
+        ≤ (C₀ * (1 + M_bd) ^ N * (1 + ‖u‖) ^ N) * (1 + R₀) ^ d :=
+          mul_le_mul (h0_bound x hx_le) h1y_le (by positivity) (by positivity)
+      _ ≤ (C₀ * (1 + M_bd) ^ N * (1 + ‖u‖) ^ N) * max ((1 + R₀) ^ d) ((8 : ℝ) ^ d) :=
+          mul_le_mul_of_nonneg_left (le_max_left _ _) (by positivity)
+      _ = K_c * (1 + ‖u‖) ^ N := by dsimp only [K_c]; ring
+  · push Not at hy
+    obtain ⟨hli_half, hli_gt8⟩ := (hlow w hw y).2 hy
+    let t : ℝ := Real.sqrt (lorentzInner x x) / 2
+    have hli_pos : 0 < lorentzInner x x := by linarith
+    have ht_ge1 : 1 ≤ t := by
+      have hsq : 2 < Real.sqrt (lorentzInner x x) := by
+        rw [show (2 : ℝ) = Real.sqrt 4 by norm_num]
+        exact Real.sqrt_lt_sqrt (by norm_num) (by linarith)
+      dsimp only [t]; linarith
+    have ht_pos : 0 < t := by linarith
+    have h1y_le_8t : 1 + ‖y‖ ≤ 8 * t := by
+      have h1 : (‖y‖ / 3) ^ 2 ≤ t ^ 2 := by
+        dsimp only [t]; rw [div_pow, div_pow, Real.sq_sqrt hli_pos.le]; norm_num; linarith
+      have h2 : ‖y‖ / 3 ≤ t := by nlinarith [norm_nonneg y, ht_pos]
+      linarith
+    let z : Fin 4 → ℝ := t⁻¹ • x
+    have htz : t • z = x := by simp [z, smul_smul, mul_inv_cancel₀ ht_pos.ne']
+    have hz_li : lorentzInner z z = 4 := by
+      dsimp only [z]; rw [lorentzInner_smul_self, inv_pow]
+      have ht2 : t ^ 2 = lorentzInner x x / 4 := by
+        dsimp only [t]; rw [div_pow, Real.sq_sqrt hli_pos.le]; norm_num
+      rw [ht2]; field_simp [hli_pos.ne']
+    have hz_norm : ‖z‖ ≤ M_bd := by
+      dsimp only [z]
+      rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr ht_pos)]
+      have hdiv : C₁ * (1 + ‖y‖) / t ≤ 8 * C₁ := by
+        rw [div_le_iff₀ ht_pos]; nlinarith [show 0 < C₁ by positivity]
+      calc t⁻¹ * ‖x‖ ≤ t⁻¹ * (C₁ * (1 + ‖y‖)) :=
+            mul_le_mul_of_nonneg_left hx_norm (inv_nonneg.mpr ht_pos.le)
+        _ = C₁ * (1 + ‖y‖) / t := by ring
+        _ ≤ 8 * C₁ := hdiv
+        _ ≤ M_bd := le_max_right _ _
+    have hKeq : K (u, x) = t⁻¹ ^ d * K (u, z) := by
+      rw [← htz]; exact hhom u z t (by linarith) ht_ge1
+    have hinv_le : t⁻¹ ≤ 8 / (1 + ‖y‖) := by
+      rw [inv_eq_one_div, div_le_div_iff₀ ht_pos (by positivity : 0 < 1 + ‖y‖)]; linarith
+    rw [hKeq, abs_mul, abs_of_pos (pow_pos (inv_pos.mpr ht_pos) d)]
+    calc t⁻¹ ^ d * |K (u, z)|
+        ≤ (8 / (1 + ‖y‖)) ^ d * (C₀ * (1 + M_bd) ^ N * (1 + ‖u‖) ^ N) :=
+          mul_le_mul (pow_le_pow_left₀ (inv_nonneg.mpr ht_pos.le) hinv_le d)
+            (h0_bound z hz_norm) (abs_nonneg _) (by positivity)
+      _ = (C₀ * (1 + M_bd) ^ N * (8 : ℝ) ^ d) * (1 + ‖u‖) ^ N / (1 + ‖y‖) ^ d := by
+          rw [div_pow]; ring
+      _ ≤ K_c * (1 + ‖u‖) ^ N / (1 + ‖y‖) ^ d := by
+          dsimp only [K_c]; gcongr; exact le_max_right _ _
+
+private theorem hasDerivAt_shift_line {f : (Fin 4 → ℝ) → ℝ} (hf : ContDiff ℝ ∞ f)
+    (z v : Fin 4 → ℝ) (t : ℝ) :
+    HasDerivAt (fun s : ℝ => f (z + s • v)) (∑ μ : Fin 4, v μ * pd μ f (z + t • v)) t := by
+  have hline : HasDerivAt (fun s : ℝ => z + s • v) v t := by
+    simpa using ((hasDerivAt_id' t).smul_const v).const_add z
+  have hd := (hf.differentiable (by simp) (z + t • v)).hasFDerivAt.comp_hasDerivAt t hline
+  have hv : v = ∑ μ : Fin 4, v μ • Pi.single μ (1 : ℝ) := by
+    ext i; simp [Finset.sum_apply, Pi.single_apply]
+  have heq : fderiv ℝ f (z + t • v) v = ∑ μ : Fin 4, v μ * pd μ f (z + t • v) := by
+    conv_lhs => arg 2; rw [hv]
+    rw [map_sum]
+    exact Finset.sum_congr rfl fun μ _ => by rw [map_smul, smul_eq_mul]; rfl
+  rwa [heq] at hd
+
+private theorem temperate_hom_mvt_1
+    {K : (Fin 4 → ℝ) × (Fin 4 → ℝ) → ℝ} {d : ℕ}
+    (hK : Function.HasTemperateGrowth K)
+    (hhom : ∀ (u z : Fin 4 → ℝ) (t : ℝ), 2 < lorentzInner z z → 1 ≤ t →
+      K (u, t • z) = t⁻¹ ^ d * K (u, z))
+    (B : ℝ) (hB : 0 ≤ B) :
+    ∃ (N : ℕ) (C : ℝ), 0 ≤ C ∧ ∀ (v : Fin 4 → ℝ), ‖v‖ ≤ B →
+      ∀ (y : Fin 2 → ℝ) (u : Fin 4 → ℝ),
+        |K (u, LinearizedAreaIdentity.stdEdgeParam 0 y + v) -
+            K (u, LinearizedAreaIdentity.stdEdgeParam 0 y)| ≤
+          C * (1 + ‖u‖) ^ N / (1 + ‖y‖) ^ (d + 1) := by
+  have hpd := fun μ : Fin 4 => temperate_hom_shifted_plane_pointwise
+    (hasTemperateGrowth_pd_pair hK μ) (hom_inv_pow_pd hK hhom μ) B hB
+  choose Nμ Cμ hCμ0 hCμ using hpd
+  let N : ℕ := ∑ μ : Fin 4, Nμ μ
+  let C : ℝ := B * ∑ μ : Fin 4, Cμ μ
+  refine ⟨N, C, mul_nonneg hB (Finset.sum_nonneg fun _ _ => hCμ0 _), fun v hv y u => ?_⟩
+  set z := LinearizedAreaIdentity.stdEdgeParam 0 y
+  have hf : ContDiff ℝ ∞ (fun w => K (u, w)) := contDiff_slice_of_temperate hK u
+  have hderiv : ∀ t : ℝ, HasDerivAt (fun s => K (u, z + s • v))
+      (∑ μ : Fin 4, v μ * pd μ (fun w => K (u, w)) (z + t • v)) t :=
+    fun t => hasDerivAt_shift_line hf z v t
+  have hcont_d : Continuous (fun t : ℝ => ∑ μ : Fin 4, v μ * pd μ (fun w => K (u, w)) (z + t • v)) := by
+    have hμ : ∀ μ : Fin 4, Continuous (fun t : ℝ => v μ * pd μ (fun w => K (u, w)) (z + t • v)) :=
+      fun μ => continuous_const.mul
+        ((contDiffOn_univ.mp (smooth_pd isOpen_univ hf.contDiffOn μ)).continuous.comp
+          (continuous_const.add (continuous_id.smul continuous_const)))
+    simp_rw [Fin.sum_univ_four]
+    exact (((hμ 0).fun_add (hμ 1)).fun_add (hμ 2)).fun_add (hμ 3)
+  have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := (0 : ℝ)) (b := 1)
+    (fun t _ => hderiv t) (hcont_d.intervalIntegrable 0 1)
+  simp only [one_smul, zero_smul, add_zero] at hftc
+  rw [← hftc]
+  have hbd : ∀ t ∈ Set.uIoc (0 : ℝ) 1,
+      ‖∑ μ : Fin 4, v μ * pd μ (fun w => K (u, w)) (z + t • v)‖ ≤
+        C * (1 + ‖u‖) ^ N / (1 + ‖y‖) ^ (d + 1) := fun t ht => by
+    rw [Set.uIoc_of_le zero_le_one] at ht
+    have htv : ‖t • v‖ ≤ B := by
+      rw [norm_smul, Real.norm_eq_abs, abs_of_pos ht.1]
+      exact (mul_le_of_le_one_left (norm_nonneg v) ht.2).trans hv
+    rw [Real.norm_eq_abs]
+    calc |∑ μ : Fin 4, v μ * pd μ (fun w => K (u, w)) (z + t • v)|
+        ≤ ∑ μ : Fin 4, |v μ * pd μ (fun w => K (u, w)) (z + t • v)| :=
+          Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ μ : Fin 4, B * (Cμ μ * (1 + ‖u‖) ^ N / (1 + ‖y‖) ^ (d + 1)) := by
+          refine Finset.sum_le_sum fun μ _ => ?_
+          rw [abs_mul]
+          have hvμ : |v μ| ≤ B :=
+            le_trans (by simpa [Real.norm_eq_abs] using norm_le_pi_norm v μ) hv
+          have hNle : Nμ μ ≤ N := Finset.single_le_sum (f := Nμ)
+            (fun _ _ => Nat.zero_le _) (Finset.mem_univ μ)
+          have hpow : (1 + ‖u‖) ^ Nμ μ ≤ (1 + ‖u‖) ^ N :=
+            pow_le_pow_right₀ (by linarith [norm_nonneg u]) hNle
+          have h1 := (hCμ μ (t • v) htv y u).trans
+            (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hpow (hCμ0 μ)) (by positivity))
+          exact mul_le_mul hvμ h1 (abs_nonneg _) hB
+      _ = C * (1 + ‖u‖) ^ N / (1 + ‖y‖) ^ (d + 1) := by
+          rw [← Finset.mul_sum, ← Finset.sum_div, ← Finset.sum_mul]
+          dsimp only [C]; ring
+  have hI := intervalIntegral.norm_integral_le_of_norm_le_const hbd
+  rw [Real.norm_eq_abs, sub_zero, abs_one, mul_one] at hI
+  exact hI
+
+private theorem temperate_hom_mvt_2
+    {K : (Fin 4 → ℝ) × (Fin 4 → ℝ) → ℝ} {d : ℕ}
+    (hK : Function.HasTemperateGrowth K)
+    (hhom : ∀ (u z : Fin 4 → ℝ) (t : ℝ), 2 < lorentzInner z z → 1 ≤ t →
+      K (u, t • z) = t⁻¹ ^ d * K (u, z))
+    (B : ℝ) (hB : 0 ≤ B) :
+    ∃ (N : ℕ) (C : ℝ), 0 ≤ C ∧ ∀ (v : Fin 4 → ℝ), ‖v‖ ≤ B →
+      ∀ (y : Fin 2 → ℝ) (u : Fin 4 → ℝ),
+        |K (u, LinearizedAreaIdentity.stdEdgeParam 0 y + v) -
+            K (u, LinearizedAreaIdentity.stdEdgeParam 0 y) -
+            ∑ μ : Fin 4, v μ * pd μ (fun w => K (u, w))
+              (LinearizedAreaIdentity.stdEdgeParam 0 y)| ≤
+          C * (1 + ‖u‖) ^ N / (1 + ‖y‖) ^ (d + 2) := by
+  have hpd2 := fun μ ν : Fin 4 => temperate_hom_shifted_plane_pointwise
+    (hasTemperateGrowth_pd_pair (hasTemperateGrowth_pd_pair hK ν) μ)
+    (hom_inv_pow_pd (hasTemperateGrowth_pd_pair hK ν) (hom_inv_pow_pd hK hhom ν) μ) B hB
+  choose N2 C2 hC20 hC2 using hpd2
+  let N : ℕ := ∑ μ : Fin 4, ∑ ν : Fin 4, N2 μ ν
+  let C : ℝ := B ^ 2 * ∑ μ : Fin 4, ∑ ν : Fin 4, C2 μ ν
+  refine ⟨N, C, mul_nonneg (sq_nonneg B)
+    (Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => hC20 _ _), fun v hv y u => ?_⟩
+  set z := LinearizedAreaIdentity.stdEdgeParam 0 y
+  have hf : ContDiff ℝ ∞ (fun w => K (u, w)) := contDiff_slice_of_temperate hK u
+  let φ : ℝ → ℝ := fun t => K (u, z + t • v)
+  let φ' : ℝ → ℝ := fun t => ∑ ν : Fin 4, v ν * pd ν (fun w => K (u, w)) (z + t • v)
+  let φ'' : ℝ → ℝ := fun t => ∑ ν : Fin 4, ∑ μ : Fin 4,
+    v ν * (v μ * pd μ (pd ν (fun w => K (u, w))) (z + t • v))
+  have hφ : ∀ t, HasDerivAt φ (φ' t) t := fun t => hasDerivAt_shift_line hf z v t
+  have hφ' : ∀ t, HasDerivAt φ' (φ'' t) t := fun t => by
+    refine HasDerivAt.fun_sum fun ν _ => ?_
+    have hsm_ν : ContDiff ℝ ∞ (pd ν (fun w => K (u, w))) :=
+      contDiffOn_univ.mp (smooth_pd isOpen_univ hf.contDiffOn ν)
+    have h1 := (hasDerivAt_shift_line hsm_ν z v t).const_mul (v ν)
+    rwa [Finset.mul_sum] at h1
+  have hψ : ∀ t, HasDerivAt (fun s => φ s + (1 - s) * φ' s) ((1 - t) * φ'' t) t := fun t => by
+    have hlin : HasDerivAt (fun s : ℝ => 1 - s) (-1) t := by
+      have h := (hasDerivAt_const t (1 : ℝ)).fun_sub (hasDerivAt_id' t)
+      simpa using h
+    have h := (hφ t).fun_add (hlin.fun_mul (hφ' t))
+    convert h using 1; ring
+  have hcont_dd : Continuous (fun t : ℝ => (1 - t) * φ'' t) := by
+    have hμν : ∀ ν μ : Fin 4, Continuous (fun t : ℝ =>
+        v ν * (v μ * pd μ (pd ν (fun w => K (u, w))) (z + t • v))) := fun ν μ =>
+      continuous_const.mul (continuous_const.mul
+        ((contDiffOn_univ.mp (smooth_pd isOpen_univ (smooth_pd isOpen_univ hf.contDiffOn ν) μ)).continuous.comp
+          (continuous_const.add (continuous_id.smul continuous_const))))
+    let gν : Fin 4 → ℝ → ℝ := fun ν t =>
+      ∑ μ : Fin 4, v ν * (v μ * pd μ (pd ν (fun w => K (u, w))) (z + t • v))
+    have hν : ∀ ν : Fin 4, Continuous (gν ν) := fun ν => by
+      dsimp only [gν]; simp_rw [Fin.sum_univ_four]
+      exact (((hμν ν 0).fun_add (hμν ν 1)).fun_add (hμν ν 2)).fun_add (hμν ν 3)
+    have hφ''c : Continuous φ'' := by
+      change Continuous (fun t => ∑ ν : Fin 4, gν ν t)
+      simp_rw [Fin.sum_univ_four]
+      exact (((hν 0).fun_add (hν 1)).fun_add (hν 2)).fun_add (hν 3)
+    exact (continuous_const.sub continuous_id).mul hφ''c
+  have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := (0 : ℝ)) (b := 1)
+    (fun t _ => hψ t) (hcont_dd.intervalIntegrable 0 1)
+  have hsub : (φ 1 + (1 - 1) * φ' 1) - (φ 0 + (1 - 0) * φ' 0) =
+      K (u, z + v) - K (u, z) - ∑ ν : Fin 4, v ν * pd ν (fun w => K (u, w)) z := by
+    simp only [φ, φ', one_smul, zero_smul, add_zero]; ring
+  rw [hsub] at hftc
+  rw [← hftc]
+  have hbd : ∀ t ∈ Set.uIoc (0 : ℝ) 1,
+      ‖(1 - t) * φ'' t‖ ≤ C * (1 + ‖u‖) ^ N / (1 + ‖y‖) ^ (d + 2) := fun t ht => by
+    rw [Set.uIoc_of_le zero_le_one] at ht
+    have htv : ‖t • v‖ ≤ B := by
+      rw [norm_smul, Real.norm_eq_abs, abs_of_pos ht.1]
+      exact (mul_le_of_le_one_left (norm_nonneg v) ht.2).trans hv
+    have h1t : |1 - t| ≤ 1 := by rw [abs_of_nonneg (by linarith [ht.2])]; linarith [ht.1]
+    rw [Real.norm_eq_abs, abs_mul]
+    calc |1 - t| * |φ'' t| ≤ 1 * |φ'' t| := mul_le_mul_of_nonneg_right h1t (abs_nonneg _)
+      _ = |φ'' t| := one_mul _
+      _ ≤ ∑ ν : Fin 4, ∑ μ : Fin 4,
+            |v ν * (v μ * pd μ (pd ν (fun w => K (u, w))) (z + t • v))| :=
+          (Finset.abs_sum_le_sum_abs _ _).trans
+            (Finset.sum_le_sum fun ν _ => Finset.abs_sum_le_sum_abs _ _)
+      _ ≤ ∑ ν : Fin 4, ∑ μ : Fin 4,
+            B ^ 2 * (C2 μ ν * (1 + ‖u‖) ^ N / (1 + ‖y‖) ^ (d + 2)) := by
+          refine Finset.sum_le_sum fun ν _ => Finset.sum_le_sum fun μ _ => ?_
+          rw [abs_mul, abs_mul]
+          have hvν : |v ν| ≤ B :=
+            le_trans (by simpa [Real.norm_eq_abs] using norm_le_pi_norm v ν) hv
+          have hvμ : |v μ| ≤ B :=
+            le_trans (by simpa [Real.norm_eq_abs] using norm_le_pi_norm v μ) hv
+          have hNle : N2 μ ν ≤ N := by
+            have h1 : N2 μ ν ≤ ∑ ν' : Fin 4, N2 μ ν' :=
+              Finset.single_le_sum (f := fun ν' => N2 μ ν')
+                (fun _ _ => Nat.zero_le _) (Finset.mem_univ ν)
+            have h2 : (∑ ν' : Fin 4, N2 μ ν') ≤ N :=
+              Finset.single_le_sum (f := fun μ' => ∑ ν' : Fin 4, N2 μ' ν')
+                (fun _ _ => Nat.zero_le _) (Finset.mem_univ μ)
+            omega
+          have hpow : (1 + ‖u‖) ^ N2 μ ν ≤ (1 + ‖u‖) ^ N :=
+            pow_le_pow_right₀ (by linarith [norm_nonneg u]) hNle
+          have h1 := (hC2 μ ν (t • v) htv y u).trans
+            (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hpow (hC20 μ ν)) (by positivity))
+          calc |v ν| * (|v μ| * |pd μ (pd ν (fun w => K (u, w))) (z + t • v)|)
+              ≤ B * (B * (C2 μ ν * (1 + ‖u‖) ^ N / (1 + ‖y‖) ^ (d + 2))) :=
+                mul_le_mul hvν (mul_le_mul hvμ h1 (abs_nonneg _) hB) (by positivity) hB
+            _ = B ^ 2 * (C2 μ ν * (1 + ‖u‖) ^ N / (1 + ‖y‖) ^ (d + 2)) := by ring
+      _ = C * (1 + ‖u‖) ^ N / (1 + ‖y‖) ^ (d + 2) := by
+          rw [Finset.sum_comm]
+          have h1 : ∀ μ : Fin 4, ∑ ν : Fin 4,
+              B ^ 2 * (C2 μ ν * (1 + ‖u‖) ^ N / (1 + ‖y‖) ^ (d + 2)) =
+              B ^ 2 * ((∑ ν : Fin 4, C2 μ ν) * (1 + ‖u‖) ^ N / (1 + ‖y‖) ^ (d + 2)) := fun μ => by
+            rw [← Finset.mul_sum, ← Finset.sum_div, ← Finset.sum_mul]
+          simp_rw [h1]
+          rw [← Finset.mul_sum, ← Finset.sum_div, ← Finset.sum_mul]
+          dsimp only [C]; ring
+  have hI := intervalIntegral.norm_integral_le_of_norm_le_const hbd
+  rw [Real.norm_eq_abs, sub_zero, abs_one, mul_one] at hI
+  exact hI
+
+private theorem pullbackPerturbation_monopoleApprox_eq (m : ℝ) (hm : 0 < m) (G : ℝ)
+    (f : SchwartzSpace4) (g : PoincareCover) (w : Fin 4 → ℝ) :
+    LinearizedAreaIdentity.pullbackPerturbation g (monopoleApprox m hm G f) w =
+      monopoleApprox m hm G (poincareActTestFn g⁻¹ f)
+        (w + ((sl2c_to_lorentz g.2)⁻¹).val *ᵥ g.1) := by
+  let Λ := sl2c_to_lorentz g.2
+  let b : Fin 4 → ℝ := (Λ⁻¹).val *ᵥ g.1
+  have hm_cont : Continuous (monopoleWeight m hm G f) := by
+    unfold monopoleWeight
+    exact continuous_const.mul ((massShellRestrictionFn_continuous m hm f).norm.pow 2)
+  have hm_dec : ∀ M : ℕ, ∃ C : ℝ, 0 ≤ C ∧ ∀ p, (1 + ‖p‖) ^ M * |monopoleWeight m hm G f p| ≤ C :=
+    fun M => let ⟨C, hC0, hC⟩ := weights_schwartz_decay m hm G f M; ⟨C, hC0, fun p => (hC p).1⟩
+  have hwb : Λ.val *ᵥ (w + b) = Λ.val *ᵥ w + g.1 := by
+    rw [Matrix.mulVec_add, Matrix.mulVec_mulVec, lorentz_mul_inv' Λ, Matrix.one_mulVec]
+  ext a b'
+  have hexp : LinearizedAreaIdentity.pullbackPerturbation g (monopoleApprox m hm G f) w a b' =
+      ∑ α : Fin 4, ∑ β : Fin 4, Λ.val α a * Λ.val β b' *
+        monopoleApprox m hm G f (Λ.val *ᵥ w + g.1) α β := by
+    simp only [LinearizedAreaIdentity.pullbackPerturbation, Matrix.mul_apply,
+      Matrix.transpose_apply, Finset.sum_mul]
+    rw [Finset.sum_comm]
+    exact Finset.sum_congr rfl fun α _ => Finset.sum_congr rfl fun β _ => by ring
+  rw [hexp]
+  have hint : ∀ α β : Fin 4, Integrable (fun p : PauliJordan.Momentum =>
+      monopoleWeight m hm G f p * smoothH0 (modeVelocity4 m hm p) (Λ.val *ᵥ w + g.1) α β)
+      (massShellMeasure m hm) := fun α β =>
+    integrable_weight_mul_temperate m hm hm_cont hm_dec (smoothH0_pair_hasTemperateGrowth α β) _
+  have h1 : ∀ α : Fin 4, ∑ β : Fin 4, Λ.val α a * Λ.val β b' *
+      monopoleApprox m hm G f (Λ.val *ᵥ w + g.1) α β =
+      ∫ p, ∑ β : Fin 4, Λ.val α a * Λ.val β b' *
+        (monopoleWeight m hm G f p * smoothH0 (modeVelocity4 m hm p) (Λ.val *ᵥ w + g.1) α β)
+        ∂(massShellMeasure m hm) := fun α => by
+    unfold monopoleApprox; simp only [Matrix.of_apply]
+    simp_rw [← integral_const_mul]
+    exact (integral_finsetSum Finset.univ fun β _ => (hint α β).const_mul _).symm
+  simp_rw [h1]
+  rw [← integral_finsetSum Finset.univ fun α _ =>
+    integrable_finsetSum Finset.univ fun β _ => (hint α β).const_mul _]
+  have hpt : ∀ p : PauliJordan.Momentum,
+      ∑ α : Fin 4, ∑ β : Fin 4, Λ.val α a * Λ.val β b' *
+        (monopoleWeight m hm G f p * smoothH0 (modeVelocity4 m hm p) (Λ.val *ᵥ w + g.1) α β) =
+      monopoleWeight m hm G (poincareActTestFn g⁻¹ f)
+          (MassShellLorentz.shellMap m (MassShellLorentz.transposeLorentz Λ) p) *
+        smoothH0 (modeVelocity4 m hm
+          (MassShellLorentz.shellMap m (MassShellLorentz.transposeLorentz Λ) p))
+          (w + b) a b' := fun p => by
+    rw [monopoleWeight_poincareInv_shellMap m hm G g f p, modeVelocity4_shellMap m hm Λ p,
+      ← smoothH0_lorentz_covariant Λ (modeVelocity4 m hm p) (w + b) a b', hwb]
+    simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.of_apply, Finset.sum_mul,
+      Finset.mul_sum]
+    rw [Finset.sum_comm]
+    exact Finset.sum_congr rfl fun α _ => Finset.sum_congr rfl fun β _ => by ring
+  simp_rw [hpt]
+  have hmp := (MassShellLorentz.measurePreserving_shellMap m hm
+    (MassShellLorentz.transposeLorentz Λ)).integral_comp
+      (MassShellLorentz.shellHomeomorph m hm
+        (MassShellLorentz.transposeLorentz Λ)).measurableEmbedding
+      (fun p' => monopoleWeight m hm G (poincareActTestFn g⁻¹ f) p' *
+        smoothH0 (modeVelocity4 m hm p') (w + b) a b')
+  exact hmp
+
+private theorem dipoleApprox_plane_deriv_uniform_decay (m : ℝ) (hm : 0 < m) (G : ℝ)
+    (f : SchwartzSpace4) (g : PoincareCover) (s₀ : ℝ) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ s ∈ Set.Icc (s₀ - 1) (s₀ + 1), ∀ (y : Fin 2 → ℝ) (a b c : Fin 4),
+      |pd c (fun z => LinearizedAreaIdentity.pullbackPerturbation g (dipoleApprox m hm G f) z a b)
+          (LinearizedAreaIdentity.stdEdgeParam s y)| ≤ C / (1 + ‖y‖) ^ 3 := by
+  let Λ := sl2c_to_lorentz g.2
+  have hd_cont : ∀ j : Fin 3, Continuous (dipoleWeight m hm G f j) := fun j => by
+    unfold dipoleWeight
+    let gs := massShellRestrictionSchwartz m hm f
+    have hfg : massShellRestrictionFn m hm f = ⇑gs :=
+      funext fun p => (massShellRestrictionSchwartz_eq m hm f p).symm
+    rw [hfg]
+    exact continuous_const.mul (Complex.continuous_im.comp
+      ((Complex.continuous_conj.comp gs.continuous).mul
+        ((gs.smooth'.continuous_fderiv (by simp)).clm_apply continuous_const)))
+  have hd_dec : ∀ j : Fin 3, ∀ M : ℕ, ∃ C : ℝ, 0 ≤ C ∧
+      ∀ p, (1 + ‖p‖) ^ M * |dipoleWeight m hm G f j p| ≤ C := fun j M =>
+    let ⟨C, hC0, hC⟩ := weights_schwartz_decay m hm G f M; ⟨C, hC0, fun p => (hC p).2 j⟩
+  have hsingle : ∀ (j : Fin 3) (α β μ : Fin 4), ∃ C : ℝ, 0 ≤ C ∧
+      ∀ s ∈ Set.Icc (s₀ - 1) (s₀ + 1), ∀ y : Fin 2 → ℝ,
+        |pd μ (fun z => ∫ p : PauliJordan.Momentum,
+          dipoleWeight m hm G f j p * smoothDipoleH0 (modeVelocity4 m hm p) j.succ z α β
+          ∂(massShellMeasure m hm)) (LinearizedAreaIdentity.poincareEdgeParam g s y)| ≤
+          C / (1 + ‖y‖) ^ 3 := fun j α β μ => by
+    have hK1 := hasTemperateGrowth_pd_pair (smoothH0_pair_hasTemperateGrowth α β) j.succ
+    have hhom1 := hom_inv_pow_pd (smoothH0_pair_hasTemperateGrowth α β) (smoothH0_hom α β) j.succ
+    obtain ⟨C, hC0, hC⟩ := temperate_hom_integral_plane_decay m hm (hd_cont j) (hd_dec j)
+      (hasTemperateGrowth_pd_pair hK1 μ) (hom_inv_pow_pd hK1 hhom1 μ) g s₀
+    refine ⟨C, hC0, fun s hs y => ?_⟩
+    have hpd := (contDiff_and_pd_parametric_integral m hm (hd_cont j) (hd_dec j) hK1).2 μ
+      (LinearizedAreaIdentity.poincareEdgeParam g s y)
+    dsimp only at hpd
+    change |pd μ (fun z => ∫ p, dipoleWeight m hm G f j p *
+        pd j.succ (fun w => smoothH0 (modeVelocity4 m hm p) w α β) z ∂(massShellMeasure m hm))
+        (LinearizedAreaIdentity.poincareEdgeParam g s y)| ≤ _
+    rw [hpd]
+    exact hC s hs y
+  choose Cj hCj0 hCj using hsingle
+  obtain ⟨KΛ, hKΛ0, hΛ_le⟩ : ∃ K : ℝ, 0 ≤ K ∧ ∀ i j : Fin 4, |Λ.val i j| ≤ K :=
+    ⟨∑ i : Fin 4, ∑ j : Fin 4, |Λ.val i j|,
+      Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => abs_nonneg _,
+      fun i j => le_trans (Finset.single_le_sum (f := fun j' => |Λ.val i j'|)
+        (fun _ _ => abs_nonneg _) (Finset.mem_univ j))
+        (Finset.single_le_sum (f := fun i' => ∑ j' : Fin 4, |Λ.val i' j'|)
+          (fun _ _ => Finset.sum_nonneg fun _ _ => abs_nonneg _) (Finset.mem_univ i))⟩
+  let C_raw : ℝ := ∑ j : Fin 3, ∑ α : Fin 4, ∑ β : Fin 4, ∑ μ : Fin 4, Cj j α β μ
+  have hCraw0 : 0 ≤ C_raw := Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ =>
+    Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => hCj0 _ _ _ _
+  refine ⟨KΛ ^ 3 * C_raw, by positivity, fun s hs y a b c => ?_⟩
+  have hD_sm : ∀ α β : Fin 4, ContDiff ℝ ∞ (fun z => dipoleApprox m hm G f z α β) := fun α β => by
+    change ContDiff ℝ ∞ (fun z => ∑ j : Fin 3, ∫ p, dipoleWeight m hm G f j p *
+      pd j.succ (fun w => smoothH0 (modeVelocity4 m hm p) w α β) z ∂(massShellMeasure m hm))
+    exact ContDiff.sum fun j _ => (contDiff_and_pd_parametric_integral m hm (hd_cont j) (hd_dec j)
+      (hasTemperateGrowth_pd_pair (smoothH0_pair_hasTemperateGrowth α β) j.succ)).1
+  have hD_pd : ∀ α β μ : Fin 4,
+      |pd μ (fun z => dipoleApprox m hm G f z α β) (LinearizedAreaIdentity.poincareEdgeParam g s y)| ≤
+        (∑ j : Fin 3, Cj j α β μ) / (1 + ‖y‖) ^ 3 := fun α β μ => by
+    have hdiff_j : ∀ j : Fin 3, DifferentiableAt ℝ (fun z => ∫ p : PauliJordan.Momentum,
+        dipoleWeight m hm G f j p * smoothDipoleH0 (modeVelocity4 m hm p) j.succ z α β
+        ∂(massShellMeasure m hm)) (LinearizedAreaIdentity.poincareEdgeParam g s y) := fun j =>
+      (contDiff_and_pd_parametric_integral m hm (hd_cont j) (hd_dec j)
+        (hasTemperateGrowth_pd_pair (smoothH0_pair_hasTemperateGrowth α β) j.succ)).1.differentiable
+          (by simp) _
+    have hfun : (fun z => dipoleApprox m hm G f z α β) = fun z =>
+        ∑ j : Fin 3, ∫ p : PauliJordan.Momentum, dipoleWeight m hm G f j p *
+          smoothDipoleH0 (modeVelocity4 m hm p) j.succ z α β ∂(massShellMeasure m hm) := rfl
+    rw [hfun, pd_sum Finset.univ (fun j _ => hdiff_j j) μ]
+    calc |∑ j : Fin 3, _| ≤ ∑ j : Fin 3, |_| := Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ j : Fin 3, Cj j α β μ / (1 + ‖y‖) ^ 3 :=
+          Finset.sum_le_sum fun j _ => hCj j α β μ s hs y
+      _ = (∑ j : Fin 3, Cj j α β μ) / (1 + ‖y‖) ^ 3 := (Finset.sum_div _ _ _).symm
+  have hpb_eq : (fun z => LinearizedAreaIdentity.pullbackPerturbation g (dipoleApprox m hm G f) z a b) =
+      fun z => ∑ α : Fin 4, ∑ β : Fin 4, Λ.val α a * Λ.val β b *
+        dipoleApprox m hm G f (Λ.val *ᵥ z + g.1) α β := by
+    funext z
+    simp only [LinearizedAreaIdentity.pullbackPerturbation, Matrix.mul_apply,
+      Matrix.transpose_apply, Finset.sum_mul]
+    rw [Finset.sum_comm]
+    exact Finset.sum_congr rfl fun α _ => Finset.sum_congr rfl fun β _ => by ring
+  have haff_pd : ∀ α β : Fin 4,
+      pd c (fun z => dipoleApprox m hm G f (Λ.val *ᵥ z + g.1) α β)
+          (LinearizedAreaIdentity.stdEdgeParam s y) =
+        ∑ μ : Fin 4, Λ.val μ c *
+          pd μ (fun w => dipoleApprox m hm G f w α β)
+            (LinearizedAreaIdentity.poincareEdgeParam g s y) := fun α β => by
+    have hL : HasFDerivAt (fun z : Fin 4 → ℝ => Λ.val *ᵥ z + g.1)
+        (Matrix.mulVecLin Λ.val).toContinuousLinearMap (LinearizedAreaIdentity.stdEdgeParam s y) :=
+      (Matrix.mulVecLin Λ.val).toContinuousLinearMap.hasFDerivAt.add_const g.1
+    have hcomp := ((hD_sm α β).differentiable (by simp) _).hasFDerivAt.comp _ hL
+    change fderiv ℝ ((fun w => dipoleApprox m hm G f w α β) ∘ fun z => Λ.val *ᵥ z + g.1)
+      (LinearizedAreaIdentity.stdEdgeParam s y) (Pi.single c 1) = _
+    rw [hcomp.fderiv, ContinuousLinearMap.comp_apply]
+    have hv : (Matrix.mulVecLin Λ.val).toContinuousLinearMap (Pi.single c (1 : ℝ)) =
+        ∑ μ : Fin 4, Λ.val μ c • Pi.single μ (1 : ℝ) := by
+      ext i; simp [Matrix.mulVec, dotProduct, Finset.sum_apply, Pi.single_apply]
+    rw [hv, map_sum]
+    exact Finset.sum_congr rfl fun μ _ => by rw [map_smul, smul_eq_mul]; rfl
+  have hdiff_aff : ∀ α β : Fin 4,
+      DifferentiableAt ℝ (fun z => dipoleApprox m hm G f (Λ.val *ᵥ z + g.1) α β)
+        (LinearizedAreaIdentity.stdEdgeParam s y) := fun α β =>
+    ((hD_sm α β).differentiable (by simp) _).comp _
+      (((Matrix.mulVecLin Λ.val).toContinuousLinearMap.differentiableAt).add_const g.1)
+  rw [hpb_eq, pd_sum Finset.univ (fun α _ => DifferentiableAt.fun_sum fun β _ =>
+    (hdiff_aff α β).const_mul _) c]
+  have hinner_pd : ∀ α : Fin 4,
+      pd c (fun z => ∑ β : Fin 4, Λ.val α a * Λ.val β b *
+        dipoleApprox m hm G f (Λ.val *ᵥ z + g.1) α β) (LinearizedAreaIdentity.stdEdgeParam s y) =
+      ∑ β : Fin 4, Λ.val α a * Λ.val β b * ∑ μ : Fin 4, Λ.val μ c *
+        pd μ (fun w => dipoleApprox m hm G f w α β)
+          (LinearizedAreaIdentity.poincareEdgeParam g s y) := fun α => by
+    rw [pd_sum Finset.univ (fun β _ => (hdiff_aff α β).const_mul _) c]
+    exact Finset.sum_congr rfl fun β _ => by
+      rw [pd_const_mul _ (hdiff_aff α β) c, haff_pd α β]
+  simp_rw [hinner_pd]
+  calc |∑ α : Fin 4, ∑ β : Fin 4, Λ.val α a * Λ.val β b * ∑ μ : Fin 4, Λ.val μ c *
+          pd μ (fun w => dipoleApprox m hm G f w α β)
+            (LinearizedAreaIdentity.poincareEdgeParam g s y)|
+      ≤ ∑ α : Fin 4, ∑ β : Fin 4, ∑ μ : Fin 4,
+          |Λ.val α a| * |Λ.val β b| * |Λ.val μ c| *
+            |pd μ (fun w => dipoleApprox m hm G f w α β)
+              (LinearizedAreaIdentity.poincareEdgeParam g s y)| := by
+        refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun α _ =>
+          (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun β _ => ?_))
+        rw [abs_mul, abs_mul]
+        calc |Λ.val α a| * |Λ.val β b| * |∑ μ : Fin 4, _|
+            ≤ |Λ.val α a| * |Λ.val β b| * ∑ μ : Fin 4, |Λ.val μ c * _| :=
+              mul_le_mul_of_nonneg_left (Finset.abs_sum_le_sum_abs _ _) (by positivity)
+          _ = _ := by
+              rw [Finset.mul_sum]
+              exact Finset.sum_congr rfl fun μ _ => by rw [abs_mul]; ring
+    _ ≤ ∑ α : Fin 4, ∑ β : Fin 4, ∑ μ : Fin 4,
+          KΛ ^ 3 * ((∑ j : Fin 3, Cj j α β μ) / (1 + ‖y‖) ^ 3) := by
+        refine Finset.sum_le_sum fun α _ => Finset.sum_le_sum fun β _ =>
+          Finset.sum_le_sum fun μ _ => ?_
+        have h3 : |Λ.val α a| * |Λ.val β b| * |Λ.val μ c| ≤ KΛ ^ 3 := by
+          calc |Λ.val α a| * |Λ.val β b| * |Λ.val μ c|
+              ≤ KΛ * KΛ * KΛ := mul_le_mul (mul_le_mul (hΛ_le α a) (hΛ_le β b) (abs_nonneg _) hKΛ0)
+                (hΛ_le μ c) (abs_nonneg _) (by positivity)
+            _ = KΛ ^ 3 := by ring
+        exact mul_le_mul h3 (hD_pd α β μ) (abs_nonneg _) (by positivity)
+    _ = KΛ ^ 3 * C_raw / (1 + ‖y‖) ^ 3 := by
+        have h1 : ∀ α β : Fin 4, ∑ μ : Fin 4,
+            KΛ ^ 3 * ((∑ j : Fin 3, Cj j α β μ) / (1 + ‖y‖) ^ 3) =
+            KΛ ^ 3 * ((∑ μ : Fin 4, ∑ j : Fin 3, Cj j α β μ) / (1 + ‖y‖) ^ 3) := fun α β => by
+          rw [← Finset.mul_sum, ← Finset.sum_div]
+        have h2 : ∀ α : Fin 4, ∑ β : Fin 4,
+            KΛ ^ 3 * ((∑ μ : Fin 4, ∑ j : Fin 3, Cj j α β μ) / (1 + ‖y‖) ^ 3) =
+            KΛ ^ 3 * ((∑ β : Fin 4, ∑ μ : Fin 4, ∑ j : Fin 3, Cj j α β μ) /
+              (1 + ‖y‖) ^ 3) := fun α => by
+          rw [← Finset.mul_sum, ← Finset.sum_div]
+        simp_rw [h1, h2]
+        rw [← Finset.mul_sum, ← Finset.sum_div, ← mul_div_assoc]
+        have hswap : (∑ α : Fin 4, ∑ β : Fin 4, ∑ μ : Fin 4, ∑ j : Fin 3, Cj j α β μ) = C_raw := by
+          dsimp only [C_raw]
+          conv_rhs => rw [Finset.sum_comm]
+          refine Finset.sum_congr rfl fun α _ => ?_
+          conv_rhs => rw [Finset.sum_comm]
+          refine Finset.sum_congr rfl fun β _ => Finset.sum_comm
+        rw [hswap]
+
+private theorem monopoleApprox_pullback_deriv_diff_uniform (m : ℝ) (hm : 0 < m) (G : ℝ)
+    (f : SchwartzSpace4) (g₀ : PoincareCover) :
+    let f₀ := poincareActTestFn g₀⁻¹ f
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ τ ∈ Set.Icc (-1 : ℝ) 1, ∀ (y : Fin 2 → ℝ) (a b c : Fin 4),
+      |pd c (fun w => LinearizedAreaIdentity.pullbackPerturbation g₀ (monopoleApprox m hm G f) w a b)
+          (LinearizedAreaIdentity.stdEdgeParam τ y) -
+        pd c (fun w => monopoleApprox m hm G f₀ w a b)
+          (LinearizedAreaIdentity.stdEdgeParam 0 y)| ≤ C / (1 + ‖y‖) ^ 3 := by
+  intro f₀
+  let Λ := sl2c_to_lorentz g₀.2
+  let b₀ : Fin 4 → ℝ := (Λ⁻¹).val *ᵥ g₀.1
+  let B : ℝ := ‖b₀‖ + 1
+  have hB : 0 ≤ B := by positivity
+  have hm_cont : Continuous (monopoleWeight m hm G f₀) := by
+    unfold monopoleWeight
+    exact continuous_const.mul ((massShellRestrictionFn_continuous m hm f₀).norm.pow 2)
+  have hm_dec : ∀ M : ℕ, ∃ C : ℝ, 0 ≤ C ∧
+      ∀ p, (1 + ‖p‖) ^ M * |monopoleWeight m hm G f₀ p| ≤ C :=
+    fun M => let ⟨C, hC0, hC⟩ := weights_schwartz_decay m hm G f₀ M; ⟨C, hC0, fun p => (hC p).1⟩
+  have hper : ∀ a b c : Fin 4, ∃ C : ℝ, 0 ≤ C ∧ ∀ τ ∈ Set.Icc (-1 : ℝ) 1, ∀ y : Fin 2 → ℝ,
+      |pd c (fun w => LinearizedAreaIdentity.pullbackPerturbation g₀ (monopoleApprox m hm G f) w a b)
+          (LinearizedAreaIdentity.stdEdgeParam τ y) -
+        pd c (fun w => monopoleApprox m hm G f₀ w a b)
+          (LinearizedAreaIdentity.stdEdgeParam 0 y)| ≤ C / (1 + ‖y‖) ^ 3 := fun a b c => by
+    have hK1 := hasTemperateGrowth_pd_pair (smoothH0_pair_hasTemperateGrowth a b) c
+    have hhom1 := hom_inv_pow_pd (smoothH0_pair_hasTemperateGrowth a b) (smoothH0_hom a b) c
+    obtain ⟨N, C₀, hC₀, hmvt⟩ := temperate_hom_mvt_1 hK1 hhom1 B hB
+    let A : ℝ := 1 + (1 + 1 / m)
+    let I_N : ℝ := ∫ p : PauliJordan.Momentum,
+      |monopoleWeight m hm G f₀ p| * (1 + ‖p‖) ^ N ∂(massShellMeasure m hm)
+    refine ⟨C₀ * A ^ N * I_N, mul_nonneg (by positivity) (integral_nonneg fun _ => by positivity),
+      fun τ hτ y => ?_⟩
+    have hpb : (fun w => LinearizedAreaIdentity.pullbackPerturbation g₀
+        (monopoleApprox m hm G f) w a b) =
+        fun w => monopoleApprox m hm G f₀ (w + b₀) a b :=
+      funext fun w => congrFun (congrFun (pullbackPerturbation_monopoleApprox_eq m hm G f g₀ w) a) b
+    have hsm_M : ContDiff ℝ ∞ (fun w => monopoleApprox m hm G f₀ w a b) :=
+      (contDiff_and_pd_parametric_integral m hm hm_cont hm_dec
+        (smoothH0_pair_hasTemperateGrowth a b)).1
+    have hshift_pd : pd c (fun w => monopoleApprox m hm G f₀ (w + b₀) a b)
+        (LinearizedAreaIdentity.stdEdgeParam τ y) =
+        pd c (fun w => monopoleApprox m hm G f₀ w a b)
+          (LinearizedAreaIdentity.stdEdgeParam τ y + b₀) := by
+      have hcomp := (hsm_M.differentiable (by simp) _).hasFDerivAt.comp
+        (LinearizedAreaIdentity.stdEdgeParam τ y) ((hasFDerivAt_id _).add_const b₀)
+      change fderiv ℝ ((fun w => monopoleApprox m hm G f₀ w a b) ∘ fun w => id w + b₀)
+        (LinearizedAreaIdentity.stdEdgeParam τ y) (Pi.single c 1) = _
+      rw [hcomp.fderiv]; rfl
+    rw [hpb, hshift_pd]
+    have hpd_int := (contDiff_and_pd_parametric_integral m hm hm_cont hm_dec
+      (smoothH0_pair_hasTemperateGrowth a b)).2 c
+    change |pd c (fun w => ∫ p, monopoleWeight m hm G f₀ p *
+        smoothH0 (modeVelocity4 m hm p) w a b ∂(massShellMeasure m hm)) _ -
+      pd c (fun w => ∫ p, monopoleWeight m hm G f₀ p *
+        smoothH0 (modeVelocity4 m hm p) w a b ∂(massShellMeasure m hm)) _| ≤ _
+    rw [hpd_int, hpd_int]
+    let v : Fin 4 → ℝ := ![τ, τ, 0, 0] + b₀
+    have hv_eq : LinearizedAreaIdentity.stdEdgeParam τ y + b₀ =
+        LinearizedAreaIdentity.stdEdgeParam 0 y + v := by
+      ext i; fin_cases i
+      · change τ + b₀ 0 = 0 + (τ + b₀ 0); ring
+      · change τ + b₀ 1 = 0 + (τ + b₀ 1); ring
+      · change y 0 + b₀ 2 = y 0 + (0 + b₀ 2); ring
+      · change y 1 + b₀ 3 = y 1 + (0 + b₀ 3); ring
+    have hv_norm : ‖v‖ ≤ B := by
+      have hτ_n : ‖(![τ, τ, 0, 0] : Fin 4 → ℝ)‖ ≤ 1 := by
+        refine (pi_norm_le_iff_of_nonneg zero_le_one).mpr fun i => ?_
+        rw [Real.norm_eq_abs]
+        fin_cases i
+        · exact abs_le.mpr hτ
+        · exact abs_le.mpr hτ
+        · simp
+        · simp
+      calc ‖v‖ ≤ ‖(![τ, τ, 0, 0] : Fin 4 → ℝ)‖ + ‖b₀‖ := norm_add_le _ _
+        _ ≤ 1 + ‖b₀‖ := add_le_add hτ_n le_rfl
+        _ = B := by dsimp only [B]; ring
+    rw [hv_eq]
+    have hi1 := integrable_weight_mul_temperate m hm hm_cont hm_dec hK1
+      (LinearizedAreaIdentity.stdEdgeParam 0 y + v)
+    have hi2 := integrable_weight_mul_temperate m hm hm_cont hm_dec hK1
+      (LinearizedAreaIdentity.stdEdgeParam 0 y)
+    rw [← integral_sub hi1 hi2]
+    have hdom : Integrable (fun p : PauliJordan.Momentum =>
+        (C₀ * A ^ N / (1 + ‖y‖) ^ 3) * (|monopoleWeight m hm G f₀ p| * (1 + ‖p‖) ^ N))
+        (massShellMeasure m hm) :=
+      (integrable_poly_weight_massShell m hm hm_cont hm_dec N).const_mul _
+    calc |∫ p, (monopoleWeight m hm G f₀ p *
+            pd c (fun z => smoothH0 (modeVelocity4 m hm p) z a b)
+              (LinearizedAreaIdentity.stdEdgeParam 0 y + v) -
+          monopoleWeight m hm G f₀ p *
+            pd c (fun z => smoothH0 (modeVelocity4 m hm p) z a b)
+              (LinearizedAreaIdentity.stdEdgeParam 0 y)) ∂(massShellMeasure m hm)|
+        ≤ ∫ p, |monopoleWeight m hm G f₀ p *
+            pd c (fun z => smoothH0 (modeVelocity4 m hm p) z a b)
+              (LinearizedAreaIdentity.stdEdgeParam 0 y + v) -
+          monopoleWeight m hm G f₀ p *
+            pd c (fun z => smoothH0 (modeVelocity4 m hm p) z a b)
+              (LinearizedAreaIdentity.stdEdgeParam 0 y)| ∂(massShellMeasure m hm) :=
+          abs_integral_le_integral_abs
+      _ ≤ ∫ p, (C₀ * A ^ N / (1 + ‖y‖) ^ 3) * (|monopoleWeight m hm G f₀ p| * (1 + ‖p‖) ^ N)
+            ∂(massShellMeasure m hm) := by
+          refine integral_mono (hi1.sub hi2).abs hdom fun p => ?_
+          rw [← mul_sub, abs_mul]
+          have hu : 1 + ‖modeVelocity4 m hm p‖ ≤ A * (1 + ‖p‖) := by
+            have h1 := modeVelocity4_norm_le m hm p
+            dsimp only [A]; nlinarith [norm_nonneg p, one_div_pos.mpr hm]
+          have hmv := hmvt v hv_norm y (modeVelocity4 m hm p)
+          calc |monopoleWeight m hm G f₀ p| * |_|
+              ≤ |monopoleWeight m hm G f₀ p| *
+                  (C₀ * (1 + ‖modeVelocity4 m hm p‖) ^ N / (1 + ‖y‖) ^ 3) :=
+                mul_le_mul_of_nonneg_left hmv (abs_nonneg _)
+            _ ≤ |monopoleWeight m hm G f₀ p| * (C₀ * (A * (1 + ‖p‖)) ^ N / (1 + ‖y‖) ^ 3) := by
+                gcongr
+            _ = _ := by rw [mul_pow]; ring
+      _ = C₀ * A ^ N * I_N / (1 + ‖y‖) ^ 3 := by
+          rw [integral_const_mul]; dsimp only [I_N]; ring
+  choose Cabc hCabc0 hCabc using hper
+  refine ⟨∑ a : Fin 4, ∑ b : Fin 4, ∑ c : Fin 4, Cabc a b c,
+    Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ =>
+      hCabc0 _ _ _, fun τ hτ y a b c => ?_⟩
+  have hle : Cabc a b c ≤ ∑ a' : Fin 4, ∑ b' : Fin 4, ∑ c' : Fin 4, Cabc a' b' c' :=
+    le_trans (Finset.single_le_sum (f := fun c' => Cabc a b c')
+        (fun _ _ => hCabc0 a b _) (Finset.mem_univ c))
+      (le_trans (Finset.single_le_sum (f := fun b' => ∑ c' : Fin 4, Cabc a b' c')
+        (fun _ _ => Finset.sum_nonneg fun _ _ => hCabc0 a _ _) (Finset.mem_univ b))
+        (Finset.single_le_sum (f := fun a' => ∑ b' : Fin 4, ∑ c' : Fin 4, Cabc a' b' c')
+          (fun _ _ => Finset.sum_nonneg fun _ _ =>
+            Finset.sum_nonneg fun _ _ => hCabc0 _ _ _) (Finset.mem_univ a)))
+  exact (hCabc a b c τ hτ y).trans (div_le_div_of_nonneg_right hle (by positivity))
+
+private theorem integrable_weight_mul_temperate_lorentz (m : ℝ) (hm : 0 < m)
+    {w : PauliJordan.Momentum → ℝ} (hw_cont : Continuous w)
+    (hw_dec : ∀ M : ℕ, ∃ C : ℝ, 0 ≤ C ∧ ∀ p : PauliJordan.Momentum, (1 + ‖p‖) ^ M * |w p| ≤ C)
+    {K : (Fin 4 → ℝ) × (Fin 4 → ℝ) → ℝ} (hK : Function.HasTemperateGrowth K)
+    (Λ : RestrictedLorentzGroup) (x : Fin 4 → ℝ) :
+    Integrable (fun p : PauliJordan.Momentum =>
+      w p * K (modeVelocity4 m hm
+        (MassShellLorentz.shellMap m (MassShellLorentz.transposeLorentz Λ) p), x))
+      (massShellMeasure m hm) := by
+  obtain ⟨N0, C0, hC0, hb0⟩ := hasTemperateGrowth_slice_bound hK 0
+  obtain ⟨K_inv, hKi0, hLu_all⟩ : ∃ C : ℝ, 0 ≤ C ∧ ∀ u : Fin 4 → ℝ, ‖(Λ⁻¹).val *ᵥ u‖ ≤ C * ‖u‖ :=
+    ⟨∑ i : Fin 4, ∑ j : Fin 4, |(Λ⁻¹).val i j|,
+      Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => abs_nonneg _,
+      lorentz_inv_mulVec_norm_le Λ⟩
+  let Ax : ℝ := 1 + K_inv * (1 + 1 / m) + ‖x‖
+  have hAx0 : 0 ≤ Ax := by dsimp only [Ax]; positivity
+  have hcont : Continuous (fun p : PauliJordan.Momentum =>
+      w p * K ((Λ⁻¹).val *ᵥ modeVelocity4 m hm p, x)) :=
+    hw_cont.mul ((hK.1.continuous).comp
+      (((Matrix.mulVecLin (Λ⁻¹).val).toContinuousLinearMap.continuous.comp
+        (modeVelocity4_continuous m hm)).prodMk continuous_const))
+  have hfun : (fun p : PauliJordan.Momentum => w p * K (modeVelocity4 m hm
+        (MassShellLorentz.shellMap m (MassShellLorentz.transposeLorentz Λ) p), x)) =
+      fun p => w p * K ((Λ⁻¹).val *ᵥ modeVelocity4 m hm p, x) :=
+    funext fun p => by rw [modeVelocity4_shellMap m hm Λ p]
+  rw [hfun]
+  refine ((integrable_poly_weight_massShell m hm hw_cont hw_dec N0).const_mul
+    (C0 * Ax ^ N0)).mono' hcont.aestronglyMeasurable (Filter.Eventually.of_forall fun p => ?_)
+  rw [Real.norm_eq_abs, abs_mul]
+  have h1 := hb0 ((Λ⁻¹).val *ᵥ modeVelocity4 m hm p) x
+  rw [norm_iteratedFDeriv_zero, Real.norm_eq_abs] at h1
+  have hLu : ‖(Λ⁻¹).val *ᵥ modeVelocity4 m hm p‖ ≤ K_inv * ‖modeVelocity4 m hm p‖ :=
+    hLu_all (modeVelocity4 m hm p)
+  have hm2 : K_inv * ‖modeVelocity4 m hm p‖ ≤ K_inv * ((1 + 1 / m) * (1 + ‖p‖)) :=
+    mul_le_mul_of_nonneg_left (modeVelocity4_norm_le m hm p) hKi0
+  have h2 : 1 + ‖(Λ⁻¹).val *ᵥ modeVelocity4 m hm p‖ + ‖x‖ ≤ Ax * (1 + ‖p‖) := by
+    have h1p : 1 ≤ 1 + ‖p‖ := by linarith [norm_nonneg p]
+    have h1x : 1 + ‖x‖ ≤ (1 + ‖x‖) * (1 + ‖p‖) := le_mul_of_one_le_right (by positivity) h1p
+    have hexp : Ax * (1 + ‖p‖) = (1 + ‖x‖) * (1 + ‖p‖) + K_inv * ((1 + 1 / m) * (1 + ‖p‖)) := by
+      dsimp only [Ax]; ring
+    linarith [hLu, hm2, h1x, hexp]
+  have hpow : (1 + ‖(Λ⁻¹).val *ᵥ modeVelocity4 m hm p‖ + ‖x‖) ^ N0 ≤ (Ax * (1 + ‖p‖)) ^ N0 :=
+    pow_le_pow_left₀ (by positivity) h2 N0
+  calc |w p| * |K ((Λ⁻¹).val *ᵥ modeVelocity4 m hm p, x)|
+      ≤ |w p| * (C0 * (Ax * (1 + ‖p‖)) ^ N0) :=
+        mul_le_mul_of_nonneg_left (h1.trans (mul_le_mul_of_nonneg_left hpow hC0)) (abs_nonneg _)
+    _ = C0 * Ax ^ N0 * (|w p| * (1 + ‖p‖) ^ N0) := by rw [mul_pow]; ring
+
+private theorem integrable_dipole_shellMap_pd (m : ℝ) (hm : 0 < m) (G : ℝ)
+    (f : SchwartzSpace4) (Λ : RestrictedLorentzGroup) (l : Fin 3) (a b' μ : Fin 4)
+    (x : Fin 4 → ℝ) :
+    Integrable (fun p : PauliJordan.Momentum =>
+      dipoleWeight m hm G f l p *
+        pd μ (fun w => smoothH0 (modeVelocity4 m hm
+          (MassShellLorentz.shellMap m (MassShellLorentz.transposeLorentz Λ) p)) w a b') x)
+      (massShellMeasure m hm) := by
+  have hd_cont : Continuous (dipoleWeight m hm G f l) := by
+    unfold dipoleWeight
+    let gs := massShellRestrictionSchwartz m hm f
+    have hfg : massShellRestrictionFn m hm f = ⇑gs :=
+      funext fun p => (massShellRestrictionSchwartz_eq m hm f p).symm
+    rw [hfg]
+    exact continuous_const.mul (Complex.continuous_im.comp
+      ((Complex.continuous_conj.comp gs.continuous).mul
+        ((gs.smooth'.continuous_fderiv (by simp)).clm_apply continuous_const)))
+  have hd_dec : ∀ M : ℕ, ∃ C : ℝ, 0 ≤ C ∧
+      ∀ p, (1 + ‖p‖) ^ M * |dipoleWeight m hm G f l p| ≤ C := fun M =>
+    let ⟨C, hC0, hC⟩ := weights_schwartz_decay m hm G f M; ⟨C, hC0, fun p => (hC p).2 l⟩
+  exact integrable_weight_mul_temperate_lorentz m hm hd_cont hd_dec
+    (hasTemperateGrowth_pd_pair (smoothH0_pair_hasTemperateGrowth a b') μ) Λ x
+
+private theorem pullback_smoothDipoleH0_eq (Λ : RestrictedLorentzGroup)
+    (u x : Fin 4 → ℝ) (l : Fin 3) (a b : Fin 4) :
+    (Λ.valᵀ * Matrix.of (smoothDipoleH0 u l.succ x) * Λ.val) a b =
+      ∑ μ : Fin 4, (Λ⁻¹).val μ l.succ *
+        pd μ (fun w => smoothH0 ((Λ⁻¹).val *ᵥ u) w a b) ((Λ⁻¹).val *ᵥ x) := by
+  have hcov : (fun z : Fin 4 → ℝ => ∑ α : Fin 4, ∑ β : Fin 4,
+      Λ.val α a * Λ.val β b * smoothH0 u z α β) =
+      fun z => smoothH0 ((Λ⁻¹).val *ᵥ u) ((Λ⁻¹).val *ᵥ z) a b := by
+    funext z
+    have h1 := smoothH0_lorentz_covariant Λ u ((Λ⁻¹).val *ᵥ z) a b
+    rw [Matrix.mulVec_mulVec, lorentz_mul_inv' Λ, Matrix.one_mulVec] at h1
+    rw [← h1]
+    simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.of_apply, Finset.sum_mul]
+    rw [Finset.sum_comm]
+    exact Finset.sum_congr rfl fun α _ => Finset.sum_congr rfl fun β _ => by ring
+  have hdiff : ∀ α β : Fin 4, DifferentiableAt ℝ (fun z => smoothH0 u z α β) x := fun α β =>
+    (contDiff_slice_of_temperate (smoothH0_pair_hasTemperateGrowth α β) u).differentiable (by simp) x
+  have hlhs : (Λ.valᵀ * Matrix.of (smoothDipoleH0 u l.succ x) * Λ.val) a b =
+      pd l.succ (fun z => ∑ α : Fin 4, ∑ β : Fin 4, Λ.val α a * Λ.val β b * smoothH0 u z α β) x := by
+    have hsum : (Λ.valᵀ * Matrix.of (smoothDipoleH0 u l.succ x) * Λ.val) a b =
+        ∑ α : Fin 4, ∑ β : Fin 4, Λ.val α a * Λ.val β b *
+          pd l.succ (fun z => smoothH0 u z α β) x := by
+      simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.of_apply, smoothDipoleH0,
+        Finset.sum_mul]
+      rw [Finset.sum_comm]
+      exact Finset.sum_congr rfl fun α _ => Finset.sum_congr rfl fun β _ => by ring
+    rw [hsum, pd_sum Finset.univ (fun α _ => DifferentiableAt.fun_sum fun β _ =>
+      (hdiff α β).const_mul _) l.succ]
+    refine Finset.sum_congr rfl fun α _ => ?_
+    rw [pd_sum Finset.univ (fun β _ => (hdiff α β).const_mul _) l.succ]
+    exact Finset.sum_congr rfl fun β _ => (pd_const_mul _ (hdiff α β) l.succ).symm
+  rw [hlhs, hcov]
+  have hsm' := contDiff_slice_of_temperate (smoothH0_pair_hasTemperateGrowth a b) ((Λ⁻¹).val *ᵥ u)
+  have hcomp := (hsm'.differentiable (by simp) _).hasFDerivAt.comp x
+    (Matrix.mulVecLin (Λ⁻¹).val).toContinuousLinearMap.hasFDerivAt
+  change fderiv ℝ ((fun w => smoothH0 ((Λ⁻¹).val *ᵥ u) w a b) ∘
+      ⇑(Matrix.mulVecLin (Λ⁻¹).val).toContinuousLinearMap) x (Pi.single l.succ 1) = _
+  rw [hcomp.fderiv, ContinuousLinearMap.comp_apply]
+  have hv : (Matrix.mulVecLin (Λ⁻¹).val).toContinuousLinearMap (Pi.single l.succ (1 : ℝ)) =
+      ∑ μ : Fin 4, (Λ⁻¹).val μ l.succ • Pi.single μ (1 : ℝ) := by
+    ext i; simp [Matrix.mulVec, dotProduct, Finset.sum_apply, Pi.single_apply]
+  rw [hv, map_sum]
+  exact Finset.sum_congr rfl fun μ _ => by rw [map_smul, smul_eq_mul]; rfl
+
+private theorem pullbackPerturbation_dipoleApprox_eq (m : ℝ) (hm : 0 < m) (G : ℝ)
+    (f : SchwartzSpace4) (g : PoincareCover) (z : Fin 4 → ℝ) (a b' : Fin 4) :
+    let Λ := sl2c_to_lorentz g.2
+    let b : Fin 4 → ℝ := (Λ⁻¹).val *ᵥ g.1
+    LinearizedAreaIdentity.pullbackPerturbation g (dipoleApprox m hm G f) z a b' =
+      ∑ l : Fin 3, ∑ μ : Fin 4, (Λ⁻¹).val μ l.succ *
+        ∫ p : PauliJordan.Momentum,
+          dipoleWeight m hm G f l p *
+            pd μ (fun w => smoothH0 (modeVelocity4 m hm
+              (MassShellLorentz.shellMap m (MassShellLorentz.transposeLorentz Λ) p)) w a b')
+              (z + b)
+          ∂(massShellMeasure m hm) := by
+  intro Λ b
+  have hd_cont : ∀ l : Fin 3, Continuous (dipoleWeight m hm G f l) := fun l => by
+    unfold dipoleWeight
+    let gs := massShellRestrictionSchwartz m hm f
+    have hfg : massShellRestrictionFn m hm f = ⇑gs :=
+      funext fun p => (massShellRestrictionSchwartz_eq m hm f p).symm
+    rw [hfg]
+    exact continuous_const.mul (Complex.continuous_im.comp
+      ((Complex.continuous_conj.comp gs.continuous).mul
+        ((gs.smooth'.continuous_fderiv (by simp)).clm_apply continuous_const)))
+  have hd_dec : ∀ l : Fin 3, ∀ M : ℕ, ∃ C : ℝ, 0 ≤ C ∧
+      ∀ p, (1 + ‖p‖) ^ M * |dipoleWeight m hm G f l p| ≤ C := fun l M =>
+    let ⟨C, hC0, hC⟩ := weights_schwartz_decay m hm G f M; ⟨C, hC0, fun p => (hC p).2 l⟩
+  have hinv_x : (Λ⁻¹).val *ᵥ (Λ.val *ᵥ z + g.1) = z + b := by
+    rw [Matrix.mulVec_add, Matrix.mulVec_mulVec, lorentz_inv_mul' Λ, Matrix.one_mulVec]
+  have hint_l : ∀ (l : Fin 3) (α β : Fin 4), Integrable (fun p : PauliJordan.Momentum =>
+      dipoleWeight m hm G f l p * smoothDipoleH0 (modeVelocity4 m hm p) l.succ (Λ.val *ᵥ z + g.1) α β)
+      (massShellMeasure m hm) := fun l α β =>
+    integrable_weight_mul_temperate m hm (hd_cont l) (hd_dec l)
+      (hasTemperateGrowth_pd_pair (smoothH0_pair_hasTemperateGrowth α β) l.succ) _
+  have hpb : LinearizedAreaIdentity.pullbackPerturbation g (dipoleApprox m hm G f) z a b' =
+      ∑ l : Fin 3, ∫ p : PauliJordan.Momentum,
+        dipoleWeight m hm G f l p *
+          (Λ.valᵀ * Matrix.of (smoothDipoleH0 (modeVelocity4 m hm p) l.succ (Λ.val *ᵥ z + g.1)) *
+            Λ.val) a b'
+        ∂(massShellMeasure m hm) := by
+    have hexp : LinearizedAreaIdentity.pullbackPerturbation g (dipoleApprox m hm G f) z a b' =
+        ∑ α : Fin 4, ∑ β : Fin 4, Λ.val α a * Λ.val β b' *
+          dipoleApprox m hm G f (Λ.val *ᵥ z + g.1) α β := by
+      simp only [LinearizedAreaIdentity.pullbackPerturbation, Matrix.mul_apply,
+        Matrix.transpose_apply, Finset.sum_mul]
+      rw [Finset.sum_comm]
+      exact Finset.sum_congr rfl fun α _ => Finset.sum_congr rfl fun β _ => by ring
+    rw [hexp]
+    unfold dipoleApprox; simp only [Matrix.of_apply, Finset.mul_sum]
+    have hswap : ∀ F : Fin 4 → Fin 4 → Fin 3 → ℝ,
+        ∑ α : Fin 4, ∑ β : Fin 4, ∑ l : Fin 3, F α β l =
+        ∑ l : Fin 3, ∑ α : Fin 4, ∑ β : Fin 4, F α β l := fun F => by
+      rw [Finset.sum_comm]
+      trans ∑ β : Fin 4, ∑ l : Fin 3, ∑ α : Fin 4, F α β l
+      · exact Finset.sum_congr rfl fun β _ => Finset.sum_comm
+      · rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun l _ => Finset.sum_comm
+    rw [hswap]
+    refine Finset.sum_congr rfl fun l _ => ?_
+    have h1 : ∀ α : Fin 4, ∑ β : Fin 4, Λ.val α a * Λ.val β b' *
+        (∫ p, dipoleWeight m hm G f l p *
+          smoothDipoleH0 (modeVelocity4 m hm p) l.succ (Λ.val *ᵥ z + g.1) α β
+          ∂(massShellMeasure m hm)) =
+        ∫ p, ∑ β : Fin 4, Λ.val α a * Λ.val β b' *
+          (dipoleWeight m hm G f l p *
+            smoothDipoleH0 (modeVelocity4 m hm p) l.succ (Λ.val *ᵥ z + g.1) α β)
+          ∂(massShellMeasure m hm) := fun α => by
+      simp_rw [← integral_const_mul]
+      exact (integral_finsetSum Finset.univ fun β _ => (hint_l l α β).const_mul _).symm
+    simp_rw [h1]
+    rw [← integral_finsetSum Finset.univ fun α _ =>
+      integrable_finsetSum Finset.univ fun β _ => (hint_l l α β).const_mul _]
+    refine integral_congr_ae (Filter.Eventually.of_forall fun p => ?_)
+    simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.of_apply, Finset.sum_mul,
+      Finset.mul_sum]
+    rw [Finset.sum_comm]
+    exact Finset.sum_congr rfl fun α _ => Finset.sum_congr rfl fun β _ => by ring
+  rw [hpb]
+  refine Finset.sum_congr rfl fun l _ => ?_
+  have hpt : ∀ p : PauliJordan.Momentum,
+      dipoleWeight m hm G f l p *
+        (Λ.valᵀ * Matrix.of (smoothDipoleH0 (modeVelocity4 m hm p) l.succ (Λ.val *ᵥ z + g.1)) *
+          Λ.val) a b' =
+      ∑ μ : Fin 4, (Λ⁻¹).val μ l.succ *
+        (dipoleWeight m hm G f l p *
+          pd μ (fun w => smoothH0 (modeVelocity4 m hm
+            (MassShellLorentz.shellMap m (MassShellLorentz.transposeLorentz Λ) p)) w a b')
+            (z + b)) := fun p => by
+    rw [pullback_smoothDipoleH0_eq Λ (modeVelocity4 m hm p) (Λ.val *ᵥ z + g.1) l a b',
+      hinv_x, ← modeVelocity4_shellMap m hm Λ p, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun μ _ => by ring
+  simp_rw [hpt]
+  have hint_μ : ∀ μ : Fin 4, Integrable (fun p : PauliJordan.Momentum =>
+      (Λ⁻¹).val μ l.succ * (dipoleWeight m hm G f l p *
+        pd μ (fun w => smoothH0 (modeVelocity4 m hm
+          (MassShellLorentz.shellMap m (MassShellLorentz.transposeLorentz Λ) p)) w a b')
+          (z + b))) (massShellMeasure m hm) := fun μ =>
+    (integrable_dipole_shellMap_pd m hm G f Λ l a b' μ (z + b)).const_mul _
+  rw [integral_finsetSum Finset.univ fun μ _ => hint_μ μ]
+  exact Finset.sum_congr rfl fun μ _ => integral_const_mul _ _
+
+private theorem approxPerturbation_pullback_cancel_far (m : ℝ) (hm : 0 < m) (G : ℝ)
+    (f : SchwartzSpace4) (g : PoincareCover) (z : Fin 4 → ℝ) (hz : 2 < lorentzInner z z)
+    (a b' : Fin 4) :
+    let Λ := sl2c_to_lorentz g.2
+    let b : Fin 4 → ℝ := (Λ⁻¹).val *ᵥ g.1
+    let f' := poincareActTestFn g⁻¹ f
+    let φ := MassShellLorentz.shellMap m (MassShellLorentz.transposeLorentz Λ)
+    (∑ μ : Fin 4, b μ * ∫ p : PauliJordan.Momentum, monopoleWeight m hm G f' p *
+        pd μ (fun w => smoothH0 (modeVelocity4 m hm p) w a b') z ∂(massShellMeasure m hm)) +
+      (∑ l : Fin 3, ∑ μ : Fin 4, (Λ⁻¹).val μ l.succ *
+        ∫ p : PauliJordan.Momentum, dipoleWeight m hm G f l p *
+          pd μ (fun w => smoothH0 (modeVelocity4 m hm (φ p)) w a b') z
+          ∂(massShellMeasure m hm)) =
+      dipoleApprox m hm G f' z a b' := by
+  intro Λ b f' φ
+  have hmp : MeasurePreserving φ (massShellMeasure m hm) (massShellMeasure m hm) :=
+    MassShellLorentz.measurePreserving_shellMap m hm (MassShellLorentz.transposeLorentz Λ)
+  have hemb := (MassShellLorentz.shellHomeomorph m hm
+    (MassShellLorentz.transposeLorentz Λ)).measurableEmbedding
+  have hm_cont : Continuous (monopoleWeight m hm G f') := by
+    unfold monopoleWeight
+    exact continuous_const.mul ((massShellRestrictionFn_continuous m hm f').norm.pow 2)
+  have hm_dec : ∀ M : ℕ, ∃ C : ℝ, 0 ≤ C ∧
+      ∀ p, (1 + ‖p‖) ^ M * |monopoleWeight m hm G f' p| ≤ C :=
+    fun M => let ⟨C, hC0, hC⟩ := weights_schwartz_decay m hm G f' M; ⟨C, hC0, fun p => (hC p).1⟩
+  have hm_sub : ∀ μ : Fin 4, (∫ p, monopoleWeight m hm G f' p *
+      pd μ (fun w => smoothH0 (modeVelocity4 m hm p) w a b') z ∂(massShellMeasure m hm)) =
+      ∫ p, monopoleWeight m hm G f p *
+        pd μ (fun w => smoothH0 (modeVelocity4 m hm (φ p)) w a b') z
+        ∂(massShellMeasure m hm) := fun μ => by
+    rw [← hmp.integral_comp hemb (fun p' => monopoleWeight m hm G f' p' *
+      pd μ (fun w => smoothH0 (modeVelocity4 m hm p') w a b') z)]
+    refine integral_congr_ae (Filter.Eventually.of_forall fun p => ?_)
+    dsimp only [φ, f']
+    rw [monopoleWeight_poincareInv_shellMap m hm G g f p]
+  simp_rw [hm_sub]
+  have hm_cont_f : Continuous (monopoleWeight m hm G f) := by
+    unfold monopoleWeight
+    exact continuous_const.mul ((massShellRestrictionFn_continuous m hm f).norm.pow 2)
+  have hm_dec_f : ∀ M : ℕ, ∃ C : ℝ, 0 ≤ C ∧
+      ∀ p, (1 + ‖p‖) ^ M * |monopoleWeight m hm G f p| ≤ C :=
+    fun M => let ⟨C, hC0, hC⟩ := weights_schwartz_decay m hm G f M; ⟨C, hC0, fun p => (hC p).1⟩
+  have hM_int : ∀ μ : Fin 4, Integrable (fun p => b μ * (monopoleWeight m hm G f p *
+      pd μ (fun w => smoothH0 (modeVelocity4 m hm (φ p)) w a b') z))
+      (massShellMeasure m hm) := fun μ =>
+    (integrable_weight_mul_temperate_lorentz m hm hm_cont_f hm_dec_f
+      (hasTemperateGrowth_pd_pair (smoothH0_pair_hasTemperateGrowth a b') μ) Λ z).const_mul (b μ)
+  have hD_int : ∀ (l : Fin 3) (μ : Fin 4), Integrable (fun p => (Λ⁻¹).val μ l.succ *
+      (dipoleWeight m hm G f l p *
+        pd μ (fun w => smoothH0 (modeVelocity4 m hm (φ p)) w a b') z))
+      (massShellMeasure m hm) := fun l μ =>
+    (integrable_dipole_shellMap_pd m hm G f Λ l a b' μ z).const_mul _
+  simp_rw [← integral_const_mul]
+  rw [← integral_finsetSum Finset.univ fun μ _ => hM_int μ]
+  have hD_sum : ∑ l : Fin 3, ∑ μ : Fin 4, ∫ p, (Λ⁻¹).val μ l.succ *
+      (dipoleWeight m hm G f l p *
+        pd μ (fun w => smoothH0 (modeVelocity4 m hm (φ p)) w a b') z)
+      ∂(massShellMeasure m hm) =
+      ∫ p, ∑ l : Fin 3, ∑ μ : Fin 4, (Λ⁻¹).val μ l.succ *
+        (dipoleWeight m hm G f l p *
+          pd μ (fun w => smoothH0 (modeVelocity4 m hm (φ p)) w a b') z)
+      ∂(massShellMeasure m hm) := by
+    have h1 : ∀ l : Fin 3, ∑ μ : Fin 4, ∫ p, (Λ⁻¹).val μ l.succ *
+        (dipoleWeight m hm G f l p *
+          pd μ (fun w => smoothH0 (modeVelocity4 m hm (φ p)) w a b') z)
+        ∂(massShellMeasure m hm) =
+        ∫ p, ∑ μ : Fin 4, (Λ⁻¹).val μ l.succ *
+          (dipoleWeight m hm G f l p *
+            pd μ (fun w => smoothH0 (modeVelocity4 m hm (φ p)) w a b') z)
+        ∂(massShellMeasure m hm) := fun l =>
+      (integral_finsetSum Finset.univ fun μ _ => hD_int l μ).symm
+    simp_rw [h1]
+    exact (integral_finsetSum Finset.univ fun l _ =>
+      integrable_finsetSum Finset.univ fun μ _ => hD_int l μ).symm
+  rw [hD_sum, ← integral_add
+    (integrable_finsetSum Finset.univ fun μ _ => hM_int μ)
+    (integrable_finsetSum Finset.univ fun l _ =>
+      integrable_finsetSum Finset.univ fun μ _ => hD_int l μ)]
+  have hR : dipoleApprox m hm G f' z a b' =
+      ∫ p, ∑ k : Fin 3, dipoleWeight m hm G f' k (φ p) *
+        pd k.succ (fun w => smoothH0 (modeVelocity4 m hm (φ p)) w a b') z
+      ∂(massShellMeasure m hm) := by
+    have hdf'_c : ∀ k : Fin 3, Continuous (dipoleWeight m hm G f' k) := fun k => by
+      unfold dipoleWeight
+      let gs := massShellRestrictionSchwartz m hm f'
+      have hfg : massShellRestrictionFn m hm f' = ⇑gs :=
+        funext fun p => (massShellRestrictionSchwartz_eq m hm f' p).symm
+      rw [hfg]
+      exact continuous_const.mul (Complex.continuous_im.comp
+        ((Complex.continuous_conj.comp gs.continuous).mul
+          ((gs.smooth'.continuous_fderiv (by simp)).clm_apply continuous_const)))
+    have hdf'_d : ∀ k : Fin 3, ∀ M, ∃ C ≥ 0, ∀ p,
+        (1 + ‖p‖) ^ M * |dipoleWeight m hm G f' k p| ≤ C := fun k M =>
+      let ⟨C, hC0, hC⟩ := weights_schwartz_decay m hm G f' M; ⟨C, hC0, fun p => (hC p).2 k⟩
+    unfold dipoleApprox; simp only [Matrix.of_apply, smoothDipoleH0]
+    rw [← integral_finsetSum Finset.univ fun k _ =>
+      integrable_weight_mul_temperate m hm (hdf'_c k) (hdf'_d k)
+        (hasTemperateGrowth_pd_pair (smoothH0_pair_hasTemperateGrowth a b') k.succ) z]
+    exact (hmp.integral_comp hemb (fun p' => ∑ k : Fin 3, dipoleWeight m hm G f' k p' *
+      pd k.succ (fun w => smoothH0 (modeVelocity4 m hm p') w a b') z)).symm
+  rw [hR]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun p => ?_)
+  have hstat := smoothH0_static_along_modeVelocity m hm (φ p) z hz a b'
+  have hdip := dipoleWeight_poincareInv_shellMap m hm G g f p
+  have hM_pt : ∑ μ : Fin 4, b μ * (monopoleWeight m hm G f p *
+        pd μ (fun w => smoothH0 (modeVelocity4 m hm (φ p)) w a b') z) =
+      ∑ k : Fin 3, monopoleWeight m hm G f p *
+        (b k.succ + b 0 * ((φ p) k / onShellEnergy m hm (φ p))) *
+        pd k.succ (fun w => smoothH0 (modeVelocity4 m hm (φ p)) w a b') z := by
+    rw [Fin.sum_univ_succ, hstat, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun k _ => by ring
+  have hD_pt : ∀ l : Fin 3, ∑ μ : Fin 4, (Λ⁻¹).val μ l.succ * (dipoleWeight m hm G f l p *
+        pd μ (fun w => smoothH0 (modeVelocity4 m hm (φ p)) w a b') z) =
+      ∑ k : Fin 3, ((Λ⁻¹).val k.succ l.succ +
+          (Λ⁻¹).val 0 l.succ * ((φ p) k / onShellEnergy m hm (φ p))) *
+        dipoleWeight m hm G f l p *
+        pd k.succ (fun w => smoothH0 (modeVelocity4 m hm (φ p)) w a b') z := fun l => by
+    rw [Fin.sum_univ_succ, hstat, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun k _ => by ring
+  dsimp only
+  rw [hM_pt]
+  simp_rw [hD_pt]
+  rw [Finset.sum_comm, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  have hdk := hdip k
+  dsimp only at hdk
+  rw [hdk, add_mul, Finset.sum_mul]
+
+private theorem approxPerturbation_pullback_diff_zero (m : ℝ) (hm : 0 < m) (G : ℝ)
+    (f : SchwartzSpace4) (g : PoincareCover) :
+    let f' := poincareActTestFn g⁻¹ f
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (y : Fin 2 → ℝ) (a b' : Fin 4),
+      |LinearizedAreaIdentity.pullbackPerturbation g (approxPerturbation m hm G f)
+          (LinearizedAreaIdentity.stdEdgeParam 0 y) a b' -
+        approxPerturbation m hm G f' (LinearizedAreaIdentity.stdEdgeParam 0 y) a b'| ≤
+        C / (1 + ‖y‖) ^ 3 := by
+  intro f'
+  let Λ := sl2c_to_lorentz g.2
+  let b : Fin 4 → ℝ := (Λ⁻¹).val *ᵥ g.1
+  let B : ℝ := ‖b‖
+  have hB : 0 ≤ B := norm_nonneg b
+  have hm_cont : Continuous (monopoleWeight m hm G f') := by
+    unfold monopoleWeight
+    exact continuous_const.mul ((massShellRestrictionFn_continuous m hm f').norm.pow 2)
+  have hm_dec : ∀ M : ℕ, ∃ C : ℝ, 0 ≤ C ∧
+      ∀ p, (1 + ‖p‖) ^ M * |monopoleWeight m hm G f' p| ≤ C :=
+    fun M => let ⟨C, hC0, hC⟩ := weights_schwartz_decay m hm G f' M; ⟨C, hC0, fun p => (hC p).1⟩
+  have hd_cont : ∀ l : Fin 3, Continuous (dipoleWeight m hm G f l) := fun l => by
+    unfold dipoleWeight
+    let gs := massShellRestrictionSchwartz m hm f
+    have hfg : massShellRestrictionFn m hm f = ⇑gs :=
+      funext fun p => (massShellRestrictionSchwartz_eq m hm f p).symm
+    rw [hfg]
+    exact continuous_const.mul (Complex.continuous_im.comp
+      ((Complex.continuous_conj.comp gs.continuous).mul
+        ((gs.smooth'.continuous_fderiv (by simp)).clm_apply continuous_const)))
+  have hd_dec : ∀ l : Fin 3, ∀ M : ℕ, ∃ C : ℝ, 0 ≤ C ∧
+      ∀ p, (1 + ‖p‖) ^ M * |dipoleWeight m hm G f l p| ≤ C := fun l M =>
+    let ⟨C, hC0, hC⟩ := weights_schwartz_decay m hm G f M; ⟨C, hC0, fun p => (hC p).2 l⟩
+  have hper : ∀ a b' : Fin 4, ∃ C : ℝ, 0 ≤ C ∧ ∀ y : Fin 2 → ℝ,
+      |LinearizedAreaIdentity.pullbackPerturbation g (approxPerturbation m hm G f)
+          (LinearizedAreaIdentity.stdEdgeParam 0 y) a b' -
+        approxPerturbation m hm G f' (LinearizedAreaIdentity.stdEdgeParam 0 y) a b'| ≤
+        C / (1 + ‖y‖) ^ 3 := fun a b' => by
+    let φ : PauliJordan.Momentum → PauliJordan.Momentum :=
+      MassShellLorentz.shellMap m (MassShellLorentz.transposeLorentz Λ)
+    obtain ⟨Nm, Cm, hCm0, hmvt2⟩ := temperate_hom_mvt_2
+      (smoothH0_pair_hasTemperateGrowth a b') (smoothH0_hom a b') B hB
+    have hd_mvt := fun μ : Fin 4 => temperate_hom_mvt_1
+      (hasTemperateGrowth_pd_pair (smoothH0_pair_hasTemperateGrowth a b') μ)
+      (hom_inv_pow_pd (smoothH0_pair_hasTemperateGrowth a b') (smoothH0_hom a b') μ) B hB
+    choose Nd Cd hCd0 hmvt1 using hd_mvt
+    let A : ℝ := 1 + (1 + 1 / m)
+    obtain ⟨K_inv, hKi0, hLu_all⟩ : ∃ K : ℝ, 0 ≤ K ∧ ∀ u : Fin 4 → ℝ, ‖(Λ⁻¹).val *ᵥ u‖ ≤ K * ‖u‖ :=
+      ⟨∑ i : Fin 4, ∑ j : Fin 4, |(Λ⁻¹).val i j|,
+        Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => abs_nonneg _,
+        lorentz_inv_mulVec_norm_le Λ⟩
+    let A' : ℝ := 1 + K_inv * (1 + 1 / m)
+    have hA0 : 0 ≤ A := by dsimp only [A]; positivity
+    have hA'0 : 0 ≤ A' := by dsimp only [A']; positivity
+    let I_m : ℝ := ∫ p : PauliJordan.Momentum,
+      |monopoleWeight m hm G f' p| * (1 + ‖p‖) ^ Nm ∂(massShellMeasure m hm)
+    let I_d : Fin 3 → Fin 4 → ℝ := fun l μ => ∫ p : PauliJordan.Momentum,
+      |dipoleWeight m hm G f l p| * (1 + ‖p‖) ^ Nd μ ∂(massShellMeasure m hm)
+    let C_far : ℝ := Cm * A ^ Nm * I_m +
+      ∑ l : Fin 3, ∑ μ : Fin 4, |(Λ⁻¹).val μ l.succ| * (Cd μ * A' ^ Nd μ * I_d l μ)
+    have hCfar0 : 0 ≤ C_far := add_nonneg
+      (mul_nonneg (mul_nonneg hCm0 (pow_nonneg hA0 Nm)) (integral_nonneg fun _ => by positivity))
+      (Finset.sum_nonneg fun l _ => Finset.sum_nonneg fun μ _ =>
+        mul_nonneg (abs_nonneg _)
+          (mul_nonneg (mul_nonneg (hCd0 μ) (pow_nonneg hA'0 (Nd μ)))
+            (integral_nonneg fun _ => by positivity)))
+    have hdiff_cont : Continuous (fun y : Fin 2 → ℝ =>
+        |LinearizedAreaIdentity.pullbackPerturbation g (approxPerturbation m hm G f)
+            (LinearizedAreaIdentity.stdEdgeParam 0 y) a b' -
+          approxPerturbation m hm G f' (LinearizedAreaIdentity.stdEdgeParam 0 y) a b'|) := by
+      have hsmA : ∀ q : SchwartzSpace4, Smooth Set.univ (approxPerturbation m hm G q) := fun q i j => by
+        have hmc : Continuous (monopoleWeight m hm G q) := by
+          unfold monopoleWeight
+          exact continuous_const.mul ((massShellRestrictionFn_continuous m hm q).norm.pow 2)
+        have hmd : ∀ M, ∃ C ≥ 0, ∀ p, (1 + ‖p‖) ^ M * |monopoleWeight m hm G q p| ≤ C :=
+          fun M => let ⟨C, hC0, hC⟩ := weights_schwartz_decay m hm G q M; ⟨C, hC0, fun p => (hC p).1⟩
+        have hdc : ∀ l : Fin 3, Continuous (dipoleWeight m hm G q l) := fun l => by
+          unfold dipoleWeight
+          let gs := massShellRestrictionSchwartz m hm q
+          have hfg : massShellRestrictionFn m hm q = ⇑gs :=
+            funext fun p => (massShellRestrictionSchwartz_eq m hm q p).symm
+          rw [hfg]
+          exact continuous_const.mul (Complex.continuous_im.comp
+            ((Complex.continuous_conj.comp gs.continuous).mul
+              ((gs.smooth'.continuous_fderiv (by simp)).clm_apply continuous_const)))
+        have hdd : ∀ l : Fin 3, ∀ M, ∃ C ≥ 0, ∀ p, (1 + ‖p‖) ^ M * |dipoleWeight m hm G q l p| ≤ C :=
+          fun l M => let ⟨C, hC0, hC⟩ := weights_schwartz_decay m hm G q M; ⟨C, hC0, fun p => (hC p).2 l⟩
+        change ContDiffOn ℝ ∞ (fun x =>
+          (∫ p, monopoleWeight m hm G q p * smoothH0 (modeVelocity4 m hm p) x i j
+            ∂(massShellMeasure m hm)) +
+          ∑ l : Fin 3, ∫ p, dipoleWeight m hm G q l p *
+            pd l.succ (fun w => smoothH0 (modeVelocity4 m hm p) w i j) x
+            ∂(massShellMeasure m hm)) Set.univ
+        exact ((contDiff_and_pd_parametric_integral m hm hmc hmd
+          (smoothH0_pair_hasTemperateGrowth i j)).1.add (ContDiff.sum fun l _ =>
+            (contDiff_and_pd_parametric_integral m hm (hdc l) (hdd l)
+              (hasTemperateGrowth_pd_pair (smoothH0_pair_hasTemperateGrowth i j) l.succ)).1)).contDiffOn
+      have hstd_c : Continuous (LinearizedAreaIdentity.stdEdgeParam 0) :=
+        continuous_pi fun i => by
+          fin_cases i
+          · exact continuous_const
+          · exact continuous_const
+          · exact continuous_apply 0
+          · exact continuous_apply 1
+      have h1 := (contDiffOn_univ.mp (smooth_pullbackPerturbation_univ g (hsmA f) a b')).continuous.comp
+        hstd_c
+      have h2 := (contDiffOn_univ.mp (hsmA f' a b')).continuous.comp hstd_c
+      exact (h1.sub h2).abs
+    obtain ⟨B0, hB0⟩ := (isCompact_closedBall (0 : Fin 2 → ℝ) 2).exists_bound_of_continuousOn
+      hdiff_cont.continuousOn
+    let C_tot : ℝ := max C_far (max B0 0 * (3 : ℝ) ^ 3)
+    refine ⟨C_tot, le_trans hCfar0 (le_max_left _ _), fun y => ?_⟩
+    by_cases hy2 : ‖y‖ ≤ 2
+    · have hmem : y ∈ Metric.closedBall (0 : Fin 2 → ℝ) 2 := by
+        simpa [Metric.mem_closedBall, dist_zero_right] using hy2
+      have hbd := hB0 y hmem
+      rw [Real.norm_eq_abs, abs_abs] at hbd
+      have h1y3 : (1 + ‖y‖) ^ 3 ≤ (3 : ℝ) ^ 3 := pow_le_pow_left₀ (by positivity) (by linarith) 3
+      rw [le_div_iff₀ (by positivity : 0 < (1 + ‖y‖) ^ 3)]
+      calc _ ≤ max B0 0 * (3 : ℝ) ^ 3 :=
+            mul_le_mul (hbd.trans (le_max_left _ _)) h1y3 (by positivity) (le_max_right _ _)
+        _ ≤ C_tot := le_max_right _ _
+    · push Not at hy2
+      set z := LinearizedAreaIdentity.stdEdgeParam 0 y
+      have hz_gt2 : 2 < lorentzInner z z := by
+        have hli : lorentzInner z z = y 0 ^ 2 + y 1 ^ 2 := by
+          simp only [z, lorentzInner, minkowskiMetric, dotProduct, Matrix.mulVec,
+            Matrix.diagonal_apply, Fin.sum_univ_four, LinearizedAreaIdentity.stdEdgeParam,
+            Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+          norm_num; ring
+        have hmax : ‖y‖ ≤ max |y 0| |y 1| :=
+          (pi_norm_le_iff_of_nonneg (le_max_of_le_left (abs_nonneg _))).mpr fun i => by
+            fin_cases i
+            · simpa [Real.norm_eq_abs] using le_max_left |y 0| |y 1|
+            · simpa [Real.norm_eq_abs] using le_max_right |y 0| |y 1|
+        have hsq : ‖y‖ ^ 2 ≤ (max |y 0| |y 1|) ^ 2 := pow_le_pow_left₀ (norm_nonneg y) hmax 2
+        have h4 : (4 : ℝ) < ‖y‖ ^ 2 := by nlinarith
+        rw [hli]
+        rcases max_cases |y 0| |y 1| with ⟨hm, _⟩ | ⟨hm, _⟩
+        · rw [hm, sq_abs] at hsq; linarith [sq_nonneg (y 1)]
+        · rw [hm, sq_abs] at hsq; linarith [sq_nonneg (y 0)]
+      have hpb_split : LinearizedAreaIdentity.pullbackPerturbation g
+          (approxPerturbation m hm G f) z a b' =
+          monopoleApprox m hm G f' (z + b) a b' +
+          ∑ l : Fin 3, ∑ μ : Fin 4, (Λ⁻¹).val μ l.succ *
+            ∫ p : PauliJordan.Momentum,
+              dipoleWeight m hm G f l p *
+                pd μ (fun w => smoothH0 (modeVelocity4 m hm (φ p)) w a b') (z + b)
+              ∂(massShellMeasure m hm) := by
+        have hadd : LinearizedAreaIdentity.pullbackPerturbation g
+            (approxPerturbation m hm G f) z a b' =
+            LinearizedAreaIdentity.pullbackPerturbation g (monopoleApprox m hm G f) z a b' +
+            LinearizedAreaIdentity.pullbackPerturbation g (dipoleApprox m hm G f) z a b' := by
+          simp only [LinearizedAreaIdentity.pullbackPerturbation, approxPerturbation,
+            Matrix.mul_add, Matrix.add_mul, Matrix.add_apply]
+        rw [hadd, pullbackPerturbation_monopoleApprox_eq m hm G f g z,
+          pullbackPerturbation_dipoleApprox_eq m hm G f g z a b']
+      have hrem_m : |monopoleApprox m hm G f' (z + b) a b' - monopoleApprox m hm G f' z a b' -
+          ∑ μ : Fin 4, b μ * ∫ p : PauliJordan.Momentum,
+            monopoleWeight m hm G f' p * pd μ (fun w => smoothH0 (modeVelocity4 m hm p) w a b') z
+            ∂(massShellMeasure m hm)| ≤ Cm * A ^ Nm * I_m / (1 + ‖y‖) ^ 3 := by
+        have hi1 := integrable_weight_mul_temperate m hm hm_cont hm_dec
+          (smoothH0_pair_hasTemperateGrowth a b') (z + b)
+        have hi2 := integrable_weight_mul_temperate m hm hm_cont hm_dec
+          (smoothH0_pair_hasTemperateGrowth a b') z
+        have hi3 : ∀ μ : Fin 4, Integrable (fun p => b μ * (monopoleWeight m hm G f' p *
+            pd μ (fun w => smoothH0 (modeVelocity4 m hm p) w a b') z))
+            (massShellMeasure m hm) := fun μ =>
+          (integrable_weight_mul_temperate m hm hm_cont hm_dec
+            (hasTemperateGrowth_pd_pair (smoothH0_pair_hasTemperateGrowth a b') μ) z).const_mul _
+        have hi12 : Integrable (fun p => monopoleWeight m hm G f' p *
+            smoothH0 (modeVelocity4 m hm p) (z + b) a b' -
+          monopoleWeight m hm G f' p * smoothH0 (modeVelocity4 m hm p) z a b')
+          (massShellMeasure m hm) := hi1.sub hi2
+        have hcomb : monopoleApprox m hm G f' (z + b) a b' - monopoleApprox m hm G f' z a b' -
+            ∑ μ : Fin 4, b μ * ∫ p, monopoleWeight m hm G f' p *
+              pd μ (fun w => smoothH0 (modeVelocity4 m hm p) w a b') z ∂(massShellMeasure m hm) =
+            ∫ p, monopoleWeight m hm G f' p *
+              (smoothH0 (modeVelocity4 m hm p) (z + b) a b' -
+                smoothH0 (modeVelocity4 m hm p) z a b' -
+                ∑ μ : Fin 4, b μ * pd μ (fun w => smoothH0 (modeVelocity4 m hm p) w a b') z)
+              ∂(massShellMeasure m hm) := by
+          unfold monopoleApprox; simp only [Matrix.of_apply]
+          simp_rw [← integral_const_mul]
+          rw [← integral_finsetSum Finset.univ fun μ _ => hi3 μ,
+            ← integral_sub hi1 hi2,
+            ← integral_sub hi12 (integrable_finsetSum Finset.univ fun μ _ => hi3 μ)]
+          refine integral_congr_ae (Filter.Eventually.of_forall fun p => ?_)
+          dsimp only
+          have h1 : ∑ x : Fin 4, b x * (monopoleWeight m hm G f' p *
+              pd x (fun w => smoothH0 (modeVelocity4 m hm p) w a b') z) =
+              monopoleWeight m hm G f' p *
+              ∑ x : Fin 4, b x * pd x (fun w => smoothH0 (modeVelocity4 m hm p) w a b') z := by
+            rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ => by ring
+          rw [h1]; ring
+        rw [hcomb]
+        have hdom : Integrable (fun p : PauliJordan.Momentum =>
+            (Cm * A ^ Nm / (1 + ‖y‖) ^ 3) * (|monopoleWeight m hm G f' p| * (1 + ‖p‖) ^ Nm))
+            (massShellMeasure m hm) :=
+          (integrable_poly_weight_massShell m hm hm_cont hm_dec Nm).const_mul _
+        have hint_lhs : Integrable (fun p : PauliJordan.Momentum =>
+            monopoleWeight m hm G f' p *
+              (smoothH0 (modeVelocity4 m hm p) (z + b) a b' -
+                smoothH0 (modeVelocity4 m hm p) z a b' -
+                ∑ μ : Fin 4, b μ * pd μ (fun w => smoothH0 (modeVelocity4 m hm p) w a b') z))
+            (massShellMeasure m hm) := by
+          refine (hi12.sub (integrable_finsetSum Finset.univ fun μ _ => hi3 μ)).congr
+            (Filter.Eventually.of_forall fun p => ?_)
+          dsimp only [Pi.sub_apply]
+          have h1 : ∑ x : Fin 4, b x * (monopoleWeight m hm G f' p *
+              pd x (fun w => smoothH0 (modeVelocity4 m hm p) w a b') z) =
+              monopoleWeight m hm G f' p *
+              ∑ x : Fin 4, b x * pd x (fun w => smoothH0 (modeVelocity4 m hm p) w a b') z := by
+            rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ => by ring
+          rw [h1]; ring
+        calc |∫ p, _ ∂(massShellMeasure m hm)|
+            ≤ ∫ p, |_| ∂(massShellMeasure m hm) := abs_integral_le_integral_abs
+          _ ≤ ∫ p, (Cm * A ^ Nm / (1 + ‖y‖) ^ 3) *
+                (|monopoleWeight m hm G f' p| * (1 + ‖p‖) ^ Nm) ∂(massShellMeasure m hm) := by
+              refine integral_mono hint_lhs.abs hdom fun p => ?_
+              rw [abs_mul]
+              have hu : 1 + ‖modeVelocity4 m hm p‖ ≤ A * (1 + ‖p‖) := by
+                have h1 := modeVelocity4_norm_le m hm p
+                have h1p : 1 ≤ 1 + ‖p‖ := by linarith [norm_nonneg p]
+                dsimp only [A]; linarith
+              calc |monopoleWeight m hm G f' p| * |_|
+                  ≤ |monopoleWeight m hm G f' p| *
+                      (Cm * (1 + ‖modeVelocity4 m hm p‖) ^ Nm / (1 + ‖y‖) ^ 3) :=
+                    mul_le_mul_of_nonneg_left (hmvt2 b le_rfl y (modeVelocity4 m hm p)) (abs_nonneg _)
+                _ ≤ |monopoleWeight m hm G f' p| * (Cm * (A * (1 + ‖p‖)) ^ Nm / (1 + ‖y‖) ^ 3) := by
+                    gcongr
+                _ = _ := by rw [mul_pow]; ring
+          _ = Cm * A ^ Nm * I_m / (1 + ‖y‖) ^ 3 := by
+              rw [integral_const_mul]; dsimp only [I_m]; ring
+      have hrem_d : ∀ (l : Fin 3) (μ : Fin 4),
+          |(∫ p, dipoleWeight m hm G f l p *
+              pd μ (fun w => smoothH0 (modeVelocity4 m hm (φ p)) w a b') (z + b)
+              ∂(massShellMeasure m hm)) -
+            (∫ p, dipoleWeight m hm G f l p *
+              pd μ (fun w => smoothH0 (modeVelocity4 m hm (φ p)) w a b') z
+              ∂(massShellMeasure m hm))| ≤
+            Cd μ * A' ^ Nd μ * I_d l μ / (1 + ‖y‖) ^ 3 := fun l μ => by
+        have hint1 := integrable_dipole_shellMap_pd m hm G f Λ l a b' μ (z + b)
+        have hint2 := integrable_dipole_shellMap_pd m hm G f Λ l a b' μ z
+        rw [← integral_sub hint1 hint2]
+        have hdom : Integrable (fun p : PauliJordan.Momentum =>
+            (Cd μ * A' ^ Nd μ / (1 + ‖y‖) ^ 3) * (|dipoleWeight m hm G f l p| * (1 + ‖p‖) ^ Nd μ))
+            (massShellMeasure m hm) :=
+          (integrable_poly_weight_massShell m hm (hd_cont l) (hd_dec l) (Nd μ)).const_mul _
+        calc |∫ p, _ ∂(massShellMeasure m hm)|
+            ≤ ∫ p, |_| ∂(massShellMeasure m hm) := abs_integral_le_integral_abs
+          _ ≤ ∫ p, (Cd μ * A' ^ Nd μ / (1 + ‖y‖) ^ 3) *
+                (|dipoleWeight m hm G f l p| * (1 + ‖p‖) ^ Nd μ) ∂(massShellMeasure m hm) := by
+              refine integral_mono (hint1.sub hint2).abs hdom fun p => ?_
+              rw [← mul_sub, abs_mul]
+              have hLu : ‖modeVelocity4 m hm (φ p)‖ ≤ K_inv * ‖modeVelocity4 m hm p‖ := by
+                dsimp only [φ]; rw [modeVelocity4_shellMap m hm Λ p]
+                exact hLu_all (modeVelocity4 m hm p)
+              have hu' : 1 + ‖modeVelocity4 m hm (φ p)‖ ≤ A' * (1 + ‖p‖) := by
+                have hm2 := mul_le_mul_of_nonneg_left (modeVelocity4_norm_le m hm p) hKi0
+                have h1p : 1 ≤ 1 + ‖p‖ := by linarith [norm_nonneg p]
+                dsimp only [A']; linarith
+              have hpow' : (1 + ‖modeVelocity4 m hm (φ p)‖) ^ Nd μ ≤ (A' * (1 + ‖p‖)) ^ Nd μ :=
+                pow_le_pow_left₀ (by positivity) hu' (Nd μ)
+              calc |dipoleWeight m hm G f l p| * |_|
+                  ≤ |dipoleWeight m hm G f l p| *
+                      (Cd μ * (1 + ‖modeVelocity4 m hm (φ p)‖) ^ Nd μ / (1 + ‖y‖) ^ 3) :=
+                    mul_le_mul_of_nonneg_left (hmvt1 μ b le_rfl y (modeVelocity4 m hm (φ p)))
+                      (abs_nonneg _)
+                _ ≤ |dipoleWeight m hm G f l p| *
+                      (Cd μ * (A' * (1 + ‖p‖)) ^ Nd μ / (1 + ‖y‖) ^ 3) :=
+                    mul_le_mul_of_nonneg_left
+                      (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hpow' (hCd0 μ))
+                        (by positivity)) (abs_nonneg _)
+                _ = _ := by rw [mul_pow]; ring
+          _ = Cd μ * A' ^ Nd μ * I_d l μ / (1 + ‖y‖) ^ 3 := by
+              rw [integral_const_mul]; dsimp only [I_d]; ring
+      have hcancel := approxPerturbation_pullback_cancel_far m hm G f g z hz_gt2 a b'
+      have hdecomp : LinearizedAreaIdentity.pullbackPerturbation g
+          (approxPerturbation m hm G f) z a b' - approxPerturbation m hm G f' z a b' =
+          (monopoleApprox m hm G f' (z + b) a b' - monopoleApprox m hm G f' z a b' -
+            ∑ μ : Fin 4, b μ * ∫ p, monopoleWeight m hm G f' p *
+              pd μ (fun w => smoothH0 (modeVelocity4 m hm p) w a b') z
+              ∂(massShellMeasure m hm)) +
+          ∑ l : Fin 3, ∑ μ : Fin 4, (Λ⁻¹).val μ l.succ *
+            ((∫ p, dipoleWeight m hm G f l p *
+                pd μ (fun w => smoothH0 (modeVelocity4 m hm (φ p)) w a b') (z + b)
+                ∂(massShellMeasure m hm)) -
+              (∫ p, dipoleWeight m hm G f l p *
+                pd μ (fun w => smoothH0 (modeVelocity4 m hm (φ p)) w a b') z
+                ∂(massShellMeasure m hm))) := by
+        rw [hpb_split]
+        change _ - (monopoleApprox m hm G f' z a b' + dipoleApprox m hm G f' z a b') = _
+        rw [← hcancel]
+        simp only [mul_sub, Finset.sum_sub_distrib]
+        ring
+      rw [hdecomp]
+      calc |(_ + ∑ l : Fin 3, ∑ μ : Fin 4, _)|
+          ≤ |_| + ∑ l : Fin 3, ∑ μ : Fin 4, |(Λ⁻¹).val μ l.succ| * |_| := by
+            refine (abs_add_le _ _).trans (add_le_add le_rfl
+              ((Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun l _ =>
+                (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun μ _ => ?_))))
+            rw [abs_mul]
+        _ ≤ Cm * A ^ Nm * I_m / (1 + ‖y‖) ^ 3 +
+              ∑ l : Fin 3, ∑ μ : Fin 4,
+                |(Λ⁻¹).val μ l.succ| * (Cd μ * A' ^ Nd μ * I_d l μ / (1 + ‖y‖) ^ 3) :=
+            add_le_add hrem_m (Finset.sum_le_sum fun l _ => Finset.sum_le_sum fun μ _ =>
+              mul_le_mul_of_nonneg_left (hrem_d l μ) (abs_nonneg _))
+        _ = C_far / (1 + ‖y‖) ^ 3 := by
+            simp_rw [← mul_div_assoc, ← Finset.sum_div]; dsimp only [C_far]; ring
+        _ ≤ C_tot / (1 + ‖y‖) ^ 3 :=
+            div_le_div_of_nonneg_right (le_max_left _ _) (by positivity)
+  choose Cab hCab0 hCab using hper
+  refine ⟨∑ a : Fin 4, ∑ b' : Fin 4, Cab a b',
+    Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => hCab0 _ _, fun y a b' => ?_⟩
+  have hle : Cab a b' ≤ ∑ a' : Fin 4, ∑ b'' : Fin 4, Cab a' b'' :=
+    le_trans (Finset.single_le_sum (f := fun b'' => Cab a b'')
+        (fun _ _ => hCab0 a _) (Finset.mem_univ b'))
+      (Finset.single_le_sum (f := fun a' => ∑ b'' : Fin 4, Cab a' b'')
+        (fun _ _ => Finset.sum_nonneg fun _ _ => hCab0 _ _) (Finset.mem_univ a))
+  exact (hCab a b' y).trans (div_le_div_of_nonneg_right hle (by positivity))
+
+end PrivatePoincareApproxShift
+
 section MainTheorems
 
 theorem convergentAreaGauge_smooth
