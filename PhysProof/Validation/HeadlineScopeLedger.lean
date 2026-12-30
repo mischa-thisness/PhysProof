@@ -241,8 +241,36 @@ import PhysProof.Foundations.ItFromBit.BuschTheorem
 import PhysProof.Foundations.ItFromBit.GleasonTheorem
 import PhysProof.Physics.Gravity.SchwarzschildVacuum
 import PhysProof.Physics.QFT.FreeField.BisognanoWichmannFreeScalar
+import PhysProof.Foundations.InformationThermodynamics.LandauerAssumptionRefutations
+import PhysProof.Foundations.ItFromBit.BlochBallQuantumEquiv
+import PhysProof.Foundations.ItFromBit.InfiniteBuschTheorem
+import PhysProof.Foundations.ItFromBit.LocalTomographyElimination
+import PhysProof.Foundations.ItFromBit.TensorNoCloning
+import PhysProof.Foundations.Pregeometry.AlexandrovZeeman
+import PhysProof.Foundations.Pregeometry.CurvedVolumeMetricRecovery
+import PhysProof.Foundations.Pregeometry.MyrheimMeyer4DSprinkling
+import PhysProof.Foundations.Pregeometry.QuantumCausalOrder
+import PhysProof.Foundations.Pregeometry.SmearedCausalSetDAlembertian
+import PhysProof.Foundations.Pregeometry.TwoLayerSuppression
+import PhysProof.Foundations.QuantumDarwinism.SpinEnvironmentDecoherence
+import PhysProof.Physics.Gravity.BirkhoffTheorem
+import PhysProof.Physics.Gravity.ChargedAndDeSitterBlackHoles
+import PhysProof.Physics.Gravity.CurvedFieldConservation
+import PhysProof.Physics.Gravity.CurvedNullToTensor
+import PhysProof.Physics.Gravity.GravitationalEntanglementLimits
+import PhysProof.Physics.Gravity.HolographicInterferometerNoise
+import PhysProof.Physics.Gravity.KerrGeodesics
+import PhysProof.Physics.Gravity.KerrNewmanMechanics
+import PhysProof.Physics.Gravity.KerrVacuum
+import PhysProof.Physics.Gravity.LinearizedGravitationalWaves
+import PhysProof.Physics.Gravity.RaychaudhuriFocusing
+import PhysProof.Physics.Gravity.SchwarzschildGeodesics
+import PhysProof.Physics.QFT.Axioms.ModularRelativeEntropy
+import PhysProof.Physics.QFT.Axioms.UnruhDeWittDetector
+import PhysProof.Physics.QFT.FreeField.VacuumBellViolation
+import PhysProof.Physics.QFT.FreeField.WedgeRelativeEntropy
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 317 root headlines (356 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 345 root headlines (384 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
 
 set_option linter.style.longLine false
 
@@ -2580,6 +2608,202 @@ headline_scope PhysProof.Physics.QFT.FreeField.BisognanoWichmannFreeScalar.rindl
   (axioms := [])
   (not_verified := "Fields without mass or with interactions, curved spacetime, black holes, and any detector. No direct observation of the effect is generally accepted.")
 
+headline_scope PhysProof.InformationThermodynamics.LandauerAssumptionRefutations.landauer_three_assumptions_pairwise_sharp
+  (pillar := "quantum-info")
+  (source := "Reeb and Wolf (2014): each of the three Landauer assumptions is needed; dropping any one allows the heat bound to fail while all three together enforce it")
+  (grade := special_case "two-qubit system and bath, β > 0")
+  (axioms := [])
+  (not_verified := "General finite- or infinite-dimensional baths, non-Markovian dynamics, and physical realizations of the counterexample channels.")
+
+headline_scope PhysProof.ItFromBit.levelTheory_ball_isomorphic_to_qubit_mState
+  (pillar := "quantum-info")
+  (source := "Masanes et al. (2014): under L25 pair-motion and interaction axioms, a two-level ball system has k = 3 and is affinely isomorphic to qubit density matrices and effects")
+  (grade := clauses "L25 pair axioms, two-level ball system only")
+  (axioms := [])
+  (not_verified := "Higher-dimensional systems N ≥ 3, composite quantum tensor structure, and why physical systems obey the L25 pair-motion axioms.")
+
+headline_scope PhysProof.ItFromBit.busch_sigma_additive_iff_traceClass_density
+  (pillar := "quantum-info")
+  (source := "Busch (2003): on a separable complex Hilbert space, an effect measure is countably additive iff it is given by tr(ρE) for a positive trace-class density operator ρ")
+  (grade := special_case "separable complex Hilbert space (HilbertBasis ℕ)")
+  (axioms := [])
+  (not_verified := "Non-separable Hilbert spaces and projection-only measures (Gleason). The file also builds a finitely additive singular measure with no density operator.")
+
+headline_scope PhysProof.ItFromBit.hardy_l25_uniquely_forces_N_sq
+  (pillar := "quantum-info")
+  (source := "Hardy (2001) and Masanes et al. (2014): comparing state dimensions with composite size N_A·N_B, local tomography plus L25 force K(N) = N² for all N ≥ 1")
+  (grade := clauses "dimension count assuming composite size N_A·N_B")
+  (axioms := [])
+  (not_verified := "Compares dimensions only and takes composite size N_A·N_B; does not derive complex density matrices or full quantum theory for N ≥ 3.")
+
+headline_scope PhysProof.ItFromBit.tensor_no_cloning_isometry
+  (pillar := "quantum-info")
+  (source := "Wootters and Zurek (1982): no linear isometry on a complex Hilbert tensor product H ⊗ H can clone two non-orthogonal, non-collinear unit vectors")
+  (grade := special_case "pure-state cloning via isometry on H ⊗ H")
+  (axioms := [])
+  (not_verified := "Mixed-state no-broadcasting in infinite dimensions; finite-dimensional MState and ancilla versions are proved separately in the same file.")
+
+headline_scope PhysProof.Pregeometry.AlexandrovZeeman.alexandrov_zeeman_chronological
+  (pillar := "gravity-holography")
+  (source := "Zeeman (1964) and Alexandrov (1967): any bijection of Minkowski space (d ≥ 3) preserving chronological order is an orthochronous affine Lorentz map with positive scale")
+  (grade := special_case "flat Minkowski space ℝ^d, d ≥ 3")
+  (axioms := [])
+  (not_verified := "General curved Lorentzian manifolds (the file covers flat Minkowski space and conformally flat metrics with global scale Ω > 0, not general curved metrics).")
+
+headline_scope PhysProof.Pregeometry.CurvedVolumeMetricRecovery.curved_null_cone_lorentzian_measure_isometry
+  (pillar := "gravity-holography")
+  (source := "Hawking, King and McCarthy (1976) and Malament (1977): a C¹ map preserving null cones and Lorentzian volume on an open patch (d ≥ 3) is a local isometry")
+  (grade := clauses "C¹ injective map on open coordinate patch, d ≥ 3")
+  (axioms := [])
+  (not_verified := "Non-smooth maps on general curved metrics (no-smoothness theorem in file is for conformally flat metrics only) and global manifold structure.")
+
+headline_scope PhysProof.MyrheimMeyer4DSprinkling.ae_dimension_consistency_4D
+  (pillar := "gravity-holography")
+  (source := "Myrheim (1978) and Meyer (1988): for independent uniform points in a 4D Minkowski diamond (placementLaw), the causal pair fraction converges almost surely to 1/20 and recovers dim 4")
+  (grade := special_case "4D Minkowski diamond, uniform placementLaw")
+  (axioms := [])
+  (not_verified := "Proved for independent uniform points (placementLaw, fixed n), not for Poisson sprinklings, curved spacetimes, or dimensions d ≠ 4.")
+
+headline_scope PhysProof.Pregeometry.QuantumCausalOrder.quantum_vs_classical_two_party_causal_order
+  (pillar := "quantum-info")
+  (source := "Oreshkov, Costa and Brukner (2012): causally separable two-qubit process matrices satisfy p_succ ≤ 3/4, while the OCB process matrix achieves (1 + 1/√2)/2 > 3/4")
+  (grade := special_case "qubit labs (Fin 2 × Fin 2), process matrices")
+  (axioms := [])
+  (not_verified := "Qubit labs only (LocalSpace = Fin 2 × Fin 2), not general finite-dimensional systems; inside the process-matrix formalism, no physical realization claimed.")
+
+headline_scope PhysProof.Pregeometry.SmearedCausalSetDAlembertian.smearedDAlembertian2d_tendsto_in_prob_minkowskiBox
+  (pillar := "gravity-holography")
+  (source := "Sorkin (2007) and Benincasa and Dowker (2010): Sorkin's nonlocally smeared 2D causal-set d'Alembertian converges in probability to □φ at the tip of a 2D Minkowski diamond")
+  (grade := special_case "flat 2D Minkowski diamond, C² field, 0 < α < 1/6")
+  (axioms := [])
+  (not_verified := "Flat 2D Minkowski diamond only (no curvature term, no 4D smeared variance bound, and almost-sure convergence along arbitrary density sequences is not proved).")
+
+headline_scope PhysProof.Pregeometry.TwoLayerSuppression.real_weight_dense_suppression_4d
+  (pillar := "gravity-holography")
+  (source := "Benincasa and Dowker (2010): under real weights exp(+βS_BD) with β > √6 log 2/(16δ), dense two-layer orders are exponentially suppressed relative to sparse two-layer orders")
+  (grade := clauses "real weights exp(+βS), dense vs sparse 2-layer")
+  (axioms := [])
+  (not_verified := "Real weights exp(+βS) only, not Loomis-Carlip's oscillating exp(iS/ħ) path integral; 3-layer hourglass orders stay unsuppressed under real weights too.")
+
+headline_scope PhysProof.QuantumDarwinism.SpinEnvironmentDecoherence.quantum_darwinism_asymptotic_plateau_and_redundancy
+  (pillar := "quantum-info")
+  (source := "Zurek (2009) and Zwolak, Riedel and Zurek (2014): in a unitary spin-star model with |cos(g₀t)| < 1, fragment mutual information approaches the H(p) plateau with linear redundancy N/m")
+  (grade := special_case "central qubit, uniform non-interacting spin star")
+  (axioms := [])
+  (not_verified := "Pure-dephasing central qubit with non-interacting spin bath only; excludes intra-bath coupling, thermal baths, and non-commuting Hamiltonians.")
+
+headline_scope PhysProof.Physics.Gravity.BirkhoffTheorem.birkhoff_theorem_of_einstein_vacuum
+  (pillar := "gravity-holography")
+  (source := "Jebsen (1921) and Birkhoff (1923): a smooth spherically symmetric vacuum metric on a coordinate box in areal-radius coordinates with 1 - 2M/r > 0 is locally Schwarzschild")
+  (grade := special_case "local areal-radius box, 1 - 2M/r > 0")
+  (axioms := [])
+  (not_verified := "Local areal-radius coordinates with 1 - 2M/r > 0 only; excludes r = 2M, interior r < 2M, degenerate areal radius, and global maximal extensions.")
+
+headline_scope PhysProof.ChargedAndDeSitterBlackHoles.reissnerNordstrom_einstein_maxwell
+  (pillar := "gravity-holography")
+  (source := "Reissner (1916) and Kottler (1918): the 4D Reissner-Nordström metric and radial electric field solve Einstein-Maxwell equations; file also verifies Schwarzschild-de Sitter")
+  (grade := special_case "4D electrovacuum outside horizons, sin θ ≠ 0")
+  (axioms := [])
+  (not_verified := "Exterior coordinate chart away from horizons and polar axis; uniqueness, global causal structure, and dynamical perturbations are not proved here.")
+
+headline_scope PhysProof.CurvedFieldConservation.scalarStressEnergy_conserved_on_shell
+  (pillar := "gravity-holography")
+  (source := "Covariant conservation: on any smooth coordinate patch with metric g, a classical scalar field solving □_g φ = V'(φ) has identically conserved stress-energy ∇^a T_ab = 0")
+  (grade := special_case "smooth classical scalar field on coordinate patch")
+  (axioms := [])
+  (not_verified := "Classical smooth scalar fields on one coordinate patch only; excludes quantum stress-energy tensors, gauge or spinor fields, and global manifolds.")
+
+headline_scope PhysProof.CurvedNullToTensor.curved_einstein_equation_of_null_and_conservation
+  (pillar := "gravity-holography")
+  (source := "Jacobson (1995): on a connected patch with Lorentzian metric g, if Ric(k,k) = c T(k,k) for all null k and ∇^a T_ab = 0, then G + Λg = cT for a constant Λ")
+  (grade := clauses "connected coordinate patch, smooth Lorentzian g")
+  (axioms := [])
+  (not_verified := "Takes the null equation and local conservation ∇T = 0 as hypotheses on one coordinate patch; does not derive either from quantum fields or thermodynamics.")
+
+headline_scope PhysProof.Gravity.GravitationalEntanglementLimits.bmv_assumption_boundary_locc_vs_direct
+  (pillar := "gravity-holography")
+  (source := "Bose et al. (2017) and Marletto and Vedral (2017): separable/LOCC channels keep the two-qubit BMV state separable with CHSH ≤ 2, while a direct bilinear unitary entangles it")
+  (grade := clauses "two-qubit BMV phase model, direct coupling by hand")
+  (axioms := [])
+  (not_verified := "Entangling step is a direct coupling put in by hand; separates classical mediators from that coupling and does not show gravity is quantum.")
+
+headline_scope PhysProof.Gravity.HolographicInterferometerNoise.interferometer_refutes_blind_cell_boxcar_model
+  (pillar := "gravity-holography")
+  (source := "Chou et al. (2017): combining blind-cell variance with the boxcar autocorrelation model yields a low-frequency sinc² PSD floor incompatible with any smaller assumed bound")
+  (grade := clauses "boxcar noise model and assumed measured bound")
+  (axioms := [])
+  (not_verified := "Holds only for the boxcar noise model and an assumed measured value; no experiment's number is in the file, and area-limited storage alone forces no noise.")
+
+headline_scope PhysProof.Physics.Gravity.KerrGeodesics.penrose_process_energy_extraction
+  (pillar := "gravity-holography")
+  (source := "Penrose (1969): at any point in the equatorial Kerr ergosphere (r_+ < r < 2M), a timelike four-momentum can split into one negative-energy and one higher-energy timelike momentum")
+  (grade := special_case "equatorial Kerr ergosphere, single-point split")
+  (axioms := [])
+  (not_verified := "Equatorial only; Penrose process is a split at one point, with no claim or proof that the outgoing fragment escapes to infinity.")
+
+headline_scope PhysProof.KerrNewmanMechanics.kerrNewman_first_law
+  (pillar := "gravity-holography")
+  (source := "Bardeen, Carter and Hawking (1973) and Christodoulou and Ruffini (1971): along any differentiable family of admissible Kerr-Newman parameters, dM = (κ/8π)dA + Ω_H dJ + Φ_H dQ")
+  (grade := special_case "admissible Kerr-Newman parameter family")
+  (axioms := [])
+  (not_verified := "Algebraic differential identity on the Kerr-Newman parameter formulas; does not derive the metric, dynamical area law, or quantum Hawking radiation.")
+
+headline_scope PhysProof.Physics.Gravity.KerrVacuum.kerr_vacuum_einstein
+  (pillar := "gravity-holography")
+  (source := "Kerr (1963): the 4D rotating Kerr metric in Boyer-Lindquist coordinates satisfies Ric = 0, R = 0, and G = 0 away from the horizons, ring singularity, and polar axis")
+  (grade := special_case "Boyer-Lindquist chart away from Δ=0, Σ=0, axis")
+  (axioms := [])
+  (not_verified := "Coordinate chart outside Δ = 0, Σ = 0, and sin θ = 0 only; no uniqueness theorem, no global analytic extension, and no stability analysis.")
+
+headline_scope PhysProof.LinearizedGravitationalWaves.linearized_gw_speed_of_light
+  (pillar := "gravity-holography")
+  (source := "Einstein (1916): a transverse-traceless plane-wave perturbation of flat 4D Minkowski space satisfies harmonic gauge and the linearized vacuum Einstein equation iff its speed is |v| = 1")
+  (grade := special_case "TT plane-wave perturbation around flat 4D space")
+  (axioms := [])
+  (not_verified := "First-order linearization of one plane-wave ansatz around flat space; excludes nonlinear GR waves, curved backgrounds, sources, and quadrupole energy flux.")
+
+headline_scope PhysProof.Physics.Gravity.RaychaudhuriFocusing.hawking_area_nondecrease
+  (pillar := "gravity-holography")
+  (source := "Raychaudhuri (1955) and Hawking (1971): a future-complete solution of the scalar null Raychaudhuri ODE with Ric(k,k) ≥ 0 has θ ≥ 0 and nondecreasing cross-sectional area A")
+  (grade := clauses "scalar Raychaudhuri ODE along one generator")
+  (axioms := [])
+  (not_verified := "Scalar Raychaudhuri equation along a single generator only; not a spacetime singularity theorem or Hawking's global event-horizon area theorem.")
+
+headline_scope PhysProof.Physics.Gravity.SchwarzschildGeodesics.ppn_gamma_and_beta_eq_one_from_geodesics
+  (pillar := "gravity-holography")
+  (source := "Schwarzschild (1916): matching leading-order equatorial light deflection and perihelion advance of Schwarzschild geodesics uniquely fixes PPN parameters γ = 1 and β = 1")
+  (grade := special_case "equatorial Schwarzschild null and bound orbits")
+  (axioms := [])
+  (not_verified := "Equatorial geodesics only; full deflection strictly exceeds twice Newtonian for r₀ ≥ 6M (twice only to first order). No experimental data in file.")
+
+headline_scope PhysProof.Physics.QFT.Axioms.ModularRelativeEntropy.modular_casini_bekenstein_and_first_law
+  (pillar := "qft-gauge-geometry")
+  (source := "Casini (2008) and Blanco et al. (2013): assuming S_rel = ΔK - ΔS is finite along a faithful-state family with matching reference state, ΔS ≤ ΔK and δS = δK at first order")
+  (grade := clauses "assumes finite S_rel = ΔK - ΔS (hrel)")
+  (axioms := [])
+  (not_verified := "Conditional general first law: S_rel = ΔK - ΔS (hrel) and finiteness (hfin) are assumed, kept separate from the unconditional coherent-state formula.")
+
+headline_scope PhysProof.Physics.QFT.Axioms.UnruhDeWittDetector.unruh_detector_4d_massless_equilibration
+  (pillar := "qft-gauge-geometry")
+  (source := "Unruh (1976): for the given 4D massless Rindler correlation function and two-level rate equation (hode), an accelerated detector equilibrates exponentially to temperature a/(2π)")
+  (grade := clauses "given massless correlation function and rate ODE")
+  (axioms := [])
+  (not_verified := "Rate equation (hode) is a hypothesis and rindlerWightman is a given function, not derived from a field in the library; excludes massive/interacting fields.")
+
+headline_scope PhysProof.Physics.QFT.FreeField.VacuumBellViolation.summers_werner_wedge_bell_supremum_eq_tsirelson
+  (pillar := "qft-gauge-geometry")
+  (source := "Summers and Werner (1987): for the 4D massive free scalar field, the supremum of vacuum CHSH correlations between right and left Rindler wedge algebras equals 2√2")
+  (grade := special_case "4D massive free scalar field, complementary wedges")
+  (axioms := [])
+  (not_verified := "Massive free scalar field in flat 4D Minkowski space and complementary Rindler wedges only; excludes massless, interacting, or curved-spacetime fields.")
+
+headline_scope PhysProof.Physics.QFT.FreeField.WedgeRelativeEntropy.wedge_coherent_arakiRelativeEntropy
+  (pillar := "qft-gauge-geometry")
+  (source := "Araki (1975) and Bisognano and Wichmann (1975): unconditionally, the Araki relative entropy of a Rindler-wedge coherent state vs vacuum equals its finite boost modular energy")
+  (grade := special_case "4D massive free scalar, wedge coherent states")
+  (axioms := [])
+  (not_verified := "Unconditional coherent-state formula only (distinct from conditional general first law assuming hrel); massive free scalar field on flat 4D wedge only.")
+
 /--
 error: headline_scope failed: the axiom footprint of 'PhysProof.mass_gap_universality_unconditional' is
 not the one written.
@@ -2635,7 +2859,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_of_axiom
   (grade := whole)
   (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
 
-assert_headline_scope_count 317
+assert_headline_scope_count 345
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

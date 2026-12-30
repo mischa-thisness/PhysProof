@@ -155,6 +155,35 @@ import PhysProof.Foundations.ItFromBit.GleasonTheorem
 import PhysProof.Physics.Gravity.SchwarzschildVacuum
 import PhysProof.Physics.QFT.FreeField.BisognanoWichmannFreeScalar
 import PhysProof.Analysis.ModularTheory.ArakiRelativeEntropy
+import PhysProof.Foundations.InformationThermodynamics.LandauerAssumptionRefutations
+import PhysProof.Foundations.ItFromBit.BlochBallQuantumEquiv
+import PhysProof.Foundations.ItFromBit.InfiniteBuschTheorem
+import PhysProof.Foundations.ItFromBit.LocalTomographyElimination
+import PhysProof.Foundations.ItFromBit.TensorNoCloning
+import PhysProof.Foundations.Pregeometry.AlexandrovZeeman
+import PhysProof.Foundations.Pregeometry.CurvedVolumeMetricRecovery
+import PhysProof.Foundations.Pregeometry.MyrheimMeyer4DSprinkling
+import PhysProof.Foundations.Pregeometry.QuantumCausalOrder
+import PhysProof.Foundations.Pregeometry.SmearedCausalSetDAlembertian
+import PhysProof.Foundations.Pregeometry.TwoLayerSuppression
+import PhysProof.Foundations.QuantumDarwinism.SpinEnvironmentDecoherence
+import PhysProof.Physics.Gravity.BirkhoffTheorem
+import PhysProof.Physics.Gravity.ChargedAndDeSitterBlackHoles
+import PhysProof.Physics.Gravity.CurvedFieldConservation
+import PhysProof.Physics.Gravity.CurvedNullToTensor
+import PhysProof.Physics.Gravity.GravitationalEntanglementLimits
+import PhysProof.Physics.Gravity.HolographicInterferometerNoise
+import PhysProof.Physics.Gravity.KerrGeodesics
+import PhysProof.Physics.Gravity.KerrNewmanMechanics
+import PhysProof.Physics.Gravity.KerrVacuum
+import PhysProof.Physics.Gravity.LinearizedGravitationalWaves
+import PhysProof.Physics.Gravity.RaychaudhuriFocusing
+import PhysProof.Physics.Gravity.SchwarzschildGeodesics
+import PhysProof.Physics.QFT.Axioms.ModularRelativeEntropy
+import PhysProof.Physics.QFT.Axioms.UnruhDeWittDetector
+import PhysProof.Physics.QFT.FreeField.VacuumBellViolation
+import PhysProof.Physics.QFT.FreeField.WedgeRelativeEntropy
+import PhysProof.Physics.Gravity.AreaLimitPositionNoise
 
 /-! Permanent `PP-XXXX` Tag Registry — Assigns unique `PP-XXXX` tags, `@[phys_tier]` purity pins, `@[lit_ref]` citations, and `0F5X` premise witnesses. -/
 
@@ -4961,5 +4990,247 @@ register_nontrivial_witness
   PhysProof.Physics.Gravity.SchwarzschildVacuum.witnessPoint
   PhysProof.Physics.Gravity.SchwarzschildVacuum.schwarzschild_witness_at_r4
   "the point at r = 4 outside a mass with r_s = 2, where space is curved"
+
+
+add_to_phys_tag "PP-0434" "Landauer needs all 3" PhysProof.InformationThermodynamics.LandauerAssumptionRefutations.landauer_three_assumptions_pairwise_sharp
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.InformationThermodynamics.LandauerAssumptionRefutations.landauer_three_assumptions_pairwise_sharp
+add_to_lit_ref BIB "ReebWolf2014" "each assumption needed" PhysProof.InformationThermodynamics.LandauerAssumptionRefutations.landauer_three_assumptions_pairwise_sharp
+assert_premises_not_refutable PhysProof.InformationThermodynamics.LandauerAssumptionRefutations.landauer_three_assumptions_pairwise_sharp
+
+add_to_phys_tag "PP-0435" "Bloch ball to qubit" PhysProof.ItFromBit.levelTheory_ball_isomorphic_to_qubit_mState
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.ItFromBit.levelTheory_ball_isomorphic_to_qubit_mState
+add_to_lit_ref BIB "Masanes2014BlochBall" "Bloch ball to qubit" PhysProof.ItFromBit.levelTheory_ball_isomorphic_to_qubit_mState
+assert_premises_not_refutable PhysProof.ItFromBit.levelTheory_ball_isomorphic_to_qubit_mState
+
+add_to_phys_tag "PP-0436" "Infinite-dim Busch" PhysProof.ItFromBit.busch_sigma_additive_iff_traceClass_density
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.ItFromBit.busch_sigma_additive_iff_traceClass_density
+add_to_lit_ref BIB "Busch2003" "separable Hilbert space" PhysProof.ItFromBit.busch_sigma_additive_iff_traceClass_density
+assert_premises_not_refutable PhysProof.ItFromBit.busch_sigma_additive_iff_traceClass_density
+
+add_to_phys_tag "PP-0437" "Local tomography N^2" PhysProof.ItFromBit.hardy_l25_uniquely_forces_N_sq
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.ItFromBit.hardy_l25_uniquely_forces_N_sq
+add_to_lit_ref BIB "Hardy2001FiveAxioms" "dimension count N^2" PhysProof.ItFromBit.hardy_l25_uniquely_forces_N_sq
+add_to_lit_ref BIB "Masanes2014BlochBall" "k = 3 fixes quadratic" PhysProof.ItFromBit.hardy_l25_uniquely_forces_N_sq
+assert_premises_not_refutable PhysProof.ItFromBit.hardy_l25_uniquely_forces_N_sq
+
+add_to_phys_tag "PP-0438" "Tensor no-cloning" PhysProof.ItFromBit.tensor_no_cloning_isometry
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.ItFromBit.tensor_no_cloning_isometry
+add_to_lit_ref BIB "WoottersZurek1982" "tensor no-cloning" PhysProof.ItFromBit.tensor_no_cloning_isometry
+assert_premises_not_refutable PhysProof.ItFromBit.tensor_no_cloning_isometry
+
+add_to_phys_tag "PP-0439" "Alexandrov-Zeeman d≥3" PhysProof.Pregeometry.AlexandrovZeeman.alexandrov_zeeman_chronological
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.AlexandrovZeeman.alexandrov_zeeman_chronological
+add_to_lit_ref BIB "Zeeman1964" "causal bijections d≥3" PhysProof.Pregeometry.AlexandrovZeeman.alexandrov_zeeman_chronological
+add_to_lit_ref BIB "Alexandrov1967Chronogeometry" "chronogeometry d≥3" PhysProof.Pregeometry.AlexandrovZeeman.alexandrov_zeeman_chronological
+assert_premises_not_refutable PhysProof.Pregeometry.AlexandrovZeeman.alexandrov_zeeman_chronological
+
+add_to_phys_tag "PP-0440" "Cones + volume = metric" PhysProof.Pregeometry.CurvedVolumeMetricRecovery.curved_null_cone_lorentzian_measure_isometry
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.CurvedVolumeMetricRecovery.curved_null_cone_lorentzian_measure_isometry
+add_to_lit_ref BIB "Malament1977" "order and volume" PhysProof.Pregeometry.CurvedVolumeMetricRecovery.curved_null_cone_lorentzian_measure_isometry
+add_to_lit_ref BIB "HawkingKingMcCarthy1976" "null cones and volume" PhysProof.Pregeometry.CurvedVolumeMetricRecovery.curved_null_cone_lorentzian_measure_isometry
+assert_premises_not_refutable PhysProof.Pregeometry.CurvedVolumeMetricRecovery.curved_null_cone_lorentzian_measure_isometry
+
+add_to_phys_tag "PP-0441" "4D Myrheim-Meyer law" PhysProof.MyrheimMeyer4DSprinkling.ae_dimension_consistency_4D
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.MyrheimMeyer4DSprinkling.ae_dimension_consistency_4D
+add_to_lit_ref BIB "Myrheim1978" "4D pair fraction 1/20" PhysProof.MyrheimMeyer4DSprinkling.ae_dimension_consistency_4D
+add_to_lit_ref BIB "Meyer1988" "4D dimension estimator" PhysProof.MyrheimMeyer4DSprinkling.ae_dimension_consistency_4D
+assert_premises_not_refutable PhysProof.MyrheimMeyer4DSprinkling.ae_dimension_consistency_4D
+
+add_to_phys_tag "PP-0442" "OCB causal inequality" PhysProof.Pregeometry.QuantumCausalOrder.quantum_vs_classical_two_party_causal_order
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.Pregeometry.QuantumCausalOrder.quantum_vs_classical_two_party_causal_order
+add_to_lit_ref BIB "OreshkovCostaBrukner2012" "OCB causal inequality" PhysProof.Pregeometry.QuantumCausalOrder.quantum_vs_classical_two_party_causal_order
+assert_premises_not_refutable PhysProof.Pregeometry.QuantumCausalOrder.quantum_vs_classical_two_party_causal_order
+
+add_to_phys_tag "PP-0443" "Smeared 2D d'Alembertian" PhysProof.Pregeometry.SmearedCausalSetDAlembertian.smearedDAlembertian2d_tendsto_in_prob_minkowskiBox
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.SmearedCausalSetDAlembertian.smearedDAlembertian2d_tendsto_in_prob_minkowskiBox
+add_to_lit_ref BIB "Sorkin2007Nonlocality" "smeared 2D operator" PhysProof.Pregeometry.SmearedCausalSetDAlembertian.smearedDAlembertian2d_tendsto_in_prob_minkowskiBox
+add_to_lit_ref BIB "BenincasaDowker2010" "2D d'Alembertian" PhysProof.Pregeometry.SmearedCausalSetDAlembertian.smearedDAlembertian2d_tendsto_in_prob_minkowskiBox
+assert_premises_not_refutable PhysProof.Pregeometry.SmearedCausalSetDAlembertian.smearedDAlembertian2d_tendsto_in_prob_minkowskiBox
+
+add_to_phys_tag "PP-0444" "2-layer real-wt suppress" PhysProof.Pregeometry.TwoLayerSuppression.real_weight_dense_suppression_4d
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.TwoLayerSuppression.real_weight_dense_suppression_4d
+add_to_lit_ref BIB "BenincasaDowker2010" "4D BD action weights" PhysProof.Pregeometry.TwoLayerSuppression.real_weight_dense_suppression_4d
+add_to_lit_ref BIB "KleitmanRothschild1975" "3-layer dominance" PhysProof.Pregeometry.TwoLayerSuppression.real_weight_dense_suppression_4d
+assert_premises_not_refutable PhysProof.Pregeometry.TwoLayerSuppression.real_weight_dense_suppression_4d
+
+add_to_phys_tag "PP-0445" "Spin-star QD plateau" PhysProof.QuantumDarwinism.SpinEnvironmentDecoherence.quantum_darwinism_asymptotic_plateau_and_redundancy
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.QuantumDarwinism.SpinEnvironmentDecoherence.quantum_darwinism_asymptotic_plateau_and_redundancy
+add_to_lit_ref BIB "Zurek2009" "quantum Darwinism" PhysProof.QuantumDarwinism.SpinEnvironmentDecoherence.quantum_darwinism_asymptotic_plateau_and_redundancy
+add_to_lit_ref BIB "ZwolakRiedelZurek2014" "redundancy plateau" PhysProof.QuantumDarwinism.SpinEnvironmentDecoherence.quantum_darwinism_asymptotic_plateau_and_redundancy
+assert_premises_not_refutable PhysProof.QuantumDarwinism.SpinEnvironmentDecoherence.quantum_darwinism_asymptotic_plateau_and_redundancy
+
+add_to_phys_tag "PP-0446" "Local Birkhoff theorem" PhysProof.Physics.Gravity.BirkhoffTheorem.birkhoff_theorem_of_einstein_vacuum
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Physics.Gravity.BirkhoffTheorem.birkhoff_theorem_of_einstein_vacuum
+add_to_lit_ref BIB "Jebsen1921Birkhoff" "spherical vacuum unique" PhysProof.Physics.Gravity.BirkhoffTheorem.birkhoff_theorem_of_einstein_vacuum
+add_to_lit_ref BIB "Schwarzschild1916" "Schwarzschild exterior" PhysProof.Physics.Gravity.BirkhoffTheorem.birkhoff_theorem_of_einstein_vacuum
+assert_premises_not_refutable PhysProof.Physics.Gravity.BirkhoffTheorem.birkhoff_theorem_of_einstein_vacuum
+
+add_to_phys_tag "PP-0447" "Reissner-Nordstrom GR" PhysProof.ChargedAndDeSitterBlackHoles.reissnerNordstrom_einstein_maxwell
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.ChargedAndDeSitterBlackHoles.reissnerNordstrom_einstein_maxwell
+add_to_lit_ref BIB "Reissner1916" "charged black hole" PhysProof.ChargedAndDeSitterBlackHoles.reissnerNordstrom_einstein_maxwell
+add_to_lit_ref BIB "Kottler1918" "de Sitter black hole" PhysProof.ChargedAndDeSitterBlackHoles.reissnerNordstrom_einstein_maxwell
+assert_premises_not_refutable PhysProof.ChargedAndDeSitterBlackHoles.reissnerNordstrom_einstein_maxwell
+
+add_to_phys_tag "PP-0448" "Curved scalar div T = 0" PhysProof.CurvedFieldConservation.scalarStressEnergy_conserved_on_shell
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.CurvedFieldConservation.scalarStressEnergy_conserved_on_shell
+add_to_lit_ref BIB "Jacobson1995" "stress-energy div 0" PhysProof.CurvedFieldConservation.scalarStressEnergy_conserved_on_shell
+assert_premises_not_refutable PhysProof.CurvedFieldConservation.scalarStressEnergy_conserved_on_shell
+
+add_to_phys_tag "PP-0449" "Curved null to Einstein" PhysProof.CurvedNullToTensor.curved_einstein_equation_of_null_and_conservation
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.CurvedNullToTensor.curved_einstein_equation_of_null_and_conservation
+add_to_lit_ref BIB "Jacobson1995" "null eq to Einstein" PhysProof.CurvedNullToTensor.curved_einstein_equation_of_null_and_conservation
+assert_premises_not_refutable PhysProof.CurvedNullToTensor.curved_einstein_equation_of_null_and_conservation
+
+add_to_phys_tag "PP-0450" "BMV LOCC vs direct" PhysProof.Gravity.GravitationalEntanglementLimits.bmv_assumption_boundary_locc_vs_direct
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Gravity.GravitationalEntanglementLimits.bmv_assumption_boundary_locc_vs_direct
+add_to_lit_ref BIB "Bose2017Witness" "BMV entanglement" PhysProof.Gravity.GravitationalEntanglementLimits.bmv_assumption_boundary_locc_vs_direct
+add_to_lit_ref BIB "MarlettoVedral2017" "mediator boundary" PhysProof.Gravity.GravitationalEntanglementLimits.bmv_assumption_boundary_locc_vs_direct
+add_to_lit_ref BIB "DiBiagio2026" "assumption boundary" PhysProof.Gravity.GravitationalEntanglementLimits.bmv_assumption_boundary_locc_vs_direct
+assert_premises_not_refutable PhysProof.Gravity.GravitationalEntanglementLimits.bmv_assumption_boundary_locc_vs_direct
+
+add_to_phys_tag "PP-0451" "Boxcar noise exclusion" PhysProof.Gravity.HolographicInterferometerNoise.interferometer_refutes_blind_cell_boxcar_model
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Gravity.HolographicInterferometerNoise.interferometer_refutes_blind_cell_boxcar_model
+add_to_lit_ref BIB "Chou2017Holometer" "boxcar noise bound" PhysProof.Gravity.HolographicInterferometerNoise.interferometer_refutes_blind_cell_boxcar_model
+assert_premises_not_refutable PhysProof.Gravity.HolographicInterferometerNoise.interferometer_refutes_blind_cell_boxcar_model
+
+add_to_phys_tag "PP-0452" "Equatorial Penrose split" PhysProof.Physics.Gravity.KerrGeodesics.penrose_process_energy_extraction
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Physics.Gravity.KerrGeodesics.penrose_process_energy_extraction
+add_to_lit_ref BIB "Penrose1969GRG" "ergosphere split" PhysProof.Physics.Gravity.KerrGeodesics.penrose_process_energy_extraction
+add_to_lit_ref BIB "Kerr1963" "Kerr ergosphere" PhysProof.Physics.Gravity.KerrGeodesics.penrose_process_energy_extraction
+assert_premises_not_refutable PhysProof.Physics.Gravity.KerrGeodesics.penrose_process_energy_extraction
+
+add_to_phys_tag "PP-0453" "Kerr-Newman first law" PhysProof.KerrNewmanMechanics.kerrNewman_first_law
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.KerrNewmanMechanics.kerrNewman_first_law
+add_to_lit_ref BIB "BardeenCarterHawking1973" "first law of BH" PhysProof.KerrNewmanMechanics.kerrNewman_first_law
+add_to_lit_ref BIB "ChristodoulouRuffini1971" "irreducible mass" PhysProof.KerrNewmanMechanics.kerrNewman_first_law
+assert_premises_not_refutable PhysProof.KerrNewmanMechanics.kerrNewman_first_law
+
+add_to_phys_tag "PP-0454" "Kerr vacuum Einstein" PhysProof.Physics.Gravity.KerrVacuum.kerr_vacuum_einstein
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Physics.Gravity.KerrVacuum.kerr_vacuum_einstein
+add_to_lit_ref BIB "Kerr1963" "4D rotating vacuum" PhysProof.Physics.Gravity.KerrVacuum.kerr_vacuum_einstein
+assert_premises_not_refutable PhysProof.Physics.Gravity.KerrVacuum.kerr_vacuum_einstein
+
+add_to_phys_tag "PP-0455" "Linearized GW speed c" PhysProof.LinearizedGravitationalWaves.linearized_gw_speed_of_light
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.LinearizedGravitationalWaves.linearized_gw_speed_of_light
+add_to_lit_ref BIB "Einstein1916GW" "linearized wave speed" PhysProof.LinearizedGravitationalWaves.linearized_gw_speed_of_light
+assert_premises_not_refutable PhysProof.LinearizedGravitationalWaves.linearized_gw_speed_of_light
+
+add_to_phys_tag "PP-0456" "Scalar Raychaudhuri ODE" PhysProof.Physics.Gravity.RaychaudhuriFocusing.hawking_area_nondecrease
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Physics.Gravity.RaychaudhuriFocusing.hawking_area_nondecrease
+add_to_lit_ref BIB "Raychaudhuri1955" "scalar focusing ODE" PhysProof.Physics.Gravity.RaychaudhuriFocusing.hawking_area_nondecrease
+add_to_lit_ref BIB "Hawking1971" "generator area ODE" PhysProof.Physics.Gravity.RaychaudhuriFocusing.hawking_area_nondecrease
+assert_premises_not_refutable PhysProof.Physics.Gravity.RaychaudhuriFocusing.hawking_area_nondecrease
+
+add_to_phys_tag "PP-0457" "Schwarzschild PPN γ,β=1" PhysProof.Physics.Gravity.SchwarzschildGeodesics.ppn_gamma_and_beta_eq_one_from_geodesics
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Physics.Gravity.SchwarzschildGeodesics.ppn_gamma_and_beta_eq_one_from_geodesics
+add_to_lit_ref BIB "Schwarzschild1916" "geodesics fix γ,β=1" PhysProof.Physics.Gravity.SchwarzschildGeodesics.ppn_gamma_and_beta_eq_one_from_geodesics
+assert_premises_not_refutable PhysProof.Physics.Gravity.SchwarzschildGeodesics.ppn_gamma_and_beta_eq_one_from_geodesics
+
+add_to_phys_tag "PP-0458" "Modular first law (cond)" PhysProof.Physics.QFT.Axioms.ModularRelativeEntropy.modular_casini_bekenstein_and_first_law
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.Physics.QFT.Axioms.ModularRelativeEntropy.modular_casini_bekenstein_and_first_law
+add_to_lit_ref BIB "Araki1975" "modular entropy" PhysProof.Physics.QFT.Axioms.ModularRelativeEntropy.modular_casini_bekenstein_and_first_law
+add_to_lit_ref BIB "Casini2008" "Bekenstein ΔS ≤ ΔK" PhysProof.Physics.QFT.Axioms.ModularRelativeEntropy.modular_casini_bekenstein_and_first_law
+add_to_lit_ref BIB "BlancoCasiniHungMyers2013" "conditional first law" PhysProof.Physics.QFT.Axioms.ModularRelativeEntropy.modular_casini_bekenstein_and_first_law
+assert_premises_not_refutable PhysProof.Physics.QFT.Axioms.ModularRelativeEntropy.modular_casini_bekenstein_and_first_law
+
+add_to_phys_tag "PP-0459" "Unruh detector rate ODE" PhysProof.Physics.QFT.Axioms.UnruhDeWittDetector.unruh_detector_4d_massless_equilibration
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.Physics.QFT.Axioms.UnruhDeWittDetector.unruh_detector_4d_massless_equilibration
+add_to_lit_ref BIB "Unruh1976" "Rindler detector rate" PhysProof.Physics.QFT.Axioms.UnruhDeWittDetector.unruh_detector_4d_massless_equilibration
+assert_premises_not_refutable PhysProof.Physics.QFT.Axioms.UnruhDeWittDetector.unruh_detector_4d_massless_equilibration
+
+add_to_phys_tag "PP-0460" "Summers-Werner 2√2 CHSH" PhysProof.Physics.QFT.FreeField.VacuumBellViolation.summers_werner_wedge_bell_supremum_eq_tsirelson
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.Physics.QFT.FreeField.VacuumBellViolation.summers_werner_wedge_bell_supremum_eq_tsirelson
+add_to_lit_ref BIB "SummersWerner1987II" "vacuum CHSH = 2√2" PhysProof.Physics.QFT.FreeField.VacuumBellViolation.summers_werner_wedge_bell_supremum_eq_tsirelson
+assert_premises_not_refutable PhysProof.Physics.QFT.FreeField.VacuumBellViolation.summers_werner_wedge_bell_supremum_eq_tsirelson
+
+add_to_phys_tag "PP-0461" "Wedge coherent Araki" PhysProof.Physics.QFT.FreeField.WedgeRelativeEntropy.wedge_coherent_arakiRelativeEntropy
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.Physics.QFT.FreeField.WedgeRelativeEntropy.wedge_coherent_arakiRelativeEntropy
+add_to_lit_ref BIB "Araki1975" "wedge Araki entropy" PhysProof.Physics.QFT.FreeField.WedgeRelativeEntropy.wedge_coherent_arakiRelativeEntropy
+add_to_lit_ref BIB "BisognanoWichmann1975" "wedge boost energy" PhysProof.Physics.QFT.FreeField.WedgeRelativeEntropy.wedge_coherent_arakiRelativeEntropy
+assert_premises_not_refutable PhysProof.Physics.QFT.FreeField.WedgeRelativeEntropy.wedge_coherent_arakiRelativeEntropy
+
+theorem areaLimited_witness :
+    PhysProof.Gravity.AreaLimitPositionNoise.AreaLimited (Fin 1) 1 1 := by
+  refine ⟨by norm_num, ?_⟩
+  have h : (0 : ℝ) ≤ PhysProof.Gravity.AreaLimitPositionNoise.cubeEntropy 1 1 := by
+    unfold PhysProof.Gravity.AreaLimitPositionNoise.cubeEntropy
+    positivity
+  simpa using Real.one_le_exp h
+
+theorem isAdmissibleKN_witness :
+    PhysProof.KerrNewmanMechanics.IsAdmissibleKN 5 15 3 :=
+  ⟨PhysProof.KerrNewmanMechanics.kerrNewman_subextremal_witness.1.1,
+   PhysProof.KerrNewmanMechanics.kerrNewman_subextremal_witness.1.2.le⟩
+
+theorem nullRaychaudhuriOn_witness :
+    PhysProof.Physics.Gravity.RaychaudhuriFocusing.NullRaychaudhuriOn 2 (Set.Icc 0 (1 / 2))
+      (PhysProof.Physics.Gravity.RaychaudhuriFocusing.flatConeExpansion 2 1)
+      (fun _ => 0) (fun _ => 0) :=
+  ((PhysProof.Physics.Gravity.RaychaudhuriFocusing.flat_converging_null_cone_sharp_witness
+    (d := 4) (by norm_num) (L₀ := 1) (A₀ := 1) (by norm_num) (by norm_num)).2.2.2.2.1
+    (1 / 2) (by norm_num) (by norm_num)).1
+
+noncomputable def coord4_witness : PhysProof.Physics.Gravity.KerrVacuum.Coord4 :=
+  ![0, 5, Real.pi / 2, 0]
+
+register_nontrivial_witness
+  PhysProof.ItFromBit.OpEffectMeasure
+  PhysProof.ItFromBit.geometricEffectMeasure
+  PhysProof.ItFromBit.infinite_busch_normal_witness
+  "geometric trace-class effect measure on separable ell2 Hilbert space"
+
+register_nontrivial_witness
+  PhysProof.CurvedNullToTensor.IsLorentzianMetricAt
+  PhysProof.CurvedNullToTensor.expFLRW_isLorentzianMetricAt
+  PhysProof.CurvedNullToTensor.expFLRW_curved_null_to_tensor_witness
+  "exponentially expanding curved FLRW Lorentzian metric in d >= 3"
+
+register_nontrivial_witness
+  PhysProof.MyrheimMeyer4DSprinkling.Diamond4
+  PhysProof.MyrheimMeyer4DSprinkling.unitDiamond4
+  PhysProof.MyrheimMeyer4DSprinkling.unitDiamond4_properTime
+  "unit 4D Minkowski causal diamond from (0,0) to (1,0)"
+
+register_nontrivial_witness
+  PhysProof.Physics.Gravity.BirkhoffTheorem.SphericalMetricHyp
+  PhysProof.Physics.Gravity.BirkhoffTheorem.schwarzschild_sphericalMetricHyp
+  PhysProof.Physics.Gravity.BirkhoffTheorem.birkhoff_nonvacuity_time_dependent_witness
+  "exterior Schwarzschild metric in areal-radius coordinates with 1 - 2M/r > 0"
+
+register_nontrivial_witness
+  PhysProof.Gravity.AreaLimitPositionNoise.AreaLimited
+  PhysProof.TagRegistry.areaLimited_witness
+  PhysProof.Gravity.HolographicInterferometerNoise.holographic_interferometer_concrete_witness
+  "finite area-limited register satisfying the holographic storage bound"
+
+register_nontrivial_witness
+  PhysProof.KerrNewmanMechanics.IsAdmissibleKN
+  PhysProof.TagRegistry.isAdmissibleKN_witness
+  PhysProof.KerrNewmanMechanics.kerrNewman_subextremal_witness
+  "subextremal Kerr-Newman parameters (M = 5, J = 15, Q = 3) with positive surface gravity"
+
+register_nontrivial_witness
+  PhysProof.Physics.Gravity.RaychaudhuriFocusing.NullRaychaudhuriOn
+  PhysProof.TagRegistry.nullRaychaudhuriOn_witness
+  PhysProof.Physics.Gravity.RaychaudhuriFocusing.jacobson_4d_concrete_witness
+  "converging 4D null cone solving the scalar Raychaudhuri ODE on [0, 1/2]"
+
+register_nontrivial_witness
+  PhysProof.Analysis.ModularTheory.ArakiRelativeEntropy.RelativeCyclicSeparatingData
+  PhysProof.Physics.QFT.FreeField.WedgeRelativeEntropy.wedgeWeylRelativeData
+  PhysProof.Physics.QFT.FreeField.WedgeRelativeEntropy.wedge_coherent_araki_nonzero_finite_witness
+  "Rindler-wedge Weyl coherent state relative to the 4D free scalar vacuum"
+
+register_nontrivial_witness
+  PhysProof.SchwartzSpace4
+  PhysProof.Physics.QFT.FreeField.WedgeRelativeEntropy.wedge_coherent_araki_nonzero_finite_witness
+  PhysProof.Physics.QFT.FreeField.WedgeRelativeEntropy.wedge_coherent_araki_nonzero_finite_witness
+  "nonzero Schwartz test function supported in the shifted 4D right Rindler wedge"
+
+register_nontrivial_witness
+  PhysProof.Physics.Gravity.KerrVacuum.Coord4
+  PhysProof.TagRegistry.coord4_witness
+  PhysProof.Physics.Gravity.KerrVacuum.kerr_4d_rotating_witness
+  "equatorial Boyer-Lindquist point at r = 5 outside the Kerr outer horizon"
 
 end PhysProof.TagRegistry

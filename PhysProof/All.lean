@@ -495,6 +495,7 @@ import PhysProof.Foundations.InformationTheory.VariationalMDLCode
 import PhysProof.Foundations.InformationThermodynamics.CanonicalFeedback
 import PhysProof.Foundations.InformationThermodynamics.EntanglementFirstLaw
 import PhysProof.Foundations.InformationThermodynamics.GaiaSimulation
+import PhysProof.Foundations.InformationThermodynamics.LandauerAssumptionRefutations
 import PhysProof.Foundations.InformationThermodynamics.LandauerErasure
 import PhysProof.Foundations.InformationThermodynamics.LandauerErasureCert
 import PhysProof.Foundations.InformationThermodynamics.LandauerSiliconBridge
@@ -518,6 +519,7 @@ import PhysProof.Foundations.Interpretability.VerificationAsymmetry
 import PhysProof.Foundations.ItFromBit.AnswerLimit
 import PhysProof.Foundations.ItFromBit.BallMotions
 import PhysProof.Foundations.ItFromBit.BallPairGenerators
+import PhysProof.Foundations.ItFromBit.BlochBallQuantumEquiv
 import PhysProof.Foundations.ItFromBit.Brainfuck
 import PhysProof.Foundations.ItFromBit.BuschTheorem
 import PhysProof.Foundations.ItFromBit.CertifiedSuperoptimization
@@ -537,8 +539,10 @@ import PhysProof.Foundations.ItFromBit.GapCorrectnessStructureTapeBounds
 import PhysProof.Foundations.ItFromBit.GapDetector
 import PhysProof.Foundations.ItFromBit.GleasonTheorem
 import PhysProof.Foundations.ItFromBit.HardwareInTheLoop
+import PhysProof.Foundations.ItFromBit.InfiniteBuschTheorem
 import PhysProof.Foundations.ItFromBit.Interpreter
 import PhysProof.Foundations.ItFromBit.ItFromBit
+import PhysProof.Foundations.ItFromBit.LocalTomographyElimination
 import PhysProof.Foundations.ItFromBit.NestedMemory
 import PhysProof.Foundations.ItFromBit.OneBitRule
 import PhysProof.Foundations.ItFromBit.OnlyThree
@@ -558,6 +562,7 @@ import PhysProof.Foundations.ItFromBit.SeparablePairs
 import PhysProof.Foundations.ItFromBit.ShortGapDetector
 import PhysProof.Foundations.ItFromBit.StoredBitTable
 import PhysProof.Foundations.ItFromBit.TableFlows
+import PhysProof.Foundations.ItFromBit.TensorNoCloning
 import PhysProof.Foundations.ItFromBit.TuringComplete
 import PhysProof.Foundations.ItFromBit.WheelerCatalogue
 import PhysProof.Foundations.ItFromBit.YesNoQuestions
@@ -601,6 +606,7 @@ import PhysProof.Foundations.Metatheory.WorkspaceNetwork
 import PhysProof.Foundations.NeuralControl.SimplexEnvelope0
 import PhysProof.Foundations.PhysicalConstants
 import PhysProof.Foundations.PhysicalConstantsSI
+import PhysProof.Foundations.Pregeometry.AlexandrovZeeman
 import PhysProof.Foundations.Pregeometry.BarrettCrane10j
 import PhysProof.Foundations.Pregeometry.BarrettCraneExpansion
 import PhysProof.Foundations.Pregeometry.BarrettCraneIntegral
@@ -657,6 +663,7 @@ import PhysProof.Foundations.Pregeometry.ConformallyFlatLayerLimit
 import PhysProof.Foundations.Pregeometry.CorrelationNeighbours
 import PhysProof.Foundations.Pregeometry.CountingNoise
 import PhysProof.Foundations.Pregeometry.CountingNoisePersistence
+import PhysProof.Foundations.Pregeometry.CurvedVolumeMetricRecovery
 import PhysProof.Foundations.Pregeometry.DimensionalEmergence
 import PhysProof.Foundations.Pregeometry.EdmondsSpinHalfLimit
 import PhysProof.Foundations.Pregeometry.EuclideanEPRLSimplicity
@@ -670,6 +677,7 @@ import PhysProof.Foundations.Pregeometry.HauptvermutungMinkowskiPlane
 import PhysProof.Foundations.Pregeometry.HauptvermutungMinkowskiVolume
 import PhysProof.Foundations.Pregeometry.HauptvermutungNeedsDensityMinkowski
 import PhysProof.Foundations.Pregeometry.KleitmanRothschildAsymptotics
+import PhysProof.Foundations.Pregeometry.MyrheimMeyer4DSprinkling
 import PhysProof.Foundations.Pregeometry.MyrheimMeyerConcentration
 import PhysProof.Foundations.Pregeometry.MyrheimMeyerDiamondTransport
 import PhysProof.Foundations.Pregeometry.MyrheimMeyerDimensionConsistency
@@ -690,11 +698,13 @@ import PhysProof.Foundations.Pregeometry.PoissonSpatialLaplace
 import PhysProof.Foundations.Pregeometry.PoissonSpatialLaw
 import PhysProof.Foundations.Pregeometry.PoissonSpatialNoncollision
 import PhysProof.Foundations.Pregeometry.PoissonSpatialRestriction
+import PhysProof.Foundations.Pregeometry.QuantumCausalOrder
 import PhysProof.Foundations.Pregeometry.QuantumDimensionRegularization
 import PhysProof.Foundations.Pregeometry.ReggeCalculus
 import PhysProof.Foundations.Pregeometry.ReggeGaussBonnet
 import PhysProof.Foundations.Pregeometry.ReggeHolonomyAction
 import PhysProof.Foundations.Pregeometry.SequentialGrowthClassification
+import PhysProof.Foundations.Pregeometry.SmearedCausalSetDAlembertian
 import PhysProof.Foundations.Pregeometry.SpectralDimensionLatticeAsymptotics
 import PhysProof.Foundations.Pregeometry.SpectralDimensionLatticeScaling
 import PhysProof.Foundations.Pregeometry.SpectralDimensionLatticeVolume
@@ -729,6 +739,7 @@ import PhysProof.Foundations.Pregeometry.ThreeRegions
 import PhysProof.Foundations.Pregeometry.Triangle
 import PhysProof.Foundations.Pregeometry.TriangleFreeGraphCount
 import PhysProof.Foundations.Pregeometry.TwoDimensionalSpinfoamPartition
+import PhysProof.Foundations.Pregeometry.TwoLayerSuppression
 import PhysProof.Foundations.Pregeometry.TwoPerfectTensorContraction
 import PhysProof.Foundations.Probability.BornRuleFromBits
 import PhysProof.Foundations.Probability.MartinLofRandomness
@@ -789,6 +800,7 @@ import PhysProof.Foundations.QuantumDarwinism.SpectrumBroadcastPointerDephasing
 import PhysProof.Foundations.QuantumDarwinism.SpectrumBroadcastQuantumApproximation
 import PhysProof.Foundations.QuantumDarwinism.SpectrumBroadcastQuantumCriterion
 import PhysProof.Foundations.QuantumDarwinism.SpectrumBroadcastStrongQDApproximation
+import PhysProof.Foundations.QuantumDarwinism.SpinEnvironmentDecoherence
 import PhysProof.Foundations.QuantumDarwinism.SynergyBroadcast
 import PhysProof.Foundations.ReversibleComputation
 import PhysProof.Foundations.TrianglePattern
@@ -932,6 +944,8 @@ import PhysProof.Physics.GUT.StandardModelGroup
 import PhysProof.Physics.GUT.SymmetryBreaking
 import PhysProof.Physics.GUT.YukawaFermionMasses
 import PhysProof.Physics.Gravity.AreaLimitPositionNoise
+import PhysProof.Physics.Gravity.BirkhoffTheorem
+import PhysProof.Physics.Gravity.ChargedAndDeSitterBlackHoles
 import PhysProof.Physics.Gravity.ClausiusEinsteinEquivalence
 import PhysProof.Physics.Gravity.ClausiusHorizon
 import PhysProof.Physics.Gravity.ContractedBianchi
@@ -939,9 +953,17 @@ import PhysProof.Physics.Gravity.CovariantEntropyBound
 import PhysProof.Physics.Gravity.CovariantEntropyBoundExamples
 import PhysProof.Physics.Gravity.CovariantEntropyBoundJacobi
 import PhysProof.Physics.Gravity.CovariantEntropyBoundSurface
+import PhysProof.Physics.Gravity.CurvedFieldConservation
+import PhysProof.Physics.Gravity.CurvedNullToTensor
 import PhysProof.Physics.Gravity.EinsteinFromClausius
+import PhysProof.Physics.Gravity.GravitationalEntanglementLimits
+import PhysProof.Physics.Gravity.HolographicInterferometerNoise
 import PhysProof.Physics.Gravity.KerrCauchyHorizon
+import PhysProof.Physics.Gravity.KerrGeodesics
+import PhysProof.Physics.Gravity.KerrNewmanMechanics
+import PhysProof.Physics.Gravity.KerrVacuum
 import PhysProof.Physics.Gravity.LightBeamHorizon
+import PhysProof.Physics.Gravity.LinearizedGravitationalWaves
 import PhysProof.Physics.Gravity.NewtonianEntanglement
 import PhysProof.Physics.Gravity.NullConeConformal
 import PhysProof.Physics.Gravity.NullConeConformalCausal
@@ -952,6 +974,8 @@ import PhysProof.Physics.Gravity.NullConeConformalSignature
 import PhysProof.Physics.Gravity.PhotonSphere
 import PhysProof.Physics.Gravity.PlaneWaveExample
 import PhysProof.Physics.Gravity.RaychaudhuriEquation
+import PhysProof.Physics.Gravity.RaychaudhuriFocusing
+import PhysProof.Physics.Gravity.SchwarzschildGeodesics
 import PhysProof.Physics.Gravity.SchwarzschildPPN
 import PhysProof.Physics.Gravity.SchwarzschildVacuum
 import PhysProof.Physics.QFT.Antiparticles.ChargedField
@@ -983,6 +1007,7 @@ import PhysProof.Physics.QFT.Axioms.LCQFTLightRay
 import PhysProof.Physics.QFT.Axioms.MinkowskiCausal
 import PhysProof.Physics.QFT.Axioms.MinkowskiCausalRigidity
 import PhysProof.Physics.QFT.Axioms.MinkowskiLightRay
+import PhysProof.Physics.QFT.Axioms.ModularRelativeEntropy
 import PhysProof.Physics.QFT.Axioms.OSHalfSpaceBridge
 import PhysProof.Physics.QFT.Axioms.OSTheoryCollapse
 import PhysProof.Physics.QFT.Axioms.OsterwalderSchrader
@@ -1001,6 +1026,7 @@ import PhysProof.Physics.QFT.Axioms.SchwingerHierarchy
 import PhysProof.Physics.QFT.Axioms.SchwingerHierarchyControls
 import PhysProof.Physics.QFT.Axioms.SpinRepComposition
 import PhysProof.Physics.QFT.Axioms.TemperedWightman
+import PhysProof.Physics.QFT.Axioms.UnruhDeWittDetector
 import PhysProof.Physics.QFT.Axioms.WightmanAxioms
 import PhysProof.Physics.QFT.Constructive.ActivatedPlaquette
 import PhysProof.Physics.QFT.Constructive.ClusterExpansion
@@ -1259,6 +1285,8 @@ import PhysProof.Physics.QFT.FreeField.TubeDensity.Pieces
 import PhysProof.Physics.QFT.FreeField.TubeDensity.Reduction
 import PhysProof.Physics.QFT.FreeField.TubeDensity.Refutation
 import PhysProof.Physics.QFT.FreeField.TubeDensity.Transmutation
+import PhysProof.Physics.QFT.FreeField.VacuumBellViolation
+import PhysProof.Physics.QFT.FreeField.WedgeRelativeEntropy
 import PhysProof.Physics.QFT.HKClustering.ClosedGraphAlgebra
 import PhysProof.Physics.QFT.HKClustering.CollarRate
 import PhysProof.Physics.QFT.HKClustering.Commutation
