@@ -1,7 +1,7 @@
 import PhysProof.Physics.Gravity.PositiveSurfaceFactor
 import PhysProof.Physics.Gravity.ZeroFactorExamples
 
-/-! No Rule Without a Length Fixes the Surface Factor — Zooming by c keeps the assumed rules, for cells 1/c as wide, and multiplies the factor by c². So a rule blind to scale leaves every size above zero open. Factors of a sum add up. -/
+/-! No Rule Without a Length Fixes the Surface Factor — Zooming by c keeps the rules, for cells 1/c as wide, and multiplies the factor by c². So a rule blind to scale that allows one positive size allows all. Factors of a sum add up. -/
 
 open Set Filter Topology Asymptotics PhysProof.Gravity.CellEntropyBound
   PhysProof.Gravity.CellEntropyLimitedFrames PhysProof.Gravity.BoxEntropy
@@ -216,11 +216,12 @@ theorem rule_without_length_allows_every_size {P : (Set (Fin 4 → ℝ) → ℝ�
 
 theorem no_rule_without_length_fixes_factor {P : (Set (Fin 4 → ℝ) → ℝ≥0∞) → ℝ≥0∞ → Prop}
     (hP : ∀ S S₀, P S S₀ → ∀ c : ℝ, 0 < c → P (zoomed 1 c S) S₀) (h : SurfaceRules S ε S₀ η σ)
-    (hS : P S S₀)
-    (hfix : ∀ S' ε' S₀' η' σ', P S' S₀' → SurfaceRules S' ε' S₀' η' σ' → σ' = σ) : σ = 0 := by
+    (hS : P S S₀) (hε : 0 < ε) (hS₀ : S₀ ≠ ⊤)
+    (hfix : ∀ S' ε' S₀' η' σ', 0 < ε' → S₀' ≠ ⊤ → P S' S₀' → SurfaceRules S' ε' S₀' η' σ' →
+      σ' = σ) : σ = 0 := by
   have h1 := h.zoom 1 two_pos
   rw [ENNReal.coe_one, one_mul] at h1
-  have h2 := hfix _ _ _ _ _ (hP S S₀ hS 2 two_pos) h1
+  have h2 := hfix _ _ _ _ _ (div_pos hε two_pos) hS₀ (hP S S₀ hS 2 two_pos) h1
   push_cast at h2
   linarith
 
