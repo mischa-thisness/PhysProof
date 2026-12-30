@@ -6090,7 +6090,9 @@ private theorem massShell_im_zero_imp_eq_zero {m : ℝ} (hm : 0 < m) {F : Moment
           hρ_cont.measurable.ennreal_ofReal
           (ae_of_all _ fun _ => ENNReal.ofReal_lt_top)]
         refine integral_congr_ae (ae_of_all _ fun p => ?_)
-        rw [ENNReal.toReal_ofReal (massShellDensity_pos m hm p).le, Complex.real_smul]
+        have hρ_nn : 0 ≤ ρ p := (massShellDensity_pos m hm p).le
+        dsimp only []
+        rw [ENNReal.toReal_ofReal hρ_nn, Complex.real_smul]
       have hI1_int : Integrable (fun p : Momentum =>
           ((ρ p : ℝ) : ℂ) *
             (Complex.exp ((2 * Real.pi * (t * onShellEnergy m hm p + inner ℝ xsp p) : ℝ) * Complex.I) *
@@ -6154,10 +6156,11 @@ private theorem massShell_im_zero_imp_eq_zero {m : ℝ} (hm : 0 < m) {F : Moment
       rw [Real.fourierInv_eq']
       rw [← hdiff, hI1_conj, hI1_eq, ← integral_sub hI1_int hI1_int2]
       refine integral_congr_ae (ae_of_all _ fun p => ?_)
+      dsimp only []
       rw [smul_eq_mul, real_inner_comm p xsp]
       dsimp only [G]
-      have hexp : Complex.exp ((2 * Real.pi * (t * onShellEnergy m hm p + inner ℝ xsp p) : ℝ) * Complex.I) =
-          Complex.exp ((2 * Real.pi * inner ℝ xsp p : ℝ) * Complex.I) *
+      have hexp : Complex.exp ((2 * Real.pi * (t * onShellEnergy m hm p + inner ℝ p xsp) : ℝ) * Complex.I) =
+          Complex.exp ((2 * Real.pi * inner ℝ p xsp : ℝ) * Complex.I) *
             Complex.exp ((2 * Real.pi * t * onShellEnergy m hm p : ℝ) * Complex.I) := by
         rw [← Complex.exp_add]
         apply congrArg Complex.exp
