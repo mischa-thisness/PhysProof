@@ -174,7 +174,9 @@ private theorem hadamardMat_conjTranspose : hadamardMatᴴ = hadamardMat := by
   fin_cases i <;> fin_cases j <;> simp [hadamardMat]
 
 private theorem hadamardMat_mul_self : hadamardMat * hadamardMat = 1 := by
-  have hs : (((Real.sqrt 2 : ℝ) : ℂ)⁻¹) ^ 2 = (2 : ℂ)⁻¹ := HermitianMat.inv_sqrt_two_sq
+  have hs : (((Real.sqrt 2 : ℝ) : ℂ)⁻¹) ^ 2 = (2 : ℂ)⁻¹ := by
+    rw [inv_pow, ← Complex.ofReal_pow, Real.sq_sqrt (by norm_num)]
+    norm_num
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [hadamardMat, Matrix.mul_apply, Fin.sum_univ_two] <;>
@@ -252,18 +254,28 @@ private theorem offDiagSeqParam_lt_one (n : ℕ) : offDiagSeqParam n < 1 := by
 private theorem diagSeqParam_tendsto :
     Tendsto diagSeqParam atTop (𝓝 (1 / 4 : ℝ)) := by
   have h0 : Tendsto (fun n : ℕ => 1 / (8 * ((n : ℝ) + 1))) atTop (𝓝 (0 : ℝ)) := by
-    have ht : Tendsto (fun n : ℕ => (1 / 8 : ℝ) * (1 / ((n : ℝ) + 1))) atTop (𝓝 ((1 / 8 : ℝ) * 0)) :=
+    have ht : Tendsto (fun n : ℕ => (1 / 8 : ℝ) * (1 / ((n : ℝ) + 1))) atTop
+        (𝓝 ((1 / 8 : ℝ) * 0)) :=
       tendsto_const_nhds.mul tendsto_one_div_add_atTop_nhds_zero_nat
-    simpa [one_div, mul_comm, mul_inv_rev] using ht
-  simpa [diagSeqParam, add_zero] using tendsto_const_nhds.add h0
+    have h0' : Tendsto (fun n : ℕ => (1 / 8 : ℝ) * (1 / ((n : ℝ) + 1))) atTop (𝓝 (0 : ℝ)) := by
+      simpa only [mul_zero] using ht
+    exact h0'.congr (fun n => by ring)
+  have h1 : Tendsto (fun n : ℕ => (1 / 4 : ℝ) + 1 / (8 * ((n : ℝ) + 1))) atTop
+      (𝓝 ((1 / 4 : ℝ) + 0)) := tendsto_const_nhds.add h0
+  simpa only [add_zero] using h1
 
 private theorem offDiagSeqParam_tendsto :
     Tendsto offDiagSeqParam atTop (𝓝 (3 / 4 : ℝ)) := by
   have h0 : Tendsto (fun n : ℕ => 1 / (8 * ((n : ℝ) + 1))) atTop (𝓝 (0 : ℝ)) := by
-    have ht : Tendsto (fun n : ℕ => (1 / 8 : ℝ) * (1 / ((n : ℝ) + 1))) atTop (𝓝 ((1 / 8 : ℝ) * 0)) :=
+    have ht : Tendsto (fun n : ℕ => (1 / 8 : ℝ) * (1 / ((n : ℝ) + 1))) atTop
+        (𝓝 ((1 / 8 : ℝ) * 0)) :=
       tendsto_const_nhds.mul tendsto_one_div_add_atTop_nhds_zero_nat
-    simpa [one_div, mul_comm, mul_inv_rev] using ht
-  simpa [offDiagSeqParam, add_zero] using tendsto_const_nhds.add h0
+    have h0' : Tendsto (fun n : ℕ => (1 / 8 : ℝ) * (1 / ((n : ℝ) + 1))) atTop (𝓝 (0 : ℝ)) := by
+      simpa only [mul_zero] using ht
+    exact h0'.congr (fun n => by ring)
+  have h1 : Tendsto (fun n : ℕ => (3 / 4 : ℝ) + 1 / (8 * ((n : ℝ) + 1))) atTop
+      (𝓝 ((3 / 4 : ℝ) + 0)) := tendsto_const_nhds.add h0
+  simpa only [add_zero] using h1
 
 def qubitPerturbedDiag (n : ℕ) : MState (Fin 2) :=
   qubitDiagOf (diagSeqParam n) (diagSeqParam_pos n) (diagSeqParam_lt_one n)
@@ -279,13 +291,15 @@ private def qubitOffDiagLimit : MState (Fin 2) :=
 
 private theorem qubitOffDiagLimit_mat :
     qubitOffDiagLimit.M.mat = !![(1 / 2 : ℂ), (1 / 4 : ℂ); (1 / 4 : ℂ), (1 / 2 : ℂ)] := by
-  have hs : (((Real.sqrt 2 : ℝ) : ℂ)⁻¹) ^ 2 = (2 : ℂ)⁻¹ := HermitianMat.inv_sqrt_two_sq
+  have hs : (((Real.sqrt 2 : ℝ) : ℂ)⁻¹) ^ 2 = (2 : ℂ)⁻¹ := by
+    rw [inv_pow, ← Complex.ofReal_pow, Real.sq_sqrt (by norm_num)]
+    norm_num
   change hadamardMat * (diagPairHerm (3 / 4)).mat * hadamardMatᴴ = _
   rw [hadamardMat_conjTranspose]
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [diagPairHerm, hadamardMat, HermitianMat.diagonal_mat, Matrix.mul_apply,
-      Fin.sum_univ_two] <;>
+      Matrix.vecMul, dotProduct, Fin.sum_univ_two] <;>
     ring_nf <;>
     try rw [hs] <;>
     norm_num
@@ -330,14 +344,12 @@ private theorem qubitOffDiagOf_sqrt_mat {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) :
   change hadamardMat * (diagPairHerm q).sqrt.mat * hadamardMatᴴ = _
   rw [diagPairHerm_sqrt_mat]
 
-private theorem qubitPsiSeq_psi_tendsto :
-    Tendsto (fun n => (qubitPsiSeqData n).psi) atTop (𝓝 qubitLimitData.psi) := by
+private theorem qubitPerturbedDiag_sqrt_tendsto :
+    Tendsto (fun n => ofMat (qubitPerturbedDiag n).M.sqrt.mat) atTop
+      (𝓝 (ofMat qubitDiagLimit.M.sqrt.mat)) := by
   have hmat : Tendsto (fun n => (qubitPerturbedDiag n).M.sqrt.mat) atTop
       (𝓝 qubitDiagLimit.M.sqrt.mat) := by
-    rw [tendsto_pi_nhds]
-    intro i
-    rw [tendsto_pi_nhds]
-    intro j
+    refine tendsto_pi_nhds.mpr fun i => tendsto_pi_nhds.mpr fun j => ?_
     have hdiag : ∀ n, (qubitPerturbedDiag n).M.sqrt.mat i j = diagSqrtMat (diagSeqParam n) i j :=
       fun n => congrFun₂ (diagPairHerm_sqrt_mat (diagSeqParam n)) i j
     have hlim : qubitDiagLimit.M.sqrt.mat i j = diagSqrtMat (1 / 4) i j :=
@@ -356,12 +368,11 @@ private theorem qubitPsiSeq_psi_tendsto :
 
 private theorem qubitJointSeq_phi_tendsto :
     Tendsto (fun n => (qubitJointSeqData n).phi) atTop (𝓝 qubitLimitData.phi) := by
+  change Tendsto (fun n => ofMat (qubitPerturbedOffDiag n).M.sqrt.mat) atTop
+    (𝓝 (ofMat qubitOffDiagLimit.M.sqrt.mat))
   have hdiag_lim : Tendsto (fun n => diagSqrtMat (offDiagSeqParam n)) atTop
       (𝓝 (diagSqrtMat (3 / 4))) := by
-    rw [tendsto_pi_nhds]
-    intro i
-    rw [tendsto_pi_nhds]
-    intro j
+    refine tendsto_pi_nhds.mpr fun i => tendsto_pi_nhds.mpr fun j => ?_
     fin_cases i <;> fin_cases j
     · simp only [diagSqrtMat, Matrix.diagonal_apply_eq, Matrix.cons_val_zero]
       exact (Complex.continuous_ofReal.comp Real.continuous_sqrt).continuousAt.tendsto.comp
@@ -382,15 +393,18 @@ private theorem qubitJointSeq_phi_tendsto :
     have hfun : (fun n => (qubitPerturbedOffDiag n).M.sqrt.mat) =
         fun n => hadamardMat * diagSqrtMat (offDiagSeqParam n) * hadamardMatᴴ :=
       funext fun n => qubitOffDiagOf_sqrt_mat (offDiagSeqParam_pos n) (offDiagSeqParam_lt_one n)
-    rw [hfun, qubitOffDiagOf_sqrt_mat (by norm_num) (by norm_num)]
+    have hlim : qubitOffDiagLimit.M.sqrt.mat = hadamardMat * diagSqrtMat (3 / 4) * hadamardMatᴴ :=
+      qubitOffDiagOf_sqrt_mat (by norm_num) (by norm_num)
+    rw [hfun, hlim]
     exact (hconj.tendsto _).comp hdiag_lim
   exact (ofMat_continuous.tendsto _).comp hmat
 
-private theorem qubitPsiSeq_psi_ne (n : ℕ) :
-    (qubitPsiSeqData n).psi ≠ qubitLimitData.psi := by
+private theorem qubitPerturbedDiag_sqrt_ne (n : ℕ) :
+    ofMat (qubitPerturbedDiag n).M.sqrt.mat ≠ ofMat qubitDiagLimit.M.sqrt.mat := by
   intro h
-  have h00 := congrFun₂ (congrArg toMat h) 0 0
-  change (qubitPerturbedDiag n).M.sqrt.mat 0 0 = qubitDiagLimit.M.sqrt.mat 0 0 at h00
+  have h00 : (diagPairHerm (diagSeqParam n)).sqrt.mat 0 0 =
+      (diagPairHerm (1 / 4)).sqrt.mat 0 0 :=
+    congrFun₂ (congrArg toMat h) 0 0
   rw [diagPairHerm_sqrt_mat, diagPairHerm_sqrt_mat] at h00
   simp only [diagSqrtMat, Matrix.diagonal_apply_eq, Matrix.cons_val_zero] at h00
   have hr : Real.sqrt (diagSeqParam n) = Real.sqrt (1 / 4) := Complex.ofReal_injective h00
@@ -423,9 +437,17 @@ private theorem qubitJointSeq_phi_ne (n : ℕ) :
         hadamardMat =
       hadamardMatᴴ * (hadamardMat * (diagPairHerm (3 / 4)).mat * hadamardMatᴴ) * hadamardMat at hconj
     rw [hadamardMat_conjTranspose] at hconj
-    simp only [Matrix.mul_assoc] at hconj
-    rw [← Matrix.mul_assoc hadamardMat hadamardMat, hadamardMat_mul_self, Matrix.one_mul,
-      hadamardMat_mul_self, Matrix.mul_one] at hconj
+    have hlhs : hadamardMat * (hadamardMat * (diagPairHerm (offDiagSeqParam n)).mat * hadamardMat) *
+        hadamardMat = (diagPairHerm (offDiagSeqParam n)).mat := by
+      simp only [Matrix.mul_assoc]
+      rw [← Matrix.mul_assoc hadamardMat hadamardMat, hadamardMat_mul_self, Matrix.one_mul,
+        hadamardMat_mul_self, Matrix.mul_one]
+    have hrhs : hadamardMat * (hadamardMat * (diagPairHerm (3 / 4)).mat * hadamardMat) *
+        hadamardMat = (diagPairHerm (3 / 4)).mat := by
+      simp only [Matrix.mul_assoc]
+      rw [← Matrix.mul_assoc hadamardMat hadamardMat, hadamardMat_mul_self, Matrix.one_mul,
+        hadamardMat_mul_self, Matrix.mul_one]
+    rw [hlhs, hrhs] at hconj
     exact hconj
   have h00 := congrFun₂ hdiag 0 0
   simp only [diagPairHerm, HermitianMat.diagonal_mat, Matrix.diagonal_apply_eq,
@@ -435,11 +457,7 @@ private theorem qubitJointSeq_phi_ne (n : ℕ) :
   unfold offDiagSeqParam at hr
   linarith
 
-theorem noncommuting_qubit_psi_seq_hypotheses :
-    (∀ n, (qubitPsiSeqData n).M = qubitLimitData.M) ∧
-    (∀ n, (qubitPsiSeqData n).phi = qubitLimitData.phi) ∧
-    Tendsto (fun n => (qubitPsiSeqData n).psi) atTop (𝓝 qubitLimitData.psi) ∧
-    (∀ n, (qubitPsiSeqData n).psi ≠ qubitLimitData.psi) ∧
+private theorem qubitLimit_noncomm_and_pos :
     qubitDiagLimit.M.mat * qubitOffDiagLimit.M.mat ≠
       qubitOffDiagLimit.M.mat * qubitDiagLimit.M.mat ∧
     0 < arakiRelativeEntropy qubitLimitData := by
@@ -474,8 +492,26 @@ theorem noncommuting_qubit_psi_seq_hypotheses :
     rw [qubitOffDiagLimit_mat] at he
     simp [e00, qubitDiagLimit, qubitDiagOf, diagPairHerm, HermitianMat.diagonal_mat,
       Matrix.trace, Matrix.mul_apply, Matrix.single_apply, Fin.sum_univ_two] at he
-    norm_num at he
-  exact ⟨fun _ => rfl, fun _ => rfl, qubitPsiSeq_psi_tendsto, qubitPsiSeq_psi_ne, hne, hpos⟩
+  exact ⟨hne, hpos⟩
+
+theorem noncommuting_qubit_psi_seq_hypotheses :
+    (∀ n, (qubitPsiSeqData n).M = qubitLimitData.M) ∧
+    (∀ n, (qubitPsiSeqData n).phi = qubitLimitData.phi) ∧
+    Tendsto (fun n => (qubitPsiSeqData n).psi) atTop (𝓝 qubitLimitData.psi) ∧
+    (∀ n, (qubitPsiSeqData n).psi ≠ qubitLimitData.psi) ∧
+    qubitDiagLimit.M.mat * qubitOffDiagLimit.M.mat ≠
+      qubitOffDiagLimit.M.mat * qubitDiagLimit.M.mat ∧
+    0 < arakiRelativeEntropy qubitLimitData := by
+  refine ⟨fun _ => ?_, fun _ => ?_, ?_, ?_,
+    qubitLimit_noncomm_and_pos.1, qubitLimit_noncomm_and_pos.2⟩
+  · change leftMulVN (Fin 2) = leftMulVN (Fin 2); rfl
+  · change ofMat qubitOffDiagLimit.M.sqrt.mat = ofMat qubitOffDiagLimit.M.sqrt.mat; rfl
+  · change Tendsto (fun n => ofMat (qubitPerturbedDiag n).M.sqrt.mat) atTop
+      (𝓝 (ofMat qubitDiagLimit.M.sqrt.mat))
+    exact qubitPerturbedDiag_sqrt_tendsto
+  · intro n
+    change ofMat (qubitPerturbedDiag n).M.sqrt.mat ≠ ofMat qubitDiagLimit.M.sqrt.mat
+    exact qubitPerturbedDiag_sqrt_ne n
 
 theorem noncommuting_qubit_joint_seq_hypotheses :
     (∀ n, (qubitJointSeqData n).M = qubitLimitData.M) ∧
@@ -486,9 +522,14 @@ theorem noncommuting_qubit_joint_seq_hypotheses :
     qubitDiagLimit.M.mat * qubitOffDiagLimit.M.mat ≠
       qubitOffDiagLimit.M.mat * qubitDiagLimit.M.mat ∧
     0 < arakiRelativeEntropy qubitLimitData := by
-  obtain ⟨_, _, hpsi, hpsine, hne, hpos⟩ := noncommuting_qubit_psi_seq_hypotheses
-  exact ⟨fun _ => rfl, qubitJointSeq_phi_tendsto, hpsi,
-    fun n => ⟨qubitJointSeq_phi_ne n, hpsine n⟩, hne, hpos⟩
+  refine ⟨fun _ => ?_, qubitJointSeq_phi_tendsto, ?_, fun n => ⟨qubitJointSeq_phi_ne n, ?_⟩,
+    qubitLimit_noncomm_and_pos.1, qubitLimit_noncomm_and_pos.2⟩
+  · change leftMulVN (Fin 2) = leftMulVN (Fin 2); rfl
+  · change Tendsto (fun n => ofMat (qubitPerturbedDiag n).M.sqrt.mat) atTop
+      (𝓝 (ofMat qubitDiagLimit.M.sqrt.mat))
+    exact qubitPerturbedDiag_sqrt_tendsto
+  · change ofMat (qubitPerturbedDiag n).M.sqrt.mat ≠ ofMat qubitDiagLimit.M.sqrt.mat
+    exact qubitPerturbedDiag_sqrt_ne n
 
 theorem noncommuting_qubit_psi_seq_witness :
     (∀ F : BoundedContinuousFunction ℝ ℂ,
