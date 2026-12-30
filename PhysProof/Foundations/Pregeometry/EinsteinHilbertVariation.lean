@@ -6,8 +6,11 @@ import PhysProof.Physics.Gravity.LinearizedGravitationalWaves
 import PhysProof.Physics.Gravity.SchwarzschildVacuum
 import PhysProof.Physics.Gravity.ChargedAndDeSitterBlackHoles
 import PhysProof.Foundations.Pregeometry.CurvedVolumeMetricRecovery
+import PhysProof.Util.AssertPureKernel
+import PhysProof.Foundations.Metatheory.StatementCoupling
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Util.AssertNoSorry
 
 /-! Einstein-Hilbert Variation — First variation of ∫ R√|det g| and ∫ (R - 2Λ)√|det g| matches G = 0 and G + Λg = 0 on one patch of arbitrary signature; classical vacuum/Λ action only, no boundary or matter terms. -/
 
@@ -2151,5 +2154,179 @@ theorem positive_definite_3d_signature_witness :
     exists_nonstationary_on_closedBall hconf_met hconf_ne⟩
 
 end CurvedWitnesses
+
+assert_no_sorry hasDerivAt_inv_metricPerturb
+assert_pure_kernel hasDerivAt_inv_metricPerturb
+assert_statement_coupled hasDerivAt_inv_metricPerturb [IsMetricOn, metricPerturb, varInv]
+
+assert_no_sorry hasDerivAt_volDensity_metricPerturb
+assert_pure_kernel hasDerivAt_volDensity_metricPerturb
+assert_statement_coupled hasDerivAt_volDensity_metricPerturb
+  [IsMetricOn, volDensity, metricPerturb, matrixPairing]
+
+assert_no_sorry hasDerivAt_christoffel_metricPerturb
+assert_pure_kernel hasDerivAt_christoffel_metricPerturb
+assert_statement_coupled hasDerivAt_christoffel_metricPerturb
+  [IsMetricOn, Smooth, christoffel, metricPerturb, varChristoffel]
+
+assert_no_sorry hasDerivAt_riemann_metricPerturb
+assert_pure_kernel hasDerivAt_riemann_metricPerturb
+assert_statement_coupled hasDerivAt_riemann_metricPerturb
+  [IsMetricOn, Smooth, riemann, metricPerturb, varRiemann]
+
+assert_no_sorry hasDerivAt_ricci_metricPerturb
+assert_pure_kernel hasDerivAt_ricci_metricPerturb
+assert_statement_coupled hasDerivAt_ricci_metricPerturb
+  [IsMetricOn, Smooth, ricci, metricPerturb, varRicci]
+
+assert_no_sorry contracted_varRicci_eq_vectorDivergence
+assert_pure_kernel contracted_varRicci_eq_vectorDivergence
+assert_statement_coupled contracted_varRicci_eq_vectorDivergence
+  [IsMetricOn, Smooth, varRicci, vectorDivergence, palatiniVector]
+
+assert_no_sorry hasDerivAt_scalarCurvature_metricPerturb
+assert_pure_kernel hasDerivAt_scalarCurvature_metricPerturb
+assert_statement_coupled hasDerivAt_scalarCurvature_metricPerturb
+  [IsMetricOn, Smooth, scalarCurvature, metricPerturb, matrixPairing, raise2, ricciMatrix,
+    vectorDivergence, palatiniVector]
+
+assert_no_sorry hasDerivAt_ehLagrangeDensity
+assert_pure_kernel hasDerivAt_ehLagrangeDensity
+assert_statement_coupled hasDerivAt_ehLagrangeDensity
+  [IsMetricOn, Smooth, scalarCurvature, metricPerturb, volDensity, matrixPairing, raisedEinstein,
+    vectorDivergence, palatiniVector]
+
+assert_no_sorry hasDerivAt_ehLambdaLagrangeDensity
+assert_pure_kernel hasDerivAt_ehLambdaLagrangeDensity
+assert_statement_coupled hasDerivAt_ehLambdaLagrangeDensity
+  [IsMetricOn, Smooth, scalarCurvature, metricPerturb, volDensity, matrixPairing, raisedEinstein,
+    vectorDivergence, palatiniVector]
+
+assert_no_sorry metricPerturb_minkowski_eq
+assert_pure_kernel metricPerturb_minkowski_eq
+assert_statement_coupled metricPerturb_minkowski_eq
+  [metricPerturb, PhysProof.CurvedNullToTensor.minkowskiMat,
+    PhysProof.LinearizedGravitationalWaves.perturbedMetric]
+
+assert_no_sorry einsteinTensor_eq_linearized_einsteinMatrix
+assert_pure_kernel einsteinTensor_eq_linearized_einsteinMatrix
+assert_statement_coupled einsteinTensor_eq_linearized_einsteinMatrix
+  [einsteinTensor, PhysProof.LinearizedGravitationalWaves.einsteinMatrix]
+
+assert_no_sorry varChristoffel_minkowski_eq_linChristoffel
+assert_pure_kernel varChristoffel_minkowski_eq_linChristoffel
+assert_statement_coupled varChristoffel_minkowski_eq_linChristoffel
+  [varChristoffel, PhysProof.CurvedNullToTensor.minkowskiMat,
+    PhysProof.LinearizedGravitationalWaves.linChristoffel]
+
+assert_no_sorry varRiemann_minkowski_eq_linRiemann
+assert_pure_kernel varRiemann_minkowski_eq_linRiemann
+assert_statement_coupled varRiemann_minkowski_eq_linRiemann
+  [varRiemann, PhysProof.CurvedNullToTensor.minkowskiMat,
+    PhysProof.LinearizedGravitationalWaves.linRiemann]
+
+assert_no_sorry varRicci_minkowski_eq_linRicci
+assert_pure_kernel varRicci_minkowski_eq_linRicci
+assert_statement_coupled varRicci_minkowski_eq_linRicci
+  [varRicci, PhysProof.CurvedNullToTensor.minkowskiMat,
+    PhysProof.LinearizedGravitationalWaves.linRicci]
+
+assert_no_sorry volDensity_eq_curvedVolumeMetricRecovery
+assert_pure_kernel volDensity_eq_curvedVolumeMetricRecovery
+assert_statement_coupled volDensity_eq_curvedVolumeMetricRecovery
+  [volDensity, PhysProof.Pregeometry.CurvedVolumeMetricRecovery.volDensity]
+
+assert_no_sorry hasDerivAt_ehLambdaActionOn_compact
+assert_pure_kernel hasDerivAt_ehLambdaActionOn_compact
+assert_statement_coupled hasDerivAt_ehLambdaActionOn_compact
+  [IsMetricOn, Smooth, ehLambdaActionOn, metricPerturb, matrixPairing, raisedEinstein, volDensity]
+
+assert_no_sorry hasDerivAt_ehActionOn_compact
+assert_pure_kernel hasDerivAt_ehActionOn_compact
+assert_statement_coupled hasDerivAt_ehActionOn_compact
+  [IsMetricOn, Smooth, ehActionOn, metricPerturb, matrixPairing, raisedEinstein, volDensity]
+
+assert_no_sorry hasDerivAt_ehLambdaActionDiff
+assert_pure_kernel hasDerivAt_ehLambdaActionDiff
+assert_statement_coupled hasDerivAt_ehLambdaActionDiff
+  [IsMetricOn, Smooth, ehLambdaActionDiff, matrixPairing, raisedEinstein, volDensity]
+
+assert_no_sorry hasDerivAt_ehActionDiff
+assert_pure_kernel hasDerivAt_ehActionDiff
+assert_statement_coupled hasDerivAt_ehActionDiff
+  [IsMetricOn, Smooth, ehActionDiff, matrixPairing, raisedEinstein, volDensity]
+
+assert_no_sorry hasDerivAt_ehLambdaActionOn_of_integrable
+assert_pure_kernel hasDerivAt_ehLambdaActionOn_of_integrable
+assert_statement_coupled hasDerivAt_ehLambdaActionOn_of_integrable
+  [IsMetricOn, scalarCurvature, volDensity, Smooth, ehLambdaActionOn, metricPerturb, matrixPairing,
+    raisedEinstein]
+
+assert_no_sorry hasDerivAt_ehActionOn_of_integrable
+assert_pure_kernel hasDerivAt_ehActionOn_of_integrable
+assert_statement_coupled hasDerivAt_ehActionOn_of_integrable
+  [IsMetricOn, scalarCurvature, volDensity, Smooth, ehActionOn, metricPerturb, matrixPairing,
+    raisedEinstein]
+
+assert_no_sorry ehLambdaActionDiff_stationary_iff_einstein_lambda_eq_zero
+assert_pure_kernel ehLambdaActionDiff_stationary_iff_einstein_lambda_eq_zero
+assert_statement_coupled ehLambdaActionDiff_stationary_iff_einstein_lambda_eq_zero
+  [IsMetricOn, Smooth, ehLambdaActionDiff, einsteinTensor]
+
+assert_no_sorry ehActionDiff_stationary_iff_einstein_eq_zero
+assert_pure_kernel ehActionDiff_stationary_iff_einstein_eq_zero
+assert_statement_coupled ehActionDiff_stationary_iff_einstein_eq_zero
+  [IsMetricOn, Smooth, ehActionDiff, einsteinTensor]
+
+assert_no_sorry ehLambdaActionOn_stationary_iff_einstein_lambda_eq_zero
+assert_pure_kernel ehLambdaActionOn_stationary_iff_einstein_lambda_eq_zero
+assert_statement_coupled ehLambdaActionOn_stationary_iff_einstein_lambda_eq_zero
+  [IsMetricOn, Smooth, ehLambdaActionOn, metricPerturb, einsteinTensor]
+
+assert_no_sorry ehActionOn_stationary_iff_einstein_eq_zero
+assert_pure_kernel ehActionOn_stationary_iff_einstein_eq_zero
+assert_statement_coupled ehActionOn_stationary_iff_einstein_eq_zero
+  [IsMetricOn, Smooth, ehActionOn, metricPerturb, einsteinTensor]
+
+assert_no_sorry ehLambdaActionOn_stationary_iff_einstein_lambda_eq_zero_of_integrable
+assert_pure_kernel ehLambdaActionOn_stationary_iff_einstein_lambda_eq_zero_of_integrable
+assert_statement_coupled ehLambdaActionOn_stationary_iff_einstein_lambda_eq_zero_of_integrable
+  [IsMetricOn, scalarCurvature, volDensity, Smooth, ehLambdaActionOn, metricPerturb, einsteinTensor]
+
+assert_no_sorry ehActionOn_stationary_iff_einstein_eq_zero_of_integrable
+assert_pure_kernel ehActionOn_stationary_iff_einstein_eq_zero_of_integrable
+assert_statement_coupled ehActionOn_stationary_iff_einstein_eq_zero_of_integrable
+  [IsMetricOn, scalarCurvature, volDensity, Smooth, ehActionOn, metricPerturb, einsteinTensor]
+
+assert_no_sorry sdsMetric_isMetricOn
+assert_pure_kernel sdsMetric_isMetricOn
+assert_statement_coupled sdsMetric_isMetricOn
+  [IsMetricOn, PhysProof.ChargedAndDeSitterBlackHoles.sdsMetric,
+    PhysProof.ChargedAndDeSitterBlackHoles.sdsDomain]
+
+assert_no_sorry schwarzschild_eh_stationary_and_lambda_nonstationary_witness
+assert_pure_kernel schwarzschild_eh_stationary_and_lambda_nonstationary_witness
+assert_statement_coupled schwarzschild_eh_stationary_and_lambda_nonstationary_witness
+  [PhysProof.Physics.Gravity.SchwarzschildVacuum.schwarzschildMetric,
+    PhysProof.Physics.Gravity.SchwarzschildVacuum.U_ext, IsMetricOn, riemann, Smooth, ehActionOn,
+    ehLambdaActionOn, metricPerturb]
+
+assert_no_sorry deSitter_lambda_stationary_and_vacuum_nonstationary_witness
+assert_pure_kernel deSitter_lambda_stationary_and_vacuum_nonstationary_witness
+assert_statement_coupled deSitter_lambda_stationary_and_vacuum_nonstationary_witness
+  [PhysProof.ChargedAndDeSitterBlackHoles.sdsMetric,
+    PhysProof.ChargedAndDeSitterBlackHoles.sdsDomain, IsMetricOn, scalarCurvature, Smooth,
+    ehLambdaActionOn, ehActionOn, metricPerturb]
+
+assert_no_sorry expFLRW_nonstationary_witness
+assert_pure_kernel expFLRW_nonstationary_witness
+assert_statement_coupled expFLRW_nonstationary_witness
+  [PhysProof.CurvedNullToTensor.expFLRW, IsMetricOn, scalarCurvature, Smooth, ehActionOn,
+    metricPerturb]
+
+assert_no_sorry positive_definite_3d_signature_witness
+assert_pure_kernel positive_definite_3d_signature_witness
+assert_statement_coupled positive_definite_3d_signature_witness
+  [IsMetricOn, Smooth, ehActionOn, metricPerturb, conformalEuclid3, scalarCurvature]
 
 end PhysProof.Pregeometry.EinsteinHilbertVariation
