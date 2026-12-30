@@ -34,6 +34,12 @@ def twoLayerWeightSum (n : ℕ) (z : ℂ) : ℂ :=
 def twoLayerClosedForm (n : ℕ) (z : ℂ) : ℂ :=
   ∑ k ∈ Finset.range (n + 1), (Nat.choose n k : ℂ) * ((1 + z) ^ (n - k) - 1) ^ k
 
+def twoLayerCountClosedForm (n : ℕ) : ℕ :=
+  ∑ k ∈ Finset.range (n + 1), Nat.choose n k * (2 ^ (n - k) - 1) ^ k
+
+def twoLayerOscillatingAvg (n : ℕ) (z : ℂ) : ℝ :=
+  ‖twoLayerWeightSum n z‖ / (ThreeLayer.twoLayerCount n : ℝ)
+
 open Classical in
 def finCausalSet {n : ℕ} (P : PartialOrder (Fin n)) : CausalSet (Fin n) :=
   { toPartialOrder := P
@@ -50,6 +56,9 @@ def bdActionOfOrder {n : ℕ} (P : PartialOrder (Fin n)) (d maxK : ℕ) : ℝ :=
 def twoLayerOscillatingBDSum (n d maxK : ℕ) (γ : ℝ) : ℂ :=
   ∑ P ∈ twoLayerOrders n,
     Complex.exp (Complex.I * (γ : ℂ) * (bdActionOfOrder P d maxK : ℂ))
+
+def twoLayerOscillatingBDAvg (n d maxK : ℕ) (γ : ℝ) : ℝ :=
+  ‖twoLayerOscillatingBDSum n d maxK γ‖ / (ThreeLayer.twoLayerCount n : ℝ)
 
 def IsOrderIso {n : ℕ} (P Q : PartialOrder (Fin n)) : Prop :=
   ∃ σ : Equiv.Perm (Fin n), ∀ x y : Fin n, P.lt x y ↔ Q.lt (σ x) (σ y)
@@ -125,14 +134,11 @@ theorem twoLayerWeightSum_eq_closedForm (n : ℕ) (z : ℂ) :
   sorry
 
 theorem twoLayerWeightSum_phase_eq_closedForm (n : ℕ) (θ : ℝ) :
-    twoLayerWeightSum n (phaseWeight θ) =
-      ∑ k ∈ Finset.range (n + 1),
-        (Nat.choose n k : ℂ) * ((1 + phaseWeight θ) ^ (n - k) - 1) ^ k := by
+    twoLayerWeightSum n (phaseWeight θ) = twoLayerClosedForm n (phaseWeight θ) := by
   sorry
 
 theorem twoLayerCount_eq_closedForm (n : ℕ) :
-    ThreeLayer.twoLayerCount n =
-      ∑ k ∈ Finset.range (n + 1), Nat.choose n k * (2 ^ (n - k) - 1) ^ k := by
+    ThreeLayer.twoLayerCount n = twoLayerCountClosedForm n := by
   sorry
 
 theorem norm_one_add_phaseWeight_sq (θ : ℝ) :
@@ -164,6 +170,7 @@ theorem two_pow_quarter_sq_le_twoLayerCount (n : ℕ) :
 
 theorem norm_twoLayerWeightSum_div_count_le (n : ℕ) {θ : ℝ}
     (hθ : Real.cos θ ≤ -(1 / 2 : ℝ)) :
+    0 < ThreeLayer.twoLayerCount n ∧
     ‖twoLayerWeightSum n (phaseWeight θ)‖ / (ThreeLayer.twoLayerCount n : ℝ) ≤
       (3 : ℝ) ^ n / (2 : ℝ) ^ (n ^ 2 / 4) := by
   sorry
@@ -174,9 +181,7 @@ theorem three_pow_div_two_pow_quarter_sq_le {n : ℕ} (hn : 16 ≤ n) :
 
 theorem norm_twoLayerWeightSum_div_count_tendsto_zero {θ : ℝ}
     (hθ : Real.cos θ ≤ -(1 / 2 : ℝ)) :
-    Tendsto
-      (fun n : ℕ => ‖twoLayerWeightSum n (phaseWeight θ)‖ / (ThreeLayer.twoLayerCount n : ℝ))
-      atTop (𝓝 0) := by
+    Tendsto (fun n : ℕ => twoLayerOscillatingAvg n (phaseWeight θ)) atTop (𝓝 0) := by
   sorry
 
 theorem twoLayerWeightSum_neg_one {n : ℕ} (hn : 1 ≤ n) :
@@ -232,16 +237,14 @@ theorem norm_twoLayerOscillatingBDSum_2d_le (n maxK : ℕ) {γ : ℝ}
 
 theorem norm_twoLayerOscillatingBDSum_2d_div_count_le (n maxK : ℕ) {γ : ℝ}
     (hγ : Real.cos (2 * γ) ≤ -(1 / 2 : ℝ)) :
+    0 < ThreeLayer.twoLayerCount n ∧
     ‖twoLayerOscillatingBDSum n 2 maxK γ‖ / (ThreeLayer.twoLayerCount n : ℝ) ≤
       (3 : ℝ) ^ n / (2 : ℝ) ^ (n ^ 2 / 4) := by
   sorry
 
 theorem norm_twoLayerOscillatingBDSum_2d_div_count_tendsto_zero (maxK : ℕ) {γ : ℝ}
     (hγ : Real.cos (2 * γ) ≤ -(1 / 2 : ℝ)) :
-    Tendsto
-      (fun n : ℕ =>
-        ‖twoLayerOscillatingBDSum n 2 maxK γ‖ / (ThreeLayer.twoLayerCount n : ℝ))
-      atTop (𝓝 0) := by
+    Tendsto (fun n : ℕ => twoLayerOscillatingBDAvg n 2 maxK γ) atTop (𝓝 0) := by
   sorry
 
 theorem twoLayerOscillatingBDSum_4d (n maxK : ℕ) (γ : ℝ) :
@@ -268,16 +271,14 @@ theorem norm_twoLayerOscillatingBDSum_4d_le (n maxK : ℕ) {γ : ℝ}
 
 theorem norm_twoLayerOscillatingBDSum_4d_div_count_le (n maxK : ℕ) {γ : ℝ}
     (hγ : Real.cos (γ * TwoLayerSuppression.bdCoeff4) ≤ -(1 / 2 : ℝ)) :
+    0 < ThreeLayer.twoLayerCount n ∧
     ‖twoLayerOscillatingBDSum n 4 maxK γ‖ / (ThreeLayer.twoLayerCount n : ℝ) ≤
       (3 : ℝ) ^ n / (2 : ℝ) ^ (n ^ 2 / 4) := by
   sorry
 
 theorem norm_twoLayerOscillatingBDSum_4d_div_count_tendsto_zero (maxK : ℕ) {γ : ℝ}
     (hγ : Real.cos (γ * TwoLayerSuppression.bdCoeff4) ≤ -(1 / 2 : ℝ)) :
-    Tendsto
-      (fun n : ℕ =>
-        ‖twoLayerOscillatingBDSum n 4 maxK γ‖ / (ThreeLayer.twoLayerCount n : ℝ))
-      atTop (𝓝 0) := by
+    Tendsto (fun n : ℕ => twoLayerOscillatingBDAvg n 4 maxK γ) atTop (𝓝 0) := by
   sorry
 
 theorem unlabelledTwoLayerWeightSum_two (z : ℂ) :
@@ -359,6 +360,7 @@ theorem witness_bd_2d_coupling :
     Real.cos (2 * (Real.pi / 3)) ≤ -(1 / 2 : ℝ) ∧
     ‖twoLayerOscillatingBDSum 3 2 2 (Real.pi / 3)‖ = 5 ∧
     ‖twoLayerOscillatingBDSum 3 2 2 (Real.pi / 3)‖ ≤ (3 : ℝ) ^ 3 ∧
+    0 < ThreeLayer.twoLayerCount 8 ∧
     ‖twoLayerOscillatingBDSum 8 2 2 (Real.pi / 3)‖ / (ThreeLayer.twoLayerCount 8 : ℝ) < 1 / 9 := by
   sorry
 
@@ -366,6 +368,7 @@ theorem witness_bd_4d_coupling :
     Real.cos ((Real.pi * Real.sqrt 6 / 6) * TwoLayerSuppression.bdCoeff4) ≤ -(1 / 2 : ℝ) ∧
     ‖twoLayerOscillatingBDSum 3 4 3 (Real.pi * Real.sqrt 6 / 6)‖ = 5 ∧
     ‖twoLayerOscillatingBDSum 3 4 3 (Real.pi * Real.sqrt 6 / 6)‖ ≤ (3 : ℝ) ^ 3 ∧
+    0 < ThreeLayer.twoLayerCount 8 ∧
     ‖twoLayerOscillatingBDSum 8 4 3 (Real.pi * Real.sqrt 6 / 6)‖ /
       (ThreeLayer.twoLayerCount 8 : ℝ) < 1 / 9 := by
   sorry
@@ -380,9 +383,12 @@ assert_pure_kernel strictRelCount
 assert_pure_kernel phaseWeight
 assert_pure_kernel twoLayerWeightSum
 assert_pure_kernel twoLayerClosedForm
+assert_pure_kernel twoLayerCountClosedForm
+assert_pure_kernel twoLayerOscillatingAvg
 assert_pure_kernel finCausalSet
 assert_pure_kernel bdActionOfOrder
 assert_pure_kernel twoLayerOscillatingBDSum
+assert_pure_kernel twoLayerOscillatingBDAvg
 assert_pure_kernel IsOrderIso
 assert_pure_kernel twoLayerSetoid
 assert_pure_kernel isoClassStrictRelCount
