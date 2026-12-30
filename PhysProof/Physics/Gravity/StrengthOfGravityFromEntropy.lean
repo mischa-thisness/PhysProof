@@ -1,7 +1,7 @@
 import PhysProof.Physics.Gravity.ClausiusEinsteinEquivalence
 import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 
-/-! Entropy per Area Sets the Strength of Gravity — If heat = T dS holds on every local horizon with entropy η per area and energy is conserved, dust falls together as in Newton's law with G = 1/(4ħη), up to a constant term. -/
+/-! Entropy per Area Sets the Strength of Gravity — If heat = T dS holds on small horizons with entropy η per area, energy is conserved and dust is the only matter, dust attracts as in Newton's law with G = 1/(4ħη), minus a constant. -/
 
 noncomputable section
 
@@ -103,11 +103,13 @@ variable {g T : Coordinates → Matrix (Fin 4) (Fin 4) ℝ} {U : Set Coordinates
   {K : Coordinates → Coordinates} {ρ : Coordinates → ℝ}
 
 theorem strength_of_gravity_from_entropy (hg : IsMetricOn g U) (hconn : IsPreconnected U)
-    (hsig : ∀ x ∈ U, IsLorentzianAt g x) (hT : Smooth U T) (hTsymm : ∀ x ∈ U, (T x)ᵀ = T x)
+    (hsig : ∀ x ∈ U, IsLorentzianAt g x) (hT : Smooth U T)
     (hcons : ∀ x ∈ U, ∀ e, divergence g T e x = 0) {ħ η : ℝ} (hħ : 0 < ħ) (hη : 0 < η)
     (hheat : ClausiusOnLocalHorizons g T U ħ η) (hd : IsFallingDust g T K ρ U) :
     ∃ Λ : ℝ, ∀ x ∈ U, ∀ r > 0,
       attraction g K x = newtonAttraction 3 (1 / (4 * ħ * η)) (ρ x) r - Λ := by
+  have hTsymm : ∀ x ∈ U, (T x)ᵀ = T x := fun x hx => by
+    rw [hd.source x hx, transpose_smul, transpose_vecMulVec]
   obtain ⟨Λ, hE⟩ := einstein_equation_of_clausius hg hconn hsig hT hTsymm hcons hħ hη hheat
   refine ⟨Λ, fun x hx r hr => ?_⟩
   have h := attraction_of_dust hg hd hE hx
@@ -118,13 +120,14 @@ theorem strength_of_gravity_from_entropy (hg : IsMetricOn g U) (hconn : IsPrecon
   field_simp
 
 theorem weighing_fixes_entropy_per_area (hg : IsMetricOn g U) (hconn : IsPreconnected U)
-    (hsig : ∀ x ∈ U, IsLorentzianAt g x) (hT : Smooth U T) (hTsymm : ∀ x ∈ U, (T x)ᵀ = T x)
+    (hsig : ∀ x ∈ U, IsLorentzianAt g x) (hT : Smooth U T)
     (hcons : ∀ x ∈ U, ∀ e, divergence g T e x = 0) {ħ η : ℝ} (hħ : 0 < ħ) (hη : 0 < η)
     (hheat : ClausiusOnLocalHorizons g T U ħ η) (hd : IsFallingDust g T K ρ U) {G r : ℝ}
     (hr : 0 < r) {x y : Coordinates} (hx : x ∈ U) (hy : y ∈ U) (hρ : ρ x ≠ ρ y) :
     attraction g K x - attraction g K y =
-      newtonAttraction 3 G (ρ x) r - newtonAttraction 3 G (ρ y) r ↔ η = 1 / (4 * G * ħ) := by
-  obtain ⟨Λ, h⟩ := strength_of_gravity_from_entropy hg hconn hsig hT hTsymm hcons hħ hη hheat hd
+        newtonAttraction 3 G (ρ x) r - newtonAttraction 3 G (ρ y) r ↔
+      0 < G ∧ η = 1 / (4 * G * ħ) := by
+  obtain ⟨Λ, h⟩ := strength_of_gravity_from_entropy hg hconn hsig hT hcons hħ hη hheat hd
   rw [h x hx r hr, h y hy r hr]
   simp only [newtonAttraction_three _ _ hr]
   have hπ := Real.pi_pos
@@ -135,12 +138,8 @@ theorem weighing_fixes_entropy_per_area (hg : IsMetricOn g U) (hconn : IsPreconn
       refine sub_eq_zero.mp ((mul_eq_zero.mp h2).resolve_left ?_)
       exact mul_ne_zero (by positivity) (sub_ne_zero.mpr hρ)
     rw [← h3]
-    field_simp
-  · intro h1
-    have hG : G ≠ 0 := by
-      rintro rfl
-      rw [mul_zero, zero_mul, div_zero] at h1
-      exact hη.ne' h1
+    exact ⟨by positivity, by field_simp⟩
+  · rintro ⟨hG, h1⟩
     rw [h1]
     field_simp
     ring

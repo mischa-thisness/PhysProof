@@ -1,7 +1,7 @@
 import PhysProof.Physics.Gravity.StrengthOfGravityFromEntropy
 import PhysProof.Physics.Gravity.SameFactorExamples
 
-/-! A Universe Full of Dust Obeys the Heat Rule — The flat expanding universe filled with dust meets every assumption of the weighing result, for any entropy per area, and its density falls with time. So they can hold together. -/
+/-! A Dust Universe Obeys the Heat Rule — The flat expanding universe filled with dust of density 6ħη/(πτ⁶) meets every assumption of the weighing result, for all ħ, η > 0, so they can hold together. -/
 
 noncomputable section
 
@@ -44,7 +44,7 @@ theorem eta_mul_eta : eta * eta = 1 := by
   funext i
   fin_cases i <;> simp
 
-theorem cosmos_inv {x : Coordinates} (hx : x ∈ later) :
+theorem cosmos_inv {x : Coordinates} (hx : 0 < x 0) :
     (cosmos x)⁻¹ = (x 0 ^ 4)⁻¹ • eta := by
   have h : x 0 ≠ 0 := ne_of_gt hx
   refine Matrix.inv_eq_right_inv ?_
@@ -68,14 +68,14 @@ theorem pd_cosmos (a b d : Fin 4) (x : Coordinates) :
     simpa using (hasDerivAt_pow 4 (x 0)).mul_const (eta a b)
   exact pd_comp_time h d
 
-theorem christoffel_cosmos {x : Coordinates} (hx : x ∈ later) (a b c : Fin 4) :
+theorem christoffel_cosmos {x : Coordinates} (hx : 0 < x 0) (a b c : Fin 4) :
     christoffel cosmos a b c x = 2 * symbols a b c * (x 0)⁻¹ := by
   have h : x 0 ≠ 0 := ne_of_gt hx
   simp only [christoffel, pd_cosmos, cosmos_inv hx, Fin.sum_univ_four]
   fin_cases a <;> fin_cases b <;> fin_cases c <;>
     simp [eta, symbols] <;> field_simp <;> norm_num
 
-theorem pd_christoffel_cosmos {x : Coordinates} (hx : x ∈ later) (a b c d : Fin 4) :
+theorem pd_christoffel_cosmos {x : Coordinates} (hx : 0 < x 0) (a b c d : Fin 4) :
     pd d (christoffel cosmos a b c) x =
       if d = 0 then -(2 * symbols a b c) * (x 0 ^ 2)⁻¹ else 0 := by
   rw [pd_congr isOpen_later (fun y hy => christoffel_cosmos hy a b c) hx d]
@@ -83,7 +83,7 @@ theorem pd_christoffel_cosmos {x : Coordinates} (hx : x ∈ later) (a b c d : Fi
   rw [pd_comp_time h d]
   split_ifs <;> ring
 
-theorem ricci_cosmos {x : Coordinates} (hx : x ∈ later) :
+theorem ricci_cosmos {x : Coordinates} (hx : 0 < x 0) :
     ricciMatrix cosmos x = (6 * (x 0 ^ 2)⁻¹) • (1 : Matrix (Fin 4) (Fin 4) ℝ) := by
   have h : x 0 ≠ 0 := ne_of_gt hx
   ext b d
@@ -108,7 +108,7 @@ theorem isLorentzian_cosmos {x : Coordinates} (hx : x ∈ later) : IsLorentzianA
     Matrix.mul_smul, Matrix.one_mul, Matrix.mul_one, smul_smul]
   rw [show (x 0 ^ 2)⁻¹ * (x 0 ^ 4 * (x 0 ^ 2)⁻¹) = 1 by field_simp, one_smul]
 
-theorem scalarCurvature_cosmos {x : Coordinates} (hx : x ∈ later) :
+theorem scalarCurvature_cosmos {x : Coordinates} (hx : 0 < x 0) :
     scalarCurvature cosmos x = 12 * (x 0 ^ 6)⁻¹ := by
   have h : x 0 ≠ 0 := ne_of_gt hx
   have h1 : ∀ b d, ricci cosmos b d x = ((6 * (x 0 ^ 2)⁻¹) • (1 : Matrix (Fin 4) (Fin 4) ℝ)) b d :=
@@ -128,7 +128,7 @@ theorem cosmos_mulVec_restFlow {x : Coordinates} (hx : x ∈ later) :
     simp [cosmos, restFlow, eta]
   field_simp
 
-theorem dustSource_eq {ħ η : ℝ} {x : Coordinates} (hx : x ∈ later) :
+theorem dustSource_eq {ħ η : ℝ} {x : Coordinates} (hx : 0 < x 0) :
     dustSource ħ η x = Matrix.diagonal ![6 * ħ * η / Real.pi * (x 0 ^ 2)⁻¹, 0, 0, 0] := by
   have h : x 0 ≠ 0 := ne_of_gt hx
   have := Real.pi_pos
@@ -146,27 +146,27 @@ theorem einstein_cosmos {ħ η : ℝ} (hħ : 0 < ħ) (hη : 0 < η) {x : Coordin
   ext a b
   fin_cases a <;> fin_cases b <;> simp [eta] <;> field_simp <;> norm_num
 
-theorem smooth_inv_pow (n : ℕ) : ContDiffOn ℝ ∞ (fun x : Coordinates => (x 0 ^ n)⁻¹) later := by
-  have h : ContDiff ℝ ∞ fun x : Coordinates => x 0 ^ n := by fun_prop
-  exact h.contDiffOn.inv fun x hx => pow_ne_zero n (ne_of_gt hx)
+theorem smooth_of_mul_time {f : Coordinates → ℝ} {c : ℝ}
+    (h : ∀ x : Coordinates, 0 < x 0 → f x * x 0 ^ 2 = c) : ContDiffOn ℝ ∞ f later := by
+  have h1 : ContDiff ℝ ∞ fun x : Coordinates => x 0 ^ 2 := by fun_prop
+  refine (contDiffOn_const (c := c).div h1.contDiffOn fun x hx => ?_).congr fun x hx => ?_
+  · exact pow_ne_zero 2 (ne_of_gt hx)
+  · exact eq_div_of_mul_eq (pow_ne_zero 2 (ne_of_gt hx)) (h x hx)
 
 theorem smooth_dustSource (ħ η : ℝ) : Smooth later (dustSource ħ η) := fun a b => by
-  have h : ContDiffOn ℝ ∞ (fun x : Coordinates =>
-      (if a = 0 ∧ b = 0 then 6 * ħ * η / Real.pi else 0) * (x 0 ^ 2)⁻¹) later :=
-    contDiffOn_const.mul (smooth_inv_pow 2)
-  refine h.congr fun x hx => ?_
+  refine smooth_of_mul_time (c := if a = 0 ∧ b = 0 then 6 * ħ * η / Real.pi else 0) fun x hx => ?_
+  have h : x 0 ≠ 0 := ne_of_gt hx
   rw [dustSource_eq hx]
-  fin_cases a <;> fin_cases b <;> simp
+  fin_cases a <;> fin_cases b <;> simp [h]
 
 theorem isFallingDust_cosmos (ħ η : ℝ) :
     IsFallingDust cosmos (dustSource ħ η) restFlow (dustDensity ħ η) later where
   smooth a := by
-    have h : ContDiffOn ℝ ∞ (fun x : Coordinates => (if a = 0 then 1 else 0) * (x 0 ^ 2)⁻¹) later :=
-      contDiffOn_const.mul (smooth_inv_pow 2)
-    refine h.congr fun x _ => ?_
+    refine smooth_of_mul_time (c := if a = 0 then 1 else 0) fun x hx => ?_
+    have h : x 0 ≠ 0 := ne_of_gt hx
     by_cases ha : a = 0
     · subst ha
-      simp [restFlow]
+      simp [restFlow, h]
     · simp [restFlow, ha]
   geodesic x hx a := by
     have h : x 0 ≠ 0 := ne_of_gt hx
@@ -226,11 +226,14 @@ theorem matter_universe_meets_every_assumption {ħ η : ℝ} (hħ : 0 < ħ) (hη
     ClausiusOnLocalHorizons cosmos (dustSource ħ η) later ħ η ∧
     IsFallingDust cosmos (dustSource ħ η) restFlow (dustDensity ħ η) later ∧
     (∀ x ∈ later, 0 < dustDensity ħ η x) ∧
-    ∃ x ∈ later, ∃ y ∈ later, dustDensity ħ η x ≠ dustDensity ħ η y := by
+    (∃ x ∈ later, ∃ y ∈ later, dustDensity ħ η x ≠ dustDensity ħ η y) ∧
+    ∃ G > 0, η = 1 / (4 * G * ħ) ∧ ∀ x ∈ later, ∀ r > 0,
+      attraction cosmos restFlow x = newtonAttraction 3 G (dustDensity ħ η x) r := by
   have hπ := Real.pi_pos
   refine ⟨isMetricOn_cosmos, isPreconnected_later, fun x hx => isLorentzian_cosmos hx,
     smooth_dustSource ħ η, fun x hx => ?_, ?_, heatRule_cosmos hħ hη, isFallingDust_cosmos ħ η,
-    fun x hx => ?_, fun _ => 1, ?_, fun _ => 2, ?_, ?_⟩
+    fun x hx => ?_, ⟨fun _ => 1, ?_, fun _ => 2, ?_, ?_⟩, 1 / (4 * ħ * η), by positivity, ?_,
+    fun x hx r hr => attraction_cosmos hħ hη hx hr⟩
   · rw [dustSource_eq hx, diagonal_transpose]
   · exact conservation_of_einstein_equation isMetricOn_cosmos (by positivity) fun x hx =>
       einstein_cosmos hħ hη hx
@@ -243,6 +246,7 @@ theorem matter_universe_meets_every_assumption {ħ η : ℝ} (hħ : 0 < ħ) (hη
     intro h
     field_simp at h
     norm_num at h
+  · field_simp
 
 assert_no_sorry matter_universe_meets_every_assumption
 assert_pure_kernel attraction_cosmos

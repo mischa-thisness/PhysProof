@@ -1,12 +1,12 @@
-import PhysProof.Physics.Gravity.SurfaceFactorSize
+import PhysProof.Physics.Gravity.SteadyEntropyExample
 
-/-! How Large the Surface Factor Can Be — If a cell of size ε holds at most S₀ for observers at every speed, entropy per area is at most S₀/ε². Every value up to S₀/(36ε²) occurs, so even a known cell sets only a ceiling. -/
+/-! How Large the Surface Factor Can Be — If cells of width ε hold at most S₀ for every observer, large boxes have at most S₀/ε² per area. Examples that are alike at all places and times reach every value up to S₀/(36ε²). -/
 
 open Set Filter Topology Asymptotics PhysProof.Gravity.CellEntropyBound
   PhysProof.Gravity.CellEntropyLimitedFrames PhysProof.Gravity.BoxEntropy
   PhysProof.Gravity.LargeBoxEntropy PhysProof.Gravity.OneSurfaceFactor
   PhysProof.Gravity.SurfaceFactorExample PhysProof.Gravity.ZeroFactorExamples
-  PhysProof.Gravity.SurfaceFactorSize PhysProof.Gravity.BoxEntropyExamples
+  PhysProof.Gravity.SurfaceFactorSize PhysProof.Gravity.SteadyEntropyExample
 open scoped ENNReal NNReal
 
 noncomputable section
@@ -115,8 +115,9 @@ theorem entropy_box_le_wallCount (hS : ∀ Γ, IsCellEntropyUpTo S ε S₀ Γ) (
       · rw [event_succ]
         linarith [(hx i).2]
 
-theorem tendsto_wallCount (hε : 0 < ε) (hL : ∀ j, 0 < L j) :
-    Tendsto (fun t : ℝ => (wallCount (t • L) ε : ℝ) / t ^ 2) atTop (𝓝 (wallArea L / ε ^ 2)) := by
+theorem wallCount_isLittleO (hε : 0 < ε) (hL : ∀ j, 0 < L j) :
+    (fun t : ℝ => (wallCount (t • L) ε : ℝ) - wallArea L / ε ^ 2 * t ^ 2) =o[atTop]
+      fun t => t ^ 2 := by
   have h1 (j : Fin 3) : Tendsto (fun t : ℝ => (⌈(t • L) j / ε⌉₊ : ℝ) / t) atTop
       (𝓝 (L j / ε)) := by
     have h2 := tendsto_nat_ceil_mul_div_atTop (R := ℝ) (a := L j / ε) (div_pos (hL j) hε).le
@@ -129,8 +130,14 @@ theorem tendsto_wallCount (hε : 0 < ε) (hL : ∀ j, 0 < L j) :
     field_simp
     ring
   rw [h4] at h3
-  refine h3.congr fun t => ?_
-  rw [wallCount]
+  have h5 := h3.sub_const (wallArea L / ε ^ 2)
+  rw [sub_self] at h5
+  have h6 : ∀ᶠ t : ℝ in atTop, t ^ 2 ≠ 0 := by
+    filter_upwards [eventually_gt_atTop 0] with t ht
+    positivity
+  refine isLittleO_of_tendsto' (h6.mono fun t ht h => absurd h ht) (h5.congr' ?_)
+  filter_upwards [h6] with t ht
+  rw [wallCount, sub_div, mul_div_cancel_right₀ _ ht]
   push_cast
   ring
 
@@ -138,23 +145,19 @@ theorem factor_le_one_cell_per_patch (hε : 0 < ε) (hS₀ : S₀ ≠ ⊤)
     (hS : ∀ Γ, IsCellEntropyUpTo S ε S₀ Γ) (h : HasSurfaceFactor (atRest S) σ) :
     σ ≤ S₀.toReal / ε ^ 2 := by
   have h1 : ∀ j, (0 : ℝ) < (1 : Fin 3 → ℝ) j := fun j => one_pos
-  have h2 := (tendsto_wallCount hε h1).mul_const S₀.toReal
-  have h3 := (h 1 h1).tendsto_div_nhds_zero
+  have h2 := (((wallCount_isLittleO hε h1).const_mul_left S₀.toReal).sub
+    (h 1 h1)).tendsto_div_nhds_zero
   have h4 : wallArea (1 : Fin 3 → ℝ) = 6 := by norm_num [wallArea]
-  have h5 : Tendsto (fun t : ℝ => (wallCount (t • (1 : Fin 3 → ℝ)) ε : ℝ) / t ^ 2 * S₀.toReal -
-      (atRest S (box (t • 1)) - σ * wallArea (t • 1)) / t ^ 2) atTop
-        (𝓝 (wallArea 1 / ε ^ 2 * S₀.toReal - 0)) := h2.sub h3
-  have h6 : σ * 6 ≤ wallArea 1 / ε ^ 2 * S₀.toReal - 0 := by
-    refine ge_of_tendsto h5 ?_
+  have h6 : σ * 6 - 6 / ε ^ 2 * S₀.toReal ≤ 0 := by
+    refine ge_of_tendsto h2 ?_
     filter_upwards [eventually_gt_atTop 0] with t ht
     have h7 : ∀ j, 0 < (t • (1 : Fin 3 → ℝ)) j := fun j => by simpa using ht
     have h8 := ENNReal.toReal_mono (ENNReal.mul_ne_top (ENNReal.natCast_ne_top _) hS₀)
       (entropy_box_le_wallCount hS hε h7)
     rw [ENNReal.toReal_mul, ENNReal.toReal_natCast] at h8
     have h9 : atRest S (box (t • 1)) ≤ wallCount (t • (1 : Fin 3 → ℝ)) ε * S₀.toReal := h8
-    rw [wallArea_smul, h4, div_mul_eq_mul_div, ← sub_div, le_div_iff₀ (by positivity)]
+    rw [wallArea_smul, h4, le_div_iff₀ (by positivity)]
     linarith
-  rw [h4, sub_zero] at h6
   rw [show 6 / ε ^ 2 * S₀.toReal = S₀.toReal / ε ^ 2 * 6 by ring] at h6
   linarith
 
@@ -170,69 +173,48 @@ theorem scale (h : SurfaceRules S ε S₀ η σ) {a : ℝ} (ha : 0 ≤ a) :
   simp only [div_one, one_pow, mul_one, one_mul, Real.coe_toNNReal a ha] at h1
   exact h1
 
-def Possible (ε : ℝ) (S₀ : ℝ≥0∞) : Set ℝ := {σ | ∃ S η, SurfaceRules S ε S₀ η σ}
+def Steady (S : Set (Fin 4 → ℝ) → ℝ≥0∞) : Prop := ∀ b A, S ((· + b) '' A) = S A
+
+theorem Steady.zoomed_one (h : Steady S) (a : ℝ≥0) : Steady (zoomed a 1 S) := fun b A => by
+  simp only [zoomed, one_smul, image_id', h b A]
+
+def Possible (ε : ℝ) (S₀ : ℝ≥0∞) : Set ℝ := {σ | ∃ S η, Steady S ∧ SurfaceRules S ε S₀ η σ}
 
 theorem possible_of_le {τ : ℝ} (h : σ ∈ Possible ε S₀) (h0 : 0 ≤ τ) (hτ : τ ≤ σ) :
     τ ∈ Possible ε S₀ := by
-  obtain ⟨S, η, hS⟩ := h
+  obtain ⟨S, η, h2, hS⟩ := h
   rcases (h0.trans hτ).eq_or_lt with h1 | h1
   · obtain rfl : τ = σ := le_antisymm hτ (h1 ▸ h0)
-    exact ⟨S, η, hS⟩
-  · have h2 := scale hS (div_nonneg h0 h1.le)
-    rw [div_mul_cancel₀ _ h1.ne'] at h2
-    refine ⟨_, _, { h2 with cell := fun Γ => isCellEntropyUpTo_mono ?_ (h2.cell Γ) }⟩
+    exact ⟨S, η, h2, hS⟩
+  · have h3 := scale hS (div_nonneg h0 h1.le)
+    rw [div_mul_cancel₀ _ h1.ne'] at h3
+    refine ⟨_, _, h2.zoomed_one _,
+      { h3 with cell := fun Γ => isCellEntropyUpTo_mono ?_ (h3.cell Γ) }⟩
     refine mul_le_of_le_one_left zero_le (ENNReal.ofReal_le_one.mpr ?_)
     exact (div_le_one h1).mpr hτ
 
 end
 
-theorem surfaceRules_repairedPairs {ε : ℝ} (hε : 0 < ε) :
-    SurfaceRules (repairedPairs ε) ε (ENNReal.ofReal (36 * ε ^ 3)) 0 ε := by
-  have h {X : Set Space} (hX : X ∈ blocks) := atRest_repairedPairs hε hX
-  have hb (L : Fin 3 → ℝ) : box L ∈ blocks := cuboid_mem_blocks 0 L
-  have hE := neighbourPairs_isBlockEntropy ε
-  refine ⟨isCellEntropyUpTo_repairedPairs hε, ⟨fun X hX => ?_, fun X hX Y hY => ?_,
-    fun X hX Y hY hXY => ?_, fun a X hX => ?_⟩, fun L i u v u' v' hL h1 h2 h3 => ?_,
-    tendsto_const_nhds, fun L τ => ?_, fun L hL => ?_⟩
-  · rw [h hX]
-    exact hE.nonneg X hX
-  · rw [h hX, h hY, h (union_mem_blocks hX hY), h (inter_mem_blocks hX hY)]
-    exact hE.strongSubadditive X hX Y hY
-  · rw [h hX, h hY, h (union_mem_blocks hX hY)]
-    exact hE.triangle X hX Y hY hXY
-  · rw [h hX, h (shift_mem_blocks a hX)]
-    exact hE.shift a X hX
-  · have hs := slab_mem_blocks L i
-    have h4 := neighbourPairs_shareFadesAcross hε L i u v u' v' hL h1 h2 h3
-    rw [shared, slab_union] at h4 ⊢
-    rwa [h (hs u v), h (hs u' v'), h (union_mem_blocks (hs u v) (hs u' v'))]
-  · rw [h (hb _), h (hb _)]
-    exact neighbourPairs_sameInAllDirections hε L τ
-  · refine (Asymptotics.isLittleO_zero _ _).congr' ?_ .rfl
-    filter_upwards [eventually_le_smul hL ε] with t ht
-    rw [h (hb _)]
-    exact (sub_eq_zero.mpr (neighbourPairs_box hε ht)).symm
-
-theorem range_of_factor {ε : ℝ} (hε : 0 < ε) {S₀ : ℝ≥0∞} (hS₀ : S₀ ≠ ⊤) :
+theorem factor_bracket {ε : ℝ} (hε : 0 < ε) {S₀ : ℝ≥0∞} (hS₀ : S₀ ≠ ⊤) :
     Icc 0 (S₀.toReal / (36 * ε ^ 2)) ⊆ Possible ε S₀ ∧
       Possible ε S₀ ⊆ Icc 0 (S₀.toReal / ε ^ 2) ∧ (Possible ε S₀).OrdConnected := by
   have hsub : Possible ε S₀ ⊆ Icc 0 (S₀.toReal / ε ^ 2) := by
-    rintro σ ⟨S, η, h⟩
+    rintro σ ⟨S, η, -, h⟩
     obtain ⟨τ, h1, -, h2⟩ := entropy_has_factor hε hS₀ h.cell h.quantum h.share h.fades h.turn
     exact ⟨factor_unique h.quantum (wallBounded_atRest h.cell hε hS₀) h2 h.factor ▸ h1,
       factor_le_one_cell_per_patch hε hS₀ h.cell h.factor⟩
   have htop : S₀.toReal / (36 * ε ^ 2) ∈ Possible ε S₀ := by
     have h0 : 0 ≤ S₀.toReal / (36 * ε ^ 3) := by positivity
-    have h1 := scale (surfaceRules_repairedPairs hε) h0
+    have h1 := scale (surfaceRules_steadyPairs hε) h0
     rw [← ENNReal.ofReal_mul h0, div_mul_cancel₀ _ (by positivity), ENNReal.ofReal_toReal hS₀,
       show S₀.toReal / (36 * ε ^ 3) * ε = S₀.toReal / (36 * ε ^ 2) by field_simp] at h1
-    exact ⟨_, _, h1⟩
+    exact ⟨_, _, Steady.zoomed_one (steadyPairs_shift ε) _, h1⟩
   exact ⟨fun τ hτ => possible_of_le htop hτ.1 hτ.2, hsub,
     ⟨fun x hx y hy z hz => possible_of_le hy ((hsub hx).1.trans hz.1) hz.2⟩⟩
 
-assert_no_sorry range_of_factor
+assert_no_sorry factor_bracket
 assert_pure_kernel entropy_box_le_wallCount
 assert_pure_kernel factor_le_one_cell_per_patch
-assert_pure_kernel range_of_factor
+assert_pure_kernel factor_bracket
 
 end PhysProof.Gravity.SurfaceFactorRange

@@ -1,7 +1,7 @@
 import PhysProof.Physics.Gravity.SameFactorEverywhere
 import PhysProof.Physics.Gravity.StrengthOfGravityFromEntropy
 
-/-! One Number for All Small Horizons in Curved Space — If heat = T dS holds with an entropy per area that may differ from place to place, it is the same everywhere, and weighing dust at two events gives its value, 1/(4Għ). -/
+/-! One Number for All Small Horizons — If the heat rule holds with a differentiable entropy per area η(x) > 0, energy is conserved and dust is the only matter, η is constant, and dust at two densities gives η = 1/(4Għ). -/
 
 open Set Filter Topology Asymptotics PhysProof.CoordinateCurvature PhysProof.ClausiusHorizon
   PhysProof.EinsteinFromClausius PhysProof.Gravity.SameFactorEverywhere
@@ -31,8 +31,16 @@ theorem heatRule_of_constant_density (hU : IsOpen U) {η : Coordinates → ℝ} 
   rw [hc _ hε, H.start, hc x hx, Generator.entropyChange]
   ring
 
+theorem heatRule_with_constant_density {c ħ : ℝ} (h : ClausiusOnLocalHorizons g T U ħ c) :
+    HeatRuleWithDensity g T (fun _ => c) U ħ := fun x hx k hk => by
+  obtain ⟨κ, hκ, H, hH⟩ := h x hx k hk
+  refine ⟨κ, hκ, H, hH.congr' ?_ .rfl⟩
+  filter_upwards with ε
+  rw [Generator.entropyChange]
+  ring
+
 theorem density_everywhere_from_weighing (hg : IsMetricOn g U) (hconn : IsPreconnected U)
-    (hsig : ∀ x ∈ U, IsLorentzianAt g x) (hT : Smooth U T) (hTsymm : ∀ x ∈ U, (T x)ᵀ = T x)
+    (hsig : ∀ x ∈ U, IsLorentzianAt g x) (hT : Smooth U T)
     (hcons : ∀ x ∈ U, ∀ e, divergence g T e x = 0) {η : Coordinates → ℝ}
     (hη : DifferentiableOn ℝ η U) (hpos : ∀ x ∈ U, 0 < η x) {ħ : ℝ} (hħ : 0 < ħ)
     (hheat : HeatRuleWithDensity g T η U ħ) {K : Coordinates → Coordinates}
@@ -40,12 +48,12 @@ theorem density_everywhere_from_weighing (hg : IsMetricOn g U) (hconn : IsPrecon
     {x y : Coordinates} (hx : x ∈ U) (hy : y ∈ U) (hρ : ρ x ≠ ρ y)
     (hfall : attraction g K x - attraction g K y =
       newtonAttraction 3 G (ρ x) r - newtonAttraction 3 G (ρ y) r) :
-    ∀ z ∈ U, η z = 1 / (4 * G * ħ) := by
+    0 < G ∧ ∀ z ∈ U, η z = 1 / (4 * G * ħ) := by
   have h1 := density_constant hg hsig hconn hη hħ hheat
   have h2 := heatRule_of_constant_density hg.isOpen (fun z hz => h1 z hz x hx) hheat
-  have h3 := (weighing_fixes_entropy_per_area hg hconn hsig hT hTsymm hcons hħ (hpos x hx) h2 hd hr
+  have h3 := (weighing_fixes_entropy_per_area hg hconn hsig hT hcons hħ (hpos x hx) h2 hd hr
     hx hy hρ).mp hfall
-  exact fun z hz => (h1 z hz x hx).trans h3
+  exact ⟨h3.1, fun z hz => (h1 z hz x hx).trans h3.2⟩
 
 assert_no_sorry density_everywhere_from_weighing
 assert_pure_kernel density_everywhere_from_weighing

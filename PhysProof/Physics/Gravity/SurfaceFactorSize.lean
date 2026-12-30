@@ -1,7 +1,7 @@
 import PhysProof.Physics.Gravity.PositiveSurfaceFactor
 import PhysProof.Physics.Gravity.ZeroFactorExamples
 
-/-! No Rule Without a Length Fixes the Surface Factor — Zooming keeps all rules assumed for entropy and multiplies entropy per area by the zoom squared. A rule blind to scale can single out only 0. Kinds of matter add up. -/
+/-! No Rule Without a Length Fixes the Surface Factor — Zooming by c keeps the assumed rules, for cells 1/c as wide, and multiplies the factor by c². So a rule blind to scale leaves every size above zero open. Factors of a sum add up. -/
 
 open Set Filter Topology Asymptotics PhysProof.Gravity.CellEntropyBound
   PhysProof.Gravity.CellEntropyLimitedFrames PhysProof.Gravity.BoxEntropy
@@ -202,6 +202,18 @@ theorem SurfaceRules.add {S₁ S₂ : Set (Fin 4 → ℝ) → ℝ≥0∞} {s₁ 
     rw [hbox]
     ring
 
+theorem rule_without_length_allows_every_size {P : (Set (Fin 4 → ℝ) → ℝ≥0∞) → ℝ≥0∞ → Prop}
+    (hP : ∀ S S₀, P S S₀ → ∀ c : ℝ, 0 < c → P (zoomed 1 c S) S₀) (h : SurfaceRules S ε S₀ η σ)
+    (hS : P S S₀) (hσ : 0 < σ) {τ : ℝ} (hτ : 0 < τ) :
+    ∃ c > 0, P (zoomed 1 c S) S₀ ∧
+      SurfaceRules (zoomed 1 c S) (ε / c) S₀ (fun x => c ^ 2 * η (c * x)) τ := by
+  obtain ⟨c, hc, h2⟩ : ∃ c > 0, c ^ 2 * σ = τ :=
+    ⟨√(τ / σ), Real.sqrt_pos.mpr (div_pos hτ hσ), by
+      rw [Real.sq_sqrt (div_pos hτ hσ).le, div_mul_cancel₀ _ hσ.ne']⟩
+  have h1 := h.zoom 1 hc
+  simp only [ENNReal.coe_one, NNReal.coe_one, one_mul, h2] at h1
+  exact ⟨c, hc, hP S S₀ hS c hc, h1⟩
+
 theorem no_rule_without_length_fixes_factor {P : (Set (Fin 4 → ℝ) → ℝ≥0∞) → ℝ≥0∞ → Prop}
     (hP : ∀ S S₀, P S S₀ → ∀ c : ℝ, 0 < c → P (zoomed 1 c S) S₀) (h : SurfaceRules S ε S₀ η σ)
     (hS : P S S₀)
@@ -217,6 +229,7 @@ end
 assert_no_sorry no_rule_without_length_fixes_factor
 assert_pure_kernel SurfaceRules.zoom
 assert_pure_kernel SurfaceRules.add
+assert_pure_kernel rule_without_length_allows_every_size
 assert_pure_kernel no_rule_without_length_fixes_factor
 
 end PhysProof.Gravity.SurfaceFactorSize
