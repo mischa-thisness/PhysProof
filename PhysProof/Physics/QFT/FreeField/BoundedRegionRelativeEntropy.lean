@@ -238,7 +238,23 @@ theorem bounded_region_coherent_arakiRelativeEntropy_lt_top (m : ℝ) (hm : 0 < 
     {O : Set MinkowskiSpace} (hO : IsOpen O) (hOne : O.Nonempty)
     (hObdd : Bornology.IsBounded O) (f : SchwartzSpace4) :
     arakiRelativeEntropy (boundedRegionCoherentRelativeData m hm O hO hOne hObdd f) < ⊤ := by
-  sorry
+  obtain ⟨R₀, hR₀⟩ := hObdd.subset_closedBall (0 : MinkowskiSpace)
+  let R : ℝ := max R₀ 0 + 1
+  have hR : 0 < R := by dsimp [R]; linarith [le_max_right R₀ 0]
+  let v : MinkowskiSpace := ![0, -(2 * R), 0, 0]
+  have hO_sub : O ⊆ shiftedRindlerWedge v := by
+    intro x hx
+    have hx' : ‖x‖ ≤ R₀ := by simpa [Metric.mem_closedBall, dist_eq_norm] using hR₀ hx
+    have hx_lt : ‖x‖ < R := by dsimp [R]; linarith [le_max_left R₀ 0]
+    have hx0 : |x 0| < R := (by simpa using norm_le_pi_norm x 0 : |x 0| ≤ ‖x‖).trans_lt hx_lt
+    have hx1 : |x 1| < R := (by simpa using norm_le_pi_norm x 1 : |x 1| ≤ ‖x‖).trans_lt hx_lt
+    change |x 0 - v 0| < x 1 - v 1
+    simp only [v, Matrix.cons_val_zero, Matrix.cons_val_one, sub_zero, sub_neg_eq_add]
+    linarith [(abs_lt.mp hx1).1]
+  have hle : arakiRelativeEntropy (boundedRegionCoherentRelativeData m hm O hO hOne hObdd f) ≤
+      arakiRelativeEntropy (shiftedWedgeCutRelativeData m hm v f) :=
+    arakiRelativeEntropy_mono_of_le _ _ (bicommutantVN_regionAlgebra_mono m hm hO_sub) rfl rfl
+  exact lt_of_le_of_lt hle (shifted_wedge_cut_coherent_arakiRelativeEntropy m hm v f).2.2
 
 theorem bounded_region_coherent_arakiRelativeEntropy_mono (m : ℝ) (hm : 0 < m)
     {O₁ O₂ : Set MinkowskiSpace}
@@ -246,8 +262,8 @@ theorem bounded_region_coherent_arakiRelativeEntropy_mono (m : ℝ) (hm : 0 < m)
     (hO₂ : IsOpen O₂) (hO₂ne : O₂.Nonempty) (hO₂bdd : Bornology.IsBounded O₂)
     (hsub : O₁ ⊆ O₂) (f : SchwartzSpace4) :
     arakiRelativeEntropy (boundedRegionCoherentRelativeData m hm O₁ hO₁ hO₁ne hO₁bdd f) ≤
-      arakiRelativeEntropy (boundedRegionCoherentRelativeData m hm O₂ hO₂ hO₂ne hO₂bdd f) := by
-  sorry
+      arakiRelativeEntropy (boundedRegionCoherentRelativeData m hm O₂ hO₂ hO₂ne hO₂bdd f) :=
+  arakiRelativeEntropy_mono_of_le _ _ (bicommutantVN_regionAlgebra_mono m hm hsub) rfl rfl
 
 theorem bounded_region_coherent_arakiRelativeEntropy_le_wedge (m : ℝ) (hm : 0 < m)
     {O : Set MinkowskiSpace} (hO : IsOpen O) (hOne : O.Nonempty)
@@ -257,7 +273,12 @@ theorem bounded_region_coherent_arakiRelativeEntropy_le_wedge (m : ℝ) (hm : 0 
     arakiRelativeEntropy (boundedRegionCoherentRelativeData m hm O hO hOne hObdd f) ≤
       ENNReal.ofReal (cutWedgeModularEnergy m hm 0 f) ∧
     arakiRelativeEntropy (boundedRegionCoherentRelativeData m hm O hO hOne hObdd f) < ⊤ := by
-  sorry
+  have hO0 : O ⊆ shiftedRindlerWedge 0 := by rwa [shiftedRindlerWedge_zero]
+  have hle : arakiRelativeEntropy (boundedRegionCoherentRelativeData m hm O hO hOne hObdd f) ≤
+      arakiRelativeEntropy (shiftedWedgeCutRelativeData m hm 0 f) :=
+    arakiRelativeEntropy_mono_of_le _ _ (bicommutantVN_regionAlgebra_mono m hm hO0) rfl rfl
+  obtain ⟨_, hval, hfin⟩ := shifted_wedge_cut_coherent_arakiRelativeEntropy m hm 0 f
+  exact ⟨hle, hval ▸ hle, lt_of_le_of_lt hle hfin⟩
 
 theorem bounded_region_coherent_arakiRelativeEntropy_le_poincareWedge (m : ℝ) (hm : 0 < m)
     (g : PoincareCover) {O : Set MinkowskiSpace}
@@ -268,7 +289,11 @@ theorem bounded_region_coherent_arakiRelativeEntropy_le_poincareWedge (m : ℝ) 
     arakiRelativeEntropy (boundedRegionCoherentRelativeData m hm O hO hOne hObdd f) ≤
       ENNReal.ofReal (cutWedgeModularEnergy m hm 0 (poincareActTestFn g⁻¹ f)) ∧
     arakiRelativeEntropy (boundedRegionCoherentRelativeData m hm O hO hOne hObdd f) < ⊤ := by
-  sorry
+  have hle : arakiRelativeEntropy (boundedRegionCoherentRelativeData m hm O hO hOne hObdd f) ≤
+      arakiRelativeEntropy (poincareWedgeCutRelativeData m hm g f) :=
+    arakiRelativeEntropy_mono_of_le _ _ (bicommutantVN_regionAlgebra_mono m hm hOW) rfl rfl
+  obtain ⟨_, hval, hfin⟩ := poincare_wedge_cut_coherent_arakiRelativeEntropy m hm g f
+  exact ⟨hle, hval ▸ hle, lt_of_le_of_lt hle hfin⟩
 
 theorem bounded_region_coherent_arakiRelativeEntropy_eq_zero_of_causalComplement
     (m : ℝ) (hm : 0 < m) {O : Set MinkowskiSpace}
@@ -277,7 +302,25 @@ theorem bounded_region_coherent_arakiRelativeEntropy_eq_zero_of_causalComplement
     (hfC : Function.support (f : PauliJordan.Position → ℝ) ⊆
       WithLp.ofLp ⁻¹' causalComplement O) :
     arakiRelativeEntropy (boundedRegionCoherentRelativeData m hm O hO hOne hObdd f) = 0 := by
-  sorry
+  let u : ScalarFockSpace m hm →L[ℂ] ScalarFockSpace m hm := wedgeWeylUnitary m hm f
+  let uStar : ScalarFockSpace m hm →L[ℂ] ScalarFockSpace m hm := star u
+  let Ω : ScalarFockSpace m hm := vacuum (OneParticleSpace m hm)
+  have huL : uStar * u = 1 := wedgeWeylUnitary_star_mul m hm f
+  have huV : u ∈ regionVN m hm (causalComplement O) :=
+    le_bicommutantVN _ (FreeScalarLocalAlgebras.generator_mem m hm
+      (WithLp.ofLp ⁻¹' causalComplement O) f hfC 1)
+  have huC : u ∈ (regionVN m hm O).commutant :=
+    regionVN_le_commutant_of_subset_causalComplement m hm Set.Subset.rfl huV
+  rw [arakiRelativeEntropy_eq_zero_iff]
+  intro a ha
+  have hcomm := (VonNeumannAlgebra.mem_commutant_iff.mp huC) a ha
+  change inner ℂ (u Ω) (a (u Ω)) = inner ℂ Ω (a Ω)
+  have hau : a (u Ω) = u (a Ω) :=
+    congrArg (fun T : ScalarFockSpace m hm →L[ℂ] ScalarFockSpace m hm => T Ω) hcomm
+  rw [hau, ← ContinuousLinearMap.adjoint_inner_right, ← ContinuousLinearMap.star_eq_adjoint]
+  change inner ℂ Ω ((uStar * u) (a Ω)) = inner ℂ Ω (a Ω)
+  rw [huL]
+  rfl
 
 theorem bounded_region_coherent_arakiRelativeEntropy_tendsto_wedge (m : ℝ) (hm : 0 < m)
     (O : ℕ → Set MinkowskiSpace)
@@ -296,7 +339,19 @@ theorem bounded_region_coherent_arakiRelativeEntropy_tendsto_wedge (m : ℝ) (hm
     (⨆ n : ℕ, arakiRelativeEntropy
         (boundedRegionCoherentRelativeData m hm (O n) (hO_open n) (hO_ne n) (hO_bdd n) f)) =
       arakiRelativeEntropy (shiftedWedgeCutRelativeData m hm 0 f) := by
-  sorry
+  have hW0 : shiftedWedgeVN m hm 0 = wedgeVN m hm := by
+    rw [shiftedWedgeVN, shiftedRindlerWedge_zero, wedgeVN]
+  refine arakiRelativeEntropy_tendsto_of_increasing_algebras
+    (fun n => boundedRegionCoherentRelativeData m hm (O n) (hO_open n) (hO_ne n) (hO_bdd n) f)
+    (shiftedWedgeCutRelativeData m hm 0 f)
+    (fun _ _ h => bicommutantVN_regionAlgebra_mono m hm (hO_mono h))
+    (fun n => bicommutantVN_regionAlgebra_mono m hm
+      (by rw [shiftedRindlerWedge_zero, ← hO_union]; exact Set.subset_iUnion O n))
+    (fun b hb => by
+      change b ∈ (shiftedWedgeVN m hm 0).commutant
+      rw [hW0]
+      exact wedge_exhaustion_commutant_eq m hm O hO_open hO_mono hO_union b hb)
+    (fun _ => rfl) (fun _ => rfl)
 
 theorem bounded_region_coherent_arakiRelativeEntropy_tendsto_poincareWedge
     (m : ℝ) (hm : 0 < m) (g : PoincareCover)
@@ -315,8 +370,15 @@ theorem bounded_region_coherent_arakiRelativeEntropy_tendsto_poincareWedge
       atTop (𝓝 (arakiRelativeEntropy (poincareWedgeCutRelativeData m hm g f))) ∧
     (⨆ n : ℕ, arakiRelativeEntropy
         (boundedRegionCoherentRelativeData m hm (O n) (hO_open n) (hO_ne n) (hO_bdd n) f)) =
-      arakiRelativeEntropy (poincareWedgeCutRelativeData m hm g f) := by
-  sorry
+      arakiRelativeEntropy (poincareWedgeCutRelativeData m hm g f) :=
+  arakiRelativeEntropy_tendsto_of_increasing_algebras
+    (fun n => boundedRegionCoherentRelativeData m hm (O n) (hO_open n) (hO_ne n) (hO_bdd n) f)
+    (poincareWedgeCutRelativeData m hm g f)
+    (fun _ _ h => bicommutantVN_regionAlgebra_mono m hm (hO_mono h))
+    (fun n => bicommutantVN_regionAlgebra_mono m hm
+      (by rw [← hO_union]; exact Set.subset_iUnion O n))
+    (fun b hb => poincare_wedge_exhaustion_commutant_eq m hm g O hO_open hO_mono hO_union b hb)
+    (fun _ => rfl) (fun _ => rfl)
 
 end BoundedRegionCoherentEntropy
 
@@ -632,20 +694,158 @@ section ConcreteWitnesses
 def wedgeExhaustion (n : ℕ) : Set MinkowskiSpace :=
   rightRindlerWedge ∩ Metric.ball 0 ((n : ℝ) + 2)
 
-theorem wedgeExhaustion_open (n : ℕ) : IsOpen (wedgeExhaustion n) := by
-  sorry
+theorem wedgeExhaustion_open (n : ℕ) : IsOpen (wedgeExhaustion n) :=
+  isOpen_rightRindlerWedge.inter Metric.isOpen_ball
 
 theorem wedgeExhaustion_nonempty (n : ℕ) : (wedgeExhaustion n).Nonempty := by
-  sorry
+  refine ⟨![0, 1, 0, 0], ?_, ?_⟩
+  · change |(![0, 1, 0, 0] : MinkowskiSpace) 0| < (![0, 1, 0, 0] : MinkowskiSpace) 1
+    norm_num [Matrix.cons_val_zero, Matrix.cons_val_one]
+  · rw [Metric.mem_ball, dist_zero_right]
+    have hnorm : ‖(![0, 1, 0, 0] : MinkowskiSpace)‖ ≤ 1 := by
+      rw [pi_norm_le_iff_of_nonneg zero_le_one]
+      intro i
+      fin_cases i <;> norm_num
+    linarith [Nat.cast_nonneg (α := ℝ) n]
 
-theorem wedgeExhaustion_bounded (n : ℕ) : Bornology.IsBounded (wedgeExhaustion n) := by
-  sorry
+theorem wedgeExhaustion_bounded (n : ℕ) : Bornology.IsBounded (wedgeExhaustion n) :=
+  Metric.isBounded_ball.subset Set.inter_subset_right
 
 theorem wedgeExhaustion_mono : Monotone wedgeExhaustion := by
-  sorry
+  intro i j hij x hx
+  refine ⟨hx.1, ?_⟩
+  have hx2 : ‖x‖ < (i : ℝ) + 2 := by simpa [Metric.mem_ball, dist_zero_right] using hx.2
+  rw [Metric.mem_ball, dist_zero_right]
+  have hcast : (i : ℝ) ≤ (j : ℝ) := Nat.cast_le.mpr hij
+  linarith
 
 theorem wedgeExhaustion_iUnion : (⋃ n, wedgeExhaustion n) = rightRindlerWedge := by
-  sorry
+  ext x
+  constructor
+  · rintro ⟨_, ⟨n, rfl⟩, hx⟩
+    exact hx.1
+  · intro hx
+    obtain ⟨n, hn⟩ := exists_nat_gt ‖x‖
+    refine Set.mem_iUnion.mpr ⟨n, hx, ?_⟩
+    rw [Metric.mem_ball, dist_zero_right]
+    linarith
+
+private def transCover (v : MinkowskiSpace) : PoincareCover := (v, 1)
+
+private theorem trans_testFn_apply_aux (v : MinkowskiSpace) (f : SchwartzSpace4)
+    (x : PauliJordan.Position) :
+    poincareActTestFn (transCover v) f x = f (x - WithLp.toLp 2 v) := by
+  rw [poincareActTestFn_eq_inverse]
+  congr 1
+  apply WithLp.ofLp_injective 2
+  change ((sl2c_to_lorentz (1 : SL2C))⁻¹).val.mulVec (WithLp.ofLp x - v) = WithLp.ofLp x - v
+  rw [map_one, inv_one, RestrictedLorentzGroup.one_val, Matrix.one_mulVec]
+
+private theorem inner_wedgeWeylState_segalUnitary (m : ℝ) (hm : 0 < m)
+    (f g : SchwartzSpace4) (t : ℝ) :
+    inner ℂ (wedgeWeylState m hm f)
+        (((segalUnitaryGroup (massShellRestriction m hm g)).U t).toClm (wedgeWeylState m hm f)) =
+      Complex.exp (Complex.I * ((2 * t *
+          (inner ℂ (massShellRestriction m hm f) (massShellRestriction m hm g)).im : ℝ) : ℂ)) *
+        inner ℂ (vacuum (OneParticleSpace m hm))
+          (((segalUnitaryGroup (massShellRestriction m hm g)).U t).toClm
+            (vacuum (OneParticleSpace m hm))) := by
+  let u : OneParticleSpace m hm := massShellRestriction m hm f
+  let v : OneParticleSpace m hm := massShellRestriction m hm g
+  have hvac : inner ℂ (vacuum (OneParticleSpace m hm))
+      (((segalUnitaryGroup v).U t).toClm (vacuum (OneParticleSpace m hm))) =
+      Complex.exp ((-(t ^ 2 / 2 * ‖v‖ ^ 2) : ℝ)) := by
+    rw [← expVec_zero, segalUnitaryGroup_expVec, inner_smul_right, inner_expVec]
+    simp only [inner_zero_left, inner_zero_right, mul_zero, add_zero, Complex.exp_zero, mul_one]
+  rw [hvac, wedgeWeylState_eq_expVec m hm f]
+  change inner ℂ
+      (Complex.exp ((-(‖u‖ ^ 2 / 2) : ℝ)) • expVec (Complex.I • u))
+      (((segalUnitaryGroup v).U t).toClm
+        (Complex.exp ((-(‖u‖ ^ 2 / 2) : ℝ)) • expVec (Complex.I • u))) = _
+  rw [map_smul, segalUnitaryGroup_expVec, smul_smul, inner_smul_left, inner_smul_right,
+    inner_expVec, ← Complex.exp_conj, Complex.conj_ofReal, ← mul_assoc, ← mul_assoc,
+    ← Complex.exp_add, ← Complex.exp_add, ← Complex.exp_add, ← Complex.exp_add]
+  congr 1
+  have h1 : inner ℂ (Complex.I • u) (Complex.I • u + (Complex.I * (t : ℂ)) • v) =
+      ((‖u‖ ^ 2 : ℝ) : ℂ) + (t : ℂ) * inner ℂ u v := by
+    rw [inner_add_right, inner_smul_left, inner_smul_right, inner_smul_left, inner_smul_right,
+      inner_self_eq_norm_sq_to_K, Complex.ofReal_pow]
+    simp only [Complex.conj_I]
+    linear_combination -((‖u‖ : ℂ) ^ 2 + (t : ℂ) * inner ℂ u v) * Complex.I_sq
+  have h2 : Complex.I * (t : ℂ) * inner ℂ v (Complex.I • u) =
+      -((t : ℂ) * (starRingEnd ℂ) (inner ℂ u v)) := by
+    rw [inner_smul_right, ← inner_conj_symm v u]
+    linear_combination (t : ℂ) * (starRingEnd ℂ) (inner ℂ u v) * Complex.I_sq
+  have him : inner ℂ u v - (starRingEnd ℂ) (inner ℂ u v) =
+      Complex.I * ((2 * (inner ℂ u v).im : ℝ) : ℂ) := by
+    have hc := Complex.sub_conj (inner ℂ u v)
+    push_cast at hc ⊢
+    linear_combination hc
+  rw [h1, h2]
+  change ((-(‖u‖ ^ 2 / 2) : ℝ) : ℂ) + ((-(‖u‖ ^ 2 / 2) : ℝ) : ℂ) +
+      (((-(t ^ 2 / 2 * ‖v‖ ^ 2) : ℝ) : ℂ) + -((t : ℂ) * (starRingEnd ℂ) (inner ℂ u v))) +
+      (((‖u‖ ^ 2 : ℝ) : ℂ) + (t : ℂ) * inner ℂ u v) =
+    Complex.I * ((2 * t * (inner ℂ u v).im : ℝ) : ℂ) + ((-(t ^ 2 / 2 * ‖v‖ ^ 2) : ℝ) : ℂ)
+  push_cast at him ⊢
+  linear_combination (t : ℂ) * him
+
+private theorem coherent_araki_pos_of_noncommuting_in_region (m : ℝ) (hm : 0 < m)
+    {O : Set MinkowskiSpace} (hO : IsOpen O) (hOne : O.Nonempty)
+    (hObdd : Bornology.IsBounded O) (f g : SchwartzSpace4)
+    (hgO : Function.support (g : PauliJordan.Position → ℝ) ⊆ WithLp.ofLp ⁻¹' O)
+    (him : 0 < (inner ℂ (massShellRestriction m hm f) (massShellRestriction m hm g)).im) :
+    0 < arakiRelativeEntropy (boundedRegionCoherentRelativeData m hm O hO hOne hObdd f) := by
+  rw [pos_iff_ne_zero]
+  intro hz
+  have hst := (arakiRelativeEntropy_eq_zero_iff _).mp hz
+  let t : ℝ := Real.pi / (2 * (inner ℂ (massShellRestriction m hm f)
+    (massShellRestriction m hm g)).im)
+  let A : ScalarFockSpace m hm →L[ℂ] ScalarFockSpace m hm :=
+    ((segalUnitaryGroup (massShellRestriction m hm g)).U t).toClm
+  have hA : A ∈ regionVN m hm O :=
+    le_bicommutantVN _ (FreeScalarLocalAlgebras.generator_mem m hm (WithLp.ofLp ⁻¹' O) g hgO t)
+  have heq : inner ℂ (wedgeWeylState m hm f)
+      (((segalUnitaryGroup (massShellRestriction m hm g)).U t).toClm (wedgeWeylState m hm f)) =
+      inner ℂ (vacuum (OneParticleSpace m hm))
+        (((segalUnitaryGroup (massShellRestriction m hm g)).U t).toClm
+          (vacuum (OneParticleSpace m hm))) := hst A hA
+  have heq' := (inner_wedgeWeylState_segalUnitary m hm f g t).symm.trans heq
+  have hpi : 2 * t * (inner ℂ (massShellRestriction m hm f)
+      (massShellRestriction m hm g)).im = Real.pi := by
+    dsimp only [t]
+    field_simp [him.ne']
+  rw [hpi, show Complex.I * (Real.pi : ℂ) = (Real.pi : ℂ) * Complex.I by ring,
+    Complex.exp_pi_mul_I] at heq'
+  have hvac_ne : inner ℂ (vacuum (OneParticleSpace m hm))
+      (((segalUnitaryGroup (massShellRestriction m hm g)).U t).toClm
+        (vacuum (OneParticleSpace m hm))) ≠ 0 := by
+    rw [← expVec_zero, segalUnitaryGroup_expVec, inner_smul_right, inner_expVec]
+    simp only [inner_zero_left, inner_zero_right, mul_zero, add_zero, Complex.exp_zero, mul_one]
+    exact Complex.exp_ne_zero _
+  have h2 : (2 : ℂ) * inner ℂ (vacuum (OneParticleSpace m hm))
+      (((segalUnitaryGroup (massShellRestriction m hm g)).U t).toClm
+        (vacuum (OneParticleSpace m hm))) = 0 := by
+    linear_combination -heq'
+  exact hvac_ne ((mul_eq_zero.mp h2).resolve_left two_ne_zero)
+
+private theorem trans_support_subset_ball (v : MinkowskiSpace) (f : SchwartzSpace4)
+    {Rf R : ℝ} (hRf : tsupport (f : PauliJordan.Position → ℝ) ⊆ Metric.closedBall 0 Rf)
+    (hR : Rf < R) :
+    Function.support (poincareActTestFn (transCover v) f : PauliJordan.Position → ℝ) ⊆
+      WithLp.ofLp ⁻¹' Metric.ball v R := by
+  intro x hx
+  rw [Function.mem_support, trans_testFn_apply_aux] at hx
+  have hball := hRf (subset_tsupport _ hx)
+  rw [Metric.mem_closedBall, dist_zero_right] at hball
+  change dist (WithLp.ofLp x) v < R
+  rw [dist_eq_norm]
+  have hle : ‖WithLp.ofLp x - v‖ ≤ Rf := by
+    rw [pi_norm_le_iff_of_nonneg (le_trans (norm_nonneg _) hball)]
+    intro j
+    have h1 := (PiLp.norm_apply_le (p := (2 : ENNReal)) (x - WithLp.toLp 2 v) j).trans hball
+    change |(WithLp.ofLp x - v) j| ≤ Rf
+    simpa only [Real.norm_eq_abs, WithLp.ofLp_sub, WithLp.ofLp_toLp] using h1
+  exact lt_of_le_of_lt hle hR
 
 theorem bounded_region_reeh_schlieder_witness :
     let O := wedgeExhaustion 0
@@ -656,7 +856,23 @@ theorem bounded_region_reeh_schlieder_witness :
         a ∈ regionVN 1 one_pos O ∧ a (vacuum (OneParticleSpace 1 one_pos)) = h} ∧
     (∀ a : ScalarFockSpace 1 one_pos →L[ℂ] ScalarFockSpace 1 one_pos,
       a ∈ regionVN 1 one_pos O → a (vacuum (OneParticleSpace 1 one_pos)) = 0 → a = 0) := by
-  sorry
+  have hne : wedgeExhaustion 0 ≠ rightRindlerWedge := by
+    intro heq
+    have hmem : (![0, 3, 0, 0] : MinkowskiSpace) ∈ rightRindlerWedge := by
+      change |(![0, 3, 0, 0] : MinkowskiSpace) 0| < (![0, 3, 0, 0] : MinkowskiSpace) 1
+      norm_num [Matrix.cons_val_zero, Matrix.cons_val_one]
+    rw [← heq] at hmem
+    have hball : ‖(![0, 3, 0, 0] : MinkowskiSpace)‖ < (0 : ℕ) + 2 := by
+      simpa [wedgeExhaustion, Metric.mem_ball, dist_zero_right] using hmem.2
+    have hge : (3 : ℝ) ≤ ‖(![0, 3, 0, 0] : MinkowskiSpace)‖ := by
+      have := norm_le_pi_norm (![0, 3, 0, 0] : MinkowskiSpace) 1
+      simpa [Matrix.cons_val_one] using this
+    norm_num at hball
+    linarith
+  exact ⟨wedgeExhaustion_open 0, wedgeExhaustion_nonempty 0, wedgeExhaustion_bounded 0,
+    Set.inter_subset_left, hne,
+    regionVN_vacuum_cyclic 1 one_pos (wedgeExhaustion_open 0) (wedgeExhaustion_nonempty 0),
+    regionVN_vacuum_separating_of_bounded 1 one_pos (wedgeExhaustion_bounded 0)⟩
 
 theorem bounded_region_coherent_nonzero_and_exhaustion_witness :
     ∃ (O : Set MinkowskiSpace) (hO : IsOpen O) (hOne : O.Nonempty)
@@ -672,7 +888,50 @@ theorem bounded_region_coherent_nonzero_and_exhaustion_witness :
             (wedgeExhaustion_open n) (wedgeExhaustion_nonempty n)
             (wedgeExhaustion_bounded n) f))
         atTop (𝓝 (arakiRelativeEntropy (shiftedWedgeCutRelativeData 1 one_pos 0 f))) := by
-  sorry
+  obtain ⟨f, g, hsf, hsg, -, -, -, him, -⟩ :=
+    PhysProof.FreeScalarTimelikeNoncommutation.exists_disjoint_timelike_noncommuting 1 one_pos
+  obtain ⟨Rf, hRf⟩ := hsf.isCompact.isBounded.subset_closedBall (0 : PauliJordan.Position)
+  obtain ⟨Rg, hRg⟩ := hsg.isCompact.isBounded.subset_closedBall (0 : PauliJordan.Position)
+  let R : ℝ := max (max Rf Rg) 0 + 2
+  have hRpos : 0 < R := by dsimp [R]; positivity
+  let shift : MinkowskiSpace := ![0, 4 * R, 0, 0]
+  let f' : SchwartzSpace4 := poincareActTestFn (transCover shift) f
+  let g' : SchwartzSpace4 := poincareActTestFn (transCover shift) g
+  let O : Set MinkowskiSpace := Metric.ball shift R
+  have hO : IsOpen O := Metric.isOpen_ball
+  have hOne : O.Nonempty := ⟨shift, Metric.mem_ball_self hRpos⟩
+  have hObdd : Bornology.IsBounded O := Metric.isBounded_ball
+  have hOW : O ⊆ rightRindlerWedge := by
+    intro x hx
+    have hlt : ‖x - shift‖ < R := by simpa [O, Metric.mem_ball, dist_eq_norm] using hx
+    have h0 : |x 0| < R := by
+      have := (norm_le_pi_norm (x - shift) 0).trans_lt hlt
+      simpa [shift] using this
+    have h1 : |x 1 - 4 * R| < R := by
+      have := (norm_le_pi_norm (x - shift) 1).trans_lt hlt
+      simpa [shift] using this
+    change |x 0| < x 1
+    linarith [(abs_lt.mp h1).1]
+  have hfO : Function.support (f' : PauliJordan.Position → ℝ) ⊆ WithLp.ofLp ⁻¹' O :=
+    trans_support_subset_ball shift f hRf
+      (by dsimp [R]; linarith [le_max_left Rf Rg, le_max_left (max Rf Rg) 0])
+  have hgO : Function.support (g' : PauliJordan.Position → ℝ) ⊆ WithLp.ofLp ⁻¹' O :=
+    trans_support_subset_ball shift g hRg
+      (by dsimp [R]; linarith [le_max_right Rf Rg, le_max_left (max Rf Rg) 0])
+  have him' : 0 < (inner ℂ (massShellRestriction 1 one_pos f')
+      (massShellRestriction 1 one_pos g')).im := by
+    dsimp only [f', g']
+    rw [← poincareOneParticle_restriction, ← poincareOneParticle_restriction,
+      (poincareOneParticle 1 one_pos (transCover shift)).inner_map_map]
+    exact him
+  have hpos := coherent_araki_pos_of_noncommuting_in_region 1 one_pos hO hOne hObdd f' g' hgO him'
+  have hle :=
+    (bounded_region_coherent_arakiRelativeEntropy_le_wedge 1 one_pos hO hOne hObdd hOW f').1
+  have hfin := (shifted_wedge_cut_coherent_arakiRelativeEntropy 1 one_pos 0 f').2.2
+  have htend := (bounded_region_coherent_arakiRelativeEntropy_tendsto_wedge 1 one_pos
+    wedgeExhaustion wedgeExhaustion_open wedgeExhaustion_nonempty wedgeExhaustion_bounded
+    wedgeExhaustion_mono wedgeExhaustion_iUnion f').2.2.1
+  exact ⟨O, hO, hOne, hObdd, f', hOW, hfO, hpos, hle, hfin, htend⟩
 
 theorem bounded_region_causalComplement_zero_vs_wedge_pos_witness :
     ∃ (O : Set MinkowskiSpace) (hO : IsOpen O) (hOne : O.Nonempty)
@@ -688,7 +947,102 @@ theorem bounded_region_causalComplement_zero_vs_wedge_pos_witness :
             (wedgeExhaustion_open n) (wedgeExhaustion_nonempty n)
             (wedgeExhaustion_bounded n) f))
         atTop (𝓝 (arakiRelativeEntropy (shiftedWedgeCutRelativeData 1 one_pos 0 f))) := by
-  sorry
+  obtain ⟨f, _, hsf, -, -, -, -, him, -⟩ :=
+    PhysProof.FreeScalarTimelikeNoncommutation.exists_disjoint_timelike_noncommuting 1 one_pos
+  obtain ⟨Rf, hRf⟩ := hsf.isCompact.isBounded.subset_closedBall (0 : PauliJordan.Position)
+  let R : ℝ := max Rf 0 + 2
+  have hRpos : 0 < R := by dsimp [R]; positivity
+  let shift : MinkowskiSpace := ![0, 6 * R, 0, 0]
+  let f' : SchwartzSpace4 := poincareActTestFn (transCover shift) f
+  let O : Set MinkowskiSpace := Metric.ball (![0, 2 * R, 0, 0] : MinkowskiSpace) R
+  have hO : IsOpen O := Metric.isOpen_ball
+  have hOne : O.Nonempty := ⟨![0, 2 * R, 0, 0], Metric.mem_ball_self hRpos⟩
+  have hObdd : Bornology.IsBounded O := Metric.isBounded_ball
+  have hOW : O ⊆ rightRindlerWedge := by
+    intro x hx
+    have hlt : ‖x - ![0, 2 * R, 0, 0]‖ < R := by simpa [O, Metric.mem_ball, dist_eq_norm] using hx
+    have h0 : |x 0| < R := by
+      have := (norm_le_pi_norm (x - ![0, 2 * R, 0, 0]) 0).trans_lt hlt
+      simpa using this
+    have h1 : |x 1 - 2 * R| < R := by
+      have := (norm_le_pi_norm (x - ![0, 2 * R, 0, 0]) 1).trans_lt hlt
+      simpa using this
+    change |x 0| < x 1
+    linarith [(abs_lt.mp h1).1]
+  have hfV : Function.support (f' : PauliJordan.Position → ℝ) ⊆
+      WithLp.ofLp ⁻¹' Metric.ball shift R :=
+    trans_support_subset_ball shift f hRf (by dsimp [R]; linarith [le_max_left Rf 0])
+  have hfW : Function.support (f' : PauliJordan.Position → ℝ) ⊆
+      WithLp.ofLp ⁻¹' rightRindlerWedge := by
+    intro x hx
+    have hlt : ‖WithLp.ofLp x - shift‖ < R := by
+      simpa [Metric.mem_ball, dist_eq_norm] using hfV hx
+    have h0 : |x 0| < R := by
+      have := (norm_le_pi_norm (WithLp.ofLp x - shift) 0).trans_lt hlt
+      simpa [shift] using this
+    have h1 : |x 1 - 6 * R| < R := by
+      have := (norm_le_pi_norm (WithLp.ofLp x - shift) 1).trans_lt hlt
+      simpa [shift] using this
+    change |x 0| < x 1
+    linarith [(abs_lt.mp h1).1]
+  have hfC : Function.support (f' : PauliJordan.Position → ℝ) ⊆
+      WithLp.ofLp ⁻¹' causalComplement O := by
+    intro x hx y hy
+    have hxlt : ‖WithLp.ofLp x - shift‖ < R := by
+      simpa [Metric.mem_ball, dist_eq_norm] using hfV hx
+    have hylt : ‖y - ![0, 2 * R, 0, 0]‖ < R := by simpa [O, Metric.mem_ball, dist_eq_norm] using hy
+    have hx0 : |x 0| < R := by
+      have := (norm_le_pi_norm (WithLp.ofLp x - shift) 0).trans_lt hxlt
+      simpa [shift] using this
+    have hx1 : |x 1 - 6 * R| < R := by
+      have := (norm_le_pi_norm (WithLp.ofLp x - shift) 1).trans_lt hxlt
+      simpa [shift] using this
+    have hy0 : |y 0| < R := by
+      have := (norm_le_pi_norm (y - ![0, 2 * R, 0, 0]) 0).trans_lt hylt
+      simpa using this
+    have hy1 : |y 1 - 2 * R| < R := by
+      have := (norm_le_pi_norm (y - ![0, 2 * R, 0, 0]) 1).trans_lt hylt
+      simpa using this
+    have ht : |x 0 - y 0| < 2 * R := by
+      have htri : |x 0 - y 0| ≤ |x 0| + |y 0| := abs_sub (x 0) (y 0)
+      linarith
+    have ht_sq : (x 0 - y 0) ^ 2 < (2 * R) ^ 2 := by
+      rw [← sq_abs (x 0 - y 0)]
+      exact sq_lt_sq' (by linarith [abs_nonneg (x 0 - y 0)]) ht
+    have hs : 2 * R < x 1 - y 1 := by
+      linarith [(abs_lt.mp hx1).1, (abs_lt.mp hy1).2]
+    have hs_sq : (2 * R) ^ 2 < (x 1 - y 1) ^ 2 := by nlinarith
+    change 0 < lorentzInner (WithLp.ofLp x - y) (WithLp.ofLp x - y)
+    rw [lorentzInner_self_eq]
+    simp only [Pi.sub_apply]
+    nlinarith [sq_nonneg (x 2 - y 2), sq_nonneg (x 3 - y 3)]
+  have hzero := bounded_region_coherent_arakiRelativeEntropy_eq_zero_of_causalComplement
+    1 one_pos hO hOne hObdd f' hfC
+  have hfne : massShellRestriction 1 one_pos f' ≠ 0 := by
+    dsimp only [f']
+    rw [← poincareOneParticle_restriction]
+    intro h0
+    have hf0 : massShellRestriction 1 one_pos f = 0 := by
+      apply (poincareOneParticle 1 one_pos (transCover shift)).injective
+      simpa only [map_zero] using h0
+    rw [hf0, inner_zero_left, Complex.zero_im] at him
+    exact lt_irrefl 0 him
+  have hpos_W : 0 < arakiRelativeEntropy (shiftedWedgeCutRelativeData 1 one_pos 0 f') := by
+    have hM : (shiftedWedgeCutRelativeData 1 one_pos 0 f').M =
+        (wedgeWeylRelativeData 1 one_pos f' hfW).M := by
+      change shiftedWedgeVN 1 one_pos 0 = wedgeVN 1 one_pos
+      rw [shiftedWedgeVN, shiftedRindlerWedge_zero, wedgeVN]
+    have hsame : arakiRelativeEntropy (shiftedWedgeCutRelativeData 1 one_pos 0 f') =
+        arakiRelativeEntropy (wedgeWeylRelativeData 1 one_pos f' hfW) :=
+      arakiRelativeEntropy_eq_of_same_data hM rfl rfl
+    rw [hsame, pos_iff_ne_zero]
+    intro hz
+    exact hfne ((wedge_coherent_arakiRelativeEntropy 1 one_pos f' hfW).2.2.2.2.1.mp hz)
+  have hfin := (shifted_wedge_cut_coherent_arakiRelativeEntropy 1 one_pos 0 f').2.2
+  have htend := (bounded_region_coherent_arakiRelativeEntropy_tendsto_wedge 1 one_pos
+    wedgeExhaustion wedgeExhaustion_open wedgeExhaustion_nonempty wedgeExhaustion_bounded
+    wedgeExhaustion_mono wedgeExhaustion_iUnion f').2.2.1
+  exact ⟨O, hO, hOne, hObdd, f', hOW, hfW, hfC, hzero, hpos_W, hfin, htend⟩
 
 theorem bounded_region_unitary_boost_energy_witness :
     ∃ (O : Set MinkowskiSpace) (hO : IsOpen O) (hOne : O.Nonempty)
@@ -709,7 +1063,80 @@ theorem bounded_region_unitary_boost_energy_witness :
       arakiRelativeEntropy
         (wedgeUnitaryRelativeData 1 one_pos u
           (bicommutantVN_regionAlgebra_mono 1 one_pos hOW huO) huL huR) < ⊤ := by
-  sorry
+  obtain ⟨f, g, hsf, hsg, -, -, -, him, -⟩ :=
+    PhysProof.FreeScalarTimelikeNoncommutation.exists_disjoint_timelike_noncommuting 1 one_pos
+  obtain ⟨Rf, hRf⟩ := hsf.isCompact.isBounded.subset_closedBall (0 : PauliJordan.Position)
+  obtain ⟨Rg, hRg⟩ := hsg.isCompact.isBounded.subset_closedBall (0 : PauliJordan.Position)
+  let R : ℝ := max (max Rf Rg) 0 + 2
+  have hRpos : 0 < R := by dsimp [R]; positivity
+  let shift : MinkowskiSpace := ![0, 4 * R, 0, 0]
+  let f' : SchwartzSpace4 := poincareActTestFn (transCover shift) f
+  let g' : SchwartzSpace4 := poincareActTestFn (transCover shift) g
+  let O : Set MinkowskiSpace := Metric.ball shift R
+  have hO : IsOpen O := Metric.isOpen_ball
+  have hOne : O.Nonempty := ⟨shift, Metric.mem_ball_self hRpos⟩
+  have hObdd : Bornology.IsBounded O := Metric.isBounded_ball
+  have hcl : closure O ⊆ rightRindlerWedge := by
+    intro x hx
+    have hle : ‖x - shift‖ ≤ R := by
+      have hcb := Metric.closure_ball_subset_closedBall (x := shift) (ε := R) hx
+      simpa [Metric.mem_closedBall, dist_eq_norm] using hcb
+    have h0 : |x 0| ≤ R := by
+      have := (norm_le_pi_norm (x - shift) 0).trans hle
+      simpa [shift] using this
+    have h1 : |x 1 - 4 * R| ≤ R := by
+      have := (norm_le_pi_norm (x - shift) 1).trans hle
+      simpa [shift] using this
+    change |x 0| < x 1
+    linarith [(abs_le.mp h1).1]
+  have hOW : O ⊆ rightRindlerWedge := subset_closure.trans hcl
+  have hfO : Function.support (f' : PauliJordan.Position → ℝ) ⊆ WithLp.ofLp ⁻¹' O :=
+    trans_support_subset_ball shift f hRf
+      (by dsimp [R]; linarith [le_max_left Rf Rg, le_max_left (max Rf Rg) 0])
+  have hgO : Function.support (g' : PauliJordan.Position → ℝ) ⊆ WithLp.ofLp ⁻¹' O :=
+    trans_support_subset_ball shift g hRg
+      (by dsimp [R]; linarith [le_max_right Rf Rg, le_max_left (max Rf Rg) 0])
+  have him' : 0 < (inner ℂ (massShellRestriction 1 one_pos f')
+      (massShellRestriction 1 one_pos g')).im := by
+    dsimp only [f', g']
+    rw [← poincareOneParticle_restriction, ← poincareOneParticle_restriction,
+      (poincareOneParticle 1 one_pos (transCover shift)).inner_map_map]
+    exact him
+  let u : ScalarFockSpace 1 one_pos →L[ℂ] ScalarFockSpace 1 one_pos :=
+    wedgeWeylUnitary 1 one_pos f'
+  have huO : u ∈ regionVN 1 one_pos O :=
+    le_bicommutantVN _
+      (FreeScalarLocalAlgebras.generator_mem 1 one_pos (WithLp.ofLp ⁻¹' O) f' hfO 1)
+  have huL : star u * u = 1 := wedgeWeylUnitary_star_mul 1 one_pos f'
+  have huR : u * star u = 1 := wedgeWeylUnitary_mul_star 1 one_pos f'
+  obtain ⟨hdom, _, _⟩ := wedgeWeylState_mem_boostGenerator_domain 1 one_pos f'
+  have hsame_O : arakiRelativeEntropy
+      (boundedRegionUnitaryRelativeData 1 one_pos O hO hOne hObdd u huO huL huR) =
+      arakiRelativeEntropy (boundedRegionCoherentRelativeData 1 one_pos O hO hOne hObdd f') :=
+    arakiRelativeEntropy_eq_of_same_data rfl rfl rfl
+  have hpos_O : 0 < arakiRelativeEntropy
+      (boundedRegionUnitaryRelativeData 1 one_pos O hO hOne hObdd u huO huL huR) := by
+    rw [hsame_O]
+    exact coherent_araki_pos_of_noncommuting_in_region 1 one_pos hO hOne hObdd f' g' hgO him'
+  have hune : u ≠ 1 := by
+    intro h1
+    have h0 : arakiRelativeEntropy
+        (boundedRegionUnitaryRelativeData 1 one_pos O hO hOne hObdd u huO huL huR) = 0 := by
+      rw [arakiRelativeEntropy_eq_zero_iff]
+      intro a _
+      change inner ℂ (u (vacuum (OneParticleSpace 1 one_pos)))
+          (a (u (vacuum (OneParticleSpace 1 one_pos)))) =
+        inner ℂ (vacuum (OneParticleSpace 1 one_pos)) (a (vacuum (OneParticleSpace 1 one_pos)))
+      rw [h1]
+      rfl
+    exact hpos_O.ne' h0
+  obtain ⟨_, _, hle_E, _⟩ :=
+    bounded_region_unitary_arakiRelativeEntropy_le_boost_energy 1 one_pos hO hOne hObdd hOW
+      u huO huL huR hdom
+  obtain ⟨_, _, hfin_W⟩ :=
+    wedge_unitary_arakiRelativeEntropy_eq_boost_energy 1 one_pos u
+      (bicommutantVN_regionAlgebra_mono 1 one_pos hOW huO) huL huR hdom
+  exact ⟨O, hO, hOne, hObdd, hOW, u, huO, huL, huR, hdom, hcl, hune, hpos_O, hle_E, hfin_W⟩
 
 theorem bounded_region_non_weyl_unitary_witness :
     ∃ (O : Set MinkowskiSpace) (hO : IsOpen O) (hOne : O.Nonempty)
@@ -759,7 +1186,108 @@ theorem bounded_region_causalComplement_unitary_witness :
       arakiRelativeEntropy
         (wedgeUnitaryRelativeData 1 one_pos u
           (bicommutantVN_regionAlgebra_mono 1 one_pos hVW huV) huL huR) < ⊤ := by
-  sorry
+  obtain ⟨f, _, hsf, -, -, -, -, him, -⟩ :=
+    PhysProof.FreeScalarTimelikeNoncommutation.exists_disjoint_timelike_noncommuting 1 one_pos
+  obtain ⟨Rf, hRf⟩ := hsf.isCompact.isBounded.subset_closedBall (0 : PauliJordan.Position)
+  let R : ℝ := max Rf 0 + 2
+  have hRpos : 0 < R := by dsimp [R]; positivity
+  let shift : MinkowskiSpace := ![0, 6 * R, 0, 0]
+  let f' : SchwartzSpace4 := poincareActTestFn (transCover shift) f
+  let O : Set MinkowskiSpace := Metric.ball (![0, 2 * R, 0, 0] : MinkowskiSpace) R
+  let V : Set MinkowskiSpace := Metric.ball shift R
+  have hO : IsOpen O := Metric.isOpen_ball
+  have hOne : O.Nonempty := ⟨![0, 2 * R, 0, 0], Metric.mem_ball_self hRpos⟩
+  have hObdd : Bornology.IsBounded O := Metric.isBounded_ball
+  have hOW : O ⊆ rightRindlerWedge := by
+    intro x hx
+    have hlt : ‖x - ![0, 2 * R, 0, 0]‖ < R := by simpa [O, Metric.mem_ball, dist_eq_norm] using hx
+    have h0 : |x 0| < R := by
+      have := (norm_le_pi_norm (x - ![0, 2 * R, 0, 0]) 0).trans_lt hlt
+      simpa using this
+    have h1 : |x 1 - 2 * R| < R := by
+      have := (norm_le_pi_norm (x - ![0, 2 * R, 0, 0]) 1).trans_lt hlt
+      simpa using this
+    change |x 0| < x 1
+    linarith [(abs_lt.mp h1).1]
+  have hVW : V ⊆ rightRindlerWedge := by
+    intro x hx
+    have hlt : ‖x - shift‖ < R := by simpa [V, Metric.mem_ball, dist_eq_norm] using hx
+    have h0 : |x 0| < R := by
+      have := (norm_le_pi_norm (x - shift) 0).trans_lt hlt
+      simpa [shift] using this
+    have h1 : |x 1 - 6 * R| < R := by
+      have := (norm_le_pi_norm (x - shift) 1).trans_lt hlt
+      simpa [shift] using this
+    change |x 0| < x 1
+    linarith [(abs_lt.mp h1).1]
+  have hVO : V ⊆ causalComplement O := by
+    intro x hx y hy
+    have hxlt : ‖x - shift‖ < R := by simpa [V, Metric.mem_ball, dist_eq_norm] using hx
+    have hylt : ‖y - ![0, 2 * R, 0, 0]‖ < R := by simpa [O, Metric.mem_ball, dist_eq_norm] using hy
+    have hx0 : |x 0| < R := by
+      have := (norm_le_pi_norm (x - shift) 0).trans_lt hxlt
+      simpa [shift] using this
+    have hx1 : |x 1 - 6 * R| < R := by
+      have := (norm_le_pi_norm (x - shift) 1).trans_lt hxlt
+      simpa [shift] using this
+    have hy0 : |y 0| < R := by
+      have := (norm_le_pi_norm (y - ![0, 2 * R, 0, 0]) 0).trans_lt hylt
+      simpa using this
+    have hy1 : |y 1 - 2 * R| < R := by
+      have := (norm_le_pi_norm (y - ![0, 2 * R, 0, 0]) 1).trans_lt hylt
+      simpa using this
+    have ht : |x 0 - y 0| < 2 * R := by
+      have htri : |x 0 - y 0| ≤ |x 0| + |y 0| := abs_sub (x 0) (y 0)
+      linarith
+    have ht_sq : (x 0 - y 0) ^ 2 < (2 * R) ^ 2 := by
+      rw [← sq_abs (x 0 - y 0)]
+      exact sq_lt_sq' (by linarith [abs_nonneg (x 0 - y 0)]) ht
+    have hs : 2 * R < x 1 - y 1 := by
+      linarith [(abs_lt.mp hx1).1, (abs_lt.mp hy1).2]
+    have hs_sq : (2 * R) ^ 2 < (x 1 - y 1) ^ 2 := by nlinarith
+    change 0 < lorentzInner (x - y) (x - y)
+    rw [lorentzInner_self_eq]
+    simp only [Pi.sub_apply]
+    nlinarith [sq_nonneg (x 2 - y 2), sq_nonneg (x 3 - y 3)]
+  have hfV : Function.support (f' : PauliJordan.Position → ℝ) ⊆ WithLp.ofLp ⁻¹' V :=
+    trans_support_subset_ball shift f hRf (by dsimp [R]; linarith [le_max_left Rf 0])
+  let u : ScalarFockSpace 1 one_pos →L[ℂ] ScalarFockSpace 1 one_pos :=
+    wedgeWeylUnitary 1 one_pos f'
+  have huV : u ∈ regionVN 1 one_pos V :=
+    le_bicommutantVN _
+      (FreeScalarLocalAlgebras.generator_mem 1 one_pos (WithLp.ofLp ⁻¹' V) f' hfV 1)
+  have huL : star u * u = 1 := wedgeWeylUnitary_star_mul 1 one_pos f'
+  have huR : u * star u = 1 := wedgeWeylUnitary_mul_star 1 one_pos f'
+  have hzero := bounded_region_unitary_arakiRelativeEntropy_eq_zero_of_causalComplement
+    1 one_pos hO hOne hObdd hVO u huV huL huR
+  have hfW : Function.support (f' : PauliJordan.Position → ℝ) ⊆
+      WithLp.ofLp ⁻¹' rightRindlerWedge := fun x hx => hVW (hfV hx)
+  have hfne : massShellRestriction 1 one_pos f' ≠ 0 := by
+    dsimp only [f']
+    rw [← poincareOneParticle_restriction]
+    intro h0
+    have hf0 : massShellRestriction 1 one_pos f = 0 := by
+      apply (poincareOneParticle 1 one_pos (transCover shift)).injective
+      simpa only [map_zero] using h0
+    rw [hf0, inner_zero_left, Complex.zero_im] at him
+    exact lt_irrefl 0 him
+  have hsame_W : arakiRelativeEntropy
+      (wedgeUnitaryRelativeData 1 one_pos u
+        (bicommutantVN_regionAlgebra_mono 1 one_pos hVW huV) huL huR) =
+      arakiRelativeEntropy (wedgeWeylRelativeData 1 one_pos f' hfW) :=
+    arakiRelativeEntropy_eq_of_same_data rfl rfl rfl
+  have hpos_W : 0 < arakiRelativeEntropy
+      (wedgeUnitaryRelativeData 1 one_pos u
+        (bicommutantVN_regionAlgebra_mono 1 one_pos hVW huV) huL huR) := by
+    rw [hsame_W, pos_iff_ne_zero]
+    intro hz
+    exact hfne ((wedge_coherent_arakiRelativeEntropy 1 one_pos f' hfW).2.2.2.2.1.mp hz)
+  have hfin_W : arakiRelativeEntropy
+      (wedgeUnitaryRelativeData 1 one_pos u
+        (bicommutantVN_regionAlgebra_mono 1 one_pos hVW huV) huL huR) < ⊤ := by
+    rw [hsame_W]
+    exact (wedge_coherent_arakiRelativeEntropy 1 one_pos f' hfW).2.2.2.1
+  exact ⟨O, V, hO, hOne, hObdd, hVO, hVW, u, huV, huL, huR, hOW, hzero, hpos_W, hfin_W⟩
 
 end ConcreteWitnesses
 
