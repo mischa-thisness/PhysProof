@@ -722,8 +722,6 @@ private theorem diamondBoxVol_eq_boxVol {a : ℝ × ℝ → ℝ} (ha : Continuou
 
 section DiamondBoxVolCont
 
-attribute [local irreducible] boxVol diamondBoxVol
-
 private theorem continuous_diamondBoxVol {a : ℝ × ℝ → ℝ} (ha : Continuous a) :
     Continuous fun q : ((ℝ × ℝ) × ℝ) × ℝ => diamondBoxVol a q.1.2 q.2 q.1.1.1 q.1.1.2 := by
   have heq : (fun q : ((ℝ × ℝ) × ℝ) × ℝ => diamondBoxVol a q.1.2 q.2 q.1.1.1 q.1.1.2) =
@@ -738,14 +736,18 @@ private theorem continuous_diamondBoxVol {a : ℝ × ℝ → ℝ} (ha : Continuo
     continuous_snd.comp (continuous_fst.comp continuous_fst)
   have hmid : Continuous fun q : ((ℝ × ℝ) × ℝ) × ℝ => q.1.2 :=
     continuous_snd.comp continuous_fst
-  have hb1 : Continuous fun q : ((ℝ × ℝ) × ℝ) × ℝ => boxVol a q.1.1.1 q.1.1.2 :=
-    hb.comp (hfst3.prodMk hsnd3)
-  have hb2 : Continuous fun q : ((ℝ × ℝ) × ℝ) × ℝ => boxVol a q.1.2 q.1.1.2 :=
-    hb.comp (hmid.prodMk hsnd3)
-  have hb3 : Continuous fun q : ((ℝ × ℝ) × ℝ) × ℝ => boxVol a q.1.1.1 q.2 :=
-    hb.comp (hfst3.prodMk continuous_snd)
-  have hb4 : Continuous fun q : ((ℝ × ℝ) × ℝ) × ℝ => boxVol a q.1.2 q.2 :=
-    hb.comp (hmid.prodMk continuous_snd)
+  have hb1 : Continuous fun q : ((ℝ × ℝ) × ℝ) × ℝ => boxVol a q.1.1.1 q.1.1.2 := by
+    have h := hb.comp (hfst3.prodMk hsnd3)
+    exact h
+  have hb2 : Continuous fun q : ((ℝ × ℝ) × ℝ) × ℝ => boxVol a q.1.2 q.1.1.2 := by
+    have h := hb.comp (hmid.prodMk hsnd3)
+    exact h
+  have hb3 : Continuous fun q : ((ℝ × ℝ) × ℝ) × ℝ => boxVol a q.1.1.1 q.2 := by
+    have h := hb.comp (hfst3.prodMk continuous_snd)
+    exact h
+  have hb4 : Continuous fun q : ((ℝ × ℝ) × ℝ) × ℝ => boxVol a q.1.2 q.2 := by
+    have h := hb.comp (hmid.prodMk continuous_snd)
+    exact h
   exact ((hb1.sub hb2).sub hb3).add hb4
 
 private theorem continuous_diamondBoxVol_null {a : ℝ × ℝ → ℝ} (ha : Continuous a) :
@@ -759,7 +761,8 @@ private theorem continuous_diamondBoxVol_null {a : ℝ × ℝ → ℝ} (ha : Con
     continuous_subtypeVal.comp (continuous_fst.comp continuous_fst)
   have h4 : Continuous fun pq : NullPoint × NullPoint => (pq.1.2 : ℝ) :=
     continuous_subtypeVal.comp (continuous_snd.comp continuous_fst)
-  exact (continuous_diamondBoxVol ha).comp (((h1.prodMk h2).prodMk h3).prodMk h4)
+  have h := (continuous_diamondBoxVol ha).comp (((h1.prodMk h2).prodMk h3).prodMk h4)
+  exact h
 
 private theorem nullCurvedMeasure_inner_layerWeight (D : Diamond) {w : Event → ℝ}
     (hw : Continuous w) (density : ℝ≥0) (k : ℕ) (q : NullPoint) :
@@ -775,8 +778,10 @@ private theorem nullCurvedMeasure_inner_layerWeight (D : Diamond) {w : Event →
     hdd.comp ((continuous_subtypeVal.comp continuous_fst).prodMk
       (continuous_subtypeVal.comp continuous_snd))
   have hbox_p : Continuous fun p : NullPoint =>
-      diamondBoxVol (diamondDensity D w) p.1 p.2 q.1 q.2 :=
-    (continuous_diamondBoxVol_null hdd).comp (continuous_id.prodMk continuous_const)
+      diamondBoxVol (diamondDensity D w) p.1 p.2 q.1 q.2 := by
+    have h := (continuous_diamondBoxVol_null hdd).comp
+      (continuous_id.prodMk (continuous_const (y := q)))
+    exact h
   have hcont_p : Continuous fun p : NullPoint => diamondDensity D w (p.1, p.2) *
       layerWeight (density : ℝ) k (diamondBoxVol (diamondDensity D w) p.1 p.2 q.1 q.2) :=
     hddI.mul ((continuous_layerWeight _ k).comp hbox_p)
@@ -1376,13 +1381,14 @@ private theorem contDiff_diamondDensity (D : Diamond) {w : Event → ℝ} (hw : 
 
 private theorem mixedST_logFn_diamondDensity (D : Diamond) {v : Event → ℝ}
     (hv0 : ∀ p, 0 < v p) (q : ℝ × ℝ) :
-    mixedST (logFn (diamondDensity D v)) q = mixedST (fun r => Real.log (v (D.place r))) q := by
+    mixedST (logFn (diamondDensity D v)) q = mixedST (logFn (fun r => v (D.place r))) q := by
   have hV := (region_volume_real_pos D).ne'
   have hlog : logFn (diamondDensity D v) =
       fun r => Real.log ((volume : Measure Event).real D.region) + Real.log (v (D.place r)) := by
     funext r
     exact Real.log_mul hV (hv0 (D.place r)).ne'
   simp only [mixedST, hlog, fderiv_const_add]
+  rfl
 
 private theorem integral_scalarCurvature_eq_double_mixedST (D : Diamond) {v : Event → ℝ}
     (hv : ContDiff ℝ ∞ v) (hv0 : ∀ p, 0 < v p) :
@@ -1527,8 +1533,6 @@ private theorem layerMean_scaleA_eq (a : ℝ × ℝ → ℝ) (u₂ v₂ ρ : ℝ
     simpa [sub_self, sub_zero] using hs
   rw [layerMean, hint]
   ring
-
-attribute [local irreducible] boxVol diamondBoxVol
 
 private def B_dS (f : (ℝ × ℝ) × (ℝ × ℝ) → ℝ) (pq : (ℝ × ℝ) × (ℝ × ℝ)) : ℝ :=
   fderiv ℝ f pq ((0, 0), (1, 0))
@@ -1858,7 +1862,7 @@ private theorem curvedH2_eq_scaleA {a : ℝ × ℝ → ℝ} (ha : ContDiff ℝ �
       dS (edgeS (scaleA a u₂ v₂) (fun _ => 1)) (s', 1) *
         layerG (ρ * boxVol (scaleA a u₂ v₂) s' 1)) := by
   unfold curvedH2
-  congr 2
+  refine congrArg (fun x => 2 * a (u₂, v₂) * (ρ * x)) ?_
   have hrew : (fun s' : ℝ =>
       dS (edgeS (scaleA a u₂ v₂) (fun _ => 1)) (s', 1) *
         layerG (ρ * boxVol (scaleA a u₂ v₂) s' 1)) =
@@ -1880,15 +1884,17 @@ private theorem curvedH3_eq_scaleA {a : ℝ × ℝ → ℝ} (ha : ContDiff ℝ �
       edgeT (scaleA a u₂ v₂) (fun _ => 1) (1, t') *
         layerG (ρ * boxVol (scaleA a u₂ v₂) 1 t')) := by
   unfold curvedH3
-  congr 2
+  refine congrArg (fun x => 2 * a (u₂, v₂) * (ρ * x)) ?_
   have hrew : (fun t' : ℝ =>
       edgeT (scaleA a u₂ v₂) (fun _ => 1) (1, t') *
         layerG (ρ * boxVol (scaleA a u₂ v₂) 1 t')) =
       fun t' => v₂ * (B_edgeT a ((u₂, v₂), (u₂, v₂ * t')) *
         layerG (ρ * boxVol (shiftA a (u₂, v₂)) u₂ (v₂ * t'))) := by
     funext t'
-    rw [edgeT_scaleA ha hpos hu hv, boxVol_scaleA_eq_shiftA, mul_one]
-    ring
+    rw [edgeT_scaleA ha hpos hu hv, boxVol_scaleA_eq_shiftA]
+    dsimp only
+    rw [mul_one]
+    exact mul_assoc _ _ _
   rw [hrew, intervalIntegral.integral_const_mul]
   have hm := intervalIntegral.mul_integral_comp_mul_left (a := (0 : ℝ)) (b := 1)
     (f := fun t : ℝ => B_edgeT a ((u₂, v₂), (u₂, t)) *
@@ -1961,8 +1967,9 @@ private theorem continuous_boxVol_shiftA {a : ℝ × ℝ → ℝ} (ha : Continuo
     continuous_snd.comp (continuous_fst.comp continuous_fst)
   have hmid : Continuous fun q : ((ℝ × ℝ) × ℝ) × ℝ => q.1.2 :=
     continuous_snd.comp continuous_fst
-  exact (continuous_diamondBoxVol ha).comp
+  have h := (continuous_diamondBoxVol ha).comp
     (((hfst3.prodMk hsnd3).prodMk (hfst3.sub hmid)).prodMk (hsnd3.sub continuous_snd))
+  exact h
 
 private theorem continuous_curvedH1 {a : ℝ × ℝ → ℝ} (ha : ContDiff ℝ ∞ a) (hpos : ∀ p, 0 < a p)
     (ρ : ℝ) : Continuous (curvedH1 a ρ) := by
@@ -1980,8 +1987,9 @@ private theorem continuous_curvedH2 {a : ℝ × ℝ → ℝ} (ha : ContDiff ℝ 
       B_dS (B_edgeS a) (q.1, (q.2, q.1.2)) * layerG (ρ * boxVol (shiftA a q.1) q.2 q.1.2) := by
     have h1 : Continuous fun q : (ℝ × ℝ) × ℝ => B_dS (B_edgeS a) (q.1, (q.2, q.1.2)) :=
       hB.comp (continuous_fst.prodMk (continuous_snd.prodMk (continuous_snd.comp continuous_fst)))
-    have h2 : Continuous fun q : (ℝ × ℝ) × ℝ => boxVol (shiftA a q.1) q.2 q.1.2 :=
-      hbv.comp (continuous_id.prodMk (continuous_snd.comp continuous_fst))
+    have h2 : Continuous fun q : (ℝ × ℝ) × ℝ => boxVol (shiftA a q.1) q.2 q.1.2 := by
+      have h := hbv.comp (continuous_id.prodMk (continuous_snd.comp continuous_fst))
+      exact h
     exact h1.mul (continuous_layerG.comp (continuous_const.mul h2))
   have hint := intervalIntegral.continuous_parametric_intervalIntegral_of_continuous (μ := volume)
     (f := fun (p : ℝ × ℝ) (s : ℝ) =>
@@ -1998,8 +2006,10 @@ private theorem continuous_curvedH3 {a : ℝ × ℝ → ℝ} (ha : ContDiff ℝ 
       B_edgeT a (q.1, (q.1.1, q.2)) * layerG (ρ * boxVol (shiftA a q.1) q.1.1 q.2) := by
     have h1 : Continuous fun q : (ℝ × ℝ) × ℝ => B_edgeT a (q.1, (q.1.1, q.2)) :=
       hB.comp (continuous_fst.prodMk ((continuous_fst.comp continuous_fst).prodMk continuous_snd))
-    have h2 : Continuous fun q : (ℝ × ℝ) × ℝ => boxVol (shiftA a q.1) q.1.1 q.2 :=
-      hbv.comp ((continuous_fst.prodMk (continuous_fst.comp continuous_fst)).prodMk continuous_snd)
+    have h2 : Continuous fun q : (ℝ × ℝ) × ℝ => boxVol (shiftA a q.1) q.1.1 q.2 := by
+      have h := hbv.comp ((continuous_fst.prodMk (continuous_fst.comp continuous_fst)).prodMk
+        continuous_snd)
+      exact h
     exact h1.mul (continuous_layerG.comp (continuous_const.mul h2))
   have hint := intervalIntegral.continuous_parametric_intervalIntegral_of_continuous (μ := volume)
     (f := fun (p : ℝ × ℝ) (t : ℝ) =>
@@ -2415,8 +2425,9 @@ private theorem curved_layer_ibp_inner {α F : ℝ × ℝ → ℝ} (hα : ContDi
         (hαS'.comp (Continuous.prodMk_right s)))).div
       ((hαS.comp (Continuous.prodMk_right s)).pow 2) fun t => pow_ne_zero 2 (hne t)
   have hv'c : Continuous fun t => -2 * (ρ * (avgS α (s, t) * layerG (ρ * boxVol α s t))) := by
-    have hb : Continuous fun t => boxVol α s t :=
-      (ConformallyFlatLayer.continuous_boxVol hα).comp (Continuous.prodMk_right s)
+    have hb : Continuous fun t => boxVol α s t := by
+      have h := (ConformallyFlatLayer.continuous_boxVol hα).comp (Continuous.prodMk_right s)
+      exact h
     exact continuous_const.mul (continuous_const.mul
       ((hαS.comp (Continuous.prodMk_right s)).mul
         (continuous_layerG.comp (continuous_const.mul hb))))
