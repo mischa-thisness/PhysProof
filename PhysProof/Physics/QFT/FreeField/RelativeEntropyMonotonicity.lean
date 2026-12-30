@@ -336,11 +336,16 @@ private theorem weightedPullback_arakiResolventKernel {ε R : ℝ} (hε : 0 < ε
   field_simp [hr0.ne']
   ring
 
+private noncomputable def intervalResolventLogFn (ε R r : ℝ) : ℝ :=
+  Real.log (((R - 1) * r + 1) / ((ε - 1) * r + 1))
+
+private noncomputable def intervalResolventShiftedLogFn (ε R r : ℝ) : ℝ :=
+  intervalResolventLogFn ε R r - Real.log ((R + 1) / (ε + 1))
+
 private theorem arakiResolvent_calculus_eq_cfc (S : RelativeCyclicSeparatingData H)
     {ε R : ℝ} (hε : 0 < ε) (hεR : ε ≤ R) :
     S.D.calculus (arakiResolventKernel hε hεR) =
-      cfc (fun r : ℝ =>
-        Real.log (((R - 1) * r + 1) / ((ε - 1) * r + 1)) - Real.log ((R + 1) / (ε + 1))) S.A := by
+      cfc (intervalResolventShiftedLogFn ε R) S.A := by
   have h1 : S.D.calculus (arakiResolventKernel hε hεR) =
       S.intervalCalculus (realToComplexCM (intervalResolventRealCM hε hεR)) :=
     S.logCalculus_eq_interval _ _ (weightedPullback_arakiResolventKernel hε hεR)
@@ -364,8 +369,8 @@ private theorem linearShift_isStrictlyPositive (S : RelativeCyclicSeparatingData
 private theorem arakiResolvent_op_mono_lt_one
     (S_N S_M : RelativeCyclicSeparatingData H)
     (hA : S_N.A ≤ S_M.A) {ε R : ℝ} (hε : 0 < ε) (hεR : ε ≤ R) (hR1 : R < 1) :
-    cfc (fun r : ℝ => Real.log (((R - 1) * r + 1) / ((ε - 1) * r + 1))) S_N.A ≤
-      cfc (fun r : ℝ => Real.log (((R - 1) * r + 1) / ((ε - 1) * r + 1))) S_M.A := by
+    cfc (intervalResolventLogFn ε R) S_N.A ≤
+      cfc (intervalResolventLogFn ε R) S_M.A := by
   have hR : 0 < R := lt_of_lt_of_le hε hεR
   have hεlt : ε < 1 := lt_of_le_of_lt hεR hR1
   have hc1 : 0 < 1 - ε := sub_pos.mpr hεlt
@@ -435,6 +440,7 @@ private theorem arakiResolvent_op_mono_lt_one
     CStarAlgebra.ringInverse_le_ringInverse hL_le (linearShift_isStrictlyPositive S_M hε)
   have hY_le : Y S_N ≤ Y S_M :=
     add_le_add le_rfl (clm_smul_le_smul_of_nonneg hce hinv_le)
+  unfold intervalResolventLogFn
   rw [hlogY S_N, hlogY S_M]
   exact CFC.log_le_log hY_le hY_pos
 
@@ -445,6 +451,10 @@ private theorem arakiResolvent_op_mono
       S_M.D.calculus (arakiResolventKernel hε hεR) := by
   have hR : 0 < R := lt_of_lt_of_le hε hεR
   rw [arakiResolvent_calculus_eq_cfc S_N hε hεR, arakiResolvent_calculus_eq_cfc S_M hε hεR]
+  change cfc (fun r : ℝ =>
+      Real.log (((R - 1) * r + 1) / ((ε - 1) * r + 1)) - Real.log ((R + 1) / (ε + 1))) S_N.A ≤
+    cfc (fun r : ℝ =>
+      Real.log (((R - 1) * r + 1) / ((ε - 1) * r + 1)) - Real.log ((R + 1) / (ε + 1))) S_M.A
   have hsplit (S : RelativeCyclicSeparatingData H) :
       cfc (fun r : ℝ =>
         Real.log (((R - 1) * r + 1) / ((ε - 1) * r + 1)) - Real.log ((R + 1) / (ε + 1))) S.A =

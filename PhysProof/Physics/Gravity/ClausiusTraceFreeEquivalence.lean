@@ -454,11 +454,12 @@ private theorem minkowskiMat4_eq_eta : CurvedNullToTensor.minkowskiMat (d := 4) 
 private theorem flrw4_isMetricOn (α : ℝ) : IsMetricOn (flrw4 α) univ :=
   CurvedNullToTensor.expFLRW_isMetricOn α
 
-private theorem flrw4_einstein_tensor_eq {α ħ η : ℝ} (hc : 2 * Real.pi / (ħ * η) ≠ 0)
+private theorem flrw4_einstein_tensor_eq {α ħ η : ℝ} (hħ : 0 < ħ) (hη : 0 < η)
     (x : Coordinates) :
     ricciMatrix (flrw4 α) x - (scalarCurvature (flrw4 α) x / 2) • flrw4 α x =
-      (2 * Real.pi / (ħ * η)) • flrw4Fluid α ħ η x :=
-  CurvedNullToTensor.expFLRW_einstein_tensor_eq (d := 4) (α := α) hc x
+      (2 * Real.pi / (ħ * η)) • flrw4Fluid α ħ η x := by
+  have hc : 2 * Real.pi / (ħ * η) ≠ 0 := by have := Real.pi_pos; positivity
+  exact CurvedNullToTensor.expFLRW_einstein_tensor_eq (d := 4) (α := α) hc x
 
 private theorem flrw4Fluid_conserved {α ħ η : ℝ} (hc : 2 * Real.pi / (ħ * η) ≠ 0)
     (e : Fin 4) (x : Coordinates) :
@@ -523,21 +524,19 @@ private theorem flrw4Fluid_symm (α ħ η : ℝ) (x : Coordinates) :
 
 private theorem flrw4Fluid_clausius {α ħ η : ℝ} (hħ : 0 < ħ) (hη : 0 < η) :
     ClausiusOnEveryLocalHorizon (flrw4 α) (flrw4Fluid α ħ η) univ ħ η := by
-  have hc : 2 * Real.pi / (ħ * η) ≠ 0 := by have := Real.pi_pos; positivity
   have hT0 : Smooth univ (flrw4Fluid α ħ η) := fun _ _ => contDiffOn_const
   refine (clausius_iff_einstein_with_variable_lambda
     (flrw4_isMetricOn α) (fun x _ => flrw4_isLorentzianAt α x)
     hT0 (fun x _ => flrw4Fluid_symm α ħ η x) hħ hη).mpr ?_
   refine ⟨fun _ => 0, fun x _ => ?_⟩
-  simpa only [zero_smul, add_zero] using flrw4_einstein_tensor_eq (α := α) hc x
+  simpa only [zero_smul, add_zero] using flrw4_einstein_tensor_eq (α := α) hħ hη x
 
 private theorem flrw4Fluid_effectiveLambda {α ħ η : ℝ} (hħ : 0 < ħ) (hη : 0 < η)
     (x : Coordinates) :
     effectiveCosmologicalFunction (flrw4 α) (flrw4Fluid α ħ η) (2 * Real.pi / (ħ * η)) x = 0 := by
-  have hc : 2 * Real.pi / (ħ * η) ≠ 0 := by have := Real.pi_pos; positivity
   have hE : ricciMatrix (flrw4 α) x - (scalarCurvature (flrw4 α) x / 2) • flrw4 α x +
       (0 : ℝ) • flrw4 α x = (2 * Real.pi / (ħ * η)) • flrw4Fluid α ħ η x := by
-    simpa only [zero_smul, add_zero] using flrw4_einstein_tensor_eq (α := α) hc x
+    simpa only [zero_smul, add_zero] using flrw4_einstein_tensor_eq (α := α) hħ hη x
   exact (effectiveCosmologicalFunction_unique (flrw4_isMetricOn α) (mem_univ x) hE).symm
 
 private theorem pd_coord0 (e : Fin 4) (x : Coordinates) :

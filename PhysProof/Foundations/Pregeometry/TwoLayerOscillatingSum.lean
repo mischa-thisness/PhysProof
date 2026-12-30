@@ -232,7 +232,7 @@ private theorem sum_powerset_erase_empty_pow_card {α : Type*} [DecidableEq α]
 
 private theorem sum_neighbourChoices_weight (n : ℕ) (A : Finset (Fin n)) (z : ℂ) :
     ∑ U ∈ ThreeLayer.neighbourChoices A Aᶜ, z ^ (∑ x ∈ A, (U x).card) =
-      ((1 + z) ^ (n - A.card) - 1) ^ A.card := by
+      ((1 + z) ^ Aᶜ.card - 1) ^ A.card := by
   have hprod : ∀ U : Fin n → Finset (Fin n),
       z ^ (∑ x ∈ A, (U x).card) =
         ∏ x : Fin n, if x ∈ A then z ^ (U x).card else 1 := by
@@ -253,7 +253,7 @@ private theorem sum_neighbourChoices_weight (n : ℕ) (A : Finset (Fin n)) (z : 
       exact sum_powerset_erase_empty_pow_card Aᶜ z
     · simp only [hx, ↓reduceIte, Finset.sum_singleton]
   rw [Finset.prod_congr rfl fun x _ => hfactor x, Finset.prod_ite_mem, Finset.univ_inter,
-    Finset.prod_const, Finset.card_compl, Fintype.card_fin]
+    Finset.prod_const]
 
 theorem twoLayerWeightSum_eq_closedForm (n : ℕ) (z : ℂ) :
     twoLayerWeightSum n z = twoLayerClosedForm n z := by
@@ -331,7 +331,8 @@ theorem twoLayerWeightSum_eq_closedForm (n : ℕ) (z : ℂ) :
   have hinner : (∑ A : Finset (Fin n), ∑ U ∈ ThreeLayer.neighbourChoices A Aᶜ,
       z ^ (∑ x ∈ A, (U x).card)) =
       ∑ A : Finset (Fin n), ((1 + z) ^ (n - A.card) - 1) ^ A.card :=
-    Finset.sum_congr rfl fun A _ => sum_neighbourChoices_weight n A z
+    Finset.sum_congr rfl fun A _ => by
+      simpa only [Finset.card_compl, Fintype.card_fin] using sum_neighbourChoices_weight n A z
   rw [hinner]
   rw [← Finset.sum_fiberwise_of_maps_to (t := Finset.range (n + 1)) (g := Finset.card)
     (fun A _ => Finset.mem_range.mpr (Nat.lt_succ_of_le (by
