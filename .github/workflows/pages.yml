@@ -9,6 +9,15 @@ on:
       - ".github/scripts/**"
       - ".github/ISSUE_TEMPLATE/session-goal.yml"
       - ".github/workflows/pages.yml"
+  # The same checks before a merge, without a deploy.
+  pull_request:
+    branches: [main]
+    paths:
+      - "roadmaps/**"
+      - "goals/**"
+      - ".github/scripts/**"
+      - ".github/ISSUE_TEMPLATE/session-goal.yml"
+      - ".github/workflows/pages.yml"
   workflow_dispatch:
 
 permissions:
@@ -48,9 +57,11 @@ jobs:
           python .github/scripts/build_pages_blueprint.py --repo . --out _site
 
       - name: Setup Pages
+        if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v5
 
       - name: Upload Pages artifact
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site
@@ -58,6 +69,7 @@ jobs:
   deploy:
     name: Deploy to GitHub Pages
     needs: build
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
