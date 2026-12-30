@@ -502,7 +502,7 @@ assert_pure_kernel
 
 /--
 info: PhysProof.neural_extends_bf_gap_detection_unconditional: unused _hn, _hR
-1 of 46 _unconditional theorems flagged
+1 of 47 _unconditional theorems flagged
 -/
 #guard_msgs (whitespace := lax) in
 #probe_unconditional
