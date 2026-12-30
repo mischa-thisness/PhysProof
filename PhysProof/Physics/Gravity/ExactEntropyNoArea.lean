@@ -1,6 +1,6 @@
 import PhysProof.Physics.Gravity.PlateEntropy
 
-/-! Exact Rules Leave No Area Term — If entropy obeys Casini's rules exactly at every size, a layer holds only finite entropy per area, and what far plates share fades, all assumed, then plates have no entropy per area at all. -/
+/-! Exact Rules Leave No Area Term — If entropy obeys Casini's rules exactly at every size, one bound on entropy per area holds for all parts of a layer, and what far plates share fades, all assumed, plates have no entropy per area. -/
 
 open Set Filter Topology PhysProof.Gravity.BentSlices PhysProof.Gravity.ExactEntropyOneDimension
   PhysProof.Gravity.PlateEntropy
@@ -111,59 +111,33 @@ theorem no_area_term (hS : IsExactEntropyIn plates movingFrame S) (hε : 0 < ε)
     (τ := 0) (fun x y => by simp) hab]
   exact isAreaDensity_perArea hS (isRegion_Ioo a b)
 
+theorem isIntervals_Ioo {a b : ℝ} (hab : a < b) : IsIntervals 1 (Ioo a b) b := by
+  simpa using (IsIntervals.nil (a - 1)).cons (by linarith) hab
+
+theorem plates_share_everything (hS : IsExactEntropyIn plates movingFrame S) (hε : 0 < ε)
+    (h : FinitePerArea S ε K) : ∃ s, 0 ≤ s ∧ ∀ a b c d, a < b → b < c → c < d →
+      IsAreaDensity S (Ioo a b) s ∧ IsAreaDensity S (Ioo c d) s ∧
+        IsAreaDensity S (Ioo a b ∪ Ioo c d) s := by
+  obtain ⟨s, h0, hs⟩ := all_stacks_hold_the_same hS hε h
+  exact ⟨s, h0, fun a b c d hab hbc hcd => ⟨hs 0 _ _ (isIntervals_Ioo hab),
+    hs 0 _ _ (isIntervals_Ioo hcd), hs 1 _ _ ((isIntervals_Ioo hab).cons hbc hcd)⟩⟩
+
+theorem sharing_fades_iff (hS : IsExactEntropyIn plates movingFrame S) (hε : 0 < ε)
+    (h : FinitePerArea S ε K) :
+    PlateSharingFades S ↔ ∀ a b, a < b → IsAreaDensity S (Ioo a b) 0 := by
+  refine ⟨fun hf a b hab => no_area_term hS hε h hf hab, fun h0 δ hδ => ?_⟩
+  obtain ⟨s, -, hs⟩ := plates_share_everything hS hε h
+  obtain ⟨h1, h2, h3⟩ := hs 0 1 2 3 (by norm_num) (by norm_num) (by norm_num)
+  have h4 : s = 0 := h1.unique (h0 0 1 (by norm_num))
+  exact ⟨0, 1, 2, 3, s, s, s, by norm_num, by norm_num, by norm_num, h1, h2, h3, by linarith⟩
+
 end Plates
-
-open Classical in
-def oneSecret (A : Set (ℝ × ℝ)) : ℝ := if A.Nonempty then 1 else 0
-
-theorem oneSecret_nonneg (A : Set (ℝ × ℝ)) : 0 ≤ oneSecret A := by
-  unfold oneSecret
-  split_ifs <;> norm_num
-
-theorem oneSecret_of_nonempty {A : Set (ℝ × ℝ)} (h : A.Nonempty) : oneSecret A = 1 := ite_eq_left h
-
-theorem oneSecret_empty : oneSecret ∅ = 0 := ite_eq_right Set.not_nonempty_empty
-
-theorem oneSecret_image {T : Type*} (g : T → ℝ × ℝ) {g' : T → ℝ × ℝ} (A : Set T) :
-    oneSecret (g '' A) = oneSecret (g' '' A) := by
-  rcases A.eq_empty_or_nonempty with rfl | h
-  · rw [image_empty, image_empty]
-  · rw [oneSecret_of_nonempty (h.image g), oneSecret_of_nonempty (h.image g')]
-
-theorem isExactEntropy_oneSecret : IsExactEntropy oneSecret where
-  nonneg := oneSecret_nonneg
-  strongSubadditive τ v _ _ X Y _ _ := by
-    rcases X.eq_empty_or_nonempty with rfl | hX
-    · rw [empty_union, empty_inter, add_comm]
-    rcases Y.eq_empty_or_nonempty with rfl | hY
-    · rw [union_empty, inter_empty]
-    have h (Z : Set ℝ) (hZ : Z.Nonempty) : oneSecret (slice τ Z) = 1 :=
-      oneSecret_of_nonempty (hZ.image _)
-    rw [h X hX, h Y hY, h _ hX.inl]
-    rcases (X ∩ Y).eq_empty_or_nonempty with h0 | h0
-    · rw [h0, slice, image_empty, oneSecret_empty]
-      norm_num
-    · rw [h _ h0]
-  bending τ σ _ _ _ _ X _ _ := oneSecret_image _ X
-  shift a A := (oneSecret_image _ A).trans (congrArg oneSecret (image_id A))
-  boost η A := (oneSecret_image _ A).trans (congrArg oneSecret (image_id A))
-
-theorem fading_is_needed : IsExactEntropy oneSecret ∧ FiniteInside oneSecret 1 1 ∧
-    oneInterval oneSecret = 1 := by
-  refine ⟨isExactEntropy_oneSecret, fun X _ _ => ?_,
-    oneSecret_of_nonempty ((nonempty_Ioo.mpr one_pos).image _)⟩
-  unfold oneSecret
-  split_ifs <;> norm_num
-
-theorem finiteness_is_needed : IsExactEntropy edgeCount ∧ CorrelationsFade edgeCount ∧
-    oneInterval edgeCount = 2 :=
-  ⟨isExactEntropy_edgeCount, correlationsFade_edgeCount, edgeCount_interval one_pos⟩
 
 assert_no_sorry no_area_term
 assert_pure_kernel no_entropy_in_intervals
 assert_pure_kernel all_stacks_hold_the_same
 assert_pure_kernel no_area_term
-assert_pure_kernel fading_is_needed
-assert_pure_kernel finiteness_is_needed
+assert_pure_kernel plates_share_everything
+assert_pure_kernel sharing_fades_iff
 
 end PhysProof.Gravity.ExactEntropyNoArea
