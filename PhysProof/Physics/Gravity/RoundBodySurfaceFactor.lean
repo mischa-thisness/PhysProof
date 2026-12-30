@@ -987,7 +987,7 @@ private theorem cutPairs_cyl_tendsto {ε R h : ℝ} (hε : 0 < ε) (hR : 0 < R) 
       eventually_ge_atTop (ε / R)] with t ht hth htR
     have hth' : ε ≤ t * h := (div_le_iff₀ hh).mp hth
     have htR' : ε ≤ t * R := (div_le_iff₀ hR).mp htR
-    rw [grown_cyl ht, neighbourPairs, Fin.sum_univ_three, hc1_eq t, hc2 t ht hth']
+    rw [perSquare, grown_cyl ht, neighbourPairs, Fin.sum_univ_three, hc1_eq t, hc2 t ht hth']
     obtain ⟨h0l, h0u⟩ := hc0_bounds t ht htR'
   · rw [le_div_iff₀ (sq_pos_of_pos ht)]
     have e1 : ((2 * Real.pi * R ^ 2 + 8 * R * h) * ε - 8 * h * ε ^ 2 * t⁻¹) * t ^ 2 =
@@ -1118,7 +1118,7 @@ private theorem cutPairs_ball_tendsto {ε R : ℝ} (hε : 0 < ε) (hR : 0 < R) :
   all_goals
     filter_upwards [eventually_gt_atTop 0, eventually_ge_atTop (ε / R)] with t ht htR
     have htR' : ε ≤ t * R := (div_le_iff₀ hR).mp htR
-    rw [grown_ball_zero ht, neighbourPairs, Fin.sum_univ_three, hcoord_eq 0 t, hcoord_eq 1 t]
+    rw [perSquare, grown_ball_zero ht, neighbourPairs, Fin.sum_univ_three, hcoord_eq 0 t, hcoord_eq 1 t]
     obtain ⟨hl, hu⟩ := hc2_bounds t ht htR'
   · rw [le_div_iff₀ (sq_pos_of_pos ht)]
     have e1 : (6 * Real.pi * R ^ 2 * ε - (3 * Real.pi / 2) * ε ^ 3 * (t ^ 2)⁻¹) * t ^ 2 =
@@ -2956,9 +2956,6 @@ private theorem plane_cut_shared_limsup {s : Set Space → ℝ} {σ : ℝ}
         exact mem_iUnion.mpr ⟨i, le_antisymm (hyK i) hi⟩
       refine measure_mono_null hsub (measure_iUnion_null fun i => ?_)
       let w := R.symm (u i)
-      have hwn : w 0 ^ 2 + w 1 ^ 2 + w 2 ^ 2 = 1 := by
-        have h1 := norm_sq_eq_sum_coords w
-        rw [R.symm.norm_map, hu i, one_pow] at h1; linarith
       have hlin (y : Fin 2 → ℝ) :
           inner ℝ (R (WithLp.toLp 2 ![y 0, y 1, d])) (u i) = w 0 * y 0 + w 1 * y 1 + w 2 * d := by
         rw [← R.symm.inner_map_map, R.symm_apply_apply, inner_eq_sum_coords]
@@ -6196,7 +6193,7 @@ theorem ball_has_surface_factor_of_factor {s : Set Space → ℝ} {ε σ : ℝ} 
     have hr : 0 < rIn n := mul_pos (mul_pos hR hca) hcb
     have hbdd : Bornology.IsBounded (polySet (sphereNormal n n) (sphereC (rIn n))) :=
       Metric.isBounded_ball.subset
-        (spherePoly_subset_ball (by omega) hn hr (by dsimp only [rIn]; ring))
+        (spherePoly_subset_ball (R' := R) (by omega) hn hr (by dsimp only [rIn]; ring))
     exact polytope_has_surface_factor_of_factor hs hrot hnull hε hshare hη hblk
       (sphereNormal_unit n n) (sphereNormal_inj (by omega) (by omega)) hbdd
   have hh_ten : ∀ᶠ n in atTop,
@@ -6509,13 +6506,13 @@ theorem axis_rules_fail_on_round_bodies {ε R h : ℝ} (hε : 0 < ε) (hR : 0 < 
       (𝓝 ((2 * Real.pi * R ^ 2 + 8 * R * h) * ε)) := by
     refine (cutPairs_cyl_tendsto hε hR hh).congr' ?_
     filter_upwards [eventually_gt_atTop 0] with t ht
-    rw [perSquare, hat (measurableSet_grown' ht (measurableSet_cyl R h))
+    rw [perSquare, perSquare, hat (measurableSet_grown' ht (measurableSet_cyl R h))
       (isBounded_grown' t (isBounded_cyl hR hh))]
   have htenBall : Tendsto (perSquare (atRest (repairedAxisRegion ε)) (Metric.ball (0 : Space) R))
       atTop (𝓝 (6 * Real.pi * R ^ 2 * ε)) := by
     refine (cutPairs_ball_tendsto hε hR).congr' ?_
     filter_upwards [eventually_gt_atTop 0] with t ht
-    rw [perSquare, hat (measurableSet_grown' ht Metric.isOpen_ball.measurableSet)
+    rw [perSquare, perSquare, hat (measurableSet_grown' ht Metric.isOpen_ball.measurableSet)
       (isBounded_grown' t Metric.isBounded_ball)]
   have hnotrot : ¬ RotationInvariant (atRest (repairedAxisRegion ε)) := fun hrot => by
     have hball := ball_has_surface_factor_of_factor hreg hrot hnull hε hshare tendsto_const_nhds
