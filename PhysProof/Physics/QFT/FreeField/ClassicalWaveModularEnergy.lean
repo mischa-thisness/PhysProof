@@ -737,12 +737,37 @@ theorem hasDerivAt_classicalWave_weyl_characteristic (m : ℝ) (hm : 0 < m)
   simp
 
 theorem canonical_segal_commutator_eq_unit_pauliJordan (m : ℝ) (hm : 0 < m)
-    (f g : SchwartzSpace4) :
-    canonicalWaveScale ^ 2 *
-        (2 * (inner ℂ (massShellRestriction m hm f) (massShellRestriction m hm g)).im) =
-      (1 / (2 * Real.pi)) * PauliJordan.distribution m hm (PauliJordan.correlation f g) := by
-  rw [PauliJordan.distribution_correlation, canonicalWaveScale, div_pow, one_pow,
-    Real.sq_sqrt (by positivity)]
+    (f g : SchwartzSpace4) (Ψ : ScalarFockSpace m hm)
+    (hΨ : BoseFockSpace.hasFiniteParticles Ψ) :
+    BoseFockSpace.segalField (canonicalWaveScale • massShellRestriction m hm f)
+        (BoseFockSpace.segalField (canonicalWaveScale • massShellRestriction m hm g) Ψ) -
+      BoseFockSpace.segalField (canonicalWaveScale • massShellRestriction m hm g)
+        (BoseFockSpace.segalField (canonicalWaveScale • massShellRestriction m hm f) Ψ) =
+      (Complex.I *
+        (((1 / (2 * Real.pi)) *
+          PauliJordan.distribution m hm (PauliJordan.correlation f g) : ℝ) : ℂ)) • Ψ := by
+  let u : OneParticleSpace m hm := massShellRestriction m hm f
+  let v : OneParticleSpace m hm := massShellRestriction m hm g
+  change BoseFockSpace.segalField (canonicalWaveScale • u)
+      (BoseFockSpace.segalField (canonicalWaveScale • v) Ψ) -
+    BoseFockSpace.segalField (canonicalWaveScale • v)
+      (BoseFockSpace.segalField (canonicalWaveScale • u) Ψ) = _
+  rw [BoseFockSpace.segalField_commutator (canonicalWaveScale • u) (canonicalWaveScale • v) hΨ]
+  congr 1
+  rw [← Complex.coe_smul canonicalWaveScale u, ← Complex.coe_smul canonicalWaveScale v,
+    inner_smul_left, inner_smul_right, inner_smul_left, inner_smul_right, Complex.conj_ofReal]
+  have hdiff : inner ℂ u v - inner ℂ v u = (2 : ℂ) * Complex.I * ((inner ℂ u v).im : ℂ) := by
+    rw [← inner_conj_symm v u, Complex.sub_conj]
+    push_cast
+    ring
+  have hscale : (canonicalWaveScale : ℂ) ^ 2 = ((1 / (2 * Real.pi) : ℝ) : ℂ) := by
+    exact_mod_cast (by
+      rw [canonicalWaveScale, div_pow, one_pow, Real.sq_sqrt (by positivity)] :
+        canonicalWaveScale ^ 2 = 1 / (2 * Real.pi))
+  rw [PauliJordan.distribution_correlation]
+  push_cast at hscale ⊢
+  linear_combination (canonicalWaveScale : ℂ) ^ 2 * hdiff +
+    Complex.I * (2 * ((inner ℂ u v).im : ℂ)) * hscale
 
 end WeylNormalization
 
@@ -853,22 +878,31 @@ end PoincareAndCausalSupport
 
 section SchwartzSlicesAndCauchyData
 
+private def invTwoOmega (m : ℝ) (hm : 0 < m) (p : PauliJordan.Momentum) : ℝ :=
+  1 / (2 * onShellEnergy m hm p)
+
+private def coordDivOmega (m : ℝ) (hm : 0 < m) (j : Fin 3) (p : PauliJordan.Momentum) : ℝ :=
+  p j / onShellEnergy m hm p
+
+private def massDivOmega (m : ℝ) (hm : 0 < m) (p : PauliJordan.Momentum) : ℝ :=
+  m / onShellEnergy m hm p
+
 private theorem massShellInverseEnergy_hasTemperateGrowth (m : ℝ) (hm : 0 < m) :
     Function.HasTemperateGrowth (fun p : PauliJordan.Momentum =>
-      ((1 / (2 * onShellEnergy m hm p) : ℝ) : ℂ)) := by
+      (invTwoOmega m hm p : ℂ)) := by
   have hreal : Function.HasTemperateGrowth (fun p : PauliJordan.Momentum =>
-      1 / (2 * onShellEnergy m hm p)) := by
-    have heq : (fun p : PauliJordan.Momentum => 1 / (2 * onShellEnergy m hm p)) =
+      invTwoOmega m hm p) := by
+    have heq : (fun p : PauliJordan.Momentum => invTwoOmega m hm p) =
         fun p => (1 / (2 * m)) *
           ((fun x : PauliJordan.Momentum => (1 + ‖x‖ ^ 2) ^ (-(1 / 2 : ℝ))) (m⁻¹ • p)) := by
       funext p
+      dsimp only [invTwoOmega]
       have hω : onShellEnergy m hm p = m * Real.sqrt (1 + ‖m⁻¹ • p‖ ^ 2) := by
         simp only [onShellEnergy, norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hm.le)]
         rw [show ‖p‖ ^ 2 + m ^ 2 = m ^ 2 * (1 + (m⁻¹ * ‖p‖) ^ 2) from by
           rw [mul_pow, inv_pow]; field_simp; ring]
         rw [Real.sqrt_mul (by positivity : (0 : ℝ) ≤ m ^ 2), Real.sqrt_sq hm.le]
       have hsqrt_pos : 0 < Real.sqrt (1 + ‖m⁻¹ • p‖ ^ 2) := Real.sqrt_pos.mpr (by positivity)
-      dsimp only
       rw [hω, Real.rpow_neg (by positivity), ← Real.sqrt_eq_rpow]
       field_simp [hm.ne', hsqrt_pos.ne']
     rw [heq]
@@ -883,9 +917,10 @@ private theorem massShellInverseEnergy_hasTemperateGrowth (m : ℝ) (hm : 0 < m)
 private theorem massShellInverseEnergyMultiplier_apply (m : ℝ) (hm : 0 < m)
     (g : SchwartzMap PauliJordan.Momentum ℂ) (p : PauliJordan.Momentum) :
     massShellInverseEnergyMultiplier m hm g p =
-      ((1 / (2 * onShellEnergy m hm p) : ℝ) : ℂ) * g p := by
-  rw [massShellInverseEnergyMultiplier,
-    SchwartzMap.smulLeftCLM_apply_apply (massShellInverseEnergy_hasTemperateGrowth m hm)]
+      (invTwoOmega m hm p : ℂ) * g p := by
+  change (SchwartzMap.smulLeftCLM ℂ (fun q : PauliJordan.Momentum => (invTwoOmega m hm q : ℂ)))
+      g p = _
+  rw [SchwartzMap.smulLeftCLM_apply_apply (massShellInverseEnergy_hasTemperateGrowth m hm)]
   rfl
 
 private theorem inner_spacetimePoint_massShellEmbed (m : ℝ) (hm : 0 < m)
@@ -947,7 +982,7 @@ private theorem classicalWavePhi0Hat_apply (m : ℝ) (hm : 0 < m) (f : SchwartzS
     (p : PauliJordan.Momentum) :
     classicalWavePhi0Hat m hm f p =
       (-Complex.I * (canonicalWaveScale : ℂ)) *
-        ((1 / (2 * onShellEnergy m hm p) : ℝ) : ℂ) *
+        (invTwoOmega m hm p : ℂ) *
         (starRingEnd ℂ (massShellRestrictionFn m hm f p) -
           massShellRestrictionFn m hm f (-p)) := by
   simp only [classicalWavePhi0Hat, smul_apply, smul_eq_mul,
@@ -968,7 +1003,7 @@ private theorem classicalWavePhi0Hat_neg (m : ℝ) (hm : 0 < m) (f : SchwartzSpa
     classicalWavePhi0Hat m hm f (-p) = starRingEnd ℂ (classicalWavePhi0Hat m hm f p) := by
   have hω : onShellEnergy m hm (-p) = onShellEnergy m hm p := by
     simp [onShellEnergy]
-  simp only [classicalWavePhi0Hat_apply, hω, neg_neg, map_mul, map_sub, map_neg,
+  simp only [classicalWavePhi0Hat_apply, invTwoOmega, hω, neg_neg, map_mul, map_sub, map_neg,
     Complex.conj_I, Complex.conj_ofReal, RingHomCompTriple.comp_apply,
     RingHom.id_apply]
   ring
@@ -1083,7 +1118,8 @@ private theorem classicalWaveSliceZero_apply (m : ℝ) (hm : 0 < m)
         classicalWaveFourier, PauliJordan.integral_massShell_eq_density]
       refine integral_congr_ae (Filter.Eventually.of_forall fun p => ?_)
       dsimp only
-      rw [smul_eq_mul, massShellInverseEnergyMultiplier_apply, classicalWaveFconj_apply,
+      rw [smul_eq_mul, massShellInverseEnergyMultiplier_apply, invTwoOmega,
+        classicalWaveFconj_apply,
         inner_spacetimePoint_massShellEmbed, zero_mul, zero_add, real_inner_comm x p,
         Complex.real_smul]
       ring
@@ -1104,7 +1140,8 @@ private theorem classicalWaveSliceZero_apply (m : ℝ) (hm : 0 < m)
       refine integral_congr_ae (Filter.Eventually.of_forall fun p => ?_)
       dsimp only
       have hω : onShellEnergy m hm (-p) = onShellEnergy m hm p := by simp [onShellEnergy]
-      rw [smul_eq_mul, massShellInverseEnergyMultiplier_apply, classicalWaveFneg_apply, hω, neg_neg,
+      rw [smul_eq_mul, massShellInverseEnergyMultiplier_apply, invTwoOmega,
+        classicalWaveFneg_apply, hω, neg_neg,
         inner_spacetimePoint_massShellEmbed, zero_mul, zero_add, real_inner_comm p x,
         Complex.real_smul]
       simp only [map_mul, ← Complex.exp_conj, Complex.conj_ofReal, Complex.conj_I,
@@ -1825,7 +1862,7 @@ theorem classicalWave_eq_generalClassicalSolution (m : ℝ) (hm : 0 < m)
     refine integral_congr_ae (Filter.Eventually.of_forall fun p => ?_)
     dsimp only
     rw [PauliJordan.timeMultiplier_apply, PauliJordan.spatialInverseFourier_reflectedTranslation,
-      hp1 p, hp2 p, classicalWavePhi0Hat_apply, classicalWavePi0Hat_apply,
+      hp1 p, hp2 p, classicalWavePhi0Hat_apply, invTwoOmega, classicalWavePi0Hat_apply,
       inner_spacetimePoint_massShellEmbed]
     have hexp :
         PauliJordan.timePhase m hm t p * (Real.fourierChar (inner ℝ x p) : ℂ) =
@@ -2432,8 +2469,8 @@ private theorem canonicalWaveScale_sq : canonicalWaveScale ^ 2 = 1 / (2 * Real.p
 private theorem integral_massShell_real_eq_density (m : ℝ) (hm : 0 < m)
     (g : PauliJordan.Momentum → ℝ) :
     (∫ p : PauliJordan.Momentum, g p ∂(massShellMeasure m hm)) =
-      ∫ p : PauliJordan.Momentum, (1 / (2 * onShellEnergy m hm p)) * g p := by
-  unfold massShellMeasure
+      ∫ p : PauliJordan.Momentum, invTwoOmega m hm p * g p := by
+  unfold massShellMeasure invTwoOmega
   have hm_meas : Measurable (fun p : PauliJordan.Momentum =>
       ENNReal.ofReal (1 / (2 * onShellEnergy m hm p))) :=
     Measurable.ennreal_ofReal (measurable_const.div
@@ -2621,7 +2658,7 @@ private def classicalWaveMassHat (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) :
 private theorem classicalWaveGradHat_apply (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4)
     (j : Fin 3) (p : PauliJordan.Momentum) :
     classicalWaveGradHat m hm f j p =
-      (((canonicalWaveScale * Real.pi * (p j / onShellEnergy m hm p) : ℝ) : ℂ)) *
+      (((canonicalWaveScale * Real.pi * coordDivOmega m hm j p : ℝ) : ℂ)) *
         (starRingEnd ℂ (massShellRestrictionFn m hm f p) -
           massShellRestrictionFn m hm f (-p)) := by
   have htg : (fun q : PauliJordan.Momentum =>
@@ -2631,7 +2668,7 @@ private theorem classicalWaveGradHat_apply (m : ℝ) (hm : 0 < m) (f : SchwartzS
     simpa only [one_mul, conj_trivial] using EuclideanSpace.inner_single_right j (1 : ℝ) p
   simp only [classicalWaveGradHat, smul_apply,
     SchwartzMap.smulLeftCLM_apply_apply htg, hi, classicalWavePhi0Hat_apply,
-    smul_eq_mul, Complex.real_smul]
+    invTwoOmega, coordDivOmega, smul_eq_mul, Complex.real_smul]
   have hω : (onShellEnergy m hm p : ℂ) ≠ 0 :=
     Complex.ofReal_ne_zero.mpr (onShellEnergy_pos m hm p).ne'
   push_cast
@@ -2656,11 +2693,11 @@ private theorem classicalWaveMassHat_apply (m : ℝ) (hm : 0 < m) (f : SchwartzS
     (p : PauliJordan.Momentum) :
     classicalWaveMassHat m hm f p =
       (-Complex.I) *
-        (((canonicalWaveScale * Real.pi * (m / onShellEnergy m hm p) : ℝ) : ℂ)) *
+        (((canonicalWaveScale * Real.pi * massDivOmega m hm p : ℝ) : ℂ)) *
         (starRingEnd ℂ (massShellRestrictionFn m hm f p) -
           massShellRestrictionFn m hm f (-p)) := by
   simp only [classicalWaveMassHat, smul_apply, smul_eq_mul,
-    classicalWavePhi0Hat_apply]
+    classicalWavePhi0Hat_apply, invTwoOmega, massDivOmega]
   have hω : (onShellEnergy m hm p : ℂ) ≠ 0 :=
     Complex.ofReal_ne_zero.mpr (onShellEnergy_pos m hm p).ne'
   push_cast
@@ -2803,7 +2840,8 @@ theorem classicalWave_totalEnergy_eq_massShell (m : ℝ) (hm : 0 < m)
     dsimp only
     rw [classicalWavePi0Hat_apply, classicalWaveGradHat_apply, classicalWaveGradHat_apply,
       classicalWaveGradHat_apply, classicalWaveMassHat_apply]
-    simp only [norm_mul, norm_neg, Complex.norm_I, one_mul, Complex.norm_real, Real.norm_eq_abs]
+    simp only [coordDivOmega, massDivOmega, norm_mul, norm_neg, Complex.norm_I, one_mul,
+      Complex.norm_real, Real.norm_eq_abs]
     have hdisp : (p 0 / onShellEnergy m hm p) ^ 2 + (p 1 / onShellEnergy m hm p) ^ 2 +
         (p 2 / onShellEnergy m hm p) ^ 2 + (m / onShellEnergy m hm p) ^ 2 = 1 := by
       have hωsq := onShellEnergy_sq m hm p
@@ -2878,6 +2916,7 @@ theorem classicalWave_totalEnergy_eq (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4)
       wedgeShiftEnergyFlux m hm ![0, 1, 0, 0] f := by
   rw [classicalWave_totalEnergy_eq_massShell, wedgeShiftEnergyFlux,
     integral_massShell_real_eq_density]
+  simp_rw [invTwoOmega]
   have hfun : (fun p : PauliJordan.Momentum =>
       (1 / (2 * onShellEnergy m hm p)) *
         ((![0, 1, 0, 0] (1 : Fin 4) * onShellEnergy m hm p + ![0, 1, 0, 0] (0 : Fin 4) * p 0) *
@@ -2913,7 +2952,7 @@ theorem classicalWave_totalMomentum_eq (m : ℝ) (hm : 0 < m) (f : SchwartzSpace
       (starRingEnd ℂ (classicalWavePi0Hat m hm f p) * classicalWaveGradHat m hm f 0 p).re =
         (canonicalWaveScale * Real.pi) ^ 2 * (p 0 / onShellEnergy m hm p) *
           (‖massShellRestrictionFn m hm f p‖ ^ 2 - ‖massShellRestrictionFn m hm f (-p)‖ ^ 2) := by
-    rw [classicalWavePi0Hat_apply, classicalWaveGradHat_apply]
+    rw [classicalWavePi0Hat_apply, classicalWaveGradHat_apply, coordDivOmega]
     set a : ℂ := starRingEnd ℂ (massShellRestrictionFn m hm f p)
     set b : ℂ := massShellRestrictionFn m hm f (-p)
     have hmul :
@@ -3013,6 +3052,7 @@ theorem classicalWave_totalMomentum_eq (m : ℝ) (hm : 0 < m) (f : SchwartzSpace
         (2 * ∫ p : PauliJordan.Momentum,
           (p 0 / onShellEnergy m hm p) * ‖massShellRestrictionFn m hm f p‖ ^ 2) from hcomb]
   rw [wedgeShiftEnergyFlux, integral_massShell_real_eq_density]
+  simp_rw [invTwoOmega]
   have hrhs_fn : (fun p : PauliJordan.Momentum =>
       (1 / (2 * onShellEnergy m hm p)) *
         ((![1, 0, 0, 0] (1 : Fin 4) * onShellEnergy m hm p + ![1, 0, 0, 0] (0 : Fin 4) * p 0) *
@@ -3445,14 +3485,14 @@ private theorem boost_stressEnergy_pointwise_im (m : ℝ) (hm : 0 < m)
   have hg_im (j : Fin 3) := im_conj_mul_fderiv_real_mul (classicalWaveGradHat m hm f j) hminus
     1 hc1 (fun q => canonicalWaveScale * Real.pi * (q j / onShellEnergy m hm q)) p (hg_diff j)
     (fun q => by
-      rw [classicalWaveGradHat_apply, one_mul]
+      rw [classicalWaveGradHat_apply, coordDivOmega, one_mul]
       simp only [hminus, sub_apply, A, B, classicalWaveFconj_apply,
         classicalWaveFneg_apply])
   have hm_im := im_conj_mul_fderiv_real_mul (classicalWaveMassHat m hm f) hminus
     (-Complex.I) hcI (fun q => canonicalWaveScale * Real.pi * (m / onShellEnergy m hm q)) p
     hm_diff
     (fun q => by
-      rw [classicalWaveMassHat_apply]
+      rw [classicalWaveMassHat_apply, massDivOmega]
       simp only [hminus, sub_apply, A, B, classicalWaveFconj_apply,
         classicalWaveFneg_apply])
   rw [hpi_im, hg_im 0, hg_im 1, hg_im 2, hm_im]
@@ -4159,7 +4199,8 @@ assert_statement_coupled classicalWave_weyl_characteristic
 assert_statement_coupled hasDerivAt_classicalWave_weyl_characteristic
   [wedgeWeylState, BoseFockSpace.segalUnitaryGroup, massShellRestriction, classicalWave]
 assert_statement_coupled canonical_segal_commutator_eq_unit_pauliJordan
-  [canonicalWaveScale, massShellRestriction, PauliJordan.distribution, PauliJordan.correlation]
+  [BoseFockSpace.segalField, BoseFockSpace.hasFiniteParticles, canonicalWaveScale,
+    massShellRestriction, PauliJordan.distribution, PauliJordan.correlation]
 assert_statement_coupled classicalWave_poincareActTestFn
   [classicalWave, poincareActTestFn, sl2c_to_lorentz]
 assert_statement_coupled classicalWave_poincareActTestFn_inv
