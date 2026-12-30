@@ -300,22 +300,25 @@ theorem factor_pos_of_shared (hs : IsBlockEntropy s) (hε : 0 < ε) (hf : ShareF
 
 end
 
-theorem entropy_has_positive_factor {S : Set (Fin 4 → ℝ) → ℝ≥0∞} {ε : ℝ} {S₀ : ℝ≥0∞}
+theorem factor_positive_iff_some_entropy {S : Set (Fin 4 → ℝ) → ℝ≥0∞} {ε : ℝ} {S₀ : ℝ≥0∞}
     {η : ℝ → ℝ} (hε : 0 < ε) (hS₀ : S₀ ≠ ⊤) (hcell : ∀ Γ, IsCellEntropyUpTo S ε S₀ Γ)
     (hquantum : IsBlockEntropy (atRest S)) (hshare : ShareFadesAcross (atRest S) ε η)
-    (hη : Tendsto η atTop (𝓝 0)) (hturn : SameInAllDirections (atRest S))
-    (hsome : ∃ X ∈ blocks, 0 < atRest S X) :
-    ∃ σ, 0 < σ ∧ σ ≤ 8 / ε ^ 2 * S₀.toReal ∧ HasSurfaceFactor (atRest S) σ := by
+    (hη : Tendsto η atTop (𝓝 0)) (hturn : SameInAllDirections (atRest S)) :
+    ∃ σ ≤ 8 / ε ^ 2 * S₀.toReal, HasSurfaceFactor (atRest S) σ ∧
+      (0 < σ ↔ ∃ X ∈ blocks, 0 < atRest S X) ∧
+        IsLeast {k | ∀ (L : Fin 3 → ℝ) (g : ℝ), (∀ j, ε ≤ L j) → ε ≤ g →
+          atRest S (box L) ≤ (k + |η g| / 2) * wallArea fun j => L j + g} σ := by
   obtain ⟨σ, -, h1, h2⟩ := entropy_has_factor hε hS₀ hcell hquantum hshare hη hturn
-  exact ⟨σ, (factor_pos_iff hquantum hε hshare hη h2).mpr hsome, h1, h2⟩
+  exact ⟨σ, h1, h2, factor_pos_iff hquantum hε hshare hη h2,
+    factor_isLeast hquantum hε hshare hη h2⟩
 
-assert_no_sorry entropy_has_positive_factor
+assert_no_sorry factor_positive_iff_some_entropy
 assert_pure_kernel box_le
 assert_pure_kernel box_le_wallArea
 assert_pure_kernel factor_isLeast
 assert_pure_kernel factor_eq_zero_iff
 assert_pure_kernel factor_pos_iff
 assert_pure_kernel factor_pos_of_shared
-assert_pure_kernel entropy_has_positive_factor
+assert_pure_kernel factor_positive_iff_some_entropy
 
 end PhysProof.Gravity.PositiveSurfaceFactor
