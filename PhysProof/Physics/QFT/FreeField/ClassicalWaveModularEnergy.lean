@@ -853,65 +853,1148 @@ end PoincareAndCausalSupport
 
 section SchwartzSlicesAndCauchyData
 
+private theorem massShellInverseEnergy_hasTemperateGrowth (m : ℝ) (hm : 0 < m) :
+    Function.HasTemperateGrowth (fun p : PauliJordan.Momentum =>
+      ((1 / (2 * onShellEnergy m hm p) : ℝ) : ℂ)) := by
+  have hreal : Function.HasTemperateGrowth (fun p : PauliJordan.Momentum =>
+      1 / (2 * onShellEnergy m hm p)) := by
+    have heq : (fun p : PauliJordan.Momentum => 1 / (2 * onShellEnergy m hm p)) =
+        fun p => (1 / (2 * m)) *
+          ((fun x : PauliJordan.Momentum => (1 + ‖x‖ ^ 2) ^ (-(1 / 2 : ℝ))) (m⁻¹ • p)) := by
+      funext p
+      have hω : onShellEnergy m hm p = m * Real.sqrt (1 + ‖m⁻¹ • p‖ ^ 2) := by
+        simp only [onShellEnergy, norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hm.le)]
+        rw [show ‖p‖ ^ 2 + m ^ 2 = m ^ 2 * (1 + (m⁻¹ * ‖p‖) ^ 2) from by
+          rw [mul_pow, inv_pow]; field_simp; ring]
+        rw [Real.sqrt_mul (by positivity : (0 : ℝ) ≤ m ^ 2), Real.sqrt_sq hm.le]
+      have hsqrt_pos : 0 < Real.sqrt (1 + ‖m⁻¹ • p‖ ^ 2) := Real.sqrt_pos.mpr (by positivity)
+      dsimp only
+      rw [hω, Real.rpow_neg (by positivity), ← Real.sqrt_eq_rpow]
+      field_simp [hm.ne', hsqrt_pos.ne']
+    rw [heq]
+    have hcomp : Function.HasTemperateGrowth
+        ((fun x : PauliJordan.Momentum => (1 + ‖x‖ ^ 2) ^ (-(1 / 2 : ℝ))) ∘
+          (fun p : PauliJordan.Momentum => m⁻¹ • p)) :=
+      (Function.hasTemperateGrowth_one_add_norm_sq_rpow PauliJordan.Momentum (-(1 / 2 : ℝ))).comp
+        ((m⁻¹ • ContinuousLinearMap.id ℝ PauliJordan.Momentum).hasTemperateGrowth)
+    exact (Function.HasTemperateGrowth.const (1 / (2 * m))).mul hcomp
+  exact Complex.ofRealCLM.hasTemperateGrowth.comp hreal
+
+private theorem massShellInverseEnergyMultiplier_apply (m : ℝ) (hm : 0 < m)
+    (g : SchwartzMap PauliJordan.Momentum ℂ) (p : PauliJordan.Momentum) :
+    massShellInverseEnergyMultiplier m hm g p =
+      ((1 / (2 * onShellEnergy m hm p) : ℝ) : ℂ) * g p := by
+  rw [massShellInverseEnergyMultiplier,
+    SchwartzMap.smulLeftCLM_apply_apply (massShellInverseEnergy_hasTemperateGrowth m hm)]
+  rfl
+
+private theorem inner_spacetimePoint_massShellEmbed (m : ℝ) (hm : 0 < m)
+    (t : ℝ) (x p : PauliJordan.Momentum) :
+    inner ℝ (WithLp.toLp 2 (spacetimePoint t x)) (massShellEmbed m hm p) =
+      t * onShellEnergy m hm p + inner ℝ x p := by
+  rw [PiLp.inner_apply, PiLp.inner_apply]
+  simp only [Fin.sum_univ_four, Fin.sum_univ_three, RCLike.inner_apply, conj_trivial]
+  change onShellEnergy m hm p * t + p 0 * x 0 + p 1 * x 1 + p 2 * x 2 =
+    t * onShellEnergy m hm p + (p 0 * x 0 + p 1 * x 1 + p 2 * x 2)
+  ring
+
+private theorem spacetimePoint_zero_sub_timeSingle (t : ℝ) (x : PauliJordan.Momentum) :
+    spacetimePoint 0 x - (Pi.single (0 : Fin 4) (-t) : MinkowskiSpace) = spacetimePoint t x := by
+  ext a
+  fin_cases a <;> simp [spacetimePoint]
+
+private theorem poincareActTestFn_timeZero (f : SchwartzSpace4) :
+    poincareActTestFn ((Pi.single (0 : Fin 4) (-(0 : ℝ)) : MinkowskiSpace), (1 : SL2C)) f = f := by
+  ext x
+  rw [poincareActTestFn_timeTranslation_apply]
+  simp
+
+private def classicalWaveFconj (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) :
+    SchwartzMap PauliJordan.Momentum ℂ :=
+  SchwartzMap.postcompCLM Complex.conjCLE.toContinuousLinearMap
+    (massShellRestrictionSchwartz m hm f)
+
+private def classicalWaveFneg (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) :
+    SchwartzMap PauliJordan.Momentum ℂ :=
+  SchwartzMap.compCLMOfContinuousLinearEquiv ℂ
+    (LinearIsometryEquiv.neg ℝ (E := PauliJordan.Momentum)).toContinuousLinearEquiv
+    (massShellRestrictionSchwartz m hm f)
+
+private def classicalWavePhi0Hat (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) :
+    SchwartzMap PauliJordan.Momentum ℂ :=
+  (-Complex.I * (canonicalWaveScale : ℂ)) •
+    massShellInverseEnergyMultiplier m hm
+      (classicalWaveFconj m hm f - classicalWaveFneg m hm f)
+
+private def classicalWavePi0Hat (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) :
+    SchwartzMap PauliJordan.Momentum ℂ :=
+  ((canonicalWaveScale * Real.pi : ℝ) : ℂ) •
+    (classicalWaveFconj m hm f + classicalWaveFneg m hm f)
+
+private theorem classicalWaveFconj_apply (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4)
+    (p : PauliJordan.Momentum) :
+    classicalWaveFconj m hm f p = starRingEnd ℂ (massShellRestrictionFn m hm f p) := by
+  change starRingEnd ℂ (massShellRestrictionSchwartz m hm f p) = _
+  rw [massShellRestrictionSchwartz_eq]
+
+private theorem classicalWaveFneg_apply (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4)
+    (p : PauliJordan.Momentum) :
+    classicalWaveFneg m hm f p = massShellRestrictionFn m hm f (-p) := by
+  change massShellRestrictionSchwartz m hm f (-p) = _
+  rw [massShellRestrictionSchwartz_eq]
+
+private theorem classicalWavePhi0Hat_apply (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4)
+    (p : PauliJordan.Momentum) :
+    classicalWavePhi0Hat m hm f p =
+      (-Complex.I * (canonicalWaveScale : ℂ)) *
+        ((1 / (2 * onShellEnergy m hm p) : ℝ) : ℂ) *
+        (starRingEnd ℂ (massShellRestrictionFn m hm f p) -
+          massShellRestrictionFn m hm f (-p)) := by
+  simp only [classicalWavePhi0Hat, smul_apply, smul_eq_mul,
+    massShellInverseEnergyMultiplier_apply, sub_apply,
+    classicalWaveFconj_apply, classicalWaveFneg_apply, mul_assoc]
+
+private theorem classicalWavePi0Hat_apply (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4)
+    (p : PauliJordan.Momentum) :
+    classicalWavePi0Hat m hm f p =
+      ((canonicalWaveScale * Real.pi : ℝ) : ℂ) *
+        (starRingEnd ℂ (massShellRestrictionFn m hm f p) +
+          massShellRestrictionFn m hm f (-p)) := by
+  simp only [classicalWavePi0Hat, smul_apply, smul_eq_mul,
+    add_apply, classicalWaveFconj_apply, classicalWaveFneg_apply]
+
+private theorem classicalWavePhi0Hat_neg (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4)
+    (p : PauliJordan.Momentum) :
+    classicalWavePhi0Hat m hm f (-p) = starRingEnd ℂ (classicalWavePhi0Hat m hm f p) := by
+  have hω : onShellEnergy m hm (-p) = onShellEnergy m hm p := by
+    simp [onShellEnergy]
+  simp only [classicalWavePhi0Hat_apply, hω, neg_neg, map_mul, map_sub, map_neg,
+    Complex.conj_I, Complex.conj_ofReal, RingHomCompTriple.comp_apply,
+    RingHom.id_apply]
+  ring
+
+private theorem classicalWavePi0Hat_neg (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4)
+    (p : PauliJordan.Momentum) :
+    classicalWavePi0Hat m hm f (-p) = starRingEnd ℂ (classicalWavePi0Hat m hm f p) := by
+  simp only [classicalWavePi0Hat_apply, neg_neg, map_mul, map_add, Complex.conj_ofReal,
+    RingHomCompTriple.comp_apply, RingHom.id_apply]
+  ring
+
+private theorem fourierInv_eq_ofReal_re_of_hermitian
+    (G : SchwartzMap PauliJordan.Momentum ℂ)
+    (hG : ∀ p : PauliJordan.Momentum, G (-p) = starRingEnd ℂ (G p))
+    (x : PauliJordan.Momentum) :
+    ((fourierInv G x).re : ℂ) = fourierInv G x := by
+  have hconj : starRingEnd ℂ (fourierInv G x) = fourierInv G x := by
+    rw [SchwartzMap.fourierInv_coe, Real.fourierInv_eq']
+    simp_rw [smul_eq_mul]
+    rw [← integral_conj]
+    calc
+      ∫ p : PauliJordan.Momentum,
+          starRingEnd ℂ (Complex.exp ((2 * Real.pi * inner ℝ p x : ℝ) * Complex.I) * G p)
+        = ∫ p : PauliJordan.Momentum,
+            Complex.exp ((2 * Real.pi * inner ℝ (-p) x : ℝ) * Complex.I) * G (-p) := by
+          refine integral_congr_ae (Filter.Eventually.of_forall fun p => ?_)
+          dsimp only
+          simp only [map_mul, ← Complex.exp_conj, Complex.conj_ofReal, Complex.conj_I,
+            hG p, inner_neg_left]
+          congr 2
+          push_cast
+          ring
+      _ = ∫ p : PauliJordan.Momentum,
+            Complex.exp ((2 * Real.pi * inner ℝ p x : ℝ) * Complex.I) * G p :=
+          integral_neg_eq_self
+            (fun p : PauliJordan.Momentum =>
+              Complex.exp ((2 * Real.pi * inner ℝ p x : ℝ) * Complex.I) * G p)
+            volume
+  have him : (fourierInv G x).im = 0 := by
+    have h := congrArg Complex.im hconj
+    simp only [Complex.conj_im] at h
+    linarith
+  apply Complex.ext
+  · rfl
+  · exact him.symm
+
+private theorem ofReal_postcomp_re_fourierInv
+    (G : SchwartzMap PauliJordan.Momentum ℂ)
+    (hG : ∀ p : PauliJordan.Momentum, G (-p) = starRingEnd ℂ (G p)) :
+    SchwartzMap.postcompCLM Complex.ofRealCLM
+        (SchwartzMap.postcompCLM Complex.reCLM
+          (fourierInvCLM ℂ (SchwartzMap PauliJordan.Momentum ℂ) G)) =
+      fourierInv G := by
+  ext x
+  exact fourierInv_eq_ofReal_re_of_hermitian G hG x
+
+private theorem spatialInverseFourier_neg_of_hermitian
+    (G : SchwartzMap PauliJordan.Momentum ℂ)
+    (hG : ∀ p : PauliJordan.Momentum, G (-p) = starRingEnd ℂ (G p))
+    (p : PauliJordan.Momentum) :
+    PauliJordan.spatialInverseFourier
+        (SchwartzMap.postcompCLM Complex.reCLM
+          (fourierInvCLM ℂ (SchwartzMap PauliJordan.Momentum ℂ) G)) (-p) =
+      G p := by
+  change fourierInv
+    (SchwartzMap.postcompCLM Complex.ofRealCLM
+      (SchwartzMap.postcompCLM Complex.reCLM
+        (fourierInvCLM ℂ (SchwartzMap PauliJordan.Momentum ℂ) G))) (-p) = G p
+  rw [ofReal_postcomp_re_fourierInv G hG]
+  have h1 : fourierInv (fourierInv G) (-p) = fourier (fourierInv G) p := by
+    simp only [SchwartzMap.fourierInv_coe, SchwartzMap.fourier_coe, Real.fourierInv_eq',
+      Real.fourier_eq']
+    refine integral_congr_ae (Filter.Eventually.of_forall fun y => ?_)
+    dsimp only
+    simp only [inner_neg_right]
+    congr 2
+    push_cast
+    ring
+  rw [h1]
+  exact congrFun (congrArg DFunLike.coe (FourierTransform.fourier_fourierInv_eq G)) p
+
+private theorem classicalWaveSliceZero_eq (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) :
+    classicalWaveSliceZero m hm f =
+      SchwartzMap.postcompCLM Complex.reCLM
+        (fourierInvCLM ℂ (SchwartzMap PauliJordan.Momentum ℂ) (classicalWavePhi0Hat m hm f)) := rfl
+
+private theorem classicalWaveTimeDerivSliceZero_eq (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) :
+    classicalWaveTimeDerivSliceZero m hm f =
+      SchwartzMap.postcompCLM Complex.reCLM
+        (fourierInvCLM ℂ (SchwartzMap PauliJordan.Momentum ℂ) (classicalWavePi0Hat m hm f)) := rfl
+
+private theorem classicalWaveSliceZero_apply (m : ℝ) (hm : 0 < m)
+    (f : SchwartzSpace4) (x : PauliJordan.Momentum) :
+    classicalWaveSliceZero m hm f x = classicalWave m hm f (spacetimePoint 0 x) := by
+  have hphi_eq : fourierInv (classicalWavePhi0Hat m hm f) x =
+      ((classicalWave m hm f (spacetimePoint 0 x) : ℝ) : ℂ) := by
+    have hsplit : classicalWavePhi0Hat m hm f =
+        (-Complex.I * (canonicalWaveScale : ℂ)) •
+            massShellInverseEnergyMultiplier m hm (classicalWaveFconj m hm f) -
+          (-Complex.I * (canonicalWaveScale : ℂ)) •
+            massShellInverseEnergyMultiplier m hm (classicalWaveFneg m hm f) := by
+      ext p
+      simp only [classicalWavePhi0Hat, sub_apply, smul_apply, map_sub, smul_sub]
+    have hF1 : fourierInv
+        ((-Complex.I * (canonicalWaveScale : ℂ)) •
+          massShellInverseEnergyMultiplier m hm (classicalWaveFconj m hm f)) x =
+        (-Complex.I * (canonicalWaveScale : ℂ)) *
+          classicalWaveFourier m hm f (spacetimePoint 0 x) := by
+      rw [FourierTransform.fourierInv_smul, smul_apply, smul_eq_mul]
+      refine congrArg (fun z => (-Complex.I * (canonicalWaveScale : ℂ)) * z) ?_
+      rw [SchwartzMap.fourierInv_coe, Real.fourierInv_eq',
+        classicalWaveFourier, PauliJordan.integral_massShell_eq_density]
+      refine integral_congr_ae (Filter.Eventually.of_forall fun p => ?_)
+      dsimp only
+      rw [smul_eq_mul, massShellInverseEnergyMultiplier_apply, classicalWaveFconj_apply,
+        inner_spacetimePoint_massShellEmbed, zero_mul, zero_add, real_inner_comm x p,
+        Complex.real_smul]
+      ring
+    have hF2 : fourierInv
+        ((-Complex.I * (canonicalWaveScale : ℂ)) •
+          massShellInverseEnergyMultiplier m hm (classicalWaveFneg m hm f)) x =
+        (-Complex.I * (canonicalWaveScale : ℂ)) *
+          starRingEnd ℂ (classicalWaveFourier m hm f (spacetimePoint 0 x)) := by
+      rw [FourierTransform.fourierInv_smul, smul_apply, smul_eq_mul]
+      refine congrArg (fun z => (-Complex.I * (canonicalWaveScale : ℂ)) * z) ?_
+      rw [SchwartzMap.fourierInv_coe, Real.fourierInv_eq',
+        classicalWaveFourier, PauliJordan.integral_massShell_eq_density, ← integral_conj]
+      rw [← integral_neg_eq_self
+        (fun p : PauliJordan.Momentum =>
+          Complex.exp ((2 * Real.pi * inner ℝ p x : ℝ) * Complex.I) •
+            massShellInverseEnergyMultiplier m hm (classicalWaveFneg m hm f) p)
+        volume]
+      refine integral_congr_ae (Filter.Eventually.of_forall fun p => ?_)
+      dsimp only
+      have hω : onShellEnergy m hm (-p) = onShellEnergy m hm p := by simp [onShellEnergy]
+      rw [smul_eq_mul, massShellInverseEnergyMultiplier_apply, classicalWaveFneg_apply, hω, neg_neg,
+        inner_spacetimePoint_massShellEmbed, zero_mul, zero_add, real_inner_comm p x,
+        Complex.real_smul]
+      simp only [map_mul, ← Complex.exp_conj, Complex.conj_ofReal, Complex.conj_I,
+        Complex.conj_conj, inner_neg_left]
+      have hexp : ((2 * Real.pi * -inner ℝ p x : ℝ) : ℂ) * Complex.I =
+          ((2 * Real.pi * inner ℝ p x : ℝ) : ℂ) * -Complex.I := by push_cast; ring
+      rw [hexp]
+      ring
+    rw [hsplit, FourierTransform.fourierInv_sub, sub_apply, hF1, hF2]
+    set Z := classicalWaveFourier m hm f (spacetimePoint 0 x)
+    have hZ : Z - starRingEnd ℂ Z = 2 * (Z.im : ℂ) * Complex.I := by
+      rw [Complex.sub_conj]
+      push_cast
+      ring
+    calc
+      (-Complex.I * (canonicalWaveScale : ℂ)) * Z -
+          (-Complex.I * (canonicalWaveScale : ℂ)) * starRingEnd ℂ Z
+        = (-Complex.I * (canonicalWaveScale : ℂ)) * (Z - starRingEnd ℂ Z) := by ring
+      _ = (-Complex.I * (canonicalWaveScale : ℂ)) * (2 * (Z.im : ℂ) * Complex.I) := by rw [hZ]
+      _ = ((canonicalWaveScale * (2 * Z.im) : ℝ) : ℂ) := by
+          push_cast
+          calc
+            (-Complex.I * (canonicalWaveScale : ℂ)) * (2 * (Z.im : ℂ) * Complex.I)
+              = -(Complex.I ^ 2) * ((canonicalWaveScale : ℂ) * (2 * (Z.im : ℂ))) := by ring
+            _ = (canonicalWaveScale : ℂ) * (2 * (Z.im : ℂ)) := by rw [Complex.I_sq]; ring
+  rw [classicalWaveSliceZero_eq]
+  change (fourierInv (classicalWavePhi0Hat m hm f) x).re = _
+  rw [hphi_eq, Complex.ofReal_re]
+
+private theorem classicalWaveTimeDerivSliceZero_apply (m : ℝ) (hm : 0 < m)
+    (f : SchwartzSpace4) (x : PauliJordan.Momentum) :
+    classicalWaveTimeDerivSliceZero m hm f x =
+      CoordinateCurvature.pd 0 (classicalWave m hm f) (spacetimePoint 0 x) := by
+  set W : ℂ :=
+    ∫ p : PauliJordan.Momentum,
+      Complex.exp ((2 * Real.pi * inner ℝ p x : ℝ) * Complex.I) *
+        starRingEnd ℂ (massShellRestrictionFn m hm f p)
+  have hpi_eq : fourierInv (classicalWavePi0Hat m hm f) x =
+      ((canonicalWaveScale * Real.pi * (2 * W.re) : ℝ) : ℂ) := by
+    have hsplit : classicalWavePi0Hat m hm f =
+        ((canonicalWaveScale * Real.pi : ℝ) : ℂ) • classicalWaveFconj m hm f +
+          ((canonicalWaveScale * Real.pi : ℝ) : ℂ) • classicalWaveFneg m hm f := by
+      ext p
+      simp only [classicalWavePi0Hat, add_apply, smul_apply, smul_add]
+    have hF1 : fourierInv (classicalWaveFconj m hm f) x = W := by
+      rw [SchwartzMap.fourierInv_coe, Real.fourierInv_eq']
+      refine integral_congr_ae (Filter.Eventually.of_forall fun p => ?_)
+      dsimp only
+      rw [smul_eq_mul, classicalWaveFconj_apply]
+    have hF2 : fourierInv (classicalWaveFneg m hm f) x = starRingEnd ℂ W := by
+      rw [SchwartzMap.fourierInv_coe, Real.fourierInv_eq', ← integral_conj]
+      rw [← integral_neg_eq_self
+        (fun p : PauliJordan.Momentum =>
+          Complex.exp ((2 * Real.pi * inner ℝ p x : ℝ) * Complex.I) •
+            classicalWaveFneg m hm f p)
+        volume]
+      refine integral_congr_ae (Filter.Eventually.of_forall fun p => ?_)
+      dsimp only
+      rw [smul_eq_mul, classicalWaveFneg_apply, neg_neg]
+      simp only [map_mul, ← Complex.exp_conj, Complex.conj_ofReal, Complex.conj_I,
+        Complex.conj_conj, inner_neg_left]
+      congr 2
+      push_cast
+      ring
+    rw [hsplit, FourierTransform.fourierInv_add, FourierTransform.fourierInv_smul,
+      FourierTransform.fourierInv_smul, add_apply, smul_apply,
+      smul_apply, smul_eq_mul, smul_eq_mul, hF1, hF2]
+    have hW : W + starRingEnd ℂ W = 2 * (W.re : ℂ) := by
+      rw [Complex.add_conj]
+      push_cast
+      ring
+    calc
+      ((canonicalWaveScale * Real.pi : ℝ) : ℂ) * W +
+          ((canonicalWaveScale * Real.pi : ℝ) : ℂ) * starRingEnd ℂ W
+        = ((canonicalWaveScale * Real.pi : ℝ) : ℂ) * (W + starRingEnd ℂ W) := by ring
+      _ = ((canonicalWaveScale * Real.pi : ℝ) : ℂ) * (2 * (W.re : ℂ)) := by rw [hW]
+      _ = ((canonicalWaveScale * Real.pi * (2 * W.re) : ℝ) : ℂ) := by push_cast; ring
+  have hZ' : classicalWaveFourier m hm (PauliJordan.coordinateDeriv 0 f) (spacetimePoint 0 x) =
+      ((Real.pi : ℂ) * Complex.I) * W := by
+    rw [classicalWaveFourier, PauliJordan.integral_massShell_eq_density, ← integral_const_mul]
+    refine integral_congr_ae (Filter.Eventually.of_forall fun p => ?_)
+    dsimp only
+    rw [PauliJordan.restriction_coordinateDeriv, inner_spacetimePoint_massShellEmbed,
+      zero_mul, zero_add, real_inner_comm x p, Complex.real_smul]
+    have h0 : massShellEmbed m hm p 0 = onShellEnergy m hm p := rfl
+    rw [h0]
+    simp only [map_mul, map_neg, map_ofNat, Complex.conj_ofReal, Complex.conj_I]
+    have hω : (onShellEnergy m hm p : ℂ) ≠ 0 :=
+      Complex.ofReal_ne_zero.mpr (onShellEnergy_pos m hm p).ne'
+    push_cast
+    field_simp [hω]
+  rw [pd_classicalWave, classicalWave, hZ', classicalWaveTimeDerivSliceZero_eq]
+  change (fourierInv (classicalWavePi0Hat m hm f) x).re = _
+  rw [hpi_eq, Complex.ofReal_re]
+  simp only [Complex.mul_im, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
+    Complex.I_re, Complex.I_im, mul_zero, sub_zero, mul_one]
+  ring
+
 theorem classicalWaveSlice_apply (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4)
     (t : ℝ) (x : PauliJordan.Momentum) :
     classicalWaveSlice m hm f t x = classicalWave m hm f (spacetimePoint t x) := by
-  sorry
+  rw [classicalWaveSlice, classicalWaveSliceZero_apply, classicalWave_translate,
+    spacetimePoint_zero_sub_timeSingle]
 
 theorem classicalWaveTimeDerivSlice_apply (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4)
     (t : ℝ) (x : PauliJordan.Momentum) :
     classicalWaveTimeDerivSlice m hm f t x =
       CoordinateCurvature.pd 0 (classicalWave m hm f) (spacetimePoint t x) := by
-  sorry
+  rw [classicalWaveTimeDerivSlice, classicalWaveTimeDerivSliceZero_apply]
+  let v : MinkowskiSpace := Pi.single (0 : Fin 4) (-t)
+  have hfun : classicalWave m hm (poincareActTestFn (v, (1 : SL2C)) f) =
+      fun y : MinkowskiSpace => classicalWave m hm f (y - v) := by
+    funext y
+    exact classicalWave_translate m hm v f y
+  rw [CoordinateCurvature.pd, CoordinateCurvature.pd, hfun]
+  have hsub : HasFDerivAt (fun y : MinkowskiSpace => y - v)
+      (ContinuousLinearMap.id ℝ MinkowskiSpace) (spacetimePoint 0 x) := by
+    simpa only [sub_zero, id_eq] using
+      (hasFDerivAt_id (spacetimePoint 0 x)).fun_sub (hasFDerivAt_const v (spacetimePoint 0 x))
+  have hd : HasFDerivAt (classicalWave m hm f ∘ fun y : MinkowskiSpace => y - v)
+      ((fderiv ℝ (classicalWave m hm f) (spacetimePoint 0 x - v)).comp
+        (ContinuousLinearMap.id ℝ MinkowskiSpace)) (spacetimePoint 0 x) :=
+    ((contDiff_classicalWave m hm f).differentiable (by simp)
+      (spacetimePoint 0 x - v)).hasFDerivAt.comp (spacetimePoint 0 x) hsub
+  change (fderiv ℝ (classicalWave m hm f ∘ fun y : MinkowskiSpace => y - v) (spacetimePoint 0 x))
+    (Pi.single 0 1) = _
+  rw [hd.fderiv]
+  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.id_apply]
+  rw [spacetimePoint_zero_sub_timeSingle]
 
 theorem classicalWaveDerivSlice_apply (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4)
     (t : ℝ) (a : Fin 4) (x : PauliJordan.Momentum) :
     classicalWaveDerivSlice m hm f t a x =
       CoordinateCurvature.pd a (classicalWave m hm f) (spacetimePoint t x) := by
-  sorry
+  refine Fin.cases ?_ ?_ a
+  · exact classicalWaveTimeDerivSlice_apply m hm f t x
+  · intro i
+    change PauliJordan.spatialCoordinateDeriv i (classicalWaveSlice m hm f t) x =
+      CoordinateCurvature.pd i.succ (classicalWave m hm f) (spacetimePoint t x)
+    rw [PauliJordan.spatialCoordinateDeriv, LineDeriv.lineDerivOpCLM_apply,
+      SchwartzMap.lineDerivOp_apply_eq_fderiv, CoordinateCurvature.pd]
+    have hfun : (classicalWaveSlice m hm f t : PauliJordan.Momentum → ℝ) =
+        fun y : PauliJordan.Momentum => classicalWave m hm f (spacetimePoint t y) := by
+      funext y
+      exact classicalWaveSlice_apply m hm f t y
+    rw [hfun]
+    let L : PauliJordan.Momentum →L[ℝ] MinkowskiSpace :=
+      { toFun := fun y => Fin.cons 0 (WithLp.ofLp y)
+        map_add' := fun y z => by ext b; refine Fin.cases (by simp) (fun j => rfl) b
+        map_smul' := fun r y => by ext b; refine Fin.cases (by simp) (fun j => rfl) b
+        cont := by
+          apply continuous_pi
+          intro b
+          refine Fin.cases continuous_const (fun j => ?_) b
+          exact PiLp.continuous_apply 2 (fun _ : Fin 3 => ℝ) j }
+    have hsp : (fun y : PauliJordan.Momentum => spacetimePoint t y) =
+        fun y => spacetimePoint t 0 + L y := by
+      funext y
+      ext b
+      refine Fin.cases (by simp [spacetimePoint, L]) (fun j => by simp [spacetimePoint, L]) b
+    have hdiff : HasFDerivAt (fun y : PauliJordan.Momentum => spacetimePoint t y) L x := by
+      rw [hsp]
+      simpa only [zero_add] using (hasFDerivAt_const (spacetimePoint t 0) x).fun_add L.hasFDerivAt
+    have hd : HasFDerivAt
+        (fun y : PauliJordan.Momentum => classicalWave m hm f (spacetimePoint t y))
+        ((fderiv ℝ (classicalWave m hm f) (spacetimePoint t x)).comp L) x :=
+      ((contDiff_classicalWave m hm f).differentiable (by simp)
+        (spacetimePoint t x)).hasFDerivAt.comp x hdiff
+    rw [hd.fderiv]
+    simp only [ContinuousLinearMap.comp_apply]
+    congr 1
+    ext b
+    refine Fin.cases (by simp [L]) (fun j => ?_) b
+    simp only [L, ContinuousLinearMap.coe_mk', LinearMap.coe_mk, AddHom.coe_mk,
+      Fin.cons_succ, EuclideanSpace.single, PiLp.single_apply, Pi.single_apply, Fin.succ_inj]
+
+private def classicalWaveSliceZeroCLM (m : ℝ) (hm : 0 < m) :
+    SchwartzSpace4 →L[ℝ] PauliJordan.SpatialSchwartz :=
+  let Cconj : SchwartzMap PauliJordan.Momentum ℂ →L[ℝ] SchwartzMap PauliJordan.Momentum ℂ :=
+    SchwartzMap.postcompCLM Complex.conjCLE.toContinuousLinearMap
+  let Cneg : SchwartzMap PauliJordan.Momentum ℂ →L[ℝ] SchwartzMap PauliJordan.Momentum ℂ :=
+    (SchwartzMap.compCLMOfContinuousLinearEquiv ℂ
+      (LinearIsometryEquiv.neg ℝ
+        (E := PauliJordan.Momentum)).toContinuousLinearEquiv).restrictScalars ℝ
+  let M : SchwartzMap PauliJordan.Momentum ℂ →L[ℝ] SchwartzMap PauliJordan.Momentum ℂ :=
+    ((-Complex.I * (canonicalWaveScale : ℂ)) •
+      massShellInverseEnergyMultiplier m hm).restrictScalars ℝ
+  let FInv : SchwartzMap PauliJordan.Momentum ℂ →L[ℝ] SchwartzMap PauliJordan.Momentum ℂ :=
+    (fourierInvCLM ℂ (SchwartzMap PauliJordan.Momentum ℂ)).restrictScalars ℝ
+  (SchwartzMap.postcompCLM Complex.reCLM).comp
+    (FInv.comp (M.comp ((Cconj - Cneg).comp (PauliJordan.restrictionCLM m hm))))
+
+private theorem classicalWaveSliceZeroCLM_apply (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) :
+    classicalWaveSliceZeroCLM m hm f = classicalWaveSliceZero m hm f := rfl
+
+private theorem seminorm_compSubConst_le (f : SchwartzSpace4) (R₀ : ℝ) (hR₀ : 0 ≤ R₀)
+    (j n : ℕ) (v : PauliJordan.Position) (hv : ‖v‖ ≤ R₀) :
+    SchwartzMap.seminorm ℝ j n (SchwartzMap.compSubConstCLM ℝ v f) ≤
+      (2 : ℝ) ^ j * (SchwartzMap.seminorm ℝ j n f + R₀ ^ j * SchwartzMap.seminorm ℝ 0 n f) := by
+  have hnonneg : 0 ≤ (2 : ℝ) ^ j *
+      (SchwartzMap.seminorm ℝ j n f + R₀ ^ j * SchwartzMap.seminorm ℝ 0 n f) := by
+    positivity
+  apply SchwartzMap.seminorm_le_bound ℝ j n _ hnonneg
+  intro y
+  have hderiv :
+      iteratedFDeriv ℝ n (SchwartzMap.compSubConstCLM ℝ v f : PauliJordan.Position → ℝ) y =
+        iteratedFDeriv ℝ n (f : PauliJordan.Position → ℝ) (y - v) :=
+    iteratedFDeriv_comp_sub n v y
+  rw [hderiv]
+  have hy : ‖y‖ ≤ ‖y - v‖ + R₀ := by
+    calc ‖y‖ = ‖(y - v) + v‖ := by rw [sub_add_cancel]
+      _ ≤ ‖y - v‖ + ‖v‖ := norm_add_le _ _
+      _ ≤ ‖y - v‖ + R₀ := by linarith
+  have hpow : ‖y‖ ^ j ≤ (2 : ℝ) ^ j * (‖y - v‖ ^ j + R₀ ^ j) := by
+    have hmax : ‖y - v‖ + R₀ ≤ 2 * max ‖y - v‖ R₀ := by
+      linarith [le_max_left ‖y - v‖ R₀, le_max_right ‖y - v‖ R₀]
+    have hmp : (max ‖y - v‖ R₀) ^ j ≤ ‖y - v‖ ^ j + R₀ ^ j := by
+      rcases le_total ‖y - v‖ R₀ with h | h
+      · rw [max_eq_right h]; linarith [pow_nonneg (norm_nonneg (y - v)) j]
+      · rw [max_eq_left h]; linarith [pow_nonneg hR₀ j]
+    calc ‖y‖ ^ j ≤ (‖y - v‖ + R₀) ^ j := pow_le_pow_left₀ (norm_nonneg y) hy j
+      _ ≤ (2 * max ‖y - v‖ R₀) ^ j := pow_le_pow_left₀ (by positivity) hmax j
+      _ = (2 : ℝ) ^ j * (max ‖y - v‖ R₀) ^ j := mul_pow _ _ _
+      _ ≤ (2 : ℝ) ^ j * (‖y - v‖ ^ j + R₀ ^ j) :=
+          mul_le_mul_of_nonneg_left hmp (by positivity)
+  have h1 := SchwartzMap.le_seminorm ℝ j n f (y - v)
+  have h0 := SchwartzMap.le_seminorm ℝ 0 n f (y - v)
+  simp only [pow_zero, one_mul] at h0
+  calc ‖y‖ ^ j * ‖iteratedFDeriv ℝ n (f : PauliJordan.Position → ℝ) (y - v)‖
+      ≤ ((2 : ℝ) ^ j * (‖y - v‖ ^ j + R₀ ^ j)) *
+          ‖iteratedFDeriv ℝ n (f : PauliJordan.Position → ℝ) (y - v)‖ :=
+        mul_le_mul_of_nonneg_right hpow (norm_nonneg _)
+    _ = (2 : ℝ) ^ j * (‖y - v‖ ^ j * ‖iteratedFDeriv ℝ n (f : PauliJordan.Position → ℝ) (y - v)‖ +
+          R₀ ^ j * ‖iteratedFDeriv ℝ n (f : PauliJordan.Position → ℝ) (y - v)‖) := by ring
+    _ ≤ (2 : ℝ) ^ j * (SchwartzMap.seminorm ℝ j n f + R₀ ^ j * SchwartzMap.seminorm ℝ 0 n f) := by
+        gcongr
+
+private theorem classicalWaveSlice_seminorm_uniform_bound (m : ℝ) (hm : 0 < m)
+    (f : SchwartzSpace4) (R : ℝ) (j : ℕ) :
+    ∃ B : ℝ, 0 ≤ B ∧ ∀ t : ℝ, |t| ≤ R →
+      SchwartzMap.seminorm ℝ j 0 (classicalWaveSlice m hm f t) ≤ B := by
+  let R₀ : ℝ := max R 0
+  have hR₀ : 0 ≤ R₀ := le_max_right R 0
+  let q : Seminorm ℝ SchwartzSpace4 :=
+    (SchwartzMap.seminorm ℝ j 0).comp (classicalWaveSliceZeroCLM m hm).toLinearMap
+  have hq : Continuous q :=
+    ((schwartz_withSeminorms ℝ PauliJordan.Momentum ℝ).continuous_seminorm (j, 0)).comp
+      (classicalWaveSliceZeroCLM m hm).continuous
+  obtain ⟨s, C, -, hC⟩ :=
+    Seminorm.bound_of_continuous (schwartz_withSeminorms ℝ PauliJordan.Position ℝ) q hq
+  let term : ℕ × ℕ → ℝ := fun p =>
+    (2 : ℝ) ^ p.1 * (SchwartzMap.seminorm ℝ p.1 p.2 f + R₀ ^ p.1 * SchwartzMap.seminorm ℝ 0 p.2 f)
+  let M : ℝ := ∑ p ∈ s, term p
+  have hterm_nonneg (p : ℕ × ℕ) : 0 ≤ term p := by positivity
+  have hM : 0 ≤ M := Finset.sum_nonneg fun p _ => hterm_nonneg p
+  refine ⟨(C : ℝ) * M, mul_nonneg C.coe_nonneg hM, fun t ht => ?_⟩
+  let v : PauliJordan.Position := (WithLp.equiv 2 (Fin 4 → ℝ)).symm (Pi.single (0 : Fin 4) (-t))
+  have hshift : poincareActTestFn ((Pi.single (0 : Fin 4) (-t) : MinkowskiSpace), (1 : SL2C)) f =
+      SchwartzMap.compSubConstCLM ℝ v f := by
+    ext y
+    rw [poincareActTestFn_timeTranslation_apply, SchwartzMap.compSubConstCLM_apply, sub_eq_add_neg]
+  have hv : ‖v‖ ≤ R₀ := by
+    have hvn : ‖v‖ = |t| := by
+      have hsq : ‖v‖ ^ 2 = |t| ^ 2 := by
+        rw [PiLp.norm_sq_eq_of_L2]
+        simp [v]
+      nlinarith [norm_nonneg v, abs_nonneg t]
+    rw [hvn]
+    exact ht.trans (le_max_left R 0)
+  have hsup : s.sup (schwartzSeminormFamily ℝ PauliJordan.Position ℝ)
+      (SchwartzMap.compSubConstCLM ℝ v f) ≤ M := by
+    apply Seminorm.finset_sup_apply_le hM
+    intro p hp
+    exact (seminorm_compSubConst_le f R₀ hR₀ p.1 p.2 v hv).trans
+      (Finset.single_le_sum (fun i _ => hterm_nonneg i) hp)
+  have hb := hC (SchwartzMap.compSubConstCLM ℝ v f)
+  change SchwartzMap.seminorm ℝ j 0
+      (classicalWaveSliceZeroCLM m hm (SchwartzMap.compSubConstCLM ℝ v f)) ≤
+    (C : ℝ) * s.sup (schwartzSeminormFamily ℝ PauliJordan.Position ℝ)
+      (SchwartzMap.compSubConstCLM ℝ v f) at hb
+  calc SchwartzMap.seminorm ℝ j 0 (classicalWaveSlice m hm f t)
+      = SchwartzMap.seminorm ℝ j 0
+          (classicalWaveSliceZeroCLM m hm (SchwartzMap.compSubConstCLM ℝ v f)) := by
+        rw [classicalWaveSlice, hshift, classicalWaveSliceZeroCLM_apply]
+    _ ≤ (C : ℝ) * s.sup (schwartzSeminormFamily ℝ PauliJordan.Position ℝ)
+          (SchwartzMap.compSubConstCLM ℝ v f) := hb
+    _ ≤ (C : ℝ) * M := mul_le_mul_of_nonneg_left hsup C.coe_nonneg
 
 theorem classicalWave_locallyUniform_spatialDecay (m : ℝ) (hm : 0 < m)
     (f : SchwartzSpace4) (R : ℝ) (k : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧
       ∀ (t : ℝ), |t| ≤ R → ∀ (x : PauliJordan.Momentum),
         (1 + ‖x‖) ^ k * |classicalWave m hm f (spacetimePoint t x)| ≤ C := by
-  sorry
+  obtain ⟨B₀, hB₀, h0⟩ := classicalWaveSlice_seminorm_uniform_bound m hm f R 0
+  obtain ⟨Bk, hBk, hk⟩ := classicalWaveSlice_seminorm_uniform_bound m hm f R k
+  refine ⟨(2 : ℝ) ^ k * (B₀ + Bk), by positivity, fun t ht x => ?_⟩
+  rw [← classicalWaveSlice_apply m hm f t x]
+  have hx0 : |classicalWaveSlice m hm f t x| ≤ B₀ := by
+    have h := SchwartzMap.le_seminorm ℝ 0 0 (classicalWaveSlice m hm f t) x
+    simp only [pow_zero, one_mul, norm_iteratedFDeriv_zero, Real.norm_eq_abs] at h
+    exact h.trans (h0 t ht)
+  have hxk : ‖x‖ ^ k * |classicalWaveSlice m hm f t x| ≤ Bk := by
+    have h := SchwartzMap.le_seminorm ℝ k 0 (classicalWaveSlice m hm f t) x
+    simp only [norm_iteratedFDeriv_zero, Real.norm_eq_abs] at h
+    exact h.trans (hk t ht)
+  have h1x : (1 + ‖x‖) ^ k ≤ (2 : ℝ) ^ k * (1 + ‖x‖ ^ k) := by
+    rcases le_total 1 ‖x‖ with hle | hle
+    · have h1 : 1 + ‖x‖ ≤ 2 * ‖x‖ := by linarith
+      calc (1 + ‖x‖) ^ k ≤ (2 * ‖x‖) ^ k := pow_le_pow_left₀ (by positivity) h1 k
+        _ = (2 : ℝ) ^ k * ‖x‖ ^ k := mul_pow _ _ _
+        _ ≤ (2 : ℝ) ^ k * (1 + ‖x‖ ^ k) := by gcongr; linarith
+    · have h1 : 1 + ‖x‖ ≤ 2 := by linarith
+      calc (1 + ‖x‖) ^ k ≤ (2 : ℝ) ^ k := pow_le_pow_left₀ (by positivity) h1 k
+        _ = (2 : ℝ) ^ k * 1 := (mul_one _).symm
+        _ ≤ (2 : ℝ) ^ k * (1 + ‖x‖ ^ k) := by gcongr; linarith [pow_nonneg (norm_nonneg x) k]
+  calc (1 + ‖x‖) ^ k * |classicalWaveSlice m hm f t x|
+      ≤ ((2 : ℝ) ^ k * (1 + ‖x‖ ^ k)) * |classicalWaveSlice m hm f t x| :=
+        mul_le_mul_of_nonneg_right h1x (abs_nonneg _)
+    _ = (2 : ℝ) ^ k * (|classicalWaveSlice m hm f t x| +
+          ‖x‖ ^ k * |classicalWaveSlice m hm f t x|) := by ring
+    _ ≤ (2 : ℝ) ^ k * (B₀ + Bk) := by gcongr
 
 theorem contDiff_generalClassicalSolution (m : ℝ) (hm : 0 < m)
     (φ₀ π₀ : PauliJordan.SpatialSchwartz) :
     ContDiff ℝ ∞
       (fun z : PauliJordan.ClassicalParameter => generalClassicalSolution m hm φ₀ π₀ z.1 z.2) := by
-  sorry
+  have hfun : (fun z : PauliJordan.ClassicalParameter =>
+      generalClassicalSolution m hm φ₀ π₀ z.1 z.2) =
+      fun z => (1 / (2 * Real.pi)) *
+        (PauliJordan.fieldJet m hm φ₀ PauliJordan.timeDirection z +
+          PauliJordan.energyField m hm π₀ z) := by
+    funext ⟨t, x⟩
+    simp only [generalClassicalSolution, PauliJordan.energyField,
+      (PauliJordan.hasDerivAt_energyField_time m hm φ₀ t x).deriv]
+  rw [hfun]
+  fun_prop
 
 theorem generalClassicalSolution_zero (m : ℝ) (hm : 0 < m)
     (φ₀ π₀ : PauliJordan.SpatialSchwartz) (x : PauliJordan.Momentum) :
     generalClassicalSolution m hm φ₀ π₀ 0 x = φ₀ x := by
-  sorry
+  rw [generalClassicalSolution, (PauliJordan.hasDerivAt_classicalSolution_zero m hm φ₀ x).deriv,
+    PauliJordan.classicalSolution_zero, add_zero]
+  field_simp [Real.pi_ne_zero]
+
+private theorem deriv_classicalSolution_eq_timeVelocity (m : ℝ) (hm : 0 < m)
+    (h : PauliJordan.SpatialSchwartz) (t : ℝ) (x : PauliJordan.Momentum) :
+    deriv (fun τ : ℝ => PauliJordan.classicalSolution m hm h τ x) t =
+      PauliJordan.timeVelocity m hm t (PauliJordan.reflectedTranslation x h) := by
+  have hfun : (fun τ : ℝ => PauliJordan.classicalSolution m hm h τ x) =
+      fun τ => PauliJordan.timeKernel m hm τ (PauliJordan.reflectedTranslation x h) := by
+    funext τ
+    exact PauliJordan.classicalSolution_eq_timeKernel m hm h τ x
+  rw [hfun]
+  exact (PauliJordan.hasDerivAt_timeKernel m hm (PauliJordan.reflectedTranslation x h) t).deriv
 
 theorem hasDerivAt_generalClassicalSolution_zero (m : ℝ) (hm : 0 < m)
     (φ₀ π₀ : PauliJordan.SpatialSchwartz) (x : PauliJordan.Momentum) :
     HasDerivAt (fun t : ℝ => generalClassicalSolution m hm φ₀ π₀ t x) (π₀ x) 0 := by
-  sorry
+  have h1 : HasDerivAt (fun t : ℝ => deriv (fun τ => PauliJordan.classicalSolution m hm φ₀ τ x) t)
+      0 0 := by
+    have hfun : (fun t : ℝ => deriv (fun τ => PauliJordan.classicalSolution m hm φ₀ τ x) t) =
+        fun t => PauliJordan.timeVelocity m hm t (PauliJordan.reflectedTranslation x φ₀) :=
+      funext fun t => deriv_classicalSolution_eq_timeVelocity m hm φ₀ t x
+    rw [hfun]
+    simpa only [PauliJordan.timeKernel_zero, _root_.zero_apply] using
+      PauliJordan.hasDerivAt_timeVelocity_spatialGenerator m hm
+        (PauliJordan.reflectedTranslation x φ₀) 0
+  have h2 := PauliJordan.hasDerivAt_classicalSolution_zero m hm π₀ x
+  have hcomb : HasDerivAt (fun t : ℝ => generalClassicalSolution m hm φ₀ π₀ t x)
+      ((1 / (2 * Real.pi)) * (0 + 2 * Real.pi * π₀ x)) 0 :=
+    (h1.fun_add h2).const_mul (1 / (2 * Real.pi))
+  refine hcomb.congr_deriv ?_
+  rw [zero_add]
+  field_simp [Real.pi_ne_zero]
+
+private def classicalVelocityAmplitude (h : PauliJordan.SpatialSchwartz)
+    (q : PauliJordan.ClassicalParameter) : ℂ :=
+  (2 * (Real.pi : ℂ) * Complex.I) * (q.1 : ℂ) * PauliJordan.classicalAmplitude h q
+
+private theorem continuous_classicalVelocityAmplitude (h : PauliJordan.SpatialSchwartz) :
+    Continuous (classicalVelocityAmplitude h) :=
+  (continuous_const.mul (Complex.continuous_ofReal.comp continuous_fst)).mul
+    (PauliJordan.continuous_classicalAmplitude h)
+
+private theorem classicalVelocityAmplitude_moment_integrable (m : ℝ) (hm : 0 < m)
+    (h : PauliJordan.SpatialSchwartz) (n : ℕ) :
+    Integrable (fun q => ‖q‖ ^ n * ‖classicalVelocityAmplitude h q‖)
+      (PauliJordan.classicalShellMeasure m hm) := by
+  have hdom := (PauliJordan.classicalAmplitude_moment_integrable m hm h (n + 1)).const_mul
+    (2 * Real.pi)
+  refine hdom.mono'
+    ((continuous_norm.pow n).mul
+      (continuous_classicalVelocityAmplitude h).norm).aestronglyMeasurable
+    (Filter.Eventually.of_forall fun q => ?_)
+  rw [Real.norm_of_nonneg (by positivity)]
+  have hq1 : ‖q.1‖ ≤ ‖q‖ := norm_fst_le q
+  have hnorm_v : ‖classicalVelocityAmplitude h q‖ =
+      2 * Real.pi * ‖q.1‖ * ‖PauliJordan.classicalAmplitude h q‖ := by
+    simp only [classicalVelocityAmplitude, norm_mul, Complex.norm_ofNat, Complex.norm_real,
+      Complex.norm_I, mul_one, Real.norm_eq_abs, abs_of_pos Real.pi_pos]
+  rw [hnorm_v, pow_succ]
+  have hpi : 0 ≤ 2 * Real.pi := by positivity
+  calc ‖q‖ ^ n * (2 * Real.pi * ‖q.1‖ * ‖PauliJordan.classicalAmplitude h q‖)
+      = 2 * Real.pi * (‖q‖ ^ n * ‖q.1‖ * ‖PauliJordan.classicalAmplitude h q‖) := by ring
+    _ ≤ 2 * Real.pi * (‖q‖ ^ n * ‖q‖ * ‖PauliJordan.classicalAmplitude h q‖) := by gcongr
+
+private def classicalVelocityFourier (m : ℝ) (hm : 0 < m)
+    (h : PauliJordan.SpatialSchwartz) : PauliJordan.ClassicalParameter → ℂ :=
+  VectorFourier.fourierIntegral Real.fourierChar (PauliJordan.classicalShellMeasure m hm)
+    PauliJordan.classicalPairing.toLinearMap₁₂ (classicalVelocityAmplitude h)
+
+private theorem contDiff_classicalVelocityFourier (m : ℝ) (hm : 0 < m)
+    (h : PauliJordan.SpatialSchwartz) :
+    ContDiff ℝ ∞ (classicalVelocityFourier m hm h) :=
+  VectorFourier.contDiff_fourierIntegral PauliJordan.classicalPairing
+    (fun n _ => classicalVelocityAmplitude_moment_integrable m hm h n)
+
+private theorem classicalVelocityFourier_apply (m : ℝ) (hm : 0 < m)
+    (h : PauliJordan.SpatialSchwartz) (t : ℝ) (x : PauliJordan.Momentum) :
+    classicalVelocityFourier m hm h (t, x) =
+      ∫ p : PauliJordan.Momentum,
+        PauliJordan.timePhase m hm t p *
+          PauliJordan.timeMultiplier m hm
+            (PauliJordan.spatialInverseFourier (PauliJordan.reflectedTranslation x h)) p
+        ∂(massShellMeasure m hm) := by
+  unfold classicalVelocityFourier VectorFourier.fourierIntegral PauliJordan.classicalShellMeasure
+  rw [integral_map (PauliJordan.continuous_classicalShell m hm).aemeasurable]
+  · apply integral_congr_ae
+    filter_upwards with p
+    simp only [ContinuousLinearMap.toLinearMap₁₂_apply,
+      PauliJordan.classicalShell, classicalVelocityAmplitude,
+      PauliJordan.classicalAmplitude, Circle.smul_def, smul_eq_mul,
+      Real.fourierChar_apply, PauliJordan.timePhase, PauliJordan.timeMultiplier_apply,
+      PauliJordan.spatialInverseFourier_reflectedTranslation]
+    have hexp :
+        Complex.exp ((2 * Real.pi * (onShellEnergy m hm p * t + inner ℝ p x) : ℝ) * Complex.I) =
+          Complex.exp ((2 * Real.pi * t * onShellEnergy m hm p : ℝ) * Complex.I) *
+            Complex.exp ((2 * Real.pi * inner ℝ x p : ℝ) * Complex.I) := by
+      rw [← Complex.exp_add, real_inner_comm x p]
+      congr 1
+      push_cast
+      ring
+    change Complex.exp ((2 * Real.pi * - -(onShellEnergy m hm p * t + inner ℝ p x) : ℝ) *
+        Complex.I) * _ = _
+    rw [neg_neg, hexp]
+    ring
+  · apply Continuous.aestronglyMeasurable
+    exact (Real.continuous_fourierChar.comp
+      ((PauliJordan.classicalPairing.flip (t, x)).continuous.neg)).smul
+        (continuous_classicalVelocityAmplitude h)
+
+private theorem deriv_classicalSolution_eq_two_im_velocityFourier (m : ℝ) (hm : 0 < m)
+    (h : PauliJordan.SpatialSchwartz) (t : ℝ) (x : PauliJordan.Momentum) :
+    deriv (fun τ : ℝ => PauliJordan.classicalSolution m hm h τ x) t =
+      2 * (classicalVelocityFourier m hm h (t, x)).im := by
+  rw [deriv_classicalSolution_eq_timeVelocity, classicalVelocityFourier_apply]
+  rfl
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem classicalVelocityFourier_spatial_second (m : ℝ) (hm : 0 < m)
+    (h : PauliJordan.SpatialSchwartz) (z : PauliJordan.ClassicalParameter) (i : Fin 3) :
+    iteratedFDeriv ℝ 2 (classicalVelocityFourier m hm h) z
+      ![(0, EuclideanSpace.single i (1 : ℝ)), (0, EuclideanSpace.single i (1 : ℝ))] =
+      classicalVelocityFourier m hm
+        (PauliJordan.spatialCoordinateDeriv i (PauliJordan.spatialCoordinateDeriv i h)) z := by
+  unfold classicalVelocityFourier
+  rw [VectorFourier.iteratedFDeriv_fourierIntegral PauliJordan.classicalPairing
+    (N := ⊤) (fun n _ => classicalVelocityAmplitude_moment_integrable m hm h n)
+    (continuous_classicalVelocityAmplitude h).aestronglyMeasurable (by simp)]
+  rw [Real.fourierIntegral_continuousMultilinearMap_apply'
+    (VectorFourier.integrable_fourierPowSMulRight PauliJordan.classicalPairing
+      (classicalVelocityAmplitude_moment_integrable m hm h 2)
+      (continuous_classicalVelocityAmplitude h).aestronglyMeasurable)]
+  apply integral_congr_ae
+  filter_upwards with q
+  congr 1
+  have hi : inner ℝ q.2 (EuclideanSpace.single i (1 : ℝ)) = q.2 i := by
+    simpa only [one_mul, conj_trivial] using
+      EuclideanSpace.inner_single_right i (1 : ℝ) q.2
+  simp only [VectorFourier.fourierPowSMulRight_apply, Fin.prod_univ_two,
+    Matrix.cons_val_zero, Matrix.cons_val_one, PauliJordan.classicalPairing_apply,
+    mul_zero, zero_add, hi, classicalVelocityAmplitude, PauliJordan.classicalAmplitude,
+    PauliJordan.spatialInverseFourier_coordinateDeriv, PiLp.neg_apply,
+    Complex.ofReal_neg, smul_eq_mul, Complex.real_smul]
+  push_cast
+  ring
+
+private theorem classicalVelocityFourier_slice_second (m : ℝ) (hm : 0 < m)
+    (h : PauliJordan.SpatialSchwartz) (t : ℝ) (x : PauliJordan.Momentum) (i : Fin 3) :
+    iteratedFDeriv ℝ 2 (fun y => classicalVelocityFourier m hm h (t, y)) x
+      ![EuclideanSpace.single i (1 : ℝ), EuclideanSpace.single i (1 : ℝ)] =
+      classicalVelocityFourier m hm
+        (PauliJordan.spatialCoordinateDeriv i (PauliJordan.spatialCoordinateDeriv i h)) (t, x) := by
+  let S : PauliJordan.Momentum →L[ℝ] PauliJordan.ClassicalParameter :=
+    ContinuousLinearMap.inr ℝ ℝ PauliJordan.Momentum
+  let F : PauliJordan.ClassicalParameter → ℂ :=
+    fun z => classicalVelocityFourier m hm h ((t, 0) + z)
+  have hF : ContDiff ℝ ∞ F :=
+    (contDiff_classicalVelocityFourier m hm h).comp (contDiff_const.add contDiff_id)
+  have hd := congrArg
+    (fun A : ContinuousMultilinearMap ℝ (fun _ : Fin 2 => PauliJordan.Momentum) ℂ =>
+      A ![EuclideanSpace.single i (1 : ℝ), EuclideanSpace.single i (1 : ℝ)])
+    (S.iteratedFDeriv_comp_right hF x (ENat.natCast_le_of_coe_top_le_withTop le_rfl 2))
+  simp only [ContinuousMultilinearMap.compContinuousLinearMap_apply, Function.comp_def,
+    S, F, ContinuousLinearMap.inr_apply, Prod.mk_add_mk, add_zero, zero_add] at hd
+  rw [hd, iteratedFDeriv_comp_add_left]
+  simp only [Prod.mk_add_mk, add_zero, zero_add]
+  have hv : (fun j : Fin 2 =>
+      ((0 : ℝ), ![EuclideanSpace.single i (1 : ℝ), EuclideanSpace.single i (1 : ℝ)] j)) =
+      ![((0 : ℝ), EuclideanSpace.single i (1 : ℝ)),
+        ((0 : ℝ), EuclideanSpace.single i (1 : ℝ))] := by
+    funext j
+    fin_cases j <;> rfl
+  rw [hv]
+  exact classicalVelocityFourier_spatial_second m hm h (t, x) i
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem laplacian_deriv_classicalSolution (m : ℝ) (hm : 0 < m)
+    (h : PauliJordan.SpatialSchwartz) (t : ℝ) (x : PauliJordan.Momentum) :
+    Δ (fun y : PauliJordan.Momentum =>
+        deriv (fun τ : ℝ => PauliJordan.classicalSolution m hm h τ y) t) x =
+      PauliJordan.timeVelocity m hm t
+        (PauliJordan.reflectedTranslation x (PauliJordan.spatialLaplacian h)) := by
+  have hfun : (fun y : PauliJordan.Momentum =>
+      deriv (fun τ : ℝ => PauliJordan.classicalSolution m hm h τ y) t) =
+      fun y => 2 * (classicalVelocityFourier m hm h (t, y)).im :=
+    funext fun y => deriv_classicalSolution_eq_two_im_velocityFourier m hm h t y
+  rw [hfun]
+  have hl := congrFun (InnerProductSpace.laplacian_eq_iteratedFDeriv_orthonormalBasis
+    (fun y : PauliJordan.Momentum => 2 * (classicalVelocityFourier m hm h (t, y)).im)
+    (EuclideanSpace.basisFun (Fin 3) ℝ)) x
+  rw [hl]
+  have hs : ContDiff ℝ ∞ (fun y => classicalVelocityFourier m hm h (t, y)) :=
+    (contDiff_classicalVelocityFourier m hm h).comp (contDiff_const.prodMk contDiff_id)
+  have hd (i : Fin 3) :
+      iteratedFDeriv ℝ 2 (fun y => 2 * (classicalVelocityFourier m hm h (t, y)).im) x
+        ![EuclideanSpace.single i (1 : ℝ), EuclideanSpace.single i (1 : ℝ)] =
+      PauliJordan.timeVelocity m hm t
+        (PauliJordan.reflectedTranslation x
+          (PauliJordan.spatialCoordinateDeriv i (PauliJordan.spatialCoordinateDeriv i h))) := by
+    change iteratedFDeriv ℝ 2 (((2 : ℝ) • Complex.imCLM) ∘
+      (fun y => classicalVelocityFourier m hm h (t, y))) x _ = _
+    rw [ContinuousLinearMap.iteratedFDeriv_comp_left _ hs.contDiffAt
+      (ENat.natCast_le_of_coe_top_le_withTop le_rfl 2)]
+    change 2 * (iteratedFDeriv ℝ 2 (fun y => classicalVelocityFourier m hm h (t, y)) x _).im = _
+    rw [classicalVelocityFourier_slice_second, classicalVelocityFourier_apply]
+    rfl
+  simp only [EuclideanSpace.basisFun_apply]
+  simp_rw [hd]
+  simp only [PauliJordan.spatialLaplacian_eq_sum, map_sum]
+
+private theorem deriv_deriv_deriv_classicalSolution (m : ℝ) (hm : 0 < m)
+    (h : PauliJordan.SpatialSchwartz) (t : ℝ) (x : PauliJordan.Momentum) :
+    deriv (deriv (fun s : ℝ =>
+        deriv (fun τ : ℝ => PauliJordan.classicalSolution m hm h τ x) s)) t =
+      PauliJordan.timeVelocity m hm t
+        (PauliJordan.reflectedTranslation x (PauliJordan.spatialGenerator m h)) := by
+  have h1 : (fun s : ℝ => deriv (fun τ : ℝ => PauliJordan.classicalSolution m hm h τ x) s) =
+      fun s => PauliJordan.timeVelocity m hm s (PauliJordan.reflectedTranslation x h) :=
+    funext fun s => deriv_classicalSolution_eq_timeVelocity m hm h s x
+  have h2 : deriv (fun s : ℝ =>
+      PauliJordan.timeVelocity m hm s (PauliJordan.reflectedTranslation x h)) =
+      fun s => PauliJordan.timeKernel m hm s
+        (PauliJordan.reflectedTranslation x (PauliJordan.spatialGenerator m h)) := by
+    funext s
+    rw [(PauliJordan.hasDerivAt_timeVelocity_spatialGenerator m hm
+      (PauliJordan.reflectedTranslation x h) s).deriv,
+      PauliJordan.spatialGenerator_reflectedTranslation]
+  rw [h1, h2]
+  exact (PauliJordan.hasDerivAt_timeKernel m hm
+    (PauliJordan.reflectedTranslation x (PauliJordan.spatialGenerator m h)) t).deriv
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem laplacian_const_mul_add (c : ℝ) {f g : PauliJordan.Momentum → ℝ}
+    (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g) (x : PauliJordan.Momentum) :
+    Δ (fun y : PauliJordan.Momentum => c * (f y + g y)) x = c * (Δ f x + Δ g x) := by
+  rw [congrFun (InnerProductSpace.laplacian_eq_iteratedFDeriv_orthonormalBasis
+      (fun y => c * (f y + g y)) (EuclideanSpace.basisFun (Fin 3) ℝ)) x,
+    congrFun (InnerProductSpace.laplacian_eq_iteratedFDeriv_orthonormalBasis
+      f (EuclideanSpace.basisFun (Fin 3) ℝ)) x,
+    congrFun (InnerProductSpace.laplacian_eq_iteratedFDeriv_orthonormalBasis
+      g (EuclideanSpace.basisFun (Fin 3) ℝ)) x,
+    ← Finset.sum_add_distrib, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro i _
+  have hfun : (fun y : PauliJordan.Momentum => c * (f y + g y)) =
+      (c • ContinuousLinearMap.id ℝ ℝ) ∘ (fun y => f y + g y) := by
+    funext y; rfl
+  rw [hfun, ContinuousLinearMap.iteratedFDeriv_comp_left _ (hf.add hg).contDiffAt
+    (ENat.natCast_le_of_coe_top_le_withTop le_rfl 2)]
+  change c * iteratedFDeriv ℝ 2 (f + g) x _ = _
+  rw [iteratedFDeriv_add_apply (hf.contDiffAt.of_le (by simp)) (hg.contDiffAt.of_le (by simp))]
+  rfl
+
+private theorem deriv_deriv_const_mul_add (c : ℝ) {f g : ℝ → ℝ}
+    (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g) (t : ℝ) :
+    deriv (deriv (fun s : ℝ => c * (f s + g s))) t =
+      c * (deriv (deriv f) t + deriv (deriv g) t) := by
+  have hd1 : deriv (fun s : ℝ => c * (f s + g s)) =
+      fun s => c * (deriv f s + deriv g s) := by
+    funext s
+    have h1 := (hf.differentiable (by simp) s).hasDerivAt
+    have h2 := (hg.differentiable (by simp) s).hasDerivAt
+    exact ((h1.fun_add h2).const_mul c).deriv
+  rw [hd1]
+  have h1' := ((contDiff_infty_iff_deriv.mp hf).2.differentiable (by simp) t).hasDerivAt
+  have h2' := ((contDiff_infty_iff_deriv.mp hg).2.differentiable (by simp) t).hasDerivAt
+  exact ((h1'.fun_add h2').const_mul c).deriv
 
 theorem generalClassicalSolution_kleinGordon (m : ℝ) (hm : 0 < m)
     (φ₀ π₀ : PauliJordan.SpatialSchwartz) (t : ℝ) (x : PauliJordan.Momentum) :
     deriv (deriv (fun s : ℝ => generalClassicalSolution m hm φ₀ π₀ s x)) t -
       Δ (fun y : PauliJordan.Momentum => generalClassicalSolution m hm φ₀ π₀ t y) x +
       (2 * Real.pi * m) ^ 2 * generalClassicalSolution m hm φ₀ π₀ t x = 0 := by
-  sorry
+  have hgen (s : ℝ) (y : PauliJordan.Momentum) :
+      generalClassicalSolution m hm φ₀ π₀ s y =
+        (1 / (2 * Real.pi)) *
+          (PauliJordan.fieldJet m hm φ₀ PauliJordan.timeDirection (s, y) +
+            PauliJordan.energyField m hm π₀ (s, y)) := by
+    rw [generalClassicalSolution, (PauliJordan.hasDerivAt_energyField_time m hm φ₀ s y).deriv]
+    rfl
+  have hf_t : ContDiff ℝ ∞ (fun s : ℝ =>
+      PauliJordan.fieldJet m hm φ₀ PauliJordan.timeDirection (s, x)) :=
+    (PauliJordan.contDiff_fieldJet m hm φ₀ PauliJordan.timeDirection).comp
+      (contDiff_id.prodMk contDiff_const)
+  have hg_t : ContDiff ℝ ∞ (fun s : ℝ => PauliJordan.energyField m hm π₀ (s, x)) :=
+    (PauliJordan.contDiff_energyField m hm π₀).comp (contDiff_id.prodMk contDiff_const)
+  have hf_x : ContDiff ℝ ∞ (fun y : PauliJordan.Momentum =>
+      PauliJordan.fieldJet m hm φ₀ PauliJordan.timeDirection (t, y)) :=
+    (PauliJordan.contDiff_fieldJet m hm φ₀ PauliJordan.timeDirection).comp
+      (contDiff_const.prodMk contDiff_id)
+  have hg_x : ContDiff ℝ ∞ (fun y : PauliJordan.Momentum =>
+      PauliJordan.energyField m hm π₀ (t, y)) :=
+    (PauliJordan.contDiff_energyField m hm π₀).comp (contDiff_const.prodMk contDiff_id)
+  have hf_eq (s : ℝ) (y : PauliJordan.Momentum) :
+      PauliJordan.fieldJet m hm φ₀ PauliJordan.timeDirection (s, y) =
+        deriv (fun τ : ℝ => PauliJordan.classicalSolution m hm φ₀ τ y) s :=
+    (PauliJordan.hasDerivAt_energyField_time m hm φ₀ s y).deriv.symm
+  simp_rw [hgen]
+  rw [deriv_deriv_const_mul_add (1 / (2 * Real.pi)) hf_t hg_t t,
+    laplacian_const_mul_add (1 / (2 * Real.pi)) hf_x hg_x x]
+  simp_rw [hf_eq]
+  have hkg1 :
+      deriv (deriv (fun s => deriv (fun τ => PauliJordan.classicalSolution m hm φ₀ τ x) s)) t -
+        Δ (fun y => deriv (fun τ => PauliJordan.classicalSolution m hm φ₀ τ y) t) x +
+        (2 * Real.pi * m) ^ 2 *
+          deriv (fun τ => PauliJordan.classicalSolution m hm φ₀ τ x) t = 0 := by
+    rw [deriv_deriv_deriv_classicalSolution, laplacian_deriv_classicalSolution,
+      deriv_classicalSolution_eq_timeVelocity]
+    simp only [PauliJordan.spatialGenerator, _root_.sub_apply,
+      _root_.smul_apply, ContinuousLinearMap.id_apply, map_sub, map_smul,
+      smul_eq_mul]
+    ring
+  have hkg2 :
+      deriv (deriv (fun s => PauliJordan.energyField m hm π₀ (s, x))) t -
+        Δ (fun y => PauliJordan.energyField m hm π₀ (t, y)) x +
+        (2 * Real.pi * m) ^ 2 * PauliJordan.energyField m hm π₀ (t, x) = 0 :=
+    PauliJordan.classicalSolution_kleinGordon m hm π₀ t x
+  linear_combination (1 / (2 * Real.pi)) * hkg1 + (1 / (2 * Real.pi)) * hkg2
 
 theorem classicalWave_eq_generalClassicalSolution (m : ℝ) (hm : 0 < m)
     (f : SchwartzSpace4) (t : ℝ) (x : PauliJordan.Momentum) :
     classicalWave m hm f (spacetimePoint t x) =
       generalClassicalSolution m hm
         (classicalWaveSlice m hm f 0) (classicalWaveTimeDerivSlice m hm f 0) t x := by
-  sorry
+  have hφ₀ : classicalWaveSlice m hm f 0 = classicalWaveSliceZero m hm f := by
+    rw [classicalWaveSlice, poincareActTestFn_timeZero]
+  have hπ₀ : classicalWaveTimeDerivSlice m hm f 0 = classicalWaveTimeDerivSliceZero m hm f := by
+    rw [classicalWaveTimeDerivSlice, poincareActTestFn_timeZero]
+  rw [generalClassicalSolution, hφ₀, hπ₀, deriv_classicalSolution_eq_two_im_velocityFourier,
+    classicalVelocityFourier_apply, PauliJordan.classicalSolution,
+    PauliJordan.classicalFourier_apply]
+  have hp1 (p : PauliJordan.Momentum) :
+      PauliJordan.spatialInverseFourier (classicalWaveSliceZero m hm f) (-p) =
+        classicalWavePhi0Hat m hm f p := by
+    rw [classicalWaveSliceZero_eq]
+    exact spatialInverseFourier_neg_of_hermitian (classicalWavePhi0Hat m hm f)
+      (classicalWavePhi0Hat_neg m hm f) p
+  have hp2 (p : PauliJordan.Momentum) :
+      PauliJordan.spatialInverseFourier (classicalWaveTimeDerivSliceZero m hm f) (-p) =
+        classicalWavePi0Hat m hm f p := by
+    rw [classicalWaveTimeDerivSliceZero_eq]
+    exact spatialInverseFourier_neg_of_hermitian (classicalWavePi0Hat m hm f)
+      (classicalWavePi0Hat_neg m hm f) p
+  have hint1 : Integrable (fun p : PauliJordan.Momentum =>
+      PauliJordan.timePhase m hm t p *
+        PauliJordan.timeMultiplier m hm
+          (PauliJordan.spatialInverseFourier
+            (PauliJordan.reflectedTranslation x (classicalWaveSliceZero m hm f))) p)
+      (massShellMeasure m hm) :=
+    PauliJordan.timePhase_mul_integrable m hm t _
+  have hint2 : Integrable (fun p : PauliJordan.Momentum =>
+      PauliJordan.timePhase m hm t p *
+        ((Real.fourierChar (inner ℝ x p) : ℂ) *
+          PauliJordan.spatialInverseFourier (classicalWaveTimeDerivSliceZero m hm f) (-p)))
+      (massShellMeasure m hm) := by
+    have h := PauliJordan.timePhase_mul_integrable m hm t
+      (PauliJordan.spatialInverseFourier
+        (PauliJordan.reflectedTranslation x (classicalWaveTimeDerivSliceZero m hm f)))
+    refine h.congr (Filter.Eventually.of_forall fun p => ?_)
+    dsimp only
+    rw [PauliJordan.spatialInverseFourier_reflectedTranslation]
+  have hsum :
+      (∫ p : PauliJordan.Momentum,
+          PauliJordan.timePhase m hm t p *
+            PauliJordan.timeMultiplier m hm
+              (PauliJordan.spatialInverseFourier
+                (PauliJordan.reflectedTranslation x (classicalWaveSliceZero m hm f))) p
+          ∂(massShellMeasure m hm)) +
+        (∫ p : PauliJordan.Momentum,
+          PauliJordan.timePhase m hm t p *
+            ((Real.fourierChar (inner ℝ x p) : ℂ) *
+              PauliJordan.spatialInverseFourier (classicalWaveTimeDerivSliceZero m hm f) (-p))
+          ∂(massShellMeasure m hm)) =
+      ((2 * canonicalWaveScale * Real.pi : ℝ) : ℂ) *
+        classicalWaveFourier m hm f (spacetimePoint t x) := by
+    rw [← integral_add hint1 hint2, classicalWaveFourier, ← integral_const_mul]
+    refine integral_congr_ae (Filter.Eventually.of_forall fun p => ?_)
+    dsimp only
+    rw [PauliJordan.timeMultiplier_apply, PauliJordan.spatialInverseFourier_reflectedTranslation,
+      hp1 p, hp2 p, classicalWavePhi0Hat_apply, classicalWavePi0Hat_apply,
+      inner_spacetimePoint_massShellEmbed]
+    have hexp :
+        PauliJordan.timePhase m hm t p * (Real.fourierChar (inner ℝ x p) : ℂ) =
+          Complex.exp ((2 * Real.pi * (t * onShellEnergy m hm p + inner ℝ x p) : ℝ) *
+            Complex.I) := by
+      rw [PauliJordan.timePhase, Real.fourierChar_apply, ← Complex.exp_add]
+      congr 1
+      push_cast
+      ring
+    have hω : (onShellEnergy m hm p : ℂ) ≠ 0 :=
+      Complex.ofReal_ne_zero.mpr (onShellEnergy_pos m hm p).ne'
+    have hcancel :
+        (2 * (Real.pi : ℂ) * Complex.I) * (onShellEnergy m hm p : ℂ) *
+          (-Complex.I * (canonicalWaveScale : ℂ) *
+            ((1 / (2 * onShellEnergy m hm p) : ℝ) : ℂ)) =
+        ((canonicalWaveScale * Real.pi : ℝ) : ℂ) := by
+      push_cast
+      calc
+        (2 * (Real.pi : ℂ) * Complex.I) * (onShellEnergy m hm p : ℂ) *
+            (-Complex.I * (canonicalWaveScale : ℂ) *
+              (1 / (2 * (onShellEnergy m hm p : ℂ))))
+          = -(Complex.I ^ 2) *
+              ((2 * (onShellEnergy m hm p : ℂ)) / (2 * (onShellEnergy m hm p : ℂ))) *
+              ((canonicalWaveScale : ℂ) * (Real.pi : ℂ)) := by ring
+        _ = (canonicalWaveScale : ℂ) * (Real.pi : ℂ) := by
+            rw [Complex.I_sq, div_self (mul_ne_zero two_ne_zero hω)]
+            ring
+    calc
+      PauliJordan.timePhase m hm t p *
+          (2 * (Real.pi : ℂ) * Complex.I * (onShellEnergy m hm p : ℂ) *
+            ((Real.fourierChar (inner ℝ x p) : ℂ) *
+              (-Complex.I * (canonicalWaveScale : ℂ) *
+                ((1 / (2 * onShellEnergy m hm p) : ℝ) : ℂ) *
+                (starRingEnd ℂ (massShellRestrictionFn m hm f p) -
+                  massShellRestrictionFn m hm f (-p))))) +
+        PauliJordan.timePhase m hm t p *
+          ((Real.fourierChar (inner ℝ x p) : ℂ) *
+            (((canonicalWaveScale * Real.pi : ℝ) : ℂ) *
+              (starRingEnd ℂ (massShellRestrictionFn m hm f p) +
+                massShellRestrictionFn m hm f (-p))))
+        = (PauliJordan.timePhase m hm t p * (Real.fourierChar (inner ℝ x p) : ℂ)) *
+            (((2 * (Real.pi : ℂ) * Complex.I) * (onShellEnergy m hm p : ℂ) *
+                (-Complex.I * (canonicalWaveScale : ℂ) *
+                  ((1 / (2 * onShellEnergy m hm p) : ℝ) : ℂ))) *
+              (starRingEnd ℂ (massShellRestrictionFn m hm f p) -
+                massShellRestrictionFn m hm f (-p)) +
+              ((canonicalWaveScale * Real.pi : ℝ) : ℂ) *
+              (starRingEnd ℂ (massShellRestrictionFn m hm f p) +
+                massShellRestrictionFn m hm f (-p))) := by ring
+      _ = Complex.exp ((2 * Real.pi * (t * onShellEnergy m hm p + inner ℝ x p) : ℝ) * Complex.I) *
+            (((canonicalWaveScale * Real.pi : ℝ) : ℂ) *
+              (starRingEnd ℂ (massShellRestrictionFn m hm f p) -
+                massShellRestrictionFn m hm f (-p)) +
+              ((canonicalWaveScale * Real.pi : ℝ) : ℂ) *
+              (starRingEnd ℂ (massShellRestrictionFn m hm f p) +
+                massShellRestrictionFn m hm f (-p))) := by rw [hexp, hcancel]
+      _ = ((2 * canonicalWaveScale * Real.pi : ℝ) : ℂ) *
+            (Complex.exp ((2 * Real.pi * (t * onShellEnergy m hm p + inner ℝ x p) : ℝ) *
+              Complex.I) * starRingEnd ℂ (massShellRestrictionFn m hm f p)) := by
+          push_cast
+          ring
+  have him := congrArg Complex.im hsum
+  simp only [Complex.add_im, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
+    zero_mul, add_zero] at him
+  rw [classicalWave]
+  have hpi : Real.pi ≠ 0 := Real.pi_ne_zero
+  calc
+    canonicalWaveScale * (2 * (classicalWaveFourier m hm f (spacetimePoint t x)).im)
+      = (1 / (2 * Real.pi)) *
+          (2 * (2 * canonicalWaveScale * Real.pi *
+            (classicalWaveFourier m hm f (spacetimePoint t x)).im)) := by
+        field_simp [hpi]
+    _ = (1 / (2 * Real.pi)) *
+          (2 * (∫ p, PauliJordan.timePhase m hm t p *
+              PauliJordan.timeMultiplier m hm
+                (PauliJordan.spatialInverseFourier
+                  (PauliJordan.reflectedTranslation x (classicalWaveSliceZero m hm f))) p
+              ∂(massShellMeasure m hm)).im +
+            2 * (∫ p, PauliJordan.timePhase m hm t p *
+              ((Real.fourierChar (inner ℝ x p) : ℂ) *
+                PauliJordan.spatialInverseFourier
+                  (classicalWaveTimeDerivSliceZero m hm f) (-p))
+              ∂(massShellMeasure m hm)).im) := by
+        rw [← him]
+        ring
 
 theorem generalClassicalSolution_zero_initialField (m : ℝ) (hm : 0 < m)
     (h : PauliJordan.SpatialSchwartz) (t : ℝ) (x : PauliJordan.Momentum) :
     generalClassicalSolution m hm 0 ((2 * Real.pi) • h) t x =
       PauliJordan.classicalSolution m hm h t x := by
-  sorry
+  have h0 : (fun τ : ℝ => PauliJordan.classicalSolution m hm 0 τ x) = fun _ => 0 := by
+    funext τ
+    rw [PauliJordan.classicalSolution_eq_timeKernel, map_zero, map_zero]
+  have hsmul : PauliJordan.classicalSolution m hm ((2 * Real.pi) • h) t x =
+      (2 * Real.pi) * PauliJordan.classicalSolution m hm h t x := by
+    rw [PauliJordan.classicalSolution_eq_timeKernel, PauliJordan.classicalSolution_eq_timeKernel,
+      map_smul, map_smul, smul_eq_mul]
+  rw [generalClassicalSolution, h0, deriv_const, zero_add, hsmul]
+  field_simp [Real.pi_ne_zero]
+
+private def spacetimeToClassicalParam : MinkowskiSpace →L[ℝ] PauliJordan.ClassicalParameter :=
+  { toFun := fun y => (y 0, WithLp.toLp 2 (fun i : Fin 3 => y i.succ))
+    map_add' := fun y z => by
+      apply Prod.ext
+      · rfl
+      · ext i; rfl
+    map_smul' := fun r y => by
+      apply Prod.ext
+      · rfl
+      · ext i; rfl
+    cont := by
+      refine (continuous_apply (0 : Fin 4)).prodMk ?_
+      exact (WithLp.linearEquiv 2 ℝ (Fin 3 → ℝ)).symm.toContinuousLinearEquiv.continuous.comp
+        (continuous_pi fun i => continuous_apply i.succ) }
+
+private theorem pd_pauliJordanWave_zero (m : ℝ) (hm : 0 < m)
+    (h : PauliJordan.SpatialSchwartz) (t : ℝ) (x : PauliJordan.Momentum) :
+    CoordinateCurvature.pd 0 (pauliJordanWave m hm h) (spacetimePoint t x) =
+      PauliJordan.fieldJet m hm h PauliJordan.timeDirection (t, x) := by
+  have hcomp : pauliJordanWave m hm h =
+      fun y => PauliJordan.energyField m hm h (spacetimeToClassicalParam y) := rfl
+  have hev : spacetimeToClassicalParam (spacetimePoint t x) = (t, x) := by
+    apply Prod.ext
+    · rfl
+    · ext i; rfl
+  have hdir : spacetimeToClassicalParam (Pi.single (0 : Fin 4) (1 : ℝ)) =
+      PauliJordan.timeDirection := by
+    apply Prod.ext
+    · simp [spacetimeToClassicalParam, PauliJordan.timeDirection]
+    · ext i
+      simp [spacetimeToClassicalParam, PauliJordan.timeDirection]
+  rw [CoordinateCurvature.pd, hcomp]
+  have hd : HasFDerivAt (fun y => PauliJordan.energyField m hm h (spacetimeToClassicalParam y))
+      ((fderiv ℝ (PauliJordan.energyField m hm h)
+        (spacetimeToClassicalParam (spacetimePoint t x))).comp spacetimeToClassicalParam)
+      (spacetimePoint t x) :=
+    ((PauliJordan.contDiff_energyField m hm h).differentiable (by simp)
+      (spacetimeToClassicalParam (spacetimePoint t x))).hasFDerivAt.comp (spacetimePoint t x)
+      spacetimeToClassicalParam.hasFDerivAt
+  rw [hd.fderiv]
+  simp only [ContinuousLinearMap.comp_apply, hev, hdir, PauliJordan.fieldJet]
+
+private theorem pd_pauliJordanWave_succ (m : ℝ) (hm : 0 < m)
+    (h : PauliJordan.SpatialSchwartz) (t : ℝ) (x : PauliJordan.Momentum) (i : Fin 3) :
+    CoordinateCurvature.pd i.succ (pauliJordanWave m hm h) (spacetimePoint t x) =
+      PauliJordan.fieldJet m hm h (PauliJordan.spaceDirection i) (t, x) := by
+  have hcomp : pauliJordanWave m hm h =
+      fun y => PauliJordan.energyField m hm h (spacetimeToClassicalParam y) := rfl
+  have hev : spacetimeToClassicalParam (spacetimePoint t x) = (t, x) := by
+    apply Prod.ext
+    · rfl
+    · ext j; rfl
+  have hdir : spacetimeToClassicalParam (Pi.single i.succ (1 : ℝ)) =
+      PauliJordan.spaceDirection i := by
+    apply Prod.ext
+    · simp [spacetimeToClassicalParam, PauliJordan.spaceDirection]
+    · ext j
+      simp [spacetimeToClassicalParam, PauliJordan.spaceDirection,
+        EuclideanSpace.single, PiLp.single_apply, Pi.single_apply, Fin.succ_inj]
+  rw [CoordinateCurvature.pd, hcomp]
+  have hd : HasFDerivAt (fun y => PauliJordan.energyField m hm h (spacetimeToClassicalParam y))
+      ((fderiv ℝ (PauliJordan.energyField m hm h)
+        (spacetimeToClassicalParam (spacetimePoint t x))).comp spacetimeToClassicalParam)
+      (spacetimePoint t x) :=
+    ((PauliJordan.contDiff_energyField m hm h).differentiable (by simp)
+      (spacetimeToClassicalParam (spacetimePoint t x))).hasFDerivAt.comp (spacetimePoint t x)
+      spacetimeToClassicalParam.hasFDerivAt
+  rw [hd.fderiv]
+  simp only [ContinuousLinearMap.comp_apply, hev, hdir, PauliJordan.fieldJet]
 
 theorem pauliJordanWave_localEnergy_eq_scalarStressEnergy (m : ℝ) (hm : 0 < m)
     (h : PauliJordan.SpatialSchwartz) (t : ℝ) (x : PauliJordan.Momentum) :
@@ -919,7 +2002,30 @@ theorem pauliJordanWave_localEnergy_eq_scalarStressEnergy (m : ℝ) (hm : 0 < m)
         (fun _ => CurvedNullToTensor.minkowskiMat (d := 4))
         (pauliJordanWave m hm h) (classicalMassPotential m) (spacetimePoint t x) 0 0 =
       PauliJordan.localEnergy m hm h (t, x) := by
-  sorry
+  have hinv : (CurvedNullToTensor.minkowskiMat (d := 4))⁻¹ =
+      CurvedNullToTensor.minkowskiMat (d := 4) :=
+    Matrix.inv_eq_right_inv CurvedNullToTensor.minkowskiMat_mul_self
+  have hval : pauliJordanWave m hm h (spacetimePoint t x) =
+      PauliJordan.energyField m hm h (t, x) := by
+    simp only [pauliJordanWave, PauliJordan.energyField, spacetimePoint_zero]
+    congr 1
+  have h0 := pd_pauliJordanWave_zero m hm h t x
+  have h1 : CoordinateCurvature.pd (1 : Fin 4) (pauliJordanWave m hm h) (spacetimePoint t x) =
+      PauliJordan.fieldJet m hm h (PauliJordan.spaceDirection 0) (t, x) :=
+    pd_pauliJordanWave_succ m hm h t x 0
+  have h2 : CoordinateCurvature.pd (2 : Fin 4) (pauliJordanWave m hm h) (spacetimePoint t x) =
+      PauliJordan.fieldJet m hm h (PauliJordan.spaceDirection 1) (t, x) :=
+    pd_pauliJordanWave_succ m hm h t x 1
+  have h3 : CoordinateCurvature.pd (3 : Fin 4) (pauliJordanWave m hm h) (spacetimePoint t x) =
+      PauliJordan.fieldJet m hm h (PauliJordan.spaceDirection 2) (t, x) :=
+    pd_pauliJordanWave_succ m hm h t x 2
+  unfold CurvedFieldConservation.scalarStressEnergy CurvedFieldConservation.scalarKinetic
+    classicalMassPotential PauliJordan.localEnergy
+  dsimp only [Matrix.of_apply]
+  rw [hinv, hval]
+  simp only [Fin.sum_univ_four, Fin.sum_univ_three, h0, h1, h2, h3]
+  simp [CurvedNullToTensor.minkowskiMat, CurvedNullToTensor.minkowskiDiag]
+  ring
 
 theorem pauliJordanWave_localFlux_eq_neg_scalarStressEnergy (m : ℝ) (hm : 0 < m)
     (h : PauliJordan.SpatialSchwartz) (t : ℝ) (x : PauliJordan.Momentum) (i : Fin 3) :
@@ -927,7 +2033,12 @@ theorem pauliJordanWave_localFlux_eq_neg_scalarStressEnergy (m : ℝ) (hm : 0 < 
         (fun _ => CurvedNullToTensor.minkowskiMat (d := 4))
         (pauliJordanWave m hm h) (classicalMassPotential m) (spacetimePoint t x) 0 i.succ =
       -PauliJordan.localFlux m hm h (t, x) i := by
-  sorry
+  have hne : (0 : Fin 4) ≠ i.succ := (Fin.succ_ne_zero i).symm
+  simp only [CurvedFieldConservation.scalarStressEnergy, Matrix.of_apply,
+    CurvedNullToTensor.minkowskiMat, CurvedNullToTensor.minkowskiDiag,
+    hne, ↓reduceIte, zero_mul, sub_zero, PauliJordan.localFlux_apply,
+    pd_pauliJordanWave_zero, pd_pauliJordanWave_succ]
+  ring
 
 end SchwartzSlicesAndCauchyData
 
@@ -1315,32 +2426,615 @@ end StressEnergyTensor
 
 section ModularEnergyIdentity
 
+private theorem canonicalWaveScale_sq : canonicalWaveScale ^ 2 = 1 / (2 * Real.pi) := by
+  rw [canonicalWaveScale, div_pow, one_pow, Real.sq_sqrt (by positivity)]
+
+private theorem integral_massShell_real_eq_density (m : ℝ) (hm : 0 < m)
+    (g : PauliJordan.Momentum → ℝ) :
+    (∫ p : PauliJordan.Momentum, g p ∂(massShellMeasure m hm)) =
+      ∫ p : PauliJordan.Momentum, (1 / (2 * onShellEnergy m hm p)) * g p := by
+  unfold massShellMeasure
+  have hm_meas : Measurable (fun p : PauliJordan.Momentum =>
+      ENNReal.ofReal (1 / (2 * onShellEnergy m hm p))) :=
+    Measurable.ennreal_ofReal (measurable_const.div
+      (measurable_const.mul (onShellEnergy_contDiff m hm).continuous.measurable))
+  rw [integral_withDensity_eq_integral_toReal_smul hm_meas
+    (Filter.Eventually.of_forall fun _ => ENNReal.ofReal_lt_top)]
+  congr 1
+  ext p
+  rw [ENNReal.toReal_ofReal (massShellDensity_pos m hm p).le, smul_eq_mul]
+
+private theorem re_integral_eq {g : PauliJordan.Momentum → ℂ} (hg : Integrable g) :
+    (∫ p : PauliJordan.Momentum, g p).re = ∫ p : PauliJordan.Momentum, (g p).re :=
+  (Complex.reCLM.integral_comp_comm hg).symm
+
+private theorem im_integral_eq {g : PauliJordan.Momentum → ℂ} (hg : Integrable g) :
+    (∫ p : PauliJordan.Momentum, g p).im = ∫ p : PauliJordan.Momentum, (g p).im :=
+  (Complex.imCLM.integral_comp_comm hg).symm
+
+private theorem integral_real_mul_of_fourierInv
+    (g₁ g₂ : PauliJordan.SpatialSchwartz)
+    (G₁ G₂ : SchwartzMap PauliJordan.Momentum ℂ)
+    (h₁ : SchwartzMap.postcompCLM Complex.ofRealCLM g₁ = fourierInv G₁)
+    (h₂ : SchwartzMap.postcompCLM Complex.ofRealCLM g₂ = fourierInv G₂) :
+    ∫ x : PauliJordan.Momentum, g₁ x * g₂ x =
+      (∫ p : PauliJordan.Momentum, starRingEnd ℂ (G₁ p) * G₂ p).re := by
+  have hp := SchwartzMap.integral_inner_fourierInv_fourierInv G₁ G₂
+  have hlhs : ∫ x : PauliJordan.Momentum, inner ℂ (fourierInv G₁ x) (fourierInv G₂ x) =
+      ((∫ x : PauliJordan.Momentum, g₁ x * g₂ x : ℝ) : ℂ) := by
+    rw [← h₁, ← h₂, ← integral_complex_ofReal]
+    refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
+    dsimp only
+    rw [RCLike.inner_apply]
+    change (g₂ x : ℂ) * starRingEnd ℂ (g₁ x : ℂ) = ((g₁ x * g₂ x : ℝ) : ℂ)
+    rw [Complex.conj_ofReal, Complex.ofReal_mul, mul_comm]
+  have hrhs : ∫ p : PauliJordan.Momentum, inner ℂ (G₁ p) (G₂ p) =
+      ∫ p : PauliJordan.Momentum, starRingEnd ℂ (G₁ p) * G₂ p := by
+    refine integral_congr_ae (Filter.Eventually.of_forall fun p => ?_)
+    dsimp only
+    simp [RCLike.inner_apply, mul_comm]
+  have heq := congrArg Complex.re (hlhs.symm.trans (hp.trans hrhs))
+  simpa only [Complex.ofReal_re] using heq
+
+private theorem integral_real_sq_of_fourierInv
+    (g : PauliJordan.SpatialSchwartz)
+    (G : SchwartzMap PauliJordan.Momentum ℂ)
+    (hG : SchwartzMap.postcompCLM Complex.ofRealCLM g = fourierInv G) :
+    ∫ x : PauliJordan.Momentum, g x ^ 2 =
+      ∫ p : PauliJordan.Momentum, ‖G p‖ ^ 2 := by
+  have hp := SchwartzMap.integral_norm_sq_fourierInv G
+  rw [← hp, ← hG]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
+  change g x ^ 2 = ‖(g x : ℂ)‖ ^ 2
+  rw [Complex.norm_real, Real.norm_eq_abs, sq_abs]
+
+private theorem integrable_conj_mul_schwartz
+    (A B : SchwartzMap PauliJordan.Momentum ℂ) :
+    Integrable (fun p : PauliJordan.Momentum => starRingEnd ℂ (A p) * B p) := by
+  let P : SchwartzMap PauliJordan.Momentum ℂ :=
+    SchwartzMap.pairing (ContinuousLinearMap.mul ℂ ℂ)
+      (SchwartzMap.postcompCLM Complex.conjCLE.toContinuousLinearMap A) B
+  have hfun : (P : PauliJordan.Momentum → ℂ) = fun p => starRingEnd ℂ (A p) * B p := by
+    funext p
+    rfl
+  simpa only [hfun] using P.integrable (μ := volume)
+
+private theorem integrable_norm_sq_schwartz
+    (A : SchwartzMap PauliJordan.Momentum ℂ) :
+    Integrable (fun p : PauliJordan.Momentum => ‖A p‖ ^ 2) := by
+  have h := Complex.reCLM.integrable_comp (integrable_conj_mul_schwartz A A)
+  refine h.congr (Filter.Eventually.of_forall fun p => ?_)
+  change (starRingEnd ℂ (A p) * A p).re = ‖A p‖ ^ 2
+  rw [Complex.conj_mul']
+  norm_cast
+
+private theorem integrable_real_sq_schwartz
+    (g : PauliJordan.SpatialSchwartz) :
+    Integrable (fun x : PauliJordan.Momentum => g x ^ 2) := by
+  let P : PauliJordan.SpatialSchwartz :=
+    SchwartzMap.pairing (ContinuousLinearMap.mul ℝ ℝ) g g
+  have hfun : (P : PauliJordan.Momentum → ℝ) = fun x => g x ^ 2 := by
+    funext x
+    change g x * g x = g x ^ 2
+    rw [sq]
+  simpa only [hfun] using P.integrable (μ := volume)
+
+private theorem integrable_coordZero_mul_sq_schwartz
+    (g : PauliJordan.SpatialSchwartz) :
+    Integrable (fun x : PauliJordan.Momentum => x 0 * g x ^ 2) := by
+  have htg : Function.HasTemperateGrowth (fun x : PauliJordan.Momentum => x 0) :=
+    (EuclideanSpace.proj (0 : Fin 3)).hasTemperateGrowth
+  let P : PauliJordan.SpatialSchwartz :=
+    SchwartzMap.smulLeftCLM ℝ (fun x : PauliJordan.Momentum => x 0)
+      (SchwartzMap.pairing (ContinuousLinearMap.mul ℝ ℝ) g g)
+  have hfun : (P : PauliJordan.Momentum → ℝ) = fun x => x 0 * g x ^ 2 := by
+    funext x
+    simp only [P, SchwartzMap.smulLeftCLM_apply_apply htg, smul_eq_mul,
+      SchwartzMap.pairing_apply_apply, ContinuousLinearMap.mul_apply', sq]
+  simpa only [hfun] using P.integrable (μ := volume)
+
+private theorem integral_coordZero_mul_sq_of_fourierInv
+    (g : PauliJordan.SpatialSchwartz)
+    (G : SchwartzMap PauliJordan.Momentum ℂ)
+    (hG : SchwartzMap.postcompCLM Complex.ofRealCLM g = fourierInv G) :
+    ∫ x : PauliJordan.Momentum, x 0 * g x ^ 2 =
+      -(1 / (2 * Real.pi)) *
+        ∫ p : PauliJordan.Momentum,
+          (starRingEnd ℂ (G p) *
+            fderiv ℝ (G : PauliJordan.Momentum → ℂ) p
+              (EuclideanSpace.single (0 : Fin 3) (1 : ℝ))).im := by
+  let e₀ : PauliJordan.Momentum := EuclideanSpace.single (0 : Fin 3) (1 : ℝ)
+  let c₀ : ℂ := Complex.I / (2 * (Real.pi : ℂ))
+  let H : SchwartzMap PauliJordan.Momentum ℂ :=
+    c₀ • LineDeriv.lineDerivOpCLM ℝ (SchwartzMap PauliJordan.Momentum ℂ) e₀ G
+  have htg : (fun x : PauliJordan.Momentum => inner ℝ x e₀).HasTemperateGrowth :=
+    ((innerSL ℝ).flip e₀).hasTemperateGrowth
+  have hH : ∀ x : PauliJordan.Momentum, fourierInv H x = ((x 0 * g x : ℝ) : ℂ) := by
+    intro x
+    change fourierInv (c₀ • LineDeriv.lineDerivOp e₀ G) x = _
+    rw [FourierTransform.fourierInv_smul, SchwartzMap.fourierInv_lineDerivOp_eq,
+      smul_apply, smul_apply,
+      SchwartzMap.smulLeftCLM_apply_apply htg, smul_eq_mul, smul_eq_mul]
+    have hi : inner ℝ x e₀ = x 0 := by
+      simpa only [e₀, one_mul, conj_trivial] using EuclideanSpace.inner_single_right 0 (1 : ℝ) x
+    have hgx : fourierInv G x = (g x : ℂ) := by
+      rw [← hG]; rfl
+    rw [hi, hgx, Complex.real_smul]
+    have hpi : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
+    have hc : c₀ * -(2 * (Real.pi : ℂ) * Complex.I) = 1 := by
+      dsimp only [c₀]
+      field_simp [hpi]
+      rw [Complex.I_sq]
+      ring
+    calc c₀ * (-(2 * (Real.pi : ℂ) * Complex.I) * ((x 0 : ℂ) * (g x : ℂ)))
+        = (c₀ * -(2 * (Real.pi : ℂ) * Complex.I)) * ((x 0 : ℂ) * (g x : ℂ)) := by ring
+      _ = ((x 0 * g x : ℝ) : ℂ) := by rw [hc, one_mul, Complex.ofReal_mul]
+  have hp := SchwartzMap.integral_inner_fourierInv_fourierInv G H
+  have hlhs : ∫ x : PauliJordan.Momentum, inner ℂ (fourierInv G x) (fourierInv H x) =
+      ((∫ x : PauliJordan.Momentum, x 0 * g x ^ 2 : ℝ) : ℂ) := by
+    rw [← integral_complex_ofReal]
+    refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
+    dsimp only
+    have hgx : fourierInv G x = (g x : ℂ) := by
+      rw [← hG]; rfl
+    rw [hgx, hH x, RCLike.inner_apply]
+    rw [Complex.conj_ofReal]
+    push_cast
+    ring
+  let DG : SchwartzMap PauliJordan.Momentum ℂ :=
+    LineDeriv.lineDerivOpCLM ℝ (SchwartzMap PauliJordan.Momentum ℂ) e₀ G
+  have hrhs : ∫ p : PauliJordan.Momentum, inner ℂ (G p) (H p) =
+      c₀ * ∫ p : PauliJordan.Momentum, starRingEnd ℂ (G p) * DG p := by
+    rw [← integral_const_mul]
+    refine integral_congr_ae (Filter.Eventually.of_forall fun p => ?_)
+    dsimp only
+    simp only [RCLike.inner_apply, H, DG, smul_apply, smul_eq_mul]
+    ring
+  have hre := congrArg Complex.re (hlhs.symm.trans (hp.trans hrhs))
+  rw [Complex.ofReal_re] at hre
+  rw [hre]
+  have hc0 : c₀ = ((0 : ℝ) : ℂ) + ((1 / (2 * Real.pi) : ℝ) : ℂ) * Complex.I := by
+    dsimp only [c₀]
+    push_cast
+    ring
+  have hre_mul : (c₀ * ∫ p : PauliJordan.Momentum, starRingEnd ℂ (G p) * DG p).re =
+      -(1 / (2 * Real.pi)) * (∫ p : PauliJordan.Momentum, starRingEnd ℂ (G p) * DG p).im := by
+    rw [hc0]
+    simp only [Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im,
+      Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im,
+      zero_mul, mul_zero, sub_zero, add_zero, zero_add, mul_one]
+    ring
+  rw [hre_mul, im_integral_eq (integrable_conj_mul_schwartz G DG)]
+  rfl
+
+private def classicalWaveGradHat (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) (j : Fin 3) :
+    SchwartzMap PauliJordan.Momentum ℂ :=
+  (2 * (Real.pi : ℂ) * Complex.I) •
+    SchwartzMap.smulLeftCLM ℂ
+      (fun p : PauliJordan.Momentum => inner ℝ p (EuclideanSpace.single j (1 : ℝ)))
+      (classicalWavePhi0Hat m hm f)
+
+private def classicalWaveMassHat (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) :
+    SchwartzMap PauliJordan.Momentum ℂ :=
+  ((2 * Real.pi * m : ℝ) : ℂ) • classicalWavePhi0Hat m hm f
+
+private theorem classicalWaveGradHat_apply (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4)
+    (j : Fin 3) (p : PauliJordan.Momentum) :
+    classicalWaveGradHat m hm f j p =
+      (((canonicalWaveScale * Real.pi * (p j / onShellEnergy m hm p) : ℝ) : ℂ)) *
+        (starRingEnd ℂ (massShellRestrictionFn m hm f p) -
+          massShellRestrictionFn m hm f (-p)) := by
+  have htg : (fun q : PauliJordan.Momentum =>
+      inner ℝ q (EuclideanSpace.single j (1 : ℝ))).HasTemperateGrowth :=
+    ((innerSL ℝ).flip (EuclideanSpace.single j (1 : ℝ))).hasTemperateGrowth
+  have hi : inner ℝ p (EuclideanSpace.single j (1 : ℝ)) = p j := by
+    simpa only [one_mul, conj_trivial] using EuclideanSpace.inner_single_right j (1 : ℝ) p
+  simp only [classicalWaveGradHat, smul_apply,
+    SchwartzMap.smulLeftCLM_apply_apply htg, hi, classicalWavePhi0Hat_apply,
+    smul_eq_mul, Complex.real_smul]
+  have hω : (onShellEnergy m hm p : ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr (onShellEnergy_pos m hm p).ne'
+  push_cast
+  calc
+    2 * (Real.pi : ℂ) * Complex.I *
+        ((p j : ℂ) *
+          (-Complex.I * (canonicalWaveScale : ℂ) *
+            (1 / (2 * (onShellEnergy m hm p : ℂ))) *
+            (starRingEnd ℂ (massShellRestrictionFn m hm f p) -
+              massShellRestrictionFn m hm f (-p))))
+      = -(Complex.I ^ 2) *
+          ((canonicalWaveScale : ℂ) * (Real.pi : ℂ) *
+            ((p j : ℂ) / (onShellEnergy m hm p : ℂ))) *
+          (starRingEnd ℂ (massShellRestrictionFn m hm f p) -
+            massShellRestrictionFn m hm f (-p)) := by field_simp [hω]
+    _ = (canonicalWaveScale : ℂ) * (Real.pi : ℂ) *
+          ((p j : ℂ) / (onShellEnergy m hm p : ℂ)) *
+          (starRingEnd ℂ (massShellRestrictionFn m hm f p) -
+            massShellRestrictionFn m hm f (-p)) := by rw [Complex.I_sq]; ring
+
+private theorem classicalWaveMassHat_apply (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4)
+    (p : PauliJordan.Momentum) :
+    classicalWaveMassHat m hm f p =
+      (-Complex.I) *
+        (((canonicalWaveScale * Real.pi * (m / onShellEnergy m hm p) : ℝ) : ℂ)) *
+        (starRingEnd ℂ (massShellRestrictionFn m hm f p) -
+          massShellRestrictionFn m hm f (-p)) := by
+  simp only [classicalWaveMassHat, smul_apply, smul_eq_mul,
+    classicalWavePhi0Hat_apply]
+  have hω : (onShellEnergy m hm p : ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr (onShellEnergy_pos m hm p).ne'
+  push_cast
+  field_simp [hω]
+
+private theorem ofReal_sliceZero_eq_fourierInv (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) :
+    SchwartzMap.postcompCLM Complex.ofRealCLM (classicalWaveSlice m hm f 0) =
+      fourierInv (classicalWavePhi0Hat m hm f) := by
+  rw [classicalWaveSlice, poincareActTestFn_timeZero]
+  exact ofReal_postcomp_re_fourierInv (classicalWavePhi0Hat m hm f)
+    (classicalWavePhi0Hat_neg m hm f)
+
+private theorem ofReal_timeDerivSliceZero_eq_fourierInv (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) :
+    SchwartzMap.postcompCLM Complex.ofRealCLM (classicalWaveTimeDerivSlice m hm f 0) =
+      fourierInv (classicalWavePi0Hat m hm f) := by
+  rw [classicalWaveTimeDerivSlice, poincareActTestFn_timeZero]
+  exact ofReal_postcomp_re_fourierInv (classicalWavePi0Hat m hm f)
+    (classicalWavePi0Hat_neg m hm f)
+
+private theorem ofReal_gradSliceZero_eq_fourierInv (m : ℝ) (hm : 0 < m)
+    (f : SchwartzSpace4) (j : Fin 3) :
+    SchwartzMap.postcompCLM Complex.ofRealCLM
+        (PauliJordan.spatialCoordinateDeriv j (classicalWaveSlice m hm f 0)) =
+      fourierInv (classicalWaveGradHat m hm f j) := by
+  rw [PauliJordan.spatialCoordinateDeriv, LineDeriv.lineDerivOpCLM_apply,
+    PauliJordan.spatialComplex_lineDeriv, ofReal_sliceZero_eq_fourierInv,
+    SchwartzMap.lineDerivOp_fourierInv_eq]
+  rfl
+
+private theorem ofReal_massSliceZero_eq_fourierInv (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) :
+    SchwartzMap.postcompCLM Complex.ofRealCLM
+        ((2 * Real.pi * m : ℝ) • classicalWaveSlice m hm f 0) =
+      fourierInv (classicalWaveMassHat m hm f) := by
+  have h1 : SchwartzMap.postcompCLM Complex.ofRealCLM
+      ((2 * Real.pi * m : ℝ) • classicalWaveSlice m hm f 0) =
+      ((2 * Real.pi * m : ℝ) : ℂ) •
+        SchwartzMap.postcompCLM Complex.ofRealCLM (classicalWaveSlice m hm f 0) := by
+    ext x
+    change (((2 * Real.pi * m) * classicalWaveSlice m hm f 0 x : ℝ) : ℂ) =
+      ((2 * Real.pi * m : ℝ) : ℂ) * (classicalWaveSlice m hm f 0 x : ℂ)
+    rw [Complex.ofReal_mul]
+  rw [h1, ofReal_sliceZero_eq_fourierInv, classicalWaveMassHat, FourierTransform.fourierInv_smul]
+
 theorem integrable_boost_classicalWaveStressEnergy (m : ℝ) (hm : 0 < m)
     (f : SchwartzSpace4) :
     Integrable (fun x : PauliJordan.Momentum =>
       x 0 * classicalWaveStressEnergy m hm f (spacetimePoint 0 x) 0 0) := by
-  sorry
+  have htg : Function.HasTemperateGrowth (fun x : PauliJordan.Momentum => x 0) :=
+    (EuclideanSpace.proj (0 : Fin 3)).hasTemperateGrowth
+  let S : PauliJordan.SpatialSchwartz :=
+    SchwartzMap.smulLeftCLM ℝ (fun x : PauliJordan.Momentum => x 0)
+      (classicalWaveStressEnergySlice m hm f 0 0 0)
+  have hfun : (S : PauliJordan.Momentum → ℝ) =
+      fun x => x 0 * classicalWaveStressEnergy m hm f (spacetimePoint 0 x) 0 0 := by
+    funext x
+    simp only [S, SchwartzMap.smulLeftCLM_apply_apply htg, smul_eq_mul,
+      classicalWaveStressEnergySlice_apply]
+  simpa only [hfun] using S.integrable (μ := volume)
 
 theorem classicalWave_totalEnergy_eq_massShell (m : ℝ) (hm : 0 < m)
     (f : SchwartzSpace4) :
     ∫ x : PauliJordan.Momentum,
         classicalWaveStressEnergy m hm f (spacetimePoint 0 x) 0 0 =
       Real.pi * ∫ p : PauliJordan.Momentum, ‖massShellRestrictionFn m hm f p‖ ^ 2 := by
-  sorry
+  let φ₀ := classicalWaveSlice m hm f 0
+  let π₀ := classicalWaveTimeDerivSlice m hm f 0
+  let dφ := fun j : Fin 3 => PauliJordan.spatialCoordinateDeriv j φ₀
+  let mφ := (2 * Real.pi * m : ℝ) • φ₀
+  have hpoint (x : PauliJordan.Momentum) :
+      classicalWaveStressEnergy m hm f (spacetimePoint 0 x) 0 0 =
+        (1 / 2 : ℝ) * (π₀ x ^ 2 + ((dφ 0 x ^ 2 + dφ 1 x ^ 2 + dφ 2 x ^ 2) + mφ x ^ 2)) := by
+    rw [classicalWaveStressEnergy_zero_zero, Fin.sum_univ_three]
+    have h0 : CoordinateCurvature.pd 0 (classicalWave m hm f) (spacetimePoint 0 x) = π₀ x :=
+      (classicalWaveTimeDerivSlice_apply m hm f 0 x).symm
+    have h1 : CoordinateCurvature.pd (0 : Fin 3).succ (classicalWave m hm f) (spacetimePoint 0 x) =
+        dφ 0 x :=
+      (classicalWaveDerivSlice_apply m hm f 0 (0 : Fin 3).succ x).symm
+    have h2 : CoordinateCurvature.pd (1 : Fin 3).succ (classicalWave m hm f) (spacetimePoint 0 x) =
+        dφ 1 x :=
+      (classicalWaveDerivSlice_apply m hm f 0 (1 : Fin 3).succ x).symm
+    have h3 : CoordinateCurvature.pd (2 : Fin 3).succ (classicalWave m hm f) (spacetimePoint 0 x) =
+        dφ 2 x :=
+      (classicalWaveDerivSlice_apply m hm f 0 (2 : Fin 3).succ x).symm
+    have hφ : classicalWave m hm f (spacetimePoint 0 x) = φ₀ x :=
+      (classicalWaveSlice_apply m hm f 0 x).symm
+    have hmφ : mφ x = (2 * Real.pi * m) * φ₀ x := rfl
+    rw [h0, h1, h2, h3, hφ, hmφ]
+    ring
+  simp_rw [hpoint]
+  have hi_pi0 : Integrable (fun x : PauliJordan.Momentum => π₀ x ^ 2) :=
+    integrable_real_sq_schwartz π₀
+  have hi_d0 : Integrable (fun x : PauliJordan.Momentum => dφ 0 x ^ 2) :=
+    integrable_real_sq_schwartz (dφ 0)
+  have hi_d1 : Integrable (fun x : PauliJordan.Momentum => dφ 1 x ^ 2) :=
+    integrable_real_sq_schwartz (dφ 1)
+  have hi_d2 : Integrable (fun x : PauliJordan.Momentum => dφ 2 x ^ 2) :=
+    integrable_real_sq_schwartz (dφ 2)
+  have hi_m0 : Integrable (fun x : PauliJordan.Momentum => mφ x ^ 2) :=
+    integrable_real_sq_schwartz mφ
+  have hi_d01 : Integrable (fun x : PauliJordan.Momentum => dφ 0 x ^ 2 + dφ 1 x ^ 2) :=
+    hi_d0.add hi_d1
+  have hi_d012 : Integrable (fun x : PauliJordan.Momentum =>
+      dφ 0 x ^ 2 + dφ 1 x ^ 2 + dφ 2 x ^ 2) := hi_d01.add hi_d2
+  have hi_rest : Integrable (fun x : PauliJordan.Momentum =>
+      (dφ 0 x ^ 2 + dφ 1 x ^ 2 + dφ 2 x ^ 2) + mφ x ^ 2) := hi_d012.add hi_m0
+  rw [integral_const_mul,
+    integral_add hi_pi0 hi_rest, integral_add hi_d012 hi_m0,
+    integral_add hi_d01 hi_d2, integral_add hi_d0 hi_d1,
+    integral_real_sq_of_fourierInv π₀ _ (ofReal_timeDerivSliceZero_eq_fourierInv m hm f),
+    integral_real_sq_of_fourierInv (dφ 0) _ (ofReal_gradSliceZero_eq_fourierInv m hm f 0),
+    integral_real_sq_of_fourierInv (dφ 1) _ (ofReal_gradSliceZero_eq_fourierInv m hm f 1),
+    integral_real_sq_of_fourierInv (dφ 2) _ (ofReal_gradSliceZero_eq_fourierInv m hm f 2),
+    integral_real_sq_of_fourierInv mφ _ (ofReal_massSliceZero_eq_fourierInv m hm f)]
+  have hi_pi := integrable_norm_sq_schwartz (classicalWavePi0Hat m hm f)
+  have hi_g0 := integrable_norm_sq_schwartz (classicalWaveGradHat m hm f 0)
+  have hi_g1 := integrable_norm_sq_schwartz (classicalWaveGradHat m hm f 1)
+  have hi_g2 := integrable_norm_sq_schwartz (classicalWaveGradHat m hm f 2)
+  have hi_m := integrable_norm_sq_schwartz (classicalWaveMassHat m hm f)
+  have hi_g01 : Integrable (fun p : PauliJordan.Momentum =>
+      ‖classicalWaveGradHat m hm f 0 p‖ ^ 2 + ‖classicalWaveGradHat m hm f 1 p‖ ^ 2) :=
+    hi_g0.add hi_g1
+  have hi_g012 : Integrable (fun p : PauliJordan.Momentum =>
+      ‖classicalWaveGradHat m hm f 0 p‖ ^ 2 + ‖classicalWaveGradHat m hm f 1 p‖ ^ 2 +
+        ‖classicalWaveGradHat m hm f 2 p‖ ^ 2) := hi_g01.add hi_g2
+  have hi_g012m : Integrable (fun p : PauliJordan.Momentum =>
+      ‖classicalWaveGradHat m hm f 0 p‖ ^ 2 + ‖classicalWaveGradHat m hm f 1 p‖ ^ 2 +
+        ‖classicalWaveGradHat m hm f 2 p‖ ^ 2 + ‖classicalWaveMassHat m hm f p‖ ^ 2) :=
+    hi_g012.add hi_m
+  rw [← integral_add hi_g0 hi_g1, ← integral_add hi_g01 hi_g2,
+    ← integral_add hi_g012 hi_m, ← integral_add hi_pi hi_g012m]
+  have hcombine : (∫ p : PauliJordan.Momentum,
+      ‖classicalWavePi0Hat m hm f p‖ ^ 2 +
+        (‖classicalWaveGradHat m hm f 0 p‖ ^ 2 + ‖classicalWaveGradHat m hm f 1 p‖ ^ 2 +
+          ‖classicalWaveGradHat m hm f 2 p‖ ^ 2 + ‖classicalWaveMassHat m hm f p‖ ^ 2)) =
+      2 * (canonicalWaveScale * Real.pi) ^ 2 *
+        ∫ p : PauliJordan.Momentum,
+          (‖massShellRestrictionFn m hm f p‖ ^ 2 + ‖massShellRestrictionFn m hm f (-p)‖ ^ 2) := by
+    rw [← integral_const_mul]
+    refine integral_congr_ae (Filter.Eventually.of_forall fun p => ?_)
+    dsimp only
+    rw [classicalWavePi0Hat_apply, classicalWaveGradHat_apply, classicalWaveGradHat_apply,
+      classicalWaveGradHat_apply, classicalWaveMassHat_apply]
+    simp only [norm_mul, norm_neg, Complex.norm_I, one_mul, Complex.norm_real, Real.norm_eq_abs]
+    have hdisp : (p 0 / onShellEnergy m hm p) ^ 2 + (p 1 / onShellEnergy m hm p) ^ 2 +
+        (p 2 / onShellEnergy m hm p) ^ 2 + (m / onShellEnergy m hm p) ^ 2 = 1 := by
+      have hωsq := onShellEnergy_sq m hm p
+      have hnorm : ‖p‖ ^ 2 = p 0 ^ 2 + p 1 ^ 2 + p 2 ^ 2 := by
+        rw [PiLp.norm_sq_eq_of_L2]
+        simp [Fin.sum_univ_three]
+      have hω : onShellEnergy m hm p ≠ 0 := (onShellEnergy_pos m hm p).ne'
+      rw [hnorm] at hωsq
+      field_simp [hω]
+      linarith
+    have hpar : ‖starRingEnd ℂ (massShellRestrictionFn m hm f p) +
+          massShellRestrictionFn m hm f (-p)‖ ^ 2 +
+        ‖starRingEnd ℂ (massShellRestrictionFn m hm f p) -
+          massShellRestrictionFn m hm f (-p)‖ ^ 2 =
+        2 * (‖massShellRestrictionFn m hm f p‖ ^ 2 + ‖massShellRestrictionFn m hm f (-p)‖ ^ 2) := by
+      have h := parallelogram_law_with_norm (𝕜 := ℝ)
+        (starRingEnd ℂ (massShellRestrictionFn m hm f p)) (massShellRestrictionFn m hm f (-p))
+      have hst : ‖starRingEnd ℂ (massShellRestrictionFn m hm f p)‖ =
+          ‖massShellRestrictionFn m hm f p‖ := Complex.norm_conj _
+      rw [hst] at h
+      linarith
+    calc
+      _ = (canonicalWaveScale * Real.pi) ^ 2 *
+            (‖starRingEnd ℂ (massShellRestrictionFn m hm f p) +
+              massShellRestrictionFn m hm f (-p)‖ ^ 2 +
+              ((p 0 / onShellEnergy m hm p) ^ 2 + (p 1 / onShellEnergy m hm p) ^ 2 +
+                (p 2 / onShellEnergy m hm p) ^ 2 + (m / onShellEnergy m hm p) ^ 2) *
+              ‖starRingEnd ℂ (massShellRestrictionFn m hm f p) -
+                massShellRestrictionFn m hm f (-p)‖ ^ 2) := by
+          simp only [mul_pow, sq_abs]
+          ring
+      _ = (canonicalWaveScale * Real.pi) ^ 2 *
+            (‖starRingEnd ℂ (massShellRestrictionFn m hm f p) +
+              massShellRestrictionFn m hm f (-p)‖ ^ 2 +
+              ‖starRingEnd ℂ (massShellRestrictionFn m hm f p) -
+                massShellRestrictionFn m hm f (-p)‖ ^ 2) := by rw [hdisp, one_mul]
+      _ = 2 * (canonicalWaveScale * Real.pi) ^ 2 *
+            (‖massShellRestrictionFn m hm f p‖ ^ 2 + ‖massShellRestrictionFn m hm f (-p)‖ ^ 2) := by
+          rw [hpar]; ring
+  rw [hcombine]
+  have hintF : Integrable (fun p : PauliJordan.Momentum =>
+      ‖massShellRestrictionFn m hm f p‖ ^ 2) := by
+    have h := integrable_norm_sq_schwartz (massShellRestrictionSchwartz m hm f)
+    refine h.congr (Filter.Eventually.of_forall fun p => ?_)
+    dsimp only
+    rw [massShellRestrictionSchwartz_eq]
+  have hintFneg : Integrable (fun p : PauliJordan.Momentum =>
+      ‖massShellRestrictionFn m hm f (-p)‖ ^ 2) := by
+    have h := integrable_norm_sq_schwartz (classicalWaveFneg m hm f)
+    refine h.congr (Filter.Eventually.of_forall fun p => ?_)
+    dsimp only
+    rw [classicalWaveFneg_apply]
+  rw [integral_add hintF hintFneg,
+    integral_neg_eq_self (fun p : PauliJordan.Momentum => ‖massShellRestrictionFn m hm f p‖ ^ 2)
+      volume]
+  have hc2 : canonicalWaveScale ^ 2 = 1 / (2 * Real.pi) := canonicalWaveScale_sq
+  have hpi : Real.pi ≠ 0 := Real.pi_ne_zero
+  calc
+    (1 / 2 : ℝ) * (2 * (canonicalWaveScale * Real.pi) ^ 2 *
+        ((∫ p, ‖massShellRestrictionFn m hm f p‖ ^ 2) +
+          ∫ p, ‖massShellRestrictionFn m hm f p‖ ^ 2))
+      = 2 * canonicalWaveScale ^ 2 * Real.pi ^ 2 *
+          ∫ p, ‖massShellRestrictionFn m hm f p‖ ^ 2 := by ring
+    _ = Real.pi * ∫ p, ‖massShellRestrictionFn m hm f p‖ ^ 2 := by
+        rw [hc2]
+        field_simp [hpi]
 
 theorem classicalWave_totalEnergy_eq (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) :
     2 * Real.pi *
         ∫ x : PauliJordan.Momentum,
           classicalWaveStressEnergy m hm f (spacetimePoint 0 x) 0 0 =
       wedgeShiftEnergyFlux m hm ![0, 1, 0, 0] f := by
-  sorry
+  rw [classicalWave_totalEnergy_eq_massShell, wedgeShiftEnergyFlux,
+    integral_massShell_real_eq_density]
+  have hfun : (fun p : PauliJordan.Momentum =>
+      (1 / (2 * onShellEnergy m hm p)) *
+        ((![0, 1, 0, 0] (1 : Fin 4) * onShellEnergy m hm p + ![0, 1, 0, 0] (0 : Fin 4) * p 0) *
+          ‖massShellRestrictionFn m hm f p‖ ^ 2)) =
+      fun p => (1 / 2 : ℝ) * ‖massShellRestrictionFn m hm f p‖ ^ 2 := by
+    funext p
+    have hω : onShellEnergy m hm p ≠ 0 := (onShellEnergy_pos m hm p).ne'
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, one_mul, zero_mul, add_zero]
+    field_simp [hω]
+  rw [hfun, integral_const_mul]
+  ring
 
 theorem classicalWave_totalMomentum_eq (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) :
     2 * Real.pi *
         ∫ x : PauliJordan.Momentum,
           classicalWaveStressEnergy m hm f (spacetimePoint 0 x) 0 1 =
       wedgeShiftEnergyFlux m hm ![1, 0, 0, 0] f := by
-  sorry
+  let π₀ := classicalWaveTimeDerivSlice m hm f 0
+  let d₀φ := PauliJordan.spatialCoordinateDeriv 0 (classicalWaveSlice m hm f 0)
+  have hpoint (x : PauliJordan.Momentum) :
+      classicalWaveStressEnergy m hm f (spacetimePoint 0 x) 0 1 = π₀ x * d₀φ x := by
+    rw [show (1 : Fin 4) = (0 : Fin 3).succ from rfl, classicalWaveStressEnergy_zero_succ]
+    rw [← classicalWaveTimeDerivSlice_apply m hm f 0 x,
+      ← classicalWaveDerivSlice_apply m hm f 0 (0 : Fin 3).succ x]
+    rfl
+  simp_rw [hpoint]
+  rw [integral_real_mul_of_fourierInv π₀ d₀φ _ _
+    (ofReal_timeDerivSliceZero_eq_fourierInv m hm f)
+    (ofReal_gradSliceZero_eq_fourierInv m hm f 0),
+    re_integral_eq
+      (integrable_conj_mul_schwartz (classicalWavePi0Hat m hm f) (classicalWaveGradHat m hm f 0))]
+  have hre_pt (p : PauliJordan.Momentum) :
+      (starRingEnd ℂ (classicalWavePi0Hat m hm f p) * classicalWaveGradHat m hm f 0 p).re =
+        (canonicalWaveScale * Real.pi) ^ 2 * (p 0 / onShellEnergy m hm p) *
+          (‖massShellRestrictionFn m hm f p‖ ^ 2 - ‖massShellRestrictionFn m hm f (-p)‖ ^ 2) := by
+    rw [classicalWavePi0Hat_apply, classicalWaveGradHat_apply]
+    set a : ℂ := starRingEnd ℂ (massShellRestrictionFn m hm f p)
+    set b : ℂ := massShellRestrictionFn m hm f (-p)
+    have hmul :
+        starRingEnd ℂ (((canonicalWaveScale * Real.pi : ℝ) : ℂ) * (a + b)) *
+          (((canonicalWaveScale * Real.pi * (p 0 / onShellEnergy m hm p) : ℝ) : ℂ) * (a - b)) =
+        ((((canonicalWaveScale * Real.pi) ^ 2 * (p 0 / onShellEnergy m hm p) : ℝ) : ℂ)) *
+          (starRingEnd ℂ (a + b) * (a - b)) := by
+      rw [map_mul, Complex.conj_ofReal]
+      push_cast
+      ring
+    rw [hmul, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
+    have hdiff : (starRingEnd ℂ (a + b) * (a - b)).re = ‖a‖ ^ 2 - ‖b‖ ^ 2 := by
+      have hexp : starRingEnd ℂ (a + b) * (a - b) =
+          (starRingEnd ℂ a * a - starRingEnd ℂ b * b) +
+            (starRingEnd ℂ b * a - starRingEnd ℂ a * b) := by
+        rw [map_add]; ring
+      rw [hexp, Complex.add_re, Complex.sub_re, Complex.sub_re,
+        Complex.conj_mul', Complex.conj_mul']
+      have hcross : (starRingEnd ℂ b * a).re = (starRingEnd ℂ a * b).re := by
+        have hc := congrArg Complex.re (show starRingEnd ℂ (starRingEnd ℂ a * b) =
+          starRingEnd ℂ b * a by rw [map_mul, Complex.conj_conj, mul_comm])
+        simpa only [Complex.conj_re] using hc.symm
+      rw [hcross, sub_self, add_zero]
+      norm_cast
+    rw [hdiff]
+    have ha : ‖a‖ = ‖massShellRestrictionFn m hm f p‖ := Complex.norm_conj _
+    rw [ha]
+  change 2 * Real.pi *
+      (∫ p : PauliJordan.Momentum,
+        (starRingEnd ℂ (classicalWavePi0Hat m hm f p) * classicalWaveGradHat m hm f 0 p).re) = _
+  simp_rw [hre_pt]
+  have hint_fn (g : SchwartzMap PauliJordan.Momentum ℂ) :
+      Integrable (fun p : PauliJordan.Momentum => (p 0 / onShellEnergy m hm p) * ‖g p‖ ^ 2) := by
+    refine (integrable_norm_sq_schwartz g).bdd_mul (c := 1) ?_ ?_
+    · exact ((PiLp.continuous_apply 2 (fun _ : Fin 3 => ℝ) 0).div
+        (onShellEnergy_contDiff m hm).continuous
+        (fun p => (onShellEnergy_pos m hm p).ne')).aestronglyMeasurable
+    · refine Filter.Eventually.of_forall fun p => ?_
+      rw [Real.norm_eq_abs, abs_div, abs_of_pos (onShellEnergy_pos m hm p),
+        div_le_one (onShellEnergy_pos m hm p)]
+      have hp0 : |p 0| ≤ ‖p‖ := by
+        simpa only [Real.norm_eq_abs] using PiLp.norm_apply_le p (0 : Fin 3)
+      have hpω : ‖p‖ ≤ onShellEnergy m hm p := by
+        have hd := onShellEnergy_sq m hm p
+        have hω := onShellEnergy_pos m hm p
+        nlinarith [sq_nonneg m, norm_nonneg p]
+      exact hp0.trans hpω
+  have hint1 : Integrable (fun p : PauliJordan.Momentum =>
+      (p 0 / onShellEnergy m hm p) * ‖massShellRestrictionFn m hm f p‖ ^ 2) := by
+    refine (hint_fn (massShellRestrictionSchwartz m hm f)).congr
+      (Filter.Eventually.of_forall fun p => ?_)
+    dsimp only
+    rw [massShellRestrictionSchwartz_eq]
+  have hint2 : Integrable (fun p : PauliJordan.Momentum =>
+      (p 0 / onShellEnergy m hm p) * ‖massShellRestrictionFn m hm f (-p)‖ ^ 2) := by
+    refine (hint_fn (classicalWaveFneg m hm f)).congr
+      (Filter.Eventually.of_forall fun p => ?_)
+    dsimp only
+    rw [classicalWaveFneg_apply]
+  have hsplit : (∫ p : PauliJordan.Momentum,
+      (p 0 / onShellEnergy m hm p) *
+        (‖massShellRestrictionFn m hm f p‖ ^ 2 - ‖massShellRestrictionFn m hm f (-p)‖ ^ 2)) =
+      (∫ p : PauliJordan.Momentum,
+        (p 0 / onShellEnergy m hm p) * ‖massShellRestrictionFn m hm f p‖ ^ 2) -
+      (∫ p : PauliJordan.Momentum,
+        (p 0 / onShellEnergy m hm p) * ‖massShellRestrictionFn m hm f (-p)‖ ^ 2) := by
+    simp_rw [mul_sub]
+    exact integral_sub hint1 hint2
+  have hneg : (∫ p : PauliJordan.Momentum,
+      (p 0 / onShellEnergy m hm p) * ‖massShellRestrictionFn m hm f (-p)‖ ^ 2) =
+      -(∫ p : PauliJordan.Momentum,
+        (p 0 / onShellEnergy m hm p) * ‖massShellRestrictionFn m hm f p‖ ^ 2) := by
+    rw [← integral_neg, ← integral_neg_eq_self _ volume]
+    refine integral_congr_ae (Filter.Eventually.of_forall fun p => ?_)
+    have hω : onShellEnergy m hm (-p) = onShellEnergy m hm p := by simp [onShellEnergy]
+    simp only [PiLp.neg_apply, hω, neg_neg, neg_div, neg_mul]
+  have hcomb : (∫ p : PauliJordan.Momentum,
+      (canonicalWaveScale * Real.pi) ^ 2 * (p 0 / onShellEnergy m hm p) *
+        (‖massShellRestrictionFn m hm f p‖ ^ 2 - ‖massShellRestrictionFn m hm f (-p)‖ ^ 2)) =
+      (canonicalWaveScale * Real.pi) ^ 2 *
+        (2 * ∫ p : PauliJordan.Momentum,
+          (p 0 / onShellEnergy m hm p) * ‖massShellRestrictionFn m hm f p‖ ^ 2) := by
+    have hrw : (fun p : PauliJordan.Momentum =>
+        (canonicalWaveScale * Real.pi) ^ 2 * (p 0 / onShellEnergy m hm p) *
+          (‖massShellRestrictionFn m hm f p‖ ^ 2 - ‖massShellRestrictionFn m hm f (-p)‖ ^ 2)) =
+        fun p => (canonicalWaveScale * Real.pi) ^ 2 *
+          ((p 0 / onShellEnergy m hm p) *
+            (‖massShellRestrictionFn m hm f p‖ ^ 2 -
+              ‖massShellRestrictionFn m hm f (-p)‖ ^ 2)) := by
+      funext p; ring
+    rw [hrw, integral_const_mul, hsplit, hneg]
+    ring
+  rw [show (∫ p : PauliJordan.Momentum,
+      (canonicalWaveScale * Real.pi) ^ 2 * (p 0 / onShellEnergy m hm p) *
+        (‖massShellRestrictionFn m hm f p‖ ^ 2 - ‖massShellRestrictionFn m hm f (-p)‖ ^ 2)) =
+      (canonicalWaveScale * Real.pi) ^ 2 *
+        (2 * ∫ p : PauliJordan.Momentum,
+          (p 0 / onShellEnergy m hm p) * ‖massShellRestrictionFn m hm f p‖ ^ 2) from hcomb]
+  rw [wedgeShiftEnergyFlux, integral_massShell_real_eq_density]
+  have hrhs_fn : (fun p : PauliJordan.Momentum =>
+      (1 / (2 * onShellEnergy m hm p)) *
+        ((![1, 0, 0, 0] (1 : Fin 4) * onShellEnergy m hm p + ![1, 0, 0, 0] (0 : Fin 4) * p 0) *
+          ‖massShellRestrictionFn m hm f p‖ ^ 2)) =
+      fun p => (1 / 2 : ℝ) * ((p 0 / onShellEnergy m hm p) *
+        ‖massShellRestrictionFn m hm f p‖ ^ 2) := by
+    funext p
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, zero_mul, one_mul, zero_add]
+    ring
+  rw [hrhs_fn, integral_const_mul]
+  have hc2 : canonicalWaveScale ^ 2 = 1 / (2 * Real.pi) := canonicalWaveScale_sq
+  have hpi : Real.pi ≠ 0 := Real.pi_ne_zero
+  calc
+    2 * Real.pi * ((canonicalWaveScale * Real.pi) ^ 2 *
+        (2 * ∫ p, (p 0 / onShellEnergy m hm p) * ‖massShellRestrictionFn m hm f p‖ ^ 2))
+      = 4 * canonicalWaveScale ^ 2 * Real.pi ^ 3 *
+          ∫ p, (p 0 / onShellEnergy m hm p) * ‖massShellRestrictionFn m hm f p‖ ^ 2 := by ring
+    _ = 4 * Real.pi ^ 2 *
+          ((1 / 2 : ℝ) * ∫ p, (p 0 / onShellEnergy m hm p) *
+            ‖massShellRestrictionFn m hm f p‖ ^ 2) := by
+        rw [hc2]
+        field_simp [hpi]
 
 theorem wedgeShiftEnergyFlux_eq_stressEnergy_integral (m : ℝ) (hm : 0 < m)
     (v : MinkowskiSpace) (f : SchwartzSpace4) :
@@ -1349,13 +3043,521 @@ theorem wedgeShiftEnergyFlux_eq_stressEnergy_integral (m : ℝ) (hm : 0 < m)
         ∫ x : PauliJordan.Momentum,
           (v 1 * classicalWaveStressEnergy m hm f (spacetimePoint 0 x) 0 0 +
             v 0 * classicalWaveStressEnergy m hm f (spacetimePoint 0 x) 0 1) := by
-  sorry
+  have hi00 : Integrable (fun x : PauliJordan.Momentum =>
+      classicalWaveStressEnergy m hm f (spacetimePoint 0 x) 0 0) := by
+    have h := (classicalWaveStressEnergySlice m hm f 0 0 0).integrable (μ := volume)
+    refine h.congr (Filter.Eventually.of_forall fun x => ?_)
+    exact classicalWaveStressEnergySlice_apply m hm f 0 0 0 x
+  have hi01 : Integrable (fun x : PauliJordan.Momentum =>
+      classicalWaveStressEnergy m hm f (spacetimePoint 0 x) 0 1) := by
+    have h := (classicalWaveStressEnergySlice m hm f 0 0 1).integrable (μ := volume)
+    refine h.congr (Filter.Eventually.of_forall fun x => ?_)
+    exact classicalWaveStressEnergySlice_apply m hm f 0 0 1 x
+  have hint_en : Integrable (fun p : PauliJordan.Momentum =>
+      onShellEnergy m hm p * ‖massShellRestrictionFn m hm f p‖ ^ 2) (massShellMeasure m hm) := by
+    have h := (PauliJordan.energy_norm_mul_integrable m hm
+        (massShellRestrictionSchwartz m hm f)).bdd_mul
+      (c := SchwartzMap.seminorm ℝ 0 0 (massShellRestrictionSchwartz m hm f))
+      (massShellRestrictionSchwartz m hm f).continuous.norm.aestronglyMeasurable
+      (Filter.Eventually.of_forall fun p => by
+        have hb := SchwartzMap.le_seminorm ℝ 0 0 (massShellRestrictionSchwartz m hm f) p
+        simpa only [pow_zero, one_mul, norm_iteratedFDeriv_zero, Real.norm_eq_abs,
+          abs_norm] using hb)
+    refine h.congr (Filter.Eventually.of_forall fun p => ?_)
+    dsimp only
+    rw [massShellRestrictionSchwartz_eq]
+    ring
+  have hint_p0 : Integrable (fun p : PauliJordan.Momentum =>
+      p 0 * ‖massShellRestrictionFn m hm f p‖ ^ 2) (massShellMeasure m hm) := by
+    refine hint_en.mono'
+      (((PiLp.continuous_apply 2 (fun _ : Fin 3 => ℝ) 0).mul
+        ((massShellRestrictionFn_continuous m hm f).norm.pow 2)).aestronglyMeasurable)
+      (Filter.Eventually.of_forall fun p => ?_)
+    rw [Real.norm_eq_abs, abs_mul,
+      abs_of_nonneg (sq_nonneg ‖massShellRestrictionFn m hm f p‖)]
+    have hp0 : |p 0| ≤ ‖p‖ := by
+      simpa only [Real.norm_eq_abs] using PiLp.norm_apply_le p (0 : Fin 3)
+    have hpω : ‖p‖ ≤ onShellEnergy m hm p := by
+      have hd := onShellEnergy_sq m hm p
+      have hω := onShellEnergy_pos m hm p
+      nlinarith [sq_nonneg m, norm_nonneg p]
+    exact mul_le_mul_of_nonneg_right (hp0.trans hpω) (sq_nonneg _)
+  have hflux_lin : wedgeShiftEnergyFlux m hm v f =
+      v 1 * wedgeShiftEnergyFlux m hm ![0, 1, 0, 0] f +
+        v 0 * wedgeShiftEnergyFlux m hm ![1, 0, 0, 0] f := by
+    simp only [wedgeShiftEnergyFlux, Matrix.cons_val_zero, Matrix.cons_val_one,
+      one_mul, zero_mul, add_zero, zero_add]
+    have hsplit : (∫ p : PauliJordan.Momentum,
+        (v 1 * onShellEnergy m hm p + v 0 * p 0) * ‖massShellRestrictionFn m hm f p‖ ^ 2
+        ∂(massShellMeasure m hm)) =
+        v 1 * (∫ p, onShellEnergy m hm p * ‖massShellRestrictionFn m hm f p‖ ^ 2
+          ∂(massShellMeasure m hm)) +
+        v 0 * (∫ p, p 0 * ‖massShellRestrictionFn m hm f p‖ ^ 2 ∂(massShellMeasure m hm)) := by
+      have hfun : (fun p : PauliJordan.Momentum =>
+          (v 1 * onShellEnergy m hm p + v 0 * p 0) * ‖massShellRestrictionFn m hm f p‖ ^ 2) =
+          fun p => v 1 * (onShellEnergy m hm p * ‖massShellRestrictionFn m hm f p‖ ^ 2) +
+            v 0 * (p 0 * ‖massShellRestrictionFn m hm f p‖ ^ 2) := by
+        funext p; ring
+      rw [hfun, integral_add (hint_en.const_mul _) (hint_p0.const_mul _),
+        integral_const_mul, integral_const_mul]
+    rw [hsplit]
+    ring
+  rw [hflux_lin, ← classicalWave_totalEnergy_eq, ← classicalWave_totalMomentum_eq,
+    integral_add (hi00.const_mul (v 1)) (hi01.const_mul (v 0)),
+    integral_const_mul, integral_const_mul]
+  ring
 
 theorem classicalWave_ne_zero_iff_restriction_ne_zero (m : ℝ) (hm : 0 < m)
     (f : SchwartzSpace4) :
     (∃ x : MinkowskiSpace, classicalWave m hm f x ≠ 0) ↔
       massShellRestriction m hm f ≠ 0 := by
-  sorry
+  constructor
+  · intro ⟨x, hx⟩ h0
+    apply hx
+    have h0' : (massShellRestrictionFn_memLp m hm f).toLp (massShellRestrictionFn m hm f) =
+        (0 : Lp ℂ 2 (massShellMeasure m hm)) := h0
+    have hae : massShellRestrictionFn m hm f =ᵐ[massShellMeasure m hm] 0 := by
+      filter_upwards [(massShellRestrictionFn_memLp m hm f).coeFn_toLp,
+        Lp.coeFn_zero ℂ 2 (massShellMeasure m hm)] with p hp1 hp0
+      have hEq : (((massShellRestrictionFn_memLp m hm f).toLp
+          (massShellRestrictionFn m hm f) : Lp ℂ 2 (massShellMeasure m hm)) p) =
+          ((0 : Lp ℂ 2 (massShellMeasure m hm)) p) :=
+        congrFun
+          (congrArg (fun u : Lp ℂ 2 (massShellMeasure m hm) => (u : PauliJordan.Momentum → ℂ)) h0')
+          p
+      exact hp1.symm.trans (hEq.trans hp0)
+    have hF0 : classicalWaveFourier m hm f x = 0 := by
+      rw [classicalWaveFourier]
+      apply integral_eq_zero_of_ae
+      filter_upwards [hae] with p hp
+      change Complex.exp _ * starRingEnd ℂ (massShellRestrictionFn m hm f p) = 0
+      rw [hp, Pi.zero_apply, map_zero, mul_zero]
+    rw [classicalWave, hF0, Complex.zero_im, mul_zero, mul_zero]
+  · intro hne
+    by_contra h
+    push Not at h
+    apply hne
+    have hfun : classicalWave m hm f = fun _ => 0 := funext h
+    have hT0 (x : PauliJordan.Momentum) :
+        classicalWaveStressEnergy m hm f (spacetimePoint 0 x) 0 0 = 0 := by
+      rw [classicalWaveStressEnergy_zero_zero, hfun]
+      have hpd (a : Fin 4) : CoordinateCurvature.pd a (fun _ : MinkowskiSpace => (0 : ℝ))
+          (spacetimePoint 0 x) = 0 := by
+        rw [CoordinateCurvature.pd, (hasFDerivAt_const (0 : ℝ) (spacetimePoint 0 x)).fderiv]
+        rfl
+      simp [hpd]
+    have hE := classicalWave_totalEnergy_eq_massShell m hm f
+    simp_rw [hT0] at hE
+    rw [integral_zero] at hE
+    have hint0 : ∫ p : PauliJordan.Momentum, ‖massShellRestrictionFn m hm f p‖ ^ 2 = 0 := by
+      rcases mul_eq_zero.mp hE.symm with hpi | hi
+      · exact (Real.pi_ne_zero hpi).elim
+      · exact hi
+    have hintF : Integrable (fun p : PauliJordan.Momentum =>
+        ‖massShellRestrictionFn m hm f p‖ ^ 2) := by
+      refine (integrable_norm_sq_schwartz (massShellRestrictionSchwartz m hm f)).congr
+        (Filter.Eventually.of_forall fun p => ?_)
+      dsimp only
+      rw [massShellRestrictionSchwartz_eq]
+    have hae : (fun p : PauliJordan.Momentum => ‖massShellRestrictionFn m hm f p‖ ^ 2) =ᵐ[volume]
+        0 :=
+      (integral_eq_zero_iff_of_nonneg (fun p => sq_nonneg _) hintF).mp hint0
+    have heq := Measure.eq_of_ae_eq hae
+      ((massShellRestrictionFn_continuous m hm f).norm.pow 2) continuous_const
+    have hfn0 (p : PauliJordan.Momentum) : massShellRestrictionFn m hm f p = 0 := by
+      have hp : ‖massShellRestrictionFn m hm f p‖ ^ 2 = 0 := by
+        simpa only [Pi.zero_apply] using congrFun heq p
+      have hnorm0 : ‖massShellRestrictionFn m hm f p‖ = 0 := by
+        nlinarith [norm_nonneg (massShellRestrictionFn m hm f p)]
+      exact norm_eq_zero.mp hnorm0
+    apply (inner_self_eq_zero (𝕜 := ℂ)).mp
+    rw [PauliJordan.restriction_inner_eq_integral]
+    simp only [hfn0, map_zero, mul_zero, integral_zero]
+
+private theorem im_conj_mul_fderiv_real_mul
+    (G h : SchwartzMap PauliJordan.Momentum ℂ)
+    (c₀ : ℂ) (hc₀ : starRingEnd ℂ c₀ * c₀ = 1)
+    (r : PauliJordan.Momentum → ℝ) (p : PauliJordan.Momentum)
+    (hr : DifferentiableAt ℝ r p)
+    (hEq : ∀ q : PauliJordan.Momentum, G q = c₀ * ((r q : ℝ) : ℂ) * h q) :
+    (starRingEnd ℂ (G p) *
+        fderiv ℝ (G : PauliJordan.Momentum → ℂ) p
+          (EuclideanSpace.single (0 : Fin 3) (1 : ℝ))).im =
+      r p ^ 2 *
+        (starRingEnd ℂ (h p) *
+          fderiv ℝ (h : PauliJordan.Momentum → ℂ) p
+            (EuclideanSpace.single (0 : Fin 3) (1 : ℝ))).im := by
+  let e₀ : PauliJordan.Momentum := EuclideanSpace.single (0 : Fin 3) (1 : ℝ)
+  have h1 : HasFDerivAt (fun q : PauliJordan.Momentum => c₀ * ((r q : ℝ) : ℂ))
+      (c₀ • (Complex.ofRealCLM.comp (fderiv ℝ r p))) p :=
+    (Complex.ofRealCLM.hasFDerivAt.comp p hr.hasFDerivAt).const_mul c₀
+  have h2 : HasFDerivAt (h : PauliJordan.Momentum → ℂ)
+      (fderiv ℝ (h : PauliJordan.Momentum → ℂ) p) p :=
+    (h.smooth'.differentiable (by simp) p).hasFDerivAt
+  have hmul := h1.fun_mul h2
+  have hGfun : (G : PauliJordan.Momentum → ℂ) = fun q => (c₀ * ((r q : ℝ) : ℂ)) * h q :=
+    funext hEq
+  have hfd : fderiv ℝ (G : PauliJordan.Momentum → ℂ) p e₀ =
+      c₀ * ((r p : ℝ) : ℂ) * fderiv ℝ (h : PauliJordan.Momentum → ℂ) p e₀ +
+        c₀ * ((fderiv ℝ r p e₀ : ℝ) : ℂ) * h p := by
+    rw [hGfun, hmul.fderiv]
+    simp only [_root_.add_apply, _root_.smul_apply, ContinuousLinearMap.comp_apply,
+      Complex.ofRealCLM_apply, smul_eq_mul]
+    ring
+  rw [hfd, hEq p]
+  have hprod :
+      starRingEnd ℂ (c₀ * ((r p : ℝ) : ℂ) * h p) *
+          (c₀ * ((r p : ℝ) : ℂ) * fderiv ℝ (h : PauliJordan.Momentum → ℂ) p e₀ +
+            c₀ * ((fderiv ℝ r p e₀ : ℝ) : ℂ) * h p) =
+        (((r p ^ 2 : ℝ) : ℂ)) *
+            (starRingEnd ℂ (h p) * fderiv ℝ (h : PauliJordan.Momentum → ℂ) p e₀) +
+          (((r p * fderiv ℝ r p e₀ * ‖h p‖ ^ 2 : ℝ) : ℂ)) := by
+    have hst : starRingEnd ℂ (h p) * h p = ((‖h p‖ ^ 2 : ℝ) : ℂ) := by
+      rw [Complex.conj_mul']; norm_cast
+    simp only [map_mul, Complex.conj_ofReal]
+    calc
+      starRingEnd ℂ c₀ * ((r p : ℝ) : ℂ) * starRingEnd ℂ (h p) *
+          (c₀ * ((r p : ℝ) : ℂ) * fderiv ℝ (h : PauliJordan.Momentum → ℂ) p e₀ +
+            c₀ * ((fderiv ℝ r p e₀ : ℝ) : ℂ) * h p)
+        = (starRingEnd ℂ c₀ * c₀) * (((r p : ℝ) : ℂ) ^ 2) *
+            (starRingEnd ℂ (h p) * fderiv ℝ (h : PauliJordan.Momentum → ℂ) p e₀) +
+          (starRingEnd ℂ c₀ * c₀) * (((r p : ℝ) : ℂ) * ((fderiv ℝ r p e₀ : ℝ) : ℂ)) *
+            (starRingEnd ℂ (h p) * h p) := by ring
+      _ = (((r p ^ 2 : ℝ) : ℂ)) *
+            (starRingEnd ℂ (h p) * fderiv ℝ (h : PauliJordan.Momentum → ℂ) p e₀) +
+          (((r p * fderiv ℝ r p e₀ * ‖h p‖ ^ 2 : ℝ) : ℂ)) := by
+          rw [hc₀, hst]
+          push_cast
+          ring
+  rw [hprod, Complex.add_im, Complex.ofReal_im, add_zero, Complex.mul_im,
+    Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero]
+
+private theorem fourierInv_coordMul_coordDeriv_local (μ ν : Fin 4) (hμν : μ ≠ ν)
+    (f : SchwartzSpace4) (ξ : PauliJordan.Position) :
+    fourierInv (toComplexSchwartz (coordMul μ (PauliJordan.coordinateDeriv ν f))) ξ =
+      -(ξ ν : ℂ) *
+        fderiv ℝ (fourierInv (toComplexSchwartz f) : PauliJordan.Position → ℂ) ξ
+          (EuclideanSpace.single μ (1 : ℝ)) := by
+  let g : SchwartzMap PauliJordan.Position ℂ := toComplexSchwartz f
+  let eμ : PauliJordan.Position := EuclideanSpace.single μ (1 : ℝ)
+  let eν : PauliJordan.Position := EuclideanSpace.single ν (1 : ℝ)
+  have htgμ : (fun x : PauliJordan.Position => inner ℝ x eμ).HasTemperateGrowth :=
+    ((innerSL ℝ).flip eμ).hasTemperateGrowth
+  have htgν : (fun x : PauliJordan.Position => inner ℝ x eν).HasTemperateGrowth :=
+    ((innerSL ℝ).flip eν).hasTemperateGrowth
+  have hleft : toComplexSchwartz (coordMul μ (PauliJordan.coordinateDeriv ν f)) =
+      SchwartzMap.smulLeftCLM ℂ (fun x : PauliJordan.Position => inner ℝ x eμ)
+        (LineDeriv.lineDerivOp eν g) := by
+    ext x
+    have hi : inner ℝ x eμ = x μ := by
+      simpa only [eμ, one_mul, conj_trivial] using EuclideanSpace.inner_single_right μ (1 : ℝ) x
+    change ((coordMul μ (PauliJordan.coordinateDeriv ν f) x : ℝ) : ℂ) = _
+    rw [coordMul_apply, SchwartzMap.smulLeftCLM_apply_apply htgμ, hi, Complex.real_smul,
+      Complex.ofReal_mul]
+    congr 1
+    have h1 := congrFun (congrArg DFunLike.coe (PauliJordan.toComplex_lineDeriv eν f)) x
+    exact h1
+  have hline := congrFun (congrArg DFunLike.coe
+    (SchwartzMap.lineDerivOp_fourierInv_eq (LineDeriv.lineDerivOp eν g) eμ)) ξ
+  rw [SchwartzMap.lineDerivOp_apply_eq_fderiv, FourierTransform.fourierInv_smul,
+    smul_apply, smul_eq_mul, ← hleft] at hline
+  have hfun : (fourierInv (LineDeriv.lineDerivOp eν g) : PauliJordan.Position → ℂ) =
+      fun ζ => (-(2 * (Real.pi : ℂ) * Complex.I) * (ζ ν : ℂ)) * fourierInv g ζ := by
+    funext ζ
+    rw [SchwartzMap.fourierInv_lineDerivOp_eq, smul_apply,
+      SchwartzMap.smulLeftCLM_apply_apply htgν, smul_eq_mul, Complex.real_smul]
+    have hi : inner ℝ ζ eν = ζ ν := by
+      simpa only [eν, one_mul, conj_trivial] using EuclideanSpace.inner_single_right ν (1 : ℝ) ζ
+    rw [hi]
+    ring
+  have hfd : fderiv ℝ (fourierInv (LineDeriv.lineDerivOp eν g) : PauliJordan.Position → ℂ) ξ eμ =
+      (-(2 * (Real.pi : ℂ) * Complex.I) * (ξ ν : ℂ)) *
+        fderiv ℝ (fourierInv g : PauliJordan.Position → ℂ) ξ eμ := by
+    rw [hfun]
+    have h1 : HasFDerivAt (fun ζ : PauliJordan.Position =>
+          -(2 * (Real.pi : ℂ) * Complex.I) * (ζ ν : ℂ))
+        ((-(2 * (Real.pi : ℂ) * Complex.I)) •
+          (Complex.ofRealCLM.comp (EuclideanSpace.proj ν))) ξ :=
+      (Complex.ofRealCLM.comp (EuclideanSpace.proj ν)).hasFDerivAt.const_mul _
+    have h2 : HasFDerivAt (fourierInv g : PauliJordan.Position → ℂ)
+        (fderiv ℝ (fourierInv g : PauliJordan.Position → ℂ) ξ) ξ :=
+      ((fourierInv g).smooth'.differentiable (by simp) ξ).hasFDerivAt
+    have happ := congrArg (fun L : PauliJordan.Position →L[ℝ] ℂ => L eμ) (h1.mul h2).fderiv
+    change fderiv ℝ (fun ζ : PauliJordan.Position =>
+        -(2 * (Real.pi : ℂ) * Complex.I) * (ζ ν : ℂ) * fourierInv g ζ) ξ eμ =
+      (-(2 * (Real.pi : ℂ) * Complex.I) * (ξ ν : ℂ)) *
+        fderiv ℝ (fourierInv g : PauliJordan.Position → ℂ) ξ eμ +
+      fourierInv g ξ * ((-(2 * (Real.pi : ℂ) * Complex.I)) * ((eμ ν : ℝ) : ℂ)) at happ
+    have heμ : eμ ν = 0 := by simp [eμ, hμν.symm]
+    rw [heμ] at happ
+    simpa only [Complex.ofReal_zero, mul_zero, add_zero] using happ
+  rw [hfd] at hline
+  have hc : (2 * (Real.pi : ℂ) * Complex.I) ≠ 0 :=
+    mul_ne_zero (mul_ne_zero two_ne_zero (Complex.ofReal_ne_zero.mpr Real.pi_pos.ne'))
+      Complex.I_ne_zero
+  apply mul_left_cancel₀ hc
+  linear_combination -hline
+
+private theorem restriction_boostDerivTestFn_eq (m : ℝ) (hm : 0 < m)
+    (f : SchwartzSpace4) (p : PauliJordan.Momentum) :
+    massShellRestrictionFn m hm (boostDerivTestFn f) p =
+      -((onShellEnergy m hm p : ℝ) : ℂ) *
+        fderiv ℝ (massShellRestrictionSchwartz m hm f : PauliJordan.Momentum → ℂ) p
+          (EuclideanSpace.single (0 : Fin 3) (1 : ℝ)) := by
+  let ξ : PauliJordan.Position := massShellEmbed m hm p
+  let e₀ : PauliJordan.Momentum := EuclideanSpace.single (0 : Fin 3) (1 : ℝ)
+  have htoC : toComplexSchwartz (boostDerivTestFn f) =
+      toComplexSchwartz (coordMul 1 (PauliJordan.coordinateDeriv 0 f)) +
+        toComplexSchwartz (coordMul 0 (PauliJordan.coordinateDeriv 1 f)) := by
+    ext x
+    change ((coordMul 1 (PauliJordan.coordinateDeriv 0 f) x +
+      coordMul 0 (PauliJordan.coordinateDeriv 1 f) x : ℝ) : ℂ) = _
+    rw [Complex.ofReal_add]
+    rfl
+  have hboost : massShellRestrictionFn m hm (boostDerivTestFn f) p =
+      -(fderiv ℝ (fourierInv (toComplexSchwartz f) : PauliJordan.Position → ℂ) ξ
+          (WithLp.toLp 2 ![ξ 1, ξ 0, 0, 0])) := by
+    unfold massShellRestrictionFn
+    rw [htoC, FourierTransform.fourierInv_add, add_apply,
+      fourierInv_coordMul_coordDeriv_local 1 0 (by decide) f ξ,
+      fourierInv_coordMul_coordDeriv_local 0 1 (by decide) f ξ]
+    have hv : (WithLp.toLp 2 ![ξ 1, ξ 0, 0, 0] : PauliJordan.Position) =
+        ξ 1 • EuclideanSpace.single (0 : Fin 4) (1 : ℝ) +
+          ξ 0 • EuclideanSpace.single (1 : Fin 4) (1 : ℝ) := by
+      ext i
+      fin_cases i <;> simp
+    rw [hv, map_add, map_smul, map_smul, Complex.real_smul, Complex.real_smul]
+    ring
+  have hω_deriv : fderiv ℝ (onShellEnergy m hm) p e₀ = p 0 / onShellEnergy m hm p := by
+    have hnorm : HasFDerivAt (fun q : PauliJordan.Momentum => ‖q‖ ^ 2 + m ^ 2)
+        ((2 : ℕ) • innerSL ℝ p) p := by
+      simpa only [add_zero] using
+        (hasStrictFDerivAt_norm_sq p).hasFDerivAt.fun_add (hasFDerivAt_const (m ^ 2) p)
+    have hsq := (Real.hasDerivAt_sqrt (by positivity : ‖p‖ ^ 2 + m ^ 2 ≠ 0)).comp_hasFDerivAt
+      p hnorm
+    have happ := congrArg (fun L : PauliJordan.Momentum →L[ℝ] ℝ => L e₀) hsq.fderiv
+    change fderiv ℝ (onShellEnergy m hm) p e₀ =
+      (1 / (2 * onShellEnergy m hm p)) * ((2 : ℕ) • inner ℝ p e₀) at happ
+    have hi : inner ℝ p e₀ = p 0 := by
+      simpa only [e₀, one_mul, conj_trivial] using EuclideanSpace.inner_single_right 0 (1 : ℝ) p
+    rw [happ, hi, nsmul_eq_mul, Nat.cast_ofNat]
+    have hω : onShellEnergy m hm p ≠ 0 := (onShellEnergy_pos m hm p).ne'
+    field_simp [hω]
+  have hembed_deriv : fderiv ℝ (massShellEmbed m hm) p e₀ =
+      (1 / onShellEnergy m hm p) • (WithLp.toLp 2 ![ξ 1, ξ 0, 0, 0] : PauliJordan.Position) := by
+    have hcoord (i : Fin 4) :
+        (fderiv ℝ (massShellEmbed m hm) p e₀) i =
+          ((1 / onShellEnergy m hm p) •
+            (WithLp.toLp 2 ![ξ 1, ξ 0, 0, 0] : PauliJordan.Position)) i := by
+      have hd := ((EuclideanSpace.proj i).hasFDerivAt.comp p
+        ((massShellEmbed_contDiff m hm).differentiable (by simp) p).hasFDerivAt).fderiv
+      have happ := congrArg (fun L : PauliJordan.Momentum →L[ℝ] ℝ => L e₀) hd
+      simp only [ContinuousLinearMap.comp_apply] at happ
+      change (EuclideanSpace.proj i) (fderiv ℝ (massShellEmbed m hm) p e₀) = _
+      rw [← happ]
+      fin_cases i
+      · change fderiv ℝ (onShellEnergy m hm) p e₀ = (1 / onShellEnergy m hm p) * (p 0)
+        rw [hω_deriv]
+        ring
+      · change fderiv ℝ (EuclideanSpace.proj (0 : Fin 3)) p e₀ =
+            (1 / onShellEnergy m hm p) * onShellEnergy m hm p
+        rw [ContinuousLinearMap.fderiv]
+        have hω : onShellEnergy m hm p ≠ 0 := (onShellEnergy_pos m hm p).ne'
+        change e₀ 0 = (1 / onShellEnergy m hm p) * onShellEnergy m hm p
+        simp only [e₀, EuclideanSpace.single, PiLp.single_apply, ↓reduceIte]
+        field_simp [hω]
+      · change fderiv ℝ (EuclideanSpace.proj (1 : Fin 3)) p e₀ =
+            (1 / onShellEnergy m hm p) * 0
+        rw [ContinuousLinearMap.fderiv]
+        change e₀ 1 = (1 / onShellEnergy m hm p) * 0
+        simp [e₀, EuclideanSpace.single]
+      · change fderiv ℝ (EuclideanSpace.proj (2 : Fin 3)) p e₀ =
+            (1 / onShellEnergy m hm p) * 0
+        rw [ContinuousLinearMap.fderiv]
+        change e₀ 2 = (1 / onShellEnergy m hm p) * 0
+        simp [e₀, EuclideanSpace.single]
+    ext i
+    exact hcoord i
+  have hchain : fderiv ℝ (massShellRestrictionSchwartz m hm f : PauliJordan.Momentum → ℂ) p e₀ =
+      fderiv ℝ (fourierInv (toComplexSchwartz f) : PauliJordan.Position → ℂ) ξ
+        (fderiv ℝ (massShellEmbed m hm) p e₀) := by
+    have hfun : (massShellRestrictionSchwartz m hm f : PauliJordan.Momentum → ℂ) =
+        (fourierInv (toComplexSchwartz f) : PauliJordan.Position → ℂ) ∘ massShellEmbed m hm := by
+      funext q
+      exact massShellRestrictionSchwartz_eq m hm f q
+    rw [hfun]
+    have h1 := ((fourierInv (toComplexSchwartz f)).smooth'.differentiable (by simp) ξ).hasFDerivAt
+    have h2 := ((massShellEmbed_contDiff m hm).differentiable (by simp) p).hasFDerivAt
+    exact congrArg (fun L : PauliJordan.Momentum →L[ℝ] ℂ => L e₀) (h1.comp p h2).fderiv
+  rw [hboost, hchain, hembed_deriv, map_smul, Complex.real_smul]
+  have hω : (onShellEnergy m hm p : ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr (onShellEnergy_pos m hm p).ne'
+  push_cast
+  field_simp [hω]
+
+private theorem boost_stressEnergy_pointwise_im (m : ℝ) (hm : 0 < m)
+    (f : SchwartzSpace4) (p : PauliJordan.Momentum) :
+    let e₀ : PauliJordan.Momentum := EuclideanSpace.single (0 : Fin 3) (1 : ℝ)
+    let A : SchwartzMap PauliJordan.Momentum ℂ := classicalWaveFconj m hm f
+    let B : SchwartzMap PauliJordan.Momentum ℂ := classicalWaveFneg m hm f
+    (starRingEnd ℂ (classicalWavePi0Hat m hm f p) *
+        fderiv ℝ (classicalWavePi0Hat m hm f : PauliJordan.Momentum → ℂ) p e₀).im +
+      ((starRingEnd ℂ (classicalWaveGradHat m hm f 0 p) *
+          fderiv ℝ (classicalWaveGradHat m hm f 0 : PauliJordan.Momentum → ℂ) p e₀).im +
+        (starRingEnd ℂ (classicalWaveGradHat m hm f 1 p) *
+          fderiv ℝ (classicalWaveGradHat m hm f 1 : PauliJordan.Momentum → ℂ) p e₀).im +
+        (starRingEnd ℂ (classicalWaveGradHat m hm f 2 p) *
+          fderiv ℝ (classicalWaveGradHat m hm f 2 : PauliJordan.Momentum → ℂ) p e₀).im +
+        (starRingEnd ℂ (classicalWaveMassHat m hm f p) *
+          fderiv ℝ (classicalWaveMassHat m hm f : PauliJordan.Momentum → ℂ) p e₀).im) =
+    2 * (canonicalWaveScale * Real.pi) ^ 2 *
+      ((starRingEnd ℂ (A p) * fderiv ℝ (A : PauliJordan.Momentum → ℂ) p e₀).im +
+        (starRingEnd ℂ (B p) * fderiv ℝ (B : PauliJordan.Momentum → ℂ) p e₀).im) := by
+  intro e₀ A B
+  let hplus : SchwartzMap PauliJordan.Momentum ℂ := A + B
+  let hminus : SchwartzMap PauliJordan.Momentum ℂ := A - B
+  have hω_diff : DifferentiableAt ℝ (onShellEnergy m hm) p :=
+    (onShellEnergy_contDiff m hm).differentiable (by simp) p
+  have hω_ne : onShellEnergy m hm p ≠ 0 := (onShellEnergy_pos m hm p).ne'
+  have hc1 : starRingEnd ℂ (1 : ℂ) * (1 : ℂ) = 1 := by simp
+  have hcI : starRingEnd ℂ (-Complex.I) * (-Complex.I) = 1 := by
+    rw [map_neg, Complex.conj_I]; simp
+  have hpi_im := im_conj_mul_fderiv_real_mul (classicalWavePi0Hat m hm f) hplus 1 hc1
+    (fun _ => canonicalWaveScale * Real.pi) p (differentiableAt_const _) (fun q => by
+      rw [classicalWavePi0Hat_apply, one_mul]
+      simp only [hplus, add_apply, A, B, classicalWaveFconj_apply,
+        classicalWaveFneg_apply])
+  have hω_inv : DifferentiableAt ℝ
+      (fun q : PauliJordan.Momentum => (onShellEnergy m hm q)⁻¹) p :=
+    (differentiableAt_inv hω_ne).comp p hω_diff
+  have hproj_diff (j : Fin 3) : DifferentiableAt ℝ (fun q : PauliJordan.Momentum => q j) p :=
+    (EuclideanSpace.proj (𝕜 := ℝ) j).differentiableAt
+  have hg_diff (j : Fin 3) : DifferentiableAt ℝ
+      (fun q : PauliJordan.Momentum =>
+        canonicalWaveScale * Real.pi * (q j / onShellEnergy m hm q)) p := by
+    simp_rw [div_eq_mul_inv]
+    exact (differentiableAt_const _).fun_mul ((hproj_diff j).fun_mul hω_inv)
+  have hm_diff : DifferentiableAt ℝ
+      (fun q : PauliJordan.Momentum =>
+        canonicalWaveScale * Real.pi * (m / onShellEnergy m hm q)) p := by
+    simp_rw [div_eq_mul_inv]
+    exact (differentiableAt_const _).fun_mul ((differentiableAt_const m).fun_mul hω_inv)
+  have hg_im (j : Fin 3) := im_conj_mul_fderiv_real_mul (classicalWaveGradHat m hm f j) hminus
+    1 hc1 (fun q => canonicalWaveScale * Real.pi * (q j / onShellEnergy m hm q)) p (hg_diff j)
+    (fun q => by
+      rw [classicalWaveGradHat_apply, one_mul]
+      simp only [hminus, sub_apply, A, B, classicalWaveFconj_apply,
+        classicalWaveFneg_apply])
+  have hm_im := im_conj_mul_fderiv_real_mul (classicalWaveMassHat m hm f) hminus
+    (-Complex.I) hcI (fun q => canonicalWaveScale * Real.pi * (m / onShellEnergy m hm q)) p
+    hm_diff
+    (fun q => by
+      rw [classicalWaveMassHat_apply]
+      simp only [hminus, sub_apply, A, B, classicalWaveFconj_apply,
+        classicalWaveFneg_apply])
+  rw [hpi_im, hg_im 0, hg_im 1, hg_im 2, hm_im]
+  have hdisp : (p 0 / onShellEnergy m hm p) ^ 2 + (p 1 / onShellEnergy m hm p) ^ 2 +
+      (p 2 / onShellEnergy m hm p) ^ 2 + (m / onShellEnergy m hm p) ^ 2 = 1 := by
+    have hωsq := onShellEnergy_sq m hm p
+    have hnorm : ‖p‖ ^ 2 = p 0 ^ 2 + p 1 ^ 2 + p 2 ^ 2 := by
+      rw [PiLp.norm_sq_eq_of_L2]
+      simp [Fin.sum_univ_three]
+    rw [hnorm] at hωsq
+    field_simp [hω_ne]
+    linarith
+  have hdA := (A.smooth'.differentiable (by simp) p).hasFDerivAt
+  have hdB := (B.smooth'.differentiable (by simp) p).hasFDerivAt
+  have hd_plus : fderiv ℝ (hplus : PauliJordan.Momentum → ℂ) p e₀ =
+      fderiv ℝ (A : PauliJordan.Momentum → ℂ) p e₀ +
+        fderiv ℝ (B : PauliJordan.Momentum → ℂ) p e₀ := by
+    have h := congrArg (fun L : PauliJordan.Momentum →L[ℝ] ℂ => L e₀) (hdA.add hdB).fderiv
+    exact h
+  have hd_minus : fderiv ℝ (hminus : PauliJordan.Momentum → ℂ) p e₀ =
+      fderiv ℝ (A : PauliJordan.Momentum → ℂ) p e₀ -
+        fderiv ℝ (B : PauliJordan.Momentum → ℂ) p e₀ := by
+    have h := congrArg (fun L : PauliJordan.Momentum →L[ℝ] ℂ => L e₀) (hdA.sub hdB).fderiv
+    exact h
+  have hpar_im :
+      (starRingEnd ℂ (hplus p) * fderiv ℝ (hplus : PauliJordan.Momentum → ℂ) p e₀).im +
+        (starRingEnd ℂ (hminus p) * fderiv ℝ (hminus : PauliJordan.Momentum → ℂ) p e₀).im =
+      2 * ((starRingEnd ℂ (A p) * fderiv ℝ (A : PauliJordan.Momentum → ℂ) p e₀).im +
+        (starRingEnd ℂ (B p) * fderiv ℝ (B : PauliJordan.Momentum → ℂ) p e₀).im) := by
+    have halg :
+        starRingEnd ℂ (hplus p) * fderiv ℝ (hplus : PauliJordan.Momentum → ℂ) p e₀ +
+          starRingEnd ℂ (hminus p) * fderiv ℝ (hminus : PauliJordan.Momentum → ℂ) p e₀ =
+        2 * (starRingEnd ℂ (A p) * fderiv ℝ (A : PauliJordan.Momentum → ℂ) p e₀ +
+          starRingEnd ℂ (B p) * fderiv ℝ (B : PauliJordan.Momentum → ℂ) p e₀) := by
+      rw [hd_plus, hd_minus]
+      change starRingEnd ℂ (A p + B p) * _ + starRingEnd ℂ (A p - B p) * _ = _
+      rw [map_add, map_sub]
+      ring
+    have h := congrArg Complex.im halg
+    simpa only [Complex.add_im, Complex.mul_im, Complex.re_ofNat, Complex.im_ofNat,
+      zero_mul, add_zero] using h
+  calc
+    (canonicalWaveScale * Real.pi) ^ 2 *
+        (starRingEnd ℂ (hplus p) * fderiv ℝ (hplus : PauliJordan.Momentum → ℂ) p e₀).im +
+      ((canonicalWaveScale * Real.pi * (p 0 / onShellEnergy m hm p)) ^ 2 *
+          (starRingEnd ℂ (hminus p) * fderiv ℝ (hminus : PauliJordan.Momentum → ℂ) p e₀).im +
+        (canonicalWaveScale * Real.pi * (p 1 / onShellEnergy m hm p)) ^ 2 *
+          (starRingEnd ℂ (hminus p) * fderiv ℝ (hminus : PauliJordan.Momentum → ℂ) p e₀).im +
+        (canonicalWaveScale * Real.pi * (p 2 / onShellEnergy m hm p)) ^ 2 *
+          (starRingEnd ℂ (hminus p) * fderiv ℝ (hminus : PauliJordan.Momentum → ℂ) p e₀).im +
+        (canonicalWaveScale * Real.pi * (m / onShellEnergy m hm p)) ^ 2 *
+          (starRingEnd ℂ (hminus p) * fderiv ℝ (hminus : PauliJordan.Momentum → ℂ) p e₀).im)
+      = (canonicalWaveScale * Real.pi) ^ 2 *
+          ((starRingEnd ℂ (hplus p) * fderiv ℝ (hplus : PauliJordan.Momentum → ℂ) p e₀).im +
+            ((p 0 / onShellEnergy m hm p) ^ 2 + (p 1 / onShellEnergy m hm p) ^ 2 +
+              (p 2 / onShellEnergy m hm p) ^ 2 + (m / onShellEnergy m hm p) ^ 2) *
+            (starRingEnd ℂ (hminus p) *
+              fderiv ℝ (hminus : PauliJordan.Momentum → ℂ) p e₀).im) := by
+        ring
+    _ = (canonicalWaveScale * Real.pi) ^ 2 *
+          ((starRingEnd ℂ (hplus p) * fderiv ℝ (hplus : PauliJordan.Momentum → ℂ) p e₀).im +
+            (starRingEnd ℂ (hminus p) *
+              fderiv ℝ (hminus : PauliJordan.Momentum → ℂ) p e₀).im) := by
+        rw [hdisp, one_mul]
+    _ = 2 * (canonicalWaveScale * Real.pi) ^ 2 *
+          ((starRingEnd ℂ (A p) * fderiv ℝ (A : PauliJordan.Momentum → ℂ) p e₀).im +
+            (starRingEnd ℂ (B p) * fderiv ℝ (B : PauliJordan.Momentum → ℂ) p e₀).im) := by
+        rw [hpar_im]; ring
+
+private theorem wedgeCoherentModularEnergy_eq_momentum_im (m : ℝ) (hm : 0 < m)
+    (f : SchwartzSpace4) :
+    wedgeCoherentModularEnergy m hm f =
+      Real.pi *
+        ∫ p : PauliJordan.Momentum,
+          (starRingEnd ℂ (massShellRestrictionSchwartz m hm f p) *
+            fderiv ℝ (massShellRestrictionSchwartz m hm f : PauliJordan.Momentum → ℂ) p
+              (EuclideanSpace.single (0 : Fin 3) (1 : ℝ))).im := by
+  let e₀ : PauliJordan.Momentum := EuclideanSpace.single (0 : Fin 3) (1 : ℝ)
+  let F : SchwartzMap PauliJordan.Momentum ℂ := massShellRestrictionSchwartz m hm f
+  let DF : SchwartzMap PauliJordan.Momentum ℂ :=
+    LineDeriv.lineDerivOpCLM ℝ (SchwartzMap PauliJordan.Momentum ℂ) e₀ F
+  rw [wedgeCoherentModularEnergy, PauliJordan.restriction_inner_eq_integral,
+    PauliJordan.integral_massShell_eq_density]
+  have hfun : (fun p : PauliJordan.Momentum =>
+      (1 / (2 * onShellEnergy m hm p) : ℝ) •
+        (starRingEnd ℂ (massShellRestrictionFn m hm f p) *
+          massShellRestrictionFn m hm (boostDerivTestFn f) p)) =
+      fun p => (-(1 / 2 : ℝ) : ℂ) * (starRingEnd ℂ (F p) * DF p) := by
+    funext p
+    rw [restriction_boostDerivTestFn_eq, Complex.real_smul]
+    have hω : (onShellEnergy m hm p : ℂ) ≠ 0 :=
+      Complex.ofReal_ne_zero.mpr (onShellEnergy_pos m hm p).ne'
+    have hF : massShellRestrictionFn m hm f p = F p :=
+      (massShellRestrictionSchwartz_eq m hm f p).symm
+    have hDF : fderiv ℝ (F : PauliJordan.Momentum → ℂ) p e₀ = DF p := rfl
+    rw [hF, hDF]
+    push_cast
+    field_simp [hω]
+  rw [hfun, integral_const_mul, Complex.mul_im]
+  simp only [Complex.neg_re, Complex.neg_im, Complex.ofReal_re, Complex.ofReal_im,
+    neg_zero, zero_mul, add_zero]
+  rw [im_integral_eq (integrable_conj_mul_schwartz F DF)]
+  change -2 * Real.pi * (-(1 / 2) * ∫ p : PauliJordan.Momentum, (starRingEnd ℂ (F p) * DF p).im) =
+    Real.pi * ∫ p : PauliJordan.Momentum, (starRingEnd ℂ (F p) * DF p).im
+  ring
 
 theorem wedgeCoherentModularEnergy_eq_boost_stressEnergy_integral
     (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) :
@@ -1363,7 +3565,187 @@ theorem wedgeCoherentModularEnergy_eq_boost_stressEnergy_integral
       2 * Real.pi *
         ∫ x : PauliJordan.Momentum,
           x 0 * classicalWaveStressEnergy m hm f (spacetimePoint 0 x) 0 0 := by
-  sorry
+  let e₀ : PauliJordan.Momentum := EuclideanSpace.single (0 : Fin 3) (1 : ℝ)
+  let F : SchwartzMap PauliJordan.Momentum ℂ := massShellRestrictionSchwartz m hm f
+  let DF : SchwartzMap PauliJordan.Momentum ℂ :=
+    LineDeriv.lineDerivOpCLM ℝ (SchwartzMap PauliJordan.Momentum ℂ) e₀ F
+  have hLHS : wedgeCoherentModularEnergy m hm f =
+      Real.pi * ∫ p : PauliJordan.Momentum, (starRingEnd ℂ (F p) * DF p).im :=
+    wedgeCoherentModularEnergy_eq_momentum_im m hm f
+  let φ₀ := classicalWaveSlice m hm f 0
+  let π₀ := classicalWaveTimeDerivSlice m hm f 0
+  let dφ := fun j : Fin 3 => PauliJordan.spatialCoordinateDeriv j φ₀
+  let mφ := (2 * Real.pi * m : ℝ) • φ₀
+  have hpoint (x : PauliJordan.Momentum) :
+      x 0 * classicalWaveStressEnergy m hm f (spacetimePoint 0 x) 0 0 =
+        (1 / 2 : ℝ) * (x 0 * π₀ x ^ 2 +
+          ((x 0 * dφ 0 x ^ 2 + x 0 * dφ 1 x ^ 2 + x 0 * dφ 2 x ^ 2) + x 0 * mφ x ^ 2)) := by
+    rw [classicalWaveStressEnergy_zero_zero, Fin.sum_univ_three]
+    have h0 : CoordinateCurvature.pd 0 (classicalWave m hm f) (spacetimePoint 0 x) = π₀ x :=
+      (classicalWaveTimeDerivSlice_apply m hm f 0 x).symm
+    have h1 : CoordinateCurvature.pd (0 : Fin 3).succ (classicalWave m hm f) (spacetimePoint 0 x) =
+        dφ 0 x :=
+      (classicalWaveDerivSlice_apply m hm f 0 (0 : Fin 3).succ x).symm
+    have h2 : CoordinateCurvature.pd (1 : Fin 3).succ (classicalWave m hm f) (spacetimePoint 0 x) =
+        dφ 1 x :=
+      (classicalWaveDerivSlice_apply m hm f 0 (1 : Fin 3).succ x).symm
+    have h3 : CoordinateCurvature.pd (2 : Fin 3).succ (classicalWave m hm f) (spacetimePoint 0 x) =
+        dφ 2 x :=
+      (classicalWaveDerivSlice_apply m hm f 0 (2 : Fin 3).succ x).symm
+    have hφ : classicalWave m hm f (spacetimePoint 0 x) = φ₀ x :=
+      (classicalWaveSlice_apply m hm f 0 x).symm
+    have hmφ : mφ x = (2 * Real.pi * m) * φ₀ x := rfl
+    rw [h0, h1, h2, h3, hφ, hmφ]
+    ring
+  have hRHS_split :
+      ∫ x : PauliJordan.Momentum,
+          x 0 * classicalWaveStressEnergy m hm f (spacetimePoint 0 x) 0 0 =
+        -(1 / (4 * Real.pi)) *
+          ∫ p : PauliJordan.Momentum,
+            ((starRingEnd ℂ (classicalWavePi0Hat m hm f p) *
+                fderiv ℝ (classicalWavePi0Hat m hm f : PauliJordan.Momentum → ℂ) p e₀).im +
+              ((starRingEnd ℂ (classicalWaveGradHat m hm f 0 p) *
+                  fderiv ℝ (classicalWaveGradHat m hm f 0 : PauliJordan.Momentum → ℂ) p e₀).im +
+                (starRingEnd ℂ (classicalWaveGradHat m hm f 1 p) *
+                  fderiv ℝ (classicalWaveGradHat m hm f 1 : PauliJordan.Momentum → ℂ) p e₀).im +
+                (starRingEnd ℂ (classicalWaveGradHat m hm f 2 p) *
+                  fderiv ℝ (classicalWaveGradHat m hm f 2 : PauliJordan.Momentum → ℂ) p e₀).im +
+                (starRingEnd ℂ (classicalWaveMassHat m hm f p) *
+                  fderiv ℝ (classicalWaveMassHat m hm f : PauliJordan.Momentum → ℂ) p e₀).im)) := by
+    simp_rw [hpoint]
+    have hx_pi : Integrable (fun x : PauliJordan.Momentum => x 0 * π₀ x ^ 2) :=
+      integrable_coordZero_mul_sq_schwartz π₀
+    have hx_d0 : Integrable (fun x : PauliJordan.Momentum => x 0 * dφ 0 x ^ 2) :=
+      integrable_coordZero_mul_sq_schwartz (dφ 0)
+    have hx_d1 : Integrable (fun x : PauliJordan.Momentum => x 0 * dφ 1 x ^ 2) :=
+      integrable_coordZero_mul_sq_schwartz (dφ 1)
+    have hx_d2 : Integrable (fun x : PauliJordan.Momentum => x 0 * dφ 2 x ^ 2) :=
+      integrable_coordZero_mul_sq_schwartz (dφ 2)
+    have hx_m : Integrable (fun x : PauliJordan.Momentum => x 0 * mφ x ^ 2) :=
+      integrable_coordZero_mul_sq_schwartz mφ
+    have hx_d01 : Integrable (fun x : PauliJordan.Momentum =>
+        x 0 * dφ 0 x ^ 2 + x 0 * dφ 1 x ^ 2) := hx_d0.add hx_d1
+    have hx_d012 : Integrable (fun x : PauliJordan.Momentum =>
+        x 0 * dφ 0 x ^ 2 + x 0 * dφ 1 x ^ 2 + x 0 * dφ 2 x ^ 2) := hx_d01.add hx_d2
+    have hx_rest : Integrable (fun x : PauliJordan.Momentum =>
+        (x 0 * dφ 0 x ^ 2 + x 0 * dφ 1 x ^ 2 + x 0 * dφ 2 x ^ 2) + x 0 * mφ x ^ 2) :=
+      hx_d012.add hx_m
+    rw [integral_const_mul, integral_add hx_pi hx_rest, integral_add hx_d012 hx_m,
+      integral_add hx_d01 hx_d2, integral_add hx_d0 hx_d1,
+      integral_coordZero_mul_sq_of_fourierInv π₀ _ (ofReal_timeDerivSliceZero_eq_fourierInv m hm f),
+      integral_coordZero_mul_sq_of_fourierInv (dφ 0) _
+        (ofReal_gradSliceZero_eq_fourierInv m hm f 0),
+      integral_coordZero_mul_sq_of_fourierInv (dφ 1) _
+        (ofReal_gradSliceZero_eq_fourierInv m hm f 1),
+      integral_coordZero_mul_sq_of_fourierInv (dφ 2) _
+        (ofReal_gradSliceZero_eq_fourierInv m hm f 2),
+      integral_coordZero_mul_sq_of_fourierInv mφ _ (ofReal_massSliceZero_eq_fourierInv m hm f)]
+    have him_int (G : SchwartzMap PauliJordan.Momentum ℂ) :
+        Integrable (fun p : PauliJordan.Momentum =>
+          (starRingEnd ℂ (G p) * fderiv ℝ (G : PauliJordan.Momentum → ℂ) p e₀).im) :=
+      Complex.imCLM.integrable_comp
+        (integrable_conj_mul_schwartz G
+          (LineDeriv.lineDerivOpCLM ℝ (SchwartzMap PauliJordan.Momentum ℂ) e₀ G))
+    have hi_pi := him_int (classicalWavePi0Hat m hm f)
+    have hi_g0 := him_int (classicalWaveGradHat m hm f 0)
+    have hi_g1 := him_int (classicalWaveGradHat m hm f 1)
+    have hi_g2 := him_int (classicalWaveGradHat m hm f 2)
+    have hi_m := him_int (classicalWaveMassHat m hm f)
+    have hi_g01 : Integrable (fun p : PauliJordan.Momentum =>
+        (starRingEnd ℂ (classicalWaveGradHat m hm f 0 p) *
+            fderiv ℝ (classicalWaveGradHat m hm f 0 : PauliJordan.Momentum → ℂ) p e₀).im +
+          (starRingEnd ℂ (classicalWaveGradHat m hm f 1 p) *
+            fderiv ℝ (classicalWaveGradHat m hm f 1 : PauliJordan.Momentum → ℂ) p e₀).im) :=
+      hi_g0.add hi_g1
+    have hi_g012 : Integrable (fun p : PauliJordan.Momentum =>
+        (starRingEnd ℂ (classicalWaveGradHat m hm f 0 p) *
+            fderiv ℝ (classicalWaveGradHat m hm f 0 : PauliJordan.Momentum → ℂ) p e₀).im +
+          (starRingEnd ℂ (classicalWaveGradHat m hm f 1 p) *
+            fderiv ℝ (classicalWaveGradHat m hm f 1 : PauliJordan.Momentum → ℂ) p e₀).im +
+          (starRingEnd ℂ (classicalWaveGradHat m hm f 2 p) *
+            fderiv ℝ (classicalWaveGradHat m hm f 2 : PauliJordan.Momentum → ℂ) p e₀).im) :=
+      hi_g01.add hi_g2
+    have hi_g012m : Integrable (fun p : PauliJordan.Momentum =>
+        (starRingEnd ℂ (classicalWaveGradHat m hm f 0 p) *
+            fderiv ℝ (classicalWaveGradHat m hm f 0 : PauliJordan.Momentum → ℂ) p e₀).im +
+          (starRingEnd ℂ (classicalWaveGradHat m hm f 1 p) *
+            fderiv ℝ (classicalWaveGradHat m hm f 1 : PauliJordan.Momentum → ℂ) p e₀).im +
+          (starRingEnd ℂ (classicalWaveGradHat m hm f 2 p) *
+            fderiv ℝ (classicalWaveGradHat m hm f 2 : PauliJordan.Momentum → ℂ) p e₀).im +
+          (starRingEnd ℂ (classicalWaveMassHat m hm f p) *
+            fderiv ℝ (classicalWaveMassHat m hm f : PauliJordan.Momentum → ℂ) p e₀).im) :=
+      hi_g012.add hi_m
+    rw [← mul_add, ← mul_add, ← mul_add, ← mul_add,
+      ← integral_add hi_g0 hi_g1, ← integral_add hi_g01 hi_g2,
+      ← integral_add hi_g012 hi_m, ← integral_add hi_pi hi_g012m]
+    ring
+  let A : SchwartzMap PauliJordan.Momentum ℂ := classicalWaveFconj m hm f
+  let B : SchwartzMap PauliJordan.Momentum ℂ := classicalWaveFneg m hm f
+  have hA_im (p : PauliJordan.Momentum) :
+      (starRingEnd ℂ (A p) * fderiv ℝ (A : PauliJordan.Momentum → ℂ) p e₀).im =
+        -(starRingEnd ℂ (F p) * DF p).im := by
+    have hd := (Complex.conjCLE.toContinuousLinearMap.hasFDerivAt.comp p
+      (F.smooth'.differentiable (by simp) p).hasFDerivAt).fderiv
+    have hfd : fderiv ℝ (A : PauliJordan.Momentum → ℂ) p e₀ = starRingEnd ℂ (DF p) :=
+      congrArg (fun L : PauliJordan.Momentum →L[ℝ] ℂ => L e₀) hd
+    rw [hfd]
+    change (starRingEnd ℂ (starRingEnd ℂ (F p)) * starRingEnd ℂ (DF p)).im = _
+    rw [← map_mul, Complex.conj_im]
+  have hB_im (p : PauliJordan.Momentum) :
+      (starRingEnd ℂ (B p) * fderiv ℝ (B : PauliJordan.Momentum → ℂ) p e₀).im =
+        -(starRingEnd ℂ (F (-p)) * DF (-p)).im := by
+    have hhd : HasFDerivAt (B : PauliJordan.Momentum → ℂ)
+        ((fderiv ℝ (F : PauliJordan.Momentum → ℂ) (-p)).comp
+          (-ContinuousLinearMap.id ℝ PauliJordan.Momentum)) p :=
+      (F.smooth'.differentiable (by simp) (-p)).hasFDerivAt.comp p (hasFDerivAt_id p).neg
+    have hfd : fderiv ℝ (B : PauliJordan.Momentum → ℂ) p e₀ = -(DF (-p)) := by
+      rw [hhd.fderiv, ContinuousLinearMap.comp_apply, _root_.neg_apply,
+        ContinuousLinearMap.id_apply, map_neg]
+      rfl
+    rw [hfd]
+    change (starRingEnd ℂ (F (-p)) * -(DF (-p))).im = _
+    rw [mul_neg, Complex.neg_im]
+  have hintA : Integrable (fun p : PauliJordan.Momentum =>
+      (starRingEnd ℂ (A p) * fderiv ℝ (A : PauliJordan.Momentum → ℂ) p e₀).im) :=
+    Complex.imCLM.integrable_comp
+      (integrable_conj_mul_schwartz A
+        (LineDeriv.lineDerivOpCLM ℝ (SchwartzMap PauliJordan.Momentum ℂ) e₀ A))
+  have hintB : Integrable (fun p : PauliJordan.Momentum =>
+      (starRingEnd ℂ (B p) * fderiv ℝ (B : PauliJordan.Momentum → ℂ) p e₀).im) :=
+    Complex.imCLM.integrable_comp
+      (integrable_conj_mul_schwartz B
+        (LineDeriv.lineDerivOpCLM ℝ (SchwartzMap PauliJordan.Momentum ℂ) e₀ B))
+  rw [hLHS, hRHS_split]
+  have hpoint_im (p : PauliJordan.Momentum) :
+      (starRingEnd ℂ (classicalWavePi0Hat m hm f p) *
+          fderiv ℝ (classicalWavePi0Hat m hm f : PauliJordan.Momentum → ℂ) p e₀).im +
+        ((starRingEnd ℂ (classicalWaveGradHat m hm f 0 p) *
+            fderiv ℝ (classicalWaveGradHat m hm f 0 : PauliJordan.Momentum → ℂ) p e₀).im +
+          (starRingEnd ℂ (classicalWaveGradHat m hm f 1 p) *
+            fderiv ℝ (classicalWaveGradHat m hm f 1 : PauliJordan.Momentum → ℂ) p e₀).im +
+          (starRingEnd ℂ (classicalWaveGradHat m hm f 2 p) *
+            fderiv ℝ (classicalWaveGradHat m hm f 2 : PauliJordan.Momentum → ℂ) p e₀).im +
+          (starRingEnd ℂ (classicalWaveMassHat m hm f p) *
+            fderiv ℝ (classicalWaveMassHat m hm f : PauliJordan.Momentum → ℂ) p e₀).im) =
+      2 * (canonicalWaveScale * Real.pi) ^ 2 *
+        ((starRingEnd ℂ (A p) * fderiv ℝ (A : PauliJordan.Momentum → ℂ) p e₀).im +
+          (starRingEnd ℂ (B p) * fderiv ℝ (B : PauliJordan.Momentum → ℂ) p e₀).im) :=
+    boost_stressEnergy_pointwise_im m hm f p
+  simp_rw [hpoint_im]
+  rw [integral_const_mul, integral_add hintA hintB]
+  simp_rw [hA_im, hB_im]
+  rw [integral_neg, integral_neg,
+    integral_neg_eq_self (fun p : PauliJordan.Momentum => (starRingEnd ℂ (F p) * DF p).im) volume]
+  have hc2 : canonicalWaveScale ^ 2 = 1 / (2 * Real.pi) := canonicalWaveScale_sq
+  have hpi : Real.pi ≠ 0 := Real.pi_ne_zero
+  calc
+    Real.pi * ∫ p, (starRingEnd ℂ (F p) * DF p).im
+      = 2 * Real.pi * (-(1 / (4 * Real.pi)) * (2 * (canonicalWaveScale * Real.pi) ^ 2 *
+          (-(∫ p, (starRingEnd ℂ (F p) * DF p).im) +
+            -(∫ p, (starRingEnd ℂ (F p) * DF p).im)))) := by
+        rw [mul_pow, hc2]
+        field_simp [hpi]
+        ring
 
 theorem wedgeCoherentModularEnergy_eq_halfspace_of_rightRindlerWedge_support
     (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4)
@@ -1373,7 +3755,19 @@ theorem wedgeCoherentModularEnergy_eq_halfspace_of_rightRindlerWedge_support
       2 * Real.pi *
         ∫ x : PauliJordan.Momentum in {x : PauliJordan.Momentum | 0 < x 0},
           x 0 * classicalWaveStressEnergy m hm f (spacetimePoint 0 x) 0 0 := by
-  sorry
+  rw [wedgeCoherentModularEnergy_eq_boost_stressEnergy_integral]
+  congr 1
+  let S : Set PauliJordan.Momentum := {x : PauliJordan.Momentum | 0 < x 0}
+  have hS : MeasurableSet S :=
+    (isOpen_lt continuous_const (PiLp.continuous_apply 2 (fun _ : Fin 3 => ℝ) 0)).measurableSet
+  rw [← integral_indicator hS]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
+  by_cases hx : x ∈ S
+  · simp [Set.indicator_of_mem hx]
+  · simp only [Set.indicator_of_notMem hx]
+    have hle : x 0 ≤ 0 := not_lt.mp hx
+    rw [classicalWaveStressEnergy_eq_zero_of_rightRindlerWedge_support m hm f hfW x hle]
+    simp
 
 end ModularEnergyIdentity
 
