@@ -666,6 +666,7 @@ import PhysProof.Foundations.Pregeometry.ConformallyFlatLayerLimit
 import PhysProof.Foundations.Pregeometry.CorrelationNeighbours
 import PhysProof.Foundations.Pregeometry.CountingNoise
 import PhysProof.Foundations.Pregeometry.CountingNoisePersistence
+import PhysProof.Foundations.Pregeometry.CurvedDiamondMeanAction2D
 import PhysProof.Foundations.Pregeometry.CurvedVolumeMetricRecovery
 import PhysProof.Foundations.Pregeometry.DimensionalEmergence
 import PhysProof.Foundations.Pregeometry.EdmondsSpinHalfLimit
@@ -964,6 +965,7 @@ import PhysProof.Physics.Gravity.ChargedAndDeSitterBlackHoles
 import PhysProof.Physics.Gravity.ClausiusEinsteinEquivalence
 import PhysProof.Physics.Gravity.ClausiusHorizon
 import PhysProof.Physics.Gravity.ClausiusTraceFreeEquivalence
+import PhysProof.Physics.Gravity.CoherentEntropyAreaEinsteinEquiv
 import PhysProof.Physics.Gravity.ContractedBianchi
 import PhysProof.Physics.Gravity.CovariantEntropyBound
 import PhysProof.Physics.Gravity.CovariantEntropyBoundExamples
@@ -1192,6 +1194,7 @@ import PhysProof.Physics.QFT.FreeField.BisognanoWichmannFreeScalar
 import PhysProof.Physics.QFT.FreeField.ChargedScalarField
 import PhysProof.Physics.QFT.FreeField.ClassicalWaveModularEnergy
 import PhysProof.Physics.QFT.FreeField.CoherentStatesWeyl
+import PhysProof.Physics.QFT.FreeField.CutWedgeRelativeEntropy
 import PhysProof.Physics.QFT.FreeField.FockAntiunitary
 import PhysProof.Physics.QFT.FreeField.FockAntiunitaryCovariance
 import PhysProof.Physics.QFT.FreeField.FockAntiunitaryPoincare

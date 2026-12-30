@@ -290,8 +290,11 @@ import PhysProof.Physics.QFT.FreeField.ClassicalWaveModularEnergy
 import PhysProof.Physics.QFT.FreeField.NullRayEntropyDerivative
 import PhysProof.Physics.QFT.FreeField.RelativeEntropyContinuity
 import PhysProof.Physics.QFT.FreeField.RelativeEntropyMonotonicity
+import PhysProof.Foundations.Pregeometry.CurvedDiamondMeanAction2D
+import PhysProof.Physics.Gravity.CoherentEntropyAreaEinsteinEquiv
+import PhysProof.Physics.QFT.FreeField.CutWedgeRelativeEntropy
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 366 root headlines (405 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 369 root headlines (408 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
 
 set_option linter.style.longLine false
 
@@ -2825,6 +2828,27 @@ headline_scope PhysProof.Physics.QFT.FreeField.WedgeRelativeEntropy.wedge_cohere
   (axioms := [])
   (not_verified := "Unconditional coherent-state formula only (distinct from conditional general first law assuming hrel); massive free scalar field on flat 4D wedge only.")
 
+headline_scope PhysProof.Physics.QFT.FreeField.CutWedgeRelativeEntropy.shifted_wedge_cut_coherent_arakiRelativeEntropy
+  (pillar := "qft-gauge-geometry")
+  (source := "Longo (2019), Ciolli, Longo and Ruzzi (2020): the relative entropy of a coherent wave to the vacuum is its boost energy in the half-space, also if the wave crosses the edge")
+  (grade := special_case "free scalar field, mass > 0, flat 4D, coherent states")
+  (axioms := [])
+  (not_verified := "Interacting or massless fields, curved spacetime, states that are not coherent, and the entropy of the vacuum itself.")
+
+headline_scope PhysProof.CoherentEntropyAreaEinsteinEquiv.coherent_araki_entropy_areaAccel_iff_linearized_einstein
+  (pillar := "gravity-holography")
+  (source := "After Jacobson (1995), Dorau and Much (2026): on every wedge the second changes of relative entropy and of area/4G cancel exactly if Einstein’s linear equation holds")
+  (grade := special_case "weak gravity on flat 4D, free scalar field, coherent")
+  (axioms := [])
+  (not_verified := "That area counts as entropy, the number 1/4G, and why the changes should cancel. Total area may diverge. The wave does not feel the metric change.")
+
+headline_scope PhysProof.Pregeometry.CurvedDiamondMeanAction2D.expected_benincasaDowkerAction_two_tendsto_near
+  (pillar := "gravity-holography")
+  (source := "Benincasa, Dowker and Schmitzer (2011), curved case: the mean action of random points in a 2D diamond tends to 1 plus a quarter of the total curvature")
+  (grade := special_case "one 2D diamond, smooth factor, mean over random points")
+  (axioms := [])
+  (not_verified := "Single samples, which vary, and 4D. In 2D the total curvature depends on the four corners only, so it contains no gravity.")
+
 headline_scope PhysProof.ItFromBit.closure_table_eq_twoQubit_or_partialTranspose
   (pillar := "quantum-info")
   (source := "De la Torre et al. (2012), for pairs: two 3-balls read by parts, with all local turns and one interaction, have the states of two qubits or their mirror image, up to closure")
@@ -3027,7 +3051,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_of_axiom
   (grade := whole)
   (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
 
-assert_headline_scope_count 366
+assert_headline_scope_count 369
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

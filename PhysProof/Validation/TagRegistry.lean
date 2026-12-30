@@ -208,6 +208,9 @@ import PhysProof.Physics.QFT.FreeField.ClassicalWaveModularEnergy
 import PhysProof.Physics.QFT.FreeField.NullRayEntropyDerivative
 import PhysProof.Physics.QFT.FreeField.RelativeEntropyContinuity
 import PhysProof.Physics.QFT.FreeField.RelativeEntropyMonotonicity
+import PhysProof.Foundations.Pregeometry.CurvedDiamondMeanAction2D
+import PhysProof.Physics.Gravity.CoherentEntropyAreaEinsteinEquiv
+import PhysProof.Physics.QFT.FreeField.CutWedgeRelativeEntropy
 
 /-! Permanent `PP-XXXX` Tag Registry — Assigns unique `PP-XXXX` tags, `@[phys_tier]` purity pins, `@[lit_ref]` citations, and `0F5X` premise witnesses. -/
 
@@ -5172,6 +5175,24 @@ add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.Physics.QFT.FreeFiel
 add_to_lit_ref BIB "Araki1975" "wedge Araki entropy" PhysProof.Physics.QFT.FreeField.WedgeRelativeEntropy.wedge_coherent_arakiRelativeEntropy
 add_to_lit_ref BIB "BisognanoWichmann1975" "wedge boost energy" PhysProof.Physics.QFT.FreeField.WedgeRelativeEntropy.wedge_coherent_arakiRelativeEntropy
 assert_premises_not_refutable PhysProof.Physics.QFT.FreeField.WedgeRelativeEntropy.wedge_coherent_arakiRelativeEntropy
+
+add_to_phys_tag "PP-0480" "Wedge cut, any wave" PhysProof.Physics.QFT.FreeField.CutWedgeRelativeEntropy.shifted_wedge_cut_coherent_arakiRelativeEntropy
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.Physics.QFT.FreeField.CutWedgeRelativeEntropy.shifted_wedge_cut_coherent_arakiRelativeEntropy
+add_to_lit_ref BIB "Longo2019Coherent" "coherent waves" PhysProof.Physics.QFT.FreeField.CutWedgeRelativeEntropy.shifted_wedge_cut_coherent_arakiRelativeEntropy
+add_to_lit_ref BIB "CiolliLongoRuzzi2020" "information in a wave" PhysProof.Physics.QFT.FreeField.CutWedgeRelativeEntropy.shifted_wedge_cut_coherent_arakiRelativeEntropy
+assert_premises_not_refutable PhysProof.Physics.QFT.FreeField.CutWedgeRelativeEntropy.shifted_wedge_cut_coherent_arakiRelativeEntropy
+
+add_to_phys_tag "PP-0481" "Entropy, area, gravity" PhysProof.CoherentEntropyAreaEinsteinEquiv.coherent_araki_entropy_areaAccel_iff_linearized_einstein
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.CoherentEntropyAreaEinsteinEquiv.coherent_araki_entropy_areaAccel_iff_linearized_einstein
+add_to_lit_ref BIB "Jacobson1995" "heat and area" PhysProof.CoherentEntropyAreaEinsteinEquiv.coherent_araki_entropy_areaAccel_iff_linearized_einstein
+add_to_lit_ref BIB "DorauMuch2026" "relative entropy" PhysProof.CoherentEntropyAreaEinsteinEquiv.coherent_araki_entropy_areaAccel_iff_linearized_einstein
+assert_premises_not_refutable PhysProof.CoherentEntropyAreaEinsteinEquiv.coherent_araki_entropy_areaAccel_iff_linearized_einstein
+
+add_to_phys_tag "PP-0482" "Mean action, curved 2D" PhysProof.Pregeometry.CurvedDiamondMeanAction2D.expected_benincasaDowkerAction_two_tendsto_near
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.CurvedDiamondMeanAction2D.expected_benincasaDowkerAction_two_tendsto_near
+add_to_lit_ref BIB "BenincasaDowkerSchmitzer2011" "2D action, flat case" PhysProof.Pregeometry.CurvedDiamondMeanAction2D.expected_benincasaDowkerAction_two_tendsto_near
+add_to_lit_ref BIB "BenincasaDowker2010" "curvature" PhysProof.Pregeometry.CurvedDiamondMeanAction2D.expected_benincasaDowkerAction_two_tendsto_near
+assert_premises_not_refutable PhysProof.Pregeometry.CurvedDiamondMeanAction2D.expected_benincasaDowkerAction_two_tendsto_near
 
 add_to_phys_tag "PP-0462" "Two balls, two qubits" PhysProof.ItFromBit.closure_table_eq_twoQubit_or_partialTranspose
 add_to_phys_tier kernel_pure "quantum-info" PhysProof.ItFromBit.closure_table_eq_twoQubit_or_partialTranspose
