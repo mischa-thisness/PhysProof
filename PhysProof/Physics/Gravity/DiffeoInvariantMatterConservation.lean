@@ -1,10 +1,9 @@
 import PhysProof.Linter
+import PhysProof.Physics.Gravity.CurvedDivergenceTheorem
 import PhysProof.Physics.Gravity.CurvedFieldConservation
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Foundations.Metatheory.StatementCoupling
-import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 import Mathlib.Analysis.Calculus.ParametricIntegral
-import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.LinearAlgebra.Determinant
 import Mathlib.MeasureTheory.Function.Jacobian
@@ -21,6 +20,7 @@ noncomputable section
 
 open Set Filter Topology Matrix MeasureTheory
 open PhysProof.CoordinateCurvature
+open PhysProof.CurvedDivergenceTheorem
 open PhysProof.CurvedNullToTensor
 open PhysProof.CurvedFieldConservation
 open scoped ContDiff NNReal
@@ -30,24 +30,6 @@ namespace PhysProof.DiffeoInvariantMatterConservation
 section SharedCurvedGeometry
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
-
-def volDensity (g : (ι → ℝ) → Matrix ι ι ℝ) (x : ι → ℝ) : ℝ :=
-  Real.sqrt |(g x).det|
-
-def vectorDivergence (g : (ι → ℝ) → Matrix ι ι ℝ) (X : (ι → ℝ) → (ι → ℝ))
-    (x : ι → ℝ) : ℝ :=
-  ∑ a, pd a (fun y => X y a) x + ∑ a, ∑ b, christoffel g a a b x * X x b
-
-def raise2 (g : (ι → ℝ) → Matrix ι ι ℝ) (T : (ι → ℝ) → Matrix ι ι ℝ)
-    (x : ι → ℝ) : Matrix ι ι ℝ :=
-  (g x)⁻¹ * T x * (g x)⁻¹
-
-def lieDerivMetric (g : (ι → ℝ) → Matrix ι ι ℝ) (ξ : (ι → ℝ) → (ι → ℝ))
-    (x : ι → ℝ) : Matrix ι ι ℝ :=
-  Matrix.of fun a b =>
-    ∑ c, (ξ x c * pd c (fun y => g y a b) x +
-      g x c b * pd a (fun y => ξ y c) x +
-      g x a c * pd b (fun y => ξ y c) x)
 
 def jacobianMatrix (ψ : (ι → ℝ) → (ι → ℝ)) (x : ι → ℝ) : Matrix ι ι ℝ :=
   Matrix.of fun c a => pd a (fun y => ψ y c) x
@@ -61,30 +43,6 @@ def IsCompactlySupportedDiffeoOn (K : Set (ι → ℝ)) (ψ : (ι → ℝ) → (
   (∃ ψinv : (ι → ℝ) → (ι → ℝ), ContDiff ℝ ∞ ψinv ∧
     Function.LeftInverse ψinv ψ ∧ Function.RightInverse ψinv ψ) ∧
   ∀ x, x ∉ K → ψ x = x
-
-private theorem volDensity_pos {U : Set (ι → ℝ)} {g : (ι → ℝ) → Matrix ι ι ℝ}
-    (hg : IsMetricOn g U) {x : ι → ℝ} (hx : x ∈ U) :
-    0 < volDensity g x :=
-  Real.sqrt_pos.mpr (abs_pos.mpr (hg.det_ne_zero x hx))
-
-private theorem smooth_volDensity {U : Set (ι → ℝ)} {g : (ι → ℝ) → Matrix ι ι ℝ}
-    (hg : IsMetricOn g U) :
-    ContDiffOn ℝ ∞ (volDensity g) U := by
-  intro x hx
-  have hdet : ContDiffAt ℝ ∞ (fun y => (g y).det) x :=
-    (smoothOn_det hg.smooth).contDiffAt (hg.isOpen.mem_nhds hx)
-  have hne : (g x).det ≠ 0 := hg.det_ne_zero x hx
-  have habs : ContDiffAt ℝ ∞ (fun y => |(g y).det|) x := by
-    rcases lt_or_gt_of_ne hne with hlt | hgt
-    · have hev : (fun y => |(g y).det|) =ᶠ[𝓝 x] (fun y => -(g y).det) := by
-        filter_upwards [hdet.continuousAt.eventually (Iio_mem_nhds hlt)] with y hy
-        exact abs_of_neg hy
-      exact hdet.neg.congr_of_eventuallyEq hev
-    · have hev : (fun y => |(g y).det|) =ᶠ[𝓝 x] (fun y => (g y).det) := by
-        filter_upwards [hdet.continuousAt.eventually (Ioi_mem_nhds hgt)] with y hy
-        exact abs_of_pos hy
-      exact hdet.congr_of_eventuallyEq hev
-  exact ((Real.contDiffAt_sqrt (abs_ne_zero.mpr hne)).comp x habs).contDiffWithinAt
 
 private theorem hasDerivAt_det_curve {M : ℝ → Matrix ι ι ℝ} {M' : Matrix ι ι ℝ} {t₀ : ℝ}
     (hM : ∀ a b, HasDerivAt (fun t => M t a b) (M' a b) t₀) (hdet : (M t₀).det ≠ 0) :
@@ -200,184 +158,6 @@ private theorem hasDerivAt_inv_entry {M : ℝ → Matrix ι ι ℝ} {M' : Matrix
   rw [hsolve, Matrix.neg_apply] at hab
   exact hab
 
-private theorem sum_christoffel_diag {U : Set (ι → ℝ)} {g : (ι → ℝ) → Matrix ι ι ℝ}
-    (hg : IsMetricOn g U) {x : ι → ℝ} (hx : x ∈ U) (a : ι) :
-    ∑ b, christoffel g b b a x =
-      1 / 2 * ∑ c, ∑ d, (g x)⁻¹ c d * pd a (fun y => g y c d) x := by
-  unfold christoffel
-  rw [← Finset.mul_sum]
-  congr 1
-  simp only [mul_sub, mul_add, Finset.sum_sub_distrib, Finset.sum_add_distrib]
-  have hcancel : ∑ b, ∑ d, (g x)⁻¹ b d * pd b (fun y => g y a d) x =
-      ∑ b, ∑ d, (g x)⁻¹ b d * pd d (fun y => g y b a) x := by
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun d _ => ?_
-    rw [inv_symm_apply hg hx d b,
-      pd_congr hg.isOpen (fun y hy => hg.symm_apply hy a b) hx d]
-  rw [hcancel]
-  ring
-
-private theorem pd_volDensity {U : Set (ι → ℝ)} {g : (ι → ℝ) → Matrix ι ι ℝ}
-    (hg : IsMetricOn g U) {x : ι → ℝ} (hx : x ∈ U) (a : ι) :
-    pd a (volDensity g) x = volDensity g x * ∑ b, christoffel g b b a x := by
-  let γ : ℝ → ι → ℝ := fun t => x + t • Pi.single a 1
-  have hγ : HasDerivAt γ (Pi.single a (1 : ℝ)) 0 := by
-    have h1 : HasDerivAt (fun t : ℝ => t • (Pi.single a (1 : ℝ) : ι → ℝ))
-        (Pi.single a (1 : ℝ) : ι → ℝ) 0 := by
-      simpa using (hasDerivAt_id (0 : ℝ)).smul_const (Pi.single a (1 : ℝ) : ι → ℝ)
-    exact h1.const_add x
-  have hM : ∀ c d, HasDerivAt (fun t => g (γ t) c d) (pd a (fun y => g y c d) x) 0 := by
-    intro c d
-    have hfd : HasFDerivAt (fun y => g y c d) (fderiv ℝ (fun y => g y c d) x) (γ 0) := by
-      simpa [γ] using (differentiableAt_of_smoothOn hg.isOpen (hg.smooth c d) hx).hasFDerivAt
-    exact hfd.comp_hasDerivAt 0 hγ
-  have hvd := hasDerivAt_volDensity_curve (M := fun t => g (γ t)) (M' := mpd a g x)
-    (t₀ := 0) hM (by simpa [γ] using hg.det_ne_zero x hx)
-  have hdiff : DifferentiableAt ℝ (volDensity g) x :=
-    differentiableAt_of_smoothOn hg.isOpen (smooth_volDensity hg) hx
-  have hvd2 : HasDerivAt (fun t => volDensity g (γ t)) (pd a (volDensity g) x) 0 := by
-    have hfd : HasFDerivAt (volDensity g) (fderiv ℝ (volDensity g) x) (γ 0) := by
-      simpa [γ] using hdiff.hasFDerivAt
-    exact hfd.comp_hasDerivAt 0 hγ
-  have heq := hvd2.unique hvd
-  rw [heq, sum_christoffel_diag hg hx a]
-  simp only [γ, zero_smul, add_zero, volDensity, Matrix.trace, Matrix.diag, Matrix.mul_apply,
-    mpd, Matrix.of_apply]
-  have htr : ∑ c, ∑ d, (g x)⁻¹ c d * pd a (fun y => g y d c) x =
-      ∑ c, ∑ d, (g x)⁻¹ c d * pd a (fun y => g y c d) x :=
-    Finset.sum_congr rfl fun c _ => Finset.sum_congr rfl fun d _ => by
-      rw [pd_congr hg.isOpen (fun y hy => hg.symm_apply hy d c) hx a]
-  rw [htr]
-  ring
-
-private theorem voss_weyl_identity {U : Set (ι → ℝ)} {g : (ι → ℝ) → Matrix ι ι ℝ}
-    {X : (ι → ℝ) → (ι → ℝ)} {x : ι → ℝ}
-    (hg : IsMetricOn g U) (hX : ∀ a, DifferentiableAt ℝ (fun y => X y a) x) (hx : x ∈ U) :
-    ∑ a, pd a (fun y => volDensity g y * X y a) x =
-      volDensity g x * vectorDivergence g X x := by
-  have hvd : DifferentiableAt ℝ (volDensity g) x :=
-    differentiableAt_of_smoothOn hg.isOpen (smooth_volDensity hg) hx
-  have hterm : ∀ a, pd a (fun y => volDensity g y * X y a) x =
-      volDensity g x * (∑ b, christoffel g b b a x) * X x a +
-        volDensity g x * pd a (fun y => X y a) x := fun a => by
-    rw [pd_mul hvd (hX a) a, pd_volDensity hg hx a]
-  simp only [hterm, Finset.sum_add_distrib]
-  unfold vectorDivergence
-  rw [mul_add, Finset.mul_sum, Finset.mul_sum]
-  have hswap : ∑ a, volDensity g x * (∑ b, christoffel g b b a x) * X x a =
-      ∑ a, volDensity g x * ∑ b, christoffel g a a b x * X x b := by
-    calc ∑ a, volDensity g x * (∑ b, christoffel g b b a x) * X x a
-        = ∑ a, ∑ b, volDensity g x * (christoffel g b b a x * X x a) := by
-          refine Finset.sum_congr rfl fun a _ => ?_
-          rw [Finset.mul_sum, Finset.sum_mul]
-          exact Finset.sum_congr rfl fun b _ => by ring
-      _ = ∑ b, ∑ a, volDensity g x * (christoffel g b b a x * X x a) := Finset.sum_comm
-      _ = ∑ a, volDensity g x * ∑ b, christoffel g a a b x * X x b := by
-          refine Finset.sum_congr rfl fun a _ => ?_
-          rw [Finset.mul_sum]
-  rw [hswap, add_comm]
-
-omit [Fintype ι] in
-private theorem pd_eq_zero_of_notMem_tsupport {f : (ι → ℝ) → ℝ} {x : ι → ℝ}
-    (hx : x ∉ tsupport f) (a : ι) : pd a f x = 0 := by
-  have hev : f =ᶠ[𝓝 x] 0 := notMem_tsupport_iff_eventuallyEq.mp hx
-  rw [pd, hev.fderiv_eq]
-  simp
-
-omit [Fintype ι] [DecidableEq ι] in
-private theorem notMem_tsupport_coord {X : (ι → ℝ) → (ι → ℝ)} {x : ι → ℝ}
-    (hx : x ∉ tsupport X) (a : ι) : x ∉ tsupport (fun y => X y a) := by
-  rw [notMem_tsupport_iff_eventuallyEq] at hx ⊢
-  filter_upwards [hx] with y hy
-  exact congrFun hy a
-
-private theorem curved_divergence_theorem_set {U S : Set (ι → ℝ)}
-    {g : (ι → ℝ) → Matrix ι ι ℝ} {X : (ι → ℝ) → (ι → ℝ)}
-    (hg : IsMetricOn g U) (hX : ∀ a, ContDiffOn ℝ 1 (fun y => X y a) U)
-    (hsupp : HasCompactSupport X) (hsub : tsupport X ⊆ U) (hXS : tsupport X ⊆ S) :
-    ∫ x in S, vectorDivergence g X x * volDensity g x = 0 := by
-  have hcomp_eq : ∀ a, ∀ x, x ∉ tsupport X → X x a = 0 := fun a x hx =>
-    congrFun (image_eq_zero_of_notMem_tsupport hx) a
-  have hW_c1 : ∀ a, ContDiff ℝ 1 (fun y => volDensity g y * X y a) := by
-    intro a
-    rw [contDiff_iff_contDiffAt]
-    intro y
-    by_cases hy : y ∈ U
-    · exact ((smooth_volDensity hg).of_le (by simp)).contDiffAt (hg.isOpen.mem_nhds hy)
-        |>.mul ((hX a).contDiffAt (hg.isOpen.mem_nhds hy))
-    · have hnt : y ∉ tsupport X := fun h => hy (hsub h)
-      have hev : (fun z => volDensity g z * X z a) =ᶠ[𝓝 y] 0 := by
-        filter_upwards [notMem_tsupport_iff_eventuallyEq.mp hnt] with z hz
-        simp [congrFun hz a]
-      exact contDiffAt_const.congr_of_eventuallyEq hev
-  have hW_supp : ∀ a, HasCompactSupport (fun y => volDensity g y * X y a) := by
-    intro a
-    refine HasCompactSupport.of_support_subset_isCompact hsupp ?_
-    intro y hy
-    by_contra hnt
-    exact hy (by simp [hcomp_eq a y hnt])
-  have hint_zero : ∀ a, ∫ x, pd a (fun y => volDensity g y * X y a) x = 0 := by
-    intro a
-    let W : (ι → ℝ) → ℝ := fun y => volDensity g y * X y a
-    have hWc1 : ContDiff ℝ 1 W := hW_c1 a
-    have hWsupp : HasCompactSupport W := hW_supp a
-    have hpdW_cont : Continuous (pd a W) :=
-      (hWc1.continuous_fderiv one_ne_zero).clm_apply continuous_const
-    have hpdW_supp : HasCompactSupport (pd a W) := by
-      refine HasCompactSupport.of_support_subset_isCompact hWsupp ?_
-      intro y hy
-      by_contra hnt
-      exact hy (pd_eq_zero_of_notMem_tsupport hnt a)
-    have h1 : Integrable (fun x => fderiv ℝ (fun _ : ι → ℝ => (1 : ℝ)) x (Pi.single a 1) * W x) := by
-      simp
-    have h2 : Integrable (fun x => (1 : ℝ) * fderiv ℝ W x (Pi.single a 1)) := by
-      have hi : Integrable (pd a W) := hpdW_cont.integrable_of_hasCompactSupport hpdW_supp
-      have heq : (fun x => (1 : ℝ) * fderiv ℝ W x (Pi.single a 1)) = pd a W := by
-        ext x; simp [pd]
-      rw [heq]; exact hi
-    have h3 : Integrable (fun x => (1 : ℝ) * W x) := by
-      simpa using hWc1.continuous.integrable_of_hasCompactSupport hWsupp
-    have hibp := integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable (μ := volume)
-      (f := fun _ : ι → ℝ => (1 : ℝ)) (g := W) (v := Pi.single a 1)
-      h1 h2 h3 (fun _ _ => differentiableAt_const 1) (fun y _ => hWc1.differentiable one_ne_zero y)
-    simpa [pd] using hibp
-  have hpoint : ∀ x, vectorDivergence g X x * volDensity g x =
-      ∑ a, pd a (fun y => volDensity g y * X y a) x := by
-    intro x
-    by_cases hx : x ∈ U
-    · rw [voss_weyl_identity hg (fun a => ((hX a).contDiffAt (hg.isOpen.mem_nhds hx)).differentiableAt one_ne_zero) hx,
-        mul_comm]
-    · have hnt : x ∉ tsupport X := fun h => hx (hsub h)
-      have hnt_a : ∀ a, x ∉ tsupport (fun y => X y a) := notMem_tsupport_coord hnt
-      have hnt_W : ∀ a, x ∉ tsupport (fun y => volDensity g y * X y a) := by
-        intro a
-        rw [notMem_tsupport_iff_eventuallyEq]
-        filter_upwards [notMem_tsupport_iff_eventuallyEq.mp hnt] with y hy
-        simp [congrFun hy a]
-      have hpdX : ∀ a, pd a (fun y => X y a) x = 0 := fun a => pd_eq_zero_of_notMem_tsupport (hnt_a a) a
-      have hpdW : ∀ a, pd a (fun y => volDensity g y * X y a) x = 0 :=
-        fun a => pd_eq_zero_of_notMem_tsupport (hnt_W a) a
-      simp [vectorDivergence, hcomp_eq _ x hnt, hpdX, hpdW]
-  have hcompl : ∀ x, x ∉ S → vectorDivergence g X x * volDensity g x = 0 := by
-    intro x hxS
-    have hnt : x ∉ tsupport X := fun h => hxS (hXS h)
-    have hpdX : ∀ a, pd a (fun y => X y a) x = 0 :=
-      fun a => pd_eq_zero_of_notMem_tsupport (notMem_tsupport_coord hnt a) a
-    simp [vectorDivergence, hcomp_eq _ x hnt, hpdX]
-  rw [setIntegral_eq_integral_of_forall_compl_eq_zero hcompl]
-  simp_rw [hpoint]
-  rw [integral_finsetSum]
-  · simp [hint_zero]
-  · intro a _
-    have hpdW_cont : Continuous (pd a (fun y => volDensity g y * X y a)) :=
-      ((hW_c1 a).continuous_fderiv one_ne_zero).clm_apply continuous_const
-    have hpdW_supp : HasCompactSupport (pd a (fun y => volDensity g y * X y a)) := by
-      refine HasCompactSupport.of_support_subset_isCompact (hW_supp a) ?_
-      intro y hy
-      by_contra hnt
-      exact hy (pd_eq_zero_of_notMem_tsupport hnt a)
-    exact hpdW_cont.integrable_of_hasCompactSupport hpdW_supp
-
 private theorem raise2_symm_apply {U : Set (ι → ℝ)} {g T : (ι → ℝ) → Matrix ι ι ℝ} {x : ι → ℝ}
     (hg : IsMetricOn g U) (hTsym : (T x)ᵀ = T x) (hx : x ∈ U) (a b : ι) :
     raise2 g T x a b = raise2 g T x b a := by
@@ -386,393 +166,12 @@ private theorem raise2_symm_apply {U : Set (ι → ℝ)} {g T : (ι → ℝ) →
     rw [Matrix.transpose_mul, Matrix.transpose_mul, hg.inv_transpose hx, hTsym, Matrix.mul_assoc]
   exact congrFun (congrFun htr b) a
 
-private theorem pointwise_divergence_lieDerivMetric {U : Set (ι → ℝ)}
-    {g T : (ι → ℝ) → Matrix ι ι ℝ} {ξ : (ι → ℝ) → (ι → ℝ)} {x : ι → ℝ}
-    (hg : IsMetricOn g U) (hT : Smooth U T) (hTsym : (T x)ᵀ = T x)
-    (hξ : ∀ a, DifferentiableAt ℝ (fun y => ξ y a) x) (hx : x ∈ U) :
-    vectorDivergence g (fun y d => ∑ e, raise g T y d e * ξ y e) x =
-      (∑ e, divergence g T e x * ξ x e) +
-        1 / 2 * ∑ a, ∑ b, raise2 g T x a b * lieDerivMetric g ξ x a b := by
-  have hrT : Smooth U (raise g T) := hg.smooth_inv.mul hT
-  have hpd_sum : ∀ d, pd d (fun y => ∑ e, raise g T y d e * ξ y e) x =
-      ∑ e, (pd d (fun y => raise g T y d e) x * ξ x e + raise g T x d e * pd d (fun y => ξ y e) x) := by
-    intro d
-    rw [pd_sum Finset.univ (fun e _ =>
-      (hrT.apply_differentiableAt hg.isOpen hx d e).fun_mul (hξ e))]
-    exact Finset.sum_congr rfl fun e _ =>
-      pd_mul (hrT.apply_differentiableAt hg.isOpen hx d e) (hξ e) d
-  have hraise_eq : ∀ d e, raise g T x d e = ∑ b, raise2 g T x d b * g x b e := by
-    intro d e
-    have hm : raise2 g T x * g x = raise g T x := by
-      unfold raise2 raise
-      rw [Matrix.mul_assoc, hg.inv_mul hx, Matrix.mul_one]
-    rw [← hm, Matrix.mul_apply]
-  have hsym2 : ∀ a b, raise2 g T x a b = raise2 g T x b a := raise2_symm_apply hg hTsym hx
-  have hterm_deriv : ∑ d, ∑ e, raise g T x d e * pd d (fun y => ξ y e) x =
-      1 / 2 * ∑ a, ∑ b, raise2 g T x a b *
-        ∑ c, (g x c b * pd a (fun y => ξ y c) x + g x a c * pd b (fun y => ξ y c) x) := by
-    have h1 : ∑ d, ∑ e, raise g T x d e * pd d (fun y => ξ y e) x =
-        ∑ a, ∑ b, raise2 g T x a b * ∑ c, g x c b * pd a (fun y => ξ y c) x := by
-      simp_rw [hraise_eq]
-      refine Finset.sum_congr rfl fun a _ => ?_
-      simp only [Finset.sum_mul, Finset.mul_sum]
-      rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun c _ => ?_
-      rw [hg.symm_apply hx b c]; ring
-    have h2 : ∑ a, ∑ b, raise2 g T x a b * ∑ c, g x c b * pd a (fun y => ξ y c) x =
-        ∑ a, ∑ b, raise2 g T x a b * ∑ c, g x a c * pd b (fun y => ξ y c) x := by
-      rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
-      rw [hsym2 b a]
-      congr 1
-      refine Finset.sum_congr rfl fun c _ => ?_
-      rw [hg.symm_apply hx c a]
-    have hsum_add : ∑ a, ∑ b, raise2 g T x a b *
-        ∑ c, (g x c b * pd a (fun y => ξ y c) x + g x a c * pd b (fun y => ξ y c) x) =
-        (∑ a, ∑ b, raise2 g T x a b * ∑ c, g x c b * pd a (fun y => ξ y c) x) +
-        (∑ a, ∑ b, raise2 g T x a b * ∑ c, g x a c * pd b (fun y => ξ y c) x) := by
-      rw [← Finset.sum_add_distrib]
-      refine Finset.sum_congr rfl fun a _ => ?_
-      rw [← Finset.sum_add_distrib]
-      refine Finset.sum_congr rfl fun b _ => ?_
-      rw [Finset.sum_add_distrib, mul_add]
-    rw [hsum_add, ← h2, ← h1]
-    ring
-  have hchr_eq : ∀ c, ∑ d, ∑ f, christoffel g f d c x * raise g T x d f =
-      1 / 2 * ∑ a, ∑ b, raise2 g T x a b * pd c (fun y => g y a b) x := by
-    intro c
-    have hl : ∀ d f, christoffel g f d c x * raise g T x d f =
-        ∑ b, raise2 g T x d b * (g x b f * christoffel g f d c x) := fun d f => by
-      rw [hraise_eq d f, Finset.mul_sum]
-      exact Finset.sum_congr rfl fun b _ => by ring
-    simp_rw [hl]
-    have hstep1 : ∑ d, ∑ f, ∑ b, raise2 g T x d b * (g x b f * christoffel g f d c x) =
-        ∑ a, ∑ b, raise2 g T x a b * ∑ f, g x b f * christoffel g f a c x := by
-      refine Finset.sum_congr rfl fun a _ => ?_
-      rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun b _ => ?_
-      rw [Finset.mul_sum]
-    rw [hstep1]
-    have hlow : ∀ a b, ∑ f, g x b f * christoffel g f a c x =
-        1 / 2 * (pd a (fun y => g y c b) x + pd c (fun y => g y a b) x -
-          pd b (fun y => g y a c) x) :=
-      fun a b => hg.lower_christoffel hx b a c
-    simp_rw [hlow]
-    have hanti : ∑ a, ∑ b, raise2 g T x a b *
-        (pd a (fun y => g y c b) x - pd b (fun y => g y a c) x) = 0 := by
-      have hswap : ∑ a, ∑ b, raise2 g T x a b * pd a (fun y => g y c b) x =
-          ∑ a, ∑ b, raise2 g T x a b * pd b (fun y => g y a c) x := by
-        rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
-        rw [hsym2 b a, pd_congr hg.isOpen (fun y hy => hg.symm_apply hy c a) hx b]
-      simp only [mul_sub, Finset.sum_sub_distrib, hswap, sub_self]
-    have hexpand : ∑ a, ∑ b, raise2 g T x a b *
-        (1 / 2 * (pd a (fun y => g y c b) x + pd c (fun y => g y a b) x -
-          pd b (fun y => g y a c) x)) =
-        1 / 2 * ∑ a, ∑ b, raise2 g T x a b * pd c (fun y => g y a b) x +
-        1 / 2 * ∑ a, ∑ b, raise2 g T x a b *
-          (pd a (fun y => g y c b) x - pd b (fun y => g y a c) x) := by
-      rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-      refine Finset.sum_congr rfl fun a _ => ?_
-      rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-      exact Finset.sum_congr rfl fun b _ => by ring
-    rw [hexpand, hanti, mul_zero, add_zero]
-  have hchr_sum : ∑ e, (∑ d, ∑ f, christoffel g f d e x * raise g T x d f) * ξ x e =
-      1 / 2 * ∑ a, ∑ b, raise2 g T x a b * ∑ c, ξ x c * pd c (fun y => g y a b) x := by
-    simp_rw [hchr_eq]
-    rw [Finset.mul_sum]
-    calc ∑ e, (1 / 2 * ∑ a, ∑ b, raise2 g T x a b * pd e (fun y => g y a b) x) * ξ x e
-        = ∑ e, ∑ a, ∑ b, 1 / 2 * (raise2 g T x a b * (ξ x e * pd e (fun y => g y a b) x)) := by
-          refine Finset.sum_congr rfl fun e _ => ?_
-          rw [Finset.mul_sum, Finset.sum_mul]
-          refine Finset.sum_congr rfl fun a _ => ?_
-          rw [Finset.mul_sum, Finset.sum_mul]
-          exact Finset.sum_congr rfl fun b _ => by ring
-      _ = ∑ a, ∑ e, ∑ b, 1 / 2 * (raise2 g T x a b * (ξ x e * pd e (fun y => g y a b) x)) :=
-          Finset.sum_comm
-      _ = ∑ a, ∑ b, 1 / 2 * (raise2 g T x a b * ∑ c, ξ x c * pd c (fun y => g y a b) x) := by
-          refine Finset.sum_congr rfl fun a _ => ?_
-          rw [Finset.sum_comm]
-          refine Finset.sum_congr rfl fun b _ => ?_
-          rw [Finset.mul_sum, Finset.mul_sum]
-      _ = ∑ a, 1 / 2 * ∑ b, raise2 g T x a b * ∑ c, ξ x c * pd c (fun y => g y a b) x := by
-          refine Finset.sum_congr rfl fun a _ => ?_
-          rw [Finset.mul_sum]
-  have hlie_eq : 1 / 2 * ∑ a, ∑ b, raise2 g T x a b * lieDerivMetric g ξ x a b =
-      (∑ e, (∑ d, ∑ f, christoffel g f d e x * raise g T x d f) * ξ x e) +
-      (∑ d, ∑ e, raise g T x d e * pd d (fun y => ξ y e) x) := by
-    rw [hchr_sum, hterm_deriv, ← mul_add]
-    congr 1
-    rw [← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun a _ => ?_
-    rw [← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun b _ => ?_
-    rw [← mul_add, ← Finset.sum_add_distrib]
-    congr 1
-    simp only [lieDerivMetric, Matrix.of_apply]
-    exact Finset.sum_congr rfl fun c _ => by ring
-  have hlhs : vectorDivergence g (fun y d => ∑ e, raise g T y d e * ξ y e) x =
-      (∑ e, (∑ d, pd d (fun y => raise g T y d e) x) * ξ x e) +
-      (∑ d, ∑ e, raise g T x d e * pd d (fun y => ξ y e) x) +
-      (∑ e, (∑ d, ∑ f, christoffel g d d f x * raise g T x f e) * ξ x e) := by
-    unfold vectorDivergence
-    simp only [hpd_sum, Finset.sum_add_distrib]
-    have h1 : ∑ d, ∑ e, pd d (fun y => raise g T y d e) x * ξ x e =
-        ∑ e, (∑ d, pd d (fun y => raise g T y d e) x) * ξ x e := by
-      rw [Finset.sum_comm]
-      exact Finset.sum_congr rfl fun e _ => (Finset.sum_mul _ _ _).symm
-    have h2 : ∑ d, ∑ f, christoffel g d d f x * ∑ e, raise g T x f e * ξ x e =
-        ∑ e, (∑ d, ∑ f, christoffel g d d f x * raise g T x f e) * ξ x e := by
-      calc ∑ d, ∑ f, christoffel g d d f x * ∑ e, raise g T x f e * ξ x e
-          = ∑ d, ∑ f, ∑ e, christoffel g d d f x * raise g T x f e * ξ x e :=
-            Finset.sum_congr rfl fun d _ => Finset.sum_congr rfl fun f _ => by
-              rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun e _ => by ring
-        _ = ∑ d, ∑ e, ∑ f, christoffel g d d f x * raise g T x f e * ξ x e :=
-            Finset.sum_congr rfl fun d _ => Finset.sum_comm
-        _ = ∑ e, ∑ d, ∑ f, christoffel g d d f x * raise g T x f e * ξ x e := Finset.sum_comm
-        _ = ∑ e, (∑ d, ∑ f, christoffel g d d f x * raise g T x f e) * ξ x e := by
-            refine Finset.sum_congr rfl fun e _ => ?_
-            simp only [Finset.sum_mul]
-    rw [h1, h2]
-  have hrhs : ∑ e, divergence g T e x * ξ x e =
-      (∑ e, (∑ d, pd d (fun y => raise g T y d e) x) * ξ x e) +
-      (∑ e, (∑ d, ∑ f, christoffel g d d f x * raise g T x f e) * ξ x e) -
-      (∑ e, (∑ d, ∑ f, christoffel g f d e x * raise g T x d f) * ξ x e) := by
-    unfold divergence
-    simp only [sub_mul, add_mul, Finset.sum_sub_distrib, Finset.sum_add_distrib]
-  rw [hlhs, hrhs, hlie_eq]
-  ring
-
-private theorem curved_ibp_divergence_lieDerivMetric_set {U S : Set (ι → ℝ)}
-    {g T : (ι → ℝ) → Matrix ι ι ℝ} {ξ : (ι → ℝ) → (ι → ℝ)}
-    (hg : IsMetricOn g U) (hT : Smooth U T) (hTsym : ∀ y ∈ U, (T y)ᵀ = T y)
-    (hξ : ∀ a, ContDiffOn ℝ 1 (fun y => ξ y a) U)
-    (hsupp : HasCompactSupport ξ) (hsub : tsupport ξ ⊆ U) (hξS : tsupport ξ ⊆ S) :
-    ∫ x in S, (∑ e, divergence g T e x * ξ x e) * volDensity g x =
-      -(1 / 2) * ∫ x in S,
-        (∑ a, ∑ b, raise2 g T x a b * lieDerivMetric g ξ x a b) * volDensity g x := by
-  let X : (ι → ℝ) → (ι → ℝ) := fun y d => ∑ e, raise g T y d e * ξ y e
-  have hrT : Smooth U (raise g T) := hg.smooth_inv.mul hT
-  have hXc1 : ∀ d, ContDiffOn ℝ 1 (fun y => X y d) U := fun d =>
-    ContDiffOn.sum fun e _ => ((hrT d e).of_le (by simp)).mul (hξ e)
-  have hXsupp : HasCompactSupport X := by
-    refine HasCompactSupport.of_support_subset_isCompact hsupp ?_
-    intro y hy
-    by_contra hnt
-    exact hy (funext fun d => by simp [X, congrFun (image_eq_zero_of_notMem_tsupport hnt) _])
-  have hXtsupp : tsupport X ⊆ tsupport ξ :=
-    closure_minimal (fun y hy => subset_tsupport ξ (fun h0 =>
-      hy (funext fun d => by simp [X, congrFun h0 _]))) (isClosed_tsupport ξ)
-  have hdiv0 : ∫ x in S, vectorDivergence g X x * volDensity g x = 0 :=
-    curved_divergence_theorem_set hg hXc1 hXsupp (hXtsupp.trans hsub) (hXtsupp.trans hξS)
-  have hdiv_contOn : ∀ e, ContinuousOn (divergence g T e) U := fun e => by
-    unfold divergence
-    refine ((continuousOn_finsetSum Finset.univ fun d _ =>
-      (smooth_pd hg.isOpen (hrT d e) d).continuousOn).add
-      (continuousOn_finsetSum Finset.univ fun d _ =>
-        continuousOn_finsetSum Finset.univ fun f _ =>
-          (hg.smooth_christoffel d d f).continuousOn.mul (hrT f e).continuousOn)).sub
-      (continuousOn_finsetSum Finset.univ fun d _ =>
-        continuousOn_finsetSum Finset.univ fun f _ =>
-          (hg.smooth_christoffel f d e).continuousOn.mul (hrT d f).continuousOn)
-  have hF1_int : Integrable (fun x => (∑ e, divergence g T e x * ξ x e) * volDensity g x) := by
-    have hcontOn : ContinuousOn (fun x => (∑ e, divergence g T e x * ξ x e) * volDensity g x) U :=
-      (continuousOn_finsetSum Finset.univ fun e _ =>
-        (hdiv_contOn e).mul (hξ e).continuousOn).mul (smooth_volDensity hg).continuousOn
-    have hcont : Continuous (fun x => (∑ e, divergence g T e x * ξ x e) * volDensity g x) := by
-      rw [continuous_iff_continuousAt]
-      intro y
-      by_cases hy : y ∈ U
-      · exact hcontOn.continuousAt (hg.isOpen.mem_nhds hy)
-      · have hnt : y ∉ tsupport ξ := fun h => hy (hsub h)
-        refine (continuousAt_const : ContinuousAt (fun _ : ι → ℝ => (0 : ℝ)) y).congr ?_
-        filter_upwards [notMem_tsupport_iff_eventuallyEq.mp hnt] with z hz
-        simp [congrFun hz _]
-    have hsupp1 : HasCompactSupport (fun x => (∑ e, divergence g T e x * ξ x e) * volDensity g x) := by
-      refine HasCompactSupport.of_support_subset_isCompact hsupp ?_
-      intro y hy; by_contra hnt
-      exact hy (by simp [congrFun (image_eq_zero_of_notMem_tsupport hnt) _])
-    exact hcont.integrable_of_hasCompactSupport hsupp1
-  have hF2_int : Integrable (fun x =>
-      (1 / 2 * ∑ a, ∑ b, raise2 g T x a b * lieDerivMetric g ξ x a b) * volDensity g x) := by
-    have hr2 : Smooth U (raise2 g T) := (hg.smooth_inv.mul hT).mul hg.smooth_inv
-    have hpdξ_cont : ∀ c u, ContinuousOn (pd u (fun z => ξ z c)) U := fun c u =>
-      ((hξ c).continuousOn_fderiv_of_isOpen hg.isOpen le_rfl).clm_apply continuousOn_const
-    have hlie_contOn : ∀ a b, ContinuousOn (fun z => lieDerivMetric g ξ z a b) U := fun a b => by
-      simp only [lieDerivMetric, Matrix.of_apply]
-      refine continuousOn_finsetSum Finset.univ fun c _ => ?_
-      exact (((hξ c).continuousOn.mul (smooth_pd hg.isOpen (hg.smooth a b) c).continuousOn).add
-        ((hg.smooth c b).continuousOn.mul (hpdξ_cont c a))).add
-        ((hg.smooth a c).continuousOn.mul (hpdξ_cont c b))
-    have hcontOn : ContinuousOn (fun x =>
-        (1 / 2 * ∑ a, ∑ b, raise2 g T x a b * lieDerivMetric g ξ x a b) * volDensity g x) U :=
-      (continuousOn_const.mul (continuousOn_finsetSum Finset.univ fun a _ =>
-        continuousOn_finsetSum Finset.univ fun b _ =>
-          (hr2 a b).continuousOn.mul (hlie_contOn a b))).mul (smooth_volDensity hg).continuousOn
-    have hcont : Continuous (fun x =>
-        (1 / 2 * ∑ a, ∑ b, raise2 g T x a b * lieDerivMetric g ξ x a b) * volDensity g x) := by
-      rw [continuous_iff_continuousAt]
-      intro y
-      by_cases hy : y ∈ U
-      · exact hcontOn.continuousAt (hg.isOpen.mem_nhds hy)
-      · have hnt : y ∉ tsupport ξ := fun h => hy (hsub h)
-        refine (continuousAt_const : ContinuousAt (fun _ : ι → ℝ => (0 : ℝ)) y).congr ?_
-        filter_upwards [(isClosed_tsupport ξ).isOpen_compl.mem_nhds hnt] with z hnt_z
-        have hpd0 : ∀ u c, pd u (fun w => ξ w c) z = 0 :=
-          fun u c => pd_eq_zero_of_notMem_tsupport (notMem_tsupport_coord hnt_z c) u
-        simp [lieDerivMetric, congrFun (image_eq_zero_of_notMem_tsupport hnt_z) _, hpd0]
-    have hsupp2 : HasCompactSupport (fun x =>
-        (1 / 2 * ∑ a, ∑ b, raise2 g T x a b * lieDerivMetric g ξ x a b) * volDensity g x) := by
-      refine HasCompactSupport.of_support_subset_isCompact hsupp ?_
-      intro y hy; by_contra hnt
-      have hpd0 : ∀ u c, pd u (fun w => ξ w c) y = 0 :=
-        fun u c => pd_eq_zero_of_notMem_tsupport (notMem_tsupport_coord hnt c) u
-      exact hy (by simp [lieDerivMetric, congrFun (image_eq_zero_of_notMem_tsupport hnt) _, hpd0])
-    exact hcont.integrable_of_hasCompactSupport hsupp2
-  have hsum_eq : ∀ x, vectorDivergence g X x * volDensity g x =
-      (∑ e, divergence g T e x * ξ x e) * volDensity g x +
-      (1 / 2 * ∑ a, ∑ b, raise2 g T x a b * lieDerivMetric g ξ x a b) * volDensity g x := by
-    intro x
-    by_cases hx : x ∈ U
-    · rw [pointwise_divergence_lieDerivMetric hg hT (hTsym x hx)
-        (fun a => ((hξ a).contDiffAt (hg.isOpen.mem_nhds hx)).differentiableAt one_ne_zero) hx,
-        add_mul]
-    · have hnt : x ∉ tsupport ξ := fun h => hx (hsub h)
-      have hntX : x ∉ tsupport X := fun h => hnt (hXtsupp h)
-      have hpdξ : ∀ u c, pd u (fun w => ξ w c) x = 0 :=
-        fun u c => pd_eq_zero_of_notMem_tsupport (notMem_tsupport_coord hnt c) u
-      have hpdX : ∀ a, pd a (fun w => X w a) x = 0 :=
-        fun a => pd_eq_zero_of_notMem_tsupport (notMem_tsupport_coord hntX a) a
-      simp [vectorDivergence, lieDerivMetric,
-        congrFun (image_eq_zero_of_notMem_tsupport hnt) _,
-        congrFun (image_eq_zero_of_notMem_tsupport hntX) _, hpdξ, hpdX]
-  simp_rw [hsum_eq] at hdiv0
-  rw [integral_add hF1_int.integrableOn hF2_int.integrableOn] at hdiv0
-  have hfactor : ∫ x in S,
-      (1 / 2 * ∑ a, ∑ b, raise2 g T x a b * lieDerivMetric g ξ x a b) * volDensity g x =
-      1 / 2 * ∫ x in S, (∑ a, ∑ b, raise2 g T x a b * lieDerivMetric g ξ x a b) * volDensity g x := by
-    simp_rw [mul_assoc]
-    exact integral_const_mul (1 / 2) _
-  linarith
-
-private theorem eq_zero_of_integral_mul_volDensity_eq_zero {U : Set (ι → ℝ)}
-    {g : (ι → ℝ) → Matrix ι ι ℝ} {f : (ι → ℝ) → ℝ}
-    (hg : IsMetricOn g U) (hf : ContinuousOn f U)
-    (hzero : ∀ φ : (ι → ℝ) → ℝ, ContDiff ℝ ∞ φ → HasCompactSupport φ → tsupport φ ⊆ U →
-      ∫ x in U, f x * φ x * volDensity g x = 0) :
-    ∀ x ∈ U, f x = 0 := by
-  have hloc : LocallyIntegrableOn (fun x => f x * volDensity g x) U volume :=
-    (hf.mul (smooth_volDensity hg).continuousOn).locallyIntegrableOn hg.isOpen.measurableSet
-  have hae : ∀ᵐ x ∂volume, x ∈ U → f x * volDensity g x = 0 := by
-    refine hg.isOpen.ae_eq_zero_of_integral_contDiff_smul_eq_zero hloc fun φ hφ hcφ hsub => ?_
-    have hcompl : ∀ x, x ∉ U → φ x • (f x * volDensity g x) = 0 := fun x hx => by
-      have hnt : x ∉ tsupport φ := fun h => hx (hsub h)
-      simp [image_eq_zero_of_notMem_tsupport hnt]
-    rw [← setIntegral_eq_integral_of_forall_compl_eq_zero hcompl]
-    have heq : (fun x => φ x • (f x * volDensity g x)) = fun x => f x * φ x * volDensity g x := by
-      ext x; simp only [smul_eq_mul]; ring
-    rw [heq]
-    exact hzero φ hφ hcφ hsub
-  intro x hx
-  by_contra hfx
-  have hne : f x * volDensity g x ≠ 0 := mul_ne_zero hfx (volDensity_pos hg hx).ne'
-  let V : Set (ι → ℝ) := {y ∈ U | f y * volDensity g y ≠ 0}
-  have hV_open : IsOpen V := by
-    have hcont : ContinuousOn (fun y => f y * volDensity g y) U :=
-      hf.mul (smooth_volDensity hg).continuousOn
-    exact hcont.isOpen_inter_preimage hg.isOpen isOpen_ne
-  have hV_pos : 0 < volume V := hV_open.measure_pos volume ⟨x, hx, hne⟩
-  have hV_zero : volume V = 0 := by
-    refine measure_mono_null (fun y hy => ?_) hae
-    exact fun h => hy.2 (h hy.1)
-  exact hV_pos.ne' hV_zero
-
-private theorem vector_eq_zero_of_integral_dot_volDensity_eq_zero {U : Set (ι → ℝ)}
-    {g : (ι → ℝ) → Matrix ι ι ℝ} {w : (ι → ℝ) → (ι → ℝ)}
-    (hg : IsMetricOn g U) (hw : ∀ e, ContinuousOn (fun y => w y e) U)
-    (hzero : ∀ ξ : (ι → ℝ) → (ι → ℝ), ContDiff ℝ ∞ ξ →
-      HasCompactSupport ξ → tsupport ξ ⊆ U →
-      ∫ x in U, (∑ e, w x e * ξ x e) * volDensity g x = 0) :
-    ∀ x ∈ U, ∀ e : ι, w x e = 0 := by
-  intro x hx e
-  refine eq_zero_of_integral_mul_volDensity_eq_zero hg (hw e) (fun φ hφ hcφ hsub => ?_) x hx
-  let ξ : (ι → ℝ) → (ι → ℝ) := fun y => φ y • Pi.single e 1
-  have hξ : ContDiff ℝ ∞ ξ := hφ.smul contDiff_const
-  have hcξ : HasCompactSupport ξ := hcφ.smul_right
-  have hsubξ : tsupport ξ ⊆ U := (tsupport_smul_subset_left φ _).trans hsub
-  have h0 := hzero ξ hξ hcξ hsubξ
-  have heq : (fun y => (∑ a, w y a * ξ y a) * volDensity g y) =
-      fun y => w y e * φ y * volDensity g y := by
-    ext y
-    congr 1
-    rw [Finset.sum_eq_single e]
-    · simp [ξ]
-    · intro a _ ha; simp [ξ, Pi.single_eq_of_ne ha]
-    · simp
-  rw [heq] at h0
-  exact h0
-
-private theorem symm_matrix_eq_zero_of_integral_pairing_volDensity_eq_zero {U : Set (ι → ℝ)}
-    {g M : (ι → ℝ) → Matrix ι ι ℝ}
-    (hg : IsMetricOn g U) (hM : ∀ a b, ContinuousOn (fun y => M y a b) U)
-    (hMsym : ∀ x ∈ U, (M x)ᵀ = M x)
-    (hzero : ∀ v : (ι → ℝ) → Matrix ι ι ℝ, (∀ a b, ContDiff ℝ ∞ (fun y => v y a b)) →
-      (∀ x ∈ U, (v x)ᵀ = v x) → HasCompactSupport v → tsupport v ⊆ U →
-      ∫ x in U, (∑ a, ∑ b, M x a b * v x a b) * volDensity g x = 0) :
-    ∀ x ∈ U, M x = 0 := by
-  intro x hx
-  ext a b
-  simp only [Matrix.zero_apply]
-  refine eq_zero_of_integral_mul_volDensity_eq_zero hg (hM a b) (fun φ hφ hcφ hsub => ?_) x hx
-  let E : Matrix ι ι ℝ := Matrix.of fun i j =>
-    (if i = a ∧ j = b then (1 : ℝ) else 0) + (if i = b ∧ j = a then 1 else 0)
-  let v : (ι → ℝ) → Matrix ι ι ℝ := fun y => φ y • E
-  have hv : ∀ i j, ContDiff ℝ ∞ (fun y => v y i j) := fun i j => hφ.mul contDiff_const
-  have hvsym : ∀ y ∈ U, (v y)ᵀ = v y := fun y _ => by
-    ext i j
-    simp only [v, E, Matrix.transpose_apply, Matrix.smul_apply, Matrix.of_apply, smul_eq_mul]
-    congr 1
-    rw [add_comm]
-    congr 1 <;> exact if_congr and_comm rfl rfl
-  have hcv : HasCompactSupport v := hcφ.smul_right
-  have hsubv : tsupport v ⊆ U := (tsupport_smul_subset_left φ _).trans hsub
-  have h0 := hzero v hv hvsym hcv hsubv
-  have hpair : ∀ y ∈ U, (∑ i, ∑ j, M y i j * v y i j) * volDensity g y =
-      2 * (M y a b * φ y * volDensity g y) := by
-    intro y hy
-    have h1 : ∑ i, ∑ j, M y i j * (if i = a ∧ j = b then (1 : ℝ) else 0) = M y a b := by
-      rw [Finset.sum_eq_single a]
-      · rw [Finset.sum_eq_single b]
-        · simp
-        · intro j _ hj; simp [hj]
-        · simp
-      · intro i _ hi; exact Finset.sum_eq_zero fun j _ => by simp [hi]
-      · simp
-    have h2 : ∑ i, ∑ j, M y i j * (if i = b ∧ j = a then (1 : ℝ) else 0) = M y b a := by
-      rw [Finset.sum_eq_single b]
-      · rw [Finset.sum_eq_single a]
-        · simp
-        · intro j _ hj; simp [hj]
-        · simp
-      · intro i _ hi; exact Finset.sum_eq_zero fun j _ => by simp [hi]
-      · simp
-    have hsym : M y b a = M y a b := congrFun (congrFun (hMsym y hy) a) b
-    have hsum : ∑ i, ∑ j, M y i j * v y i j = 2 * (M y a b * φ y) := by
-      have hexp : ∀ i j, M y i j * v y i j =
-          φ y * (M y i j * (if i = a ∧ j = b then (1 : ℝ) else 0) +
-            M y i j * (if i = b ∧ j = a then (1 : ℝ) else 0)) := fun i j => by
-        simp only [v, E, Matrix.smul_apply, Matrix.of_apply, smul_eq_mul]; ring
-      simp_rw [hexp, ← Finset.mul_sum, Finset.sum_add_distrib, h1, h2, hsym]
-      ring
-    rw [hsum]; ring
-  rw [setIntegral_congr_fun hg.isOpen.measurableSet hpair, integral_const_mul] at h0
-  linarith
-
-omit [DecidableEq ι] in
-private theorem exists_compact_interior_superset {U K₀ : Set (ι → ℝ)}
+omit [Fintype ι] [DecidableEq ι] in
+private theorem exists_compact_interior_superset [Finite ι] {U K₀ : Set (ι → ℝ)}
     (hU : IsOpen U) (hK₀ : IsCompact K₀) (hsub : K₀ ⊆ U) :
     ∃ K : Set (ι → ℝ), IsCompact K ∧ K ⊆ U ∧ K₀ ⊆ interior K := by
   classical
+  let : Fintype ι := Fintype.ofFinite ι
   have hrad : ∀ x ∈ K₀, ∃ r : ℝ, 0 < r ∧ Metric.closedBall x r ⊆ U := fun x hx =>
     Metric.mem_nhds_iff.mp (hU.mem_nhds (hsub hx)) |> fun ⟨r, hr, hball⟩ =>
       ⟨r / 2, half_pos hr, (Metric.closedBall_subset_ball (half_lt_self hr)).trans hball⟩
@@ -1432,7 +831,8 @@ private theorem linear_metric_variation {U : Set (ι → ℝ)}
   have hcover : ∀ x ∈ K, ∃ δx : ℝ, 0 < δx ∧ ∃ Wx : Set (ι → ℝ), IsOpen Wx ∧ x ∈ Wx ∧
       Ioo (-δx) δx ×ˢ Wx ⊆ {p : ℝ × (ι → ℝ) | p ∈ (univ ×ˢ U) ∧ (g p.2 + p.1 • v p.2).det ≠ 0} := by
     intro x hx
-    have hmem : ((0 : ℝ), x) ∈ {p : ℝ × (ι → ℝ) | p ∈ (univ ×ˢ U) ∧ (g p.2 + p.1 • v p.2).det ≠ 0} :=
+    have hmem : ((0 : ℝ), x) ∈
+        {p : ℝ × (ι → ℝ) | p ∈ (univ ×ˢ U) ∧ (g p.2 + p.1 • v p.2).det ≠ 0} :=
       ⟨⟨trivial, hsub hx⟩, by simpa using hg.det_ne_zero x (hsub hx)⟩
     obtain ⟨A, B, hAo, hBo, h0A, hxB, hAB⟩ := isOpen_prod_iff.mp hopen_ne (0 : ℝ) x hmem
     obtain ⟨δx, hδx, hball⟩ := Metric.isOpen_iff.mp hAo (0 : ℝ) h0A
@@ -1512,13 +912,15 @@ theorem hilbertStressEnergy_unique {W : Type*}
       simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
       exact hdv x a b
     simp only [hdv'] at heq
-    have hint1 : IntegrableOn (fun x => (∑ a, ∑ b, raise2 g T₁ x a b * v x a b) * volDensity g x) K :=
+    have hint1 : IntegrableOn
+        (fun x => (∑ a, ∑ b, raise2 g T₁ x a b * v x a b) * volDensity g x) K :=
       ((continuousOn_finsetSum Finset.univ fun a _ =>
         continuousOn_finsetSum Finset.univ fun b _ =>
           ((((hg.smooth_inv.mul hT₁.1).mul hg.smooth_inv) a b).continuousOn.mono hsub).mul
             (hv a b).continuous.continuousOn).mul
         ((smooth_volDensity hg).continuousOn.mono hsub)).integrableOn_compact hcv
-    have hint2 : IntegrableOn (fun x => (∑ a, ∑ b, raise2 g T₂ x a b * v x a b) * volDensity g x) K :=
+    have hint2 : IntegrableOn
+        (fun x => (∑ a, ∑ b, raise2 g T₂ x a b * v x a b) * volDensity g x) K :=
       ((continuousOn_finsetSum Finset.univ fun a _ =>
         continuousOn_finsetSum Finset.univ fun b _ =>
           ((((hg.smooth_inv.mul hT₂.1).mul hg.smooth_inv) a b).continuousOn.mono hsub).mul
@@ -1532,11 +934,14 @@ theorem hilbertStressEnergy_unique {W : Type*}
         simp only [D, Matrix.sub_apply, sub_mul, Finset.sum_sub_distrib]
       rw [hfn, integral_sub hint1 hint2]
       linarith
-    have hcompl_K : ∀ x, x ∉ K → (∑ a, ∑ b, D x a b * v x a b) * volDensity g x = 0 := fun x hx => by
+    have hcompl_K : ∀ x, x ∉ K →
+        (∑ a, ∑ b, D x a b * v x a b) * volDensity g x = 0 := fun x hx => by
       have hv0 : v x = 0 := image_eq_zero_of_notMem_tsupport hx
       simp [hv0, Matrix.zero_apply]
-    have hcompl_U : ∀ x, x ∉ U → (∑ a, ∑ b, D x a b * v x a b) * volDensity g x = 0 := fun x hx =>
+    have hcompl_U : ∀ x, x ∉ U →
+        (∑ a, ∑ b, D x a b * v x a b) * volDensity g x = 0 := fun x hx =>
       hcompl_K x (fun h => hx (hsub h))
+    change ∫ x in U, (∑ a, ∑ b, D x a b * v x a b) * volDensity g x = 0
     rw [setIntegral_eq_integral_of_forall_compl_eq_zero hcompl_U,
       ← setIntegral_eq_integral_of_forall_compl_eq_zero hcompl_K]
     exact hsub_zero
@@ -1571,57 +976,64 @@ theorem diffeo_invariant_matter_conservation
       (continuousOn_finsetSum Finset.univ fun d _ =>
         continuousOn_finsetSum Finset.univ fun f _ =>
           (hg.smooth_christoffel f d e).continuousOn.mul (hrT d f).continuousOn)
-  refine vector_eq_zero_of_integral_dot_volDensity_eq_zero hg hdiv_cont ?_
-  intro ξ hξ hsupp hsub
-  obtain ⟨K, hK, hKU, hKint⟩ := exists_compact_interior_superset hg.isOpen hsupp hsub
-  obtain ⟨δ₁, hδ₁, hd_fam⟩ := small_diffeo_of_compact_support hξ hsupp hKint
-  obtain ⟨δ₂, hδ₂, hpb_sm⟩ := hpb.2.2 K hK hKU ξ hξ hsupp hKint
-  let γ : ℝ → (ι → ℝ) → Matrix ι ι ℝ := fun ε => pullbackMetric (fun y => y + ε • ξ y) g
-  let Φv : ℝ → (ι → ℝ) → W := fun ε => pullbackField (fun y => y + ε • ξ y) Φ
-  obtain ⟨hγ_var, hγ_deriv⟩ := pullbackMetric_variation_and_deriv hg hK hKU hξ hsupp hKint
-  have hΦ_var : IsMatterVariationOn U K Φ Φv := by
-    refine ⟨?_, min δ₁ δ₂, lt_min hδ₁ hδ₂, ?_, ?_⟩
-    · have h0 : (fun y : ι → ℝ => y + (0 : ℝ) • ξ y) = id := by ext y; simp
-      change pullbackField (fun y => y + (0 : ℝ) • ξ y) Φ = Φ
-      rw [h0, hpb.1]
-    · exact hpb_sm.mono
-        (prod_mono (Ioo_subset_Ioo (neg_le_neg (min_le_right _ _)) (min_le_right _ _)) Subset.rfl)
-    · intro ε hε x hx
-      have hε₁ : ε ∈ Ioo (-δ₁) δ₁ :=
-        ⟨lt_of_le_of_lt (neg_le_neg (min_le_left _ _)) hε.1, lt_of_lt_of_le hε.2 (min_le_left _ _)⟩
-      exact hpb.2.1 K hK hKU (fun y => y + ε • ξ y) (hd_fam ε hε₁) x hx
-  have hdg := hT.2.2 K hK hKU γ hγ_var
-  have hdΦ := hstat K hK hKU Φv hΦ_var
-  have htot := hadd K hK hKU γ hγ_var Φv hΦ_var _ 0 hdg hdΦ
-  have hconst : HasDerivAt (fun ε => S K (γ ε) (Φv ε)) 0 0 := by
-    have hev : (fun ε => S K (γ ε) (Φv ε)) =ᶠ[𝓝 0] (fun _ => S K g Φ) := by
-      filter_upwards [Ioo_mem_nhds (neg_lt_zero.mpr hδ₁) hδ₁] with ε hε
-      exact hdiffeo K hK hKU (fun y => y + ε • ξ y) (hd_fam ε hε)
-    exact (hasDerivAt_const 0 (S K g Φ)).congr_of_eventuallyEq hev
-  have hval := htot.unique hconst
-  rw [add_zero] at hval
-  have hcongr : ∫ x in K,
-      (∑ a, ∑ b, raise2 g T x a b * deriv (fun t => γ t x a b) 0) * volDensity g x =
-      ∫ x in K, (∑ a, ∑ b, raise2 g T x a b * lieDerivMetric g ξ x a b) * volDensity g x := by
-    refine setIntegral_congr_fun hK.measurableSet fun x hx => ?_
-    congr 1
-    refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
-    rw [hγ_deriv x (hKU hx) a b]
-  rw [hcongr] at hval
-  have hibp := curved_ibp_divergence_lieDerivMetric_set hg hT.1 hT.2.1
-    (fun a => ((contDiff_pi.mp hξ a).of_le (by simp)).contDiffOn)
-    hsupp hsub (hKint.trans interior_subset)
-  have hzero_K : ∫ x in K, (∑ e, divergence g T e x * ξ x e) * volDensity g x = 0 := by
-    rw [hibp]; linarith
-  have hcompl_K : ∀ x, x ∉ K →
-      (∑ e, divergence g T e x * ξ x e) * volDensity g x = 0 := fun x hx => by
-    have hnt : x ∉ tsupport ξ := fun h => hx (interior_subset (hKint h))
-    simp [congrFun (image_eq_zero_of_notMem_tsupport hnt) _]
-  have hcompl_U : ∀ x, x ∉ U → (∑ e, divergence g T e x * ξ x e) * volDensity g x = 0 := fun x hx =>
-    hcompl_K x (fun h => hx (hKU h))
-  rw [setIntegral_eq_integral_of_forall_compl_eq_zero hcompl_U,
-    ← setIntegral_eq_integral_of_forall_compl_eq_zero hcompl_K]
-  exact hzero_K
+  have hzero_vec : ∀ x ∈ U, (fun y e => divergence g T e y) x = 0 := by
+    refine vector_eq_zero_of_integral_dot_volDensity_eq_zero hg hdiv_cont ?_
+    intro ξ hξ_comp hsupp hsub
+    have hξ : ContDiff ℝ ∞ ξ := contDiff_pi.mpr hξ_comp
+    obtain ⟨K, hK, hKU, hKint⟩ := exists_compact_interior_superset hg.isOpen hsupp hsub
+    obtain ⟨δ₁, hδ₁, hd_fam⟩ := small_diffeo_of_compact_support hξ hsupp hKint
+    obtain ⟨δ₂, hδ₂, hpb_sm⟩ := hpb.2.2 K hK hKU ξ hξ hsupp hKint
+    let γ : ℝ → (ι → ℝ) → Matrix ι ι ℝ := fun ε => pullbackMetric (fun y => y + ε • ξ y) g
+    let Φv : ℝ → (ι → ℝ) → W := fun ε => pullbackField (fun y => y + ε • ξ y) Φ
+    obtain ⟨hγ_var, hγ_deriv⟩ := pullbackMetric_variation_and_deriv hg hK hKU hξ hsupp hKint
+    have hΦ_var : IsMatterVariationOn U K Φ Φv := by
+      refine ⟨?_, min δ₁ δ₂, lt_min hδ₁ hδ₂, ?_, ?_⟩
+      · have h0 : (fun y : ι → ℝ => y + (0 : ℝ) • ξ y) = id := by ext y; simp
+        change pullbackField (fun y => y + (0 : ℝ) • ξ y) Φ = Φ
+        rw [h0, hpb.1]
+      · exact hpb_sm.mono
+          (prod_mono (Ioo_subset_Ioo (neg_le_neg (min_le_right _ _)) (min_le_right _ _)) Subset.rfl)
+      · intro ε hε x hx
+        have hε₁ : ε ∈ Ioo (-δ₁) δ₁ :=
+          ⟨lt_of_le_of_lt (neg_le_neg (min_le_left _ _)) hε.1,
+            lt_of_lt_of_le hε.2 (min_le_left _ _)⟩
+        exact hpb.2.1 K hK hKU (fun y => y + ε • ξ y) (hd_fam ε hε₁) x hx
+    have hdg := hT.2.2 K hK hKU γ hγ_var
+    have hdΦ := hstat K hK hKU Φv hΦ_var
+    have htot := hadd K hK hKU γ hγ_var Φv hΦ_var _ 0 hdg hdΦ
+    have hconst : HasDerivAt (fun ε => S K (γ ε) (Φv ε)) 0 0 := by
+      have hev : (fun ε => S K (γ ε) (Φv ε)) =ᶠ[𝓝 0] (fun _ => S K g Φ) := by
+        filter_upwards [Ioo_mem_nhds (neg_lt_zero.mpr hδ₁) hδ₁] with ε hε
+        exact hdiffeo K hK hKU (fun y => y + ε • ξ y) (hd_fam ε hε)
+      exact (hasDerivAt_const 0 (S K g Φ)).congr_of_eventuallyEq hev
+    have hval := htot.unique hconst
+    rw [add_zero] at hval
+    have hcongr : ∫ x in K,
+        (∑ a, ∑ b, raise2 g T x a b * deriv (fun t => γ t x a b) 0) * volDensity g x =
+        ∫ x in K, (∑ a, ∑ b, raise2 g T x a b * lieDerivMetric g ξ x a b) * volDensity g x := by
+      refine setIntegral_congr_fun hK.measurableSet fun x hx => ?_
+      congr 1
+      refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
+      rw [hγ_deriv x (hKU hx) a b]
+    rw [hcongr] at hval
+    have hibp := curved_ibp_divergence_lieDerivMetric_set hg hT.1 hT.2.1
+      (fun a => ((hξ_comp a).of_le (by simp)).contDiffOn)
+      hsupp hsub (hKint.trans interior_subset)
+    dsimp only [matrixPairing] at hibp
+    have hzero_K : ∫ x in K, (∑ e, divergence g T e x * ξ x e) * volDensity g x = 0 := by
+      rw [hibp]; linarith
+    have hcompl_K : ∀ x, x ∉ K →
+        (∑ e, divergence g T e x * ξ x e) * volDensity g x = 0 := fun x hx => by
+      have hnt : x ∉ tsupport ξ := fun h => hx (interior_subset (hKint h))
+      simp [congrFun (image_eq_zero_of_notMem_tsupport hnt) _]
+    have hcompl_U : ∀ x, x ∉ U →
+        (∑ e, divergence g T e x * ξ x e) * volDensity g x = 0 := fun x hx =>
+      hcompl_K x (fun h => hx (hKU h))
+    rw [setIntegral_eq_integral_of_forall_compl_eq_zero hcompl_U,
+      ← setIntegral_eq_integral_of_forall_compl_eq_zero hcompl_K]
+    exact hzero_K
+  intro x hx e
+  exact congrFun (hzero_vec x hx) e
 
 end GeneralDiffeoInvariantConservation
 
@@ -1902,8 +1314,10 @@ private theorem hasDerivAt_multiScalarAction_joint {m : ℕ} {U K : Set (ι → 
       continuousOn_finsetSum Finset.univ fun c _ =>
         continuousOn_finsetSum Finset.univ fun d _ =>
           (hinv_c c d).mul
-            ((continuousOn_pd_param (f := fun ε y => Φv ε y i) hg.isOpen (hΦ_comp i) c).continuousOn.mul
-              (continuousOn_pd_param (f := fun ε y => Φv ε y i) hg.isOpen (hΦ_comp i) d).continuousOn))
+            ((continuousOn_pd_param (f := fun ε y => Φv ε y i)
+                hg.isOpen (hΦ_comp i) c).continuousOn.mul
+              (continuousOn_pd_param (f := fun ε y => Φv ε y i)
+                hg.isOpen (hΦ_comp i) d).continuousOn))
   have hF_contU : ContinuousOn (Function.uncurry F) (Ioo (-δ) δ ×ˢ U) :=
     ((hkin_c.add (hV.continuous.comp_continuousOn hΦ_sm'.continuousOn)).neg).mul hvd_c
   have hT_c : ∀ a b, ContinuousOn
@@ -1924,7 +1338,8 @@ private theorem hasDerivAt_multiScalarAction_joint {m : ℕ} {U K : Set (ι → 
     (continuousOn_const.mul (continuousOn_finsetSum Finset.univ fun a _ =>
       continuousOn_finsetSum Finset.univ fun b _ =>
         (hr2_c a b).mul
-          (continuousOn_deriv_param (f := fun ε y => γ ε y a b) hg.isOpen (hγ_sm' a b)).continuousOn)).mul
+          (continuousOn_deriv_param (f := fun ε y => γ ε y a b)
+            hg.isOpen (hγ_sm' a b)).continuousOn)).mul
       hvd_c
   have hF'_f_term : ∀ i : Fin m, ContinuousOn (fun p : ℝ × (ι → ℝ) =>
       (∑ c, ∑ d, (γ p.1 p.2)⁻¹ c d * pd c (fun y => Φv p.1 y i) p.2 *
@@ -1937,14 +1352,17 @@ private theorem hasDerivAt_multiScalarAction_joint {m : ℕ} {U K : Set (ι → 
       continuousOn_finsetSum Finset.univ fun c _ =>
         continuousOn_finsetSum Finset.univ fun d _ =>
           ((hinv_c c d).mul
-            (continuousOn_pd_param (f := fun ε y => Φv ε y i) hg.isOpen (hΦ_comp i) c).continuousOn).mul
-            (continuousOn_pd_deriv_param (f := fun ε y => Φv ε y i) hg.isOpen (hΦ_comp i) d).continuousOn
+            (continuousOn_pd_param (f := fun ε y => Φv ε y i)
+              hg.isOpen (hΦ_comp i) c).continuousOn).mul
+            (continuousOn_pd_deriv_param (f := fun ε y => Φv ε y i)
+              hg.isOpen (hΦ_comp i) d).continuousOn
     have hpdV : Continuous (pd i V) :=
       continuousOn_univ.mp (smooth_pd isOpen_univ hV.contDiffOn i).continuousOn
     have h2 : ContinuousOn (fun p : ℝ × (ι → ℝ) =>
         pd i V (Φv p.1 p.2) * deriv (fun t => Φv t p.2 i) p.1) (Ioo (-δ) δ ×ˢ U) :=
       (hpdV.comp_continuousOn hΦ_sm'.continuousOn).mul
-        (continuousOn_deriv_param (f := fun ε y => Φv ε y i) hg.isOpen (hΦ_comp i)).continuousOn
+        (continuousOn_deriv_param (f := fun ε y => Φv ε y i)
+          hg.isOpen (hΦ_comp i)).continuousOn
     exact h1.add h2
   have hF'_f_contU : ContinuousOn (Function.uncurry F'_matter) (Ioo (-δ) δ ×ˢ U) :=
     ((continuousOn_finsetSum Finset.univ fun i _ => hF'_f_term i).neg).mul hvd_c
@@ -1954,7 +1372,8 @@ private theorem hasDerivAt_multiScalarAction_joint {m : ℕ} {U K : Set (ι → 
     have hgε : IsMetricOn (γ ε) U := hγ_met ε (hsub₁ hε)
     let M' : Matrix ι ι ℝ := Matrix.of fun a b => deriv (fun t => γ t x a b) ε
     have hM : ∀ a b, HasDerivAt (fun t => γ t x a b) (M' a b) ε := fun a b => by
-      have hd := hasDerivAt_param_eq_fderiv (f := fun t y => γ t y a b) hg.isOpen (hγ_sm' a b) hε hxU
+      have hd := hasDerivAt_param_eq_fderiv (f := fun t y => γ t y a b)
+        hg.isOpen (hγ_sm' a b) hε hxU
       simpa only [M', Matrix.of_apply, hd.deriv] using hd
     have hinv_d : ∀ c d, HasDerivAt (fun t => (γ t x)⁻¹ c d)
         (-((γ ε x)⁻¹ * M' * (γ ε x)⁻¹) c d) ε :=
@@ -2261,7 +1680,8 @@ private theorem hasDerivAt_multiScalarAction_joint {m : ℕ} {U K : Set (ι → 
     have hint_divW : IntegrableOn (fun x => vectorDivergence g W x * volDensity g x) K := by
       have hdiv_c : ContinuousOn (vectorDivergence g W) U :=
         (continuousOn_finsetSum Finset.univ fun d _ =>
-          ((hWc1 d).continuousOn_fderiv_of_isOpen hg.isOpen le_rfl).clm_apply continuousOn_const).add
+          ((hWc1 d).continuousOn_fderiv_of_isOpen hg.isOpen le_rfl).clm_apply
+            continuousOn_const).add
           (continuousOn_finsetSum Finset.univ fun d _ =>
             continuousOn_finsetSum Finset.univ fun b _ =>
               (hg.smooth_christoffel d d b).continuousOn.mul (hWc1 b).continuousOn)
@@ -2576,55 +1996,914 @@ def covDivContravariant2 (g : (ι → ℝ) → Matrix ι ι ℝ) (M : (ι → �
 
 theorem emFieldStrength_antisymm (A : (ι → ℝ) → (ι → ℝ)) (x : ι → ℝ) (a b : ι) :
     emFieldStrength A x b a = -emFieldStrength A x a b := by
-  sorry
+  simp only [emFieldStrength, Matrix.of_apply]
+  ring
+
+private theorem raise2_emFieldStrength_antisymm {U : Set (ι → ℝ)}
+    {g : (ι → ℝ) → Matrix ι ι ℝ} (hg : IsMetricOn g U) (A : (ι → ℝ) → (ι → ℝ))
+    {x : ι → ℝ} (hx : x ∈ U) (a b : ι) :
+    raise2 g (emFieldStrength A) x b a = -raise2 g (emFieldStrength A) x a b := by
+  have hFtr : (emFieldStrength A x)ᵀ = -emFieldStrength A x := by
+    ext i j
+    simp only [Matrix.transpose_apply, Matrix.neg_apply]
+    exact emFieldStrength_antisymm A x i j
+  have htr : (raise2 g (emFieldStrength A) x)ᵀ = -raise2 g (emFieldStrength A) x := by
+    unfold raise2
+    rw [Matrix.transpose_mul, Matrix.transpose_mul, hg.inv_transpose hx, hFtr,
+      Matrix.neg_mul, Matrix.mul_neg, Matrix.mul_assoc]
+  exact congrFun (congrFun htr a) b
+
+private theorem covDivContravariant2_antisymm_eq_vectorDivergence {U : Set (ι → ℝ)}
+    {g M : (ι → ℝ) → Matrix ι ι ℝ} {x : ι → ℝ}
+    (hg : IsMetricOn g U) (hManti : ∀ a c, M x c a = -M x a c) (hx : x ∈ U) (b : ι) :
+    covDivContravariant2 g M b x = vectorDivergence g (fun y a => M y a b) x := by
+  have hzero : ∑ a, ∑ c, christoffel g b a c x * M x a c = 0 := by
+    have hswap : ∑ a, ∑ c, christoffel g b a c x * M x a c =
+        -(∑ a, ∑ c, christoffel g b a c x * M x a c) := by
+      calc ∑ a, ∑ c, christoffel g b a c x * M x a c
+          = ∑ c, ∑ a, christoffel g b a c x * M x a c := Finset.sum_comm
+        _ = ∑ c, ∑ a, -(christoffel g b c a x * M x c a) :=
+            Finset.sum_congr rfl fun c _ => Finset.sum_congr rfl fun a _ => by
+              rw [hg.christoffel_symm hx b a c, hManti c a]; ring
+        _ = -(∑ a, ∑ c, christoffel g b a c x * M x a c) := by
+            simp only [Finset.sum_neg_distrib]
+    linarith
+  unfold covDivContravariant2 vectorDivergence
+  rw [hzero, add_zero]
+
+private theorem volDensity_mul_covDivContravariant2_antisymm {U : Set (ι → ℝ)}
+    {g M : (ι → ℝ) → Matrix ι ι ℝ} {x : ι → ℝ}
+    (hg : IsMetricOn g U) (hMdiff : ∀ a b, DifferentiableAt ℝ (fun y => M y a b) x)
+    (hManti : ∀ a c, M x c a = -M x a c) (hx : x ∈ U) (b : ι) :
+    volDensity g x * covDivContravariant2 g M b x =
+      ∑ a, pd a (fun y => volDensity g y * M y a b) x := by
+  rw [covDivContravariant2_antisymm_eq_vectorDivergence hg hManti hx b,
+    ← voss_weyl_identity hg (fun a => hMdiff a b) hx]
+
+private theorem emFieldStrength_smooth {U : Set (ι → ℝ)} {A : (ι → ℝ) → (ι → ℝ)}
+    (hU : IsOpen U) (hA : ContDiffOn ℝ ∞ A U) :
+    Smooth U (emFieldStrength A) := by
+  have hAi : ∀ b, ContDiffOn ℝ ∞ (fun y => A y b) U := fun b =>
+    (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : ι => ℝ) b).contDiff.comp_contDiffOn hA
+  intro a b
+  exact (smooth_pd hU (hAi b) a).sub (smooth_pd hU (hAi a) b)
+
+private theorem maxwellInvariant_smooth {U : Set (ι → ℝ)}
+    {g : (ι → ℝ) → Matrix ι ι ℝ} {A : (ι → ℝ) → (ι → ℝ)}
+    (hg : IsMetricOn g U) (hA : ContDiffOn ℝ ∞ A U) :
+    ContDiffOn ℝ ∞ (maxwellInvariant g A) U := by
+  have hF := emFieldStrength_smooth hg.isOpen hA
+  exact ContDiffOn.sum fun a _ => ContDiffOn.sum fun b _ =>
+    ContDiffOn.sum fun c _ => ContDiffOn.sum fun d _ =>
+      (((hg.smooth_inv a c).mul (hg.smooth_inv b d)).mul (hF a b)).mul (hF c d)
+
+private theorem maxwellStressEnergy_smooth {U : Set (ι → ℝ)}
+    {g : (ι → ℝ) → Matrix ι ι ℝ} {A : (ι → ℝ) → (ι → ℝ)}
+    (hg : IsMetricOn g U) (hA : ContDiffOn ℝ ∞ A U) :
+    Smooth U (maxwellStressEnergy g A) := by
+  have hF := emFieldStrength_smooth hg.isOpen hA
+  intro a c
+  exact (ContDiffOn.sum fun b _ => ContDiffOn.sum fun d _ =>
+      ((hg.smooth_inv b d).mul (hF a b)).mul (hF c d)).sub
+    ((contDiffOn_const.mul (hg.smooth a c)).mul (maxwellInvariant_smooth hg hA))
+
+private theorem maxwellStressEnergy_symm {U : Set (ι → ℝ)}
+    {g : (ι → ℝ) → Matrix ι ι ℝ} (hg : IsMetricOn g U) (A : (ι → ℝ) → (ι → ℝ))
+    {x : ι → ℝ} (hx : x ∈ U) :
+    (maxwellStressEnergy g A x)ᵀ = maxwellStressEnergy g A x := by
+  ext a c
+  simp only [Matrix.transpose_apply, maxwellStressEnergy, Matrix.of_apply]
+  rw [hg.symm_apply hx c a]
+  congr 1
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun d _ => ?_
+  rw [inv_symm_apply hg hx d b]; ring
+
+private theorem emFieldStrength_pullbackOneForm {U : Set (ι → ℝ)}
+    {A : (ι → ℝ) → (ι → ℝ)} {ψ : (ι → ℝ) → (ι → ℝ)} {x : ι → ℝ}
+    (hU : IsOpen U) (hA : ContDiffOn ℝ ∞ A U) (hψ : ContDiff ℝ ∞ ψ) (hx : ψ x ∈ U) :
+    emFieldStrength (pullbackOneForm ψ A) x =
+      (jacobianMatrix ψ x)ᵀ * emFieldStrength A (ψ x) * jacobianMatrix ψ x := by
+  have hAi : ∀ d, ContDiffOn ℝ ∞ (fun y => A y d) U := fun d =>
+    (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : ι => ℝ) d).contDiff.comp_contDiffOn hA
+  have hψi : ∀ d, ContDiff ℝ ∞ (fun y => ψ y d) := fun d => contDiff_pi.mp hψ d
+  have hAψ_diff : ∀ d, DifferentiableAt ℝ (fun y => A (ψ y) d) x := fun d =>
+    (differentiableAt_of_smoothOn hU (hAi d) hx).comp x (hψ.differentiable (by simp) x)
+  have hpdψ_diff : ∀ b d, DifferentiableAt ℝ (fun y => pd b (fun z => ψ z d) y) x := fun b d =>
+    differentiableAt_of_smoothOn isOpen_univ
+      (smooth_pd isOpen_univ (hψi d).contDiffOn b) (mem_univ x)
+  have hpd_pb : ∀ a b, pd a (fun y => pullbackOneForm ψ A y b) x =
+      (∑ d, ∑ c, pd c (fun w => A w d) (ψ x) * jacobianMatrix ψ x c a *
+        jacobianMatrix ψ x d b) +
+      (∑ d, A (ψ x) d * pd a (pd b (fun z => ψ z d)) x) := by
+    intro a b
+    unfold pullbackOneForm
+    rw [pd_sum Finset.univ (fun d _ => (hAψ_diff d).fun_mul (hpdψ_diff b d))]
+    have hterm : ∀ d, pd a (fun y => A (ψ y) d * pd b (fun z => ψ z d) y) x =
+        (∑ c, pd c (fun w => A w d) (ψ x) * jacobianMatrix ψ x c a * jacobianMatrix ψ x d b) +
+        A (ψ x) d * pd a (pd b (fun z => ψ z d)) x := by
+      intro d
+      rw [pd_mul (hAψ_diff d) (hpdψ_diff b d) a,
+        pd_comp_diffeo (differentiableAt_of_smoothOn hU (hAi d) hx)
+          (hψ.differentiable (by simp) x) a,
+        Finset.sum_mul]
+      rfl
+    simp_rw [hterm, Finset.sum_add_distrib]
+  ext a b
+  simp only [emFieldStrength, Matrix.of_apply, Matrix.mul_apply, Matrix.transpose_apply]
+  rw [hpd_pb a b, hpd_pb b a]
+  have hcomm : ∑ d, A (ψ x) d * pd b (pd a (fun z => ψ z d)) x =
+      ∑ d, A (ψ x) d * pd a (pd b (fun z => ψ z d)) x :=
+    Finset.sum_congr rfl fun d _ => by
+      rw [pd_comm isOpen_univ (hψi d).contDiffOn (mem_univ x) b a]
+  rw [hcomm, add_sub_add_right_eq_sub]
+  have hswap : ∑ d, ∑ c, pd c (fun w => A w d) (ψ x) * jacobianMatrix ψ x c b *
+        jacobianMatrix ψ x d a =
+      ∑ d, ∑ c, pd d (fun w => A w c) (ψ x) * jacobianMatrix ψ x c a *
+        jacobianMatrix ψ x d b := by
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun d _ => Finset.sum_congr rfl fun c _ => by ring
+  rw [hswap, ← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl fun d _ => ?_
+  rw [← Finset.sum_sub_distrib, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun c _ => by ring
+
+private theorem maxwellInvariant_eq_trace {U : Set (ι → ℝ)}
+    {g : (ι → ℝ) → Matrix ι ι ℝ} (hg : IsMetricOn g U) (A : (ι → ℝ) → (ι → ℝ))
+    {x : ι → ℝ} (hx : x ∈ U) :
+    maxwellInvariant g A x =
+      ((g x)⁻¹ * emFieldStrength A x * ((g x)⁻¹ * (emFieldStrength A x)ᵀ)).trace := by
+  simp only [maxwellInvariant, Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.transpose_apply]
+  refine Finset.sum_congr rfl fun a _ => ?_
+  calc ∑ b, ∑ c, ∑ d, (g x)⁻¹ a c * (g x)⁻¹ b d * emFieldStrength A x a b *
+          emFieldStrength A x c d
+      = ∑ b, ∑ d, ∑ c, (g x)⁻¹ a c * (g x)⁻¹ b d * emFieldStrength A x a b *
+          emFieldStrength A x c d :=
+        Finset.sum_congr rfl fun b _ => Finset.sum_comm
+    _ = ∑ d, ∑ b, ∑ c, (g x)⁻¹ a c * (g x)⁻¹ b d * emFieldStrength A x a b *
+          emFieldStrength A x c d := Finset.sum_comm
+    _ = ∑ d, (∑ c, (g x)⁻¹ a c * emFieldStrength A x c d) *
+          (∑ b, (g x)⁻¹ d b * emFieldStrength A x a b) := by
+        refine Finset.sum_congr rfl fun d _ => ?_
+        rw [Finset.sum_mul]
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun c _ => ?_
+        rw [Finset.mul_sum]
+        refine Finset.sum_congr rfl fun b _ => ?_
+        rw [inv_symm_apply hg hx b d]; ring
+
+private theorem hasDerivAt_maxwellAction_joint {U K : Set (ι → ℝ)}
+    {g : (ι → ℝ) → Matrix ι ι ℝ} {A : (ι → ℝ) → (ι → ℝ)}
+    {γ : ℝ → (ι → ℝ) → Matrix ι ι ℝ} {Av : ℝ → (ι → ℝ) → (ι → ℝ)}
+    (hg : IsMetricOn g U) (hA : ContDiffOn ℝ ∞ A U)
+    (hK : IsCompact K) (hKU : K ⊆ U)
+    (hγ : IsMetricVariationOn U K g γ) (hAv : IsMatterVariationOn U K A Av) :
+    HasDerivAt (fun ε => maxwellAction K (γ ε) (Av ε))
+      (((1 / 2) * ∫ x in K,
+          (∑ a, ∑ b, raise2 g (maxwellStressEnergy g A) x a b *
+            deriv (fun t => γ t x a b) 0) * volDensity g x) +
+       ∫ x in K,
+         (∑ b, covDivContravariant2 g (raise2 g (emFieldStrength A)) b x *
+           deriv (fun t => Av t x b) 0) * volDensity g x) 0 := by
+  obtain ⟨hγ0, δ₁, hδ₁, hγ_met, hγ_sm, _⟩ := hγ
+  obtain ⟨hA0, δ₂, hδ₂, hA_sm, hA_out⟩ := hAv
+  let δ : ℝ := min δ₁ δ₂
+  have hδ : 0 < δ := lt_min hδ₁ hδ₂
+  have hsub₁ : Ioo (-δ) δ ⊆ Ioo (-δ₁) δ₁ :=
+    Ioo_subset_Ioo (neg_le_neg (min_le_left _ _)) (min_le_left _ _)
+  have hsub₂ : Ioo (-δ) δ ⊆ Ioo (-δ₂) δ₂ :=
+    Ioo_subset_Ioo (neg_le_neg (min_le_right _ _)) (min_le_right _ _)
+  have hγ_sm' : ∀ a b, ContDiffOn ℝ ∞ (fun p : ℝ × (ι → ℝ) => γ p.1 p.2 a b)
+      (Ioo (-δ) δ ×ˢ U) := fun a b => (hγ_sm a b).mono (prod_mono hsub₁ Subset.rfl)
+  have hA_sm' : ContDiffOn ℝ ∞ (Function.uncurry Av) (Ioo (-δ) δ ×ˢ U) :=
+    hA_sm.mono (prod_mono hsub₂ Subset.rfl)
+  have hA_comp : ∀ b, ContDiffOn ℝ ∞ (fun p : ℝ × (ι → ℝ) => Av p.1 p.2 b)
+      (Ioo (-δ) δ ×ˢ U) := fun b =>
+    (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : ι => ℝ) b).contDiff.comp_contDiffOn hA_sm'
+  let F : ℝ → (ι → ℝ) → ℝ := fun ε x => maxwellLagrangian (γ ε) (Av ε) x * volDensity (γ ε) x
+  let F'_metric : ℝ → (ι → ℝ) → ℝ := fun ε x =>
+    (1 / 2 * ∑ a, ∑ b, raise2 (γ ε) (maxwellStressEnergy (γ ε) (Av ε)) x a b *
+      deriv (fun t => γ t x a b) ε) * volDensity (γ ε) x
+  let F'_matter : ℝ → (ι → ℝ) → ℝ := fun ε x =>
+    -(∑ a, ∑ b, raise2 (γ ε) (emFieldStrength (Av ε)) x a b *
+      pd a (fun y => deriv (fun t => Av t y b) ε) x) * volDensity (γ ε) x
+  let F' : ℝ → (ι → ℝ) → ℝ := fun ε x => F'_metric ε x + F'_matter ε x
+  have hinv_c : ∀ a b, ContinuousOn (fun p : ℝ × (ι → ℝ) => (γ p.1 p.2)⁻¹ a b)
+      (Ioo (-δ) δ ×ˢ U) :=
+    continuousOn_inv_param (fun a b => (hγ_sm' a b).continuousOn)
+      (fun p hp => (hγ_met p.1 (hsub₁ hp.1)).det_ne_zero p.2 hp.2)
+  have hvd_c : ContinuousOn (fun p : ℝ × (ι → ℝ) => volDensity (γ p.1) p.2)
+      (Ioo (-δ) δ ×ˢ U) :=
+    continuousOn_volDensity_param (fun a b => (hγ_sm' a b).continuousOn)
+  have hF_c : ∀ a b, ContinuousOn (fun p : ℝ × (ι → ℝ) => emFieldStrength (Av p.1) p.2 a b)
+      (Ioo (-δ) δ ×ˢ U) := fun a b =>
+    (continuousOn_pd_param (f := fun ε y => Av ε y b) hg.isOpen (hA_comp b) a).continuousOn.sub
+      (continuousOn_pd_param (f := fun ε y => Av ε y a) hg.isOpen (hA_comp a) b).continuousOn
+  have hI_c : ContinuousOn (fun p : ℝ × (ι → ℝ) => maxwellInvariant (γ p.1) (Av p.1) p.2)
+      (Ioo (-δ) δ ×ˢ U) :=
+    continuousOn_finsetSum Finset.univ fun a _ =>
+      continuousOn_finsetSum Finset.univ fun b _ =>
+        continuousOn_finsetSum Finset.univ fun c _ =>
+          continuousOn_finsetSum Finset.univ fun d _ =>
+            (((hinv_c a c).mul (hinv_c b d)).mul (hF_c a b)).mul (hF_c c d)
+  have hF_contU : ContinuousOn (Function.uncurry F) (Ioo (-δ) δ ×ˢ U) :=
+    (continuousOn_const.mul hI_c).mul hvd_c
+  have hT_c : ∀ a c, ContinuousOn
+      (fun p : ℝ × (ι → ℝ) => maxwellStressEnergy (γ p.1) (Av p.1) p.2 a c)
+      (Ioo (-δ) δ ×ˢ U) := fun a c =>
+    (continuousOn_finsetSum Finset.univ fun b _ =>
+      continuousOn_finsetSum Finset.univ fun d _ =>
+        ((hinv_c b d).mul (hF_c a b)).mul (hF_c c d)).sub
+      ((continuousOn_const.mul (hγ_sm' a c).continuousOn).mul hI_c)
+  have hr2T_c : ∀ a b, ContinuousOn
+      (fun p : ℝ × (ι → ℝ) => raise2 (γ p.1) (maxwellStressEnergy (γ p.1) (Av p.1)) p.2 a b)
+      (Ioo (-δ) δ ×ˢ U) := fun a b => by
+    simp only [raise2, Matrix.mul_apply]
+    exact continuousOn_finsetSum Finset.univ fun d _ =>
+      (continuousOn_finsetSum Finset.univ fun c _ => (hinv_c a c).mul (hT_c c d)).mul (hinv_c d b)
+  have hr2F_c : ∀ a b, ContinuousOn
+      (fun p : ℝ × (ι → ℝ) => raise2 (γ p.1) (emFieldStrength (Av p.1)) p.2 a b)
+      (Ioo (-δ) δ ×ˢ U) := fun a b => by
+    simp only [raise2, Matrix.mul_apply]
+    exact continuousOn_finsetSum Finset.univ fun d _ =>
+      (continuousOn_finsetSum Finset.univ fun c _ => (hinv_c a c).mul (hF_c c d)).mul (hinv_c d b)
+  have hF'_m_contU : ContinuousOn (Function.uncurry F'_metric) (Ioo (-δ) δ ×ˢ U) :=
+    (continuousOn_const.mul (continuousOn_finsetSum Finset.univ fun a _ =>
+      continuousOn_finsetSum Finset.univ fun b _ =>
+        (hr2T_c a b).mul
+          (continuousOn_deriv_param (f := fun ε y => γ ε y a b)
+            hg.isOpen (hγ_sm' a b)).continuousOn)).mul
+      hvd_c
+  have hF'_f_term : ∀ a b, ContinuousOn (fun p : ℝ × (ι → ℝ) =>
+      raise2 (γ p.1) (emFieldStrength (Av p.1)) p.2 a b *
+        pd a (fun y => deriv (fun t => Av t y b) p.1) p.2) (Ioo (-δ) δ ×ˢ U) := fun a b =>
+    (hr2F_c a b).mul
+      (continuousOn_pd_deriv_param (f := fun ε y => Av ε y b) hg.isOpen (hA_comp b) a).continuousOn
+  have hF'_f_contU : ContinuousOn (Function.uncurry F'_matter) (Ioo (-δ) δ ×ˢ U) :=
+    ((continuousOn_finsetSum Finset.univ fun a _ =>
+      continuousOn_finsetSum Finset.univ fun b _ => hF'_f_term a b).neg).mul hvd_c
+  have hderiv : ∀ ε ∈ Ioo (-δ) δ, ∀ x ∈ K, HasDerivAt (fun t => F t x) (F' ε x) ε := by
+    intro ε hε x hx
+    have hxU : x ∈ U := hKU hx
+    have hgε : IsMetricOn (γ ε) U := hγ_met ε (hsub₁ hε)
+    let M' : Matrix ι ι ℝ := Matrix.of fun a b => deriv (fun t => γ t x a b) ε
+    let δA : (ι → ℝ) → (ι → ℝ) := fun y b => deriv (fun t => Av t y b) ε
+    let G : Matrix ι ι ℝ := (γ ε x)⁻¹
+    let Fm : Matrix ι ι ℝ := emFieldStrength (Av ε) x
+    let δFm : Matrix ι ι ℝ := emFieldStrength δA x
+    have hM : ∀ a b, HasDerivAt (fun t => γ t x a b) (M' a b) ε := fun a b => by
+      have hd := hasDerivAt_param_eq_fderiv (f := fun t y => γ t y a b)
+        hg.isOpen (hγ_sm' a b) hε hxU
+      simpa only [M', Matrix.of_apply, hd.deriv] using hd
+    have hinv_d : ∀ a b, HasDerivAt (fun t => (γ t x)⁻¹ a b) (-(G * M' * G) a b) ε :=
+      hasDerivAt_inv_entry hM (hgε.det_ne_zero x hxU)
+    have hvd_d : HasDerivAt (fun t => volDensity (γ t) x)
+        (1 / 2 * volDensity (γ ε) x * (G * M').trace) ε :=
+      hasDerivAt_volDensity_curve hM (hgε.det_ne_zero x hxU)
+    have hF_d : ∀ a b, HasDerivAt (fun t => emFieldStrength (Av t) x a b) (δFm a b) ε := by
+      intro a b
+      exact (hasDerivAt_pd_param (f := fun t y => Av t y b) hg.isOpen (hA_comp b) hε hxU a).sub
+        (hasDerivAt_pd_param (f := fun t y => Av t y a) hg.isOpen (hA_comp a) hε hxU b)
+    have hI_d : HasDerivAt (fun t => maxwellInvariant (γ t) (Av t) x)
+        (∑ a, ∑ b, ∑ c, ∑ d,
+          (((-(G * M' * G) a c * G b d + G a c * (-(G * M' * G) b d)) * Fm a b +
+              G a c * G b d * δFm a b) * Fm c d +
+            G a c * G b d * Fm a b * δFm c d)) ε := by
+      unfold maxwellInvariant
+      exact HasDerivAt.fun_sum fun a _ => HasDerivAt.fun_sum fun b _ =>
+        HasDerivAt.fun_sum fun c _ => HasDerivAt.fun_sum fun d _ =>
+          (((hinv_d a c).fun_mul (hinv_d b d)).fun_mul (hF_d a b)).fun_mul (hF_d c d)
+    have htot := (hI_d.const_mul (-(1 / 4 : ℝ))).fun_mul hvd_d
+    refine htot.congr_deriv ?_
+    have hsymG : ∀ a b, G a b = G b a := inv_symm_apply hgε hxU
+    have hFanti : ∀ a b, Fm b a = -Fm a b := emFieldStrength_antisymm (Av ε) x
+    have hmetric_eq : ∑ a, ∑ b, ∑ c, ∑ d, G a c * (G * M' * G) b d * Fm a b * Fm c d =
+        ∑ a, ∑ b, ∑ c, ∑ d, (G * M' * G) a c * G b d * Fm a b * Fm c d := by
+      calc ∑ a, ∑ b, ∑ c, ∑ d, G a c * (G * M' * G) b d * Fm a b * Fm c d
+          = ∑ b, ∑ a, ∑ c, ∑ d, G a c * (G * M' * G) b d * Fm a b * Fm c d := Finset.sum_comm
+        _ = ∑ b, ∑ a, ∑ d, ∑ c, G a c * (G * M' * G) b d * Fm a b * Fm c d :=
+            Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun a _ => Finset.sum_comm
+        _ = ∑ a, ∑ b, ∑ c, ∑ d, (G * M' * G) a c * G b d * Fm a b * Fm c d := by
+            refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ =>
+              Finset.sum_congr rfl fun c _ => Finset.sum_congr rfl fun d _ => ?_
+            rw [hFanti a b, hFanti c d]; ring
+    have hmetric_raise : ∑ a, ∑ b, ∑ c, ∑ d, (G * M' * G) a c * G b d * Fm a b * Fm c d =
+        ∑ p, ∑ q, (∑ a, ∑ c, G p a * (∑ b, ∑ d, G b d * Fm a b * Fm c d) * G c q) * M' p q := by
+      have h1 : ∀ a c, (G * M' * G) a c * (∑ b, ∑ d, G b d * Fm a b * Fm c d) =
+          ∑ p, ∑ q, (G p a * (∑ b, ∑ d, G b d * Fm a b * Fm c d) * G c q) * M' p q := by
+        intro a c
+        simp only [Matrix.mul_apply, Finset.sum_mul]
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun q _ => ?_
+        rw [hsymG a p, hsymG q c]; ring
+      calc ∑ a, ∑ b, ∑ c, ∑ d, (G * M' * G) a c * G b d * Fm a b * Fm c d
+          = ∑ a, ∑ c, (G * M' * G) a c * (∑ b, ∑ d, G b d * Fm a b * Fm c d) := by
+            refine Finset.sum_congr rfl fun a _ => ?_
+            rw [Finset.sum_comm]
+            refine Finset.sum_congr rfl fun c _ => ?_
+            rw [Finset.mul_sum]
+            refine Finset.sum_congr rfl fun b _ => ?_
+            rw [Finset.mul_sum]
+            exact Finset.sum_congr rfl fun d _ => by ring
+        _ = ∑ a, ∑ c, ∑ p, ∑ q,
+              (G p a * (∑ b, ∑ d, G b d * Fm a b * Fm c d) * G c q) * M' p q :=
+            Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun c _ => h1 a c
+        _ = ∑ p, ∑ q, (∑ a, ∑ c, G p a * (∑ b, ∑ d, G b d * Fm a b * Fm c d) * G c q) *
+              M' p q := by
+            rw [Finset.sum_comm]
+            have hswap_inner : ∀ c, ∑ a, ∑ p, ∑ q,
+                (G p a * (∑ b, ∑ d, G b d * Fm a b * Fm c d) * G c q) * M' p q =
+                ∑ p, ∑ q, ∑ a,
+                  (G p a * (∑ b, ∑ d, G b d * Fm a b * Fm c d) * G c q) * M' p q := fun c => by
+              rw [Finset.sum_comm]
+              exact Finset.sum_congr rfl fun p _ => Finset.sum_comm
+            simp_rw [hswap_inner]
+            rw [Finset.sum_comm]
+            refine Finset.sum_congr rfl fun p _ => ?_
+            rw [Finset.sum_comm]
+            refine Finset.sum_congr rfl fun q _ => ?_
+            rw [Finset.sum_comm, Finset.sum_mul]
+            exact Finset.sum_congr rfl fun a _ => (Finset.sum_mul _ _ _).symm
+    have hfield_eq : ∑ a, ∑ b, ∑ c, ∑ d, G a c * G b d * Fm a b * δFm c d =
+        ∑ a, ∑ b, ∑ c, ∑ d, G a c * G b d * δFm a b * Fm c d := by
+      calc ∑ a, ∑ b, ∑ c, ∑ d, G a c * G b d * Fm a b * δFm c d
+          = ∑ c, ∑ a, ∑ b, ∑ d, G a c * G b d * Fm a b * δFm c d := by
+            have h1 : ∀ a, ∑ b, ∑ c, ∑ d, G a c * G b d * Fm a b * δFm c d =
+                ∑ c, ∑ b, ∑ d, G a c * G b d * Fm a b * δFm c d := fun _ => Finset.sum_comm
+            simp_rw [h1]; exact Finset.sum_comm
+        _ = ∑ c, ∑ d, ∑ a, ∑ b, G a c * G b d * Fm a b * δFm c d := by
+            refine Finset.sum_congr rfl fun c _ => ?_
+            have h1 : ∀ a, ∑ b, ∑ d, G a c * G b d * Fm a b * δFm c d =
+                ∑ d, ∑ b, G a c * G b d * Fm a b * δFm c d := fun _ => Finset.sum_comm
+            simp_rw [h1]; exact Finset.sum_comm
+        _ = ∑ a, ∑ b, ∑ c, ∑ d, G a c * G b d * δFm a b * Fm c d := by
+            refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ =>
+              Finset.sum_congr rfl fun c _ => Finset.sum_congr rfl fun d _ => ?_
+            rw [hsymG c a, hsymG d b]; ring
+    have hfield_raise : ∑ a, ∑ b, ∑ c, ∑ d, G a c * G b d * δFm a b * Fm c d =
+        2 * ∑ a, ∑ b, raise2 (γ ε) (emFieldStrength (Av ε)) x a b * pd a (fun y => δA y b) x := by
+      have h1 : ∑ a, ∑ b, ∑ c, ∑ d, G a c * G b d * δFm a b * Fm c d =
+          ∑ a, ∑ b, raise2 (γ ε) (emFieldStrength (Av ε)) x a b * δFm a b := by
+        refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
+        unfold raise2
+        simp only [Matrix.mul_apply, Finset.sum_mul]
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun c _ => Finset.sum_congr rfl fun d _ => ?_
+        rw [hsymG b c]; change G a d * G c b * δFm a b * Fm d c = G a d * Fm d c * G c b * δFm a b
+        ring
+      have h2 : ∑ a, ∑ b, raise2 (γ ε) (emFieldStrength (Av ε)) x a b * pd b (fun y => δA y a) x =
+          -(∑ a, ∑ b, raise2 (γ ε) (emFieldStrength (Av ε)) x a b * pd a (fun y => δA y b) x) := by
+        rw [Finset.sum_comm, ← Finset.sum_neg_distrib]
+        refine Finset.sum_congr rfl fun a _ => ?_
+        rw [← Finset.sum_neg_distrib]
+        refine Finset.sum_congr rfl fun b _ => ?_
+        rw [raise2_emFieldStrength_antisymm hgε (Av ε) hxU a b]; ring
+      rw [h1]
+      have hsub_f : ∑ a, ∑ b, raise2 (γ ε) (emFieldStrength (Av ε)) x a b * δFm a b =
+          (∑ a, ∑ b, raise2 (γ ε) (emFieldStrength (Av ε)) x a b * pd a (fun y => δA y b) x) -
+          (∑ a, ∑ b, raise2 (γ ε) (emFieldStrength (Av ε)) x a b * pd b (fun y => δA y a) x) := by
+        simp only [δFm, emFieldStrength, Matrix.of_apply, mul_sub, Finset.sum_sub_distrib]
+      rw [hsub_f, h2]; ring
+    have hI_split : ∑ a, ∑ b, ∑ c, ∑ d,
+        (((-(G * M' * G) a c * G b d + G a c * (-(G * M' * G) b d)) * Fm a b +
+            G a c * G b d * δFm a b) * Fm c d +
+          G a c * G b d * Fm a b * δFm c d) =
+        -2 * (∑ p, ∑ q, (∑ a, ∑ c, G p a * (∑ b, ∑ d, G b d * Fm a b * Fm c d) * G c q) * M' p q) +
+        4 * ∑ a, ∑ b, raise2 (γ ε) (emFieldStrength (Av ε)) x a b * pd a (fun y => δA y b) x := by
+      have hexp : ∀ a b c d,
+          (((-(G * M' * G) a c * G b d + G a c * (-(G * M' * G) b d)) * Fm a b +
+              G a c * G b d * δFm a b) * Fm c d +
+            G a c * G b d * Fm a b * δFm c d) =
+          -((G * M' * G) a c * G b d * Fm a b * Fm c d) -
+          (G a c * (G * M' * G) b d * Fm a b * Fm c d) +
+          (G a c * G b d * δFm a b * Fm c d) +
+          (G a c * G b d * Fm a b * δFm c d) := fun _ _ _ _ => by ring
+      simp_rw [hexp, Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_neg_distrib]
+      rw [hmetric_eq, hmetric_raise, hfield_eq, hfield_raise]
+      ring
+    have htr_part : (G * M').trace = ∑ p, ∑ q, G p q * M' p q := by
+      simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply]
+      rw [Finset.sum_comm]
+      exact Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun q _ => by rw [hsymG q p]
+    have hr2T_exp : ∀ p q, raise2 (γ ε) (maxwellStressEnergy (γ ε) (Av ε)) x p q =
+        (∑ a, ∑ c, G p a * (∑ b, ∑ d, G b d * Fm a b * Fm c d) * G c q) -
+        1 / 4 * maxwellInvariant (γ ε) (Av ε) x * G p q := by
+      intro p q
+      have hGgg : (G * γ ε x * G) p q = G p q := by
+        change ((γ ε x)⁻¹ * γ ε x * (γ ε x)⁻¹) p q = (γ ε x)⁻¹ p q
+        rw [hgε.inv_mul hxU, Matrix.one_mul]
+      unfold raise2 maxwellStressEnergy
+      simp only [Matrix.mul_apply, Matrix.of_apply]
+      have hsub_s : ∑ c, (∑ a, G p a * ((∑ b, ∑ d, G b d * Fm a b * Fm c d) -
+            1 / 4 * γ ε x a c * maxwellInvariant (γ ε) (Av ε) x)) * G c q =
+          (∑ a, ∑ c, G p a * (∑ b, ∑ d, G b d * Fm a b * Fm c d) * G c q) -
+          1 / 4 * maxwellInvariant (γ ε) (Av ε) x * (G * γ ε x * G) p q := by
+        simp only [mul_sub, Finset.sum_sub_distrib, sub_mul]
+        congr 1
+        · rw [Finset.sum_comm]
+          exact Finset.sum_congr rfl fun a _ => by rw [Finset.sum_mul]
+        · simp only [Matrix.mul_apply, Finset.mul_sum, Finset.sum_mul]
+          refine Finset.sum_congr rfl fun c _ => Finset.sum_congr rfl fun a _ => by ring
+      rw [hsub_s, hGgg]
+    have hmetric_sum : ∑ p, ∑ q, raise2 (γ ε) (maxwellStressEnergy (γ ε) (Av ε)) x p q * M' p q =
+        (∑ p, ∑ q, (∑ a, ∑ c, G p a * (∑ b, ∑ d, G b d * Fm a b * Fm c d) * G c q) * M' p q) -
+        1 / 4 * maxwellInvariant (γ ε) (Av ε) x * ∑ p, ∑ q, G p q * M' p q := by
+      simp only [hr2T_exp, sub_mul, Finset.sum_sub_distrib]
+      congr 1
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun p _ => ?_
+      rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl fun q _ => by ring
+    change _ = F'_metric ε x + F'_matter ε x
+    have hM'_eq : ∀ p q, deriv (fun t => γ t x p q) ε = M' p q := fun _ _ => rfl
+    simp only [F'_metric, F'_matter, hI_split, htr_part]
+    simp_rw [hM'_eq, hmetric_sum]
+    ring
+  have hF'_contU : ContinuousOn (Function.uncurry F') (Ioo (-δ) δ ×ˢ U) :=
+    (hF'_m_contU.add hF'_f_contU).congr fun _ _ => rfl
+  have hmain := hasDerivAt_setIntegral_compact hK hδ
+    (hF_contU.mono (prod_mono Subset.rfl hKU))
+    (hF'_contU.mono (prod_mono Subset.rfl hKU)) hderiv
+  have hint_m : IntegrableOn (F'_metric 0) K :=
+    (hF'_m_contU.comp (continuous_const.prodMk continuous_id).continuousOn
+      (fun x hx => ⟨⟨neg_lt_zero.mpr hδ, hδ⟩, hKU hx⟩)).integrableOn_compact hK
+  have hint_f : IntegrableOn (F'_matter 0) K :=
+    (hF'_f_contU.comp (continuous_const.prodMk continuous_id).continuousOn
+      (fun x hx => ⟨⟨neg_lt_zero.mpr hδ, hδ⟩, hKU hx⟩)).integrableOn_compact hK
+  have hsplit : ∫ x in K, F' 0 x = (∫ x in K, F'_metric 0 x) + ∫ x in K, F'_matter 0 x :=
+    integral_add hint_m hint_f
+  have hm_eq : ∫ x in K, F'_metric 0 x = (1 / 2) * ∫ x in K,
+      (∑ a, ∑ b, raise2 g (maxwellStressEnergy g A) x a b *
+        deriv (fun t => γ t x a b) 0) * volDensity g x := by
+    have hfn : F'_metric 0 = fun x => (1 / 2 : ℝ) *
+        ((∑ a, ∑ b, raise2 g (maxwellStressEnergy g A) x a b *
+          deriv (fun t => γ t x a b) 0) * volDensity g x) := by
+      ext x; simp only [F'_metric, hγ0, hA0]; ring
+    rw [hfn, integral_const_mul]
+  let δA0 : (ι → ℝ) → (ι → ℝ) := fun y b => deriv (fun t => Av t y b) 0
+  have hδA0_sm : ∀ b, ContDiffOn ℝ ∞ (fun y => δA0 y b) U := fun b =>
+    (continuousOn_deriv_param (f := fun ε y => Av ε y b) hg.isOpen (hA_comp b)).comp
+      (contDiffOn_const.prodMk contDiffOn_id) (fun y hy => ⟨⟨neg_lt_zero.mpr hδ, hδ⟩, hy⟩)
+  have hδA0_out : ∀ y, y ∉ K → ∀ b, δA0 y b = 0 := fun y hy b => by
+    have hev : (fun t => Av t y b) =ᶠ[𝓝 0] fun _ => A y b := by
+      filter_upwards [Ioo_mem_nhds (neg_lt_zero.mpr hδ₂) hδ₂] with t ht
+      exact congrFun (hA_out t ht y hy) b
+    rw [show δA0 y b = deriv (fun t => Av t y b) 0 from rfl, hev.deriv_eq, deriv_const]
+  have hr2F_sm : Smooth U (raise2 g (emFieldStrength A)) :=
+    (hg.smooth_inv.mul (emFieldStrength_smooth hg.isOpen hA)).mul hg.smooth_inv
+  let W : (ι → ℝ) → (ι → ℝ) := fun y a => ∑ b, raise2 g (emFieldStrength A) y a b * δA0 y b
+  have hWc1 : ∀ a, ContDiffOn ℝ 1 (fun y => W y a) U := fun a =>
+    ContDiffOn.sum fun b _ => ((hr2F_sm a b).of_le (by simp)).mul ((hδA0_sm b).of_le (by simp))
+  have hWsupp : HasCompactSupport W := by
+    refine HasCompactSupport.of_support_subset_isCompact hK ?_
+    intro y hy
+    by_contra hyK
+    exact hy (funext fun a => Finset.sum_eq_zero fun b _ => by simp [hδA0_out y hyK b])
+  have hWtsupp : tsupport W ⊆ K :=
+    closure_minimal (fun y hy => by
+      by_contra hyK
+      exact hy (funext fun a => Finset.sum_eq_zero fun b _ => by simp [hδA0_out y hyK b]))
+      hK.isClosed
+  have hdivW : ∫ x in K, vectorDivergence g W x * volDensity g x = 0 :=
+    curved_divergence_theorem_set hg hWc1 hWsupp (hWtsupp.trans hKU) hWtsupp
+  have hdivW_pt : ∀ x ∈ K, vectorDivergence g W x =
+      (∑ a, ∑ b, raise2 g (emFieldStrength A) x a b * pd a (fun y => δA0 y b) x) +
+      (∑ b, covDivContravariant2 g (raise2 g (emFieldStrength A)) b x * δA0 x b) := by
+    intro x hx
+    have hxU : x ∈ U := hKU hx
+    have hpdW : ∀ a, pd a (fun y => W y a) x =
+        ∑ b, (pd a (fun y => raise2 g (emFieldStrength A) y a b) x * δA0 x b +
+          raise2 g (emFieldStrength A) x a b * pd a (fun y => δA0 y b) x) := by
+      intro a
+      rw [pd_sum Finset.univ (fun b _ =>
+        (hr2F_sm.apply_differentiableAt hg.isOpen hxU a b).fun_mul
+          (differentiableAt_of_smoothOn hg.isOpen (hδA0_sm b) hxU))]
+      exact Finset.sum_congr rfl fun b _ =>
+        pd_mul (hr2F_sm.apply_differentiableAt hg.isOpen hxU a b)
+          (differentiableAt_of_smoothOn hg.isOpen (hδA0_sm b) hxU) a
+    unfold vectorDivergence
+    simp only [hpdW, Finset.sum_add_distrib]
+    have h1 : ∑ a, ∑ b, pd a (fun y => raise2 g (emFieldStrength A) y a b) x * δA0 x b =
+        ∑ b, (∑ a, pd a (fun y => raise2 g (emFieldStrength A) y a b) x) * δA0 x b := by
+      rw [Finset.sum_comm]
+      exact Finset.sum_congr rfl fun b _ => (Finset.sum_mul _ _ _).symm
+    have h2 : ∑ a, ∑ c, christoffel g a a c x * W x c =
+        ∑ b, (∑ a, ∑ c, christoffel g a a c x * raise2 g (emFieldStrength A) x c b) * δA0 x b := by
+      calc ∑ a, ∑ c, christoffel g a a c x * ∑ b, raise2 g (emFieldStrength A) x c b * δA0 x b
+          = ∑ a, ∑ c, ∑ b, christoffel g a a c x * raise2 g (emFieldStrength A) x c b * δA0 x b :=
+            Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun c _ => by
+              rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun b _ => by ring
+        _ = ∑ a, ∑ b, ∑ c, christoffel g a a c x * raise2 g (emFieldStrength A) x c b * δA0 x b :=
+            Finset.sum_congr rfl fun a _ => Finset.sum_comm
+        _ = ∑ b, ∑ a, ∑ c, christoffel g a a c x * raise2 g (emFieldStrength A) x c b * δA0 x b :=
+            Finset.sum_comm
+        _ = ∑ b, (∑ a, ∑ c, christoffel g a a c x * raise2 g (emFieldStrength A) x c b) * δA0 x b :=
+            Finset.sum_congr rfl fun b _ => by simp only [Finset.sum_mul]
+    have h3 : ∀ b, (∑ a, pd a (fun y => raise2 g (emFieldStrength A) y a b) x) +
+        (∑ a, ∑ c, christoffel g a a c x * raise2 g (emFieldStrength A) x c b) =
+        covDivContravariant2 g (raise2 g (emFieldStrength A)) b x := fun b =>
+      (covDivContravariant2_antisymm_eq_vectorDivergence hg
+        (raise2_emFieldStrength_antisymm hg A hxU) hxU b).symm
+    have hcomb : (∑ b, (∑ a, pd a (fun y => raise2 g (emFieldStrength A) y a b) x) * δA0 x b) +
+        (∑ b, (∑ a, ∑ c, christoffel g a a c x * raise2 g (emFieldStrength A) x c b) * δA0 x b) =
+        ∑ b, covDivContravariant2 g (raise2 g (emFieldStrength A)) b x * δA0 x b := by
+      rw [← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun b _ => ?_
+      rw [← add_mul, h3 b]
+    rw [h1, h2]
+    linarith [hcomb]
+  have hf_eq : ∫ x in K, F'_matter 0 x = ∫ x in K,
+      (∑ b, covDivContravariant2 g (raise2 g (emFieldStrength A)) b x * δA0 x b) *
+        volDensity g x := by
+    have hdiff_pt : ∀ x ∈ K,
+        F'_matter 0 x + vectorDivergence g W x * volDensity g x =
+        (∑ b, covDivContravariant2 g (raise2 g (emFieldStrength A)) b x * δA0 x b) *
+          volDensity g x := by
+      intro x hx
+      rw [hdivW_pt x hx]
+      simp only [F'_matter, hγ0, hA0, δA0]
+      ring
+    have hint_divW : IntegrableOn (fun x => vectorDivergence g W x * volDensity g x) K := by
+      have hdiv_c : ContinuousOn (vectorDivergence g W) U :=
+        (continuousOn_finsetSum Finset.univ fun a _ =>
+          ((hWc1 a).continuousOn_fderiv_of_isOpen hg.isOpen le_rfl).clm_apply
+            continuousOn_const).add
+          (continuousOn_finsetSum Finset.univ fun a _ =>
+            continuousOn_finsetSum Finset.univ fun c _ =>
+              (hg.smooth_christoffel a a c).continuousOn.mul (hWc1 c).continuousOn)
+      exact ((hdiv_c.mul (smooth_volDensity hg).continuousOn).mono hKU).integrableOn_compact hK
+    calc ∫ x in K, F'_matter 0 x
+        = (∫ x in K, F'_matter 0 x) + ∫ x in K, vectorDivergence g W x * volDensity g x := by
+          rw [hdivW, add_zero]
+      _ = ∫ x in K, (F'_matter 0 x + vectorDivergence g W x * volDensity g x) :=
+          (integral_add hint_f hint_divW).symm
+      _ = ∫ x in K, (∑ b, covDivContravariant2 g (raise2 g (emFieldStrength A)) b x * δA0 x b) *
+            volDensity g x :=
+          setIntegral_congr_fun hK.measurableSet hdiff_pt
+  rw [hsplit, hm_eq, hf_eq] at hmain
+  exact hmain
 
 theorem maxwell_isHilbertStressEnergy {U : Set (ι → ℝ)}
     {g : (ι → ℝ) → Matrix ι ι ℝ} {A : (ι → ℝ) → (ι → ℝ)}
     (hg : IsMetricOn g U) (hA : ContDiffOn ℝ ∞ A U) :
     IsHilbertStressEnergy maxwellAction U g A (maxwellStressEnergy g A) := by
-  sorry
+  refine ⟨maxwellStressEnergy_smooth hg hA,
+    fun x hx => maxwellStressEnergy_symm hg A hx, fun K hK hKU γ hγ => ?_⟩
+  have hAv : IsMatterVariationOn U K A (fun _ => A) :=
+    ⟨rfl, 1, zero_lt_one, hA.comp contDiffOn_snd
+      (fun (p : ℝ × (ι → ℝ)) (hp : p ∈ Ioo (-1 : ℝ) 1 ×ˢ U) => hp.2), fun _ _ _ _ => rfl⟩
+  have h := hasDerivAt_maxwellAction_joint hg hA hK hKU hγ hAv
+  simpa only [deriv_const, mul_zero, Finset.sum_const_zero, zero_mul, integral_zero, add_zero]
+    using h
 
 theorem maxwell_isMatterStationary_iff {U : Set (ι → ℝ)}
     {g : (ι → ℝ) → Matrix ι ι ℝ} {A : (ι → ℝ) → (ι → ℝ)}
     (hg : IsMetricOn g U) (hA : ContDiffOn ℝ ∞ A U) :
     IsMatterStationary maxwellAction U g A ↔
       ∀ x ∈ U, ∀ b : ι, covDivContravariant2 g (raise2 g (emFieldStrength A)) b x = 0 := by
-  sorry
+  have hγc : ∀ K : Set (ι → ℝ), IsMetricVariationOn U K g (fun _ => g) := fun K =>
+    ⟨rfl, 1, zero_lt_one, fun _ _ => hg,
+      fun a b => (hg.smooth a b).comp contDiffOn_snd
+        (fun (p : ℝ × (ι → ℝ)) (hp : p ∈ Ioo (-1 : ℝ) 1 ×ˢ U) => hp.2), fun _ _ _ _ => rfl⟩
+  constructor
+  · intro hstat
+    have hr2F : Smooth U (raise2 g (emFieldStrength A)) :=
+      (hg.smooth_inv.mul (emFieldStrength_smooth hg.isOpen hA)).mul hg.smooth_inv
+    have hcont : ∀ b, ContinuousOn
+        (fun y => covDivContravariant2 g (raise2 g (emFieldStrength A)) b y) U := fun b => by
+      unfold covDivContravariant2
+      exact ((continuousOn_finsetSum Finset.univ fun a _ =>
+        (smooth_pd hg.isOpen (hr2F a b) a).continuousOn).add
+        (continuousOn_finsetSum Finset.univ fun a _ =>
+          continuousOn_finsetSum Finset.univ fun c _ =>
+            (hg.smooth_christoffel a a c).continuousOn.mul (hr2F c b).continuousOn)).add
+        (continuousOn_finsetSum Finset.univ fun a _ =>
+          continuousOn_finsetSum Finset.univ fun c _ =>
+            (hg.smooth_christoffel b a c).continuousOn.mul (hr2F a c).continuousOn)
+    have hzero_vec : ∀ x ∈ U,
+        (fun y b => covDivContravariant2 g (raise2 g (emFieldStrength A)) b y) x = 0 := by
+      refine vector_eq_zero_of_integral_dot_volDensity_eq_zero hg hcont ?_
+      intro ξ hξ_comp hcξ hsubξ
+      have hξ : ContDiff ℝ ∞ ξ := contDiff_pi.mpr hξ_comp
+      let K := tsupport ξ
+      let Av : ℝ → (ι → ℝ) → (ι → ℝ) := fun ε y => A y + ε • ξ y
+      have hAv : IsMatterVariationOn U K A Av := by
+        refine ⟨by ext y b; simp [Av], 1, zero_lt_one, ?_, fun ε _ y hy => ?_⟩
+        · exact (hA.comp contDiffOn_snd
+            (fun (p : ℝ × (ι → ℝ)) (hp : p ∈ Ioo (-1 : ℝ) 1 ×ˢ U) => hp.2)).add
+            (contDiffOn_fst.smul (hξ.comp contDiff_snd).contDiffOn)
+        · simp [Av, image_eq_zero_of_notMem_tsupport hy]
+      have h0 := hstat K hcξ hsubξ Av hAv
+      have h1 := hasDerivAt_maxwellAction_joint hg hA hcξ hsubξ (hγc K) hAv
+      have heq := h1.unique h0
+      have hderiv_Av : ∀ y b, deriv (fun t => Av t y b) 0 = ξ y b := fun y b => by
+        have hfn : (fun t : ℝ => Av t y b) = fun t => A y b + t * ξ y b := by ext t; simp [Av]
+        rw [hfn]
+        have hd := (((hasDerivAt_id (0 : ℝ)).mul_const (ξ y b)).const_add (A y b)).deriv
+        rw [one_mul] at hd; exact hd
+      simp only [deriv_const, mul_zero, Finset.sum_const_zero, zero_mul, integral_zero,
+        zero_add, hderiv_Av] at heq
+      have hcompl_K : ∀ y, y ∉ K →
+          (∑ b, covDivContravariant2 g (raise2 g (emFieldStrength A)) b y * ξ y b) *
+            volDensity g y = 0 := fun y hy => by
+        simp [congrFun (image_eq_zero_of_notMem_tsupport hy) _]
+      have hcompl_U : ∀ y, y ∉ U →
+          (∑ b, covDivContravariant2 g (raise2 g (emFieldStrength A)) b y * ξ y b) *
+            volDensity g y = 0 := fun y hy => hcompl_K y (fun h => hy (hsubξ h))
+      rw [setIntegral_eq_integral_of_forall_compl_eq_zero hcompl_U,
+        ← setIntegral_eq_integral_of_forall_compl_eq_zero hcompl_K]
+      exact heq
+    intro x hx b
+    exact congrFun (hzero_vec x hx) b
+  · intro heom K hK hKU Av hAv
+    have h := hasDerivAt_maxwellAction_joint hg hA hK hKU (hγc K) hAv
+    have hzero : ∫ x in K,
+        (∑ b, covDivContravariant2 g (raise2 g (emFieldStrength A)) b x *
+          deriv (fun t => Av t x b) 0) * volDensity g x = 0 := by
+      have hcongr : ∫ x in K,
+          (∑ b, covDivContravariant2 g (raise2 g (emFieldStrength A)) b x *
+            deriv (fun t => Av t x b) 0) * volDensity g x = ∫ _x in K, (0 : ℝ) :=
+        setIntegral_congr_fun hK.measurableSet fun x hx => by
+          have h0 : ∀ b, covDivContravariant2 g (raise2 g (emFieldStrength A)) b x = 0 :=
+            fun b => heom x (hKU hx) b
+          simp [h0]
+      rw [hcongr, integral_zero]
+    simpa only [deriv_const, mul_zero, Finset.sum_const_zero, zero_mul, integral_zero,
+      zero_add, hzero] using h
 
 theorem maxwell_hasAdditiveFirstVariation {U : Set (ι → ℝ)}
     {g : (ι → ℝ) → Matrix ι ι ℝ} {A : (ι → ℝ) → (ι → ℝ)}
     (hg : IsMetricOn g U) (hA : ContDiffOn ℝ ∞ A U) :
     HasAdditiveFirstVariation maxwellAction U g A := by
-  sorry
+  intro K hK hKU γ hγ Av hAv d_g d_Φ hdg hdΦ
+  have hγc : IsMetricVariationOn U K g (fun _ => g) :=
+    ⟨rfl, 1, zero_lt_one, fun _ _ => hg,
+      fun a b => (hg.smooth a b).comp contDiffOn_snd
+        (fun (p : ℝ × (ι → ℝ)) (hp : p ∈ Ioo (-1 : ℝ) 1 ×ˢ U) => hp.2), fun _ _ _ _ => rfl⟩
+  have hAc : IsMatterVariationOn U K A (fun _ => A) :=
+    ⟨rfl, 1, zero_lt_one, hA.comp contDiffOn_snd
+      (fun (p : ℝ × (ι → ℝ)) (hp : p ∈ Ioo (-1 : ℝ) 1 ×ˢ U) => hp.2), fun _ _ _ _ => rfl⟩
+  have hjoint := hasDerivAt_maxwellAction_joint hg hA hK hKU hγ hAv
+  have hg_only := hasDerivAt_maxwellAction_joint hg hA hK hKU hγ hAc
+  have hA_only := hasDerivAt_maxwellAction_joint hg hA hK hKU hγc hAv
+  simp only [deriv_const, mul_zero, Finset.sum_const_zero, zero_mul, integral_zero,
+    add_zero, zero_add] at hg_only hA_only
+  rw [hdg.unique hg_only, hdΦ.unique hA_only]
+  exact hjoint
 
 theorem maxwell_isSmoothLocalFieldPullback {U : Set (ι → ℝ)}
     {A : (ι → ℝ) → (ι → ℝ)} (hA : ContDiffOn ℝ ∞ A U) :
     IsSmoothLocalFieldPullback pullbackOneForm U A := by
-  sorry
+  refine ⟨?_, ?_, ?_⟩
+  · ext x a
+    simp only [pullbackOneForm, id_eq]
+    have hpd : ∀ c, pd a (fun y : ι → ℝ => y c) x = (1 : Matrix ι ι ℝ) c a := fun c =>
+      congrFun (congrFun (jacobianMatrix_id x) c) a
+    simp_rw [hpd, Matrix.one_apply, mul_ite, mul_one, mul_zero]
+    rw [Finset.sum_ite_eq' Finset.univ a]
+    simp
+  · intro K hK _ ψ hψ x hx
+    ext a
+    simp only [pullbackOneForm, hψ.2.2 x hx]
+    have hpd : ∀ c, pd a (fun y => ψ y c) x = (1 : Matrix ι ι ℝ) c a := fun c =>
+      congrFun (congrFun (diffeo_jacobian_eq_one_outside hK hψ hx) c) a
+    simp_rw [hpd, Matrix.one_apply, mul_ite, mul_one, mul_zero]
+    rw [Finset.sum_ite_eq' Finset.univ a]
+    simp
+  · intro K _ hKU ξ hξ hsupp hsub
+    obtain ⟨δ, hδ, hdiffeo⟩ := small_diffeo_of_compact_support hξ hsupp hsub
+    have hcomp_sm : ContDiffOn ℝ ∞ (fun p : ℝ × (ι → ℝ) => p.2 + p.1 • ξ p.2) (Ioo (-δ) δ ×ˢ U) :=
+      (contDiff_snd.add (contDiff_fst.smul (hξ.comp contDiff_snd))).contDiffOn
+    have hmaps : MapsTo (fun p : ℝ × (ι → ℝ) => p.2 + p.1 • ξ p.2) (Ioo (-δ) δ ×ˢ U) U := by
+      intro p hp
+      by_cases hxK : p.2 ∈ K
+      · exact hKU ((diffeo_mem_iff (hdiffeo p.1 hp.1) p.2).mpr hxK)
+      · rw [(hdiffeo p.1 hp.1).2.2 p.2 hxK]; exact hp.2
+    have hJ_formula : ∀ (ε : ℝ) x c a,
+        pd a (fun y => (y + ε • ξ y) c) x =
+          (1 : Matrix ι ι ℝ) c a + ε * pd a (fun y => ξ y c) x := by
+      intro ε x c a
+      have h1 : HasFDerivAt (fun y : ι → ℝ => y c)
+          (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : ι => ℝ) c) x :=
+        (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : ι => ℝ) c).hasFDerivAt
+      have h2 : DifferentiableAt ℝ (fun y : ι → ℝ => ξ y c) x :=
+        (contDiff_pi.mp hξ c).differentiable (by simp) x
+      have hadd : (fun y : ι → ℝ => (y + ε • ξ y) c) = fun y => y c + ε * ξ y c := by ext y; simp
+      simp only [pd]
+      rw [hadd, fderiv_fun_add h1.differentiableAt (h2.const_mul ε), h1.fderiv,
+        fderiv_const_mul h2]
+      change (Pi.single a (1 : ℝ) : ι → ℝ) c + ε * fderiv ℝ (fun y => ξ y c) x (Pi.single a 1) =
+        (1 : Matrix ι ι ℝ) c a + ε * fderiv ℝ (fun y => ξ y c) x (Pi.single a 1)
+      simp only [Matrix.one_apply]
+      by_cases hca : c = a
+      · subst hca; simp
+      · simp [hca]
+    refine ⟨δ, hδ, contDiffOn_pi.mpr fun a => ?_⟩
+    have hexp : (fun p : ℝ × (ι → ℝ) => pullbackOneForm (fun y => y + p.1 • ξ y) A p.2 a) =
+        fun p => ∑ c, A (p.2 + p.1 • ξ p.2) c *
+          ((1 : Matrix ι ι ℝ) c a + p.1 * pd a (fun y => ξ y c) p.2) := by
+      ext p
+      simp only [pullbackOneForm, hJ_formula]
+    rw [hexp]
+    refine ContDiffOn.sum fun c _ => ?_
+    have hAc : ContDiffOn ℝ ∞ (fun y => A y c) U :=
+      (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : ι => ℝ) c).contDiff.comp_contDiffOn hA
+    have hpd_sm : ContDiff ℝ ∞ (pd a (fun y => ξ y c)) :=
+      ((contDiff_pi.mp hξ c).fderiv_right (by simp)).clm_apply contDiff_const
+    exact (hAc.comp hcomp_sm hmaps).mul
+      (contDiffOn_const.add (contDiffOn_fst.mul (hpd_sm.comp contDiff_snd).contDiffOn))
 
 theorem maxwell_isDiffeoInvariantAction {U : Set (ι → ℝ)}
     {g : (ι → ℝ) → Matrix ι ι ℝ} {A : (ι → ℝ) → (ι → ℝ)}
     (hg : IsMetricOn g U) (hA : ContDiffOn ℝ ∞ A U) :
     IsDiffeoInvariantAction maxwellAction pullbackOneForm U g A := by
-  sorry
+  intro K hK hKU ψ hψ
+  have hmaps : ∀ x ∈ K, ψ x ∈ U := fun x hx => hKU ((diffeo_mem_iff hψ x).mpr hx)
+  have hpb_met : IsMetricOn (pullbackMetric ψ g) U := diffeo_pullbackMetric_isMetricOn hg hKU hψ
+  have hinv_eq : ∀ x ∈ K,
+      maxwellInvariant (pullbackMetric ψ g) (pullbackOneForm ψ A) x =
+        maxwellInvariant g A (ψ x) := by
+    intro x hx
+    rw [maxwellInvariant_eq_trace hpb_met (pullbackOneForm ψ A) (hKU hx),
+      maxwellInvariant_eq_trace hg A (hmaps x hx),
+      pullbackMetric_inv hg hKU hψ (hKU hx),
+      emFieldStrength_pullbackOneForm hg.isOpen hA hψ.1 (hmaps x hx)]
+    let J := jacobianMatrix ψ x
+    let G := (g (ψ x))⁻¹
+    let Fm := emFieldStrength A (ψ x)
+    have hJ : IsUnit J.det := isUnit_iff_ne_zero.mpr (diffeo_jacobian_det_ne_zero hψ x)
+    have h1 : (J⁻¹ * G * (J⁻¹)ᵀ) * (Jᵀ * Fm * J) = J⁻¹ * (G * Fm) * J := by
+      calc (J⁻¹ * G * (J⁻¹)ᵀ) * (Jᵀ * Fm * J)
+          = J⁻¹ * G * (((J⁻¹)ᵀ * Jᵀ) * Fm) * J := by noncomm_ring
+        _ = J⁻¹ * G * ((J * J⁻¹)ᵀ * Fm) * J := by rw [← Matrix.transpose_mul]
+        _ = J⁻¹ * (G * Fm) * J := by
+            rw [Matrix.mul_nonsing_inv J hJ, Matrix.transpose_one, Matrix.one_mul]; noncomm_ring
+    have htr_F : (Jᵀ * Fm * J)ᵀ = Jᵀ * Fmᵀ * J := by
+      rw [Matrix.transpose_mul, Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.mul_assoc]
+    have h2 : (J⁻¹ * G * (J⁻¹)ᵀ) * (Jᵀ * Fm * J)ᵀ = J⁻¹ * (G * Fmᵀ) * J := by
+      rw [htr_F]
+      calc (J⁻¹ * G * (J⁻¹)ᵀ) * (Jᵀ * Fmᵀ * J)
+          = J⁻¹ * G * (((J⁻¹)ᵀ * Jᵀ) * Fmᵀ) * J := by noncomm_ring
+        _ = J⁻¹ * G * ((J * J⁻¹)ᵀ * Fmᵀ) * J := by rw [← Matrix.transpose_mul]
+        _ = J⁻¹ * (G * Fmᵀ) * J := by
+            rw [Matrix.mul_nonsing_inv J hJ, Matrix.transpose_one, Matrix.one_mul]; noncomm_ring
+    have h3 : (J⁻¹ * (G * Fm) * J) * (J⁻¹ * (G * Fmᵀ) * J) =
+        J⁻¹ * ((G * Fm) * (G * Fmᵀ)) * J := by
+      calc (J⁻¹ * (G * Fm) * J) * (J⁻¹ * (G * Fmᵀ) * J)
+          = J⁻¹ * (G * Fm) * ((J * J⁻¹) * (G * Fmᵀ)) * J := by noncomm_ring
+        _ = J⁻¹ * ((G * Fm) * (G * Fmᵀ)) * J := by
+            rw [Matrix.mul_nonsing_inv J hJ, Matrix.one_mul]; noncomm_ring
+    change ((J⁻¹ * G * (J⁻¹)ᵀ) * (Jᵀ * Fm * J) *
+        ((J⁻¹ * G * (J⁻¹)ᵀ) * (Jᵀ * Fm * J)ᵀ)).trace = (G * Fm * (G * Fmᵀ)).trace
+    rw [h1, h2, h3, Matrix.trace_mul_comm, ← Matrix.mul_assoc,
+      Matrix.mul_nonsing_inv J hJ, Matrix.one_mul]
+  have hpt : ∀ x ∈ K,
+      maxwellLagrangian (pullbackMetric ψ g) (pullbackOneForm ψ A) x *
+          volDensity (pullbackMetric ψ g) x =
+        |(fderiv ℝ ψ x).det| • (maxwellLagrangian g A (ψ x) * volDensity g (ψ x)) := by
+    intro x hx
+    rw [volDensity_pullbackMetric hψ x, smul_eq_mul]
+    simp only [maxwellLagrangian, hinv_eq x hx]
+    ring
+  have hcov := integral_image_eq_integral_abs_det_fderiv_smul (μ := volume) hK.measurableSet
+    (fun x _ => (hψ.1.differentiable (by simp) x).hasFDerivAt.hasFDerivWithinAt)
+    hψ.2.1.choose_spec.2.1.injective.injOn
+    (fun y => maxwellLagrangian g A y * volDensity g y)
+  rw [diffeo_image_eq hψ] at hcov
+  unfold maxwellAction
+  rw [setIntegral_congr_fun hK.measurableSet hpt, ← hcov]
 
 theorem maxwellStressEnergy_conserved_on_shell {U : Set (ι → ℝ)}
     {g : (ι → ℝ) → Matrix ι ι ℝ} {A : (ι → ℝ) → (ι → ℝ)}
     (hg : IsMetricOn g U) (hA : ContDiffOn ℝ ∞ A U)
     (heom : ∀ x ∈ U, ∀ b : ι,
       covDivContravariant2 g (raise2 g (emFieldStrength A)) b x = 0) :
-    ∀ x ∈ U, ∀ e : ι, divergence g (maxwellStressEnergy g A) e x = 0 := by
-  sorry
+    ∀ x ∈ U, ∀ e : ι, divergence g (maxwellStressEnergy g A) e x = 0 :=
+  diffeo_invariant_matter_conservation hg
+    (maxwell_isHilbertStressEnergy hg hA)
+    ((maxwell_isMatterStationary_iff hg hA).mpr heom)
+    (maxwell_hasAdditiveFirstVariation hg hA)
+    (maxwell_isSmoothLocalFieldPullback hA)
+    (maxwell_isDiffeoInvariantAction hg hA)
+
+private theorem maxwellStressEnergy_trace_general {U : Set (ι → ℝ)}
+    {g : (ι → ℝ) → Matrix ι ι ℝ} {A : (ι → ℝ) → (ι → ℝ)}
+    (hg : IsMetricOn g U) {x : ι → ℝ} (hx : x ∈ U) :
+    ∑ a, raise g (maxwellStressEnergy g A) x a a =
+      (1 - (Fintype.card ι : ℝ) / 4) * maxwellInvariant g A x := by
+  have h1 : ∀ a, raise g (maxwellStressEnergy g A) x a a =
+      (∑ c, ∑ b, ∑ d, (g x)⁻¹ a c * (g x)⁻¹ b d * emFieldStrength A x c b *
+        emFieldStrength A x a d) -
+      1 / 4 * ((g x)⁻¹ * g x) a a * maxwellInvariant g A x := by
+    intro a
+    unfold raise maxwellStressEnergy
+    simp only [Matrix.mul_apply, Matrix.of_apply, mul_sub, Finset.sum_sub_distrib]
+    have hleft : ∑ c, (g x)⁻¹ a c * ∑ b, ∑ d, (g x)⁻¹ b d * emFieldStrength A x c b *
+          emFieldStrength A x a d =
+        ∑ c, ∑ b, ∑ d, (g x)⁻¹ a c * (g x)⁻¹ b d * emFieldStrength A x c b *
+          emFieldStrength A x a d := by
+      refine Finset.sum_congr rfl fun c _ => ?_
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun b _ => ?_
+      rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl fun d _ => by ring
+    have hright : ∑ c, (g x)⁻¹ a c * (1 / 4 * g x c a * maxwellInvariant g A x) =
+        1 / 4 * (∑ c, (g x)⁻¹ a c * g x c a) * maxwellInvariant g A x := by
+      rw [Finset.mul_sum, Finset.sum_mul]
+      exact Finset.sum_congr rfl fun c _ => by ring
+    rw [hleft, hright]
+  have hinv_part : ∑ a, ∑ c, ∑ b, ∑ d,
+      (g x)⁻¹ a c * (g x)⁻¹ b d * emFieldStrength A x c b * emFieldStrength A x a d =
+      maxwellInvariant g A x := by
+    unfold maxwellInvariant
+    calc ∑ a, ∑ c, ∑ b, ∑ d,
+          (g x)⁻¹ a c * (g x)⁻¹ b d * emFieldStrength A x c b * emFieldStrength A x a d
+        = ∑ c, ∑ a, ∑ b, ∑ d,
+          (g x)⁻¹ a c * (g x)⁻¹ b d * emFieldStrength A x c b * emFieldStrength A x a d :=
+          Finset.sum_comm
+      _ = ∑ a, ∑ b, ∑ c, ∑ d,
+          (g x)⁻¹ a c * (g x)⁻¹ b d * emFieldStrength A x a b * emFieldStrength A x c d := by
+          refine Finset.sum_congr rfl fun a _ => ?_
+          rw [Finset.sum_comm]
+          refine Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun c _ =>
+            Finset.sum_congr rfl fun d _ => ?_
+          rw [inv_symm_apply hg hx c a]
+  have hsum : ∑ a, raise g (maxwellStressEnergy g A) x a a =
+      (∑ a, ∑ c, ∑ b, ∑ d, (g x)⁻¹ a c * (g x)⁻¹ b d * emFieldStrength A x c b *
+        emFieldStrength A x a d) -
+      ∑ a, 1 / 4 * ((g x)⁻¹ * g x) a a * maxwellInvariant g A x := by
+    rw [← Finset.sum_sub_distrib]
+    exact Finset.sum_congr rfl fun a _ => h1 a
+  have hdiag_sum : ∑ a, 1 / 4 * ((g x)⁻¹ * g x) a a * maxwellInvariant g A x =
+      (Fintype.card ι : ℝ) / 4 * maxwellInvariant g A x := by
+    have hterm : ∀ a, 1 / 4 * ((g x)⁻¹ * g x) a a * maxwellInvariant g A x =
+        1 / 4 * maxwellInvariant g A x := fun a => by
+      rw [hg.inv_mul hx, Matrix.one_apply_eq, mul_one]
+    simp_rw [hterm]
+    rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+    ring
+  rw [hsum, hinv_part, hdiag_sum]
+  ring
 
 theorem maxwellStressEnergy_trace_free_4d {U : Set (Fin 4 → ℝ)}
     {g : (Fin 4 → ℝ) → Matrix (Fin 4) (Fin 4) ℝ} {A : (Fin 4 → ℝ) → (Fin 4 → ℝ)}
     (hg : IsMetricOn g U) {x : Fin 4 → ℝ} (hx : x ∈ U) :
     ∑ a : Fin 4, raise g (maxwellStressEnergy g A) x a a = 0 := by
-  sorry
+  rw [maxwellStressEnergy_trace_general hg hx, Fintype.card_fin]
+  norm_num
 
 end MaxwellAction
 
 section Curved4DWitnesses
+
+private theorem pd_coord_fin4 (k a : Fin 4) (x : Fin 4 → ℝ) :
+    pd a (fun y : Fin 4 → ℝ => y k) x = if a = k then 1 else 0 := by
+  have hproj : HasFDerivAt (fun y : Fin 4 → ℝ => y k)
+      (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 4 => ℝ) k) x :=
+    (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 4 => ℝ) k).hasFDerivAt
+  rw [pd, hproj.fderiv]
+  change (Pi.single a (1 : ℝ) : Fin 4 → ℝ) k = if a = k then 1 else 0
+  by_cases h : a = k
+  · subst h; simp
+  · simp [h, Ne.symm h]
+
+private theorem volDensity_expFLRW_one (x : Fin 4 → ℝ) :
+    volDensity (expFLRW (d := 4) 1) x = Real.exp (4 * x 0) := by
+  have hmink : (minkowskiMat (d := 4)).det = -1 := by
+    have hdiag : minkowskiMat (d := 4) =
+        Matrix.diagonal (fun i : Fin 4 => if i = 0 then (-1 : ℝ) else 1) := by
+      ext i j
+      simp only [minkowskiMat, Matrix.of_apply, minkowskiDiag, Matrix.diagonal_apply]
+    rw [hdiag, Matrix.det_diagonal, Fin.prod_univ_four]
+    norm_num
+  have hdet : (expFLRW (d := 4) 1 x).det = -Real.exp (8 * x 0) := by
+    simp only [expFLRW, Matrix.det_smul, Fintype.card_fin, hmink, mul_one]
+    rw [← Real.exp_natCast_mul]
+    push_cast
+    ring_nf
+  unfold volDensity
+  rw [hdet, abs_neg, abs_of_pos (Real.exp_pos _)]
+  have hsq : Real.exp (8 * x 0) = Real.exp (4 * x 0) ^ 2 := by
+    rw [sq, ← Real.exp_add]; ring_nf
+  rw [hsq, Real.sqrt_sq (Real.exp_pos _).le]
+
+private theorem expFLRW_one_raise2_apply (M : (Fin 4 → ℝ) → Matrix (Fin 4) (Fin 4) ℝ)
+    (x : Fin 4 → ℝ) (a b : Fin 4) :
+    raise2 (expFLRW (d := 4) 1) M x a b =
+      Real.exp (-(4 * x 0)) * minkowskiDiag a a * minkowskiDiag b b * M x a b := by
+  unfold raise2
+  rw [expFLRW_inv]
+  simp only [Matrix.mul_apply, expFLRWInv, Matrix.smul_apply, smul_eq_mul, minkowskiMat,
+    Matrix.of_apply, mul_one]
+  rw [Finset.sum_eq_single b]
+  · rw [Finset.sum_eq_single a]
+    · have hexp : Real.exp (-(2 * x 0)) * Real.exp (-(2 * x 0)) = Real.exp (-(4 * x 0)) := by
+        rw [← Real.exp_add]; ring_nf
+      linear_combination (minkowskiDiag a a * minkowskiDiag b b * M x a b) * hexp
+    · intro c _ hc; simp [minkowskiDiag, Ne.symm hc]
+    · simp
+  · intro d _ hd; simp [minkowskiDiag, hd]
+  · simp
 
 theorem coupled_two_scalar_4d_diffeo_witness :
     let g : (Fin 4 → ℝ) → Matrix (Fin 4) (Fin 4) ℝ := expFLRW 1
@@ -2643,7 +2922,123 @@ theorem coupled_two_scalar_4d_diffeo_witness :
     (∀ x : Fin 4 → ℝ, multiScalarStressEnergy V g φ x 0 0 = 15 / 4) ∧
     (∀ x : Fin 4 → ℝ, ∀ e : Fin 4,
       divergence g (multiScalarStressEnergy V g φ) e x = 0) := by
-  sorry
+  intro g φ V
+  have hg : IsMetricOn g univ := expFLRW_isMetricOn 1
+  have hcurv : ∀ x : Fin 4 → ℝ, scalarCurvature g x ≠ 0 :=
+    (expFLRW_curved_null_to_tensor_witness (d := 4) (by omega)
+      (α := 1) (c := 1) one_ne_zero one_ne_zero).2.1
+  have hφ : ContDiffOn ℝ ∞ φ univ := by
+    refine contDiffOn_pi.mpr fun i => ?_
+    fin_cases i
+    · exact (contDiff_const.mul
+        (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 4 => ℝ) 0).contDiff).contDiffOn
+    · exact (contDiff_const.mul
+        (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 4 => ℝ) 0).contDiff).contDiffOn
+  have hV : ContDiff ℝ ∞ V := by
+    have hlin : ContDiff ℝ ∞ (fun u : Fin 2 → ℝ => -((2 / 5 : ℝ) * u 0 + (6 / 5 : ℝ) * u 1)) :=
+      ((contDiff_const.mul
+          (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 => ℝ) 0).contDiff).add
+        (contDiff_const.mul
+          (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 => ℝ) 1).contDiff)).neg
+    exact contDiff_const.mul (Real.contDiff_exp.comp hlin)
+  have hpdV : ∀ (i : Fin 2) (u : Fin 2 → ℝ),
+      pd i V u = (if i = 0 then -1 else -3) *
+        Real.exp (-((2 / 5 : ℝ) * u 0 + (6 / 5 : ℝ) * u 1)) := by
+    intro i u
+    let L : (Fin 2 → ℝ) →L[ℝ] ℝ :=
+      (-(2 / 5 : ℝ)) • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 => ℝ) 0 +
+      (-(6 / 5 : ℝ)) • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 => ℝ) 1
+    have hL : ∀ w : Fin 2 → ℝ, -((2 / 5 : ℝ) * w 0 + (6 / 5 : ℝ) * w 1) = L w := fun w => by
+      change -((2 / 5 : ℝ) * w 0 + (6 / 5 : ℝ) * w 1) = (-(2 / 5 : ℝ)) * w 0 + (-(6 / 5 : ℝ)) * w 1
+      ring
+    have hfd : HasFDerivAt V (((5 / 2 : ℝ) * Real.exp (L u)) • L) u := by
+      have heq : V = fun w => (5 / 2 : ℝ) * Real.exp (L w) := by ext w; simp only [V, hL]
+      rw [heq]
+      have h1 : HasFDerivAt (fun w => Real.exp (L w)) (Real.exp (L u) • L) u := by
+        refine ((Real.hasDerivAt_exp (L u)).hasFDerivAt.comp u L.hasFDerivAt).congr_fderiv ?_
+        ext v; simp [mul_comm]
+      simpa [mul_smul] using h1.const_mul (5 / 2 : ℝ)
+    rw [pd, hfd.fderiv]
+    change ((5 / 2 : ℝ) * Real.exp (L u)) *
+      ((-(2 / 5 : ℝ)) * (Pi.single i (1 : ℝ) : Fin 2 → ℝ) 0 +
+        (-(6 / 5 : ℝ)) * (Pi.single i (1 : ℝ) : Fin 2 → ℝ) 1) = _
+    rw [← hL u]
+    fin_cases i <;> simp <;> ring
+  have heom : ∀ x ∈ (univ : Set (Fin 4 → ℝ)), ∀ i : Fin 2,
+      covariantDalembertian g (fun y => φ y i) x = pd i V (φ x) := by
+    intro x _ i
+    have harg : -((2 / 5 : ℝ) * φ x 0 + (6 / 5 : ℝ) * φ x 1) = -(2 * x 0) := by
+      simp only [φ, Matrix.cons_val_zero, Matrix.cons_val_one]; ring
+    fin_cases i
+    · have hbox := covariantDalembertian_expFLRW_time (d := 4) 1
+        (ψ := fun t => (1 / 2 : ℝ) * t) (contDiff_const.mul contDiff_id) x
+      have hd1 : ∀ t, deriv (fun s => (1 / 2 : ℝ) * s) t = 1 / 2 := fun t => by simp
+      have hd2 : deriv (deriv (fun s => (1 / 2 : ℝ) * s)) (x 0) = 0 := by
+        rw [show deriv (fun s => (1 / 2 : ℝ) * s) = fun _ => (1 / 2 : ℝ) from funext hd1,
+          deriv_const]
+      change covariantDalembertian (expFLRW 1) (fun y => (1 / 2 : ℝ) * y 0) x = pd 0 V (φ x)
+      rw [hbox, hd1, hd2, hpdV 0 (φ x), harg]
+      norm_num
+    · have hbox := covariantDalembertian_expFLRW_time (d := 4) 1
+        (ψ := fun t => (3 / 2 : ℝ) * t) (contDiff_const.mul contDiff_id) x
+      have hd1 : ∀ t, deriv (fun s => (3 / 2 : ℝ) * s) t = 3 / 2 := fun t => by simp
+      have hd2 : deriv (deriv (fun s => (3 / 2 : ℝ) * s)) (x 0) = 0 := by
+        rw [show deriv (fun s => (3 / 2 : ℝ) * s) = fun _ => (3 / 2 : ℝ) from funext hd1,
+          deriv_const]
+      change covariantDalembertian (expFLRW 1) (fun y => (3 / 2 : ℝ) * y 0) x = pd 1 V (φ x)
+      rw [hbox, hd1, hd2, hpdV 1 (φ x), harg]
+      norm_num; ring
+  have hT00 : ∀ x : Fin 4 → ℝ, multiScalarStressEnergy V g φ x 0 0 = 15 / 4 := by
+    intro x
+    have hpd0 : ∀ b : Fin 4, pd b (fun y => φ y 0) x = if b = 0 then 1 / 2 else 0 := fun b => by
+      have h := pd_time_fn (d := 4) (ψ := fun t => (1 / 2 : ℝ) * t)
+        (contDiff_const.mul contDiff_id) b x
+      have hd : deriv (fun s => (1 / 2 : ℝ) * s) (x 0) = 1 / 2 := by simp
+      simpa [φ, hd] using h
+    have hpd1 : ∀ b : Fin 4, pd b (fun y => φ y 1) x = if b = 0 then 3 / 2 else 0 := fun b => by
+      have h := pd_time_fn (d := 4) (ψ := fun t => (3 / 2 : ℝ) * t)
+        (contDiff_const.mul contDiff_id) b x
+      have hd : deriv (fun s => (3 / 2 : ℝ) * s) (x 0) = 3 / 2 := by simp
+      simpa [φ, hd] using h
+    have hkin : multiScalarKinetic g φ x = -(5 / 4 : ℝ) * Real.exp (-(2 * x 0)) := by
+      unfold multiScalarKinetic
+      rw [expFLRW_inv, Fin.sum_univ_two]
+      simp only [expFLRWInv, Matrix.smul_apply, smul_eq_mul, minkowskiMat, Matrix.of_apply,
+        hpd0, hpd1, mul_one]
+      have hs : ∀ r : ℝ, ∑ c : Fin 4, ∑ d : Fin 4,
+          Real.exp (-(2 * x 0)) * minkowskiDiag c d *
+            ((if c = 0 then r else 0) * (if d = 0 then r else 0)) =
+          -Real.exp (-(2 * x 0)) * r ^ 2 := fun r => by
+        rw [Finset.sum_eq_single (0 : Fin 4)]
+        · rw [Finset.sum_eq_single (0 : Fin 4)]
+          · simp [minkowskiDiag]; ring
+          · intro d _ hd; simp [hd]
+          · simp
+        · intro c _ hc; simp [hc]
+        · simp
+      rw [hs (1 / 2), hs (3 / 2)]; ring
+    have hVx : V (φ x) = (5 / 2 : ℝ) * Real.exp (-(2 * x 0)) := by
+      simp only [V, φ, Matrix.cons_val_zero, Matrix.cons_val_one]; ring_nf
+    have hexp : Real.exp (2 * x 0) * Real.exp (-(2 * x 0)) = 1 := by
+      rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
+    unfold multiScalarStressEnergy
+    simp only [Matrix.of_apply, Fin.sum_univ_two, hpd0, hpd1, ↓reduceIte, hkin, hVx, g, expFLRW,
+      Matrix.smul_apply, smul_eq_mul, minkowskiMat, minkowskiDiag, mul_one]
+    linear_combination (5 / 4 : ℝ) * hexp
+  refine ⟨hg, hcurv, ?_, ?_,
+    multiScalar_isHilbertStressEnergy hg hφ hV,
+    (multiScalar_isMatterStationary_iff hg hφ hV).mpr heom,
+    multiScalar_hasAdditiveFirstVariation hg hφ hV,
+    multiScalar_isSmoothLocalFieldPullback hφ,
+    multiScalar_isDiffeoInvariantAction V hg hφ,
+    hT00,
+    fun x e => multiScalarStressEnergy_conserved_on_shell hg hφ hV heom x (mem_univ x) e⟩
+  · intro h
+    have h0 := congrFun h 0
+    simp [φ] at h0
+  · intro x hx0 h
+    simp only [φ, Matrix.cons_val_zero, Matrix.cons_val_one] at h
+    exact hx0 (by linarith)
 
 theorem curved_maxwell_4d_diffeo_witness :
     let g : (Fin 4 → ℝ) → Matrix (Fin 4) (Fin 4) ℝ := expFLRW 1
@@ -2661,7 +3056,180 @@ theorem curved_maxwell_4d_diffeo_witness :
     (∀ x : Fin 4 → ℝ, ∀ b : Fin 4,
       covDivContravariant2 g (raise2 g (emFieldStrength A)) b x = 0) ∧
     (∀ x : Fin 4 → ℝ, ∀ e : Fin 4, divergence g (maxwellStressEnergy g A) e x = 0) := by
-  sorry
+  intro g A
+  have hg : IsMetricOn g univ := expFLRW_isMetricOn 1
+  have hcurv : ∀ x : Fin 4 → ℝ, scalarCurvature g x ≠ 0 :=
+    (expFLRW_curved_null_to_tensor_witness (d := 4) (by omega)
+      (α := 1) (c := 1) one_ne_zero one_ne_zero).2.1
+  have hA0 : (fun y : Fin 4 → ℝ => A y 0) = fun _ => 0 := by ext y; simp [A]
+  have hA1 : (fun y : Fin 4 → ℝ => A y 1) = fun _ => 0 := by ext y; simp [A]
+  have hA2 : (fun y : Fin 4 → ℝ => A y 2) = fun y => (y 0 - y 1) ^ 2 / 2 := by ext y; simp [A]
+  have hA3 : (fun y : Fin 4 → ℝ => A y 3) = fun y => y 2 := by ext y; simp [A]
+  have hA : ContDiffOn ℝ ∞ A univ := by
+    refine contDiffOn_pi.mpr fun b => ?_
+    fin_cases b
+    · change ContDiffOn ℝ ∞ (fun y => A y 0) univ; rw [hA0]; exact contDiffOn_const
+    · change ContDiffOn ℝ ∞ (fun y => A y 1) univ; rw [hA1]; exact contDiffOn_const
+    · change ContDiffOn ℝ ∞ (fun y => A y 2) univ; rw [hA2]
+      exact ((((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 4 => ℝ) 0).contDiff.sub
+        (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 4 => ℝ) 1).contDiff).pow 2).div_const
+        2).contDiffOn
+    · change ContDiffOn ℝ ∞ (fun y => A y 3) univ; rw [hA3]
+      exact (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 4 => ℝ) 2).contDiff.contDiffOn
+  have hpdA2 : ∀ (a : Fin 4) (x : Fin 4 → ℝ),
+      pd a (fun y => A y 2) x = if a = 0 then x 0 - x 1 else if a = 1 then -(x 0 - x 1) else 0 := by
+    intro a x
+    rw [hA2]
+    have hd0 : DifferentiableAt ℝ (fun y : Fin 4 → ℝ => y 0) x :=
+      (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 4 => ℝ) 0).differentiableAt
+    have hd1 : DifferentiableAt ℝ (fun y : Fin 4 → ℝ => y 1) x :=
+      (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 4 => ℝ) 1).differentiableAt
+    have heq : (fun y : Fin 4 → ℝ => (y 0 - y 1) ^ 2 / 2) =
+        fun y => (1 / 2 : ℝ) * ((y 0 - y 1) * (y 0 - y 1)) := by ext y; ring
+    rw [heq, pd_const_mul (1 / 2) ((hd0.fun_sub hd1).fun_mul (hd0.fun_sub hd1)),
+      pd_mul (hd0.fun_sub hd1) (hd0.fun_sub hd1), pd_sub hd0 hd1, pd_coord_fin4, pd_coord_fin4]
+    fin_cases a <;> simp <;> ring
+  have hpdA : ∀ (a b : Fin 4) (x : Fin 4 → ℝ),
+      pd a (fun y => A y b) x =
+        if b = 2 then (if a = 0 then x 0 - x 1 else if a = 1 then -(x 0 - x 1) else 0)
+        else if b = 3 then (if a = 2 then 1 else 0)
+        else 0 := by
+    intro a b x
+    fin_cases b
+    · change pd a (fun y => A y 0) x = _; rw [hA0, pd_const]; simp
+    · change pd a (fun y => A y 1) x = _; rw [hA1, pd_const]; simp
+    · simpa using hpdA2 a x
+    · change pd a (fun y => A y 3) x = _; rw [hA3, pd_coord_fin4]; simp
+  have hF : ∀ (x : Fin 4 → ℝ) (a b : Fin 4),
+      emFieldStrength A x a b =
+        (if b = 2 then (if a = 0 then x 0 - x 1 else if a = 1 then -(x 0 - x 1) else 0)
+          else if b = 3 then (if a = 2 then 1 else 0) else 0) -
+        (if a = 2 then (if b = 0 then x 0 - x 1 else if b = 1 then -(x 0 - x 1) else 0)
+          else if a = 3 then (if b = 2 then 1 else 0) else 0) := by
+    intro x a b
+    simp only [emFieldStrength, Matrix.of_apply, hpdA]
+  have hinv : ∀ x : Fin 4 → ℝ, maxwellInvariant g A x = 2 * Real.exp (-(4 * x 0)) := by
+    intro x
+    unfold maxwellInvariant
+    rw [expFLRW_inv]
+    simp only [expFLRWInv, Matrix.smul_apply, smul_eq_mul, minkowskiMat, Matrix.of_apply, mul_one]
+    have hdiag : ∀ a b : Fin 4,
+        ∑ c : Fin 4, ∑ d : Fin 4,
+          (Real.exp (-(2 * x 0)) * minkowskiDiag a c) *
+            (Real.exp (-(2 * x 0)) * minkowskiDiag b d) *
+            emFieldStrength A x a b * emFieldStrength A x c d =
+        Real.exp (-(4 * x 0)) * minkowskiDiag a a * minkowskiDiag b b *
+          (emFieldStrength A x a b) ^ 2 := by
+      intro a b
+      rw [Finset.sum_eq_single a]
+      · rw [Finset.sum_eq_single b]
+        · have hexp : Real.exp (-(2 * x 0)) * Real.exp (-(2 * x 0)) = Real.exp (-(4 * x 0)) := by
+            rw [← Real.exp_add]; ring_nf
+          linear_combination (minkowskiDiag a a * minkowskiDiag b b * emFieldStrength A x a b ^ 2) *
+            hexp
+        · intro d _ hd; simp [minkowskiDiag, Ne.symm hd]
+        · simp
+      · intro c _ hc; exact Finset.sum_eq_zero fun d _ => by simp [minkowskiDiag, Ne.symm hc]
+      · simp
+    simp_rw [hdiag, Fin.sum_univ_four, minkowskiDiag, hF]
+    norm_num
+    ring
+  have hT00_pos : ∀ x : Fin 4 → ℝ, 0 < maxwellStressEnergy g A x 0 0 := by
+    intro x
+    have hT00_eq : maxwellStressEnergy g A x 0 0 =
+        Real.exp (-(2 * x 0)) * ((x 0 - x 1) ^ 2 + 1 / 2) := by
+      unfold maxwellStressEnergy
+      rw [expFLRW_inv, hinv x]
+      simp only [Matrix.of_apply, expFLRWInv, Matrix.smul_apply, smul_eq_mul, minkowskiMat,
+        g, expFLRW, mul_one, Fin.sum_univ_four, minkowskiDiag, hF, Fin.isValue, Fin.reduceEq,
+        ↓reduceIte, zero_sub, sub_zero, mul_zero, zero_mul, add_zero, zero_add]
+      have hexp : Real.exp (2 * x 0) * Real.exp (-(4 * x 0)) = Real.exp (-(2 * x 0)) := by
+        rw [← Real.exp_add]; ring_nf
+      linear_combination (1 / 2 : ℝ) * hexp
+    rw [hT00_eq]
+    positivity
+  have heom : ∀ x : Fin 4 → ℝ, ∀ b : Fin 4,
+      covDivContravariant2 g (raise2 g (emFieldStrength A)) b x = 0 := by
+    intro x b
+    have hr2_sm : Smooth univ (raise2 g (emFieldStrength A)) :=
+      (hg.smooth_inv.mul (emFieldStrength_smooth hg.isOpen hA)).mul hg.smooth_inv
+    have hmul : volDensity g x * covDivContravariant2 g (raise2 g (emFieldStrength A)) b x =
+        ∑ a : Fin 4, pd a (fun y => volDensity g y * raise2 g (emFieldStrength A) y a b) x :=
+      volDensity_mul_covDivContravariant2_antisymm hg
+        (fun a c => hr2_sm.apply_differentiableAt hg.isOpen (mem_univ x) a c)
+        (raise2_emFieldStrength_antisymm hg A (mem_univ x)) (mem_univ x) b
+    have hprod : ∀ a : Fin 4, (fun y : Fin 4 → ℝ =>
+          volDensity g y * raise2 g (emFieldStrength A) y a b) =
+        fun y => minkowskiDiag a a * minkowskiDiag b b * emFieldStrength A y a b := fun a => by
+      ext y
+      rw [volDensity_expFLRW_one, expFLRW_one_raise2_apply]
+      have hexp : Real.exp (4 * y 0) * Real.exp (-(4 * y 0)) = 1 := by
+        rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
+      linear_combination (minkowskiDiag a a * minkowskiDiag b b * emFieldStrength A y a b) * hexp
+    simp_rw [hprod] at hmul
+    have hzero_rhs : ∑ a : Fin 4, pd a
+        (fun y => minkowskiDiag a a * minkowskiDiag b b * emFieldStrength A y a b) x = 0 := by
+      have hd0 : DifferentiableAt ℝ (fun y : Fin 4 → ℝ => y 0) x :=
+        (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 4 => ℝ) 0).differentiableAt
+      have hd1 : DifferentiableAt ℝ (fun y : Fin 4 → ℝ => y 1) x :=
+        (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 4 => ℝ) 1).differentiableAt
+      rw [Fin.sum_univ_four]
+      have hb : b = 0 ∨ b = 1 ∨ b = 2 ∨ b = 3 := by fin_cases b <;> simp
+      rcases hb with rfl | rfl | rfl | rfl
+      · have h0 : (fun y : Fin 4 → ℝ => minkowskiDiag (0 : Fin 4) 0 * minkowskiDiag (0 : Fin 4) 0 *
+            emFieldStrength A y 0 0) = fun _ => 0 := by ext y; simp [hF]
+        have h1 : (fun y : Fin 4 → ℝ => minkowskiDiag (1 : Fin 4) 1 * minkowskiDiag (0 : Fin 4) 0 *
+            emFieldStrength A y 1 0) = fun _ => 0 := by ext y; simp [hF]
+        have h2 : (fun y : Fin 4 → ℝ => minkowskiDiag (2 : Fin 4) 2 * minkowskiDiag (0 : Fin 4) 0 *
+            emFieldStrength A y 2 0) = fun y => y 0 - y 1 := by ext y; simp [hF, minkowskiDiag]
+        have h3 : (fun y : Fin 4 → ℝ => minkowskiDiag (3 : Fin 4) 3 * minkowskiDiag (0 : Fin 4) 0 *
+            emFieldStrength A y 3 0) = fun _ => 0 := by ext y; simp [hF]
+        rw [h0, h1, h2, h3, pd_const, pd_const, pd_const, pd_sub hd0 hd1,
+          pd_coord_fin4, pd_coord_fin4]
+        simp
+      · have h0 : (fun y : Fin 4 → ℝ => minkowskiDiag (0 : Fin 4) 0 * minkowskiDiag (1 : Fin 4) 1 *
+            emFieldStrength A y 0 1) = fun _ => 0 := by ext y; simp [hF]
+        have h1 : (fun y : Fin 4 → ℝ => minkowskiDiag (1 : Fin 4) 1 * minkowskiDiag (1 : Fin 4) 1 *
+            emFieldStrength A y 1 1) = fun _ => 0 := by ext y; simp [hF]
+        have h2 : (fun y : Fin 4 → ℝ => minkowskiDiag (2 : Fin 4) 2 * minkowskiDiag (1 : Fin 4) 1 *
+            emFieldStrength A y 2 1) = fun y => y 0 - y 1 := by ext y; simp [hF, minkowskiDiag]
+        have h3 : (fun y : Fin 4 → ℝ => minkowskiDiag (3 : Fin 4) 3 * minkowskiDiag (1 : Fin 4) 1 *
+            emFieldStrength A y 3 1) = fun _ => 0 := by ext y; simp [hF]
+        rw [h0, h1, h2, h3, pd_const, pd_const, pd_const, pd_sub hd0 hd1,
+          pd_coord_fin4, pd_coord_fin4]
+        simp
+      · have h0 : (fun y : Fin 4 → ℝ => minkowskiDiag (0 : Fin 4) 0 * minkowskiDiag (2 : Fin 4) 2 *
+            emFieldStrength A y 0 2) = fun y => y 1 - y 0 := by ext y; simp [hF, minkowskiDiag]
+        have h1 : (fun y : Fin 4 → ℝ => minkowskiDiag (1 : Fin 4) 1 * minkowskiDiag (2 : Fin 4) 2 *
+            emFieldStrength A y 1 2) = fun y => y 1 - y 0 := by ext y; simp [hF, minkowskiDiag]
+        have h2 : (fun y : Fin 4 → ℝ => minkowskiDiag (2 : Fin 4) 2 * minkowskiDiag (2 : Fin 4) 2 *
+            emFieldStrength A y 2 2) = fun _ => 0 := by ext y; simp [hF]
+        have h3 : (fun y : Fin 4 → ℝ => minkowskiDiag (3 : Fin 4) 3 * minkowskiDiag (2 : Fin 4) 2 *
+            emFieldStrength A y 3 2) = fun _ => -1 := by ext y; simp [hF, minkowskiDiag]
+        rw [h0, h1, h2, h3, pd_sub hd1 hd0, pd_sub hd1 hd0, pd_const, pd_const,
+          pd_coord_fin4, pd_coord_fin4, pd_coord_fin4, pd_coord_fin4]
+        simp
+      · have h0 : (fun y : Fin 4 → ℝ => minkowskiDiag (0 : Fin 4) 0 * minkowskiDiag (3 : Fin 4) 3 *
+            emFieldStrength A y 0 3) = fun _ => 0 := by ext y; simp [hF]
+        have h1 : (fun y : Fin 4 → ℝ => minkowskiDiag (1 : Fin 4) 1 * minkowskiDiag (3 : Fin 4) 3 *
+            emFieldStrength A y 1 3) = fun _ => 0 := by ext y; simp [hF]
+        have h2 : (fun y : Fin 4 → ℝ => minkowskiDiag (2 : Fin 4) 2 * minkowskiDiag (3 : Fin 4) 3 *
+            emFieldStrength A y 2 3) = fun _ => 1 := by ext y; simp [hF, minkowskiDiag]
+        have h3 : (fun y : Fin 4 → ℝ => minkowskiDiag (3 : Fin 4) 3 * minkowskiDiag (3 : Fin 4) 3 *
+            emFieldStrength A y 3 3) = fun _ => 0 := by ext y; simp [hF]
+        rw [h0, h1, h2, h3, pd_const, pd_const, pd_const, pd_const]
+        simp
+    rw [hzero_rhs] at hmul
+    exact (mul_eq_zero.mp hmul).resolve_left (volDensity_pos hg (mem_univ x)).ne'
+  refine ⟨hg, hcurv, hinv, hT00_pos,
+    maxwell_isHilbertStressEnergy hg hA,
+    (maxwell_isMatterStationary_iff hg hA).mpr (fun x _ b => heom x b),
+    maxwell_hasAdditiveFirstVariation hg hA,
+    maxwell_isSmoothLocalFieldPullback hA,
+    maxwell_isDiffeoInvariantAction hg hA,
+    heom,
+    fun x e => maxwellStressEnergy_conserved_on_shell hg hA (fun y _ b => heom y b)
+      x (mem_univ x) e⟩
 
 theorem single_scalar_quintessence_4d_recovery_witness :
     let g : (Fin 4 → ℝ) → Matrix (Fin 4) (Fin 4) ℝ := expFLRW 1
@@ -2679,7 +3247,22 @@ theorem single_scalar_quintessence_4d_recovery_witness :
       (multiScalarAction (fun u : Fin 1 → ℝ => V (u 0))) (pullbackMultiScalar (m := 1))
       univ g (fun y _ => φ y) ∧
     (∀ x : Fin 4 → ℝ, ∀ e : Fin 4, divergence g (scalarStressEnergy g φ V) e x = 0) := by
-  sorry
+  intro g φ V
+  have hg : IsMetricOn g univ := expFLRW_isMetricOn 1
+  have hφ : ContDiffOn ℝ ∞ φ univ :=
+    (contDiff_const.mul
+      (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 4 => ℝ) 0).contDiff).contDiffOn
+  have hφ1 : ContDiffOn ℝ ∞ (fun y (_ : Fin 1) => φ y) univ :=
+    contDiffOn_pi.mpr fun _ => hφ
+  have hV : ContDiff ℝ ∞ V :=
+    contDiff_const.mul (Real.contDiff_exp.comp (contDiff_const.mul contDiff_id).neg)
+  have heom : ∀ x ∈ (univ : Set (Fin 4 → ℝ)), covariantDalembertian g φ x = deriv V (φ x) :=
+    fun x _ => quintessence_4d_einstein_scalar_witness.2.2.2.1 x
+  exact ⟨fun x => multiScalarStressEnergy_one_eq_scalarStressEnergy g φ V x,
+    singleScalar_isHilbertStressEnergy hg hφ hV,
+    (singleScalar_isMatterStationary_iff hg hφ hV).mpr heom,
+    multiScalar_isDiffeoInvariantAction (fun u : Fin 1 → ℝ => V (u 0)) hg hφ1,
+    fun x e => scalarStressEnergy_conserved_from_diffeo_invariance hg hφ hV heom x (mem_univ x) e⟩
 
 theorem off_shell_maxwell_nonconserved_4d_counterexample :
     let g : (Fin 4 → ℝ) → Matrix (Fin 4) (Fin 4) ℝ := expFLRW 1
@@ -2692,8 +3275,338 @@ theorem off_shell_maxwell_nonconserved_4d_counterexample :
     (∀ x : Fin 4 → ℝ,
       divergence g (maxwellStressEnergy g A) 0 x = -(x 0 * Real.exp (-(4 * x 0)))) ∧
     divergence g (maxwellStressEnergy g A) 0 (Pi.single 0 1) ≠ 0 := by
-  sorry
+  intro g A
+  have hg : IsMetricOn g univ := expFLRW_isMetricOn 1
+  have hA0 : (fun y : Fin 4 → ℝ => A y 0) = fun _ => 0 := by ext y; simp [A]
+  have hA1 : (fun y : Fin 4 → ℝ => A y 1) = fun _ => 0 := by ext y; simp [A]
+  have hA2 : (fun y : Fin 4 → ℝ => A y 2) = fun y => y 0 ^ 2 / 2 := by ext y; simp [A]
+  have hA3 : (fun y : Fin 4 → ℝ => A y 3) = fun _ => 0 := by ext y; simp [A]
+  have hA : ContDiffOn ℝ ∞ A univ := by
+    refine contDiffOn_pi.mpr fun b => ?_
+    fin_cases b
+    · change ContDiffOn ℝ ∞ (fun y => A y 0) univ; rw [hA0]; exact contDiffOn_const
+    · change ContDiffOn ℝ ∞ (fun y => A y 1) univ; rw [hA1]; exact contDiffOn_const
+    · change ContDiffOn ℝ ∞ (fun y => A y 2) univ; rw [hA2]
+      exact (((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 4 => ℝ) 0).contDiff.pow
+        2).div_const 2).contDiffOn
+    · change ContDiffOn ℝ ∞ (fun y => A y 3) univ; rw [hA3]; exact contDiffOn_const
+  have hpdA2 : ∀ (a : Fin 4) (x : Fin 4 → ℝ),
+      pd a (fun y => A y 2) x = if a = 0 then x 0 else 0 := by
+    intro a x
+    rw [hA2]
+    have hd0 : DifferentiableAt ℝ (fun y : Fin 4 → ℝ => y 0) x :=
+      (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 4 => ℝ) 0).differentiableAt
+    have heq : (fun y : Fin 4 → ℝ => y 0 ^ 2 / 2) = fun y => (1 / 2 : ℝ) * (y 0 * y 0) := by
+      ext y; ring
+    rw [heq, pd_const_mul (1 / 2) (hd0.fun_mul hd0), pd_mul hd0 hd0, pd_coord_fin4]
+    fin_cases a
+    · simp; ring
+    · simp
+    · simp
+    · simp
+  have hpdA : ∀ (a b : Fin 4) (x : Fin 4 → ℝ),
+      pd a (fun y => A y b) x = if b = 2 then (if a = 0 then x 0 else 0) else 0 := by
+    intro a b x
+    fin_cases b
+    · change pd a (fun y => A y 0) x = _; rw [hA0, pd_const]; simp
+    · change pd a (fun y => A y 1) x = _; rw [hA1, pd_const]; simp
+    · simpa using hpdA2 a x
+    · change pd a (fun y => A y 3) x = _; rw [hA3, pd_const]; simp
+  have hF : ∀ (x : Fin 4 → ℝ) (a b : Fin 4),
+      emFieldStrength A x a b =
+        (if b = 2 then (if a = 0 then x 0 else 0) else 0) -
+        (if a = 2 then (if b = 0 then x 0 else 0) else 0) := fun x a b => by
+    simp only [emFieldStrength, Matrix.of_apply, hpdA]
+  have heom2 : ∀ x : Fin 4 → ℝ,
+      covDivContravariant2 g (raise2 g (emFieldStrength A)) 2 x = -Real.exp (-(4 * x 0)) := by
+    intro x
+    have hr2_sm : Smooth univ (raise2 g (emFieldStrength A)) :=
+      (hg.smooth_inv.mul (emFieldStrength_smooth hg.isOpen hA)).mul hg.smooth_inv
+    have hmul : volDensity g x * covDivContravariant2 g (raise2 g (emFieldStrength A)) 2 x =
+        ∑ a : Fin 4, pd a (fun y => volDensity g y * raise2 g (emFieldStrength A) y a 2) x :=
+      volDensity_mul_covDivContravariant2_antisymm hg
+        (fun a c => hr2_sm.apply_differentiableAt hg.isOpen (mem_univ x) a c)
+        (raise2_emFieldStrength_antisymm hg A (mem_univ x)) (mem_univ x) 2
+    have hprod : ∀ a : Fin 4, (fun y : Fin 4 → ℝ =>
+          volDensity g y * raise2 g (emFieldStrength A) y a 2) =
+        fun y => minkowskiDiag a a * minkowskiDiag (2 : Fin 4) 2 *
+          emFieldStrength A y a 2 := fun a => by
+      ext y
+      rw [volDensity_expFLRW_one, expFLRW_one_raise2_apply]
+      have hexp : Real.exp (4 * y 0) * Real.exp (-(4 * y 0)) = 1 := by
+        rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
+      linear_combination (minkowskiDiag a a * minkowskiDiag (2 : Fin 4) 2 *
+        emFieldStrength A y a 2) * hexp
+    simp_rw [hprod] at hmul
+    have hrhs : ∑ a : Fin 4, pd a
+        (fun y => minkowskiDiag a a * minkowskiDiag (2 : Fin 4) 2 *
+          emFieldStrength A y a 2) x = -1 := by
+      have hd0 : DifferentiableAt ℝ (fun y : Fin 4 → ℝ => y 0) x :=
+        (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 4 => ℝ) 0).differentiableAt
+      rw [Fin.sum_univ_four]
+      have h0 : (fun y : Fin 4 → ℝ => minkowskiDiag (0 : Fin 4) 0 * minkowskiDiag (2 : Fin 4) 2 *
+            emFieldStrength A y 0 2) =
+          fun y => (-1 : ℝ) * y 0 := by ext y; simp [hF, minkowskiDiag]
+      have h1 : (fun y : Fin 4 → ℝ => minkowskiDiag (1 : Fin 4) 1 * minkowskiDiag (2 : Fin 4) 2 *
+            emFieldStrength A y 1 2) =
+          fun _ => 0 := by ext y; simp [hF]
+      have h2 : (fun y : Fin 4 → ℝ => minkowskiDiag (2 : Fin 4) 2 * minkowskiDiag (2 : Fin 4) 2 *
+            emFieldStrength A y 2 2) =
+          fun _ => 0 := by ext y; simp [hF]
+      have h3 : (fun y : Fin 4 → ℝ => minkowskiDiag (3 : Fin 4) 3 * minkowskiDiag (2 : Fin 4) 2 *
+            emFieldStrength A y 3 2) =
+          fun _ => 0 := by ext y; simp [hF]
+      rw [h0, h1, h2, h3, pd_const_mul (-1) hd0, pd_coord_fin4, pd_const, pd_const, pd_const]
+      simp
+    rw [hrhs, volDensity_expFLRW_one] at hmul
+    have hexp : Real.exp (4 * x 0) * Real.exp (-(4 * x 0)) = 1 := by
+      rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
+    have hpos : Real.exp (4 * x 0) ≠ 0 := (Real.exp_pos _).ne'
+    have hcheck : Real.exp (4 * x 0) * covDivContravariant2 g (raise2 g (emFieldStrength A)) 2 x =
+        Real.exp (4 * x 0) * (-Real.exp (-(4 * x 0))) := by
+      rw [hmul]; linear_combination hexp
+    exact mul_left_cancel₀ hpos hcheck
+  have hnot_stat : ¬ IsMatterStationary maxwellAction univ g A := by
+    intro hstat
+    have h0 := (maxwell_isMatterStationary_iff hg hA).mp hstat 0 (mem_univ 0) 2
+    rw [heom2 0] at h0
+    simp at h0
+  have hinv : ∀ y : Fin 4 → ℝ, maxwellInvariant g A y = -(2 * y 0 ^ 2 * Real.exp (-(4 * y 0))) := by
+    intro y
+    unfold maxwellInvariant
+    rw [expFLRW_inv]
+    simp only [expFLRWInv, Matrix.smul_apply, smul_eq_mul, minkowskiMat, Matrix.of_apply, mul_one]
+    have hdiag : ∀ a b : Fin 4,
+        ∑ c : Fin 4, ∑ d : Fin 4,
+          (Real.exp (-(2 * y 0)) * minkowskiDiag a c) *
+            (Real.exp (-(2 * y 0)) * minkowskiDiag b d) *
+            emFieldStrength A y a b * emFieldStrength A y c d =
+        Real.exp (-(4 * y 0)) * minkowskiDiag a a * minkowskiDiag b b *
+          (emFieldStrength A y a b) ^ 2 := by
+      intro a b
+      rw [Finset.sum_eq_single a]
+      · rw [Finset.sum_eq_single b]
+        · have hexp : Real.exp (-(2 * y 0)) * Real.exp (-(2 * y 0)) = Real.exp (-(4 * y 0)) := by
+            rw [← Real.exp_add]; ring_nf
+          linear_combination (minkowskiDiag a a * minkowskiDiag b b * emFieldStrength A y a b ^ 2) *
+            hexp
+        · intro d _ hd; simp [minkowskiDiag, Ne.symm hd]
+        · simp
+      · intro c _ hc; exact Finset.sum_eq_zero fun d _ => by simp [minkowskiDiag, Ne.symm hc]
+      · simp
+    simp_rw [hdiag, Fin.sum_univ_four, minkowskiDiag, hF]
+    norm_num; ring
+  have hraise : ∀ (y : Fin 4 → ℝ) (d e : Fin 4),
+      raise g (maxwellStressEnergy g A) y d e =
+        if d = e then
+          (if d = 0 ∨ d = 2 then -(1 / 2 : ℝ) else 1 / 2) * y 0 ^ 2 * Real.exp (-(4 * y 0))
+        else 0 := by
+    intro y d e
+    have hexp1 : Real.exp (-(2 * y 0)) * Real.exp (-(2 * y 0)) = Real.exp (-(4 * y 0)) := by
+      rw [← Real.exp_add]; ring_nf
+    have hexp2 : Real.exp (-(2 * y 0)) * (Real.exp (2 * y 0) * Real.exp (-(4 * y 0))) =
+        Real.exp (-(4 * y 0)) := by
+      rw [← Real.exp_add, ← Real.exp_add]; ring_nf
+    unfold raise maxwellStressEnergy
+    rw [expFLRW_inv]
+    simp only [Matrix.mul_apply, expFLRWInv, Matrix.smul_apply, smul_eq_mul, minkowskiMat,
+      Matrix.of_apply, g, expFLRW, mul_one, hinv y]
+    rw [Finset.sum_eq_single d]
+    · by_cases hde : d = e
+      · subst hde
+        fin_cases d
+        · simp only [Fin.isValue, Fin.zero_eta, minkowskiDiag, hF, Fin.sum_univ_four,
+            ↓reduceIte, Fin.reduceEq, true_or, mul_zero, zero_mul, add_zero, zero_add, sub_zero,
+            mul_one, neg_mul, mul_neg, neg_neg, one_div]
+          linear_combination -(y 0 ^ 2) * hexp1 + (1 / 2 * y 0 ^ 2) * hexp2
+        · simp only [Fin.isValue, Fin.mk_one, minkowskiDiag, hF, Fin.sum_univ_four,
+            ↓reduceIte, Fin.reduceEq, one_ne_zero, or_self, mul_zero, add_zero, zero_add,
+            sub_zero, mul_one, mul_neg, one_div, sub_neg_eq_add]
+          linear_combination (1 / 2 * y 0 ^ 2) * hexp2
+        · simp only [Fin.isValue, Fin.reduceFinMk, minkowskiDiag, hF, Fin.sum_univ_four,
+            ↓reduceIte, Fin.reduceEq, or_true, mul_zero, zero_mul, zero_sub,
+            mul_one, neg_mul, mul_neg, neg_neg, one_div]
+          linear_combination -(y 0 ^ 2) * hexp1 + (1 / 2 * y 0 ^ 2) * hexp2
+        · simp only [Fin.isValue, Fin.reduceFinMk, minkowskiDiag, hF, Fin.sum_univ_four,
+            ↓reduceIte, Fin.reduceEq, or_self, mul_zero, add_zero, zero_add, sub_zero,
+            mul_one, mul_neg, one_div, sub_neg_eq_add]
+          linear_combination (1 / 2 * y 0 ^ 2) * hexp2
+      · fin_cases d <;> fin_cases e <;> simp_all [minkowskiDiag]
+    · intro k _ hk; simp [minkowskiDiag, Ne.symm hk]
+    · simp
+  have hdiv0 : ∀ x : Fin 4 → ℝ,
+      divergence g (maxwellStressEnergy g A) 0 x = -(x 0 * Real.exp (-(4 * x 0))) := by
+    intro x
+    unfold divergence
+    have hpd_r : ∀ d : Fin 4, pd d (fun y => raise g (maxwellStressEnergy g A) y d 0) x =
+        if d = 0 then (-x 0 + 2 * x 0 ^ 2) * Real.exp (-(4 * x 0)) else 0 := by
+      intro d
+      have heq : (fun y => raise g (maxwellStressEnergy g A) y d 0) =
+          fun y => if d = 0 then -(1 / 2 : ℝ) * y 0 ^ 2 * Real.exp (-(4 * y 0)) else 0 := by
+        ext y; rw [hraise]; by_cases hd : d = 0 <;> simp [hd]
+      rw [heq]
+      by_cases hd : d = 0
+      · subst hd
+        simp only [↓reduceIte]
+        have hψ : ContDiff ℝ ∞ (fun t : ℝ => -(1 / 2 : ℝ) * t ^ 2 * Real.exp (-(4 * t))) :=
+          ((contDiff_const.mul (contDiff_id.pow 2)).mul
+            (Real.contDiff_exp.comp (contDiff_const.mul contDiff_id).neg))
+        have h := pd_time_fn (d := 4) hψ 0 x
+        simp only [↓reduceIte] at h
+        rw [h]
+        have hd_t : HasDerivAt (fun t : ℝ => -(1 / 2 : ℝ) * t ^ 2 * Real.exp (-(4 * t)))
+            ((-x 0 + 2 * x 0 ^ 2) * Real.exp (-(4 * x 0))) (x 0) := by
+          have h1 : HasDerivAt (fun t : ℝ => -(1 / 2 : ℝ) * t ^ 2)
+              (-(1 / 2 : ℝ) * (2 * x 0)) (x 0) := by
+            simpa using ((hasDerivAt_pow 2 (x 0)).const_mul (-(1 / 2 : ℝ)))
+          have h2 : HasDerivAt (fun t : ℝ => Real.exp (-(4 * t)))
+              (Real.exp (-(4 * x 0)) * (-(4 * 1))) (x 0) :=
+            (((hasDerivAt_id (x 0)).const_mul (4 : ℝ)).neg).exp
+          refine (h1.mul h2).congr_deriv ?_
+          ring
+        exact hd_t.deriv
+      · simp [hd, pd_const]
+    simp_rw [hpd_r, hraise]
+    dsimp only [g]
+    simp_rw [christoffel_expFLRW]
+    simp only [Fin.sum_univ_four, expFLRWChristoffel, minkowskiDiag]
+    norm_num
+    ring
+  refine ⟨maxwell_isHilbertStressEnergy hg hA,
+    maxwell_isDiffeoInvariantAction hg hA,
+    hnot_stat, heom2, hdiv0, ?_⟩
+  rw [hdiv0]
+  simp only [Pi.single_eq_same, one_mul, mul_one, ne_eq, neg_eq_zero]
+  exact (Real.exp_pos _).ne'
 
 end Curved4DWitnesses
+
+assert_no_sorry hilbertStressEnergy_unique
+assert_pure_kernel hilbertStressEnergy_unique
+assert_statement_coupled hilbertStressEnergy_unique
+  [IsMetricOn, IsHilbertStressEnergy]
+
+assert_no_sorry diffeo_invariant_matter_conservation
+assert_pure_kernel diffeo_invariant_matter_conservation
+assert_statement_coupled diffeo_invariant_matter_conservation
+  [IsMetricOn, IsHilbertStressEnergy, IsMatterStationary, HasAdditiveFirstVariation,
+    IsSmoothLocalFieldPullback, IsDiffeoInvariantAction, divergence]
+
+assert_no_sorry multiScalar_isHilbertStressEnergy
+assert_pure_kernel multiScalar_isHilbertStressEnergy
+assert_statement_coupled multiScalar_isHilbertStressEnergy
+  [IsMetricOn, IsHilbertStressEnergy, multiScalarAction, multiScalarStressEnergy]
+
+assert_no_sorry multiScalar_isMatterStationary_iff
+assert_pure_kernel multiScalar_isMatterStationary_iff
+assert_statement_coupled multiScalar_isMatterStationary_iff
+  [IsMetricOn, IsMatterStationary, multiScalarAction, covariantDalembertian, pd]
+
+assert_no_sorry multiScalar_hasAdditiveFirstVariation
+assert_pure_kernel multiScalar_hasAdditiveFirstVariation
+assert_statement_coupled multiScalar_hasAdditiveFirstVariation
+  [IsMetricOn, HasAdditiveFirstVariation, multiScalarAction]
+
+assert_no_sorry multiScalar_isSmoothLocalFieldPullback
+assert_pure_kernel multiScalar_isSmoothLocalFieldPullback
+assert_statement_coupled multiScalar_isSmoothLocalFieldPullback
+  [IsSmoothLocalFieldPullback, pullbackMultiScalar]
+
+assert_no_sorry multiScalar_isDiffeoInvariantAction
+assert_pure_kernel multiScalar_isDiffeoInvariantAction
+assert_statement_coupled multiScalar_isDiffeoInvariantAction
+  [IsMetricOn, IsDiffeoInvariantAction, multiScalarAction, pullbackMultiScalar]
+
+assert_no_sorry multiScalarStressEnergy_conserved_on_shell
+assert_pure_kernel multiScalarStressEnergy_conserved_on_shell
+assert_statement_coupled multiScalarStressEnergy_conserved_on_shell
+  [IsMetricOn, covariantDalembertian, pd, divergence, multiScalarStressEnergy]
+
+assert_no_sorry multiScalarStressEnergy_one_eq_scalarStressEnergy
+assert_pure_kernel multiScalarStressEnergy_one_eq_scalarStressEnergy
+assert_statement_coupled multiScalarStressEnergy_one_eq_scalarStressEnergy
+  [multiScalarStressEnergy, scalarStressEnergy]
+
+assert_no_sorry singleScalar_isHilbertStressEnergy
+assert_pure_kernel singleScalar_isHilbertStressEnergy
+assert_statement_coupled singleScalar_isHilbertStressEnergy
+  [IsMetricOn, IsHilbertStressEnergy, multiScalarAction, scalarStressEnergy]
+
+assert_no_sorry singleScalar_isMatterStationary_iff
+assert_pure_kernel singleScalar_isMatterStationary_iff
+assert_statement_coupled singleScalar_isMatterStationary_iff
+  [IsMetricOn, IsMatterStationary, multiScalarAction, covariantDalembertian]
+
+assert_no_sorry scalarStressEnergy_conserved_from_diffeo_invariance
+assert_pure_kernel scalarStressEnergy_conserved_from_diffeo_invariance
+assert_statement_coupled scalarStressEnergy_conserved_from_diffeo_invariance
+  [IsMetricOn, covariantDalembertian, divergence, scalarStressEnergy]
+
+assert_no_sorry emFieldStrength_antisymm
+assert_pure_kernel emFieldStrength_antisymm
+assert_statement_coupled emFieldStrength_antisymm
+  [emFieldStrength]
+
+assert_no_sorry maxwell_isHilbertStressEnergy
+assert_pure_kernel maxwell_isHilbertStressEnergy
+assert_statement_coupled maxwell_isHilbertStressEnergy
+  [IsMetricOn, IsHilbertStressEnergy, maxwellAction, maxwellStressEnergy]
+
+assert_no_sorry maxwell_isMatterStationary_iff
+assert_pure_kernel maxwell_isMatterStationary_iff
+assert_statement_coupled maxwell_isMatterStationary_iff
+  [IsMetricOn, IsMatterStationary, maxwellAction, covDivContravariant2, raise2, emFieldStrength]
+
+assert_no_sorry maxwell_hasAdditiveFirstVariation
+assert_pure_kernel maxwell_hasAdditiveFirstVariation
+assert_statement_coupled maxwell_hasAdditiveFirstVariation
+  [IsMetricOn, HasAdditiveFirstVariation, maxwellAction]
+
+assert_no_sorry maxwell_isSmoothLocalFieldPullback
+assert_pure_kernel maxwell_isSmoothLocalFieldPullback
+assert_statement_coupled maxwell_isSmoothLocalFieldPullback
+  [IsSmoothLocalFieldPullback, pullbackOneForm]
+
+assert_no_sorry maxwell_isDiffeoInvariantAction
+assert_pure_kernel maxwell_isDiffeoInvariantAction
+assert_statement_coupled maxwell_isDiffeoInvariantAction
+  [IsMetricOn, IsDiffeoInvariantAction, maxwellAction, pullbackOneForm]
+
+assert_no_sorry maxwellStressEnergy_conserved_on_shell
+assert_pure_kernel maxwellStressEnergy_conserved_on_shell
+assert_statement_coupled maxwellStressEnergy_conserved_on_shell
+  [IsMetricOn, covDivContravariant2, raise2, emFieldStrength, divergence, maxwellStressEnergy]
+
+assert_no_sorry maxwellStressEnergy_trace_free_4d
+assert_pure_kernel maxwellStressEnergy_trace_free_4d
+assert_statement_coupled maxwellStressEnergy_trace_free_4d
+  [IsMetricOn, maxwellStressEnergy]
+
+assert_no_sorry coupled_two_scalar_4d_diffeo_witness
+assert_pure_kernel coupled_two_scalar_4d_diffeo_witness
+assert_statement_coupled coupled_two_scalar_4d_diffeo_witness
+  [expFLRW, IsMetricOn, scalarCurvature, multiScalarStressEnergy, IsHilbertStressEnergy,
+    multiScalarAction, IsMatterStationary, HasAdditiveFirstVariation, IsSmoothLocalFieldPullback,
+    pullbackMultiScalar, IsDiffeoInvariantAction, divergence]
+
+assert_no_sorry curved_maxwell_4d_diffeo_witness
+assert_pure_kernel curved_maxwell_4d_diffeo_witness
+assert_statement_coupled curved_maxwell_4d_diffeo_witness
+  [expFLRW, IsMetricOn, scalarCurvature, maxwellInvariant, maxwellStressEnergy,
+    IsHilbertStressEnergy, maxwellAction, IsMatterStationary, HasAdditiveFirstVariation,
+    IsSmoothLocalFieldPullback, pullbackOneForm, IsDiffeoInvariantAction, covDivContravariant2,
+    raise2, emFieldStrength, divergence]
+
+assert_no_sorry single_scalar_quintessence_4d_recovery_witness
+assert_pure_kernel single_scalar_quintessence_4d_recovery_witness
+assert_statement_coupled single_scalar_quintessence_4d_recovery_witness
+  [expFLRW, multiScalarStressEnergy, scalarStressEnergy, IsHilbertStressEnergy, multiScalarAction,
+    IsMatterStationary, IsDiffeoInvariantAction, pullbackMultiScalar, divergence]
+
+assert_no_sorry off_shell_maxwell_nonconserved_4d_counterexample
+assert_pure_kernel off_shell_maxwell_nonconserved_4d_counterexample
+assert_statement_coupled off_shell_maxwell_nonconserved_4d_counterexample
+  [expFLRW, IsHilbertStressEnergy, maxwellAction, maxwellStressEnergy, IsDiffeoInvariantAction,
+    pullbackOneForm, IsMatterStationary, covDivContravariant2, raise2, emFieldStrength, divergence]
 
 end PhysProof.DiffeoInvariantMatterConservation
