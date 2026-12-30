@@ -1,6 +1,6 @@
 import PhysProof.Physics.Gravity.StrengthOfGravityFromEntropy
 
-/-! Why the Number Is One Quarter — With G measured by the force between masses, and the field equation the heat rule gives, entropy per area is a(d)/(Għ) in d space dimensions. The number a(d) is 1/4 for d = 3 and for no other d ≥ 2. -/
+/-! When the Number Is One Quarter — Take Einstein's equation with factor 2π/(ħη) in d ≥ 3 space dimensions and define G by the force GmM/r^(d-1). Then weighing dust gives η = a(d)/(Għ), and a(d) = 1/4 only for d = 3. -/
 
 noncomputable section
 
@@ -14,15 +14,16 @@ def unitBall (d : ℕ) : ℝ := volume.real (Metric.ball (0 : EuclideanSpace ℝ
 def areaNumber (d : ℕ) : ℝ := 2 * Real.pi * (d - 2) / (d * (d - 1) * unitBall d)
 
 theorem unitBall_eq {d : ℕ} (hd : d ≠ 0) :
-    unitBall d = √Real.pi ^ d / Real.Gamma (d / 2 + 1) := by
+    unitBall d * Real.Gamma (d / 2 + 1) = √Real.pi ^ d := by
   have : Nonempty (Fin d) := ⟨⟨0, Nat.pos_of_ne_zero hd⟩⟩
   have h : 0 < Real.Gamma (d / 2 + 1 : ℝ) := Real.Gamma_pos_of_pos (by positivity)
   rw [unitBall, Measure.real, EuclideanSpace.volume_ball, ENNReal.ofReal_one, one_pow, one_mul,
-    Fintype.card_fin, ENNReal.toReal_ofReal (by positivity)]
+    Fintype.card_fin, ENNReal.toReal_ofReal (by positivity), div_mul_cancel₀ _ h.ne']
 
 theorem unitBall_pos {d : ℕ} (hd : d ≠ 0) : 0 < unitBall d := by
   have h : 0 < Real.Gamma (d / 2 + 1 : ℝ) := Real.Gamma_pos_of_pos (by positivity)
   have := Real.pi_pos
+  refine pos_of_mul_pos_left ?_ h.le
   rw [unitBall_eq hd]
   positivity
 
@@ -34,8 +35,13 @@ theorem unitBall_add_two {d : ℕ} (hd : d ≠ 0) :
     congr 1
     push_cast
     ring
-  rw [unitBall_eq hd, unitBall_eq (by omega), h1, pow_add, Real.sq_sqrt Real.pi_pos.le]
+  have h2 := unitBall_eq (d := d + 2) (by omega)
+  rw [h1, pow_add, Real.sq_sqrt Real.pi_pos.le, ← unitBall_eq hd] at h2
+  have h3 : (unitBall (d + 2) * (d / 2 + 1) - unitBall d * Real.pi) *
+      Real.Gamma (d / 2 + 1) = 0 := by linear_combination h2
+  have h4 := (mul_eq_zero.mp h3).resolve_right h.ne'
   field_simp
+  linear_combination 2 * h4
 
 theorem areaNumber_three : areaNumber 3 = 1 / 4 := by
   have := Real.pi_pos
@@ -44,84 +50,84 @@ theorem areaNumber_three : areaNumber 3 = 1 / 4 := by
   field_simp
   norm_num
 
-theorem areaNumber_four : areaNumber 4 = 2 / (3 * Real.pi) := by
-  have := Real.pi_pos
+theorem unitBall_four : unitBall 4 = Real.pi ^ 2 / 2 := by
   have h2 : unitBall 2 = Real.pi := by
     rw [unitBall, Measure.real, EuclideanSpace.volume_ball_fin_two]
-    simp [this.le]
-  have h : unitBall 4 = Real.pi ^ 2 / 2 := by
-    rw [unitBall_add_two two_ne_zero, h2]
-    push_cast
-    ring
-  rw [areaNumber, h]
+    simp [Real.pi_pos.le]
+  rw [unitBall_add_two two_ne_zero, h2]
+  push_cast
+  ring
+
+theorem areaNumber_four : areaNumber 4 = 2 / (3 * Real.pi) := by
+  have := Real.pi_pos
+  rw [areaNumber, unitBall_four]
   push_cast
   field_simp
   norm_num
 
-theorem areaNumber_add_two {d : ℕ} (hd : 3 ≤ d) : areaNumber (d + 2) =
-    areaNumber d * (d ^ 2 * (d - 1) / (2 * Real.pi * ((d - 2) * (d + 1)))) := by
-  have h0 : (3 : ℝ) ≤ d := by exact_mod_cast hd
-  have h1 := unitBall_pos (d := d) (by omega)
-  have h2 : (d : ℝ) - 2 ≠ 0 := by linarith
-  have h3 : (d : ℝ) - 1 ≠ 0 := by linarith
+theorem areaNumber_step (n : ℕ) : areaNumber (n + 5) =
+    areaNumber (n + 3) * ((n + 3) ^ 2 * (n + 2) / (2 * Real.pi * ((n + 1) * (n + 4)))) := by
+  have h1 := unitBall_pos (d := n + 3) (by omega)
   have := Real.pi_pos
-  rw [areaNumber, areaNumber, unitBall_add_two (by omega)]
+  rw [areaNumber, areaNumber, unitBall_add_two (d := n + 3) (by omega)]
   push_cast
-  rw [show (d : ℝ) + 2 - 1 = d + 1 by ring, show (d : ℝ) + 2 - 2 = d by ring]
+  rw [show (n : ℝ) + 5 - 1 = n + 4 by ring, show (n : ℝ) + 5 - 2 = n + 3 by ring,
+    show (n : ℝ) + 3 - 1 = n + 2 by ring, show (n : ℝ) + 3 - 2 = n + 1 by ring]
   field_simp
+  ring
 
 theorem areaNumber_five : areaNumber 5 = 9 / (16 * Real.pi) := by
   have := Real.pi_pos
-  rw [areaNumber_add_two (d := 3) le_rfl, areaNumber_three]
+  rw [areaNumber_step 0, areaNumber_three]
   push_cast
   field_simp
   norm_num
 
 theorem areaNumber_six : areaNumber 6 = 8 / (5 * Real.pi ^ 2) := by
   have := Real.pi_pos
-  rw [areaNumber_add_two (d := 4) (by norm_num), areaNumber_four]
+  rw [areaNumber_step 1, areaNumber_four]
   push_cast
   field_simp
   norm_num
 
 theorem areaNumber_seven : areaNumber 7 = 25 / (16 * Real.pi ^ 2) := by
   have := Real.pi_pos
-  rw [areaNumber_add_two (d := 5) (by norm_num), areaNumber_five]
+  rw [areaNumber_step 2, areaNumber_five]
   push_cast
   field_simp
   norm_num
 
 theorem areaNumber_eight : areaNumber 8 = 36 / (7 * Real.pi ^ 3) := by
   have := Real.pi_pos
-  rw [areaNumber_add_two (d := 6) (by norm_num), areaNumber_six]
+  rw [areaNumber_step 3, areaNumber_six]
   push_cast
   field_simp
   norm_num
 
 theorem areaNumber_nine : areaNumber 9 = 735 / (128 * Real.pi ^ 3) := by
   have := Real.pi_pos
-  rw [areaNumber_add_two (d := 7) (by norm_num), areaNumber_seven]
+  rw [areaNumber_step 4, areaNumber_seven]
   push_cast
   field_simp
   norm_num
 
 theorem areaNumber_ten : areaNumber 10 = 64 / (3 * Real.pi ^ 4) := by
   have := Real.pi_pos
-  rw [areaNumber_add_two (d := 8) (by norm_num), areaNumber_eight]
+  rw [areaNumber_step 5, areaNumber_eight]
   push_cast
   field_simp
   norm_num
 
 theorem areaNumber_eleven : areaNumber 11 = 1701 / (64 * Real.pi ^ 4) := by
   have := Real.pi_pos
-  rw [areaNumber_add_two (d := 9) (by norm_num), areaNumber_nine]
+  rw [areaNumber_step 6, areaNumber_nine]
   push_cast
   field_simp
   norm_num
 
 theorem areaNumber_twelve : areaNumber 12 = 1200 / (11 * Real.pi ^ 5) := by
   have := Real.pi_pos
-  rw [areaNumber_add_two (d := 10) (by norm_num), areaNumber_ten]
+  rw [areaNumber_step 7, areaNumber_ten]
   push_cast
   field_simp
   norm_num
@@ -140,16 +146,15 @@ theorem areaNumber_gt {d : ℕ} (hd : 11 ≤ d) : 1 / 4 < areaNumber d := by
       have h3 : Real.pi ^ 5 < 3.15 ^ 5 := by gcongr
       norm_num at h3 ⊢
       linarith
-    · obtain ⟨n, rfl⟩ : ∃ n, d = n + 2 := ⟨d - 2, by omega⟩
-      have h3 := ih n (by omega) (by omega)
-      have h4 : (11 : ℝ) ≤ n := by exact_mod_cast (by omega : 11 ≤ n)
-      rw [areaNumber_add_two (by omega)]
+    · obtain ⟨n, rfl⟩ : ∃ n, d = n + 5 := ⟨d - 5, by omega⟩
+      have h3 := ih (n + 3) (by omega) (by omega)
+      have h4 : (8 : ℝ) ≤ n := by exact_mod_cast (by omega : 8 ≤ n)
+      rw [areaNumber_step]
       refine h3.trans_le (le_mul_of_one_le_right (by linarith) ?_)
-      have h5 : 0 < ((n : ℝ) - 2) * (n + 1) := by nlinarith
       rw [one_le_div (by positivity)]
-      calc 2 * Real.pi * (((n : ℝ) - 2) * (n + 1)) ≤ 2 * 3.15 * (((n : ℝ) - 2) * (n + 1)) := by
+      calc 2 * Real.pi * (((n : ℝ) + 1) * (n + 4)) ≤ 2 * 3.15 * (((n : ℝ) + 1) * (n + 4)) := by
             gcongr
-        _ ≤ (n : ℝ) ^ 2 * (n - 1) := by nlinarith [sq_nonneg ((n : ℝ) - 11)]
+        _ ≤ ((n : ℝ) + 3) ^ 2 * (n + 2) := by nlinarith [sq_nonneg ((n : ℝ) - 8)]
 
 theorem quarter_only_in_three_dimensions {d : ℕ} (hd : 2 ≤ d) :
     areaNumber d = 1 / 4 ↔ d = 3 := by
@@ -191,7 +196,7 @@ theorem weighing_in_any_dimension {d : ℕ} (hd : 3 ≤ d)
     {G r : ℝ} (hr : 0 < r) {x y : Fin (d + 1) → ℝ} (hx : x ∈ U) (hy : y ∈ U) (hρ : ρ x ≠ ρ y)
     (hfall : attraction g K x - attraction g K y =
       newtonAttraction d G (ρ x) r - newtonAttraction d G (ρ y) r) :
-    η = areaNumber d / (G * ħ) := by
+    0 < G ∧ η = areaNumber d / (G * ħ) := by
   have h0 : (3 : ℝ) ≤ d := by exact_mod_cast hd
   have hV := unitBall_pos (d := d) (by omega)
   have h1 := attraction_of_dust hg hdust hE hx
@@ -207,10 +212,11 @@ theorem weighing_in_any_dimension {d : ℕ} (hd : 3 ≤ d)
     rw [unitBall]
     linear_combination (((d : ℝ) - 1) * hfall - h1 + h2)
   have h6 := (mul_eq_zero.mp h5).resolve_left (sub_ne_zero.mpr hρ)
-  have hG : G ≠ 0 := by
-    rintro rfl
-    have h7 : 2 * Real.pi / (ħ * η) * (d - 2) = 0 := by linarith
-    exact mul_ne_zero (by positivity) h3 h7
+  have hG : 0 < G := by
+    have h7 : 0 < 2 * Real.pi / (ħ * η) * (d - 2) := mul_pos (by positivity) (by linarith)
+    have h8 : 0 < (d - 1) * (d * unitBall d) * G := by linarith
+    exact pos_of_mul_pos_right h8 (mul_nonneg (by linarith) (by positivity))
+  refine ⟨hG, ?_⟩
   rw [areaNumber]
   have h8 : 2 * Real.pi * (d - 2) = (d - 1) * (d * unitBall d * G) * (ħ * η) := by
     field_simp at h6
@@ -218,7 +224,29 @@ theorem weighing_in_any_dimension {d : ℕ} (hd : 3 ≤ d)
   rw [h8]
   field_simp
 
-assert_no_sorry quarter_only_in_three_dimensions
+theorem weighing_gives_quarter_only_in_three_dimensions {d : ℕ} (hd : 3 ≤ d)
+    {g T : (Fin (d + 1) → ℝ) → Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ} {U : Set (Fin (d + 1) → ℝ)}
+    {K : (Fin (d + 1) → ℝ) → Fin (d + 1) → ℝ} {ρ : (Fin (d + 1) → ℝ) → ℝ} (hg : IsMetricOn g U)
+    (hdust : IsFallingDust g T K ρ U) {ħ η Λ : ℝ} (hħ : 0 < ħ) (hη : 0 < η)
+    (hE : ∀ x ∈ U, ricciMatrix g x - (scalarCurvature g x / 2) • g x + Λ • g x =
+      (2 * Real.pi / (ħ * η)) • T x)
+    {G r : ℝ} (hr : 0 < r) {x y : Fin (d + 1) → ℝ} (hx : x ∈ U) (hy : y ∈ U) (hρ : ρ x ≠ ρ y)
+    (hfall : attraction g K x - attraction g K y =
+      newtonAttraction d G (ρ x) r - newtonAttraction d G (ρ y) r) :
+    0 < G ∧ (η = 1 / (4 * G * ħ) ↔ d = 3) := by
+  obtain ⟨hG, h⟩ := weighing_in_any_dimension hd hg hdust hħ hη hE hr hx hy hρ hfall
+  refine ⟨hG, ?_⟩
+  rw [← quarter_only_in_three_dimensions (by omega : 2 ≤ d), h]
+  constructor
+  · intro h1
+    field_simp at h1
+    linarith
+  · intro h1
+    rw [h1]
+    field_simp
+
+assert_no_sorry weighing_gives_quarter_only_in_three_dimensions
+assert_pure_kernel weighing_gives_quarter_only_in_three_dimensions
 assert_pure_kernel quarter_only_in_three_dimensions
 assert_pure_kernel weighing_in_any_dimension
 
