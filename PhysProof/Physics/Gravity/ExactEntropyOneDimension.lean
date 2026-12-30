@@ -41,7 +41,7 @@ theorem Before.trans {p q r : ℝ × ℝ} (h : Before p q) (h' : Before q r) : B
   have := abs_sub_le r.1 q.1 p.1
   linarith
 
-instance : IsTrans (ℝ × ℝ) Before := ⟨fun _ _ _ => Before.trans⟩
+local instance : IsTrans (ℝ × ℝ) Before := ⟨fun _ _ _ => Before.trans⟩
 
 theorem Before.lt {p q : ℝ × ℝ} (h : Before p q) : p.2 < q.2 := by
   have := (abs_nonneg _).trans_lt h

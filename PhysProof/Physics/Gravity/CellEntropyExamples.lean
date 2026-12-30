@@ -10,6 +10,8 @@ noncomputable section
 
 namespace PhysProof.Gravity.CellEntropyExamples
 
+attribute [local simp] event_zero event_succ boostAlong_zero boostAlong_self
+
 def Meets (A : Set (Fin 4 → ℝ)) (e w : Fin 4 → ℝ) : Prop := ∃ s : ℝ, e + s • w ∈ A
 
 def SameObservers (A B : Set (Fin 4 → ℝ)) : Prop :=

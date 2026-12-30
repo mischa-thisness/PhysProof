@@ -41,17 +41,19 @@ structure IsCellEntropy (S : Set (Fin 4 → ℝ) → ℝ≥0∞) (ε : ℝ) (S�
 def BoostInvariant (S : Set (Fin 4 → ℝ) → ℝ≥0∞) : Prop :=
   ∀ i η A, S (boostAlong i η '' A) = S A
 
-@[simp] theorem event_zero (t : ℝ) (x : Space) : event t x 0 = t := rfl
+theorem event_zero (t : ℝ) (x : Space) : event t x 0 = t := rfl
 
-@[simp] theorem event_succ (t : ℝ) (x : Space) (j : Fin 3) : event t x j.succ = x j := rfl
+theorem event_succ (t : ℝ) (x : Space) (j : Fin 3) : event t x j.succ = x j := rfl
 
-@[simp] theorem boostAlong_zero (i : Fin 3) (η : ℝ) (e : Fin 4 → ℝ) :
+theorem boostAlong_zero (i : Fin 3) (η : ℝ) (e : Fin 4 → ℝ) :
     boostAlong i η e 0 = Real.cosh η * e 0 + Real.sinh η * e i.succ := by
   simp [boostAlong, Function.update_of_ne (Fin.succ_ne_zero i).symm]
 
-@[simp] theorem boostAlong_self (i : Fin 3) (η : ℝ) (e : Fin 4 → ℝ) :
+theorem boostAlong_self (i : Fin 3) (η : ℝ) (e : Fin 4 → ℝ) :
     boostAlong i η e i.succ = Real.sinh η * e 0 + Real.cosh η * e i.succ := by
   simp [boostAlong]
+
+attribute [local simp] event_zero event_succ boostAlong_zero boostAlong_self
 
 theorem boostAlong_other {i j : Fin 3} (h : j ≠ i) (η : ℝ) (e : Fin 4 → ℝ) :
     boostAlong i η e j.succ = e j.succ := by

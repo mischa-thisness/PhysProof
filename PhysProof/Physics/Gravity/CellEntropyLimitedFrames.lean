@@ -11,6 +11,8 @@ noncomputable section
 
 namespace PhysProof.Gravity.CellEntropyLimitedFrames
 
+attribute [local simp] event_zero event_succ boostAlong_zero boostAlong_self
+
 set_option genInjectivity false in
 set_option genSizeOfSpec false in
 structure IsCellEntropyUpTo (S : Set (Fin 4 → ℝ) → ℝ≥0∞) (ε : ℝ) (S₀ : ℝ≥0∞) (Γ : ℝ) :
