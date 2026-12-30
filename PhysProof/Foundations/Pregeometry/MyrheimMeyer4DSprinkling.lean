@@ -1,7 +1,7 @@
 import PhysProof.Foundations.Pregeometry.BenincasaDowkerFourDimensionalVolume
 import PhysProof.Foundations.Pregeometry.MyrheimMeyerDimensionConsistency
 
-/-! 4D Myrheim-Meyer Sprinkling — Exact volume, 1/20 pair law, SLLN, and 2D-vs-4D discrimination. -/
+/-! 4D Myrheim-Meyer Sprinkling — Exact volume, 1/20 pair law, 2D-vs-4D discrimination, and almost-sure law for independent uniform points (placementLaw, fixed n), not Poisson sprinklings. -/
 
 noncomputable section
 open MeasureTheory ProbabilityTheory Set Filter Metric

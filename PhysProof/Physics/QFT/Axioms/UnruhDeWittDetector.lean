@@ -7,7 +7,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.MeasureTheory.Measure.Lebesgue.Integral
 
-/-! Unruh-DeWitt Detector — Rindler KMS detailed balance, 4D Planck spectrum, and equilibration. -/
+/-! Unruh-DeWitt Detector — Rindler KMS detailed balance, 4D Planck spectrum, and equilibration for the given massless correlation function and rate equation (hode, not derived from a field). -/
 
 noncomputable section
 

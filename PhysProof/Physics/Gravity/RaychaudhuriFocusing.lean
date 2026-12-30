@@ -11,7 +11,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Util.AssertNoSorry
 
-/-! Raychaudhuri Focusing — Penrose caustics, Hawking area law, Bousso bound, and Jacobson ODE. -/
+/-! Raychaudhuri Focusing — Scalar Raychaudhuri ODE along a single generator (Penrose, Hawking, Bousso, Jacobson analogues); not a spacetime singularity or area theorem. -/
 
 noncomputable section
 

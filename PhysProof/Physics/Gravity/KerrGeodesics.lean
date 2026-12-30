@@ -8,7 +8,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 import Mathlib.Topology.Order.IntermediateValue
 import Mathlib.Util.AssertNoSorry
 
-/-! Kerr Geodesics — Equatorial Kerr geodesics, photon orbits, ISCO, and Penrose extraction. -/
+/-! Kerr Geodesics — Equatorial Kerr geodesics only, photon orbits, ISCO, and Penrose split at a single point (no claim that the extracted fragment escapes). -/
 
 noncomputable section
 

@@ -6,7 +6,7 @@ import PhysProof.Util.AssertPureKernel
 import Mathlib.Analysis.Quaternion
 import Mathlib.Topology.Order.IntermediateValue
 
-/-! Local Tomography Elimination — Jordan dimensions fail locality; Hardy plus L25 force N^2. -/
+/-! Local Tomography Elimination — Compares Jordan dimensions taking composite size N_A · N_B; real and quaternionic fail locality while Hardy plus L25 force N². -/
 
 set_option linter.style.longLine false
 

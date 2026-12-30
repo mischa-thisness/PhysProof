@@ -3,7 +3,7 @@ import PhysProof.Foundations.Pregeometry.CausalOrderFromBitsLimits
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Quantum Causal Order — OCB process matrices, causal inequality, and indefinite causal order. -/
+/-! Quantum Causal Order — OCB causal inequality and indefinite causal order for qubit laboratories (Fin 2 × Fin 2) in the process-matrix formalism; no physical realization claimed. -/
 
 noncomputable section
 open scoped BigOperators RealInnerProductSpace Matrix ComplexOrder MatrixOrder Kronecker

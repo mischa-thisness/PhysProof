@@ -4,7 +4,7 @@ import PhysProof.Physics.QFT.Axioms.ModularRelativeEntropy
 import PhysProof.Foundations.Metatheory.StatementCoupling
 import PhysProof.Util.AssertPureKernel
 
-/-! Rindler Wedge Araki Relative Entropy — Coherent-state formula, shifts, and first law. -/
+/-! Rindler Wedge Araki Relative Entropy — Unconditional coherent-state formula and shifts, kept strictly separate from the conditional general first law (which assumes S_rel = ΔK - ΔS via hrel). -/
 
 namespace PhysProof.Physics.QFT.FreeField.WedgeRelativeEntropy
 

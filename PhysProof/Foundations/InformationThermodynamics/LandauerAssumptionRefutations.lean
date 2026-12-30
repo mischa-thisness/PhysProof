@@ -3,7 +3,7 @@ import PhysProof.Foundations.InformationThermodynamics.QuantumLandauerFullRank
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Landauer Assumption Refutations — Pairwise-sharp refutations of all three L04 hypotheses. -/
+/-! Landauer Assumption Necessity — Shows each of the three L04 assumptions is needed: the Landauer bound fails whenever any one assumption is dropped. -/
 
 noncomputable section
 open scoped BigOperators RealInnerProductSpace Matrix ComplexOrder MatrixOrder Kronecker

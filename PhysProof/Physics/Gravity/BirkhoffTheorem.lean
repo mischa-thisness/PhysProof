@@ -3,7 +3,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
-/-! Birkhoff's Theorem — Vacuum spherical symmetry yields Schwarzschild. -/
+/-! Birkhoff's Theorem — Local vacuum spherical symmetry in areal-radius coordinates with 1 - 2M/r > 0 yields Schwarzschild. -/
 
 noncomputable section
 

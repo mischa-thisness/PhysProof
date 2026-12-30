@@ -7,7 +7,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Two-Layer BD Suppression — Exact 2-layer action, Loomis-Carlip phase bound, and 3-layer gap. -/
+/-! Two-Layer BD Suppression — Real weights exp(+βS) suppress dense vs sparse 2-layer orders (not oscillating exp(iS/ħ) path integral); hourglass unsuppressed under real weights too. -/
 
 noncomputable section
 open Finset Filter Topology
@@ -1159,14 +1159,14 @@ theorem dense_div_sparseOrder_tendsto_zero (a b : ℕ → ℕ) (hab : ∀ n, a n
   rw [hab n] at hb
   exact hb.trans (Real.exp_le_exp.mpr hn)
 
-theorem loomis_carlip_2d_suppression (a b : ℕ → ℕ) (hab : ∀ n, a n + b n = n)
+theorem real_weight_dense_suppression_2d (a b : ℕ → ℕ) (hab : ∀ n, a n + b n = n)
     {β δ : ℝ} (hδ : 0 < δ) (hβ : Real.log 2 / (8 * δ) < β)
     (B : ℕ → ℝ) (hB : ∀ n, 0 ≤ B n) :
     Tendsto (fun n : ℕ => denseToSparseRatio (a n) (b n) 1 2 β δ (B n)) atTop (𝓝 0) :=
   dense_div_sparse_tendsto_zero a b hab 1 (by norm_num) hδ
     (by convert hβ using 1; ring) B hB
 
-theorem loomis_carlip_4d_suppression (a b : ℕ → ℕ) (hab : ∀ n, a n + b n = n)
+theorem real_weight_dense_suppression_4d (a b : ℕ → ℕ) (hab : ∀ n, a n + b n = n)
     {β δ : ℝ} (hδ : 0 < δ) (hβ : Real.sqrt 6 * Real.log 2 / (16 * δ) < β)
     (B : ℕ → ℝ) (hB : ∀ n, 0 ≤ B n) :
     Tendsto (fun n : ℕ => denseToSparseRatio (a n) (b n) bdCoeff4 bdCoeff4 β δ (B n))
@@ -1844,10 +1844,10 @@ assert_no_sorry dense_div_sparseOrder_exp_bound
 assert_pure_kernel dense_div_sparseOrder_exp_bound
 assert_no_sorry dense_div_sparseOrder_tendsto_zero
 assert_pure_kernel dense_div_sparseOrder_tendsto_zero
-assert_no_sorry loomis_carlip_2d_suppression
-assert_pure_kernel loomis_carlip_2d_suppression
-assert_no_sorry loomis_carlip_4d_suppression
-assert_pure_kernel loomis_carlip_4d_suppression
+assert_no_sorry real_weight_dense_suppression_2d
+assert_pure_kernel real_weight_dense_suppression_2d
+assert_no_sorry real_weight_dense_suppression_4d
+assert_pure_kernel real_weight_dense_suppression_4d
 assert_no_sorry fullTwoLayer_dense_div_sparse_bound
 assert_pure_kernel fullTwoLayer_dense_div_sparse_bound
 assert_no_sorry fullTwoLayer_dense_div_sparse_tendsto_zero

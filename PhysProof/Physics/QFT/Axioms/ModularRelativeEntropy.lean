@@ -5,7 +5,7 @@ import PhysProof.Foundations.InformationThermodynamics.EntanglementFirstLaw
 import PhysProof.Foundations.Metatheory.StatementCoupling
 import PhysProof.Util.AssertPureKernel
 
-/-! Modular Relative Entropy — Unitary excitations, generator energy, and algebraic first law. -/
+/-! Modular Relative Entropy — Unitary excitations and algebraic first law: conditional general first law assumes S_rel = ΔK - ΔS (hrel), kept separate from unconditional coherent-state formulas. -/
 
 namespace PhysProof.Physics.QFT.Axioms.ModularRelativeEntropy
 

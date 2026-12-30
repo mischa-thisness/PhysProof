@@ -7,7 +7,7 @@ import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 
-/-! Holographic Interferometer Noise — Area no-go, sinc² PSD, and L21 exclusion bridge. -/
+/-! Holographic Interferometer Noise — Area no-go, sinc² PSD, and exclusion for the boxcar noise model under an assumed measured bound (no experiment's number in the file). -/
 
 noncomputable section
 

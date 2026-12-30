@@ -2,7 +2,7 @@ import PhysProof.Physics.Gravity.SchwarzschildVacuum
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
-/-! Schwarzschild Geodesics — Killing integrals, Binet ODE, photon sphere, ISCO and PPN tests. -/
+/-! Schwarzschild Geodesics — Equatorial geodesics, photon sphere, ISCO, PPN tests; twice Newtonian first-order deflection is strictly less than full deflection (r₀ ≥ 6M, twice only to first order). -/
 
 noncomputable section
 
@@ -2017,7 +2017,7 @@ theorem ppn_gamma_eq_one_from_null_geodesic {M : ℝ} (hM : 0 < M) (γ : ℝ) :
     have : 4 - 2 * (1 + (1 : ℝ)) = 0 := by ring
     rwa [this] at hlim
 
-theorem newtonian_deflection_strictly_half_gr {M r₀ : ℝ} (hM : 0 < M) (hsmall : 6 * M ≤ r₀) :
+theorem twice_newtonian_lt_nullDeflection {M r₀ : ℝ} (hM : 0 < M) (hsmall : 6 * M ≤ r₀) :
     let b := nullImpactParam M r₀
     0 < b ∧
     eikonalDeflection 0 M b = 2 * M / b ∧
@@ -2521,9 +2521,9 @@ assert_pure_kernel ppn_gamma_eq_one_from_null_geodesic
 assert_statement_coupled ppn_gamma_eq_one_from_null_geodesic
   [nullDeflectionPPNResidual]
 
-assert_no_sorry newtonian_deflection_strictly_half_gr
-assert_pure_kernel newtonian_deflection_strictly_half_gr
-assert_statement_coupled newtonian_deflection_strictly_half_gr
+assert_no_sorry twice_newtonian_lt_nullDeflection
+assert_pure_kernel twice_newtonian_lt_nullDeflection
+assert_statement_coupled twice_newtonian_lt_nullDeflection
   [nullDeflection, nullImpactParam, eikonalDeflection]
 
 assert_no_sorry timelikeBoundGeodesic_exists

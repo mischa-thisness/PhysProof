@@ -4,7 +4,7 @@ import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.Complex.Trigonometric
 
-/-! Gravitational Entanglement Limits — BMV negativity, CHSH, visibility, and LOCC boundary. -/
+/-! Gravitational Entanglement Limits — BMV negativity, CHSH, visibility, and LOCC boundary; entangling step is a direct coupling put in by hand (separates classical mediators from it, not quantum gravity). -/
 
 noncomputable section
 
