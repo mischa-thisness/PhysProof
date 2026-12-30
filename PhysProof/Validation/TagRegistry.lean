@@ -212,6 +212,12 @@ import PhysProof.Foundations.Pregeometry.CurvedDiamondMeanAction2D
 import PhysProof.Physics.Gravity.CoherentEntropyAreaEinsteinEquiv
 import PhysProof.Physics.QFT.FreeField.CutWedgeRelativeEntropy
 import PhysProof.Physics.Gravity.PositiveSurfaceFactor
+import PhysProof.Foundations.ItFromBit.ManyQubitsFromBalls
+import PhysProof.Physics.CondensedMatter.FermionicFockEntropyBridge
+import PhysProof.Physics.Gravity.EntropyAreaControls
+import PhysProof.Physics.Gravity.EntropyToGravityEndToEndChain
+import PhysProof.Physics.QFT.FreeField.NormalOrderedStressTensor
+import PhysProof.Physics.QuantumGravity.Extremal5DBlackHoleCounting
 
 /-! Permanent `PP-XXXX` Tag Registry — Assigns unique `PP-XXXX` tags, `@[phys_tier]` purity pins, `@[lit_ref]` citations, and `0F5X` premise witnesses. -/
 
@@ -5195,6 +5201,40 @@ add_to_lit_ref BIB "BenincasaDowkerSchmitzer2011" "2D action, flat case" PhysPro
 add_to_lit_ref BIB "BenincasaDowker2010" "curvature" PhysProof.Pregeometry.CurvedDiamondMeanAction2D.expected_benincasaDowkerAction_two_tendsto_near
 assert_premises_not_refutable PhysProof.Pregeometry.CurvedDiamondMeanAction2D.expected_benincasaDowkerAction_two_tendsto_near
 
+add_to_phys_tag "PP-0483" "Area with Wald’s term" PhysProof.EntropyAreaControls.wald_entropy_shift_pointwise_and_equiv
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.EntropyAreaControls.wald_entropy_shift_pointwise_and_equiv
+add_to_lit_ref BIB "Wald1993Noether" "extra term in entropy" PhysProof.EntropyAreaControls.wald_entropy_shift_pointwise_and_equiv
+add_to_lit_ref BIB "Jacobson1995" "heat and area" PhysProof.EntropyAreaControls.wald_entropy_shift_pointwise_and_equiv
+assert_premises_not_refutable PhysProof.EntropyAreaControls.wald_entropy_shift_pointwise_and_equiv
+
+add_to_phys_tag "PP-0484" "Counting a 5D black hole" PhysProof.QuantumGravity.Extremal5DBlackHoleCounting.microstate_matches_5D_horizonArea_div_fourG5
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.QuantumGravity.Extremal5DBlackHoleCounting.microstate_matches_5D_horizonArea_div_fourG5
+add_to_lit_ref BIB "StromingerVafa1996" "counting string states" PhysProof.QuantumGravity.Extremal5DBlackHoleCounting.microstate_matches_5D_horizonArea_div_fourG5
+assert_premises_not_refutable PhysProof.QuantumGravity.Extremal5DBlackHoleCounting.microstate_matches_5D_horizonArea_div_fourG5
+
+add_to_phys_tag "PP-0485" "Mean energy of a wave" PhysProof.Physics.QFT.FreeField.NormalOrderedStressTensor.normalOrderedStressAvg_eq_classicalWaveStressEnergy
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.Physics.QFT.FreeField.NormalOrderedStressTensor.normalOrderedStressAvg_eq_classicalWaveStressEnergy
+add_to_lit_ref BIB "CiolliLongoRuzzi2020" "energy of a wave" PhysProof.Physics.QFT.FreeField.NormalOrderedStressTensor.normalOrderedStressAvg_eq_classicalWaveStressEnergy
+assert_premises_not_refutable PhysProof.Physics.QFT.FreeField.NormalOrderedStressTensor.normalOrderedStressAvg_eq_classicalWaveStressEnergy
+
+add_to_phys_tag "PP-0486" "Gapped hopping: entropy" PhysProof.Physics.CondensedMatter.FermionicFockEntropyBridge.gapped_free_fermion_box_area_law_uniform_vonNeumann
+add_to_phys_tier kernel_pure "many-body-condensed" PhysProof.Physics.CondensedMatter.FermionicFockEntropyBridge.gapped_free_fermion_box_area_law_uniform_vonNeumann
+add_to_lit_ref BIB "Peschel2003" "state from correlations" PhysProof.Physics.CondensedMatter.FermionicFockEntropyBridge.gapped_free_fermion_box_area_law_uniform_vonNeumann
+add_to_lit_ref BIB "Wolf2006Fermions" "no gap: a logarithm" PhysProof.Physics.CondensedMatter.FermionicFockEntropyBridge.gapped_free_fermion_box_area_law_uniform_vonNeumann
+assert_premises_not_refutable PhysProof.Physics.CondensedMatter.FermionicFockEntropyBridge.gapped_free_fermion_box_area_law_uniform_vonNeumann
+
+add_to_phys_tag "PP-0487" "Many balls, many qubits" PhysProof.ItFromBit.closure_ntable_eq_relabeled_nQubitTables
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.ItFromBit.closure_ntable_eq_relabeled_nQubitTables
+add_to_lit_ref BIB "delaTorreMasanesShortMuller2012" "many qubits" PhysProof.ItFromBit.closure_ntable_eq_relabeled_nQubitTables
+add_to_lit_ref BIB "Masanes2014BlochBall" "interacting ball pairs" PhysProof.ItFromBit.closure_ntable_eq_relabeled_nQubitTables
+assert_premises_not_refutable PhysProof.ItFromBit.closure_ntable_eq_relabeled_nQubitTables
+
+add_to_phys_tag "PP-0488" "Chain: balance to waves" PhysProof.EntropyToGravityEndToEndChain.coherent_balance_end_to_end_chain
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.EntropyToGravityEndToEndChain.coherent_balance_end_to_end_chain
+add_to_lit_ref BIB "Jacobson1995" "heat and area" PhysProof.EntropyToGravityEndToEndChain.coherent_balance_end_to_end_chain
+add_to_lit_ref BIB "DorauMuch2026" "relative entropy" PhysProof.EntropyToGravityEndToEndChain.coherent_balance_end_to_end_chain
+assert_premises_not_refutable PhysProof.EntropyToGravityEndToEndChain.coherent_balance_end_to_end_chain
+
 add_to_phys_tag "PP-0462" "Two balls, two qubits" PhysProof.ItFromBit.closure_table_eq_twoQubit_or_partialTranspose
 add_to_phys_tier kernel_pure "quantum-info" PhysProof.ItFromBit.closure_table_eq_twoQubit_or_partialTranspose
 add_to_lit_ref BIB "delaTorreMasanesShortMuller2012" "pairs of qubits" PhysProof.ItFromBit.closure_table_eq_twoQubit_or_partialTranspose
@@ -5596,5 +5636,75 @@ register_nontrivial_witness
   PhysProof.TagRegistry.wallsCrossed_sharingFades
   PhysProof.Gravity.ExactEntropyNoAreaExamples.common_bound_is_needed
   "walls that hold one unit per area each: separate plates share nothing"
+
+open PhysProof.EntropyToGravityEndToEndChain PhysProof.LinearizedEinsteinExistence in
+theorem vacuumWave_admissible_witness :
+    OpenStep_L07_AdmissiblePerturbation localizedVacuumGW :=
+  (end_to_end_chain_combined_witness (m := 1) (G := 1) (M := 1) (a := 1)
+    one_pos one_pos one_pos one_pos).2.1.1
+
+open PhysProof.EntropyToGravityEndToEndChain PhysProof.LinearizedEinsteinExistence in
+theorem vacuumWave_balance_witness :
+    OpenStep_L10_CoherentAreaBalance 1 one_pos 1 localizedVacuumGW 0 :=
+  (end_to_end_chain_combined_witness (m := 1) (G := 1) (M := 1) (a := 1)
+    one_pos one_pos one_pos one_pos).2.1.2.1
+
+open PhysProof.EntropyToGravityEndToEndChain PhysProof.LinearizedEinsteinExistence in
+theorem vacuumWave_harmonic_witness : OpenStep_HarmonicGauge localizedVacuumGW :=
+  (end_to_end_chain_combined_witness (m := 1) (G := 1) (M := 1) (a := 1)
+    one_pos one_pos one_pos one_pos).2.1.2.2.1
+
+noncomputable def equalRadii_witness :
+    PhysProof.QuantumGravity.Extremal5DBlackHoleCounting.FiveDimExtremalMetricParams :=
+  ⟨1, 1, 1, one_pos, one_pos, one_pos⟩
+
+theorem threeQubits_turnsPart_witness : (PhysProof.ItFromBit.nQubitSystem 3).TurnsPart 0 :=
+  (PhysProof.ItFromBit.nQubitSystem_witness 3).1 0
+
+theorem threeQubits_pairInteracts_witness :
+    (PhysProof.ItFromBit.nQubitSystem 3).PairInteracts 0 1 :=
+  (PhysProof.ItFromBit.nQubitSystem_witness 3).2.1 0 1 (by decide)
+
+register_nontrivial_witness
+  PhysProof.ItFromBit.ReadByNParts
+  PhysProof.ItFromBit.nQubitSystem
+  PhysProof.ItFromBit.nQubitSystem_witness
+  "n qubits, read one by one, for every n"
+
+register_nontrivial_witness
+  PhysProof.ItFromBit.ReadByNParts.TurnsPart
+  PhysProof.TagRegistry.threeQubits_turnsPart_witness
+  PhysProof.ItFromBit.nQubitSystem_witness
+  "three qubits, each one turned alone"
+
+register_nontrivial_witness
+  PhysProof.ItFromBit.ReadByNParts.PairInteracts
+  PhysProof.TagRegistry.threeQubits_pairInteracts_witness
+  PhysProof.ItFromBit.nQubitSystem_witness
+  "three qubits, every two of which can interact"
+
+register_nontrivial_witness
+  PhysProof.EntropyToGravityEndToEndChain.OpenStep_L07_AdmissiblePerturbation
+  PhysProof.TagRegistry.vacuumWave_admissible_witness
+  PhysProof.EntropyToGravityEndToEndChain.end_to_end_chain_combined_witness
+  "a gravitational wave in empty space, with curvature that is not zero"
+
+register_nontrivial_witness
+  PhysProof.EntropyToGravityEndToEndChain.OpenStep_L10_CoherentAreaBalance
+  PhysProof.TagRegistry.vacuumWave_balance_witness
+  PhysProof.EntropyToGravityEndToEndChain.end_to_end_chain_combined_witness
+  "a gravitational wave in empty space; the cited theorem also has a wave with energy"
+
+register_nontrivial_witness
+  PhysProof.EntropyToGravityEndToEndChain.OpenStep_HarmonicGauge
+  PhysProof.TagRegistry.vacuumWave_harmonic_witness
+  PhysProof.EntropyToGravityEndToEndChain.end_to_end_chain_combined_witness
+  "a gravitational wave in empty space, in harmonic gauge"
+
+register_nontrivial_witness
+  PhysProof.QuantumGravity.Extremal5DBlackHoleCounting.FiveDimExtremalMetricParams
+  PhysProof.TagRegistry.equalRadii_witness
+  PhysProof.QuantumGravity.Extremal5DBlackHoleCounting.witness_stromingerVafa_RN_concrete_point
+  "three equal radii; at suitable charges area/4G is 8 pi"
 
 end PhysProof.TagRegistry

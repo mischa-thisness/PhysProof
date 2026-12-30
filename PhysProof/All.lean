@@ -544,6 +544,7 @@ import PhysProof.Foundations.ItFromBit.InfiniteBuschTheorem
 import PhysProof.Foundations.ItFromBit.Interpreter
 import PhysProof.Foundations.ItFromBit.ItFromBit
 import PhysProof.Foundations.ItFromBit.LocalTomographyElimination
+import PhysProof.Foundations.ItFromBit.ManyQubitsFromBalls
 import PhysProof.Foundations.ItFromBit.NestedMemory
 import PhysProof.Foundations.ItFromBit.OneBitRule
 import PhysProof.Foundations.ItFromBit.OnlyThree
@@ -915,6 +916,7 @@ import PhysProof.Physics.CondensedMatter.BandGap
 import PhysProof.Physics.CondensedMatter.BlochTheory
 import PhysProof.Physics.CondensedMatter.CrystalLattice
 import PhysProof.Physics.CondensedMatter.DiracBerryPhase
+import PhysProof.Physics.CondensedMatter.FermionicFockEntropyBridge
 import PhysProof.Physics.CondensedMatter.GappedFreeFermionAreaLaw
 import PhysProof.Physics.CondensedMatter.JosephsonRelation
 import PhysProof.Physics.CondensedMatter.JosephsonTwoMode
@@ -977,6 +979,8 @@ import PhysProof.Physics.Gravity.CurvedFieldConservation
 import PhysProof.Physics.Gravity.CurvedNullToTensor
 import PhysProof.Physics.Gravity.DiffeoInvariantMatterConservation
 import PhysProof.Physics.Gravity.EinsteinFromClausius
+import PhysProof.Physics.Gravity.EntropyAreaControls
+import PhysProof.Physics.Gravity.EntropyToGravityEndToEndChain
 import PhysProof.Physics.Gravity.ExactEntropyNoArea
 import PhysProof.Physics.Gravity.ExactEntropyNoAreaExamples
 import PhysProof.Physics.Gravity.ExactEntropyOneDimension
@@ -1270,6 +1274,7 @@ import PhysProof.Physics.QFT.FreeField.FreeSchwingerSplitting
 import PhysProof.Physics.QFT.FreeField.MassShellConjugation
 import PhysProof.Physics.QFT.FreeField.MassShellLorentz
 import PhysProof.Physics.QFT.FreeField.MassShellSpectrum
+import PhysProof.Physics.QFT.FreeField.NormalOrderedStressTensor
 import PhysProof.Physics.QFT.FreeField.NullRayEntropyDerivative
 import PhysProof.Physics.QFT.FreeField.PCTDomainControl
 import PhysProof.Physics.QFT.FreeField.PCTScalarVectorControl
@@ -1547,6 +1552,7 @@ import PhysProof.Physics.Quantum.UniversalCloningBound
 import PhysProof.Physics.Quantum.VerlindeEntropicForce
 import PhysProof.Physics.Quantum.WheelerDeWitt
 import PhysProof.Physics.Quantum.WheelerDeWittEvolution
+import PhysProof.Physics.QuantumGravity.Extremal5DBlackHoleCounting
 import PhysProof.Physics.QuantumGravity.QuadraticQCALIV
 import PhysProof.QuantumInfo.Channel
 import PhysProof.QuantumInfo.ChannelAdjoint

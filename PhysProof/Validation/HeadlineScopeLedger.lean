@@ -294,8 +294,14 @@ import PhysProof.Foundations.Pregeometry.CurvedDiamondMeanAction2D
 import PhysProof.Physics.Gravity.CoherentEntropyAreaEinsteinEquiv
 import PhysProof.Physics.QFT.FreeField.CutWedgeRelativeEntropy
 import PhysProof.Physics.Gravity.PositiveSurfaceFactor
+import PhysProof.Foundations.ItFromBit.ManyQubitsFromBalls
+import PhysProof.Physics.CondensedMatter.FermionicFockEntropyBridge
+import PhysProof.Physics.Gravity.EntropyAreaControls
+import PhysProof.Physics.Gravity.EntropyToGravityEndToEndChain
+import PhysProof.Physics.QFT.FreeField.NormalOrderedStressTensor
+import PhysProof.Physics.QuantumGravity.Extremal5DBlackHoleCounting
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 370 root headlines (409 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 376 root headlines (415 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
 
 set_option linter.style.longLine false
 
@@ -2850,6 +2856,48 @@ headline_scope PhysProof.Pregeometry.CurvedDiamondMeanAction2D.expected_benincas
   (axioms := [])
   (not_verified := "Single samples, which vary, and 4D. In 2D the total curvature depends on the four corners only, so it contains no gravity.")
 
+headline_scope PhysProof.EntropyAreaControls.wald_entropy_shift_pointwise_and_equiv
+  (pillar := "gravity-holography")
+  (source := "After Wald (1993), Jacobson (1995): with the improved energy tensor, entropy and area balance exactly if Einstein’s linear equation holds, once area/4G gets Wald’s extra term")
+  (grade := special_case "weak gravity on flat 4D, free scalar field, coherent")
+  (axioms := [])
+  (not_verified := "Which energy tensor is right, that area with this term counts as entropy, and 1/4G. The wave ignores the metric change.")
+
+headline_scope PhysProof.QuantumGravity.Extremal5DBlackHoleCounting.microstate_matches_5D_horizonArea_div_fourG5
+  (pillar := "gravity-holography")
+  (source := "Strominger and Vafa (1996): for one kind of black hole in 5D, the logarithm of the number of string states divided by area/4G tends to 1 for large momentum N")
+  (grade := special_case "one kind of extremal 5D black hole, momentum N → ∞")
+  (axioms := [])
+  (not_verified := "The counting formula and the radii for given charges are taken from string theory. Whether nature has such black holes, and all other black holes.")
+
+headline_scope PhysProof.Physics.QFT.FreeField.NormalOrderedStressTensor.normalOrderedStressAvg_eq_classicalWaveStressEnergy
+  (pillar := "qft-gauge-geometry")
+  (source := "Textbook normal ordering: in a coherent state the mean of the quantum energy tensor is the energy tensor of the classical wave, at every point")
+  (grade := special_case "free scalar field, mass > 0, flat 4D, coherent states")
+  (axioms := [])
+  (not_verified := "Other states: for sums of coherent states the mean energy density can be negative. Interacting fields and curved spacetime.")
+
+headline_scope PhysProof.Physics.CondensedMatter.FermionicFockEntropyBridge.gapped_free_fermion_box_area_law_uniform_vonNeumann
+  (pillar := "many-body-condensed")
+  (source := "Peschel (2003), Wolf (2006): with a gap, the entropy of a part of a box lattice of free fermions is at most a constant times its boundary, for every lattice size")
+  (grade := special_case "free hopping on finite box lattices, finite range, a gap")
+  (axioms := [])
+  (not_verified := "Interacting particles and infinite lattices. The constant depends on the model and is not 1/4. Without a gap the bound fails in one dimension.")
+
+headline_scope PhysProof.ItFromBit.closure_ntable_eq_relabeled_nQubitTables
+  (pillar := "quantum-info")
+  (source := "De la Torre et al. (2012): n 3-balls read by parts, with all local turns, where every two interact, have the states of n qubits, up to closure and mirroring parts")
+  (grade := clauses "n 3-balls read by parts, all turns, each pair interacts")
+  (axioms := [])
+  (not_verified := "Systems with more than two levels, and why nature obeys the conditions. One is: given answers on the other parts, a part is in a ball state.")
+
+headline_scope PhysProof.EntropyToGravityEndToEndChain.coherent_balance_end_to_end_chain
+  (pillar := "gravity-holography")
+  (source := "After Jacobson (1995): if relative entropy and area/4G balance on every wedge, weak gravity obeys Einstein’s linear equation and the wave equation, with the wave as source")
+  (grade := special_case "weak gravity, one free wave, three named assumptions")
+  (axioms := [])
+  (not_verified := "The balance, 1/4G, the flat background and the gauge are assumed. Newton’s law at rest starts from a balance for given matter, not from entropy.")
+
 headline_scope PhysProof.ItFromBit.closure_table_eq_twoQubit_or_partialTranspose
   (pillar := "quantum-info")
   (source := "De la Torre et al. (2012), for pairs: two 3-balls read by parts, with all local turns and one interaction, have the states of two qubits or their mirror image, up to closure")
@@ -3059,7 +3107,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_of_axiom
   (grade := whole)
   (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
 
-assert_headline_scope_count 370
+assert_headline_scope_count 376
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

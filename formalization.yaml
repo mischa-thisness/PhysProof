@@ -2566,4 +2566,34 @@ alignment:
       module: PhysProof.Physics.Gravity.PositiveSurfaceFactor
       status: clauses
       note: "PP-0498; gravity-holography; limited cells, quantum rules, alike places+axes, fading"
+    - source: "After Wald (1993), Jacobson (1995): with the improved energy tensor, entropy and area balance exactly if Einstein’s linear equation holds, once area/4G gets Wald’s extra term"
+      lean: PhysProof.EntropyAreaControls.wald_entropy_shift_pointwise_and_equiv
+      module: PhysProof.Physics.Gravity.EntropyAreaControls
+      status: special_case
+      note: "PP-0483; gravity-holography; weak gravity on flat 4D, free scalar field, coherent"
+    - source: "Strominger and Vafa (1996): for one kind of black hole in 5D, the logarithm of the number of string states divided by area/4G tends to 1 for large momentum N"
+      lean: PhysProof.QuantumGravity.Extremal5DBlackHoleCounting.microstate_matches_5D_horizonArea_div_fourG5
+      module: PhysProof.Physics.QuantumGravity.Extremal5DBlackHoleCounting
+      status: special_case
+      note: "PP-0484; gravity-holography; one kind of extremal 5D black hole, momentum N → ∞"
+    - source: "Textbook normal ordering: in a coherent state the mean of the quantum energy tensor is the energy tensor of the classical wave, at every point"
+      lean: PhysProof.Physics.QFT.FreeField.NormalOrderedStressTensor.normalOrderedStressAvg_eq_classicalWaveStressEnergy
+      module: PhysProof.Physics.QFT.FreeField.NormalOrderedStressTensor
+      status: special_case
+      note: "PP-0485; qft-gauge-geometry; free scalar field, mass > 0, flat 4D, coherent states"
+    - source: "Peschel (2003), Wolf (2006): with a gap, the entropy of a part of a box lattice of free fermions is at most a constant times its boundary, for every lattice size"
+      lean: PhysProof.Physics.CondensedMatter.FermionicFockEntropyBridge.gapped_free_fermion_box_area_law_uniform_vonNeumann
+      module: PhysProof.Physics.CondensedMatter.FermionicFockEntropyBridge
+      status: special_case
+      note: "PP-0486; many-body-condensed; free hopping on finite box lattices, finite range, a gap"
+    - source: "De la Torre et al. (2012): n 3-balls read by parts, with all local turns, where every two interact, have the states of n qubits, up to closure and mirroring parts"
+      lean: PhysProof.ItFromBit.closure_ntable_eq_relabeled_nQubitTables
+      module: PhysProof.Foundations.ItFromBit.ManyQubitsFromBalls
+      status: clauses
+      note: "PP-0487; quantum-info; n 3-balls read by parts, all turns, each pair interacts"
+    - source: "After Jacobson (1995): if relative entropy and area/4G balance on every wedge, weak gravity obeys Einstein’s linear equation and the wave equation, with the wave as source"
+      lean: PhysProof.EntropyToGravityEndToEndChain.coherent_balance_end_to_end_chain
+      module: PhysProof.Physics.Gravity.EntropyToGravityEndToEndChain
+      status: special_case
+      note: "PP-0488; gravity-holography; weak gravity, one free wave, three named assumptions"
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), and vendored openai/math OAIMath unification cones (8,185 files across 41 cones, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."
