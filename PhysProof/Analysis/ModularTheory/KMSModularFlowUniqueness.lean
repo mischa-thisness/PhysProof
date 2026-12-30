@@ -5,7 +5,7 @@ import Mathlib.Util.AssertNoSorry
 import PhysProof.Analysis.ModularTheory.StoneBridge
 import PhysProof.Physics.QFT.FreeField.BisognanoWichmannFreeScalar
 
-/-! KMS Modular Flow Uniqueness — Uniqueness of β-KMS unitary flows for cyclic states and the 4D m > 0 free-scalar wedge boost; requires vector invariance and (for unbounded modular spectrum) algebra invariance. -/
+/-! KMS Modular Flow Uniqueness — Uniqueness of β > 0 KMS unitary groups for StandardModularData and the 4D m > 0 free-scalar wedge boost; requires vector invariance, group law, and (without bounded spectrum/strip) algebra invariance. -/
 
 namespace PhysProof.Analysis.ModularTheory.KMSModularFlowUniqueness
 
@@ -76,8 +76,6 @@ def tracialTwoLevelModularData : StandardModularData (HS (Fin 2)) :=
 end Definitions
 
 section PrivateHelpers
-
-variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
 private def unitIntervalComplex : Set ℂ :=
   Complex.ofReal '' Icc (0 : ℝ) 1
@@ -246,6 +244,7 @@ private def compactPullbackOnUnitInterval (c : ℝ) (hc : 0 < c)
       exact hca.congr hev.symm
 
 private theorem realSpectralCalculus_eq_of_eq_on_resolvent
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     (D₁ D₂ : RealSpectralCalculus H)
     (heq : D₁.calculus (modularResolvent 0) = D₂.calculus (modularResolvent 0)) :
     ∀ f : BoundedContinuousFunction ℝ ℂ, D₁.calculus f = D₂.calculus f := by
@@ -303,33 +302,45 @@ private theorem realSpectralCalculus_eq_of_eq_on_resolvent
       rw [map_mul]; rfl
     _ = D₂.calculus f (D₁.calculus g k) := by rw [hcompact g hg]
 
-private theorem jConjugate_one (S : StandardModularData H) :
+private theorem jConjugate_one
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (S : StandardModularData H) :
     S.jConjugate 1 = 1 := by
   ext x
   change S.J (S.J x) = x
   exact S.conjugation x
 
-private theorem jConjugate_zero (S : StandardModularData H) :
+private theorem jConjugate_zero
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (S : StandardModularData H) :
     S.jConjugate 0 = 0 := by
   ext x; simp [S.jConjugate_apply]
 
-private theorem jConjugate_add (S : StandardModularData H) (a b : H →L[ℂ] H) :
+private theorem jConjugate_add
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (S : StandardModularData H) (a b : H →L[ℂ] H) :
     S.jConjugate (a + b) = S.jConjugate a + S.jConjugate b := by
   ext x; simp [S.jConjugate_apply, map_add]
 
-private theorem jConjugate_mul (S : StandardModularData H) (a b : H →L[ℂ] H) :
+private theorem jConjugate_mul
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (S : StandardModularData H) (a b : H →L[ℂ] H) :
     S.jConjugate (a * b) = S.jConjugate a * S.jConjugate b := by
   ext x
   change S.J (a (b (S.J x))) = S.J (a (S.J (S.J (b (S.J x)))))
   rw [S.conjugation]
 
-private theorem jConjugate_smul (S : StandardModularData H) (c : ℂ) (a : H →L[ℂ] H) :
+private theorem jConjugate_smul
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (S : StandardModularData H) (c : ℂ) (a : H →L[ℂ] H) :
     S.jConjugate (c • a) = (starRingEnd ℂ c) • S.jConjugate a := by
   ext x
   change S.J (c • a (S.J x)) = (starRingEnd ℂ c) • S.J (a (S.J x))
   exact map_smulₛₗ S.J c (a (S.J x))
 
-private theorem jConjugate_star (S : StandardModularData H) (a : H →L[ℂ] H) :
+private theorem jConjugate_star
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (S : StandardModularData H) (a : H →L[ℂ] H) :
     S.jConjugate (star a) = star (S.jConjugate a) := by
   ext x
   apply ext_inner_left ℂ
@@ -347,7 +358,9 @@ private theorem jConjugate_star (S : StandardModularData H) (a : H →L[ℂ] H) 
     exact h
   rw [h1, h2, ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_left]
 
-private theorem jConjugate_norm (S : StandardModularData H) (a : H →L[ℂ] H) :
+private theorem jConjugate_norm
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (S : StandardModularData H) (a : H →L[ℂ] H) :
     ‖S.jConjugate a‖ = ‖a‖ := by
   have hle (T : H →L[ℂ] H) : ‖S.jConjugate T‖ ≤ ‖T‖ := by
     refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg T) fun x => ?_
@@ -355,7 +368,9 @@ private theorem jConjugate_norm (S : StandardModularData H) (a : H →L[ℂ] H) 
     simpa only [S.J.norm_map] using T.le_opNorm (S.J x)
   exact le_antisymm (hle a) (by simpa only [S.jConjugate_involutive] using hle (S.jConjugate a))
 
-private theorem jConjugate_continuous (S : StandardModularData H) :
+private theorem jConjugate_continuous
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (S : StandardModularData H) :
     Continuous S.jConjugate := by
   have hdist : ∀ a b : H →L[ℂ] H, dist (S.jConjugate a) (S.jConjugate b) = dist a b := by
     intro a b
@@ -370,7 +385,9 @@ private def negateBCF (f : BoundedContinuousFunction ℝ ℂ) : BoundedContinuou
     (fun u => f (-u)) (f.continuous.comp continuous_neg)
     ‖f‖ (fun u => f.norm_coe_le_norm (-u))
 
-private theorem standardModularData_J_comm_unitary (S : StandardModularData H)
+private theorem standardModularData_J_comm_unitary
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (S : StandardModularData H)
     (t : ℝ) (x : H) :
     S.J (S.D.unitary t x) = S.D.unitary t (S.J x) := by
   haveI : CompactSpace unitIntervalComplex := isCompact_iff_compactSpace.mp
@@ -583,7 +600,9 @@ private theorem laplaceBCF_mem (u : ℝ) : laplaceBCF u ∈ laplaceCircle := by
   have hnpos : ‖(1 : ℂ) - Complex.I * (u : ℂ)‖ ≠ 0 := norm_ne_zero_iff.mpr hne
   field_simp [hnpos]
 
-private theorem calculus_laplaceBCF_eq_integral (D : RealSpectralCalculus H) (x : H) :
+private theorem calculus_laplaceBCF_eq_integral
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (D : RealSpectralCalculus H) (x : H) :
     D.calculus laplaceBCF x =
       ∫ t in Ioi (0 : ℝ), (Real.exp (-t) : ℂ) • D.unitary t x := by
   have hint_x (v : H) : IntegrableOn (fun t : ℝ => (Real.exp (-t) : ℂ) • D.unitary t v)
@@ -680,6 +699,7 @@ private theorem calculus_laplaceBCF_eq_integral (D : RealSpectralCalculus H) (x 
   rfl
 
 private theorem realSpectralCalculus_eq_of_unitary_eq
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     (D₁ D₂ : RealSpectralCalculus H)
     (hU : ∀ t : ℝ, D₁.unitary t = D₂.unitary t) :
     ∀ f : BoundedContinuousFunction ℝ ℂ, D₁.calculus f = D₂.calculus f := by
@@ -800,7 +820,9 @@ private theorem realSpectralCalculus_eq_of_unitary_eq
     _ = D₂.calculus f (D₂.calculus g k) := by rw [map_mul]; rfl
     _ = D₂.calculus f (D₁.calculus g k) := by rw [hcompact g hg]
 
-private theorem modularResolvent_zero_of_two_halfGraph (D : RealSpectralCalculus H)
+private theorem modularResolvent_zero_of_two_halfGraph
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (D : RealSpectralCalculus H)
     {u q w : H} (huq : (u, q) ∈ D.halfGraph) (hqw : (q, w) ∈ D.halfGraph) :
     D.calculus (modularResolvent 0) (u + w) = u := by
   have h1 : D.calculus halfResolvent (u + q) = u := (D.halfGraph_iff_resolvent u q).mp huq
@@ -881,7 +903,9 @@ private theorem modularResolvent_zero_of_two_halfGraph (D : RealSpectralCalculus
   rw [hL, hR] at hmul
   exact hmul.symm
 
-private def rescaledUnitaryGroup (G : StronglyContUnitaryGroup H) (c : ℝ) :
+private def rescaledUnitaryGroup
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (G : StronglyContUnitaryGroup H) (c : ℝ) :
     StronglyContUnitaryGroup H where
   U t := G.U (c * t)
   map_zero := by simp [G.map_zero]
@@ -890,17 +914,23 @@ private def rescaledUnitaryGroup (G : StronglyContUnitaryGroup H) (c : ℝ) :
     rw [h, G.map_add]
   strong_continuity x := (G.strong_continuity x).comp (continuous_const.mul continuous_id)
 
-private theorem unitaryGroup_neg_comp (G : StronglyContUnitaryGroup H) (s : ℝ) :
+private theorem unitaryGroup_neg_comp
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (G : StronglyContUnitaryGroup H) (s : ℝ) :
     (G.U s).toClm * (G.U (-s)).toClm = 1 := by
   change (G.U s).toClm.comp (G.U (-s)).toClm = ContinuousLinearMap.id ℂ H
   rw [← G.map_add, add_neg_cancel, G.map_zero]; rfl
 
-private theorem unitaryGroup_comp_neg (G : StronglyContUnitaryGroup H) (s : ℝ) :
+private theorem unitaryGroup_comp_neg
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (G : StronglyContUnitaryGroup H) (s : ℝ) :
     (G.U (-s)).toClm * (G.U s).toClm = 1 := by
   change (G.U (-s)).toClm.comp (G.U s).toClm = ContinuousLinearMap.id ℂ H
   rw [← G.map_add, neg_add_cancel, G.map_zero]; rfl
 
-private theorem unitaryGroup_star (G : StronglyContUnitaryGroup H) (s : ℝ) :
+private theorem unitaryGroup_star
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (G : StronglyContUnitaryGroup H) (s : ℝ) :
     star (G.U s).toClm = (G.U (-s)).toClm := by
   refine ((ContinuousLinearMap.eq_adjoint_iff _ _).mpr fun x y => ?_).symm
   have h := (G.U s).inner_preserving ((G.U (-s)).toClm x) y
@@ -910,7 +940,9 @@ private theorem unitaryGroup_star (G : StronglyContUnitaryGroup H) (s : ℝ) :
   rw [h1] at h
   exact h.symm
 
-private theorem continuous_unitaryGroup_apply_varying (G : StronglyContUnitaryGroup H)
+private theorem continuous_unitaryGroup_apply_varying
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (G : StronglyContUnitaryGroup H)
     {F : ℝ → H} (hF : Continuous F) : Continuous (fun s => (G.U s).toClm (F s)) := by
   rw [continuous_iff_continuousAt]
   intro t
@@ -926,7 +958,9 @@ private theorem continuous_unitaryGroup_apply_varying (G : StronglyContUnitaryGr
   rw [hd] at ht
   linarith [h₁ (lt_of_lt_of_le hr (min_le_left _ _)), h₂ (lt_of_lt_of_le hr (min_le_right _ _))]
 
-private theorem continuous_conj_apply (G : StronglyContUnitaryGroup H) (b : H →L[ℂ] H) (x : H) :
+private theorem continuous_conj_apply
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (G : StronglyContUnitaryGroup H) (b : H →L[ℂ] H) (x : H) :
     Continuous (fun s : ℝ => (G.U s).toClm (b ((G.U (-s)).toClm x))) :=
   continuous_unitaryGroup_apply_varying G
     (b.continuous.comp ((G.strong_continuity x).comp continuous_neg))
@@ -954,7 +988,9 @@ private theorem integrable_norm_cexp_neg_sub_sq (z : ℂ) :
   rw [← Real.exp_add]
   congr 1
 
-private theorem integrable_smear_integrand (G : StronglyContUnitaryGroup H)
+private theorem integrable_smear_integrand
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (G : StronglyContUnitaryGroup H)
     (b : H →L[ℂ] H) (z : ℂ) (x : H) :
     Integrable (fun s : ℝ =>
       Complex.exp (-((s : ℂ) - z) ^ 2) • ((G.U s).toClm (b ((G.U (-s)).toClm x)))) := by
@@ -968,7 +1004,9 @@ private theorem integrable_smear_integrand (G : StronglyContUnitaryGroup H)
   refine mul_le_mul_of_nonneg_left ?_ (Real.exp_pos _).le
   simpa only [(G.U (-s)).norm_apply] using b.le_opNorm ((G.U (-s)).toClm x)
 
-private def smearOp (G : StronglyContUnitaryGroup H) (b : H →L[ℂ] H) (z : ℂ) : H →L[ℂ] H :=
+private def smearOp
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (G : StronglyContUnitaryGroup H) (b : H →L[ℂ] H) (z : ℂ) : H →L[ℂ] H :=
   LinearMap.mkContinuous
     { toFun := fun x =>
         ∫ s : ℝ, Complex.exp (-((s : ℂ) - z) ^ 2) • ((G.U s).toClm (b ((G.U (-s)).toClm x)))
@@ -1008,7 +1046,9 @@ private def smearOp (G : StronglyContUnitaryGroup H) (b : H →L[ℂ] H) (z : �
       rw [integral_mul_const, ← mul_assoc] at h2
       exact h2)
 
-private theorem smearOp_mem (M : VonNeumannAlgebra H) (G : StronglyContUnitaryGroup H)
+private theorem smearOp_mem
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (M : VonNeumannAlgebra H) (G : StronglyContUnitaryGroup H)
     (hpres : ∀ (s : ℝ) (a : H →L[ℂ] H), a ∈ M → (G.U s).toClm * a * (G.U (-s)).toClm ∈ M)
     {b : H →L[ℂ] H} (hb : b ∈ M) (z : ℂ) :
     smearOp G b z ∈ M := by
@@ -1029,7 +1069,9 @@ private theorem smearOp_mem (M : VonNeumannAlgebra H) (G : StronglyContUnitaryGr
     ((G.U s).toClm * b * (G.U (-s)).toClm) (hpres s b hb)
   exact (congrArg (fun T : H →L[ℂ] H => T x) hcomm).symm
 
-private theorem smearOp_real_eq (G : StronglyContUnitaryGroup H) (b : H →L[ℂ] H) (r : ℝ) :
+private theorem smearOp_real_eq
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (G : StronglyContUnitaryGroup H) (b : H →L[ℂ] H) (r : ℝ) :
     smearOp G b (r : ℂ) = (G.U r).toClm * smearOp G b 0 * (G.U (-r)).toClm := by
   ext x
   change ∫ s : ℝ, Complex.exp (-((s : ℂ) - (r : ℂ)) ^ 2) •
@@ -1051,7 +1093,9 @@ private theorem smearOp_real_eq (G : StronglyContUnitaryGroup H) (b : H →L[ℂ
   rw [h1, h2]
   rfl
 
-private theorem smearOp_inner_differentiable (G : StronglyContUnitaryGroup H)
+private theorem smearOp_inner_differentiable
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (G : StronglyContUnitaryGroup H)
     (b : H →L[ℂ] H) (v x : H) :
     Differentiable ℂ (fun z : ℂ => inner ℂ v (smearOp G b z x)) := by
   have heq : (fun z : ℂ => inner ℂ v (smearOp G b z x)) =
@@ -1241,7 +1285,9 @@ private theorem norm_expFun (t u : ℝ) : ‖expFun t u‖ = 1 := by
     simp [Complex.mul_re]
   rw [hre, Real.exp_zero]
 
-private theorem integral_offDiag_mul (E : BorelPVM H) (φ : ℝ → ℂ) (ψ : ℝ → ℝ → ℂ)
+private theorem integral_offDiag_mul
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (E : BorelPVM H) (φ : ℝ → ℂ) (ψ : ℝ → ℝ → ℂ)
     (x y : H) (c : ℂ) (g : ℝ → ℂ)
     (hint : ∀ v : H, Integrable (fun s : ℝ => φ s * ∫ u : ℝ, ψ s u ∂(BorelPVM.scalarPVMMeasureB E v)))
     (hfub : ∀ v : H, ∫ s : ℝ, φ s * (∫ u : ℝ, ψ s u ∂(BorelPVM.scalarPVMMeasureB E v)) =
@@ -1264,7 +1310,9 @@ private theorem integral_offDiag_mul (E : BorelPVM H) (φ : ℝ → ℂ) (ψ : �
   rw [hfub, hfub, hfub, hfub]
   ring
 
-private theorem smearOp_xi_eq_calculus [Nontrivial H] (G : StronglyContUnitaryGroup H)
+private theorem smearOp_xi_eq_calculus
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    [Nontrivial H] (G : StronglyContUnitaryGroup H)
     {β : ℝ} (hβ : 0 < β) {xi : H} (hfix : ∀ s : ℝ, (G.U s).toClm xi = xi)
     (b : H →L[ℂ] H) (z : ℂ) :
     let E := stoneSpectralPVMB (stonesEquivB.symm (rescaledUnitaryGroup G (-β)))
@@ -1349,7 +1397,9 @@ private theorem smearOp_xi_eq_calculus [Nontrivial H] (G : StronglyContUnitaryGr
     integral_offDiag_mul E (fun s => Complex.exp (-((s : ℂ) - z) ^ 2))
       (fun s => expFun (-s / β)) w (b xi) 1 (gaussShiftBCF β hβ z) hint_sc hfub
 
-private theorem proj_Icc_tendsto_self_aux (E : BorelPVM H) (x : H) :
+private theorem proj_Icc_tendsto_self_aux
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (E : BorelPVM H) (x : H) :
     Tendsto (fun n : ℕ => (E.proj (Icc (-(n : ℝ)) n) measurableSet_Icc).toClm x)
       atTop (𝓝 x) := by
   have h := BorelPVM.offDiagOpB_tendsto_strong E
@@ -1529,7 +1579,9 @@ private def boundedSpecPsi (β ε : ℝ) (hβ : 0 < β) (hε : 0 < ε) : Bounded
       rw [Complex.norm_real, Real.norm_of_nonneg (Real.exp_pos _).le]
       exact boundedSpecPsi_exp_le β ε hβ hε u)
 
-private theorem boundedSpec_bot_integral [Nontrivial H]
+private theorem boundedSpec_bot_integral
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    [Nontrivial H]
     (G : StronglyContUnitaryGroup H) {β : ℝ} (hβ : 0 < β) {xi : H}
     (hfix : ∀ s : ℝ, (G.U s).toClm xi = xi) (ε : ℝ) (hε : 0 < ε)
     (a b : H →L[ℂ] H) :
@@ -1649,7 +1701,9 @@ private theorem boundedSpec_bot_integral [Nontrivial H]
     (fun s => expFun (-s / β)) ((star a) xi) (b xi)
     ((Real.sqrt (Real.pi / ε) : ℝ) : ℂ) (boundedSpecPhi β ε hβ hε) hint_sc hfub
 
-private theorem boundedSpec_top_integral [Nontrivial H]
+private theorem boundedSpec_top_integral
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    [Nontrivial H]
     (G : StronglyContUnitaryGroup H) {β : ℝ} (hβ : 0 < β) {xi : H}
     (hfix : ∀ s : ℝ, (G.U s).toClm xi = xi) (ε : ℝ) (hε : 0 < ε)
     (a b : H →L[ℂ] H) :
@@ -1788,7 +1842,9 @@ private theorem boundedSpec_top_integral [Nontrivial H]
     (fun s => expFun (s / β)) ((star b) xi) (a xi)
     ((Real.sqrt (Real.pi / ε) : ℝ) : ℂ) (boundedSpecPsi β ε hβ hε) hint_sc hfub
 
-private theorem boundedSpec_gaussian_id [Nontrivial H]
+private theorem boundedSpec_gaussian_id
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    [Nontrivial H]
     (M : VonNeumannAlgebra H) (xi : H) (G : StronglyContUnitaryGroup H)
     {β : ℝ} (hβ : 0 < β) (hfix : ∀ s : ℝ, (G.U s).toClm xi = xi)
     (hkms : SatisfiesBoundedKMSStrip M xi G.U β)
@@ -2970,6 +3026,522 @@ theorem wedge_kms_unruh_flow_iff_boost (m : ℝ) (hm : 0 < m)
 
 end WedgeCorollaries
 
+section WitnessHelpers
+
+private def trivialUnitaryGroup (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [CompleteSpace H] : StronglyContUnitaryGroup H where
+  U _ := UnitaryOp.one
+  map_zero := rfl
+  map_add _ _ := by ext x; rfl
+  strong_continuity _ := continuous_const
+
+private def phaseTwistOp
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (s : ℝ) (U : UnitaryOp H) : UnitaryOp H where
+  toClm := Complex.exp ((s : ℂ) * Complex.I) • U.toClm
+  inner_preserving x y := by
+    change inner ℂ (Complex.exp ((s : ℂ) * Complex.I) • U.toClm x)
+        (Complex.exp ((s : ℂ) * Complex.I) • U.toClm y) = inner ℂ x y
+    rw [inner_smul_left, inner_smul_right, U.inner_preserving, ← mul_assoc]
+    have hconj : starRingEnd ℂ (Complex.exp ((s : ℂ) * Complex.I)) =
+        Complex.exp (-((s : ℂ) * Complex.I)) := by
+      rw [← Complex.exp_conj]
+      congr 1
+      simp only [map_mul, Complex.conj_ofReal, Complex.conj_I, mul_neg]
+    rw [hconj, ← Complex.exp_add, neg_add_cancel, Complex.exp_zero, one_mul]
+  surjective y := by
+    obtain ⟨x, hx⟩ := U.surjective (Complex.exp (-((s : ℂ) * Complex.I)) • y)
+    refine ⟨x, ?_⟩
+    change Complex.exp ((s : ℂ) * Complex.I) • U.toClm x = y
+    rw [hx, smul_smul, ← Complex.exp_add, add_neg_cancel, Complex.exp_zero, one_smul]
+
+private def phaseTwistGroup
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (G : StronglyContUnitaryGroup H) : StronglyContUnitaryGroup H where
+  U s := phaseTwistOp s (G.U s)
+  map_zero := by
+    apply UnitaryOp.ext'
+    ext x
+    change Complex.exp (((0 : ℝ) : ℂ) * Complex.I) • (G.U 0).toClm x = x
+    rw [G.map_zero, Complex.ofReal_zero, zero_mul, Complex.exp_zero, one_smul]
+    rfl
+  map_add s t := by
+    ext x
+    change Complex.exp (((s + t : ℝ) : ℂ) * Complex.I) • (G.U (s + t)).toClm x =
+      Complex.exp ((s : ℂ) * Complex.I) •
+        (G.U s).toClm (Complex.exp ((t : ℂ) * Complex.I) • (G.U t).toClm x)
+    rw [G.map_add, ContinuousLinearMap.comp_apply, map_smul, smul_smul, ← Complex.exp_add]
+    congr 2
+    push_cast
+    ring
+  strong_continuity x :=
+    (by fun_prop : Continuous fun s : ℝ => Complex.exp ((s : ℂ) * Complex.I)).smul
+      (G.strong_continuity x)
+
+private theorem phaseTwistGroup_conj
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (G : StronglyContUnitaryGroup H) (s : ℝ) (a : H →L[ℂ] H) :
+    ((phaseTwistGroup G).U s).toClm * a * ((phaseTwistGroup G).U (-s)).toClm =
+      (G.U s).toClm * a * (G.U (-s)).toClm := by
+  ext x
+  change Complex.exp ((s : ℂ) * Complex.I) •
+      (G.U s).toClm (a (Complex.exp (((-s : ℝ) : ℂ) * Complex.I) • (G.U (-s)).toClm x)) =
+    (G.U s).toClm (a ((G.U (-s)).toClm x))
+  rw [map_smul, map_smul, smul_smul, ← Complex.exp_add]
+  have h0 : (s : ℂ) * Complex.I + ((-s : ℝ) : ℂ) * Complex.I = 0 := by push_cast; ring
+  rw [h0, Complex.exp_zero, one_smul]
+
+private theorem neg_self_ne_of_norm_one
+    {H : Type*} [NormedAddCommGroup H] [NormedSpace ℂ H]
+    {x : H} (hx : ‖x‖ = 1) : -x ≠ x := by
+  intro h
+  have h2 : (2 : ℂ) • x = 0 := by
+    rw [two_smul]
+    exact eq_neg_iff_add_eq_zero.mp h.symm
+  have hx0 : x = 0 := (smul_eq_zero.mp h2).resolve_left (by norm_num)
+  rw [hx0, norm_zero] at hx
+  norm_num at hx
+
+private theorem twoLevel_logRatio_01 :
+    logRatio (![1 / 4, 3 / 4] : Fin 2 → ℝ) (0, 1) = -Real.log 3 := by
+  change Real.log (1 / 4 : ℝ) - Real.log (3 / 4 : ℝ) = -Real.log 3
+  rw [← Real.log_div (by norm_num) (by norm_num)]
+  have h : (1 / 4 : ℝ) / (3 / 4 : ℝ) = (3 : ℝ)⁻¹ := by norm_num
+  rw [h, Real.log_inv]
+
+private theorem twoLevel_logRatio_10 :
+    logRatio (![1 / 4, 3 / 4] : Fin 2 → ℝ) (1, 0) = Real.log 3 := by
+  change Real.log (3 / 4 : ℝ) - Real.log (1 / 4 : ℝ) = Real.log 3
+  rw [← Real.log_div (by norm_num) (by norm_num)]
+  have h : (3 / 4 : ℝ) / (1 / 4 : ℝ) = 3 := by norm_num
+  rw [h]
+
+private theorem one_mul_a_mul_one
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (a : H →L[ℂ] H) :
+    UnitaryOp.one.toClm * a * UnitaryOp.one.toClm = a := by
+  ext x; rfl
+
+private theorem eSingle_apply (i j : Fin 2) (c : ℂ) :
+    (EuclideanSpace.single i c : EuclideanSpace ℂ (Fin 2)) j = if j = i then c else 0 := by
+  simp [EuclideanSpace.single, Pi.single_apply]
+
+private theorem eSingle_norm (i : Fin 2) :
+    ‖(EuclideanSpace.single i (1 : ℂ) : EuclideanSpace ℂ (Fin 2))‖ = 1 := by
+  rw [EuclideanSpace.norm_eq, Fin.sum_univ_two]
+  fin_cases i <;> simp [eSingle_apply]
+
+private theorem leftMulOp_mul (A B : Matrix (Fin 2) (Fin 2) ℂ) :
+    leftMulOp A * leftMulOp B = leftMulOp (A * B) := by
+  ext v ⟨i, j⟩
+  change (A * (B * toMat v)) i j = ((A * B) * toMat v) i j
+  rw [Matrix.mul_assoc]
+
+private theorem twoLevel_logRatio_mem (p : Fin 2 × Fin 2) :
+    logRatio (![1 / 4, 3 / 4] : Fin 2 → ℝ) p ∈ Icc (-Real.log 3) (Real.log 3) := by
+  have hlog3 : 0 < Real.log 3 := Real.log_pos (by norm_num)
+  rcases p with ⟨i, j⟩
+  fin_cases i <;> fin_cases j <;> dsimp only
+  · have h0 : logRatio (![1 / 4, 3 / 4] : Fin 2 → ℝ) (0, 0) = 0 := sub_self _
+    change logRatio (![1 / 4, 3 / 4] : Fin 2 → ℝ) (0, 0) ∈ _
+    rw [h0]; exact ⟨by linarith, hlog3.le⟩
+  · change logRatio (![1 / 4, 3 / 4] : Fin 2 → ℝ) (0, 1) ∈ _
+    rw [twoLevel_logRatio_01]; exact ⟨le_rfl, by linarith⟩
+  · change logRatio (![1 / 4, 3 / 4] : Fin 2 → ℝ) (1, 0) ∈ _
+    rw [twoLevel_logRatio_10]; exact ⟨by linarith, le_rfl⟩
+  · have h0 : logRatio (![1 / 4, 3 / 4] : Fin 2 → ℝ) (1, 1) = 0 := sub_self _
+    change logRatio (![1 / 4, 3 / 4] : Fin 2 → ℝ) (1, 1) ∈ _
+    rw [h0]; exact ⟨by linarith, hlog3.le⟩
+
+private theorem twoLevel_unitary_E01 (t : ℝ) :
+    (twoLevelModularData.D.unitary t (ofMat (Matrix.single (0 : Fin 2) 1 (1 : ℂ)))) (0, 1) =
+      Complex.exp (((t * (-Real.log 3) : ℝ) : ℂ) * Complex.I) := by
+  change spectralCharacter t (logRatio (![1 / 4, 3 / 4] : Fin 2 → ℝ) (0, 1)) *
+      (Matrix.single (0 : Fin 2) 1 (1 : ℂ) 0 1) = _
+  rw [twoLevel_logRatio_01, Matrix.single_apply_same, mul_one]
+  rfl
+
+private def fin2Elem (i j : Fin 2) :
+    EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2) :=
+  ({ toFun := fun v => v j • EuclideanSpace.single i (1 : ℂ)
+     map_add' := fun u v => by simp [add_smul]
+     map_smul' := fun c v => by simp [mul_smul] } :
+    EuclideanSpace ℂ (Fin 2) →ₗ[ℂ] EuclideanSpace ℂ (Fin 2)).toContinuousLinearMap
+
+private theorem mem_fullCommutant_iff_scalar
+    (a : EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2)) :
+    a ∈ (fullOperatorAlgebra : VonNeumannAlgebra (EuclideanSpace ℂ (Fin 2))).commutant ↔
+      ∃ c : ℂ, a = c • 1 := by
+  rw [VonNeumannAlgebra.mem_commutant_iff]
+  constructor
+  · intro ha
+    let e0 : EuclideanSpace ℂ (Fin 2) := EuclideanSpace.single 0 (1 : ℂ)
+    let e1 : EuclideanSpace ℂ (Fin 2) := EuclideanSpace.single 1 (1 : ℂ)
+    let c : ℂ := (a e0) 0
+    refine ⟨c, ContinuousLinearMap.ext fun v => ?_⟩
+    have h00 := congrArg (fun T : EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2) =>
+      T e0) (ha (fin2Elem 0 0) trivial)
+    have hae0 : a e0 = c • e0 := by
+      have h1 : fin2Elem 0 0 e0 = e0 := by
+        change (e0 0) • e0 = e0
+        simp [e0, eSingle_apply]
+      have h2 : fin2Elem 0 0 (a e0) = c • e0 := rfl
+      change fin2Elem 0 0 (a e0) = a (fin2Elem 0 0 e0) at h00
+      rw [h1, h2] at h00
+      exact h00.symm
+    have h10 := congrArg (fun T : EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2) =>
+      T e0) (ha (fin2Elem 1 0) trivial)
+    have hae1 : a e1 = c • e1 := by
+      have h1 : fin2Elem 1 0 e0 = e1 := by
+        change (e0 0) • e1 = e1
+        simp [e0, eSingle_apply]
+      have h2 : fin2Elem 1 0 (a e0) = c • e1 := rfl
+      change fin2Elem 1 0 (a e0) = a (fin2Elem 1 0 e0) at h10
+      rw [h1, h2] at h10
+      exact h10.symm
+    have hv : v = v 0 • e0 + v 1 • e1 := by
+      ext i
+      fin_cases i <;> simp [e0, e1, eSingle_apply]
+    conv_lhs => rw [hv]
+    rw [map_add, map_smul, map_smul, hae0, hae1, smul_comm (v 0) c, smul_comm (v 1) c,
+      ← smul_add, ← hv]
+    rfl
+  · rintro ⟨c, rfl⟩ b _
+    refine ContinuousLinearMap.ext fun v => ?_
+    change b (c • v) = c • b v
+    exact map_smul b c v
+
+private def fin2PhaseGroup : StronglyContUnitaryGroup (EuclideanSpace ℂ (Fin 2)) where
+  U s :=
+    { toClm :=
+        ({ toFun := fun v =>
+             (WithLp.equiv 2 (Fin 2 → ℂ)).symm
+               (fun i => if i = 0 then v 0 else Complex.exp ((s : ℂ) * Complex.I) * v 1)
+           map_add' := fun u v => by
+             ext i; fin_cases i <;> simp [mul_add]
+           map_smul' := fun c v => by
+             ext i; fin_cases i <;> simp [mul_left_comm] } :
+          EuclideanSpace ℂ (Fin 2) →ₗ[ℂ] EuclideanSpace ℂ (Fin 2)).toContinuousLinearMap
+      inner_preserving := fun x y => by
+        change inner ℂ
+            ((WithLp.equiv 2 (Fin 2 → ℂ)).symm
+              (fun i => if i = 0 then x 0 else Complex.exp ((s : ℂ) * Complex.I) * x 1))
+            ((WithLp.equiv 2 (Fin 2 → ℂ)).symm
+              (fun i => if i = 0 then y 0 else Complex.exp ((s : ℂ) * Complex.I) * y 1)) =
+          inner ℂ x y
+        simp only [PiLp.inner_apply, Fin.sum_univ_two, RCLike.inner_apply]
+        change y 0 * starRingEnd ℂ (x 0) +
+            (Complex.exp ((s : ℂ) * Complex.I) * y 1) *
+              starRingEnd ℂ (Complex.exp ((s : ℂ) * Complex.I) * x 1) =
+          y 0 * starRingEnd ℂ (x 0) + y 1 * starRingEnd ℂ (x 1)
+        congr 1
+        rw [map_mul]
+        have hconj : starRingEnd ℂ (Complex.exp ((s : ℂ) * Complex.I)) =
+            Complex.exp (-((s : ℂ) * Complex.I)) := by
+          rw [← Complex.exp_conj]; congr 1
+          simp only [map_mul, Complex.conj_ofReal, Complex.conj_I, mul_neg]
+        have h1 : Complex.exp ((s : ℂ) * Complex.I) *
+            starRingEnd ℂ (Complex.exp ((s : ℂ) * Complex.I)) = 1 := by
+          rw [hconj, ← Complex.exp_add, add_neg_cancel, Complex.exp_zero]
+        calc
+          (Complex.exp ((s : ℂ) * Complex.I) * y 1) *
+              (starRingEnd ℂ (Complex.exp ((s : ℂ) * Complex.I)) * starRingEnd ℂ (x 1)) =
+            (Complex.exp ((s : ℂ) * Complex.I) *
+              starRingEnd ℂ (Complex.exp ((s : ℂ) * Complex.I))) *
+              (y 1 * starRingEnd ℂ (x 1)) := by ring
+          _ = y 1 * starRingEnd ℂ (x 1) := by rw [h1, one_mul]
+      surjective := fun y => by
+        refine ⟨(WithLp.equiv 2 (Fin 2 → ℂ)).symm
+          (fun i => if i = 0 then y 0 else Complex.exp (-((s : ℂ) * Complex.I)) * y 1), ?_⟩
+        ext i
+        fin_cases i
+        · rfl
+        · change Complex.exp ((s : ℂ) * Complex.I) *
+              (Complex.exp (-((s : ℂ) * Complex.I)) * y 1) = y 1
+          rw [← mul_assoc, ← Complex.exp_add, add_neg_cancel, Complex.exp_zero, one_mul] }
+  map_zero := by
+    apply UnitaryOp.ext'
+    ext v i
+    fin_cases i
+    · rfl
+    · change Complex.exp (((0 : ℝ) : ℂ) * Complex.I) * v 1 = v 1
+      simp
+  map_add s t := by
+    ext v i
+    fin_cases i
+    · rfl
+    · change Complex.exp (((s + t : ℝ) : ℂ) * Complex.I) * v 1 =
+        Complex.exp ((s : ℂ) * Complex.I) * (Complex.exp ((t : ℂ) * Complex.I) * v 1)
+      rw [← mul_assoc, ← Complex.exp_add]
+      congr 2; push_cast; ring
+  strong_continuity x := by
+    rw [continuous_iff_continuousAt]
+    intro t
+    have hcoord : ∀ i : Fin 2, Continuous (fun s : ℝ =>
+        (if i = 0 then x 0 else Complex.exp ((s : ℂ) * Complex.I) * x 1)) := fun i => by
+      fin_cases i
+      · exact continuous_const
+      · change Continuous (fun s : ℝ => Complex.exp ((s : ℂ) * Complex.I) * x 1)
+        fun_prop
+    exact ((PiLp.continuous_toLp 2 (fun _ : Fin 2 => ℂ)).comp (continuous_pi hcoord)).continuousAt
+
+private def diagPhaseMat (θ : ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=
+  Matrix.diagonal (![(1 : ℂ), Complex.exp (θ * Complex.I)])
+
+private theorem diagPhaseMat_mul (θ₁ θ₂ : ℂ) :
+    diagPhaseMat θ₁ * diagPhaseMat θ₂ = diagPhaseMat (θ₁ + θ₂) := by
+  unfold diagPhaseMat
+  rw [Matrix.diagonal_mul_diagonal]
+  congr 1
+  funext i
+  fin_cases i
+  · simp
+  · simp [← Complex.exp_add, add_mul]
+
+private theorem diagPhaseMat_zero : diagPhaseMat 0 = 1 := by
+  unfold diagPhaseMat
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [Matrix.diagonal_apply]
+
+private theorem diagPhaseMat_conjTranspose_real (θ : ℝ) :
+    (diagPhaseMat (θ : ℂ))ᴴ = diagPhaseMat (-(θ : ℂ)) := by
+  unfold diagPhaseMat
+  rw [Matrix.diagonal_conjTranspose]
+  congr 1
+  funext i
+  fin_cases i
+  · simp
+  · change starRingEnd ℂ (Complex.exp ((θ : ℂ) * Complex.I)) = Complex.exp (-(θ : ℂ) * Complex.I)
+    rw [← Complex.exp_conj]
+    congr 1
+    simp only [map_mul, Complex.conj_ofReal, Complex.conj_I, mul_neg, neg_mul]
+
+private def hsPhaseUnitary (θ : ℝ) : UnitaryOp (HS (Fin 2)) where
+  toClm :=
+    ({ toFun := fun v => ofMat (diagPhaseMat (θ : ℂ) * toMat v * diagPhaseMat (-(θ : ℂ)))
+       map_add' := fun u v => by
+         ext ⟨i, j⟩
+         change (diagPhaseMat (θ : ℂ) * (toMat u + toMat v) * diagPhaseMat (-(θ : ℂ))) i j =
+           (diagPhaseMat (θ : ℂ) * toMat u * diagPhaseMat (-(θ : ℂ))) i j +
+           (diagPhaseMat (θ : ℂ) * toMat v * diagPhaseMat (-(θ : ℂ))) i j
+         rw [Matrix.mul_add, Matrix.add_mul, Matrix.add_apply]
+       map_smul' := fun c v => by
+         ext ⟨i, j⟩
+         change (diagPhaseMat (θ : ℂ) * (c • toMat v) * diagPhaseMat (-(θ : ℂ))) i j =
+           c * (diagPhaseMat (θ : ℂ) * toMat v * diagPhaseMat (-(θ : ℂ))) i j
+         rw [Matrix.mul_smul, Matrix.smul_mul, Matrix.smul_apply, smul_eq_mul] } :
+      HS (Fin 2) →ₗ[ℂ] HS (Fin 2)).toContinuousLinearMap
+  inner_preserving x y := by
+    change inner ℂ (ofMat (diagPhaseMat (θ : ℂ) * toMat x * diagPhaseMat (-(θ : ℂ))))
+        (ofMat (diagPhaseMat (θ : ℂ) * toMat y * diagPhaseMat (-(θ : ℂ)))) =
+      inner ℂ (ofMat (toMat x)) (ofMat (toMat y))
+    have hct_neg : (diagPhaseMat (-(θ : ℂ)))ᴴ = diagPhaseMat (θ : ℂ) := by
+      have h1 : -(θ : ℂ) = ((-θ : ℝ) : ℂ) := by push_cast; rfl
+      rw [h1, diagPhaseMat_conjTranspose_real (-θ), ← h1, neg_neg]
+    rw [inner_ofMat, inner_ofMat, Matrix.conjTranspose_mul, Matrix.conjTranspose_mul,
+      diagPhaseMat_conjTranspose_real θ, hct_neg]
+    simp only [Matrix.mul_assoc]
+    rw [← Matrix.mul_assoc (diagPhaseMat (-(θ : ℂ))) (diagPhaseMat (θ : ℂ)),
+      diagPhaseMat_mul, neg_add_cancel, diagPhaseMat_zero, Matrix.one_mul,
+      Matrix.trace_mul_comm (diagPhaseMat (θ : ℂ))]
+    simp only [Matrix.mul_assoc]
+    rw [diagPhaseMat_mul, neg_add_cancel, diagPhaseMat_zero, Matrix.mul_one]
+  surjective y := by
+    refine ⟨ofMat (diagPhaseMat (-(θ : ℂ)) * toMat y * diagPhaseMat (θ : ℂ)), ?_⟩
+    change ofMat (diagPhaseMat (θ : ℂ) *
+        (diagPhaseMat (-(θ : ℂ)) * toMat y * diagPhaseMat (θ : ℂ)) * diagPhaseMat (-(θ : ℂ))) = y
+    rw [← Matrix.mul_assoc (diagPhaseMat (θ : ℂ)), ← Matrix.mul_assoc (diagPhaseMat (θ : ℂ)),
+      diagPhaseMat_mul, add_neg_cancel, diagPhaseMat_zero, Matrix.one_mul,
+      Matrix.mul_assoc, diagPhaseMat_mul, add_neg_cancel, diagPhaseMat_zero, Matrix.mul_one,
+      ofMat_toMat]
+
+private theorem hsPhaseUnitary_zero : hsPhaseUnitary 0 = UnitaryOp.one := by
+  apply UnitaryOp.ext'
+  ext v ⟨i, j⟩
+  change (diagPhaseMat 0 * toMat v * diagPhaseMat (-0)) i j = toMat v i j
+  rw [neg_zero, diagPhaseMat_zero, Matrix.one_mul, Matrix.mul_one]
+
+private theorem hsPhaseUnitary_comp (θ₁ θ₂ : ℝ) :
+    (hsPhaseUnitary (θ₁ + θ₂)).toClm =
+      (hsPhaseUnitary θ₁).toClm.comp (hsPhaseUnitary θ₂).toClm := by
+  ext v ⟨i, j⟩
+  change (diagPhaseMat (((θ₁ + θ₂ : ℝ) : ℂ)) * toMat v *
+      diagPhaseMat (-((θ₁ + θ₂ : ℝ) : ℂ))) i j =
+    (diagPhaseMat (θ₁ : ℂ) * (diagPhaseMat (θ₂ : ℂ) * toMat v * diagPhaseMat (-(θ₂ : ℂ))) *
+      diagPhaseMat (-(θ₁ : ℂ))) i j
+  have hL : diagPhaseMat (θ₁ : ℂ) * diagPhaseMat (θ₂ : ℂ) = diagPhaseMat (((θ₁ + θ₂ : ℝ) : ℂ)) := by
+    rw [diagPhaseMat_mul]; push_cast; rfl
+  have hR : diagPhaseMat (-(θ₂ : ℂ)) * diagPhaseMat (-(θ₁ : ℂ)) =
+      diagPhaseMat (-((θ₁ + θ₂ : ℝ) : ℂ)) := by
+    rw [diagPhaseMat_mul]; congr 1; push_cast; ring
+  rw [← Matrix.mul_assoc (diagPhaseMat (θ₁ : ℂ)), ← Matrix.mul_assoc (diagPhaseMat (θ₁ : ℂ)),
+    hL, Matrix.mul_assoc _ (diagPhaseMat (-(θ₂ : ℂ))), hR]
+
+private theorem hsPhaseUnitary_star (θ : ℝ) :
+    star (hsPhaseUnitary θ).toClm = (hsPhaseUnitary (-θ)).toClm := by
+  refine ((ContinuousLinearMap.eq_adjoint_iff _ _).mpr fun x y => ?_).symm
+  have h := (hsPhaseUnitary θ).inner_preserving ((hsPhaseUnitary (-θ)).toClm x) y
+  have h1 : (hsPhaseUnitary θ).toClm ((hsPhaseUnitary (-θ)).toClm x) = x := by
+    have hc := congrArg (fun T : HS (Fin 2) →L[ℂ] HS (Fin 2) => T x) (hsPhaseUnitary_comp θ (-θ))
+    rw [add_neg_cancel, hsPhaseUnitary_zero] at hc
+    exact hc.symm
+  rw [h1] at h
+  exact h.symm
+
+private theorem hsPhaseUnitary_continuous (x : HS (Fin 2)) :
+    Continuous (fun θ : ℝ => (hsPhaseUnitary θ).toClm x) := by
+  have hcoord : ∀ p : Fin 2 × Fin 2, Continuous (fun θ : ℝ =>
+      (diagPhaseMat (θ : ℂ) * toMat x * diagPhaseMat (-(θ : ℂ))) p.1 p.2) := fun ⟨i, j⟩ => by
+    simp only [diagPhaseMat, Matrix.mul_diagonal, Matrix.diagonal_mul]
+    fin_cases i <;> fin_cases j <;> simp <;> fun_prop
+  exact (PiLp.continuous_toLp 2 (fun _ : Fin 2 × Fin 2 => ℂ)).comp (continuous_pi hcoord)
+
+private theorem hsPhaseUnitary_fixes_tracial_xi (θ : ℝ) :
+    (hsPhaseUnitary θ).toClm tracialTwoLevelModularData.xi = tracialTwoLevelModularData.xi := by
+  ext ⟨i, j⟩
+  change (diagPhaseMat (θ : ℂ) * diagRpow (![1 / 2, 1 / 2] : Fin 2 → ℝ) (1 / 2) *
+      diagPhaseMat (-(θ : ℂ))) i j =
+    diagRpow (![1 / 2, 1 / 2] : Fin 2 → ℝ) (1 / 2) i j
+  simp only [diagPhaseMat, diagRpow, Matrix.mul_diagonal, Matrix.diagonal_mul, Matrix.diagonal_apply]
+  fin_cases i <;> fin_cases j <;> simp
+  rw [mul_right_comm, ← Complex.exp_add, add_neg_cancel, Complex.exp_zero, one_mul]
+
+private theorem hsPhaseUnitary_conj_leftMulOp (θ : ℝ) (A : Matrix (Fin 2) (Fin 2) ℂ) :
+    (hsPhaseUnitary θ).toClm * leftMulOp A * (hsPhaseUnitary (-θ)).toClm =
+      leftMulOp (diagPhaseMat (θ : ℂ) * A * diagPhaseMat (-(θ : ℂ))) := by
+  ext v ⟨i, j⟩
+  change (diagPhaseMat (θ : ℂ) *
+      (A * (diagPhaseMat ((-θ : ℝ) : ℂ) * toMat v * diagPhaseMat (-((-θ : ℝ) : ℂ)))) *
+      diagPhaseMat (-(θ : ℂ))) i j =
+    ((diagPhaseMat (θ : ℂ) * A * diagPhaseMat (-(θ : ℂ))) * toMat v) i j
+  have h1 : ((-θ : ℝ) : ℂ) = -(θ : ℂ) := by push_cast; rfl
+  rw [h1, neg_neg]
+  simp only [Matrix.mul_assoc]
+  rw [diagPhaseMat_mul, add_neg_cancel, diagPhaseMat_zero, Matrix.mul_one]
+
+private theorem hsPhaseUnitary_E01 (θ : ℝ) :
+    ((hsPhaseUnitary θ).toClm (ofMat (Matrix.single (0 : Fin 2) 1 (1 : ℂ)))) (0, 1) =
+      Complex.exp (-(θ : ℂ) * Complex.I) := by
+  change (diagPhaseMat (θ : ℂ) * (Matrix.single (0 : Fin 2) 1 (1 : ℂ) : Matrix (Fin 2) (Fin 2) ℂ) *
+      diagPhaseMat (-(θ : ℂ))) 0 1 = _
+  simp [diagPhaseMat, Matrix.mul_diagonal, Matrix.diagonal_mul, Matrix.single_apply, neg_mul]
+
+private theorem tracialTwoLevel_state_eq (A : Matrix (Fin 2) (Fin 2) ℂ) :
+    inner ℂ tracialTwoLevelModularData.xi (leftMulOp A tracialTwoLevelModularData.xi) =
+      ((1 / 2 : ℝ) : ℂ) * A.trace := by
+  have h := finiteModularData_state (n := Fin 2) ![1 / 2, 1 / 2]
+    (by intro i; fin_cases i <;> norm_num) (by rw [Fin.sum_univ_two]; norm_num) A
+  change inner ℂ tracialTwoLevelModularData.xi (leftMulOp A tracialTwoLevelModularData.xi) =
+    (A * Matrix.diagonal (fun i => ((![1 / 2, 1 / 2] : Fin 2 → ℝ) i : ℂ))).trace at h
+  rw [h, Matrix.trace, Matrix.trace, Fin.sum_univ_two, Fin.sum_univ_two]
+  simp [Matrix.mul_diagonal]
+  ring
+
+private theorem tracialTwoLevel_unitary_eq_one (t : ℝ) :
+    tracialTwoLevelModularData.D.unitary t = 1 := by
+  ext v ⟨i, j⟩
+  change spectralCharacter t (logRatio (![1 / 2, 1 / 2] : Fin 2 → ℝ) (i, j)) * v (i, j) = v (i, j)
+  have h0 : logRatio (![1 / 2, 1 / 2] : Fin 2 → ℝ) (i, j) = 0 := by
+    fin_cases i <;> fin_cases j <;> simp [logRatio]
+  rw [h0]
+  simp [spectralCharacter]
+
+private theorem cexp_mul_I_ne_one_of_pos_lt_two_pi {x : ℝ} (hpos : 0 < x)
+    (hlt : x < 2 * Real.pi) :
+    Complex.exp ((x : ℂ) * Complex.I) ≠ 1 := by
+  intro h
+  rw [Complex.exp_eq_one_iff] at h
+  obtain ⟨n, hn⟩ := h
+  have h2piI : (2 * Real.pi : ℂ) * Complex.I ≠ 0 := by
+    refine mul_ne_zero (mul_ne_zero two_ne_zero (Complex.ofReal_ne_zero.mpr Real.pi_pos.ne'))
+      Complex.I_ne_zero
+  have hnx : (x : ℂ) = (n : ℂ) * (2 * Real.pi : ℂ) := by
+    have hmul : ((x : ℂ) - (n : ℂ) * (2 * Real.pi : ℂ)) * Complex.I = 0 := by
+      linear_combination hn
+    exact sub_eq_zero.mp ((mul_eq_zero.mp hmul).resolve_right Complex.I_ne_zero)
+  have hxr : x = (n : ℝ) * (2 * Real.pi) := by
+    have hre := congrArg Complex.re hnx
+    simpa [Complex.mul_re] using hre
+  have h0 : (0 : ℝ) < (n : ℝ) := by nlinarith [Real.pi_pos]
+  have h1 : (n : ℝ) < 1 := by nlinarith [Real.pi_pos]
+  have hn1 : (1 : ℤ) ≤ n := Int.add_one_le_iff.mpr (by exact_mod_cast h0)
+  have hn1' : (1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn1
+  linarith
+
+private theorem exp_one_bounds : (2 : ℝ) ≤ Real.exp 1 ∧ Real.exp 1 < 3 := by
+  constructor
+  · linarith [Real.add_one_le_exp (1 : ℝ)]
+  · have h1 : (5 / 6 : ℝ) ≤ Real.exp (-(1 / 6 : ℝ)) := by
+      linarith [Real.add_one_le_exp (-(1 / 6 : ℝ))]
+    have h2 : Real.exp (1 / 6 : ℝ) ≤ 6 / 5 := by
+      rw [show (1 / 6 : ℝ) = -(-(1 / 6 : ℝ)) by ring, Real.exp_neg]
+      have hinv := inv_anti₀ (by norm_num : (0 : ℝ) < 5 / 6) h1
+      linarith
+    have h3 : Real.exp (1 / 6 : ℝ) ^ 6 = Real.exp 1 := by
+      rw [← Real.exp_natCast_mul]
+      norm_num
+    have h4 : Real.exp (1 / 6 : ℝ) ^ 6 ≤ (6 / 5 : ℝ) ^ 6 :=
+      pow_le_pow_left₀ (Real.exp_pos _).le h2 6
+    rw [h3] at h4
+    norm_num at h4
+    linarith
+
+private theorem sinh_one_bounds : 0 < Real.sinh 1 ∧ Real.sinh 1 < 2 * Real.pi := by
+  obtain ⟨he2, he3⟩ := exp_one_bounds
+  have hinv : Real.exp (-1) = (Real.exp 1)⁻¹ := Real.exp_neg 1
+  have hinv_pos : 0 < Real.exp (-1) := Real.exp_pos _
+  have hinv_lt : Real.exp (-1) < 1 := by
+    rw [hinv, inv_lt_one_iff₀]; exact Or.inr (by linarith)
+  rw [Real.sinh_eq]
+  exact ⟨by linarith, by linarith [Real.two_le_pi]⟩
+
+private theorem sinh_two_sub_two_sinh_one_bounds :
+    0 < Real.sinh 2 - 2 * Real.sinh 1 ∧ Real.sinh 2 - 2 * Real.sinh 1 < 2 * Real.pi := by
+  obtain ⟨he2, he3⟩ := exp_one_bounds
+  have h2 : Real.exp 2 = Real.exp 1 ^ 2 := by
+    rw [← Real.exp_natCast_mul]; norm_num
+  have hinv : Real.exp (-1) = (Real.exp 1)⁻¹ := Real.exp_neg 1
+  have hinv2 : Real.exp (-2) = (Real.exp 1)⁻¹ ^ 2 := by
+    rw [show (-2 : ℝ) = -(2 : ℝ) by ring, Real.exp_neg, h2, inv_pow]
+  have hprod : Real.exp 1 * Real.exp (-1) = 1 := by rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
+  have hinv_pos : 0 < Real.exp (-1) := Real.exp_pos _
+  have hinv_le : Real.exp (-1) ≤ 1 / 2 := by
+    rw [hinv]; exact (inv_le_comm₀ (by linarith) (by norm_num)).mpr (by linarith)
+  have hinv2_pos : 0 < Real.exp (-2) := Real.exp_pos _
+  rw [Real.sinh_eq, Real.sinh_eq, h2]
+  constructor
+  · have hfact : (Real.exp 1 ^ 2 - Real.exp (-2)) / 2 - 2 * ((Real.exp 1 - Real.exp (-1)) / 2) =
+        (Real.exp 1 - Real.exp (-1)) * (Real.exp 1 + Real.exp (-1) - 2) / 2 := by
+      have hsq : Real.exp (-2) = Real.exp (-1) ^ 2 := by rw [hinv2, hinv]
+      rw [hsq]; ring
+    rw [hfact]
+    have h1 : 0 < Real.exp 1 - Real.exp (-1) := by linarith
+    have h2' : 0 < Real.exp 1 + Real.exp (-1) - 2 := by linarith
+    positivity
+  · have hpi := Real.two_le_pi
+    nlinarith
+
+private theorem csinh_add_two_pi_I (z : ℂ) :
+    Complex.sinh (z + ((2 * Real.pi : ℝ) : ℂ) * Complex.I) = Complex.sinh z := by
+  rw [Complex.sinh, Complex.sinh, Complex.exp_add, Complex.ofReal_mul, Complex.ofReal_ofNat,
+    Complex.exp_two_pi_mul_I, mul_one, neg_add, Complex.exp_add]
+  have hneg : Complex.exp (-((2 * (Real.pi : ℂ)) * Complex.I)) = 1 := by
+    rw [Complex.exp_neg, Complex.exp_two_pi_mul_I, inv_one]
+  rw [hneg, mul_one]
+
+private theorem csinh_add_pi_div_two_I (r : ℝ) :
+    Complex.sinh ((r : ℂ) + ((Real.pi / 2 : ℝ) : ℂ) * Complex.I) =
+      Complex.I * (Real.cosh r : ℂ) := by
+  rw [Complex.sinh, Complex.exp_add, Complex.ofReal_div, Complex.ofReal_ofNat,
+    Complex.exp_pi_div_two_mul_I, neg_add, Complex.exp_add]
+  have hneg : Complex.exp (-(((Real.pi : ℂ) / 2) * Complex.I)) = -Complex.I := by
+    rw [Complex.exp_neg, Complex.exp_pi_div_two_mul_I, Complex.inv_I]
+  rw [hneg, Real.cosh_eq, Complex.ofReal_div, Complex.ofReal_add, Complex.ofReal_exp,
+    Complex.ofReal_exp, Complex.ofReal_neg, Complex.ofReal_ofNat]
+  ring
+
+end WitnessHelpers
+
 section PositiveWitnesses
 
 theorem twoLevel_modular_flow_positive_witness :
@@ -2981,7 +3553,28 @@ theorem twoLevel_modular_flow_positive_witness :
     SatisfiesBoundedKMSStrip S.M S.xi G.U (2 * Real.pi) ∧
     (∀ x : HS (Fin 2), S.D.HasSpectralSupport (Icc (-Real.log 3) (Real.log 3)) x) ∧
     (∃ s : ℝ, (G.U s).toClm ≠ 1) := by
-  sorry
+  intro S G
+  refine ⟨fun s => S.fixes_xi (-s / (2 * Real.pi)), fun s a ha => ?_,
+    standardModularData_satisfiesBoundedKMSStrip S (by positivity), fun x f hf => ?_, ?_⟩
+  · change S.D.unitary (-s / (2 * Real.pi)) * a * S.D.unitary (-(-s) / (2 * Real.pi)) ∈ S.M
+    rw [show -(-s) / (2 * Real.pi) = -(-s / (2 * Real.pi)) by ring]
+    exact S.modular_covariance (-s / (2 * Real.pi)) a ha
+  · ext p
+    change f (logRatio (![1 / 4, 3 / 4] : Fin 2 → ℝ) p) * x p = 0
+    rw [hf _ (twoLevel_logRatio_mem p), zero_mul]
+  · refine ⟨2 * Real.pi * Real.pi / Real.log 3, fun heq => ?_⟩
+    have happ := congrArg (fun T : HS (Fin 2) →L[ℂ] HS (Fin 2) =>
+      T (ofMat (Matrix.single (0 : Fin 2) 1 (1 : ℂ))) (0, 1)) heq
+    change (S.D.unitary (-(2 * Real.pi * Real.pi / Real.log 3) / (2 * Real.pi))
+        (ofMat (Matrix.single (0 : Fin 2) 1 (1 : ℂ)))) (0, 1) =
+      (Matrix.single (0 : Fin 2) 1 (1 : ℂ) 0 1) at happ
+    rw [twoLevel_unitary_E01, Matrix.single_apply_same] at happ
+    have hlog3 : Real.log 3 ≠ 0 := (Real.log_pos (by norm_num)).ne'
+    have hpi : Real.pi ≠ 0 := Real.pi_pos.ne'
+    have harg : -(2 * Real.pi * Real.pi / Real.log 3) / (2 * Real.pi) * -Real.log 3 = Real.pi := by
+      field_simp [hlog3, hpi]
+    rw [harg, Complex.exp_pi_mul_I] at happ
+    norm_num at happ
 
 theorem wedge_boost_positive_witness :
     let S := wedgeStandardModularData 1 one_pos
@@ -2995,7 +3588,46 @@ theorem wedge_boost_positive_witness :
     (∀ (s : ℝ) (x : ScalarFockSpace 1 one_pos),
       (G.U s).toClm x = poincare 1 one_pos (0, xBoost s) x) ∧
     (∃ s : ℝ, (G.U s).toClm ≠ 1) := by
-  sorry
+  intro S G
+  have hfix : ∀ s : ℝ, (G.U s).toClm (vacuum (OneParticleSpace 1 one_pos)) =
+      vacuum (OneParticleSpace 1 one_pos) := fun s => S.fixes_xi (-s / (2 * Real.pi))
+  have hpres : ∀ (s : ℝ) (a : ScalarFockSpace 1 one_pos →L[ℂ] ScalarFockSpace 1 one_pos),
+      a ∈ wedgeVN 1 one_pos → (G.U s).toClm * a * (G.U (-s)).toClm ∈ wedgeVN 1 one_pos :=
+    fun s a ha => by
+      change S.D.unitary (-s / (2 * Real.pi)) * a * S.D.unitary (-(-s) / (2 * Real.pi)) ∈ S.M
+      rw [show -(-s) / (2 * Real.pi) = -(-s / (2 * Real.pi)) by ring]
+      exact S.modular_covariance (-s / (2 * Real.pi)) a ha
+  have hkms : SatisfiesBoundedKMSStrip (wedgeVN 1 one_pos) (vacuum (OneParticleSpace 1 one_pos))
+      G.U (2 * Real.pi) :=
+    standardModularData_satisfiesBoundedKMSStrip S (by positivity)
+  have hboost : ∀ (s : ℝ) (x : ScalarFockSpace 1 one_pos),
+      (G.U s).toClm x = poincare 1 one_pos (0, xBoost s) x := fun s x => by
+    change S.D.unitary (-s / (2 * Real.pi)) x = _
+    rw [bisognano_wichmann_modular_flow]
+    have hs : -2 * Real.pi * (-s / (2 * Real.pi)) = s := by
+      have hpi : Real.pi ≠ 0 := Real.pi_pos.ne'
+      field_simp [hpi]
+    rw [hs]
+  refine ⟨hfix, hpres, hkms, hboost, ?_⟩
+  by_contra hall
+  push Not at hall
+  obtain ⟨a, b, ha, hb, hne⟩ := wedge_kms_nonconstant_witness
+  obtain ⟨F, hcont, hdiff, _, hbot, htop⟩ := hkms ha hb
+  let c : ℂ := inner ℂ (vacuum (OneParticleSpace 1 one_pos))
+    ((a * b) (vacuum (OneParticleSpace 1 one_pos)))
+  have hmatch : ∀ s : ℝ, F (s : ℂ) - c = 0 := fun s => by
+    rw [sub_eq_zero, hbot s, hall s, hall (-s), one_mul, mul_one]
+    rfl
+  have h0 := strip_eq_zero_of_real_eq_zero (by positivity : (0 : ℝ) < 2 * Real.pi)
+    (hcont.sub continuousOn_const)
+    (fun z hz1 hz2 => (hdiff z hz1 hz2).sub (differentiableAt_const c))
+    hmatch (((2 * Real.pi : ℝ) : ℂ) * Complex.I) (by simp [Real.pi_pos.le]) (by simp)
+  dsimp only [Pi.sub_apply] at h0
+  rw [sub_eq_zero] at h0
+  have htop0 := htop 0
+  rw [Complex.ofReal_zero, zero_add, hall 0, hall (-0), one_mul, mul_one] at htop0
+  rw [htop0] at h0
+  exact hne h0.symm
 
 end PositiveWitnesses
 
@@ -3011,7 +3643,32 @@ theorem drop_vector_invariance_counterexample :
       SatisfiesBoundedKMSStrip S.M S.xi G.U (2 * Real.pi) ∧
       (∃ s : ℝ, (G.U s).toClm S.xi ≠ S.xi) ∧
       (∃ s : ℝ, (G.U s).toClm ≠ S.D.unitary (-s / (2 * Real.pi))) := by
-  sorry
+  intro S
+  let G₀ := scaledModularGroup S (2 * Real.pi)
+  let G := phaseTwistGroup G₀
+  have hconj (s : ℝ) (a : HS (Fin 2) →L[ℂ] HS (Fin 2)) :
+      (G.U s).toClm * a * (G.U (-s)).toClm = S.sigma (-s / (2 * Real.pi)) a := by
+    rw [phaseTwistGroup_conj G₀ s a]
+    change S.D.unitary (-s / (2 * Real.pi)) * a * S.D.unitary (-(-s) / (2 * Real.pi)) =
+      S.D.unitary (-s / (2 * Real.pi)) * a * S.D.unitary (-(-s / (2 * Real.pi)))
+    rw [show -(-s) / (2 * Real.pi) = -(-s / (2 * Real.pi)) by ring]
+  have hne_xi : (G.U Real.pi).toClm S.xi ≠ S.xi := by
+    change Complex.exp ((Real.pi : ℂ) * Complex.I) • S.D.unitary (-Real.pi / (2 * Real.pi)) S.xi ≠ S.xi
+    rw [Complex.exp_pi_mul_I, S.fixes_xi (-Real.pi / (2 * Real.pi)), neg_smul, one_smul]
+    exact neg_self_ne_of_norm_one S.norm_xi
+  refine ⟨G, fun s a _ => hconj s a, fun s a ha => ?_, fun {a b} ha hb => ?_,
+    ⟨Real.pi, hne_xi⟩, ⟨Real.pi, fun h => ?_⟩⟩
+  · rw [hconj s a]
+    exact S.modular_covariance (-s / (2 * Real.pi)) a ha
+  · have hstd : SatisfiesBoundedKMSStrip S.M S.xi G₀.U (2 * Real.pi) :=
+      standardModularData_satisfiesBoundedKMSStrip S (by positivity)
+    obtain ⟨F, hcont, hdiff, hbdd, hbot, htop⟩ := hstd ha hb
+    refine ⟨F, hcont, hdiff, hbdd, fun s => ?_, fun s => ?_⟩
+    · rw [hbot s, phaseTwistGroup_conj G₀ s b]
+    · rw [htop s, phaseTwistGroup_conj G₀ s b]
+  · have happ := congrArg (fun T : HS (Fin 2) →L[ℂ] HS (Fin 2) => T S.xi) h
+    rw [S.fixes_xi] at happ
+    exact hne_xi happ
 
 theorem wedge_drop_vector_invariance_counterexample :
     ∃ G : StronglyContUnitaryGroup (ScalarFockSpace 1 one_pos),
@@ -3027,7 +3684,33 @@ theorem wedge_drop_vector_invariance_counterexample :
         vacuum (OneParticleSpace 1 one_pos)) ∧
       (∃ (s : ℝ) (x : ScalarFockSpace 1 one_pos),
         (G.U s).toClm x ≠ poincare 1 one_pos (0, xBoost s) x) := by
-  sorry
+  let S := wedgeStandardModularData 1 one_pos
+  let G₀ := scaledModularGroup S (2 * Real.pi)
+  let G := phaseTwistGroup G₀
+  obtain ⟨hfix₀, hpres₀, hkms₀, hboost₀, _⟩ := wedge_boost_positive_witness
+  let Ω : ScalarFockSpace 1 one_pos := vacuum (OneParticleSpace 1 one_pos)
+  have hne_vac : (G.U Real.pi).toClm Ω ≠ Ω := by
+    have hneg1 : (-1 : ℂ) • Ω = -Ω := neg_one_smul ℂ Ω
+    change Complex.exp ((Real.pi : ℂ) * Complex.I) • (G₀.U Real.pi).toClm Ω ≠ Ω
+    rw [Complex.exp_pi_mul_I, hfix₀ Real.pi]
+    change (-1 : ℂ) • Ω ≠ Ω
+    rw [hneg1]
+    exact neg_self_ne_of_norm_one S.norm_xi
+  refine ⟨G, fun s a _ => ?_, fun s a ha => ?_, fun {a b} ha hb => ?_,
+    ⟨Real.pi, hne_vac⟩, ⟨Real.pi, vacuum (OneParticleSpace 1 one_pos), fun h => ?_⟩⟩
+  · rw [phaseTwistGroup_conj G₀ s a]
+    ext x
+    change (G₀.U s).toClm (a ((G₀.U (-s)).toClm x)) =
+      poincare 1 one_pos (0, xBoost s) (a (poincare 1 one_pos (0, xBoost (-s)) x))
+    rw [hboost₀ (-s) x, hboost₀ s (a (poincare 1 one_pos (0, xBoost (-s)) x))]
+  · rw [phaseTwistGroup_conj G₀ s a]
+    exact hpres₀ s a ha
+  · obtain ⟨F, hcont, hdiff, hbdd, hbot, htop⟩ := hkms₀ ha hb
+    refine ⟨F, hcont, hdiff, hbdd, fun s => ?_, fun s => ?_⟩
+    · rw [hbot s, phaseTwistGroup_conj G₀ s b]
+    · rw [htop s, phaseTwistGroup_conj G₀ s b]
+  · rw [← hboost₀ Real.pi (vacuum (OneParticleSpace 1 one_pos)), hfix₀ Real.pi] at h
+    exact hne_vac h
 
 theorem drop_kms_trivial_flow_counterexample :
     let S := twoLevelModularData
@@ -3038,7 +3721,16 @@ theorem drop_kms_trivial_flow_counterexample :
         (G.U s).toClm * a * (G.U (-s)).toClm ∈ S.M) ∧
       ¬ SatisfiesKMSStrip S.M S.xi G.U (2 * Real.pi) ∧
       (∃ s : ℝ, (G.U s).toClm ≠ S.D.unitary (-s / (2 * Real.pi))) := by
-  sorry
+  intro S
+  let G := trivialUnitaryGroup (HS (Fin 2))
+  obtain ⟨_, _, _, _, s₀, hs₀⟩ := twoLevel_modular_flow_positive_witness
+  have hne : (G.U s₀).toClm ≠ S.D.unitary (-s₀ / (2 * Real.pi)) := fun h => hs₀ h.symm
+  have hpres : ∀ (s : ℝ) (a : HS (Fin 2) →L[ℂ] HS (Fin 2)), a ∈ S.M →
+      (G.U s).toClm * a * (G.U (-s)).toClm ∈ S.M := fun _ a ha => by
+    change UnitaryOp.one.toClm * a * UnitaryOp.one.toClm ∈ S.M
+    rwa [one_mul_a_mul_one]
+  refine ⟨G, fun _ => rfl, fun _ => rfl, hpres, fun hkms => ?_, ⟨s₀, hne⟩⟩
+  exact hne (kms_flow_eq_modular S G (by positivity) (fun _ => rfl) hpres hkms s₀)
 
 theorem drop_kms_wrong_temperature_counterexample :
     let S := twoLevelModularData
@@ -3049,7 +3741,32 @@ theorem drop_kms_wrong_temperature_counterexample :
       SatisfiesBoundedKMSStrip S.M S.xi G.U Real.pi ∧
       ¬ SatisfiesKMSStrip S.M S.xi G.U (2 * Real.pi) ∧
       (∃ s : ℝ, (G.U s).toClm ≠ S.D.unitary (-s / (2 * Real.pi))) := by
-  sorry
+  intro S
+  let G := scaledModularGroup S Real.pi
+  have hfix : ∀ s : ℝ, (G.U s).toClm S.xi = S.xi := fun s => S.fixes_xi (-s / Real.pi)
+  have hpres : ∀ (s : ℝ) (a : HS (Fin 2) →L[ℂ] HS (Fin 2)), a ∈ S.M →
+      (G.U s).toClm * a * (G.U (-s)).toClm ∈ S.M := fun s a ha => by
+    change S.D.unitary (-s / Real.pi) * a * S.D.unitary (-(-s) / Real.pi) ∈ S.M
+    rw [show -(-s) / Real.pi = -(-s / Real.pi) by ring]
+    exact S.modular_covariance (-s / Real.pi) a ha
+  let s₀ : ℝ := 2 * Real.pi * Real.pi / Real.log 3
+  have hne : (G.U s₀).toClm ≠ S.D.unitary (-s₀ / (2 * Real.pi)) := by
+    intro h
+    have happ := congrArg (fun T : HS (Fin 2) →L[ℂ] HS (Fin 2) =>
+      T (ofMat (Matrix.single (0 : Fin 2) 1 (1 : ℂ))) (0, 1)) h
+    change (S.D.unitary (-s₀ / Real.pi) (ofMat (Matrix.single (0 : Fin 2) 1 (1 : ℂ)))) (0, 1) =
+      (S.D.unitary (-s₀ / (2 * Real.pi)) (ofMat (Matrix.single (0 : Fin 2) 1 (1 : ℂ)))) (0, 1)
+      at happ
+    rw [twoLevel_unitary_E01, twoLevel_unitary_E01] at happ
+    have hlog3 : Real.log 3 ≠ 0 := (Real.log_pos (by norm_num)).ne'
+    have hpi : Real.pi ≠ 0 := Real.pi_pos.ne'
+    have h1 : -s₀ / Real.pi * -Real.log 3 = 2 * Real.pi := by dsimp [s₀]; field_simp [hlog3, hpi]
+    have h2 : -s₀ / (2 * Real.pi) * -Real.log 3 = Real.pi := by dsimp [s₀]; field_simp [hlog3, hpi]
+    rw [h1, h2, Complex.ofReal_mul, Complex.ofReal_ofNat, Complex.exp_two_pi_mul_I,
+      Complex.exp_pi_mul_I] at happ
+    norm_num at happ
+  refine ⟨G, hfix, hpres, standardModularData_satisfiesBoundedKMSStrip S Real.pi_pos,
+    fun hkms => hne (kms_flow_eq_modular S G (by positivity) hfix hpres hkms s₀), ⟨s₀, hne⟩⟩
 
 theorem drop_kms_reversed_time_counterexample :
     let S := twoLevelModularData
@@ -3061,7 +3778,45 @@ theorem drop_kms_reversed_time_counterexample :
       SatisfiesBoundedKMSStrip S.M S.xi (fun s => G.U (-s)) (2 * Real.pi) ∧
       ¬ SatisfiesKMSStrip S.M S.xi G.U (2 * Real.pi) ∧
       (∃ s : ℝ, (G.U s).toClm ≠ S.D.unitary (-s / (2 * Real.pi))) := by
-  sorry
+  intro S
+  let G := rescaledUnitaryGroup (scaledModularGroup S (2 * Real.pi)) (-1)
+  have heq_U (s : ℝ) : (G.U s).toClm = S.D.unitary (s / (2 * Real.pi)) := by
+    change S.D.unitary (-((-1) * s) / (2 * Real.pi)) = S.D.unitary (s / (2 * Real.pi))
+    congr 1; ring
+  have hfix : ∀ s : ℝ, (G.U s).toClm S.xi = S.xi := fun s => by
+    rw [heq_U s]; exact S.fixes_xi (s / (2 * Real.pi))
+  have hpres : ∀ (s : ℝ) (a : HS (Fin 2) →L[ℂ] HS (Fin 2)), a ∈ S.M →
+      (G.U s).toClm * a * (G.U (-s)).toClm ∈ S.M := fun s a ha => by
+    rw [heq_U s, heq_U (-s), show (-s) / (2 * Real.pi) = -(s / (2 * Real.pi)) by ring]
+    exact S.modular_covariance (s / (2 * Real.pi)) a ha
+  have hrev : SatisfiesBoundedKMSStrip S.M S.xi (fun s => G.U (-s)) (2 * Real.pi) := by
+    have hfun : (fun s => G.U (-s)) = (scaledModularGroup S (2 * Real.pi)).U := by
+      funext s
+      apply UnitaryOp.ext'
+      change S.D.unitary (-((-1) * -s) / (2 * Real.pi)) = S.D.unitary (-s / (2 * Real.pi))
+      congr 1; ring
+    rw [hfun]
+    intro a b ha hb
+    exact standardModularData_satisfiesBoundedKMSStrip S (mul_pos two_pos Real.pi_pos) ha hb
+  let s₀ : ℝ := Real.pi * Real.pi / Real.log 3
+  have hne : (G.U s₀).toClm ≠ S.D.unitary (-s₀ / (2 * Real.pi)) := by
+    intro h
+    rw [heq_U s₀] at h
+    have happ := congrArg (fun T : HS (Fin 2) →L[ℂ] HS (Fin 2) =>
+      T (ofMat (Matrix.single (0 : Fin 2) 1 (1 : ℂ))) (0, 1)) h
+    rw [twoLevel_unitary_E01, twoLevel_unitary_E01] at happ
+    have hlog3 : Real.log 3 ≠ 0 := (Real.log_pos (by norm_num)).ne'
+    have hpi : Real.pi ≠ 0 := Real.pi_pos.ne'
+    have h1 : s₀ / (2 * Real.pi) * -Real.log 3 = -(Real.pi / 2) := by
+      dsimp [s₀]; field_simp [hlog3, hpi]
+    have h2 : -s₀ / (2 * Real.pi) * -Real.log 3 = Real.pi / 2 := by
+      dsimp [s₀]; field_simp [hlog3, hpi]
+    rw [h1, h2, Complex.ofReal_neg, neg_mul, Complex.exp_neg, Complex.ofReal_div,
+      Complex.ofReal_ofNat, Complex.exp_pi_div_two_mul_I, Complex.inv_I] at happ
+    have him := congrArg Complex.im happ
+    norm_num at him
+  refine ⟨G, heq_U, hfix, hpres, hrev,
+    fun hkms => hne (kms_flow_eq_modular S G (by positivity) hfix hpres hkms s₀), ⟨s₀, hne⟩⟩
 
 theorem wedge_drop_kms_trivial_flow_counterexample :
     ∃ G : StronglyContUnitaryGroup (ScalarFockSpace 1 one_pos),
@@ -3074,7 +3829,24 @@ theorem wedge_drop_kms_trivial_flow_counterexample :
         G.U (2 * Real.pi) ∧
       (∃ (s : ℝ) (x : ScalarFockSpace 1 one_pos),
         (G.U s).toClm x ≠ poincare 1 one_pos (0, xBoost s) x) := by
-  sorry
+  let G := trivialUnitaryGroup (ScalarFockSpace 1 one_pos)
+  obtain ⟨_, _, _, hboost₀, s₀, hs₀⟩ := wedge_boost_positive_witness
+  have hex : ∃ x : ScalarFockSpace 1 one_pos,
+      (G.U s₀).toClm x ≠ poincare 1 one_pos (0, xBoost s₀) x := by
+    by_contra hall
+    push Not at hall
+    apply hs₀
+    ext x
+    rw [hboost₀ s₀ x]
+    exact (hall x).symm
+  obtain ⟨x₀, hx₀⟩ := hex
+  have hpres : ∀ (s : ℝ) (a : ScalarFockSpace 1 one_pos →L[ℂ] ScalarFockSpace 1 one_pos),
+      a ∈ wedgeVN 1 one_pos → (G.U s).toClm * a * (G.U (-s)).toClm ∈ wedgeVN 1 one_pos :=
+    fun _ a ha => by
+      change UnitaryOp.one.toClm * a * UnitaryOp.one.toClm ∈ wedgeVN 1 one_pos
+      rwa [one_mul_a_mul_one]
+  refine ⟨G, fun _ => rfl, fun _ => rfl, hpres, fun hkms => ?_, ⟨s₀, x₀, hx₀⟩⟩
+  exact hx₀ (wedge_kms_2pi_flow_eq_boost 1 one_pos G (fun _ => rfl) hpres hkms s₀ x₀)
 
 theorem drop_cyclic_counterexample :
     ∃ (M : VonNeumannAlgebra (EuclideanSpace ℂ (Fin 2))) (xi : EuclideanSpace ℂ (Fin 2))
@@ -3092,7 +3864,76 @@ theorem drop_cyclic_counterexample :
       SatisfiesBoundedKMSStrip M xi G₁.U (2 * Real.pi) ∧
       SatisfiesBoundedKMSStrip M xi G₂.U (2 * Real.pi) ∧
       (∃ s : ℝ, (G₁.U s).toClm ≠ (G₂.U s).toClm) := by
-  sorry
+  let M : VonNeumannAlgebra (EuclideanSpace ℂ (Fin 2)) :=
+    (fullOperatorAlgebra : VonNeumannAlgebra (EuclideanSpace ℂ (Fin 2))).commutant
+  let xi : EuclideanSpace ℂ (Fin 2) := EuclideanSpace.single 0 (1 : ℂ)
+  let G₁ := trivialUnitaryGroup (EuclideanSpace ℂ (Fin 2))
+  let G₂ := fin2PhaseGroup
+  have hnorm : ‖xi‖ = 1 := eSingle_norm 0
+  have hsep : ∀ a : EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2),
+      a ∈ M → a xi = 0 → a = 0 := by
+    intro a ha ha0
+    obtain ⟨c, rfl⟩ := (mem_fullCommutant_iff_scalar a).mp ha
+    have h0 := congrArg (fun v : EuclideanSpace ℂ (Fin 2) => v 0) ha0
+    change c * xi 0 = 0 at h0
+    simp only [xi, eSingle_apply, ite_true, mul_one] at h0
+    rw [h0, zero_smul]
+  have hnot_cyc : ¬ Dense {h : EuclideanSpace ℂ (Fin 2) |
+      ∃ a : EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2), a ∈ M ∧ a xi = h} := by
+    intro hdense
+    let e1 : EuclideanSpace ℂ (Fin 2) := EuclideanSpace.single 1 (1 : ℂ)
+    have h1 : e1 1 = 0 := by
+      refine hdense.induction ?_ (isClosed_eq (PiLp.continuous_apply 2 _ 1) continuous_const) e1
+      rintro _ ⟨a, ha, rfl⟩
+      obtain ⟨c, rfl⟩ := (mem_fullCommutant_iff_scalar a).mp ha
+      change c * xi 1 = 0
+      simp [xi, eSingle_apply]
+    simp [e1, eSingle_apply] at h1
+  have hfix₂ (s : ℝ) : (G₂.U s).toClm xi = xi := by
+    ext i
+    fin_cases i
+    · rfl
+    · change Complex.exp ((s : ℂ) * Complex.I) * xi 1 = xi 1
+      simp [xi, eSingle_apply]
+  have hpres_any (G : StronglyContUnitaryGroup (EuclideanSpace ℂ (Fin 2))) (s : ℝ)
+      (a : EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2)) (ha : a ∈ M) :
+      (G.U s).toClm * a * (G.U (-s)).toClm ∈ M := by
+    obtain ⟨c, rfl⟩ := (mem_fullCommutant_iff_scalar a).mp ha
+    rw [mem_fullCommutant_iff_scalar]
+    refine ⟨c, ContinuousLinearMap.ext fun v => ?_⟩
+    change (G.U s).toClm (c • (G.U (-s)).toClm v) = c • v
+    rw [map_smul]
+    have hinv : (G.U s).toClm ((G.U (-s)).toClm v) = v := by
+      change ((G.U s).toClm * (G.U (-s)).toClm) v = v
+      rw [unitaryGroup_neg_comp]; rfl
+    rw [hinv]
+  have hkms_any (G : StronglyContUnitaryGroup (EuclideanSpace ℂ (Fin 2)))
+      (hfix : ∀ s : ℝ, (G.U s).toClm xi = xi) :
+      SatisfiesBoundedKMSStrip M xi G.U (2 * Real.pi) := by
+    intro a b ha hb
+    obtain ⟨c₁, rfl⟩ := (mem_fullCommutant_iff_scalar a).mp ha
+    obtain ⟨c₂, rfl⟩ := (mem_fullCommutant_iff_scalar b).mp hb
+    refine ⟨fun _ => c₁ * c₂, continuousOn_const, fun _ _ _ => differentiableAt_const _,
+      ⟨‖c₁ * c₂‖, fun _ _ _ => le_rfl⟩, fun s => ?_, fun s => ?_⟩
+    · change c₁ * c₂ = inner ℂ xi (c₁ • (G.U s).toClm (c₂ • (G.U (-s)).toClm xi))
+      rw [hfix (-s), map_smul, hfix s, smul_smul, inner_smul_right, inner_self_eq_norm_sq_to_K,
+        hnorm]
+      simp
+    · change c₁ * c₂ = inner ℂ xi ((G.U s).toClm (c₂ • (G.U (-s)).toClm (c₁ • xi)))
+      rw [map_smul (G.U (-s)).toClm c₁ xi, hfix (-s), smul_smul, map_smul, hfix s, inner_smul_right,
+        inner_self_eq_norm_sq_to_K, hnorm]
+      simp [mul_comm]
+  have hne : (G₁.U Real.pi).toClm ≠ (G₂.U Real.pi).toClm := by
+    intro h
+    let e1 : EuclideanSpace ℂ (Fin 2) := EuclideanSpace.single 1 (1 : ℂ)
+    have h1 := congrArg (fun T : EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2) =>
+      T e1 1) h
+    change e1 1 = Complex.exp ((Real.pi : ℂ) * Complex.I) * e1 1 at h1
+    simp only [e1, eSingle_apply, ite_true, Complex.exp_pi_mul_I, mul_one] at h1
+    norm_num at h1
+  refine ⟨M, xi, G₁, G₂, hnorm, hsep, hnot_cyc, fun _ => rfl, hfix₂,
+    hpres_any G₁, hpres_any G₂, hkms_any G₁ (fun _ => rfl), hkms_any G₂ hfix₂,
+    ⟨Real.pi, hne⟩⟩
 
 theorem nonseparating_cyclic_no_kms_control :
     ∃ (M : VonNeumannAlgebra (EuclideanSpace ℂ (Fin 2))) (xi : EuclideanSpace ℂ (Fin 2)),
@@ -3103,7 +3944,33 @@ theorem nonseparating_cyclic_no_kms_control :
         b ∈ M ∧ b xi = 0 ∧ b ≠ 0) ∧
       (∀ (G : StronglyContUnitaryGroup (EuclideanSpace ℂ (Fin 2))) (β : ℝ),
         0 < β → ¬ SatisfiesKMSStrip M xi G.U β) := by
-  sorry
+  let M : VonNeumannAlgebra (EuclideanSpace ℂ (Fin 2)) := fullOperatorAlgebra
+  let xi : EuclideanSpace ℂ (Fin 2) := EuclideanSpace.single 0 (1 : ℂ)
+  have hnorm : ‖xi‖ = 1 := eSingle_norm 0
+  have hcyc : Dense {h : EuclideanSpace ℂ (Fin 2) |
+      ∃ a : EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2), a ∈ M ∧ a xi = h} := by
+    refine dense_univ.mono fun h _ => ?_
+    let a : EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2) :=
+      ({ toFun := fun v => v 0 • h
+         map_add' := fun u v => by simp [add_smul]
+         map_smul' := fun c v => by simp [mul_smul] } :
+        EuclideanSpace ℂ (Fin 2) →ₗ[ℂ] EuclideanSpace ℂ (Fin 2)).toContinuousLinearMap
+    refine ⟨a, trivial, ?_⟩
+    change xi 0 • h = h
+    simp [xi, eSingle_apply]
+  let b : EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2) := fin2Elem 1 1
+  have hb_xi : b xi = 0 := by
+    change xi 1 • EuclideanSpace.single 1 (1 : ℂ) = 0
+    simp [xi, eSingle_apply]
+  have hb_ne : b ≠ 0 := by
+    intro h0
+    let e1 : EuclideanSpace ℂ (Fin 2) := EuclideanSpace.single 1 (1 : ℂ)
+    have h1 := congrArg (fun T : EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2) =>
+      T e1 1) h0
+    change (e1 1 • e1) 1 = 0 at h1
+    simp [e1, eSingle_apply] at h1
+  refine ⟨M, xi, hnorm, hcyc, ⟨b, trivial, hb_xi, hb_ne⟩, fun G β hβ hkms => ?_⟩
+  exact hb_ne (separating_of_cyclic_kms M xi hcyc G.U G.map_zero hβ hkms b trivial hb_xi)
 
 theorem drop_beta_pos_counterexample :
     let S := tracialTwoLevelModularData
@@ -3114,7 +3981,55 @@ theorem drop_beta_pos_counterexample :
       SatisfiesBoundedKMSStrip S.M S.xi G.U 0 ∧
       (∀ t : ℝ, S.D.unitary t = 1) ∧
       (∃ s : ℝ, (G.U s).toClm ≠ 1) := by
-  sorry
+  intro S
+  let G : StronglyContUnitaryGroup (HS (Fin 2)) :=
+    { U := hsPhaseUnitary
+      map_zero := hsPhaseUnitary_zero
+      map_add := hsPhaseUnitary_comp
+      strong_continuity := hsPhaseUnitary_continuous }
+  refine ⟨G, hsPhaseUnitary_fixes_tracial_xi, fun s a ha => ?_, fun {a b} ha hb => ?_,
+    tracialTwoLevel_unitary_eq_one, ⟨Real.pi, fun h => ?_⟩⟩
+  · obtain ⟨A, rfl⟩ := (mem_leftMulVN_iff a).mp ha
+    rw [hsPhaseUnitary_conj_leftMulOp]
+    exact (mem_leftMulVN_iff _).mpr ⟨_, rfl⟩
+  · obtain ⟨A, rfl⟩ := (mem_leftMulVN_iff a).mp ha
+    obtain ⟨B, rfl⟩ := (mem_leftMulVN_iff b).mp hb
+    let F : ℂ → ℂ := fun z =>
+      inner ℂ S.xi (leftMulOp A ((G.U z.re).toClm (leftMulOp B ((G.U (-z.re)).toClm S.xi))))
+    have hcont : Continuous F := by
+      have h1 : Continuous (fun z : ℂ =>
+          (G.U z.re).toClm (leftMulOp B ((G.U (-z.re)).toClm S.xi))) :=
+        (continuous_conj_apply G (leftMulOp B) S.xi).comp Complex.continuous_re
+      exact continuous_const.inner ((leftMulOp A).continuous.comp h1)
+    refine ⟨F, hcont.continuousOn, fun z h1 h2 => absurd h1 (not_lt_of_ge h2.le),
+      ⟨‖leftMulOp A‖ * ‖leftMulOp B‖, fun z _ _ => ?_⟩, fun s => ?_, fun s => ?_⟩
+    · dsimp only [F]
+      refine (norm_inner_le_norm _ _).trans ?_
+      rw [S.norm_xi, one_mul]
+      refine ((leftMulOp A).le_opNorm _).trans (mul_le_mul_of_nonneg_left ?_ (norm_nonneg _))
+      rw [(G.U z.re).norm_apply]
+      simpa only [(G.U (-z.re)).norm_apply, S.norm_xi, mul_one] using
+        (leftMulOp B).le_opNorm ((G.U (-z.re)).toClm S.xi)
+    · dsimp only [F]
+      rw [Complex.ofReal_re]
+      rfl
+    · dsimp only [F]
+      have hre : ((s : ℂ) + ((0 : ℝ) : ℂ) * Complex.I).re = s := by simp
+      rw [hre]
+      change inner ℂ S.xi ((leftMulOp A *
+          ((hsPhaseUnitary s).toClm * leftMulOp B * (hsPhaseUnitary (-s)).toClm)) S.xi) =
+        inner ℂ S.xi (((hsPhaseUnitary s).toClm * leftMulOp B * (hsPhaseUnitary (-s)).toClm *
+          leftMulOp A) S.xi)
+      rw [hsPhaseUnitary_conj_leftMulOp, leftMulOp_mul, leftMulOp_mul,
+        tracialTwoLevel_state_eq, tracialTwoLevel_state_eq, Matrix.trace_mul_comm]
+  · have h1 := congrArg (fun T : HS (Fin 2) →L[ℂ] HS (Fin 2) =>
+      T (ofMat (Matrix.single (0 : Fin 2) 1 (1 : ℂ))) (0, 1)) h
+    change ((hsPhaseUnitary Real.pi).toClm
+        (ofMat (Matrix.single (0 : Fin 2) 1 (1 : ℂ)))) (0, 1) =
+      Matrix.single (0 : Fin 2) 1 (1 : ℂ) 0 1 at h1
+    rw [hsPhaseUnitary_E01, Matrix.single_apply_same, neg_mul, Complex.exp_neg,
+      Complex.exp_pi_mul_I, inv_neg, inv_one] at h1
+    norm_num at h1
 
 theorem drop_group_law_counterexample :
     let S := tracialTwoLevelModularData
@@ -3129,15 +4044,246 @@ theorem drop_group_law_counterexample :
       ¬ (∀ s t : ℝ, (U (s + t)).toClm = (U s).toClm.comp (U t).toClm) ∧
       (∃ s : ℝ, (U s).toClm ≠ S.D.unitary (-s / (2 * Real.pi))) ∧
       ¬ SatisfiesBoundedKMSStrip S.M S.xi U (2 * Real.pi) := by
-  sorry
+  intro S
+  let U : ℝ → UnitaryOp (HS (Fin 2)) := fun s => hsPhaseUnitary (Real.sinh s)
+  have hU0 : U 0 = UnitaryOp.one := by dsimp [U]; rw [Real.sinh_zero, hsPhaseUnitary_zero]
+  have hUstar (s : ℝ) : star (U s).toClm = (U (-s)).toClm := by
+    dsimp [U]; rw [Real.sinh_neg, hsPhaseUnitary_star]
+  have hUcont (x : HS (Fin 2)) : Continuous (fun s : ℝ => (U s).toClm x) :=
+    (hsPhaseUnitary_continuous x).comp Real.continuous_sinh
+  have hUfix (s : ℝ) : (U s).toClm S.xi = S.xi := hsPhaseUnitary_fixes_tracial_xi (Real.sinh s)
+  have hUpres (s : ℝ) (a : HS (Fin 2) →L[ℂ] HS (Fin 2)) (ha : a ∈ S.M) :
+      (U s).toClm * a * (U (-s)).toClm ∈ S.M := by
+    obtain ⟨A, rfl⟩ := (mem_leftMulVN_iff a).mp ha
+    dsimp [U]
+    rw [Real.sinh_neg, hsPhaseUnitary_conj_leftMulOp]
+    exact (mem_leftMulVN_iff _).mpr ⟨_, rfl⟩
+  have hkms : SatisfiesKMSStrip S.M S.xi U (2 * Real.pi) := by
+    intro a b ha hb
+    obtain ⟨A, rfl⟩ := (mem_leftMulVN_iff a).mp ha
+    obtain ⟨B, rfl⟩ := (mem_leftMulVN_iff b).mp hb
+    let F : ℂ → ℂ := fun z => ((1 / 2 : ℝ) : ℂ) *
+      (A * (diagPhaseMat (Complex.sinh z) * B * diagPhaseMat (-Complex.sinh z))).trace
+    have hF_eq (z : ℂ) : F z = ((1 / 2 : ℝ) : ℂ) *
+        (A 0 0 * B 0 0 + A 0 1 * (Complex.exp (Complex.sinh z * Complex.I) * B 1 0) +
+          (A 1 0 * (B 0 1 * Complex.exp (-Complex.sinh z * Complex.I)) + A 1 1 * B 1 1)) := by
+      dsimp only [F]
+      congr 1
+      simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Fin.sum_univ_two, diagPhaseMat,
+        Matrix.mul_diagonal, Matrix.diagonal_mul, Matrix.diagonal_apply, Matrix.cons_val_zero,
+        Matrix.cons_val_one, Fin.reduceEq, ite_true, ite_false, one_mul, mul_one, zero_mul,
+        mul_zero, add_zero, zero_add]
+      have h0 : Complex.exp (Complex.sinh z * Complex.I) *
+          Complex.exp (-Complex.sinh z * Complex.I) = 1 := by
+        rw [← Complex.exp_add]
+        have : Complex.sinh z * Complex.I + -Complex.sinh z * Complex.I = 0 := by ring
+        rw [this, Complex.exp_zero]
+      linear_combination A 1 1 * B 1 1 * h0
+    have hF_diff : Differentiable ℂ F := by
+      have hfn : F = fun z => ((1 / 2 : ℝ) : ℂ) *
+          (A 0 0 * B 0 0 + A 0 1 * (Complex.exp (Complex.sinh z * Complex.I) * B 1 0) +
+            (A 1 0 * (B 0 1 * Complex.exp (-Complex.sinh z * Complex.I)) + A 1 1 * B 1 1)) :=
+        funext hF_eq
+      rw [hfn]
+      fun_prop
+    have hbot_aux (s : ℝ) : F (s : ℂ) =
+        inner ℂ S.xi ((leftMulOp A * ((U s).toClm * leftMulOp B * (U (-s)).toClm)) S.xi) := by
+      dsimp only [U]
+      rw [Real.sinh_neg, hsPhaseUnitary_conj_leftMulOp, leftMulOp_mul, tracialTwoLevel_state_eq]
+      dsimp only [F]
+      rw [Complex.ofReal_sinh]
+    refine ⟨F, hF_diff.continuous.continuousOn, fun z _ _ => hF_diff z, hbot_aux, fun s => ?_⟩
+    have hper : F ((s : ℂ) + ((2 * Real.pi : ℝ) : ℂ) * Complex.I) = F (s : ℂ) := by
+      dsimp only [F]
+      rw [csinh_add_two_pi_I]
+    rw [hper]
+    dsimp only [U]
+    rw [Real.sinh_neg, hsPhaseUnitary_conj_leftMulOp, leftMulOp_mul, tracialTwoLevel_state_eq,
+      Matrix.trace_mul_comm]
+    dsimp only [F]
+    rw [Complex.ofReal_sinh]
+  have hnot_grp : ¬ (∀ s t : ℝ, (U (s + t)).toClm = (U s).toClm.comp (U t).toClm) := by
+    intro hgrp
+    have h11 := hgrp 1 1
+    dsimp only [U] at h11
+    rw [← hsPhaseUnitary_comp] at h11
+    have happ := congrArg (fun T : HS (Fin 2) →L[ℂ] HS (Fin 2) =>
+      T (ofMat (Matrix.single (0 : Fin 2) 1 (1 : ℂ))) (0, 1)) h11
+    rw [hsPhaseUnitary_E01, hsPhaseUnitary_E01] at happ
+    have hmul : Complex.exp (((Real.sinh 2 - 2 * Real.sinh 1 : ℝ) : ℂ) * Complex.I) = 1 := by
+      have h1 := congrArg (fun z : ℂ => z * Complex.exp (((Real.sinh (1 + 1) : ℝ) : ℂ) * Complex.I))
+        happ
+      rw [← Complex.exp_add, ← Complex.exp_add] at h1
+      have hL : -(Real.sinh (1 + 1) : ℂ) * Complex.I + (Real.sinh (1 + 1) : ℂ) * Complex.I = 0 := by
+        ring
+      have hR : -((Real.sinh 1 + Real.sinh 1 : ℝ) : ℂ) * Complex.I +
+          ((Real.sinh (1 + 1) : ℝ) : ℂ) * Complex.I =
+          ((Real.sinh 2 - 2 * Real.sinh 1 : ℝ) : ℂ) * Complex.I := by
+        rw [show (1 : ℝ) + 1 = 2 by norm_num]; push_cast; ring
+      rw [hL, Complex.exp_zero, hR] at h1
+      exact h1.symm
+    obtain ⟨hpos, hlt⟩ := sinh_two_sub_two_sinh_one_bounds
+    exact cexp_mul_I_ne_one_of_pos_lt_two_pi hpos hlt hmul
+  have hne_mod : (U 1).toClm ≠ S.D.unitary (-(1 : ℝ) / (2 * Real.pi)) := by
+    intro h
+    rw [tracialTwoLevel_unitary_eq_one] at h
+    have happ := congrArg (fun T : HS (Fin 2) →L[ℂ] HS (Fin 2) =>
+      T (ofMat (Matrix.single (0 : Fin 2) 1 (1 : ℂ))) (0, 1)) h
+    change ((hsPhaseUnitary (Real.sinh 1)).toClm
+        (ofMat (Matrix.single (0 : Fin 2) 1 (1 : ℂ)))) (0, 1) =
+      Matrix.single (0 : Fin 2) 1 (1 : ℂ) 0 1 at happ
+    rw [hsPhaseUnitary_E01, Matrix.single_apply_same, neg_mul, Complex.exp_neg,
+      inv_eq_one] at happ
+    obtain ⟨hpos, hlt⟩ := sinh_one_bounds
+    exact cexp_mul_I_ne_one_of_pos_lt_two_pi hpos hlt happ
+  have hnot_bdd : ¬ SatisfiesBoundedKMSStrip S.M S.xi U (2 * Real.pi) := by
+    intro hbdd_kms
+    let a : HS (Fin 2) →L[ℂ] HS (Fin 2) := leftMulOp (Matrix.single (1 : Fin 2) 0 (1 : ℂ))
+    let b : HS (Fin 2) →L[ℂ] HS (Fin 2) := leftMulOp (Matrix.single (0 : Fin 2) 1 (1 : ℂ))
+    have ha : a ∈ S.M := (mem_leftMulVN_iff _).mpr ⟨_, rfl⟩
+    have hb : b ∈ S.M := (mem_leftMulVN_iff _).mpr ⟨_, rfl⟩
+    obtain ⟨F, hcont, hdiff, ⟨C, hC⟩, hbot, _⟩ := hbdd_kms ha hb
+    let G_ent : ℂ → ℂ := fun z => ((1 / 2 : ℝ) : ℂ) * Complex.exp (-Complex.sinh z * Complex.I)
+    have hG_diff : Differentiable ℂ G_ent := by fun_prop
+    have hmatch : ∀ s : ℝ, F (s : ℂ) - G_ent (s : ℂ) = 0 := fun s => by
+      rw [sub_eq_zero, hbot s]
+      dsimp only [U, a, b, G_ent]
+      rw [Real.sinh_neg, hsPhaseUnitary_conj_leftMulOp, leftMulOp_mul, tracialTwoLevel_state_eq]
+      congr 1
+      rw [Matrix.trace, Fin.sum_univ_two, Complex.ofReal_sinh]
+      simp [Matrix.mul_apply, Fin.sum_univ_two, diagPhaseMat, Matrix.single_apply, neg_mul]
+    let r : ℝ := 4 * |C| + 4
+    let z₀ : ℂ := (r : ℂ) + ((Real.pi / 2 : ℝ) : ℂ) * Complex.I
+    have hz0 : 0 ≤ z₀.im := by
+      dsimp [z₀]
+      simp only [Complex.add_im, Complex.ofReal_im, Complex.mul_im, Complex.ofReal_re,
+        Complex.I_im, Complex.I_re, mul_one, mul_zero, add_zero, zero_add]
+      exact div_nonneg Real.pi_pos.le zero_le_two
+    have hz2 : z₀.im ≤ 2 * Real.pi := by
+      dsimp [z₀]
+      simp only [Complex.add_im, Complex.ofReal_im, Complex.mul_im, Complex.ofReal_re,
+        Complex.I_im, Complex.I_re, mul_one, mul_zero, add_zero, zero_add]
+      linarith [Real.pi_pos]
+    have heq0 := strip_eq_zero_of_real_eq_zero (by positivity : (0 : ℝ) < 2 * Real.pi)
+      (hcont.sub hG_diff.continuous.continuousOn)
+      (fun z hz1 hz2 => (hdiff z hz1 hz2).sub (hG_diff z))
+      hmatch z₀ hz0 hz2
+    dsimp only [Pi.sub_apply] at heq0
+    have hFz : F z₀ = G_ent z₀ := sub_eq_zero.mp heq0
+    have hleC : ‖G_ent z₀‖ ≤ C := by rw [← hFz]; exact hC z₀ hz0 hz2
+    have hval : G_ent z₀ = ((1 / 2 * Real.exp (Real.cosh r) : ℝ) : ℂ) := by
+      dsimp only [G_ent, z₀]
+      rw [csinh_add_pi_div_two_I]
+      have harg : -(Complex.I * (Real.cosh r : ℂ)) * Complex.I = (Real.cosh r : ℂ) := by
+        linear_combination -(Real.cosh r : ℂ) * Complex.I_sq
+      rw [harg, ← Complex.ofReal_exp, ← Complex.ofReal_mul]
+    rw [hval, Complex.norm_real, Real.norm_of_nonneg (by positivity)] at hleC
+    have her : r + 1 ≤ Real.exp r := Real.add_one_le_exp r
+    have hcosh : (r + 1) / 2 ≤ Real.cosh r := by
+      rw [Real.cosh_eq]; linarith [Real.exp_pos (-r)]
+    have hexp_cosh : Real.cosh r + 1 ≤ Real.exp (Real.cosh r) := Real.add_one_le_exp (Real.cosh r)
+    have hCabs : C ≤ |C| := le_abs_self C
+    dsimp [r] at hcosh
+    linarith
+  exact ⟨U, hU0, hUstar, hUcont, hUfix, hUpres, hkms, hnot_grp, ⟨1, hne_mod⟩, hnot_bdd⟩
 
 end HypothesisCounterexamples
+
+assert_no_sorry separating_of_cyclic_kms
+assert_no_sorry stronglyContinuous_of_unitaryGroup_kms
+assert_no_sorry kms_flow_eq_modular
+assert_no_sorry standardModularData_satisfiesBoundedKMSStrip
+assert_no_sorry kms_flow_iff_modular
+assert_no_sorry kms_2pi_flow_iff_modular
+assert_no_sorry bounded_kms_strip_of_kms_strip
+assert_no_sorry kms_flow_eq_modular_of_cyclic
+assert_no_sorry standardModularData_unitary_eq
+assert_no_sorry kms_flow_eq_modular_of_bounded_spectrum
+assert_no_sorry wedge_kms_2pi_flow_eq_boost
+assert_no_sorry wedge_kms_2pi_flow_iff_boost
+assert_no_sorry wedge_kms_unruh_flow_iff_boost
+assert_no_sorry twoLevel_modular_flow_positive_witness
+assert_no_sorry wedge_boost_positive_witness
+assert_no_sorry drop_vector_invariance_counterexample
+assert_no_sorry wedge_drop_vector_invariance_counterexample
+assert_no_sorry drop_kms_trivial_flow_counterexample
+assert_no_sorry drop_kms_wrong_temperature_counterexample
+assert_no_sorry drop_kms_reversed_time_counterexample
+assert_no_sorry wedge_drop_kms_trivial_flow_counterexample
+assert_no_sorry drop_cyclic_counterexample
+assert_no_sorry nonseparating_cyclic_no_kms_control
+assert_no_sorry drop_beta_pos_counterexample
+assert_no_sorry drop_group_law_counterexample
 
 assert_pure_kernel SatisfiesKMSStrip
 assert_pure_kernel SatisfiesBoundedKMSStrip
 assert_pure_kernel SatisfiesBoundedKMSStrip.toKMSStrip
 assert_pure_kernel scaledModularGroup
 assert_pure_kernel tracialTwoLevelModularData
+assert_pure_kernel separating_of_cyclic_kms
+assert_pure_kernel stronglyContinuous_of_unitaryGroup_kms
+assert_pure_kernel kms_flow_eq_modular
+assert_pure_kernel standardModularData_satisfiesBoundedKMSStrip
+assert_pure_kernel kms_flow_iff_modular
+assert_pure_kernel kms_2pi_flow_iff_modular
+assert_pure_kernel bounded_kms_strip_of_kms_strip
+assert_pure_kernel kms_flow_eq_modular_of_cyclic
+assert_pure_kernel standardModularData_unitary_eq
+assert_pure_kernel kms_flow_eq_modular_of_bounded_spectrum
+assert_pure_kernel wedge_kms_2pi_flow_eq_boost
+assert_pure_kernel wedge_kms_2pi_flow_iff_boost
+assert_pure_kernel wedge_kms_unruh_flow_iff_boost
+assert_pure_kernel twoLevel_modular_flow_positive_witness
+assert_pure_kernel wedge_boost_positive_witness
+assert_pure_kernel drop_vector_invariance_counterexample
+assert_pure_kernel wedge_drop_vector_invariance_counterexample
+assert_pure_kernel drop_kms_trivial_flow_counterexample
+assert_pure_kernel drop_kms_wrong_temperature_counterexample
+assert_pure_kernel drop_kms_reversed_time_counterexample
+assert_pure_kernel wedge_drop_kms_trivial_flow_counterexample
+assert_pure_kernel drop_cyclic_counterexample
+assert_pure_kernel nonseparating_cyclic_no_kms_control
+assert_pure_kernel drop_beta_pos_counterexample
+assert_pure_kernel drop_group_law_counterexample
+
+assert_statement_coupled separating_of_cyclic_kms
+  [SatisfiesKMSStrip, VonNeumannAlgebra, UnitaryOp]
+assert_statement_coupled stronglyContinuous_of_unitaryGroup_kms
+  [SatisfiesKMSStrip, VonNeumannAlgebra, UnitaryOp]
+assert_statement_coupled kms_flow_eq_modular
+  [SatisfiesKMSStrip, StandardModularData, StronglyContUnitaryGroup]
+assert_statement_coupled kms_flow_eq_modular_of_bounded_spectrum
+  [SatisfiesBoundedKMSStrip, StandardModularData, StronglyContUnitaryGroup]
+assert_statement_coupled wedge_kms_2pi_flow_eq_boost
+  [SatisfiesKMSStrip, wedgeVN, poincare, xBoost, StronglyContUnitaryGroup]
+assert_statement_coupled wedge_kms_2pi_flow_iff_boost
+  [SatisfiesBoundedKMSStrip, wedgeVN, poincare, xBoost, StronglyContUnitaryGroup]
+assert_statement_coupled wedge_kms_unruh_flow_iff_boost
+  [SatisfiesBoundedKMSStrip, wedgeVN, poincare, xBoost, StronglyContUnitaryGroup]
+assert_statement_coupled twoLevel_modular_flow_positive_witness
+  [twoLevelModularData, scaledModularGroup, SatisfiesBoundedKMSStrip]
+assert_statement_coupled wedge_boost_positive_witness
+  [wedgeStandardModularData, scaledModularGroup, wedgeVN, poincare, xBoost, SatisfiesBoundedKMSStrip]
+assert_statement_coupled drop_vector_invariance_counterexample
+  [twoLevelModularData, SatisfiesBoundedKMSStrip]
+assert_statement_coupled wedge_drop_vector_invariance_counterexample
+  [wedgeVN, poincare, xBoost, SatisfiesBoundedKMSStrip]
+assert_statement_coupled drop_kms_trivial_flow_counterexample
+  [twoLevelModularData, SatisfiesKMSStrip]
+assert_statement_coupled drop_kms_wrong_temperature_counterexample
+  [twoLevelModularData, SatisfiesBoundedKMSStrip, SatisfiesKMSStrip]
+assert_statement_coupled drop_kms_reversed_time_counterexample
+  [twoLevelModularData, SatisfiesBoundedKMSStrip, SatisfiesKMSStrip]
+assert_statement_coupled wedge_drop_kms_trivial_flow_counterexample
+  [wedgeVN, poincare, xBoost, SatisfiesKMSStrip]
+assert_statement_coupled drop_cyclic_counterexample
+  [SatisfiesBoundedKMSStrip, StronglyContUnitaryGroup]
+assert_statement_coupled nonseparating_cyclic_no_kms_control
+  [SatisfiesKMSStrip, StronglyContUnitaryGroup]
+assert_statement_coupled drop_beta_pos_counterexample
+  [tracialTwoLevelModularData, SatisfiesBoundedKMSStrip]
+assert_statement_coupled drop_group_law_counterexample
+  [tracialTwoLevelModularData, SatisfiesKMSStrip, SatisfiesBoundedKMSStrip]
 
 end
 
