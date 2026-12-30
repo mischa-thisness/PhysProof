@@ -147,7 +147,7 @@ theorem combesThomasDecayRate_pos {R M_hop g : ℝ}
     (hR : 0 < R) (hM : 0 < M_hop) (hg : 0 < g) :
     0 < combesThomasDecayRate R M_hop g := by
   unfold combesThomasDecayRate
-  exact div_pos (Real.log_pos (by positivity)) hR
+  exact div_pos (Real.log_pos (lt_add_of_pos_right 1 (by positivity))) hR
 
 theorem combesThomas_fermiProj_decay
     {V : Type*} [Fintype V] [DecidableEq V]
@@ -314,6 +314,7 @@ theorem sshModel_two_one_nontrivial_witness :
     fermiTraceFunctional (fermiProj H 0) A ≤ boxAreaLawConst 1 1 3 2 * 1 := by
   sorry
 
+open Classical in
 def staggeredGridHam (L₁ L₂ : ℕ) (m t : ℝ) :
     Matrix (Box ![L₁, L₂]) (Box ![L₁, L₂]) ℂ :=
   Matrix.of fun x y =>
@@ -324,6 +325,7 @@ def staggeredGridHam (L₁ L₂ : ℕ) (m t : ℝ) :
 
 theorem staggeredGridHam_isHermitian (L₁ L₂ : ℕ) (m t : ℝ) :
     (staggeredGridHam L₁ L₂ m t).IsHermitian := by
+  classical
   ext x y
   simp only [Matrix.conjTranspose_apply, staggeredGridHam, Matrix.of_apply, star_add]
   congr 1
@@ -331,13 +333,13 @@ theorem staggeredGridHam_isHermitian (L₁ L₂ : ℕ) (m t : ℝ) :
     · subst hxy
       simp only [ite_true]
       split_ifs <;> simp [Complex.conj_ofReal]
-    · rw [if_neg hxy, if_neg (Ne.symm hxy), star_zero]
+    · simp [hxy, Ne.symm hxy]
   · have hsymm : boxAdj ![L₁, L₂] y x ↔ boxAdj ![L₁, L₂] x y := by
       unfold boxAdj
       rw [(boxDist ![L₁, L₂]).symm]
     by_cases hadj : boxAdj ![L₁, L₂] x y
-    · rw [if_pos (hsymm.mpr hadj), if_pos hadj, Complex.star_def, Complex.conj_ofReal]
-    · rw [if_neg (fun h => hadj (hsymm.mp h)), if_neg hadj, star_zero]
+    · simp [hadj, hsymm.mpr hadj, Complex.conj_ofReal]
+    · simp [hadj, show ¬ boxAdj ![L₁, L₂] y x from fun h => hadj (hsymm.mp h)]
 
 theorem staggeredGridHam_spectral_gap (L₁ L₂ : ℕ) (m t : ℝ)
     (hmt : 4 * |t| < m) (i : Box ![L₁, L₂]) :
@@ -353,7 +355,7 @@ theorem staggeredGridHam_uniform_area_law
   sorry
 
 def origin2x2 : Box ![2, 2] :=
-  fun k => ⟨0, by fin_cases k <;> omega⟩
+  fun k => ⟨0, by fin_cases k <;> simp⟩
 
 theorem staggeredGridHam_2x2_nontrivial_witness :
     let H := staggeredGridHam 2 2 5 1
@@ -377,12 +379,12 @@ def ringDistNat (N : ℕ) (i j : Fin N) : ℕ :=
 private lemma ringDistNat_self (N : ℕ) (i : Fin N) :
     ringDistNat N i i = 0 := by
   unfold ringDistNat natDiff
-  omega
+  split_ifs <;> omega
 
 private lemma ringDistNat_symm (N : ℕ) (i j : Fin N) :
     ringDistNat N i j = ringDistNat N j i := by
   unfold ringDistNat natDiff
-  omega
+  split_ifs <;> omega
 
 private lemma ringDistNat_triangle (N : ℕ) (i j k : Fin N) :
     ringDistNat N i k ≤ ringDistNat N i j + ringDistNat N j k := by
@@ -390,7 +392,7 @@ private lemma ringDistNat_triangle (N : ℕ) (i j k : Fin N) :
   have hi := i.isLt
   have hj := j.isLt
   have hk := k.isLt
-  omega
+  split_ifs <;> omega
 
 def ringDist (N : ℕ) : SiteMetric (Fin N) where
   dist := fun i j => (ringDistNat N i j : ℝ)
@@ -403,25 +405,28 @@ def ringDist (N : ℕ) : SiteMetric (Fin N) where
 def ringAdj (N : ℕ) (i j : Fin N) : Prop :=
   (ringDist N).dist i j = 1
 
+open Classical in
 def gaplessRingHam (L : ℕ) : Matrix (Fin (4 * L + 2)) (Fin (4 * L + 2)) ℂ :=
   Matrix.of fun i j => if ringAdj (4 * L + 2) i j then (-1 : ℂ) else 0
 
 theorem gaplessRingHam_isHermitian (L : ℕ) :
     (gaplessRingHam L).IsHermitian := by
+  classical
   ext i j
   simp only [Matrix.conjTranspose_apply, gaplessRingHam, Matrix.of_apply]
   have hsymm : ringAdj (4 * L + 2) j i ↔ ringAdj (4 * L + 2) i j := by
     unfold ringAdj
     rw [(ringDist (4 * L + 2)).symm]
   by_cases hadj : ringAdj (4 * L + 2) i j
-  · rw [if_pos (hsymm.mpr hadj), if_pos hadj, star_neg, star_one]
-  · rw [if_neg (fun h => hadj (hsymm.mp h)), if_neg hadj, star_zero]
+  · simp [hadj, hsymm.mpr hadj]
+  · simp [hadj, show ¬ ringAdj (4 * L + 2) j i from fun h => hadj (hsymm.mp h)]
 
 theorem gaplessRingHam_finite_range (L : ℕ) (i j : Fin (4 * L + 2))
     (h : (1 : ℝ) < (ringDist (4 * L + 2)).dist i j) :
     gaplessRingHam L i j = 0 := by
+  classical
   simp only [gaplessRingHam, Matrix.of_apply, ringAdj]
-  exact if_neg (ne_of_gt h)
+  exact ite_eq_right_iff.mpr fun heq => absurd heq (ne_of_gt h)
 
 theorem gaplessRingHam_hopping_bound (L : ℕ) (i : Fin (4 * L + 2)) :
     ∑ j ∈ Finset.univ.erase i, ‖gaplessRingHam L i j‖ ≤ 2 := by
