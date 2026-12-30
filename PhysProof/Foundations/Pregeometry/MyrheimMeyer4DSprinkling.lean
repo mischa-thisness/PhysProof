@@ -185,6 +185,8 @@ theorem volume_real_diamond4D {T : ℝ} (hT : 0 < T) :
     (volume : Measure Event4).real (diamond4D T) = Real.pi * T ^ 4 / 24 := by
   rw [measureReal_def, volume_diamond4D hT, ENNReal.toReal_ofReal (by positivity)]
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure Diamond4 where
   past : Event4
   future : Event4

@@ -224,6 +224,8 @@ theorem benincasaDowkerAction_twoLayer_4d {C : Type*} [CausalSet C] [DecidableEq
 
 abbrev BipartiteMatrix (a b : ℕ) : Type := Fin a → Fin b → Bool
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure BipartitePoset (a b : ℕ) (E : BipartiteMatrix a b) where
   val : Fin (a + b)
 
@@ -1409,6 +1411,8 @@ theorem threeLayerCount_gt_two_pow_quarter_sq {n : ℕ} (hn : 23 ≤ n) :
   have h2 := Nat.mul_lt_mul_of_pos_right hdom hpos
   omega
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 inductive Hourglass (m : ℕ) : Type
   | bot (i : Fin m)
   | mid

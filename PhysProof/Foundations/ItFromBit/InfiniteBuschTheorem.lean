@@ -35,6 +35,8 @@ def sub (E₁ E₂ : OpEffect H) (h : E₁.val ≤ E₂.val) : OpEffect H :=
 
 end OpEffect
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure OpEffectMeasure (H : Type u) [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] where
   toFun : OpEffect H → ℝ

@@ -5170,6 +5170,9 @@ theorem nullRaychaudhuriOn_witness :
     (d := 4) (by norm_num) (L₀ := 1) (A₀ := 1) (by norm_num) (by norm_num)).2.2.2.2.1
     (1 / 2) (by norm_num) (by norm_num)).1
 
+noncomputable def chargedCoord4_witness : PhysProof.ChargedAndDeSitterBlackHoles.Coord4 :=
+  ![0, 4, Real.pi / 2, 0]
+
 noncomputable def coord4_witness : PhysProof.Physics.Gravity.KerrVacuum.Coord4 :=
   ![0, 5, Real.pi / 2, 0]
 
@@ -5226,6 +5229,12 @@ register_nontrivial_witness
   PhysProof.Physics.QFT.FreeField.WedgeRelativeEntropy.wedge_coherent_araki_nonzero_finite_witness
   PhysProof.Physics.QFT.FreeField.WedgeRelativeEntropy.wedge_coherent_araki_nonzero_finite_witness
   "nonzero Schwartz test function supported in the shifted 4D right Rindler wedge"
+
+register_nontrivial_witness
+  PhysProof.ChargedAndDeSitterBlackHoles.Coord4
+  PhysProof.TagRegistry.chargedCoord4_witness
+  PhysProof.ChargedAndDeSitterBlackHoles.reissnerNordstrom_4d_witness
+  "point at r = 4 on the equator outside a charged black hole with M = 1, Q = 1/2"
 
 register_nontrivial_witness
   PhysProof.Physics.Gravity.KerrVacuum.Coord4

@@ -35,6 +35,8 @@ theorem minkowskiDiag_mul_self {d : ℕ} [NeZero d] (i : Fin d) :
 
 variable {V : Type*} [AddCommGroup V] [Module ℝ V]
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure LorentzOrthonormalBasis (g : LinearMap.BilinForm ℝ V) (d : ℕ) [NeZero d] where
   basis : Module.Basis (Fin d) ℝ V
   orthonormal : ∀ i j : Fin d, g (basis i) (basis j) = minkowskiDiag i j

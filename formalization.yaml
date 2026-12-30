@@ -2301,4 +2301,144 @@ alignment:
       module: PhysProof.Physics.QFT.FreeField.BisognanoWichmannFreeScalar
       status: special_case
       note: "PP-0433; qft-gauge-geometry; free scalar field, mass above 0, flat 4D spacetime"
+    - source: "Reeb and Wolf (2014): each of the three Landauer assumptions is needed; dropping any one allows the heat bound to fail while all three together enforce it"
+      lean: PhysProof.InformationThermodynamics.LandauerAssumptionRefutations.landauer_three_assumptions_pairwise_sharp
+      module: PhysProof.Foundations.InformationThermodynamics.LandauerAssumptionRefutations
+      status: special_case
+      note: "PP-0434; quantum-info; two-qubit system and bath, β > 0"
+    - source: "Masanes et al. (2014): under L25 pair-motion and interaction axioms, a two-level ball system has k = 3 and is affinely isomorphic to qubit density matrices and effects"
+      lean: PhysProof.ItFromBit.levelTheory_ball_isomorphic_to_qubit_mState
+      module: PhysProof.Foundations.ItFromBit.BlochBallQuantumEquiv
+      status: clauses
+      note: "PP-0435; quantum-info; L25 pair axioms, two-level ball system only"
+    - source: "Busch (2003): on a separable complex Hilbert space, an effect measure is countably additive iff it is given by tr(ρE) for a positive trace-class density operator ρ"
+      lean: PhysProof.ItFromBit.busch_sigma_additive_iff_traceClass_density
+      module: PhysProof.Foundations.ItFromBit.InfiniteBuschTheorem
+      status: special_case
+      note: "PP-0436; quantum-info; separable complex Hilbert space (HilbertBasis ℕ)"
+    - source: "Hardy (2001) and Masanes et al. (2014): comparing state dimensions with composite size N_A·N_B, local tomography plus L25 force K(N) = N² for all N ≥ 1"
+      lean: PhysProof.ItFromBit.hardy_l25_uniquely_forces_N_sq
+      module: PhysProof.Foundations.ItFromBit.LocalTomographyElimination
+      status: clauses
+      note: "PP-0437; quantum-info; dimension count assuming composite size N_A·N_B"
+    - source: "Wootters and Zurek (1982): no linear isometry on a complex Hilbert tensor product H ⊗ H can clone two non-orthogonal, non-collinear unit vectors"
+      lean: PhysProof.ItFromBit.tensor_no_cloning_isometry
+      module: PhysProof.Foundations.ItFromBit.TensorNoCloning
+      status: special_case
+      note: "PP-0438; quantum-info; pure-state cloning via isometry on H ⊗ H"
+    - source: "Zeeman (1964) and Alexandrov (1967): any bijection of Minkowski space (d ≥ 3) preserving chronological order is an orthochronous affine Lorentz map with positive scale"
+      lean: PhysProof.Pregeometry.AlexandrovZeeman.alexandrov_zeeman_chronological
+      module: PhysProof.Foundations.Pregeometry.AlexandrovZeeman
+      status: special_case
+      note: "PP-0439; gravity-holography; flat Minkowski space ℝ^d, d ≥ 3"
+    - source: "Hawking, King and McCarthy (1976) and Malament (1977): a C¹ map preserving null cones and Lorentzian volume on an open patch (d ≥ 3) is a local isometry"
+      lean: PhysProof.Pregeometry.CurvedVolumeMetricRecovery.curved_null_cone_lorentzian_measure_isometry
+      module: PhysProof.Foundations.Pregeometry.CurvedVolumeMetricRecovery
+      status: clauses
+      note: "PP-0440; gravity-holography; C¹ injective map on open coordinate patch, d ≥ 3"
+    - source: "Myrheim (1978) and Meyer (1988): for independent uniform points in a 4D Minkowski diamond, the share of causally related pairs tends almost surely to 1/10 (1/20 of ordered pairs), so dimension 4"
+      lean: PhysProof.MyrheimMeyer4DSprinkling.ae_dimension_consistency_4D
+      module: PhysProof.Foundations.Pregeometry.MyrheimMeyer4DSprinkling
+      status: special_case
+      note: "PP-0441; gravity-holography; 4D Minkowski diamond, uniform placementLaw"
+    - source: "Oreshkov, Costa and Brukner (2012): causally separable two-qubit process matrices satisfy p_succ ≤ 3/4, while the OCB process matrix achieves (1 + 1/√2)/2 > 3/4"
+      lean: PhysProof.Pregeometry.QuantumCausalOrder.quantum_vs_classical_two_party_causal_order
+      module: PhysProof.Foundations.Pregeometry.QuantumCausalOrder
+      status: special_case
+      note: "PP-0442; quantum-info; qubit labs (Fin 2 × Fin 2), process matrices"
+    - source: "Sorkin (2007) and Benincasa and Dowker (2010): Sorkin's nonlocally smeared 2D causal-set d'Alembertian converges in probability to □φ at the tip of a 2D Minkowski diamond"
+      lean: PhysProof.Pregeometry.SmearedCausalSetDAlembertian.smearedDAlembertian2d_tendsto_in_prob_minkowskiBox
+      module: PhysProof.Foundations.Pregeometry.SmearedCausalSetDAlembertian
+      status: special_case
+      note: "PP-0443; gravity-holography; flat 2D Minkowski diamond, C² field, 0 < α < 1/6"
+    - source: "Own result on the Benincasa-Dowker (2010) action: under real weights exp(+βS_BD) with β > √6 log 2/(16δ), dense two-layer orders are exponentially suppressed relative to sparse ones"
+      lean: PhysProof.Pregeometry.TwoLayerSuppression.real_weight_dense_suppression_4d
+      module: PhysProof.Foundations.Pregeometry.TwoLayerSuppression
+      status: clauses
+      note: "PP-0444; gravity-holography; real weights exp(+βS), dense vs sparse 2-layer"
+    - source: "Zurek (2009) and Zwolak, Riedel and Zurek (2014): in a unitary spin-star model with |cos(g₀t)| < 1, fragment mutual information approaches the H(p) plateau with linear redundancy N/m"
+      lean: PhysProof.QuantumDarwinism.SpinEnvironmentDecoherence.quantum_darwinism_asymptotic_plateau_and_redundancy
+      module: PhysProof.Foundations.QuantumDarwinism.SpinEnvironmentDecoherence
+      status: special_case
+      note: "PP-0445; quantum-info; central qubit, uniform non-interacting spin star"
+    - source: "Jebsen (1921) and Birkhoff (1923): a smooth spherically symmetric vacuum metric on a coordinate box in areal-radius coordinates with 1 - 2M/r > 0 is locally Schwarzschild"
+      lean: PhysProof.Physics.Gravity.BirkhoffTheorem.birkhoff_theorem_of_einstein_vacuum
+      module: PhysProof.Physics.Gravity.BirkhoffTheorem
+      status: special_case
+      note: "PP-0446; gravity-holography; local areal-radius box, 1 - 2M/r > 0"
+    - source: "Reissner (1916) and Kottler (1918): the 4D Reissner-Nordström metric and radial electric field solve Einstein-Maxwell equations; file also verifies Schwarzschild-de Sitter"
+      lean: PhysProof.ChargedAndDeSitterBlackHoles.reissnerNordstrom_einstein_maxwell
+      module: PhysProof.Physics.Gravity.ChargedAndDeSitterBlackHoles
+      status: special_case
+      note: "PP-0447; gravity-holography; 4D electrovacuum outside horizons, sin θ ≠ 0"
+    - source: "Covariant conservation: on any smooth coordinate patch with metric g, a classical scalar field solving □_g φ = V'(φ) has identically conserved stress-energy ∇^a T_ab = 0"
+      lean: PhysProof.CurvedFieldConservation.scalarStressEnergy_conserved_on_shell
+      module: PhysProof.Physics.Gravity.CurvedFieldConservation
+      status: special_case
+      note: "PP-0448; gravity-holography; smooth classical scalar field on coordinate patch"
+    - source: "Jacobson (1995): on a connected patch with Lorentzian metric g, if Ric(k,k) = c T(k,k) for all null k and ∇^a T_ab = 0, then G + Λg = cT for a constant Λ"
+      lean: PhysProof.CurvedNullToTensor.curved_einstein_equation_of_null_and_conservation
+      module: PhysProof.Physics.Gravity.CurvedNullToTensor
+      status: clauses
+      note: "PP-0449; gravity-holography; connected coordinate patch, smooth Lorentzian g"
+    - source: "Bose et al. (2017) and Marletto and Vedral (2017): separable/LOCC channels keep the two-qubit BMV state separable with CHSH ≤ 2, while a direct bilinear unitary entangles it"
+      lean: PhysProof.Gravity.GravitationalEntanglementLimits.bmv_assumption_boundary_locc_vs_direct
+      module: PhysProof.Physics.Gravity.GravitationalEntanglementLimits
+      status: clauses
+      note: "PP-0450; gravity-holography; two-qubit BMV phase model, direct coupling by hand"
+    - source: "Own noise model, for the kind of interferometer in Chou et al. (2017): blind-cell variance with boxcar autocorrelation gives a sinc² noise floor, so a smaller measured value contradicts the model"
+      lean: PhysProof.Gravity.HolographicInterferometerNoise.interferometer_refutes_blind_cell_boxcar_model
+      module: PhysProof.Physics.Gravity.HolographicInterferometerNoise
+      status: clauses
+      note: "PP-0451; gravity-holography; boxcar noise model and assumed measured bound"
+    - source: "Penrose (1969): at any point in the equatorial Kerr ergosphere (r_+ < r < 2M), a timelike four-momentum can split into one negative-energy and one higher-energy timelike momentum"
+      lean: PhysProof.Physics.Gravity.KerrGeodesics.penrose_process_energy_extraction
+      module: PhysProof.Physics.Gravity.KerrGeodesics
+      status: special_case
+      note: "PP-0452; gravity-holography; equatorial Kerr ergosphere, single-point split"
+    - source: "Bardeen, Carter and Hawking (1973) and Christodoulou and Ruffini (1971): along any differentiable family of admissible Kerr-Newman parameters, dM = (κ/8π)dA + Ω_H dJ + Φ_H dQ"
+      lean: PhysProof.KerrNewmanMechanics.kerrNewman_first_law
+      module: PhysProof.Physics.Gravity.KerrNewmanMechanics
+      status: special_case
+      note: "PP-0453; gravity-holography; admissible Kerr-Newman parameter family"
+    - source: "Kerr (1963): the 4D rotating Kerr metric in Boyer-Lindquist coordinates satisfies Ric = 0, R = 0, and G = 0 away from the horizons, ring singularity, and polar axis"
+      lean: PhysProof.Physics.Gravity.KerrVacuum.kerr_vacuum_einstein
+      module: PhysProof.Physics.Gravity.KerrVacuum
+      status: special_case
+      note: "PP-0454; gravity-holography; Boyer-Lindquist chart away from Δ=0, Σ=0, axis"
+    - source: "Einstein (1916): a plus-polarized plane wave on flat 4D space is in harmonic gauge at any speed v; where its profile bends, the linearized vacuum Einstein equation (xx part) holds only for |v| = 1"
+      lean: PhysProof.LinearizedGravitationalWaves.linearized_gw_speed_of_light
+      module: PhysProof.Physics.Gravity.LinearizedGravitationalWaves
+      status: special_case
+      note: "PP-0455; gravity-holography; TT plane-wave perturbation around flat 4D space"
+    - source: "Raychaudhuri (1955) and Hawking (1971): a future-complete solution of the scalar null Raychaudhuri ODE with Ric(k,k) ≥ 0 has θ ≥ 0 and nondecreasing cross-sectional area A"
+      lean: PhysProof.Physics.Gravity.RaychaudhuriFocusing.hawking_area_nondecrease
+      module: PhysProof.Physics.Gravity.RaychaudhuriFocusing
+      status: clauses
+      note: "PP-0456; gravity-holography; scalar Raychaudhuri ODE along one generator"
+    - source: "Schwarzschild (1916): matching leading-order equatorial light deflection and perihelion advance of Schwarzschild geodesics uniquely fixes PPN parameters γ = 1 and β = 1"
+      lean: PhysProof.Physics.Gravity.SchwarzschildGeodesics.ppn_gamma_and_beta_eq_one_from_geodesics
+      module: PhysProof.Physics.Gravity.SchwarzschildGeodesics
+      status: special_case
+      note: "PP-0457; gravity-holography; equatorial Schwarzschild null and bound orbits"
+    - source: "Casini (2008) and Blanco et al. (2013): assuming S_rel = ΔK - ΔS is finite along a faithful-state family with matching reference state, ΔS ≤ ΔK and δS = δK at first order"
+      lean: PhysProof.Physics.QFT.Axioms.ModularRelativeEntropy.modular_casini_bekenstein_and_first_law
+      module: PhysProof.Physics.QFT.Axioms.ModularRelativeEntropy
+      status: clauses
+      note: "PP-0458; qft-gauge-geometry; assumes finite S_rel = ΔK - ΔS (hrel)"
+    - source: "Unruh (1976): for the given 4D massless Rindler correlation function and two-level rate equation (hode), an accelerated detector equilibrates exponentially to temperature a/(2π)"
+      lean: PhysProof.Physics.QFT.Axioms.UnruhDeWittDetector.unruh_detector_4d_massless_equilibration
+      module: PhysProof.Physics.QFT.Axioms.UnruhDeWittDetector
+      status: clauses
+      note: "PP-0459; qft-gauge-geometry; given massless correlation function and rate ODE"
+    - source: "Summers and Werner (1987): for the 4D massive free scalar field, the supremum of vacuum CHSH correlations between right and left Rindler wedge algebras equals 2√2"
+      lean: PhysProof.Physics.QFT.FreeField.VacuumBellViolation.summers_werner_wedge_bell_supremum_eq_tsirelson
+      module: PhysProof.Physics.QFT.FreeField.VacuumBellViolation
+      status: special_case
+      note: "PP-0460; qft-gauge-geometry; 4D massive free scalar field, complementary wedges"
+    - source: "Araki (1975) and Bisognano and Wichmann (1975): unconditionally, the Araki relative entropy of a Rindler-wedge coherent state vs vacuum equals its finite boost modular energy"
+      lean: PhysProof.Physics.QFT.FreeField.WedgeRelativeEntropy.wedge_coherent_arakiRelativeEntropy
+      module: PhysProof.Physics.QFT.FreeField.WedgeRelativeEntropy
+      status: special_case
+      note: "PP-0461; qft-gauge-geometry; 4D massive free scalar, wedge coherent states"
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), and vendored openai/math OAIMath unification cones (8,185 files across 41 cones, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."

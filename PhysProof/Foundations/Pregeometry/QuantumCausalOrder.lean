@@ -694,11 +694,15 @@ end ProcessMatrices
 
 section CausalInequality
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure AliceInstrument where
   op : Bool → Bool → Matrix LocalSpace LocalSpace ℂ
   psd : ∀ a x, (op a x).PosSemidef
   cptp : ∀ a, IsCPTPChoi (op a false + op a true)
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure BobInstrument where
   op : Bool → Bool → Bool → Matrix LocalSpace LocalSpace ℂ
   psd : ∀ b b' y, (op b b' y).PosSemidef

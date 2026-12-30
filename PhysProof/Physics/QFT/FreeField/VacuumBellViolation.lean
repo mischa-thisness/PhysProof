@@ -132,11 +132,15 @@ theorem chshOp_norm_le_two_of_commute_involutions [Nontrivial H]
     exact h4
   nlinarith [norm_nonneg (chshOp A₁ A₂ B₁ B₂), hn]
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure AlgebraicStateOn (M : StarSubalgebra ℂ (H →L[ℂ] H)) where
   toLinearMap : M →ₗ[ℂ] ℂ
   positive : ∀ a : M, 0 ≤ (toLinearMap (star a * a)).re ∧ (toLinearMap (star a * a)).im = 0
   map_one : toLinearMap 1 = 1
 
+set_option genInjectivity false in
+set_option genSizeOfSpec false in
 structure AlgebraicState (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] where
   toLinearMap : (H →L[ℂ] H) →ₗ[ℂ] ℂ

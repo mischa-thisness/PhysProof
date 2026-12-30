@@ -258,7 +258,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene opaquePropField in PhysProof
 
 /--
-error: -- Found 4 errors in 81100 declarations (plus 69028 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 4 errors in 83431 declarations (plus 71422 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -279,7 +279,7 @@ This linter can be disabled with `@[nolint unusedPhysicsHyp]`. -/
 #lint only unusedPhysicsHyp in PhysProof
 
 /--
-error: -- Found 28 errors in 81100 declarations (plus 69028 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 28 errors in 83431 declarations (plus 71422 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsDataBinder` linter reports:
 UNUSED EXPLICIT DATA/TYPE BINDERS FOUND. Bind physical objects genuinely into the specification or remove the vacuous parameter.
@@ -1649,9 +1649,37 @@ assert_pure_kernel PhysProof.ItFromBit.busch_born_rule
 assert_pure_kernel PhysProof.ItFromBit.gleason_born_rule
 assert_pure_kernel PhysProof.Physics.Gravity.SchwarzschildVacuum.schwarzschild_solves_vacuum_einstein
 assert_pure_kernel PhysProof.Physics.QFT.FreeField.BisognanoWichmannFreeScalar.rindler_unruh_kms_temperature
+assert_pure_kernel PhysProof.InformationThermodynamics.LandauerAssumptionRefutations.landauer_three_assumptions_pairwise_sharp
+assert_pure_kernel PhysProof.ItFromBit.levelTheory_ball_isomorphic_to_qubit_mState
+assert_pure_kernel PhysProof.ItFromBit.busch_sigma_additive_iff_traceClass_density
+assert_pure_kernel PhysProof.ItFromBit.hardy_l25_uniquely_forces_N_sq
+assert_pure_kernel PhysProof.ItFromBit.tensor_no_cloning_isometry
+assert_pure_kernel PhysProof.Pregeometry.AlexandrovZeeman.alexandrov_zeeman_chronological
+assert_pure_kernel PhysProof.Pregeometry.CurvedVolumeMetricRecovery.curved_null_cone_lorentzian_measure_isometry
+assert_pure_kernel PhysProof.MyrheimMeyer4DSprinkling.ae_dimension_consistency_4D
+assert_pure_kernel PhysProof.Pregeometry.QuantumCausalOrder.quantum_vs_classical_two_party_causal_order
+assert_pure_kernel PhysProof.Pregeometry.SmearedCausalSetDAlembertian.smearedDAlembertian2d_tendsto_in_prob_minkowskiBox
+assert_pure_kernel PhysProof.Pregeometry.TwoLayerSuppression.real_weight_dense_suppression_4d
+assert_pure_kernel PhysProof.QuantumDarwinism.SpinEnvironmentDecoherence.quantum_darwinism_asymptotic_plateau_and_redundancy
+assert_pure_kernel PhysProof.Physics.Gravity.BirkhoffTheorem.birkhoff_theorem_of_einstein_vacuum
+assert_pure_kernel PhysProof.ChargedAndDeSitterBlackHoles.reissnerNordstrom_einstein_maxwell
+assert_pure_kernel PhysProof.CurvedFieldConservation.scalarStressEnergy_conserved_on_shell
+assert_pure_kernel PhysProof.CurvedNullToTensor.curved_einstein_equation_of_null_and_conservation
+assert_pure_kernel PhysProof.Gravity.GravitationalEntanglementLimits.bmv_assumption_boundary_locc_vs_direct
+assert_pure_kernel PhysProof.Gravity.HolographicInterferometerNoise.interferometer_refutes_blind_cell_boxcar_model
+assert_pure_kernel PhysProof.Physics.Gravity.KerrGeodesics.penrose_process_energy_extraction
+assert_pure_kernel PhysProof.KerrNewmanMechanics.kerrNewman_first_law
+assert_pure_kernel PhysProof.Physics.Gravity.KerrVacuum.kerr_vacuum_einstein
+assert_pure_kernel PhysProof.LinearizedGravitationalWaves.linearized_gw_speed_of_light
+assert_pure_kernel PhysProof.Physics.Gravity.RaychaudhuriFocusing.hawking_area_nondecrease
+assert_pure_kernel PhysProof.Physics.Gravity.SchwarzschildGeodesics.ppn_gamma_and_beta_eq_one_from_geodesics
+assert_pure_kernel PhysProof.Physics.QFT.Axioms.ModularRelativeEntropy.modular_casini_bekenstein_and_first_law
+assert_pure_kernel PhysProof.Physics.QFT.Axioms.UnruhDeWittDetector.unruh_detector_4d_massless_equilibration
+assert_pure_kernel PhysProof.Physics.QFT.FreeField.VacuumBellViolation.summers_werner_wedge_bell_supremum_eq_tsirelson
+assert_pure_kernel PhysProof.Physics.QFT.FreeField.WedgeRelativeEntropy.wedge_coherent_arakiRelativeEntropy
 
 /--
-info: 317 headlines probed: 0 refutable, 0 bumped-universe, 251/251 project premise heads witnessed
+info: 345 headlines probed: 0 refutable, 0 bumped-universe, 279/279 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises
